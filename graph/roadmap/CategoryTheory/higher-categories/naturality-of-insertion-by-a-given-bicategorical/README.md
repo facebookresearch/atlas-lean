@@ -1,0 +1,16 @@
+# Naturality of insertion by a given bicategorical unit
+
+- [Object Unit Insertion](object-unit-insertion.md)
+- [Object Unit Insertion Left Nat Iso](object-unit-insertion-left-nat-iso.md)
+- [Object Unit Insertion Right Nat Iso](object-unit-insertion-right-nat-iso.md)
+- [Object Unit Insertion Left Nat Iso app](object-unit-insertion-left-nat-iso-app.md)
+- [Object Unit Insertion Right Nat Iso app](object-unit-insertion-right-nat-iso-app.md)
+- [Object Unit Insertion naturality left](object-unit-insertion-naturality-left.md)
+- [Object Unit Insertion naturality right](object-unit-insertion-naturality-right.md)
+- [Conjugation Composition](conjugation-composition.md)
+- [Conjugation Composition Left Nat Iso](conjugation-composition-left-nat-iso.md)
+- [Conjugation Composition Right Nat Iso](conjugation-composition-right-nat-iso.md)
+- [Conjugation Composition Left Nat Iso app](conjugation-composition-left-nat-iso-app.md)
+- [Conjugation Composition Right Nat Iso app](conjugation-composition-right-nat-iso-ap.md)
+- [Conjugation Composition naturality left](conjugation-composition-naturality-left.md)
+- [Conjugation Composition naturality right](conjugation-composition-naturality-right.md)

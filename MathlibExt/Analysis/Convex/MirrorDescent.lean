@@ -143,6 +143,16 @@ theorem mirror_descent_sum_le (ω : E → ℝ) (ω' : E → E →L[ℝ] ℝ) {α
   have hlast := bregman_nonneg_of_sc hα (hsc _ (hx N) _ hu)
   linarith [key N]
 
+/-- If `g t` is a subgradient of `f` at `x t` relative to `X` (`f (x t) + g_t (y - x t) ≤ f y`
+for `y ∈ X`) for every `t`, then `f (x t) - f xstar ≤ g_t (x t - xstar)` for every `t` and
+every `xstar ∈ X`. -/
+private lemma sub_le_of_subgradient {X : Set E} {f : E → ℝ} {x : ℕ → E} {g : ℕ → E →L[ℝ] ℝ}
+    (hsub : ∀ t, ∀ y ∈ X, f (x t) + g t (y - x t) ≤ f y) {xstar : E} (hxstar : xstar ∈ X)
+    (t : ℕ) : f (x t) - f xstar ≤ g t (x t - xstar) := by
+  have := hsub t xstar hxstar
+  have h2 : g t (xstar - x t) = -g t (x t - xstar) := by rw [← map_neg, neg_sub]
+  linarith
+
 /-- **Rate of mirror descent for the best iterate.** In the setting of `mirror_descent_sum_le`,
 let `g t` be a subgradient of `f` at `x t` relative to `X` (`f (x t) + g_t (y - x t) ≤ f y` for
 `y ∈ X`), with `‖g t‖_* ≤ L`, and let the steps be positive. Then for every `xstar ∈ X` and
@@ -163,11 +173,7 @@ theorem mirror_descent_exists_le (ω : E → ℝ) (ω' : E → E →L[ℝ] ℝ) 
   have hsum := mirror_descent_sum_le ω ω' hα hXo hsc hx hstep hxstar N
   have hS : 0 < ∑ t ∈ range N, γ t := sum_pos (fun t _ => hγ t) (nonempty_range_iff.mpr hN.ne')
   have hL : 0 ≤ L := le_trans (norm_nonneg _) (hg 0)
-  have hgap : ∀ t, f (x t) - f xstar ≤ g t (x t - xstar) := by
-    intro t
-    have := hsub t xstar hxstar
-    have h2 : g t (xstar - x t) = -g t (x t - xstar) := by rw [← map_neg, neg_sub]
-    linarith
+  have hgap := sub_le_of_subgradient hsub hxstar
   have hsq : ∑ t ∈ range N, γ t ^ 2 * ‖g t‖ ^ 2 ≤ L ^ 2 * ∑ t ∈ range N, γ t ^ 2 := by
     rw [mul_sum]
     refine sum_le_sum fun t _ => ?_
@@ -191,6 +197,33 @@ theorem mirror_descent_exists_le (ω : E → ℝ) (ω' : E → E →L[ℝ] ℝ) 
     gcongr
   linarith
 
+/-- **Weighted-average reduction.** Let `f` be convex on `X`, let `x t ∈ X` and let `g t` be a
+subgradient of `f` at `x t` relative to `X` (`f (x t) + g_t (y - x t) ≤ f y` for `y ∈ X`) for
+every `t`, let the weights `γ t` be positive, `N ≥ 1` and `xstar ∈ X`. If
+`∑_{t<N} γ_t g_t (x_t - xstar) ≤ B`, then the weighted average
+`x̄_N = (∑_{t<N} γ_t)⁻¹ ∑_{t<N} γ_t x_t` satisfies `f x̄_N - f xstar ≤ B / ∑_{t<N} γ_t`. -/
+private lemma weighted_average_sub_le_of_subgradient {X : Set E} {f : E → ℝ}
+    (hf : ConvexOn ℝ X f) {x : ℕ → E} {g : ℕ → E →L[ℝ] ℝ} {γ : ℕ → ℝ} (hx : ∀ t, x t ∈ X)
+    (hsub : ∀ t, ∀ y ∈ X, f (x t) + g t (y - x t) ≤ f y)
+    (hγ : ∀ t, 0 < γ t) {xstar : E} (hxstar : xstar ∈ X) {N : ℕ} (hN : 0 < N) {B : ℝ}
+    (hB : ∑ t ∈ range N, γ t * g t (x t - xstar) ≤ B) :
+    f ((∑ t ∈ range N, γ t)⁻¹ • ∑ t ∈ range N, γ t • x t) - f xstar ≤
+      B / ∑ t ∈ range N, γ t := by
+  set S := ∑ t ∈ range N, γ t
+  have hS : 0 < S := sum_pos (fun t _ => hγ t) (nonempty_range_iff.mpr hN.ne')
+  -- Jensen's inequality for `f - f xstar` at the centre of mass of the `x t` with weights `γ t`.
+  have hjensen : f (S⁻¹ • ∑ t ∈ range N, γ t • x t) - f xstar ≤
+      (∑ t ∈ range N, γ t * (f (x t) - f xstar)) / S := by
+    have := (hf.add_const (-f xstar)).map_centerMass_le (t := range N) (w := γ) (p := x)
+      (fun t _ => (hγ t).le) hS (fun t _ => hx t)
+    simpa [Finset.centerMass, smul_eq_mul, ← sub_eq_add_neg, div_eq_inv_mul] using this
+  have hwt : ∑ t ∈ range N, γ t * (f (x t) - f xstar) ≤ ∑ t ∈ range N, γ t * g t (x t - xstar) :=
+    sum_le_sum fun t _ =>
+      mul_le_mul_of_nonneg_left (sub_le_of_subgradient hsub hxstar t) (hγ t).le
+  have hdiv : (∑ t ∈ range N, γ t * (f (x t) - f xstar)) / S ≤ B / S :=
+    div_le_div_of_nonneg_right (hwt.trans hB) hS.le
+  exact hjensen.trans hdiv
+
 /-- **Rate of mirror descent for the weighted average.** In the setting of
 `mirror_descent_exists_le`, if moreover `f` is convex on `X`, then the weighted average
 `x̄_N = (∑_{t<N} γ_t)⁻¹ ∑_{t<N} γ_t x_t` satisfies
@@ -210,51 +243,14 @@ theorem mirror_descent_average_le (ω : E → ℝ) (ω' : E → E →L[ℝ] ℝ)
       (bregman ω ω' (x 0) xstar + L ^ 2 * (∑ t ∈ range N, γ t ^ 2) / (2 * α)) /
         ∑ t ∈ range N, γ t := by
   have hsum := mirror_descent_sum_le ω ω' hα hXo hsc hx hstep hxstar N
-  set S := ∑ t ∈ range N, γ t with hSdef
-  have hS : 0 < S := sum_pos (fun t _ => hγ t) (nonempty_range_iff.mpr hN.ne')
-  have hgap : ∀ t, f (x t) - f xstar ≤ g t (x t - xstar) := by
-    intro t
-    have := hsub t xstar hxstar
-    have h2 : g t (xstar - x t) = -g t (x t - xstar) := by rw [← map_neg, neg_sub]
-    linarith
   have hsq : ∑ t ∈ range N, γ t ^ 2 * ‖g t‖ ^ 2 ≤ L ^ 2 * ∑ t ∈ range N, γ t ^ 2 := by
     rw [mul_sum]
     refine sum_le_sum fun t _ => ?_
     have : ‖g t‖ ^ 2 ≤ L ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (hg t) 2
     nlinarith [sq_nonneg (γ t)]
-  -- Jensen's inequality for the weights `γ_t / S`.
-  have hjensen : f (∑ t ∈ range N, (γ t / S) • x t) ≤ ∑ t ∈ range N, (γ t / S) * f (x t) := by
-    have := hf.map_sum_le (t := range N) (w := fun t => γ t / S) (p := x)
-      (fun t _ => div_nonneg (hγ t).le hS.le)
-      (by rw [show (∑ i ∈ range N, γ i / S) = (∑ i ∈ range N, γ i) / S by
-        simp [div_eq_mul_inv, Finset.sum_mul], ← hSdef, div_self hS.ne'])
-      (fun t _ => hXo (hx t))
-    simpa [smul_eq_mul] using this
-  have hpt : (S)⁻¹ • ∑ t ∈ range N, γ t • x t = ∑ t ∈ range N, (γ t / S) • x t := by
-    rw [smul_sum]
-    refine sum_congr rfl fun t _ => ?_
-    rw [smul_smul, div_eq_inv_mul]
-  rw [hpt]
-  have hlin : ∑ t ∈ range N, (γ t / S) * f (x t) - f xstar =
-      (∑ t ∈ range N, γ t * (f (x t) - f xstar)) / S := by
-    rw [eq_div_iff hS.ne', sub_mul, sum_mul]
-    have : ∑ t ∈ range N, γ t * (f (x t) - f xstar) =
-        ∑ t ∈ range N, γ t * f (x t) - S * f xstar := by
-      rw [hSdef, sum_mul, ← sum_sub_distrib]
-      refine sum_congr rfl fun t _ => by ring
-    rw [this]
-    congr 1
-    · refine sum_congr rfl fun t _ => ?_
-      field_simp
-    · ring
-  have hwt : ∑ t ∈ range N, γ t * (f (x t) - f xstar) ≤ ∑ t ∈ range N, γ t * g t (x t - xstar) :=
-    sum_le_sum fun t _ => mul_le_mul_of_nonneg_left (hgap t) (hγ t).le
-  have hdiv : (∑ t ∈ range N, γ t * (f (x t) - f xstar)) / S ≤
-      (bregman ω ω' (x 0) xstar + L ^ 2 * (∑ t ∈ range N, γ t ^ 2) / (2 * α)) / S := by
-    apply div_le_div_of_nonneg_right _ hS.le
-    have : (∑ t ∈ range N, γ t ^ 2 * ‖g t‖ ^ 2) / (2 * α) ≤
-        L ^ 2 * (∑ t ∈ range N, γ t ^ 2) / (2 * α) := by gcongr
-    linarith
+  refine weighted_average_sub_le_of_subgradient hf (fun t => hXo (hx t)) hsub hγ hxstar hN ?_
+  have : (∑ t ∈ range N, γ t ^ 2 * ‖g t‖ ^ 2) / (2 * α) ≤
+      L ^ 2 * (∑ t ∈ range N, γ t ^ 2) / (2 * α) := by gcongr
   linarith
 
 /-- **Constant-step rate of mirror descent.** In the setting of `mirror_descent_exists_le` with
@@ -330,49 +326,12 @@ theorem stochastic_mirror_descent_average_le (ω : E → ℝ) (ω' : E → E →
       (bregman ω ω' (x 0) xstar + (∑ t ∈ range N, γ t ^ 2 * ‖g t + Δ t‖ ^ 2) / (2 * α) -
         ∑ t ∈ range N, γ t * Δ t (x t - xstar)) / ∑ t ∈ range N, γ t := by
   have hsum := mirror_descent_sum_le ω ω' hα hXo hsc (g := fun t => g t + Δ t) hx hstep hxstar N
-  set S := ∑ t ∈ range N, γ t with hSdef
-  have hS : 0 < S := sum_pos (fun t _ => hγ t) (nonempty_range_iff.mpr hN.ne')
-  have hgap : ∀ t, f (x t) - f xstar ≤ g t (x t - xstar) := by
-    intro t
-    have := hsub t xstar hxstar
-    have h2 : g t (xstar - x t) = -g t (x t - xstar) := by rw [← map_neg, neg_sub]
-    linarith
   have hsplit : ∑ t ∈ range N, γ t * (g t + Δ t) (x t - xstar) =
       ∑ t ∈ range N, γ t * g t (x t - xstar) + ∑ t ∈ range N, γ t * Δ t (x t - xstar) := by
     rw [← sum_add_distrib]
     refine sum_congr rfl fun t _ => ?_
     rw [add_apply]; ring
-  have hjensen : f (∑ t ∈ range N, (γ t / S) • x t) ≤ ∑ t ∈ range N, (γ t / S) * f (x t) := by
-    have := hf.map_sum_le (t := range N) (w := fun t => γ t / S) (p := x)
-      (fun t _ => div_nonneg (hγ t).le hS.le)
-      (by rw [show (∑ i ∈ range N, γ i / S) = (∑ i ∈ range N, γ i) / S by
-        simp [div_eq_mul_inv, Finset.sum_mul], ← hSdef, div_self hS.ne'])
-      (fun t _ => hXo (hx t))
-    simpa [smul_eq_mul] using this
-  have hpt : (S)⁻¹ • ∑ t ∈ range N, γ t • x t = ∑ t ∈ range N, (γ t / S) • x t := by
-    rw [smul_sum]
-    refine sum_congr rfl fun t _ => ?_
-    rw [smul_smul, div_eq_inv_mul]
-  rw [hpt]
-  have hlin : ∑ t ∈ range N, (γ t / S) * f (x t) - f xstar =
-      (∑ t ∈ range N, γ t * (f (x t) - f xstar)) / S := by
-    rw [eq_div_iff hS.ne', sub_mul, sum_mul]
-    have : ∑ t ∈ range N, γ t * (f (x t) - f xstar) =
-        ∑ t ∈ range N, γ t * f (x t) - S * f xstar := by
-      rw [hSdef, sum_mul, ← sum_sub_distrib]
-      refine sum_congr rfl fun t _ => by ring
-    rw [this]
-    congr 1
-    · refine sum_congr rfl fun t _ => ?_
-      field_simp
-    · ring
-  have hwt : ∑ t ∈ range N, γ t * (f (x t) - f xstar) ≤ ∑ t ∈ range N, γ t * g t (x t - xstar) :=
-    sum_le_sum fun t _ => mul_le_mul_of_nonneg_left (hgap t) (hγ t).le
-  have hdiv : (∑ t ∈ range N, γ t * (f (x t) - f xstar)) / S ≤
-      (bregman ω ω' (x 0) xstar + (∑ t ∈ range N, γ t ^ 2 * ‖g t + Δ t‖ ^ 2) / (2 * α) -
-        ∑ t ∈ range N, γ t * Δ t (x t - xstar)) / S := by
-    apply div_le_div_of_nonneg_right _ hS.le
-    linarith
+  refine weighted_average_sub_le_of_subgradient hf (fun t => hXo (hx t)) hsub hγ hxstar hN ?_
   linarith
 
 end MathlibExt.Analysis.Convex.MirrorDescent

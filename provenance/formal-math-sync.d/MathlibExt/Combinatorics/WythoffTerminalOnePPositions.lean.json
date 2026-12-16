@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/WythoffTerminalOnePPositions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "296c406b4689c4e54ed7a11f55eeb908ec783969db9300f8fdab4667c6bd2bb8", "rationale": "Moved from WantedExt/Combinatorics/WythoffTerminalPositionsWanted.lean when the level-one mex characterization was proved, preserving its declaration name, statement and docstring. Also: Generalize stability and absorption to every positive terminal level, retaining the level-one result as its specialization. Also: Add the level-two case `wythoffTerminal_two_pPositions`, moved from WantedExt/Combinatorics/WythoffTerminalPositionsWanted.lean with its name, statement and docstring, and proved as a specialization of the general theorem."}
-  ]
-}

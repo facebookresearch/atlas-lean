@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Complexity/Karp/MinOnesThreeSat.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e0c0c5c15f0e7f43270ad84e06294259bb5934cd02ff37b416fb8043b952a65a", "rationale": "Moved from WantedExt/Complexity/NPComplete/MinOnesThreeSatWanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Complexity/NPComplete/MinOnesThreeSatWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

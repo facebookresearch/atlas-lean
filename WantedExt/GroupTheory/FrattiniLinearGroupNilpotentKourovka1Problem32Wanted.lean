@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FrattiniLinearGroupNilpotentKourovka1Problem32W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.32 (M. I.
-Kargapolov). UnsolvedMath record UM-00700027 (`KOU-1.32`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700027 (`KOU-1.32`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A matrix group over a field `K` is a subgroup of `GL_n(K)`; its Frattini subgroup is Mathlib's
 `frattini` (the intersection of the maximal subgroups). Fields are taken in `Type`.

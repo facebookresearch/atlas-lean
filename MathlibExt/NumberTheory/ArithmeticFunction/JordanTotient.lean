@@ -91,60 +91,19 @@ public theorem isMultiplicative_jordanTotient (k : ℕ) :
   · exact jordanTotient_apply_one k
   · intro m n hm hn hmn
     have hmn_ne : m * n ≠ 0 := mul_ne_zero hm hn
-    have hunion : (m * n).primeFactors =
-        m.primeFactors ∪ n.primeFactors :=
-      Nat.primeFactors_mul hm hn
-    have hdisj : Disjoint m.primeFactors n.primeFactors := by
-      rw [Finset.disjoint_left]
-      intro q hqm hqn
-      have hqprime := (Nat.mem_primeFactors.mp hqm).1
-      have hqdvd_m := (Nat.mem_primeFactors.mp hqm).2.1
-      have hqdvd_n := (Nat.mem_primeFactors.mp hqn).2.1
-      have hqdvd_gcd : q ∣ Nat.gcd m n :=
-        Nat.dvd_gcd hqdvd_m hqdvd_n
-      rw [hmn.gcd_eq_one] at hqdvd_gcd
-      exact hqprime.ne_one (Nat.dvd_one.mp hqdvd_gcd)
-    have hfact_m : ∀ p ∈ m.primeFactors,
-        (m * n).factorization p = m.factorization p := by
-      intro p hpm
-      have h_eq := Nat.factorization_mul hm hn
-      have h1 : (m * n).factorization p =
-          m.factorization p + n.factorization p := by
-        rw [h_eq, Finsupp.add_apply]
-      have hz : n.factorization p = 0 :=
-        Nat.factorization_eq_zero_of_not_dvd (by
-          intro hpdvd
-          have hprime := (Nat.mem_primeFactors.mp hpm).1
-          have hpn : p ∈ n.primeFactors :=
-            hprime.mem_primeFactors hpdvd hn
-          exact Finset.disjoint_left.mp hdisj hpm hpn)
-      rw [h1, hz, add_zero]
-    have hfact_n : ∀ p ∈ n.primeFactors,
-        (m * n).factorization p = n.factorization p := by
-      intro p hpn
-      have h_eq := Nat.factorization_mul hm hn
-      have h1 : (m * n).factorization p =
-          m.factorization p + n.factorization p := by
-        rw [h_eq, Finsupp.add_apply]
-      have hz : m.factorization p = 0 :=
-        Nat.factorization_eq_zero_of_not_dvd (by
-          intro hpdvd
-          have hprime := (Nat.mem_primeFactors.mp hpn).1
-          have hpm : p ∈ m.primeFactors :=
-            hprime.mem_primeFactors hpdvd hm
-          exact Finset.disjoint_left.mp hdisj hpm hpn)
-      rw [h1, hz, zero_add]
     rw [jordanTotient_eq_prod_factorization hmn_ne,
       jordanTotient_eq_prod_factorization hm,
-      jordanTotient_eq_prod_factorization hn, hunion,
-      Finset.prod_union hdisj]
+      jordanTotient_eq_prod_factorization hn, hmn.primeFactors_mul,
+      Finset.prod_union hmn.disjoint_primeFactors]
     congr 1
     · apply Finset.prod_congr rfl
       intro p hpm
-      rw [hfact_m p hpm]
+      rw [Nat.factorization_eq_of_coprime_left hmn
+        (Nat.mem_primeFactors_iff_mem_primeFactorsList.mp hpm)]
     · apply Finset.prod_congr rfl
       intro p hpn
-      rw [hfact_n p hpn]
+      rw [Nat.factorization_eq_of_coprime_right hmn
+        (Nat.mem_primeFactors_iff_mem_primeFactorsList.mp hpn)]
 /-- **Jordan's totient of order one is Euler's totient.** For every natural number $n$,
 $J_1(n) = \varphi(n)$, where $J_1$ is the Jordan totient function $J_k$ with $k = 1$ and
 $\varphi$ is Euler's totient function; at $n = 0$ both sides are $0$.

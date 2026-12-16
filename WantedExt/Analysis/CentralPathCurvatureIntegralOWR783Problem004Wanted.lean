@@ -36,7 +36,7 @@ open MathlibExt.Analysis.LPBarrier (IsCentralPathPoint StandingAssumptions)
 /-!
 Source: Oberwolfach Report 2/2005, Optimization and Applications (Oberwolfach, 2005), DOI
 10.4171/OWR/2005/02, pp. 121-124 (T. Tsuchiya, joint with R. D. C. Monteiro). UnsolvedMath record
-UM-30000172 (`OWR-783-004`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-30000172 (`OWR-783-004`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The report's standing assumption is that both programs have interior feasible solutions; `χ̄_A = max
 {‖G⁻¹A‖ : G an m × m nonsingular submatrix of A}` presupposes that `A` has full row rank, which the

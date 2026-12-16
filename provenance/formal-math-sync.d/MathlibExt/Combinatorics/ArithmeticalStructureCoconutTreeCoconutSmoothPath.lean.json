@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/ArithmeticalStructureCoconutTreeCoconutSmoothPath.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bded01cbda3aa185a4c7c97beb092d7a22c2a90cd9261fb1f3c536217463fdc9", "rationale": "Moved `coconutSmoothPath` from WantedExt/Combinatorics/ArithmeticalStructureCoconutTreeWanted.lean when `coconutSmoothPath` was proved, preserving their names, definitions and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

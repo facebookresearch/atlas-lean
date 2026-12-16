@@ -53,24 +53,23 @@ and Ben-David. -/
 noncomputable def growthFunction {α : Type*} (C : ConceptClass α Bool) (m : ℕ) : ℕ :=
   sSup { (traceFamily C s).card | (s : Finset α) (_ : s.card = m) }
 
-/-- The trace count on any sample is bounded by the growth function. -/
-theorem traceFamily_card_le_growthFunction {α : Type*} (C : ConceptClass α Bool)
-    (s : Finset α) : (traceFamily C s).card ≤ growthFunction C s.card := by
-  unfold growthFunction
-  refine le_csSup ?_ ⟨s, rfl, rfl⟩
-  refine ⟨2 ^ s.card, ?_⟩
+/-- `2 ^ m` bounds the trace counts of `C` over all `m`-subsets of the domain. -/
+private theorem two_pow_mem_upperBounds_traceFamily_card {α : Type*}
+    (C : ConceptClass α Bool) (m : ℕ) :
+    2 ^ m ∈ upperBounds { (traceFamily C s).card | (s : Finset α) (_ : s.card = m) } := by
   rintro k ⟨t, ht, rfl⟩
   rw [← ht]
   exact card_traceFamily_le_two_pow C t
 
+/-- The trace count on any sample is bounded by the growth function. -/
+theorem traceFamily_card_le_growthFunction {α : Type*} (C : ConceptClass α Bool)
+    (s : Finset α) : (traceFamily C s).card ≤ growthFunction C s.card :=
+  le_csSup ⟨2 ^ s.card, two_pow_mem_upperBounds_traceFamily_card C s.card⟩ ⟨s, rfl, rfl⟩
+
 /-- The growth function is bounded by `2 ^ m`. -/
 theorem growthFunction_le_two_pow {α : Type*} (C : ConceptClass α Bool) (m : ℕ) :
-    growthFunction C m ≤ 2 ^ m := by
-  unfold growthFunction
-  apply csSup_le'
-  rintro k ⟨t, ht, rfl⟩
-  rw [← ht]
-  exact card_traceFamily_le_two_pow C t
+    growthFunction C m ≤ 2 ^ m :=
+  csSup_le' (two_pow_mem_upperBounds_traceFamily_card C m)
 
 /-- When an `m`-subset exists, the supremum is attained on one. -/
 theorem exists_traceFamily_card_eq_growthFunction {α : Type*} (C : ConceptClass α Bool)
@@ -79,9 +78,7 @@ theorem exists_traceFamily_card_eq_growthFunction {α : Type*} (C : ConceptClass
   obtain ⟨s0, hs0⟩ := hex
   have hne : { (traceFamily C t).card | (t : Finset α) (_ : t.card = m) }.Nonempty :=
     ⟨(traceFamily C s0).card, s0, hs0, rfl⟩
-  have hbdd : BddAbove { (traceFamily C t).card | (t : Finset α) (_ : t.card = m) } :=
-    ⟨2 ^ m, by rintro k ⟨t, ht, rfl⟩; rw [← ht]; exact card_traceFamily_le_two_pow C t⟩
-  have hmem := Nat.sSup_mem hne hbdd
+  have hmem := Nat.sSup_mem hne ⟨2 ^ m, two_pow_mem_upperBounds_traceFamily_card C m⟩
   obtain ⟨s, hs, hcard⟩ := hmem
   exact ⟨s, hs, hcard⟩
 

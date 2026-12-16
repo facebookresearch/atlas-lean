@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Languages/CCS/WeakStaticParallel.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "26e05bfd1ad2e7656a422f02462befcf83e7a4afbee2dc3d6d5ad62d826894ed", "rationale": "Adapted port: ATLAS added the Meta header and an attribution notice (original formalization by Zeina Migeed, ported with permission in #4127), renamed namespace Cslib.CCS.Local.StaticProcess to Cslib.CCS.StaticProcess, renamed fork SilentClosure/WeakStep lemma segments to upstream tauSTr/STr, dropped explicit tau arguments from rooted notions, and renamed weakStep_tau_of_silentClosure/weakStep_tau_iff/toWeaklyBisimilar to sTr_tauSTr_iff/to_homWeakBisimilarity forms; the code is otherwise identical to formal-math at the pin. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "6b36c31972f273e0740f1da64d002416cb889189092477e8e28ba32b1063667b"}
-  ]
-}

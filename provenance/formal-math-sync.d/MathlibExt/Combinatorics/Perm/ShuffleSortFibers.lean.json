@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Perm/ShuffleSortFibers.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "72c5fed14630e5fd8343a3b5dcaddd8e4211dcfd002d03d933f3bd6becd0738b", "rationale": "Replace the original header with the canonical Atlas Meta header and document stable-sort fibers under block shuffles and their cardinality factorization. Remove only the two duplicate Fintype.ofFinite instance declarations; the abbreviations use the existing subtype Fintype instances. Preserve all fiber definitions, equivalences, hypotheses, maps, inverse proofs and cardinality statements, and remove the unchecked broad Loday attribution. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "18e255c61cc32eb1b10139a8c90617c68ed576e628d4f64b2bde7267793e1a91"}
-  ]
-}

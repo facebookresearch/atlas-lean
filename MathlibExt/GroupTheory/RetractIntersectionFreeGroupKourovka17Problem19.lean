@@ -30,7 +30,8 @@ namespace MathlibExt.GroupTheory.RetractIntersectionFreeGroupKourovka17Problem19
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.19 (G. M.
-Bergman). UnsolvedMath record UM-00701321 (`KOU-17.19`), dataset ulamai/UnsolvedMath v1.8.0.
+Bergman). UnsolvedMath record UM-00701321 (`KOU-17.19`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `R` is a retract of `F` when some endomorphism of `F` has image `R` and fixes `R` pointwise. `F =
 FreeGroup (Fin n)`; a subgroup of a free group has finite rank exactly when it is finitely
@@ -136,8 +137,8 @@ private theorem intersection_not_isRetract :
   exact (r a).property
 
 /--
-**Negative answer to Bergman's retract intersection question (Kourovka Problem 17.19).** It is not
-the case that for every natural number $n$, every retract $R$ of the free group $F_n$ on $n$
+**Negation of Bergman's retract intersection question (Kourovka Problem 17.19), as a statement.** It
+is not the case that for every natural number $n$, every retract $R$ of the free group $F_n$ on $n$
 generators and every finitely generated subgroup $H$ of $F_n$, the intersection $H \cap R$ is a
 retract of $H$.
 

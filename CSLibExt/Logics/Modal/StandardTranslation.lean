@@ -151,81 +151,42 @@ theorem realize_standardTranslation {W : Type v} (M : KripkeModel W Atom) :
   | box φ ih =>
     intro v xs
     rw [standardTranslation, BoundedFormula.realize_all]
+    -- The fresh variable `x_n` for the successor world.
+    let x : (modalLanguage Atom).Term (Empty ⊕ Fin (n + 1)) := Term.var (Sum.inr ⟨n, by omega⟩)
+    -- For a successor world `a`, the fresh variable `x_n` denotes `a`, and the translated
+    -- antecedent `R(t, x_n)` holds iff `a` is accessible from the world that `t` denotes.
+    have realize_box_variable_and_accessibility : ∀ a : W,
+        Term.realize (Sum.elim v (Fin.snoc xs a)) x = a ∧
+        (Structure.RelMap (L := modalLanguage Atom) ModalRelations.relR
+            (fun i => Term.realize (Sum.elim v (Fin.snoc xs a))
+              (![t.relabel (Sum.map id (Fin.castAdd 1)), x] i)) ↔
+          M.rel (Term.realize (Sum.elim v xs) t) a) := by
+      intro a
+      have hcomp : (Sum.elim v (Fin.snoc xs a)) ∘ (Sum.map id (Fin.castAdd 1)) =
+          Sum.elim v xs := by
+        change (Sum.elim v (Fin.snoc xs a)) ∘ Sum.map id Fin.castSucc = Sum.elim v xs
+        rw [Sum.elim_comp_map, Function.comp_id, Fin.snoc_comp_castSucc]
+      have ht : Term.realize (Sum.elim v (Fin.snoc xs a))
+          (t.relabel (Sum.map id (Fin.castAdd 1))) = Term.realize (Sum.elim v xs) t := by
+        rw [Term.realize_relabel, hcomp]
+      have hnew : Term.realize (Sum.elim v (Fin.snoc xs a)) x = a := by
+        show @Fin.snoc n (fun _ => W) xs a (Fin.last n) = a
+        exact @Fin.snoc_last n (fun _ => W) a xs
+      refine ⟨hnew, ?_⟩
+      show M.rel (Term.realize (Sum.elim v (Fin.snoc xs a))
+          (t.relabel (Sum.map id (Fin.castAdd 1))))
+          (Term.realize (Sum.elim v (Fin.snoc xs a)) x) ↔ _
+      rw [ht, hnew]
     constructor
     · intro h a hrel
-      have hbody := h a
-      simp only [BoundedFormula.Realize] at hbody
-      have hcomp : (Sum.elim v (Fin.snoc xs a)) ∘ (Sum.map id (Fin.castAdd 1)) =
-          Sum.elim v xs := by
-        funext y
-        rcases y with y | j
-        · rfl
-        · simp only [Function.comp_apply, Sum.map_inr, Sum.elim_inr]
-          have hcast : Fin.castAdd 1 j = j.castSucc := rfl
-          rw [hcast, Fin.snoc_castSucc]
-      have ht : (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-          (Sum.elim v (Fin.snoc xs a)) (t.relabel (Sum.map id (Fin.castAdd 1)))) =
-          @Term.realize (modalLanguage Atom) W (kripkeStructure M) _ (Sum.elim v xs) t := by
-        rw [Term.realize_relabel, hcomp]
-      have hnew : (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-          (Sum.elim v (Fin.snoc xs a)) (Term.var (Sum.inr (⟨n, by omega⟩ : Fin (n + 1))))) = a := by
-        simp only [Term.realize_var, Sum.elim_inr]
-        show @Fin.snoc n (fun _ => W) xs a (Fin.last n) = a
-        exact @Fin.snoc_last n (fun _ => W) a xs
-      have hrelEq : (kripkeStructure M).RelMap ModalRelations.relR
-          (fun i => (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-              (Sum.elim v (Fin.snoc xs a))
-              (![t.relabel (Sum.map id (Fin.castAdd 1)),
-                Term.var (Sum.inr (⟨n, by omega⟩ : Fin (n + 1)))] i))) =
-          M.rel (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-            (Sum.elim v xs) t) a := by
-        show M.rel (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-            (Sum.elim v (Fin.snoc xs a)) (t.relabel (Sum.map id (Fin.castAdd 1))))
-            (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-            (Sum.elim v (Fin.snoc xs a)) (Term.var (Sum.inr (⟨n, by omega⟩ : Fin (n + 1))))) = _
-        rw [ht, hnew]
-      have hsat : M.Satisfies (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-          (Sum.elim v (Fin.snoc xs a)) (Term.var (Sum.inr (⟨n, by omega⟩ : Fin (n + 1))))) φ :=
-        (ih (n + 1) (Term.var (Sum.inr (⟨n, by omega⟩ : Fin (n + 1)))) v
-          (Fin.snoc xs a)).mp (hbody (hrelEq ▸ hrel))
-      rw [hnew] at hsat
-      exact hsat
-    · intro h a
-      simp only [BoundedFormula.Realize]
-      intro hrelArg
-      have hcomp : (Sum.elim v (Fin.snoc xs a)) ∘ (Sum.map id (Fin.castAdd 1)) =
-          Sum.elim v xs := by
-        funext y
-        rcases y with y | j
-        · rfl
-        · simp only [Function.comp_apply, Sum.map_inr, Sum.elim_inr]
-          have hcast : Fin.castAdd 1 j = j.castSucc := rfl
-          rw [hcast, Fin.snoc_castSucc]
-      have ht : (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-          (Sum.elim v (Fin.snoc xs a)) (t.relabel (Sum.map id (Fin.castAdd 1)))) =
-          @Term.realize (modalLanguage Atom) W (kripkeStructure M) _ (Sum.elim v xs) t := by
-        rw [Term.realize_relabel, hcomp]
-      have hnew : (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-          (Sum.elim v (Fin.snoc xs a)) (Term.var (Sum.inr (⟨n, by omega⟩ : Fin (n + 1))))) = a := by
-        simp only [Term.realize_var, Sum.elim_inr]
-        show @Fin.snoc n (fun _ => W) xs a (Fin.last n) = a
-        exact @Fin.snoc_last n (fun _ => W) a xs
-      have hrelEq : (kripkeStructure M).RelMap ModalRelations.relR
-          (fun i => (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-              (Sum.elim v (Fin.snoc xs a))
-              (![t.relabel (Sum.map id (Fin.castAdd 1)),
-                Term.var (Sum.inr (⟨n, by omega⟩ : Fin (n + 1)))] i))) =
-          M.rel (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-            (Sum.elim v xs) t) a := by
-        show M.rel (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-            (Sum.elim v (Fin.snoc xs a)) (t.relabel (Sum.map id (Fin.castAdd 1))))
-            (@Term.realize (modalLanguage Atom) W (kripkeStructure M) _
-            (Sum.elim v (Fin.snoc xs a)) (Term.var (Sum.inr (⟨n, by omega⟩ : Fin (n + 1))))) = _
-        rw [ht, hnew]
-      have hsat : M.Satisfies a φ := h a (hrelEq ▸ hrelArg)
+      obtain ⟨hnew, hrelIff⟩ := realize_box_variable_and_accessibility a
+      have hsat := (ih (n + 1) x v (Fin.snoc xs a)).mp (h a (hrelIff.mpr hrel))
+      rwa [hnew] at hsat
+    · intro h a hrel
+      obtain ⟨hnew, hrelIff⟩ := realize_box_variable_and_accessibility a
+      have hsat : M.Satisfies a φ := h a (hrelIff.mp hrel)
       rw [← hnew] at hsat
-      exact (ih (n + 1) (Term.var (Sum.inr (⟨n, by omega⟩ : Fin (n + 1)))) v
-        (Fin.snoc xs a)).mpr hsat
+      exact (ih (n + 1) x v (Fin.snoc xs a)).mpr hsat
 
 /-- **Bisimulation-invariant formulas.** A first-order formula $\alpha$ over the modal language,
 with one variable $x$ and no other free variables, is bisimulation-invariant if for all Kripke

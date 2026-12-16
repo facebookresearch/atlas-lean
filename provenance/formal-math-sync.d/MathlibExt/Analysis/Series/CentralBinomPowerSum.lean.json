@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Series/CentralBinomPowerSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ebfc5530ad0ab0aad0f25bc7bbc13632b966238388f7a44327c85565925637a1", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 662aff636 (Keep main's Mathlib deduplication in the refreshed files); Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "1c82cf300a412fefc6e276d50bf1a4c3051b48ced64ae0652a119da12f79121b"}
-  ]
-}

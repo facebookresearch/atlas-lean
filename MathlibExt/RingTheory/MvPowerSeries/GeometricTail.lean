@@ -135,8 +135,11 @@ private theorem hasSum_geometric_tail {q : ℝ} (h0 : 0 ≤ q) (h1 : q < 1) (N :
 def ratio {d : Nat} (m : GeometricMajorant (Fin d)) (b : Fin d → ℚ≥0) (i : Fin d) : ℚ :=
   (b i : ℚ) / m.radius i
 
-/-- The conservative rational error `M · (Σᵢ q_i^N_i) · ∏ᵢ (1 − q_i)⁻¹`: a union
-bound over the axes along which an omitted index leaves the rectangular window. -/
+/-- **Geometric tail bound.** For a geometric majorant `m` on `Fin d` with bound `M` and radii
+`R_i`, a box `b : Fin d → ℚ≥0` and truncation orders `N : Fin d → ℕ`, the tail bound is the rational
+number `M · (∑ i, q_i ^ N_i) · ∏ i, (1 - q_i)⁻¹`, where `q_i = b_i / R_i`. The number is defined for
+every box. For the truncation estimate, see `MvPowerSeries.abs_geometricSum_sub_rectangularSum_le`.
+-/
 def geometricTailBound {d : Nat} (m : GeometricMajorant (Fin d)) (b : Fin d → ℚ≥0)
     (N : Fin d → ℕ) : ℚ :=
   m.bound * (∑ i, ratio m b i ^ N i) * ∏ i, (1 - ratio m b i)⁻¹
@@ -182,7 +185,13 @@ private theorem ratio_lt_one (inside : ∀ i, (b i : ℚ) < m.radius i) (i : Fin
     (ratio m b i : ℝ) < 1 := by
   exact_mod_cast (div_lt_one (m.radius_pos i)).mpr (inside i)
 
-/-- Each term is dominated by the geometric family `M · ∏ q_i^α_i`. -/
+/-- **Geometric domination of series terms.** Let `a` be majorized by a geometric majorant `m` with
+bound `M` and radii `R_i`, and let `x ∈ ℝ^d` satisfy `|x i| ≤ b i` for some `b : Fin d → ℚ≥0`. Then
+for every exponent `α`, `|coeff α a · ∏ i, x i ^ α i| ≤ M ∏ i, q_i ^ α i` with `q_i = b_i / R_i`.
+
+Here `a` is a formal power series in `d` variables with rational coefficients. A geometric majorant
+`m` with bound `M ≥ 0` and radii `R_i > 0` majorizes `a` when `|coeff α a| ≤ M ∏ i, R_i ^ (-α i)`
+for every `α`, and `q_i = b_i / R_i`. -/
 theorem norm_seriesTerm_le (majorizes : IsMajorized a m)
     {x : Fin d → ℝ} (hx : ∀ i, |x i| ≤ ((b i : ℚ) : ℝ))
     (α : (Fin d →₀ ℕ)) :
@@ -220,7 +229,13 @@ theorem summable_norm_seriesTerm (majorizes : IsMajorized a m)
     ((hasSum_geometric_index _ (fun i => ratio_nonneg (m := m) (b := b) i)
       (ratio_lt_one inside)).summable.mul_left _)
 
-/-- The series of coefficients sums to `geometricSum` on the box. -/
+/-- **Convergence on a box inside the majorant radii.** Let `a` be majorized by a geometric majorant
+`m`, let `b : Fin d → ℚ≥0` satisfy `b i < R_i` for every `i`, and let `x ∈ ℝ^d` satisfy `|x i| ≤ b
+i`. Then the terms `coeff α a · ∏ i, x i ^ α i` are summable with sum `geometricSum a x`.
+
+Here `a` is a formal power series in `d` variables with rational coefficients, and its sum at `x ∈
+ℝ^d` is `∑' α, coeff α a · ∏ i, x i ^ α i`. A geometric majorant `m` with bound `M ≥ 0` and radii
+`R_i > 0` majorizes `a` when `|coeff α a| ≤ M ∏ i, R_i ^ (-α i)` for every `α`. -/
 theorem hasSum_geometricSum (majorizes : IsMajorized a m)
     (inside : ∀ i, (b i : ℚ) < m.radius i)
     {x : Fin d → ℝ} (hx : ∀ i, |x i| ≤ ((b i : ℚ) : ℝ)) :

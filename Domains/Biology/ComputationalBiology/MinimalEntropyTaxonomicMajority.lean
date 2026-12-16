@@ -306,9 +306,9 @@ with an `α`-majority; and (iii) `A''` differs from `A` only in entries that bec
 `A''` collapses exactly the entries of the subtree of `x̂` onto `x̂`,
 `A'' k = if x̂ ≤ A k then x̂ else A k`, and `x̂` accounts for at least `α N` entries of `A''`.
 
-Source: N. W. Hanson, K. M. Konwar, S. J. Hallam, "LCA*: an entropy-based measure for taxonomic
-assignment within assembled metagenomes", Bioinformatics 32 (2016) 3535–3542, Section 2.1,
-Proposition 1 and its proof. -/
+Source: after N. W. Hanson, K. M. Konwar, S. J. Hallam, "LCA*: an entropy-based measure for
+taxonomic assignment within assembled metagenomes", Bioinformatics 32 (2016) 3535–3542,
+Section 2.1, Proposition 1 and its proof, stated there for any n-tuple of annotations. -/
 theorem exists_collapse_minimal_entropy [OrderBot X] [DecidableLE X]
     (hT : ∀ a : X, IsChain (· ≤ ·) (Set.Iic a)) {A : Fin N → X} (hA : IsConsistent A)
     {α : ℝ} (hα : 1 / 2 < α) (hα1 : α ≤ 1) :

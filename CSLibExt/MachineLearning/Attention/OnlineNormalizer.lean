@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.MachineLearning.Attention.Basic
 public import Mathlib.Data.Fin.Tuple.Take
+public import Mathlib.Data.Finset.Max
 
 /-!
 # Online softmax normalizer
@@ -125,3 +126,64 @@ theorem scan_correct {n : ℕ} (x : Fin (n + 1) → ℝ) :
 end OnlineNormalizer
 
 end Cslib.MachineLearning
+
+namespace Cslib.Algorithms.Lean.Numerical.OnlineNormalizer
+
+/-- **The online normalizer computes the softmax normalizer.** For a nonempty finite real
+input, initialize the running maximum at the first input and the normalizer at `1`, then
+update both once per subsequent input using the online recurrence. The final maximum is
+the input maximum, the final normalizer is the sum of exponentials shifted by that maximum,
+and dividing each shifted exponential by this normalizer gives `Cslib.MachineLearning.softmax`.
+
+Indices are zero-based: `n + 1` is the input length and `Fin.last n` is the final index.
+Initializing at the first input is the real-valued form of the source's initial state
+`(-∞, 0)`. All operations are in exact real arithmetic.
+
+Sources: M. Milakov and N. Gimelshein, *Online normalizer calculation for softmax* (2018),
+arXiv:1805.02867, Algorithm 3 and Theorem 1; T. Dao et al., *FlashAttention: Fast and
+Memory-Efficient Exact Attention with IO-Awareness* (2022), arXiv:2205.14135, §3.1 and
+Appendix C, proof of Theorem 1 (the prefix maximum and normalizer invariant). -/
+theorem computes_softmax_normalizer {n : ℕ} (x m d : Fin (n + 1) → ℝ)
+    (hm_init : m 0 = x 0) (hd_init : d 0 = 1)
+    (hm_step : ∀ j : Fin n, m j.succ = max (m j.castSucc) (x j.succ))
+    (hd_step : ∀ j : Fin n,
+      d j.succ = d j.castSucc * Real.exp (m j.castSucc - m j.succ) +
+        Real.exp (x j.succ - m j.succ)) :
+    m (Fin.last n) = Finset.univ.sup' Finset.univ_nonempty x ∧
+      d (Fin.last n) = (∑ j, Real.exp (x j - m (Fin.last n))) ∧
+      ∀ i : Fin (n + 1),
+        Real.exp (x i - m (Fin.last n)) / d (Fin.last n) =
+          Cslib.MachineLearning.softmax x i := by
+  have key : ∀ k : Fin (n + 1),
+      m k = (Cslib.MachineLearning.OnlineNormalizer.scan x k).maxScore ∧
+        d k = (Cslib.MachineLearning.OnlineNormalizer.scan x k).denom := by
+    intro k
+    induction k using Fin.induction with
+    | zero => simp [hm_init, hd_init]
+    | succ i ih =>
+      obtain ⟨ihm, ihd⟩ := ih
+      rw [Cslib.MachineLearning.OnlineNormalizer.scan_succ]
+      have hm : m i.succ =
+          max (Cslib.MachineLearning.OnlineNormalizer.scan x i.castSucc).maxScore (x i.succ) := by
+        rw [hm_step, ihm]
+      refine ⟨hm, ?_⟩
+      rw [hd_step, ihd, ihm, hm]
+      rfl
+  have h := Cslib.MachineLearning.OnlineNormalizer.scan_correct x
+  dsimp only at h
+  obtain ⟨hmax, hden, hw⟩ := h
+  obtain ⟨hm, hd⟩ := key (Fin.last n)
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hm]
+    apply le_antisymm
+    · obtain ⟨i, hi⟩ := hmax.1
+      rw [← hi]
+      exact Finset.le_sup' x (Finset.mem_univ i)
+    · exact Finset.sup'_le _ _ fun i _ => hmax.2 ⟨i, rfl⟩
+  · rw [hd, hm]
+    exact hden
+  · intro i
+    rw [hd, hm]
+    exact hw i
+
+end Cslib.Algorithms.Lean.Numerical.OnlineNormalizer

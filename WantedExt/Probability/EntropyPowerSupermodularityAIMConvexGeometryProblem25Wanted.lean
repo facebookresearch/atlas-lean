@@ -28,7 +28,7 @@ namespace MathlibExt.Probability.EntropyPowerSupermodularityAIMConvexGeometryPro
 /-!
 Source: Problems from the AIM Workshop on Algorithmic Convex Geometry (compiled by N. Goyal),
 Problem 6 (M. Madiman), https://aimath.org/WWN/convexgeometry/convexgeometry.pdf. UnsolvedMath
-record UM-20001293 (`AIM-CONVEX_GEOMETRY-0025`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-20001293 (`AIM-CONVEX_GEOMETRY-0025`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Real random variables take values in `ℝ¹ = EuclideanSpace ℝ (Fin 1)` so that `MathlibExt`'s
 differential entropy `H(f) = -∫ f log f` of a Lebesgue density applies; `H(X)` is the entropy of the

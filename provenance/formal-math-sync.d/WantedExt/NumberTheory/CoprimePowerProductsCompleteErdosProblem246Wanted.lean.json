@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/CoprimePowerProductsCompleteErdosProblem246Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0223ba6dd1e37dbc0b3973006a4ae42a3df37bad2425d109c5d2372fde1c78f5", "rationale": "Prove Birch’s completeness theorem in MathlibExt and preserve the original WantedExt module and declaration names. State the required lower bound on both bases in the opening comment.", "upstream_sha256": "48bb838bba452fbd175003e632af37ade54092ff9d221a3bea09d535038f71e8"}
-  ]
-}

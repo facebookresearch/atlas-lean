@@ -25,3 +25,6 @@ example : Nat.card (ZMod 2 × ZMod 3 →+ AddCircle (1 : ℚ)) ≤ 6 := by
 example (X : Type*) [AddCommGroup X] [Finite X] :
     Nat.card (X →+ AddCircle (1 : ℚ)) ≤ Nat.card X :=
   AddCircle.natCard_addMonoidHom_le X
+
+-- The finiteness instance, found by instance search for a cyclic group.
+example : Finite (ZMod 6 →+ AddCircle (1 : ℚ)) := inferInstance

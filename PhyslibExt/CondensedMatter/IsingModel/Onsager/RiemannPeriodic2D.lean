@@ -48,6 +48,42 @@ namespace StatMech.Onsager
 
 /-! ## A. Riemann sums on the square -/
 
+/-- For `0 < T`, `i < n` and `s ∈ [0, 1]`, the grid point `T (i + s) / n` lies in `[0, T]`. -/
+private lemma grid_mem_Icc {T : ℝ} (hT : 0 < T) {n i : ℕ} (hi : i < n) {s : ℝ}
+    (hs : s ∈ Set.Icc (0 : ℝ) 1) : T * ((i : ℝ) + s) / n ∈ Set.Icc (0 : ℝ) T := by
+  have hnR : (0 : ℝ) < n := by exact_mod_cast Nat.zero_lt_of_lt hi
+  constructor
+  · exact div_nonneg (mul_nonneg hT.le (add_nonneg (Nat.cast_nonneg i) hs.1)) hnR.le
+  · rw [div_le_iff₀ hnR]
+    have hic : (i : ℝ) + s ≤ n := by
+      have hi' : (i : ℝ) + 1 ≤ n := by exact_mod_cast hi
+      linarith [hs.2]
+    nlinarith
+
+/-- Uniform continuity of `f` on the square `[0, T]²` at grid scale: if `f` is jointly
+continuous and `0 < η`, then for all sufficiently large `n` we have `0 < n`, and any two
+points of the square at distance at most `T / n` have `f`-values within `η` of each other. -/
+private lemma exists_grid_modulus (f : ℝ → ℝ → ℝ) (hf : Continuous (Function.uncurry f))
+    (T : ℝ) {η : ℝ} (hη : 0 < η) :
+    ∃ N : ℕ, ∀ n ≥ N, 0 < n ∧ ∀ p ∈ Set.Icc (0 : ℝ) T ×ˢ Set.Icc (0 : ℝ) T,
+      ∀ q ∈ Set.Icc (0 : ℝ) T ×ˢ Set.Icc (0 : ℝ) T, dist p q ≤ T / n →
+        |f p.1 p.2 - f q.1 q.2| ≤ η := by
+  have hu : UniformContinuousOn (Function.uncurry f)
+      (Set.Icc (0 : ℝ) T ×ˢ Set.Icc (0 : ℝ) T) :=
+    (isCompact_Icc.prod isCompact_Icc).uniformContinuousOn_of_continuous hf.continuousOn
+  obtain ⟨δ, hδ, hmod⟩ := (Metric.uniformContinuousOn_iff.mp hu) η hη
+  obtain ⟨N, hN⟩ := exists_nat_gt (T / δ)
+  refine ⟨max N 1, fun n hn => ⟨le_trans (le_max_right _ _) hn, fun p hp q hq hpq => ?_⟩⟩
+  have hnR : (0 : ℝ) < n := by exact_mod_cast le_trans (le_max_right _ _) hn
+  have hΔδ : T / n < δ := by
+    rw [div_lt_iff₀ hnR]
+    have hlt : T / δ < (n : ℝ) :=
+      lt_of_lt_of_le hN (by exact_mod_cast le_trans (le_max_left _ _) hn)
+    rw [div_lt_iff₀ hδ] at hlt
+    linarith
+  rw [← Real.dist_eq]
+  exact le_of_lt (hmod p hp q hq (hpq.trans_lt hΔδ))
+
 lemma ons_riemann_periodic_two (f : ℝ → ℝ → ℝ)
     (hf : Continuous (Function.uncurry f))
     (hper : ∀ y, Function.Periodic (fun x => f x y) (2 * Real.pi)) :
@@ -74,28 +110,16 @@ lemma ons_riemann_periodic_two (f : ℝ → ℝ → ℝ)
   obtain ⟨N₁, hN₁⟩ := (Metric.tendsto_atTop.mp houter) (ε / 2) hεhalf
   let η : ℝ := ε / (4 * T ^ 2)
   have hη : 0 < η := div_pos hε (mul_pos (by norm_num) (sq_pos_of_pos hTpos))
-  let K : Set (ℝ × ℝ) := Set.Icc (0 : ℝ) T ×ˢ Set.Icc (0 : ℝ) T
-  have hK : IsCompact K := isCompact_Icc.prod isCompact_Icc
-  have hu : UniformContinuousOn (Function.uncurry f) K :=
-    hK.uniformContinuousOn_of_continuous hf.continuousOn
-  obtain ⟨δ, hδ, hmod⟩ := (Metric.uniformContinuousOn_iff.mp hu) η hη
-  obtain ⟨N₀, hN₀⟩ := exists_nat_gt (T / δ)
-  refine ⟨max (max N₀ N₁) 1, ?_⟩
+  obtain ⟨N₀, hN₀⟩ := exists_grid_modulus f hf T hη
+  refine ⟨max N₀ N₁, ?_⟩
   intro n hn
-  have hn1 : 1 ≤ n := le_trans (le_max_right _ _) hn
-  have hnN₀ : N₀ ≤ n := le_trans (le_max_left _ _) (le_trans (le_max_left _ _) hn)
-  have hnN₁ : N₁ ≤ n := le_trans (le_max_right _ _) (le_trans (le_max_left _ _) hn)
+  obtain ⟨hn1, hmod⟩ := hN₀ n (le_trans (le_max_left _ _) hn)
+  have hnN₁ : N₁ ≤ n := le_trans (le_max_right _ _) hn
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn1
   have hn0R : (n : ℝ) ≠ 0 := ne_of_gt hnR
   let Δ : ℝ := T / n
   let a : ℕ → ℝ := fun k => T * (k : ℝ) / (n : ℝ)
   have hΔ : 0 < Δ := div_pos hTpos hnR
-  have hΔδ : Δ < δ := by
-    dsimp [Δ]
-    rw [div_lt_iff₀ hnR]
-    have hlt : T / δ < (n : ℝ) := lt_of_lt_of_le hN₀ (by exact_mod_cast hnN₀)
-    rw [div_lt_iff₀ hδ] at hlt
-    linarith
   have hdiff : ∀ k, a (k + 1) - a k = Δ := by
     intro k
     dsimp [a, Δ]
@@ -107,21 +131,9 @@ lemma ons_riemann_periodic_two (f : ℝ → ℝ → ℝ)
     dsimp [a]
     rw [mul_div_assoc, div_self hn0R, mul_one]
   have hamem {k : ℕ} (hk : k < n) : a k ∈ Set.Icc (0 : ℝ) T := by
-    constructor
-    · dsimp [a]
-      positivity
-    · dsimp [a]
-      rw [div_le_iff₀ hnR]
-      have hkc : (k : ℝ) ≤ n := by exact_mod_cast hk.le
-      nlinarith
+    simpa [a] using grid_mem_Icc hTpos hk (s := 0) ⟨le_rfl, zero_le_one⟩
   have ha1mem {k : ℕ} (hk : k < n) : a (k + 1) ∈ Set.Icc (0 : ℝ) T := by
-    constructor
-    · dsimp [a]
-      positivity
-    · dsimp [a]
-      rw [div_le_iff₀ hnR]
-      have hkc : ((k + 1 : ℕ) : ℝ) ≤ n := by exact_mod_cast hk
-      nlinarith
+    simpa [a] using grid_mem_Icc hTpos hk (s := 1) ⟨zero_le_one, le_rfl⟩
   have hslice (x : ℝ) : Continuous (fun y => f x y) :=
     hf.comp (continuous_const.prodMk continuous_id)
   have hinner : ∀ i ∈ Finset.range n,
@@ -155,18 +167,17 @@ lemma ons_riemann_periodic_two (f : ℝ → ℝ → ℝ)
           rw [Set.uIoc_of_le hle] at hy
           have hyK : y ∈ Set.Icc (0 : ℝ) T :=
             ⟨le_trans (hamem hjn).1 (le_of_lt hy.1), le_trans hy.2 (ha1mem hjn).2⟩
-          have hp : (a i, y) ∈ K := ⟨hamem hin, hyK⟩
-          have hq : (a i, a j) ∈ K := ⟨hamem hin, hamem hjn⟩
-          have hydist : dist (a i, y) (a i, a j) < δ := by
+          have hp : (a i, y) ∈ Set.Icc (0 : ℝ) T ×ˢ Set.Icc (0 : ℝ) T := ⟨hamem hin, hyK⟩
+          have hq : (a i, a j) ∈ Set.Icc (0 : ℝ) T ×ˢ Set.Icc (0 : ℝ) T :=
+            ⟨hamem hin, hamem hjn⟩
+          have hydist : dist (a i, y) (a i, a j) ≤ Δ := by
             rw [Prod.dist_eq, dist_self, max_eq_right dist_nonneg, Real.dist_eq,
               abs_of_pos (sub_pos.mpr hy.1)]
             calc
               y - a j ≤ a (j + 1) - a j := sub_le_sub_right hy.2 _
               _ = Δ := hdiff j
-              _ < δ := hΔδ
-          have hout := hmod _ hp _ hq hydist
-          rw [Real.norm_eq_abs, ← Real.dist_eq]
-          exact le_of_lt hout)
+          rw [Real.norm_eq_abs]
+          exact hmod (a i, y) hp (a i, a j) hq hydist)
       rw [Real.norm_eq_abs, hdiff j, abs_of_pos hΔ] at hb
       exact hb
     rw [hdiffeq]
@@ -255,88 +266,43 @@ lemma ons_riemann_periodic_two_shift (f : ℝ → ℝ → ℝ)
   obtain ⟨N₁, hN₁⟩ := (Metric.tendsto_atTop.mp hbase) (ε / 2) hεhalf
   let η : ℝ := ε / (4 * T ^ 2)
   have hη : 0 < η := div_pos hε (mul_pos (by norm_num) (sq_pos_of_pos hTpos))
-  let K : Set (ℝ × ℝ) := Set.Icc (0 : ℝ) T ×ˢ Set.Icc (0 : ℝ) T
-  have hK : IsCompact K := isCompact_Icc.prod isCompact_Icc
-  have hu : UniformContinuousOn (Function.uncurry f) K :=
-    hK.uniformContinuousOn_of_continuous hf.continuousOn
-  obtain ⟨δ, hδ, hmod⟩ := (Metric.uniformContinuousOn_iff.mp hu) η hη
-  obtain ⟨N₀, hN₀⟩ := exists_nat_gt (T / δ)
-  refine ⟨max (max N₀ N₁) 1, ?_⟩
+  obtain ⟨N₀, hN₀⟩ := exists_grid_modulus f hf T hη
+  refine ⟨max N₀ N₁, ?_⟩
   intro n hn
-  have hn1 : 1 ≤ n := le_trans (le_max_right _ _) hn
-  have hnN₀ : N₀ ≤ n := le_trans (le_max_left _ _) (le_trans (le_max_left _ _) hn)
-  have hnN₁ : N₁ ≤ n := le_trans (le_max_right _ _) (le_trans (le_max_left _ _) hn)
+  obtain ⟨hn1, hmod⟩ := hN₀ n (le_trans (le_max_left _ _) hn)
+  have hnN₁ : N₁ ≤ n := le_trans (le_max_right _ _) hn
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn1
   have hn0 : (n : ℝ) ≠ 0 := ne_of_gt hnR
   let Δ : ℝ := T / n
   have hΔ : 0 < Δ := div_pos hTpos hnR
-  have hΔδ : Δ < δ := by
-    dsimp [Δ]
-    rw [div_lt_iff₀ hnR]
-    have hlt : T / δ < (n : ℝ) := lt_of_lt_of_le hN₀ (by exact_mod_cast hnN₀)
-    rw [div_lt_iff₀ hδ] at hlt
-    linarith
   let a : ℕ → ℝ := fun i => T * i / n
   let as : ℕ → ℝ := fun i => T * (i + s) / n
   let bt : ℕ → ℝ := fun i => T * (i + t) / n
   have hamem {i : ℕ} (hi : i < n) : a i ∈ Set.Icc (0 : ℝ) T := by
-    dsimp [a]
-    constructor
-    · positivity
-    · rw [div_le_iff₀ hnR]
-      have hic : (i : ℝ) ≤ n := by exact_mod_cast hi.le
+    simpa [a] using grid_mem_Icc hTpos hi (s := 0) ⟨le_rfl, zero_le_one⟩
+  have hshift {u : ℝ} (hu : u ∈ Set.Icc (0 : ℝ) 1) (i : ℕ) :
+      dist (T * (i + u) / n) (T * i / n) ≤ Δ := by
+    rw [Real.dist_eq]
+    dsimp [Δ]
+    rw [abs_of_nonneg]
+    · have hu1 := hu.2
+      field_simp
       nlinarith
-  have hasmem {i : ℕ} (hi : i < n) : as i ∈ Set.Icc (0 : ℝ) T := by
-    dsimp [as]
-    constructor
-    · exact div_nonneg (mul_nonneg hTpos.le (add_nonneg (Nat.cast_nonneg i) hs.1)) hnR.le
-    · rw [div_le_iff₀ hnR]
-      have hic : (i : ℝ) + s ≤ n := by
-        have hi' : (i : ℝ) ≤ n - 1 := by exact_mod_cast (Nat.le_pred_of_lt hi)
-        linarith [hs.2]
-      nlinarith
-  have hbtmem {i : ℕ} (hi : i < n) : bt i ∈ Set.Icc (0 : ℝ) T := by
-    dsimp [bt]
-    constructor
-    · exact div_nonneg (mul_nonneg hTpos.le (add_nonneg (Nat.cast_nonneg i) ht.1)) hnR.le
-    · rw [div_le_iff₀ hnR]
-      have hic : (i : ℝ) + t ≤ n := by
-        have hi' : (i : ℝ) ≤ n - 1 := by exact_mod_cast (Nat.le_pred_of_lt hi)
-        linarith [ht.2]
-      nlinarith
+    · rw [sub_nonneg]
+      apply div_le_div_of_nonneg_right _ hnR.le
+      nlinarith [hu.1, hTpos]
   have hpoint : ∀ i ∈ Finset.range n, ∀ j ∈ Finset.range n,
       |f (as i) (bt j) - f (a i) (a j)| ≤ η := by
     intro i hi j hj
     have hin := Finset.mem_range.mp hi
     have hjn := Finset.mem_range.mp hj
-    have hp : (as i, bt j) ∈ K := ⟨hasmem hin, hbtmem hjn⟩
-    have hq : (a i, a j) ∈ K := ⟨hamem hin, hamem hjn⟩
-    have hxs : dist (as i) (a i) ≤ Δ := by
-      rw [Real.dist_eq]
-      dsimp [as, a, Δ]
-      rw [abs_of_nonneg]
-      · have hs1 := hs.2
-        field_simp
-        nlinarith
-      · rw [sub_nonneg]
-        apply div_le_div_of_nonneg_right _ hnR.le
-        nlinarith [hs.1, hTpos]
-    have hyt : dist (bt j) (a j) ≤ Δ := by
-      rw [Real.dist_eq]
-      dsimp [bt, a, Δ]
-      rw [abs_of_nonneg]
-      · have ht1 := ht.2
-        field_simp
-        nlinarith
-      · rw [sub_nonneg]
-        apply div_le_div_of_nonneg_right _ hnR.le
-        nlinarith [ht.1, hTpos]
-    have hpdist : dist (as i, bt j) (a i, a j) < δ := by
+    have hp : (as i, bt j) ∈ Set.Icc (0 : ℝ) T ×ˢ Set.Icc (0 : ℝ) T :=
+      ⟨grid_mem_Icc hTpos hin hs, grid_mem_Icc hTpos hjn ht⟩
+    have hq : (a i, a j) ∈ Set.Icc (0 : ℝ) T ×ˢ Set.Icc (0 : ℝ) T := ⟨hamem hin, hamem hjn⟩
+    have hpdist : dist (as i, bt j) (a i, a j) ≤ Δ := by
       rw [Prod.dist_eq]
-      exact (max_le hxs hyt).trans_lt hΔδ
-    have hout := hmod _ hp _ hq hpdist
-    rw [Real.dist_eq] at hout
-    exact le_of_lt hout
+      exact max_le (hshift hs i) (hshift ht j)
+    exact hmod (as i, bt j) hp (a i, a j) hq hpdist
   let S : ℝ := ∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n, f (as i) (bt j)
   let B : ℝ := ∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n, f (a i) (a j)
   have hSB : |S - B| ≤ (n : ℝ) ^ 2 * η := by

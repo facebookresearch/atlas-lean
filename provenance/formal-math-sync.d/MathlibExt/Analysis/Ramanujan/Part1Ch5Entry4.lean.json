@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch5Entry4.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f70751d6d07e623d0e2957826789232cbd2efda32fa1bed7a0ef8ba75a5886e6", "rationale": "Record the ATLAS-side changes already merged in a795867a1b8c20598f67e3949f71177acbac4bfd (Restate Ramanujan docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e4030fe0343e3be606675b673147e6000b2995929baea2dcc084c894369e3c64"}
-  ]
-}

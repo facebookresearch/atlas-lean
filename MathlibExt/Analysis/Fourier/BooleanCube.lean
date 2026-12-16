@@ -38,6 +38,7 @@ These definitions are extracted, with their meanings unchanged, from
 `OpenConjectures.ComputerScience.InversePolynomialInfluenceThreshold.Statement`,
 originally formalized from the MFO-RIMS Tandem Workshop report, Oberwolfach Reports
 (2025), DOI 10.4171/owr/2025/9, source record `OWR-14299088-012`.
+UnsolvedMath record `OWR-14299088-012`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

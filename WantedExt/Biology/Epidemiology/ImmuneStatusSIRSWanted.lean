@@ -31,11 +31,11 @@ Points where the statement below makes the source precise:
 
 * Theorem 1 states a classical solution of an abstract Cauchy problem on
   `ℝ × ℝ × L¹(z_m, z_M)` for every nonnegative initial state in that space, which excludes `0`.
-  A classical solution needs initial data in the domain of the generator, and the source notes
-  that the Lipschitz continuity of the nonlinear part gives a unique mild solution; the statement
-  takes weak solutions, which are the mild ones (Ball 1977), with the boundary condition of (M1)
-  including the boosts to `z_M`. The initial state lies in the nonnegative cone and is not `0`
-  (its total population is positive).
+  The result its proof relies on (Pazy 1983, Theorem 6.1.5) gives a classical solution for initial
+  data in the domain of the generator, and the source notes that the Lipschitz continuity of the
+  nonlinear part gives a unique mild solution; the statement takes weak solutions, which are the
+  mild ones (Ball 1977), with the boundary condition of (M1) including the boosts to `z_M`. The
+  initial state lies in the nonnegative cone and is not `0` (its total population is positive).
 * The source's normalization `∫_v^{z_M} p(z, v) dz = 1` counts the atoms of `p(·, v)` at `z_M`
   and at `z = v` (no boost). The real function `p` of the displayed equations has no atom at
   `z = v`: every boosting contact moves the host (the loss term `-r(t, z)`), so the source's case
@@ -60,7 +60,9 @@ does not give (it gives `b'(0) ≥ d`); a lower bound on `N` follows instead fro
 Sources: M. V. Barbarossa and G. Röst, "Immuno-epidemiology of a population structured by immune
 status: a mathematical study of waning immunity and immune system boosting", J. Math. Biol. 71
 (2015) 1737–1770, Section 2 (model (M1), Assumptions 1–3, Eqs. (2)–(6)), Theorems 1–4 and
-Propositions 1 and 2; preprint arXiv:1411.3195 (Theorems 3.1, 3.2, 4.1 and 4.2); J. M. Ball,
+Propositions 1 and 2; preprint arXiv:1411.3195 (Theorems 3.1, 3.2, 4.1 and 4.2); A. Pazy,
+"Semigroups of linear operators and applications to partial differential equations", Springer
+(1983), Section 6.1; J. M. Ball,
 "Strongly continuous semigroups, weak solutions, and the variation of constants formula", Proc.
 Amer. Math. Soc. 63 (1977) 370–373.
 -/

@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.CommutatorPowerPeriodicDerivedKourovka13Problem
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.34 (I. D.
 Macdonald; V. D. Mazurov). UnsolvedMath record UM-00700952 (`KOU-13.34`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `n ≥ 1` (for `n = 0` the identity is vacuous and the claim fails for free groups); periodic means
 that every element of the derived subgroup has finite order.

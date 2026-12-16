@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/MeteredParkingShuffleCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5b0a2d7b4c19abb3e4f43901461e92a91b917c6598668624633bfc3951676460", "rationale": "Move the wanted parking-function shuffle formula from WantedExt/Combinatorics/Enumerative/MeteredParkingFunctionsWanted.lean and prove it using the low and high parking words. Also: Prove the fixed-first-entry count by summing the shuffle classes, preserving its statement and docstring."}
-  ]
-}

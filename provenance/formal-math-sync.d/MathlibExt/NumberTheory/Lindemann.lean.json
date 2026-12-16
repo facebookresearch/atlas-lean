@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Lindemann.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8fa458fe48f795a9ff06018e8188e68a97f6bbe39708cf0c8038143a791c79bf", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ee089c9a3bc5b0758271bca93877d5dfc75397fc896f9ec1107a1d20a62b9f21"}
-  ]
-}

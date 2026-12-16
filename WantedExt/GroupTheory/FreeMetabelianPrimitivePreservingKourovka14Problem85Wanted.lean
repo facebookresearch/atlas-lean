@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.FreeMetabelianPrimitivePreservingKourovka14Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 14.85 (E. I. Timoshenko, V. Shpilrain).
-UnsolvedMath record UM-00701070 (`KOU-14.85`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00701070 (`KOU-14.85`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `M_n = F_n / F_n''`. A primitive element belongs to a free basis of `M_n`, i.e. it is the image of a
 basis element `xᵢ` under an automorphism of `M_n`. Stated for every rank `n` (the problem notes that

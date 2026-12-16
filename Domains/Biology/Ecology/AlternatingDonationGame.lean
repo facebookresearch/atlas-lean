@@ -42,6 +42,8 @@ stage payoffs `R = b - c`, `S = -c`, `T = b`, `P = 0` averaged over `v`.
 
 ## Main results
 
+* `withErrors_mem_Ioo`: for `0 < ε < 1` and a real vector `p`, indexed by any type, with every
+  entry in `[0, 1]`, every entry of `withErrors ε p` lies in `(0, 1)`.
 * `alternatingMatrix_reactive_reduction`: the stationary distribution is unique for fully
   stochastic strategies and for effective strategies with `0 < ε < 1`, but not for Tit-for-Tat
   against itself; every stationary distribution of `M_A(p, q)` is one of `M_A(p̃, q)` for a
@@ -122,7 +124,7 @@ When `ε ∈ [0, 1]` and every entry of `p` lies in `[0, 1]`, it is read as the 
 of a player using `p` who flips each intended move with probability `ε`.
 
 Source: P. S. Park, M. A. Nowak and C. Hilbe, Nature Communications 13 (2022), 737, Methods. -/
-def withErrors (ε : ℝ) (p : Fin 4 → ℝ) : Fin 4 → ℝ :=
+def withErrors {ι : Type*} (ε : ℝ) (p : ι → ℝ) : ι → ℝ :=
   fun i => (1 - ε) * p i + ε * (1 - p i)
 
 /- The row vector `v ᵥ* M_A`, entry by entry. -/
@@ -235,9 +237,16 @@ theorem existsUnique_isStationary_of_mem_Ioo {p q : Fin 4 → ℝ}
   refine ⟨v, ⟨hvP, hv0, hv1⟩, fun u hu => ?_⟩
   exact (stationary_unique hS hprim hv0 hv1 hvP hu.2.2 hu.1).symm
 
-/- For `0 < ε < 1`, the effective strategy of a memory-one strategy is fully stochastic. -/
-theorem withErrors_mem_Ioo {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1) {p : Fin 4 → ℝ}
-    (hp : IsStrategy p) (i : Fin 4) : withErrors ε p i ∈ Ioo (0 : ℝ) 1 := by
+/-- **Effective memory-one strategies with errors are fully stochastic.** Let `0 < ε < 1` and let
+`p` be a real vector, indexed by any type `ι`, with every entry in `[0, 1]`. Then every entry
+`(1 - ε) p_i + ε (1 - p_i)` of `withErrors ε p` lies in the open interval `(0, 1)`.
+
+Source: derived here, as `(1 - ε) p_i + ε (1 - p_i)` and `1 - ((1 - ε) p_i + ε (1 - p_i))` are
+at least `min ε (1 - ε) > 0`. P. S. Park, M. A. Nowak and C. Hilbe, Nature Communications 13
+(2022), 737, Methods, and M. Kleshnina, C. Hilbe, Š. Šimsa, K. Chatterjee and M. A. Nowak, Nature
+Communications 14 (2023), 4153, Results, play strategies with errors this way. -/
+theorem withErrors_mem_Ioo {ι : Type*} {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1) {p : ι → ℝ}
+    (hp : ∀ i, p i ∈ Icc (0 : ℝ) 1) (i : ι) : withErrors ε p i ∈ Ioo (0 : ℝ) 1 := by
   obtain ⟨h0, h1⟩ := hp i
   simp only [withErrors, mem_Ioo]
   constructor <;> nlinarith [mul_nonneg (sub_nonneg.2 hε₁.le) h0,

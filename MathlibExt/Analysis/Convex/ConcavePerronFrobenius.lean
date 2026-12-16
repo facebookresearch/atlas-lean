@@ -647,7 +647,16 @@ theorem IsMConnected.exists_both {A B : ι → ι → ℝ} (h : IsMConnected A B
     exact hJ' (Set.eq_univ_of_forall hall)
   exact hb (hyperReach_mem hJ2 (hyperRel_mem hJ2 k) (hk a b) ha)
 
--- A strongly connected intersection graph gives M-connectivity.
+/-- **A strongly connected intersection graph gives M-connectivity.** Let `(A, B)` be a two-layer
+network on the nodes `ι`, and give its intersection graph a link `j → i` when `A i j > 0` and
+`B i j > 0`. If the intersection graph is strongly connected, that is, for all nodes `a` and `b`
+there is a path from `a` to `b` along its links (`Relation.ReflTransGen`), then `(A, B)` is
+M-connected (`IsMConnected`).
+
+Source: F. D. Sahneh, A. Vajdi, J. Melander and C. M. Scoglio, "Contact adaption during
+epidemics: a multilayer network formulation approach", IEEE Transactions on Network Science and
+Engineering 6 (2019), Section 3.2, the paragraph after Definition 5, which states this
+sufficient condition for a finite set of nodes. -/
 theorem isMConnected_of_intersection {A B : ι → ι → ℝ}
     (h : ∀ a b, Relation.ReflTransGen (fun j i => 0 < A i j ∧ 0 < B i j) a b) :
     IsMConnected A B := by
@@ -657,7 +666,15 @@ theorem isMConnected_of_intersection {A B : ι → ι → ℝ}
   | tail _ hji ih =>
     exact Relation.ReflTransGen.tail ih (Or.inr ⟨_, rfl, _, _, rfl, rfl, hji.1, hji.2⟩)
 
--- An M-connected network has strongly connected layers.
+/-- **The first layer of an M-connected network is strongly connected.** If a two-layer network
+`(A, B)` on the nodes `ι` is M-connected (`IsMConnected`), then its first layer, with a link
+`j → i` when `A i j > 0`, is strongly connected: for all nodes `a` and `b` there is a path from `a`
+to `b` along its links (`Relation.ReflTransGen`).
+
+Source: F. D. Sahneh, A. Vajdi, J. Melander and C. M. Scoglio, "Contact adaption during
+epidemics: a multilayer network formulation approach", IEEE Transactions on Network Science and
+Engineering 6 (2019), Section 3.2, the paragraph after Definition 5, which states, for a
+finite set of nodes, that both layers being strongly connected is necessary for M-connectivity. -/
 theorem IsMConnected.reflTransGen_left {A B : ι → ι → ℝ} (h : IsMConnected A B) (a b : ι) :
     Relation.ReflTransGen (fun j i => 0 < A i j) a b := by
   by_contra hab
@@ -667,6 +684,15 @@ theorem IsMConnected.reflTransGen_left {A B : ι → ι → ℝ} (h : IsMConnect
   obtain ⟨i, hi, j₁, hj₁, -, -, hA, -⟩ := h.exists_both J hJne hJ'
   exact hi (Relation.ReflTransGen.tail hj₁ hA)
 
+/-- **The second layer of an M-connected network is strongly connected.** If a two-layer network
+`(A, B)` on the nodes `ι` is M-connected (`IsMConnected`), then its second layer, with a link
+`j → i` when `B i j > 0`, is strongly connected: for all nodes `a` and `b` there is a path from `a`
+to `b` along its links (`Relation.ReflTransGen`).
+
+Source: F. D. Sahneh, A. Vajdi, J. Melander and C. M. Scoglio, "Contact adaption during
+epidemics: a multilayer network formulation approach", IEEE Transactions on Network Science and
+Engineering 6 (2019), Section 3.2, the paragraph after Definition 5, which states, for a
+finite set of nodes, that both layers being strongly connected is necessary for M-connectivity. -/
 theorem IsMConnected.reflTransGen_right {A B : ι → ι → ℝ} (h : IsMConnected A B) (a b : ι) :
     Relation.ReflTransGen (fun j i => 0 < B i j) a b := by
   by_contra hab

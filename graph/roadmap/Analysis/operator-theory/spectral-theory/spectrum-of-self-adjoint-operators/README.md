@@ -1,0 +1,23 @@
+# Spectrum of self-adjoint operators
+
+## Spectral measures and spectral types
+
+- [Reducing subspace of a partially defined operator](reducing-subspace-of-a-partially-defined-operator.md)
+- [Spectral projections of a real Borel multiplier](spectral-projections-of-a-real-multiplier.md)
+- [Coefficient measures of coordinate multiplication](coefficient-measures-of-coordinate-multiplication.md)
+- [Maximal spectral vectors and measures](maximal-spectral-vectors.md)
+- [Existence of a maximal spectral vector](existence-of-a-maximal-spectral-vector.md)
+- [Absolutely continuous, singular continuous and pure point spectral subspaces](spectral-subspaces-of-the-three-measure-types.md)
+- [Spectral type decomposition of coordinate multiplication](spectral-type-decomposition-of-coordinate-multiplication.md)
+- [Orthogonal decomposition by spectral type](orthogonal-decomposition-by-spectral-type.md)
+
+## Spectral bounds and essential spectrum
+
+- [Spectrum of an accretive operator has nonnegative real part](spectrum-re-nonneg-of-re-apply-inner-sel.md)
+- [Positivity iff spectrum nonnegative](positive-iff-spectrum-nonneg.md)
+- [Rayleigh quotient of a shifted operator](rayleigh-quotient-algebra-map-sub.md)
+- [Spectrum bounds over nonzero vectors](self-adjoint-spectrum-subset-icc-nonzero.md)
+- [Spectrum bounds over all vectors](self-adjoint-spectrum-subset-icc.md)
+- [Singular sequences and the essential spectrum](mem-essential-spectrum-tfae.md)
+- [Singular sequences and the essential spectrum of a self-adjoint operator](singular-sequences.md)
+- [Free-band rigidity for a whole-line discrete Schrödinger operator](free-band-rigidity-for-a-discrete-schrodinger-operator.md)

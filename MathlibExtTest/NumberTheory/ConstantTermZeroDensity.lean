@@ -145,4 +145,17 @@ example {r : ℕ} (Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) :
   constantTerm_tilde_zero_density Nat.prime_two 0 (fun _ => by simp [Int.ModEq])
     ⟨1, by simp⟩ Q
 
+-- Modulo two this sequence is constant, while modulo four it has period two.
+-- The two distinct residues check that the return is at the full prime power.
+example :
+    let P : AddMonoidAlgebra ℤ (Fin 1 → ℤ) := -1
+    let s := fun n : ℕ => ((P ^ n * 1).coeff 0 : ZMod 4)
+    s 0 = 1 ∧ s 1 = 3 ∧ (∀ n, s (n + 2) = s n) ∧ IsRecurrentSeq s := by
+  intro P s
+  have hP : P ^ 2 = 1 := by simp [P]
+  refine ⟨by simp [s], ?_, fun n => by simp [s, pow_add, hP], ?_⟩
+  · simpa [s, P] using (show (-1 : ZMod 4) = 3 by decide)
+  · exact isRecurrentSeq_constantTerm_mod_primePow Nat.prime_two (a := 2) (by decide) P 1
+      ⟨1, Nat.one_pos, by norm_num [P]⟩
+
 end MetaMathlibExt

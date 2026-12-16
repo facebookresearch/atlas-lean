@@ -72,14 +72,33 @@ theorem fermatNumber_mod_prime_exact_preperiod_period (p v w : ℕ)
       ∀ kp : ℕ, 0 < kp →
         Function.Periodic (fun n : ℕ => ((Nat.fermatNumber (v + n) : ℕ) : ZMod p)) kp →
           orderOf (2 : ZMod w) ∣ kp
-  have hk1 : (2 : ZMod w) ^ orderOf (2 : ZMod w) = 1 := pow_orderOf_eq_one _
-  have h2kcast : ((2 ^ orderOf (2 : ZMod w) : ℕ) : ZMod w) = ((1 : ℕ) : ZMod w) := by
-    have c1 : ((2 ^ orderOf (2 : ZMod w) : ℕ) : ZMod w)
-        = (2 : ZMod w) ^ orderOf (2 : ZMod w) := by
-      rw [Nat.cast_pow, Nat.cast_ofNat]
-    rw [c1, hk1, Nat.cast_one]
+  have hpow_eq_one_iff : ∀ k : ℕ, (2 : ZMod w) ^ k = 1 ↔ 2 ^ k ≡ 1 [MOD w] := by
+    intro k
+    rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one]
   have hmodk : 2 ^ orderOf (2 : ZMod w) ≡ 1 [MOD w] :=
-    (ZMod.natCast_eq_natCast_iff _ _ _).mp h2kcast
+    (hpow_eq_one_iff _).mp (pow_orderOf_eq_one _)
+  have hdvd_of_periodic : ∀ h kp : ℕ,
+      Function.Periodic (fun n : ℕ => ((Nat.fermatNumber (h + n) : ℕ) : ZMod p)) kp →
+        2 ^ v * w ∣ 2 ^ h * (2 ^ kp - 1) := by
+    intro h kp hper
+    have h0 := hper 0
+    simp only [zero_add, add_zero] at h0
+    have hF0 : (2 : ZMod p) ^ (2 ^ (h + kp)) = (2 : ZMod p) ^ (2 ^ h) := by
+      have h00 : (2 : ZMod p) ^ (2 ^ (h + kp)) + 1 = (2 : ZMod p) ^ (2 ^ h) + 1 := by
+        rw [← hF (h + kp), ← hF h]
+        exact h0
+      exact add_right_cancel_iff.mp h00
+    have hmod0 : 2 ^ (h + kp) ≡ 2 ^ h [MOD orderOf (2 : ZMod p)] :=
+      hfin2p.pow_eq_pow_iff_modEq.mp hF0
+    rw [hord] at hmod0
+    have hle : 2 ^ h ≤ 2 ^ (h + kp) :=
+      Nat.pow_le_pow_right (by norm_num) (Nat.le_add_right h kp)
+    have hdvd : 2 ^ v * w ∣ 2 ^ (h + kp) - 2 ^ h :=
+      (Nat.modEq_iff_dvd' hle).mp hmod0.symm
+    have e1 : 2 ^ (h + kp) = 2 ^ h * 2 ^ kp := pow_add 2 h kp
+    have efac : 2 ^ (h + kp) - 2 ^ h = 2 ^ h * (2 ^ kp - 1) := by
+      rw [e1, Nat.mul_sub, mul_one]
+    rwa [efac] at hdvd
   refine ⟨?_, ?_, ?_⟩
   · intro n
     have hmodt : 2 ^ (n + orderOf (2 : ZMod w)) ≡ 2 ^ n [MOD w] := by
@@ -115,24 +134,7 @@ theorem fermatNumber_mod_prime_exact_preperiod_period (p v w : ℕ)
     rw [hF, hF, hpow]
   · intro h hhv
     rintro ⟨kp, hkppos, hper⟩
-    have h0 := hper 0
-    simp only [zero_add, add_zero] at h0
-    have hF0 : (2 : ZMod p) ^ (2 ^ (h + kp)) = (2 : ZMod p) ^ (2 ^ h) := by
-      have h00 : (2 : ZMod p) ^ (2 ^ (h + kp)) + 1 = (2 : ZMod p) ^ (2 ^ h) + 1 := by
-        rw [← hF (h + kp), ← hF h]
-        exact h0
-      exact add_right_cancel_iff.mp h00
-    have hmod0 : 2 ^ (h + kp) ≡ 2 ^ h [MOD orderOf (2 : ZMod p)] :=
-      hfin2p.pow_eq_pow_iff_modEq.mp hF0
-    rw [hord] at hmod0
-    have hle : 2 ^ h ≤ 2 ^ (h + kp) :=
-      Nat.pow_le_pow_right (by norm_num) (Nat.le_add_right h kp)
-    have hdvd : 2 ^ v * w ∣ 2 ^ (h + kp) - 2 ^ h :=
-      (Nat.modEq_iff_dvd' hle).mp hmod0.symm
-    have e1 : 2 ^ (h + kp) = 2 ^ h * 2 ^ kp := pow_add 2 h kp
-    have efac : 2 ^ (h + kp) - 2 ^ h = 2 ^ h * (2 ^ kp - 1) := by
-      rw [e1, Nat.mul_sub, mul_one]
-    rw [efac] at hdvd
+    have hdvd := hdvd_of_periodic h kp hper
     have e2 : 2 ^ h * 2 ^ (v - h) = 2 ^ v := by rw [← pow_add, Nat.add_sub_cancel' (le_of_lt hhv)]
     rw [← e2, mul_assoc] at hdvd
     have hdvd2 : 2 ^ (v - h) * w ∣ 2 ^ kp - 1 :=
@@ -144,38 +146,11 @@ theorem fermatNumber_mod_prime_exact_preperiod_period (p v w : ℕ)
     have hO : Odd (2 ^ kp - 1) := Nat.Even.sub_odd Nat.one_le_two_pow hE odd_one
     exact (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr h2dvdM)
   · intro kp hkppos hper
-    have h0 := hper 0
-    simp only [zero_add, add_zero] at h0
-    have hF0 : (2 : ZMod p) ^ (2 ^ (v + kp)) = (2 : ZMod p) ^ (2 ^ v) := by
-      have h00 : (2 : ZMod p) ^ (2 ^ (v + kp)) + 1 = (2 : ZMod p) ^ (2 ^ v) + 1 := by
-        rw [← hF (v + kp), ← hF v]
-        exact h0
-      exact add_right_cancel_iff.mp h00
-    have hmod0 : 2 ^ (v + kp) ≡ 2 ^ v [MOD orderOf (2 : ZMod p)] :=
-      hfin2p.pow_eq_pow_iff_modEq.mp hF0
-    rw [hord] at hmod0
-    have hle : 2 ^ v ≤ 2 ^ (v + kp) :=
-      Nat.pow_le_pow_right (by norm_num) (Nat.le_add_right v kp)
-    have hdvd : 2 ^ v * w ∣ 2 ^ (v + kp) - 2 ^ v :=
-      (Nat.modEq_iff_dvd' hle).mp hmod0.symm
-    have e1 : 2 ^ (v + kp) = 2 ^ v * 2 ^ kp := pow_add 2 v kp
-    have efac : 2 ^ (v + kp) - 2 ^ v = 2 ^ v * (2 ^ kp - 1) := by
-      rw [e1, Nat.mul_sub, mul_one]
-    rw [efac] at hdvd
+    have hdvd := hdvd_of_periodic v kp hper
     have hdvd2 : w ∣ 2 ^ kp - 1 :=
       (Nat.mul_dvd_mul_iff_left (pow_pos (by norm_num : 0 < 2) v)).mp hdvd
-    have hkp1 : (2 : ZMod w) ^ kp = 1 := by
-      obtain ⟨c, hc⟩ := hdvd2
-      have hge : 1 ≤ 2 ^ kp := Nat.one_le_two_pow
-      have e : 2 ^ kp = w * c + 1 := by omega
-      have c1 : ((2 ^ kp : ℕ) : ZMod w) = (2 : ZMod w) ^ kp := by
-        rw [Nat.cast_pow, Nat.cast_ofNat]
-      have c2 : ((w * c + 1 : ℕ) : ZMod w) = 1 := by
-        rw [Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, Nat.cast_one, zero_mul,
-          zero_add]
-      have heq : ((2 ^ kp : ℕ) : ZMod w) = ((w * c + 1 : ℕ) : ZMod w) := by rw [e]
-      rw [c1] at heq
-      rwa [c2] at heq
+    have hkp1 : (2 : ZMod w) ^ kp = 1 :=
+      (hpow_eq_one_iff kp).mpr ((Nat.modEq_iff_dvd' Nat.one_le_two_pow).mpr hdvd2).symm
     exact orderOf_dvd_of_pow_eq_one hkp1
 
 end

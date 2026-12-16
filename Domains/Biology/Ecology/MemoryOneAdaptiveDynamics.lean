@@ -45,7 +45,8 @@ explicit equation from which `𝒞` is not a local attractor, that the analogous
 invariant for memory-n strategies, and that with equal gains from switching, `R + P = S + T`,
 solutions come in pairs related by time reversal and the reflection
 `p ↦ p̃ = (1 - p_DD, 1 - p_DC, 1 - p_CD, 1 - p_CC)` (`dualStrategy`). The theorem
-`memoryOne_adaptiveDynamics_counting_timeReversal` states all of it.
+`memoryOne_adaptiveDynamics_counting_timeReversal` states the planned page's statement, and the
+declarations after it state the rest, in the forms given below.
 
 ## Main definitions
 
@@ -53,18 +54,23 @@ solutions come in pairs related by time reversal and the reflection
 
 ## Main results
 
-* `memoryOne_adaptiveDynamics_counting_timeReversal`, for `b > c > 0`:
-  (0) for interior strategies `p, p' ∈ (0, 1)⁴` the outcome chain is primitive, with a unique
-  stationary distribution, which gives the long-run payoff;
+* `memoryOne_adaptiveDynamics_counting_timeReversal`, for `b > c > 0`, the page's statement:
   (1) in every symmetric repeated `2 × 2` game, every solution in `(0, 1)⁴` on an interval that
-  meets `𝒞` stays in `𝒞`;
-  (2)–(4) in the donation game `(b - c, -c, b, 0)`, the equation for `d`, the sign of the change of
-  `|d|` along solutions off `𝒞`, and that `𝒞` is not a local attractor;
-  (5) for memory-n strategies in every game, along solutions with all coordinates in `(0, 1)` on an
-  interval, the invariance of `p_(C s; D s) = p_(D s; C s)`;
-  (6)–(8) in every game with `R + P = S + T`, the time-reversal duality, with critical points
-  mapped to critical points, also for the rescaled system of the donation game on all of `ℝ⁴`,
-  the reflection `p ↦ p̃` and the exchange of limit sets.
+  starts in `𝒞` at time `0` stays in `𝒞`; (2)–(4) in the donation game `(b - c, -c, b, 0)`, the
+  equation for `d`, the decrease of `|d|` off `𝒞` exactly where `p_CC + p_DD > p_CD + p_DC`, and
+  that `𝒞` is not a local attractor; (5) for memory-n strategies in every game, the invariance of
+  `p_(C s; D s) = p_(D s; C s)`; (6)–(9) in the donation game, the time-reversal duality, the
+  reflection `p ↦ p̃`, critical points and limit sets.
+* `memoryOne_markovMatrix_stationary`: for interior strategies the outcome chain has exactly one
+  stationary distribution, which gives the long-run payoff.
+* Our derivations: `memoryOne_markovMatrix_isPrimitive` and
+  `memoryOne_counting_distance_increases`.
+* Our extensions of results the source states in a narrower form, which their docstrings cite:
+  `memoryOne_counting_invariant_any_time`, `memoryOne_counting_not_attracting`,
+  `memoryOne_criticalPoint_dual_equalGains`, `memoryOne_rescaledField_timeReversal`,
+  `memoryOne_dualStrategy_reflection` and `memoryOne_dual_clusterPoints`.
+* `memoryOne_timeReversal_equalGains`: the time-reversal duality in every game with
+  `R + P = S + T`.
 
 ## Implementation notes
 
@@ -894,74 +900,59 @@ theorem adaptiveDynamics_comp_apply_zero (R S T P : ℝ) {p : Fin 4 → ℝ} (hp
 
 /-- **Counting strategies and time reversal in memory-one adaptive dynamics.** Let `b > c > 0`.
 Write `A = longRunPayoff R S T P` for the long-run payoff and `ṗ = adaptiveDynamics R S T P p` for
-the adaptive dynamics of memory-one strategies `p = (p_CC, p_CD, p_DC, p_DD)` (`p 0, …, p 3`). A
-solution on a set `I ⊆ ℝ` of times is a curve `p` with `p(t) ∈ (0, 1)⁴` (`IsInterior`) and
+the adaptive dynamics of memory-one strategies `p = (p_CC, p_CD, p_DC, p_DD)` (`p 0, …, p 3`), and
+call the donation game the game `(R, S, T, P) = (b - c, -c, b, 0)`. A solution on a set `I ⊆ ℝ` of
+times is a curve `p` with `p(t) ∈ (0, 1)⁴` (`IsInterior`), where the dynamics is defined, and
 derivative `ṗ(t)` at every `t ∈ I`. Let `𝒞 = {p ∈ [0, 1]⁴ | p_CD = p_DC}` (`countingSet`),
 `d = p_CD - p_DC`, `r(p)` the polynomial of the source's Eq. (16) (`denominatorFactor`),
 `D(p) = (1 - p_CD + p_DC) r(p)²` (`commonDenominator`), `F` the polynomial vector field
 `fᵢ (b gᵢ + c hᵢ)` of the source's Eqs. (17)–(18) (`rescaledField b c`), and
 `p̃ = (1 - p_DD, 1 - p_DC, 1 - p_CD, 1 - p_CC)` (`dualStrategy`).
 
-0. For all payoffs and `p, p' ∈ (0, 1)⁴`, the outcome chain `M(p, p')` (`markovMatrix`) is
-   primitive and has exactly one stationary distribution `v`, and `A(p, p') = v · (R, S, T, P)`.
-1. *Invariance in every game.* For all payoffs `R, S, T, P` and every solution on a preconnected
-   set `I` (an interval), if `p(t₀) ∈ 𝒞` for some `t₀ ∈ I` then `p(t) ∈ 𝒞` for all `t ∈ I`. Every
-   solution in `ℝ⁴` of the rescaled system `ṗ = F(p)` on such an `I` likewise keeps `p_CD = p_DC`
-   once it holds at one time.
-2. *The equation for `d`* in the donation game `(R, S, T, P) = (b - c, -c, b, 0)`: for
-   `p ∈ (0, 1)⁴`, `D(p) > 0`, `D(p) ṗ = F(p)`, `Φ(p) = -p_DD (1 - p_DD + p_CC) (1 - p_CC) / D(p)`
-   is negative, and `ḋ = Φ(p) (b - c) (1 - p_CD + p_DC) d (p_CC - p_CD - p_DC + p_DD)`.
-3. *The sign of the change of `|d|`.* Along every solution of the donation game, at every time `t`
-   with `d(t) ≠ 0`, `|d|` has a derivative `r` at `t`; `r < 0` exactly when
-   `p_CC + p_DD > p_CD + p_DC`, and `r > 0` exactly when `p_CC + p_DD < p_CD + p_DC`.
-4. *`𝒞` is not a local attractor.* For every neighbourhood `U` of `𝒞` there is a solution of the
-   donation game on all of `ℝ` that stays in `U` and at distance at least some `δ > 0` from `𝒞`.
+1. *Counting strategies are invariant.* For all payoffs `R, S, T, P` and every solution on a
+   preconnected set `I` (an interval) containing `0`, if `p(0) ∈ 𝒞` then `p(t) ∈ 𝒞` for all
+   `t ∈ I`.
+2. *The equation for `d`* in the donation game: for `p ∈ (0, 1)⁴`, the common denominator `D(p)`
+   of the dynamics is positive and `D(p) ṗ = F(p)`; `Φ(p) = -p_DD (1 - p_DD + p_CC) (1 - p_CC) /
+   D(p)` is negative, and `ḋ = Φ(p) (b - c) (1 - p_CD + p_DC) d (p_CC - p_CD - p_DC + p_DD)`.
+3. *Off `𝒞`, `|d|` decreases exactly where `p_CC + p_DD > p_CD + p_DC`.* Along every solution of
+   the donation game, at every time `t` with `d(t) ≠ 0`, `|d|` has a derivative `r` at `t`, and
+   `r < 0` exactly when `p_CC + p_DD > p_CD + p_DC`.
+4. *`𝒞` is not a local attractor* of the donation game: no neighbourhood `U` of `𝒞` is such that
+   every solution on `[0, ∞)` with `p(0) ∈ U` approaches `𝒞`, its distance to `𝒞` tending to `0`
+   as `t → ∞`.
 5. *Memory-n strategies.* For all `n`, all payoffs and every sequence `s` of `n` moves, every
    solution `p` of the memory-`(n + 1)` adaptive dynamics (`MemoryNAdaptiveDynamics`) on a
    preconnected set `I`, with all coordinates in `(0, 1)`, that has
-   `p_(C s; D s) = p_(D s; C s)` (`historyCD s`, `historyDC s`) at one time of `I` has it at every
-   time of `I`.
-6. *Time reversal.* For all payoffs with `R + P = S + T` and every solution `p` on a set `I`,
-   `t ↦ p̃(-t)` is a solution on `-I` (on `(-b', -a')` when `I = (a', b')`); and if
-   `p ∈ (0, 1)⁴` is a critical point, `ṗ = 0`, then so is `p̃`. Likewise, on all of `ℝ⁴`, if `p`
-   solves the rescaled system `ṗ = F(p)` at every time of `I` then `t ↦ p̃(-t)` solves it at every
-   time of `-I`, and if `F(p) = 0` then `F(p̃) = 0`.
-7. *The involution.* For all `p ∈ ℝ⁴`, the dual of `p̃` is `p`; `p̃ ∈ [0, 1]⁴` if
-   `p ∈ [0, 1]⁴`; `p̃ = p` exactly when `p_CC + p_DD = 1` and `p_CD + p_DC = 1`; the midpoint
-   `(p + p̃) / 2` lies on that plane and `p - p̃` is orthogonal to every vector `v` with
-   `v_CC + v_DD = 0` and `v_CD + v_DC = 0`: `p ↦ p̃` is the reflection through the plane.
-8. *Limit sets.* For every curve `p : ℝ → ℝ⁴`, `p ↦ p̃` maps the forward limit set of `p`, its
-   cluster points as `t → ∞`, onto the backward limit set of `t ↦ p̃(-t)`, its cluster points as
-   `t → -∞`, and the backward limit set of `p` onto the forward limit set of `t ↦ p̃(-t)`. More
-   generally, for every filter `l` on `ℝ` (such as `t → b'` from below), `x` is a cluster point
-   of `p` along `l` exactly when `x̃` is a cluster point of `t ↦ p̃(-t)` along the image of `l`
-   under `t ↦ -t`.
+   `p_(C s; D s) = p_(D s; C s)` (`historyCD s`, `historyDC s`: in the oldest remembered round
+   the player cooperated and the co-player defected, respectively the reverse, and in each later
+   round both players made the move `sᵢ`) at one time of `I` has it at every time of `I`.
+6. *Time reversal* in the donation game: if `p` is a solution on `(a', b')`, then `t ↦ p̃(-t)` is
+   a solution on `(-b', -a')`.
+7. *The involution.* For `p ∈ [0, 1]⁴`, `p̃ ∈ [0, 1]⁴` and the dual of `p̃` is `p`, and `p̃` is the
+   reflection of `p` through the plane `p_CC + p_DD = 1, p_CD + p_DC = 1`: the midpoint
+   `(p + p̃) / 2` lies on the plane and `p - p̃` is orthogonal to every vector `v` with
+   `v_CC + v_DD = 0` and `v_CD + v_DC = 0`.
+8. *Critical points.* If `p ∈ (0, 1)⁴` is a critical point of the donation game, `ṗ = 0`, then so
+   is `p̃`.
+9. *Limit sets.* For every solution `p` of the donation game on all of `ℝ`, `p ↦ p̃` maps the
+   forward limit set of `p`, its cluster points as `t → ∞`, onto the backward limit set of
+   `t ↦ p̃(-t)`, its cluster points as `t → -∞`, and the backward limit set of `p` onto the
+   forward limit set of `t ↦ p̃(-t)`.
 
 Source: P. LaPorte, C. Hilbe and M. A. Nowak, "Adaptive dynamics of memory-one strategies in the
-repeated donation game", PLoS Comput. Biol. 19 (2023), e1010987: Eqs. (4)–(6) and the paragraph
-before Eq. (5) (item 0: the uniqueness of the stationary distribution for `p, p' ∈ (0, 1)⁴`, and
-the payoff); in Methods, Proposition 1 with Eqs. (19)–(21) and the paragraph after its proof
-(items 1–4 in the donation game), Proposition 6 (item 1 in every game), Eqs. (15)–(18) (the system
-`F`, which the source writes for the dynamics multiplied by `D`, stated positive in the interior;
-the printed `g₄` should read `g₁(1 - w, 1 - z, 1 - y, 1 - x)`, the form used here),
-Proposition 7 (item 5), and Proposition 2 with its proof (item 6 for the rescaled system of the
-donation game), with Eq. (22) and the paragraph after it (items 6–8); Results, "Structural
-properties of adaptive dynamics", Eqs. (7) and (8) (item 6 in every game with equal gains from
-switching). Derived here: the primitivity of
-the chain in item 0, from the positive entries of Eq. (4); the uniqueness argument behind items 1
-and 5; the factorization of `ṗ_CD - ṗ_DC` in every game; the rest points off `𝒞` near `𝒞` behind
-item 4, where the source notes the sign of `ḋ`; and item 8 along any filter. -/
+repeated donation game", PLoS Comput. Biol. 19 (2023), e1010987: Results, "Structural properties
+of adaptive dynamics", and in Methods, Propositions 1 and 6 (item 1); Eqs. (15)–(21), the
+positivity of the common denominator stated before Eq. (17) (item 2; the printed `g₄` of
+Eq. (18) should read `g₁(1 - w, 1 - z, 1 - y, 1 - x)`, the form used here); the paragraph after
+the proof of Proposition 1, whose sentence on the decrease of `d` holds off `𝒞` (items 3 and 4);
+Proposition 7, Eq. (42) and the notation before Proposition 7 (item 5); Results, "Structural
+properties of adaptive dynamics", before Eq. (7) (item 6), and Proposition 2 and Eq. (22) with the
+paragraph after it (items 6–9). -/
 theorem memoryOne_adaptiveDynamics_counting_timeReversal {b c : ℝ} (hc : 0 < c) (hcb : c < b) :
-    (∀ (R S T P : ℝ) (p p' : Fin 4 → ℝ), IsInterior p → IsInterior p' →
-      (markovMatrix p p').IsPrimitive ∧ (∃! v, IsStationary (markovMatrix p p') v) ∧
-        ∀ v, IsStationary (markovMatrix p p') v →
-          longRunPayoff R S T P p p' = v ⬝ᵥ payoffX R S T P) ∧
-    (∀ (R S T P : ℝ) (I : Set ℝ) (p : ℝ → Fin 4 → ℝ), IsPreconnected I →
+    (∀ (R S T P : ℝ) (I : Set ℝ) (p : ℝ → Fin 4 → ℝ), IsPreconnected I → 0 ∈ I →
       (∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics R S T P (p t)) t) →
-        ∀ t₀ ∈ I, p t₀ ∈ countingSet → ∀ t ∈ I, p t ∈ countingSet) ∧
-    (∀ (I : Set ℝ) (p : ℝ → Fin 4 → ℝ), IsPreconnected I →
-      (∀ t ∈ I, HasDerivAt p (rescaledField b c (p t 0) (p t 1) (p t 2) (p t 3)) t) →
-        ∀ t₀ ∈ I, p t₀ 1 = p t₀ 2 → ∀ t ∈ I, p t 1 = p t 2) ∧
+        p 0 ∈ countingSet → ∀ t ∈ I, p t ∈ countingSet) ∧
     (∀ q : Fin 4 → ℝ, IsInterior q →
       0 < commonDenominator q ∧
       (∀ k, commonDenominator q * adaptiveDynamics (b - c) (-c) b 0 q k =
@@ -973,10 +964,11 @@ theorem memoryOne_adaptiveDynamics_counting_timeReversal {b c : ℝ} (hc : 0 < c
     (∀ (I : Set ℝ) (p : ℝ → Fin 4 → ℝ),
       (∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics (b - c) (-c) b 0 (p t)) t) →
         ∀ t ∈ I, p t 1 ≠ p t 2 → ∃ r, HasDerivAt (fun s => |p s 1 - p s 2|) r t ∧
-          (r < 0 ↔ p t 1 + p t 2 < p t 0 + p t 3) ∧ (0 < r ↔ p t 0 + p t 3 < p t 1 + p t 2)) ∧
-    (∀ U ∈ 𝓝ˢ countingSet, ∃ p : ℝ → Fin 4 → ℝ,
-      (∀ t, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics (b - c) (-c) b 0 (p t)) t) ∧
-        (∀ t, p t ∈ U) ∧ ∃ δ > 0, ∀ t, δ ≤ Metric.infDist (p t) countingSet) ∧
+          (r < 0 ↔ p t 1 + p t 2 < p t 0 + p t 3)) ∧
+    (¬ ∃ U ∈ 𝓝ˢ countingSet, ∀ p : ℝ → Fin 4 → ℝ,
+      (∀ t, 0 ≤ t → IsInterior (p t) ∧
+        HasDerivAt p (adaptiveDynamics (b - c) (-c) b 0 (p t)) t) →
+      p 0 ∈ U → Tendsto (fun t => Metric.infDist (p t) countingSet) atTop (𝓝 0)) ∧
     (∀ (n : ℕ) (R S T P : ℝ) (s : Fin n → Bool) (I : Set ℝ)
       (p : ℝ → MemoryNAdaptiveDynamics.History n → ℝ), IsPreconnected I →
       (∀ t ∈ I, IsInterior (p t) ∧
@@ -985,52 +977,217 @@ theorem memoryOne_adaptiveDynamics_counting_timeReversal {b c : ℝ} (hc : 0 < c
           p t₀ (MemoryNAdaptiveDynamics.historyDC s) →
         ∀ t ∈ I, p t (MemoryNAdaptiveDynamics.historyCD s) =
           p t (MemoryNAdaptiveDynamics.historyDC s)) ∧
-    (∀ R S T P : ℝ, R + P = S + T →
-      (∀ (I : Set ℝ) (p : ℝ → Fin 4 → ℝ),
-        (∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics R S T P (p t)) t) →
-          ∀ t ∈ -I, IsInterior (dualStrategy (p (-t))) ∧
-            HasDerivAt (fun s => dualStrategy (p (-s)))
-              (adaptiveDynamics R S T P (dualStrategy (p (-t)))) t) ∧
-      ∀ q : Fin 4 → ℝ, IsInterior q → adaptiveDynamics R S T P q = 0 →
-        adaptiveDynamics R S T P (dualStrategy q) = 0) ∧
+    (∀ (a' b' : ℝ) (p : ℝ → Fin 4 → ℝ),
+      (∀ t ∈ Ioo a' b', IsInterior (p t) ∧
+        HasDerivAt p (adaptiveDynamics (b - c) (-c) b 0 (p t)) t) →
+      ∀ t ∈ Ioo (-b') (-a'), IsInterior (dualStrategy (p (-t))) ∧
+        HasDerivAt (fun s => dualStrategy (p (-s)))
+          (adaptiveDynamics (b - c) (-c) b 0 (dualStrategy (p (-t)))) t) ∧
+    (∀ p : Fin 4 → ℝ, IsStrategy p →
+      IsStrategy (dualStrategy p) ∧ dualStrategy (dualStrategy p) = p ∧
+      ((1 / 2 : ℝ) • (p + dualStrategy p)) 0 + ((1 / 2 : ℝ) • (p + dualStrategy p)) 3 = 1 ∧
+      ((1 / 2 : ℝ) • (p + dualStrategy p)) 1 + ((1 / 2 : ℝ) • (p + dualStrategy p)) 2 = 1 ∧
+      ∀ v : Fin 4 → ℝ, v 0 + v 3 = 0 → v 1 + v 2 = 0 → (p - dualStrategy p) ⬝ᵥ v = 0) ∧
+    (∀ q : Fin 4 → ℝ, IsInterior q → adaptiveDynamics (b - c) (-c) b 0 q = 0 →
+      adaptiveDynamics (b - c) (-c) b 0 (dualStrategy q) = 0) ∧
+    ∀ p : ℝ → Fin 4 → ℝ,
+      (∀ t, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics (b - c) (-c) b 0 (p t)) t) →
+      dualStrategy '' {x | MapClusterPt x atTop p} =
+          {y | MapClusterPt y atBot fun t => dualStrategy (p (-t))} ∧
+        dualStrategy '' {x | MapClusterPt x atBot p} =
+          {y | MapClusterPt y atTop fun t => dualStrategy (p (-t))} := by
+  have hgain : (b - c) + 0 = -c + b := by ring
+  refine ⟨fun R S T P I p hI h0I hp h0 t ht =>
+      ⟨isStrategy_of_isInterior (hp t ht).1, apply_one_eq_apply_two hI hp h0I h0.2 t ht⟩,
+    fun q hq => ⟨commonDenominator_pos hq, commonDenominator_mul_adaptiveDynamics hq,
+      neg_div_commonDenominator_neg hq, adaptiveDynamics_one_sub_two_donation hq⟩,
+    fun I p hp t ht hd => ?_, ?_,
+    fun n R S T P s I p hI hp t₀ ht₀ h0 =>
+      MemoryNAdaptiveDynamics.apply_historyCD_eq_apply_historyDC s hI hp ht₀ h0,
+    fun a' b' p hp t ht => ?_,
+    fun p hp => ⟨isStrategy_dual hp, dualStrategy_dualStrategy p, dualStrategy_reflection p⟩,
+    fun q hq h0 => adaptiveDynamics_dual_eq_zero hgain hq h0,
+    fun p _ => image_dual_forwardLimit p⟩
+  · obtain ⟨r, hr, hneg, -⟩ := hasDerivAt_abs_sub_donation hcb hp ht hd
+    exact ⟨r, hr, hneg⟩
+  · rintro ⟨U, hU, hatt⟩
+    obtain ⟨p, hp, hpU, δ, hδ, hdist⟩ := exists_solution_infDist_pos hc hcb hU
+    have hlim := hatt p (fun t _ => hp t) (hpU 0)
+    have hev : ∀ᶠ t in atTop, Metric.infDist (p t) countingSet < δ :=
+      hlim.eventually (gt_mem_nhds hδ)
+    obtain ⟨t, ht⟩ := hev.exists
+    exact absurd (hdist t) (not_le.2 ht)
+  · have hI : Ioo (-b') (-a') = -Ioo a' b' := by simp [Set.neg_Ioo]
+    rw [hI] at ht
+    exact hasDerivAt_dualStrategy_neg hgain hp t ht
+
+/-- **The outcome chain of two interior memory-one strategies.** For all stage payoffs
+`R, S, T, P` and memory-one strategies `p, p' ∈ (0, 1)⁴` (`IsInterior`), the outcome chain
+`M(p, p')` (`markovMatrix`) has exactly one stationary distribution `v`, and the long-run payoff
+is `A(p, p') = v · (R, S, T, P)` (`longRunPayoff`, `payoffX`).
+
+Source: P. LaPorte, C. Hilbe and M. A. Nowak, "Adaptive dynamics of memory-one strategies in the
+repeated donation game", PLoS Comput. Biol. 19 (2023), e1010987, Model: the paragraph after
+Eq. (4) and Eq. (5). -/
+theorem memoryOne_markovMatrix_stationary (R S T P : ℝ) {p p' : Fin 4 → ℝ} (hp : IsInterior p)
+    (hp' : IsInterior p') :
+    (∃! v, IsStationary (markovMatrix p p') v) ∧
+      ∀ v, IsStationary (markovMatrix p p') v →
+        longRunPayoff R S T P p p' = v ⬝ᵥ payoffX R S T P :=
+  (stationary_of_isInterior R S T P hp hp').2
+
+/-- **The outcome chain of two interior memory-one strategies is primitive.** For memory-one
+strategies `p, p' ∈ (0, 1)⁴` (`IsInterior`), the outcome chain `M(p, p')` (`markovMatrix`) is
+primitive (`Matrix.IsPrimitive`).
+
+This is derived here, not the source's. -/
+theorem memoryOne_markovMatrix_isPrimitive {p p' : Fin 4 → ℝ} (hp : IsInterior p)
+    (hp' : IsInterior p') : (markovMatrix p p').IsPrimitive :=
+  markovMatrix_isPrimitive hp hp'
+
+/-- **Invariance of the counting strategies from any time, and for the rescaled system.** In the
+setting of `memoryOne_adaptiveDynamics_counting_timeReversal`: for all payoffs `R, S, T, P`, every
+solution on a preconnected set `I` (an interval) with `p(t₀) ∈ 𝒞` at some `t₀ ∈ I` stays in `𝒞`
+on `I`; and, for all real `b, c`, every curve in `ℝ⁴` that solves the rescaled polynomial system
+`ṗ = F(p)` of the donation game (`rescaledField b c`) at every time of such an `I`, and has
+`p_CD = p_DC` at one time of `I`, has it at every time of `I`.
+
+The source states the invariance of `𝒞` in every repeated `2 × 2` game (Proposition 6) and,
+for the rescaled system of the donation game with `b > c > 0`, from time `0` (Proposition 1)
+(P. LaPorte, C. Hilbe and M. A. Nowak, "Adaptive dynamics of memory-one strategies in the
+repeated donation game", PLoS Comput. Biol. 19 (2023), e1010987, Methods, Propositions 1
+and 6); the forms from any time of a preconnected set of times and, for the rescaled system,
+for curves in all of `ℝ⁴` and all real `b, c` are derived here. -/
+theorem memoryOne_counting_invariant_any_time :
+    (∀ (R S T P : ℝ) (I : Set ℝ) (p : ℝ → Fin 4 → ℝ), IsPreconnected I →
+      (∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics R S T P (p t)) t) →
+        ∀ t₀ ∈ I, p t₀ ∈ countingSet → ∀ t ∈ I, p t ∈ countingSet) ∧
+    ∀ (b c : ℝ) (I : Set ℝ) (p : ℝ → Fin 4 → ℝ), IsPreconnected I →
+      (∀ t ∈ I, HasDerivAt p (rescaledField b c (p t 0) (p t 1) (p t 2) (p t 3)) t) →
+        ∀ t₀ ∈ I, p t₀ 1 = p t₀ 2 → ∀ t ∈ I, p t 1 = p t 2 :=
+  ⟨fun _ _ _ _ _ _ hI hp _ ht₀ h0 t ht =>
+      ⟨isStrategy_of_isInterior (hp t ht).1, apply_one_eq_apply_two hI hp ht₀ h0.2 t ht⟩,
+    fun _ _ _ _ hI hp _ ht₀ h0 => apply_one_eq_apply_two_of_rescaledField hI hp ht₀ h0⟩
+
+/-- **Where the distance to the counting strategies increases.** In the donation game
+`(R, S, T, P) = (b - c, -c, b, 0)` with `b > c`, along every solution `p` in `(0, 1)⁴` of the
+memory-one adaptive dynamics, at every time `t` with `d(t) = p_CD(t) - p_DC(t) ≠ 0`, `|d|` has a
+derivative `r` at `t`, and `r > 0` exactly when `p_CC + p_DD < p_CD + p_DC`.
+
+This is derived here, not the source's. -/
+theorem memoryOne_counting_distance_increases {b c : ℝ} (hcb : c < b) (I : Set ℝ)
+    (p : ℝ → Fin 4 → ℝ)
+    (hp : ∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics (b - c) (-c) b 0 (p t)) t)
+    (t : ℝ) (ht : t ∈ I) (hd : p t 1 ≠ p t 2) :
+    ∃ r, HasDerivAt (fun s => |p s 1 - p s 2|) r t ∧ (0 < r ↔ p t 0 + p t 3 < p t 1 + p t 2) := by
+  obtain ⟨r, hr, -, hpos⟩ := hasDerivAt_abs_sub_donation hcb hp ht hd
+  exact ⟨r, hr, hpos⟩
+
+/-- **Counting strategies are not attracting, in a strong form.** In the donation game
+`(R, S, T, P) = (b - c, -c, b, 0)` with `b > c > 0`, every neighbourhood `U` of the counting
+strategies `𝒞` (`countingSet`) contains a solution of the memory-one adaptive dynamics defined for
+all times, in `(0, 1)⁴`, that stays in `U` and at distance at least some `δ > 0` from `𝒞`.
+
+The source states that `𝒞` is not a local attractor (P. LaPorte, C. Hilbe and M. A. Nowak,
+"Adaptive dynamics of memory-one strategies in the repeated donation game", PLoS Comput.
+Biol. 19 (2023), e1010987, Methods, the paragraph after the proof of Proposition 1); this form
+is derived here. -/
+theorem memoryOne_counting_not_attracting {b c : ℝ} (hc : 0 < c) (hcb : c < b) :
+    ∀ U ∈ 𝓝ˢ countingSet, ∃ p : ℝ → Fin 4 → ℝ,
+      (∀ t, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics (b - c) (-c) b 0 (p t)) t) ∧
+        (∀ t, p t ∈ U) ∧ ∃ δ > 0, ∀ t, δ ≤ Metric.infDist (p t) countingSet :=
+  fun _ hU => exists_solution_infDist_pos hc hcb hU
+
+/-- **Time reversal with equal gains from switching.** For all stage payoffs with
+`R + P = S + T`, if `p` solves the memory-one adaptive dynamics in `(0, 1)⁴` at every time of a set
+`I` of times, then `t ↦ p̃(-t)` (`dualStrategy`) solves it at every time of `-I`.
+
+Source: P. LaPorte, C. Hilbe and M. A. Nowak, "Adaptive dynamics of memory-one strategies in the
+repeated donation game", PLoS Comput. Biol. 19 (2023), e1010987, Results, "Structural properties
+of adaptive dynamics", Eqs. (7) and (8), stated there for an interval of times. -/
+theorem memoryOne_timeReversal_equalGains {R S T P : ℝ} (h : R + P = S + T) (I : Set ℝ)
+    (p : ℝ → Fin 4 → ℝ)
+    (hp : ∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics R S T P (p t)) t) :
+    ∀ t ∈ -I, IsInterior (dualStrategy (p (-t))) ∧
+      HasDerivAt (fun s => dualStrategy (p (-s)))
+        (adaptiveDynamics R S T P (dualStrategy (p (-t)))) t :=
+  hasDerivAt_dualStrategy_neg h hp
+
+/-- **Critical points with equal gains from switching.** For all stage payoffs with
+`R + P = S + T`, if `p ∈ (0, 1)⁴` is a critical point of the memory-one adaptive dynamics,
+`ṗ = 0`, then so is `p̃` (`dualStrategy`).
+
+The source states that `p ↦ p̃` maps critical points to critical points in the donation game
+(P. LaPorte, C. Hilbe and M. A. Nowak, "Adaptive dynamics of memory-one strategies in the
+repeated donation game", PLoS Comput. Biol. 19 (2023), e1010987, Methods, the paragraph after
+Proposition 2); the form for every game with `R + P = S + T` is derived here. -/
+theorem memoryOne_criticalPoint_dual_equalGains {R S T P : ℝ} (h : R + P = S + T)
+    {q : Fin 4 → ℝ} (hq : IsInterior q) (h0 : adaptiveDynamics R S T P q = 0) :
+    adaptiveDynamics R S T P (dualStrategy q) = 0 :=
+  adaptiveDynamics_dual_eq_zero h hq h0
+
+/-- **Time reversal for the rescaled system on all of `ℝ⁴`.** For all real `b, c`, if a curve `p`
+in `ℝ⁴` solves the rescaled polynomial system `ṗ = F(p)` of the donation game
+(`rescaledField b c`) at every time of a set `I`, then `t ↦ p̃(-t)` (`dualStrategy`) solves it at
+every time of `-I`; and if `F(p) = 0` then `F(p̃) = 0`.
+
+The source states, for `b > c > 0`, that a solution of the rescaled system on an interval
+`(a', b')` gives the solution `t ↦ p̃(-t)` on `(-b', -a')` (Proposition 2), and that
+`p ↦ p̃` maps critical points to critical points (the paragraph after Proposition 2)
+(P. LaPorte, C. Hilbe and M. A. Nowak, "Adaptive dynamics of memory-one strategies in the
+repeated donation game", PLoS Comput. Biol. 19 (2023), e1010987, Methods); the forms for
+curves in all of `ℝ⁴`, on any set of times, and for all real `b, c` are derived here. -/
+theorem memoryOne_rescaledField_timeReversal (b c : ℝ) :
     (∀ (I : Set ℝ) (p : ℝ → Fin 4 → ℝ),
       (∀ t ∈ I, HasDerivAt p (rescaledField b c (p t 0) (p t 1) (p t 2) (p t 3)) t) →
         ∀ t ∈ -I, HasDerivAt (fun s => dualStrategy (p (-s)))
           (rescaledField b c (dualStrategy (p (-t)) 0) (dualStrategy (p (-t)) 1)
             (dualStrategy (p (-t)) 2) (dualStrategy (p (-t)) 3)) t) ∧
-    (∀ q : Fin 4 → ℝ, (∀ k, rescaledField b c (q 0) (q 1) (q 2) (q 3) k = 0) →
+    ∀ q : Fin 4 → ℝ, (∀ k, rescaledField b c (q 0) (q 1) (q 2) (q 3) k = 0) →
       ∀ k, rescaledField b c (dualStrategy q 0) (dualStrategy q 1) (dualStrategy q 2)
-        (dualStrategy q 3) k = 0) ∧
-    (∀ p : Fin 4 → ℝ, dualStrategy (dualStrategy p) = p ∧
-      (IsStrategy p → IsStrategy (dualStrategy p)) ∧
+        (dualStrategy q 3) k = 0 :=
+  ⟨fun I p hp => hasDerivAt_dualStrategy_neg_rescaled hp,
+    fun q h0 k => by rw [rescaledField_dual, h0]⟩
+
+/-- **The involution `p ↦ p̃` on all of `ℝ⁴`.** For every `p ∈ ℝ⁴`, the dual (`dualStrategy`) of
+`p̃ = (1 - p_DD, 1 - p_DC, 1 - p_CD, 1 - p_CC)` is `p`; `p̃ ∈ [0, 1]⁴` if `p ∈ [0, 1]⁴`; `p̃ = p`
+exactly when `p_CC + p_DD = 1` and `p_CD + p_DC = 1`; the midpoint `(p + p̃) / 2` lies on that
+plane, and `p - p̃` is orthogonal to every vector `v` with `v_CC + v_DD = 0` and
+`v_CD + v_DC = 0`.
+
+On `[0, 1]⁴` the source states that `p ↦ p̃` reflects through that plane, fixes exactly its
+points and is an involution (P. LaPorte, C. Hilbe and M. A. Nowak, "Adaptive dynamics of
+memory-one strategies in the repeated donation game", PLoS Comput. Biol. 19 (2023), e1010987,
+Methods, the paragraph after Proposition 2, Eq. (22)); the forms on all of `ℝ⁴` are derived
+here. -/
+theorem memoryOne_dualStrategy_reflection (p : Fin 4 → ℝ) :
+    dualStrategy (dualStrategy p) = p ∧ (IsStrategy p → IsStrategy (dualStrategy p)) ∧
       (dualStrategy p = p ↔ p 0 + p 3 = 1 ∧ p 1 + p 2 = 1) ∧
       ((1 / 2 : ℝ) • (p + dualStrategy p)) 0 + ((1 / 2 : ℝ) • (p + dualStrategy p)) 3 = 1 ∧
       ((1 / 2 : ℝ) • (p + dualStrategy p)) 1 + ((1 / 2 : ℝ) • (p + dualStrategy p)) 2 = 1 ∧
-      ∀ v : Fin 4 → ℝ, v 0 + v 3 = 0 → v 1 + v 2 = 0 → (p - dualStrategy p) ⬝ᵥ v = 0) ∧
-    ∀ p : ℝ → Fin 4 → ℝ,
-      dualStrategy '' {x | MapClusterPt x atTop p} =
-          {y | MapClusterPt y atBot fun t => dualStrategy (p (-t))} ∧
-        dualStrategy '' {x | MapClusterPt x atBot p} =
-          {y | MapClusterPt y atTop fun t => dualStrategy (p (-t))} ∧
-        ∀ (l : Filter ℝ) (x : Fin 4 → ℝ), MapClusterPt x l p ↔
-          MapClusterPt (dualStrategy x) (map Neg.neg l) fun t => dualStrategy (p (-t)) := by
-  refine ⟨fun R S T P p p' hp hp' => stationary_of_isInterior R S T P hp hp',
-    fun R S T P I p hI hp t₀ ht₀ h0 t ht =>
-      ⟨isStrategy_of_isInterior (hp t ht).1, apply_one_eq_apply_two hI hp ht₀ h0.2 t ht⟩,
-    fun I p hI hp t₀ ht₀ h0 => apply_one_eq_apply_two_of_rescaledField hI hp ht₀ h0,
-    fun q hq => ⟨commonDenominator_pos hq, commonDenominator_mul_adaptiveDynamics hq,
-      neg_div_commonDenominator_neg hq, adaptiveDynamics_one_sub_two_donation hq⟩,
-    fun I p hp t ht hd => hasDerivAt_abs_sub_donation hcb hp ht hd,
-    fun U hU => exists_solution_infDist_pos hc hcb hU,
-    fun n R S T P s I p hI hp t₀ ht₀ h0 =>
-      MemoryNAdaptiveDynamics.apply_historyCD_eq_apply_historyDC s hI hp ht₀ h0,
-    fun R S T P h => ⟨fun I p hp => hasDerivAt_dualStrategy_neg h hp,
-      fun q hq h0 => adaptiveDynamics_dual_eq_zero h hq h0⟩,
-    fun I p hp => hasDerivAt_dualStrategy_neg_rescaled hp,
-    fun q h0 k => by rw [rescaledField_dual, h0],
-    fun p => ⟨dualStrategy_dualStrategy p, isStrategy_dual, dualStrategy_eq_self_iff p,
-      dualStrategy_reflection p⟩,
-    fun p => ⟨(image_dual_forwardLimit p).1, (image_dual_forwardLimit p).2,
-      fun _ _ => mapClusterPt_dual_iff.symm⟩⟩
+      ∀ v : Fin 4 → ℝ, v 0 + v 3 = 0 → v 1 + v 2 = 0 → (p - dualStrategy p) ⬝ᵥ v = 0 :=
+  ⟨dualStrategy_dualStrategy p, isStrategy_dual, dualStrategy_eq_self_iff p,
+    dualStrategy_reflection p⟩
+
+/-- **Cluster points of time-reversed duals.** For every curve `p : ℝ → ℝ⁴`, `p ↦ p̃`
+(`dualStrategy`) maps the cluster points of `p` as `t → ∞` onto those of `t ↦ p̃(-t)` as
+`t → -∞`, and those as `t → -∞` onto those as `t → ∞`; more generally, for every filter `l` on
+`ℝ`, `x` is a cluster point of `p` along `l` exactly when `x̃` is a cluster point of
+`t ↦ p̃(-t)` along the image of `l` under `t ↦ -t`.
+
+The source states that `p ↦ p̃` exchanges the limits forward and backward in time of the
+solutions of the donation game (P. LaPorte, C. Hilbe and M. A. Nowak, "Adaptive dynamics of
+memory-one strategies in the repeated donation game", PLoS Comput. Biol. 19 (2023), e1010987,
+Methods, the paragraph after Proposition 2); the forms for every curve and along every filter
+are derived here. -/
+theorem memoryOne_dual_clusterPoints (p : ℝ → Fin 4 → ℝ) :
+    dualStrategy '' {x | MapClusterPt x atTop p} =
+        {y | MapClusterPt y atBot fun t => dualStrategy (p (-t))} ∧
+      dualStrategy '' {x | MapClusterPt x atBot p} =
+        {y | MapClusterPt y atTop fun t => dualStrategy (p (-t))} ∧
+      ∀ (l : Filter ℝ) (x : Fin 4 → ℝ), MapClusterPt x l p ↔
+        MapClusterPt (dualStrategy x) (map Neg.neg l) fun t => dualStrategy (p (-t)) :=
+  ⟨(image_dual_forwardLimit p).1, (image_dual_forwardLimit p).2,
+    fun _ _ => mapClusterPt_dual_iff.symm⟩
 
 end Domains.Biology.Ecology.MemoryOneAdaptiveDynamics

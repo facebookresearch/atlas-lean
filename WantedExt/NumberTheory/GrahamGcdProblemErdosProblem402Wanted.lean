@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.GrahamGcdProblemErdosProblem402Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #402, https://www.erdosproblems.com/402 (status
-PROVED). UnsolvedMath record UM-30006856 (`EP-402`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006856 (`EP-402`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `A` is nonempty and consists of positive integers (`0 ∈ A` would make `a = b = 0` a trivial
 witness). `a = b` is allowed, which matters only for `|A| = 1`. The inequality is written `gcd(a, b)
@@ -38,12 +38,20 @@ def existsPairWithSmallGcd : Prop :=
   ∀ A : Finset ℕ, A.Nonempty → 0 ∉ A → ∃ a ∈ A, ∃ b ∈ A, Nat.gcd a b * A.card ≤ a
 
 /--
-Resolved true: Balasubramanian and Soundararajan proved Graham's conjecture for all sets, after
-Szegedy and Zaharescu had proved it for all sufficiently large sets; erdosproblems.com/402 lists the
-problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #402,
-https://www.erdosproblems.com/402 (status PROVED); resolution: R. Balasubramanian and K.
-Soundararajan, On a conjecture of R. L. Graham, Acta Arith. (1996), 1-38, erdosproblems.com/402:
-proved for all sets by Balasubramanian and Soundararajan.
+**Graham's gcd conjecture.**
+Every nonempty finite set $A$ of positive integers contains $a$ and $b$ (possibly equal) with
+$\gcd(a, b)\,|A| \le a$.
+
+It asserts the proposition [Erdős Problem 402 (Graham's gcd
+problem)](exists-pair-with-small-gcd.md).
+
+Sources:
+- T. F. Bloom, Erdős Problems, Problem #402, https://www.erdosproblems.com/402 (page read 11
+  December 2026, in a stored copy of 29 November 2026; records: "Proved for all sufficiently large
+  sets [...] independently by Szegedy [Sz86] and Zaharescu [Za87]" and "Proved for all sets by
+  Balasubramanian and Soundararajan [BaSo96]").
+- R. Balasubramanian and K. Soundararajan, On a conjecture of R. L. Graham, Acta Arith. (1996),
+  1–38.
 -/
 public theorem_wanted existsPairWithSmallGcd_holds : existsPairWithSmallGcd
 

@@ -25,7 +25,7 @@ namespace MathlibExt.Analysis.UnboundedDiscrepancyIntervalErdosProblem255Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #255, https://www.erdosproblems.com/255 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006795 (`EP-255`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006795 (`EP-255`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The sequence is `z 0, z 1, …` (indices shifted by one, which changes `D_N` by at most one).
 Intervals are closed, `[a, b]` with `0 ≤ a < b ≤ 1`; Schmidt's theorem gives intervals `[0, x]`, so

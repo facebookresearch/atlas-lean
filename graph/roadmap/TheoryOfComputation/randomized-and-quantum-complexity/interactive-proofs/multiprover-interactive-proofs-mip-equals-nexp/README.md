@@ -1,0 +1,14 @@
+# Multi-Prover Interactive Proofs (MIP = NEXP) and PCP Bridges
+
+Classical multi-prover interactive proof systems $\mathrm{MIP}$: the Fortnow–Rompel–Sipser oracle-proof characterization, $\mathrm{MIP} \subseteq \mathrm{NEXP}$, Oracle 3-SAT arithmetization, the Babai–Fortnow–Lund theorem $\mathrm{MIP} = \mathrm{NEXP}$, Feige–Lovász one-round parallelization, scaled-down PCPs, and the Arora–Barak–Steurer subexponential algorithm for Unique Games and Small-Set Expansion.
+
+## Pages
+
+- [Fortnow–Rompel–Sipser oracle characterization of $\mathrm{MIP}$](mip-equals-oracle-proof-systems.md)
+- [Upper bound $\mathrm{MIP} \subseteq \mathrm{NEXP}$](mip-contained-in-nexp.md)
+- [$\mathrm{NEXP}$-completeness of Oracle 3-SAT](oracle-3sat-nexp-completeness.md)
+- [Multilinear arithmetization of Oracle 3-SAT](arithmetization-of-oracle-3sat-via-multilinear-extension.md)
+- [Babai–Fortnow–Lund theorem: $\mathrm{MIP} = \mathrm{NEXP}$](bfl-mip-equals-nexp.md)
+- [Feige–Lovász one-round two-prover characterization of $\mathrm{NEXP}$](feige-lovasz-two-prover-one-round-nexp.md)
+- [FGLSS scaled-down $\mathrm{PCP}$ for $\mathrm{NP}$ and Clique inapproximability](scaled-down-bfl-to-pcp-bridge.md)
+- [Arora–Barak–Steurer subexponential algorithm for Unique Games and Small-Set Expansion](arora-barak-steurer-subexponential-unique-games.md)

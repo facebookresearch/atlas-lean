@@ -26,7 +26,8 @@ namespace MathlibExt.GraphTheory.TriangleRamseyFreeIndependenceErdosProblem925Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #925, https://www.erdosproblems.com/925 (status
-DISPROVED). UnsolvedMath record UM-30007092 (`EP-925`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007092 (`EP-925`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A `2`-colouring of the edges with no monochromatic triangle amounts to writing `G = G₁ ⊔ G₂` with
 `G₁` and `G₂` triangle-free (`CliqueFree 3`). `≫ n^{1/3 + δ}` means at least `c n^{1/3 + δ}` for a

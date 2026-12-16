@@ -27,7 +27,8 @@ namespace MathlibExt.NumberTheory.SqrtDenseSubcompleteErdosProblem344Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #344, https://www.erdosproblems.com/344 (status
 PROVED); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980), p. 54. UnsolvedMath record UM-30006831 (`EP-344`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980), p. 54. UnsolvedMath record UM-30006831 (`EP-344`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `≫ N^{1/2}` is read as `≥ C N^{1/2}` for a suitable absolute constant `C` and all large `N`
 (Folkman's conjecture as stated by Szemerédi and Vu; erdosproblems.com's definitions page: `≫` hides

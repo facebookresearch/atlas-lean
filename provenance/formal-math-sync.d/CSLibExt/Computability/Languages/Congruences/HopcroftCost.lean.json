@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Languages/Congruences/HopcroftCost.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2783d7857d5ad25dead8a41d669a645f821af50155d26cd42caca0045924467e", "rationale": "ATLAS-side refactor in #3983: the smaller-half halving bound moved to MathlibExt/Data/Nat/Halving and the two Hopcroft chain lemmas are now proved from it (statements unchanged). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f8f8182ea29451ee9b0b6627f890cb1e2aae4925e7465aa7d96dea729c1ef57a"}
-  ]
-}

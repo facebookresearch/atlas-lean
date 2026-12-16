@@ -55,32 +55,31 @@ $\mathbb{R}^d$ lies in the closed unit cube $[0, 1]^d$. -/
 theorem unitCube_zero_mem (d : ℕ) : (0 : Fin d → ℝ) ∈ unitCube d :=
   Set.mem_Icc.mpr ⟨le_rfl, fun _ => zero_le_one⟩
 
+/-- **Finite families of points are Lipschitz parametrizable.** Let $X$ be a metric space, let
+$d$ and $n$ be natural numbers and let $p_1, \dots, p_n \in X$. Then the set
+$\lbrace p_1, \dots, p_n \rbrace$ is $d$-Lipschitz parametrizable, via the constant maps with
+values $p_i$. -/
+private theorem isLipschitzParametrizable_range_fin {X : Type*} [MetricSpace X] (d : ℕ) {n : ℕ}
+    (p : Fin n → X) : IsLipschitzParametrizable d (Set.range p) := by
+  refine ⟨n, fun i _ => p i, fun _ => ⟨0, LipschitzWith.const' _⟩, ?_⟩
+  have : Nonempty ↥(unitCube d) := ⟨⟨0, unitCube_zero_mem d⟩⟩
+  simp only [Set.range_const, Set.iUnion_singleton_eq_range]
+
 /-- **The empty set is Lipschitz parametrizable.** Let $X$ be a metric space. For every natural
 number $d$, the empty subset of $X$ is $d$-Lipschitz parametrizable, via the empty family of
 maps. -/
 theorem isLipschitzParametrizable_empty {X : Type*} [MetricSpace X] (d : ℕ) :
     IsLipschitzParametrizable d (∅ : Set X) := by
-  refine ⟨0, fun i => i.elim0, fun i => i.elim0, ?_⟩
-  symm
-  apply Set.eq_empty_of_forall_notMem
-  intro x hx
-  rw [Set.mem_iUnion] at hx
-  obtain ⟨i, _, _⟩ := hx
-  exact i.elim0
+  rw [← Set.range_eq_empty (Fin.elim0 : Fin 0 → X)]
+  exact isLipschitzParametrizable_range_fin d Fin.elim0
 
 /-- **Singletons are Lipschitz parametrizable.** Let $X$ be a metric space. For every natural
 number $d$ and every point $x \in X$, the set $\lbrace x \rbrace$ is $d$-Lipschitz parametrizable,
 via a single constant map. -/
 theorem isLipschitzParametrizable_singleton {X : Type*} [MetricSpace X] (d : ℕ)
     (x : X) : IsLipschitzParametrizable d ({x} : Set X) := by
-  refine ⟨1, fun _ _ => x, fun _ => ⟨0, LipschitzWith.const' _⟩, ?_⟩
-  ext y
-  simp only [Set.mem_singleton_iff, Set.mem_iUnion, Set.mem_range]
-  constructor
-  · rintro rfl
-    exact ⟨0, ⟨0, unitCube_zero_mem d⟩, rfl⟩
-  · rintro ⟨_, _, rfl⟩
-    rfl
+  rw [← Set.range_const (ι := Fin 1) (c := x)]
+  exact isLipschitzParametrizable_range_fin d fun _ => x
 
 namespace Finset
 
@@ -88,17 +87,10 @@ namespace Finset
 Every finite set $s$ of points of $X$, given as a finset, is $d$-Lipschitz parametrizable. -/
 theorem isLipschitzParametrizable_coe {X : Type*} [MetricSpace X] (d : ℕ)
     (s : Finset X) : IsLipschitzParametrizable d (↑s : Set X) := by
-  refine ⟨Fintype.card ↥s, fun i _ => ((Fintype.equivFin ↥s).symm i : X),
-    fun _ => ⟨0, LipschitzWith.const' _⟩, ?_⟩
-  ext x
-  simp only [Set.mem_iUnion, Set.mem_range]
-  constructor
-  · intro hx
-    refine ⟨Fintype.equivFin ↥s ⟨x, hx⟩, ⟨0, unitCube_zero_mem d⟩, ?_⟩
-    show ((Fintype.equivFin ↥s).symm (Fintype.equivFin ↥s ⟨x, hx⟩) : ↥s).val = x
-    rw [Equiv.symm_apply_apply]
-  · rintro ⟨i, _, rfl⟩
-    exact ((Fintype.equivFin ↥s).symm i).property
+  have hs : Set.range (fun i => ((Fintype.equivFin ↥s).symm i : X)) = ↑s :=
+    ((Fintype.equivFin ↥s).symm.surjective.range_comp Subtype.val).trans Subtype.range_coe
+  rw [← hs]
+  exact isLipschitzParametrizable_range_fin d _
 
 end Finset
 

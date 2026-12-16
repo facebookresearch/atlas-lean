@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Probability/Distributions/GaussianMLE.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "48d7d962faf50b94dfe676507c734545c9c763ba35bffd4bf687d608cd37af06", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "8b17bcf78b64f155dfdd6f6f0ab185002a122383ca0b41d87565ed463aaed389"}
-  ]
-}

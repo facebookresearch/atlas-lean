@@ -136,7 +136,7 @@ private lemma chartAt_mem_maximalAtlas {Z : Type*} [TopologicalSpace Z] [Charted
 
 /-- A change of charts of the maximal atlas is analytic with nonzero derivative. -/
 private lemma analyticAt_transition {Z : Type*} [TopologicalSpace Z] [ChartedSpace ℂ Z]
-    [IsManifold 𝓘(ℂ) 1 Z] {q : Z} {e₁ e₂ : OpenPartialHomeomorph Z ℂ}
+    {q : Z} {e₁ e₂ : OpenPartialHomeomorph Z ℂ}
     (he₁ : e₁ ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 Z) (he₂ : e₂ ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 Z)
     (hq₁ : q ∈ e₁.source) (hq₂ : q ∈ e₂.source) :
     AnalyticAt ℂ (e₂ ∘ e₁.symm) (e₁ q) ∧ deriv (e₂ ∘ e₁.symm) (e₁ q) ≠ 0 := by
@@ -154,17 +154,16 @@ private lemma analyticAt_transition {Z : Type*} [TopologicalSpace Z] [ChartedSpa
   have hcomp := h21'.comp (e₁ q) h12.differentiableAt.hasDerivAt
   have hid' : HasDerivAt ((e₁ ∘ e₂.symm) ∘ (e₂ ∘ e₁.symm)) 1 (e₁ q) := by
     refine (hasDerivAt_id _).congr_of_eventuallyEq ?_
-    have hsymm : e₁.symm (e₁ q) = q := e₁.left_inv hq₁
-    filter_upwards [e₁.open_target.mem_nhds (e₁.map_source hq₁),
-      (e₁.continuousAt_symm (e₁.map_source hq₁)).preimage_mem_nhds
-        (e₂.open_source.mem_nhds (by rw [hsymm]; exact hq₂))] with z hz1 hz2
-    simp [e₂.left_inv hz2, e₁.right_inv hz1]
+    filter_upwards [e₁.eventually_right_inverse' hq₁,
+      (e₁.tendsto_symm hq₁).eventually_mem (e₂.open_source.mem_nhds hq₂)] with z hz1 hz2
+    simp [e₂.left_inv hz2, hz1]
   have := hcomp.unique hid'
   rw [h0, mul_zero] at this
   exact zero_ne_one this
 
 variable [IsManifold 𝓘(ℂ) 1 X] [IsManifold 𝓘(ℂ) 1 Y]
 
+omit [IsManifold 𝓘(ℂ) 1 X] [IsManifold 𝓘(ℂ) 1 Y] in
 /-- The order of vanishing of `f` read in charts of the maximal atlases does not depend on the
 charts. -/
 private lemma analyticOrderAt_chart_eq {e₁ e₂ : OpenPartialHomeomorph X ℂ}
@@ -189,13 +188,10 @@ private lemma analyticOrderAt_chart_eq {e₁ e₂ : OpenPartialHomeomorph X ℂ}
   -- near `e₁ p`, `f` read in `e₁`, `e₁'` is `T ∘ F₂ ∘ S`
   have hev : (fun z ↦ (e₁' ∘ f ∘ e₁.symm) z - (e₁' ∘ f ∘ e₁.symm) (e₁ p)) =ᶠ[𝓝 (e₁ p)]
       (fun w ↦ T w - T (e₂' (f p))) ∘ (F₂ ∘ S) := by
-    have hsymm : e₁.symm (e₁ p) = p := e₁.left_inv hp₁
     have hfc : ContinuousAt f p := hf.self_of_nhds.continuousAt
-    filter_upwards [e₁.open_target.mem_nhds (e₁.map_source hp₁),
-      (e₁.continuousAt_symm (e₁.map_source hp₁)).preimage_mem_nhds
-        (hsymm ▸ inter_mem (e₂.open_source.mem_nhds hp₂)
-          (hfc.preimage_mem_nhds (e₂'.open_source.mem_nhds hfp₂)))] with z hz1 hz2
-    simp [F₂, S, T, e₂.left_inv hz2.1, e₂'.left_inv hz2.2, e₂'.left_inv hfp₂, hsymm]
+    filter_upwards [(e₁.tendsto_symm hp₁).eventually_mem (inter_mem (e₂.open_source.mem_nhds hp₂)
+      (hfc.preimage_mem_nhds (e₂'.open_source.mem_nhds hfp₂)))] with z hz
+    simp [F₂, S, T, e₂.left_inv hz.1, e₂'.left_inv hz.2, e₂'.left_inv hfp₂, e₁.left_inv hp₁]
   rw [analyticOrderAt_congr hev]
   have hTa : AnalyticAt ℂ (fun w ↦ T w - T (e₂' (f p))) ((F₂ ∘ S) (e₁ p)) := by
     rw [hw₀]
@@ -249,9 +245,7 @@ private lemma eventually_chart_eq_iff (hfc : ContinuousAt f p) :
     rw [(chartAt ℂ p).left_inv hxs] at hx
     exact (chartAt ℂ (f p)).injOn hxf hfp hx
   · intro h
-    have h' := ((chartAt ℂ p).continuousAt_symm ((chartAt ℂ p).map_source hp)).eventually
-      (by rw [hsymm]; exact h)
-    filter_upwards [h'] with z hz
+    filter_upwards [((chartAt ℂ p).tendsto_symm hp).eventually h] with z hz
     rw [hz]
 
 private lemma analyticOrderAt_chart_ne_zero (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x) :

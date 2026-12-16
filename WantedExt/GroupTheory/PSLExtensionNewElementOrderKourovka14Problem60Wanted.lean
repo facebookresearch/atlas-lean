@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.PSLExtensionNewElementOrderKourovka14Problem60W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.60 (V. D.
-Mazurov). UnsolvedMath record UM-00701045 (`KOU-14.60`), dataset ulamai/UnsolvedMath v1.8.0.
+Mazurov). UnsolvedMath record UM-00701045 (`KOU-14.60`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `L_n(q) = PSL_n(𝔽_q)` is `SL_n(𝔽_q)` modulo its centre, with `𝔽_q = GaloisField p k`, `q = pᵏ`, `k ≥
 1`.

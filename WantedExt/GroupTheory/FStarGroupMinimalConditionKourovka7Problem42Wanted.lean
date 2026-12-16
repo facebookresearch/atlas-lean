@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FStarGroupMinimalConditionKourovka7Problem42Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 7.42 (A. N.
-Ostylovskiĭ). UnsolvedMath record UM-00700439 (`KOU-7.42`), dataset ulamai/UnsolvedMath v1.8.0.
+Ostylovskiĭ). UnsolvedMath record UM-00700439 (`KOU-7.42`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `F_q`- and `F*`-groups follow the definition quoted in the problem (V. P. Shunkov); `π(H)` is the
 set of primes that are orders of elements of `H`. The minimal condition is `WellFoundedLT (Subgroup
