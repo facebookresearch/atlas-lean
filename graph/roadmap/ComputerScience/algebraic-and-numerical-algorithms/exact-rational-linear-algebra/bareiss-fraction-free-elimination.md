@@ -4,7 +4,7 @@ For an integer matrix $M$, **Bareiss-Jordan elimination** performs Gauss-Jordan 
 
 ## Depends on
 
-- [Existence of the reduced row echelon form](../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
 ## Sources
 

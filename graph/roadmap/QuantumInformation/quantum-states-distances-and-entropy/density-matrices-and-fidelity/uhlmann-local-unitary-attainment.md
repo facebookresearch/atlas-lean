@@ -19,7 +19,7 @@ Write $\psi$ and $\varphi$ through their $\iota\times\kappa$ coefficient matrice
 
 - [Uhlmann's theorem](../uhlmann-s-theorem.md)
 - [Purification and unitary equivalence of purifications](../../quantum-foundations/purification-and-unitary-equivalence-of-purifications.md)
-- [Polar decomposition of a complex square matrix](../../../LinearAlgebra/matrix-decompositions/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md)
+- [Polar decomposition of a complex square matrix](../../../LinearAlgebra/matrix-decompositions/singular-value-and-polar-decompositions/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md)
 - [Trace norm and trace distance](trace-norm-and-trace-distance.md)
 
 ## Sources

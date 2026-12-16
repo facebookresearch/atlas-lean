@@ -17,3 +17,11 @@
 - [Of Finite injective](of-finite-injective.md)
 - [Finsupp Equiv](finsupp-equiv.md)
 - [Mul of Finite](mul-of-finite.md)
+
+## Zero Extension
+
+- [Zero Extension](zero-extension/README.md)
+
+## Trace of a top-left zero extension
+
+- [Trace](zero-extend-trace.md)

@@ -25,7 +25,7 @@ holds necessarily for the true error vector, so hash-table lookup on the $\ell$-
 
 - [Binary syndrome decoding and Goppa code indistinguishability](syndrome-decoding-problem.md)
 - [Prange's information-set decoding success probability](prange-information-set-decoding.md)
-- [Existence of the reduced row echelon form](../../../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
 ## Sources
 

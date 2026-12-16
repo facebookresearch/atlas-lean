@@ -35,7 +35,7 @@ For the last statement, $L(A_0) = 0 \le L(A)$ for all $A$, so $A_0$ is a minimiz
 ## Depends on
 
 - [Wahba's loss function](wahba-s-loss-function.md)
-- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md): the singular values $s_1, s_2, s_3$
+- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-and-polar-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md): the singular values $s_1, s_2, s_3$
 - [Oriented cross product in Euclidean three-space](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
 
 ## Proof depends on

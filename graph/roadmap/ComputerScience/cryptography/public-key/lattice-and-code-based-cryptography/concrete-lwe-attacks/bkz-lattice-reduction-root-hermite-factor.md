@@ -31,7 +31,7 @@ BKZ' differs from the original [BKZ algorithm](../../../../algebraic-and-numeric
 
 - [The Lenstra–Lenstra–Lovász algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/the-lenstralenstralovasz-algorithm.md)
 - [Minkowski's convex body theorem](../../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/minkowski-convex-body-theorem.md)
-- [Gram–Schmidt diagonal identity](../../../../../LinearAlgebra/matrix-decompositions/inner-gram-schmidt-eq-norm-sq.md)
+- [Gram–Schmidt diagonal identity](../../../../../LinearAlgebra/matrix-decompositions/orthogonalization-and-least-squares/inner-gram-schmidt-eq-norm-sq.md)
 
 ## Sources
 

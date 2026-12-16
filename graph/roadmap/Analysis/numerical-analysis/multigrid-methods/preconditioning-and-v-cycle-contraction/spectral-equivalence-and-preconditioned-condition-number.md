@@ -25,13 +25,13 @@ $$
 
 ## Depends on
 
-- [Convergence of preconditioned conjugate gradients](../../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/convergence-of-preconditioned-conjugate-gradients.md)
-- [The conjugate gradient error bound in terms of the condition number](../../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/energy-norm-iterate-sub-le-cond-num.md)
+- [Convergence of preconditioned conjugate gradients](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/convergence-of-preconditioned-conjugate-gradients.md)
+- [The conjugate gradient error bound in terms of the condition number](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/energy-norm-iterate-sub-le-cond-num.md)
 
 ## Proof depends on
 
-- [Convergence of preconditioned conjugate gradients](../../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/convergence-of-preconditioned-conjugate-gradients.md)
-- [The conjugate gradient error bound in terms of the condition number](../../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/energy-norm-iterate-sub-le-cond-num.md)
+- [Convergence of preconditioned conjugate gradients](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/convergence-of-preconditioned-conjugate-gradients.md)
+- [The conjugate gradient error bound in terms of the condition number](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/energy-norm-iterate-sub-le-cond-num.md)
 
 ## Sources
 

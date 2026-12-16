@@ -307,8 +307,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Linear Map SSup Convex Hull](s-sup-image-convex-hull.md)
 - [Lipschitz Directional Growth](exists-unit-direction-growth-of-lt-norm.md)
 - [Countable Dim No Invariant Subspace](exists-complete-countable-dim-no-invaria.md)
-- [Moore Penrose Spectral](moore-penrose-eq-spectral-pseudo-inverse.md)
-- [Hermitian Pseudo Inverse Inequalities](sq-dot-product-self-le-mul-spectral-pseu.md)
 - [Matrix Contraction Right Half Plane](mul-conj-transpose-le-one-of-unitary-ima.md)
 - [Sparse Energy Bound](norm-to-euclidean-lin-le-of-sparse.md)
 - [Symmetric Commutator Bound](sum-commutator-norm-sq-le-of-is-symm.md)

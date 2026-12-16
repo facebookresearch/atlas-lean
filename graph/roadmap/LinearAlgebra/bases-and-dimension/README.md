@@ -7,3 +7,5 @@ Linear independence, spanning families and bases of modules and vector spaces, r
 - [Division-ring scalar change](division-ring-scalar-change/README.md)
 - [Filtered vector spaces](filtered-vector-spaces/README.md)
 - [Tower law for degrees of field extensions](tower-law.md)
+- [Linear independence](linear-independence/README.md)
+- [Avoiding Subspace](exists-le-finrank-eq-disjoint-of-finrank.md)

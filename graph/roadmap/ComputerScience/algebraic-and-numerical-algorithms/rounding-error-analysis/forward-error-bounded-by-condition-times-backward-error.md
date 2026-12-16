@@ -17,8 +17,8 @@ Take $d = \Delta x$ in the hypothesis.
 
 ## Related topics
 
-- [Distance to the nearest singular operator](../../../LinearAlgebra/matrix-decompositions/perturbation-theory-for-linear-systems/condition-number-bound/is-least-norm-of-not-is-unit-sub.md)
-- [Small perturbations of an invertible element stay invertible](../../../LinearAlgebra/matrix-decompositions/perturbation-theory-for-linear-systems/condition-number-bound/is-unit-sub.md)
+- [Distance to the nearest singular operator](../../../LinearAlgebra/matrix-decompositions/conditioning-and-perturbation-theory/perturbation-theory-for-linear-systems/condition-number-bound/is-least-norm-of-not-is-unit-sub.md)
+- [Small perturbations of an invertible element stay invertible](../../../LinearAlgebra/matrix-decompositions/conditioning-and-perturbation-theory/perturbation-theory-for-linear-systems/condition-number-bound/is-unit-sub.md)
 
 ## Sources
 

@@ -14,3 +14,4 @@
 - [Comparison of a positive definite matrix with its diagonal](diag-mul-sq-le-and-sum-diag-mul-sq-le-of.md)
 - [Det le prod diag](det-le-prod-diag.md)
 - [AM–GM inequality for real positive semidefinite matrices over an arbitrary finite index type](det-le-pow-trace-div-card.md)
+- [Det Frobenius Bound](norm-det-le-sqrt-inv-card-mul-sum-norm-s.md)

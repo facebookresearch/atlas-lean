@@ -10,7 +10,7 @@ Nonlinear conjugate gradient methods extend the linear conjugate gradient method
 
 ## Related topics
 
-- [Conjugate gradient method](../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/README.md): the linear method for symmetric positive definite systems,
+- [Conjugate gradient method](../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/README.md): the linear method for symmetric positive definite systems,
   to which these methods reduce on strictly convex quadratics with exact line searches.
 - [Line search methods](../line-search-methods/README.md): the Wolfe conditions and the Zoutendijk
   condition used in every convergence proof here.

@@ -13,7 +13,6 @@ Positive definite and semidefinite matrices, criteria for definiteness, and ineq
 - [Sylvester's criterion](sylvester-s-criterion/README.md)
 - [Tree-regularized log-determinant objectives](tree-regularized-log-determinant-objectives/README.md)
 - [Von Neumann's trace inequality](von-neumann-s-trace-inequality/README.md)
-- [Comparison of a reduced form with its diagonal](inv-mul-sum-diag-mul-sq-le.md)
 - [Monotone bounded sequences of symmetric matrices converge](tendsto-of-monotone-loewner.md)
 - [Hoffman–Wielandt inequality](hoffman-wielandt-inequality/README.md)
 - [Lattice minima of positive definite matrices](lattice-minima-of-positive-definite-matrices/README.md)
@@ -24,6 +23,8 @@ Positive definite and semidefinite matrices, criteria for definiteness, and ineq
 - [Strict convexity of a positive-definite quadratic form](strict-convexity-of-positive-definite-quadratic.md)
 - [Weak diagonal dominance and positive semidefiniteness](pos-semidef-of-diagonally-dominant.md)
 - [Largest rank-one shift of a positive definite matrix](is-greatest-pos-semidef-sub-smul-vec-mul.md)
+- [Matrix Fractional Convex](dot-product-inv-mul-vec-convex-comb-le.md)
+- [Positive definite and semidefinite matrices](positive-definite-and-semidefinite-matrices/README.md)
 
 ## Related topics
 

@@ -30,7 +30,7 @@ Analogously, adding independent Gaussian model noise $\xi_k \sim \mathcal{N}(0, 
 - [Adjoint gradient formula for strong-constraint 4D-Var](adjoint-gradient-for-4d-var.md)
 - [Three-dimensional variational analysis](../../../Probability/statistical-estimation/data-assimilation/three-dimensional-variational-analysis.md)
 - [The Kalman filter gives the conditional law given the whole observation history](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/kalman-filter-is-the-full-history-posterior.md)
-- [Woodbury identity for positive definite matrices](../../../LinearAlgebra/matrix-decompositions/variational-data-assimilation-3d-var/woodbury.md)
+- [Woodbury identity for positive definite matrices](../../../LinearAlgebra/matrix-decompositions/orthogonalization-and-least-squares/variational-data-assimilation-3d-var/woodbury.md)
 
 ## Sources
 

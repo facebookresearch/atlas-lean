@@ -21,12 +21,12 @@ $$
 ## Depends on
 
 - [The constant $\gamma_n$ of rounding error analysis](../gamma.md)
-- [Existence and uniqueness of the Cholesky factorization](../../../../LinearAlgebra/matrix-decompositions/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md)
+- [Existence and uniqueness of the Cholesky factorization](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md)
 
 ## Proof depends on
 
 - [The constant $\gamma_n$ of rounding error analysis](../gamma.md)
-- [Existence and uniqueness of the Cholesky factorization](../../../../LinearAlgebra/matrix-decompositions/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md)
+- [Existence and uniqueness of the Cholesky factorization](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md)
 
 ## Sources
 

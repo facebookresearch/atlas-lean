@@ -19,7 +19,7 @@ Since $\Delta_A/\varepsilon > 0$, scaling each independent $\mathrm{Lap}(0,1)$ s
 - [Differential privacy](../differential-privacy/differentially-private.md)
 - [Neighbouring histograms](../differential-privacy/histogram-adj.md)
 - [Sensitivity of a query matrix](query-matrix-sensitivity.md)
-- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/pseudoinverse/moore-penrose-pseudoinverse.md)
+- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/orthogonalization-and-least-squares/pseudoinverse/moore-penrose-pseudoinverse.md)
 - [Laplace distribution](../../../Probability/distributions/continuous/laplace-distribution/laplace-measure.md)
 
 ## Proof depends on

@@ -30,7 +30,7 @@ $$E[F_{ST}] = 1 - \frac1L\sum_{j=1}^{n-K}\rho_j^2(Z^{S,sc}), \qquad E[D_{ST}] = 
 
 ## Proof depends on
 
-- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
+- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-and-polar-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
 
 ## Expansion
 

@@ -24,3 +24,5 @@ Bilinear and quadratic forms on vector spaces and modules: rank, orthogonal sums
 - [Every diagonal quasi-Pfister form is round](pfister-is-round.md)
 - [Minimum of a positive definite quadratic form on a hyperplane](quad-form-min-on-dot-product-eq.md)
 - [Diagonalization of quadratic forms](diagonalization-of-quadratic-forms.md)
+- [Cayley Transform](cayley-transpose-mul-mul-eq-iff.md)
+- [Twisted Skew Adjoint Bracket](mul-add-transpose-mul-eq-zero-of-twisted.md)

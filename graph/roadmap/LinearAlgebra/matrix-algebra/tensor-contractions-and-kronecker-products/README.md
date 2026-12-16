@@ -26,3 +26,7 @@
 
 - [Lower bound on a singular value](is-singular-lower-bound.md)
 - [Left pseudoinverse for full column rank](left-pinv.md)
+
+## Vanishing contractions from index symmetries
+
+- [Tensor Contraction Symmetry](sum-symm-mul-antisymm-eq-zero-and-sum-bi.md)

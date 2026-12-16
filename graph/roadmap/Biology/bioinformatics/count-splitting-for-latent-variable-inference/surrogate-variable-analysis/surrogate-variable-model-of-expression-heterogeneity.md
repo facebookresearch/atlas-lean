@@ -15,7 +15,7 @@ $K \le L$ mutually orthogonal vectors $h_1, \dots, h_K \in \mathbb{R}^n$ and coe
 
 $$\sum_{\ell=1}^L \gamma_{\ell i}\, g_{\ell j} = \sum_{k=1}^K \lambda_{k i}\, h_{k j} \quad \text{for all } i, j;$$
 
-one choice is the right singular vectors with nonzero singular values (from a [singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)) of the $m \times n$ matrix with entries
+one choice is the right singular vectors with nonzero singular values (from a [singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-and-polar-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)) of the $m \times n$ matrix with entries
 $\sum_\ell \gamma_{\ell i} g_{\ell j}$. The $h_k$ are called **surrogate variables**; only their span, not the individual factors $g_\ell$,
 needs to be estimated.
 
@@ -31,7 +31,7 @@ captures the row span of $\Gamma G$. (Leek and Storey 2007, Materials and Method
 
 ## Depends on
 
-- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
+- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-and-polar-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
 
 ## Sources
 

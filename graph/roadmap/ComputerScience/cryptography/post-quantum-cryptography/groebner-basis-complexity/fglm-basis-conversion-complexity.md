@@ -29,7 +29,7 @@ The normal forms modulo $G_1$ of the $D$ standard monomials under $\prec_1$ form
 - [Division algorithm for multivariate polynomials](../../../../RingTheory/ideals-and-constructions/gr-bner-bases/division-algorithm.md)
 - [Ideal membership by remainder zero](../../../../RingTheory/ideals-and-constructions/gr-bner-bases/mem-iff-remainder-eq-zero.md)
 - [Elimination Theorem](../../../../RingTheory/ideals-and-constructions/gr-bner-bases/elimination.md)
-- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 - [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 
 ## Sources

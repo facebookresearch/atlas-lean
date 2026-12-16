@@ -16,13 +16,13 @@ $$
 \nabla J(x_0) = B^{-1}(x_0 - x_b) - \lambda_0.
 $$
 
-Setting $\nabla J(x_0) = 0$ generalizes the [3D-Var normal equations](../../../LinearAlgebra/matrix-decompositions/variational-data-assimilation-3d-var/normal-equation.md) across the entire time window.
+Setting $\nabla J(x_0) = 0$ generalizes the [3D-Var normal equations](../../../LinearAlgebra/matrix-decompositions/orthogonalization-and-least-squares/variational-data-assimilation-3d-var/normal-equation.md) across the entire time window.
 
 ## Depends on
 
 - [Strong-constraint four-dimensional variational (4D-Var) objective](strong-constraint-4d-var-objective.md)
 - [Augmented-state gradient equals the backward adjoint recursion](../../../ComputerScience/machine-learning/neural-networks/finite-horizon-adjoint-via-augmented-state-backp/aug-gradient-eq-backward.md)
-- [Normal equations for the 3D-Var analysis](../../../LinearAlgebra/matrix-decompositions/variational-data-assimilation-3d-var/normal-equation.md)
+- [Normal equations for the 3D-Var analysis](../../../LinearAlgebra/matrix-decompositions/orthogonalization-and-least-squares/variational-data-assimilation-3d-var/normal-equation.md)
 
 ## Proof depends on
 

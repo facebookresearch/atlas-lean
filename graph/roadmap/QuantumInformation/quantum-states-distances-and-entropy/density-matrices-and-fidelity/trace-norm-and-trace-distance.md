@@ -7,7 +7,7 @@ The *trace distance* of two density matrices $\rho, \sigma$ on $\mathbb{C}^\iota
 ## Depends on
 
 - [Density matrices, pure states and reduced states](density-matrices-and-reduced-states.md)
-- [Polar decomposition of a complex square matrix](../../../LinearAlgebra/matrix-decompositions/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md)
+- [Polar decomposition of a complex square matrix](../../../LinearAlgebra/matrix-decompositions/singular-value-and-polar-decompositions/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md)
 
 ## Sources
 

@@ -6,7 +6,7 @@ $$\|G_{GS}\|_\infty \le \|G_J\|_\infty < 1,$$
 
 where $\|\cdot\|_\infty$ is the operator norm induced by the maximum norm. Hence both the Jacobi and the Gauss–Seidel iterations for $Ax = b$ converge to the solution, for every $b$ and every starting vector.
 
-Here $\|G_J\|_\infty = \max_i \sum_{j \ne i} |a_{ij}|/|a_{ii}|$; the convergence of the Jacobi iteration is the [Jacobi convergence theorem](../../../LinearAlgebra/matrix-decompositions/jacobi-method/jacobi-iteration-converges.md).
+Here $\|G_J\|_\infty = \max_i \sum_{j \ne i} |a_{ij}|/|a_{ii}|$; the convergence of the Jacobi iteration is the [Jacobi convergence theorem](../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/jacobi-method/jacobi-iteration-converges.md).
 
 ## Depends on
 
@@ -18,7 +18,7 @@ Here $\|G_J\|_\infty = \max_i \sum_{j \ne i} |a_{ij}|/|a_{ii}|$; the convergence
 
 ## Related topics
 
-- [Jacobi convergence theorem](../../../LinearAlgebra/matrix-decompositions/jacobi-method/jacobi-iteration-converges.md)
+- [Jacobi convergence theorem](../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/jacobi-method/jacobi-iteration-converges.md)
 
 ## Sources
 

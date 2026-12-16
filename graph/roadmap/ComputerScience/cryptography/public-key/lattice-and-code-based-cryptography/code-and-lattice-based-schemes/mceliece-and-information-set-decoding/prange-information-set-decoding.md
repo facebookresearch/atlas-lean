@@ -19,12 +19,12 @@ There are $\binom{n}{k}$ equally likely $k$-element subsets $I \subseteq \{1, \d
 ## Depends on
 
 - [Binary syndrome decoding and Goppa code indistinguishability](syndrome-decoding-problem.md)
-- [Existence of the reduced row echelon form](../../../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
 ## Proof depends on
 
 - [Binary syndrome decoding and Goppa code indistinguishability](syndrome-decoding-problem.md)
-- [Existence of the reduced row echelon form](../../../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
 ## Sources
 

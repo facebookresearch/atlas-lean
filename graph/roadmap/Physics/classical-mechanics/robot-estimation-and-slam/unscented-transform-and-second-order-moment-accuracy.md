@@ -46,12 +46,12 @@ and taking weighted averages over $\{\mathcal{X}_j\}$ matches the true expectati
 
 ## Depends on
 
-- [Existence and uniqueness of the Cholesky factorization](../../../LinearAlgebra/matrix-decompositions/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md)
+- [Existence and uniqueness of the Cholesky factorization](../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md)
 - [Extended Kalman filter recursion for nonlinear state-space models](extended-kalman-filter-recursion-on-nonlinear-systems.md)
 
 ## Proof depends on
 
-- [Existence and uniqueness of the Cholesky factorization](../../../LinearAlgebra/matrix-decompositions/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md)
+- [Existence and uniqueness of the Cholesky factorization](../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md)
 
 ## Sources
 
