@@ -290,6 +290,7 @@ noncomputable instance bondwiseSuffixEventDecidable
     DecidablePred (BondwiseSuffixEvent G X d suffix bit) :=
   Classical.decPred _
 
+omit [LinearOrder V] in
 /-- Under `SuffixFresh`, the suffix event is an event outside the determined cut. -/
 lemma bondwiseSuffixEvent_fluxEventOutsideCut
     (X : shb_DynamicEdgeExploration D (Sym2 V)) (d : D)
