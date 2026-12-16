@@ -180,7 +180,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Midpoint Median Majority](part-17/two-copy-majority-median-failure.md)
 - [Maximal couplings realize statistical distance](part-17/maximal-discrete-coupling.md)
 - [Sharp quarter bound for a fair binomial split](part-17/integral-min-sub-of-has-law-fair-binomia.md)
-- [Laplace limit of the Erlang C integral](part-17/erlang-c-integral-limit.md)
 - [Curtate lifetime as a tail sum, for any measure](part-17/lintegral-curtate-eq-tsum.md)
 - [Harmonic and superharmonic tests for a Markov chain](part-17/harmonic-and-superharmonic-tests.md)
 - [Convergence of types for real random variables](part-17/convergence-of-types.md)
@@ -191,4 +190,3 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Coupling inequality for functions of one sample](part-17/sample-coupling-inequality.md)
 - [Mean-one exponential Poisson martingale](part-17/exponential-martingale.md)
 - [Measurable functions of disjoint blocks preserve mutual independence](part-17/i-indep-fun-block-functions.md)
-- [The Erlang C formula for real server counts](part-17/erlang-c-real-server-formula.md)

@@ -133,6 +133,7 @@ noncomputable def PeriodicGraph.tailComponentVertices
       (P.tailClusterCut omega x K)) : Set V :=
   Subtype.val '' (D : Set (P.TailClusterVertex omega x))
 
+omit [Countable V] in
 lemma PeriodicGraph.tailComponentVertices_infinite
     (P : PeriodicGraph V) (omega : ConfigSpace (Sym2 V)) (x : V)
     (K : Finset V)
@@ -141,6 +142,7 @@ lemma PeriodicGraph.tailComponentVertices_infinite
     (P.tailComponentVertices omega x K D).Infinite :=
   hD.image Subtype.val_injective.injOn
 
+omit [Countable V] in
 lemma PeriodicGraph.tailComponentVertices_subset_cluster
     (P : PeriodicGraph V) (omega : ConfigSpace (Sym2 V)) (x : V)
     (K : Finset V)
@@ -150,6 +152,7 @@ lemma PeriodicGraph.tailComponentVertices_subset_cluster
   rintro _ ⟨y, _, rfl⟩
   exact y.2
 
+omit [Countable V] in
 lemma PeriodicGraph.tailComponentVertices_connected_outside
     (P : PeriodicGraph V) (omega : ConfigSpace (Sym2 V)) (x : V)
     (K : Finset V)
