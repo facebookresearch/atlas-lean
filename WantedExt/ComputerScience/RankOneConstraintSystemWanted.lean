@@ -34,8 +34,8 @@ NP-completeness.
 
 ## References
 
-* Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
-  from Folding Schemes", CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR
+* Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
+  from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR
   posts for CRYPTO 2022.
 -/
 
@@ -48,12 +48,10 @@ of an R1CS structure over $F$ with an instance $x$ such that some witness $W$ ma
 satisfying) belongs to NP: a yes-instance has a polynomially bounded certificate checkable in
 polynomial time.
 
-Kothapalli, Setty and Tzialla call R1CS NP-complete (Section 1, p. 361, and Section 4.1,
-p. 371) and do not prove it.
-
-Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
-from Folding Schemes", CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
-CRYPTO 2022: Section 1, p. 361, and Section 4.1, p. 371. -/
+Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
+from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
+CRYPTO 2022: Section 1, p. 361, and Section 4.1, p. 371, which call R1CS NP-complete. The source
+does not prove it. -/
 public theorem_wanted r1csSatDec_mem_NP {F : Type*} [Field F] [Finite F] (e : F ↪ ℕ) :
     r1csSatDec e ∈ Cslib.Complexity.NP
 
@@ -65,12 +63,10 @@ accepts exactly the bitstrings that decode to the code, written with $e$, of an 
 over $F$ with an instance $x$ such that some witness $W$ makes $(x, W)$ satisfying): the
 reduction preserves the decision on every bitstring.
 
-Kothapalli, Setty and Tzialla call R1CS NP-complete (Section 1, p. 361, and Section 4.1,
-p. 371) and do not prove it.
-
-Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, "Nova: Recursive Zero-Knowledge Arguments
-from Folding Schemes", CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
-CRYPTO 2022: Section 1, p. 361, and Section 4.1, p. 371. -/
+Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
+from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
+CRYPTO 2022: Section 1, p. 361, and Section 4.1, p. 371, which call R1CS NP-complete. The source
+does not prove it. -/
 public theorem_wanted satDec_polyManyOneRed_r1csSatDec {F : Type*} [Field F] [Finite F]
     (e : F ↪ ℕ) :
     Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec (r1csSatDec e)
