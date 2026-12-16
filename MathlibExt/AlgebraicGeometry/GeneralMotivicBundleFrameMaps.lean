@@ -99,7 +99,6 @@ structure FrameOver {P : SmoothProductSystem k} (A : StandardSchemes P)
     (φ : M ≅ SheafOfModules.free (R := X.scheme.left.ringCatSheaf) (Fin d)) : Prop where
   over : frameSchemeMap A G φ ≫ (A.affine d).scheme.hom = G.smoothTotal.scheme.hom
 
-omit [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)] in
 /-- The base equation follows from the actual polynomial coefficient map. -/
 theorem nativeFrameOver {P : SmoothProductSystem k} (A : StandardSchemes P)
     {X : SmoothScheme k} {M : X.scheme.left.Modules} {d : ℕ}
