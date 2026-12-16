@@ -1,6 +1,6 @@
 # Associated Legendre eigenvalues at positive order
 
-Fix an integer $m\ge1$ and put $p(x)=1-x^2$ on $(-1,1)$. For the differential equation and finite-energy condition
+Fix an integer $m\ge1$ and put $p(x)=1-x^2$ on $(-1,1)$. For a scalar $\lambda\in\mathbb C$ and a nonzero $u\in C^2((-1,1);\mathbb C)$, impose the differential equation and finite-energy condition
 
 $$
 -(pu')'+\frac{m^2}{p}u=\lambda u\quad(-1<x<1),\qquad
