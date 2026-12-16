@@ -10,7 +10,7 @@ Thus $\|w_i-w\|_{L^p(\Omega)}\to0$ and $\|D_jw_i-D_jw\|_{L^p(\Omega)}\to0$ for e
 
 ## Depends on
 
-- [Sobolev class `W^{k,p}(U)`](../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
+- [Sobolev class `W^{k,p}(U)`](../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Weak partial derivative on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
 - [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
@@ -26,5 +26,5 @@ Attach the order-region gradient formula, including agreement on the coincidence
 
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§2.2, Theorem 2.6, p. 32; proof, pp. 32–35](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=35). The statement is for Sobolev inputs. The proof starts with smooth approximants, passes to subsequences, and uses Remark 2.4(3), p. 31, and the varying-majorant Theorem 2.5, p. 32. The latter theorem is stated there; its proof is posed as an exercise. The fixed-majorant argument for arbitrary inputs in the PR description is a separate verification.
+- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§2.2, Theorem 2.6, p. 32; proof, pp. 32–35](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=35). The statement is for Sobolev inputs. The proof starts with smooth approximants, passes to subsequences, and uses Remark 2.4(3), p. 31, and the varying-majorant Theorem 2.5, p. 32. The latter theorem is stated there; its proof is posed as an exercise.
 - Pinned Mathlib gives [convergence in measure from convergence in the nonzero-exponent $L^p$ seminorm](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/ConvergenceInMeasure.lean#L449-L451) and [an almost-everywhere convergent subsequence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/ConvergenceInMeasure.lean#L268-L271). Applying the extraction successively to the two sequences of values gives one common further subsequence; these results do not assert convergence of weak gradients of minima.

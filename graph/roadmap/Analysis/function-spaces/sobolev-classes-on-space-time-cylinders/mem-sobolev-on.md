@@ -5,7 +5,7 @@ class `H^k(U)` is `W^{k,2}(U)`.
 
 ## Related topics
 
-- [Strong Sobolev convergence of pointwise minima](../../banach-spaces/normed-spaces/strong-sobolev-convergence-of-pointwise-minima.md): for real first-order Sobolev functions and $1\le p<\infty$, taking the pointwise minimum of two inputs is jointly continuous in the Sobolev norm.
+- [Strong Sobolev convergence of pointwise minima](../sobolev-spaces-and-variational-foundations/strong-sobolev-convergence-of-pointwise-minima.md): for real first-order Sobolev functions and $1\le p<\infty$, taking the pointwise minimum of two inputs is jointly continuous in the Sobolev norm.
 
 ## Sources
 
