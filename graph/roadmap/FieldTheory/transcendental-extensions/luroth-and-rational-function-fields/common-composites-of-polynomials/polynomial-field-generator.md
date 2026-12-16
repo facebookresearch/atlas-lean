@@ -26,7 +26,7 @@ $$
 
 ## Expansion
 
-- Prove that $\deg u(h)=\deg u\cdot\deg h$ for nonconstant $u\in K[T]$ and $h\in K[x]$ (used without proof in the first proof of Theorem 3.1, §3, p. 4 of arXiv:0707.1552v2).
+- Prove that $\deg u(h)=\deg u\cdot\deg h$ for nonconstant $u\in K[T]$ and $h\in K[x]$ (used without proof in Beals, Wetherell and Zieve, 2009, first proof of Theorem 3.1, §3, p. 4 of arXiv:0707.1552v2).
 
 ## Sources
 
