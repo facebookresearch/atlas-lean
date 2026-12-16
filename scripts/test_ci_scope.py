@@ -100,6 +100,7 @@ TOOL_TESTS = [
     "scripts/checks test_public_reference_workflow.py",
     "scripts/checks test_bump_cache_workflow.py",
     "scripts/graph test_graph_folder.py",
+    "scripts/graph test_control_board.py",
     "scripts/checks test_check_quoted_passages.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
@@ -110,6 +111,8 @@ ALWAYS = [
     "scripts/checks test_ci_build_trims.py",
     "scripts/graph test_next_task.py",
     "scripts/landing test_preflight.py",
+    "scripts/landing test_merge_areas.py",
+    "scripts/landing test_merge_tasks.py",
 ]
 TOOL_TESTS_ENV = ("${{ (github.event_name == 'pull_request' && steps.scope.outputs.tool_tests == 'false') "
                   "&& 'skip' || 'run' }}")

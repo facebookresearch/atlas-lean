@@ -484,7 +484,7 @@ lemma ons_yWrapSign_eq_zero_of_not
     assumption
 
 lemma ons_portEdge_eq_xSeamPortEdge_of_xWrap
-    {L : ℕ} [Fact (2 < L)] (d : ons_Dart L)
+    {L : ℕ} (d : ons_Dart L)
     (h : ons_xWrap d) :
     ons_portEdge L d = ons_xSeamPortEdge L d.1.2 := by
   rcases d with ⟨⟨x, y⟩, mu⟩
@@ -496,7 +496,7 @@ lemma ons_portEdge_eq_xSeamPortEdge_of_xWrap
       ons_portEdge_west_eq_horizontal L ((0 : ZMod L), y)
 
 lemma ons_portEdge_eq_ySeamPortEdge_of_yWrap
-    {L : ℕ} [Fact (2 < L)] (d : ons_Dart L)
+    {L : ℕ} (d : ons_Dart L)
     (h : ons_yWrap d) :
     ons_portEdge L d = ons_ySeamPortEdge L d.1.1 := by
   rcases d with ⟨⟨x, y⟩, mu⟩
@@ -508,7 +508,7 @@ lemma ons_portEdge_eq_ySeamPortEdge_of_yWrap
       ons_portEdge_south_eq_vertical L (x, (0 : ZMod L))
 
 lemma ons_boundaryCoeff_mul_xWrapSign
-    {L : ℕ} [Fact (2 < L)]
+    {L : ℕ}
     (P : (ZMod L × ZMod L) → ZMod 2)
     (d : ons_Dart L) (h : ons_xWrap d) :
     ons_outgoingBoundaryCoeff P d.1 d.2 * ons_xWrapSign d =
@@ -521,7 +521,7 @@ lemma ons_boundaryCoeff_mul_xWrapSign
     simp [ons_xWrapSign, ons_outgoingBoundaryCoeff]
 
 lemma ons_boundaryCoeff_mul_yWrapSign
-    {L : ℕ} [Fact (2 < L)]
+    {L : ℕ}
     (P : (ZMod L × ZMod L) → ZMod 2)
     (d : ons_Dart L) (h : ons_yWrap d) :
     ons_outgoingBoundaryCoeff P d.1 d.2 * ons_yWrapSign d =
