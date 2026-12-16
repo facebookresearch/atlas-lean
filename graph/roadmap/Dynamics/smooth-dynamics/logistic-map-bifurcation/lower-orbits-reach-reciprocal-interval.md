@@ -14,7 +14,7 @@ Let $2<r\le 3$, $f_r(x)=rx(1-x)$ on $[0,1]$, and $p=1-1/r$. Starting at any $x_0
 
 ## Expansion
 
-- Prove that if $x_0\in(0,1/r)$ and $x_n<x_{n+1}<1/r$ for all $n\ge0$, then $\lim_{n\to\infty}x_n$ is a fixed point of $f_r$ (not covered in Teschl, Section 11.1, p. 293).
+- Prove that if $x_0\in(0,1/r)$ and $x_n<x_{n+1}<1/r$ for all $n\ge0$, then $\lim_{n\to\infty}x_n$ is a [fixed point](../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point.md) of $f_r$ (not covered in Teschl, Section 11.1, p. 293).
 
 ## Sources
 
