@@ -14,7 +14,8 @@ public import CSLibExt.Computability.Machines.Intel8086.State
 
 A little-endian store reads back its original 16-bit word, including physical bus wrap.
 Only the two written byte addresses change. Nonoverlapping word reads are preserved.
-The fixed boot segment has injective offset translation below the physical bus wrap.
+Offset translation is injective within every fixed segment, including physical bus wrap.
+Segmented word stores read back their value even when the 16-bit offset wraps.
 
 Original formalization by jcguu95.
 -/
@@ -51,19 +52,43 @@ theorem read16_frame {m : Memory} {a p : Address} {v : Word}
   unfold read16
   rw [write16_frame first second, write16_frame third fourth]
 
-/-- For the fixed boot segment, all 16-bit offsets are below physical bus wrap. -/
+/-- In segment `0x07C0`, offset `offset` translates to physical address
+`31744 + offset.toNat`, with no 20-bit wrap. -/
 theorem physical_boot_toNat (offset : Word) :
     (physical 0x07c0 offset).toNat = 31744 + offset.toNat := by
   have bound : offset.toNat < 65536 := offset.isLt
   simp [physical]
   omega
 
-/-- Offsets in the fixed boot segment translate to distinct physical addresses. -/
+/-- Distinct offsets in segment `0x07C0` translate to distinct physical addresses. -/
 theorem physical_boot_injective {a b : Word} (same : physical 0x07c0 a = physical 0x07c0 b) :
     a = b := by
   apply BitVec.eq_of_toNat_eq
   have equality := congrArg BitVec.toNat same
   rw [physical_boot_toNat, physical_boot_toNat] at equality
+  omega
+
+/-- Distinct 16-bit offsets in any fixed segment translate to distinct physical addresses. -/
+theorem physical_injective (segment : Word) : Function.Injective (physical segment) := by
+  intro a b same
+  apply BitVec.eq_of_toNat_eq
+  have equality := congrArg BitVec.toNat same
+  simp [physical] at equality
+  omega
+
+/-- A segmented word store reads back its original value, including 16-bit offset wrap. -/
+theorem loadWord_storeWord (st : State) (segment : Segment) (offset value : Word) :
+    loadWord (storeWord st segment offset value) segment offset = value := by
+  have different : physical (st.segments segment) offset ≠
+      physical (st.segments segment) (offset + 1) := by
+    intro same
+    have equality := congrArg BitVec.toNat (physical_injective (st.segments segment) same)
+    simp at equality
+    omega
+  apply BitVec.eq_of_toNat_eq
+  simp only [loadWord, storeWord, setMemory, storeByte]
+  rw [ite_eq_right different]
+  simp
   omega
 
 end Cslib.Machines.Intel8086

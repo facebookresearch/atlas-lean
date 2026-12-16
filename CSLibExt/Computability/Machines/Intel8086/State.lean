@@ -14,10 +14,10 @@ public import Std
 
 This independent 8086 model uses 16-bit registers, 20-bit physical addresses, little-endian
 word transfers and explicit state updates. Segment:offset translation wraps on the physical
-20-bit bus. Word transfers read consecutive physical bytes, including bus wrap.
+20-bit bus. Segmented word transfers wrap the high-byte offset modulo 65536.
+The separate `read16` and `write16` helpers transfer consecutive physical bytes.
 
 It does not specify instruction decoding, execution, timing, devices or interrupt delivery.
-Instruction/procedure contracts must account for any segment-boundary behavior they need.
 Original formalization by jcguu95, separated from a Sector Lisp interpreter proof.
 -/
 @[expose] public section
@@ -56,8 +56,8 @@ structure Flags where
   trap : Bool
   deriving DecidableEq, Repr
 
-/-- Architectural state; asynchronous interrupts and BIOS services require
-explicit environment transitions, rather than hidden Lisp-level effects. -/
+/-- Architectural state containing general-purpose registers, segment registers,
+the instruction pointer, status and control flags, and physical byte memory. -/
 structure State where
   regs : Reg → Word
   segments : Segment → Word
@@ -77,8 +77,8 @@ def read16 (memory : Memory) (address : Address) : Word :=
 def storeByte (memory : Memory) (address : Address) (value : Byte) : Memory :=
   fun p => if p = address then value else memory p
 
-/-- Little-endian word transfer at consecutive physical byte addresses, with physical bus wrap.
-Instruction-specific segment-boundary obligations belong to procedure contracts. -/
+/-- Write a little-endian word at consecutive physical byte addresses, with 20-bit bus wrap.
+This physical-memory helper does not implement 16-bit segment-offset wrap; `storeWord` does. -/
 def write16 (memory : Memory) (address : Address) (value : Word) : Memory :=
   storeByte (storeByte memory address (BitVec.ofNat 8 value.toNat))
     (address + 1) (BitVec.ofNat 8 (value.toNat / 256))
@@ -93,13 +93,24 @@ def setIp (st : State) (value : Word) : State := {st with ip := value}
 /-- Replace physical memory. -/
 def setMemory (st : State) (memory : Memory) : State := {st with memory := memory}
 
-/-- Read a word using a selected segment register and offset. -/
-def loadWord (st : State) (segment : Segment) (offset : Word) : Word :=
-  read16 st.memory (physical (st.segments segment) offset)
+/-- Read a little-endian word using a segment register and offset. The high byte is
+at offset `offset + 1` modulo 65536 in the same segment, with 20-bit physical bus wrap.
 
-/-- Store a word using a selected segment register and offset. -/
+Source: Intel, 80386 Programmer's Reference Manual (1986), section 14.7,
+"Operand crossing offset 0 or 65,535": the 8086 wraps operands modulo 65536. -/
+def loadWord (st : State) (segment : Segment) (offset : Word) : Word :=
+  BitVec.ofNat 16 ((st.memory (physical (st.segments segment) offset)).toNat +
+    256 * (st.memory (physical (st.segments segment) (offset + 1))).toNat)
+
+/-- Store a little-endian word using a segment register and offset. The high byte is
+at offset `offset + 1` modulo 65536 in the same segment, with 20-bit physical bus wrap.
+
+Source: Intel, 80386 Programmer's Reference Manual (1986), section 14.7,
+"Operand crossing offset 0 or 65,535": the 8086 wraps operands modulo 65536. -/
 def storeWord (st : State) (segment : Segment) (offset value : Word) : State :=
-  setMemory st (write16 st.memory (physical (st.segments segment) offset) value)
+  setMemory st (storeByte
+    (storeByte st.memory (physical (st.segments segment) offset) (BitVec.ofNat 8 value.toNat))
+    (physical (st.segments segment) (offset + 1)) (BitVec.ofNat 8 (value.toNat / 256)))
 
 /-- The updated register contains the requested word. -/
 theorem setReg_same (st : State) (r : Reg) (v : Word) : (setReg st r v).regs r = v := by
