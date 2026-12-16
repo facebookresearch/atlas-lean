@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/balanced-three-phase-fault-current/fault-voltage-bolted.md"}], "id": "af_7ac1ef58d418395cc1aa0c73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.BalancedFaultCurrent.faultVoltage_bolted"}}]}

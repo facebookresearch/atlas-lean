@@ -6,7 +6,7 @@ The **multiview variety** $X_A$ is the Zariski closure of the image of this map 
 
 Sources:
 
-- As stated in S. Agarwal, T. Duff, M. Lieblich and R. R. Thomas, [*An Atlas for the Pinhole Camera*, arXiv:2206.13468v2, §1, pp. 1–2, and §4, eq. (4.1), p. 18, and the following paragraph, p. 19](https://arxiv.org/pdf/2206.13468v2#page=18); published in [*Foundations of Computational Mathematics* 24 (2024), 227–277](https://doi.org/10.1007/s10208-022-09592-6).
+- As stated in S. Agarwal, T. Duff, M. Lieblich and R. R. Thomas, *An Atlas for the Pinhole Camera*, arXiv:2206.13468v2, §1, pp. 1–2, and §4, eq. (4.1), p. 18, and the following paragraph, p. 19; published in *Foundations of Computational Mathematics* 24 (2024), 227–277.
 - C. Aholt, B. Sturmfels and R. Thomas, *A Hilbert Scheme in Computer Vision*, §1, eq. (1), p. 1, and the opening of §2, p. 3.
 - S. Agarwal, A. Pryhuber and R. R. Thomas, *Ideals of the Multiview Variety*, arXiv:1812.09470v2, §1, Definitions 1.1–1.2, p. 1; published in *IEEE Transactions on Pattern Analysis and Machine Intelligence* 43 (2021), 1279–1292.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/stable-matching-mechanisms-and-incentives/slot-prefs.md"}], "id": "af_8cb5d91ec48c79d26aa1d023", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.CollegeAdmissions.slotPrefs"}}]}

@@ -1,0 +1,52 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+public import Mathlib.NumberTheory.LegendreSymbol.Basic
+public import Mathlib.Data.Int.Interval
+public import MathlibExt.Combinatorics.Enumerative.Partition.KTupleRegularPartitions
+public import MathlibExt.Combinatorics.Enumerative.Partition.KTupleRegularPartitionPrimePower
+public import MathlibExt.Combinatorics.Enumerative.Partition.NathSaikiaSarmaTripartitionCongruence
+public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongruence
+public import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
+public import MathlibExt.Combinatorics.Enumerative.Partition.GaussThetaEulerProduct
+import Mathlib
+public import MathlibExt.Combinatorics.Enumerative.KTupleRegularPartitionsTripleTwoModTwentyFour
+public import MathlibExt.Combinatorics.Enumerative.KTupleRegularPartitionsTripleTwoPrimePowerModEightAndTwentyFour
+public import MathlibExt.Combinatorics.Enumerative.KTupleRegularPartitionsQEulerProductTwoSquareIdentity
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/--
+**Prime-power congruences modulo 24 for triples of 2-regular partitions.** Let $T_2(n)$ be
+the number of triples of 2-regular partitions (partitions with no even part) whose sizes add up
+to $n$. Let $p \ne 3$ be a prime with $p \equiv 3$, $5$ or $7 \pmod 8$. Then for all natural
+numbers $n$ and $\alpha$ with $p \nmid n$,
+$$T_2\left(9 p^{2\alpha+1} n + \frac{9 p^{2\alpha+2} - 1}{8}\right) \equiv 0 \pmod{24}.$$
+Since $p$ is odd, the fraction is an integer.
+
+Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
+and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Corollary 2, equation
+cor.9pmod24.
+-/
+public theorem_wanted tripleTwo_nine_primePower_mod_twentyFour (p n α : ℕ)
+    (hp : Nat.Prime p) (hres : p % 8 = 3 ∨ p % 8 = 5 ∨ p % 8 = 7)
+    (hp3 : p ≠ 3) (hpn : ¬ p ∣ n) :
+    Nat.ModEq 24
+      (tripleRegularPartitionCount 2
+        (9 * p ^ (2 * α + 1) * n + (9 * p ^ (2 * α + 2) - 1) / 8)) 0
+
+end
+
+end MetaMathlibExt

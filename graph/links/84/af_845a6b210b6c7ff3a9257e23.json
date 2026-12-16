@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/value-allocation-eq-zero.md"}], "id": "af_845a6b210b6c7ff3a9257e23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_allocation_eq_zero"}}]}

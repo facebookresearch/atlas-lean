@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/energy-source-removal-steady-slab-heated-cylinde/slab-temperature-le-midplane.md"}], "id": "af_1103d83bce0ee22062aa53b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.slabTemperature_le_midplane"}}]}

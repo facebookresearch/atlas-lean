@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/vehicle-and-routing-scheduling/vehicle-scheduling-on-tree/travel.md"}], "id": "af_639dddac1f3c05b650f7455f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.VehicleSchedulingOnTree.travel"}}]}

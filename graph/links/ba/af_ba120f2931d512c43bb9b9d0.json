@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/midpoint-rk-order-two.md"}], "id": "af_ba120f2931d512c43bb9b9d0", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.midpointRK_orderTwo"}}]}

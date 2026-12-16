@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/highest-and-second-highest-order-statistics/pi-le-highest-bid-ge.md"}], "id": "af_24bddb8d2195424306dd9b5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.OrderStatistics.pi_le_highestBid_ge"}}]}

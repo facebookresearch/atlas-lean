@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/emptiness-of-realtime-alternating-automata/marked-input.md"}], "id": "af_b7a8b7a7956861d978dd7585", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BlindAlternatingFiniteAutomataWanted.markedInput"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/exists-conditional-entropy-xor-iid-gain.md"}], "id": "af_14066a12fd1b9958ccbe1df0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.exists_conditionalEntropy_xor_iid_gain"}}]}

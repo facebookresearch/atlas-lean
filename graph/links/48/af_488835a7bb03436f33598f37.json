@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bounded-string-constraints-finite-search-specifi/assign-lists-get-val-injective.md"}], "id": "af_488835a7bb03436f33598f37", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.assignLists_getVal_injective"}}]}

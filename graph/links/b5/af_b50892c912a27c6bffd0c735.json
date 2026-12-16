@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/singularities-of-pairs/cone-contraction-and-flip-theorems/numerical-curve-cones/curve.md"}], "id": "af_b50892c912a27c6bffd0c735", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NumericalCurveCones.Curve"}}]}

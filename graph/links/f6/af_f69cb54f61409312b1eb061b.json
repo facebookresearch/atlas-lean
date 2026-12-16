@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/memory-models-and-coherence/swmr-of-valid-budget.md"}], "id": "af_f69cb54f61409312b1eb061b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.CacheCoherence.TokenAllocation.swmr_of_validBudget"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/safe-backward-image-backup-invariant.md"}], "id": "af_62c11b4dbef2878da529fd0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.safeBackwardImage_backupInvariant"}}]}

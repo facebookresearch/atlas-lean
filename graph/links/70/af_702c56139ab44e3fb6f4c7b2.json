@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/gns-construction/mem-gns-null-submodule.md"}], "id": "af_702c56139ab44e3fb6f4c7b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.mem_gnsNullSubmodule"}}]}

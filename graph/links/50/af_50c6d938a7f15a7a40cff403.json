@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/constant-operators/constant-endomorphism-map-mem-compact.md"}], "id": "af_50c6d938a7f15a7a40cff403", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.ContinuousMap.constantEndomorphismMap_mem_compact"}}]}

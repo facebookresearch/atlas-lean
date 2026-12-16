@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/junction-only-path-fitting/vertex.md"}], "id": "af_4292e17b4d5b451b0377f9af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.OffsetFlow.Vertex"}}]}

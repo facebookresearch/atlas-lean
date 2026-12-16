@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/delta-chain/eq-of-eval-order-hom-eq.md"}], "id": "af_1a54fa424ebace38523edde1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategoryGenRel.DeltaChain.Admissible.eq_of_evalOrderHom_eq"}}]}

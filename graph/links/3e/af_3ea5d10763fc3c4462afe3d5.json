@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/sum-ite-path-weight-mul.md"}], "id": "af_3ea5d10763fc3c4462afe3d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InhomogeneousPathSums.sum_ite_pathWeight_mul"}}]}

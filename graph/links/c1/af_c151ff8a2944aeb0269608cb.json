@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/online-bipartite-matching/is-perfect-adversary-opt.md"}], "id": "af_c151ff8a2944aeb0269608cb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.MatchingLowerBound.isPerfect_adversaryOpt"}}]}

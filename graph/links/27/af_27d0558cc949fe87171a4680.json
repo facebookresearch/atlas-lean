@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-point-processes/lintegral-counting-measure.md"}], "id": "af_27d0558cc949fe87171a4680", "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonPointProcess.lintegral_countingMeasure"}}]}

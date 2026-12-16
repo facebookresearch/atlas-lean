@@ -5,4 +5,4 @@ Let $X$ and $Y$ be linearly ordered sets. Equip $X$ with a topology for which $\
 ## Sources
 
 - [Mathlib, `Monotone.measurable`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Constructions/BorelSpace/Order.lean#L870-L876).
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

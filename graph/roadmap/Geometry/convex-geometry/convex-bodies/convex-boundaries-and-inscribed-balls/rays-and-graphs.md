@@ -14,7 +14,7 @@ A point inside a compact solid provides directions indexed by the sphere. For an
 ## Depends on
 
 - [Local and global convex sides](convex-side.md)
-- [The supporting affine approximation to a differentiable convex function](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [The supporting affine approximation to a differentiable convex function](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 - [Inverse function theorem for the coordinate map](../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
 
 ## Sources

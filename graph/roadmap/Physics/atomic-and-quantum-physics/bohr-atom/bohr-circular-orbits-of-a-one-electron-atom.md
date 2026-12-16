@@ -14,21 +14,11 @@ Let $m > 0$, $\hbar > 0$, $h = 2\pi\hbar$ and $k > 0$; for a nucleus of charge $
 
 ## Remarks
 
-**The source's claims beyond the statement above.** The source introduces the binding-energy rule of part 3 on pp. 4–5 (Part I, Section 1):
+**The source's claims beyond the statement above.** The source introduces the binding-energy rule of part 3 on pp. 4–5 (Part I, Section 1): it supposes that binding the electron is accompanied by the emission of homogeneous radiation at a frequency $\nu$ equal to half the electron's orbital frequency in its final orbit, so that, by Planck's theory, the energy the process emits would be expected to be $\tau h\nu$, $\tau$ being a whole number and *h* Planck's constant.
 
-> Let us now assume that, during the binding of the electron, a homogeneous radiation is emitted of a frequency $\nu$, equal to half the frequency of revolution of the electron in its final orbit; then, from Planck's theory, we might expect that the amount of energy emitted by the process considered is equal to $\tau h\nu$, where *h* is Planck's constant and $\tau$ an entire number.
+Its principal assumptions, numbered (1) and (2) in the source (p. 7), are that ordinary mechanics can handle how the systems are in dynamical equilibrium in stationary states, but not how they pass from one stationary state to another, and that this passage is accompanied by emission of *homogeneous* radiation whose frequency and emitted energy are related as Planck's theory prescribes.
 
-Its principal assumptions, numbered (1) and (2) in the source (p. 7), are
-
-> That the dynamical equilibrium of the systems in the stationary states can be discussed by help of the ordinary mechanics, while the passing of the systems between different stationary states cannot be treated on that basis.
-
-and
-
-> That the latter process is followed by the emission of a *homogeneous* radiation, for which the relation between the frequency and the amount of energy emitted is the one given by Planck's theory.
-
-On the transition frequencies between the levels of part 2 it states (Section 2, p. 9): "We see that this expression accounts for the law connecting the lines in the spectrum of hydrogen." On the condition of part 2 it states (Section 3, p. 15):
-
-> If we therefore assume that the orbit of the electron in the stationary states is circular, the result of the calculation on p. 5 can be expressed by the simple condition : that the angular momentum of the electron round the nucleus in a stationary state of the system is equal to an entire multiple of a universal value, independent of the charge on the nucleus.
+On the transition frequencies between the levels of part 2 it states (Section 2, p. 9) that the expression explains the law relating the lines of the hydrogen spectrum. On the condition of part 2 it states (Section 3, p. 15) that, if the electron moves on a circular orbit in each stationary state, the result found on p. 5 reduces to one simple condition: in a stationary state, the electron's angular momentum about the nucleus is an integer times a universal value that does not depend on the nuclear charge.
 
 ## Related topics
 
