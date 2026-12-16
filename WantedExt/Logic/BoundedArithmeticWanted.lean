@@ -140,10 +140,7 @@ collapse is provable in $S_2$: there is $k$ with $\mathrm{PH}=\Sigma^p_k$ such t
 $j$ and $n$, every $\Sigma^b_j$-formula $\varphi$ with free variables among $n$ variables is
 equivalent in $S_2$ to some $\Sigma^b_k$-formula $\psi$ with free variables among the same $n$
 variables ($\varphi\leftrightarrow\psi$ holds in every model of $S_2$ under every assignment).
-The last clause is the sense given here to the collapse being provable in $S_2$ (the sense of
-Buss 1995, Theorem 7).
-
-Due to Buss and, independently, to Zambella, as Beyersdorff reports (Section 1).
+The last clause is the sense given here to the collapse being provable in $S_2$.
 
 Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
 proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
@@ -155,7 +152,8 @@ arithmetic and polynomial time hierarchies*, *Annals of Pure and Applied Logic* 
 <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/collapseBAPH/paper.pdf> (Abstract: $S_2$ is finitely
 axiomatized if and only if the polynomial hierarchy provably collapses; Theorem 7: if
 $T^i_2=S^{i+1}_2$, every bounded formula is $T^i_2$-provably equivalent to a Boolean combination
-of $\Sigma^b_{i+2}$-formulas, which it calls a provable collapse of the polynomial hierarchy). -/
+of $\Sigma^b_{i+2}$-formulas, which it calls a provable collapse of the polynomial hierarchy;
+the sense of a provable collapse in the statement above is derived here, after Theorem 7). -/
 public theorem_wanted S2_isFinitelyAxiomatizable_iff :
     S2.IsFinitelyAxiomatizable ↔
       ∃ k : ℕ, PH = SigmaK k ∧
@@ -165,8 +163,6 @@ public theorem_wanted S2_isFinitelyAxiomatizable_iff :
 /-- **If $T^i_2=S^{i+1}_2$ then $\Sigma^p_{i+2}=\Pi^p_{i+2}$.** For $i\ge 1$, if $T^i_2$ and
 $S^{i+1}_2$ have the same consequences (the same sentences are true in all models of each), then
 the classes $\Sigma^p_{i+2}$ and $\Pi^p_{i+2}$ of the polynomial hierarchy are equal.
-
-Due to Krajíček, Pudlák and Takeuti.
 
 Source: Pavel Pudlák, *Some relations between subsystems of arithmetic and complexity of
 computations*, in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
