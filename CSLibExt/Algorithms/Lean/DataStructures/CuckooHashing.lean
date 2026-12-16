@@ -72,7 +72,6 @@ namespace CuckooHashing
 
 variable {K : Type u} {V : Type v} {m : Nat} {h1 h2 : K → Fin m}
 
-variable [DecidableEq K]
 
 /-- **Empty cuckoo hash table.** The empty cuckoo hash table has every slot of both tables
 vacant. -/
@@ -111,7 +110,6 @@ copies of the same pair are allowed.
 public def KeyDet (table : CuckooHashing K V m h1 h2) : Prop :=
   ∀ (key : K) (v₁ v₂ : V), Stored table key v₁ → Stored table key v₂ → v₁ = v₂
 
-omit [DecidableEq K] in
 private theorem get_set (slots : Vector (Option (K × V)) m) (i j : Fin m)
     (a : Option (K × V)) :
     (slots.set i.val a i.isLt).get j = if i = j then a else slots.get j := by
@@ -129,7 +127,6 @@ private theorem get_set_ne (slots : Vector (Option (K × V)) m) (i j : Fin m)
     (slots.set i.val a i.isLt).get j = slots.get j := by
   simp [get_set, different]
 
-omit [DecidableEq K] in
 private theorem get_replicate (i : Fin m) :
     (Vector.replicate m (none : Option (K × V))).get i = none := by
   change (Vector.replicate m (none : Option (K × V)))[i.val] = none
@@ -275,7 +272,6 @@ def insertAux (table : CuckooHashing K V m h1 h2) (cur : K × V) (first : Bool) 
               ⟨table.table1, table.table2.set (h2 cur.1).val (some cur) (h2 cur.1).isLt⟩
               occ true fuel
 
-omit [DecidableEq K] in
 /--
 **Induction principle for the eviction loop.** Let $P(T, c, T')$ be a property of a starting
 table $T$, a key–value pair $c = (k, v)$ and a resulting table $T'$. Suppose the following hold
@@ -425,6 +421,8 @@ private theorem valid_insertAux (table : CuckooHashing K V m h1 h2) (cur : K × 
     exact valid_update2 table cur.1 cur.2 valid
   · intro table cur _ _ _ ih valid
     exact ih (valid_update2 table cur.1 cur.2 valid)
+
+variable [DecidableEq K]
 
 /--
 **Cuckoo hash table lookup.** For a cuckoo hash table $T$ with hash functions $h_1$ and $h_2$ and a
@@ -654,6 +652,7 @@ public def insert (table : CuckooHashing K V m h1 h2) (key : K) (value : V) (fue
   else
     insertAux table (key, value) true fuel
 
+omit [DecidableEq K] in
 private theorem valid_clear2 (table : CuckooHashing K V m h1 h2) (s : Fin m)
     (valid : Valid table) :
     Valid (⟨table.table1, table.table2.set s.val none s.isLt⟩ : CuckooHashing K V m h1 h2) := by
