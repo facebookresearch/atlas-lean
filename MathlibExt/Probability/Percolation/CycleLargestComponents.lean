@@ -950,8 +950,9 @@ private lemma no_start {n m} [NeZero n] (hm : m < n) (p : I) :
 
 -- Subtract the zero-cut probability from the probability of no long-gap starts.
 /-- **Exact largest-component distribution.** For $n\ge3$ and $m<n$,
-$\Pr(L\le m)=1-(1-p)^n+\sum_{j=1}^{n}(-1)^j\frac nj\binom{n-1-jm}{j-1}p^j(1-p)^{jm}$, where
-$n-1-jm$ is truncated at $0$, so that a term with $j(m+1)>n$ is zero.
+$\Pr(L\le m)=1-(1-p)^n+\sum_{j=1}^{n}(-1)^j\frac nj\binom{n-1-jm}{j-1}p^j(1-p)^{jm}$, where $n-1-jm$
+is truncated at $0$, so that a term with $j(m+1)>n$ is zero, and where $L$ is the number of vertices
+in the largest component of the $n$-cycle with each edge cut independently with probability $p$.
 
 Source: derived here for independent edge cuts on the fixed cycle. -/
 public theorem exact_cdf {n m : ℕ} [NeZero n] (hn : 3 ≤ n) (hm : m < n) (p : I) :
@@ -1055,7 +1056,8 @@ private lemma trunc {n m} [NeZero n] (hn : 3 ≤
 
 -- Two components with more than $m$ vertices cannot coexist when $n\le 2m$.
 /-- **Upper half of the distribution.** For $n\ge3$ and $n/2\le m<n$,
-$\Pr(L\le m)=1-(1-p)^n-np(1-p)^m$.
+$\Pr(L\le m)=1-(1-p)^n-np(1-p)^m$, where $L$ is the number of vertices in the largest component of
+the $n$-cycle with each edge cut independently with probability $p$.
 
 Source: derived here from the disjoint-start count. -/
 public theorem upper_half {n m : ℕ} [NeZero n] (hn : 3 ≤ n) (hm : m < n)
@@ -1072,8 +1074,9 @@ private lemma bounded {n} (b : Ω n) : largest b ≤ n := by
   intro a _
   simpa using card_le_univ (univ.filter (fun v ↦ (retained b).Reachable a v))
 
-/-- **Atom at the full vertex count.** For $n\ge3$, the probability that the largest component
-has all $n$ vertices is $(1-p)^n+np(1-p)^{n-1}$.
+/-- **Atom at the full vertex count.** For $n\ge3$, if each edge of the $n$-cycle is cut
+independently with probability $p$, then the probability that the largest component has all $n$
+vertices is $(1-p)^n+np(1-p)^{n-1}$.
 
 Source: derived here for independent edge retention. -/
 public theorem full_atom {n : ℕ} [NeZero n] (hn : 3 ≤ n) (p : I) :
@@ -1248,7 +1251,9 @@ private lemma rare_cut_aux {p : ℕ → I} {m : ℕ → ℕ} {u z : ℝ}
 -- The cutoff can include a vanishing term: at $jz=1$ with $j\ge2$ the $j$th term is zero.
 /-- **Largest component under rare cuts.** If $np_n\to\lambda$ and $m_n/n\to z\in(0,1)$, then
 $\Pr(L_n\le m_n)\to1-e^{-\lambda}+\sum_{j=1}^{\lfloor1/z\rfloor+1}(-1)^j\frac{\lambda^j}{j!}
-\max(1-jz,0)^{j-1}e^{-j\lambda z}$.
+\max(1-jz,0)^{j-1}e^{-j\lambda z}$,
+where $L_n$ is the number of vertices in the largest component of the $n$-cycle with each edge cut
+independently with probability $p_n$.
 
 Source: derived here from the finite disjoint-start formula, including the uncut case. -/
 public theorem rare_cut_cdf {p : ℕ → I} {m : ℕ → ℕ} {u z : ℝ}
@@ -1262,8 +1267,9 @@ public theorem rare_cut_cdf {p : ℕ → I} {m : ℕ → ℕ} {u z : ℝ}
   push_cast
   exact (div_lt_iff₀ hz).mp (Nat.lt_floor_add_one (1 / z))
 
-/-- **Upper half of the rare-cut CDF.** If $np_n\to\lambda$ and $m_n/n\to z$ with
-$1/2\le z<1$, the limit is $1-e^{-\lambda}-\lambda e^{-\lambda z}$.
+/-- **Upper half of the rare-cut CDF.** If $np_n\to\lambda$ and $m_n/n\to z$ with $1/2\le z<1$, then
+$\Pr(L_n\le m_n)\to1-e^{-\lambda}-\lambda e^{-\lambda z}$, where $L_n$ is the number of vertices in
+the largest component of the $n$-cycle with each edge cut independently with probability $p_n$.
 
 Source: derived here from the rare-cut distribution. -/
 public theorem rare_cut_upper_half {p : ℕ → I} {m : ℕ → ℕ} {u z : ℝ}
@@ -1278,8 +1284,9 @@ public theorem rare_cut_upper_half {p : ℕ → I} {m : ℕ → ℕ} {u z : ℝ}
   convert h using 2
   rw [neg_mul, sub_eq_add_neg (1 - Real.exp (-u))]
 
-/-- **Mass at full size in the rare-cut regime.** On $n$ vertices, $np_n\to\lambda$ gives
-limiting probability $(1+\lambda)e^{-\lambda}$ that all vertices are connected.
+/-- **Mass at full size in the rare-cut regime.** If each edge of the $n$-cycle is cut independently
+with probability $p_n$ and $np_n\to\lambda$, then the probability that all $n$ vertices are
+connected tends to $(1+\lambda)e^{-\lambda}$.
 
 Source: derived here from the zero- and one-cut probabilities. -/
 public theorem full_atom_limit {p : ℕ → I} {u : ℝ}
