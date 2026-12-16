@@ -311,4 +311,39 @@ example (x : ℝ → Fin 2 → ℝ) (hx : cancer.IsSolution x) (h0 : x 0 = ![3, 
   have := (hx.tendsto_P₀_of_A_eq_zero cancer (by simp [h0]) (by simp [h0])).2
   simpa [Params.P₀, cancer, unit] using this
 
+open WantedExt.Biology.CancerGenomics.ConstantInfluxCompetitionWanted
+
+-- Global attraction includes initial points on the normal-cell-free face, outside the box.
+example (x : ℝ → Fin 2 → ℝ) (hx : cure.IsSolution x) (h0 : x 0 = ![0, 4]) :
+    Tendsto x atTop (nhds ![1, 0]) := by
+  have hg := ((equilibrium_regimes cure).1 cure_regime.1 cure_regime.2.2).2.2
+  have hq : ![(0 : ℝ), 4] ∈ Set.Ici (0 : Fin 2 → ℝ) := by intro i; fin_cases i <;> norm_num
+  simpa [Params.P₀, cure, unit] using hg hq x hx h0
+
+-- The same boundary face belongs to the tumour basin in regime III when tumour cells are present.
+example (x : ℝ → Fin 2 → ℝ) (hx : cancer.IsSolution x) (h0 : x 0 = ![0, 4]) :
+    Tendsto x atTop (nhds ![2 / 3, 2 / 3]) := by
+  have hg := ((equilibrium_regimes cancer).2.2 cancer_regime).2.2
+  have hq : 0 ≤ (![(0 : ℝ), 4] : Fin 2 → ℝ) := by intro i; fin_cases i <;> norm_num
+  simpa [cancer_P₂] using hg ⟨hq, by norm_num⟩ x hx h0
+
+-- The tumour-free axis is genuinely excluded from the basin in regime III.
+example : (![(3 : ℝ), 0] : Fin 2 → ℝ) ∉ cancer.basin cancer.P₂ := by
+  intro h
+  obtain ⟨x, hx, h0⟩ := cancer.exists_isSolution (x₀ := ![3, 0])
+    (by intro i; fin_cases i <;> norm_num)
+  have hlim := (hx.tendsto_P₀_of_A_eq_zero cancer (by simp [h0]) (by simp [h0])).2
+  have he := congrFun (tendsto_nhds_unique hlim (h x hx h0)) 1
+  norm_num [Params.P₀, cancer_P₂] at he
+
+-- The two sink basins both accumulate at the concrete saddle, although neither attracts it.
+example : (![(1 / 3 : ℝ), 1 / 3] : Fin 2 → ℝ) ∈
+    closure (bistable.basin bistable.P₀ ∩ Set.Ici 0) ∩
+      closure (bistable.basin bistable.P₂ ∩ Set.Ici 0) := by
+  obtain ⟨-, -, -, -, -, -, -, -, hboundary, γ, I, -, hi, -, -, hγ, hw⟩ :=
+    (equilibrium_regimes bistable).2.1 bistable_regime.1 bistable_regime.2
+  have hmem := Set.mem_image_of_mem γ (interior_subset hi)
+  rw [hw, hboundary, hγ, bistable_P₁] at hmem
+  exact ⟨hmem.1.2, hmem.2⟩
+
 end DomainsTest.Biology.CancerGenomics.ConstantInfluxCompetition
