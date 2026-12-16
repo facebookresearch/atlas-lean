@@ -23,8 +23,8 @@ $$
 
 ## Expansion
 
-Link two steps of the proof: the existence of the projection when $K$ is unbounded, and the fact that the projection lies in $D$. The monograph cites Lemma 11.3 of N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (2006), for the proof of Lemma 5.2 (pp. 70–71).
+Link two steps of the proof: the existence of the projection when $K$ is unbounded, and the fact that the projection lies in $D$. For the proof of Lemma 5.2 (pp. 70–71), the monograph cites N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (2006), Lemma 11.3 (not read; unverified).
 
 ## Sources
 
-- S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; the version read is arXiv:1204.5721v2, whose page numbers are those of the journal version, Section 5.2, Lemma 5.2, pp. 70–71, which refers to N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (2006), Lemma 11.3, for a proof. The source's inequality is quantified over the points $z$ of $K \cap D$, reusing the name of the projection; the statement takes the reading that the projection lies in $K \cap D$ and the inequality holds for every $y \in K$.
+- S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; the version read is arXiv:1204.5721v2, whose page numbers are those of the journal version, Section 5.2, Lemma 5.2, pp. 70–71, which refers for a proof to N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (2006), Lemma 11.3 (not read; unverified). The source's inequality is quantified over the points $z$ of $K \cap D$, reusing the name of the projection; the statement takes the reading that the projection lies in $K \cap D$ and the inequality holds for every $y \in K$.

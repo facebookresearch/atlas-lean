@@ -33,8 +33,8 @@ $F^*$.
 
 ## Expansion
 
-Link the criterion that a convex function with a single subgradient at an interior point of its domain is differentiable there, a step towards the differentiability of $F^*$ on $D^*$. The monograph cites Proposition 11.1 of N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (2006), for the proof of Lemma 5.1 (p. 70).
+Link the criterion that a convex function with a single subgradient at an interior point of its domain is differentiable there, a step towards the differentiability of $F^*$ on $D^*$. For the proof of Lemma 5.1 (p. 70), the monograph cites N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (2006), Proposition 11.1 (not read; unverified).
 
 ## Sources
 
-- S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; the version read is arXiv:1204.5721v2, whose page numbers are those of the journal version, Section 5.2, Lemma 5.1 and equation (5.2), p. 70, which refers to N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (2006), Proposition 11.1, for a proof. The Legendre–Fenchel transform is the source's Definition 5.2, p. 69.
+- S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; the version read is arXiv:1204.5721v2, whose page numbers are those of the journal version, Section 5.2, Lemma 5.1 and equation (5.2), p. 70, which refers for a proof to N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (2006), Proposition 11.1 (not read; unverified). The Legendre–Fenchel transform is the source's Definition 5.2, p. 69.
