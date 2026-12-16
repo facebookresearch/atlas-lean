@@ -23,8 +23,10 @@ import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 On the kernel of a positive semidefinite form, restrict the second form. The obstruction to
 simultaneous diagonalization is precisely a vector in the radical of that restriction which is
-not in the radical of the second form on the whole space. This radical criterion is derived here;
-the positive-definite congruence theorem is used only on a complement of the kernel.
+not in the radical of the second form on the whole space. For singular matrices this criterion
+is stated in block coordinates by Jiang and Li; its coordinate-free form and the proof below are
+derived here. The positive-definite congruence theorem is used only on a complement of the
+kernel.
 
 ## Main results
 
@@ -143,7 +145,16 @@ private theorem glue_ortho {K W : Submodule ℝ V} (h : IsCompl K W)
 /-- **Simultaneous diagonalization by congruence with a semidefinite form.** Let $A$ be a real
 positive semidefinite matrix, $B$ a real symmetric matrix of the same size, and $K=\ker A$.
 There is an invertible real matrix $P$ such that $P^{\mathsf T}AP$ and $P^{\mathsf T}BP$ are
-diagonal if and only if the radical of $B$ restricted to $K$ is $K\cap\ker B$. -/
+diagonal if and only if the radical of $B$ restricted to $K$ is $K\cap\ker B$.
+
+Source: R. Jiang and D. Li, *Simultaneous Diagonalization of Matrices and Its Applications in
+Quadratically Constrained Quadratic Programming*, SIAM J. Optim. 26 (2016), no. 3, 1649–1668,
+DOI 10.1137/15M1023920, Lemma 5, (1)–(2), and Theorem 6, p. 1653, read in the
+[author-hosted copy](https://rjjiang.github.io/papers/SIOPT_SD.pdf#page=5), for two singular
+symmetric matrices in their block form. When $A$ is positive semidefinite the block $A_1$ there
+is positive definite, so their Jordan-form condition always holds and their criterion reduces to
+the vanishing (or absence) of the coupling block $B_2$, which in those coordinates is the radical
+equality stated here. The coordinate-free formulation and its proof are derived here. -/
 theorem exists_congr_isDiag_iff_restricted_radical [Fintype n] [DecidableEq n]
     {A B : Matrix n n ℝ} (hA : A.PosSemidef) (hB : B.IsSymm) :
     (∃ P : Matrix n n ℝ, IsUnit P ∧ (Pᵀ * A * P).IsDiag ∧ (Pᵀ * B * P).IsDiag) ↔
