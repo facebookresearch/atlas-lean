@@ -1,6 +1,6 @@
 # Power series and series transformations
 
-Identities and transformations of power series and exponential-type series: Lagrange inversion and the tree function, Abel- and Jensen-type exponential series, coefficients of exp of a power series and Newton's identities for summable sequences, transformations of factorial series and Taylor-shift transformations, and Touchard / generalized Bell series.
+Identities and transformations of power series and exponential-type series: Lagrange inversion and the tree function, Abel- and Jensen-type exponential series, coefficients of exp of a power series and Newton's identities for summable sequences, transformations of factorial series and Taylor-shift transformations, and Touchard / generalized Bell series. It also covers Frobenius series at regular singular points.
 
 - [Abel-type exponential series](abel-type-exponential-series/README.md)
 - [Lagrange inversion series](lagrange-inversion-series/README.md)

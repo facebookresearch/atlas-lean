@@ -4,14 +4,16 @@ For $4x^2y''-4x^2y'+(1-2x)y=0$, put $y_1(x)=\sqrt{x}\,e^x$. A second independent
 
 $$y_2(x)=y_1(x)\log x+\sqrt{x}\sum_{k=0}^{\infty} b_k x^k.$$
 
-After $b_0$ is fixed, substitution into the equation determines the coefficients; the first three relations are
+After a real number $b_0$ is fixed, substitution into the equation determines the coefficients; the first three relations are
 
 $$b_1=b_0-1,\qquad b_2=\frac{2b_1-1}{4},\qquad b_3=\frac{6b_2-1}{18}.$$
 
-The general real solution on the local positive interval is $A y_1+B y_2$ for real constants $A,B$.
+The general real solution on an interval $0<x<\varepsilon$ where both solutions are defined is $A y_1+B y_2$ for real constants $A,B$.
 
 ## Depends on
 
+- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 - [Frobenius solutions on the positive side of a singular point](positive-side-frobenius-solution.md)
 - [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
@@ -20,11 +22,10 @@ The general real solution on the local positive interval is $A y_1+B y_2$ for re
 
 - [A repeated half-root with an exponential series factor](repeated-half-root-exponential-solution.md): the logarithmic term multiplies the normalized first solution, not the new power series.
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): restricted to $x>0$ this gives the derivative $1/x$ of the real logarithm in the logarithmic term.
-- [Second-order Leibniz rule](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-pderiv-mul.md): in one variable this differentiates the product $y_1(x)\log x$ twice in the substitution.
 
 ## Expansion
 
-Supply the substitution for the logarithmic companion, whose calculation is posed as an exercise in the closing paragraph of Example 7.3.2, p. 344, and justify independence of the two displayed solutions.
+Supply the substitution for the logarithmic companion, whose calculation is posed as an exercise in the closing paragraph of Example 7.3.2, p. 344, and justify independence of the two displayed solutions. Attach the second-order one-variable product rule on the positive interval, where both factors are twice differentiable.
 
 ## Sources
 

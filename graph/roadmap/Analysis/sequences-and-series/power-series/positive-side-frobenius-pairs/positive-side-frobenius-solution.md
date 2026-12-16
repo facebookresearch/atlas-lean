@@ -13,7 +13,7 @@ where the power series converges near zero. For complex $r$, use $x^r=\exp(r\log
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): here the coefficient ring is real.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): derivatives are in the real variable $x$.
 - [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Exp Solution](../../../ordinary-differential-equations/stability-of-linear-systems/instability-of-linear-delay-equations/exp-solution.md): with real time $t=\log x$, exponent $r$ and scalar amplitude one, this exponential path gives the positive-side power.
+- [Principal value of a complex power](../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-value-of-a-complex-power.md): on the positive axis the principal power uses the real logarithm.
 - [Convergence of a series in order](../../convergence/riemann-rearrangement-theorem/ordered-has-sum.md): take partial sums in increasing $k$, componentwise for complex coefficients.
 
 ## Sources

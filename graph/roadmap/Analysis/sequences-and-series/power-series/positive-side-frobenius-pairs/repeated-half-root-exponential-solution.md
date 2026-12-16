@@ -10,6 +10,7 @@ $$y_1(x)=\sqrt{x}\sum_{k=0}^{\infty}\frac{x^k}{k!}=\sqrt{x}\,e^x.$$
 
 ## Depends on
 
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 - [Frobenius solutions on the positive side of a singular point](positive-side-frobenius-solution.md)
 - [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
