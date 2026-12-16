@@ -65,7 +65,7 @@ theorem isMatching (r : Round D G) : r.selected.IsMatching := by
   | done h => subst_vars; exact fun _ h => False.elim h
   | pick h _ _ ih => exact putPair_isMatching h ih
 
-theorem ncard_selected [Finite V] (r : Round D G) : r.selected.edgeSet.ncard = r.merges := by
+theorem ncard_selected (r : Round D G) : r.selected.edgeSet.ncard = r.merges := by
   induction r with
   | done h => subst_vars; simp [selected, merges]
   | pick _ _ _ ih => simp [selected, merges, ncard_putPair, ih]
