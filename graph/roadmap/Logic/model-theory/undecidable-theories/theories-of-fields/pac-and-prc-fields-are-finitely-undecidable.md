@@ -25,9 +25,9 @@ Moreover no PAC field is finitely axiomatizable, even among the PAC fields of th
 
 ## Expansion
 
-- Prove that for every PAC field $K$ and every finite set $\Sigma$ of sentences of the language of rings true in $K$, the class of nonempty graphs is uniformly interpretable in the class of PAC fields satisfying $\Sigma$ (Tyrrell, proof of Corollary 3.19).
-- Prove that for every PRC field $K$ and every finite set $\Sigma$ of sentences of the language of rings true in $K$, the class of nonempty graphs is uniformly interpretable in the class of PRC fields satisfying $\Sigma$ (Tyrrell, proof of Corollary 4.16).
-- Prove that no PRC field is finitely axiomatizable (stated without proof in Tyrrell, Corollary 4.17).
+- Prove that for every PAC field $K$ and every finite set $\Sigma$ of sentences of the language of rings true in $K$, the class of nonempty graphs is uniformly interpretable in the class of PAC fields satisfying $\Sigma$ (Tyrrell, 2024, proof of Corollary 3.19).
+- Prove that for every PRC field $K$ and every finite set $\Sigma$ of sentences of the language of rings true in $K$, the class of nonempty graphs is uniformly interpretable in the class of PRC fields satisfying $\Sigma$ (Tyrrell, 2024, proof of Corollary 4.16).
+- Prove that a finitely axiomatizable complete theory in a finite language is [decidable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) (used without proof in Tyrrell, 2024, Corollary 4.17).
 
 ## Sources
 
