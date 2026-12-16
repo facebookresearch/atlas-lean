@@ -43,33 +43,34 @@ private noncomputable def formula (m n : ℕ) (G : Neighbourhoods m n) : CNF :=
       ((List.finRange m).filter fun i => j ∈ G i).map fun i => (edgeVariable m n i j, true)
 
 /-- **Resolution length for perfect matching on explicit highly unbalanced bipartite graphs.**
-Let `κ` and `ε` be real numbers with `0 < κ < 3/2 - √2` and `0 < ε`. Then there are a function
-`gen : ℕ → ℕ × ℕ × List (List Bool)` that a multi-stack Turing machine computes in time
-polynomial in the length of its input (`ComplexityTheory.IsPolyTimeWithEncoding`), the input
-written in unary and the output in the canonical bitstring encoding (binary natural numbers,
-self-delimiting pairs and lists), positive real numbers `c`, `C` and `c'`, and a natural number
-`n₀`, such that for every `n ≥ n₀` there are a natural number `m` and a bipartite graph `G` with
-left vertices `Fin m`, right vertices `Fin n` and left neighbourhoods `G i : Finset (Fin n)`
-(`G : Neighbourhoods m n`) with:
-* `gen (m + n) = (m, n, rows)`, where row `i` of `rows` lists, for `j = 0, …, n - 1`, whether
-  `j ∈ G i`, so that `gen` outputs `G` on input its number of vertices;
-* `2 ^ (c * n ^ κ) ≤ m`;
-* `(G i).card ≤ C * (log₂ m) ^ (1 / √κ)` for every left vertex `i`, so that the maximum left
-  degree of `G` is at most this bound;
-* every resolution refutation `π` of the perfect matching formula `PM(G)` of `G` has at least
-  `exp (c' * n ^ (1 - 2 * √κ * (2 - √κ) - ε))` lines.
+Let $\kappa$ and $\varepsilon$ be real numbers with $0 < \kappa < 3/2 - \sqrt{2}$ and
+$0 < \varepsilon$. Then there are a function $\mathrm{gen}$, sending each natural number to two
+natural numbers and a list of lists of bits, that a multi-stack Turing machine computes in time
+polynomial in the length of its input, the input written in unary and the output in the canonical
+bitstring encoding (binary natural numbers, self-delimiting pairs and lists), positive real numbers
+$c$, $C$ and $c'$, and a natural number $n_0$, such that for every $n \ge n_0$ there are a natural
+number $m$ and a bipartite graph $G$ with left vertices $0, \dots, m - 1$, right vertices
+$0, \dots, n - 1$ and a neighbourhood $N(i) \subseteq \{0, \dots, n - 1\}$ of each left vertex $i$,
+with:
+* $\mathrm{gen}(m + n) = (m, n, R)$, where row $i$ of $R$ lists, for $j = 0, \dots, n - 1$, whether
+  $j \in N(i)$, so that $\mathrm{gen}$ outputs $G$ on input its number of vertices;
+* $2^{c n^{\kappa}} \le m$;
+* $|N(i)| \le C (\log_2 m)^{1/\sqrt{\kappa}}$ for every left vertex $i$, so that the maximum left
+  degree of $G$ is at most this bound;
+* every resolution refutation of the perfect matching formula $\mathrm{PM}(G)$ of $G$ has at least
+  $\exp\bigl(c' n^{1 - 2\sqrt{\kappa}(2 - \sqrt{\kappa}) - \varepsilon}\bigr)$ lines.
 
-The formula `PM(G)` has the variable `edgeVariable m n i j = Nat.pair i j` for each edge
-`{i, j}`. Its clauses are, in this order, the clauses of `functionalPigeonholeCNF m n G`: for
-each left vertex the disjunction of the variables of its edges, and for any two distinct edges
-that share a left vertex or a right vertex the disjunction of the negations of their two
-variables; then, for each right vertex, the disjunction of the variables of its edges. The
-disjunction for a vertex without edges is the empty clause. A resolution refutation
-(`Cslib.Logic.LegacyPL.CNF.IsResolutionRefutation`) is a list of clauses, each a clause of the
-formula, a resolvent of two earlier lines or a weakening of an earlier line, whose last line is
-the empty clause; its length counts all its lines. The number `m` of left vertices is bounded
-from below only. For `κ = 1/16`, which satisfies the hypotheses, the degree exponent `1 / √κ` is
-`4` and the length exponent is `1/8 - ε`.
+The formula $\mathrm{PM}(G)$ has one variable for each edge $\{i, j\}$, numbered $j^2 + i$ when
+$i < j$ and $i^2 + i + j$ otherwise. Its clauses are, in this order: for each left vertex, the
+disjunction of the variables of its edges; for any two distinct edges that share a left vertex, the
+disjunction of the negations of their two variables; the same for any two distinct edges that share
+a right vertex (together, the functional pigeonhole formula of $G$); then, for each right vertex,
+the disjunction of the variables of its edges. The disjunction for a vertex without edges is the
+empty clause. A resolution refutation is a list of clauses, each a clause of the formula, a
+resolvent of two earlier lines or a weakening of an earlier line, whose last line is the empty
+clause; its length counts all its lines. The number $m$ of left vertices is bounded from below only.
+For $\kappa = 1/16$, which satisfies the hypotheses, the degree exponent $1/\sqrt{\kappa}$ is $4$
+and the length exponent is $1/8 - \varepsilon$.
 
 Source: S. F. de Rezende, J. Nordström, K. Risse and D. Sokolov, *Exponential Resolution Lower
 Bounds for Weak Pigeonhole Principle and Perfect Matching Formulas over Sparse Graphs*, CCC 2020,
