@@ -23,6 +23,12 @@ canonical vacuum sign is δ_q=(−1)^m_q, where m_q counts the negative fixed
 partner modes in the prescribed Bogoliubov chart. The physical occupation
 weight is (1/2)(1+η_q(−1)^|σ|), with η_q=(−1)^q δ_q.
 
+For labels k in ZMod N, the phases are λ₀,k=exp((2k+1)πi/N) and
+λ₁,k=exp(2πik/N), using the representatives 0≤k<N. Write
+w_q,k=2(h−J Re λ_q,k)+2iJ Im λ_q,k and ε_q,k=|w_q,k|.
+The partner maps are κ₀(k)=−k−1 and κ₁(k)=−k. Thus
+m_q=card{k:κ_q(k)=k and Re w_q,k<0}; zero energy is not counted.
+
 The finite Boolean occupation sum gives
 Z=2^(N−1) Σ_q[Π_k cosh(βε_q,k/2)+η_q Π_k sinh(βε_q,k/2)].
 Here ε_q,k is the production band energy, twice the source's BdG thermal
@@ -64,13 +70,24 @@ variable {N : ℕ} [NeZero N]
 
 /-! ## A. The physical parity weight and finite Boolean products -/
 
-/-- The thermal parity sign η_q=(−1)^q δ_q, where q=1 for odd=true and q=0
-for odd=false, and δ_q=(−1)^m_q counts negative fixed partner modes. -/
+/-- For N≥1, real J,h and q=1 when odd=true or q=0 when odd=false, the complex
+sign is η_q=(−1)^qδ_q, with δ_q=(−1)^m_q. The count is
+m_q=card{k in ZMod N:κ_q(k)=k and Re w_q,k<0}, where κ₀(k)=−k−1,
+κ₁(k)=−k, w_q,k=2(h−J Re λ_q,k)+2iJ Im λ_q,k,
+λ₀,k=exp((2k+1)πi/N) and λ₁,k=exp(2πik/N), using 0≤k<N.
+Zero band energy is excluded from the negative fixed-mode count. -/
 noncomputable def thermalParitySign (J h : ℝ) (odd : Bool) : ℂ :=
   (if odd then (-1 : ℂ) else 1) * vacuumSign (N := N) J h odd
 
-/-- On the original N-qubit spin space, trace(Q_q(σ)) equals
+/-- For N≥1, real J,h, q=0 for odd=false or q=1 for odd=true, and
+σ:ZMod N→Bool, the original-spin projection is Q_q(σ)=P_q E_q(σ),
+P_q=(I+(−1)^q P)/2 with P=∏_j Z_j, and
+E_q(σ)=∏_k(γ_k†γ_k if σ_k=true, otherwise I−γ_k†γ_k),
+where γ_k are the canonical Bogoliubov operators on the N-qubit space.
+Its trace equals
 (1/2)(1+η_q(−1)^|σ|), with η_q=(−1)^q δ_q and |σ| the occupied-label count.
+Here δ_q=(−1)^m_q, with m_q counting partner-fixed labels having negative
+real band vector in the prescribed chart; zero energy is not counted.
 This finite physical-projection trace is derived here, including zero energy. -/
 lemma physicalStateProjector_trace_parity_weight (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
@@ -82,9 +99,15 @@ lemma physicalStateProjector_trace_parity_weight (J h : ℝ) (odd : Bool)
     Matrix.trace_add, occupationProjector_full_trace, thermalParitySign, occupationCount]
   ring
 
-/-- The complex range dimension of Q_q(σ), cast to ℂ, is
+/-- For N≥1, real J,h, q=0 for odd=false or q=1 for odd=true, and
+σ:ZMod N→Bool, put Q_q(σ)=P_q E_q(σ), P_q=(I+(−1)^q∏_j Z_j)/2,
+and E_q(σ)=∏_k(γ_k†γ_k if σ_k=true, otherwise I−γ_k†γ_k),
+with γ_k the canonical Bogoliubov operators on the original N-qubit space.
+The complex dimension of range(Q_q(σ)), cast to ℂ, is
 (1/2)(1+η_q(−1)^|σ|). This equals 1 for the physical occupation parity
-(m_q+|σ|) mod2=q and 0 otherwise, on the original spin space. Derived here. -/
+(m_q+|σ|) mod2=q and 0 otherwise. Here η_q=(−1)^q(−1)^m_q,
+|σ|=Σ_k(if σ_k=true then1 else0), and m_q counts negative partner-fixed
+band vectors in the prescribed chart. This finite dimension identity is derived here. -/
 lemma physicalStateProjector_rank_parity_weight (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
     (Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin') : ℂ) =
@@ -123,18 +146,25 @@ private lemma signed_sum_bool_product (a b : ZMod N → ℂ) :
 
 /-! ## B. Boltzmann weights and hyperbolic products -/
 
-/-- The sector product C_q=Π_k cosh(βε_q,k/2), valued in ℂ by casting each
-real factor. ε_q,k is the production band energy; β,J,h are arbitrary real numbers. -/
+/-- For N≥1, real β,J,h and q=0 for odd=false or q=1 for odd=true,
+C_q=Π_{k in ZMod N} cosh(βε_q,k/2), with each real factor cast to ℂ.
+The band is ε_q,k=|2(h−J Re λ_q,k)+2iJ Im λ_q,k|, where
+λ₀,k=exp((2k+1)πi/N) and λ₁,k=exp(2πik/N), using 0≤k<N. -/
 noncomputable def coshProduct (β J h : ℝ) (odd : Bool) : ℂ :=
   ∏ k : ZMod N, (Real.cosh (β * bandEnergy J h odd k / 2) : ℂ)
 
-/-- The sector product S_q=Π_k sinh(βε_q,k/2), valued in ℂ by casting each
-real factor. A zero band energy makes this product zero for N≥1. -/
+/-- For N≥1, real β,J,h and q=0 for odd=false or q=1 for odd=true,
+S_q=Π_{k in ZMod N} sinh(βε_q,k/2), with each real factor cast to ℂ.
+The band is ε_q,k=|2(h−J Re λ_q,k)+2iJ Im λ_q,k|, where
+λ₀,k=exp((2k+1)πi/N) and λ₁,k=exp(2πik/N), using 0≤k<N.
+A zero band energy makes the product zero. -/
 noncomputable def sinhProduct (β J h : ℝ) (odd : Bool) : ℂ :=
   ∏ k : ZMod N, (Real.sinh (β * bandEnergy J h odd k / 2) : ℂ)
 
 /-- For real β,J,h and a Boolean configuration σ, the canonical Boltzmann exponent
 −βE_q(σ) is the sum of −βε_q,k/2 on occupied labels and +βε_q,k/2 on empty labels.
+Here N≥1, q=0 for odd=false or q=1 for odd=true, ε_q,k is the nonnegative
+production band energy, and E_q(σ)=Σ_{k:σ_k=true}ε_q,k−(1/2)Σ_kε_q,k.
 This finite identity for the production occupation energy is derived here. -/
 lemma boltzmannExponent_sum (β J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     -β * occupationEnergy J h odd config =
@@ -152,6 +182,9 @@ lemma boltzmannExponent_sum (β J h : ℝ) (odd : Bool) (config : ZMod N → Boo
 
 /-- The canonical Boltzmann weight exp(−βE_q(σ)) factors into exp(−βε_q,k/2)
 for occupied labels and exp(+βε_q,k/2) for empty labels, cast to ℂ.
+Here N≥1, q=0 for odd=false or q=1 for odd=true, σ:ZMod N→Bool,
+ε_q,k is the nonnegative production band energy, and
+E_q(σ)=Σ_{k:σ_k=true}ε_q,k−(1/2)Σ_kε_q,k.
 This finite factorization includes arbitrary real β,J,h and zero energies. -/
 lemma boltzmannWeight_product (β J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     (Real.exp (-β * occupationEnergy J h odd config) : ℂ) =
@@ -165,6 +198,9 @@ lemma boltzmannWeight_product (β J h : ℝ) (odd : Bool) (config : ZMod N → B
 
 /-- The unrestricted Boolean configuration sum in sector q is
 Σ_σ exp(−βE_q(σ))=2^N C_q, with C_q=Π_k cosh(βε_q,k/2).
+Here N≥1, β,J,h are real, q=0 for odd=false or q=1 for odd=true,
+σ ranges over ZMod N→Bool, and E_q(σ)=Σ_{k:σ_k=true}ε_q,k−(1/2)Σ_kε_q,k,
+with ε_q,k the nonnegative production band energy.
 This finite algebraic identity is derived here; physical projection is imposed separately. -/
 lemma boltzmannSum_cosh (β J h : ℝ) (odd : Bool) :
     (∑ config : ZMod N → Bool, (Real.exp (-β * occupationEnergy J h odd config) : ℂ)) =
@@ -186,6 +222,9 @@ lemma boltzmannSum_cosh (β J h : ℝ) (odd : Bool) :
 
 /-- The signed Boolean configuration sum in sector q is
 Σ_σ (−1)^|σ| exp(−βE_q(σ))=2^N S_q, with S_q=Π_k sinh(βε_q,k/2).
+Here N≥1, β,J,h are real, q=0 for odd=false or q=1 for odd=true,
+σ ranges over ZMod N→Bool, |σ|=Σ_k(if σ_k=true then1 else0), and
+E_q(σ)=Σ_{k:σ_k=true}ε_q,k−(1/2)Σ_kε_q,k for the nonnegative production band energy.
 This finite occupation-parity identity is derived here, including zero energies. -/
 lemma signedBoltzmannSum_sinh (β J h : ℝ) (odd : Bool) :
     (∑ config : ZMod N → Bool, (-1 : ℂ) ^ occupationCount config *
@@ -211,6 +250,11 @@ lemma signedBoltzmannSum_sinh (β J h : ℝ) (odd : Bool) :
 /-- For N≥1, real β,J,h and sector q, the actual physical occupation sum is
 Σ_σ exp(−βE_q(σ)) dimℂ range(Q_q(σ))=2^(N−1)(C_q+η_q S_q), cast to ℂ.
 Here C_q=Π_k cosh(βε_q,k/2), S_q=Π_k sinh(βε_q,k/2), and η_q=(−1)^qδ_q.
+The sector index is q=0 for odd=false or q=1 for odd=true, σ:ZMod N→Bool,
+E_q(σ)=Σ_{k:σ_k=true}ε_q,k−(1/2)Σ_kε_q,k, and Q_q(σ)=P_q E_q^proj(σ),
+where P_q=(I+(−1)^q∏_j Z_j)/2 and E_q^proj is the product of the occupied
+or empty canonical Bogoliubov number projections. The vacuum sign δ_q=(−1)^m_q
+counts negative partner-fixed band vectors in the prescribed chart.
 The original-spin physical rank is used, including zero energy and odd lengths.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
@@ -254,7 +298,10 @@ the original-spin trace Z=trace(exp(−β H_spin)) equals
 2^n[(C₀+η₀S₀)+(C₁+η₁S₁)]. Here q=0 is the even antiperiodic sector and q=1
 the odd periodic sector, C_q=Π_k cosh(βε_q,k/2), S_q=Π_k sinh(βε_q,k/2),
 η_q=(−1)^qδ_q, and δ_q=(−1)^m_q counts negative fixed partner modes.
-The production ε_q,k=2|h−Jλ_q,k| is twice the source's thermal BdG energy.
+The production ε_q,k=|2(h−J Re λ_q,k)+2iJ Im λ_q,k| is twice the source's thermal BdG energy.
+For k in ZMod N, λ₀,k=exp((2k+1)πi/N) and λ₁,k=exp(2πik/N), with 0≤k<N.
+The partners are κ₀(k)=−k−1 and κ₁(k)=−k, and
+m_q=card{k:κ_q(k)=k and Re(2(h−J Re λ_q,k)+2iJ Im λ_q,k)<0}.
 H_spin=−J(Σ_{j=0}^{N−2}X_jX_(j+1)+X_(N−1)X_0)−hΣ_jZ_j acts on the
 original N-qubit space. Arbitrary signed real parameters, odd N and zero energies are included.
 

@@ -16,11 +16,14 @@ public import PhyslibExt.CondensedMatter.QuantumIsingVacuumParity
 
 For every positive length, real J,h and either spin-parity sector q, a canonical
 occupation configuration σ is physical precisely when (m_q+|σ|) mod 2 = q.
-Here m_q counts the negative fixed partner modes in the prescribed Bogoliubov
-chart. Zero band energy is not counted. This criterion follows from the
+Here q=0 for odd=false and q=1 for odd=true, |σ| counts occupied labels,
+and m_q=card{k:κ_q(k)=k and Re w_q,k<0}. The partners are κ₀(k)=−k−1
+and κ₁(k)=−k in ZMod N, with w_q,k=2(h−J Re λ_q,k)+2iJ Im λ_q,k.
+The phases are λ₀,k=exp((2k+1)πi/N) and λ₁,k=exp(2πik/N), using 0≤k<N.
+Zero band energy is not counted. This criterion follows from the
 original-spin vacuum sign; it does not choose that sign to fit the sector.
 
-The actual projected matrix Q_q(σ) equals the rank-one canonical projection E_q(σ)
+The projected matrix Q_q(σ) equals the rank-one canonical projection E_q(σ)
 when this criterion holds, and equals zero otherwise. Exactly 2^(N−1)
 configurations are selected in each sector, including N=1 and degenerate energies.
 
@@ -63,9 +66,10 @@ with true counted as 1 and false counted as 0. -/
 def occupationCount (config : ZMod N → Bool) : ℕ :=
   ∑ k : ZMod N, if config k then 1 else 0
 
-/-- A canonical configuration is physical in sector q exactly when
-(m_q+|σ|) mod 2 = q, where q=1 for odd=true and q=0 for odd=false,
-and m_q counts negative fixed partner modes in the prescribed chart. -/
+/-- For N≥1, real J,h, σ:ZMod N→Bool and q=0 for odd=false or q=1
+for odd=true, physicalConfiguration means (m_q+|σ|) mod2=q. Here
+|σ|=Σ_k(if σ_k=true then1 else0) and m_q counts partner-fixed labels
+with negative real band vector in the prescribed chart; zero energy is not counted. -/
 def physicalConfiguration (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) : Prop :=
   (negativeFixedCount (N := N) J h odd + occupationCount config) % 2 =
     if odd then 1 else 0
@@ -78,8 +82,9 @@ noncomputable instance physicalConfiguration_decidable (J h : ℝ) (odd : Bool)
     ((negativeFixedCount (N := N) J h odd + occupationCount config) % 2 =
       if odd then 1 else 0))
 
-/-- The number of Boolean occupation configurations satisfying the explicit
-physical parity criterion (m_q+|σ|) mod 2 = q. -/
+/-- For N≥1, real J,h and q=0 for odd=false or q=1 for odd=true,
+the cardinality of {σ:ZMod N→Bool:(m_q+|σ|) mod2=q}. Here |σ| counts
+occupied labels and m_q counts negative partner-fixed band vectors. -/
 noncomputable def physicalConfigurationCount (J h : ℝ) (odd : Bool) : ℕ := by
   classical
   exact (Finset.univ.filter fun config : ZMod N → Bool =>
@@ -110,10 +115,19 @@ lemma parity_occupationProjector_count (J h : ℝ) (odd : Bool)
 
 /-! ## B. Physical matrices, ranks and configuration counts -/
 
-/-- For N ≥ 1, real J,h and either sector q, the actual original-spin physical
-projection Q_q(σ)=P_q E_q(σ) equals E_q(σ) precisely when (m_q+|σ|) mod 2=q,
-and is zero otherwise. Zero energy, arbitrary signed parameters and odd lengths
-are included. This arithmetic matrix selection is derived here. -/
+/-- For N≥1, real J,h, σ:ZMod N→Bool and sector q, put
+P_q=(I+(−1)^q P)/2, P=∏_j Z_j, and
+E_q(σ)=∏_k(γ_k†γ_k if σ_k=true, otherwise I−γ_k†γ_k) on the N-qubit space.
+Then Q_q(σ)=P_q E_q(σ) equals E_q(σ) if (m_q+|σ|) mod2=q,
+and is zero otherwise. Here q=0 for odd=false and q=1 for odd=true,
+|σ| counts occupied labels and m_q counts negative partner-fixed band vectors.
+Zero energies, arbitrary signed parameters and odd lengths are included.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* ((27)–(33), pp. 10–11;
+(62)–(64), p. 15; (287), p. 67)][mbeng2024quantumIsing].
+The finite original-spin derivation and the signed, odd-length and zero-energy
+extensions are derived here. -/
 lemma physicalStateProjector_eq_ite (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
     physicalStateProjector J h odd config =
@@ -126,8 +140,12 @@ lemma physicalStateProjector_eq_ite (J h : ℝ) (odd : Bool)
     Matrix.smul_mul, parity_occupationProjector_count, neg_one_pow_mod_two]
   cases odd <;> rcases hm with hm | hm <;> simp [physicalConfiguration, hm] <;> module
 
-/-- The complex range dimension of Q_q(σ) is 1 exactly when
-(m_q+|σ|) mod 2=q, and is 0 otherwise, for every positive chain length. -/
+/-- For N≥1, real J,h, σ:ZMod N→Bool and sector q, the complex dimension
+of range(Q_q(σ)), with Q_q(σ)=P_q E_q(σ) on the N-qubit space, is 1 when
+(m_q+|σ|) mod2=q and 0 otherwise. Here P_q=(I+(−1)^q∏_j Z_j)/2,
+E_q(σ) is the joint canonical occupation projection, q=0 for odd=false
+and q=1 for odd=true. The count m_q includes only negative partner-fixed modes
+and |σ| counts occupied labels. This finite dimension indicator is derived here. -/
 lemma physicalStateProjector_rank_eq (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
     Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin') =
@@ -158,9 +176,16 @@ lemma physicalStateProjector_ne_zero_iff (J h : ℝ) (odd : Bool)
   by_cases hc : physicalConfiguration J h odd config <;>
     simp [physicalStateProjector_eq_ite, hc, hE]
 
-/-- For N ≥ 1, real J,h and either sector, exactly 2^(N−1) Boolean occupation
-configurations satisfy (m_q+|σ|) mod 2=q. Derived here by the explicit rank
-indicator and the original-spin physical dimension, including zero energy and odd lengths. -/
+/-- For N≥1, real J,h and q=0 for odd=false or q=1 for odd=true,
+card{σ:ZMod N→Bool:(m_q+|σ|) mod2=q}=2^(N−1). Here |σ| counts
+occupied labels and m_q counts negative partner-fixed band vectors.
+The statement includes N=1, zero energies, signed parameters and odd lengths.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* ((27)–(33), pp. 10–11;
+(62)–(64), p. 15; (287), p. 67)][mbeng2024quantumIsing].
+The finite original-spin derivation and the signed, odd-length and zero-energy
+extensions are derived here. -/
 lemma physicalConfigurationCount_eq (J h : ℝ) (odd : Bool) :
     physicalConfigurationCount (N := N) J h odd = 2 ^ (N - 1) := by
   classical

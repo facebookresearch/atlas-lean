@@ -15,40 +15,52 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Data.Finset.Card
 
 /-!
-# Original spin parity and Fourier occupation states
-
-Computational spin parity and its transformation through finite Ising fermion modes.
+# Original spin parity and the finite canonical vacuum sign
 
 ## i. Overview
 
-The original spin parity P = ∏_j Z_j is fixed by its action on the computational
-basis. It equals exp(iπ T), where T = ∑_j c_j†c_j is the total site occupation.
-Transporting this matrix identity through the finite Fourier transformation
-fixes the parity of its joint occupation states on the original spin space.
+On the original N-qubit space, P=∏_j Z_j is exp(iπΣ_j c_j†c_j),
+including N=0. For N≥1, q=0 when odd=false and q=1 when odd=true,
+the phases are λ₀,k=exp((2k+1)πi/N) and λ₁,k=exp(2πik/N), using 0≤k<N.
+The partners are κ₀(k)=−k−1 and κ₁(k)=−k in ZMod N. For real J,h,
+the band vector is w_q,k=2(h−J Re λ_q,k)+2iJ Im λ_q,k.
 
-The Fourier occupation projections are the existing Bogoliubov projections at
-J = 0 and h = 1. At these parameters γ_k is exactly the Fourier annihilator.
-The projections therefore retain their already established rank and completeness.
-Both spin-parity momentum sectors and every positive length are included.
+At J=0,h=1 the canonical operators γ_k are Fourier annihilators, and
+P E_q(σ)=(−1)^|σ|E_q(σ), where
+E_q(σ)=∏_k(γ_k†γ_k if σ_k=true, otherwise I−γ_k†γ_k)
+is the rank-one occupation projection and |σ| counts occupied labels.
+Each distinct partner pair preserves its two-mode parity. A fixed label
+reverses parity exactly when Re w_q,k<0. The prescribed chart uses arg(0)=0
+and arg(w)=π on the negative real axis; zero energy is not counted as negative.
+
+Thus δ_q=(−1)^m_q, with m_q=card{k:κ_q(k)=k and Re w_q,k<0},
+and P=δ_q∏_k(I−2γ_k†γ_k). Consequently
+P E_q(σ)=δ_q(−1)^|σ|E_q(σ), and the empty canonical projection has
+spin parity δ_q. These finite matrix identities include odd lengths,
+arbitrary real J,h and zero band energies on the original N-qubit space.
 
 ## ii. Key results
 
-* `totalOccupation_diagonal`: total occupation counts the computational bits.
-* `parity_diagonal`: original spin parity is the sign of that bit count.
-* `exp_totalOccupation`: original parity is the exponential exp(iπ T).
-* `bogoliubovAnnihilation_free`: the reference canonical modes are Fourier modes.
-* `parity_occupationProjector_free`: original parity is the Fourier occupation sign.
+* `exp_totalOccupation`: P=exp(iπΣ_j c_j†c_j), including the empty chain.
+* `modeParity_pair_free`: each distinct partner pair preserves its parity.
+* `modeParity_fixed`: a negative fixed mode reverses its Fourier parity.
+* `parity_eq_vacuumSign_modeParityProduct`: P=δ_q∏_k(I−2γ_k†γ_k).
+* `parity_occupationProjector`: P E_q(σ)=δ_q(−1)^|σ|E_q(σ).
 
 ## iii. Structure
 
 * A. Computational-basis number and parity matrices.
 * B. Fourier occupation states on the original spin space.
-* C. Paired canonical occupations and their parity.
+* C. Paired and fixed canonical occupations and their parity.
+* D. The full canonical vacuum sign.
 
 ## iv. References
 
 [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§1, (16), p. 8; §2, (27)–(28), p. 10; (287), p. 67)][mbeng2024quantumIsing].
+(§1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15;
+(287), p. 67)][mbeng2024quantumIsing].
+The prescribed chart, original-spin finite matrix proofs, odd lengths,
+arbitrary real parameters and zero-energy extension are derived here.
 -/
 
 @[expose] public section
@@ -171,7 +183,7 @@ lemma totalOccupation_free (odd : Bool) :
 /-- For N ≥ 1, momentum sector q and σ : ZMod N → Bool, let
 E_q(σ) = ∏_k (c̃_k†c̃_k if σ_k=true, otherwise I−c̃_k†c̃_k) on the original
 N-qubit computational space. Then (∑_j c_j†c_j) E_q(σ) = |σ| E_q(σ), where
-|σ| = ∑_k (1 if σ_k=true, otherwise 0). The existing reference projections
+|σ| = ∑_k (1 if σ_k=true, otherwise 0). The reference projections
 at J = 0, h = 1 are exactly these Fourier occupation projections. -/
 lemma totalOccupation_occupationProjector_free (odd : Bool) (config : ZMod N → Bool) :
     (∑ j : Fin N, occupation j) * occupationProjector 0 1 odd Finset.univ config =
@@ -197,7 +209,7 @@ set_option backward.isDefEq.respectTransparency false in
 E_q(σ) = ∏_k (c̃_k†c̃_k if σ_k=true, otherwise I−c̃_k†c̃_k) on the original
 N-qubit computational space. Original spin parity satisfies
 P E_q(σ) = (−1)^|σ| E_q(σ), where P = ∏_j Z_j and
-|σ| = ∑_k (1 if σ_k=true, otherwise 0). These are the existing reference
+|σ| = ∑_k (1 if σ_k=true, otherwise 0). These are the reference
 Bogoliubov occupation projections at J = 0, h = 1, with γ_k = c̃_k.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
@@ -230,7 +242,7 @@ theorem parity_occupationProjector_free (odd : Bool) (config : ZMod N → Bool) 
   rw [← exp_totalOccupation, ← he.eq, hc, Matrix.mul_smul, mul_one]
 
 /-- For N ≥ 1 and either momentum sector q, the rank-one empty Fourier occupation
-projection E_q(0) has original spin parity +1. It is the existing joint vacancy
+projection E_q(0) has original spin parity +1. It is the joint vacancy
 projection at J = 0, h = 1, on the original N-qubit computational space. -/
 lemma parity_fourierVacuum (odd : Bool) :
     parity N * occupationProjector 0 1 odd Finset.univ (fun _ => false) =
@@ -300,7 +312,8 @@ I−2n_k, with n_k = γ_k†γ_k. -/
 noncomputable def modeParity (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   1 - (2 : ℂ) • number J h odd k
 
-/-- Canonical mode-parity matrices commute, including fixed partner labels. -/
+/-- For N≥1, real J,h, either sector and k,l in ZMod N, the matrices
+I−2γ_k†γ_k and I−2γ_l†γ_l commute, including k=l and fixed partner labels. -/
 lemma modeParity_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) :
     Commute (modeParity J h odd k) (modeParity J h odd l) := by
   change (1 - (2 : ℂ) • number J h odd k) * (1 - (2 : ℂ) • number J h odd l) =
@@ -310,8 +323,9 @@ lemma modeParity_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) :
   rw [(number_commute J h odd k l).eq]
   module
 
-/-- The product of two canonical mode parities is determined by the squared difference
-of their commuting occupation projections. The labels may coincide. -/
+/-- For N≥1, real J,h and k,l in ZMod N, put n_k=γ_k†γ_k.
+Then (I−2n_k)(I−2n_l)=I−2(n_k−n_l)² on the N-qubit space.
+The canonical number matrices are commuting projections; k=l is included. -/
 lemma modeParity_pair (J h : ℝ) (odd : Bool) (k l : ZMod N) :
     modeParity J h odd k * modeParity J h odd l =
       1 - (2 : ℂ) • (number J h odd k - number J h odd l) ^ 2 := by
@@ -320,7 +334,8 @@ lemma modeParity_pair (J h : ℝ) (odd : Bool) (k l : ZMod N) :
     (number_commute J h odd k l).eq]
   module
 
-/-- A canonical mode-parity matrix is an involution on the original spin space. -/
+/-- For N≥1, real J,h and k in ZMod N, (I−2γ_k†γ_k)²=I
+on the original N-qubit space. -/
 lemma modeParity_involution (J h : ℝ) (odd : Bool) (k : ZMod N) :
     modeParity J h odd k * modeParity J h odd k = 1 := by
   rw [modeParity_pair]
@@ -382,14 +397,18 @@ lemma bogoliubovAnnihilation_fixed_neg (J h : ℝ) (odd : Bool) (k : ZMod N)
   simp [bogoliubovAnnihilation, mixingCos, mixingSin, ha, hk,
     Real.cos_pi_div_two, Real.sin_pi_div_two]
 
-/-- A nonnegative fixed band vector leaves its Fourier occupation unchanged. -/
+/-- For N≥1, real J,h and a partner-fixed label k with Re w_q,k≥0,
+γ_k†γ_k equals the Fourier number matrix at J=0,h=1.
+Zero energy is included in the prescribed arg(0)=0 chart. -/
 lemma number_fixed_nonneg (J h : ℝ) (odd : Bool) (k : ZMod N)
     (hk : partner odd k = k) (hw : 0 ≤ (bandVector J h odd k).re) :
     number J h odd k = number 0 1 odd k := by
   rw [number, bogoliubovAnnihilation_fixed_nonneg J h odd k hk hw, number_free]
   rfl
 
-/-- A negative fixed band vector exchanges Fourier occupancy and vacancy. -/
+/-- For N≥1, real J,h and a partner-fixed label k with Re w_q,k<0,
+γ_k†γ_k equals I minus the Fourier number matrix at J=0,h=1.
+This uses the prescribed negative-real-axis chart arg(w_q,k)=π. -/
 lemma number_fixed_neg (J h : ℝ) (odd : Bool) (k : ZMod N)
     (hk : partner odd k = k) (hw : (bandVector J h odd k).re < 0) :
     number J h odd k = 1 - number 0 1 odd k := by
@@ -491,6 +510,8 @@ lemma modeParityProduct_free (odd : Bool) :
         occupationProjector 0 1 odd Finset.univ config) := (Finset.mul_sum _ _ _).symm
     _ = parity N := by rw [occupationProjector_sum, mul_one]
 
+/-! ## D. The full canonical vacuum sign -/
+
 /-- The scalar fixed-mode correction is −1 exactly when p_q(k)=k and the real
 band vector is negative; otherwise it is +1. Zero energy uses the +1 branch.
 This chart convention is defined here independently of a physical-sector choice. -/
@@ -583,15 +604,20 @@ lemma modeParityProduct_partner_stable (J h : ℝ) (odd : Bool) (s : Finset (ZMo
     rw [hΓ, hF, hsign, ih r hr hstable]
     simp only [← mul_assoc, Matrix.mul_smul, modeParity_pair_free]
 
-/-- The number m_q of negative fixed band modes in sector q, using the actual
-partner labels and prescribed band vector. Zero band energy is not counted. -/
+/-- For N≥1, real J,h and q=0 for odd=false or q=1 for odd=true,
+m_q=card{k in ZMod N:κ_q(k)=k and Re w_q,k<0}. Here κ₀(k)=−k−1,
+κ₁(k)=−k, w_q,k=2(h−J Re λ_q,k)+2iJ Im λ_q,k,
+λ₀,k=exp((2k+1)πi/N) and λ₁,k=exp(2πik/N), using 0≤k<N.
+Zero band energy is not counted. -/
 noncomputable def negativeFixedCount (J h : ℝ) (odd : Bool) : ℕ := by
   classical
   exact (Finset.univ.filter fun k : ZMod N =>
     partner odd k = k ∧ (bandVector J h odd k).re < 0).card
 
-/-- The canonical-vacuum sign δ_q is the product of the fixed-mode corrections
-over all momentum labels. It is defined independently of a physical-state selection. -/
+/-- For N≥1, real J,h and either sector q, δ_q=Π_{k in ZMod N}s_q,k,
+where s_q,k=−1 when κ_q(k)=k and Re w_q,k<0, and +1 otherwise.
+Here κ₀(k)=−k−1, κ₁(k)=−k and w_q,k is the prescribed band vector.
+This scalar is defined independently of physical occupation selection. -/
 noncomputable def vacuumSign (J h : ℝ) (odd : Bool) : ℂ :=
   ∏ k : ZMod N, fixedModeSign J h odd k
 
@@ -603,7 +629,8 @@ lemma vacuumSign_eq_neg_one_pow (J h : ℝ) (odd : Bool) :
   dsimp [vacuumSign, fixedModeSign, negativeFixedCount]
   rw [← Finset.prod_filter, Finset.prod_const]
 
-/-- The canonical-vacuum sign squares to +1. -/
+/-- For N≥1, real J,h and either sector, δ_q²=1 in ℂ, where
+δ_q=(−1)^m_q and m_q counts partner-fixed labels with negative real band vector. -/
 lemma vacuumSign_mul_self (J h : ℝ) (odd : Bool) :
     vacuumSign (N := N) J h odd * vacuumSign (N := N) J h odd = 1 := by
   rw [vacuumSign_eq_neg_one_pow, ← pow_two, ← pow_mul, Nat.mul_comm, pow_mul]
@@ -643,9 +670,11 @@ lemma parity_occupationProjector (J h : ℝ) (odd : Bool) (config : ZMod N → B
   rw [parity_eq_vacuumSign_modeParityProduct J h odd, Matrix.smul_mul,
     modeParityProduct_occupationProjector, smul_smul]
 
-/-- The full empty canonical occupation projection has original spin parity δ_q,
-where δ_q=(−1)^m_q counts only negative fixed modes. This vacuum is the existing
-rank-one projection on the original spin space, including zero-energy parameters. -/
+/-- For N≥1, real J,h and either sector, let E_q(0)=∏_k(I−γ_k†γ_k)
+be the rank-one empty canonical occupation projection on the N-qubit space.
+Then P E_q(0)=δ_q E_q(0), with P=∏_j Z_j and δ_q=(−1)^m_q.
+The count m_q includes only partner-fixed labels with negative real band vector;
+zero energy is not counted. This finite original-spin identity is derived here. -/
 lemma parity_canonicalVacuum (J h : ℝ) (odd : Bool) :
     parity N * occupationProjector J h odd Finset.univ (fun _ => false) =
       vacuumSign (N := N) J h odd •
