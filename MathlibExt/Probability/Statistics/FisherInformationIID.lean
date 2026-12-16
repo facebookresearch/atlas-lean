@@ -197,7 +197,7 @@ private theorem integral_score_sq_mul_density {𝓧 : Type*} [MeasurableSpace �
   exact hSq'
 
 /-- The joint density is positive. -/
-private theorem joint_pos (n : ℕ) {𝓧 : Type*} [MeasurableSpace 𝓧]
+private theorem joint_pos (n : ℕ) {𝓧 : Type*}
     {p : ℝ → 𝓧 → ℝ} {θ : ℝ}
     (hp_pos : ∀ x, 0 < p θ x) (x : Fin n → 𝓧) :
     0 < ∏ i, p θ (x i) :=
@@ -211,7 +211,7 @@ private theorem joint_meas (n : ℕ) {𝓧 : Type*} [MeasurableSpace 𝓧]
   Finset.measurable_prod _ fun i _ => hp_meas.comp (measurable_pi_apply i)
 
 /-- The joint density is differentiable in `θ`. -/
-private theorem joint_diff (n : ℕ) {𝓧 : Type*} [MeasurableSpace 𝓧]
+private theorem joint_diff (n : ℕ) {𝓧 : Type*}
     {p : ℝ → 𝓧 → ℝ} {θ : ℝ}
     (hp_diff : ∀ x, DifferentiableAt ℝ (fun t => p t x) θ) (x : Fin n → 𝓧) :
     DifferentiableAt ℝ (fun t => ∏ i, p t (x i)) θ := by
@@ -225,7 +225,7 @@ private theorem joint_diff (n : ℕ) {𝓧 : Type*} [MeasurableSpace 𝓧]
   exact h2
 
 /-- The joint score is the sum of the per-observation scores. -/
-private theorem joint_score_eq_sum (n : ℕ) {𝓧 : Type*} [MeasurableSpace 𝓧]
+private theorem joint_score_eq_sum (n : ℕ) {𝓧 : Type*}
     {p : ℝ → 𝓧 → ℝ} {θ : ℝ}
     (hp_pos : ∀ x, 0 < p θ x)
     (hp_diff : ∀ x, DifferentiableAt ℝ (fun t => p t x) θ) (x : Fin n → 𝓧) :
