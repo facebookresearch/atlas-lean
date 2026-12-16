@@ -22,12 +22,12 @@ In a $\mathrm{CAT}(0)$ metric space $(X, d)$, every pair of points is joined by 
 
 ## Depends on
 
-- [CAT(0) space](../../../../Geometry/metric-geometry/cat-0-spaces/is-catzero.md)
+- [CAT(0) space](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/is-catzero.md)
 - [Geodesic segment](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/is-geodesic-segment.md)
 
 ## Proof depends on
 
-- [CAT(0) space](../../../../Geometry/metric-geometry/cat-0-spaces/is-catzero.md)
+- [CAT(0) space](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/is-catzero.md)
 - [Geodesic segment](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/is-geodesic-segment.md)
 
 ## Sources
