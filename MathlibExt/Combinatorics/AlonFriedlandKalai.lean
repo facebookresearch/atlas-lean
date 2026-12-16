@@ -56,7 +56,8 @@ namespace MathlibExt.Combinatorics.AlonFriedlandKalai
 
 /-! ### Digit codes and reachability masks -/
 
-/- Digitwise (base 6, four digits) addition of codes. -/
+-- Digitwise (base 6, four digits) addition of codes.
+@[nolint docBlame]
 def addc (a b : ℕ) : ℕ :=
   (a % 6 + b % 6) % 6 + 6 * ((a / 6 % 6 + b / 6 % 6) % 6) +
     36 * ((a / 36 % 6 + b / 36 % 6) % 6) + 216 * ((a / 216 % 6 + b / 216 % 6) % 6)
@@ -105,7 +106,8 @@ lemma addc_zero_left (b : ℕ) (hb : b < 1296) : addc 0 b = b := by
   rw [h0, h1, h2, h3]
   exact e.symm
 
-/- One DP step on reachable-set bitmasks. -/
+-- One DP step on reachable-set bitmasks.
+@[nolint docBlame]
 def stepMask (m c : ℕ) : ℕ :=
   (List.range 1296).foldl (fun acc b => if m.testBit b then acc ||| 2 ^ addc b c else acc) m
 
@@ -145,17 +147,20 @@ lemma stepMask_hit (m c b : ℕ) (hb : b < 1296) (h : m.testBit b = true) :
     (stepMask m c).testBit (addc b c) = true :=
   foldl_hit m c _ _ _ (List.mem_range.mpr hb) h
 
-/- The bitmask of codes reachable as a sum over a subset of the first `n` terms. -/
+-- The bitmask of codes reachable as a sum over a subset of the first `n` terms.
+@[nolint docBlame]
 def rmask (t : ℕ → ℕ) : ℕ → ℕ
   | 0 => 1
   | k + 1 => stepMask (rmask t k) (t k)
 
-/- The bitmask of codes reachable as a sum over a nonempty subset of the first `n` terms. -/
+-- The bitmask of codes reachable as a sum over a nonempty subset of the first `n` terms.
+@[nolint docBlame]
 def nmask (t : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | k + 1 => stepMask (nmask t k) (t k) ||| 2 ^ addc 0 (t k)
 
-/- The code of the sum of the chosen terms among the first `n`. -/
+-- The code of the sum of the chosen terms among the first `n`.
+@[nolint docBlame]
 def sumc (t : ℕ → ℕ) (x : ℕ → Bool) : ℕ → ℕ
   | 0 => 0
   | k + 1 => if x k then addc (sumc t x k) (t k) else sumc t x k
@@ -310,35 +315,44 @@ def Sp : List (List ℕ) :=
   [0, 0, 0, 1, 0, 0, 0, 1, 5, 1, 0, 0, 0, 0, 1],
   [0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1, 0, 0, 0, 1]]
 
-/- Coordinate `i` of the term `j` of `Sp`. -/
+-- Coordinate `i` of the term `j` of `Sp`.
+@[nolint docBlame]
 def sp (j i : ℕ) : ℕ := (Sp.getD j []).getD i 0
 
-/- The base-6 code of the four coordinates of block `b` of the term `j`. -/
+-- The base-6 code of the four coordinates of block `b` of the term `j`.
+@[nolint docBlame]
 def bcode (b j : ℕ) : ℕ :=
   sp j (4 * b) + 6 * sp j (4 * b + 1) + 36 * sp j (4 * b + 2) + 216 * sp j (4 * b + 3)
 
-/- The code of the `k`th term of the first block, the pattern shared by the three blocks. -/
+-- The code of the `k`th term of the first block, the pattern shared by the three blocks.
+@[nolint docBlame]
 def wt (k : ℕ) : ℕ := bcode 0 k
 
-/- The digitwise negative of a code. -/
+-- The digitwise negative of a code.
+@[nolint docBlame]
 def negc (c : ℕ) : ℕ :=
   (6 - c % 6) % 6 + 6 * ((6 - c / 6 % 6) % 6) + 36 * ((6 - c / 36 % 6) % 6) +
     216 * ((6 - c / 216 % 6) % 6)
 
-/- The code of block `b` of the subset `m` of the eleven final terms. -/
+-- The code of block `b` of the subset `m` of the eleven final terms.
+@[nolint docBlame]
 def usum (b m : ℕ) : ℕ := sumc (fun k => bcode b (65 + k)) (fun k => m.testBit k) 11
 
-/- The sum of coordinate `12 + j` over the subset `m` of the eleven final terms. -/
+-- The sum of coordinate `12 + j` over the subset `m` of the eleven final terms.
+@[nolint docBlame]
 def ufs (j m : ℕ) : ℕ := ∑ k ∈ Finset.range 11, if m.testBit k then sp (65 + k) (12 + j) else 0
 
-/- The number of final terms in the subset `m`. -/
+-- The number of final terms in the subset `m`.
+@[nolint docBlame]
 def popc (m : ℕ) : ℕ := ∑ k ∈ Finset.range 11, if m.testBit k then 1 else 0
 
-/- The reach mask of the block pattern `wt`. -/
+-- The reach mask of the block pattern `wt`.
+@[nolint docBlame]
 def Rw : ℕ := rmask wt 19
 
 /- A subset `m` of the eleven final terms passes if the negative of each block code of its sum is
 reachable by the block pattern `wt`, and the sums on coordinates `12` and `13` are not `1` mod 6. -/
+@[nolint docBlame]
 def okm (m : ℕ) : Bool :=
   Rw.testBit (negc (usum 0 m)) && Rw.testBit (negc (usum 1 m)) &&
     Rw.testBit (negc (usum 2 m)) && decide (ufs 0 m % 6 ≠ 1) && decide (ufs 1 m % 6 ≠ 1)
@@ -376,7 +390,8 @@ theorem ucheck : ∀ m < 2048, popc m = 6 → okm m = false := by decide +kernel
 
 /-! ### Digit arithmetic for the main sum -/
 
-/- The contribution of term `j` to coordinate `i` when it is selected by `x`. -/
+-- The contribution of term `j` to coordinate `i` when it is selected by `x`.
+@[nolint docBlame]
 def fx (x : ℕ → Bool) (i j : ℕ) : ℕ := if x j then sp j i else 0
 
 /- One digit step of the code arithmetic: `P = (p + q) % 6` and `p = A % 6` give
@@ -455,7 +470,8 @@ lemma seg_zero (x : ℕ → Bool) (i a n : ℕ) (h : ∀ k < n, sp (a + k) i = 0
     ∑ k ∈ Finset.range n, fx x i (a + k) = 0 :=
   Finset.sum_eq_zero (fun k hk => by simp [fx, h k (Finset.mem_range.mp hk)])
 
-/- Bit mask of a selection of the first `n` positions. -/
+-- Bit mask of a selection of the first `n` positions.
+@[nolint docBlame]
 def mk (y : ℕ → Bool) : ℕ → ℕ
   | 0 => 0
   | n + 1 => mk y n ||| (if y n then 2 ^ n else 0)
@@ -707,6 +723,7 @@ theorem zsf (x : ℕ → Bool)
 /- The 76 gadgets, one per term of `Sp`, as lists of edges on 45 base vertices. Vertices
 `0`–`14` are the coordinate vertices, `15` is the shared padding vertex, and `16`–`44` are the
 inner vertices (every inner vertex has degree 6 in the 6 copies together). -/
+@[nolint docBlame]
 def baseGad : List (List (ℕ × ℕ)) :=
   [[(16, 0), (16, 1), (16, 2), (16, 3), (16, 3), (16, 17), (17, 3), (17, 3), (17, 15),
     (17, 15), (17, 15)],
@@ -797,20 +814,26 @@ def baseGad : List (List (ℕ × ℕ)) :=
 
 /- Embedding of a base vertex into copy `c`: coordinate vertices and inner vertices are private
 to the copy, vertex `15` is shared by all copies. -/
+@[nolint docBlame]
 def emb (c v : ℕ) : ℕ :=
   if v < 15 then 15 * c + v else if v = 15 then 90 else 91 + 29 * c + (v - 16)
 
-/- The gadget of the term `j`. -/
+-- The gadget of the term `j`.
+@[nolint docBlame]
 def bg (j : ℕ) : List (ℕ × ℕ) := baseGad.getD j []
 
-/- The number of edges of the gadget of the term `j`. -/
+-- The number of edges of the gadget of the term `j`.
+@[nolint docBlame]
 def gsz (j : ℕ) : ℕ := (bg j).length
-/- First endpoint of the `t`th edge of the gadget `j` in copy `c`. -/
+-- First endpoint of the `t`th edge of the gadget `j` in copy `c`.
+@[nolint docBlame]
 def EA (c j t : ℕ) : ℕ := emb c ((bg j).getD t (0, 0)).1
-/- Second endpoint of the `t`th edge of the gadget `j` in copy `c`. -/
+-- Second endpoint of the `t`th edge of the gadget `j` in copy `c`.
+@[nolint docBlame]
 def EB (c j t : ℕ) : ℕ := emb c ((bg j).getD t (0, 0)).2
 
-/- The sum of `f` over `[0, n)` by recursion, suitable for kernel evaluation. -/
+-- The sum of `f` over `[0, n)` by recursion, suitable for kernel evaluation.
+@[nolint docBlame]
 def sumR (f : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | n + 1 => sumR f n + f n
@@ -821,14 +844,18 @@ lemma sumR_eq (f : ℕ → ℕ) (n : ℕ) : sumR f n = ∑ t ∈ Finset.range n,
   | zero => simp [sumR]
   | succ n ih => simp [sumR, Finset.sum_range_succ, ih]
 
-/- Whether vertex `v` is an endpoint of the `t`th edge of gadget `j` in copy `c`. -/
+-- Whether vertex `v` is an endpoint of the `t`th edge of gadget `j` in copy `c`.
+@[nolint docBlame]
 def inc (v c j t : ℕ) : ℕ := if v = EA c j t ∨ v = EB c j t then 1 else 0
-/- The number of edges of gadget `j` in copy `c` meeting `v`. -/
+-- The number of edges of gadget `j` in copy `c` meeting `v`.
+@[nolint docBlame]
 def cnt (c j v : ℕ) : ℕ := sumR (fun t => inc v c j t) (gsz j)
-/- The degree of `v` in the whole graph. -/
+-- The degree of `v` in the whole graph.
+@[nolint docBlame]
 def deg (v : ℕ) : ℕ := sumR (fun c => sumR (fun j => cnt c j v) 76) 6
 
-/- Number of gadget edges meeting the base vertex `v`. -/
+-- Number of gadget edges meeting the base vertex `v`.
+@[nolint docBlame]
 def bcnt (v : ℕ) (g : List (ℕ × ℕ)) : ℕ := g.countP (fun e => decide (v = e.1 ∨ v = e.2))
 
 set_option maxRecDepth 100000
@@ -1023,12 +1050,15 @@ theorem k_deg : ∀ p < 265, 91 ≤ p → deg p = 6 := by
 
 /-! ### The graph -/
 
-/-- The edges of the graph: a copy, a gadget and an edge of that gadget. -/
+-- The edges of the graph: a copy, a gadget and an edge of that gadget.
+@[nolint docBlame]
 abbrev Edge : Type := Σ _ : Fin 6, Σ j : Fin 76, Fin (gsz j.val)
 
-/- The first endpoint of an edge as a natural number. -/
+-- The first endpoint of an edge as a natural number.
+@[nolint docBlame]
 def endA (e : Edge) : ℕ := EA e.1.val e.2.1.val e.2.2.val
-/- The second endpoint of an edge as a natural number. -/
+-- The second endpoint of an edge as a natural number.
+@[nolint docBlame]
 def endB (e : Edge) : ℕ := EB e.1.val e.2.1.val e.2.2.val
 
 /- The first endpoint is below 265. -/
@@ -1043,7 +1073,8 @@ lemma endB_lt (e : Edge) : endB e < 265 :=
 lemma endA_ne (e : Edge) : endA e ≠ endB e :=
   (k_valid e.1.val e.1.2 e.2.1.val e.2.1.2 e.2.2.val e.2.2.2).2.2
 
-/-- The two endpoints of an edge of the gadget graph. -/
+-- The two endpoints of an edge of the gadget graph.
+@[nolint docBlame]
 def ends (e : Edge) : Sym2 (Fin 265) := s(⟨endA e, endA_lt e⟩, ⟨endB e, endB_lt e⟩)
 
 /- The graph has no loops. -/
@@ -1232,6 +1263,7 @@ theorem no_divisible (T : Finset Edge) (hT : T.Nonempty) :
 /-- A loopless multigraph with vertex type `V` and edge type `E`. Each edge has an unordered
 pair of distinct endpoints. Parallel edges are allowed. -/
 structure LGraph (V E : Type) where
+  /-- The unordered pair of endpoints of each edge. -/
   ends : E → Sym2 V
   loopless : ∀ e, ¬ (ends e).IsDiag
 
