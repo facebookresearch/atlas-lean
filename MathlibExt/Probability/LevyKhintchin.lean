@@ -885,7 +885,7 @@ private lemma lk_charFun_root_eq_exp_div {μ ρ : Measure ℝ}
   have hqt : q t = 1 := hconst.trans hq0
   exact (div_eq_one_iff_eq (Complex.exp_ne_zero (L t / (n : ℝ)))).mp hqt
 
-private lemma lk_exists_exp_root {μ : Measure ℝ} [IsProbabilityMeasure μ]
+private lemma lk_exists_exp_root {μ : Measure ℝ}
     (hID : ∀ n : ℕ, n ≠ 0 →
       ∃ ρ : Measure ℝ, IsProbabilityMeasure ρ ∧
         μ = Nat.iterate (Measure.conv ρ) (n - 1) ρ)
@@ -2000,7 +2000,7 @@ private lemma lk_canonical_triplet {L : ℝ → ℂ} (K : FiniteMeasure ℝ) (b 
   push_cast
   ring
 
-private lemma lk_exists_root_sequence {mu : Measure ℝ} [IsProbabilityMeasure mu]
+private lemma lk_exists_root_sequence {mu : Measure ℝ}
     (hID : ∀ n : ℕ, n ≠ 0 →
       ∃ rho : Measure ℝ, IsProbabilityMeasure rho ∧
         mu = Nat.iterate (Measure.conv rho) (n - 1) rho)

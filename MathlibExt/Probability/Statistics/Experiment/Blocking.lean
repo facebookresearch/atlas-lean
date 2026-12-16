@@ -63,7 +63,6 @@ theorem isProbabilityMeasure_blockRandomization {ι : Type*} [Fintype ι] [Decid
   unfold blockRandomization
   infer_instance
 
-set_option linter.unusedDecidableInType false in
 /-- Marginalization helper: integrating a function of one product coordinate
 against a product measure is the integral against that coordinate, by
 `MeasureTheory.integral_comp_eval`. Private. -/
