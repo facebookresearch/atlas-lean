@@ -1229,3 +1229,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Ideal Sheaf Open Cover Glue](exists-comap-eq-of-open-cover.md)
 - [Tensor Pow Section Support](tensor-pow-section-support/README.md)
 - [Scheme Tangent Space](scheme-tangent-space/README.md)
+- [Stable Marked Curve](stable-marked-curve/README.md)

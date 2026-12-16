@@ -10,4 +10,4 @@ with a single relation `R ⊆ W × W`; here there is one relation for each index
 
 ## Remarks
 
-The source's relational model has a single accessibility relation (van Benthem, Mierzewski and Zaffora Blando, *The modal logic of stepwise removal*, arXiv:2103.05117v1, Definition 1.1): "Given a relational model $\mathcal{M}=(W, R, V)$, with $R\subseteq W\times W$ and $V$ a valuation". The model here has one relation $R_i$ for each index $i$; with a single index it has the source's one relation.
+The source's relational model has a single accessibility relation (van Benthem, Mierzewski and Zaffora Blando, *The modal logic of stepwise removal*, arXiv:2103.05117v1, Definition 1.1): it is $\mathcal{M}=(W, R, V)$ with $R\subseteq W\times W$ and a valuation $V$. The model here has one relation $R_i$ for each index $i$; with a single index it has the source's one relation.
