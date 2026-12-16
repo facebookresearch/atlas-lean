@@ -22,7 +22,7 @@ Let $K$ be a $p$-adic field in the sense of Brinon and Conrad, a field of charac
 ## Sources
 
 - O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, 2009),
-  <https://math.stanford.edu/~conrad/papers/notes.pdf>: Definitions 1.2.5 and 1.3.1, p. 7; §13.1, the setting,
+  <https://math.stanford.edu/~conrad/papers/notes.pdf>: Definition 1.3.1, p. 7; §13.1, the setting,
   p. 199: an increasing sequence of finite Galois extensions $K_n$ of $K$ in $\overline{K}$ with union $K_\infty$,
   and some $n_0 \ge 0$ such that, for $n \ge n_0$, $K_n/K_{n_0}$ is totally ramified with Galois group
   $\mathbf{Z}/p^{n-n_0}\mathbf{Z}$; Example 13.1.4, pp. 199–200, which makes from such a tower one over a finite
