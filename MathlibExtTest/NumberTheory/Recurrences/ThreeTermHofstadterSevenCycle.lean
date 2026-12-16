@@ -124,10 +124,10 @@ example (r : Fin 7) :
 example : threeTermHofstadterTerm true ((List.range 72).map fun i : ℕ => (i : ℤ) + 1) 142 =
     some 72 :=
   threeTermHofstadter_padded_linear_period_seven (N := 72) (by decide) 10 0
-    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
 
 -- For N = 74 the inclusive endpoint is instead 2N + 2 = 150, the last entry of a cycle.
 example : threeTermHofstadterTerm true ((List.range 74).map fun i : ℕ => (i : ℤ) + 1) 150 =
     some 72 :=
   threeTermHofstadter_padded_linear_period_seven (N := 74) (by decide) 10 6
-    (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)

@@ -413,7 +413,7 @@ Source: Nathan Fox, *The Behavior of a Three-Term Hofstadter-Like Recurrence wit
 Initial Conditions*, Journal of Integer Sequences 27 (2024), Article 24.7.4, Theorem 2
 (`jis-2024-24.7.4-thm-2`). -/
 public theorem threeTermHofstadter_padded_linear_period_seven {N : ℕ} (hN : 72 ≤ N)
-    (k r : ℕ) (hk : 1 ≤ k) (hr : r < 7) (hlo : N + 67 ≤ N + 7 * k + r)
+    (k r : ℕ) (hr : r < 7) (hlo : N + 67 ≤ N + 7 * k + r)
     (hhi : ((N + 7 * k + r : ℕ) : ℤ) ≤ 2 * N + [-1, -2, -2, -2, 2, 1, 0].getD (N % 7) 0) :
     threeTermHofstadterTerm true ((List.range N).map fun i : ℕ => (i : ℤ) + 1) (N + 7 * k + r) =
       some ([7 * k + 2, N + 7 * k + 2, N + 7 * k + 4, 7, 2 * N + 2 * k + 45, 2 * N + k - 7,
@@ -442,7 +442,6 @@ public theorem threeTermHofstadter_padded_linear_period_seven {N : ℕ} (hN : 72
     apply bounds hγ hi hM _ _ he
     · interval_cases γ <;> dsimp [List.getD, List.getElem?_cons_zero, Option.getD_some] <;> omega
     · interval_cases γ <;> dsimp [List.getD, List.getElem?_cons_zero, Option.getD_some] <;> omega
-  have hk0 : 0 ≤ (k : ℤ) := by exact_mod_cast (Nat.zero_le 1 |>.trans hk)
   have hidx : (t : ℤ) = (N : ℤ) + 70 + 7 * q + r := by dsimp [t, q]; omega
   have hv : value N 65 ((N : ℤ) + 70) 65 3 q r =
       ([7 * k + 2, N + 7 * k + 2, N + 7 * k + 4, 7, 2 * N + 2 * k + 45, 2 * N + k - 7,

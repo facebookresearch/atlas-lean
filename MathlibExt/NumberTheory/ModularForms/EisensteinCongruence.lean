@@ -282,15 +282,14 @@ private theorem intCoeffs_of_qCoeff_congr (p m : ℕ) [Fact p.Prime]
     exists_modularForm_qCoeff_eq_of_qCoeff_congr_sigmaPrimeTo p m f af haf hcongr
   exact ⟨F, aF, haF, h0, fun n hn => by exact_mod_cast hd n hn⟩
 
-/-- Let `p` be prime, `m ≥ 2`, and `f` a weight-two cusp form on `Γ₀(p)` whose `q`-coefficients
+/-- Let `p` be prime, `m : ℕ`, and `f` a weight-two cusp form on `Γ₀(p)` whose `q`-coefficients
 `a n` are integers. If `a n ≡ σ'_p(n) a 1 (mod m)` for all `n ≥ 1`, where `σ'_p(n)` is the sum of
 the divisors of `n` not divisible by `p`, then `24 m` divides `240 (a 1)² (p - 1)² (p + 1)`. -/
 theorem dvd_240_mul_qCoeff_one_sq_of_qCoeff_congr_sigmaPrimeTo (p m : ℕ) [Fact p.Prime]
-    (hm : 2 ≤ m) (f : CuspForm (Gamma0 p) 2) (af : ℕ → ℤ)
+    (f : CuspForm (Gamma0 p) 2) (af : ℕ → ℤ)
     (haf : ∀ n : ℕ, (af n : ℂ) = qCoeff f n)
     (hcongr : ∀ n : ℕ, n ≠ 0 → (m : ℤ) ∣ af n - (sigmaPrimeTo p n : ℤ) * af 1) :
     (24 * m : ℤ) ∣ 240 * (af 1) ^ 2 * ((p : ℤ) - 1) ^ 2 * ((p : ℤ) + 1) := by
-  have _ := hm
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   obtain ⟨F, hF⟩ := intCoeffs_of_qCoeff_congr p m f af haf hcongr
   set G := fricke p 2 F
@@ -316,15 +315,14 @@ theorem dvd_240_mul_qCoeff_one_sq_of_qCoeff_congr_sigmaPrimeTo (p m : ℕ) [Fact
   rw [hT]
   exact dvd_neg.mpr (dvd_add (dvd_mul_of_dvd_right (hdH 1 one_ne_zero) _) (hdH p hp0))
 
-/-- Let `p` be prime, `m ≥ 2`, and `f` a weight-two cusp form on `Γ₀(p)` whose `q`-coefficients
+/-- Let `p` be prime, `m : ℕ`, and `f` a weight-two cusp form on `Γ₀(p)` whose `q`-coefficients
 `a n` are integers. If `a n ≡ σ'_p(n) a 1 (mod m)` for all `n ≥ 1`, where `σ'_p(n)` is the sum of
 the divisors of `n` not divisible by `p`, then `24 m` divides `504 (a 1)³ (p - 1)³ (p² - 1)`. -/
 theorem dvd_504_mul_qCoeff_one_cube_of_qCoeff_congr_sigmaPrimeTo (p m : ℕ) [Fact p.Prime]
-    (hm : 2 ≤ m) (f : CuspForm (Gamma0 p) 2) (af : ℕ → ℤ)
+    (f : CuspForm (Gamma0 p) 2) (af : ℕ → ℤ)
     (haf : ∀ n : ℕ, (af n : ℂ) = qCoeff f n)
     (hcongr : ∀ n : ℕ, n ≠ 0 → (m : ℤ) ∣ af n - (sigmaPrimeTo p n : ℤ) * af 1) :
     (24 * m : ℤ) ∣ 504 * (af 1) ^ 3 * ((p : ℤ) - 1) ^ 3 * ((p : ℤ) ^ 2 - 1) := by
-  have _ := hm
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   obtain ⟨F, hF⟩ := intCoeffs_of_qCoeff_congr p m f af haf hcongr
   set G := fricke p 2 F
@@ -393,18 +391,18 @@ private theorem false_of_isCoprime_of_prime_dvd (p : ℕ) (hp : p.Prime) (a1 : �
     · exact absurd h hsq
   exact hpz.not_isUnit (isUnit_of_dvd_one (by simpa using dvd_sub (dvd_sub h21 h10) h10))
 
-/-- Let `p` be prime, `m ≥ 2`, and `f` a weight-two cusp form on `Γ₀(p)` whose `q`-coefficients
+/-- Let `p` be prime, `m : ℕ`, and `f` a weight-two cusp form on `Γ₀(p)` whose `q`-coefficients
 `a n` are integers, with `a 1` prime to `m`. If `a n ≡ σ'_p(n) a 1 (mod m)` for all `n ≥ 1`, where
 `σ'_p(n)` is the sum of the divisors of `n` not divisible by `p`, then `p` does not divide
 `m`. -/
-theorem not_prime_dvd_of_qCoeff_congr_sigmaPrimeTo (p m : ℕ) [Fact p.Prime] (hm : 2 ≤ m)
+theorem not_prime_dvd_of_qCoeff_congr_sigmaPrimeTo (p m : ℕ) [Fact p.Prime]
     (f : CuspForm (Gamma0 p) 2) (af : ℕ → ℤ) (haf : ∀ n : ℕ, (af n : ℂ) = qCoeff f n)
     (h1 : IsCoprime (af 1) (m : ℤ))
     (hcongr : ∀ n : ℕ, n ≠ 0 → (m : ℤ) ∣ af n - (sigmaPrimeTo p n : ℤ) * af 1) :
     ¬ (p ∣ m) := by
   intro hpm
-  have h4 := dvd_240_mul_qCoeff_one_sq_of_qCoeff_congr_sigmaPrimeTo p m hm f af haf hcongr
-  have h6 := dvd_504_mul_qCoeff_one_cube_of_qCoeff_congr_sigmaPrimeTo p m hm f af haf hcongr
+  have h4 := dvd_240_mul_qCoeff_one_sq_of_qCoeff_congr_sigmaPrimeTo p m f af haf hcongr
+  have h6 := dvd_504_mul_qCoeff_one_cube_of_qCoeff_congr_sigmaPrimeTo p m f af haf hcongr
   have hcast : (p : ℤ) ∣ (m : ℤ) := Int.natCast_dvd_natCast.mpr hpm
   have hdvd : 24 * (p : ℤ) ∣ 24 * (m : ℤ) := mul_dvd_mul_left 24 hcast
   exact false_of_isCoprime_of_prime_dvd p Fact.out (af 1) (h1.of_isCoprime_of_dvd_right hcast)
