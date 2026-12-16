@@ -8,7 +8,7 @@ Let a mother with counts $g^{\mathrm m}_j$ and a father with counts $g^{\mathrm 
 
 **Proposition.** Writing $S_{\mathrm{MP}} = (S^{\mathrm m} + S^{\mathrm f})/2$ for the mid-parent score,
 
-$$\mathbb{E}\big[S^{\mathrm c} \mid g^{\mathrm m}, g^{\mathrm f}\big] = S_{\mathrm{MP}} ,$$
+$$\mathbb{E}\big[S^{\mathrm c} \mid g^{\mathrm m}, g^{\mathrm f}\big] = S_{\mathrm{MP}} .$$
 
 Consequently $\mathbb{E}[S^{\mathrm c} - S_{\mathrm{MP}}] = 0$ under any distribution of parental genotypes satisfying the conditional transmission laws above.
 
@@ -18,13 +18,9 @@ $$\operatorname{Var}\big(S^{\mathrm c} - S_{\mathrm{MP}} \mid g^{\mathrm m}, g^{
 
 where $H^{\mathrm m}_j = \mathbf 1[g^{\mathrm m}_j = 1]$ and $H^{\mathrm f}_j = \mathbf 1[g^{\mathrm f}_j = 1]$ indicate heterozygous parents.
 
-## Expansion
+## Remarks
 
-By linearity, $\mathbb{E}[S^{\mathrm c} \mid g^{\mathrm m}, g^{\mathrm f}] = \sum_j \beta_j (g^{\mathrm m}_j/2 + g^{\mathrm f}_j/2) = S_{\mathrm{MP}}$; only marginal Mendelian transmission probabilities enter, so linkage between loci does not matter. A homozygous parent transmits a deterministic allele, contributing no segregation variance; a heterozygous parent transmits a Bernoulli$(1/2)$ allele with variance $1/4$. Under independence of transmissions the variances add, giving the formula. The proposition is the polygenic analogue of the single-locus fact that a heterozygous parent transmits each allele with probability $1/2$, which underlies the classical TDT. Selection on a phenotype associated with the transmitted alleles can change the conditional transmission laws, in which case the conclusion need not apply (Weiner et al., Introduction).
-
-Statement prerequisites:
-
-- [Mendel's law of segregation](../../../../../population-genetics/hardy-weinberg-law/transmit.md)
+The source's claims beyond the statement above. Weiner et al. derive the expectation from the fact that a heterozygous parent passes on each of its two alleles with probability one half, and note that it fails for children chosen because their phenotype differs from their parents', such as affected children of unaffected parents (Introduction).
 
 ## Sources
 
