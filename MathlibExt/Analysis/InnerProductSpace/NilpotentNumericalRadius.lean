@@ -220,19 +220,19 @@ private lemma shift_exact (n : ℕ) (hn : 2 ≤ n) : numericalRadius (shift n) =
 end Nilpotent
 
 /-- **Haagerup–de la Harpe bound for nilpotent contractions.** Let $T$ be a contraction on a
-finite-dimensional complex Hilbert space. If $T^n=0$ for an integer $n\ge 2$, then its numerical
+complex Hilbert space. If $T^n=0$ for an integer $n\ge 2$, then its numerical
 radius, the supremum of $|\langle Tx,x\rangle|$ over unit vectors, is at most
 $\cos(\pi/(n+1))$. The exponent need not be the least one for which the power vanishes.
 
 Source: stated in H. Gaaya, *On the numerical radius of the truncated adjoint shift*, Extracta
 Mathematicae 25 (2010), no. 2, 165–182, read in arXiv:1202.3963v1, abstract and §1, Theorem 1.1,
 p. 2 (https://arxiv.org/pdf/1202.3963v1#page=2), attributing the bound to Haagerup and de la
-Harpe. The zero-space convention is included here. -/
+Harpe, on a complex separable Hilbert space. Separability is not assumed here, and the
+zero-space convention is included here. -/
 public theorem numericalRadius_le_cos_of_pow_eq_zero {H : Type*} [NormedAddCommGroup H]
-    [InnerProductSpace ℂ H] [FiniteDimensional ℂ H] (T : H →L[ℂ] H) {n : ℕ} (hn : 2 ≤ n)
-    (hT : T ^ n = 0) (hc : ‖T‖ ≤ 1) : numericalRadius T ≤ cos (π / ((n : ℝ) + 1)) := by
-  let _ := FiniteDimensional.completeSpace ℂ H
-  exact Nilpotent.upper T hn hT hc
+    [InnerProductSpace ℂ H] [CompleteSpace H] (T : H →L[ℂ] H) {n : ℕ} (hn : 2 ≤ n)
+    (hT : T ^ n = 0) (hc : ‖T‖ ≤ 1) : numericalRadius T ≤ cos (π / ((n : ℝ) + 1)) :=
+  Nilpotent.upper T hn hT hc
 
 /-- **The truncated shift attains the nilpotent numerical-radius bound.** For $n\ge 2$, let $S$
 be the $n\times n$ matrix with ones on the first superdiagonal and zeros elsewhere, acting on

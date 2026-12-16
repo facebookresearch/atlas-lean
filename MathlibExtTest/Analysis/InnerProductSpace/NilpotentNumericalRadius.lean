@@ -21,6 +21,7 @@ namespace MathlibExtTest.Analysis.InnerProductSpace.NilpotentNumericalRadius
 -- The exponent is the power known to vanish, not the dimension of the space.
 example {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
     (T : H →L[ℂ] H) (hT : T ^ 2 = 0) (hc : ‖T‖ ≤ 1) : numericalRadius T ≤ 1 / 2 := by
+  let _ := FiniteDimensional.completeSpace ℂ H
   have h := numericalRadius_le_cos_of_pow_eq_zero T (by decide : 2 ≤ 2) hT hc
   norm_num [Real.cos_pi_div_three] at h ⊢; exact h
 
