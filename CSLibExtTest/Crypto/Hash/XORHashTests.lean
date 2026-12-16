@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Crypto.Hash.XORHash
-import Mathlib.Algebra.CharP.Two
+import Mathlib.Algebra.Module.Pi
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Abel
 
@@ -45,10 +45,6 @@ example {L : ℕ} (F : K → Fin (L + 2) × B → Y) (k : K) (a b : B) :
   have h1 : (Fin.castLE (by omega) (1 : Fin 2) : Fin (L + 2)) = 1 := Fin.ext (by simp)
   simp [xorHash, Fin.sum_univ_two, h1]
 
--- Bitwise XOR of a bit string with itself is the zero string.
-private theorem add_self_bits {w : ℕ} (x : Fin w → ZMod 2) : x + x = 0 :=
-  funext fun i => CharTwo.add_self_eq_zero (x i)
-
 /-- Over `{0,1}^w`, the hashes of `A‖C`, `A'‖C` and `A‖C'` add up to the hash of `A'‖C'`. -/
 example {w : ℕ} (F : K → Fin 2 × B → (Fin w → ZMod 2)) (k : K) (A A' C C' : B) :
     xorHash F k ⟨[A, C], le_rfl⟩ + xorHash F k ⟨[A', C], le_rfl⟩ + xorHash F k ⟨[A, C'], le_rfl⟩ =
@@ -56,13 +52,13 @@ example {w : ℕ} (F : K → Fin 2 × B → (Fin w → ZMod 2)) (k : K) (A A' C 
   have h (x y z v : Fin w → ZMod 2) : x + y + (z + y) + (x + v) = x + x + (y + y) + (z + v) := by
     abel
   simp [xorHash, Fin.sum_univ_two]
-  rw [h, add_self_bits, add_self_bits, zero_add, zero_add]
+  rw [h, ZModModule.add_self, ZModModule.add_self, zero_add, zero_add]
 
 /-- Over `{0,1}^w`, replacing the second block `b` by `b'` adds `F k (1, b) + F k (1, b')`. -/
 example {w : ℕ} (F : K → Fin 2 × B → (Fin w → ZMod 2)) (k : K) (a b b' : B) :
     xorHash F k ⟨[a, b'], le_rfl⟩ = xorHash F k ⟨[a, b], le_rfl⟩ + F k (1, b) + F k (1, b') := by
   simp [xorHash, Fin.sum_univ_two]
-  rw [add_assoc, add_self_bits, add_zero]
+  rw [add_assoc, ZModModule.add_self, add_zero]
 
 /-- A keyed function on two positions that reads the position: `1` at a `true` block in the
 first position, `0` elsewhere. -/
