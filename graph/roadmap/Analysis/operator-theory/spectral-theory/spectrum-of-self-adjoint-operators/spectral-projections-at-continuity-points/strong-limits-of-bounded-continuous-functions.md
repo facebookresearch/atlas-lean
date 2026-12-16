@@ -8,6 +8,7 @@ No common limit of $f$ at the two ends of the real line is required in this stro
 
 ## Depends on
 
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
 - [Strong resolvent convergence on subspaces](strong-resolvent-convergence-on-subspaces.md)
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)

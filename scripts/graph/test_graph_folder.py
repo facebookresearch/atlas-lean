@@ -188,7 +188,7 @@ class Strict(unittest.TestCase):
             self.assertRegex(errors.getvalue(), r"^error: the checkout .* has both graph/ and blueprint/")
             shutil.rmtree(root / "graph")
             self.assertEqual(graph_folder.at_import(root), "blueprint")
-            # A module imported there runs its own command to the same line: card_moves, through its shim.
+            # A module imported there runs its own command to the same line: card_moves.
             (root / "graph" / "roadmap").mkdir(parents=True)
             scripts = Path(graph_folder.__file__).resolve().parent
             (root / "scripts" / "graph").mkdir(parents=True)

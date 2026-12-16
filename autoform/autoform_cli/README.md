@@ -195,6 +195,7 @@ statements and the articles that rest on them:
 ```bash
 autoform work list .
 autoform work list . --json
+autoform work nodes . --json
 autoform work context chapter/result . --json
 autoform work assumptions .
 autoform work assumptions blueprint --json
@@ -203,7 +204,8 @@ autoform work assumptions blueprint --json
 `work list` returns the formalizable leaves whose next statement or proof phase
 is unblocked, by the rule behind the derived `can_state` and `can_prove` states
 and the site's Next up card (see [Open
-statements](reference/open-statements.md#open-statements)).
+statements](reference/open-statements.md#open-statements)). `work nodes` lists
+the pages still to break down ([Work nodes](reference/work.md#work-nodes)).
 
 `work context` takes the path-derived node ID or an `article_id` ([Work list and
 context](reference/work.md#work-list-and-context)).
