@@ -102,17 +102,8 @@ private lemma orth (a b : Q d) :
       AddChar.sum_eq_zero_of_ne_one
         (ZMod.isPrimitive_stdAddChar d (sub_ne_zero.mpr e))
 
-/-- **Positive Fourier gate.** In positive dimension $d$, the entry from input $x$ to
-output $b$ is $\omega^{bx}/\sqrt d$, with $\omega=\exp(2\pi i/d)$. Character orthogonality makes
-the matrix unitary even for composite $d$.
-
-Source: A. W. Harrow, *Coherent Communication of Classical Messages*, Phys. Rev. Lett. 92 (2004),
-097902, [DOI](https://doi.org/10.1103/PhysRevLett.92.097902), read in
-[arXiv:quant-ph/0307091v3](https://arxiv.org/pdf/quant-ph/0307091v3#page=1),
-“Sources of coherent communication”, dense-coding circuit and (1), p. 1.
-Harrow cites superdense coding [7], as attributed (not read).
-The arbitrary-dimension formulation is defined here. -/
-@[expose] def fourier (d : ℕ) [NeZero d] : Matrix.unitaryGroup (Q d) ℂ :=
+/-- Positive Fourier gate: the entry from input $x$ to output $b$ is $\omega^{bx}/\sqrt d$. -/
+private def fourier (d : ℕ) [NeZero d] : Matrix.unitaryGroup (Q d) ℂ :=
   ⟨Matrix.of fun k j ↦ ((Real.sqrt d : ℝ) : ℂ)⁻¹ * ZMod.stdAddChar (k * j),
     by
     apply Matrix.mem_unitaryGroup_iff.mpr; ext k l
@@ -127,9 +118,8 @@ The arbitrary-dimension formulation is defined here. -/
       ring
     simp_rw [pt]; rw [← mul_sum, orth, Matrix.one_apply]; split <;> simp [balance]⟩
 
-/-- **Shift after phase.** On input $|x\rangle$, $W_{a,b}=X^aZ^b$ gives
-$\omega^{bx}|x+a\rangle$. The chosen order is part of the protocol: reversing the factors
-without compensating their phase would change coherent superpositions of the controls.
+/-- **Shift after phase.** For a positive integer $d$, labels $a,b,x\in\mathbb Z/d$ and
+$\omega=e^{2\pi i/d}$, the gate $W_{a,b}=X^aZ^b$ sends $|x\rangle$ to $\omega^{bx}|x+a\rangle$.
 
 Source: A. W. Harrow, *Coherent Communication of Classical Messages*, Phys. Rev. Lett. 92 (2004),
 097902, [DOI](https://doi.org/10.1103/PhysRevLett.92.097902), read in
@@ -179,8 +169,10 @@ private lemma timesPerm {α : Type} [Fintype α] [DecidableEq α] (A : Matrix α
   simp [Matrix.mul_apply, permE, delta, ← e.eq_symm_apply, mul_ite]
 
 /-- **Receiver's dense decoder.** Starting with the transmitted qudit and Bob's half
-of the shared pair, map $(u,v)$ to $(u-v,v)$ by inverse controlled addition, then apply the
-inverse Fourier transform to the second register. The two decoded labels are shift then phase.
+of the shared pair, map $(u,v)$ to $(u-v,v)$ by inverse controlled addition, then apply to
+the second register the inverse Fourier transform, which sends $|x\rangle$ to
+$d^{-1/2}\sum_b\omega^{-bx}|b\rangle$, with $\omega=e^{2\pi i/d}$. The two decoded labels are
+shift then phase.
 
 Source: A. W. Harrow, *Coherent Communication of Classical Messages*, Phys. Rev. Lett. 92 (2004),
 097902, [DOI](https://doi.org/10.1103/PhysRevLett.92.097902), read in
@@ -193,7 +185,8 @@ def denseDecoder (d : ℕ) [NeZero d] :=
 
 /-- **Sender's coherent Bell analysis.** With input $x$ and Alice's entanglement
 register $t$, permute to $(t,x)$, apply inverse controlled addition to get $(t-x,x)$, then
-apply the positive Fourier transform to the second register. No Bell measurement is made.
+apply to the second register the Fourier transform, which sends $|x\rangle$ to
+$d^{-1/2}\sum_b\omega^{bx}|b\rangle$, with $\omega=e^{2\pi i/d}$. No Bell measurement is made.
 
 Source: A. W. Harrow, *Coherent Communication of Classical Messages*, Phys. Rev. Lett. 92 (2004),
 097902, [DOI](https://doi.org/10.1103/PhysRevLett.92.097902), read in
@@ -245,8 +238,7 @@ private lemma ctrlApp {α β γ δ : Type} [DecidableEq α] [Fintype α] [Fintyp
   simp [ctrl, Matrix.mul_apply, Fintype.sum_prod_type, ite_mul, Finset.sum_ite_irrel]
 
 /-- **Coherent transmission of one basis label.** The sender retains $|j\rangle$ and
-the receiver gets $|j\rangle$, defining a linear isometry on amplitudes. A superposition is
-not mapped to two independent copies of the input state.
+the receiver gets $|j\rangle$, defining, for finite $\alpha$, a linear isometry on amplitudes.
 
 Source: A. W. Harrow, *Coherent Communication of Classical Messages*, Phys. Rev. Lett. 92 (2004),
 097902, [DOI](https://doi.org/10.1103/PhysRevLett.92.097902), read in
@@ -269,10 +261,11 @@ private def encoded (d : ℕ) [NeZero d] : Matrix (L d × L d) (L d) ℂ :=
       (((weyl l.1 l.2).val ⊗ₖ (1 : Matrix (Q d) (Q d) ℂ)) *ᵥ (Ket.MES (Q d)).vec) i.2
     else 0
 
-/-- **Coherent dense-coding circuit.** From a label pair $(a,b)$ and one shared
-maximally entangled pair, Alice applies the controlled Weyl gate, retains the label pair,
-and transmits her entanglement register to Bob. Bob then acts on the transmitted register
-and his own half with the dense decoder. Output order is Alice's two labels, then Bob's.
+/-- **Coherent dense-coding circuit.** From a label pair $(a,b)$ and one shared pair in the
+maximally entangled state $|\Phi_d\rangle=d^{-1/2}\sum_x|x,x\rangle$, Alice applies the controlled
+Weyl gate, retains the label pair, and transmits her entanglement register to Bob. Bob then acts on
+the transmitted register and his own half with the dense decoder. Output order is Alice's two
+labels, then Bob's.
 
 Source: A. W. Harrow, *Coherent Communication of Classical Messages*, Phys. Rev. Lett. 92 (2004),
 097902, [DOI](https://doi.org/10.1103/PhysRevLett.92.097902), read in
@@ -316,7 +309,8 @@ private lemma denseEq (d : ℕ) [NeZero d] : denseCircuit d = coherentCopy (L d)
   · simp [coherentCopy, hj]
 
 /-- **Bell analysis with the shared pair.** Apply Alice's two-qudit analyzer to the
-input and her component of a maximally entangled pair. Keep the two coherent branch labels
+input and her component of a shared pair in the maximally entangled state
+$|\Phi_d\rangle=d^{-1/2}\sum_x|x,x\rangle$. Keep the two coherent branch labels
 and Bob's untouched qudit. This is the map before communication or correction.
 
 Source: A. W. Harrow, *Coherent Communication of Classical Messages*, Phys. Rev. Lett. 92 (2004),
@@ -373,10 +367,11 @@ private lemma dupApp {α : Type} (A : Matrix (L d × Q d) α ℂ) (j k : L d) (y
   · rw [ite_eq_right h]; apply Finset.sum_eq_zero; intro z _
     rw [ite_eq_right]; rintro ⟨e, f⟩; exact h (f.trans e.symm)
 
-/-- **Coherent teleportation circuit.** From one input and one shared pair, Alice
-performs a coherent Bell analysis. Two coherent dits duplicate its two labels onto Bob's
-side; Bob corrects his data qudit by the adjoint Weyl gate controlled only by his copies.
-The output registers are Alice's labels and Bob's labels followed by his data qudit.
+/-- **Coherent teleportation circuit.** From one input and one shared pair in the state
+$|\Phi_d\rangle=d^{-1/2}\sum_x|x,x\rangle$, Alice performs a coherent Bell analysis. Two coherent
+dits duplicate its two labels onto Bob's side; Bob corrects his data qudit by the adjoint Weyl gate
+controlled only by his copies. The output registers are Alice's labels and Bob's labels followed by
+his data qudit.
 
 Source: A. W. Harrow, *Coherent Communication of Classical Messages*, Phys. Rev. Lett. 92 (2004),
 097902, [DOI](https://doi.org/10.1103/PhysRevLett.92.097902), read in
@@ -388,10 +383,10 @@ def teleportCircuit (d : ℕ) [NeZero d] : Matrix (L d × (L d × Q d)) (Q d) �
   ctrl (fun _ : L d ↦ ctrl (fun j : L d ↦ (weyl j.1 j.2).valᴴ)) *
     (duplicate d * bellBranch d)
 
-/-- **Two shared pairs and an undisturbed data register.** Append two independent,
-positive-phase maximally entangled pairs and send the data register to Bob unchanged. The
-first components of the two parties' label pairs form one shared pair; the second components
-form the other. The tensor factors are interleaved to match the circuit output order.
+/-- **Two shared pairs and an undisturbed data register.** Append two independent pairs, each in the
+state $|\Phi_d\rangle=d^{-1/2}\sum_x|x,x\rangle$, and send the data register to Bob unchanged. The
+first components of the two parties' label pairs form one shared pair; the second components form
+the other. The tensor factors are interleaved to match the circuit output order.
 
 Source: A. W. Harrow, *Coherent Communication of Classical Messages*, Phys. Rev. Lett. 92 (2004),
 097902, [DOI](https://doi.org/10.1103/PhysRevLett.92.097902), read in
@@ -450,7 +445,8 @@ lemma copy_two_labels {n : ℕ} (j k l : L n) :
   simp only [coherentCopy, Matrix.of_apply, Prod.mk.injEq]; split_ifs <;> simp_all
 
 /-- **Coherent superdense coding.** For every positive dimension $d$, keeping the two
-control labels, consuming one shared maximally entangled pair and sending one qudit implements
+control labels, consuming one shared pair in the maximally entangled state
+$|\Phi_d\rangle=d^{-1/2}\sum_x|x,x\rangle$ and sending one qudit implements
 exactly two coherent dits. The circuit is an isometry and equals the basis-copy matrix on
 ordered label pairs, with no branch or global phase.
 
@@ -464,10 +460,11 @@ theorem coherent_dense_coding (d : ℕ) [NeZero d] :
     (denseCircuit d).Isometry ∧ denseCircuit d = coherentCopy (L d) :=
   ⟨by rw [denseEq]; exact copyIso _, denseEq d⟩
 
-/-- **Coherent teleportation.** For every positive dimension $d$, two coherent dits and
-one initially shared maximally entangled pair suffice to transmit a qudit and produce two
-independent positive-phase shared pairs. The circuit is an isometry and equals that target
-operator exactly, not merely after discarding the labels or up to phase.
+/-- **Coherent teleportation.** For every positive dimension $d$, two coherent dits and one
+initially shared pair in the state $|\Phi_d\rangle=d^{-1/2}\sum_x|x,x\rangle$ suffice to transmit a
+qudit and produce two independent shared pairs, each in the state $|\Phi_d\rangle$. The circuit is
+an isometry and equals that target operator exactly, not merely after discarding the labels or up to
+phase.
 
 Source: A. W. Harrow, *Coherent Communication of Classical Messages*, Phys. Rev. Lett. 92 (2004),
 097902, [DOI](https://doi.org/10.1103/PhysRevLett.92.097902), read in
