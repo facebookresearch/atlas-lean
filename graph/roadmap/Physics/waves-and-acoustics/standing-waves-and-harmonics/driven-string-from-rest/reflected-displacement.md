@@ -12,6 +12,8 @@ The first term is the drive-frequency particular solution; the reflected term ca
 
 ## Depends on
 
+- [Odd periodic extension of fixed-end string data](../odd-periodic-extension-of-fixed-end-data.md)
+- [Fixed-end string problem with prescribed displacement and velocity](../fixed-end-string-problem.md)
 - [A real function of t and x as a one-component vector field](../../travelling-wave-solutions-of-the-wave-equation/scalar-wave-field.md)
 - [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
