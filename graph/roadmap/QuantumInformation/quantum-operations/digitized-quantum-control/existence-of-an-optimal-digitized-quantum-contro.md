@@ -31,7 +31,7 @@ The source further asserts that preparing a target state is uncomputable as well
 
 ## Expansion
 
-- Prove that for every policy $\mathbf{p}$ of the bosonic control problem, $J_{\hat O}(\mathbf{p})$ is a nonpositive integer (stated without proof in Bondar and Pechen, paragraph on $\varepsilon$-accuracy after Theorem 1).
+- Prove that for every policy $\mathbf{p}$ of the bosonic control problem, $J_{\hat O}(\mathbf{p})$ is a nonpositive integer (stated without proof in Bondar and Pechen, 2020, paragraph on $\varepsilon$-accuracy after Theorem 1).
 
 ## Sources
 
