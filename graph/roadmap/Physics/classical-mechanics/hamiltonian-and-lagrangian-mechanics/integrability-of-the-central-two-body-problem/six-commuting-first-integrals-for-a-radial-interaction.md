@@ -8,6 +8,9 @@ Each first integral is constant along solutions. All pairwise Poisson brackets v
 
 ## Depends on
 
+- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/poisson-bracket.md)
+- [Separation of the central two-body Hamiltonian](separation-of-the-two-body-hamiltonian.md)
+- [Hamiltonian Vector Field](../hamiltonian-vector-field.md)
 - [Liouville integrable system on a subset of $\mathbb{R}^{2n}$](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/is-liouville-integrable.md)
 - [Cross](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
 
