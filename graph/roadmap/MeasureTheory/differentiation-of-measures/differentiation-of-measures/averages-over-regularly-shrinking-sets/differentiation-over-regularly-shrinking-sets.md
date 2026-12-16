@@ -12,6 +12,7 @@ The second limit equals the limit of the centered ball averages of $f$; it need 
 
 ## Depends on
 
+- [Bochner integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the integral in each normalized mean.
 - [Regular shrinking to a point](regular-shrinking-to-a-point.md): use one bound for the ratio of enclosing-ball volume to set volume throughout the sequence.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): all enclosing balls are open Euclidean balls centered at the specified point.
 
