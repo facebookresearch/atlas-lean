@@ -64,8 +64,8 @@ $\|h\|_{C^k}=\|h\|_\infty+\|h'\|_\infty+\dots+\|h^{(k)}\|_\infty$ on $[0,1]$, th
 being taken within $[0,1]$. Then there is a function $g$, $k$ times continuously differentiable on
 $[0,1]$, with $\|f_n-g\|_{C^k}\to0$.
 
-Source: proved here, for every $k\ge0$, with uniform limits of the full sequence at every order. See
-also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise 18.3, p. 193, hint p. 449. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, version 5.0, Exercise 18.3, p. 193, and
+its hint, p. 449, for $k\ge1$. The case $k=0$ is derived here. -/
 theorem exists_tendsto_normCk {k : ℕ} {f : ℕ → ℝ → ℝ} (hf : ∀ n, ContDiffOn ℝ k (f n) I)
     (hcauchy : ∀ ε > 0, ∃ N, ∀ m ≥ N, ∀ n ≥ N,
       ∑ i ∈ Finset.range (k + 1), ⨆ x : I, |iteratedDerivWithin i (f m - f n) I x| < ε) :
