@@ -22,8 +22,9 @@ Here the entries are coordinates in the tensor product of the standard bases. Th
 
 ## Expansion
 
-- Prove that setting $(A_j)_{\alpha,\beta} = (T_{\alpha,\beta})_j$ yields $(T_n)_{j_0,\ldots,j_n} = \operatorname{tr}(A_{j_0}\cdots A_{j_n})$ for every $n \ge 0$ and all $1 \le j_0,\ldots,j_n \le m$ (used without proof in De las Cuevas, Klingler and Netzer 2024, arXiv:2109.06680v2, Section 6, p. 37, Theorem 52).
-- Prove that padding by zero matrices and zero rows and columns extends undecidability of periodic diagonal MPDO positivity from $m = D = 7$ to every fixed $m, D \ge 7$ (stated without proof in De las Cuevas, Klingler and Netzer 2024, arXiv:2109.06680v2, Section 6, p. 37, Theorem 52, citing De las Cuevas, Cubitt, Cirac, Wolf and Pérez-García 2016, Section 3, Theorem 6).
+- Prove that setting $(A_j)_{\alpha,\beta} = (T_{\alpha,\beta})_j$ yields $(T_n)_{j_0,\ldots,j_n} = \operatorname{tr}(A_{j_0}\cdots A_{j_n})$ for every $n \ge 0$ and all $1 \le j_0,\ldots,j_n \le m$ (used without proof in De las Cuevas, Klingler and Netzer, 2024, Section 6, p. 37, Theorem 52).
+- Prove that positivity of periodic diagonal MPDOs with $m = D = 7$ is undecidable (used without proof in De las Cuevas, Klingler and Netzer, 2024, Section 6, p. 37, Theorem 52, citing De las Cuevas, Cubitt, Cirac, Wolf and Pérez-García, *Fundamental limitations in the purifications of tensor networks*, 2016, Section 3, Theorem 6).
+- Prove that padding by zero matrices and zero rows and columns extends undecidability of periodic diagonal MPDO positivity from $m = D = 7$ to every fixed $m, D \ge 7$ (stated without proof in De las Cuevas, Klingler and Netzer, 2024, Section 6, p. 37, Theorem 52).
 
 ## Sources
 
