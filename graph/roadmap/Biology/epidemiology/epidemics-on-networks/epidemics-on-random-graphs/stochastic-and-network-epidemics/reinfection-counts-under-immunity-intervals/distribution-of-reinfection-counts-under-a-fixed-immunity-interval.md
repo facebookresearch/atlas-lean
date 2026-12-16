@@ -1,6 +1,6 @@
 # Distribution of reinfection counts under a fixed immunity interval
 
-Let $N,L,r$ be nonnegative integers, allowing $N=0$ or $L=0$. An exposure causes an [infection](infections.md) unless the individual is immune. An infection on day $x$ makes the individual immune on days $x+1,\dots,x+L$. For real $\beta$, let $\pi_r$ be the [weight](infection-weight.md) of patterns with exactly $r$ infections, using a factor $\beta$ for each exposure day and $1-\beta$ for each other day. For $0\le\beta\le1$, this is the probability of exactly $r$ infections under independent daily exposures with probability $\beta$.
+Let $N,L,r$ be nonnegative integers, allowing $N=0$ or $L=0$. A cycle consists of the days $1,\dots,N$, and an exposure pattern records on which of these days an exposure occurs. An exposure causes an [infection](infections.md) unless the individual is immune. An infection on day $x$ makes the individual immune on days $x+1,\dots,x+L$. For real $\beta$, let $\pi_r$ be the [weight](infection-weight.md) of the exposure patterns of the days $1,\dots,N$ with exactly $r$ infections: the sum, over these patterns, of the product of a factor $\beta$ for each exposure day and $1-\beta$ for each other day. For $0\le\beta\le1$, this is the probability of exactly $r$ infections under independent daily exposures with probability $\beta$.
 
 **Finite cycle.** For integer arguments $a,b$, put $P(a,b,\beta)=0$ if $a<0$ or $b<(L+1)a$. Otherwise put $P(a,b,\beta)=\binom{b-La}{a}\beta^a(1-\beta)^{b-La-a}$. For $0\le\beta\le1$,
 
