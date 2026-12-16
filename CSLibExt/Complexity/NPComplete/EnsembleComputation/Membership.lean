@@ -80,11 +80,24 @@ private theorem undelimit_lt {x p r : List Bool} (h : undelimit x = some (p, r))
   simp only [List.length_append, length_delimit]
   omega
 
-/-- Local scan of one row `r`: `some (k₀', k₁')` when every block of `r` splits off and the values
-read, the entries themselves (`lab = false`) or the elements of labeled entries (`lab = true`), are
-strictly increasing, at least `lo` and below `m`, and `none` otherwise. On a labeled row, `k₀'` and
-`k₁'` are `k₀` and `k₁` plus the numbers of entries of the first and of the second operand; on an
-unlabeled row they are `k₀` and `k₁`. -/
+/-- **Local scan of an encoded row.** Write booleans as bits, with false as $0$ and true as $1$. The
+self-delimiting form of a bit string $(b_1, \dots, b_n)$ is $(1, b_1, \dots, 1, b_n, 0)$, just $(0)$
+for the empty string. Splitting a block off the front of a bit string reads pairs $1\,b$, each
+adding the bit $b$ to the block's payload, until a $0$, and fails if the string runs out first. For
+a bit string $p = (p_0, \dots, p_{k-1})$, $\nu(p)$ is the natural number that the binary decoder of
+natural numbers reads from it: $\nu(p) = 0$ when $k = 0$, and otherwise
+$\nu(p) = \sum_{i < k} p_i 2^i$, plus $2^k$ when $p_{k-1} = 0$. Given a flag $\lambda$, natural
+numbers $m$, $\ell$, $k_0$ and $k_1$, and a bit string $r$, the scan succeeds exactly when $r$ is
+the concatenation of the self-delimiting forms of bit strings $p_1, \dots, p_n$, $n \ge 0$, whose
+values satisfy $\ell \le v_1 < \dots < v_n < m$, where $v_i = \nu(p_i)$ when $\lambda$ is false and
+$v_i = \lfloor \nu(p_i)/2 \rfloor$ when $\lambda$ is true. On success it returns $(k_0, k_1)$ when
+$\lambda$ is false, and $(k_0 + n_0, k_1 + n_1)$ when $\lambda$ is true, where $n_0$ and $n_1$ are
+the numbers of indices $i$ with $\nu(p_i)$ even and with $\nu(p_i)$ odd. The flag is true for a
+certificate row, whose entry $\nu(p_i)$ carries the element $\lfloor \nu(p_i)/2 \rfloor$, from the
+first operand when $\nu(p_i)$ is even and from the second when it is odd, and false for a member of
+the collection of the instance, whose entries are its elements.
+
+Source: derived here. -/
 def locScan (lab : Bool) (m lo k₀ k₁ : ℕ) (r : List Bool) : Option (ℕ × ℕ) :=
   if r = [] then some (k₀, k₁) else
   match _h : undelimit r with
@@ -99,29 +112,93 @@ def locScan (lab : Bool) (m lo k₀ k₁ : ℕ) (r : List Bool) : Option (ℕ ×
 termination_by r.length
 decreasing_by exact undelimit_lt _h
 
-/-- The three row comparisons of the check: two members of `C`, a member of `C` against the
-elements of a certificate row, and one operand part of a certificate row against the elements of
-another. -/
+/-- **Comparison modes of the raw ENSEMBLE COMPUTATION verifier.** The raw verifier compares a first
+row with a second row in one of four modes. A member of the collection $C$ of the instance is a list
+of elements. A certificate row is a list of labeled entries: the entry $e$ carries the element
+$\lfloor e/2 \rfloor$ and the side $e \bmod 2$, which is $0$ when the element comes from the first
+operand of the row's union operation and $1$ when it comes from the second.
+
+* In the duplicate mode, the first row is a member of $C$ and the second a later member of $C$;
+  their entries are compared as they are.
+* In the cover mode, the first row is a member of $C$ and the second a certificate row; the entries
+  of the member are compared with the elements of the row's entries.
+* In the operand mode $b$, for each side $b \in \{0, 1\}$, a boolean written as a bit with false as
+  $0$ and true as $1$, the first row is a certificate row and the second a later certificate row;
+  the elements of the first row's entries of side $b$ are compared with the elements of the second
+  row's entries.
+
+Source: derived here. -/
 inductive Mode | nodup | cover | op (b : Bool)
   deriving DecidableEq
 
-/-- Whether an entry of the first row takes part in the comparison. -/
+/-- **Entries of the first row that a comparison reads.** The raw verifier compares a first row with
+a second row in one of four modes: the duplicate mode (a member of the collection $C$ against a
+later member of $C$), the cover mode (a member of $C$ against a certificate row) and, for each side
+$b \in \{0, 1\}$, the operand mode $b$ (a certificate row against a later certificate row). A
+certificate row lists labeled entries, the entry $n$ having the side $n \bmod 2$: $0$ when its
+element comes from the first operand of the row's union operation and $1$ when it comes from the
+second. For a mode and a natural number $n$, an entry of the first row, the comparison reads $n$ in
+the duplicate and cover modes, and in the operand mode $b$ exactly when $n \bmod 2 = b$.
+
+Source: derived here. -/
 def Mode.keep : Mode → ℕ → Bool
   | .op b, n => side n == b
   | _, _ => true
 
-/-- The value compared for an entry of the first row. -/
+/-- **Value compared for an entry of the first row.** The raw verifier compares a first row with a
+second row in one of four modes: the duplicate mode (a member of the collection $C$ against a later
+member of $C$), the cover mode (a member of $C$ against a certificate row) and, for each side
+$b \in \{0, 1\}$, the operand mode $b$ (a certificate row against a later certificate row). A
+certificate row lists labeled entries, the entry $n$ carrying the element $\lfloor n/2 \rfloor$. For
+a mode and a natural number $n$, an entry of the first row, the value compared is $n$ in the
+duplicate and cover modes, where the first row is a member of $C$, and $\lfloor n/2 \rfloor$ in the
+operand modes, where it is a certificate row.
+
+Source: derived here. -/
 def Mode.v₁ : Mode → ℕ → ℕ
   | .op _, n => val n
   | _, n => n
 
-/-- The value compared for an entry of the second row. -/
+/-- **Value compared for an entry of the second row.** The raw verifier compares a first row with a
+second row in one of four modes: the duplicate mode (a member of the collection $C$ against a later
+member of $C$), the cover mode (a member of $C$ against a certificate row) and, for each side
+$b \in \{0, 1\}$, the operand mode $b$ (a certificate row against a later certificate row). A
+certificate row lists labeled entries, the entry $n$ carrying the element $\lfloor n/2 \rfloor$. For
+a mode and a natural number $n$, an entry of the second row, the value compared is $n$ in the
+duplicate mode, where the second row is a member of $C$, and $\lfloor n/2 \rfloor$ in the cover and
+operand modes, where it is a certificate row.
+
+Source: derived here. -/
 def Mode.v₂ : Mode → ℕ → ℕ
   | .nodup, n => n
   | _, n => val n
 
-/-- Whether the kept entries of `r₁` and the entries of `r₂` list the same values; `none` when a
-block that the comparison reads is malformed. -/
+/-- **Comparison of two encoded rows.** Write booleans as bits, with false as $0$ and true as $1$.
+The self-delimiting form of a bit string $(b_1, \dots, b_n)$ is $(1, b_1, \dots, 1, b_n, 0)$, just
+$(0)$ for the empty string. Splitting a block off the front of a bit string reads pairs $1\,b$, each
+adding the bit $b$ to the block's payload, until a $0$, and fails if the string runs out first. For
+a bit string $p = (p_0, \dots, p_{k-1})$, $\nu(p)$ is the natural number that the binary decoder of
+natural numbers reads from it: $\nu(p) = 0$ when $k = 0$, and otherwise
+$\nu(p) = \sum_{i < k} p_i 2^i$, plus $2^k$ when $p_{k-1} = 0$. An encoded row is the concatenation
+of the self-delimiting forms of bit strings $p$, one per entry, the entry being $\nu(p)$. In each
+mode an entry $n$ of the first row is read or skipped, and a value $v_1(n)$ is compared with a value
+$v_2(n')$ for an entry $n'$ of the second row. In the duplicate mode (a member of the collection $C$
+against a later member of $C$) every entry is read, $v_1(n) = n$ and $v_2(n') = n'$. In the cover
+mode (a member of $C$ against a certificate row) every entry is read, $v_1(n) = n$ and
+$v_2(n') = \lfloor n'/2 \rfloor$. In the operand mode $b$, for each side $b \in \{0, 1\}$ (a
+certificate row against a later certificate row), the entry $n$ is read exactly when
+$n \bmod 2 = b$, $v_1(n) = \lfloor n/2 \rfloor$ and $v_2(n') = \lfloor n'/2 \rfloor$. A certificate
+row lists labeled entries: the entry $e$ carries the element $\lfloor e/2 \rfloor$, from the first
+operand of the row's union operation when $e \bmod 2 = 0$ and from the second when $e \bmod 2 = 1$.
+
+Given a mode and bit strings $r_1$ and $r_2$, the comparison works from the front. If $r_1$ is
+empty, it returns true when $r_2$ is empty and false otherwise. Otherwise it splits a block with
+payload $p$ off $r_1$. If the entry $\nu(p)$ is skipped, it compares the rest of $r_1$ with $r_2$.
+If it is read, it returns false when $r_2$ is empty; otherwise it splits a block with payload $q$
+off $r_2$, compares the two rests when $v_1(\nu(p)) = v_2(\nu(q))$, and returns false when not. It
+fails when one of these splits fails.
+
+Source: derived here. -/
 def eqScan (md : Mode) (r₁ r₂ : List Bool) : Option Bool :=
   if r₁ = [] then some (decide (r₂ = [])) else
   match _h : undelimit r₁ with
@@ -137,8 +214,29 @@ def eqScan (md : Mode) (r₁ r₂ : List Bool) : Option Bool :=
 termination_by r₁.length
 decreasing_by all_goals exact undelimit_lt _h
 
-/-- Whether the row `r` matches some row of `rows`; `none` when a block that the search reads is
-malformed. -/
+/-- **Search for a matching encoded row.** Write booleans as bits, with false as $0$ and true as
+$1$. The self-delimiting form of a bit string $(b_1, \dots, b_n)$ is $(1, b_1, \dots, 1, b_n, 0)$,
+just $(0)$ for the empty string. Splitting a block off the front of a bit string reads pairs $1\,b$,
+each adding the bit $b$ to the block's payload, until a $0$, and fails if the string runs out first.
+For a bit string $p = (p_0, \dots, p_{k-1})$, $\nu(p)$ is the natural number that the binary decoder
+of natural numbers reads from it: $\nu(p) = 0$ when $k = 0$, and otherwise
+$\nu(p) = \sum_{i < k} p_i 2^i$, plus $2^k$ when $p_{k-1} = 0$. An encoded row is the concatenation
+of the self-delimiting forms of bit strings $p$, one per entry, the entry being $\nu(p)$. The raw
+verifier compares a first row with a second row in one of four modes: the duplicate mode (a member
+of the collection $C$ against a later member of $C$), the cover mode (a member of $C$ against a
+certificate row) and, for each side $b \in \{0, 1\}$, the operand mode $b$ (a certificate row
+against a later certificate row). The comparison of an encoded first row with an encoded second row
+in a mode reads both from the front, one block per entry. It returns true when the compared values
+of the read entries of the first row and of the entries of the second row agree pair by pair and
+both rows run out together, and false as soon as two compared values differ or one row still has an
+entry to compare when the other has none. It fails when a block it reads cannot be split off. Given
+a mode and bit strings $r$, an encoded first row, and $R$, the search splits blocks off the front of
+$R$ one at a time, with payloads $u_1, u_2, \dots$, and compares $r$ with each $u_i$ in turn in that
+mode. It returns true at the first $u_i$ for which the comparison returns true, and false when $R$
+is empty or used up first. It fails when a block cannot be split off $R$, or when a comparison fails
+before one returns true.
+
+Source: derived here. -/
 def anyScan (md : Mode) (r rows : List Bool) : Option Bool :=
   if rows = [] then some false else
   match _h : undelimit rows with
@@ -151,8 +249,31 @@ def anyScan (md : Mode) (r rows : List Bool) : Option Bool :=
 termination_by rows.length
 decreasing_by exact undelimit_lt _h
 
-/-- The loop over the members of `C`: each is a strictly increasing row below `m`, matches no
-later member, and matches the elements of some certificate row of `W`. -/
+/-- **Member loop of the raw ENSEMBLE COMPUTATION verifier.** Write booleans as bits, with false as
+$0$ and true as $1$. The self-delimiting form of a bit string $(b_1, \dots, b_n)$ is
+$(1, b_1, \dots, 1, b_n, 0)$, just $(0)$ for the empty string. Splitting a block off the front of a
+bit string reads pairs $1\,b$, each adding the bit $b$ to the block's payload, until a $0$, and
+fails if the string runs out first. For a bit string $p = (p_0, \dots, p_{k-1})$, $\nu(p)$ is the
+natural number that the binary decoder of natural numbers reads from it: $\nu(p) = 0$ when $k = 0$,
+and otherwise $\nu(p) = \sum_{i < k} p_i 2^i$, plus $2^k$ when $p_{k-1} = 0$. An encoded row is the
+concatenation of the self-delimiting forms of bit strings $p$, one per entry, the entry being
+$\nu(p)$. A certificate row lists labeled entries, the entry $e$ carrying the element
+$\lfloor e/2 \rfloor$. In the duplicate mode an encoded member $c$ matches an encoded member when
+their lists of entries are equal; in the cover mode it matches an encoded certificate row when its
+list of entries equals the list of the elements of the row's entries. The search for $c$ among the
+blocks of a bit string in a mode compares $c$ with the payloads of the blocks in turn, returns true
+at the first match and false when the blocks run out, and fails on a block it cannot split off.
+Given a natural number $m$ and bit strings $W$ and $C$, the loop accepts exactly when $C$ is the
+concatenation of the self-delimiting forms of bit strings $c_1, \dots, c_n$, $n \ge 0$, the encoded
+members of the collection, and for every $i \le n$:
+
+* $c_i$ is the concatenation of the self-delimiting forms of bit strings $p_1, \dots, p_k$ with
+  $\nu(p_1) < \dots < \nu(p_k) < m$;
+* the search for $c_i$ among $c_{i+1}, \dots, c_n$ in the duplicate mode returns false;
+* the search for $c_i$ among the blocks of $W$, the encoded certificate rows, in the cover mode
+  returns true.
+
+Source: derived here. -/
 def outerC (m : ℕ) (W C : List Bool) : Bool :=
   if C = [] then true else
   match _h : undelimit C with
@@ -163,8 +284,32 @@ def outerC (m : ℕ) (W C : List Bool) : Bool :=
 termination_by C.length
 decreasing_by exact undelimit_lt _h
 
-/-- The loop over the certificate rows: the number of rows when each row is strictly increasing
-below `m` and each of its operand parts is a singleton or the elements of a later row. -/
+/-- **Row loop of the raw ENSEMBLE COMPUTATION verifier.** Write booleans as bits, with false as $0$
+and true as $1$. The self-delimiting form of a bit string $(b_1, \dots, b_n)$ is
+$(1, b_1, \dots, 1, b_n, 0)$, just $(0)$ for the empty string. Splitting a block off the front of a
+bit string reads pairs $1\,b$, each adding the bit $b$ to the block's payload, until a $0$, and
+fails if the string runs out first. For a bit string $p = (p_0, \dots, p_{k-1})$, $\nu(p)$ is the
+natural number that the binary decoder of natural numbers reads from it: $\nu(p) = 0$ when $k = 0$,
+and otherwise $\nu(p) = \sum_{i < k} p_i 2^i$, plus $2^k$ when $p_{k-1} = 0$. An encoded row is the
+concatenation of the self-delimiting forms of bit strings $p$, one per entry, the entry being
+$\nu(p)$. A certificate row lists labeled entries: the entry $e$ carries the element
+$\lfloor e/2 \rfloor$, from the first operand of the row's union operation when $e$ is even and from
+the second when $e$ is odd. In the operand mode $b$, for a side $b \in \{0, 1\}$, the search for an
+encoded row $z$ among the blocks of a bit string compares the elements of the entries $e$ of $z$
+with $e \bmod 2 = b$ with the elements of the entries of the payloads of the blocks in turn; it
+returns true at the first block whose list of elements equals theirs and false when the blocks run
+out, and fails on a block it cannot split off. Given a natural number $m$ and a bit string $W$, the
+loop returns a natural number $n$ exactly when $W$ is the concatenation of the self-delimiting forms
+of bit strings $w_1, \dots, w_n$, the encoded certificate rows, such that for every $i \le n$:
+
+* $w_i$ is the concatenation of the self-delimiting forms of bit strings $p_1, \dots, p_k$ with
+  $\lfloor \nu(p_1)/2 \rfloor < \dots < \lfloor \nu(p_k)/2 \rfloor < m$;
+* for each $b \in \{0, 1\}$, exactly one index $j$ has $\nu(p_j) \bmod 2 = b$, or the search for
+  $w_i$ among $w_{i+1}, \dots, w_n$ in the operand mode $b$ returns true.
+
+Otherwise the loop fails.
+
+Source: derived here. -/
 def outerW (m : ℕ) (W : List Bool) : Option ℕ :=
   if W = [] then some 0 else
   match _h : undelimit W with
@@ -180,10 +325,28 @@ def outerW (m : ℕ) (W : List Bool) : Option ℕ :=
 termination_by W.length
 decreasing_by exact undelimit_lt _h
 
-/-- The verifier on raw bit strings. It splits two blocks off `x`, the binary payload of `m` and
-the encoded members of `C`, reads the rest of `x` as the binary payload of `J`, and accepts `w`
-when `0 < J`, `outerC` accepts the members of `C` against the rows of `w`, and `outerW` returns a
-row count of at most `J`. It rejects when a block of `x` cannot be split off. -/
+/-- **Raw verifier for ENSEMBLE COMPUTATION.** Write booleans as bits, with false as $0$ and true as
+$1$. The self-delimiting form of a bit string $(b_1, \dots, b_n)$ is $(1, b_1, \dots, 1, b_n, 0)$,
+just $(0)$ for the empty string. Splitting a block off the front of a bit string reads pairs $1\,b$,
+each adding the bit $b$ to the block's payload, until a $0$, and fails if the string runs out first.
+For a bit string $p = (p_0, \dots, p_{k-1})$, $\nu(p)$ is the natural number that the binary decoder
+of natural numbers reads from it: $\nu(p) = 0$ when $k = 0$, and otherwise
+$\nu(p) = \sum_{i < k} p_i 2^i$, plus $2^k$ when $p_{k-1} = 0$. Given bit strings $x$, an encoded
+instance, and $w$, an encoded certificate, the verifier splits two blocks off the front of $x$, with
+payloads $M$ and $P$, and lets $E$ be the rest of $x$; it rejects when either split fails.
+Otherwise, with $m = \nu(M)$ and $J = \nu(E)$, it accepts exactly when $0 < J$, the member loop
+accepts $m$, $w$ and $P$, and the row loop on $m$ and $w$ returns a number at most $J$. The member
+loop accepts when $P$ is a concatenation of self-delimiting forms, one per member of the collection,
+and each member's entries, read as the values $\nu$ of its blocks, are strictly increasing and below
+$m$, differ as a list from every later member, and equal the list of elements of some certificate
+row encoded in $w$. The row loop returns the number of blocks of $w$ when each block encodes a
+certificate row of labeled entries, the entry $e$ carrying the element $\lfloor e/2 \rfloor$ from
+the first operand when $e$ is even and from the second when $e$ is odd, whose elements are strictly
+increasing and below $m$ and whose list of elements from each operand has exactly one entry or
+equals the list of elements of a later row; otherwise it fails. Both loops fail on a block they
+cannot split off.
+
+Source: derived here. -/
 def check (x w : List Bool) : Bool :=
   match undelimit x with
   | none => false
@@ -686,8 +849,30 @@ private theorem decode_instance (x : List Bool) :
       rw [decode_nat]
       cases bitDecode (α := List (List ℕ)) Cp <;> rfl
 
-/-- **The raw verifier decides the certificate check.** `check x w` holds exactly when `x`
-decodes to an instance `(m, C, J)`, `w` decodes to a list of rows `W`, and `ok m J C W` holds. -/
+/-- **The raw verifier decides the certificate check.** For bit strings $x$ and $w$, the raw
+verifier for ENSEMBLE COMPUTATION, which checks an encoded certificate $w$ against an encoded
+instance $x$ by scans over their self-delimiting blocks, accepts $(x, w)$ exactly when the canonical
+decoder reads an instance $(m, C, J)$ from $x$ and a list $W$ of rows from $w$, and $W$ passes the
+certificate check for $(m, C, J)$. Here $m$ and $J$ are natural numbers, and $C$ and $W$ are finite
+lists of finite lists of natural numbers. Write booleans as bits, with false as $0$ and true as $1$.
+The self-delimiting form of a bit string $(b_1, \dots, b_n)$ is $(1, b_1, \dots, 1, b_n, 0)$, just
+$(0)$ for the empty string. Splitting a block off the front of a bit string reads pairs $1\,b$, each
+adding the bit $b$ to the block's payload, until a $0$, and fails if the string runs out first. For
+a bit string $p = (p_0, \dots, p_{k-1})$, $\nu(p)$ is the natural number that the binary decoder of
+natural numbers reads from it: $\nu(p) = 0$ when $k = 0$, and otherwise
+$\nu(p) = \sum_{i < k} p_i 2^i$, plus $2^k$ when $p_{k-1} = 0$. The canonical decoder reads a pair
+as a block split off the front, for the first component, followed by the rest, for the second; a
+list as a concatenation of self-delimiting forms, one per entry; and a natural number from any bit
+string $p$ as $\nu(p)$. It fails when a split fails. The certificate check for $(m, C, J)$ asks of a
+finite list $W$ of rows that $0 < J$, that $W$ have at most $J$ rows, that every member of $C$ be
+strictly increasing with entries below $m$, listed once and equal to the list of elements of some
+row, and that the elements of every row be strictly increasing and below $m$, with each operand part
+(the list of the elements a row takes from one operand) a single element or the list of elements of
+a later row. Here a row is a finite list of natural numbers read as labeled entries: the entry $e$
+carries the element $\lfloor e/2 \rfloor$, from the first operand when $e$ is even and from the
+second when $e$ is odd.
+
+Source: derived here. -/
 theorem check_iff (x w : List Bool) : check x w = true ↔
     ∃ m C J W, bitDecode (α := EnsembleComputationInstance) x = some (m, C, J) ∧
       bitDecode (α := List (List ℕ)) w = some W ∧ ok m J C W = true := by
@@ -766,8 +951,43 @@ private theorem size_le_of_lt_two_mul {e m : ℕ} (h : e < 2 * m) : e.size ≤ m
   rw [Nat.pow_succ]
   omega
 
-/-- **Certificate characterization of ENSEMBLE COMPUTATION.** The decision problem accepts `x`
-exactly when some certificate of length at most `32 (|x| + 1)³` passes the raw verifier. -/
+/-- **Certificate characterization of ENSEMBLE COMPUTATION.** For every bit string $x$, of length
+$|x|$, the decision problem ENSEMBLE COMPUTATION accepts $x$ exactly when some bit string $w$ of
+length at most $32(|x| + 1)^3$ makes the raw verifier accept $(x, w)$. The raw verifier is the
+function on pairs of bit strings that checks an encoded certificate $w$ against an encoded instance
+$x$ by scans over their self-delimiting blocks. It accepts $(x, w)$ exactly when the canonical
+decoder reads an instance $(m, C, J)$ from $x$ and a list $W$ of rows from $w$, and $W$ passes the
+certificate check for $(m, C, J)$. Here $m$ and $J$ are natural numbers, and $C$ and $W$ are finite
+lists of finite lists of natural numbers.
+
+The decision problem accepts $x$ exactly when the canonical decoder reads from $x$ an instance
+$(m, C, J)$ that is well formed and feasible. Well formed means that every member of $C$ is strictly
+increasing with entries below $m$, no member is listed twice, and $0 < J$. Feasible means that for
+some $j \le J$ there are subsets $z_1, \dots, z_j$ of $A = \{0, \dots, m - 1\}$ and operands $x_t$,
+$y_t$ for $t = 1, \dots, j$, each a singleton $\{a\}$ with $a \in A$ or an earlier set $z_k$ with
+$k < t$, such that $x_t$ and $y_t$ are disjoint and $z_t = x_t \cup y_t$ for every $t$, and for
+every member $c$ of $C$ some $z_t$ is the set of the entries of $c$ that lie in $A$.
+
+Write booleans as bits, with false as $0$ and true as $1$. The self-delimiting form of a bit string
+$(b_1, \dots, b_n)$ is $(1, b_1, \dots, 1, b_n, 0)$, just $(0)$ for the empty string. Splitting a
+block off the front of a bit string reads pairs $1\,b$, each adding the bit $b$ to the block's
+payload, until a $0$, and fails if the string runs out first. For a bit string
+$p = (p_0, \dots, p_{k-1})$, $\nu(p)$ is the natural number that the binary decoder of natural
+numbers reads from it: $\nu(p) = 0$ when $k = 0$, and otherwise $\nu(p) = \sum_{i < k} p_i 2^i$,
+plus $2^k$ when $p_{k-1} = 0$. The canonical decoder reads a pair as a block split off the front,
+for the first component, followed by the rest, for the second; a list as a concatenation of
+self-delimiting forms, one per entry; and a natural number from any bit string $p$ as $\nu(p)$. It
+fails when a split fails.
+
+The certificate check for $(m, C, J)$ asks of a finite list $W$ of rows that $0 < J$, that $W$ have
+at most $J$ rows, that every member of $C$ be strictly increasing with entries below $m$, listed
+once and equal to the list of elements of some row, and that the elements of every row be strictly
+increasing and below $m$, with each operand part (the list of the elements a row takes from one
+operand) a single element or the list of elements of a later row. Here a row is a finite list of
+natural numbers read as labeled entries: the entry $e$ carries the element $\lfloor e/2 \rfloor$,
+from the first operand when $e$ is even and from the second when $e$ is odd.
+
+Source: derived here. -/
 theorem dec_iff_check (x : List Bool) :
     ensembleComputationDec x = true ↔
       ∃ w : List Bool, w.length ≤ 32 * (x.length + 1) ^ 3 ∧ check x w = true := by
@@ -2761,7 +2981,45 @@ private abbrev comp : Cslib.Complexity.Host.Comp where
   ks_nodup := by decide
   mem_ks := mem_keys
 
-/-- **The raw verifier is polynomial-time.** -/
+/-- **The raw verifier is polynomial-time.** The raw verifier for ENSEMBLE COMPUTATION is the
+function that sends a pair $(x, w)$ of bit strings, an encoded instance and an encoded certificate,
+to true or false by scans over their self-delimiting blocks. It accepts $(x, w)$ exactly when the
+canonical decoder reads an instance $(m, C, J)$ from $x$ and a list $W$ of rows from $w$, and $W$
+passes the certificate check for $(m, C, J)$. Here $m$ and $J$ are natural numbers, and $C$ and $W$
+are finite lists of finite lists of natural numbers. This function is polynomial-time computable
+with respect to the canonical bitstring encodings: there are a multi-stack Turing machine with
+finitely many stacks, function labels and internal states and a finite input stack alphabet,
+identifications of its input and output stack alphabets with the booleans, and a polynomial $p$ with
+natural-number coefficients, such that for every pair $(x, w)$ the machine, started at its main
+function in its initial state with the encoding of $(x, w)$ on its input stack and every other stack
+empty, halts within $p(n)$ steps, where $n$ is the length of that encoding, with the encoding of the
+verifier's answer on its output stack, every other stack empty and its internal state equal to its
+initial state.
+
+Write booleans as bits, with false as $0$ and true as $1$. The self-delimiting form of a bit string
+$(b_1, \dots, b_n)$ is $(1, b_1, \dots, 1, b_n, 0)$, just $(0)$ for the empty string. Splitting a
+block off the front of a bit string reads pairs $1\,b$, each adding the bit $b$ to the block's
+payload, until a $0$, and fails if the string runs out first. For a bit string
+$p = (p_0, \dots, p_{k-1})$, $\nu(p)$ is the natural number that the binary decoder of natural
+numbers reads from it: $\nu(p) = 0$ when $k = 0$, and otherwise $\nu(p) = \sum_{i < k} p_i 2^i$,
+plus $2^k$ when $p_{k-1} = 0$. The canonical decoder reads a pair as a block split off the front,
+for the first component, followed by the rest, for the second; a list as a concatenation of
+self-delimiting forms, one per entry; and a natural number from any bit string $p$ as $\nu(p)$. It
+fails when a split fails.
+
+The certificate check for $(m, C, J)$ asks of a finite list $W$ of rows that $0 < J$, that $W$ have
+at most $J$ rows, that every member of $C$ be strictly increasing with entries below $m$, listed
+once and equal to the list of elements of some row, and that the elements of every row be strictly
+increasing and below $m$, with each operand part (the list of the elements a row takes from one
+operand) a single element or the list of elements of a later row. Here a row is a finite list of
+natural numbers read as labeled entries: the entry $e$ carries the element $\lfloor e/2 \rfloor$,
+from the first operand when $e$ is even and from the second when $e$ is odd.
+
+For the machine, the answer is encoded as one bit, a bit string $(b_1, \dots, b_k)$ as
+$(1, b_1, 0, \dots, 1, b_k, 0)$, and the pair $(x, w)$ as the self-delimiting form of the encoding
+of $x$ followed by the encoding of $w$.
+
+Source: derived here. -/
 theorem isPolyTime_check :
     ComplexityTheory.IsPolyTime (fun q : List Bool × List Bool => check q.1 q.2) :=
   Cslib.Complexity.Host.isPolyTime_verifier

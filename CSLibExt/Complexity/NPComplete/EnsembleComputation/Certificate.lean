@@ -36,40 +36,105 @@ namespace MetaMathlibExt.Complexity.NPComplete.EnsembleComputation.Verification
 
 /-! ### The check -/
 
-/-- The element `e / 2` of a labeled entry `e`. -/
+/-- **Element of a labeled certificate entry.** A certificate for ENSEMBLE COMPUTATION writes each
+element $a$ of the result of a union operation as a labeled entry $e = 2a + s$, with $s = 0$ when
+$a$ comes from the first operand and $s = 1$ when it comes from the second. For a natural number
+$e$, its element is $\lfloor e/2 \rfloor$.
+
+Source: derived here. -/
 def val (e : ℕ) : ℕ := e / 2
 
-/-- The operand of a labeled entry `e`: `false` (the first) for even `e`, `true` for odd `e`. -/
+/-- **Operand side of a labeled certificate entry.** A certificate for ENSEMBLE COMPUTATION writes
+each element $a$ of the result of a union operation as a labeled entry $e = 2a + s$, with $s = 0$
+when $a$ comes from the first operand and $s = 1$ when it comes from the second. Writing booleans as
+bits, with false as $0$ and true as $1$, the side of a natural number $e$ is $e \bmod 2$: false, for
+the first operand, when $e$ is even, and true, for the second operand, when $e$ is odd.
+
+Source: derived here. -/
 def side (e : ℕ) : Bool := e % 2 == 1
 
-/-- The elements that the row `z` takes from operand `b`. -/
+/-- **Elements a certificate row takes from one operand.** A row of a certificate for ENSEMBLE
+COMPUTATION is a finite list $w = (e_1, \dots, e_k)$ of natural numbers read as labeled entries: the
+entry $e_i$ carries the element $\lfloor e_i/2 \rfloor$ and the side $e_i \bmod 2$, which is $0$
+when the element comes from the first operand of the row's union operation and $1$ when it comes
+from the second. For a side $b$, a boolean written as a bit with false as $0$ and true as $1$, the
+part $\pi_b(w)$ is the list of the elements $\lfloor e_i/2 \rfloor$ of the entries with
+$e_i \bmod 2 = b$, in their order in $w$.
+
+Source: derived here. -/
 def part (b : Bool) (z : List ℕ) : List ℕ := (z.filter fun e => side e == b).map val
 
-/-- `rowOk m lo r`: the list `r` is strictly increasing, and its entries are at least `lo` and
-below `m`. -/
+/-- **Strictly increasing list between two bounds.** For natural numbers $m$ and $\ell$ and a finite
+list $r = (a_1, \dots, a_k)$ of natural numbers, the test holds exactly when
+$\ell \le a_1 < a_2 < \dots < a_k < m$. It holds for the empty list, whatever $m$ and $\ell$ are.
+
+Source: derived here. -/
 def rowOk (m : ℕ) : ℕ → List ℕ → Bool
   | _, [] => true
   | lo, a :: r => decide (a < m) && decide (lo ≤ a) && rowOk m (a + 1) r
 
-/-- Operand `b` of the row `z` is a singleton or the elements of one of the rows `later`. -/
+/-- **Admissible operand of a certificate row.** A row of a certificate for ENSEMBLE COMPUTATION is
+a finite list of natural numbers read as labeled entries: the entry $e$ carries the element
+$\lfloor e/2 \rfloor$, from the first operand of the row's union operation when $e$ is even and from
+the second when $e$ is odd. For a row $u = (e_1, \dots, e_k)$ write
+$\operatorname{el}(u) = (\lfloor e_1/2 \rfloor, \dots, \lfloor e_k/2 \rfloor)$, and for a side
+$b \in \{0, 1\}$, a boolean written as a bit with false as $0$ and true as $1$, write $\pi_b(u)$ for
+the list of the elements of the entries $e_i$ with $e_i \bmod 2 = b$, in their order in $u$. Given a
+row $w$ and a finite list $L$ of rows, operand $b$ of $w$ is admissible exactly when $\pi_b(w)$ has
+exactly one entry or $\pi_b(w) = \operatorname{el}(u)$, as lists, for some row $u$ of $L$.
+
+Source: derived here. -/
 def opOk (b : Bool) (z : List ℕ) (later : List (List ℕ)) : Bool :=
   (part b z).length == 1 || later.any fun r => r.map val == part b z
 
-/-- `checkW m W`: for every row `z` of `W` (rows are listed last operation first), the elements
-of `z` are strictly increasing and below `m`, and each of its two operand parts is a singleton or
-the elements of a later row of `W`. -/
+/-- **Row check of an ENSEMBLE COMPUTATION certificate.** A certificate is a finite list
+$W = (w_1, \dots, w_r)$ of rows, which list the results of the union operations, last operation
+first. Each row is a finite list of natural numbers read as labeled entries: the entry $e$ carries
+the element $\lfloor e/2 \rfloor$, from the first operand of the row's union operation when $e$ is
+even and from the second when $e$ is odd. For a row $w$ write $\operatorname{el}(w)$ for the list of
+the elements of its entries, and $\pi_0(w)$ and $\pi_1(w)$ for the lists of the elements of its
+entries from the first and from the second operand, each in the order of $w$. For a natural number
+$m$, the check holds exactly when, for every $i \le r$, the list $\operatorname{el}(w_i)$ is
+strictly increasing with entries below $m$, and for each $b \in \{0, 1\}$ the list $\pi_b(w_i)$ has
+exactly one entry or equals $\operatorname{el}(w_k)$ for some $k > i$. It holds when $W$ is empty.
+
+Source: derived here. -/
 def checkW (m : ℕ) : List (List ℕ) → Bool
   | [] => true
   | z :: W => rowOk m 0 (z.map val) && opOk false z W && opOk true z W && checkW m W
 
-/-- `checkC m W C`: every member of `C` is strictly increasing with entries below `m`, is not
-listed again later in `C`, and equals the elements of some row of `W`. -/
+/-- **Member check of an ENSEMBLE COMPUTATION certificate.** Let $m$ be a natural number, let
+$C = (c_1, \dots, c_n)$ be a finite list of finite lists of natural numbers, the members of the
+collection of an instance, and let $W$ be a finite list of certificate rows. Each row is a finite
+list of natural numbers read as labeled entries, the entry $e$ carrying the element
+$\lfloor e/2 \rfloor$; for a row $w$ write $\operatorname{el}(w)$ for the list of the elements of
+its entries, in order. The check holds exactly when, for every $i \le n$, the list $c_i$ is strictly
+increasing with entries below $m$, $c_i \ne c_k$ for every $k > i$, and $c_i = \operatorname{el}(w)$
+for some row $w$ of $W$. It holds when $C$ is empty.
+
+Source: derived here. -/
 def checkC (m : ℕ) (W : List (List ℕ)) : List (List ℕ) → Bool
   | [] => true
   | c :: C => rowOk m 0 c && !C.contains c && W.any (fun r => r.map val == c) && checkC m W C
 
-/-- The certificate check for the instance `(m, C, J)` and the rows `W`: `0 < J`, `W` has at
-most `J` rows, `checkC m W C` and `checkW m W`. -/
+/-- **Certificate check for ENSEMBLE COMPUTATION.** An instance is a triple $(m, C, J)$ of a natural
+number $m$, a finite list $C = (c_1, \dots, c_n)$ of finite lists of natural numbers, the members of
+the collection, and a natural number $J$, the bound on the number of union operations. A certificate
+is a finite list $W = (w_1, \dots, w_r)$ of rows, which list the results of the union operations,
+last operation first. Each row is a finite list of natural numbers read as labeled entries: the
+entry $e$ carries the element $\lfloor e/2 \rfloor$, from the first operand of the row's union
+operation when $e$ is even and from the second when $e$ is odd. For a row $w$ write
+$\operatorname{el}(w)$ for the list of the elements of its entries, and $\pi_0(w)$ and $\pi_1(w)$
+for the lists of the elements of its entries from the first and from the second operand, each in the
+order of $w$. The certificate passes the check exactly when $0 < J$, $r \le J$, and:
+
+* for every $i \le n$, the list $c_i$ is strictly increasing with entries below $m$, $c_i \ne c_k$
+  for every $k > i$, and $c_i = \operatorname{el}(w)$ for some row $w$ of $W$;
+* for every $i \le r$, the list $\operatorname{el}(w_i)$ is strictly increasing with entries below
+  $m$, and for each $b \in \{0, 1\}$ the list $\pi_b(w_i)$ has exactly one entry or equals
+  $\operatorname{el}(w_k)$ for some $k > i$.
+
+Source: derived here. -/
 def ok (m J : ℕ) (C W : List (List ℕ)) : Bool :=
   decide (0 < J) && decide (W.length ≤ J) && checkC m W C && checkW m W
 
@@ -254,8 +319,24 @@ private theorem operand_lt {m : ℕ} {W : List (List ℕ)} (hW : checkW m W = tr
     · exact h₁ h
     · exact h₂ h
 
-/-- **Soundness of the certificate check.** If the rows `W` pass the check for `(m, C, J)`, the
-instance is well formed and feasible. -/
+/-- **Soundness of the certificate check.** Let $m$ and $J$ be natural numbers, let $C$ be a finite
+list of finite lists of natural numbers, and let $W$ be a finite list of rows that passes the
+certificate check for the instance $(m, C, J)$ of ENSEMBLE COMPUTATION. The certificate check for
+$(m, C, J)$ asks of a finite list $W$ of rows that $0 < J$, that $W$ have at most $J$ rows, that
+every member of $C$ be strictly increasing with entries below $m$, listed once and equal to the list
+of elements of some row, and that the elements of every row be strictly increasing and below $m$,
+with each operand part (the list of the elements a row takes from one operand) a single element or
+the list of elements of a later row. Here a row is a finite list of natural numbers read as labeled
+entries: the entry $e$ carries the element $\lfloor e/2 \rfloor$, from the first operand when $e$ is
+even and from the second when $e$ is odd. Then the instance is well formed and feasible. Well formed
+means that every member of $C$ is strictly increasing with entries below $m$, no member is listed
+twice, and $0 < J$. Feasible means that for some $j \le J$ there are subsets $z_1, \dots, z_j$ of
+$A = \{0, \dots, m - 1\}$ and operands $x_t$, $y_t$ for $t = 1, \dots, j$, each a singleton $\{a\}$
+with $a \in A$ or an earlier set $z_k$ with $k < t$, such that $x_t$ and $y_t$ are disjoint and
+$z_t = x_t \cup y_t$ for every $t$, and for every member $c$ of $C$ some $z_t$ is the set of the
+entries of $c$ that lie in $A$.
+
+Source: derived here. -/
 theorem ok_sound {m J : ℕ} {C W : List (List ℕ)} (h : ok m J C W = true) :
     WellFormed (m, C, J) ∧ EnsembleComputationFeasible (m, C, J) := by
   simp only [ok, Bool.and_eq_true, decide_eq_true_eq] at h
@@ -564,9 +645,25 @@ private theorem sum_pred_le (C : List (List ℕ)) :
   | nil => simp
   | cons d C ih => simp only [List.map_cons, List.sum_cons]; omega
 
-/-- **Completeness of the certificate check.** A well-formed feasible instance `(m, C, J)` has
-rows `W` that pass the check, with at most `S` rows of at most `2 S` entries, each entry below
-`2 m`, where `S` is the total length of the members of `C`. -/
+/-- **Completeness of the certificate check.** Let $m$ and $J$ be natural numbers and let $C$ be a
+finite list of finite lists of natural numbers such that the instance $(m, C, J)$ of ENSEMBLE
+COMPUTATION is well formed and feasible. Well formed means that every member of $C$ is strictly
+increasing with entries below $m$, no member is listed twice, and $0 < J$. Feasible means that for
+some $j \le J$ there are subsets $z_1, \dots, z_j$ of $A = \{0, \dots, m - 1\}$ and operands $x_t$,
+$y_t$ for $t = 1, \dots, j$, each a singleton $\{a\}$ with $a \in A$ or an earlier set $z_k$ with
+$k < t$, such that $x_t$ and $y_t$ are disjoint and $z_t = x_t \cup y_t$ for every $t$, and for
+every member $c$ of $C$ some $z_t$ is the set of the entries of $c$ that lie in $A$. The certificate
+check for $(m, C, J)$ asks of a finite list $W$ of rows that $0 < J$, that $W$ have at most $J$
+rows, that every member of $C$ be strictly increasing with entries below $m$, listed once and equal
+to the list of elements of some row, and that the elements of every row be strictly increasing and
+below $m$, with each operand part (the list of the elements a row takes from one operand) a single
+element or the list of elements of a later row. Here a row is a finite list of natural numbers read
+as labeled entries: the entry $e$ carries the element $\lfloor e/2 \rfloor$, from the first operand
+when $e$ is even and from the second when $e$ is odd. Let $S$ be the sum of the lengths of the
+members of $C$. Then some finite list $W$ of rows passes the certificate check for $(m, C, J)$, has
+at most $S$ rows, each of at most $2S$ entries, and has all its entries below $2m$.
+
+Source: derived here. -/
 theorem exists_ok {m J : ℕ} {C : List (List ℕ)} (hw : WellFormed (m, C, J))
     (hf : EnsembleComputationFeasible (m, C, J)) :
     ∃ W : List (List ℕ), ok m J C W = true ∧ W.length ≤ (C.map List.length).sum ∧
