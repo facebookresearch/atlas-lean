@@ -24,3 +24,4 @@ Non-asymptotic tail and moment bounds: Hoeffding, Azuma, McDiarmid, Kim–Vu, Ta
 - [Tail Bounds for Adaptive Discrete Processes](adaptive-martingale-tail-bounds/README.md)
 - [Tail bounds for heterogeneous Bernoulli products](tail-bounds-for-heterogeneous-bernoulli-products/README.md)
 - [Boolean cube moment bounds](boolean-cube-moment-bounds/README.md)
+- [Dynamical and Gibbs-field Gaussian concentration](dynamical-and-gibbs-concentration/README.md)
