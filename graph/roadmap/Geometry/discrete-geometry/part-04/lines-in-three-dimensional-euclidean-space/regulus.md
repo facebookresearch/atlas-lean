@@ -8,9 +8,7 @@ Source: L. Guth and N. H. Katz, *On the Erdős distinct distance problem in the 
 Guth and Katz describe the union; here we take its closure in $\mathbb R^3$ so that the set is the
 whole quadric.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Lines in $\mathbb R^3$](is-line.md)
 

@@ -19,10 +19,10 @@ namespace WantedExt.Geometry.RegulusWanted
 
 open MathlibExt.Geometry.LinesInEuclideanThreeSpaceShared
 
-/-- A regulus determined by three pairwise skew lines `l₁`, `l₂`, `l₃` in `ℝ³` is the set
-`R = closure {x | ∃ l, IsLine l ∧ x ∈ l ∧ l meets l₁ ∧ l meets l₂ ∧ l meets l₃}`.
-Each given affine subspace is a line, and pairwise skew means disjoint and nonparallel.
-Meeting means having nonempty intersection, and closure is taken in the Euclidean topology.
+/-- **Regulus.** For three pairwise skew lines $\ell_1, \ell_2, \ell_3$ in $\mathbb{R}^3$, the regulus
+they determine is the closure of the union of all lines that meet each of $\ell_1$, $\ell_2$ and
+$\ell_3$. Pairwise skew means disjoint and nonparallel, meeting means having nonempty
+intersection, and the closure is taken in the Euclidean topology.
 
 Source: L. Guth and N. H. Katz, *On the Erdős distinct distance problem in the plane*,
 §1, pp. 2–3, https://arxiv.org/pdf/1011.4105v3#page=2. -/
