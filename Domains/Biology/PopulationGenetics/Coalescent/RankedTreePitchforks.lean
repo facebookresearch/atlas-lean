@@ -60,7 +60,7 @@ theorem markedKey_eq_iff {m : ℕ} (a b : RankedHistory (m + 1)) :
     markedKey a = markedKey b ↔ a.rankedTreeShape = b.rankedTreeShape := by
   constructor
   · intro h
-    exact (RankedHistory.rankedTreeShape_eq_iff a b).2
+    exact Quotient.sound
       ((RankedHistory.fMatrix_eq_fMatrix_iff a b).1 (congrArg Prod.fst h))
   · intro h
     exact Prod.ext (congrArg RankedTreeShape.fMatrix h) (Prod.ext
