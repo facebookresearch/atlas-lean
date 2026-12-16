@@ -898,7 +898,7 @@ private theorem dhj_density_eq_average_sections {α ι κ : Type*}
   exact mul_comm _ _
 
 private theorem dhj_density_eq_expect_sections {α ι κ : Type*}
-    [Fintype α] [Nonempty α] [Fintype ι] [Fintype κ]
+    [Fintype α] [Fintype ι] [Fintype κ]
     [Fintype (ι → α)] [Fintype (κ → α)] [Fintype (ι ⊕ κ → α)]
     (A : Finset (ι ⊕ κ → α)) :
     dhjDensity A = Finset.expect Finset.univ fun x : ι → α => dhjDensity (dhjSection A x) := by
@@ -3406,7 +3406,7 @@ private theorem dhj_middleSection_map {X : Type*} [Fintype X] {Q t : ℕ}
     exact e.apply_symm_apply (b, z)
 
 private theorem dhj_density_eq_expect_middleSections {X : Type*}
-    [Fintype X] [Nonempty X] {Q t : ℕ} (h : t + 1 ≤ Q)
+    [Fintype X] {Q t : ℕ} (h : t + 1 ≤ Q)
     (R : Finset (Fin Q → X)) :
     dhjDensity R = Finset.expect Finset.univ fun
       b : (Fin t → X) × (Fin (Q - (t + 1)) → X) =>
@@ -4038,7 +4038,7 @@ private noncomputable def dhjTileGain (k d : ℕ) {J : Type*}
 
 private theorem dhj_tiling_iteration {k d Q : ℕ} {J : Type*}
     [Fintype J] [Fintype (J → Fin (k + 1))]
-    (i : Fin k) {β : ℝ} (hβ : 0 < β) (hβle : β ≤ 1)
+    (i : Fin k) {β : ℝ} (hβ : 0 < β)
     (hRestr : ∀ E : Finset (J → Fin (k + 1)), β ≤ dhjDensity E →
       ∃ V : Combinatorics.Subspace (Fin d) (Fin (k + 1)) J,
         ∀ x : Fin d → Fin k, V (Fin.castSucc ∘ x) ∈ E)
@@ -4182,7 +4182,7 @@ private theorem dhj_tiling_insensitive {k d : ℕ} {J : Type*}
   refine ⟨Q, hQpos, ?_⟩
   intro i D hD
   obtain ⟨C, R, hpart, hdis, htile, hstate⟩ :=
-    dhj_tiling_iteration i hβ hβle hRestr D hD Q le_rfl
+    dhj_tiling_iteration i hβ hRestr D hD Q le_rfl
   have hCsub : C ⊆ D := by
     intro x hx
     rw [← hpart]
