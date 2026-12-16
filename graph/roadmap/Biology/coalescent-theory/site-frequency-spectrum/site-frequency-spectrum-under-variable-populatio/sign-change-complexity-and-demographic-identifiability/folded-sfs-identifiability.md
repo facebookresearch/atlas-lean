@@ -10,16 +10,18 @@ When the ancestral state of each site is unknown, only the folded spectrum is ob
 
 - [Expected epoch lengths and first-coalescence means](epoch-lengths-first-coalescence-means.md)
 - [Sign-variation bound for Laplace transforms](../../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/sign-variation-bound-for-laplace-transforms.md)
+- [Truncated site frequency spectrum and its Polanski–Kimmel representation](../../expected-site-frequency-spectrum/truncated-site-frequency-spectrum/truncated-sfs-and-its-polanski-kimmel-representation.md)
 
 ## Expansion
 
 - The [folded spectrum](../../expected-site-frequency-spectrum/folded-count.md) and its expectation.
-- Prove that the constants $W_{b,m}$ of the [Polanski–Kimmel representation](../../expected-site-frequency-spectrum/truncated-site-frequency-spectrum/truncated-sfs-and-its-polanski-kimmel-representation.md) $\gamma_{n,b}=\sum_{m=2}^nW_{b,m}c_m$, where $\gamma_{n,b}$ is the expected total length of branches subtending $b$ leaves and $c_m=E[T_{m,m}]$, satisfy $W_{n-b,m}=(-1)^mW_{b,m}$ for $1\le b\le n-1$ and $2\le m\le n$ (Bhaskar and Song, 2014, Lemma 13, pp. 2486–2487).
-- Prove that the kernel of the $\lfloor n/2\rfloor\times(n-1)$ matrix $Y=ZW$, where $Z_{d,j}=1$ if $j\in\{d,n-d\}$ and $Z_{d,j}=0$ otherwise, is spanned by the unit vectors $e_m$ with $m$ odd and $3\le m\le n$ (Bhaskar and Song, 2014, proof of Theorem 12, p. 2488).
-- Prove that two models in $M_K(F)$ with the same expected folded spectrum have the same first-coalescence mean $c_m$ for every even $m$ with $2\le m\le n$ (Bhaskar and Song, 2014, proof of Theorem 12, p. 2488).
-- Prove that if $\lceil(n-1)/2\rceil>(2K-2)+(2K-1)S(F)$, then two distinct models in $M_K(F)$ do not have the same first-coalescence means $c_m$ for all even $m$ (stated without proof in Bhaskar and Song, 2014, proof of Theorem 12, p. 2489).
+- Prove that the constants $W_{b,m}$ of the [Polanski–Kimmel representation](../../expected-site-frequency-spectrum/truncated-site-frequency-spectrum/truncated-sfs-and-its-polanski-kimmel-representation.md) $\gamma_{n,b}=\sum_{m=2}^nW_{b,m}c_m$, where $\gamma_{n,b}$ is the expected total length of branches subtending $b$ leaves and $c_m=E[T_{m,m}]$, satisfy $W_{n-b,m}=(-1)^mW_{b,m}$ for $1\le b\le n-1$ and $2\le m\le n$ (Bhaskar and Song, 2014, arXiv:1309.5056v3, Lemma 13, pp. 2486–2487).
+- Prove that the kernel of the $\lfloor n/2\rfloor\times(n-1)$ matrix $Y=ZW$, where $Z_{d,j}=1$ if $j\in\{d,n-d\}$ and $Z_{d,j}=0$ otherwise, is spanned by the unit vectors $e_m$ with $m$ odd and $3\le m\le n$ (Bhaskar and Song, 2014, arXiv:1309.5056v3, proof of Theorem 12, p. 2488).
+- Prove that two models in $M_K(F)$ with the same vector $Z\gamma$, where $\gamma=(\gamma_{n,1},\ldots,\gamma_{n,n-1})$, have the same first-coalescence mean $c_m$ for every even $m$ with $2\le m\le n$ (Bhaskar and Song, 2014, arXiv:1309.5056v3, proof of Theorem 12, p. 2488).
+- Prove that if $\lceil(n-1)/2\rceil>(2K-2)+(2K-1)S(F)$, then two distinct models in $M_K(F)$ do not have the same first-coalescence means $c_m$ for all even $m$ (stated without proof in Bhaskar and Song, 2014, arXiv:1309.5056v3, proof of Theorem 12, p. 2489).
 - Whether the folded bound is tight, as a separate question.
 
 ## Sources
 
 - A. Bhaskar and Y. S. Song, Descartes' rule of signs and the identifiability of population demographic models from genomic variation data, Ann. Statist. 42 (2014), 2469–2493, Definitions 1–4, equation (5), Lemma 10, Theorem 12 and Lemma 13. <https://arxiv.org/abs/1309.5056>
+- arXiv:1309.5056v3 (2014), read; published as A. Bhaskar and Y. S. Song, Ann. Statist. 42 (2014), 2469–2493.
