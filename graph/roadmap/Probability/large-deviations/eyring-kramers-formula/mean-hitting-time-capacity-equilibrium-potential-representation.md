@@ -12,8 +12,8 @@ Let $A, D$ be regular with $(A \cup D)^c \subset \mathrm{dom}(F)$, let $X$ be th
 
 ## Expansion
 
-- Prove that for $\lambda$ with finite right side, the equilibrium potential equals the Laplace transform $E_x[e^{\lambda \tau_A} 1_{\tau_A < \tau_D}]$ on $(A \cup D)^c$ (used without proof in Bovier, Eckhoff, Gayrard and Klein, 2004, Section 2, citing BluGet, Doo and Szni).
-- Prove that the Dirichlet Green function inverts the generator on regular domains with Dirichlet boundary conditions (used without proof in Bovier, Eckhoff, Gayrard and Klein, 2004, Section 2, citing BluGet, Doo and Szni).
+- Prove that for $\lambda$ with finite right side, the equilibrium potential equals the Laplace transform $E_x[e^{\lambda \tau_A} 1_{\tau_A < \tau_D}]$ on $(A \cup D)^c$ (used without proof in Bovier, Eckhoff, Gayrard and Klein, 2004, Section 2, citing R. M. Blumenthal and R. K. Getoor, *Markov Processes and Potential Theory*; J. L. Doob, *Classical Potential Theory and its Probabilistic Counterpart*; and A.-S. Sznitman, *Brownian Motion, Obstacles and Random Media*).
+- Prove that the Dirichlet Green function inverts the generator on regular domains with Dirichlet boundary conditions (used without proof in Bovier, Eckhoff, Gayrard and Klein, 2004, Section 2, citing R. M. Blumenthal and R. K. Getoor, *Markov Processes and Potential Theory*; J. L. Doob, *Classical Potential Theory and its Probabilistic Counterpart*; and A.-S. Sznitman, *Brownian Motion, Obstacles and Random Media*).
 
 ## Sources
 

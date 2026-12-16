@@ -24,11 +24,12 @@ The proof rests on the sharp capacity estimate of Theorem 3.1 and the representa
 
 ## Expansion
 
-- Prove that the a priori regularity estimate for mean hitting times of Proposition 4.3 holds (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 4, Proposition 4.3).
-- Prove that the a priori regularity estimate for mean hitting times of Proposition 4.7 holds (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 4, Proposition 4.7).
-- Prove that the a priori regularity estimate for mean hitting times of Corollary 4.8 holds (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 4, Corollary 4.8).
-- Prove that the reduction of the mean exit time of Theorem 6.2 holds (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 6, Theorem 6.2).
-- Prove that Theorem 3.2 follows from the sharp capacity estimates and the a priori regularity bounds (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 6).
+- Prove that for disjoint closed sets $A$ and $D$ with regular complements, a point $x\notin A\cup D$ at distance more than $c$ from $A\cup D$, and $\rho\le c$, the equilibrium potential satisfies $h_{A,D}(x)\le C\,\mathrm{cap}_{B_\rho(x)}(A)/\mathrm{cap}_{B_\rho(x)}(D)$ with $C$ depending only on $c$ and $\|\nabla F(x)\|_\infty$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 4, Proposition 4.3).
+- Prove that for a closed set $D$, a point $x\notin D$, a point $z^*$ at which the infimum over continuous paths from $x$ to $D$ of the maximum of $F$ is attained, and $\rho\le c/\|\nabla F(z^*)\|_\infty$, the capacity satisfies $\mathrm{cap}_{B_\rho(x)}(D)\ge C(\|\nabla F(z^*)\|_\infty+\sqrt\varepsilon)\,\rho^{d-1}e^{-F(z^*)/\varepsilon}$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 4, Proposition 4.7).
+- Prove that under the same assumptions $\mathrm{cap}_{B_\rho(x)}(D)\le C\rho^{d-2}e^{-F(z^*)/\varepsilon}$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 4, Proposition 4.7).
+- Prove that for closed sets $A$ and $D$ whose saddle point lies outside $A\cup D$, and $x\notin A\cup D$ that is not itself the saddle point between $x$ and $D$, the equilibrium potential satisfies $h_{A,D}(x)\le C\varepsilon^{-1/2}e^{-[F(z^*(x,A))-F(z^*(x,D))]/\varepsilon}$, where $F(z^*(x,B))$ denotes the height of the saddle between $x$ and $B$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 4, Corollary 4.8).
+- Prove that, under the separation conditions on the other minima in Theorem 6.2, the mean hitting time of a union $S_k$ of balls of radius at least $\varepsilon$ around minima, started from another minimum $x_j$, equals a sum of local Laplace masses $(2\pi\varepsilon)^{d/2}e^{-F(x_i)/\varepsilon}/\sqrt{\det\nabla^2F(x_i)}$ over the minima $x_i$ with $F(z^*(x_i,S_k))>F(z^*(x_i,x_j))$, divided by $\mathrm{cap}_{B_\varepsilon(x_j)}(S_k)$, up to a factor tending to $1$ as $\varepsilon\to0$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 6, Theorem 6.2).
+- Prove that the mean hitting time formula of the statement follows from that hitting-time formula and the sharp asymptotics of capacities (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 6, proof of Theorem 3.2).
 - Prove that the mean hitting time formula holds for the general closed targets $D$ satisfying the conditions of Theorem 3.2 (Bovier, Eckhoff, Gayrard and Klein, 2004, Theorem 3.2).
 
 ## Sources
