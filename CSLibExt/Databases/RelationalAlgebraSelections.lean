@@ -28,8 +28,8 @@ difference, and a conjunctive selection becomes two successive selections.
 
 ## References
 
-* S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-  Exercise 5.4(c) and (e).
+* [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+  (Exercise 5.4(c) and (e))][abiteboul1995foundations].
 -/
 
 @[expose] public section
@@ -41,8 +41,9 @@ variable {N A D : Type*}
 /-- **Atomic selection conditions.** A selection condition is atomic when it is an equality
 $a = c$ of an attribute $a$ with a constant $c$ or an equality $a = b$ of two attributes.
 
-Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-Exercise 5.4(c), p. 98, which asks for compound selections to be simulated with atomic ones. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Exercise 5.4(c), p. 98)][abiteboul1995foundations], which asks for compound selections to be
+simulated with atomic ones. -/
 def Cond.IsAtom : Cond A D → Prop
   | .eqConst _ _ => True
   | .eqAttr _ _ => True
@@ -53,8 +54,8 @@ namespace Expr
 /-- **Queries with atomic selections.** A relational algebra query has atomic selections when
 the condition of each of its selections is atomic.
 
-Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-Exercise 5.4(c) and (e), p. 98. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Exercise 5.4(c) and (e), p. 98)][abiteboul1995foundations]. -/
 def AtomicSel : Expr N A D → Prop
   | .rel _ => True
   | .select c e => c.IsAtom ∧ e.AtomicSel
@@ -70,8 +71,8 @@ $\sigma_{\neg c}(e)$ becomes the difference $e - \sigma_c(e)$, and $\sigma_{c \l
 becomes $\sigma_c(\sigma_{c'}(e))$, with the inner selections rewritten in turn. The query $e$
 itself is not rewritten.
 
-Source: derived here, for Exercise 5.4(c) and (e) (p. 98) of S. Abiteboul, R. Hull and V. Vianu,
-*Foundations of Databases*, Addison-Wesley, 1995. -/
+Source: derived here, for [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*,
+Addison-Wesley, 1995 (Exercise 5.4(c) and (e), p. 98)][abiteboul1995foundations]. -/
 def selElim : Cond A D → Expr N A D → Expr N A D
   | .tt, e => e
   | .eqConst a d, e => .select (.eqConst a d) e
@@ -84,8 +85,8 @@ $\sigma_c(e)$, from the inside out, by the rewriting of one selection applied to
 where $e'$ is the rewriting of $e$; base relations are kept, and so are the other operators,
 applied to the rewritten operands.
 
-Source: derived here, for Exercise 5.4(c) and (e) (p. 98) of S. Abiteboul, R. Hull and V. Vianu,
-*Foundations of Databases*, Addison-Wesley, 1995. -/
+Source: derived here, for [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*,
+Addison-Wesley, 1995 (Exercise 5.4(c) and (e), p. 98)][abiteboul1995foundations]. -/
 def elimSel : Expr N A D → Expr N A D
   | .rel n => .rel n
   | .select c e => selElim c e.elimSel
@@ -111,8 +112,8 @@ theorem atomicSel_selElim :
 /-- **The rewritten query has atomic selections.** For every relational algebra query $e$, the
 query obtained from $e$ by rewriting every selection has atomic selections.
 
-Source: derived here, for Exercise 5.4(c) and (e) (p. 98) of S. Abiteboul, R. Hull and V. Vianu,
-*Foundations of Databases*, Addison-Wesley, 1995. -/
+Source: derived here, for [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*,
+Addison-Wesley, 1995 (Exercise 5.4(c) and (e), p. 98)][abiteboul1995foundations]. -/
 theorem atomicSel_elimSel : ∀ e : Expr N A D, e.elimSel.AtomicSel
   | .rel _ => trivial
   | .select c e => atomicSel_selElim c _ (atomicSel_elimSel e)
@@ -217,9 +218,9 @@ condition, atomic equalities, $\neg$ and $\land$. Then the query obtained from $
 every selection is equivalent to $e$: it is well-formed with schema $S$, and it has the same
 value as $e$ on every database conforming to $\mathrm{sch}$.
 
-Source: derived here, for conditions without disjunction and with selection and difference
-only; compare S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley,
-1995, Exercise 5.4(c) and (e), p. 98. -/
+Source: derived here, for conditions without disjunction and with selection and difference only;
+compare [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Exercise 5.4(c) and (e), p. 98)][abiteboul1995foundations]. -/
 theorem equiv_elimSel [DecidableEq D] [Fintype A] [DecidableEq A] {sch : N → Finset A}
     {e : Expr N A D} {S : Finset A} (he : e.schema sch = some S) : Expr.Equiv sch e e.elimSel :=
   ⟨S, he, (schema_elimSel sch e).trans he, fun db _ => (eval_elimSel db e).symm⟩
