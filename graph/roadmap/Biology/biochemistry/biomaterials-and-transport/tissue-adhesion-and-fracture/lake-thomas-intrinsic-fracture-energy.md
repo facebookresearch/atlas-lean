@@ -22,7 +22,11 @@ None.
 
 ## Expansion
 
-Needed: the Lake–Thomas expression of $U_f$ as the number of segments per strand times a per-segment rupture work (with the assumption that all segments of a bridging strand are loaded near rupture), its molecular adjustment (Wang et al.), the dependence of $m$ on strand length and polymer density for a stated topology (for monodisperse Gaussian strands at fixed polymer density $m$ decreases with strand length), and the geometric argument for $C^{2/3}$ under isotropic swelling of a fixed topology.
+- Prove that for a network with $\nu$ elastically active strands per unit volume and mean undeformed end-to-end distance $R_0$, the number of strands crossing unit area of a plane is $\nu R_0/2$ (used without proof in Wang et al., 2019, Eq. (1), citing G. J. Lake and A. G. Thomas, *The strength of highly elastic materials*, 1967).
+- Prove that for monodisperse Gaussian strands of $N$ repeat units at fixed polymer density, $\nu R_0/2$ decreases as $N$ grows (not covered in Zhao, 2014, Section 2.2).
+- Prove that in the Lake–Thomas model the work to rupture one bridging strand is $U_f = nU$, with $n$ the number of repeat units along the strand and $U$ the energy stored in each repeat unit when the strand ruptures, every repeat unit of a bridging strand being loaded near rupture when it breaks (used without proof in Wang et al., 2019, Eq. (1), citing G. J. Lake and A. G. Thomas, *The strength of highly elastic materials*, 1967).
+- Prove that if the contour length of a strand grows with tension $f$ as $L = L_0(1 + f/f_s)$, the enthalpic energy stored per repeat unit of length $l$ at the breaking force $f_{break}$ is $f_{break}^2\,l/(2f_s)$ (stated without proof in Wang et al., 2019, Eq. (3)).
+- Prove that isotropic swelling of a fixed dry network to polymer volume fraction $C$ keeps the number of strands crossing each material surface and multiplies the area of that surface by $C^{-2/3}$ (used without proof in Zhao, 2014, Section 2.2, Eq. (4)).
 
 ## Sources
 
