@@ -25,7 +25,14 @@ In a preferred model refuting the queried instance, $C$ holds everywhere, so the
 
 ## Expansion
 
-Isolate the proof step comparing valuations of concept names on the same frame, with disjoint input signatures and the names used only by the query treated as varying as in the construction.
+- Prove that if $\mathcal I$ is a model of $\mathrm{Circ}_{CP}(\varnothing,\mathcal A)$ with $a^{\mathcal I} \in ((\forall u.C) \sqcap \neg D)^{\mathcal I}$, then $B^{\mathcal I} = \Delta^{\mathcal I}$ for every $B \in M$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
+- Prove that for such $\mathcal I$, every [interpretation](../../../alc-description-logic/interpretation.md) $\mathcal J$ based on the same frame with $B^{\mathcal J} = \Delta^{\mathcal I}$ for all $B \in M$ satisfies $C^{\mathcal J} = \Delta^{\mathcal I}$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
+- Prove that for such $\mathcal I$, every interpretation $\mathcal J$ based on the same frame with $B^{\mathcal J} \ne \Delta^{\mathcal I}$ for some $B \in M$ satisfies $\mathcal J <_{CP} \mathcal I$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
+- Prove that such an interpretation $\mathcal J$ also satisfies $C^{\mathcal J} = \Delta^{\mathcal I}$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
+- Prove that the frame on which such an $\mathcal I$ is based validates $C$ and does not validate $D$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
+- Prove that if a frame $\mathfrak F$ validates $C$ but not $D$, then some interpretation $\mathcal I$ based on $\mathfrak F$ has $a^{\mathcal I} \in (\neg D)^{\mathcal I}$ and $B^{\mathcal I} = \Delta^{\mathcal I}$ for every $B \in M$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
+- Prove that such an interpretation $\mathcal I$ is a model of $\mathcal A$ with $a^{\mathcal I} \in ((\forall u.C) \sqcap \neg D)^{\mathcal I}$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
+- Prove that no interpretation $\mathcal I' <_{CP} \mathcal I$ is a model of $\mathcal A$ (Bonatti, Lutz and Wolter, 2009, proof of Lemma 21).
 
 ## Sources
 
