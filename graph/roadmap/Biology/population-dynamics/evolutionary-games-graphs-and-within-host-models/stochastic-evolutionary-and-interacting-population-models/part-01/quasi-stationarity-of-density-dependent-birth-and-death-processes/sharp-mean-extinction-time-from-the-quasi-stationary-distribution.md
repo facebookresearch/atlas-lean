@@ -10,11 +10,11 @@ $$H(x) = \int_{x_*}^{x} \log\frac{\tilde\mu(s)}{\tilde\lambda(s)}\,ds$$
 
 be three times differentiable with $\sup_x (1+x^2)|H'''(x)| < \infty$. The logistic process $\tilde\lambda \equiv \lambda$, $\tilde\mu(x) = \mu + \kappa x$ (with $\lambda > \mu > 0$ and $\kappa > 0$) is the basic example.
 
-**Theorem.** The process has a unique quasi-stationary distribution $\nu^K$, given by $\nu_n = \pi_n\varphi_n/\langle\varphi,\mathbf 1\rangle_\pi$ with $\pi_n = \lambda_1\cdots\lambda_{n-1}/(\mu_1\cdots\mu_n)$ and $\varphi$ the positive principal eigenvector of the generator on $\ell^2(\pi)$. The principal eigenvalue $-\rho_0(K)$ and the mean extinction time from $\nu^K$ satisfy, for all $K > 1$,
+**Theorem.** The process has a unique quasi-stationary distribution $\nu^K$, given by $\nu_n = \pi_n\varphi_n/\langle\varphi,\mathbf 1\rangle_\pi$ with $\pi_n = \lambda_1\cdots\lambda_{n-1}/(\mu_1\cdots\mu_n)$ and $\varphi$ the positive principal eigenvector of the generator on $\ell^2(\pi)$. The principal eigenvalue $-\rho_0(K)$ and the mean extinction time from $\nu^K$ satisfy, for all sufficiently large $K$,
 
 $$\mathbb E_{\nu^K}[T_0] = \frac{1}{\rho_0(K)} = \frac{\sqrt{2\pi}}{\Bigl(\sqrt{\tfrac{\lambda_1}{\mu_1}} - \sqrt{\tfrac{\mu_1}{\lambda_1}}\Bigr)\sqrt{K H''(x_*)}\; x_*\,\tilde\lambda(x_*)}\; \exp\!\Bigl(K\!\int_0^{x_*}\!\log\frac{\tilde\lambda(x)}{\tilde\mu(x)}\,dx\Bigr)\Bigl(1 + O\bigl(\tfrac{(\log K)^3}{\sqrt K}\bigr)\Bigr).$$
 
-Moreover the spectral gap satisfies $\rho_1(K) - \rho_0(K) \ge d/\log K$ for a constant $d > 0$, and, setting $c = \int_0^{x_*}\log(\tilde\lambda(x)/\tilde\mu(x))\,dx > 0$, $n_*(K) = \lfloor x_* K\rfloor$, $u^0_n = 1 + \sum_{j=1}^{n-1} 1/(\lambda_j\pi_j)$, and $\alpha_n(K) = u^0_n / u^0_{n_*(K)}$ for $1 \le n \le n_*(K)$ with $\alpha_n(K) = 1$ for $n \ge n_*(K)$, there exist constants $a, c_1, C > 0$ such that for all $K > 1$, $n \ge 1$, and $t \ge 0$
+Moreover the spectral gap satisfies $\rho_1(K) - \rho_0(K) \ge d/\log K$ for a constant $d > 0$ and all sufficiently large $K$, and, setting $c = \int_0^{x_*}\log(\tilde\lambda(x)/\tilde\mu(x))\,dx > 0$, $n_*(K) = \lfloor x_* K\rfloor$, $u^0_n = 1 + \sum_{j=1}^{n-1} 1/(\lambda_j\pi_j)$, and $\alpha_n(K) = u^0_n / u^0_{n_*(K)}$ for $1 \le n \le n_*(K)$ with $\alpha_n(K) = 1$ for $n \ge n_*(K)$, there exist constants $a, c_1, C > 0$ such that for all $K > 1$, $n \ge 1$, and $t \ge 0$
 
 $$d_{\mathrm{TV}}\bigl(\mathbb P_n(X^K_t \in \cdot),\ \alpha_n(K)\,\nu^K + (1 - \alpha_n(K))\,\delta_0\bigr) \le C\Bigl(K^{3/2}\log K\, e^{-cK} + (1 - e^{-\rho_0 t}) + K e^{-a t/4} + K^{3/4} e^{c_1 K} e^{-\rho_1 t/2}\Bigr),$$
 
