@@ -8,7 +8,7 @@ $$
 \int_{S_r}\mathbf{B}\cdot\hat{\mathbf{r}}\,dS=0,\qquad{r_1}<r<r_2.
 $$
 
-This integral is independent of $r$ by the divergence theorem, and it vanishes automatically when $r_1=0$. Let $\mathcal{L}^2=-r^2\nabla_H^2$ be the angular Laplacian operator, with eigenvalues $l(l+1)$ on spherical harmonics of degree $l$. Then there exist $P,T\in{C^\infty}(V)$ with the following properties:
+Let $\mathcal{L}^2=-r^2\nabla_H^2$ be the angular Laplacian operator, with eigenvalues $l(l+1)$ on spherical harmonics of degree $l$. Then there exist $P,T\in{C^\infty}(V)$ with the following properties:
 
 $$
 \mathbf{B}=\nabla\times\nabla\times(P\mathbf{x})+\nabla\times(T\mathbf{x}),\qquad\int_{S_r}P\,dS=\int_{S_r}T\,dS=0\quad\text{for each }r.
@@ -32,7 +32,7 @@ None.
 
 ## Sources
 
-- Mie, G. (1908). Beiträge zur Optik trüber Medien, speziell kolloidaler Metallösungen. *Annalen der Physik*.
-- Elsasser, W. M. (1946). Induction effects in terrestrial magnetism. Part I. Theory. *Physical Review* 69.
-- Backus, G. (1986). Poloidal and toroidal fields in geomagnetic field modeling. *Reviews of Geophysics*, pp. 75-109, [DOI:10.1029/rg024i001p00075](https://doi.org/10.1029/rg024i001p00075).
-- Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*. Cambridge University Press.
+- Mie, G. (1908). Beiträge zur Optik trüber Medien, speziell kolloidaler Metallösungen. *Annalen der Physik* 330(3), pp. 377-445, [DOI:10.1002/andp.19083300302](https://doi.org/10.1002/andp.19083300302), credited for the representation through Backus, Parker and Constable (1996), Ch. 5, §5.2 (not read; unverified).
+- Elsasser, W. M. (1946). Induction effects in terrestrial magnetism. Part I. Theory. *Physical Review* 69(3-4), pp. 106-116, [DOI:10.1103/physrev.69.106](https://doi.org/10.1103/physrev.69.106) (not read; unverified).
+- Backus, G. (1986). Poloidal and toroidal fields in geomagnetic field modeling. *Reviews of Geophysics* 24(1), pp. 75-109, [DOI:10.1029/rg024i001p00075](https://doi.org/10.1029/rg024i001p00075) (not read; unverified).
+- Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*, 1st edition. Cambridge University Press, Ch. 5, §5.2 "The Mie Representation of Vector Fields" (§5.2.1 "Solenoidal Vector Fields" and §5.2.2 "Poloidal and Toroidal Fields"), pp. 173-182 (not read; unverified).

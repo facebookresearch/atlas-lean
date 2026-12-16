@@ -27,5 +27,6 @@ Here $C_R$, $C_m$ and $C_\omega$ are positive constants that depend only on $\ma
 
 ## Sources
 
-- Busse, F. H. (1970). Thermal instabilities in rapidly rotating systems. *Journal of Fluid Mechanics* 44, pp. 441-460, [DOI:10.1017/s0022112070001921](https://doi.org/10.1017/s0022112070001921).
-- Jones, C. A., Soward, A. M. and Mussa, A. I. (2000). The onset of thermal convection in a rapidly rotating sphere. *Journal of Fluid Mechanics* 405, pp. 157-179, [DOI:10.1017/s0022112099007235](https://doi.org/10.1017/s0022112099007235).
+- Busse, F. H. (1970). Thermal instabilities in rapidly rotating systems. *Journal of Fluid Mechanics* 44(3), pp. 441-460, [DOI:10.1017/s0022112070001921](https://doi.org/10.1017/s0022112070001921) (not read; unverified).
+- Jones, C. A., Soward, A. M. and Mussa, A. I. (2000). The onset of thermal convection in a rapidly rotating sphere. *Journal of Fluid Mechanics* 405, pp. 157-179, [DOI:10.1017/s0022112099007235](https://doi.org/10.1017/s0022112099007235) (not read; unverified).
+- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*, 1st edition. Cambridge University Press, Ch. 13, §13.2 "Onset of thermal convection in a rotating spherical shell" (§13.2.1 "The Roberts–Busse localised asymptotic theory for small E" and §13.2.2 "The Soward–Jones global theory for the onset of spherical convection"), pp. 357-363, [DOI:10.1017/9781107588691](https://doi.org/10.1017/9781107588691) (not read; unverified).
