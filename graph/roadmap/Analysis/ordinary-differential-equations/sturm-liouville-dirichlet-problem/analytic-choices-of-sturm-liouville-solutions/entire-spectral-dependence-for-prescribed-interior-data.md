@@ -4,11 +4,13 @@ On $I=(a,b)$ take real coefficients $p^{-1},q,r\in L^1_{\rm loc}(I)$ with $p,r>0
 
 ## Depends on
 
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Entire functions](../../../complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md)
 - [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): apply absolute continuity on each compact subinterval, not up to an arbitrary singular endpoint.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
 
 ## Proof depends on
 
+- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the integral equation for the initial data.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): integrate the system for $Y=(u,u^{[1]})$, whose derivative has components $p^{-1}u^{[1]}$ and $(q-zr)u-rg$. This gives $Y=w+K_zY$ with $w=(\alpha,\beta-\int_c^x rg)$ and $K_zY$ the oriented integral of the coefficient matrix times $Y$.
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): on a compact spatial interval and a compact set of parameters, dominate the matrix norm by one integrable function. If its integral is $M$, ordered iteration gives $\|K_z^n\|\le M^n/n!$ by integration over the ordered simplex. The series $\sum K_z^nw$ converges uniformly and solves the equation; applying the bound to a difference $Y=K_z^nY$ gives uniqueness. Reverse the integration orientation to the left of $c$.
 - [Locally uniform limits of holomorphic functions are holomorphic](../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md): the coefficient matrix is affine in the parameter. Each partial sum at fixed position is polynomial in that parameter, and the convergence is uniform on its compact sets.
