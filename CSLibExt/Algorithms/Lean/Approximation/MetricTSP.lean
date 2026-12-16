@@ -331,9 +331,6 @@ is at most that of every such tree. Let $H = (x_0, \dots, x_k)$ be a tour of $V$
 a permutation of $V$. Then the weight of $T$ is at most the cost
 $\sum_{i=1}^{k} d(x_{i-1}, x_i) + d(x_k, x_0)$ of the closed tour $H$.
 
-Removing the closing edge from $x_k$ to $x_0$ leaves the path $x_0, x_1, \dots, x_k$, which is a
-spanning tree of $V$ with root $x_0$.
-
 Williamson and Shmoys take symmetric costs that are nonnegative and zero from each city to itself,
 and their proof assumes at least two cities. Here $d$ need only be nonnegative and may take values
 in any such monoid, and $V$ may have a single vertex; this generality is derived here.

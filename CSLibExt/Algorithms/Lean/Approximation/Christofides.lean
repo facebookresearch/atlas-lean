@@ -74,7 +74,9 @@ theorem IsMinSpanning.nodup {α : Type*} {R : Type*} [AddCommMonoid R] [LinearOr
 form, the list of the edges of $F$ below $p$, as unordered pairs of vertices, is defined by
 recursion on $F$: the empty forest has no edges, and the forest with first root $v$, children
 forest $C$ and sibling forest $S$ has the edge $\{p, v\}$, followed by the edges of $C$ below $v$,
-followed by the edges of $S$ below $p$. -/
+followed by the edges of $S$ below $p$.
+
+Source: derived here. -/
 def Forest.edges {α : Type*} (p : α) : Forest α → List (Sym2 α)
   | .nil => []
   | .cons v ch sib => s(p, v) :: (ch.edges v ++ sib.edges p)
@@ -153,7 +155,9 @@ end Forest
 that $r$ followed by the vertices of $F$ in preorder has no repeated entries, and let
 $e_0, \dots, e_{m-1}$ be the edges of $F$ below $r$. The tree with root $r$ and subtree forest $F$
 is the edge-indexed multigraph with vertex type $\alpha$ and edges $0, \dots, m - 1$, the edge $i$
-having endpoints $e_i$. -/
+having endpoints $e_i$.
+
+Source: derived here. -/
 def treeMultigraph {α : Type*} (r : α) (F : Forest α) (h : (r :: F.preorder).Nodup) :
     EdgeIndexedMultigraph α (Fin (F.edges r).length) where
   ends i := (F.edges r).get i
@@ -228,7 +232,9 @@ theorem PerfectMatchingOn.pair_ne_diag {α : Type*} [DecidableEq α] {O : Finset
 /-- **A perfect matching as an edge-indexed multigraph.** Let $M$ be a perfect matching on a
 finite set $O$ of vertices, with set of first entries $A \subseteq O$ and bijection
 $\mu \colon A \to O \setminus A$. Its multigraph is the edge-indexed multigraph with vertex type
-$\alpha$ and edge set $A$, the edge $a \in A$ having endpoints $\{a, \mu(a)\}$. -/
+$\alpha$ and edge set $A$, the edge $a \in A$ having endpoints $\{a, \mu(a)\}$.
+
+Source: derived here. -/
 def PerfectMatchingOn.toMultigraph {α : Type*} [DecidableEq α] {O : Finset α}
     (M : PerfectMatchingOn O) : EdgeIndexedMultigraph α M.firsts where
   ends a := s((a : α), (M.pairing a : α))
