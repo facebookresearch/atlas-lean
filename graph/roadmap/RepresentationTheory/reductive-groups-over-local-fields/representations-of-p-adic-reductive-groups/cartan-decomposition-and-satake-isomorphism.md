@@ -23,11 +23,11 @@ group containing $X_*(A)$ with the same rank.
 
 ## Expansion
 
-A good expansion has statement pages for the Cartan decomposition and for the Satake isomorphism, first for
-unramified groups and hyperspecial subgroups, then for special maximal compact and special maximal parahoric
-subgroups, each citing the sources below with locators. The unramified Satake parameters of an unramified
-representation are read off from the character of $\mathbb{C}[X_*(A)]^W$ by which $\mathcal{H}_{\tilde K}$ acts on its
-$\tilde K$-fixed line.
+- Prove that for $\mathbf{G}$ unramified, $\tilde K \backslash G(F)/\tilde K \cong W(\mathbf{G},A) \backslash X_*(A)$ (stated without proof in Haines and Rostami, 2010, Introduction, citing Cartier).
+- Prove that for $\mathbf{G}$ unramified, $\mathcal{H}_{\tilde K} \cong \mathbb{C}[X_*(A)]^W$ as $\mathbb{C}$-algebras (stated without proof in Haines and Rostami, 2010, Introduction, citing Cartier).
+- Prove that for $\mathbf{G}$ arbitrary connected reductive, $\tilde K \backslash G(F)/\tilde K \cong W(\mathbf{G},A) \backslash \tilde\Lambda_M$ (stated without proof in Haines and Rostami, 2010, Introduction, citing Cartier).
+- Prove that for $\mathbf{G}$ arbitrary connected reductive, $\mathcal{H}_{\tilde K} \cong \mathbb{C}[\tilde\Lambda_M]^W$ as $\mathbb{C}$-algebras (stated without proof in Haines and Rostami, 2010, Introduction, citing Cartier).
+- Prove that $K = \tilde K$ when $\mathbf{G}$ is unramified or semisimple and simply connected (stated without proof in Haines and Rostami, 2010, §11).
 
 ## Depends on
 
@@ -36,6 +36,8 @@ $\tilde K$-fixed line.
 - [Linear algebraic groups over local fields and their groups of rational points](../linear-algebraic-groups-over-local-fields.md), for the setting
 - [Hecke-algebra corners of smooth representations and independence of their characters](hecke-algebra-corners-and-character-independence.md), for the algebra of bi-invariant locally constant compactly supported functions under convolution, with its normalized idempotent
 - [Haar measure](../../../MeasureTheory/haar-measure/is-haar-measure.md), for the Haar measure of $G(F)$ normalized by the volume of $\tilde K$
+- [Parahoric quotient Lambda_M of a Levi subgroup](parahoric-quotient-lambda-m-of-a-levi-subgroup.md)
+- [Satake transform for special maximal parahoric subgroups](satake-transform-for-special-maximal-parahoric-subgroups.md)
 
 ## Proof depends on
 
@@ -43,6 +45,8 @@ $\tilde K$-fixed line.
   group
 - [Parabolic subgroups, Bruhat–Tits buildings and Moy–Prasad filtrations](parabolic-subgroups-buildings-and-moy-prasad-filtrations.md), for minimal parabolic
   subgroups and their modulus characters, used in the Satake transform
+- [Cartan decomposition for special maximal parahoric subgroups](cartan-decomposition-for-special-maximal-parahoric-subgroups.md)
+- [Satake isomorphism for special maximal parahoric subgroups](satake-isomorphism-for-special-maximal-parahoric-subgroups.md)
 
 ## Sources
 
