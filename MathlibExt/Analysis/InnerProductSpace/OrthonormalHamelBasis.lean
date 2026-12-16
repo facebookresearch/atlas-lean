@@ -36,7 +36,8 @@ local notation "⟪" x ", " y "⟫" => inner 𝕜 x y
 infinite-dimensional Hilbert space over $\mathbb R$ or $\mathbb C$. Then no basis of $V$ in the
 sense of linear algebra is an orthonormal family.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Exercise 9 in Section 8C of Sheldon Axler, *Measure, Integration & Real Analysis*,
+GTM 282, 2020 edition, p. 251 (not read; unverified). The proof is derived here. -/
 theorem not_orthonormal_basis [CompleteSpace V] (hV : ¬ FiniteDimensional 𝕜 V)
     (b : Module.Basis ι 𝕜 V) : ¬ Orthonormal 𝕜 b := by
   classical
@@ -84,7 +85,8 @@ a Hilbert space $V$ over $\mathbb R$ or $\mathbb C$ such that
 $\|f\|^2=\sum_{k\in\Gamma}|\langle f,e_k\rangle|^2$ for every $f\in V$. Then $(e_k)$ is an
 orthonormal basis of $V$: there is a Hilbert basis of $V$ whose vectors are the $e_k$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Exercise 12 in Section 8C of Sheldon Axler, *Measure, Integration & Real Analysis*,
+GTM 282, 2020 edition, p. 252 (not read; unverified). The proof is derived here. -/
 theorem exists_hilbertBasis_of_parseval [CompleteSpace V] {e : ι → V} (he : Orthonormal 𝕜 e)
     (hpar : ∀ f : V, ‖f‖ ^ 2 = ∑' k, ‖⟪f, e k⟫‖ ^ 2) :
     ∃ b : HilbertBasis ι 𝕜 V, ⇑b = e := by
