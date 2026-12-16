@@ -10,6 +10,7 @@ $$
 
 ## Depends on
 
+- [Spectral form domain and quadratic form of a self-adjoint operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectral-form-domain-of-a-self-adjoint-operator.md)
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
@@ -26,7 +27,7 @@ $$
 
 ## Expansion
 
-Attach the closed semibounded form representation (Teschl, Theorem 2.14) and the form domain of the associated self-adjoint operator, including the shift to a nonnegative form. Attach the bounded-case equivalence of the shifted and ambient vector norms and the identification of their completions (§2.3, p. 82), the Hellinger–Toeplitz theorem (§2.2, Theorem 2.10, p. 76), and the polarization and parallelogram identities (§0.3, Problem 0.22, p. 25).
+Attach Theorem 2.14, p. 81, and the identification of the spectral form domain with the operator-domain completion in the shifted form norm (pp. 80, 109). Attach the bounded-case equivalence of the shifted and ambient vector norms and the identification of their completions (§2.3, p. 82), the Hellinger–Toeplitz theorem (§2.2, Theorem 2.10, p. 76), and the polarization and parallelogram identities (§0.3, Problem 0.22, p. 25).
 
 ## Related topics
 

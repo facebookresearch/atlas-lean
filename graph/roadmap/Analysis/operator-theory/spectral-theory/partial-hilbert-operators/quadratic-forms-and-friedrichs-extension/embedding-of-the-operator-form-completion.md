@@ -18,12 +18,13 @@ $$
 
 ## Proof depends on
 
+- [Cauchy sequences under norm domination](../../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/cauchy-sequences-under-norm-domination.md)
 - [A densely defined operator is symmetric exactly when its quadratic form is real](../../../symmetric-and-closed-unbounded-operators/symmetric-iff-real-quadratic-form.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Expansion
 
-Attach preservation of Cauchy sequences on passing to a weaker norm (§0.3, Lemma 0.24, p. 24), and boundedness of a Cauchy sequence (§0.1, p. 11), used on p. 77.
+Attach boundedness of a Cauchy sequence in its original norm (§0.1, p. 11).
 
 ## Related topics
 
