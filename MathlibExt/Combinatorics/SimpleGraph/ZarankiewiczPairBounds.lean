@@ -81,8 +81,9 @@ $2ke\le 2t\binom m2+nk(k+1)$. Equality holds exactly when each row pair occurs $
 and every column has size $k$ or $k+1$.
 
 Source: G. Chen, D. Horsley and A. Mammoliti, *Exact values for some unbalanced Zarankiewicz
-numbers*, [§1, pp. 1–2](https://arxiv.org/pdf/2202.05507#page=2), for Roman's bound
-$A_t^k$ with positive parameters. The equality test for an individual matrix and the
+numbers*, [§1, pp. 1–2](https://arxiv.org/pdf/2202.05507v2#page=2), for Roman's bound
+$A_t^k$ with positive parameters, and [§2, p. 5](https://arxiv.org/pdf/2202.05507v2#page=5), for
+its translation into pair coverage. The equality test for an individual matrix and the
 zero-parameter cases are not stated there and are proved here. -/
 public theorem roman_pair_bound (B : L → Finset P) {t k : ℕ}
     (cap : ∀ s : Finset P, s.card = 2 → #{j | s ⊆ B j} ≤ t) :
@@ -230,7 +231,7 @@ graph with $m$ and $n$ vertices on its two sides and no copy of $K_{2,t+1}$ has 
 $((k+1)n)/2 + (t/k)\binom m2$ edges. The bound is written without denominators.
 
 Source: G. Chen, D. Horsley and A. Mammoliti, *Exact values for some unbalanced Zarankiewicz
-numbers*, [§1, pp. 1–2](https://arxiv.org/pdf/2202.05507#page=2), for Roman's bound with
+numbers*, [§1, pp. 1–2](https://arxiv.org/pdf/2202.05507v2#page=2), for Roman's bound with
 positive parameters and a specified orientation of the forbidden subgraph. Excluding both
 orientations, as in Mathlib, implies that hypothesis. The zero cases are not stated there
 and are proved here. -/
@@ -253,9 +254,9 @@ the subsets at any two distinct indices intersect in at most $t$ points, their t
 is a lower bound for $z(m,n;2,t+1)$ with either orientation of the forbidden subgraph.
 
 Source: G. Chen, D. Horsley and A. Mammoliti, *Exact values for some unbalanced Zarankiewicz
-numbers*, [§1, p. 1](https://arxiv.org/pdf/2202.05507#page=1), for the specified-side
-incidence formulation. The two-sided certificate for ordinary graph containment is not stated
-there and is proved here. -/
+numbers*, [§2, p. 5, the incidence-graph paragraph before Definition 2.1](https://arxiv.org/pdf/2202.05507v2#page=5),
+for the specified-side incidence formulation. The two-sided certificate for ordinary graph
+containment is not stated there and is proved here. -/
 public theorem sum_card_le_zarankiewicz_of_pair_cap (B : L → Finset P) (t : ℕ)
     (pts : ∀ x y : P, x ≠ y → #{j | x ∈ B j ∧ y ∈ B j} ≤ t)
     (lines : ∀ i j : L, i ≠ j → (B i ∩ B j).card ≤ t) :
@@ -274,7 +275,7 @@ the extremal number of edges in a bipartite graph with parts of sizes $m,n$ and 
 $K_{2,t+1}$ is $n+t\binom m2$. Copies in either orientation are excluded.
 
 Source: G. Chen, D. Horsley and A. Mammoliti, *Exact values for some unbalanced Zarankiewicz
-numbers*, [§1, p. 1](https://arxiv.org/pdf/2202.05507#page=1), attributing the specified-side
+numbers*, [§1, p. 1](https://arxiv.org/pdf/2202.05507v2#page=1), attributing the specified-side
 formula to K. Čulík. The construction is checked here against the second orientation,
 including the vacuous zero-column case not stated there. -/
 public theorem zarankiewicz_eq_of_many_columns {m n t : ℕ} (hm : 0 < m) (ht : 0 < t)
@@ -329,12 +330,12 @@ public theorem zarankiewicz_eq_of_many_columns {m n t : ℕ} (hm : 0 < m) (ht : 
   have cert := sum_card_le_zarankiewicz_of_pair_cap B t pts lines
   simpa only [total, Fintype.card_fin, sy] using cert
 
-/-- **Steiner designs at a critical Zarankiewicz parameter.** Suppose $m,n>0$, $k\ge2$ and
+/-- **Steiner designs at a critical Zarankiewicz parameter.** Suppose $n>0$, $k\ge2$ and
 $n\binom k2=\binom m2$. Then $z(m,n;2,2)=nk$ exactly when there are $n$ indexed $k$-subsets
 of an $m$-point set such that every pair of points belongs to exactly one subset.
 
 Source: G. Chen, D. Horsley and A. Mammoliti, *Exact values for some unbalanced Zarankiewicz
-numbers*, [§1, p. 2, paragraph following Corollary 1.2](https://arxiv.org/pdf/2202.05507#page=2),
+numbers*, [§1, p. 2, paragraph following Corollary 1.2](https://arxiv.org/pdf/2202.05507v2#page=2),
 for the criterion at integral critical parameters, which they attribute to I. Reiman,
 specialized to pair multiplicity one. -/
 public theorem zarankiewicz_fourCycle_eq_iff_design {m n k : ℕ} (hn : 0 < n) (hk : 2 ≤ k)
@@ -383,10 +384,10 @@ public theorem zarankiewicz_fourCycle_eq_iff_design {m n k : ℕ} (hn : 0 < n) (
 and $n\binom k2=\binom m2$. If $k-1$ does not divide $m-1$, then $z(m,n;2,2)<nk$.
 
 Source: G. Chen, D. Horsley and A. Mammoliti, *Exact values for some unbalanced Zarankiewicz
-numbers*, [§1, p. 2, following Corollary 1.2](https://arxiv.org/pdf/2202.05507#page=2),
-for the critical design criterion at pair multiplicity one. The strict inequality, from the
-design criterion and the count of blocks through a point, is not stated there and is derived
-here. -/
+numbers*, [§1, p. 2, following Corollary 1.2](https://arxiv.org/pdf/2202.05507v2#page=2),
+for the critical design criterion at pair multiplicity one. The strict inequality also follows
+from their Theorem 1.1 together with that remark on p. 2; the proof here by counting the
+subsets through a point is derived here. -/
 public theorem zarankiewicz_lt_of_replication_obstruction {m n k : ℕ} (hm : 0 < m) (hn : 0 < n)
     (hk : 2 ≤ k) (crit : n * k.choose 2 = m.choose 2) (bad : ¬(k - 1) ∣ (m - 1)) :
     zarankiewicz m n 2 2 < n * k := by
