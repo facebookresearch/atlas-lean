@@ -16,16 +16,6 @@ Call $h$ a **High-Order Control Barrier Function (HOCBF)** of relative degree $r
 
 **Theorem (Xiao–Belta, 2022).** Let $h$ be an HOCBF of relative degree $r$, let $K_{\mathrm{hocbf}}(x) = \{u \in \mathbb{R}^m : \psi_r(x, u) \ge 0\}$, and let $C_{\mathrm{HO}} = \bigcap_{k=1}^r C_k$. Let $u$ be a Lipschitz continuous controller and $x$ any solution of $\dot x = f(x) + g(x) u(t)$ defined for all $t \ge t_0$. If $x(t_0) \in C_{\mathrm{HO}}$ and $u(t) \in K_{\mathrm{hocbf}}(x(t))$ for all $t \ge t_0$, then $x(t) \in C_{\mathrm{HO}}$, and in particular $h(x(t)) = \psi_0(x(t)) \ge 0$, for all $t \ge t_0$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Control barrier functions keep the safe set forward invariant](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
-
-Proof prerequisites:
-
-- [Control barrier functions keep the safe set forward invariant](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
-
 ## Sources
 
 - W. Xiao and C. Belta, *High-Order Control Barrier Functions*, IEEE Transactions on Automatic Control 67(7) (2022), 3655–3662, [doi:10.1109/tac.2021.3105491](https://doi.org/10.1109/tac.2021.3105491), High-Order Control Barrier Functions and forward invariance.
