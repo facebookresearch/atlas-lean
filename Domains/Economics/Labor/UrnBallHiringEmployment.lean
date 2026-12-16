@@ -28,13 +28,13 @@ $C > 0$ and an application cost $S > 0$.
 * The maximal queue length is a root of $e^a - 1 - a = C/S$ chosen by the intermediate value
   theorem: the left side is continuous, is $0$ at $a = 0$, and is at least
   $(C/S + 1)^2/2 > C/S$ at $a = C/S + 1$.
-* The three functions are given by their formulas at every real argument; the specification
-  constrains them only on $a \ge 0$.
+* The three functions are given by their formulas at every real argument, with $q(0) = 1$; the
+  specification constrains them only on $a \ge 0$.
 
 ## References
 
 * [A. Delacroix and S. Shi, *Directed search on the job and the wage ladder*][delacroix2006directed]
-  (not read).
+  (not read; unverified).
 * [A. Delacroix and S. Shi, *Directed search on the job and the wage ladder* (working paper,
   equations (2.3), (3.3), (4.6) and (4.7))][delacroix2003directed].
 -/
