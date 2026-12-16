@@ -1452,7 +1452,7 @@ omit [Countable V] in
 /-- Along merge rows with precision tending to zero, the merge errors tend to zero. -/
 lemma PeriodicPlaneEmbedding.FiniteWidthEndpointMergeRow.merge_tendsto_zero
     (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V)))
     (template : Nat -> Finset V) (widths : Nat -> Finset Nat)
     (horizontalLeft horizontalRight : Nat -> Int) (y : Real)
     (minimumHeight cutoff : Nat -> Nat)
@@ -2556,7 +2556,7 @@ cluster, a radius sequence such that, for exact aligned extents with connector s
 the padded dual crossing maximum tends to one. -/
 lemma PeriodicPlaneEmbedding.exists_uniformOrbitBoxOutwardMixedRadius_alignedExact_dualLimit
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V)))
     (muDual : Measure (ConfigSpace (Sym2 W)))
       [IsProbabilityMeasure muDual]
     (hFKGDual : Universality.PositivelyAssociated muDual)
@@ -2853,7 +2853,6 @@ lemma PeriodicPlaneEmbedding.alignedExact_primalMixedAdjacent_limit_of_pairMerge
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
     (muDual : Measure (ConfigSpace (Sym2 W)))
-      [IsProbabilityMeasure muDual]
     (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
     (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
     (p pDual : Nat -> Real)
