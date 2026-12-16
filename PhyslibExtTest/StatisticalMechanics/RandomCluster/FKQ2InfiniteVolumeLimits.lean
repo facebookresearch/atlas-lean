@@ -27,12 +27,12 @@ open _root_.StatMech _root_.StatMech.FK _root_.StatMech.Lattice
 
 -- Given extremality, the free limit lies below the wired limit on box events.
 example := fun hW hF =>
-  (fk_q2_infiniteVolume_limits 2 one_le_two (p := 1 / 2) (by norm_num) (by norm_num) hW
+  (fk_q2_infiniteVolume_limits 2 (p := 1 / 2) (by norm_num) (by norm_num) hW
     hF).2.2.2.2.2.2 0 isUpperSet_univ
 
 -- Given extremality, both limits are translation invariant.
 example := fun hW hF =>
-  let h := fk_q2_infiniteVolume_limits 2 one_le_two (p := 1 / 2) (by norm_num) (by norm_num)
+  let h := fk_q2_infiniteVolume_limits 2 (p := 1 / 2) (by norm_num) (by norm_num)
     hW hF
   And.intro h.2.2.1 h.2.2.2.1
 
