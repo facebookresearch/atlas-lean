@@ -61,8 +61,9 @@ $\sum_{i \in S} y_i \le \sum_{i \in S} \omega_i$ good by good, $u_i(y_i) \ge u_i
 $i \in S$, and $u_j(y_j) > u_j(x_j)$ for some $j \in S$, so that $S$ is nonempty.
 
 Source: [K. C. Border, *The welfare theorems and the core of an economy* (§12.5, Definition 12.5.1,
-condition 2′, p. 12–8)][border2019welfarecore], stated there for a coalition that shares out exactly
-its endowments; letting it use only part of them (free disposal) is derived here. -/
+condition 2′, p. 12–8)][border2019welfarecore], stated there for finitely many consumers and goods
+and a coalition that shares out exactly its endowments; any set of goods and of traders, and
+letting a coalition use only part of its endowments (free disposal), are derived here. -/
 def Blocks (S : Finset I) (x : I → L → ℝ) : Prop :=
   ∃ y : I → L → ℝ, (∀ i ∈ S, 0 ≤ y i) ∧ ∑ i ∈ S, y i ≤ ∑ i ∈ S, E.endowment i ∧
     (∀ i ∈ S, E.utility i (x i) ≤ E.utility i (y i)) ∧
@@ -79,9 +80,10 @@ $\sum_{i \in S} y_i \le \sum_{i \in S} \omega_i$, $u_i(y_i) \ge u_i(x_i)$ for ev
 $u_j(y_j) > u_j(x_j)$ for some $j \in S$.
 
 Source: [K. C. Border, *The welfare theorems and the core of an economy* (§12.5, Definition 12.5.1,
-p. 12–8)][border2019welfarecore], where the core is the set of allocations that no coalition blocks
-with every member strictly better off; ruling out weak blocking, and free disposal in feasibility
-and in blocking, are derived here. -/
+p. 12–8)][border2019welfarecore], stated there for finitely many goods, allocations that share out
+exactly the total endowment (p. 12–5), and the core of the allocations that no coalition blocks with
+every member strictly better off; any set of goods, ruling out weak blocking, and free disposal in
+feasibility and in blocking, are derived here. -/
 def IsInCore [Fintype I] (x : I → L → ℝ) : Prop :=
   E.IsFeasible x ∧ ∀ S : Finset I, ¬ Blocks E S x
 
@@ -159,8 +161,8 @@ Source: [K. C. Border, *The welfare theorems and the core of an economy* (§12.5
 12–8 and 12–9)][border2019welfarecore], stated there for monotonic utilities, Walrasian equilibrium
 allocations and the core of allocations that no coalition blocks with every member strictly better
 off. The form here, with locally nonsatiated utilities, a competitive equilibrium with free disposal
-that may have the zero price vector, and the smaller core that rules out weak blocking with free
-disposal, is derived here. -/
+that may have the zero price vector, and a core of allocations feasible with free disposal that no
+coalition weakly blocks with free disposal, is derived here. -/
 theorem isInCore_of_isCompetitiveEquilibrium [Fintype I] [Fintype L]
     (hLNS : ∀ i, Consumer.LocallyNonsatiated (E.utility i) {z | 0 ≤ z})
     {p : L → ℝ} {x : I → L → ℝ} (h : E.IsCompetitiveEquilibrium p x) : IsInCore E x := by
