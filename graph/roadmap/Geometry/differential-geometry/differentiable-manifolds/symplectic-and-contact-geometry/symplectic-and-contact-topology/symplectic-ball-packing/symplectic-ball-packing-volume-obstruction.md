@@ -23,7 +23,7 @@ $$
 ## Expansion
 
 - Prove that a symplectic embedding preserves the Liouville volume form $\omega_{\mathrm{std}}^n/n!$ (stated without proof in Siegel and Yao, 2025, Section 1.1).
-- Prove that $B^{2n}(r)$ has Liouville volume $r^n/n!$ (not covered in Siegel and Yao, 2025, Section 1.1).
+- Prove that $B^{2n}(r)$ has Liouville volume $r^n/n!$ (used without proof in Siegel and Yao, 2025, Section 1.1).
 
 ## Sources
 
