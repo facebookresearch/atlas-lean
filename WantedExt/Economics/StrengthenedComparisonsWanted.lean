@@ -49,9 +49,6 @@ never raises its payoff in that state. Then:
    Lehmann's class is discriminating, the strengthening of value dominance in that class is `O`;
 4. `π M π'` if and only if `C(π) S π'`.
 
-The order hypothesis `_hle` is the source's setting for Lehmann's class; the identity it
-accompanies holds for every discriminating class.
-
 Source: B. Brooks, A. Frankel and E. Kamenica, *Comparisons of signals*,
 American Economic Review 114(9) (2024), 2981–3006,
 https://doi.org/10.1257/aer.20230430, read in the authors' copy of March 2024: Section 2
@@ -79,7 +76,7 @@ theorem_wanted strengthenedComparisons_coincide
       strengthening Ω (sufficient Ω μ) = revealOrRefine Ω μ ∧
       strengthening Ω (martingaleDominates Ω) = revealOrRefine Ω μ ∧
       strengthening Ω (blackwellDominates Ω μ) = revealOrRefine Ω μ ∧
-      (∀ (le : Ω → Ω → Prop) (_hle : IsLinearOrder Ω le),
+      (∀ (le : Ω → Ω → Prop), IsLinearOrder Ω le →
         IsDiscriminating Ω (lehmannClass Ω le) →
         strengthening Ω (valueDominates Ω μ (lehmannClass Ω le)) = revealOrRefine Ω μ)) ∧
     (∀ π π' : Signal Ω,
