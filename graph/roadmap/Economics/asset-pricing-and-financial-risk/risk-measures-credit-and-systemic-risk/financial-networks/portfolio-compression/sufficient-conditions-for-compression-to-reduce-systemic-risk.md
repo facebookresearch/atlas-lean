@@ -29,11 +29,7 @@ $$
 
 4. $D_\gamma^{\mathcal C}\cap\mathcal C_{\mathrm{nodes}}=\emptyset$.
 5. $\mathbb V(y)=A$ for every $y\in\mathbb R$, for some $A\in[0,1]$.
-6. $\mathbb V$ is a [zero-recovery valuation](special-valuation-functions.md): for some $\tilde J\in[0,1]$ and every $y\in\mathbb R$,
-
-   $$
-   \mathbb V(y)=\mathbf 1_{\{y\ge1+k\}}+\tilde J\mathbf 1_{\{y<1+k\}}.
-   $$
+6. $\mathbb V=\mathbb V^{\text{zero};\tilde J}$ is the [zero-recovery valuation](special-valuation-functions.md) with parameter $k$, for some $\tilde J\in[0,1]$.
 
 Condition 4 implies condition 3, which implies condition 2. Under condition 1, the stronger conclusions hold:
 

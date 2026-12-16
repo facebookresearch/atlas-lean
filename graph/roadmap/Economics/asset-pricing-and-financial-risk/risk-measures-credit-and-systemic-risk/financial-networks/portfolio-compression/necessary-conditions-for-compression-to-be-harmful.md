@@ -13,12 +13,7 @@ Write $D=D(L,b;\mathbb V)$ and $D_\gamma^{\mathcal C}=D(L^{\mathcal C,\mu},b^{\m
    \mathbb V\left(\frac{E_i^*+\bar L_i}{\bar L_i}\right).
    $$
 
-3. $\mathbb V$ is not a [zero-recovery valuation](special-valuation-functions.md): there is no $\tilde J\in[0,1]$ for which
-
-   $$
-   \mathbb V(y)=\mathbf 1_{\{y\ge1+k\}}+\tilde J\mathbf 1_{\{y<1+k\}}
-   \quad\text{for every }y\in\mathbb R.
-   $$
+3. $\mathbb V$ is not the [zero-recovery valuation](special-valuation-functions.md) $\mathbb V^{\text{zero};\tilde J}$ with parameter $k$, for any $\tilde J\in[0,1]$.
 
 ## Depends on
 
