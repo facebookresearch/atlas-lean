@@ -1,6 +1,6 @@
 # Univariate polynomial arithmetic
 
-Arithmetic of polynomials in one indeterminate: coefficients and monomials, degree and leading terms, evaluation and composition, formal differentiation and Taylor expansion, and division with remainder. Multivariate polynomials, special irreducibility criteria and formal power series remain in the parent field; zeros and their multiplicities have their own field.
+Arithmetic of polynomials in one indeterminate: coefficients and monomials, degree and leading terms, evaluation and composition, formal differentiation and Taylor expansion, and division with remainder. Multivariate polynomials, special irreducibility criteria and rational power series have their own subfields, and ring theory has a field of formal power series; zeros and their multiplicities have their own field.
 
 - [Critical values of polynomials](critical-values-of-polynomials/README.md)
 - [A polynomial annihilating a matrix family for all positive parameters annihilates its constant term](aeval-eq-zero-of-forall-pos-aeval-sum-po.md)
