@@ -43,7 +43,7 @@ parallel edges. The circuit starts at a vertex of `V`, and the returned tour
 
 The proof follows the usual analysis: the circuit costs `d(T) + d(M)` and shortcutting does not
 increase the cost; `d(T)` is at most the cost of any tour, since a tour minus its closing edge is
-a spanning path; and `2 d(M)` is at most the cost of any tour
+a spanning path (`weight_le_tourCost_of_nonneg`); and `2 d(M)` is at most the cost of any tour
 (`two_nsmul_weight_le_tourCost_of_subset`). On a single vertex `v` the circuit is empty and the
 tour is `(v)`, of cost `d(v, v)`, which may be positive; there the bound is checked directly.
 
@@ -362,7 +362,8 @@ private theorem forall_mem_support {P : α → Prop} (hP : ∀ e, ∀ x ∈ M.en
     · exact hu
     · exact ih (hP e v (by rw [he]; exact Sym2.mem_mk_right u v)) x hx
 
-/-- The cost of an indexed walk, with each edge costed by `d` at its endpoints. -/
+/-- For a symmetric cost, the cost of the walk through the vertices of an indexed walk, from its
+start, is the sum of the costs of its edges. -/
 private theorem pathFrom_support_tail {R : Type*} [AddCommMonoid R] {d : α → α → R}
     (hd : ∀ x y, d x y = d y x) {u w : α} (p : M.IndexedWalk u w) :
     pathFrom d u p.support.tail = (p.edges.map fun e => Sym2.lift ⟨d, hd⟩ (M.ends e)).sum := by
@@ -400,26 +401,6 @@ decreasing_by
   simp only [List.length_cons]
   have := List.length_filter_le (fun b => !b == a) as
   omega
-
-/-- A minimum spanning tree costs at most any tour, for nonnegative costs. This is the argument
-of `weight_le_tourCost`, which also assumes `d x x = 0`. -/
-private theorem weight_le_tourCost_of_nonneg {α : Type*} {R : Type*} [AddCommMonoid R]
-    [LinearOrder R] [IsOrderedAddMonoid R] {d : α → α → R} (hd : ∀ x y, 0 ≤ d x y) {V : List α}
-    {r : α} {F : Forest α} (hT : IsMinSpanning d V r F) {H : List α} (hH : IsTour V H) :
-    F.weight d r ≤ tourCost d H := by
-  cases H with
-  | nil =>
-      have h1 := hT.1.2.length_eq
-      have h2 : ([] : List α).length = V.length := List.Perm.length_eq hH.2
-      rw [List.length_cons] at h1
-      rw [List.length_nil] at h2
-      omega
-  | cons h t =>
-      have hpath := hT.2 h (Forest.chain t) ⟨hH.1, by simpa using hH.2⟩
-      rw [Forest.weight_chain] at hpath
-      refine hpath.trans ?_
-      simp only [tourCost, pathFrom_append]
-      exact le_add_of_nonneg_right (by simp only [pathFrom, add_zero]; exact hd _ _)
 
 -- Every run returns a tour of `V`, whatever the costs.
 theorem ChristofidesRun.isTour_tour {α : Type*} {R : Type*} [DecidableEq α] [AddCommMonoid R]
