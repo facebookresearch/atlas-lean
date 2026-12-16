@@ -73,11 +73,6 @@ def coproductDegree (n : ℕ) : Submodule R (E ⊗[R] E) :=
   Submodule.span R {t | ∃ (p q : ℕ) (a b : E),
     p + q = n ∧ a ∈ ⋀[R]^p M ∧ b ∈ ⋀[R]^q M ∧ a ⊗ₜ[R] b = t}
 
-theorem tmul_mem_coproductDegree (n p q : ℕ) (hpq : p + q = n)
-    (a b : E) (ha : a ∈ ⋀[R]^p M) (hb : b ∈ ⋀[R]^q M) :
-    a ⊗ₜ[R] b ∈ coproductDegree R M n :=
-  Submodule.subset_span ⟨p, q, a, b, hpq, ha, hb, rfl⟩
-
 /-- Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
 → E` for the generators, `γ` for the grade involution, and `Δ : E →ₗ[R] E ⊗[R] E` for the
 exterior coproduct. Write `E_r = Λ^r_R M`, `π_r : E → E_r` for degree projection, and `j_r :
@@ -91,14 +86,10 @@ theorem signedInsertion_mem_coproductDegree (x : M) (n : ℕ) (t : E ⊗[R] E)
       obtain ⟨p, q, a, b, hpq, ha, hb, rfl⟩ := ht
       rw [signedInsertion_tmul]
       apply Submodule.add_mem
-      · apply tmul_mem_coproductDegree R M (n + 1) (p + 1) q
-        · rw [Nat.add_right_comm, hpq]
-        · exact ι_mul_mem_degree R M x p a ha
-        · exact hb
-      · apply tmul_mem_coproductDegree R M (n + 1) p (q + 1)
-        · omega
-        · exact involute_mem_exteriorPower R M p a ha
-        · exact ι_mul_mem_degree R M x q b hb
+      · exact Submodule.subset_span ⟨p + 1, q, _, _, by rw [Nat.add_right_comm, hpq],
+          ι_mul_mem_degree R M x p a ha, hb, rfl⟩
+      · exact Submodule.subset_span ⟨p, q + 1, _, _, by omega,
+          involute_mem_exteriorPower R M p a ha, ι_mul_mem_degree R M x q b hb, rfl⟩
   | zero => rw [map_zero]; exact Submodule.zero_mem _
   | add t s ht hs iht ihs => rw [map_add]; exact Submodule.add_mem _ iht ihs
   | smul r t ht ih => rw [map_smul]; exact Submodule.smul_mem _ r ih
@@ -108,9 +99,9 @@ theorem coproduct_ιMulti_mem_degree (n : ℕ) (v : Fin n → M) :
   induction n with
   | zero =>
       rw [ιMulti_zero_apply, coproduct_one]
-      exact tmul_mem_coproductDegree R M 0 0 0 rfl 1 1
-        (ExteriorAlgebra.one_mem_exteriorPower (R := R) (M := M))
-        (ExteriorAlgebra.one_mem_exteriorPower (R := R) (M := M))
+      exact Submodule.subset_span ⟨0, 0, 1, 1, rfl,
+        ExteriorAlgebra.one_mem_exteriorPower (R := R) (M := M),
+        ExteriorAlgebra.one_mem_exteriorPower (R := R) (M := M), rfl⟩
   | succ n ih =>
       rw [ιMulti_succ_apply, coproduct_ι_mul]
       exact signedInsertion_mem_coproductDegree R M (v 0) n _ (ih (Matrix.vecTail v))
