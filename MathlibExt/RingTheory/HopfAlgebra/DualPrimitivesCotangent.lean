@@ -84,7 +84,6 @@ variable (k : Type u) [Field k] (A : Type v) [CommRing A] [HopfAlgebra k A]
 
 local notation "ε" => Coalgebra.counit (R := k) (A := A)
 
-omit [Coalgebra.IsCocomm k A] [Module.Finite k A] in
 private theorem apply_one_eq_zero {φ : Module.Dual k A}
     (hφ : φ ∈ dualPrimitives k A) : φ 1 = 0 := by
   have h := (mem_dualPrimitives_iff).1 hφ 1 1
@@ -92,7 +91,6 @@ private theorem apply_one_eq_zero {φ : Module.Dual k A}
   have h2 : φ 1 + φ 1 = φ 1 + 0 := by rw [add_zero]; exact h.symm
   exact add_left_cancel h2
 
-omit [Coalgebra.IsCocomm k A] [Module.Finite k A] in
 private theorem apply_mul_of_counit_eq_zero {φ : Module.Dual k A}
     (hφ : φ ∈ dualPrimitives k A) (a x : A) (hx : ε x = 0) :
     φ (a * x) = ε a * φ x := by
@@ -106,7 +104,6 @@ private theorem apply_mul_eq_zero {φ : Module.Dual k A}
 /-- The kernel of the counit, as an ideal. -/
 private abbrev I : Ideal A := RingHom.ker (Bialgebra.counitAlgHom k A)
 
-omit [Coalgebra.IsCocomm k A] [Module.Finite k A] in
 private theorem mem_I {x : A} : x ∈ I k A ↔ ε x = 0 := RingHom.mem_ker
 
 private theorem sub_algebraMap_counit_mem (a : A) :
@@ -118,7 +115,6 @@ private theorem sub_algebraMap_counit_mem (a : A) :
 private noncomputable def restrictI (φ : Module.Dual k A) : ↥(I k A) →ₗ[k] k :=
   φ.comp ((I k A).subtype.restrictScalars k)
 
-omit [Coalgebra.IsCocomm k A] [Module.Finite k A] in
 private theorem restrictI_apply (φ : Module.Dual k A) (x : ↥(I k A)) :
     restrictI k A φ x = φ x :=
   rfl
