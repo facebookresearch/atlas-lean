@@ -289,6 +289,7 @@ private noncomputable def φ (he : Natural F S₁ C₁ e) : C₁ ⊗[R] S₁ ≃
 private theorem φ_toAlgHom (he : Natural F S₁ C₁ e) : (φ F S₁ C₁ e he).toAlgHom = φ₀ F S₁ C₁ e :=
     rfl
 
+omit [IsScalarTower R S₁ C₁] in
 private theorem lift_includeLeft_includeRight_comp {Y : Type u} [CommRing Y] [Algebra R Y] (f : C₁
     →ₐ[R] Y) :
     Algebra.TensorProduct.lift (includeLeft : S₁ →ₐ[R] S₁ ⊗[R] Y) ((includeRight : Y →ₐ[R] S₁
@@ -337,6 +338,7 @@ private theorem assoc_left (y : S₁ ⊗[R] C₁) :
       map_one, AlgHom.id_apply, show ((1 : S₁) ⊗ₜ[R] (1 : C₁)) = (1 : S₁ ⊗[R] C₁) from rfl, mul_one]
   | add y₁ y₂ h₁ h₂ => simp only [add_tmul, map_add, h₁, h₂]
 
+omit [IsScalarTower R S₁ C₁] in
 private theorem assoc_right (y : S₁ ⊗[R] C₁) :
     Algebra.TensorProduct.map (AlgHom.id R S₁) (Algebra.TensorProduct.comm R C₁ S₁).toAlgHom
         ((Algebra.TensorProduct.assoc R R R S₁ C₁ S₁) (y ⊗ₜ[R] (1 : S₁))) =
@@ -526,6 +528,7 @@ private abbrev Cst : Subalgebra R C₁ :=
   AlgHom.equalizer (φ.toAlgHom.comp (Algebra.TensorProduct.includeLeft : C₁ →ₐ[R] C₁ ⊗[R] S₁))
     (Algebra.TensorProduct.includeRight : C₁ →ₐ[R] S₁ ⊗[R] C₁)
 
+omit [IsScalarTower R S₁ C₁] in
 private theorem mem_Cst (a : C₁) : a ∈ Cst S₁ C₁ φ ↔ φ (a ⊗ₜ[R] 1) = (1 : S₁) ⊗ₜ[R] a := by
   rw [Cst, AlgHom.mem_equalizer]; rfl
 
@@ -624,6 +627,7 @@ private noncomputable def fOf [Module.FaithfullyFlat R S₁] (g : C₁ →ₐ[R]
         ⊗[R] S₁).range
       (fun a => by obtain ⟨b, hb⟩ := hg a; exact ⟨b, hb⟩))
 
+omit [IsScalarTower R S₁ C₁] in
 private theorem includeLeft_fOf [Module.FaithfullyFlat R S₁] (g : C₁ →ₐ[R] B ⊗[R] S₁)
     (hg : ∀ a : ↥(Cst S₁ C₁ φ), g (a : C₁) ∈ Set.range (Algebra.TensorProduct.includeLeft : B
         →ₐ[R] B ⊗[R] S₁))
@@ -671,6 +675,7 @@ private noncomputable abbrev ιU (B : Type u) [CommRing B] [Algebra R B] : U (R 
     (B ⊗[R] S₁) :=
   algToUnder (Algebra.TensorProduct.includeLeft : B →ₐ[R] B ⊗[R] S₁)
 
+omit [Module.FaithfullyFlat R S₁] in
 private theorem e_congr {D : Type u} [CommRing D] [Algebra R D] {j₁ j₂ : S₁ →ₐ[R] D} (h : j₁ = j₂)
     (x : F.obj (U (R := R) D)) : ((e D j₁ x).1 : C₁ →ₐ[R] D) = (e D j₂ x).1 := by
   subst h; rfl
@@ -681,6 +686,7 @@ private noncomputable def gPt {B : Type u} [CommRing B] [Algebra R B] (y : F.obj
     ⊗[R] S₁))) : C₁ →ₐ[R] B ⊗[R] S₁ :=
   ((e (B ⊗[R] S₁) (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] B ⊗[R] S₁)) y).1
 
+omit [Module.FaithfullyFlat R S₁] in
 private theorem gPt_comp {B : Type u} [CommRing B] [Algebra R B] (y : F.obj (U (R := R) (B
     ⊗[R] S₁))) :
     (gPt e y).comp (IsScalarTower.toAlgHom R S₁ C₁) = Algebra.TensorProduct.includeRight :=
@@ -866,6 +872,7 @@ private theorem hsheaf_at
   · show Function.Surjective (PrimeSpectrum.comap (algebraMap B (B ⊗[R] S₁)))
     exact PrimeSpectrum.comap_surjective_of_faithfullyFlat
 
+omit [Module.FaithfullyFlat R S₁] in
 private theorem descends_map {B : Type u} [CommRing B] [Algebra R B] (x : F.obj (U (R := R) B)) :
     F.map (pushout.inl (ιU (R := R) S₁ B) (ιU (R := R) S₁ B)) (F.map (ιU (R := R) S₁ B) x) =
       F.map (pushout.inr (ιU (R := R) S₁ B) (ιU (R := R) S₁ B)) (F.map (ιU (R := R) S₁ B) x) := by
@@ -877,12 +884,14 @@ private noncomputable def yOf (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) {
   (e (B ⊗[R] S₁) (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] B ⊗[R] S₁)).symm ⟨gOf hbij f,
       gOf_comp_toAlgHom hbij f⟩
 
+omit [Module.FaithfullyFlat R S₁] in
 private theorem gPt_yOf (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) {B : Type u} [CommRing B] [Algebra
     R B]
     (f : ↥(Cst S₁ C₁ φ) →ₐ[R] B) : gPt e (yOf e φ hbij f) = gOf hbij f := by
   unfold gPt yOf
   rw [Equiv.apply_symm_apply]
 
+omit [IsScalarTower R S₁ C₁] in
 private theorem fOf_congr {B : Type u} [CommRing B] [Algebra R B] {g₁ g₂ : C₁ →ₐ[R] B
     ⊗[R] S₁} (h : g₁ = g₂)
     (h₁ : ∀ a : ↥(Cst S₁ C₁ φ), g₁ (a : C₁) ∈ Set.range (Algebra.TensorProduct.includeLeft : B
