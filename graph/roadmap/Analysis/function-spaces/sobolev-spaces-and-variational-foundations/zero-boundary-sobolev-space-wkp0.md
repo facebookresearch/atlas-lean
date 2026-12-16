@@ -30,7 +30,7 @@ equipped with its dual operator norm $\|f\|_{W^{-1,p'}(U)} = \sup \{\langle f, v
 
 ## Related topics
 
-- [Minimum-norm representation of a Sobolev functional](../../../MeasureTheory/lp-spaces/duality-of-lp-spaces/coefficient-arrays-for-sobolev-duals/minimum-norm-representation-of-a-sobolev-functional.md): for $1<p<\infty$, represent a member of $W^{-1,p'}(U)$ by an array of $L^{p'}$ coefficients and recover its dual norm by minimizing the array norm.
+- [Minimum-norm representation of a Sobolev functional](../../../MeasureTheory/lp-spaces/duality-of-lp-spaces/coefficient-arrays-for-sobolev-duals/minimum-norm-representation-of-a-sobolev-functional.md): for $1<p<\infty$, represent a member of $W^{-1,p'}(U)$ by an array of $L^{p'}$ coefficients.
 
 ## Sources
 
