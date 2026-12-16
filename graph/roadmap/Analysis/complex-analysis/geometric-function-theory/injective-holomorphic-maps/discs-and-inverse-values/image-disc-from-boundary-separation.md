@@ -8,6 +8,9 @@ The target disc is open, with the full separation radius $\delta$. Injectivity i
 
 ## Depends on
 
+- [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
+- [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md)
+- [Closed Disc](../../../../not-yet-classified/amr22-problem7040/closed-disc.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Open unit disc](../../riemann-mapping-theorem/unit-disk.md): write $\Delta_s(a)=a+s\mathbb D$ for an open disc.
 

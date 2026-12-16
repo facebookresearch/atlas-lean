@@ -8,6 +8,7 @@
 - [Completeness at the next level](is-kcomplete-succ-iff.md)
 - [A $k$-complete polynomial is a permutation polynomial](is-kcomplete-self.md)
 - [Hermite–Dickson criterion](hermite-dickson-permutation-criterion.md)
+- [Finite-field permutations from a linear translator](finite-field-permutations-from-a-linear-translat/README.md)
 - [Monomial permutation polynomials of a finite field](is-permutation-polynomial-x-pow-iff-copr.md)
 - [Power-sum criterion for distinct elements of a finite field](injective-iff-sum-pow-eq.md)
 - [Alternating binomial sums of powers](sum-neg-one-pow-choose-mul-pow.md)

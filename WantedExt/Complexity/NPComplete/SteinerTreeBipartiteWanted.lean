@@ -23,6 +23,7 @@ doi:10.1016/j.dam.2021.05.021, Table 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -68,11 +69,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP` (`steinerTreeBipartite_mem_NP`) and a polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_steinerTreeBipartite`. `Cslib.Complexity.NPHard.of_polyManyOneRed`, applied
+to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
+`Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
 /-- Well-formedness of an instance: it is a well-formed STEINER TREE IN GRAPHS instance, every
@@ -91,12 +93,18 @@ noncomputable def steinerTreeBipartiteDec :
   | some i => decide (WellFormed i ∧ SteinerTreeFeasible i)
   | none => false
 
-/-- **STEINER TREE IN GRAPHS with unit weights on bipartite graphs is NP-complete.** Source:
-Garey and Johnson (1979), [ND12]; Müller and Brandstädt (1987). -/
-public theorem_wanted steinerTreeBipartite_npComplete :
-    steinerTreeBipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L steinerTreeBipartiteDec
+/-- **STEINER TREE IN GRAPHS with unit weights on bipartite graphs belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted steinerTreeBipartite_mem_NP :
+    steinerTreeBipartiteDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to STEINER TREE IN GRAPHS with unit weights on bipartite graphs.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND12]; Müller and Brandstädt
+(1987). -/
+public theorem_wanted satDec_polyManyOneRed_steinerTreeBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec steinerTreeBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeBipartite

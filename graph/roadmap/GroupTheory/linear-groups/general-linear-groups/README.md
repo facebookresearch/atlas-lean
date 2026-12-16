@@ -1,5 +1,10 @@
 # General linear groups
 
+- [Linear groups, their centers and finite orders](centers-and-orders/README.md)
+- [Projective simplicity and the small fields](projective-simplicity/README.md)
+
+## Other results
+
 - [`GL₂(ℤ/pℤ)` is not a quotient of a group of dihedral type](not-surjective-of-is-mul-commutative-of.md)
 - [The only subgroups stable under `GL₂(ℤ/pℤ)`](eq-bot-or-eq-top-of-forall-mul-vec-mem.md)
 - [No line is stable under `GL₂(ℤ/pℤ)`](exists-mul-vec-not-mem-of-card-eq.md)
