@@ -25,7 +25,7 @@ $T_i(n) \ge 1$ for every arm $i$. The source fixes no rule among tied arms.
 
 ## Proof depends on
 
-None. This page is a definition.
+None.
 
 ## Sources
 
