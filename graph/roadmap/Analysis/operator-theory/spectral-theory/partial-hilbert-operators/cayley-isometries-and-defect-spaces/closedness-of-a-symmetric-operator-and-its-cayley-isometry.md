@@ -4,14 +4,19 @@ Let $A$ be densely defined and symmetric on a separable complex Hilbert space. D
 
 ## Depends on
 
+- [Symmetric operator](../../../symmetric-and-closed-unbounded-operators/symmetric-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Closedness of a partial linear map](../closed-partial-linear-map.md)
 
+## Proof depends on
+
+- [Adjoint and closure of the inverse of a densely defined operator](../../../symmetric-and-closed-unbounded-operators/adjoint-and-closure-of-the-inverse.md)
+
 ## Expansion
 
-Attach the bounded-operator closed-domain criterion (§2.2, p. 72) and the inverse-graph argument for the two shifts (Lemma 2.4(iii), pp. 73–74; Lemma 2.7, pp. 74–75), used in Lemma 2.28.
+Attach the closed-domain criterion for bounded operators, p. 72, and the range criterion for the shifted operators, Lemma 2.7, pp. 74–75.
 
 ## Sources
 
