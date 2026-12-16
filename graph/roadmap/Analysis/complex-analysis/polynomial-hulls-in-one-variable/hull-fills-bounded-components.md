@@ -11,13 +11,10 @@ Let $K$ be compact in $\mathbb C$ and let $X$ be the unbounded component of $\ma
 
 ## Proof depends on
 
+- [Polynomial approximation on a compact set with connected complement](../cauchy-theory/meromorphic-functions-on-the-riemann-sphere/rational-approximation-with-prescribed-poles/polynomial-approximation-with-connected-complement.md): separates an exterior point from the compact complement.
 - [The planar polynomial hull is a compact superset](compactness-and-inclusion.md): all points of $K$ belong to its hull.
 - [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../cauchy-theory/maximum-modulus-principle.md): on each bounded complementary component the boundary lies in $K$, so polynomial moduli cannot exceed the boundary supremum.
 - [Extreme value theorem](../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): a polynomial modulus attains its maximum on the compact closure of the bounded component.
-
-## Expansion
-
-Attach the polynomial case of Runge’s theorem for compact sets with connected complement, applied to separate an exterior point from the filled compact set in Theorem 9.3.5, p. 215 (Theorem 9.2.3, p. 212).
 
 ## Related topics
 

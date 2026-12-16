@@ -2,27 +2,19 @@
 
 A coefficient need not be unique for a particular comparison to be estimable. The certificate is a vector of weights on the observed rows, not an inverse of the design matrix.
 
-Let $X$ be a fixed real $n$-by-$p$ matrix and let $Y$ be an integrable random response vector with $\mathbb E_\beta Y=X\beta$ for every $\beta\in\mathbb R^p$. For a specified $c\in\mathbb R^p$, the linear function $c^{\mathsf T}\beta$ is **estimable** if one fixed $w\in\mathbb R^n$ gives $\mathbb E_\beta(w^{\mathsf T}Y)=c^{\mathsf T}\beta$ for every $\beta$.
+Let `$X$` be a fixed real `$n$`-by-`$p$` matrix and let `$Y$` be an integrable random response vector with `$\mathbb E_\beta Y=X\beta$` for every `$\beta\in\mathbb R^p$`. For a specified `$c\in\mathbb R^p$`, the linear function `$c^{\mathsf T}\beta$` is **estimable** if one fixed `$w\in\mathbb R^n$` gives `$\mathbb E_\beta(w^{\mathsf T}Y)=c^{\mathsf T}\beta$` for every `$\beta$`.
 
-**Theorem (row-space criterion).** The function $c^{\mathsf T}\beta$ is estimable if and only if
+**Theorem (row-space criterion).** The function `$c^{\mathsf T}\beta$` is estimable if and only if
 
 $$
 X^{\mathsf T}w=c\quad\text{for some }w\in\mathbb R^n.
 $$
 
-In other words, $c$ belongs to the row space of $X$. Equivalently, any two coefficient vectors that give the same mean vector give the same value of $c^{\mathsf T}\beta$.
+In other words, `$c$` belongs to the row space of `$X$`. Equivalently, any two coefficient vectors that give the same mean vector give the same value of `$c^{\mathsf T}\beta$`.
 
-## Why the certificate works
+## Expansion
 
-Linearity of expectation gives $\mathbb E_\beta(w^{\mathsf T}Y)=w^{\mathsf T}X\beta$. Equality with $c^{\mathsf T}\beta$ for **all** coefficient vectors is exactly $X^{\mathsf T}w=c$. For the equivalent formulation, apply the [criterion for a linear functional to be constant on a solution set](observability-in-a-linear-flowsheet-model.md) to $X\beta=\mu$: differences between solutions are precisely the vectors in $\ker X$. Its orthogonal complement is the row space of $X$. A vector $h$ with $Xh=0$ and $c^{\mathsf T}h\ne0$ is therefore a certificate of failure.
-
-No Gaussian assumption, independence, common variance or full column rank is needed for this mean calculation. It yields neither a standard error nor a causal interpretation.
-
-## Depends on
-
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Constancy on a linear solution set](observability-in-a-linear-flowsheet-model.md) for the equivalent kernel formulation.
 

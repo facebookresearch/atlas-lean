@@ -215,7 +215,8 @@ $\pi_i = w_i / \sum_k w_k$: $\pi_i p_{ij} = \pi_j p_{ji}$.
 Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny,
 D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
 fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
-https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Eq. (1) with $n = 1$. -/
+https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Eq. (1) with $n = 1$
+(not read; unverified). -/
 theorem statDist_mul_transProb_comm (hsymm : W.IsSymm) (hpos : ∀ i, 0 < vertexWeight W i)
     (i j : Fin N) : statDist W i * transProb W i j = statDist W j * transProb W j i := by
   rw [statDist_mul_transProb hpos, statDist_mul_transProb hpos, hsymm.apply i j]
@@ -414,7 +415,8 @@ $\pi_i = w_i / \sum_j w_j$ and $w_i = \sum_j w_{ij}$.
 Source: derived here. B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela,
 J. Kolodny, D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and
 reducers of fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
-https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Section 2.1, give $N \pi_i$ as the
+https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Section 2.1 (not read; unverified),
+give $N \pi_i$ as the
 reproductive value of vertex $i$. -/
 theorem fixationProbFrom_one (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) (S : Finset (Fin N)) :
@@ -1059,7 +1061,8 @@ private theorem isBigO_completeFixationSmooth (hN : 2 ≤ N) :
   field_simp
 
 /-- **Coalescence-time formula for weak-selection fixation under death-Birth updating**
-(Allen et al. 2020, Eqs. (4)–(10)). Let $G$ be a connected weighted undirected graph on
+(Allen et al. 2020, Eqs. (4)–(10)) (not read; unverified).
+Let $G$ be a connected weighted undirected graph on
 $N \ge 2$ vertices with symmetric nonnegative weights and no self-loops, and let $\tau$ solve the
 coalescence-time equations. Then with $r = 1 + \delta$, the death-Birth fixation probability
 $\rho_G$ of a uniformly placed single mutant satisfies

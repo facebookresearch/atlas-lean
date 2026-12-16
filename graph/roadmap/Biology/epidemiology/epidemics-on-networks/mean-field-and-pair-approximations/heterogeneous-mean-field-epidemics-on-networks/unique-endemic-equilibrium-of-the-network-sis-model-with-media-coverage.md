@@ -10,7 +10,7 @@ where $i^* = \sum_k p(k) i_k^*$; $\Theta$ satisfies $0 < \Theta < 1 - \mu m_0/(a
 
 ## Remarks
 
-**The source's version.** Wang, Cao, Jin, Zhang and Sun, Section 3.2, Theorem 3: "If …, system (2) admits a unique endemic equilibrium …." (italics not reproduced; formulas elided; stated after the quote). The same section, after Eq. (8): "which implies that … (the inequality … holds naturally when …)." (formulas elided; stated after the quote). The elided formulas are, in order, $R_0>1$ and $E^*(i_1^*,\dots,i_n^*,M^*)$ in Theorem 3, and $\Theta<1-\frac{\mu m_0}{a\beta\lambda}$, $1-\frac{\mu m_0}{a\beta\lambda}>0$ and $R_0>1$ in the sentence after Eq. (8).
+**The source's version.** Wang, Cao, Jin, Zhang and Sun, Section 3.2, Theorem 3: if $R_0>1$, system (2) has exactly one endemic equilibrium $E^*(i_1^*,\dots,i_n^*,M^*)$. The same section, after Eq. (8): this implies $\Theta<1-\frac{\mu m_0}{a\beta\lambda}$, the inequality $1-\frac{\mu m_0}{a\beta\lambda}>0$ holding automatically when $R_0>1$.
 
 ## Depends on
 
