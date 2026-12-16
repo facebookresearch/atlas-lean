@@ -35,6 +35,9 @@ does not make precise, and the extensions to general scoring and Markov letters.
 `tendsto_globalScore_div` is proved, and `IsAlignment`, `alignScore`, `optScore`, `window`,
 `globalScore` and `growthConst` are defined, in
 `Domains.Biology.ComputationalBiology.AlignmentScorePhaseTransitionTendstoGlobalScoreDiv`.
+`tendsto_prob_localScore_log_window` (Lemma 2) is proved, and `localScore`, `M`, `rate` and
+`logCoeff` are defined, in
+`Domains.Biology.ComputationalBiology.AlignmentScorePhaseTransitionLogRegime`.
 Logarithms are natural. As in `LongestMatchShiftsWanted`, letters are indexed from `1`, and the
 shared `SequenceComparisonShared.IIDLetters` assumes nothing about the unused letters at index `0`.
 
@@ -51,7 +54,7 @@ public import Domains.Biology.ComputationalBiology.SequenceComparisonShared
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Domains.Biology.ComputationalBiology.AlignmentScorePhaseTransitionTendstoGlobalScoreDiv
+public import Domains.Biology.ComputationalBiology.AlignmentScorePhaseTransitionLogRegime
 
 @[expose] public section
 
@@ -60,46 +63,7 @@ namespace WantedExt.Biology.ComputationalBiology.AlignmentScorePhaseTransitionWa
 open MeasureTheory ProbabilityTheory Filter Topology
 open WantedExt.Biology.ComputationalBiology.SequenceComparisonShared (IIDLetters)
 
-section Score
-
-variable {α : Type*}
-
-/-- **Local score.** `M_n`, the best optimal score over pairs of nonempty contiguous regions
-`X_{i+1} … X_{i+l}` and `Y_{j+1} … Y_{j+l'}` of the first `n` letters: `1 ≤ l`, `i + l ≤ n`,
-`1 ≤ l'` and `j + l' ≤ n`, as in equations (1)–(2) (pp. 203–204, `1 ≤ g + 1 ≤ g + i ≤ n` and
-`1 ≤ h + 1 ≤ h + j ≤ n`). The paper defines `M_n` for `n ≥ 1`; for `n = 0` there is no such pair
-and `M_0` is `sSup ∅ = 0`, Lean's value for an empty supremum. The theorems below are limits as
-`n → ∞`, which that value does not affect. `Cslib.Algorithms.Lean.localScore` is the
-integer-valued counterpart over pairs of infixes, but it admits empty infixes, so it is never
-below `0`, the score of two empty words. -/
-noncomputable def localScore (μ δ : ℝ) (X Y : ℕ → α) (n : ℕ) : ℝ :=
-  sSup ((fun c : ℕ × ℕ × ℕ × ℕ => optScore μ δ (window X c.1 c.2.1) (window Y c.2.2.1 c.2.2.2)) ''
-    {c | 0 < c.2.1 ∧ c.1 + c.2.1 ≤ n ∧ 0 < c.2.2.2 ∧ c.2.2.1 + c.2.2.2 ≤ n})
-
-end Score
-
 variable {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
-
-/-- The local score `M_n(ω)` of the letters at the outcome `ω`. -/
-noncomputable def M (μ δ : ℝ) (Z : ℕ ⊕ ℕ → Ω → α) (n : ℕ) (ω : Ω) : ℝ :=
-  localScore μ δ (fun i => Z (Sum.inl i) ω) (fun j => Z (Sum.inr j) ω) n
-
-/-- **Rate function.** `r(q) = inf_{k ≥ 1} -(1/k) log P(S_k ≥ q k)` (equation (7)), used for
-`q ≤ 1`, of either sign, with `P(S_k ≥ q k)` read as `P.real` of the set of outcomes where
-`S_k ≥ q k`. For i.i.d. letters from a countable alphabet with measurable singletons, under a
-probability measure, these sets are events, and every probability in it is at least
-`P(A₁ = B₁) ^ k > 0`: when all `k` letter pairs `(A_i, B_i)` agree, `S_k = k ≥ q k`. For `q > 1`
-and `μ, δ ≥ 0` they vanish (`S_k ≤ k`), and `Real.log 0 = 0` makes `rate` `0` there instead of the
-source's `∞`. -/
-noncomputable def rate (P : Measure Ω) (μ δ : ℝ) (Z : ℕ ⊕ ℕ → Ω → α) (q : ℝ) : ℝ :=
-  ⨅ k : ℕ, -Real.log (P.real {ω | q * (k + 1) ≤ globalScore μ δ Z (k + 1) ω}) / (k + 1)
-
-/-- **Logarithmic coefficient.** `b = max_{q ≥ 0} q / r(q)` (equation (8)), the supremum over
-`0 < q ≤ 1` (larger `q` have `r(q) = ∞`). With Lean's `x / 0 = 0`, a `q` with `r(q) = 0`
-contributes `0`; when `a(μ, δ) < 0`, as in the logarithmic regime, `r(q) > 0` for these `q`
-(Theorem 2). -/
-noncomputable def logCoeff (P : Measure Ω) (μ δ : ℝ) (Z : ℕ ⊕ ℕ → Ω → α) : ℝ :=
-  sSup ((fun q => q / rate P μ δ Z q) '' Set.Ioc 0 1)
 
 /-- **Linear regime** (Arratia and Waterman 1994, Lemma 3): for i.i.d. letters from a countable
 alphabet with measurable singletons, under a probability measure, and finite penalties
@@ -114,19 +78,6 @@ public theorem_wanted tendstoInMeasure_localScore_div [Countable α] [Measurable
         (fun _ => growthConst P μ δ Z) ∧
       TendstoInMeasure P (fun n ω => globalScore μ δ Z n ω / n) atTop
         (fun _ => growthConst P μ δ Z)
-
-/-- **Logarithmic regime** (Arratia and Waterman 1994, Lemma 2): for i.i.d. letters from a
-countable alphabet with measurable singletons, under a probability measure, and finite penalties
-`0 ≤ μ`, `0 ≤ δ`, if `a(μ, δ) < 0` then for every `ε > 0`,
-`P((1 - ε) b < M_n / log n < (2 + ε) b) → 1`, where `b = max_{q ≥ 0} q / r(q)`.
-
-Source: Arratia and Waterman (1994), Lemma 2 and equation (9) (p.206). -/
-public theorem_wanted tendsto_prob_localScore_log_window [Countable α]
-    [MeasurableSingletonClass α] (P : Measure Ω) [IsProbabilityMeasure P]
-    (Z : ℕ ⊕ ℕ → Ω → α) (hZ : IIDLetters P Z) (μ δ : ℝ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ)
-    (ha : growthConst P μ δ Z < 0) (ε : ℝ) (hε : 0 < ε) :
-    Tendsto (fun n : ℕ => P.real {ω | (1 - ε) * logCoeff P μ δ Z < M μ δ Z n ω / Real.log n ∧
-        M μ δ Z n ω / Real.log n < (2 + ε) * logCoeff P μ δ Z}) atTop (𝓝 1)
 
 /-- **Large-deviation rate** (Arratia and Waterman 1994, Theorem 2 and equation (7)): for i.i.d.
 letters from a countable alphabet with measurable singletons, under a probability measure, and
