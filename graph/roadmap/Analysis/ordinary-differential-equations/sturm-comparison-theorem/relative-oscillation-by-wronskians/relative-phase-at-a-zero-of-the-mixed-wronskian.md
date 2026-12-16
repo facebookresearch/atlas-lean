@@ -8,14 +8,13 @@ Hence $W_x=0$ precisely when the phases agree modulo $\pi$. Equivalently, at $x$
 
 ## Depends on
 
+- [Prüfer coordinates of a nonzero solution](../../../numerical-analysis/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/prufer-radius-and-continuous-phase.md)
 - [Mixed Wronskian of two regular Sturm–Liouville solutions](mixed-wronskian-of-two-weighted-equations.md)
-- [Planar determinant for Hippocrates' lunes](../../../../Geometry/euclidean-geometry/circles-and-conics/lune-of-hippocrates/det2.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 
 - [Fundamental matrix of a linear system](../../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): uniqueness for the first-order state system rules out a zero state for a nontrivial solution.
-- [Planar determinant for Hippocrates' lunes](../../../../Geometry/euclidean-geometry/circles-and-conics/lune-of-hippocrates/det2.md): substitution of the two states in their determinant yields the sine difference in the order $\theta_0-\theta_1$. Nonzero radii give the zero criterion; proportional nonzero planar states lie on the same boundary line.
 
 ## Sources
 
