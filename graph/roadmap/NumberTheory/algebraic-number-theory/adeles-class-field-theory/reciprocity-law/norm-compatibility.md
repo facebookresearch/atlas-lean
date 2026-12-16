@@ -26,7 +26,7 @@ archimedean place this is immediate).
 
 ## Proof depends on
 
-- [Local class field theory: functoriality and explicit reciprocity](../../../p-adic-numbers/local-class-field-theory-functoriality.md), for the compatibility of the local Artin maps with norms (its item 1)
+- [Local class field theory: functoriality and explicit reciprocity](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-functoriality.md), for the compatibility of the local Artin maps with norms (its item 1)
 
 ## Sources
 

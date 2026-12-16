@@ -16,7 +16,7 @@ None.
 
 The source's version.
 
-Sablik and Theyssier, Section 1 (Introduction): "P. Kůrka has shown in [2] that 1D cellular automata are partitioned into two classes: $\mathcal{E}_{qu}$, the set of cellular automata with equicontinuous points, $\mathcal{S}_{ens}$, the set of sensitive cellular automata." (list set inline)
+Sablik and Theyssier, Section 1 (Introduction), recall Kůrka's result [2] that 1D cellular automata split into two classes: $\mathcal{E}_{qu}$, those with equicontinuous points, and $\mathcal{S}_{ens}$, the sensitive ones.
 
 ## Sources
 

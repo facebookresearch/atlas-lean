@@ -3,6 +3,7 @@
 Physical models and experimental observables of atoms, radiation and matter, including spectra, scattering, magnetic response and the quantum statistics of particles.
 
 - [Bohr's one-electron atom](bohr-atom/README.md)
+- [Bound states of the radial Coulomb equation](bound-states-of-the-radial-coulomb-equation/README.md)
 - [Deflection and scattering of charged particles](charged-particle-deflection-and-scattering/README.md)
 - [Radioactive change and counting statistics](radioactive-change/README.md)
 
