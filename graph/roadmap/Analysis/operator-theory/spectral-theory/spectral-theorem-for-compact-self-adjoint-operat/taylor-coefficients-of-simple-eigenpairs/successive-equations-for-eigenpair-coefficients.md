@@ -6,7 +6,7 @@ $$
 (A_0-\lambda_0 I)x_n=\lambda_n x_0+r_n,
 $$
 
-where $r_n$ is the known term from the lower-order eigenpair coefficients and the operator coefficients. Requiring $\lambda_n x_0+r_n$ to be orthogonal to $x_0$ determines $\lambda_n$. The resulting equation determines $x_n$ up to addition of a scalar multiple of $x_0$.
+where the known forcing term is $r_n=\sum_{j=1}^{n-1}\lambda_jx_{n-j}-\sum_{j=1}^{n}A_jx_{n-j}$. This notation uses no order-$n$ eigenpair coefficient. Requiring $\lambda_n x_0+r_n$ to be orthogonal to $x_0$ determines $\lambda_n$. The resulting equation determines $x_n$ up to addition of a scalar multiple of $x_0$.
 
 ## Depends on
 
@@ -15,6 +15,7 @@ where $r_n$ is the known term from the lower-order eigenpair coefficients and th
 
 ## Proof depends on
 
+- [A self-adjoint element of a unital C*-algebra has real spectrum](../../../../operator-algebras/spectra-of-elements-in-c-algebras/cstar-hermitian-real-spectrum.md): the nonzero eigenvalue of the self-adjoint constant term is real.
 - [Riesz–Schauder theorem on a Hilbert space, adjoint form](../../../compact-and-fredholm/riesz-schauder-theory/range-eq-orthogonal-ker-smul-one-sub-adj.md)
 
 ## Expansion
