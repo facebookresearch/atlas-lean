@@ -38,7 +38,7 @@ Here `σ` is the logistic function `Real.sigmoid`.
 
 Source: Prentice and Pyke (1979). -/
 public theorem caseControl_logistic {Ω 𝒳 : Type*} [MeasurableSpace Ω] [Fintype 𝒳]
-    [MeasurableSpace 𝒳] {K : ℕ} (μ : Measure Ω)
+    [MeasurableSpace 𝒳] [MeasurableSingletonClass 𝒳] {K : ℕ} (μ : Measure Ω)
     [IsProbabilityMeasure μ] (X : Ω → 𝒳) (hX : Measurable X) (φ : 𝒳 → Fin K → ℝ)
     (D S : Set Ω) (hD : MeasurableSet D) (hS : MeasurableSet S) (α : ℝ) (β : Fin K → ℝ)
     (π₀ π₁ : ℝ) (hπ₀ : 0 < π₀) (hπ₀' : π₀ ≤ 1) (hπ₁ : 0 < π₁) (hπ₁' : π₁ ≤ 1)
