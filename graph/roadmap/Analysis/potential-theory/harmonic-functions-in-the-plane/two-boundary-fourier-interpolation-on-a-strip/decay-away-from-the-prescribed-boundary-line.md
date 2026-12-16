@@ -6,14 +6,6 @@ $$L(k,y)=\frac{\sinh(k(b-y))}{\sinh(kb)},\qquad R(k,y)=\frac{\sinh(ky)}{\sinh(kb
 
 is bounded uniformly over the strip heights and the nonzero frequencies. For every $0<\varepsilon<b$, the lower-data weight $L$ decreases rapidly as $k\to\infty$ uniformly for $\varepsilon\le y\le b$, and the upper-data weight $R$ decreases rapidly uniformly for $0\le y\le b-\varepsilon$. Here rapid decrease means that multiplication by any fixed power $k^m$, $m=0,1,\ldots$, still gives a quantity tending uniformly to zero. No decay is asserted on the line carrying the corresponding datum.
 
-## Depends on
-
-- [Dirichlet traces on a horizontal strip](dirichlet-traces-on-a-horizontal-strip.md)
-
-## Proof depends on
-
-- [Two-trace Fourier formula for the strip](two-trace-fourier-formula-for-the-strip.md)
-
 ## Expansion
 
 Attach the justification of uniform rapid decay away from the corresponding boundary, asserted immediately after (5.3.31), p. 202.

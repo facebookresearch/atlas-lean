@@ -45,11 +45,12 @@ arbitrary-power induction:
 namespace MetaMathlibExt.ElMarraki
 
 open scoped ArithmeticFunction.Moebius ArithmeticFunction.vonMangoldt
+open MetaMathlibExt.BalazardBordelles (mertensSum)
 
 /-! ### Elementary rational power & exponential helpers -/
 
-private lemma abs_M_le_self {x : ℝ} (hx : 0 ≤ x) : |M x| ≤ x := by
-  unfold M
+private lemma abs_M_le_self {x : ℝ} (hx : 0 ≤ x) : |mertensSum x| ≤ x := by
+  unfold mertensSum
   calc |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (μ n : ℝ)|
       ≤ ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, |(μ n : ℝ)| := Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ _n ∈ Finset.Icc 1 ⌊x⌋₊, (1 : ℝ) := by
@@ -130,12 +131,12 @@ private lemma el_marraki_step {α β A B D u0 v0 T0 T K_C eps0_ub eps_ub target 
     (hα : 0 ≤ α) (hβ : 0 < β) (hαβ : α < β)
     (hA : 0 < A) (hB : 0 < B) (hD1 : 1 < D) (hKC : 0 ≤ K_C)
     (heps_pos : 0 < eps_ub) (heps_le : eps_ub ≤ eps0_ub)
-    (hM : ∀ u, u0 ≤ u → |M u| ≤ A * u / (Real.log u) ^ α)
+    (hM : ∀ u, u0 ≤ u → |mertensSum u| ≤ A * u / (Real.log u) ^ α)
     (hrho : ∀ v, v0 ≤ v → |rho v| ≤ B * v / (Real.log v) ^ β)
     (hT0_e : Real.exp 1 < T0) (hT0_le : T0 ≤ 0.9 * T)
     (hβT0 : β ≤ T0)
     (haT : 10 * ((α + 1) * β / (β + 1)) ≤ T)
-    (hMC : |M (Real.exp T0)| ≤ K_C * Real.exp T0)
+    (hMC : |mertensSum (Real.exp T0)| ≤ K_C * Real.exp T0)
     (hTmin0 : 0.8 * B ≤ A * D ^ β * Real.log D * T0 ^ ((β - α) / (β + 1)))
     (hq0_lt : D / T0 ^ ((β - α) / (β + 1)) < 1)
     (hF0_le : elMarrakiF A B α β D 0 ≤ eps_ub)
@@ -154,7 +155,7 @@ private lemma el_marraki_step {α β A B D u0 v0 T0 T K_C eps0_ub eps_ub target 
         eps0_ub * T ^ ((α + 1) * β / (β + 1)) /
           (T0 ^ ((α + 1) * β / (β + 1) + 1) * Real.exp (T / 10)) +
         eps0_ub / (T * (0.9 : ℝ) ^ ((α + 1) * β / (β + 1) + 1)) ≤ target) :
-    ∀ x, Real.exp T ≤ x → |M x| ≤ target * x / (Real.log x) ^ ((α + 1) * β / (β + 1)) := by
+    ∀ x, Real.exp T ≤ x → |mertensSum x| ≤ target * x / (Real.log x) ^ ((α + 1) * β / (β + 1)) := by
   have hT0_pos : 0 < T0 := lt_trans (Real.exp_pos 1) hT0_e
   have hT0_le_T : T0 ≤ T := by linarith
   have hTe : Real.exp 1 < T := lt_of_lt_of_le hT0_e hT0_le_T
@@ -310,9 +311,9 @@ private lemma el_marraki_step {α β A B D u0 v0 T0 T K_C eps0_ub eps_ub target 
 private lemma el_marraki_stitch {α γ A C u0 T : ℝ}
     (hαγ : α ≤ γ) (hA : 0 ≤ A) (hu0 : 1 < u0) (_hT : 0 < T)
     (hoverlap : A * T ^ (γ - α) ≤ C)
-    (hleft : ∀ x, u0 ≤ x → |M x| ≤ A * x / (Real.log x) ^ α)
-    (hright : ∀ x, Real.exp T ≤ x → |M x| ≤ C * x / (Real.log x) ^ γ) :
-    ∀ x, u0 ≤ x → |M x| ≤ C * x / (Real.log x) ^ γ := by
+    (hleft : ∀ x, u0 ≤ x → |mertensSum x| ≤ A * x / (Real.log x) ^ α)
+    (hright : ∀ x, Real.exp T ≤ x → |mertensSum x| ≤ C * x / (Real.log x) ^ γ) :
+    ∀ x, u0 ≤ x → |mertensSum x| ≤ C * x / (Real.log x) ^ γ := by
   intro x hx
   by_cases hT_le : Real.exp T ≤ x
   · exact hright x hT_le
@@ -344,10 +345,11 @@ From `|M(u)| ≤ u / 4345` (`u ≥ 2160535`) and Schoenfeld `|ρ(v)| ≤ 0.00776
 22`),
 proves `|M(x)| ≤ 0.002969 x / (log x)^{1/2}` for all `x ≥ 2160535`. -/
 private theorem el_marraki_step1
-    (hM0 : ∀ u, 2160535 ≤ u → |M u| ≤ u / 4345)
+    (hM0 : ∀ u, 2160535 ≤ u → |mertensSum u| ≤ u / 4345)
     (hρ1 : ∀ v, Real.exp 22 < v → |rho v| ≤ 0.00776291 * v / Real.log v) :
-    ∀ x, 2160535 ≤ x → |M x| ≤ 0.002969 * x / (Real.log x) ^ (1 / 2 : ℝ) := by
-  have hM0' : ∀ u, (2160535 : ℝ) ≤ u → |M u| ≤ (1 / 4345 : ℝ) * u / (Real.log u) ^ (0 : ℝ) := by
+    ∀ x, 2160535 ≤ x → |mertensSum x| ≤ 0.002969 * x / (Real.log x) ^ (1 / 2 : ℝ) := by
+  have hM0' : ∀ u, (2160535 : ℝ) ≤ u →
+      |mertensSum u| ≤ (1 / 4345 : ℝ) * u / (Real.log u) ^ (0 : ℝ) := by
     intro u hu; rw [Real.rpow_zero, div_one]; linarith [hM0 u hu]
   have hρ1' : ∀ v, Real.exp 23 ≤ v → |rho v| ≤ 0.00776291 * v / (Real.log v) ^ (1 : ℝ) := by
     intro v hv; rw [Real.rpow_one]
@@ -401,7 +403,7 @@ private theorem el_marraki_step1
     exact rpow_ge_of_pow_le_eq (x := 0.9) (c := 0.8538) (e :=
       ((0 + 1 : ℝ) * 1 / (1 + 1) + 1)) (p := 3) (q :=
         2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  have hstep : ∀ x, Real.exp 166.4 ≤ x → |M x| ≤
+  have hstep : ∀ x, Real.exp 166.4 ≤ x → |mertensSum x| ≤
     0.002969 * x / (Real.log x) ^ ((0 + 1 : ℝ) * 1 / (1 + 1)) :=
     el_marraki_step (α := 0) (β := 1) (A := 1 / 4345) (B := 0.00776291) (D := 3.202)
       (u0 := 2160535) (v0 := Real.exp 23) (T0 := 149.76) (T := 166.4)
@@ -479,7 +481,8 @@ private theorem el_marraki_step1
             div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by nlinarith)
           linarith
         linarith)
-  have hstep' : ∀ x, Real.exp 166.4 ≤ x → |M x| ≤ 0.002969 * x / (Real.log x) ^ (1 / 2 : ℝ) := by
+  have hstep' : ∀ x, Real.exp 166.4 ≤ x →
+      |mertensSum x| ≤ 0.002969 * x / (Real.log x) ^ (1 / 2 : ℝ) := by
     have he : ((0 + 1 : ℝ) * 1 / (1 + 1)) = 1 / 2 := by norm_num
     intro x hx; rw [← he]; exact hstep x hx
   exact el_marraki_stitch (α := 0) (γ := 1 / 2) (A := 1 / 4345) (C := 0.002969)
@@ -503,11 +506,11 @@ $|M(x)| \le 0.10917\, x / \log x$ for every real $x \ge 685$.
 Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Theorem 2. -/
 public theorem el_marraki_thm2
-    (hM0 : ∀ u, 2160535 ≤ u → |M u| ≤ u / 4345)
-    (hM_mid : ∀ u, 685 ≤ u → u < 2160535 → |M u| ≤ 0.10917 * u / Real.log u)
+    (hM0 : ∀ u, 2160535 ≤ u → |mertensSum u| ≤ u / 4345)
+    (hM_mid : ∀ u, 685 ≤ u → u < 2160535 → |mertensSum u| ≤ 0.10917 * u / Real.log u)
     (hρ1 : ∀ v, Real.exp 22 < v → |rho v| ≤ 0.00776291 * v / Real.log v)
     (hρ2 : ∀ v, 1 < v → |rho v| ≤ 8.072 * v / (Real.log v) ^ 2) :
-    ∀ x, 685 ≤ x → |M x| ≤ 0.10917 * x / Real.log x := by
+    ∀ x, 685 ≤ x → |mertensSum x| ≤ 0.10917 * x / Real.log x := by
   have hM1 := el_marraki_step1 hM0 hρ1
   have hρ2' : ∀ v, (2 : ℝ) ≤ v → |rho v| ≤ 8.072 * v / (Real.log v) ^ (2 : ℝ) := by
     intro v hv; rw [Real.rpow_two]; exact hρ2 v (by linarith)
@@ -630,10 +633,10 @@ public theorem el_marraki_thm2
             (by positivity))
         exact le_trans hd (by norm_num)
       linarith)
-  have hstep' : ∀ x, Real.exp 1352 ≤ x → |M x| ≤ 0.10917 * x / (Real.log x) ^ (1 : ℝ) := by
+  have hstep' : ∀ x, Real.exp 1352 ≤ x → |mertensSum x| ≤ 0.10917 * x / (Real.log x) ^ (1 : ℝ) := by
     have he : ((1 / 2 + 1 : ℝ) * 2 / (2 + 1)) = 1 := by norm_num
     intro x hx; rw [← he]; exact hstep x hx
-  have hlarge : ∀ x, 2160535 ≤ x → |M x| ≤ 0.10917 * x / (Real.log x) ^ (1 : ℝ) :=
+  have hlarge : ∀ x, 2160535 ≤ x → |mertensSum x| ≤ 0.10917 * x / (Real.log x) ^ (1 : ℝ) :=
     el_marraki_stitch (α := 1 / 2) (γ := 1) (A := 0.002969) (C := 0.10917)
       (u0 := 2160535) (T := 1352) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by
@@ -650,10 +653,10 @@ set_option maxHeartbeats 400000 in
 -- Multi-stage explicit numerical interval verification.
 /-- **Step 3 (`α = 1 → 4/3`):** `|M(x)| ≤ 1.3640 x / (log x)^{4/3}` for all `x ≥ 685`. -/
 private theorem el_marraki_step3
-    (hM2 : ∀ u, 685 ≤ u → |M u| ≤ 0.10917 * u / Real.log u)
+    (hM2 : ∀ u, 685 ≤ u → |mertensSum u| ≤ 0.10917 * u / Real.log u)
     (hρ2 : ∀ v, 1 < v → |rho v| ≤ 8.072 * v / (Real.log v) ^ 2) :
-    ∀ x, 685 ≤ x → |M x| ≤ 1.364 * x / (Real.log x) ^ (4 / 3 : ℝ) := by
-  have hM2' : ∀ u, (685 : ℝ) ≤ u → |M u| ≤ 0.10917 * u / (Real.log u) ^ (1 : ℝ) := by
+    ∀ x, 685 ≤ x → |mertensSum x| ≤ 1.364 * x / (Real.log x) ^ (4 / 3 : ℝ) := by
+  have hM2' : ∀ u, (685 : ℝ) ≤ u → |mertensSum u| ≤ 0.10917 * u / (Real.log u) ^ (1 : ℝ) := by
     intro u hu; rw [Real.rpow_one]; exact hM2 u hu
   have hρ2' : ∀ v, (2 : ℝ) ≤ v → |rho v| ≤ 8.072 * v / (Real.log v) ^ (2 : ℝ) := by
     intro v hv; rw [Real.rpow_two]; exact hρ2 v (by linarith)
@@ -786,7 +789,8 @@ private theorem el_marraki_step3
           div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by nlinarith)
         linarith
       linarith)
-  have hstep' : ∀ x, Real.exp 1950 ≤ x → |M x| ≤ 1.364 * x / (Real.log x) ^ (4 / 3 : ℝ) := by
+  have hstep' : ∀ x, Real.exp 1950 ≤ x →
+      |mertensSum x| ≤ 1.364 * x / (Real.log x) ^ (4 / 3 : ℝ) := by
     have he : ((1 + 1 : ℝ) * 2 / (2 + 1)) = 4 / 3 := by norm_num
     intro x hx; rw [← he]; exact hstep x hx
   exact el_marraki_stitch (α := 1) (γ := 4 / 3) (A := 0.10917) (C := 1.364)
@@ -800,9 +804,9 @@ set_option maxHeartbeats 400000 in
 -- Multi-stage explicit numerical interval verification.
 /-- **Step 4 (`α = 4/3 → 14/9`):** `|M(x)| ≤ 7.8538 x / (log x)^{14/9}` for all `x ≥ 685`. -/
 private theorem el_marraki_step4
-    (hM3 : ∀ u, 685 ≤ u → |M u| ≤ 1.364 * u / (Real.log u) ^ (4 / 3 : ℝ))
+    (hM3 : ∀ u, 685 ≤ u → |mertensSum u| ≤ 1.364 * u / (Real.log u) ^ (4 / 3 : ℝ))
     (hρ2 : ∀ v, 1 < v → |rho v| ≤ 8.072 * v / (Real.log v) ^ 2) :
-    ∀ x, 685 ≤ x → |M x| ≤ 7.8538 * x / (Real.log x) ^ (14 / 9 : ℝ) := by
+    ∀ x, 685 ≤ x → |mertensSum x| ≤ 7.8538 * x / (Real.log x) ^ (14 / 9 : ℝ) := by
   have hρ2' : ∀ v, (2 : ℝ) ≤ v → |rho v| ≤ 8.072 * v / (Real.log v) ^ (2 : ℝ) := by
     intro v hv; rw [Real.rpow_two]; exact hρ2 v (by linarith)
   have hT_lo : (5.757 : ℝ) ≤ (2637 : ℝ) ^ ((2 - 4 / 3 : ℝ) / (2 + 1)) := by
@@ -961,7 +965,8 @@ private theorem el_marraki_step4
           div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by nlinarith)
         linarith
       linarith)
-  have hstep' : ∀ x, Real.exp 2637 ≤ x → |M x| ≤ 7.8538 * x / (Real.log x) ^ (14 / 9 : ℝ) := by
+  have hstep' : ∀ x, Real.exp 2637 ≤ x →
+      |mertensSum x| ≤ 7.8538 * x / (Real.log x) ^ (14 / 9 : ℝ) := by
     have he : ((4 / 3 + 1 : ℝ) * 2 / (2 + 1)) = 14 / 9 := by norm_num
     intro x hx; rw [← he]; exact hstep x hx
   exact el_marraki_stitch (α := 4 / 3) (γ := 14 / 9) (A := 1.364) (C := 7.8538)
@@ -975,9 +980,9 @@ set_option maxHeartbeats 400000 in
 -- Multi-stage explicit numerical interval verification.
 /-- **Step 5 (`α = 14/9 → 23/12`):** `|M(x)| ≤ 173.9913 x / (log x)^{23/12}` for all `x ≥ 685`. -/
 private theorem el_marraki_step5
-    (hM4 : ∀ u, 685 ≤ u → |M u| ≤ 7.8538 * u / (Real.log u) ^ (14 / 9 : ℝ))
+    (hM4 : ∀ u, 685 ≤ u → |mertensSum u| ≤ 7.8538 * u / (Real.log u) ^ (14 / 9 : ℝ))
     (hρ3 : ∀ v, 1 < v → |rho v| ≤ 10644 * v / (Real.log v) ^ 3) :
-    ∀ x, 685 ≤ x → |M x| ≤ 173.9913 * x / (Real.log x) ^ (23 / 12 : ℝ) := by
+    ∀ x, 685 ≤ x → |mertensSum x| ≤ 173.9913 * x / (Real.log x) ^ (23 / 12 : ℝ) := by
   have hρ3' : ∀ v, (2 : ℝ) ≤ v → |rho v| ≤ 10644 * v / (Real.log v) ^ (3 : ℝ) := by
     intro v hv; norm_cast; exact hρ3 v (by linarith)
   have hT_lo : (22.153 : ℝ) ≤ (5319 : ℝ) ^ ((3 - 14 / 9 : ℝ) / (3 + 1)) := by
@@ -1141,7 +1146,8 @@ private theorem el_marraki_step5
           div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by nlinarith)
         linarith
       linarith)
-  have hstep' : ∀ x, Real.exp 5319 ≤ x → |M x| ≤ 173.9913 * x / (Real.log x) ^ (23 / 12 : ℝ) := by
+  have hstep' : ∀ x, Real.exp 5319 ≤ x →
+      |mertensSum x| ≤ 173.9913 * x / (Real.log x) ^ (23 / 12 : ℝ) := by
     have he : ((14 / 9 + 1 : ℝ) * 3 / (3 + 1)) = 23 / 12 := by norm_num
     intro x hx; rw [← he]; exact hstep x hx
   exact el_marraki_stitch (α := 14 / 9) (γ := 23 / 12) (A := 7.8538) (C := 173.9913)
@@ -1156,9 +1162,9 @@ set_option maxHeartbeats 400000 in
 /-- **Step 6 (`α = 23/12 → 35/16`):** `|M(x)| ≤ 1893.436 x / (log x)^{35/16}` for all `x ≥ exp
 6728`. -/
 private theorem el_marraki_step6
-    (hM5 : ∀ u, 685 ≤ u → |M u| ≤ 173.9913 * u / (Real.log u) ^ (23 / 12 : ℝ))
+    (hM5 : ∀ u, 685 ≤ u → |mertensSum u| ≤ 173.9913 * u / (Real.log u) ^ (23 / 12 : ℝ))
     (hρ3 : ∀ v, 1 < v → |rho v| ≤ 10644 * v / (Real.log v) ^ 3) :
-    ∀ x, Real.exp 6728 ≤ x → |M x| ≤ 1893.436 * x / (Real.log x) ^ (35 / 16 : ℝ) := by
+    ∀ x, Real.exp 6728 ≤ x → |mertensSum x| ≤ 1893.436 * x / (Real.log x) ^ (35 / 16 : ℝ) := by
   have hρ3' : ∀ v, (2 : ℝ) ≤ v → |rho v| ≤ 10644 * v / (Real.log v) ^ (3 : ℝ) := by
     intro v hv; norm_cast; exact hρ3 v (by linarith)
   have hT_lo : (10.8822 : ℝ) ≤ (6728 : ℝ) ^ ((3 - 23 / 12 : ℝ) / (3 + 1)) := by
@@ -1340,12 +1346,12 @@ $|M(x)| \le 362.7\, x / (\log x)^2$ for every real $x > 1$.
 Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Theorem 3 corollary, pp. 421–422. -/
 public theorem el_marraki_thm3_cor
-    (hM0 : ∀ u, 2160535 ≤ u → |M u| ≤ u / 4345)
-    (hM_mid : ∀ u, 685 ≤ u → u < 2160535 → |M u| ≤ 0.10917 * u / Real.log u)
+    (hM0 : ∀ u, 2160535 ≤ u → |mertensSum u| ≤ u / 4345)
+    (hM_mid : ∀ u, 685 ≤ u → u < 2160535 → |mertensSum u| ≤ 0.10917 * u / Real.log u)
     (hρ1 : ∀ v, Real.exp 22 < v → |rho v| ≤ 0.00776291 * v / Real.log v)
     (hρ2 : ∀ v, 1 < v → |rho v| ≤ 8.072 * v / (Real.log v) ^ 2)
     (hρ3 : ∀ v, 1 < v → |rho v| ≤ 10644 * v / (Real.log v) ^ 3) :
-    ∀ x, 1 < x → |M x| ≤ 362.7 * x / (Real.log x) ^ 2 := by
+    ∀ x, 1 < x → |mertensSum x| ≤ 362.7 * x / (Real.log x) ^ 2 := by
   have hM2 := el_marraki_thm2 hM0 hM_mid hρ1 hρ2
   have hM3 := el_marraki_step3 hM2 hρ2
   have hM4 := el_marraki_step4 hM3 hρ2
@@ -1365,7 +1371,7 @@ public theorem el_marraki_thm3_cor
     have hlogx_le : Real.log x ≤ 19 := by
       have := Real.log_le_log hx_pos h19; rwa [Real.log_exp] at this
     have hsq : (Real.log x) ^ 2 ≤ 362.7 := by nlinarith
-    have h1 : |M x| ≤ x := abs_M_le_self hx_pos.le
+    have h1 : |mertensSum x| ≤ x := abs_M_le_self hx_pos.le
     rw [le_div_iff₀ (sq_pos_of_pos hlogx_pos)]
     nlinarith
   · push Not at h19
@@ -1407,7 +1413,7 @@ public theorem el_marraki_thm3_cor
         have h1 := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 1893.436)
           (by norm_num) hpow_ge
         linarith
-      calc |M x| ≤ 1893.436 * x / ((Real.log x) ^ 2 * (Real.log x) ^ (3 / 16 : ℝ)) := h6
+      calc |mertensSum x| ≤ 1893.436 * x / ((Real.log x) ^ 2 * (Real.log x) ^ (3 / 16 : ℝ)) := h6
         _ = (1893.436 / (Real.log x) ^ (3 / 16 : ℝ)) * x / (Real.log x) ^ 2 := by ring
         _ ≤ 362.7 * x / (Real.log x) ^ 2 :=
             div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hdiv hx_pos.le) (sq_nonneg _)
@@ -1479,8 +1485,8 @@ private lemma sum_moebius_eq_odd_upper (N : ℕ) :
   rw [hsdiff] at hsd
   linarith
 
-private theorem abs_M_le_three_tenths {x : ℝ} (hx : 40 ≤ x) : |M x| ≤ 0.3 * x := by
-  unfold M
+private theorem abs_M_le_three_tenths {x : ℝ} (hx : 40 ≤ x) : |mertensSum x| ≤ 0.3 * x := by
+  unfold mertensSum
   set N : ℕ := ⌊x⌋₊ with hN_def
   rw [sum_moebius_eq_odd_upper N]
   have habs_le : ∀ n : ℕ, |(μ n : ℝ)| ≤ 1 := fun n => by
@@ -1531,12 +1537,14 @@ set_option maxHeartbeats 400000 in
 -- Multi-stage explicit numerical interval verification.
 private lemma el_marraki_section5_step {α : ℕ} {A B R u0 v0 : ℝ}
     (hA : 0 < A) (hB : 0 < B) (hR : 1 < R) (hA0 : α = 0 → A ≤ 0.3)
-    (hM : ∀ u, u0 ≤ u → |M u| ≤ A * u * (Real.log (Real.log u)) ^ (2 * α) / (Real.log u) ^ α)
+    (hM : ∀ u, u0 ≤ u →
+      |mertensSum u| ≤ A * u * (Real.log (Real.log u)) ^ (2 * α) / (Real.log u) ^ α)
     (hrho : ∀ v, v0 ≤ v →
       |rho v| ≤ B * v * (Real.log v / R) ^ (1 / 4 : ℝ) / Real.exp (Real.sqrt (Real.log v / R))) :
     ∃ A' : ℝ, 0 < A' ∧ ∃ u0' : ℝ, Real.exp (Real.exp 2) ≤ u0' ∧
       ∀ x, u0' ≤ x →
-        |M x| ≤ A' * x * (Real.log (Real.log x)) ^ (2 * (α + 1)) / (Real.log x) ^ (α + 1) := by
+        |mertensSum x| ≤
+          A' * x * (Real.log (Real.log x)) ^ (2 * (α + 1)) / (Real.log x) ^ (α + 1) := by
   have hR_pos : 0 < R := by linarith
   have hlogR_pos : 0 < Real.log R := Real.log_pos hR
   -- Pick a single large `T0` making every hypothesis of Prop 8 hold for all `x ≥ exp T0`,
@@ -1778,7 +1786,7 @@ private lemma el_marraki_section5_step {α : ℕ} {A B R u0 v0 : ℝ}
   have haT : 10 * ((α : ℝ) + 1) ≤ T := by
     have := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hT0_ge_T3
     linarith
-  have hMC : |M C| ≤ 1 * C := by simpa using abs_M_le_self (Real.exp_pos T0).le
+  have hMC : |mertensSum C| ≤ 1 * C := by simpa using abs_M_le_self (Real.exp_pos T0).le
   have hN_T : ∀ u, Real.exp T ≤ u →
       |N u| ≤ eps0 * u * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ α :=
     fun u hu => hN_C u (le_trans (Real.exp_le_exp.mpr hT0_le_T) hu)
@@ -1823,10 +1831,10 @@ public theorem mertens_all_powers_of_el_marraki_pnt {B R v0 : ℝ} (hB : 0 < B) 
       |rho v| ≤ B * v * (Real.log v / R) ^ (1 / 4 : ℝ) / Real.exp (Real.sqrt (Real.log v / R)))
     (k : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∃ x0 : ℝ, 2 ≤ x0 ∧
-      ∀ x : ℝ, x0 ≤ x → |M x| ≤ C * x / (Real.log x) ^ k := by
+      ∀ x : ℝ, x0 ≤ x → |mertensSum x| ≤ C * x / (Real.log x) ^ k := by
   have hsec5 : ∀ α : ℕ, ∃ A : ℝ, 0 < A ∧ ∃ u0 : ℝ, Real.exp (Real.exp 2) ≤ u0 ∧
       ∀ x : ℝ, u0 ≤ x →
-        |M x| ≤ A * x * (Real.log (Real.log x)) ^ (2 * α) / (Real.log x) ^ α := by
+        |mertensSum x| ≤ A * x * (Real.log (Real.log x)) ^ (2 * α) / (Real.log x) ^ α := by
     intro α
     induction α with
     | zero =>
@@ -1871,7 +1879,7 @@ public theorem mertens_all_powers_of_el_marraki_pnt {B R v0 : ℝ} (hB : 0 < B) 
         ← Real.rpow_mul hlogx_pos.le, one_div_mul_cancel hm_pos.ne', Real.rpow_one] at h1
       exact h1
     have hMk1 := hM x hxu0
-    calc |M x| ≤ A * x * (Real.log (Real.log x)) ^ m / (Real.log x) ^ (k + 1) := hMk1
+    calc |mertensSum x| ≤ A * x * (Real.log (Real.log x)) ^ m / (Real.log x) ^ (k + 1) := hMk1
       _ ≤ A * x * ((m : ℝ) ^ m * Real.log x) / (Real.log x) ^ (k + 1) :=
           div_le_div_of_nonneg_right
             (mul_le_mul_of_nonneg_left hll_pow (mul_nonneg hA.le (lt_of_lt_of_le (Real.exp_pos _)
