@@ -11,7 +11,7 @@ An interpretation $\mathcal I$ is a *model* of a SROIF⁻ knowledge base $\mathc
 
 ## Remarks
 
-Complex role inclusion axioms, their semantics and the simplicity and regularity constraints are as in the source (p. 253), which writes $\sqsubseteq$ for the inclusion of relations that the page writes $\subseteq$ and observes that the role inclusions of SHOIF are the case $n = 1$. The page states the first clause of the regularity constraint as printed, writing $t$ for the source's $r$. The source defines models only for SHOIF knowledge bases (p. 249) and uses them for a SROIF⁻ knowledge base in Theorem 12 (p. 253); the page adds the notion of a model of a SROIF⁻ knowledge base.
+Complex role inclusion axioms, their semantics and the simplicity and regularity constraints are as in the source (p. 253), which writes $\sqsubseteq$ for the inclusion of relations that the page writes $\subseteq$ and observes that the role inclusions of SHOIF are the case $n = 1$. The page states the first clause of the regularity constraint as printed, writing $t$ for the source's $r$; with $t$ restricted to $\{s, \mathrm{Inv}(s)\}$, the clause is weaker than the one in which $t$ ranges over all roles, and #49712 discusses the difference. The source defines models only for SHOIF knowledge bases (p. 249) and uses them for a SROIF⁻ knowledge base in Theorem 12 (p. 253); the page adds the notion of a model of a SROIF⁻ knowledge base.
 
 ## Depends on
 

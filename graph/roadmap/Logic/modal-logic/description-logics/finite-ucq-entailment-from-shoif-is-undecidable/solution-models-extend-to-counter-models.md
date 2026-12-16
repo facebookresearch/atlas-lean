@@ -4,7 +4,7 @@ Let $\mathbb P$ be a finite list of [dominoes](../../../../TheoryOfComputation/u
 
 ## Remarks
 
-The page states Lemma 7 of the source (p. 251), reading the extension of $\mathcal I$ to $\mathcal I'$ as keeping the domain of $\mathcal I$ and the interpretation of the names that Definition 6 fixes.
+The page states Lemma 7 of the source (p. 251), reading the extension of $\mathcal I$ to $\mathcal I'$ as keeping the domain of $\mathcal I$ and the interpretation of the names that Definition 6 fixes. As printed, the proof of Lemma 7 (p. 251) interprets $\mathit{word}$ in $\mathcal I'$ by a relation that contains every pair $(v, v)$, so that $\mathcal I'$ satisfies $q_1$; the source's description of $\mathit{word}$ before Axioms (21) and (22) (p. 251) and the caption of Figure 2 (p. 252) make $\mathit{word}$ the transitive closure of $\mathit{next}$ instead, and #49712 records the repair.
 
 ## Depends on
 

@@ -19,6 +19,11 @@ The page states Lemma 8 of the source (p. 251). The source does not define isomo
 - [Models of SHOIF knowledge bases](models-of-shoif-knowledge-bases.md)
 - [Unions of conjunctive queries](unions-of-conjunctive-queries.md)
 
+## Proof depends on
+
+- [Counting through a map that is injective on a finite set](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-le-card-of-inj-on.md)
+- [Every point of a finite set is periodic under an injective map of the set to itself](../../../../GraphTheory/directed-graphs/functional-graphs/every-point-periodic-under-injective-finite-self-map.md)
+
 ## Sources
 
 - S. Rudolph, "Undecidability results for database-inspired reasoning problems in very expressive description logics", in C. Baral, J. P. Delgrande and F. Wolter (eds.), *Proceedings, Fifteenth International Conference on Principles of Knowledge Representation and Reasoning (KR 2016)*, AAAI Press, 2016, pp. 247–256; read in the [proceedings PDF in the AAAI digital library](https://cdn.aaai.org/ocs/12787/12787-57550-1-PB.pdf), whose page numbers are used: Definition 6, p. 250, and Lemma 8 and its proof, pp. 251–252.
