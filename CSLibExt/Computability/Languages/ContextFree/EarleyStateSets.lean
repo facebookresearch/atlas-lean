@@ -110,7 +110,9 @@ def earleyCompleterSteps (g : ContextFreeGrammar T) (w : List T) (i : ℕ) :
 /-- **Coding that separates the terminals of a grammar.** A coding $e : T \to \mathbb{N}$ of
 letters by natural numbers separates the terminals of a context-free grammar $g$ when every
 terminal $a$ that occurs in the right-hand side of a production of $g$ shares its code with no
-other letter: for every letter $b$, $e(b) = e(a)$ implies $b = a$. -/
+other letter: for every letter $b$, $e(b) = e(a)$ implies $b = a$.
+
+Source: derived here. -/
 def SeparatesTerminals (g : ContextFreeGrammar T) (e : T → ℕ) : Prop :=
   ∀ r ∈ g.rules, ∀ a b : T, Symbol.terminal a ∈ r.output → e b = e a → b = a
 
