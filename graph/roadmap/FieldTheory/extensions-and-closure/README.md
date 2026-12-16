@@ -24,3 +24,5 @@ Algebraic field extensions and closures: minimal polynomials, separable and pure
 - [Every field has an algebraic closure](algebraic-closure-existence.md)
 - [Every polynomial over a field has a splitting field](splitting-field-existence.md)
 - [Separable extension](separable-extension.md)
+- [Extending a multiplicative assignment on generators to an algebra map](exists-alg-hom-adjoin-apply-eq-of-is-alg.md)
+- [Prescribed Power Coefficients](exists-finite-dimensional-coeff-pow-mul.md)

@@ -39,10 +39,12 @@ not use their proofs.
 
 Sources: W. Hong, X. Zhao, J. Zhou, and Z. Suo, “A theory of coupled diffusion and large
 deformation in polymeric gels”, *Journal of the Mechanics and Physics of Solids* 56(5) (2008),
-1779–1793, Section 3, Eq. (21), https://doi.org/10.1016/j.jmps.2007.11.010;
+1779–1793, Section 3, Eq. (21), https://doi.org/10.1016/j.jmps.2007.11.010 (not read; unverified);
 S. Kolle et al., *Scientific Reports* 12 (2022), 11799, “Applying Flory–Rehner theory to PDMS gel
-swelling”, https://doi.org/10.1038/s41598-022-15553-4; S. Panyukov, *Polymers* 12(4) (2020), 767,
-Section 2, Eqs. (1) and (4), and Section 2.4, Eq. (23), https://doi.org/10.3390/polym12040767. -/
+swelling”, https://doi.org/10.1038/s41598-022-15553-4 (not read; unverified);
+S. Panyukov, *Polymers* 12(4) (2020), 767,
+Section 2, Eqs. (1) and (4), and Section 2.4, Eq. (23), https://doi.org/10.3390/polym12040767
+(not read; unverified). -/
 public def_wanted gaussianNetworkStretchingFreeEnergy (k T : ℝ) (_hk : 0 < k) (_hT : 0 < T) :
     let Positive := {x : ℝ // 0 < x}
     let Stretches := {stretch : Fin 3 → ℝ // ∀ i, 0 < stretch i}
