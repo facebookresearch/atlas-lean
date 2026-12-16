@@ -1,6 +1,6 @@
 # Uniqueness of the generalized-linear-model overlap optimizer except at countably many rates
 
-Assume the hypotheses of the replica-symmetric free-entropy theorem and suppose that $P_{\mathrm{out}}$ is informative. Define
+Assume the hypotheses of the replica-symmetric free-entropy theorem and suppose that the conditional output law is not almost everywhere constant in the Gaussian input: for a set of outputs $y$ of positive $\nu$-measure, the density $P_{\mathrm{out}}(y\mid\cdot)$ is not almost everywhere constant under the Gaussian law. Here $\nu$ is the output reference measure. Define
 
 $$
 D^*:=\left\{\alpha>0:\text{the replica-symmetric variational formula has a unique optimizing overlap }q^*(\alpha)\right\}.
@@ -21,7 +21,11 @@ None.
 
 ## Expansion
 
-Separate the convex-analysis ingredients in Appendix A.2: concavity of the limiting mutual-information value as a function of $\alpha$, the envelope theorem identifying differentiability with uniqueness of $I_{P_{\mathrm{out}}}(q)$ among optimizers, strict decrease of $I_{P_{\mathrm{out}}}$ for informative channels (SI Proposition 21), countability of the nondifferentiability set of a concave function, and continuity of $q^*$ on $D^*$.
+- Prove that $h(\alpha)=\inf_{q\in[0,\rho]}\big\{\alpha I_{P_{\mathrm{out}}}(q)+\sup_{r\ge0}\big(I_{P_0}(r)-\frac r2(\rho-q)\big)\big\}$, with $I_{P_0}$ and $I_{P_{\mathrm{out}}}$ the mutual informations of the two scalar channels, is concave on $(0,\infty)$ (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Appendix A.2).
+- Prove that $h$ is differentiable at $\alpha$ if and only if $I_{P_{\mathrm{out}}}$ takes one value on the minimizers $q$ in $h(\alpha)$, and that then $h'(\alpha)=I_{P_{\mathrm{out}}}(q^*(\alpha))$ (used without proof in Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Appendix A.2, citing Milgrom and Segal, 2002, *Envelope theorems for arbitrary choice sets*, Corollary 4).
+- Prove that $\Psi_{P_{\mathrm{out}}}$ is strictly increasing on $[0,\rho]$ when the conditional output law is not almost everywhere constant in the Gaussian input as specified above (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Proposition 21).
+- Prove that a concave function on $(0,\infty)$ is differentiable outside a countable set (used without proof in Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Appendix A.2).
+- Prove that $\alpha\mapsto q^*(\alpha)$ is nondecreasing and continuous on $D^*$ (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Appendix A.2).
 
 ## Sources
 
