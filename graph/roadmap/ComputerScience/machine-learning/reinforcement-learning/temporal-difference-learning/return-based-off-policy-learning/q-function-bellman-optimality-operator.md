@@ -2,9 +2,7 @@
 
 Let $M$ be a Markov decision process with a finite set of states $S$, a finite nonempty set of actions $A$, and rewards $r(s, a)$ and transition values $p(s, a, s')$ in a linearly ordered field $K$, and let $\gamma \in K$. The Q-form Bellman optimality operator $T$ sends an action-value estimate $Q : S \times A \to K$ to
 
-$$(TQ)(s, a) = r(s, a) + \gamma \sum_{s' \in S} p(s, a, s') \max_{b \in A} Q(s', b);$$
-
-the maximum exists because $A$ is finite and nonempty.
+$$(TQ)(s, a) = r(s, a) + \gamma \sum_{s' \in S} p(s, a, s') \max_{b \in A} Q(s', b).$$
 
 The transition values need not be nonnegative or sum to $1$.
 
