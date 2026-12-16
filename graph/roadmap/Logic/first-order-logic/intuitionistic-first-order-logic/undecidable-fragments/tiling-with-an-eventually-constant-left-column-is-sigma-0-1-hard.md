@@ -13,8 +13,9 @@ The [tiling problem with a fixed origin and an eventually constant left column](
 
 ## Expansion
 
-- Prove that the set of Turing machines that halt on the blank tape is $\Sigma^0_1$-hard (used without proof in Rybakov, 2026, Corollary 10.3).
+- Prove that the set of Turing machines that halt on the blank tape is $\Sigma^0_1$-hard (used without proof in Rybakov, 2025, arXiv:2505.00531v2, Corollary 10.3).
 
 ## Sources
 
 - M. Rybakov, "Superintuitionistic predicate logics of linear Kripke frames: undecidability with two individual variables", *Annals of Pure and Applied Logic* 177(10), 2026, article 103811, doi:10.1016/j.apal.2026.103811; read as arXiv:2505.00531v2, <https://arxiv.org/abs/2505.00531v2>: Corollary 10.3 of arXiv:2505.00531v2.
+- arXiv:2505.00531v2 (2025), read; published as M. Rybakov, *Annals of Pure and Applied Logic* 177(10), 2026, article 103811.
