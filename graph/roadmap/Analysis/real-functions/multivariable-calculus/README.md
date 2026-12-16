@@ -26,6 +26,7 @@ Functions on R^n: partial derivatives, gradients, Jacobians, Hessians, implicit 
 - [Smooth functions vanishing on the axes are $O(|x|\,|y|)$ near the origin](exists-abs-le-mul-abs-mul-abs-of-cont-di.md)
 - [Taylor's theorem with little-o remainder in several variables](taylor-is-little-o-multivariable.md)
 - [Implicit function theorem](implicit-function-theorem.md)
+- [Derivative of the implicit function of a $C^n$ map](derivative-of-an-implicit-function.md)
 
 ## Sources
 
