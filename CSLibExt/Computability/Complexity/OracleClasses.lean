@@ -77,8 +77,9 @@ def applyOracleGate (O : List Bool → Bool) (N i j : ℕ) (ψ : Fin (2 ^ N) →
 
 /-- **The oracle flip is an involution.** For every function $O$ from bitstrings to booleans,
 all natural numbers $N$, $i$, $j$ and every basis index $s \in \{0, \dots, 2^N - 1\}$, applying
-the oracle flip for $O$, $N$, $i$ and $j$ twice to $s$ gives back $s$: flipping the digit at
-position $j$ leaves the digits at the positions $i, \dots, j - 1$ that $O$ reads unchanged. -/
+the oracle flip for $O$, $N$, $i$ and $j$ twice to $s$ gives back $s$.
+
+Source: derived here. -/
 theorem oracleFlip_oracleFlip (O : List Bool → Bool) (N i j : ℕ) (s : Fin (2 ^ N)) :
     oracleFlip O N i j (oracleFlip O N i j s) = s := by
   have hquery : ((List.range (j - i)).map fun k =>
@@ -101,7 +102,9 @@ theorem oracleFlip_oracleFlip (O : List Bool → Bool) (N i j : ℕ) (s : Fin (2
 to booleans, all natural numbers $N$, $i$, $j$ and every basis index
 $t \in \{0, \dots, 2^N - 1\}$, applying the oracle gate for $O$, $N$, $i$ and $j$ to the basis
 state $|t\rangle$, the vector with entry $1$ at $t$ and $0$ elsewhere, gives the basis state
-$|t'\rangle$, where $t'$ is the oracle flip of $t$ for $O$, $N$, $i$ and $j$. -/
+$|t'\rangle$, where $t'$ is the oracle flip of $t$ for $O$, $N$, $i$ and $j$.
+
+Source: derived here. -/
 theorem applyOracleGate_single (O : List Bool → Bool) (N i j : ℕ) (t : Fin (2 ^ N)) :
     applyOracleGate O N i j (Pi.single t 1) = Pi.single (oracleFlip O N i j t) 1 := by
   funext s
@@ -117,7 +120,9 @@ theorem applyOracleGate_single (O : List Bool → Bool) (N i j : ℕ) (t : Fin (
 /-- **An oracle gate preserves the squared norm.** For every function $O$ from bitstrings to
 booleans, all natural numbers $N$, $i$, $j$ and every state vector $\psi$ on $N$ qubits, the
 squared norm $\sum_s |\psi(s)|^2$ of the state obtained by applying the oracle gate for $O$, $N$,
-$i$ and $j$ to $\psi$ equals that of $\psi$. -/
+$i$ and $j$ to $\psi$ equals that of $\psi$.
+
+Source: derived here. -/
 theorem sqNorm_applyOracleGate (O : List Bool → Bool) (N i j : ℕ) (ψ : Fin (2 ^ N) → ℂ) :
     sqNorm (applyOracleGate O N i j ψ) = sqNorm ψ := by
   have hinv : Function.Involutive (oracleFlip O N i j) := oracleFlip_oracleFlip O N i j
@@ -129,13 +134,17 @@ theorem sqNorm_applyOracleGate (O : List Bool → Bool) (N i j : ℕ) (ψ : Fin 
 /-- **Gate of a quantum oracle circuit.** A pair of a boolean and an encoded 2-local gate
 $(i, j, e)$. With the boolean false it encodes the 2-local gate $(i, j, e)$ on the qubits $i$ and
 $j$ with entries $e$; with the boolean true it encodes the oracle gate with query qubits
-$i, i + 1, \dots, j - 1$ and answer qubit $j$, and $e$ is not used. -/
+$i, i + 1, \dots, j - 1$ and answer qubit $j$, and $e$ is not used.
+
+Source: derived here. -/
 abbrev OracleCircuitGate := Bool × QGate
 
 /-- **Well-formed gate of a quantum oracle circuit.** On $N$ qubits, a gate $(\mathrm{false}, g)$
 is well-formed when the 2-local gate $g = (i, j, e)$ is, that is, when $i < j < N$ and the
 $4 \times 4$ matrix $U$ encoded by $e$ satisfies $U^* U = I$, and an oracle gate
-$(\mathrm{true}, (i, j, e))$ is well-formed when $i \le j < N$. -/
+$(\mathrm{true}, (i, j, e))$ is well-formed when $i \le j < N$.
+
+Source: derived here. -/
 def OracleCircuitGateWellFormed (N : ℕ) (g : OracleCircuitGate) : Prop :=
   if g.1 then g.2.1 ≤ g.2.2.1 ∧ g.2.2.1 < N else QGateWellFormed N g.2
 
@@ -144,7 +153,9 @@ booleans, a state vector $\psi$ on $N$ qubits and a list of oracle-circuit gates
 $g_1, \dots, g_k$, the state obtained by applying $g_1$ to $\psi$, then $g_2$ to the result, and
 so on up to $g_k$, where a gate $(\mathrm{false}, g)$ acts as the 2-local gate $g$ on $N$
 qubits and a gate $(\mathrm{true}, (i, j, e))$ acts as the oracle gate for $O$, $N$, $i$ and $j$
-defined above. For the empty list it is $\psi$ itself. -/
+defined above. For the empty list it is $\psi$ itself.
+
+Source: derived here. -/
 def applyOracleCircuit (O : List Bool → Bool) (N : ℕ) (gates : List OracleCircuitGate)
     (ψ : Fin (2 ^ N) → ℂ) : Fin (2 ^ N) → ℂ :=
   gates.foldl
@@ -153,7 +164,9 @@ def applyOracleCircuit (O : List Bool → Bool) (N : ℕ) (gates : List OracleCi
 /-- **A circuit of well-formed oracle-circuit gates preserves the squared norm.** For every
 function $O$ from bitstrings to booleans, every list of oracle-circuit gates each well-formed on
 $N$ qubits and every state vector $\psi$ on $N$ qubits, the squared norm $\sum_s |\psi(s)|^2$ of
-the state obtained by applying the circuit to $\psi$ equals that of $\psi$. -/
+the state obtained by applying the circuit to $\psi$ equals that of $\psi$.
+
+Source: derived here. -/
 theorem sqNorm_applyOracleCircuit (O : List Bool → Bool) {N : ℕ} {gates : List OracleCircuitGate}
     (hgates : ∀ g ∈ gates, OracleCircuitGateWellFormed N g) (ψ : Fin (2 ^ N) → ℂ) :
     sqNorm (applyOracleCircuit O N gates ψ) = sqNorm ψ := by
@@ -223,7 +236,9 @@ def AvgPWithOracle (O : List Bool → Bool) : DecisionComplexityClass :=
 
 /-- **Polynomial time relative to an oracle is contained in average-case polynomial time.** For
 every function $O$ from bitstrings to booleans, every decision problem in $\mathrm{P}^O$ is in
-$\mathrm{AvgP}^O$. -/
+$\mathrm{AvgP}^O$.
+
+Source: derived here. -/
 theorem pWithOracle_subset_avgPWithOracle (O : List Bool → Bool) :
     PWithOracle O ⊆ AvgPWithOracle O := by
   intro L hL
