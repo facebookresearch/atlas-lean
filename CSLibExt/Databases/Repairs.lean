@@ -45,7 +45,8 @@ def IsConsistent (X : Set F) : Prop :=
 /-- **Block of a fact in an instance.** Let each fact $f$ have a key $\kappa(f)$, standing for its
 relation name together with its values at the key positions of that relation. For a set $db$ of
 facts and a fact $f$, the block of $f$ in $db$ is the set $\{g \in db : \kappa(g) = \kappa(f)\}$ of
-the facts of $db$ with the key of $f$.
+the facts of $db$ with the key of $f$. The source anchors a block at a fact of $db$; this definition
+also accepts a fact $f$ outside $db$.
 
 Source: [P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering
 for conjunctive queries* (arXiv:1501.07864v1, Section 3, p. 3)][koutris2015trichotomy]. -/
@@ -62,9 +63,13 @@ for conjunctive queries* (arXiv:1501.07864v1, Section 3, p. 3)][koutris2015trich
 def IsRepair (db r : Set F) : Prop :=
   Maximal (fun X => X ⊆ db ∧ IsConsistent key X) r
 
-/-- **Repairs are block selections.** For a set $db$ of facts under primary keys, a set $r$ of facts
-is a repair of $db$, a maximal consistent subset, if and only if $r \subseteq db$ and $r$ contains
-exactly one fact of every block of $db$.
+/-- **Repairs are block selections.** Let $F$ be a set of facts, let $\kappa : F \to K$ be an
+arbitrary key map, and let $db \subseteq F$. Call a set of facts consistent if no two distinct facts
+of it have the same key, and for $f \in db$ let the block of $f$ be the nonempty set
+$\{g \in db : \kappa(g) = \kappa(f)\}$. A set $r$ of facts is a repair of $db$, a maximal (under
+inclusion) consistent subset of $db$, if and only if $r \subseteq db$ and $r$ contains exactly one
+fact of the block of every $f \in db$. Under one primary key per relation, $\kappa(f)$ is the
+relation name of $f$ together with its values at the key positions.
 
 Source: [P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering
 for conjunctive queries* (arXiv:1501.07864v1, Section 3, p. 3, for blocks, consistency and
@@ -99,10 +104,14 @@ theorem isRepair_iff (db r : Set F) :
     rw [hXcons x hx g (hrX hg) hgk.symm]
     exact hg
 
-/-- **Consistent answers to single-atom queries.** For a set $db$ of facts under primary keys and a
-property $P$ of facts, such as being an instance of an atom $R(\vec s, \vec t)$ with the key
-positions filled by $\vec s$, every repair of $db$ contains a fact with property $P$ if and only if
-some block of $db$ consists only of facts with property $P$.
+/-- **Consistent answers to single-atom queries.** Let $F$ be a set of facts, let
+$\kappa : F \to K$ be an arbitrary key map, and let $db \subseteq F$, with consistency, repairs and
+the block $\{g \in db : \kappa(g) = \kappa(f)\}$ of $f \in db$ as above. For every property $P$ of
+facts, every repair of $db$ contains a fact with property $P$ if and only if there is an $f \in db$
+whose block consists only of facts with property $P$. For a schema with one primary key per relation,
+with $\kappa(f)$ the relation name of $f$ together with its values at the key positions, $P$ may be
+the property of being an instance of an atom $R(\vec s, \vec t)$ with the key positions filled by
+$\vec s$.
 
 Source: derived here, with blocks, consistency and repairs as in [P. Koutris and J. Wijsen,
 *A trichotomy in the data complexity of certain query answering for conjunctive queries*
