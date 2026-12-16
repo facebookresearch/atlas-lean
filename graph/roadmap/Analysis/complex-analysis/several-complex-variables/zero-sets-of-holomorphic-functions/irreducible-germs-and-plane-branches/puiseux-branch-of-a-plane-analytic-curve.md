@@ -10,7 +10,6 @@ The equations defining the curve need not be polynomial. The conclusion gives a 
 
 - [Reducibility and irreducibility of an analytic set germ](reducibility-of-an-analytic-set-germ.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Open unit disc](../../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
 
 ## Proof depends on
 

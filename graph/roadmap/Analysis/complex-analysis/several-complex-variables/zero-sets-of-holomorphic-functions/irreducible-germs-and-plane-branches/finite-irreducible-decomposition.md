@@ -1,6 +1,6 @@
 # Finite irreducible decomposition of an analytic germ
 
-Let $(X,p)$ be a nonempty analytic set germ at $p\in\mathbb C^n$. It is the union of finitely many irreducible analytic germs at $p$, no one of which is contained in another. The representatives and inclusions in this statement are local. It is an existence statement; the general uniqueness proof is not part of the proposition.
+Let $(X,p)$ be an analytic set germ at $p\in\mathbb C^n$. It is the union of finitely many irreducible analytic germs at $p$, no one of which is contained in another. The representatives and inclusions in this statement are local. It is an existence statement; the general uniqueness proof is not part of the proposition.
 
 ## Depends on
 
