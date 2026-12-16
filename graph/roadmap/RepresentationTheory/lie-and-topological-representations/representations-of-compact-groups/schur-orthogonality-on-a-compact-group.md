@@ -11,11 +11,7 @@ $c'_{x,y}(g) = \langle \tau'(g)x, y \rangle$.
 1. If $\tau$ and $\tau'$ are not isomorphic, then
    $\int_K c_{u,v}(g) \, \overline{c'_{x,y}(g)} \, dg = 0$ for all $u, v \in V$ and $x, y \in V'$.
 2. For all $u, v, x, y \in V$,
-
-   $$
-   \int_K c_{u,v}(g) \, \overline{c_{x,y}(g)} \, dg = \frac{1}{\dim V} \, \langle u, x \rangle \, \overline{\langle v, y \rangle} .
-   $$
-
+   $\int_K c_{u,v}(g) \, \overline{c_{x,y}(g)} \, dg = \langle u, x \rangle \, \overline{\langle v, y \rangle} / \dim V$.
    In particular, for an orthonormal basis $e_1, \dots, e_n$ of $V$, the matrix coefficients
    $\tau_{ij} = c_{e_i, e_j}$ satisfy
    $\int_K \tau_{ij}(g) \, \overline{\tau_{lm}(g)} \, dg = \delta_{il} \delta_{jm} / n$.
