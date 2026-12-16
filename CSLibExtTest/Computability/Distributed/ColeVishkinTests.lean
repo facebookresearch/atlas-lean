@@ -43,7 +43,7 @@ example : cvColor 4 0 (by decide) = 5 := by decide
 
 /-- The bound `cvColor_lt` for the near-bound example. -/
 example : cvColor 4 0 (by decide) < 2 * 3 :=
-  cvColor_lt 4 0 (by decide) (by decide) (by decide) (by decide)
+  cvColor_lt 4 0 (by decide) (by decide) (by decide)
 
 /-- Two rounds on the path colored `5, 7, 2, 6` give `2, 1, 4` and then
 `0, 1`, proper at each round. -/
@@ -61,6 +61,6 @@ example : cvColor 0 1 (by decide) ≠ cvColor 1 2 (by decide) :=
 
 /-- Colors below `2 ^ 2` step to colors below `2 * 2`. -/
 example : cvColor 2 3 (by decide) < 2 * 2 :=
-  cvColor_lt 2 3 (by decide) (by decide) (by decide) (by decide)
+  cvColor_lt 2 3 (by decide) (by decide) (by decide)
 
 end Cslib.Distributed.ColeVishkinTests
