@@ -489,7 +489,7 @@ private theorem wtaub_modDil_integrable {V : ℝ → ℂ} (hV : Integrable V vol
   rw [e2]
   exact (hV.norm.comp_mul_left' (ne_of_gt hδ)).const_mul _
 
-private theorem wtaub_modDil_norm {V : ℝ → ℂ} (_hV : Integrable V volume)
+private theorem wtaub_modDil_norm {V : ℝ → ℂ}
     (w₀ : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     ∫ x, ‖wtaubModDil V w₀ δ x‖ = ∫ x, ‖V x‖ := by
   have enorm : (fun x => ‖wtaubModDil V w₀ δ x‖) =
@@ -508,7 +508,7 @@ private theorem wtaub_modDil_norm {V : ℝ → ℂ} (_hV : Integrable V volume)
       _ = ∫ x, ‖V x‖ := by
           rw [hsub, ← mul_assoc, mul_inv_cancel₀ (ne_of_gt hδ), one_mul]
 
-private theorem wtaub_modDil_fourier {V : ℝ → ℂ} (_hV : Integrable V volume)
+private theorem wtaub_modDil_fourier {V : ℝ → ℂ}
     (w₀ : ℝ) {δ : ℝ} (hδ : 0 < δ) (ξ : ℝ) :
     𝓕 (wtaubModDil V w₀ δ) ξ = 𝓕 V ((ξ - w₀) / δ) := by
   have hδc : (δ : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hδ
@@ -1089,7 +1089,7 @@ private theorem wtaub_local_inverse {f : ℝ → ℂ} (hf : Integrable f volume)
       wtaub_fourier_const_mul _ _ ξ, Real.fourier_mul_convolution_eq hf hWδ]
   have hF1 : ∀ ξ : ℝ, |ξ - w₀| < d / 2 → 𝓕 (wtaubModDil V w₀ (d / 2)) ξ = 1 := by
     intro ξ hξ
-    rw [wtaub_modDil_fourier hVint w₀ hδ ξ]
+    rw [wtaub_modDil_fourier w₀ hδ ξ]
     apply hV1
     rw [abs_div, abs_of_pos hδ]
     exact le_of_lt ((div_lt_one hδ).mpr hξ)
@@ -1576,7 +1576,7 @@ theorem wiener_tauberian_L1
       Real.fourierChar.map_zero_eq_one, Circle.coe_one, one_mul]
   have hWfourier : ∀ ξ : ℝ, 𝓕 (wtaubDil V lam) ξ = 𝓕 V (ξ / lam) := by
     intro ξ
-    rw [← hWdileq, wtaub_modDil_fourier hVi 0 hlampos ξ, sub_zero]
+    rw [← hWdileq, wtaub_modDil_fourier 0 hlampos ξ, sub_zero]
   have hksupp : ∀ ξ : ℝ, ξ ∉ Set.Icc (-(2 * lam)) (2 * lam) →
       𝓕 (wtaubDil V lam ⋆[ContinuousLinearMap.mul ℂ ℂ] g) ξ = 0 := by
     intro ξ hξ

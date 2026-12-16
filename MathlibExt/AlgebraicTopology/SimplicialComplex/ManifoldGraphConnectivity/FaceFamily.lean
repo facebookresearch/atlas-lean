@@ -201,7 +201,7 @@ private lemma link_face {V : Type*} [DecidableEq V] {K : FaceSet V} {s t : Finse
   hK.2 ht.2 subset_union_left
 
 private lemma link_pure {V : Type*} [DecidableEq V] {K : FaceSet V} {r : ℕ} {s : Finset V}
-    (hp : IsPure K r) (_hs : s ∈ K) : IsPure (link K s) (r - s.card) := by
+    (hp : IsPure K r) : IsPure (link K s) (r - s.card) := by
   intro a ha
   obtain ⟨F, hF, haF, hc⟩ := hp ha.2
   have hsF : s ⊆ F := subset_union_right.trans haF
@@ -276,9 +276,9 @@ private lemma connected_normal {V : Type*} [Fintype V] [DecidableEq V] {K : Face
   simpa [link_empty] using hK.2.2.2.2 hK.1.1 (by simpa using hr)
 
 private lemma facet_link_iff {V : Type*} [DecidableEq V] {K : FaceSet V} {r : ℕ} {s t : Finset V}
-    (_hK : IsComplex K) (hp : IsPure K r) (hs : s ∈ K) :
+    (hp : IsPure K r) (hs : s ∈ K) :
     Facet (link K s) t ↔ Disjoint t s ∧ Facet K (t ∪ s) := by
-  rw [facet_iff (link_pure hp hs), facet_iff hp]
+  rw [facet_iff (link_pure hp), facet_iff hp]
   constructor
   · rintro ⟨⟨hd, hf⟩, hc⟩
     refine ⟨hd, hf, ?_⟩
@@ -290,7 +290,7 @@ private lemma facet_link_iff {V : Type*} [DecidableEq V] {K : FaceSet V} {r : �
     omega
 
 private lemma link_normal_condition {V : Type*} [Fintype V] [DecidableEq V] {K : FaceSet V}
-    {r : ℕ} {s : Finset V} (_hK : IsComplex K) (hp : IsPure K r)
+    {r : ℕ} {s : Finset V} (hp : IsPure K r)
     (hn : ∀ ⦃s⦄, s ∈ K → s.card + 2 ≤ r →
       ConnectedOn (link K s) (vertices (link K s))) (hs : s ∈ K) :
     ∀ ⦃t⦄, t ∈ link K s → t.card + 2 ≤ r - s.card →
@@ -303,11 +303,11 @@ private lemma link_normal_condition {V : Type*} [Fintype V] [DecidableEq V] {K :
   omega
 
 private lemma facet_step_lift {V : Type*} [DecidableEq V] {K : FaceSet V} {r : ℕ}
-    {F G : Finset V} {x : V} (hK : IsComplex K) (hp : IsPure K r) (hx : {x} ∈ K)
+    {F G : Finset V} {x : V} (hp : IsPure K r) (hx : {x} ∈ K)
     (h : FacetStep (link K {x}) (r - 1) F G) :
     FacetStep K r (F ∪ {x}) (G ∪ {x}) := by
-  have hF := (facet_link_iff hK hp hx).mp h.1
-  have hG := (facet_link_iff hK hp hx).mp h.2.1
+  have hF := (facet_link_iff hp hx).mp h.1
+  have hG := (facet_link_iff hp hx).mp h.2.1
   have hxF : x ∉ F := by simpa using hF.1
   have hxG : x ∉ G := by simpa using hG.1
   refine ⟨hF.2, hG.2, ?_, ?_⟩
@@ -326,12 +326,12 @@ private lemma facet_step_lift {V : Type*} [DecidableEq V] {K : FaceSet V} {r : �
     omega
 
 private lemma facet_path_lift {V : Type*} [DecidableEq V] {K : FaceSet V} {r : ℕ}
-    {F G : Finset V} {x : V} (hK : IsComplex K) (hp : IsPure K r) (hx : {x} ∈ K)
+    {F G : Finset V} {x : V} (hp : IsPure K r) (hx : {x} ∈ K)
     (h : Relation.ReflTransGen (FacetStep (link K {x}) (r - 1)) F G) :
     Relation.ReflTransGen (FacetStep K r) (F ∪ {x}) (G ∪ {x}) := by
   induction h with
   | refl => exact .refl
-  | tail _ he ih => exact ih.tail (facet_step_lift hK hp hx he)
+  | tail _ he ih => exact ih.tail (facet_step_lift hp hx he)
 
 private lemma strong_of_normal {V : Type*} [Fintype V] [DecidableEq V] {K : FaceSet V} {r : ℕ}
     (hK : IsComplex K) (hp : IsPure K r)
@@ -362,18 +362,18 @@ private lemma strong_of_normal {V : Type*} [Fintype V] [DecidableEq V] {K : Face
       intro v A B hA hB hvA hvB
       have hvK : {v} ∈ K := hK.2 hA.1 (singleton_subset_iff.mpr hvA)
       have hlK := link_complex hK hvK
-      have hlp : IsPure (link K {v}) (r - 1) := by simpa using link_pure hp hvK
-      have hln := link_normal_condition hK hp hn hvK
+      have hlp : IsPure (link K {v}) (r - 1) := by simpa using link_pure (s := {v}) hp
+      have hln := link_normal_condition hp hn hvK
       have hls := ih (r - 1) (by omega) hlK hlp (by simpa using hln)
       have hAe : Facet (link K {v}) (A.erase v) := by
-        apply (facet_link_iff hK hp hvK).mpr
+        apply (facet_link_iff hp hvK).mpr
         refine ⟨by simp, ?_⟩
         simpa [hvA] using hA
       have hBe : Facet (link K {v}) (B.erase v) := by
-        apply (facet_link_iff hK hp hvK).mpr
+        apply (facet_link_iff hp hvK).mpr
         refine ⟨by simp, ?_⟩
         simpa [hvB] using hB
-      have hpath := facet_path_lift hK hp hvK (hls.2 hAe hBe)
+      have hpath := facet_path_lift hp hvK (hls.2 hAe hBe)
       simpa [hvA, hvB] using hpath
     have hconn : ConnectedOn K (vertices K) := by
       simpa [link_empty] using hn hK.1 (by simpa using hr)
@@ -397,8 +397,8 @@ private lemma normal_link {V : Type*} [Fintype V] [DecidableEq V] {K : FaceSet V
     {s : Finset V} (hK : NormalPseudomanifold K r) (hs : s ∈ K) :
     NormalPseudomanifold (link K s) (r - s.card) := by
   have hlK := link_complex hK.1 hs
-  have hlp := link_pure hK.2.1 hs
-  have hln := link_normal_condition hK.1 hK.2.1 hK.2.2.2.2 hs
+  have hlp := link_pure (s := s) hK.2.1
+  have hln := link_normal_condition hK.2.1 hK.2.2.2.2 hs
   refine ⟨hlK, hlp, ?_, strong_of_normal hlK hlp hln, hln⟩
   intro t ht hc
   have hsr := face_card_le hK.2.1 hs

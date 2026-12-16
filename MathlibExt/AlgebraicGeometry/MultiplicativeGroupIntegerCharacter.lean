@@ -65,7 +65,6 @@ private theorem laurentUnit_zpow (n : ℤ) :
   simp
 
 private theorem coeff_corner (p q : LaurentPolynomial ℂ) (a b : ℤ)
-    (_ha : a ∈ p.coeff.support) (_hb : b ∈ q.coeff.support)
     (hu : ∀ i ∈ p.coeff.support, ∀ j ∈ q.coeff.support, i + j = a + b → i = a) :
     (p*q).coeff (a+b) = p.coeff a * q.coeff b := by
   apply AddMonoidAlgebra.coeff_mul_add_of_uniqueAdd
@@ -90,7 +89,7 @@ private theorem laurent_unit_monomial (u : (LaurentPolynomial ℂ)ˣ) :
   have corner (s t : ℤ) (hs : s ∈ P) (ht : t ∈ Q)
       (hu : ∀ i ∈ P, ∀ j ∈ Q, i+j=s+t → i=s) : s+t=0 := by
     have e : (p*q).coeff (s+t) ≠ 0 := by
-      rw [coeff_corner p q s t hs ht hu]
+      rw [coeff_corner p q s t hu]
       exact mul_ne_zero (Finsupp.mem_support_iff.mp hs) (Finsupp.mem_support_iff.mp ht)
     rw [hpq, LaurentPolynomial.T_apply] at e
     by_contra hn
