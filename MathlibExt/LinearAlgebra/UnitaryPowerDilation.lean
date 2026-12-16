@@ -19,7 +19,7 @@ import Mathlib.Analysis.Matrix.Order
 
 A unitary dilation through power $N$ recovers the first $N$ powers of a contraction after
 compression to the original space. Each additional power requires another copy of the defect
-space, and a truncated shift attains precisely that cost.
+space, and that cost is attained.
 
 ## Main results
 
@@ -226,16 +226,16 @@ private theorem transport_dilation (T : End ℂ E) (N : ℕ) (J : E →ₗᵢ[�
   rw [iter, e.inner_map_map, hd k hk]
 
 /-- **Least dimension of a finite unitary power dilation.** Let $T$ be a contraction on a
-finite-dimensional complex Hilbert space $H$, and $N\geq1$. Among the finite-dimensional spaces
-admitting a unitary whose first $N$ powers compress to the corresponding powers of $T$, the
-least dimension is $\dim H+N\operatorname{rank}(I-T^*T)$.
+finite-dimensional complex Hilbert space $H$, and $N\geq1$. The least $m$ such that $\mathbb C^m$
+carries an isometric embedding $J$ of $H$ and a unitary $U$ with $J^*U^kJ=T^k$ for
+$0\le k\le N$ is $\dim H+N\operatorname{rank}(I-T^*T)$.
 
 Source: E. Levy and O. M. Shalit, *Dilation theory in finite dimensions: the possible, the
 impossible and the unknown*, Rocky Mountain J. Math. 44 (2014), 203–221,
 [DOI](https://doi.org/10.1216/rmj-2014-44-1-203); read in
 [arXiv:1012.4514v2](https://arxiv.org/pdf/1012.4514v2), Theorem 1.3, p. 2,
-and Corollary 2.2, p. 4. The rank of $I-T^*T$ equals the dimension of the range of its positive
-square root, the source's defect dimension. -/
+and Corollary 2.2, p. 4. The source writes the bound as $n+Nd_T$ with
+$d_T=\dim\operatorname{ran}(I-T^*T)^{1/2}$; this statement uses $\operatorname{rank}(I-T^*T)$. -/
 theorem isLeast_unitaryPowerDilation_dimension [FiniteDimensional ℂ E] (T : End ℂ E)
     (ht : ∀ x, ‖T x‖ ≤ ‖x‖) (N : ℕ) (hN : 0 < N) :
     IsLeast {m : ℕ | ∃ (J : E →ₗᵢ[ℂ] EuclideanSpace ℂ (Fin m))
