@@ -24,6 +24,10 @@ function by a translation and leaves its degree unchanged.
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 10.59 (Noetherian local rings), Definition 10.59.1 and the text after it,
