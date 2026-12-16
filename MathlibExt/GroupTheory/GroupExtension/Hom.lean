@@ -53,16 +53,6 @@ namespace Hom
 variable {S : GroupExtension N E G} {T : GroupExtension N' E' G'}
 variable {U : GroupExtension N'' E'' G''}
 
-@[simp]
-theorem inl_comm_apply (f : S.Hom T) (n : N) :
-    f.totalHom (S.inl n) = T.inl (f.kernelHom n) :=
-  DFunLike.congr_fun f.inl_comm n
-
-@[simp]
-theorem rightHom_comm_apply (f : S.Hom T) (e : E) :
-    T.rightHom (f.totalHom e) = f.quotientHom (S.rightHom e) :=
-  DFunLike.congr_fun f.rightHom_comm e
-
 /-- A morphism of extensions is determined by its map on total groups. -/
 @[ext]
 theorem ext {f g : S.Hom T} (h : f.totalHom = g.totalHom) : f = g := by
@@ -71,17 +61,17 @@ theorem ext {f g : S.Hom T} (h : f.totalHom = g.totalHom) : f = g := by
     apply T.inl_injective
     calc
       T.inl (f.kernelHom n) = f.totalHom (S.inl n) :=
-        (inl_comm_apply f n).symm
+        (DFunLike.congr_fun f.inl_comm n).symm
       _ = g.totalHom (S.inl n) := by rw [h]
-      _ = T.inl (g.kernelHom n) := inl_comm_apply g n
+      _ = T.inl (g.kernelHom n) := DFunLike.congr_fun g.inl_comm n
   have hquotient : f.quotientHom = g.quotientHom := by
     ext q
     obtain ⟨e, rfl⟩ := S.rightHom_surjective q
     calc
       f.quotientHom (S.rightHom e) = T.rightHom (f.totalHom e) :=
-        (rightHom_comm_apply f e).symm
+        (DFunLike.congr_fun f.rightHom_comm e).symm
       _ = T.rightHom (g.totalHom e) := by rw [h]
-      _ = g.quotientHom (S.rightHom e) := rightHom_comm_apply g e
+      _ = g.quotientHom (S.rightHom e) := DFunLike.congr_fun g.rightHom_comm e
   cases f
   cases g
   simp_all
