@@ -1,6 +1,6 @@
 # Nonvanishing of a normalized dualizing complex at a minimal prime
 
-Let $(A, \mathfrak m, \kappa)$, with [residue field](../../local-rings-and-residue-fields/residue-field-local-ring.md) $\kappa$, be a [Noetherian](../../../noetherian-and-artinian-rings/noetherian-ring.md) [local ring](../../local-rings-and-residue-fields/local-ring.md) with [normalized dualizing complex](dualizing-complex.md) $\omega_A^\bullet$. Let $\mathfrak p$ be a minimal prime of $A$ and let $e$ be an integer with [$\dim$](../../krull-dimension/krull-dimension.md)$(A/\mathfrak p) = e$. For every integer $i$, the [localization](../../../../Algebra/modules/module-localization.md) $H^i(\omega_A^\bullet)_\mathfrak p$ is nonzero if and only if $i = -e$.
+Let $(A, \mathfrak m, \kappa)$, with [residue field](../../local-rings-and-residue-fields/residue-field-local-ring.md) $\kappa$, be a [Noetherian](../../../noetherian-and-artinian-rings/noetherian-ring.md) [local ring](../../local-rings-and-residue-fields/local-ring.md) with [normalized dualizing complex](dualizing-complex.md) $\omega_A^\bullet$. Let $\mathfrak p$ be a minimal prime of $A$ (a prime ideal minimal under inclusion) and let $e$ be an integer with [$\dim$](../../krull-dimension/krull-dimension.md)$(A/\mathfrak p) = e$. For every integer $i$, the [localization](../../../../Algebra/modules/module-localization.md) $H^i(\omega_A^\bullet)_\mathfrak p$ is nonzero if and only if $i = -e$.
 
 ## Depends on
 
@@ -19,8 +19,7 @@ None.
 
 ## Expansion
 
-- Define minimal primes of a ring.
-- Define the derived hom $R\operatorname{Hom}_A(K, L)$ of objects of $D(A)$ (Stacks, More on Algebra, Section 15.75, Tag 0A5W).
+- Define the derived hom $R\operatorname{Hom}_A(K, L)$ of objects of $D(A)$ as the derived Hom of complexes (Stacks, More on Algebra, Section 15.75, Tag 0A5W).
 - Define $\operatorname{Ext}^i_A(M, \omega_A^\bullet) = H^i(R\operatorname{Hom}_A(M, \omega_A^\bullet))$ (Stacks, More on Algebra, Section 15.75, Tag 0A5W).
 - Prove that for a ring map $R \to R'$ and $K, M$ in the [derived category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md) $D(R)$ the map $R\operatorname{Hom}_R(K, M) \otimes_R^{\mathbf L} R'$ (with $\otimes_R^{\mathbf L}$ the [derived tensor product](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md)) $\to R\operatorname{Hom}_{R'}(K \otimes_R^{\mathbf L} R', M \otimes_R^{\mathbf L} R')$ is an isomorphism when $R \to R'$ is flat, $K$ is pseudo-coherent and $M \in D^+(R)$ (Stacks, More on Algebra, Tag 0A6A).
 - Prove that if $(A, \mathfrak m, \kappa)$ is a Noetherian local ring with normalized dualizing complex $\omega_A^\bullet$ and $A \to B$ is surjective, then $R\operatorname{Hom}_A(B, \omega_A^\bullet)$ is a normalized dualizing complex for $B$ (Stacks, Dualizing Complexes, Tag 0A7N).
