@@ -163,6 +163,7 @@ private lemma analyticAt_transition {Z : Type*} [TopologicalSpace Z] [ChartedSpa
 
 variable [IsManifold 𝓘(ℂ) 1 X] [IsManifold 𝓘(ℂ) 1 Y]
 
+omit [IsManifold 𝓘(ℂ) 1 X] [IsManifold 𝓘(ℂ) 1 Y] in
 /-- The order of vanishing of `f` read in charts of the maximal atlases does not depend on the
 charts. -/
 private lemma analyticOrderAt_chart_eq {e₁ e₂ : OpenPartialHomeomorph X ℂ}

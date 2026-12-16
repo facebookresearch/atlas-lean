@@ -755,7 +755,7 @@ theorem martingale_itoIntegral {F : Filtration ℝ≥0 mΩ} {P : Measure Ω} {B 
   rw [Lp.toLp_coeFn _ hL, hCE]
   exact (itoIntegral_ae_eq P F B H s).symm
 
-private theorem integrandDist_eq_eLpNorm_sq_aux {P : Measure Ω}
+private theorem integrandDist_eq_eLpNorm_sq_aux {P : Measure Ω} [IsFiniteMeasure P]
     {X Y : ℝ≥0 → Ω → ℝ} (hX : Measurable fun p : ℝ × Ω ↦ X p.1.toNNReal p.2)
     (hY : Measurable fun p : ℝ × Ω ↦ Y p.1.toNNReal p.2) (t : ℝ≥0) :
     integrandDist P X Y t = eLpNorm (fun p : Ω × ℝ ↦ X p.2.toNNReal p.1 - Y p.2.toNNReal p.1) 2

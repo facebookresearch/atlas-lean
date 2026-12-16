@@ -55,7 +55,7 @@ namespace ArtinConductor
 variable {K : Type u} {M : Type v} [Field K] [NumberField K] [Field M]
   [NumberField M] [Algebra K M] [IsGalois K M]
 
-omit [NumberField K] [NumberField M] [IsGalois K M] in
+omit [IsGalois K M] in
 private theorem algebraMap_ringOfIntegers_injective :
     Function.Injective (algebraMap (𝓞 K) (𝓞 M)) := by
   intro x y h
@@ -155,6 +155,7 @@ private theorem ramificationGroup_succ_le (v : HeightOneSpectrum (𝓞 K))
   intro σ hσ x
   exact Ideal.pow_le_self (Nat.succ_ne_zero _) (hσ x)
 
+omit [IsGalois K M] in
 private theorem conductorExponent_eq_zero_of_isUnramifiedAt
     (ψ : (M ≃ₐ[K] M) →* ℂˣ) (v : HeightOneSpectrum (𝓞 K))
     (h : IsUnramifiedAt (K := K) (M := M) ψ v) :
@@ -236,6 +237,7 @@ private theorem finite_setOf_not_isUnramifiedAt (ψ : (M ≃ₐ[K] M) →* ℂˣ
     rw [Ideal.dvd_span_singleton]
     exact hN σ hσ1 _ hσI
 
+omit [IsGalois K M] in
 private theorem hasFiniteMulSupport_of_finite (ψ : (M ≃ₐ[K] M) →* ℂˣ)
     (hfin : {v : HeightOneSpectrum (𝓞 K) |
       ¬ IsUnramifiedAt (K := K) (M := M) ψ v}.Finite) :
