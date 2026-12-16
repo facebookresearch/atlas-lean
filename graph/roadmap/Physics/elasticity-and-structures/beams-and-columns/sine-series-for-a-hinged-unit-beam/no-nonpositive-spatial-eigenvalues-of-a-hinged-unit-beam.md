@@ -6,9 +6,9 @@ No real number $\lambda\le0$ is a [spatial eigenvalue](hinged-spatial-eigenprobl
 
 - [Spatial eigenproblem of a hinged unit beam](hinged-spatial-eigenproblem.md)
 
-## Expansion
+## Proof depends on
 
-Prove that no real $\lambda\le0$ is a spatial eigenvalue of the hinged unit beam (Lebl, Exercise 5.2.1).
+None.
 
 ## Sources
 
