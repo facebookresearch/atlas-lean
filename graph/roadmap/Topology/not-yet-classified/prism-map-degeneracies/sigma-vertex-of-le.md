@@ -1,5 +1,4 @@
-# Sigma vertex of le
+# Predecessor above a pivot on a successor at or above the pivot
 
-Degeneracy value on a vertex to the right of its collapsed edge.
-
-For i,j ∈ Fin(n+1) with i ≤ j, the map σ_i : [n+1] → [n] sends j.succ to j.
+Let $n \in \mathbb{N}$ and let $p, i \in \{0, \dots, n - 1\}$ satisfy $p \le i$. Then applying
+the predecessor-above-$p$ map $\{0, \dots, n\} \to \{0, \dots, n - 1\}$ to $i + 1$ yields $i$.

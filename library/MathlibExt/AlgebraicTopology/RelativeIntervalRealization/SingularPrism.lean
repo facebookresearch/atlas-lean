@@ -41,12 +41,14 @@ public lemma map_collapse (f : ⦋n⦌ ⟶ ⦋m⦌) (k : Fin (n + 1)) :
   · obtain ⟨r, rfl⟩ := Fin.eq_castSucc_of_ne_last
       (Fin.ne_last_of_lt (h.trans_lt (Fin.castSucc_lt_last _)))
     have hr := Fin.castSucc_le_castSucc_iff.mp h
-    rw [PrismMap.map_left f k r hr, PrismMap.sigma_vertex_of_ge _ _ hr,
-      PrismMap.sigma_vertex_of_ge _ _ (f.toOrderHom.monotone hr)]
+    rw [PrismMap.map_left f k r hr]
+    exact (Fin.predAbove_castSucc_of_le _ _ (f.toOrderHom.monotone hr)).trans
+      (congrArg f.toOrderHom (Fin.predAbove_castSucc_of_le _ _ hr).symm)
   · obtain ⟨r, rfl⟩ := Fin.eq_succ_of_ne_zero (Fin.ne_zero_of_lt (lt_of_not_ge h))
     have hr := Fin.castSucc_lt_succ_iff.mp (lt_of_not_ge h)
-    rw [PrismMap.map_right f k r hr, PrismMap.sigma_vertex_of_le _ _ hr,
-      PrismMap.sigma_vertex_of_le _ _ (f.toOrderHom.monotone hr)]
+    rw [PrismMap.map_right f k r hr]
+    exact (Fin.predAbove_succ_of_le _ _ (f.toOrderHom.monotone hr)).trans
+      (congrArg f.toOrderHom (Fin.predAbove_succ_of_le _ _ hr).symm)
 
 variable (H : X ⊗ Δ[1] ⟶ TopCat.toSSet.obj T)
 

@@ -1,3 +1,6 @@
-# Realization of a single Fourier mode
+# Lifted algebra homomorphism on a single monomial of an additive monoid algebra
 
-For $k\in\mathbb Z^2$ and $c\in\mathbb C$, the polynomial with coefficient $c$ at $k$ and zero elsewhere realizes as $c e^{2\pi i k\cdot y}$ on the unit torus.
+Let $R$ be a commutative semiring, $A$ an $R$-algebra, $M$ an additive monoid, and
+$F \colon \mathrm{Multiplicative}(M) \to A$ a monoid homomorphism. Then the induced
+$R$-algebra homomorphism on the additive monoid algebra $R[M]$ maps the single-term element
+with coefficient $b \in R$ at $a \in M$ to $b \cdot F(a)$.
