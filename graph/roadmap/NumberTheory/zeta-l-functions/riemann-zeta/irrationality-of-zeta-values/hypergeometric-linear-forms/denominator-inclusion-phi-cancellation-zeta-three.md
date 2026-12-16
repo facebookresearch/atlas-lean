@@ -78,9 +78,10 @@ $2\mathbb{Z}\zeta(3)+\mathbb{Z} = \{2u\zeta(3)+v:u,v\in\mathbb{Z}\}$.
 
 ## Expansion
 
-- Prove that $D_{m_1(\mathbf{c}')n}^2 D_{m_2(\mathbf{c}')n} H(\mathbf{c}'n) \in 2\mathbb{Z}\zeta(3)+\mathbb{Z}$ for every $\mathbf{c}'\in\mathcal{M}$ (Zudilin, 2004, Lemma 4).
-- Prove that for every prime $p$ with $\sqrt{m_0n}<p\le m_3n$ and every $\mathbf{c}'\in\mathcal{M}$, $\operatorname{ord}_p(D_{m_1(\mathbf{c}')n}^2D_{m_2(\mathbf{c}')n}) \le 3 = \operatorname{ord}_p(D_{m_1n}^2D_{m_2n})$ (Zudilin, 2004, Section 5, proof of Lemma 10).
+- Prove that $D_{m_1(\mathbf{c}')n}^2 D_{m_2(\mathbf{c}')n} H(\mathbf{c}'n) \in 2\mathbb{Z}\zeta(3)+\mathbb{Z}$ for every $\mathbf{c}'\in\mathcal{M}$ (Zudilin, 2002, arXiv:math/0206176v2, Lemma 4).
+- Prove that for every prime $p$ with $\sqrt{m_0n}<p\le m_3n$ and every $\mathbf{c}'\in\mathcal{M}$, $\operatorname{ord}_p(D_{m_1(\mathbf{c}')n}^2D_{m_2(\mathbf{c}')n}) \le 3 = \operatorname{ord}_p(D_{m_1n}^2D_{m_2n})$ (Zudilin, 2002, arXiv:math/0206176v2, Section 5, proof of Lemma 10).
 
 ## Sources
 
 - W. Zudilin, [*Arithmetic of linear forms involving odd zeta values*](https://doi.org/10.5802/jtnb.447), *Journal de Théorie des Nombres de Bordeaux* 16 (2004), no. 1, pp. 251–291 ([arXiv:math/0206176v2](https://arxiv.org/abs/math/0206176v2)), §2, §4 and §5, Lemma 10.
+- arXiv:math/0206176v2 (2002), read; published as W. Zudilin, *Journal de Théorie des Nombres de Bordeaux* 16 (2004), no. 1, pp. 251–291.
