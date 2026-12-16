@@ -184,19 +184,12 @@ theorem hasEigenvalue_comp_iff (f : V →ₗ[𝕜] W) (g : W →ₗ[𝕜] V) {μ
     obtain ⟨x, hx⟩ := h.exists_hasEigenvector
     exact Module.End.hasEigenvalue_of_hasEigenvector (hasEigenvector_comp hμ hx)
 
-/-- `g` sends the generalized `μ`-eigenspace of `f ∘ₗ g` into the generalized
-`μ`-eigenspace of `g ∘ₗ f`, for every exponent. This is the intertwining
-`(g ∘ₗ f) ∘ₗ g = g ∘ₗ (f ∘ₗ g)` applied to Mathlib's
-`Module.End.mapsTo_genEigenspace_of_comp`. -/
-theorem mapsTo_genEigenspace_comp (f : V →ₗ[𝕜] W) (g : W →ₗ[𝕜] V) (μ : 𝕜) (k : ℕ∞) :
-    Set.MapsTo g (Module.End.genEigenspace (f ∘ₗ g) μ k) (Module.End.genEigenspace (g ∘ₗ f) μ k) :=
-  Module.End.mapsTo_genEigenspace_of_comp g (LinearMap.comp_assoc g f g) μ k
-
 /-- The restriction of `g` to the generalized `μ`-eigenspaces. -/
 noncomputable def genEigenspaceCompMap (f : V →ₗ[𝕜] W) (g : W →ₗ[𝕜] V) (μ : 𝕜)
     (k : ℕ∞) :
     Module.End.genEigenspace (f ∘ₗ g) μ k →ₗ[𝕜] Module.End.genEigenspace (g ∘ₗ f) μ k :=
-  LinearMap.restrict g (mapsTo_genEigenspace_comp f g μ k)
+  LinearMap.restrict g
+    (Module.End.mapsTo_genEigenspace_of_comp g (LinearMap.comp_assoc g f g) μ k)
 
 /-- The restriction of `g` to a generalized `μ`-eigenspace with `μ ≠ 0` is
 injective. -/

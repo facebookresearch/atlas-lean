@@ -16,7 +16,7 @@ The map $g$ intertwines the two products, $g \circ (f \circ g) = (g \circ f) \ci
 - [Generalized eigenspaces finite-dimensional together, for endomorphisms](finite-gen-eigenspace-mul-iff-2.md): the same, for endomorphisms
 - [Generalized eigenspaces of AB and BA are finite-dimensional together](finite-gen-eigenspace-mul-iff-3.md): the same, for matrices
 - [Finite-dimensionality of generalized eigenspaces of ST and TS](finite-gen-eigenspace-mul-iff.md): the same, for bounded operators
-- [Generalized eigenspace of fg maps into that of gf](maps-to-gen-eigenspace-comp.md): $g$ maps generalized eigenspaces of $fg$ into those of $gf$
+- [Intertwining linear maps preserve generalized eigenspaces](maps-to-gen-eigenspace-comp.md): linear maps intertwining two endomorphisms preserve generalized eigenspaces
 - [Restriction of g to generalized eigenspaces of fg and gf](gen-eigenspace-comp-map.md): the restriction of $g$ used in the proof
 - [Injectivity of g on generalized eigenspaces of fg](injective-gen-eigenspace-comp-map.md): this restriction is injective for $\mu \ne 0$
 - [Kernel of g meets a generalized eigenspace of fg trivially](eq-zero-of-apply-eq-zero-of-mem-gen-eige.md): used for injectivity: the kernel of $g$ meets the generalized eigenspace trivially
