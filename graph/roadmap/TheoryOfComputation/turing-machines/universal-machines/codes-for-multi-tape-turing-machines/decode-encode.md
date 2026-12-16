@@ -1,5 +1,10 @@
 # Code round-trip
 
-For every code $c$ with $k$ work tapes, decoding the natural number
-$\operatorname{encode}(c)$ returns $c$: $\operatorname{decode}(\operatorname{encode}(c))$ is
-defined and equals $c$.
+Let $\alpha$ be an encodable type equipped with an encoding function
+$\operatorname{encode} \colon \alpha \to \mathbb{N}$ and decoding function
+$\operatorname{decode} \colon \mathbb{N} \to \operatorname{Option}(\alpha)$. Then for every
+$a \in \alpha$, decoding the natural number $\operatorname{encode}(a)$ recovers $a$:
+
+$$
+\operatorname{decode}(\operatorname{encode}(a)) = \operatorname{some}(a).
+$$
