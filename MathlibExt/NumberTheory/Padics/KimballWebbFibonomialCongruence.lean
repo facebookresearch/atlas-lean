@@ -145,7 +145,7 @@ private theorem small_triple_eq_zero (p : ℕ) [NeZero (p ^ 3)]
       = (p : ZMod (p ^ 3)) ^ 3 * (x' * y' * z') := by ring
     _ = 0 := by rw [h3, zero_mul]
 
-private theorem small_sq_mul_eq (p : ℕ) [NeZero p] [NeZero (p ^ 3)]
+private theorem small_sq_mul_eq (p : ℕ) [NeZero (p ^ 3)]
     (t z z' : ZMod (p ^ 3)) (ht : piHom p t = 0)
     (hzz : piHom p (z - z') = 0) : t ^ 2 * z = t ^ 2 * z' := by
   have htri : t * t * (z - z') = 0 :=
@@ -1119,7 +1119,7 @@ private theorem a_inv_sq_eq (p : ℕ) (a b : ZMod (p ^ 3))
     _ = 1 * (1 - 5 * b ^ 2) := by rw [hsq_inv]
     _ = 1 - 5 * b ^ 2 := by ring
 
-private theorem pow_three_eq_zero_of_small (p : ℕ) [NeZero p] [NeZero (p ^ 3)]
+private theorem pow_three_eq_zero_of_small (p : ℕ) [NeZero (p ^ 3)]
     (b : ZMod (p ^ 3)) (hb : piHom p b = 0) : b ^ 3 = 0 := by
   have h3 : b * b * b = 0 := small_triple_eq_zero p b b b hb hb hb
   have heq : b ^ 3 = b * b * b := by ring
@@ -1412,7 +1412,7 @@ private theorem p2_eq (p rho : ℕ) (hp : Nat.Prime p)
     rfl
   rw [hconst, hmul]
 
-private theorem t_mul_e1_eq_zero (p rho : ℕ) [NeZero p] [NeZero (p ^ 3)]
+private theorem t_mul_e1_eq_zero (p rho : ℕ) [NeZero (p ^ 3)]
     (t : ZMod (p ^ 3)) (ht : piHom p t = 0)
     (hF : piHom p ((((Nat.fib rho : ℕ)) : ZMod (p ^ 3))) = 0)
     (hW : piHom p (WDef p rho) = 0)
@@ -1439,7 +1439,7 @@ private theorem b_sq_mul_e1_sq_eq_zero (p : ℕ) (b e1 : ZMod (p ^ 3))
   have hpow : b ^ 2 * e1 ^ 2 = (b * e1) ^ 2 := by ring
   rw [hpow, hb0, pow_two, mul_zero]
 
-private theorem b_sq_mul_SR_eq_zero (p rho : ℕ) [NeZero p] [NeZero (p ^ 3)]
+private theorem b_sq_mul_SR_eq_zero (p rho : ℕ) [NeZero (p ^ 3)]
     (b : ZMod (p ^ 3)) (hb : piHom p b = 0)
     (hSR : piHom p (SRDef p rho) = 0) : b ^ 2 * SRDef p rho = 0 := by
   have h3 : b * b * SRDef p rho = 0 :=
