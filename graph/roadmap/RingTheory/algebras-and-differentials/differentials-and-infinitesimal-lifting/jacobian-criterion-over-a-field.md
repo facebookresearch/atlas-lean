@@ -15,12 +15,12 @@ $U$ of $x$.
 ## Expansion
 
 - Prove that a relative global complete intersection $k[x_1, \ldots, x_n]/(f_1, \ldots, f_c)$ over a field $k$ has dimension $n - c$ at every point of its spectrum (used without proof in Stacks, proof of Lemma 10.140.3).
-- Prove that for a finite type algebra $S$ over a field $k$, a field extension $K/k$ and a prime of $S_K = K \otimes_k S$ lying over the prime $\mathfrak q$ of $S$, the dimension of $\operatorname{Spec}(S_K)$ at that prime equals the dimension of $\operatorname{Spec}(S)$ at $\mathfrak q$ (Stacks, Tag 00P4).
-- Prove that for a finite type algebra $S$ over a field and a maximal ideal $\mathfrak m$ of $S$, the dimension of $\operatorname{Spec}(S)$ at $\mathfrak m$ equals $\dim(S_{\mathfrak m})$ (Stacks, Tag 00OU).
-- Prove that for ring maps $R \to R'$ and $R \to S$, the canonical map $\Omega_{S/R} \otimes_R R' \to \Omega_{S \otimes_R R'/R'}$ is an isomorphism (Stacks, Tag 00RV).
-- Prove that for a finite type algebra $S$ over an algebraically closed field $k$ and a maximal ideal $\mathfrak m$ of $S$, the following are equivalent: $S_{\mathfrak m}$ is a regular local ring; $\dim_{\kappa(\mathfrak m)} \Omega_{S/k} \otimes_S \kappa(\mathfrak m) \leq \dim(S_{\mathfrak m})$; equality holds; $S$ is smooth over $k$ at $\mathfrak m$ (Stacks, Tag 00TS).
-- Prove that for a ring map $R \to S$ of finite presentation and a flat ring map $R \to R'$, the set of primes of $R' \otimes_R S$ at which $R' \to R' \otimes_R S$ is smooth is the inverse image of the set of primes of $S$ at which $R \to S$ is smooth (Stacks, Tag 00TG).
-- Prove that if $R \to S$ is a flat local homomorphism of Noetherian [local rings](../../local-rings/local-rings-and-residue-fields/local-ring.md) and $S$ is regular, then $R$ is regular (Stacks, Tag 00OF).
+- Prove that for a finite type algebra $S$ over a field $k$, a field extension $K/k$ and a prime of $S_K = K \otimes_k S$ lying over the prime $\mathfrak q$ of $S$, the dimension of $\operatorname{Spec}(S_K)$ at that prime equals the dimension of $\operatorname{Spec}(S)$ at $\mathfrak q$ (The Stacks project authors, 2026, Tag 00P4).
+- Prove that for a finite type algebra $S$ over a field and a maximal ideal $\mathfrak m$ of $S$, the dimension of $\operatorname{Spec}(S)$ at $\mathfrak m$ equals $\dim(S_{\mathfrak m})$ (The Stacks project authors, 2026, Tag 00OU).
+- Prove that for ring maps $R \to R'$ and $R \to S$, the canonical map $\Omega_{S/R} \otimes_R R' \to \Omega_{S \otimes_R R'/R'}$ is an isomorphism (The Stacks project authors, 2026, Tag 00RV).
+- Prove that for a finite type algebra $S$ over an algebraically closed field $k$ and a maximal ideal $\mathfrak m$ of $S$, the following are equivalent: $S_{\mathfrak m}$ is a regular local ring; $\dim_{\kappa(\mathfrak m)} \Omega_{S/k} \otimes_S \kappa(\mathfrak m) \leq \dim(S_{\mathfrak m})$; equality holds; $S$ is smooth over $k$ at $\mathfrak m$ (The Stacks project authors, 2026, Tag 00TS).
+- Prove that for a ring map $R \to S$ of finite presentation and a flat ring map $R \to R'$, the set of primes of $R' \otimes_R S$ at which $R' \to R' \otimes_R S$ is smooth is the inverse image of the set of primes of $S$ at which $R \to S$ is smooth (The Stacks project authors, 2026, Tag 00TG).
+- Prove that if $R \to S$ is a flat local homomorphism of Noetherian [local rings](../../local-rings/local-rings-and-residue-fields/local-ring.md) and $S$ is regular, then $R$ is regular (The Stacks project authors, 2026, Tag 00OF).
 
 ## Depends on
 

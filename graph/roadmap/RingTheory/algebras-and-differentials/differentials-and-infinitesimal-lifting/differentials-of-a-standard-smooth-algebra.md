@@ -14,8 +14,8 @@ None.
 
 ## Expansion
 
-- Prove that for a ring map $R\to S$ and a surjection $S\to S'$ of $R$-algebras with kernel $I$ there is an exact sequence $I/I^2\to\Omega_{S/R}\otimes_SS'\to\Omega_{S'/R}\to0$ sending $f\in I$ to $\mathrm df\otimes1$ (Stacks, Tag 00RU).
-- Prove that $\Omega_{R[x_1,\ldots,x_n]/R}$ is a free $R[x_1,\ldots,x_n]$-module with basis $\mathrm dx_1,\ldots,\mathrm dx_n$ (Stacks, Tag 00RX).
+- Prove that for a ring map $R\to S$ and a surjection $S\to S'$ of $R$-algebras with kernel $I$ there is an exact sequence $I/I^2\to\Omega_{S/R}\otimes_SS'\to\Omega_{S'/R}\to0$ sending $f\in I$ to $\mathrm df\otimes1$ (The Stacks project authors, 2026, Tag 00RU).
+- Prove that $\Omega_{R[x_1,\ldots,x_n]/R}$ is a free $R[x_1,\ldots,x_n]$-module with basis $\mathrm dx_1,\ldots,\mathrm dx_n$ (The Stacks project authors, 2026, Tag 00RX).
 
 ## Sources
 
