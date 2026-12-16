@@ -1,4 +1,5 @@
-# Order characterization of positivity
+# Monotonicity of an additive group homomorphism is equivalent to preserving nonnegativity
 
-A bounded real operator on `L¹` is positive
-if and only if it is monotone.
+Let $f \colon \alpha \to \beta$ be an additive homomorphism between partially ordered
+additive commutative groups. Then $f$ is monotone if and only if $f(a) \ge 0$ whenever
+$a \ge 0$.

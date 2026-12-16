@@ -82,7 +82,7 @@ The ZINB-WaVE model treats each entry of a cells-by-genes count matrix as a zero
 - [Cont Diff On calibrate](cont-diff-on-calibrate.md)
 - [Cont Diff uncalibrate](cont-diff-uncalibrate.md)
 - [Deriv uncalibrate pos](deriv-uncalibrate-pos.md)
-- [Strict Mono uncalibrate](strict-mono-uncalibrate.md)
+- [Positive derivative implies strict monotonicity on the real line](strict-mono-uncalibrate.md)
 - [Strict Mono On calibrate](strict-mono-on-calibrate.md)
 - [Continuous On calibrate nonneg](continuous-on-calibrate-nonneg.md)
 - [Neg one lt uncalibrate](neg-one-lt-uncalibrate.md)

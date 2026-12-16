@@ -3,7 +3,7 @@
 - [Integral Period Input](integral-period-input.md)
 - [Ainf](ainf.md)
 - [Theta](theta.md)
-- [Theta surjective](theta-surjective.md)
+- [Surjectivity of Fontaine's theta map from surjective Frobenius modulo $p$](theta-surjective.md)
 - [Pre De Rham](pre-de-rham.md)
 - [Rational Plus](rational-plus.md)
 - [Theta Invert P](theta-invert-p.md)

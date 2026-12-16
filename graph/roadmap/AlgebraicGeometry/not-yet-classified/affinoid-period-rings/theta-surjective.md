@@ -1,5 +1,5 @@
-# Theta surjective
+# Surjectivity of Fontaine's theta map from surjective Frobenius modulo $p$
 
-Fontaine's map $\theta : A_{\mathrm{inf}} = W(A^{+\flat}) \to A^+$ is surjective, for a prime
-$p$ and a perfectoid pair $P$ with ring of integral elements $A^+$ satisfying `IntegralPeriodInput`
-(in particular, Frobenius is surjective on $A^+/p$).
+Let $R$ be a $p$-adically complete commutative ring for a prime $p$. If the Frobenius
+endomorphism on $R / pR$ is surjective, then Fontaine's ring homomorphism
+$\theta \colon W(R^\flat) \to R$ is surjective.

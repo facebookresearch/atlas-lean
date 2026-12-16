@@ -2,7 +2,7 @@
 
 - [The basic reproduction ratio `R₀`](generation-growth.md)
 - [Is Positive](is-positive.md)
-- [Order characterization of positivity](is-positive-iff-monotone.md)
+- [Monotonicity of an additive group homomorphism is equivalent to preserving nonnegativity](is-positive-iff-monotone.md)
 - [Is Ideal Irreducible](is-ideal-irreducible.md)
 - [Subcritical decay](tendsto-norm-pow-apply-zero.md)
 - [Supercritical growth](exists-nonneg-unbounded-of-one-lt.md)

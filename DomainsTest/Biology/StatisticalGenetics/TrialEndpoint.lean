@@ -23,7 +23,7 @@ example : truncatedEndpoint (fun _ : Fin 1 => (7:ℝ)) 5 0 ≠ 7 :=
 
 /-- Event at `3` is unchanged at horizon `5` (generic `min_eq_left`). -/
 example : truncatedEndpoint (fun _ : Fin 1 => (3:ℝ)) 5 0 = 3 :=
-  truncatedEndpoint_eq_of_le _ 5 0 (by exact_mod_cast (by decide : (3:ℕ) ≤ 5))
+  min_eq_left (a := (3 : ℝ)) (b := 5) (by exact_mod_cast (by decide : (3:ℕ) ≤ 5))
 
 /-- Unbiasedness for truncated endpoints on three subjects, one treated. -/
 example (T0 T1 : Fin 3 → ℝ) :
