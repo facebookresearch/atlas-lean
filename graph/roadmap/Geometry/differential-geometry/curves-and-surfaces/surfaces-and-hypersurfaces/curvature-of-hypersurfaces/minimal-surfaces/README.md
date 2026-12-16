@@ -8,3 +8,6 @@ A minimal surface has zero first-order change of area when its boundary is held 
 - [Immersions from holomorphic null data](null-data.md)
 - [Polynomial and exponential minimal immersions](explicit-immersions.md)
 - [Global minimal surfaces and the Bernstein problem](global-minimal-surfaces-and-bernstein/README.md)
+- [Conformal metric of Weierstrass data](weierstrass-metric.md)
+- [Oriented normal of Weierstrass data](weierstrass-normal.md)
+- [Gauss curvature of Weierstrass data](weierstrass-gauss-curvature.md)
