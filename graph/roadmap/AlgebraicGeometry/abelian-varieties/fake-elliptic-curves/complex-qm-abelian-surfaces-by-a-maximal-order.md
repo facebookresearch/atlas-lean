@@ -13,10 +13,13 @@ $E \colon \Lambda \times \Lambda \to \mathbb{Z}$ whose real extension $E_\mathbb
 $E_\mathbb{R}(ix, iy) = E_\mathbb{R}(x, y)$, with $(x, y) \mapsto E_\mathbb{R}(ix, y)$ symmetric and
 positive definite, and with elementary divisors $1, 1$. Its Rosati involution $\dagger$ on
 $\operatorname{End}(A)$ is given by $E(x, \alpha y) = E(\alpha^\dagger x, y)$ for $x, y \in \Lambda$.
-A QM structure by $(\mathcal{O}, \mu)$ on $A$ is an injective ring homomorphism
-$\iota \colon \mathcal{O} \hookrightarrow \operatorname{End}(A)$ with $\iota(\alpha)^\dagger =
-\iota(\alpha^*)$ for all $\alpha \in B$; a homomorphism of pairs $(A, \iota) \to (A', \iota')$ is a
-homomorphism of complex tori that respects the Riemann forms and the QM structures.
+A QM structure by $(\mathcal{O}, \mu)$ on $A$ is an injective unital ring homomorphism
+$\iota \colon \mathcal{O} \hookrightarrow \operatorname{End}(A)$. Its rational extension
+$\iota_\mathbb{Q} \colon B = \mathcal{O} \otimes_\mathbb{Z} \mathbb{Q} \to \operatorname{End}^0(A) =
+\operatorname{End}(A) \otimes_\mathbb{Z} \mathbb{Q}$ must satisfy $\iota_\mathbb{Q}(\alpha)^\dagger =
+\iota_\mathbb{Q}(\alpha^*)$ for every $\alpha \in B$, where $\dagger$ is extended
+$\mathbb{Q}$-linearly. A homomorphism of pairs is a homomorphism of complex tori preserving the
+Riemann forms and intertwining the two actions of $\mathcal{O}$.
 
 Let $\mathcal{H}$ be the upper half-plane $\{z \in \mathbb{C} : \operatorname{Im} z > 0\}$. For
 $\tau \in \mathcal{H}$ let $\Lambda_\tau = \iota_\infty(\mathcal{O}) \binom{\tau}{1} \subset
@@ -42,6 +45,9 @@ $\mathcal{O}$ of reduced norm $1$ and $\Gamma = \iota_\infty(\mathcal{O}^1)/\{\p
 ## Depends on
 
 - [Polarization](../polarization.md), for principal polarizations of abelian varieties
+- [Is Maximal Order](../../../Algebra/not-yet-classified/order/is-maximal-order.md)
+- [Reduced trace](../../../Algebra/not-yet-classified/class-set-hecke/trd.md)
+- [Reduced norm](../../../Algebra/not-yet-classified/class-set-hecke/nrd.md)
 
 ## Proof depends on
 
@@ -58,16 +64,7 @@ $\mathcal{O}$ of reduced norm $1$ and $\Gamma = \iota_\infty(\mathcal{O}^1)/\{\p
   of $\mathrm{GL}_2^+(\mathbb{R})$ by linear fractional transformations); Definitions 43.4.1,
   43.4.9, 43.4.14 and 43.4.16, pp. 795–798 (complex tori, Riemann forms, polarized, principal);
   43.4.21, p. 799 (the Rosati involution, (43.4.23)); 43.6, p. 803 (the setting, (43.6.1));
-  Definition 43.6.4 and (43.6.8), p. 804 ("A polarization on O is an element μ ∈ O such that
-  μ² ∈ Z<0; a polarization is principal if μ² + D = 0"; "α* = μ⁻¹ᾱμ"); Definition 43.6.9,
-  pp. 804–805, and Definition 43.6.11, p. 805; 43.6.12 and Main Theorem 43.6.14, p. 805 ("Let
-  τ ∈ H². Let Λ_τ := ι∞(O)(τ;1) ⊂ C². Then Λ_τ is a lattice in C², since rk_Z O = 4"; "Let
-  Γ = ι∞(O¹)/{±1} ⊆ PSL₂(R). Then the map Γ\H² ↔ {(A, ι) principally polarized complex abelian
-  surfaces with QM by (O, μ) up to isomorphism}, Γτ ↦ [(A_τ, ι_τ)] is a bijection."); Lemma
-  43.6.16 and the sign convention after it, p. 806 ("we may fix the sign by replacing μ by −μ once
-  and for all so that E_τ itself is a Riemann form for all τ"); Lemmas 43.6.22 and 43.6.23,
-  pp. 807–808 ("The polarization induced by E is principal."; "E_τ is the unique compatible
-  principal polarization on A_τ compatible with ι_τ"); Proposition 43.6.28, p. 808 ("Every
-  principally polarized complex abelian surface with QM by (O, μ) is isomorphic as such to one of
-  the form (A_τ, ι_τ) for some τ ∈ H²."), with Lemma 43.4.17, p. 798, used in its proof; the proof
-  of Main Theorem 43.6.14, pp. 808–809.
+  Definition 43.6.4 and (43.6.8), p. 804; Definition 43.6.9, pp. 804–805, and Definition 43.6.11,
+  p. 805; 43.6.12 and Main Theorem 43.6.14, p. 805; Lemma 43.6.16 and the sign convention after it,
+  p. 806; Lemmas 43.6.22 and 43.6.23, pp. 807–808; Proposition 43.6.28, p. 808, with Lemma 43.4.17,
+  p. 798, used in its proof; the proof of Main Theorem 43.6.14, pp. 808–809.

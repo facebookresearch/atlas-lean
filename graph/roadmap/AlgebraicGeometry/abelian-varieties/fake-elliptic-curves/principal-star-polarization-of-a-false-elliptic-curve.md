@@ -36,7 +36,7 @@ it:
   en inégale caractéristique*, exposé III, 43–62, in L. Breen and J.-P. Labesse, *Variétés de
   Shimura et fonctions L*, Publ. Math. Univ. Paris VII 6, 1979, §8);
 - Lemme (1.6) and Sous-lemme (1.7), the local statements on $W_\ell$ through which Boutot and
-  Carayol prove the proposition, with the facts they call well known ("il est bien connu") proved;
+  Carayol prove the proposition, with the facts they call well known proved;
 - the reduction from a base $S$ of characteristic $0$ to $S = \operatorname{Spec} \mathbb{C}$, which
   Boutot and Carayol state in one sentence.
 
@@ -56,20 +56,7 @@ it:
 
 - J.-F. Boutot and H. Carayol, *Uniformisation p-adique des courbes de Shimura : les théorèmes de
   Čerednik et de Drinfeld*, Astérisque 196–197 (1991), from p. 45, read in the scan of the volume on
-  Numdam (file `AST_1991__196-197__1_0.pdf`): Ch. III, 0.1, p. 125 ("un corps de quaternions Δ,
-  indéfini, de centre Q"; "U ⊂ Δ*(A_f) un sous-groupe compact ouvert"); 0.2, p. 126 (δ); 0.5,
-  p. 127 (the maximal order O_Δ "stable par l'involution canonique"; "x* = t⁻¹x̄t"; "LEMME. — On
-  peut choisir t tel que : t ∈ O_Δ ; t² = −δ."; "noter que cette dernière stabilise l'ordre O_Δ";
-  W, "l'ordre O_Δ, vu avec sa structure de O_Δ-module à gauche"); Théorème (1.1) and 1.2 (a)–(b),
-  p. 128 (the triples (A, ι, ν̄) with "A est un schéma abélien sur S de dimension relative 2";
-  "U = U(N) est le sous-groupe des unités de (O_Δ ⊗ Ẑ) qui sont congrues à 1 modulo un entier N,
-  une structure de niveau U (ou N) est la donnée d'un isomorphisme O_Δ-linéaire :
-  ν : A_N ≃ W ⊗ (Z/NZ)"; "localement pour la topologie étale, d'une classe ν̄ modulo U");
-  1.5 and Proposition (1.5), p. 129 ("une *-polarisation est une polarisation λ de A telle que, en
-  chaque point géométrique s de S, l'involution de Rosati correspondante sur End⁰(A_s) induise sur
-  O_Δ (via ι) l'involution *"; "PROPOSITION (1.5). — Soit S un schéma de caractéristique 0 et
-  (A, ι, ν̄) ∈ M_U(S). Alors il existe sur A une *-polarisation principale. Une telle polarisation
-  est unique."); its proof, pp. 129–130 ("On se ramène aussitôt au cas où S = Spec(C)"; "on avait
-  montré l'existence d'une *-polarisation, et son unicité à un nombre rationnel près"), through
-  Lemme (1.6) and Sous-lemme (1.7) ("Cela résulte clairement du lemme suivant"; "Ce sous-lemme se
-  vérifie immédiatement").
+  Numdam (file `AST_1991__196-197__1_0.pdf`): Ch. III, 0.1, p. 125; 0.2, p. 126 (δ); 0.5, p. 127
+  (the maximal order O_Δ and W); Théorème (1.1) and 1.2 (a)–(b), p. 128 (the triples (A, ι, ν̄));
+  1.5 and Proposition (1.5), p. 129; its proof, pp. 129–130, through Lemme (1.6) and Sous-lemme
+  (1.7).
