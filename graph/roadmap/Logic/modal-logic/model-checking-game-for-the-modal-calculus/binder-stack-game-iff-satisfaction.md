@@ -16,10 +16,8 @@ Let $M$ be a Kripke model, $\rho$ an environment, $\varphi$ a closed modal μ-ca
 ## Expansion
 
 - Define a well-founded pre-model of a structure for $\varphi$: an annotation of states by subformulae of $\varphi$ that is locally consistent (a state carries a conjunction iff it carries both conjuncts, a disjunction iff at least one disjunct, $[a]\psi$ only if every $a$-successor carries $\psi$, $\langle a\rangle\psi$ only if some $a$-successor carries $\psi$, and a fixpoint formula or bound variable only together with the fixpoint's body), with a choice function picking one disjunct of each annotated disjunction and one $\psi$-annotated $a$-successor for each annotated $\langle a\rangle\psi$, such that on every maximal dependency trail the outermost fixpoint variable occurring infinitely often is a $\nu$-variable (Bradfield and Stirling, 2007, §3.6, p. 10).
-- Prove that in a well-founded pre-model every state annotated with a subformula $\psi$ satisfies $\psi$ (Bradfield and Stirling, 2007, §3.6, Theorem 3.1, pp. 10–11).
-- Prove that if $s\models\varphi$, the structure has a locally consistent annotation and a choice function that make it a well-founded pre-model (Bradfield and Stirling, 2007, §3.6, Theorem 3.2, pp. 10–11).
-
-Its signature construction uses ordinal approximants, not just the finite-state approximants.
+- Prove that in a well-founded pre-model every state annotated with a subformula $\psi$ satisfies $\psi$ (stated without proof in Bradfield and Stirling, 2007, §3.6, Theorem 3.1, pp. 10–11).
+- Prove that if $s\models\varphi$, the structure has a locally consistent annotation and a choice function that make it a well-founded pre-model (stated without proof in Bradfield and Stirling, 2007, §3.6, Theorem 3.2, pp. 10–11).
 
 ## Sources
 
