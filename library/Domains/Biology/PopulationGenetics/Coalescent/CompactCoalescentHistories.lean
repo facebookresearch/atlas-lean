@@ -279,30 +279,8 @@ noncomputable def coalescentCoeff (T : SpeciesTree s) (pop : α → Fin s) (g : 
 
 /-! ### Clusters of species trees -/
 
-private theorem mem_taxa_iff_mem_leaves : ∀ (T : SpeciesTree s) (i : Fin s),
-    i ∈ T.taxa ↔ i ∈ T.shape.leaves
-  | .leaf j, i => by simp [SpeciesTree.taxa, SpeciesTree.shape, PlaneTree.leaves]
-  | .node l r _, i => by
-    simp [SpeciesTree.taxa, SpeciesTree.shape, PlaneTree.leaves, mem_taxa_iff_mem_leaves l,
-      mem_taxa_iff_mem_leaves r]
-
-private theorem taxa_nonempty : ∀ T : SpeciesTree s, T.taxa.Nonempty
-  | .leaf i => singleton_nonempty i
-  | .node l _ _ => (taxa_nonempty l).mono subset_union_left
-
-private theorem taxa_mem_clusters : ∀ T : SpeciesTree s, T.taxa ∈ T.clusters
-  | .leaf _ => mem_singleton_self _
-  | .node _ _ _ => mem_insert_self _ _
-
-private theorem subset_taxa_of_mem_clusters : ∀ {T : SpeciesTree s} {c : Finset (Fin s)},
-    c ∈ T.clusters → c ⊆ T.taxa
-  | .leaf _, c, hc => by rw [mem_singleton.1 hc]; rfl
-  | .node l r _, c, hc => by
-    simp only [SpeciesTree.clusters, mem_insert, mem_union] at hc
-    rcases hc with rfl | hc | hc
-    · exact subset_refl _
-    · exact (subset_taxa_of_mem_clusters hc).trans subset_union_left
-    · exact (subset_taxa_of_mem_clusters hc).trans subset_union_right
+open SpeciesTree (mem_taxa_iff_mem_leaves taxa_nonempty taxa_mem_clusters
+  subset_taxa_of_mem_clusters)
 
 private theorem nonempty_of_mem_clusters : ∀ {T : SpeciesTree s} {c : Finset (Fin s)},
     c ∈ T.clusters → c.Nonempty
