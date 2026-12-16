@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Complexity.CSP.LinearEmbedding
-import Mathlib.Data.ZMod.Defs
+import Mathlib.Algebra.CharP.Two
+import Mathlib.Data.ZMod.Basic
 
 open Cslib.Complexity.CSP
 
@@ -65,17 +66,11 @@ example : ¬AdmitsLinearEmbedding nae := by
 
 private def xor3 : Set (ZMod 2 × ZMod 2 × ZMod 2) := {t | t.1 + t.2.1 + t.2.2 = 0}
 
-private theorem add_add_add_self (a b : ZMod 2) : a + b + (a + b) = 0 := by
-  revert a b
-  decide
-
-private theorem add_add_add_self' (a b : ZMod 2) : a + (a + b) + b = 0 := by
-  revert a b
-  decide
-
 -- XOR is semirich: the sum of the two given coordinates completes every pair.
 example : IsSemirich xor3 :=
-  ⟨fun x _ y _ ↦ ⟨x + y, add_add_add_self x y⟩, fun x _ z _ ↦ ⟨x + z, add_add_add_self' x z⟩⟩
+  ⟨fun x _ y _ ↦ ⟨x + y, CharTwo.add_self_eq_zero (x + y)⟩, fun x _ z _ ↦ ⟨x + z,
+    show x + (x + z) + z = 0 by
+      rw [← add_assoc, CharTwo.add_self_eq_zero, zero_add, CharTwo.add_self_eq_zero]⟩⟩
 
 -- XOR admits a linear embedding: the three inclusions into `ZMod 2`, the first non-constant.
 example : AdmitsLinearEmbedding xor3 :=

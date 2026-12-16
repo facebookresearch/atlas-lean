@@ -128,11 +128,11 @@ private theorem sum_toReal_eq_one {α : Type*} [Fintype α] (p : PMF α) :
 payoff functions valued in $[0, 1]$ and every choice of local distributions, the objective of the
 basic SDP relaxation is at most $1$.
 
-Source: derived here, after the definitions of the relaxation in P. Raghavendra, *Optimal
-algorithms and inapproximability results for every CSP?*, STOC (2008), read in the author's copy:
-Section 3.1, Definitions 3.1 and 3.2, for generalized CSPs; and in A. Bhangale, S. Khot,
-D. Minzer, *On approximability of satisfiable k-CSPs: I*, computational complexity 34 (2025),
-article 8, read in that open-access version: Figure 2.1, for one predicate. -/
+Source: derived here, after the generalized CSPs of P. Raghavendra, *Optimal algorithms and
+inapproximability results for every CSP?*, STOC (2008), read in the author's copy: Section 3.1,
+Definitions 3.1 and 3.2, and the basic SDP relaxation of A. Bhangale, S. Khot, D. Minzer, *On
+approximability of satisfiable k-CSPs: I*, computational complexity 34 (2025), article 8, read
+in that open-access version: Figure 2.1, for one predicate. -/
 theorem sdpObjective_le_one (I : PayoffInstance V payoff)
     (μ : Λ × (Fin k → V) → PMF (Fin k → Fin q)) : I.sdpObjective μ ≤ 1 := by
   calc I.sdpObjective μ
