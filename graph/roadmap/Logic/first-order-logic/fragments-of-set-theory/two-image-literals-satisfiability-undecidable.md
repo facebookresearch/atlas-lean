@@ -6,7 +6,7 @@ The page assumes that the set variables are $s_0, s_1, s_2, \ldots$ and the map 
 
 ## Remarks
 
-The source states: "Corollary 2. The class of normalized $\forall^{\pi}_{0,2}$-conjunctions extended with two literals of any of the following types is undecidable: $x \subseteq \mathrm{range}(f)$, $h \subseteq f \circ g$, $y \subseteq f[x]$, (13) where $x, y \in \mathit{SVars}$ and $f, g, h \in \mathit{MVars}$." (p. 235). The page reads "two literals of any of the following types" as two positive literals of the one type $y \subseteq f[x]$, as in Theorem 2 ("two positive literals of the form $x \subseteq \mathrm{dom}(f)$", p. 234), which are the formulas its proof produces. It adds the variables $s_0, s_1, \ldots$ and $m_0, m_1, \ldots$ and the coding of formulas, which the source does not fix. It reads $f[x]$ as the page [Domain literals can be replaced by image literals of inverse maps](domain-literals-via-image-literals.md) does, after the source's Table 1 (p. 226).
+The source's claims beyond the statement above. The statement is the case $y \subseteq f[x]$ of the source's Corollary 2 (p. 235), which speaks of normalized $\forall^{\pi}_{0,2}$-conjunctions extended by two literals of the types listed in its (13). The page reads this as two positive literals of the one type $y \subseteq f[x]$, as in Theorem 2, which has two positive literals $x \subseteq \mathrm{dom}(f)$ (p. 234); these are the formulas the proof of the corollary produces. It adds the variables $s_0, s_1, \ldots$ and $m_0, m_1, \ldots$ and the coding of formulas, which the source does not fix. It reads $f[x]$ as the page [Domain literals can be replaced by image literals of inverse maps](domain-literals-via-image-literals.md) does, after the source's Table 1 (p. 226).
 
 ## Depends on
 
