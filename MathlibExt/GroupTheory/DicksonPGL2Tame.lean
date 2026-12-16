@@ -28,6 +28,7 @@ import Mathlib.RepresentationTheory.Maschke
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Simproc.Factors
 import MathlibExt.GroupTheory.GroupAction.UniformFixedPoints
+import MathlibExt.GroupTheory.PGL2FixedPoints
 
 /-!
 # Tame finite subgroups of `PGL₂`
@@ -41,6 +42,9 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open scoped BigOperators
+open MetaMathlibExt.PGL2FixedPoints (card_stabilizer_eq_of_quotient_eq
+  two_mul_card_le_orbits_mul_card exists_two_eigenvalues finrank_eigenspace_eq_one
+  mk_eq_one_of_toLin_eq_smul fixed_hasEigenvector)
 
 private def dicksonExceptional (G X : Type*) [Group G] [MulAction G X] :=
   {x : X // ∃ g : G, g ≠ 1 ∧ g • x = x}
@@ -66,16 +70,6 @@ private def dickson_fixedByExceptionalEquiv {G X : Type*} [Group G] [MulAction G
   left_inv x := by ext; rfl
   right_inv x := by ext; rfl
 
-private lemma dickson_card_stabilizer_eq_of_quotient_eq
-    {G X : Type*} [Group G] [MulAction G X] (u v : X)
-    (huv : Quotient.mk'' u = (Quotient.mk'' v : MulAction.orbitRel.Quotient G X)) :
-    Nat.card (MulAction.stabilizer G u) = Nat.card (MulAction.stabilizer G v) := by
-  obtain ⟨g, hg⟩ := Quotient.exact huv
-  rw [← hg, MulAction.stabilizer_smul_eq_stabilizer_map_conj]
-  exact Nat.card_congr
-    (Subgroup.equivMapOfInjective (MulAction.stabilizer G v)
-      (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm
-
 private theorem dicksonExceptional_finite {G X : Type*} [Group G] [MulAction G X]
     [Finite G] (hfixed : ∀ g : G, g ≠ 1 → Nat.card (MulAction.fixedBy X g) = 2) :
     Finite (dicksonExceptional G X) := by
@@ -91,40 +85,6 @@ private theorem dicksonExceptional_finite {G X : Type*} [Group G] [MulAction G X
   exact Finite.of_injective f fun x y hxy => by
     apply Subtype.ext
     exact congrArg (fun z : Y => z.2.1) hxy
-
-private lemma dickson_two_mul_card_le_orbits_mul_card
-    (G X : Type*) [Group G] [MulAction G X] [Finite G] [Finite X]
-    (hnontrivial : ∀ x : X, Nontrivial (MulAction.stabilizer G x)) :
-    2 * Nat.card X ≤ Nat.card (MulAction.orbitRel.Quotient G X) * Nat.card G := by
-  classical
-  let _ := Fintype.ofFinite G
-  let _ := Fintype.ofFinite X
-  let _ := Fintype.ofFinite (MulAction.orbitRel.Quotient G X)
-  let _ : (x : X) → Fintype (MulAction.stabilizer G x) :=
-    fun x => Fintype.ofFinite (MulAction.stabilizer G x)
-  simp only [Nat.card_eq_fintype_card]
-  rw [MulAction.card_eq_sum_card_group_div_card_stabilizer G X]
-  rw [Finset.mul_sum]
-  calc
-    ∑ ω : MulAction.orbitRel.Quotient G X,
-        2 * (Fintype.card G / Fintype.card (MulAction.stabilizer G ω.out)) ≤
-        ∑ _ω : MulAction.orbitRel.Quotient G X, Fintype.card G := by
-      apply Finset.sum_le_sum
-      intro ω _
-      have he : 2 ≤ Fintype.card (MulAction.stabilizer G ω.out) := by
-        have := Fintype.one_lt_card_iff_nontrivial.mpr (hnontrivial ω.out)
-        omega
-      have hdvd : Fintype.card (MulAction.stabilizer G ω.out) ∣ Fintype.card G := by
-        simpa only [Nat.card_eq_fintype_card] using
-          Subgroup.card_subgroup_dvd_card (MulAction.stabilizer G ω.out)
-      calc
-        2 * (Fintype.card G / Fintype.card (MulAction.stabilizer G ω.out)) ≤
-            Fintype.card (MulAction.stabilizer G ω.out) *
-              (Fintype.card G / Fintype.card (MulAction.stabilizer G ω.out)) :=
-          Nat.mul_le_mul_right _ he
-        _ = Fintype.card G := by
-          rw [mul_comm, Nat.div_mul_cancel hdvd]
-    _ = Fintype.card (MulAction.orbitRel.Quotient G X) * Fintype.card G := by simp
 
 private lemma dickson_orbitPerm_injective (G X : Type*) [Group G] [MulAction G X]
     [Finite G] [Finite X]
@@ -347,89 +307,6 @@ private lemma dickson_not_dvd_orderOf {p : ℕ} {G : Type*} [Group G] [Finite G]
     (hG_tame : ¬p ∣ Nat.card G) (g : G) : ¬p ∣ orderOf g :=
   fun h ↦ hG_tame (h.trans (orderOf_dvd_natCard g))
 
-private lemma dickson_mk_eq_one_of_toLin_eq_smul {F : Type*} [Field F]
-    (A : GL (Fin 2) F) (a : F)
-    (h : (↑(Matrix.GeneralLinearGroup.toLin A) : Module.End F (Fin 2 → F)) = a • 1) :
-    Matrix.ProjGenLinGroup.mk A = 1 := by
-  have hmatrix : (A : Matrix (Fin 2) (Fin 2) F) = Matrix.scalar (Fin 2) a := by
-    ext i j
-    have hv := LinearMap.congr_fun h (Pi.single j 1)
-    by_cases hij : i = j
-    · subst j
-      simpa [Matrix.GeneralLinearGroup.toLin_apply] using congrFun hv i
-    · simpa [Matrix.GeneralLinearGroup.toLin_apply, hij] using congrFun hv i
-  have ha : a ≠ 0 := by
-    intro ha
-    apply A.det_ne_zero
-    rw [hmatrix, ha]
-    simp
-  rw [Matrix.ProjGenLinGroup.mk_eq_one,
-    Matrix.GeneralLinearGroup.center_eq_range_scalar]
-  exact ⟨Units.mk0 a ha, by ext i j; simp [hmatrix]⟩
-
-private lemma dickson_exists_two_eigenvalues
-    {F V : Type*} [Field F] [IsAlgClosed F] [AddCommGroup V] [Module F V]
-    [FiniteDimensional F V] [Nontrivial V] (f : Module.End F V)
-    (hf : f.IsSemisimple) (hnonscalar : ∀ a : F, f ≠ a • 1) :
-    ∃ a b : F, a ≠ b ∧ f.HasEigenvalue a ∧ f.HasEigenvalue b := by
-  obtain ⟨a, ha⟩ := Module.End.exists_eigenvalue f
-  by_cases hex : ∃ b : F, b ≠ a ∧ f.HasEigenvalue b
-  · obtain ⟨b, hba, hb⟩ := hex
-    exact ⟨a, b, hba.symm, ha, hb⟩
-  · push Not at hex
-    have hea : f.eigenspace a = ⊤ := by
-      rw [← hf.iSup_eigenspace_eq_top]
-      apply le_antisymm (le_iSup (fun b : F => f.eigenspace b) a)
-      refine iSup_le fun b => ?_
-      by_cases hba : b = a
-      · subst b
-        exact le_rfl
-      · have hb : ¬f.HasEigenvalue b := hex b hba
-        have : f.eigenspace b = ⊥ :=
-          not_ne_iff.mp (Module.End.hasEigenvalue_iff.not.mp hb)
-        simp [this]
-    exfalso
-    apply hnonscalar a
-    rw [← sub_eq_zero]
-    have hker : (f - a • 1).ker = ⊤ := by
-      simpa only [Module.End.eigenspace_def] using hea
-    exact LinearMap.ker_eq_top.mp hker
-
-private lemma dickson_finrank_eigenspace_eq_one
-    {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-    [FiniteDimensional F V] (f : Module.End F V) (hdim : Module.finrank F V = 2)
-    (hnonscalar : ∀ a : F, f ≠ a • 1) {a : F} (ha : f.HasEigenvalue a) :
-    Module.finrank F (f.eigenspace a) = 1 := by
-  have hge : 1 ≤ Module.finrank F (f.eigenspace a) :=
-    Submodule.one_le_finrank_iff.mpr (Module.End.hasEigenvalue_iff.mp ha)
-  have hle : Module.finrank F (f.eigenspace a) ≤ 2 :=
-    hdim ▸ Submodule.finrank_le (f.eigenspace a)
-  have hne : Module.finrank F (f.eigenspace a) ≠ 2 := by
-    intro heq
-    have htop : f.eigenspace a = ⊤ :=
-      Submodule.eq_top_of_finrank_eq (heq.trans hdim.symm)
-    apply hnonscalar a
-    rw [← sub_eq_zero]
-    have hker : (f - a • 1).ker = ⊤ := by
-      simpa only [Module.End.eigenspace_def] using htop
-    exact LinearMap.ker_eq_top.mp hker
-  omega
-
-private lemma dickson_fixed_hasEigenvector {F : Type*} [Field F]
-    (A : GL (Fin 2) F)
-    (x : MulAction.fixedBy (Projectivization F (Fin 2 → F))
-      (Matrix.ProjGenLinGroup.mk A)) :
-    ∃ a : F, Module.End.HasEigenvector
-      (↑(Matrix.GeneralLinearGroup.toLin A) : Module.End F (Fin 2 → F)) a x.1.rep := by
-  have hp := MulAction.mem_fixedBy.mp x.2
-  rw [← Projectivization.mk_rep x.1] at hp
-  rw [Projectivization.PGL.mk_smul_mk] at hp
-  obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff F _ _ _ _).mp hp
-  refine ⟨a, Module.End.hasEigenvector_iff.mpr ⟨?_, x.1.rep_nonzero⟩⟩
-  rw [Module.End.mem_eigenspace_iff]
-  simpa [Matrix.GeneralLinearGroup.toLin_apply, Units.smul_def,
-    Matrix.smul_eq_mulVec] using ha.symm
-
 private lemma dickson_card_fixedBy_mk {F : Type*} [Field F] [IsAlgClosed F]
     (A : GL (Fin 2) F) (hne : Matrix.ProjGenLinGroup.mk A ≠ 1)
     (hsemi : Module.End.IsSemisimple
@@ -438,15 +315,15 @@ private lemma dickson_card_fixedBy_mk {F : Type*} [Field F] [IsAlgClosed F]
       (Matrix.ProjGenLinGroup.mk A)) = 2 := by
   let f : Module.End F (Fin 2 → F) := Matrix.GeneralLinearGroup.toLin A
   have hnonscalar : ∀ a : F, f ≠ a • 1 := fun a ha =>
-    hne (dickson_mk_eq_one_of_toLin_eq_smul A a ha)
+    hne (mk_eq_one_of_toLin_eq_smul A a ha)
   let E := {a : F // f.HasEigenvalue a}
   let ev : MulAction.fixedBy (Projectivization F (Fin 2 → F))
       (Matrix.ProjGenLinGroup.mk A) → E := fun x =>
-    ⟨Classical.choose (dickson_fixed_hasEigenvector A x),
+    ⟨Classical.choose (fixed_hasEigenvector A x),
       Module.End.hasEigenvalue_of_hasEigenvector
-        (Classical.choose_spec (dickson_fixed_hasEigenvector A x))⟩
+        (Classical.choose_spec (fixed_hasEigenvector A x))⟩
   have hev (x) : f.HasEigenvector (ev x).1 x.1.rep := by
-    exact Classical.choose_spec (dickson_fixed_hasEigenvector A x)
+    exact Classical.choose_spec (fixed_hasEigenvector A x)
   have hinj : Function.Injective ev := by
     intro x y hxy
     apply Subtype.ext
@@ -462,12 +339,12 @@ private lemma dickson_card_fixedBy_mk {F : Type*} [Field F] [IsAlgClosed F]
     have hxeq : x.1.submodule = f.eigenspace (ev x).1 :=
       Submodule.eq_of_le_of_finrank_eq hxle <| by
         rw [Projectivization.finrank_submodule]
-        exact (dickson_finrank_eigenspace_eq_one f (Module.finrank_fin_fun F)
+        exact (finrank_eigenspace_eq_one f (Module.finrank_fin_fun F)
           hnonscalar (ev x).2).symm
     have hyeq : y.1.submodule = f.eigenspace (ev y).1 :=
       Submodule.eq_of_le_of_finrank_eq hyle <| by
         rw [Projectivization.finrank_submodule]
-        exact (dickson_finrank_eigenspace_eq_one f (Module.finrank_fin_fun F)
+        exact (finrank_eigenspace_eq_one f (Module.finrank_fin_fun F)
           hnonscalar (ev y).2).symm
     exact hxeq.trans <| (congrArg (fun z : E => f.eigenspace z.1) hxy).trans hyeq.symm
   let vec : E → Fin 2 → F := fun a =>
@@ -485,7 +362,7 @@ private lemma dickson_card_fixedBy_mk {F : Type*} [Field F] [IsAlgClosed F]
     simpa only [Module.finrank_fin_fun] using hlin.fintype_card_le_finrank
   have hle := Nat.card_le_card_of_injective ev hinj
   obtain ⟨a, b, hab, ha, hb⟩ :=
-    dickson_exists_two_eigenvalues f hsemi hnonscalar
+    exists_two_eigenvalues f hsemi hnonscalar
   obtain ⟨v, hv⟩ := ha.exists_hasEigenvector
   obtain ⟨w, hw⟩ := hb.exists_hasEigenvector
   have ha0 : a ≠ 0 := by
@@ -871,7 +748,7 @@ private lemma dickson_card_orbits_exceptional (G : Subgroup (PGL p)) [Finite G]
   · have := Finite.one_lt_card (α := G)
     omega
   · exact hcount
-  · apply dickson_two_mul_card_le_orbits_mul_card
+  · apply two_mul_card_le_orbits_mul_card
     intro x
     obtain ⟨g, hg, hfixg⟩ := x.2
     exact ⟨⟨⟨1, by simp⟩, ⟨g, Subtype.ext hfixg⟩, by
@@ -1022,15 +899,15 @@ private lemma dickson_exceptional_signature
       q (Quotient.mk'' x) = 2 at hi
     rcases hi with hi | hi | hi
     · left
-      apply dickson_card_stabilizer_eq_of_quotient_eq x x0
+      apply card_stabilizer_eq_of_quotient_eq x x0
       have hq : Quotient.mk'' x = q.symm 0 := q.injective (by simpa using hi)
       simpa [x0] using hq
     · right; left
-      apply dickson_card_stabilizer_eq_of_quotient_eq x x1
+      apply card_stabilizer_eq_of_quotient_eq x x1
       have hq : Quotient.mk'' x = q.symm 1 := q.injective (by simpa using hi)
       simpa [x1] using hq
     · right; right
-      apply dickson_card_stabilizer_eq_of_quotient_eq x x2
+      apply card_stabilizer_eq_of_quotient_eq x x2
       have hq : Quotient.mk'' x = q.symm 2 := q.injective (by simpa using hi)
       simpa [x2] using hq
   rcases hsignature with ⟨n, hn, hGn, he, hall⟩ | ⟨hG12, he, hall⟩ |
@@ -1453,15 +1330,15 @@ private lemma dickson_same_orbit_of_stabilizer_card_two
   let Ω := MulAction.orbitRel.Quotient G E
   have h₂₃ : (Quotient.mk'' x₂ : Ω) ≠ Quotient.mk'' x₃ := by
     intro h
-    have hc := dickson_card_stabilizer_eq_of_quotient_eq x₂ x₃ h
+    have hc := card_stabilizer_eq_of_quotient_eq x₂ x₃ h
     omega
   have h₂₅ : (Quotient.mk'' x₂ : Ω) ≠ Quotient.mk'' x₅ := by
     intro h
-    have hc := dickson_card_stabilizer_eq_of_quotient_eq x₂ x₅ h
+    have hc := card_stabilizer_eq_of_quotient_eq x₂ x₅ h
     omega
   have h₃₅ : (Quotient.mk'' x₃ : Ω) ≠ Quotient.mk'' x₅ := by
     intro h
-    have hc := dickson_card_stabilizer_eq_of_quotient_eq x₃ x₅ h
+    have hc := card_stabilizer_eq_of_quotient_eq x₃ x₅ h
     omega
   let reps : Fin 3 → Ω := ![Quotient.mk'' x₂, Quotient.mk'' x₃, Quotient.mk'' x₅]
   have hreps_inj : Function.Injective reps := by
@@ -1475,17 +1352,17 @@ private lemma dickson_same_orbit_of_stabilizer_card_two
     obtain ⟨i, hi⟩ := hreps_bij.2 (Quotient.mk'' x)
     fin_cases i
     · simpa [reps] using hi.symm
-    · have hc := dickson_card_stabilizer_eq_of_quotient_eq x₃ x (by simpa [reps] using hi)
+    · have hc := card_stabilizer_eq_of_quotient_eq x₃ x (by simpa [reps] using hi)
       omega
-    · have hc := dickson_card_stabilizer_eq_of_quotient_eq x₅ x (by simpa [reps] using hi)
+    · have hc := card_stabilizer_eq_of_quotient_eq x₅ x (by simpa [reps] using hi)
       omega
   have hy₂ : (Quotient.mk'' y : Ω) = Quotient.mk'' x₂ := by
     obtain ⟨i, hi⟩ := hreps_bij.2 (Quotient.mk'' y)
     fin_cases i
     · simpa [reps] using hi.symm
-    · have hc := dickson_card_stabilizer_eq_of_quotient_eq x₃ y (by simpa [reps] using hi)
+    · have hc := card_stabilizer_eq_of_quotient_eq x₃ y (by simpa [reps] using hi)
       omega
-    · have hc := dickson_card_stabilizer_eq_of_quotient_eq x₅ y (by simpa [reps] using hi)
+    · have hc := card_stabilizer_eq_of_quotient_eq x₅ y (by simpa [reps] using hi)
       omega
   exact hx₂.trans hy₂.symm
 
