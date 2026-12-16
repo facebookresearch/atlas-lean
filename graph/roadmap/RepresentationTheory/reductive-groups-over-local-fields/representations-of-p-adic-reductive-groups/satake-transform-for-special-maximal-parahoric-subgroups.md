@@ -12,9 +12,9 @@ The Satake transform is the map $f \mapsto f^\vee$.
 
 ## Expansion
 
-- Prove that $P(F) \cap K = (M(F) \cap K) \cdot (N(F) \cap K)$ (used without proof in Haines and Rostami, 2010, §9.1, proof of Corollary 9.1.2, citing F. Bruhat and J. Tits, Groupes réductifs sur un corps local II, 1984, 5.2.4)
-- Prove that the actions of $R$ and $\mathcal{H}_K$ on $\mathbf{M}$ commute (Haines and Rostami, 2010, §9.2).
-- Prove that the $R$-module $\mathbf{M}$ is free of rank $1$ with generator $v_1$ (Haines and Rostami, 2010, §9.2).
+- Prove that $P(F) \cap K = (M(F) \cap K) \cdot (N(F) \cap K)$ (used without proof in Haines and Rostami, 2010, §9.1, proof of Corollary 9.1.2, citing F. Bruhat and J. Tits, Groupes réductifs sur un corps local II, 1984, 5.2.4).
+- Prove that the actions of $R$ and $\mathcal{H}_K$ on $\mathbf{M}$ commute (stated without proof in Haines and Rostami, 2010, §9.2).
+- Prove that the $R$-module $\mathbf{M}$ is free of rank $1$ with generator $v_1$ (Haines and Rostami, 2010, §9.2, Lemma 9.2.1).
 
 ## Depends on
 
