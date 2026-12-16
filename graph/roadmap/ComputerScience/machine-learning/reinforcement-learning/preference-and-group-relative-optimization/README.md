@@ -6,6 +6,7 @@ Learning policies from pairwise preferences and from groups of sampled responses
 - [Trust-region and clipped surrogates](trust-region-and-clipped-surrogates/README.md)
 - [Group relative policy optimization](group-relative-policy-optimization/README.md)
 - [Asymmetric REINFORCE](asymmetric-reinforce/README.md)
+- [Bradley–Terry preference model](bradley-terry.md)
 - [Bradley–Terry preferences as a logistic function of the reward difference](bradley-terry-eq-sigmoid.md)
 - [Preferences that follow the Bradley–Terry model](follows-bradley-terry.md)
 - [Bradley–Terry preferences lie in the open interval (0, 1)](mem-ioo.md)

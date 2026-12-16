@@ -6,11 +6,11 @@ Let $r, r' : X \times Y \to \mathbb{R}$ be [equivalent rewards](equivalent-rewar
 
 $$p_{r'}(\tau \mid y_1, \dots, y_K, x) = p_r(\tau \mid y_1, \dots, y_K, x).$$
 
-In particular $p_{r'}(y_1 \succ y_2 \mid x) = p_r(y_1 \succ y_2 \mid x)$ for the [Bradley–Terry model](bradley-terry-and-plackett-luce-models.md) ($K = 2$).
+In particular $p_{r'}(y_1 \succ y_2 \mid x) = p_r(y_1 \succ y_2 \mid x)$ for the [Bradley–Terry model](../bradley-terry.md) ($K = 2$).
 
 ## Depends on
 
-- [Bradley–Terry preference model](bradley-terry-and-plackett-luce-models.md)
+- [Bradley–Terry preference model](../bradley-terry.md)
 - [Plackett–Luce ranking model](../plackett-luce.md)
 - [Equivalent reward functions](equivalent-reward-functions.md)
 

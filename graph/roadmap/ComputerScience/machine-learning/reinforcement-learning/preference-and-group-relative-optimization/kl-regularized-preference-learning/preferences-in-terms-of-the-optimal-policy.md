@@ -10,7 +10,7 @@ Likewise, if $p^*$ follows the [Plackett–Luce model](../plackett-luce.md) with
 
 ## Depends on
 
-- [Bradley–Terry preference model](bradley-terry-and-plackett-luce-models.md)
+- [Bradley–Terry preference model](../bradley-terry.md)
 - [Preferences that follow the Bradley–Terry model](../follows-bradley-terry.md)
 - [Plackett–Luce ranking model](../plackett-luce.md)
 - [Optimal policy of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md)

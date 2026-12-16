@@ -14,7 +14,7 @@ that is, the [population Bradley–Terry loss](../bradley-terry-population-loss.
 
 ## Depends on
 
-- [Bradley–Terry preference model](bradley-terry-and-plackett-luce-models.md)
+- [Bradley–Terry preference model](../bradley-terry.md)
 - [Bradley–Terry negative log-likelihood of a comparison dataset](../bradley-terry-loss.md)
 - [Population Bradley–Terry loss](../bradley-terry-population-loss.md)
 - [Plackett–Luce ranking model](../plackett-luce.md)

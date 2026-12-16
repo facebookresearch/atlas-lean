@@ -10,7 +10,7 @@ a reward equivalent to $r$, so the [ΨPO objective](psi-preference-optimization.
 
 ## Depends on
 
-- [Bradley–Terry preference model](bradley-terry-and-plackett-luce-models.md)
+- [Bradley–Terry preference model](../bradley-terry.md)
 - [Preferences that follow the Bradley–Terry model](../follows-bradley-terry.md)
 - [Equivalent reward functions](equivalent-reward-functions.md)
 - [Ψ-preference optimization](psi-preference-optimization.md)

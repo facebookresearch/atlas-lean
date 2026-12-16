@@ -9,7 +9,7 @@ Learning from pairwise preferences through a KL penalty to a reference policy: t
 
 ## Preference models and reward equivalence
 
-- [Bradley–Terry preference model](bradley-terry-and-plackett-luce-models.md)
+- [Bradley–Terry preference model](../bradley-terry.md)
 - [Equivalent reward functions](equivalent-reward-functions.md)
 - [Equivalent rewards induce the same preferences](equivalent-rewards-give-equal-preferences.md)
 - [Equivalent rewards induce the same KL-regularized optimal policy](equivalent-rewards-give-equal-optimal-policies.md)
