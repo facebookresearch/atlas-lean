@@ -67,8 +67,9 @@ open Cslib.Language
 /-- **Density of context-free lexicographic orders is undecidable.** Let words over $\{0,1\}$ be
 lists of booleans, $0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with
 $0 < 1$). No multi-stack Turing machine decides, for a context-free grammar $G$ over $\{0,1\}$ given
-as an encoded grammar, whether $(L(G), <_\ell)$ is dense: whether $L(G)$ has at least two words and
-between any two words $u <_\ell v$ of $L(G)$ lies a third.
+as an encoded grammar, with $L(G)$ the language that $G$ generates from its start nonterminal,
+whether $(L(G), <_\ell)$ is dense: whether $L(G)$ has at least two words and between any two words
+$u <_\ell v$ of $L(G)$ lies a third.
 
 Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
@@ -80,8 +81,9 @@ public theorem_wanted not_tm2Decidable_isLexDense :
 /-- **Order type η of context-free lexicographic orders is undecidable.** Let words over $\{0,1\}$
 be lists of booleans, $0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with
 $0 < 1$). No multi-stack Turing machine decides, for a context-free grammar $G$ over $\{0,1\}$ given
-as an encoded grammar, whether the order type of $(L(G), <_\ell)$ is $\eta$, the order type of the
-rationals: whether $(L(G), <_\ell)$ is isomorphic to $(\mathbb{Q}, <)$.
+as an encoded grammar, with $L(G)$ the language that $G$ generates from its start nonterminal,
+whether the order type of $(L(G), <_\ell)$ is $\eta$, the order type of the rationals: whether
+$(L(G), <_\ell)$ is isomorphic to $(\mathbb{Q}, <)$.
 
 Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
@@ -94,8 +96,9 @@ public theorem_wanted not_tm2Decidable_hasLexOrderTypeEta :
 $0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with $0 < 1$). No predicate
 $q$ of encoded grammars that a multi-stack Turing machine decides satisfies
 $q(G) \iff (L(G), <_\ell)$ is dense for every encoded grammar $G$ over $\{0,1\}$ that is a prefix
-grammar (that is, the language generated from each nonterminal of $G$ is prefix-free). The machine
-halts on every input; its answers on grammars that are not prefix grammars are unconstrained.
+grammar (that is, the language generated from each nonterminal of $G$ is prefix-free), with $L(G)$
+the language that $G$ generates from its start nonterminal. The machine halts on every input; its
+answers on grammars that are not prefix grammars are unconstrained.
 
 Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
@@ -111,8 +114,9 @@ booleans, $0$ being false and $1$ being true, ordered lexicographically ($<_\ell
 predicate $q$ of encoded grammars that a multi-stack Turing machine decides satisfies $q(G) \iff$
 the order type of $(L(G), <_\ell)$ is $\eta$, that is, $(L(G), <_\ell)$ is isomorphic to
 $(\mathbb{Q}, <)$, for every encoded grammar $G$ over $\{0,1\}$ that is a prefix grammar (that is,
-the language generated from each nonterminal of $G$ is prefix-free). The machine halts on every
-input; its answers on grammars that are not prefix grammars are unconstrained.
+the language generated from each nonterminal of $G$ is prefix-free), with $L(G)$ the language that
+$G$ generates from its start nonterminal. The machine halts on every input; its answers on grammars
+that are not prefix grammars are unconstrained.
 
 Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
@@ -142,8 +146,10 @@ $\{0,1\}$ be lists of booleans, $0$ being false and $1$ being true, ordered lexi
 ($<_\ell$, with $0 < 1$). No predicate $q$ of pairs of encoded grammars that a multi-stack Turing
 machine decides satisfies $q(G, G') \iff (L(G), <_\ell) \cong (L(G'), <_\ell)$ for every pair of
 encoded grammars $G, G'$ over $\{0,1\}$ with $G'$ right-linear (that is, in the right-hand side of
-each production of $G'$, every symbol except possibly the last one is a terminal). The machine halts
-on every input; its answers on pairs whose second grammar is not right-linear are unconstrained.
+each production of $G'$, every symbol except possibly the last one is a terminal), where $L(G)$ and
+$L(G')$ are the languages that $G$ and $G'$ generate from their start nonterminals, and $\cong$
+means isomorphic. The machine halts on every input; its answers on pairs whose second grammar is not
+right-linear are unconstrained.
 
 Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
@@ -161,8 +167,10 @@ that a multi-stack Turing machine decides satisfies
 $q(G, G') \iff (L(G), <_\ell) \cong (L(G'), <_\ell)$ for every pair of encoded grammars $G, G'$ over
 $\{0,1\}$ such that $G$ is a prefix grammar and $G'$ is a right-linear prefix grammar (a prefix
 grammar: the language generated from each nonterminal is prefix-free; a right-linear grammar: in the
-right-hand side of each production, every symbol except possibly the last one is a terminal). The
-machine halts on every input; its answers on other pairs are unconstrained.
+right-hand side of each production, every symbol except possibly the last one is a terminal), where
+$L(G)$ and $L(G')$ are the languages that $G$ and $G'$ generate from their start nonterminals, and
+$\cong$ means isomorphic. The machine halts on every input; its answers on other pairs are
+unconstrained.
 
 Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
@@ -177,7 +185,8 @@ public theorem_wanted not_tm2Decidable_lexIsomorphic_rightLinear_prefixGrammar :
 /-- **Equality of order types of context-free lexicographic orders is undecidable.** Let words over
 $\{0,1\}$ be lists of booleans, $0$ being false and $1$ being true, ordered lexicographically
 ($<_\ell$, with $0 < 1$). No multi-stack Turing machine decides, for two context-free grammars $G$
-and $G'$ over $\{0,1\}$ given as a pair of encoded grammars, whether $(L(G), <_\ell)$ and
+and $G'$ over $\{0,1\}$ given as a pair of encoded grammars, with $L(G)$ and $L(G')$ the languages
+that $G$ and $G'$ generate from their start nonterminals, whether $(L(G), <_\ell)$ and
 $(L(G'), <_\ell)$ are isomorphic, that is, have the same order type.
 
 Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
@@ -194,8 +203,9 @@ of booleans, $0$ being false and $1$ being true, ordered lexicographically ($<_\
 Some predicate $q$ of pairs of encoded grammars is decided by a multi-stack Turing machine and
 satisfies $q(G, G') \iff (L(G), <_\ell) \cong (L(G'), <_\ell)$ for every pair of right-linear
 encoded grammars $G, G'$ over $\{0,1\}$ (that is, in the right-hand side of each production, every
-symbol except possibly the last one is a terminal); its answers on other pairs are unconstrained.
-Regular languages are given here by right-linear grammars.
+symbol except possibly the last one is a terminal), where $L(G)$ and $L(G')$ are the languages that
+$G$ and $G'$ generate from their start nonterminals, and $\cong$ means isomorphic; its answers on
+other pairs are unconstrained. Regular languages are given here by right-linear grammars.
 
 Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
