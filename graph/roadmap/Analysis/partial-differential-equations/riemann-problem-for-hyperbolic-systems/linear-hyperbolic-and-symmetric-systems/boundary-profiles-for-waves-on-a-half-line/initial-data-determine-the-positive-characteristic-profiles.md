@@ -9,6 +9,8 @@ $$
 
 Both arguments of the profiles are positive for $x>ct$. In the region $0<x<ct$, the argument of $G$ is negative, and these initial data do not determine that part of $G$.
 
+Throughout, $u$ is $C^2$ in the open quadrant, and $u,u_x,u_t$ extend continuously to its closure. Initial and boundary data are traces in this sense; this includes the finite corner values used to normalize the profiles.
+
 ## Depends on
 
 - [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)

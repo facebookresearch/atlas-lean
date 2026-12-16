@@ -8,6 +8,8 @@ $$
 
 In particular zero endpoint displacement gives $G(s)=-F(-s)$. If the initial displacement and velocity both vanish, the wave is zero for $x>ct$ and equals $p(t-x/c)$ for $0<x<ct$.
 
+Throughout, $u$ is $C^2$ in the open quadrant, and $u,u_x,u_t$ extend continuously to its closure. Initial and boundary data are traces in this sense; this includes the finite corner values used to normalize the profiles.
+
 ## Depends on
 
 - [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)

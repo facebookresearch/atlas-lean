@@ -8,6 +8,8 @@ $$
 
 In particular a zero endpoint derivative gives $G(s)=F(-s)$. With zero initial displacement and velocity, the solution vanishes for $x>ct$; for $0<x<ct$ it is $-c\int_0^{t-x/c}q(\tau)\,d\tau$.
 
+Throughout, $u$ is $C^2$ in the open quadrant, and $u,u_x,u_t$ extend continuously to its closure. Initial and boundary data are traces in this sense; this includes the finite corner values used to normalize the profiles.
+
 ## Depends on
 
 - [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
