@@ -78,14 +78,17 @@ private theorem cube_box (t : ℝ) (ht : t ∈ Icc (1 / 2 : ℝ) (3 / 2)) :
     have hle := mul_le_mul ht.2 (cube_est hy).2.2 (rpow_nonneg hy0 _) (by norm_num)
     linarith
 
+-- With α = 1/2, M = 3 and L = 2, the step size min α (α / (M + L α)) of Picard's proof in the
+-- textbook is 1/8, which matches the half-width of the time interval used below.
 /-- **Picard's criterion applies to the cube-root equation at time one and state one.**
 On the time and state square $[1/2,3/2]^2$, the field $t\sqrt[3]{y}$ has norm at most $3$ and
-is $2$-Lipschitz in the state. With $\alpha=1/2$ these bounds give $h=1/8$ in Picard's proof;
-the field satisfies the Picard–Lindelöf hypotheses on $[1-h,1+h]$ at initial state one.
+is $2$-Lipschitz in the state. With radius $1/2$ about state one, norm bound $3$ and Lipschitz
+constant $2$, the field satisfies the Picard–Lindelöf hypotheses on the time interval $[7/8,9/8]$
+(half-width $1/8$) at initial state one.
 
 Source: Finding suitable constants is posed as an exercise in Jiří Lebl,
 [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §6.3, Exercise 6.3.8(a),
-p. 253. The displayed choices of $\alpha,M,L,h$ and their estimates are derived here. -/
+p. 253. The radius, bounds and time interval, and their estimates, are derived here. -/
 theorem cubeRootPicard_at_one :
     (∀ t ∈ Icc (1 / 2 : ℝ) (3 / 2),
       LipschitzOnWith 2 (cubeRootPicardField t) (Icc (1 / 2) (3 / 2)) ∧
