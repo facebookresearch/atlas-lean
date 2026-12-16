@@ -13,9 +13,9 @@ None.
 
 ## Expansion
 
-- Prove that a series $\sum_{n \ge 0} a_n$ in $K$ converges if and only if $a_n \to 0$ (Conrad, *Infinite series in $p$-adic fields*, Section 2, p. 1).
-- Prove that for every convergent series $\sum_{n \ge 0} a_n$ in $K$, $|\sum_{n \ge 0} a_n| \le \max_{n \ge 0} |a_n|$ (Conrad, *Infinite series in $p$-adic fields*, Section 2, Theorem 2.1, pp. 1–2).
+- Prove that a series $\sum_{n \ge 0} a_n$ in $K$ converges if and only if $a_n \to 0$ (Conrad, 2025, Section 2, p. 1).
+- Prove that for every convergent series $\sum_{n \ge 0} a_n$ in $K$, $|\sum_{n \ge 0} a_n| \le \max_{n \ge 0} |a_n|$ (Conrad, 2025, Section 2, Theorem 2.1, pp. 1–2).
 
 ## Sources
 
-- Keith Conrad, *Infinite series in $p$-adic fields*, expository notes, <https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf>, Section 2, Theorem 2.9, pp. 5–6.
+- Keith Conrad, 2025, expository notes, <https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf>, Section 2, Theorem 2.9, pp. 5–6.
