@@ -9,22 +9,26 @@ p_d(\varepsilon) = K^{-d} \, \bigl|\{a \in A^d : v(a) \ge v^* - \varepsilon\}\bi
 $$
 
 be the fraction of the nodes of depth $d$ whose value is within $\varepsilon$ of $v^*$. Suppose that there are
-$\beta \in [0, \log K / \log(1/\gamma)]$, an integer $d_0 \ge 0$ and $c > 0$ with
-$p_d(\varepsilon) \le c\,\varepsilon^\beta$ for every $d \ge d_0$ and every $\varepsilon > 0$, and let
-$\kappa = K \gamma^\beta$, which lies in $[1, K]$. Then there are $C > 0$ and an integer $N$, not depending on $n$, such
-that for every $n \ge N$ and every choice of the rules of [OPD](opd.md), the [loss](loss-of-a-recommended-action.md) of
-OPD after $n$ rounds satisfies
+$\beta \in [0, \log K / \log(1/\gamma)]$, an integer $d_0 \ge 0$ and $c > 0$ such that for every integer $d \ge d_0$
+
+$$
+p_d\Bigl(\frac{\gamma^d}{1 - \gamma}\Bigr) \le c \Bigl(\frac{\gamma^d}{1 - \gamma}\Bigr)^\beta,
+$$
+
+and let $\kappa = K \gamma^\beta$, which lies in $[1, K]$. Then there are $C > 0$ and an integer $N$, not depending on
+$n$, such that for every $n \ge N$ and every choice of the rules of [OPD](opd.md), the
+[loss](loss-of-a-recommended-action.md) of OPD after $n$ rounds satisfies
 
 - $r_n \le C \, n^{-\log(1/\gamma)/\log \kappa}$ if $\kappa > 1$;
 - $r_n \le C \, \gamma^{(1-\gamma)^\beta n / c}$ if $\kappa = 1$.
 
 The powers with exponents $\beta$, $-\log(1/\gamma)/\log\kappa$ and $(1-\gamma)^\beta n / c$ are real powers.
 
-Hren and Munos require $p_d(\varepsilon) \le c\,\varepsilon^\beta$ for every $\varepsilon \ge 0$. At $\varepsilon = 0$
-this fails for every system when $\beta > 0$: as $A$ is finite, the value of each node is the largest value of its
-children, so some node of each depth $d$ has value $v^*$, and $p_d(0) \ge K^{-d} > 0$ while $c \cdot 0^\beta = 0$. Their
-proof uses the inequality only at $\varepsilon = \gamma^d / (1 - \gamma) > 0$, so it is required here for
-$\varepsilon > 0$ only.
+Hren and Munos require $p_d(\varepsilon) \le c\,\varepsilon^\beta$ for every $d \ge d_0$ and every
+$\varepsilon \ge 0$. For $\beta > 0$ this holds for no system: as $A$ is finite, the value of each node is the largest
+value of its children, so some node of each depth $d$ has value $v^*$, and $p_d(\varepsilon) \ge K^{-d}$ for every
+$\varepsilon \ge 0$, while $c\,\varepsilon^\beta$ tends to $0$ with $\varepsilon$. Their proof uses the inequality at
+depth $d$ only at $\varepsilon = \gamma^d / (1 - \gamma)$, which is the hypothesis stated here.
 
 ## Depends on
 
