@@ -467,8 +467,7 @@ private theorem shift_tendsto_zero (D k n : ℝ)
   rw [h_eq]
   exact h_rpow
 
-private theorem threshold_tendsto (D k n θ : ℝ) (hD : 0 < D) (hk : 0 < k)
-    (hn : 1 < n) :
+private theorem threshold_tendsto (D k n θ : ℝ) (hn : 1 < n) :
     Tendsto (fun j : ℝ => powerThresholdPosition D k n j θ) atTop
       (nhds ((powerAmplitude D k n / θ) ^ (1 / powerExponent n))) := by
   have h_shift := shift_tendsto_zero D k n hn
@@ -612,7 +611,7 @@ public theorem selfEnhancedDegradation_robustness (D k n j₀ j₀' θ : ℝ)
     linarith
   have h_thresh_lim : Tendsto (fun j => powerThresholdPosition D k n j θ) atTop
       (nhds ((powerAmplitude D k n / θ) ^ (1 / powerExponent n))) :=
-    threshold_tendsto D k n θ hD hk hn
+    threshold_tendsto D k n θ hn
   have h_lin_diff : MathlibExt.Biology.Dynamics.MorphogenGradient.thresholdPosition D k j₀' θ
         - MathlibExt.Biology.Dynamics.MorphogenGradient.thresholdPosition D k j₀ θ
       = MathlibExt.Biology.Dynamics.MorphogenGradient.decayLength D k * log (j₀' / j₀) :=
