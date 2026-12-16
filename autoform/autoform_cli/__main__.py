@@ -95,7 +95,7 @@ from .skeleton import (
 )
 from .status import DECLARATION_LABELS
 from .testimony import typesetting_warnings
-from .work import WORK_SCHEMA, WorkError, assumption_contract, list_ready_work, work_context
+from .work import WORK_SCHEMA, WorkError, assumption_contract, list_nodes_to_expand, list_ready_work, work_context
 from .work_loop import cli as work_loop_cli
 from .worktrees import WorktreeError, format_removal, format_worktrees, remove_worktrees, report_worktrees
 
@@ -888,6 +888,11 @@ def _add_work_parser(subparsers: argparse._SubParsersAction) -> None:
         "target", nargs="?", default=".", help="project root or blueprint directory"
     )
     work_list.add_argument("--json", action="store_true", help="write stable machine-readable output")
+    work_nodes = work_subparsers.add_parser("nodes", help="list the pages still to break down (not_ready)")
+    work_nodes.add_argument(
+        "target", nargs="?", default=".", help="project root or blueprint directory"
+    )
+    work_nodes.add_argument("--json", action="store_true", help="write stable machine-readable output")
     work_context_parser = work_subparsers.add_parser(
         "context", help="show one article's phase, dependencies, sources, and claim target"
     )
@@ -978,6 +983,8 @@ def _work(args: argparse.Namespace) -> int:
     try:
         if args.work_command == "list":
             frontier = list_ready_work(args.target)
+        elif args.work_command == "nodes":
+            to_expand = list_nodes_to_expand(args.target)
         else:
             source_revision, item = work_context(args.target, args.selector)
     except (GraphValidationError, RuntimeProjectionError) as error:
@@ -1007,6 +1014,18 @@ def _work(args: argparse.Namespace) -> int:
                 print(_human_text("  assumes: " + ", ".join(item.assumes)))
             if item.revision:
                 print("  revision: start from `autoform work impact`")
+        return 0
+
+    if args.work_command == "nodes":
+        if args.json:
+            print(to_expand.to_json())
+            return 0
+        if not to_expand.items:
+            print("No pages to break down.")
+            return 0
+        for node in to_expand.items:
+            durable = f" [{node.article_id}]" if node.article_id else ""
+            print(_human_text(f"expand: {node.node_id}{durable} - {node.title}"))
         return 0
 
     if args.json:
