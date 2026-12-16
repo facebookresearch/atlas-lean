@@ -19,4 +19,4 @@ The coefficient restriction matters: boundedness **is** decidable for regular se
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §1.4, Theorem D and its proof, Remark 3.3 and Lemma 3.4. The proof cites Blondel and Tsitsiklis, “The boundedness of all products of a pair of matrices is undecidable”, *Systems & Control Letters* 41 (2000), 135–140.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §1.4, Theorem D and its proof, Remark 3.3 and Lemma 3.4. The proof cites Blondel and Tsitsiklis, “The boundedness of all products of a pair of matrices is undecidable”, *Systems & Control Letters* 41 (2000), 135–140.

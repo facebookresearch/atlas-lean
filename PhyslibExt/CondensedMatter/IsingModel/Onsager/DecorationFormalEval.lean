@@ -55,45 +55,42 @@ open BigOperators Finset
 
 /-! ## A. Grouping by exponent -/
 
+/-- For a finite index type `I`, a type `E` with decidable equality and a complete normed
+additive commutative group `M`, grouping `f : I → M` by the value of `exponent : I → E`
+preserves the sum: the bucket sums `m ↦ ∑ i, if exponent i = m then f i else 0` have
+sum `∑ i, f i`. -/
+private lemma hasSum_exponent_buckets
+    {I E M : Type*} [Fintype I] [DecidableEq E]
+    [NormedAddCommGroup M] [CompleteSpace M]
+    (exponent : I → E) (f : I → M) :
+    HasSum (fun m : E ↦ ∑ i : I, if exponent i = m then f i else 0)
+      (∑ i : I, f i) := by
+  refine ((hasSum_fintype f).tsum_fiberwise exponent).congr_fun fun m ↦ ?_
+  rw [_root_.tsum_subtype, tsum_fintype]
+  simp [Set.indicator]
+
 lemma ons_tsum_finite_exponent_buckets
     {I E : Type*} [Fintype I] [DecidableEq E]
     (exponent : I → E) (scalar : I → ℂ) (value : E → ℂ) :
     (∑' m : E,
       (∑ i : I, if exponent i = m then scalar i else 0) * value m) =
       ∑ i : I, scalar i * value (exponent i) := by
-  classical
-  let S : Finset E := Finset.univ.image exponent
-  rw [tsum_eq_sum (s := S)]
-  · calc
-      (∑ m ∈ S,
-          (∑ i : I, if exponent i = m then scalar i else 0) * value m) =
-          ∑ m ∈ S, ∑ i : I,
-            (if exponent i = m then scalar i else 0) * value m := by
-              apply Finset.sum_congr rfl
-              intro m hm
-              rw [Finset.sum_mul]
-      _ = ∑ i : I, ∑ m ∈ S,
-            (if exponent i = m then scalar i else 0) * value m := by
-              rw [Finset.sum_comm]
-      _ = ∑ i : I, scalar i * value (exponent i) := by
-              apply Finset.sum_congr rfl
-              intro i hi
-              calc
-                (∑ m ∈ S,
-                    (if exponent i = m then scalar i else 0) * value m) =
-                    (if exponent i = exponent i then scalar i else 0) *
-                      value (exponent i) := by
-                        apply Finset.sum_eq_single (exponent i)
-                        · intro m hm hne
-                          rw [ite_eq_right (Ne.symm hne), zero_mul]
-                        · simp [S]
-                _ = scalar i * value (exponent i) := by simp
-  · intro m hm
-    have hnone : ∀ i : I, exponent i ≠ m := by
-      intro i heq
-      apply hm
-      simp [S, ← heq]
-    simp [hnone]
+  calc
+    (∑' m : E,
+        (∑ i : I, if exponent i = m then scalar i else 0) * value m) =
+        ∑' m : E, ∑ i : I,
+          if exponent i = m then scalar i * value (exponent i) else 0 := by
+      apply tsum_congr
+      intro m
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro i hi
+      split_ifs with heq
+      · rw [heq]
+      · rw [zero_mul]
+    _ = ∑ i : I, scalar i * value (exponent i) :=
+      (hasSum_exponent_buckets exponent
+        fun i ↦ scalar i * value (exponent i)).tsum_eq
 
 lemma ons_decFormalBucket_eval_eq_loopSum
     (L : ℕ) [Fact (2 < L)] (omega u v : ℂ)
@@ -135,33 +132,8 @@ lemma ons_tsum_finite_exponent_buckets_real
     {I E : Type*} [Fintype I] [DecidableEq E]
     (exponent : I → E) (scalar : I → ℝ) :
     (∑' m : E, ∑ i : I,
-      if exponent i = m then scalar i else 0) = ∑ i : I, scalar i := by
-  classical
-  let S : Finset E := Finset.univ.image exponent
-  rw [tsum_eq_sum (s := S)]
-  · calc
-      (∑ m ∈ S, ∑ i : I,
-          if exponent i = m then scalar i else 0) =
-          ∑ i : I, ∑ m ∈ S,
-            if exponent i = m then scalar i else 0 := by
-              rw [Finset.sum_comm]
-      _ = ∑ i : I, scalar i := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        calc
-          (∑ m ∈ S, if exponent i = m then scalar i else 0) =
-              (if exponent i = exponent i then scalar i else 0) := by
-            apply Finset.sum_eq_single (exponent i)
-            · intro m hm hne
-              rw [ite_eq_right (Ne.symm hne)]
-            · simp [S]
-          _ = scalar i := by simp
-  · intro m hm
-    have hnone : ∀ i : I, exponent i ≠ m := by
-      intro i heq
-      apply hm
-      simp [S, ← heq]
-    simp [hnone]
+      if exponent i = m then scalar i else 0) = ∑ i : I, scalar i :=
+  (hasSum_exponent_buckets exponent scalar).tsum_eq
 
 /-! ## B. Absolute convergence -/
 
@@ -223,6 +195,25 @@ lemma norm_ons_decFormalBucketTerm_le
             (fun edge n ↦ decWeight edge ^ n)))
       · simp [heq]
 
+lemma ons_summable_norm_decFormalBucketTerm_fixed
+    (L : ℕ) [Fact (2 < L)] (omega u v : ℂ)
+    (decWeight : ons_DecEdge L → ℂ) (r : ℕ) :
+    Summable fun m : ons_DecEdge L →₀ ℕ ↦
+      ‖ons_decFormalBucketTerm L omega u v decWeight r m‖ := by
+  classical
+  let exponent := fun d : Fin (r + 1) → ons_Dart L ↦
+    ons_decLoopExponent L d
+  let S : Finset (ons_DecEdge L →₀ ℕ) :=
+    Finset.univ.image exponent
+  apply summable_of_ne_finset_zero (s := S)
+  intro m hm
+  have hnone : ∀ d : Fin (r + 1) → ons_Dart L,
+      ons_decLoopExponent L d ≠ m := by
+    intro d heq
+    apply hm
+    simp [S, exponent, ← heq]
+  simp [ons_decFormalBucketTerm, hnone]
+
 lemma tsum_norm_ons_decFormalBucketTerm_le_loopSum
     (L : ℕ) [Fact (2 < L)] (omega u v : ℂ)
     (decWeight : ons_DecEdge L → ℂ) (r : ℕ) :
@@ -231,46 +222,32 @@ lemma tsum_norm_ons_decFormalBucketTerm_le_loopSum
       ∑ d : Fin (r + 1) → ons_Dart L,
         ‖ons_loopWeight
           (ons_KWmatDecorationWeightedPhase L decWeight omega u v) d‖ := by
-  classical
   let exponent := fun d : Fin (r + 1) → ons_Dart L ↦
     ons_decLoopExponent L d
-  let S : Finset (ons_DecEdge L →₀ ℕ) :=
-    Finset.univ.image exponent
-  have hterm : Summable fun m : ons_DecEdge L →₀ ℕ ↦
-      ‖ons_decFormalBucketTerm L omega u v decWeight r m‖ := by
-    apply summable_of_ne_finset_zero (s := S)
-    intro m hm
-    have hnone : ∀ d : Fin (r + 1) → ons_Dart L,
-        ons_decLoopExponent L d ≠ m := by
-      intro d heq
-      apply hm
-      simp [S, exponent, ← heq]
-    simp [ons_decFormalBucketTerm, hnone]
   let major := fun m : ons_DecEdge L →₀ ℕ ↦
     ∑ d : Fin (r + 1) → ons_Dart L,
       if ons_decLoopExponent L d = m then
         ‖ons_loopWeight
           (ons_KWmatDecorationWeightedPhase L decWeight omega u v) d‖
       else 0
-  have hmajor : Summable major := by
-    apply summable_of_ne_finset_zero (s := S)
-    intro m hm
-    have hnone : ∀ d : Fin (r + 1) → ons_Dart L,
-        ons_decLoopExponent L d ≠ m := by
-      intro d heq
-      apply hm
-      simp [S, exponent, ← heq]
-    simp [major, hnone]
+  have hmajor : HasSum major
+      (∑ d : Fin (r + 1) → ons_Dart L,
+        ‖ons_loopWeight
+          (ons_KWmatDecorationWeightedPhase L decWeight omega u v) d‖) :=
+    hasSum_exponent_buckets exponent
+      (fun d ↦ ‖ons_loopWeight
+        (ons_KWmatDecorationWeightedPhase L decWeight omega u v) d‖)
   calc
     (∑' m : ons_DecEdge L →₀ ℕ,
       ‖ons_decFormalBucketTerm L omega u v decWeight r m‖) ≤
         ∑' m : ons_DecEdge L →₀ ℕ, major m :=
       Summable.tsum_le_tsum
         (fun m ↦ norm_ons_decFormalBucketTerm_le
-          L omega u v decWeight r m) hterm hmajor
-    _ = _ := ons_tsum_finite_exponent_buckets_real exponent
-      (fun d ↦ ‖ons_loopWeight
-        (ons_KWmatDecorationWeightedPhase L decWeight omega u v) d‖)
+          L omega u v decWeight r m)
+        (ons_summable_norm_decFormalBucketTerm_fixed
+          L omega u v decWeight r)
+        hmajor.summable
+    _ = _ := hmajor.tsum_eq
 
 lemma ons_summable_norm_decFormalBucketTerm
     (L : ℕ) [Fact (2 < L)]
@@ -315,25 +292,6 @@ lemma ons_summable_norm_decFormalBucketTerm
     _ = ((Fintype.card (ons_Dart L) : ℝ) * q) ^ (r + 1) := by
       simp
       ring
-
-lemma ons_summable_norm_decFormalBucketTerm_fixed
-    (L : ℕ) [Fact (2 < L)] (omega u v : ℂ)
-    (decWeight : ons_DecEdge L → ℂ) (r : ℕ) :
-    Summable fun m : ons_DecEdge L →₀ ℕ ↦
-      ‖ons_decFormalBucketTerm L omega u v decWeight r m‖ := by
-  classical
-  let exponent := fun d : Fin (r + 1) → ons_Dart L ↦
-    ons_decLoopExponent L d
-  let S : Finset (ons_DecEdge L →₀ ℕ) :=
-    Finset.univ.image exponent
-  apply summable_of_ne_finset_zero (s := S)
-  intro m hm
-  have hnone : ∀ d : Fin (r + 1) → ons_Dart L,
-      ons_decLoopExponent L d ≠ m := by
-    intro d heq
-    apply hm
-    simp [S, exponent, ← heq]
-  simp [ons_decFormalBucketTerm, hnone]
 
 lemma ons_summable_norm_decFormalBucketTerm_product
     (L : ℕ) [Fact (2 < L)]
@@ -472,46 +430,13 @@ lemma ons_mvSeriesEval_decFormalLog
       L decWeight a b q hall hext hcard
   have hscaled : Summable (Function.uncurry fun r m ↦ -term r m / 2) :=
     hterm.neg.div_const 2
-  unfold ons_mvSeriesEval
-  change (∑' m : ons_DecEdge L →₀ ℕ,
-      ons_decFormalLogCoeff L ons_turnRoot
-        (ons_spinPhase L a) (ons_spinPhase L b) m *
-        m.prod (fun edge n ↦ decWeight edge ^ n)) = _
-  simp_rw [ons_decFormalLogCoeff_eq_tsum]
   calc
-    (∑' m : ons_DecEdge L →₀ ℕ,
-        (-(∑' r : ℕ,
-          (∑ d : Fin (r + 1) → ons_Dart L,
-            if ons_decLoopExponent L d = m then
-              ons_decLoopScalar L ons_turnRoot
-                (ons_spinPhase L a) (ons_spinPhase L b) d
-            else 0) / ((r : ℂ) + 1)) / 2) *
-          m.prod (fun edge n ↦ decWeight edge ^ n)) =
-        ∑' m, ∑' r, -term r m / 2 := by
-      apply tsum_congr
-      intro m
-      calc
-        (-(∑' r : ℕ,
-            (∑ d : Fin (r + 1) → ons_Dart L,
-              if ons_decLoopExponent L d = m then
-                ons_decLoopScalar L ons_turnRoot
-                  (ons_spinPhase L a) (ons_spinPhase L b) d
-              else 0) / ((r : ℂ) + 1)) / 2) *
-            m.prod (fun edge n ↦ decWeight edge ^ n) =
-          -(∑' r : ℕ,
-            ((∑ d : Fin (r + 1) → ons_Dart L,
-              if ons_decLoopExponent L d = m then
-                ons_decLoopScalar L ons_turnRoot
-                  (ons_spinPhase L a) (ons_spinPhase L b) d
-              else 0) / ((r : ℂ) + 1)) *
-              m.prod (fun edge n ↦ decWeight edge ^ n)) / 2 := by
-                rw [tsum_mul_right]
-                ring
-        _ = ∑' r, -term r m / 2 := by
-          rw [← tsum_neg, ← tsum_div_const]
-          apply tsum_congr
-          intro r
-          rfl
+    ons_mvSeriesEval
+        (ons_decFormalLog L ons_turnRoot
+          (ons_spinPhase L a) (ons_spinPhase L b)) decWeight =
+        ∑' m, ∑' r, -term r m / 2 :=
+      tsum_congr fun m ↦
+        ons_decFormalLog_evalTerm_eq_bucketTsum L decWeight a b m
     _ = ∑' r, ∑' m, -term r m / 2 := hscaled.tsum_comm
     _ = ∑' r : ℕ,
         -(∑ d : Fin (r + 1) → ons_Dart L,
