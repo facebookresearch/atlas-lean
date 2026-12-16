@@ -28,10 +28,6 @@ identity map.
 
 None.
 
-## Expansion
-
-Prove Stacks Lemma 10.102.2.
-
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 10.102, Lemma 10.102.2.

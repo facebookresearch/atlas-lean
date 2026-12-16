@@ -19,10 +19,6 @@ of nonzero [finite](../../modules/finitely-generated-module.md) $R$-modules. The
 
 None.
 
-## Expansion
-
-Prove Stacks Lemma 10.72.6.
-
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 10.72, Lemma 10.72.6.

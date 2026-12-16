@@ -30,10 +30,6 @@ The following are equivalent:
 
 None.
 
-## Expansion
-
-Prove Proposition 10.102.9 via Lemmas 10.102.6–10.102.8 and [WhatExact, Corollary 1].
-
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 10.102, Proposition 10.102.9.
