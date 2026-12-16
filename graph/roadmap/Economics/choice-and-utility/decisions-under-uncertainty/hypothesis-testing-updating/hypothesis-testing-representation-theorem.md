@@ -1,6 +1,6 @@
 # Axiomatization of hypothesis-testing updating
 
-*Setting.* Let $\Omega$ be a finite nonempty set of states, $\Sigma$ the set of its subsets (events), $\Delta(\Omega)$ the set of probabilities on $\Omega$ and $\Delta(\Delta(\Omega))$ the set of Borel probabilities on $\Delta(\Omega)$. Let $X$ be a nonempty convex subset of a vector space and $\mathcal F = X^\Omega$ the set of acts, mixed statewise, with consequences identified with constant acts; $fAg$ equals $f$ on $A$ and $g$ off $A$. The primitive is a family $\{\succsim_A\}_{A \in \Sigma}$ of complete nondegenerate preferences on $\mathcal F$ ($\succsim_A$ is the preference after learning that the state lies in $A$). An event $B$ is $\succsim$-*null* if $fBg \sim g$ for all acts $f, g$. For $\pi \in \Delta(\Omega)$ with $\pi(A) > 0$, $BU(\pi, A)(B) = \pi(A \cap B)/\pi(A)$; for $\rho \in \Delta(\Delta(\Omega))$ with finite support and $\pi(A) > 0$ for some $\pi$ in its support, $BU(\rho, A)(\pi) = \pi(A)\rho(\pi) / \int \pi'(A)\, \rho(d\pi')$.
+*Setting.* Let $\Omega$ be a finite nonempty set of states, $\Sigma$ the set of its nonempty subsets (events), $\Delta(\Omega)$ the set of probabilities on $\Omega$ and $\Delta(\Delta(\Omega))$ the set of Borel probabilities on $\Delta(\Omega)$. Let $X$ be a nonempty convex subset of a real vector space and $\mathcal F = X^\Omega$ the set of acts, mixed statewise, with consequences identified with constant acts; $fAg$ equals $f$ on $A$ and $g$ off $A$. The primitive is a family $\{\succsim_A\}_{A \in \Sigma}$ of complete, transitive and nondegenerate preferences on $\mathcal F$ ($\succsim_A$ is the preference after learning that the state lies in $A$). An event $B$ is $\succsim$-*null* if $fBg \sim g$ for all acts $f, g$. For $\pi \in \Delta(\Omega)$ with $\pi(A) > 0$, $BU(\pi, A)(B) = \pi(A \cap B)/\pi(A)$; for $\rho \in \Delta(\Delta(\Omega))$ with finite support and positive evidence $\int \pi'(A)\, \rho(d\pi') > 0$, $BU(\rho, A)(\pi) = \pi(A)\rho(\pi) / \int \pi'(A)\, \rho(d\pi')$.
 
 The axioms, for all $A \in \Sigma$ and acts $f, g, h$:
 
@@ -9,13 +9,13 @@ The axioms, for all $A \in \Sigma$ and acts $f, g, h$:
 - Dynamic coherence: for events $A_1, \dots, A_n$, if $\Omega \setminus A_{i+1}$ is $\succsim_{A_i}$-null for $i = 1, \dots, n-1$ and $\Omega \setminus A_1$ is $\succsim_{A_n}$-null, then $\succsim_{A_1} = \succsim_{A_n}$.
 - Dynamic consistency: for $A$ not $\succsim_\Omega$-null, $f \succsim_A g$ iff $fAg \succsim_\Omega g$.
 
-A *hypothesis-testing representation* is a triple $(u, \rho, \epsilon)$ of a nonconstant affine $u : X \to \mathbb R$, a finitely supported $\rho \in \Delta(\Delta(\Omega))$ and $\epsilon \in [0, 1)$ such that for every $A \in \Sigma$ there is $\pi_A \in \Delta(\Omega)$ with: (i) $f \succsim_A g$ iff
+A *hypothesis-testing representation* is a triple $(u, \rho, \epsilon)$ of a nonconstant $u : X \to \mathbb R$ with $u(\alpha x + (1-\alpha) y) = \alpha u(x) + (1-\alpha) u(y)$ for $\alpha \in [0,1]$, a finitely supported $\rho \in \Delta(\Delta(\Omega))$ and $\epsilon \in [0, 1)$ such that for every $A \in \Sigma$ there is $\pi_A \in \Delta(\Omega)$ with: (i) $f \succsim_A g$ iff
 
 $$\sum_\omega \pi_A(\omega) u(f(\omega)) \ge \sum_\omega \pi_A(\omega) u(g(\omega));$$
 
-(ii) $\{\pi_\Omega\} = \arg\max_\pi \rho(\pi)$; (iii) $\pi_A = BU(\pi_\Omega, A)$ if $\pi_\Omega(A) > \epsilon$, and $\pi_A = BU(\pi_A^*, A)$ otherwise, where $\{\pi_A^*\} = \arg\max_\pi BU(\rho, A)(\pi)$. It is *minimal* if no $\epsilon' \in [0, 1)$ with $\epsilon' < \epsilon$ makes $(u, \rho, \epsilon')$ a hypothesis-testing representation of the same family.
+(ii) $\{\pi_\Omega\} = \arg\max_\pi \rho(\pi)$; (iii) $\pi_A = BU(\pi_\Omega, A)$ if $\pi_\Omega(A) > \epsilon$; otherwise $\rho$ gives $A$ positive evidence, $BU(\rho, A)$ has a unique maximizer $\pi_A^*$, $\pi_A^*(A) > 0$ and $\pi_A = BU(\pi_A^*, A)$. It is *minimal* if no $\epsilon' \in [0, 1)$ with $\epsilon' < \epsilon$ makes $(u, \rho, \epsilon')$ a hypothesis-testing representation of the same family.
 
-**Theorem.** A family $\{\succsim_A\}_{A \in \Sigma}$ satisfies WbP, consequentialism and dynamic coherence if and only if it admits a minimal hypothesis-testing representation $(u, \rho, \epsilon)$. Moreover $\epsilon = 0$ if and only if the family also satisfies dynamic consistency.
+**Theorem.** A family $\{\succsim_A\}_{A \in \Sigma}$ satisfies WbP, consequentialism and dynamic coherence if and only if it admits a minimal hypothesis-testing representation $(u, \rho, \epsilon)$. Moreover, for every minimal hypothesis-testing representation $(u, \rho, \epsilon)$ of such a family, $\epsilon = 0$ if and only if the family also satisfies dynamic consistency.
 
 ## Sources
 
