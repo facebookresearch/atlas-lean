@@ -18,7 +18,8 @@ antecedent derivations are determined by reading propagated literals backwards. 
 the abstract transition system `CDCL.Step`: it prescribes propagation and conflict priority,
 and it does not allow arbitrary resolution-derived clauses to be learned. Saved prefixes need
 not be natural again under a strengthened database; the priority rules apply from the point
-of backtracking onwards. There is no clause deletion and no universal reduction.
+of backtracking onwards. Backtracking preserves the recorded reasons of the retained entries.
+There is no clause deletion and no universal reduction.
 
 Both trail entries and proof lines are stored newest first. CNF clauses are lists in this
 library. The unit test ignores repeated copies of the same literal, as in set-based clauses.
@@ -28,7 +29,7 @@ library. The unit test ignores repeated copies of the same literal, as in set-ba
 - [O. Beyersdorff and B. Böhm, *Understanding the relative strength of QBF CDCL solvers and
   QBF resolution* (Definitions 3.1–3.5; §7, propositional case)][beyersdorff2023qcdcl].
 - [J. Nordström, *On the interplay between proof complexity and SAT solving*
-  (§3.1, pp. 28–29)][nordstrom2015interplay].
+  (§3 and §3.1, pp. 28–29)][nordstrom2015interplay].
 -/
 
 @[expose] public section
@@ -80,9 +81,10 @@ inductive AdmissibleEntry (F : CNF) (older : List TrailEntry) : TrailEntry → P
   | propagate {l : Nat × Bool} {C : CNFClause} (hmem : C ∈ F) (hu : UnitAfter older l C) :
       AdmissibleEntry F older (.propagated l C)
 
-/-- **Valid trail entries.** Each appended decision uses a fresh variable, and each propagation
-records a database antecedent unit on precisely the older prefix. The list stores newer entries
-before older ones, so appending a step in time prepends it to the list.
+/-- **Valid trail entries.** A decision assigns a variable that occurs in the database and has
+not been assigned on the older prefix. A propagation records a database antecedent that is unit
+on that prefix. The list stores newer entries before older ones, so appending a step in time
+prepends it to the list.
 
 Source: [O. Beyersdorff and B. Böhm, *Understanding the relative strength of QBF CDCL solvers
 and QBF resolution* (Definition 3.1, propositional case)][beyersdorff2023qcdcl]. -/
@@ -92,8 +94,8 @@ inductive ValidEntries (F : CNF) : List TrailEntry → Prop
       (hadm : AdmissibleEntry F older e) : ValidEntries F (e :: older)
 
 /-- **Natural continuation of a trail.** From the retained prefix `keep`, append admissible
-entries with no conflict present before an appended entry. In particular a decision requires
-that no unit propagation is available. This predicate does not retest the internal steps of
+entries with no conflict present before an appended entry. A decision also requires that no
+unit propagation is available. This predicate does not retest the internal steps of
 `keep` and does not record the terminal conflict.
 
 Source: [O. Beyersdorff and B. Böhm, *Understanding the relative strength of QBF CDCL solvers
@@ -160,8 +162,7 @@ def backwardClauses : List TrailEntry → CNFClause → CNF
       C :: backwardClauses older (if (l.1, !l.2) ∈ C then resolveOn l R C else C)
 
 /-- **Learnable clause of a conflict trail.** A valid trail ending in a conflict learns any one
-clause in the sequence of backward conflict clauses. A selected occurrence specifies the
-prefix of that sequence used as its resolution certificate.
+clause in the sequence of backward conflict clauses.
 
 Source: [O. Beyersdorff and B. Böhm, *Understanding the relative strength of QBF CDCL solvers
 and QBF resolution* (Definition 3.3)][beyersdorff2023qcdcl]. -/
@@ -200,9 +201,10 @@ theorem Learnable.resolutionDerivable {F : CNF} {T : ProofTrail} {C : CNFClause}
   rw [hD] at ha
   exact backward_sound hT (.ax ha.1) hC
 
-/-- **Backtracking and restarting.** Retain a chronological prefix of the previous trail's
-assignments, discard its conflict marker and any later entries, and extend the retained prefix
-naturally in the current database. Retaining no entries is a restart.
+/-- **Backtracking and restarting.** Keep a chronological prefix of the previous trail's
+entries, including their reason clauses. Discard the later entries and the conflict marker,
+then extend the retained prefix naturally in the current database. Retaining no entries is a
+restart.
 
 Source: [O. Beyersdorff and B. Böhm, *Understanding the relative strength of QBF CDCL solvers
 and QBF resolution* (Definition 3.5)][beyersdorff2023qcdcl]. -/
