@@ -59,31 +59,28 @@ theorem restrict_rel_iff (S : Subobject G.vertices) (x y : ⊤_ C ⟶ (S : C)) :
   simp [Rel]
 
 /-- Any initial segment of an extensional internal graph is extensional with its induced relation.
+In well-pointed categories this is the source's lemma; the statement in a general category
+uses the global-element formulations of extensionality and initiality.
 
 Source: [M. Shulman, *Comparing material and structural set theories*
 (§8, Lemma 8.13)][shulman2018materialStructural]. -/
 theorem IsExtensional.restrict (hext : G.IsExtensional) (S : Subobject G.vertices)
     (hS : G.IsInitialSegment S) : (G.restrict S).IsExtensional := by
   intro x y hxy
-  apply (cancel_mono S.arrow).mp
-  apply hext
-  intro z
-  constructor
-  · intro hz
+  have forward {x y : ⊤_ C ⟶ (S : C)}
+      (hxy : ∀ z, (G.restrict S).Rel z x → (G.restrict S).Rel z y)
+      {z : ⊤_ C ⟶ G.vertices} (hz : G.Rel z (x ≫ S.arrow)) :
+      G.Rel z (y ≫ S.arrow) := by
     have hmem := hS z (x ≫ S.arrow) hz (Subobject.factors_comp_arrow x)
     let z' := S.factorThru z hmem
     have hz' : (G.restrict S).Rel z' x := by
       apply (restrict_rel_iff S z' x).mpr
       simpa [z'] using hz
-    have := (restrict_rel_iff S z' y).mp ((hxy z').mp hz')
+    have := (restrict_rel_iff S z' y).mp (hxy z' hz')
     simpa [z'] using this
-  · intro hz
-    have hmem := hS z (y ≫ S.arrow) hz (Subobject.factors_comp_arrow y)
-    let z' := S.factorThru z hmem
-    have hz' : (G.restrict S).Rel z' y := by
-      apply (restrict_rel_iff S z' y).mpr
-      simpa [z'] using hz
-    have := (restrict_rel_iff S z' x).mp ((hxy z').mpr hz')
-    simpa [z'] using this
+  apply (cancel_mono S.arrow).mp
+  apply hext
+  intro z
+  exact ⟨forward (fun z => (hxy z).mp), forward (fun z => (hxy z).mpr)⟩
 
 end CategoryTheory.StructuralSetTheory.InternalGraph

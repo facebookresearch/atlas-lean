@@ -25,7 +25,7 @@ relation-preserving isomorphisms out of such a graph are equal.
 ## References
 
 * [M. Shulman, *Comparing material and structural set theories*
-  (§8, Definitions 8.1, 8.3, 8.10 and Lemma 8.15)][shulman2018materialStructural]
+(§8, Definitions 8.1(i)–(ii), 8.3, 8.10 and Lemma 8.15)][shulman2018materialStructural]
 -/
 
 @[expose] public section
@@ -44,7 +44,7 @@ variable {C : Type u} [Category.{v} C] [HasTerminal C] [HasBinaryProducts C]
 The first coordinate is a predecessor of the second coordinate.
 
 Source: [M. Shulman, *Comparing material and structural set theories*
-(§8, Definition 8.1)][shulman2018materialStructural]. -/
+(§8, Definitions 8.1(i)–(ii))][shulman2018materialStructural]. -/
 structure InternalGraph (C : Type u) [Category.{v} C] [HasBinaryProducts C] where
   /-- The object of vertices. -/
   vertices : C
@@ -66,7 +66,9 @@ Source: [M. Shulman, *Comparing material and structural set theories*
 def IsInductive (S : Subobject G.vertices) : Prop :=
   ∀ x : ⊤_ C ⟶ G.vertices, (∀ y, G.Rel y x → S.Factors y) → S.Factors x
 
-/-- Internal well-foundedness: every inductive subobject is the whole vertex object.
+/-- Every inductive subobject is the whole vertex object. In a well-pointed category this is
+internal well-foundedness as in the source; in a general category inductiveness here is tested
+only on global elements.
 This does not assume external `WellFounded` on the type of global elements.
 
 Source: [M. Shulman, *Comparing material and structural set theories*
@@ -105,6 +107,8 @@ variable [HasEqualizers C]
 
 /-- Every automorphism of an internally well-founded extensional graph has identity vertex map.
 Internal induction is applied to the equalizer subobject of the vertex map and the identity.
+In well-pointed categories this is the source's lemma; its generality here is derived from
+the global-element definitions above.
 
 Source: [M. Shulman, *Comparing material and structural set theories*
 (§8, Lemma 8.15)][shulman2018materialStructural]. -/
@@ -145,6 +149,8 @@ theorem iso_eq_refl (hwell : G.IsWellFounded) (hext : G.IsExtensional)
 
 /-- Parallel relation-preserving isomorphisms from a well-founded extensional graph are equal.
 The target graph need not separately be assumed well-founded or extensional.
+The source states the result for two well-founded extensional graphs; the weaker hypotheses
+on the target and the generality beyond well-pointed categories are derived here.
 
 Source: [M. Shulman, *Comparing material and structural set theories*
 (§8, Lemma 8.15)][shulman2018materialStructural]. -/
