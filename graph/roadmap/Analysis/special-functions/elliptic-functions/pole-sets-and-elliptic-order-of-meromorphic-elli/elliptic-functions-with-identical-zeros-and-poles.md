@@ -10,8 +10,9 @@ at every $z$ outside their common pole set, including their common zeros. Here d
 
 ## Depends on
 
+- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities/meromorphic-function-on-a-region.md)
 - [Elliptic functions](../is-elliptic-function.md): elliptic here means meromorphic and doubly periodic, with nonconstancy also assumed.
-- [Lattice-periodic functions](../is-lattice-periodic.md): the period translations form the full lattice used for comparison.
+- [Lattice-periodic functions](../is-lattice-periodic.md): each lattice element is a period; the full period group is $\Lambda$ under the hypothesis here.
 - [Multiplicity of a root of $f = w$](../../../complex-analysis/entire-functions/tur-n-s-three-value-problem/root-mult.md): orders of zeros refer to their multiplicities as roots at value zero.
 - [Pole multiplicity](pole-multiplicity.md): orders of poles are counted positively.
 
@@ -27,5 +28,5 @@ Attach the signed-order factorization at the common points (for poles, apply the
 
 ## Sources
 
-- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.2, “Basic Properties of Elliptic Functions”](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=6), Proposition 9.5 and its proof, printed p. 91; the nonconstant convention and period lattice are defined in §9.1, p. 90.
+- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.2](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=6), Proposition 9.5 and its proof, printed p. 91; the nonconstant convention and period lattice are defined in §9.1, p. 90.
 - Pinned Mathlib: [factorization at finite meromorphic order](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Meromorphic/Order.lean#L95-L98).

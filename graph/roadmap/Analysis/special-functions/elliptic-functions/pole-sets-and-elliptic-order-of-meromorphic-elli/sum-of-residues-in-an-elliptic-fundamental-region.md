@@ -10,8 +10,9 @@ Each pole in $X$ contributes its residue once, not its residue multiplied by its
 
 ## Depends on
 
+- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities/meromorphic-function-on-a-region.md)
 - [Elliptic functions](../is-elliptic-function.md): elliptic here means meromorphic and doubly periodic, with nonconstancy also assumed.
-- [Lattice-periodic functions](../is-lattice-periodic.md): the period translations form the full lattice used for comparison.
+- [Lattice-periodic functions](../is-lattice-periodic.md): each lattice element is a period; the full period group is $\Lambda$ under the hypothesis here.
 - [Fundamental parallelogram](../fundamental-parallelograms-of-complex-lattices/fundamental-parallelogram.md): a half-open period parallelogram is the standard example of a fundamental region.
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): the representative set is connected.
 - [Residue of a function at a point](../../../complex-analysis/cauchy-theory/residue-theorem/residue.md): the local residue at a pole.
@@ -31,7 +32,7 @@ Attach the choice of a translated parallelogram with no poles on its boundary us
 
 ## Sources
 
-- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.2, “Basic Properties of Elliptic Functions”](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=6), Proposition 9.6, printed pp. 91–92, including the boundary-pole argument; for a fundamental region see §9.1, p. 90.
+- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.2](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=6), Proposition 9.6, printed pp. 91–92, including the boundary-pole argument; for a fundamental region see §9.1, p. 90.
 
 ## Related topics
 

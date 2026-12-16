@@ -10,8 +10,10 @@ The bound counts multiplicities, not distinct pole locations.
 
 ## Depends on
 
+- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
+- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities/meromorphic-function-on-a-region.md)
 - [Elliptic functions](../is-elliptic-function.md): elliptic here means meromorphic and doubly periodic, with nonconstancy also assumed.
-- [Lattice-periodic functions](../is-lattice-periodic.md): the period translations form the full lattice used for comparison.
+- [Lattice-periodic functions](../is-lattice-periodic.md): each lattice element is a period; the full period group is $\Lambda$ under the hypothesis here.
 - [Fundamental parallelogram](../fundamental-parallelograms-of-complex-lattices/fundamental-parallelogram.md): a half-open period parallelogram is the standard example of a fundamental region.
 - [Elliptic order](elliptic-order.md): the elliptic order is the sum of pole multiplicities in a period cell.
 - [Pole multiplicity](pole-multiplicity.md): a pole of order $m$ contributes $m$.
@@ -25,4 +27,4 @@ The bound counts multiplicities, not distinct pole locations.
 
 ## Sources
 
-- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.2, “Basic Properties of Elliptic Functions”](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=8), degree definition and Corollary 9.9, printed p. 93; the nonconstant convention is in §9.1, p. 90.
+- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.2](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=8), degree definition and Corollary 9.9, printed p. 93; the nonconstant convention is in §9.1, p. 90.
