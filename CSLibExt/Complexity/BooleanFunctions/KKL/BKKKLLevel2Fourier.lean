@@ -128,7 +128,7 @@ theorem bkt2f_degreeWeight_le_undegree {u u' : ℝ} (hu1 : u < 1) (hlt : u' < u)
           * ((1 - u') ^ S.card * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2) := by
         rw [div_mul_eq_mul_div, one_div]; ring
 
-theorem bkt2f_FS_highDegree [Nonempty ι] {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+theorem bkt2f_FS_highDegree {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (φ : ConfigSpace ι → Bool) {u u' : ℝ} (hu1 : u < 1) (hu'0 : 0 < u') (hlt : u' < u)
     (hcap : 1 - u' ≤ 4 * p * (1 - p)) (k : ℕ) :
     4 * ∑ S ∈ univ.filter (fun S : Finset ι => 2 ≤ S.card ∧ S.card ≤ k),
