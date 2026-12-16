@@ -8,11 +8,11 @@ The page assumes that the first-order variables are $x_0, x_1, \dots$, that the 
 
 ## Remarks
 
-The source states: "**Theorem 7.2.** The extension of UNFP with non-monadic fixed point operators is undecidable for satisfiability on arbitrary structures and on finite structures." (p. 44). It defines UNFP with unary fixpoint predicates only, by the construction $[\mathrm{LFP}_{X,x}\, \phi(X, \overline{X}, x)](y)$ "where $X$ occurs only positively in $\phi$. An analogous greatest fixed point operator is definable by dualization. Note that no first-order parameters (i.e., free variables in the body of $\phi$ other than $x$) are permitted." (p. 4), and gives no separate definition of the extension with non-monadic fixed point operators; the page takes it from the linked page. The source works over relational vocabularies: "We consider relational structures. A relational schema is a finite set of relation symbols fixing an arity to each relation." (p. 3).
+The source states the theorem as its Theorem 7.2 (p. 44). It defines UNFP with unary fixpoint predicates only, by the construction $[\mathrm{LFP}_{X,x}\, \phi(X, \overline{X}, x)](y)$ with $X$ occurring only positively in $\phi$, notes that the greatest fixed point operator is definable dually, and allows no first-order parameters, that is, no free variable of the body $\phi$ other than $x$ (p. 4), and gives no separate definition of the extension with non-monadic fixed point operators; the page takes it from the linked page. The source works over relational structures, whose schemas are finite sets of relation symbols with given arities (p. 3).
 
 The source fixes no set of variables, supply of symbols or coding of sentences; the page adds the variables $x_0, x_1, \dots$, the supplies of symbols and the coding above.
 
-The source's claims beyond the statement above. For UNFP itself: "the satisfiability problem is 2ExpTime-complete, both for UNFO and for UNFP, both on arbitrary and finite structures." (p. 2). Of the restriction to monadic fixpoints: "Indeed, this question naturally arises since it is known that the guarded fragment of first-order logic is decidable even when extended with (guarded) fixed point operators of arbitrary arity. However, adding non-monadic fixpoint operators to our setting make the logic undecidable." (p. 44).
+The source's claims beyond the statement above. Satisfiability is 2ExpTime-complete for UNFO and for UNFP, over all structures and over finite ones alike (p. 2). The source motivates the question whether fixpoints must be monadic by the known decidability of the guarded fragment GF, even with guarded fixed point operators of any arity, and answers that in its setting non-monadic fixpoint operators lead to undecidability (p. 44).
 
 ## Depends on
 
