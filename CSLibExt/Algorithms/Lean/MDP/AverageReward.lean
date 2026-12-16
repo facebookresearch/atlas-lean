@@ -79,6 +79,7 @@ noncomputable def negMDP (M : MDP S A ℝ) : MDP S A ℝ where
   reward s a := -(M.reward s a)
   prob := M.prob
 
+omit [DecidableEq S] [DecidableEq A] in
 /-- **The sign dual preserves stochasticity.**
 If the original kernel is stochastic then the sign-dual kernel is
 stochastic, since its transition probabilities are unchanged. -/
@@ -145,6 +146,7 @@ theorem expectedReward_neg {M : MDP S A ℝ} (hM : M.Stochastic)
     simp only [negMDP, mul_neg]
   simp only [HistoryPolicy.expectedReward, hterm, Finset.sum_neg_distrib]
 
+omit [DecidableEq A] in
 /-- **Expected finite-horizon means are uniformly bounded.**
 For each stochastic `M`, policy `π`, and initial `s₀`, the set of real
 expected finite-horizon means over all horizons `N` is bounded. -/
