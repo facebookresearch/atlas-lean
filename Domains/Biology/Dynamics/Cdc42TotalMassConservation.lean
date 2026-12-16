@@ -20,6 +20,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Differentiating the integral of a function over a translated ball gives its boundary flux.
 Differentiating the resulting flux formula in the radius shows that surface diffusion has
 zero integral. Thus only the exchange flux remains, with opposite signs in the two compartments.
+
+## References
+
+* [J. Borgqvist et al., *Cell polarisation in a bulk-surface model can be driven by both classic
+  and non-classic Turing instability* (Results, equations (1)–(3) and the mass balance following
+  (3))][borgqvist2021polarisation].
 -/
 
 namespace WantedExt.Biology.Cdc42BulkSurfaceWanted
