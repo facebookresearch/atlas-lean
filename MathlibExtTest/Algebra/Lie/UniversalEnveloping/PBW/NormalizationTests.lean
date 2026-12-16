@@ -302,7 +302,7 @@ example :
 example :
     UniversalEnvelopingAlgebra.word R M [basis 1, basis 2] ∈
       UniversalEnvelopingAlgebra.degreeFiltration R M 2 :=
-  UniversalEnvelopingAlgebra.word_mem_degreeFiltration R M [basis 1, basis 2] 2 (by decide)
+  Submodule.subset_span ⟨[basis 1, basis 2], by decide, rfl⟩
 
 /-- The E10,E01 commutator belongs to F1 and its degree-one projection is
 E11−E00, using the same noncommutative matrix model over ZMod 6. -/
