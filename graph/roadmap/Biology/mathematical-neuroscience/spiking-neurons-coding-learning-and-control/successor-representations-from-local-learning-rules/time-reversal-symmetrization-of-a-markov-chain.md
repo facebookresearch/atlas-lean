@@ -18,4 +18,4 @@ Then:
 
 - J. Keck, C. Barry, C. F. Doeller and J. Jost, *Impact of symmetry in local learning rules on predictive neural representations and generalization in spatial navigation*, PLoS Computational Biology 21 (2025), e1013056, Section 2.4, Eq. (19); Section 4.2, Eqs. (37)–(41) and (43)–(48). <https://doi.org/10.1371/journal.pcbi.1013056> (PMCID: PMC12184951)
 
-The backward entry follows from the stationary conditional probability in Eq. (41) and agrees with the matrix formula in Eq. (43); the printed ratio in Eq. (42) is inverted. Equation (19) gives the mixture formula; item 6 states the stochasticity and stationarity of the convex mixture.
+The backward entry follows from the stationary conditional probability in Eq. (41) and agrees with the matrix formula in Eq. (43); the printed ratio in Eq. (42) is inverted. Equation (19) gives the mixture; the stochasticity and stationarity of the mixture in item 6 are derived here, not stated in the source.
