@@ -122,11 +122,6 @@ theorem covolume_eq (L : PeriodPair) : L.covolume = |(starRingEnd ℂ L.ω₁ * 
     Complex.basisOneI, hb, basisOneI_det_basis, measureReal_def,
     Complex.volume_fundamentalDomain_basisOneI, ENNReal.toReal_one, mul_one]
 
-/-- The covolume of a period pair is positive (Mathlib's `ZLattice.covolume_pos`). -/
-@[deprecated "Use `ZLattice.covolume_pos`." (since := "2026-12-15")]
-theorem covolume_pos (L : PeriodPair) : 0 < L.covolume :=
-  ZLattice.covolume_pos L.lattice volume
-
 /-- The covolume of the period pair `(1, τ)` is `|Im τ|`. -/
 theorem covolume_ofTau (τ : ℂ) (hτ : τ.im ≠ 0) : (ofTau τ hτ).covolume = |τ.im| := by
   simp [covolume_eq, ofTau_ω₁, ofTau_ω₂]
