@@ -19,7 +19,7 @@ For a sheaf of rings `R` on a site, `Cohomology R n` is `Ext^n(R, R)` in sheaves
 which is the cohomology `H^n` of the structure sheaf, since `R` represents global sections. The cup
 product is the Yoneda product (`Abelian.Ext.comp`), with unit the identity in degree zero; it is
 biadditive and associative, and corresponds to composition of shifted morphisms in the derived
-category (`cup_toDerived`). Graded commutativity is not claimed (the site's ring need not be
+category (`Abelian.Ext.comp_hom`). Graded commutativity is not claimed (the site's ring need not be
 commutative), nor any comparison with another model of derived global sections.
 
 For the ring sheaf of continuous functions `C(-, E)` on a pro-étale site
@@ -110,13 +110,6 @@ def homEquiv (n : ℕ) :
 
 /-- A class as a shifted morphism in the derived category. -/
 abbrev toDerived {n : ℕ} (x : Cohomology R n) := (homEquiv R n) x
-
-/-- The cup product is the composition of shifted morphisms. -/
-theorem cup_toDerived {a b c : ℕ} (x : Cohomology R a) (y : Cohomology R b)
-    (h : a + b = c) :
-    toDerived R (cup R x y h) =
-      ShiftedHom.comp (toDerived R x) (toDerived R y) (by omega) :=
-  Abelian.Ext.comp_hom x y h
 
 end DerivedRepresentation
 

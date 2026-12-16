@@ -69,11 +69,6 @@ abbrev projection (F : GroupoidStack.{u, v, w} C J) : StackSite F ⥤ C :=
 def stackTopology (F : GroupoidStack.{u, v, w} C J) : GrothendieckTopology (StackSite F) :=
   (projection F).restrictedTopology J
 
-/-- A sieve covers when its actual projected arrows generate a geometric cover. -/
-theorem projected_cover {F : GroupoidStack.{u, v, w} C J} {U : StackSite F}
-    (R : Sieve U) (h : R.functorPushforward (projection F) ∈ J ((projection F).obj U)) :
-    R ∈ stackTopology F U := Functor.mem_restrictedTopology_of_functorPushforward_mem h
-
 /-- The actual map of stack sites, induced by the whole strong transformation. -/
 def mapSite {F G : GroupoidStack.{u, v, w} C J} (f : F.Hom G) :
     StackSite F ⥤ StackSite G := Pseudofunctor.CoGrothendieck.map f

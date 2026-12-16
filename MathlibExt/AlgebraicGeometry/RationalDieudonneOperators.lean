@@ -57,12 +57,6 @@ def coefficientFrobenius : BcrisPlus p R A →+* BcrisPlus p R A :=
         (IsLocalization.Away.algebraMap_isUnit (p : Acris p R A)
           (S := BcrisPlus p R A)))
 
-/-- Rational Frobenius preserves every original A_cris coefficient. -/
-theorem coefficientFrobenius_coefficients :
-    (coefficientFrobenius p R A F₀ φ).comp (rationalCoefficients p R A) =
-      (rationalCoefficients p R A).comp φ.hom :=
-  IsLocalization.Away.lift_comp _ _
-
 /-- The rational twist is actual tensor extension along B_cris⁺ Frobenius. -/
 def frobeniusPullback : ModuleCat.{1} (BcrisPlus p R A) :=
   (ModuleCat.extendScalars (coefficientFrobenius p R A F₀ φ)).obj
@@ -76,7 +70,7 @@ def twistComparison : frobeniusPullback p R A E P G D F₀ φ ≅
     (coefficientFrobenius p R A F₀ φ)).symm.app (integralModule p R A E P G D) ≪≫
   eqToIso (congrArg (fun f : Acris p R A →+* BcrisPlus p R A =>
     (ModuleCat.extendScalars f).obj (integralModule p R A E P G D))
-      (coefficientFrobenius_coefficients p R A F₀ φ)) ≪≫
+      (IsLocalization.Away.lift_comp _ _)) ≪≫
   (ModuleCat.extendScalarsComp φ.hom (rationalCoefficients p R A)).app
     (integralModule p R A E P G D)
 

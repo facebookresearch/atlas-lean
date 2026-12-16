@@ -102,16 +102,11 @@ theorem completionGalois_coe (σ : Galois p) (x : PadicAlgCl p) :
   UniformSpace.Completion.mapRingHom_coe
     (f := σ.toRingEquiv.toRingHom) (closure_isometry p σ).continuous x
 
-/-- The completed action is continuous. -/
-theorem continuous_completionGalois (σ : Galois p) :
-    Continuous (completionGalois p σ) :=
-  UniformSpace.Completion.continuous_map
-
 /-- The completed action of the identity is the identity. -/
 theorem completionGalois_one_apply (x : PadicComplex p) :
     completionGalois p 1 x = x := by
   induction x using UniformSpace.Completion.induction_on with
-  | hp => exact isClosed_eq (continuous_completionGalois p 1) continuous_id
+  | hp => exact isClosed_eq UniformSpace.Completion.continuous_map continuous_id
   | ih a => exact completionGalois_coe p 1 a
 
 /-- The completed action is multiplicative. -/
@@ -119,8 +114,8 @@ theorem completionGalois_mul_apply (σ τ : Galois p) (x : PadicComplex p) :
     completionGalois p (σ * τ) x = completionGalois p σ (completionGalois p τ x) := by
   induction x using UniformSpace.Completion.induction_on with
   | hp =>
-    exact isClosed_eq (continuous_completionGalois p (σ * τ))
-      ((continuous_completionGalois p σ).comp (continuous_completionGalois p τ))
+    exact isClosed_eq UniformSpace.Completion.continuous_map
+      (UniformSpace.Completion.continuous_map.comp UniformSpace.Completion.continuous_map)
   | ih a =>
     change completionGalois p (σ * τ) (algebraMap (PadicAlgCl p) (PadicComplex p) a) =
       completionGalois p σ (completionGalois p τ (algebraMap (PadicAlgCl p) (PadicComplex p) a))

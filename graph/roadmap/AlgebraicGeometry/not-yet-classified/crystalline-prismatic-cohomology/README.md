@@ -4,7 +4,7 @@
 - [Resolution](resolution.md)
 - [Complex](complex.md)
 - [Frobenius Resolution](frobenius-resolution.md)
-- [Frobenius Resolution unit](frobenius-resolution-unit.md)
+- [Commutativity of a morphism lift to injective resolutions](frobenius-resolution-unit.md)
 - [Specialization](specialization.md)
 - [Lift Modules](lift-modules.md)
 - [De Rham Plus](de-rham-plus.md)

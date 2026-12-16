@@ -14,7 +14,7 @@
 - [Derived Unit](derived-unit.md)
 - [Hom Equiv](hom-equiv.md)
 - [To Derived](to-derived.md)
-- [Cup to Derived](cup-to-derived.md)
+- [Yoneda composition of Ext classes corresponds to composition of shifted morphisms](cup-to-derived.md)
 
 ## Adic
 

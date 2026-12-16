@@ -123,13 +123,6 @@ def frobeniusResolution :
   InjectiveResolution.desc (frobeniusSheaf p X)
     (resolution p X) (resolution p X)
 
-/-- Its defining normalization is the actual resolution-unit square. -/
-theorem frobeniusResolution_unit :
-    (resolution p X).ι ≫ frobeniusResolution p X =
-      (CochainComplex.single₀ (Sheaves p X)).map (frobeniusSheaf p X) ≫
-        (resolution p X).ι :=
-  InjectiveResolution.desc_commutes _ _ _
-
 def frobeniusComplex : complex p X ⟶ complex p X :=
   (ComplexShape.embeddingUpNat.extendFunctor (Coefficients p)).map
     (((globalSections p X).mapHomologicalComplex _).map
