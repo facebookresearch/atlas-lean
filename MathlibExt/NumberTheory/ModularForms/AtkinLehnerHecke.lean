@@ -30,18 +30,17 @@ permutes the coset representatives of `T_ℓ`.
   https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0185/LOG_0035.pdf) (p. 135;
   p. 138; (2.3), Lemmas 9 and 11, p. 139; p. 141) (not read; unverified).
 * H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
-  Mathematics 101, American Mathematical Society, 2004; author's version, pp. 17–18: the
-  involution `w_N` of (2.12) on `S₂^new(N)` commutes with the Hecke operators in `T₀`, those `T_n`
-  with `(n, N) = 1` (p. 15): the case `Q = N`, in weight two and on the new subspace.
+  Mathematics 101, American Mathematical Society, 2004; author's version (pp. 17–18; (2.12);
+  p. 15) (not read; unverified).
 * C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
-  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, pp. 112 and 114, the Atkin–Lehner
-  operator `W_Q` for `Q ∣ N` with `gcd(Q, N/Q) = 1` and its matrix.
+  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124 (§2, pp. 112 and 114) (not read;
+  unverified).
 * J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press,
-  1997; online edition (§2.4, pp. 18–19).
+  1997; online edition (§2.4, pp. 18–19) (not read; unverified).
 
 The passage from Atkin–Lehner's stroke to Mathlib's weight-`2k` slash, which carries
 `(ad - bc)^(2k-1)`, the extension to an exact divisor `Q` that is not a prime power, by composing
-the `W_q` as on p. 139, and the integral weights that are odd or at most zero, are derived here.
+the `W_q`, and the integral weights that are odd or at most zero, are derived here.
 No source cited here states this step.
 -/
 
