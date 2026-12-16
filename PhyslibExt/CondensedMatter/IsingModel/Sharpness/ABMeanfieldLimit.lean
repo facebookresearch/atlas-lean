@@ -50,7 +50,6 @@ namespace Sharpness
 pointwise limit `M` differentiable at `β`. -/
 lemma abml_meanfield_limit
     (Mn : Nat → Real → Real) (M : Real → Real) (beta : Real)
-    (_hbeta : 0 < beta)
     (hfinite : ∀ n b, beta ≤ b →
       1 - Mn n b ≤ b * deriv (Mn n) b)
     (hdiffFinite : ∀ n b, DifferentiableAt Real (Mn n) b)
