@@ -22,7 +22,8 @@ moduli into the determinant of a symmetric ones-diagonal matrix with a final dia
 of one. For two distinct primes and any two residues, `freeCount_two_primes` identifies this
 signed determinant with the number of integers between one and the product of the primes
 that avoid both chosen classes. The Chinese remainder theorem gives one representative per
-pair of remainders in that interval.
+pair of remainders in that interval. The last section states that correspondence for any
+coprime pair of moduli, as the recurrences for the available and free counts use it.
 
 ## References
 
@@ -164,5 +165,110 @@ theorem freeCount_two_primes (p q : ℕ) (hp : p.Prime)
     ring
   rw [hcount, hdet, Nat.cast_mul, Nat.cast_sub hp.one_lt.le, Nat.cast_sub hq.one_lt.le,
     Nat.cast_one]
+
+/-! ### Chinese remainder counting -/
+
+/-- The representative of `n` modulo `m` in the interval `[1, m]`: the remainder `n % m`, with
+`m` in place of `0`. -/
+def intervalRep (m n : ℕ) : ℕ :=
+  if n % m = 0 then m else n % m
+
+/-- For `0 < m`, the representative `intervalRep m n` lies in `[1, m]`. -/
+theorem intervalRep_mem (m n : ℕ) (hm : 0 < m) :
+    intervalRep m n ∈ Finset.Icc 1 m := by
+  rw [intervalRep, Finset.mem_Icc]
+  split_ifs with h
+  · exact ⟨hm, le_rfl⟩
+  · exact ⟨Nat.pos_of_ne_zero h, (Nat.mod_lt n hm).le⟩
+
+/-- The representative `intervalRep m n` is congruent to `n` modulo `m`. -/
+theorem intervalRep_modEq (m n : ℕ) : intervalRep m n ≡ n [MOD m] := by
+  rw [intervalRep]
+  split_ifs with h
+  · exact (Nat.modEq_zero_iff_dvd.mpr dvd_rfl).trans (h ▸ Nat.mod_modEq n m)
+  · exact Nat.mod_modEq n m
+
+/-- Two elements of `[1, m]` that are congruent modulo `m` are equal. -/
+theorem eq_of_modEq_of_mem_Icc {m a b : ℕ} (ha : a ∈ Finset.Icc 1 m)
+    (hb : b ∈ Finset.Icc 1 m) (h : a ≡ b [MOD m]) : a = b := by
+  obtain ⟨ha₁, ha₂⟩ := Finset.mem_Icc.mp ha
+  obtain ⟨hb₁, hb₂⟩ := Finset.mem_Icc.mp hb
+  apply h.eq_of_abs_lt
+  rw [abs_lt]
+  constructor <;> omega
+
+/-- **Chinese remainder count.** For coprime positive `m` and `q`, the map sending
+`n ∈ [1, m * q]` to its representative modulo `m` in `[1, m]` and its remainder modulo `q` is a
+bijection onto `[1, m] × [0, q)`. So the integers of `[1, m * q]` whose pair satisfies a
+predicate are as many as the pairs that satisfy it. -/
+theorem card_filter_crt {m q : ℕ} (hm : 0 < m) (hq : 0 < q) (hcop : m.Coprime q)
+    (ok : ℕ → ℕ → Prop) [DecidableRel ok] :
+    ((Finset.Icc 1 (m * q)).filter (fun n => ok (intervalRep m n) (n % q))).card =
+      ((Finset.Icc 1 m ×ˢ Finset.range q).filter (fun ab => ok ab.1 ab.2)).card := by
+  refine Finset.card_nbij (fun n => (intervalRep m n, n % q)) ?_ ?_ ?_
+  · intro n hn
+    exact Finset.mem_filter.mpr ⟨Finset.mk_mem_product (intervalRep_mem m n hm)
+      (Finset.mem_range.mpr (Nat.mod_lt n hq)), (Finset.mem_filter.mp hn).2⟩
+  · intro a ha b hb hab
+    have hrep : intervalRep m a = intervalRep m b := congrArg Prod.fst hab
+    have h₁ : a ≡ b [MOD m] := by
+      apply (intervalRep_modEq m a).symm.trans
+      rw [hrep]
+      exact intervalRep_modEq m b
+    have h₂ : a ≡ b [MOD q] := congrArg Prod.snd hab
+    exact eq_of_modEq_of_mem_Icc (Finset.mem_filter.mp ha).1 (Finset.mem_filter.mp hb).1
+      ((Nat.modEq_and_modEq_iff_modEq_mul hcop).mp ⟨h₁, h₂⟩)
+  · rintro ⟨a, b⟩ hab
+    obtain ⟨ha, hb⟩ := Finset.mem_product.mp (Finset.mem_filter.mp hab).1
+    let c := Nat.chineseRemainder hcop a b
+    let n := intervalRep (m * q) c
+    have hn := intervalRep_modEq (m * q) c
+    have hna : intervalRep m n = a := eq_of_modEq_of_mem_Icc (intervalRep_mem m n hm) ha
+      ((intervalRep_modEq m n).trans ((hn.of_mul_right q).trans c.prop.1))
+    have hnb : n % q = b := calc
+      n % q = b % q := (hn.of_mul_left m).trans c.prop.2
+      _ = b := Nat.mod_eq_of_lt (Finset.mem_range.mp hb)
+    refine ⟨n, Finset.mem_filter.mpr ⟨intervalRep_mem (m * q) c (Nat.mul_pos hm hq), ?_⟩,
+      Prod.ext hna hnb⟩
+    simpa only [hna, hnb] using (Finset.mem_filter.mp hab).2
+
+/-- The number of classes an integer hits depends only on its residue modulo the product of
+the moduli. -/
+theorem residueHitCount_modEq {k : ℕ} (p r : Fin k → ℕ) {a b : ℕ}
+    (hab : a ≡ b [MOD ∏ i, p i]) : residueHitCount p r a = residueHitCount p r b := by
+  unfold residueHitCount
+  congr 1
+  exact Finset.filter_congr (fun i _ => by
+    have hi : a % p i = b % p i := hab.of_dvd (Finset.dvd_prod_of_mem p (Finset.mem_univ i))
+    rw [hi])
+
+/-- **Extending available integers by one modulus.** Let `hits a` count the classes that `a`
+hits, and let the new modulus `q` add one more hit exactly at the remainder `b`. The pairs
+`(a, c) ∈ [1, m] × [0, q)` with at most one hit in total are the pairs with `c ≠ b` whose `a` has
+at most one hit, and the pairs with `c = b` whose `a` has none. -/
+theorem card_available_pairs (m q b : ℕ) (hb : b < q) (hits : ℕ → ℕ) :
+    ((Finset.Icc 1 m ×ˢ Finset.range q).filter
+      (fun ab => hits ab.1 + (if ab.2 = b then 1 else 0) ≤ 1)).card =
+    (q - 1) * ((Finset.Icc 1 m).filter (fun a => hits a ≤ 1)).card +
+      ((Finset.Icc 1 m).filter (fun a => hits a = 0)).card := by
+  let available := (Finset.Icc 1 m).filter (fun a => hits a ≤ 1)
+  let free := (Finset.Icc 1 m).filter (fun a => hits a = 0)
+  let other := (Finset.range q).erase b
+  have hsplit : ((Finset.Icc 1 m ×ˢ Finset.range q).filter
+      (fun ab => hits ab.1 + (if ab.2 = b then 1 else 0) ≤ 1)) =
+      (available ×ˢ other) ∪ (free ×ˢ {b}) := by
+    ext ⟨x, y⟩
+    by_cases hy : y = b
+    · subst y
+      simp [available, free, other, Finset.mem_range.mpr hb]
+    · simp [available, free, other, hy, Ne.symm hy, and_left_comm, and_comm]
+  have hd : Disjoint (available ×ˢ other) (free ×ˢ {b}) := by
+    rw [Finset.disjoint_left]
+    intro ab ha hb'
+    have hne := (Finset.mem_erase.mp (Finset.mem_product.mp ha).2).1
+    exact hne (Finset.mem_singleton.mp (Finset.mem_product.mp hb').2)
+  rw [hsplit, Finset.card_union_of_disjoint hd, Finset.card_product, Finset.card_product,
+    Finset.card_singleton, mul_one, mul_comm available.card]
+  simp [available, free, other, Finset.card_erase_of_mem (Finset.mem_range.mpr hb)]
 
 end MathlibExt.NumberTheory.CountingAppearancesProgressionsWanted
