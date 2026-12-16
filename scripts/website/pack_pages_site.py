@@ -95,7 +95,7 @@ MANIFEST = "publication.json"
 # catalog's SHA-256 in index_sha256, and the explorer hides the layer unless it is that of the catalog it fetched,
 # hashing the bytes of the answer to its fetch, which scripts/website/pages_packing.js inflates from the catalog's
 # stored copy: so the layer names the SHA-256 of the copy's catalog, as stored gzipped. The catalog, which
-# docs/contributing/picking-work.md publishes, is stored as CATALOG.gz, and its address holds CATALOG_NOTE, a short note
+# web/README.md describes, is stored as CATALOG.gz, and its address holds CATALOG_NOTE, a short note
 # naming its stored copy, rather than the whole file or nothing: a reader or a tool that asks for the old address learns
 # where the catalog is, and an older loader's explorer, which fetches the address itself, finds no catalog and says so
 # rather than read another file. The pages link to the catalog for download; the copy's pages link to CATALOG.gz instead
