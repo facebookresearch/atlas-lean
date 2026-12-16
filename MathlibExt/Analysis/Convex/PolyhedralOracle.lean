@@ -234,9 +234,13 @@ private theorem exact_query {n : ℕ} (a y : QVec n) : ⟪point a, point y⟫ = 
 half-space description at a rational point returns the normal of its first violated row,
 or a membership answer if there is none. All comparisons in this scan are rational.
 
-Source: R. O'Donnell, *Ellipsoid II*, [§9.3, pp. 3–4](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15859-f11/www/notes/lecture09.pdf#page=4),
-for the existence of a strong separation oracle for an explicitly given polytope. The scan for
-a violated row is derived here. -/
+Sources:
+- R. O'Donnell, *The Ellipsoid Algorithm*, [§8.2.2, step 2, p. 5](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15859-f11/www/notes/lecture08.pdf#page=5),
+  for separating by a violated row of an explicit system.
+- R. O'Donnell, *Ellipsoid II*, [§9.3, pp. 3–4](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15859-f11/www/notes/lecture09.pdf#page=4),
+  for the existence of a strong separation oracle for an explicitly given polytope.
+  Returning the first violated row in list order, and a membership answer when no row is
+  violated, is the convention of this file. -/
 def separateRows {n : ℕ} (y : QVec n) : List (QVec n × ℚ) → Option (QVec n)
   | [] => none
   | (a, b) :: rest => if b < a ⬝ᵥ y then some a else separateRows y rest
