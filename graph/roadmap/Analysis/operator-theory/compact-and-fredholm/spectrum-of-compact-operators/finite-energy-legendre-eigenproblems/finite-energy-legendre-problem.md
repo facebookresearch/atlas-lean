@@ -1,6 +1,6 @@
 # Finite-energy Legendre problem
 
-Put $J=(-1,1)$ and $p(x)=1-x^2$. Consider nonzero solutions of $-(pu')'=\lambda u$ on $J$ satisfying the finite-energy condition
+Put $J=(-1,1)$ and $p(x)=1-x^2$. Let $\lambda\in\mathbb C$ and take a nonzero $u\in C^2(J;\mathbb C)$ satisfying $-(pu')'=\lambda u$ on $J$ satisfying the finite-energy condition
 
 $$
 \int_J \bigl(p(x)|u'(x)|^2+|u(x)|^2\bigr)\,dx<\infty.
