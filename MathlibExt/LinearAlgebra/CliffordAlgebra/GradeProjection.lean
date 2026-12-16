@@ -78,9 +78,9 @@ private lemma contract_word_zero (d : Module.Dual K V) (l : List V) (h : ∀ v �
     rw [contractLeft_ι_mul, h v (.head _), zero_smul, ih (fun w hw ↦ h w (.tail _ hw)), mul_zero,
       sub_zero]
 
-/-- **Orthogonal Clifford words become exterior words.** For a pairwise orthogonal list of
-vectors, the canonical linear identification takes their ordered Clifford product to their
-ordered wedge product, including the empty product.
+/-- **Orthogonal Clifford words become exterior words.** Over a field of characteristic other
+than two, the canonical linear identification takes the ordered Clifford product of a pairwise
+orthogonal list of vectors to its ordered wedge product, including the empty product.
 
 Source: D. Lundholm and L. Svensson, *Clifford algebra, geometric algebra, and applications*,
 §2.1, (2.4)–(2.5), p. 10, and §2.3, Definition 2.7, p. 16 (https://arxiv.org/pdf/0907.5356v1),
@@ -191,8 +191,9 @@ private lemma grade_le_parity (k : ℕ) : G k ≤ evenOdd Q k := by
   rw [one_smul] at he
   exact he ▸ (DirectSum.decompose (evenOdd Q) x (k : ZMod 2)).property
 
-/-- **Grade decomposition and parity.** The inverse images of the exterior powers under the
-canonical identification form an internal direct sum; grades above the dimension vanish. The
+/-- **Grade decomposition and parity.** Let the vector space be finite-dimensional over a field
+of characteristic other than two. Under the canonical identification, the inverse images of the
+exterior powers form an internal direct sum; grades above the dimension vanish. The
 grade projection fixes its own summand and kills every other one. The even and odd subspaces
 are respectively the sums of the even and odd grades, as vector spaces.
 

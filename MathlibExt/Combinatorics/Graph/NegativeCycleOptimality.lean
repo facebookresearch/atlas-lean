@@ -97,9 +97,11 @@ The following are equivalent: $f$ has minimum cost among feasible flows; every d
 in the residual network has nonnegative cost; and some vertex potential $\pi$ makes the reduced
 cost $c_f(x,y)+\pi(x)-\pi(y)$ nonnegative on every residual arc $x\to y$.
 
-Source: MIT 6.854, *Min Cost Flow*, [Deciding optimality and Prices and Reduced Costs](https://courses.csail.mit.edu/6.854/21/Notes/n10-mincostflow.html#deciding-optimality),
-for circulations and flows of fixed value; the statement here allows prescribed supplies and
-real lower and upper bounds. -/
+Source: MIT 6.854, *Min Cost Flow*,
+[Deciding optimality](https://courses.csail.mit.edu/6.854/21/Notes/n10-mincostflow.html#deciding-optimality)
+and [Prices and Reduced Costs](https://courses.csail.mit.edu/6.854/21/Notes/n10-mincostflow.html#prices-and-reduced-costs),
+for circulations and flows of fixed value; the extension to prescribed supplies and real lower
+and upper bounds is derived here. -/
 theorem negative_cycle_optimality [Fintype V] [DecidableEq V] [Fintype E]
     (tail head : E → V) (b : V → ℝ) (c : E → ℝ)
     (hf : l ≤ f ∧ f ≤ u ∧ (incidenceMatrix tail head) *ᵥ f = -b) :

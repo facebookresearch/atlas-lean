@@ -22,7 +22,7 @@ import Mathlib.AlgebraicTopology.SimplicialSet.Homology.HomotopyInvariance
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.3,
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §3.3,
   pp. 256–257, the definition of Čech cohomology following Corollary 3.46.
 -/
 
@@ -134,8 +134,9 @@ every $j$, the two induced homomorphisms from $H^n(N(U);G)$ to $H^n(N(V);G)$ agr
 abelian group $G$ and every $n\ge 0$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, pp. 256–257, for the well-defined cohomology map of a refinement of
-open covers; the same independence holds for set families. -/
+online edition, §3.3, pp. 256–257, for the simplicial map between the nerves of open covers,
+which is well-defined up to homotopy. Equality on cohomology for arbitrary set families is proved
+here. -/
 theorem pullback_eq (r s : κ → ι) (hr : ∀ j, V j ⊆ U (r j)) (hs : ∀ j, V j ⊆ U (s j))
     (G : AddCommGrpCat.{u}) (n : ℕ) : pullback r hr G n = pullback s hs G n := by
   classical
