@@ -30,7 +30,7 @@ Taking any basis of this left null space and converting its rows back to polynom
 ## Expansion
 
 - Prove that the [power basis of the monic quotient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AdjoinRoot.lean#L737 "AdjoinRoot.powerBasis'") $S=(1,\xi,\ldots,\xi^{n-1})$ is an $F$-basis of $E$ (stated without proof in Shoup, 2008, Section 20.5, p. 539).
-- Prove that for every $\alpha\in E$, $\operatorname{Vec}_S(\alpha^q-\alpha)=\operatorname{Vec}_S(\alpha)Q$, where $\operatorname{Vec}_S$ denotes the coordinate row in $S=(1,\xi,\ldots,\xi^{n-1})$ (Shoup, 2008, Section 14.2, equation (14.2), p. 383).
+- Prove that for every $\alpha\in E$, $\operatorname{Vec}_S(\alpha^q-\alpha)=\operatorname{Vec}_S(\alpha)Q$, where $\operatorname{Vec}_S$ denotes the coordinate row in $S=(1,\xi,\ldots,\xi^{n-1})$ (Shoup, 2008, Section 20.5, Stage 1, p. 539, and Section 14.2, equation (14.2), pp. 382–383).
 
 ## Sources
 
