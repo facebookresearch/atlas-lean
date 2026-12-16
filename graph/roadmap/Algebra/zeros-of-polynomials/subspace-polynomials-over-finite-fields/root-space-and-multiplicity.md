@@ -11,9 +11,12 @@ Let $q$ be a prime power, let $2<k<n$, and put $F=\mathbb F_{q^n}$. Let $L(X)=\s
 
 ## Proof depends on
 
+- [Double root criterion](../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)
+- [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](../../../FieldTheory/finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md)
+
 ## Expansion
 
-The missing ingredients are the $\mathbb F_q$-linearity of the polynomial on its splitting field and the multiplicity calculation at its least nonzero coefficient index. Section II recalls the result as Theorem 1 (p. 3) without giving its proof.
+The remaining steps are to express $L$ as a common $q^t$th power with a nonzero linear coefficient in the inner polynomial, where $t$ is the first index with $a_t\ne0$, and to identify its roots as the kernel of an $\mathbb F_q$-linear map. Frobenius on the coefficient field and the double-root criterion supply the coefficient roots and the simple-root test, respectively.
 
 ## Related results
 
@@ -22,4 +25,5 @@ The missing ingredients are the $\mathbb F_q$-linearity of the polynomial on its
 
 ## Sources
 
-- E. Ben-Sasson, T. Etzion, A. Gabizon and N. Raviv, [*Subspace Polynomials and Cyclic Subspace Codes*](https://arxiv.org/pdf/1404.7739v3), IEEE Trans. Inform. Theory 62 (2016), 1157–1165; arXiv:1404.7739v3, §II, Theorem 1, p. 3, recalled there from finite-field theory; the hypothesis is on the splitting field.
+- E. Ben-Sasson, T. Etzion, A. Gabizon and N. Raviv, [*Subspace Polynomials and Cyclic Subspace Codes*](https://arxiv.org/pdf/1404.7739v3), IEEE Trans. Inform. Theory 62 (2016), 1157–1165; locators in arXiv:1404.7739v3, §II, Theorem 1, p. 3. The account in v3 states the root-space and equal-multiplicity result as Theorem 1 and attributes it to Lidl and Niederreiter; it does not supply their proof.
+- R. Lidl and H. Niederreiter, *Finite Fields*, Encyclopedia of Mathematics and its Applications 20, Theorem 3.50, p. 108, as cited in Ben-Sasson–Etzion–Gabizon–Raviv, arXiv:1404.7739v3, §II, Theorem 1, p. 3. (not read; unverified)
