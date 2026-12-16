@@ -11,6 +11,7 @@ $(1 - p^k)^L \le e^{-Lp^k} \le \delta$ gives the near bound, and a union bound o
 - [Locality-sensitive hash families](locality-sensitive-hash-families.md)
 - [Banding probability](banding-prob.md)
 - [Banding candidate event](band-candidate.md)
+- [Min-hash of a set under a permutation](../minhash-and-jaccard-similarity/min-hash.md)
 
 ## Proof depends on
 
