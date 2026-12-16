@@ -1,6 +1,6 @@
 # Regular boundary charts for the planar Gamma time constant, as a statement
 
-This is the statement that, on a probability space with independent measurable Gamma weights of shape $a>0$ and rate $b>0$ on unoriented nearest-neighbor edges of $\mathbb Z^2$, there exists a deterministic norm $\mu$ with the [directional passage-time limit](directional-time-constant-for-planar-gamma-weights.md) and [Fréchet differentiability away from the origin](frechet-differentiability-of-the-planar-gamma-time-constant.md) for which the following chart property also holds.
+This is the statement that, on a probability space with independent measurable Gamma weights of shape $a>0$ and rate $b>0$ on unoriented nearest-neighbor edges of $\mathbb Z^2$, there exists a deterministic norm $\mu$ with the [directional passage-time limit](directional-time-constant-for-planar-gamma-weights.md) and [Fréchet differentiability away from the origin](gamma-time-constant-differentiable-away-from-origin.md) for which the following chart property also holds.
 
 Put $S=\partial\{z\in\mathbb R^2:\mu(z)\le1\}$. For each $v\in S$ there are an open set $U\subseteq\mathbb R^2$ containing $v$, a $C^1$ map $\gamma:\mathbb R\to\mathbb R^2$ with $\gamma'(t)\ne0$ for every $t\in\mathbb R$, and a function $\theta:\mathbb R^2\to\mathbb R$ continuous on $U$, such that
 
@@ -16,7 +16,7 @@ Auffinger, Damron and Hanson (2017) record differentiability of the limit shape 
 
 ## Proof depends on
 
-- [Fréchet differentiability of the planar Gamma time constant, as a statement](frechet-differentiability-of-the-planar-gamma-time-constant.md)
+- [Fréchet differentiability of the planar Gamma time constant](gamma-time-constant-differentiable-away-from-origin.md)
 
 ## Expansion
 
