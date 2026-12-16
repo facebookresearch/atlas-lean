@@ -16,7 +16,7 @@ the sum ranging over covariate histories whose conditioning events have positive
 
 ## Expansion
 
-- Define a static treatment strategy $\bar a=(a_0,\dots,a_{K-1})$ and the counterfactual outcome $Y^{\bar a}$ under it (Hernán and Robins, 2025, Section 19.2, p. 250).
+- Define a treatment strategy as a rule that assigns a treatment value at each time; a static strategy is a fixed sequence $\bar a=(a_0,\dots,a_{K-1})$ under which every individual receives $a_t$ at time $t$, whatever the covariate history; and $Y^{\bar a}$ is the outcome that would have been observed had the individual followed $\bar a$ (Hernán and Robins, 2025, Section 19.2, pp. 250–251).
 
 ## Related topics
 
