@@ -130,12 +130,12 @@ theorem not_isIdentifiedBy_obsLaw_integral_sub {Ω 𝒳 : Type*} [MeasurableSpac
     rw [hinta, hintb]
     norm_num
 
-/-- **Finite population: the ATE is not identified.** For a nonempty finite population
-with measurable singletons, every measure on the units, every treated set and every
+/-- **Finite population: the ATE is not identified.** For a nonempty finite population,
+every measure on the units, every treated set and every
 covariate, the observed-data law does not
 identify the finite-population ATE `ate y₀ y₁`. -/
 theorem not_isIdentifiedBy_obsLaw_ate {ι 𝒳 : Type*} [Fintype ι] [Nonempty ι]
-    [MeasurableSpace ι] [MeasurableSingletonClass ι] [MeasurableSpace 𝒳]
+    [MeasurableSpace ι] [MeasurableSpace 𝒳]
     (μ : Measure ι) (T : Set ι) (X : ι → 𝒳) :
     ¬ IsIdentifiedBy (fun θ : (ι → ℝ) × (ι → ℝ) => obsLaw μ T X θ.1 θ.2)
       (fun θ => ate θ.1 θ.2) := by
