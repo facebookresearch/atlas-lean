@@ -1,6 +1,6 @@
 # Connected planar test graphs suffice
 
-For finite simple graphs $G$ and $H$, planar isomorphism is equivalent to $\hom(K,G)=\hom(K,H)$ for every **connected** finite simple planar graph $K$.
+For [finite simple graphs](../../planar-graphs-and-minors/graph-minors/fin-graph.md) $K$ and $G$, write $\hom(K,G)$ for the [number of homomorphisms](graph-homomorphism-count.md) from $K$ to $G$. Finite simple graphs $G$ and $H$ are [planar isomorphic](planar-isomorphism.md) when $\hom(K,G)=\hom(K,H)$ for every finite simple planar graph $K$. Then $G$ and $H$ are planar isomorphic if and only if $\hom(K,G)=\hom(K,H)$ for every **connected** finite simple planar graph $K$; a connected graph is nonempty.
 
 ## Sources
 
