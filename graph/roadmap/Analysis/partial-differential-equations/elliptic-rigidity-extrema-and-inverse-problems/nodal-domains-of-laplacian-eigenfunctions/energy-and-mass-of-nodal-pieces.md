@@ -1,6 +1,6 @@
 # Energy and mass of nodal pieces
 
-Let $u$ be a real mixed Dirichlet–Robin eigenfunction for $\lambda$ on a connected bounded smooth domain $\Omega\subset\mathbb R^d$, $d\ge2$. Write $R$ for the Robin part and $T$ for the trace, and set $Q(v)=\int_\Omega |\nabla v|^2\,dx+\alpha\int_R |Tv|^2\,dS$ on the mixed form domain. For finitely many distinct nodal domains $U_i$, let $w_i$ agree with $u$ on $U_i$ and be zero elsewhere in $\Omega$. In the nodal-domain argument these pieces are used as admissible, linearly independent trial functions. For real $c_i$,
+Let $\Omega$ be a connected bounded smooth domain, $D$ its Dirichlet part, $R=\partial\Omega\setminus D$, $T$ the Sobolev trace and $\alpha$ a real constant. Write $K=\{v\in H^1(\Omega):Tv=0\text{ on }D\}$. Let $u\in K$ be a nonzero real weak eigenfunction: for all $v\in K$, $\int_\Omega\nabla u\cdot\nabla v+\alpha\int_R Tu\,Tv=\lambda\int_\Omega uv$, using volume and surface measure respectively. Denote the associated quadratic form by $Q$. For finitely many distinct nodal domains $U_i$, extend $u|_{U_i}$ by zero to obtain $w_i$. These functions belong to $K$, are linearly independent and, for real $c_i$, satisfy
 
 $$\left\|\sum_i c_iw_i\right\|_{L^2(\Omega)}^2=\sum_i c_i^2\|w_i\|_{L^2(\Omega)}^2,\qquad Q\left(\sum_i c_iw_i\right)=\sum_i c_i^2 Q(w_i),\qquad Q(w_i)=\lambda\|w_i\|_{L^2(\Omega)}^2.$$
 
@@ -8,6 +8,9 @@ These identities concern the quadratic form, not a claim that each zero-extended
 
 ## Depends on
 
+- [Normal Derivative](../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
+- [Domain with `Cᵏ` boundary](../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md)
+- [Sobolev trace theorem on bounded C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md)
 - [Nodal domains of a real Laplacian eigenfunction](nodal-domains-of-a-real-laplacian-eigenfunction.md)
 - [Sobolev space $H^1(U)$](../../weak-solutions-of-elliptic-equations/mem-h1-on.md)
 - [Surface measure on the boundary](../../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)

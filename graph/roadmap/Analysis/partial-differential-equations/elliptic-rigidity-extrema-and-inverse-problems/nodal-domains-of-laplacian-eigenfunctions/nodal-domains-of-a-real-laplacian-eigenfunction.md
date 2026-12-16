@@ -4,6 +4,7 @@ For a nonzero real eigenfunction $u$ of $-\Delta$ on a domain $\Omega$, use its 
 
 ## Depends on
 
+- [Analytic elliptic regularity](../../analytic-elliptic-regularity.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
 
