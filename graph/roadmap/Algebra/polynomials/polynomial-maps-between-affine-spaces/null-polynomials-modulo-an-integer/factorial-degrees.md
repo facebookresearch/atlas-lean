@@ -1,4 +1,4 @@
-# The factorial degree sequence of a modulus
+# The factorial degrees descend from the factorial threshold to the least prime divisor
 
 Fix an integer $n\geq2$ and write $R=\mathbb Z/n\mathbb Z$. Let $p$ be the least prime divisor of $n$. For $d\geq1$ put $s(d)=\min\{k\geq1:d\mid k!\}$. Form the distinct integers
 

@@ -1,4 +1,4 @@
-# Basic null polynomials from consecutive linear factors
+# Consecutive-factor products attain the two least degrees for null polynomials
 
 Fix an integer $n\geq2$ and write $R=\mathbb Z/n\mathbb Z$. Let $\beta_1>\cdots>\beta_t$ be the factorial degree sequence for $n$. For $1\leq i\leq t$ put
 
@@ -8,14 +8,14 @@ These are null polynomials. The first is monic with degree $s(n)$. The last is a
 
 ## Depends on
 
-- [The factorial degree sequence of a modulus](factorial-degrees.md)
+- [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
 - [Least degree of a monic null polynomial](factorial-threshold.md)
 - [Polynomial functions and null polynomials on a residue ring](polynomial-functions.md)
 
 ## Proof depends on
 
 - [Least degree of a monic null polynomial](factorial-threshold.md)
-- [The factorial degree sequence of a modulus](factorial-degrees.md)
+- [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
 - [Vanishing on consecutive residues annihilates every coefficient after factorial scaling](consecutive-residues.md)
 
 ## Expansion
@@ -24,8 +24,7 @@ The product of $d$ consecutive integers is divisible by $d!$. For degrees below 
 
 ## Related results
 
-- [A finite generating set from factorial valuations at every exponent](https://github.com/facebookresearch/atlas-lean/blob/bc8b37a809b87aeb701b219a989a5bff56a592bd/graph/roadmap/Algebra/polynomials/denominators-of-rational-polynomials/prime-power-fixed-divisors-of-integer-polynomial/factorial-cutoff.md)
-- [Binomial polynomials form an integral basis in one variable](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-polynomial-basis.md)
+- [Binomial polynomials form an integral basis in one variable](../../../../RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-polynomial-basis.md)
 
 ## Sources
 

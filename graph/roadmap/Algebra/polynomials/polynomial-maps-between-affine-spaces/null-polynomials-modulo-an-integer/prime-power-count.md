@@ -14,16 +14,12 @@ The exponent is a sum of factorial thresholds for **all** levels $1$ through $m$
 ## Proof depends on
 
 - [Counting polynomial functions using the factorial degrees](counting-by-degree.md)
-- [Basic null polynomials from consecutive linear factors](basic-null-polynomials.md)
-- [The factorial degree sequence of a modulus](factorial-degrees.md)
+- [Consecutive-factor products attain the two least degrees for null polynomials](basic-null-polynomials.md)
+- [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
 
 ## Expansion
 
 The proof counts bounded null polynomials using the exponents of $p$ in the relevant factorials, then identifies the resulting exponent with the sum of the successive thresholds.
-
-## Related results
-
-- [A finite generating set from factorial valuations at every exponent](https://github.com/facebookresearch/atlas-lean/blob/bc8b37a809b87aeb701b219a989a5bff56a592bd/graph/roadmap/Algebra/polynomials/denominators-of-rational-polynomials/prime-power-fixed-divisors-of-integer-polynomial/factorial-cutoff.md)
 
 ## Sources
 

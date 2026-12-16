@@ -10,8 +10,8 @@ Fix $n\geq2$. Two polynomials over $\mathbb Z/n\mathbb Z$ may have different coe
 
 ## Describing every null polynomial
 
-- [The factorial degree sequence of a modulus](factorial-degrees.md)
-- [Basic null polynomials from consecutive linear factors](basic-null-polynomials.md)
+- [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
+- [Consecutive-factor products attain the two least degrees for null polynomials](basic-null-polynomials.md)
 - [Unique expansion of a null polynomial in the basic null polynomials](unique-expansion.md)
 
 ## Counting functions rather than representatives
@@ -23,9 +23,7 @@ Fix $n\geq2$. Two polynomials over $\mathbb Z/n\mathbb Z$ may have different coe
 
 ## Related results
 
-- [A reduced polynomial vanishing on the whole field grid is zero](https://github.com/facebookresearch/atlas-lean/blob/6d0e3ebb925930101b05a8e2d927c6bbf73aa67d/graph/roadmap/FieldTheory/finite-fields/permutation-polynomials/polynomial-functions-over-finite-fields/vanishing-test.md)
-- [Binomial polynomials form an integral basis in one variable](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-polynomial-basis.md)
-- [Integer polynomials with all values divisible by a prime power](https://github.com/facebookresearch/atlas-lean/blob/bc8b37a809b87aeb701b219a989a5bff56a592bd/graph/roadmap/Algebra/polynomials/denominators-of-rational-polynomials/prime-power-fixed-divisors-of-integer-polynomial/prime-power-value-ideal.md)
+- [Binomial polynomials form an integral basis in one variable](../../../../RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-polynomial-basis.md)
 
 ## Sources
 

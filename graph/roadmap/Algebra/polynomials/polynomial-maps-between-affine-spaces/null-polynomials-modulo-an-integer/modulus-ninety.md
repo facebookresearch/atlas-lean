@@ -8,13 +8,13 @@ In the prime-power computation the three factors are $\Psi(2)=4$, $\Psi(9)=3^9$ 
 
 ## Depends on
 
-- [The factorial degree sequence of a modulus](factorial-degrees.md)
-- [Basic null polynomials from consecutive linear factors](basic-null-polynomials.md)
+- [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
+- [Consecutive-factor products attain the two least degrees for null polynomials](basic-null-polynomials.md)
 - [Counting polynomial functions using the factorial degrees](counting-by-degree.md)
 
 ## Proof depends on
 
-- [The factorial degree sequence of a modulus](factorial-degrees.md)
+- [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
 - [Counting polynomial functions using the factorial degrees](counting-by-degree.md)
 - [The number of polynomial functions is multiplicative in coprime moduli](coprime-moduli.md)
 - [Counting polynomial functions modulo a prime power](prime-power-count.md)
