@@ -385,11 +385,10 @@ Source: Baader, Bednarczyk and Rudolph, "Satisfiability and query answering in d
 logics with global and local cardinality constraints", ECAI 2020,
 doi:10.3233/FAIA200146, [arXiv:2002.06072v1](https://arxiv.org/abs/2002.06072v1),
 Sections 2, 5 and 6. -/
+-- The page's statement fixes the finiteness binders; the construction does not use them.
+@[nolint unusedArguments]
 def semantics (ConceptName RoleName : Type) [Finite ConceptName] [Finite RoleName]
     (inverseRoles : Bool) : Semantics ConceptName RoleName inverseRoles :=
-  -- The wanted statement fixes these binders; the construction does not need them.
-  have _ : Finite ConceptName := inferInstance
-  have _ : Finite RoleName := inferInstance
   { extension := fun I C => extensionAux I C
     alc_extension := fun _ _ _ => rfl
     and_extension := fun _ _ _ _ => rfl
