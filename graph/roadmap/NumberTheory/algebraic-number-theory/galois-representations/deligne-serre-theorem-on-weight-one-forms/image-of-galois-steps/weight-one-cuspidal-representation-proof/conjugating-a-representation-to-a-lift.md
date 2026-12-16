@@ -1,7 +1,7 @@
 # Conjugating a representation to a lift with the same characteristic polynomials
 
-Let $H$ be a finite group, $\mathcal{O}$ a local ring with residue field $k$ in which $|H|$ is invertible, $\sigma \colon H \to \mathrm{GL}_n(\mathcal{O})$
-and $r \colon H \to \mathrm{GL}_n(k)$ homomorphisms, and $\bar\sigma$ the reduction of $\sigma$. Suppose that
+Let $H$ be a finite group, $\mathcal{O}$ a commutative local ring with residue field $k$ in which $|H|$ is invertible, $n \ge 0$, $\sigma \colon H \to \mathrm{GL}_n(\mathcal{O})$
+and $r \colon H \to \mathrm{GL}_n(k)$ homomorphisms, and $\bar\sigma$ the reduction of $\sigma$ modulo the maximal ideal of $\mathcal{O}$, entry by entry. Suppose that
 $\det(T - \bar\sigma(h)) = \det(T - r(h))$ for every $h \in H$. Then there is $P \in \mathrm{GL}_n(\mathcal{O})$ such that the reduction of
 $P \sigma(h) P^{-1}$ is $r(h)$ for every $h \in H$.
 
