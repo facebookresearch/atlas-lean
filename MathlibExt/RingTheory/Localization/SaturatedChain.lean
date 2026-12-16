@@ -78,7 +78,7 @@ It gives, over an integral base, the finite stage reached in the proof (credited
 Lemme 1.4.2 of the chapter « L'image directe » of Moret-Bailly, *Pinceaux de variétés
 abéliennes*, Astérisque 129 (1985), p. 129, whose §1 assumes only a locally noetherian base. -/
 theorem exists_eq_bot_of_antitone_of_isTorsionFree_quotient {R M : Type*} (K : Type*)
-    [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFractionRing R K] [AddCommGroup M]
+    [CommRing R] [Field K] [Algebra R K] [IsFractionRing R K] [AddCommGroup M]
     [Module R M] [FiniteDimensional K (K ⊗[R] M)] (N : ℕ → Submodule R M) (hN : Antitone N)
     (hsat : ∀ n, Module.IsTorsionFree R (M ⧸ N n)) (hinf : ⨅ n, N n = ⊥) :
     ∃ n₀, ∀ n ≥ n₀, N n = ⊥ := by
