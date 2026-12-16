@@ -1,6 +1,6 @@
 # One-step error bound for return-based control with increasingly greedy targets
 
-For iterates $Q_{k+1} = \mathcal{R}_kQ_k$ with Markovian admissible traces, arbitrary behaviour policies, increasingly greedy targets with $T^{\pi_k}Q_k \ge TQ_k - \varepsilon_k\|Q_k\|e$, and $T^{\pi_0}Q_0 \ge Q_0$, the error obeys $\|Q_{k+1} - Q^*\| \le \gamma\|Q_k - Q^*\| + \varepsilon_k\|Q_k\|$.
+For iterates $Q_{k+1} = \mathcal{R}_kQ_k$ with [Markovian](../is-markovian.md) [admissible](../is-admissible.md) traces, arbitrary behaviour policies, increasingly greedy targets with $T^{\pi_k}Q_k \ge TQ_k - \varepsilon_k\|Q_k\|e$, and $T^{\pi_0}Q_0 \ge Q_0$, the error obeys $\|Q_{k+1} - Q^*\| \le \gamma\|Q_k - Q^*\| + \varepsilon_k\|Q_k\|$.
 
 Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a finite nonempty set of actions $A$, real rewards $r(x,a)$ and transition probabilities $P(x' \mid x,a)$ that are nonnegative and sum to $1$ over $x'$, and let $0 \le \gamma < 1$. Let $T$ be the Bellman optimality operator on Q-functions, $Q^*$ the optimal action value, $\|\cdot\|$ the sup norm and $e$ the Q-function equal to $1$. For $k \ge 0$ let $\mu_k$ (behaviour) and $\pi_k$ (target) be stochastic policies, which may depend on $Q_0, \dots, Q_k$, and let $c_k : A \times X \to [0,\infty)$ be Markovian traces with $\mu_k(b \mid y)\, c_k(b,y) \le \pi_k(b \mid y)$ for all $y, b$. Let $\mathcal{R}_k$ be the return-based operator of $(\pi_k, \mu_k, c_k)$ and $Q_{k+1} = \mathcal{R}_kQ_k$. Assume:
 
@@ -23,6 +23,9 @@ Hypothesis 3 holds for the pessimistic start $Q_0 = -\frac{R}{1-\gamma}e$ whenev
 - [Q-function Bellman operator of a stochastic policy](../q-function-bellman-operator.md)
 - [Return-based off-policy operator](../return-based-off-policy-operator.md)
 - [Causal trace](../causal-trace.md)
+- [Stochastic policy](../../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Admissible causal trace](../is-admissible.md)
+- [Markovian causal trace](../is-markovian.md)
 
 ## Proof depends on
 

@@ -13,6 +13,7 @@ No admissibility is assumed, and the behaviour policy may give probability zero 
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
 - [Action value of a stochastic policy](../../performance-difference-lemma/stoch-qvalue.md)
 - [Causal trace](causal-trace.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 
 ## Proof depends on
 
@@ -21,6 +22,7 @@ No admissibility is assumed, and the behaviour policy may give probability zero 
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
 - [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
+- [Product of a causal trace along a trajectory](trace-prod.md)
 
 ## Expansion
 
