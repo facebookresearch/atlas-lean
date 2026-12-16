@@ -44,7 +44,13 @@ input $x \in X$ and coins $r \in R$, sends the message $\mathrm{request}(x, r) \
 holding a key $k \in K$, answers a message $m \in M$ with $\mathrm{reply}(k, m) \in N$. On the
 answer $n \in N$, the receiver outputs $\mathrm{output}(x, r, n) \in Y$. So, on input $x$, key
 $k$ and coins $r$, the receiver outputs
-$\mathrm{output}(x, r, \mathrm{reply}(k, \mathrm{request}(x, r)))$. -/
+$\mathrm{output}(x, r, \mathrm{reply}(k, \mathrm{request}(x, r)))$.
+
+Source: derived here, after the two-message OPRF protocol of A. Davidson, A. Faz-Hernandez,
+N. Sullivan and C. A. Wood, "Oblivious Pseudorandom Functions (OPRFs) Using Prime-Order Groups",
+RFC 9497, Internet Research Task Force, December 2023, Sections 3 and 3.3, in which the client
+sends one message and the server sends one answer. The distribution of the receiver's coins and
+the deterministic answer map of the sender are the modelling choice made here. -/
 structure TwoMessageProtocol (K X Y R M N : Type*) where
   /-- The distribution of the receiver's coins. -/
   coins : PMF R
@@ -77,10 +83,12 @@ Source: A. Davidson, A. Faz-Hernandez, N. Sullivan and C. A. Wood, "Oblivious Ps
 Functions (OPRFs) Using Prime-Order Groups", RFC 9497, Internet Research Task Force, December
 2023, Section 3 (in the OPRF mode, the client obtains the PRF output and the server gains no
 information) and Section 7.1 (input secrecy that holds unconditionally: even a server with
-unlimited computing power gains no information about the client's input $x$). -/
+unlimited computing power gains no information about the client's input $x$). The perfect,
+two-message reading of these two properties given here, correctness with probability one and a
+law of the receiver's message that does not depend on its input, is derived here. -/
 structure TwoMessageProtocol.IsInputPrivateEvaluation {K X Y R M N : Type*}
     (P : TwoMessageProtocol K X Y R M N) (F : K → X → Y) : Prop where
-  /-- The receiver outputs `F k x` for every input `x`, every key `k` and every value of the
+  /-- The receiver outputs $F(k, x)$ for every input $x$, every key $k$ and every value of the
   coins in the support of their distribution. -/
   correct : ∀ (x : X) (k : K), ∀ r ∈ P.coins.support,
     P.output x r (P.reply k (P.request x r)) = F k x

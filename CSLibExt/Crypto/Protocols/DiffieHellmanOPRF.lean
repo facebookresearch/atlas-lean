@@ -61,8 +61,8 @@ where, for $h \in G$ and $a \in \mathbb{Z}/q\mathbb{Z}$, $h^a$ is $h^n$ for the 
 value $n$ of $a$: its representative in $\{0, \dots, q - 1\}$ when $q > 0$, and $|a|$ when
 $q = 0$ (in which case $\mathbb{Z}/q\mathbb{Z} = \mathbb{Z}$).
 
-RFC 9497 computes this function in its `Evaluate` (Section 3.3.1), written additively, with $H$
-its `HashToGroup` and $H'$ a hash of the length-prefixed input and group element. There the
+RFC 9497 computes this function in its *Evaluate* (Section 3.3.1), written additively, with $H$
+its *HashToGroup* and $H'$ a hash of the length-prefixed input and group element. There the
 group has prime order $q$ (Section 2.1), the key is nonzero (Section 3.2), and an input whose
 hash is the identity is rejected (Section 3.3.1). Here $G$ is any group, $k$ ranges over all of
 $\mathbb{Z}/q\mathbb{Z}$, $H$ and $H'$ are any functions, and every input is accepted.
@@ -87,10 +87,10 @@ two-message protocol with keys $k \in \mathbb{Z}/q\mathbb{Z}$ in which
 Here, for $h \in G$ and $a \in \mathbb{Z}/q\mathbb{Z}$, $h^a$ is $h^n$ for the representative
 $n \in \{0, \dots, q - 1\}$ of $a$.
 
-This is the OPRF-mode protocol of RFC 9497 (`Blind`, `BlindEvaluate` and `Finalize`, Section
+This is the OPRF-mode protocol of RFC 9497 (*Blind*, *BlindEvaluate* and *Finalize*, Section
 3.3.1, a two-message protocol by Sections 3 and 3.3), written multiplicatively, with $H$ its
-`HashToGroup` and $H'$ its final hash. There the group has prime order $q$ (Section 2.1), the
-blind is a random nonzero scalar (`RandomScalar` and `ScalarInverse`, Section 2.1; Section 4.7
+*HashToGroup* and $H'$ its final hash. There the group has prime order $q$ (Section 2.1), the
+blind is a random nonzero scalar (*RandomScalar* and *ScalarInverse*, Section 2.1; Section 4.7
 on uniform sampling), the key is nonzero (Section 3.2), an input whose hash is the identity is
 rejected (Section 3.3.1), and so is a received identity element (Section 3.3). Here $G$ is any
 group, $k$ ranges over all of $\mathbb{Z}/q\mathbb{Z}$, $\rho$ over the units (the nonzero
