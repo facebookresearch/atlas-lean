@@ -2,4 +2,5 @@
 
 - [Antipode properties and a bialgebra convolution-power criterion](antipode-properties-and-a-bialgebra-convolution/README.md)
 - [Comultiplication of the antipode](comultiplication-of-the-antipode/README.md)
+- [The fourth antipode power in co-Frobenius Hopf algebras](fourth-power-for-co-frobenius-hopf-algebras/README.md)
 - [The antipode fixes the finite-part idempotent](antipode-finite-part-idempotent.md)

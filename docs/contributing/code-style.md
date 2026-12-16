@@ -78,12 +78,9 @@ original source it names.
 
 CI checks every tracked Lean file outside `autoform/` with
 `scripts/check_copyright.py --all`; `scripts/check_copyright.py --fix FILE...`
-adds the Meta header.
-
-The Lean files under `autoform/` are AutoformBot's data, not library code:
-probe templates whose leading imports the engine reads back, and test fixture
-projects whose bytes its tests pin. A header would break both, so they carry
-none.
+adds the Meta header. The Lean files under `autoform/` are AutoformBot's probe
+templates and test fixtures, whose bytes its tools read back, so they carry no
+header.
 
 ## Keep the repository clean
 

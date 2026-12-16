@@ -18,7 +18,7 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, first satisfied clauses in approximate counting, pp. 29–30. Vadhan uses a canonical first
-satisfied clause. The adjacent-swap observations and their witness-set inverse are proved here.
+satisfied clause. This file defines the swap reading and proves the witness-set reconstruction.
 -/
 
 @[expose] public section

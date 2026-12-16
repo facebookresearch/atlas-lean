@@ -18,7 +18,7 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite-state walks and transitions, pp. 35–37. Vadhan describes transition matrices of
-finite walks. The destination censoring and the stationary identification result are proved here.
+finite walks. This file defines destination reweighting and proves uniqueness under stationarity.
 -/
 
 @[expose] public section

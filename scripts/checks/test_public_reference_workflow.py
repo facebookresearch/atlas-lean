@@ -103,6 +103,19 @@ class WorkflowShape(unittest.TestCase):
             or "cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}" in source
         )
 
+    def test_only_events_that_change_the_published_content_run_the_scan(self):
+        # A new or changed head, or an edit of the title or body, on an open pull request; a merge group always. A
+        # closed pull request's events and a base-only retarget skip the job, whose concurrency group is its own, so
+        # that a skipped run cancels no scan.
+        source = WORKFLOW.read_text()
+        job = source.split("jobs:\n", 1)[1]
+        self.assertIn("    types: [opened, synchronize, reopened, edited, ready_for_review]", source)
+        self.assertIn("github.event_name == 'merge_group'", job)
+        self.assertIn("github.event.pull_request.state == 'open'", job)
+        self.assertIn("github.event.action != 'edited' || github.event.changes.title || github.event.changes.body", job)
+        self.assertNotIn("\nconcurrency:", source)
+        self.assertIn("    concurrency:\n      group: public-references-", job)
+
     def test_checkout_permissions_and_workflow_trust_are_explicit(self):
         source = WORKFLOW.read_text()
         checkout = step("Check out trusted base")
