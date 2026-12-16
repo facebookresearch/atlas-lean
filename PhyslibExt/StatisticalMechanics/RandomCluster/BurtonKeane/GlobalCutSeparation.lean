@@ -87,11 +87,6 @@ lemma daep_mem_cutArmEnds {ω : ConfigSpace (Sym2 (Site d))} {n : ℕ} {x a z : 
   classical
   rw [daep_cutArmEnds, Finset.mem_filter, tfc_mem_boundaryFinset]
 
-lemma daep_cutArmEnds_subset (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (x a : Site d) :
-    daep_cutArmEnds ω n x a ⊆ tfc_boundaryFinset d n := by
-  classical
-  exact Finset.filter_subset _ _
-
 lemma daep_cutArmEnds_disjoint_of_disconnected (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x a₁ a₂ : Site d} (hdis : ¬ Connected d (removeSite x ω) a₁ a₂) :
     Disjoint (daep_cutArmEnds ω n x a₁) (daep_cutArmEnds ω n x a₂) := by
@@ -128,8 +123,9 @@ lemma daep_three_cut_blocks_disjoint (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ
   ⟨⟨daep_cutArmEnds_nonempty ω n hn x a₁ ha1box hi1,
     daep_cutArmEnds_nonempty ω n hn x a₂ ha2box hi2,
     daep_cutArmEnds_nonempty ω n hn x a₃ ha3box hi3⟩,
-   ⟨daep_cutArmEnds_subset ω n x a₁, daep_cutArmEnds_subset ω n x a₂,
-    daep_cutArmEnds_subset ω n x a₃⟩,
+   ⟨by classical exact Finset.filter_subset _ _,
+    by classical exact Finset.filter_subset _ _,
+    by classical exact Finset.filter_subset _ _⟩,
    ⟨daep_cutArmEnds_disjoint_of_disconnected ω n hd12,
     daep_cutArmEnds_disjoint_of_disconnected ω n hd13,
     daep_cutArmEnds_disjoint_of_disconnected ω n hd23⟩⟩
