@@ -4,13 +4,55 @@ Let $T$ be a measurable map on a measurable space $X$ preserving a measure $\mu$
 
 ## Expansion
 
-- The positive entrance clock is $r(x)=\min\{j\ge1:T^jx\in A\}$, with value $\infty$ when there is no hit. It is a *return* clock for $x\in A$. For $n\ge1$, its $n$-level is $T^{-n}A\cap\bigcap_{j=1}^{n-1}T^{-j}(X\setminus A)$, so it is measurable. Successive positive visit times count from the initial point and stay infinite after the first missed visit.
-- The set $H$ of points visiting $A$ infinitely often satisfies $T^{-1}H=H$. For a conservative system almost every point of $A$ lies in $H$; by taking preimages of the null exceptional set, $H$ agrees up to null sets with the positive sweep $U=\bigcup_{j\ge1}T^{-j}A$. If the system is also ergodic, $H$ is conull in $X$. Finite invariant measure alone guarantees recurrence for almost every point *in the set*, not a conull sweep.
-- For finite invariant $\mu$, the level masses satisfy $\mu\{r=n\}=\mu(A\cap\{r\ge n\})$. Indeed $T^{-1}(A^c\cap\{r=n\})=\{r=n+1\}$, so successive differences telescope, and recurrence discards $A\cap\{r=\infty\}$. Summing the levels gives Kac’s identity $\int_A r\,dm_A=\mu(U)$. In a probability space the conditional mean is $\mu(U)/\mu(A)$, not always $1/\mu(A)$: for the identity transformation with $0<\mu(A)<1$, the mean is one.
-- In the one- or two-sided left shift with independent, identically distributed letters, take $A$ to specify a letter of probability $p>0$ at one coordinate. Under $P_A$, the next visit has probability $(1-p)^{n-1}p$ at time $n\ge1$, and mean $1/p$ (for $p=1$ the return time is one). The future coordinates are independent of the specified coordinate. This argument does not give a geometric clock for arbitrary cylinder sets that specify several overlapping letters.
-- On $A$ put $I(a)=T^{r(a)}a$ when the return is finite, and $I(a)=a$ otherwise. The return branches make $I$ measurable. If $T$ is conservative, $A\cap H$ has full measure in $A$ and every point of $H$ visits $A\cap H$. The restriction of $\mu$ to this invariant $H$ is σ-finite: the sets $H\cap T^{-j}A$, $j\ge1$, cover it and each has measure at most $\mu(A)$. Inducing on that swept system shows that $I$ preserves $m_A$, and hence $P_A$. Neither invertibility nor finite total ambient measure is required.
-- In this conservative setting, if $T$ is ergodic then $H$ is conull and the induced probability system is ergodic. Conversely, suppose $I$ is ergodic and the positive sweep $U$ is conull. For a $T$-invariant event $B$ modulo null sets, splitting by return times shows that $A\cap B$ is $I$-invariant. If it is null, so are all its preimages, which cover $B\cap U$ up to null sets. Otherwise apply the same argument to $X\setminus B$. Thus $T$ is ergodic. Without a conull sweep, the section cannot detect a disjoint invariant component.
-- If $T$ is ergodic and $\mu$ is a probability, let $r_k(x)$ be the time of the $k$th positive visit. Then $r_k(x)/k\to1/\mu(A)$ for almost every $x\in X$. Apply the pointwise ergodic theorem to $1_A$ and invert the count of visits. Counting an initial visit at time zero instead would change the count by at most one. This limit for individual orbits is not the mean identity for a single return.
+- Define the positive entrance time on $X$ by $r(x)=\min\{j\ge1:T^jx\in A\}$ when this set is nonempty and $r(x)=\infty$ otherwise (Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Define $A_n=A\cap\{r=n\}$ and $B_n=(X\setminus A)\cap\{r=n\}$ for each integer $n\ge1$ (Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that $\mu\{r=n\}=\mu(A_n)+\mu(B_n)$ for $n\ge1$ (Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that $\mu(B_n)=\mu(T^{-1}B_n)$ for $n\ge1$ (Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that $T^{-1}B_n=\{r=n+1\}$ for $n\ge1$ (Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that $\mu\{r=n\}\to0$ as $n\to\infty$ when $\mu(X)<\infty$ (Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that $\mu\{r=n\}=\sum_{k\ge n}\mu(A_k)$ for $n\ge1$ when $\mu(X)<\infty$ (Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that $\sum_{k\ge n}\mu(A_k)=\mu(A\cap\{n\le r<\infty\})$ for $n\ge1$ (Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that $\mu(A\cap\{r=\infty\})=0$ for finite invariant $\mu$ (Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that $\mu(A\cap\{n\le r<\infty\})=\mu(A\cap\{r\ge n\})$ for $n\ge1$ when $\mu(X)<\infty$ (Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that the positive sweep $U=\bigcup_{j\ge1}T^{-j}A$ satisfies $\mu(U)=\sum_{n\ge1}\mu\{r=n\}$ (Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that $\int_A r\,dm_A=\sum_{n\ge1}\mu(A\cap\{r\ge n\})$ (Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that $\{x\in X:r(x)=1\}=T^{-1}A$ and, for integers $n\ge2$, $\{x\in X:r(x)=n\}=T^{-n}A\cap\bigcap_{j=1}^{n-1}T^{-j}(X\setminus A)$ (not covered in Paulin, 2026–27, Exercise E.17, correction (1), p. 74).
+- Prove that every positive entrance level $\{x\in X:r(x)=n\}$, $n\ge1$, is measurable (not covered in Paulin, 2026–27, Exercise E.17, correction (1), p. 74).
+- Define $r_k(x)$, for $x\in X$ and integers $k\ge1$, as the $k$th smallest element of $\{j\ge1:T^jx\in A\}$, with value $\infty$ if that set has fewer than $k$ elements (Paulin, 2026–27, Exercise E.17, correction (3), p. 75).
+- Define $H=\{x\in X:T^jx\in A\text{ for infinitely many integers }j\ge1\}$ (Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that $T^{-1}H=H$ (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that $\mu(A\setminus H)=0$ when $T$ is conservative (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that $\mu(H\mathbin{\triangle}U)=0$ when $T$ is conservative (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that $H$ is conull for an ergodic probability-preserving $T$ (Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that $U$ is conull for conservative ergodic $T$ (stated without proof in Zweimüller, 2009, Section 2, Remark 1, p. 9).
+- Prove that for a probability measure and $T=\operatorname{id}_X$ with $0<\mu(A)<1$, the positive sweep is $U=A$ (not covered in Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that for a probability measure and $T=\operatorname{id}_X$ with $0<\mu(A)<1$, $\int_A r\,dP_A=1$ (not covered in Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Prove that in the [one-sided](../mixing/measure-preserving-shift.md) shift with independent identically distributed letters and product probability measure $\mu$, for $A=\{x:x_0=a\}$ and $p=\mu(A)>0$, the return law under $P_A$ is $P_A(r=1)=p$ and $P_A(r=n)=p(1-p)^{n-1}$ for every integer $n\ge2$ (Paulin, 2026–27, Exercise E.6, correction, (12), p. 35).
+- Prove that in the [bilateral](../mixing/two-sided-shift.md) shift with independent identically distributed letters and product probability measure $\mu$, for $A=\{x:x_0=a\}$ and $p=\mu(A)>0$, the return law under $P_A$ is $P_A(r=1)=p$ and $P_A(r=n)=p(1-p)^{n-1}$ for every integer $n\ge2$ (stated without proof in Paulin, 2026–27, Exercise E.6, correction, p. 35).
+- Prove that in these product shifts the specified coordinate is [independent of the future coordinates](../mixing/measure-cylinder-inter-preimage-iterate.md) (Paulin, 2026–27, Exercise E.6, correction, p. 35).
+- Prove that for the one-letter section in the one-sided shift, $\int_A r\,dP_A=1/p$ (Paulin, 2026–27, Exercise E.6, correction, pp. 35–36).
+- Prove that for the one-letter section in the bilateral shift, $\int_A r\,dP_A=1/p$ (stated without proof in Paulin, 2026–27, Exercise E.6, correction, p. 35).
+- Prove that independent identically distributed letters do not force the return time of a cylinder specifying several overlapping letters to have a geometric law (not covered in Paulin, 2026–27, Theorem 1.2, pp. 33–34).
+- Define $I:A\to A$ by $I(a)=T^{r(a)}a$ for $r(a)<\infty$ and $I(a)=a$ for $r(a)=\infty$ (Paulin, 2026–27, Exercise E.17, correction (1), p. 74).
+- Prove that $I$ is measurable (Paulin, 2026–27, Exercise E.17, correction (1), p. 74).
+- Prove that every point of $H$ has a positive visit to $A\cap H$ (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that $H=\bigcup_{j\ge1}(H\cap T^{-j}A)$ (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that $\mu(H\cap T^{-j}A)\le\mu(A)$ for every integer $j\ge1$ (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that the restriction of $\mu$ to $H$ is [σ-finite](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md) (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that on the swept system $H$, $I|_{A\cap H}$ preserves $\mu|_{A\cap H}$ (stated without proof in Zweimüller, 2009, Section 2, Proposition 4(i), p. 9).
+- Prove that for conservative $T$, $I$ preserves $m_A$ without assuming invertibility or $\mu(X)<\infty$ (not covered in Paulin, 2026–27, Exercise E.17, correction (1), p. 74).
+- Prove that preservation of $m_A$ by $I$ implies preservation of $P_A$ (Paulin, 2026–27, Exercise E.17, correction (1), p. 74).
+- Prove that if $T|_H$ is ergodic, then $I|_{A\cap H}$ is ergodic for $\mu|_{A\cap H}$ (stated without proof in Zweimüller, 2009, Section 2, Proposition 4(iii), p. 9).
+- Prove that for conservative ergodic $T$, the induced probability system $(A,P_A,I)$ is ergodic (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that for a measurable $B\subseteq X$ with $\mu(T^{-1}B\mathbin{\triangle}B)=0$, $\mu(I^{-1}(A\cap B)\mathbin{\triangle}(A\cap B))=0$ in the conservative setting (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that if $\mu(A\cap B)=0$, then $\mu(T^{-j}(A\cap B))=0$ for every integer $j\ge1$ (Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that for a measurable $B\subseteq X$ invariant under $T$ modulo null sets, $B\cap U$ agrees modulo null sets with $\bigcup_{j\ge1}T^{-j}(A\cap B)$ (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that if $I$ is ergodic and $A\cap B$ is invariant under $I$ modulo null sets with $\mu(A\cap B)>0$, then $\mu(A\setminus B)=0$ (Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that ergodicity of $I$ need not imply ergodicity of $T$ when $U$ is not conull (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
+- Prove that for ergodic probability-preserving $T$, $r_k(x)/k\to1/\mu(A)$ for $\mu$-almost every $x\in X$ (Paulin, 2026–27, Exercise E.17, correction (3), p. 75).
+- Prove that for ergodic probability-preserving $T$, the positive visit count $N_n(x)=\sum_{j=1}^n1_A(T^jx)$ satisfies $N_n(x)/n\to\mu(A)$ almost everywhere (not covered in Paulin, 2026–27, Exercise E.17, correction (3), p. 75).
+- Prove that $N_n(x)/n\to\mu(A)>0$ implies $r_k(x)/k\to1/\mu(A)$ (not covered in Paulin, 2026–27, Exercise E.17, correction (3), p. 75).
+- Prove that including the visit at time zero changes $N_n(x)$ by at most one (not covered in Paulin, 2026–27, Exercise E.17, correction (3), p. 75).
 
 ## Depends on
 
@@ -23,6 +65,8 @@ Let $T$ be a measurable map on a measurable space $X$ preserving a measure $\mu$
 - [σ-finiteness on the swept part, to apply the induction theorem](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
 - [Independence of a cylinder from later coordinates in a product shift](../mixing/measure-cylinder-inter-preimage-iterate.md)
 - [Birkhoff’s pointwise theorem in the ergodic probability case](../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [An invariant measure reconstructed from a finite section](invariant-measure-from-induced-map.md)
+- [Return tails and entrance levels](return-tails-and-entrance-levels.md)
 
 ## Sources
 
