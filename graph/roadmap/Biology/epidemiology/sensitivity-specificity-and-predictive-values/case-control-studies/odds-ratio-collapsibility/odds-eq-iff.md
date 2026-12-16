@@ -1,4 +1,4 @@
-# Characterization of odds by cross-multiplication
+# Quotient equals a value if and only if numerator equals product
 
-For `t ≠ 1`, the odds of `t` equal `o`
-exactly when `t = o * (1 - t)`.
+Let $G_0$ be a group with zero and let $a, b, c \in G_0$ with $b \ne 0$. Then
+$a / b = c$ if and only if $a = c \cdot b$.

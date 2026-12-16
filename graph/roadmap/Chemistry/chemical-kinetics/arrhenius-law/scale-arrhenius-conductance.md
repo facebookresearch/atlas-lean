@@ -1,5 +1,4 @@
-# Scale arrhenius Conductance
+# Associativity of multiplication in a semigroup
 
-A fixed geometric factor multiplies the prefactor and leaves the activation energy unchanged.
-This identity holds for all real inputs; a positive factor converts positive physical conductance
-into positive conductivity when the sample geometry is fixed.
+In any semigroup $G$, multiplication is associative: $(a \cdot b) \cdot c = a \cdot (b \cdot c)$
+for all $a, b, c \in G$.

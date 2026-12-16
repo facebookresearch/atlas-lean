@@ -19,7 +19,7 @@ Gas-physisorption models used to assign surface areas, pore volumes and pore siz
 - [Uptake eq gurvich Pore Volume div](uptake-eq-gurvich-pore-volume-div.md)
 - [Molar Volume eq gurvich Pore Volume div](molar-volume-eq-gurvich-pore-volume-div.md)
 - [Gurvich Pore Volume ratio](gurvich-pore-volume-ratio.md)
-- [Gurvich Pore Volume from density](gurvich-pore-volume-from-density.md)
+- [Multiplication associates with division](gurvich-pore-volume-from-density.md)
 - [Confined volume ne gurvich Pore Volume](confined-volume-ne-gurvich-pore-volume.md)
 - [Gurvich Pore Volume relative deviation](gurvich-pore-volume-relative-deviation.md)
 - [Log div eq iff eq kelvin Pressure](log-div-eq-iff-eq-kelvin-pressure.md)

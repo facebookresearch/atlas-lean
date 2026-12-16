@@ -110,13 +110,6 @@ theorem gurvichPoreVolume_ratio (n₁ : ℝ) {n₂ V_ml : ℝ} (hV : V_ml ≠ 0)
   change n₁ * V_ml * n₂ = n₁ * (n₂ * V_ml)
   ac_rfl
 
-/-- For molar mass `M > 0` and bulk liquid density `ρ > 0` at the measurement temperature,
-`M / ρ` is the bulk liquid molar volume. With limiting uptake `n_p ≥ 0`, the estimate is mass
-uptake `n_p * M` divided by `ρ`. The identity holds for all three real arguments; at `ρ = 0`,
-Lean's total division has no physical density-conversion interpretation. -/
-theorem gurvichPoreVolume_from_density (n_p M ρ : ℝ) :
-    gurvichPoreVolume n_p (M / ρ) = (n_p * M) / ρ := (mul_div_assoc ..).symm
-
 /-- If `n_p > 0` and `V_eff ≠ V_ml`, the volume obtained with the effective confined molar volume
 differs from the bulk estimate. Both molar volumes are positive physically, but neither sign is
 needed here. In particular, agreement with the bulk liquid is not inferred from the plateau. -/
