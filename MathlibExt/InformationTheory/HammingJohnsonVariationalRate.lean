@@ -119,6 +119,8 @@ noncomputable def johnsonVariationalRate (δ : ℝ) : ℝ :=
 /-- **Combined variational rate.** For real $\delta$,
 $V(\delta) = \min(V_H(\delta), V_J(\delta))$ is the smaller of the Hamming variational rate
 $V_H(\delta)$ and the Johnson variational rate $V_J(\delta)$. No condition is imposed on $\delta$.
+For $0 < \delta < 1/2$ this is the source's combined variational rate, whose Johnson conditions
+also require $0 < \delta < 1/2$.
 
 Source: [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Lean
 formalization (`ComparatorChallenges/B_BinaryCodes.lean`, lines 151–152)][openai2026tenproofs]. -/
