@@ -76,8 +76,12 @@ theorem cancellationNatIso_inv_coefficient {M N : ModuleCat.{t} S} (g : M ⟶ N)
   have hm := cancellationNatIso_inv_tmul R S M L m l
   have hn := cancellationNatIso_inv_tmul R S N L (g.hom m) l
   have hg := coefficientMapAt_tmul R S g L m l
-  have ht := ModuleCat.tensorHomAt_tmul S g
-    (𝟙 ((ModuleCat.extendScalars (algebraMap R S)).obj L)) m ((1 : S) ⊗ₜ[R] l)
+  have ht :
+      (ModuleCat.tensorHomAt S g
+        (𝟙 ((ModuleCat.extendScalars (algebraMap R S)).obj L))).hom (m ⊗ₜ[S] ((1 : S) ⊗ₜ[R] l)) =
+      g.hom m ⊗ₜ[S] (ModuleCat.Hom.hom (𝟙 ((ModuleCat.extendScalars (algebraMap R S)).obj L)))
+        ((1 : S) ⊗ₜ[R] l) :=
+    TensorProduct.map_tmul _ _ _ _
   exact (congrArg (((extendedFactory R S).map g).app L).hom hm).trans
     (ht.trans ((congrArg ((cancellationNatIso R S N).inv.app L).hom hg).trans hn).symm)
 
