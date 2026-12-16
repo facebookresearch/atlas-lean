@@ -29,9 +29,10 @@ a constant-free conjunctive query by its minimal valuations.
 * `parallelCorrect_iff_minimal_colocated`: `Q` is parallel-correct for `P` exactly when, for
   every minimal assignment, some worker receives every fact it needs.
 
-Facts, databases, assignments and answers are those of `CSLibExt.Databases.ConjunctiveQueries`
-and `CSLibExt.Databases.ConjunctiveQueriesConstants`: values are natural numbers, assignments
-range over all of `ℕ`, and a database is a finite set of tuples for each relation name.
+Facts are pairs `(r, t)` of a relation name and a tuple, as in the atoms of `CQ`. Facts,
+databases, assignments and answers are those of `CSLibExt.Databases.ConjunctiveQueries` and
+`CSLibExt.Databases.ConjunctiveQueriesConstants`: values are natural numbers, assignments range
+over all of `ℕ`, and a database is a finite set of tuples for each relation name.
 
 The characterization is condition (C1) of Lemma 3.4 of Ameloot, Geck, Ketsman, Neven and
 Schwentick. Here the workers form an arbitrary type, possibly empty or infinite, no safety
@@ -40,9 +41,9 @@ derived here.
 
 ## References
 
-* T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness and
-  Transferability for Conjunctive Queries*, arXiv:1412.4030, §3 (Definitions 3.1–3.3 and
-  Lemma 3.4).
+* [T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness and
+  Transferability for Conjunctive Queries* (§2, Definitions 3.1–3.3 and
+  Lemma 3.4)][ameloot2015parallel].
 -/
 
 @[expose] public section
@@ -51,62 +52,94 @@ namespace Cslib.Databases.ParallelCorrectness
 
 open Cslib.Databases.ConjunctiveQueries
 
-/-- A fact `(r, t)`: the tuple `t` in the relation named `r`. Our own encoding, matching the
-atoms `(relation, argument tuple)` of `CQ`. -/
-abbrev Fact := ℕ × List ℕ
+/-- **Distribution policy.** A distribution policy $P$ over a type $W$ of workers assigns to each
+fact $R(\bar t)$, made of a relation name $R \in \mathbb{N}$ and a tuple $\bar t$ of natural
+numbers, a set $P(R(\bar t)) \subseteq W$ of workers that receive it. A fact may go to no
+worker, to several or to all of them. The type $W$ may be empty or infinite.
 
-/-- A distribution policy over the workers `W`: for each fact, the set of workers that receive
-it. A fact may go to no worker, to several, or to all of them. Our own encoding of the
-distribution policies of Ameloot et al., §3. -/
-abbrev Policy (W : Type*) := Fact → Set W
+Source: [T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness
+and Transferability for Conjunctive Queries* (§2, networks, data distribution and
+policies)][ameloot2015parallel], for a nonempty finite set of nodes; an arbitrary type of workers
+is allowed here. -/
+abbrev Policy (W : Type*) := ℕ × List ℕ → Set W
 
 variable {W : Type*}
 
-/-- The local database of the worker `w` under the policy `P`: the facts `(r, t)` of `D` with
-`w ∈ P (r, t)`. Our own definition, following the local instances of Ameloot et al., §3. -/
+/-- **Local database of a worker.** Let $P$ be a distribution policy over a type $W$ of workers,
+$D$ a database, which gives a finite set $D(R)$ of tuples of natural numbers for each relation
+name $R \in \mathbb{N}$, and $w \in W$ a worker. The local database $D_w$ of $w$ gives, for each
+relation name $R$, the tuples $\bar t \in D(R)$ with $w \in P(R(\bar t))$: the facts of $D$ that
+$P$ sends to $w$.
+
+Source: [T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness
+and Transferability for Conjunctive Queries* (§2, data chunks)][ameloot2015parallel]. -/
 noncomputable def localDB (P : Policy W) (D : DB) (w : W) : DB :=
   fun r => by classical exact (D r).filter fun t => w ∈ P (r, t)
 
-/-- The facts that the assignment `σ` needs to satisfy the body of `Q`: one fact
-`(r, ts.map σ)` for each body atom `(r, ts)` of `Q`. Our own definition, following the facts
-required by a valuation in Ameloot et al., §3. -/
-def required (Q : CQ) (σ : Assign) : Finset Fact :=
+/-- **Facts required by an assignment.** Let $Q$ be a conjunctive query with body atoms
+$R_1(\bar y_1), \dots, R_n(\bar y_n)$, whose relation names $R_i$ and variables are natural
+numbers, and let $\sigma : \mathbb{N} \to \mathbb{N}$ be an assignment of values to variables.
+The facts that $\sigma$ requires are $R_1(\sigma(\bar y_1)), \dots, R_n(\sigma(\bar y_n))$, where
+$\sigma(\bar y)$ applies $\sigma$ to each entry of $\bar y$.
+
+Source: [T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness
+and Transferability for Conjunctive Queries* (§2, the facts a valuation
+requires)][ameloot2015parallel]. -/
+def required (Q : CQ) (σ : Assign) : Finset (ℕ × List ℕ) :=
   (Q.body.map fun a => (a.1, a.2.map σ)).toFinset
 
-/-- **Minimal assignment.** An assignment `σ` is minimal for `Q` when no assignment `τ` with the
-same head tuple, `Q.head.map τ = Q.head.map σ`, needs a proper subset of the facts that `σ`
-needs.
+/-- **Minimal assignment.** Let $Q$ be a conjunctive query with head tuple $\bar x$ and let
+$\sigma : \mathbb{N} \to \mathbb{N}$ be an assignment. Then $\sigma$ is minimal for $Q$ when no
+assignment $\tau$ with $\tau(\bar x) = \sigma(\bar x)$ requires a proper subset of the facts
+that $\sigma$ requires, the facts required by an assignment being the instances of the body
+atoms of $Q$ under it.
 
-Our own definition, following Definition 3.3 (minimal valuations) of Ameloot, Geck, Ketsman,
-Neven and Schwentick, *Parallel-Correctness and Transferability for Conjunctive Queries*,
-arXiv:1412.4030, §3. Comparing valuations by their head tuple and their required facts is our
-own reading. -/
+Source: [T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness
+and Transferability for Conjunctive Queries* (§2, the order between valuations, and
+Definition 3.3)][ameloot2015parallel]. -/
 def IsMinimal (Q : CQ) (σ : Assign) : Prop :=
   ∀ τ : Assign, Q.head.map τ = Q.head.map σ → ¬ required Q τ ⊂ required Q σ
 
-/-- **Parallel-correctness on a database.** `Q` is parallel-correct on `D` for the policy `P`
-when its answer set on `D` is the union, over all workers `w`, of its answer sets on the local
-databases `localDB P D w`. Here `D` is any database of `ConjunctiveQueries` and `W` any type.
+/-- **Parallel-correctness on a database.** Let $Q$ be a conjunctive query with head tuple
+$\bar x$, $P$ a distribution policy over a type $W$ of workers, possibly empty or infinite, and
+$D$ a database. Write $Q(D)$ for the set of answers of $Q$ on $D$, the tuples $\sigma(\bar x)$
+for the assignments $\sigma$ whose required facts all lie in $D$, and $D_w$ for the local
+database of a worker $w$, the facts of $D$ that $P$ sends to $w$. Then $Q$ is parallel-correct
+on $D$ for $P$ when $Q(D) = \bigcup_{w \in W} Q(D_w)$.
 
-Our own definition, following Definition 3.1 of Ameloot, Geck, Ketsman, Neven and Schwentick,
-*Parallel-Correctness and Transferability for Conjunctive Queries*, arXiv:1412.4030, §3. -/
+Source: [T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness
+and Transferability for Conjunctive Queries* (Definition 3.1)][ameloot2015parallel], for a
+nonempty finite set of nodes; an arbitrary type of workers is allowed here. -/
 def ParallelCorrectOn (Q : CQ) (P : Policy W) (D : DB) : Prop :=
   answers D Q = ⋃ w, answers (localDB P D w) Q
 
-/-- **Parallel-correctness.** `Q` is parallel-correct for the policy `P` when it is
-parallel-correct for `P` on every database of `ConjunctiveQueries`; `W` is any type.
+/-- **Parallel-correctness.** Let $Q$ be a conjunctive query and $P$ a distribution policy over
+a type $W$ of workers, possibly empty or infinite. Then $Q$ is parallel-correct for $P$ when
+$Q(D) = \bigcup_{w \in W} Q(D_w)$ for every database $D$, where $Q(D)$ is the set of head tuples
+$\sigma(\bar x)$ of the assignments $\sigma$ whose required facts lie in $D$, and $D_w$ is the
+set of facts of $D$ that $P$ sends to $w$.
 
-Our own definition, following Definition 3.2 of Ameloot, Geck, Ketsman, Neven and Schwentick,
-*Parallel-Correctness and Transferability for Conjunctive Queries*, arXiv:1412.4030, §3. -/
+Source: [T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness
+and Transferability for Conjunctive Queries* (Definition 3.2)][ameloot2015parallel], for a
+nonempty finite set of nodes; an arbitrary type of workers is allowed here. -/
 def ParallelCorrect (Q : CQ) (P : Policy W) : Prop :=
   ∀ D : DB, ParallelCorrectOn Q P D
 
-/-- The database whose facts are exactly the facts of `F`. Our own definition. -/
-def ofFacts (F : Finset Fact) : DB :=
+/-- **Database of a finite set of facts.** For a finite set $F$ of facts $R(\bar t)$, with
+$R \in \mathbb{N}$ a relation name and $\bar t$ a tuple of natural numbers, this is the database
+whose relation $R$ holds the tuples $\bar t$ with $R(\bar t) \in F$.
+
+Source: derived here. -/
+def ofFacts (F : Finset (ℕ × List ℕ)) : DB :=
   fun r => (F.filter fun f => f.1 = r).image Prod.snd
 
-/-- `(r, t)` is a fact of `ofFacts F` exactly when it belongs to `F`. -/
-theorem mem_ofFacts {F : Finset Fact} {r : ℕ} {t : List ℕ} : t ∈ ofFacts F r ↔ (r, t) ∈ F := by
+/-- **Facts of the database of a finite set of facts.** Let $F$ be a finite set of facts, $R$ a
+relation name and $\bar t$ a tuple of natural numbers. Then $\bar t$ lies in the relation $R$ of
+the database built from $F$ if and only if $R(\bar t) \in F$.
+
+Source: derived here. -/
+theorem mem_ofFacts {F : Finset (ℕ × List ℕ)} {r : ℕ} {t : List ℕ} :
+    t ∈ ofFacts F r ↔ (r, t) ∈ F := by
   simp only [ofFacts, Finset.mem_image, Finset.mem_filter]
   constructor
   · rintro ⟨g, ⟨hg, rfl⟩, rfl⟩
@@ -114,19 +147,30 @@ theorem mem_ofFacts {F : Finset Fact} {r : ℕ} {t : List ℕ} : t ∈ ofFacts F
   · intro h
     exact ⟨(r, t), ⟨h, rfl⟩, rfl⟩
 
-/-- `(r, t)` is a fact of the local database of `w` exactly when it is a fact of `D` sent to
-`w` by `P`. -/
+/-- **Facts of a local database.** Let $P$ be a distribution policy over a type $W$ of workers,
+$D$ a database, $w \in W$ a worker, $R$ a relation name and $\bar t$ a tuple of natural numbers.
+Then $\bar t$ lies in the relation $R$ of the local database of $w$ if and only if
+$\bar t \in D(R)$ and $w \in P(R(\bar t))$.
+
+Source: derived here. -/
 theorem mem_localDB {P : Policy W} {D : DB} {w : W} {r : ℕ} {t : List ℕ} :
     t ∈ localDB P D w r ↔ t ∈ D r ∧ w ∈ P (r, t) := by
   simp [localDB]
 
-/-- A fact is needed by `σ` exactly when it instantiates a body atom of `Q` under `σ`. -/
-theorem mem_required {Q : CQ} {σ : Assign} {f : Fact} :
+/-- **Membership in the required facts.** Let $Q$ be a conjunctive query, $\sigma$ an assignment
+of natural numbers to its variables and $f$ a fact. Then $\sigma$ requires $f$ if and only if
+$f = R(\sigma(\bar y))$ for some body atom $R(\bar y)$ of $Q$.
+
+Source: derived here. -/
+theorem mem_required {Q : CQ} {σ : Assign} {f : ℕ × List ℕ} :
     f ∈ required Q σ ↔ ∃ a ∈ Q.body, (a.1, a.2.map σ) = f := by
   simp [required]
 
-/-- An assignment satisfies the body of `Q` in `D` exactly when every fact it needs is a fact
-of `D`. -/
+/-- **Satisfaction through required facts.** Let $D$ be a database, $Q$ a conjunctive query and
+$\sigma$ an assignment. Then $\sigma(\bar y) \in D(R)$ for every body atom $R(\bar y)$ of $Q$ if
+and only if $\bar t \in D(R)$ for every fact $R(\bar t)$ that $\sigma$ requires.
+
+Source: derived here. -/
 theorem satisfies_iff_required {D : DB} {Q : CQ} {σ : Assign} :
     Satisfies D Q σ ↔ ∀ f ∈ required Q σ, f.2 ∈ D f.1 := by
   constructor
@@ -136,16 +180,31 @@ theorem satisfies_iff_required {D : DB} {Q : CQ} {σ : Assign} :
   · intro h a ha
     exact h _ (mem_required.2 ⟨a, ha, rfl⟩)
 
-/-- Every answer of `Q` on a local database is an answer of `Q` on the whole database: the
-union of the local answers is always contained in the centralized answers. -/
+/-- **Local answers are answers.** Let $P$ be a distribution policy over a type $W$ of workers,
+$D$ a database, $w \in W$ a worker and $Q$ a conjunctive query with head tuple $\bar x$. Every
+answer of $Q$ on the local database $D_w$, the facts of $D$ that $P$ sends to $w$, is an answer
+of $Q$ on $D$, where an answer on a database is a tuple $\sigma(\bar x)$ for an assignment
+$\sigma$ whose required facts all lie in that database.
+
+Source: derived here, from the monotonicity of conjunctive queries noted in [T. J. Ameloot,
+G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness and Transferability for
+Conjunctive Queries* (§2)][ameloot2015parallel]. -/
 theorem answers_localDB_subset (P : Policy W) (D : DB) (w : W) (Q : CQ) :
     answers (localDB P D w) Q ⊆ answers D Q := by
   rintro t ⟨σ, hσ, rfl⟩
   refine ⟨σ, satisfies_iff_required.2 fun f hf => ?_, rfl⟩
   exact (mem_localDB.1 (satisfies_iff_required.1 hσ f hf)).1
 
-/-- Every assignment `σ` has a minimal assignment `τ` below it: `τ` has the same head tuple as
-`σ` and needs a subset of the facts that `σ` needs. -/
+/-- **Minimal assignments below an assignment.** Let $Q$ be a conjunctive query with head tuple
+$\bar x$ and $\sigma$ an assignment. There is an assignment $\tau$ with
+$\tau(\bar x) = \sigma(\bar x)$ that requires only facts that $\sigma$ requires and is minimal:
+no assignment $\rho$ with $\rho(\bar x) = \tau(\bar x)$ requires a proper subset of the facts that
+$\tau$ requires.
+
+Source: derived here, by induction on the number of required facts; the proof of Lemma 3.4 in
+[T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness and
+Transferability for Conjunctive Queries* (proof of Lemma 3.4)][ameloot2015parallel] uses this
+step. -/
 theorem exists_isMinimal (Q : CQ) (σ : Assign) :
     ∃ τ : Assign, Q.head.map τ = Q.head.map σ ∧ required Q τ ⊆ required Q σ ∧
       IsMinimal Q τ := by
@@ -163,16 +222,20 @@ theorem exists_isMinimal (Q : CQ) (σ : Assign) :
       obtain ⟨ρ, hρh, hρs, hρm⟩ := ih _ (hσ ▸ Finset.card_lt_card hss) τ rfl
       exact ⟨ρ, hρh.trans hhead, hρs.trans hss.subset, hρm⟩
 
-/-- **Parallel-correctness through minimal assignments.** A constant-free conjunctive query `Q`
-is parallel-correct for a distribution policy `P` over the workers `W` exactly when, for every
-minimal assignment `σ` of `Q`, some worker `w` receives every fact that `σ` needs:
-`∀ f ∈ required Q σ, w ∈ P f`. The workers form an arbitrary type, possibly empty or infinite.
-Assignments range over all of `ℕ`, and no safety condition is imposed on `Q`.
+/-- **Parallel-correctness through minimal assignments.** Let $Q$ be a conjunctive query without
+constants, $W$ a type of workers, possibly empty or infinite, and $P$ a distribution policy
+sending each fact $f$ to a set $P(f) \subseteq W$. An assignment $\sigma$ maps variables to
+natural numbers. It requires the facts $R(\sigma(\bar y))$ for the body atoms $R(\bar y)$ of $Q$,
+and it is minimal when no assignment with the same head tuple requires a proper subset of these
+facts. Then the answers of $Q$ on every database $D$ are the union over $w \in W$ of its answers
+on the facts of $D$ that $P$ sends to $w$ exactly when, for every minimal assignment $\sigma$,
+some worker $w$ lies in $P(f)$ for every fact $f$ that $\sigma$ requires. No safety condition is
+assumed.
 
-Compare Ameloot, Geck, Ketsman, Neven and Schwentick, *Parallel-Correctness and Transferability
-for Conjunctive Queries*, arXiv:1412.4030, §3, Lemma 3.4, condition (C1). The statement for an
-arbitrary type of workers, for queries without a safety condition and for the databases of
-`ConjunctiveQueries` is derived here. -/
+Source: [T. J. Ameloot, G. Geck, B. Ketsman, F. Neven and T. Schwentick, *Parallel-Correctness
+and Transferability for Conjunctive Queries* (Lemma 3.4, condition (C1))][ameloot2015parallel],
+for a nonempty finite set of nodes and safe queries; the statement for any type of workers and
+without safety is derived here. -/
 theorem parallelCorrect_iff_minimal_colocated (Q : CQ) (P : Policy W) :
     ParallelCorrect Q P ↔
       ∀ σ : Assign, IsMinimal Q σ → ∃ w : W, ∀ f ∈ required Q σ, w ∈ P f := by
