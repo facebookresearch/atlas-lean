@@ -114,9 +114,9 @@ private lemma lap_row {n : ℕ} (b : ℕ → Bool) (v : Fin n → ℝ) (i : Fin 
     ((graph b n).lapMatrix ℝ *ᵥ v) i = ∑ t, if (graph b n).Adj i t then v i - v t else 0 := by
   rw [lapMatrix_mulVec_apply', neighborFinset_eq_filter, sum_filter]
 
-/-- **Creation-order Laplacian eigenpairs.** The graph Laplacian applied to each explicit
-contrast is its creation-order eigenvalue times the same vector. This includes the zero
-eigenvalue on the constant vector even for disconnected graphs.
+/-- **Creation-order Laplacian eigenpairs.** For every `j`, the real Laplacian of `graph b n`
+maps `contrast j` to `value b j` times `contrast j`. This includes the zero eigenvalue on the
+all-ones vector even for disconnected graphs.
 
 Source: Ke et al., [Lemma 3 and Theorem 2, pp. 5–6](https://arxiv.org/pdf/2506.16839v1#page=5), unweighted case. -/
 public theorem eigenpair (b : ℕ → Bool) {n : ℕ} (j : Fin n) :
@@ -166,9 +166,10 @@ private lemma orth_lt {n : ℕ} {j k : Fin n} (lt : j < k) : ∑ i, contrast j i
     · have ne : i ≠ j := by intro eq; subst i; exact h lt
       have l : ¬i.val < j.val := fun l => h (lt_trans l lt); simp [contrast, z, l, ne]
 
-/-- **Orthogonality of distinct threshold contrasts.** The ordinary coordinate dot product
-vanishes: the later contrast is constant on the support of the earlier nonconstant one,
-and every nonconstant contrast has coordinate sum zero.
+-- The later contrast is constant on the support of the earlier nonconstant one, and every
+-- nonconstant contrast has coordinate sum zero.
+/-- **Orthogonality of distinct threshold contrasts.** For $j\ne k$, the ordinary coordinate dot
+product of `contrast j` and `contrast k` is zero.
 
 Source: Ke et al., [Lemma 3, equation (11), p. 5](https://arxiv.org/pdf/2506.16839v1#page=5). -/
 public theorem orthogonal {n : ℕ} {j k : Fin n} (ne : j ≠ k) :
@@ -282,10 +283,11 @@ private lemma perm_trunc (b : ℕ → Bool) (n : ℕ) : (unsorted b n).Perm (deg
       rw [degrees_dom bit]; simp only [ite_true]
       exact ((ih.map (· + 1)).append_right [_]).trans (by simp)
 
-/-- **The creation-order eigenvalues are the conjugate degrees up to permutation.**
-Every occurrence is counted. Appending an isolated vertex adds a zero; appending a
-dominating vertex shifts the old contrasts by one and prepends the new order to the
-nonconstant part of the conjugate degree list.
+-- Appending an isolated vertex adds a zero; appending a dominating vertex adds one to every old
+-- conjugate degree and to every old nonconstant contrast's value, and prepends the new order.
+/-- **The creation-order eigenvalues are the conjugate degrees up to permutation.** The list of
+`value b j` over the creation indices `j` is a permutation of the list whose entry at position
+`i` is the number of vertices of `graph b n` of degree at least `i+1`, counting every occurrence.
 
 Source: Ke et al., [Theorem 2, p. 6](https://arxiv.org/pdf/2506.16839v1#page=6), for the
 eigenvalues in creation order, and Cai et al., [§1, p. 2](https://arxiv.org/pdf/2607.23583v1#page=2),
@@ -307,9 +309,10 @@ public theorem multiplicities (b : ℕ → Bool) (n : ℕ) : (List.ofFn (value b
 section OriginalLabels
 variable {V : Type*} {G : SimpleGraph V}
 
-/-- **A creation order on the original graph.** Give distinct positions to all vertices.
-Whenever `x` is earlier than `y`, their adjacency is exactly the bit of `y`. This is the
-isolated-or-dominating definition; it imposes no condition on the first bit.
+/-- **A creation order on the original graph.** A bijection `e` from the vertices onto
+`0, …, n − 1` such that whenever `e x < e y`, the vertices `x` and `y` are adjacent exactly when
+`b (e y)` is true. This is the isolated-or-dominating definition; it imposes no condition on
+the first bit.
 
 Source: Cai, Chen, Yang and Zhang, [*The Equality Cases for the Grone–Merris-Bai Theorem*, Definition 2.1, p. 4](https://arxiv.org/pdf/2607.23583v1#page=4). -/
 @[expose] public def CreationOrder {n : ℕ} (G : SimpleGraph V) (b : ℕ → Bool) (e : V ≃ Fin n) :
@@ -394,7 +397,7 @@ number of vertices of degree at least `i+1`.
 
 Source: Ke et al., [Theorem 2 and Corollary 2, pp. 6–7](https://arxiv.org/pdf/2506.16839v1#page=6),
 unweighted, for the eigenvalues in creation order, and Cai et al.,
-[§§1, 3, pp. 2, 5–6](https://arxiv.org/pdf/2607.23583v1#page=2), for the conjugate degrees.
+[§1, p. 2](https://arxiv.org/pdf/2607.23583v1#page=2), for the conjugate degrees.
 The identification of the sorted spectrum with the conjugate degrees is derived here. -/
 public theorem sorted_spectrum {m b} {e : V ≃ Fin m} (h : CreationOrder G b e)
     (i : Fin (Fintype.card V)) : (G.isHermitian_lapMatrix ℝ).eigenvalues₀ i =
@@ -492,9 +495,12 @@ public theorem spectrumList_eq_counts (b : ℕ → Bool) (n : ℕ) : spectrumLis
     rw [spectrum_succ, List.ofFn_succ', List.concat_eq_append]
     change degrees b n ++ [0] = degrees b n ++ [count (graph b (n + 1)) (n + 1)]; rw [count_zero]
 
-/-- **The integer computation lists the actual ordered real eigenvalues.** The creation
-order can be any bijection onto `Fin n`; no definitional identification of the original
-vertex type or its cardinality with `Fin n` is needed.
+-- The creation order can be any bijection onto `Fin n`; no definitional identification of the
+-- original vertex type or its cardinality with `Fin n` is needed.
+/-- **The integer computation lists the actual ordered real eigenvalues.** If `e` is a creation
+order of `G` on `n` vertices with bits `b`, then the real Laplacian eigenvalues of `G`, in
+decreasing order and with multiplicity, are the entries of `spectrumList b n` read as real
+numbers.
 
 Source: consequence of Ke et al., [Theorem 2, p. 6](https://arxiv.org/pdf/2506.16839v1#page=6), and the conjugate-degree recurrence. -/
 public theorem spectrumList_correct {n b} {e : V ≃ Fin n} (h : CreationOrder G b e) : List.ofFn
