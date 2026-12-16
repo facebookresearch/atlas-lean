@@ -27,11 +27,9 @@ $$
 ## Remarks
 
 The source's claims beyond the statement above. Wang, Audibert and Munos state that the bound matches their upper
-bounds up to logarithmic factors, except when $\beta < 1$ and $\mu^* < 1$, where they leave open whether their rate can
-be improved (Theorem 3 and the text around it, p. 7). The text writes that rate as $n^{\beta/2}$, which is how many
-arms UCB-F draws, up to constants, while their Theorem 2 gives $\sqrt n$ times a logarithmic factor there (p. 6). No
-source settles these upper bounds, and so the comparison: Theorems 1, 2 and 4 assume an exploration sequence with
-$2 \log(10 \log t) \le E_t \le \log t$, which no sequence satisfies for $2 \le t < 8100$ (pp. 4, 6 and 7).
+bounds up to logarithmic factors, except when $\beta < 1$ and $\mu^* < 1$, where they leave open whether their rate,
+written $n^{\beta/2}$ there, can be improved (Theorem 3 and the text around it, p. 7); their Theorem 2 gives $\sqrt n$
+times a logarithmic factor in that case (p. 6). No source settles those upper bounds.
 
 ## Sources
 
