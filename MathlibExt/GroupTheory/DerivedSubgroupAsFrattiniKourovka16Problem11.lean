@@ -185,7 +185,7 @@ private theorem square_mem_frattini {H : Type*} [Group H] [Finite H]
   rw [map_pow, ← hc]
   exact pow_card_eq_one'
 
-private theorem frattini_le_of_squares {H : Type*} [Group H] [Finite H]
+private theorem frattini_le_of_squares {H : Type*} [Group H]
     (K : Subgroup H) (hK : ∀ g : H, g ^ 2 ∈ K) : frattini H ≤ K := by
   -- A subgroup containing every square is normal and has an elementary abelian quotient.
   have hconj (a b : H) (hb : b ∈ K) : a * b * a⁻¹ ∈ K := by

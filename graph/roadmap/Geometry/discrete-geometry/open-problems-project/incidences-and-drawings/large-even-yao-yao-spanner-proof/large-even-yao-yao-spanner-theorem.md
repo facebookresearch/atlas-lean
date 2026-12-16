@@ -20,7 +20,7 @@ The leading constant is approximately $6.03$. The asymptotic bound does not say 
 ## Proof depends on
 
 - [Stretch bound for the trapezoidal Yao graph away from grid rays](trapezoidal-yao-spanners.md), with $2k$ in place of its sector parameter.
-- [The large-even Yao–Yao graph spans trapezoidal Yao edges away from grid rays](yao-yao-spans-trapezoidal-edges.md). Replace each edge by a path in the pruned graph of length at most $\rho_k$ times its Euclidean length. Concatenation gives $t_k=\rho_k\tau_{2k}$; neither step requires the pruned graph to contain the intermediate graph.
+- [The large-even Yao–Yao graph spans trapezoidal Yao edges away from grid rays](yao-yao-stretch-on-trapezoidal-arcs.md). Replace each edge by a path in the pruned graph of length at most $\rho_k$ times its Euclidean length. Concatenation gives $t_k=\rho_k\tau_{2k}$; neither step requires the pruned graph to contain the intermediate graph.
 - The two asymptotic bounds for $\rho_k$ and $\tau_{2k}$ in the source give the displayed leading constant.
 
 ## Sources

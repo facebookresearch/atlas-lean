@@ -24,7 +24,7 @@ By context independence, equal $k$-mers receive the same selection decision. Ope
 
 ## Remarks
 
-Shaw and Yu, Methods, "Sketching and local k-mer selection", on the density of open syncmers: "up to a small error term" … "which we will ignore".
+Shaw and Yu, Methods, on the density of open syncmers.
 
 ## Sources
 

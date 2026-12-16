@@ -16,7 +16,7 @@ public import MathlibExt.GameTheory.MechanismDesign.VirtualObjectiveMonotone
 /-! # The virtual objective is monotone in each revenue curve
 
 JQ's Case I.1 reduction (and Lemma 2) raise a buyer's revenue curve pointwise and conclude that
-"the revenue from OPT can never decrease" (optimal revenue is monotone under first-order stochastic
+the revenue of OPT cannot go down (optimal revenue is monotone under first-order stochastic
 dominance). This file proves the corresponding statement for the virtual objective `Ψ` directly,
 without Fact 1:
 
