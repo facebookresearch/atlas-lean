@@ -24,7 +24,7 @@ Let $X$ and $A$ be the finite nonempty state and action sets of a Markov decisio
 
 Here $I$ is the identity matrix and $(I - \gamma P^{\pi_n})^{-1}$ is the inverse of $I - \gamma P^{\pi_n}$.
 
-The source prints the inequality of item 1 as (4.4), in the proof of Lemma 4.1, with $P^{\pi_n} P^{\pi_n} P^{\pi_{n-1}} \cdots P^{\pi_1}$ in place of $P^{\pi_n} P^{\pi_{n-1}} \cdots P^{\pi_0}$ in its last term, and the lower bound (4.3) with $P^{\pi_n} \cdots P^{\pi_1}$ in place of $P^{\pi_{n-1}} \cdots P^{\pi_0}$. The statement here corrects these index slips, as the source's own derivation of (4.3) and (4.4) gives (manuscript pp. 6–7).
+The source prints the inequality of item 1 as (4.4), in the proof of Lemma 4.1, with $P^{\pi_n} P^{\pi_n} P^{\pi_{n-1}} \cdots P^{\pi_1}$ in place of $P^{\pi_n} P^{\pi_{n-1}} \cdots P^{\pi_0}$ in its last term, and the lower bound (4.3) with $P^{\pi_n} \cdots P^{\pi_1}$ in place of $P^{\pi_{n-1}} \cdots P^{\pi_0}$. Munos and Szepesvári (2008) state item 1 in the corrected form, as Lemma 3, equation (20), for a general state space and any sequence of values, with $K = n$; their proof derives the corrected forms of (4.3) and of its upper counterpart as (22) and (21) (pp. 847–848).
 
 ## Depends on
 
@@ -35,6 +35,7 @@ The source prints the inequality of item 1 as (4.4), in the proof of Lemma 4.1, 
 - [Optimal value of a discounted Markov decision process](../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
 - [Value of a policy](../../../heuristic-search-and-planning/value-iteration/policy-value.md)
 - [Transition matrix of a stationary policy](../../../heuristic-search-and-planning/stochastic-shortest-path-problems/transition-matrix.md)
+- [Value of a Markov reward process](../stochastic-policies-and-discounted-occupancy/mrp-value.md)
 
 ## Proof depends on
 
@@ -48,4 +49,5 @@ The source prints the inequality of item 1 as (4.4), in the proof of Lemma 4.1, 
 
 ## Sources
 
-- R. Munos, *Performance Bounds in $L_p$-norm for Approximate Value Iteration*, SIAM Journal on Control and Optimization 46(2), 541–561 (2007), [DOI 10.1137/040614384](https://doi.org/10.1137/040614384). [Author manuscript, HAL inria-00124685 v1](https://inria.hal.science/inria-00124685v1/document), Preliminaries (manuscript p. 4) and §4.1, Lemma 4.1, equation (4.1), and its proof with Lemma 4.2, equations (4.2)–(4.4) (manuscript pp. 6–7), which deduces (4.1) from (4.4) by taking the upper limit.
+- R. Munos, *Performance Bounds in $L_p$-norm for Approximate Value Iteration*, SIAM Journal on Control and Optimization 46(2), 541–561 (2007), [DOI 10.1137/040614384](https://doi.org/10.1137/040614384). [Author manuscript, HAL inria-00124685 v1](https://inria.hal.science/inria-00124685v1/document), Preliminaries (manuscript p. 4) and §4.1, Lemma 4.1, equation (4.1), and its proof with Lemma 4.2, equations (4.2)–(4.4) (manuscript pp. 6–7), which obtains (4.1) from (4.4) by passing to the limit superior.
+- R. Munos and Cs. Szepesvári, *Finite-Time Bounds for Fitted Value Iteration*, Journal of Machine Learning Research 9 (2008), 815–857, [JMLR](https://jmlr.org/papers/v9/munos08a.html): Appendix B.1, Lemma 3, equation (20) (p. 847), with its proof, (21) and (22) (pp. 847–848), the source of item 1 in the finite-state case with $K = n$.
