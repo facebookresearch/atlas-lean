@@ -4,7 +4,7 @@ A [TEL◯-TBox](tel-next-tbox.md) $\mathcal T$ belongs to the *future fragment* 
 
 ## Remarks
 
-The source states: "We will further consider two fragments of $\mathcal{TEL}^{\bigcirc}$: the *future* fragment, $\mathcal{TEL}^{\bigcirc}_{\mathit{future}}$, is obtained by setting $n \geqslant 0$, and the *linear* fragment, $\mathcal{TEL}^{\bigcirc}_{\mathit{lin}}$, disallows concept inclusions of the form $A \sqcap A' \sqsubseteq B$." (Section 2.1, p. 2). Its introduction describes the fragment as the one "where concept inclusions only allow to derive novel information about the future (or present) and not the past" (Section 1, p. 2).
+The source's claims beyond the statement above. Beside the future fragment the source defines the linear fragment $\mathcal{TEL}^{\bigcirc}_{\mathit{lin}}$, which excludes concept inclusions $A \sqcap A' \sqsubseteq B$ (Section 2.1, p. 2). Its introduction explains that in the future fragment concept inclusions yield new information only about the present and the future, never about the past (Section 1, p. 2).
 
 ## Depends on
 

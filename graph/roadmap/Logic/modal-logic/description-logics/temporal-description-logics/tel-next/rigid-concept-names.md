@@ -6,7 +6,7 @@ The page assumes that $\mathsf{N_C^{rig}}$ and $\mathsf{N_C} \setminus \mathsf{N
 
 ## Remarks
 
-The source states: "Note that *rigid concept names* can be defined in a similar fashion as rigid role names, and can be simulated with $A\sqsubseteq\bigcirc A$ and $A\sqsubseteq\bigcirc^{-1} A$ in $\mathcal{TEL}^{\bigcirc}$ and $\mathcal{TEL}^{\bigcirc}_{\mathit{lin}}$ (but not in $\mathcal{TEL}^{\bigcirc}_{\mathit{future}}$)." (Section 2.1, p. 2). The source gives no further definition; the page reads "in a similar fashion as rigid role names" as the condition above, read with the models of TEL◯ knowledge bases, and adds that both sets of concept names are infinite.
+The source's claims beyond the statement above. The source remarks that a definition analogous to that of rigid role names gives rigid concept names, and that in $\mathcal{TEL}^{\bigcirc}$ and $\mathcal{TEL}^{\bigcirc}_{\mathit{lin}}$, but not in $\mathcal{TEL}^{\bigcirc}_{\mathit{future}}$, the concept inclusions $A \sqsubseteq \bigcirc A$ and $A \sqsubseteq \bigcirc^{-1} A$ can simulate them (Section 2.1, p. 2). The source gives no further definition; the page reads the analogy with rigid role names as the condition above, read with the models of TEL◯ knowledge bases, and adds that both sets of concept names are infinite.
 
 ## Depends on
 

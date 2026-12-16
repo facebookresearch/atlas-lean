@@ -16,7 +16,7 @@ for all $A, B \in \mathsf{N_C}$, $r \in \mathsf{N_R}$ and $n, i \in \mathbb Z$.
 
 ## Remarks
 
-The source states: "An *interpretation* $\mathfrak J$ is a structure $(\Delta^{\mathfrak J}, (\mathcal I_i)_{i\in\mathbb Z})$ where each $\mathcal I_i=(\Delta^{\mathfrak J},\cdot^{\mathcal I_i})$ is a classical DL interpretation with domain $\Delta^{\mathfrak J}$: for every $a\in\mathsf{N_I}$, $a^{\mathcal I_i}=a$ (*standard name assumption*, assuming that $\mathsf{N_I}\subseteq\Delta^{\mathfrak J}$), for every $A\in\mathsf{N_C}$, $A^{\mathcal I_i}\subseteq \Delta^{\mathfrak J}$, and for every $r\in\mathsf{N_R}$, $r^{\mathcal I_i}\subseteq \Delta^{\mathfrak J}\times\Delta^{\mathfrak J}$. Moreover, for every $r \in \mathsf{N_R^{rig}}$, $r^{\mathcal I_i}=r^{\mathcal I_0}$ for every $i\in\mathbb Z$." (Section 2.1, paragraph "Semantics", p. 2), and "The interpretation function $\cdot^{\mathcal I_i}$ is often written as $\cdot^{\mathfrak J,i}$ and is extended to interpret complex concepts as expected" (p. 2).
+The source's claims beyond the statement above. The source writes $\cdot^{\mathfrak J,i}$ for $\cdot^{\mathcal I_i}$ and extends it to complex concepts without giving the clauses (Section 2.1, p. 2); the page gives them.
 
 ## Depends on
 

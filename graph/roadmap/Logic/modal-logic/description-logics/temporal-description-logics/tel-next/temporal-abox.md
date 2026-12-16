@@ -1,10 +1,6 @@
 # Temporal ABoxes
 
-With the individual names $\mathsf{N_I}$, concept names $\mathsf{N_C}$ and role names $\mathsf{N_R}$ of [TBoxes of TEL◯](tel-next-tbox.md), a *fact* is an expression $A(a, n)$ or $r(a, b, n)$ with $a, b \in \mathsf{N_I}$, $A \in \mathsf{N_C}$, $r \in \mathsf{N_R}$ and $n \in \mathbb Z$, the *timestamp* of the fact. A *temporal ABox* is a finite set $\mathcal A$ of facts. Its *size* $|\mathcal A|$ is the number of symbols needed to write it down, with integers written in unary.
-
-## Remarks
-
-The source states: "A *fact* is an expression of the form $A(a, n)$ or $r(a, b, n)$, where $a, b \in \mathsf{N_I}$, $A \in \mathsf{N_C}$, $r \in \mathsf{N_R}$, and $n \in \mathbb Z$. A *(temporal) ABox* (data instance) $\mathcal A$ is a finite set of facts." (Section 2.1, p. 2), and "The *size* $|\mathcal T|$ of $\mathcal T$ (resp. $|\mathcal A|$ of $\mathcal A$) is the number of symbols needed to write it down, with integers encoded in *unary*." (p. 2). Its introduction says: "In $\mathcal{TEL}$, the ABox facts are associated with *timestamps*" (Section 1, p. 1).
+Take the sets $\mathsf{N_I}$ of individual names, $\mathsf{N_C}$ of concept names and $\mathsf{N_R}$ of role names fixed for [TBoxes of TEL◯](tel-next-tbox.md). A *fact* is an expression $A(a, n)$ or $r(a, b, n)$ with $a, b \in \mathsf{N_I}$, $A \in \mathsf{N_C}$, $r \in \mathsf{N_R}$ and $n \in \mathbb Z$, the *timestamp* of the fact. A *temporal ABox* is a finite set $\mathcal A$ of facts. Its *size* $|\mathcal A|$ is the length, in symbols, of $\mathcal A$ written out with every integer in unary.
 
 ## Depends on
 

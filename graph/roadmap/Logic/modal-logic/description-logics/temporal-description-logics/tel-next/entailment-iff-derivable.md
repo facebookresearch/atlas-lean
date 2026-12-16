@@ -9,7 +9,7 @@ Here $\models$ is [entailment in TEL◯](tel-next-entailment.md) and $\vdash$ is
 
 ## Remarks
 
-The source states: "The next proposition is easily shown using the canonical model of a $\mathcal{TEL}^{\bigcirc}$ KB, defined in a similar way as in the temporal DL-Lite case [4, 5]." (Section 2.1, p. 2). It proves the proposition in Appendix B (pp. 10–11).
+The source's claims beyond the statement above. The source says that the proposition follows easily from the canonical model of a TEL◯ knowledge base, which it constructs like the canonical model for temporal DL-Lite in its references [4, 5] (Section 2.1, p. 2). It proves the proposition in Appendix B (pp. 10–11).
 
 ## Depends on
 
