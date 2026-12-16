@@ -24,7 +24,9 @@ None.
 
 ## Remarks
 
-"We tacitly suppose that each Minsky machine $\mathcal{M}$ is encoded by a natural number $\ulcorner \mathcal{M} \urcorner$ in an injective and computable way. We also fix the following encoding of pairs of natural numbers, bijective and computable" (Section 4.2, p. 19), and "Let $W_u$, where $u$ is a natural number, be “the $u$-th r.e. set.” Formally, if $u = \ulcorner \mathcal{M} \urcorner$ for some $\mathcal{M}$, then $W_u$ is the domain of the function computed by $\mathcal{M}$, that is, $W_{\ulcorner \mathcal{M} \urcorner} = D_{\mathcal{M}}$; if $u$ does not encode any Minsky machine, let $W_u = \varnothing$." (p. 20).
+The source leaves the coding of machines unspecified and supposes, tacitly, that it is injective and computable (Section 4.2, p. 19); the page states that assumption.
+
+The source's claims beyond the statement above. The source takes the pairing above to be a computable bijection (Section 4.2, p. 19), and it describes $W_u$ informally as the $u$-th recursively enumerable set (p. 20).
 
 ## Sources
 

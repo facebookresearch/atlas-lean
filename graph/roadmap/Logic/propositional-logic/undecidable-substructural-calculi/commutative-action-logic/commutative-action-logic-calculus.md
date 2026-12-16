@@ -20,7 +20,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. "This logic can be axiomatized, in the presence of Cut, by the following two axioms and an inductive rule for iteration … and the same rules for other connectives, as in $\mathbf{CommACT}_\omega$. This axiomatization of Kleene star exactly corresponds to its definition as $a^* = \min_\preceq \{ b \mid \mathbf{1} \preceq b \mbox{ and } a \cdot b \preceq b \}$." (Section 2.1, p. 5), and "This calculus for $\mathbf{CommACT}$, however, does not enjoy cut elimination, and there is no known cut-free formulation of $\mathbf{CommACT}$." (p. 6).
+The source's claims beyond the statement above. The source presents this calculus, which includes $\mathrm{Cut}$, as an axiomatization of the logic of all commutative action lattices, and notes that its axioms and rule for the star match the definition of $a^*$ as the least $b$ with $\mathbf{1} \preceq b$ and $a \cdot b \preceq b$ (Section 2.1, p. 5). It adds that the calculus lacks cut elimination and that no cut-free calculus for $\mathbf{CommACT}$ is known (p. 6).
 
 ## Sources
 

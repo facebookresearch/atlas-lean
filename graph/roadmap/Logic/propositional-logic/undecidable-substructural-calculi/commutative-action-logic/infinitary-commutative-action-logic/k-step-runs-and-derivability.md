@@ -24,7 +24,7 @@ is derivable in [$\mathbf{CommACT}_\omega$](../infinitary-commutative-action-log
 
 ## Remarks
 
-The source's statement reads "Minsky machine $\mathcal{M}$ can perform $k$ steps of execution starting from configuration $\langle p, a,b,c \rangle$ if and only if the sequent $E^k, p, \mathsf{a}^a, \mathsf{b}^b, \mathsf{c}^c \vdash D$." (Lemma 1, p. 11), without a predicate; its proof derives the sequent in $\mathbf{CommACT}_\omega$ for the "only if" part and analyzes "the cut-free derivation of $E^k, p, \mathsf{a}^a, \mathsf{b}^b, \mathsf{c}^c \vdash D$" for the "if" part (pp. 11–16), and the page reads the statement with "is derivable in $\mathbf{CommACT}_\omega$".
+The source's Lemma 1 (p. 11) states this equivalence but leaves out the predicate after the sequent; its proof derives the sequent in $\mathbf{CommACT}_\omega$ for the forward direction and analyzes a cut-free derivation of it for the converse (pp. 11–16), and the page reads the lemma with derivability in $\mathbf{CommACT}_\omega$ as the missing predicate.
 
 ## Sources
 

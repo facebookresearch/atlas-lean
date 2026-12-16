@@ -21,7 +21,9 @@ The page assumes the coding of sequents, a bijection with $\mathbb{N}$ computabl
 
 ## Remarks
 
-"By Theorem 4, derivability of a sequent is reduced to derivability of all its $n$-th approximations. … The “$\forall n$” quantifier yields $\Pi_1^0$." (proof of Theorem 5, p. 8). The source fixes no coding of sequents; the page adds the assumption above.
+The source fixes no coding of sequents; the page adds the assumption above.
+
+The source's claims beyond the statement above. The proof of Theorem 5 uses Theorem 4 to reduce the derivability of a sequent to that of all of its $n$-th approximations, each of which is decidable, and obtains the class $\Pi^0_1$ from the universal quantifier over $n$ (p. 8).
 
 ## Sources
 

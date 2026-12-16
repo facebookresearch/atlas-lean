@@ -22,7 +22,7 @@ is derivable in [$\mathbf{CommACT}_\omega$](../infinitary-commutative-action-log
 
 ## Remarks
 
-The source's claims beyond the statement above. Theorem 6 (p. 11) continues "Therefore, $\mathbf{CommACT}_\omega$ is $\Pi_1^0$-hard." Its proof from Lemma 1 reads "Then $E^*, q_S, \mathsf{a}^x \vdash D$ is derivable from $\big(E^n, q_S, \mathsf{a}^x \vdash D\big)_{n=0}^\infty$ by $*L$, and the opposite implication is by cut with $E^n \vdash E^*$. Thus, derivability of $(*)$ is equivalent to the fact that $\mathcal{M}$ can perform arbitrarily many steps starting from $\langle q_S, x, 0, 0 \rangle$. Since $\mathcal{M}$ is deterministic, this is equivalent to infinite run." (p. 11).
+The source's claims beyond the statement above. Theorem 6 (p. 11) concludes that $\mathbf{CommACT}_\omega$ is $\Pi^0_1$-hard. Its proof from Lemma 1 obtains $E^*, q_S, \mathsf{a}^x \vdash D$ from the sequents $E^n, q_S, \mathsf{a}^x \vdash D$, $n \geq 0$, by ${*}L$, while cut with $E^n \vdash E^*$ gives each of these sequents back from it; so $(*)$ is derivable exactly when $\mathcal{M}$ can make any finite number of steps from $\langle q_S, x, 0, 0 \rangle$, which for a deterministic machine means that it runs forever (p. 11).
 
 ## Sources
 

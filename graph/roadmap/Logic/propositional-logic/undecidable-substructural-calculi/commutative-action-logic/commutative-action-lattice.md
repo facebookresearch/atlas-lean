@@ -28,7 +28,9 @@ None.
 
 ## Remarks
 
-The source writes the second residual $c / b$ as a mirrored $\multimap$. It introduces commutativity through Pratt's definition: "“A *commutative* action algebra is an action algebra satisfying $ab=ba$. …”" (Section 1, pp. 2–3, quoting V. Pratt, "Action logic and pure induction", JELIA 1990, LNAI 478, 1991), and writes "Commutative versions of $\mathbf{ACT}$ and $\mathbf{ACT}_\omega$ are denoted by $\mathbf{CommACT}$ and $\mathbf{CommACT}_\omega$ respectively" (p. 3).
+The source writes the second residual $c / b$ as a mirrored $\multimap$.
+
+The source's claims beyond the statement above. The source takes commutativity from Pratt's notion of a commutative action algebra, an action algebra whose product satisfies $ab = ba$ (Section 1, pp. 2–3, citing V. Pratt, *Action logic and pure induction*, JELIA 1990, LNAI 478, 1991), and it writes $\mathbf{CommACT}$ and $\mathbf{CommACT}_\omega$ for the commutative counterparts of $\mathbf{ACT}$ and $\mathbf{ACT}_\omega$ (p. 3).
 
 ## Sources
 

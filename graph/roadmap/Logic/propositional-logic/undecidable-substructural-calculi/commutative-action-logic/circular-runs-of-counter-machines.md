@@ -14,7 +14,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. A machine runs circularly when "its execution visits one configuration $\langle p,a,b,c \rangle$ twice (and, due to determinism, infinitely many times, since the sequence of configurations becomes periodic)" (Section 4.1, Definition, p. 18).
+The source's claims beyond the statement above. As the machine is deterministic, a run that visits a configuration twice is periodic from then on and so visits it infinitely often (Section 4.1, Definition, p. 18).
 
 ## Sources
 

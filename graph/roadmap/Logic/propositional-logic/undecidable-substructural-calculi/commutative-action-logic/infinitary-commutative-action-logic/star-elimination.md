@@ -17,7 +17,7 @@ A sequent is derivable in $\mathbf{CommACT}_\omega$ exactly when all its approxi
 
 ## Remarks
 
-The source's claims beyond the statement above. "The *-elimination theorem, resembling Palka's [18] Theorem 5.1, is now formulated as follows" (Section 2.2, p. 6), where [18] is E. Palka, "An infinitary sequent system for the equational theory of *-continuous action lattices", *Fundamenta Informaticae* 78(2):295–309, 2007. The "if" part is proved by induction on the rank of the sequent, the sequence $(c_0, c_1, \ldots)$ in which $c_i$ counts the subformulas of complexity $i$, ordered anti-lexicographically (pp. 6–7).
+The source's claims beyond the statement above. The source presents the theorem as an analogue of Theorem 5.1 of Palka [18] (Section 2.2, p. 6), where [18] is E. Palka, *An infinitary sequent system for the equational theory of ∗-continuous action lattices*, Fundamenta Informaticae 78(2):295–309, 2007. The direction from the approximations to the sequent is proved by induction on the rank of the sequent, the sequence $(c_0, c_1, \ldots)$ in which $c_i$ counts the subformulas of complexity $i$, ordered anti-lexicographically (pp. 6–7).
 
 ## Sources
 

@@ -18,7 +18,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. "This axiomatization of Kleene star exactly corresponds to its definition as $a^* = \min_\preceq \{ b \mid \mathbf{1} \preceq b \mbox{ and } a \cdot b \preceq b \}$. Thus, soundness and completeness are established by a standard Lindenbaum – Tarski argument" (Section 2.1, p. 5).
+The source's claims beyond the statement above. As the axioms and rule of the calculus for the star match the definition of $a^*$ as the least $b$ with $\mathbf{1} \preceq b$ and $a \cdot b \preceq b$, the source obtains soundness and completeness by the usual Lindenbaum–Tarski argument (Section 2.1, p. 5).
 
 ## Sources
 
