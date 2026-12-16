@@ -1,6 +1,6 @@
 # The two-variable fragment of intuitionistic predicate logic is undecidable
 
-The [two-variable fragment](two-variable-fragment-qint-2.md) $\mathbf{QInt}(2)$ of [$\mathbf{QInt}$](../quantified-intuitionistic-logic-qint.md), without constants, function symbols or equality, is undecidable: the predicate "$n$ codes a formula in $\mathbf{QInt}(2)$" on $\mathbb{N}$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+The [two-variable fragment](two-variable-fragment-qint-2.md) $\mathbf{QInt}(2)$ of [$\mathbf{QInt}$](../quantified-intuitionistic-logic-qint.md), without constants, function symbols or equality, is undecidable: the predicate on $\mathbb{N}$ that holds of $n$ exactly when $n$ codes a formula in $\mathbf{QInt}(2)$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The page assumes that the formulas of the language of $\mathbf{QInt}$ are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula.
 
