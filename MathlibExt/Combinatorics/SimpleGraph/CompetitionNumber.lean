@@ -40,8 +40,8 @@ Source: S.-R. Kim, J. Y. Lee, B. Park and Y. Sano, [*The competition number of a
   symm := ⟨fun _ _ ⟨ne, z, a, b⟩ => ⟨ne.symm, z, b, a⟩⟩
   loopless := ⟨fun _ h => h.1 rfl⟩
 
-/-- **Add exactly the specified isolated vertices.** Left labels retain the graph's
-adjacencies; no edge is incident to a new right label.
+/-- **Add $k$ isolated vertices.** The graph on the original vertices and $k$ new ones, in which the
+original vertices keep their adjacencies in $G$ and the new vertices are isolated.
 
 Source: Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1), definition of the competition number. -/
 @[expose] public def padded (G : SimpleGraph V) (k : ℕ) : SimpleGraph (V ⊕ Fin k) := G.map Sum.inl
@@ -368,9 +368,8 @@ public theorem check_iff [Fintype V] [DecidableEq V] [DecidableRel G.Adj] {k : �
     V ⊕ Fin k → ℕ) (p : V ⊕ Fin k → Finset V) : check (G := G) r p = true ↔ Certifies G r p :=
       decide_eq_true_iff
 
-/-- **The edge clique cover number.** The least size of a finite family of finite cliques
-covering every edge (`Covers`); it is $0$ when no such family exists, for instance for a graph
-with infinitely many edges.
+/-- **The edge clique cover number.** The least size of a finite family of finite cliques covering
+every edge (`Covers`); it is $0$ when no such family exists.
 
 Source: cover parameter for the common-prey definition in Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1). -/
 public noncomputable def coverNumber (G : SimpleGraph V) : ℕ := sInf {n | ∃ C : Finset
@@ -499,9 +498,8 @@ public theorem complete_number (V : Type*) [Finite V] [Nontrivial V] : number (�
     · exact Nat.zero_lt_one
   · intro x y; exact ⟨fun xy => ⟨xy.ne, .inr 0, mem_univ _, mem_univ _⟩, fun h => h.1⟩
 
-/-- **Competition number of complete bipartite graphs.** With finite nonempty parts of sizes
-`a,b`, the graph has `ab` edges and `a+b` vertices; the exact number of required extra
-isolates is `ab+2−(a+b)`.
+/-- **Competition number of complete bipartite graphs.** With finite nonempty parts of sizes `a,b`,
+the competition number is `ab+2−(a+b)`.
 
 Source: complete bipartite specialization of Kim, Lee, Park and Sano, [Proposition 1, p. 3](https://arxiv.org/pdf/1103.1028v2#page=3). -/
 public theorem complete_bipartite_number (A B :
