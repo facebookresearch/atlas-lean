@@ -11,7 +11,7 @@ A domain $U\subseteq\mathbb C^n$ is **Hartogs pseudoconvex** if it admits a cont
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md): the exhaustion is finite valued and continuous.
 - [Compact space](../../../../../Topology/topological-spaces/compact-space.md): compactness of the closures of sublevel sets.
 - [Closure of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): closure in the ambient space.
-- [Subharmonic functions on the plane](../../../../potential-theory/subharmonic-functions/is-subharmonic.md): the circle submean condition is used on each line only on discs compactly contained in the slice; continuity ensures integrability.
+- [Is Continuous Subharmonic On](../../../../potential-theory/subharmonic-functions/is-continuous-subharmonic-on.md): test continuous restrictions on discs compactly contained in the slice.
 
 ## Related topics
 

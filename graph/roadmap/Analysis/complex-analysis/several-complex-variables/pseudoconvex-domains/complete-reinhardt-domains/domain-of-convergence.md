@@ -14,4 +14,4 @@ Its **domain of convergence** is the interior of $W$ in $\mathbb C^n$, not neces
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §1.2, pp. 19–20 (multi-indices, monomials and absolute convergence) and p. 23 (definition following Proposition 1.2.3).
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), version 4.5 (December 9, 2026), §1.2, pp. 18–19 (multi-indices, monomials and absolute convergence) and p. 23 (definition following Proposition 1.2.3).
