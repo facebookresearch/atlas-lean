@@ -235,7 +235,17 @@ open CorrelationCriterion in
 /-- **Extremality criterion for a finite complex correlation matrix.** Let the columns $v_i$
 of $V$ be unit vectors spanning $\mathbb C^r$. Their Gram matrix is an extreme point of the
 complex correlation matrices if and only if the matrices $v_i v_i^*$ span the Hermitian
-$r$-by-$r$ matrices over $\mathbb R$. -/
+$r$-by-$r$ matrices over $\mathbb R$.
+
+Source: C.-K. Li and B.-S. Tam, *A note on extreme correlation matrices*, SIAM J. Matrix Anal.
+Appl. 15 (1994), no. 3, 903–908, Theorem 1(b), p. 904, the case $Q=I_r$ and $X=V^*$
+(not read; unverified).
+
+Source: J. Kiukas and J.-P. Pellonpää, *A note on infinite extreme correlation matrices*,
+Linear Algebra Appl. 428 (2008), nos. 11–12, 2501–2508,
+[DOI](https://doi.org/10.1016/j.laa.2007.12.001), read in
+[arXiv:math/0612537v1](https://arxiv.org/pdf/math/0612537v1), p. 1, which attributes the
+finite characterization to Li and Tam. -/
 public theorem Matrix.gram_mem_extremePoints_complexCorrelationSet_iff {r n : ℕ}
     (V : Matrix (Fin r) (Fin n) ℂ) (hspan : Submodule.span ℂ (Set.range V.col) = ⊤)
     (hunit : ∀ i, (Vᴴ * V) i i = 1) :
