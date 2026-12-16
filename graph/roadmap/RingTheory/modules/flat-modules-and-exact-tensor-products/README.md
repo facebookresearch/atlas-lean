@@ -22,6 +22,8 @@
 - [Kernels of surjections between flat modules](kernel-of-surjective.md)
 - [Ideal criterion for flatness of a module over a commutative ring](flatness-ideal-criterion.md)
 - [Tensoring with a flat module preserves exactness](tensor-with-a-flat-module-preserves-exactness.md)
+- [Tensor product with a product and finite generation](tensor-with-a-product-and-finite-generation.md)
+- [Tensor product with a product and finite presentation](tensor-with-a-product-and-finite-presentation.md)
 
 ## Relations and finite free factorizations
 
@@ -33,5 +35,3 @@ The equational criterion tests flatness by triviality of finite linear relations
 - [Factoring through a finite free module while killing a prescribed image](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Flat/EquationalCriterion.lean#L255 "Module.Flat.exists_factorization_of_comp_eq_zero_of_free")
 - [Maps from finitely presented modules to flat modules factor through finite free modules](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Flat/EquationalCriterion.lean#L269 "Module.Flat.exists_factorization_of_finitePresentation")
 - [A finitely presented flat module is projective](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Flat/EquationalCriterion.lean#L286 "Module.Flat.projective_of_finitePresentation")
-- [Tensor product with a product and finite generation](tensor-with-a-product-and-finite-generation.md)
-- [Tensor product with a product and finite presentation](tensor-with-a-product-and-finite-presentation.md)
