@@ -22,10 +22,14 @@ import Mathlib.MeasureTheory.Function.JacobianOneDim
 /-!
 # Posterior mean and local shrinkage in PRS-CS
 
-The Gaussian posterior mean factors through the marginal scores even when the design matrix
-has deficient rank. For an identity LD matrix each coordinate depends only on its own score.
-Integrating the gamma rate out of the local-scale prior and transforming the result gives
-the three-parameter beta distribution of the shrinkage factor.
+When the columns of `Z` are standardized to have squared norm `N`, as in Ge et al., the score
+`Zᵀy / N` gives the marginal least-squares estimates: each coefficient comes from regressing `y`
+on one column. The posterior-mean identity holds for arbitrary `Z`, even when it is rank deficient.
+For an identity LD matrix, each posterior mean depends only on its own score.
+
+`tpbMeasure a b φ` is defined for arbitrary real parameters. When `a, b, φ > 0`, it is the
+probability law of the shrinkage factor, obtained by integrating out the gamma rate and applying
+the shrinkage map to the local scale.
 
 ## References
 
