@@ -40,9 +40,14 @@ example (n : ℤ) :
     (dg_category_negative_trace k C M).complex.d n (n + 1) = differential (mixedTrace M) 0 n :=
   CochainComplex.of_d _ _ n
 
-/-- The product differential squares to zero. -/
+/-- The product differential squares to zero, read off from the differential of the complex. -/
 example (n : ℤ) :
-    differential (mixedTrace M) 0 n ≫ differential (mixedTrace M) 0 (n + 1) = 0 :=
-  MathlibExt.Algebra.Homology.DGCategoryNegativeTrace.differential_comp_differential M n
+    differential (mixedTrace M) 0 n ≫ differential (mixedTrace M) 0 (n + 1) = 0 := by
+  have h₁ : (dg_category_negative_trace k C M).complex.d n (n + 1) =
+      differential (mixedTrace M) 0 n := CochainComplex.of_d _ _ n
+  have h₂ : (dg_category_negative_trace k C M).complex.d (n + 1) (n + 1 + 1) =
+      differential (mixedTrace M) 0 (n + 1) := CochainComplex.of_d _ _ (n + 1)
+  rw [← h₁, ← h₂]
+  exact (dg_category_negative_trace k C M).complex.d_comp_d _ _ _
 
 end MathlibExtTest.Algebra.Homology.DGCategoryNegativeTrace
