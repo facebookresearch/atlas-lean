@@ -17,9 +17,12 @@ import MathlibExt.InformationTheory.EntropyReduction
 /-!
 # Relative k-mer compositional diversity of a sequence
 
-The empirical window law is the image of the uniform law on starting positions.
-Its entropy is bounded by the base-two logarithm of the smaller of the number of starting
-positions and the number of possible words. When there are no more positions than words,
+Following Derr et al. (2012), we define `Hₖ` as the Shannon entropy of the empirical `k`-mer
+distribution and `Cₖ` as its ratio to the maximum for the same alphabet and sequence length.
+At `k = 1`, `H₁` equals the base-composition entropy; `C₁` is its normalized value.
+
+Here we prove that `Hₖ` is at most the base-two logarithm of the smaller of the number of
+window positions and the number of possible words. When there are no more positions than words,
 a prefix of a periodic de Bruijn sequence attains the bound.
 
 ## References
