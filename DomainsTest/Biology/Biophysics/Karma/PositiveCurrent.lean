@@ -28,6 +28,15 @@ example (M : ℕ) (n : ℝ) : fastField M (1 / 2) n 0 ≠ 0 ∧ fastField M (1 /
   rw [h0, h4]
   norm_num
 
+-- The radicand of the non-hyperbolic voltages is nonnegative for the current `1/10`, below `4/9`,
+-- and negative for the current `1`, between `4/9` and `4`.
+example : 0 ≤ (4 + 3 * (1 / 10 : ℝ)) ^ 2 - 64 * (1 / 10) :=
+  (nonhyperbolic_discriminant_nonneg_iff _).2 (Or.inl (by norm_num))
+
+example : ¬ 0 ≤ (4 + 3 * (1 : ℝ)) ^ 2 - 64 * 1 := by
+  rw [nonhyperbolic_discriminant_nonneg_iff]
+  norm_num
+
 -- At zero current the non-hyperbolic voltages are `0` and `2`, the zero-current fold.
 example : lowerFoldVoltage 0 = 0 ∧ upperFoldVoltage 0 = 2 := by
   have h : √((4 + 3 * (0 : ℝ)) ^ 2 - 64 * 0) = 4 := by

@@ -188,31 +188,41 @@ public theorem deriv_fastField_of_eq_zero {M : ℕ} {I n E : ℝ} (hE : 0 < E) (
   · field_simp
     ring
 
-/-- **The non-hyperbolic points** (3.13): when `(4 + 3 I)² - 64 I ≥ 0`, which holds exactly when
-`I ≤ 4/9` or `I ≥ 4`, the quadratic factors as `2 (E - E₋(I)) (E - E₊(I))`, with `E₋(I) ≤ E₊(I)`.
+/-- **The radicand of the non-hyperbolic voltages**: for every real `I`,
+`(4 + 3 I)² - 64 I ≥ 0` exactly when `I ≤ 4/9` or `I ≥ 4`. The left side is the expression under
+the square root in (3.13).
+
+Source: derived here, for the voltages (3.13) of M. E. Gonzalez Herrero, C. Kuehn and K.
+Tsaneva-Atanasova, "Reduced Models of Cardiomyocytes Excitability: Comparing Karma and
+FitzHugh–Nagumo", Bulletin of Mathematical Biology 83 (2021) 88,
+https://doi.org/10.1007/s11538-021-00898-0. -/
+public theorem nonhyperbolic_discriminant_nonneg_iff (I : ℝ) :
+    0 ≤ (4 + 3 * I) ^ 2 - 64 * I ↔ I ≤ 4 / 9 ∨ 4 ≤ I := by
+  have hd : (4 + 3 * I) ^ 2 - 64 * I = (9 * I - 4) * (I - 4) := by ring
+  rw [hd]
+  constructor
+  · intro h
+    by_contra hc
+    push Not at hc
+    nlinarith [hc.1, hc.2]
+  · rintro (h | h) <;> nlinarith
+
+/-- **The non-hyperbolic points** (3.13): when `(4 + 3 I)² - 64 I ≥ 0`, the quadratic factors as
+`2 (E - E₋(I)) (E - E₊(I))`, with `E₋(I) ≤ E₊(I)`.
 
 Source: M. E. Gonzalez Herrero, C. Kuehn and K. Tsaneva-Atanasova, "Reduced Models of Cardiomyocytes
 Excitability: Comparing Karma and FitzHugh–Nagumo", Bulletin of Mathematical Biology 83 (2021) 88,
 Theorem 6, equation (3.13), https://doi.org/10.1007/s11538-021-00898-0. -/
 public theorem nonhyperbolicQuadratic_eq {I : ℝ} (hI : 0 ≤ (4 + 3 * I) ^ 2 - 64 * I) (E : ℝ) :
     nonhyperbolicQuadratic I E = 2 * (E - lowerFoldVoltage I) * (E - upperFoldVoltage I) ∧
-      lowerFoldVoltage I ≤ upperFoldVoltage I ∧
-      (0 ≤ (4 + 3 * I) ^ 2 - 64 * I ↔ I ≤ 4 / 9 ∨ 4 ≤ I) := by
+      lowerFoldVoltage I ≤ upperFoldVoltage I := by
   have hs := Real.sq_sqrt hI
   have hpos := Real.sqrt_nonneg ((4 + 3 * I) ^ 2 - 64 * I)
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_⟩
   · unfold nonhyperbolicQuadratic lowerFoldVoltage upperFoldVoltage
     linear_combination (1 / 8) * hs
   · unfold lowerFoldVoltage upperFoldVoltage
     linarith
-  · have hd : (4 + 3 * I) ^ 2 - 64 * I = (9 * I - 4) * (I - 4) := by ring
-    rw [hd]
-    constructor
-    · intro h
-      by_contra hc
-      push Not at hc
-      nlinarith [hc.1, hc.2]
-    · rintro (h | h) <;> nlinarith
 
 /-- **Sign of the layer Jacobian on the critical manifold for `I ≤ 4/9`**: at a point
 `0 < E < 4` of the critical manifold, the voltage derivative of the fast field is positive (a
@@ -228,8 +238,9 @@ public theorem deriv_fastField_signs {M : ℕ} {I n E : ℝ} (hI : I ≤ 4 / 9) 
     (0 < deriv (fastField M I n) E ↔ lowerFoldVoltage I < E ∧ E < upperFoldVoltage I) ∧
       (deriv (fastField M I n) E = 0 ↔ E = lowerFoldVoltage I ∨ E = upperFoldVoltage I) ∧
       (deriv (fastField M I n) E < 0 ↔ E < lowerFoldVoltage I ∨ upperFoldVoltage I < E) := by
-  have hdisc : 0 ≤ (4 + 3 * I) ^ 2 - 64 * I := by nlinarith
-  obtain ⟨hq, hle, -⟩ := nonhyperbolicQuadratic_eq hdisc E
+  have hdisc : 0 ≤ (4 + 3 * I) ^ 2 - 64 * I :=
+    (nonhyperbolic_discriminant_nonneg_iff I).2 (Or.inl hI)
+  obtain ⟨hq, hle⟩ := nonhyperbolicQuadratic_eq hdisc E
   have hD : 0 < E * (4 - E) := mul_pos hE (by linarith)
   rw [(deriv_fastField_of_eq_zero hE h4 h).2, hq]
   set l := lowerFoldVoltage I
