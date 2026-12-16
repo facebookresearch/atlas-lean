@@ -59,4 +59,32 @@ example (m n : ℕ) (d : Fin m → ℕ) (μ : ℝ)
     genomicResponse m n d μ (fun _ _ _ => 0) z i = μ + z.2 i := by
   simp [genomicResponse]
 
+open WantedExt.Biology.BayesABPriorsWanted
+
+-- A scalar segment with nonintegral degrees of freedom has the scaled Student law.
+example : (segmentPrior 1 (3 / 2) 4 0).map (fun z => z.2 (0 : Fin 1)) =
+    (studentMeasure (3 / 2)).map (fun t => 2 * t) := by
+  obtain ⟨_, _, _, _, _, marg, _, _, _⟩ := bayesA_bayesB_marker_priors 1 (by decide)
+    (fun _ => 1) (fun _ => by decide) (3 / 2) 4 0 (by norm_num) (by norm_num) le_rfl zero_le_one
+  have h₄ : Real.sqrt 4 = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq zero_le_two]
+  simpa only [h₄] using (marg 0 0).1
+
+-- With an interior spike weight, the two variance samplers behave differently at zero.
+example (X : Matrix (Fin 1) (Fin 1) ℝ) (b y : EuclideanSpace ℝ (Fin 1)) :
+    gibbsVarianceStep 1 1 2 1 (1 / 2) X b y 1 0 = Measure.dirac 0 ∧
+    0 < collapsedMHStep 1 1 2 1 (1 / 2) X b y 1 0 {v | v ≠ 0} := by
+  obtain ⟨_, _, _, _, _, _, _, _, update⟩ := bayesA_bayesB_marker_priors 1 (by decide)
+    (fun _ => 1) (fun _ => by decide) 2 1 (1 / 2) (by norm_num) zero_lt_one (by norm_num)
+    (by norm_num)
+  obtain ⟨_, _, _, _, _, _, _, _, gibbs, _, _, _, leave, _⟩ :=
+    update 0 1 (by decide) X b y 1 zero_lt_one
+  exact ⟨gibbs (by norm_num), leave (by norm_num)⟩
+
+-- At the pure spike endpoint, the event of zero effects has probability one.
+example : segmentPrior 2 1 1 1 {z | z.2 = 0} = 1 := by
+  obtain ⟨_, _, _, _, _, _, _, spike, _⟩ := bayesA_bayesB_marker_priors 1 (by decide)
+    (fun _ => 2) (fun _ => by decide) 1 1 1 zero_lt_one zero_lt_one zero_le_one le_rfl
+  simpa using (spike 0).1
+
 end DomainsTest.Biology.StatisticalGenetics.BayesABPriors
