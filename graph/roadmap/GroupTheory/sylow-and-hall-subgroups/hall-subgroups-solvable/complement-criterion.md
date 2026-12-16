@@ -15,10 +15,16 @@ A finite group $G$ is solvable if and only if, for each prime $p$ dividing $|G|$
 - [Burnside's $p^a q^b$ theorem](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/burnside-paqb.md)
 - [Sylow p-subgroups are conjugate](../sylow-theorems/sylow-subgroups-are-conjugate.md)
 - [A group that embeds in a solvable group is solvable](../../soluble-finite-groups/derived-series-and-solvability/a-group-embedding-in-a-solvable-group-is-solvable.md)
+- [Minimal normal subgroups of finite solvable groups are elementary abelian](../../soluble-finite-groups/derived-series-and-solvability/minimal-normal-subgroups-of-finite-solvable-groups-are-elementary-abelian.md)
+- [An extension of solvable groups is solvable](../../soluble-finite-groups/derived-series-and-solvability/an-extension-of-solvable-groups-is-solvable.md)
 
 ## Expansion
 
-Attach the coprime-index intersection and normal-subgroup reductions in the proof of Craven’s Theorem 2.10.
+- Prove that if $H$ is a Hall $p'$-subgroup and $K$ a Hall $q'$-subgroup of a finite group $G$ with $q\ne p$, then $H\cap K$ is a Hall $q'$-subgroup of $H$ (Craven, proof of Theorem 2.10, p. 29).
+- Prove that if $H$ is a Hall $p'$-subgroup and $K$ a Hall $q'$-subgroup of a finite group $G$ with $q\ne p$, then $G=HK=\{hk:h\in H,\ k\in K\}$ (used without proof in Craven, proof of Theorem 2.10, p. 29).
+- Prove that if $M$ is a [subgroup](../../group-basics/subgroup.md) of $r$-power order in a finite group $G$ and $K\le G$ contains a Sylow $r$-subgroup of $G$, then $M$ lies in some conjugate of $K$ (Craven, proof of Theorem 2.10, p. 29).
+- Prove that if $G=HK$ for [subgroups](../../group-basics/subgroup.md) $H,K$ and $M\le K$ is normalized by $H$, then every conjugate of $M$ in $G$ lies in $K$ (Craven, proof of Theorem 2.10, p. 29).
+- Prove that if $L$ is a Hall $\pi$-subgroup of a finite group $G$ and $N$ is a normal subgroup of $G$, then $LN/N$ is a Hall $\pi$-subgroup of $G/N$ (used without proof in Craven, proof of Theorem 2.10, p. 29).
 
 ## Sources
 
