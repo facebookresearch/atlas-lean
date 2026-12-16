@@ -37,6 +37,7 @@ for every round $t$ and every arm $i$ (Section 7, footnote 3, p. 65). The source
 - [Oblivious adversarial bandits](../oblivious-adversarial-bandits.md)
 - [Action law of a policy on a reward table](action-law.md)
 - [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 
 ## Proof depends on
 
