@@ -20,7 +20,6 @@ People start with [CONTRIBUTING.md](../CONTRIBUTING.md); agents start with
 - [Maintaining the graph](graph/maintaining.md): the declarations sync, held
   and duplicate rows, Mathlib-credited pages and graph-sync batches.
 - [Cards](graph/cards.md): the graph's reading level.
-- [The Mathlib layer](graph/mathlib-layer.md).
 
 ## Infrastructure
 
