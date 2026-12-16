@@ -18,10 +18,11 @@ In the symmetric group $S_6$, let $T$ be the class of transpositions and $U$ the
 - [The alternating group of a finite set with at least two elements has index two in the symmetric group](../../../permutation-groups/symmetric-groups/order-of-alternating-group.md), to rule out $A_6$ as the kernel when the image has more than two elements
 - [The action on opposite icosahedral pairs gives an outer automorphism](outer-automorphism-from-icosahedral-pairs.md)
 - [Transposition images in the six-object actions](transposition-images-in-the-six-object-actions.md)
+- [Automorphism group](../../inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
 
 ## Expansion
 
-- Prove that every [automorphism](../../inner-automorphisms-and-characteristic-subgroups/automorphism-group.md) of $S_6$ maps $T$ onto $T$ or onto $U$ (McCammond, 2014, Lemma 2).
+- Prove that every [automorphism](../../inner-automorphisms-and-characteristic-subgroups/automorphism-group.md) of $S_6$ maps $T$ onto $T$ or onto $U$ (not covered in Cameron, 2013, §2.2.6).
 
 ## Sources
 
