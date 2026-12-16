@@ -37,56 +37,18 @@ private theorem S_diag_aux
     ∏ j ∈ Finset.range n, (Polynomial.X - Polynomial.C ((j : K) * RCLike.ofReal a)) with hP
   set Q : ℕ → Polynomial K := fun k =>
     ∏ j ∈ Finset.range k,
-      ((Polynomial.X - Polynomial.C (RCLike.ofReal c)) - Polynomial.C ((j : K) * RCLike.ofReal b))
+      (Polynomial.X - Polynomial.C (RCLike.ofReal c + (j : K) * RCLike.ofReal b))
     with hQ
-  have hPmonic : P.Monic := by
-    rw [hP]
-    apply Polynomial.monic_prod_of_monic
-    intro i _
-    exact Polynomial.monic_X_sub_C _
-  have hQmonic : ∀ k, (Q k).Monic := by
-    intro k
-    rw [hQ]
-    apply Polynomial.monic_prod_of_monic
-    intro i _
-    have heq : ((Polynomial.X - Polynomial.C (RCLike.ofReal c : K)) -
-        Polynomial.C ((i : K) * RCLike.ofReal b) : Polynomial K)
-      = Polynomial.X - Polynomial.C ((RCLike.ofReal c : K) + (i : K) * RCLike.ofReal b) := by
-      simp only [map_add]
-      ring
-    rw [heq]
-    exact Polynomial.monic_X_sub_C _
+  have hPmonic : P.Monic :=
+    Polynomial.monic_prod_X_sub_C (fun j : ℕ => (j : K) * RCLike.ofReal a) (Finset.range n)
+  have hQmonic : ∀ k, (Q k).Monic := fun k =>
+    Polynomial.monic_prod_X_sub_C (fun j : ℕ => RCLike.ofReal c + (j : K) * RCLike.ofReal b)
+      (Finset.range k)
   have hPdeg : P.natDegree = n := by
-    rw [hP, Polynomial.natDegree_prod_of_monic _ _ (fun i _ => Polynomial.monic_X_sub_C _)]
-    have h1 : ∀ i ∈ Finset.range n,
-        ((Polynomial.X - Polynomial.C ((i : K) * RCLike.ofReal a) : Polynomial K)).natDegree = 1 :=
-      fun i _ => Polynomial.natDegree_X_sub_C _
-    rw [Finset.sum_congr rfl h1]
-    simp
+    rw [hP, Polynomial.natDegree_finsetProd_X_sub_C_eq_card, Finset.card_range]
   have hQdeg : ∀ k, (Q k).natDegree = k := by
     intro k
-    rw [hQ, Polynomial.natDegree_prod_of_monic]
-    · have h1 : ∀ i ∈ Finset.range k,
-        (((Polynomial.X - Polynomial.C (RCLike.ofReal c : K)) -
-          Polynomial.C ((i : K) * RCLike.ofReal b) : Polynomial K)).natDegree = 1 := by
-        intro i _
-        have heq : ((Polynomial.X - Polynomial.C (RCLike.ofReal c : K)) -
-            Polynomial.C ((i : K) * RCLike.ofReal b) : Polynomial K)
-          = Polynomial.X - Polynomial.C ((RCLike.ofReal c : K) + (i : K) * RCLike.ofReal b) := by
-          simp only [map_add]
-          ring
-        rw [heq]
-        exact Polynomial.natDegree_X_sub_C _
-      rw [Finset.sum_congr rfl h1]
-      simp
-    · intro i _
-      have heq : ((Polynomial.X - Polynomial.C (RCLike.ofReal c : K)) -
-          Polynomial.C ((i : K) * RCLike.ofReal b) : Polynomial K)
-        = Polynomial.X - Polynomial.C ((RCLike.ofReal c : K) + (i : K) * RCLike.ofReal b) := by
-        simp only [map_add]
-        ring
-      rw [heq]
-      exact Polynomial.monic_X_sub_C _
+    rw [hQ, Polynomial.natDegree_finsetProd_X_sub_C_eq_card, Finset.card_range]
   have hPeval : ∀ y : K, P.eval y = ∏ j ∈ Finset.range n, (y - (j : K) * RCLike.ofReal a) := by
     intro y
     rw [hP, Polynomial.eval_prod]
@@ -99,7 +61,7 @@ private theorem S_diag_aux
     rw [hQ, Polynomial.eval_prod]
     apply Finset.prod_congr rfl
     intro j _
-    simp [Polynomial.eval_sub]
+    simp [sub_sub]
   have hPoly : P = ∑ k ∈ Finset.range (n + 1), Polynomial.C (S a b c n k) * Q k := by
     apply Polynomial.eq_of_infinite_eval_eq
     have hset : {x | Polynomial.eval x P =

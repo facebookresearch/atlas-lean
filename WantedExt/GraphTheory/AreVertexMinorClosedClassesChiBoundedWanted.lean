@@ -17,7 +17,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GraphTheory.AreVertexMinorClosedClassesChiBoundedWanted
 
-/-! Source record `OPG-36939` (Open Problem Garden: Are vertex minor closed classes
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-36939`), CC BY 4.0 (Open Problem Garden: Are vertex minor closed classes
 chi-bounded?). -/
 
 /-- Single local-complementation step at some vertex `v`: edges incident to `v`

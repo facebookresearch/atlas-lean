@@ -191,29 +191,6 @@ theorem satisfies_disjunction_iff {state : State}
   | cons formula formulas ih =>
       simp [ObservationFormula.disjunction, ih]
 
-/-- States are logically equivalent when they satisfy the same observation
-formulas. -/
-def LogicallyEquivalent (left right : State) : Prop :=
-  ∀ formula, Satisfies lts left formula ↔
-    Satisfies lts right formula
-
-@[refl]
-theorem logicallyEquivalent_refl (state : State) :
-    LogicallyEquivalent (lts := lts) state state :=
-  fun _ => Iff.rfl
-
-theorem LogicallyEquivalent.symm {left right : State}
-    (hequiv : LogicallyEquivalent (lts := lts) left right) :
-    LogicallyEquivalent (lts := lts) right left :=
-  fun formula => (hequiv formula).symm
-
-@[trans]
-theorem LogicallyEquivalent.trans {left middle right : State}
-    (hleft : LogicallyEquivalent (lts := lts) left middle)
-    (hright : LogicallyEquivalent (lts := lts) middle right) :
-    LogicallyEquivalent (lts := lts) left right :=
-  fun formula => (hleft formula).trans (hright formula)
-
 /-- Match a weak step of the left state by a weak step of the right state,
 preserving weak bisimilarity of the continuations. -/
 private theorem match_weakLeft {left right left' : State} {label : Label}
@@ -237,36 +214,6 @@ private theorem match_weakRight {left right right' : State} {label : Label}
   have hsat : _root_.Cslib.LTS.IsBisimulation lts.saturate lts.saturate r := hsim
   obtain ⟨left', hleft', hnext⟩ := hsat.follow_snd hrel hstep
   exact ⟨left', hleft', r, hnext, hsat⟩
-
-/-- Weak bisimilarity preserves every observation formula. -/
-theorem HomWeakBisimilarity.satisfies_iff {left right : State}
-    (hbisim : lts.HomWeakBisimilarity left right)
-    (formula : ObservationFormula Label) :
-    Satisfies lts left formula ↔
-      Satisfies lts right formula := by
-  induction formula generalizing left right with
-  | top => simp
-  | neg body ih =>
-      simp only [satisfies_neg_iff]
-      exact not_congr (ih hbisim)
-  | conj first second ihFirst ihSecond =>
-      simp only [satisfies_conj_iff]
-      exact and_congr (ihFirst hbisim) (ihSecond hbisim)
-  | diamond label body ih =>
-      simp only [satisfies_diamond_iff]
-      constructor
-      · rintro ⟨left', hleft', hsatisfies⟩
-        obtain ⟨right', hright', hnext⟩ := match_weakLeft hbisim hleft'
-        exact ⟨right', hright', (ih hnext).mp hsatisfies⟩
-      · rintro ⟨right', hright', hsatisfies⟩
-        obtain ⟨left', hleft', hnext⟩ := match_weakRight hbisim hright'
-        exact ⟨left', hleft', (ih hnext).mpr hsatisfies⟩
-
-/-- Weakly bisimilar states are logically equivalent. -/
-theorem HomWeakBisimilarity.logicallyEquivalent {left right : State}
-    (hbisim : lts.HomWeakBisimilarity left right) :
-    LogicallyEquivalent (lts := lts) left right :=
-  HomWeakBisimilarity.satisfies_iff hbisim
 
 /-- The finite-depth weak behavioral approximant. At depth zero every pair is
 equivalent; at successor depth, weak transitions must be mutually matched by
@@ -389,6 +336,44 @@ theorem WeakApproximation.satisfies_iff {depth : Nat} {left right : State}
           · rintro ⟨right', hright', hsatisfies⟩
             obtain ⟨left', hleft', hnext⟩ := happrox.2 hright'
             exact ⟨left', hleft', (ih hnext hbody).mpr hsatisfies⟩
+
+/-- States are logically equivalent when they satisfy the same observation
+formulas. -/
+def LogicallyEquivalent (left right : State) : Prop :=
+  ∀ formula, Satisfies lts left formula ↔
+    Satisfies lts right formula
+
+@[refl]
+theorem logicallyEquivalent_refl (state : State) :
+    LogicallyEquivalent (lts := lts) state state :=
+  fun _ => Iff.rfl
+
+theorem LogicallyEquivalent.symm {left right : State}
+    (hequiv : LogicallyEquivalent (lts := lts) left right) :
+    LogicallyEquivalent (lts := lts) right left :=
+  fun formula => (hequiv formula).symm
+
+@[trans]
+theorem LogicallyEquivalent.trans {left middle right : State}
+    (hleft : LogicallyEquivalent (lts := lts) left middle)
+    (hright : LogicallyEquivalent (lts := lts) middle right) :
+    LogicallyEquivalent (lts := lts) left right :=
+  fun formula => (hleft formula).trans (hright formula)
+
+/-- Weak bisimilarity preserves every observation formula. -/
+theorem HomWeakBisimilarity.satisfies_iff {left right : State}
+    (hbisim : lts.HomWeakBisimilarity left right)
+    (formula : ObservationFormula Label) :
+    Satisfies lts left formula ↔
+      Satisfies lts right formula :=
+  WeakApproximation.satisfies_iff
+    (HomWeakBisimilarity.weakApproximation hbisim formula.modalDepth) formula le_rfl
+
+/-- Weakly bisimilar states are logically equivalent. -/
+theorem HomWeakBisimilarity.logicallyEquivalent {left right : State}
+    (hbisim : lts.HomWeakBisimilarity left right) :
+    LogicallyEquivalent (lts := lts) left right :=
+  HomWeakBisimilarity.satisfies_iff hbisim
 
 section CslibBridge
 

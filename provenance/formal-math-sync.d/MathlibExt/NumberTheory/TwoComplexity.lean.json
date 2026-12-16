@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/TwoComplexity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5312b838e7b5e8a7c15dbc98319218369eb8818f90f31766b5e91b15d7eb9375", "rationale": "Moved from WantedExt/NumberTheory/TwoComplexityWanted.lean when the logarithmic lower bound was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/TwoComplexityWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move the existing exponent interval proof here from TwoComplexityComplexityLEqAddTwoOfForm.lean and make it public for both classifications. Also: Expose the three-power introduction rule for the exceptional form. Also: Rename the three-power introduction lemma to describe its conclusion."}
-  ]
-}

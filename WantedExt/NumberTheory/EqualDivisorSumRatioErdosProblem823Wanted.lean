@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.EqualDivisorSumRatioErdosProblem823Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #823, https://www.erdosproblems.com/823 (status
-PROVED). UnsolvedMath record UM-30007051 (`EP-823`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007051 (`EP-823`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The `n_k`, `m_k` are positive integers and `σ = ArithmeticFunction.sigma 1`. The problem allows `α =
 1`, which `n_k = m_k` meets trivially, so the target takes `α > 1` (the limit then forces `n_k ≠

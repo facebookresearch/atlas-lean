@@ -66,6 +66,16 @@ private lemma abs_mul_le_of_abs_le {a b C D : ℝ} (ha : |a| ≤ C) (hb : |b| �
   rw [abs_mul]
   exact mul_le_mul ha hb (abs_nonneg _) ((abs_nonneg _).trans ha)
 
+/-- If `X : α → Ω → ℝ` is jointly measurable with `|X a ω| ≤ C` for all `a` and `ω`, and `μ`
+and `ν` are finite measures, then `fun ω => ∫ a, X a ω ∂ν` is in `L²(μ)`. -/
+private lemma memLp_integral_of_abs_le [IsFiniteMeasure μ] {ν : Measure α} [IsFiniteMeasure ν]
+    {X : α → Ω → ℝ} (hX : Measurable (Function.uncurry X)) {C : ℝ}
+    (hXC : ∀ a ω, |X a ω| ≤ C) : MemLp (fun ω => ∫ a, X a ω ∂ν) 2 μ :=
+  have hXsw : Measurable (fun p : Ω × α => X p.2 p.1) :=
+    hX.comp (measurable_snd.prodMk measurable_fst)
+  memLp_two_of_abs_le hXsw.stronglyMeasurable.integral_prod_right'.aestronglyMeasurable
+    (fun ω => abs_integral_le_of_abs_le (fun a => hXC a ω))
+
 /-- **Covariance of integrals of bounded processes**: let `X : α → Ω → ℝ` and `Y : β → Ω → ℝ`
 be jointly measurable (`Function.uncurry X` and `Function.uncurry Y` are measurable on `α × Ω`
 and `β × Ω`) with `|X a ω| ≤ C` and `|Y b ω| ≤ D` for all indices and outcomes, let `μ` be a
@@ -80,18 +90,14 @@ theorem covariance_integral_integral [IsProbabilityMeasure μ] [IsFiniteMeasure 
       ∫ a, ∫ b, cov[X a, Y b; μ] ∂ν₂ ∂ν₁ := by
   have hXa : ∀ a, Measurable (X a) := fun a => hX.comp measurable_prodMk_left
   have hYb : ∀ b, Measurable (Y b) := fun b => hY.comp measurable_prodMk_left
-  have hXsw : Measurable (fun p : Ω × α => X p.2 p.1) :=
-    hX.comp (measurable_snd.prodMk measurable_fst)
-  have hYsw : Measurable (fun p : Ω × β => Y p.2 p.1) :=
-    hY.comp (measurable_snd.prodMk measurable_fst)
+  have hXint : Integrable (Function.uncurry X) (ν₁.prod μ) :=
+    integrable_of_abs_le hX (fun p => hXC p.1 p.2)
+  have hYint : Integrable (Function.uncurry Y) (ν₂.prod μ) :=
+    integrable_of_abs_le hY (fun p => hYD p.1 p.2)
   set I : Ω → ℝ := fun ω => ∫ a, X a ω ∂ν₁ with hI
   set J : Ω → ℝ := fun ω => ∫ b, Y b ω ∂ν₂ with hJ
-  have hIL : MemLp I 2 μ :=
-    memLp_two_of_abs_le hXsw.stronglyMeasurable.integral_prod_right'.aestronglyMeasurable
-      (fun ω => abs_integral_le_of_abs_le (fun a => hXC a ω))
-  have hJL : MemLp J 2 μ :=
-    memLp_two_of_abs_le hYsw.stronglyMeasurable.integral_prod_right'.aestronglyMeasurable
-      (fun ω => abs_integral_le_of_abs_le (fun b => hYD b ω))
+  have hIL : MemLp I 2 μ := memLp_integral_of_abs_le hX hXC
+  have hJL : MemLp J 2 μ := memLp_integral_of_abs_le hY hYD
   rw [covariance_eq_sub hIL hJL]
   have hcov : ∀ a b, cov[X a, Y b; μ] =
       (∫ ω, X a ω * Y b ω ∂μ) - (∫ ω, X a ω ∂μ) * ∫ ω, Y b ω ∂μ := fun a b =>
@@ -107,14 +113,8 @@ theorem covariance_integral_integral [IsProbabilityMeasure μ] [IsFiniteMeasure 
   have hEXYb : ∀ p : α × β, |∫ ω, X p.1 ω * Y p.2 ω ∂μ| ≤ C * D := fun p => by
     simpa using abs_integral_le_of_abs_le (ρ := μ)
       (fun ω => abs_mul_le_of_abs_le (hXC p.1 ω) (hYD p.2 ω))
-  have hEX : Measurable (fun a => ∫ ω, X a ω ∂μ) :=
-    hX.stronglyMeasurable.integral_prod_right'.measurable
-  have hEY : Measurable (fun b => ∫ ω, Y b ω ∂μ) :=
-    hY.stronglyMeasurable.integral_prod_right'.measurable
-  have hEXb : ∀ a, |∫ ω, X a ω ∂μ| ≤ C := fun a => by
-    simpa using abs_integral_le_of_abs_le (ρ := μ) (fun ω => hXC a ω)
-  have hEYb : ∀ b, |∫ ω, Y b ω ∂μ| ≤ D := fun b => by
-    simpa using abs_integral_le_of_abs_le (ρ := μ) (fun ω => hYD b ω)
+  have hEX : Integrable (fun a => ∫ ω, X a ω ∂μ) ν₁ := hXint.integral_prod_left
+  have hEY : Integrable (fun b => ∫ ω, Y b ω ∂μ) ν₂ := hYint.integral_prod_left
   -- split the double integral of the covariance
   have hprod : Integrable (fun p : α × β => ∫ ω, X p.1 ω * Y p.2 ω ∂μ) (ν₁.prod ν₂) :=
     integrable_of_abs_le hEXY hEXYb
@@ -122,17 +122,13 @@ theorem covariance_integral_integral [IsProbabilityMeasure μ] [IsFiniteMeasure 
       (∫ b, ∫ ω, X a ω * Y b ω ∂μ ∂ν₂) - (∫ ω, X a ω ∂μ) * ∫ b, ∫ ω, Y b ω ∂μ ∂ν₂ := fun a => by
     rw [integral_sub (integrable_of_abs_le (f := fun b => ∫ ω, X a ω * Y b ω ∂μ)
       (hEXY.comp measurable_prodMk_left) (fun b => hEXYb (a, b)))
-      ((integrable_of_abs_le hEY hEYb).const_mul _), integral_const_mul]
+      (hEY.const_mul _), integral_const_mul]
   simp_rw [hinner]
-  rw [integral_sub hprod.integral_prod_left ((integrable_of_abs_le hEX hEXb).mul_const _),
+  rw [integral_sub hprod.integral_prod_left (hEX.mul_const _),
     integral_mul_const]
   -- identify each term with an expectation over `Ω`
-  have hEI : ∫ ω, I ω ∂μ = ∫ a, ∫ ω, X a ω ∂μ ∂ν₁ :=
-    integral_integral_swap (integrable_of_abs_le (f := Function.uncurry fun ω a => X a ω) hXsw
-      (fun p => hXC p.2 p.1))
-  have hEJ : ∫ ω, J ω ∂μ = ∫ b, ∫ ω, Y b ω ∂μ ∂ν₂ :=
-    integral_integral_swap (integrable_of_abs_le (f := Function.uncurry fun ω b => Y b ω) hYsw
-      (fun p => hYD p.2 p.1))
+  have hEI : ∫ ω, I ω ∂μ = ∫ a, ∫ ω, X a ω ∂μ ∂ν₁ := (integral_integral_swap hXint).symm
+  have hEJ : ∫ ω, J ω ∂μ = ∫ b, ∫ ω, Y b ω ∂μ ∂ν₂ := (integral_integral_swap hYint).symm
   have hEIJ : ∫ ω, (I * J) ω ∂μ = ∫ a, ∫ b, ∫ ω, X a ω * Y b ω ∂μ ∂ν₂ ∂ν₁ := by
     have h1 : ∀ ω, (I * J) ω = ∫ p : α × β, X p.1 ω * Y p.2 ω ∂(ν₁.prod ν₂) := fun ω =>
       (integral_prod_mul (fun a => X a ω) (fun b => Y b ω)).symm
@@ -152,9 +148,7 @@ theorem variance_integral [IsProbabilityMeasure μ] {ν : Measure α} [IsFiniteM
     {X : α → Ω → ℝ} (hX : Measurable (Function.uncurry X)) {C : ℝ}
     (hXC : ∀ a ω, |X a ω| ≤ C) :
     Var[fun ω => ∫ a, X a ω ∂ν; μ] = ∫ a, ∫ b, cov[X a, X b; μ] ∂ν ∂ν := by
-  have hXsw : Measurable (fun p : Ω × α => X p.2 p.1) :=
-    hX.comp (measurable_snd.prodMk measurable_fst)
-  rw [← covariance_self hXsw.stronglyMeasurable.integral_prod_right'.measurable.aemeasurable,
+  rw [← covariance_self (memLp_integral_of_abs_le (ν := ν) hX hXC).aemeasurable,
     covariance_integral_integral hX hX hXC hXC]
 
 end ProbabilityTheory

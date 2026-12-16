@@ -27,10 +27,7 @@ private theorem icc_sum_eq_nonzero_sum (p : ℕ) (m : ℕ) [NeZero p] :
   · intro k hk
     rw [Finset.mem_Icc] at hk
     simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_singleton, true_and]
-    intro hz
-    have hdvd : p ∣ k := (ZMod.natCast_eq_zero_iff k p).mp hz
-    have hple : p ≤ k := Nat.le_of_dvd (by omega) hdvd
-    omega
+    exact mt (ZMod.natCast_eq_zero_iff k p).mp (Nat.not_dvd_of_pos_of_lt (by omega) (by omega))
   · intro a ha b hb hab
     rw [Finset.mem_Icc] at ha hb
     have ha_lt : a < p := by omega
@@ -197,11 +194,7 @@ private theorem pow_sum_general (p e : ℕ) (hp : p.Prime) :
   have hred : ∀ k ∈ Finset.Icc 1 (p-1), ((k : ZMod p))^e = ((k : ZMod p))^(e % (p-1)) := by
     intro k hk
     rw [Finset.mem_Icc] at hk
-    have hk0 : ((k : ZMod p)) ≠ 0 := by
-      intro h0
-      have hdvd : p ∣ k := (ZMod.natCast_eq_zero_iff k p).mp h0
-      have hple : p ≤ k := Nat.le_of_dvd (by omega) hdvd
-      omega
+    have hk0 : ((k : ZMod p)) ≠ 0 := mt (ZMod.natCast_eq_zero_iff k p).mp (Nat.not_dvd_of_pos_of_lt (by omega) (by omega))
     exact zmod_pow_mod_reduction p ((k : ZMod p)) hk0 e
   rw [Finset.sum_congr rfl hred]
   have hsmall := pow_sum_small p (e % (p-1)) hp (Nat.mod_lt e hp1')
@@ -221,11 +214,7 @@ private theorem inv_pow_sum_general (p m : ℕ) (hp : p.Prime) (hp2 : 2 < p) :
   have hterm : ∀ k ∈ Finset.Icc 1 (p-1), ((((k : ZMod p))⁻¹)^m) = ((k : ZMod p))^(m * (p - 2)) := by
     intro k hk
     rw [Finset.mem_Icc] at hk
-    have hk0 : ((k : ZMod p)) ≠ 0 := by
-      intro h0
-      have hdvd : p ∣ k := (ZMod.natCast_eq_zero_iff k p).mp h0
-      have hple : p ≤ k := Nat.le_of_dvd (by omega) hdvd
-      omega
+    have hk0 : ((k : ZMod p)) ≠ 0 := mt (ZMod.natCast_eq_zero_iff k p).mp (Nat.not_dvd_of_pos_of_lt (by omega) (by omega))
     have hinv := zmod_inv_eq_pow p ((k : ZMod p)) hk0
     rw [hinv, ← pow_mul]
     congr 1
@@ -299,18 +288,69 @@ private theorem multipleHarmonic_eq_zero_of_pos (p m : ℕ) (hm : 0 < m) :
   have hempty : (∅ : Finset ℕ).powersetCard m = ∅ := Finset.powersetCard_eq_empty.mpr (by simpa using hm)
   rw [hempty, Finset.sum_empty]
 
-private theorem S_recurrence (p j m : ℕ) (hp : p.Prime) (hj1 : 1 ≤ j) (hjp1 : j + 1 ≤ p - 1) (hm1 : 1 ≤ m) :
-    (∑ k ∈ Finset.Icc (j+1) (p - 1), ((((k : ZMod p))⁻¹) ^ m) * (((k - 1).choose j : ℕ) : ZMod p)) =
-    ((((j : ZMod p))⁻¹) * ∑ k ∈ Finset.Icc j (p - 1), ((((k : ZMod p))⁻¹) ^ (m - 1)) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) -
-    (∑ k ∈ Finset.Icc j (p - 1), ((((k : ZMod p))⁻¹) ^ m) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) := by
+private theorem inv_mul_choose_identity (p k j : ℕ) (hp : p.Prime) (hj1 : 1 ≤ j) (hjk : j ≤ k)
+    (hkp : k < p) :
+    ((((j : ZMod p))⁻¹) * ((((k - 1).choose (j - 1) : ℕ)) : ZMod p)) =
+    ((((k : ZMod p))⁻¹) * ((((k.choose j : ℕ))) : ZMod p)) := by
   haveI : Fact (Nat.Prime p) := ⟨hp⟩
   have hjp : j < p := by omega
+  have hk0 : ((k : ZMod p)) ≠ 0 := by
+    intro h0
+    have hdvd : p ∣ k := (ZMod.natCast_eq_zero_iff k p).mp h0
+    have hle : p ≤ k := Nat.le_of_dvd (by omega) hdvd
+    omega
   have hj0 : ((j : ZMod p)) ≠ 0 := by
     intro h0
     have hdvd : p ∣ j := (ZMod.natCast_eq_zero_iff j p).mp h0
     have hle : p ≤ j := Nat.le_of_dvd (by omega) hdvd
     omega
+  have hunit_k : IsUnit ((k : ZMod p)) := isUnit_iff_ne_zero.mpr hk0
   have hunit_j : IsUnit ((j : ZMod p)) := isUnit_iff_ne_zero.mpr hj0
+  have hcm : k.choose j * j = k * ((k - 1).choose (j - 1)) :=
+    choose_mul_identity k j hj1 hjk
+  have hcm_cast : (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) =
+      ((k : ZMod p)) * (((k - 1).choose (j - 1) : ℕ) : ZMod p) := by
+    have h := congrArg (fun nn : ℕ => ((nn : ℕ) : ZMod p)) hcm
+    push_cast at h
+    simpa using h
+  have eL : ((((j : ZMod p))⁻¹) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) *
+        (((j : ZMod p)) * ((k : ZMod p))) =
+        (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((k : ZMod p)) := by
+    calc ((((j : ZMod p))⁻¹) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) *
+            (((j : ZMod p)) * ((k : ZMod p))) =
+          (((k - 1).choose (j - 1) : ℕ) : ZMod p) *
+            ((((j : ZMod p))⁻¹) * ((j : ZMod p))) * ((k : ZMod p)) := by ring
+      _ = (((k - 1).choose (j - 1) : ℕ) : ZMod p) * 1 * ((k : ZMod p)) := by
+          rw [ZMod.inv_mul_of_unit _ hunit_j]
+      _ = (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((k : ZMod p)) := by ring
+  have eR : ((((k : ZMod p))⁻¹) * (((k.choose j : ℕ)) : ZMod p)) *
+        (((j : ZMod p)) * ((k : ZMod p))) =
+        (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) := by
+    calc ((((k : ZMod p))⁻¹) * (((k.choose j : ℕ)) : ZMod p)) *
+            (((j : ZMod p)) * ((k : ZMod p))) =
+          (((k.choose j : ℕ)) : ZMod p) * ((((k : ZMod p))⁻¹) * ((k : ZMod p))) *
+            ((j : ZMod p)) := by ring
+      _ = (((k.choose j : ℕ)) : ZMod p) * 1 * ((j : ZMod p)) := by
+          rw [ZMod.inv_mul_of_unit _ hunit_k]
+      _ = (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) := by ring
+  have e_eq : (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((k : ZMod p)) =
+      (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) := by
+    calc (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((k : ZMod p)) =
+          ((k : ZMod p)) * (((k - 1).choose (j - 1) : ℕ) : ZMod p) := by ring
+      _ = (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) := hcm_cast.symm
+  have e1 : ((((j : ZMod p))⁻¹) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) *
+          (((j : ZMod p)) * ((k : ZMod p))) =
+        ((((k : ZMod p))⁻¹) * (((k.choose j : ℕ)) : ZMod p)) *
+          (((j : ZMod p)) * ((k : ZMod p))) :=
+    eL.trans (e_eq.trans eR.symm)
+  have hne : ((j : ZMod p)) * ((k : ZMod p)) ≠ 0 := mul_ne_zero hj0 hk0
+  exact mul_right_cancel₀ hne e1
+
+private theorem S_recurrence (p j m : ℕ) (hp : p.Prime) (hj1 : 1 ≤ j) (hjp1 : j + 1 ≤ p - 1) (hm1 : 1 ≤ m) :
+    (∑ k ∈ Finset.Icc (j+1) (p - 1), ((((k : ZMod p))⁻¹) ^ m) * (((k - 1).choose j : ℕ) : ZMod p)) =
+    ((((j : ZMod p))⁻¹) * ∑ k ∈ Finset.Icc j (p - 1), ((((k : ZMod p))⁻¹) ^ (m - 1)) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) -
+    (∑ k ∈ Finset.Icc j (p - 1), ((((k : ZMod p))⁻¹) ^ m) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) := by
+  haveI : Fact (Nat.Prime p) := ⟨hp⟩
   have hm_eq : m = (m - 1) + 1 := by omega
   have hj_eq : j = (j - 1) + 1 := by omega
   -- term identity
@@ -323,40 +363,7 @@ private theorem S_recurrence (p j m : ℕ) (hp : p.Prime) (hj1 : 1 ≤ j) (hjp1 
     have hk1 : 1 ≤ k := by omega
     have hkp : k < p := by omega
     have hjk : j ≤ k := by omega
-    have hk0 : ((k : ZMod p)) ≠ 0 := by
-      intro h0
-      have hdvd : p ∣ k := (ZMod.natCast_eq_zero_iff k p).mp h0
-      have hle : p ≤ k := Nat.le_of_dvd (by omega) hdvd
-      omega
-    have hunit_k : IsUnit ((k : ZMod p)) := isUnit_iff_ne_zero.mpr hk0
-    have hcm : k.choose j * j = k * ((k-1).choose (j-1)) := choose_mul_identity k j hj1 hjk
-    have hcm_cast : (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) = ((k : ZMod p)) * (((k-1).choose (j-1) : ℕ) : ZMod p) := by
-      have h := congrArg (fun n : ℕ => ((n : ℕ) : ZMod p)) hcm
-      push_cast at h
-      simpa using h
-    have hJK : ((((j : ZMod p))⁻¹) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) =
-        ((((k : ZMod p))⁻¹) * (((k.choose j : ℕ)) : ZMod p)) := by
-      have eL : ((((j : ZMod p))⁻¹) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) * (((j : ZMod p)) * ((k : ZMod p))) =
-          (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((k : ZMod p)) := by
-        calc ((((j : ZMod p))⁻¹) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) * (((j : ZMod p)) * ((k : ZMod p))) =
-            (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((((j : ZMod p))⁻¹) * ((j : ZMod p))) * ((k : ZMod p)) := by ring
-          _ = (((k - 1).choose (j - 1) : ℕ) : ZMod p) * 1 * ((k : ZMod p)) := by rw [ZMod.inv_mul_of_unit _ hunit_j]
-          _ = (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((k : ZMod p)) := by ring
-      have eR : ((((k : ZMod p))⁻¹) * (((k.choose j : ℕ)) : ZMod p)) * (((j : ZMod p)) * ((k : ZMod p))) =
-          (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) := by
-        calc ((((k : ZMod p))⁻¹) * (((k.choose j : ℕ)) : ZMod p)) * (((j : ZMod p)) * ((k : ZMod p))) =
-            (((k.choose j : ℕ)) : ZMod p) * ((((k : ZMod p))⁻¹) * ((k : ZMod p))) * ((j : ZMod p)) := by ring
-          _ = (((k.choose j : ℕ)) : ZMod p) * 1 * ((j : ZMod p)) := by rw [ZMod.inv_mul_of_unit _ hunit_k]
-          _ = (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) := by ring
-      have e_eq : (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((k : ZMod p)) =
-          (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) := by
-        calc (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((k : ZMod p)) = ((k : ZMod p)) * (((k - 1).choose (j - 1) : ℕ) : ZMod p) := by ring
-          _ = (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) := hcm_cast.symm
-      have e1 : ((((j : ZMod p))⁻¹) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) * (((j : ZMod p)) * ((k : ZMod p))) =
-        ((((k : ZMod p))⁻¹) * (((k.choose j : ℕ)) : ZMod p)) * (((j : ZMod p)) * ((k : ZMod p))) :=
-        eL.trans (e_eq.trans eR.symm)
-      have hne : ((j : ZMod p)) * ((k : ZMod p)) ≠ 0 := mul_ne_zero hj0 hk0
-      exact mul_right_cancel₀ hne e1
+    have hJK := inv_mul_choose_identity p k j hp hj1 hjk hkp
     have hA : ((((j : ZMod p))⁻¹) * ((((k : ZMod p))⁻¹) ^ (m - 1)) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) =
         (((((k : ZMod p))⁻¹) ^ (m - 1)) * ((((k : ZMod p))⁻¹))) * (((k.choose j : ℕ)) : ZMod p) := by
       calc ((((j : ZMod p))⁻¹) * ((((k : ZMod p))⁻¹) ^ (m - 1)) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) =
@@ -533,64 +540,6 @@ private theorem key_aux (p : ℕ) (hp : p.Prime) (hp2 : 2 < p) (j : ℕ) (hj1 : 
       simp only [Nat.add_sub_cancel] at hS
       rw [hS, hsign1, hsign0]
       ring
-
-private theorem inv_mul_choose_identity (p k j : ℕ) (hp : p.Prime) (hj1 : 1 ≤ j) (hjk : j ≤ k)
-    (hkp : k < p) :
-    ((((j : ZMod p))⁻¹) * ((((k - 1).choose (j - 1) : ℕ)) : ZMod p)) =
-    ((((k : ZMod p))⁻¹) * ((((k.choose j : ℕ))) : ZMod p)) := by
-  haveI : Fact (Nat.Prime p) := ⟨hp⟩
-  have hjp : j < p := by omega
-  have hk0 : ((k : ZMod p)) ≠ 0 := by
-    intro h0
-    have hdvd : p ∣ k := (ZMod.natCast_eq_zero_iff k p).mp h0
-    have hle : p ≤ k := Nat.le_of_dvd (by omega) hdvd
-    omega
-  have hj0 : ((j : ZMod p)) ≠ 0 := by
-    intro h0
-    have hdvd : p ∣ j := (ZMod.natCast_eq_zero_iff j p).mp h0
-    have hle : p ≤ j := Nat.le_of_dvd (by omega) hdvd
-    omega
-  have hunit_k : IsUnit ((k : ZMod p)) := isUnit_iff_ne_zero.mpr hk0
-  have hunit_j : IsUnit ((j : ZMod p)) := isUnit_iff_ne_zero.mpr hj0
-  have hcm : k.choose j * j = k * ((k - 1).choose (j - 1)) :=
-    choose_mul_identity k j hj1 hjk
-  have hcm_cast : (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) =
-      ((k : ZMod p)) * (((k - 1).choose (j - 1) : ℕ) : ZMod p) := by
-    have h := congrArg (fun nn : ℕ => ((nn : ℕ) : ZMod p)) hcm
-    push_cast at h
-    simpa using h
-  have eL : ((((j : ZMod p))⁻¹) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) *
-        (((j : ZMod p)) * ((k : ZMod p))) =
-        (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((k : ZMod p)) := by
-    calc ((((j : ZMod p))⁻¹) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) *
-            (((j : ZMod p)) * ((k : ZMod p))) =
-          (((k - 1).choose (j - 1) : ℕ) : ZMod p) *
-            ((((j : ZMod p))⁻¹) * ((j : ZMod p))) * ((k : ZMod p)) := by ring
-      _ = (((k - 1).choose (j - 1) : ℕ) : ZMod p) * 1 * ((k : ZMod p)) := by
-          rw [ZMod.inv_mul_of_unit _ hunit_j]
-      _ = (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((k : ZMod p)) := by ring
-  have eR : ((((k : ZMod p))⁻¹) * (((k.choose j : ℕ)) : ZMod p)) *
-        (((j : ZMod p)) * ((k : ZMod p))) =
-        (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) := by
-    calc ((((k : ZMod p))⁻¹) * (((k.choose j : ℕ)) : ZMod p)) *
-            (((j : ZMod p)) * ((k : ZMod p))) =
-          (((k.choose j : ℕ)) : ZMod p) * ((((k : ZMod p))⁻¹) * ((k : ZMod p))) *
-            ((j : ZMod p)) := by ring
-      _ = (((k.choose j : ℕ)) : ZMod p) * 1 * ((j : ZMod p)) := by
-          rw [ZMod.inv_mul_of_unit _ hunit_k]
-      _ = (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) := by ring
-  have e_eq : (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((k : ZMod p)) =
-      (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) := by
-    calc (((k - 1).choose (j - 1) : ℕ) : ZMod p) * ((k : ZMod p)) =
-          ((k : ZMod p)) * (((k - 1).choose (j - 1) : ℕ) : ZMod p) := by ring
-      _ = (((k.choose j : ℕ)) : ZMod p) * ((j : ZMod p)) := hcm_cast.symm
-  have e1 : ((((j : ZMod p))⁻¹) * (((k - 1).choose (j - 1) : ℕ) : ZMod p)) *
-          (((j : ZMod p)) * ((k : ZMod p))) =
-        ((((k : ZMod p))⁻¹) * (((k.choose j : ℕ)) : ZMod p)) *
-          (((j : ZMod p)) * ((k : ZMod p))) :=
-    eL.trans (e_eq.trans eR.symm)
-  have hne : ((j : ZMod p)) * ((k : ZMod p)) ≠ 0 := mul_ne_zero hj0 hk0
-  exact mul_right_cancel₀ hne e1
 
 
 /-- **Mattarei–Tauraso polynomial congruence for multiple harmonic sums.** Let $n \ge 1$ and let

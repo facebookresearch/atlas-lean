@@ -162,82 +162,48 @@ lemma shallow_water_conservative_rarefaction
     0 < (2 * c₀ - x / t) ^ 2 / (9 * g) ∧
     deriv (fun y => (2 * c₀ - y / t) ^ 2 / (9 * g)) x ≠ 0 := by
   have ht' : t ≠ 0 := ht.ne'
-  have hg' : g ≠ 0 := hg.ne'
   have hxt : x / t < 2 * c₀ := (div_lt_iff₀ ht).mpr hx
   have hApos : 0 < 2 * c₀ - x / t := sub_pos.mpr hxt
   have hA : 2 * c₀ - x / t ≠ 0 := hApos.ne'
   have h9g : (0:ℝ) < 9 * g := by positivity
   have h1t : (1:ℝ) / t ≠ 0 := div_ne_zero one_ne_zero ht'
   have hB : (0:ℝ) - 1 / t ≠ 0 := sub_ne_zero.mpr (Ne.symm h1t)
-  have ht2 : t ^ 2 ≠ 0 := pow_ne_zero 2 ht'
   have h9g' : (9:ℝ) * g ≠ 0 := h9g.ne'
   have s1 : HasDerivAt (fun y : ℝ => y / t) (1 / t) x :=
     (hasDerivAt_id x).div_const t
   have sA : HasDerivAt (fun y : ℝ => 2 * c₀ - y / t) (0 - 1 / t) x :=
     (hasDerivAt_const x (2 * c₀)).sub s1
-  have sAA : HasDerivAt (fun y : ℝ => (2 * c₀ - y / t) * (2 * c₀ - y / t)) _ x :=
-    sA.mul sA
-  have sH : HasDerivAt (fun y : ℝ => (2 * c₀ - y / t) * (2 * c₀ - y / t) / (9 * g))
-      (((0 - 1 / t) * (2 * c₀ - x / t) + (2 * c₀ - x / t) * (0 - 1 / t)) / (9 * g)) x :=
-    sAA.div_const (9 * g)
+  have sH : HasDerivAt (fun y : ℝ => (2 * c₀ - y / t) ^ 2 / (9 * g))
+      (↑2 * (2 * c₀ - x / t) ^ (2 - 1) * (0 - 1 / t) / (9 * g)) x :=
+    (sA.pow 2).div_const (9 * g)
   have sU0 : HasDerivAt (fun y : ℝ => y / t + c₀) (1 / t + 0) x :=
     s1.add (hasDerivAt_const x c₀)
   have sU : HasDerivAt (fun y : ℝ => 2 * (y / t + c₀) / 3) (2 * (1 / t + 0) / 3) x :=
     (sU0.const_mul 2).div_const 3
-  have sUU : HasDerivAt
-      (fun y : ℝ => (2 * (y / t + c₀) / 3) * (2 * (y / t + c₀) / 3)) _ x :=
-    sU.mul sU
-  have sHH : HasDerivAt (fun y : ℝ =>
-      ((2 * c₀ - y / t) * (2 * c₀ - y / t) / (9 * g)) *
-        ((2 * c₀ - y / t) * (2 * c₀ - y / t) / (9 * g))) _ x :=
-    sH.mul sH
-  have mS : HasDerivAt (fun y : ℝ =>
-      (2 * c₀ - y / t) * (2 * c₀ - y / t) / (9 * g) * (2 * (y / t + c₀) / 3)) _ x :=
-    sH.mul sU
-  have p1 : HasDerivAt (fun y : ℝ =>
-      ((2 * c₀ - y / t) * (2 * c₀ - y / t) / (9 * g)) *
-        ((2 * (y / t + c₀) / 3) * (2 * (y / t + c₀) / 3))) _ x :=
-    sH.mul sUU
-  have p2 : HasDerivAt (fun y : ℝ => g *
-      (((2 * c₀ - y / t) * (2 * c₀ - y / t) / (9 * g)) *
-        ((2 * c₀ - y / t) * (2 * c₀ - y / t) / (9 * g))) / 2) _ x :=
-    (sHH.const_mul g).div_const 2
-  have pS : HasDerivAt (fun y : ℝ =>
-      ((2 * c₀ - y / t) * (2 * c₀ - y / t) / (9 * g)) *
-          ((2 * (y / t + c₀) / 3) * (2 * (y / t + c₀) / 3)) +
-        g * (((2 * c₀ - y / t) * (2 * c₀ - y / t) / (9 * g)) *
-          ((2 * c₀ - y / t) * (2 * c₀ - y / t) / (9 * g))) / 2) _ x :=
-    p1.add p2
   have t1 : HasDerivAt (fun τ : ℝ => x / τ) ((0 * t - x * 1) / t ^ 2) t :=
     (hasDerivAt_const t x).div (hasDerivAt_id t) ht'
   have tA : HasDerivAt (fun τ : ℝ => 2 * c₀ - x / τ) (0 - (0 * t - x * 1) / t ^ 2) t :=
     (hasDerivAt_const t (2 * c₀)).sub t1
-  have tAA : HasDerivAt (fun τ : ℝ => (2 * c₀ - x / τ) * (2 * c₀ - x / τ)) _ t :=
-    tA.mul tA
-  have tH : HasDerivAt
-      (fun τ : ℝ => (2 * c₀ - x / τ) * (2 * c₀ - x / τ) / (9 * g)) _ t :=
-    tAA.div_const (9 * g)
+  have tH : HasDerivAt (fun τ : ℝ => (2 * c₀ - x / τ) ^ 2 / (9 * g))
+      (↑2 * (2 * c₀ - x / t) ^ (2 - 1) * (0 - (0 * t - x * 1) / t ^ 2) / (9 * g)) t :=
+    (tA.pow 2).div_const (9 * g)
   have tU0 : HasDerivAt (fun τ : ℝ => x / τ + c₀) ((0 * t - x * 1) / t ^ 2 + 0) t :=
     t1.add (hasDerivAt_const t c₀)
   have tU : HasDerivAt (fun τ : ℝ => 2 * (x / τ + c₀) / 3)
       (2 * ((0 * t - x * 1) / t ^ 2 + 0) / 3) t :=
     (tU0.const_mul 2).div_const 3
-  have mT : HasDerivAt (fun τ : ℝ =>
-      (2 * c₀ - x / τ) * (2 * c₀ - x / τ) / (9 * g) * (2 * (x / τ + c₀) / 3)) _ t :=
-    tH.mul tU
-  simp only [pow_two]
-  simp only [localConservation, Pi.zero_apply, tH.deriv, mS.deriv, mT.deriv, pS.deriv,
-    sH.deriv]
-  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-  · field_simp
+  have hpos : 0 < (2 * c₀ - x / t) ^ 2 / (9 * g) := div_pos (pow_pos hApos 2) h9g
+  refine ⟨(shallow_water_conservative_iff_primitive (g := g)
+    (h := fun τ y => (2 * c₀ - y / τ) ^ 2 / (9 * g))
+    (u := fun τ y => 2 * (y / τ + c₀) / 3) hpos tH sH tU sU).mpr ⟨?_, ?_⟩, hpos, ?_⟩
+  · norm_num
+    field_simp
     ring
-  · field_simp
+  · norm_num
+    field_simp
     ring
-  · exact div_pos (mul_pos hApos hApos) h9g
-  · have hfac : (0 - 1 / t) * (2 * c₀ - x / t) + (2 * c₀ - x / t) * (0 - 1 / t)
-        = 2 * (0 - 1 / t) * (2 * c₀ - x / t) := by ring
-    rw [hfac]
-    exact div_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero hB) hA) h9g'
+  · rw [sH.deriv]
+    exact div_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero (2 - 1) hA)) hB) h9g'
 
 /-- Dry state rejected: at zero depth the equivalence fails, for every
 `g`. There are fields with `h t x = 0` whose slice partials

@@ -329,6 +329,25 @@ private theorem reducedLaplacian_entry (c : Sym2 V → ℝ) (x : V)
     (Subtype.val : {y : V // y ≠ x} → V)) i j = _
   rw [Matrix.submatrix_apply, EndpointMapMultigraph.laplacian_dart_apply]
 
+/-- Laplacian entries in the row of `u` do not see the conductance of `s(a, b)` when no
+edge `s(u, w)` of `G` at `u` equals `s(a, b)`. -/
+private theorem entry_update_eq_of_forall_adj_ne (c : Sym2 V → ℝ) {a b : V}
+    {u : V} (hne : ∀ w, G.Adj u w → s(u, w) ≠ s(a, b)) (k : ℝ) (v : V) :
+    (if u = v then ∑ y ∈ G.neighborFinset u, (Function.update c s(a, b) k) s(u, y)
+      else if G.Adj u v then -(Function.update c s(a, b) k) s(u, v) else 0)
+    = (if u = v then ∑ y ∈ G.neighborFinset u, c s(u, y)
+      else if G.Adj u v then -c s(u, v) else 0) := by
+  by_cases huv : u = v
+  · subst huv
+    simp only [↓reduceIte]
+    refine Finset.sum_congr rfl fun y hy => ?_
+    rw [Function.update_of_ne (hne y ((G.mem_neighborFinset u y).mp hy)) k c]
+  · simp only [huv, ↓reduceIte]
+    by_cases hadj : G.Adj u v
+    · simp only [hadj, ↓reduceIte]
+      rw [Function.update_of_ne (hne v hadj) k c]
+    · simp only [hadj, ↓reduceIte]
+
 /-- Laplacian entries in a row whose vertex is not an endpoint of `s(a, b)` do not see
 the conductance of `s(a, b)`. -/
 private theorem entry_update_eq_of_ne (c : Sym2 V → ℝ) {a b : V}
@@ -337,22 +356,11 @@ private theorem entry_update_eq_of_ne (c : Sym2 V → ℝ) {a b : V}
       else if G.Adj u v then -(Function.update c s(a, b) k) s(u, v) else 0)
     = (if u = v then ∑ y ∈ G.neighborFinset u, c s(u, y)
       else if G.Adj u v then -c s(u, v) else 0) := by
-  have hne : ∀ e : Sym2 V, (∃ w : V, e = s(u, w)) → e ≠ s(a, b) := by
-    intro e ⟨w, hw⟩ h
-    rw [hw, Sym2.eq_iff] at h
-    rcases h with (⟨h1, -⟩ | ⟨h1, -⟩)
-    · exact hua h1
-    · exact hub h1
-  by_cases huv : u = v
-  · subst huv
-    simp only [↓reduceIte]
-    refine Finset.sum_congr rfl fun y hy => ?_
-    rw [Function.update_of_ne (hne _ ⟨y, rfl⟩) k c]
-  · simp only [huv, ↓reduceIte]
-    by_cases hadj : G.Adj u v
-    · simp only [hadj, ↓reduceIte]
-      rw [Function.update_of_ne (hne _ ⟨v, rfl⟩) k c]
-    · simp only [hadj, ↓reduceIte]
+  refine entry_update_eq_of_forall_adj_ne G c (fun w _ h => ?_) k v
+  rw [Sym2.eq_iff] at h
+  rcases h with (⟨h1, -⟩ | ⟨h1, -⟩)
+  · exact hua h1
+  · exact hub h1
 
 /-- The row of the reduced Laplacian at vertex `i` for the difference between
 conductance `1` and conductance `0` on the pair `s(a, b)`. -/
@@ -386,6 +394,17 @@ private theorem updateRowDiff_neg (c : Sym2 V → ℝ) {a b : V} (hab : a ≠ b)
     · simp [hjb, hab.symm]
     · simp [hja, hjb]
 
+/-- For row `k` and column `j` distinct from the grounded vertex `x`, the reduced weighted
+Laplacian entry is affine in the conductance of `s(a, b)`. Its slope is the value at `j` of
+`updateRowDiff` for row `k`. -/
+private theorem reducedLaplacian_entry_update_affine (c : Sym2 V → ℝ) {a b : V} (x : V)
+    (s : ℝ) (k j : {y : V // y ≠ x}) :
+    reducedWeightedLaplacian G (Function.update c s(a, b) s) x k j
+      = reducedWeightedLaplacian G (Function.update c s(a, b) 0) x k j
+        + s * updateRowDiff (G := G) c (a := a) (b := b) x k.1 j := by
+  rw [reducedLaplacian_entry, reducedLaplacian_entry]
+  exact weightedLaplacianEntry_update_affine G c s(a, b) s k.1 j.1
+
 /-- The determinant of the reduced weighted Laplacian is affine in each
 conductance. -/
 private theorem det_reducedWeightedLaplacian_update_affine (c : Sym2 V → ℝ) (e₀ : Sym2 V)
@@ -397,49 +416,37 @@ private theorem det_reducedWeightedLaplacian_update_affine (c : Sym2 V → ℝ) 
   refine Sym2.ind ?_ e₀
   intro a b
   by_cases hab : a = b
-  · have hentry : ∀ (k : ℝ) (u v : V),
-        (if u = v then ∑ y ∈ G.neighborFinset u, (Function.update c s(a, b) k) s(u, y)
-          else if G.Adj u v then -(Function.update c s(a, b) k) s(u, v) else 0)
-        = (if u = v then ∑ y ∈ G.neighborFinset u, c s(u, y)
-          else if G.Adj u v then -c s(u, v) else 0) := by
-      intro k u v
-      by_cases huv : u = v
-      · subst huv
-        simp only [↓reduceIte]
-        refine Finset.sum_congr rfl fun y hy => ?_
-        have hne : s(u, y) ≠ s(a, b) := by
-          intro h
-          rw [Sym2.eq_iff] at h
-          rcases h with (⟨h1, h2⟩ | ⟨h1, h2⟩)
-          · have hyu : y = u := h2.trans (hab ▸ h1).symm
-            have hadj : G.Adj u y := (SimpleGraph.mem_neighborFinset G u y).mp hy
-            exact G.irrefl (hyu.symm ▸ hadj)
-          · have hyu : y = u := (h2.trans hab).trans h1.symm
-            have hadj : G.Adj u y := (SimpleGraph.mem_neighborFinset G u y).mp hy
-            exact G.irrefl (hyu.symm ▸ hadj)
-        rw [Function.update_of_ne hne k c]
-      · simp only [huv, ↓reduceIte]
-        by_cases hadj : G.Adj u v
-        · simp only [hadj, ↓reduceIte]
-          have hne : s(u, v) ≠ s(a, b) := by
-            intro h
-            rw [Sym2.eq_iff] at h
-            rcases h with (⟨h1, h2⟩ | ⟨h1, h2⟩)
-            · exact huv (h1.trans (h2.trans hab.symm).symm)
-            · exact huv (h1.trans (hab.symm.trans h2.symm))
-          rw [Function.update_of_ne hne k c]
-        · simp only [hadj, ↓reduceIte]
+  · have hne : ∀ u w : V, G.Adj u w → s(u, w) ≠ s(a, b) := by
+      intro u w huw h
+      rw [Sym2.eq_iff] at h
+      rcases h with (⟨h1, h2⟩ | ⟨h1, h2⟩)
+      · exact huw.ne (h1.trans (hab.trans h2.symm))
+      · exact huw.ne (h1.trans (hab.symm.trans h2.symm))
     have hmat : ∀ k : ℝ, reducedWeightedLaplacian G (Function.update c s(a, b) k) x
         = reducedWeightedLaplacian G (Function.update c s(a, b) 0) x := by
       intro k
       apply Matrix.ext
       intro i j
-      rw [reducedLaplacian_entry, reducedLaplacian_entry, hentry k, hentry 0]
+      rw [reducedLaplacian_entry, reducedLaplacian_entry,
+        entry_update_eq_of_forall_adj_ne G c (hne i.1) k j.1,
+        entry_update_eq_of_forall_adj_ne G c (hne i.1) 0 j.1]
     rw [hmat t, hmat 1]
     simp
-  · by_cases hax : a = x
-    · have hbx : b ≠ x := fun h => hab (hax.trans h.symm)
-      have hmat : ∀ s : ℝ,
+  · -- By the symmetry `s(a, b) = s(b, a)` we may assume that `b` is not grounded.
+    wlog hbx : b ≠ x generalizing a b with H
+    · have hax : a ≠ x := fun h => hab (h.trans (not_not.mp hbx).symm)
+      rw [Sym2.eq_swap (a := a) (b := b)]
+      exact H b a (Ne.symm hab) hax
+    -- Rows of vertices other than `a` and `b` do not see the conductance of `s(a, b)`.
+    have hother : ∀ (s : ℝ) (k j : {y : V // y ≠ x}), k.1 ≠ a → k.1 ≠ b →
+        reducedWeightedLaplacian G (Function.update c s(a, b) s) x k j
+          = reducedWeightedLaplacian G (Function.update c s(a, b) 0) x k j := by
+      intro s k j hka hkb
+      rw [reducedLaplacian_entry, reducedLaplacian_entry,
+        entry_update_eq_of_ne G c (u := k.1) hka hkb s j.1,
+        entry_update_eq_of_ne G c (u := k.1) hka hkb 0 j.1]
+    by_cases hax : a = x
+    · have hmat : ∀ s : ℝ,
           reducedWeightedLaplacian G (Function.update c s(a, b) s) x
             = (reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).updateRow
               ⟨b, hbx⟩ ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨b, hbx⟩
@@ -451,145 +458,40 @@ private theorem det_reducedWeightedLaplacian_update_affine (c : Sym2 V → ℝ) 
         · rw [hk]
           simp only [Matrix.updateRow_apply, ↓reduceIte]
           simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          rw [reducedLaplacian_entry, reducedLaplacian_entry]
-          change (if b = j.1 then ∑ y ∈ G.neighborFinset b, (Function.update c s(a, b) s) s(b, y)
-              else if G.Adj b j.1 then -(Function.update c s(a, b) s) s(b, j.1) else 0)
-            = (if b = j.1 then ∑ y ∈ G.neighborFinset b, (Function.update c s(a, b) 0) s(b, y)
-              else if G.Adj b j.1 then -(Function.update c s(a, b) 0) s(b, j.1) else 0)
-            + s * (updateRowDiff (G := G) c (a := a) (b := b) x b j)
-          unfold updateRowDiff
-          exact weightedLaplacianEntry_update_affine G c s(a, b) s b j.1
+          exact reducedLaplacian_entry_update_affine G c x s ⟨b, hbx⟩ j
         · rw [Matrix.updateRow_apply, ite_eq_right hk]
-          rw [reducedLaplacian_entry, reducedLaplacian_entry]
-          have hka : k.1 ≠ a := fun h => k.2 (h.trans hax)
-          have hkb : k.1 ≠ b := fun h => hk (Subtype.ext h)
-          rw [entry_update_eq_of_ne G c (u := k.1) hka hkb s j.1,
-            entry_update_eq_of_ne G c (u := k.1) hka hkb 0 j.1]
-      have hd := det_updateRow_add_smul
-        (reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨b, hbx⟩
-        (updateRowDiff (G := G) c (a := a) (b := b) x b) t
-      rw [hmat t, hd]
-      have hd1 := det_updateRow_add_smul
-        (reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨b, hbx⟩
-        (updateRowDiff (G := G) c (a := a) (b := b) x b) 1
-      rw [← hmat 1] at hd1
-      have hdiff : (reducedWeightedLaplacian G (Function.update c s(a, b) 1) x).det -
-          (reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).det =
-          ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).updateRow ⟨b, hbx⟩
-            (updateRowDiff (G := G) c (a := a) (b := b) x b)).det := by
-        rw [hd1]
-        ring
-      rw [hdiff]
-    · by_cases hbx : b = x
-      · have hax' : a ≠ x := hax
-        have hmat : ∀ s : ℝ,
-            reducedWeightedLaplacian G (Function.update c s(a, b) s) x
-              = (reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).updateRow
-                ⟨a, hax'⟩ ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨a, hax'⟩
-                  + s • updateRowDiff (G := G) c (a := a) (b := b) x a) := by
-          intro s
-          apply Matrix.ext
-          intro k j
-          by_cases hk : k = ⟨a, hax'⟩
-          · rw [hk]
+          exact hother s k j (fun h => k.2 (h.trans hax)) (fun h => hk (Subtype.ext h))
+      rw [hmat t, hmat 1, det_updateRow_add_smul, det_updateRow_add_smul]
+      ring
+    · have hne_ij : (⟨a, hax⟩ : {y : V // y ≠ x}) ≠ ⟨b, hbx⟩ := by
+        intro h
+        exact hab (congrArg Subtype.val h)
+      have hmat : ∀ s : ℝ,
+          reducedWeightedLaplacian G (Function.update c s(a, b) s) x
+            = ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).updateRow
+              ⟨a, hax⟩ ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨a, hax⟩
+                + s • updateRowDiff (G := G) c (a := a) (b := b) x a)).updateRow
+              ⟨b, hbx⟩ ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨b, hbx⟩
+                + s • (-updateRowDiff (G := G) c (a := a) (b := b) x a)) := by
+        intro s
+        apply Matrix.ext
+        intro k j
+        by_cases hka : k = ⟨a, hax⟩
+        · rw [hka]
+          simp only [Matrix.updateRow_apply, hne_ij, ↓reduceIte]
+          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+          exact reducedLaplacian_entry_update_affine G c x s ⟨a, hax⟩ j
+        · by_cases hkb : k = ⟨b, hbx⟩
+          · rw [hkb]
             simp only [Matrix.updateRow_apply, ↓reduceIte]
-            simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-            rw [reducedLaplacian_entry, reducedLaplacian_entry]
-            change (if a = j.1 then ∑ y ∈ G.neighborFinset a, (Function.update c s(a, b) s) s(a, y)
-                else if G.Adj a j.1 then -(Function.update c s(a, b) s) s(a, j.1) else 0)
-              = (if a = j.1 then ∑ y ∈ G.neighborFinset a, (Function.update c s(a, b) 0) s(a, y)
-                else if G.Adj a j.1 then -(Function.update c s(a, b) 0) s(a, j.1) else 0)
-              + s * (updateRowDiff (G := G) c (a := a) (b := b) x a j)
-            unfold updateRowDiff
-            exact weightedLaplacianEntry_update_affine G c s(a, b) s a j.1
-          · rw [Matrix.updateRow_apply, ite_eq_right hk]
-            rw [reducedLaplacian_entry, reducedLaplacian_entry]
-            have hka : k.1 ≠ a := fun h => hk (Subtype.ext h)
-            have hkb : k.1 ≠ b := fun h => k.2 (h.trans hbx)
-            rw [entry_update_eq_of_ne G c (u := k.1) hka hkb s j.1,
-              entry_update_eq_of_ne G c (u := k.1) hka hkb 0 j.1]
-        have hd := det_updateRow_add_smul
-          (reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨a, hax'⟩
-          (updateRowDiff (G := G) c (a := a) (b := b) x a) t
-        rw [hmat t, hd]
-        have hd1 := det_updateRow_add_smul
-          (reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨a, hax'⟩
-          (updateRowDiff (G := G) c (a := a) (b := b) x a) 1
-        rw [← hmat 1] at hd1
-        have hdiff : (reducedWeightedLaplacian G (Function.update c s(a, b) 1) x).det -
-            (reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).det =
-            ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).updateRow ⟨a, hax'⟩
-              (updateRowDiff (G := G) c (a := a) (b := b) x a)).det := by
-          rw [hd1]
-          ring
-        rw [hdiff]
-      · have hne_ij : (⟨a, hax⟩ : {y : V // y ≠ x}) ≠ ⟨b, hbx⟩ := by
-          intro h
-          exact hab (congrArg Subtype.val h)
-        have hmat : ∀ s : ℝ,
-            reducedWeightedLaplacian G (Function.update c s(a, b) s) x
-              = ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).updateRow
-                ⟨a, hax⟩ ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨a, hax⟩
-                  + s • updateRowDiff (G := G) c (a := a) (b := b) x a)).updateRow
-                ⟨b, hbx⟩ ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨b, hbx⟩
-                  + s • (-updateRowDiff (G := G) c (a := a) (b := b) x a)) := by
-          intro s
-          apply Matrix.ext
-          intro k j
-          by_cases hka : k = ⟨a, hax⟩
-          · rw [hka]
-            simp only [Matrix.updateRow_apply, hne_ij, ↓reduceIte]
-            simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-            rw [reducedLaplacian_entry, reducedLaplacian_entry]
-            change (if a = j.1 then ∑ y ∈ G.neighborFinset a, (Function.update c s(a, b) s) s(a, y)
-                else if G.Adj a j.1 then -(Function.update c s(a, b) s) s(a, j.1) else 0)
-              = (if a = j.1 then ∑ y ∈ G.neighborFinset a, (Function.update c s(a, b) 0) s(a, y)
-                else if G.Adj a j.1 then -(Function.update c s(a, b) 0) s(a, j.1) else 0)
-              + s * (updateRowDiff (G := G) c (a := a) (b := b) x a j)
-            unfold updateRowDiff
-            exact weightedLaplacianEntry_update_affine G c s(a, b) s a j.1
-          · by_cases hkb : k = ⟨b, hbx⟩
-            · rw [hkb]
-              simp only [Matrix.updateRow_apply, ↓reduceIte]
-              simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.neg_apply]
-              rw [reducedLaplacian_entry, reducedLaplacian_entry]
-              have hneg := updateRowDiff_neg (G := G) c hab x hax hbx j
-              have haff := weightedLaplacianEntry_update_affine G c s(a, b) s b j.1
-              have hdiffb : (if b = j.1 then
-                    ∑ y ∈ G.neighborFinset b, (Function.update c s(a, b) 1) s(b, y)
-                    else if G.Adj b j.1 then -(Function.update c s(a, b) 1) s(b, j.1)
-                    else 0)
-                  - (if b = j.1 then
-                    ∑ y ∈ G.neighborFinset b, (Function.update c s(a, b) 0) s(b, y)
-                    else if G.Adj b j.1 then -(Function.update c s(a, b) 0) s(b, j.1)
-                    else 0)
-                  = -updateRowDiff (G := G) c (a := a) (b := b) x a j := by
-                rw [← hneg]
-                rfl
-              rw [haff, hdiffb]
-            · simp only [Matrix.updateRow_apply, ite_eq_right hkb, ite_eq_right hka]
-              rw [reducedLaplacian_entry, reducedLaplacian_entry]
-              have hk1 : k.1 ≠ a := fun h => hka (Subtype.ext h)
-              have hk2 : k.1 ≠ b := fun h => hkb (Subtype.ext h)
-              rw [entry_update_eq_of_ne G c (u := k.1) hk1 hk2 s j.1,
-                entry_update_eq_of_ne G c (u := k.1) hk1 hk2 0 j.1]
-        have hd := det_updateRow_add_smul_neg
-          (reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) hne_ij
-          (updateRowDiff (G := G) c (a := a) (b := b) x a) t
-        rw [hmat t, hd]
-        have hd1 := det_updateRow_add_smul_neg
-          (reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) hne_ij
-          (updateRowDiff (G := G) c (a := a) (b := b) x a) 1
-        rw [← hmat 1] at hd1
-        have hdiff : (reducedWeightedLaplacian G (Function.update c s(a, b) 1) x).det -
-            (reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).det =
-            ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).updateRow ⟨a, hax⟩
-              (updateRowDiff (G := G) c (a := a) (b := b) x a)).det -
-            ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).updateRow ⟨b, hbx⟩
-              (updateRowDiff (G := G) c (a := a) (b := b) x a)).det := by
-          rw [hd1]
-          ring
-        rw [hdiff]
+            simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.neg_apply]
+            rw [reducedLaplacian_entry_update_affine G c x s ⟨b, hbx⟩ j,
+              updateRowDiff_neg (G := G) c hab x hax hbx j]
+          · simp only [Matrix.updateRow_apply, ite_eq_right hkb, ite_eq_right hka]
+            exact hother s k j (fun h => hka (Subtype.ext h)) (fun h => hkb (Subtype.ext h))
+      rw [hmat t, hmat 1, det_updateRow_add_smul_neg _ hne_ij,
+        det_updateRow_add_smul_neg _ hne_ij]
+      ring
 
 open Classical in
 /-- The weighted spanning-tree sum as a sum over a finset of subgraphs. -/

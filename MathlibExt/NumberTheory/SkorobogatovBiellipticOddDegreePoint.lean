@@ -29,6 +29,12 @@ $x^2+1$ and $x^2+2$ to satisfy the displayed equations.
 * Jean-Louis Colliot-Thélène, Problem 20 in the problem list of the AIM workshop
   *Rational and integral points on higher dimensional varieties* (2002),
   https://aimath.org/WWN/qptsurface2/qptsurface2.pdf.
+
+Source: AIM workshop Rational and integral points on higher dimensional varieties (2002), problem
+list, https://aimath.org/WWN/qptsurface2/qptsurface2.pdf, Problem 20 (J.-L. Colliot-Thélène).
+UnsolvedMath record UM-20000453 (`AIM-ALGEBRAIC_NUMBER_THEORY-0105`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 -/
 
 set_option autoImplicit false

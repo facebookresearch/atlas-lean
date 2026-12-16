@@ -162,6 +162,33 @@ private theorem abs_extrapolation_le {r e₁ e₂ C h : ℝ} {n : ℕ} (hr : 1 <
       div_le_div_of_nonneg_right (add_le_add (mul_le_mul_of_nonneg_left h₁ hr₀) h₂) hden
     _ = _ := by rw [mul_pow]; ring
 
+/-- Let `0 < r` and let `f` be `Cⁿ⁺¹` on `s = [x - r, x + r]`. If for every `t ≠ 0` the
+centered quotient of the degree-`n` Taylor polynomial of `f` on `s` at `x` is
+`derivWithin f s x + Q t`, then one `C ≥ 0` bounds `|centeredDifference f x t - (f'(x) + Q t)|`
+by `C * t^n` for every `0 < t ≤ r`. -/
+private theorem exists_abs_centeredDifference_sub_le {f Q : ℝ → ℝ} {x r : ℝ} {n : ℕ} (hr : 0 < r)
+    (hf : ContDiffOn ℝ (n + 1) f (Icc (x - r) (x + r)))
+    (hQ : ∀ t ≠ 0, centeredDifference (taylorWithinEval f n (Icc (x - r) (x + r)) x) x t =
+      derivWithin f (Icc (x - r) (x + r)) x + Q t) :
+    ∃ C ≥ 0, ∀ t, 0 < t → t ≤ r → |centeredDifference f x t - (deriv f x + Q t)| ≤ C * t ^ n := by
+  have hderiv : derivWithin f (Icc (x - r) (x + r)) x = deriv f x :=
+    derivWithin_of_mem_nhds (Icc_mem_nhds_iff.mpr ⟨by linarith, by linarith⟩)
+  obtain ⟨C, hC, hT⟩ :=
+    exists_centeredDifference_taylor_bound taylor_mean_remainder_lagrange hr hf
+  refine ⟨C, hC, fun t ht htr ↦ ?_⟩
+  simpa only [hQ t ht.ne', hderiv] using hT t ht htr
+
+/-- If `1 < r`, `(r * P₁ - P₂) / (r - 1) = L`, `|F₁ - P₁| ≤ C * h^n` and
+`|F₂ - P₂| ≤ C * (2*h)^n`, then `|L - (r * F₁ - F₂) / (r - 1)| ≤ ((r + 2^n) * C / (r - 1)) * h^n`.
+-/
+private theorem abs_sub_extrapolation_le {r F₁ F₂ P₁ P₂ L C h : ℝ} {n : ℕ} (hr : 1 < r)
+    (hL : (r * P₁ - P₂) / (r - 1) = L) (h₁ : |F₁ - P₁| ≤ C * h ^ n)
+    (h₂ : |F₂ - P₂| ≤ C * (2 * h) ^ n) :
+    |L - (r * F₁ - F₂) / (r - 1)| ≤ ((r + 2 ^ n) * C / (r - 1)) * h ^ n := by
+  rw [abs_sub_comm, ← hL, show (r * F₁ - F₂) / (r - 1) - (r * P₁ - P₂) / (r - 1) =
+    (r * (F₁ - P₁) - (F₂ - P₂)) / (r - 1) by ring]
+  exact abs_extrapolation_le hr h₁ h₂
+
 /-- Fourth-order error of the first Richardson extrapolation. If `h₀ > 0` and `f` is `C⁵` on
 `[x - 2*h₀, x + 2*h₀]`, one constant `C ≥ 0` bounds
 `|f'(x) - (4 D(h) - D(2h)) / 3|` by `C*h^4` for every `0 < h ≤ h₀`, where
@@ -170,28 +197,12 @@ is the ordinary derivative. -/
 theorem exists_abs_deriv_sub_richardsonDifference_le {f : ℝ → ℝ} {x h₀ : ℝ} (hh₀ : 0 < h₀)
     (hf : ContDiffOn ℝ 5 f (Icc (x - 2 * h₀) (x + 2 * h₀))) :
     ∃ C ≥ 0, ∀ h, 0 < h → h ≤ h₀ → |deriv f x - richardsonDifference f x h| ≤ C * h ^ 4 := by
-  let s := Icc (x - 2 * h₀) (x + 2 * h₀)
-  let a := iteratedDerivWithin 3 f s x / 6
-  have hderiv : derivWithin f s x = deriv f x :=
-    derivWithin_of_mem_nhds (Icc_mem_nhds_iff.mpr ⟨by linarith, by linarith⟩)
-  obtain ⟨C, hC, hT⟩ := exists_centeredDifference_taylor_bound (n := 4)
-    taylor_mean_remainder_lagrange (by positivity) hf
-  have hD (t : ℝ) (ht : 0 < t) (htr : t ≤ 2 * h₀) :
-      |centeredDifference f x t - (deriv f x + a * t ^ 2)| ≤ C * t ^ 4 := by
-    specialize hT t ht htr
-    change |centeredDifference f x t - centeredDifference (taylorWithinEval f 4 s x) x t| ≤ _ at hT
-    rwa [centeredDifference_taylor_four f s x t ht.ne', hderiv] at hT
+  obtain ⟨C, hC, hD⟩ := exists_abs_centeredDifference_sub_le (n := 4) (by positivity) hf
+    fun t ht ↦ centeredDifference_taylor_four f (Icc (x - 2 * h₀) (x + 2 * h₀)) x t ht
   refine ⟨20 * C / 3, by positivity, fun h hh hh' ↦ ?_⟩
-  rw [abs_sub_comm (deriv f x)]
-  rw [show richardsonDifference f x h - deriv f x =
-    (4 * (centeredDifference f x h - (deriv f x + a * h ^ 2)) -
-      (centeredDifference f x (2 * h) - (deriv f x + a * (2 * h) ^ 2))) / (4 - 1) by
-    unfold richardsonDifference
-    ring]
-  have hR := abs_extrapolation_le (r := 4) (by norm_num) (hD h hh (by linarith))
-    (hD (2 * h) (by positivity) (by linarith))
-  norm_num at hR ⊢
-  exact hR
+  convert abs_sub_extrapolation_le (r := 4) (L := deriv f x) (by norm_num) (by ring)
+    (hD h hh (by linarith)) (hD (2 * h) (by positivity) (by linarith)) using 2 <;>
+    norm_num [richardsonDifference]
 
 /-- Sixth-order error after repeating Richardson extrapolation. If `h₀ > 0` and `f` is `C⁷` on
 `[x - 2*h₀, x + 2*h₀]`, one constant `C ≥ 0` bounds
@@ -207,37 +218,19 @@ theorem exists_abs_deriv_sub_richardsonDifference_twice_le {f : ℝ → ℝ} {x 
   let s := Icc (x - 2 * h₀) (x + 2 * h₀)
   let a := iteratedDerivWithin 3 f s x / 6
   let b := iteratedDerivWithin 5 f s x / 120
-  have hderiv : derivWithin f s x = deriv f x :=
-    derivWithin_of_mem_nhds (Icc_mem_nhds_iff.mpr ⟨by linarith, by linarith⟩)
-  obtain ⟨C, hC, hT⟩ := exists_centeredDifference_taylor_bound (n := 6)
-    taylor_mean_remainder_lagrange (by positivity) hf
-  have hD (t : ℝ) (ht : 0 < t) (htr : t ≤ 2 * h₀) :
-      |centeredDifference f x t - (deriv f x + a * t ^ 2 + b * t ^ 4)| ≤ C * t ^ 6 := by
-    specialize hT t ht htr
-    change |centeredDifference f x t - centeredDifference (taylorWithinEval f 6 s x) x t| ≤ _ at hT
-    rwa [centeredDifference_taylor_six f s x t ht.ne', hderiv] at hT
+  obtain ⟨C, hC, hD⟩ := exists_abs_centeredDifference_sub_le (n := 6)
+    (Q := fun t ↦ a * t ^ 2 + b * t ^ 4) (by positivity) hf fun t ht ↦ by
+      rw [centeredDifference_taylor_six f s x t ht, add_assoc]
   let K := 68 * C / 3
   have hK : 0 ≤ K := by dsimp [K]; positivity
   have hS (t : ℝ) (ht : 0 < t) (htr : t ≤ h₀) :
       |richardsonDifference f x t - (deriv f x - 4 * b * t ^ 4)| ≤ K * t ^ 6 := by
-    rw [show richardsonDifference f x t - (deriv f x - 4 * b * t ^ 4) =
-      (4 * (centeredDifference f x t - (deriv f x + a * t ^ 2 + b * t ^ 4)) -
-        (centeredDifference f x (2 * t) - (deriv f x + a * (2 * t) ^ 2 + b * (2 * t) ^ 4))) /
-        (4 - 1) by
-      unfold richardsonDifference
-      ring]
-    have hR := abs_extrapolation_le (r := 4) (by norm_num) (hD t ht (by linarith))
-      (hD (2 * t) (by positivity) (by linarith))
-    norm_num [K] at hR ⊢
-    exact hR
+    rw [abs_sub_comm]
+    convert abs_sub_extrapolation_le (r := 4) (L := deriv f x - 4 * b * t ^ 4) (by norm_num)
+      (by ring) (hD t ht (by linarith)) (hD (2 * t) (by positivity) (by linarith)) using 2 <;>
+      norm_num [K, richardsonDifference]
   refine ⟨80 * K / 15, by positivity, fun h hh hh' ↦ ?_⟩
-  rw [abs_sub_comm (deriv f x)]
-  rw [show (16 * richardsonDifference f x h - richardsonDifference f x (2 * h)) / 15 - deriv f x =
-    (16 * (richardsonDifference f x h - (deriv f x - 4 * b * h ^ 4)) -
-      (richardsonDifference f x (2 * h) - (deriv f x - 4 * b * (2 * h) ^ 4))) / (16 - 1) by ring]
-  have hR := abs_extrapolation_le (r := 16) (by norm_num) (hS h hh (by linarith))
-    (hS (2 * h) (by positivity) (by linarith))
-  norm_num at hR ⊢
-  exact hR
+  convert abs_sub_extrapolation_le (r := 16) (L := deriv f x) (by norm_num) (by ring)
+    (hS h hh (by linarith)) (hS (2 * h) (by positivity) (by linarith)) using 2 <;> norm_num
 
 end MetaMathlibExt

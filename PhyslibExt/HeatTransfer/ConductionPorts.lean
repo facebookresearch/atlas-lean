@@ -438,6 +438,20 @@ theorem robin_uniqueness {D L k h0 hL Ta T : ℝ} (hD : 0 ≤ D) (hL0 : 0 < L)
 
 /-! ## C. Fixtures -/
 
+/-- The shifted cosine `y ↦ Ta + c * cos (μ * (y - s))` has derivative
+`-μ * c * sin (μ * (x - s))` at every `x`. -/
+private lemma hasDerivAt_const_add_mul_cos_shift (Ta c μ s x : ℝ) :
+    HasDerivAt (fun y => Ta + c * Real.cos (μ * (y - s))) (-μ * c * Real.sin (μ * (x - s))) x := by
+  convert ((((hasDerivAt_id' x).sub_const s).const_mul μ).cos.const_mul c).const_add Ta using 1
+  ring
+
+/-- The shifted sine `y ↦ c * sin (μ * (y - s))` has derivative
+`μ * c * cos (μ * (x - s))` at every `x`. -/
+private lemma hasDerivAt_mul_sin_shift (c μ s x : ℝ) :
+    HasDerivAt (fun y => c * Real.sin (μ * (y - s))) (μ * c * Real.cos (μ * (x - s))) x := by
+  convert (((hasDerivAt_id' x).sub_const s).const_mul μ).sin.const_mul c using 1
+  ring
+
 /-- Robin cosine mode (nonzero fixture). `u t x = Ta + exp (-D * μ^2 * t) *
 cos (μ * (x - L / 2))` with `ux` its `x`-derivative solves `u_t = D * u_xx` at
 every point, satisfies the outward Robin conditions at both ends with
@@ -488,32 +502,12 @@ lemma robinCosineMode {D k μ L Ta : ℝ} (hk : 0 < k) (hμ : 0 ≤ μ) (hL0 : 0
       ring
     rwa [hval] at hfin
   · intro t x
-    change HasDerivAt (fun y : ℝ => Ta + Real.exp (-D * μ ^ 2 * t) * Real.cos (μ * (y - L / 2)))
-      (-μ * Real.exp (-D * μ ^ 2 * t) * Real.sin (μ * (x - L / 2))) x
-    have hφ : HasDerivAt (fun y : ℝ => μ * (y - L / 2)) μ x := by
-      simpa only [mul_one] using ((hasDerivAt_id' x).sub_const (L / 2)).const_mul μ
-    have hcos : HasDerivAt (fun y : ℝ => Real.cos (μ * (y - L / 2)))
-        (-Real.sin (μ * (x - L / 2)) * μ) x :=
-      (Real.hasDerivAt_cos _).comp x hφ
-    have hmul := hcos.const_mul (Real.exp (-D * μ ^ 2 * t))
-    have hfin := hmul.const_add Ta
-    have hval : Real.exp (-D * μ ^ 2 * t) * (-Real.sin (μ * (x - L / 2)) * μ)
-        = -μ * Real.exp (-D * μ ^ 2 * t) * Real.sin (μ * (x - L / 2)) := by
-      ring
-    rwa [hval] at hfin
+    exact hasDerivAt_const_add_mul_cos_shift Ta (Real.exp (-D * μ ^ 2 * t)) μ (L / 2) x
   · intro t x
     change HasDerivAt (fun y : ℝ => -μ * Real.exp (-D * μ ^ 2 * t) * Real.sin (μ * (y - L / 2)))
       (-μ ^ 2 * Real.exp (-D * μ ^ 2 * t) * Real.cos (μ * (x - L / 2))) x
-    have hφ : HasDerivAt (fun y : ℝ => μ * (y - L / 2)) μ x := by
-      simpa only [mul_one] using ((hasDerivAt_id' x).sub_const (L / 2)).const_mul μ
-    have hsin : HasDerivAt (fun y : ℝ => Real.sin (μ * (y - L / 2)))
-        (Real.cos (μ * (x - L / 2)) * μ) x :=
-      (Real.hasDerivAt_sin _).comp x hφ
-    have hfin := hsin.const_mul (-μ * Real.exp (-D * μ ^ 2 * t))
-    have hval : (-μ * Real.exp (-D * μ ^ 2 * t)) * (Real.cos (μ * (x - L / 2)) * μ)
-        = -μ ^ 2 * Real.exp (-D * μ ^ 2 * t) * Real.cos (μ * (x - L / 2)) := by
-      ring
-    rwa [hval] at hfin
+    convert hasDerivAt_mul_sin_shift (-μ * Real.exp (-D * μ ^ 2 * t)) μ (L / 2) x using 1
+    ring
   · intro t x
     change -D * μ ^ 2 * Real.exp (-D * μ ^ 2 * t) * Real.cos (μ * (x - L / 2))
       = D * (-μ ^ 2 * Real.exp (-D * μ ^ 2 * t) * Real.cos (μ * (x - L / 2)))
@@ -572,18 +566,8 @@ lemma neumannCosineMode {D k L Ta : ℝ} (hL0 : 0 < L) :
     exact div_mul_cancel₀ _ hL'
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro t x
-    change HasDerivAt (fun y : ℝ => Ta + Real.exp (-D * μ ^ 2 * t) * Real.cos (μ * y))
-      (-μ * Real.exp (-D * μ ^ 2 * t) * Real.sin (μ * x)) x
-    have hφ : HasDerivAt (fun y : ℝ => μ * y) μ x := by
-      simpa only [mul_one] using (hasDerivAt_id' x).const_mul μ
-    have hcos : HasDerivAt (fun y : ℝ => Real.cos (μ * y)) (-Real.sin (μ * x) * μ) x :=
-      (Real.hasDerivAt_cos _).comp x hφ
-    have hmul := hcos.const_mul (Real.exp (-D * μ ^ 2 * t))
-    have hfin := hmul.const_add Ta
-    have hval : Real.exp (-D * μ ^ 2 * t) * (-Real.sin (μ * x) * μ)
-        = -μ * Real.exp (-D * μ ^ 2 * t) * Real.sin (μ * x) := by
-      ring
-    rwa [hval] at hfin
+    simpa only [sub_zero] using
+      hasDerivAt_const_add_mul_cos_shift Ta (Real.exp (-D * μ ^ 2 * t)) μ 0 x
   · intro t
     change k * (-μ * Real.exp (-D * μ ^ 2 * t) * Real.sin (μ * 0))
       = 0 * ((Ta + Real.exp (-D * μ ^ 2 * t) * Real.cos (μ * 0)) - Ta)

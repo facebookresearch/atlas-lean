@@ -32,6 +32,10 @@ its complementary phase converges to a nonzero point of the unit circle.
   `plby/lean-proofs`, `src/latest/ErdosProblems/Erdos1147.lean`, lines 297–507, at commit
   `8822f7ddef30fadbd92e1c6ab4ed897af356af5e`.
   <https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos1147.lean#L297-L507>
+
+Source: T. F. Bloom, Erdős Problems, Problem #1147, https://www.erdosproblems.com/1147 (status
+DISPROVED (LEAN)). UnsolvedMath record UM-30007188 (`EP-1147`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.QuadraticRecurrenceAdditiveBasisErdosProblem1147Wanted
@@ -246,7 +250,7 @@ private theorem eventually_complement_not_mem (a : ℕ) :
   filter_upwards [he, hp] with i he hp hi
   exact (hp.trans (norm_quadraticPhase_lt hi)).not_gt he
 
-/-- **Negative answer to Erdős Problem 1147.** For some positive irrational `α`,
+/-- **Negation of Erdős Problem 1147, as a statement.** For some positive irrational `α`,
 `quadraticRecurrenceSet α` is not an asymptotic additive basis of order `2`.
 
 Source: J. Konieczny, *Sets of recurrence as bases for the positive integers*,

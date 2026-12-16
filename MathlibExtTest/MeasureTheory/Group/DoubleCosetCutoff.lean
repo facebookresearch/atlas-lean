@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 The exact source statement below is adapted from `anthropics/fermats-last-theorem`,
 commit `6e837e75355538c7f80bab5b956861e86c4eacc2`,
 `Theorems/Thm_MeasureTheory_exists_section_integral_mul_eq_sum_div_of_forall_eq_of_forall_exists.lean`.
-Copyright (c) 2026 Anthropic, PBC. Licensed under the Apache License, Version 2.0
+Copyright 2026 Anthropic, PBC
+Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 -/
 

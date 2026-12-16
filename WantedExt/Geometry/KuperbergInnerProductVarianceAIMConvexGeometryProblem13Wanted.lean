@@ -32,7 +32,7 @@ namespace MathlibExt.Geometry.KuperbergInnerProductVarianceAIMConvexGeometryProb
 Source: Problems from the workshop Mahler's conjecture and duality in convex geometry, American
 Institute of Mathematics, August 9-13, 2010, notes by J. Kim, item 17 (G. Kuperberg),
 https://aimath.org/WWN/mahlerduality/mahlerduality.pdf. UnsolvedMath record UM-20001281
-(`AIM-CONVEX_GEOMETRY-0013`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-CONVEX_GEOMETRY-0013`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `X` is uniform on `K` and `Y` uniform on the polar body `K° = {y | ∀ x ∈ K, ⟪x, y⟫ ≤ 1}`,
 independent, so `E f(X, Y) = (|K| |K°|)⁻¹ ∫_K ∫_{K°} f`, and the variance is

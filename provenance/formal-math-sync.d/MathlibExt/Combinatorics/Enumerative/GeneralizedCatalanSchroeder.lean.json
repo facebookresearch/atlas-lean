@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/GeneralizedCatalanSchroeder.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6c365b8e0271fd5ff8483663553a2aa4cb72f4c58b7703574f0d56b045e004c1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: Publish the Catalan equation and square-coefficient identity over arbitrary commutative rings. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "40fde93bff7793d882ab1259b39d73830da732284cfb9fefe28affc34c82ffdb"}
-  ]
-}

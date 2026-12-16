@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.IntegerGroupTopologyPowerSumKourovka15Problem79
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.79 (I. V.
-Protasov). UnsolvedMath record UM-00701167 (`KOU-15.79`), dataset ulamai/UnsolvedMath v1.8.0.
+Protasov). UnsolvedMath record UM-00701167 (`KOU-15.79`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A group topology on `(ℤ, +)` is a topology making it a topological additive group
 (`IsTopologicalAddGroup`); Hausdorff is `T2Space`; the sequence is indexed by `n ∈ ℕ`.

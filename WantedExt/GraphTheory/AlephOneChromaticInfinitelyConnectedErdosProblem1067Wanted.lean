@@ -26,7 +26,8 @@ namespace MathlibExt.GraphTheory.AlephOneChromaticInfinitelyConnectedErdosProble
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1067, https://www.erdosproblems.com/1067 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30007151 (`EP-1067`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30007151 (`EP-1067`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Chromatic number `ℵ₁` is `MathlibExt`'s `SimpleGraph.chromaticCardinal G = ℵ₁` (the least
 cardinality of a color type of a proper coloring). Infinitely connected means any two distinct

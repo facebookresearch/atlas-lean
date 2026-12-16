@@ -95,6 +95,13 @@ theorem mapsTo_iterate_step_positiveQuadrant {r a c : ℝ}
     Set.MapsTo (step r a c)^[n] positiveQuadrant positiveQuadrant :=
   (mapsTo_step_positiveQuadrant hr ha hc).iterate n
 
+/-- For `r > 1` and `a > 0`, the parasitoid coordinate `P* = log r / a` of
+`positiveEquilibrium r a c` satisfies `exp(-a P*) = r⁻¹`. -/
+private theorem exp_neg_mul_positiveEquilibrium_snd {r a c : ℝ} (hr : 1 < r) (ha : 0 < a) :
+    Real.exp (-(a * (positiveEquilibrium r a c).2)) = r⁻¹ := by
+  simp only [positiveEquilibrium, mul_div_cancel₀ _ ha.ne']
+  rw [Real.exp_neg, Real.exp_log (lt_trans zero_lt_one hr)]
+
 /-- **The positive equilibrium.** For a growth factor `r > 1`, search parameter `a > 0` and
 conversion `c > 0`, the point `positiveEquilibrium r a c = (r log r / ((r - 1) a c), log r / a)`
 lies in the positive quadrant and is a fixed point of the map. -/
@@ -103,9 +110,7 @@ theorem positiveEquilibrium_spec {r a c : ℝ}
     positiveEquilibrium r a c ∈ positiveQuadrant ∧
       IsFixedPt (step r a c) (positiveEquilibrium r a c) := by
   have hr0 : 0 < r := lt_trans zero_lt_one hr
-  have he : Real.exp (-(a * (positiveEquilibrium r a c).2)) = r⁻¹ := by
-    simp only [positiveEquilibrium, mul_div_cancel₀ _ ha.ne']
-    rw [Real.exp_neg, Real.exp_log hr0]
+  have he := exp_neg_mul_positiveEquilibrium_snd (c := c) hr ha
   refine ⟨⟨div_pos (mul_pos hr0 (Real.log_pos hr))
     (mul_pos (mul_pos (sub_pos.mpr hr) ha) hc),
     div_pos (Real.log_pos hr) ha⟩, ?_⟩
@@ -201,10 +206,7 @@ theorem jacobian_positiveEquilibrium {r a c : ℝ}
       !![1, -(a * (positiveEquilibrium r a c).1);
          c * (1 - 1 / r), Real.log r / (r - 1)] := by
   have hr0 : 0 < r := lt_trans zero_lt_one hr
-  have he : Real.exp (-(a * (positiveEquilibrium r a c).2)) = r⁻¹ := by
-    simp only [positiveEquilibrium, mul_div_cancel₀ _ ha.ne']
-    rw [Real.exp_neg, Real.exp_log hr0]
-  simp only [jacobian, he]
+  simp only [jacobian, exp_neg_mul_positiveEquilibrium_snd hr ha]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [positiveEquilibrium] <;>
     field_simp [hr0.ne', ha.ne', hc.ne', (sub_pos.mpr hr).ne']
@@ -257,61 +259,33 @@ theorem spectrum_jacobian_positiveEquilibrium {r a c : ℝ}
       ‖z‖ = Real.sqrt (r * Real.log r / (r - 1)) ∧
       ‖star z‖ = ‖z‖ ∧ 1 < ‖z‖ := by
   obtain ⟨hu0, hu1, hΔ⟩ := log_ratio_bounds hr
-  let τ := 1 + Real.log r / (r - 1)
-  let Δ := r * Real.log r / (r - 1)
-  have hd : τ ^ 2 < 4 * Δ := by
+  have htr := trace_jacobian_positiveEquilibrium hr ha hc
+  have hdet := det_jacobian_positiveEquilibrium hr ha hc
+  set M := jacobian r a c (positiveEquilibrium r a c)
+  have hd : M.trace ^ 2 < 4 * M.det := by
     have := mul_pos (sub_pos.mpr hu1) (show 0 < 3 + Real.log r / (r - 1) by linarith)
-    dsimp [τ, Δ]
+    rw [htr, hdet]
     nlinarith
-  let s := Real.sqrt (4 * Δ - τ ^ 2) / 2
-  let z : ℂ := ⟨τ / 2, s⟩
-  have hs0 : 0 < s := div_pos (Real.sqrt_pos.mpr (by linarith)) (by norm_num)
-  have hs : s ^ 2 = Δ - (τ / 2) ^ 2 := by
-    have := Real.sq_sqrt (show 0 ≤ 4 * Δ - τ ^ 2 by linarith)
-    dsimp [s]
-    nlinarith
-  have hz : MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot τ Δ z := by
-    unfold MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot
-    apply Complex.ext <;> simp [z, pow_two] <;> nlinarith
-  have hstar : MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot τ Δ (star z) := by
-    unfold MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot
-    apply Complex.ext <;> simp [z, pow_two] <;> nlinarith
-  have hn : ‖z‖ = Real.sqrt Δ := by
-    rw [Complex.norm_def, Complex.normSq_apply]
+  obtain ⟨z0, him0, hre0, hspec0⟩ :=
+    MathlibExt.Biology.Dynamics.PlanarStability.spectrum_eq_conjPair hd
+  have hn0 : ‖z0‖ = Real.sqrt (r * Real.log r / (r - 1)) := by
+    have hroot := (MathlibExt.Biology.Dynamics.PlanarStability.mem_spectrum_iff_isCharRoot
+      M z0).mp ((hspec0 z0).mpr (Or.inl rfl))
+    obtain ⟨h1, -⟩ := hroot.re_im
+    rw [Complex.norm_def, Complex.normSq_apply, ← hdet]
     congr 1
-    dsimp [z]
-    nlinarith
-  refine ⟨z, hs0, ?_, hn, norm_star z, ?_⟩
-  · ext w
-    rw [MathlibExt.Biology.Dynamics.PlanarStability.mem_spectrum_iff_isCharRoot,
-      trace_jacobian_positiveEquilibrium hr ha hc,
-      det_jacobian_positiveEquilibrium hr ha hc]
-    change MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot τ Δ w ↔
-      w ∈ ({z, star z} : Set ℂ)
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-    constructor
-    · intro hw
-      obtain ⟨h1, h2⟩ := hw.re_im
-      have him := hw.im_ne_zero hd
-      have hre : w.re = τ / 2 := by
-        have := (mul_eq_zero.mp h2).resolve_left him
-        linarith
-      have hsq : (w.im - s) * (w.im + s) = 0 := by rw [hre] at h1; nlinarith
-      rcases mul_eq_zero.mp hsq with h | h
-      · left
-        apply Complex.ext
-        · exact hre
-        · dsimp [z]; linarith
-      · right
-        apply Complex.ext
-        · simpa [z] using hre
-        · simp [z]; linarith
-    · rintro (rfl | rfl)
-      · exact hz
-      · exact hstar
-  · rw [hn]
-    have := Real.sqrt_lt_sqrt (show (0 : ℝ) ≤ 1 by norm_num) hΔ
-    simpa using this
+    linear_combination (-1 : ℝ) * h1 + 2 * z0.re * hre0
+  -- Of the conjugate pair `z0, z̄0`, take the eigenvalue with positive imaginary part.
+  obtain ⟨z, hz, hspec, hn⟩ : ∃ z : ℂ, 0 < z.im ∧
+      (∀ w, w ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)) ↔ w = z ∨ w = star z) ∧ ‖z‖ = ‖z0‖ := by
+    rcases him0.lt_or_gt with h | h
+    · refine ⟨star z0, by simpa using h, fun w => ?_, norm_star z0⟩
+      rw [hspec0, star_star, starRingEnd_apply, or_comm]
+    · exact ⟨z0, h, hspec0, rfl⟩
+  refine ⟨z, hz, Set.ext hspec, hn.trans hn0, norm_star z, ?_⟩
+  rw [hn, hn0]
+  have := Real.sqrt_lt_sqrt (show (0 : ℝ) ≤ 1 by norm_num) hΔ
+  simpa using this
 
 private theorem rotation_square (t s b k : ℝ) (hs : s ≠ 0)
     (h : b * k = -((1 - t) ^ 2 + s ^ 2)) :

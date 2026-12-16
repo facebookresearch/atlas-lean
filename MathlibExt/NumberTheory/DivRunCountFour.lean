@@ -127,6 +127,24 @@ private theorem mem_Icc_iff_natAbs_le (a : ℤ) (B : ℕ) :
   simp only [Finset.mem_Icc]
   omega
 
+/-- Let `q = B / d.natAbs` in `ℕ`, so `q = 0` when `d = 0`. If `d ∣ a` and
+`a ∈ [-B, B]`, then `a / d ∈ [-q, q]`. -/
+private theorem div_mem_Icc_of_dvd (B : ℕ) (d a : ℤ) (h : d ∣ a)
+    (ha : a ∈ Finset.Icc (-(B : ℤ)) B) :
+    a / d ∈ Finset.Icc (-((B / d.natAbs : ℕ) : ℤ)) (B / d.natAbs : ℕ) := by
+  rw [mem_Icc_iff_natAbs_le, Int.natAbs_ediv_of_dvd h]
+  exact Nat.div_le_div_right ((mem_Icc_iff_natAbs_le a B).mp ha)
+
+/-- Let `q = B / d.natAbs` in `ℕ`, so `q = 0` when `d = 0`. If `b ∈ [-q, q]`,
+then `d * b ∈ [-B, B]`. -/
+private theorem mul_mem_Icc_of_mem_Icc_div (B : ℕ) (d b : ℤ)
+    (hb : b ∈ Finset.Icc (-((B / d.natAbs : ℕ) : ℤ)) (B / d.natAbs : ℕ)) :
+    d * b ∈ Finset.Icc (-(B : ℤ)) B := by
+  rw [mem_Icc_iff_natAbs_le, Int.natAbs_mul]
+  calc d.natAbs * b.natAbs ≤ d.natAbs * (B / d.natAbs) :=
+        Nat.mul_le_mul le_rfl ((mem_Icc_iff_natAbs_le b (B / d.natAbs)).mp hb)
+    _ ≤ B := Nat.mul_div_le B d.natAbs
+
 private theorem card_filter_scaled (B : ℕ) (x y : ℤ) (hx : x ≠ 0) (hy : y ≠ 0)
     (hxy : x + y ≠ 0) :
     (Finset.filter (fun t => x ∣ t.1 ∧ y ∣ t.2.1 ∧ x + y ∣ t.2.2 ∧
@@ -145,18 +163,10 @@ private theorem card_filter_scaled (B : ℕ) (x y : ℤ) (hx : x ≠ 0) (hy : y 
     obtain ⟨haC, hq⟩ := ha
     simp only [Finset.mem_product] at haC
     obtain ⟨ha1, ha2, ha3⟩ := haC
-    have hb1 : a.1.natAbs ≤ B := (mem_Icc_iff_natAbs_le a.1 B).mp ha1
-    have hb2 : a.2.1.natAbs ≤ B := (mem_Icc_iff_natAbs_le a.2.1 B).mp ha2
-    have hb3 : a.2.2.natAbs ≤ B := (mem_Icc_iff_natAbs_le a.2.2 B).mp ha3
     refine ⟨?_, ?_⟩
     · simp only [Finset.mem_product]
-      refine ⟨?_, ?_, ?_⟩
-      · exact (mem_Icc_iff_natAbs_le (a.1 / x) (B / x.natAbs)).mpr
-          (by rw [Int.natAbs_ediv_of_dvd hq.1]; exact Nat.div_le_div_right hb1)
-      · exact (mem_Icc_iff_natAbs_le (a.2.1 / y) (B / y.natAbs)).mpr
-          (by rw [Int.natAbs_ediv_of_dvd hq.2.1]; exact Nat.div_le_div_right hb2)
-      · exact (mem_Icc_iff_natAbs_le (a.2.2 / (x + y)) (B / (x + y).natAbs)).mpr
-          (by rw [Int.natAbs_ediv_of_dvd hq.2.2.1]; exact Nat.div_le_div_right hb3)
+      exact ⟨div_mem_Icc_of_dvd B x a.1 hq.1 ha1, div_mem_Icc_of_dvd B y a.2.1 hq.2.1 ha2,
+        div_mem_Icc_of_dvd B (x + y) a.2.2 hq.2.2.1 ha3⟩
     · rw [Int.mul_ediv_cancel' hq.1, Int.mul_ediv_cancel' hq.2.1,
         Int.mul_ediv_cancel' hq.2.2.1]
       exact hq.2.2.2
@@ -165,33 +175,10 @@ private theorem card_filter_scaled (B : ℕ) (x y : ℤ) (hx : x ≠ 0) (hy : y 
     obtain ⟨hbC, hq⟩ := hb
     simp only [Finset.mem_product] at hbC
     obtain ⟨hb1, hb2, hb3⟩ := hbC
-    have hc1 : b.1.natAbs ≤ B / x.natAbs :=
-      (mem_Icc_iff_natAbs_le b.1 (B / x.natAbs)).mp hb1
-    have hc2 : b.2.1.natAbs ≤ B / y.natAbs :=
-      (mem_Icc_iff_natAbs_le b.2.1 (B / y.natAbs)).mp hb2
-    have hc3 : b.2.2.natAbs ≤ B / (x + y).natAbs :=
-      (mem_Icc_iff_natAbs_le b.2.2 (B / (x + y).natAbs)).mp hb3
     refine ⟨?_, ?_⟩
     · simp only [Finset.mem_product]
-      refine ⟨?_, ?_, ?_⟩
-      · exact (mem_Icc_iff_natAbs_le (x * b.1) B).mpr (by
-          rw [Int.natAbs_mul]
-          calc x.natAbs * b.1.natAbs ≤ x.natAbs * (B / x.natAbs) :=
-                Nat.mul_le_mul le_rfl hc1
-            _ = B / x.natAbs * x.natAbs := by rw [mul_comm]
-            _ ≤ B := Nat.div_mul_le_self B x.natAbs)
-      · exact (mem_Icc_iff_natAbs_le (y * b.2.1) B).mpr (by
-          rw [Int.natAbs_mul]
-          calc y.natAbs * b.2.1.natAbs ≤ y.natAbs * (B / y.natAbs) :=
-                Nat.mul_le_mul le_rfl hc2
-            _ = B / y.natAbs * y.natAbs := by rw [mul_comm]
-            _ ≤ B := Nat.div_mul_le_self B y.natAbs)
-      · exact (mem_Icc_iff_natAbs_le ((x + y) * b.2.2) B).mpr (by
-          rw [Int.natAbs_mul]
-          calc (x + y).natAbs * b.2.2.natAbs ≤ (x + y).natAbs * (B / (x + y).natAbs) :=
-                Nat.mul_le_mul le_rfl hc3
-            _ = B / (x + y).natAbs * (x + y).natAbs := by rw [mul_comm]
-            _ ≤ B := Nat.div_mul_le_self B (x + y).natAbs)
+      exact ⟨mul_mem_Icc_of_mem_Icc_div B x b.1 hb1, mul_mem_Icc_of_mem_Icc_div B y b.2.1 hb2,
+        mul_mem_Icc_of_mem_Icc_div B (x + y) b.2.2 hb3⟩
     · exact ⟨dvd_mul_right x b.1, dvd_mul_right y b.2.1, dvd_mul_right (x + y) b.2.2, hq⟩
   · intro a ha
     rw [Finset.mem_filter] at ha

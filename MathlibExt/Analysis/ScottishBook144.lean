@@ -33,10 +33,10 @@ def ScottishBookProblem144Claim : Prop :=
         0 < MeasureTheory.volume (f '' U)
 
 /--
-**Scottish Book Problem 144 is false as stated.** The Scottish Book Problem 144 claim fails: some
-separable real Banach space $E$ admits no injective map $f$ from its unit sphere $K$ to $[0, 1]$
-such that the image under $f$ of every nonempty open subset of $K$ has positive Lebesgue outer
-measure.
+**Negation of Scottish Book Problem 144 as stated, as a statement.** The Scottish Book Problem 144
+claim fails: some separable real Banach space $E$ admits no injective map $f$ from its unit sphere
+$K$ to $[0, 1]$ such that the image under $f$ of every nonempty open subset of $K$ has positive
+Lebesgue outer measure.
 
 For example, take $E = \mathbb{R}$: its unit sphere is $\{-1, 1\}$, so $U = \{1\}$ is a nonempty
 open subset of $K$, and its image under any $f$ is a single point, of measure zero. The source

@@ -45,6 +45,22 @@ private theorem btSieveWeight_hasDerivAt (z : ℕ) (t : ℝ)
   · simp only [Pi.add_apply, id_eq, zero_mul, zero_add]
     ring
 
+/-- If `c 0 = 0`, then the prefix sum `∑_{k=0}^{n} c k` equals `∑_{q=1}^{n} c q`. -/
+private theorem btWeightedPrefix_eq_sum_Icc_one (c : ℕ → ℝ) (hc : c 0 = 0) (n : ℕ) :
+    btWeightedPrefix c n = ∑ q ∈ Icc 1 n, c q := by
+  rw [btWeightedPrefix, ← Finset.add_sum_Ioc_eq_sum_Icc (f := c) (Nat.zero_le n), hc,
+    zero_add, ← Finset.Icc_add_one_left_eq_Ioc (0 : ℕ) n, zero_add]
+
+/-- The kernel `t ↦ z / (z + t) ^ 2` is continuous on the interval `[6, z]`. -/
+private theorem btSieveKernel_continuousOn (z : ℕ) :
+    ContinuousOn (btSieveKernel z) (Set.Icc (6 : ℝ) z) := by
+  intro t ht
+  apply ContinuousAt.continuousWithinAt
+  have htpos : 0 < t := by linarith [ht.1]
+  have hden : (z : ℝ) + t ≠ 0 := by positivity
+  exact continuousAt_const.div ((continuousAt_const.add continuousAt_id).pow 2)
+    (pow_ne_zero 2 hden)
+
 private theorem btAbelDecomposition (c : ℕ → ℝ) (z : ℕ) (hc : c 0 = 0)
     (hz : 6 ≤ z) :
     (∑ q ∈ (Icc 1 z : Finset ℕ), btSieveWeight z (q : ℝ) * c q) =
@@ -67,17 +83,8 @@ private theorem btAbelDecomposition (c : ℕ → ℝ) (z : ℕ) (hc : c 0 = 0)
       deriv (btSieveWeight z) t = -btSieveKernel z t :=
     (btSieveWeight_hasDerivAt z t (hne t ht)).deriv
   have hint : IntegrableOn (deriv (btSieveWeight z)) (Set.Icc (6 : ℝ) z) := by
-    have hk : ContinuousOn (fun t : ℝ ↦ -btSieveKernel z t)
-        (Set.Icc (6 : ℝ) z) := by
-      intro t ht
-      apply ContinuousAt.continuousWithinAt
-      have htpos : 0 < t := by linarith [ht.1]
-      have hden : (z : ℝ) + t ≠ 0 := by positivity
-      have hdenpow : ((z : ℝ) + t) ^ 2 ≠ 0 := pow_ne_zero 2 hden
-      exact ((continuousAt_const.div
-        ((continuousAt_const.add continuousAt_id).pow 2) hdenpow).neg)
-    exact hk.integrableOn_Icc.congr_fun (fun t ht ↦ (hderiv t ht).symm)
-      measurableSet_Icc
+    exact (btSieveKernel_continuousOn z).neg.integrableOn_Icc.congr_fun
+      (fun t ht ↦ (hderiv t ht).symm) measurableSet_Icc
   have habel := sum_mul_eq_sub_sub_integral_mul' c hz hdiff hint
   norm_num only [Nat.cast_ofNat] at habel
   have hsets : Icc 1 z = Icc 1 6 ∪ Ioc 6 z := by
@@ -95,15 +102,6 @@ private theorem btAbelDecomposition (c : ℕ → ℝ) (z : ℕ) (hc : c 0 = 0)
         (∑ q ∈ (Icc 1 6 : Finset ℕ), btSieveWeight z (q : ℝ) * c q) +
           ∑ q ∈ (Ioc 6 z : Finset ℕ), btSieveWeight z (q : ℝ) * c q := by
     rw [hsets, Finset.sum_union hdisj]
-  have hprefix : btWeightedPrefix c 6 = ∑ q ∈ Icc 1 6, c q := by
-    rw [btWeightedPrefix]
-    have hset : Icc 0 6 = {0} ∪ Icc 1 6 := by
-      ext q
-      simp only [mem_Icc, mem_union, mem_singleton]
-      omega
-    rw [hset, Finset.sum_union]
-    · simp [hc]
-    · exact Finset.disjoint_left.mpr (by simp)
   have hintegral :
       (∫ t in Set.Ioc (6 : ℝ) z,
         deriv (btSieveWeight z) t * ∑ k ∈ Icc 0 ⌊t⌋₊, c k) =
@@ -124,7 +122,7 @@ private theorem btAbelDecomposition (c : ℕ → ℝ) (z : ℕ) (hc : c 0 = 0)
         btSieveWeight z 6 * btWeightedPrefix c 6 +
           ∫ t in Set.Ioc (6 : ℝ) z,
             btSieveKernel z t * btWeightedPrefix c ⌊t⌋₊) = _
-  rw [hprefix]
+  rw [btWeightedPrefix_eq_sum_Icc_one c hc 6]
   simp_rw [sub_mul]
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
   ring
@@ -137,19 +135,12 @@ private theorem btIntegralPrefixLower (c : ℕ → ℝ) (C : ℝ) (z : ℕ)
       ∫ t in Set.Ioc (6 : ℝ) z,
         btSieveKernel z t * btWeightedPrefix c ⌊t⌋₊ := by
   have hzR : (6 : ℝ) ≤ z := by exact_mod_cast hz
-  have hkerCont : ContinuousOn (btSieveKernel z) (Set.Icc (6 : ℝ) z) := by
-    intro t ht
-    apply ContinuousAt.continuousWithinAt
-    have htpos : 0 < t := by linarith [ht.1]
-    have hden : (z : ℝ) + t ≠ 0 := by positivity
-    have hdenpow : ((z : ℝ) + t) ^ 2 ≠ 0 := pow_ne_zero 2 hden
-    exact continuousAt_const.div ((continuousAt_const.add continuousAt_id).pow 2) hdenpow
   have hkerInt : IntegrableOn (btSieveKernel z) (Set.Icc (6 : ℝ) z) :=
-    hkerCont.integrableOn_Icc
+    (btSieveKernel_continuousOn z).integrableOn_Icc
   have hleftCont :
       ContinuousOn (fun t : ℝ ↦ btSieveKernel z t * (Real.log t + C))
         (Set.Icc (6 : ℝ) z) := by
-    apply hkerCont.mul
+    apply (btSieveKernel_continuousOn z).mul
     exact ((Real.continuousOn_log.mono (by
       intro t ht
       have htpos : 0 < t := by linarith [ht.1]
@@ -215,15 +206,10 @@ private theorem btIntegralKernelLog_eq (C : ℝ) (z : ℕ) (hz : 6 ≤ z) :
   · have hcont :
         ContinuousOn (fun t : ℝ ↦ btSieveKernel z t * (Real.log t + C))
           (Set.Icc (6 : ℝ) z) := by
+      apply (btSieveKernel_continuousOn z).mul
       intro t ht
       have htpos : 0 < t := by linarith [ht.1]
-      apply ContinuousAt.continuousWithinAt
-      apply ContinuousAt.mul
-      · unfold btSieveKernel
-        have hden : (z : ℝ) + t ≠ 0 := by positivity
-        exact continuousAt_const.div ((continuousAt_const.add continuousAt_id).pow 2)
-          (pow_ne_zero 2 hden)
-      · exact (Real.continuousAt_log htpos.ne').add continuousAt_const
+      exact ((Real.continuousAt_log htpos.ne').add continuousAt_const).continuousWithinAt
     rw [intervalIntegrable_iff_integrableOn_Icc_of_le hzR]
     exact hcont.integrableOn_Icc
 
@@ -364,15 +350,8 @@ private theorem btMoebiusTotientTerm_zero : btMoebiusTotientTerm 0 = 0 := by
 
 private theorem btWeightedPrefix_eq_moebiusSum (z : ℕ) :
     btWeightedPrefix btMoebiusTotientTerm z =
-      ∑ q ∈ Icc 1 z, btMoebiusTotientTerm q := by
-  rw [btWeightedPrefix]
-  have hset : Icc 0 z = {0} ∪ Icc 1 z := by
-    ext q
-    simp only [mem_Icc, mem_union, mem_singleton]
-    omega
-  rw [hset, Finset.sum_union]
-  · simp [btMoebiusTotientTerm_zero]
-  · exact Finset.disjoint_left.mpr (by simp)
+      ∑ q ∈ Icc 1 z, btMoebiusTotientTerm q :=
+  btWeightedPrefix_eq_sum_Icc_one btMoebiusTotientTerm btMoebiusTotientTerm_zero z
 
 private theorem btMoebiusTotientTerm_one : btMoebiusTotientTerm 1 = 1 := by
   norm_num [btMoebiusTotientTerm, ArithmeticFunction.moebius]

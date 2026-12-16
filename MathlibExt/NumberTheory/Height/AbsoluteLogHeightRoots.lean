@@ -710,6 +710,28 @@ private theorem alh_mulHeight₁_gen_eq_mahlerMeasure
     alh_finprod_max_gen_eq_abs_leadingCoeff hx]
   exact mul_comm _ _
 
+/-- **Multiplicative height as a Mahler measure, for an integral element.** Let $K$ be a field of
+characteristic zero and let $x \in K$ be integral over $\mathbb{Q}$. Let $d$ be the degree of the
+minimal polynomial of $x$ over $\mathbb{Q}$, and let $P_x \in \mathbb{Z}[X]$ be the primitive
+integral minimal polynomial of $x$. Then the absolute multiplicative height of $x$ is
+$H(x) = M(P_x)^{1/d}$, where $M(P_x)$ is the Mahler measure of $P_x$ regarded as a polynomial
+with complex coefficients. -/
+public theorem absMulHeight₁_eq_mapMahlerMeasure_of_isIntegral
+    {K : Type*} [Field K] [CharZero K] [Algebra ℚ K] (x : K) (hx : IsIntegral ℚ x) :
+    NumberField.absMulHeight₁ x =
+      (NumberField.primitiveIntMinpoly x).mapMahlerMeasure (Int.castRingHom ℂ) ^
+        ((minpoly ℚ x).natDegree : ℝ)⁻¹ := by
+  have hAlg : (inferInstance : Algebra ℚ K) = DivisionRing.toRatAlgebra :=
+    Subsingleton.elim _ _
+  subst hAlg
+  rw [NumberField.absMulHeight₁, dite_eq_left hx]
+  let _ : FiniteDimensional ℚ (IntermediateField.adjoin ℚ {x}) :=
+    IntermediateField.adjoin.finiteDimensional hx
+  let _ : NumberField (IntermediateField.adjoin ℚ {x}) := {}
+  rw [IntermediateField.adjoin.finrank hx,
+    alh_mulHeight₁_gen_eq_mahlerMeasure hx,
+    Polynomial.mapMahlerMeasure_eq]
+
 /-- **Logarithmic height from the roots of the minimal polynomial, for an integral element.** Let
 $K$ be a field of characteristic zero and let $x \in K$ be integral over $\mathbb{Q}$. Let $d$ be
 the degree of the minimal polynomial of $x$ over $\mathbb{Q}$, and let $P_x \in \mathbb{Z}[X]$ be
@@ -726,16 +748,12 @@ public theorem absLogHeight₁_eq_log_leadingCoeff_add_sum_log_roots_of_isIntegr
         (((NumberField.primitiveIntMinpoly x).map (Int.castRingHom ℂ)).roots.map
           (fun z => Real.posLog ‖z‖)).sum) /
         ((minpoly ℚ x).natDegree : ℝ) := by
-  have hAlg : (inferInstance : Algebra ℚ K) = DivisionRing.toRatAlgebra :=
-    Subsingleton.elim _ _
-  subst hAlg
-  rw [NumberField.absLogHeight₁, NumberField.absMulHeight₁, dite_eq_left hx]
-  let _ : FiniteDimensional ℚ (IntermediateField.adjoin ℚ {x}) :=
-    IntermediateField.adjoin.finiteDimensional hx
-  let _ : NumberField (IntermediateField.adjoin ℚ {x}) := {}
-  rw [Real.log_rpow (Height.mulHeight₁_pos _) _,
-    IntermediateField.adjoin.finrank hx,
-    alh_mulHeight₁_gen_eq_mahlerMeasure hx,
+  have hP : (NumberField.primitiveIntMinpoly x).map (Int.castRingHom ℂ) ≠ 0 :=
+    (Polynomial.map_ne_zero_iff (RingHom.injective_int (Int.castRingHom ℂ))).mpr
+      (NumberField.primitiveIntMinpoly_ne_zero x)
+  rw [NumberField.absLogHeight₁, absMulHeight₁_eq_mapMahlerMeasure_of_isIntegral x hx,
+    Polynomial.mapMahlerMeasure_eq,
+    Real.log_rpow (Polynomial.mahlerMeasure_pos_of_ne_zero hP),
     ← Polynomial.logMahlerMeasure_eq_log_MahlerMeasure,
     Polynomial.logMahlerMeasure_eq_log_leadingCoeff_add_sum_log_roots,
     div_eq_inv_mul]
@@ -783,28 +801,6 @@ public theorem absLogHeight₁_eq_log_leadingCoeff_add_sum_log_roots
         ((minpoly ℚ x).natDegree : ℝ) :=
   absLogHeight₁_eq_log_leadingCoeff_add_sum_log_roots_of_isIntegral x
     (IsAlgebraic.isIntegral (Algebra.IsAlgebraic.isAlgebraic x))
-
-/-- **Multiplicative height as a Mahler measure, for an integral element.** Let $K$ be a field of
-characteristic zero and let $x \in K$ be integral over $\mathbb{Q}$. Let $d$ be the degree of the
-minimal polynomial of $x$ over $\mathbb{Q}$, and let $P_x \in \mathbb{Z}[X]$ be the primitive
-integral minimal polynomial of $x$. Then the absolute multiplicative height of $x$ is
-$H(x) = M(P_x)^{1/d}$, where $M(P_x)$ is the Mahler measure of $P_x$ regarded as a polynomial
-with complex coefficients. -/
-public theorem absMulHeight₁_eq_mapMahlerMeasure_of_isIntegral
-    {K : Type*} [Field K] [CharZero K] [Algebra ℚ K] (x : K) (hx : IsIntegral ℚ x) :
-    NumberField.absMulHeight₁ x =
-      (NumberField.primitiveIntMinpoly x).mapMahlerMeasure (Int.castRingHom ℂ) ^
-        ((minpoly ℚ x).natDegree : ℝ)⁻¹ := by
-  have hAlg : (inferInstance : Algebra ℚ K) = DivisionRing.toRatAlgebra :=
-    Subsingleton.elim _ _
-  subst hAlg
-  rw [NumberField.absMulHeight₁, dite_eq_left hx]
-  let _ : FiniteDimensional ℚ (IntermediateField.adjoin ℚ {x}) :=
-    IntermediateField.adjoin.finiteDimensional hx
-  let _ : NumberField (IntermediateField.adjoin ℚ {x}) := {}
-  rw [IntermediateField.adjoin.finrank hx,
-    alh_mulHeight₁_gen_eq_mahlerMeasure hx,
-    Polynomial.mapMahlerMeasure_eq]
 
 /--
 **Absolute multiplicative height as a Mahler measure.** Let $K$ be a field of characteristic

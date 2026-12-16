@@ -91,12 +91,39 @@ namespace BirationalMap
 
 variable {X Y Z : Scheme.{u}} [IrreducibleSpace X] [IrreducibleSpace Y] [IrreducibleSpace Z]
 
+-- Equal dominant rational maps compose equally on the left with any rational map. The two
+-- compositions use the dominance instances of `f` and `f'`.
+theorem comp_congr_left {A B C : Scheme.{u}} [PreirreducibleSpace A] [Nonempty B]
+    {f f' : A ⤏ B} [f.IsDominant] [f'.IsDominant] (h : f = f') (g : B ⤏ C) :
+    f.comp g = f'.comp g := by
+  subst h
+  rfl
+
 @[ext]
 lemma ext (f g : X.BirationalMap Y) (e : f.hom = g.hom) : f = g := by
-  suffices f.inv = g.inv by grind [BirationalMap]
-  calc
-    f.inv = f.inv.comp (g.hom.comp g.inv) := by grind
-    _     = g.inv := by grind
+  have hinv : f.inv = g.inv :=
+    calc f.inv = (RationalMap.id Y).comp f.inv := (RationalMap.id_comp f.inv).symm
+      _ = (g.inv.comp g.hom).comp f.inv := comp_congr_left g.inv_comp_hom_id.symm f.inv
+      _ = g.inv.comp (g.hom.comp f.inv) := RationalMap.comp_assoc g.inv g.hom f.inv
+      _ = g.inv.comp (f.hom.comp f.inv) := congrArg g.inv.comp (comp_congr_left e.symm f.inv)
+      _ = g.inv.comp (RationalMap.id X) := congrArg g.inv.comp f.hom_comp_inv_id
+      _ = g.inv := RationalMap.comp_id g.inv
+  cases f
+  cases g
+  dsimp only at e hinv
+  subst e hinv
+  rfl
+
+variable (X) in
+omit [IrreducibleSpace X] in
+-- The identity rational map of a scheme is dominant.
+theorem refl_isDominant : (RationalMap.id X).IsDominant :=
+  inferInstance
+
+variable (X) in
+-- The identity rational map of an irreducible scheme composed with itself is the identity.
+theorem refl_comp_id : (RationalMap.id X).comp (RationalMap.id X) = RationalMap.id X :=
+  RationalMap.id_comp _
 
 variable (X) in
 /-- **Identity birational map.** For an irreducible scheme $X$, the identity birational map of
@@ -104,7 +131,11 @@ $X$ has the identity rational map of $X$ as both its forward and its inverse map
 @[simps]
 def refl : X.BirationalMap X where
   hom := RationalMap.id X
+  isDominant_hom := refl_isDominant X
   inv := RationalMap.id X
+  isDominant_inv := refl_isDominant X
+  hom_comp_inv_id := refl_comp_id X
+  inv_comp_hom_id := refl_comp_id X
 
 /-- **Inverse birational map.** Let $X$ and $Y$ be irreducible schemes. The inverse of a
 birational map from $X$ to $Y$ is the birational map from $Y$ to $X$ whose forward map is the
@@ -112,7 +143,47 @@ inverse rational map of the original and whose inverse map is its forward ration
 @[simps]
 def symm (f : X.BirationalMap Y) : Y.BirationalMap X where
   hom := f.inv
+  isDominant_hom := f.isDominant_inv
   inv := f.hom
+  isDominant_inv := f.isDominant_hom
+  hom_comp_inv_id := f.inv_comp_hom_id
+  inv_comp_hom_id := f.hom_comp_inv_id
+
+-- The composite of the forward maps of two birational maps is dominant.
+theorem trans_isDominant_hom (f : X.BirationalMap Y) (g : Y.BirationalMap Z) :
+    (f.hom.comp g.hom).IsDominant :=
+  inferInstance
+
+-- The composite of the inverse maps of two birational maps is dominant.
+theorem trans_isDominant_inv (f : X.BirationalMap Y) (g : Y.BirationalMap Z) :
+    (g.inv.comp f.inv).IsDominant :=
+  inferInstance
+
+-- The composite forward map of two birational maps, followed by the composite inverse map, is
+-- the identity.
+theorem trans_hom_comp_inv_id (f : X.BirationalMap Y) (g : Y.BirationalMap Z) :
+    (f.hom.comp g.hom).comp (g.inv.comp f.inv) = RationalMap.id X :=
+  calc (f.hom.comp g.hom).comp (g.inv.comp f.inv)
+      = f.hom.comp (g.hom.comp (g.inv.comp f.inv)) := RationalMap.comp_assoc _ _ _
+    _ = f.hom.comp ((g.hom.comp g.inv).comp f.inv) :=
+        congrArg f.hom.comp (RationalMap.comp_assoc g.hom g.inv f.inv).symm
+    _ = f.hom.comp ((RationalMap.id Y).comp f.inv) :=
+        congrArg f.hom.comp (comp_congr_left g.hom_comp_inv_id f.inv)
+    _ = f.hom.comp f.inv := congrArg f.hom.comp (RationalMap.id_comp f.inv)
+    _ = RationalMap.id X := f.hom_comp_inv_id
+
+-- The composite inverse map of two birational maps, followed by the composite forward map, is
+-- the identity.
+theorem trans_inv_comp_hom_id (f : X.BirationalMap Y) (g : Y.BirationalMap Z) :
+    (g.inv.comp f.inv).comp (f.hom.comp g.hom) = RationalMap.id Z :=
+  calc (g.inv.comp f.inv).comp (f.hom.comp g.hom)
+      = g.inv.comp (f.inv.comp (f.hom.comp g.hom)) := RationalMap.comp_assoc _ _ _
+    _ = g.inv.comp ((f.inv.comp f.hom).comp g.hom) :=
+        congrArg g.inv.comp (RationalMap.comp_assoc f.inv f.hom g.hom).symm
+    _ = g.inv.comp ((RationalMap.id Y).comp g.hom) :=
+        congrArg g.inv.comp (comp_congr_left f.inv_comp_hom_id g.hom)
+    _ = g.inv.comp g.hom := congrArg g.inv.comp (RationalMap.id_comp g.hom)
+    _ = RationalMap.id Z := g.inv_comp_hom_id
 
 /-- **Composition of birational maps.** Let $X$, $Y$ and $Z$ be irreducible schemes, let $f$ be a
 birational map from $X$ to $Y$ and let $g$ be a birational map from $Y$ to $Z$. The composite of
@@ -123,7 +194,11 @@ followed by the inverse of $f$. -/
 noncomputable def trans (f : X.BirationalMap Y) (g : Y.BirationalMap Z) :
     BirationalMap X Z where
   hom := f.hom.comp g.hom
+  isDominant_hom := trans_isDominant_hom f g
   inv := g.inv.comp f.inv
+  isDominant_inv := trans_isDominant_inv f g
+  hom_comp_inv_id := trans_hom_comp_inv_id f g
+  inv_comp_hom_id := trans_inv_comp_hom_id f g
 
 theorem refl_trans (f : X.BirationalMap Y) : (refl X).trans f = f := by
   ext; simp
@@ -157,9 +232,18 @@ abbrev IsOver (S : Scheme.{u}) [X.Over S] [Y.Over S] (f : X.BirationalMap Y) : P
   f.hom.IsOver (X ↘ S) (Y ↘ S)
 
 instance (S : Scheme.{u}) [X.Over S] [Y.Over S] (f : BirationalMap X Y) [hf : f.IsOver S] :
-    f.inv.IsOver (Y ↘ S) (X ↘ S) := by
-  simp [RationalMap.isOver_iff, ← RationalMap.isOver_iff.mp hf, ← RationalMap.comp_toRationalMap,
-    ← RationalMap.comp_assoc]
+    f.inv.IsOver (Y ↘ S) (X ↘ S) :=
+  RationalMap.isOver_iff.mpr <|
+    calc f.inv.compHom (X ↘ S) = f.inv.comp (X ↘ S).toRationalMap :=
+          (RationalMap.comp_toRationalMap f.inv (X ↘ S)).symm
+      _ = f.inv.comp (f.hom.compHom (Y ↘ S)) :=
+          congrArg f.inv.comp (RationalMap.isOver_iff.mp hf).symm
+      _ = f.inv.comp (f.hom.comp (Y ↘ S).toRationalMap) :=
+          congrArg f.inv.comp (RationalMap.comp_toRationalMap f.hom (Y ↘ S)).symm
+      _ = (f.inv.comp f.hom).comp (Y ↘ S).toRationalMap := (RationalMap.comp_assoc _ _ _).symm
+      _ = (RationalMap.id Y).comp (Y ↘ S).toRationalMap :=
+          comp_congr_left f.inv_comp_hom_id _
+      _ = (Y ↘ S).toRationalMap := RationalMap.id_comp _
 
 end BirationalMap
 
