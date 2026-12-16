@@ -37,6 +37,10 @@ costs at least as much. Summed over a blocking coalition, its new bundles would 
 endowments, although they use no more of any good and no price is negative. The price vector need
 not be nonzero: at the zero price vector every nonnegative bundle is affordable, so by local
 nonsatiation no bundle maximizes a trader's utility, and the trader's demand set is empty.
+
+## References
+
+- [K. C. Border, *The welfare theorems and the core of an economy* (§12.5)][border2019welfarecore]
 -/
 
 @[expose] public section
@@ -56,7 +60,9 @@ least as well off and one is better off: there are bundles $y_i \ge 0$ for $i \i
 $\sum_{i \in S} y_i \le \sum_{i \in S} \omega_i$ good by good, $u_i(y_i) \ge u_i(x_i)$ for every
 $i \in S$, and $u_j(y_j) > u_j(x_j)$ for some $j \in S$, so that $S$ is nonempty.
 
-Source: derived here. -/
+Source: [K. C. Border, *The welfare theorems and the core of an economy* (§12.5, Definition 12.5.1,
+condition 2′, p. 12–8)][border2019welfarecore], stated there for a coalition that shares out exactly
+its endowments; letting it use only part of them (free disposal) is derived here. -/
 def Blocks (S : Finset I) (x : I → L → ℝ) : Prop :=
   ∃ y : I → L → ℝ, (∀ i ∈ S, 0 ≤ y i) ∧ ∑ i ∈ S, y i ≤ ∑ i ∈ S, E.endowment i ∧
     (∀ i ∈ S, E.utility i (x i) ≤ E.utility i (y i)) ∧
@@ -72,7 +78,10 @@ traders can share out its own endowments as bundles $y_i \ge 0$ with
 $\sum_{i \in S} y_i \le \sum_{i \in S} \omega_i$, $u_i(y_i) \ge u_i(x_i)$ for every $i \in S$ and
 $u_j(y_j) > u_j(x_j)$ for some $j \in S$.
 
-Source: derived here. -/
+Source: [K. C. Border, *The welfare theorems and the core of an economy* (§12.5, Definition 12.5.1,
+p. 12–8)][border2019welfarecore], where the core is the set of allocations that no coalition blocks
+with every member strictly better off; ruling out weak blocking, and free disposal in feasibility
+and in blocking, are derived here. -/
 def IsInCore [Fintype I] (x : I → L → ℝ) : Prop :=
   E.IsFeasible x ∧ ∀ S : Finset I, ¬ Blocks E S x
 
@@ -146,7 +155,12 @@ $S$ of traders, can share out its own endowments as bundles $y_i \ge 0$ with
 $\sum_{i \in S} y_i \le \sum_{i \in S} \omega_i$, $u_i(y_i) \ge u_i(x_i)$ for every $i \in S$ and
 $u_j(y_j) > u_j(x_j)$ for some $j \in S$. The price vector need not be nonzero.
 
-Source: derived here. -/
+Source: [K. C. Border, *The welfare theorems and the core of an economy* (§12.5, Theorem 12.5.3, pp.
+12–8 and 12–9)][border2019welfarecore], stated there for monotonic utilities, Walrasian equilibrium
+allocations and the core of allocations that no coalition blocks with every member strictly better
+off. The form here, with locally nonsatiated utilities, a competitive equilibrium with free disposal
+that may have the zero price vector, and the smaller core that rules out weak blocking with free
+disposal, is derived here. -/
 theorem isInCore_of_isCompetitiveEquilibrium [Fintype I] [Fintype L]
     (hLNS : ∀ i, Consumer.LocallyNonsatiated (E.utility i) {z | 0 ≤ z})
     {p : L → ℝ} {x : I → L → ℝ} (h : E.IsCompetitiveEquilibrium p x) : IsInCore E x := by
