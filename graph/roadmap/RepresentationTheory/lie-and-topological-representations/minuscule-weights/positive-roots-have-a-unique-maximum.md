@@ -11,10 +11,7 @@ Let $\Phi$ be a nonempty [finite reduced](root-system.md) irreducible crystallog
 
 None.
 
-## Expansion
-
-- Prove that $\Phi^+$ has a unique maximum element in the root order (used without proof in Benkart–Klivans–Reiner, §3.3(b), p. 10, citing Humphreys 1972, §§9–10).
-
 ## Sources
 
 - G. Benkart, C. Klivans and V. Reiner, *Chip firing on Dynkin diagrams and McKay quivers*, Math. Z. 290 (2018), [doi:10.1007/s00209-017-2034-5](https://doi.org/10.1007/s00209-017-2034-5); [arXiv:1601.06849v2](https://arxiv.org/pdf/1601.06849v2), §3.3(b), p. 10.
+- J. E. Humphreys, *Introduction to Lie Algebras and Representation Theory*, Graduate Texts in Mathematics 9, Springer, 1972, §§9–10 (the proof).
