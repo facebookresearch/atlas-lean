@@ -13,6 +13,7 @@ public import MathlibExt.Combinatorics.Enumerative.SymmetricPeaksCompositions
 import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.Combinatorics.Enumerative.CompositionFirstPart
 
 /-!
 # Bivariate generating function of the total symmetric peak height over compositions
@@ -41,89 +42,6 @@ namespace MetaMathlibExt
 
 namespace symmetricPeakHeightSum_compositions_bivariate_genFun
 
-/-- A sum over the compositions of `0` is the value at the empty composition. -/
-private theorem sum_zero {M : Type*} [AddCommMonoid M] (f : List ℕ → M) :
-    ∑ c : Composition 0, f c.blocks = f [] := by
-  simp [(Composition.blocks_eq_nil _).mpr rfl, composition_card]
-
-/-- Remove the first part `a + 1` of a composition. -/
-private def tailComp {m k : ℕ} (a : ℕ) (c : Composition m) (ha : c.blocks.headI = a + 1)
-    (h : a + 1 + k = m) : Composition k where
-  blocks := c.blocks.tail
-  blocks_pos hi := c.blocks_pos (List.mem_of_mem_tail hi)
-  blocks_sum := by
-    have hs := c.blocks_sum
-    cases hc : c.blocks with
-    | nil => rw [hc] at ha; simp at ha
-    | cons b t =>
-      rw [hc] at ha hs
-      simp only [List.headI_cons] at ha
-      simp only [List.sum_cons] at hs
-      simp only [List.tail_cons]
-      omega
-
-/-- Prepend the part `a + 1` to a composition. -/
-private def consComp {m k : ℕ} (a : ℕ) (c : Composition m) (h : a + 1 + m = k) :
-    Composition k where
-  blocks := (a + 1) :: c.blocks
-  blocks_pos hi := by
-    rcases List.mem_cons.mp hi with rfl | hi
-    · exact Nat.succ_pos a
-    · exact c.blocks_pos hi
-  blocks_sum := by
-    rw [List.sum_cons, c.blocks_sum, h]
-
-/-- A composition of `n + 1` has a first part. -/
-private theorem exists_blocks_eq_cons {n : ℕ} (c : Composition (n + 1)) :
-    ∃ a t, c.blocks = (a + 1) :: t ∧ a + 1 + t.sum = n + 1 := by
-  have hs := c.blocks_sum
-  rcases hc : c.blocks with _ | ⟨b, t⟩
-  · rw [hc] at hs; simp at hs
-  · have hb : 0 < b := c.blocks_pos (by rw [hc]; exact List.mem_cons_self)
-    refine ⟨b - 1, t, by rw [Nat.sub_add_cancel hb], ?_⟩
-    rw [hc, List.sum_cons] at hs
-    omega
-
-/-- A sum over the compositions of `n + 1`, split according to the first part `a + 1`. -/
-private theorem sum_succ {M : Type*} [AddCommMonoid M] (n : ℕ) (f : List ℕ → M) :
-    ∑ c : Composition (n + 1), f c.blocks =
-      ∑ p ∈ antidiagonal n, ∑ c : Composition p.2, f ((p.1 + 1) :: c.blocks) := by
-  rw [← Finset.sum_fiberwise_of_maps_to
-    (g := fun c : Composition (n + 1) => (c.blocks.headI - 1, n + 1 - c.blocks.headI))
-    (t := antidiagonal n) (fun c _ => by
-      obtain ⟨a, t, hc, hs⟩ := exists_blocks_eq_cons c
-      simp only [mem_antidiagonal, hc, List.headI_cons]
-      omega)]
-  refine Finset.sum_congr rfl fun p hp => ?_
-  have hp' : p.1 + p.2 = n := mem_antidiagonal.mp hp
-  refine Finset.sum_bij'
-    (fun c hc => tailComp p.1 c (by
-        obtain ⟨a, t, hct, hs⟩ := exists_blocks_eq_cons c
-        simp only [mem_filter, mem_univ, true_and, hct, List.headI_cons, Prod.ext_iff] at hc ⊢
-        omega) (by omega))
-    (fun c _ => consComp p.1 c (by omega)) ?_ ?_ ?_ ?_ ?_
-  · intro c _
-    exact mem_univ _
-  · intro c _
-    simp only [mem_filter, mem_univ, true_and, consComp, List.headI_cons, Prod.ext_iff]
-    omega
-  · intro c hc
-    obtain ⟨a, t, hct, hs⟩ := exists_blocks_eq_cons c
-    simp only [mem_filter, mem_univ, true_and, hct, List.headI_cons, Prod.ext_iff] at hc
-    ext1
-    simp only [consComp, tailComp, hct, List.tail_cons]
-    congr 1
-    omega
-  · intro c _
-    ext1
-    simp [consComp, tailComp]
-  · intro c hc
-    obtain ⟨a, t, hct, hs⟩ := exists_blocks_eq_cons c
-    simp only [mem_filter, mem_univ, true_and, hct, List.headI_cons, Prod.ext_iff] at hc
-    simp only [tailComp, hct, List.tail_cons]
-    congr 2
-    omega
-
 variable {R : Type*} [CommRing R]
 
 /-- The generating function `∑ₙ (∑_{c ⊨ n} f(c)) xⁿ` of a statistic `f` of compositions, read on
@@ -136,12 +54,12 @@ private theorem coeff_genFun (f : List ℕ → R) (n : ℕ) :
   coeff_mk _ _
 
 private theorem coeff_zero_genFun (f : List ℕ → R) : coeff 0 (genFun f) = f [] := by
-  rw [coeff_genFun, sum_zero]
+  rw [coeff_genFun, Composition.sum_univ_zero]
 
 private theorem coeff_succ_genFun (f : List ℕ → R) (n : ℕ) :
     coeff (n + 1) (genFun f) =
       ∑ p ∈ antidiagonal n, coeff p.2 (genFun fun l => f ((p.1 + 1) :: l)) := by
-  simp only [coeff_genFun, sum_succ]
+  simp only [coeff_genFun, Composition.sum_univ_succ]
 
 private theorem genFun_add (f g : List ℕ → R) :
     genFun (fun l => f l + g l) = genFun f + genFun g := by
