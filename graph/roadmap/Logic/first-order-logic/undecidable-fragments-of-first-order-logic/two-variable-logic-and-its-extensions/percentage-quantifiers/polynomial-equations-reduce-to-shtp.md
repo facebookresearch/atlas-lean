@@ -14,7 +14,7 @@ The page assumes that a polynomial is given by an [input of Hilbert's tenth prob
 
 ## Remarks
 
-The statement is the reduction sketched in Section 3.1 of the source, just before Definition 2 (p. 36:6). After recalling that solvability over $\mathbb N$ of diophantine equations, that is, of polynomial equations with integer coefficients, is undecidable, the source says that routine transformations turn any diophantine equation into a system of equations with the same solvability in which each equation adds or multiplies two variables or sets a variable to one: the terms with negative coefficients are rearranged, powers are written as products, and partial sums and products get fresh variables. The page reads a diophantine equation as an equation $f = 0$ with $f \in \mathbb{Z}[x_1, \dots, x_n]$, and the reduction as a map computable on codes; the source fixes no coding, and the page adds it.
+The statement is the reduction sketched in Section 3.1 of the source, just before Definition 2 (p. 36:6). After recalling that solvability over $\mathbb N$ of diophantine equations, that is, of polynomial equations with integer coefficients, is undecidable, the source says that routine transformations turn any diophantine equation into a system of equations with the same solvability in which each equation adds or multiplies two variables or sets a variable to one, for example by rearranging the terms with negative coefficients, by writing powers as products and by giving partial sums and products fresh variables. The page reads a diophantine equation as an equation $f = 0$ with $f \in \mathbb{Z}[x_1, \dots, x_n]$, and the reduction as a map computable on codes; the source fixes no coding, and the page adds it.
 
 ## Depends on
 
