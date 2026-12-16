@@ -9,11 +9,11 @@ $$
 \lim_{R\to\infty}\int_{C_R}\frac{z^{1/2}}{z^2+1}\,dz=0.
 $$
 
-For a smooth parametrization $z=\gamma(t)$ on $[a,b]$, the oriented contour integral of $g$ is $\int_a^b g(\gamma(t))\gamma\prime(t)\,dt$.
+For a smooth parametrization $z=\gamma(t)$ on $[a,b]$, the oriented contour integral of $g$ is $\int_a^b g(\gamma(t))\gamma'(t)\,dt$.
 
 ## Depends on
 
-- [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/plane-circle.md): the arc is part of a circle in the complex plane.
+- [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md): the arc is part of a circle in the complex plane.
 - [Real square root](../../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md): the radial square root is positive for positive radii.
 - [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): integration is with respect to the oriented real parameter interval.
 

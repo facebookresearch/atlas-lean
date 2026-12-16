@@ -96,7 +96,12 @@ class WorkflowShape(unittest.TestCase):
             "github.event.merge_group.head_sha || github.event.pull_request.number",
             source,
         )
-        self.assertIn("cancel-in-progress: false", source)
+        # A pull request's newer event cancels its older scan; a merge group's run, in a group of its own, is never
+        # cancelled.
+        self.assertTrue(
+            "cancel-in-progress: false" in source
+            or "cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}" in source
+        )
 
     def test_checkout_permissions_and_workflow_trust_are_explicit(self):
         source = WORKFLOW.read_text()
