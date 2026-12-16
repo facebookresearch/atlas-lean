@@ -13,9 +13,7 @@ Write $(M, w) \sim_n (N, v)$ when II has a winning strategy in $\mathcal G_n((M,
 
 ## Remarks
 
-The source states: "By recursion on the natural number $n$, we define a game $G_n((\mathbf S, s), (\mathbf T, t))$. For $n = 0$, *II* immediately wins if the following holds: for all $p \in \mathsf{AtSen}$, $(\mathbf S, s) \models p$ if $(\mathbf T, t) \models p$. And if $s$ and $t$ differ on some atomic sentence, *I* immediately wins." (p. 139), then "As in the case of the $G_0$ games, we first check if $s$ and $t$ differ on some atomic sentence. If they do, then *I* immediately wins. Otherwise, the play continues. Now *I* can make two types of moves." (pp. 139–140), the $\Diamond_A$-move, ending "Either way, points $s'$ and $t'$ are determined, and the two players then play $G_n((\mathbf S, s'), (\mathbf T, t'))$.", and the $\Diamond^*_{\mathcal B}$-move: "*I* plays by selecting $\mathbf S$ (or $\mathbf T$, but we ignore this symmetric case below), and some set $\mathcal B$ of agents, and then *I* continues by playing some $s'$ (say) reachable from $s$ in the reflexive-transitive closure $\xrightarrow{\mathcal B^*}$ of $\xrightarrow{\mathcal B}$; *II* responds with a point $t'$ in the other model, $\mathbf T$, which is similarly related to $t$." (p. 140). It writes "We write $(\mathbf S, s) \sim_n (\mathbf T, t)$ if *II* has a winning strategy in the game $G_n((\mathbf S, s), (\mathbf T, t))$." (p. 140), and defines $s \xrightarrow{\mathcal B^*} t$ by a sequence of arrows "labelled with agents from the set $\mathcal B$ taking $s$ to $t$. We allow $n = 0$ here" (p. 101).
-
-The source says nothing of a play in which *II* has no reply, nor what follows the reply to a $\Diamond^*_{\mathcal B}$-move; the page adds both assumptions.
+The source's claims beyond the statement above. The source does not say what happens when *II* has no reply, nor how play continues after the reply to a $\Diamond^*_{\mathcal B}$-move, for which it says only how the two points are chosen (pp. 139–140); the page adds both assumptions.
 
 ## Depends on
 
