@@ -35,8 +35,8 @@ right cosets of `Γ₀(N)`: the bottom-left entries of `L_i L_j⁻¹`, `L_i δ�
 ## References
 
 * S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
-  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §4, (4.1), p. 8: the trace from
-  level `Nℓ` to level `N` as the sum of `f ∣ γ` over `Γ₀(Nℓ) \ Γ₀(N)`.
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018) (§4, (4.1), p. 8) (not read;
+  unverified).
 -/
 
 @[expose] public section
