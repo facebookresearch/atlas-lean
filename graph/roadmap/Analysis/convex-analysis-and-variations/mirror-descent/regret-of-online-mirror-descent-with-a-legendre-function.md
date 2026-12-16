@@ -34,4 +34,4 @@ where $D_{F^*}$ is the Bregman divergence built from the conjugate $F^*$ on $D^*
 
 ## Sources
 
-- S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; the version read is arXiv:1204.5721v2, whose page numbers are those of the journal version, Section 5.2, Theorem 5.3, p. 72, and its proof, pp. 72–73. The source takes $F$ on a set $D \supset K$; the statement takes $K \subseteq \bar D$ with $K \cap D \neq \emptyset$, the hypotheses of Lemma 5.2 (pp. 70–71).
+- S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; the version read is arXiv:1204.5721v2, whose page numbers are those of the journal version, Section 5.2, Theorem 5.3, p. 72, and its proof, pp. 72–73. Theorem 5.3 takes $F$ on $\bar D \supset K$; the condition $K \cap D \neq \emptyset$ comes from the source's description of the method (p. 71).
