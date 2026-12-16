@@ -29,7 +29,8 @@ $$
 ## Proof depends on
 
 None. The source compares $H_1$ with each term $i \Delta_{(i)}^{-2}$ for the left inequality, and writes $H_1$ as
-$\Delta_{(2)}^{-2} + \sum_{i=2}^K \frac{1}{i} \cdot i \Delta_{(i)}^{-2}$ for the right one (Section 6.1, p. 10).
+$\Delta_{(2)}^{-2} + \sum_{i=2}^K \frac{1}{i} \cdot i \Delta_{(i)}^{-2}$ for the right one. For the last inequality it
+remarks that $\overline{\log}(K) \le \log(K) + \frac{1}{2} \le \log(2K)$ (Section 6.1, p. 10).
 
 ## Sources
 
