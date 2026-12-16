@@ -782,8 +782,8 @@ private lemma ordinary_coefficient_intDegree_le_one (W : WeierstrassCurve F) :
   exact intDegree_add_le_of_le (m := 1) (by norm_num) (by simp)
     ((intDegree_C_div_X_sq_le_zero W.a₆).trans (by norm_num))
 
-private lemma ordinaryPaperY_intDegree_le_zero [CharP F 2]
-    (W : WeierstrassCurve F) [W.IsElliptic] [W.IsCharTwoJNeZeroNF]
+private lemma ordinaryPaperY_intDegree_le_zero
+    (W : WeierstrassCurve F)
     {x y : RatFunc F} (hxy : (ordinaryTwist W).toAffine.Nonsingular x y)
     (hx : (ordinaryPaperX x).intDegree ≤ 0) :
     (ordinaryPaperY y).intDegree ≤ 0 := by
@@ -843,7 +843,7 @@ private lemma ordinaryPaperX_addX_Q_eq [CharP F 2]
   linear_combination RatFunc.X ^ 3 * (x + RatFunc.X ^ 3) ^ 2 * htwo
 
 private lemma ordinaryPaperX_addX_Q_intDegree_le_zero [CharP F 2]
-    (W : WeierstrassCurve F) [W.IsElliptic] [W.IsCharTwoJNeZeroNF]
+    (W : WeierstrassCurve F)
     {x y : RatFunc F} (hxy : (ordinaryTwist W).toAffine.Nonsingular x y)
     (hxQ : x ≠ RatFunc.X ^ 3)
     (hx : (ordinaryPaperX x).intDegree ≤ 0) :
@@ -1320,7 +1320,7 @@ private lemma ordinaryEquation_iff_fiber
     WeierstrassCurve.a₄_of_isCharTwoJNeZeroNF, one_mul, zero_mul,
     add_zero, ordinaryH, eval_add, eval_pow, eval_X, eval_mul, eval_C]
 
-private def affineSolutionsEquivOrdinaryFibers [CharP F 2]
+private def affineSolutionsEquivOrdinaryFibers
     (W : WeierstrassCurve F) [W.IsCharTwoJNeZeroNF] :
     {xy : F × F // W.toAffine.Equation xy.1 xy.2} ≃
       Σ x : F, charTwoFiber x ((ordinaryH W).eval x) where
@@ -1333,7 +1333,7 @@ private def affineSolutionsEquivOrdinaryFibers [CharP F 2]
     cases xy
     rfl
 
-private lemma ordinaryPointCount_eq_fiber_sum [Fintype F] [CharP F 2]
+private lemma ordinaryPointCount_eq_fiber_sum [Fintype F]
     (W : WeierstrassCurve F) [W.IsCharTwoJNeZeroNF] [W.IsElliptic] :
     Nat.card W.toAffine.Point =
       (∑ x : F, Nat.card (charTwoFiber x ((ordinaryH W).eval x))) + 1 := by
@@ -1644,7 +1644,7 @@ private lemma algebraMap_charTwoFrobeniusPolynomial [Finite F] [CharP F 2] :
     map_add, map_pow, RatFunc.algebraMap_X]
 
 private lemma ordinaryPaperX_negPZero_add_Q [Finite F] [CharP F 2]
-    (W : WeierstrassCurve F) [W.IsElliptic] [W.IsCharTwoJNeZeroNF] :
+    (W : WeierstrassCurve F) :
     ordinaryPaperX
         ((ordinaryTwist W).toAffine.addX (ordinaryPZeroX (F := F))
           (RatFunc.X ^ 3)
@@ -2851,7 +2851,7 @@ private lemma superEquation_iff_fiber
     WeierstrassCurve.a₂_of_isCharTwoJEqZeroNF, zero_mul, add_zero,
     superH, eval_add, eval_pow, eval_X, eval_mul, eval_C]
 
-private def affineSolutionsEquivSuperFibers [CharP F 2]
+private def affineSolutionsEquivSuperFibers
     (W : WeierstrassCurve F) [W.IsCharTwoJEqZeroNF] :
     {xy : F × F // W.toAffine.Equation xy.1 xy.2} ≃
       Σ x : F, charTwoFiber W.a₃ ((superH W).eval x) where
@@ -2864,7 +2864,7 @@ private def affineSolutionsEquivSuperFibers [CharP F 2]
     cases xy
     rfl
 
-private lemma superPointCount_eq_fiber_sum [Fintype F] [CharP F 2]
+private lemma superPointCount_eq_fiber_sum [Fintype F]
     (W : WeierstrassCurve F) [W.IsCharTwoJEqZeroNF] [W.IsElliptic] :
     Nat.card W.toAffine.Point =
       (∑ x : F, Nat.card (charTwoFiber W.a₃ ((superH W).eval x))) + 1 := by
