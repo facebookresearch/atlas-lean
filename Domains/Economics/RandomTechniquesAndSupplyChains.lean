@@ -20,12 +20,12 @@ public import Mathlib.Combinatorics.Quiver.Basic
 /-!
 # Random techniques and supply chains
 
-The environment of Oberfield's theory of input–output architecture: a unit mass of
-entrepreneurs indexed by `[0,1]`, each the sole producer of a good; a household with CES
-preferences over the goods that supplies a fixed amount of labor; and techniques that arrive at
-random, each letting a buyer produce from labor and one supplier's good with a match-specific
-productivity. A supply chain of an entrepreneur is an infinite sequence of techniques, each using
-the good of the next one's buyer.
+The environment of Oberfield's model of input–output architecture: entrepreneurs indexed by
+`[0,1]` with Lebesgue measure, each making her own good and no one else making it; a household
+with CES preferences over the goods that supplies a fixed amount of labor; and techniques that
+arrive at random, each letting a buyer produce from labor and one supplier's good with a
+match-specific productivity. A supply chain of an entrepreneur lists techniques without end,
+starting with one of hers, the supplier of each being the buyer of the next.
 
 ## Main definitions
 
@@ -80,7 +80,8 @@ attribute [nolint docBlame] EnvironmentData.L EnvironmentData.ε EnvironmentData
 abbrev Technique {Ω : Type*} (E : EnvironmentData Ω) (ω : Ω) :=
   Σ j : I, Fin (E.count ω j)
 
--- An infinite sequence of techniques that starts at a buyer, each supplier being the next buyer.
+-- A supply chain: techniques indexed by the natural numbers, starting at a buyer, the supplier of
+-- each being the buyer of the next.
 @[nolint docBlame]
 def IsSupplyChain {Ω : Type*} (E : EnvironmentData Ω) (ω : Ω) (j : I)
     (chain : ℕ → Technique E ω) : Prop :=
