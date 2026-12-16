@@ -24,7 +24,6 @@ On an oriented manifold, one compactly supported factor suffices to integrate a 
 - [Existence of subordinate smooth partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 - [The five lemma for exact rows of groups](../../../../../Algebra/not-yet-classified/exactness-transport/original-grp-cat-five-lemma.md), applied to the underlying additive groups of the two cohomology sequences.
 - [Finite-dimensional cohomology from a finite good cover](finite-good-cover-finite-cohomology.md)
-- [Poincaré duality in de Rham cohomology](de-rham-cohomology/de-rham-poincare-duality.md)
 - [Vanishing top compact cohomology in the nonorientable case](nonorientable-vanishing-top-compact-cohomology.md)
 - [Mayer–Vietoris sequences for de Rham cohomology](de-rham-cohomology/mayer-vietoris-for-de-rham-cohomology.md)
 
