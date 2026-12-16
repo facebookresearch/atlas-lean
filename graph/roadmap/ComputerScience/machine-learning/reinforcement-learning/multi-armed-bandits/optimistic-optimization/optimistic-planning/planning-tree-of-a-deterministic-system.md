@@ -25,7 +25,11 @@ $T \cup S(T)$; this defines them from the nodes of $S(T)$ upward.
 
 ## Depends on
 
-None.
+- [Least upper bound of a subset](../../../../../../Order/ordered-sets/supremum.md)
+
+## Proof depends on
+
+None. This page is a definition.
 
 ## Sources
 

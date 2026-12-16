@@ -10,8 +10,9 @@ Let $0 < \gamma < 1$ and let the action set have $K \ge 2$ elements.
     r_n \le \frac{1}{\gamma (1 - \gamma)} \bigl(n (K - 1) + 1\bigr)^{-\log(1/\gamma)/\log K}.
     $$
 
-2. For every $n \ge 2$ and every choice of the rules of uniform planning, there are a deterministic system with $K$
-   actions, an initial state and a reward function for which the loss after $n$ rounds satisfies
+2. For every $n \ge 2$ and every choice of the rules of uniform planning, which see only what the algorithm has
+   computed, there are a deterministic system with $K$ actions, an initial state and a reward function for which the
+   loss after $n$ rounds satisfies
 
     $$
     r_n \ge \frac{\gamma}{1 - \gamma} \bigl(n (K - 1) + 1\bigr)^{-\log(1/\gamma)/\log K}.
@@ -24,7 +25,8 @@ $\log K$, so they are stated here for $0 < \gamma < 1$ and $K \ge 2$, which the 
 rewards node by node in the planning tree, which a reward function on states allows when distinct nodes lead to distinct
 states (for instance when the states are the finite sequences of actions), and the branch that carries the rewards
 depends on the rules of the algorithm; item 2 therefore lets the system be chosen with the reward function, after the
-rules.
+rules. The rules must not see more than the algorithm has computed: a rule that could pick, among tied actions, one of
+largest value would have zero loss.
 
 ## Depends on
 

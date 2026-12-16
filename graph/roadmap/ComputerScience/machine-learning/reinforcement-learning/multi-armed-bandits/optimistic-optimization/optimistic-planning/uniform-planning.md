@@ -5,11 +5,16 @@ deterministic system with action set $A$ through expanded trees $T_0 \subseteq T
 $T_0 = \{\emptyset\}$ contains only the root, and $T_{n+1}$ is $T_n$ together with one node of $S(T_n)$ of smallest
 depth. After $n$ rounds it recommends an action $a(n) \in A$ whose node of depth one has the largest value of $u_{T_n}$.
 The node chosen among those of smallest depth, and the action chosen when several have the largest value, may be picked
-by any rule.
+by any rule that is a function of what the algorithm has computed so far: the nodes of the current expanded tree and of
+its frontier, their states, and the rewards collected along them.
 
 ## Depends on
 
 - [Planning tree of a deterministic system](planning-tree-of-a-deterministic-system.md)
+
+## Proof depends on
+
+None. This page is a definition.
 
 ## Sources
 

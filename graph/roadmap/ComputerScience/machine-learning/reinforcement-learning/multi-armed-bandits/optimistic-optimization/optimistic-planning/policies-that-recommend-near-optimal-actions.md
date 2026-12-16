@@ -13,11 +13,15 @@ $$
 
 ## Depends on
 
-None.
+- [Least upper bound of a subset](../../../../../../Order/ordered-sets/supremum.md)
 
 ## Proof depends on
 
-None.
+- [Least upper bound of a subset](../../../../../../Order/ordered-sets/supremum.md)
+
+The proof uses only the hypothesis, the identity $V^\pi(y) = r(y, \pi(y)) + \gamma V^\pi(f(y, \pi(y)))$ that follows
+from the definition of $V^\pi$, and the bounds $0 \le V^\pi \le V^* \le 1/(1-\gamma)$, through the supremum over the
+states of $V^* - V^\pi$.
 
 ## Sources
 

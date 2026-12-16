@@ -51,8 +51,4 @@ depth $d$ only at $\varepsilon = \gamma^d / (1 - \gamma)$, which is the hypothes
   (EWRL 2008), Lecture Notes in Computer Science, Springer, 2008, pp. 151–164,
   [DOI 10.1007/978-3-540-89722-4_12](https://doi.org/10.1007/978-3-540-89722-4_12); author copy
   [HAL hal-00830182v1](https://hal.science/hal-00830182v1), with the page numbers of that copy: Section 4.2, the
-  definition of $p_d$ (p. 9) and Theorem 3 with its proof (pp. 10–11).
-- R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
-  Foundations and Trends in Machine Learning 7(1), 2014, 1–129; author copy
-  [HAL hal-00747575v5](https://hal.science/hal-00747575v5): Section 5.1.5, Theorem 5.1 (p. 97), a version under a
-  hypothesis on the branching factor of the nearly optimal nodes.
+  definition of $p_d$ (p. 9) and Theorem 3 with its proof (p. 10).

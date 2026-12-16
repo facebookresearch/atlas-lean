@@ -5,11 +5,16 @@ with action set $A$ through expanded trees $T_0 \subseteq T_1 \subseteq \cdots$.
 only the root, and $T_{n+1}$ is $T_n$ together with one node $a \in S(T_n)$ such that $b_{T_n}(a) \ge b_{T_n}(a')$ for
 every $a' \in S(T_n)$. After $n$ rounds it recommends an action $a(n) \in A$ whose node of depth one has the largest
 value of $u_{T_n}$. The node chosen among those of largest b-value, and the action chosen when several have the largest
-u-value, may be picked by any rule.
+u-value, may be picked by any rule that is a function of what the algorithm has computed so far: the nodes of the
+current expanded tree and of its frontier, their states, and the rewards collected along them.
 
 ## Depends on
 
 - [Planning tree of a deterministic system](planning-tree-of-a-deterministic-system.md)
+
+## Proof depends on
+
+None. This page is a definition.
 
 ## Sources
 
