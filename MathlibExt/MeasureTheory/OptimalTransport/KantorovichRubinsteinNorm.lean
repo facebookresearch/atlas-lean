@@ -107,16 +107,16 @@ which is not a global instance.
 
 Source: derived here; [L. Métivier et al., *Measuring the misfit between seismograms using an
 optimal transport distance* (§2.1, equation (10), p. 12 of the submitted
-version)][metivier2016measuring] integrates `dx` over the domain, which the theorem page takes to
-be Lebesgue measure on `Ω`. -/
+version)][metivier2016measuring] integrates `dx` over the domain, which the
+Kantorovich–Rubinstein misfit theorem takes to be Lebesgue measure on `Ω`. -/
 noncomputable abbrev lebesgueOn (Ω : Set (Fin d → ℝ)) : Measure Ω :=
   Measure.comap Subtype.val volume
 
 /-- **The bounded `1`-Lipschitz ball.** `boundedLipschitzBall Ω M` is the set `BL₁ᴹ(Ω)` of the
 continuous functions `φ : Ω → ℝ` with `|φ x - φ y| ≤ l1Dist x y` for all `x, y ∈ Ω` and
 `|φ x| ≤ M` for all `x ∈ Ω`, that is, `‖φ‖∞ ≤ M`
-(`mem_boundedLipschitzBall_iff_norm_le` for compact `Ω`). It is empty when `Ω` is nonempty and
-`M < 0`.
+(`mem_boundedLipschitzBall_iff_norm_le`, for compact `Ω` and `M ≥ 0`). It is empty when `Ω` is
+nonempty and `M < 0`.
 
 Source: [L. Métivier et al., *An optimal transport approach for seismic tomography*, authors'
 manuscript (§2, equations (22) and (23), p. 7)][metivier2016optimal], where the `1`-Lipschitz
@@ -145,9 +145,9 @@ noncomputable def krMisfit (Ω : Set (Fin d → ℝ)) (M : ℝ) (f g : Lp ℝ 1 
 (`kantorovichRubinstein_misfit`).
 
 Source: [L. Métivier et al., *An optimal transport approach for seismic tomography*, authors'
-manuscript (§2, p. 7)][metivier2016optimal], which says that (22) with the `ℓ¹` distance (23)
-corresponds to the definition of the KR norm of Bogachev (2007) on Radon measures; the norm on
-`L¹(Ω)` is written `‖·‖_{KR, M}` on the theorem page. -/
+manuscript (§2, p. 7)][metivier2016optimal], which says that (22), with the `ℓ¹` distance (23),
+matches the Kantorovich–Rubinstein norm of Bogachev (2007) on Radon measures; the norm on `L¹(Ω)`
+is written `‖·‖_{KR, M}` in the Kantorovich–Rubinstein misfit theorem. -/
 noncomputable def krNorm (Ω : Set (Fin d → ℝ)) (M : ℝ) (h : Lp ℝ 1 (lebesgueOn Ω)) : ℝ :=
   krMisfit Ω M h 0
 
@@ -246,7 +246,7 @@ theorem mem_boundedLipschitzBall_iff_norm_le [CompactSpace Ω] (hM : 0 ≤ M) (�
 /-- **The pairing as a continuous linear functional.** For `φ ∈ BL₁ᴹ(Ω)`, `blPairing Ω M φ` is the
 continuous linear functional `h ↦ ∫ φ h dx` on `L¹(Ω)`, of norm at most `M` when `M ≥ 0`. For
 compact `Ω` and `M > 0`, by the last claim of `kantorovichRubinstein_misfit` it is a subgradient of
-the misfit when `φ` is a maximizer, which is the adjoint source of the theorem page.
+the misfit when `φ` is a maximizer; this is the adjoint source in full-waveform inversion.
 
 Source: derived here; in [L. Métivier et al., *An optimal transport approach for seismic
 tomography*, authors' manuscript (§4.2, equations (70) and (71), p. 13)][metivier2016optimal] the
@@ -406,11 +406,13 @@ private theorem dist_le_l1Dist (x y : Fin d → ℝ) : dist x y ≤ l1Dist x y :
   exact Finset.single_le_sum (f := fun k => |x k - y k|) (fun k _ => abs_nonneg _)
     (Finset.mem_univ k)
 
-/-- The elements of the ball are `d`-Lipschitz for the supremum distance.
+/-- The functions that satisfy the pointwise conditions of the ball, in particular its elements,
+are `d`-Lipschitz for the supremum distance.
 
 Proved here; the source has no such statement. -/
-private theorem lipschitzWith_of_mem {φ : C(Ω, ℝ)} (h : φ ∈ boundedLipschitzBall Ω M) :
-    LipschitzWith d φ := by
+private theorem lipschitzWith_of_mem {f : Ω → ℝ}
+    (h : (∀ x y : Ω, |f x - f y| ≤ l1Dist (x : Fin d → ℝ) y) ∧ ∀ x, |f x| ≤ M) :
+    LipschitzWith d f := by
   refine LipschitzWith.of_dist_le_mul fun x y => ?_
   rw [Real.dist_eq]
   refine (h.1 x y).trans ?_
@@ -462,18 +464,7 @@ private theorem isCompact_ball : IsCompact (boundedLipschitzBall Ω M) := by
     · rintro ⟨φ, hφ, rfl⟩
       exact hφ
     · intro hf
-      have hlip : LipschitzWith d f := by
-        refine LipschitzWith.of_dist_le_mul fun x y => ?_
-        rw [Real.dist_eq]
-        refine (hf.1 x y).trans ?_
-        unfold l1Dist
-        calc ∑ k, |(x : Fin d → ℝ) k - (y : Fin d → ℝ) k|
-            ≤ ∑ _k : Fin d, dist x y := by
-              refine Finset.sum_le_sum fun k _ => ?_
-              rw [← Real.dist_eq]
-              exact dist_le_pi_dist (x : Fin d → ℝ) (y : Fin d → ℝ) k
-          _ = d * dist x y := by simp
-      exact ⟨⟨f, hlip.continuous⟩, hf, rfl⟩
+      exact ⟨⟨f, (lipschitzWith_of_mem hf).continuous⟩, hf, rfl⟩
   · exact (LipschitzWith.uniformEquicontinuous (fun φ : boundedLipschitzBall Ω M => (φ.1 : Ω → ℝ))
       d fun φ => lipschitzWith_of_mem φ.2).equicontinuous
 
@@ -638,11 +629,11 @@ distance* (§2.1, equation (10), p. 12 of the submitted version)][metivier2016me
 maximum `max_{ϕ ∈ BLip₁} ∫ ϕ (f - g) dx` over the bounded `1`-Lipschitz functions for `ℓ¹`; and
 [L. Métivier et al., *An optimal transport approach for seismic tomography*, authors' manuscript
 (§2, equations (22) and (23), p. 7; §4.2, equations (69)–(71), p. 13)][metivier2016optimal] says
-that this corresponds to the definition of the Kantorovich–Rubinstein norm, which is defined on
-Radon measures, and, for the `ϕ` that maximizes, gives the adjoint source `-Rᵀ ϕ` almost
-everywhere. The sources do not state or prove the norm property on `L¹(Ω)`, the finiteness bound,
-the attainment of the supremum (the first writes a maximum, the second says "we denote by `ϕ` the
-solution") or the inclusion in the subdifferential; these are proved here, with
+that this matches the Kantorovich–Rubinstein norm, a norm on Radon measures, and, for the `ϕ`
+that maximizes, gives the adjoint source `-Rᵀ ϕ` almost everywhere. The sources do not state or
+prove the norm property on `L¹(Ω)`, the finiteness bound, the attainment of the supremum (the
+first writes a maximum, the second calls `ϕ` the solution of a maximization problem) or the
+inclusion in the subdifferential; these are proved here, with
 `ArzelaAscoli.isCompact_of_equicontinuous` for attainment and
 `ae_eq_zero_of_integral_contDiff_smul_eq_zero` for definiteness. -/
 theorem kantorovichRubinstein_misfit (Ω : Set (Fin d → ℝ)) (hΩ : IsCompact Ω)
