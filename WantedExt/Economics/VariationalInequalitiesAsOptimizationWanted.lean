@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Convex.FenchelMoreau
-public import WantedExt.Economics.FenchelYoungWanted
+public import Domains.Economics.FenchelYoung
 public import Mathlib.Order.Filter.Extr
 
 @[expose] public section

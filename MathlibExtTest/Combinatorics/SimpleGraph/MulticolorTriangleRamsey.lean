@@ -9,6 +9,7 @@ module
 
 import MathlibExt.Combinatorics.SimpleGraph.MulticolorTriangleRamsey
 import MathlibExt.Combinatorics.SimpleGraph.Ramsey
+import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
@@ -86,5 +87,44 @@ example : multicolorTriangleRamseyNumber 2 = graphRamsey 3 3 := by
       refine ⟨0, ?_⟩
       rw [hcompl]
       exact h₀.not_cliqueFree
+
+-- The test on triples agrees with the condition on every color class, in either direction.
+private theorem stage_iff {n k : ℕ} (C : TopEdgeLabeling (Fin n) (Fin k)) :
+    C.HasNoMonochromaticTriangle ↔ ∀ i, (C.labelGraph i).CliqueFree 3 := by
+  constructor
+  · intro h i S hS
+    obtain ⟨x, y, z, hxy, hxz, hyz, _⟩ := is3Clique_iff.mp hS
+    obtain ⟨hne₁, hc₁⟩ := (TopEdgeLabeling.labelGraph_adj x y).mp hxy
+    obtain ⟨hne₂, hc₂⟩ := (TopEdgeLabeling.labelGraph_adj x z).mp hxz
+    obtain ⟨hne₃, hc₃⟩ := (TopEdgeLabeling.labelGraph_adj y z).mp hyz
+    exact h x y z hne₁ hne₂ hne₃ (hc₁.trans hc₂.symm) (hc₁.trans hc₃.symm)
+  · intro h x y z hxy hxz hyz h₁ h₂
+    let i := C.get x y hxy
+    apply h i {x, y, z}
+    exact is3Clique_triple_iff.mpr ⟨(TopEdgeLabeling.labelGraph_adj ..).mpr ⟨hxy, rfl⟩,
+      (TopEdgeLabeling.labelGraph_adj ..).mpr ⟨hxz, h₁.symm⟩,
+      (TopEdgeLabeling.labelGraph_adj ..).mpr ⟨hyz, h₂.symm⟩⟩
+
+-- The red pentagon with blue diagonals has triangles, but no monochromatic triangle.
+example : (cycleGraph 5).toTopEdgeLabeling.HasNoMonochromaticTriangle := by
+  unfold TopEdgeLabeling.HasNoMonochromaticTriangle
+  decide
+
+-- No triangle lies inside a singleton block. Checking only within such blocks would miss
+-- the monochromatic triangle in this constant coloring of K₃.
+example : ¬ TopEdgeLabeling.HasNoMonochromaticTriangle
+    (fun _ => 0 : TopEdgeLabeling (Fin 3) (Fin 2)) := by
+  intro h
+  exact h 0 1 2 (by decide) (by decide) (by decide) rfl rfl
+
+-- The Ramsey threshold already used by the library is exactly the first order at which
+-- every coloring fails this invariant, including the empty-palette convention.
+example (k : ℕ) : multicolorTriangleRamseyNumber k =
+    sInf {n : ℕ | ∀ C : TopEdgeLabeling (Fin n) (Fin k), ¬ C.HasNoMonochromaticTriangle} := by
+  classical
+  unfold multicolorTriangleRamseyNumber
+  congr 1
+  ext n
+  simp only [Set.mem_ofPred_eq, stage_iff, not_forall]
 
 end SimpleGraph

@@ -23,4 +23,4 @@ Attach the causal second-derivative transform rule with pre-impulse data, the si
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §6.4.3, Example 6.4.2, equation (6.3) and Remark 6.4.2, p. 316; §6.4.2, pp. 314–315 (the endpoint mass and its transform); §6.1.1, Table 6.1, p. 295 (sine transform), and §6.1.2, Theorem 6.1.3, p. 297 (uniqueness).
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §6.4.3, Example 6.4.2, equation (6.3) and Remark 6.4.2, p. 316, for the Laplace-transform derivation of $\sin(\omega_0t)/\omega_0$ for $t>0$, its transform $1/(s^2+\omega_0^2)$ and the jump in $x'$ at $0$; §6.4.2, pp. 314–315 (the endpoint mass and its transform); §6.1.1, Table 6.1, p. 295 (sine transform), and §6.1.2, Theorem 6.1.3, p. 297 (uniqueness). The verification of the distributional identity defining a causal impulse response is derived here, not stated by Lebl.

@@ -25,8 +25,9 @@ a proof passing every check. On an even input every proof fails at least one che
 probability is at least $1/(n+1)$. The construction includes a one-bit input and empty proof.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.2, Example 7.15, p. 180. The endpoints here are fixed explicitly;
-the source stores the final parity and checks it separately. -/
+May 2021 arXiv edition, §7.2, Example 7.15, p. 180, gives a three-query odd-parity proof using
+partial sums and a separate final parity check. The fixed-endpoint variant, including a
+one-bit word with no proof bits, is proved here. -/
 theorem oddParity_proximity_test {n : ℕ} (w : Fin (n + 1) → ZMod 2) :
     let passes := fun (a : Fin n → ZMod 2) (i : Fin (n + 1)) =>
       Fin.snoc (α := fun _ => ZMod 2) a 1 i = Fin.cons (α := fun _ => ZMod 2) 0 a i + w i
