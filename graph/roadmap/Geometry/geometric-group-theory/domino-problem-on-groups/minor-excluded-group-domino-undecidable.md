@@ -23,6 +23,7 @@ These two cases are exactly the cases in which $\Gamma$ is not virtually free (T
 - [Graph of groups](../bass-serre-theory/graph-of-groups.md)
 - [Fundamental group of a graph of groups](../bass-serre-theory/fundamental-group-of-graph-of-groups.md)
 - [Vertex-transitive graph](../../../GraphTheory/algebraic-graph-theory/part-02/is-vertex-transitive.md)
+- [Vertex-accessible graph](vertex-accessible-graph.md)
 
 ## Expansion
 
@@ -34,7 +35,8 @@ Virtually free groups have decidable domino problem, a known result recalled in 
 - Define a group to be accessible when it is the fundamental group of a finite graph of groups whose vertex groups have at most one end and whose edge groups are finite (Esperet, Giocanti and Legrand-Duchesne, 2024, Section 2).
 - Define a planar discontinuous group as a group acting properly discontinuously on a simplicial complex homeomorphic to $\mathbb R^2$ such that no nontrivial element fixes a face or maps an edge $(u,v)$ to $(v,u)$ (Esperet, Giocanti and Legrand-Duchesne, 2024, Section 5.4).
 - Define the fundamental group of the closed orientable surface of genus $g\ge1$ as the group $\langle a_1,b_1,\dots,a_g,b_g\mid[a_1,b_1]\cdots[a_g,b_g]\rangle$ (used without proof in Esperet, Giocanti and Legrand-Duchesne, 2024, Section 5.4).
-- Prove that every [finitely generated](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) $K_\infty$-minor-free group is accessible (stated without proof in Esperet, Giocanti and Legrand-Duchesne, 2024, Corollary 1.5, citing Thomassen and Woess, *Vertex-transitive graphs and accessibility*, 1993).
+- Prove that a finitely generated group is accessible if it has a locally finite Cayley graph that is [vertex-accessible](vertex-accessible-graph.md) (used without proof in Esperet, Giocanti and Legrand-Duchesne, 2024, Section 2.2, Theorem 2.2, citing Thomassen and Woess, *Vertex-transitive graphs and accessibility*, 1993).
+- Prove that every [finitely generated](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) $K_\infty$-minor-free group is accessible (Esperet, Giocanti and Legrand-Duchesne, 2024, Section 1.4, Corollary 1.5, and Section 5.3).
 - Prove that in a finite graph of groups decomposition of a finitely generated $K_\infty$-minor-free group with finite edge groups, the vertex groups are [finitely presented](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) (stated without proof in Esperet, Giocanti and Legrand-Duchesne, 2024, Section 5.4, proof of Theorem 5.8).
 - Prove that a finitely generated group is virtually free if and only if it is the [fundamental group](../bass-serre-theory/fundamental-group-of-graph-of-groups.md) of a finite [graph of groups](../bass-serre-theory/graph-of-groups.md) with finite vertex groups (used without proof in Esperet, Giocanti and Legrand-Duchesne, 2024, Theorem 2.5, citing Karrass, Pietrowski and Solitar, *Finite and infinite cyclic extensions of free groups*, 1973).
 - Prove that one-ended planar groups are exactly infinite planar discontinuous groups (used without proof in Esperet, Giocanti and Legrand-Duchesne, 2024, Section 5.4, citing Zieschang, Vogt and Coldewey, *Surfaces and planar discontinuous groups*, 1980, Section 4).
