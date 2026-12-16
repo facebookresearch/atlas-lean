@@ -4,7 +4,7 @@ Let $q \in (0, 1]$ be rational, let $\otimes$ be a t-norm that $q$-starts with t
 
 ## Remarks
 
-The source states: "Theorem 9. The instance $\mathcal{P}$ of the PCP has a solution iff the ontology $\mathcal{O}^s_{\mathcal{P}}$ is strongly witnessed consistent." (p. 13), after assuming "w.l.o.g. that there is no pair $v_i, w_i$ where both words are empty" (p. 9), which its proof uses: "since, for every $i$, $1 \le i \le m$, either $v_i \neq 0$ or $w_i \neq 0$" (p. 14).
+Theorem 9 of the source (p. 13): the PCP instance $\mathcal{P}$ is solvable exactly when $\mathcal{O}^s_{\mathcal{P}}$ has a strongly witnessed model. It relies on the earlier assumption, made without loss of generality, that no pair $v_i, w_i$ consists of two empty words (p. 9), which the proof invokes as $v_i \neq 0$ or $w_i \neq 0$ for each $i$ from $1$ to $m$ (p. 14).
 
 ## Depends on
 
