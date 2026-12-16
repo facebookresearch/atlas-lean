@@ -398,12 +398,10 @@ the curve has at least $q - 2$ affine points, $a = -4$ follows by $U_q = -U_q$, 
 `FiniteField.zero_mem_tracesOfIrreducibleQuadratics_add_self`. Poonen's Hasse-bound step works for
 $q \ge 23$; this count works for $q \ge 15$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version with
-the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "In particular,
-$\overline{X}$ has arithmetic genus 1, and its normalization $X'$ is of genus $\le 1$", and "For any
-$q \ge 23$, the Hasse bound yields $\#X(\mathbb{F}_q) \ge (q + 1 - 2\sqrt q) - 12 > 0$, so
-$a \in U_q + U_q$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing]: $\overline{X}$ has arithmetic
+genus $1$ and its normalization $X'$ has genus at most $1$, and for $q \ge 23$ the Hasse bound
+gives $\#X(\mathbb{F}_q) \ge (q + 1 - 2\sqrt q) - 12 > 0$, hence $a \in U_q + U_q$. -/
 theorem tracesOfIrreducibleQuadratics_add_self_of_fifteen_le_card (hK : 15 ≤ Fintype.card K) :
     tracesOfIrreducibleQuadratics K + tracesOfIrreducibleQuadratics K = Set.univ := by
   classical
@@ -472,11 +470,9 @@ theorem tracesOfIrreducibleQuadratics_add_self_of_fifteen_le_card (hK : 15 ≤ F
 $U_K + U_K = K$. This is the case $q \ge 23$ of
 `FiniteField.tracesOfIrreducibleQuadratics_add_self_of_fifteen_le_card`.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version with
-the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "For any
-$q \ge 23$, the Hasse bound yields $\#X(\mathbb{F}_q) \ge (q + 1 - 2\sqrt q) - 12 > 0$, so
-$a \in U_q + U_q$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], where for $q \ge 23$ the Hasse
+bound gives $\#X(\mathbb{F}_q) \ge (q + 1 - 2\sqrt q) - 12 > 0$, hence $a \in U_q + U_q$. -/
 theorem tracesOfIrreducibleQuadratics_add_self_of_twentyThree_le_card
     (hK : 23 ≤ Fintype.card K) :
     tracesOfIrreducibleQuadratics K + tracesOfIrreducibleQuadratics K = Set.univ :=
@@ -490,10 +486,9 @@ The case $11 < q < 23$ is the exhaustion
 `FiniteField.tracesOfIrreducibleQuadratics_add_self_of_eleven_lt_card_of_card_lt_twentyThree`, and
 $q \ge 23$ is `FiniteField.tracesOfIrreducibleQuadratics_add_self_of_twentyThree_le_card`.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, Lemma 2.3, p. 3 of the author's version with the
-corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "For any prime power
-$q$, the set $U_q$ is nonempty. If $q > 11$ then $U_q + U_q = \mathbb{F}_q$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (Lemma 2.3, p. 3)][poonen2009characterizing]: $U_q$ is nonempty for every prime power $q$,
+and $U_q + U_q = \mathbb{F}_q$ once $q > 11$. -/
 theorem tracesOfIrreducibleQuadratics_nonempty_and_add_self :
     (tracesOfIrreducibleQuadratics K).Nonempty ∧
       (11 < Fintype.card K →

@@ -59,11 +59,10 @@ $S_{a,b}(\mathbb{Q}_p)$, defined in the same way for $H_{a,b} \otimes \mathbb{Q}
 $K = \mathbb{Q}_p$ (`reducedTraceSet ℚ_[p] a b`). The definition makes sense for all $a, b$ in any
 field.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, §2, p. 2 of the author's version with the corrections
-of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "Let $S_{a,b}$ be the set of
-reduced traces of elements of $H_{a,b}$ of reduced norm 1. For $p \in \mathcal{P}$, define
-$S_{a,b}(\mathbb{Q}_p)$ similarly for $H_{a,b} \otimes \mathbb{Q}_p$." The reduced trace $2x_1$ and
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (§2, p. 2)][poonen2009characterizing], which defines $S_{a,b}$ as the set of reduced
+traces of the elements of reduced norm $1$ of $H_{a,b}$, and $S_{a,b}(\mathbb{Q}_p)$ in the same
+way for $H_{a,b} \otimes \mathbb{Q}_p$. The reduced trace $2x_1$ and
 reduced norm $x_1^2 - a x_2^2 - b x_3^2 + ab x_4^2$ are $x + \bar x$ and $x \bar x$ for the
 conjugate $\bar x$ (`star`), as in the formula of Poonen's Theorem 3.1, p. 4. -/
 def reducedTraceSet (a b : K) : Set K :=
@@ -89,15 +88,13 @@ $\operatorname{nrd}(\alpha) = x_1^2 - a x_2^2 - b x_3^2 + ab x_4^2$.
 
 Voight states this over a field; it holds over every commutative ring.
 
-Sources: J. Voight, *Quaternion Algebras*, Graduate Texts in Mathematics 288, Springer, 2021,
-<https://doi.org/10.1007/978-3-030-56694-4>, 3.3.9, p. 39: for an algebra $B$ with a standard
-involution over a field $F$, "$\alpha \in B$ is a root of the polynomial
-$x^2 - \operatorname{trd}(\alpha)x + \operatorname{nrd}(\alpha) \in F[x]$ which we call the reduced
-characteristic polynomial of $\alpha$". B. Poonen, "Characterizing integers among rational numbers
-with a universal-existential formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.1,
-first sentence, p. 2 of the author's version with the corrections of April 15, 2019
-(<https://math.mit.edu/~poonen/papers/ae.pdf>), uses reduced characteristic polynomials of the
-elements of the local algebra $H_{a,b} \otimes \mathbb{Q}_p$. -/
+Sources: [J. Voight, *Quaternion Algebras* (3.3.9, p. 39)][voight2021quaternion]: in an algebra $B$
+with a standard involution over a field $F$, every $\alpha \in B$ is a root of
+$x^2 - \operatorname{trd}(\alpha)x + \operatorname{nrd}(\alpha) \in F[x]$, its reduced
+characteristic polynomial. [B. Poonen, *Characterizing integers among rational numbers with a
+universal-existential formula* (proof of Lemma 2.1, first sentence,
+p. 2)][poonen2009characterizing] uses reduced characteristic polynomials of the elements of the
+local algebra $H_{a,b} \otimes \mathbb{Q}_p$. -/
 theorem sq_sub_two_mul_re_mul_add_normForm {R : Type*} [CommRing R] {a b : R}
     (α : ℍ[R,a,b]) :
     α ^ 2 - algebraMap R ℍ[R,a,b] (2 * α.re) * α +
@@ -116,14 +113,12 @@ $\alpha = x_1 + x_2 i + x_3 j + x_4 ij$.
 The proof: $g$ minus the reduced characteristic polynomial has degree at most $1$ and vanishes at
 $\alpha$, so it is $0$ as $\alpha \notin K$.
 
-Sources: J. Voight, *Quaternion Algebras*, Graduate Texts in Mathematics 288, Springer, 2021,
-<https://doi.org/10.1007/978-3-030-56694-4>, 3.3.9, p. 39: for an algebra with a standard
-involution over a field $F$, "When $\alpha \notin F$, the reduced characteristic polynomial of
-$\alpha$ is its minimal polynomial, since if $\alpha$ satisfies a polynomial of degree 1 then
-$\alpha \in F$." B. Poonen, "Characterizing integers among rational numbers with a
-universal-existential formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.1, p. 2 of the
-author's version with the corrections of April 15, 2019, applies reduced characteristic polynomials
-in the local algebra $H_{a,b} \otimes \mathbb{Q}_p$. -/
+Sources: [J. Voight, *Quaternion Algebras* (3.3.9, p. 39)][voight2021quaternion]: in an algebra
+with a standard involution over a field $F$, for $\alpha \notin F$ the reduced characteristic
+polynomial of $\alpha$ is its minimal polynomial, because an element satisfying a polynomial of
+degree $1$ over $F$ lies in $F$. [B. Poonen, *Characterizing integers among rational numbers with
+a universal-existential formula* (proof of Lemma 2.1, p. 2)][poonen2009characterizing] applies
+reduced characteristic polynomials in the local algebra $H_{a,b} \otimes \mathbb{Q}_p$. -/
 theorem eq_reducedCharpoly_of_aeval_eq_zero {a b : K} {α : ℍ[K,a,b]}
     (hα : α ∉ Set.range (algebraMap K ℍ[K,a,b])) {g : K[X]} (hg : g.Monic)
     (hdeg : g.natDegree = 2) (h : aeval α g = 0) :
@@ -175,12 +170,10 @@ $\alpha = x_1 + x_2 i + x_3 j + x_4 ij$.
 
 The source states this for $K = \mathbb{Q}_p$; it holds over every field.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.1, first sentence, p. 2 of the
-author's version with the corrections of April 15, 2019
-(<https://math.mit.edu/~poonen/papers/ae.pdf>): "We have $s \in S_{a,b}(\mathbb{Q}_p)$ if and only
-if $x^2 - sx + 1$ is the reduced characteristic polynomial of an element of
-$H_{a,b} \otimes \mathbb{Q}_p$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.1, first sentence, p. 2)][poonen2009characterizing], which notes that
+$s \in S_{a,b}(\mathbb{Q}_p)$ exactly when $x^2 - sx + 1$ is the reduced characteristic polynomial
+of some element of $H_{a,b} \otimes \mathbb{Q}_p$. -/
 theorem mem_reducedTraceSet_iff_exists_reducedCharpoly {a b s : K} :
     s ∈ reducedTraceSet K a b ↔ ∃ α : ℍ[K,a,b],
       X ^ 2 - C (2 * α.re) * X +
@@ -210,11 +203,10 @@ $C = \begin{pmatrix} 0 & -c_0 \\ 1 & -c_1 \end{pmatrix}$ satisfies $f(C) = 0$ an
 its preimage $\alpha$ lies outside $K$ and $f(\alpha) = 0$; then $f$ is the reduced characteristic
 polynomial of $\alpha$ (`QuaternionAlgebra.eq_reducedCharpoly_of_aeval_eq_zero`).
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.1(i), p. 3 of the author's version
-with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "If
-$p \notin \Delta_{a,b}$, then $H_{a,b} \otimes \mathbb{Q}_p \simeq M_2(\mathbb{Q}_p)$, and any monic
-quadratic polynomial is a characteristic polynomial." The source states this over $\mathbb{Q}_p$;
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.1(i), p. 3)][poonen2009characterizing]: for $p \notin \Delta_{a,b}$ the
+algebra $H_{a,b} \otimes \mathbb{Q}_p$ is isomorphic to $M_2(\mathbb{Q}_p)$, in which every monic
+quadratic polynomial is a characteristic polynomial. The source states this over $\mathbb{Q}_p$;
 it holds over every field. -/
 theorem exists_reducedCharpoly_eq_of_nonempty_algEquiv {a b : K}
     (hsplit : Nonempty (ℍ[K,a,b] ≃ₐ[K] Matrix (Fin 2) (Fin 2) K)) {f : K[X]} (hf : f.Monic)
@@ -264,10 +256,9 @@ trace of an element of reduced norm $1$: `reducedTraceSet K a b = Set.univ`.
 The proof: $x^2 - sx + 1$ is a reduced characteristic polynomial
 (`QuaternionAlgebra.exists_reducedCharpoly_eq_of_nonempty_algEquiv`).
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, Lemma 2.1(i) and its proof, pp. 2–3 of the author's
-version with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"If $p \notin \Delta_{a,b}$, then $S_{a,b}(\mathbb{Q}_p) = \mathbb{Q}_p$." The source states this
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (Lemma 2.1(i) and its proof, pp. 2–3)][poonen2009characterizing]:
+$S_{a,b}(\mathbb{Q}_p) = \mathbb{Q}_p$ for $p \notin \Delta_{a,b}$. The source states this
 over $\mathbb{Q}_p$; it holds over every field. -/
 theorem reducedTraceSet_eq_univ_of_nonempty_algEquiv {a b : K}
     (hsplit : Nonempty (ℍ[K,a,b] ≃ₐ[K] Matrix (Fin 2) (Fin 2) K)) :
@@ -290,11 +281,10 @@ $\alpha \in H_{a,b} \otimes \mathbb{Q}_p$ = `ℍ[ℚ_[p],a,b]`.
 
 The source takes $a, b \in \mathbb{Q}^\times$; the statement holds for all $a, b$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.1(i), p. 3 of the author's version
-with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "If
-$p \notin \Delta_{a,b}$, then $H_{a,b} \otimes \mathbb{Q}_p \simeq M_2(\mathbb{Q}_p)$, and any monic
-quadratic polynomial is a characteristic polynomial." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.1(i), p. 3)][poonen2009characterizing]: for $p \notin \Delta_{a,b}$ the
+algebra $H_{a,b} \otimes \mathbb{Q}_p$ is isomorphic to $M_2(\mathbb{Q}_p)$, in which every monic
+quadratic polynomial is a characteristic polynomial. -/
 theorem exists_reducedCharpoly_eq_of_not_mem_quaternionRamifiedPrimes {a b : ℚ} {p : ℕ}
     [Fact p.Prime] (hp : ⟨p, Fact.out⟩ ∉ quaternionRamifiedPrimes a b) {f : ℚ_[p][X]}
     (hf : f.Monic) (hdeg : f.natDegree = 2) :
@@ -314,10 +304,9 @@ $H_{a,b} \otimes \mathbb{Q}_p$: `reducedTraceSet ℚ_[p] a b = Set.univ`.
 This is part (i) of Poonen's Lemma 2.1. The source takes $a, b \in \mathbb{Q}^\times$; the
 statement holds for all $a, b$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, Lemma 2.1(i), p. 2 of the author's version with the
-corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "If
-$p \notin \Delta_{a,b}$, then $S_{a,b}(\mathbb{Q}_p) = \mathbb{Q}_p$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (Lemma 2.1(i), p. 2)][poonen2009characterizing]: $S_{a,b}(\mathbb{Q}_p) = \mathbb{Q}_p$
+for $p \notin \Delta_{a,b}$. -/
 theorem reducedTraceSet_padic_eq_univ_of_not_mem_quaternionRamifiedPrimes {a b : ℚ} {p : ℕ}
     [Fact p.Prime] (hp : ⟨p, Fact.out⟩ ∉ quaternionRamifiedPrimes a b) :
     QuaternionAlgebra.reducedTraceSet ℚ_[p] (a : ℚ_[p]) (b : ℚ_[p]) = Set.univ := by

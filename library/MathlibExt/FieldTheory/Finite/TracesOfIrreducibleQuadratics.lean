@@ -52,11 +52,9 @@ of $s \in K$ such that $x^2 - sx + 1$ is irreducible in $K[x]$.
 For the finite field $K = \mathbb{F}_q$ with $q$ elements, this is the set $U_q$ of B. Poonen.
 The definition makes sense over every field, and the field need not be finite here.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, §2, p. 2 of the author's version with the
-corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "For any prime
-power $q$, let $U_q$ be the set of $s \in \mathbb{F}_q$ such that $x^2 - sx + 1$ is irreducible in
-$\mathbb{F}_q[x]$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (§2, p. 2)][poonen2009characterizing], which defines $U_q$, for a prime power $q$, as the
+set of $s \in \mathbb{F}_q$ for which $x^2 - sx + 1$ is irreducible in $\mathbb{F}_q[x]$. -/
 def tracesOfIrreducibleQuadratics : Set K :=
   {s | Irreducible (X ^ 2 - C s * X + 1 : K[X])}
 
@@ -84,9 +82,9 @@ theorem mem_tracesOfIrreducibleQuadratics_iff {s : K} :
 /-- **$U_q$ is symmetric.** For a field $K$ and $s \in K$, $-s \in U_K$ if and only if $s \in U_K$:
 $r$ is a root of $x^2 - sx + 1$ exactly when $-r$ is a root of $x^2 + sx + 1$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version with
-the corrections of April 15, 2019: "Also, $-U_q = U_q$". The source takes $K = \mathbb{F}_q$; the
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], which notes that $U_q$ is
+symmetric under $s \mapsto -s$. The source takes $K = \mathbb{F}_q$; the
 statement holds over every field. -/
 theorem neg_mem_tracesOfIrreducibleQuadratics_iff {s : K} :
     -s ∈ tracesOfIrreducibleQuadratics K ↔ s ∈ tracesOfIrreducibleQuadratics K := by
@@ -119,9 +117,9 @@ $r \mapsto r + r^{-1}$ would map the $q - 1$ elements of $K^\times$ onto the $q$
 Poonen's proof instead uses the description of $U_q$ by traces and the $q + 1$ elements of norm $1$
 of $\mathbb{F}_{q^2}$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, Lemma 2.3, p. 3 of the author's version with the
-corrections of April 15, 2019: "For any prime power $q$, the set $U_q$ is nonempty." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (Lemma 2.3, p. 3)][poonen2009characterizing]: $U_q$ is nonempty for every prime power
+$q$. -/
 theorem nonempty_tracesOfIrreducibleQuadratics [Finite K] :
     (tracesOfIrreducibleQuadratics K).Nonempty := by
   classical
@@ -151,9 +149,9 @@ theorem nonempty_tracesOfIrreducibleQuadratics [Finite K] :
 /-- **$0 \in U_q + U_q$.** For a finite field $K$, $0 = s + s'$ for some $s, s' \in U_K$: take any
 $s \in U_K$ and $s' = -s$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version with
-the corrections of April 15, 2019: "Also, $-U_q = U_q$, so $0 \in U_q + U_q$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], which deduces
+$0 \in U_q + U_q$ from the symmetry $-U_q = U_q$. -/
 theorem zero_mem_tracesOfIrreducibleQuadratics_add_self [Finite K] :
     (0 : K) ∈ tracesOfIrreducibleQuadratics K + tracesOfIrreducibleQuadratics K := by
   obtain ⟨s, hs⟩ := nonempty_tracesOfIrreducibleQuadratics (K := K)
@@ -175,11 +173,10 @@ $K[x]/(x^2 - sx + 1)$ is a field of degree $2$ over $K$, so it embeds in $L$
 $\beta$ is also a root of $x^2 - \operatorname{Tr}(\beta)\, x + N(\beta)$, comparing the two
 equations gives $\operatorname{Tr}(\beta) = s$ and $N(\beta) = 1$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, first sentence, p. 3 of the
-author's version with the corrections of April 15, 2019: "We have
-$U_q = \operatorname{Tr}(\{\beta \in \mathbb{F}_{q^2} - \mathbb{F}_q : N(\beta) = 1\})$, where
-$\operatorname{Tr}$ and $N$ are the trace and norm for $\mathbb{F}_{q^2}/\mathbb{F}_q$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, first sentence, p. 3)][poonen2009characterizing], which describes
+$U_q$ as the set of traces of the elements $\beta \in \mathbb{F}_{q^2} - \mathbb{F}_q$ of norm $1$,
+for the trace $\operatorname{Tr}$ and norm $N$ of $\mathbb{F}_{q^2}/\mathbb{F}_q$. -/
 theorem tracesOfIrreducibleQuadratics_eq_image_trace [Finite K] {L : Type*} [Field L]
     [Algebra K L] (hL : Module.finrank K L = 2) :
     tracesOfIrreducibleQuadratics K =

@@ -70,12 +70,11 @@ point $(s/2, v/2)$. The source reaches the same description through traces and n
 $\mathbb{F}_{q^2} = \mathbb{F}_q(\sqrt c)$. The source's $c \in \mathbb{F}_q^\times$ is implied by
 $c$ not being a square.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version with
-the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "Suppose that
-$q$ is odd. Write $\mathbb{F}_{q^2} = \mathbb{F}_q(\sqrt c)$ with
-$c \in \mathbb{F}_q^\times - \mathbb{F}_q^{\times 2}$. Then
-$U_q = \{2x : x \in \mathbb{F}_q, y \in \mathbb{F}_q^\times, \text{ and } x^2 - cy^2 = 1\}$", with
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing]: for $q$ odd, with
+$\mathbb{F}_{q^2} = \mathbb{F}_q(\sqrt c)$ and $c$ a nonsquare in $\mathbb{F}_q^\times$, the set
+$U_q$ consists of the $2x$ with $x \in \mathbb{F}_q$ for which $x^2 - cy^2 = 1$ for some
+$y \in \mathbb{F}_q^\times$, with
 $U_q$ as in §2, p. 2. -/
 theorem mem_tracesOfIrreducibleQuadratics_iff_of_not_isSquare [Finite K] (hK : ringChar K ≠ 2)
     {c : K} (hc : ¬IsSquare c) {s : K} :
@@ -127,11 +126,10 @@ This follows from the description of $U_q$ by the conic $x^2 - cy^2 = 1$
 (`FiniteField.mem_tracesOfIrreducibleQuadratics_iff_of_not_isSquare`). The source's
 $c \in \mathbb{F}_q^\times$ is implied by $c$ not being a square.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version with
-the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "So
-$a \in U_q + U_q$ if and only if there exist $x_1, y_1, x_2, y_2 \in \mathbb{F}_q$ satisfying
-$x_1^2 - cy_1^2 = 1$, $x_2^2 - cy_2^2 = 1$, $2x_1 + 2x_2 = a$, $y_1, y_2 \ne 0$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], where $a \in U_q + U_q$ exactly when
+some $x_1, y_1, x_2, y_2 \in \mathbb{F}_q$ satisfy $x_1^2 - cy_1^2 = 1$, $x_2^2 - cy_2^2 = 1$,
+$2x_1 + 2x_2 = a$ and $y_1, y_2 \ne 0$. -/
 theorem mem_add_tracesOfIrreducibleQuadratics_iff_of_not_isSquare [Finite K]
     (hK : ringChar K ≠ 2) {c : K} (hc : ¬IsSquare c) {a : K} :
     a ∈ tracesOfIrreducibleQuadratics K + tracesOfIrreducibleQuadratics K ↔
@@ -191,12 +189,12 @@ coefficients of $1$ and $\gamma$ in $\beta^2 - s\beta + 1 = 0$, with $\gamma^2 =
 $y = s$ and $x^2 + xs + cs^2 = 1$. The source reaches the same description through traces and norms
 of $\mathbb{F}_{q^2} = \mathbb{F}_q(\gamma)$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version with
-the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "If instead $q$
-is even, $\mathbb{F}_{q^2} = \mathbb{F}_q(\gamma)$ where $\gamma^2 + \gamma + c = 0$ for some
-$c \in \mathbb{F}_q$, and we seek an $\mathbb{F}_q$-point on the curve $X$ defined by
-$x_1^2 + x_1y_1 + cy_1^2 = 1$, $x_2^2 + x_2y_2 + cy_2^2 = 1$, $y_1 + y_2 = a$, $y_1, y_2 \ne 0$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing]: for $q$ even,
+$\mathbb{F}_{q^2} = \mathbb{F}_q(\gamma)$ with $\gamma^2 + \gamma + c = 0$ for some
+$c \in \mathbb{F}_q$, and one looks for an $\mathbb{F}_q$-point on the curve $X$ given by
+$x_1^2 + x_1y_1 + cy_1^2 = 1$, $x_2^2 + x_2y_2 + cy_2^2 = 1$, $y_1 + y_2 = a$ and
+$y_1, y_2 \ne 0$. -/
 theorem mem_tracesOfIrreducibleQuadratics_iff_of_irreducible [Finite K] (hK : ringChar K = 2)
     {c : K} (hc : Irreducible (X ^ 2 + X + C c : K[X])) {s : K} :
     s ∈ tracesOfIrreducibleQuadratics K ↔
@@ -299,12 +297,12 @@ $$x_1^2 + x_1y_1 + cy_1^2 = 1, \quad x_2^2 + x_2y_2 + cy_2^2 = 1, \quad y_1 + y_
 This follows from the description of $U_q$ by the conic $x^2 + xy + cy^2 = 1$
 (`FiniteField.mem_tracesOfIrreducibleQuadratics_iff_of_irreducible`).
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version with
-the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "If instead $q$
-is even, $\mathbb{F}_{q^2} = \mathbb{F}_q(\gamma)$ where $\gamma^2 + \gamma + c = 0$ for some
-$c \in \mathbb{F}_q$, and we seek an $\mathbb{F}_q$-point on the curve $X$ defined by
-$x_1^2 + x_1y_1 + cy_1^2 = 1$, $x_2^2 + x_2y_2 + cy_2^2 = 1$, $y_1 + y_2 = a$, $y_1, y_2 \ne 0$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing]: for $q$ even,
+$\mathbb{F}_{q^2} = \mathbb{F}_q(\gamma)$ with $\gamma^2 + \gamma + c = 0$ for some
+$c \in \mathbb{F}_q$, and one looks for an $\mathbb{F}_q$-point on the curve $X$ given by
+$x_1^2 + x_1y_1 + cy_1^2 = 1$, $x_2^2 + x_2y_2 + cy_2^2 = 1$, $y_1 + y_2 = a$ and
+$y_1, y_2 \ne 0$. -/
 theorem mem_add_tracesOfIrreducibleQuadratics_iff_of_irreducible [Finite K] (hK : ringChar K = 2)
     {c : K} (hc : Irreducible (X ^ 2 + X + C c : K[X])) {a : K} :
     a ∈ tracesOfIrreducibleQuadratics K + tracesOfIrreducibleQuadratics K ↔

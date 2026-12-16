@@ -71,22 +71,22 @@ integer if and only if for all rationals `a₁, a₂` there are rationals `x₁,
 `P(t, a₁, a₂, x₁, …, x₇) = 0`.
 
 This is B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), Theorem 4.1: "It is possible to define ℤ in ℚ with a
-Π₂⁺-formula with 2 universal quantifiers followed by 7 existential quantifiers." A Π₂⁺-formula
+formula", Amer. J. Math. 131 (2009), Theorem 4.1, by which ℤ is definable in ℚ by a Π₂⁺-formula
+whose two universal quantifiers come before its seven existential ones. A Π₂⁺-formula
 is a block of universal quantifiers, then a block of existential quantifiers, in front of an
 atomic formula, which in the language of rings is one polynomial equation; an equation between
 two terms is the vanishing of their difference, a polynomial with integer coefficients.
 
 The polynomial and the proof are Poonen's, from his proof of Theorem 4.1, p. 4 of the author's
-version with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"The resulting formula is $(\forall a, b)(\exists x_1, x_2, x_3, x_4, y_2, y_3, y_4)$
+version with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>),
+which arrives at the formula $(\forall a, b)(\exists x_1, x_2, x_3, x_4, y_2, y_3, y_4)$
 $(a + x_1^2 + x_2^2 + x_3^2 + x_4^2)(b + x_1^2 + x_2^2 + x_3^2 + x_4^2) \cdot
 [(x_1^2 - ax_2^2 - bx_3^2 + abx_4^2 - 1)^2 + \prod_{n=0}^{2309} ((n - t - 2x_1)^2 - 4ay_2^2 -
-4by_3^2 + 4aby_4^2 - 4)^2] = 0$." The bracket vanishes for some $x_i, y_i$ exactly when
+4by_3^2 + 4aby_4^2 - 4)^2] = 0$. The bracket vanishes for some $x_i, y_i$ exactly when
 $t \in T_{a,b}$ (`Rat.mem_integralitySet_iff_exists_eq_zero`); a factor $a + \sum x_i^2$ can
 vanish exactly when $a \le 0$ (`Rat.exists_add_sq_add_sq_add_sq_add_sq_eq_zero_iff`, from the
-proof of Theorem 3.1: "removing this factor and the corresponding factor for $b$ is equivalent to
-restricting the domain of $a, b$ to $\mathbb{Q}_{>0}$"); and
+proof of Theorem 3.1, where dropping this factor and its counterpart for $b$ amounts to letting
+$a, b$ range only over $\mathbb{Q}_{>0}$); and
 $\bigcap_{a, b \in \mathbb{Q}_{>0}} T_{a,b} = \mathbb{Z}$ (Lemma 2.7,
 `Rat.iInter_integralitySet_eq_range_intCast`). -/
 theorem exists_forall_two_exists_seven_poonen :
@@ -139,9 +139,8 @@ and only if for all rationals `a, b` there are rationals `x₁, x₂, x₃, x₄
 ((x₁² - a x₂² - b x₃² + a b x₄² - 1)² + ∏_{n=0}^{2309} ((n - t - 2x₁)² - 4a y₂² - 4b y₃² +
 4ab y₄² - 4)²) = 0`.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, Theorem 4.1 and its proof, p. 4 of the author's
-version corrected April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>). -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (Theorem 4.1 and its proof, p. 4)][poonen2009characterizing]. -/
 theorem mem_range_intCast_iff_forall_exists_poonen (t : ℚ) :
     t ∈ Set.range ((↑) : ℤ → ℚ) ↔
       ∀ a b : ℚ, ∃ x₁ x₂ x₃ x₄ y₂ y₃ y₄ : ℚ,
