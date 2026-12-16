@@ -32,8 +32,8 @@ Bruns–Conca use straightening and its control of shapes (Theorems 1.1 and 1.5)
 
 ## Expansion
 
-- Prove that $X_{mn}$ is a non-zero-divisor modulo $\sum_\sigma I^\sigma$ (stated without proof in Bruns–Conca, proof of Proposition 2.2).
-- Prove that multiplication by $X_{mn}$ maps standard bitableaux to standard bitableaux without changing their $\gamma_t$-values (stated without proof in Bruns–Conca, proof of Proposition 2.2).
+- Prove that $X_{mn}$ is a non-zero-divisor modulo $\sum_\sigma I^\sigma$ (stated without proof in Bruns and Conca, 2003, proof of Proposition 2.2).
+- Prove that multiplication by $X_{mn}$ maps standard bitableaux to standard bitableaux without changing their $\gamma_t$-values (stated without proof in Bruns and Conca, 2003, proof of Proposition 2.2).
 
 ## Related results
 
