@@ -29,9 +29,6 @@ $$
 - [Hoeffding's inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
 - [McDiarmid's inequality, upper tail](../../../../Probability/concentration-inequalities/mcdiarmid-s-inequality/measure-real-sub-integral-ge-le-of-bound.md)
 
-The source proves the first bound with Hoeffding's inequality and the second with the method of bounded differences
-(p. 14, and Appendix A.1, p. 31).
-
 ## Sources
 
 - S. Bubeck, R. Munos and G. Stoltz, "Pure exploration in finitely-armed and continuous-armed bandits", *Theoretical Computer Science* 412(19) (2011), 1832–1852; the version read is arXiv:0802.2655v6, whose numbering and pages are used here, <https://arxiv.org/abs/0802.2655v6>: Section 4, the uniform allocation of Figure 2 (p. 11), the empirical best arm of Figure 3 (p. 12), and Section 4.1, the recommendation at round $K \lfloor n/K \rfloor$ and Proposition 1 (p. 13), with its proof (p. 14) and Appendix A.1 (p. 31). Proposition 1 states its second bound for all $\eta \in (0, 1)$ without a condition on the gaps; its minimal gap $\Delta$ is defined only when some arm has a positive gap, so the page states that bound in that case. It also states that bound for $n \ge \max\{K, K \ln K / (\eta^2 \Delta^2)\}$, while its proof needs $\lfloor n/K \rfloor \ge \ln K / (\eta^2 \Delta^2)$ (Appendix A.1, p. 32), a stronger condition, which the page assumes.

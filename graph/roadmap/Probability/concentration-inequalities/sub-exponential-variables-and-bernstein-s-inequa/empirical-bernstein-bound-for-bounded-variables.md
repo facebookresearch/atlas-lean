@@ -45,10 +45,7 @@ $|X_1 - \mu| \le 3 b x$ almost surely.
 
 ## Proof depends on
 
-None. The proof needs an external prerequisite, as cited by the source: Freedman's inequality for martingales
-(D. A. Freedman, "On tail probabilities for martingales", *The Annals of Probability* 3(1) (1975), 100–118,
-Result (1.6)), from which the source derives a Bennett-type bound uniform over the times $1 \le t \le n$ (its Lemma 5,
-p. 34).
+None.
 
 ## Sources
 

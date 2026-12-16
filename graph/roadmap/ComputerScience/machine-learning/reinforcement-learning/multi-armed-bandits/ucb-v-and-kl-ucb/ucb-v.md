@@ -30,7 +30,7 @@ during the first $t$ plays; the source fixes no rule among arms with equal bound
 
 ## Proof depends on
 
-None. This page is a definition.
+None.
 
 ## Sources
 
