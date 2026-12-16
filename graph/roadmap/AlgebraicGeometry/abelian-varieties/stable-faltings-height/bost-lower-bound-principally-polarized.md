@@ -20,7 +20,7 @@ périodes et degrés minimaux d'isogénies*, a result of Bost.
 
 ## Proof depends on
 
-- [Bost's bound by integrals of theta functions](../gaudron-r-mond-isogeny-estimate/autissier-matrix-lemma-proof/bost-theta-integral-bound.md),
+- [Bost's bound by integrals of theta functions](../gaudron-r-mond-isogeny-estimate/autissier-matrix-lemma-proof/bost-bound-by-theta-integrals.md),
   their Théorème 8.1
 - [The integral of the logarithm of the normalized theta function is at most $0$](../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-log-enorm-normalized-theta-nonp.md),
   their Lemme 8.2 (1) with the concavity of the logarithm
