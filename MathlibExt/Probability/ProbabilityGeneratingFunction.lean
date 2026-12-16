@@ -98,9 +98,8 @@ theorem pgf_eq_tsum (X : Ω → ℕ) (μ : Measure Ω) [IsFiniteMeasure μ] (hX 
     {s : ℝ} (hs : |s| ≤ 1) :
     pgf X μ s = ∑' k, s ^ k * μ.real {ω | X ω = k} := by
   have hpow : Measurable (fun k : ℕ => s ^ k) := measurable_from_nat
-  have hint : Integrable (fun k : ℕ => s ^ k) (μ.map X) := by
-    refine Integrable.of_bound hpow.aestronglyMeasurable 1 <| ae_of_all _ fun k => ?_
-    simpa [Real.norm_eq_abs, abs_pow] using pow_le_one₀ (abs_nonneg s) hs
+  have hint : Integrable (fun k : ℕ => s ^ k) (μ.map X) :=
+    integrable_pow_of_abs_le_one (μ := μ.map X) measurable_id hs
   rw [pgf, ← integral_map hX.aemeasurable hpow.aestronglyMeasurable, integral_countable hint]
   refine tsum_congr fun k => ?_
   rw [map_measureReal_apply hX (measurableSet_singleton k), smul_eq_mul, mul_comm]

@@ -23,7 +23,7 @@ Translate all tangent vectors into one copy of Euclidean three-space. Two paths 
 - [Uniqueness of the metric torsion-free connection](../../../differentiable-manifolds/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md): pulling the connection back by the sector isometry preserves these two properties, so the sector comparison preserves parallel fields.
 
 - [Existence and uniqueness for a globally Lipschitz ODE](../../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md): in a tangent frame the parallel equation has bounded linear coefficients on compact subintervals. Uniqueness for each initial vector turns the common field equation into equality of transports.
-- [A local defining function for a hypersurface](../curvature-of-hypersurfaces/is-local-defining-function.md)
+- [A local defining function for a hypersurface](../curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md)
 
 ## Sources
 

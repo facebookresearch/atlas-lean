@@ -16,7 +16,7 @@ Attach the verification for the three points in (11.7) that the third iterate re
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=306), AMS GSM 140, §11.2, p. 295, (11.7): the author reports that solving the third-return equation at parameter four yields two three-cycles and displays these three points as one of them; the calculation is not printed.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=306), AMS GSM 140, author’s preliminary version, §11.2, p. 295, (11.7): the author reports that solving the third-return equation at parameter four yields two three-cycles and displays these three points as one of them; the calculation is not printed.
 
 ## Related topics
 
