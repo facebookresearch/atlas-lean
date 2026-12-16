@@ -10,7 +10,7 @@
 
 ## Remarks
 
-Gagie, Gourdel and Manzini state the exact-reads theorem as "the XBWT of the tree has the same number of runs as the BWT of the reverse of the string" (Theorem 1, p. 13:7); their proof, on the same page, obtains the XBWT "by replacing each symbol in the BWT, except the \$, by a run of the same symbol". Read with the end-of-string symbol kept, as on the Burrows–Wheeler transform page, Theorem 1's count is off by one or two; see the Expansion.
+Gagie, Gourdel and Manzini state the exact-reads theorem as the claim that the tree's XBWT has as many runs as the reversed string's BWT (Theorem 1, p. 13:7); their proof, on the same page, gets the XBWT from the BWT by replacing every symbol except the \$ with a run of that symbol. Read with the end-of-string symbol kept, as on the Burrows–Wheeler transform page, Theorem 1's count is off by one or two; see the Expansion.
 
 ## Expansion
 
