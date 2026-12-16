@@ -31,6 +31,13 @@ For radial dispersal, apply the sweep estimate locally to smooth approximations 
 indicator. Their integrated gradient norms are bounded by the boundary length in the limit.
 Averaging the absolute directional derivative contributes `2 / π`, the angular mean of `|sin|`.
 The proof does not require a parametrization of the boundary or a boundary normal.
+
+## References
+
+* [B. Hafner and K. Meyer, *Bounding Seed Loss from Isolated Habitat Patches*
+  (Theorem 7)][hafner2024seedloss].
+* [B. Hafner and K. Meyer, *Bounding seed loss from isolated habitat patches*
+  (arXiv v1, Theorem 7)][hafner2024seedlossv1].
 -/
 
 open MeasureTheory MeasureTheory.Measure Set Metric Filter
