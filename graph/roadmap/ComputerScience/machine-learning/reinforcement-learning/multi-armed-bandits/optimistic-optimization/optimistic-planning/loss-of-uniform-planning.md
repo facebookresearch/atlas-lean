@@ -20,13 +20,9 @@ Let $0 < \gamma < 1$ and let the action set have $K \ge 2$ elements.
 
 The powers with exponent $-\log(1/\gamma)/\log K$ are real powers.
 
-Hren and Munos state the theorem for $0 \le \gamma < 1$ and any number of actions; its bounds divide by $\gamma$ and by
-$\log K$, so they are stated here for $0 < \gamma < 1$ and $K \ge 2$, which the proof uses. In item 2 they choose the
-rewards node by node in the planning tree, which a reward function on states allows when distinct nodes lead to distinct
-states (for instance when the states are the finite sequences of actions), and the branch that carries the rewards
-depends on the rules of the algorithm; item 2 therefore lets the system be chosen with the reward function, after the
-rules. The rules must not see more than the algorithm has computed: a rule that could pick, among tied actions, one of
-largest value would have zero loss.
+Hren and Munos state the theorem for $0 \le \gamma < 1$ and any number of actions, and in item 2 they choose only the
+reward function. Here $0 < \gamma < 1$ and $K \ge 2$, and item 2 chooses the system together with the reward function,
+after the rules of the algorithm.
 
 ## Depends on
 
@@ -43,6 +39,13 @@ largest value would have zero loss.
 - [Closed form of a finite geometric sum](../../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geom-sum-eq.md)
 - [Number of functions between finite sets](../../../../../../Combinatorics/elementary-enumeration/number-of-functions-between-finite-sets.md)
 - [Tail of a geometric series](../../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md)
+- [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Logarithm to a base](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/logb.md)
+- [A logarithm to a base above one lies below a number exactly when the argument lies below the power](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/logb-lt-iff-lt-rpow.md)
+- [A number is at most a logarithm to a base above one exactly when the power is at most the argument](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/le-logb-iff-rpow-le.md)
+- [Logarithm of a reciprocal](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log-inv.md)
+- [Real power with a natural exponent](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-nat-cast.md)
+- [Real powers of a base at most one decrease with the exponent](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-le-rpow-of-exponent-ge.md)
 
 ## Sources
 
