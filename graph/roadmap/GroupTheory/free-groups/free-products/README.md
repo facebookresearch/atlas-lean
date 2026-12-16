@@ -6,6 +6,7 @@ Kurosh’s subgroup theorem, Grushko’s splitting and rank formula, and residua
 - [Free product of monoids and groups](free-product.md)
 - [Grushko–Neumann rank formula](grushko-neumann-rank-formula.md)
 - [Grushko's theorem](grushko-theorem.md)
+- [Kurosh system](kurosh-system.md)
 - [Kurosh systems exist](kurosh-systems-exist.md)
 - [Elements associated to a Kurosh system](kurosh-system-elements.md)
 - [Wreath homomorphism associated to a Kurosh system](kurosh-wreath-homomorphism.md)
