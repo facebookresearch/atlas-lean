@@ -57,7 +57,8 @@ of a tie can still be permuted. It includes ties with no interested outsiders.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 10.10, p. 190, concerns hospital
-assignments. The rank count and stability probability under tie-breaking are proved here. -/
+assignments. The stable rank placements are counted here. With no strict challenger, the
+stable fraction is the reciprocal of the number of placements. -/
 theorem refinements {H : Type*} [Fintype H] [DecidableEq H] (a b : H → ℕ) (bad : H → Bool) :
     let choices := fun h => (range (a h + b h)).powersetCard (a h)
     let Ω := Fintype.piFinset choices

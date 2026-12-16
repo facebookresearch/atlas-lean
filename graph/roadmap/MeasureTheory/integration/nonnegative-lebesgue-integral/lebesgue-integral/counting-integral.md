@@ -4,5 +4,5 @@ Let $X$ be a measurable space and let $f:X\to[0,\infty]$ be measurable. For coun
 
 ## Sources
 
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 - [Mathlib, `MeasureTheory.lintegral_count'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Lebesgue/Countable.lean#L85-L88).

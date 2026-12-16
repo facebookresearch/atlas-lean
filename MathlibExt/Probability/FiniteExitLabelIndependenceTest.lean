@@ -18,8 +18,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite directed walks and transition matrices, pp. 35–37. Vadhan represents walks by
-transition matrices. The labeled stopping experiment and its finite verification bound are proved
-here.
+transition matrices. The labeled exit observation is defined here; its finite verification bound
+is proved here.
 -/
 
 @[expose] public section
@@ -65,7 +65,7 @@ apply to signed weights; for probabilities a zero-total bin makes no conditional
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite directed walks and transition matrices, pp. 35–37. Vadhan describes the powers of
-walk matrices. The labeled stopping experiment and dimension-bounded test are proved here. -/
+walk matrices. The finite prefix criterion for labeled exits is proved here. -/
 theorem prefixTest [DecidableEq I] [Nonempty I] [Fintype B] (T : Matrix I I ℝ)
     (u : I → ℝ) (E : I → B → ℝ) :
     let J := fun n : ℕ ↦ report u E (T^n); let m := fun n ↦ ∑ b,J n b
