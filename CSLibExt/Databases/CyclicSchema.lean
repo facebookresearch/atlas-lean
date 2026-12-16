@@ -23,10 +23,14 @@ For $n = 2$ the two schemes are both $\{0, 1\}$, so the instance is not pairwise
 and a full reducer exists: semijoining each relation with the other replaces both by their
 intersection (both facts are checked in the tests). The hypothesis $3 \le n$ excludes this case.
 
-Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 6.26(c) (the exercise
-begins on p. 140). Exercise 6.26 asks for proofs that do not use the book's Theorem 6.4.5, and
-the proof here does not use it. This uniform family of counterexamples is derived here; the
-encoding of the cycle is our own.
+Exercise 6.26(c) of the reference below asks to show that this schema has no full reducer
+without the book's Theorem 6.4.5, and the proof here does not use it. This uniform family of
+counterexamples is derived here; the encoding of the cycle is our own.
+
+## References
+
+* [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+  (Example 6.4.1 and Exercise 6.26)][abiteboul1995foundations].
 -/
 
 @[expose] public section
@@ -36,17 +40,30 @@ namespace AcyclicSchema
 
 variable {n : ℕ} [NeZero n]
 
-/-- **Cycle schema.** On $n$ attributes $0, \dots, n-1$, relation $i$ has the scheme
-$\{i, i+1\}$, with $i + 1$ computed modulo $n$. -/
+/-- **Cycle schema.** For $n \ge 1$, the cycle schema on the attributes $0, \dots, n-1$ has the
+relation names $0, \dots, n-1$, and relation $i$ has the scheme $\{i, i+1\}$, with $i + 1$
+computed modulo $n$.
+
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Example 6.4.1, pp. 126–127)][abiteboul1995foundations], with the attributes $A_1, \dots, A_n$
+numbered from $0$ here. -/
 def cycleSchema (n : ℕ) [NeZero n] (i : Fin n) : Finset (Fin n) := {i, i + 1}
 
-/-- **Rows of the cycle witness.** The row of relation $i$ with value $v$ is defined exactly on
-$\{i, i+1\}$. It maps attribute $i$ to $v$, and attribute $i+1$ to $v$, or to $1 - v$ on the
-closing scheme $i = n-1$ when $n \ge 2$. -/
+/-- **Rows of the cycle witness.** Let $n \ge 1$, let $i \in \{0, \dots, n-1\}$ and let $v$ be a
+natural number. The row $r_i(v)$ is the tuple of natural numbers defined exactly on
+$\{i, i+1\}$, with $i + 1$ computed modulo $n$, that maps $i$ to $v$ and, when $i + 1 \ne i$, maps
+$i + 1$ to $v$ if $i < n - 1$ and to $\max(1 - v, 0)$ if $i = n - 1$.
+
+Source: defined here. -/
 def cycleRow (i : Fin n) (v : ℕ) : Tuple (Fin n) ℕ := fun a =>
   if a = i then some v else if a = i + 1 then some (if i.val + 1 = n then 1 - v else v) else none
 
-/-- **Cycle witness.** Relation $i$ holds the two rows of `cycleRow` with values $0$ and $1$. -/
+/-- **Cycle witness.** For $n \ge 1$, the cycle witness gives each relation $i$ of the cycle
+schema the two rows $r_i(0)$ and $r_i(1)$. Here $r_i(v)$ is defined exactly on $\{i, i+1\}$, with
+$i + 1$ computed modulo $n$, maps $i$ to $v$ and maps $i + 1$ to $v$, except that for $n \ge 2$
+the row $r_{n-1}(v)$ maps $0$ to $1 - v$.
+
+Source: defined here. -/
 def cycleRelations (n : ℕ) [NeZero n] (i : Fin n) : Finset (Tuple (Fin n) ℕ) :=
   ({0, 1} : Finset ℕ).image (cycleRow i)
 
@@ -67,8 +84,13 @@ private theorem ne_add_one (hn : 2 ≤ n) (i : Fin n) : i ≠ i + 1 := by
   have := i.isLt
   omega
 
-/-- **Membership in the cycle witness.** A row belongs to relation $i$ exactly when it is the
-row of `cycleRow` for $i$ with a value $v \le 1$. -/
+/-- **Membership in the cycle witness.** Let $n \ge 1$. In the cycle witness on the attributes
+$0, \dots, n-1$, a tuple belongs to relation $i$ if and only if it is the row $r_i(v)$ for some
+natural number $v \le 1$, where $r_i(v)$ is defined exactly on $\{i, i+1\}$, with $i + 1$ computed
+modulo $n$, maps $i$ to $v$ and maps $i + 1$ to $v$, except that for $n \ge 2$ the row
+$r_{n-1}(v)$ maps $0$ to $1 - v$.
+
+Source: derived here. -/
 theorem mem_cycleRelations {i : Fin n} {t : Tuple (Fin n) ℕ} :
     t ∈ cycleRelations n i ↔ ∃ v ≤ 1, cycleRow i v = t := by
   simp only [cycleRelations, Finset.mem_image, Finset.mem_insert, Finset.mem_singleton]
@@ -78,16 +100,27 @@ theorem mem_cycleRelations {i : Fin n} {t : Tuple (Fin n) ℕ} :
   · rintro ⟨v, hv, rfl⟩
     exact ⟨v, by omega, rfl⟩
 
-/-- **The cycle witness conforms.** Every row of relation $i$ is defined exactly on the scheme
-$\{i, i+1\}$. -/
+/-- **The cycle witness conforms.** Let $n \ge 1$ and let $S_i = \{i, i+1\}$, with $i + 1$
+computed modulo $n$, be the schemes of the cycle schema on the attributes $0, \dots, n-1$. In the
+cycle witness, which gives relation $i$ the two rows $r_i(0)$ and $r_i(1)$ (each maps $i$ to its
+value $v$ and $i + 1$ to $v$, except that for $n \ge 2$ the row $r_{n-1}(v)$ maps $0$ to $1 - v$),
+every row of relation $i$ is defined exactly on $S_i$.
+
+Source: derived here. -/
 theorem conforms_cycle : Expr.Conforms (cycleSchema n) (cycleRelations n) := by
   intro i t ht a
   obtain ⟨v, -, rfl⟩ := mem_cycleRelations.mp ht
   simp only [cycleRow]
   split_ifs <;> simp [cycleSchema, *]
 
-/-- **Every row has a partner.** For $n \ge 3$, each row of relation $i$ is compatible with
-some row of relation $j$. -/
+/-- **Every row of the cycle witness has a partner.** Let $n \ge 3$ and consider the cycle
+witness on the attributes $0, \dots, n-1$: relation $i$ has the scheme $\{i, i+1\}$, with $i + 1$
+computed modulo $n$, and holds the rows $r_i(0)$ and $r_i(1)$, where $r_i(v)$ maps $i$ to $v$ and
+$i + 1$ to $v$, except that $r_{n-1}(v)$ maps $0$ to $1 - v$. For all $i, j$ and every natural
+number $v \le 1$, there is a natural number $w \le 1$ such that $r_i(v)$ and $r_j(w)$ agree on
+every attribute where both are defined.
+
+Source: derived here. -/
 theorem exists_compatible_cycleRow (hn : 3 ≤ n) (i j : Fin n) {v : ℕ} (hv : v ≤ 1) :
     ∃ w ≤ 1, (cycleRow i v).Compatible (cycleRow j w) := by
   have hi := i.isLt
@@ -102,8 +135,14 @@ theorem exists_compatible_cycleRow (hn : 3 ≤ n) (i j : Fin n) {v : ℕ} (hv : 
   simp only [Fin.ext_iff]
   split_ifs <;> simp <;> omega
 
-/-- **The cycle witness is pairwise consistent.** For $n \ge 3$, projecting the join of any two
-relations of the witness onto the scheme of the first gives back the first relation. -/
+/-- **The cycle witness is pairwise consistent.** Let $n \ge 3$ and let $S_i = \{i, i+1\}$, with
+$i + 1$ computed modulo $n$, be the schemes of the cycle schema on the attributes $0, \dots, n-1$.
+Let $I_i = \{r_i(0), r_i(1)\}$, where $r_i(v)$ is the tuple of natural numbers defined exactly on
+$S_i$ that maps $i$ to $v$ and $i + 1$ to $v$, except that $r_{n-1}(v)$ maps $0$ to $1 - v$. Then
+$\pi_{S_i}(I_i \bowtie I_j) = I_i$ for all $i$ and $j$, where $\bowtie$ is the natural join and
+$\pi_{S_i}$ is projection onto $S_i$.
+
+Source: derived here. -/
 theorem pairwiseConsistent_cycle (hn : 3 ≤ n) :
     PairwiseConsistent (cycleSchema n) (cycleRelations n) := by
   intro i j
@@ -114,8 +153,14 @@ theorem pairwiseConsistent_cycle (hn : 3 ≤ n) :
   obtain ⟨w, hw, hc⟩ := exists_compatible_cycleRow hn i j hv
   exact ⟨cycleRow j w, mem_cycleRelations.mpr ⟨w, hw, rfl⟩, hc⟩
 
-/-- **The cycle witness has an empty full join.** For $n \ge 2$, no row over all attributes
-restricts to a row of every relation. -/
+/-- **The cycle witness has an empty full join.** Let $n \ge 2$ and let $S_i = \{i, i+1\}$, with
+$i + 1$ computed modulo $n$, be the schemes of the cycle schema on the attributes $0, \dots, n-1$.
+Let $I_i = \{r_i(0), r_i(1)\}$, where $r_i(v)$ is the tuple of natural numbers defined exactly on
+$S_i$ that maps $i$ to $v$ and $i + 1$ to $v$, except that $r_{n-1}(v)$ maps $0$ to $1 - v$. Then
+no tuple defined exactly on $\{0, \dots, n-1\}$ has its restriction to every $S_j$ in $I_j$: the
+full natural join of the $I_j$ is empty.
+
+Source: derived here. -/
 theorem fullJoin_cycle (hn : 2 ≤ n) : fullJoin (cycleSchema n) (cycleRelations n) = ∅ := by
   apply Set.eq_empty_iff_forall_notMem.mpr
   rintro t ⟨-, h⟩
@@ -156,8 +201,15 @@ theorem fullJoin_cycle (hn : 2 ≤ n) : fullJoin (cycleSchema n) (cycleRelations
   simp only [Option.some.injEq] at h2
   omega
 
-/-- **The cycle witness is not globally consistent.** For $n \ge 2$, the cycle witness is not
-globally consistent. -/
+/-- **The cycle witness is not globally consistent.** Let $n \ge 2$ and let $S_i = \{i, i+1\}$,
+with $i + 1$ computed modulo $n$, be the schemes of the cycle schema on the attributes
+$0, \dots, n-1$. Let $I_i = \{r_i(0), r_i(1)\}$, where $r_i(v)$ is the tuple of natural numbers
+defined exactly on $S_i$ that maps $i$ to $v$ and $i + 1$ to $v$, except that $r_{n-1}(v)$ maps $0$
+to $1 - v$. This instance is not globally consistent: for some $i$, $I_i$ is not the set of
+restrictions to $S_i$ of the tuples of the full natural join, the tuples defined exactly on
+$\{0, \dots, n-1\}$ whose restriction to every $S_j$ lies in $I_j$.
+
+Source: derived here. -/
 theorem not_globallyConsistent_cycle (hn : 2 ≤ n) :
     ¬ GloballyConsistent (cycleSchema n) (cycleRelations n) := by
   intro h
@@ -166,17 +218,31 @@ theorem not_globallyConsistent_cycle (hn : 2 ≤ n) :
   rw [← h 0, fullJoin_cycle hn, Set.image_empty] at ht
   exact ht
 
-/-- **Pairwise consistency does not imply global consistency on a cycle.** For $n \ge 3$, some
-conforming, pairwise consistent instance of the cycle schema is not globally consistent. -/
+/-- **Pairwise consistency does not imply global consistency on a cycle.** Let $n \ge 3$ and let
+$S_i = \{i, i+1\}$, with $i + 1$ computed modulo $n$, be the schemes of the cycle schema on the
+attributes $0, \dots, n-1$. Some instance $I$, giving each relation $i$ a finite set $I_i$ of
+tuples of natural numbers defined exactly on $S_i$, is pairwise consistent,
+$\pi_{S_i}(I_i \bowtie I_j) = I_i$ for all $i$ and $j$, but not globally consistent: for some $i$,
+$I_i$ is not the set of restrictions to $S_i$ of the tuples of the full natural join, the tuples
+defined exactly on $\{0, \dots, n-1\}$ whose restriction to every $S_j$ lies in $I_j$.
+
+Source: derived here. -/
 theorem exists_pairwiseConsistent_not_globallyConsistent_cycle (hn : 3 ≤ n) :
     ∃ I, Expr.Conforms (cycleSchema n) I ∧ PairwiseConsistent (cycleSchema n) I ∧
       ¬ GloballyConsistent (cycleSchema n) I :=
   ⟨cycleRelations n, conforms_cycle, pairwiseConsistent_cycle hn,
     not_globallyConsistent_cycle (by omega)⟩
 
-/-- **No full reducer for a cycle.** For $n \ge 3$, the cycle schema of $n$ binary schemes
-$\{i, i+1\}$ has no full semijoin reducer. Compare Abiteboul, Hull and Vianu, *Foundations of
-Databases*, Exercise 6.26(c) (the exercise begins on p. 140). -/
+/-- **No full reducer for a cycle.** Let $n \ge 3$ and let $S_i = \{i, i+1\}$, with $i + 1$
+computed modulo $n$, be the schemes of the cycle schema on the attributes $0, \dots, n-1$. An
+instance gives each relation $i$ a finite set $I_i$ of tuples of natural numbers defined exactly
+on $S_i$; it is globally consistent when every $I_i$ is the set of restrictions to $S_i$ of the
+tuples of its full natural join. The cycle schema has no full semijoin reducer: no finite list
+of commands $I_i := \pi_{S_i}(I_i \bowtie I_j)$, run in order, makes every instance globally
+consistent.
+
+Source: derived here, for [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*,
+Addison-Wesley, 1995 (Exercise 6.26(c), p. 140)][abiteboul1995foundations]. -/
 theorem not_hasFullReducer_cycleSchema (hn : 3 ≤ n) : ¬ HasFullReducer (cycleSchema n) :=
   fun h => not_globallyConsistent_cycle (by omega)
     (globallyConsistent_of_hasFullReducer h conforms_cycle (pairwiseConsistent_cycle hn))
