@@ -13,15 +13,17 @@ import Domains.Economics.EconomyWithCollateralizedSecurities
 /-!
 # Tests for the economy with collateralized securities
 
-An economy with one future state, one good, one consumer and one security meets every hypothesis
-of `economy_with_collateralized_securities`, so the definition applies to it: the good is durable,
-the consumer is endowed with one unit of it at each spot and values total consumption, and the
-security promises one unit of account against one unit of the good as collateral. The economy's
-budget sets and equilibria are the characterized ones.
+An economy with one future state, one good, one consumer and one security is built from its
+primitives: the good is durable, the consumer is endowed with one unit of it at each spot and
+values total consumption, and the security promises one unit of account against one unit of the
+good as collateral. Its primitive fields, budget sets and equilibria are the given and the
+characterized ones. These primitives meet every hypothesis of
+`economy_with_collateralized_securities`, and the definition gives the same economy.
 
 In every economy whose durability maps preserve nonnegative bundles, the plan that consumes a
 nonnegative endowment and what survives of it, trading no security, is affordable. Selling the
-security without holding its collateral is not.
+security without holding its collateral is not. `CollateralEconomyData.ofPrimitives` also takes
+data that `economy_with_collateralized_securities` excludes, such as zero endowments.
 -/
 
 namespace DomainsTest.Economics.EconomyWithCollateralizedSecurities
@@ -90,27 +92,32 @@ theorem totalConsumption_lt : ∀ i x y, 0 ≤ x → x ≤ y →
     ⟨t, Finset.mem_univ _, Finset.sum_lt_sum (fun l _ => hxy t l) ⟨l, Finset.mem_univ _, hlt⟩⟩
 
 -- The economy that these primitives determine.
-noncomputable def economy :=
-  economy_with_collateralized_securities 1 1 1 1 le_rfl le_rfl le_rfl durable unitEndowment
-    totalConsumption unitPromise unitCollateral continuous_durable durable_nonneg
-    continuous_unitPromise unitPromise_nonneg unitCollateral_nonneg unitEndowment_nonneg_ne_zero
-    aggregate_pos continuousOn_totalConsumption quasiconcaveOn_totalConsumption
-    monotoneOn_totalConsumption totalConsumption_lt
+noncomputable def economy : CollateralEconomyData 1 1 1 1 :=
+  CollateralEconomyData.ofPrimitives durable unitEndowment totalConsumption unitPromise
+    unitCollateral
 
-example : economy.1.durability = durable ∧ economy.1.endowment = unitEndowment ∧
-    economy.1.utility = totalConsumption ∧ economy.1.promise = unitPromise ∧
-    economy.1.collateral = unitCollateral :=
-  ⟨economy.2.1, economy.2.2.1, economy.2.2.2.1, economy.2.2.2.2.1, economy.2.2.2.2.2.1⟩
+example : economy.durability = durable ∧ economy.endowment = unitEndowment ∧
+    economy.utility = totalConsumption ∧ economy.promise = unitPromise ∧
+    economy.collateral = unitCollateral :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 example (e₀ : CommodityBundle 1 1) (p : CommodityPrices 1 1) (q : SecurityPrices 1) :
-    economy.1.budgets e₀ p q = collateralBudgetSet durable unitPromise unitCollateral e₀ p q :=
-  economy.2.2.2.2.2.2.1 e₀ p q
+    economy.budgets e₀ p q = collateralBudgetSet durable unitPromise unitCollateral e₀ p q := by
+  simp [economy]
 
 example (p : CommodityPrices 1 1) (q : SecurityPrices 1) (a : Fin 1 → CollateralPlan 1 1 1) :
-    (p, q, a) ∈ economy.1.equilibria ↔
+    (p, q, a) ∈ economy.equilibria ↔
       isCollateralEquilibrium durable unitEndowment totalConsumption unitPromise unitCollateral
-        p q a :=
-  economy.2.2.2.2.2.2.2 p q a
+        p q a := by
+  simp [economy]
+
+-- The primitives meet every hypothesis of the definition, which gives the same economy.
+example : (economy_with_collateralized_securities 1 1 1 1 le_rfl le_rfl le_rfl durable
+    unitEndowment totalConsumption unitPromise unitCollateral continuous_durable durable_nonneg
+    continuous_unitPromise unitPromise_nonneg unitCollateral_nonneg unitEndowment_nonneg_ne_zero
+    aggregate_pos continuousOn_totalConsumption quasiconcaveOn_totalConsumption
+    monotoneOn_totalConsumption totalConsumption_lt).1 = economy :=
+  rfl
 
 -- Consume the endowment and what survives of it, and trade no security.
 def noTradePlan {S L J : ℕ} (F : Fin S → (Fin L → ℝ) →ₗ[ℝ] (Fin L → ℝ))
@@ -133,15 +140,24 @@ theorem noTradePlan_mem_collateralBudgetSet {S L J : ℕ}
   · simp [noTradePlan, survivingGoods, portfolioDelivery, dotProduct_add]
 
 example (p : CommodityPrices 1 1) (q : SecurityPrices 1) :
-    noTradePlan durable (unitEndowment 0) ∈ economy.1.budgets (unitEndowment 0) p q := by
-  rw [economy.2.2.2.2.2.2.1]
+    noTradePlan durable (unitEndowment 0) ∈ economy.budgets (unitEndowment 0) p q := by
+  rw [economy, CollateralEconomyData.budgets_ofPrimitives]
   exact noTradePlan_mem_collateralBudgetSet durable unitPromise unitCollateral durable_nonneg
     (unitEndowment 0) (unitEndowment_nonneg_ne_zero 0).1 p q
 
+-- `ofPrimitives` takes data that the definition excludes: here every endowment is zero.
+example (p : CommodityPrices 1 1) (q : SecurityPrices 1) :
+    noTradePlan durable 0 ∈
+      (CollateralEconomyData.ofPrimitives durable 0 totalConsumption unitPromise
+        unitCollateral).budgets 0 p q := by
+  rw [CollateralEconomyData.budgets_ofPrimitives]
+  exact noTradePlan_mem_collateralBudgetSet durable unitPromise unitCollateral durable_nonneg 0
+    le_rfl p q
+
 -- Selling one share with no consumption leaves its collateral unheld.
 example (p : CommodityPrices 1 1) (q : SecurityPrices 1) :
-    (⟨0, 0, 1⟩ : CollateralPlan 1 1 1) ∉ economy.1.budgets (unitEndowment 0) p q := by
-  rw [economy.2.2.2.2.2.2.1]
+    (⟨0, 0, 1⟩ : CollateralPlan 1 1 1) ∉ economy.budgets (unitEndowment 0) p q := by
+  rw [economy, CollateralEconomyData.budgets_ofPrimitives]
   rintro ⟨-, -, -, -, h, -⟩
   have h0 := h 0
   norm_num [requiredCollateral, unitCollateral] at h0
