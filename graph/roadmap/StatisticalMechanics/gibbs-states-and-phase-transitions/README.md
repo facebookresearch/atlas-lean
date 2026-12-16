@@ -8,7 +8,9 @@ Infinite-volume states of the Ising model and its phase transition: weak limits 
 - [Phase transition of the Ising model](phase-transition-of-the-ising-model/README.md)
 
 - [Long-range order for continuous-symmetry spin models without translation invariance](robust-long-range-order-without-translation-invariance.md)
-- [Crystalline order at positive temperature](crystalline-order-at-positive-temperature.md)
+- [Correlation functions of the canonical ensemble of classical particles](canonical-correlation-functions-of-classical-particles.md)
+- [Crystallization at positive temperature](crystallization-at-positive-temperature.md)
+- [Crystalline order at positive temperature in three dimensions](crystalline-order-at-positive-temperature-in-three-dimensions.md)
 
 - [Ground-state condensation for the dilute hard-sphere gas](dilute-hard-sphere-ground-state-condensation.md)
 - [Spontaneous magnetization of the quantum Heisenberg ferromagnet](low-temperature-heisenberg-ferromagnet.md)
