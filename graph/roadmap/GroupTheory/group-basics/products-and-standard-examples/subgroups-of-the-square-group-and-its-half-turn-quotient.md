@@ -1,6 +1,6 @@
 # Subgroups of the square group and its half-turn quotient
 
-Let $D_4$ be the symmetry group of the square. Write $r$ for a quarter-turn and $s$ for a reflection, which together generate $D_4$. Here $r^i s$ means $r^i\cdot s$, in that order. The subgroup $N=\langle r^2\rangle$ is normal. The proper nonidentity subgroups of $D_4$ are
+Let $D_4$ be the symmetry group of the square. Write $r$ for a quarter-turn and $s$ for a reflection. Here $r^i s$ means $r^i\cdot s$, in that order. The subgroup $N=\langle r^2\rangle$ is normal. The proper nonidentity subgroups of $D_4$ are
 
 - $\langle r\rangle$, $\langle r^2,s\rangle$, and $\langle r^2,rs\rangle$;
 - $N$ and the four subgroups $\langle r^i s\rangle$ for $0\le i<4$.
