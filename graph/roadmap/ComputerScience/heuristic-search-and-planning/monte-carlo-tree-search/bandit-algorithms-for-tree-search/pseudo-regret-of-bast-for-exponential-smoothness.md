@@ -27,20 +27,13 @@ $$
 
 - [Visit counts of BAST](visit-counts-of-bast.md)
 
-Let $h$ be the least depth with $\delta \gamma^h \le \eta/3$. The source splits the rounds by the node of depth $h$
-that their trajectory passes through. If that node has gap at most $2\eta/3$, the assumption puts every leaf below it
-within $\eta$ of $\mu^*$, so the round ends in $J_\eta$, and those rounds cost at most the first sum. A node of depth
-$h$ with a larger gap is visited at most $n_0(\eta/3)$ times by the visit counts, as a node of their set $I$ if
-$h < D$ and as a leaf if $h = D$; there are
-$2^h \le 2 (3\delta/\eta)^c$ nodes of depth $h$, and each of these rounds costs at most $1$ (Section 5, the proof of
-Theorem 4, p. 7).
-
 ## Remarks
 
 The source's claims beyond the statement above. Coquelin and Munos state Theorem 4 in closed form, with
 $\frac{6}{\Delta_i} \log\frac{4N}{\Delta_i^2 \beta}$ for each leaf of $J_\eta$ and
 $\frac{54 (3\delta)^c}{\eta^{2+c}} \log\frac{4N}{\eta^2 \beta}$ for the second term (Theorem 4, p. 7). No source settles this
-claim; the source's proof gives the weaker form recorded under Sources. They note that the bound has no explicit
+claim: the source's proof gives only the weaker form recorded under Sources, and that through a bound on $n_0$ that it
+states without proof. They note that the bound has no explicit
 exponential dependence on $D$, though the factor $1/\Delta$ of its second form, $\Delta$ the smallest gap, can be of
 order $1/\gamma^D$ under the smoothness assumption, and that it improves on Flat UCB when few leaves are within $\eta$
 of the optimum (p. 7).

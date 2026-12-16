@@ -29,7 +29,7 @@ At a leaf, $k_D = k'_D = 0$. The bound of a node uses its own count only, not th
 
 ## Proof depends on
 
-None. This page is a definition.
+None.
 
 ## Remarks
 
