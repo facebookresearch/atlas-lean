@@ -419,10 +419,10 @@ private lemma uniformM {d : Type} [Fintype d] [Nonempty d] [DecidableEq d] :
     simp [MState.uniform, MState.ofClassical, MState.m, HermitianMat.diagonal,
       ProbDistribution.uniform_def, e]
 
-/-- **Pauli expansion of the diary and reference.** The positive-phase maximally entangled
-projector for two copies of a qubit register of dimension $k$ is
-$k^{-2}\sum_P P^{\mathsf T}\otimes P$, over the unsigned Hermitian tensor Paulis. The transpose is
-on the reference and matters for strings with an odd number of $Y$ factors.
+/-- **Pauli expansion of the diary and reference.** For two copies of a qubit register of
+dimension $k$, the projector onto the maximally entangled state $k^{-1/2}\sum_x|x\rangle|x\rangle$
+is $k^{-2}\sum_P P^{\mathsf T}\otimes P$, over the unsigned Hermitian tensor Paulis. The
+transpose is on the reference.
 
 Source: P. Hayden and J. Preskill, *Black holes as mirrors: quantum information in random
 subsystems*, JHEP 09 (2007), 120,
@@ -442,8 +442,9 @@ lemma bell_expansion (k : Reg) :
 
 /-! ## B. Reduced state and surviving Pauli strings -/
 
-/-- **Old-hole input.** Prepare a maximally entangled pair on the reference and diary and
-a uniform state on the old hole, of dimensions $k,k,b$. Relabel the diary–hole product by the
+/-- **Old-hole input.** Prepare the maximally entangled state $k^{-1/2}\sum_x|x\rangle|x\rangle$
+(real positive amplitudes in the computational basis) on the reference and diary and a
+uniform state on the old hole, of dimensions $k,k,b$. Relabel the diary–hole product by the
 output factorization into retained and emitted bases, so $kb=cr$. The early radiation is
 absent from this reduced input.
 
@@ -458,8 +459,9 @@ def prepared (k h c d : Reg) (e : Basis c × Basis d ≃ Basis k × Basis h) :
   (((MState.pure (Ket.MES (Basis k))).prod (MState.uniform (d := Basis h))).assoc).relabel
     ((Equiv.refl _).prodCongr e)
 
-/-- **Tracing out the early radiation.** Start with two independent maximally entangled
-pairs, one on reference–diary and one on old hole–early radiation. Tracing out the early
+/-- **Tracing out the early radiation.** Start with two independent maximally entangled states:
+$k^{-1/2}\sum_x|x\rangle|x\rangle$ on reference and diary, and $b^{-1/2}\sum_y|y\rangle|y\rangle$ on
+old hole and early radiation, in the computational bases. Tracing out the early
 radiation yields precisely the stated old-hole input after regrouping and basis relabeling.
 
 Source: P. Hayden and J. Preskill, *Black holes as mirrors: quantum information in random
@@ -649,9 +651,8 @@ private lemma expanded {k h c d : Reg} (e : Basis c × Basis d ≃ Basis k × Ba
     Matrix.kronecker_smul, smul_smul, Matrix.one_kronecker_one, mul_inv]
   unfold size; abel
 
-/-- **Squared Hilbert–Schmidt error.** For a finite complex matrix $X$, use
-$\operatorname{Re}\operatorname{tr}(X^*X)$, the sum of its squared singular values. This is
-not the squared trace norm.
+/-- **Squared Hilbert–Schmidt error.** For a square complex matrix $X$, this is
+$\operatorname{Re}\operatorname{tr}(X^*X)$.
 
 Source: P. Hayden and J. Preskill, *Black holes as mirrors: quantum information in random
 subsystems*, JHEP 09 (2007), 120,
@@ -831,14 +832,14 @@ private lemma scalar (k c r : ℝ) (hc : 1 ≤ c) (hr : 1 ≤ r) (hn : 1 < c * r
   have v : 0 ≤ r ^ 2 * (c ^ 2 - 1) := mul_nonneg (sq_nonneg _) (by nlinarith)
   nlinarith only [u, v]
 
-/-- **Finite Pauli diary decoupling.** Prepare a maximally entangled reference–diary pair
-and a uniform old hole. Scramble with a finite distribution of unitaries that conjugate each
-input Pauli string to a signed output Pauli string, with uniform nonidentity images. Write
-$k,c,r$ for the diary, retained and emitted dimensions,
-$N=cr>1$, and $T=(k^2-1)(c^2-1)/(N^2-1)$. For the reference–retained state minus $I/(kc)$,
-the mean squared Hilbert–Schmidt norm is $T/(kc)$. The mean squared trace norm is at most
-$T\le(k/r)^2$, and the mean trace norm is at most $k/r$. This is the full trace norm, not
-half the trace norm; the statement gives no decoder or evaporation timescale.
+/-- **Finite Pauli diary decoupling.** Prepare the maximally entangled state
+$k^{-1/2}\sum_x|x\rangle|x\rangle$ on reference and diary, and a uniform old hole. Scramble with a
+finite distribution of unitaries that conjugate each input Pauli string to a signed output Pauli
+string, with uniform nonidentity images. Write $k,c,r$ for the diary, retained and emitted
+dimensions, $N=cr>1$, and $T=(k^2-1)(c^2-1)/(N^2-1)$. For the reference–retained state minus
+$I/(kc)$, the mean squared Hilbert–Schmidt norm is $T/(kc)$. The mean squared trace norm is at most
+$T\le(k/r)^2$, and the mean trace norm is at most $k/r$. This is the full trace norm, not half the
+trace norm; the statement gives no decoder or evaporation timescale.
 
 Source: P. Hayden and J. Preskill, *Black holes as mirrors: quantum information in random
 subsystems*, JHEP 09 (2007), 120,
