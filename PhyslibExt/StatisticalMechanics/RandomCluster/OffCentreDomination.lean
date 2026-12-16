@@ -97,11 +97,13 @@ def ocd_IsInnerVert (v : Vout) : Prop := ∃ x : Vin, ιV x = v
 /-- The image in `G_out` of an edge of `G_in` under `ι`. -/
 def ocd_innerEdge (e : Sym2 Vin) : Sym2 Vout := Sym2.map ιV e
 
+omit [DecidableEq Vin] [DecidableEq Vout] in
 /-- The edge map `Sym2.map ι` is injective when `ι` is. -/
 lemma ocd_innerEdge_injective (hι : Function.Injective ιV) :
     Function.Injective (ocd_innerEdge ιV) :=
   Sym2.map.injective hι
 
+omit [DecidableEq Vin] [DecidableEq Vout] in
 /-- The image of the edge `{x, y}` is `{ι x, ι y}`. -/
 lemma ocd_innerEdge_mk (x y : Vin) :
     ocd_innerEdge ιV s(x, y) = s(ιV x, ιV y) := by
@@ -130,6 +132,7 @@ noncomputable def ocd_innerEdgeFinset : Finset (Sym2 Vout) :=
 
 variable {Gin Gout ιV}
 
+omit [DecidableEq Vin] in
 /-- Membership in the inner edge set is membership in the image of the edge map. -/
 lemma ocd_mem_innerEdgeFinset {e : Sym2 Vout} :
     e ∈ ocd_innerEdgeFinset (Vin := Vin) ιV ↔ e ∈ Set.range (ocd_innerEdge ιV) := by
@@ -147,6 +150,7 @@ lemma ocd_psiExt_innerEdge (hι : Function.Injective ιV) (ψ : ConfigSpace (Sym
   congr 1
   exact ocd_innerEdge_injective ιV hι hmem.choose_spec
 
+omit [DecidableEq Vin] in
 /-- The glued configuration takes the outer value off the inner edges. -/
 lemma ocd_psiExt_eq_psi_of_not_range (ψ : ConfigSpace (Sym2 Vout))
     (ω : ConfigSpace (Sym2 Vin)) {e : Sym2 Vout}
@@ -236,6 +240,7 @@ noncomputable instance {ψ : ConfigSpace (Sym2 Vout)} :
     DecidableRel (ocd_outsideGraph Gout ιV bdryOut ψ).Adj :=
   fun _ _ => Classical.dec _
 
+omit [DecidableEq Vin] [DecidableRel Gout.Adj] in
 /-- Adjacency in the outside graph. -/
 lemma ocd_outsideGraph_adj (ψ : ConfigSpace (Sym2 Vout)) (x y : Vout) :
     (ocd_outsideGraph Gout ιV bdryOut ψ).Adj x y
@@ -259,6 +264,7 @@ noncomputable instance {ψ : ConfigSpace (Sym2 Vout)} :
     DecidableRel (ocd_inducedWiring Gout ιV bdryOut ψ).Adj :=
   fun _ _ => Classical.dec _
 
+omit [DecidableEq Vin] [DecidableEq Vout] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- Adjacency in the induced wiring. -/
 lemma ocd_inducedWiring_adj (ψ : ConfigSpace (Sym2 Vout)) (x y : Vin) :
     (ocd_inducedWiring Gout ιV bdryOut ψ).Adj x y
@@ -306,6 +312,7 @@ variable {Gin Gout ιV bdryOut}
 ### B.2. Reachability
 -/
 
+omit [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- The outside graph is a subgraph of the full cluster graph. -/
 lemma ocd_outsideGraph_le_fullGraph (ω : ConfigSpace (Sym2 Vin)) (ψ : ConfigSpace (Sym2 Vout)) :
     ocd_outsideGraph Gout ιV bdryOut ψ ≤ ocd_fullGraph Gout ιV bdryOut ω ψ := by
@@ -325,6 +332,7 @@ lemma ocd_psiExt_eq_false_of_range (hι : Function.Injective ιV) (ψ : ConfigSp
   obtain ⟨e', rfl⟩ := he
   rw [ocd_psiExt_innerEdge hι, ocd_psiExt_innerEdge hι]
 
+omit [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- The full cluster graph is the union of the inner image graph and the outside graph. -/
 lemma ocd_psiWiredGraph_eq_sup (hι : Function.Injective ιV) (ψ : ConfigSpace (Sym2 Vout))
     (ω : ConfigSpace (Sym2 Vin)) :
@@ -348,6 +356,7 @@ lemma ocd_psiWiredGraph_eq_sup (hι : Function.Injective ιV) (ψ : ConfigSpace 
       rwa [ocd_psiExt_eq_psi_of_not_range ψ ω hr]
     · exact Or.inr hclique
 
+omit [DecidableRel Gout.Adj] in
 /-- Both endpoints of an inner image edge are inner vertices. -/
 lemma ocd_innerImageGraph_adj_inner (hι : Function.Injective ιV) (ω : ConfigSpace (Sym2 Vin))
     {u v : Vout} (h : (ocd_innerImageGraph Gout ιV ω).Adj u v) :
@@ -360,6 +369,7 @@ lemma ocd_innerImageGraph_adj_inner (hι : Function.Injective ιV) (ω : ConfigS
   · exact ⟨⟨a, h1⟩, ⟨b, h2⟩⟩
   · exact ⟨⟨b, h2⟩, ⟨a, h1⟩⟩
 
+omit [DecidableRel Gin.Adj] [DecidableRel Gout.Adj] in
 /-- The inner image graph on images of `ι` is the open subgraph of `ω`. -/
 lemma ocd_innerImageGraph_adj_ιV (hι : Function.Injective ιV)
     (hadjm : ocd_AdjMatch Gin Gout ιV) (ω : ConfigSpace (Sym2 Vin)) (x y : Vin) :
@@ -373,6 +383,7 @@ lemma ocd_innerImageGraph_adj_ιV (hι : Function.Injective ιV)
     refine ⟨(hadjm x y).mp hadj, ?_, ⟨s(x, y), he.symm⟩⟩
     rw [he, ocd_psiExt_innerEdge hι]; exact hopen
 
+omit [DecidableEq Vout] [DecidableRel Gin.Adj] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- Inner vertices whose images are joined in the outside graph are joined in the inner cluster
 graph. -/
 lemma ocd_innerGraph_reachable_of_outsideReachable (ω : ConfigSpace (Sym2 Vin))
@@ -472,11 +483,13 @@ def ocd_OutsideOnly (ψ : ConfigSpace (Sym2 Vout)) (u : Vout) : Prop :=
 
 variable {Gin Gout ιV bdryOut}
 
+omit [DecidableEq Vin] [DecidableEq Vout] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- An outside-only vertex is not inner. -/
 lemma ocd_outsideOnly_self_not_inner (ψ : ConfigSpace (Sym2 Vout)) {u : Vout}
     (hu : ocd_OutsideOnly Gout ιV bdryOut ψ u) : ¬ ocd_IsInnerVert ιV u :=
   hu u (SimpleGraph.Reachable.refl u)
 
+omit [DecidableEq Vin] [DecidableEq Vout] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- Being outside-only is constant on outside clusters. -/
 lemma ocd_outsideOnly_of_reachable (ψ : ConfigSpace (Sym2 Vout)) {u v : Vout}
     (hu : ocd_OutsideOnly Gout ιV bdryOut ψ u)
@@ -683,6 +696,7 @@ noncomputable def ocd_psiEdgeFactor (Gout : SimpleGraph Vout) [DecidableRel Gout
   ∏ e ∈ Gout.edgeFinset.filter (fun e => e ∉ Set.range (ocd_innerEdge ιV)),
     (if ψ e then p else 1 - p)
 
+omit [DecidableEq Vin] in
 /-- The outer edge weight is positive for `p ∈ (0, 1)`. -/
 lemma ocd_psiEdgeFactor_pos {ψ : ConfigSpace (Sym2 Vout)} {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     0 < ocd_psiEdgeFactor Gout ιV ψ p := by
@@ -804,6 +818,7 @@ lemma ocd_condBcProb_psiExt_sum_eq_inducedBox (hι : Function.Injective ιV)
     · rw [Set.indicator_of_notMem hω, Set.indicator_of_notMem (fun h => hω (Set.mem_preimage.mp h))]
   rw [hind]
 
+omit [DecidableEq Vout] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- If the induced wiring is coarser than the clique on `∂_in`, the induced-wiring measure is
 dominated by the wired measure on `G_in` (for `q ≥ 1`). -/
 lemma ocd_condBcProb_psiExt_dominated (hι : Function.Injective ιV)
@@ -820,6 +835,7 @@ lemma ocd_condBcProb_psiExt_dominated (hι : Function.Injective ιV)
     (StatMech.Lattice.boundaryCliqueGraph bdryIn) hwire hp hp1 hq hA).trans_eq ?_
   exact Finset.sum_congr rfl (fun ω _ => by rw [bcProb_clique_eq_wiredFkProb])
 
+omit [DecidableEq Vout] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- The free FK measure on `G_in` is dominated by every induced-wiring measure (for `q ≥ 1`). -/
 lemma ocd_free_le_inducedBcProb (hι : Function.Injective ιV)
     (hadjm : ocd_AdjMatch Gin Gout ιV)
@@ -1059,7 +1075,7 @@ lemma ocd_bdryIn_of_outsideGraph_adj [Fintype Sin] [Fintype Sout]
     (ιV : {y : Site d // y ∈ Sin} → {y : Site d // y ∈ Sout})
     (hιval : ∀ x, (ιV x : Site d) = (x : Site d))
     (bdryOut : {y : Site d // y ∈ Sout} → Prop) [DecidablePred bdryOut]
-    (bdryIn : {y : Site d // y ∈ Sin} → Prop) [DecidablePred bdryIn]
+    (bdryIn : {y : Site d // y ∈ Sin} → Prop)
     (hmargin : ∀ x : {y : Site d // y ∈ Sin}, ¬ bdryOut (ιV x))
     (hbdryIn : ∀ (x : {y : Site d // y ∈ Sin}) (z : Site d),
       NearestNeighbour d (x : Site d) z → z ∉ Sin → bdryIn x)
@@ -1140,6 +1156,7 @@ lemma ocd_latticeWired_inner_dominated [Fintype Sin] [Fintype Sout]
   refine Finset.sum_congr rfl (fun ρ _ => ?_)
   rw [bcProb_clique_eq_wiredFkProb]
 
+omit [DecidableEq Vin] in
 /-- The pullback of "all edges of `t` are open" under restriction is "all edges of `ι(t)` are
 open". -/
 lemma ocd_innerRestrict_preimage_multiOpenEvent (hι : Function.Injective ιV)
