@@ -35,6 +35,10 @@ open scoped BigOperators Matrix
 
 namespace WantedExt.Economics.PriceDependentExchangeEconomyWanted
 
+-- An exchange economy: finitely many agents `I` and `l` goods, with the agents' consumption sets,
+-- endowments and preference correspondences. It has no docstring, and so no page of its own: the
+-- docstring of `freeDisposalWalrasianEquilibrium` states it.
+@[nolint docBlame]
 structure ExchangeEconomy (I : Type*) [Fintype I] (l : ℕ) where
   consumptionSet : I → Set (Fin l → ℝ)
   endowment : I → Fin l → ℝ
@@ -44,11 +48,21 @@ structure ExchangeEconomy (I : Type*) [Fintype I] (l : ℕ) where
   endowment_ne_zero : ∑ i, endowment i ≠ 0
   preference_mem : ∀ i x p, preference i x p ⊆ consumptionSet i
 
+-- The data fields of `ExchangeEconomy` have no docstrings either, for the same reason.
+attribute [nolint docBlame] ExchangeEconomy.consumptionSet ExchangeEconomy.endowment
+  ExchangeEconomy.preference
+
+-- Agent `i`'s budget set at the prices `p`: the bundles of its consumption set whose cost at `p`
+-- is at most that of its endowment. The docstring of `freeDisposalWalrasianEquilibrium` states it.
+@[nolint docBlame]
 def budget {I : Type*} [Fintype I] {l : ℕ} (E : ExchangeEconomy I l) (i : I)
     (p : Fin l → ℝ) : Set (Fin l → ℝ) :=
   MathlibExt.Economics.Consumer.budgetSet (E.consumptionSet i) p
     (p ⬝ᵥ E.endowment i)
 
+-- The bundles of agent `i`'s budget set at the prices `p` that it strictly prefers at the
+-- allocation `x` and the prices `p`. The docstring of `freeDisposalWalrasianEquilibrium` states it.
+@[nolint docBlame]
 def psi {I : Type*} [Fintype I] {l : ℕ} (E : ExchangeEconomy I l) (i : I)
     (p : Fin l → ℝ) (x : I → Fin l → ℝ) : Set (Fin l → ℝ) :=
   budget E i p ∩ E.preference i x p
