@@ -14,4 +14,4 @@ Binary search for the most significant bit where $a$ and $b$ differ, testing equ
 ## Sources
 
 - N. Nisan, "The communication complexity of threshold gates", Combinatorics, Paul Erdős is Eighty, Vol. 1 (1993) 301-315.
-- E. Kushilevitz, N. Nisan, "Communication Complexity", Cambridge University Press (1997).
+- E. Kushilevitz, N. Nisan, "Communication Complexity", Cambridge University Press (1997). (not read; unverified)

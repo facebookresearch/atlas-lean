@@ -4,6 +4,7 @@ retired, with the ledger check's receipt and with or without card data."""
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import hashlib
 import importlib.util
@@ -1831,6 +1832,78 @@ class SiteBuildTests(unittest.TestCase):
         notice = site[f"roadmap/{T}/main.html"].decode()
         self.assertTrue(notice.startswith("<!doctype html>"))
         self.assertIn('<p><a href="c/index.html#main">Continue to the mathematical page</a></p>', notice)
+
+
+# The definitions the engine copies from this hook word for word (autoform/autoform_cli/moved.py), so that render writes
+# into the map's search.json the moved addresses the book keeps; the site build loads the hook without the engine, so
+# the hook keeps its own. Pages' methods are compared one by one: the hook's class also reads titles.
+ENGINE_COPIED = (
+    "LEDGER", "FRAGMENTS", "FRAGMENT_NAME", "STAMP", "RECEIPT", "RECEIPT_SCHEMA", "RECEIPT_KEYS", "LINKS",
+    "LINKS_DEFAULTS", "SHA256", "INDEX", "INDEX_SCHEMA", "ROOT", "ARTICLE_ID", "COMMIT", "CardDataError", "need",
+    "read_index", "Ledger", "valid_address", "ledger_files", "ledger_digest", "read_ledger", "parent", "ancestors",
+    "history", "left_address", "served_folders", "routes", "read_json", "links_digest", "read_receipt",
+)
+ENGINE_PAGES_METHODS = ("leaf", "folder", "folder_page")
+# What the engine's copy has of its own: the Pages base class, the map's table and its reading of a checkout, and
+# head_commit, which runs the system's git with no configuration from the environment.
+ENGINE_OWN = ("Pages", "_GIT_ENV", "head_commit", "map_table", "map_moved")
+
+
+def engine_moved() -> Path:
+    """The engine's copy: this checkout's autoform/autoform_cli/moved.py or, where the checkout leaves autoform/ out, as
+    the site jobs do, the module of the engine they install from this commit's autoform/."""
+    path = ROOT / "autoform" / "autoform_cli" / "moved.py"
+    if not path.exists() and importlib.util.find_spec("autoform_cli") is not None:
+        spec = importlib.util.find_spec("autoform_cli.moved")
+        path = Path(spec.origin) if spec is not None and spec.origin else path
+    return path
+
+
+def definitions(text: str) -> tuple[dict[str, str], dict[str, str]]:
+    """Each top-level definition's source by name, its decorators first, and each method of its class Pages by name."""
+    tree = ast.parse(text)
+    found: dict[str, str] = {}
+    methods: dict[str, str] = {}
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+            name = node.name
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if len(targets) != 1 or not isinstance(targets[0], ast.Name):
+                continue
+            name = targets[0].id
+        else:
+            continue
+        decorators = [f"@{ast.get_source_segment(text, decorator)}" for decorator in getattr(node, "decorator_list", [])]
+        found[name] = "\n".join([*decorators, ast.get_source_segment(text, node)])
+        if isinstance(node, ast.ClassDef) and node.name == "Pages":
+            methods = {item.name: ast.get_source_segment(text, item)
+                       for item in node.body if isinstance(item, ast.FunctionDef)}
+    return found, methods
+
+
+class EngineCopyTests(unittest.TestCase):
+    def test_the_engine_resolves_moved_addresses_with_this_hooks_own_definitions(self):
+        path = engine_moved()
+        self.assertTrue(path.is_file(), f"the engine's copy of the resolution is missing: {path}")
+        hook, hook_pages = definitions((ROOT / "website" / "hooks" / "card_pages.py").read_text(encoding="utf-8"))
+        engine, engine_pages = definitions(path.read_text(encoding="utf-8"))
+        # Every definition the engine's copy has is either the hook's, word for word, or one of its own.
+        self.assertEqual(sorted(engine), sorted(ENGINE_COPIED + ENGINE_OWN))
+        for name in ENGINE_COPIED:
+            with self.subTest(name=name):
+                self.assertEqual(engine[name], hook[name])
+        for name in ENGINE_PAGES_METHODS:
+            with self.subTest(method=name):
+                self.assertEqual(engine_pages[name], hook_pages[name])
+        # Pages' fourth method: the engine's keeps the index's entries as the hook's does, without the titles it reads.
+        titles = "\n        self.nodes: dict[str, Node] = {}"
+        self.assertIn(titles, hook_pages["__init__"])
+        self.assertEqual(engine_pages["__init__"], hook_pages["__init__"].replace(titles, ""))
+        self.assertEqual(sorted(engine_pages), ["__init__", *sorted(ENGINE_PAGES_METHODS)])
+        # head_commit asks git the same question of the same checkout.
+        for source in (engine["head_commit"], hook["head_commit"]):
+            self.assertIn('"-C", str(root), "rev-parse", "HEAD"]', source)
 
 
 if __name__ == "__main__":

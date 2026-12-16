@@ -10,6 +10,7 @@ The two forward assertions use only the sign and regularity conditions, not oddn
 
 ## Depends on
 
+- [Local flow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
 - [Inner and outer sign conditions](inner-and-outer-sign-conditions.md): only the sign and regularity clauses are used here.
 
 ## Proof depends on
@@ -23,4 +24,4 @@ Attach the shifted-circle confinement and monotone-coordinate alternative for th
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=228), AMS Graduate Studies in Mathematics 140, §7.2, conditions (ii)–(iii), p. 216, and the two forward assertions of Lemma 7.7, p. 217. The proof uses §7.1, Lemma 7.2, p. 211, whose proof is posed as an exercise in Problem 7.1, p. 214. For the backward assertion here, see the particular reference orbit through $(\beta,0)$ immediately after (7.28), p. 218.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=228), author’s preliminary version for AMS Graduate Studies in Mathematics 140, §7.2, conditions (ii)–(iii), p. 216, and the two forward assertions of Lemma 7.7, p. 217. The proof uses §7.1, Lemma 7.2, p. 211, whose proof is posed as an exercise in Problem 7.1, p. 214. For the backward assertion here, see the particular reference orbit through $(\beta,0)$ immediately after (7.28), p. 218.

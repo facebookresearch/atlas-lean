@@ -77,4 +77,57 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
   convert finite_path_counting μ X hMeas hIndep hSteps hFair 0 {fun _ => 0} using 1 <;>
     simp [Set.inter_singleton_of_mem hp]
 
+-- When the endpoint equals the barrier, the map can still change the path.
+example : reflectAfterHit 1 (![0, 1, 0, 1] : Fin 4 → ℤ) = ![0, 1, 2, 1] := by decide
+
+-- A path that does not hit the barrier is unchanged.
+example : reflectAfterHit 2 (![0, 1, 0] : Fin 3 → ℤ) = ![0, 1, 0] := by decide
+
+-- The bijection uses the *first* visit, even on a path with several visits to the level.
+example : reflectAfterHit 1 (![0, 1, 0, 1, 0] : Fin 5 → ℤ) = ![0, 1, 2, 1, 2] := by decide
+
+example : reflectAfterHit 1 (![0, 1, 2, 1, 2] : Fin 5 → ℤ) = ![0, 1, 0, 1, 0] := by
+  let s : Fin 5 → ℤ := ![0, 1, 0, 1, 0]
+  have hs : s ∈ admissiblePaths 4 ∩ {s | (∃ k, s k = 1) ∧ s (Fin.last 4) = 0} := by
+    exact ⟨⟨by decide, by decide⟩, ⟨1, by decide⟩, by decide⟩
+  have he : reflectAfterHit 1 s = ![0, 1, 2, 1, 2] := by decide
+  rw [← he]
+  exact (reflection_bijOn 4 (a := 1) (b := 0) (by decide) (by decide)).2.1 hs
+
+section
+
+variable {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+  (X : ℕ → Ω → ℤ) (hMeas : ∀ i, Measurable (X i)) (hIndep : iIndepFun X μ)
+  (hFair : ∀ i, μ {ω | X i ω = 1} = 1 / 2 ∧ μ {ω | X i ω = -1} = 1 / 2)
+
+-- Of sixteen four-step walks, four both reach level one and end at zero.
+example : μ {ω | 1 ≤ partialSups (fun i ↦ walkPosition X i ω) 4 ∧ walkPosition X 4 ω = 0} =
+    4 / 16 := by
+  obtain ⟨he, hp⟩ := reflection_probability μ X hMeas hIndep hFair 4 (a := 1) (b := 0)
+    (by decide) (by decide)
+  exact he.trans (by norm_num [Nat.choose] at hp ⊢; exact hp)
+
+-- The parity condition matters even when the reflected endpoint is in range.
+example : μ {ω | 1 ≤ partialSups (fun i ↦ walkPosition X i ω) 4 ∧ walkPosition X 4 ω = -1} =
+    0 := by
+  obtain ⟨he, hp⟩ := reflection_probability μ X hMeas hIndep hFair 4 (a := 1) (b := -1)
+    (by decide) (by decide)
+  exact he.trans (by norm_num at hp ⊢; exact hp)
+
+-- Matching parity does not help if the reflected endpoint exceeds the horizon.
+example : μ {ω | 2 ≤ partialSups (fun i ↦ walkPosition X i ω) 3 ∧ walkPosition X 3 ω = -1} =
+    0 := by
+  obtain ⟨he, hp⟩ := reflection_probability μ X hMeas hIndep hFair 3 (a := 2) (b := -1)
+    (by decide) (by decide)
+  exact he.trans (by norm_num at hp ⊢; exact hp)
+
+-- At horizon zero the unique path cannot visit any positive level.
+example : μ {ω | 1 ≤ partialSups (fun i ↦ walkPosition X i ω) 0 ∧ walkPosition X 0 ω = 0} =
+    0 := by
+  obtain ⟨he, hp⟩ := reflection_probability μ X hMeas hIndep hFair 0 (a := 1) (b := 0)
+    (by decide) (by decide)
+  exact he.trans (by norm_num at hp ⊢; exact hp)
+
+end
+
 end MathlibExtTest.Probability.SimpleRandomWalkMaximum
