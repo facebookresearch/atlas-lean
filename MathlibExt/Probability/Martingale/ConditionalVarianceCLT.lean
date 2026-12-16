@@ -138,7 +138,7 @@ private lemma measurableSet_cutSet (K : ℝ) (k : ℕ) : MeasurableSet[F k] (cut
       (stronglyMeasurable_condSq j).mono (F.mono (Nat.lt_succ_iff.1 (mem_range.1 hj)))
   exact measurableSet_le h.measurable measurable_const
 
-private lemma condSq_nonneg [IsFiniteMeasure μ] :
+private lemma condSq_nonneg :
     ∀ᵐ ω ∂μ, ∀ k, 0 ≤ condSq μ F X k ω := by
   rw [ae_all_iff]
   intro k
@@ -370,7 +370,7 @@ private lemma cutBig_nonneg (K ε : ℝ) (k : ℕ) (ω : Ω) : 0 ≤ cutBig μ F
 
 /-- **Decomposition.** Realized minus kept predictable quadratic variation of the cut row is
 (big jumps) − (their conditional means) + (centred small jumps). -/
-private lemma decomp_ae [IsFiniteMeasure μ] (hX : ∀ k, StronglyMeasurable[F (k + 1)] (X k))
+private lemma decomp_ae (hX : ∀ k, StronglyMeasurable[F (k + 1)] (X k))
     (hL2 : ∀ k, MemLp (X k) 2 μ) (K ε : ℝ) :
     ∀ᵐ ω ∂μ, ∀ m, ∑ k ∈ range m, cutX μ F X K k ω ^ 2 -
         ∑ k ∈ range m, (cutSet μ F X K k).indicator (condSq μ F X k) ω =
@@ -713,6 +713,7 @@ private lemma tendstoInMeasure_realized_sub (hX : ∀ n k, StronglyMeasurable[F 
     nlinarith
   linarith
 
+omit [IsProbabilityMeasure μ] in
 /-- Off the event `{K < ∑_{k < r n} E[X n k² | F n k]}`, the cut changes nothing up to
 time `r n`. -/
 private lemma cut_eq_off (n : ℕ) {K : ℝ} :

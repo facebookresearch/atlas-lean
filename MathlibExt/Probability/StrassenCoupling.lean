@@ -219,7 +219,7 @@ private lemma push_hyps {α : Type*} [PartialOrder α] [DecidableEq α]
     (hsum : ∑ x ∈ s, p x = ∑ x ∈ s, q x)
     (hUp : ∀ U', UpOn s U' → ∑ x ∈ U', p x ≤ ∑ x ∈ U', q x)
     (hab : a ≤ b) (ha : a ∈ s) (hb : b ∈ s)
-    (_ht0 : 0 ≤ t) (hta : t ≤ p a) (htb : t ≤ q b)
+    (hta : t ≤ p a) (htb : t ≤ q b)
     (hslack : ∀ U', UpOn s U' → a ∉ U' → b ∈ U' → t ≤ ∑ x ∈ U', q x - ∑ x ∈ U', p x) :
     Hyps s (fun x => p x - if x = a then t else 0) (fun y => q y - if y = b then t else 0) := by
   have hpp : ∀ (T : Finset α), ∑ x ∈ T, (p x - if x = a then t else 0)
@@ -261,7 +261,6 @@ private lemma push_hyps {α : Type*} [PartialOrder α] [DecidableEq α]
 /-- Reconstruct a coupling for `(p, q)` from one for the pushed `(p', q')`. -/
 private lemma push_concl {α : Type*} [PartialOrder α] [DecidableEq α]
     (s : Finset α) (p q : α → ℝ) (a b : α) (t : ℝ)
-    (_hps : ∀ x, x ∉ s → p x = 0) (_hqs : ∀ x, x ∉ s → q x = 0)
     (hab : a ≤ b) (ha : a ∈ s) (hb : b ∈ s) (ht0 : 0 ≤ t)
     (hC : Concl s (fun x => p x - if x = a then t else 0)
                   (fun y => q y - if y = b then t else 0)) :
@@ -391,10 +390,10 @@ private lemma exists_coupling_carrier {α : Type*} [PartialOrder α]
           + sp s (fun y => q y - if y = b then t else 0) < sp s p + sp s q) →
         Concl s p q := by
       intro t ht0 hta htb hslackH hdec
-      have hpush := push_hyps s p q a b t hp hq hps hqs hsum hUp hab haS hbS ht0 hta htb hslackH
+      have hpush := push_hyps s p q a b t hp hq hps hqs hsum hUp hab haS hbS hta htb hslackH
       have hMlt : M s (fun x => p x - if x = a then t else 0)
           (fun y => q y - if y = b then t else 0) < M s p q := M_push_lt s p q _ _ hdec
-      exact push_concl s p q a b t hps hqs hab haS hbS ht0 (ih' _ _ _ hMlt hpush)
+      exact push_concl s p q a b t hab haS hbS ht0 (ih' _ _ _ hMlt hpush)
     by_cases hDne : D.Nonempty
     · obtain ⟨Us, hUsD, hUsmin⟩ := Finset.exists_min_image D slackf hDne
       rw [hDdef, Finset.mem_filter, Finset.mem_powerset] at hUsD
@@ -408,7 +407,7 @@ private lemma exists_coupling_carrier {α : Type*} [PartialOrder α]
         have hta : slackf Us ≤ p a := le_of_lt (lt_of_lt_of_le htle (min_le_left _ _))
         have htb : slackf Us ≤ q b := le_of_lt (lt_of_lt_of_le htle (min_le_right _ _))
         have hpush := push_hyps s p q a b (slackf Us) hp hq hps hqs hsum hUp hab haS hbS
-          ht0 hta htb hslackU
+          hta htb hslackU
         obtain ⟨hp', hq', hps', hqs', hsum', hUp'⟩ := hpush
         have hpsum : ∀ T : Finset α, ∑ x ∈ T, (p x - if x = a then slackf Us else 0)
             = (∑ x ∈ T, p x) - (if a ∈ T then slackf Us else 0) := fun T => by
@@ -427,7 +426,7 @@ private lemma exists_coupling_carrier {α : Type*} [PartialOrder α]
               (fun y => q y - if y = b then slackf Us else 0) → Hyps s'' p'' q'' → Concl s'' p''
                   q'' :=
           fun s'' p'' q'' hlt h => ih' s'' p'' q'' (lt_of_lt_of_le hlt hMle) h
-        exact push_concl s p q a b (slackf Us) hps hqs hab haS hbS ht0
+        exact push_concl s p q a b (slackf Us) hab haS hbS ht0
           (coupling_split s Us _ _ hp' hq' hps' hqs' hsum' hUp' hUsup hUstight ⟨b, hbUs⟩
             ((Finset.ssubset_iff_of_subset hUssub).mpr ⟨a, haS, haUs⟩) ihSplit)
       · -- Push `t = min (p a) (q b)`, reducing support.
