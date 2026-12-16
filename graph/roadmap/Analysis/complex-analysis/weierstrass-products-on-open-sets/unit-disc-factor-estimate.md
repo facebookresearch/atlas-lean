@@ -9,7 +9,6 @@ The factor $z\mapsto E_m(z/a)$, for $a\ne0$, has a simple zero at $a$; increasin
 ## Depends on
 
 - [Elementary factors for products with prescribed zeros](elementary-factor.md)
-- [Open unit disc](../geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
 - [Multiplicity of a root of $f = w$](../entire-functions/tur-n-s-three-value-problem/root-mult.md)
 
 ## Proof depends on

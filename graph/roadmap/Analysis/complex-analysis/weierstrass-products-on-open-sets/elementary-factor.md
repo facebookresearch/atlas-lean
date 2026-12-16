@@ -8,8 +8,7 @@ The index controls the exponential correction, not a prescribed zero multiplicit
 
 ## Depends on
 
-- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Entire functions](../entire-functions/growth-of-entire-functions-along-continua/entire.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 
 ## Sources
 
