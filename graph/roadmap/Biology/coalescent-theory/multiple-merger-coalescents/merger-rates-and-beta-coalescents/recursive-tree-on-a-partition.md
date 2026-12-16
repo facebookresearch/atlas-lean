@@ -13,6 +13,10 @@ The definition includes $b=1$.
 
 - [Partition of a set into nonempty pairwise disjoint blocks](../../../../SetTheory/sets-functions-relations/set-partition.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - N. Berestycki, *Recent progress in coalescent theory*, *Ensaios Matemáticos* 16 (2009), <https://doi.org/10.21711/217504322009/em161>. Section 1.1 and Section 6.1.1, Definition 6.3; numbering as in <https://arxiv.org/abs/0909.3985>.
