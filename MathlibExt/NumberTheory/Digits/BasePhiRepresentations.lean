@@ -363,7 +363,8 @@ public lemma pow_add_prev (i : ℤ) : φ ^ i + φ ^ (i - 1) = φ ^ (i + 1) := by
 private theorem value_nonneg (S : Finset ℤ) : 0 ≤ basePhiValue S := by
   exact Finset.sum_nonneg fun _ _ => (zpow_pos Real.goldenRatio_pos _).le
 
-private theorem value_insert {S : Finset ℤ} {i : ℤ} (hi : i ∉ S) :
+/-- Adding a position `i ∉ S` to a support adds `φ ^ i` to its base-φ value. -/
+public theorem value_insert {S : Finset ℤ} {i : ℤ} (hi : i ∉ S) :
     basePhiValue (insert i S) = φ ^ i + basePhiValue S :=
   Finset.sum_insert hi
 
@@ -469,38 +470,10 @@ public lemma bergman_eq_of_value_eq {S T : Finset ℤ}
       (fun h' => (Finset.mem_sdiff.mp h').2 (Finset.mem_sdiff.mp h).1)
       (fun i hi hj => hS i (Finset.mem_sdiff.mp hi).1 (Finset.mem_sdiff.mp hj).1) hdiff.symm
 
-end BasePhiRepresentations
-
-/-- **Identify a base phi expansion from a candidate.** If a finite Bergman support `T`
-has value `N`, then a finite support `S` is a base phi expansion of `N` exactly when `S = T`. -/
-public theorem IsBasePhiExpansion.iff_eq_of_bergman_value {N : ℕ} {S T : Finset ℤ}
-    (hT : IsBergmanExpansion T) (hval : basePhiValue T = (N : ℝ)) :
-    IsBasePhiExpansion N S ↔ S = T := by
-  constructor
-  · rintro ⟨hS, hSval⟩
-    exact BasePhiRepresentations.bergman_eq_of_value_eq hS hT (hSval.trans hval.symm)
-  · rintro rfl
-    exact ⟨hT, hval⟩
-
-open BasePhiRepresentations
-
-/-- **Natural expansions from a fixed Bergman support.** If `T` is a Bergman expansion of `N`,
-then `S` is a natural expansion of `N` exactly when it is a Knott expansion of `N` and has the
-same minimum as `T` (with equal minima also for two empty supports). -/
-public theorem mem_naturalExpansions_iff_of_bergman {N : ℕ} {S T : Finset ℤ}
-    (hT : IsBergmanExpansion T) (hval : basePhiValue T = N) :
-    S ∈ naturalExpansions N ↔ S ∈ knottExpansions N ∧ S.min = T.min := by
-  constructor
-  · rintro ⟨hS, U, hU, hUval, hmin⟩
-    have heq := bergman_eq_of_value_eq hU hT (hUval.trans hval.symm)
-    exact ⟨hS, heq ▸ hmin.symm⟩
-  · rintro ⟨hS, hmin⟩
-    exact ⟨hS, T, hT, hval, hmin.symm⟩
-
-namespace naturalExpansionCount_fib
-
--- Collapsing 011 to 100 decreases the cardinality and preserves the lower bound.
-private theorem carry {S : Finset ℤ} {i : ℤ} (hi : i ∈ S)
+/-- **The golden-ratio carry.** If `i - 1` and `i` lie in `S` and `i + 1` does not, then
+replacing the positions `i - 1` and `i` by `i + 1`, the digit block `011` by `100`, does not
+change the base-φ value. -/
+public theorem carry {S : Finset ℤ} {i : ℤ} (hi : i ∈ S)
     (hp : i - 1 ∈ S) (hn : i + 1 ∉ S) :
     basePhiValue (insert (i + 1) ((S.erase i).erase (i - 1))) = basePhiValue S := by
   have hp' : i - 1 ∈ S.erase i := Finset.mem_erase.mpr ⟨by omega, hp⟩
@@ -572,7 +545,9 @@ private theorem min_mem_of_bergman {S T : Finset ℤ} {R : ℤ}
   have := hUmin R (heq.symm ▸ hR)
   omega
 
-private theorem knott_of_bergman {S T : Finset ℤ} {R : ℤ}
+/-- If `S` has the same base-φ value as a Bergman expansion `T`, and a position `R` of `T`
+bounds every position of `S` from below, then `S` satisfies the Knott condition. -/
+public theorem knott_of_bergman {S T : Finset ℤ} {R : ℤ}
     (hT : IsBergmanExpansion T) (hR : R ∈ T)
     (hv : basePhiValue S = basePhiValue T) (hS : ∀ i ∈ S, R ≤ i) :
     SatisfiesKnottCondition S := by
@@ -596,13 +571,91 @@ private theorem knott_of_bergman {S T : Finset ℤ} {R : ℤ}
   · omega
   · exact Finset.notMem_erase _ _ h
 
-private noncomputable def slice (R : ℤ) (n : ℕ) (x : ℝ) : Finset (Finset ℤ) :=
+/-- The supports contained in the window `[R, R + n)` whose base-φ value is `x`. -/
+@[expose] public noncomputable def slice (R : ℤ) (n : ℕ) (x : ℝ) : Finset (Finset ℤ) :=
   ((Finset.Ico R (R + n)).powerset).filter (fun S => basePhiValue S = x)
 
-private theorem mem_slice {R : ℤ} {n : ℕ} {x : ℝ} {S : Finset ℤ} :
+/-- A support lies in `slice R n x` exactly when its positions lie in `[R, R + n)` and its
+base-φ value is `x`. -/
+public theorem mem_slice {R : ℤ} {n : ℕ} {x : ℝ} {S : Finset ℤ} :
     S ∈ slice R n x ↔ (∀ i ∈ S, R ≤ i ∧ i < R + n) ∧ basePhiValue S = x := by
   classical
   simp only [slice, Finset.mem_filter, Finset.mem_powerset, Finset.subset_iff, Finset.mem_Ico]
+
+/-- The positions of the digits `1` of a word `w`, read most significant digit first, when its
+last digit sits at position `R`: the digit `k` places from the end sits at position `R + k`.
+Leading zeros are allowed. -/
+@[expose] public def positions (R : ℤ) : List Bool → Finset ℤ
+  | [] => ∅
+  | a :: w => if a then insert (R + w.length) (positions R w) else positions R w
+
+/-- Every position of `positions R w` lies in `[R, R + w.length)`. -/
+public theorem positions_bounds (R : ℤ) (w : List Bool) :
+    ∀ i ∈ positions R w, R ≤ i ∧ i < R + w.length := by
+  induction w with
+  | nil => simp [positions]
+  | cons a w ih =>
+    cases a <;> simp only [positions, Bool.false_eq_true, ↓reduceIte, List.length_cons]
+    · intro i hi
+      obtain ⟨hl, hu⟩ := ih i hi
+      exact ⟨hl, by omega⟩
+    · intro i hi
+      rcases Finset.mem_insert.mp hi with rfl | hi
+      · omega
+      · obtain ⟨hl, hu⟩ := ih i hi
+        exact ⟨hl, by omega⟩
+
+/-- The position `R + w.length`, just above the word `w`, is not a position of `w`. -/
+public theorem top_notMem (R : ℤ) (w : List Bool) : R + w.length ∉ positions R w :=
+  fun h => lt_irrefl _ (positions_bounds R w _ h).2
+
+/-- The digit of a letter: `digit true = 1` and `digit false = 0`. -/
+@[expose] public def digit (a : Bool) : ℝ := if a then 1 else 0
+
+/-- Prepending the letter `a` to the word `w` adds `digit a * φ ^ (R + w.length)` to the
+base-φ value of its positions. -/
+public theorem value_cons (R : ℤ) (a : Bool) (w : List Bool) :
+    basePhiValue (positions R (a :: w)) =
+      basePhiValue (positions R w) + digit a * φ ^ (R + w.length : ℤ) := by
+  cases a <;> simp [positions, digit, value_insert (top_notMem R w), add_comm]
+
+/-- Leading zeros do not change the positions of a word. -/
+public theorem positions_replicate_false (R : ℤ) (w : List Bool) (m : ℕ) :
+    positions R (List.replicate m false ++ w) = positions R w := by
+  induction m with
+  | zero => rfl
+  | succ m ih => simpa only [List.replicate_succ, List.cons_append, positions, Bool.false_eq_true,
+      ↓reduceIte] using ih
+
+end BasePhiRepresentations
+
+/-- **Identify a base phi expansion from a candidate.** If a finite Bergman support `T`
+has value `N`, then a finite support `S` is a base phi expansion of `N` exactly when `S = T`. -/
+public theorem IsBasePhiExpansion.iff_eq_of_bergman_value {N : ℕ} {S T : Finset ℤ}
+    (hT : IsBergmanExpansion T) (hval : basePhiValue T = (N : ℝ)) :
+    IsBasePhiExpansion N S ↔ S = T := by
+  constructor
+  · rintro ⟨hS, hSval⟩
+    exact BasePhiRepresentations.bergman_eq_of_value_eq hS hT (hSval.trans hval.symm)
+  · rintro rfl
+    exact ⟨hT, hval⟩
+
+open BasePhiRepresentations
+
+/-- **Natural expansions from a fixed Bergman support.** If `T` is a Bergman expansion of `N`,
+then `S` is a natural expansion of `N` exactly when it is a Knott expansion of `N` and has the
+same minimum as `T` (with equal minima also for two empty supports). -/
+public theorem mem_naturalExpansions_iff_of_bergman {N : ℕ} {S T : Finset ℤ}
+    (hT : IsBergmanExpansion T) (hval : basePhiValue T = N) :
+    S ∈ naturalExpansions N ↔ S ∈ knottExpansions N ∧ S.min = T.min := by
+  constructor
+  · rintro ⟨hS, U, hU, hUval, hmin⟩
+    have heq := bergman_eq_of_value_eq hU hT (hUval.trans hval.symm)
+    exact ⟨hS, heq ▸ hmin.symm⟩
+  · rintro ⟨hS, hmin⟩
+    exact ⟨hS, T, hT, hval, hmin.symm⟩
+
+namespace naturalExpansionCount_fib
 
 private theorem slice_card_succ (R : ℤ) (n : ℕ) (x : ℝ) :
     (slice R (n + 1) x).card =
@@ -651,36 +704,6 @@ private theorem slice_card_succ (R : ℤ) (n : ℕ) (x : ℝ) :
   · exact Finset.disjoint_left.mpr fun S hS h => by
       obtain ⟨T, _, rfl⟩ := Finset.mem_image.mp h
       exact hnot hS (Finset.mem_insert_self _ _)
-
--- Words are written most significant digit first, with leading zeros allowed.
-private def positions (R : ℤ) : List Bool → Finset ℤ
-  | [] => ∅
-  | a :: w => if a then insert (R + w.length) (positions R w) else positions R w
-
-private theorem positions_bounds (R : ℤ) (w : List Bool) :
-    ∀ i ∈ positions R w, R ≤ i ∧ i < R + w.length := by
-  induction w with
-  | nil => simp [positions]
-  | cons a w ih =>
-    cases a <;> simp only [positions, Bool.false_eq_true, ↓reduceIte, List.length_cons]
-    · intro i hi
-      obtain ⟨hl, hu⟩ := ih i hi
-      exact ⟨hl, by omega⟩
-    · intro i hi
-      rcases Finset.mem_insert.mp hi with rfl | hi
-      · omega
-      · obtain ⟨hl, hu⟩ := ih i hi
-        exact ⟨hl, by omega⟩
-
-private theorem top_notMem (R : ℤ) (w : List Bool) : R + w.length ∉ positions R w :=
-  fun h => lt_irrefl _ (positions_bounds R w _ h).2
-
-private def digit (a : Bool) : ℝ := if a then 1 else 0
-
-private theorem value_cons (R : ℤ) (a : Bool) (w : List Bool) :
-    basePhiValue (positions R (a :: w)) =
-      basePhiValue (positions R w) + digit a * φ ^ (R + w.length : ℤ) := by
-  cases a <;> simp [positions, digit, value_insert (top_notMem R w), add_comm]
 
 -- The carry is measured in units of the power just above the remaining word.
 private noncomputable def count (R : ℤ) (w : List Bool) (c : ℝ) : ℕ :=
@@ -912,14 +935,6 @@ private theorem value_fibWord (R : ℤ) (odd : Bool) (n : ℕ) :
     have hc : φ ^ (e + 2) * φ ^ (-2 : ℤ) = φ ^ e := by
       rw [← zpow_add₀ Real.goldenRatio_ne_zero, show e + 2 + -2 = e by omega]
     rw [← mul_assoc, hc]
-
--- Leading zeros do not change the set of occupied positions.
-private theorem positions_replicate_false (R : ℤ) (w : List Bool) (m : ℕ) :
-    positions R (List.replicate m false ++ w) = positions R w := by
-  induction m with
-  | zero => rfl
-  | succ m ih => simpa only [List.replicate_succ, List.cons_append, positions, Bool.false_eq_true,
-      ↓reduceIte] using ih
 
 -- Two leading zeros leave the zero carry unchanged and add it to each nonzero carry.
 private theorem count_even_zeros (R : ℤ) (w : List Bool)
