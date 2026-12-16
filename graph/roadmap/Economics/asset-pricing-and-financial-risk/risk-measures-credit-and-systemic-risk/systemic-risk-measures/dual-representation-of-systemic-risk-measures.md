@@ -60,4 +60,4 @@ $$
 
 ## Sources
 
-F. Biagini, J.-P. Fouque, M. Frittelli and T. Meyer-Brandis, “On fairness of systemic risk measures”, *Finance and Stochastics* 24(2), 2020, <https://doi.org/10.1007/s00780-020-00417-4>: Section 3, Proposition 3.1, (3.1)–(3.3), items (i)–(ii) and proof of Proposition 3.1.
+- F. Biagini, J.-P. Fouque, M. Frittelli and T. Meyer-Brandis, “On fairness of systemic risk measures”, *Finance and Stochastics* 24(2) (2020), 513–564, <https://doi.org/10.1007/s00780-020-00417-4>; open-access version of record: <https://link.springer.com/content/pdf/10.1007/s00780-020-00417-4.pdf>: Section 3, Proposition 3.1, (3.1)–(3.3), items (i)–(ii) and proof of Proposition 3.1.

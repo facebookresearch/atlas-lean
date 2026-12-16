@@ -34,9 +34,6 @@ Consider the [systemic risk measure with scenario-dependent allocations](systemi
 - [Dual representation of systemic risk measures](dual-representation-of-systemic-risk-measures.md)
 - [Duality between systemic risk measures and utility maximization](duality-between-systemic-risk-measures-and-utility-maximization.md)
 
-## Expansion
-
-None.
 
 ## Sources
 

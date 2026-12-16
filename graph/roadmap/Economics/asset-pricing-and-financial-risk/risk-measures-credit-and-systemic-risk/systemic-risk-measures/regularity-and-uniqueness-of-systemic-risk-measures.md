@@ -22,8 +22,8 @@ If an allocation $Y_X\in\mathcal{C}_0\cap M^\Phi$ attains the infimum defining $
 
 ## Expansion
 
-None.
+- Prove that the Orlicz heart $M^\Phi$ is a Banach space (used without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.1, proof of Proposition 2.4)
 
 ## Sources
 
-F. Biagini, J.-P. Fouque, M. Frittelli and T. Meyer-Brandis, “On fairness of systemic risk measures”, *Finance and Stochastics* 24(2), 2020, <https://doi.org/10.1007/s00780-020-00417-4>: Section 2.2, (2.3), Assumption 2.2 and Proposition 2.4(a,b); Appendix A.1.
+- F. Biagini, J.-P. Fouque, M. Frittelli and T. Meyer-Brandis, “On fairness of systemic risk measures”, *Finance and Stochastics* 24(2) (2020), 513–564, <https://doi.org/10.1007/s00780-020-00417-4>; open-access version of record: <https://link.springer.com/content/pdf/10.1007/s00780-020-00417-4.pdf>: Section 2.2, (2.3), Assumption 2.2 and Proposition 2.4(a,b); Appendix A.1.

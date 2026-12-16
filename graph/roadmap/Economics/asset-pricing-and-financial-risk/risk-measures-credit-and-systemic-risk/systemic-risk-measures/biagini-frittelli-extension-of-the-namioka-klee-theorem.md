@@ -21,8 +21,9 @@ None.
 
 ## Expansion
 
-- Prove that a convex, monotone decreasing function on a Fréchet lattice has the continuity, subdifferentiability and positive-functional maximum representation above on the interior of its domain (stated without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.2, Theorem A.2, citing S. Biagini and Frittelli, 2009, Theorem 1)
+- Define Fréchet lattices (used without definition in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.2, Theorem A.2)
+- Prove that a convex, monotone decreasing function on a Fréchet lattice has the continuity, subdifferentiability and positive-functional maximum representation above on the interior of its domain (stated without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.2, Theorem A.2)
 
 ## Sources
 
-F. Biagini, J.-P. Fouque, M. Frittelli and T. Meyer-Brandis, “On fairness of systemic risk measures”, *Finance and Stochastics* 24(2), 2020, <https://doi.org/10.1007/s00780-020-00417-4>: Appendix A.2, Theorem A.2.
+- F. Biagini, J.-P. Fouque, M. Frittelli and T. Meyer-Brandis, “On fairness of systemic risk measures”, *Finance and Stochastics* 24(2) (2020), 513–564, <https://doi.org/10.1007/s00780-020-00417-4>; open-access version of record: <https://link.springer.com/content/pdf/10.1007/s00780-020-00417-4.pdf>: Appendix A.2, Theorem A.2, which it attributes to Theorem 1 of S. Biagini and M. Frittelli (2009).
