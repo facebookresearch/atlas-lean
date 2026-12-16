@@ -37,14 +37,15 @@ Here $C_m$ is the cyclic group of order $m$.
 
 ## Expansion
 
-- Define a $2$-group: a finite group whose order is a power of $2$ (used without definition in Tărnăuceanu, 2021, proof of Lemma 2.2).
-- Define a maximal [subgroup](../../group-basics/subgroup.md) of a group $G$: a subgroup $M\ne G$ such that no subgroup $H$ of $G$ satisfies $M\subsetneq H\subsetneq G$ (used without definition in Tărnăuceanu, 2021, proof of Lemma 2.2).
-- Define the modular $2$-group $M(2^n)=\langle x,y\mid x^{2^{n-1}}=y^2=1,\ yxy=x^{2^{n-2}+1}\rangle$ for integers $n\geq4$ (Tărnăuceanu, 2021, proof of Lemma 2.2).
-- Define the semidihedral group $S_{2^n}=\langle x,y\mid x^{2^{n-1}}=y^2=1,\ yxy=x^{2^{n-2}-1}\rangle$ of order $2^n$ for integers $n\geq4$ (Tărnăuceanu, 2021, proof of Lemma 2.2).
-- Prove that every finite nilpotent group is isomorphic to the [direct product](../../group-basics/products-and-standard-examples/direct-product-of-groups.md) of its [Sylow subgroups](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md) (used without proof in Tărnăuceanu, 2021, proof of Lemma 2.2).
-- Prove that a noncyclic $2$-group of order $2^n$ with a cyclic maximal subgroup is isomorphic to $C_2\times C_{2^{n-1}}$ with $n\geq2$, $M(2^n)$ with $n\geq4$, the [dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md) $D_{2^n}$ of order $2^n$ with $n\geq3$, the [generalized quaternion group](../../finite-p-groups/is-generalized-quaternion.md) $Q_{2^n}$ with $n\geq3$ or $S_{2^n}$ with $n\geq4$ (Tărnăuceanu, 2021, proof of Lemma 2.2, citing Suzuki, *Group Theory* II, Theorem 4.1).
+- Define a $2$-group: a finite group whose order is a power of $2$ (used without proof in Tărnăuceanu, 2019, arXiv:1903.09744v1, proof of Lemma 2.2).
+- Define the modular $2$-group $M(2^n)=\langle x,y\mid x^{2^{n-1}}=y^2=1,\ yxy=x^{2^{n-2}+1}\rangle$ for integers $n\geq4$ (Tărnăuceanu, 2019, arXiv:1903.09744v1, proof of Lemma 2.2).
+- Define the semidihedral group $S_{2^n}=\langle x,y\mid x^{2^{n-1}}=y^2=1,\ yxy=x^{2^{n-2}-1}\rangle$ of order $2^n$ for integers $n\geq4$ (Tărnăuceanu, 2019, arXiv:1903.09744v1, proof of Lemma 2.2).
+- Prove that every finite nilpotent group is isomorphic to the [direct product](../../group-basics/products-and-standard-examples/direct-product-of-groups.md) of its [Sylow subgroups](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md) (used without proof in Tărnăuceanu, 2019, arXiv:1903.09744v1, proof of Lemma 2.2).
+- Prove that a noncyclic $2$-group of order $2^n$ with a cyclic maximal subgroup is isomorphic to $C_2\times C_{2^{n-1}}$ with $n\geq2$, $M(2^n)$ with $n\geq4$, the [dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md) $D_{2^n}$ of order $2^n$ with $n\geq3$, the [generalized quaternion group](../../finite-p-groups/is-generalized-quaternion.md) $Q_{2^n}$ with $n\geq3$ or $S_{2^n}$ with $n\geq4$ (used without proof in Tărnăuceanu, 2019, arXiv:1903.09744v1, proof of Lemma 2.2, citing Suzuki, *Group Theory* II, 1986, Theorem 4.1).
+- Prove the values of $\psi'(G_1)$ displayed for $G_1\cong C_2\times C_{2^{n_1-1}}$, $M(2^{n_1})$, $D_{2^{n_1}}$, $Q_{2^{n_1}}$ and $S_{2^{n_1}}$, and that each exceeds $13/21$ only for $G_1\cong C_2\times C_2$ and $G_1\cong Q_8$ (stated without proof in Tărnăuceanu, 2019, arXiv:1903.09744v1, proof of Lemma 2.2).
 
 ## Sources
 
 - M. Tărnăuceanu, *A criterion for nilpotency of a finite group by the sum of element orders*, *Communications in Algebra* 49 (2021), no. 4, 1571–1577, [doi:10.1080/00927872.2020.1840575](https://doi.org/10.1080/00927872.2020.1840575), Lemma 2.2.
 - Open copy: [arXiv:1903.09744v1](https://arxiv.org/abs/1903.09744v1), Section 2, Lemma 2.2.
+- arXiv:1903.09744v1 (2019), read; published as *Communications in Algebra* 49 (2021), no. 4, 1571–1577.

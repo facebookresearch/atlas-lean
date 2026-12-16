@@ -17,10 +17,6 @@ with equality if and only if $p=3$ and $n=1$.
 
 None.
 
-## Expansion
-
-- Prove that $|P|/\psi(C_{|P|})\leq3/7$ for every odd prime $p$, integer $n\geq1$ and cyclic group $P$ of order $p^n$, with equality if and only if $p=3$ and $n=1$ (stated without proof in Tărnăuceanu, 2021, Lemma 2.3).
-
 ## Sources
 
 - M. Tărnăuceanu, *A criterion for nilpotency of a finite group by the sum of element orders*, *Communications in Algebra* 49 (2021), no. 4, 1571–1577, [doi:10.1080/00927872.2020.1840575](https://doi.org/10.1080/00927872.2020.1840575), Lemma 2.3.
