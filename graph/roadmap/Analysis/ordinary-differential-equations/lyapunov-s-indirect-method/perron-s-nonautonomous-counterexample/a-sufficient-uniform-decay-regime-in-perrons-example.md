@@ -21,4 +21,4 @@ Attach the local estimate $|u|^2\le\delta\|(u,v)\|$ for the quadratic term, and 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=113), AMS Graduate Studies in Mathematics 140, §3.7, p. 102, first paragraph of the Perron example continuation, using the sufficient estimate in Theorem 3.26, p. 101, (3.165)–(3.168).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=113), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §3.7, p. 102, first paragraph of the Perron example continuation, using the sufficient estimate in Theorem 3.26, p. 101, (3.165)–(3.168).

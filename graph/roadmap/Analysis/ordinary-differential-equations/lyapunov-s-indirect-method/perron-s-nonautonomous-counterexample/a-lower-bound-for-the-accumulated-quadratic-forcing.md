@@ -24,4 +24,4 @@ Attach the bound $\sin(\log s)\le-1/2$ throughout the retained interval and inte
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=113), AMS Graduate Studies in Mathematics 140, §3.7, p. 102, displayed integral estimate on the sequence following the general nonlinear solution.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=113), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §3.7, p. 102, displayed integral estimate on the sequence following the general nonlinear solution.

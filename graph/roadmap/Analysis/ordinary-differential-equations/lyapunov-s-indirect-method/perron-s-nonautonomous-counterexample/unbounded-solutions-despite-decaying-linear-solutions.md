@@ -16,12 +16,11 @@ Thus exponential decay of each linearized solution cannot replace the hypothesis
 
 - [Linear propagator and decay from a fixed time](linear-propagator-and-decay-from-a-fixed-time.md)
 - [Solution of Perron’s quadratically forced system](solution-of-perrons-quadratically-forced-system.md)
-- [A lower bound for the accumulated quadratic forcing](a-lower-bound-for-the-accumulated-quadratic-forcing.md): this estimate bounds the accumulated forcing, not the full solution evaluated at the same time.
 
 ## Expansion
 
-Attach the comparison of accumulated forcing on a negative sine arc with the outside exponential factor at a later positive sine maximum, needed for the unboundedness assertion at the end of the example on p. 102.
+Attach the forcing integral on $[Re^{-\pi},Re^{-2\pi/3}]$ for $R=\exp((2n+5/2)\pi)$, whose leading exponent after the outside factor is $(1-2\alpha+e^{-\pi}/2)R$; the earlier arc estimate alone does not cover the full interval of parameters.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=113), AMS Graduate Studies in Mathematics 140, §3.7, p. 102, conclusion of the Perron example, with the sufficient two-time hypothesis (3.166) of Theorem 3.26, p. 101.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=113), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §3.7, p. 102, conclusion of the Perron example, with the sufficient two-time hypothesis (3.166) of Theorem 3.26, p. 101.

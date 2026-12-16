@@ -23,4 +23,4 @@ Attach the scalar differentiation $h^{\prime}(t)=\sin(\log t)+\cos(\log t)$ and 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=113), AMS Graduate Studies in Mathematics 140, §3.7, pp. 101–102, principal matrix in the Perron example and the fixed-start decay assertion at the top of p. 102.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=113), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §3.7, pp. 101–102, principal matrix in the Perron example and the fixed-start decay assertion at the top of p. 102.

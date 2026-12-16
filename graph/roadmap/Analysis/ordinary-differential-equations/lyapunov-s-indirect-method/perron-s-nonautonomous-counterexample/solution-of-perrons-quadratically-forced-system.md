@@ -21,4 +21,4 @@ The integral may start at zero because $e^{-s\sin(\log s)}$ tends to $1$ as $s\d
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=113), AMS Graduate Studies in Mathematics 140, §3.7, p. 102, displayed general solution of the nonlinear Perron example, following the principal matrix on p. 101.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=113), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §3.7, p. 102, displayed general solution of the nonlinear Perron example, following the principal matrix on p. 101.
