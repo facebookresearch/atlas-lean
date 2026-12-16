@@ -6,10 +6,9 @@ If $A$ is a totally unimodular matrix and $b$ is integral, then every vertex of 
 
 - Prove that for every $n \times n$ matrix $A$ over a commutative ring $R$ and every vector $b \in R^n$, $A \cdot \operatorname{cramer}(A, b) = (\det A)\, b$ (The mathlib Community, 2026, `Matrix.mulVec_cramer`).
 - Prove that the vertices of a polyhedron $P = \{x \in \mathbb{R}^n \mid Ax \le b\}$ are the points $z \in P$ whose tight rows $A_z$ have rank $n$ (Schrijver, 2017, Section 2.2, Theorem 2.2, p. 26).
-- Prove that if $A$ is a totally unimodular $m \times n$ matrix and $b \in \mathbb{Z}^m$, then every nonsingular $n \times n$ submatrix $A'$ of $A$ satisfies $|\det A'| = 1$ and $(A')^{-1} b' \in \mathbb{Z}^n$ (Schrijver, 2017, Section 8.2, Theorem 8.1, p. 134).
-- Prove that appending $-I$ and $I$ to a totally unimodular matrix $A$ preserves total unimodularity (stated without proof in Schrijver, 2017, Section 8.2, Corollary 8.1a, p. 135).
-- Prove that if $A$ is totally unimodular, then stacking $-I$, $A^{\mathsf T}$, and $-A^{\mathsf T}$ produces a totally unimodular matrix (stated without proof in Schrijver, 2017, Section 8.2, Corollary 8.1b, p. 135).
-- Prove that an odd-cycle incidence submatrix of an undirected graph has determinant $\pm 2$ (stated without proof in Schrijver, 2017, Section 8.3, Theorem 8.3, p. 139).
+- Prove that if $A$ is a totally unimodular $m \times n$ matrix and $b \in \mathbb{Z}^m$, then every nonsingular $n \times n$ submatrix $A'$ of $A$ satisfies $|\det A'| = 1$ and $(A')^{-1} b' \in \mathbb{Z}^n$, where $b'$ is the part of $b$ in the rows of $A$ that occur in $A'$ (stated without proof in Schrijver, 2017, Section 8.2, proof of Theorem 8.1, p. 134).
+- Prove that if $A$ is totally unimodular, then stacking $-I$, $A^{\mathsf T}$, and $-A^{\mathsf T}$ produces a totally unimodular matrix (stated without proof in Schrijver, 2017, Section 8.2, proof of Corollary 8.1b, p. 135).
+- Prove that an odd-cycle incidence submatrix of an undirected graph has determinant $\pm 2$ (stated without proof in Schrijver, 2017, Section 8.3, proof of Theorem 8.3, p. 139).
 
 ## Sources
 
