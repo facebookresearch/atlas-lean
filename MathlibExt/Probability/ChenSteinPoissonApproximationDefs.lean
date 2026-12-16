@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.ChenSteinConditionalMeans
+public import Mathlib.Topology.Instances.ENNReal.ENatENNReal
+
+import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
 /-!
 # Chen–Stein Poisson approximation: the count, its mean and two coefficients
@@ -20,6 +23,14 @@ setting (`ProbabilityTheory.ChenStein.BernoulliSetting`): the sum of the means `
 `MathlibExt.Probability.ChenSteinConditionalMeans`. They keep the namespace of
 `WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWanted`, whose statements use
 them, and sit in a proved library so that proofs of those statements can use them too.
+
+The module also proves, in the namespace `ProbabilityTheory.ChenStein`, the facts about the setting
+that those proofs share: a mean `p_α` of a variable with values in `{0, 1}` is at most `1`
+(`pr_le_one`) and finite (`pr_ne_top`), the index set of the setting is countable
+(`BernoulliSetting.countable`), and three facts about a countable sum of natural numbers taken in
+`ℕ∞`: its cast to `ℝ≥0∞` (`toENNReal_tsum`), its value through `ENat.toNat` as a real number
+(`toNat_tsum_natCast`), and its measurability as a function of the sample point
+(`measurable_tsum_natCast`).
 
 ## References
 
@@ -66,3 +77,92 @@ noncomputable def b₂ (P : Measure Ω) (X : I → Ω → ℕ) (B : I → Set I)
   ∑' a, ∑' b : (B a \ {a} : Set I), ∫⁻ ω, (X a ω * X b ω : ℝ≥0∞) ∂P
 
 end WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWanted
+
+namespace ProbabilityTheory.ChenStein
+
+open MeasureTheory
+open scoped ENNReal
+
+section Setting
+
+variable {Ω I : Type*} [MeasurableSpace Ω]
+
+/-- **Means of variables with values in $\{0, 1\}$ are at most one.** Let $P$ be a measure with
+total mass $0$ or $1$, and let $X_\alpha$, $\alpha \in I$, be functions on $\Omega$ with values in
+the natural numbers such that $X_\alpha(\omega) \le 1$ for every $\alpha$ and every $\omega$. Then
+every mean $p_\alpha = \int X_\alpha \, dP$, a lower Lebesgue integral with values in
+$[0, \infty]$, satisfies $p_\alpha \le 1$. No measurability of the $X_\alpha$ is assumed. -/
+theorem pr_le_one {P : Measure Ω} [IsZeroOrProbabilityMeasure P] {X : I → Ω → ℕ}
+    (hle : ∀ a ω, X a ω ≤ 1) (a : I) : pr P X a ≤ 1 :=
+  calc pr P X a = ∫⁻ ω, (X a ω : ℝ≥0∞) ∂P := rfl
+    _ ≤ ∫⁻ _, 1 ∂P := lintegral_mono fun ω => by exact_mod_cast hle a ω
+    _ = P Set.univ := by simp
+    _ ≤ 1 := prob_le_one
+
+/-- **Means of variables with values in $\{0, 1\}$ are finite.** Let $P$ be a finite measure, and
+let $X_\alpha$, $\alpha \in I$, be functions on $\Omega$ with values in the natural numbers such
+that $X_\alpha(\omega) \le 1$ for every $\alpha$ and every $\omega$. Then every mean
+$p_\alpha = \int X_\alpha \, dP$, a lower Lebesgue integral with values in $[0, \infty]$, is finite:
+$p_\alpha \ne \infty$. No measurability of the $X_\alpha$ is assumed. -/
+theorem pr_ne_top {P : Measure Ω} [IsFiniteMeasure P] {X : I → Ω → ℕ}
+    (hle : ∀ a ω, X a ω ≤ 1) (a : I) : pr P X a ≠ ∞ :=
+  ne_top_of_le_ne_top (measure_ne_top P Set.univ) <|
+    calc pr P X a = ∫⁻ ω, (X a ω : ℝ≥0∞) ∂P := rfl
+      _ ≤ ∫⁻ _, 1 ∂P := lintegral_mono fun ω => by exact_mod_cast hle a ω
+      _ = P Set.univ := by simp
+
+/-- **The index set of the dependent Bernoulli setting is countable.** Let $P$ be a measure on
+$\Omega$, let $X_\alpha$, $\alpha \in I$, be functions on $\Omega$ with values in the natural
+numbers, and let $B_\alpha \subseteq I$ for every $\alpha \in I$. Suppose that they form the
+dependent Bernoulli setting: $I$ is nonempty, every $X_\alpha$ is measurable with values in
+$\{0, 1\}$, every mean $p_\alpha = \int X_\alpha \, dP$ (a lower Lebesgue integral) is positive,
+$\sum_{\alpha \in I} p_\alpha < \infty$, and $\alpha \in B_\alpha$ for every $\alpha$. Then $I$ is
+countable. -/
+theorem BernoulliSetting.countable {P : Measure Ω} {X : I → Ω → ℕ} {B : I → Set I}
+    (hX : BernoulliSetting P X B) : Countable I :=
+  Set.countable_univ_iff.mp
+    ((Summable.countable_support_ennreal hX.sum_ne_top).mono fun a _ => (hX.pos a).ne')
+
+end Setting
+
+section ENatSums
+
+/-- **Sums of extended natural numbers keep their value in $[0, \infty]$.** For any family
+$(n_i)_{i \in \iota}$ of elements of $\mathbb{N} \cup \{\infty\}$, the sum $\sum_i n_i$ taken in
+$\mathbb{N} \cup \{\infty\}$ and then read in $[0, \infty]$ equals the sum, taken in
+$[0, \infty]$, of the numbers $n_i$ read in $[0, \infty]$. -/
+theorem toENNReal_tsum {ι : Type*} (f : ι → ℕ∞) :
+    ((∑' i, f i : ℕ∞) : ℝ≥0∞) = ∑' i, (f i : ℝ≥0∞) :=
+  CompleteLattice.summable.map_tsum ENat.toENNRealRingHom ENat.continuous_toENNReal
+
+/-- **The finite part of a sum of natural numbers, as a real number.** For a family
+$(n_i)_{i \in \iota}$ of natural numbers, let $N = \sum_i n_i$, taken in
+$\mathbb{N} \cup \{\infty\}$, and let $N'$ be $N$ when $N$ is finite and $0$ when $N = \infty$. Then
+$N'$, as a real number, equals $\sum_i n_i$ taken in $\mathbb{R}$, where a family that is not
+summable in $\mathbb{R}$ has sum $0$. In particular both sides are $0$ when infinitely many $n_i$
+are nonzero. -/
+theorem toNat_tsum_natCast {ι : Type*} (n : ι → ℕ) :
+    (((∑' i, (n i : ℕ∞)).toNat : ℕ) : ℝ) = ∑' i, (n i : ℝ) := by
+  have h1 : ∑' i, (n i : ℝ) = (∑' i, (n i : ℝ≥0∞)).toReal := by
+    rw [ENNReal.tsum_toReal_eq fun i => ENNReal.natCast_ne_top _]
+    simp
+  have h2 : ∑' i, (n i : ℝ≥0∞) = ((∑' i, (n i : ℕ∞) : ℕ∞) : ℝ≥0∞) := by
+    rw [toENNReal_tsum]; simp
+  rw [h1, h2]
+  cases (∑' i, (n i : ℕ∞)) using ENat.recTopCoe <;> simp
+
+/-- **A countable sum of measurable functions with values in the natural numbers is
+measurable.** Let $\iota$ be countable and let $f_i$, $i \in \iota$, be measurable functions on
+$\Omega$ with values in the natural numbers (every subset of which is measurable). Then the
+function $\omega \mapsto \sum_i f_i(\omega)$, with values in $\mathbb{N} \cup \{\infty\}$ (every
+subset of which is measurable), is measurable. -/
+theorem measurable_tsum_natCast {Ω ι : Type*} [MeasurableSpace Ω] [Countable ι]
+    {f : ι → Ω → ℕ} (hf : ∀ i, Measurable (f i)) :
+    Measurable fun ω => ∑' i, (f i ω : ℕ∞) := by
+  have : PolishSpace ℕ∞ := ENat.isClosedEmbedding_toENNReal.polishSpace
+  have : BorelSpace ℕ∞ := ⟨borel_eq_top_of_countable.symm⟩
+  exact Measurable.tsum fun i => (measurable_of_countable (fun n : ℕ => (n : ℕ∞))).comp (hf i)
+
+end ENatSums
+
+end ProbabilityTheory.ChenStein

@@ -30,10 +30,11 @@ coordinates outside `J` to `0` in the indicator of `A` moves its integral under 
 most `∑_{α ∉ J} p_α`. The coordinates in `J` are then resampled one at a time
 (`MeasureTheory.lmarginal`); once all of them are, the integral is the one under the product of
 the Poisson laws (`MeasureTheory.lintegral_infinitePi_of_piFinset`). For a function `h` with
-values in `[0, 1]`, write `h_j` for `h` with the coordinate `α` set to `j`. Resampling the
-coordinate `α` changes the mean of `h` by at most `p_α²`, which bounds the gap between the means
-of a function with values in `[0, 1]` under the Poisson and the Bernoulli laws of mean `p_α`, plus
-`|E[(p_α - X_α)(h_1 - h_0)]|`. Setting the coordinates in `B_α \ {α}` to `0` in `h_1 - h_0` makes
+values in `[0, 1]`, write `h_j` for `h` with the coordinate `α` set to `j`. When the coordinate
+`α` is resampled, the mean of `h` moves by at most the sum of two terms:
+`|E[(p_α - X_α)(h_1 - h_0)]|`, and `p_α²`, which bounds how much the means of a function with
+values in `[0, 1]` under the Poisson law and under the Bernoulli law of mean `p_α` can differ.
+Setting the coordinates in `B_α \ {α}` to `0` in `h_1 - h_0` makes
 it measurable for `σ(X_β : β ∉ B_α)`, at a cost of at most
 `2 ∑_{β ∈ B_α \ {α}} (E(X_α X_β) + p_α p_β)`, and leaves at most
 `E |E(X_α - p_α | σ(X_β : β ∉ B_α))|`. Summing over `α ∈ J` and letting `J` grow gives
@@ -51,8 +52,8 @@ this into the bound on `MeasureTheory.tvDist`.
 The source deduces Theorem 2 from its bound for finitely many block sums, which it proves with a
 Stein operator for each coordinate (Section 6); the argument here is a different, direct one.
 The dependent Bernoulli setting provides no `Countable I` instance: the proof of
-`tvDist_process_le` obtains one from the positive means with finite sum, as
-`ProbabilityTheory.ChenStein.b₃'_le_b₃` does.
+`tvDist_process_le` obtains one from the positive means with finite sum
+(`ProbabilityTheory.ChenStein.BernoulliSetting.countable`).
 
 ## References
 
@@ -107,12 +108,12 @@ private theorem abs_integral_poissonMeasure_sub_le (r : ℝ≥0) (h : ℕ → �
   constructor <;> nlinarith
 
 /-- **One resampling step, abstract form.** Let `ξ` be measurable with values in `{0, 1}`,
-`0 ≤ r ≤ 1`, `h` jointly measurable with values in `[0, 1]`, `m ≤ mΩ` a sub-σ-algebra and `d` an
+`r ≥ 0`, `h` jointly measurable with values in `[0, 1]`, `m ≤ mΩ` a sub-σ-algebra and `d` an
 `m`-measurable function with `|d| ≤ 1`. Replacing `h ω (ξ ω)` by its mean `∫ h ω dPo(r)` changes
 the expectation by at most `r² + E |E(ξ - r | m)| + E [|ξ - r| |h ω 0 - h ω 1 - d ω|]`. -/
 private theorem eNorm_resample_sub_le_aux {Ω : Type*} {m mΩ : MeasurableSpace Ω}
     (P : Measure Ω) [IsProbabilityMeasure P] (hm : m ≤ mΩ) (ξ : Ω → ℕ) (hξ : Measurable ξ)
-    (hξ1 : ∀ ω, ξ ω ≤ 1) (r : ℝ≥0) (hr1 : (r : ℝ) ≤ 1) (h : Ω → ℕ → ℝ)
+    (hξ1 : ∀ ω, ξ ω ≤ 1) (r : ℝ≥0) (h : Ω → ℕ → ℝ)
     (hh : Measurable (Function.uncurry h)) (hh0 : ∀ ω j, 0 ≤ h ω j) (hh1 : ∀ ω j, h ω j ≤ 1)
     (d : Ω → ℝ) (hd : StronglyMeasurable[m] d) (hd1 : ∀ ω, |d ω| ≤ 1) :
     ‖∫ ω, (∫ j, h ω j ∂poissonMeasure r) ∂P - ∫ ω, h ω (ξ ω) ∂P‖ₑ ≤
@@ -129,16 +130,16 @@ private theorem eNorm_resample_sub_le_aux {Ω : Type*} {m mΩ : MeasurableSpace 
   have hhξ : Measurable fun ω => h ω (ξ ω) := hh.comp (measurable_id.prodMk hξ)
   have hξr : Measurable fun ω => (ξ ω : ℝ) - r :=
     ((measurable_from_nat (f := fun n : ℕ => (n : ℝ))).comp hξ).sub_const _
-  have hξr1 : ∀ ω, |(ξ ω : ℝ) - r| ≤ 1 := fun ω => by
+  have hξr1 : ∀ ω, |(ξ ω : ℝ) - r| ≤ 1 + r := fun ω => by
     have h01 : (ξ ω : ℝ) ≤ 1 := by exact_mod_cast hξ1 ω
     have h00 : (0 : ℝ) ≤ ξ ω := Nat.cast_nonneg _
     rw [abs_le]
     constructor <;> linarith
   have hdm : Measurable d := hd.measurable.mono hm le_rfl
   have hint_f0 : Integrable (fun ω => (ξ ω : ℝ) - r) P :=
-    Integrable.of_bound hξr.aestronglyMeasurable 1 (ae_of_all _ fun ω => hξr1 ω)
+    Integrable.of_bound hξr.aestronglyMeasurable (1 + r) (ae_of_all _ fun ω => hξr1 ω)
   have hint_f0d : Integrable (fun ω => ((ξ ω : ℝ) - r) * d ω) P :=
-    Integrable.of_bound (hξr.mul hdm).aestronglyMeasurable 1 (ae_of_all _ fun ω => by
+    Integrable.of_bound (hξr.mul hdm).aestronglyMeasurable (1 + r) (ae_of_all _ fun ω => by
       rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
       nlinarith [hξr1 ω, hd1 ω, abs_nonneg ((ξ ω : ℝ) - r), abs_nonneg (d ω)])
   have hint_RG : Integrable (fun ω => ∫ j, h ω j ∂poissonMeasure r) P :=
@@ -205,13 +206,6 @@ private theorem eNorm_resample_sub_le_aux {Ω : Type*} {m mΩ : MeasurableSpace 
         ∫⁻ ω, ‖P[fun ω => (ξ ω : ℝ) - r | m] ω‖ₑ ∂P := add_le_add hrest hcond
     _ = _ := by ring
 
-private theorem pr_le_one {Ω I : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (X : I → Ω → ℕ) (hle : ∀ a ω, X a ω ≤ 1) (a : I) :
-    pr P X a ≤ 1 :=
-  calc pr P X a = ∫⁻ ω, (X a ω : ℝ≥0∞) ∂P := rfl
-    _ ≤ ∫⁻ _, 1 ∂P := lintegral_mono fun ω => by exact_mod_cast hle a ω
-    _ = 1 := by simp
-
 private theorem tsum_subtype_eq_add_tsum_diff {I : Type*} (s : Set I) {k : I} (hk : k ∈ s)
     (f : I → ℝ≥0∞) : ∑' b : s, f b = f k + ∑' b : (s \ {k} : Set I), f b := by
   have h := tsum_insert (f := f) (s := s \ {k}) (i := k) (by simp)
@@ -230,12 +224,9 @@ private theorem eNorm_resample_sub_le {Ω I : Type*} [MeasurableSpace Ω] [Count
         2 * ∑' b : (B k \ {k} : Set I), ∫⁻ ω, (X k ω * X b ω : ℝ≥0∞) ∂P +
         2 * ∑' b : B k, pr P X k * pr P X b := by
   classical
-  have hpr1 : pr P X k ≤ 1 := pr_le_one P X hle k
-  have hprt : pr P X k ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top hpr1
+  have hprt : pr P X k ≠ ⊤ := pr_ne_top hle k
   have hr : ((pr P X k).toNNReal : ℝ) = (pr P X k).toReal := ENNReal.coe_toNNReal_eq_toReal _
   have hp0 : (0 : ℝ) ≤ (pr P X k).toReal := ENNReal.toReal_nonneg
-  have hr1 : ((pr P X k).toNNReal : ℝ) ≤ 1 := by
-    rw [hr]; exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using hpr1)
   have hm : outsideSigma X B k ≤ ‹MeasurableSpace Ω› :=
     iSup₂_le fun b _ => (hmeas b).comap_le
   have hx : Measurable fun ω (a : I) => X a ω := Measurable.of_eval hmeas
@@ -254,7 +245,7 @@ private theorem eNorm_resample_sub_le {Ω I : Type*} [MeasurableSpace Ω] [Count
     ((hG.comp (measurable_update_left.comp hy)).sub
       (hG.comp (measurable_update_left.comp hy))).stronglyMeasurable
   have key := eNorm_resample_sub_le_aux P hm (X k) (hmeas k) (hle k)
-    (pr P X k).toNNReal hr1 (fun ω j => G (Function.update (fun a => X a ω) k j)) huncurry
+    (pr P X k).toNNReal (fun ω j => G (Function.update (fun a => X a ω) k j)) huncurry
     (fun ω j => hG0 _) (fun ω j => hG1 _) _ hd (fun ω => by
       rw [abs_le]
       constructor <;>
@@ -371,10 +362,10 @@ private theorem tsum_stepCost {Ω I : Type*} [MeasurableSpace Ω] (P : Measure �
     ∑' k, stepCost P X B k = b₃ P X B + 2 * b₂ P X B + 2 * b₁ P X B := by
   simp only [stepCost, b₁, b₂, b₃, tsum_add, ENNReal.tsum_mul_left]
 
-private theorem ofReal_le_ofReal_add_eNorm_sub {a b : ℝ} (hb : 0 ≤ b) :
+private theorem ofReal_le_ofReal_add_eNorm_sub (a b : ℝ) :
     ENNReal.ofReal a ≤ ENNReal.ofReal b + ‖a - b‖ₑ := by
-  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_add hb (abs_nonneg _)]
-  exact ENNReal.ofReal_le_ofReal (by linarith [le_abs_self (a - b)])
+  rw [Real.eNorm_eq_ofReal_abs]
+  exact (ENNReal.ofReal_le_ofReal (by linarith [le_abs_self (a - b)])).trans ENNReal.ofReal_add_le
 
 /-- One resampling step for a function with values in `[0, 1]`, as two inequalities in
 `ℝ≥0∞`. -/
@@ -422,13 +413,9 @@ private theorem lintegral_resample_le {Ω I : Type*} [MeasurableSpace Ω] [Count
       (ae_of_all _ fun ω => (hF1 ω).trans_lt ENNReal.one_lt_top), ENNReal.ofReal_toReal]
     exact ne_top_of_le_ne_top ENNReal.one_ne_top ((lintegral_mono hF1).trans (by simp))
   rw [e0, e1]
-  have hnn0 : 0 ≤ ∫ ω, (g (fun a => X a ω)).toReal ∂P := integral_nonneg fun ω => hG0 _
-  have hnn1 : 0 ≤ ∫ ω, (∫ j, (g (Function.update (fun a => X a ω) k j)).toReal
-      ∂poissonMeasure (pr P X k).toNNReal) ∂P :=
-    integral_nonneg fun ω => integral_nonneg fun j => hG0 _
   constructor
-  · exact (ofReal_le_ofReal_add_eNorm_sub hnn0).trans (add_le_add le_rfl key)
-  · refine (ofReal_le_ofReal_add_eNorm_sub hnn1).trans (add_le_add le_rfl ?_)
+  · exact (ofReal_le_ofReal_add_eNorm_sub _ _).trans (add_le_add le_rfl key)
+  · refine (ofReal_le_ofReal_add_eNorm_sub _ _).trans (add_le_add le_rfl ?_)
     rw [← eNorm_neg, neg_sub]
     exact key
 
@@ -543,10 +530,11 @@ private theorem map_ne_zero_le {Ω I : Type*} [MeasurableSpace Ω] (P : Measure 
           exact_mod_cast Nat.one_le_iff_ne_zero.2 h
 
 private theorem infinitePi_ne_zero_le {Ω I : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (X : I → Ω → ℕ) (hle : ∀ a ω, X a ω ≤ 1) (a : I) :
+    (X : I → Ω → ℕ) (a : I) :
     (Measure.infinitePi fun a => poissonMeasure (pr P X a).toNNReal) {w | w a ≠ 0} ≤
       pr P X a := by
-  have hprt : pr P X a ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top (pr_le_one P X hle a)
+  rcases eq_or_ne (pr P X a) ⊤ with hprt | hprt
+  · rw [hprt]; exact le_top
   have hset : {w : I → ℕ | w a ≠ 0} = (fun w => w a) ⁻¹' {0}ᶜ := rfl
   rw [hset, ← Measure.map_apply (measurable_pi_apply a) (measurableSet_singleton 0).compl,
     Measure.infinitePi_map_eval, prob_compl_eq_one_sub (measurableSet_singleton 0),
@@ -608,7 +596,7 @@ public theorem tvDist_process_le_of_countable [Countable I] (P : Measure Ω)
     have hTQ : ∑' a : {a // a ∉ J},
         (Measure.infinitePi fun a => poissonMeasure (pr P X a).toNNReal) {w | w a ≠ 0} ≤
         ∑' a : {a // a ∉ J}, pr P X a :=
-      tsum_le_tsum fun a => infinitePi_ne_zero_le P X hle a
+      tsum_le_tsum fun a => infinitePi_ne_zero_le P X a
     obtain ⟨ht1, ht2⟩ := lintegral_lmarginal_le P X B hmeas hle hmem _ hFm' hF1 J
     have hmarg : ∀ z, (∫⋯∫⁻_J, (fun z => A.indicator (1 : (I → ℕ) → ℝ≥0∞) (trunc J z))
         ∂fun a => poissonMeasure (pr P X a).toNNReal) z =
@@ -673,10 +661,7 @@ public theorem tvDist_process_le (P : Measure Ω) [IsProbabilityMeasure P]
     ENNReal.ofReal (tvDist (P.map fun ω a => X a ω)
         (Measure.infinitePi fun a => poissonMeasure (pr P X a).toNNReal)) ≤
       2 * (2 * b₁ P X B + 2 * b₂ P X B + b₃ P X B) := by
-  -- Positive means with a finite sum have countable support, which here is all of `I`.
-  have hsupport : (Function.support (pr P X)).Countable :=
-    Summable.countable_support_ennreal hX.sum_ne_top
-  have : Countable I := Set.countable_univ_iff.mp (hsupport.mono fun a _ => (hX.pos a).ne')
+  have : Countable I := hX.countable
   exact tvDist_process_le_of_countable P X B hX.measurable hX.le_one hX.sum_ne_top hX.mem
 
 end Main
