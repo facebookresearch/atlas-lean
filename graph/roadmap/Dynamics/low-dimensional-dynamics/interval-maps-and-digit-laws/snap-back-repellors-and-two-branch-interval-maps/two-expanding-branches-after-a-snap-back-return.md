@@ -24,7 +24,27 @@ Both branches are for the same iterate $f^n$.
 
 ## Expansion
 
-Attach the localization of the nontrivial return by a backward iterate under $g$, and the interval refinements and derivative bounds for a single common iterate in the proof of Theorem 11.24 (§11.7, p. 314).
+- Prove that the nontrivial nondegenerate snap-back return can be localized in a neighborhood $W\subseteq U$ of $p$ by backward iteration under the [contracting local inverse](contracting-local-inverse-at-a-repellor.md) $g$ (not covered in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Define a uniform local expansion constant $\alpha>1$ by the condition $|f'(x)|\ge\alpha$ for every $x\in W$ (not covered in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that for a localized nondegenerate return point $q\in W$ and a positive return time $l$ with $f^l(q)=p$, there are a compact interval $J\subseteq W$ containing $q$ and a number $\varepsilon>0$ such that $|(f^l)'(x)|\ge\varepsilon$ for every $x\in J$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $J$ can be shrunk while retaining these conditions so that $f^l(J)\cap J=\varnothing$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that a positive integer $m$ can be chosen with $g^m(J)\subseteq f^l(J)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $m$ can be chosen to satisfy also $\alpha^m\varepsilon>1$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that a compact interval $K\subseteq J$ can be chosen with $g^m(J)\subseteq f^l(K)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $K$ can be chosen to satisfy also $f^l(K)\subseteq g^m(W)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $g^m(K)\subseteq f^l(K)$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that for the positive integer $n=m+l$ one has $f^n(K)\subseteq W$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $K\subseteq f^n(K)$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $|(f^n)'(x)|\ge\varepsilon\alpha^m>1$ for every $x\in K$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Define $I_1=K$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that the interval $I_0=g^l(f^l(K))$ is disjoint from $K$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $I_0\subseteq f^l(K)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $I_0\subseteq f^n(K)$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $p\in I_0$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $I_0\subseteq f^n(I_0)$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $K\subseteq f^n(I_0)$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $I_0\subseteq g^n(W)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $|(f^n)'(x)|\ge\alpha^n>1$ for every $x\in I_0$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 
 ## Sources
 
