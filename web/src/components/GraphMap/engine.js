@@ -40,7 +40,7 @@ import { movedTo } from './moved';
 // Returns the map's controls for the page (see the end of this function).
 export default function createGraphMap(host, options) {
   var history = options.history, location = options.location, typesetter = options.typeset || null;
-  var rootTitle = options.rootTitle || null, display = Object.assign({bands: false, edges: false}, options.display);
+  var rootTitle = options.rootTitle || null, display = Object.assign({bands: false, edges: false, syllabus: false}, options.display);
   // The stage's edges the page covers (its bar, open panels and sheets), in px, read at each fit: every fit and zoom
   // step frames what stays visible, as in the prototype.
   var insetOf = typeof options.inset === "function" ? options.inset : function () { return options.inset; };
@@ -228,8 +228,9 @@ export default function createGraphMap(host, options) {
   function packChildren(record) {
     if (record && record.data) linksFromOwn(record);
     if (!record || !record.box || !record.data) return;
-    var boxes = L.packPart(record.data, record.box, stageSize);
+    var boxes = L.packPart(record.data, record.box, stageSize, Boolean(display.syllabus));
     record.kids.forEach(function (id) { part(id).box = boxes[id] || null; });
+    record.routes = boxes.$routes; record.routeZoom = boxes.$routeZoom;
     record.ownBox = boxes[record.id + "#results"] || null;
     var widths = record.kids.map(function (id) { return part(id).box ? part(id).box.w : 0; }).sort(function (a, b) { return a - b; });
     record.kidW = widths.length ? widths[widths.length >> 1] : null;
@@ -333,8 +334,9 @@ export default function createGraphMap(host, options) {
   var canvas = svg("svg", {role: "application", "aria-label": "Map of the whole graph. Drag, scroll or use the arrow keys to move; Control or Command with scroll, or plus and minus, to zoom."});
   canvas.setAttribute("tabindex", "0");
   var defs = svg("defs");
-  // Markers do not inherit the colour of the line that uses them, so a highlighted route has its own.
-  defs.innerHTML = ["pm-arrow", "pm-arrow-on"].map(function (id) {
+  // Markers do not inherit the colour of the line that uses them, so a highlighted route has its own, as does a faint
+  // one.
+  defs.innerHTML = ["pm-arrow", "pm-arrow-on", "pm-arrow-faint"].map(function (id) {
     return '<marker id="' + id + '" class="' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z"/></marker>';
   }).join("") + '<marker id="pm-arrow-link" class="pm-arrow-on" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.6" markerHeight="3.6" markerUnits="strokeWidth" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 z"/></marker>';
   // Labels draw last. A picked part's arrows to its neighbours cross other boxes, so they draw above everything but
@@ -582,7 +584,7 @@ export default function createGraphMap(host, options) {
     if (state.local) { drawLocal(); sweep(); return; }
     deepestAtCenter = part(ROOT);
     var onPath = state.selected && model.results.get(state.selected) ? new Set(chainOf(model.results.get(state.selected).home)) : null;
-    var labelBoxes = {}, closed = {}, communities = [], drawn = new Set(), tiles = [];
+    var labelBoxes = {}, closed = {}, communities = [], layered = [], drawn = new Set(), tiles = [];
     // start: the opened part's opening (above); keeps: whether the opened part keeps the view; inside: whether the part
     // visited lies inside it.
     var start = openedAt && openedAt.id === state.opened ? openedAt : null, keeps = false;
@@ -602,6 +604,7 @@ export default function createGraphMap(host, options) {
         if (!open) closed[record.id] = true;
       }
       if (!open) return;
+      if (record.routes && record.routes.length) layered.push(record);
       record.kids.forEach(function (id) { visit(part(id), inside || opened); });
       var ownTile = drawOwnBox(record);
       if (ownTile) tiles.push(ownTile);
@@ -616,8 +619,9 @@ export default function createGraphMap(host, options) {
     // Titles keep below the pinned title, in the room the layout module leaves for it.
     var pinnedPart = pinned(), slots = L.placeLabels(labelBoxes, cornerCamera(),
       pinnedPart ? {w: size.w, h: size.h, top: L.constants.TITLE_ROOM, pinned: pinnedPart.id} : size, closed);
+    var arrowed = drawLinks(tiles);
+    layered.forEach(function (record) { drawPartRoutes(record, arrowed); });
     communities.forEach(function (record) { if (drawCommunity(record)) drawn.add(record.id + "#results"); });
-    drawLinks(tiles);
     drawLabels(slots);
     drawPin(pinnedPart);
     drawHoverLines();
@@ -685,8 +689,8 @@ export default function createGraphMap(host, options) {
       node.setAttribute("d", bandPath(b, band[1], r));
     });
   }
-  // The top `height` px of a box drawn by placeRect with corner radius `r`: the same circular corners, cut level where a
-  // band is shallower than the corner.
+  // The top `height` px of a box drawn by placeRect with corner radius `r`, as a plain band clipped to the box's rounded
+  // outline: its top and ends follow the box's corner arcs, its bottom is one straight line across the box.
   function bandPath(b, height, r) {
     var x0 = cx(b.x), x1 = cx(b.x + b.w), y0 = cy(b.y), yb = cy(b.y + b.h), y1 = Math.min(yb, cy(b.y + height));
     if (x1 - x0 < 1 || y1 - y0 < 0.5) return "M0,0";
@@ -750,8 +754,8 @@ export default function createGraphMap(host, options) {
     return titleOf(route.to) + " uses " + titleOf(route.from) + ": " + num(main) + (main === 1 ? " link" : " links") +
       (route.both ? "; " + titleOf(route.from) + " uses " + titleOf(route.to) + ": " + num(back) + (back === 1 ? " link" : " links") : "");
   }
-  // The arrows of the picked part, or of the part a second click opened, the only links the map draws between parts,
-  // so the overview stays quiet until a reader asks: straight to each neighbour the map has a box for, in from what it
+  // The arrows of the picked part, or of the part a second click opened, to the parts its reading pane lists, beside
+  // the few links drawn at rest (drawPartRoutes): straight to each neighbour the map has a box for, in from what it
   // builds on, out to what uses it, thicker for more results: 1.5 + 3 * sqrt(count / most) px, the most-linked 4.5 px.
   // Dots flow along each from what is used to what uses it.
   // A pair linked both ways gets two arrows, kept apart. A part inside a closed tile shows only as that tile, on the
@@ -763,7 +767,7 @@ export default function createGraphMap(host, options) {
   // left off the stage, which an arrow between neighbours keeps out of (bow).
   function drawLinks(tiles) {
     var source = linkSource();
-    if (!source) return;
+    if (!source) return new Set();
     var ends = new Map(), most = 1;
     source.rows.forEach(function (row) {
       var tile = tileFor(row.part);
@@ -784,6 +788,7 @@ export default function createGraphMap(host, options) {
       setText(path.firstChild || path.appendChild(svg("title")),
         end.role === "uses" ? source.title + " uses " + count + " in " + name : count + " in " + name + (end.count === 1 ? " uses " : " use ") + source.title);
     });
+    return new Set(ends.keys());
   }
   // The part a part (or a part some of whose chain is not loaded yet) shows as: its first closed ancestor, or itself.
   function shownAs(id) {
@@ -1022,6 +1027,33 @@ export default function createGraphMap(host, options) {
       });
     return shown > 0;
   }
+  // The links an open part's children show at rest, the few the layout keeps of the many between them (partDag), each
+  // from a child to what uses it, as wide as the layout spaced it for (clearRoutes). Their strokes keep those widths in
+  // pixels as the camera pulls back and their lanes close up, so they show only once the camera is close enough that no
+  // two of them run together (routeZoom), as it always is at the part's fit. Where the part a reader picks, or opens
+  // with a second click, draws an arrow for one of its links (drawLinks, `arrowed`), that link goes here. A pick turns
+  // the other parts' links faint behind, drawn in a pale colour rather than translucent, since the paths of a trunk
+  // share pixels and would add up; an opened part's links between its children stay as they are. A selected result
+  // shows its own links, so none show here. partDag keeps one side of a pair linked both ways, so each has one head.
+  // They come with Display › Syllabus (PR #38242, ported here), which Edges off does not hide (map.css), and carry no
+  // flowing dots: those stay on the picked part's arrows.
+  function drawPartRoutes(record, arrowed) {
+    // The slack keeps them at the part's fit, where opening it lands, whatever the rounding.
+    if (state.selected || camera.k * (1 + 1e-9) < record.routeZoom) return;
+    var picked = state.picked, own = picked || (state.opened && viewPart() === part(state.opened) ? state.opened : null);
+    function titleOf(id) { var p = part(id); return plain(p ? p.summary.title : id); }
+    record.routes.forEach(function (route) {
+      var mine = route.from === own ? "used-by:" + route.to : route.to === own ? "uses:" + route.from : null;
+      // With Edges off the picked part draws no arrow, so its routes stay.
+      if (!route.points || mine && display.edges && arrowed.has(mine) || !routeVisible(route.points)) return;
+      var faint = picked && !mine;
+      var path = keep(cardRouteLayer, "proute:" + route.from + ">" + route.to, "path", {
+        d: routePath(route.points, route.radius),
+        class: "pm-route pm-part-route" + (route.kind === "proof" ? " pm-proof" : "") + (faint ? " pm-dimmed" : ""),
+        "stroke-width": route.width.toFixed(2), "marker-end": faint ? "url(#pm-arrow-faint)" : arrow(false)});
+      setText(path.firstChild || path.appendChild(svg("title")), linkWords(route, titleOf));
+    });
+  }
   // A card's text, in pixels: padding, the title's lines 17 apart from a baseline 13 below the padding, and a status
   // line 18 below the last when there is one.
   function cardTextHeight(lines, meta) { return CARD_TOP + CARD_PAD + 13 + 17 * (lines - 1) + 4 + (meta ? 18 : 0); }
@@ -1093,7 +1125,9 @@ export default function createGraphMap(host, options) {
       if (slot.overlay) {
         var b = screenBox(own ? record.ownBox : record.box), backdrop = keep(backdropLayer, "lb:" + slot.id, "rect", {
           class: "pm-backdrop pm-backdrop-" + (own ? "open" : isOpen(record, b) ? "open" : tileKind(record.summary.status)) + cls, rx: 6});
-        placeRect(backdrop, {x: b.x + 1, y: slot.y + 1, w: b.w - 2, h: slot.band});
+        // With the progress tint, the backdrop starts under the box's strip, so the strip stays a whole band.
+        var top = slot.y + 1, under = display.bands ? b.y + Math.min(4, b.h / 4) : top;
+        placeRect(backdrop, {x: b.x + 1, y: Math.max(top, under), w: b.w - 2, h: Math.max(1, slot.band - Math.max(0, under - top))});
       }
       var tex = !own && hasMath(record.summary.title);
       if (slot.compact) {
@@ -2332,8 +2366,11 @@ export default function createGraphMap(host, options) {
     search: searchMap,
     clearSearch: clearSearch,
     setDisplay: function (next) {
+      var repack = "syllabus" in next && Boolean(next.syllabus) !== Boolean(display.syllabus);
       display = Object.assign({}, display, next);
       applyDisplay();
+      // Syllabus lays the open parts' children out again (layers or strips), where the camera is.
+      if (repack && stageSize && part(ROOT) && part(ROOT).box) packRoot();
       schedule();
     },
     focus: function () { canvas.focus({preventScroll: true}); },

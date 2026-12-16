@@ -135,8 +135,8 @@ theorem dense_nonUnitalSubalgebra_real_of_separates [CompactSpace X]
   exact dense_nonUnitalStarSubalgebra_of_separates B hs hn
 
 /-- **Common zeros obstruct density.** Suppose every function in a family $A\subseteq C(X,K)$
-vanishes at one point $x$ of a topological space $X$, with $K$ the real or complex scalar field.
-Then $A$ is not dense in the compact-open topology on $C(X,K)$.
+vanishes at one point $x$ of a topological space $X$, where $K$ is a real- or complex-like normed
+field. Then $A$ is not dense in the compact-open topology on $C(X,K)$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
 Example 11.7.10, p. 184, uses the common zero at $0$ of real polynomials with zero constant

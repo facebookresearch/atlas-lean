@@ -24,7 +24,8 @@ thin product $\sum_{i \le k} u_i v_i^{\mathsf{T}}$. When $r = k$ the thin produc
 every choice of decomposition. When $r < k$ it does not: it is semi-orthogonal, $P(G)$ is not, and it
 depends on the choice of the $u_i$ and $v_i$ with $\sigma_i = 0$.
 
-Amsel, Persson, Musco and Gower define $\operatorname{polar}(M) = U V^{\mathsf{T}}$ and call it the
+In this comparison, let $M = G$. Amsel, Persson, Musco and Gower define
+$\operatorname{polar}(M) = U V^{\mathsf{T}}$ and call it the
 closest semi-orthogonal matrix to $M$; that description is exact only when $M$ has full rank
 $r = k$. When $r < k$, $P(G)$ is not semi-orthogonal, and the nearest semi-orthogonal matrices,
 treated in this section, are not unique.
