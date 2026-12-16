@@ -73,3 +73,18 @@ example :
     have hz := ((mem_iff_bounded_tests ..).mp hbad).2 g hg ⟨1, hb⟩
     rw [moment crossed g hg, mean] at hz
     norm_num [g, indicator, crossed, finish] at hz
+
+-- The signed `EReal` convention agrees with the ordinary value for the zero cost.
+example (π : Measure (ℝ × ℝ)) : martingaleTransportCost (fun _ => 0) π = 0 := by
+  exact martingaleTransportCost_zero π
+
+-- The sufficient integrability theorem exposes that admissible coupling costs are not `-∞`.
+example {μ ν : Measure ℝ} {c : ℝ × ℝ → ℝ} (hc : IsAdmissibleMartingaleCost μ ν c)
+    {π : Measure (ℝ × ℝ)} (hπ : π ∈ Couplings μ ν) :
+    martingaleTransportCost c π ≠ ⊥ :=
+  martingaleTransportCost_ne_bot hc hπ
+
+-- The canonical conditional distribution witnesses reflexivity of the competitor relation.
+example (α : Measure (ℝ × ℝ)) [IsFiniteMeasure α] (hα : Integrable Prod.snd α) :
+    IsMartingaleCompetitor α α :=
+  isMartingaleCompetitor_refl α hα
