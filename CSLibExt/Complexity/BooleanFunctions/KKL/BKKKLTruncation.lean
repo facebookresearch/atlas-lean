@@ -279,7 +279,7 @@ theorem bkt_master_of_residue {q : ℝ} (H : bkt_lowDegreeMasterResidue q) :
             linarith [hk]
         _ = δ ^ (u / (2 - u)) * (A * T) := by ring
 
-theorem bkt_budget_nonneg {u : ℝ} {δ : ℝ} (hu0 : 0 < u) (_hu1 : u < 1)
+theorem bkt_budget_nonneg {u : ℝ} {δ : ℝ} (hu0 : 0 < u)
     (hδ0 : 0 < δ ^ (u / (2 - u))) :
     ∃ k : ℕ, 0 ≤ δ ^ (u / (2 - u)) - (1 - u) ^ k := by
   have h1u : (1 : ℝ) - u < 1 := by linarith

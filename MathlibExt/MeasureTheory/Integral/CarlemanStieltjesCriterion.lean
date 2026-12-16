@@ -1051,25 +1051,33 @@ private lemma carleman_integrable_pow_of_memLp {ρ : Measure ℝ} [IsFiniteMeasu
   filter_upwards with x
   simp only [id_eq, Real.norm_eq_abs, norm_pow, abs_abs]
 
+/-- For a probability measure `σ` with `σ (Iio 0) = 0` and `|x| ^ k` integrable for all
+`k > 0`, `∫ y ^ n ∂(carlemanSymmetrization σ) = (1 + (-1) ^ n) * ∫ (√x) ^ n ∂σ`. -/
+private lemma carleman_integral_pow_symmetrization
+    (σ : Measure ℝ) [IsProbabilityMeasure σ] (hs : σ (Iio 0) = 0)
+    (hint : ∀ k : ℕ, 0 < k → Integrable (fun x : ℝ => |x| ^ k) σ) (n : ℕ) :
+    ∫ y, y ^ n ∂carlemanSymmetrization σ =
+      (1 + (-1) ^ n) * ∫ x, (Real.sqrt x) ^ n ∂σ := by
+  unfold carlemanSymmetrization
+  rw [integral_add_measure
+    (carleman_integrable_pow_of_memLp _ (carleman_memLp_sqrt_map σ hs hint n))
+    (carleman_integrable_pow_of_memLp _ (carleman_memLp_neg_sqrt_map σ hs hint n))]
+  rw [integral_map Real.continuous_sqrt.measurable.aemeasurable (by fun_prop)]
+  rw [integral_map (φ := fun x : ℝ => -Real.sqrt x)
+    (Real.continuous_sqrt.neg.measurable.aemeasurable) (by fun_prop)]
+  simp only [neg_pow (Real.sqrt _), integral_const_mul]
+  ring
+
 private lemma carleman_integral_pow_symmetrization_even
     (σ : Measure ℝ) [IsProbabilityMeasure σ] (hs : σ (Iio 0) = 0)
     (hint : ∀ k : ℕ, 0 < k → Integrable (fun x : ℝ => |x| ^ k) σ) (k : ℕ) :
     ∫ y, y ^ (2 * k) ∂carlemanSymmetrization σ =
       2 * ProbabilityTheory.moment id k σ := by
-  unfold carlemanSymmetrization
-  rw [integral_add_measure
-    (carleman_integrable_pow_of_memLp _ (carleman_memLp_sqrt_map σ hs hint (2 * k)))
-    (carleman_integrable_pow_of_memLp _ (carleman_memLp_neg_sqrt_map σ hs hint (2 * k)))]
-  rw [integral_map Real.continuous_sqrt.measurable.aemeasurable (by fun_prop)]
-  rw [integral_map (φ := fun x : ℝ => -Real.sqrt x)
-    (Real.continuous_sqrt.neg.measurable.aemeasurable) (by fun_prop)]
+  rw [carleman_integral_pow_symmetrization σ hs hint (2 * k), (even_two_mul k).neg_one_pow]
   have hp : (fun x : ℝ => (Real.sqrt x) ^ (2 * k)) =ᵐ[σ] fun x => x ^ k := by
     filter_upwards [carleman_ae_nonneg hs] with x hx
     rw [pow_mul, Real.sq_sqrt hx]
-  have hn : (fun x : ℝ => (-Real.sqrt x) ^ (2 * k)) =ᵐ[σ] fun x => x ^ k := by
-    filter_upwards [carleman_ae_nonneg hs] with x hx
-    rw [pow_mul, show (-Real.sqrt x) ^ 2 = (Real.sqrt x) ^ 2 by ring, Real.sq_sqrt hx]
-  rw [integral_congr_ae hp, integral_congr_ae hn]
+  rw [integral_congr_ae hp]
   unfold ProbabilityTheory.moment
   simp only [Pi.pow_apply, id_eq]
   ring
@@ -1078,20 +1086,8 @@ private lemma carleman_integral_pow_symmetrization_odd
     (σ : Measure ℝ) [IsProbabilityMeasure σ] (hs : σ (Iio 0) = 0)
     (hint : ∀ k : ℕ, 0 < k → Integrable (fun x : ℝ => |x| ^ k) σ) (k : ℕ) :
     ∫ y, y ^ (2 * k + 1) ∂carlemanSymmetrization σ = 0 := by
-  unfold carlemanSymmetrization
-  rw [integral_add_measure
-    (carleman_integrable_pow_of_memLp _ (carleman_memLp_sqrt_map σ hs hint (2 * k + 1)))
-    (carleman_integrable_pow_of_memLp _
-      (carleman_memLp_neg_sqrt_map σ hs hint (2 * k + 1)))]
-  rw [integral_map Real.continuous_sqrt.measurable.aemeasurable (by fun_prop)]
-  rw [integral_map (φ := fun x : ℝ => -Real.sqrt x)
-    (Real.continuous_sqrt.neg.measurable.aemeasurable) (by fun_prop)]
-  have hneg : (fun x : ℝ => (-Real.sqrt x) ^ (2 * k + 1)) =
-      -(fun x : ℝ => (Real.sqrt x) ^ (2 * k + 1)) := by
-    funext x
-    exact (show Odd (2 * k + 1) from ⟨k, by omega⟩).neg_pow _
-  rw [hneg, integral_neg']
-  ring
+  rw [carleman_integral_pow_symmetrization σ hs hint (2 * k + 1),
+    (odd_two_mul_add_one k).neg_one_pow, add_neg_cancel, zero_mul]
 
 private lemma carleman_integral_abs_pow_symmetrization_even
     (σ : Measure ℝ) [IsProbabilityMeasure σ] (hs : σ (Iio 0) = 0)

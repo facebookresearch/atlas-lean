@@ -285,7 +285,7 @@ private theorem exists_gameteContribution_eq (n : Fin N → ℕ) (hn : ∑ i, n 
 /-! ### Wright–Fisher sampling -/
 
 /-- The expectation under the uniform law on a finite type is the average. -/
-private theorem integral_uniformOn_univ {Ω : Type*} [Fintype Ω] [Nonempty Ω] [MeasurableSpace Ω]
+private theorem integral_uniformOn_univ {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]
     [MeasurableSingletonClass Ω] (g : Ω → ℝ) :
     ∫ x, g x ∂(uniformOn Set.univ) = (∑ x, g x) / Fintype.card Ω := by
   rw [integral_fintype Integrable.of_finite, sum_div]
@@ -313,7 +313,6 @@ private theorem sum_card_offDiag_filter_parent :
 private theorem integral_contributionVariance (hN : 0 < N) :
     ∫ parent, contributionVariance parent ∂(uniformOn (Set.univ : Set (Fin (2 * N) → Fin N))) =
       2 - 2 / N := by
-  have : NeZero N := ⟨hN.ne'⟩
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
   have hV : ∀ parent : Fin (2 * N) → Fin N, contributionVariance parent =
       ((#{p ∈ (univ : Finset (Fin (2 * N))).offDiag | parent p.1 = parent p.2} : ℝ) + 2 * N) /
@@ -343,7 +342,6 @@ private theorem integral_contributionVariance (hN : 0 < N) :
 private theorem integral_sameParentProb (hN : 0 < N) :
     ∫ parent, sameParentProb parent ∂(uniformOn (Set.univ : Set (Fin (2 * N) → Fin N))) =
       1 / N := by
-  have : NeZero N := ⟨hN.ne'⟩
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
   have h2N : (2 * N - 1 : ℝ) ≠ 0 := by
     have : (1 : ℝ) ≤ N := by exact_mod_cast hN

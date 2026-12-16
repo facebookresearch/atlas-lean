@@ -39,7 +39,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
-import MathlibExt.Combinatorics.Enumerative.GaussianBinomial
+import MathlibExt.Combinatorics.Enumerative.QBinomialTheorem
 
 @[expose] public section
 
@@ -207,91 +207,14 @@ open scoped BigOperators
 
 variable {R : Type*} [CommRing R]
 
-private lemma jtpChoose_add (k : ℕ) : (k + 1).choose 2 = k.choose 2 + k := by
-  have h := Nat.choose_succ_succ' k 1
-  have h2 : (1 : ℕ) + 1 = 2 := rfl
-  rw [h2] at h
-  rw [Nat.choose_one_right] at h
-  omega
-
-private lemma jtpChoose_pow (Q : R) (k : ℕ) :
-    Q ^ ((k + 1).choose 2) = Q ^ (k.choose 2) * Q ^ k := by
-  rw [jtpChoose_add k, pow_add]
-
-/-- Termwise identity for Rothe's theorem. -/
-private lemma jtpRothe_term (Q x : R) (M k : ℕ) :
-    gaussBinom Q M (k + 1) * Q ^ ((k + 1).choose 2) * (x * Q) ^ (k + 1) +
-      x * (gaussBinom Q M k * Q ^ (k.choose 2) * (x * Q) ^ k) =
-    gaussBinom Q M k * Q ^ ((k + 1).choose 2) * x ^ (k + 1) +
-      Q ^ (k + 1) * gaussBinom Q M (k + 1) * Q ^ ((k + 1).choose 2) * x ^ (k + 1) := by
-  simp only [jtpChoose_pow Q k, mul_pow, pow_succ]
-  ring
-
 /-- Rothe's finite q-binomial theorem. -/
 private lemma jtpRothe (Q x : R) : ∀ M : ℕ,
     (∏ j ∈ Finset.range M, (1 + x * Q ^ j)) =
     ∑ k ∈ Finset.range (M + 1),
       gaussBinom Q M k * Q ^ (k.choose 2) * x ^ k := by
   intro M
-  induction M generalizing x with
-  | zero =>
-    have hch0 : Nat.choose 0 2 = 0 := by decide
-    simp only [zero_add, Finset.prod_range_zero, Finset.sum_range_one,
-      gaussBinom_zero_right, hch0, pow_zero, mul_one]
-  | succ M IH =>
-    have hprod : (∏ j ∈ Finset.range M, (1 + x * Q ^ (j + 1))) =
-        ∏ j ∈ Finset.range M, (1 + (x * Q) * Q ^ j) := by
-      apply Finset.prod_congr rfl
-      intro j _
-      rw [pow_succ]
-      ring
-    have hch0 : Nat.choose 0 2 = 0 := by decide
-    have hB0 : gaussBinom Q (M + 1) 0 * Q ^ (Nat.choose 0 2) * x ^ 0 = 1 := by
-      simp only [gaussBinom_zero_right, hch0, pow_zero, mul_one]
-    have hA0 : gaussBinom Q M 0 * Q ^ (Nat.choose 0 2) * (x * Q) ^ 0 = 1 := by
-      simp only [gaussBinom_zero_right, hch0, pow_zero, mul_one]
-    have hAtop : gaussBinom Q M (M + 1) * Q ^ ((M + 1).choose 2) * (x * Q) ^ (M + 1) = 0 := by
-      rw [gaussBinom_eq_zero_of_lt Q M (M + 1) (by omega)]
-      simp only [zero_mul]
-    have hBterm : ∀ k : ℕ,
-        gaussBinom Q (M + 1) (k + 1) * Q ^ ((k + 1).choose 2) * x ^ (k + 1) =
-        gaussBinom Q M k * Q ^ ((k + 1).choose 2) * x ^ (k + 1) +
-        Q ^ (k + 1) * gaussBinom Q M (k + 1) * Q ^ ((k + 1).choose 2) * x ^ (k + 1) := by
-      intro k
-      rw [gaussBinom_succ_succ]
-      ring
-    have hRHS : (∑ k ∈ Finset.range (M + 1 + 1),
-          gaussBinom Q (M + 1) k * Q ^ (k.choose 2) * x ^ k) =
-        (∑ k ∈ Finset.range (M + 1),
-          gaussBinom Q (M + 1) (k + 1) * Q ^ ((k + 1).choose 2) * x ^ (k + 1)) + 1 := by
-      rw [Finset.sum_range_succ']
-      simp only [hB0]
-    have hLHS : (∑ k ∈ Finset.range (M + 1),
-          gaussBinom Q M k * Q ^ (k.choose 2) * (x * Q) ^ k) =
-        (∑ k ∈ Finset.range (M + 1),
-          gaussBinom Q M (k + 1) * Q ^ ((k + 1).choose 2) * (x * Q) ^ (k + 1)) + 1 := by
-      rw [Finset.sum_range_succ']
-      simp only [hA0, hAtop, Finset.sum_range_succ, add_zero]
-    have hsum : (∑ k ∈ Finset.range (M + 1),
-          gaussBinom Q M (k + 1) * Q ^ ((k + 1).choose 2) * (x * Q) ^ (k + 1)) +
-        x * (∑ k ∈ Finset.range (M + 1),
-          gaussBinom Q M k * Q ^ (k.choose 2) * (x * Q) ^ k) =
-        ∑ k ∈ Finset.range (M + 1),
-          (gaussBinom Q M k * Q ^ ((k + 1).choose 2) * x ^ (k + 1) +
-          Q ^ (k + 1) * gaussBinom Q M (k + 1) * Q ^ ((k + 1).choose 2) * x ^ (k + 1)) := by
-      rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl (fun k _ => jtpRothe_term Q x M k)
-    have hS := hLHS.symm
-    have hmain : ((∑ k ∈ Finset.range (M + 1),
-          gaussBinom Q M (k + 1) * Q ^ ((k + 1).choose 2) * (x * Q) ^ (k + 1)) + 1) * (1 + x) =
-        ((∑ k ∈ Finset.range (M + 1),
-          gaussBinom Q M (k + 1) * Q ^ ((k + 1).choose 2) * (x * Q) ^ (k + 1)) +
-        x * (∑ k ∈ Finset.range (M + 1),
-          gaussBinom Q M k * Q ^ (k.choose 2) * (x * Q) ^ k)) + 1 := by
-      rw [← hS]
-      ring
-    simp only [Finset.prod_range_succ', pow_zero, mul_one, hprod, IH (x * Q), hRHS, hLHS, hBterm]
-    rw [hmain, hsum]
+  simpa only [mul_comm, mul_left_comm, mul_assoc] using
+    MathlibExt.prod_one_add_mul_pow_eq_sum_gaussBinom Q x M
 
 end GaussBinom
 

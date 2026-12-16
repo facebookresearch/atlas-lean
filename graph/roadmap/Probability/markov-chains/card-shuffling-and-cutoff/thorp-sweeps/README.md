@@ -1,7 +1,9 @@
 # Thorp sweeps
 
 - [Quantitative all-grid moment estimate under scalar and perturbation bounds](all-grid-quantitative-moment.md)
-- [Binary coordinate-sweep contraction, sign, and fixed-sweep mixing](binary-sweep-contraction-and-mixing.md)
+- [Operator-norm bound for a binary coordinate sweep](binary-sweep-operator-power-contraction.md)
+- [Mean of the sign of a binary coordinate sweep](binary-sweep-expected-sign-zero.md)
+- [Total-variation distance after a fixed number of binary sweeps](fixed-sweep-binary-total-variation-mixing.md)
 - [Butterfly permutations and their palindromes](thorp-butterfly-palindrome-model.md)
 - [Marked-list transition and reflected butterfly kernels](thorp-marked-list-reflected-kernels.md)
 - [Alternating-cycle routing cost of a marked list](thorp-palindrome-routing-cycle-cost.md)
@@ -21,7 +23,8 @@
 - [All-copy row–column overlap on an occupied board](occupied-board-copy-overlap.md)
 - [Reciprocal Specht degrees and Fourier bounds](reciprocal-degrees-and-fourier/README.md)
 - [Uniform regular Fourier trace bound for Thorp sweeps](regular-fourier-trace-bound-for-thorp-sweeps.md)
-- [Uniform total-variation bound for Thorp sweeps, as a statement](uniform-total-variation-bound-for-thorp-sweeps.md)
+- [Thorp sweep total variation is bounded by the nontrivial Fourier tail](thorp-sweep-variation-fourier-tail.md)
+- [Uniform total-variation estimate after Thorp sweeps](uniform-thorp-sweep-total-variation-estimate.md)
 - [Signed-occurrence moment bounds](signed-moment-bounds/README.md)
 - [Signed spin types and fiber projections](signed-spin-types-and-fiber-projections.md)
 - [One-sided angle bound for signed spin types](one-sided-angle-bound-for-signed-spin-types.md)
@@ -29,7 +32,8 @@
 - [Full-permutation mixing and supporting estimates for the Thorp shuffle, as a statement](thorp-mixing-and-supporting-estimates.md)
 - [Weighted compatibility on balanced rectangles](weighted-row-column-compatibility.md)
 - [Uniform weighted Schatten moment bound for Thorp sweeps](uniform-weighted-schatten-moment-bound.md)
-- [Uniform Specht operator-norm bound for Thorp sweeps](uniform-specht-operator-norm-bound.md)
+- [Decay exponent comparison for the Thorp sweep bound](thorp-sweep-decay-exponent-comparison.md)
+- [Specht operator-norm bound with the Thorp moment witnesses](thorp-sweep-operator-norm-with-shared-witnesses.md)
 
 - [Coordinate-fiber sweeps on the binary cube](binary-sweep-step-law.md)
 - [Probability of a specified sweep permutation](sweep-law-apply.md)

@@ -1,12 +1,12 @@
 # Krajíček–Pudlák–Takeuti collapse theorem
 
-If the bounded arithmetic fragments $T^i_2$ and $S^{i+1}_2$ coincide for some $i \ge 1$ (or $\mathrm{PV}_1 = S^1_2$ for $i = 0$), then $\Sigma^p_{i+2} = \Pi^p_{i+2}$ and the polynomial hierarchy collapses; in particular, if $S_2$ is finitely axiomatizable, then $\mathrm{PH}$ collapses.
+As stated in the sources cited below (not read; unverified): if the bounded arithmetic fragments $T^i_2$ and $S^{i+1}_2$ coincide for some $i \ge 1$ (or $\mathrm{PV}_1 = S^1_2$ for $i = 0$), then $\Sigma^p_{i+2} = \Pi^p_{i+2}$ and the polynomial hierarchy collapses; in particular, if $S_2$ is finitely axiomatizable, then $\mathrm{PH}$ collapses.
 
 Let $i \ge 1$ be an integer (for $i = 0$, take $\mathrm{PV}_1$ in place of $T^0_2$ and $S^1_2(\mathrm{PV})$ in place of $S^1_2$).
 
 **Theorem (Krajíček–Pudlák–Takeuti).**
 
-1. If $T^i_2 = S^{i+1}_2$ (equivalently $T^i_2 \vdash \Sigma^b_{i+1}\text{-}\mathrm{PIND}$), then $\Sigma^p_{i+2} = \Pi^p_{i+2}$, so the polynomial hierarchy collapses to the $(i+2)$-nd level: $\mathrm{PH} = \Sigma^p_{i+2}$.
+1. As stated in the sources cited below (not read; unverified): if $T^i_2 = S^{i+1}_2$ (equivalently $T^i_2 \vdash \Sigma^b_{i+1}\text{-}\mathrm{PIND}$), then $\Sigma^p_{i+2} = \Pi^p_{i+2}$; this would collapse the polynomial hierarchy to the $(i+2)$-nd level, $\mathrm{PH} = \Sigma^p_{i+2}$.
 2. Because each $S^i_2$ and $T^i_2$ ($i \ge 1$) is finitely axiomatizable and $S_2 = \bigcup_{i \ge 1} T^i_2$, if $S_2$ is finitely axiomatizable, then $T^i_2 = S^{i+1}_2$ for some $i \ge 1$, and therefore the polynomial hierarchy collapses.
 
 ## Depends on
