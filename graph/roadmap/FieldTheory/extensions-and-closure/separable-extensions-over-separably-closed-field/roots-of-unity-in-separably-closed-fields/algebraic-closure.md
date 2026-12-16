@@ -4,7 +4,7 @@ Let $F$ be a field and $\overline F$ its algebraic closure. If $n\in\mathbb N$ s
 
 $$\mu_n(\overline F)=\{u\in\overline F^\times:u^n=1\}$$
 
-is cyclic. The primitivity assertion is in $\overline F$, not necessarily in $F$. Passing to an algebraic closure does not remove the stated restriction on $n$.
+is cyclic. The primitivity assertion is in $\overline F$, not necessarily in $F$.
 
 ## Sources
 
