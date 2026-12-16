@@ -19,9 +19,12 @@ import Mathlib.Tactic.NormNum
 
 * Matching pennies as a bimatrix game code `(2, 2, A, B)`, positively normalized, square and
   well formed: the uniform pair is an equilibrium, hence an answer of `bimatrixNash X`, of
-  `polyApproxBimatrixNash c` and of `unaryApproxBimatrixNash`; the pure pair in which both
+  `polyApproxBimatrixNash c X` and of `unaryApproxBimatrixNash X`; the pure pair in which both
   players play `0` is not an equilibrium, and the column player gains `1` by switching, so it is
-  rejected at every accuracy below `1`.
+  rejected at every accuracy below `1`, for every length bound.
+* The uniform pair coded with the codes `((2^20, 0), 2^21)` of `1/2`, not in lowest terms: its
+  encoding is longer than the input, so it is no answer of `polyApproxBimatrixNash c X` or of
+  `unaryApproxBimatrixNash X`, while it is an answer of `polyApproxBimatrixNash c (X^2)`.
 * A code with no rows is malformed: its only answer is the empty bitstring.
 * A three-player game code in which each player is paid `1` for matching the next player: the
   position of a profile and the payoffs it reads, and two pure profiles, one an exact
@@ -43,6 +46,9 @@ private abbrev one : RatCode := ((1, 0), 1)
 private abbrev zero : RatCode := ((0, 0), 1)
 
 private abbrev half : RatCode := ((1, 0), 2)
+
+/-- A code of `1/2` that is not in lowest terms. -/
+private abbrev longHalf : RatCode := ((2 ^ 20, 0), 2 ^ 21)
 
 /-! ### Matching pennies -/
 
@@ -75,6 +81,10 @@ private noncomputable def uniform : StdSimplex ℝ (Fin 2) :=
 private theorem uniform_code : IsStrategyCode [half, half] uniform := by
   refine ⟨rfl, by decide, fun i => ?_⟩
   fin_cases i <;> simp [uniform, ratValue]
+
+private theorem uniform_longCode : IsStrategyCode [longHalf, longHalf] uniform := by
+  refine ⟨rfl, by decide, fun i => ?_⟩
+  fin_cases i <;> norm_num [uniform, ratValue]
 
 /-- The codes `[1, 0]` code the point mass at the pure strategy `0`. -/
 example : IsStrategyCode [one, zero] (StdSimplex.single (0 : Fin 2)) := by
@@ -146,23 +156,51 @@ private theorem pennies_approx_answer
   decodedSearch_eq_true_iff_of_valid (bitDecode_bitEncode pennies)
     ⟨pennies_wellFormed, pennies_normalized, rfl⟩ y
 
-/-- The uniform pair, an exact equilibrium, is an answer of the `n^{-c}` approximation. -/
-example (c : ℝ) :
-    polyApproxBimatrixNash c (bitEncode pennies) (bitEncode ([half, half], [half, half])) =
-      true := by
-  refine (pennies_approx_answer _).2 ⟨_, rfl, uniform, uniform, uniform_code, uniform_code, ?_⟩
+/-- The uniform pair, an exact equilibrium, is an additive `ε`-approximate one for every
+`ε ≥ 0`. -/
+private theorem uniform_approx {ε : ℝ} (hε : 0 ≤ ε) :
+    IsAdditiveApproxBimatrixNash ε pennies.rowPayoff pennies.colPayoff uniform uniform := by
   have h := (isAdditiveApproxBimatrixNash_zero_iff_isBimatrixNash _ _ _ _).2 uniform_nash
-  refine ⟨by positivity, fun i => (h.2.1 i).trans ?_, fun j => (h.2.2 j).trans ?_⟩ <;>
-    simp only [add_zero, le_add_iff_nonneg_right] <;> positivity
+  refine ⟨hε, fun i => (h.2.1 i).trans ?_, fun j => (h.2.2 j).trans ?_⟩ <;> linarith
 
-/-- For `c > 0`, the pure pair `(0, 0)` is no answer of the `n^{-c}` approximation: the column
-player gains `1 > 2^{-c}`. -/
-example {c : ℝ} (hc : 0 < c) :
-    polyApproxBimatrixNash c (bitEncode pennies) (bitEncode ([one, zero], [one, zero])) =
+/-- The uniform pair, an exact equilibrium, is an answer of the `n^{-c}` approximation with
+answers of length at most the input length. -/
+example (c : ℝ) :
+    polyApproxBimatrixNash c Polynomial.X (bitEncode pennies)
+      (bitEncode ([half, half], [half, half])) = true :=
+  (pennies_approx_answer _).2 ⟨_, rfl, by simp only [Polynomial.eval_X]; decide +kernel,
+    uniform, uniform, uniform_code, uniform_code, uniform_approx (by positivity)⟩
+
+/-- The uniform pair in the long codes of `1/2` is an answer of the `n^{-c}` approximation with
+answers of length at most the square of the input length. -/
+example (c : ℝ) :
+    polyApproxBimatrixNash c (Polynomial.X ^ 2) (bitEncode pennies)
+      (bitEncode ([longHalf, longHalf], [longHalf, longHalf])) = true :=
+  (pennies_approx_answer _).2 ⟨_, rfl,
+    (by simp only [Polynomial.eval_pow, Polynomial.eval_X]; decide +kernel), uniform, uniform,
+    uniform_longCode, uniform_longCode, uniform_approx (by positivity)⟩
+
+/-- The uniform pair in the long codes of `1/2` is no answer of the `n^{-c}` approximation with
+answers of length at most the input length: its encoding is longer than the input. -/
+example (c : ℝ) :
+    polyApproxBimatrixNash c Polynomial.X (bitEncode pennies)
+      (bitEncode ([longHalf, longHalf], [longHalf, longHalf])) = false := by
+  rw [Bool.eq_false_iff]
+  intro h
+  obtain ⟨w, hw, hlen, -⟩ := (pennies_approx_answer _).1 h
+  obtain rfl := toEncoding.encode_injective hw
+  rw [Polynomial.eval_X] at hlen
+  revert hlen
+  decide +kernel
+
+/-- For `c > 0`, the pure pair `(0, 0)` is no answer of the `n^{-c}` approximation, for any
+length bound: the column player gains `1 > 2^{-c}`. -/
+example {c : ℝ} (hc : 0 < c) (p : Polynomial ℕ) :
+    polyApproxBimatrixNash c p (bitEncode pennies) (bitEncode ([one, zero], [one, zero])) =
       false := by
   rw [Bool.eq_false_iff]
   intro h
-  obtain ⟨w, hw, x, y, hx, hy, hxy⟩ := (pennies_approx_answer _).1 h
+  obtain ⟨w, hw, -, x, y, hx, hy, hxy⟩ := (pennies_approx_answer _).1 h
   obtain rfl := toEncoding.encode_injective hw
   have h1 := hxy.2.2 1
   rw [zero_gain x y hx hy] at h1
@@ -181,24 +219,35 @@ private theorem pennies_unary_answer
   decodedSearch_eq_true_iff_of_valid (bitDecode_bitEncode (pennies, u))
     ⟨pennies_wellFormed, pennies_normalized, rfl⟩ y
 
-/-- With `u` of length `3`, the accuracy is `1/4`: the uniform pair is an answer, and the pure
-pair `(0, 0)` is not. -/
-example : unaryApproxBimatrixNash (bitEncode (pennies, [true, true, true]))
-      (bitEncode ([half, half], [half, half])) = true ∧
-    unaryApproxBimatrixNash (bitEncode (pennies, [true, true, true]))
-      (bitEncode ([one, zero], [one, zero])) = false := by
-  constructor
-  · refine (pennies_unary_answer _ _).2 ⟨_, rfl, uniform, uniform, uniform_code, uniform_code, ?_⟩
-    have h := (isAdditiveApproxBimatrixNash_zero_iff_isBimatrixNash _ _ _ _).2 uniform_nash
-    refine ⟨by positivity, fun i => (h.2.1 i).trans ?_, fun j => (h.2.2 j).trans ?_⟩ <;>
-      simp only [add_zero, le_add_iff_nonneg_right] <;> positivity
-  · rw [Bool.eq_false_iff]
-    intro h
-    obtain ⟨w, hw, x, y, hx, hy, hxy⟩ := (pennies_unary_answer _ _).1 h
-    obtain rfl := toEncoding.encode_injective hw
-    have h1 := hxy.2.2 1
-    rw [zero_gain x y hx hy] at h1
-    norm_num at h1
+/-- With `u` of length `3`, the accuracy is `1/4`: the uniform pair is an answer with answers of
+length at most the input length. -/
+example : unaryApproxBimatrixNash Polynomial.X (bitEncode (pennies, [true, true, true]))
+    (bitEncode ([half, half], [half, half])) = true :=
+  (pennies_unary_answer _ _).2 ⟨_, rfl, by simp only [Polynomial.eval_X]; decide +kernel,
+    uniform, uniform, uniform_code, uniform_code, uniform_approx (by positivity)⟩
+
+/-- With `u` of length `3`, the pure pair `(0, 0)` is no answer, for any length bound. -/
+example (p : Polynomial ℕ) : unaryApproxBimatrixNash p (bitEncode (pennies, [true, true, true]))
+    (bitEncode ([one, zero], [one, zero])) = false := by
+  rw [Bool.eq_false_iff]
+  intro h
+  obtain ⟨w, hw, -, x, y, hx, hy, hxy⟩ := (pennies_unary_answer _ _).1 h
+  obtain rfl := toEncoding.encode_injective hw
+  have h1 := hxy.2.2 1
+  rw [zero_gain x y hx hy] at h1
+  norm_num at h1
+
+/-- With `u` of length `3`, the uniform pair in the long codes of `1/2` is no answer with answers
+of length at most the input length: its encoding is longer than the input. -/
+example : unaryApproxBimatrixNash Polynomial.X (bitEncode (pennies, [true, true, true]))
+    (bitEncode ([longHalf, longHalf], [longHalf, longHalf])) = false := by
+  rw [Bool.eq_false_iff]
+  intro h
+  obtain ⟨w, hw, hlen, -⟩ := (pennies_unary_answer _ _).1 h
+  obtain rfl := toEncoding.encode_injective hw
+  rw [Polynomial.eval_X] at hlen
+  revert hlen
+  decide +kernel
 
 /-! ### A three-player game -/
 

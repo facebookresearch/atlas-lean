@@ -110,8 +110,8 @@ abbrev Instance := ℕ × BoolCircuitCode × BoolCircuitCode
 
 namespace Instance
 
-/-- **Valid END-OF-THE-LINE instances.** The instance code $(k, S, P)$ is valid when $S$ and $P$
-are circuits from $\{0,1\}^k$ to $\{0,1\}^k$, as defined above, with $P(0^k) = 0^k$ and
+/-- **Valid END-OF-THE-LINE instances.** The instance code $(k, S, P)$ is valid when the Boolean
+circuit codes $S$ and $P$ are circuits from $\{0,1\}^k$ to $\{0,1\}^k$, with $P(0^k) = 0^k$ and
 $S(0^k) \ne 0^k$.
 
 Source: [C. Daskalakis, P. W. Goldberg and C. H. Papadimitriou, *The Complexity of Computing a
