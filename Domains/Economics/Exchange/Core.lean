@@ -15,17 +15,18 @@ import Mathlib.Tactic.Linarith
 /-!
 # The core of a pure exchange economy
 
-A coalition, a finite set of traders, blocks an allocation of an `ExchangeEconomy` when it can
-share out its own endowments so that each of its members is at least as well off and one of them
-is better off (`ExchangeEconomy.Blocks`). The core is the set of feasible allocations that no
-coalition blocks (`ExchangeEconomy.IsInCore`).
+A coalition, a finite set of traders, blocks an allocation of an `ExchangeEconomy` when it can share
+out its own endowments so that each of its members is at least as well off and one of them is better
+off (`Blocks`). The core is the set of feasible allocations that no coalition blocks (`IsInCore`).
 
-`ExchangeEconomy.isInCore_of_isCompetitiveEquilibrium` shows that, when every utility is locally
-nonsatiated on the nonnegative orthant, the allocation of a competitive equilibrium with free
-disposal (`ExchangeEconomy.IsCompetitiveEquilibrium`) lies in the core. A core allocation is
-Pareto efficient (`ExchangeEconomy.isParetoEfficient_of_isInCore`), and when endowments are
-nonnegative every trader likes it at least as well as their endowment
-(`ExchangeEconomy.utility_endowment_le_of_isInCore`).
+`isInCore_of_isCompetitiveEquilibrium` shows that, when every utility is locally nonsatiated on the
+nonnegative orthant, the allocation of a competitive equilibrium with free disposal
+(`ExchangeEconomy.IsCompetitiveEquilibrium`) lies in the core. A core allocation is Pareto efficient
+(`isParetoEfficient_of_isInCore`), and in it a trader whose endowment is nonnegative likes their
+bundle at least as well as that endowment (`utility_endowment_le_of_isInCore`).
+
+The declarations live in the namespace `Domains.Economics.Exchange.Core`, after the module's path,
+so they take the economy as an explicit argument, as in `IsInCore E x`.
 
 ## Implementation notes
 
@@ -34,23 +35,26 @@ At equilibrium prices, a bundle that a trader prefers strictly to the one demand
 the trader's endowment, and, by local nonsatiation, a bundle the trader likes at least as well
 costs at least as much. Summed over a blocking coalition, its new bundles would cost more than its
 endowments, although they use no more of any good and no price is negative. The price vector need
-not be nonzero: at the zero price vector a locally nonsatiated trader demands nothing.
+not be nonzero: at the zero price vector every nonnegative bundle is affordable, so by local
+nonsatiation no bundle maximizes a trader's utility, and the trader's demand set is empty.
 -/
 
 @[expose] public section
 
-namespace MathlibExt.Economics.ExchangeEconomy
+namespace Domains.Economics.Exchange.Core
+
+open MathlibExt.Economics
 
 variable {I L : Type*} (E : ExchangeEconomy I L)
 
 /-- **Blocking coalition of an exchange economy.**
-Consider a pure exchange economy in which each trader $i$ owns an endowment $\omega_i$, a bundle
-of goods in $\mathbb{R}^L$, and ranks bundles by a utility $u_i$. A coalition, a finite set $S$ of
-traders, blocks an allocation $x = (x_i)_i$ when its members can share out their own endowments
-so that each is at least as well off and one is better off: there are bundles $y_i \ge 0$ for
-$i \in S$ with $\sum_{i \in S} y_i \le \sum_{i \in S} \omega_i$ good by good,
-$u_i(y_i) \ge u_i(x_i)$ for every $i \in S$, and $u_j(y_j) > u_j(x_j)$ for some $j \in S$, so
-that $S$ is nonempty.
+Consider a pure exchange economy with a set $L$ of goods, in which a bundle is a point of
+$\mathbb{R}^L$, a real quantity of each good, and each trader $i$ owns an endowment bundle
+$\omega_i$ and ranks bundles by a utility $u_i$. A coalition, a finite set $S$ of traders, blocks an
+allocation $x = (x_i)_i$ when its members can share out their own endowments so that each is at
+least as well off and one is better off: there are bundles $y_i \ge 0$ for $i \in S$ with
+$\sum_{i \in S} y_i \le \sum_{i \in S} \omega_i$ good by good, $u_i(y_i) \ge u_i(x_i)$ for every
+$i \in S$, and $u_j(y_j) > u_j(x_j)$ for some $j \in S$, so that $S$ is nonempty.
 
 Source: derived here. -/
 def Blocks (S : Finset I) (x : I → L → ℝ) : Prop :=
@@ -59,17 +63,18 @@ def Blocks (S : Finset I) (x : I → L → ℝ) : Prop :=
       ∃ j ∈ S, E.utility j (x j) < E.utility j (y j)
 
 /-- **Core of an exchange economy.**
-Consider a pure exchange economy with finitely many traders, in which each trader $i$ owns an
-endowment $\omega_i \in \mathbb{R}^L$ and ranks bundles by a utility $u_i$. An allocation
-$x = (x_i)_i$ lies in the core when it is feasible, that is, every bundle $x_i$ is nonnegative
-and $\sum_i x_i \le \sum_i \omega_i$ good by good, and no coalition blocks it: no finite set $S$
-of traders can share out its own endowments as bundles $y_i \ge 0$ with
+Consider a pure exchange economy with finitely many traders and a set $L$ of goods, in which a
+bundle is a point of $\mathbb{R}^L$, a real quantity of each good, and each trader $i$ owns an
+endowment bundle $\omega_i$ and ranks bundles by a utility $u_i$. An allocation $x = (x_i)_i$ lies
+in the core when it is feasible, that is, every bundle $x_i$ is nonnegative and
+$\sum_i x_i \le \sum_i \omega_i$ good by good, and no coalition blocks it: no finite set $S$ of
+traders can share out its own endowments as bundles $y_i \ge 0$ with
 $\sum_{i \in S} y_i \le \sum_{i \in S} \omega_i$, $u_i(y_i) \ge u_i(x_i)$ for every $i \in S$ and
 $u_j(y_j) > u_j(x_j)$ for some $j \in S$.
 
 Source: derived here. -/
 def IsInCore [Fintype I] (x : I → L → ℝ) : Prop :=
-  E.IsFeasible x ∧ ∀ S : Finset I, ¬ E.Blocks S x
+  E.IsFeasible x ∧ ∀ S : Finset I, ¬ Blocks E S x
 
 section Prices
 
@@ -144,15 +149,15 @@ $u_j(y_j) > u_j(x_j)$ for some $j \in S$. The price vector need not be nonzero.
 Source: derived here. -/
 theorem isInCore_of_isCompetitiveEquilibrium [Fintype I] [Fintype L]
     (hLNS : ∀ i, Consumer.LocallyNonsatiated (E.utility i) {z | 0 ≤ z})
-    {p : L → ℝ} {x : I → L → ℝ} (h : E.IsCompetitiveEquilibrium p x) : E.IsInCore x := by
+    {p : L → ℝ} {x : I → L → ℝ} (h : E.IsCompetitiveEquilibrium p x) : IsInCore E x := by
   obtain ⟨-, hp, hdem, hclear⟩ := h
   refine ⟨⟨fun i => (hdem i).1.1, fun l => sub_nonpos.mp (hclear l).1⟩, ?_⟩
   intro S hS
   obtain ⟨y, hy0, hysum, hge, j, hjS, hlt⟩ := hS
   have hstrict : p ⬝ᵥ E.endowment j < p ⬝ᵥ y j :=
-    E.endowment_value_lt (hdem j) (hy0 j hjS) hlt
+    endowment_value_lt E (hdem j) (hy0 j hjS) hlt
   have hweak : ∀ i ∈ S, p ⬝ᵥ E.endowment i ≤ p ⬝ᵥ y i :=
-    fun i hi => E.endowment_value_le (hLNS i) (hdem i) (hy0 i hi) (hge i hi)
+    fun i hi => endowment_value_le E (hLNS i) (hdem i) (hy0 i hi) (hge i hi)
   have hsum : ∑ i ∈ S, p ⬝ᵥ E.endowment i < ∑ i ∈ S, p ⬝ᵥ y i :=
     Finset.sum_lt_sum hweak ⟨j, hjS, hstrict⟩
   have hmono : p ⬝ᵥ (∑ i ∈ S, y i) ≤ p ⬝ᵥ (∑ i ∈ S, E.endowment i) := by
@@ -163,13 +168,17 @@ theorem isInCore_of_isCompetitiveEquilibrium [Fintype I] [Fintype L]
 
 /-- **Core allocations are Pareto efficient.**
 Consider a pure exchange economy with finitely many traders, in which each trader $i$ owns an
-endowment $\omega_i$ and ranks bundles by a utility $u_i$. An allocation $x$ in the core is
-Pareto efficient: it is feasible, and no feasible allocation $y$, with every bundle $y_i$
-nonnegative and $\sum_i y_i \le \sum_i \omega_i$ good by good, has $u_i(y_i) \ge u_i(x_i)$ for
-every trader $i$ and $u_j(y_j) > u_j(x_j)$ for some trader $j$.
+endowment $\omega_i$ and ranks bundles by a utility $u_i$. Let $x$ be an allocation in the core: it
+is feasible, that is, every bundle $x_i$ is nonnegative and $\sum_i x_i \le \sum_i \omega_i$ good by
+good, and no coalition, a finite set $S$ of traders, can share out its own endowments as bundles
+$y_i \ge 0$ with $\sum_{i \in S} y_i \le \sum_{i \in S} \omega_i$, $u_i(y_i) \ge u_i(x_i)$ for every
+$i \in S$ and $u_j(y_j) > u_j(x_j)$ for some $j \in S$. Then $x$ is Pareto efficient: it is
+feasible, and no feasible allocation $y$, with every bundle $y_i$ nonnegative and
+$\sum_i y_i \le \sum_i \omega_i$ good by good, has $u_i(y_i) \ge u_i(x_i)$ for every trader $i$ and
+$u_j(y_j) > u_j(x_j)$ for some trader $j$.
 
 Source: derived here. -/
-theorem isParetoEfficient_of_isInCore [Fintype I] {x : I → L → ℝ} (h : E.IsInCore x) :
+theorem isParetoEfficient_of_isInCore [Fintype I] {x : I → L → ℝ} (h : IsInCore E x) :
     E.IsParetoEfficient x := by
   refine ⟨h.1, ?_⟩
   rintro ⟨y, hy, hge, j, hlt⟩
@@ -177,20 +186,24 @@ theorem isParetoEfficient_of_isInCore [Fintype I] {x : I → L → ℝ} (h : E.I
     ⟨y, fun i _ => hy.1 i, hy.2, fun i _ => hge i, j, Finset.mem_univ j, hlt⟩
 
 /-- **Core allocations are individually rational.**
-Consider a pure exchange economy with finitely many traders, in which each trader $i$ owns a
-nonnegative endowment $\omega_i$ and ranks bundles by a utility $u_i$. In an allocation $x$ in the
-core, every trader likes their bundle at least as well as their endowment:
-$u_i(\omega_i) \le u_i(x_i)$ for every $i$.
+Consider a pure exchange economy with finitely many traders, in which each trader $i$ owns an
+endowment $\omega_i$ and ranks bundles by a utility $u_i$. Let $x$ be an allocation in the core: it
+is feasible, that is, every bundle $x_i$ is nonnegative and $\sum_i x_i \le \sum_i \omega_i$ good by
+good, and no coalition, a finite set $S$ of traders, can share out its own endowments as bundles
+$y_i \ge 0$ with $\sum_{i \in S} y_i \le \sum_{i \in S} \omega_i$, $u_i(y_i) \ge u_i(x_i)$ for every
+$i \in S$ and $u_j(y_j) > u_j(x_j)$ for some $j \in S$. Then a trader $i$ whose endowment $\omega_i$
+is nonnegative likes their bundle at least as well as their endowment: $u_i(\omega_i) \le u_i(x_i)$.
 
 Source: derived here. -/
-theorem utility_endowment_le_of_isInCore [Fintype I] (he : ∀ i, 0 ≤ E.endowment i)
-    {x : I → L → ℝ} (h : E.IsInCore x) (i : I) :
-    E.utility i (E.endowment i) ≤ E.utility i (x i) := by
+theorem utility_endowment_le_of_isInCore [Fintype I] {x : I → L → ℝ} (h : IsInCore E x) (i : I)
+    (he : 0 ≤ E.endowment i) : E.utility i (E.endowment i) ≤ E.utility i (x i) := by
   by_contra hcon
   have hlt : E.utility i (x i) < E.utility i (E.endowment i) := lt_of_not_ge hcon
-  refine h.2 {i} ⟨E.endowment, fun k _ => he k, le_rfl, fun k hk => ?_, i,
+  refine h.2 {i} ⟨E.endowment, fun k hk => ?_, le_rfl, fun k hk => ?_, i,
     Finset.mem_singleton_self i, hlt⟩
-  rw [Finset.mem_singleton.mp hk]
-  exact hlt.le
+  · rw [Finset.mem_singleton.mp hk]
+    exact he
+  · rw [Finset.mem_singleton.mp hk]
+    exact hlt.le
 
-end MathlibExt.Economics.ExchangeEconomy
+end Domains.Economics.Exchange.Core
