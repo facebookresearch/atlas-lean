@@ -14,7 +14,7 @@ The page assumes the two codings.
 
 ## Remarks
 
-The source states: "To encode the tiling problem, given a finite tile set $\mathcal W$, we effectively associate a formula $\psi_{\mathcal W} \in \mathcal L$" (p. 9) and "Since the construction of $\psi_{\mathcal W}$ from $\mathcal W$ is computable, the undecidability proof comes down to the two tiling lemmas" (p. 15). The source fixes no coding of tile sets or of formulas; the page adds both codings.
+The source's claims beyond the statement above. The source says that it assigns $\psi_{\mathcal W}$ to $\mathcal W$ effectively (p. 9), and that, the construction being computable, the undecidability proof reduces to its two tiling lemmas (p. 15). The source fixes no coding of tile sets or of formulas; the page adds both codings.
 
 ## Depends on
 

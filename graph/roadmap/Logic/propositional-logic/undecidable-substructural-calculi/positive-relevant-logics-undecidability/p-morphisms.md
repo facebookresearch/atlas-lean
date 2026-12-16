@@ -11,7 +11,7 @@ No condition is placed on sets of normal points.
 
 ## Remarks
 
-The source defines: "**Definition 5.2.** Let $(K, \cdot)$ and $(K', \cdot')$ be pairs such that $\cdot : K \times K \to \mathcal P(K)$ and $\cdot' : K' \times K' \to \mathcal P(K')$. A map $f : (K, \cdot) \to (K', \cdot')$ is a *p-morphism* if (forth) if $x \cdot y \ni z$, then $f(x) \cdot' f(y) \ni f(z)$, (back) if $f(x) \cdot' y' \ni z'$, then there are $y, z \in K$ such that $f(y) = y'$, $f(z) = z'$ and $x \cdot y \ni z$." (p. 21), with the footnote "Typically, for Routley–Meyer frames $(K, \cdot, N)$, $(K', \cdot', N')$, one would include conditions on $f$ pertaining to $N, N'$ as well. However, for our purposes, the current definition will do." (footnote 8, p. 21).
+The source's claims beyond the statement above. The definition is Definition 5.2 (p. 21). A footnote observes that conditions on $f$ concerning the sets $N$ and $N'$ would usually be added for Routley–Meyer frames, and that the source has no need of them (footnote 8, p. 21).
 
 ## Depends on
 

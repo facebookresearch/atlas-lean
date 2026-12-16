@@ -14,7 +14,7 @@ The page reads the matching condition of the source pair by pair: each equation 
 
 ## Remarks
 
-The source defines: "A *(Wang) tile* is a quadruple $(t_W, t_E, t_N, t_S) \in \mathbb N^4$, thought of as a square with edge colours $t_W, t_E, t_N, t_S$. Given a finite collection of tiles $\mathcal W \subseteq \mathbb N^4$ and a subset $D \subseteq \mathbb Z^2$, a *$\mathcal W$-tiling of $D$* is a map $\tau : D \to \mathcal W$, $D \ni s \mapsto (\tau_W(s), \tau_E(s), \tau_N(s), \tau_S(s)) \in \mathcal W$ such that adjacent tiles have matching colours on common sides, that is, for all $(m, n), (m + 1, n), (m, n + 1) \in D$: $\tau_E(m, n) = \tau_W(m + 1, n)$ and $\tau_N(m, n) = \tau_S(m, n + 1)$. (1) We say that $\mathcal W$ *tiles* $D$ if there exists a $\mathcal W$-tiling of $D$." (Definition 2.11, p. 8), and "A Wang tile is a square with coloured sides and a fixed orientation (no rotation or reflection allowed)." (p. 2). The page reads display (1) pair by pair, as its words "adjacent tiles have matching colours on common sides" say.
+The source's claims beyond the statement above. The source describes a Wang tile as a square with coloured sides whose orientation is fixed, so that tiles may be neither rotated nor reflected (p. 2). The page reads display (1) of Definition 2.11 (p. 8) pair by pair, following the source's verbal gloss of the condition, under which neighbouring tiles agree in colour along their shared side.
 
 ## Depends on
 

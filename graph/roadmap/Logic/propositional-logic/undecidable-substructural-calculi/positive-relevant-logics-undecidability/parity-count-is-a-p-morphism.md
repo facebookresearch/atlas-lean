@@ -18,7 +18,7 @@ is a [p-morphism](p-morphisms.md) from $(\mathcal P_{\mathrm{fin}}(\mathbb N), \
 
 ## Remarks
 
-The source states: "**Lemma 5.4.** *Let $(\mathcal P_{\mathrm{fin}}(\mathbb N), \cup)$ be the semilattice of finite subsets of $\mathbb N$ under union, and let $(\mathbb N^2, \cdot)$ be the structure where $(m, n) \cdot (m', n') \ni (m'', n'')$ iff $\max\{m, m'\} \le m'' \le m + m'$, and $\max\{n, n'\} \le n'' \le n + n'$. Let $2\mathbb N = \{2n \mid n \in \mathbb N\}$ denote the even numbers and $2\mathbb N + 1 = \{2n + 1 \mid n \in \mathbb N\}$ the odd numbers. Then $f : (\mathcal P_{\mathrm{fin}}(\mathbb N), \cup) \to (\mathbb N^2, \cdot)$ given by $f(X) := (|X \cap 2\mathbb N|, |X \cap (2\mathbb N + 1)|)$ is a p-morphism.*" (p. 21), where a semilattice is read as a frame through "$x \cdot y \ni z$ iff $x \sqcup y = z$" (Remark 2.9, p. 7).
+The source's claims beyond the statement above. The statement is Lemma 5.4 (p. 21). The source reads a semilattice as a frame by letting $x \cdot y \ni z$ hold exactly when $x \sqcup y = z$ (Remark 2.9, p. 7), which gives the operation $X \cdot Y = \{X \cup Y\}$ above.
 
 ## Depends on
 

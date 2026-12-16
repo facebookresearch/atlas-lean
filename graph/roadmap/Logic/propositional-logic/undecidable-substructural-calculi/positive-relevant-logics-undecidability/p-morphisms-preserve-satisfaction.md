@@ -5,8 +5,8 @@ A point and its image under a p-morphism satisfy the same formulas in $\wedge$, 
 Let $K$ be a set with an operation $\cdot : K \times K \to \mathcal P(K)$, and let $V$ assign to each propositional letter $p_0, p_1, \dots$ an arbitrary subset $V(p) \subseteq K$. For $x \in K$ and a formula $\varphi$ of the language $\mathcal L$ of [positive relevant logic](../positive-relevant-logics-and-routley-meyer-frames.md), satisfaction $(K, \cdot, V), x \Vdash \varphi$ is given by the clauses of satisfaction in Routley–Meyer models:
 
 - $x \Vdash p$ iff $x \in V(p)$;
-- $x \Vdash \varphi \wedge \psi$ iff $x \Vdash \varphi$ and $x \Vdash \psi$, and $x \Vdash \varphi \vee \psi$ iff $x \Vdash \varphi$ or $x \Vdash \psi$;
-- $x \Vdash \varphi \to \psi$ iff for all $y, z \in K$, if $y \Vdash \varphi$ and $z \in x \cdot y$, then $z \Vdash \psi$.
+- $x \Vdash \varphi \wedge \psi$ iff both $x \Vdash \varphi$ and $x \Vdash \psi$, and $x \Vdash \varphi \vee \psi$ iff at least one of $x \Vdash \varphi$ and $x \Vdash \psi$ holds;
+- $x \Vdash \varphi \to \psi$ iff $z \Vdash \psi$ for all $y, z \in K$ with $y \Vdash \varphi$ and $z \in x \cdot y$.
 
 Let $f$ be a [p-morphism](p-morphisms.md) from $(K, \cdot)$ to $(K', \cdot')$, let $V'$ assign to each letter a subset of $K'$, and put $V(p) = f^{-1}[V'(p)]$ for each letter $p$. Then for every $x \in K$ and every $\varphi \in \mathcal L$,
 
@@ -16,7 +16,7 @@ $$
 
 ## Remarks
 
-The source states: "On such pairs $(K, \cdot)$, given any valuation $V : \mathsf{Prop} \to \mathcal P(K)$, the clauses of Definition 2.5 are well-defined. The following is then a standard result. **Fact 5.3.** *Let $f : (K, \cdot) \to (K', \cdot')$ be a p-morphism. For any valuation $V' : \mathsf{Prop} \to \mathcal P(K')$, setting $V(p) := f^{-1}[V'(p)]$ defines a structure $(K, \cdot, V)$ such that for all $x \in K$ and $\varphi \in \mathcal L$, $(K, \cdot, V), x \Vdash \varphi$ iff $(K', \cdot', V'), f(x) \Vdash \varphi$.*" (p. 21), where Definition 2.5 reads "$\mathfrak M, x \Vdash p$ iff $x \in V(p)$, $\mathfrak M, x \Vdash \varphi \wedge \psi$ iff $\mathfrak M, x \Vdash \varphi$ and $\mathfrak M, x \Vdash \psi$, $\mathfrak M, x \Vdash \varphi \vee \psi$ iff $\mathfrak M, x \Vdash \varphi$ or $\mathfrak M, x \Vdash \psi$, $\mathfrak M, x \Vdash \varphi \to \psi$ iff for all $y, z \in K$: if $\mathfrak M, y \Vdash \varphi$ and $x \cdot y \ni z$, then $\mathfrak M, z \Vdash \psi$." (p. 5).
+The source's claims beyond the statement above. The statement is Fact 5.3 (p. 21), which the source calls standard and gives without proof, after noting that the clauses of its Definition 2.5 (p. 5) make sense on such pairs $(K, \cdot)$ for every valuation (p. 21).
 
 ## Depends on
 

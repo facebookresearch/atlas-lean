@@ -6,7 +6,7 @@ Let $\mathcal W \subseteq \mathbb N^4$ be a finite set of [Wang tiles](wang-tili
 
 ## Remarks
 
-The source states, in the proof of its first tiling lemma: "For convenience, we restrict to points with $m < n$. This suffices because tiling $\{(m, n) \mid 0 \le m < n \le k\}$ for all $k$ is equivalent to tiling $\{(m, n) \mid 0 \le m \le n \le k\}$ for all $k$." (p. 18).
+The source's claims beyond the statement above. The source states the equivalence without proof in the proof of Lemma 5.1, where it uses it to consider only points with $m < n$ (p. 18).
 
 ## Depends on
 

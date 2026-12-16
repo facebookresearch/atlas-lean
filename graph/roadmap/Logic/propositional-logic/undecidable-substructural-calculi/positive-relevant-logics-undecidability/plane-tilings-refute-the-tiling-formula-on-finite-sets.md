@@ -12,7 +12,7 @@ that is, $\psi_{\mathcal W} \notin \mathrm{Log}(\mathcal P_{\mathrm{fin}}(\mathb
 
 ## Remarks
 
-The source states: "**Lemma 5.5.** *If $\mathcal W$ tiles $\mathbb Z^2$, then $(\mathcal P_{\mathrm{fin}}(\mathbb N), \cup, \varnothing) \nvDash \psi_{\mathcal W}$.*" (p. 22), where "a formula $\varphi \in \mathcal L$ is valid on a semilattice frame $\mathfrak F = (S, \sqcup, 0)$ if for all models $\mathfrak M = (\mathfrak F, V)$ over $\mathfrak F$, $\varphi$ is satisfied at $0$, that is, $\mathfrak M, 0 \Vdash \varphi$" (p. 7), a semilattice model being "a pair $\mathfrak M = (\mathfrak F, V)$ where $\mathfrak F$ is a semilattice frame and $V : \mathsf P \to \mathcal P(S)$ a function" (p. 7), and "Let $\mathcal P_{\mathrm{fin}}(\mathbb N)$ be the set of all finite subsets of the natural numbers. Then $(\mathcal P_{\mathrm{fin}}(\mathbb N), \cup, \varnothing)$ is a semilattice frame, where $\cup$ is the binary union operation" (Example 2.10, p. 7).
+The source's claims beyond the statement above. The statement is Lemma 5.5 (p. 22). Validity on a semilattice frame is truth at its least element in every model over the frame, and $(\mathcal P_{\mathrm{fin}}(\mathbb N), \cup, \varnothing)$ is the semilattice frame of Example 2.10 (p. 7).
 
 ## Depends on
 

@@ -15,10 +15,6 @@ be the $k$-quadrant and the $k$-octant. Then the following are equivalent, where
 3. $\mathcal W$ tiles $\mathbb Q(k)$ for every $k \in \mathbb N$;
 4. $\mathcal W$ tiles $\mathbb O(k)$ for every $k \in \mathbb N$.
 
-## Remarks
-
-The source states: "**Lemma 2.13.** *For any finite collection of tiles $\mathcal W$, the following are equivalent:* 1. *$\mathcal W$ tiles $\mathbb Z^2$.* 2. *$\mathcal W$ tiles $\mathbb N^2$.* 3. *For all $k \in \mathbb N$, $\mathcal W$ tiles $\mathbb Q(k)$.* 4. *For all $k \in \mathbb N$, $\mathcal W$ tiles $\mathbb O(k)$.*" (p. 8), where "for $k \in \mathbb N$ we denote the $k$-quadrant $\mathbb Q(k) := [0, k] \times [0, k] = \{(m, n) \mid 0 \le m, n \le k\}$ and the $k$-octant $\mathbb O(k) := \{(m, n) \mid 0 \le m \le n \le k\}$." (p. 8).
-
 ## Depends on
 
 - [Tilings of a region of the plane by a finite set of Wang tiles](wang-tilings-of-regions.md)

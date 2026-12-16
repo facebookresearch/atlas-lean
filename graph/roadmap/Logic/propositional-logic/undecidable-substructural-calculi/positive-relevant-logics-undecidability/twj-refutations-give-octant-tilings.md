@@ -12,7 +12,7 @@ for every $k \in \mathbb N$.
 
 ## Remarks
 
-The source states: "**Lemma 5.1.** *If $\mathsf{TWJ}^+ \nvdash \psi_{\mathcal W}$, then $\mathcal W$ tiles $\mathbb O(k)$ for all $k \in \mathbb N$.*" (p. 15), where "the $k$-octant $\mathbb O(k) := \{(m, n) \mid 0 \le m \le n \le k\}$" (p. 8). Its proof begins: "Let $\mathcal W$ be an arbitrary finite tile set, and suppose $\mathsf{TWJ}^+ \nvdash \psi_{\mathcal W}$. Then by completeness, there is an (h), (p), and (s) frame $\mathfrak F = (K, \cdot, N)$ that refutes $\psi_{\mathcal W}$." (p. 15), where "$\mathsf{TWJ}^+$ is sound and complete for the frames $\mathfrak F = (K, \cdot, N)$ satisfying (h) $x \cdot y \subseteq x \cdot (x \cdot y)$, (p) $(x \cdot y) \cdot z \subseteq x \cdot (y \cdot z)$, (s) $(x \cdot y) \cdot z \subseteq y \cdot (x \cdot z)$." (p. 6).
+The source's claims beyond the statement above. The statement is Lemma 5.1 (p. 15). Its proof starts from a frame $\mathfrak F = (K, \cdot, N)$ with (h), (p) and (s) that refutes $\psi_{\mathcal W}$, which exists by completeness (p. 15): $\mathsf{TWJ}^+$ is sound and complete with respect to the frames with (h) $x \cdot y \subseteq x \cdot (x \cdot y)$, (p) $(x \cdot y) \cdot z \subseteq x \cdot (y \cdot z)$ and (s) $(x \cdot y) \cdot z \subseteq y \cdot (x \cdot z)$ (p. 6).
 
 ## Depends on
 
