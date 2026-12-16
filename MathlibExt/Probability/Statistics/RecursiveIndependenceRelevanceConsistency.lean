@@ -51,8 +51,8 @@ Independence Test (RIT) returns a set different from the relevant set of Eq. (2)
 when every pairwise marginal decision is consistent under both nulls and alternatives.
 
 Source: [R. Nilsson, J. M. Peña, J. Björkegren and J. Tegnér, *Detecting multivariate
-differentially expressed genes* (Eq. (2), Fig. 2A and “Consistency of the RIT
-algorithm”)][nilsson2007detecting]. -/
+differentially expressed genes*, BMC Bioinformatics 8 (2007), 150 (Eq. (2), Fig. 2A and
+the paragraph after Theorem 1)][nilsson2007detecting]. -/
 theorem tendsto_relevance_error {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ] (ν : ∀ i, Measure (E i))
     [∀ i, SigmaFinite (ν i)] (hp : IsPCWT μ ν) (y : V)

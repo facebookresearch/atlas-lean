@@ -7,5 +7,5 @@ when every pairwise marginal decision is consistent under both nulls and alterna
 ## Sources
 
 - R. Nilsson, J. M. Peña, J. Björkegren and J. Tegnér, *Detecting multivariate
-differentially expressed genes* (Eq. (2), Fig. 2A and “Consistency of the RIT
-algorithm”) (<https://doi.org/10.1186/1471-2105-8-150>).
+differentially expressed genes*, BMC Bioinformatics 8 (2007), 150 (Eq. (2), Fig. 2A and
+  [the paragraph after Theorem 1](https://link.springer.com/article/10.1186/1471-2105-8-150#Sec5)).
