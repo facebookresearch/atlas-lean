@@ -141,22 +141,36 @@ private lemma theorem_one_core {ι : Type*} [Finite ι] (c : ι → ℝ)
         _ ≤ (C₀ + ∑ i, |c i|) * h := by nlinarith
 
 
-/-- **Oesterlé's class number bound up to a constant, from Théorème 2 data.** Suppose given finitely
-many data `(M_i, Ψ_i)`, `i ∈ ι`, each satisfying the conditions on `M` and `Ψ = ∑ ψ_n n^{-s}` of
-Oesterlé's Théorème 2 ((C1) for `Ψ`, and (C4) with a simple zero at `1`), and suppose that for
-every fundamental discriminant `-d` with `d > 4` at which `37` does not split (`χ_{-d}(37) ≠ 1`,
-that is `χ_{-d}(-37) ≠ -1`) one of the data and a series `G = ∏_p G_p` satisfy Théorème 2's
-conditions (C1)–(C3), with Euler factors at the primes `p` of `P(d)` of the form
-`G_p(1) = 1 + a/p + 1/p` for an integer `a` with `|a| ≤ 2√p` (as for the newform of an elliptic
-curve over `ℚ`, Oesterlé's Proposition 2). Then there is `C` such that for every fundamental
-discriminant `D < 0`, `ϑ(|D|) log |D| ≤ C h(D)`, where
-`ϑ(d) = ∏_{p ∈ P(d)} (1 - ⌊2√p⌋/(p + 1))` and `P(d)` is the set of primes dividing `d` other than
-the largest one.
+/-- **Oesterlé's class number bound, conditional on a finite family of data.**
+Let $I$ be finite. For each $i\in I$ let $M_i>0$ be real and let
+$\Psi_i(s)=\sum_{n\ge1}\psi_{i,n}n^{-s}$ have complex coefficients satisfying
+$|\psi_{i,n}|\le\sqrt n\,z_n$ for $n\ge1$, where $z$ is the Dirichlet convolution of the
+indicator of squares with itself. Put $\gamma_i(s)=M_i^s\Gamma(s)^2$. Assume that $\Psi_i$
+agrees on $\Re s>1$ with a holomorphic function on a neighbourhood of $\Re s\ge1$,
+with a simple zero at $1$, whose product with $\gamma_i$ decays rapidly in vertical strips
+of that half-plane.
 
-The split discriminants are handled by `37^{h(D)} ≥ |D|/4`, the discriminants `-3` and `-4` by
-`h(D) ≥ 1`, and the others by Théorème 2 for the datum, with
-`min(1, ∏ |G_p(1)|/(1 + p^{-1})) ≥ ϑ(d)` by the bound for Oesterlé's Euler factor. This is
-Oesterlé's Théorème 1 (without its effectivity clause) under the hypothesis that such data exist.
+For $D=-d$ a negative fundamental discriminant, let $\chi_D$ be the Kronecker character and
+$P(d)$ the primes dividing $d$ other than the largest. Whenever $d>4$ and $\chi_D(37)\ne1$,
+assume there are an $i\in I$ and a Dirichlet series $G(s)=\sum_{n\ge1}g_n n^{-s}$ with the
+following properties:
+
+- For $n\ge1$, $|g_n|\le\sqrt n\,(\nu_D\star\nu_D)(n)$, where $\nu_D=|\mu|\star\chi_D$,
+  $\mu$ is the Möbius function and $\star$ is Dirichlet convolution.
+- On $\Re s>3/2$, $G$ is the product over primes of
+  $G_p(s)=(1+\alpha_p p^{-s})(1+\beta_p p^{-s})/((1+\alpha'_p p^{-s})(1+\beta'_p p^{-s}))$,
+  with all four complex parameters of modulus at most $\sqrt p$. For each $p\in P(d)$,
+  $G_p(1)=1+a_p/p+1/p$ for some integer $a_p$ with $|a_p|\le2\sqrt p$.
+- On $\Re s>3/2$, $d^s\gamma_i(s)\Psi_i(s)G(s)$ agrees with an entire function $F$
+  of rapid decay in vertical strips, with $F(2-s)=F(s)$ for all $s$ and $F(1)=F'(1)=F''(1)=0$.
+
+Then there is a real $C$ such that for every negative fundamental discriminant $D$, writing
+$d=|D|$ and $h(D)$ for its Gauss class number,
+
+$$\left(\prod_{p\in P(d)}\left(1-\frac{\lfloor2\sqrt p\rfloor}{p+1}\right)\right)\log d\le C h(D).$$
+
+This conditional implication is proved here. The existence of the covering data is an assumption,
+and no effective value for the constant is asserted.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, Théorème 1 (p. 310) and its proof in §4.3
