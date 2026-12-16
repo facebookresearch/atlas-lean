@@ -219,7 +219,8 @@ private theorem eLpNorm_predictablePart_le (hsub : Submartingale f ℱ μ)
   have heq : eLpNorm (predictablePart f ℱ μ n) 1 μ
       = ENNReal.ofReal (∫ ω, predictablePart f ℱ μ n ω ∂μ) := by
     rw [eLpNorm_one_eq_lintegral_eNorm hA_sm,
-      ofReal_integral_eq_lintegral_ofReal (integrable_predictablePart (f := f) (ℱ := ℱ) (μ := μ) n) hA_nonneg]
+      ofReal_integral_eq_lintegral_ofReal
+        (integrable_predictablePart (f := f) (ℱ := ℱ) (μ := μ) n) hA_nonneg]
     refine lintegral_congr_ae ?_
     filter_upwards [hA_nonneg] with ω hω
     rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg hω]
@@ -296,7 +297,8 @@ private theorem uniformIntegrable_predictablePart (hsub : Submartingale f ℱ μ
     rw [Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs,
       abs_of_nonneg hnn, abs_of_nonneg (le_trans hnn hleω)]
     exact ENNReal.ofReal_le_ofReal hleω
-  refine ⟨(hUI_const.1).ae_mono (fun n => (integrable_predictablePart (f := f) (ℱ := ℱ) (μ := μ) n).aestronglyMeasurable)
+  refine ⟨(hUI_const.1).ae_mono
+    (fun n => (integrable_predictablePart (f := f) (ℱ := ℱ) (μ := μ) n).aestronglyMeasurable)
     hle, ?_⟩
   refine (iSup_le fun n => ?_).trans_lt
     (ENNReal.coe_lt_top (r := ((R : ℝ≥0∞) + ENNReal.ofReal |∫ ω, f 0 ω ∂μ|).toNNReal))

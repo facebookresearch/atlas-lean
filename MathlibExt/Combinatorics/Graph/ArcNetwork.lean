@@ -203,7 +203,7 @@ theorem proportionalLift_nonzero {V : Type*} [Fintype V] [DecidableEq V] {E : Ty
 
 private theorem aggregate_proportionalLift_aux {V : Type*} [Fintype V] [DecidableEq V]
     {E : Type*} [Fintype E] [DecidableEq E] (tail head : E → V) (u : E → ℝ)
-    (F : V → V → ℝ) (s t : V)
+    (_hcap : ∀ e, 0 ≤ u e) (F : V → V → ℝ) (s t : V)
     (hF : MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow
       (aggregate tail head u) s t F) (p q : V) :
     aggregate tail head (proportionalLift tail head u F) p q = F p q := by
@@ -279,13 +279,13 @@ theorem isArcFeasible_proportionalLift {V : Type*} [Fintype V] [DecidableEq V] {
       rw [← aggregate_sum_incoming tail head]
       apply Finset.sum_congr rfl
       intro p _
-      exact aggregate_proportionalLift_aux tail head u F s t ⟨hF0, hFle, hFcons⟩ p v
+      exact aggregate_proportionalLift_aux tail head u hcap F s t ⟨hF0, hFle, hFcons⟩ p v
     have hout : (∑ e ∈ (Finset.univ : Finset E).filter (fun e => tail e = v),
           proportionalLift tail head u F e) = ∑ q : V, F v q := by
       rw [← aggregate_sum_outgoing tail head]
       apply Finset.sum_congr rfl
       intro q _
-      exact aggregate_proportionalLift_aux tail head u F s t ⟨hF0, hFle, hFcons⟩ v q
+      exact aggregate_proportionalLift_aux tail head u hcap F s t ⟨hF0, hFle, hFcons⟩ v q
     rw [incidence_mulVec, hin, hout]
     exact sub_eq_zero.mpr (hFcons v hvs hvt)
 
@@ -296,7 +296,7 @@ theorem aggregate_proportionalLift {V : Type*} [Fintype V] [DecidableEq V] {E : 
     (hF : MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow
       (aggregate tail head u) s t F) (p q : V) :
     aggregate tail head (proportionalLift tail head u F) p q = F p q := by
-  exact aggregate_proportionalLift_aux tail head u F s t hF p q
+  exact aggregate_proportionalLift_aux tail head u hcap F s t hF p q
 
 /-- C4: the lift preserves flow value: arc value `-B.mulVec` equals dense `flowValue`. -/
 theorem flowValue_proportionalLift {V : Type*} [Fintype V] [DecidableEq V] {E : Type*} [Fintype E]
@@ -309,7 +309,7 @@ theorem flowValue_proportionalLift {V : Type*} [Fintype V] [DecidableEq V] {E : 
   have h := flowValue_aggregate_eq_neg_mulVec tail head (proportionalLift tail head u F) s
   have hcongr : aggregate tail head (proportionalLift tail head u F) = F := by
     funext p q
-    exact aggregate_proportionalLift_aux tail head u F s t hF p q
+    exact aggregate_proportionalLift_aux tail head u hcap F s t hF p q
   rw [hcongr] at h
   exact h.symm
 
