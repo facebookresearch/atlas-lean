@@ -14,10 +14,6 @@ $$
 
 for all $A, B \in \mathsf{N_C}$, $r \in \mathsf{N_R}$ and $n, i \in \mathbb Z$.
 
-## Remarks
-
-The source's claims beyond the statement above. The source writes $\cdot^{\mathfrak J,i}$ for $\cdot^{\mathcal I_i}$ and extends it to complex concepts without giving the clauses (Section 2.1, p. 2); the page gives them.
-
 ## Depends on
 
 - [TBoxes of the temporal description logic TEL◯](tel-next-tbox.md)
@@ -25,4 +21,4 @@ The source's claims beyond the statement above. The source writes $\cdot^{\mathf
 
 ## Sources
 
-- C. Bourgaux, A. Gnatenko and M. Thomazo, "Analysing temporal reasoning in description logics using formal grammars", in *ECAI 2025*, Frontiers in Artificial Intelligence and Applications, IOS Press, 2025, doi:[10.3233/FAIA251004](https://doi.org/10.3233/FAIA251004); read in its extended version [arXiv:2508.00575v1](https://arxiv.org/abs/2508.00575v1), whose numbering and page numbers are used: Section 2.1, paragraph "Semantics", p. 2. The authors' extended abstract in *Proceedings of IJCAI 2026*, pp. 8232–8236, doi:[10.24963/ijcai.2026/918](https://doi.org/10.24963/ijcai.2026/918), gives the same definition in Section 2, p. 8233.
+- C. Bourgaux, A. Gnatenko and M. Thomazo, "Analysing temporal reasoning in description logics using formal grammars", in *ECAI 2025*, Frontiers in Artificial Intelligence and Applications, IOS Press, 2025, doi:[10.3233/FAIA251004](https://doi.org/10.3233/FAIA251004); read in its extended version [arXiv:2508.00575v1](https://arxiv.org/abs/2508.00575v1), whose numbering and page numbers are used: Section 2.1, paragraph "Semantics", p. 2, which defines interpretations and gives the three clauses above, for $\bigcirc^n A$, $A \sqcap B$ and $\exists r.A$. The authors' extended abstract in *Proceedings of IJCAI 2026*, pp. 8232–8236, doi:[10.24963/ijcai.2026/918](https://doi.org/10.24963/ijcai.2026/918), gives the same definition in Section 2, p. 8233.

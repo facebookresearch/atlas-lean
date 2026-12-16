@@ -9,7 +9,7 @@ Here a problem is in [P](../../../../../TheoryOfComputation/complexity-classes/t
 
 ## Remarks
 
-The source's claims beyond the statement above. The proof sketch of Theorem 27 (Section 5.2, p. 6) takes the lower bounds from the description logic $\mathcal{EL}$ without temporal operators, citing its reference [19]. Remark 29 (p. 7) explains that numbers are encoded in unary, as in Gutiérrez-Basulto et al. (its reference [27]): with $n$ written in binary in $\bigcirc^n$, the grammar obtained from a TBox would be exponentially larger, since $c^n$ is a word of length $n$, and the source's algorithms would be exponentially slower in $|\mathcal T|$. The source does not say which reductions its hardness refers to; the page adds that they are log-space many-one reductions.
+The source's claims beyond the statement above. Remark 29 (p. 7) explains that numbers are encoded in unary, as in Gutiérrez-Basulto et al. (its reference [27]): with $n$ written in binary in $\bigcirc^n$, the grammar obtained from a TBox would be exponentially larger, since $c^n$ is a word of length $n$, and the source's algorithms would be exponentially slower in $|\mathcal T|$. The source does not say which reductions its hardness refers to; the page adds that they are log-space many-one reductions.
 
 ## Depends on
 
@@ -24,6 +24,10 @@ The source's claims beyond the statement above. The proof sketch of Theorem 27 (
 
 - [Entailment in TEL◯ coincides with derivability](entailment-iff-derivable.md)
 - [From future TEL◯-TBoxes to unary conjunctive grammars](future-tbox-to-unary-conjunctive-grammar.md)
+
+## Expansion
+
+The proof sketch of Theorem 27 (Section 5.2, p. 6) uses two results that no page states. For the upper bounds, it reduces the problem in polynomial time to membership of a word in the language of a conjunctive grammar, which it decides in polynomial time by the source's Theorem 6 (p. 3); Theorem 6 states that this membership problem is P-complete, and the source credits it to the two papers of A. Okhotin named under Sources (its references [36] and [37]). For the lower bounds, it points to the corresponding results for the atemporal description logic $\mathcal{EL}$ and cites the article of Calvanese, De Giacomo, Lembo, Lenzerini and Rosati named under Sources (its reference [19]). A good expansion lists under `## Proof depends on` a page for each of the two results, from a source that settles it: that membership of a given word in the language of a given conjunctive grammar is decidable in polynomial time, and that atomic query answering (instance checking) with $\mathcal{EL}$ TBoxes of a form that the future fragment contains is P-hard under log-space many-one reductions, in data complexity and in combined complexity.
 
 ## Sources
 
