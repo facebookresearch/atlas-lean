@@ -78,16 +78,18 @@ private theorem coordinates_restrict_repr (i : Fin B.count) {U V : Opens M} (h :
 $\mathbb C^n$, not assumed smoothly compatible, and let $B$ be a rank-$r$ complex vector bundle on
 $M$ given by finitely many local trivializations $i$ over open sets $U_i$, with real $C^\infty$
 transition maps on the overlaps. Call a section $s$ of $B$ over an open set $U$ smooth when, for
-each $i$, its coordinate function $s_i$ in trivialization $i$ is real $C^\infty$ on $U \cap U_i$.
-Let $A$ assign to each trivialization $i$, point $x \in M$ and vector $u \in \mathbb C^n$ an
-$r \times r$ complex matrix $A_i(x, u)$, with no further condition, and for $x \in U \cap U_i$ set
-$(\nabla_u s)_i(x) = Ds_i(x)(u) + A_i(x, u)\, s_i(x)$, where $Ds_i(x)$ is the real derivative of
-$s_i$ within $U \cap U_i$ at $x$. Then over every open set the zero section is smooth, and sums,
-constant complex multiples and restrictions to smaller open sets of smooth sections are smooth. In
-every trivialization $i$, $\nabla_u$ vanishes on the zero section and, on smooth sections, is
-additive, commutes with multiplication by a constant complex scalar, and commutes with restriction:
-for an open $V \subseteq U$ and $x \in V \cap U_i$, $\nabla_u$ of the restriction of $s$ to $V$
-takes at $x$ the value $(\nabla_u s)_i(x)$. -/
+each $i$, its coordinate function $s_i$ in trivialization $i$ is real $C^\infty$ on $U \cap U_i$,
+read in the chosen charts of $M$. Let $A$ assign to each trivialization $i$, point $x \in M$ and
+vector $u \in \mathbb C^n$ an $r \times r$ complex matrix $A_i(x, u)$, with no further condition,
+and for $x \in U \cap U_i$ set $(\nabla_u s)_i(x) = Ds_i(x)(u) + A_i(x, u)\, s_i(x)$, where
+$Ds_i(x)$ is the real derivative of the coordinate representative of $s_i$ in the chosen chart of
+$M$ at $x$, within the image of $U \cap U_i$. These base charts are the charts that $M$ assigns to
+its points, not the bundle trivializations indexed by $i$. Then over every open set the zero section
+is smooth, and sums, constant complex multiples and restrictions to smaller open sets of smooth
+sections are smooth. In every trivialization $i$, $\nabla_u$ vanishes on the zero section and, on
+smooth sections, is additive, commutes with multiplication by a constant complex scalar, and
+commutes with restriction: for an open $V \subseteq U$ and $x \in V \cap U_i$, $\nabla_u$ of the
+restriction of $s$ to $V$ takes at $x$ the value $(\nabla_u s)_i(x)$. -/
 public theorem native_smooth_bundle_section_calculus {r : ℕ} (B : SmoothComplexBundle n M r)
     (A : OneFormValue B) : SectionCalculus B A where
   smooth_zero U i := by
