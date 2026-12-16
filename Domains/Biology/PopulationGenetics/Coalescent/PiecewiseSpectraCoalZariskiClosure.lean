@@ -279,7 +279,7 @@ private theorem Hvanishes_on_box (n k : ℕ) (hk : 2 ≤ k)
   exact hp0
 
 /-- The composed polynomial `H` is identically zero. -/
-private theorem Heq_zero (n k : ℕ) (hk : 2 ≤ k)
+private theorem Heq_zero (n k : ℕ) (_hn : 2 ≤ n) (hk : 2 ≤ k)
     (p : MvPolynomial (Fin (n - 1)) ℂ)
     (hp : p ∈ MvPolynomial.vanishingIdeal ℂ
       ((fun v : Fin (n - 1) → ℝ => fun i => (v i : ℂ)) '' coalSet n k)) :
@@ -433,7 +433,7 @@ private theorem Gvanishes_on_box (n k : ℕ) (hn : 2 ≤ n) (hk : 2 ≤ k)
     intro m hm
     exact partProd_eq (k - 1) (fun j => θ (3, j) / θ (2, j)) (Gx θ (k - 1))
       hz (fun _ => hx0) (fun J h1 hJr => hxS J h1 hJr) (m + 1) (by omega) (by omega)
-  have hH0 := Heq_zero n k hk p hp
+  have hH0 := Heq_zero n k hn hk p hp
   have hHeval : MvPolynomial.eval (Gth θ (k - 1) D)
       (MvPolynomial.eval₂ MvPolynomial.C (fun i => Hcoord k ((i.val + 2).choose 2)) p)
       = 0 := by

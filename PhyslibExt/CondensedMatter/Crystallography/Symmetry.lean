@@ -915,7 +915,7 @@ private lemma planar_package (R : Matrix (Fin 3) (Fin 3) ℝ)
 /-- The three-dimensional crystallographic restriction, via the planar
 reduction. -/
 private lemma order_three_core (R : Matrix (Fin 3) (Fin 3) ℝ)
-    (horth1 : Rᵀ * R = 1) (hdetR : R.det = 1)
+    (horth1 : Rᵀ * R = 1) (_horth2 : R * Rᵀ = 1) (hdetR : R.det = 1)
     (u : Fin 3 → ℝ)
     (hunit : u 0 * u 0 + u 1 * u 1 + u 2 * u 2 = 1)
     (haxis : R *ᵥ u = u)
@@ -972,7 +972,7 @@ theorem crystallographic_restriction_three (R : Matrix (Fin 3) (Fin 3) ℝ)
     (n : ℕ) (hpos : 0 < n) (hpow : R ^ n = 1)
     (hmin : ∀ m : ℕ, 0 < m → m < n → R ^ m ≠ 1) :
     n ∈ ({1, 2, 3, 4, 6} : Finset ℕ) :=
-  order_three_core R horth1 hdetR u hunit haxis
+  order_three_core R horth1 horth2 hdetR u hunit haxis
     (trace_integer_three R hlat) n hpos hpow hmin
 
 /-! ## D. Point groups: concrete matrices -/
