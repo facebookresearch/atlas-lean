@@ -10,6 +10,7 @@ Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set
 ## Proof depends on
 
 - [Exchange le](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-ef1/exchange-le.md)
+- [Maximum Nash welfare implies EF1](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-ef1/is-ef1-of-is-max-nash-welfare.md)
 
 ## Sources
 
