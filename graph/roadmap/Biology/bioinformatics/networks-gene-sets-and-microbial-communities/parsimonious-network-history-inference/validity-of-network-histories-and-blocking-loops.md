@@ -14,7 +14,7 @@ i.e. each interaction event happens while both endpoints exist.
 
 ## Remarks
 
-The source's claims beyond the statement above. Patro et al. ask for a history that respects the duplication forest and yields the observed network using as few interaction toggles as possible. They leave the general complexity open and give a polynomial-time algorithm for the relaxation that rules out blocking loops of lengths one and two but allows longer loops (Methods, Problem 1 and the fast heuristic subsection).
+The source's claims beyond the statement above. Patro et al. ask for a valid history (by the statement above, one with no blocking loop) that is built on the duplication forest and constructs the observed network with as few flip edges as possible. They leave the general complexity of this problem open and give a polynomial-time algorithm for the relaxation that rules out blocking loops of lengths one and two but allows longer loops (Methods, Problem 1 and the subsection "A fast heuristic algorithm").
 
 ## Expansion
 
