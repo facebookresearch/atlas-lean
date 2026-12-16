@@ -30,8 +30,8 @@ $$
 
 ## Proof depends on
 
-None.
+- [Moment generating function of a variable in [0, 1] below that of the Bernoulli law](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/moment-generating-function-below-the-bernoulli-one.md)
 
 ## Sources
 
-- O. Cappé, A. Garivier, O.-A. Maillard, R. Munos and G. Stoltz, "Kullback–Leibler upper confidence bounds for optimal sequential allocation", *The Annals of Statistics* 41(3) (2013), 1516–1541; the version read is arXiv:1210.1136v4, the journal's text with its own pagination, whose pages are used here, <https://arxiv.org/abs/1210.1136v4>: Section 2, the arms and $N_a(T)$ (pp. 5–6), and Section 6.1, Lemma 1 and Corollary 1 (p. 17). Corollary 1 is stated for every suboptimal arm; its bound has the logarithm of $\mu^\star(1 - \mu_a)/(\mu_a(1 - \mu^\star))$, which is finite when $\mu_a > 0$ and $\mu^\star < 1$, as here. Corollary 1 states $T \ge 3$; the horizon of Algorithm 2 is at least $K$, since it first pulls each arm once (p. 13), so the bound is stated for $T \ge \max\{K, 3\}$.
+- O. Cappé, A. Garivier, O.-A. Maillard, R. Munos and G. Stoltz, "Kullback–Leibler upper confidence bounds for optimal sequential allocation", *The Annals of Statistics* 41(3) (2013), 1516–1541; the version read is arXiv:1210.1136v4, the journal's text with its own pagination, whose pages are used here, <https://arxiv.org/abs/1210.1136v4>: Section 2, the arms and $N_a(T)$ (pp. 5–6), and Section 6.1, Lemma 1 and Corollary 1 (p. 17). Corollary 1 is stated for every suboptimal arm; the page assumes $\mu_a > 0$ and $\mu^\star < 1$. Corollary 1 states $T \ge 3$; the page states $T \ge \max\{K, 3\}$ (Algorithm 2, p. 13).
