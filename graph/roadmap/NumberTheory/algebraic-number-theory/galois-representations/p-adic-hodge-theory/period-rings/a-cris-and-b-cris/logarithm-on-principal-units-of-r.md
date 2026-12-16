@@ -8,9 +8,7 @@ are exact and identified by $\log$, where $\varepsilon^{\mathbb{Q}_p}$ is the im
 
 $$U \cap \operatorname{Fil}^1 B_{\mathrm{dR}} = \mathbb{Q}_p t = \mathbb{Q}_p(1), \qquad U + \operatorname{Fil}^1 B_{\mathrm{dR}} = B_{\mathrm{dR}}^+ \qquad (7.16).$$
 
-## Remarks
-
-See also on main: [`log(1 + y)`](../../../fontaine-s-map-and-de-rham-period-rings/log-one-add.md).
+See also: [`log(1 + y)`](../../../fontaine-s-map-and-de-rham-period-rings/log-one-add.md).
 
 ## Depends on
 
@@ -26,7 +24,7 @@ See also on main: [`log(1 + y)`](../../../fontaine-s-map-and-de-rham-period-ring
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked).
 
 ## Sources
 

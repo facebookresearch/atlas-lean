@@ -21,7 +21,7 @@ so that $\deg_\infty(x) = -v_{\mathrm{dR}}(x)$ for the valuation $v_{\mathrm{dR}
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by L. Fargues and J.-M. Fontaine, "Courbes et fibrés vectoriels en théorie de Hodge p-adique" (locator to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by L. Fargues and J.-M. Fontaine, *Courbes et fibrés vectoriels en théorie de Hodge p-adique*, Astérisque 406 (2018) (locator to be checked).
 
 ## Sources
 

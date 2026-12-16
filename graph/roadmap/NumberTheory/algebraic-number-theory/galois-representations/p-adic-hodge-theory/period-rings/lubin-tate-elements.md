@@ -25,7 +25,7 @@ Such systems exist, and any such system satisfies: $t_h$ is invertible in $B_{\m
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by L. Fargues and J.-M. Fontaine, "Courbes et fibrés vectoriels en théorie de Hodge p-adique" (locator to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by L. Fargues and J.-M. Fontaine, *Courbes et fibrés vectoriels en théorie de Hodge p-adique*, Astérisque 406 (2018) (locator to be checked).
 
 ## Sources
 

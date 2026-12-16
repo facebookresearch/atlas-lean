@@ -23,7 +23,7 @@ A good expansion states and links:
 - §9.5.2: the induction on the Hodge polygon ending the proof, with Lemma 9.50 (no $G_K$-equivariant $\mathbb{Q}_p$-linear section of $B_2 \to C$; it uses $H^1(G_K, C(i)) = 0$ for $i \ne 0$ from the [Tate–Sen theorem](../tate-sen-theorem.md)), Definition 9.51 ($B_{\mathrm{dR}}^+$-representations), Lemmas 9.53 and 9.54
 - Case A only: Proposition A, §9.3.1 (Definitions 9.22–9.23, Lemma 9.24, Propositions 9.25–9.26, Theorem 9.27 for $K$ finite over $\mathbb{Q}_p$, Theorem 9.28 ($H^1_g = H^1_{\mathrm{st}}$, Hyodo), Lemma 9.29, Corollary 9.30) and Proposition 2A, which Fontaine–Ouyang prove only for finite $k$, and Propositions 9.45 and 3A
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by P. Colmez and J.-M. Fontaine, "Construction des représentations p-adiques semi-stables", Invent. Math. 140 (2000), 1–43 (locator to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by P. Colmez and J.-M. Fontaine, "Construction des représentations p-adiques semi-stables", Invent. Math. 140 (2000), 1–43 (locator to be checked).
 
 ## Sources
 

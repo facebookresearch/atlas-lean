@@ -2,9 +2,7 @@
 
 Let $K$, $C$ and $\theta \colon B_{\mathrm{dR}}^+ \to C$ be as in [The ring B_dR^+ is a complete discrete valuation ring with residue field C](b-dr-plus.md). There is a ring homomorphism $s \colon C \to B_{\mathrm{dR}}^+$ with $\theta(s(c)) = c$ for every $c \in C$. Such a section is not unique.
 
-## Remarks
-
-See also on main: [The embedding `ℚ̄_p → B_dR^+`](../../../fontaine-s-map-and-de-rham-period-rings/padic-alg-cl-to-bde-rham-plus.md).
+See also: [The embedding `ℚ̄_p → B_dR^+`](../../../fontaine-s-map-and-de-rham-period-rings/padic-alg-cl-to-bde-rham-plus.md).
 
 ## Depends on
 
@@ -17,7 +15,7 @@ See also on main: [The embedding `ℚ̄_p → B_dR^+`](../../../fontaine-s-map-a
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked).
 
 ## Sources
 

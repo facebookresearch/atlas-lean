@@ -17,7 +17,7 @@ A good expansion states and links:
 - Theorem 7.22, $A_{\mathrm{cris}} \cong W(R) \hat\otimes_{\mathcal{O}} \Lambda$, including the description of $A_{\mathrm{cris}}/p$ as the divided power envelope of $R$ relative to $(\bar q')$, free over $R/\bar q'^p$ on the $\gamma_{pm}(q')$, which Fontaine–Ouyang assert without proof;
 - $t = \pi \cdot(\text{unit})$ in $A_{\mathrm{cris}}$, and the induction of Proposition 7.23 using $t^{r-1} \in \operatorname{Fil}^{r-1} \setminus \operatorname{Fil}^r$.
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked).
 
 ## Sources
 
