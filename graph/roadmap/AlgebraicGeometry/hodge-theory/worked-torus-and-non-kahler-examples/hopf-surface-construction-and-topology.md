@@ -22,12 +22,12 @@ $$(b_0, b_1, b_2, b_3, b_4) = (1, 1, 0, 1, 1), \qquad \chi(H_\lambda) = 0.$$
 ## Depends on
 
 - [Hermitian and Kähler manifolds](../kahler-hodge-theory/hermitian-and-kahler-manifolds.md)
-- [Künneth formula for de Rham cohomology](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/kunneth-formula-de-rham.md)
+- [Künneth formula for de Rham cohomology](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/kunneth-formula-de-rham.md)
 
 ## Proof depends on
 
 - [Hermitian and Kähler manifolds](../kahler-hodge-theory/hermitian-and-kahler-manifolds.md)
-- [Künneth formula for de Rham cohomology](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/kunneth-formula-de-rham.md)
+- [Künneth formula for de Rham cohomology](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/kunneth-formula-de-rham.md)
 
 ## Sources
 

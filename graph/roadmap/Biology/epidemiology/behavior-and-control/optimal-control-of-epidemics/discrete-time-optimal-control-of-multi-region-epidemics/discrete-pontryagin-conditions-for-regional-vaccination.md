@@ -30,7 +30,7 @@ $$u_i^{j\ast} = \min\Bigl\{ \max\Bigl\{ u_{\min}^j,\ \frac{(\zeta_{1,i+1}^j - \z
 
 ## Remarks
 
-The source poses the problem for one region: "We are interested in controlling the population of region $\Omega_j$" (Section 3.2), minimizing (7) "along with the state Eqs. (4)–(6)", region $j$'s equations (Theorem 3.2.1), so the other regions' infectives enter as given; its costate equations (9)–(11) write them as $I_i^{\Omega_k *}$.
+The source poses the problem for one region: its aim is to control region $\Omega_j$'s population (Section 3.2), minimizing (7) together with the state equations (4)–(6), region $j$'s equations (Theorem 3.2.1), so the other regions' infectives enter as given; its costate equations (9)–(11) write them as $I_i^{\Omega_k *}$.
 
 The source's objective (7) sums its running cost from $i = 1$, so that $u_0^j$ carries no cost, while its Hamiltonian (8) carries $\frac{A_j}{2}(u_i^j)^2$ at every $i$ and its Theorem 3.2.2 states the control formula (12) for "$i=0,\ldots,N-1$" (Section 3.2); at $i = 0$ this fails, see the Expansion.
 
