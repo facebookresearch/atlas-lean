@@ -54,9 +54,10 @@ Consider the problem $(P)$ of minimizing $f_0(x)$ over $x \in C$, with value
 $\operatorname{val}(P) = \inf_{x \in C} f_0(x)$, and its epigraph form $(P_{\mathrm{epi}})$ of
 minimizing $t$ over the feasible pairs $(x, t) \in \operatorname{epi} f_0$ with $x \in C$, with
 value $\operatorname{val}(P_{\mathrm{epi}})$, the infimum of these $t$; both values lie in
-$[-\infty, \infty]$. A point $x^\star$ minimizes $f_0$ over $C$ when $f_0(x^\star) \le f_0(x)$
-for every $x \in C$, and a pair $(x^\star, t^\star)$ is optimal for $(P_{\mathrm{epi}})$ when
-$t^\star \le t$ for every feasible pair $(x, t)$. Then:
+$[-\infty, \infty]$, where an infimum of no values is $+\infty$. A point $x^\star$ minimizes
+$f_0$ over $C$ when $f_0(x^\star) \le f_0(x)$ for every $x \in C$, and a pair
+$(x^\star, t^\star)$ is optimal for $(P_{\mathrm{epi}})$ when $t^\star \le t$ for every feasible
+pair $(x, t)$. Then:
 
 1. $f_0$ is convex if and only if $\operatorname{epi} f_0$ is a convex subset of
    $\mathbb{R}^n \times \mathbb{R}$, and $f_0$ is lower semicontinuous if and only if
@@ -89,10 +90,7 @@ pp. 127–128), a pair $(x, t)$ is optimal for the epigraph form (4.11) if and o
 optimal and $t = f_0(x)$ (Section 4.1.3, p. 134). Lower semicontinuity in place of closed
 sublevel sets, a set $C$ in place of constraint functions, on which $f_0$ may take the value
 $+\infty$, the equality of the optimal values in $[-\infty, \infty]$, and item 3 are derived
-here.
-
-Source: R. T. Rockafellar, *Convex Analysis*, Princeton University Press (1970), Section 4
-(not read). -/
+here. -/
 theorem epigraph_reformulation {n : ℕ} (C : Set (EuclideanSpace ℝ (Fin n)))
     (f₀ : EuclideanSpace ℝ (Fin n) → EReal) (hbot : ∀ x, f₀ x ≠ ⊥)
     (_hproper : ∃ x, f₀ x ≠ ⊤) :
