@@ -18,7 +18,7 @@ Let $S_2(P,q)$ be a smooth real function near $(P_0,q_0)\in\mathbb R^n\times\mat
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=255), AMS Graduate Studies in Mathematics 140, §8.4, p. 244, (8.66)–(8.68), with the differential identity on p. 243.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=255), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §8.4, p. 244, (8.66)–(8.68), with the differential identity on p. 243.
 
 ## Related topics
 

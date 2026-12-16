@@ -19,4 +19,4 @@ Attach the fixed-endpoint variational argument for Hamilton’s equations in (8.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=254), AMS Graduate Studies in Mathematics 140, §8.4, pp. 242–243, (8.53)–(8.58), in particular the comparison of action integrands just before (8.58); §8.3, p. 239, (8.42)–(8.43).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=254), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §8.4, pp. 242–243, (8.53)–(8.58), in particular the comparison of action integrands just before (8.58); §8.3, p. 239, (8.42)–(8.43).

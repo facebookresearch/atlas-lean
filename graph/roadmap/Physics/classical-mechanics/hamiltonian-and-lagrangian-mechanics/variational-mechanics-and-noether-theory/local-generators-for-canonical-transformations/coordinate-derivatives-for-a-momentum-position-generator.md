@@ -24,4 +24,4 @@ Attach the product differential of $P\cdot Q$ in (8.64)–(8.65) used before equ
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=254), AMS GSM 140, §8.4, pp. 243–244: (8.58) and (8.64) give $dS_2=Q\cdot dP+p\cdot dq$, and (8.66) gives both positive coefficient identities. The independent old position is $q$; the last differential printed in (8.65) should be $dq$, not $dQ$.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=254), AMS GSM 140, author’s preliminary version, §8.4, pp. 243–244: (8.58) and (8.64) give $dS_2=Q\cdot dP+p\cdot dq$, and (8.66) gives both positive coefficient identities. The independent old position is $q$; the last term of (8.65) differentiates with respect to $Q$ and pairs with $dQ$, but should be $(\partial S_2/\partial q)\,dq$.

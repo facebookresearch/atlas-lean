@@ -18,4 +18,4 @@ $$
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=254), AMS Graduate Studies in Mathematics 140, §8.4, p. 243, comparison of independent differentials in (8.58)–(8.61).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=254), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §8.4, p. 243, comparison of independent differentials in (8.58)–(8.61).

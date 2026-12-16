@@ -15,7 +15,7 @@ The identity is evaluated on tangent vectors to the graph; it does not treat all
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=254), AMS Graduate Studies in Mathematics 140, §8.4, p. 243, (8.57)–(8.59) and the discussion of the independent variables.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=254), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §8.4, p. 243, (8.57)–(8.59) and the discussion of the independent variables.
 
 ## Related topics
 
