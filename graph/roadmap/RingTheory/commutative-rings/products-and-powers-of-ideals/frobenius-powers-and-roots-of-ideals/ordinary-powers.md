@@ -21,7 +21,7 @@ The inner $I^{q'}$ on the right is an ordinary power, whereas the outer brackets
 
 ## Expansion
 
-- Prove that $J^{[q']}\subseteq J^{q'}$ for every ideal $J$ of $R$ (used without proof in Blickle, Mustață and Smith, 2007, §2.1, proof of Lemma 2.4(6), p. 5).
+- Prove that $J^{[q']}\subseteq J^{q'}$ for every ideal $J$ of $R$ (used without proof in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, §2.1, proof of Lemma 2.4(6), p. 5).
 
 ## Related results
 

@@ -27,8 +27,8 @@ $$ (J^{[q']})^{[1/q]} = J^{[1/(q/q')]} \subseteq (J^{[1/q]})^{[q']}. $$
 
 ## Expansion
 
-- Prove that $J^{[p^{e'}]} \subseteq K^{[p^e]}$ if and only if $J \subseteq K^{[p^{e-e'}]}$, for ideals $J,K$ of $R$ and $e\geq e'$ (used without proof in Blickle, Mustață and Smith, 2007, proof of Lemma 2.4(4), arXiv p. 5).
+- Prove that $J^{[p^{e'}]} \subseteq K^{[p^e]}$ if and only if $J \subseteq K^{[p^{e-e'}]}$, for ideals $J,K$ of $R$ and $e\geq e'$ (stated without proof in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, §2.1, proof of Lemma 2.4(4), p. 5).
 
 ## Sources
 
-- M. Blickle, M. Mustață and K. E. Smith, [*Discreteness and rationality of F-thresholds*](https://arxiv.org/pdf/math/0607660v2), Michigan Math. J. 57 (2008), 43–61; open copy arXiv:math/0607660v2 (1 May 2007), §2.1, Lemma 2.4(4), arXiv p. 4, proof arXiv pp. 4–5.
+- M. Blickle, M. Mustață and K. E. Smith, [*Discreteness and rationality of F-thresholds*](https://arxiv.org/pdf/math/0607660v2), arXiv:math/0607660v2 (2007), read, §2.1, Lemma 2.4(4), p. 4, proof pp. 4–5; published as Michigan Math. J. 57 (2008), 43–61.
