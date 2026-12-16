@@ -37,9 +37,10 @@ first labels are adjacent on the five-cycle. Each label carries `t` independent 
 Source: Chen, Li and Wang, [*On the structure of graphs with given odd girth and large algebraic connectivity*, §2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=4). -/
 @[expose] public def model (t : ℕ) : SimpleGraph (Fin 5 × Fin t) := (cycleGraph 5).comap Prod.fst
 
-/-- **A balanced pentagon partition on the given vertex set.** The five fibers have the
-same positive size, and adjacency is equivalent, in both directions, to being consecutive
-on the cycle. In particular each fiber is independent.
+/-- **A balanced pentagon partition on the given vertex set.** A labelling $c:V\to\mathrm{Fin}\,5$
+is a balanced pentagon partition of $G$ of width $t$ when $t>0$, each fiber
+$\{x \mid c(x)=i\}$ has exactly $t$ elements, and two vertices $x,y$ are adjacent in $G$
+exactly when $c(x)$ and $c(y)$ are adjacent on the five-cycle.
 
 Source: Chen, Li and Wang, [§1, p. 1 and §2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=1), balanced odd-cycle blow-ups. -/
 @[expose] public def Partition (G : SimpleGraph V) (t : ℕ) (c : V → Fin 5) : Prop := 0 < t ∧
@@ -161,9 +162,9 @@ private lemma total_allowed (c : V → Fin 5) : (∑ i, (allowed c i).card) = 2 
     Fintype.sum_equiv (Equiv.addRight a) _ _ (fun _ => rfl)
   simp only [sub_eq_add_neg, perm, two_mul]
 
-/-- **Rigidity of a surjective pentagon homomorphism.** A partition known only to send
-every edge to a pentagon edge becomes a complete, balanced blow-up once the minimum
-degree reaches two fifths. No triangle-freeness assumption is needed in this step.
+/-- **Rigidity of a surjective pentagon homomorphism.** Let $G$ be a finite graph and let
+$c:V\to\mathrm{Fin}\,5$ be surjective and send every edge of $G$ to an edge of the five-cycle.
+If $2|V|\le 5\delta(G)$, then $c$ is a balanced pentagon partition of $G$ of some width.
 
 Source: equality argument derived using the blow-up degree formula in Chen et al., [§2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=4). -/
 public theorem rigid_of_map (c : V → Fin 5) (onto : Function.Surjective c) (hom :
@@ -200,11 +201,13 @@ public theorem rigid_of_map (c : V → Fin 5) (onto : Function.Surjective c) (ho
   · intro i; rw [Nat.card_eq_fintype_card, Fintype.card_subtype]; exact same i
   · intro v w; rw [← G.mem_neighborFinset, all]; simp [allowed]
 
-/-- **Boundary classification on the original labels.** A triangle-free nonbipartite
-finite graph at or above the two-fifths minimum-degree threshold admits five equal,
-nonempty classes, with all and only the edges of the cyclic complete blow-up.
+/-- **Boundary classification on the original labels.** If a finite graph $G$ is
+triangle-free, is not bipartite and satisfies $2|V|\le 5\delta(G)$, then $G$ has a balanced
+pentagon partition of some width.
 
-Source: rigidity derived at the sharp threshold in Chen et al., [Theorem 1.1 and the balanced odd-cycle example, p. 1; §2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=1). -/
+Source: Chen et al., [Theorem 1.1 and the balanced odd-cycle example, p. 1; §2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=1),
+state the strict bound and the blow-ups attaining it; the equality characterization is derived
+here. -/
 public theorem exists_partition (free : G.CliqueFree 3) (non : ¬G.IsBipartite) (dense :
     2 * Fintype.card V ≤ 5 * G.minDegree) : ∃ t c, Partition G t c := by
   classical
@@ -218,9 +221,11 @@ public theorem exists_partition (free : G.CliqueFree 3) (non : ¬G.IsBipartite) 
   obtain ⟨t, h⟩ := rigid_of_map c onto (fun {x y} xy => hom (inc xy)) dense; exact ⟨t, c, h⟩
 end Counting
 
-/-- **An isomorphism to the standard balanced blow-up.** Pair each vertex's part label
-with its position inside that fiber. The five choices of fiber enumerations do not change
-the edge relation, which depends only on consecutive part labels.
+-- Each vertex is sent to its label and its position inside its fiber; the choice of fiber
+-- enumerations does not affect the edge relation, which depends only on the labels.
+/-- **An isomorphism to the standard balanced blow-up.** On a finite vertex set, if $c$ is a
+balanced pentagon partition of $G$ of width $t$, this is an isomorphism from $G$ to `model t`
+whose first coordinate is the label $c$.
 
 Source: labeled form of Chen et al., [§2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=4). -/
 public noncomputable def isoOfPartition [Finite V] {c : V → Fin 5} {t : ℕ} (h :
@@ -261,9 +266,9 @@ private lemma surj [Finite V] {c : V → Fin 5} {t} (h : Partition G t c) : Func
   intro i; have pos : 0 < Nat.card {x // c x = i} := (h.2.1 i).symm ▸ h.1
   obtain ⟨x, hx⟩ := (Finite.card_pos_iff.mp pos).some; exact ⟨x, hx⟩
 
-/-- **Order and regular degree in the original graph.** A balanced pentagon partition
-of width `t` has `5t` vertices, each adjacent to exactly `2t` vertices in the two
-neighboring parts.
+/-- **Order and regular degree in the original graph.** If $c$ is a balanced pentagon
+partition of the finite graph $G$ of width $t$, then $G$ has $5t$ vertices and every vertex
+has degree $2t$.
 
 Source: Chen et al., [§1, p. 1 and §2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=1), order and blow-up degrees. -/
 public theorem parameters [Fintype V] [DecidableRel G.Adj] {c : V → Fin 5} {t} (h :
@@ -276,9 +281,10 @@ public theorem parameters [Fintype V] [DecidableRel G.Adj] {c : V → Fin 5} {t}
     ext v; simp [allowed, mem_neighborFinset, h.2.2]
   rw [← card_neighborFinset_eq_degree, eq, two_parts, size, size, two_mul]
 
-/-- **Triangle-free and nonbipartite witnesses.** A triangle would project to a triangle
-in the five-cycle. Choosing one vertex per class embeds a five-cycle, hence excludes a
-two-coloring even when other vertices are present.
+-- A triangle would project to a triangle in the five-cycle; one vertex per class embeds a
+-- five-cycle, which excludes a two-coloring.
+/-- **Triangle-free and nonbipartite witnesses.** On a finite vertex set, if $c$ is a
+balanced pentagon partition of $G$ of width $t$, then $G$ is triangle-free and not bipartite.
 
 Source: Chen et al., [§1, p. 1](https://arxiv.org/pdf/2608.30799v1#page=1), sharp odd-cycle blow-ups. -/
 public theorem obstruction [Finite V] {c : V → Fin 5} {t} (h : Partition G t c) :
@@ -298,7 +304,9 @@ public theorem obstruction [Finite V] {c : V → Fin 5} {t} (h : Partition G t c
 nonbipartite graphs with `5δ ≥ 2n` are exactly the balanced complete blow-ups of the
 pentagon with positive part size. No connectedness or maximality of the input is assumed.
 
-Source: equality refinement derived from the sharp case of Chen et al., [Theorem 1.1 and preceding example, p. 1](https://arxiv.org/pdf/2608.30799v1#page=1). -/
+Source: Chen et al., [Theorem 1.1 and preceding example, p. 1](https://arxiv.org/pdf/2608.30799v1#page=1),
+state the strict bound and the blow-ups attaining it; the equality characterization is derived
+here. -/
 public theorem rigidity [Fintype V] [DecidableRel G.Adj] :
     (G.CliqueFree 3 ∧ ¬G.IsBipartite ∧ 2 * Fintype.card V ≤ 5 * G.minDegree) ↔ ∃ t : ℕ, 0 < t ∧
       Nonempty (G ≃g model t) := by
@@ -309,9 +317,9 @@ public theorem rigidity [Fintype V] [DecidableRel G.Adj] :
     have : Nonempty V := ⟨e.symm (0, ⟨0, pos⟩)⟩
     refine ⟨(obstruction h).1, (obstruction h).2, ?_⟩; rw [n, reg.minDegree_eq]; omega
 
-/-- **Twin classes are exactly the five parts.** Two vertices have the same open
-neighborhood exactly when they have the same pentagon label. Thus the partition classes
-are intrinsic to the graph, independent of the cyclic naming of the parts.
+/-- **Twin classes are exactly the five parts.** On a finite vertex set, if $c$ is a
+balanced pentagon partition of $G$ of width $t$, then two vertices have the same open
+neighborhood exactly when they have the same label.
 
 Source: structural consequence of complete blow-up adjacency in Chen et al., [§2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=4). -/
 public theorem twins [Finite V] {c : V → Fin 5} {t} (h : Partition G t c) (x y : V) :
@@ -329,8 +337,8 @@ Source: certificate form of the example in Chen et al., [§§1–2.1, pp. 1, 4](
     V → Fin 5) : Bool := decide (0 < t ∧ (∀ i : Fin 5, (univ.filter fun x => c x = i).card = t) ∧
       ∀ x y, G.Adj x y ↔ (cycleGraph 5).Adj (c x) (c y))
 
-/-- **Correctness of the partition test.** Acceptance certifies a complete balanced
-blow-up, not just a homomorphism to the cycle.
+/-- **Correctness of the partition test.** For a finite graph $G$, `check G t c = true` if
+and only if $c$ is a balanced pentagon partition of $G$ of width $t$.
 
 Source: certificate form of the blow-up definition in Chen et al., [§2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=4). -/
 public theorem check_iff [Fintype V] [DecidableRel G.Adj] (t : ℕ) (c : V → Fin 5) :
@@ -350,9 +358,10 @@ public theorem boundary [Fintype V] [DecidableRel G.Adj] (free : G.CliqueFree 3)
   obtain ⟨x, _⟩ := surj h 0; have : Nonempty V := ⟨x⟩; have d := reg.minDegree_eq
   exact ⟨by omega, t, h.1, n, d, reg⟩
 
-/-- **Five representatives recover every class.** The original graph, not merely a
-triangle-free supergraph, contains an induced pentagon. A vertex's adjacencies to these
-five representatives are exactly the two neighbors of its own label on the cycle.
+/-- **Five representatives recover every class.** On a finite vertex set, if $c$ is a
+balanced pentagon partition of $G$ of width $t$, then there is an induced embedding $e$ of the
+five-cycle into $G$ with $c(e(i))=i$ for every $i$, such that a vertex $v$ is adjacent to
+$e(i)$ exactly when $c(v)$ and $i$ are adjacent on the five-cycle.
 
 Source: derived from the complete blow-up definition in Chen et al., [§2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=4). -/
 public theorem representatives [Finite V] {t c} (h : Partition G t c) : ∃ e :
@@ -364,8 +373,9 @@ public theorem representatives [Finite V] {t c} (h : Partition G t c) : ∃ e :
     map_rel_iff' := by intro i j; change G.Adj (f i) (f j) ↔ _; rw [h.2.2, hf, hf] }
   exact ⟨e, hf, fun v i => (h.2.2 v (f i)).trans (by rw [hf])⟩
 
-/-- **The extremal graph has chromatic number three.** Projection to the pentagon and
-an induced copy in the reverse direction give matching chromatic bounds.
+-- Projection to the pentagon and an induced copy of it give matching chromatic bounds.
+/-- **A balanced pentagon blow-up has chromatic number three.** On a finite vertex set, if
+$c$ is a balanced pentagon partition of $G$ of width $t$, then $G$ has chromatic number three.
 
 Source: consequence of Chen et al., [§1, p. 1 and §2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=1), balanced pentagon blow-ups. -/
 public theorem chromatic [Finite V] {t c} (h : Partition G t c) : G.chromaticNumber = 3 := by
@@ -373,9 +383,10 @@ public theorem chromatic [Finite V] {t c} (h : Partition G t c) : G.chromaticNum
   have eq := le_antisymm (chromaticNumber_mono_of_hom proj) (chromaticNumber_mono_of_hom e.toHom)
   exact eq.trans (chromaticNumber_cycleGraph_of_odd 5 (by decide) (by decide))
 
-/-- **The extremal graph is edge-maximal triangle-free.** Every missing edge between
-distinct vertices has a common neighbor already. Adding that edge therefore creates a
-triangle; no saturation hypothesis is needed for the input graph.
+-- Every missing edge between distinct vertices already has a common neighbor.
+/-- **A balanced pentagon blow-up is edge-maximal triangle-free.** On a finite vertex set,
+if $c$ is a balanced pentagon partition of $G$ of width $t$, then $G$ is triangle-free and no
+triangle-free graph on the same vertices strictly contains it.
 
 Source: derived structural consequence of the complete pentagon blow-up in Chen et al., [§§1–2.1, pp. 1, 4](https://arxiv.org/pdf/2608.30799v1#page=4). -/
 public theorem maximal_triangleFree [Finite V] {t c} (h : Partition G t c) : Maximal (fun J :
@@ -386,9 +397,9 @@ public theorem maximal_triangleFree [Finite V] {t c} (h : Partition G t c) : Max
   obtain ⟨k, xk, yk⟩ := common _ _ miss; obtain ⟨z, hz⟩ := surj h k
   exact not_triangle safe edge (inc ((h.2.2 x z).mpr (hz ▸ xk))) (inc ((h.2.2 y z).mpr (hz ▸ yk)))
 
-/-- **Part labels are unique up to a pentagon automorphism.** Two balanced descriptions
-of the same finite graph differ only in how they name the cycle positions. The vertex
-classes themselves and their width cannot change.
+/-- **Part labels are unique up to a pentagon automorphism.** On a finite vertex set, if
+$c$ and $d$ are balanced pentagon partitions of $G$ of widths $s$ and $t$, then $s=t$ and
+there is an automorphism $e$ of the five-cycle with $e(c(v))=d(v)$ for every vertex $v$.
 
 Source: twin-class consequence of Chen et al., [§2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=4), specialized to the pentagon. -/
 public theorem labels_unique [Finite V] {s t : ℕ} {c d : V → Fin 5} (hc : Partition G s c) (hd :
@@ -411,9 +422,9 @@ public theorem labels_unique [Finite V] {s t : ℕ} {c d : V → Fin 5} (hc : Pa
       rw [← hd.2.2, hc.2.2, sectionC, sectionC] }
   exact ⟨by omega, e, label⟩
 
-/-- **Edge count in the extremal family.** For width `t` the five consecutive pairs of
-parts each supply `t²` unordered edges, or equivalently every one of `5t` vertices has
-degree `2t`.
+-- Each of the five consecutive pairs of parts supplies $t^2$ edges.
+/-- **Edge count of a balanced pentagon blow-up.** On a finite vertex set, if $c$ is a
+balanced pentagon partition of $G$ of width $t$, then $G$ has exactly $5t^2$ edges.
 
 Source: consequence of the blow-up degree formula in Chen et al., [§2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=4). -/
 public theorem edge_count [Finite V] {t c} (h : Partition G t c) : G.edgeSet.ncard = 5 * t ^ 2 := by
@@ -435,9 +446,9 @@ Source: finite decoding derived from the complete blow-up construction in Chen e
   let S := univ.filter fun j : Fin 5 => ∀ i : Fin 5, G.Adj x (r i) ↔ (cycleGraph 5).Adj j i
   if h : S.Nonempty then S.min' h else 0
 
-/-- **Representatives recover the original labeling.** Choosing one vertex of each known
-part suffices; its twin representatives are interchangeable. No tie-breaking affects the
-result of decoding a genuine partition.
+/-- **Representatives recover the original labeling.** If $c$ is a balanced pentagon
+partition of $G$ of width $t$ and $c(r(i))=i$ for every $i$, then decoding any vertex $x$ from
+the representatives $r$ returns $c(x)$.
 
 Source: complete blow-up adjacency in Chen et al., [§2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=4), specialized to the distinct neighborhoods of the pentagon. -/
 public theorem decode_correct [DecidableRel G.Adj] {t c} (h : Partition G t c) (r : Fin 5 → V)
@@ -454,9 +465,10 @@ public theorem decode_correct [DecidableRel G.Adj] {t c} (h : Partition G t c) (
 
 /-- **Equality form of the two-fifths dichotomy.** With no rounding, exact equality in
 the nonbipartite triangle-free case is equivalent to a positive full pentagon blow-up.
-This is stronger than just knowing the strict bipartiteness bound or exhibiting an example.
 
-Source: derived equality characterization at the threshold in Chen et al., [Theorem 1.1 and preceding paragraph, p. 1](https://arxiv.org/pdf/2608.30799v1#page=1). -/
+Source: Chen et al., [Theorem 1.1 and preceding paragraph, p. 1](https://arxiv.org/pdf/2608.30799v1#page=1),
+state the strict bound and the blow-ups attaining it; the equality characterization is derived
+here. -/
 public theorem equality_iff [Fintype V] [DecidableRel G.Adj] :
     (G.CliqueFree 3 ∧ ¬G.IsBipartite ∧ 5 * G.minDegree = 2 * Fintype.card V) ↔ ∃ t : ℕ, 0 < t ∧
       Nonempty (G ≃g model t) := by
