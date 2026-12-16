@@ -3,8 +3,7 @@
 Each claim is stored under ``refs/autoform-claims/`` and points to an orphan
 commit whose message is the lease JSON. Mutations use an exact observed object
 ID as a compare-and-swap precondition, so concurrent claimants cannot silently
-overwrite one another. The user-facing contract is the claim contract in
-``autoform_cli/reference/claims-and-revisions.md``.
+overwrite one another.
 
 ``claim list`` copies the whole board with one fetch and reads every lease at
 once, so its cost hardly grows with the number of claims. Git can read the refs

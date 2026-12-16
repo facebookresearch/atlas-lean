@@ -34,7 +34,7 @@ Since `E` and `D` are finite, this model is finite and transfers to a carrier in
 * G. Nelson and D. C. Oppen, "Fast decision procedures based on congruence closure",
   Journal of the ACM 27(2):356–364, 1980.
 * R. Nieuwenhuis and A. Oliveras, "Fast congruence closure and extensions", Information and
-  Computation 205(4):557–580, 2007, Section 2 and Theorem 9.
+  Computation 205(4):557–580, 2007, Section 2.
 * M. Fredrikson, "Deciding uninterpreted functions (and arrays)", lecture notes for 15-414,
   Carnegie Mellon University, 2023, Section 4.1.
 * D. Kroening and O. Strichman, *Decision Procedures: An Algorithmic Point of View*, 2nd ed.,
@@ -180,11 +180,11 @@ let `∼` be the congruence closure of `E` on the set of subterms of `E ∪ D` (
 on `subtermSet E D`). Then some nonempty `L`-structure evaluates the two sides of every pair
 in `E` equally and the two sides of every pair in `D` differently (`Satisfiable`) if and only
 if no disequation `s ≠ t` in `D` has `s ∼ t`. Structures interpret the function symbols
-arbitrarily; carriers are nonempty, the standard first-order assumption of the sources.
+arbitrarily; carriers are nonempty, the standard first-order assumption.
 Sources: G. Nelson and D. C. Oppen, "Fast decision procedures based on congruence
 closure", Journal of the ACM 27(2):356–364, 1980; R. Nieuwenhuis and A. Oliveras,
 "Fast congruence closure and extensions", Information and Computation
-205(4):557–580, 2007, Section 2 and Theorem 9; M. Fredrikson, "Deciding
+205(4):557–580, 2007, Section 2; M. Fredrikson, "Deciding
 uninterpreted functions (and arrays)", lecture notes for 15-414, Carnegie Mellon
 University, 2023, Section 4.1; D. Kroening and O. Strichman, Decision Procedures:
 An Algorithmic Point of View, 2nd ed., Springer, 2016. -/

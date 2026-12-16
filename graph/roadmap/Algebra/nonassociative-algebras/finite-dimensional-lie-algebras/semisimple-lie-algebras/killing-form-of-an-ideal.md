@@ -4,4 +4,4 @@ Let $R$ be a principal ideal domain, $L$ a Lie algebra that is free and finitely
 
 ## Sources
 
-Source: The mathlib Community, *mathlib4* at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [`LieIdeal.killingForm_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/TraceForm.lean#L416) (restriction of the Killing form over a principal ideal domain).
+Source: The mathlib Community, *mathlib4* at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [`LieIdeal.killingForm_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/TraceForm.lean#L416) (restriction of the Killing form to an ideal when the ambient Lie algebra is finite and free as a module over a principal ideal domain).
