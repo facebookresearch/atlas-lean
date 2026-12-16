@@ -114,7 +114,7 @@ def powerDenominator (A : DeligneFaltingsSheaves.MonoidSheaf X)
     · intro _i
       refine ⟨n, hn, b, ?_⟩
       change b ^ n = (A.obj.map (𝟙 (op U)) b) ^ n
-      rw [mapIdentity]⟩
+      rw [ConcreteCategory.congr_hom (A.obj.map_id (op U)) b]; rfl⟩
   coherentA := hA.1
   coherentB := hA.1
 
