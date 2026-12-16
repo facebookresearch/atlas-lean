@@ -8,6 +8,8 @@ Positive wall times determine the negative part of $G$; negative wall times dete
 
 ## Depends on
 
+- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Speed-three wave data and the moving wall trace](speed-three-wave-data-and-the-moving-wall-trace.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on

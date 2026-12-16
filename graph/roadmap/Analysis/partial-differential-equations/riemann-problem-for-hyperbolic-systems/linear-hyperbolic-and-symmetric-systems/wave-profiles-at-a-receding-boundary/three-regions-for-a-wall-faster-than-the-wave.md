@@ -4,7 +4,7 @@ Consider $9u_{tt}=u_{xx}$ on $x>-t$. At $t=0$ and $x>0$ the data are $u(x,0)=4\s
 
 $$u(x,t)=\begin{cases}\sin(3x+t)+3\sin(3x-t),&x>|t|/3,\\\sin(3x+t),&t>0,\ -t/3<x<t/3,\\0,&t>0,\ -t<x<-t/3.\end{cases}$$
 
-For negative times the entire spatial domain lies in the first region.
+For $t>0$ the field is continuous and classical in each open region, but its first derivatives jump at $x=\pm t/3$. For negative times the entire spatial domain lies in the first region.
 
 ## Depends on
 
