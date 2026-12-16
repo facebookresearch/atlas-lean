@@ -8,9 +8,13 @@ $$p_r(y_1 \succ y_2 \mid x) = \frac{e^{r(x,y_1)}}{e^{r(x,y_1)} + e^{r(x,y_2)}}.$
 
 ## Remarks
 
-The source's claims beyond the statement above. That the Bradley–Terry model sees two responses only through the difference of their rewards (Rafailov and coauthors, Section 4, p. 4) is stated by [Bradley–Terry preferences as a logistic function of the reward difference](bradley-terry-eq-sigmoid.md). Gheshlaghi Azar and coauthors observe that when an action $y$ is always preferred to an action $y'$, that is $p^*(y \succ y') = 1$, the Bradley–Terry model can match this preference in their equation (1) only in the limit $r(y) - r(y') \to +\infty$ (Section 4.2).
+The source's claims beyond the statement above. Rafailov and coauthors note that the model sees two responses only through the
+difference of their rewards (Section 4, p. 4); this is the result *Bradley–Terry preferences as a
+logistic function of the reward difference*. Gheshlaghi Azar and coauthors remark that if a
+response $y$ wins against a response $y'$ with probability $1$, that is $p^*(y \succ y') = 1$, the
+model can fit this in their equation (1) only as $r(y) - r(y')$ grows to $+\infty$ (Section 4.2,
+p. 4). The source states this without proof.
 
 ## Sources
 
-- R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and C. Finn, *Direct Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023, Section 3, equation (1), and Appendix A.2 of the supplementary material, equation (16).
-- M. Gheshlaghi Azar, M. Rowland, B. Piot, D. Guo, D. Calandriello, M. Valko and R. Munos, *A General Theoretical Paradigm to Understand Learning from Human Preferences*, Proceedings of the 27th International Conference on Artificial Intelligence and Statistics (AISTATS 2024), PMLR 238, Section 3.1.1, equation (1), and Section 4.2. [publisher page](https://proceedings.mlr.press/v238/gheshlaghi-azar24a.html)
+- R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and C. Finn, *Direct Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023, Section 3, equation (1), Section 4, and Appendix A.2 of the supplementary material, equation (16); M. Gheshlaghi Azar, M. Rowland, B. Piot, D. Guo, D. Calandriello, M. Valko and R. Munos, *A General Theoretical Paradigm to Understand Learning from Human Preferences*, AISTATS 2024, PMLR 238, Section 3.1.1, equation (1), and Section 4.2.
