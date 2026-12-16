@@ -4,7 +4,7 @@ For every $N \ge 1$, the map $w \mapsto [w]$ that sends a finite string $w$ over
 
 ## Remarks
 
-The source states: "It is not difficult to see that this results in a bijection between $\mathbb N$ and candidate strings, for each $N > 0$." (p. 301), and prints no further proof.
+The source asserts the bijection, for each $N > 0$, in the proof of its Theorem 1 as an easy observation, and prints no proof of it (p. 301).
 
 ## Depends on
 

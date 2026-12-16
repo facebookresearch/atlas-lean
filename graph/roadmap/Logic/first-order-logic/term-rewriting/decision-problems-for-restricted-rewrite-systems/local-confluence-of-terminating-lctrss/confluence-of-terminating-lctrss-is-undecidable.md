@@ -10,7 +10,7 @@ Here terminating and confluent are meant as on [Logically constrained term rewri
 
 ## Remarks
 
-The source states: "We show that (local) confluence of terminating logically constrained rewrite systems is undecidable, even when the underlying theory is decidable." (Abstract, p. 298), "in Sect. 3 we show that (local) confluence of terminating LCTRSs is undecidable, even for a decidable fragment of the theory of integers." (p. 298), and "We also proved that (local) confluence of terminating LCTRSs over a decidable theory is undecidable in general." (Sect. 7, p. 313). Its Theorem 1 states the local form only (p. 301). The page states the result for the finite systems with linear constraints over the signature of the source's proof, and adds the variables, the coding and the reading of undecidability as the absence of a multi-stack machine.
+The source asserts that confluence and local confluence of terminating LCTRSs are undecidable even when the theory underneath is decidable: in its abstract (p. 298), in the outline of its introduction, where the theory is a decidable fragment of integer arithmetic (p. 298), and in its conclusion (Sect. 7, p. 313). Its Theorem 1 states the local form only (p. 301). The page states the result for the finite systems with linear constraints over the signature of the source's proof, and adds the variables, the coding and the reading of undecidability as the absence of a multi-stack machine.
 
 ## Depends on
 
