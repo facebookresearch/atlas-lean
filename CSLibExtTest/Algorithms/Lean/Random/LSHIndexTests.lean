@@ -20,6 +20,10 @@ import Mathlib.Tactic.NormNum
   that answer is a valid approximate near-neighbour response.
 * The standard parameters for one point with `p₁ = 1/2` and `p₂ = 1/4`: `ρ = 1/2`, `k = 0` and
   `L = 2`. The standard index then finds the query when it is the only point.
+* The filter and the cutoff matter: for the points `2` and `10` of the real line and the query
+  `0`, with two tables in which `0` collides only with `10` and only with `2` respectively, the
+  near point `2` comes second. So the index answers nothing with the cutoff `1` and finds `2`
+  with the cutoff `2`.
 -/
 
 open Cslib.Algorithms.Lean Cslib.Algorithms.Lean.LocalitySensitiveHashing
@@ -88,3 +92,83 @@ example [MetricSpace X] [DecidableEq Y] (h : Ω → X → Y) (q : X) (r c : ℝ)
     rw [Finset.card_singleton]
     simp [lshL]
   exact lshQuery_singleton _ hL (by omega) q r c hrc ω
+
+/-! ### Two points and two tables -/
+
+-- A list without repeats whose elements all equal `a`, and which contains `a`, is `[a]`.
+private theorem eq_singleton_of_nodup {α : Type*} {l : List α} {a : α} (hl : l.Nodup)
+    (ha : a ∈ l) (h : ∀ x ∈ l, x = a) : l = [a] := by
+  match l, hl, ha, h with
+  | [], _, ha, _ => simp at ha
+  | x :: t, hl, _, h =>
+    have hx : x = a := h x List.mem_cons_self
+    cases t with
+    | nil => rw [hx]
+    | cons y t' =>
+      have hy : y = a := h y (by simp)
+      exact absurd (by rw [hx, ← hy]; exact List.mem_cons_self : x ∈ y :: t')
+        (List.nodup_cons.1 hl).1
+
+-- Table `false` lets the query `0` collide with the points other than `2`, table `true` with the
+-- points other than `10`.
+private noncomputable def twoTables : Bool → ℝ → Bool := fun b x =>
+  if b then decide (x ≠ 10) else decide (x ≠ 2)
+
+private noncomputable def twoPoints : Finset ℝ := {2, 10}
+
+private theorem mem_twoPoints {x : ℝ} : x ∈ twoPoints ↔ x = 2 ∨ x = 10 := by
+  simp [twoPoints]
+
+private theorem two_mem : (2 : ℝ) ∈ twoPoints := mem_twoPoints.2 (Or.inl rfl)
+
+private theorem ten_mem : (10 : ℝ) ∈ twoPoints := mem_twoPoints.2 (Or.inr rfl)
+
+-- The candidates of table `false` are `[10]`.
+private theorem candidates_false :
+    (twoPoints.attach.toList.filter fun p : ↥twoPoints =>
+      twoTables false (p : ℝ) = twoTables false 0) = [⟨10, ten_mem⟩] := by
+  refine eq_singleton_of_nodup ((Finset.nodup_toList _).filter _) ?_ fun x hx => ?_
+  · simp [twoTables]
+  · obtain ⟨hx1, hx2⟩ := List.mem_filter.1 hx
+    have hx2 : (x : ℝ) ≠ 2 := by simpa [twoTables] using hx2
+    rcases mem_twoPoints.1 x.2 with h | h
+    · exact absurd h hx2
+    · exact Subtype.ext h
+
+-- The candidates of table `true` are `[2]`.
+private theorem candidates_true :
+    (twoPoints.attach.toList.filter fun p : ↥twoPoints =>
+      twoTables true (p : ℝ) = twoTables true 0) = [⟨2, two_mem⟩] := by
+  refine eq_singleton_of_nodup ((Finset.nodup_toList _).filter _) ?_ fun x hx => ?_
+  · simp [twoTables]
+  · obtain ⟨hx1, hx2⟩ := List.mem_filter.1 hx
+    have hx2 : (x : ℝ) ≠ 10 := by simpa [twoTables] using hx2
+    rcases mem_twoPoints.1 x.2 with h | h
+    · exact Subtype.ext h
+    · exact absurd h hx2
+
+-- The candidates over both tables, in order.
+private theorem candidates :
+    ((List.finRange 2).flatMap fun j => twoPoints.attach.toList.filter fun p : ↥twoPoints =>
+      twoTables (![false, true] j) (p : ℝ) = twoTables (![false, true] j) 0) =
+      [⟨10, ten_mem⟩, ⟨2, two_mem⟩] := by
+  have h0 : (twoPoints.attach.toList.filter fun p : ↥twoPoints =>
+      twoTables (![false, true] 0) (p : ℝ) = twoTables (![false, true] 0) 0) =
+      [⟨10, ten_mem⟩] := candidates_false
+  have h1 : (twoPoints.attach.toList.filter fun p : ↥twoPoints =>
+      twoTables (![false, true] 1) (p : ℝ) = twoTables (![false, true] 1) 0) =
+      [⟨2, two_mem⟩] := candidates_true
+  simp only [List.finRange_succ, List.finRange_zero, List.flatMap_cons, List.flatMap_nil,
+    List.map_cons, List.map_nil, Fin.succ_zero_eq_one]
+  rw [h0, h1]
+  rfl
+
+-- With the cutoff `1` only the far point `10` is examined, so there is no answer.
+example : lshQuery twoTables 1 1 3 twoPoints ![false, true] 0 = none := by
+  simp only [lshQuery, candidates]
+  norm_num [Real.dist_eq]
+
+-- With the cutoff `2` the near point `2` is examined and returned.
+example : lshQuery twoTables 2 1 3 twoPoints ![false, true] 0 = some ⟨2, two_mem⟩ := by
+  simp only [lshQuery, candidates]
+  norm_num [Real.dist_eq]

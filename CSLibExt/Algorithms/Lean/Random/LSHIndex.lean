@@ -48,9 +48,10 @@ namespace Cslib.Algorithms.Lean.LocalitySensitiveHashing
 variable {Ω X Y : Type*}
 
 /-- **Locality-sensitive hashing index with L tables and a stopping rule.** Let $P$ be a finite
-set of points in a metric space, let $g$ be a family of hash functions on the space indexed by
-seeds, and fix seeds $\omega_1, \dots, \omega_L$, one for each of $L$ tables, so that table $j$
-groups the points of $P$ by their hash $g_{\omega_j}$. For a query $q$, the candidates are the
+set of points in a metric space, $r$ a radius and $c$ an approximation factor, let $g$ be a family
+of hash functions on the space indexed by seeds, whose hash values can be compared for equality,
+and fix seeds $\omega_1, \dots, \omega_L$, one for each of $L$ tables, so that table $j$ groups
+the points of $P$ by their hash $g_{\omega_j}$. For a query $q$, the candidates are the
 points $p \in P$ with $g_{\omega_j}(p) = g_{\omega_j}(q)$, listed table by table for
 $j = 1, \dots, L$ and within each table in one fixed order of $P$, a point appearing once for
 each table in which it collides with $q$. The query looks at no more than the first $T$
@@ -68,7 +69,9 @@ noncomputable def lshQuery [MetricSpace X] [DecidableEq Y] (g : Ω → X → Y) 
     fun p : ↥P => dist q (p : X) ≤ c * r
 
 /-- **Exponent of a locality-sensitive family.** For collision probabilities $p_1$ on near pairs
-and $p_2$ on far pairs, $\rho = \ln(1/p_1) / \ln(1/p_2)$.
+and $p_2$ on far pairs, $\rho = \ln(1/p_1) / \ln(1/p_2)$. The formula is meant for
+$0 < p_1 \le 1$ and $0 < p_2 < 1$; elsewhere the conventions $1/0 = 0$, $\ln 0 = 0$ and
+$x/0 = 0$ apply, so $\rho = 0$ when $p_1 = 0$, $p_2 = 0$ or $p_2 = 1$.
 
 Source: [S. Har-Peled, P. Indyk and R. Motwani, *Approximate nearest neighbor: towards removing
 the curse of dimensionality* (Theorem 3.4, p. 338)][harpeled2012approximate]. -/
@@ -77,7 +80,8 @@ noncomputable def lshRho (p₁ p₂ : ℝ) : ℝ :=
 
 /-- **Standard number of concatenated hashes.** For $n$ points and the collision probability
 $p_2$ on far pairs, $k = \lceil \log_{1/p_2} n \rceil$, read as $0$ when the logarithm is
-negative.
+negative. The formula is meant for $0 < p_2 < 1$; with the conventions $1/0 = 0$, $\ln 0 = 0$ and
+$x/0 = 0$, $k = 0$ when $p_2 = 0$ or $p_2 = 1$.
 
 Source: [S. Har-Peled, P. Indyk and R. Motwani, *Approximate nearest neighbor: towards removing
 the curse of dimensionality* (proof of Theorem 3.4, p. 338)][harpeled2012approximate]. -/
@@ -86,7 +90,8 @@ noncomputable def lshK (n : ℕ) (p₂ : ℝ) : ℕ :=
 
 /-- **Standard number of tables.** For $n$ points and collision probabilities $p_1$ on near
 pairs and $p_2$ on far pairs, $L = \lceil n^\rho / p_1 \rceil$ with
-$\rho = \ln(1/p_1) / \ln(1/p_2)$, read as $0$ when $n^\rho / p_1$ is negative.
+$\rho = \ln(1/p_1) / \ln(1/p_2)$, read as $0$ when $n^\rho / p_1$ is negative. With the
+convention $x/0 = 0$, $L = 0$ when $p_1 = 0$, so the index has no tables.
 
 Source: [S. Har-Peled, P. Indyk and R. Motwani, *Approximate nearest neighbor: towards removing
 the curse of dimensionality* (proof of Theorem 3.4, p. 338)][harpeled2012approximate], which
@@ -95,13 +100,15 @@ noncomputable def lshL (n : ℕ) (p₁ p₂ : ℝ) : ℕ :=
   ⌈(n : ℝ) ^ lshRho p₁ p₂ / p₁⌉₊
 
 /-- **LSH index with the standard parameters.** Let $P$ be a finite set of $n$ points in a
-metric space, $h$ a family of hash functions indexed by seeds, and $p_1$, $p_2$ collision
+metric space, $r$ a radius and $c$ an approximation factor, $h$ a family of hash functions indexed
+by seeds, whose hash values can be compared for equality, and $p_1$, $p_2$ collision
 probabilities on near and far pairs. Take $k = \lceil \log_{1/p_2} n \rceil$ and
 $L = \lceil n^\rho / p_1 \rceil$ with $\rho = \ln(1/p_1) / \ln(1/p_2)$, and give each of the
 $L$ tables $k$ seeds. Table $j$ hashes a point to the tuple of its $k$ hashes under the seeds of
 table $j$. A query $q$ lists the points of $P$ that share this tuple with $q$, table by table and
 within each table in one fixed order of $P$, looks at no more than the first $T = 3L$ of them,
-and answers with the first one within distance $cr$ of $q$, or with nothing.
+and answers with the first one within distance $cr$ of $q$, or with nothing. When $p_1 = 0$
+there are no tables, so the answer is nothing.
 
 Source: [S. Har-Peled, P. Indyk and R. Motwani, *Approximate nearest neighbor: towards removing
 the curse of dimensionality* (§3.2, p. 337, and the proof of Theorem 3.4,
