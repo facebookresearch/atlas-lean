@@ -23,7 +23,6 @@ Then $(r,i)\mapsto(r,r+i)$ is a ring isomorphism from this ring onto $R\bowtie I
 ## Expansion
 
 - Prove that the multiplication $(r,i)(s,j)=(rs,\,rj+si+ij)$ makes the $R$-module $R\oplus I$ a commutative ring with identity $(1,0)$ (stated without proof in D'Anna and Fontana, 2007, Lemma 2.2(a), arXiv v2, p. 3).
-- Prove that $(r,i)\mapsto(r,r+i)$ is an injective ring homomorphism from this ring to $R\times R$ (stated without proof in D'Anna and Fontana, 2007, Lemma 2.2(b), arXiv v2, p. 3).
 
 ## Sources
 
