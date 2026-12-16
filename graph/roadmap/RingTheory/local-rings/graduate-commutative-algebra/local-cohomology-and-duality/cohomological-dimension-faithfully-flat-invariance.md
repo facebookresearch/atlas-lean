@@ -21,8 +21,8 @@ None.
 
 ## Expansion
 
-- Define the [functor](../../../../CategoryTheory/categories-and-functors/functor.md) $R\Gamma_Z$ as the right derived functor of sections with support in $Z$, with $H^i_Z = H^i \circ R\Gamma_Z$ (Stacks, Dualizing Complexes, Section 47.9, Equation (47.9.0.1)).
-- Prove that for a ring map $A \to B$, a finitely generated ideal $I \subset A$, $Z = V(I)$ and $Y = V(IB)$, one has, with $\otimes_A^{\mathbf L}$ the [derived tensor product](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md), $R\Gamma_Z(K) \otimes_A^{\mathbf L} B = R\Gamma_Y(K \otimes_A^{\mathbf L} B)$ functorially in $K$ in the [derived category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md) $D(A)$ (Stacks, Dualizing Complexes, Tag 0ALZ).
+- Define the [functor](../../../../CategoryTheory/categories-and-functors/functor.md) $R\Gamma_Z$ as the right derived functor of sections with support in $Z$, with $H^i_Z = H^i \circ R\Gamma_Z$ (The Stacks Project, Dualizing Complexes, Section 47.9, Equation (47.9.0.1)).
+- Prove that for a ring map $A \to B$, a finitely generated ideal $I \subset A$, $Z = V(I)$ and $Y = V(IB)$, one has, with $\otimes_A^{\mathbf L}$ the [derived tensor product](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md), $R\Gamma_Z(K) \otimes_A^{\mathbf L} B = R\Gamma_Y(K \otimes_A^{\mathbf L} B)$ functorially in $K$ in the [derived category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md) $D(A)$ (The Stacks Project, Dualizing Complexes, Tag 0ALZ).
 
 ## Sources
 
