@@ -25,9 +25,10 @@ The following statements are equivalent:
 
 ## Expansion
 
-- Prove that the empty $\Sigma_{\mathcal M}$-tree language is recognizable (stated without proof in Fülöp, Kószó and Vogler, 2021, Section 8.2, proof of Lemma 8.4).
-- Prove that for a surjective $\Sigma_{\mathcal M}$-algebra homomorphism $h:T_{\Sigma_{\mathcal M}}\to C$ to a finite $\Sigma_{\mathcal M}$-algebra $C$, the tree language $h^{-1}(c)$ is recognizable for every $c\in C$ (used without proof in Fülöp, Kószó and Vogler, 2021, Section 8.2, proof of Lemma 8.4, citing Gécseg and Steinby, *Tree Automata*, 1984, Corollary 2.7.2).
+- Prove that the empty $\Sigma_{\mathcal M}$-tree language is recognizable (stated without proof in Fülöp, Kószó and Vogler, 2021, arXiv:1912.02660v3, Section 8.2, proof of Lemma 8.4).
+- Prove that for a surjective $\Sigma_{\mathcal M}$-algebra homomorphism $h:T_{\Sigma_{\mathcal M}}\to C$ to a finite $\Sigma_{\mathcal M}$-algebra $C$, the tree language $h^{-1}(c)$ is recognizable for every $c\in C$ (used without proof in Fülöp, Kószó and Vogler, 2021, arXiv:1912.02660v3, Section 8.2, proof of Lemma 8.4, citing Gécseg and Steinby, *Tree Automata*, 1984, Corollary 2.7.2).
 
 ## Sources
 
 - Z. Fülöp, D. Kószó, H. Vogler, "Crisp-determinization of weighted tree automata over strong bimonoids", *Discrete Mathematics & Theoretical Computer Science* 23(1), article 5943, 2021, doi:[10.46298/dmtcs.5943](https://doi.org/10.46298/dmtcs.5943). Published version arXiv:1912.02660v3, Section 8.2, Lemma 8.4 and its proof.
+- Fülöp, Kószó and Vogler, arXiv:1912.02660v3 (2021), read; published as the work cited above.

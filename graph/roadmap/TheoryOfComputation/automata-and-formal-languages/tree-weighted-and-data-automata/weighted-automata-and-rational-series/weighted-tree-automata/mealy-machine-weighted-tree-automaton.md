@@ -44,9 +44,10 @@ None.
 
 ## Expansion
 
-- Prove that $(\Delta^*_\infty,\operatorname{lcp},\infty)$ is a commutative monoid (used without proof in Fülöp, Kószó and Vogler, 2021, Section 8.1, citing Droste, Stüber and Vogler, *Weighted finite automata over strong bimonoids*, 2010, Example 1(5)).
-- Prove that $B_{\mathcal M}$ is a strong bimonoid (used without proof in Fülöp, Kószó and Vogler, 2021, Section 8.1, citing Droste, Stüber and Vogler, *Weighted finite automata over strong bimonoids*, 2010, Example 1(4)).
+- Prove that $(\Delta^*_\infty,\operatorname{lcp},\infty)$ is a commutative monoid (used without proof in Fülöp, Kószó and Vogler, 2021, arXiv:1912.02660v3, Section 8.1, citing Droste, Stüber and Vogler, *Weighted finite automata over strong bimonoids*, 2010, Example 1(5)).
+- Prove that $B_{\mathcal M}$ is a strong bimonoid (used without proof in Fülöp, Kószó and Vogler, 2021, arXiv:1912.02660v3, Section 8.1, citing Droste, Stüber and Vogler, *Weighted finite automata over strong bimonoids*, 2010, Example 1(4)).
 
 ## Sources
 
 - Z. Fülöp, D. Kószó, H. Vogler, "Crisp-determinization of weighted tree automata over strong bimonoids", *Discrete Mathematics & Theoretical Computer Science* 23(1), article 5943, 2021, doi:[10.46298/dmtcs.5943](https://doi.org/10.46298/dmtcs.5943). Published version arXiv:1912.02660v3, Section 8.1: definitions of Mealy machines, the function algebra, and the automaton constructed before Lemma 8.2.
+- Fülöp, Kószó and Vogler, arXiv:1912.02660v3 (2021), read; published as the work cited above.
