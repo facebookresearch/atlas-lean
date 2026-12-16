@@ -2,8 +2,8 @@
 
 Let $d \ge 1$ and let $\{B(t) : t \ge 0\}$ be a standard
 [Brownian motion](brownian-motion-with-drift-and-diffusion-matrix.md) with values in $\mathbb R^d$: a Brownian motion
-with drift $0$ and diffusion matrix $I_d$ and with $B(0) = 0$. Let $X$ be a random variable with values in
-$\mathbb R^d$ on the same probability space, let $\mu \in \mathbb R^d$ and let $\Sigma$ be a real $d \times d$
+with drift $0$ and diffusion matrix $I_d$ and with $B(0) = 0$. Let $X$ be an $\mathbb R^d$-valued random variable
+on the same probability space, let $\mu \in \mathbb R^d$ and let $\Sigma$ be a real $d \times d$
 matrix. Then the process
 
 $$\tilde B(t) = X + \mu t + \Sigma B(t), \qquad t \ge 0,$$

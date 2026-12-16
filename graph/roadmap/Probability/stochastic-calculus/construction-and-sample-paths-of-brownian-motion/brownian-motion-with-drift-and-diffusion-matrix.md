@@ -4,13 +4,13 @@ Let $d \ge 1$, let $\mu \in \mathbb R^d$ and let $\Sigma$ be a real $d \times d$
 $\{B(t) : t \ge 0\}$ with values in $\mathbb R^d$ is a *Brownian motion with drift $\mu$ and diffusion matrix
 $\Sigma$* if it has the following properties:
 
-1. independent increments: for all times $0 \le t_1 \le t_2 \le \dots \le t_n$ the random variables
+1. independent increments: whenever $0 \le t_1 \le t_2 \le \dots \le t_n$, the increments
    $B(t_n) - B(t_{n-1}), B(t_{n-1}) - B(t_{n-2}), \dots, B(t_2) - B(t_1)$ are
    [independent](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md);
-2. stationary increments: the law of the increment $B(t + h) - B(t)$ does not depend on $t$;
-3. almost surely, the path $t \mapsto B(t)$ is continuous;
-4. for every $t \ge 0$ and $h \ge 0$ the increment $B(t + h) - B(t)$ is [multivariate normal](../../distributions/continuous/multivariate-normal-distribution/multivariate-gaussian.md) with mean
-   $h \mu$ and covariance matrix $h \Sigma \Sigma^{\mathsf T}$.
+2. stationary increments: for each $h \ge 0$, the law of $B(t + h) - B(t)$ is the same for every $t \ge 0$;
+3. the path $t \mapsto B(t)$ is almost surely continuous;
+4. for all $t, h \ge 0$, $B(t + h) - B(t)$ is [multivariate normal](../../distributions/continuous/multivariate-normal-distribution/multivariate-gaussian.md) with mean
+   vector $h \mu$ and covariance matrix $h \Sigma \Sigma^{\mathsf T}$.
 
 The law of $B(0)$ is the *initial distribution* of the process, $\mu$ its *drift vector* and $\Sigma$ its *diffusion
 matrix*. With drift $\mu = 0$ and diffusion matrix $\Sigma = I_d$, the $d \times d$ identity matrix, the process is a
