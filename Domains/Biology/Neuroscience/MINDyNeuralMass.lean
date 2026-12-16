@@ -207,8 +207,8 @@ private theorem mindy_model_and_transfer_pointwise {N : ℕ} {Ω : Type*}
       funext fun i => (odd_transfer (α i) b).map_zero
     simp [field, hz]
 
--- Probability normalization, positive decay, measurability and independence belong to the
--- source model. The pointwise conclusions hold without these four hypotheses.
+-- These four hypotheses are retained from the wanted statement.
+-- The pointwise conclusions do not require them.
 /-- For finitely many brain regions, MINDy uses positive regional decay rates and curvatures,
 a positive global hyperparameter, and process noise independent across regions at each time.
 The continuous-time dynamics and the discrete-time fitting constraint are stated as separate
