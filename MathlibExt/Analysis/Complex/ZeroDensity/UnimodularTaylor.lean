@@ -1197,7 +1197,7 @@ private theorem eventually_exp_small {c b : ℝ} (hc : 0 < c) (hb : 0 < b) (A : 
   exact hh.eventually (gt_mem_nhds hb)
 
 private theorem interpolate_from_nat_set {p : Polynomial ℂ} {N θ E : ℝ} {m : ℕ} {z : ℂ}
-    (_hN : 0 ≤ N) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hE : 0 ≤ E)
+    (hθ : 0 < θ) (hθ1 : θ ≤ 1) (hE : 0 ≤ E)
     (hm : m ≠ 0) (hmlo : θ * N / 2 ≤ m) (hmhi : (m : ℝ) ≤ θ * N)
     (hp : p.natDegree ≤ m) (hz : ‖z‖ ≤ N)
     (s : Finset ℕ) (hcard : m + 1 ≤ s.card)
@@ -1479,7 +1479,7 @@ private theorem dense_high_card {ω : ℕ → ℂ} {d : ℝ} {N : ℕ} (hd : 0 <
   linarith
 
 private theorem factor_slope_lower {F H : ℂ → ℂ} {ω : ℕ → ℂ} {a : ℂ} {d η B : ℝ} {N n : ℕ}
-    (hd : 0 < d) (_hη : 0 < η) (hηd : η ≤ d / 32) (hB : 4 ≤ B) (hN : 0 < N)
+    (hd : 0 < d) (hηd : η ≤ d / 32) (hB : 4 ≤ B) (hN : 0 < N)
     (hH : Differentiable ℂ H) (hF : ∀ z, F z = Complex.exp (a * z) * H z)
     (hcoef : iteratedDeriv n F 0 = ω n) (hunit : ‖ω n‖ = 1)
     (hnlo : d * N / 4 ≤ (n : ℝ)) (hnhi : n ≤ N)
@@ -1587,7 +1587,7 @@ private theorem polynomial_tail_uniform {F H : ℂ → ℂ} {a : ℂ} {B η θ :
     nlinarith [hbig.trans hexp]
 
 private theorem exponential_two_term_decay {d θ k N l Q : ℝ} {n : ℕ}
-    (hd : 0 < d) (hN : 0 ≤ N) (_hk : 0 ≤ k) (hk1 : k ≤ 1)
+    (hd : 0 < d) (hN : 0 ≤ N) (hk1 : k ≤ 1)
     (hθ : θ ≤ d / 16) (hn : (n : ℝ) ≤ θ * N)
     (hl : (16 / d) * k ≤ l) (hl0 : 0 ≤ l)
     (hQ : Real.exp (l * n) ≤ Q ^ n) :
@@ -1681,7 +1681,7 @@ private theorem factor_slope_upper_eventually {F : ℂ → ℂ} {ω : ℕ → �
     exact_mod_cast (show ((m + 1 : ℕ) : ℝ) ≤ s.card by push_cast; linarith)
   have hpN : ‖(coefficientPolynomial H a m).eval (n₀ : ℂ)‖ ≤
       (Real.exp (-Real.log ‖a‖ * (d * N / 4)) + 2 * Real.exp (-100 * N)) * Real.exp (k * N) := by
-    apply interpolate_from_nat_set hNr.le hθ hθ1 (by positivity) hm hmlo hmhi
+    apply interpolate_from_nat_set hθ hθ1 (by positivity) hm hmlo hmhi
       (coefficientPolynomial_degree H a m) (by simpa using hn0N) s hcard
     · intro n hn
       exact_mod_cast (Finset.mem_Icc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hn).1).1).2
@@ -1704,7 +1704,7 @@ private theorem factor_slope_upper_eventually {F : ℂ → ℂ} {ω : ℕ → �
   rw [hpow] at hpN
   have H' := (div_le_iff₀ (Real.exp_pos _)).mp hpN
   have hcombined : ‖ω n₀‖ ≤ (1 + 2 * Q ^ n₀) * Real.exp (-k * N) := H'.trans
-    (exponential_two_term_decay hd hNr.le hk0.le hk1.le hθd
+    (exponential_two_term_decay hd hNr.le hk1.le hθd
       ((Nat.cast_le.mpr hn0m).trans hmhi) hloga.le hloga0.le
       (by rw [← hpow]; exact pow_le_pow_left₀ (norm_nonneg a) hQa n₀))
   exact (not_lt_of_ge hcombined) hsmall
@@ -2085,7 +2085,7 @@ private theorem rigidity_parameters {d K : ℝ} (hd : 0 < d) (hd1 : d ≤ 1) (hK
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN0
   have hHsp : ∀ z ∈ Metric.sphere (0 : ℂ) (B * N), ‖H z‖ ≤ Real.exp (η * N) :=
     fun z hz => hHB z (Metric.sphere_subset_closedBall hz)
-  have hal : 1 / 2 ≤ ‖a‖ := factor_slope_lower hd hη hη32 hB hN0 hH hFH (hcoef n)
+  have hal : 1 / 2 ≤ ‖a‖ := factor_slope_lower hd hη32 hB hN0 hH hFH (hcoef n)
     hunit hnlo hnhi hHsp
   have hlu := hupper a H hal ha hH hFH hHsp
   let m := ⌊θ * N⌋₊
