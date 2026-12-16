@@ -198,7 +198,7 @@ false discovery rate. No independence assumption is needed.
 
 Source: P. Gablenz and C. Sabatti, "Catch me if you can: signal localization with knockoff
 e-values", Journal of the Royal Statistical Society Series B 87(1) (2025), 56–73, Section 4,
-Theorem 1. -/
+Theorem 1; the bounds for an arbitrary measure, and their integral form, are proved here. -/
 theorem integral_falseDiscoveryProportion_le_of_relaxed {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {α : ℝ} (hα : 0 ≤ α) (E : Fin n → Ω → ℝ) (H0 : Finset (Fin n))
     (hnonneg : ∀ i ∈ H0, ∀ ω, 0 ≤ E i ω) (hmeas : ∀ i ∈ H0, AEMeasurable (E i) μ)
@@ -248,7 +248,8 @@ discovery rate by $\alpha$.
 
 Source: P. Gablenz and C. Sabatti, "Catch me if you can: signal localization with knockoff
 e-values", Journal of the Royal Statistical Society Series B 87(1) (2025), 56–73, Section 3,
-paragraph after Procedure 1, and Section 4, paragraph after Theorem 1. -/
+paragraph after Procedure 1, and Section 4, paragraph after Theorem 1; the bounds for an arbitrary
+measure, and their integral form, are proved here. -/
 theorem integral_falseDiscoveryProportion_eLPRejections_le {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {α : ℝ} (hα : 0 ≤ α) (A : Fin n → Finset (Fin p)) (w : Fin n → ℝ)
     (E : Fin n → Ω → ℝ) (H0 : Finset (Fin n)) (hnonneg : ∀ i ∈ H0, ∀ ω, 0 ≤ E i ω)

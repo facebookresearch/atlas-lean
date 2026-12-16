@@ -14,8 +14,8 @@ Let $P$ be a finite set of points in $\mathbb{RP}^2$, not all on a single projec
 
 ## Expansion
 
-Link Theorems 2.1–2.3.
+Link Theorems 2.1–2.3 (not read; unverified).
 
 ## Sources
 
-- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2, culminating in Theorem 2.3 (p. 211).
+- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2, culminating in Theorem 2.3 (p. 211) (not read; unverified).

@@ -199,7 +199,7 @@ the expectation and the variance under `P`. Then:
 The standardized rate is that of E. Steliarova-Foucher, M. Colombet, L. A. G. Ries et al., The
 Lancet Oncology 18 (2017), 719–731, "Statistical analysis": the weighted average of the
 age-specific rates, cases over person-years, with the weights of the world standard population. -/
-theorem directlyStandardizedRate_poisson [IsProbabilityMeasure P] {w : ι → ℝ}
+theorem directlyStandardizedRate_poisson {w : ι → ℝ}
     (hw : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1) {Y r : ι → ℝ≥0} (hY : ∀ i, 0 < Y i)
     {d : ι → Ω → ℕ} (hind : iIndepFun d P)
     (hd : ∀ i, HasLaw (d i) (poissonMeasure (r i * Y i)) P) :

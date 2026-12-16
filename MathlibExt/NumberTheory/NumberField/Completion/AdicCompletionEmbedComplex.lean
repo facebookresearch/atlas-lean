@@ -38,20 +38,10 @@ variable (K : Type u) [Field K] [NumberField K] (v : HeightOneSpectrum (𝓞 K))
 private lemma countable : Countable K :=
   Function.Injective.countable (Module.finBasis ℚ K).equivFun.injective
 
--- `K` is dense in its completion `K_λ`.
-private lemma denseRange_algebraMap : DenseRange (algebraMap K (v.adicCompletion K)) := by
-  rw [HeightOneSpectrum.algebraMap_adicCompletion, Algebra.algebraMap_self, RingHom.coe_id,
-    Function.comp_id]
-  have hs : Function.Surjective (WithVal.toVal (v.valuation K)) := fun y => ⟨y.ofVal, by simp⟩
-  have h1 := UniformSpace.Completion.denseRange_coe.comp hs.denseRange
-    (UniformSpace.Completion.continuous_coe _)
-  exact (HeightOneSpectrum.adicCompletion.ofCompletion_surjective K v).denseRange.comp h1
-    (HeightOneSpectrum.adicCompletion.continuous_ofCompletion K v)
-
 -- `#K_λ ≤ 𝔠`: every point of `K_λ` is the limit of a sequence in the countable field `K`.
 private lemma mk_adicCompletion_le_continuum : #(v.adicCompletion K) ≤ 𝔠 := by
   have := countable K
-  have hd := denseRange_algebraMap K v
+  have hd := HeightOneSpectrum.denseRange_algebraMap K v
   have hseq : ∀ x : v.adicCompletion K, ∃ w : ℕ → K,
       Tendsto (fun n => algebraMap K (v.adicCompletion K) (w n)) atTop (𝓝 x) := by
     intro x
