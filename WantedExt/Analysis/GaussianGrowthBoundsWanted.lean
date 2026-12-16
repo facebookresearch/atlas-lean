@@ -20,47 +20,54 @@ namespace WantedExt.Analysis.GaussianGrowthBoundsWanted
 
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem
 
-/-- The three Gaussian spatial-growth predicates on `E n`, with exact defining conditions.
-For `h : E n → ℝ`, `u : ℝ → E n → ℝ` and `I : Set ℝ`, these are:
+/-- **Gaussian growth specification.** A record of three predicates on functions on
+$\mathbb{R}^n$, with their exact defining conditions, for $h : \mathbb{R}^n \to \mathbb{R}$,
+$u : \mathbb{R} \times \mathbb{R}^n \to \mathbb{R}$ and a set $I \subseteq \mathbb{R}$ of times:
 
-* `HasAtMostGaussianGrowth h ↔
-  ∃ M a : ℝ, 0 ≤ M ∧ 0 ≤ a ∧ ∀ x : E n,
-    |h x| ≤ M * Real.exp (a * ‖x‖ ^ 2)`.
-* `HasUniformGaussianGrowthOn u I ↔
-  ∃ M a : ℝ, 0 ≤ M ∧ 0 ≤ a ∧ ∀ t ∈ I, ∀ x : E n,
-    |u t x| ≤ M * Real.exp (a * ‖x‖ ^ 2)`.
-* `HasGaussianUpperBoundOn u I ↔
-  ∃ M a : ℝ, 0 ≤ M ∧ 0 ≤ a ∧ ∀ t ∈ I, ∀ x : E n,
-    u t x ≤ M * Real.exp (a * ‖x‖ ^ 2)`.
+* $h$ has at most Gaussian growth exactly when there are $M, a \ge 0$ with
+  $|h(x)| \le M \exp(a \|x\|^2)$ for every $x$;
+* $u$ has Gaussian growth uniform on $I$ exactly when there are $M, a \ge 0$ with
+  $|u(t, x)| \le M \exp(a \|x\|^2)$ for every $t \in I$ and every $x$;
+* $u$ has a one-sided Gaussian upper bound on $I$ exactly when there are $M, a \ge 0$ with
+  $u(t, x) \le M \exp(a \|x\|^2)$ for every $t \in I$ and every $x$.
 
 The constants are finite because they are real numbers, and nonnegative. In each uniform
 bound they are chosen before time and space; the three predicates may use different constants.
-The one-sided upper bound imposes no bound on `-u`. Any time set is allowed, in particular
+The one-sided upper bound imposes no bound on $-u$. Any time set is allowed, in particular
 every interval; nonemptiness, continuity and measurability are not required. -/
 public structure GaussianGrowthSpec (n : ℕ) where
-  /-- At most Gaussian growth of spatial data. -/
+  /-- **At most Gaussian growth.** A function $h$ on $\mathbb{R}^n$ has at most Gaussian growth
+  when $|h(x)| \le M \exp(a \|x\|^2)$ for some $M, a \ge 0$ and every $x$. -/
   HasAtMostGaussianGrowth : (E n → ℝ) → Prop
-  /-- Absolute Gaussian growth uniform on a time set. -/
+  /-- **Uniform Gaussian growth on a time set.** A field $u$ has Gaussian growth uniform on $I$
+  when $|u(t, x)| \le M \exp(a \|x\|^2)$ for some $M, a \ge 0$, every $t \in I$ and every $x$. -/
   HasUniformGaussianGrowthOn : (ℝ → E n → ℝ) → Set ℝ → Prop
-  /-- One-sided Gaussian upper growth uniform on a time set. -/
+  /-- **One-sided Gaussian upper bound on a time set.** A field $u$ has a Gaussian upper bound
+  on $I$ when $u(t, x) \le M \exp(a \|x\|^2)$ for some $M, a \ge 0$, every $t \in I$ and every
+  $x$. -/
   HasGaussianUpperBoundOn : (ℝ → E n → ℝ) → Set ℝ → Prop
-  /-- Exact characterization of spatial growth. -/
+  /-- **Characterization of at most Gaussian growth.** $h$ has at most Gaussian growth exactly
+  when there are $M, a \ge 0$ with $|h(x)| \le M \exp(a \|x\|^2)$ for every $x$. -/
   hasAtMostGaussianGrowth_iff (h : E n → ℝ) :
     HasAtMostGaussianGrowth h ↔
       ∃ M a : ℝ, 0 ≤ M ∧ 0 ≤ a ∧ ∀ x : E n,
         |h x| ≤ M * Real.exp (a * ‖x‖ ^ 2)
-  /-- Exact characterization of uniform absolute growth. -/
+  /-- **Characterization of uniform Gaussian growth.** $u$ has Gaussian growth uniform on $I$
+  exactly when there are $M, a \ge 0$ with $|u(t, x)| \le M \exp(a \|x\|^2)$ for every $t \in I$
+  and every $x$. -/
   hasUniformGaussianGrowthOn_iff (u : ℝ → E n → ℝ) (I : Set ℝ) :
     HasUniformGaussianGrowthOn u I ↔
       ∃ M a : ℝ, 0 ≤ M ∧ 0 ≤ a ∧ ∀ t ∈ I, ∀ x : E n,
         |u t x| ≤ M * Real.exp (a * ‖x‖ ^ 2)
-  /-- Exact characterization of the one-sided upper bound. -/
+  /-- **Characterization of the one-sided Gaussian upper bound.** $u$ has a Gaussian upper
+  bound on $I$ exactly when there are $M, a \ge 0$ with $u(t, x) \le M \exp(a \|x\|^2)$ for every
+  $t \in I$ and every $x$. -/
   hasGaussianUpperBoundOn_iff (u : ℝ → E n → ℝ) (I : Set ℝ) :
     HasGaussianUpperBoundOn u I ↔
       ∃ M a : ℝ, 0 ≤ M ∧ 0 ≤ a ∧ ∀ t ∈ I, ∀ x : E n,
         u t x ≤ M * Real.exp (a * ‖x‖ ^ 2)
 
-/-- In every finite dimension $n$, the three Gaussian growth notions on $\mathbb R^n$, where
+/-- **Gaussian bounds on spatial growth.** In every finite dimension $n$, the three Gaussian growth notions on $\mathbb R^n$, where
 $\|x\|$ is the Euclidean norm. A function $h : \mathbb R^n \to \mathbb R$ has at most Gaussian
 growth when there are constants $M, a \ge 0$ with $|h(x)| \le M \exp(a \|x\|^2)$ for every $x$.
 A field $u(t, x)$ has Gaussian growth uniform on a set $I$ of times, any $I \subseteq \mathbb R$,

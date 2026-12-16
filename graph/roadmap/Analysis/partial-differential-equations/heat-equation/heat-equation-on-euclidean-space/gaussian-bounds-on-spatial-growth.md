@@ -6,11 +6,9 @@ $$
 |h(x)|\le M\exp(a|x|^2)\qquad(x\in\mathbb R^n),
 $$
 
-where $|x|$ is the Euclidean norm. For a field $u(t,x)$ the bound is uniform on a set $I$ of times when the same $M,a$ work for every $t\in I$ and every $x$. A **one-sided Gaussian upper bound** on $I$ means instead that $u(t,x)\le M\exp(a|x|^2)$ there; no bound on $-u$ is required.
+where $|x|$ is the Euclidean norm. For a field $u(t,x)$ the bound is uniform on a time interval $I$ when the same $M,a$ work for every $t\in I$ and every $x$. A **one-sided Gaussian upper bound** on $I$ means instead that $u(t,x)\le M\exp(a|x|^2)$ there; no bound on $-u$ is required.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
 - [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
