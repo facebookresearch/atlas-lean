@@ -14,14 +14,22 @@ The proof rests on the sharp capacity estimate of Theorem 3.1 and the representa
 
 - [Multidimensional Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Hitting times of closed sets by continuous adapted processes are stopping times](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md): the first hitting time $\tau_D$ of the closed target $D$, with $\inf\emptyset = \infty$
+- [Capacity and equilibrium potential of a reversible diffusion](capacity-equilibrium-potential-reversible-diffusion.md)
+- [Saddle points between two sets via minimal paths and gates](saddle-points-minimal-paths-gates.md)
+
+## Proof depends on
+
+- [Representation of mean hitting times by capacities and equilibrium potentials](mean-hitting-time-capacity-equilibrium-potential-representation.md)
+- [Sharp asymptotics of capacities for reversible diffusions](sharp-capacity-asymptotics-reversible-diffusion.md)
 
 ## Expansion
 
-1. The model: the reversible diffusion on $\mathbb{R}^d$ with confining potential ($F(x) \to +\infty$ as $|x| \to \infty$), its generator and invariant measure $e^{-F/\varepsilon}$, and assumptions (H1), (ND), (IB) with the definition of saddle points through gates (Definition 1.1).
-2. The potential-theoretic representation of mean hitting times, Eqs. (2.22)–(2.28).
-3. Theorem 3.1: sharp asymptotics of capacities by the Dirichlet principle near the saddle points.
-4. Theorem 3.2 with several saddle points, a priori regularity estimates for mean times (Section 4), and the reduction to Eq. (3.3).
-5. Separate target: the general closed targets $D$ of the source, characterized by its conditions relative to the saddle $z^*$ and the lower minima.
+- Prove that the a priori regularity estimate for mean hitting times of Proposition 4.3 holds (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 4, Proposition 4.3).
+- Prove that the a priori regularity estimate for mean hitting times of Proposition 4.7 holds (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 4, Proposition 4.7).
+- Prove that the a priori regularity estimate for mean hitting times of Corollary 4.8 holds (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 4, Corollary 4.8).
+- Prove that the reduction of the mean exit time of Theorem 6.2 holds (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 6, Theorem 6.2).
+- Prove that Theorem 3.2 follows from the sharp capacity estimates and the a priori regularity bounds (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 6).
+- Prove that the mean hitting time formula holds for the general closed targets $D$ satisfying the conditions of Theorem 3.2 (Bovier, Eckhoff, Gayrard and Klein, 2004, Theorem 3.2).
 
 ## Sources
 
