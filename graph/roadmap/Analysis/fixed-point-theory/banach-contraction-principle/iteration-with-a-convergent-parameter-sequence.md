@@ -1,5 +1,7 @@
 # Iteration with a convergent parameter sequence
 
+Let $C$ be a nonempty closed subset of a Banach space, $\Lambda$ a subset of a Banach space and $K_\lambda:C\to C$ a family indexed by $\lambda\in\Lambda$.
+
 Suppose the family $K_\lambda$ has a uniform one-step contraction bound $\theta$ and depends continuously on the parameter at each fixed state. If $\lambda_n\to\lambda$ in $\Lambda$, then from every $x_0\in C$ the iteration
 
 $$x_{n+1}=K_{\lambda_n}(x_n)$$
@@ -8,7 +10,8 @@ converges to the fixed point $x(\lambda)$ of the limiting map. No summability or
 
 ## Depends on
 
-- [One-step and mixed composition bounds](one-step-and-mixed-composition-bounds.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Uniform contraction family](one-step-and-mixed-composition-bounds.md)
 - [The fixed point of a contracting map](fixed-point.md)
 
 ## Proof depends on
@@ -22,4 +25,4 @@ Attach the finite-prefix/tail proof that the weighted geometric error sum tends 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=280), AMS Graduate Studies in Mathematics 140, §9.4, Theorem 9.11, (9.41), p. 268, and the two error inequalities in its proof, p. 269.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=280), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §9.4, Theorem 9.11, (9.41), p. 268, and the two error inequalities in its proof, p. 269.

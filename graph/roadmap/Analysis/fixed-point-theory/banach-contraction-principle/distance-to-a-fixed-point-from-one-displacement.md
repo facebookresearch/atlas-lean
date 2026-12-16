@@ -9,4 +9,4 @@ No completeness assumption or separately chosen fixed-point construction is need
 ## Sources
 
 - Mathlib, [`ContractingWith.dist_le_of_fixedPoint`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Contracting.lean#L256 "ContractingWith.dist_le_of_fixedPoint"), for the metric-space statement.
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=280), AMS Graduate Studies in Mathematics 140, §9.4, proof of Theorem 9.11, pp. 268–269, uses the special case comparing two parameter values on a closed Banach subset.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=280), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §9.4, proof of Theorem 9.11, pp. 268–269, uses the special case comparing two parameter values on a closed Banach subset.
