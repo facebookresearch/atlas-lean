@@ -113,13 +113,15 @@ theorem nonempty_iso_trivial_iff [J.HasSheafCompose (forget (ModuleCat.{w} R))]
   · rintro ⟨s⟩
     exact ⟨(asIso (ofSection T s)).symm⟩
 
-/-- **Morphisms of torsors and trivial torsors.** Let `M` be a sheaf of `R`-modules on a site.
+/-- **Morphisms of torsors and trivial torsors.** Let $(\mathcal{C}, J)$ be a site, $R$ a ring and
+$M$ a sheaf of $R$-modules on $\mathcal{C}$.
 
-1. Every morphism of `M`-torsors is an isomorphism.
-2. Suppose that sheaves of `R`-modules on the site stay sheaves after forgetting to sets
-   (`J.HasSheafCompose (forget (ModuleCat R))`), so that the trivial torsor `M` is defined. Then an
-   `M`-torsor is isomorphic to the trivial torsor `M` if and only if its sheaf of sets has a global
-   section: a family of sections over all objects compatible with the restriction maps.
+1. Every morphism of $M$-torsors is an isomorphism.
+2. Suppose that the sheaves of sets underlying sheaves of $R$-modules on $(\mathcal{C}, J)$ are
+   sheaves, so that $M$, acting on itself, is an $M$-torsor: the trivial torsor. Then an $M$-torsor
+   $P$ is isomorphic to the trivial torsor exactly when $P$ has a global section, a family of
+   sections $s_U \in P(U)$ over all objects $U$ of $\mathcal{C}$, compatible with the restriction
+   maps.
 
 Source: the Stacks Project, Section 21.4 (Tag 03AG): the remark after Definition 21.4.1
 (Tag 03AH), that a morphism of torsors is an isomorphism, for item 1, and Lemma 21.4.2 (Tag 03AI),
