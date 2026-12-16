@@ -7,8 +7,8 @@ subject names a whole roadmap article, as `../../roadmap/result.md` does from
 `links/roadmap/result.jsonl`, carries that article's facts. Its frontmatter
 holds only the settings `open_statements`, `tracks_lean`, `published` and
 `coverage_list_limit`; every load warns once about the articles whose
-frontmatter holds a fact, which only the commands moving facts read; render
-refuses while one does. `links/roadmap/_defaults.json`, as
+frontmatter holds a fact, which it does not read; render refuses while one
+does. `links/roadmap/_defaults.json`, as
 `{"object": {"type": "lean", "uri": "../../.."}}`, makes every end without a
 `uri` the project's, so an end needs only its `location`.
 
@@ -22,5 +22,4 @@ refuses while one does. `links/roadmap/_defaults.json`, as
 
 Loading never refuses a vault over the folder: every fact it leaves out draws a
 counted warning saying why. It checks only the fields it reads; `check` adds
-literature-links' validation. `autoform migrate links blueprint --write` moves
-each article's facts, its ID among them, into its own annotation.
+literature-links' validation.
