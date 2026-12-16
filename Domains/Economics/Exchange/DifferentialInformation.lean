@@ -139,7 +139,7 @@ a family $(x_i)$ with $x_i \in X_i$ for every $i$. The construction gives the ec
 
 * an allocation is feasible when $\sum_i x_i = \sum_i w_i$, with no free disposal;
 * it is individually rational when $w_i \notin P_i(x_i)$ for every $i$;
-* it is Pareto optimal, relative to the partitions $H_i$, when it is feasible and no other feasible
+* it is Pareto optimal, relative to the partitions $H_i$, when it is feasible and no feasible
   allocation $(x'_i)$ gives every agent $i$ a bundle $x'_i \in P_i(x_i)$;
 * a pair of an allocation $(x_i)$ and a continuous linear map $p : E^\Omega \to \mathbb R$ is a
   quasi-equilibrium when the allocation is feasible, $p \ne 0$, and every agent $i$ has
@@ -152,7 +152,7 @@ a family $(x_i)$ with $x_i \in X_i$ for every $i$. The construction gives the ec
 No property of the order or the topology of $E$ is assumed.
 
 Source: [K. Podczeck and N. C. Yannelis, *Equilibrium theory with asymmetric information and with
-infinitely many commodities* (§2, pp. 154–155, and §3, p. 155)][podczeck2008equilibrium], stated
+infinitely many commodities* (§2, p. 154, and §3, p. 155)][podczeck2008equilibrium], stated
 there for an ordered Hausdorff locally convex space $E$ and agents numbered $1, \dots, n$. -/
 def differentialInformationEconomy {E Ω : Type*} [AddCommGroup E] [Module ℝ E] [PartialOrder E]
     [TopologicalSpace E] [Fintype Ω] [DecidableEq Ω] [Nonempty Ω] {n : ℕ}
