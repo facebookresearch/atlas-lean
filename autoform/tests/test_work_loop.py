@@ -1774,6 +1774,37 @@ def test_the_picker_and_the_loop_read_one_task_list(tmp_path):
         assert load(task_source=str(listed)).claims is None  # unknown
 
 
+def test_a_picker_naming_a_json_lines_task_list_is_read_back_without_a_source(tmp_path):
+    # A committed snapshot: a header record, then one task a line; the picker names it, and no profile source is set.
+    listed = tmp_path / "tasks.jsonl"
+    header = {"schema": "atlas-work-snapshot/v1", "kind": "tasks", "autoform_schema": "autoform-work/v2",
+              "commit": "c1", "commit_date": "2026-12-13T00:00:00+00:00"}
+    listed.write_text(json.dumps(header) + "\n" + json.dumps(TASK) + "\n")
+    script = tmp_path / "pick.py"
+    script.write_text(textwrap.dedent("""\
+        import json, sys
+        print(json.dumps({"tasks": sys.argv[0].replace("pick.py", "tasks.jsonl"), "commit": "c1", "next": [],
+                          "taken_by": [{"node_id": %r, "pull_requests": [7]}]}))
+        """ % TASK["node_id"]))
+    found = tasks.load_tasks(Profile(task_command=(sys.executable, str(script)), tasks_option="--tasks"),
+                             tmp_path, tasks_override=None, env=dict(os.environ), open_pulls=lambda: [])
+    assert found.claims == {TASK["article_id"]: [7]}
+    assert [item["node_id"] for item in found.items] == [TASK["node_id"]]
+
+
+def test_a_json_lines_task_list_reads_as_its_header_with_its_tasks(tmp_path):
+    listed = tmp_path / "tasks.jsonl"
+    header = {"schema": "atlas-work-snapshot/v1", "kind": "tasks", "autoform_schema": "autoform-work/v2",
+              "commit": "c1", "commit_date": "2026-12-13T00:00:00+00:00"}
+    listed.write_text(json.dumps(header) + "\n" + json.dumps(TASK) + "\n")
+    assert tasks.read_task_file(str(listed)) == {**header, "schema": "autoform-work/v2", "items": [TASK]}
+    # Text that is neither JSON nor JSON Lines objects still fails as before.
+    broken = tmp_path / "broken.jsonl"
+    broken.write_text(json.dumps(header) + "\n[1]\n")
+    with pytest.raises(tasks.TaskError, match="cannot read the task list"):
+        tasks.read_task_file(str(broken))
+
+
 class HandInGitHub:
     """A draft pull request and its fork branch, which the hand-in reads and writes. ``fail`` names writes that
     raise before they apply, ``lost`` writes that apply but whose answer is lost, and ``after`` changes the pull
@@ -2553,6 +2584,7 @@ def test_a_hook_left_in_the_checkout_does_not_run_in_the_loop_s_git_calls(tmp_pa
     commit = git(tmp_path, "rev-parse", "HEAD")
     ran = tmp_path / "hook-ran"
     hook = tmp_path / ".git" / "hooks" / "post-checkout"
+    hook.parent.mkdir(parents=True, exist_ok=True)  # a git whose `init` copies no templates makes no hooks/
     hook.write_text(f"#!/bin/sh\ntouch {ran}\n")
     hook.chmod(0o755)
     gitops.reset_worktree(tmp_path, commit)

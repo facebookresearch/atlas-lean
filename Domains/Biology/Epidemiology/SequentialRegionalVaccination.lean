@@ -247,15 +247,7 @@ theorem coverage_sequentialRate {K : ℕ} {v T : ℝ} (hT : 0 ≤ T) {k : ℕ} (
 private lemma coverage_uniformRate_lt_iff {v T : ℝ} (hv : 0 < v) (hT : 0 < T) (k : ℕ) (t : ℝ) :
     coverage (uniformRate v T) k t < v * T ↔ t < T := by
   rw [coverage_uniformRate hT.le, mul_lt_mul_iff_of_pos_left hv]
-  constructor
-  · intro h1
-    by_contra h2
-    rw [not_lt] at h2
-    rw [min_eq_right h2, max_eq_right hT.le] at h1
-    exact lt_irrefl _ h1
-  · intro h1
-    rw [min_eq_left h1.le]
-    exact max_lt hT h1
+  simp [max_lt_iff, min_lt_iff, hT]
 
 -- Under the sequential schedule (`K ≥ 1`, `v, T > 0`), the coverage of region `k ≥ 1` is below
 -- `v T` exactly before `t_k = k T / K`.
@@ -271,15 +263,7 @@ private lemma coverage_sequentialRate_lt_iff {K : ℕ} {v T : ℝ} (hK : 0 < K) 
     ring
   rw [coverage_sequentialRate hT.le hk, hvT, mul_lt_mul_iff_of_pos_left (by positivity),
     sub_lt_sub_iff_right]
-  constructor
-  · intro h1
-    by_contra h2
-    rw [not_lt] at h2
-    rw [min_eq_right h2, max_eq_right hlt.le] at h1
-    exact lt_irrefl _ h1
-  · intro h1
-    rw [min_eq_left h1.le]
-    exact max_lt hlt h1
+  simp [max_lt_iff, min_lt_iff, hlt]
 
 -- Under the uniform schedule (`v, T > 0`) with target `v T`, every region is infected exactly
 -- before `T`.
@@ -302,6 +286,17 @@ private lemma isLeast_of_lt_iff {f : ℝ → ℝ} {p τ : ℝ} (H : ∀ t, f t <
     simp only [Set.mem_ofPred_eq, Set.mem_Ici, ← not_lt, H]
   rw [this]
   exact isLeast_Ici
+
+/-- Let `f k t < p` hold exactly for `t < τ k`, for every `k ∈ s`. If `τ k ≤ T` for every
+`k ∈ s` and `τ k₀ = T` for some `k₀ ∈ s`, then `T` is the first time `t` with `p ≤ f k t` for
+every `k ∈ s`. -/
+private lemma isLeast_forall_of_lt_iff {s : Finset ℕ} {f : ℕ → ℝ → ℝ} {p T : ℝ} {τ : ℕ → ℝ}
+    {k₀ : ℕ} (H : ∀ k ∈ s, ∀ t, f k t < p ↔ t < τ k) (hτ : ∀ k ∈ s, τ k ≤ T) (hk₀ : k₀ ∈ s)
+    (hτk₀ : τ k₀ = T) : IsLeast {t | ∀ k ∈ s, p ≤ f k t} T := by
+  refine ⟨fun k hk => not_lt.mp fun h' => ?_, fun t ht => ?_⟩
+  · exact not_le.mpr ((H k hk T).mp h') (hτ k hk)
+  · rw [← hτk₀]
+    exact (isLeast_of_lt_iff (H k₀ hk₀)).2 (ht k₀ hk₀)
 
 /-! ### The main theorem -/
 
@@ -416,23 +411,14 @@ theorem campaignInfections_sequential_uniform {K : ℕ} {v T h p : ℝ} (hK : 0 
   · -- region `k` reaches the target at `t_k` under the sequential schedule
     intro k hk
     exact isLeast_of_lt_iff (coverage_sequentialRate_lt_iff hK hv hT (Finset.mem_Icc.mp hk).1)
-  · -- the uniform campaign ends at `T`
-    refine ⟨fun k _ => ?_, fun t ht => ?_⟩
-    · exact not_lt.mp fun h' => lt_irrefl T ((coverage_uniformRate_lt_iff hv hT k T).mp h')
-    · by_contra h'
-      rw [not_le] at h'
-      exact absurd ((coverage_uniformRate_lt_iff hv hT 1 t).mpr h')
-        (not_lt.mpr (ht 1 (Finset.mem_Icc.mpr ⟨le_rfl, hK⟩)))
-  · -- the sequential campaign ends at `T`
-    refine ⟨fun k hk => ?_, fun t ht => ?_⟩
-    · refine not_lt.mp fun h' => ?_
-      have := (coverage_sequentialRate_lt_iff hK hv hT (Finset.mem_Icc.mp hk).1 T).mp h'
-      exact absurd (htk k hk).2 (not_le.mpr this)
-    · by_contra h'
-      rw [not_le] at h'
-      have hKT : (K : ℝ) * T / K = T := by field_simp
-      have := (coverage_sequentialRate_lt_iff hK hv hT hK t).mpr (by rw [hKT]; exact h')
-      exact absurd this (not_lt.mpr (ht K (Finset.mem_Icc.mpr ⟨hK, le_rfl⟩)))
+  · -- the uniform campaign ends at `T`, when region `1` reaches the target
+    exact isLeast_forall_of_lt_iff (τ := fun _ => T)
+      (fun k _ => coverage_uniformRate_lt_iff hv hT k) (fun _ _ => le_rfl)
+      (Finset.mem_Icc.mpr ⟨le_rfl, hK⟩) rfl
+  · -- the sequential campaign ends at `T = t_K`, when region `K` reaches the target
+    exact isLeast_forall_of_lt_iff (τ := fun k => k * T / K)
+      (fun k hk => coverage_sequentialRate_lt_iff hK hv hT (Finset.mem_Icc.mp hk).1)
+      (fun k hk => (htk k hk).2) (Finset.mem_Icc.mpr ⟨hK, le_rfl⟩) (by field_simp)
   · -- the sequential total is the fraction `(K + 1) / (2 K)` of the uniform one
     rw [hseq, hfrac, huni]
     ring

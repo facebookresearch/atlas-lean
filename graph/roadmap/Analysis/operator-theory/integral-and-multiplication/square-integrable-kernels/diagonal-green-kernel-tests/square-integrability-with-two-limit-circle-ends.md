@@ -8,6 +8,7 @@ In particular $R_A(z)$ is Hilbert–Schmidt and compact. This assertion does not
 
 ## Depends on
 
+- [Operators determined by square-integrable kernels](../operators-and-kernel-norms.md)
 - [Canonical Green kernel from endpoint solutions](canonical-green-kernel-from-endpoint-solutions.md): the all-parameter limit-circle criterion at both ends gives $u_a(z),u_b(z)\in L^2(I,r\,dx)$ at the chosen resolvent point, including when $z$ is real (Theorem 9.9).
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
