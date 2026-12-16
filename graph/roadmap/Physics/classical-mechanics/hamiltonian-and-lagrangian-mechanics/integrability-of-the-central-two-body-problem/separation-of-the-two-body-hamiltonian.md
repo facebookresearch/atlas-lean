@@ -12,6 +12,7 @@ Thus $P$ is constant and $Q(t)=Q(0)+tP/M$ on any solution interval containing ze
 
 ## Depends on
 
+- [Hamiltonian Vector Field](../hamiltonian-vector-field.md)
 - [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Legendre transform and hyperregular Lagrangians](../variational-mechanics-and-noether-theory/legendre-transform-and-hyperregular-lagrangian.md): the fiber derivative defines the conjugate momenta, and the Hamiltonian is the Legendre transform in the velocities.
 

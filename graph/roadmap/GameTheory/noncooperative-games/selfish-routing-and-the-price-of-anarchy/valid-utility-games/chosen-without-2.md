@@ -1,3 +1,4 @@
 # Chosen Without
 
-The elements selected by players other than `i`, retaining any shared selection.
+The elements selected by the other players. This retains an element selected by both
+`i` and another player.
