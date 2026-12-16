@@ -48,7 +48,7 @@ is built from the finite-state scans of `StreamScan` and the payload test `posit
 
 Source: derived here, for MULTIPROCESSOR SCHEDULING, problem [SS8] of M. R. Garey and
 D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*,
-W. H. Freeman (1979) (not read).
+W. H. Freeman (1979) (not read; unverified).
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiprocessorScheduling
