@@ -20,11 +20,12 @@ None.
 
 ## Expansion
 
-- Define, for complex numbers $\alpha_1, \dots, \alpha_n$, the $n$-mode coherent state $|\alpha_1, \dots, \alpha_n\rangle = \bigotimes_{l=1}^{n} e^{-|\alpha_l|^2/2} \sum_{k \ge 0} \frac{\alpha_l^k}{\sqrt{k!}} |k\rangle_l$, where $|k\rangle_l$ is the $k$-th number state of mode $l$ (used without proof in Bondar and Pechen, 2020, discussion after Theorem 1).
-- Prove that for $l = 1, \dots, n$ and complex numbers $\alpha_1, \dots, \alpha_n$, the coherent state defined above satisfies $\hat a_l |\alpha_1, \dots, \alpha_n\rangle = \alpha_l |\alpha_1, \dots, \alpha_n\rangle$ (stated without proof in Bondar and Pechen, 2020, discussion after Theorem 1).
-- Prove that the coherent state with $\alpha_1 = \dots = \alpha_n = 0$ is the vacuum vector $|0, \dots, 0\rangle$ (stated without proof in Bondar and Pechen, 2020, discussion after Theorem 1).
-- Prove that for $l = 1, \dots, n$ and nonnegative integers $x_1, \dots, x_n$, the coherent states defined above satisfy $\hat D_l |x_1, \dots, x_l, \dots, x_n\rangle = |x_1, \dots, x_l + 1, \dots, x_n\rangle$ (stated without proof in Bondar and Pechen, 2020, discussion after Theorem 1).
+- Define, for complex numbers $\alpha_1, \dots, \alpha_n$, the $n$-mode coherent state $|\alpha_1, \dots, \alpha_n\rangle = \bigotimes_{l=1}^{n} e^{-|\alpha_l|^2/2} \sum_{k \ge 0} \frac{\alpha_l^k}{\sqrt{k!}} |k\rangle_l$, where $|k\rangle_l$ is the $k$-th number state of mode $l$ (used without proof in Bondar and Pechen, 2020, arXiv:1907.10082v2, discussion after Theorem 1).
+- Prove that for $l = 1, \dots, n$ and complex numbers $\alpha_1, \dots, \alpha_n$, the coherent state defined above satisfies $\hat a_l |\alpha_1, \dots, \alpha_n\rangle = \alpha_l |\alpha_1, \dots, \alpha_n\rangle$ (stated without proof in Bondar and Pechen, 2020, arXiv:1907.10082v2, discussion after Theorem 1).
+- Prove that the coherent state with $\alpha_1 = \dots = \alpha_n = 0$ is the vacuum vector $|0, \dots, 0\rangle$ (stated without proof in Bondar and Pechen, 2020, arXiv:1907.10082v2, discussion after Theorem 1).
+- Prove that for $l = 1, \dots, n$ and nonnegative integers $x_1, \dots, x_n$, the coherent states defined above satisfy $\hat D_l |x_1, \dots, x_l, \dots, x_n\rangle = |x_1, \dots, x_l + 1, \dots, x_n\rangle$ (stated without proof in Bondar and Pechen, 2020, arXiv:1907.10082v2, discussion after Theorem 1).
 
 ## Sources
 
 - D. I. Bondar and A. N. Pechen, "Uncomputability and complexity of quantum control", *Scientific Reports* 10, 2020, article 1195, doi:10.1038/s41598-019-56804-1; read in arXiv:1907.10082v2, whose numbering is used: the definition of digitized quantum control in the section "Digitized Quantum Control", and Theorem 1 with the discussion after it in the section "Simulation of a Diophantine equation with digitized quantum control".
+- arXiv:1907.10082v2 (2020), read; published as D. I. Bondar and A. N. Pechen, *Scientific Reports* 10 (2020), article 1195.

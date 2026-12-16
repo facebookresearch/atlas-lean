@@ -31,8 +31,9 @@ The source further asserts that preparing a target state is uncomputable as well
 
 ## Expansion
 
-- Prove that for every policy $\mathbf{p}$ of the bosonic control problem, $J_{\hat O}(\mathbf{p})$ is a nonpositive integer (stated without proof in Bondar and Pechen, 2020, paragraph on $\varepsilon$-accuracy after Theorem 1).
+- Prove that for every policy $\mathbf{p}$ of the bosonic control problem, $J_{\hat O}(\mathbf{p})$ is a nonpositive integer (stated without proof in Bondar and Pechen, 2020, arXiv:1907.10082v2, paragraph on $\varepsilon$-accuracy after Theorem 1).
 
 ## Sources
 
 - D. I. Bondar and A. N. Pechen, "Uncomputability and complexity of quantum control", *Scientific Reports* 10, 2020, article 1195, doi:10.1038/s41598-019-56804-1; read in arXiv:1907.10082v2, whose numbering is used: the definition of digitized quantum control, Theorem 1 (the reduction of Diophantine equations to multimode coherent-state control) with the paragraph on $\varepsilon$-accuracy before it and the discussion after it, the section "Uncomputability and complexity of digitized quantum control", and Theorems 2 and 3 of the Methods section.
+- arXiv:1907.10082v2 (2020), read; published as D. I. Bondar and A. N. Pechen, *Scientific Reports* 10 (2020), article 1195.
