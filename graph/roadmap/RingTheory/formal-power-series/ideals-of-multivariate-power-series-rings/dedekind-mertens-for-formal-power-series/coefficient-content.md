@@ -9,7 +9,7 @@ All coefficients are allowed in this generating family. The ideal belongs to $R$
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md), with one letter: a word of length $i$ labels the coefficient of $X^i$.
+- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md), with one letter: a word of length $i$ labels the coefficient of $X^i$.
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 
 ## Proof depends on
@@ -22,8 +22,7 @@ Realize the ideal as the span in the coefficient ring of the image of the full c
 
 ## Related results
 
-- [The content ideal of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/683cb0605545be6abf54517c9defaa9b7e23c9c2/graph/roadmap/RingTheory/factorization-domains/dedekind-mertens-and-gaussian-polynomials/content-ideal.md), for a finite coefficient list.
-- [A coefficient test for extension of a finitely generated ideal](https://github.com/facebookresearch/atlas-lean/blob/44e170e9ea98ccd92780d584310dbab0dec6ec19/graph/roadmap/RingTheory/formal-power-series/ideals-of-multivariate-power-series-rings/finitely-generated-coefficient-test.md), for the corresponding membership question in an extended ideal.
+- [The content ideal of a polynomial](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/content-ideal.md), for a finite coefficient list.
 
 ## Sources
 

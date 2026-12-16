@@ -29,7 +29,7 @@ After localizing the coefficient ideals, induct on the number of generators of t
 
 ## Related results
 
-- [The Dedekind–Mertens content formula](https://github.com/facebookresearch/atlas-lean/blob/683cb0605545be6abf54517c9defaa9b7e23c9c2/graph/roadmap/RingTheory/factorization-domains/dedekind-mertens-and-gaussian-polynomials/dedekind-mertens.md), for polynomials and a degree bound instead of the local generator count.
+- [The Dedekind–Mertens content formula](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/dedekind-mertens.md), for polynomials and a degree bound instead of the local generator count.
 
 ## Sources
 
