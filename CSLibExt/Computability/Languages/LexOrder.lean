@@ -148,9 +148,9 @@ def LexIsomorphic (L : Language α) (L' : Language β) : Prop :=
   Nonempty ({w // w ∈ L} ≃o {w // w ∈ L'})
 
 /-- **Isomorphic lexicographic orders, by strictly monotone bijections.** Let $L$ and $L'$ be
-languages over alphabets with linear orders, ordered lexicographically. Then $(L, <_\ell)$ and
-$(L', <_\ell)$ are isomorphic exactly when there is a bijection $h : L \to L'$ such that
-$u <_\ell v$ implies $h(u) <_\ell h(v)$ for all $u, v \in L$.
+languages over alphabets with linear orders, each ordered lexicographically ($<_\ell$). Then
+$(L, <_\ell)$ and $(L', <_\ell)$ are isomorphic exactly when there is a bijection $h : L \to L'$
+such that $u <_\ell v$ implies $h(u) <_\ell h(v)$ for all $u, v \in L$.
 
 Source: derived here; the condition on the right is the definition of isomorphic linear orderings in
 Z. Ésik, *An undecidable property of context-free linear orders*, *Information Processing Letters*
@@ -163,10 +163,10 @@ theorem lexIsomorphic_iff_exists_bijective_strictMono {L : Language α} {L' : La
     fun ⟨h, hbij, hmono⟩ ↦ ⟨hmono.orderIsoOfSurjective h hbij.2⟩⟩
 
 /-- **Order type η, intrinsically.** Let $L$ be a language over a countable alphabet with a linear
-order, ordered lexicographically. Then $(L, <_\ell)$ has order type $\eta$ exactly when $L$ is
-nonempty and $(L, <_\ell)$ is a dense linear order without endpoints: $<_\ell$ is a strict total
-order on $L$, between any two words $u <_\ell v$ of $L$ lies a third, and every word of $L$ has a
-smaller and a larger word in $L$.
+order, ordered lexicographically ($<_\ell$). Then $(L, <_\ell)$ has order type $\eta$ exactly when
+$L$ is nonempty and $(L, <_\ell)$ is a dense linear order without endpoints: $<_\ell$ is a strict
+total order on $L$, between any two words $u <_\ell v$ of $L$ lies a third, and every word of $L$
+has a smaller and a larger word in $L$.
 
 Source: derived here; Z. Ésik, *An undecidable property of context-free linear orders*, *Information
 Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
@@ -192,7 +192,8 @@ theorem hasLexOrderTypeEta_iff [Countable α] {L : Language α} :
     have : NoMaxOrder {w // w ∈ L} := ⟨hmax⟩
     exact Order.iso_of_countable_dense _ _
 
-/-- **A lexicographic order of type η is dense.** If $(L, <_\ell)$ has order type $\eta$, then
+/-- **A lexicographic order of type η is dense.** Let $L$ be a language over an alphabet with a
+linear order, ordered lexicographically ($<_\ell$). If $(L, <_\ell)$ has order type $\eta$, then
 it is dense: $L$ has at least two words and between any two words $u <_\ell v$ of $L$ lies a
 third.
 
@@ -202,39 +203,44 @@ theorem HasLexOrderTypeEta.isLexDense {L : Language α} (h : HasLexOrderTypeEta 
   obtain ⟨e⟩ := h
   exact ⟨e.symm.injective.nontrivial, (denselyOrdered_iff_of_orderIsoClass e).2 inferInstance⟩
 
-/-- **Isomorphism of lexicographic orders is reflexive.** For every language $L$ over an alphabet
-with a linear order, $(L, <_\ell)$ is isomorphic to itself.
+/-- **Isomorphism of lexicographic orders is reflexive.** Let $L$ be a language over an alphabet
+with a linear order, ordered lexicographically ($<_\ell$). Then $(L, <_\ell)$ is isomorphic to
+itself.
 
 Source: derived here. -/
 theorem LexIsomorphic.refl (L : Language α) : LexIsomorphic L L :=
   ⟨OrderIso.refl _⟩
 
-/-- **Isomorphism of lexicographic orders is symmetric.** If $(L, <_\ell)$ is isomorphic to
-$(L', <_\ell)$, then $(L', <_\ell)$ is isomorphic to $(L, <_\ell)$.
+/-- **Isomorphism of lexicographic orders is symmetric.** Let $L$ and $L'$ be languages over
+alphabets with linear orders, each ordered lexicographically ($<_\ell$). If $(L, <_\ell)$ is
+isomorphic to $(L', <_\ell)$, then $(L', <_\ell)$ is isomorphic to $(L, <_\ell)$.
 
 Source: derived here. -/
 theorem LexIsomorphic.symm {L : Language α} {L' : Language β} (h : LexIsomorphic L L') :
     LexIsomorphic L' L :=
   h.map OrderIso.symm
 
-/-- **Isomorphism of lexicographic orders is transitive.** If $(L, <_\ell)$ is isomorphic to
-$(L', <_\ell)$ and $(L', <_\ell)$ is isomorphic to $(L'', <_\ell)$, then $(L, <_\ell)$ is
-isomorphic to $(L'', <_\ell)$.
+/-- **Isomorphism of lexicographic orders is transitive.** Let $L$, $L'$ and $L''$ be languages
+over alphabets with linear orders, each ordered lexicographically ($<_\ell$). If $(L, <_\ell)$ is
+isomorphic to $(L', <_\ell)$ and $(L', <_\ell)$ is isomorphic to $(L'', <_\ell)$, then
+$(L, <_\ell)$ is isomorphic to $(L'', <_\ell)$.
 
 Source: derived here. -/
 theorem LexIsomorphic.trans {L : Language α} {L' : Language β} {L'' : Language γ}
     (h : LexIsomorphic L L') (h' : LexIsomorphic L' L'') : LexIsomorphic L L'' :=
   h.elim fun e ↦ h'.elim fun e' ↦ ⟨e.trans e'⟩
 
-/-- **Lexicographic orders of type η are isomorphic.** If $(L, <_\ell)$ and $(L', <_\ell)$
-both have order type $\eta$, then they are isomorphic.
+/-- **Lexicographic orders of type η are isomorphic.** Let $L$ and $L'$ be languages over
+alphabets with linear orders, each ordered lexicographically ($<_\ell$). If $(L, <_\ell)$ and
+$(L', <_\ell)$ both have order type $\eta$, then they are isomorphic.
 
 Source: derived here. -/
 theorem HasLexOrderTypeEta.lexIsomorphic {L : Language α} {L' : Language β}
     (h : HasLexOrderTypeEta L) (h' : HasLexOrderTypeEta L') : LexIsomorphic L L' :=
   h.elim fun e ↦ h'.elim fun e' ↦ ⟨e.trans e'.symm⟩
 
-/-- **Isomorphic lexicographic orders are dense together.** If $(L, <_\ell)$ and
+/-- **Isomorphic lexicographic orders are dense together.** Let $L$ and $L'$ be languages over
+alphabets with linear orders, each ordered lexicographically ($<_\ell$). If $(L, <_\ell)$ and
 $(L', <_\ell)$ are isomorphic, then one is dense exactly when the other is.
 
 Source: derived here. -/
@@ -247,7 +253,8 @@ theorem LexIsomorphic.isLexDense_iff {L : Language α} {L' : Language β}
   · rintro ⟨h₁, h₂⟩
     exact ⟨e.symm.injective.nontrivial, (denselyOrdered_iff_of_orderIsoClass e).2 h₂⟩
 
-/-- **Isomorphic lexicographic orders have order type η together.** If $(L, <_\ell)$ and
+/-- **Isomorphic lexicographic orders have order type η together.** Let $L$ and $L'$ be languages
+over alphabets with linear orders, each ordered lexicographically ($<_\ell$). If $(L, <_\ell)$ and
 $(L', <_\ell)$ are isomorphic, then one has order type $\eta$ exactly when the other has.
 
 Source: derived here. -/
