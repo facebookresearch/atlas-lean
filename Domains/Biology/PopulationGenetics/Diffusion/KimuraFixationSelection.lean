@@ -61,7 +61,7 @@ namespace MathlibExt.Biology.PopulationGenetics.Diffusion
 
 -- Neutral perturbation at interior frequencies: the slope of `σ ↦ kimuraFixation σ x`
 -- at `σ = 0` is a `0/0` limit, resolved by one mean-value step and first-order limits.
-private theorem hasDerivAt_kimuraFixation_sigma_zero_aux {x : ℝ} (_hx : x ∈ Ioo (0 : ℝ) 1) :
+private theorem hasDerivAt_kimuraFixation_sigma_zero_aux {x : ℝ} :
     HasDerivAt (fun σ => kimuraFixation σ x) (x * (1 - x)) 0 := by
   have hE1 : ∀ t : ℝ, HasDerivAt (fun σ => Real.exp (-2*σ*x))
       (Real.exp (-2*t*x)*(-2*x)) t := by
@@ -316,7 +316,7 @@ theorem strictMono_kimuraFixation_in_sigma {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1
     by_cases hs : s = 0
     · subst hs
       rw [ite_eq_left rfl]
-      exact hasDerivAt_kimuraFixation_sigma_zero_aux hx
+      exact hasDerivAt_kimuraFixation_sigma_zero_aux
     · rw [ite_eq_right hs]
       have hinner1 : HasDerivAt (fun σ : ℝ => -2*σ*x) (-2*x) s := by
         simpa using ((hasDerivAt_id s).const_mul (-2)).mul_const x
@@ -397,6 +397,6 @@ theorem hasDerivAt_kimuraFixation_sigma_zero {x : ℝ} (hx : x ∈ Icc (0 : ℝ)
         funext fun σ => kimuraFixation_one_right σ
       rw [hfun]
       simpa using hasDerivAt_const _ _
-    · exact hasDerivAt_kimuraFixation_sigma_zero_aux ⟨h0, h1⟩
+    · exact hasDerivAt_kimuraFixation_sigma_zero_aux
 
 end MathlibExt.Biology.PopulationGenetics.Diffusion
