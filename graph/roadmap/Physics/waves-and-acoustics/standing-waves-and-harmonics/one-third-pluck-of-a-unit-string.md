@@ -18,6 +18,7 @@ $$
 
 ## Depends on
 
+- [Fixed-end string problem with prescribed displacement and velocity](fixed-end-string-problem.md)
 - [Classical time derivative](../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
 - [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
@@ -26,7 +27,7 @@ $$
 ## Proof depends on
 
 - [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md)
-- [Fourier series of a square-integrable function converge in L²](../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md): apply the coefficient formula on the circle of length two to the odd periodic extension in Step 3 (p. 58). Pairing the positive and negative frequencies gives the real sine coefficient $2\int_0^1 g(s)\sin(j\pi s)\,ds$; no pointwise wave-equation conclusion is needed.
+- [Sine-series representation of a fixed-end string displacement](fixed-end-string-sine-series.md): zero initial velocity leaves the cosine time factors.
 - [Product rule in integral form](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/add-integral-mul-add-integral.md): apply integration by parts separately on $[0,1/3]$ and $[1/3,1]$ to the two affine pieces of the profile in Example 2.71.
 
 ## Sources

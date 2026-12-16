@@ -68,15 +68,41 @@ def _items(data: object, source: str) -> list[dict[str, object]]:
 
 
 def read_task_file(source: str, *, timeout: float = 120) -> object:
-    """JSON from a file or an HTTPS URL."""
+    """JSON from a file or an HTTPS URL, or a JSON Lines task list read as one object (see ``json_lines_tasks``)."""
 
     try:
         if re.match(r"https?://", source):
             with urllib.request.urlopen(source, timeout=timeout) as response:  # noqa: S310 - https task lists
-                return json.loads(response.read())
-        return json.loads(Path(source).read_text(encoding="utf-8"))
+                text = response.read().decode("utf-8")
+        else:
+            text = Path(source).read_text(encoding="utf-8")
+        try:
+            return json.loads(text)
+        except ValueError:
+            listed = json_lines_tasks(text)
+            if listed is None:
+                raise
+            return listed
     except (OSError, ValueError) as error:
         raise TaskError(f"cannot read the task list {source}: {error}") from None
+
+
+def json_lines_tasks(text: str) -> dict[str, object] | None:
+    """A JSON Lines task list, such as a committed snapshot of ``autoform work list --json``: a header object on the
+    first line, then one task object a line. It reads as the header with the tasks as its ``items``, and with the
+    header's ``autoform_schema``, when it gives one, as its ``schema``. None for any other text."""
+
+    lines = text.splitlines()
+    try:
+        records = [json.loads(line) for line in lines]
+    except ValueError:
+        return None
+    if not records or not all(isinstance(record, dict) for record in records) or "items" in records[0]:
+        return None
+    header = dict(records[0])
+    if isinstance(header.get("autoform_schema"), str):
+        header["schema"] = header["autoform_schema"]
+    return {**header, "items": records[1:]}
 
 
 def names_article_id(texts: Iterable[str], article_id: str) -> bool:

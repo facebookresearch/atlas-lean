@@ -22,6 +22,7 @@ PDE existence, regularity and qualitative results: Cauchy–Kovalevskaya, heat a
 - [Riemann problem for hyperbolic systems](riemann-problem-for-hyperbolic-systems/README.md)
 - [Singularity formation for the Euler equations](singularity-formation-for-the-euler-equations/README.md)
 - [Viscosity solutions of Hamilton–Jacobi equations](viscosity-solutions-of-hamilton-jacobi-equations/README.md)
+- [Wave equation on the line](wave-equation-on-the-line/README.md)
 - [Weak solutions of elliptic equations](weak-solutions-of-elliptic-equations/README.md)
 - [Weak solutions of parabolic equations](weak-solutions-of-parabolic-equations/README.md)
 - [Conservation laws with concave flux](conservation-laws-with-concave-flux/README.md)
