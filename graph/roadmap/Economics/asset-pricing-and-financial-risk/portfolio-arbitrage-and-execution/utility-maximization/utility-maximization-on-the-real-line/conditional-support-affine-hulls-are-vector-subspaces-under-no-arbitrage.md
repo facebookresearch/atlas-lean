@@ -15,9 +15,9 @@ None.
 
 ## Expansion
 
-- Prove that under (NA) the set $D_t(\omega)$ is a vector subspace of $\mathbb R^d$ almost surely (used without proof in Rásonyi–Stettner, proof of Proposition 3.2, citing J. Jacod and A. N. Shiryaev, “Local martingales and the fundamental asset pricing theorems in the discrete-time case”, 1998, Theorem 3).
+- Prove that under (NA) the set $D_t(\omega)$ is a vector subspace of $\mathbb R^d$ almost surely (used without proof in Rásonyi and Stettner, 2005, Proposition 3.2, citing J. Jacod and A. N. Shiryaev, “Local martingales and the fundamental asset pricing theorems in the discrete-time case”, 1998, Theorem 3).
 
 ## Sources
 
 - M. Rásonyi and Ł. Stettner, "On utility maximization in discrete-time financial market models", *The Annals of Applied Probability* 15(2):1367–1395, 2005, <https://doi.org/10.1214/105051605000000089>, read from the IMS electronic reprint arXiv:math/0505243v1: Section 3, Proposition 3.2 and its proof.
-- J. Jacod and A. N. Shiryaev, "Local martingales and the fundamental asset pricing theorems in the discrete-time case", *Finance and Stochastics* 2:259–273, 1998, Theorem 3.
+- J. Jacod and A. N. Shiryaev, "Local martingales and the fundamental asset pricing theorems in the discrete-time case", *Finance and Stochastics* 2:259–273, 1998, Theorem 3 (not read; unverified).

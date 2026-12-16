@@ -23,8 +23,8 @@ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$.
 
 ## Expansion
 
-- Prove that, for a fixed sequence $\delta_n\downarrow0$ and every $n$, the essential infimum of $P(\langle p,\Delta S_{t+1}\rangle<-\delta_n\mid\mathcal F_t)$ over $p\in\tilde\Xi_t$ is attained by some $p^*_n\in\tilde\Xi_t$ (Rásonyi–Stettner, proof of Proposition 3.3).
-- Prove that, under (NA), the sets $A_n$ on which that essential infimum is $0$ decrease to a null set (Rásonyi–Stettner, proof of Proposition 3.3).
+- Prove that, for a fixed sequence $\delta_n\downarrow0$ and every $n$, the essential infimum of $P(\langle p,\Delta S_{t+1}\rangle<-\delta_n\mid\mathcal F_t)$ over $p\in\tilde\Xi_t$ is attained by some $p^*_n\in\tilde\Xi_t$ (Rásonyi and Stettner, 2005, proof of Proposition 3.3).
+- Prove that, under (NA), the sets $A_n$ on which that essential infimum is $0$ decrease to a null set (Rásonyi and Stettner, 2005, proof of Proposition 3.3).
 
 ## Sources
 
