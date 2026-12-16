@@ -36,10 +36,10 @@ Conventions: a Turing machine $T$ is, as in Section 2 of the source, a finite li
 
 ## Expansion
 
-- Prove that halting on the empty tape is undecidable for the binary five-tuple Turing machines of the statement (not covered in Moore).
-- Prove that a variety of finite type with definable principal subcongruences is finitely based if and only if its class of [subdirectly irreducible](subdirectly-irreducible-algebras.md) members is finitely axiomatizable (used without proof in Moore, Theorem 5.27, citing Baker and Wang).
-- Prove that a variety of finite type with finite [residual bound](residual-bound-of-a-variety.md) has a finitely axiomatizable class of subdirectly irreducible members (stated without proof in Moore, before Corollary 5.28).
-- Prove that if $T$ does not halt, then $A'(T)$ is not finitely based (used without proof in Moore, Section 6, citing McKenzie).
+- Prove that halting on the empty tape is undecidable for the binary five-tuple Turing machines of the statement (not covered in Moore, 2015).
+- Prove that a variety of finite type with definable principal subcongruences is finitely based if and only if its class of [subdirectly irreducible](subdirectly-irreducible-algebras.md) members is finitely axiomatizable (used without proof in Moore, 2015, Theorem 5.27, citing K. A. Baker and J. Wang, "Definable principal subcongruences", 2002).
+- Prove that a variety of finite type with finite [residual bound](residual-bound-of-a-variety.md) has a finitely axiomatizable class of subdirectly irreducible members (stated without proof in Moore, 2015, before Corollary 5.28).
+- Prove that if $T$ does not halt, then $A'(T)$ is not finitely based (used without proof in Moore, 2015, Section 6, citing R. McKenzie, "The residual bound of a finite algebra is not computable", 1996).
 
 ## Sources
 

@@ -16,7 +16,7 @@ None.
 
 ## Expansion
 
-- Prove that $A \models \Gamma(c, d, a, b)$ implies $\operatorname{Cg}^A(c, d) \subseteq \operatorname{Cg}^A(a, b)$ for a congruence formula $\Gamma$ (stated without proof in Moore, proof of Corollary 6.2).
+- Prove that $A \models \Gamma(c, d, a, b)$ implies $\operatorname{Cg}^A(c, d) \subseteq \operatorname{Cg}^A(a, b)$ for a congruence formula $\Gamma$ (stated without proof in Moore, 2015, proof of Corollary 6.2).
 
 ## Sources
 
