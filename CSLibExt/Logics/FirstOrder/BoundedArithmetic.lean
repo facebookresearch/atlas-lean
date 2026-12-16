@@ -70,8 +70,8 @@ open FirstOrder FirstOrder.Language
 
 /-! ### The language `L` and its standard model -/
 
-/-- **Function symbols of Buss's language $L$.** `BussFunctions n` is the type of the $n$-ary
-function symbols of $L$: the constant $0$; the unary symbols $S$ (successor), $|x|$ (length) and
+/-- **Function symbols of Buss's language $L$.** For each $n$, the $n$-ary function symbols of
+$L$: the constant $0$; the unary symbols $S$ (successor), $|x|$ (length) and
 $\lfloor x/2\rfloor$ (halving); and the binary symbols $+$, $\cdot$ and $\#$ (smash).
 
 Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
@@ -95,8 +95,8 @@ inductive BussFunctions : ℕ → Type
   /-- The smash function `#`. -/
   | smash : BussFunctions 2
 
-/-- **Relation symbols of Buss's language $L$.** `BussRelations n` is the type of the $n$-ary
-relation symbols of $L$ other than equality: the only one is the binary symbol $\le$.
+/-- **Relation symbols of Buss's language $L$.** For each $n$, the $n$-ary relation symbols of
+$L$ other than equality: the only one is the binary symbol $\le$.
 
 Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
 proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
@@ -108,8 +108,8 @@ inductive BussRelations : ℕ → Type
   | le : BussRelations 2
 
 /-- **Buss's language $L$ of bounded arithmetic.** The first-order language with the function
-symbols $0$, $S$, $|x|$, $\lfloor x/2\rfloor$, $+$, $\cdot$ and $\#$ (`BussFunctions`) and the
-relation symbol $\le$ (`BussRelations`), besides equality.
+symbols $0$, $S$, $|x|$, $\lfloor x/2\rfloor$, $+$, $\cdot$ and $\#$ and the relation symbol
+$\le$, besides equality.
 
 Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
 proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
@@ -126,8 +126,8 @@ instance instIsOrdered : BussLanguage.IsOrdered where
 
 /-- **The standard model of $L$.** The structure on $\mathbb N$ that interprets $0$, $S$, $+$,
 $\cdot$ and $\le$ as usual, $\lfloor x/2\rfloor$ as the integer half of $x$, $|x|$ as
-$\lceil\log_2(x+1)\rceil$ (`Nat.clog 2 (x + 1)`), the length of the binary representation of
-$x$, and $x\#y$ as $2^{|x|\cdot|y|}$.
+$\lceil\log_2(x+1)\rceil$, the length of the binary representation of $x$, and $x\#y$ as
+$2^{|x|\cdot|y|}$.
 
 Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
 proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
@@ -207,9 +207,10 @@ end Realize
 
 /-- **Bounded universal quantifier.** For a term $t$ and a formula $\varphi$ with one more bound
 variable $x$, the formula $(\forall x\le t)\,\varphi$, that is $\forall x\,(x\le t\to\varphi)$,
-where $t$ does not contain $x$: in Lean, $t$ has free variables in `α` and bound variables in
-`Fin n`, $x$ is the bound variable `&n` of `φ`, and $t$ is read inside the quantifier along
-`Fin.castSucc`. The quantifier is sharply bounded when $t$ has the form $|s|$.
+where $t$ does not contain $x$: when the variables $x_0,\dots,x_{n-1}$ of enclosing
+quantifiers are in scope and $x$ is the new variable $x_n$, the term $t$ uses, besides free
+variables, only $x_0,\dots,x_{n-1}$, and keeps its meaning inside the quantifier. The
+quantifier is sharply bounded when $t$ has the form $|s|$.
 
 Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
 proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
@@ -222,10 +223,10 @@ def boundedAll {α : Type*} {n : ℕ} (t : BussLanguage.Term (α ⊕ Fin n))
 
 /-- **Bounded existential quantifier.** For a term $t$ and a formula $\varphi$ with one more
 bound variable $x$, the formula $(\exists x\le t)\,\varphi$, that is
-$\exists x\,(x\le t\wedge\varphi)$, where $t$ does not contain $x$: in Lean, $t$ has free
-variables in `α` and bound variables in `Fin n`, $x$ is the bound variable `&n` of `φ`, and $t$
-is read inside the quantifier along `Fin.castSucc`. The quantifier is sharply bounded when $t$
-has the form $|s|$.
+$\exists x\,(x\le t\wedge\varphi)$, where $t$ does not contain $x$: when the variables
+$x_0,\dots,x_{n-1}$ of enclosing quantifiers are in scope and $x$ is the new variable $x_n$, the
+term $t$ uses, besides free variables, only $x_0,\dots,x_{n-1}$, and keeps its meaning inside
+the quantifier. The quantifier is sharply bounded when $t$ has the form $|s|$.
 
 Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
 proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
@@ -263,8 +264,8 @@ inductive IsSharplyBounded {α : Type u} : {n : ℕ} → BussLanguage.BoundedFor
 mutual
 
 /-- **The classes $\Sigma^b_i$ of bounded formulas.** Defined together with the classes
-$\Pi^b_i$ (`IsPiB`) by Buss's inductive clauses: $\Sigma^b_0$ is the class of formulas all of
-whose quantifiers are sharply bounded (`IsSharplyBounded`), and $\Sigma^b_{i+1}$ is the smallest
+$\Pi^b_i$ by Buss's inductive clauses: $\Sigma^b_0$ is the class of formulas all of whose
+quantifiers are sharply bounded, and $\Sigma^b_{i+1}$ is the smallest
 class of formulas that contains $\Pi^b_i$, contains $(\exists x\le t)\,\varphi$ and
 $(\forall x\le|s|)\,\varphi$ whenever it contains $\varphi$ (for terms $t$ and $s$ not containing
 $x$), and contains $\varphi\to\psi$ whenever $\varphi$ is in $\Pi^b_{i+1}$ and $\psi$ is in
@@ -295,8 +296,8 @@ inductive IsSigmaB {α : Type u} : ℕ → {n : ℕ} → BussLanguage.BoundedFor
       (h₂ : IsSigmaB (i + 1) ψ) : IsSigmaB (i + 1) (φ ⟹ ψ)
 
 /-- **The classes $\Pi^b_i$ of bounded formulas.** Defined together with the classes
-$\Sigma^b_i$ (`IsSigmaB`) by Buss's inductive clauses: $\Pi^b_0$ is the class of formulas all of
-whose quantifiers are sharply bounded (`IsSharplyBounded`), and $\Pi^b_{i+1}$ is the smallest
+$\Sigma^b_i$ by Buss's inductive clauses: $\Pi^b_0$ is the class of formulas all of whose
+quantifiers are sharply bounded, and $\Pi^b_{i+1}$ is the smallest
 class of formulas that contains $\Sigma^b_i$, contains $(\forall x\le t)\,\varphi$ and
 $(\exists x\le|s|)\,\varphi$ whenever it contains $\varphi$ (for terms $t$ and $s$ not containing
 $x$), and contains $\varphi\to\psi$ whenever $\varphi$ is in $\Sigma^b_{i+1}$ and $\psi$ is in
@@ -464,8 +465,8 @@ def BASIC : BussLanguage.Theory :=
         (tMul (tSucc (tSucc tZero)) (&0) =' &1 ⊔ tSucc (tMul (tSucc (tSucc tZero)) (&0)) =' &1)) }
 
 /-- **The induction axiom IND for a formula $\varphi$.** For a formula $\varphi(x,\vec y)$ in the
-induction variable $x$ and $k$ parameters $\vec y$ (in Lean,
-`φ : BussLanguage.BoundedFormula (Fin k) 1`, with $x$ the bound variable `&0`), the sentence
+induction variable $x$ and $k$ parameters $\vec y$ (a formula whose free variables are among
+$x$ and the parameters), the sentence
 
 $$
 \forall\vec y\,\bigl(\varphi(0,\vec y)\wedge\forall x\,(\varphi(x,\vec y)\to\varphi(x+1,\vec y))
@@ -482,8 +483,8 @@ def indAxiom {k : ℕ} (φ : BussLanguage.BoundedFormula (Fin k) 1) : BussLangua
     φ.all).relabel (Sum.inr : Fin k → Empty ⊕ Fin k)).alls
 
 /-- **The polynomial induction axiom PIND for a formula $\varphi$.** For a formula
-$\varphi(x,\vec y)$ in the induction variable $x$ and $k$ parameters $\vec y$ (in Lean,
-`φ : BussLanguage.BoundedFormula (Fin k) 1`, with $x$ the bound variable `&0`), the sentence
+$\varphi(x,\vec y)$ in the induction variable $x$ and $k$ parameters $\vec y$ (a formula whose
+free variables are among $x$ and the parameters), the sentence
 
 $$
 \forall\vec y\,\bigl(\varphi(0,\vec y)\wedge\forall x\,(\varphi(\lfloor x/2\rfloor,\vec y)\to
@@ -498,8 +499,8 @@ def pindAxiom {k : ℕ} (φ : BussLanguage.BoundedFormula (Fin k) 1) : BussLangu
     φ.all).relabel (Sum.inr : Fin k → Empty ⊕ Fin k)).alls
 
 /-- **The length induction axiom LIND for a formula $\varphi$.** For a formula
-$\varphi(x,\vec y)$ in the induction variable $x$ and $k$ parameters $\vec y$ (in Lean,
-`φ : BussLanguage.BoundedFormula (Fin k) 1`, with $x$ the bound variable `&0`), the sentence
+$\varphi(x,\vec y)$ in the induction variable $x$ and $k$ parameters $\vec y$ (a formula whose
+free variables are among $x$ and the parameters), the sentence
 
 $$
 \forall\vec y\,\bigl(\varphi(0,\vec y)\wedge\forall x\,(\varphi(x,\vec y)\to\varphi(x+1,\vec y))
@@ -521,8 +522,7 @@ def lindAxiom {k : ℕ} (φ : BussLanguage.BoundedFormula (Fin k) 1) : BussLangu
     (substBoundFormula (tLength (&0)) φ).all).relabel (Sum.inr : Fin k → Empty ⊕ Fin k)).alls
 
 /-- **The induction scheme IND for a class $\Gamma$ of formulas.** The set of the IND axioms
-(`indAxiom`) of the formulas $\varphi(x,\vec y)$ in $\Gamma$, for every number $k$ of
-parameters $\vec y$.
+of the formulas $\varphi(x,\vec y)$ in $\Gamma$, for every number $k$ of parameters $\vec y$.
 
 Source: Pavel Pudlák, "Some relations between subsystems of arithmetic and complexity of
 computations", in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
@@ -531,8 +531,8 @@ def IND (Γ : ∀ {k : ℕ}, BussLanguage.BoundedFormula (Fin k) 1 → Prop) : B
   {σ | ∃ (k : ℕ) (φ : BussLanguage.BoundedFormula (Fin k) 1), Γ φ ∧ indAxiom φ = σ}
 
 /-- **The polynomial induction scheme PIND for a class $\Gamma$ of formulas.** The set of the
-PIND axioms (`pindAxiom`) of the formulas $\varphi(x,\vec y)$ in $\Gamma$, for every number $k$
-of parameters $\vec y$.
+PIND axioms of the formulas $\varphi(x,\vec y)$ in $\Gamma$, for every number $k$ of parameters
+$\vec y$.
 
 Source: Pavel Pudlák, "Some relations between subsystems of arithmetic and complexity of
 computations", in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
@@ -541,8 +541,8 @@ def PIND (Γ : ∀ {k : ℕ}, BussLanguage.BoundedFormula (Fin k) 1 → Prop) : 
   {σ | ∃ (k : ℕ) (φ : BussLanguage.BoundedFormula (Fin k) 1), Γ φ ∧ pindAxiom φ = σ}
 
 /-- **The length induction scheme LIND for a class $\Gamma$ of formulas.** The set of the LIND
-axioms (`lindAxiom`) of the formulas $\varphi(x,\vec y)$ in $\Gamma$, for every number $k$ of
-parameters $\vec y$.
+axioms of the formulas $\varphi(x,\vec y)$ in $\Gamma$, for every number $k$ of parameters
+$\vec y$.
 
 Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
 proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
