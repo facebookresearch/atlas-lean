@@ -6,7 +6,6 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 - [Entropy, dimension and Lyapunov exponents](entropy-dimension-and-lyapunov-exponents/README.md)
 - [Kolmogorov–Arnold–Moser theorem](kolmogorov-arnold-moser-theorem/README.md)
 - [LaSalle's invariance principle](lasalle-s-invariance-principle/README.md)
-- [Straightening an autonomous vector field](straightening-an-autonomous-vector-field/README.md)
 - [Nonlinear dynamics and chaos: from equilibria to the logistic map](logistic-map-bifurcation/README.md)
 - [Period functions and limit cycles of planar systems](period-functions-and-limit-cycles-of-planar-syst/README.md)
 - [Polynomial networks and deficiency](polynomial-networks-and-deficiency/README.md)
@@ -15,6 +14,7 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 - [Stability for delayed difference equations](stability-for-delayed-difference-equations/README.md)
 - [Stability of equilibria](stability-of-equilibria/README.md)
 - [Stable manifold theorem](stable-manifold-theorem/README.md)
+- [Straightening an autonomous vector field](straightening-an-autonomous-vector-field/README.md)
 - [Undecidable billiard trajectory problems](undecidable-billiard-trajectory-problems/README.md)
 - [Undecidable orbit problems for Reeb flows](undecidable-orbit-problems-for-reeb-flows/README.md)
 
