@@ -40,7 +40,7 @@ define; the definitions here follow Definition 4.7.
 ## References
 
 * F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
-  Theoretical Economics 1 (2006), 233–273 (the published version, open access, the version read).
+  Theoretical Economics 1 (2006), 233–273 (the published version) (not read; unverified).
 -/
 
 @[expose] public section
@@ -64,7 +64,7 @@ $f \in \mathrm{Ch}(\mu(w) \cup \{f\}, P(w))$ for every $w \in D$.
 
 Source: introduced here, for the pairs that block* a matching in F. Echenique and J. Oviedo, *A
 theory of stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273,
-Section 4.5 on p. 243 (the published version, open access, the version read), which are stated
+Section 4.5 on p. 243 (the published version) (not read; unverified), which are stated
 there for finite sets of workers and firms with strict preferences over sets of partners. -/
 def IsStrongPairwiseBlock (μ : Matching W F) (D : Finset W) (f : F) : Prop :=
   D.Nonempty ∧ Disjoint D (μ.workers f) ∧ D ⊆ choice (m.prefF f) (μ.workers f ∪ D) ∧
@@ -84,7 +84,7 @@ $f \in \mathrm{Ch}(\mu(w) \cup \{f\}, P(w))$.
 
 Source: introduced here, for the stable* matchings of F. Echenique and J. Oviedo, *A theory of
 stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273,
-Section 4.5, Definition 4.7 on p. 243 (the published version, open access, the version read),
+Section 4.5, Definition 4.7 on p. 243 (the published version) (not read; unverified),
 which are stated there for finite sets of workers and firms with strict preferences over sets of
 partners. -/
 def IsStronglyPairwiseStable (μ : Matching W F) : Prop :=
@@ -232,10 +232,10 @@ pairwise block. Then, for arbitrary strict preferences,
 $$\mathcal E(P) \subseteq S^*(P) \subseteq S(P).$$
 
 Source: F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
-Theoretical Economics 1 (2006), 233–273, Section 6.1, the first statement of Theorem 6.1 on
-p. 245, and Section 11, Lemmas 11.2 and 11.5 with their proofs on pp. 257–259 (the published
-version, open access, the version read), which are stated there for finite sets of workers and
-firms with strict preferences over sets of partners. -/
+Theoretical Economics 1 (2006), 233–273, Section 6.1, the first statement of Theorem 6.1 on p. 245,
+and Section 11, Lemmas 11.2 and 11.5 with their proofs on pp. 257–259
+(the published version) (not read; unverified), which are stated there for finite sets of workers
+and firms with strict preferences over sets of partners. -/
 theorem fixPointSet_subset_stronglyPairwiseStable_subset_pairwiseStable :
     m.fixPointSet ⊆ Matching.toPreMatching '' {μ : Matching W F | μ.IsStronglyPairwiseStable m} ∧
       Matching.toPreMatching '' {μ : Matching W F | μ.IsStronglyPairwiseStable m} ⊆
@@ -269,9 +269,9 @@ $$S^*(P) = \mathcal E(P).$$
 
 Source: F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
 Theoretical Economics 1 (2006), 233–273, Section 6.1, the first part of Theorem 6.1(i) on p. 245,
-and Section 11, Lemma 11.6 and its proof on pp. 260–261 (the published version, open access, the
-version read), which are stated there for finite sets of workers and firms with strict
-preferences over sets of partners. -/
+and Section 11, Lemma 11.6 and its proof on pp. 260–261
+(the published version) (not read; unverified), which are stated there for finite sets of workers
+and firms with strict preferences over sets of partners. -/
 theorem stronglyPairwiseStable_eq_fixPointSet (hW : ∀ w, IsSubstitutable (m.prefW w)) :
     Matching.toPreMatching '' {μ : Matching W F | μ.IsStronglyPairwiseStable m} =
       m.fixPointSet :=
