@@ -1,10 +1,8 @@
-# One-step and mixed composition bounds
+# Uniform contraction family
 
-Let $C$ be a nonempty closed subset of a Banach space and let $\Lambda$ be a subset of another Banach space. Consider self-maps $K_\lambda:C\to C$ such that $\lambda\mapsto K_\lambda(x)$ is continuous on $\Lambda$ for each fixed $x\in C$.
+Let $C$ be a nonempty closed subset of a Banach space, $\Lambda$ a subset of a Banach space and $K_\lambda:C\to C$ a family indexed by $\lambda\in\Lambda$.
 
 A **uniform one-step contraction bound** is a number $0\le\theta<1$ such that $\|K_\lambda(x)-K_\lambda(y)\|\le\theta\|x-y\|$ for every parameter and all $x,y\in C$.
-
-A **summable mixed composition bound** consists of numbers $\theta_j\ge0$ with $\sum_{j=1}^\infty\theta_j<\infty$ such that for every $j\ge1$ and every tuple $(\lambda_1,\ldots,\lambda_j)$ the composition $K_{\lambda_j}\circ\cdots\circ K_{\lambda_1}$ is Lipschitz with constant $\theta_j$ on $C$. The parameters in a tuple need not agree. The second condition does not require $\theta_1<1$.
 
 ## Depends on
 
@@ -15,4 +13,4 @@ A **summable mixed composition bound** consists of numbers $\theta_j\ge0$ with $
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=280), AMS Graduate Studies in Mathematics 140, §9.4, Theorem 9.11, (9.40), p. 268, and the mixed composition hypothesis (9.42) of Theorem 9.12, p. 269.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=280), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §9.4, Theorem 9.11, (9.40), printed p. 268.

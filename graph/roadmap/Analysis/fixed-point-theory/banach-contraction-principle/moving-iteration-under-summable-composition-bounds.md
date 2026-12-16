@@ -1,5 +1,7 @@
 # Moving iteration under summable composition bounds
 
+Let $C$ be a nonempty closed subset of a Banach space, $\Lambda$ a subset of a Banach space and $K_\lambda:C\to C$ a family indexed by $\lambda\in\Lambda$.
+
 Let $K_\lambda:C\to C$ depend continuously on $\lambda$ at each fixed $x$ and satisfy the summable mixed composition bound. Each $K_\lambda$ has a unique fixed point $x(\lambda)$, and this point depends continuously on $\lambda$. For every $\lambda_n\to\lambda$ in $\Lambda$ and $x_0\in C$,
 
 $$x_{n+1}=K_{\lambda_n}(x_n)\quad\Longrightarrow\quad x_n\longrightarrow x(\lambda).$$
@@ -8,7 +10,8 @@ The Lipschitz estimate applies to products with independently chosen parameters,
 
 ## Depends on
 
-- [One-step and mixed composition bounds](one-step-and-mixed-composition-bounds.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Summable mixed composition bound](summable-mixed-composition-bound.md)
 
 ## Proof depends on
 
@@ -20,4 +23,4 @@ The Lipschitz estimate applies to products with independently chosen parameters,
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=280), AMS Graduate Studies in Mathematics 140, §9.4, Theorem 9.12, (9.42)–(9.43) and its proof by residue classes, p. 269.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=280), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §9.4, Theorem 9.12, (9.42)–(9.43) and its proof by residue classes, p. 269.
