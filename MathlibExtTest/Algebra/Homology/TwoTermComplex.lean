@@ -31,7 +31,9 @@ example : (twoTermComplex f).X 0 = A := rfl
 
 example : (twoTermComplex f).X 1 = B := rfl
 
-example : (twoTermComplex f).d 0 1 = f := twoTermComplex_d_zero f
+example : (twoTermComplex f).d 0 1 = f := by
+  dsimp [twoTermComplex]
+  apply CochainComplex.of_d
 
 example : IsZero ((twoTermComplex f).X 2) := isZero_zero _
 
