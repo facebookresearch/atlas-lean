@@ -11,6 +11,10 @@ be a nonzerodivisor. Set $B = A/(f)$. Then $A$ is a
 - [Local ring](../local-rings-and-residue-fields/local-ring.md)
 - [Gorenstein local ring](gorenstein-local-ring.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that for a Noetherian local ring $(A, \mathfrak m, \kappa)$ with normalized dualizing complex $\omega_A^\bullet$ and a nonzerodivisor $f \in \mathfrak m$, there is a distinguished triangle $\omega_B^\bullet \to \omega_A^\bullet \to \omega_A^\bullet \to \omega_B^\bullet[1]$ in $D(A)$ with $\omega_B^\bullet$ a normalized dualizing complex for $B = A/(f)$ (Stacks, Tag 0A7T).
