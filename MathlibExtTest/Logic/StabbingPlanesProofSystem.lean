@@ -22,7 +22,9 @@ example : (stabbing_planes_refutation 0 zeroGeOne).1.1 (SPTree.leaf zeroGeOne) :
   show ∃ w0 w1 : Fin 0 → ℝ, ∃ wS : ↥zeroGeOne → ℝ, _
   refine ⟨0, 0, fun _ => 1, fun i => i.elim0, fun i => i.elim0, fun _ => zero_le_one,
     fun i => i.elim0, ?_⟩
-  simp [zeroGeOne, Finset.sum_coe_sort]
+  simp only [Pi.zero_apply, Finset.sum_const_zero, neg_zero, zero_add, one_mul, ge_iff_le]
+  rw [Finset.sum_coe_sort zeroGeOne (fun x => (x.2 : ℝ))]
+  simp [zeroGeOne]
 
 example : (stabbing_planes_refutation 0 zeroGeOne).1.2.1 (SPTree.leaf zeroGeOne) = 1 := rfl
 
