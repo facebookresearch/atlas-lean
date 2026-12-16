@@ -69,7 +69,7 @@ private lemma pochC_ne (a b : ℝ) (hadmissible : ∀ k : ℕ, a - b + 1 ≠ (k 
     Polynomial.eval (b - a) (ascPochhammer ℝ k) ≠ 0 :=
   poch_eval_ne_zero (b - a) (C_add_ne a b hadmissible) k
 
-private lemma pochB_ne (a b : ℝ) (hb : ∀ k : ℕ, -b ≠ (k : ℝ)) (k : ℕ) :
+private lemma pochB_ne (b : ℝ) (hb : ∀ k : ℕ, -b ≠ (k : ℝ)) (k : ℕ) :
     Polynomial.eval (b + 1) (ascPochhammer ℝ k) ≠ 0 :=
   poch_eval_ne_zero (b + 1) (B_add_ne b hb) k
 
@@ -215,7 +215,7 @@ private lemma klamCoeff_eq_gammaSeq (a b : ℝ)
   have hPj : Polynomial.eval ((j : ℕ) : ℝ) (ascPochhammer ℝ (k + 1)) ≠ 0 :=
     pochNat_ne j (k + 1) (by omega)
   have hPB : Polynomial.eval (b + 1) (ascPochhammer ℝ (k + 1)) ≠ 0 :=
-    pochB_ne a b hb (k + 1)
+    pochB_ne b hb (k + 1)
   have hPC : Polynomial.eval (b - a) (ascPochhammer ℝ (k + 1)) ≠ 0 :=
     pochC_ne a b hadmissible (k + 1)
   have hK1 : ((k : ℝ) + 1) ≠ 0 := by positivity

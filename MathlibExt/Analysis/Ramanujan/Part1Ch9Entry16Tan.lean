@@ -520,7 +520,7 @@ private lemma chap9_one_div_le (n : ℕ) : (1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)
         apply one_div_le_one_div_of_le (by norm_num) h1
       _ = 1 := by simp
 
-private lemma chap9F_majorant (r : ℝ) (_hr0 : 0 < r) (_hr1 : r < 1) (n : ℕ) (y : ℝ)
+private lemma chap9F_majorant (r : ℝ) (n : ℕ) (y : ℝ)
     (hy : y ∈ Set.Ioo (-r) r) :
     ‖chap9Fcoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤ (r ^ 2) ^ n := by
   rw [norm_div, Real.norm_natCast, div_eq_mul_one_div]
@@ -536,7 +536,7 @@ private lemma chap9F_hasDerivAt_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
       ((2 * n + 1 : ℕ) : ℝ) ^ 2) := by
     simp
   exact chap9_hasDerivAt_tsum_of_mem hr0 hr1 hy chap9F_term_hasDerivAt
-    (chap9F_majorant r hr0 hr1) hsum0
+    (chap9F_majorant r) hsum0
 
 private lemma chap9_norm_mem_Ioo (y : ℝ) (hy : ‖y‖ < 1) : y ∈ Set.Ioo (-1 : ℝ) 1 := by
   rw [Real.norm_eq_abs, abs_lt] at hy

@@ -979,7 +979,7 @@ private lemma H_mul_B (y : ℝ) (hy : |y| < 1 / 4) :
   rw [hS]
 
 /-- Derivative of the squared log-Catalan series. -/
-private lemma M_hasDerivAt (R : ℝ) (hR4 : R < 1 / 4) (hR0 : 0 < R) (hR8 : 1 / 8 ≤ R)
+private lemma M_hasDerivAt (R : ℝ) (hR4 : R < 1 / 4) (hR8 : 1 / 8 ≤ R)
     (y : ℝ) (hy : y ∈ Metric.ball (0 : ℝ) R) :
     HasDerivAt (fun t => (Real.log (∑' n, (catalan n : ℝ) * t ^ n)) ^ 2)
       (2 * (Real.log (∑' n, (catalan n : ℝ) * y ^ n))
@@ -1058,7 +1058,7 @@ private lemma M_eq_K (R : ℝ) (hR4 : R < 1 / 4) (hR0 : 0 < R) (hR8 : 1 / 8 ≤ 
       HasDerivAt (fun s => (Real.log (∑' n, (catalan n : ℝ) * s ^ n)) ^ 2)
         (2 * (Real.log (∑' n, (catalan n : ℝ) * t ^ n))
           * (∑' n, (Nat.centralBinom (n + 1) : ℝ) / 2 * t ^ n)) t :=
-    fun t ht => M_hasDerivAt R hR4 hR0 hR8 t ht
+    fun t ht => M_hasDerivAt R hR4 hR8 t ht
   have hK' : ∀ t ∈ Metric.ball (0 : ℝ) R,
       HasDerivAt
         (fun s => ∑' n, (harmD n / ((n : ℝ) + 1)) * s ^ (n + 1))
