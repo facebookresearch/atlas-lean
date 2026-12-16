@@ -1,6 +1,6 @@
 # When continuous multiplier images need no closure
 
-Let $A$ be coordinate multiplication on $L^2(\mathbb R,\mu;\mathbb C)$ for a finite positive Borel measure $\mu$, and let $M_f$ be maximal multiplication by a real Borel function $f$. Then
+Let $A$ be coordinate multiplication on its maximal domain $\{h\in L^2(\mu):x h(x)\in L^2(\mu)\}$ in $L^2(\mathbb R,\mu;\mathbb C)$ for a finite positive Borel measure $\mu$, and let $M_f$ be maximal multiplication by a real Borel function $f$. Then
 
 $$\sigma(M_f)\subseteq\overline{f(\sigma(A))}.$$
 
@@ -8,6 +8,7 @@ For continuous $f$ this is equality. If $f$ is continuous and either $\sigma(A)$
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
