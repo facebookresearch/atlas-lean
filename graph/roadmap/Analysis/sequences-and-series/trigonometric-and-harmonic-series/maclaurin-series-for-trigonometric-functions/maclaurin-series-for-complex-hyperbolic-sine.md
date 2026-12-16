@@ -1,6 +1,6 @@
 # Maclaurin series for complex hyperbolic sine
 
-For every $z\in\mathbb C$, the following series converges to the complex hyperbolic sine at $z$:
+For every $z\in\mathbb C$, the following series converges absolutely and has sum equal to the complex hyperbolic sine at $z$:
 
 $$
 \sum_{n=0}^\infty \frac{z^{2n+1}}{(2n+1)!} = \sinh z.

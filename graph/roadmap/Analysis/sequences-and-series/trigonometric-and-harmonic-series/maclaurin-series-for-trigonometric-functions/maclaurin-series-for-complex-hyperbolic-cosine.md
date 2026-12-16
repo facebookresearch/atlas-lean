@@ -1,6 +1,6 @@
 # Maclaurin series for complex hyperbolic cosine
 
-For every $z\in\mathbb C$, the following series converges to the complex hyperbolic cosine at $z$:
+For every $z\in\mathbb C$, the following series converges absolutely and has sum equal to the complex hyperbolic cosine at $z$:
 
 $$
 \sum_{n=0}^\infty \frac{z^{2n}}{(2n)!} = \cosh z.
