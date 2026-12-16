@@ -18,7 +18,7 @@ None.
 
 ## Expansion
 
-- Prove that every $n \in \mathbb{N}$ is $p_5(x) + p_5(y) + p_5(z)$ for some integers $x$, $y$ and $z$ (used without proof in Sun, proof of Lemma 6.1(iii), citing R. K. Guy, *Every number is expressible as the sum of how many polygonal numbers?*, 1994).
+- Prove that every $n \in \mathbb{N}$ is $p_5(x) + p_5(y) + p_5(z)$ for some integers $x$, $y$ and $z$ (used without proof in Sun, 2021, proof of Lemma 6.1(iii), citing R. K. Guy, *Every number is expressible as the sum of how many polygonal numbers?*, 1994).
 
 ## Sources
 

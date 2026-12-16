@@ -14,8 +14,8 @@ None.
 
 ## Expansion
 
-- Prove that for every $n \in \mathbb{N}$ there are integers $x$, $y$ and $z$ with $x \equiv y \pmod 2$ such that $4n + 2 = x^2 + y^2 + (2z)^2$ (used without proof in Sun, proof of Lemma 6.1(ii)).
-- Prove that for every positive integer $n$ there are integers $x$, $y$ and $z$, none divisible by $3$, such that $6n + 1 = x^2 + y^2 + 2z^2$ (used without proof in Sun, proof of Lemma 6.1(ii), citing Sun, *A result similar to Lagrange's theorem*, Lemma 4.3(ii)).
+- Prove that for every $n \in \mathbb{N}$ there are integers $x$, $y$ and $z$ with $x \equiv y \pmod 2$ such that $4n + 2 = x^2 + y^2 + (2z)^2$ (used without proof in Sun, 2021, proof of Lemma 6.1(ii)).
+- Prove that for every positive integer $n$ there are integers $x$, $y$ and $z$, none divisible by $3$, such that $6n + 1 = x^2 + y^2 + 2z^2$ (used without proof in Sun, 2021, proof of Lemma 6.1(ii), citing Sun, *A result similar to Lagrange's theorem*, Lemma 4.3(ii)).
 
 ## Sources
 
