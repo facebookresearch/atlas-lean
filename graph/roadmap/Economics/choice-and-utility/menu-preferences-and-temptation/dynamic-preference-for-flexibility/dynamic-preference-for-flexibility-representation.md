@@ -1,6 +1,6 @@
 # Representation of dynamic preference for flexibility
 
-_Setting._ For a compact metric space $Y$, $\mathcal P(Y)$ is its set of Borel probability measures with the topology of weak convergence and $\mathcal K(Y)$ the set of nonempty closed subsets of $Y$ with the Hausdorff metric; for a finite nonempty set $S = \{1, \dots, n\}$ of states, $\mathcal H(Y) = Y^S$ is the set of acts from $S$ to $Y$. Let $M$ be a finite nonempty set of consumption prizes. In Lean, the state and prize spaces are indexed by `Fin n` and `Fin k`, with $n,k>0$. The set $H$ of _state-contingent infinite-horizon consumption problems_ (S-IHCPs) is a nonempty compact metric space linearly homeomorphic to $\mathcal H(\mathcal K(\mathcal P(M \times H)))$: each $f \in H$ assigns to every state a menu $f(s) \in \mathcal K := \mathcal K(\mathcal P(M \times H))$ of lotteries over current consumption and a continuation problem. Nonempty compact menus carry the Vietoris topology, which agrees with the Hausdorff metric topology in this setting.
+_Setting._ For a compact metric space $Y$, $\mathcal P(Y)$ is its set of Borel probability measures with the topology of weak convergence and $\mathcal K(Y)$ the set of nonempty closed subsets of $Y$ with the Hausdorff metric; for a finite nonempty set $S = \{1, \dots, n\}$ of states, $\mathcal H(Y) = Y^S$ is the set of acts from $S$ to $Y$. Let $M = \{1, \dots, k\}$, with $k \ge 1$, be a finite nonempty set of consumption prizes; the state set has $n \ge 1$ elements. The set $H$ of _state-contingent infinite-horizon consumption problems_ (S-IHCPs) is a nonempty compact metric space linearly homeomorphic to $\mathcal H(\mathcal K(\mathcal P(M \times H)))$: each $f \in H$ assigns to every state a menu $f(s) \in \mathcal K := \mathcal K(\mathcal P(M \times H))$ of lotteries over current consumption and a continuation problem. Nonempty compact menus carry the Vietoris topology, which agrees with the Hausdorff metric topology in this setting.
 
 The infinite-horizon construction is made explicit by a baseline $b\in H$ and continuous finite-horizon truncations $\tau_d:H\to H$: $\tau_0(f)=b$, the menu $\tau_{d+1}(f)(s)$ is the image of $f(s)$ under the push-forward of lotteries by $(m,g)\mapsto(m,\tau_d(g))$, and $\tau_d(f)\to f$ as $d\to\infty$ for every $f\in H$.
 
@@ -36,12 +36,6 @@ with $u(p_m)=\int_M u(m)\,dp_m(m)$ and $V(p_h, \cdot) = \int V(g, \cdot)\, dp_h(
 Two families $(\mu_s)$ and $(\mu'_s)$ are _identical up to a common scaling_ if there is $\lambda > 0$ with $\mu_s(D) = \mu'_s(\lambda D)$ for every $s$ and every measurable $D \subseteq \mathcal U$.
 
 **Theorem.** $\succsim$ satisfies Axioms 1–9 if and only if it has a DPF representation $((\mu_s)_{s \in S}, \Pi, \delta)$. Moreover the measures $(\mu_s)_{s \in S}$ are unique up to a common scaling, and $\Pi$ and $\delta$ are unique. Uniqueness compares any two DPF representations of the same primitive preference.
-
-## Expansion
-
-Statement prerequisites:
-
-None beyond the definitions on this page.
 
 ## Sources
 
