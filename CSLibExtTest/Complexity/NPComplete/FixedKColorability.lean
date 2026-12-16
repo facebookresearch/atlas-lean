@@ -24,6 +24,11 @@ example (k : ℕ) (hk : 4 ≤ k) : fixedKColorabilityDec k ∈ Cslib.Complexity.
 example : fixedKColorabilityDec 4 ∈ Cslib.Complexity.NP :=
   fixedKColorability_mem_NP 4 le_rfl
 
+-- Three colors, outside the wanted statement's range, from the theorem for every `k`.
+example : fixedKColorabilityDec 3 ∈ Cslib.Complexity.NP :=
+  fixedKColorabilityDec_mem_NP 3
+
+#print axioms fixedKColorabilityDec_mem_NP
 #print axioms fixedKColorability_mem_NP
 
 end
