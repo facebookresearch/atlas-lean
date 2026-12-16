@@ -83,9 +83,9 @@ where $g(i, \omega) = \alpha(\pi(i, \omega))$ is the type of the partner of agen
 - $g$ is measurable for $\mathcal W$;
 - for $\lambda$-almost every agent $i$, the map $g(i, \cdot)$ is $P$-almost everywhere measurable
   and the image of $P$ under it is $p$;
-- for $\lambda$-almost every agent $i$ and $\lambda$-almost every agent $j$, the maps $g(i, \cdot)$
-  and $g(j, \cdot)$ are independent with respect to $P$: for all sets $A$ and $B$ of types,
-  $P(\{g(i, \cdot) \in A\} \cap \{g(j, \cdot) \in B\}) = P(\{g(i, \cdot) \in A\})\,
+- for $\lambda$-almost every agent $i$, for $\lambda$-almost every agent $j$, the maps
+  $g(i, \cdot)$ and $g(j, \cdot)$ are independent with respect to $P$: for all sets $A$ and $B$ of
+  types, $P(\{g(i, \cdot) \in A\} \cap \{g(j, \cdot) \in B\}) = P(\{g(i, \cdot) \in A\})\,
   P(\{g(j, \cdot) \in B\})$.
 
 The measures need not be probability measures, and $\mathcal W$ need not be related to the
@@ -93,8 +93,9 @@ The measures need not be probability measures, and $\mathcal W$ need not be rela
 
 Source: [D. Duffie and Y. Sun, *Existence of independent random matching* (§2.1, Definition 2.2;
 §2.2, Definition 2.3)][duffie2007existence], stated there for an atomless probability space of
-agents, a probability space of sample points and a Fubini extension of their product, with
-$K \ge 1$ types; here the measures, the σ-algebra on $I \times \Omega$ and $K$ are arbitrary. -/
+agents, a probability space of sample points, a Fubini extension of their product and a measurable
+type function with $K \ge 1$ types; here the measures, the σ-algebra on $I \times \Omega$, $K$ and
+the type map are arbitrary. -/
 def IsIndependentRandomFullMatching (I Ω : Type*) [MeasurableSpace I] [MeasurableSpace Ω]
     (μ : Measure I) (P : Measure Ω) (mW : MeasurableSpace (I × Ω)) (K : ℕ) (α : I → Fin K)
     (π : I × Ω → I) : Prop :=
