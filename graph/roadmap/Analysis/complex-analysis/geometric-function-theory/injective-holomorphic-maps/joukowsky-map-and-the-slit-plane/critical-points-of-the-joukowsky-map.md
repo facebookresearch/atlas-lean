@@ -12,7 +12,7 @@ It vanishes precisely at $1$ and $-1$. The map is conformal, meaning that it pre
 
 - [Joukowski map](../../../../../Physics/not-yet-classified/part-04/ideal-airfoil-models/joukowski.md): specialize the parameter to one and exclude zero from the domain.
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): take the derivative over the complex numbers.
-- [Oriented angle of two vectors](../../../../../Geometry/euclidean-geometry/angles/euclidean-affine-spaces/oriented-angle-of-vectors.md): the angle at an intersection is measured between nonzero tangent vectors and includes its orientation.
+- [Oriented angle of two vectors](../../../../../Geometry/euclidean-geometry/angles/euclidean-affine-spaces/oriented-angles/oriented-angle-of-vectors.md): the angle at an intersection is measured between nonzero tangent vectors and includes its orientation.
 
 ## Proof depends on
 

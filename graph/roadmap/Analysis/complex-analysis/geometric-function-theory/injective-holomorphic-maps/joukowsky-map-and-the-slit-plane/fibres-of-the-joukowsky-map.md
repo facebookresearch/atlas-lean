@@ -13,7 +13,6 @@ If $w\notin S$, there are two distinct preimages, one of modulus less than one a
 - [Joukowski map](../../../../../Physics/not-yet-classified/part-04/ideal-airfoil-models/joukowski.md): specialize the parameter to one and exclude zero from the domain.
 - [Unit circle in the plane](../../../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md): the boundary case is modulus one.
 - [Open unit disc](../../riemann-mapping-theorem/unit-disk.md): the inside root has modulus strictly less than one.
-- [Tri Hex Plane Coordinates](../../../../../StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/tri-hex/plane-positions-of-the-triangular-and-hexagonal/tri-hex-plane-coordinates.md): real part gives the horizontal coordinate.
 
 ## Proof depends on
 
