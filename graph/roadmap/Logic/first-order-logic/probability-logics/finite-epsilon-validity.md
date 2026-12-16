@@ -4,7 +4,7 @@ Let $\mathcal L$ be a first-order language with a countable signature, possibly 
 
 ## Remarks
 
-The source defines: "**Definition 2.3.1.** An $\epsilon$-model $(\mathcal M, \mathcal D)$ is finite iff $|M|$ is finite. Similarly, an $\epsilon$-model $(\mathcal M, \mathcal D)$ is countable iff $|M| \leq \aleph_0$." (Section 2.3, p. 11) and "**Definition 2.3.5.** For X = F or E: A sentence $\phi$ is said to be finitely $\epsilon$X-valid and is called a finite $\epsilon$X-validity (resp. countably $\epsilon$X-valid and countable $\epsilon$X-validity) if $\phi$ is $\epsilon$X-satisfied by all finite (resp. countable) $\epsilon$-models. Likewise, a sentence $\phi$ is said to be finitely $\epsilon$X-satisfiable and is called a finite $\epsilon$X-satisfiable (resp. countably $\epsilon$X-satisfiable and countable $\epsilon$X-satisfiable) if $\phi$ is $\epsilon$X-satisfied by some finite (resp. countable) $\epsilon$-models." (p. 12). The page states the case X = E.
+The source's claims beyond the statement above. The source defines finite and countable $\epsilon$-models together (Definition 2.3.1, Section 2.3, p. 11), and it defines finite and countable validity and satisfiability together (Definition 2.3.5, p. 12), for $\epsilon$E-logic and for its dual logic $\epsilon$F-logic (X = E or F), as $\epsilon$X-satisfaction by all, respectively some, finite or countable $\epsilon$-models. The page states the case X = E.
 
 ## Depends on
 
