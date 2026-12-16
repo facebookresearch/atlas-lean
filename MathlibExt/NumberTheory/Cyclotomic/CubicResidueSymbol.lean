@@ -50,7 +50,7 @@ public lemma omegaQuotient_isPrimitiveRoot
 
 omit [IsCyclotomicExtension {3} ℚ K] in
 public lemma exists_cubic_root_eq_pow
-    {zeta : K}
+    {zeta : K} [IsCyclotomicExtension {3} ℚ K]
     (hZeta : IsPrimitiveRoot zeta 3)
     (P : Ideal (NumberField.RingOfIntegers K))
     (a : NumberField.RingOfIntegers K)
