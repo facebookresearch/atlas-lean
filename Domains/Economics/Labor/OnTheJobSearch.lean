@@ -418,7 +418,7 @@ namespace WantedExt.Economics.OnTheJobSearchWanted
 
 open MeasureTheory Set Function
 
--- Built from `Domains.Economics.Labor.OnTheJobSearch.onTheJobSearchValues` (no unused hypotheses).
+-- Built from `Domains.Economics.Labor.OnTheJobSearch.onTheJobSearchValues`; 5 hypotheses unused.
 set_option linter.unusedVariables false in
 /-- **On-the-job search with a given wage distribution.** For `v, r, s, λ > 0` and `z < x`, wanted
 construction of employment values `E`, unemployment value `U`, and filled-job values `J` such that,
