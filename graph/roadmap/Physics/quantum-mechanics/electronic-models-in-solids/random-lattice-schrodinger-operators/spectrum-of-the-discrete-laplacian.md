@@ -13,7 +13,6 @@ where the interval is regarded as a subset of $\mathbb C$.
 - [Discrete Laplacian on the integer lattice](discrete-laplacian-on-the-integer-lattice.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Spectrum and eigenvalues of a closed operator](../../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
-- [Hilbert space](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 
 ## Proof depends on
 
@@ -21,12 +20,13 @@ where the interval is regarded as a subset of $\mathbb C$.
 
 ## Expansion
 
-- Define the inner product on $\ell^2(\mathbb Z^d;\mathbb C)$ (Kirsch, §3.1).
-- Define the lattice Fourier transform on $\ell^2(\mathbb Z^d;\mathbb C)$ (Kirsch, §3.1).
-- Define the symbol $h_0$ of the discrete Laplacian (Kirsch, §3.1).
-- Define a unitary operator between complex [Hilbert spaces](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) (used without definition in Kirsch, §3.1).
-- Prove that the lattice Fourier transform is unitary (Kirsch, §3.1).
-- Prove that the spectrum of the [operator of multiplication](../../../../Analysis/operator-theory/integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md) by the symbol $h_0$ is the closure of the range of $h_0$ (Kirsch, §3.1).
+- Define the inner product $\langle u,v\rangle=\sum_{n\in\mathbb Z^d}\overline{u(n)}\,v(n)$ on $\ell^2(\mathbb Z^d;\mathbb C)$ (used without definition in Kirsch, §3.1).
+- Define the lattice Fourier transform $\mathcal F$ from $\ell^2(\mathbb Z^d;\mathbb C)$ to $L^2([0,2\pi]^d)$, with Lebesgue measure divided by $(2\pi)^d$, by $(\mathcal Fu)(k)=\sum_{n\in\mathbb Z^d}u(n)\,e^{-in\cdot k}$ (Kirsch, §3.1).
+- Define the symbol $h_0(k)=2\sum_{\nu=1}^{d}\bigl(1-\cos k_\nu\bigr)$ of the discrete Laplacian, for $k\in[0,2\pi]^d$ (Kirsch, §3.1).
+- Define a unitary operator between complex [Hilbert spaces](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) as a linear bijection $U$ with $\langle Uu,Uv\rangle=\langle u,v\rangle$ for all $u,v$ (used without definition in Kirsch, §3.1).
+- Prove that the lattice Fourier transform is unitary (stated without proof in Kirsch, §3.1).
+- Prove that $\mathcal FH_0\mathcal F^{-1}$ is the operator of multiplication by $h_0$ on $L^2([0,2\pi]^d)$ (stated without proof in Kirsch, §3.1).
+- Prove that the spectrum of the [operator of multiplication](../../../../Analysis/operator-theory/integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md) by $h_0$ is the [closure](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md) of the range of $h_0$ (used without proof in Kirsch, §3.1).
 
 ## Sources
 
