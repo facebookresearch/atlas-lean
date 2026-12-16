@@ -102,19 +102,15 @@ noncomputable def pottsWeight {q : ℕ} (β J : ℝ) (σ : V → Fin q) : ℝ :=
   Real.exp (β * J * agreement G σ)
 
 omit [DecidableEq V] in
-lemma pottsWeight_pos {q : ℕ} (β J : ℝ) (σ : V → Fin q) : 0 < pottsWeight G β J σ :=
-  Real.exp_pos _
-
-omit [DecidableEq V] in
 lemma pottsWeight_nonneg {q : ℕ} (β J : ℝ) (σ : V → Fin q) : 0 ≤ pottsWeight G β J σ :=
-  (pottsWeight_pos G β J σ).le
+  (Real.exp_pos _).le
 
 /-- The Potts partition function `Z = ∑_σ exp (β J · agreement G σ)`. -/
 noncomputable def pottsZ (q : ℕ) (β J : ℝ) : ℝ :=
   ∑ σ : V → Fin q, pottsWeight G β J σ
 
 lemma pottsZ_pos (q : ℕ) [NeZero q] (β J : ℝ) : 0 < pottsZ G q β J :=
-  Finset.sum_pos (fun σ _ => pottsWeight_pos G β J σ) Finset.univ_nonempty
+  Finset.sum_pos (fun _ _ => Real.exp_pos _) Finset.univ_nonempty
 
 lemma pottsZ_ne_zero (q : ℕ) [NeZero q] (β J : ℝ) : pottsZ G q β J ≠ 0 :=
   (pottsZ_pos G q β J).ne'
@@ -135,7 +131,7 @@ lemma pottsProb_nonneg (q : ℕ) [NeZero q] (β J : ℝ) (σ : V → Fin q) :
 
 lemma pottsProb_pos (q : ℕ) [NeZero q] (β J : ℝ) (σ : V → Fin q) :
     0 < pottsProb G q β J σ :=
-  div_pos (pottsWeight_pos G β J σ) (pottsZ_pos G q β J)
+  div_pos (Real.exp_pos _) (pottsZ_pos G q β J)
 
 lemma pottsProb_sum_eq_one (q : ℕ) [NeZero q] (β J : ℝ) :
     ∑ σ : V → Fin q, pottsProb G q β J σ = 1 := by

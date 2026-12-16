@@ -91,10 +91,10 @@ lemma pottsZWired_pos (q : ℕ) (b : Fin q) (β J : ℝ) :
   unfold pottsZWired pottsWeightWired
   apply Finset.sum_pos'
   · intro σ _; split
-    · exact (Potts.pottsWeight_pos G β J σ).le
+    · exact (Real.exp_pos _).le
     · rfl
   · exact ⟨fun _ => b, Finset.mem_univ _, by
-      rw [ite_eq_left (boundaryFixed_const bdry b)]; exact Potts.pottsWeight_pos G β J _⟩
+      rw [ite_eq_left (boundaryFixed_const bdry b)]; exact Real.exp_pos _⟩
 
 lemma pottsZWired_ne_zero (q : ℕ) (b : Fin q) (β J : ℝ) :
     pottsZWired G bdry q b β J ≠ 0 :=
