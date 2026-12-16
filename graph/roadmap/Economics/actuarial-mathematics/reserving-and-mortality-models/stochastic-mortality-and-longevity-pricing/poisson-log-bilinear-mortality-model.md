@@ -1,6 +1,6 @@
 # Poisson log-bilinear mortality model
 
-For integer ages $x$ and calendar years $t$ in finite index sets, let $\mu_x(t)$ be the force of mortality at age $x$ during year $t$, assumed constant on each age–year square, $\mu_{x+\tau}(t) = \mu_x(t)$ for $0 \le \tau < 1$, so that the one-year survival probability is $p_x(t) = \exp(-\mu_x(t))$. Let $D_{xt}$ be the number of deaths at age $x$ in year $t$ and $E_{xt} > 0$ the corresponding exposure to risk in person-years. The Poisson log-bilinear model specifies
+For integer ages $x$ and calendar years $t$ in finite index sets, let $\mu_x(t)$ be the force of mortality at age $x$ during year $t$, assumed constant on each age–year square, $\mu_{x+\tau}(t) = \mu_x(t)$ for $0 \le \tau < 1$, and the one-year survival probability is $p_x(t) = \exp(-\mu_x(t))$. Let $D_{xt}$ be the number of deaths at age $x$ in year $t$ and $E_{xt} > 0$ the corresponding exposure to risk in person-years. The Poisson log-bilinear model specifies
 
 $$D_{xt} \sim \operatorname{Poisson}\bigl(E_{xt}\, \mu_x(t)\bigr), \qquad \mu_x(t) = \exp(\alpha_x + \beta_x \kappa_t),$$
 
@@ -9,16 +9,6 @@ with real parameters subject to $\sum_t \kappa_t = 0$ and $\sum_x \beta_x = 1$. 
 $$L(\alpha, \beta, \kappa) = \sum_{x, t} \bigl(D_{xt}(\alpha_x + \beta_x \kappa_t) - E_{xt} \exp(\alpha_x + \beta_x \kappa_t)\bigr),$$
 
 with $\sum_{x,t}\log\operatorname{Poisson}(D_{xt}; E_{xt}\mu_x(t)) = L(\alpha,\beta,\kappa) + \sum_{x,t}(D_{xt}\log E_{xt} - \log(D_{xt}!))$.
-
-## Expansion
-
-Statement prerequisites:
-
-None. The statement defines the model in full.
-
-Proof prerequisites:
-
-This page gives a definition; there is no proof.
 
 ## Sources
 
