@@ -656,7 +656,7 @@ private lemma finrank_pair_complement [Module.Finite K V] (hB : B.IsAlt) (p : Hy
   have h := (pairSplit hB p).finrank_eq
   simpa [Module.finrank_prod, add_comm] using h
 
-private lemma card_sp_two [Finite K] [Finite V] [Module.Finite K V]
+private lemma card_sp_two [Finite V] [Module.Finite K V]
     (hB : B.IsAlt) (hnd : B.Nondegenerate) (hd : Module.finrank K V = 2) :
     Nat.card (sp B) = (Nat.card K ^ 2 - 1) * Nat.card K := by
   have : Nontrivial V := (Module.finrank_pos_iff (R := K) (M := V)).mp (by omega)
@@ -673,7 +673,7 @@ private lemma card_sp_two [Finite K] [Finite V] [Module.Finite K V]
 
 /- Count the orbit of a hyperbolic pair and embed its stabilizer in the isometry group
 of the two-dimensional orthogonal complement. -/
-private lemma card_sp_four_bounds [Finite K] [Finite V] [Module.Finite K V]
+private lemma card_sp_four_bounds [Finite V] [Module.Finite K V]
     (hB : B.IsAlt) (hnd : B.Nondegenerate) (hd : Module.finrank K V = 4) :
     (Nat.card K ^ 4 - 1) * Nat.card K ^ 3 ≤ Nat.card (sp B) ∧
     Nat.card (sp B) ∣ ((Nat.card K ^ 4 - 1) * Nat.card K ^ 3) *

@@ -583,8 +583,6 @@ theorem card_projectiveLine_zmod (N : ℕ) (hN : N ≠ 0) :
       exact ⟨⟨fun a b => (hrep a).trans (hrep b).symm⟩,
         ⟨⟦⟨((1 : ZMod 1), (0 : ZMod 1)), isUnimodularRow_one_left 0⟩⟧⟩⟩
   | coprime a b ha hb hab iha ihb =>
-      haveI : NeZero a := ⟨by omega⟩
-      haveI : NeZero b := ⟨by omega⟩
       rw [card_projectiveLine_mul a b hab, iha (by omega), ihb (by omega)]
       exact (ArithmeticFunction.isMultiplicative_dedekindPsi.map_mul_of_coprime hab).symm
 
