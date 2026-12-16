@@ -25,9 +25,11 @@ open Finset Relation.PivotClosure MetaMathlibExt.Complexity.NPComplete.MinimumFi
 
 private def orient (p : ℕ × ℕ) := if p.1 ≤ p.2 then p else p.swap
 
-/-- **Lower bound against any augmentation supporting a fixed full order.** The
-competitor may list either direction. Normalizing its entries cannot increase their
-number, and it must contain every originally missing pair forced by that order.
+-- The competitor may list either direction; normalizing its entries cannot increase their
+-- number, and it must contain every originally missing pair forced by the order.
+/-- **Lower bound against any augmentation supporting a fixed full order.** For every list
+`A` of pairs and every ordering `l` of all vertices that is perfect for `GraphAug i A`, the
+number of pairs `forced (input i) l` charges along `l` is at most the length of `A`.
 
 Source: `forced_le` applied to the actual `MinimumFillIn.GraphAug` and normalized IDs. -/
 theorem order_lower (i : MinimumFillInInstance) (A : List (ℕ × ℕ)) {l : List (Fin i.1)}
@@ -58,8 +60,9 @@ theorem order_lower (i : MinimumFillInInstance) (A : List (ℕ × ℕ)) {l : Lis
        _ ≤ A.length := by simpa [N] using (List.toFinset_card_le (A.map orient))
 
 /-- **Optimal score, vertex order and actual fill edges**, using the repository's
-edge-list convention. On a valid input, only increasing pairs absent initially are
-returned; already chordal graphs require no added edge.
+edge-list convention. `solve i` returns the score `k` and order `l` that the table
+`layer (input i) n` stores for the full vertex set (or `(0, [])` if there is none), together
+with the edge list `serialize (forced (input i) l)`.
 
 Source: Wikipedia, *Chordal completion*, minimum fill and elimination,
 https://en.wikipedia.org/wiki/Chordal_completion; subset optimization proved here. -/
@@ -69,9 +72,12 @@ https://en.wikipedia.org/wiki/Chordal_completion; subset optimization proved her
   (k,l,serialize (forced E l))
 
 /-- **The reported augmentation attains the true minimum and makes the original graph
-chordal.** The returned order is perfect for that very augmented graph. Comparison is
-against every graph obtained by adding pairs and exhibiting a perfect order, with no
-assumption that its additions arose from a particular elimination algorithm.
+chordal.** Let `solve i = (k, l, A)` for an instance with `n` vertices. Then `l` lists each
+vertex exactly once; `A` has no repeated entries and exactly `k` entries; every `(u, v)` in
+`A` has $u,v<n$, $u\ne v$, `(v, u)` not in `A`, and neither `(u, v)` nor `(v, u)` in the edge
+list of `i`. The order `l` is perfect for `GraphAug i A` (the later neighbours of each vertex
+are pairwise adjacent), `GraphAug i A` is chordal, and $k\le |D|$ for every list `D` and every
+ordering `q` of all vertices that is perfect for `GraphAug i D`.
 
 Source: subset DP optimality, `order_lower`, and the existing perfect-elimination API. -/
 theorem solve_spec (i : MinimumFillInInstance) :
@@ -92,8 +98,9 @@ theorem solve_spec (i : MinimumFillInInstance) :
   exact ⟨order,nd,len.trans best.2.1,legal i l,perfect,chordal_of_order _ order perfect,
     fun D q pp pe => (best.2.2 _ (lists_univ.mpr pp)).trans (order_lower _ D pp pe)⟩
 
-/-- **Exact equivalence to the repository's existing `MinimumFillInFeasible`.** The
-budget bounds added edges only, not original edges, elimination width or clique size.
+/-- **Exact equivalence to the repository's existing `MinimumFillInFeasible`.** For every
+instance $(n, E, K)$, the score returned by `solve` is at most $K$ if and only if the instance
+is feasible (`MinimumFillInFeasible`); well-formedness is not assumed.
 
 Source: unchanged `CSLibExt/Complexity/NPComplete/MinimumFillInDefs.lean`. -/
 theorem budget_iff (i : MinimumFillInInstance) : (solve i).1 ≤ i.2.2 ↔ MinimumFillInFeasible i := by

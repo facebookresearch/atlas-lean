@@ -24,8 +24,9 @@ namespace Cslib.Algorithms.Lean.MinimumFill
 open Finset Relation.PivotClosure
 variable {n : ℕ}
 
-/-- **Original adjacency or an added undirected edge.** Newly emitted pairs are stored
-only in increasing orientation. The original relation is stored in both directions.
+/-- **Original adjacency or an added undirected edge.** `Link E F a b` holds when `(a, b)`
+is in `E` or `key a b` is in `F`; newly emitted pairs are stored only in increasing
+orientation.
 
 Source: representation of the graph augmented by a fill certificate. -/
 def Link (E F : Edges n) (a b : Fin n) := (a, b) ∈ E ∨ key a b ∈ F
@@ -60,8 +61,9 @@ private theorem key_out {E : Edges n} (sym : ∀ a b, (a, b) ∈ E → (b, a) �
   intro h; obtain ⟨a,b,_⟩ := endpoints sym h; unfold key at a b; split at a <;> simp_all
 
 /-- **The head's incident edges in the completed suffix are exactly its current
-restricted-path connections to later vertices.** Subsequent steps cannot modify an
-edge incident to a vertex which has already been eliminated.
+restricted-path connections to later vertices.** If `E` is symmetric, `v` is not in `q` and
+`x` is in `q`, then `Link E (forced E (v :: q)) v x` holds if and only if `v` and `x` are
+joined by an `E`-walk whose internal vertices all lie outside `v :: q`.
 
 Source: disjoint endpoint accounting and the restricted path invariant. -/
 theorem link_head {E : Edges n} (sym : ∀ a b, (a, b) ∈ E → (b, a) ∈ E) {v q x} (fresh : v ∉ q)
@@ -87,8 +89,9 @@ theorem link_tail {E : Edges n} {v q a b} (av : a ≠ v) (bv : b ≠ v) :
     rintro m; obtain ⟨x,_,_,_,_,eq⟩ := mem_star.mp m; rcases key_eq.mp eq with h|h <;> grind
   simp only [Link,forced,mem_union,no,false_or]
 
-/-- **Cardinality decomposes without double counting.** The cost of an order equals
-the sum of the first-endpoint charges used in the subset recurrence.
+/-- **Cardinality decomposes without double counting.** If `E` is symmetric and `v` is not
+in `q`, then `forced E (v :: q)` has as many elements as `star E (v :: q) v` and
+`forced E q` together.
 
 Source: cardinality of disjoint union over consecutive elimination positions. -/
 theorem count_cons {E : Edges n} (sym : ∀ a b, (a, b) ∈ E → (b, a) ∈ E) {v q} (fresh : v ∉ q) :

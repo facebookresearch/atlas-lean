@@ -65,7 +65,9 @@ theorem perfect_iff (H : Fin n → Fin n → Prop) (l : List (Fin n)) (nd : l.No
         · rw [pos x mx,pos a ma]; omega
         · rw [pos x mx,pos b mb]; omega
 
-/-- **The complete list of original vertices is a permutation of `finRange`.**
+/-- **The complete list of original vertices is a permutation of `finRange`.** A list lists
+all vertices without repetition (`Lists univ`) if and only if it is a permutation of
+`List.finRange n`.
 
 Source: `List.perm_ext_iff_of_nodup` applied to the finite universe. -/
 theorem lists_univ {l : List (Fin n)} : Lists univ l ↔ l.Perm (List.finRange n) := by
@@ -75,8 +77,9 @@ theorem lists_univ {l : List (Fin n)} : Lists univ l ↔ l.Perm (List.finRange n
   · intro perm; refine ⟨perm.nodup_iff.mpr (List.nodup_finRange _),?_⟩; ext x
     simp only [List.mem_toFinset,mem_univ,iff_true]; exact perm.mem_iff.mpr (List.mem_finRange _)
 
-/-- **A full positional witness makes the literal augmented simple graph chordal** in
-the repository's perfect-elimination-order API. Positions map to original vertex IDs.
+/-- **A perfect full ordering makes a simple graph chordal.** For every simple graph `G` on
+`Fin n`, if `l` is a permutation of all vertices that is perfect for `G.Adj`, then `G` is
+chordal in the repository's perfect-elimination-order API.
 
 Source: `SimpleGraph.isPerfectEliminationOrder_iff` and the existing chordality criterion. -/
 theorem chordal_of_order (G : SimpleGraph (Fin n)) {l : List (Fin n)}

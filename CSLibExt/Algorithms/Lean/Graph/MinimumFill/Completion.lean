@@ -69,8 +69,8 @@ private theorem contains_residual {E : Edges n} (sym : ∀ a b, (a, b) ∈ E →
       apply (link_tail av bv).mpr
       exact ih nq am bm ((grow fresh).mpr (.inl path))
 
-/-- **The reconstructed edge set actually supports the proposed order.** Completing
-only original nonedges is enough; no unrecorded edges are assumed by the certificate.
+/-- **The reconstructed edge set actually supports the proposed order.** If `E` is
+symmetric and `l` has no repeated vertices, then `l` is perfect for `Link E (forced E l)`.
 
 Source: later-neighbor clique induction using restricted internal paths. -/
 theorem forced_perfect {E : Edges n} (sym : ∀ a b, (a, b) ∈ E → (b, a) ∈ E) {l} (nd : l.Nodup) :
@@ -87,9 +87,10 @@ theorem forced_perfect {E : Edges n} (sym : ∀ a b, (a, b) ∈ E → (b, a) ∈
       (link_head sym fresh mb).mp hb⟩)
 
 /-- **Any graph extending the current restricted connections and supporting the given
-order contains every charged pair.** At the full vertex set the current connections
-are precisely original edges. The lower bound is against arbitrary augmented graphs,
-not just executions of a greedy completion rule.
+order contains every charged pair.** Let `E` be symmetric, `l` have no repeated vertices,
+and `H` be a symmetric relation for which `l` is perfect. Suppose `H a b` holds for all
+distinct `a, b` in `l` joined by an `E`-walk whose internal vertices all lie outside `l`.
+Then `H` holds on every pair in `forced E l`.
 
 Source: induction using the perfect elimination condition of the competitor graph. -/
 theorem forced_le {E : Edges n} (sym : ∀ a b, (a, b) ∈ E → (b, a) ∈ E) {H : Fin n → Fin n → Prop}

@@ -33,7 +33,8 @@ undirected edges below always use their increasing orientation.
 Source: finite adjacency representation used here. -/
 abbrev Edges (n : ℕ) := Finset (Fin n × Fin n)
 
-/-- **Canonical orientation of an unordered pair.**
+/-- **Canonical orientation of an unordered pair.** `key a b` is `(a, b)` if $a\le b$ and
+`(b, a)` otherwise.
 
 Source: increasing endpoint convention for fill witnesses. -/
 def key (a b : Fin n) := if a ≤ b then (a, b) else (b, a)
@@ -49,8 +50,10 @@ Source: case split on the canonical ordering. -/
 theorem key_eq {a b x y : Fin n} : key a b = key x y ↔ (a = x ∧ b = y) ∨ (a = y ∧ b = x) := by
   unfold key; split_ifs <;> simp_all <;> grind
 
-/-- **Compute the restricted connection matrix by Boolean pivots.** The diagonal may
-become populated by walks, but is ignored by all fill-edge tests.
+/-- **Compute the restricted connection matrix by Boolean pivots.** `matrix E []` is `E`, and
+`matrix E (v :: q)` contains a pair `(a, b)` when `(a, b)` is in `matrix E q`, or both
+`(a, v)` and `(v, b)` are. The diagonal may become populated, but is ignored by all
+fill-edge tests.
 
 Source: restricted-intermediate-vertex pivot identity in `Relation.PivotClosure`. -/
 def matrix (E : Edges n) : List (Fin n) → Edges n
@@ -58,8 +61,9 @@ def matrix (E : Edges n) : List (Fin n) → Edges n
   | v::q => let D := matrix E q
             univ.filter (fun z => z ∈ D ∨ (z.1, v) ∈ D ∧ (v, z.2) ∈ D)
 
-/-- **Matrix membership depends only on the set of permitted internal vertices.**
-In particular it is independent of the order in which a prefix was eliminated.
+-- In particular membership is independent of the order in which a prefix was eliminated.
+/-- **Matrix membership by restricted walks.** `(a, b)` is in `matrix E q` if and only if some
+nonempty `E`-walk from `a` to `b` has all its internal vertices in `q` (`Via`).
 
 Source: induction over Boolean pivots and `via_insert`. -/
 theorem matrix_spec (E : Edges n) (q : List (Fin n)) (a b : Fin n) :
@@ -68,8 +72,9 @@ theorem matrix_spec (E : Edges n) (q : List (Fin n)) (a b : Fin n) :
   | nil => simp [matrix,via_empty]
   | cons v q ih => simp [matrix,ih,via_insert]
 
-/-- **Incident original nonedges exposed by a supplied residual matrix.** Sharing
-the matrix allows all next-pivot trials at one subset to reuse its closure.
+/-- **Incident original nonedges exposed by a supplied residual matrix.**
+`incident E D T v` is the set of pairs `key v a` over the vertices `a` of `T` other than `v`
+with `(v, a)` in `D` and not in `E`.
 
 Source: endpoint charge construction here. -/
 def incident (E D : Edges n) (T : Finset (Fin n)) (v : Fin n) :=
@@ -84,14 +89,18 @@ elimination, https://en.wikipedia.org/wiki/Chordal_completion; endpoint accounti
 def star (E : Edges n) (T : Finset (Fin n)) (v : Fin n) :=
   incident E (matrix E (univ \ T).sort) T v
 
-/-- **Literal endpoint characterization of one charged edge.**
+/-- **Literal endpoint characterization of one charged edge.** `e` is in `star E T v` if and
+only if there is `a` in `T` with $a\ne v$, an `E`-walk from `v` to `a` whose internal vertices
+all lie outside `T`, `(v, a)` not in `E`, and `e = key v a`.
 
 Source: restricted path characterization and the original nonedge check. -/
 theorem mem_star {E : Edges n} {T v e} : e ∈ star E T v ↔ ∃ a ∈ T, a ≠ v ∧
     Via (fun x y => (x, y) ∈ E) (univ \ T) v a ∧ (v, a) ∉ E ∧ key v a = e := by
   simp only [star,incident,mem_image,mem_filter,mem_erase,matrix_spec,sort_toFinset]; grind
 
-/-- **The new residual relation after removing one surviving pivot.**
+/-- **The new residual relation after removing one surviving pivot.** There is an `E`-walk
+from `a` to `b` with internal vertices outside `T.erase v` if and only if there is one with
+internal vertices outside `T`, or there are such walks from `a` to `v` and from `v` to `b`.
 
 Source: the permitted internal set grows by just that vertex. -/
 theorem after {E : Edges n} {T : Finset (Fin n)} {v a b : Fin n} :
