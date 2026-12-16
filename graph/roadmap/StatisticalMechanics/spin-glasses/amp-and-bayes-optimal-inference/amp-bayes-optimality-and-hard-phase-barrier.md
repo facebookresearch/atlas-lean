@@ -39,7 +39,7 @@ $$
 
 ## Background
 
-- [Bayes-optimal free energy and MMSE of high-dimensional generalized linear models](generalized-linear-model-bayes-optimal-free-energy.md): analogous GAMP optimality and hard-phase barrier in generalized linear models
+- [Replica-symmetric free-entropy formula for high-dimensional generalized linear models](generalized-linear-model-replica-symmetric-free-entropy.md) and [Bayes-optimal matrix MMSE in high-dimensional generalized linear models](generalized-linear-model-matrix-mmse.md): the generalized-linear-model free-entropy and matrix-MMSE limits behind the analogous GAMP analysis
 - [Low-degree threshold of the spiked Wigner model](../../../Probability/statistical-estimation/minimax-lower-bounds/low-degree-likelihood-ratio-method/spiked-wigner-low-degree-threshold.md): low-degree polynomial barrier at $\lambda = 1$ matching the AMP hard-phase threshold
 
 ## Sources
