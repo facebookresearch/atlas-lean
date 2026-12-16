@@ -29,5 +29,5 @@ A sound expansion adds the following.
 
 ## Sources
 
-- C. L. Williams, *MthSc 406: Sampling Theory and Methods*, chapter 6 "Stratified sampling", Clemson University, <http://cecas.clemson.edu/~calvinw/MthSc406/pdf/MthSc406IntroChapter6.pdf>, standard error of the stratified mean (slides 9–10, Spring 2008)
-- Shalabh, *Sampling Theory*, Chapter 4 "Stratified Sampling", lecture notes, Department of Mathematics and Statistics, IIT Kanpur, [PDF of 5 August 2026](https://web.archive.org/web/20261020180645/https://home.iitk.ac.in/~shalab/sampling/chapter4-sampling-stratified-sampling.pdf#page=4), pp. 4–5 (unbiasedness of $\bar y_{st}$, and $\operatorname{Var}(\bar y_{st}) = \sum_i w_i^2 (1 - n_i/N_i) S_i^2/n_i$ with $S_i^2$ of divisor $N_i - 1$)
+- C. L. Williams, *MthSc 406: Sampling Theory and Methods*, chapter 6, *Stratified sampling*, Clemson University, <http://cecas.clemson.edu/~calvinw/MthSc406/pdf/MthSc406IntroChapter6.pdf>, standard error of the stratified mean (slides 9–10, Spring 2008)
+- Shalabh, *Sampling Theory*, Chapter 4, *Stratified Sampling*, lecture notes, Department of Mathematics and Statistics, IIT Kanpur, [PDF of 5 August 2026](https://web.archive.org/web/20261020180645/https://home.iitk.ac.in/~shalab/sampling/chapter4-sampling-stratified-sampling.pdf#page=4), pp. 4–5 (unbiasedness of $\bar y_{st}$, and $\operatorname{Var}(\bar y_{st}) = \sum_i w_i^2 (1 - n_i/N_i) S_i^2/n_i$ with $S_i^2$ of divisor $N_i - 1$)
