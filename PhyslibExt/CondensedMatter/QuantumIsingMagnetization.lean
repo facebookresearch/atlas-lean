@@ -58,33 +58,41 @@ variable {N : ℕ} [NeZero N]
 
 /-! ## A. Empty-state matrices and actual occupation traces -/
 
-/-- For N ≥ 1, real couplings J and h and twist q, the rank-one empty
-Bogoliubov occupation projector Q_q on the original N-qubit space.
-It is the full product of I − γ†_k γ_k. Its physical-ground interpretation
-is established below for q = false and h = J > 0; no ground-state assumption
-is built into this definition.
+/-- **Bogoliubov vacuum projector of the Ising chain.** For $N\ge1$, real $J,h$ and a sector
+$q\in\{0,1\}$, work on the complex $2^N$-dimensional space of $N$ qubits. Let $X_j,Y_j,Z_j$ be
+the Pauli matrices on qubit $j$, with $Z_j=+1$ on $\lvert0\rangle$. Put
+$c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_k=(2k+1)\pi/N$ for $q=0$ and $\theta_k=2\pi
+k/N$ for $q=1$, and $\tilde c_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_k}c_j$. Let $\bar k=-k-1$
+for $q=0$ and $\bar k=-k$ for $q=1$, modulo $N$. Put $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$,
+$u_k=\cos(\arg w_k/2)$ and $v_k=\sin(\arg w_k/2)$, with $\arg0=0$ and $\arg w=\pi$ for negative
+real $w$. Define $\gamma_k=u_k\tilde c_k-iv_k\tilde c_{\bar k}^{\dagger}$, $\eta_k=u_k\tilde
+c_{\bar k}+iv_k\tilde c_k^{\dagger}$ and $Q_q=\prod_{k=0}^{N-1}(I-\gamma_k^{\dagger}\gamma_k)$.
+This defines the complex matrix $Q_q$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
-The original-spin construction and identities are derived here from
-the concrete CAR and occupation projectors. -/
+Source: derived here; the vacuum is annihilated by every $\gamma_k$, as in [G. B. Mbeng, A.
+Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1, (66), p.
+17)][mbeng2024quantumIsing]. -/
 noncomputable def vacuum (J h : ℝ) (odd : Bool) : Operator N :=
   occupationProjector J h odd Finset.univ (fun _ => false)
 
-/-- For N ≥ 1, any real J and h and either twist q, the actual empty
-occupation projector satisfies tr(Q_q) = 1.
+/-- For $N\ge1$, real $J,h$ and a sector $q\in\{0,1\}$, work on the complex $2^N$-dimensional space
+of $N$ qubits. Let $X_j,Y_j,Z_j$ be the Pauli matrices on qubit $j$, with $Z_j=+1$ on
+$\lvert0\rangle$. Put $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_k=(2k+1)\pi/N$ for $q=0$
+and $\theta_k=2\pi k/N$ for $q=1$, and $\tilde c_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_k}c_j$.
+Let $\bar k=-k-1$ for $q=0$ and $\bar k=-k$ for $q=1$, modulo $N$. Put
+$w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$ and $v_k=\sin(\arg w_k/2)$,
+with $\arg0=0$ and $\arg w=\pi$ for negative real $w$. Define $\gamma_k=u_k\tilde c_k-iv_k\tilde
+c_{\bar k}^{\dagger}$, $\eta_k=u_k\tilde c_{\bar k}+iv_k\tilde c_k^{\dagger}$ and
+$Q_q=\prod_{k=0}^{N-1}(I-\gamma_k^{\dagger}\gamma_k)$. Then $\operatorname{tr}Q_q=1$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
-The original-spin construction and identities are derived here from
-the concrete CAR and occupation projectors. -/
+Source: derived here, using the vacuum Green-function conventions of [G. B. Mbeng, A. Russomanno
+and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2, (82)–(83), pp.
+21–22)][mbeng2024quantumIsing]. -/
 lemma vacuum_trace (J h : ℝ) (odd : Bool) :
     Matrix.trace (vacuum (N := N) J h odd) = 1 :=
   occupationProjector_full_trace J h odd (fun _ => false)
 
-/-- For N ≥ 1, any real J and h and either twist q, the empty
+/- For N ≥ 1, any real J and h and either twist q, the empty
 occupation projector satisfies Q_q† = Q_q.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
@@ -92,11 +100,11 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 §3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
 The original-spin construction and identities are derived here from
 the concrete CAR and occupation projectors. -/
-lemma vacuum_hermitian (J h : ℝ) (odd : Bool) :
+private lemma vacuum_hermitian (J h : ℝ) (odd : Bool) :
     (vacuum (N := N) J h odd).conjTranspose = vacuum J h odd :=
   occupationProjector_hermitian J h odd Finset.univ (fun _ => false)
 
-/-- For N ≥ 1, any real J and h, twist q and mode k,
+/- For N ≥ 1, any real J and h, twist q and mode k,
 the Bogoliubov number operator annihilates the empty projector: n_k Q_q = 0.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
@@ -104,12 +112,12 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 §3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
 The original-spin construction and identities are derived here from
 the concrete CAR and occupation projectors. -/
-lemma number_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
+private lemma number_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
     number J h odd k * vacuum J h odd = 0 := by
   simpa only [vacuum, Bool.false_eq_true, ↓reduceIte] using
     number_occupationProjector J h odd Finset.univ k (Finset.mem_univ k) (fun _ => false)
 
-/-- For N ≥ 1, any real J and h, twist q and mode k,
+/- For N ≥ 1, any real J and h, twist q and mode k,
 γ_k n_k = γ_k for n_k = γ†_k γ_k, by the concrete CAR and γ_k² = 0.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
@@ -117,7 +125,7 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 §3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
 The original-spin construction and identities are derived here from
 the concrete CAR and occupation projectors. -/
-lemma annihilator_number (J h : ℝ) (odd : Bool) (k : ZMod N) :
+private lemma annihilator_number (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bogoliubovAnnihilation J h odd k * number J h odd k =
       bogoliubovAnnihilation J h odd k := by
   let c := bogoliubovAnnihilation J h odd k
@@ -130,14 +138,20 @@ lemma annihilator_number (J h : ℝ) (odd : Bool) (k : ZMod N) :
   rw [hz, add_zero] at hc
   simpa only [number, Matrix.mul_assoc] using hc
 
-/-- For N ≥ 1, any real J and h, twist q and mode k,
-the actual Bogoliubov annihilation matrix satisfies γ_k Q_q = 0.
+/-- For $N\ge1$, real $J,h$ and a sector $q\in\{0,1\}$, work on the complex $2^N$-dimensional space
+of $N$ qubits. Let $X_j,Y_j,Z_j$ be the Pauli matrices on qubit $j$, with $Z_j=+1$ on
+$\lvert0\rangle$. Put $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_k=(2k+1)\pi/N$ for $q=0$
+and $\theta_k=2\pi k/N$ for $q=1$, and $\tilde c_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_k}c_j$.
+Let $\bar k=-k-1$ for $q=0$ and $\bar k=-k$ for $q=1$, modulo $N$. Put
+$w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$ and $v_k=\sin(\arg w_k/2)$,
+with $\arg0=0$ and $\arg w=\pi$ for negative real $w$. Define $\gamma_k=u_k\tilde c_k-iv_k\tilde
+c_{\bar k}^{\dagger}$, $\eta_k=u_k\tilde c_{\bar k}+iv_k\tilde c_k^{\dagger}$ and
+$Q_q=\prod_{k=0}^{N-1}(I-\gamma_k^{\dagger}\gamma_k)$. Then $\gamma_kQ_q=0$ for every
+$k=0,\ldots,N-1$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
-The original-spin construction and identities are derived here from
-the concrete CAR and occupation projectors. -/
+Source: derived here, using the vacuum Green-function conventions of [G. B. Mbeng, A. Russomanno
+and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2, (82)–(83), pp.
+21–22)][mbeng2024quantumIsing]. -/
 lemma annihilator_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bogoliubovAnnihilation J h odd k * vacuum J h odd = 0 := by
   calc
@@ -145,7 +159,7 @@ lemma annihilator_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
       rw [← Matrix.mul_assoc, annihilator_number]
     _ = 0 := by rw [number_vacuum, mul_zero]
 
-/-- For N ≥ 1, any real J and h, twist q and mode k,
+/- For N ≥ 1, any real J and h, twist q and mode k,
 the partner annihilator η_k also satisfies η_k Q_q = 0, with the
 self-partner convention included.
 
@@ -154,35 +168,45 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 §3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
 The original-spin construction and identities are derived here from
 the concrete CAR and occupation projectors. -/
-lemma partner_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
+private lemma partner_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bogoliubovPartner J h odd k * vacuum J h odd = 0 := by
   have hc := annihilator_vacuum J h odd (partner odd k)
   rw [bogoliubov_at_partner] at hc
   split_ifs at hc <;> simpa using hc
 
-/-- For N ≥ 1, any real J and h, twist q and mode k,
-the actual empty projector satisfies Q_q γ†_k = 0.
+/-- For $N\ge1$, real $J,h$ and a sector $q\in\{0,1\}$, work on the complex $2^N$-dimensional space
+of $N$ qubits. Let $X_j,Y_j,Z_j$ be the Pauli matrices on qubit $j$, with $Z_j=+1$ on
+$\lvert0\rangle$. Put $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_k=(2k+1)\pi/N$ for $q=0$
+and $\theta_k=2\pi k/N$ for $q=1$, and $\tilde c_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_k}c_j$.
+Let $\bar k=-k-1$ for $q=0$ and $\bar k=-k$ for $q=1$, modulo $N$. Put
+$w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$ and $v_k=\sin(\arg w_k/2)$,
+with $\arg0=0$ and $\arg w=\pi$ for negative real $w$. Define $\gamma_k=u_k\tilde c_k-iv_k\tilde
+c_{\bar k}^{\dagger}$, $\eta_k=u_k\tilde c_{\bar k}+iv_k\tilde c_k^{\dagger}$ and
+$Q_q=\prod_{k=0}^{N-1}(I-\gamma_k^{\dagger}\gamma_k)$. Then $Q_q\gamma_k^{\dagger}=0$ for every
+$k=0,\ldots,N-1$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
-The original-spin construction and identities are derived here from
-the concrete CAR and occupation projectors. -/
+Source: derived here, using the vacuum Green-function conventions of [G. B. Mbeng, A. Russomanno
+and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2, (82)–(83), pp.
+21–22)][mbeng2024quantumIsing]. -/
 lemma vacuum_creation (J h : ℝ) (odd : Bool) (k : ZMod N) :
     vacuum J h odd * (bogoliubovAnnihilation J h odd k).conjTranspose = 0 := by
   have hc := congrArg Matrix.conjTranspose (annihilator_vacuum J h odd k)
   simpa only [Matrix.conjTranspose_mul, vacuum_hermitian, Matrix.conjTranspose_zero] using hc
 
-/-- For N ≥ 1, any real J and h, twist q and mode k,
-the original Fourier annihilator is c̃_k = u_k γ_k + i v_k η†_k,
-where u_k = mixingCos and v_k = mixingSin. This includes zero-energy
-and self-partner modes under the existing mixing convention.
+/-- For $N\ge1$, real $J,h$ and a sector $q\in\{0,1\}$, work on the complex $2^N$-dimensional space
+of $N$ qubits. Let $X_j,Y_j,Z_j$ be the Pauli matrices on qubit $j$, with $Z_j=+1$ on
+$\lvert0\rangle$. Put $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_k=(2k+1)\pi/N$ for $q=0$
+and $\theta_k=2\pi k/N$ for $q=1$, and $\tilde c_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_k}c_j$.
+Let $\bar k=-k-1$ for $q=0$ and $\bar k=-k$ for $q=1$, modulo $N$. Put
+$w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$ and $v_k=\sin(\arg w_k/2)$,
+with $\arg0=0$ and $\arg w=\pi$ for negative real $w$. Define $\gamma_k=u_k\tilde c_k-iv_k\tilde
+c_{\bar k}^{\dagger}$, $\eta_k=u_k\tilde c_{\bar k}+iv_k\tilde c_k^{\dagger}$ and
+$Q_q=\prod_{k=0}^{N-1}(I-\gamma_k^{\dagger}\gamma_k)$. Then $\tilde
+c_k=u_k\gamma_k+iv_k\eta_k^{\dagger}$ for every $k=0,\ldots,N-1$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
-The original-spin construction and identities are derived here from
-the concrete CAR and occupation projectors. -/
+Source: the form with real $u_k,v_k$ and the partner $\bar k$ is derived here, following the
+inverse vacuum transformation in [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners* (§3.1.2, (82)–(83), pp. 21–22)][mbeng2024quantumIsing]. -/
 lemma inverse_bogoliubov (J h : ℝ) (odd : Bool) (k : ZMod N) :
     fourierAnnihilation (boundaryTwist N odd) k =
       (mixingCos J h odd k : ℂ) • bogoliubovAnnihilation J h odd k +
@@ -200,7 +224,7 @@ lemma inverse_bogoliubov (J h : ℝ) (odd : Bool) (k : ZMod N) :
       simp
     _ = _ := by rw [hn, one_smul]
 
-/-- For N ≥ 1, any real J and h, twist q and mode k,
+/- For N ≥ 1, any real J and h, twist q and mode k,
 tr(γ†_k η†_k Q_q) = 0 in the actual empty-state density matrix.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
@@ -208,13 +232,13 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 §3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
 The original-spin construction and identities are derived here from
 the concrete CAR and occupation projectors. -/
-lemma vacuum_pair_creation_trace (J h : ℝ) (odd : Bool) (k : ZMod N) :
+private lemma vacuum_pair_creation_trace (J h : ℝ) (odd : Bool) (k : ZMod N) :
     Matrix.trace ((bogoliubovAnnihilation J h odd k).conjTranspose *
       (bogoliubovPartner J h odd k).conjTranspose * vacuum J h odd) = 0 := by
   rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, vacuum_creation, zero_mul,
     Matrix.trace_zero]
 
-/-- For N ≥ 1, any real J and h, twist q and mode k,
+/- For N ≥ 1, any real J and h, twist q and mode k,
 η_k η†_k Q_q = Q_q, using the partner CAR and η_k Q_q = 0.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
@@ -222,7 +246,7 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 §3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
 The original-spin construction and identities are derived here from
 the concrete CAR and occupation projectors. -/
-lemma partner_creation_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
+private lemma partner_creation_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bogoliubovPartner J h odd k * (bogoliubovPartner J h odd k).conjTranspose *
       vacuum J h odd = vacuum J h odd := by
   have hc := congrArg (fun A : Operator N => A * vacuum J h odd)
@@ -232,15 +256,20 @@ lemma partner_creation_vacuum (J h : ℝ) (odd : Bool) (k : ZMod N) :
     partner_vacuum, mul_zero, add_zero] at hc
   exact hc
 
-/-- For N ≥ 1, any real J and h, twist q and mode k,
-tr(c̃†_k c̃_k Q_q) = v_k² in the actual normalized empty-state projector.
-The Fourier annihilator, its adjoint and Q_q are all original-spin matrices.
+/-- For $N\ge1$, real $J,h$ and a sector $q\in\{0,1\}$, work on the complex $2^N$-dimensional space
+of $N$ qubits. Let $X_j,Y_j,Z_j$ be the Pauli matrices on qubit $j$, with $Z_j=+1$ on
+$\lvert0\rangle$. Put $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_k=(2k+1)\pi/N$ for $q=0$
+and $\theta_k=2\pi k/N$ for $q=1$, and $\tilde c_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_k}c_j$.
+Let $\bar k=-k-1$ for $q=0$ and $\bar k=-k$ for $q=1$, modulo $N$. Put
+$w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$ and $v_k=\sin(\arg w_k/2)$,
+with $\arg0=0$ and $\arg w=\pi$ for negative real $w$. Define $\gamma_k=u_k\tilde c_k-iv_k\tilde
+c_{\bar k}^{\dagger}$, $\eta_k=u_k\tilde c_{\bar k}+iv_k\tilde c_k^{\dagger}$ and
+$Q_q=\prod_{k=0}^{N-1}(I-\gamma_k^{\dagger}\gamma_k)$. Then $\operatorname{tr}(\tilde
+c_k^{\dagger}\tilde c_kQ_q)=v_k^2$ for every $k=0,\ldots,N-1$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1.2, (82)–(83), p. 21)][mbeng2024quantumIsing].
-The original-spin construction and identities are derived here from
-the concrete CAR and occupation projectors. -/
+Source: derived here, using the vacuum Green-function conventions of [G. B. Mbeng, A. Russomanno
+and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2, (82)–(83), pp.
+21–22)][mbeng2024quantumIsing]. -/
 lemma vacuum_fourier_occupation_trace (J h : ℝ) (odd : Bool) (k : ZMod N) :
     Matrix.trace (fourierCreation (boundaryTwist N odd) k *
       fourierAnnihilation (boundaryTwist N odd) k * vacuum J h odd) =
@@ -261,17 +290,17 @@ lemma vacuum_fourier_occupation_trace (J h : ℝ) (odd : Bool) (k : ZMod N) :
 
 /-! ## B. Total transverse Pauli observable and critical evaluation -/
 
-/-- For N ≥ 1, the original total transverse Pauli observable
-Σ_j Z_j, using cyclic ZMod N labels. Bit 0 has Z = +1 and bit 1 has Z = −1.
+/-- **Total transverse spin.** For $N\ge1$, the matrix $\sum_{j=0}^{N-1}Z_j$ on the complex
+$2^N$-dimensional space of $N$ qubits, where $Z_j$ is the Pauli $Z$ matrix on qubit $j$, with
+eigenvalue $+1$ on $\lvert0\rangle$ and $-1$ on $\lvert1\rangle$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§8, (230), p. 55)][mbeng2024quantumIsing], for the transverse-spin convention.
-The finite-chain formula is derived here on the original spin space. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§8, Problem 9, (230), p. 55)][mbeng2024quantumIsing], for the transverse-spin convention; the
+finite matrix definition is given here. -/
 noncomputable def transverseSpin : Operator N :=
   ∑ j : ZMod N, spinZ ((ZMod.finEquiv N).symm j)
 
-/-- For N ≥ 1, the original total transverse observable satisfies
+/- For N ≥ 1, the original total transverse observable satisfies
 Σ_j Z_j = N I − 2 Σ_j c†_j c_j as an equality of original-spin matrices.
 In particular, the occupation-to-Pauli conversion retains the factor 2.
 
@@ -279,7 +308,7 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
 §8, (230), p. 55)][mbeng2024quantumIsing], for the transverse-spin convention.
 The finite-chain formula is derived here on the original spin space. -/
-lemma transverseSpin_occupation :
+private lemma transverseSpin_occupation :
     transverseSpin (N := N) = (N : ℂ) • (1 : Operator N) -
       (2 : ℂ) • ∑ j : ZMod N, siteCreation j * siteAnnihilation j := by
   unfold transverseSpin
@@ -292,15 +321,20 @@ lemma transverseSpin_occupation :
   rw [Finset.sum_sub_distrib, ← Finset.smul_sum]
   simp [Nat.cast_smul_eq_nsmul]
 
-/-- For N ≥ 1, any real J and h and twist q,
-tr((Σ_j Z_j) Q_q) = Σ_k (u_k² − v_k²), obtained from Fourier Parseval
-and the actual vacuum occupation traces. This is a total observable,
-without a claim about translation invariance of individual-site means.
+/-- For $N\ge1$, real $J,h$ and a sector $q\in\{0,1\}$, work on the complex $2^N$-dimensional space
+of $N$ qubits. Let $X_j,Y_j,Z_j$ be the Pauli matrices on qubit $j$, with $Z_j=+1$ on
+$\lvert0\rangle$. Put $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_k=(2k+1)\pi/N$ for $q=0$
+and $\theta_k=2\pi k/N$ for $q=1$, and $\tilde c_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_k}c_j$.
+Let $\bar k=-k-1$ for $q=0$ and $\bar k=-k$ for $q=1$, modulo $N$. Put
+$w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$ and $v_k=\sin(\arg w_k/2)$,
+with $\arg0=0$ and $\arg w=\pi$ for negative real $w$. Define $\gamma_k=u_k\tilde c_k-iv_k\tilde
+c_{\bar k}^{\dagger}$, $\eta_k=u_k\tilde c_{\bar k}+iv_k\tilde c_k^{\dagger}$ and
+$Q_q=\prod_{k=0}^{N-1}(I-\gamma_k^{\dagger}\gamma_k)$. Then
+$\operatorname{tr}\bigl((\sum_{j=0}^{N-1}Z_j)Q_q\bigr)=\sum_{k=0}^{N-1}(u_k^2-v_k^2)$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§8, (230), p. 55)][mbeng2024quantumIsing], for the transverse-spin convention.
-The finite-chain formula is derived here on the original spin space. -/
+Source: derived here; the vacuum expectation of $Z_j$ follows [G. B. Mbeng, A. Russomanno and G.
+E. Santoro, *The quantum Ising chain for beginners* (§3.1.2, (82)–(83), pp. 21–22; §8, Problem
+9, (230), p. 55)][mbeng2024quantumIsing]. -/
 lemma vacuum_transverseSpin_trace (J h : ℝ) (odd : Bool) :
     Matrix.trace (transverseSpin * vacuum (N := N) J h odd) =
       ∑ k : ZMod N, ((mixingCos J h odd k : ℂ) ^ 2 -
@@ -319,14 +353,9 @@ lemma vacuum_transverseSpin_trace (J h : ℝ) (odd : Bool) :
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
   simp
 
-/-- For N ≥ 1 and every mode k, the antiperiodic half-momentum
-t_k = π k.val/N + π/(2N) lies strictly between 0 and π, hence sin(t_k) > 0.
+/-- For $N\ge1$ and $k\in\{0,\ldots,N-1\}$, $\sin(\pi k/N+\pi/(2N))>0$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1, (66)–(74), pp. 17–19; (78), p. 20)][mbeng2024quantumIsing],
-for the critical momentum and vacuum conventions.
-The finite original-spin identity is derived here; odd lengths are included. -/
+Source: derived here. -/
 lemma critical_halfMomentum_sin_pos (k : ZMod N) :
     0 < Real.sin (halfMomentum false k) := by
   have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
@@ -341,15 +370,20 @@ lemma critical_halfMomentum_sin_pos (k : ZMod N) :
     rw [ha]
     nlinarith [mul_le_mul_of_nonneg_left hk hs.le]
 
-/-- For N ≥ 1, positive J, h = J and every antiperiodic mode k,
-u_k² − v_k² = sin(t_k), with t_k = π k.val/N + π/(2N).
-Positivity of J avoids the zero-energy mixing convention.
+/-- For $N\ge1$, real $J,h$ and a sector $q\in\{0,1\}$, work on the complex $2^N$-dimensional space
+of $N$ qubits. Let $X_j,Y_j,Z_j$ be the Pauli matrices on qubit $j$, with $Z_j=+1$ on
+$\lvert0\rangle$. Put $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_k=(2k+1)\pi/N$ for $q=0$
+and $\theta_k=2\pi k/N$ for $q=1$, and $\tilde c_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_k}c_j$.
+Let $\bar k=-k-1$ for $q=0$ and $\bar k=-k$ for $q=1$, modulo $N$. Put
+$w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$ and $v_k=\sin(\arg w_k/2)$,
+with $\arg0=0$ and $\arg w=\pi$ for negative real $w$. Define $\gamma_k=u_k\tilde c_k-iv_k\tilde
+c_{\bar k}^{\dagger}$, $\eta_k=u_k\tilde c_{\bar k}+iv_k\tilde c_k^{\dagger}$ and
+$Q_q=\prod_{k=0}^{N-1}(I-\gamma_k^{\dagger}\gamma_k)$. At $q=0$, $J>0$ and $h=J$,
+$u_k^2-v_k^2=\sin(\pi k/N+\pi/(2N))$ for every $k=0,\ldots,N-1$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§3.1, (66)–(74), pp. 17–19; (78), p. 20)][mbeng2024quantumIsing],
-for the critical momentum and vacuum conventions.
-The finite original-spin identity is derived here; odd lengths are included. -/
+Source: derived here, using the vacuum Green-function conventions of [G. B. Mbeng, A. Russomanno
+and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2, (82)–(83), pp.
+21–22)][mbeng2024quantumIsing]. -/
 lemma mixing_difference_critical (J : ℝ) (hJ : 0 < J) (k : ZMod N) :
     mixingCos J J false k ^ 2 - mixingSin J J false k ^ 2 =
       Real.sin (halfMomentum false k) := by
@@ -364,7 +398,7 @@ lemma mixing_difference_critical (J : ℝ) (hJ : 0 < J) (k : ZMod N) :
         sub_zero, add_zero, modePhase_re, Real.cos_two_mul_eq_one_sub]
       ring
 
-/-- For N ≥ 1, positive J and h = J, the actual antiperiodic
+/- For N ≥ 1, positive J and h = J, the actual antiperiodic
 empty-state density has total transverse-spin mean
 tr((Σ_j Z_j) Q_0) = 1/sin(π/(2N)).
 The physical periodic-spin ground interpretation is proved for N ≥ 2 below.
@@ -373,7 +407,7 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (arXiv:2009.09208v2,
 §8, (230), p. 55)][mbeng2024quantumIsing], for the transverse-spin convention.
 The finite-chain formula is derived here on the original spin space. -/
-lemma critical_transverseSpin_trace (J : ℝ) (hJ : 0 < J) :
+private lemma critical_transverseSpin_trace (J : ℝ) (hJ : 0 < J) :
     Matrix.trace (transverseSpin * vacuum (N := N) J J false) =
       ((1 / Real.sin (halfAngle N) : ℝ) : ℂ) := by
   rw [vacuum_transverseSpin_trace]
@@ -387,16 +421,22 @@ lemma critical_transverseSpin_trace (J : ℝ) (hJ : 0 < J) :
       rfl
     _ = _ := by rw [halfMomentum_sine_sum]; simp
 
-/-- For N ≥ 1, positive J and h = J, the actual normalized
-chain-average transverse Pauli mean is
-Re(tr((Σ_j Z_j) Q_0))/N = 1/[N sin(π/(2N))].
-This divides the total observable by N; it does not assume a
-single-site translation-invariance theorem. J = 0 is excluded.
+/-- **Transverse magnetization of the critical Ising chain vacuum.** For $N\ge1$, real $J,h$ and a
+sector $q\in\{0,1\}$, work on the complex $2^N$-dimensional space of $N$ qubits. Let
+$X_j,Y_j,Z_j$ be the Pauli matrices on qubit $j$, with $Z_j=+1$ on $\lvert0\rangle$. Put
+$c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_k=(2k+1)\pi/N$ for $q=0$ and $\theta_k=2\pi
+k/N$ for $q=1$, and $\tilde c_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_k}c_j$. Let $\bar k=-k-1$
+for $q=0$ and $\bar k=-k$ for $q=1$, modulo $N$. Put $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$,
+$u_k=\cos(\arg w_k/2)$ and $v_k=\sin(\arg w_k/2)$, with $\arg0=0$ and $\arg w=\pi$ for negative
+real $w$. Define $\gamma_k=u_k\tilde c_k-iv_k\tilde c_{\bar k}^{\dagger}$, $\eta_k=u_k\tilde
+c_{\bar k}+iv_k\tilde c_k^{\dagger}$ and $Q_q=\prod_{k=0}^{N-1}(I-\gamma_k^{\dagger}\gamma_k)$.
+At $q=0$, $J>0$ and $h=J$,
+$\frac1N\operatorname{Re}\operatorname{tr}\bigl((\sum_{j=0}^{N-1}Z_j)Q_0\bigr)
+=\frac{1}{N\sin(\pi/(2N))}$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§8, (230), p. 55)][mbeng2024quantumIsing], for the transverse-spin convention.
-The finite-chain formula is derived here on the original spin space. -/
+Source: derived here; the vacuum expectation of $Z_j$ follows [G. B. Mbeng, A. Russomanno and G.
+E. Santoro, *The quantum Ising chain for beginners* (§3.1.2, (82)–(83), pp. 21–22; §8, Problem
+9, (230), p. 55)][mbeng2024quantumIsing]. -/
 theorem critical_transverse_magnetization (J : ℝ) (hJ : 0 < J) :
     (Matrix.trace (transverseSpin * vacuum (N := N) J J false)).re / N =
       1 / ((N : ℝ) * Real.sin (halfAngle N)) := by
@@ -405,7 +445,7 @@ theorem critical_transverse_magnetization (J : ℝ) (hJ : 0 < J) :
 
 /-! ## C. Physical periodic-spin ground density and thermodynamic limit -/
 
-/-- For N ≥ 1 and h = J ≥ 0, the antiperiodic empty projector
+/- For N ≥ 1 and h = J ≥ 0, the antiperiodic empty projector
 equals the physical even occupation projector. This equality includes J = 0
 and does not assert the positive-coupling magnetization formula there.
 
@@ -414,7 +454,7 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 §3.1, (66)–(74), pp. 17–19; (78), p. 20)][mbeng2024quantumIsing],
 for the critical momentum and vacuum conventions.
 The finite original-spin identity is derived here; odd lengths are included. -/
-lemma critical_vacuum_physical (J : ℝ) (hJ : 0 ≤ J) :
+private lemma critical_vacuum_physical (J : ℝ) (hJ : 0 ≤ J) :
     physicalStateProjector (N := N) J J false (fun _ => false) = vacuum J J false := by
   classical
   have hp : physicalConfiguration (N := N) J J false (fun _ => false) := by
@@ -422,19 +462,21 @@ lemma critical_vacuum_physical (J : ℝ) (hJ : 0 ≤ J) :
     simp [occupationCount]
   simp only [physicalStateProjector_eq_ite, hp, ↓reduceIte, vacuum]
 
-/-- For n ≥ 1, N = n + 1 ≥ 2 and h = J > 0, there is an actual
-physical even density Q with Q ≠ 0, tr(Q) = 1, Q² = Q and Q† = Q,
-P_even Q = Q, H Q = E_NS Q and H − E_NS I positive semidefinite,
-where H = −J Σ_j X_j X_(j+1) − J Σ_j Z_j and
-E_NS = −2J/sin(π/(2N)). Its transverse chain average is
-Re(tr((Σ_j Z_j) Q))/N = 1/[N sin(π/(2N))].
-The periodic closing bond, both directed N = 2 bonds and odd lengths
-are retained. The density is constructed, without assuming a spectrum or mean.
+/-- **A ground state of the critical periodic Ising chain and its transverse magnetization.** Let
+$N=n+1\ge2$ and $J>0$. On the complex $2^N$-dimensional space of $N$ qubits, let $X_j,Z_j$ be
+the Pauli matrices on qubit $j$, and put
+$H=-J\bigl(\sum_{j=0}^{N-2}X_jX_{j+1}+X_{N-1}X_0\bigr)-J\sum_{j=0}^{N-1}Z_j$,
+$P=\frac12(I+\prod_{j=0}^{N-1}Z_j)$ and $E=-2J/\sin(\pi/(2N))$. For $N=2$ both directed bonds
+$X_0X_1$ and $X_1X_0$ occur. There is a nonzero complex $2^N\times2^N$ matrix $Q$ with
+$\operatorname{tr}Q=1$, $Q^2=Q$, $Q^*=Q$, $PQ=Q$ and $HQ=EQ$, such that $H-EI$ is positive
+semidefinite and
+$\frac1N\operatorname{Re}\operatorname{tr}\bigl((\sum_{j=0}^{N-1}Z_j)Q\bigr)
+=\frac{1}{N\sin(\pi/(2N))}$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§8, (230), p. 55)][mbeng2024quantumIsing], for the transverse-spin convention.
-The finite-chain formula is derived here on the original spin space. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3.1, (66)–(67), p. 17; §3.1.2, (82)–(83), pp. 21–22; §8, Problem 9, (230), p.
+55)][mbeng2024quantumIsing], for the ground energy as a sum over momenta at even $N$ and $J>0$
+and the spin convention; the closed form, odd $N$ and magnetization are derived here. -/
 lemma critical_ground_transverse_certificate (n : ℕ) (hn : 1 ≤ n)
     (J : ℝ) (hJ : 0 < J) :
     ∃ Q : Operator (n + 1), Q ≠ 0 ∧ Matrix.trace Q = 1 ∧ Q * Q = Q ∧
@@ -460,15 +502,22 @@ lemma critical_ground_transverse_certificate (n : ℕ) (hn : 1 ≤ n)
     rw [emptyEnergy_critical J hJ.le false] at he
     simpa using he
 
-/-- For fixed J > 0 and h = J, the actual antiperiodic empty-state
-chain-average transverse Pauli means along N = n + 1 tend to 2/π.
-Every N ≥ 2 term has the physical periodic-spin ground certificate above;
-the N = 1 initial term uses only the canonical empty-projector formula.
+/-- For $N\ge1$, real $J,h$ and a sector $q\in\{0,1\}$, work on the complex $2^N$-dimensional space
+of $N$ qubits. Let $X_j,Y_j,Z_j$ be the Pauli matrices on qubit $j$, with $Z_j=+1$ on
+$\lvert0\rangle$. Put $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$, $\theta_k=(2k+1)\pi/N$ for $q=0$
+and $\theta_k=2\pi k/N$ for $q=1$, and $\tilde c_k=N^{-1/2}\sum_{j=0}^{N-1}e^{-ij\theta_k}c_j$.
+Let $\bar k=-k-1$ for $q=0$ and $\bar k=-k$ for $q=1$, modulo $N$. Put
+$w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$ and $v_k=\sin(\arg w_k/2)$,
+with $\arg0=0$ and $\arg w=\pi$ for negative real $w$. Define $\gamma_k=u_k\tilde c_k-iv_k\tilde
+c_{\bar k}^{\dagger}$, $\eta_k=u_k\tilde c_{\bar k}+iv_k\tilde c_k^{\dagger}$ and
+$Q_q=\prod_{k=0}^{N-1}(I-\gamma_k^{\dagger}\gamma_k)$. At $q=0$, fixed $J>0$ and $h=J$, let
+$Q_0^{(N)}$ denote the defined vacuum for $N$ qubits. Then
+$\frac1N\operatorname{Re}\operatorname{tr}\bigl((\sum_{j=0}^{N-1}Z_j)Q_0^{(N)}\bigr)\to2/\pi$ as
+$N\to\infty$.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§8, (230), p. 55)][mbeng2024quantumIsing], for the transverse-spin convention.
-The finite-chain formula is derived here on the original spin space. -/
+Source: derived here; the vacuum expectation of $Z_j$ follows [G. B. Mbeng, A. Russomanno and G.
+E. Santoro, *The quantum Ising chain for beginners* (§3.1.2, (82)–(83), pp. 21–22; §8, Problem
+9, (230), p. 55)][mbeng2024quantumIsing]. -/
 theorem critical_transverse_magnetization_tendsto (J : ℝ) (hJ : 0 < J) :
     Filter.Tendsto (fun n : ℕ =>
       (Matrix.trace (transverseSpin * vacuum (N := n + 1) J J false)).re / ((n + 1 : ℕ) : ℝ))
