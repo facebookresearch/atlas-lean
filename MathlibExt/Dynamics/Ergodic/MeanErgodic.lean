@@ -50,17 +50,6 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {T : α → α}
 noncomputable def koopman (hT : MeasurePreserving T μ μ) : Lp ℝ 2 μ →L[ℝ] Lp ℝ 2 μ :=
   (Lp.compMeasurePreservingₗᵢ ℝ T hT).toContinuousLinearMap
 
-/-- **The Koopman operator is composition with `T`**, almost everywhere. -/
-@[deprecated "Use `MeasureTheory.Lp.coeFn_compMeasurePreserving`." (since := "2026-12-15")]
-theorem koopman_apply_ae_eq (hT : MeasurePreserving T μ μ) (f : Lp ℝ 2 μ) :
-    koopman hT f =ᵐ[μ] f ∘ T :=
-  Lp.coeFn_compMeasurePreserving f hT
-
-/-- **The Koopman operator is a contraction**: `‖U_T‖ ≤ 1`, since `U_T` is an isometry. -/
-@[deprecated "Use `LinearIsometry.norm_toContinuousLinearMap_le`." (since := "2026-12-15")]
-theorem norm_koopman_le (hT : MeasurePreserving T μ μ) : ‖koopman hT‖ ≤ 1 :=
-  LinearIsometry.norm_toContinuousLinearMap_le _
-
 /-- **Von Neumann's mean ergodic theorem.** Let `T` preserve the measure `μ` and let
 `f ∈ L²(μ)`. The ergodic averages `(1/N) ∑_{k<N} U_T^k f`, where `U_T^k f = f ∘ T^k` in
 `L²(μ)`, converge in `L²(μ)` to the orthogonal projection of `f` onto the closed subspace of

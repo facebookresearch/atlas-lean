@@ -149,12 +149,6 @@ lemma card_connectedComponent_le_sup_edge (G : SimpleGraph V) (x y : V) :
       ≤ Nat.card (H.ConnectedComponent ⊕ Unit) := Nat.card_le_card_of_injective f hfinj
     _ = Nat.card H.ConnectedComponent + 1 := by rw [Nat.card_sum]; simp
 
-omit [Fintype V] [DecidableEq V] in
-@[deprecated "Use `SimpleGraph.ConnectedComponent.card_le_card_of_le`." (since := "2026-12-15")]
-lemma card_connectedComponent_sup_edge_le [Finite V] (G : SimpleGraph V) (x y : V) :
-    Nat.card (G ⊔ edge x y).ConnectedComponent ≤ Nat.card G.ConnectedComponent :=
-  ConnectedComponent.card_le_card_of_le le_sup_left
-
 omit [Fintype V] in
 lemma card_connectedComponent_sup_edge_of_reachable {G : SimpleGraph V} {x y : V}
     (hxy : G.Reachable x y) :

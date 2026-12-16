@@ -264,11 +264,6 @@ theorem exists_fwdDiff_iter_eq_iteratedDeriv (k : ℕ) :
 
 /-! ### Power comparisons -/
 
-@[deprecated "Use `Real.rpow_le_rpow_of_exponent_le`." (since := "2026-12-15")]
-theorem natCast_rpow_le_of_le {a b : ℝ} (h : a ≤ b) {n : ℕ} (hn : 1 ≤ n) :
-    (n : ℝ) ^ a ≤ (n : ℝ) ^ b :=
-  Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hn) h
-
 /- `n^a = O(n^b)` for `a ≤ b`. -/
 private theorem isBigO_natCast_rpow {a b : ℝ} (h : a ≤ b) :
     (fun n : ℕ => (n : ℝ) ^ a) =O[atTop] (fun n : ℕ => (n : ℝ) ^ b) := by
