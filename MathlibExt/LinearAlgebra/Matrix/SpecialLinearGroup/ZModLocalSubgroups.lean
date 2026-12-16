@@ -194,7 +194,7 @@ theorem mem_localSubgroupZMod {N p : ℕ} {g : SL(2, ZMod N)} :
   Iff.rfl
 
 -- Elements of the local subgroups at `p ≠ q` commute.
-theorem commute_of_mem_localSubgroupZMod {N p q : ℕ} [NeZero N] (hpq : p ≠ q)
+theorem commute_of_mem_localSubgroupZMod {N p q : ℕ} (hpq : p ≠ q)
     {x y : SL(2, ZMod N)} (hx : x ∈ localSubgroupZMod N p) (hy : y ∈ localSubgroupZMod N q) :
     Commute x y := by
   rw [mem_localSubgroupZMod, sub_smul, one_smul, sub_eq_zero] at hx hy
