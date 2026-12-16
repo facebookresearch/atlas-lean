@@ -348,9 +348,9 @@ Source: C. Arnal, G. Narozniak, V. Cabannes, Y. Tang, J. Kempe and R. Munos, *As
 REINFORCE for off-Policy Reinforcement Learning: Balancing positive and negative rewards*,
 NeurIPS 2025, Theorem 4.2, the case $V < V^\mu$ (p. 5). The printed theorem assumes that $\mu$ has
 support $Y$ and fixes no learning rate. The hypothesis $0 < \eta \le 1/(V^\mu - V)$ is added here,
-as the source's proof uses the strict bound: "As a consequence, as long as
-$\eta < 1/b = 1/(V^\mu - V)$, the gradient ascent converges to the same point as the gradient
-flow." (Appendix A.1, p. 20; arXiv:2506.20520v2, p. 17). The support of $\mu$ is not assumed
+as the source's proof uses the strict bound $\eta < 1/(V^\mu - V)$, under which it shows that
+gradient ascent has the same limit as the gradient flow (Appendix A.1, p. 20;
+arXiv:2506.20520v2, p. 17). The support of $\mu$ is not assumed
 here. -/
 theorem tendsto_weights_softmaxLogits [Nonempty Y] (μ : StdSimplex ℝ Y) (r : Y → ℝ) {V : ℝ}
     (hV : V < expectedReward r μ) (e : Y ≃ Fin d) {η : ℝ} (hη : 0 < η)
