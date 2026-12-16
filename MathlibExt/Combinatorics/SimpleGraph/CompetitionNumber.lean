@@ -60,8 +60,8 @@ Source: Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#p
 @[expose] public def Realizes (G : SimpleGraph V) (k : ℕ) : Prop := ∃ D : Digraph
     (V ⊕ Fin k), D.IsAcyclic ∧ graph D = padded G k
 
-/-- **Competition number.** The minimum number of extra isolated vertices in an acyclic
-realization. For every finite graph there is such a realization, so the minimum is attained.
+/-- **Competition number.** The least `k` such that `Realizes G k` holds, that is, the minimum
+number of extra isolated vertices in an acyclic realization. It is `0` when no such `k` exists.
 
 Source: Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1), Roberts's definition. -/
 public noncomputable def number (G : SimpleGraph V) : ℕ := sInf {k | Realizes G k}
@@ -100,8 +100,9 @@ public theorem of_edge_targets {k : ℕ} (t : G.edgeSet ↪ V ⊕ Fin k) (r : V 
         exact ⟨h.ne, t e, ⟨e, x, rfl, Sym2.mem_iff.mpr (Or.inl rfl), rfl⟩, e, y, rfl,
           Sym2.mem_iff.mpr (Or.inr rfl), rfl⟩
 
-/-- **A finite budget always suffices.** Give each edge a fresh common prey with no
-outgoing arc. The added vertices are isolated in the undirected competition graph.
+-- Give each edge a fresh common prey with no outgoing arc.
+/-- **A finite budget always suffices.** A finite graph is realized with as many new isolated
+vertices as it has edges.
 
 Source: Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1), existence of an acyclic realization. -/
 public theorem fresh [Finite V] (G : SimpleGraph V) : Realizes G G.edgeSet.ncard := by
@@ -110,8 +111,8 @@ public theorem fresh [Finite V] (G : SimpleGraph V) : Realizes G G.edgeSet.ncard
     (Sum.inr.inj h)⟩
   exact of_edge_targets t (Sum.elim (fun _ => 0) (fun _ => 1)) (fun _ _ _ => Nat.zero_lt_one)
 
-/-- **The minimum is attained.** In particular the definition of the competition number
-never depends on an infimum of an empty set for a finite graph.
+/-- **The minimum is attained.** A finite graph $G$ is realized with `number G` new isolated
+vertices.
 
 Source: Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1). -/
 public theorem realizes_number [Finite V] (G : SimpleGraph V) : Realizes G (number G) :=
@@ -140,9 +141,10 @@ Source: clique-cover consequence of the common-prey definition in Kim, Lee, Park
 @[expose] public def Covers (G : SimpleGraph V) (C : Finset (Finset V)) : Prop :=
     (∀ s ∈ C, G.IsClique (s : Set V)) ∧ ∀ ⦃x y⦄, G.Adj x y → ∃ s ∈ C, x ∈ s ∧ y ∈ s
 
-/-- **Two vertices cannot supply a shared prey.** Any `k`-isolate acyclic realization of a
-finite graph on at least two vertices yields an edge clique cover of size at most `n+k−2`.
-The first two vertices in a topological ordering have at most one predecessor each.
+-- The first two vertices in a topological ordering have at most one predecessor each.
+/-- **Two vertices cannot supply a shared prey.** If a finite graph on $n\ge2$ vertices is
+realized with `k` new isolated vertices, it has an edge clique cover $C$ with
+$|C|+2\le n+k$.
 
 Source: derived from the acyclic realization in Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1). -/
 public theorem cover_of_realizes [Finite V] [Nontrivial V] {k : ℕ} (ok : Realizes G k) : ∃ C :
@@ -182,10 +184,9 @@ public theorem cover_of_realizes [Finite V] [Nontrivial V] {k : ℕ} (ok : Reali
     have le := card_image_le (s := U) (f := pred); omega
 
 /-- **Each clique covers at most one edge without triangles.** Any edge clique cover of a
-triangle-free graph needs at least as many cliques as the graph has edges. Together with
-acyclicity this gives the sharp lower bound on the isolate budget.
+triangle-free graph has at least as many members as the graph has edges.
 
-Source: counting argument for the equality cited in Kim, Lee, Park and Sano, [Proposition 1, p. 3](https://arxiv.org/pdf/1103.1028v2#page=3). -/
+Source: derived here, for the formula used in Kim, Lee, Park and Sano, [Proposition 1, p. 3](https://arxiv.org/pdf/1103.1028v2#page=3). -/
 public theorem edges_le_cover (free : G.CliqueFree 3) {C : Finset (Finset V)} (h :
     Covers G C) : G.edgeSet.ncard ≤ C.card := by
   classical
@@ -207,9 +208,11 @@ public theorem edges_le_cover (free : G.CliqueFree 3) {C : Finset (Finset V)} (h
       a ∈ y.val.toFinset by rw [same])
   simpa using Nat.card_le_card_of_injective f inject
 
-/-- **Recycle distinct original vertices as prey.** Select distinct edges and reserve for
-each a different original vertex later than both its endpoints. All remaining edges get
-fresh prey. Thus each reserved vertex saves exactly one new isolate in this construction.
+-- Each reserved vertex serves as the prey of its edge; all remaining edges get fresh prey.
+/-- **Recycle distinct original vertices as prey.** Let $G$ have finitely many edges and let
+$o$ rank the vertices. Suppose distinct edges $e_i$ and distinct vertices $s_i$, indexed by
+$i\in I$, are such that both endpoints of $e_i$ have smaller rank under $o$ than $s_i$. Then $G$
+is realized with $|E(G)|-|I|$ new isolated vertices.
 
 Source: derived construction for the connected-graph bound underlying Kim, Lee, Park and Sano, [Proposition 1, p. 3](https://arxiv.org/pdf/1103.1028v2#page=3). -/
 public theorem recycle [Finite G.edgeSet] {I : Type*} {n : ℕ} (o : V → Fin n) (edge :
@@ -253,11 +256,10 @@ private lemma growing [Finite V] (conn : G.Connected) :
   | cons e p =>
     refine ⟨_, e, sort ?_⟩; rw [← len, Walk.length_cons]; exact Nat.lt_succ_of_le (G.dist_le p)
 
-/-- **Connected graphs admit an acyclic realization with `m+2−n` isolates.** Order the
-original vertices by distance from a root. Each vertex after the first has a parent earlier
-than it. Use the *next* original vertex as prey for each parent edge except the last, and
-assign independent new prey to all other edges. This proves attainment, not just an upper
-bound on an abstract minimum. No triangle-free hypothesis is used in the construction.
+-- Order the vertices by distance from a root, use the next vertex as prey for each parent
+-- edge except the last, and assign new prey to all other edges.
+/-- **Connected graphs admit an acyclic realization with `m+2−n` isolates.** A finite connected
+graph with $n\ge2$ vertices and $m$ edges is realized with $m+2-n$ new isolated vertices.
 
 Source: direct construction for the upper side of the formula in Kim, Lee, Park and Sano, [proof of Proposition 1, p. 3](https://arxiv.org/pdf/1103.1028v2#page=3). -/
 public theorem connected_realizes [Finite V] [Nontrivial V] (conn : G.Connected) : Realizes G
@@ -302,9 +304,8 @@ public theorem connected_realizes [Finite V] [Nontrivial V] (conn : G.Connected)
   have packed := recycle o ⟨edge, ei⟩ ⟨later, li⟩ up
   rw [Nat.card_fin] at packed; convert packed using 1; dsimp [n] at *; omega
 
-/-- **Roberts's competition number of a connected triangle-free graph.** If the graph
-has at least two vertices, its competition number is the edge count minus the vertex count
-plus two. Writing the sum before natural-number subtraction also gives one for a tree.
+/-- **Roberts's competition number of a connected triangle-free graph.** A finite connected
+triangle-free graph with $n\ge2$ vertices and $m$ edges has competition number $m+2-n$.
 
 Source: Kim, Lee, Park and Sano, [proof of Proposition 1, p. 3](https://arxiv.org/pdf/1103.1028v2#page=3), where the edge-minus-vertex formula is used explicitly. -/
 public theorem roberts [Finite V] [Nontrivial V] (conn : G.Connected) (free : G.CliqueFree 3) :
@@ -321,9 +322,11 @@ Source: ordered certificate derived from the common-prey definition in Kim, Lee,
     V ⊕ Fin k → Finset V) : Prop := (∀ z, ∀ x ∈ p z, r (.inl x) < r z) ∧ ∀ x y, G.Adj x y ↔
       x ≠ y ∧ ∃ z, x ∈ p z ∧ y ∈ p z
 
-/-- **Ordered prey cliques characterize realizability.** New isolates never need outgoing
-arcs. Deleting such arcs from a realization loses no input edge; conversely the certified
-incidences alone define an actual acyclic directed relation on all labels.
+-- New isolates never need outgoing arcs, and the certified incidences define an acyclic
+-- relation on all labels.
+/-- **Ordered prey cliques characterize realizability.** A finite graph $G$ is realized with
+`k` new isolated vertices if and only if there are ranks `r` and prey sets `p` with
+`Certifies G r p`.
 
 Source: derived equivalence for the acyclic-digraph definition in Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1). -/
 public theorem realizes_iff_certificate [Finite V] {k : ℕ} : Realizes G k ↔ ∃ r p, Certifies G
@@ -343,8 +346,10 @@ public theorem realizes_iff_certificate [Finite V] {k : ℕ} : Realizes G k ↔ 
     cases v <;> cases w <;> simp [graph, D, pad_left, pad_right, edges, adj_comm (G :=
       padded G k) (u := Sum.inl _) (v := Sum.inr _)]
 
-/-- **Finite verification of a proposed competition realization.** Check ranks and prey
-sets, without minimizing over digraphs or assuming the input graph is triangle-free.
+/-- **Finite verification of a proposed competition realization.** Returns `true` exactly
+when `Certifies G r p` holds: each member of every prey set `p z` has smaller rank than `z`,
+and two vertices are adjacent in $G$ exactly when they are distinct and lie in a common prey
+set.
 
 Source: finite checker derived from Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1). -/
 @[expose] public def check [Fintype V] [DecidableEq V] [DecidableRel G.Adj] {k : ℕ} (r :
@@ -352,16 +357,17 @@ Source: finite checker derived from Kim, Lee, Park and Sano, [§1, p. 1](https:/
       decide ((∀ z, ∀ x ∈ p z, r (.inl x) < r z) ∧ ∀ x y, G.Adj x y ↔ x ≠ y ∧ ∃ z, x ∈ p z ∧
         y ∈ p z)
 
-/-- **Soundness and completeness of the certificate test.** Acceptance checks the exact
-requested graph and also validates the strict rank increase at every arc.
+/-- **Soundness and completeness of the certificate test.** For a finite graph $G$,
+`check r p = true` if and only if `Certifies G r p`.
 
 Source: finite verification for the realizations in Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1). -/
 public theorem check_iff [Fintype V] [DecidableEq V] [DecidableRel G.Adj] {k : ℕ} (r :
     V ⊕ Fin k → ℕ) (p : V ⊕ Fin k → Finset V) : check (G := G) r p = true ↔ Certifies G r p :=
       decide_eq_true_iff
 
-/-- **The edge clique cover number.** Minimize the size of a family of cliques covering
-all edges; the family can be empty for an edgeless graph.
+/-- **The edge clique cover number.** The least size of a finite family of finite cliques
+covering every edge (`Covers`); it is $0$ when no such family exists, for instance for a graph
+with infinitely many edges.
 
 Source: cover parameter for the common-prey definition in Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1). -/
 public noncomputable def coverNumber (G : SimpleGraph V) : ℕ := sInf {n | ∃ C : Finset
@@ -379,9 +385,9 @@ private lemma has_cover [Finite V] (G : SimpleGraph V) : ∃ C : Finset (Finset 
     let e : G.edgeSet := ⟨s(x, y), xy⟩
     exact ⟨e.val.toFinset, mem_image_of_mem _ (mem_univ e), by simp [e], by simp [e]⟩
 
-/-- **Bounds by the edge clique cover number.** For at least two vertices, adding the
-original vertex count to the competition number gives at least the edge clique cover
-number plus two. A fresh prey per clique realizes the upper bound by the cover number.
+-- A fresh prey per clique gives the upper bound.
+/-- **Bounds by the edge clique cover number.** For a finite graph $G$ on $n\ge2$ vertices,
+`coverNumber G + 2 ≤ n + number G` and `number G ≤ coverNumber G`.
 
 Source: derived bounds from the competition-graph definition in Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1). -/
 public theorem cover_bounds [Finite V] [Nontrivial V] (G : SimpleGraph V) :
@@ -407,9 +413,10 @@ public theorem cover_bounds [Finite V] [Nontrivial V] (G : SimpleGraph V) :
       · exact (notMem_empty x hx).elim
       · exact hA.1 _ (e.symm j).property hx hy ne
 
-/-- **A graph without isolates needs a new vertex.** A last vertex of a finite acyclic
-digraph has no outgoing arc, hence is isolated in its competition graph. Thus a nonempty
-input in which every vertex has a neighbor cannot already be such a graph on its own.
+-- A last vertex of a finite acyclic digraph has no outgoing arc, so it is isolated in the
+-- competition graph.
+/-- **A finite graph without isolated vertices needs a new vertex.** If $G$ is a finite graph
+with at least one vertex and every vertex has a neighbor, its competition number is positive.
 
 Source: sink consequence of the acyclic realization definition in Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1). -/
 public theorem positive [Finite V] [Nonempty V] (full : ∀ x, ∃ y, G.Adj x y) : 0 < number G := by
@@ -424,8 +431,9 @@ public theorem positive [Finite V] [Nonempty V] (full : ∀ x, ∃ y, G.Adj x y)
   · exact (not_lt_of_ge (largest v (mem_univ _))) (up (.inl v) x hx)
   · exact i.elim0
 
-/-- **Larger isolate budgets preserve realizability.** Keep the old prey sets and ranks,
-and assign the new vertices empty sets. They acquire no competition edges.
+-- Keep the old prey sets and ranks, and give the new vertices empty prey sets.
+/-- **Larger isolate budgets preserve realizability.** If a finite graph is realized with `k`
+new isolated vertices and $k\le l$, it is realized with `l`.
 
 Source: extension by isolated vertices in the definition of Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1). -/
 public theorem more [Finite V] {k l : ℕ} (h : Realizes G k) (le : k ≤ l) : Realizes G l := by
@@ -450,9 +458,9 @@ public theorem more [Finite V] {k l : ℕ} (h : Realizes G k) (le : k ≤ l) : R
     · rintro ⟨z, hx, hy⟩; exact ⟨f z, rp z ▸ hx, rp z ▸ hy⟩
     · rintro ⟨z, hx, hy⟩; obtain ⟨w, rfl⟩ := on hx; exact ⟨w, rp w ▸ hx, rp w ▸ hy⟩
 
-/-- **Exact feasible budgets for triangle-free connected graphs.** The edge count plus
-two may not exceed the total number of vertices of the digraph. This one inequality is
-both necessary and sufficient, with a concrete acyclic realization at equality.
+/-- **Exact feasible budgets for triangle-free connected graphs.** For a finite connected
+triangle-free graph with $n\ge2$ vertices and $m$ edges, there is an acyclic realization with
+$k$ new isolated vertices if and only if $m+2\le n+k$.
 
 Source: Kim, Lee, Park and Sano, [proof of Proposition 1, p. 3](https://arxiv.org/pdf/1103.1028v2#page=3), plus extension by isolated vertices. -/
 public theorem realizes_iff_count [Finite V] [Nontrivial V] (c : G.Connected) (h :
@@ -461,17 +469,17 @@ public theorem realizes_iff_count [Finite V] [Nontrivial V] (c : G.Connected) (h
   · intro ok; obtain ⟨C, hC, le⟩ := cover_of_realizes ok; have := edges_le_cover h hC; omega
   · intro le; exact more (connected_realizes c) (by omega)
 
-/-- **Nontrivial trees need exactly one isolate.** This includes a single edge. The
-tree case also explains why natural subtraction must follow the addition of two.
+/-- **Nontrivial finite trees need exactly one isolate.** Every finite tree with at least two
+vertices has competition number $1$.
 
 Source: tree specialization of Kim, Lee, Park and Sano, [Proposition 1, p. 3](https://arxiv.org/pdf/1103.1028v2#page=3). -/
 public theorem tree_number [Finite V] [Nontrivial V] (tree : G.IsTree) : number G = 1 := by
   rw [roberts tree.connected tree.isAcyclic.cliqueFree_three]
   have := tree.ncard_edgeSet_add_one; omega
 
-/-- **Nontrivial complete graphs also need just one isolate.** All original vertices can
-point to the same new target. For a triangle this is strictly smaller than the triangle-free
-formula, which would give two.
+-- All original vertices can point to the same new target.
+/-- **Nontrivial finite complete graphs also need just one isolate.** For a finite type $V$
+with at least two elements, the complete graph on $V$ has competition number $1$.
 
 Source: direct common-prey example for Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1). -/
 public theorem complete_number (V : Type*) [Finite V] [Nontrivial V] : number (⊤ :
@@ -488,7 +496,7 @@ public theorem complete_number (V : Type*) [Finite V] [Nontrivial V] : number (�
     · exact Nat.zero_lt_one
   · intro x y; exact ⟨fun xy => ⟨xy.ne, .inr 0, mem_univ _, mem_univ _⟩, fun h => h.1⟩
 
-/-- **Competition number of complete bipartite graphs.** With nonempty parts of sizes
+/-- **Competition number of complete bipartite graphs.** With finite nonempty parts of sizes
 `a,b`, the graph has `ab` edges and `a+b` vertices; the exact number of required extra
 isolates is `ab+2−(a+b)`.
 
