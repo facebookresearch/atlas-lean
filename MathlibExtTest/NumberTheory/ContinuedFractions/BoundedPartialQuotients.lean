@@ -41,7 +41,7 @@ example : 1 / 24 < |(Real.sqrt 17)⁻¹ - 1 - (-2 : ℝ) / 2| := by
     rw [partDen_eq_s_b hdigit] at hb
     exact (Option.some.inj hb).symm.le
   have h := one_div_partialQuotient_bound_lt_abs_sub hx (M := 3) (N := 0) (aM := 4)
-    (p := -2) (q := 2) (by decide) (by norm_num) (by norm_num [hden])
+    (p := -2) (q := 2) (by norm_num) (by norm_num [hden])
     (by norm_num [hfloor]) ha (by decide) (by decide)
   norm_num [x] at h ⊢
   exact h
