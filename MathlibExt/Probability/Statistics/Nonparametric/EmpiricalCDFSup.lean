@@ -188,7 +188,7 @@ equals the uniform empirical CDF composed with the population CDF, pointwise in 
 bounded by the uniform deviation over `[0,1]`. No continuity of the population law.
 Private count-form engine for `ks_reduction_quantile_coupling_empCDF`. -/
 private theorem ks_reduction_quantile_coupling
-    {μ : Measure ℝ}
+    {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {u : ℕ → ℝ} {n : ℕ}
     (hu : ∀ i ∈ Finset.range (n + 1), u i ∈ Set.Ioo (0 : ℝ) 1) :
     (⨆ x, |((empiricalCount (fun i _ => cdfQuantile μ (u i)) n () x : ℝ) /
