@@ -28,12 +28,11 @@ variable {S : Type*}
 
 attribute [local instance] Ultrafilter.semigroup
 
-set_option linter.unusedVariables false in
 /-- **Essential F-sets contain shift-closed decreasing sequences (countable case).** Let $S$ be
-a countable semigroup and $\mathcal F$ a family of subsets of $S$ with the Ramsey property. For
-$x \in S$ and $E \subseteq S$ write $x^{-1}E = \{y \in S : xy \in E\}$, multiply ultrafilters on
-$S$ by $E \in pq$ iff $\{x \in S : x^{-1}E \in q\} \in p$, and assume $pq \in \beta(\mathcal F)$
-for all $p, q \in \beta(\mathcal F)$. If $A \subseteq S$ belongs to some $p \in \beta(\mathcal F)$
+a countable semigroup and $\mathcal F$ a family of subsets of $S$. For $x \in S$ and
+$E \subseteq S$ write $x^{-1}E = \{y \in S : xy \in E\}$, and multiply ultrafilters on $S$ by
+$E \in pq$ iff $\{x \in S : x^{-1}E \in q\} \in p$. If $A \subseteq S$ belongs to some
+$p \in \beta(\mathcal F)$
 with $pp = p$ (an essential $\mathcal F$-set), then there are sets $C_0 \supseteq C_1 \supseteq
 C_2 \supseteq \cdots$ in $\mathcal F$, all contained in $A$, such that for every $n$ and every
 $x \in C_n$ there is $m$ with $C_m \subseteq x^{-1}C_n$.
@@ -44,8 +43,7 @@ omitted. The sequence is indexed from $0$.
 Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
 25 (2025), Article A4, Theorem 6 (`integers-2025-A4-thm-6`). -/
 public theorem exists_decreasing_sequence_of_idempotent_mem [Semigroup S] [Countable S]
-    {F : Set (Set S)} (hF : IsRamseyFamily F)
-    (hsub : ∀ p ∈ betaFamily F, ∀ q ∈ betaFamily F, p * q ∈ betaFamily F) {A : Set S}
+    {F : Set (Set S)} {A : Set S}
     (hA : ∃ p ∈ betaFamily F, p * p = p ∧ A ∈ p) :
     ∃ C : ℕ → Set S, Antitone C ∧ (∀ n, C n ⊆ A) ∧
       (∀ n, ∀ x ∈ C n, ∃ m, C m ⊆ {y : S | x * y ∈ C n}) ∧ ∀ n, C n ∈ F := by

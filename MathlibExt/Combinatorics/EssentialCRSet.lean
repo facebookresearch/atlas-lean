@@ -247,7 +247,7 @@ public theorem isEssentialCRSet_iff_exists_decreasing_sequence {S : Type*}
       exact fun p _ q hq => hleft p q hq
     constructor
     · rintro ⟨p, hpp, hp, hA⟩
-      exact exists_decreasing_sequence_of_idempotent_mem hF hsub
+      exact exists_decreasing_sequence_of_idempotent_mem (S := Multiplicative S) (F := F)
         ⟨(p : Ultrafilter (Multiplicative S)), mem_betaFamily.mpr hp, hpp, hA⟩
     · rintro ⟨C, hanti, hCA, hshift, hCF⟩
       obtain ⟨p, hp, hpp, hA⟩ := exists_idempotent_mem_of_decreasing_sequence hF hsub
