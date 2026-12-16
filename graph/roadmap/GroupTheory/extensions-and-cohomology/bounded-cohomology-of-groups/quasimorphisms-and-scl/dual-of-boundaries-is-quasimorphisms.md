@@ -1,6 +1,6 @@
 # Dual of boundaries and quasimorphisms
 
-Let $G$ be a [group](../../../group-basics/group.md). Write $\widehat Q(G)$ for the [vector space](../../../../Algebra/modules/module.md) of real-valued [quasimorphisms](quasimorphism-and-defect.md) on $G$, and $H^1(G;\mathbb{R})$ for the first real cohomology of $G$. The [dual space](../../../../Topology/topological-modules/dual-space.md) of $B_1(G;\mathbb{R})$ with the [Gersten boundary norm](gersten-boundary-norm.md), the space of its [bounded linear](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md) functionals, is identified by restriction with
+Let $G$ be a [group](../../../group-basics/group.md). Write $\widehat Q(G)$ for the [vector space](../../../../Algebra/modules/module.md) of real-valued [quasimorphisms](quasimorphism-and-defect.md) on $G$, and $H^1(G;\mathbb{R})$ for the first real cohomology of $G$, the subspace of $\widehat Q(G)$ spanned by the homomorphisms $G\to\mathbb R$. The [dual space](../../../../Topology/topological-modules/dual-space.md) of $B_1(G;\mathbb{R})$ with the [Gersten boundary norm](gersten-boundary-norm.md), the space of its [bounded linear](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md) functionals, is identified by restriction with
 
 $$
 \widehat Q(G)/H^1(G;\mathbb{R}).
@@ -13,7 +13,7 @@ $$
 = D(\phi) = \|\delta\phi\|_\infty,
 $$
 
-where $\delta\phi$ is the coboundary of $\phi$.
+where $\delta\phi(g,h)=\phi(g)+\phi(h)-\phi(gh)$ is the coboundary of $\phi$.
 
 ## Depends on
 
@@ -27,11 +27,6 @@ where $\delta\phi$ is the coboundary of $\phi$.
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Define the first real cohomology $H^1(G;\mathbb R)$ of $G$ (Calegari, Section 2.4).
-- Define the coboundary $\delta\phi(g,h) = \phi(g) + \phi(h) - \phi(gh)$ of a function $\phi \colon G \to \mathbb R$ (Calegari, Section 2.4).
 
 ## Sources
 
