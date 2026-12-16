@@ -10,10 +10,11 @@ $$
 
 ## Expansion
 
-- Prove that there exists a smooth real top form $\eta$ on $N$ with compact support contained in $V$ and integral equal to $1$ (used without proof in Paulin, 2006–07, proof of Thm. 6.58).
-- Prove that the support of $f^*\eta$ is contained in $f^{-1}(V)$ (used without proof in Paulin, 2006–07, proof of Thm. 6.58).
+- Prove that there exists a smooth real top form $\eta$ on $N$ with compact support contained in $V$ and integral equal to $1$ (used without proof in Paulin, 2006–07, proof of Thm. 6.58, p. 272).
+- Prove that the support of $f^*\eta$ is contained in $f^{-1}(V)$ (used without proof in Paulin, 2006–07, proof of Thm. 6.58, p. 272).
 - Prove that for each $x\in F$, the integral of $(f|_{V_x})^*\eta$ over $V_x$ equals $\epsilon_x$ times the integral of $\eta$ over $V$ (Paulin, 2006–07, proof of Thm. 6.58, pp. 272–273).
-- Prove that on a connected closed oriented manifold, a top form with integral zero is exact (Sadun, 2016, ch. 6 §4, Thm. 4.1).
+- Prove that on a connected closed oriented manifold, a top form with integral zero is exact (Sadun, 2016, ch. 6 §2, Thm. 2.1, pp. 52–54).
+- Prove that the regular values of a $C^1$ map between manifolds of the same dimension $n\ge1$ form a dense set (Paulin, 2006–07, §6.6.1, Prop. 6.59 and Lem. 6.60, p. 273).
 
 ## Depends on
 

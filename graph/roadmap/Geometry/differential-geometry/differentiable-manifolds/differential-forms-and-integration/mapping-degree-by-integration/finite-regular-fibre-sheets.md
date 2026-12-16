@@ -13,3 +13,4 @@ Let $f:M\to N$ be smooth between closed oriented Hausdorff second-countable real
 ## Sources
 
 - F. Paulin, [Géométrie différentielle élémentaire](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2006–07: §6.6.1, Thm. 6.58, proof.
+- F. Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=198), Orsay, 2025–26, §5.5, proof of Lem. 5.13, p. 198 (the neighbourhood $V$ avoiding $f(M\setminus\bigcup_x U_x)$; shrink it to a connected chart neighbourhood of $y$).
