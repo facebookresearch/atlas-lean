@@ -25,9 +25,10 @@ namespace SimpleGraph.MatchedTreeInverse
 open Finset Matrix
 variable {V : Type*} {T : SimpleGraph V}
 
-/-- **Alternating matching flags with a prescribed first edge.** `true` marks a matching
-edge. Test that consecutive flags alternate with the given starting flag and that the last
-edge is matched. The empty list is accepted only when an unmatched edge would come next.
+/-- **Alternating matching flags with a prescribed first edge.** `true` marks a matching edge.
+`accepts b l` tests that consecutive flags of `l` alternate starting with `b` and that the last edge
+is matched: `accepts b []` holds exactly when `b` is `false`, and `accepts b (e :: l)` holds exactly
+when `e = b` and `accepts (!b) l`.
 
 Source: K. Guo, [*Partially ordering the class of invertible trees*, §2, p. 3](https://arxiv.org/pdf/1803.07181v1#page=3), the alternating paths used in the inverse formula. -/
 @[expose] public def accepts : Bool → List Bool → Bool
@@ -406,9 +407,9 @@ public theorem switching (tree : T.IsTree) (pm : M.IsPerfectMatching) : ∃ s : 
     rcases units a with aa | aa <;> rcases units b with bb | bb <;> rw [aa, bb] <;> decide
   · have no := mt (inverseGraph_adj_iff tree pm p hp).mp h; simp [h, no]
 
-/-- **Matched-pair permutation.** Exchange the two ends of every matched edge. Since the
-matching is perfect this is an involutive permutation of all vertices, including vertices
-incident with many other tree edges.
+/-- **Matched-pair permutation.** For a graph with a perfect matching `M` (with proof `pm`),
+`partner pm` exchanges the two ends of every edge of `M`; it is an involutive permutation of all
+vertices.
 
 Source: Guo, [§3, p. 5](https://arxiv.org/pdf/1803.07181v1#page=5), the permutation exchanging matched partners. -/
 public noncomputable def partner {M : T.Subgraph} (pm : M.IsPerfectMatching) : Equiv.Perm V :=
@@ -498,8 +499,9 @@ public theorem same_bipartition (tree : T.IsTree) (pm : M.IsPerfectMatching) (c 
 
 end Switch
 
-/-- **Matching pattern of length `2j+1`.** There are `j` repetitions of a matched edge and
-an unmatched edge, followed by a final matched edge. In particular both ends are matched.
+/-- **Matching pattern of length `2j+1`.** `pattern 0 = [true]` and
+`pattern (j + 1) = true :: false :: pattern j`: there are `j` repetitions of a matched edge and an
+unmatched edge, followed by a final matched edge.
 
 Source: Guo, [§2 and Theorem 3.1, pp. 3–4](https://arxiv.org/pdf/1803.07181v1#page=3), alternating path convention. -/
 @[expose] public def pattern : ℕ → List Bool
