@@ -31,17 +31,15 @@ these are `CuspForm.fricke_mem_oldSubmoduleGamma0` and `CuspForm.fricke_mem_newS
 
 ## References
 
-* M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Definition 2.3 (old forms as the sum of the
-  images of the level-raising maps, new forms as their Petersson orthogonal complement), for
-  `Γ₁(N)`.
-* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003), Definitions 11.1.2 and
-  11.1.6, pp. 95–96 (old and new subspaces).
+* M. Corato Zanarella, *Atkin-Lehner Theory* (2018) (Definition 2.3) (not read; unverified).
+* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003) (Definitions 11.1.2 and
+  11.1.6, pp. 95–96) (not read; unverified).
 * C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
-  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, pp. 112 and 114, the Atkin–Lehner
-  operator `W_Q` for `Q ∣ N` with `gcd(Q, N/Q) = 1` and its matrix.
+  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124 (§2, pp. 112 and 114) (not read;
+  unverified).
 
-None of these references states that `W_Q` maps the old or the new subspace into itself; both
-statements are derived here. No source cited here states this step.
+That `W_Q` maps the old and the new subspace into itself is derived here. No source cited here
+states this step.
 -/
 
 @[expose] public section
