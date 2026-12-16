@@ -36,6 +36,8 @@ for flows $\mu$ that are absolutely continuous in the sense of distributions (De
 
 ## Expansion
 
+- Prove that for a complete inner product space $E$ over $\mathbb R$ or $\mathbb C$, the map sending $y\in E$ to the functional $u\mapsto\langle y,u\rangle$ is a conjugate-linear isometric bijection from $E$ onto its continuous dual (The mathlib Community, 2026, `InnerProductSpace.toDual`).
+
 Decompose the Bezemek–Spiliopoulos interacting-particle LDP into four sub-problems:
 1. **Controlled $N$-particle empirical-occupation tightness:** apply the Boué–Dupuis representation to the $N$ independent Brownian motions $W^1, \dots, W^N$ with a single control $u^{i,N} \in \mathbb{R}^m$ per particle and prove tightness of the empirical occupation measures $Q^N$ using Poisson-equation regularity in $(x, y, \mu)$ (Section 6).
 2. **Laplace lower bound and level-set compactness:** identify every limit point of controlled empirical measures as solving the controlled homogenized Fokker–Planck equation with invariant fast marginal $\pi(dy; x, \mu_t)$, and establish compactness of sublevel sets $\{I \le M\}$ (Sections 7–8).
@@ -46,3 +48,4 @@ Decompose the Bezemek–Spiliopoulos interacting-particle LDP into four sub-prob
 
 - Z. W. Bezemek and K. Spiliopoulos, *Large deviations for interacting multiscale particle systems*, Stochastic Process. Appl. 155 (2023), 27–108, Theorem 3.7, Theorem 3.8, and Section 5.2, [Elsevier](https://doi.org/10.1016/j.spa.2022.09.010), [NSF PAR](https://par.nsf.gov/servlets/purl/10404915).
 - D. A. Dawson and J. Gärtner, *Large deviations from the McKean–Vlasov limit for weakly interacting diffusions*, Stochastics 20 (1987), 247–308, Theorem 5.1, [Taylor & Francis](https://doi.org/10.1080/17442508708833446).
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, [`Mathlib/Analysis/InnerProductSpace/Dual.lean`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/Dual.lean): `InnerProductSpace.toDual`.
