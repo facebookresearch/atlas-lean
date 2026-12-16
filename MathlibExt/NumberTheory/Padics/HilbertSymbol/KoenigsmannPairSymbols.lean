@@ -263,8 +263,8 @@ being $-1$ means $\ell \in \Delta_{-2p,q} \cap \Delta_{2p,q}$
 (`Rat.mem_quaternionRamifiedPrimes_iff`).
 
 Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2,
-Proposition 16(a) and its proof, pp. 14–15)][koenigsmann2016defining]; definition of
-$\mathbb{P}(p, q)$, p. 14. -/
+Proposition 16(a) and its proof, pp. 14–15; definition of ℙ(p, q),
+p. 14)][koenigsmann2016defining]. -/
 theorem exists_odd_prime_mem_quaternionRamifiedPrimes_inter {p q : ℚˣ} (hq0 : 0 < (q : ℚ))
     (hp8 : ModEightTwoAdic (p : ℚ) 1) (hq8 : ModEightTwoAdic (q : ℚ) 3)
     (hp : oddValuationPrimes (p : ℚ) ⊆ oddValuationPrimesMod 1 (p : ℚ))
