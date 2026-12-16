@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Databases.FunctionalDependencies
+public import CSLibExt.Databases.NormalForms
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Prod
 
@@ -18,53 +18,115 @@ public import Mathlib.Data.Fintype.Prod
 Keep one goal attribute and two choice attributes per index, and hide one marker per index.
 Either choice at an index determines its marker. All markers together determine the goal.
 After projection, each selection of one choice per index requires its own dependency.
+Covers of the projection are stated with `projectFDs` and `Equivalent` from
+`CSLibExt.Databases.NormalForms`.
+
+## References
+
+* [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+  (Exercise 11.11)][abiteboul1995foundations].
 -/
 
 @[expose] public section
 
 namespace Cslib.Databases.FDProjectionCover
 
-/-- The goal and hidden markers are on the left; the retained choice attributes are on the right. -/
+/-- **Attributes of the projection construction.** For $n \ge 0$, the attributes are a goal
+attribute $g$, a marker attribute $m_i$ for each index $i \in \{0, \dots, n-1\}$, and two choice
+attributes $v_{i,0}$ and $v_{i,1}$ for each index $i$.
+
+Source: derived here. -/
 abbrev Attr (n : ℕ) := Option (Fin n) ⊕ (Fin n × Bool)
 
-/-- The single retained goal attribute. -/
+/-- **Goal attribute.** For $n \ge 0$, the goal attribute $g$ of the projection construction on
+$n$ indices, whose attributes are $g$, the markers $m_i$ and the choice attributes $v_{i,0}$ and
+$v_{i,1}$ for $i \in \{0, \dots, n-1\}$.
+
+Source: derived here. -/
 abbrev goal (n : ℕ) : Attr n := Sum.inl none
 
-/-- The hidden marker for an index. -/
+/-- **Marker attributes.** For an index $i \in \{0, \dots, n-1\}$, the marker attribute $m_i$ of
+the projection construction on $n$ indices. The markers are the attributes that the projection
+hides.
+
+Source: derived here. -/
 abbrev marker {n : ℕ} (i : Fin n) : Attr n := Sum.inl (some i)
 
-/-- The retained attribute for one of the two choices at an index. -/
+/-- **Choice attributes.** For an index $i \in \{0, \dots, n-1\}$ and $b \in \{0, 1\}$, the choice
+attribute $v_{i,b}$ of the projection construction on $n$ indices. Both choice attributes at every
+index are kept by the projection.
+
+Source: derived here. -/
 abbrev visible {n : ℕ} (i : Fin n) (b : Bool) : Attr n := Sum.inr (i, b)
 
-/-- The set of all hidden markers. -/
+/-- **The set of markers.** For $n \ge 0$, the set $\{m_0, \dots, m_{n-1}\}$ of all marker
+attributes of the projection construction on $n$ indices.
+
+Source: derived here. -/
 def markers (n : ℕ) : Finset (Attr n) := Finset.univ.image marker
 
-/-- A choice attribute determines its own hidden marker. -/
+/-- **A choice determines its marker.** For an index $i \in \{0, \dots, n-1\}$ and
+$b \in \{0, 1\}$, the functional dependency $\{v_{i,b}\} \to \{m_i\}$ from the choice attribute
+$v_{i,b}$ to the marker $m_i$.
+
+Source: derived here. -/
 def link {n : ℕ} (i : Fin n) (b : Bool) : FD (Attr n) := ⟨{visible i b}, {marker i}⟩
 
-/-- All the hidden markers together determine the goal. -/
+/-- **The markers determine the goal.** For $n \ge 0$, the functional dependency
+$\{m_0, \dots, m_{n-1}\} \to \{g\}$ from the set of all markers to the goal attribute; for $n = 0$
+its left side is empty.
+
+Source: derived here. -/
 def finish (n : ℕ) : FD (Attr n) := ⟨markers n, {goal n}⟩
 
-/-- All the dependencies from choice attributes to markers. -/
+/-- **The choice-to-marker dependencies.** For $n \ge 0$, the set of the $2n$ functional
+dependencies $\{v_{i,b}\} \to \{m_i\}$ for $i \in \{0, \dots, n-1\}$ and $b \in \{0, 1\}$.
+
+Source: derived here. -/
 def links (n : ℕ) : Finset (FD (Attr n)) :=
   Finset.univ.image fun p : Fin n × Bool => link p.1 p.2
 
-/-- Two dependencies per index leading to a marker, and one from all markers to the goal. -/
+/-- **Dependencies of the projection construction.** For $n \ge 0$, the set $F_n$ of functional
+dependencies made of $\{v_{i,b}\} \to \{m_i\}$ for $i \in \{0, \dots, n-1\}$ and $b \in \{0, 1\}$,
+together with $\{m_0, \dots, m_{n-1}\} \to \{g\}$.
+
+Source: derived here, for [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*,
+Addison-Wesley, 1995 (Exercise 11.11, p. 267)][abiteboul1995foundations]. -/
 def premises (n : ℕ) : Finset (FD (Attr n)) := insert (finish n) (links n)
 
-/-- Both choice attributes at each index, without the goal. -/
+/-- **The set of choice attributes.** For $n \ge 0$, the set of the $2n$ choice attributes
+$v_{i,b}$, for $i \in \{0, \dots, n-1\}$ and $b \in \{0, 1\}$, without the goal.
+
+Source: derived here. -/
 def visibleAttrs (n : ℕ) : Finset (Attr n) :=
   Finset.univ.image fun p : Fin n × Bool => visible p.1 p.2
 
-/-- The retained schema includes the goal and both choices at every index, but no markers. -/
+/-- **Retained attributes.** For $n \ge 0$, the set $S_n$ of the attributes onto which the
+dependencies of the projection construction are projected: the goal $g$ and the $2n$ choice
+attributes $v_{i,b}$, without the markers $m_i$.
+
+Source: derived here. -/
 def retained (n : ℕ) : Finset (Attr n) := insert (goal n) (visibleAttrs n)
 
-/-- A finite FD cover uses only retained attributes on both sides of its rules and agrees
-with the original FD set on derivability of every FD over those attributes. -/
-def IsCover {A : Type*} [DecidableEq A] (F : Finset (FD A)) (S : Finset A)
-    (G : Finset (FD A)) : Prop :=
-  (∀ g ∈ G, g.lhs ⊆ S ∧ g.rhs ⊆ S) ∧
-    ∀ g : FD A, g.lhs ⊆ S → g.rhs ⊆ S → (Derives G g ↔ Derives F g)
+private theorem derives_of_forall {A : Type*} [DecidableEq A] {F H : Finset (FD A)}
+    (hH : ∀ g ∈ F, Derives H g) : ∀ {f : FD A}, Derives F f → Derives H f
+  | _, .mem h => hH _ h
+  | _, .refl h => .refl h
+  | _, .augment Z h => .augment Z (derives_of_forall hH h)
+  | _, .trans h₁ h₂ => .trans (derives_of_forall hH h₁) (derives_of_forall hH h₂)
+
+/-- A set of dependencies over `S` equivalent to the projection of `F` onto `S` derives exactly
+the dependencies over `S` that `F` derives. -/
+private theorem derives_iff_of_equivalent {A : Type*} [Fintype A] [DecidableEq A]
+    {F G : Finset (FD A)} {S : Finset A} (hE : Equivalent G (projectFDs F S)) {g : FD A}
+    (hl : g.lhs ⊆ S) (hr : g.rhs ⊆ S) : Derives G g ↔ Derives F g := by
+  constructor
+  · refine derives_of_forall fun g' hg' => derives_of_forall (fun p hp => ?_) (hE.2 g' hg')
+    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hp
+    exact (Finset.mem_filter.mp hq).2
+  · intro h
+    refine hE.1 g (Finset.mem_image.mpr ⟨(g.lhs, g.rhs), Finset.mem_filter.mpr ⟨?_, h⟩, rfl⟩)
+    exact Finset.mem_product.mpr ⟨Finset.mem_powerset.mpr hl, Finset.mem_powerset.mpr hr⟩
 
 private def choice {n : ℕ} (c : Fin n → Bool) : Finset (Attr n) :=
   Finset.univ.image fun i => visible i (c i)
@@ -199,17 +261,19 @@ private theorem choice_eq_of_derives_goal {n : ℕ} {c : Fin n → Bool} {L : Fi
   exact derives_respects hP h hav (Finset.mem_singleton_self (goal n))
 
 private theorem exists_cover_rule {n : ℕ} {G : Finset (FD (Attr n))}
-    (hG : IsCover (premises n) (retained n) G) (c : Fin n → Bool) :
+    (hS : ∀ g ∈ G, g.lhs ⊆ retained n ∧ g.rhs ⊆ retained n)
+    (hE : Equivalent G (projectFDs (premises n) (retained n))) (c : Fin n → Bool) :
     ∃ f ∈ G, f.lhs = choice c ∧ goal n ∈ f.rhs := by
   by_contra hn
   have hs : {goal n} ⊆ retained n :=
     Finset.singleton_subset_iff.mpr (Finset.mem_insert_self (goal n) (visibleAttrs n))
   have hg : Derives G ⟨choice c, {goal n}⟩ :=
-    (hG.2 ⟨choice c, {goal n}⟩ (choice_subset_retained c) hs).mpr (derives_goal c)
+    (derives_iff_of_equivalent hE (g := ⟨choice c, {goal n}⟩) (choice_subset_retained c)
+      hs).mpr (derives_goal c)
   have hstable : ∀ f ∈ G, Respects (fun a => a ∈ choice c) f := by
     intro f hf hl a ha
-    obtain ⟨hlS, hrS⟩ := hG.1 f hf
-    have hd : Derives (premises n) f := (hG.2 f hlS hrS).mp (Derives.mem hf)
+    obtain ⟨hlS, hrS⟩ := hS f hf
+    have hd : Derives (premises n) f := (derives_iff_of_equivalent hE hlS hrS).mp (Derives.mem hf)
     rcases right_side_choice_or_goal hd hl hrS ha with hc | he
     · exact hc
     · subst a
@@ -218,7 +282,12 @@ private theorem exists_cover_rule {n : ℕ} {G : Finset (FD (Attr n))}
   exact goal_not_mem_choice c
     (derives_respects hstable hg (fun _ ha => ha) (Finset.mem_singleton_self (goal n)))
 
-/-- The original FD set uses at most two rules per index plus one final rule. -/
+/-- **At most $2n + 1$ dependencies.** For $n \ge 0$, the set $F_n$ of functional dependencies of
+the projection construction, made of $\{v_{i,b}\} \to \{m_i\}$ for $i \in \{0, \dots, n-1\}$ and
+$b \in \{0, 1\}$ together with $\{m_0, \dots, m_{n-1}\} \to \{g\}$, has at most $2n + 1$ elements.
+
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Exercise 11.11, p. 267)][abiteboul1995foundations]; the construction is derived here. -/
 theorem premises_card_le (n : ℕ) : (premises n).card ≤ 2 * n + 1 := by
   calc
     (premises n).card ≤ (links n).card + 1 := Finset.card_insert_le _ _
@@ -228,16 +297,24 @@ theorem premises_card_le (n : ℕ) : (premises n).card ≤ 2 * n + 1 := by
       rw [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool,
         Nat.mul_comm n 2]
 
-/-- Every FD set over the retained attributes that agrees with `premises n` on derivability
-of every FD over those attributes has at least `2 ^ n` elements.
-Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 11.11, p. 267;
-the explicit witness is derived here. -/
+/-- **Covers of a projection of dependencies can be exponentially large.** For $n \ge 0$, take the
+attributes $g$, $m_i$, $v_{i,0}$ and $v_{i,1}$ for $i \in \{0, \dots, n-1\}$, the set $F_n$ of the
+functional dependencies $\{v_{i,b}\} \to \{m_i\}$ ($b \in \{0, 1\}$) and
+$\{m_0, \dots, m_{n-1}\} \to \{g\}$, and the set $S_n$ of the attributes $g$ and $v_{i,b}$. Let $G$
+be a finite set of functional dependencies $X \to Y$ with $X, Y \subseteq S_n$ that is equivalent to
+the projection of $F_n$ onto $S_n$, the set of all dependencies $X \to Y$ with $X, Y \subseteq S_n$
+derivable from $F_n$ by Armstrong's axioms: each of the two sets derives every dependency of the
+other. Then $G$ has at least $2^n$ elements.
+
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Exercise 11.11, p. 267)][abiteboul1995foundations]; the construction is derived here. -/
 theorem card_cover_ge {n : ℕ} {G : Finset (FD (Attr n))}
-    (hG : IsCover (premises n) (retained n) G) : 2 ^ n ≤ G.card := by
+    (hS : ∀ g ∈ G, g.lhs ⊆ retained n ∧ g.rhs ⊆ retained n)
+    (hE : Equivalent G (projectFDs (premises n) (retained n))) : 2 ^ n ≤ G.card := by
   classical
-  let pick (c : Fin n → Bool) := Classical.choose (exists_cover_rule hG c)
+  let pick (c : Fin n → Bool) := Classical.choose (exists_cover_rule hS hE c)
   have hPick (c : Fin n → Bool) : pick c ∈ G ∧ (pick c).lhs = choice c := by
-    obtain ⟨hm, he, _⟩ := Classical.choose_spec (exists_cover_rule hG c)
+    obtain ⟨hm, he, _⟩ := Classical.choose_spec (exists_cover_rule hS hE c)
     exact ⟨hm, he⟩
   have hi : Function.Injective pick := by
     intro c d he
