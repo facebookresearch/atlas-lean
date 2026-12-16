@@ -13,6 +13,9 @@ Here $F$-finite means that Frobenius $x\mapsto x^p$ is a finite ring map. The br
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Iterated Frobenius map](iterated-frobenius.md)
+- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
+- [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
 
 ## Proof depends on
 
@@ -20,7 +23,7 @@ None; this is a definition.
 
 ## Expansion
 
-- Define a regular ring: a [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) whose [localization](../../../../Algebra/modules/module-localization.md) at every [prime ideal](../../prime-ideals-and-radicals/prime-ideal.md) is a [regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md) (used without definition in Blickle–Mustață–Smith, §2, standing notation, arXiv p. 3).
+- Define a regular ring, which need not be local: a [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) whose [localization](../../../../Algebra/modules/module-localization.md) at every [prime ideal](../../prime-ideals-and-radicals/prime-ideal.md) is a [regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md) (used without proof in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, §2, standing notation, p. 3).
 
 ## Related results
 
