@@ -1,6 +1,6 @@
 # Transversality along a homoclinic orbit
 
-Let $q$ be a transverse homoclinic point of a $C^1$ diffeomorphism $f$ at a hyperbolic fixed point $p$. For every $k\in\mathbb Z$, the point $f^k(q)$ is again a transverse homoclinic point of $p$.
+Let $q$ be a transverse homoclinic point of a $C^1$ diffeomorphism $f:\mathbb R^d\to\mathbb R^d$ at a hyperbolic fixed point $p$. For every $k\in\mathbb Z$, the point $f^k(q)$ is again a transverse homoclinic point of $p$.
 
 ## Depends on
 
@@ -17,4 +17,4 @@ Attach transport of both branch tangent spaces by the invertible derivative of t
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=344), AMS Graduate Studies in Mathematics 140, §13.2, p. 333, transversality assertion immediately before the tangle figure.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=344), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §13.2, p. 333, transversality assertion immediately before the tangle figure.

@@ -1,6 +1,6 @@
 # Transverse homoclinic point
 
-Let $q$ be homoclinic to a hyperbolic fixed point $p$ of a $C^1$ diffeomorphism on $M$. The homoclinic point is transverse if the stable and unstable manifolds meet transversely at $q$.
+Let $q$ be homoclinic to a hyperbolic fixed point $p$ of a $C^1$ diffeomorphism $f:\mathbb R^d\to\mathbb R^d$. The homoclinic point is transverse if the stable and unstable manifolds meet transversely at $q$.
 
 ## Depends on
 
@@ -11,4 +11,4 @@ Let $q$ be homoclinic to a hyperbolic fixed point $p$ of a $C^1$ diffeomorphism 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=344), AMS Graduate Studies in Mathematics 140, §13.2, p. 333, definition of transversality at a homoclinic point.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=344), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §13.2, p. 333, definition of transversality at a homoclinic point.

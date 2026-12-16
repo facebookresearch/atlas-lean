@@ -1,6 +1,6 @@
 # Stable and unstable manifolds by exponential convergence of iterates
 
-Let $f:M\to M$ be a $C^1$ diffeomorphism on an open set $M\subseteq\mathbb R^d$, and let $f(p)=p$. For $\eta\in\{+1,-1\}$ set
+Let $f:M\to M$ be a $C^1$ diffeomorphism with $M=\mathbb R^d$, and let $f(p)=p$. For $\eta\in\{+1,-1\}$ set
 
 $$
 W^\eta(p)=\{x\in M:\ \exists\,0<a<1,\ C>0\ \ \forall k\ge0,\quad
@@ -16,7 +16,7 @@ where $k$ ranges over integers and negative iterates use $f^{-1}$. The sign $+1$
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=298), AMS Graduate Studies in Mathematics 140, §10.4, p. 287, (10.32) and its surrounding definition; §10.2, pp. 282–283, for forward and backward iteration.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=298), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §10.4, p. 287, (10.32) and its surrounding definition; §10.2, pp. 282–283, for forward and backward iteration.
 
 ## Related topics
 

@@ -1,6 +1,6 @@
 # Homoclinic point of a diffeomorphism
 
-Let $f$ be a $C^1$ diffeomorphism with a hyperbolic fixed point $p$: $f(p)=p$ and no eigenvalue of $Df(p)$ has modulus one. A point $q$ is homoclinic to $p$ if
+Let $f$ be a $C^1$ diffeomorphism of $\mathbb R^d$ with a hyperbolic fixed point $p$: $f(p)=p$ and no eigenvalue of $Df(p)$ has modulus one. A point $q$ is homoclinic to $p$ if
 
 $$
 q\ne p,\qquad q\in W^s(p)\cap W^u(p),
@@ -16,7 +16,7 @@ where both manifolds are global and belong to the same fixed point.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=344), AMS Graduate Studies in Mathematics 140, §13.2, p. 333, opening definition; §10.2, p. 284, definition before (10.17); §10.4, pp. 287–289, (10.32), (10.42) and the distinction from a heteroclinic orbit.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=344), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §13.2, p. 333, opening definition; §10.2, p. 284, definition before (10.17); §10.4, pp. 287–289, (10.32), (10.42) and the distinction from a heteroclinic orbit.
 
 ## Related topics
 

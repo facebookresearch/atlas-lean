@@ -1,6 +1,6 @@
 # Smale–Birkhoff homoclinic theorem
 
-Let $f$ be a $C^1$ diffeomorphism with a hyperbolic fixed point $p$ and a transverse homoclinic point $q$ of $p$. There exist an integer $N\ge1$, a hyperbolic invariant set $\Lambda$ for $f^N$, and a homeomorphism
+Let $f$ be a $C^1$ diffeomorphism of $\mathbb R^d$ with a hyperbolic fixed point $p$ and a transverse homoclinic point $q$ of $p$. There exist an integer $N\ge1$, a hyperbolic invariant set $\Lambda$ for $f^N$, and a homeomorphism
 
 $$
 h:\Lambda\longrightarrow\{0,1\}^{\mathbb Z}
@@ -28,4 +28,4 @@ Attach the construction of a horseshoe for an iterate from the branches at succe
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=345), AMS Graduate Studies in Mathematics 140, §13.2, pp. 333–334, hypotheses and Theorem 13.2; §13.1, pp. 332–333, (13.9) and Theorem 13.1 for the two-sided symbolic model; §11.3, p. 296, (11.10) for topological equivalence.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=345), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §13.2, pp. 333–334, hypotheses and Theorem 13.2; §13.1, pp. 332–333, (13.9) and Theorem 13.1 for the two-sided symbolic model; §11.3, p. 296, (11.10) for topological equivalence.
