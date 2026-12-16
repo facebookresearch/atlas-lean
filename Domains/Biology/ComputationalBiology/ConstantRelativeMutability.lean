@@ -113,14 +113,15 @@ $n = 0$. Then:
    $|\hat h_g(S) - \mathrm{corr}^{-1}(\delta_g(S))| > \sqrt{\ln(2/\delta_r)/(2n)}$ is at most
    $\delta_r$, where $\sqrt x = 0$ for $x \le 0$.
 
-Source: G. Sevillya, O. Adato and S. Snir, *BMC Genomics* 21 (Suppl 1) (2020), 106,
-Definition 1, Observation 3, Lemma 2, Theorem 1 and Corollary 3, stated there for genes evolving
-under a substitution model, with Theorem 1 and Corollary 3 using the observed Hamming distances
-between the references and the witness's observed distance between the strains in place of
-$h_g(R), h_w(R), h_w(S)$; here the rates, paths and correction are abstract, the correction is
-inverted only at $h_g(S)$, the site variables are independent with values in $[0, 1]$,
-$\rho \ne 0$ in item 1, $\varepsilon \ge 0$, $\mathrm{corr}(h_w(R)) \ne 0$ and $n \ge 1$ in item 4
-are explicit, and the proof is derived here. -/
+Source: G. Sevillya, O. Adato and S. Snir, "Detecting horizontal gene transfer: a probabilistic
+approach", *BMC Genomics* 21 (Suppl 1) (2020), 106, Definition 1, Observation 3, Lemma 2, Theorem 1
+and Corollary 3, stated there for genes evolving under a substitution model, with Theorem 1 and
+Corollary 3 using the observed Hamming distances between the references and the witness's observed
+distance between the strains in place of $h_g(R), h_w(R), h_w(S)$; here the rates, paths and
+correction are abstract, the correction is inverted only at $h_g(S)$, the site variables are
+independent with values in $[0, 1]$, $\rho \ne 0$ in item 1, $\varepsilon \ge 0$,
+$\mathrm{corr}(h_w(R)) \ne 0$ and $n \ge 1$ in item 4 are explicit, and the proof is derived here.
+-/
 theorem hoeffding_crm_test {T : Type*} [MeasurableSpace T]
     (corr corrInv : ℝ → ℝ) (rg rw : T → ℝ) (ρ : ℝ) (hcrm : ∀ t, rg t = ρ * rw t) (νR νS : Measure T)
     (hgR hwR hgS hwS : ℝ) (hgR_eq : corr hgR = ∫ t, rg t ∂νR) (hwR_eq : corr hwR = ∫ t, rw t ∂νR)
