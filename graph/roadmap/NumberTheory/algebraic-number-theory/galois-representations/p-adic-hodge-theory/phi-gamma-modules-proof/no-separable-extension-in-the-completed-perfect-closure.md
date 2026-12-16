@@ -4,7 +4,7 @@ Let $E$ be a complete field of characteristic $p > 0$, with separable closure $E
 
 ## Remarks
 
-Fontaine–Ouyang's proof, p. 124: "Otherwise, we could find a nontrivial finite separable extension $E'$ of $E$ contained in $\widehat{E^{\mathrm{rad}}}$. There are $d = [E' : E] > 1$ distinct $E$-embeddings $\sigma_1, \cdots, \sigma_d$ of $E'$ to $E^s$. We can extend each $\sigma_i$ to $E'^{\mathrm{rad}}$ in the natural way, that is, by setting $\sigma_i(a) = \sigma_i(a^{p^n})^{p^{-n}}$. This map is continuous, hence it can be extended to $\widehat{E'^{\mathrm{rad}}} = \widehat{E^{\mathrm{rad}}}$. But $\sigma_i$ acts as the identity map on $E^{\mathrm{rad}}$, so it acts as the identity map on $\widehat{E^{\mathrm{rad}}}$. This is a contradiction."
+Fontaine–Ouyang's proof, p. 124, argues by contradiction: otherwise $\widehat{E^{\mathrm{rad}}}$ would contain a finite separable extension $E'$ of $E$, not $E$ itself, and $E'$ would have $d = [E' : E] > 1$ distinct $E$-embeddings $\sigma_1, \cdots, \sigma_d$ into $E^s$. Each $\sigma_i$ extends naturally to $E'^{\mathrm{rad}}$ by $\sigma_i(a) = \sigma_i(a^{p^n})^{p^{-n}}$; being continuous, it extends further to $\widehat{E'^{\mathrm{rad}}} = \widehat{E^{\mathrm{rad}}}$. Since $\sigma_i$ is the identity on $E^{\mathrm{rad}}$, it is then the identity on $\widehat{E^{\mathrm{rad}}}$ too, which is impossible.
 
 ## Depends on
 
@@ -18,5 +18,5 @@ This node has no prerequisites.
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, 2022 version (preface dated May 24, 2022),
   <https://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  - §5.2.3, Lemma 5.15, p. 124: "Let $E$ be a complete field of characteristic $p > 0$. There is no nontrivial separable extension $F$ of $E$ contained in $\widehat{E^{\mathrm{rad}}}$."
-  - its proof, p. 124: "Otherwise, we could find a nontrivial finite separable extension $E'$ of $E$ contained in $\widehat{E^{\mathrm{rad}}}$. There are $d = [E' : E] > 1$ distinct $E$-embeddings $\sigma_1, \cdots, \sigma_d$ of $E'$ to $E^s$. We can extend each $\sigma_i$ to $E'^{\mathrm{rad}}$ in the natural way, that is, by setting $\sigma_i(a) = \sigma_i(a^{p^n})^{p^{-n}}$. This map is continuous, hence it can be extended to $\widehat{E'^{\mathrm{rad}}} = \widehat{E^{\mathrm{rad}}}$. But $\sigma_i$ acts as the identity map on $E^{\mathrm{rad}}$, so it acts as the identity map on $\widehat{E^{\mathrm{rad}}}$. This is a contradiction."
+  - §5.2.3, Lemma 5.15, p. 124: if $E$ is complete and has characteristic $p > 0$, then $\widehat{E^{\mathrm{rad}}}$ contains no field $F \ne E$ that is a separable extension of $E$.
+  - its proof, p. 124.

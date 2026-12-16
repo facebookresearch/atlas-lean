@@ -21,4 +21,4 @@ Subscripts $x$ and $y$ denote partial derivatives.
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §1.8.1, p. 65 (mixed partials of the potential), and §1.8.2, p. 68 (the two differentiated products and the resulting equation for the integrating factor).
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.12 (December 11, 2026), §1.8.1, p. 65 (mixed partials of the potential), and §1.8.2, p. 68 (the two differentiated products and the resulting equation for the integrating factor).

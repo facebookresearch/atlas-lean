@@ -1379,7 +1379,7 @@ _PATTERN_NAME = re.compile(rf"(?<![\w.'!?»]){_ID_COMPONENT}(?![\w.'!?«])")
 #: The modules an ``import`` command names.
 _IMPORT = re.compile(r"^[ \t]*(?:(?:public|private|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?([^\n]*)", re.MULTILINE)
 #: Lean's ASCII identifiers (isIdFirstAscii and isIdRestAscii): the only module
-#: names the impact probe imports and a library index holds.
+#: names a library index holds.
 _ASCII_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*")
 _NAME_TOKEN = re.compile(r"(?:«[^«»]*»|[^\s:(){}\[\]⦃⦄,«»])+")
 

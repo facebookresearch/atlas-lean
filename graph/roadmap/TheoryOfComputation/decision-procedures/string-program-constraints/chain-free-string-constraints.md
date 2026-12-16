@@ -14,7 +14,7 @@ To classify a formula we fix one normal form. Push negations to the atoms and re
 
 ## Depends on
 
-- [Rational relations and transducers](../../regular-languages/automata-and-expressions/rational-relations-and-transductions/rational-relations-and-transducers.md)
+- [Rational relations and transducers](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/rational-relations-and-transducers.md)
 
 ## Proof depends on
 
