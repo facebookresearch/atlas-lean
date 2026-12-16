@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationGenetics.Coalescent.IBDSharing
+import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Kernel.Composition.MeasureCompProd
@@ -35,10 +36,7 @@ open MathlibExt.Biology.PopulationGenetics.Coalescent (noCoalProb tendsto_noCoal
 
 /-- `f(ℓ | t) = (2t)² ℓ e^{-2tℓ}` for `ℓ ≥ 0`: at `t = 1/2` and `ℓ = 1` it is `e^{-1}`. -/
 example : gammaPDFReal 2 (2 * (1 / 2)) 1 = Real.exp (-1) := by
-  have hΓ : Real.Gamma 2 = 1 := by
-    rw [show (2 : ℝ) = (1 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
-    simp
-  norm_num [gammaPDFReal, hΓ]
+  norm_num [gammaPDFReal, Real.Gamma_two]
 
 /-- The Erlang density vanishes at negative lengths. -/
 example (t : ℝ) : gammaPDFReal 2 (2 * t) (-1) = 0 := by

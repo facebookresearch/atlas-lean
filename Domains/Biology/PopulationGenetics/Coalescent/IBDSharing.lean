@@ -17,6 +17,7 @@ public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.ProductMeasure
 
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Independence.InfinitePi
@@ -77,8 +78,12 @@ laws and means.
 * `coveringLengthDensity_const_size`: there, `∫₀^∞ π(t) f(ℓ | t) dt = 8 N_e² ℓ / (1 + 2 N_e ℓ)³`
   for `ℓ ≥ 0`, and `integrableOn_coveringLengthDensity_div_const_size`: there, the normaliser of
   the sampled-segment density is finite for every `u ≥ 0`.
-* `expected_ibd_sharing`: the statement of the page, with the length-biasing of covering
-  segments, the Poisson model of segment counts and the law of the shared fraction.
+* `expected_ibd_sharing`: combines the per-site sharing probability, genome-averaged shared
+  fraction, constant-size formula and Wright–Fisher scaling limit, covering-length density,
+  length-biased sampled-segment law, and compound-Poisson segment model.
+
+See also `Domains.Biology.PopulationGenetics.Coalescent.IBDSegmentLength` for the constant-size
+spanning-length law and sharing probability expressed in centimorgans (cM).
 
 ## References
 
@@ -230,13 +235,9 @@ structure IsPoissonSegmentModel (Q : Measure Ω) (π : ℝ → ℝ) (u v γ : �
 
 /-! ### The Erlang density of segment lengths -/
 
-private lemma gamma_two : Real.Gamma 2 = 1 := by
-  rw [show (2 : ℝ) = (1 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
-  simp
-
 private lemma gammaPDFReal_two {r ℓ : ℝ} (hℓ : 0 ≤ ℓ) :
     gammaPDFReal 2 r ℓ = r ^ 2 * ℓ * Real.exp (-(r * ℓ)) := by
-  simp only [gammaPDFReal, hℓ, ↓reduceIte, gamma_two]
+  simp only [gammaPDFReal, hℓ, ↓reduceIte, Real.Gamma_two]
   norm_num
 
 private lemma measurable_erlang :
@@ -539,7 +540,7 @@ private lemma const_size_term {Ne c : ℝ} (hNe : 0 < Ne) (hc : 0 ≤ c) :
   refine ⟨hsum.congr_fun heq.symm measurableSet_Ioi, ?_⟩
   rw [setIntegral_congr_fun measurableSet_Ioi heq, integral_add (h1.const_mul _)
     (h2.const_mul _), integral_const_mul, integral_const_mul, i1, i2]
-  rw [Real.rpow_one, Real.rpow_two, Real.Gamma_one, gamma_two]
+  rw [Real.rpow_one, Real.rpow_two, Real.Gamma_one, Real.Gamma_two]
   have h3 : 0 < 1 + 2 * Ne * c := by positivity
   field_simp
   ring
@@ -993,7 +994,9 @@ private lemma poisson_fraction {P : Measure Ω} [IsProbabilityMeasure P]
     field_simp
 
 /-- **Expected IBD sharing from coalescence times and Erlang segment lengths**
-(Palamara–Pe'er 2013, Equations (1)–(2); Palamara et al. 2012, Equations (8)–(17)).
+(Palamara–Pe'er 2013, Equations (1)–(2); Palamara et al. 2012, Equations (8)–(17); the arbitrary
+finite nonzero site measure in item 3, integrability for `0 < u`, positivity of `p` and `Z`, and
+the uniqueness direction in item 6 are derived here).
 
 Take a genome with sites `x` measured by the finite, nonzero genetic map `ν`, and at each site
 a coalescence time `T x` with density `π` on `(0, ∞)` (measurable, nonnegative) and left and
