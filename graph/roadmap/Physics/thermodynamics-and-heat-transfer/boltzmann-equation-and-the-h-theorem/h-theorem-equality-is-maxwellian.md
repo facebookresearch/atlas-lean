@@ -22,13 +22,14 @@ Threshold cases: positivity is needed (densities vanishing on open sets are excl
 ## Proof depends on
 
 - [Boltzmann's H-theorem for the spatially homogeneous equation](boltzmann-h-theorem.md)
+- [Classification of elastic binary collision invariants](../../../StatisticalMechanics/kinetic-theory-and-hydrodynamic-limits/boltzmann-theory-and-chapman-enskog/classification-of-elastic-collision-invariants.md)
 
 ## Expansion
 
 This node needs pages that state:
 
 1. **From almost-everywhere to everywhere.** Equality in part 3 of the H-theorem gives the functional equation of item 2 for $B\,d\sigma\,dv_*\,dv$-almost every point; continuity of $\log f$ and positivity of $B$ almost everywhere upgrade it to every point.
-2. **Classification of collision invariants.** A continuous $\psi : \mathbb R^3 \to \mathbb R$ with $\psi + \psi_* = \psi' + \psi'_*$ for all elastic collisions is $a + b\cdot v + c|v|^2$ (Boltzmann's functional equation; proofs for continuous, and later for measurable, $\psi$ are in the cited review).
+2. **Classification of collision invariants.** A continuous $\psi : \mathbb R^3 \to \mathbb R$ with $\psi + \psi_* = \psi' + \psi'_*$ for all elastic collisions is $a + b\cdot v + c|v|^2$ (Boltzmann's functional equation; proofs for continuous, and later for measurable, $\psi$ are in the cited review). This is the page [Classification of elastic binary collision invariants](../../../StatisticalMechanics/kinetic-theory-and-hydrodynamic-limits/boltzmann-theory-and-chapman-enskog/classification-of-elastic-collision-invariants.md).
 3. **Normalization.** Integrability of $f = e^{a + b\cdot v + c|v|^2}$ forces $c < 0$, and completing the square identifies $\rho$, $u$, $T$ from the moments.
 4. **Converse.** For a Maxwellian, $f'f'_* = ff_*$ by conservation of momentum and energy, so $Q(f, f) = 0$ and $D(f) = 0$.
 

@@ -1,6 +1,6 @@
 # Axial separation energy in the Dirichlet cylinder
 
-In the solid cylinder $0\le r<a$, $0<z<b$, with $a,b>0$, write $(x,y)=(r\cos\theta,r\sin\theta)$ in each horizontal disk, with $\theta$ taken modulo $2\pi$ and the polar differential formula used only at $r>0$. Let a nonzero classical product $u=Z(z)v(r,\theta)$ solve $-\Delta u=\omega^2u$ with zero Dirichlet data on both caps and on the side. The axial factor solves $-Z''=\beta Z$ and vanishes at $0,b$. For some integer $m\ge1$, $\beta=(\pi m/b)^2$ and $Z$ is a scalar multiple of $\sin(\pi m z/b)$. The transverse disk factor satisfies $-\Delta_{r,\theta}v=\lambda v$, $v(a,\theta)=0$, with $\lambda=\omega^2-\beta$. Here $\Delta_{r,\theta}$ is the planar Laplacian in the disk.
+In the solid cylinder $0\le r<a$, $0<z<b$, with $a,b>0$, write $(x,y)=(r\cos\theta,r\sin\theta)$ in each horizontal disk, with $\theta$ taken modulo $2\pi$ and the polar differential formula used only at $r>0$. Fix $\omega\in\mathbb R$. Let a nonzero real product, twice continuously differentiable in interior Cartesian coordinates and continuous up to the boundary, $u=Z(z)v(r,\theta)$ solve $-\Delta u=\omega^2u$ with zero Dirichlet data on both caps and on the side. The axial factor solves $-Z''=\beta Z$ and vanishes at $0,b$. For some integer $m\ge1$, $\beta=(\pi m/b)^2$ and $Z$ is a scalar multiple of $\sin(\pi m z/b)$. The transverse disk factor satisfies $-\Delta_{r,\theta}v=\lambda v$, $v(a,\theta)=0$, with $\lambda=\omega^2-\beta$. Here $\Delta_{r,\theta}$ is the planar Laplacian in the disk.
 
 ## Depends on
 

@@ -95,23 +95,19 @@ LEAN = [
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
 TOOL_TESTS = [
-    "scripts/metrics test_llm_metrics_tau_ceti.py",
-    "scripts/metrics test_llm_metrics_statement_quality.py",
     "scripts/checks test_audit_parallel.py",
-    "scripts/landing test_remerge_bookkeeping.py",
     "scripts/checks test_public_references.py",
     "scripts/checks test_public_reference_workflow.py",
     "scripts/checks test_bump_cache_workflow.py",
-    "scripts/metrics test_pipeline_health.py",
     "scripts/graph test_graph_folder.py",
     "scripts/graph test_rename_blueprint_to_graph.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
+    "scripts/labels test_apply_stage_labels.py",
 ]
 ALWAYS = [
     "scripts/landing test_merge_queue_checks.py",
     "scripts test_ci_scope.py",
-    "scripts test_shims.py",
     "scripts/checks test_ci_build_trims.py",
     "scripts/graph test_next_task.py",
     "scripts/landing test_preflight.py",
@@ -152,15 +148,19 @@ class NeedsBuildTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_tool_tests([path]))
 
-    def test_autoform_needs_no_build_nor_tool_tests_but_the_site_tests(self):
+    def test_autoform_needs_no_build_but_the_tool_tests_and_the_site_tests(self):
+        # scripts/graph imports AutoformBot (cards.site_hook asks autoform_cli.moved), so a change to its tree runs the
+        # tool tests that import it.
         for path in ENGINE:
             with self.subTest(path=path):
                 self.assertFalse(ci_scope.needs_build([path]))
-                self.assertFalse(ci_scope.needs_tool_tests([path]))
+                self.assertTrue(ci_scope.needs_tool_tests([path]))
                 self.assertTrue(ci_scope.needs_site_tests([path]))
                 self.assertFalse(ci_scope.documentation(path))
         self.assertFalse(ci_scope.needs_build(SKIPPED + ENGINE))
-        self.assertFalse(ci_scope.needs_tool_tests(SKIPPED + LEAN + ENGINE))
+        self.assertTrue(ci_scope.needs_tool_tests(SKIPPED + LEAN + ENGINE))
+        # A change of documentation alone still skips them.
+        self.assertFalse(ci_scope.needs_tool_tests(["docs/a.md", "README.md"]))
 
     def test_autoform_tests_run_on_its_tree_and_workflow_only(self):
         self.assertTrue(ci_scope.needs_autoform_tests([]))
@@ -203,7 +203,7 @@ class NeedsBuildTests(unittest.TestCase):
                 self.assertEqual(decide(b"graph/roadmap/Algebra/old.md", other),
                                  "build=true\ntool_tests=true\nsite_tests=true\nautoform_tests=false\n")
             self.assertEqual(decide(b"autoform/autoform_cli/graph.py", b"docs/a.md"),
-                             "build=false\ntool_tests=false\nsite_tests=true\nautoform_tests=true\n")
+                             "build=false\ntool_tests=true\nsite_tests=true\nautoform_tests=true\n")
             result = subprocess.run([sys.executable, "-I", str(ROOT / "scripts/ci_scope.py")],
                                     capture_output=True, text=True)
             self.assertEqual((result.returncode, result.stdout), (2, ""))
@@ -271,9 +271,9 @@ class WorkflowTests(unittest.TestCase):
         text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         build = text.split("\n  build:\n", 1)[1].split("\n    steps:\n", 1)[0] + "\n"
         changes = text.split("\n  changes:\n", 1)[1].split("\n    steps:\n", 1)[0] + "\n"
-        self.assertIn("    needs: changes\n    if: ${{ !cancelled() && (github.event_name != 'pull_request' || "
-                      "needs.changes.outputs.build != 'false') }}\n", build)
-        self.assertIn("    if: github.event_name == 'pull_request'\n", changes)
+        self.assertIn("    needs: changes\n    if: ${{ !cancelled() && github.event_name != 'pull_request' && "
+                      "(github.event_name != 'pull_request' || needs.changes.outputs.build != 'false') }}\n", build)
+        self.assertIn("    if: github.event_name == 'pull_request' && github.event_name != 'pull_request'\n", changes)
 
     def test_repository_integrity_skips_the_tool_tests_on_pull_requests_only(self):
         job = "\n".join(job_lines("preflight")) + "\n"

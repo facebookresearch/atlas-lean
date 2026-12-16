@@ -1,10 +1,9 @@
 # Modified Bessel factor for harmonic side data
 
-Consider $\Delta u=0$ in the solid cylinder of radius $a>0$ and height $b>0$, with $u=0$ at $z=0,b$ and prescribed data on $r=a$. For an individual regular separated mode with axial frequency $m\pi/b$, $m\ge1$, and integer angular order $\ell\ge0$, put $\beta=(m\pi/b)^2$. The radial equation and its regular factor are
+For $a,b>0$ let a nonzero real field $u=\sin(m\pi z/b)R(r)\Theta(\theta)$ satisfy $\Delta u=0$ in the cylinder, where $m\ge1$, $\ell\ge0$ are integers and $-\Theta^{\prime\prime}=\ell^2\Theta$ with period $2\pi$. Assume $u$ is $C^2$ in interior Cartesian coordinates through the axis, continuous up to the boundary, zero on the caps and prescribed on the side. Put $\beta=(m\pi/b)^2$. The radial equation and its regular factor are
 
 $$r^2R''+rR'-(\beta r^2+\ell^2)R=0\quad(0<r<a),\qquad R(r)=C I_\ell(\sqrt\beta\,r).$$
 
-The side value matches the prescribed mode; it is not a zero condition selecting a positive Bessel root.
 
 ## Depends on
 
