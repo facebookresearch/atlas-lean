@@ -36,9 +36,8 @@ Burgess (2016). The declarations keep the names they had in
 
 ## Implementation notes
 
-* `penalizedWeightedMedianMREstimator` keeps the placeholder's statement, which assumes that the
-  permutation sorts the ratio estimates; the properties do not use that assumption, and
-  `penalizedWeight_spec` states them without it.
+* `penalizedWeightedMedianMREstimator` assumes that the permutation sorts the ratio estimates;
+  its properties do not use that assumption, and `penalizedWeight_spec` states them without it.
 
 ## References
 
@@ -151,8 +150,8 @@ theorem penalizedWeight_spec {n : ℕ} (bX bY se : Fin (n + 1) → ℝ)
   · simp [penaltyFactor]
   · exact (continuous_const.min (continuous_const.mul continuous_id)).continuousAt
 
--- `penalizedWeight_spec` states the properties below without the ordering hypothesis `horder`,
--- which this statement keeps as the placeholder states it.
+-- `penalizedWeight_spec` is the general form of this statement: it states the properties below
+-- without the ordering hypothesis `horder`, which they do not use.
 set_option linter.unusedVariables false in
 /-- **Penalized weighted median Mendelian randomization estimator.** For `J = n + 1 ≥ 1`
 variants with single-SNP ratio estimates `β̂_j = ratioEstimate bX bY j` and positive
