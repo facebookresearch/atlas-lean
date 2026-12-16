@@ -28,8 +28,6 @@ $B_{\mathcal S}(-2) = 1$.
 
 * [H. Hedenmalm and S. Shimorin, *Weighted Bergman spaces and the integral means spectrum of
   conformal mappings* (§1, pp. 1–2)][hedenmalm2004weighted]
-* [D. Bertilsson, *On Brennan's conjecture in conformal mapping*
-  (§1.1, pp. 3–5)][bertilsson1999brennan]
 -/
 
 @[expose] public section
@@ -98,9 +96,8 @@ $B_{\mathcal S}(t) = \sup_{f \in \mathcal S} \beta_f(t)$ (`universalIntegralMean
 universal integral means spectrum of $\mathcal S$.
 
 Source: [H. Hedenmalm and S. Shimorin, *Weighted Bergman spaces and the integral means spectrum of
-conformal mappings* (§1, pp. 1–2)][hedenmalm2004weighted], where the Brennan conjecture "may also
-be expressed as $B_{\mathcal S}(-2)=1$" (p. 2); [D. Bertilsson, *On Brennan's conjecture in
-conformal mapping* (§1.1, (1.15), p. 5)][bertilsson1999brennan]: "in other words $B(-2) = 1$". -/
+conformal mappings* (§1, pp. 1–2)][hedenmalm2004weighted], which restates Brennan's conjecture as
+the equation $B_{\mathcal S}(-2) = 1$ (p. 2). -/
 def conjecture : Prop :=
   universalIntegralMeansSpectrum (-2) = 1
 
@@ -114,9 +111,8 @@ $\frac{1}{2\pi} \int_0^{2\pi} |f'(re^{i\theta})|^t \, d\theta = O\bigl((1 - r)^{
 as $r \to 1^-$.
 
 Source: [H. Hedenmalm and S. Shimorin, *Weighted Bergman spaces and the integral means spectrum of
-conformal mappings* (§1, p. 2)][hedenmalm2004weighted] and [D. Bertilsson, *On Brennan's
-conjecture in conformal mapping* (§1.1, (1.15), p. 5)][bertilsson1999brennan], which state
-Brennan's conjecture in this form. -/
+conformal mappings* (§1, p. 2)][hedenmalm2004weighted], which states Brennan's conjecture in this
+form. -/
 public theorem_wanted conjecture_holds : conjecture
 
 end MathlibExt.Analysis.BrennanIntegralMeansSpectrumWanted
