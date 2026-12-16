@@ -17,8 +17,8 @@ Let $A$ be a [Noetherian](../../../noetherian-and-artinian-rings/noetherian-ring
 
 ## Expansion
 
-- Prove that a Noetherian complete local ring is a quotient of a regular local ring (The Stacks Project, Algebra, Section 10.160, Tag 0323).
-- Prove that if $A \to B$ is a surjective homomorphism of [Noetherian rings](../../../noetherian-and-artinian-rings/noetherian-ring.md) and $\omega_A^\bullet$ is a dualizing complex, then $R\operatorname{Hom}(B, \omega_A^\bullet)$ is a dualizing complex for $B$ (The Stacks Project, Dualizing Complexes, Tag 0A7I).
+- Prove that a Noetherian complete local ring is a quotient of a regular local ring (The Stacks project authors, 2026, Algebra, Section 10.160, Tag 0323).
+- Prove that if $A \to B$ is a surjective homomorphism of [Noetherian rings](../../../noetherian-and-artinian-rings/noetherian-ring.md) and $\omega_A^\bullet$ is a dualizing complex, then $R\operatorname{Hom}(B, \omega_A^\bullet)$ is a dualizing complex for $B$ (The Stacks project authors, 2026, Dualizing Complexes, Tag 0A7I).
 
 ## Sources
 
