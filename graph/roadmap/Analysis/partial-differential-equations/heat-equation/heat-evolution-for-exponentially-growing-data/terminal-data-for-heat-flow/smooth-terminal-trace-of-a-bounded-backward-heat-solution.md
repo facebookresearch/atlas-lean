@@ -1,6 +1,6 @@
 # Smooth terminal trace of a bounded backward heat solution
 
-Let $n\ge 1$ and suppose $u:\mathbb R^n\times(-\infty,0]\to\mathbb R$ is bounded and continuous. Suppose it solves $u_t=\Delta_x u$ classically for $t<0$, where $\Delta_x$ is the sum of the second spatial coordinate derivatives. Put $g(x)=u(x,0)$. For every $T>0$ and $x\in\mathbb R^n$,
+Let $n\ge 1$ and suppose $u:\mathbb R^n\times(-\infty,0]\to\mathbb R$ is bounded and continuous. Suppose it is $C^1$ in time and $C^2$ in space for $t<0$ and solves $u_t=\Delta_xu$ there, where $\Delta_x$ is the sum of the second spatial coordinate derivatives. Put $g(x)=u(x,0)$. For every $T>0$ and $x\in\mathbb R^n$,
 
 $$
 g(x)=\frac{1}{(4\pi T)^{n/2}}\int_{\mathbb R^n}
@@ -22,11 +22,18 @@ where $dy$ denotes Lebesgue volume. In particular $g\in C^\infty(\mathbb R^n)$: 
 
 ## Proof depends on
 
+- [Initial trace of heat convolution for data of Gaussian growth](../../heat-equation-on-euclidean-space/initial-trace-for-gaussian-growth-data.md)
+- [The heat convolution solves the heat equation](../../heat-convolution-satisfies-heat-equation.md)
+- [Uniqueness for the heat equation under a Gaussian growth bound](../../heat-equation-on-euclidean-space/uniqueness-under-gaussian-growth.md)
 - [The heat convolution is smooth at positive time](../../heat-convolution-smooth.md)
 
 ## Expansion
 
-Attach the representation of an existing bounded continuous solution on a whole-space strip by the heat evolution of its earlier slice, as used in Kinnunen, §5.5, Remark 5.20(3), pp. 162–163.
+Attach the shift to a forward time slab and the continuity argument at its terminal time, as in Kinnunen, Remark 5.20(3), pp. 162–163.
+
+## Related topics
+
+- [Uniqueness for the heat equation under a Gaussian growth bound](../../heat-equation-on-euclidean-space/uniqueness-under-gaussian-growth.md)
 
 ## Sources
 
