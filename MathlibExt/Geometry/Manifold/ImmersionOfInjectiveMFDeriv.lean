@@ -29,7 +29,7 @@ open Function Set Manifold
 noncomputable section
 
 private theorem immersionInj_iftHomeomorph
-    {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+    {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
     [IsRCLikeNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F]
@@ -236,7 +236,7 @@ that there is a continuous linear projection of $E'$ onto the range of $df_x$. T
 $C^n$ immersion at $x$. -/
 theorem Manifold.IsImmersionAt.of_injective_mfderiv_of_closedComplemented_range
     {𝕜 E E' H G M N : Type*} [NontriviallyNormedField 𝕜]
-    [CompleteSpace 𝕜] [IsRCLikeNormedField 𝕜]
+    [IsRCLikeNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [CompleteSpace E']
     [TopologicalSpace H] [TopologicalSpace G]

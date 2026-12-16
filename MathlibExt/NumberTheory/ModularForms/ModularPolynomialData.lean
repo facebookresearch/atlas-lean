@@ -230,7 +230,7 @@ theorem modularFunctionField_le_full :
     rwa [qExpand_one_apply] at h
   · exact jqd_mem_full N dvd_rfl
 
-theorem full_degeneracy_le {N M : ℕ} [NeZero N] [NeZero M] (h : N ∣ M) :
+theorem full_degeneracy_le {N M : ℕ} (h : N ∣ M) :
     modularFunctionFieldFull N ≤ modularFunctionFieldFull M := by
   rw [modularFunctionFieldFull, adjoin_le_iff]
   rintro x ⟨d, hne, hdvd, rfl⟩

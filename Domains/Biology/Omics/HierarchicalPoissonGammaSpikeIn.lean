@@ -83,8 +83,8 @@ def poissonRate (q0 : ℕ) {q n : ℕ} (mu : Fin q → ℝ≥0) (phi : Fin n →
   else nuVal.toNNReal * mu i
 
 private lemma conditional_nonneg_integral
-    {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] [StandardBorelSpace E]
-    [Nonempty E] (P : Measure Ω) [IsProbabilityMeasure P]
+    {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
+    (P : Measure Ω) [IsProbabilityMeasure P]
     (Z : Ω → E) (Y : Ω → ℕ) (hZ : Measurable Z) (hY : Measurable Y)
     (r : E → ℝ≥0)
     (hc : condDistrib Y Z P =ᵐ[P.map Z] fun e => poissonMeasure (r e))

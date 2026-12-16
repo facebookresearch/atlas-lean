@@ -39,7 +39,7 @@ unramified extension of local fields are cohomologically trivial.
 
 ## Proof depends on
 
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the vanishing of the Tate cohomology of the units of an unramified extension (its item 1)
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the vanishing of the Tate cohomology of the units of an unramified extension (its item 1)
 - [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../../../../RepresentationTheory/group-cohomology/restriction-corestriction-inflation-and-tate-s-theorem.md), for Shapiro's lemma for Tate cohomology (its item 1) and for the commutation of cohomology with products and directed unions (its item 5)
 
 ## Sources
