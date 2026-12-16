@@ -20,20 +20,30 @@ Let $S$ be a locally Noetherian scheme such that for every finite-type point $s 
 
 ## Expansion
 
-Proof steps:
-
-- Define Artin's axioms `[-1]` through `[5]`, including the size bound, the étale stack condition, the Rim–Schlessinger condition (RS), tangent spaces, infinitesimal automorphism spaces, and the formal-approximation functor (Tag 07XJ).
-- Define effectivity of formal objects (Tag 07XJ).
-- Expand the deformation-category results and existence of versal formal objects in Lemma Tag 07WU, Remark Tag 07WV, and Formal Deformation Theory, Lemma Tag 06IW.
-- Expand approximation and algebraization of effective versal formal objects over G-rings, Lemma Tag 07XH.
-- Prove the existence of smooth neighborhoods of field-valued objects (Tag 07XY).
-- Prove that versality at finite-type points gives smoothness on predeformation categories.
-- Expand the coproduct size bound, Sets, Lemma Tag 000R; the affine finite-presentation reduction, Criteria for Representability, Lemma Tag 07WI; and enough finite-type points, Morphisms, Lemma Tag 02J4.
-- Prove the existence of a smooth surjective atlas from smooth neighborhoods of field-valued objects.
-- Expand the étale-stack criterion for algebraicity from a smooth surjective atlas, Criteria for Representability, Lemma Tag 076V, using axiom [0].
-- Prove representability of the diagonal from representability of the double diagonal by expanding the transfer steps Tags 07WH, 04SI, 07WG, 0432, 05UI, 07XM, 07WQ, 07WR, 07X1, 07X2, 07X8, and 07X9.
-- Expand the proof prerequisites of [Artin's representability criterion for algebraic spaces](../algebraic-spaces/artin-representability-criterion-for-algebraic-spaces.md).
-- Establish the set-theoretic bound required when applying Criteria for Representability, Lemma Tag 07WH.
+- Define axiom [-1] as the set-theoretic condition that the supremum of $|\operatorname{Ob}(\mathcal{X}_{\operatorname{Spec}(k)})/\cong|$ and $|\operatorname{Arrows}(\mathcal{X}_{\operatorname{Spec}(k)})|$ over finite-type fields $k$ over $S$ is at most the size of some object of $(\mathrm{Sch}/S)_{\mathrm{fppf}}$ (The Stacks Project, Artin's Axioms, Tag 07XJ).
+- Define axiom [0] as $\mathcal{X}$ being a stack in groupoids for the étale topology (The Stacks Project, Artin's Axioms, Tag 07XJ).
+- Define axiom [1] as $\mathcal{X}$ being limit preserving (The Stacks Project, Artin's Axioms, Tag 07XJ).
+- Define axiom [2] as $\mathcal{X}$ satisfying the Rim–Schlessinger condition (RS) (The Stacks Project, Artin's Axioms, Tag 07XJ).
+- Define axiom [3] as the spaces $T\mathcal{F}_{\mathcal{X}, k, x_0}$ and $\text{Inf}(\mathcal{F}_{\mathcal{X}, k, x_0})$ being finite dimensional for every $k$ and $x_0$ (The Stacks Project, Artin's Axioms, Tag 07XJ).
+- Define axiom [4] as the approximation functor being an equivalence (The Stacks Project, Artin's Axioms, Tag 07XJ).
+- Define axiom [5] as $\mathcal{X}$ and $\Delta \colon \mathcal{X} \to \mathcal{X} \times \mathcal{X}$ satisfying openness of versality (The Stacks Project, Artin's Axioms, Tag 07XJ).
+- Prove that for every finite-type field $k$ over $S$ and every isomorphism class $x_0 \in \operatorname{Ob}(\mathcal{X}_{\operatorname{Spec}(k)})$ there exist an affine scheme $U_{k, x_0}$ of finite type over $S$ and a smooth morphism $(\mathrm{Sch}/U_{k, x_0})_{\mathrm{fppf}} \to \mathcal{X}$ taking a finite-type point $u_{k, x_0} \in U_{k, x_0}$ of residue field $k$ to $x_0$ (The Stacks Project, Artin's Axioms, proof of Lemma 07Y4).
+- Prove that $(\mathrm{Sch}/U)_{\mathrm{fppf}} \to \mathcal{X}$ with $U = \coprod_{k, x_0} U_{k, x_0}$ is smooth (The Stacks Project, Artin's Axioms, proof of Lemma 07Y4).
+- Prove that for every affine scheme $V$ locally of finite presentation over $S$ with $y \colon (\mathrm{Sch}/V)_{\mathrm{fppf}} \to \mathcal{X}$, the fibre product $(\mathrm{Sch}/U)_{\mathrm{fppf}} \times_{\mathcal{X}} (\mathrm{Sch}/V)_{\mathrm{fppf}}$ is an algebraic space $W$ with $W \to V$ smooth (The Stacks Project, Artin's Axioms, proof of Lemma 07Y4).
+- Prove that for every affine $V$ locally of finite presentation over $S$, the image of $W \to V$ contains all finite-type points of $V$ (The Stacks Project, Artin's Axioms, proof of Lemma 07Y4).
+- Prove that $(\mathrm{Sch}/U)_{\mathrm{fppf}} \to \mathcal{X}$ with $U = \coprod_{k, x_0} U_{k, x_0}$ is surjective (The Stacks Project, Artin's Axioms, proof of Lemma 07Y4).
+- Prove that $\mathcal{X}$ is an algebraic stack if $(\mathrm{Sch}/U)_{\mathrm{fppf}} \to \mathcal{X}$ is smooth and surjective and $\mathcal{X}$ satisfies axiom [0] (The Stacks Project, Artin's Axioms, proof of Lemma 07Y4).
+- Prove that $\Delta \colon \mathcal{X} \to \mathcal{X} \times \mathcal{X}$ is representable by algebraic spaces if $\mathcal{Y} = \mathcal{X} \times_{\Delta, \mathcal{X} \times \mathcal{X}, y} (\mathrm{Sch}/V)_{\mathrm{fppf}}$ is representable by an algebraic space for every affine $V$ locally of finite presentation over $S$ and every object $y$ of $\mathcal{X} \times \mathcal{X}$ over $V$ (The Stacks Project, Artin's Axioms, proof of Proposition 07Y5).
+- Prove that the algebraic space $Y$ representing $\mathcal{Y}$ is locally of finite type over $S$ and satisfies axiom [-1] (stated without proof in The Stacks Project, Artin's Axioms, proof of Proposition 07Y5).
+- Prove that $\mathcal{Y}$ is fibred in setoids (The Stacks Project, Artin's Axioms, proof of Proposition 07Y5).
+- Define $Y$ as the functor $(\mathrm{Sch}/S)_{\mathrm{fppf}}^{\mathrm{opp}} \to \textit{Sets}$, $T \mapsto \operatorname{Ob}(\mathcal{Y}_T)/\cong$, of isomorphism classes of $\mathcal{Y}$ (The Stacks Project, Artin's Axioms, proof of Proposition 07Y5).
+- Prove that $Y$ satisfies axiom [0] (The Stacks Project, Artin's Axioms, proof of Proposition 07Y5).
+- Prove that $Y$ satisfies axiom [1] (The Stacks Project, Artin's Axioms, proof of Proposition 07Y5).
+- Prove that $Y$ satisfies axiom [2] (The Stacks Project, Artin's Axioms, proof of Proposition 07Y5).
+- Prove that $Y$ satisfies axiom [3] (The Stacks Project, Artin's Axioms, proof of Proposition 07Y5).
+- Prove that $Y$ satisfies axiom [4] (The Stacks Project, Artin's Axioms, proof of Proposition 07Y5).
+- Prove that $Y$ satisfies axiom [5] (The Stacks Project, Artin's Axioms, proof of Proposition 07Y5).
+- Prove that $\mathcal{X}$ is an algebraic stack if $\Delta$ is representable by algebraic spaces (The Stacks Project, Artin's Axioms, proof of Proposition 07Y5).
 
 ## Depends on
 
@@ -47,12 +57,9 @@ Proof steps:
 
 ## Proof depends on
 
-- [Formal objects of a category fibered in groupoids](formal-objects-of-a-category-fibered-in-groupoids.md)
-- [Limit-preserving categories fibered in groupoids](limit-preserving-categories-fibered-in-groupoids.md)
 - [Strong Rim–Schlessinger condition for algebraic stacks](rim-schlessinger-condition-for-algebraic-stacks.md)
 - [Artin's representability criterion for algebraic spaces](../algebraic-spaces/artin-representability-criterion-for-algebraic-spaces.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
-- The étale-stack criterion for algebraicity from a smooth surjective atlas.
 
 ## Sources
 
