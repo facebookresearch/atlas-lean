@@ -51,7 +51,7 @@ are equal.
   in Section 2.2 (pp. 1570–1571): Theorem 2.1, Corollary 2.2, the derivation of Theorem 1.5 and the
   remark that monotonicity is not needed.
 * D. C. McGarvey, *A theorem on the construction of voting paradoxes*, Econometrica 21 (1953),
-  608–610 (not read).
+  608–610 (not read; unverified), as cited in Kalai (2004), Section 2.2.
 -/
 
 @[expose] public section
