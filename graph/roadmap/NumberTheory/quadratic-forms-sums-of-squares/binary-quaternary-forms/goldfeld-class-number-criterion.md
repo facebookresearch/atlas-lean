@@ -16,8 +16,8 @@ the method used for the effective class number bounds.
 
 ## Expansion
 
-- Prove that there is an effectively computable constant $c_1 > 0$, independent of $g$, $N$ and $d$, such that for every elliptic curve $E$ over $\mathbb{Q}$ of conductor $N$ that has complex multiplication or whose $L$-function $L_E(s)$ comes from a cusp form for $\Gamma_0(N)$, with $L_E(s)$ vanishing to order $g$ at $s = 1$, every real primitive Dirichlet character $\chi \pmod d$ with $\gcd(d, N) = 1$ and $d > \exp\exp(c_1 N g^3)$, and $\mu \in \{1, 2\}$ with $\chi(-N) = (-1)^{g - \mu}$, $L(1, \chi) \gg \dfrac{g^{-4g} N^{-13} (\log d)^{g - \mu - 1}}{\sqrt d\, (\log \log d)^{g - \mu + 6}} \prod_{p < (\log d)^{8g},\ \chi(p) \neq -1} \bigl(1 + p^{-1/2}\bigr)^{-4}$, with an effectively computable implied constant independent of $g$, $N$ and $d$ (Goldfeld, Theorem 5).
-- Prove that $h(-d) = \sqrt d\, L(1, \chi)/\pi$ when $\chi$ is the character of an imaginary quadratic field of discriminant $-d$ with $d > 4$ (used without proof in Goldfeld, Section 1, citing Dirichlet).
+- Prove that there is an effectively computable constant $c_1 > 0$, independent of $g$, $N$ and $d$, such that for every elliptic curve $E$ over $\mathbb{Q}$ of conductor $N$ that has complex multiplication or whose $L$-function $L_E(s)$ comes from a [cusp form](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md) for $\Gamma_0(N)$, with $L_E(s)$ vanishing to order $g$ at $s = 1$, every real primitive Dirichlet character $\chi \pmod d$ with $\gcd(d, N) = 1$ and $d > \exp\exp(c_1 N g^3)$, and $\mu \in \{1, 2\}$ with $\chi(-N) = (-1)^{g - \mu}$, $L(1, \chi) \gg \dfrac{g^{-4g} N^{-13} (\log d)^{g - \mu - 1}}{\sqrt d\, (\log \log d)^{g - \mu + 6}} \prod_{p < (\log d)^{8g},\ \chi(p) \neq -1} \bigl(1 + p^{-1/2}\bigr)^{-4}$, with an effectively computable implied constant independent of $g$, $N$ and $d$ (Goldfeld, Theorem 5).
+- Prove that $h(-d) = \sqrt d\, L(1, \chi)/\pi$ when $\chi$ is the character of an imaginary quadratic field of discriminant $-d$ with $d > 4$ (used without proof in Goldfeld, 1976, Section 1).
 
 ## Depends on
 
@@ -25,7 +25,9 @@ the method used for the effective class number bounds.
 
 ## Proof depends on
 
-- [Goldfeld's dichotomy lemma for L(1, χ)](goldfeld-lemma-9-alternative.md)
+- [Oesterlé's form of Goldfeld's class number criterion](goldfeld-oesterle-class-number-criterion.md)
+- [Goldfeld's dichotomy lemma for L(1, χ)](../../zeta-l-functions/dirichlet-l-functions/zeros-of-dirichlet-l-functions/goldfeld-lemma-9-alternative.md)
+- [Newforms whose $L$-function vanishes to order at least three satisfy Goldfeld's conditions](../../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions.md)
 
 ## Sources
 

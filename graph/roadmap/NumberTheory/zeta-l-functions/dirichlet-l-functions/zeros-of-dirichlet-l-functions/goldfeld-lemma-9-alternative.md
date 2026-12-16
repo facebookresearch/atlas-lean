@@ -6,7 +6,7 @@ $$
 P = \prod_{\substack{p < (\log d)^{8g} \\ \chi(p) \neq -1}} \bigl(1 + p^{-1/2}\bigr)^{-4},
 $$
 
-the product over the [primes](../../primes-primality/prime-number.md) $p < (\log d)^{8g}$ with $\chi(p) \neq -1$. Then either
+the product over the [primes](../../../primes-primality/prime-number.md) $p < (\log d)^{8g}$ with $\chi(p) \neq -1$. Then either
 
 $$
 L(1, \chi) > (\log d)^{g - \mu - 1} d^{-1/2}
@@ -16,7 +16,7 @@ $$
 
 ## Depends on
 
-- [Prime number](../../primes-primality/prime-number.md)
+- [Prime number](../../../primes-primality/prime-number.md)
 
 ## Proof depends on
 

@@ -21,3 +21,4 @@
 - [Zeros of a primitive Dirichlet `L`-function have real part less than one](re-lt-one-of-lfunction-eq-zero.md)
 - [Zeros of a primitive Dirichlet `L`-function off the integer set above lie in the strip `0 < re s < 1`](re-pos-and-re-lt-one-of-lfunction-eq-zer.md)
 - [The Generalized Riemann Hypothesis from its critical-strip form](generalized-riemann-hypothesis-of-strip.md)
+- [Goldfeld's dichotomy lemma for L(1, χ)](goldfeld-lemma-9-alternative.md)
