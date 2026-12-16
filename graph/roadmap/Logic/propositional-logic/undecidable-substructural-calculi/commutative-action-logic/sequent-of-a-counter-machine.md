@@ -37,7 +37,9 @@ None.
 
 ## Remarks
 
-The source writes these products, conjunctions and disjunctions without brackets (Section 3.2, p. 10); the page adds the bracketing above. The source says "We introduce two extra variables, $z_{\mathsf{a}}$ and $z_{\mathsf{b}}$, and encode $\mathrm{jzdec}(p, r, q_0, q_1)$ by the following formula" (p. 10), and then uses $z_{\mathsf{c}}$ in "$N_{\mathsf{c}} = z_{\mathsf{c}} \multimap z_{\mathsf{c}}$" and in $D$; the page takes three variables. The encoding of instructions and configurations "is taken from the work of Lincoln et al. [15], with minor modifications" (p. 3), that is, P. Lincoln, J. Mitchell, A. Scedrov and N. Shankar, "Decision problems for propositional linear logic", *Annals of Pure and Applied Logic* 56(1–3):239–311, 1992.
+The source writes these products, conjunctions and disjunctions without brackets (Section 3.2, p. 10); the page adds the bracketing above. The source announces two extra variables, $z_{\mathsf{a}}$ and $z_{\mathsf{b}}$, for the formula of $\mathrm{jzdec}(p, r, q_0, q_1)$ (p. 10), and then also uses $z_{\mathsf{c}}$, in $N_{\mathsf{c}} = z_{\mathsf{c}} \multimap z_{\mathsf{c}}$ and in $D$; the page takes three variables.
+
+The source's claims beyond the statement above. The source adapts, with small changes, the encoding of instructions and configurations of Lincoln et al. [15] (p. 3), that is, P. Lincoln, J. Mitchell, A. Scedrov and N. Shankar, *Decision problems for propositional linear logic*, Annals of Pure and Applied Logic 56(1–3):239–311, 1992.
 
 ## Sources
 

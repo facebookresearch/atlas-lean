@@ -4,8 +4,8 @@ A deterministic 3-counter machine has registers $\mathsf{a}$, $\mathsf{b}$, $\ma
 
 A *3-counter machine* $\mathcal{M}$ has three registers $\mathsf{a}$, $\mathsf{b}$ and $\mathsf{c}$, whose values are natural numbers, a finite set $Q$ of states, a state $q_S \in Q$, and a finite set of instructions of the two forms below, where $r \in \{\mathsf{a}, \mathsf{b}, \mathsf{c}\}$ and $p, q, q_0, q_1 \in Q$:
 
-- $\mathrm{inc}(p, r, q)$: in state $p$, increase register $r$ by $1$ and move to state $q$;
-- $\mathrm{jzdec}(p, r, q_0, q_1)$: in state $p$, if register $r$ holds $0$, move to state $q_0$; otherwise decrease $r$ by $1$ and move to state $q_1$.
+- $\mathrm{inc}(p, r, q)$: from state $p$, add $1$ to register $r$ and go to state $q$;
+- $\mathrm{jzdec}(p, r, q_0, q_1)$: from state $p$, go to state $q_0$ if register $r$ is $0$, and otherwise subtract $1$ from $r$ and go to state $q_1$.
 
 $\mathcal{M}$ is *deterministic* when for each state $p$ at most one instruction has $p$ as its first parameter and exactly one state, the *final state* $q_F$, has none.
 
@@ -23,7 +23,7 @@ None.
 
 ## Remarks
 
-"In what follows, we consider only deterministic counter machines, that is, for each state $p$ there exists no more than one instruction with this $p$ as the first parameter. Moreover, there is a unique state for which there is no such instruction, and this state is called the final one and denoted by $q_F$. The machine halts once it reaches $q_F$." (Section 3.1, p. 8). The source calls these machines Minsky machines, after M. L. Minsky, "Recursive unsolvability of Post's problem of 'Tag' and other topics in theory of Turing machines", *Annals of Mathematics* 74(3):437–455, 1961.
+The source's claims beyond the statement above. The source calls these machines Minsky machines (Section 3.1, p. 8), after M. L. Minsky, *Recursive unsolvability of Post's problem of 'Tag' and other topics in theory of Turing machines*, Annals of Mathematics 74(3):437–455, 1961.
 
 ## Sources
 

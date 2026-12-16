@@ -14,7 +14,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. "First we eliminate one cut on the bottom of a derivation, that is, show that if $\Pi \vdash A$ and $\Gamma, A \vdash C$ are cut-free derivable, then so is $\Gamma, \Pi \vdash C$. This is established by triple induction on the following parameters: (1) complexity of $A$; (2) depth of $\Pi \vdash A$; (3) depth of $\Gamma, A \vdash C$. See [18, Theorem 3.1] for details." (proof of Theorem 2, p. 5), where [18] is E. Palka, "An infinitary sequent system for the equational theory of *-continuous action lattices", *Fundamenta Informaticae* 78(2):295–309, 2007; the depth of a derivable sequent is the least ordinal $\alpha$ with the sequent in $S_\alpha$, the sets of sequents derivable by transfinite iteration of the rules (p. 5).
+The source's claims beyond the statement above. The proof of Theorem 2 first removes a single cut at the root of a derivation: cut-free derivations of $\Pi \vdash A$ and of $\Gamma, A \vdash C$ give one of $\Gamma, \Pi \vdash C$, by an induction on three parameters, namely the complexity of $A$ and the depths of the two premises, for whose details the source refers to [18, Theorem 3.1] (p. 5), where [18] is E. Palka, *An infinitary sequent system for the equational theory of ∗-continuous action lattices*, Fundamenta Informaticae 78(2):295–309, 2007; the depth of a derivable sequent is the least ordinal $\alpha$ with the sequent in $S_\alpha$, the sets of sequents derivable by transfinite iteration of the rules (p. 5).
 
 ## Sources
 

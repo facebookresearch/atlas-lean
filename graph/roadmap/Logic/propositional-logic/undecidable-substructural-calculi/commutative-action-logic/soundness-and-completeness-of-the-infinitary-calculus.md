@@ -18,7 +18,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. "The “only if” part (soundness) is proved by (transfinite) induction on the structure of derivation. For the “if” part (completeness), we use the standard Lindenbaum – Tarski canonical model construction." (proof of Theorem 1, p. 5).
+The source's claims beyond the statement above. The source proves soundness by transfinite induction on derivations and completeness by the usual Lindenbaum–Tarski construction of a canonical model (proof of Theorem 1, p. 5).
 
 ## Sources
 

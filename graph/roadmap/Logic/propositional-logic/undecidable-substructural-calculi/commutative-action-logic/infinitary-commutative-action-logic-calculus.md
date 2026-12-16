@@ -50,7 +50,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. By commutativity, the formula built with the mirrored residual from $B$ and $A$ "is always equivalent to $A \multimap B$, so we have only one residual here" (Section 2.1, p. 4), and the calculus is "a commutative version of Palka's system for $\mathbf{ACT}_\omega$" (p. 3).
+The source's claims beyond the statement above. Since the product is commutative, the formula built with the mirrored residual from $B$ and $A$ is equivalent to $A \multimap B$, which is why the calculus has a single residual (Section 2.1, p. 4); and the calculus is the commutative counterpart of Palka's calculus for $\mathbf{ACT}_\omega$ (p. 3).
 
 ## Sources
 

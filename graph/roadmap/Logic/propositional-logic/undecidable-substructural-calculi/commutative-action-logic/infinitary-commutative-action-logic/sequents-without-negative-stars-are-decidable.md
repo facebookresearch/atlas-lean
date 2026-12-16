@@ -19,7 +19,9 @@ The page assumes the coding of sequents, a bijection with $\mathbb{N}$ computabl
 
 ## Remarks
 
-"Each $n$-th approximation, in its turn, is a sequent without negative occurrences of $^*$, that is, its derivation in $\mathbf{CommACT}_\omega$ is always finite (does not use $*L$). For such sequents, the derivability problem is decidable by exhausting proof search, since all rules, except $*L$, reduce the complexity of the sequent (when looking upwards)." (proof of Theorem 5, p. 8). The source defines neither the polarity of occurrences nor a coding of sequents; the page adds both, and its polarity is the one that the maps $N_n$ and $P_n$ of [approximations of a sequent](approximations-of-a-sequent.md) follow.
+The source defines neither the polarity of occurrences nor a coding of sequents; the page adds both, and its polarity is the one that the maps $N_n$ and $P_n$ of [approximations of a sequent](approximations-of-a-sequent.md) follow.
+
+The source's claims beyond the statement above. In the proof of Theorem 5 (p. 8) the source observes that a sequent with no negative occurrence of the star, as every $n$-th approximation is, has only finite derivations in $\mathbf{CommACT}_\omega$, which never use ${*}L$, and that exhaustive proof search decides its derivability, since every rule other than ${*}L$ lowers the complexity of the sequent from conclusion to premises.
 
 ## Sources
 

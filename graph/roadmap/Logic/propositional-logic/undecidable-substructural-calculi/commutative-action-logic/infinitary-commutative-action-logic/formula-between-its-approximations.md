@@ -15,7 +15,7 @@ None.
 
 ## Remarks
 
-"We establish by induction that $A \vdash P_n(A)$ and $N_n(A) \vdash A$ are derivable for any $A$: see [18, Lemma 4.3] for $\mathbf{ACT}_\omega$; commutativity does not alter this part of the proof." (proof of Theorem 4, p. 6), where [18] is E. Palka, "An infinitary sequent system for the equational theory of *-continuous action lattices", *Fundamenta Informaticae* 78(2):295–309, 2007.
+The source's claims beyond the statement above. The source proves the lemma by induction in the proof of Theorem 4 (p. 6), referring to [18, Lemma 4.3] for $\mathbf{ACT}_\omega$ and noting that commutativity leaves this part of the argument unchanged, where [18] is E. Palka, *An infinitary sequent system for the equational theory of ∗-continuous action lattices*, Fundamenta Informaticae 78(2):295–309, 2007.
 
 ## Sources
 

@@ -15,7 +15,7 @@ None.
 
 ## Remarks
 
-In the proof of Theorem 4 (p. 7), with $n = \max\{m, k\}$: "The sequents used in cut are $N_k(C_j) \vdash N_n(C_j)$, for each $C_j$ in $\Pi'$, $(N_k(A))^m \vdash N_n(A)^*$, and $P_n(B) \vdash P_k(B)$, which are derivable (see [18, Lemma 4.4])", where [18] is E. Palka, "An infinitary sequent system for the equational theory of *-continuous action lattices", *Fundamenta Informaticae* 78(2):295–309, 2007. The page states the first and the third of these sequents.
+The source's claims beyond the statement above. In the proof of Theorem 4 (p. 7), with $n = \max\{m, k\}$, the source cuts with the sequents $N_k(C_j) \vdash N_n(C_j)$ for each $C_j$ in $\Pi'$, $(N_k(A))^m \vdash N_n(A)^*$ and $P_n(B) \vdash P_k(B)$, and takes them to be derivable by [18, Lemma 4.4], where [18] is E. Palka, *An infinitary sequent system for the equational theory of ∗-continuous action lattices*, Fundamenta Informaticae 78(2):295–309, 2007. The page states the first and the third of these sequents.
 
 ## Sources
 

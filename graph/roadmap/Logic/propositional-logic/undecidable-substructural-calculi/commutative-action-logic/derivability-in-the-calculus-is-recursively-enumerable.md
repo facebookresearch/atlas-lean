@@ -17,7 +17,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. "For $\mathbf{CommACT}$, there is a trivial $\Sigma_1^0$ upper bound: any logic axiomatized by a calculus with finite proofs is recursively enumerable." (Section 2.2, p. 6). The source fixes no coding of sequents; the page adds the assumption above.
+The source's claims beyond the statement above. The source calls this $\Sigma^0_1$ upper bound trivial, since every logic given by a calculus whose derivations are finite is recursively enumerable (Section 2.2, p. 6). The source fixes no coding of sequents; the page adds the assumption above.
 
 ## Sources
 

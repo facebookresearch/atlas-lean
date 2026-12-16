@@ -34,7 +34,9 @@ None.
 
 ## Remarks
 
-"Informally, we replace each negative occurrence of $A^*$ with $A^{\le n} = \mathbf{1} \vee A \vee A^2 \vee \ldots \vee A^n$." and "(In Palka's notation, $N$ and $P$ are inverted.)" (Section 2.2, p. 6), referring to E. Palka, "An infinitary sequent system for the equational theory of *-continuous action lattices", *Fundamenta Informaticae* 78(2):295–309, 2007. The source writes the powers and the join without brackets; the page adds the bracketing above.
+The source writes the powers and the join without brackets; the page adds the bracketing above.
+
+The source's claims beyond the statement above. The source notes that Palka's notation swaps $N$ and $P$ (Section 2.2, p. 6), referring to E. Palka, *An infinitary sequent system for the equational theory of ∗-continuous action lattices*, Fundamenta Informaticae 78(2):295–309, 2007.
 
 ## Sources
 
