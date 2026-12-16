@@ -27,10 +27,10 @@ namespace SimpleGraph.WheelCritical
 open Matrix Finset MetaMathlibExt
 open scoped Fin.CommRing
 
-/-- **Wheel with the hub distinguished.** `none` is the hub, adjacent to every rim vertex;
-`some i` is rim vertex `i`, and two rim vertices are adjacent exactly when they are adjacent in
-Mathlib's `cycleGraph n` (a single edge for `n = 2`, no edges for `n ≤ 1`). Thus an `n`-wheel
-here has `n+1` vertices, with `n ≥ 3` in the theorem.
+/-- **Wheel with the hub distinguished.** `wheel n` is the wheel with `n` rim vertices: `none` is
+the hub, adjacent to every rim vertex; `some i` is rim vertex `i`, and two rim vertices are adjacent
+exactly when they are adjacent in Mathlib's `cycleGraph n` (a single edge for `n = 2`, no edges for
+`n ≤ 1`). Thus `wheel n` has `n+1` vertices.
 
 Source: Cho, Dochtermann, Inagaki, Oh, Snustad and Zacovic, [*Chip-firing and critical groups of signed graphs*, Definition 4.10, p. 24](https://arxiv.org/pdf/2306.09315v2#page=24). -/
 @[expose] public def wheel (n : ℕ) : SimpleGraph (Option (Fin n)) where
@@ -52,15 +52,18 @@ public instance wheelDecidable (n : ℕ) : DecidableRel (wheel n).Adj
   | some a, some b => inferInstanceAs (Decidable ((cycleGraph n).Adj a b))
   | none, some _ | some _, none => isTrue trivial
 
-/-- **The integral hub-reduced wheel Laplacian.** Delete the hub row and column of
-Mathlib's degree-minus-adjacency matrix, keeping the degrees in the whole wheel.
+/-- **The integral hub-reduced wheel Laplacian.** For the wheel `wheel n` with `n` rim vertices,
+`reduced n` is Mathlib's integer degree-minus-adjacency matrix of `wheel n` with the hub row and
+column deleted, keeping the degrees in the whole wheel.
 
 Source: Cho et al., [§4.3, pp. 24–25](https://arxiv.org/pdf/2306.09315v2#page=24), hub as sink. -/
 @[expose] public def reduced (n : ℕ) : Matrix (Fin n) (Fin n) ℤ :=
     ((wheel n).lapMatrix ℤ).submatrix some some
 
-/-- **Wheel critical group as an integral cokernel.** Integer rim configurations differing
-by an integer combination of actual reduced-Laplacian columns give the same element.
+/-- **Wheel critical group as an integral cokernel.** For the wheel `wheel n` with `n` rim vertices,
+`Critical n` is the quotient of the integer rim configurations `Fin n → ℤ` by the subgroup spanned
+by the columns of `reduced n`: two configurations give the same element when they differ by an
+integer combination of those columns.
 
 Source: Cho et al., [Definition 2.7, p. 9](https://arxiv.org/pdf/2306.09315v2#page=9), for
 the cokernel, and [§4.3, Theorem 4.13, pp. 24–25](https://arxiv.org/pdf/2306.09315v2#page=25),
@@ -110,8 +113,8 @@ public theorem column_eq {n : ℕ} [NeZero n] (hn : 3 ≤ n) (i : Fin n) : (redu
   have diff := separate hn i
   by_cases a : j = i <;> by_cases b : j = i - 1 <;> by_cases c : j = i + 1 <;> simp_all [eq_comm]
 
-/-- **Class of one chip on the rim.** This is the quotient image of the corresponding
-standard coordinate vector, before any change of presentation.
+/-- **Class of one chip on the rim.** `chip i` is the class in `Critical n` of the standard basis
+vector `eᵢ`, one chip on rim vertex `i`.
 
 Source: Cho et al., [§4.3, pp. 24–25](https://arxiv.org/pdf/2306.09315v2#page=25), rim configurations. -/
 public def chip {n : ℕ} (i : Fin n) : Critical n := QuotientAddGroup.mk (unit i)
@@ -187,8 +190,8 @@ private lemma run_back (k : ℕ) (x : Plane) : run k (back k x) = x := by
   | zero => rfl
   | succ k ih => simp only [run, back, AddMonoidHom.comp_apply, ih, step_inverse]
 
-/-- **Wheel closing map on the integer plane.** Subtract the starting pair from the result
-of `2n` applications of the Fibonacci step `(x,y) ↦ (x+y,x)`.
+/-- **Wheel closing map on the integer plane.** `delta n` sends an integer pair `x` to
+`Q^(2n) x − x`, where `Q(x,y) = (x+y, x)` is the Fibonacci step.
 
 Source: transfer calculation for Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public def delta (n : ℕ) : (ℤ × ℤ) →+ (ℤ × ℤ) := run (n + n) - AddMonoidHom.id Plane
@@ -397,9 +400,9 @@ private lemma even_kernel {n : ℕ} (par : Even n) : (delta n).range = ((residue
 -- This is an additive equivalence from the quotient by the integer reduced Laplacian, not only
 -- an order formula.
 /-- **Odd wheels have two equal Lucas factors.** For an odd rim length `n ≥ 3`, an additive
-equivalence between the critical group and a product of two cyclic groups of order `Lₙ`. It
-sends the class of a configuration to its two `coordinates` reduced modulo `Lₙ`
-(`oddEquiv_apply`).
+equivalence between `Critical n` and `ZMod Lₙ × ZMod Lₙ`, where $L_n$ is `lucasNumber n` ($L_0=2$,
+$L_1=1$). It sends the class of a configuration `x` to the two components of `coordinates x` reduced
+modulo `Lₙ` (`oddEquiv_apply`).
 
 Source: Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25), recalling Biggs, §9. -/
 public noncomputable def oddEquiv {n : ℕ} (hn : 3 ≤ n) (par : Odd n) : Critical n ≃+ ZMod
@@ -409,10 +412,10 @@ public noncomputable def oddEquiv {n : ℕ} (hn : 3 ≤ n) (par : Odd n) : Criti
 
 -- In two rim coordinates the unimodular change `(x,y) ↦ (x,2x−y)` accounts for the second
 -- modulus.
-/-- **Even wheels have Fibonacci factors with ratio five.** For even `n ≥ 3`, an additive
-equivalence between the critical group and `ZMod Fₙ × ZMod (5 Fₙ)`. It sends the class of a
-configuration with `coordinates` `(a,b)` to `a` modulo `Fₙ` and `2a−b` modulo `5Fₙ`
-(`evenEquiv_apply`).
+/-- **Even wheels have Fibonacci factors with ratio five.** For an even number `n ≥ 3` of rim
+vertices, an additive equivalence between `Critical n` and `ZMod Fₙ × ZMod (5 Fₙ)`, where $F_k$ is
+`Nat.fib k` ($F_0=0$, $F_1=1$). It sends the class of a configuration `x` with
+`coordinates x = (a, b)` to `a` modulo `Fₙ` and `2a−b` modulo `5Fₙ` (`evenEquiv_apply`).
 
 Source: Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25), recalling Biggs, §9. -/
 public noncomputable def evenEquiv {n : ℕ} (hn : 3 ≤ n) (par : Even n) : Critical n ≃+ ZMod
@@ -420,8 +423,9 @@ public noncomputable def evenEquiv {n : ℕ} (hn : 3 ≤ n) (par : Even n) : Cri
   (presentation hn).trans ((QuotientAddGroup.quotientAddEquivOfEq (even_kernel par)).trans
     (QuotientAddGroup.quotientKerEquivOfSurjective _ ((onto _ _).comp shear.surjective)))
 
-/-- **Explicit closing matrix.** In the two-generator presentation the first column is
-`(F₂ₙ₊₁−1,F₂ₙ)` and the second is `(F₂ₙ,F₂ₙ₊₁−F₂ₙ−1)`, with the subtraction in `ℤ`.
+/-- **Explicit closing matrix.** The matrix of `delta n` has first column `(F₂ₙ₊₁−1, F₂ₙ)` and
+second column `(F₂ₙ, F₂ₙ₊₁−F₂ₙ−1)`, with the subtraction in `ℤ`, where $F_k$ is `Nat.fib k`
+($F_0=0$, $F_1=1$).
 
 Source: transfer derivation for Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public theorem delta_apply (n : ℕ) (x : ℤ × ℤ) : delta n x = (((Nat.fib (2 * n + 1) :
@@ -429,9 +433,10 @@ public theorem delta_apply (n : ℕ) (x : ℤ × ℤ) : delta n x = (((Nat.fib (
       (2 * n + 1) : ℤ) - Nat.fib (2 * n) - 1) * x.2) := by
   change run (n + n) x - x = _; rw [forward_formula, two_mul]; ext <;> simp <;> ring
 
-/-- **Integral coordinates of an arbitrary configuration.** A chip at rim position `i`
-contributes `(F₂ᵢ₊₁,F₂ᵢ)` in the two-generator presentation. Summing these pairs, weighted
-by the signed chip counts, gives representatives before taking either parity quotient.
+-- These are representatives in the two-generator presentation, before either parity quotient.
+/-- **Integral coordinates of an arbitrary configuration.** `coordinates x` is the sum over rim
+positions `i` of `x i • (F₂ᵢ₊₁, F₂ᵢ)`, where $F_k$ is `Nat.fib k` ($F_0=0$, $F_1=1$): a chip at rim
+position `i` contributes `(F₂ᵢ₊₁, F₂ᵢ)`.
 
 Source: explicit coordinates derived for Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 @[expose] public def coordinates {n : ℕ} (x : Fin n → ℤ) : ℤ × ℤ := ∑ i, x i • ((Nat.fib
@@ -443,9 +448,8 @@ private lemma word_fib (i : ℕ) : word i = ((Nat.fib (2 * i + 1) : ℤ), (Nat.f
 private lemma coordinates_eq {n : ℕ} (x : Fin n → ℤ) : coordinates x = ∑ i, x i • word i.val := by
   simp only [coordinates, word_fib]
 
-/-- **Reading the two-generator presentation on a configuration.** For `n ≥ 3`, the elimination map
-sends the quotient class of an integer configuration to its Fibonacci coordinate pair, modulo the
-closing relations.
+/-- **Reading the two-generator presentation on a configuration.** For `n ≥ 3`, `presentation hn`
+sends the class of an integer configuration `x` to the class of `coordinates x` in `Closing n`.
 
 Source: explicit transfer calculation for Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public theorem presentation_apply {n : ℕ} (hn : 3 ≤ n) (x : Fin n → ℤ) : presentation hn
@@ -455,8 +459,9 @@ public theorem presentation_apply {n : ℕ} (hn : 3 ≤ n) (x : Fin n → ℤ) :
   rw [coordinates_eq, map_sum]; conv_lhs => rw [← expand x]; simp only [map_sum, map_zsmul]
   apply sum_congr rfl; intro i _; rw [map_zsmul]; congr 1; exact out_chip hn i
 
-/-- **The odd invariant factors on a configuration.** For odd `n ≥ 3`, `oddEquiv` sends the
-class of a configuration `x` to both Fibonacci coordinates of `x` reduced modulo `Lₙ`.
+/-- **The odd invariant factors on a configuration.** For odd `n ≥ 3`, `oddEquiv` sends the class of
+a configuration `x` to the two components of `coordinates x` reduced modulo `Lₙ`, where $L_n$ is
+`lucasNumber n` ($L_0=2$, $L_1=1$).
 
 Source: coordinates for the odd case of Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public theorem oddEquiv_apply {n : ℕ} (hn : 3 ≤ n) (par : Odd n) (x : Fin n → ℤ) :
@@ -465,8 +470,9 @@ public theorem oddEquiv_apply {n : ℕ} (hn : 3 ≤ n) (par : Odd n) (x : Fin n 
   unfold oddEquiv; rw [AddEquiv.trans_apply, presentation_apply]; rfl
 
 -- The shear is essential: reducing `b` directly would not necessarily kill a firing vector.
-/-- **The even invariant factors on a configuration.** For even `n ≥ 3`, `evenEquiv` sends the
-class of a configuration with coordinates `(a,b)` to `a` modulo `Fₙ` and `2a−b` modulo `5Fₙ`.
+/-- **The even invariant factors on a configuration.** For even `n ≥ 3`, `evenEquiv` sends the class
+of a configuration `x` with `coordinates x = (a, b)` to `a` modulo `Fₙ` and `2a−b` modulo `5Fₙ`,
+where $F_k$ is `Nat.fib k` ($F_0=0$, $F_1=1$).
 
 Source: coordinates for the even case of Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public theorem evenEquiv_apply {n : ℕ} (hn : 3 ≤ n) (par : Even n) (x : Fin n → ℤ) :
@@ -476,8 +482,9 @@ public theorem evenEquiv_apply {n : ℕ} (hn : 3 ≤ n) (par : Even n) (x : Fin 
 
 /-- **Compare the two wheel residues.** For integer rim configurations `x` and `y`, let
 `(a, b) = coordinates x` and `(c, d) = coordinates y`. For even `n`, `equivalent x y` is whether
-`a ≡ c (mod Fₙ)` and `2a − b ≡ 2c − d (mod 5Fₙ)`; for odd `n`, whether `a ≡ c` and
-`b ≡ d (mod Lₙ)`. This is defined for every `n`.
+`a ≡ c (mod Fₙ)` and `2a − b ≡ 2c − d (mod 5Fₙ)`; for odd `n`, whether `a ≡ c` and `b ≡ d (mod Lₙ)`.
+Here $F_n$ is `Nat.fib n` ($F_0=0$, $F_1=1$) and $L_n$ is `lucasNumber n` ($L_0=2$, $L_1=1$). This
+is defined for every `n`.
 
 Source: decision procedure derived from Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 @[expose] public def equivalent {n : ℕ} (x y : Fin n → ℤ) : Bool :=
@@ -486,9 +493,9 @@ Source: decision procedure derived from Cho et al., [Theorem 4.13, p. 25](https:
   if Even n then decide (evenPair (coordinates x) = evenPair (coordinates y))
   else decide (oddPair (coordinates x) = oddPair (coordinates y))
 
-/-- **Exact decision criterion for integer chip firing.** For `n ≥ 3` rim vertices the test
-accepts precisely when the difference is the reduced Laplacian times an integer firing
-vector. This concerns integer linear equivalence, not a legal sequence of topplings.
+-- This concerns integer linear equivalence, not a legal sequence of topplings.
+/-- **Exact decision criterion for integer chip firing.** For `n ≥ 3` rim vertices, `equivalent x y`
+is true exactly when `x − y` is `reduced n` times an integer firing vector.
 
 Source: consequence of the isomorphisms for Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public theorem equivalent_iff {n : ℕ} (hn : 3 ≤ n) (x y : Fin n → ℤ) :
@@ -509,8 +516,9 @@ private lemma lucas_pos (n : ℕ) : 0 < lucasNumber n := by
     have := Nat.fib_pos.mpr (by omega : 0 < n + 2); omega
 
 -- This follows from the group equivalences rather than replacing them with determinant counts.
-/-- **Order of the wheel critical group.** For `n ≥ 3` rim vertices the group has `Lₙ²`
-elements if `n` is odd and `5 Fₙ²` if `n` is even.
+/-- **Order of the wheel critical group.** For `n ≥ 3` rim vertices, `Critical n` has `Lₙ²` elements
+if `n` is odd and `5 Fₙ²` if `n` is even, where $F_n$ is `Nat.fib n` ($F_0=0$, $F_1=1$) and $L_n$ is
+`lucasNumber n` ($L_0=2$, $L_1=1$).
 
 Source: order consequence of Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public theorem cardinality {n : ℕ} (hn : 3 ≤ n) : Nat.card (Critical n) = if Even n then 5 *
