@@ -26,6 +26,7 @@ namespace WantedExt.Physics
 acceleration `aT`, and interceptor acceleration command `u`, in integral form:
 `y(t) = y₀ + v₀ (t - t₀) + (1 / 2) aT (t - t₀)² - ∫_{[t₀, t]} (t - τ) u(τ) dτ`.
 For `t ≥ t₀` this is the integral form of `y'' = aT - u` with `y(t₀) = y₀` and `y'(t₀) = v₀`. -/
+@[expose]
 public noncomputable def interceptDisplacement (t₀ y₀ v₀ aT : ℝ) (u : ℝ → ℝ) (t : ℝ) : ℝ :=
   y₀ + v₀ * (t - t₀) + 1 / 2 * aT * (t - t₀) ^ 2 -
     ∫ τ in Icc t₀ t, (t - τ) * u τ
@@ -34,10 +35,12 @@ public noncomputable def interceptDisplacement (t₀ y₀ v₀ aT : ℝ) (u : �
 at time `t₀`, constant target acceleration `aT`, and interceptor acceleration command `u`:
 `v(t) = v₀ + aT (t - t₀) - ∫_{[t₀, t]} u(τ) dτ`.
 For `t ≥ t₀` this is the integral form of `v' = aT - u` with `v(t₀) = v₀`. -/
+@[expose]
 public noncomputable def interceptVelocity (t₀ v₀ aT : ℝ) (u : ℝ → ℝ) (t : ℝ) : ℝ :=
   v₀ + aT * (t - t₀) - ∫ τ in Icc t₀ t, u τ
 
 /-- The miss if the interceptor applies no further acceleration from time `t`. -/
+@[expose]
 public noncomputable def interceptZeroEffortMiss (t₀ tf y₀ v₀ aT : ℝ)
     (u : ℝ → ℝ) (t : ℝ) : ℝ :=
   interceptDisplacement t₀ y₀ v₀ aT u t +
@@ -45,11 +48,13 @@ public noncomputable def interceptZeroEffortMiss (t₀ tf y₀ v₀ aT : ℝ)
 
 /-- Acceleration effort with terminal weight `1 / (tf - t) ^ (N - 3)` over the interval
 `[t₀, tf]`: `(1 / 2) ∫_{[t₀, tf]} u(t)² / (tf - t) ^ (N - 3) dt`. -/
+@[expose]
 public noncomputable def interceptEffort (t₀ tf N : ℝ) (u : ℝ → ℝ) : ℝ :=
   1 / 2 * ∫ t in Icc t₀ tf, u t ^ 2 / (tf - t) ^ (N - 3)
 
 /-- Measurable commands of finite weighted effort, with integrable terminal miss
 and locally integrable acceleration before interception. -/
+@[expose]
 public def InterceptAdmissible (t₀ tf N : ℝ) (u : ℝ → ℝ) : Prop :=
   AEStronglyMeasurable u (volume.restrict (Icc t₀ tf)) ∧
     IntegrableOn (fun t => u t ^ 2 / (tf - t) ^ (N - 3)) (Icc t₀ tf) ∧

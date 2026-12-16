@@ -57,6 +57,27 @@ Shiryaev's formulation: a geometric prior on the change point, the false-alarm p
 - [Count Cusum](count-cusum.md)
 - [Ewma](ewma.md)
 
+## An always-valid paired A/B test
+
+- [Paired-contrast confidence sequence](paired-contrast-conf-seq.md)
+- [The paired-contrast confidence sequence is an interval](paired-contrast-conf-seq-eq-icc.md)
+- [The paired-contrast confidence sequence misses the mean contrast with probability at most $\alpha$](measure-real-exists-not-mem-paired-contr.md)
+- [Anytime-valid coverage of the paired-contrast confidence sequence](paired-contrast-conf-seq-coverage.md)
+- [Paired-contrast coverage at an arbitrary random time](paired-contrast-conf-seq-coverage-at.md)
+- [Type-I error of the always-valid paired A/B test](paired-abtest-type-i.md)
+- [Type-I error of the always-valid paired A/B test at an arbitrary random time](paired-abtest-type-i-at.md)
+- [One-sided always-valid paired A/B test](paired-abtest-one-sided-type-i.md)
+- [Bounded paired contrasts are conditionally sub-Gaussian with variance proxy $1$](has-cond-subgaussian-mgf-paired-contrast.md)
+- [Two-sided paired-contrast e-process](paired-contrast-eprocess.md)
+- [The paired-contrast e-process is a test supermartingale under the null](is-test-supermartingale-paired-contrast.md)
+- [Always-valid p-value for the paired A/B test](paired-abtest-is-valid-pvalue-at.md)
+
+## Repeated significance tests on accumulating data
+
+- [Ratios $u_n / \sqrt{n}$ under a unit iterated-logarithm limsup](frequently-lt-div-sqrt-of-limsup-div-sqr.md)
+- [Normalized sums of i.i.d. variables exceed every level infinitely often](ae-forall-frequently-lt-sum-div-sqrt.md)
+- [A repeated one-sided significance test rejects with probability one](measure-exists-lt-sum-div-sqrt-eq-one.md)
+
 ## Related topics
 
 - [Optimal stopping and the Snell envelope](../../martingales/optimal-stopping-and-the-snell-envelope/README.md): the general theory to which the Bayesian formulations of sequential testing and change detection reduce.

@@ -20,4 +20,4 @@ The proof combines Cauchy's theorem on the Jordan domain $D$ with the residue of
 
 ## Sources
 
-- K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021 (electronic edition v3.0i, <http://fbsbook.org>), Section 10.2, Theorem 10.3 (principle of variation of the argument: for a closed bounded region $D$ with boundary $\Gamma$ and $f$ analytic in $D$ and on $\Gamma$ except at finitely many poles and zeros, the winding number is $\frac{1}{2\pi}\Delta\arg_\Gamma f = \frac{1}{2\pi i}\oint_\Gamma f'/f = Z - P$, p. 10-11).
+- K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021 (electronic edition v3.0i, <https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_03Oct18.pdf>), Section 10.2, Theorem 10.3 (principle of variation of the argument: for a closed bounded region $D$ with boundary $\Gamma$ and $f$ analytic in $D$ and on $\Gamma$ except at finitely many poles and zeros, the winding number is $\frac{1}{2\pi}\Delta\arg_\Gamma f = \frac{1}{2\pi i}\oint_\Gamma f'/f = Z - P$, p. 10-12).
