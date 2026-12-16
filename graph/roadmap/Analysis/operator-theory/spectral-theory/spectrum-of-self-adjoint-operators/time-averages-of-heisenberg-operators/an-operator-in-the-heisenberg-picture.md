@@ -8,6 +8,7 @@ For $\psi\in D(A)$ the expression is defined because $U(t)D(A)=D(A)$ (Theorem 5.
 
 ## Depends on
 
+- [The unitary exponential of a self-adjoint operator](../../partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
