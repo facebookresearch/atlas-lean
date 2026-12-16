@@ -59,4 +59,4 @@ $\mathbb{P}^N(K)$.
   <https://doi.org/10.24033/bsmf.2623>: §4.1, pp. 34–35 (the height $h_{\overline{\mathcal{L}}}$, the
   subscheme $\mathcal{B}_{\mathcal{F}}$, equations (5) and (6), the height $h_{\overline{\mathcal{F}}}$
   and the map $i_K$); §2.1, p. 25 (the convention $\mathbb{P}(E) = \operatorname{Proj}
-  \operatorname{Sym}(\check E)$); the numbering agrees with arXiv:0907.1458v2.
+  \operatorname{Sym}(\check E)$); the numbering agrees with arXiv:0907.1458v2. (not read; unverified)

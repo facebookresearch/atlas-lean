@@ -6,7 +6,7 @@ $$
 \int_C z^i\,dz=\frac{1+e^{-\pi}}{2}(1-i).
 $$
 
-A piecewise smooth contour is a continuous parametrized path on a compact interval with a finite subdivision into smooth pieces. Its integral is the sum of the integrals $\int_a^b g(\gamma(t))\gamma\prime(t)\,dt$ over those pieces, here with $g(z)=z^i$.
+A piecewise smooth contour is a continuous parametrized path on a compact interval with a finite subdivision into smooth pieces. Its integral is the sum of the integrals $\int_a^b g(\gamma(t))\gamma'(t)\,dt$ over those pieces, here with $g(z)=z^i$.
 
 ## Depends on
 
@@ -23,7 +23,7 @@ A piecewise smooth contour is a continuous parametrized path on a compact interv
 
 ## Expansion
 
-Attach the power-primitive identity for the rotated logarithm, $F(z)=\exp((1+i)L(z))/(1+i)$ with $F\prime(z)=\exp(iL(z))$, used in chapter 4, “Integrals of Functions with Branch Cuts,” Example 2.
+Attach the power-primitive identity for the rotated logarithm, $F(z)=\exp((1+i)L(z))/(1+i)$ with $F'(z)=\exp(iL(z))$, used in chapter 4, “Integrals of Functions with Branch Cuts,” Example 2.
 
 ## Sources
 

@@ -1,4 +1,4 @@
-# Paksok–Saikia congruences for $(3, 6)$-overpartition pairs (Theorem 6)
+# Paksok–Saikia congruences for $[3, 6]$-overpartition pairs (Theorem 6)
 
 Let
 $\mathrm{bped}_{j,k}(n)$ be the number of $[j, k]$-overpartition pairs of $n$ with even parts
