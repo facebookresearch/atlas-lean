@@ -37,14 +37,12 @@ Atkin–Lehner involution `w_Q` (the Fricke involution `w_N` for `Q = N`); in we
 ## References
 
 * C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
-  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, p. 112, `f ∣ W_Q = ±f` for the
-  normalized weight-two newform `f` on `Γ₀(N)` of p. 110 and every `Q ∣ N` with
-  `gcd(Q, N/Q) = 1`; p. 114, the matrix of `W_Q`, of determinant `Q`.
-* M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Theorem 3.6 (multiplicity one, the step from
-  equal Hecke eigenvalues to a multiple of `f`), for `Γ₁(N)`.
+  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124 (§2, p. 112; p. 110; p. 114) (not read;
+  unverified).
+* M. Corato Zanarella, *Atkin-Lehner Theory* (2018) (Theorem 3.6) (not read; unverified).
 * H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
-  Mathematics 101, American Mathematical Society, 2004; author's version, (2.12) and (2.13),
-  pp. 17–18: the case `Q = N`, `w_N(f) = εf` with `ε = ±1`.
+  Mathematics 101, American Mathematical Society, 2004; author's version ((2.12) and (2.13),
+  pp. 17–18) (not read; unverified).
 -/
 
 @[expose] public section
@@ -66,17 +64,13 @@ for every `W` there is `ε = ±1` with `alSlash W 2 ⇑f = ε • ⇑f`; if `Q =
 `CuspForm.IsGamma0Newform.fricke_eigenvalue`.
 
 Source: C. Delaunay, *Critical and ramification points of the modular parametrization of an
-elliptic curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124, §2, p. 112, for `f ∣ W_Q = ±f`
-for every `Q ∣ N` with `gcd(Q, N/Q) = 1`, there for the newform `f` of weight two on `Γ₀(N)`
-attached to an elliptic curve over `ℚ` of conductor `N` (p. 110), and p. 114, for the matrix
-`!![Q x, y; N z, Q w]` of `W_Q`, of determinant `Q`.
+elliptic curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124 (§2, p. 112; p. 110; p. 114) (not
+read; unverified).
 
 Source: H. Darmon, *Rational points on modular
 elliptic curves*, CBMS Regional Conference Series in Mathematics 101, AMS, 2004, author's
-version, (2.12) and (2.13), pp. 17–18, for the case `Q = N` and every newform of level `N`
-(`w_N(f) = εf` with `ε = ±1`). Beyond these cases (for `Q ≠ N`, a newform not attached to an
-elliptic curve; for every `Q`, a form asked to be an eigenvector of the `T_ℓ`, `ℓ ∤ N`, only) the
-statement is derived here. No source cited here states this step. -/
+version ((2.12) and (2.13), pp. 17–18) (not read; unverified). The statement is derived here. No
+source cited here states this step. -/
 theorem IsGamma0Newform.atkinLehner_eigenvalue [NeZero N] {f : CuspForm (Gamma0 N) 2}
     (hf : IsGamma0Newform f) {Q : ℕ} (W : AtkinLehnerDatum N Q) :
     ∃ ε : ℂ, (ε = 1 ∨ ε = -1) ∧ alSlash W 2 ⇑f = ε • ⇑f ∧ (Q = N → fricke N 2 f = ε • f) := by
