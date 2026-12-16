@@ -29,7 +29,7 @@ $(4) \implies (3)$: By the Cartier–Fell–Meyer–Strassen dilation theorem, $
 - [Blackwell informativeness preorder](blackwell-informativeness-preorder.md)
 - [Markov kernel randomization and abstract Le Cam transition](../statistical-experiments-and-decision-risk/markov-kernel-randomization-and-transition.md)
 - [Standard experiment and likelihood-ratio law](standard-experiment-and-likelihood-ratio-law.md)
-- [Markov dilation and concave-functional ordering on the simplex](dilation-and-concave-functional-ordering.md)
+- [Markov dilation and concave-functional ordering on a compact convex set](dilation-and-concave-functional-ordering.md)
 
 ## Proof depends on
 
