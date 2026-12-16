@@ -22,7 +22,8 @@ $$
 
 ## Expansion
 
-Attach the conjugation and interchange identities for the Green kernel in Teschl, §5.4, (5.63)–(5.66), p. 158.
+- Prove that $G_z(x,t)^*=G_{z^*}(x,t)$ for $x,t\in[a,b]$ whenever $W(z)\ne0$ (stated without proof in Teschl, 2012, §5.4, (5.63)–(5.66), p. 158).
+- Prove that $G_z(x,t)=G_z(t,x)$ for $x,t\in[a,b]$ whenever $W(z)\ne0$ (stated without proof in Teschl, 2012, §5.4, (5.66), p. 158).
 
 ## Sources
 
