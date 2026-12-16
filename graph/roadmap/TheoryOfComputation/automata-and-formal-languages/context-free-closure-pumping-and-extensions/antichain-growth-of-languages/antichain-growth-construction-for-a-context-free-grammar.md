@@ -29,14 +29,14 @@ $$
 
 ## Expansion
 
-- Define a quasiantichain: a language any two of whose words are either related by the prefix relation or incomparable in the [lexicographic order](antichain-growth-of-a-language.md) (Mestel, Section 2, Definition 2).
-- Define exponential growth of a language (Mestel, Section 2, Definition 8).
-- Prove that the Kleene star of an [antichain](antichain-growth-of-a-language.md) is a quasiantichain (Mestel, Section 2, Lemma 6).
-- Prove that every quasiantichain with exponential growth contains an antichain with exponential growth (Mestel, Section 2, Lemma 12).
-- Prove that for incomparable words $u,v\in\Sigma^*$, the words $u0$ and $v0$ are incomparable (stated without proof in Mestel, Section 5, proof of Lemma 39).
-- Prove that for incomparable words $u,v\in\Sigma^*$, the language $\{u0,v0\}^*$ has exponential growth (not covered in Mestel, Section 5, proof of Lemma 39).
-- Prove that if a language $L\subseteq\Sigma^*$ is a chain then $L0$ is a prefix-free chain (stated without proof in Mestel, Section 5, proof of Lemma 39).
-- Prove that a context-free grammar generating $(L(G)0)^*$ can be computed from $G$ in polynomial time (stated without proof in Mestel, Section 5, Lemma 39).
+- Define a quasiantichain: a language any two of whose words are either related by the prefix relation or incomparable in the [lexicographic order](antichain-growth-of-a-language.md) (Mestel, 2019, Section 2, Definition 2).
+- Define a language $L$ to have exponential growth if there is $\epsilon>0$ with $\limsup_{n\to\infty}|L_{=n}|/2^{\epsilon n}>0$, where $L_{=n}$ is the set of words of $L$ of length $n$ (Mestel, 2019, Section 2, Definition 8).
+- Prove that the Kleene star of an [antichain](antichain-growth-of-a-language.md) is a quasiantichain (Mestel, 2019, Section 2, Lemma 6).
+- Prove that every quasiantichain with exponential growth contains an antichain with exponential growth (Mestel, 2019, Section 2, Lemma 12).
+- Prove that for incomparable words $u,v\in\Sigma^*$, the words $u0$ and $v0$ are incomparable (stated without proof in Mestel, 2019, Section 5, proof of Lemma 39).
+- Prove that for incomparable words $u,v\in\Sigma^*$, the language $\{u0,v0\}^*$ has exponential growth (not covered in Mestel, 2019, Section 5, proof of Lemma 39).
+- Prove that if a language $L\subseteq\Sigma^*$ is a chain then $L0$ is a prefix-free chain (stated without proof in Mestel, 2019, Section 5, proof of Lemma 39).
+- Prove that a context-free grammar generating $(L(G)0)^*$ can be computed from $G$ in polynomial time (stated without proof in Mestel, 2019, Section 5, Lemma 39).
 
 ## Sources
 
