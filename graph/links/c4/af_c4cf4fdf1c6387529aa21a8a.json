@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/even-and-odd-compositions/composition-odd-minus-even-eq-sum-card-l.md"}], "id": "af_c4cf4fdf1c6387529aa21a8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.compositionOddMinusEven_eq_sum_card_length"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/incidence-algebras-and-the-m-bius-function/mu-eq-sum-chain-count.md"}], "id": "af_f0784467f58d6a41fef485ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.IncidenceAlgebra.PhilipHall.mu_eq_sum_chainCount"}}]}

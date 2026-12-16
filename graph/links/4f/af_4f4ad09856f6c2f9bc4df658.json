@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/unequal-allele-frequencies-in-the-sexes-and-x-li/offspring-apply.md"}], "id": "af_4f4ad09856f6c2f9bc4df658", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.Dioecy.offspring_apply"}}]}

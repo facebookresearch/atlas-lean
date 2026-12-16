@@ -25,7 +25,7 @@ $$ (L_a f)(t)=t\bigl((K_a f)(t)-f(t)\bigr). $$
 
 The process at physical coordinate $x$ is $T_\rho(x)=X_{\rho x}$ and has generator $\rho L_a$. If $\rho=0$ it is constant. This separates a rate per physical length from the accumulated genetic separation $r=\rho x$.
 
-The construction is nonexplosive from every $t>0$. Couple each step so that $Y_{j+1}\le Y_j+Z_j$ with independent $Z_j\sim\mathrm{Exp}(1)$: a downward or self-event needs no increase, and an upward event adds at most its fresh $Z_j$. The [strong law](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md) gives $Y_j\le C(j+1)$ eventually for an almost surely finite $C$. Applied to the independent $E_j$, the same law shows $\sum_j E_j/(j+1)=\infty$: on successive dyadic blocks the sum is bounded below by a quantity tending to $1/2$. Thus the sum of holding distances diverges. All heights stay positive; no uniform distribution on an empty interval or division by a zero height is used.
+The construction is nonexplosive from every $t>0$. Couple each step so that $Y_{j+1}\le Y_j+Z_j$ with independent $Z_j\sim\mathrm{Exp}(1)$: a downward or self-event needs no increase, and an upward event adds at most its fresh $Z_j$. The [strong law](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md) gives $Y_j\le C(j+1)$ eventually for an almost surely finite $C$. Applied to the independent $E_j$, the same law shows $\sum_j E_j/(j+1)=\infty$: on successive dyadic blocks the sum is bounded below by a quantity tending to $1/2$. Thus the sum of holding distances diverges. All heights stay positive; no uniform distribution on an empty interval or division by a zero height is used.
 
 Both event kernels are reversible with respect to $\mu(dt)=t e^{-t}\,dt$, the $\Gamma(2,1)$ probability law. Indeed, for $0<v<t$, the off-diagonal densities satisfy
 
@@ -39,15 +39,19 @@ For SMC′, removing self-events gives visible-change rate $\rho t(1-a(t))$ and 
 
 ## Expansion
 
-Separate the kernel definitions, nonexplosion, event-kernel detailed balance, semigroup reversibility and visible-change law into their own statements in a full treatment. The stationary-law argument above applies to both kernels; no simulation is used in place of SMC′ invariance. These are approximations to recombining genealogies, not a claim that the full ancestral recombination graph is Markovian along the chromosome.
+Separate the SMC candidate-event kernel definition and the explicit kernel representations for both models, including the mass of the SMC′ diagonal atom. State nonexplosion from every positive starting height, detailed balance of both candidate-event kernels, and reversibility and exponential invariance of both continuous-distance semigroups as separate results. The invariance argument must cover SMC′ analytically rather than by simulation. State the SMC′ visible-change rate, conditional transition kernel, and invariant law of the visible-change chain, distinguishing that law from the distribution at the first future event seen from an arbitrary coordinate. These results concern approximations to recombining genealogies and do not assert that the full ancestral recombination graph is Markovian along the chromosome.
 
 ## Proof depends on
 
-- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
 
 ## Related topics
 
 - [States of the two-locus ancestral process](two-locus-state.md)
+
+## Depends on
+
+- [Pairwise SMC′ height kernel at a candidate recombination](smc-prime-transition-densities/pairwise-smc-prime-candidate-kernel.md)
 
 ## Sources
 

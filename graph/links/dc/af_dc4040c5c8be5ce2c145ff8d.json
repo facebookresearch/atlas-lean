@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcategory-trace-models/include-trace.md"}], "id": "af_dc4040c5c8be5ce2c145ff8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCategoryTraceModels.includeTrace"}}]}

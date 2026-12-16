@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/submodule.md"}], "id": "af_5cb91b2dc5849029d6a1f4d5", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Submodule", "module": "Mathlib.Algebra.Module.Submodule.Defs"}}]}

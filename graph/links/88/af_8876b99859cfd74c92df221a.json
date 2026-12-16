@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-cochains/hochschild-coboundary-mem-cyclic-cochain.md"}], "id": "af_8876b99859cfd74c92df221a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.hochschildCoboundary_mem_cyclicCochains"}}]}

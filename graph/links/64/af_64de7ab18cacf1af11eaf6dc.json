@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md"}], "id": "af_64de7ab18cacf1af11eaf6dc", "object": [{"location": {"declaration": "Cslib.MachineLearning.LinearBandit.elliptical_potential_lemma"}}]}

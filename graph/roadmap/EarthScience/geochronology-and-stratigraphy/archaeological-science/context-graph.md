@@ -17,7 +17,7 @@ For a row with younger identifier $v$ and older identifier $u$, the graph contai
 
 Statement prerequisites:
 
-- [Digraphs and acyclicity](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic.md)
+- [Digraphs and acyclicity](../../../GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic.md)
 
 Proof prerequisites:
 

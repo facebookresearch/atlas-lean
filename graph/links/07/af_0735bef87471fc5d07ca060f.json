@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded/biprod-is-zero-outside.md"}], "id": "af_0735bef87471fc5d07ca060f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.biprod_isZero_outside"}}]}

@@ -1,7 +1,7 @@
 # Actin–myosin bistability of lamellipodia
 
 - [Filament-angle bistability of a planar lamellipodium](filament-angle-bistability-of-a-planar-lamellipodium.md)
-- [Symmetric and polarized steady states of two coupled lamellipodia](symmetric-and-polarized-states-of-coupled-lamellipodia.md)
+- [Steady-state force balance and edge speeds of two coupled lamellipodia](symmetric-and-polarized-states-of-coupled-lamellipodia.md)
 - [Angle Domain](angle-domain.md)
 - [Twisting Torque](twisting-torque.md)
 - [Angle Field](angle-field.md)

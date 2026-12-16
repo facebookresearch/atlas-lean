@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/discriminants-of-truncated-logarithmic-polynomia/truncated-log-lcm-ne-zero.md"}], "id": "af_bf38d9911626f2bee3863d4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.truncatedLogLcm_ne_zero"}}]}

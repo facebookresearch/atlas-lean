@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/star-degree-reduction/prescribed-star-reduction.md"}], "id": "af_721455be186b0da967281eaf", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.prescribed_star_reduction"}}]}

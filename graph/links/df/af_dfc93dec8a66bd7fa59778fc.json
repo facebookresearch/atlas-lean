@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/average-internode-distance-species-trees/internode-estimator.md"}], "id": "af_dfc93dec8a66bd7fa59778fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.InternodeDistanceVarianceWanted.internodeEstimator"}}]}

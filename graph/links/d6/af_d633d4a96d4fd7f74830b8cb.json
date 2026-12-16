@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/is-poly-time-reduce3.md"}], "id": "af_d633d4a96d4fd7f74830b8cb", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.isPolyTime_reduce3"}}]}

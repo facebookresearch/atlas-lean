@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/the-ggm-construction-pseudorandom-generators.md"}], "id": "af_9dcec158523e6443d73ccb27", "object": [{"location": {"declaration": "Cslib.Crypto.GGM.prfAdvantage_ggm"}}]}

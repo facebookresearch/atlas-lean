@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/covers-gluing-and-limits/limits-of-schemes/over-affine-open-nhds-diagram.md"}], "id": "af_aac23ebd697ff0516527509f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.overAffineOpenNhdsDiagram"}}]}

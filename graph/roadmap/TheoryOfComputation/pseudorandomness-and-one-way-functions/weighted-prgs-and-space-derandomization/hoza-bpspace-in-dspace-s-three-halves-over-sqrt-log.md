@@ -14,7 +14,7 @@ Because the algorithm halts on every random path, no nonhalting cycle of configu
 
 ## Depends on
 
-- [Deterministic space classes on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/dspace.md)
+- [Deterministic space classes on multi-tape machines](../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dspace.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/solid-angles/wedges/mem-hull-pair-iff.md"}], "id": "af_3a183c2ef839afcf58d7db46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.mem_hull_pair_iff"}}]}

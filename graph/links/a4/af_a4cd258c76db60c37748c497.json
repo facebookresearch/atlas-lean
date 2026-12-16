@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative-matching-iso/relative-matching-map-zero-arrow-iso.md"}], "id": "af_a4cd258c76db60c37748c497", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.relativeMatchingMapZeroArrowIso"}}]}
