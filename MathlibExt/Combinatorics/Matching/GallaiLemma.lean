@@ -125,9 +125,8 @@ private theorem not_three (hm : M.IsMatching) (hn : N.IsMatching)
 /-- **Exchange of exposed vertices.** If one maximum matching misses two distinct vertices
 $x,y$ and another misses $z$, a maximum matching misses $z$ and at least one of $x,y$.
 
-Source: D. B. West, *A short proof of the Berge–Tutte Formula and the Gallai–Edmonds Structure
-Theorem*, [Theorem 5, pp. 3–4](https://dwest.web.illinois.edu/pubs/galledm.pdf#page=3), for the
-maximum-matching structure; the local exchange statement is proved by exchanging components. -/
+Source: A. Sebő, *Color-critical Graphs and Hereditary Hypergraphs*,
+[§1, proof of Gallai's lemma, pp. 1–2](https://arxiv.org/pdf/1910.11302v1#page=1). -/
 theorem exchange_missed_vertices (hm : IsMaximumMatching G M) (hn : IsMaximumMatching G N)
     {x y z : V} (hx : x ∉ M.verts) (hy : y ∉ M.verts) (hxy : x ≠ y) (hz : z ∉ N.verts) :
     ∃ P : G.Subgraph, IsMaximumMatching G P ∧ z ∉ P.verts ∧ (x ∉ P.verts ∨ y ∉ P.verts) := by
