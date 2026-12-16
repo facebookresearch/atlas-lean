@@ -1,6 +1,6 @@
 # The Segre germ at a point of the hypersurface is intrinsic
 
-For a real-analytic hypersurface $M$ and $p\in M$, the local Segre representative $\Sigma_p(U,r)$ contains $p$. Its germ there is independent of the choice of sufficiently small neighborhood and admissible real-analytic defining function: any two such representatives agree after restriction to a neighborhood of $p$. Denote the germ by $\Sigma_p$.
+For a real-analytic hypersurface $M$ and $p\in M$, the local Segre representative $\Sigma_p(U,r)$ contains $p$. Its germ there is independent of the choice of admissible neighborhood and defining function: any two such representatives agree after restriction to a neighborhood of $p$. Denote the germ by $\Sigma_p$.
 
 ## Depends on
 

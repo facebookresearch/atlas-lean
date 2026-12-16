@@ -1,6 +1,6 @@
 # Segre variety from a local complexified defining function
 
-Let $M\subseteq\mathbb C^n$ be a real-analytic hypersurface and fix $p\in M$. Choose a sufficiently small domain $U$ about $p$ and a real-analytic real-valued function $r$ on $U$ with $M\cap U=\{r=0\}$ and $dr\ne0$ along $M\cap U$. Put $U^*=\{\zeta:\bar\zeta\in U\}$. Use a neighborhood where $r$ complexifies to a holomorphic $R(z,\zeta)$ on $U\times U^*$, with $R(z,\bar z)=r(z)$, and where the zero set of $R$ is connected with nonvanishing differential on it.
+Let $M\subseteq\mathbb C^n$ be a real-analytic hypersurface and fix $p\in M$. An admissible pair consists of a domain $U$ containing $p$ and a real-analytic real-valued function $r$ on $U$ with $M\cap U=\{r=0\}$ and $dr\ne0$ along $M\cap U$. Put $U^*=\{\zeta:\bar\zeta\in U\}$. Require that $r$ complexify to a holomorphic $R(z,\zeta)$ on $U\times U^*$, with $R(z,\bar z)=r(z)$, and that the zero set of $R$ be connected with nonvanishing differential on it.
 
 For $q\in U$ the corresponding Segre representative is
 

@@ -1,6 +1,6 @@
 # Local containment of a parametrized analytic disc in a Segre variety
 
-Let $M\subseteq\mathbb C^n$ be a real-analytic hypersurface, let $\phi:\mathbb D\to\mathbb C^n$ be a nonconstant holomorphic map with $\phi(\mathbb D)\subseteq M$, and fix $t_0\in\mathbb D$ with $\phi(t_0)=p$. For a sufficiently small Segre representative $\Sigma_p(U,r)$ there is a neighborhood $B$ of $t_0$ in $\mathbb D$ such that $\phi(B)\subseteq\Sigma_p(U,r)$. This is containment for the parametrized germ at each chosen preimage of $p$.
+Let $M\subseteq\mathbb C^n$ be a real-analytic hypersurface, let $\phi:\mathbb D\to\mathbb C^n$ be a nonconstant holomorphic map with $\phi(\mathbb D)\subseteq M$, and fix $t_0\in\mathbb D$ with $\phi(t_0)=p$. For every admissible pair defining a Segre representative $\Sigma_p(U,r)$ there is a neighborhood $B$ of $t_0$ in $\mathbb D$ such that $\phi(B)\subseteq\Sigma_p(U,r)$. This is containment for the parametrized germ at each chosen preimage of $p$.
 
 ## Depends on
 
