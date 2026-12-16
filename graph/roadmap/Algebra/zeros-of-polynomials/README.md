@@ -19,4 +19,14 @@ Location, counting and multiplicity of the zeros of polynomials: real-rootedness
 - [Descent of a unique common root](mem-range-of-unique-common-root.md)
 - [Number of positive roots of a real quadratic](ncard-set-of-pos-quadratic-eq-zero.md)
 - [Roots of a weighted bivariate polynomial lie near prescribed branches](exists-branch-near-root.md)
-- [Root multiplicities under coefficient maps](root-multiplicities-under-coefficient-maps/README.md)
+
+Changing coefficients may identify distinct roots. The total count of roots with a common image is bounded above by the multiplicity at that image. The distinctions between inequalities, equalities and multiset inclusions are given by these pinned results.
+
+- [The number of roots with the same image is at most its multiplicity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Roots.lean#L947 "Polynomial.count_map_roots")
+- [Filtering roots to the image recovers the original root multiset](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Roots.lean#L996 "Polynomial.filter_roots_map_range_eq_map_roots")
+- [Mapped roots are contained in the target root multiset](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Roots.lean#L967 "Polynomial.map_roots_le")
+- [A coefficient map cannot decrease multiplicity if the image polynomial is nonzero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Roots.lean#L933 "Polynomial.le_rootMultiplicity_map")
+- [An injective coefficient map preserves multiplicity at each original point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Roots.lean#L939 "Polynomial.eq_rootMultiplicity_map")
+- [A full source root count gives equality after mapping coefficients](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Roots.lean#L1025 "Polynomial.roots_map_of_map_ne_zero_of_card_eq_natDegree")
+
+Related polynomial facts: [splitting and root count](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Splits.lean#L379 "Polynomial.splits_iff_card_roots"), [multiplicity under scaling](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/ScaleRoots.lean#L336 "Polynomial.rootMultiplicity_scaleRoots"), [lifting coefficients](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Lifts.lean#L72 "Polynomial.lifts_iff_coeff_lifts").
