@@ -604,7 +604,7 @@ https://doi.org/10.1002/cpa.3160060202; L. C. Evans, *Partial Differential Equat
 https://doi.org/10.1090/gsm/019. -/
 theorem strong_maximum_principle
     {n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))} {T : ℝ}
-    (hT : 0 < T) (hUb : Bornology.IsBounded U) (hU : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hU : IsOpen U)
     (hconnected : IsConnected U)
     {u ut : ℝ → EuclideanSpace ℝ (Fin n) → ℝ}
     {a : ℝ → EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ}
@@ -654,7 +654,6 @@ theorem strong_maximum_principle
     ∀ t ∈ Ioc 0 t₀, ∀ x ∈ U, u t x = u t₀ x₀ := by
   -- The comparison uses only the local spatial regularity, left time derivatives,
   -- coefficient bounds and ellipticity; no bound on the size of U is needed.
-  have _ := hT
   have _ := hUb
   have _ := hDx_cont
   have _ := hDxx_cont
