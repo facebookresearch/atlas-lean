@@ -20,11 +20,7 @@ Steady sliding $V\equiv V_0$, $\theta\equiv D_c/V_0$ is an equilibrium, with ste
 
 3. (Hopf frequency) At $k=k_c$ the linearization has a pair of purely imaginary eigenvalues $\pm i\omega_c$ with
 
-$$\omega_c=\frac{V_0}{D_c}\sqrt{\frac{k_cD_c/\sigma}{\mathcal M+a}},\qquad \omega_c=\frac{V_0}{D_c}\sqrt{\frac{b-a}{a}}\quad\text{when}\quad m=0.$$
-
-In nondimensional form, with $x=V/V_0-1$, $y=V_0\theta/D_c-1$, $\kappa=kD_c/\sigma$ and time measured in units of $D_c/V_0$, the characteristic polynomial of the linearization is $\mathcal Ms^3+(\mathcal M+a)s^2+(\kappa+a-b)s+\kappa$, and the result is its Routh–Hurwitz condition.
-
-A fault patch of size $L$ in an elastic medium of shear modulus $\mu$ has effective stiffness of order $\mu/L$. The criterion therefore implies a minimum nucleation size of order $\mu D_c/(\sigma(b-a))$ for unstable slip.
+    $$\omega_c=\frac{V_0}{D_c}\sqrt{\frac{k_cD_c/\sigma}{\mathcal M+a}},\qquad \omega_c=\frac{V_0}{D_c}\sqrt{\frac{b-a}{a}}\quad\text{when}\quad m=0.$$
 
 ## Depends on
 
@@ -36,6 +32,6 @@ None.
 
 ## Sources
 
-- J. H. Dieterich, Modeling of rock friction 1. Experimental results and constitutive equations, Journal of Geophysical Research (1979), pp. 2161-2168, [DOI:10.1029/jb084ib05p02161](https://doi.org/10.1029/jb084ib05p02161).
-- A. Ruina, Slip instability and state variable friction laws, Journal of Geophysical Research (1983), pp. 10359-10370, [DOI:10.1029/jb088ib12p10359](https://doi.org/10.1029/jb088ib12p10359).
-- J. R. Rice and A. L. Ruina, Stability of steady frictional slipping, Journal of Applied Mechanics (1983), pp. 343-349, [DOI:10.1115/1.3167042](https://doi.org/10.1115/1.3167042).
+- J. H. Dieterich, Modeling of rock friction 1. Experimental results and constitutive equations, *Journal of Geophysical Research* 84(B5) (1979), pp. 2161–2168, [DOI:10.1029/jb084ib05p02161](https://doi.org/10.1029/jb084ib05p02161), for the rate- and state-dependent friction law in the setup (not read; unverified).
+- A. Ruina, Slip instability and state variable friction laws, *Journal of Geophysical Research* 88(B12) (1983), pp. 10359–10370, [DOI:10.1029/jb088ib12p10359](https://doi.org/10.1029/jb088ib12p10359), for the aging and slip laws in the setup and for items 1 and 2 in the quasi-static case $m=0$ (not read; unverified).
+- J. R. Rice and A. L. Ruina, Stability of steady frictional slipping, *Journal of Applied Mechanics* 50 (1983), pp. 343–349, [DOI:10.1115/1.3167042](https://doi.org/10.1115/1.3167042), for items 1 to 3 (not read; unverified).

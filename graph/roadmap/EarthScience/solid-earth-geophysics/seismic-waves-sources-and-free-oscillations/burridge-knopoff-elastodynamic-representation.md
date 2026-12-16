@@ -18,11 +18,11 @@ with traction $T_i(u,n)=c_{ijkl}n_j\partial_lu_k$. Assume $u$ and $f$ are suffic
 
 3. (Equivalent body forces) The same field is radiated in the unfaulted body by the distributed force
 
-$$f_p(\eta,\tau)=-\int_\Sigma[u_i](\xi,\tau)\,c_{ijpq}(\xi)\,\nu_j\,\partial_{\eta_q}\delta(\eta-\xi)\,d\Sigma(\xi),$$
+    $$f_p(\eta,\tau)=-\int_\Sigma[u_i](\xi,\tau)\,c_{ijpq}(\xi)\,\nu_j\,\partial_{\eta_q}\delta(\eta-\xi)\,d\Sigma(\xi),$$
 
-a surface density of force couples with moment density $m_{pq}=[u_i]\nu_jc_{ijpq}$. For an isotropic medium with Lamé parameters $\lambda,\mu$,
+    a surface density of force couples with moment density $m_{pq}=[u_i]\nu_jc_{ijpq}$. For an isotropic medium with Lamé parameters $\lambda,\mu$,
 
-$$m_{pq}=\lambda\,[u_k]\nu_k\,\delta_{pq}+\mu\big([u_p]\nu_q+[u_q]\nu_p\big).$$
+    $$m_{pq}=\lambda\,[u_k]\nu_k\,\delta_{pq}+\mu\big([u_p]\nu_q+[u_q]\nu_p\big).$$
 
 ## Depends on
 
@@ -34,6 +34,5 @@ $$m_{pq}=\lambda\,[u_k]\nu_k\,\delta_{pq}+\mu\big([u_p]\nu_q+[u_q]\nu_p\big).$$
 
 ## Sources
 
-- E. Betti, Teoria della elasticità, Il Nuovo Cimento (1872).
-- R. Burridge and L. Knopoff, Body force equivalents for seismic dislocations, Bulletin of the Seismological Society of America (1964).
-- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).
+- R. Burridge and L. Knopoff, Body force equivalents for seismic dislocations, *Bulletin of the Seismological Society of America* 54(6A) (1964), pp. 1875–1888, [DOI:10.1785/bssa05406a1875](https://doi.org/10.1785/bssa05406a1875), for items 2 and 3 (not read; unverified).
+- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §§2.3–2.5, pp. 24–30, for item 1, and §3.1, pp. 38–42, and §3.3, pp. 49–53, for items 2 and 3 (not read; unverified).

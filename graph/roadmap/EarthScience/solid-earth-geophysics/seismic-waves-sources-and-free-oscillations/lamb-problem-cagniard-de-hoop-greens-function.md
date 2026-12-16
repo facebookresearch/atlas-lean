@@ -16,8 +16,6 @@ Let $\hat f(s)=\int_0^\infty f(t)e^{-st}\,dt$ for $s>0$, and let $z\ge0$ be dept
 
     $$U(x,z,t)=\frac{1}{\pi}\,H\!\left(t-\frac{r}{v}\right)\mathrm{Im}\!\left[F(p(t))\,\frac{dp(t)}{dt}\right].$$
 
-    The proof deforms the Bromwich path onto $p(t)$ and its conjugate and then applies the uniqueness of the Laplace transform.
-
 2. (Lamb's problem) For an impulsive vertical line load on the free surface $z=0$, every component of the displacement and stress is a finite sum of terms of the form in item 1, with $v=\alpha$ or $v=\beta$, plus head-wave terms along the cuts. Each term has the Rayleigh denominator
 
     $$\mathcal R(p)=(\beta^{-2}-2p^2)^2+4p^2\gamma_\alpha(p)\gamma_\beta(p).$$
@@ -36,7 +34,6 @@ Let $\hat f(s)=\int_0^\infty f(t)e^{-st}\,dt$ for $s>0$, and let $z\ge0$ be dept
 
 ## Sources
 
-- H. Lamb, On the propagation of tremors over the surface of an elastic solid, Philosophical Transactions of the Royal Society of London A (1904), pp. 128-130, [DOI:10.1098/rspl.1903.0029](https://doi.org/10.1098/rspl.1903.0029).
-- L. Cagniard, *Réflexion et réfraction des ondes séismiques progressives*, Gauthier-Villars (1939).
-- A. T. de Hoop, A modification of Cagniard's method for solving seismic pulse problems, Applied Scientific Research B (1960), pp. 349-356, [DOI:10.1007/bf02920068](https://doi.org/10.1007/bf02920068).
-- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).
+- H. Lamb, On the propagation of tremors over the surface of an elastic solid, *Philosophical Transactions of the Royal Society of London A* 203 (1904), pp. 1–42, [DOI:10.1098/rsta.1904.0013](https://doi.org/10.1098/rsta.1904.0013), for items 2 and 3 (not read; unverified).
+- A. T. de Hoop, A modification of Cagniard's method for solving seismic pulse problems, *Applied Scientific Research B* 8 (1960), pp. 349–356, [DOI:10.1007/bf02920068](https://doi.org/10.1007/bf02920068), for item 1 (not read; unverified).
+- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §6.4, pp. 218–235, for items 1 to 3, and §6.3, pp. 209–218, for the Rayleigh pole in item 3 (not read; unverified).

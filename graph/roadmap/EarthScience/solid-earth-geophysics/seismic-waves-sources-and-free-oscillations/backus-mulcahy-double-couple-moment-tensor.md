@@ -22,9 +22,9 @@ Let an elastic body with density $\rho$ and elastic tensor $c_{ijkl}$, with the 
 
 3. (Double couple) Let the medium be isotropic with shear modulus $\mu$ near a plane fault patch $\Sigma$ of area $A$, unit normal $\nu$ and tangential slip $[u]=D(\xi)\,s$, where $s\perp\nu$ is a fixed unit vector and $D\ge0$. Then $\Gamma_{pq}=\mu D(s_p\nu_q+s_q\nu_p)\,\delta_\Sigma$, and
 
-$$M=M_0\,(s\,\nu^{\mathsf T}+\nu\,s^{\mathsf T}),\qquad M_0=\mu\int_\Sigma D\,d\Sigma=\mu\bar DA.$$
+    $$M=M_0\,(s\,\nu^{\mathsf T}+\nu\,s^{\mathsf T}),\qquad M_0=\mu\int_\Sigma D\,d\Sigma=\mu\bar DA.$$
 
-$M$ is trace-free with eigenvalues $M_0,0,-M_0$ and eigenvectors $(s+\nu)/\sqrt2$ (tension axis), $s\times\nu$ (null axis) and $(\nu-s)/\sqrt2$ (pressure axis). It is unchanged under exchanging $s$ and $\nu$, so the moment tensor determines the fault plane only up to its auxiliary plane.
+    $M$ is trace-free with eigenvalues $M_0,0,-M_0$ and eigenvectors $(s+\nu)/\sqrt2$ (tension axis), $s\times\nu$ (null axis) and $(\nu-s)/\sqrt2$ (pressure axis). It is unchanged under exchanging $s$ and $\nu$, so the moment tensor determines the fault plane only up to its auxiliary plane.
 
 ## Depends on
 
@@ -37,6 +37,6 @@ $M$ is trace-free with eigenvalues $M_0,0,-M_0$ and eigenvectors $(s+\nu)/\sqrt2
 
 ## Sources
 
-- G. Backus and M. Mulcahy, Moment tensors and other phenomenological descriptions of seismic sources I. Continuous displacements, Geophysical Journal of the Royal Astronomical Society (1976), pp. 341-361, [DOI:10.1111/j.1365-246x.1976.tb04162.x](https://doi.org/10.1111/j.1365-246x.1976.tb04162.x).
-- G. Backus and M. Mulcahy, Moment tensors and other phenomenological descriptions of seismic sources II. Discontinuous displacements, Geophysical Journal of the Royal Astronomical Society (1976).
-- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).
+- G. Backus and M. Mulcahy, Moment tensors and other phenomenological descriptions of seismic sources I. Continuous displacements, *Geophysical Journal of the Royal Astronomical Society* 46 (1976), pp. 341–361, [DOI:10.1111/j.1365-246x.1976.tb04162.x](https://doi.org/10.1111/j.1365-246x.1976.tb04162.x), for items 1 and 2 (not read; unverified).
+- G. Backus and M. Mulcahy, Moment tensors and other phenomenological descriptions of seismic sources II. Discontinuous displacements, *Geophysical Journal of the Royal Astronomical Society* 47 (1976), pp. 301–329, [DOI:10.1111/j.1365-246x.1976.tb01275.x](https://doi.org/10.1111/j.1365-246x.1976.tb01275.x), for item 3 (not read; unverified).
+- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §3.3, pp. 49–53, and Box 3.3, p. 54, for items 2 and 3, and §4.5, pp. 101–113, for the principal axes in item 3 (not read; unverified).

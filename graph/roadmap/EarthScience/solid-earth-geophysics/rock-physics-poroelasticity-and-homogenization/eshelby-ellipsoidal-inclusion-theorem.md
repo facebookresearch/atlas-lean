@@ -18,9 +18,9 @@ and let $\varepsilon^c=\frac12(\nabla u+\nabla u^{\mathsf T})$ be the constraine
 
 3. (Inhomogeneity) If instead $\Omega$ is filled with a different isotropic material of stiffness $C^*$ and the solid is loaded by a uniform remote strain $\varepsilon^\infty$, then the strain inside $\Omega$ is uniform and equals
 
-$$\varepsilon=\big[I+S\,C^{-1}(C^*-C)\big]^{-1}\varepsilon^\infty,$$
+    $$\varepsilon=\big[I+S\,C^{-1}(C^*-C)\big]^{-1}\varepsilon^\infty,$$
 
-whenever the bracketed fourth-order tensor is invertible on symmetric matrices. This is the basis of inclusion-based effective-medium models of cracked and porous rocks.
+    whenever the bracketed fourth-order tensor is invertible on symmetric matrices.
 
 ## Depends on
 
@@ -32,5 +32,5 @@ whenever the bracketed fourth-order tensor is invertible on symmetric matrices. 
 
 ## Sources
 
-- J. D. Eshelby, The determination of the elastic field of an ellipsoidal inclusion, and related problems, Proceedings of the Royal Society of London A (1957), pp. 376-396, [DOI:10.1098/rspa.1957.0133](https://doi.org/10.1098/rspa.1957.0133).
-- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, Cambridge University Press, [DOI:10.1017/9781108333016](https://doi.org/10.1017/9781108333016).
+- J. D. Eshelby, The determination of the elastic field of an ellipsoidal inclusion, and related problems, *Proceedings of the Royal Society of London A* 241 (1957), pp. 376–396, [DOI:10.1098/rspa.1957.0133](https://doi.org/10.1098/rspa.1957.0133), for items 1 to 3 (not read; unverified).
+- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University Press (2009), [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753), §2.9, pp. 56–68, for items 1 and 2 (not read; unverified).

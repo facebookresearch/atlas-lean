@@ -22,9 +22,9 @@ in the distributional sense, with $E$ bounded on $[0,L)$, $E(L)=0$ if $L<\infty$
 
 5. (Best fit lies in $D^+$) For standard errors $s_j>0$, the misfit
 
-$$\chi^2=\sum_{j=1}^{M}\frac{|c(\omega_j)-c_j|^2}{s_j^2}$$
+    $$\chi^2=\sum_{j=1}^{M}\frac{|c(\omega_j)-c_j|^2}{s_j^2}$$
 
-attains its infimum over all admissible profiles. The minimizing response vector $(c(\omega_1),\dots,c(\omega_M))$ is unique, and it is realized by a $D^+$ profile with at most $2M$ sheets.
+    attains its infimum over all admissible profiles. The minimizing response vector $(c(\omega_1),\dots,c(\omega_M))$ is unique, and it is realized by a $D^+$ profile with at most $2M$ sheets.
 
 ## Depends on
 
@@ -36,6 +36,7 @@ None.
 
 ## Sources
 
-- P. Weidelt, The inverse problem of geomagnetic induction, Zeitschrift für Geophysik (1972), pp. 379-379, [DOI:10.1093/gji/35.1.379](https://doi.org/10.1093/gji/35.1.379).
-- R. L. Parker, The inverse problem of electromagnetic induction: existence and construction of solutions based on incomplete data, Journal of Geophysical Research (1980), pp. 4421-4428, [DOI:10.1029/jb085ib08p04421](https://doi.org/10.1029/jb085ib08p04421).
-- R. L. Parker, *Geophysical Inverse Theory*, Princeton University Press (1994), [DOI:10.1515/9780691206837](https://doi.org/10.1515/9780691206837).
+- P. Weidelt, The inverse problem of geomagnetic induction, *Zeitschrift für Geophysik* 38 (1972), pp. 257–289, for items 1 and 2 (not read; unverified).
+- R. L. Parker, The inverse problem of electromagnetic induction: existence and construction of solutions based on incomplete data, *Journal of Geophysical Research* 85(B8) (1980), pp. 4421–4428, [DOI:10.1029/jb085ib08p04421](https://doi.org/10.1029/jb085ib08p04421), for item 3 and for the bounds of at most $2M$ sheets in items 4 and 5 (not read; unverified).
+- R. L. Parker and K. A. Whaler, Numerical methods for establishing solutions to the inverse problem of electromagnetic induction, *Journal of Geophysical Research* 86(B10) (1981), pp. 9574–9584, [DOI:10.1029/jb086ib10p09574](https://doi.org/10.1029/jb086ib10p09574), for item 5 (not read; unverified).
+- R. L. Parker, *Geophysical Inverse Theory*, Princeton University Press (1994), [DOI:10.1515/9780691206837](https://doi.org/10.1515/9780691206837), Chapter 5, §5.06, pp. 333–344, for items 1 to 3, and §5.08, pp. 351–367, for items 4 and 5 (not read; unverified).

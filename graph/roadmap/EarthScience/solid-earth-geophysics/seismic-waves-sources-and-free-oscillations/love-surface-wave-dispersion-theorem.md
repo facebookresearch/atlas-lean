@@ -18,9 +18,9 @@ with $u_x=u_z=0$, that solves $\rho\,\partial_t^2u_y=\partial_x(\mu\,\partial_xu
 
 3. (Mode count) Let $\beta_1<\beta_2$ and $\eta_{\max}=\sqrt{\beta_1^{-2}-\beta_2^{-2}}$. For each $\omega>0$ the dispersion relation has exactly
 
-$$N(\omega)=\left\lceil\frac{\omega H\eta_{\max}}{\pi}\right\rceil$$
+    $$N(\omega)=\left\lceil\frac{\omega H\eta_{\max}}{\pi}\right\rceil$$
 
-roots $\beta_1<c_0(\omega)<c_1(\omega)<\dots<c_{N(\omega)-1}(\omega)<\beta_2$, where $c_n(\omega)$ is the unique root on the branch $n\pi<\omega H\eta_1<n\pi+\pi/2$. The fundamental mode exists at every frequency, and the $n$-th overtone exists exactly for $\omega>\omega_n=n\pi/(H\eta_{\max})$. Each $c_n$ tends to $\beta_2$ as $\omega\downarrow\omega_n$ and to $\beta_1$ as $\omega\to\infty$.
+    roots $\beta_1<c_0(\omega)<c_1(\omega)<\dots<c_{N(\omega)-1}(\omega)<\beta_2$, where $c_n(\omega)$ is the unique root on the branch $n\pi<\omega H\eta_1<n\pi+\pi/2$. The fundamental mode exists at every frequency, and the $n$-th overtone exists exactly for $\omega>\omega_n=n\pi/(H\eta_{\max})$. Each $c_n$ tends to $\beta_2$ as $\omega\downarrow\omega_n$ and to $\beta_1$ as $\omega\to\infty$.
 
 ## Depends on
 
@@ -33,5 +33,5 @@ roots $\beta_1<c_0(\omega)<c_1(\omega)<\dots<c_{N(\omega)-1}(\omega)<\beta_2$, w
 
 ## Sources
 
-- A. E. H. Love, *Some Problems of Geodynamics*, Cambridge University Press (1911).
-- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002).
+- A. E. H. Love, *Some Problems of Geodynamics*, Cambridge University Press (1911), Chapter XI, for items 1 and 2 (not read; unverified).
+- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §7.1, pp. 249–261, for items 1 to 3 (not read; unverified).

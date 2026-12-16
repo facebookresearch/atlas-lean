@@ -18,7 +18,7 @@ $$\psi_0=\frac12\arcsin\!\left(\frac{\sin\alpha'}{\sin\phi}\right)-\frac{\alpha'
 
     $$\alpha+\beta\approx\frac{\beta+\mu_b(1-\lambda_b)}{1+(1-\lambda)K},\qquad K=\frac{2\sin\phi}{1-\sin\phi}.$$
 
-    Here $1+K=(1+\sin\phi)/(1-\sin\phi)$ is the Rankine passive earth-pressure coefficient.
+    Here $1+K=(1+\sin\phi)/(1-\sin\phi)$ is the Rankine passive earth-pressure coefficient, the reciprocal of the Rankine active earth-pressure coefficient $(1-\sin\phi)/(1+\sin\phi)$.
 
 3. (Mechanical interpretation) A wedge with taper below critical deforms internally and thickens until it reaches the critical taper. A wedge with taper above critical slides along its base without internal deformation. Raising the basal pore-pressure ratio $\lambda_b$ lowers the critical taper.
 
@@ -32,5 +32,5 @@ $$\psi_0=\frac12\arcsin\!\left(\frac{\sin\alpha'}{\sin\phi}\right)-\frac{\alpha'
 
 ## Sources
 
-- D. Davis, J. Suppe and F. A. Dahlen, Mechanics of fold-and-thrust belts and accretionary wedges, Journal of Geophysical Research (1983), pp. 1153-1172, [DOI:10.1029/jb088ib02p01153](https://doi.org/10.1029/jb088ib02p01153).
-- F. A. Dahlen, Noncohesive critical Coulomb wedges: an exact solution, Journal of Geophysical Research (1984), pp. 10125-10133, [DOI:10.1029/jb089ib12p10125](https://doi.org/10.1029/jb089ib12p10125).
+- D. Davis, J. Suppe and F. A. Dahlen, Mechanics of fold-and-thrust belts and accretionary wedges, *Journal of Geophysical Research* 88(B2) (1983), pp. 1153–1172, [DOI:10.1029/jb088ib02p01153](https://doi.org/10.1029/jb088ib02p01153), for items 2 and 3 (not read; unverified).
+- F. A. Dahlen, Noncohesive critical Coulomb wedges: an exact solution, *Journal of Geophysical Research* 89(B12) (1984), pp. 10125–10133, [DOI:10.1029/jb089ib12p10125](https://doi.org/10.1029/jb089ib12p10125), for item 1 (not read; unverified).

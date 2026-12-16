@@ -35,6 +35,6 @@ Assume the stiffness matrix $A=\begin{pmatrix}H&C\\C&M\end{pmatrix}$ and the ine
 
 ## Sources
 
-- M. A. Biot, Theory of propagation of elastic waves in a fluid-saturated porous solid. I. Low-frequency range, Journal of the Acoustical Society of America (1956), pp. 168-178, [DOI:10.1121/1.1908239](https://doi.org/10.1121/1.1908239).
-- M. A. Biot, Theory of propagation of elastic waves in a fluid-saturated porous solid. II. Higher frequency range, Journal of the Acoustical Society of America (1956), pp. 179-191, [DOI:10.1121/1.1908241](https://doi.org/10.1121/1.1908241).
-- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, Cambridge University Press, [DOI:10.1017/9781108333016](https://doi.org/10.1017/9781108333016).
+- M. A. Biot, Theory of propagation of elastic waves in a fluid-saturated porous solid. I. Low-frequency range, *Journal of the Acoustical Society of America* 28 (1956), pp. 168–178, [DOI:10.1121/1.1908239](https://doi.org/10.1121/1.1908239), for Biot's equations and items 1 and 2 (not read; unverified).
+- M. A. Biot, Theory of propagation of elastic waves in a fluid-saturated porous solid. II. Higher frequency range, *Journal of the Acoustical Society of America* 28 (1956), pp. 179–191, [DOI:10.1121/1.1908241](https://doi.org/10.1121/1.1908241), for item 1 (not read; unverified).
+- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University Press (2009), [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753), §6.1, pp. 266–272, for items 1 and 2 (not read; unverified).
