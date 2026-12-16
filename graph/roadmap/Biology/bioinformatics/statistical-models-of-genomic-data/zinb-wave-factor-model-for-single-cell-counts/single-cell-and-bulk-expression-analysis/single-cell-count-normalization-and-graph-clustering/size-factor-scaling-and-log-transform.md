@@ -6,11 +6,11 @@ Let $C = (c_{ij})$ be a count matrix with cells $i = 1, \dots, n$ and genes $j =
 
 $$G = \{\, j : c_{ij} < 0.05\, d_i \text{ for every cell } i \,\},$$
 
-and sets $s_i \propto \sum_{j \in G} c_{ij}$, which requires this retained depth to be positive for every cell. Pooling-based estimation instead fits the $s_i$ by regression on summed profiles of pools of cells, which is consistent as long as fewer than half the genes are differentially expressed between cells.
+and sets $s_i \propto \sum_{j \in G} c_{ij}$, which requires this retained depth to be positive for every cell. Pooling-based estimation first divides each cell's counts by a positive adjustment factor $t_i$. For each pool and gene, it divides the sum of the adjusted counts in the pool by the mean of the adjusted counts over all cells. The median of these ratios over genes is the pool's target; the estimator returns the unweighted least-squares fits of the adjusted size-factor sums to those targets. See [recovery from expected counts](pool-fits-expected.md) for the exact fit, including the hypotheses on differentially expressed genes, genes silent in every cell, and the pool sums.
 
 **Definition (log transform).** The normalized matrix is then mapped entrywise by $x \mapsto \log(x + 1)$.
 
-**Properties.** Global scaling is a strictly positive rescaling of each row, so it preserves the zero pattern of the matrix: $\tilde c_{ij} = 0$ iff $c_{ij} = 0$, and the same holds after the log transform, since $\log(0 + 1) = 0$. Differences of log-transformed values are log ratios, $\log(\tilde c_{ij} + 1) - \log(\tilde c_{i'j} + 1) = \log\frac{\tilde c_{ij} + 1}{\tilde c_{i'j} + 1}$, so distances in the transformed space measure fold changes; the offset $1$ keeps the transform finite at zero counts. The transform damps, without removing, the mean–variance dependence of count data, and reduces right skew.
+**Properties.** Global scaling is a strictly positive rescaling of each row, so it preserves the zero pattern of the matrix: $\tilde c_{ij} = 0$ iff $c_{ij} = 0$, and the same holds after the log transform, since $\log(0 + 1) = 0$. Differences of log-transformed values are log ratios, $\log(\tilde c_{ij} + 1) - \log(\tilde c_{i'j} + 1) = \log\frac{\tilde c_{ij} + 1}{\tilde c_{i'j} + 1}$, so distances in the transformed space measure fold changes; the offset $1$ keeps the transform finite at zero counts. For the single-cell data discussed by Luecken and Theis, the log transform weakens the dependence of variance on mean expression without removing it ("Normalization"). See [the weak skewness bound](../../../../../../Probability/moments/variance-and-skewness-of-log-1-x/skewness-log-one-add-le.md) and [the strict skewness bound](../../../../../../Probability/moments/variance-and-skewness-of-log-1-x/skewness-log-one-add-lt.md) for the moment conditions and the two-point and zero-variance cases.
 
 ## Remarks
 
@@ -19,4 +19,4 @@ The model behind count-depth scaling is that cells contained comparable numbers 
 ## Sources
 
 - M. D. Luecken and F. J. Theis, "Current best practices in single-cell RNA-seq analysis: a tutorial", Molecular Systems Biology 15 (2019), e8746, "Normalization" and "Stages of pre-processed data" sections, <https://doi.org/10.15252/msb.20188746>, PMCID: PMC6582955.
-- A. T. L. Lun, K. Bach and J. C. Marioni, "Pooling across cells to normalize single-cell RNA sequencing data with many zero counts", Genome Biology 17 (2016), 75.
+- A. T. L. Lun, K. Bach and J. C. Marioni, "Pooling across cells to normalize single-cell RNA sequencing data with many zero counts", Genome Biology 17 (2016), 75, "The origin of zero counts in scRNA-seq data", "Summation and deconvolution with linear equations" (Eq. (1)) and "Clustering to weaken the non-DE assumption".
