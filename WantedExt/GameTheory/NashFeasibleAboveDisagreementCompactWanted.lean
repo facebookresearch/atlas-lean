@@ -32,9 +32,10 @@ coordinates of a point $s$ of the plane. Let $d = (d_1, d_2)$ be a point of $S$,
 some $s \in S$ satisfies $s_1 > d_1$ and $s_2 > d_2$. Then the set
 $S_d = \{s \in S : s_1 \ge d_1 \text{ and } s_2 \ge d_2\}$ is compact.
 
-Source: derived here, after the two-agent case of the definition of a bargaining problem in
-[W. Thomson, *Bargaining and the theory of cooperative games: John Nash and beyond* (Working Paper
-No. 554, version of 3 September 2009, §2, p. 3, page 7 of the PDF)][thomson2009bargaining]. -/
+Source: the hypotheses on $S$ and $d$ are the two-agent case of the definition of a bargaining
+problem in [W. Thomson, *Bargaining and the theory of cooperative games: John Nash and beyond*
+(Working Paper No. 554, version of 3 September 2009, §2, p. 3, page 7 of the
+PDF)][thomson2009bargaining]. The source does not prove that $S_d$ is compact. -/
 public theorem_wanted isCompact_feasible_ge_disagreement {S : Set (ℝ × ℝ)} (hS : IsCompact S)
     (hconv : Convex ℝ S) {d : ℝ × ℝ} (hd : d ∈ S) (hstrict : ∃ s ∈ S, d.1 < s.1 ∧ d.2 < s.2) :
     IsCompact {s ∈ S | d.1 ≤ s.1 ∧ d.2 ≤ s.2}
