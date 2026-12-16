@@ -41,9 +41,7 @@ None.
 
 ## Proof depends on
 
-None. The source writes the utility of TreeSwap as an average over the depths of the utilities of the instances along
-the path, applies the external-regret bound of each instance to its block averages, and bounds the blocks that the
-horizon $T$ cuts short (Section 3, the proof of Theorem 3.1, pp. 13–14).
+None.
 
 ## Remarks
 
