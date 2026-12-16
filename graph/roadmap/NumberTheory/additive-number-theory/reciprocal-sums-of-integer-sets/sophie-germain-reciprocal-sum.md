@@ -13,10 +13,6 @@ there are infinitely many Sophie Germain primes.
 
 This is the case $(a,b)=(2,1)$ of [the reciprocal sums of primes $p$ with $ap+b$ prime](linear-prime-pair-reciprocal-sum.md) (Wagstaff, Theorem 1, with the definition of $S'_{a,b}$ on p. 2); the safe-prime sum is the part of the series $S'_{2,1}$ there over the primes $2p+1$.
 
-## Remarks
-
-Prove the safe-prime consequence by the injective map $p\mapsto2p+1$ and reciprocal comparison.
-
 ## Depends on
 
 - [Sophie Germain primes](../../primes-primality/special-primes/sophie-germain-primes/is-sophie-germain-prime.md).

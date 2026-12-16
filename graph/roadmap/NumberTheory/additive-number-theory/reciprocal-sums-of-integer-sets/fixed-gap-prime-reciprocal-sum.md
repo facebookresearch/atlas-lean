@@ -15,10 +15,6 @@ recovers the convergence in [Brun's theorem](../../distribution-of-primes/prime-
 
 This is the case $(a,b)=(1,2h)$ of [the reciprocal sums of primes $p$ with $ap+b$ prime](linear-prime-pair-reciprocal-sum.md) (Wagstaff, Theorem 1, with the definitions of $S_{a,b}$ and $S'_{a,b}$ on p. 2); the pair-indexed series is $S'_{1,2h}$ there.
 
-## Remarks
-
-The comparison $1/(p+2h)\le1/p$ then covers the pair-indexed version.
-
 ## Depends on
 
 - [Prime number](../../primes-primality/prime-number.md).
