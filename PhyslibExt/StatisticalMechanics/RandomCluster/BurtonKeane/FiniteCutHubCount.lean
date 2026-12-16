@@ -157,7 +157,7 @@ lemma finite_cutHub_count
 pairwise disconnected when its edges are deleted, there are at most as many hubs as boundary
 vertices. -/
 lemma finite_cutHub_count_of_ambient
-    {V : Type*} [DecidableEq V]
+    {V : Type*}
     (A : SimpleGraph V)
     (hubs boundary : Finset V)
     (harms : ∀ u ∈ hubs, ∃ t1 t2 t3 : V,
