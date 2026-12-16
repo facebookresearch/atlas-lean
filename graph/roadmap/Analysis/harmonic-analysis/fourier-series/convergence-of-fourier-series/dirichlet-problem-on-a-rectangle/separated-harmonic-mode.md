@@ -14,9 +14,6 @@ is harmonic on $(0,a)\times(0,b)$, vanishes on the two vertical sides and the to
 - [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 
-## Proof depends on
-
-
 ## Expansion
 
 Attach the derivatives of the hyperbolic sine and cosine (Lebl, §0.2.4, p. 14).

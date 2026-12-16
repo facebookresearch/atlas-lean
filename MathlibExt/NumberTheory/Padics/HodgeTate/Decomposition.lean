@@ -310,8 +310,9 @@ theorem finite_support_hodgeTateNumber : (Function.support (ρ.hodgeTateNumber K
   by_contra h
   exact hi (by rw [hodgeTateNumber, hs (-i) h, finrank_bot])
 
-/-- **`dim_K D_HT(V) = Σᵢ hᵢ`**: for `K` finite over `ℚ_p` and a finite-dimensional `V`, the
-dimension of `D_HT(V)` over `B_HT^{G_K} = K` is the sum of the Hodge–Tate numbers of `V`. -/
+/-- **$\dim_K D_{\mathrm{HT}}(V) = \sum_i h_i$**: for $K$ finite over $\mathbb{Q}_p$ and a
+finite-dimensional $V$, the dimension of $D_{\mathrm{HT}}(V)$ over $B_{\mathrm{HT}}^{G_K} = K$ is
+the sum of the Hodge–Tate numbers of $V$. -/
 theorem finrank_periods_hodgeTateAction_eq_finsum :
     Module.finrank (fixedSubalgebra ℂ_[p][T;T⁻¹] (PadicComplex.hodgeTateAction p)
       K.fixingSubgroup) (ρ.periods (PadicComplex.hodgeTateAction p) K.fixingSubgroup) =
@@ -368,13 +369,14 @@ theorem finrank_periods_hodgeTateAction_eq_finsum :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [hdB, ← hdC, Module.finrank_mul_finrank]
 
-/-- **`Σᵢ hᵢ ≤ dim_{ℚ_p} V`**, for `K` finite over `ℚ_p` and a finite-dimensional `V`. -/
+/-- **$\sum_i h_i \le \dim_{\mathbb{Q}_p} V$**, for $K$ finite over $\mathbb{Q}_p$ and a
+finite-dimensional $V$. -/
 theorem finsum_hodgeTateNumber_le : ∑ᶠ i, ρ.hodgeTateNumber K i ≤ Module.finrank ℚ_[p] V := by
   rw [← finrank_periods_hodgeTateAction_eq_finsum K ρ]
   exact finrank_periods_hodgeTateAction_le K ρ
 
-/-- **`V` is Hodge–Tate if and only if `Σᵢ hᵢ = dim_{ℚ_p} V`** (Fontaine–Ouyang, §6.1), for `K`
-finite over `ℚ_p` and a finite-dimensional `V`. -/
+/-- **$V$ is Hodge–Tate if and only if $\sum_i h_i = \dim_{\mathbb{Q}_p} V$** (Fontaine–Ouyang,
+§6.1), for $K$ finite over $\mathbb{Q}_p$ and a finite-dimensional $V$. -/
 theorem isHodgeTate_iff_finsum_hodgeTateNumber :
     ρ.IsHodgeTate K ↔ ∑ᶠ i, ρ.hodgeTateNumber K i = Module.finrank ℚ_[p] V := by
   rw [IsHodgeTate, IsAdmissible, finrank_periods_hodgeTateAction_eq_finsum K ρ,

@@ -31,6 +31,10 @@ an ℓ₁ minimizer over vectors with measured residual of ℓ₂ norm at most `
 * Emmanuel J. Candès, Justin K. Romberg, and Terence Tao, *Stable Signal Recovery from Incomplete
   and Inaccurate Measurements*, Comm. Pure Appl. Math. 59 (2006), 1207–1223, Section 2.
   Candès (2008), Section 2, credits this argument as the basis of the recovery proofs.
+
+Source: E. J. Candès, *The restricted isometry property and its implications for compressed
+sensing*, C. R. Acad. Sci. Paris, Ser. I 346 (2008) 589–592, doi:10.1016/j.crma.2008.03.014,
+Theorems 1.2 and 1.3.
 -/
 
 @[expose] public section

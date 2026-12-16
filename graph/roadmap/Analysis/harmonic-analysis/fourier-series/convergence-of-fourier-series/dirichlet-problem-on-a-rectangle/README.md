@@ -1,6 +1,6 @@
 # The Dirichlet problem on a rectangle
 
-The pages here define the Dirichlet problem with data on one edge of a rectangle, and give its separated harmonic modes, the sine-series solution, the constant-data square and the superposition of four edge solutions.
+The pages here define the Dirichlet problem with data on the four open edges of a rectangle, and give its separated harmonic modes, the sine-series solution, the constant-data square and the superposition of four edge solutions.
 
 - [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
 - [A separated harmonic mode on a rectangle](separated-harmonic-mode.md)

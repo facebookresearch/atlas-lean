@@ -32,100 +32,49 @@ namespace Entry4
 private lemma S1_reindex (n : ℕ) :
     (∑ k ∈ Finset.Icc 1 n, (1 : ℝ) / ((n : ℝ) + (k : ℝ))) =
     ∑ j ∈ Finset.Icc (n + 1) (2 * n), (1 : ℝ) / (j : ℝ) := by
-  have himg : Finset.image (fun x => n + x) (Finset.Icc 1 n) = Finset.Icc (n + 1) (2 * n) := by
-    have h : n + n = 2 * n := by ring
-    rw [Finset.image_add_left_Icc, h]
-  have hinj : Function.Injective (fun x => n + x) := by
-    intro a b h
-    dsimp at h
-    omega
-  rw [← himg, Finset.sum_image hinj.injOn]
-  apply Finset.sum_congr rfl
-  intro k hk
-  push_cast
-  ring_nf
+  have h := Finset.sum_Ico_add (fun j : ℕ => 1 / (j : ℝ)) 1 (n + 1) n
+  rw [show n + 1 + n = 2 * n + 1 by omega, add_comm 1 n,
+    Finset.Ico_add_one_right_eq_Icc, Finset.Ico_add_one_right_eq_Icc] at h
+  simpa using h
 
 private lemma S2_reindex (n : ℕ) :
     (∑ k ∈ Finset.Icc 0 n, (1 : ℝ) / (2 * (n : ℝ) + 2 * (k : ℝ) + 1)) =
     ∑ j ∈ Finset.Icc n (2 * n), (1 : ℝ) / (2 * (j : ℝ) + 1) := by
-  have himg : Finset.image (fun x => n + x) (Finset.Icc 0 n) = Finset.Icc n (2 * n) := by
-    have h1 : n + 0 = n := by ring
-    have h2 : n + n = 2 * n := by ring
-    rw [Finset.image_add_left_Icc, h1, h2]
-  have hinj : Function.Injective (fun x => n + x) := by
-    intro a b h
-    dsimp at h
-    omega
-  rw [← himg, Finset.sum_image hinj.injOn]
-  apply Finset.sum_congr rfl
-  intro k hk
-  push_cast
-  ring_nf
+  have h := Finset.sum_Ico_add (fun j : ℕ => 1 / (2 * (j : ℝ) + 1)) 0 (n + 1) n
+  rw [show n + 1 + n = 2 * n + 1 by omega,
+    Finset.Ico_add_one_right_eq_Icc, Finset.Ico_add_one_right_eq_Icc] at h
+  simpa [mul_add] using h
+
+/-- Moving the window `[a, 2n]` to `[a + 1, 2(n + 1)]`: for any `f : ℕ → ℝ` and `a ≤ 2n + 1`,
+`∑_{j=a+1}^{2(n+1)} f(j) - ∑_{j=a}^{2n} f(j) = f(2n + 1) + f(2n + 2) - f(a)`. -/
+private lemma sum_Icc_step (f : ℕ → ℝ) (n a : ℕ) (ha : a ≤ 2 * n + 1) :
+    ∑ j ∈ Finset.Icc (a + 1) (2 * (n + 1)), f j - ∑ j ∈ Finset.Icc a (2 * n), f j =
+      f (2 * n + 1) + f (2 * n + 2) - f a := by
+  have hbot : f a + ∑ j ∈ Finset.Icc (a + 1) (2 * (n + 1)), f j =
+      ∑ j ∈ Finset.Icc a (2 * (n + 1)), f j := by
+    rw [Finset.Icc_add_one_left_eq_Ioc]
+    exact Finset.add_sum_Ioc_eq_sum_Icc (by omega)
+  have htop : ∑ j ∈ Finset.Icc a (2 * (n + 1)), f j =
+      ∑ j ∈ Finset.Icc a (2 * n), f j + f (2 * n + 1) + f (2 * n + 2) := by
+    rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring, Finset.sum_Icc_succ_top (by omega),
+      Finset.sum_Icc_succ_top (by omega)]
+  linear_combination hbot + htop
 
 private lemma S1_step (n : ℕ) :
     (∑ j ∈ Finset.Icc (n + 2) (2 * (n + 1)), (1 : ℝ) / (j : ℝ)) -
     (∑ j ∈ Finset.Icc (n + 1) (2 * n), (1 : ℝ) / (j : ℝ)) =
     1 / (2 * (n : ℝ) + 1) + 1 / (2 * (n : ℝ) + 2) - 1 / ((n : ℝ) + 1) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hpos
-  · simp
-  · have h1 : n + 2 ≤ 2 * n + 1 + 1 := by omega
-    have h2 : n + 2 ≤ 2 * n + 1 := by omega
-    have h3 : n + 1 ≤ 2 * n := by omega
-    have htop1 : ∑ j ∈ Finset.Icc (n + 2) (2 * (n + 1)), (1 : ℝ) / (j : ℝ)
-        = (∑ j ∈ Finset.Icc (n + 2) (2 * n + 1), (1 : ℝ) / (j : ℝ))
-          + 1 / ((2 * (n + 1) : ℕ) : ℝ) := by
-      have h : 2 * (n + 1) = (2 * n + 1) + 1 := by omega
-      rw [h]
-      exact Finset.sum_Icc_succ_top h1 _
-    have htop2 : ∑ j ∈ Finset.Icc (n + 2) (2 * n + 1), (1 : ℝ) / (j : ℝ)
-        = (∑ j ∈ Finset.Icc (n + 2) (2 * n), (1 : ℝ) / (j : ℝ)) + 1 / ((2 * n + 1 : ℕ) : ℝ) := by
-      have h : 2 * n + 1 = (2 * n) + 1 := by omega
-      rw [h]
-      exact Finset.sum_Icc_succ_top h2 _
-    have hbot : ∑ j ∈ Finset.Icc (n + 1) (2 * n), (1 : ℝ) / (j : ℝ)
-        = 1 / (((n + 1 : ℕ)) : ℝ) + ∑ j ∈ Finset.Icc (n + 2) (2 * n), (1 : ℝ) / (j : ℝ) := by
-      have hIcc : Finset.Icc (n + 1) (2 * n) = insert (n + 1) (Finset.Icc (n + 2) (2 * n)) := by
-        have h : n + 1 + 1 = n + 2 := by omega
-        rw [← h]
-        exact (Finset.insert_Icc_add_one_left_eq_Icc h3).symm
-      rw [hIcc, Finset.sum_insert (by simp)]
-    rw [htop1, htop2, hbot]
-    push_cast
-    ring
+  have h := sum_Icc_step (fun j => 1 / (j : ℝ)) n (n + 1) (by omega)
+  push_cast at h
+  linear_combination h
 
 private lemma S2_step (n : ℕ) :
     (∑ j ∈ Finset.Icc (n + 1) (2 * (n + 1)), (1 : ℝ) / (2 * (j : ℝ) + 1)) -
     (∑ j ∈ Finset.Icc n (2 * n), (1 : ℝ) / (2 * (j : ℝ) + 1)) =
     1 / (4 * (n : ℝ) + 3) + 1 / (4 * (n : ℝ) + 5) - 1 / (2 * (n : ℝ) + 1) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hpos
-  · have e1 : Finset.Icc (0 + 1) (2 * (0 + 1)) = ({1, 2} : Finset ℕ) := by decide
-    have e2 : Finset.Icc (0 : ℕ) (2 * 0) = ({0} : Finset ℕ) := by decide
-    rw [e1, e2]
-    norm_num
-  · have h1 : n + 1 ≤ 2 * n + 1 + 1 := by omega
-    have h2 : n + 1 ≤ 2 * n + 1 := by omega
-    have h3 : n ≤ 2 * n := by omega
-    have htop1 : ∑ j ∈ Finset.Icc (n + 1) (2 * (n + 1)), (1 : ℝ) / (2 * (j : ℝ) + 1)
-        = (∑ j ∈ Finset.Icc (n + 1) (2 * n + 1), (1 : ℝ) / (2 * (j : ℝ) + 1))
-          + 1 / (2 * ((2 * (n + 1) : ℕ) : ℝ) + 1) := by
-      have h : 2 * (n + 1) = (2 * n + 1) + 1 := by omega
-      rw [h]
-      exact Finset.sum_Icc_succ_top h1 _
-    have htop2 : ∑ j ∈ Finset.Icc (n + 1) (2 * n + 1), (1 : ℝ) / (2 * (j : ℝ) + 1)
-        = (∑ j ∈ Finset.Icc (n + 1) (2 * n), (1 : ℝ) / (2 * (j : ℝ) + 1))
-          + 1 / (2 * ((2 * n + 1 : ℕ) : ℝ) + 1) := by
-      have h : 2 * n + 1 = (2 * n) + 1 := by omega
-      rw [h]
-      exact Finset.sum_Icc_succ_top h2 _
-    have hbot : ∑ j ∈ Finset.Icc n (2 * n), (1 : ℝ) / (2 * (j : ℝ) + 1)
-        = 1 / (2 * ((n : ℕ) : ℝ) + 1)
-          + ∑ j ∈ Finset.Icc (n + 1) (2 * n), (1 : ℝ) / (2 * (j : ℝ) + 1) := by
-      have hIcc : Finset.Icc n (2 * n) = insert n (Finset.Icc (n + 1) (2 * n)) := by
-        exact (Finset.insert_Icc_add_one_left_eq_Icc h3).symm
-      rw [hIcc, Finset.sum_insert (by simp)]
-    rw [htop1, htop2, hbot]
-    push_cast
-    ring
+  have h := sum_Icc_step (fun j => 1 / (2 * (j : ℝ) + 1)) n n (by omega)
+  push_cast at h
+  linear_combination h
 
 private lemma key_id (n : ℕ) :
     (1 / (2 * (n : ℝ) + 1) + 1 / (2 * (n : ℝ) + 2) - 1 / ((n : ℝ) + 1) +

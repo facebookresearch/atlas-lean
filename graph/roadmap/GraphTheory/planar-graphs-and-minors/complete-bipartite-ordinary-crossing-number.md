@@ -20,5 +20,5 @@ Build the attaining drawing with no triple intersections, and state the lower bo
 
 ## Sources
 
-- [Comparator statement: `OAI.Zarankiewicz.mainTarget_proof`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BipartiteCrossing.lean#L60-L62)
+- [Claimed statement: `OAI.Zarankiewicz.mainTarget_proof`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BipartiteCrossing.lean#L60-L62)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/165.md)

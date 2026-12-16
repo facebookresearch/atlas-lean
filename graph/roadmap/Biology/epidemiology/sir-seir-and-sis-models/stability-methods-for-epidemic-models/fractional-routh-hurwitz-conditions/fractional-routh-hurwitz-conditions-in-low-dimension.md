@@ -22,7 +22,7 @@ $$D(P) = 18a_1a_2a_3 + (a_1a_2)^2 - 4a_3a_1^3 - 4a_2^3 - 27a_3^2.$$
 
 ## Remarks
 
-The source's claims beyond the statement above. Ahmed and Elgazzar (2007), Section 2, on the Caputo system (1): an equilibrium "is locally asymptotically stable if all the eigenvalues λ of the Jacobian matrix … evaluated at the equilibrium point satisfies the following condition [4], [5]" (their Eq. (2)); "For α=1, the solution is the Routh–Hurwitz conditions [7]"; "For α∈[0, 1), these conditions are sufficient but not necessary."; and, after Definition 1, "For n=3, this implies that D(f)>0, and all the roots are real while D(f)<0 implies that there is only one real root and one complex root and its complex conjugate."
+The source's claims beyond the statement above. Ahmed and Elgazzar (2007), Section 2, on the Caputo system (1): an equilibrium is locally asymptotically stable when every eigenvalue λ of the Jacobian at it satisfies the condition of their Eq. (2) [4], [5]; for α=1 this is the Routh–Hurwitz criterion [7]; for α∈[0, 1) these conditions suffice but are not necessary; and, after Definition 1, for n=3 this gives D(f)>0 with all roots real, whereas D(f)<0 means exactly one real root together with a complex-conjugate pair.
 
 ## Sources
 
