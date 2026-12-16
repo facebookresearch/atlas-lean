@@ -28,7 +28,9 @@ $\varphi$ over $A$, the formula $f(\varphi)$ over $B$ is defined by recursion on
 $a$ becomes the atom $f(a)$, $\top$ stays $\top$, and $f(\neg\varphi) = \neg f(\varphi)$,
 $f(\varphi \wedge \psi) = f(\varphi) \wedge f(\psi)$,
 $f(\mathbf{X}\,\varphi) = \mathbf{X}\,f(\varphi)$ and
-$f(\varphi \mathbin{\mathbf{U}} \psi) = f(\varphi) \mathbin{\mathbf{U}} f(\psi)$. -/
+$f(\varphi \mathbin{\mathbf{U}} \psi) = f(\varphi) \mathbin{\mathbf{U}} f(\psi)$.
+
+Source: derived here. -/
 def Formula.map {A : Type u} {B : Type v} (f : A → B) : Formula A → Formula B
   | .atom a => .atom (f a)
   | .top => .top
@@ -40,7 +42,9 @@ def Formula.map {A : Type u} {B : Type v} (f : A → B) : Formula A → Formula 
 /-- **Satisfaction of a formula with renamed atoms.** Let $f : A \to B$ be a map, $v$ a valuation
 of the atoms $B$ on letters, $w$ an ω-word and $\varphi$ an LTL formula over $A$. Then $w$
 satisfies $f(\varphi)$ under $v$ if and only if $w$ satisfies $\varphi$ under the valuation that
-makes an atom $a$ true at a letter $\sigma$ exactly when $v$ makes $f(a)$ true at $\sigma$. -/
+makes an atom $a$ true at a letter $\sigma$ exactly when $v$ makes $f(a)$ true at $\sigma$.
+
+Source: derived here. -/
 theorem Word.satisfies_formula_map {A : Type u} {B : Type v} {Symbol : Type w} (f : A → B)
     {valuation : Symbol → B → Prop} :
     ∀ (φ : Formula A) (w : ωSequence Symbol),
