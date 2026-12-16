@@ -37,7 +37,7 @@ normalizes `H`. Multiplied by the index `[Γ₀(N) : H]`, each side is `p` copie
 * A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160,
   doi:10.1007/BF01359701 (open copy:
   https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0185/LOG_0035.pdf) (p. 135;
-  (2.3), Lemmas 9 and 11, p. 139; p. 141).
+  (2.3), Lemmas 9 and 11, p. 139; p. 141) (not read; unverified).
 * W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003), §11.1: the operators
   `U^N_d` (p. 94), the old and new subspaces (Definitions 11.1.2 and 11.1.6, pp. 95–96) and the
   Atkin–Lehner operators `W^M_q` (p. 96).
@@ -270,9 +270,9 @@ acting by `(f ∣ M)(z) = (ad - bc)(cz + d)⁻² f(Mz)`, and its commutation wit
 on `S₂(Γ₀(N))`.
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160,
-doi:10.1007/BF01359701 (p. 135; (2.3), Lemmas 9 and 11, p. 139; p. 141). The composition of
-Lemma 11 over the `W_q` into the commutation for `W_N` is derived here. No source cited here
-states this step. -/
+doi:10.1007/BF01359701 (p. 135; (2.3), Lemmas 9 and 11, p. 139; p. 141) (not read; unverified).
+The composition of Lemma 11 over the `W_q` into the commutation for `W_N` is derived here. No
+source cited here states this step. -/
 theorem heckeULin_fricke_mem_newSubmoduleGamma0 [NeZero N] :
     (∀ (p : ℕ) (_ : p.Prime) (hpN : p ∣ N), ∀ f ∈ newSubmoduleGamma0 N 2,
       heckeULin 2 hpN f ∈ newSubmoduleGamma0 N 2) ∧
