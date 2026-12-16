@@ -84,14 +84,14 @@ theorem reimer_wprob_of_inter_empty [Fintype E] [DecidableEq E] {φ : E → Bool
   exact mul_nonneg (wprob_nonneg hφ0 A) (wprob_nonneg hφ0 B)
 
 set_option linter.unusedFintypeInType false in
-set_option linter.unusedDecidableInType false in
 /-- Reimer's inequality for disjoint events under the product Bernoulli measure: both sides
 are compared with `P(A □ B) = 0`. -/
-theorem reimer_inequality_of_inter_empty [Fintype E] [DecidableEq E] {p : ℝ≥0} (hp : p ≤ 1)
+theorem reimer_inequality_of_inter_empty [Fintype E] {p : ℝ≥0} (hp : p ≤ 1)
     {A B : Set (ConfigSpace E)} (h : A ∩ B = ∅) :
     (bernoulliProductMeasure (E := E) p hp).real (disjointOccurrence A B)
       ≤ (bernoulliProductMeasure (E := E) p hp).real A
         * (bernoulliProductMeasure (E := E) p hp).real B := by
+  classical
   set φ : E → Bool → ℝ := fun (_ : E) (b : Bool) => (bernoulliMeasure p hp).real {b} with hφ
   have hφ0 : ∀ x b, 0 ≤ φ x b := fun _ _ => measureReal_nonneg
   rw [bernoulli_real_eq_wprob hp (disjointOccurrence A B), bernoulli_real_eq_wprob hp A,
