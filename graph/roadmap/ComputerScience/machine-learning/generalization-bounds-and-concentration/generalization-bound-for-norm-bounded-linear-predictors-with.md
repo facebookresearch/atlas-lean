@@ -10,10 +10,10 @@ $$L_\mathcal{D}(w) \le L_S(w) + \frac{2\rho B R}{\sqrt{m}} + c\sqrt{\frac{2\ln(2
 
 ## Expansion
 
-This node states a precise result. A good expansion adds a page for each of the following
-prerequisites and links it under the dependency sections below:
-
-- Proof prerequisite: the uniform convergence bound $L_\mathcal{D}(w) \le L_S(w) + 2\,\mathbb{E}\,\mathcal{R}(\ell \circ \mathcal{H} \circ S) + c\sqrt{2\ln(2/\delta)/m}$ for losses bounded by $c$, from McDiarmid's inequality, for the uncountable norm-ball class (including the measurability step from countable classes).
+- Prove the uniform convergence bound for losses bounded by $c$: if $|\ell(h,z)|\le c$ for every example $z$ and every $h\in\mathcal H$, then for every $\delta\in(0,1)$, with probability at least $1-\delta$ over $S$, every $h\in\mathcal H$ satisfies $L_\mathcal{D}(h)-L_S(h)\le 2\,\mathbb E_{S'\sim\mathcal D^m}\,\mathcal R(\ell\circ\mathcal H\circ S')+c\sqrt{2\ln(2/\delta)/m}$ (Shalev-Shwartz and Ben-David, 2014, Section 26.1, Theorem 26.5, p. 378).
+- Prove that the events in the previous step are measurable when $\mathcal H$ is the uncountable ball $\{w:\|w\|_2\le B\}$, by reduction to a countable dense subclass (not covered in Shalev-Shwartz and Ben-David, 2014, Section 26.1, Theorem 26.5, p. 378).
+- Prove that $|\langle w,x\rangle|\le BR$ whenever $\|w\|_2\le B$ and $\|x\|_2\le R$, so that $|\ell(w,(x,y))|\le c$ almost surely (used without proof in Shalev-Shwartz and Ben-David, 2014, Section 26.3, proof of Theorem 26.12, p. 384).
+- Prove that, with $F=\{(x,y)\mapsto\phi(\langle w,x\rangle,y):w\in\mathcal H\}$, the Rademacher complexity satisfies $\mathcal R(F\circ S)\le\rho BR/\sqrt m$ with probability $1$ (Shalev-Shwartz and Ben-David, 2014, Section 26.3, proof of Theorem 26.12, p. 384).
 
 ## Proof depends on
 
