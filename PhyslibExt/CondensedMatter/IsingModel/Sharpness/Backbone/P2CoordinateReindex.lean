@@ -115,6 +115,7 @@ lemma ofEdgeFun_extendFlux (hHG : H ≤ G) (r : H.edgeFinset -> Nat) :
     simp [ofEdgeFun, extendFlux, heH, heG]
   · simp [ofEdgeFun, extendFlux, heH]
 
+omit [LinearOrder V] in
 lemma incidentFlux_extendFlux (hHG : H ≤ G)
     (r : H.edgeFinset -> Nat) (x : V) :
     incidentFlux G (ofEdgeFun G (extendFlux hHG r)) x =
@@ -133,6 +134,7 @@ lemma incidentFlux_extendFlux (hHG : H ≤ G)
       exact heH (by simp [he, heG.2])
     simp [ofEdgeFun, hnot]
 
+omit [LinearOrder V] in
 /-- Extension by zero preserves sources. -/
 lemma sources_extendFlux (hHG : H ≤ G) (r : H.edgeFinset -> Nat) :
     sources G (ofEdgeFun G (extendFlux hHG r)) =
@@ -141,6 +143,7 @@ lemma sources_extendFlux (hHG : H ≤ G) (r : H.edgeFinset -> Nat) :
   simp only [mem_sources]
   rw [incidentFlux_extendFlux hHG r x]
 
+omit [LinearOrder V] in
 /-- Extension by zero preserves weights. -/
 lemma weight_extendFlux (hHG : H ≤ G) (beta : Real)
     (J : Sym2 V -> Real) (r : H.edgeFinset -> Nat) :
@@ -169,12 +172,14 @@ noncomputable instance liftedPredicateDecidable (hHG : H ≤ G)
     (P : (H.edgeFinset -> Nat) -> Prop) :
     DecidablePred (LiftedPredicate hHG P) := Classical.decPred _
 
+omit [LinearOrder V] in
 lemma liftedPredicate_witness_unique (hHG : H ≤ G)
     {q : G.edgeFinset -> Nat}
     {r t : H.edgeFinset -> Nat}
     (hr : extendFlux hHG r = q) (ht : extendFlux hHG t = q) : r = t :=
   extendFlux_injective hHG (hr.trans ht.symm)
 
+omit [LinearOrder V] in
 /-- The weight mass of a lifted predicate on `G` is the weight mass of the predicate on `H`. -/
 lemma tsum_liftedPredicate_eq
     (hHG : H ≤ G) (beta : Real) (J : Sym2 V -> Real)
@@ -224,6 +229,7 @@ lemma tsum_liftedPredicate_eq
       intro r
       by_cases hP : P r <;> simp [hP, weight_extendFlux hHG beta J r]
 
+omit [LinearOrder V] in
 /-- The lifted weight mass of the sourceless currents of `H` is the sourceless partition function
 of `H`. -/
 lemma tsum_liftedVacuum_eq_currentSum
@@ -254,6 +260,7 @@ private lemma rawPairFiberMass_eq_rawSourcePairFiberMass_of_sources
   · simp [hQK, hQ K.1 hQK]
   · simp [hQK]
 
+omit [LinearOrder V] in
 lemma rawPairFiberMass_eq_rawSourcePairFiberMass
     (S : shb_PartialCurrentDynamicSelector (V := V))
     (beta : Real) (J : Sym2 V -> Real)

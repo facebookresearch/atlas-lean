@@ -147,6 +147,7 @@ lemma shb_summable_cutRightPredicate
   rw [heq]
   exact hf.indicator _
 
+omit [LinearOrder V] in
 /-- For an admissible predicate, the restricted weight mass factors along the cut. -/
 lemma shb_cutPredicateMass_factor
     (beta : Real) (J : Sym2 V -> Real)
@@ -212,6 +213,7 @@ def shb_LocalSourceSelectorAdmissible
     (fun b => sources G (ofEdgeFun G (shb_cutRight G P b)) = Aright /\
       rightSelector b)
 
+omit [LinearOrder V] in
 /-- For an admissible source-and-selector predicate, the restricted weight mass factors along
 the cut. -/
 lemma shb_localSourceSelectorMass_factor

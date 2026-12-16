@@ -185,6 +185,7 @@ lemma compl_symmDiff (m : G.edgeFinset -> Nat)
     Finset.mem_symmDiff]
   tauto
 
+omit [LinearOrder V] in
 lemma pairTransport_of_fluxEventsOutsideCut
     (m : G.edgeFinset -> Nat) (cut : Set (Sym2 V))
     (Q R : (G.edgeFinset -> Nat) -> Prop)
@@ -339,6 +340,7 @@ lemma source_eq_empty_of_zero_contributes
       ext v
       simp [RandomCurrent.mem_sources, RandomCurrent.degK]
 
+omit [LinearOrder V] in
 lemma zero_not_contributes_of_source_ne_empty
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (beta : Real) (J : Sym2 V -> Real) (A C : Finset V)
@@ -476,6 +478,7 @@ lemma actualMass_active_of_contributingDeterminedToggle
   exact pairTransport_of_fluxEventsOutsideCut d.graph m cut Q R
     (hQ m hm) (hR m hm) (path m hm) (path_supported m hm) T
 
+omit [LinearOrder V] in
 lemma exists_contributing_of_left_ne_zero
     (S : shb_PartialCurrentDynamicSelector (V := V))
     (beta : Real) (J : Sym2 V -> Real)

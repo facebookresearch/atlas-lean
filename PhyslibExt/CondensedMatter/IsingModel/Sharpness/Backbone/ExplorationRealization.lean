@@ -223,6 +223,7 @@ noncomputable def advance (d : shb_BackboneExplorationDomain V)
     rw [Finset.mem_filter] at ht
     exact supported_deleteEdges_of_compatible (d.active_supported t ht.1) ht.2
 
+omit [LinearOrder V] in
 lemma advance_mono {d k : shb_BackboneExplorationDomain V} (hdk : d ≤ k)
     (s : shb_AmbientSegment V) : advance d s ≤ advance k s := by
   refine ⟨SimpleGraph.deleteEdges_mono hdk.1, ?_⟩

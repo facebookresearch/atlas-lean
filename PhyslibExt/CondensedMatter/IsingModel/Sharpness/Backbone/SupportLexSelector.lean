@@ -112,6 +112,7 @@ lemma shb_pathMapLe_injective {H G : SimpleGraph V} (hHG : H ≤ G)
 def shb_CurrentSupportedOn (H : SimpleGraph V) (n : Current V) : Prop :=
   ∀ e, n e ≠ 0 → e ∈ H.edgeSet
 
+omit [LinearOrder V] in
 /-- A backbone path of a current supported in `H`, viewed as a path of `H`. -/
 noncomputable def shb_restrictBackbonePath
     {H G : SimpleGraph V} [DecidableRel G.Adj]
