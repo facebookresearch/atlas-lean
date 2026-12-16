@@ -1,6 +1,6 @@
 # Nesterov's accelerated gradient method for smooth convex functions
 
-Let $\beta > 0$ and let $f : \mathbb{R}^n \to \mathbb{R}$ be convex and $\beta$-smooth ($\nabla f$ is $\beta$-Lipschitz) with a minimizer $x^\star$. Let $\lambda_0 = 0$, $\lambda_t = (1 + \sqrt{1 + 4\lambda_{t-1}^2})/2$ and $\gamma_t = (1 - \lambda_t)/\lambda_{t+1}$, and from an arbitrary $x_1 = y_1$ iterate $y_{t+1} = x_t - \nabla f(x_t)/\beta$ and $x_{t+1} = (1 - \gamma_t)y_{t+1} + \gamma_ty_t$. Then for every $t \ge 1$, $f(y_t) - f(x^\star) \le 2\beta\|x_1 - x^\star\|^2/t^2$.
+Let $E$ be a real Hilbert space, let $\beta > 0$, and let $f : E \to \mathbb{R}$ be convex and differentiable, with $\beta$-Lipschitz gradient $\nabla f$ and a global minimizer $x^\star$. Let $\lambda_0 = 0$, $\lambda_t = (1 + \sqrt{1 + 4\lambda_{t-1}^2})/2$ and $\gamma_t = (1 - \lambda_t)/\lambda_{t+1}$, and from an arbitrary $x_1 = y_1$ iterate $y_{t+1} = x_t - \nabla f(x_t)/\beta$ and $x_{t+1} = (1 - \gamma_t)y_{t+1} + \gamma_ty_t$. Then for every $t \ge 1$, $f(y_t) - f(x^\star) \le 2\beta\|x_1 - x^\star\|^2/t^2$.
 
 ## Background
 
