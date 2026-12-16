@@ -63,10 +63,15 @@ Source: C. J. C. H. Watkins and P. Dayan, *Technical Note: Q-Learning*, Machine 
 def qMax (Q : S × A → K) (s : S) : K :=
   Finset.univ.sup' Finset.univ_nonempty fun b => Q (s, b)
 
-/-- **Q-form Bellman optimality operator.** Sends an action-value estimate $Q$ to
-$(TQ)(s, a) = r(s, a) + \gamma \sum_{s'} p(s, a, s') \max_b Q(s', b)$. When the transition
-rows are stochastic, this is the conditional mean of the Q-learning update target; the operator
-itself is defined for arbitrary transition values.
+/-- **Q-form Bellman optimality operator.** Let $M$ be a Markov decision process with a finite set
+of states $S$, a finite nonempty set of actions $A$, and rewards $r(s, a)$ and transition values
+$p(s, a, s')$ in a linearly ordered field $K$, and let $\gamma \in K$. The Q-form Bellman
+optimality operator $T$ sends an action-value estimate $Q : S \times A \to K$ to
+$(TQ)(s, a) = r(s, a) + \gamma \sum_{s' \in S} p(s, a, s') \max_{b \in A} Q(s', b)$; the maximum
+exists because $A$ is finite and nonempty.
+
+The transition values need not be nonnegative or sum to $1$. When the transition rows are
+stochastic, this is the conditional mean of the Q-learning update target.
 
 Source: Watkins and Dayan (1992), Section 2, equations (1) and (2); J. N. Tsitsiklis,
 *Asynchronous stochastic approximation and Q-learning*, Machine Learning 16 (1994), Section 7,
