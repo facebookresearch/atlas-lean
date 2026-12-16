@@ -18,8 +18,9 @@ import Mathlib.Tactic.NormNum
 
 The two cases of a bounded-below interval; an economy with one skill and one attribute that
 meets every assumption of `bilinearFlowSurplus`, so that the assumptions can hold together, with
-its surplus at a match and the derivative of its match output in the attribute direction; and a
-constant surplus with a single-index representation.
+its surplus at a match and the derivative of its match output in the attribute direction; the
+general identities on data that `bilinearFlowSurplus` cannot take, a zero shift and no skills;
+and a constant surplus with a single-index representation.
 -/
 
 @[expose] public noncomputable section
@@ -63,6 +64,32 @@ example : fderiv ℝ (matchOutput (X := 1) (Y := 1) (fun _ _ => 2) (fun _ => 1) 
   rw [(oneByOneSurplus.2 _ one_mem_workerDomain _ three_mem_jobDomain).2.2.2 0]
   simp
   norm_num
+
+-- A technology with one skill and one attribute and entry `2`.
+private def techTwo : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ => 2
+
+-- With the zero shift `a = 0`, which `bilinearFlowSurplus` excludes, match output is `2 · 1 · 3`.
+example : matchOutput techTwo (fun _ => 0) (fun _ => 1) (fun _ => 3) = 6 := by
+  rw [matchOutput_eq_sum]
+  norm_num [techTwo]
+
+-- With the zero shift, surplus is output minus nonemployment income: `2 · 1 · (3 - 1) = 4`.
+example : matchOutput techTwo (fun _ => 0) (fun _ => 1) (fun _ => 3) -
+    nonemploymentIncome techTwo (fun _ => 0) (fun _ => 1) (fun _ => 1) = 4 := by
+  rw [matchOutput_sub_nonemploymentIncome]
+  norm_num [techTwo, dotProduct, Matrix.mulVec]
+
+-- With the zero shift, the marginal output of the attribute is `2 · 1`.
+example : fderiv ℝ (matchOutput techTwo (fun _ => 0) (fun _ => 1)) (fun _ => 3)
+    (Pi.single 0 1) = 2 := by
+  rw [fderiv_matchOutput_single]
+  norm_num [techTwo]
+
+-- With no skills (`X = 0`), which `bilinearFlowSurplus` excludes, match output is the empty sum.
+example (Q : Matrix (Fin 0) (Fin 1) ℝ) (a x : Fin 0 → ℝ) (y : Fin 1 → ℝ) :
+    matchOutput Q a x y = 0 := by
+  rw [matchOutput_eq_sum]
+  simp
 
 -- A constant surplus factors through constant indices.
 example : HasSingleIndexRepresentation (X := 1) (Y := 1) (fun _ => none) (fun _ => 0)
