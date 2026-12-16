@@ -109,9 +109,26 @@ jobs:
             200)
               live="$(jq -r '.commit // empty' "$RUNNER_TEMP/live-tasks.json")"
               [[ "$live" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::The published tasks.json names no commit."; exit 1; }
-              status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$live...$COMMIT" --jq .status)"
-              echo "The published site is of $live; $COMMIT is $status."
-              [[ "$status" == ahead || "$status" == identical ]] || { echo "::error::The published site is of a later commit: it stays."; exit 1; }
+              # Ancestry is decided with git (commits only; anonymous https, no credentials), not with the compare API,
+              # whose diff times out (HTTP 422) when the published site is far behind. $COMMIT was checked to be on main
+              # (40 hex) in "Check the inputs". A published commit this repository does not hold is the site from before
+              # this workflow and is replaced; a later or diverged published site stays.
+              history="$RUNNER_TEMP/history.git"
+              repo_url="https://github.com/$GITHUB_REPOSITORY.git"
+              git init --quiet --bare "$history"
+              GIT_TERMINAL_PROMPT=0 git -c credential.helper= -C "$history" fetch --quiet --no-tags --filter=tree:0 "$repo_url" "$COMMIT" ||
+                { echo "::error::Fetching the history of $COMMIT failed."; exit 1; }
+              if GIT_TERMINAL_PROMPT=0 git -c credential.helper= -C "$history" fetch --quiet --no-tags --filter=tree:0 "$repo_url" "$live" 2> "$RUNNER_TEMP/fetch-live.err"; then
+                git -C "$history" merge-base --is-ancestor "$live" "$COMMIT" ||
+                  { echo "::error::The published site is of $live, which is not an ancestor of $COMMIT: it stays."; exit 1; }
+                echo "The published site is of $live, an ancestor of $COMMIT."
+              elif grep -q -E 'not our ref' "$RUNNER_TEMP/fetch-live.err"; then
+                echo "The published site names $live, which this repository does not hold: it is the earlier site and is replaced by the site of $COMMIT."
+              else
+                cat "$RUNNER_TEMP/fetch-live.err" >&2
+                echo "::error::Fetching the published site's commit $live (to compare with $COMMIT) failed."
+                exit 1
+              fi
               ;;
             *)
               echo "::error::Reading the published tasks.json returned HTTP $code."
@@ -228,7 +245,7 @@ jobs:
           set -f
           for p in $UNRELEASED; do
             if [[ -e "web/build/$p" || -L "web/build/$p" ]]; then
-              kind=file
+              kind="file"
               [[ ! -d "web/build/$p" ]] || kind=folder
               echo "::error::web/build/$p exists ($kind), but its section is not released."
               exit 1
@@ -322,4 +339,3 @@ jobs:
           echo "::add-mask::$auth"
           g -c http.extraheader="AUTHORIZATION: basic $auth" \
             push --force "https://github.com/$GITHUB_REPOSITORY.git" gh-pages:gh-pages
-
