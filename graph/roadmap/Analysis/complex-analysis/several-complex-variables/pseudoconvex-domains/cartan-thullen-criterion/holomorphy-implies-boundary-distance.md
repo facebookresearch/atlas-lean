@@ -11,6 +11,7 @@ Let $U\subsetneq\mathbb C^n$ be a domain of holomorphy: there are no nonempty op
 
 ## Proof depends on
 
+- [A common polydisc that reaches the boundary from a holomorphic hull](../../../analytic-function-spaces/analytic-continuation-and-monodromy/a-common-polydisc-that-reaches-the-boundary-from-a-holomorphic-hull.md): supplies the common polydisc from the hull to a boundary point.
 - [Holomorphic functions of several variables are smooth](../../regularity-of-holomorphic-functions-of-several-v/cont-diff-on-infty-of-differentiable-on.md): holomorphic functions have derivatives of all orders.
 - [Analytic At of differentiable On of mem nhds](../../holomorphic-functions-of-several-variables-are-a/analytic-at-of-differentiable-on-of-mem.md): after translating a hull point to zero, the holomorphic function is analytic there, as required by the local Taylor expansion.
 - [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): local Taylor agreement propagates to a fixed small connected ball about the hull point in the overlap, the same ball for every test function.
@@ -18,7 +19,7 @@ Let $U\subsetneq\mathbb C^n$ be a domain of holomorphy: there are no nonempty op
 
 ## Expansion
 
-Attach the choice of a rotated polydisc whose translates over $K$ stay relatively compact in $U$ but whose translate about the hull point crosses the boundary, and the transfer of the sharp coefficient bounds of Proposition 1.2.2 (p. 22) that makes the Taylor series converge on that whole polydisc (Theorem 2.6.3, pp. 100–101).
+Attach the holomorphic continuation by the Taylor series on that common polydisc and agreement on the interior overlap (Theorem 2.6.2, p. 100).
 
 ## Related topics
 
