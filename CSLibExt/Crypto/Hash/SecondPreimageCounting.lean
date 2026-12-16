@@ -57,14 +57,15 @@ preimages.** Let $H$ map $n$-bit inputs to $\mathrm{out}(n)$-bit digests, at inp
 
 1. At most a $2^{\mathrm{out}(n)} / 2^n$ fraction of the inputs $x$ have no $x' \ne x$ with
    $H(x') = H(x)$.
-2. Let `inv` be an inverter that uses $k$ uniform coins, as in the inversion experiment
-   (`invertGame`), and let $B$ be the second-preimage finder that, on a uniform target $x$ and
-   the same coins, returns `inv`'s answer to $H(x)$, read as an $n$-bit input. Then the
-   probability that `inv` finds a preimage of $H(x)$ for a uniform $x$ is at most twice $B$'s
-   advantage plus $2^{\mathrm{out}(n)} / 2^n$. Here $B$'s advantage is its winning probability
-   in the second-preimage experiment of `SecondPreimageResistant`, the collision game
-   (`collAdvantage`) of $H$ with the unit key, in which $B$ returns the target together with its
-   answer and wins when the answer differs from the target and has the same digest.
+2. Let $A$ be an inverter, as in the inversion experiment: it receives $n$, the digest $H(x)$ and
+   $k$ uniform random bits, and outputs a bit string, read as an $n$-bit input (its first $n$ bits,
+   with missing bits taken to be $0$). Let $B$ be the second-preimage finder that, on a uniform
+   target $x$ and the same $k$ random bits, returns $x$ together with $A$'s answer to $H(x)$. Then
+   the probability, over a uniform $x$ and the random bits, that $A$'s answer has the same digest as
+   $x$ is at most twice $B$'s advantage plus $2^{\mathrm{out}(n)} / 2^n$. Here $B$'s advantage is
+   the probability that its answer differs from the target and has the same digest. This is the
+   collision game of $H$ with a one-point key space, the experiment inside the definition of
+   second-preimage resistance.
 
 No compression is assumed: when $\mathrm{out}(n) \ge n$ both bounds are at least $1$.
 
