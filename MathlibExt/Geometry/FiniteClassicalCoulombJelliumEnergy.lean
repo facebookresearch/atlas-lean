@@ -57,8 +57,8 @@ where $|\cdot|$ is the Euclidean norm and the integrals are with respect to Lebe
 condition is placed on $N$, $\Omega$ or the points: $1/0$ is read as $0$, so two coincident points
 add $0$ to the first sum; an integral whose integrand is not integrable, for instance over all of
 $\mathbb{R}^3$, is read as $0$; and when $\Omega$ is not measurable, the integrals over $\Omega$ are
-taken over a measurable hull of $\Omega$, a measurable set containing it with the same outer
-volume.
+taken over a measurable hull of $\Omega$: a measurable set containing it that has, inside every
+measurable set, the same outer volume as $\Omega$.
 
 Source: introduced here, for the energy of [M. Lewin, E. H. Lieb and R. Seiringer, *Floating Wigner
 crystal with no boundary charge fluctuations* (§II, equation (1), p. 2)][lewin2019floating], which
