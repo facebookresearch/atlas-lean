@@ -21,4 +21,4 @@ In particular the return map is a local $C^k$ diffeomorphism at the periodic poi
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=329), AMS Graduate Studies in Mathematics 140, §12.2, Corollary 12.5, p. 318, (12.10); §12.1, Lemma 12.1, p. 316, for the principal matrix solution.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=329), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §12.2, Corollary 12.5, p. 318, (12.10); §12.1, Lemma 12.1, p. 316, for the principal matrix solution.

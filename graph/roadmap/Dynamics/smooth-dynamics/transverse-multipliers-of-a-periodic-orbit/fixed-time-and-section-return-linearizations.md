@@ -7,10 +7,12 @@ There are two different derivatives at $x_0$:
 - $M=D_x\Phi(T,x_0)$, the monodromy operator, differentiates the flow at a **fixed** elapsed time on the whole state space.
 - $A=D(P_\Sigma)_{x_0}:E\to E$ differentiates the local return map **on the section**. Here $P_\Sigma(y)=\Phi(\tau(y),y)$ and $\tau(y)$ is the local branch of return time near $T$, with $\tau(x_0)=T$ and $S(\Phi(\tau(y),y))=0$.
 
-The eigenvalues of $M$ on complexification are the Floquet multipliers; the eigenvalues of $A$ on complexification are the transverse multipliers.
+Here $M$ is the monodromy matrix for $\dot y=Df(\Phi(t,x_0))y$ (Teschl, Lemma 12.1, p. 316), so its eigenvalues on complexification are the Floquet multipliers; the eigenvalues of $A$ on complexification are the transverse multipliers.
 
 ## Depends on
 
+- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Return time to a transversal hypersurface](../period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/return-time-to-a-transversal-hypersurface.md)
 - [Maximal MFlow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
 - [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
@@ -19,4 +21,4 @@ The eigenvalues of $M$ on complexification are the Floquet multipliers; the eige
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=328), AMS Graduate Studies in Mathematics 140, §6.4, p. 197, (6.23)–(6.25); §12.1, pp. 315–316, (12.2)–(12.8); §12.2, p. 317, (12.9) and the operators compared in Theorem 12.4; §3.6, p. 93, name for the monodromy eigenvalues.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=328), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §6.4, p. 197, (6.23)–(6.25); §12.1, pp. 315–316, (12.2)–(12.8); §12.2, p. 317, (12.9) and the operators compared in Theorem 12.4; §3.6, p. 93, name for the monodromy eigenvalues.

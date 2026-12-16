@@ -25,4 +25,4 @@ Attach the change-of-base-time conjugacy (3.127), §3.6, p. 93, used on p. 316 t
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=328), AMS Graduate Studies in Mathematics 140, §12.2, Theorem 12.4 and its final block calculation, pp. 317–318; §12.1, p. 316, phase independence, using §3.6, p. 93, (3.127).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=328), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §12.2, Theorem 12.4 and its final block calculation, pp. 317–318; §12.1, p. 316, phase independence, using §3.6, p. 93, (3.127).

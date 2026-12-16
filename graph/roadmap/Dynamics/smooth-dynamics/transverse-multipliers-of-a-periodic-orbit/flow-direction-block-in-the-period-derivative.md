@@ -22,4 +22,4 @@ Attach the velocity identity (12.6) at one period, obtained by differentiating t
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=329), AMS Graduate Studies in Mathematics 140, §12.2, Theorem 12.4, pp. 317–318, block matrix at the end of the proof; §12.1, Lemma 12.1 and (12.8), p. 316.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=329), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §12.2, Theorem 12.4, pp. 317–318, block matrix at the end of the proof; §12.1, Lemma 12.1 and (12.8), p. 316.
