@@ -4,7 +4,7 @@ The fragment $\mathsf{B}^{\forall\Box}\text{-}\mathsf{FOML}$ consists of the [fo
 
 ## Remarks
 
-The source writes: "We denote the fragment $\mathsf{B}^{\exists\Box}$-FOML to be the formulas which contains only $\exists\Box$(and its dual $\forall\Diamond$) formulas and $\mathsf{B}^{\forall\Box}$-FOML which contains only $\forall\Box$ ( and its dual $\exists\Diamond$) formulas." (Definition 1, p. 43:4), with "$\exists x\Diamond\varphi = \neg\forall x\Box\neg\varphi$ is the dual of $\forall x\Box\varphi$" (p. 43:4). The page reads "contains only $\forall\Box$ (and its dual $\exists\Diamond$) formulas" as the formulas in which $\exists x \Box$ does not occur.
+The source's claims beyond the statement above. Definition 1 (p. 43:4) describes $\mathsf{B}^{\forall\Box}$-FOML as the formulas built with the bundle $\forall\Box$ and its dual $\exists\Diamond$ alone; the page reads this as the formulas of B-FOML in which $\exists x \Box$ does not occur.
 
 ## Depends on
 
