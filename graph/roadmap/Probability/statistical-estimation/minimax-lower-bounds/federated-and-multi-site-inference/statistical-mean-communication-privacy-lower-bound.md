@@ -29,6 +29,10 @@ $$
 - Prove that the worst-case squared Euclidean error for estimating the parameter of this product Bernoulli model from $n$ samples under the communication and privacy constraints is bounded below by a constant times $d^2/(nm)$ in the regime $m/d\to0$ and $nm>d$ (used without proof in Chen et al., 2020, Appendix D.2, citing Barnes, Han and Özgür, 2019, Corollary 8, and Barnes, Chen and Özgür, 2020, Propositions 2 and 4)
 - Prove that $X_i=Y_i/\sqrt d$ maps this Bernoulli model into $B_d$ with mean $\theta/\sqrt d$, scaling its parameter-estimation lower bound to a constant times $d/(nm)$ (Chen et al., 2020, Appendix D.2, normalization of the Bernoulli model)
 
+## Remarks
+
+The source's claims beyond the statement above. The source states that the rate $d/(n\min(\varepsilon^2,\varepsilon,b))$ is attained, so that the bound is optimal whenever $\min(\varepsilon^2,\varepsilon,b)=o(d)$ (Chen et al., 2020, Appendix D.3, Theorem D.1); the matching upper bound without shared randomness is [Statistical mean estimation without shared randomness](statistical-mean-without-shared-randomness.md).
+
 ## Sources
 
 W.-N. Chen, P. Kairouz, and A. Özgür, *Breaking the communication-privacy-accuracy trilemma*, Advances in Neural Information Processing Systems 33 (NeurIPS), 2020, [NeurIPS](https://proceedings.neurips.cc/paper/2020/hash/222afbe0d68c61de60374b96f1d86715-Abstract.html): Appendix D.2, the product Bernoulli construction and its normalization; Appendix D.3, Theorem D.1, optimality clause.
