@@ -14,7 +14,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for mean fitness under inbreeding
 
-At `p = 1/2` with Falconer's values `a = 1`, `d = 1/2` and `F = 1`, the inbreeding depression is
+At `p = 1/2` with genotypic values `a = 1`, `d = 1/2` and `F = 1`, the inbreeding depression is
 `2 · (1/2) · (1/2) · (1/2) · 1 = 1/4`.
 -/
 
