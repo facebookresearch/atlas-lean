@@ -142,6 +142,10 @@ A game has an exact potential when one function on strategy profiles tracks ever
 - [Sufficiency of the four-corner criterion](exists-is-exact-potential-of-rectangle-c.md)
 - [Four-corner characterization of exact potential games](exists-is-exact-potential-iff-rectangle.md)
 
+## Fair Cost Sharing Undirected Paths
+
+- [Fair Cost Sharing Undirected Paths](fair-cost-sharing-undirected-paths/README.md)
+
 ## Related topics
 
 - [Selfish routing and the price of anarchy](../selfish-routing-and-the-price-of-anarchy/README.md): the nonatomic version of congestion games, where Beckmann's potential plays the role of Rosenthal's.

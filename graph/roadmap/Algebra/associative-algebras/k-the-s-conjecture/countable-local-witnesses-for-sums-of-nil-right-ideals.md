@@ -15,7 +15,7 @@ It is $B$ that embeds in $Q$; no embedding of the original $R$ is asserted. The 
 - [Nil left ideal](is-nil-left-ideal.md) and [Köthe's conjecture](conjecture.md) use left ideals; reversing multiplication turns right ideals into left ideals without changing sums or powers of individual elements.
 - [Simplicity of a ring and its two-sided ideals](../simple-and-semisimple-rings/simple-ring.md) specifies simplicity of $Q$; its regularity means that for each $u\in Q$ some $v\in Q$ satisfies $uvu=u$.
 - Right self-injectivity means that the right module $Q_Q$ is injective; the left-module convention in [Baer's criterion for injective modules](../../modules/baer-criterion.md) applies over the opposite ring.
-- In the type classification recalled in §2 (v2, pp. 5–6), $\mathrm{II}_f$ denotes directly finite type $\mathrm{II}$, whereas type $\mathrm{III}$ admits no nonzero idempotent $e$ for which $eQe$ is [Directly Finite](../../not-yet-classified/surjunctivity-and-direct-finiteness/directly-finite.md), with $e$ as its identity.
+- In the type classification recalled in §2 (v2, pp. 5–6), $\mathrm{II}_f$ denotes directly finite type $\mathrm{II}$, whereas type $\mathrm{III}$ admits no nonzero idempotent $e$ for which $eQe$ is [Directly Finite](../../../Dynamics/topological-symbolic-dynamics/full-shift-and-cellular-automata/surjunctivity-and-direct-finiteness/directly-finite.md), with $e$ as its identity.
 
 ## Proof depends on
 

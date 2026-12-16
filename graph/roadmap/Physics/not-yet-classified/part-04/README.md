@@ -2,5 +2,4 @@
 
 - [Exit Time](exit-time/README.md)
 - [Fundamental Diagram](fundamental-diagram/README.md)
-- [Humidity Ratio](humidity-ratio/README.md)
 - [Ideal Airfoil Models](ideal-airfoil-models/README.md)

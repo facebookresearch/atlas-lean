@@ -44,3 +44,7 @@
 - [The plane-parametrized face flux equals the box outward flux](face-flux-box-face-sets.md)
 - [With local continuity, box terminal currents sum to minus ∫ρ̇](box-terminal-currents-sum-eq-neg-charge.md)
 - [Constant charge, local continuity: box terminal currents sum to zero](box-terminal-currents-sum-eq-zero-of-con.md)
+
+## Flux Port Sign Bridge
+
+- [Flux Port Sign Bridge](flux-port-sign-bridge/README.md)

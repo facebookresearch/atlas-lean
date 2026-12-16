@@ -12,7 +12,7 @@ Along every run, $x \sqsubseteq f(x)$, $x$ lies below every fixed point of $f$, 
 
 ## Remarks
 
-When $L$ is a complete lattice, the least fixed point is also $\bigsqcup_{i \ge 0} f^i(\bot)$, reached after finitely many applications of $f$ to $\bot$, since [Kleene iteration reaches the least fixed point under the ascending chain condition](../../../Order/fixed-points-domain-theory/lfp-eq-i-sup-iterate-of-well-founded-gt.md); computing this chain is the naive fixed-point algorithm. The running time of the work-list algorithm is the subject of [its own page](running-time-of-the-simple-work-list-algorithm.md).
+When $L$ is a complete lattice, the least fixed point is also $\bigsqcup_{i \ge 0} f^i(\bot)$, reached after finitely many applications of $f$ to $\bot$, since [Kleene iteration reaches the least fixed point under the ascending chain condition](../../../Order/fixed-points-domain-theory/kleene-iteration-under-the-ascending-chain-condi/lfp-eq-i-sup-iterate-of-well-founded-gt.md); computing this chain is the naive fixed-point algorithm. The running time of the work-list algorithm is the subject of [its own page](running-time-of-the-simple-work-list-algorithm.md).
 
 ## Comparison with the source
 

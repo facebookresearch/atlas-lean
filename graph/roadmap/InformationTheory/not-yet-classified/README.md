@@ -2,10 +2,6 @@
 
 Topics added since this subject's fields were last revised, listed here until an editor places them.
 
-## [Part 1 of 2](part-01/README.md)
-
-- [Bounded Distance BSC](part-01/bounded-distance-bsc/README.md)
-
 ## [Part 2 of 2](part-02/README.md)
 
 - [Adjoined Word Distance](part-02/adjoined-word-distance/README.md)
@@ -54,7 +50,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Successive Cancellation Source](part-02/successive-cancellation-source/README.md)
 - [Tamo Barg](part-02/tamo-barg/README.md)
 - [ZChannel Capacity](part-02/zchannel-capacity/README.md)
-- [Pinsker's inequality for finite probability mass functions](part-02/pinsker-pmf.md)
 - [Decoding by error-locator pairs](part-02/error-locator-pairs-correct.md)
 - [Odd-weight errors and parity checks](part-02/not-mem-single-parity-check-iff-odd.md)
 - [From syndrome compression to BSC decoding](part-02/bsc-error-le-of-syndrome-compression.md)

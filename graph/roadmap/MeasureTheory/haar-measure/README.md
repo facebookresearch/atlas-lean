@@ -14,4 +14,4 @@ Invariant measures on locally compact groups, unimodularity, and fundamental dom
 - [Existence and uniqueness of Haar measure](existence-and-uniqueness-of-haar-measure/README.md)
 - [Integration over quotients of locally compact groups](integration-over-quotients-of-locally-compact-groups.md)
 - [Haar measure](is-haar-measure.md)
-- [Modular function of a locally compact group](modular-character.md)
+- [Modular function of a locally compact group](modular-function-of-a-locally-compact-group/README.md)

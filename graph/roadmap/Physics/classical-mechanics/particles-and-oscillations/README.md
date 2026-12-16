@@ -20,3 +20,4 @@ Newtonian dynamics of particles and lumped systems: kinetic energy, power and th
 - [Numerical integration of oscillators](numerical-integration-of-oscillators/README.md)
 - [Fermi–Pasta–Ulam–Tsingou chains](fermi-pasta-ulam-tsingou-chains/README.md)
 - [Noether symmetries and conservation laws](noether-symmetries-and-conservation/README.md)
+- [Quadratic potentials](quadratic-potentials/README.md)

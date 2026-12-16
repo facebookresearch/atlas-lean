@@ -2,7 +2,7 @@
 
 A rising saturated air parcel cools at the saturated adiabatic lapse rate $\Gamma_m$; when ascent causes condensation, the latent heat released offsets part of the expansional cooling.
 
-Let $c_p, R_d, R_v, L_v, g > 0$ with $\varepsilon = R_d/R_v \in (0, 1)$, and set the dry adiabatic lapse rate $\Gamma_d = g/c_p > 0$. Consider a hydrostatic saturated air parcel ($T(z) > 0$, $p(z) > e_s(T(z))$) in the dilute-vapor limit ($r_s \approx \varepsilon e_s/p \ll 1$, $q_s \approx r_s$) obeying [moist static energy conservation](moist-static-energy-conservation.md) $c_p\,dT/dz + g + L_v\,dr_s/dz = 0$, the hydrostatic relation $dp/dz = -g p/(R_d T)$, and the [Clausius–Clapeyron equation](../saturation-vapour-pressure/has-deriv-at-saturation-pressure.md) $de_s/dT = L_v e_s/(R_v T^2)$ (cf. [differential Clausius–Clapeyron](../../not-yet-classified/integrated-clausius-clapeyron/clausius-clapeyron-differential.md)).
+Let $c_p, R_d, R_v, L_v, g > 0$ with $\varepsilon = R_d/R_v \in (0, 1)$, and set the dry adiabatic lapse rate $\Gamma_d = g/c_p > 0$. Consider a hydrostatic saturated air parcel ($T(z) > 0$, $p(z) > e_s(T(z))$) in the dilute-vapor limit ($r_s \approx \varepsilon e_s/p \ll 1$, $q_s \approx r_s$) obeying [moist static energy conservation](moist-static-energy-conservation.md) $c_p\,dT/dz + g + L_v\,dr_s/dz = 0$, the hydrostatic relation $dp/dz = -g p/(R_d T)$, and the [Clausius–Clapeyron equation](../saturation-vapour-pressure/has-deriv-at-saturation-pressure.md) $de_s/dT = L_v e_s/(R_v T^2)$ (cf. [differential Clausius–Clapeyron](../../../Physics/thermodynamics-and-heat-transfer/phase-boundaries-and-throttling/integrated-clausius-clapeyron/clausius-clapeyron-differential.md)).
 
 **Vertical gradient of saturation mixing ratio.** Differentiating $r_s = \varepsilon e_s(T)/p$ along the parcel path gives
 
@@ -21,7 +21,7 @@ $$
 - [Saturation mixing ratio, specific humidity, and virtual temperature](saturation-mixing-ratio-and-specific-humidity.md)
 - [Moist static energy conservation along hydrostatic adiabatic ascent](moist-static-energy-conservation.md)
 - [Clausius–Clapeyron derivative of saturation vapour pressure](../saturation-vapour-pressure/has-deriv-at-saturation-pressure.md)
-- [Clausius-Clapeyron equation, differential form](../../not-yet-classified/integrated-clausius-clapeyron/clausius-clapeyron-differential.md)
+- [Clausius-Clapeyron equation, differential form](../../../Physics/thermodynamics-and-heat-transfer/phase-boundaries-and-throttling/integrated-clausius-clapeyron/clausius-clapeyron-differential.md)
 
 ## Proof depends on
 

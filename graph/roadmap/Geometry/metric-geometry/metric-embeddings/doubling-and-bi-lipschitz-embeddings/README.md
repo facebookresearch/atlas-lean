@@ -7,3 +7,4 @@ The articles cover closed isometric embeddings of general metric spaces into rea
 - [A doubling subset of real ℓ² with no finite-dimensional bi-Lipschitz embedding](hilbert-subset-no-finite-dimensional-embedding.md)
 - [Compact doubling subsets of infinite-dimensional real Banach spaces](compact-banach-subsets-no-finite-dimensional-embedding.md)
 - [Synthetic Ricci curvature bounds CD(K, N) and Lott–Sturm–Villani theory](synthetic-ricci-curvature-cd-k-n/README.md)
+- [Doubling Hilbert Euclidean Embedding](doubling-hilbert-euclidean-embedding/README.md)

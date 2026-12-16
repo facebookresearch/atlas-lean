@@ -8,3 +8,4 @@ Theorems of Helly, Radon and Carathéodory type, and other combinatorial propert
 - [Rado's centerpoint theorem](rado-centerpoint.md)
 - [Tverberg's theorem](tverberg.md)
 - [Fair partitions of convex polygons](fair-partitions-of-convex-polygons/README.md)
+- [Moment Preserving Sparse Weights](exists-nonneg-weights-eq-zero-moments-eq.md)

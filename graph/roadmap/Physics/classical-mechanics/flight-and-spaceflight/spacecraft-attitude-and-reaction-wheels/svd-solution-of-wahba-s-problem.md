@@ -55,7 +55,7 @@ Since $s_1 \ge s_2 \ge s_3 = \lvert \sigma_3 \rvert$, the sums $\sigma_2 + \sigm
 - [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md): existence of the factorization
 - [Rotations in odd dimension fix a unit vector](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/fixed-vectors-of-orthogonal-transformations/exists-dot-product-self-eq-one-and-mul-v.md): the axis $e$ of $W$
 - [Real planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/real-planar-rotation-matrices.md): the action of $W$ on the plane orthogonal to $e$
-- [Rodrigues matrix of an axis-angle rotation](../../../../Analysis/not-yet-classified/quaternion-rotation-axis-angle/rot-matrix-axis-angle.md): the axis-angle form of $W$
+- [Rodrigues matrix of an axis-angle rotation](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/unit-quaternions-and-rotations-of-space/quaternion-rotation-axis-angle/rot-matrix-axis-angle.md): the axis-angle form of $W$
 
 ## Sources
 

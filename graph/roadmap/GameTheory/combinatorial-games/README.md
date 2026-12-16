@@ -24,3 +24,4 @@ Combinatorial game theory studies two-player games of perfect information withou
 - [Legal Snaky strategy by the twenty-first Maker move](snaky-legal-strategy-twenty-one-moves.md)
 - [Computability of winning strategies](computability-of-winning-strategies/README.md)
 - [Undecidable outcome problems for combinatorial games](undecidable-outcome-problems/README.md)
+- [Subtraction games](subtraction-games/README.md)

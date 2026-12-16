@@ -12,3 +12,4 @@ Distance-preserving maps of Euclidean space, their classification, and discrete 
 - [Differentiating rotations](differentiating-rotations/README.md)
 - [Quadratic equations under Euclidean motions](euclidean-congruence-of-quadratic-equations/README.md)
 - [Discrete groups and crystallography](discrete-symmetry/README.md)
+- [Unit quaternions and rotations of space](unit-quaternions-and-rotations-of-space/README.md)

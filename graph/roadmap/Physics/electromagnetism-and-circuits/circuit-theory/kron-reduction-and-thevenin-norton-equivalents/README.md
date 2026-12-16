@@ -20,3 +20,7 @@
 - [Worked example of a one-port with a resistive load](resistive-load-example.md)
 - [Worked example of an interior source in a one-port reduction](kron-one-port-interior-source-example.md)
 - [With the load current reversed the divider formula fails](reversed-load-sign-counterexample.md)
+
+## Grounded Kron Bridge
+
+- [Grounded Kron Bridge](grounded-kron-bridge/README.md)

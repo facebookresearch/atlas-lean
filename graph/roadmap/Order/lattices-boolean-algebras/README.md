@@ -13,3 +13,7 @@ Lattices and Boolean algebras, their representation theorems, and Boolean functi
 - [A colored-graph criterion for finite congruence lattices](finite-congruence-lattice-colored-graph-criterion.md)
 - [Decision problems for modular lattices](decision-problems-for-modular-lattices/README.md)
 - [Young's lattice](young-s-lattice/README.md)
+- [Countable Atomless](nonempty-order-iso-of-countable-atomless.md)
+- [Closure Operator Iic](exists-iic-coe-eq-inf.md)
+- [Lax Square](le-iff-exists-iff-comp-eq.md)
+- [Implicative structures](implicative-structures/README.md)

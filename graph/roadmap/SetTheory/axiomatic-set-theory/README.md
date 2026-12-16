@@ -12,3 +12,4 @@ Models of Zermelo–Fraenkel set theory, sets and classes, transitive sets, von 
 
 - [The sets-as-trees model of ZFC in type theory](sets-as-trees-model-of-zfc-in-type-theory.md)
 - [Cartesian product of two sets in Zermelo–Fraenkel set theory](cartesian-product.md)
+- [Bi-interpretation of set theories](bi-interpretation-of-set-theories/README.md)

@@ -30,3 +30,7 @@
 - [Elastic first-yield moment of a rectangular section](section-moment-first-yield-stress.md)
 - [Fully plastic moment of a rectangular section](section-moment-fully-plastic-stress.md)
 - [Shape factor of a rectangular section](section-moment-fully-plastic-div-first-y.md)
+
+## Plastic Work
+
+- [Plastic Work](plastic-work/README.md)

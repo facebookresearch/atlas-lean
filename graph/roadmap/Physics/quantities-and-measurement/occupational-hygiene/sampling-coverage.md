@@ -12,7 +12,7 @@ Choose the design by the question:
 - **Consecutive samples at task changes:** log every start, stop and change of task. The separate interval results can be combined later with duration weights. A break outside the sampling record remains part of the shift if it is inside the target window.
 - **Short or spot readings:** use these to investigate when a process changes. A display read once at the bench cannot stand for the remaining shift without a sampling or constancy assumption. If the display averages over a short response window, record that window rather than calling it instantaneous.
 
-**Where should the inlet go?** Before following the worker from the bench to dispatch, compare the process with the [well-mixed ventilation balance](../../not-yet-classified/part-09/ventilation-balance/ventilation-concentration-has-deriv-at.md). A single room concentration assumes mixing; a worker leaning over a localized source and a fixed monitor by a door need not see the same air. Record the ventilation state and keep an area reading as context. Neither the room prediction nor the fixed monitor supplies a missing personal sample.
+**Where should the inlet go?** Before following the worker from the bench to dispatch, compare the process with the [well-mixed ventilation balance](../../thermodynamics-and-heat-transfer/multizone-building-heat-and-ventilation-balances/ventilation-balance/ventilation-concentration-has-deriv-at.md). A single room concentration assumes mixing; a worker leaning over a localized source and a fixed monitor by a door need not see the same air. Record the ventilation state and keep an area reading as context. Neither the room prediction nor the fixed monitor supplies a missing personal sample.
 
 ## Depends on
 

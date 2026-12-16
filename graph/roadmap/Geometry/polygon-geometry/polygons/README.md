@@ -14,3 +14,4 @@ Theorems about quadrilaterals, cyclic polygons and squares erected on polygon si
 - [Cyclic quadrilaterals](cyclic-quadrilaterals/README.md)
 - [Bretschneider's formula](bretschneider-formula.md)
 - [Reading guide: polygons and quadrilaterals](reading-guide.md)
+- [Unit Four Sum](one-add-add-add-eq-zero-iff.md)

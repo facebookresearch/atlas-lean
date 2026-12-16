@@ -41,4 +41,4 @@ Attach the spatial integration-by-parts identity with zero boundary term for $u\
 
 ## Related topics
 
-- [Energy identity for the heat equation with Robin boundary conditions](../../../../Physics/not-yet-classified/part-02/conduction-ports/robin-energy-has-deriv-at.md): a one-dimensional boundary exchange identity with Robin rather than zero Dirichlet data.
+- [Energy identity for the heat equation with Robin boundary conditions](../../../../Physics/thermodynamics-and-heat-transfer/heat-conduction-and-extended-surfaces/conduction-ports/robin-energy-has-deriv-at.md): a one-dimensional boundary exchange identity with Robin rather than zero Dirichlet data.

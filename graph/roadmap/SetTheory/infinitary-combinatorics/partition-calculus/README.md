@@ -10,6 +10,8 @@
 - [Ordinal partition relation](partition-rel.md)
 - [Erdős Problem 118 for ordinals](partition-ordinal-triangle-implies-cliqu.md)
 - [Erdős Problem 118 fails for ordinals](partition-ordinal-triangle-implies-cliqu-2.md)
+- [Erdos Problem1128](erdos-problem1128/README.md)
+- [Erdos Problem590](erdos-problem590/README.md)
 
 ## Related topics
 

@@ -17,7 +17,7 @@ Apply Le Cam's two-point method to biases $1/2$ and $1/2 + \delta$ with $\delta$
 ## Proof depends on
 
 - [Le Cam's two-point lower bound](../mul-one-sub-total-variation-dist-le-mini.md)
-- [Pinsker's inequality for finite probability mass functions](../../../../InformationTheory/not-yet-classified/part-02/pinsker-pmf.md)
+- [Pinsker's inequality for finite probability mass functions](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/pinsker-pmf.md)
 - [Kullback–Leibler divergence on a finite space](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/to-real-kl-div-eq-sum.md)
 
 ## Sources

@@ -7,8 +7,12 @@ Joule–Thomson isenthalpic throttling and inversion, Clausius–Planck latent-h
 - [Gibbs–Helmholtz thermodynamic potential identities](gibbs-helmholtz-thermodynamic-potential-identities.md)
 - [Ehrenfest relations for continuous second-order phase transitions](ehrenfest-relations-for-second-order-phase-transitions.md)
 - [Third-law vanishing of thermal expansion and phase-coexistence slope](third-law-vanishing-of-thermal-expansion-and-coexistence-slope.md)
+- [Gibbs Energy Minimization](gibbs-energy-minimization/README.md)
+- [Integrated Clausius Clapeyron](integrated-clausius-clapeyron/README.md)
+- [Phase Equilibrium](phase-equilibrium/README.md)
+- [Phase Rule](phase-rule/README.md)
 
 ## Related topics
 
-- [Clapeyron relation](../../../EarthScience/not-yet-classified/phase-equilibrium/clapeyron-dp-d-t.md)
-- [Integrated Clausius–Clapeyron equation](../../../EarthScience/not-yet-classified/integrated-clausius-clapeyron/integrated-clausius-clapeyron.md)
+- [Clapeyron relation](phase-equilibrium/clapeyron-dp-d-t.md)
+- [Integrated Clausius–Clapeyron equation](integrated-clausius-clapeyron/integrated-clausius-clapeyron.md)

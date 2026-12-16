@@ -16,3 +16,4 @@
 - [Hansen–Jagannathan bound on the Sharpe ratio](hansen-jagannathan-bound.md)
 
 - [Glosten–Milgrom model](glosten-milgrom-model/README.md)
+- [Automated market makers and liquidity pools](automated-market-makers-and-liquidity-pools/README.md)

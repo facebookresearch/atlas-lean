@@ -9,7 +9,6 @@ Least and greatest fixed points of monotone and Scott-continuous maps, Kleene it
 - [Continuous lattices](continuous-lattices/README.md)
 - [Scott's graph model](scott-s-graph-model/README.md)
 - [Transitive closure of finite relations](transitive-closure-of-finite-relations/README.md)
-- [Kleene iteration reaches the least fixed point under the ascending chain condition](lfp-eq-i-sup-iterate-of-well-founded-gt.md)
 - [Scott's inverse-limit theorem](scott-s-inverse-limit-theorem.md)
 - [Knaster–Tarski fixed-point theorem](knaster-tarski-fixed-point-theorem/README.md)
 
@@ -18,3 +17,4 @@ Least and greatest fixed points of monotone and Scott-continuous maps, Kleene it
 - [Models of the untyped lambda calculus](../../ComputerScience/programming-language-semantics/models-of-the-untyped-lambda-calculus/README.md): λ-terms interpreted in the graph model.
 - [PCF and computational adequacy](../../ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/README.md): Scott's model of a typed language with recursion.
 - [Embedding projection pairs](embedding-projection-pairs/README.md)
+- [Kleene iteration under the ascending chain condition](kleene-iteration-under-the-ascending-chain-condi/README.md)

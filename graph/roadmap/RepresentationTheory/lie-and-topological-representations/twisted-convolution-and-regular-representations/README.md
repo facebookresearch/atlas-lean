@@ -77,3 +77,4 @@
 - [L¹ bound for the integrated operator norm](norm-integrated-operator-le.md)
 - [Additivity of vector-integrated operators](integrated-operator-add.md)
 - [Complex scaling of vector-integrated operators](integrated-operator-smul.md)
+- [Haar Regular Representation](haar-regular-representation/README.md)

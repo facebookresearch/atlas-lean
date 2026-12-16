@@ -12,3 +12,4 @@ The arithmetic of infinite cardinals, including the continuum hypothesis and the
 - [Strongly inaccessible cardinal: an uncountable regular strong limit cardinal](strongly-inaccessible-cardinal.md)
 - [Equinumerous sets](equinumerosity.md)
 - [Cardinalities of real intervals](cardinalities-of-real-intervals/README.md)
+- [Cardinal exponentiation and cofinality](cardinal-exponentiation-and-cofinality/README.md)

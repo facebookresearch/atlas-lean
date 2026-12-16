@@ -11,3 +11,4 @@ equivalence of Foundation with $\in$-induction.
 - [Foundation is equivalent to ∈-induction over ZF without Foundation](foundation-equivalent-to-epsilon-induction.md)
 - [Semantic characterization of ZF](model-zf-theory-iff.md)
 - [Choice](choice.md)
+- [Zermelo](zermelo/README.md)

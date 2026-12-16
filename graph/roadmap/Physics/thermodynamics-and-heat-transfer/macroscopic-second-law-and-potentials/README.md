@@ -14,6 +14,7 @@ Equivalence of the Kelvin–Planck and Clausius statements, the general Clausius
 - [Convexity, concavity and thermodynamic stability inequalities](thermodynamic-potential-convexity-and-stability.md)
 - [Maxwell relations for a simple compressible thermodynamic system](maxwell-relations-from-thermodynamic-potentials.md)
 - [Mayer heat-capacity difference and compressibility-ratio identities](mayer-heat-capacity-difference-and-compressibility-ratio.md)
+- [Gibbs Energy Differential](gibbs-energy-differential.md)
 
 ## Related topics
 

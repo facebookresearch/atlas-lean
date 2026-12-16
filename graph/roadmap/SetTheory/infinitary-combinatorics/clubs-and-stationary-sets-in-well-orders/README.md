@@ -8,6 +8,7 @@ Closed cofinal (club) and stationary subsets of a linear order, in the generalit
 - [Fodor's pressing-down lemma](fodor-pressing-down-lemma.md)
 - [Stationary sets of ordinals of a fixed cofinality](stationary-sets-of-fixed-cofinality.md)
 - [Ulam's splitting of stationary subsets of a successor cardinal](ulam-splitting-of-stationary-sets.md)
+- [Stationary Split](exists-pairwise-disjoint-is-stationary-o.md)
 
 ## Related topics
 

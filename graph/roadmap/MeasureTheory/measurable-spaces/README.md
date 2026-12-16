@@ -10,3 +10,4 @@
 - [Measurable spaces of matrices](measurable-spaces-of-matrices/README.md)
 - [Pointwise bounded measurable functions and uniform approximation](pointwise-bounded-measurable-functions-and-unifo/README.md)
 - [Measurable spaces and measurable functions](measurable-infinite-pi.md)
+- [Rings, semirings and algebras of sets](rings-semirings-and-algebras-of-sets/README.md)

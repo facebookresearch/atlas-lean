@@ -19,13 +19,13 @@ Exact thermodynamic complement to the Clapeyron and integrated Clausius–Clapey
 ## Depends on
 
 - [Maxwell relations for a simple compressible thermodynamic system](../macroscopic-second-law-and-potentials/maxwell-relations-from-thermodynamic-potentials.md)
-- [Clapeyron relation](../../../EarthScience/not-yet-classified/phase-equilibrium/clapeyron-dp-d-t.md)
-- [Integrated Clausius-Clapeyron equation](../../../EarthScience/not-yet-classified/integrated-clausius-clapeyron/integrated-clausius-clapeyron.md)
+- [Clapeyron relation](phase-equilibrium/clapeyron-dp-d-t.md)
+- [Integrated Clausius-Clapeyron equation](integrated-clausius-clapeyron/integrated-clausius-clapeyron.md)
 
 ## Proof depends on
 
 - [Maxwell relations for a simple compressible thermodynamic system](../macroscopic-second-law-and-potentials/maxwell-relations-from-thermodynamic-potentials.md)
-- [Clapeyron relation](../../../EarthScience/not-yet-classified/phase-equilibrium/clapeyron-dp-d-t.md)
+- [Clapeyron relation](phase-equilibrium/clapeyron-dp-d-t.md)
 
 ## Expansion
 

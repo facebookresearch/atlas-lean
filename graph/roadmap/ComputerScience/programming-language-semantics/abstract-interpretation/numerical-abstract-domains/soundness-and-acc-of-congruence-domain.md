@@ -18,18 +18,18 @@ $$
 
 Then:
 
-1. **Ascending chain condition (no widening needed).** $\mathcal{G}$ (and every finite Cartesian power $\mathcal{G}^V$) satisfies the ascending chain condition, even though $\mathcal{G}$ has infinite height (chains of arbitrary finite length exist starting from $2^k\mathbb{Z}$). Indeed, the component $a$ in $a\mathbb{Z} + b$ must strictly decrease (for divisibility) along any strictly increasing chain, and it is bounded by $1$ (Miné, Section 4.8). By [finite Kleene stabilization under ACC](../../../../Order/fixed-points-domain-theory/lfp-eq-i-sup-iterate-of-well-founded-gt.md), Kleene iteration of any monotone transformer on $\mathcal{G}^V$ reaches its exact least fixed point in finitely many steps.
+1. **Ascending chain condition (no widening needed).** $\mathcal{G}$ (and every finite Cartesian power $\mathcal{G}^V$) satisfies the ascending chain condition, even though $\mathcal{G}$ has infinite height (chains of arbitrary finite length exist starting from $2^k\mathbb{Z}$). Indeed, the component $a$ in $a\mathbb{Z} + b$ must strictly decrease (for divisibility) along any strictly increasing chain, and it is bounded by $1$ (Miné, Section 4.8). By [finite Kleene stabilization under ACC](../../../../Order/fixed-points-domain-theory/kleene-iteration-under-the-ascending-chain-condi/lfp-eq-i-sup-iterate-of-well-founded-gt.md), Kleene iteration of any monotone transformer on $\mathcal{G}^V$ reaches its exact least fixed point in finitely many steps.
 2. **Soundness and optimality.** Every abstract operation $\mathrm{op}^\sharp \in \{+^\sharp, -^\sharp, \times^\sharp\}$ is sound: $\{x \mathbin{\mathrm{op}} y \mid x \in a_1\mathbb{Z} + b_1,\; y \in a_2\mathbb{Z} + b_2\} \subseteq \gamma_{\mathcal{G}}((a_1\mathbb{Z} + b_1) \mathbin{\mathrm{op}^\sharp} (a_2\mathbb{Z} + b_2))$, with exactness ($=$) for $+^\sharp$ and $-^\sharp$ and optimality ($\alpha_{\mathcal{G}}$ of the concrete product) for $\times^\sharp$.
 
 ## Depends on
 
 - [Granger congruence abstract domain](granger-congruence-abstract-domain.md)
-- [Kleene iteration reaches the least fixed point under the ascending chain condition](../../../../Order/fixed-points-domain-theory/lfp-eq-i-sup-iterate-of-well-founded-gt.md)
+- [Kleene iteration reaches the least fixed point under the ascending chain condition](../../../../Order/fixed-points-domain-theory/kleene-iteration-under-the-ascending-chain-condi/lfp-eq-i-sup-iterate-of-well-founded-gt.md)
 
 ## Proof depends on
 
 - [Granger congruence abstract domain](granger-congruence-abstract-domain.md)
-- [Kleene iteration reaches the least fixed point under the ascending chain condition](../../../../Order/fixed-points-domain-theory/lfp-eq-i-sup-iterate-of-well-founded-gt.md)
+- [Kleene iteration reaches the least fixed point under the ascending chain condition](../../../../Order/fixed-points-domain-theory/kleene-iteration-under-the-ascending-chain-condi/lfp-eq-i-sup-iterate-of-well-founded-gt.md)
 - [Soundness via abstraction or concretization](../../static-analysis/sound-optimal-and-complete-abstractions/soundness-via-abstraction-or-concretization.md)
 
 ## Sources

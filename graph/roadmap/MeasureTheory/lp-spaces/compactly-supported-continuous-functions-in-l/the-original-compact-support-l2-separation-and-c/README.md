@@ -1,0 +1,17 @@
+# The original compact-support L2 separation and completion
+
+- [Compact Support L2 Seminorm](compact-support-l2-seminorm.md)
+- [Compact Support L2 Seminorm sq](compact-support-l2-seminorm-sq.md)
+- [Compact Support Seminormed Add Comm Group](compact-support-seminormed-add-comm-grou.md)
+- [Compact Support L2 Normed Space](compact-support-l2-normed-space.md)
+- [Compact Support Inner Product Space](compact-support-inner-product-space.md)
+- [Separated Core](separated-core.md)
+- [To Separated](to-separated.md)
+- [Separated To Lp](separated-to-lp.md)
+- [Completion Core](completion-core.md)
+- [To Completion](to-completion.md)
+- [Completion Embedding](completion-embedding.md)
+- [Completion Embedding apply to Completion](completion-embedding-apply-to-completion.md)
+- [Completion To Lp](completion-to-lp.md)
+- [Completion To Lp apply](completion-to-lp-apply.md)
+- [To Completion inner](to-completion-inner.md)

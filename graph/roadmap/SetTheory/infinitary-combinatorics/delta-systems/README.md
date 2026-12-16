@@ -4,6 +4,7 @@ Large families of small sets contain large [Δ-systems](../is-delta-system.md), 
 
 - [Δ-system lemma for families of finite sets](delta-system-lemma-for-finite-sets.md)
 - [Δ-system lemma for families of small sets](delta-system-lemma-for-small-sets.md)
+- [Delta System Lemma](delta-system-lemma/README.md)
 
 ## Related topics
 

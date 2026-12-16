@@ -46,7 +46,6 @@
 - [Successive Cancellation Source](successive-cancellation-source/README.md)
 - [Tamo Barg](tamo-barg/README.md)
 - [ZChannel Capacity](zchannel-capacity/README.md)
-- [Pinsker's inequality for finite probability mass functions](pinsker-pmf.md)
 - [Decoding by error-locator pairs](error-locator-pairs-correct.md)
 - [Odd-weight errors and parity checks](not-mem-single-parity-check-iff-odd.md)
 - [From syndrome compression to BSC decoding](bsc-error-le-of-syndrome-compression.md)

@@ -34,7 +34,7 @@ It also writes out these steps of its own proof:
 ## Depends on
 
 - [Haar measure](is-haar-measure.md), for Haar measures
-- [Modular function of a locally compact group](modular-character.md), for the modular function
+- [Modular function of a locally compact group](modular-function-of-a-locally-compact-group/modular-character.md), for the modular function
 - [Regular measure](../measures/regular-measures/radon-measures/regular.md), for Radon measures, the regular measures, for both items
 
 ## Proof depends on

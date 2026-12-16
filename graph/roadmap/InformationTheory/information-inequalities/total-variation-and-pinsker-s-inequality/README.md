@@ -28,3 +28,4 @@ For probability measures on an arbitrary measurable space, the total variation d
 - [Donsker–Varadhan variational formula](../donsker-varadhan-variational-formula/README.md)
 - [Hellinger distance](../../../Probability/convergence-of-measures/hellinger-distance/README.md): another distance between probability measures, comparable to total variation on both sides.
 - [Classical Fuchs–van de Graaf inequalities](classical-fuchs-van-de-graaf-inequalities/README.md)
+- [Pinsker's inequality for finite probability mass functions](pinsker-pmf.md)

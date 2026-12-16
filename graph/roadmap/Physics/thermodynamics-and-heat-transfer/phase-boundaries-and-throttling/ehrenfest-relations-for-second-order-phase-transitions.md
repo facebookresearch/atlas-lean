@@ -31,7 +31,7 @@ Second-order counterpart to the Clapeyron equation when $\Delta s = \Delta v = 0
 ## Depends on
 
 - [Maxwell relations for a simple compressible thermodynamic system](../macroscopic-second-law-and-potentials/maxwell-relations-from-thermodynamic-potentials.md)
-- [Clapeyron relation](../../../EarthScience/not-yet-classified/phase-equilibrium/clapeyron-dp-d-t.md)
+- [Clapeyron relation](phase-equilibrium/clapeyron-dp-d-t.md)
 
 ## Proof depends on
 

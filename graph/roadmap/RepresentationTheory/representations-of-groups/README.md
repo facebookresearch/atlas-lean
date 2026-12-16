@@ -11,3 +11,6 @@ Linear representations of monoids and groups over commutative rings: subrepresen
 - [Dimension of a coinduced representation](finite-dimensional-coind-and-finrank-coi.md)
 - [Lifting a representation through a square-zero extension](exists-lift-of-sq-eq-bot.md)
 - [Semisimplification with the same characteristic polynomials](exists-semisimple-charpoly-eq.md)
+- [Representations as modules over monoid algebras](representations-as-modules-over-monoid-algebras/README.md)
+- [Invariants and coinvariants of representations](invariants-and-coinvariants-of-representations/README.md)
+- [Integral representations of finite groups](integral-representations-of-finite-groups/README.md)

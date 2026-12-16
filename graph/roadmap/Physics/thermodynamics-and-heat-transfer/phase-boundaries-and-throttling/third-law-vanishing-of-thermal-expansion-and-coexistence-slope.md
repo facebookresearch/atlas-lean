@@ -32,12 +32,12 @@ Macroscopic experimental consequences of the third law of thermodynamics (verifi
 
 - [Maxwell relations for a simple compressible thermodynamic system](../macroscopic-second-law-and-potentials/maxwell-relations-from-thermodynamic-potentials.md)
 - [Absolute entropy vanishes at absolute zero](../../../Chemistry/chemical-thermodynamics/entropy-heat-engines-and-the-third-law/absolute-entropy-zero.md)
-- [Clapeyron relation](../../../EarthScience/not-yet-classified/phase-equilibrium/clapeyron-dp-d-t.md)
+- [Clapeyron relation](phase-equilibrium/clapeyron-dp-d-t.md)
 
 ## Proof depends on
 
 - [Maxwell relations for a simple compressible thermodynamic system](../macroscopic-second-law-and-potentials/maxwell-relations-from-thermodynamic-potentials.md)
-- [Clapeyron relation](../../../EarthScience/not-yet-classified/phase-equilibrium/clapeyron-dp-d-t.md)
+- [Clapeyron relation](phase-equilibrium/clapeyron-dp-d-t.md)
 
 ## Expansion
 

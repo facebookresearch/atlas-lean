@@ -83,3 +83,11 @@
 - [A Celsius reading is never its kelvin value](celsius-to-kelvin-ne-self.md)
 - [Boltzmann factor at an absolute temperature](boltzmann-factor.md)
 - [Reading Celsius as kelvin underestimates the Boltzmann factor](boltzmann-factor-lt-boltzmann-factor-cel.md)
+
+## Advection Diffusion Nondimensional
+
+- [Advection Diffusion Nondimensional](advection-diffusion-nondimensional/README.md)
+
+## Units Or Scaling
+
+- [Units Or Scaling](units-or-scaling/README.md)

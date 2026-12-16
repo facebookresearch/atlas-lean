@@ -20,5 +20,5 @@ $$
 
 ## Related topics
 
-- [Compact Support Inner Product Space](../../../not-yet-classified/completion/compact-support-inner-product-space.md): the integral pairing on compactly supported continuous functions for a regular measure, without a full-support assumption.
-- [Compact Support L2 Seminorm sq](../../../not-yet-classified/completion/compact-support-l2-seminorm-sq.md)
+- [Compact Support Inner Product Space](../../../../MeasureTheory/lp-spaces/compactly-supported-continuous-functions-in-l/the-original-compact-support-l2-separation-and-c/compact-support-inner-product-space.md): the integral pairing on compactly supported continuous functions for a regular measure, without a full-support assumption.
+- [Compact Support L2 Seminorm sq](../../../../MeasureTheory/lp-spaces/compactly-supported-continuous-functions-in-l/the-original-compact-support-l2-separation-and-c/compact-support-l2-seminorm-sq.md)

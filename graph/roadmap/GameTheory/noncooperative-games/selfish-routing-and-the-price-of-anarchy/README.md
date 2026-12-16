@@ -92,6 +92,7 @@ Nonatomic routing games: infinitely many users each control a negligible amount 
 - [Equilibria, Pigouvian taxation and tipping in interdependent security games](equilibria-pigouvian-taxation-tipping.md)
 - [Socially optimal effort profile](is-social-optimum.md)
 - [Exponential reliability](exp-reliability.md)
+- [Selfish Routing Arc Walk Bridge](selfish-routing-arc-walk-bridge/README.md)
 
 ## Related topics
 

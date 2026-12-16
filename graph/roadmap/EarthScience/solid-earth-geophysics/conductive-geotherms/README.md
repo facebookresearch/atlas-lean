@@ -7,3 +7,4 @@
 - [Derivative and flux of a synthetic linear geotherm](geotherm-linear-profile-flux.md)
 - [The synthetic linear geotherm has constant derivative](geotherm-deriv-const.md)
 - [The synthetic linear geotherm has zero second derivative](geotherm-second-derivative-zero.md)
+- [Heat Conduction](heat-conduction/README.md)

@@ -11,3 +11,4 @@
 - [Number of linkage classes of a reaction network](num-linkage-classes.md)
 - [Deficiency of a chemical reaction network](deficiency.md)
 - [Weakly reversible reaction network](is-weakly-reversible.md)
+- [Mass Action](mass-action/README.md)

@@ -4,7 +4,6 @@ Topics added since this subject's fields were last revised, listed here until an
 
 - [Competitive Equilibrium](competitive-equilibrium/README.md)
 - [Large Firm Sorting](large-firm-sorting/README.md)
-- [Liquidity Pool](liquidity-pool/README.md)
 - [Optimal Velocity](optimal-velocity/README.md)
 - [Portfolio variance and diversification across uncorrelated assets](portfolio-variance-and-diversification.md)
 - [Subsidy constraints leave the terms of trade unchanged to first order](has-deriv-at-import-choice.md)

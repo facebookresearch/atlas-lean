@@ -15,3 +15,7 @@
 - [Finset and predicate iterations from the top agree](mem-finset-iterate-univ-iff.md)
 - [Finite iteration computes the least fixed point](mem-lfp-fin-iff-lfp.md)
 - [Finite iteration computes the greatest fixed point](mem-gfp-fin-iff-gfp.md)
+
+## Iterates of inflationary maps on finite partial orders reach fixed points
+
+- [Inflationary Iterate Fixed](exists-is-fixed-pt-iterate-of-le-self.md)

@@ -2,7 +2,6 @@
 
 Topics added since this subject's fields were last revised, listed here until an editor places them.
 
-- [Coinvariants Reflection](coinvariants-reflection/README.md)
 - [Corestriction](corestriction/README.md)
 - [Cup Cocycle One One](cup-cocycle-one-one/README.md)
 - [Cup One One](cup-one-one/README.md)
@@ -15,7 +14,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Discrete GModules](discrete-gmodules/README.md)
 - [H1 Cocycles](h1-cocycles/README.md)
 - [H1 Iso](h1-iso/README.md)
-- [Torsion Mod P](torsion-mod-p/README.md)
 - [Corestriction in degree zero is the norm](cor-zero-apply.md)
 - [Degree-one continuous cohomology with trivial action](h1-iso-of-is-trivial.md)
 - [Derived Discrete GModules](axiom-derived-cohomology.md)
