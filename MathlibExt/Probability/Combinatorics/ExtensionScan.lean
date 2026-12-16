@@ -68,7 +68,7 @@ variable {k m : ℕ}
 exact core *and* at least `n` extensions is its occurrence probability times the exact tail.
 `Z` may, in particular, be the observation `readSite u` of a whole random directed graph. -/
 theorem measureReal_fst_eq_and_le_extensionCount_eq_mul_poissonBinomialTail
-    {μ : Measure Ω} [IsProbabilityMeasure μ] (Z : Ω → Core k × (Fin m → Profile k))
+    {μ : Measure Ω} (Z : Ω → Core k × (Fin m → Profile k))
     (ν : Measure (Core k))
     [IsProbabilityMeasure ν] (ρ : Fin m → Measure (Profile k)) [∀ j, IsProbabilityMeasure (ρ j)]
     (hZ : HasLaw Z (ν.prod (Measure.pi ρ)) μ) (c : Core k) (B : Finset (Profile k)) (n : ℕ) :
