@@ -128,6 +128,7 @@ theorem history_law_reward_indep {M : MDP S A ℝ} (hM : M.Stochastic)
     _ = ENNReal.ofReal (HistoryPolicy.law M hM π s₀ t h).toReal := by rw [hTR]
     _ = HistoryPolicy.law M hM π s₀ t h := h2.symm
 
+omit [DecidableEq A] in
 /-- **Expected stage reward changes sign under the dual.**
 For the same randomized history policy, initial state, and time `t`, the
 expected stage reward under `negMDP` is minus the expected stage reward
