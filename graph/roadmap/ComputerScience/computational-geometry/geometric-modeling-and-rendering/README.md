@@ -19,3 +19,4 @@
 - [Convex-hull property](curve-mem-convex-hull.md)
 - [Subdivision, left part](curve-de-casteljau-left.md)
 - [Subdivision, right part](curve-de-casteljau-right.md)
+- [Delaunay algorithms and mesh generation](delaunay-algorithms-and-mesh-generation/README.md)

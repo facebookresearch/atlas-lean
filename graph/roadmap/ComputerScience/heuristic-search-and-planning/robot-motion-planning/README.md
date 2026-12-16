@@ -18,3 +18,4 @@ Planning collision-free motions of a robot among obstacles: bounded polygonal wo
 - [Topological complexity and configuration-space topology](topological-complexity-and-cspace-topology/README.md)
 - [Kinodynamic and differential-flatness planning](kinodynamic-and-flatness-planning/README.md)
 - [Direct collocation and convex trajectory optimization](direct-collocation-and-convex-trajectory-optimization/README.md)
+- [Visibility and guarding](visibility-and-guarding/README.md)
