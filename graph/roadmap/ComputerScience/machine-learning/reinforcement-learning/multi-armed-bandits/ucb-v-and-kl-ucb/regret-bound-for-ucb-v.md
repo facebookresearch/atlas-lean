@@ -31,7 +31,7 @@ $$
 The equality of the expected pseudo-regret and the regret is the regret decomposition (the source's Eq. (5)). The
 source proves the bound from its Theorem 3, which bounds the expected pull counts of the suboptimal arms through
 its Theorem 2, its Lemma 1 and the uniform deviation bound (9) of its Theorem 1, the empirical Bernstein bound (Theorem 3 and its proof,
-pp. 11–13, and the proof of Theorem 4, p. 13).
+pp. 11–13, and the proof of Theorem 4, pp. 13–14).
 
 ## Sources
 
