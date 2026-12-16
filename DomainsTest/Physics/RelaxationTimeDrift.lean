@@ -33,9 +33,9 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure
   intro drift
   obtain ⟨hLaw, _, hmean, hforce, hzero, hcurrent⟩ :=
     relaxation_time_drift_mobility_conductivity P (m := 2) (τ := 3) (n := 5) (q := -2)
-      (by norm_num) (by norm_num) (by norm_num) N M hN hM hNM age hm ha
-      (fun _ ↦ V) (fun _ ↦ hV) (fun _ ↦ hV0) ⟨_, fun _ ↦ le_rfl⟩
-      (hind.comp (Measurable.of_eval fun _ : ℤ ↦ measurable_id) measurable_id)
+      (by norm_num) (by norm_num) (by norm_num) N M hN (hFuture := hM) (hPastFuture := hNM)
+      age hm ha (fun _ ↦ V) (fun _ ↦ hV) (fun _ ↦ hV0) (hMeanSpeed := ⟨_, fun _ ↦ le_rfl⟩)
+      (hVelocityTimes := hind.comp (Measurable.of_eval fun _ : ℤ ↦ measurable_id) measurable_id)
   refine ⟨?_, hmean, hzero, ?_, ?_⟩
   · rw [measureReal_le_of_hasLaw_expMeasure (by norm_num) hLaw (by norm_num)]
     norm_num

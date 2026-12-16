@@ -95,9 +95,9 @@ private theorem carrier_current {d : ℕ} (n μ : ℝ≥0) (q : ℝ) (E : Fin d 
   congr 1
   ring
 
--- The underscored hypotheses are retained from the source model. A single observation needs
--- neither the future process nor independence of the histories and velocities, and only uses
--- integrability of the last velocity rather than the uniform mean-speed bound.
+-- Keep the original named arguments for the two-sided clock and the velocity family:
+-- hFuture, hPastFuture, hMeanSpeed and hVelocityTimes are not needed for a single observation.
+set_option linter.unusedVariables false in
 /-- In the stationary relaxation-time model, carriers of mass `m > 0` collide at Poisson times
 of rate `1 / τ`, with `τ > 0`. At an observation time chosen as the origin, `Npast t` counts
 collisions in `[-t, 0)` and `Nfuture t` in `(0, t]`; these are independent Poisson processes.
@@ -122,20 +122,21 @@ Eqs. (43.13)–(43.20), https://www.feynmanlectures.caltech.edu/I_43.html. The P
 collision model and uniform mean-speed bound are the relaxation-time model specified here;
 positive mass, nonnegative number density and measurability are explicit physical and
 probabilistic conditions. -/
+@[nolint unusedArguments]
 public theorem relaxation_time_drift_mobility_conductivity
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     {d : ℕ} {m τ n q : ℝ} (hm : 0 < m) (hτ : 0 < τ) (hn : 0 ≤ n)
     (Npast Nfuture : ℝ≥0 → Ω → ℕ)
     (hPast : IsPoissonProcess Npast (Real.toNNReal (1 / τ)) P)
-    (_hFuture : IsPoissonProcess Nfuture (Real.toNNReal (1 / τ)) P)
-    (_hPastFuture : IndepFun (fun ω t ↦ Npast t ω) (fun ω t ↦ Nfuture t ω) P)
+    (hFuture : IsPoissonProcess Nfuture (Real.toNNReal (1 / τ)) P)
+    (hPastFuture : IndepFun (fun ω t ↦ Npast t ω) (fun ω t ↦ Nfuture t ω) P)
     (age : Ω → ℝ) (hAgeMeas : AEMeasurable age P)
     (hAge : ∀ t : ℝ≥0, ∀ᵐ ω ∂P, (t : ℝ) < age ω ↔ Npast t ω = 0)
     (U : ℤ → Ω → Fin d → ℝ)
     (hVelocityIntegrable : ∀ k : ℤ, Integrable (U k) P)
     (hVelocityMean : ∀ k : ℤ, ∫ ω, U k ω ∂P = 0)
-    (_hMeanSpeed : ∃ C : ℝ, ∀ k : ℤ, ∫ ω, ‖U k ω‖ ∂P ≤ C)
-    (_hVelocityTimes : IndepFun (fun ω k ↦ U k ω)
+    (hMeanSpeed : ∃ C : ℝ, ∀ k : ℤ, ∫ ω, ‖U k ω‖ ∂P ≤ C)
+    (hVelocityTimes : IndepFun (fun ω k ↦ U k ω)
       (fun ω ↦ ((fun t ↦ Npast t ω), (fun t ↦ Nfuture t ω))) P) :
     let velocity : (Fin d → ℝ) → Ω → Fin d → ℝ :=
       fun F ω ↦ U 0 ω + (age ω / m) • F
