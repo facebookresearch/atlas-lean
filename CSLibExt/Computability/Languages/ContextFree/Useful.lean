@@ -41,7 +41,7 @@ variable {T : Type*} {g : ContextFreeGrammar T}
 nonterminal $S$ is useful when it appears in some derivation of some sentence: there are
 sentential forms $u$ and $v$ and a word of terminals $x$ such that $S \Rightarrow^* u A v$ and
 $u A v \Rightarrow^* x$ in $g$, where $\Rightarrow^*$ is derivation in zero or more rewriting
-steps (`ContextFreeGrammar.Derives`) and $x$ is read as a string of terminal symbols.
+steps and $x$ is read as a string of terminal symbols.
 
 Source: D. Grune and C. J. H. Jacobs, *Parsing Techniques: A Practical Guide*, Ellis Horwood,
 Chichester, 1990, Section 2.8, pp. 56–57 (useless non-terminals: a rule is not useless when it can
