@@ -20,19 +20,21 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Lindenlaub and Postel-Vinay's labor market with multidimensional types: a worker has a bundle
 $x$ of skills in a box $\prod_k [0, \bar x_k]$, a job has a bundle $y$ of attributes in a box
-$\prod_j [\underline y_j, \bar y_j]$, and a bilinear technology gives match output
-$p(x, y) = (x + a)^\top Q y$ and nonemployment income $p_0(x) = (x + a)^\top Q b$.
-`bilinearFlowSurplus` constructs the flow surplus $\xi(x, y) = (x + a)^\top Q (y - b)$ together
-with its defining equations on every admissible match: the double-sum form of $p$, the identity
-$\xi = p - p_0$, and the derivative $\sum_k q_{kj} (x_k + a_k)$ of $p$ in the direction of the
-$j$-th attribute. `HasSingleIndexRepresentation` says when a surplus function factors through a
-worker index and a job index.
+$\prod_j [\underline y_j, \bar y_j]$ (upper ends may be infinite), and a bilinear technology
+gives match output $p(x, y) = (x + a)^\top Q y$ and nonemployment income
+$p_0(x) = (x + a)^\top Q b$. `bilinearFlowSurplus` constructs the flow surplus
+$\xi(x, y) = (x + a)^\top Q (y - b)$ together with its defining equations on every admissible
+match: the double-sum form of $p$, the identity $\xi = p - p_0$, and the derivative
+$\sum_k q_{kj} (x_k + a_k)$ of $p$ in the direction of the $j$-th attribute.
+`HasSingleIndexRepresentation` says when, on admissible matches, a surplus function is a twice
+differentiable function of a worker index and a job index that are twice differentiable within
+their nonnegative orthants.
 
 ## Implementation notes
 
 * The surplus is given by its formula on all of $\mathbb R^X \times \mathbb R^Y$. Match output
   is linear in the job bundle, so its derivative at every job bundle is that linear map, whose
-  value at the $j$-th unit vector is the $j$-th column of $Q$ weighted by $x + a$.
+  value at the $j$-th unit vector is the dot product of $x + a$ with the $j$-th column of $Q$.
 * The construction uses none of the model's assumptions (positive dimensions, the bounds of the
   type spaces, a positive shift $a$, and an attribute with positive marginal output for every
   worker): the formulas hold for all real data. The definition keeps them as part of the model.
