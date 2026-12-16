@@ -49,6 +49,11 @@ They write into a static folder, STATIC, which is copied into `static/` before `
     scripts/build_search_index.py --public --static STATIC --graph-map DATA --atlas <atlas-lean at X> \
         --lean-src LEAN_SRC        # or --lean <toolchain>/bin/lean (the toolchain's binary, not elan's shim)
 
+By default the public wiki includes full write-ups for Algebra, Game Theory, Chemistry, Earth Science, Linear Algebra
+and Physics. The other fields still have topic listings. Pass `--full` with a comma-separated list of field or folder
+IDs to replace these defaults. When preparing a sparse export, use the same options with `--print-sparse-patterns`
+so that both the Markdown and the declaration links are available when generating the snapshot.
+
 Every input must come from X: `build_search_index.py --public` stops when the map's pin, the wiki and the checkout
 name different commits. Each script writes a manifest that names X: `dependencies/map/pin.json` (`commit`),
 `wiki/manifest.json` (`source.commit`; `wiki/index.json` has `commit` too) and `search/manifest.json`
