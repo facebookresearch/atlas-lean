@@ -1,6 +1,6 @@
 # A ray avoiding powers from a central cyclic subgroup
 
-Let $n\in\mathbb{N}$, let $G$ be a [finitely generated group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) having a thick end, and suppose that $g_1,\ldots,g_n$ [generate](../../../GroupTheory/group-basics/generated-subgroup.md) $G$. Suppose that the [center](../../../GroupTheory/group-basics/group-center.md) of $G$ contains a nontrivial, finitely generated torsion-free (no nontrivial element of finite order) [subgroup](../../../GroupTheory/group-basics/subgroup.md) $Z$. Then there are $a\in Z$ and an infinite word $w\in\{g_1,\ldots,g_n\}^{\mathbb{N}}$ labeling a ray such that
+Let $n\in\mathbb{N}$, let $G$ be a [finitely generated group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) having a thick end, and suppose that $g_1,\ldots,g_n$ [generate](../../../GroupTheory/group-basics/generated-subgroup.md) $G$. Suppose that the [center](../../../GroupTheory/group-basics/group-center.md) of $G$ contains a nontrivial, finitely generated torsion-free (no nontrivial element of finite order) [subgroup](../../../GroupTheory/group-basics/subgroup.md) $Z$. Then there are $a\in Z$ with $a\ne1$ and an infinite word $w\in\{g_1,\ldots,g_n\}^{\mathbb{N}}$ labeling a ray such that
 \[
 w_iw_{i+1}\cdots w_j\notin\langle a\rangle
 \qquad\text{for all }i,j\in\mathbb{N}\text{ with }i<j,

@@ -27,9 +27,9 @@ Clause 2 applies, for instance, to $\mathbb{Z} \times H$ for every finitely gene
 ## Expansion
 
 - Prove that $G$ has a torsion-free nilpotent [subgroup](../../../GroupTheory/group-basics/subgroup.md) $H$ of finite index (stated without proof in Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
-- Prove that $H$ is [finitely generated](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) (used without proof in Ballier and Stein, 2018, Section 4, proof of Theorem 1.1, citing Schreier's lemma).
+- Prove that $H$ is [finitely generated](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) (used without proof in Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
 - Prove that if $G$ is not virtually free then $H$ has a thick end (Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
-- Prove that the center of $H$ is finitely generated (used without proof in Ballier and Stein, 2018, Section 4, proof of Theorem 1.1, citing [4], Lemma 1.2.2).
+- Prove that the center of $H$ is finitely generated (used without proof in Ballier and Stein, 2018, Section 4, proof of Theorem 1.1, citing Wagner, *Stable Groups*, 1997, Lemma 1.2.2).
 - Prove that the center of $H$ is non-trivial (stated without proof in Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
 - Prove that if the domino problem of $H$ is undecidable then the domino problem of $G$ is undecidable (Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
 - Prove that every finitely generated virtually [free group](../../../GroupTheory/free-groups/free-group.md) has decidable [domino problem](domino-problem-of-a-group.md) (used without proof in Ballier and Stein, 2018, Section 1, citing Muller and Schupp, *Groups, the theory of ends, and context-free languages*, 1983, and Kuske and Lohrey, *Logical aspects of Cayley-graphs: the group case*, 2005).
