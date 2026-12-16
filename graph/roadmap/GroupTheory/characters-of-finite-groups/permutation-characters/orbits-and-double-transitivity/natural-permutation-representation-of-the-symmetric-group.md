@@ -22,7 +22,7 @@ In character notation, if $\pi_n$ denotes the permutation character of $S_n$ on 
 
 ## Expansion
 
-Prerequisite to attach: double transitivity of the natural action of $S_n$ for $n\ge 2$ (Chua, §7, first example on p. 34).
+- Prove that for $n\ge2$ the natural action of $S_n$ on $\{1,\dots,n\}$ is doubly transitive: for distinct $a_1,a_2$ and distinct $b_1,b_2$ some $\sigma\in S_n$ has $\sigma(a_1)=b_1$ and $\sigma(a_2)=b_2$ (stated without proof in Webb, §5.2, before Lemma 5.2.2, p. 77).
 
 ## Sources
 
