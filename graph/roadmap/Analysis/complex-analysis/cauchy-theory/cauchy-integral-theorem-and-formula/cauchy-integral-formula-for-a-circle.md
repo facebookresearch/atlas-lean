@@ -20,10 +20,13 @@ where the circle $C[w, R] = \{z : |z - w| = R\}$ is run through once countercloc
 ## Proof depends on
 
 - [ML estimate for contour integrals](../contour-integrals-and-antiderivatives/norm-contour-integral-le.md): applied to a parametrized circle.
+- [Contour integrals over homotopic closed paths agree](../the-general-cauchy-theorem-and-integral-formula/contour-integrals-over-homotopic-closed-paths-agree.md)
+- [Integral of the reciprocal over a circle](integral-of-reciprocal-over-circle.md)
+- [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md)
 
 ## Expansion
 
-Attach invariance of the integral under homotopy of closed paths, the integral of $1/z$ over a circle about $0$, translated here to $1/(z - w)$ over a circle about $w$, and continuity at a point of complex differentiability, derived here from the pointwise linear approximation (Lebl, Corollary 4.5.7, p. 112; Example 3.1.4, p. 54; §2.1.1, pp. 26–27).
+- Prove that a [holomorphic function](../cauchy-riemann-equations/holomorphic-function.md) is continuous (stated without proof in Lebl, 2026, §2.1, Proposition 2.1.3, p. 27).
 
 ## Sources
 
