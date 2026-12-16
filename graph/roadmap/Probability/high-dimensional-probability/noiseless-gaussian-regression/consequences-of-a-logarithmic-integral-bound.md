@@ -9,13 +9,13 @@ $$
 \log^-x=\begin{cases}+\infty,&x=0,\\ \max(-\log\bar x,0),&x>0,\end{cases}
 $$
 
-with $\log0=0$ inside the maxima; thus $x=\infty$ contributes $0$ to both parts. The extended log expectation of $f$ is
+with $\log0=0$ inside the maxima. The extended log expectation of $f$ is
 
 $$
 \mathbb E_\mu[\log f]=\int\log^+f\,d\mu-\int\log^-f\,d\mu\in[-\infty,\infty],
 $$
 
-the difference in the extended reals of two integrals with values in $[0,\infty]$, with $\infty-\infty=-\infty$. Let $R\ge0$ be a real number with
+the difference in the extended reals of two integrals with values in $[0,\infty]$, with $\infty-\infty=-\infty$. Let $R\ge0$ be a real number such that the integral of the nonnegative function $\log(1+\bar f)$, taken in $[0,\infty]$, satisfies
 
 $$
 \int\log\bigl(1+\bar f\bigr)\,d\mu\le R.
