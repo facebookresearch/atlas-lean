@@ -20,7 +20,8 @@ In particular $t\mapsto f(\gamma(t))$ is a solution of the first variational equ
 
 ## Expansion
 
-Attach the flow composition identity differentiated in the intermediate time $s$ in the proof of Lemma 12.1, §12.1, p. 316.
+- Prove that $\Phi_t(x_0) = \Phi_{t-s}(\Phi_s(x_0))$ for all times $s$ and $t$ (used without proof in Teschl, 2012, §12.1, proof of Lemma 12.1).
+- Prove that $\frac{\partial}{\partial s} \Phi_{t-s}(\Phi_s(x_0)) = -f(\Phi_{t-s}(\gamma(s))) + D\Phi_{t-s}(\gamma(s))\, f(\gamma(s))$ (Teschl, 2012, §12.1, proof of Lemma 12.1).
 
 ## Sources
 
