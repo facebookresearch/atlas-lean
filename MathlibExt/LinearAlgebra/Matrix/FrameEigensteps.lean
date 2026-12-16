@@ -364,7 +364,7 @@ $\mu\in\mathbb R^N$ and a table with rows $a_0,\dots,a_N\in\mathbb R^M$, the pre
 when $\lambda$ and $\mu$ are nonincreasing and nonnegative, row $0$ is zero, row $N$ is
 $\lambda$, each row interlaces the previous one from above ($a_{k-1,i}\le a_{k,i}$ for every
 $i$, and $a_{k,j}\le a_{k-1,i}$ whenever $i<j$), and row $k$ sums to $\mu_1+\cdots+\mu_k$.
-It follows that every row is nonincreasing. No positive lower frame bound is assumed.
+No positive lower frame bound is assumed.
 
 Source: J. Cahill, M. Fickus, D. G. Mixon, M. J. Poteet and N. K. Strawn, *Constructing
 finite frames of a given spectrum and set of lengths*, Appl. Comput. Harmon. Anal. 35
