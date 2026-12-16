@@ -330,6 +330,45 @@ theorem start_not_leaks_read : ¬files.Leaks .read start := by
     rcases hmem with rfl | rfl <;> simp [PrimOp.map] at heq
   · exact absurd (hx _ List.mem_cons_self) (by simp [start])
 
+/-! ### The effect of single primitive operations on the configurations of Example 2 -/
+
+/-- Entering `own` into `(Sam, Code)` turns `created` into `owned` with the same subjects and
+objects, and with `own` in the cell `(Sam, Code)`. -/
+example : owned.subjects = created.subjects ∧ owned.objects = created.objects ∧
+    Right.own ∈ owned.matrix .sam .code := by
+  obtain ⟨hS, hO, hm⟩ := PrimOp.mem_matrix_of_enter enterOwn_yields
+  exact ⟨hS, hO, (hm _ _ _).2 (.inl ⟨rfl, rfl, rfl⟩)⟩
+
+/-- Deleting `read` from `(Joe, Code)` in `shared` keeps the subjects; afterwards Joe can no longer
+read Code, while Sam still owns it. -/
+example : ∃ Q, (PrimOp.delete Right.read Name.joe Name.code).Yields shared Q ∧
+    Q.subjects = shared.subjects ∧ Right.read ∉ Q.matrix .joe .code ∧
+      Right.own ∈ Q.matrix .sam .code := by
+  obtain ⟨Q, h⟩ := PrimOp.exists_yields_delete (s := Name.joe) (o := Name.code) Right.read shared
+    (by simp [shared]) (by simp [shared])
+  obtain ⟨hS, -, hm⟩ := PrimOp.mem_matrix_of_delete h
+  exact ⟨Q, h, hS, fun hr => ((hm _ _ _).1 hr).1 ⟨rfl, rfl, rfl⟩,
+    (hm _ _ _).2 ⟨by decide, by simp [shared]⟩⟩
+
+/-- Creating the subject Code, which is not yet an object, in `start` makes Code a subject and an
+object, and every cell keeps its rights, so all cells stay empty. -/
+example : ∃ Q, (PrimOp.createSubject Name.code : PrimOp Right Name).Yields start Q ∧
+    Name.code ∈ Q.subjects ∧ Name.code ∈ Q.objects ∧ ∀ x y, Q.matrix x y = ∅ := by
+  obtain ⟨Q, h⟩ := PrimOp.exists_yields_createSubject (s := Name.code) start (by simp [start])
+  obtain ⟨-, hS, hO, hm⟩ := PrimOp.mem_matrix_of_createSubject h
+  refine ⟨Q, h, by simp [hS], by simp [hO], fun x y => ?_⟩
+  exact Set.eq_empty_of_forall_notMem fun r hr => by simpa [start] using (hm x y r).1 hr
+
+/-- Destroying the subject Joe in `shared` removes Joe from the objects and empties his row, so
+Joe can no longer read Code, while Sam still owns it. -/
+example : ∃ Q, (PrimOp.destroySubject Name.joe : PrimOp Right Name).Yields shared Q ∧
+    Name.joe ∉ Q.objects ∧ Right.read ∉ Q.matrix .joe .code ∧
+      Right.own ∈ Q.matrix .sam .code := by
+  obtain ⟨Q, h⟩ := PrimOp.exists_yields_destroySubject (s := Name.joe) shared (by simp [shared])
+  obtain ⟨-, hO, hm⟩ := PrimOp.mem_matrix_of_destroySubject h
+  exact ⟨Q, h, by simp [hO], fun hr => ((hm _ _ _).1 hr).1 rfl,
+    (hm _ _ _).2 ⟨by decide, by decide, by simp [shared]⟩⟩
+
 /-! ### Example 5 of the paper: a command that can leak without completing -/
 
 /-- Two generic rights `r₁` and `r₂`. -/

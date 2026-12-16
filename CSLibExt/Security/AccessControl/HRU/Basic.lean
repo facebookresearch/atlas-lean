@@ -216,10 +216,12 @@ theorem Yields.eq_enter_of_notMem_of_mem {op : PrimOp R N} {Q Q' : Configuration
     obtain ⟨hs, ho⟩ := Q'.mem_of_mem_matrix hQ'
     exact absurd (hkeep s hs o ho ▸ hQ') hQ
 
-/-- **The effect of entering a right.** If the primitive operation enter $r$ into $(s, o)$ turns
-the configuration $Q = (S, O, P)$ into $Q' = (S', O', P')$, then $S' = S$ and $O' = O$, and for
-all names $x$ and $y$ and every right $r'$, $r' \in P'[x, y]$ if and only if
-$(x, y, r') = (s, o, r)$ or $r' \in P[x, y]$. -/
+/-- **The effect of entering a right.** Write $S$, $O$ and $P$ for the subjects, the objects and
+the access matrix of a configuration $Q$, so that $P[x, y]$ is the set of rights of $x$ to $y$,
+and $S'$, $O'$ and $P'$ for those of a configuration $Q'$. If the primitive operation enter $r$
+into $(s, o)$ turns $Q$ into $Q'$, then $S' = S$ and $O' = O$, and for all names $x$ and $y$ and
+every right $r'$, $r' \in P'[x, y]$ if and only if $(x, y, r') = (s, o, r)$ or
+$r' \in P[x, y]$. -/
 theorem mem_matrix_of_enter {r : R} {s o : N} {Q Q' : Configuration R N}
     (h : (enter r s o).Yields Q Q') :
     Q'.subjects = Q.subjects ∧ Q'.objects = Q.objects ∧
@@ -233,10 +235,12 @@ theorem mem_matrix_of_enter {r : R} {s o : N} {Q Q' : Configuration R N}
   · rw [hr x y fun h ↦ hxy (Prod.mk.inj h)]
     exact ⟨Or.inr, fun h ↦ h.resolve_left fun h' ↦ hxy ⟨h'.1, h'.2.1⟩⟩
 
-/-- **The effect of deleting a right.** If the primitive operation delete $r$ from $(s, o)$ turns
-the configuration $Q = (S, O, P)$ into $Q' = (S', O', P')$, then $S' = S$ and $O' = O$, and for
-all names $x$ and $y$ and every right $r'$, $r' \in P'[x, y]$ if and only if
-$(x, y, r') \ne (s, o, r)$ and $r' \in P[x, y]$. -/
+/-- **The effect of deleting a right.** Write $S$, $O$ and $P$ for the subjects, the objects and
+the access matrix of a configuration $Q$, so that $P[x, y]$ is the set of rights of $x$ to $y$,
+and $S'$, $O'$ and $P'$ for those of a configuration $Q'$. If the primitive operation delete $r$
+from $(s, o)$ turns $Q$ into $Q'$, then $S' = S$ and $O' = O$, and for all names $x$ and $y$ and
+every right $r'$, $r' \in P'[x, y]$ if and only if $(x, y, r') \ne (s, o, r)$ and
+$r' \in P[x, y]$. -/
 theorem mem_matrix_of_delete {r : R} {s o : N} {Q Q' : Configuration R N}
     (h : (delete r s o).Yields Q Q') :
     Q'.subjects = Q.subjects ∧ Q'.objects = Q.objects ∧
@@ -251,10 +255,12 @@ theorem mem_matrix_of_delete {r : R} {s o : N} {Q Q' : Configuration R N}
   · rw [hr x y fun h ↦ hxy (Prod.mk.inj h)]
     exact ⟨fun h ↦ ⟨fun h' ↦ hxy ⟨h'.1, h'.2.1⟩, h⟩, And.right⟩
 
-/-- **The effect of creating a subject.** If the primitive operation create subject $s$ turns the
-configuration $Q = (S, O, P)$ into $Q' = (S', O', P')$, then $s \notin O$, $S' = S \cup \{s\}$
-and $O' = O \cup \{s\}$, and for all names $x$ and $y$ and every right $r'$, $r' \in P'[x, y]$ if
-and only if $r' \in P[x, y]$. -/
+/-- **The effect of creating a subject.** Write $S$, $O$ and $P$ for the subjects, the objects and
+the access matrix of a configuration $Q$, so that $P[x, y]$ is the set of rights of $x$ to $y$,
+and $S'$, $O'$ and $P'$ for those of a configuration $Q'$. If the primitive operation create
+subject $s$ turns $Q$ into $Q'$, then $s \notin O$, $S' = S \cup \{s\}$ and $O' = O \cup \{s\}$,
+and for all names $x$ and $y$ and every right $r'$, $r' \in P'[x, y]$ if and only if
+$r' \in P[x, y]$. -/
 theorem mem_matrix_of_createSubject {s : N} {Q Q' : Configuration R N}
     (h : (createSubject s : PrimOp R N).Yields Q Q') :
     s ∉ Q.objects ∧ Q'.subjects = insert s Q.subjects ∧ Q'.objects = insert s Q.objects ∧
@@ -276,10 +282,12 @@ theorem mem_matrix_of_createSubject {s : N} {Q Q' : Configuration R N}
   · obtain ⟨hx, hy⟩ := Q.mem_of_mem_matrix hr'
     rwa [hkeep x hx y hy]
 
-/-- **The effect of destroying a subject.** If the primitive operation destroy subject $s$ turns
-the configuration $Q = (S, O, P)$ into $Q' = (S', O', P')$, then $S' = S \setminus \{s\}$ and
-$O' = O \setminus \{s\}$, and for all names $x$ and $y$ and every right $r'$, $r' \in P'[x, y]$ if
-and only if $x \ne s$, $y \ne s$ and $r' \in P[x, y]$. -/
+/-- **The effect of destroying a subject.** Write $S$, $O$ and $P$ for the subjects, the objects
+and the access matrix of a configuration $Q$, so that $P[x, y]$ is the set of rights of $x$ to
+$y$, and $S'$, $O'$ and $P'$ for those of a configuration $Q'$. If the primitive operation destroy
+subject $s$ turns $Q$ into $Q'$, then $S' = S \setminus \{s\}$ and $O' = O \setminus \{s\}$, and
+for all names $x$ and $y$ and every right $r'$, $r' \in P'[x, y]$ if and only if $x \ne s$,
+$y \ne s$ and $r' \in P[x, y]$. -/
 theorem mem_matrix_of_destroySubject {s : N} {Q Q' : Configuration R N}
     (h : (destroySubject s : PrimOp R N).Yields Q Q') :
     Q'.subjects = Q.subjects \ {s} ∧ Q'.objects = Q.objects \ {s} ∧
