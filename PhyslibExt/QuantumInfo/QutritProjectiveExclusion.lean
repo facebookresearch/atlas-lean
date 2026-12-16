@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import PhyslibExt.Quantum.FiniteState
 import MathlibExt.Analysis.InnerProductSpace.GramEquivalence
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum.RealSqrt
@@ -77,8 +78,9 @@ local notation "E" => EuclideanSpace ℂ (Fin 3)
 
 /-! ## A. Born probabilities and overlap parameters -/
 
-/-- **Squared pure-state overlap.** For two normalized qutrit vectors $v,w$, the
-squared overlap is $|\langle v,w\rangle|^2$, independent of either global phase.
+/-- **Squared pure-state overlap.** For vectors $v,w\in\mathbb C^3$ of any norm, the squared
+modulus $|\langle v,w\rangle|^2$ of their inner product. For normalized states this is their
+squared overlap.
 
 Source: C. M. Caves, C. A. Fuchs and R. Schack, *Conditions for compatibility of quantum state
 assignments*, Phys. Rev. A 66 (2002), 062111, [DOI](https://doi.org/10.1103/PhysRevA.66.062111),
@@ -87,42 +89,33 @@ read in [arXiv:quant-ph/0206110v1](https://arxiv.org/pdf/quant-ph/0206110v1#page
 def overlapSq (v w : E) : ℝ :=
   Complex.normSq ⟪v, w⟫_ℂ
 
-/-- **Born probability in an orthonormal basis.** For a normalized qutrit state,
-the probability of measurement outcome $j$ is the squared modulus of the state's coordinate
-along the $j$-th basis vector.
-
-Source: C. M. Caves, C. A. Fuchs and R. Schack, *Conditions for compatibility of quantum state
-assignments*, Phys. Rev. A 66 (2002), 062111, [DOI](https://doi.org/10.1103/PhysRevA.66.062111),
-read in [arXiv:quant-ph/0206110v1](https://arxiv.org/pdf/quant-ph/0206110v1#page=12),
-§V.B, (16)–(19), pp. 12–13. -/
-def bornProbability (b : OrthonormalBasis Q ℂ E) (v : E) (j : Q) : ℝ :=
-  Complex.normSq (b.repr v j)
-
-/-- **Labelled projective exclusion.** An orthonormal basis of the full qutrit space
-can be labelled so that outcome $i$ has zero Born probability on input state $i$, for each
-of the three normalized inputs.
+/-- **Labelled projective exclusion.** For any vectors $\psi_0,\psi_1,\psi_2\in\mathbb C^3$,
+there is an orthonormal basis $(b_0,b_1,b_2)$ with $\langle b_i,\psi_i\rangle=0$ for each $i$,
+that is, outcome $i$ has zero Born probability on input $i$. The case of interest is three
+normalized states.
 
 Source: C. M. Caves, C. A. Fuchs and R. Schack, *Conditions for compatibility of quantum state
 assignments*, Phys. Rev. A 66 (2002), 062111, [DOI](https://doi.org/10.1103/PhysRevA.66.062111),
 read in [arXiv:quant-ph/0206110v1](https://arxiv.org/pdf/quant-ph/0206110v1#page=12),
 §V.B, (16)–(19), pp. 12–13. -/
 def HasLabelledExclusion (ψ : Q → E) : Prop :=
-  ∃ b : OrthonormalBasis Q ℂ E, ∀ i, bornProbability b (ψ i) i = 0
+  ∃ b : OrthonormalBasis Q ℂ E, ∀ i, Quantum.FiniteState.bornProb b (ψ i) i = 0
 
-/-- **Projective exclusion of a triple.** There is an orthonormal measurement of
-three outcomes such that each outcome has zero probability for at least one of the three
-normalized input states. This does not assume distinct labels for the excluded states.
+/-- **Projective exclusion of a triple.** For any vectors $\psi_0,\psi_1,\psi_2\in\mathbb C^3$,
+there is an orthonormal basis of $\mathbb C^3$ in which every outcome has zero Born probability
+for at least one of the three vectors. Distinct labels for the excluded vectors are not
+assumed. The case of interest is three normalized states.
 
 Source: C. M. Caves, C. A. Fuchs and R. Schack, *Conditions for compatibility of quantum state
 assignments*, Phys. Rev. A 66 (2002), 062111, [DOI](https://doi.org/10.1103/PhysRevA.66.062111),
 read in [arXiv:quant-ph/0206110v1](https://arxiv.org/pdf/quant-ph/0206110v1#page=12),
 §V.B, (16)–(19), pp. 12–13. -/
 def HasProjectiveExclusion (ψ : Q → E) : Prop :=
-  ∃ b : OrthonormalBasis Q ℂ E, ∀ j, ∃ i, bornProbability b (ψ i) j = 0
+  ∃ b : OrthonormalBasis Q ℂ E, ∀ j, ∃ i, Quantum.FiniteState.bornProb b (ψ i) j = 0
 
-/-- **Closed overlap condition.** For squared overlaps $x,y,z$, the sum of the three
-overlaps and twice their geometric product square root is at most one:
-$x+y+z+2\sqrt{xyz}\le 1$.
+/-- **Closed overlap condition.** For real $x,y,z$, the inequality
+$x+y+z+2\sqrt{xyz}\le 1$, where $\sqrt{\cdot}$ is the real square root, taken to be $0$ at
+negative arguments. For three squared overlaps this is the closed overlap condition.
 
 Source: C. M. Caves, C. A. Fuchs and R. Schack, *Conditions for compatibility of quantum state
 assignments*, Phys. Rev. A 66 (2002), 062111, [DOI](https://doi.org/10.1103/PhysRevA.66.062111),
@@ -220,8 +213,9 @@ private lemma energy (v : E) (hn : ‖v‖ = 1) :
     e.symm
 
 private lemma zeroBorn (b : OrthonormalBasis Q ℂ E) (v : E) (j : Q) :
-    bornProbability b v j = 0 ↔ b.repr v j = 0 :=
-  Complex.normSq_eq_zero
+    Quantum.FiniteState.bornProb b v j = 0 ↔ b.repr v j = 0 := by
+  rw [Quantum.FiniteState.bornProb, ← OrthonormalBasis.repr_apply_apply, sq_eq_zero_iff,
+    norm_eq_zero]
 
 private lemma necessary (ψ : Q → E) (hn : ∀ i, ‖ψ i‖ = 1) (he : HasLabelledExclusion ψ) :
     OverlapCondition (overlapSq (ψ 0) (ψ 1)) (overlapSq (ψ 1) (ψ 2))
@@ -259,7 +253,6 @@ private def hollow (a b : ℝ) (g12 g23 g13 : ℂ) : Q → E :=
     col (Real.sqrt (1 - b)) 0 (g12 / (Real.sqrt (1 - a) : ℂ)),
     col (g23 / (Real.sqrt (1 - b) : ℂ)) (g13 / (Real.sqrt a : ℂ)) 0]
 
-set_option maxHeartbeats 900000 in
 -- Check the nine complex Gram entries before extending the span isometry.
 private lemma suff (ψ : Q → E) (hn : ∀ i, ‖ψ i‖ = 1) {a b c : ℝ}
     (hh : params a b c (overlapSq (ψ 0) (ψ 1)) (overlapSq (ψ 1) (ψ 2)) (overlapSq (ψ 0) (ψ 2))) :
@@ -321,10 +314,10 @@ private lemma suff (ψ : Q → E) (hn : ∀ i, ‖ψ i‖ = 1) {a b c : ℝ}
 
 /-! ## C. Labelling the excluded states and the closed criterion -/
 
-/-- **Distinct excluded outcomes.** For three normalized, pairwise nonorthogonal
-qutrit states, a measurement in an orthonormal basis rules out some state on every outcome
-if and only if it can be labelled to rule out input $i$ on outcome $i$. If one state were
-excluded twice, another state excluded on the remaining outcome would be orthogonal to it.
+/-- **Distinct excluded outcomes.** For three normalized, pairwise nonorthogonal qutrit
+states $\psi_0,\psi_1,\psi_2$, there is an orthonormal basis in which every outcome has zero Born
+probability for at least one of the states if and only if there is an orthonormal basis
+$(b_0,b_1,b_2)$ with $\langle b_i,\psi_i\rangle=0$ for each $i$.
 
 Source: C. M. Caves, C. A. Fuchs and R. Schack, *Conditions for compatibility of quantum state
 assignments*, Phys. Rev. A 66 (2002), 062111, [DOI](https://doi.org/10.1103/PhysRevA.66.062111),
@@ -353,9 +346,9 @@ lemma exclusion_iff_labelled (ψ : Q → E) (hn : ∀ i, ‖ψ i‖ = 1)
       · subst l; rw [(zeroBorn ..).mp (hf t), zero_mul]
     let e : Q ≃ Q := Equiv.ofBijective f ((Finite.injective_iff_bijective).mp inj)
     refine ⟨b.reindex e, fun i ↦ ?_⟩; have hj := hf (e.symm i)
-    change bornProbability b (ψ (e (e.symm i))) (e.symm i) = 0 at hj
+    change Quantum.FiniteState.bornProb b (ψ (e (e.symm i))) (e.symm i) = 0 at hj
     rw [e.apply_symm_apply] at hj
-    simpa only [bornProbability, OrthonormalBasis.repr_reindex] using hj
+    simpa only [Quantum.FiniteState.bornProb, OrthonormalBasis.reindex_apply] using hj
   · rintro ⟨b, h⟩; exact ⟨b, fun j ↦ ⟨j, h j⟩⟩
 
 /-- **Projective exclusion of three pure qutrits.** Let three normalized qutrit
@@ -374,8 +367,7 @@ CFS give the projective criterion and print a strict inequality in (28).
 Source: B. C. Stacey, *SIC-POVMs and Compatibility among Quantum States*,
 [arXiv:1404.3774v4](https://arxiv.org/pdf/1404.3774v4#page=3), §I, (9)–(10), p. 3,
 states the closed discriminant condition and the equivalence; §II, (11), p. 3, gives the
-boundary value $x=y=z=1/4$. The proof here includes the double root, and the test uses an explicit
-rank-two trine. -/
+boundary value $x=y=z=1/4$. -/
 theorem projective_exclusion_iff (ψ : Q → E) (hn : ∀ i, ‖ψ i‖ = 1)
     (pair : Pairwise fun i j ↦ ⟪ψ i, ψ j⟫_ℂ ≠ 0) :
     HasProjectiveExclusion ψ ↔
