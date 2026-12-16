@@ -19,7 +19,7 @@ See also [Kunen inconsistency](kunen-inconsistency.md).
 
 ## Expansion
 
-Supply the reduction of a nontrivial elementary embedding of $(V_{\lambda+2},\in)$ into itself to the setting of [the fixed-point obstruction](no-large-set-of-fixed-points-at-height-lambda-plus-two.md); the source states the ZFC theorem in §1, footnote 1, citing Kanamori, *The Higher Infinite*, p. 319 (not read), before treating the rank-segment proof as a task.
+Supply the reduction of a nontrivial elementary embedding of $(V_{\lambda+2},\in)$ into itself to the setting of [the fixed-point obstruction](no-large-set-of-fixed-points-at-height-lambda-plus-two.md); the source states the ZFC theorem in §1, footnote 1, citing Kanamori, *The Higher Infinite* (not read), before treating the rank-segment proof as a task.
 
 ## Sources
 
