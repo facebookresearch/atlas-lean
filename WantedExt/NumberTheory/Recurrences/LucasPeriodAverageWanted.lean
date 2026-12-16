@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.Recurrences.DegenerateSecondOrder
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage
+public import MathlibExt.NumberTheory.Recurrences.LucasUniform
 public import MathlibExt.NumberTheory.Recurrences.NondegenerateLucasPair
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.GCDMonoid.Finset
@@ -444,58 +445,6 @@ public theorem_wanted lucasUPeriod_prime_properties (params : LucasSequenceParam
           ∀ i, 2 ≤ i → lucasUPeriod params (2 ^ i) =
             2 ^ max (i + 1 - g) 1 * lucasUPeriod params 2)) ∧
     lucasURestrictedPeriod params 1 = 1 ∧ lucasUPeriod params 1 = 1
-
-/-- **Uniform distribution of Lucas sequences modulo primes dividing the discriminant.** Let $U$
-be the Lucas sequence with integer parameters $P$ and $Q$, where the pair $(P, Q)$ is
-nondegenerate, and write $\pi(m)$ and $\rho(m)$ for the period and the restricted period of $U$
-modulo $m$; for a positive integer $N$ and a residue $r$ modulo $N$, let $c_N(r)$ be the number of
-$k < \pi(N)$ with $U_k \equiv r \pmod N$. Let $p$ be a prime with $p \nmid Q$ and
-$p \mid P^2 - 4Q$, and put $E = \lfloor \pi(p) / \rho(p) \rfloor$. Then: (i) $\rho(p) = p$,
-$\rho(p) \mid \pi(p)$, and $c_p(r) = E$ for every residue $r$ modulo $p$; (ii) if $p \ge 5$, then
-for every $i \ge 1$, $\rho(p^i) = p^i$, $\pi(p^i) = p^i E$, and $c_{p^i}(r) = E$ for every residue
-$r$ modulo $p^i$; (iii) if $p = 2$, then $P$ is even, and if moreover $P \equiv 2 \pmod 4$, then
-for every $i \ge 1$, $\rho(2^i) = 2^i$, and if in addition $Q \equiv 1 \pmod 4$, then
-$c_{2^i}(r) = 1$ for every residue $r$ modulo $2^i$; (iv) if $p = 3$, then $3 \mid P^2 - Q$, and
-if $9 \nmid P^2 - Q$, then for every $i \ge 1$, $\rho(3^i) = 3^i$ and $c_{3^i}(r) = E$ for every
-residue $r$ modulo $3^i$; (v) if $p = 2$ and the $2$-adic valuation of $P$ is $e \ge 2$, then
-$\rho(2^i) = 2^{\max(i + 1 - e, 1)}$ for every $i \ge 1$; (vi) if $p = 3$ and the $3$-adic
-valuation of $P^2 - Q$ is $d \ge 2$, then $\rho(3^i) = 3^{\max(i + 1 - d, 1)}$ for every $i \ge 1$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 1.5
-(`integers-2024-A36-thm-1-5`). -/
-public theorem_wanted lucasU_uniform_of_prime_dvd_discr (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (p : ℕ) (hp : p.Prime)
-    (hpb : ¬ (p : ℤ) ∣ params.q)
-    (hpD : (p : ℤ) ∣ params.p ^ 2 - 4 * params.q) :
-    (lucasURestrictedPeriod params p = p ∧
-      lucasURestrictedPeriod params p ∣ lucasUPeriod params p ∧
-      ∀ r : ZMod p, ((Finset.range (lucasUPeriod params p)).filter
-          fun k => (lucasU params k : ZMod p) = r).card =
-        lucasUPeriod params p / lucasURestrictedPeriod params p) ∧
-    (5 ≤ p → ∀ i, 1 ≤ i →
-      lucasURestrictedPeriod params (p ^ i) = p ^ i ∧
-      lucasUPeriod params (p ^ i) =
-        p ^ i * (lucasUPeriod params p / lucasURestrictedPeriod params p) ∧
-      ∀ r : ZMod (p ^ i), ((Finset.range (lucasUPeriod params (p ^ i))).filter
-          fun k => (lucasU params k : ZMod (p ^ i)) = r).card =
-        lucasUPeriod params p / lucasURestrictedPeriod params p) ∧
-    (p = 2 → (2 : ℤ) ∣ params.p ∧
-      (params.p ≡ 2 [ZMOD 4] → ∀ i, 1 ≤ i →
-        lucasURestrictedPeriod params (2 ^ i) = 2 ^ i ∧
-        (-params.q ≡ -1 [ZMOD 4] → ∀ r : ZMod (2 ^ i),
-          ((Finset.range (lucasUPeriod params (2 ^ i))).filter
-            fun k => (lucasU params k : ZMod (2 ^ i)) = r).card = 1))) ∧
-    (p = 3 → (3 : ℤ) ∣ params.p ^ 2 - params.q ∧
-      (¬ (9 : ℤ) ∣ params.p ^ 2 - params.q → ∀ i, 1 ≤ i →
-        lucasURestrictedPeriod params (3 ^ i) = 3 ^ i ∧
-        ∀ r : ZMod (3 ^ i), ((Finset.range (lucasUPeriod params (3 ^ i))).filter
-            fun k => (lucasU params k : ZMod (3 ^ i)) = r).card =
-          lucasUPeriod params 3 / lucasURestrictedPeriod params 3)) ∧
-    (p = 2 → ∀ c, 2 ≤ c → padicValInt 2 params.p = c → ∀ i, 1 ≤ i →
-      lucasURestrictedPeriod params (2 ^ i) = 2 ^ max (i + 1 - c) 1) ∧
-    (p = 3 → ∀ d, 2 ≤ d → padicValInt 3 (params.p ^ 2 - params.q) = d → ∀ i, 1 ≤ i →
-      lucasURestrictedPeriod params (3 ^ i) = 3 ^ max (i + 1 - d) 1)
 
 /-- **Divisibility and multiplicativity of the orbit lcm.** Let $P$ and $Q \ne 0$ be integers and
 $U$ the Lucas sequence given by $U_0 = 0$, $U_1 = 1$ and $U_{k+2} = P U_{k+1} - Q U_k$. Let
