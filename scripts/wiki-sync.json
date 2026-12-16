@@ -180758,6 +180758,7 @@
 "ParentChildConsensus.support": "76b018b76842a50d",
 "ParentChildConsensus.union_min_iff_max": "8d05173f8ea425e3",
 "ParentChildConsensus.weight": "4ae7da9a51772e7a",
+"ParityBlocks.budget": "6668f62832c7f48a",
 "ParityProduct.evenIndicator": "a86fbeac6838ac9e",
 "ParityProduct.parityCoeff": "820d9f2de103efe1",
 "ParityProduct.prod_evenIndicator_mul_prod_neg_one_pow_modEq": "39ef60835d2f2a6a",
