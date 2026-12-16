@@ -8,8 +8,12 @@ $$F(t)=\frac{a_0}{2}t+C+\sum_{n=1}^{\infty}\left(\frac{a_n}{q_n}\sin(q_nt)-\frac
 
 Here $F$ is continuous on the whole real line: $F(t)-F(0)=\int_0^t f(u)\,du$. Its derivative equals $f(t)$ at every continuity point of $f$. The nonconstant modes are periodic, so $F$ is $2L$-periodic when $a_0=0$.
 
+The coefficients are $a_n=L^{-1}\int_{-L}^L f(t)\cos(n\pi t/L)\,dt$ for $n\ge0$ and $b_n=L^{-1}\int_{-L}^L f(t)\sin(n\pi t/L)\,dt$ for $n\ge1$ (Lebl, p. 208).
+
 ## Depends on
 
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): the variable upper limit defines the primitive, including for $t<0$.
 - [Is Piecewise Continuous](../../../../../Biology/systems-biology/cell-and-tissue-dynamics/cellular-and-biochemical-dynamics/optimal-enzyme-allocation-in-metabolic-pathways/is-piecewise-continuous.md): for real data, the finite-partition condition applies to both $f$ and its derivative on the pieces, not to a global derivative at jumps.
 - [Symmetric Fourier partial sums](../../convergence-of-fourier-series/fourier-partial-sum.md): pair the positive and negative modes in the real trigonometric series, rescaling the argument for period $2L$.
