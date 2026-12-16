@@ -92,11 +92,9 @@ lemma bond_isingSumConfigEquiv_symm_inr (s : ConfigSpace V) (t : ConfigSpace W)
 variable (G : SimpleGraph V) (H : SimpleGraph W)
   [DecidableRel G.Adj] [DecidableRel H.Adj]
 
-omit [DecidableEq V] [DecidableEq W] in
 lemma sum_bond_isingSumConfigEquiv_symm (s : ConfigSpace V) (t : ConfigSpace W) :
     (∑ e ∈ (G ⊕g H).edgeFinset, bond (isingSumConfigEquiv.symm (s, t)) e) =
       (∑ e ∈ G.edgeFinset, bond s e) + ∑ e ∈ H.edgeFinset, bond t e := by
-  classical
   rw [FK.fsm_edgeFinset_sum, Finset.sum_union (FK.fsm_images_disjoint G H)]
   congr 1
   · rw [Finset.sum_image (fun _ _ _ _ h => FK.fsm_map_inl_injective h)]
@@ -106,7 +104,6 @@ lemma sum_bond_isingSumConfigEquiv_symm (s : ConfigSpace V) (t : ConfigSpace W) 
 
 /-! ## B. Factorization of the Gibbs distribution -/
 
-omit [DecidableEq V] [DecidableEq W] in
 lemma hamiltonian_isingSumConfigEquiv_symm (h : ℝ)
     (s : ConfigSpace V) (t : ConfigSpace W) :
     hamiltonian (G ⊕g H) h (isingSumConfigEquiv.symm (s, t)) =
@@ -116,7 +113,6 @@ lemma hamiltonian_isingSumConfigEquiv_symm (h : ℝ)
   simp only [spin_isingSumConfigEquiv_symm_inl, spin_isingSumConfigEquiv_symm_inr]
   ring
 
-omit [DecidableEq V] [DecidableEq W] in
 lemma isingWeight_isingSumConfigEquiv_symm (beta h : ℝ)
     (s : ConfigSpace V) (t : ConfigSpace W) :
     isingWeight (G ⊕g H) beta h (isingSumConfigEquiv.symm (s, t)) =
