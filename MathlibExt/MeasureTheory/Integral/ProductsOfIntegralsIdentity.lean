@@ -51,6 +51,8 @@ private theorem setIntegral_square_mul {S : Set ℝ} {F G : ℝ → ℝ} (hF : I
   · rw [Measure.volume_eq_prod]
     exact setIntegral_prod_mul F G S S
 
+-- The integrability of `f`, `g`, `h` and `z` is not used by the proof; it is kept because the
+-- source assumes it.
 /--
 **A difference of products of integrals equals an integral over the ordered triangle.** Let `f`,
 `g`, `h` and `z` be real-valued Lebesgue integrable functions on `[a, b]` such that the products
@@ -62,9 +64,6 @@ integral is against product Lebesgue measure (`volume` on `ℝ × ℝ`, definiti
 `Set.Icc a b`.
 
 This formulation explicitly assumes Lebesgue integrability of `fg`, `zh`, `fh` and `gz`.
-
-The integrability of `f`, `g`, `h` and `z` is not used by the proof; it is kept because the source
-assumes it.
 
 Source: H. Chade, "Matching with noise and the acceptance curse", Journal of Economic Theory
 129(1):81–113, 2006, https://doi.org/10.1016/j.jet.2005.01.008 (version read: the typeset journal

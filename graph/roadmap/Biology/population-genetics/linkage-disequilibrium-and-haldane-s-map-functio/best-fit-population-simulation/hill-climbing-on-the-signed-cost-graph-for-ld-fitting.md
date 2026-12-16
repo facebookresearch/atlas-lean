@@ -14,10 +14,6 @@
 
 - [Gametic linkage disequilibrium](../../../quantitative-genetics/dominance-linkage-disequilibrium/ld-d.md)
 
-## Expansion
-
-(Derived, not stated in the source.) Along an edge with nonpositive cost the move turns $0 \to 1$ only towards $-1$ and $1 \to 0$ only towards $+1$; once a coordinate changes sign it cannot change back, so no directed cycle exists. Acyclicity means no move is ever undone, every cell of the new column is touched at most twice, and with hashing each candidate cell is found in constant time. The number of ones moved is bounded by $p_{k+1}n$ because $|D^{\mathrm{target}}_l| \le p_{k+1}$.
-
 ## Sources
 
 - L. Parida and N. Haiminen, *SimBA: simulation algorithm to fit extant-population distributions*, BMC Bioinformatics 16 (2015), 82, Problem $k$-CMP, Eqs. (5)–(9), Lemmas 1–3 and Corollary 1. <https://doi.org/10.1186/s12859-015-0525-0> (PMCID: PMC4372275)
