@@ -1,12 +1,12 @@
 # Conservation of total energy for a classical Dirichlet wave
 
-Let $\Omega\subset\mathbb R^n$ be a bounded open set with smooth boundary, and let $0<T<\infty$. Suppose $u$ is a real classical wave on $\Omega\times(0,T)$, twice continuously differentiable up to the boundary, satisfying $u_{tt}=\Delta_x u$. Assume that $u=0$ on the lateral boundary $\partial\Omega\times[0,T]$ and that $u(\cdot,0)=0$ on $\Omega$. Its total energy is
+Let $\Omega\subset\mathbb R^n$ be a bounded open set with smooth boundary, and let $0<T<\infty$. Suppose $u$ is real-valued and in $C^2(\overline\Omega\times[0,T])$, with $u_{tt}=\Delta_x u$ on $\Omega\times(0,T)$. Assume that $u=0$ on the lateral boundary $\partial\Omega\times[0,T]$. Its total energy is
 
 $$
  E(t)=\frac12\int_\Omega\left(u_t(x,t)^2+|\nabla_x u(x,t)|^2\right)\,dx.
 $$
 
-Then $E'(t)=0$ for $0<t<T$, and $E(t)=E(0)$ for $0\le t\le T$. No zero initial velocity is required.
+Then $E'(t)=0$ for $0<t<T$, and $E(t)=E(0)$ for $0\le t\le T$. The initial displacement and velocity need not vanish throughout the interior.
 
 ## Depends on
 
@@ -23,6 +23,7 @@ Then $E'(t)=0$ for $0<t<T$, and $E(t)=E(0)$ for $0\le t\le T$. No zero initial v
 
 ## Proof depends on
 
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity and boundedness on the closed cylinder give continuity of the total energy at the endpoint times.
 - [Local conservation of energy for the classical wave equation](local-conservation-of-classical-wave-energy.md)
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): the closure of the bounded spatial domain times a compact time interval is compact.
 - [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the continuous time derivative of the energy density is uniformly bounded on that compact set.
@@ -33,7 +34,8 @@ Then $E'(t)=0$ for $0<t<T$, and $E(t)=E(0)$ for $0\le t\le T$. No zero initial v
 
 ## Sources
 
-- Juha Kinnunen, [*Partial Differential Equations*, §6.7](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=192), Aalto University, 2025, definition of the cylinder, its boundary and the energy on printed p. 189; energy calculation on p. 190 before Theorem 6.26. The zero data are imposed on the base as well as the sides.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=299), Toronto PDF build of 28 January 2026, §9.2.1, (9.2.2)–(9.2.3), p. 289: the integrated flux identity on a spacetime domain, here a fixed cylinder at unit speed.
+- Juha Kinnunen, [*Partial Differential Equations*, §6.7](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=192), Aalto University, 2025, definition of the cylinder, its boundary and the energy on printed p. 189; energy calculation on p. 190 before Theorem 6.26. That calculation is presented with zero data also on the initial face; the cylinder flux identity cited above permits nonzero initial displacement.
 - [Kinnunen, §4.1, Theorems 4.4 and 4.5(1)](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=102), printed p. 99: the first Green identity used on p. 190 follows here by applying (4.4) to $u_t$ and $\partial_{x_j}u$ and summing over $j$.
 
 ## Related topics
