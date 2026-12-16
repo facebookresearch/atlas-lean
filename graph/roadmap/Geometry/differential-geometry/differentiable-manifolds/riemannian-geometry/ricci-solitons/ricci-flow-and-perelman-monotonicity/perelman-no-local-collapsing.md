@@ -33,7 +33,6 @@ This rules out finite-time collapsed singularity models and provides the injecti
 ## Expansion
 
 - Prove that $\tau \mapsto \mu(g(0), \tau)$ is continuous on $(0, \infty)$ (used without proof in Kleiner–Lott, 2008, §13, proof of Theorem 13.3).
-- Prove that sequence-form noncollapsing implies a uniform $\kappa = \kappa(g(0), T, \rho) > 0$ such that each ball of radius $r \le \rho$ with $|\operatorname{Rm}| \le r^{-2}$ has volume at least $\kappa r^n$ (Kleiner–Lott, 2008, §13, end of proof of Theorem 13.3).
 
 ## Sources
 

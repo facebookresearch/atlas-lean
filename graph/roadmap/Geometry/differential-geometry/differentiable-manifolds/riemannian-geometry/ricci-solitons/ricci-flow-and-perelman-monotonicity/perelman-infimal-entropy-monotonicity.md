@@ -25,10 +25,6 @@ $$
 - [Existence of a smooth minimizer for Perelman's infimal entropy](perelman-infimal-entropy-minimizer.md)
 - [Perelman's F- and W-entropy functionals and monotonicity formulas](perelman-f-and-w-entropy-monotonicity.md)
 
-## Expansion
-
-- Prove that monotonicity of $\mathcal W$ implies $\mu(g(t_2), t_0 - t_2) \ge \mu(g(t_1), t_0 - t_1)$ whenever $0 \le t_1 < t_2 < T$ and $t_2 < t_0$ (Kleiner–Lott, 2008, §12, monotonicity of the infimal entropy).
-
 ## Sources
 
 - B. Kleiner and J. Lott, [*Notes on Perelman's papers*](https://doi.org/10.2140/gt.2008.12.2587), Geom. Topol. 12 (2008), 2587–2855, §12, monotonicity of $\mu(g(t),t_0-t)$.
