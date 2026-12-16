@@ -21,11 +21,11 @@ Let $\mathcal A$ be an abelian category, let $K(\mathcal A)$ be the homotopy cat
 ## Expansion
 
 - Define a complex $P$ in an abelian category $\mathcal A$ to be K-projective when the complex of abelian groups $\operatorname{Hom}^\bullet(P,X)$, with $\operatorname{Hom}^n(P,X)=\prod_p\operatorname{Hom}(P^p,X^{p+n})$, is acyclic for every acyclic complex $X$ (Spaltenstein, 1988, Introduction, Definition before Theorem C).
-- Define a complex $X$ in an abelian category to be acyclic when $H^n(X)=0$ for every $n$ (used without definition in Spaltenstein, 1988, Introduction).
+- Define a complex $X$ in an abelian category to be acyclic when $H^n(X)=0$ for every $n$ (used without proof in Spaltenstein, 1988, Introduction).
 - Define a morphism of complexes $f:X\to Y$ in an abelian category to be a quasi-isomorphism when the induced maps $H^n(X)\to H^n(Y)$ are isomorphisms for every $n$ (Spaltenstein, 1988, Introduction).
 - Define the homotopy category $K(\mathcal A)$ of an abelian category $\mathcal A$ as the category whose objects are the complexes in $\mathcal A$ and whose morphisms are the homotopy classes of morphisms of complexes (Spaltenstein, 1988, Introduction).
-- Define an abelian category as an additive category with kernels and cokernels in which every monomorphism is the kernel of a morphism and every epimorphism is the cokernel of a morphism (used without definition in Spaltenstein, 1988, Introduction).
-- Define the localization functor $Q:K(\mathcal A)\to D(\mathcal A)$ to the [derived category](derived-category.md) as a functor sending quasi-isomorphisms to isomorphisms through which every functor on $K(\mathcal A)$ that sends quasi-isomorphisms to isomorphisms factors uniquely (used without definition in Spaltenstein, 1988, Section 0.1).
+- Define an abelian category as an additive category with kernels and cokernels in which every monomorphism is the kernel of a morphism and every epimorphism is the cokernel of a morphism (used without proof in Spaltenstein, 1988, Introduction).
+- Define the localization functor $Q:K(\mathcal A)\to D(\mathcal A)$ to the [derived category](derived-category.md) as a functor sending quasi-isomorphisms to isomorphisms through which every functor on $K(\mathcal A)$ that sends quasi-isomorphisms to isomorphisms factors uniquely (used without proof in Spaltenstein, 1988, Section 0.1).
 - Prove that for cochain complexes $A^\bullet$ and $B^\bullet$ in an abelian category and every integer $n$, the $n$-th cohomology of the Hom complex $\operatorname{Hom}^\bullet(A^\bullet,B^\bullet)$ is the group of homotopy classes of chain maps $A^\bullet\to B^\bullet[n]$ (used without proof in Spaltenstein, 1988, 0.4(3)).
 
 ## Sources
