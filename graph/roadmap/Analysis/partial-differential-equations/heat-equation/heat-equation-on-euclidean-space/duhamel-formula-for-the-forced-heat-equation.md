@@ -30,7 +30,9 @@ Then $\partial_t u(t,x)=\tfrac12\Delta_x u(t,x)+F(t,x)$ for $t>0$ and $x\in\math
 
 ## Expansion
 
-Attach the bounded-continuous initial trace in Driver’s Theorem 45.1 (pp. 949–950) and the spatial integration by parts and varying-time approximate-identity limit in the proof of Theorem 45.3 (p. 951).
+- Prove that for bounded continuous $g$, $(p_t*g)(x)\to g(x)$ as $t\downarrow0$, uniformly for $x$ in [compact](../../../../Topology/compactness/compact-subsets/compact-subset.md) sets (Driver, 2003, Chapter 45, proof of Theorem 45.1, p. 950).
+- Prove that $\int_\varepsilon^t\bigl(p_\tau*\tfrac12\Delta F(t-\tau,\cdot)\bigr)(x)\,d\tau=\int_\varepsilon^t\bigl(\tfrac12\Delta p_\tau*F(t-\tau,\cdot)\bigr)(x)\,d\tau$ for $0<\varepsilon<t$ (used without proof in Driver, 2003, Chapter 45, proof of Theorem 45.3, p. 951).
+- Prove that $\bigl(p_\varepsilon*F(t-\varepsilon,\cdot)\bigr)(x)\to F(t,x)$ as $\varepsilon\downarrow0$ (used without proof in Driver, 2003, Chapter 45, proof of Theorem 45.3, p. 951).
 
 ## Sources
 
