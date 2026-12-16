@@ -28,7 +28,7 @@ globally asymptotically stabilizes $(X^*, Y^*, S^*)$ on $(0,\infty)^2\times(0,S_
 
 ## Remarks
 
-The source's claims beyond the statement above. "When $\lambda = 0$ (i.e when $\gamma = 0$; recall (29)), by using (24) we conclude that assumption (C) is equivalent to the requirement that the inequality $p_0\mu(S) > b$ holds for all $S \in [S^*, S_{\text{in}}]$." (Karafyllis, Loko, Krstić and Chaillet, arXiv:2502.09310, Section 3, after (30).)
+The source's claims beyond the statement above. For $\lambda = 0$, that is, for $\gamma = 0$ (by (29)), it follows from (24) that assumption (C) amounts to requiring $p_0\mu(S) > b$ for every $S \in [S^*, S_{\text{in}}]$ (Karafyllis, Loko, Krstić and Chaillet, arXiv:2502.09310, Section 3, after (30)).
 
 ## Sources
 

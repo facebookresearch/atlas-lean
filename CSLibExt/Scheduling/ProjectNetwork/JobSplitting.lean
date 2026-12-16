@@ -14,6 +14,7 @@ public import Mathlib.Combinatorics.Digraph.Basic
 
 import Mathlib.Basic.Finite.Prod
 import Mathlib.Basic.Finite.Sum
+import Mathlib.Data.List.Basic
 
 @[expose] public section
 
@@ -247,11 +248,6 @@ theorem sum_map_splitDuration {J : Type*} {G : Digraph J} (d : J → ℕ)
             ((l.filterMap SplitArc.job?).map d).sum
           rw [ih]
           exact zero_add _
-private theorem mem_getLast?_cons_of_mem {α : Type*} {j m : α} {c' : List α}
-    (hm : m ∈ c'.getLast?) : m ∈ (j :: c').getLast? := by
-  cases c' with
-  | nil => simp at hm
-  | cons m' rest => simpa using hm
 private theorem job?_some {J : Type*} {G : Digraph J} {e : SplitArc G} {j : J}
     (h : SplitArc.job? e = some j) : e = .job j := by
   cases e with
@@ -502,7 +498,7 @@ private theorem exists_walk_output_of_chain {J : Type*} {G : Digraph J} :
     have hc' : c'.IsChain G.Adj := (List.isChain_cons.1 hc).2
     have hpair : ∀ m ∈ c'.head?, G.Adj j m := (List.isChain_cons.1 hc).1
     have hlast' : ∀ m ∈ c'.getLast?, ∀ k, ¬ G.Adj m k :=
-      fun m hm k hkm => hlast m (mem_getLast?_cons_of_mem hm) k hkm
+      fun m hm k hkm => hlast m (List.mem_getLast?_cons hm) k hkm
     have hi' : c' = [] → ∀ k, ¬ G.Adj j k := by
       intro he
       subst he
@@ -565,7 +561,7 @@ theorem exists_isArcWalk_filterMap_job?_eq {J : Type*} {G : Digraph J} {c : List
     have hc' : c'.IsChain G.Adj := (List.isChain_cons.1 hc).2
     have hpair : ∀ m ∈ c'.head?, G.Adj j m := (List.isChain_cons.1 hc).1
     have hlast' : ∀ m ∈ c'.getLast?, ∀ k, ¬ G.Adj m k :=
-      fun m hm k hkm => hfinish m (mem_getLast?_cons_of_mem hm) k hkm
+      fun m hm k hkm => hfinish m (List.mem_getLast?_cons hm) k hkm
     have hi' : c' = [] → ∀ k, ¬ G.Adj j k := by
       intro he
       subst he

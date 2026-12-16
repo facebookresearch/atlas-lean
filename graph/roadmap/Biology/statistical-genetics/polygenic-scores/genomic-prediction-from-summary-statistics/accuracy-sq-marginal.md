@@ -10,7 +10,7 @@ genetic value `xᵀ β` is
 
 `(h² L / M)² / (h² (h² T / M + (1 - h²) L / N))`,
 
-the [accuracy formula](accuracy-formula.md), where `L = tr R²` is the
-[sum of the LD scores](ld-score-sum.md) and `T = tr R³` the
+the [accuracy formula](accuracy-formula.md), where `L` is the
+[sum of the LD scores](ld-score-sum.md) and `T` the
 [trace of the cube of the LD matrix](ld-cube.md), with the convention `x / 0 = 0` (both sides are
 `0` when `h² = 0`).
