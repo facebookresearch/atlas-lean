@@ -26,7 +26,7 @@ The statement is Theorem 2 of the source, which says that satisfiability is $\Si
 The source obtains the theorem from its Theorem 1 and from the fact that the recurring tiling problem is $\Sigma^1_1$-complete, which it cites to its reference [18], D. Harel, *Journal of the ACM* 33 (1986) (p. 269). Four steps have no page:
 
 - The $\Sigma^1_1$-hardness of the recurring tiling problem restricted to tilings that place the designated tile in the first column only, the form that Theorem 1 reduces. The source asserts that this restriction loses no generality (p. 263) and gives no reduction to it.
-- The versions of Lemmas 1 and 2 and of Theorem 1 for GALC and CALC, with $[!]$ replaced by $[\{h, v, s\}]$ and $[\langle\{h, v, s\}\rangle]$ and PALC by $\mathrm{PALC}^{\{h,v,s\}}$, which the source claims in one sentence (p. 269).
+- The versions of Lemmas 1 and 2 and of Theorem 1 for GALC and CALC, with $[!]$ replaced by $[\{h, v, s\}]$ and $[\langle\{h, v, s\}\rangle]$ and PALC by $\mathrm{PALC}^{\{h,v,s\}}$, which the source claims in one sentence (p. 269). Claims 1 and 2 of the proof of Lemma 2 announce formulas $\mathsf{centre} \to \Diamond_s\chi$ (p. 267), which are not of the form $\bigwedge_{i \in G}\Box_i\psi_i$ that group announcements take (p. 262), and the source does not give the announcements that replace them.
 - The computability of the map from instances to the codes of the formulas of Theorem 1, with the grid formula's variables taken as distinct members of $x_0, x_1, \dots$, which the source leaves implicit.
 - The composition of two many-one reductions, which the source leaves implicit.
 

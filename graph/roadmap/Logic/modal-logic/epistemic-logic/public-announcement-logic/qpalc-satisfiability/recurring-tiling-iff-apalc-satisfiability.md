@@ -31,6 +31,13 @@ The source's claims beyond the statement above. The source says that the constru
 - [A tiling of the quadrant in which the designated tile stays in the first column gives a model of the grid formula](tiling-gives-model-of-grid-formula.md)
 - [A model of the grid formula gives a tiling of the quadrant](model-of-grid-formula-gives-tiling.md)
 
+## Expansion
+
+The source proves the theorem from Lemmas 1 and 2 and two steps that no page states:
+
+- The structure of a model of $\Psi_T$: the labelling of grid points from the proof of Lemma 2 (p. 267), under which grid points with the same label are indistinguishable by formulas of PALC (Claims 1 and 2, pp. 267–268), extended by $\mathit{no\_change}$ so that the grid points reachable through $h$, $v$ and $s$ are labelled by the points of $\mathbb N \times \mathbb N$ (proof of Theorem 1, pp. 268–269).
+- In the half where $\tau^*$ occurs only finitely often in the first column: after the announcement of $\blacksquare_{\{h,s\}}\neg p^*$, the grid points above the last row that contains $p^*$ still form a tiled copy of $\mathbb N \times \mathbb N$ at which $\Psi_T$ holds. The source asserts this without checking the conjuncts of $\Psi_T$ that contain $[!]$ (p. 269).
+
 ## Sources
 
 - R. Galimullin and L. B. Kuijer, "Satisfiability of arbitrary public announcement logic with common knowledge is Σ¹₁-hard", in *Proceedings of the Conference on Theoretical Aspects of Rationality and Knowledge (TARK 2023)*, Electronic Proceedings in Theoretical Computer Science 379, 2023, pp. 260–271, <https://doi.org/10.4204/EPTCS.379.21>; read as arXiv:2307.05060v1, <https://arxiv.org/abs/2307.05060v1>, the published typeset version with the proceedings' page numbers: Definitions 3.1 and 3.2, p. 263, and Section 3.2, Theorem 1 with its proof and the paragraph after it, pp. 268–269.
