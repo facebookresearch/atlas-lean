@@ -17,6 +17,10 @@ $$
 - [Perelman's F- and W-entropy functionals and monotonicity formulas](perelman-f-and-w-entropy-monotonicity.md)
 - [Riemannian volume](../../riemannian-volume/riemannian-volume.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - B. Kleiner and J. Lott, [*Notes on Perelman's papers*](https://doi.org/10.2140/gt.2008.12.2587), Geom. Topol. 12 (2008), 2587–2855, §12, variational definition of $\mu$.

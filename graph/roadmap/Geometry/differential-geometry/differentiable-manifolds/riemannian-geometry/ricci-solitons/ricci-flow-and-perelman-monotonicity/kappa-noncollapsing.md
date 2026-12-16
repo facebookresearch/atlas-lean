@@ -22,6 +22,10 @@ $$
 - [Riemann curvature endomorphism](../../curvature-of-riemannian-manifolds/riemann-curvature.md)
 - [Riemannian volume](../../riemannian-volume/riemannian-volume.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - B. Kleiner and J. Lott, [*Notes on Perelman's papers*](https://doi.org/10.2140/gt.2008.12.2587), Geom. Topol. 12 (2008), 2587–2855, §13, definition of $\kappa$-noncollapsing on a scale following Theorem 13.3.
