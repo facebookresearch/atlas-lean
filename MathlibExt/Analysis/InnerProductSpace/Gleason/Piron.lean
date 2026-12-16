@@ -497,8 +497,8 @@ $\langle p, c_i \rangle \ge 0$, such that
 $\langle c_{i+1}, p - \langle p, c_i \rangle c_i \rangle = 0$ for every $i < n$: each point lies on
 the descent through the previous one.
 
-Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §5 (Geometric
-Lemma). -/
+Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
+Philos. Soc. 98 (1985), 117-128, §5 (Geometric Lemma). -/
 theorem exists_descent_chain {p s t : EuclideanSpace ℝ (Fin 3)} (hp : ‖p‖ = 1)
     (hs : s ∈ northern p) (hsp : s ≠ p) (ht : t ∈ northern p) (htp : t ≠ p)
     (hl : latitude p t < latitude p s) :

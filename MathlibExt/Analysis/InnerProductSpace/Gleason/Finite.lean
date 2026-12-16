@@ -69,7 +69,9 @@ $\mu(I) = 1$ for the identity $I$. Then there is exactly one continuous linear o
 $H$ that is positive (self-adjoint, with $\operatorname{Re} \langle \rho x, x \rangle \ge 0$ for
 every $x \in H$), satisfies $\operatorname{Re} \operatorname{tr}(\rho) = 1$, and satisfies
 $\mu(P) = \operatorname{Re} \operatorname{tr}(\rho P)$ for every orthogonal projection $P$ on $H$.
--/
+
+Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
+(1957), 885-893, Theorems 3.5 and 4.1, in the finite-dimensional complex case. -/
 theorem existsUnique_density_of_orthonormalBasis
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
       [CompleteSpace H] [FiniteDimensional ℂ H] {N : ℕ} (hN : 3 ≤ N)

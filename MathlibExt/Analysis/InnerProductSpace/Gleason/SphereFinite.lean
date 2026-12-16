@@ -182,9 +182,9 @@ $(f(b_\lambda))_{\lambda \in \Lambda}$ is unconditionally summable with sum $1$.
 of $H$ spanned by a finite orthonormal family $e_1, \dots, e_n$ (with $n = 0$ for $K = 0$), the
 weight $w(K)$ is $f(e_1) + \dots + f(e_n)$. Let $M$ be a finite-dimensional subspace of $H$ with
 $w(M) \ne 0$. Then $P \mapsto w(\operatorname{ran} P) / w(M)$, for continuous linear operators $P$
-on $M$ with range $\operatorname{ran} P \subseteq M$, is a frame function on the projection lattice
-of $M$: it is nonnegative on orthogonal projections, additive on orthogonal projections $P$, $Q$ of
-$M$ with $PQ = 0$, and equal to $1$ at the identity of $M$. -/
+on $M$, with $\operatorname{ran} P$ regarded as a subspace of $H$, is a frame function on the
+projection lattice of $M$: it is nonnegative on orthogonal projections, additive on orthogonal
+projections $P$, $Q$ of $M$ with $PQ = 0$, and equal to $1$ at the identity of $M$. -/
 noncomputable def frameFunctionOn (M : Submodule ℂ H) [FiniteDimensional ℂ M]
     (hM : f.weight M ≠ 0) : FrameFunction M where
   μ P := f.weight ((LinearMap.range (P : M →ₗ[ℂ] M)).map M.subtype) / f.weight M
@@ -211,7 +211,11 @@ $F(x) = \|x\|^2 f(x / \|x\|)$ for $x \ne 0$, $F(0) = 0$, its quadratic extension
 finite-dimensional subspace $M$ of $H$ of dimension at least $3$ there is a continuous linear
 operator $T$ on $M$ that is positive (self-adjoint, with
 $\operatorname{Re} \langle T x, x \rangle \ge 0$ for every $x \in M$) and satisfies
-$F(z) = \operatorname{Re} \langle T z, z \rangle$ for every $z \in M$. -/
+$F(z) = \operatorname{Re} \langle T z, z \rangle$ for every $z \in M$.
+
+Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
+(1957), 885-893, §1 (p. 886, the restriction of a frame function to a closed subspace) and Theorem
+3.5. -/
 theorem exists_isPositive_subspace (M : Submodule ℂ H) [FiniteDimensional ℂ M]
     (hM : 3 ≤ finrank ℂ M) :
     ∃ T : M →L[ℂ] M, T.IsPositive ∧ ∀ z : M, f.quad z = (⟪T z, z⟫_ℂ).re := by

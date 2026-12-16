@@ -185,7 +185,8 @@ $f(b_1) + \dots + f(b_n) = W$ for every orthonormal basis $(b_1, \dots, b_n)$ of
 Only the values of $f$ at unit vectors matter, and neither a sign condition nor any regularity is
 required. For $n = 0$ the only basis is empty and the condition says $W = 0$.
 
-Source: Gleason 1957, J. Math. Mech. 6, 885-893, §1. -/
+Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
+(1957), 885-893, §1. -/
 def IsFrameFunction (𝕜 : Type*) [RCLike 𝕜] {n : ℕ} (f : EuclideanSpace 𝕜 (Fin n) → ℝ)
     (W : ℝ) : Prop :=
   ∀ b : OrthonormalBasis (Fin n) 𝕜 (EuclideanSpace 𝕜 (Fin n)), ∑ i, f (b i) = W

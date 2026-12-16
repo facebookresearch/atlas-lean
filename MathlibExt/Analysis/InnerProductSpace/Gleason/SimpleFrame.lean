@@ -167,7 +167,8 @@ the Euclidean inner product. Let $s \ne p$ be a unit vector with $\langle p, s \
 $s'$ a unit vector on the descent through $s$: $\langle p, s' \rangle \ge 0$ and
 $\langle s', p - \langle p, s \rangle s \rangle = 0$. Then $f(s') \le f(s)$.
 
-Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §4. -/
+Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
+Philos. Soc. 98 (1985), 117-128, §4. -/
 theorem descent_le (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ f p) (hE : ∀ e ∈ equator p, f e = m)
     {s s' : EuclideanSpace ℝ (Fin 3)} (hs : s ∈ northern p) (hsp : s ≠ p)
@@ -217,7 +218,8 @@ the Euclidean inner product. Let $s$, $t$ be unit vectors with $\langle p, s \ra
 $\langle p, t \rangle \ge 0$ and $\langle p, s \rangle^2 < \langle p, t \rangle^2$. Then
 $f(s) \le f(t)$.
 
-Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §5. -/
+Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
+Philos. Soc. 98 (1985), 117-128, §5. -/
 theorem le_of_latitude_lt (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ f p) (hE : ∀ e ∈ equator p, f e = m)
     {s t : EuclideanSpace ℝ (Fin 3)} (hs : s ∈ northern p) (ht : t ∈ northern p)
@@ -549,7 +551,8 @@ $u$. Let $m$ be a real number with $f(e) = m$ for every unit vector $e$ orthogon
 equator of $p$). Here $\langle \cdot, \cdot \rangle$ is the Euclidean inner product. Then
 $f(s) = m + (f(p) - m) \langle p, s \rangle^2$ for every unit vector $s$.
 
-Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §5, Theorem. -/
+Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
+Philos. Soc. 98 (1985), 117-128, §5, Theorem. -/
 theorem eq_add_mul_latitude (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ f p) (hE : ∀ e ∈ equator p, f e = m) :
     ∀ s : EuclideanSpace ℝ (Fin 3), ‖s‖ = 1 → f s = m + (f p - m) * latitude p s := by

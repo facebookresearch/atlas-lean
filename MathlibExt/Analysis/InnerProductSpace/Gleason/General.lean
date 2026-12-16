@@ -522,8 +522,9 @@ function with $f(b_1) + f(b_2) + f(b_3) = W$ for every orthonormal basis $(b_1, 
 $\mathbb{R}^3$ and $f(x) \ge 0$ for every unit vector $x$. Then there is a real symmetric
 $3 \times 3$ matrix $A$ with $f(x) = x^{\mathsf T} A x$ for every unit vector $x \in \mathbb{R}^3$.
 
-Source: Gleason 1957, J. Math. Mech. 6, 885-893, Theorem 2.8; the proof follows Cooke, Keane, Moran
-1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §7. -/
+Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
+(1957), 885-893, Theorem 2.8; the proof follows Cooke, Keane, Moran, *An elementary proof of
+Gleason's theorem*, Math. Proc. Cambridge Philos. Soc. 98 (1985), 117-128, §7. -/
 theorem frameFunction_regular_sphere (f : EuclideanSpace ℝ (Fin 3) → ℝ) {W : ℝ}
     (hf : IsFrameFunction ℝ f W) (h0 : ∀ x, ‖x‖ = 1 → 0 ≤ f x) :
     ∃ A : Matrix (Fin 3) (Fin 3) ℝ, A.IsSymm ∧ ∀ x, ‖x‖ = 1 → f x = ⇑x ⬝ᵥ (A *ᵥ ⇑x) := by

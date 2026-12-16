@@ -57,7 +57,10 @@ is the conjugate transpose), $p(I) = 1$ for the identity matrix $I$, and $p(P + 
 for all orthogonal projections $P$, $Q$ with $PQ = 0$. Then there is exactly one $N \times N$
 complex matrix $\rho$ that is positive semidefinite (Hermitian, with $v^* \rho v \ge 0$ for every
 $v \in \mathbb{C}^N$), has $\operatorname{tr} \rho = 1$, and satisfies
-$p(P) = \operatorname{Re} \operatorname{tr}(\rho P)$ for every orthogonal projection $P$. -/
+$p(P) = \operatorname{Re} \operatorname{tr}(\rho P)$ for every orthogonal projection $P$.
+
+Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
+(1957), 885-893, Theorems 3.5 and 4.1, in the finite-dimensional complex case. -/
 theorem ProjectionPackage.gleason_representation (OP : ProjectionPackage N) (hN : 3 ≤ N) :
     ∃! ρ : Matrix (Fin N) (Fin N) ℂ, ρ.PosSemidef ∧ ρ.trace = 1 ∧
       ∀ P, IsStarProjection P → OP.p P = ((ρ * P).trace).re :=

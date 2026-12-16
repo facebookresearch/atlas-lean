@@ -57,7 +57,10 @@ basis $(b_1, b_2, b_3)$ of $\mathbb{R}^3$ and $f(x) \ge 0$ for every unit vector
 real symmetric $3 \times 3$ matrix $A$ with $f(x) = x^{\mathsf T} A x$ for every unit vector
 $x \in \mathbb{R}^3$.
 
-This definition only states the lemma; its proof is a separate result of the development. -/
+This definition only states the lemma; its proof is a separate result of the development.
+
+Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
+(1957), 885-893, Theorem 2.8. -/
 def CoreLemma : Prop :=
   ∀ (f : EuclideanSpace ℝ (Fin 3) → ℝ) (W : ℝ), IsFrameFunction ℝ f W →
     (∀ x, ‖x‖ = 1 → 0 ≤ f x) →
@@ -76,7 +79,10 @@ $P^2 = P$ and $P^* = P$, where $P^*$ is the conjugate transpose), $p(I) = 1$ for
 $I$, and $p(P + Q) = p(P) + p(Q)$ for all orthogonal projections $P$, $Q$ with $PQ = 0$. Then there
 is exactly one $N \times N$ complex matrix $\rho$ that is positive semidefinite (Hermitian, with
 $v^* \rho v \ge 0$ for every $v \in \mathbb{C}^N$), has $\operatorname{tr} \rho = 1$, and satisfies
-$p(P) = \operatorname{Re} \operatorname{tr}(\rho P)$ for every orthogonal projection $P$. -/
+$p(P) = \operatorname{Re} \operatorname{tr}(\rho P)$ for every orthogonal projection $P$.
+
+Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
+(1957), 885-893, Theorems 3.5 and 4.1, in the finite-dimensional complex case, from Theorem 2.8. -/
 theorem ProjectionPackage.gleason_representation_of_core (hcore : CoreLemma) (hN : 3 ≤ N)
     (OP : ProjectionPackage N) :
     ∃! ρ : Matrix (Fin N) (Fin N) ℂ, ρ.PosSemidef ∧ ρ.trace = 1 ∧

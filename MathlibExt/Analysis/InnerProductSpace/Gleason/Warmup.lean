@@ -127,7 +127,8 @@ that $|f(a)| \le K$ for every $a \in [0, 1]$ and $f(a) + f(b) + f(c) = w$ for al
 $a, b, c \in [0, 1]$ with $a + b + c = 1$. Then $f(a) = (w - 3 f(0)) \, a + f(0)$ for every
 $a \in [0, 1]$.
 
-Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §3. -/
+Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
+Philos. Soc. 98 (1985), 117-128, §3. -/
 theorem affine_of_sum_eq_const {f : ℝ → ℝ} {w K : ℝ}
     (hK : ∀ a, a ∈ Set.Icc (0 : ℝ) 1 → |f a| ≤ K)
     (h : ∀ a b c : ℝ, a ∈ Set.Icc (0 : ℝ) 1 → b ∈ Set.Icc (0 : ℝ) 1 → c ∈ Set.Icc (0 : ℝ) 1 →
@@ -167,7 +168,8 @@ empty, and $f : \mathbb{R} \to \mathbb{R}$ a function with $f(0) = 0$ such that 
 all $a < b$ in $[0, 1] \setminus C$, and $f(a) + f(b) + f(c) = 1$ for all $a, b, c$ in
 $[0, 1] \setminus C$ with $a + b + c = 1$. Then $f(a) = a$ for every $a \in [0, 1] \setminus C$.
 
-Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §3. -/
+Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
+Philos. Soc. 98 (1985), 117-128, §3. -/
 theorem eq_self_of_monotone_sum_eq_one {C : Set ℝ} (hC : C.Countable) (hC1 : C ⊆ Set.Ioo 0 1)
     {f : ℝ → ℝ} (hf0 : f 0 = 0)
     (hmono : ∀ a b : ℝ, a ∈ Set.Icc (0 : ℝ) 1 → b ∈ Set.Icc (0 : ℝ) 1 → a ∉ C → b ∉ C →

@@ -549,7 +549,10 @@ orthonormal pair $x, y$ of $\mathbb{C}^N$ and all real $\alpha$, $\beta$ with
 $\alpha^2 + \beta^2 = 1$, where
 $c_{x,y} = f\bigl((x + y)/\sqrt{2}\bigr) - \tfrac12 \bigl(f(x) + f(y)\bigr)$. Then there is a
 Hermitian $N \times N$ complex matrix $A$ with $f(v) = \operatorname{Re}(v^* A v)$ for every unit
-vector $v$, where $v^* A v = \sum_{j,k} \overline{v_j} A_{jk} v_k$. -/
+vector $v$, where $v^* A v = \sum_{j,k} \overline{v_j} A_{jk} v_k$.
+
+Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
+(1957), 885-893, Lemmas 3.3 and 3.4 (pp. 890-892). -/
 theorem exists_isHermitian_of_isRealPlaneRegular (hreg : IsRealPlaneRegular OP.frame) :
     ∃ A : Matrix (Fin N) (Fin N) ℂ, A.IsHermitian ∧
       ∀ v, ‖v‖ = 1 → OP.frame v = (star (⇑v) ⬝ᵥ (A *ᵥ ⇑v)).re := by
@@ -637,7 +640,10 @@ every unit vector $x \in \mathbb{R}^3$. Then
 $f(\alpha x + \beta y) = \alpha^2 f(x) + \beta^2 f(y) + 2 \alpha \beta \, c_{x,y}$ for every
 orthonormal pair $x, y$ of $\mathbb{C}^N$ and all real $\alpha$, $\beta$ with
 $\alpha^2 + \beta^2 = 1$, where
-$c_{x,y} = f\bigl((x + y)/\sqrt{2}\bigr) - \tfrac12 \bigl(f(x) + f(y)\bigr)$. -/
+$c_{x,y} = f\bigl((x + y)/\sqrt{2}\bigr) - \tfrac12 \bigl(f(x) + f(y)\bigr)$.
+
+Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
+(1957), 885-893, proof of Theorem 3.5 (p. 892). -/
 theorem isRealPlaneRegular_of_triples (hN : 3 ≤ N)
     (h : ∀ e : Fin 3 → EuclideanSpace ℂ (Fin N), Orthonormal ℂ e →
       ∃ A : Matrix (Fin 3) (Fin 3) ℝ, A.IsSymm ∧

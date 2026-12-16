@@ -369,7 +369,8 @@ vector $u$.
 
 No continuity of $f$ is assumed.
 
-Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §6, Theorem. -/
+Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
+Philos. Soc. 98 (1985), 117-128, §6, Theorem. -/
 theorem exists_forall_le (hf : IsFrameFunction ℝ f W) {M m : ℝ}
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ M)
     (hm : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → m ≤ f u) :

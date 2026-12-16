@@ -219,8 +219,8 @@ basis $(b_1, b_2, b_3)$ of $\mathbb{R}^3$. Let $w, s, t, s', t'$ be unit vectors
 such that $s, t, s', t'$ are orthogonal to $w$, $s$ is orthogonal to $t$ and $s'$ is orthogonal to
 $t'$. Then $f(s) + f(t) = f(s') + f(t')$.
 
-Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §2 (property P3).
--/
+Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
+Philos. Soc. 98 (1985), 117-128, §2 (property P3). -/
 theorem four_point (hf : IsFrameFunction ℝ f W) {w s t s' t' : EuclideanSpace ℝ (Fin 3)}
     (hw : ‖w‖ = 1) (hs : ‖s‖ = 1) (ht : ‖t‖ = 1) (hs' : ‖s'‖ = 1) (ht' : ‖t'‖ = 1)
     (hsw : ⟪s, w⟫_ℝ = 0) (htw : ⟪t, w⟫_ℝ = 0) (hs'w : ⟪s', w⟫_ℝ = 0) (ht'w : ⟪t', w⟫_ℝ = 0)
@@ -238,8 +238,8 @@ unit vector with $f(s) > M - \xi$, then some unit vector $t$ orthogonal to $s$ h
 
 For instance, $M$ and $m$ can be the supremum and the infimum of $f$ on the unit sphere.
 
-Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §2 (property P4).
--/
+Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
+Philos. Soc. 98 (1985), 117-128, §2 (property P4). -/
 theorem exists_orthogonal_lt (hf : IsFrameFunction ℝ f W) {M m : ℝ}
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ M)
     (hm : ∀ δ : ℝ, 0 < δ → ∃ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 ∧ f u < m + δ)
@@ -384,8 +384,8 @@ symmetric. Then $f(s) = s^{\mathsf T} A s$ is a frame function on $\mathbb{R}^3$
 $\operatorname{tr} A$: $f(b_1) + f(b_2) + f(b_3) = \operatorname{tr} A$ for every orthonormal basis
 $(b_1, b_2, b_3)$ of $\mathbb{R}^3$.
 
-Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §2, Proposition.
--/
+Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
+Philos. Soc. 98 (1985), 117-128, §2, Proposition. -/
 theorem isFrameFunction_quadForm (A : Matrix (Fin 3) (Fin 3) ℝ) :
     IsFrameFunction ℝ (fun s : EuclideanSpace ℝ (Fin 3) => ⇑s ⬝ᵥ (A *ᵥ ⇑s)) A.trace := by
   intro b
