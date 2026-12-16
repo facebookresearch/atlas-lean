@@ -115,7 +115,7 @@ lemma bc118_membership_NOT_needed_for_count (ω : ConfigSpace (Sym2 (Site d))) (
 /-! ## B. Summary -/
 
 lemma bc118_status :
-    (∀ {V : Type} [Fintype V] [DecidableEq V] (F : SimpleGraph V) [DecidableRel F.Adj]
+    (∀ {V : Type} [Fintype V] (F : SimpleGraph V) [DecidableRel F.Adj]
       (B H : V → Prop) (v : V), F.degree v = 1 → ¬ B v → ¬ H v →
       ¬ bc116_ThroughPathCovered F B H) ∧
     (∃ (F' : SimpleGraph (Fin 3)) (_ : DecidableRel F'.Adj) (v : Fin 3),
@@ -127,7 +127,7 @@ lemma bc118_status :
       (univ.filter (fun v => 3 ≤ G.degree v)).card
         ≤ (univ.filter (fun v => G.degree v = 1)).card) := by
   refine ⟨?_, bc118_pathUnion_can_have_pendant, ?_, ?_⟩
-  · intro V _ _ F _ B H v hdeg hvB hvH
+  · intro V _ F _ B H v hdeg hvB hvH
     exact bc118_degreeOnePendant_not_covered F hdeg hvB hvH
   · intro ω L R h; exact bc69_coarseTcount_le_boundary ω L R h
   · intro V _ _ G _ hacyc hmin

@@ -57,7 +57,6 @@ extending inequalities from increasing events to all local events. The headline
 open StatMech ConfigSpace
 open scoped BigOperators Pointwise
 
-
 namespace StatMech
 
 namespace FK

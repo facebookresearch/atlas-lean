@@ -90,7 +90,6 @@ lemma hasDerivAt_bcWeight {p : ℝ} (hp : 0 < p) (hp1 : p < 1) (q : ℝ)
     HasDerivAt (fun p => bcWeight G C p q ω)
       (bcWeight G C p q ω
         * ((∑ e ∈ G.edgeFinset, (coordR e ω - p)) / (p * (1 - p)))) p := by
-  classical
   have h := (hasDerivAt_edgeProduct_clean G hp hp1 ω).mul_const
     (q ^ numClustersBC G C ω)
   refine h.congr_deriv ?_
