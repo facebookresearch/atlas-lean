@@ -19,10 +19,9 @@ $$\lim_{N \to \infty} P\bigl(\tau_m > t/(Nr_{0,m})\bigr) = e^{-t}.$$
 ## Remarks
 
 This is Theorem 2 of Durrett, Schmidt and Schweinsberg, their (1.2) and (1.3), whose conditions (i)–(iv) are
-conditions 1–4 here. They explain (Section 1) that the branching process approximation cannot be valid without
-condition (iv), $1/r_{1,m} \ll N$, nor the waiting time exponential without condition (i), since without (i) the
-time elapsing
-between the type 1 mutation destined to have a type $m$ descendant and that descendant's birth is not negligible;
+conditions 1–4 here. They explain (Section 1) that without condition (iv), $1/r_{1,m} \ll N$, the branching process
+approximation fails, and that without condition (i) the waiting time is not exponential, because the delay from the
+type 1 mutation whose lineage will produce a type $m$ individual until that individual is born is then not negligible;
 that (ii) is trivial when $u_j = \mu$ for every $j$, in which case $r_{1,m} = \mu^{a(m)}$ with
 $a(m) = 1 - 2^{-(m-1)}$, conditions (i) and (iv) read $N^{-1/a(m)} \ll \mu \ll N^{-1}$, and (iii) follows from (i);
 that (ii) and (iii) are technical conditions under which the proof needs no assumption $u_j \equiv \mu$; and that
