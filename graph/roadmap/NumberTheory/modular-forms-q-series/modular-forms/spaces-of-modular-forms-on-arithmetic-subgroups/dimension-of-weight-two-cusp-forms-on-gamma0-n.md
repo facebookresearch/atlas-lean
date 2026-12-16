@@ -17,7 +17,7 @@ the genus of the compact Riemann surface $X_0(N) = \mathfrak{H}^*/\Gamma_0(N)$ o
 
 ## Proof depends on
 
-Its proof uses the inputs listed in the expansion note.
+- [Weight-two cusp forms as holomorphic $1$-forms on the modular Jacobian](../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/cusp-forms-as-one-forms-on-the-modular-jacobian.md), for the isomorphism of $S_2(\Gamma_0(N))$ onto the holomorphic $1$-forms on the Jacobian of $X_0(N)$
 
 ## Expansion
 
@@ -44,3 +44,7 @@ This node is still to be broken down. A good expansion states and links:
   isomorphism of $\mathbb{C}$-vector spaces from $\langle G,2\rangle_0$ onto the differentials of the first kind on the Riemann
   surface of $G$, where $\langle G,2\rangle$ and $\langle G,2\rangle_0$ are the modular forms and the cusp forms of weight 2
   on $G$).
+- W. Stein, *Modular Forms: A Computational Approach*, Graduate Studies in Mathematics 79, American Mathematical Society,
+  2007; author's copy, <https://wstein.org/books/modform/stein-modform.pdf>, cited by its printed page numbers: §6.1,
+  Proposition 6.1, p. 93 ($\dim S_2(\Gamma_0(N)) = g_0(N)$, for the number $g_0(N)$ that p. 92 gives by an explicit
+  formula in $N$).

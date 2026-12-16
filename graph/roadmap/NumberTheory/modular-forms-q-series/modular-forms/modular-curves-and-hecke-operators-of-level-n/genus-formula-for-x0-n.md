@@ -14,14 +14,19 @@ $$\mu = N \prod_{p \mid N} \Bigl(1 + \frac{1}{p}\Bigr), \qquad \nu_\infty = \sum
 
 $$\nu_2 = \begin{cases} 0 & \text{if } 4 \mid N, \\ \prod_{p \mid N} \Bigl(1 + \bigl(\tfrac{-1}{p}\bigr)\Bigr) & \text{otherwise,} \end{cases} \qquad \nu_3 = \begin{cases} 0 & \text{if } 9 \mid N, \\ \prod_{p \mid N} \Bigl(1 + \bigl(\tfrac{-3}{p}\bigr)\Bigr) & \text{otherwise.} \end{cases}$$
 
-Here $\varphi$ is Euler's function, and $\bigl(\tfrac{a}{p}\bigr)$ is the Legendre symbol for an odd prime $p$ and the
-Kronecker symbol at $p = 2$: $\bigl(\tfrac{-1}{2}\bigr) = 0$ and $\bigl(\tfrac{-3}{2}\bigr) = -1$.
+Here $\varphi$ is [Euler's totient function](../../../arithmetic-functions/divisor-totient-functions/euler-totient.md), and
+$\bigl(\tfrac{a}{p}\bigr)$ is the
+[Legendre symbol](../../../congruences/power-residues-reciprocity/legendre-symbol-and-euler-s-criterion/legendre-symbol.md)
+for an odd prime $p$; at $p = 2$ we set $\bigl(\tfrac{-1}{2}\bigr) = 0$ and $\bigl(\tfrac{-3}{2}\bigr) = -1$ (the
+Kronecker symbols $\bigl(\tfrac{-4}{2}\bigr)$ and $\bigl(\tfrac{-3}{2}\bigr)$).
 
 ## Depends on
 
 - [Congruence subgroup $\Gamma_0(N)$](congruence-subgroup-gamma0.md)
 - [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](modular-curve-of-a-group-of-level-n.md), for the compact Riemann surface $\mathfrak{H}^*/\Gamma_0(N)$
 - [Genus of a compact Riemann surface](../../../../AlgebraicGeometry/algebraic-curves/jacobians-of-compact-riemann-surfaces/genus.md), for $g_0(N)$
+- [Euler's totient function](../../../arithmetic-functions/divisor-totient-functions/euler-totient.md), for $\varphi$
+- [Legendre symbol](../../../congruences/power-residues-reciprocity/legendre-symbol-and-euler-s-criterion/legendre-symbol.md), for $\bigl(\tfrac{a}{p}\bigr)$ at odd $p$
 
 ## Proof depends on
 
@@ -57,3 +62,10 @@ This node is still to be broken down. A good expansion states and links:
   $\Gamma = \mathbf{SL}_2(\mathbb{Z})$; part (f) asks for a formula, from the Riemann–Hurwitz formula, for the genus of
   $X_0(N)$, and hence the dimension of $S_2(N)$, in terms of the orbit decompositions of $\mathbb{P}_1(\mathbb{Z}/N\mathbb{Z})$
   under the cyclic groups $\Gamma_i$, $\Gamma_\rho$ and $\Gamma_\infty$).
+- W. Stein, *Modular Forms: A Computational Approach*, Graduate Studies in Mathematics 79, American Mathematical Society,
+  2007; author's copy, <https://wstein.org/books/modform/stein-modform.pdf>, cited by its printed page numbers: §4.5,
+  pp. 72–73 (the Kronecker symbol: the Legendre symbol at an odd prime, and at $2$ the value $0$ for even $a$, $1$ for
+  $a \equiv \pm 1 \pmod 8$ and $-1$ for $a \equiv \pm 3 \pmod 8$); §6.1, p. 92 (the counts $\mu_{0,2}(N)$ and
+  $\mu_{0,3}(N)$ in its formula for $g_0(N)$: products over $p \mid N$ of $1 + \bigl(\tfrac{-4}{p}\bigr)$ and of
+  $1 + \bigl(\tfrac{-3}{p}\bigr)$ with these symbols, the first $0$ when $4 \mid N$ and the second $0$ when $2 \mid N$ or
+  $9 \mid N$).
