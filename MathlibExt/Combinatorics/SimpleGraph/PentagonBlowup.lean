@@ -246,9 +246,11 @@ Source: Chen et al., [§2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=4), c
 public instance modelDecidable (t : ℕ) : DecidableRel (model t).Adj :=
     fun x y => inferInstanceAs (Decidable ((cycleGraph 5).Adj x.1 y.1))
 
-/-- **Read a partition from a labeled model of positive width.** Project an isomorphism onto
-the first coordinate to recover the five parts, each of size `t`. At width zero the model is
-empty and isomorphic to itself, but cannot supply a `Partition`, which requires positive width.
+-- At width zero the model is empty and isomorphic to itself, but cannot supply a `Partition`,
+-- which requires positive width.
+/-- **Read a partition from a labeled model of positive width.** If $t>0$ and $e$ is an
+isomorphism from $G$ to `model t`, then the labelling that sends $x$ to the first coordinate of
+$e(x)$ is a balanced pentagon partition of $G$ of width $t$.
 
 Source: Chen et al., [§2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=4). -/
 public theorem partition_of_iso {t : ℕ} (ht : 0 < t) (e : G ≃g model t) : Partition G t
@@ -300,9 +302,11 @@ public theorem obstruction [Finite V] {c : V → Fin 5} {t} (h : Partition G t c
     rw [chromaticNumber_cycleGraph_of_odd 5 (by decide) (by decide)] at impossible
     exact (by decide : ¬(3 : ℕ∞) ≤ 2) impossible
 
-/-- **Rigidity at the inclusive two-fifths threshold.** The finite triangle-free,
-nonbipartite graphs with `5δ ≥ 2n` are exactly the balanced complete blow-ups of the
-pentagon with positive part size. No connectedness or maximality of the input is assumed.
+-- No connectedness or maximality of the input is assumed.
+/-- **Rigidity at the inclusive two-fifths threshold.** A finite graph $G$ on $n$ vertices with
+minimum degree $\delta$ is triangle-free, is not bipartite and satisfies $5\delta\ge2n$ if and
+only if $G$ is isomorphic to `model t` for some $t>0$, the balanced complete blow-up of the
+pentagon with parts of size $t$.
 
 Source: Chen et al., [Theorem 1.1 and preceding example, p. 1](https://arxiv.org/pdf/2608.30799v1#page=1),
 state the strict bound and the blow-ups attaining it; the equality characterization is derived
@@ -329,8 +333,9 @@ public theorem twins [Finite V] {c : V → Fin 5} {t} (h : Partition G t c) (x y
     rw [P.mem_neighborFinset, P.mem_neighborFinset, ← h.2.2, ← h.2.2]; exact Set.ext_iff.mp eq v
   · intro eq; ext v; change G.Adj x v ↔ G.Adj y v; rw [h.2.2, h.2.2, eq]
 
-/-- **Finite verification of five labeled parts.** Test positivity, the five fiber sizes
-and every adjacency equivalence, so that both missing and extra edges are detected.
+/-- **Finite verification of five labeled parts.** For a finite graph $G$, `check G t c` is
+`true` exactly when $t>0$, each fiber $\{x \mid c(x)=i\}$ has exactly $t$ elements, and two
+vertices $x,y$ are adjacent in $G$ exactly when $c(x)$ and $c(y)$ are adjacent on the five-cycle.
 
 Source: certificate form of the example in Chen et al., [§§1–2.1, pp. 1, 4](https://arxiv.org/pdf/2608.30799v1#page=1). -/
 @[expose] public def check [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (t : ℕ) (c :
@@ -345,9 +350,9 @@ public theorem check_iff [Fintype V] [DecidableRel G.Adj] (t : ℕ) (c : V → F
     check G t c = true ↔ Partition G t c := by
   simp [check, Partition, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
-/-- **Numerical rigidity at the boundary.** If a finite triangle-free, nonbipartite graph
-satisfies `5δ ≥ 2n`, then `5δ = 2n`. Five divides the order, the minimum degree is even,
-and every vertex attains that degree.
+/-- **Numerical rigidity at the boundary.** Let $G$ be a finite triangle-free, nonbipartite
+graph on $n$ vertices with minimum degree $\delta$. If $5\delta\ge2n$, then $5\delta=2n$, and
+there is $t>0$ with $n=5t$, $\delta=2t$ and every vertex of degree $2t$.
 
 Source: the extremal parameters in Chen et al., [§1, p. 1](https://arxiv.org/pdf/2608.30799v1#page=1); necessity follows here from the partition classification. -/
 public theorem boundary [Fintype V] [DecidableRel G.Adj] (free : G.CliqueFree 3) (non :
@@ -436,9 +441,10 @@ public theorem edge_count [Finite V] {t c} (h : Partition G t c) : G.edgeSet.nca
   have eq : 5 * t * (2 * t) = 2 * (5 * t ^ 2) := by ring
   omega
 
+-- A subsequent complete partition check rejects bad data.
 /-- **Read one part label from five representatives.** Compare a vertex's five incident
 bits with the five possible pentagon neighborhoods. Return the minimum matching label,
-or zero if there is no match. A subsequent complete partition check rejects bad data.
+or zero if there is no match.
 
 Source: finite decoding derived from the complete blow-up construction in Chen et al., [§2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=4). -/
 @[expose] public def decode (G : SimpleGraph V) [DecidableRel G.Adj] (r : Fin 5 → V) (x : V) :
@@ -463,8 +469,10 @@ public theorem decode_correct [DecidableRel G.Adj] {t c} (h : Partition G t c) (
       mem_filter.mpr ⟨mem_univ _, fun i => (h.2.2 x (r i)).trans (by rw [right])⟩
     exact ne ⟨_, yes⟩
 
-/-- **Equality form of the two-fifths dichotomy.** With no rounding, exact equality in
-the nonbipartite triangle-free case is equivalent to a positive full pentagon blow-up.
+/-- **Equality form of the two-fifths dichotomy.** A finite graph $G$ on $n$ vertices with
+minimum degree $\delta$ is triangle-free, is not bipartite and satisfies $5\delta=2n$ if and only
+if $G$ is isomorphic to `model t` for some $t>0$, that is, to the balanced complete blow-up of
+the five-cycle with parts of size $t$.
 
 Source: Chen et al., [Theorem 1.1 and preceding paragraph, p. 1](https://arxiv.org/pdf/2608.30799v1#page=1),
 state the strict bound and the blow-ups attaining it; the equality characterization is derived
@@ -477,10 +485,11 @@ public theorem equality_iff [Fintype V] [DecidableRel G.Adj] :
   · intro h
     obtain ⟨free, non, dense⟩ := rigidity.mpr h; exact ⟨free, non, (boundary free non dense).1⟩
 
-/-- **Five-vertex certificate of extremality.** A proposed width and five representatives
-are sufficient to test an arbitrary graph: compute all labels from the five incidences,
-then verify sizes and every edge. Existence of an accepting certificate is equivalent to
-the full boundary hypotheses, with neither triangle-freeness nor nonbipartiteness assumed.
+-- The labels are computed from the five incidences, then sizes and every edge are verified.
+/-- **Five-vertex certificate of extremality.** For a finite graph $G$ on $n$ vertices with
+minimum degree $\delta$, there are $t$ and $r:\mathrm{Fin}\,5\to V$ with
+`check G t (decode G r) = true` if and only if $G$ is triangle-free, is not bipartite and
+satisfies $5\delta=2n$.
 
 Source: finite certificate derived from the boundary example and complete blow-up definition in Chen et al., [§1, p. 1 and §2.1, p. 4](https://arxiv.org/pdf/2608.30799v1#page=1). -/
 public theorem certificate_iff [Fintype V] [DecidableRel G.Adj] : (∃ t : ℕ, ∃ r :
