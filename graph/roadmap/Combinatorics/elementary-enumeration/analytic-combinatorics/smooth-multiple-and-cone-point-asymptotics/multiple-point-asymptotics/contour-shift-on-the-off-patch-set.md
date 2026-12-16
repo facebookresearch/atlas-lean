@@ -6,7 +6,7 @@ $$\int_{C_-}F(z',w)w^{-r_d-1}\,dw=\int_{C_{\mathrm{off}}}F(z',w)w^{-r_d-1}\,dw.$
 
 ## Expansion
 
-- Prove that the integral of $F(z',w)w^{-r_d-1}$ over $C_-$ equals its integral over $C_{\mathrm{off}}$ for every $z'$ in $K$ and every nonnegative integer $r_d$ (not covered in Pemantle, Wilson and Melczer, 2024, proof of Lemma 10.57).
+- Prove that the integral of $F(z',w)w^{-r_d-1}$ over $C_-$ equals its integral over $C_{\mathrm{off}}$ for every $z'$ in $K$ and every nonnegative integer $r_d$ (Pemantle, Wilson and Melczer, 2024, proof of Lemma 10.57).
 
 ## Depends on
 
