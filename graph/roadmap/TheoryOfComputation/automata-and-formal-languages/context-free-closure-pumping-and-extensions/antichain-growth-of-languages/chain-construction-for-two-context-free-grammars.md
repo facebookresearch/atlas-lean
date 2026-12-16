@@ -29,12 +29,13 @@ None.
 
 ## Expansion
 
-- Prove that for $u,v\in\Sigma^*$ the words $u0$ and $v1$ are incomparable in the lexicographic order if and only if $u=v$ (used without proof in Mestel, 2019, Section 5, proof of Lemma 37).
-- Prove that any two words of $\Sigma^*0$ are comparable in the lexicographic order (used without proof in Mestel, 2019, Section 5, proof of Lemma 37).
-- Prove that any two words of $\Sigma^*1$ are comparable in the lexicographic order (used without proof in Mestel, 2019, Section 5, proof of Lemma 37).
-- Prove that from context-free grammars $H_1,H_2$ a context-free grammar for $L(H_1)\cup L(H_2)$ can be computed in polynomial time (stated without proof in Mestel, 2019, Section 5, proof of Lemma 37).
-- Prove that from a context-free grammar $H$ and a word $w$ a context-free grammar for $L(H)w$ can be computed in polynomial time (stated without proof in Mestel, 2019, Section 5, proof of Lemma 37).
+- Prove that for $u,v\in\Sigma^*$ the words $u0$ and $v1$ are incomparable in the lexicographic order if and only if $u=v$ (used without proof in Mestel, 2019, arXiv:1709.08696v5, Section 5, proof of Lemma 37).
+- Prove that any two words of $\Sigma^*0$ are comparable in the lexicographic order (used without proof in Mestel, 2019, arXiv:1709.08696v5, Section 5, proof of Lemma 37).
+- Prove that any two words of $\Sigma^*1$ are comparable in the lexicographic order (used without proof in Mestel, 2019, arXiv:1709.08696v5, Section 5, proof of Lemma 37).
+- Prove that from context-free grammars $H_1,H_2$ a context-free grammar for $L(H_1)\cup L(H_2)$ can be computed in polynomial time (stated without proof in Mestel, 2019, arXiv:1709.08696v5, Section 5, proof of Lemma 37).
+- Prove that from a context-free grammar $H$ and a word $w$ a context-free grammar for $L(H)w$ can be computed in polynomial time (stated without proof in Mestel, 2019, arXiv:1709.08696v5, Section 5, proof of Lemma 37).
 
 ## Sources
 
 - D. Mestel, "Widths of Regular and Context-Free Languages", in *39th IARCS Annual Conference on Foundations of Software Technology and Theoretical Computer Science (FSTTCS 2019)*, Leibniz International Proceedings in Informatics 150, Schloss Dagstuhl–Leibniz-Zentrum für Informatik, 2019, article 49, doi:[10.4230/LIPIcs.FSTTCS.2019.49](https://doi.org/10.4230/LIPIcs.FSTTCS.2019.49); read as [arXiv:1709.08696v5](https://arxiv.org/abs/1709.08696v5), Section 5, Lemma 37 and its proof.
+- Mestel, arXiv:1709.08696v5 (2019), read; published as the work cited above.
