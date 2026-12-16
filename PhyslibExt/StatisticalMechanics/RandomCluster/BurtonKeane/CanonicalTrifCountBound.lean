@@ -92,7 +92,7 @@ lemma ccf_canonTcount_le_boundary_of_boxOpenForest (ω : ConfigSpace (Sym2 (Site
       (StatMech.Percolation.bst_Tcount_le_boundary_of_boxOpenForest ω n h)
 
 lemma ccf_truthcheck_canon_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    {x : Site d} (hxbox : x ∈ box d n) (htri : IsEncounterPoint d ω x)
+    {x : Site d}
     (hsingle : ∀ y, y ∈ box d n → IsTrifurcation d ω y → y = x)
     (c : Fin 3 → Site d)
     (hadj : ∀ i, (openSubgraph d ω).Adj x (c i))
@@ -103,8 +103,8 @@ lemma ccf_truthcheck_canon_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hbdry : ∀ i, c i ∈ vertexBoundary d n)
     (hinj : Function.Injective c) :
     Tcount d ω n ≤ boxSV_boundaryCard d n :=
-  StatMech.Percolation.arc_Tcount_le_boundary_of_residue_single_boundary ω n hxbox
-      (ctc2_isTrifurcation_of_canonical htri) hsingle c hadj hne hcut
+  StatMech.Percolation.arc_Tcount_le_boundary_of_residue_single_boundary ω n
+      hsingle c hadj hne hcut
     hbdry hinj
 
 end Percolation
