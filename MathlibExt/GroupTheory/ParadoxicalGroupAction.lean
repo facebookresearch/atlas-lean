@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Data.Set.Pairwise.Basic
 public import Mathlib.GroupTheory.GroupAction.Defs
@@ -35,10 +34,11 @@ Source: S. Wagon, *The Banach–Tarski Paradox*, Cambridge Univ. Press, 1993,
 
 Source: T. Ceccherini-Silberstein and M. Coornaert, *Cellular Automata and Groups*,
 Springer, 2010, <https://doi.org/10.1007/978-3-642-14034-1>, Ch. 4, §4.8. -/
-public def_wanted IsParadoxical (G X : Type*) [Group G] [MulAction G X] [Nonempty X] :
+public def IsParadoxical (G X : Type*) [Group G] [MulAction G X] [Nonempty X] :
     { p : Prop // p ↔ ∃ (m n : ℕ), 1 ≤ m ∧ 1 ≤ n ∧
       ∃ (A : Fin m → Set X) (B : Fin n → Set X) (g : Fin m → G) (h : Fin n → G),
         (Set.univ : Set (Fin m ⊕ Fin n)).PairwiseDisjoint (Sum.elim A B) ∧
-        (⋃ i, g i • A i) = Set.univ ∧ (⋃ j, h j • B j) = Set.univ }
+        (⋃ i, g i • A i) = Set.univ ∧ (⋃ j, h j • B j) = Set.univ } :=
+  ⟨_, have _ : Nonempty X := inferInstance; Iff.rfl⟩
 
 end MathlibExt.GroupTheory.ParadoxicalGroupActionWanted
