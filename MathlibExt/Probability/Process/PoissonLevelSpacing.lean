@@ -809,11 +809,6 @@ private lemma discretize_apply_cell {n : ℕ} (hn : 0 < n) (k : Fin (2 * n ^ 2) 
     simp [this]
   · simp
 
-private lemma counts_discretize {n : ℕ} (hn : 0 < n) (k : Fin (2 * n ^ 2) → ℕ) :
-    counts n (discretize n k) = k := by
-  funext j
-  rw [counts, discretize_apply_cell hn, floor_toReal_natCast]
-
 private lemma isFinCounting_discretize (n : ℕ) (k : Fin (2 * n ^ 2) → ℕ) :
     IsFinCounting (discretize n k) :=
   isFinCounting_sum _ _ fun j _ => ⟨Multiset.replicate (k j) (cellPoint n j), by simp⟩
