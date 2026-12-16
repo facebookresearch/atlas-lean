@@ -8,6 +8,9 @@ Here $u$ is the eigenfunction on the unperturbed domain, and $dS$ is surface are
 
 ## Depends on
 
+- [Linearization of a moving Dirichlet eigenpair](linearization-of-a-moving-dirichlet-eigenpair.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Inward normal boundary displacement](inward-normal-boundary-displacement.md)
 - [Dirichlet spectrum of an open set](../../p-lya-s-conjecture-on-laplacian-eigenvalues/is-dirichlet-spectrum.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)

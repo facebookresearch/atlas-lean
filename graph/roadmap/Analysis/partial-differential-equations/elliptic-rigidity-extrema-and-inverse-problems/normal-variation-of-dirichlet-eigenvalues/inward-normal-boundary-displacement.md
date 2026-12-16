@@ -1,6 +1,6 @@
 # Inward normal boundary displacement
 
-Let $\Omega$ be a bounded smooth domain in $\mathbb R^d$ with boundary $\Sigma$. Write $\nu(x)$ for the inward unit normal at $x\in\Sigma$. An inward normal displacement with scalar velocity $h$ moves the boundary point $x$ along a path $x_\varepsilon$ with
+Let $\Omega$ be a bounded smooth domain in $\mathbb R^d$ with boundary $\Sigma$. Write $\nu(x)$ for the inward unit normal at $x\in\Sigma$. Let $X:(-\delta,\delta)\times\Sigma\to\mathbb R^d$ be smooth, $X(0,x)=x$, with each $X(\varepsilon,\cdot)$ an embedding bounding a smooth domain $\Omega_\varepsilon$, where $\Omega_0=\Omega$. An inward normal displacement with scalar velocity $h$ moves the boundary point $x$ along the path $x_\varepsilon=X(\varepsilon,x)$ with
 
 $$x_0=x,\qquad \left.\frac{d}{d\varepsilon}x_\varepsilon\right|_{\varepsilon=0}=h(x)\nu(x).$$
 
@@ -8,6 +8,7 @@ Here $h$ is a smooth real function on the original boundary. Positive $h(x)$ mea
 
 ## Depends on
 
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
 - [Domain with `Cᵏ` boundary](../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md)
 - [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)

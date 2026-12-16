@@ -1,6 +1,6 @@
 # First variation of a simple Dirichlet eigenvalue
 
-Let $\lambda$ be a simple eigenvalue of the Dirichlet Laplacian $-\Delta$ on a bounded smooth domain $\Omega\subset\mathbb R^d$, and let $u$ be a corresponding nonzero real eigenfunction. Thus the space of solutions of $-\Delta u=\lambda u$ with zero boundary values is one-dimensional. If the boundary has smooth velocity $h\nu$ with $\nu$ the inward unit normal, the derivative of this eigenvalue is
+Let $\lambda$ be a simple eigenvalue of the Dirichlet Laplacian $-\Delta$ on a bounded smooth domain $\Omega\subset\mathbb R^d$, and let $u$ be a corresponding nonzero real eigenfunction. Thus the space of solutions of $-\Delta u=\lambda u$ with zero boundary values is one-dimensional. If the boundary has smooth velocity $h\nu$ with $\nu$ the inward unit normal, write $\lambda=\lambda_n(\Omega)$ and $\dot\lambda=\left.\frac{d}{d\varepsilon}\lambda_n(\Omega_\varepsilon)\right|_{0}$. Then
 
 $$\dot\lambda=\frac{\displaystyle\int_{\partial\Omega}h\,|\partial_\nu u|^2\,dS}{\displaystyle\int_\Omega |u|^2\,dx}.$$
 
@@ -8,6 +8,8 @@ The eigenfunction need not be normalized. The integral uses the signed inward sp
 
 ## Depends on
 
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Inward normal boundary displacement](inward-normal-boundary-displacement.md)
 - [Dirichlet spectrum of an open set](../../p-lya-s-conjecture-on-laplacian-eigenvalues/is-dirichlet-spectrum.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
