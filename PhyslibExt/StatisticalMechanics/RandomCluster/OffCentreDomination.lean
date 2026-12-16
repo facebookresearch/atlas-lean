@@ -259,6 +259,7 @@ noncomputable instance {ψ : ConfigSpace (Sym2 Vout)} :
     DecidableRel (ocd_inducedWiring Gout ιV bdryOut ψ).Adj :=
   fun _ _ => Classical.dec _
 
+omit [DecidableEq Vin] [DecidableEq Vout] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- Adjacency in the induced wiring. -/
 lemma ocd_inducedWiring_adj (ψ : ConfigSpace (Sym2 Vout)) (x y : Vin) :
     (ocd_inducedWiring Gout ιV bdryOut ψ).Adj x y
@@ -472,6 +473,7 @@ def ocd_OutsideOnly (ψ : ConfigSpace (Sym2 Vout)) (u : Vout) : Prop :=
 
 variable {Gin Gout ιV bdryOut}
 
+omit [DecidableEq Vin] [DecidableEq Vout] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- An outside-only vertex is not inner. -/
 lemma ocd_outsideOnly_self_not_inner (ψ : ConfigSpace (Sym2 Vout)) {u : Vout}
     (hu : ocd_OutsideOnly Gout ιV bdryOut ψ u) : ¬ ocd_IsInnerVert ιV u :=
@@ -683,6 +685,7 @@ noncomputable def ocd_psiEdgeFactor (Gout : SimpleGraph Vout) [DecidableRel Gout
   ∏ e ∈ Gout.edgeFinset.filter (fun e => e ∉ Set.range (ocd_innerEdge ιV)),
     (if ψ e then p else 1 - p)
 
+omit [DecidableEq Vin] in
 /-- The outer edge weight is positive for `p ∈ (0, 1)`. -/
 lemma ocd_psiEdgeFactor_pos {ψ : ConfigSpace (Sym2 Vout)} {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     0 < ocd_psiEdgeFactor Gout ιV ψ p := by
@@ -804,6 +807,7 @@ lemma ocd_condBcProb_psiExt_sum_eq_inducedBox (hι : Function.Injective ιV)
     · rw [Set.indicator_of_notMem hω, Set.indicator_of_notMem (fun h => hω (Set.mem_preimage.mp h))]
   rw [hind]
 
+omit [DecidableEq Vout] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- If the induced wiring is coarser than the clique on `∂_in`, the induced-wiring measure is
 dominated by the wired measure on `G_in` (for `q ≥ 1`). -/
 lemma ocd_condBcProb_psiExt_dominated (hι : Function.Injective ιV)
@@ -820,6 +824,7 @@ lemma ocd_condBcProb_psiExt_dominated (hι : Function.Injective ιV)
     (StatMech.Lattice.boundaryCliqueGraph bdryIn) hwire hp hp1 hq hA).trans_eq ?_
   exact Finset.sum_congr rfl (fun ω _ => by rw [bcProb_clique_eq_wiredFkProb])
 
+omit [DecidableEq Vout] [DecidableRel Gout.Adj] [DecidablePred bdryOut] in
 /-- The free FK measure on `G_in` is dominated by every induced-wiring measure (for `q ≥ 1`). -/
 lemma ocd_free_le_inducedBcProb (hι : Function.Injective ιV)
     (hadjm : ocd_AdjMatch Gin Gout ιV)
@@ -1059,7 +1064,7 @@ lemma ocd_bdryIn_of_outsideGraph_adj [Fintype Sin] [Fintype Sout]
     (ιV : {y : Site d // y ∈ Sin} → {y : Site d // y ∈ Sout})
     (hιval : ∀ x, (ιV x : Site d) = (x : Site d))
     (bdryOut : {y : Site d // y ∈ Sout} → Prop) [DecidablePred bdryOut]
-    (bdryIn : {y : Site d // y ∈ Sin} → Prop) [DecidablePred bdryIn]
+    (bdryIn : {y : Site d // y ∈ Sin} → Prop)
     (hmargin : ∀ x : {y : Site d // y ∈ Sin}, ¬ bdryOut (ιV x))
     (hbdryIn : ∀ (x : {y : Site d // y ∈ Sin}) (z : Site d),
       NearestNeighbour d (x : Site d) z → z ∉ Sin → bdryIn x)
@@ -1140,6 +1145,7 @@ lemma ocd_latticeWired_inner_dominated [Fintype Sin] [Fintype Sout]
   refine Finset.sum_congr rfl (fun ρ _ => ?_)
   rw [bcProb_clique_eq_wiredFkProb]
 
+omit [DecidableEq Vin] in
 /-- The pullback of "all edges of `t` are open" under restriction is "all edges of `ι(t)` are
 open". -/
 lemma ocd_innerRestrict_preimage_multiOpenEvent (hι : Function.Injective ιV)
