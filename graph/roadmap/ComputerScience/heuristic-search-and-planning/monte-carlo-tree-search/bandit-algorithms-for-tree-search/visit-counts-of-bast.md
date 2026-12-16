@@ -41,9 +41,8 @@ The source's claims beyond the statement above. Coquelin and Munos state the cou
 $N_i = \frac{6}{\Delta_i^2} \log\frac{4N}{\beta \Delta_i^2}$ for a leaf and
 $\frac{6}{(\Delta_i - \delta_{d_i})^2} \log\frac{4N}{\beta (\Delta_i - \delta_{d_i})^2}$ in place of
 $n_0(\Delta_i - \delta_{d_i})$ (Theorem 3, p. 6), passing to these forms through an upper bound on $n_0$ that they give
-without proof (p. 6), and that fails for some parameters when $D = 1$. The source states this without proof. They
-expect a node $i$ of $I$ to be visited at most of order $1/(\Delta_i - \delta_{d_i})^2$ times, up to logarithmic
-factors, whatever the number of leaves below it (p. 7).
+without proof (p. 6). The source states this without proof. They expect a node $i$ of $I$ to be visited at most of order
+$1/(\Delta_i - \delta_{d_i})^2$ times, up to logarithmic factors, whatever the number of leaves below it (p. 7).
 
 ## Sources
 
