@@ -11,7 +11,17 @@ $$\mu\,\frac{\partial I}{\partial\tau} + I = (1 - \omega)I_b(\tau) + \frac{\omeg
 with $I(0, \mu) = I^-(\mu)$ for almost every $\mu > 0$ and $I(\tau_0, \mu) = I^+(\mu)$ for almost every $\mu < 0$. The source iteration that solves the transport equation with the previous iterate in the scattering integral
 converges to it in $L^\infty$, with error decreasing at least by the factor $\omega$ per step.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+- [Fixed point](../../fixed-point-theory/banach-contraction-principle/fixed-point.md)
+
 ## Expansion
+
+- Prove that if $f$ is a $K$-contraction on a complete extended metric space with $K < 1$ and $x$ has finite distance to $f(x)$, then $f$ admits a [fixed point](../../fixed-point-theory/banach-contraction-principle/fixed-point.md) $y$ to which the iterates $f^{[n]}(x)$ converge with $\operatorname{edist}(f^{[n]}(x), y) \le \operatorname{edist}(x, f(x))\, K^n / (1 - K)$ (The mathlib Community, 2026, `ContractingWith.exists_fixedPoint`).
 
 A good expansion writes the solution of the transport equation with a given source along characteristics, shows that this map
 followed by angular averaging has sup-norm at most one, and concludes by the Banach fixed-point theorem. Nongray media, anisotropic scattering
@@ -20,3 +30,4 @@ and coupling to the energy equation are separate nodes.
 ## Sources
 
 - M. F. Modest, *Radiative Heat Transfer*, 3rd edition, Academic Press, 2013, for the radiative transfer equation in participating media.
+- The mathlib Community (2026), [`ContractingWith.exists_fixedPoint`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Contracting.lean#L97 "ContractingWith.exists_fixedPoint").
