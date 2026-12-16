@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/erdos-gallai.md"}], "id": "af_80c47634ca8b35308037258e", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.ErdosGallaiWanted.erdos_gallai"}}]}

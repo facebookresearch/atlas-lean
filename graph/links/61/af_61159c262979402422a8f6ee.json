@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/multiplication-and-tensor-valued-first-order-lin/tensor-smul-equiv.md"}], "id": "af_61159c262979402422a8f6ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.tensorSMulEquiv"}}]}

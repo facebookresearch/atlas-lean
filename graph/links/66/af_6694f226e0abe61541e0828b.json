@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/stabilized-general-linear-groups-and-matrix-comm/reindex-mul-equiv-eq-reindex.md"}], "id": "af_6694f226e0abe61541e0828b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.reindexMulEquiv_eq_reindex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/angles-and-trigonometry/angle-of-space-origin-of-space.md"}], "id": "af_0bc64a980c5e47585f7e77a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.Hyperboloid.angle_ofSpace_origin_ofSpace"}}]}

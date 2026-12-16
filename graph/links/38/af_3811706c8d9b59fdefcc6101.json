@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/sum-eq-one-of-has-deriv-at-vec-mul-sub.md"}], "id": "af_3811706c8d9b59fdefcc6101", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Matrix.sum_eq_one_of_hasDerivAt_vecMul_sub"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/strassen-algorithm/time-run-strassen-program.md"}], "id": "af_767eb5c37e83773fa39cfd84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.StraightLineProgram.time_run_strassenProgram"}}]}

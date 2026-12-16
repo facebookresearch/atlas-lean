@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/least-recently-used-cache/erase-key.md"}], "id": "af_dbea5e372003380e687b03cb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LruCache.eraseKey"}}]}

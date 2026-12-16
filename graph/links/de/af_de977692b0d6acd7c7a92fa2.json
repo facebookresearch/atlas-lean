@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/fixation-prob-eq-scale-div.md"}], "id": "af_de977692b0d6acd7c7a92fa2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.fixationProb_eq_scale_div"}}]}

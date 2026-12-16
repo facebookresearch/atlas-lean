@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/identity-comparisons-between-two-explicit-model/trivial-cofibrations-iff.md"}], "id": "af_0bc2b362e6fbd4bb016ed655", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ExplicitModelIdentity.trivialCofibrations_iff"}}]}

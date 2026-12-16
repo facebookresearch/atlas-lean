@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/isotropic-elastic-energy/trace-sq-add-deviator-sq-nonneg.md"}], "id": "af_7b66f50d0c0960267fce49cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.trace_sq_add_deviator_sq_nonneg"}}]}

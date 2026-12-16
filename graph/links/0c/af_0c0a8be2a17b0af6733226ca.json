@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/de-bruijn-sequences/cyclic-window.md"}], "id": "af_0c0a8be2a17b0af6733226ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.DeBruijnExtension.cyclicWindow"}}]}

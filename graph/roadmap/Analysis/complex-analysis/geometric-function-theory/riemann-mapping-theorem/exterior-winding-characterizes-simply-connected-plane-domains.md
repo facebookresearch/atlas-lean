@@ -5,7 +5,7 @@ For a nonempty connected open set $U\subseteq\mathbb C$, the following are equiv
 1. Every continuous loop in $U$ can be deformed to a constant through continuous loops in $U$.
 2. For every cycle $\Gamma$ in $U$ and every $p\in\mathbb C\setminus U$, its total index $n(\Gamma;p)$ is zero.
 
-Here a cycle is a finite sum of closed piecewise $C^1$ paths with integer coefficients, with each path regular on its smooth pieces (including the one-sided velocities). The total index is $(2\pi i)^{-1}\int_\Gamma dz/(z-p)$, using the same coefficients in the integral. The first condition concerns all continuous loops; they need not be piecewise smooth. The second condition is vacuous for $U=\mathbb C$.
+Here a cycle is represented by a finite integer sum of closed piecewise $C^1$ paths (Lebl, Definition 3.2.5, p. 61), with each path regular on its smooth pieces (including the one-sided velocities). The total index is $(2\pi i)^{-1}\int_\Gamma dz/(z-p)$, using the same coefficients in the integral. The first condition concerns all continuous loops; they need not be piecewise smooth. The second condition is vacuous for $U=\mathbb C$.
 
 ## Depends on
 
@@ -16,14 +16,14 @@ Here a cycle is a finite sum of closed piecewise $C^1$ paths with integer coeffi
 
 ## Proof depends on
 
-- [Exponential sheaf sequence and the first Chern class](../../../../AlgebraicGeometry/hodge-theory/algebraic-cycles-and-lefschetz/exponential-sheaf-sequence-and-first-chern-class.md): to verify the forward implication, on a simply connected $U$ the nowhere-zero holomorphic function $z\mapsto z-p$ has a single-valued holomorphic logarithm $L$.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiating $\exp L(z)=z-p$ gives $(z-p)L'(z)=1$.
-- [Fundamental theorem of contour integration](../../cauchy-theory/contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): on each smooth piece the integral of $dz/(z-p)$ is the endpoint difference of $L$. These differences telescope to zero on every closed path, before taking the signed sum.
-- [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md): in the reverse implication, once a biholomorphism $f:U\to\mathbb D$ is obtained from the winding hypothesis for a proper domain, use its continuous inverse. The formula $H(t,s)=f^{-1}((1-s)f(\gamma(t)))$ contracts any continuous loop through loops in $U$. On the whole plane use $H(t,s)=(1-s)\gamma(t)$ directly.
+- [Exponential sheaf sequence and the first Chern class](../../../../AlgebraicGeometry/hodge-theory/algebraic-cycles-and-lefschetz/exponential-sheaf-sequence-and-first-chern-class.md): obtain a single-valued holomorphic logarithm of $z-p$ on the simply connected domain.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): identify the derivative of that logarithm with the winding integrand.
+- [Fundamental theorem of contour integration](../../cauchy-theory/contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): integrate the primitive’s derivative along the closed paths representing the cycle.
+- [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md): transport the disc contraction to the proper domain using the inverse Riemann map.
 
 ## Expansion
 
-Attach the Riemann mapping theorem in Lebl's homological sense: Theorem 6.3.1, p. 156, where "simply connected" is Definition 4.3.1, p. 99 (every cycle in $U$ has zero index about every point outside $U$). For a proper domain $U$ with that property it gives a biholomorphism $f:U\to\mathbb D$. Main's normalized Riemann mapping page assumes topological simple connectivity and cannot be used here. The remaining step is a proof of the theorem from these inputs.
+Attach the Riemann mapping theorem for a proper plane domain with zero exterior index (Theorem 6.3.1, p. 156, with Definition 4.3.1, p. 99).
 
 ## Related topics
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/uniform-convergence/uniform-convergence-criteria/continuous-and-tendsto-uniformly-on-aver.md"}], "id": "af_362ce83cf490fae1aea7b67f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.continuous_and_tendstoUniformlyOn_average"}}]}

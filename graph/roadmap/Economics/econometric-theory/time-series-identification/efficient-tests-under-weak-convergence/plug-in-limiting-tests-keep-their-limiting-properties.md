@@ -30,7 +30,7 @@ $$
 
 which is $0$ for $\theta \in \bar\Theta_0$ by (6); this is (11).
 
-(3.) The functions $a_T(\theta) = \int \hat\varphi^*_T\, dF_T(m, \theta)$ are measurable in $\theta$: the model's kernel property gives this for indicators, and linearity and monotone limits extend it to $\hat\varphi^*_T$. They take values in $[0, 1]$ and, by part 1, converge pointwise to $a(\theta) = \int \varphi^*_S\, dP(\theta)$, which is therefore measurable. By [dominated convergence](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md) with the constant dominating function $1$, which is $w$-integrable,
+(3.) The functions $a_T(\theta) = \int \hat\varphi^*_T\, dF_T(m, \theta)$ are measurable in $\theta$: the model's kernel property gives this for indicators, and linearity and monotone limits extend it to $\hat\varphi^*_T$. They take values in $[0, 1]$ and, by part 1, converge pointwise to $a(\theta) = \int \varphi^*_S\, dP(\theta)$, which is therefore measurable. By [dominated convergence](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md) with the constant dominating function $1$, which is $w$-integrable,
 
 $$
 \mathrm{WAP}_T(\hat\varphi^*_T, m) = \int a_T\, dw \to \int a\, dw = \mathrm{WAP}(\varphi^*_S).
@@ -45,7 +45,7 @@ The source states this as part (i) of its Theorem 1 and says that its proof foll
 ## Proof depends on
 
 - [Continuous mapping theorem on a Polish space](../../../../Probability/convergence-of-measures/continuous-mapping-on-polish-and-outer-approxima/tendsto-map-of-tendsto-of-ae-continuous-2.md): applied to $g$ with its $\mu_P$-null discontinuity set.
-- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): the limit of weighted average power.
+- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): the limit of weighted average power.
 
 ## Sources
 

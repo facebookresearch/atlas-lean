@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/automata-over-data-and-structures/register-automata-over-algebras/register-algebra.md"}], "id": "af_81fa0046f2801aa8a23c7d50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BottomUpRegisterAutomataWanted.RegisterAlgebra"}}]}
