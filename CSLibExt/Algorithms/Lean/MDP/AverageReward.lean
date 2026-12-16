@@ -240,6 +240,7 @@ is the raw real transition weight from `s` under `a` to `s'`; when
 def IsGreedySelector (M : MDP S A ℝ) (v : S → ℝ) (σ : S → A) : Prop :=
   ∀ s : S, qValue M (1 : ℝ) v s (σ s) = bellman M (1 : ℝ) v s
 
+omit [DecidableEq A] in
 /-- **Average-reward optimality from a Bellman solution.**
 Assume nonempty finite states and actions, with all actions available
 in every state. Rewards may be arbitrary real numbers. Transition
