@@ -30,7 +30,8 @@ namespace NonUnitalRepresentationSmoke
 -- C-star structure and the factory's actual Hilbert data.
 example (f : C₀(ℝ, ℂ)) :
     ‖(faithfulHilbertRepresentationData C₀(ℝ, ℂ)).representation f‖ = ‖f‖ :=
-  (faithfulHilbertRepresentationData C₀(ℝ, ℂ)).norm_representation f
+  NonUnitalStarAlgHom.norm_map (faithfulHilbertRepresentationData C₀(ℝ, ℂ)).representation
+    (faithfulHilbertRepresentationData C₀(ℝ, ℂ)).injective_representation f
 
 -- The public factory also exposes an actual star homomorphism, so its zero
 -- coefficient acts as the zero endomorphism without a unitality assumption.
@@ -68,12 +69,12 @@ private def zeroData : FaithfulHilbertRepresentationData ZeroCoefficients where
 -- This forces the public norm proof through the zero-Hilbert operator algebra,
 -- covering the missing C-star endomorphism instance from the native failure.
 example (a : ZeroCoefficients) : ‖zeroData.representation a‖ = ‖a‖ :=
-  zeroData.norm_representation a
+  NonUnitalStarAlgHom.norm_map zeroData.representation zeroData.injective_representation a
 
 -- The norm equality agrees with the actual zero coefficient norm rather than
 -- introducing an independent norm or a nonzero-space premise.
 example (a : ZeroCoefficients) : ‖zeroData.representation a‖ = 0 := by
-  rw [zeroData.norm_representation]
+  rw [NonUnitalStarAlgHom.norm_map zeroData.representation zeroData.injective_representation]
   have ha : a = 0 := Subsingleton.elim _ _
   rw [ha, norm_zero]
 
