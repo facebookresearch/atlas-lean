@@ -8,9 +8,9 @@ A solution is a family $a_i\in\mathcal O(U_i)$ with $a_i-a_j=h_{ij}$ on each ove
 
 ## Depends on
 
-- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Topological space](../../../Topology/topological-spaces/topological-space.md)
-- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Sources
 

@@ -5,8 +5,12 @@ Suppose the additive Cousin problem is solvable on the open set $U\subseteq\math
 ## Depends on
 
 - [Additive Cousin data and their solutions](additive-difference-data.md)
-- [Holomorphic Germs At](../several-complex-variables/rings-of-convergent-power-series/holomorphic-germs-at.md)
-- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Holomorphic Germs At](../../rings-of-convergent-power-series/holomorphic-germs-at.md)
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+
+## Proof depends on
+
+- [The complement of the zero set is dense](../subset-closure-set-of-ne-zero.md): agreement away from the denominators’ zero sets extends by continuity.
 
 ## Sources
 
