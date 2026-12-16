@@ -83,14 +83,12 @@ structure TeamContract (I Y : Type*) where
 /-- A contract is budget balanced when payments exhaust the output value at every output. -/
 def BudgetBalanced {I Y : Type*} [Fintype I] [Nonempty I] [Fintype Y] (out : TeamOutputs Y)
     (w : TeamContract I Y) : Prop :=
-  have _ := ‹Nonempty I›
   ∀ y, ∑ i, w.pay y i = out.value y
 
 /-- Expected payment to agent `i` under output distribution `F`:
 `∑ y, F.weights y * w.pay y i`. -/
 def expectedPay {I Y : Type*} [Nonempty I] [Fintype Y] (w : TeamContract I Y) (i : I)
     (F : Convexity.StdSimplex ℝ Y) : ℝ :=
-  have _ := ‹Nonempty I›
   ∑ y, F.weights y * w.pay y i
 
 /-- A team technology: finite action sets, nonnegative effort costs depending only on each
@@ -125,7 +123,6 @@ def agentPayoff {I Y : Type*} [Nonempty I] [Fintype Y] {acts : I → Type*}
 /-- The principal's payoff at output `y`: value minus total payments. -/
 def principalPayoff {I Y : Type*} [Fintype I] [Nonempty I] [Fintype Y] (out : TeamOutputs Y)
     (w : TeamContract I Y) (y : Y) : ℝ :=
-  have _ := ‹Nonempty I›
   out.value y - ∑ i, w.pay y i
 
 /-- The game induced by a contract under a technology: every agent's payoff at every
@@ -149,8 +146,10 @@ def nashEquilibria {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I] [Finty
 /-- Probability of pure profile `a` when agents mix independently. -/
 def profileProb {I : Type*} [Fintype I] [Nonempty I] {acts : I → Type*}
     (σ : ∀ i, Convexity.StdSimplex ℝ (acts i)) (a : ∀ i, acts i) : ℝ :=
-  have _ := ‹Nonempty I›
   ∏ i, (σ i).weights (a i)
+
+-- These definitions keep the instance arguments they had in the wanted module.
+attribute [nolint unusedArguments] BudgetBalanced expectedPay principalPayoff profileProb
 
 /-- The output distribution induced by mixed profile `σ`, mixing over action profiles:
 `mixtureWeights tech σ y = ∑ a, (∏ i, (σ i).weights (a i)) * (tech.dist a).weights y`,
@@ -312,11 +311,11 @@ with $v(y_0) = \min v(Y) = 0$, and $\max v(Y) > 0$. A *technology* $(A, c, F)$ c
 finite nonempty action sets $A_i$, costs $c_i(a_i) \ge 0$ depending only on agent $i$'s own
 action, and output distributions $F(a)$ on $Y$. A *contract* is $w : Y \to \mathbb{R}_+^I$, and
 it is *budget balanced* if $\sum_i w_i(y) = v(y)$ for all $y$. For a contract $w$ and a
-technology $A$, the mixed Nash equilibria $E(w, A)$ of the game in which agent $i$'s payoff is
-$\mathbb{E}_{F(a)}[w_i(y)] - c_i(a_i)$ form a nonempty compact set, and the expected surplus
-$\mathbb{E}_{F(\sigma)}\bigl[v(y) - \sum_a \sigma(a) \sum_i c_i(a_i)\bigr]$ and the expected
-profit $\mathbb{E}_{F(\sigma)}\bigl[v(y) - \sum_i w_i(y)\bigr]$ are continuous in the mixed
-profile $\sigma$, so they attain their maxima $S(w, A)$ and $V(w, A)$ over $E(w, A)$. The
+technology $A$ as below, the mixed Nash equilibria $E(w, A)$ of the game in which agent $i$'s
+payoff is $\mathbb{E}_{F(a)}[w_i(y)] - c_i(a_i)$ form a nonempty compact set, and the expected
+surplus $\mathbb{E}_{F(\sigma)}\bigl[v(y) - \sum_a \sigma(a) \sum_i c_i(a_i)\bigr]$ and the
+expected profit $\mathbb{E}_{F(\sigma)}\bigl[v(y) - \sum_i w_i(y)\bigr]$ are continuous in the
+mixed profile $\sigma$, so they attain their maxima $S(w, A)$ and $V(w, A)$ over $E(w, A)$. The
 principal knows a technology $A^0$ with a zero-cost action for each agent. The *surplus
 guarantee* and the *profit guarantee* of $w$ are the infima $S(w)$ and $V(w)$ of $S(w, A)$ and
 $V(w, A)$ over the finite technologies $A \supseteq A^0$ that agree with $A^0$ on $A^0$. The
@@ -324,13 +323,13 @@ contract *aligns the agents' interests* if for all agents $i, j$ and all distrib
 on $Y$, $\mathbb{E}_F[w_i(y)] > \mathbb{E}_G[w_i(y)]$ implies
 $\mathbb{E}_F[w_j(y)] \ge \mathbb{E}_G[w_j(y)]$.
 
-Here the value, for the outputs `out`, the known technology `known` and the contract `w`, is
-the pair of guarantees `surplusGuarantee` and `profitGuarantee` with the pair of conditions
-`BudgetBalanced` and `AlignsAgentsInterests`, each condition also written out. The infima
-range over the technologies whose action sets lie in the universe of the known ones. For every
-technology with action sets in that universe, the value also records that `nashEquilibria` is
-nonempty and compact, and that `surplusObjective` and `profitObjective` are continuous and
-attain on it their suprema `surplusValue` and `profitValue`.
+The definition's value consists of the guarantees $S(w)$ and $V(w)$ and of the two conditions on
+$w$, budget balance and interest alignment, each also stated in the explicit form above. The infima
+defining $S(w)$ and $V(w)$ range over the technologies whose action sets lie in the same type
+universe as those of $A^0$. For every technology $A$ whose action sets lie in that universe, the
+value also records that $E(w, A)$ is nonempty and compact, and that the expected surplus and the
+expected profit are continuous in $\sigma$ and attain their suprema over $E(w, A)$ at some
+equilibrium, so that these suprema are the maxima $S(w, A)$ and $V(w, A)$.
 
 Source's version: Dai and Toikka set up the model, with risk-neutral parties, a finite output
 set, its value and worst output, technologies, limited-liability contracts, budget balance and a
