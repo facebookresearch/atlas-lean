@@ -46,14 +46,6 @@ theorem rayGroupAmbient_le_coprime (m : Modulus K) :
   obtain ⟨y, _, rfl⟩ := Subgroup.mem_map.mp hx
   exact y.property
 
-/-- **A congruence subgroup contains the ray group.** Let $C$ be a congruence subgroup for a
-modulus $\mathfrak m$ of a number field $K$. Viewed as subgroups of the group of nonzero
-fractional ideals of $K$, the ray group of $\mathfrak m$ is contained in $C$. -/
-theorem CongruenceSubgroup.rayGroupAmbient_le_toAmbientSubgroup
-    {m : Modulus K} (C : CongruenceSubgroup m) :
-    rayGroupAmbient m ≤ C.toAmbientSubgroup :=
-  Subgroup.map_mono C.rayGroup_le
-
 /-- **Coprimality passes to divisors of a modulus.** Let $\mathfrak m_1$ and $\mathfrak m_2$ be
 moduli of a number field $K$ with $\mathfrak m_2 \mid \mathfrak m_1$. Then every nonzero
 fractional ideal of $K$ coprime to the finite part of $\mathfrak m_1$ is coprime to the finite
@@ -175,8 +167,7 @@ theorem exists_equivalent_iff_changeModulus {m1 : Modulus K}
       (CongruenceSubgroupPair.isEquivalent_iff _ _).mp hC2
     calc coprimeFractionalIdeals m1 ⊓ rayGroupAmbient m2
         ≤ coprimeFractionalIdeals m1 ⊓ C2.toAmbientSubgroup :=
-          inf_le_inf_left _
-            C2.rayGroupAmbient_le_toAmbientSubgroup
+          inf_le_inf_left _ (Subgroup.map_mono C2.rayGroup_le)
       _ = C1.toAmbientSubgroup := by
           rw [heq, inf_eq_right.mpr hC1']
   · intro hcond

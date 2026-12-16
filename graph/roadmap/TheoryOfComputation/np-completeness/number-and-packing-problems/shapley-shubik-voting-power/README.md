@@ -35,7 +35,7 @@
 - [The bitstring map preserves answers, on every input](partition-dec-eq-ss1-dec-ss1-reduce.md)
 - [Conditional NP-hardness of SS1](ss1-dec-np-hard-of-is-poly-time.md)
 - [SS1 is in P exactly when P = NP](ss1-dec-mem-p-iff-of-is-poly-time.md)
-- [One direction needs only the map](p-eq-np-of-ss1-dec-mem-p.md)
+- [Antisymmetry of set inclusion](p-eq-np-of-ss1-dec-mem-p.md)
 - [Weights capped at the quota](cap-weights.md)
 - [Timed capping](cap-weights-timed.md)
 - [Cap Equiv](cap-equiv.md)

@@ -1,7 +1,4 @@
-# Defining identity of the generating function of the Bernoulli numbers of the second kind
+# Left inverse of a formal power series with nonzero constant term
 
-In the ring $\mathbb{Q}[[t]]$ of formal power series, the generating function $G(t)$ of
-the Bernoulli numbers of the second kind satisfies
-$G(t) \cdot \sum_{n \ge 0} \frac{(-1)^n}{n + 1} t^n = 1$.
-
-Analytically, $\sum_{n \ge 0} \frac{(-1)^n}{n + 1} t^n = \log(1 + t) / t$.
+Let $k$ be a field and $\varphi \in k[[X]]$ a formal power series whose constant coefficient
+is nonzero. Then $\varphi^{-1} \cdot \varphi = 1$ in $k[[X]]$.

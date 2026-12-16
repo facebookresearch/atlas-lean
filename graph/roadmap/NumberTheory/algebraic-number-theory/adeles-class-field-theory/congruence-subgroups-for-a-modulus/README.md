@@ -13,7 +13,7 @@
 - [Equivalence of congruence subgroup pairs is symmetric](symm.md)
 - [Ray group among all fractional ideals](ray-group-ambient.md)
 - [The ray group consists of coprime ideals](ray-group-ambient-le-coprime.md)
-- [A congruence subgroup contains the ray group](ray-group-ambient-le-to-ambient-subgroup.md)
+- [Monotonicity of the image of a subgroup under a group homomorphism](ray-group-ambient-le-to-ambient-subgroup.md)
 - [Coprimality passes to divisors of a modulus](coprime-fractional-ideals-le-of-dvd.md)
 - [Change of modulus of a congruence subgroup](change-modulus.md)
 - [Ambient subgroup of a change of modulus](change-modulus-to-ambient-subgroup.md)

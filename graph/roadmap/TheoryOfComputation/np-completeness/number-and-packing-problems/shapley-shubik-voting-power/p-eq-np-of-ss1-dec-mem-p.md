@@ -1,4 +1,4 @@
-# One direction needs only the map
+# Antisymmetry of set inclusion
 
-A polynomial-time decider for SS1 would give P = NP
-once the instance map is polynomial-time computable.
+Let $\alpha$ be a type and $a, b \subseteq \alpha$ be subsets. If $a \subseteq b$ and
+$b \subseteq a$, then $a = b$.

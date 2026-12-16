@@ -18,4 +18,4 @@ The matrix $A$ has simple binomial entries, and Zagier conjectured that its inve
 - [Second Bernoulli formula for the inverse of Zagier's matrix](zagier-inverse-q.md): the second Bernoulli formula $Q$
 - [The two Bernoulli formulas for the inverse of Zagier's matrix agree](zagier-inverse-p-eq-zagier-inverse-q.md): $P = Q$
 - [Left inverse of Zagier's matrix](zagier-inverse-p-mul-zagier-matrix.md): $PA = I$
-- [Right inverse of Zagier's matrix](zagier-matrix-mul-zagier-inverse-p.md): $AP = I$
+- [Left and right matrix inverses coincide over a stably finite ring](zagier-matrix-mul-zagier-inverse-p.md)

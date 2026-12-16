@@ -72,8 +72,10 @@ private theorem subst_exp_shift_log :
       rw [subst_sub HasSubst.log, subst_exp_log, ← coe_substAlgHom HasSubst.log, map_one]
       simp
     _ = log ℚ * bernoulliSecondPowerSeries := by
-      rw [hlog, mul_assoc, mul_comm (mk _) bernoulliSecondPowerSeries,
-        bernoulliSecondPowerSeries_mul_mk, mul_one]
+      have hmul : bernoulliSecondPowerSeries *
+          (mk fun n => (-1 : ℚ) ^ n / (n + 1)) = 1 :=
+        PowerSeries.inv_mul_cancel _ (by simp)
+      rw [hlog, mul_assoc, mul_comm (mk _) bernoulliSecondPowerSeries, hmul, mul_one]
 
 /-- **Bernoulli numbers of the second kind via Stirling numbers of the first kind.** Let $B_m^*$
 be the Bernoulli numbers of the second kind and $s(m, j)$ the signed Stirling numbers of the

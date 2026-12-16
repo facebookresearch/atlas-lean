@@ -186,7 +186,7 @@ private theorem subst_shift_bernoulli :
   rw [hBconst, map_one, map_sub, map_one, map_mul, hX] at hshift
   have hshift_tau : σ B - 1 = F * σ (mk fun k => coeff (k + 1) B) := hshift
   have hGF : G * F = X := by
-    have hG : G * L = 1 := bernoulliSecondPowerSeries_mul_mk
+    have hG : G * L = 1 := PowerSeries.inv_mul_cancel L (by simp [L])
     calc G * F = G * (X * L) := by rw [hlog]
       _ = X * (G * L) := by ring
       _ = X := by rw [hG, mul_one]
@@ -200,7 +200,7 @@ private theorem subst_shift_bernoulli :
       _ = G * (F * σ (mk fun k => coeff (k + 1) B)) := by ring
       _ = G * (L - 1) := by rw [hFshift]
       _ = 1 - G := by
-        have hG : G * L = 1 := bernoulliSecondPowerSeries_mul_mk
+        have hG : G * L = 1 := PowerSeries.inv_mul_cancel L (by simp [L])
         calc G * (L - 1) = G * L - G := by ring
           _ = 1 - G := by rw [hG]
   rw [← coe_substAlgHom HasSubst.log]

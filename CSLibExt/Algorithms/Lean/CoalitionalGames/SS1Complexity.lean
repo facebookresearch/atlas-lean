@@ -186,9 +186,4 @@ theorem ss1Dec_mem_P_iff_of_isPolyTime (h : IsPolyTime ss1Reduce) (hNP : ss1Dec 
     ss1Dec ∈ P ↔ P = NP :=
   (NPComplete.mk hNP (ss1Dec_npHard_of_isPolyTime h)).mem_P_iff_P_eq_NP
 
-/-- **One direction needs only the map**: a polynomial-time decider for SS1 would give P = NP
-once the instance map is polynomial-time computable. -/
-theorem P_eq_NP_of_ss1Dec_mem_P (h : IsPolyTime ss1Reduce) (hP : ss1Dec ∈ P) : P = NP :=
-  Set.Subset.antisymm P_subset_NP ((ss1Dec_npHard_of_isPolyTime h).NP_subset_P hP)
-
 end Cslib.Algorithms.Lean.CoalitionalGames

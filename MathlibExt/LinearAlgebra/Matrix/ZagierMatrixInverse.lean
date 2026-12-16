@@ -824,13 +824,6 @@ public lemma zagierInverseP_mul_zagierMatrix (K : ℕ) :
           exact Fin.ext h
         simp [hij, hval]
 
-/-- **Right inverse of Zagier's matrix.** For every natural number $K$, the matrix $P_K$
-given by the first Bernoulli formula is a right inverse of Zagier's matrix $A_K$:
-$A_K P_K = I$, where $I$ is the $(K - 1) \times (K - 1)$ identity matrix (empty when $K \le 1$). -/
-public lemma zagierMatrix_mul_zagierInverseP (K : ℕ) :
-    zagierMatrix K * zagierInverseP K = 1 :=
-  (Matrix.mul_eq_one_comm_of_card_eq _ _ _ rfl).mpr (zagierInverseP_mul_zagierMatrix K)
-
 /-- **Zagier's matrix conjecture.** Let $K$ be a natural number, let $B_n$ be the $n$-th Bernoulli
 number with $B_1 = -\frac{1}{2}$, and let $\binom{m}{k} = 0$ for $k > m$. Let $A$, $P$ and $Q$ be
 the $(K - 1) \times (K - 1)$ rational matrices, with rows and columns indexed by
@@ -897,7 +890,8 @@ public theorem zagier_matrix_inverse (K : ℕ) :
     = 1 := by
   have hPQ := zagierInverseP_eq_zagierInverseQ K
   have hPA := zagierInverseP_mul_zagierMatrix K
-  have hAP := zagierMatrix_mul_zagierInverseP K
+  have hAP : zagierMatrix K * zagierInverseP K = 1 :=
+    (Matrix.mul_eq_one_comm_of_card_eq _ _ _ rfl).mpr hPA
   refine ⟨?_, ?_, ?_⟩
   · ext i j
     simpa only [Matrix.of_apply, zagierInverseP, zagierInverseQ] using congrFun (congrFun hPQ i) j

@@ -18,7 +18,9 @@ example (K : ℕ) : Matrix (Fin (K - 1)) (Fin (K - 1)) ℚ := MetaMathlibExt.zag
 
 example := MetaMathlibExt.zagierInverseP_eq_zagierInverseQ 3
 
-example := MetaMathlibExt.zagierMatrix_mul_zagierInverseP 3
+example : MetaMathlibExt.zagierMatrix 3 * MetaMathlibExt.zagierInverseP 3 = 1 :=
+  (Matrix.mul_eq_one_comm_of_card_eq _ _ _ rfl).mpr
+    (MetaMathlibExt.zagierInverseP_mul_zagierMatrix 3)
 
 example := MetaMathlibExt.zagierInverseP_mul_zagierMatrix 3
 

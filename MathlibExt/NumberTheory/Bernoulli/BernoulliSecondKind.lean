@@ -56,18 +56,6 @@ public theorem bernoulliSecond_eq (n : ℕ) :
       (n.factorial : ℚ) * (PowerSeries.coeff n) bernoulliSecondPowerSeries :=
   rfl
 
-/-- **Defining identity of the generating function of the Bernoulli numbers of the second
-kind.** In the ring $\mathbb{Q}[[t]]$ of formal power series, the generating function $G(t)$ of
-the Bernoulli numbers of the second kind satisfies
-$G(t) \cdot \sum_{n \ge 0} \frac{(-1)^n}{n + 1} t^n = 1$.
-
-Analytically, $\sum_{n \ge 0} \frac{(-1)^n}{n + 1} t^n = \log(1 + t) / t$ for $0 < |t| < 1$,
-and the series equals $1$ at $t = 0$. -/
-public theorem bernoulliSecondPowerSeries_mul_mk :
-    bernoulliSecondPowerSeries *
-        (PowerSeries.mk fun n => (-1 : ℚ) ^ n / (n + 1)) = 1 :=
-  PowerSeries.inv_mul_cancel _ (by simp)
-
 /-- **Coefficient identity for the generating function of the Bernoulli numbers of the second
 kind.** Let $g_i$ be the coefficient of $t^i$ in the exponential generating function
 $G(t) = \sum_{n \ge 0} B_n^* t^n / n! \in \mathbb{Q}[[t]]$ of the Bernoulli numbers of the second
@@ -78,9 +66,10 @@ public theorem sum_antidiagonal_bernoulliSecondPowerSeries_coeff (n : ℕ) :
     (∑ x ∈ Finset.antidiagonal n,
       (PowerSeries.coeff x.1) bernoulliSecondPowerSeries *
         ((-1 : ℚ) ^ x.2 / (x.2 + 1))) = if n = 0 then 1 else 0 := by
-  have h := congrArg (PowerSeries.coeff n) bernoulliSecondPowerSeries_mul_mk
+  have h := congrArg (PowerSeries.coeff n)
+    (PowerSeries.inv_mul_cancel (PowerSeries.mk fun k => (-1 : ℚ) ^ k / (k + 1)) (by simp))
   rw [PowerSeries.coeff_mul] at h
-  simpa [PowerSeries.coeff_mk, PowerSeries.coeff_one] using h
+  simpa [bernoulliSecondPowerSeries, PowerSeries.coeff_mk, PowerSeries.coeff_one] using h
 
 /-- **Recurrence for the Bernoulli numbers of the second kind.** For every natural number
 $n \ge 1$, the Bernoulli numbers of the second kind $B_k^*$ satisfy

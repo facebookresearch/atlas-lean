@@ -1,5 +1,4 @@
-# A congruence subgroup contains the ray group
+# Monotonicity of the image of a subgroup under a group homomorphism
 
-Let $C$ be a congruence subgroup for a
-modulus $\mathfrak m$ of a number field $K$. Viewed as subgroups of the group of nonzero
-fractional ideals of $K$, the ray group of $\mathfrak m$ is contained in $C$.
+Let $f \colon G \to N$ be a group homomorphism and let $K, K' \le G$ be subgroups satisfying
+$K \le K'$. Then $f(K) \le f(K')$ as subgroups of $N$.

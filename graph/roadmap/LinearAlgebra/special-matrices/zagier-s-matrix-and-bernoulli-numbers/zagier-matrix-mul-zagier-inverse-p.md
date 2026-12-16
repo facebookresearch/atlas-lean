@@ -1,5 +1,5 @@
-# Right inverse of Zagier's matrix
+# Left and right matrix inverses coincide over a stably finite ring
 
-For every natural number $K$, the matrix $P_K$
-given by the first Bernoulli formula is a right inverse of Zagier's matrix $A_K$:
-$A_K P_K = I$, where $I$ is the $(K - 1) \times (K - 1)$ identity matrix.
+Let $R$ be a stably finite ring, let $m$ and $n$ be finite index types of the same cardinality,
+and let $A$ be an $m \times n$ matrix and $B$ an $n \times m$ matrix over $R$. Then
+$AB = I$ if and only if $BA = I$.

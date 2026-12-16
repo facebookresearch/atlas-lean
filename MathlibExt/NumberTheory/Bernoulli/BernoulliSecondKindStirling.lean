@@ -73,7 +73,7 @@ private theorem subst_shift_bernoulliSecond :
     simp [bernoulliSecondPowerSeries, constantCoeff_inv]
   have hshift := congrArg σ (sub_const_eq_X_mul_shift bernoulliSecondPowerSeries)
   rw [hG, map_one, map_sub, map_one, map_mul, substAlgHom_X] at hshift
-  have hprod := congrArg σ bernoulliSecondPowerSeries_mul_mk
+  have hprod := congrArg σ (PowerSeries.inv_mul_cancel L (by simp [L]))
   change σ (bernoulliSecondPowerSeries * L) = σ 1 at hprod
   rw [map_mul, map_one] at hprod
   rw [← coe_substAlgHom HasSubst.exp_sub_one]
