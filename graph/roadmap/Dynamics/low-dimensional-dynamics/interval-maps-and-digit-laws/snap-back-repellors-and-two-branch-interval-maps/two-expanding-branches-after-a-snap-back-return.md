@@ -32,14 +32,13 @@ Both branches are for the same iterate $f^n$.
 - Prove that $m$ can be chosen to satisfy also $\alpha^m\varepsilon>1$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that a compact interval $K\subseteq J$ containing $q$ can be chosen with $g^m(J)\subseteq f^l(K)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that $K$ can be chosen to satisfy also $f^l(K)\subseteq g^m(W)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
-- Prove that $K$ can be chosen to satisfy also $g^l(f^l(K))\subseteq f^l(K)$ (not covered in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that $g^m(K)\subseteq f^l(K)$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that for the positive integer $n=m+l$ one has $f^n(K)\subseteq W$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that $K\subseteq f^n(K)$ (not covered in Teschl, 2012, Section 11.7, proof of Theorem 11.24).
 - Prove that $|(f^n)'(x)|\ge\varepsilon\alpha^m>1$ for every $x\in K$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Define $I_1=K$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that the interval $I_0=g^l(f^l(K))$ is disjoint from $K$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
-- Prove that $I_0\subseteq f^l(K)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $K$ can be chosen so that also $I_0=g^l(f^l(K))\subseteq f^l(K)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that $I_0\subseteq f^n(K)$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that $p\in I_0$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that $I_0\subseteq f^n(I_0)$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
