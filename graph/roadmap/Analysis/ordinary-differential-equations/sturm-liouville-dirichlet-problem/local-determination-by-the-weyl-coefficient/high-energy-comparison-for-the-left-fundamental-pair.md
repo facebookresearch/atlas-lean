@@ -8,13 +8,13 @@ The exponential bounds are additive errors; they are not relative error statemen
 
 ## Depends on
 
-- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Absolutely continuous function on an interval](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
 
 ## Proof depends on
 
-- [Carathéodory solutions of linear systems with locally integrable inputs](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md): at fixed $z$ use the constant free first-order system for $(u,u')$, treating $qu$ as integrable forcing on $[a,d]$; take real and imaginary parts to use the real matrix formula.
-- [Gronwall inequality in integral form](../../../../ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md): the linked scalar Gronwall bound has a constant coefficient; to apply it with an integrable potential one first reparametrizes the weighted Volterra inequality by the cumulative integral of $1+|q|$. This reparametrization is one way to use the linked bound; Problem 9.12 hints at the exponential weighting.
+- [Carathéodory solutions of linear systems with locally integrable inputs](../../linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md): at fixed $z$ use the constant free first-order system for $(u,u')$, treating $qu$ as integrable forcing on $[a,d]$; take real and imaginary parts to use the real matrix formula.
+- [Gronwall inequality in integral form](../../gronwall-inequality/gronwall-inequality-integral-form.md): the linked scalar Gronwall bound has a constant coefficient; to apply it with an integrable potential one first reparametrizes the weighted Volterra inequality by the cumulative integral of $1+|q|$. This reparametrization is one way to use the linked bound; Problem 9.12 hints at the exponential weighting.
 
 ## Expansion
 
