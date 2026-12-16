@@ -219,10 +219,10 @@ Unforgeability uses the single honest challenge-key experiment with a signing or
 adversarially chosen remaining keys. Efficiency is represented by explicit admissible families,
 as in the framework: `hbind` and `hstrip` require the collision extraction and digest-stripping
 reductions to preserve admissibility, including independent hash-key generation. Query bounds
-alone do not express polynomial time. Nonempty message and coin types exclude empty-type
-vacuity; hash evaluation and the scheme algorithms are abstract, as in `HashFamily` and
-`SigScheme`. For the computational interpretation, the classes are the intended efficient
-algorithms, and hash evaluation and key generation are efficient.
+alone do not express polynomial time. The message, public-key, and binding-coin types are
+nonempty (the forger coin type may be empty); hash evaluation and the scheme algorithms are
+abstract, as in `HashFamily` and `SigScheme`. For the computational interpretation, the classes
+are the intended efficient algorithms, and hash evaluation and key generation are efficient.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, draft textbook,
 version 0.6, 2023, aggregate-signature binding transform. -/
@@ -230,7 +230,7 @@ public theorem appendHash_binding_and_unforgeability
     {K M PK SK S A D RB RF : ℕ → Type}
     [∀ n, DecidableEq (M n)] [∀ n, DecidableEq (PK n)] [∀ n, DecidableEq (D n)]
     [∀ n, Nonempty (M n)] [∀ n, Nonempty (PK n)]
-    [∀ n, Nonempty (RB n)] [∀ n, Nonempty (RF n)]
+    [∀ n, Nonempty (RB n)]
     (Sch : (n : ℕ) → AggregateScheme (M n) (PK n) (SK n) (S n) (A n))
     (H : (n : ℕ) → HashFamily (K n) (Statement (PK n) (M n)) (D n))
     (AdmB : ((n : ℕ) → BindingAdversary (K n) (PK n) (M n) (A n × D n) (RB n)) → Prop)
