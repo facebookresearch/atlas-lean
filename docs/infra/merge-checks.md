@@ -32,7 +32,9 @@ famous problems, build and agent files, and outside authors.
 - **Build and axiom audit:** a full build of the libraries and their tests
   from a clean checkout; every result rests only on `propext`,
   `Classical.choice` and `Quot.sound`, with no `sorry` or other escape hatch.
-- **`scripts/check.sh preflight`.**
+- **`scripts/check.sh preflight`**, which also lists, without failing, the
+  quoted passages the batch adds to the graph's pages and to Lean doc comments
+  (`scripts/checks/check_quoted_passages.py`).
 - **Graph checks:** pages match their generator, link rows name existing
   declarations, placements and the taxonomy hold, and a held page changes only
   with a maintainer's sign-off and keeps its hold.
