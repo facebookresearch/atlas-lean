@@ -44,8 +44,8 @@ None.
 
 ## Expansion
 
-- Prove that $(\Delta^*_\infty,\operatorname{lcp},\infty)$ is a commutative monoid (used without proof in Fülöp–Kószó–Vogler, arXiv:1912.02660v3, Section 8.1, citing Droste, Stüber and Vogler (2010), Example 1(5)).
-- Prove that $B_{\mathcal M}$ is a strong bimonoid (used without proof in Fülöp–Kószó–Vogler, arXiv:1912.02660v3, Section 8.1, citing Droste, Stüber and Vogler (2010), Example 1(4)).
+- Prove that $(\Delta^*_\infty,\operatorname{lcp},\infty)$ is a commutative monoid (used without proof in Fülöp, Kószó and Vogler, 2021, Section 8.1, citing Droste, Stüber and Vogler (2010), Example 1(5)).
+- Prove that $B_{\mathcal M}$ is a strong bimonoid (used without proof in Fülöp, Kószó and Vogler, 2021, Section 8.1, citing Droste, Stüber and Vogler (2010), Example 1(4)).
 
 ## Sources
 

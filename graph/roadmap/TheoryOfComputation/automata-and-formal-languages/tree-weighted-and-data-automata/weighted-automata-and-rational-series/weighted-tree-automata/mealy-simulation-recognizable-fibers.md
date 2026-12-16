@@ -25,8 +25,8 @@ The following statements are equivalent:
 
 ## Expansion
 
-- Prove that the empty $\Sigma_{\mathcal M}$-tree language is recognizable (stated without proof in Fülöp–Kószó–Vogler, arXiv:1912.02660v3, Section 8.2, proof of Lemma 8.4).
-- Prove that for a surjective $\Sigma_{\mathcal M}$-algebra homomorphism $h:T_{\Sigma_{\mathcal M}}\to C$ to a finite $\Sigma_{\mathcal M}$-algebra $C$, the tree language $h^{-1}(c)$ is recognizable for every $c\in C$ (used without proof in Fülöp–Kószó–Vogler, arXiv:1912.02660v3, Section 8.2, proof of Lemma 8.4, citing Gécseg and Steinby (1984), Corollary 2.7.2).
+- Prove that the empty $\Sigma_{\mathcal M}$-tree language is recognizable (stated without proof in Fülöp, Kószó and Vogler, 2021, Section 8.2, proof of Lemma 8.4).
+- Prove that for a surjective $\Sigma_{\mathcal M}$-algebra homomorphism $h:T_{\Sigma_{\mathcal M}}\to C$ to a finite $\Sigma_{\mathcal M}$-algebra $C$, the tree language $h^{-1}(c)$ is recognizable for every $c\in C$ (used without proof in Fülöp, Kószó and Vogler, 2021, Section 8.2, proof of Lemma 8.4, citing Gécseg and Steinby (1984), Corollary 2.7.2).
 
 ## Sources
 
