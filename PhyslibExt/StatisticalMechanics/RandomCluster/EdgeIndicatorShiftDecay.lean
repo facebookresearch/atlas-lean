@@ -101,8 +101,7 @@ lemma idc_openEdgeEvent_measurable (e : Sym2 (Site d)) :
 /-!
 ### A.1. Integrals of edge indicators
 -/
-lemma idc_integral_coordBcf (e : Sym2 (Site d)) (μ : Measure (ConfigSpace (Sym2 (Site d))))
-    [IsFiniteMeasure μ] :
+lemma idc_integral_coordBcf (e : Sym2 (Site d)) (μ : Measure (ConfigSpace (Sym2 (Site d)))) :
     (∫ ω, idc_coordBcf e ω ∂μ) = μ.real {ω | ω e = true} := by
   have heq : (fun ω => idc_coordBcf e ω)
       = Set.indicator {ω : ConfigSpace (Sym2 (Site d)) | ω e = true} (fun _ => (1 : ℝ)) := by

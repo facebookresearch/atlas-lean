@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import re
 import sys
 from datetime import datetime, timezone
@@ -167,6 +168,14 @@ def read_json(path: str) -> object:
         raise Failure(f"{path}: {error}") from None
 
 
+def annotate(message: str) -> None:
+    """In GitHub Actions, *message* as an error annotation too, escaped as GitHub reads one: anyone can read a check
+    run's annotations, where a job's log may stay out of reach. Failure messages hold no pull request text."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::error title=work-tasks::{escaped}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--list", metavar="FILE", help="work-list.json, `autoform work list --json` output")
@@ -189,6 +198,7 @@ def main(argv: list[str] | None = None) -> int:
             handle.write(dump(tasks))
     except Failure as failure:
         print(f"error: {failure}", file=sys.stderr)
+        annotate(str(failure))
         return 1
     print(f"wrote {args.output}: {len(tasks['tasks'])} tasks and {len(tasks['nodes'])} nodes at {args.commit[:12]}")
     return 0
