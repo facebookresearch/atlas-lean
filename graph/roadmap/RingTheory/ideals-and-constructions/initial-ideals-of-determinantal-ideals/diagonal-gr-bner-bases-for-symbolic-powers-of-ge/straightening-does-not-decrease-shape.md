@@ -19,10 +19,6 @@ Let $\Delta$ be a bitableau and let $\sum x_\Sigma\Sigma$ be its standard repres
 
 - [The straightening law for standard bitableaux](straightening-law.md), for Theorem 1.1(b) and (c).
 
-## Expansion
-
-- Prove that straightening does not decrease shape (stated without proof in Bruns and Conca, 2003, §1, after Remark 1.4).
-
 ## Sources
 
 - Winfried Bruns and Aldo Conca, [*Gröbner bases and determinantal ideals*](https://arxiv.org/pdf/math/0302058v3), arXiv:math/0302058v3 (11 August 2003), §1, discussion after Remark 1.4 (straightening does not decrease shape). Published in *Commutative Algebra, Singularities and Computer Algebra* (2003), 9–66.
