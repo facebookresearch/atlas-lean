@@ -173,7 +173,7 @@ the duality. -/
 private lemma suffixDeficitSum_le_requiredStorageAt_of
     (hdual : ∀ l : List ℝ, lindley l = walkMax l.reverse)
     (hwm : ∀ {s l : List ℝ}, s <+: l → s.sum ≤ walkMax l)
-    {n : ℕ} (R Q : Fin n → ℝ) {i t : ℕ} (hi : i ≤ t) :
+    {n : ℕ} (R Q : Fin n → ℝ) {i t : ℕ} (hi : i ≤ t) (_ht : t ≤ n) :
     suffixDeficitSum R Q i t ≤ requiredStorageAt R Q t := by
   have hseg : (deficitList R Q).take t
       = (deficitList R Q).take i ++ (((deficitList R Q).drop i).take (t - i)) := by
@@ -286,7 +286,7 @@ theorem suffixDeficitSum_le_requiredStorageAt {n : ℕ}
     (R Q : Fin n → ℝ) {i t : ℕ} (hi : i ≤ t) (ht : t ≤ n) :
     suffixDeficitSum R Q i t ≤ requiredStorageAt R Q t :=
   suffixDeficitSum_le_requiredStorageAt_of
-    lindley_eq_walkMax_reverse sum_le_walkMax_of_prefix R Q hi
+    lindley_eq_walkMax_reverse sum_le_walkMax_of_prefix R Q hi ht
 
 /-- For `t ≤ n`, some suffix attains the required storage at `t`
 (possibly the empty suffix, whose deficit is zero). -/

@@ -208,7 +208,7 @@ private lemma coordinate_affinity (r N η x : ℝ) (hr : 0 < r) (hN : 0 < N) (h�
   rw [hslow, hmid]
   exact exponential_affinity (r / N) η x (div_pos hr hN) hη
 
-private lemma tree_affinity (n : ℕ) (N η : ℝ) (hN : 0 < N) (hη : 0 < η)
+private lemma tree_affinity (n : ℕ) (N η : ℝ) (_hn : 2 ≤ n) (hN : 0 < N) (hη : 0 < η)
     (t : (Icc 2 n : Finset ℕ) → ℝ) :
     Real.sqrt ((treeDensity n N t).toReal) *
         Real.sqrt ((treeDensity n ((1 + η) * N) t).toReal) =
@@ -233,7 +233,7 @@ private lemma sample_affinity (n L : ℕ) (N η : ℝ) (hn : 2 ≤ n) (hN : 0 < 
   unfold sampleDensity
   simp_rw [ENNReal.toReal_prod, Real.sqrt_prod _ (fun _ _ => ENNReal.toReal_nonneg)]
   rw [← Finset.prod_mul_distrib]
-  simp_rw [tree_affinity n N η hN hη]
+  simp_rw [tree_affinity n N η hn hN hη]
   rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 private lemma sample_hellinger {T : Type*} [MeasurableSpace T]
