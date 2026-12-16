@@ -1,6 +1,6 @@
 # Finite dilation commutator on an eigenfunction
 
-Let $H=H_0+V$ be the Schrödinger sum on $D(H_0)$ with a symmetric, relatively $H_0$-bounded perturbation of dilation degree $-1$. If $\psi\in D(H)$ and $H\psi=\lambda\psi$, then for each real $s$ the vector $U(s)\psi$ belongs to $D(H)$ and
+Let $H=H_0+V$ be the Schrödinger sum on $D(H_0)$ with a symmetric, relatively $H_0$-bounded perturbation. If $\psi\in D(H)$ and $H\psi=\lambda\psi$, then for each real $s$ the vector $U(s)\psi$ belongs to $D(H)$ and
 
 $$\langle\psi,U(s)H\psi-HU(s)\psi\rangle=0.$$
 
@@ -13,7 +13,7 @@ Only the finite dilation $U(s)$ is applied to the eigenfunction: no assumption t
 
 ## Proof depends on
 
-- [Two scaling weights of the Coulomb Hamiltonian](two-scaling-weights-of-the-coulomb-hamiltonian.md): the free domain is invariant under dilation; for a general perturbation use its assumed operator scaling law.
+- [Two scaling weights of the Coulomb Hamiltonian](two-scaling-weights-of-the-coulomb-hamiltonian.md): the free domain is invariant under every dilation.
 - [The unitary dilation group and its generator](the-unitary-dilation-group-and-its-generator.md): $U(-s)=U(s)^*$; symmetry of $H$ on $D(H)$ makes an eigenvalue real, so the two eigenvalue terms in (10.11) cancel.
 
 ## Expansion
