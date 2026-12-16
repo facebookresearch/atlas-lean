@@ -64,20 +64,26 @@ variable {T : Type*}
 
 /-- **Reachable nonterminal.** A nonterminal $A$ of a context-free grammar $g$ with initial
 nonterminal $S$ is reachable when $S \Rightarrow^* \alpha A \beta$ in $g$, in zero or more
-rewriting steps, for some sentential forms $\alpha$ and $\beta$. -/
+rewriting steps, for some sentential forms $\alpha$ and $\beta$.
+
+Source: derived here. -/
 def IsReachable (g : ContextFreeGrammar T) (A : g.NT) : Prop :=
   ∃ α β : List (Symbol T g.NT),
     g.Derives [Symbol.nonterminal g.initial] (α ++ [Symbol.nonterminal A] ++ β)
 
 /-- **Productive nonterminal.** A nonterminal $A$ of a context-free grammar $g$ is productive
-when it derives some terminal word: $A \Rightarrow^* w$ in $g$ for some word $w$ of terminals. -/
+when it derives some terminal word: $A \Rightarrow^* w$ in $g$ for some word $w$ of terminals.
+
+Source: derived here. -/
 def IsProductive (g : ContextFreeGrammar T) (A : g.NT) : Prop :=
   ∃ w : List T, w ∈ languageFrom g A
 
 /-- **Reduced (trim) grammar.** A context-free grammar $g$ with initial nonterminal $S$ is
 reduced when every nonterminal $A$ of $g$ is reachable from $S$, that is
 $S \Rightarrow^* \alpha A \beta$ for some sentential forms $\alpha$ and $\beta$, and derives some
-terminal word, that is $A \Rightarrow^* w$ for some word $w$ of terminals. -/
+terminal word, that is $A \Rightarrow^* w$ for some word $w$ of terminals.
+
+Source: derived here. -/
 def IsTrim (g : ContextFreeGrammar T) : Prop :=
   ∀ A : g.NT, IsReachable g A ∧ IsProductive g A
 
