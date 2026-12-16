@@ -33,9 +33,9 @@ where $C_*^\alpha$ is the Hölder seminorm of the [scale-invariant Hölder space
 
 ## Expansion
 
-- Prove that $\|fh\|_{L^\infty(\overline D)}\le\|f\|_{L^\infty(\overline D)}\|h\|_{L^\infty(\overline D)}$ (Elgindi and Jeong, 2020, Section 2, proof of the Product rule lemma).
-- Prove that for distinct $x,x'\in\overline D$ with $x'\ne0$, $\frac{f(x)h(x)-f(x')h(x')}{|x-x'|^\alpha} = h(x)\frac{f(x)-f(x')}{|x-x'|^\alpha} + \frac{f(x')}{|x'|^\alpha} \left( \frac{|x|^\alpha h(x)-|x'|^\alpha h(x')}{|x-x'|^\alpha} + \frac{|x'|^\alpha-|x|^\alpha}{|x-x'|^\alpha}h(x) \right)$ (Elgindi and Jeong, 2020, Section 2, proof of the Product rule lemma).
-- Prove that $|f(x')|/|x'|^\alpha\le\|f\|_{C_*^\alpha(\overline D)}$ for $x'\ne0$, using $f(0)=0$ (Elgindi and Jeong, 2020, Section 2, proof of the Product rule lemma).
+- Prove that $\|fh\|_{L^\infty(\overline D)}\le\|f\|_{L^\infty(\overline D)}\|h\|_{L^\infty(\overline D)}$ (stated without proof in Elgindi and Jeong, 2020, Section 2, proof of the Product rule lemma).
+- Prove that for distinct $x,x'\in\overline D$ with $x'\ne0$, $\frac{f(x)h(x)-f(x')h(x')}{|x-x'|^\alpha} = h(x)\frac{f(x)-f(x')}{|x-x'|^\alpha} + \frac{f(x')}{|x'|^\alpha} \left( \frac{|x|^\alpha h(x)-|x'|^\alpha h(x')}{|x-x'|^\alpha} + \frac{|x'|^\alpha-|x|^\alpha}{|x-x'|^\alpha}h(x) \right)$ (stated without proof in Elgindi and Jeong, 2020, Section 2, proof of the Product rule lemma).
+- Prove that $|f(x')|/|x'|^\alpha\le\|f\|_{C_*^\alpha(\overline D)}$ for $x'\ne0$, using $f(0)=0$ (not covered in Elgindi and Jeong, 2020, Section 2, proof of the Product rule lemma).
 - Prove that $\bigl||x|^\alpha-|x'|^\alpha\bigr|\le|x-x'|^\alpha$ for $0<\alpha\le1$ (not covered in Elgindi and Jeong, 2020, Section 2, proof of the Product rule lemma).
 - Prove that for $x\in\overline D\setminus\{0\}$, $|f(x)h(x)-f(0)h(0)|/|x|^\alpha\le\|h\|_{L^\infty(\overline D)}\|f\|_{C_*^\alpha(\overline D)}$ (not covered in Elgindi and Jeong, 2020, Section 2, proof of the Product rule lemma).
 
