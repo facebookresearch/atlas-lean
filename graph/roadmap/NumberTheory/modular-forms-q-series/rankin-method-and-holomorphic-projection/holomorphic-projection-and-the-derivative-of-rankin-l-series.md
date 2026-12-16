@@ -13,7 +13,7 @@ $$
 
 for the [Rankin $L$-series](rankin-l-series-of-a-newform-and-an-ideal-class.md) $L_{\mathcal{A}}(f, s)$, and whose coefficients
 $a_{m, \mathcal{A}}$ for $m$ prime to $N$ are given by the explicit formula of Gross and Zagier, Chapter IV, Theorem (6.9) (ii):
-a finite sum, over $1 \le n < m|D|/N$, of the values $r_{\mathcal{A}}(m|D| - nN)$ times an arithmetic function of $n$ defined there,
+a finite sum, over $1 \le n \le m|D|/N$, of the values $r_{\mathcal{A}}(m|D| - nN)$ times an arithmetic function of $n$ defined there,
 a limit of a series in Legendre functions of the second kind, and terms in $r_{\mathcal{A}}(m)$ and the divisor sum
 $\sigma_1(m)$. The first property
 determines $\Phi_{\mathcal{A}}$ up to the addition of an oldform.
@@ -37,6 +37,7 @@ space of newforms (Chapter I, §9, after (9.2)).
 
 - [Rankin $L$-series of a newform and an ideal class](rankin-l-series-of-a-newform-and-an-ideal-class.md)
 - [Petersson pairing of cusp forms for Γ₀(N)](../modular-forms/petersson-inner-product/petersson.md)
+- [Primitive forms of type (k, ε) on Γ₀(N)](../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/primitive-forms-of-type-k-epsilon.md), with $k = 2$ and $\varepsilon = 1$, for the newforms and oldforms
 
 ## Proof depends on
 

@@ -25,6 +25,8 @@ is a related statement over $\mathbb{C}$, for a group of level $N$.
 ## Depends on
 
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the $T_m$
+- [Hecke algebra of the Jacobian of a modular curve](../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-algebra-of-the-modular-jacobian.md), which defines the algebra $\mathbb{T}$ used in the statement, with $\Gamma = \Gamma_0(N)$
+- [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-operators-and-hecke-endomorphisms-under-mu.md), which identifies the action of $\mathbb{T}$ on $S$: $T_m$ acts as the Hecke operator $T_m$
 - [Cusp form](../modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
 - [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md), for the example
 
