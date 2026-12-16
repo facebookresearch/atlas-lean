@@ -215,13 +215,6 @@ theorem sum_range_strategyPayoffs {A B : Type*} [Fintype A] (v : A → B → E) 
   | zero => simp [strategySums]
   | succ n ih => rw [sum_range_succ, ih]; rfl
 
-/-- A mixed action's expected payoff is a convex combination of pure payoffs, so it obeys any
-bound `‖v a b‖ ≤ R` on them. -/
-theorem norm_mixedPayoff_le {A B : Type*} [Fintype A] {v : A → B → E} {R : ℝ}
-    (hR : ∀ a b, ‖v a b‖ ≤ R) (q : Convexity.StdSimplex ℝ A) (b : B) :
-    ‖mixedPayoff v q.weights b‖ ≤ R :=
-  norm_sum_smul_le (fun a _ => q.weights_nonneg a) q.total_of_fintype fun a _ => hR a b
-
 /-- **Blackwell's approachability theorem, expected-payoff form.** Let `E` be a real Hilbert
 space, `v : A → B → E` a vector-payoff function with `A` finite and `‖v a b‖ ≤ R`, and `C ⊆ E`
 nonempty, closed and convex. If every closed half-space containing `C` is enforceable (Hart 2005,
@@ -257,7 +250,8 @@ theorem blackwell_expected_approachability [CompleteSpace E] {A B : Type*} [Fint
   have hinfD : ∀ x : E, ‖x - near x‖ = infDist x C := fun x => by
     rw [hnear x, infDist_eq_iInf]
     simp [dist_eq_norm]
-  have hy : ∀ m, ‖y m‖ ≤ R := fun m => norm_mixedPayoff_le hR (σ _) _
+  have hy : ∀ m, ‖y m‖ ≤ R := fun m =>
+    norm_sum_smul_le (fun a _ => (σ _).weights_nonneg a) (σ _).total_of_fintype fun a _ => hR a _
   have havgR : ∀ m, ‖average y m‖ ≤ R := norm_average_le hy
   refine infDist_average_le (c := fun m => near (average y m)) (fun m => hnearC _)
     (fun m _ => hinfD _) (fun m _ => ?_) (fun m => ?_) hn

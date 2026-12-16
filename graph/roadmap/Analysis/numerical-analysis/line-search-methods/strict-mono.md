@@ -1,8 +1,3 @@
-# The two-step scheme strictly increases the objective
+# A sequence with $f(n) < f(n + 1)$ for every $n$ is strictly monotone
 
-Along a two-step ascent the upper
-envelope $k \mapsto \max_i f_i(x_k)$ is strictly increasing.
-
-## Sources
-
-- L. Martínez, R. Andreani and J. M. Martínez, "Convergent algorithms for protein structural alignment", BMC Bioinformatics 8 (2007), article 306, doi:10.1186/1471-2105-8-306, section "Results and Discussion", subsection "Convergent LOVO algorithms for protein alignment" and Figure 1(c).
+Let $\alpha$ be a preorder and let $f : \mathbb{N} \to \alpha$. If $f(n) < f(n + 1)$ for every $n \in \mathbb{N}$, then $f$ is strictly monotone.
