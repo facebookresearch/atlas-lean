@@ -34,9 +34,7 @@ reduction needs that library's fixed coding of sentences. The undecidability the
 
 ## References
 
-* B. ten Cate and L. Segoufin, *Unary negation*, Logical Methods in Computer Science 9(3), paper
-  25, 2013, Section 7.3, <https://doi.org/10.2168/LMCS-9(3:25)2013>; numbering of
-  arXiv:1309.2069v2.
+* [B. ten Cate and L. Segoufin, *Unary negation* (§7.3)][tencate2013unary]
 -/
 
 @[expose] public section
@@ -54,8 +52,9 @@ that a negation whose body is an equality is allowed however many free variables
 `x ≠ y` is a formula. Negation elsewhere still sees at most one free variable, and the unary
 predicates and the fixed point of `WellFormed` are excluded, as they are from UNFO.
 
-Source: ten Cate and Segoufin, Unary negation, Section 7.3, p. 43, with the grammar of UNFO in
-Section 2.1, p. 3. -/
+Source: [B. ten Cate and L. Segoufin, *Unary negation* (Logical Methods in Computer Science
+9(3), paper 25, 2013, §7.3, p. 43)][tencate2013unary], with the grammar of UNFO in §2.1,
+p. 3. -/
 def WellFormedNeq : {p n : ℕ} → Formula L p n → Prop
   | _, _, .rel .. => True
   | _, _, .equal .. => True
@@ -71,8 +70,9 @@ def WellFormedNeq : {p n : ℕ} → Formula L p n → Prop
 `WellFormed false`, except that a negation whose body is a relational atom is allowed however
 many free variables it has, so that `¬R(x̄)` is a formula.
 
-Source: ten Cate and Segoufin, Unary negation, Section 7.3, p. 43, with the grammar of UNFO in
-Section 2.1, p. 3. -/
+Source: [B. ten Cate and L. Segoufin, *Unary negation* (Logical Methods in Computer Science
+9(3), paper 25, 2013, §7.3, p. 43)][tencate2013unary], with the grammar of UNFO in §2.1,
+p. 3. -/
 def WellFormedNegAtom : {p n : ℕ} → Formula L p n → Prop
   | _, _, .rel .. => True
   | _, _, .equal .. => True
@@ -91,8 +91,9 @@ carry arities, given by `ar : Fin p → ℕ`, and the fixed-point operator
 `[LFP_{X,x̄} φ](ȳ)` binds a predicate of any arity `k` together with the `k` element variables of
 its body. Everything else is the syntax of `UnaryNegation.Formula`.
 
-Source: ten Cate and Segoufin, Unary negation, Section 7.3, p. 44, the paragraph before
-Theorem 7.2, with the monadic syntax in Section 2.1, pp. 3-4. -/
+Source: [B. ten Cate and L. Segoufin, *Unary negation* (Logical Methods in Computer Science
+9(3), paper 25, 2013, §7.3, p. 44, the paragraph before Theorem 7.2)][tencate2013unary], with
+the monadic syntax in §2.1, pp. 3-4. -/
 inductive NonMonadic (L : Language) : {p : ℕ} → (Fin p → ℕ) → ℕ → Type _
   | rel {p : ℕ} {ar : Fin p → ℕ} {n k : ℕ} (r : L.Relations k) (xs : Fin k → Fin n) :
       NonMonadic L ar n
@@ -138,8 +139,9 @@ def HasPolarity : {p : ℕ} → {ar : Fin p → ℕ} → {n : ℕ} →
 one free element variable, and every bound predicate occurs positively in its fixed-point body.
 Unlike `Formula.WellFormed`, the bound predicate may have any arity.
 
-Source: ten Cate and Segoufin, Unary negation, Section 7.3, p. 44, the paragraph before
-Theorem 7.2, with the monadic conditions in Section 2.1, pp. 3-4. -/
+Source: [B. ten Cate and L. Segoufin, *Unary negation* (Logical Methods in Computer Science
+9(3), paper 25, 2013, §7.3, p. 44, the paragraph before Theorem 7.2)][tencate2013unary], with
+the monadic conditions in §2.1, pp. 3-4. -/
 def WellFormed : {p : ℕ} → {ar : Fin p → ℕ} → {n : ℕ} → NonMonadic L ar n → Prop
   | _, _, _, .rel .. => True
   | _, _, _, .equal .. => True
@@ -156,8 +158,9 @@ variable {M : Type*} [L.Structure M]
 to the element variables. The fixed-point clause is the intersection of all pre-fixed sets of
 tuples, as in the monadic case.
 
-Source: ten Cate and Segoufin, Unary negation, Section 2.1, p. 4, for the least fixed point as
-the intersection of the pre-fixed sets; the arity is generalized here. -/
+Source: [B. ten Cate and L. Segoufin, *Unary negation* (Logical Methods in Computer Science
+9(3), paper 25, 2013, §2.1, p. 4)][tencate2013unary], for the least fixed point as the
+intersection of the pre-fixed sets; the arity is generalized here. -/
 def Realize : {p : ℕ} → {ar : Fin p → ℕ} → {n : ℕ} → NonMonadic L ar n →
     ((j : Fin p) → Set (Fin (ar j) → M)) → (Fin n → M) → Prop
   | _, _, _, .rel r xs, _, v => Language.Structure.RelMap r (v ∘ xs)
