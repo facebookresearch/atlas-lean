@@ -9,13 +9,6 @@ $$
 
 Here $\Delta_x=\sum_{j=1}^n\partial_{x_j}^2$ differentiates only in space.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Laplacian on a vector space as a sum of second directional derivatives](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-
 ## Sources
 
 - B. K. Driver, [*Analysis Tools with Applications*, Part 1](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=725), UCSD lecture notes, June 9, 2003, §33.4, (33.15), p. 711, and Propositions 33.4–33.5, pp. 713, 716 (classical solutions).
