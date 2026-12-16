@@ -18,7 +18,7 @@ None.
 
 ## Expansion
 
-- Define finite locally free modules of rank $r$ (Stacks Project, Algebra, Definition 10.78.1).
+- Define an $R$-module $M$ to be finite locally free of rank $r$ if $\operatorname{Spec}(R)$ can be covered by standard opens $D(f_i)$, $i\in I$, such that each $M_{f_i}$ is isomorphic to $R_{f_i}^{\oplus r}$ (Stacks Project, Algebra, Definition 10.78.1).
 - Prove that a finitely presented $R$-module $M$ such that $M_{\mathfrak p}$ is free of rank $1$ for every prime ideal $\mathfrak p$ of $R$ is finite locally free of rank $1$ (Stacks Project, Algebra, Lemma 10.78.2).
 - Prove that a finite locally free $R$-module of rank $1$ is invertible (Stacks Project, More on Algebra, Lemma 15.119.2).
 
