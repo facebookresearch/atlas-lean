@@ -17,10 +17,6 @@ Let $A$ be a commutative ring with identity and $f\in A[T]$ a monic polynomial o
 
 Identify the remaining stages of the root-adjunction tower after the first adjunction of the root indexed by $n$.
 
-## Related results
-
-- [Maps from the universal ring classify ordered factorizations](https://github.com/facebookresearch/atlas-lean/blob/f5861ab4cc2345418a431bf9987f1606c836ef60/graph/roadmap/RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/universal-factorization-rings/maps-and-factorizations.md)
-
 ## Sources
 
 - T. Ekedahl and D. Laksov, [*Splitting algebras, symmetric functions and Galois theory*](https://arxiv.org/pdf/math/0211125v1), J. Algebra Appl. 4 (2005), 59–75; arXiv:math/0211125v1, §1.8, p. 5, using the tower in §1.7; here the residual polynomial has positive degree.

@@ -27,8 +27,7 @@ Form the quotient by the coefficient comparisons for a complete product of monic
 
 ## Related results
 
-- [Elementary symmetric polynomials](https://github.com/facebookresearch/atlas-lean/blob/31dd9b38c2029fb9976be554446236d521f6ce95/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/elementary-polynomials.md)
-- [The universal factorization ring for a fixed monic polynomial](https://github.com/facebookresearch/atlas-lean/blob/f5861ab4cc2345418a431bf9987f1606c836ef60/graph/roadmap/RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/universal-factorization-rings/factorization-ring.md)
+- [Elementary symmetric polynomials](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/elementary-polynomials.md)
 
 ## Sources
 

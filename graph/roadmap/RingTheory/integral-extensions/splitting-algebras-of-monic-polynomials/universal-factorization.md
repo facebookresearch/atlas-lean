@@ -25,7 +25,7 @@ Use the elementary symmetric coefficient identity in the polynomial ring and pas
 
 ## Related results
 
-- [Viète’s formulas for a product of linear factors](https://github.com/facebookresearch/atlas-lean/blob/31dd9b38c2029fb9976be554446236d521f6ce95/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/vieta.md)
+- [Viète’s formulas for a product of linear factors](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/vieta.md)
 
 ## Sources
 
