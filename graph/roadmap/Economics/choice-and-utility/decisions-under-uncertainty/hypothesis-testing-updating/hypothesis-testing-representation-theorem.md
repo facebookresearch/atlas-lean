@@ -6,7 +6,7 @@ The axioms, for all $A \in \Sigma$ and acts $f, g, h$:
 
 - WbP: (i) $\{\alpha \in [0,1] : \alpha f + (1-\alpha) g \succsim_A h\}$ and $\{\alpha \in [0,1] : h \succsim_A \alpha f + (1-\alpha) g\}$ are closed; (ii) for $\alpha \in (0,1)$, $f \succsim_A g$ iff $\alpha f + (1-\alpha) h \succsim_A \alpha g + (1-\alpha) h$; (iii) $f(\omega) \succsim_A g(\omega)$ for all $\omega$ implies $f \succsim_A g$; (iv) for consequences $x, y$, $x \succsim_A y$ iff $x \succsim_\Omega y$.
 - Consequentialism: if $f(\omega) = g(\omega)$ for all $\omega \in A$, then $f \sim_A g$.
-- Dynamic coherence: for events $A_1, \dots, A_n$, if $\Omega \setminus A_{i+1}$ is $\succsim_{A_i}$-null for $i = 1, \dots, n-1$ and $\Omega \setminus A_1$ is $\succsim_{A_n}$-null, then $\succsim_{A_1} = \succsim_{A_n}$.
+- Dynamic coherence: for $n \ge 0$ and events $A_0, \dots, A_n$, if $\Omega \setminus A_{i+1}$ is $\succsim_{A_i}$-null for $i = 0, \dots, n-1$ and $\Omega \setminus A_0$ is $\succsim_{A_n}$-null, then $\succsim_{A_0} = \succsim_{A_n}$.
 - Dynamic consistency: for $A$ not $\succsim_\Omega$-null, $f \succsim_A g$ iff $fAg \succsim_\Omega g$.
 
 A *hypothesis-testing representation* is a triple $(u, \rho, \epsilon)$ of a nonconstant $u : X \to \mathbb R$ with $u(\alpha x + (1-\alpha) y) = \alpha u(x) + (1-\alpha) u(y)$ for $\alpha \in [0,1]$, a finitely supported $\rho \in \Delta(\Delta(\Omega))$ and $\epsilon \in [0, 1)$ such that for every $A \in \Sigma$ there is $\pi_A \in \Delta(\Omega)$ with: (i) $f \succsim_A g$ iff
