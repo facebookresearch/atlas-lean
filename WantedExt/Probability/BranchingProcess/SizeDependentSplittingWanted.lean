@@ -27,8 +27,6 @@ concern its normalized limit
 In all statements `U` is an array of independent variables uniform on `[0, 1]` under a
 probability measure and `0 < v ≤ 1`.
 
-* `tendsto_linearLimit`: `W(z₀)` is an almost sure limit, square integrable, with mean `z₀` and
-  variance `z₀ (1 - v) / (1 + v)`.
 * `laplace_linearLimit`: the Laplace transform `φ s = E exp (-s W(1))` solves
   `φ (b s) = (1 - v) φ s + v φ s ^ 2` for `s ≥ 0` and has right derivative `-1` at `0`, and it
   is the only Laplace transform of a probability law on `[0, ∞)` with these two properties.
@@ -42,8 +40,7 @@ probability measure and `0 < v ≤ 1`.
 * P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and when
   does it show?", *Journal of Mathematical Biology* 76(3) (2018), 679–695, Mathematical setup
   (Eqs. (3)–(4) and the paragraph after them, citing T. E. Harris, *The Theory of Branching
-  Processes*, Theorem 8.2) and The relation to actual observations (the variance
-  `z (1 - v)/(1 + v)`). https://doi.org/10.1007/s00285-017-1154-1
+  Processes*, Theorem 8.2). https://doi.org/10.1007/s00285-017-1154-1
 -/
 
 @[expose] public section
@@ -52,24 +49,6 @@ namespace WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathlibExt.Probability.SizeDependentSplitting
-
-/-- **Martingale limit of the linear replication process.** Let `U` be an array of independent
-variables uniform on `[0, 1]` under a probability measure `μ`, let `0 < v ≤ 1` and let `z₀` be an
-initial number. Then almost surely `process (fun _ ↦ v) U z₀ n / (1 + v) ^ n` converges to
-`linearLimit v U z₀`, which is square integrable with mean `z₀` and variance
-`z₀ (1 - v) / (1 + v)`.
-
-Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
-when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Eq. (4) and the
-paragraph before it, and The relation to actual observations (variance `z(1 - v)/(1 + v)`),
-https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem_wanted tendsto_linearLimit {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ) {v : ℝ}
-    (hv0 : 0 < v) (hv1 : v ≤ 1) (z₀ : ℕ) :
-    (∀ᵐ ω ∂μ, Tendsto (fun n => (process (fun _ => v) U z₀ n ω : ℝ) / (1 + v) ^ n) atTop
-        (𝓝 (linearLimit v U z₀ ω))) ∧
-      MemLp (linearLimit v U z₀) 2 μ ∧ ∫ ω, linearLimit v U z₀ ω ∂μ = z₀ ∧
-      Var[linearLimit v U z₀; μ] = z₀ * (1 - v) / (1 + v)
 
 /-- **Functional equation for the Laplace transform of the linear replication limit.** Let `U` be an
 array of independent variables uniform on `[0, 1]` under a probability measure `μ` and `0 < v ≤ 1`,
