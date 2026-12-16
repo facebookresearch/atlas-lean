@@ -18,8 +18,15 @@ namespace MetaMathlibExt
 
 open PowerSeries
 
-/-- A one-step perturbation drops one power of `X` when `A` and `V` have nonzero constant
-coefficients. The two inputs use the same branch of `qCollatz`, so `B` is unrestricted. -/
+/-- **One-step q-Collatz perturbations with arbitrary offset.** Fix $A, B, V \in \mathbb{F}_2[[q]]$
+with nonzero constant coefficients for $A$ and $V$ and no restriction on $B$. For every
+$n \in \mathbb{N}$ and $U \in \mathbb{F}_2[[q]]$, there is a $W \in \mathbb{F}_2[[q]]$ with
+nonzero constant coefficient such that
+$T_{A,B}(U + q^{n+1} V) = T_{A,B}(U) + q^n W$, where $T_{A,B}$ is the q-Collatz map.
+
+Source: Kenneth G. Monks, *On q-Analogs of the 3x+1 Dynamical System*, Journal of Integer
+Sequences 28 (2025), Article 25.6.8, Lemma 7 (`jis-2025-25.6.8-lem-7`). The extension to
+arbitrary $B$ is derived here. -/
 public theorem qCollatz_add_X_pow_mul_of_odd_multiplier (A B : PowerSeries (ZMod 2))
     (hA : constantCoeff A ≠ 0) (n : ℕ) (U V : PowerSeries (ZMod 2))
     (hV : constantCoeff V ≠ 0) :
@@ -38,6 +45,8 @@ public theorem qCollatz_add_X_pow_mul_of_odd_multiplier (A B : PowerSeries (ZMod
     · simpa only [map_mul] using mul_ne_zero hA hV
     · simp [qCollatz, hU, h, hShift]
 
+-- The cited statement and named callers retain `hB`; the general companion does not need it.
+set_option linter.unusedVariables false in
 /-- **A perturbation at $q^{n+1}$ moves to $q^n$ under $T_{A,B}$.** Let $A, B, U, V$ be power
 series in $\mathbb{F}_2[[q]]$ with $A$, $B$ and $V$ odd (constant term $1$), let $T_{A,B}$ be the
 $q$-analog of the $3x+1$ map, and let $n \ge 0$ be an integer. Then there is an odd power series
@@ -45,14 +54,13 @@ $W \in \mathbb{F}_2[[q]]$ with $T_{A,B}(U + q^{n+1} V) = T_{A,B}(U) + q^n W$.
 
 Source: Kenneth G. Monks, *On q-Analogs of the 3x+1 Dynamical System*, Journal of Integer
 Sequences 28 (2025), Article 25.6.8, Lemma 7 (`jis-2025-25.6.8-lem-7`). -/
+@[nolint unusedArguments]
 public theorem qCollatz_add_X_pow_mul (A B : PowerSeries (ZMod 2))
     (hA : constantCoeff A ≠ 0) (hB : constantCoeff B ≠ 0) (n : ℕ) (U V : PowerSeries (ZMod 2))
     (hV : constantCoeff V ≠ 0) :
     ∃ W : PowerSeries (ZMod 2), constantCoeff W ≠ 0 ∧
-      qCollatz A B (U + X ^ (n + 1) * V) = qCollatz A B U + X ^ n * W := by
-  -- Keep the source statement's named argument when specialising the companion.
-  exact (fun _ : constantCoeff B ≠ 0 =>
-    qCollatz_add_X_pow_mul_of_odd_multiplier A B hA n U V hV) hB
+      qCollatz A B (U + X ^ (n + 1) * V) = qCollatz A B U + X ^ n * W :=
+  qCollatz_add_X_pow_mul_of_odd_multiplier A B hA n U V hV
 
 end
 
