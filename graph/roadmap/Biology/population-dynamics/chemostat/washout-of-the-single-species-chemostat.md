@@ -21,8 +21,8 @@ The hypothesis includes both $\lambda=S_{\rm in}$ and $\lambda=\infty$, and the 
 
 ## Expansion
 
-- Prove that solutions of the single-species chemostat with unit yield exist globally for $t \ge 0$ for every strictly increasing $C^1$ growth rate $\mu$ with $\mu(0)=0$ (used without proof in Rapaport and Veruete 2019, Section 2, system (1), and Section 3, Lemma 1).
-- Prove that solutions of the single-species chemostat with unit yield starting from $s(0) \ge 0$ and $x(0) \ge 0$ remain nonnegative for all $t \ge 0$ (used without proof in Rapaport and Veruete 2019, Section 2, system (1), and Section 3, Lemma 1).
+- Prove that solutions of the single-species chemostat with unit yield exist globally for $t \ge 0$ for every strictly increasing $C^1$ growth rate $\mu$ with $\mu(0)=0$ (used without proof in Rapaport and Veruete, 2019, Section 2, system (1)).
+- Prove that solutions of the single-species chemostat with unit yield starting from $s(0) \ge 0$ and $x(0) \ge 0$ remain nonnegative for all $t \ge 0$ (used without proof in Rapaport and Veruete, 2019, Section 2, system (1)).
 
 ## Sources
 
