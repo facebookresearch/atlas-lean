@@ -22,12 +22,14 @@ For any connected semisimple Lie group $G$ and minimal parabolic subgroup $P < G
 
 ## Expansion
 
-- Define maximal split tori of a minimal parabolic subgroup (used without definition in Bader–Furman, Section 2, proof of Theorem 2.5).
-- Prove that $P$ is amenable (Bader–Furman, Section 2, proof of Theorem 2.5).
-- Prove that the actions of $G$ and of every lattice $\Gamma < G$ on $G/P$ are Zimmer-amenable (used without proof in Bader–Furman, Section 2, proof of Theorem 2.5, citing Zimmer).
-- Prove that $G/P \times G/P$ is isomorphic, as a measurable $G$-space, to $G/A'$, where $A$ is a maximal split torus in $P$ and $A' = Z_G(A)$ is its [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) in $G$ (Bader–Furman, Section 2, proof of Theorem 2.5).
+- Define an *$\mathbb R$-split torus* of $G$, for $G$ a closed subgroup of $\mathrm{SL}(n,\mathbb R)$ (for a connected semisimple Lie group $G$, via its adjoint image $\mathrm{Ad}(G)\subseteq\mathrm{GL}(\mathfrak g)$), as a closed connected subgroup $T$ with $gTg^{-1}$ diagonal for some $g\in\mathrm{GL}(n,\mathbb R)$, and a *maximal split torus* as an $\mathbb R$-split torus contained in no larger one (Witte Morris, 2015, Definition 8.1.1, p. 179).
+- Define the *minimal parabolic subgroup* attached to a maximal split torus $A$ of $G$ and an element $a\in A$ with $C_G(a)=C_G(A)$ as $P=\{g\in G:\limsup_{n\to\infty}\|a^{-n}ga^{n}\|<\infty\}$ (Witte Morris, 2015, Definition 8.4.1, p. 186).
+- Prove that $P$ is amenable (Bader and Furman, 2014, Section 2, proof of Theorem 2.5).
+- Prove that the actions of $G$ and of every lattice $\Gamma < G$ on $G/P$ are Zimmer-amenable (used without proof in Bader and Furman, 2014, Section 2, proof of Theorem 2.5, citing Zimmer, *Amenable ergodic group actions and an application to Poisson boundaries of random walks*, J. Funct. Anal. 27 (1978), 350–372).
+- Prove that $G/P \times G/P$ is isomorphic, as a measurable $G$-space, to $G/A'$, where $A$ is a maximal split torus in $P$ and $A' = Z_G(A)$ is its [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) in $G$ (Bader and Furman, 2014, Section 2, proof of Theorem 2.5).
 
 ## Sources
 
 - Uri Bader and Alex Furman, *Boundaries, rigidity of representations, and Lyapunov exponents*, Proceedings of the ICM 2014 Seoul, Vol. III, 71–96, [arXiv:1404.5107v1](https://arxiv.org/abs/1404.5107v1), Section 2, Theorem 2.5 and Lemma 2.6.
 - Marc Burger and Nicolas Monod, *Continuous bounded cohomology and applications to rigidity theory*, Geom. Funct. Anal. 12 (2002), 219–280, [DOI 10.1007/s00039-002-8245-9](https://doi.org/10.1007/s00039-002-8245-9).
+- D. Witte Morris, *Introduction to Arithmetic Groups*, Deductive Press, 2015; open copy [arXiv:math/0106063v6](https://arxiv.org/abs/math/0106063v6), Definition 8.1.1, p. 179; Definition 8.4.1, p. 186.
