@@ -32,7 +32,7 @@ Fix a wavenumber $k > 0$ and $\omega \in \mathbb C$, and write $E = e^{i(kx - \o
 
 ## Remarks
 
-The source's claims beyond the statement above. Gravity with the heavier fluid below stabilizes long waves, surface tension stabilizes short ones, and with both a finite velocity difference is needed (Tong, Section 5.1.3). With $U_1 = U_2 = 0$ and $\rho_1 > \rho_2$, so that the heavier fluid lies on top, the same dispersion relation describes the Rayleigh–Taylor instability (Tong, Section 5.1.4). The interface carries vorticity of constant strength $U_1 - U_2$ per unit length, which is why it is called a vortex sheet (Tong, Section 5.1.2). The analysis is linearized; as a perturbation grows, vorticity collects midway between crests and troughs and the interface rolls up (Tong, Section 5.1.2). In a real fluid the jump in velocity is smoothed out by a thin layer in which viscosity matters, and the analysis neglects that layer (Tong, Section 5.1).
+The source's claims beyond the statement above. Gravity with the heavier fluid below stabilizes long waves, surface tension stabilizes short ones, and with both a finite velocity difference is needed (Tong, Section 5.1.3). With $U_1 = U_2 = 0$ and $\rho_1 > \rho_2$, the same dispersion relation describes the Rayleigh–Taylor instability (Tong, Section 5.1.4). The interface carries vorticity of constant strength $U_1 - U_2$ per unit length (Tong, Section 5.1.2). The analysis is linearized; as a perturbation grows, vorticity collects midway between crests and troughs and the interface rolls up (Tong, Section 5.1.2). In a real fluid the jump in velocity is smoothed out by a thin layer in which viscosity matters, and the analysis neglects that layer (Tong, Section 5.1).
 
 ## Sources
 
