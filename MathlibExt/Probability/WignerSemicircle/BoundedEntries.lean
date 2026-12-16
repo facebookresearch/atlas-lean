@@ -94,11 +94,12 @@ open BoundedEntries
 (`i, j ∈ ℕ`) be measurable random variables bounded by `B`, with the entries `X i j`, `i ≤ j`,
 independent, identically distributed, of mean `0` and of variance `1`. Then almost surely, for
 every `k ≥ 1`, `traceMoment X n k → ∫ xᵏ dσ` as `n → ∞`, where `σ` is the semicircle
-distribution. -/
+distribution. The proof does not use that the entries are identically distributed: it needs only
+their measurability, independence, bound, means and variances. -/
 theorem ae_tendsto_traceMoment {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (X : ℕ → ℕ → Ω → ℝ) (hmeas : ∀ i j, Measurable (X i j))
     (hindep : iIndepFun (fun ij : {p : ℕ × ℕ // p.1 ≤ p.2} => X ij.val.1 ij.val.2) μ)
-    (hident : ∀ i j i' j', i ≤ j → i' ≤ j' → IdentDistrib (X i j) (X i' j') μ μ)
+    (_hident : ∀ i j i' j', i ≤ j → i' ≤ j' → IdentDistrib (X i j) (X i' j') μ μ)
     {B : ℝ} (hbdd : ∀ i j ω, |X i j ω| ≤ B)
     (hmean : ∀ i j, i ≤ j → ∫ ω, X i j ω ∂μ = 0)
     (hvar : ∀ i j, i ≤ j → ∫ ω, X i j ω ^ 2 ∂μ = 1) :
@@ -113,7 +114,7 @@ theorem ae_tendsto_traceMoment {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
         (by positivity)
   filter_upwards [ae_all_iff.2 hdev] with ω hω k hk
   have hE := (tendsto_add_atTop_iff_nat 1).2
-    (tendsto_integral_traceMoment μ X hmeas hindep hident hbdd hmean hvar hk)
+    (tendsto_integral_traceMoment μ X hmeas hindep _hident hbdd hmean hvar hk)
   have hD : Tendsto (fun n : ℕ =>
       traceMoment X (n + 1) k ω - ∫ ω', traceMoment X (n + 1) k ω' ∂μ) atTop (𝓝 0) := by
     rw [Metric.tendsto_nhds]

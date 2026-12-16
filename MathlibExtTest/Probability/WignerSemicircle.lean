@@ -10,6 +10,7 @@ module
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import MathlibExt.Analysis.WignerSemicircle
+import MathlibExt.Probability.WignerSemicircle.ExpectedMoments
 import MathlibExt.Probability.WignerSemicircle.WalkBounds
 import MathlibExt.Probability.WignerSemicircle.WalkCatalan
 
@@ -66,3 +67,47 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
   filter_upwards [wigner_semicircle μ X hmeas hindep hiid hint hsq hmean hvar] with ω hω
   exact hω Real.cos Real.continuous_cos
     ⟨1, fun x => (Real.norm_eq_abs _).trans_le (Real.abs_cos_le_one x)⟩
+
+section ExpectedMoments
+
+open MathlibExt.Probability.WignerMatrixMomentsWanted
+
+-- For `k = 0` the normalized trace `N⁻¹ tr X_N⁰` is `1`, the semicircle moment `∫ x⁰ dσ`, once
+-- `N ≥ 1`, while `traceMoment X N 0 = N⁻¹` (above): the moments of `X_N` need no `0 < k`.
+example {Ω : Type*} (Z : ℕ → ℕ → Ω → ℝ) {N : ℕ} (hN : 0 < N) (ω : Ω) :
+    (N : ℝ)⁻¹ * Matrix.trace (wignerMatrixReal Z N ω ^ 0) = 1 := by
+  simp [Matrix.trace_one, hN.ne']
+
+variable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+  (Z : ℕ → ℕ → Ω → ℝ) (hmeas : ∀ i j, i ≤ j → Measurable (Z i j))
+  (hindep : iIndepFun (fun p : {p : ℕ × ℕ // p.1 ≤ p.2} => Z p.1.1 p.1.2) P)
+  (hoff : ∀ i j i' j', i < j → i' < j' → IdentDistrib (Z i j) (Z i' j') P P)
+  (hdiag : ∀ i i', IdentDistrib (Z i i) (Z i' i') P P)
+  (hmom : ∀ i j, i ≤ j → ∀ k : ℕ, Integrable (fun ω => Z i j ω ^ k) P)
+  (hmean : ∀ i j, i ≤ j → ∫ ω, Z i j ω ∂P = 0)
+  (hvar : ∀ i j, i < j → ∫ ω, Z i j ω ^ 2 ∂P = 1)
+include hmeas hindep hoff hdiag hmom hmean hvar
+
+-- The second moment tends to the Catalan number `C₁ = 1`, whatever the law of the diagonal
+-- entries.
+example : Tendsto (fun N : ℕ => ∫ ω, (N : ℝ)⁻¹ * Matrix.trace (wignerMatrixReal Z N ω ^ 2) ∂P)
+    atTop (𝓝 1) := by
+  have h := tendsto_expected_moment_wignerMatrixReal P Z hmeas hindep hoff hdiag hmom hmean hvar 2
+  rwa [show ∫ x, x ^ 2 ∂semicircleReal = 1 by
+    simpa using integral_pow_two_mul_semicircleReal 1] at h
+
+-- The fourth moment tends to `C₂ = 2`.
+example : Tendsto (fun N : ℕ => ∫ ω, (N : ℝ)⁻¹ * Matrix.trace (wignerMatrixReal Z N ω ^ 4) ∂P)
+    atTop (𝓝 2) := by
+  have h := tendsto_expected_moment_wignerMatrixReal P Z hmeas hindep hoff hdiag hmom hmean hvar 4
+  rwa [show ∫ x, x ^ 4 ∂semicircleReal = 2 by
+    simpa [catalan_two] using integral_pow_two_mul_semicircleReal 2] at h
+
+-- The odd moments tend to `0`.
+example : Tendsto (fun N : ℕ => ∫ ω, (N : ℝ)⁻¹ * Matrix.trace (wignerMatrixReal Z N ω ^ 3) ∂P)
+    atTop (𝓝 0) := by
+  have h := tendsto_expected_moment_wignerMatrixReal P Z hmeas hindep hoff hdiag hmom hmean hvar 3
+  rwa [show ∫ x, x ^ 3 ∂semicircleReal = 0 by
+    simpa using integral_pow_two_mul_add_one_semicircleReal 1] at h
+
+end ExpectedMoments
