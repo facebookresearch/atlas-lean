@@ -601,15 +601,13 @@ private theorem step_gapArc_of_no_relevant {n : ℕ} {k : ℕ} (hk : k + 1 < n) 
   exact (foldl_toggle_gapArc hk hQ2nc hL2 hQ2 hb hne
     (fun hmem => hQ1 b ((toggle_mem_of_ne (Ne.symm hne)).mp hmem) hb)).2
 
-/-- From a noncrossing arc set containing a relevant arc, one toggle composite does not
+/-- From an arc set containing a relevant arc, one toggle composite does not
 produce the gap arc. -/
 private theorem step_gapArc_not_mem_of_relevant {n : ℕ} {k : ℕ} (hk : k + 1 < n)
-    {Q : ArcSet n} (hQ : IsNoncrossingArcSet Q) (h : ∃ a ∈ Q, IsRelevant k a) :
+    {Q : ArcSet n} (h : ∃ a ∈ Q, IsRelevant k a) :
     gapArc k hk ∉ toggleComposite n Q := by
   obtain ⟨L1, L2, hsplit, hL1, hL2⟩ := toggleComposite_split hk
   obtain ⟨a, ha, hra⟩ := h
-  have hQ1nc : IsNoncrossingArcSet (L1.foldl (fun Q c => toggle c Q) Q) :=
-    foldl_toggle_noncrossing hQ
   have ha1 : a ∈ L1.foldl (fun Q c => toggle c Q) Q :=
     (foldl_toggle_mem_of_ne (fun c hc => hL1 c hc a hra)).mpr ha
   have hnot : gapArc k hk ∉ toggle (gapArc k hk) (L1.foldl (fun Q c => toggle c Q) Q) :=
@@ -637,7 +635,7 @@ private theorem psi_step_ne_zero {n : ℕ} {k : ℕ} (hk : k + 1 < n) {Q : ArcSe
     by_contra hcon
     have h0 : psi k Q = 0 := (psi_eq_zero_iff).mpr (by push Not at hcon; exact hcon)
     exact h h0
-  exact (step_gapArc_not_mem_of_relevant hk hQ hex) h2
+  exact (step_gapArc_not_mem_of_relevant hk hex) h2
 
 /-- A cyclic sequence of values in `{0, 1, 2}` in which `2` always follows `0` and only
 `0` is followed by `2` sums to its length. -/

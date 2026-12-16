@@ -1374,8 +1374,7 @@ private theorem preimage_ne_preimage2sqY {X Y : ℕ × ℕ} :
     exact (Bool.ne_not.mpr rfl) hcontra
 
 /-- The canonical and transpose second preimages differ. -/
-private theorem preimage_ne_preimage2tr {N : ℕ} {X Y : ℕ × ℕ}
-    (hδ : (X, Y) ∈ diagrams N)
+private theorem preimage_ne_preimage2tr {X Y : ℕ × ℕ}
     (tr : X = Y.swap) (hne : X ≠ Y) :
     preimage X Y ≠ preimage2tr X Y := by
   have hXY' : canonSide X = canonSide Y := by
@@ -1480,7 +1479,7 @@ private theorem fiber_card_eq {N : ℕ} {X Y : ℕ × ℕ}
           have hcard : (fiber N (X, Y)).card = 2 := by
             rw [fiber_eq_pair_tr hδ sqX sqY tr]
             exact Finset.card_pair_eq_two_iff.mpr
-              (preimage_ne_preimage2tr hδ tr heq)
+              (preimage_ne_preimage2tr tr heq)
           by_cases hcol : X.2 = Y.2
           · have hB : (if X.2 ≠ Y.2 then (1:ℕ) else 0) = 0 :=
               ite_eq_right (fun h => h hcol)
