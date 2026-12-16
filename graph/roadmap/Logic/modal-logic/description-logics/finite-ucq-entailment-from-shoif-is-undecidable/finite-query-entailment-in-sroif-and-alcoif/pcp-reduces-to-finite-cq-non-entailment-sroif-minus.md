@@ -4,7 +4,7 @@ Let $\mathbb P$ be a finite list of [dominoes](../../../../../TheoryOfComputatio
 
 ## Remarks
 
-The source states: "Theorem 12. Let $\mathbb P$ be a PCP instance and let $\mathcal K'_{\mathbb P}$ be the $\mathcal{SROIF}^-$ KB consisting of Axioms 1–24. Then the answer to $\mathbb P$ is "yes" if and only if $\mathcal K'_{\mathbb P} \not\models_{\mathrm{fin}} \{\mathit{badcycle}(x, x)\}$." (p. 253). The page reads "the answer to $\mathbb P$ is "yes"" as $\mathbb P$ having a PCP solution, as on the page for [Theorem 10](../pcp-reduces-to-finite-ucq-non-entailment.md).
+The page states Theorem 12 of the source (p. 253), in which $\mathcal K'_{\mathbb P}$ is the SROIF⁻ knowledge base of Axioms (1)–(24). The page reads a positive answer to $\mathbb P$ as $\mathbb P$ having a PCP solution, as on the page for [Theorem 10](../pcp-reduces-to-finite-ucq-non-entailment.md).
 
 ## Depends on
 
@@ -24,4 +24,4 @@ The source states: "Theorem 12. Let $\mathbb P$ be a PCP instance and let $\math
 
 ## Sources
 
-- S. Rudolph, "Undecidability results for database-inspired reasoning problems in very expressive description logics", in C. Baral, J. P. Delgrande and F. Wolter (eds.), *Proceedings, Fifteenth International Conference on Principles of Knowledge Representation and Reasoning (KR 2016)*, AAAI Press, 2016, pp. 247–256; read in the [proceedings PDF in the AAAI digital library](https://cdn.aaai.org/ocs/12787/12787-57550-1-PB.pdf), whose page numbers are used: the section "Finite CQ Entailment in SROIF⁻" and Theorem 12, p. 253.
+- S. Rudolph, "Undecidability results for database-inspired reasoning problems in very expressive description logics", in C. Baral, J. P. Delgrande and F. Wolter (eds.), *Proceedings, Fifteenth International Conference on Principles of Knowledge Representation and Reasoning (KR 2016)*, AAAI Press, 2016, pp. 247–256; read in the [proceedings PDF in the AAAI digital library](https://cdn.aaai.org/ocs/12787/12787-57550-1-PB.pdf), whose page numbers are used: the section *Finite CQ Entailment in SROIF⁻* and Theorem 12, p. 253.

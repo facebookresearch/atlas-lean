@@ -7,7 +7,7 @@ Let $\mathcal I$ be a [SHOIF interpretation](shoif-interpretations.md). It *sati
 - for all $\delta, \delta_1, \delta_2 \in \Delta^{\mathcal I}$, $(\delta, \delta_1) \in s^{\mathcal I}$ and $(\delta, \delta_2) \in s^{\mathcal I}$ imply $\delta_1 = \delta_2$, if $\alpha$ is $\mathrm{Fun}(s)$;
 - for all $\delta_1, \delta_2, \delta_3 \in \Delta^{\mathcal I}$, $(\delta_1, \delta_2) \in r^{\mathcal I}$ and $(\delta_2, \delta_3) \in r^{\mathcal I}$ imply $(\delta_1, \delta_3) \in r^{\mathcal I}$, if $\alpha$ is $\mathrm{Trans}(r)$.
 
-The interpretation $\mathcal I$ *satisfies* a SHOIF knowledge base $\mathcal K$, written $\mathcal I \models \mathcal K$, when it satisfies every axiom of $\mathcal K$; it is then a *model* of $\mathcal K$. A knowledge base is *consistent*, or *satisfiable*, when it has a model.
+When $\mathcal I$ satisfies every axiom of a SHOIF knowledge base $\mathcal K$, it *satisfies* $\mathcal K$, written $\mathcal I \models \mathcal K$, and is a *model* of $\mathcal K$. *Consistent*, or *satisfiable*, knowledge bases are those that have a model.
 
 ## Depends on
 

@@ -1,10 +1,10 @@
-# Finite conjunctive query entailment from SROIF⁻ knowledge bases is undecidable
+# The finite CQ entailment problem for SROIF⁻ knowledge bases is undecidable
 
 With the names and the coding of the [finite CQ entailment problem for SROIF⁻](finite-cq-entailment-problem-sroif-minus.md), the set of codes of the pairs $(\mathcal K, q)$ of a finite [SROIF⁻ knowledge base](sroif-minus-knowledge-bases.md) $\mathcal K$ and a finite [conjunctive query](../conjunctive-queries.md) $q$ such that $\mathcal K$ [finitely entails](../finite-entailment.md) $q$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
-The source states: "Corollary 13. Finite conjunctive query entailment from $\mathcal{SROIF}^-$ knowledge bases is undecidable." (p. 253), directly after Theorem 12, with no separate proof. The page states the corollary with the names and the coding that the [finite CQ entailment problem for SROIF⁻](finite-cq-entailment-problem-sroif-minus.md) adds.
+The page states Corollary 13 of the source (p. 253), which follows Theorem 12 with no separate proof, with the names and the coding that the [finite CQ entailment problem for SROIF⁻](finite-cq-entailment-problem-sroif-minus.md) adds.
 
 ## Depends on
 

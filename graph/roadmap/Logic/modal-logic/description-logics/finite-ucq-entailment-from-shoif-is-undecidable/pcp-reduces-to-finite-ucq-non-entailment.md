@@ -4,7 +4,7 @@ Let $\mathbb P$ be a finite list of [dominoes](../../../../TheoryOfComputation/u
 
 ## Remarks
 
-The source states: "Theorem 10. Let $\mathbb P$ be a PCP instance and let $\mathcal K_{\mathbb P}$ be the $\mathcal{SHOIF}$ knowledge base consisting of Axioms 1–22. Then the answer to $\mathbb P$ is "yes" if and only if $\mathcal K_{\mathbb P} \not\models_{\mathrm{fin}} \{\mathfrak q_1, \mathfrak q_2\}$." (p. 252). Its Definition 3 reads: "A nonempty finite sequence $i_1, \dots, i_n$ of natural numbers from $\{1, \dots, \mu\}$ is called a solution sequence of $\mathbb P$ if $g_{i_1} \cdots g_{i_n} = g'_{i_1} \cdots g'_{i_n}$. The Post Correspondence Problem (short: PCP) requires to determine if there exists a solution sequence for a given $\mathbb P$." (p. 250). The page reads "the answer to $\mathbb P$ is "yes"" as $\mathbb P$ having a solution sequence $i_1, \dots, i_n$, that is, the PCP solution $(g_{i_1}, g'_{i_1}), \dots, (g_{i_n}, g'_{i_n})$ of the list.
+The page states Theorem 10 of the source (p. 252). In its Definition 3 (p. 250), a solution sequence of $\mathbb P$ is a finite nonempty sequence $i_1, \dots, i_n$ of indices in $\{1, \dots, \mu\}$ with $g_{i_1} \cdots g_{i_n} = g'_{i_1} \cdots g'_{i_n}$, and the Post correspondence problem asks whether a given $\mathbb P$ has one. The page reads a positive answer to $\mathbb P$ as $\mathbb P$ having a solution sequence $i_1, \dots, i_n$, that is, the PCP solution $(g_{i_1}, g'_{i_1}), \dots, (g_{i_n}, g'_{i_n})$ of the list.
 
 ## Depends on
 

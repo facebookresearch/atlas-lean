@@ -1,10 +1,10 @@
-# Finite entailment of unions of conjunctive queries from SHOIF knowledge bases is undecidable
+# The finite UCQ entailment problem for SHOIF knowledge bases is undecidable
 
 With the names and the coding of the [finite UCQ entailment problem for SHOIF](finite-ucq-entailment-problem.md), the set of codes of the pairs $(\mathcal K, Q)$ of a finite [SHOIF knowledge base](shoif-knowledge-bases.md) $\mathcal K$ and a [union](unions-of-conjunctive-queries.md) $Q$ of finite [conjunctive queries](conjunctive-queries.md) such that $\mathcal K$ [finitely entails](finite-entailment.md) $Q$ is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
-The source states: "Corollary 11. Finite entailment of unions of conjunctive queries from $\mathcal{SHOIF}$ knowledge bases is undecidable." (p. 252), directly after Theorem 10, with no separate proof; its reduction starts from "Theorem 5 (Post, 1946). The Post Correspondence Problem is undecidable." (p. 250). The page states the corollary with the names and the coding that the [finite UCQ entailment problem for SHOIF](finite-ucq-entailment-problem.md) adds.
+The page states Corollary 11 of the source (p. 252), which follows Theorem 10 with no separate proof; the reduction starts from the source's Theorem 5, the undecidability of the Post correspondence problem, which it credits to Post (1946) (p. 250). The page states the corollary with the names and the coding that the [finite UCQ entailment problem for SHOIF](finite-ucq-entailment-problem.md) adds.
 
 ## Depends on
 
