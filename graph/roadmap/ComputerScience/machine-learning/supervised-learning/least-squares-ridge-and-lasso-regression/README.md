@@ -52,6 +52,19 @@
 
 - [Least squares, ridge and lasso regression](exists-nnls.md)
 
+## Penalized least squares with a matrix penalty
+
+- [Penalized least-squares objective](penalized-objective.md)
+- [Penalized least-squares estimate](penalized-estimate.md)
+- [The penalized estimate is the unique minimizer](penalized-objective-penalized-estimate-l.md)
+- [The penalized estimate minimizes the objective](is-min-on-penalized-objective.md)
+- [Minimizers of the objective are the penalized estimate](eq-penalized-estimate-of-le.md)
+- [Orthogonalizing matrices keep the estimate in the complement](penalized-estimate-mem-of-orthogonalizes.md)
+- [Estimates in weight space and in function space](mul-vec-penalized-estimate-of-eq-add.md)
+- [The estimate in function space with an inverse kernel](penalized-estimate-submatrix-one-inv.md)
+- [The ridge objective is a penalized objective](penalized-objective-one.md)
+- [The ridge estimate is a penalized estimate](penalized-estimate-one.md)
+
 ## Related topics
 
 - [Linear least squares](../../../../LinearAlgebra/matrix-decompositions/linear-least-squares/README.md)

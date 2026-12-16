@@ -13,7 +13,7 @@ is a conformal bijection: it preserves oriented angles there, and every point of
 - [Joukowski map](../../../../../Physics/not-yet-classified/part-04/ideal-airfoil-models/joukowski.md): specialize the parameter to one and exclude zero from the domain.
 - [Unit circle in the plane](../../../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md): the domain is its open exterior.
 - [Bijective function](../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md): injectivity and surjectivity refer to the exterior domain and the slit complement.
-- [Oriented angle of two vectors](../../../../../Geometry/euclidean-geometry/angles/euclidean-affine-spaces/oriented-angle-of-vectors.md): the angle at an intersection is measured between nonzero tangent vectors and includes its orientation.
+- [Oriented angle of two vectors](../../../../../Geometry/euclidean-geometry/angles/euclidean-affine-spaces/oriented-angles/oriented-angle-of-vectors.md): the angle at an intersection is measured between nonzero tangent vectors and includes its orientation.
 
 ## Proof depends on
 

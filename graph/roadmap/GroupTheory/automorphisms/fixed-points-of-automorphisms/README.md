@@ -15,3 +15,4 @@ How an automorphism and its fixed points control a group: almost regular and fix
 - [Squares of 2-automorphisms](squares-of-2-automorphisms/README.md)
 - [Twisted conjugacy classes](twisted-conjugacy-classes/README.md)
 - [Twisted conjugacy relation](twisted-conjugacy-relation/README.md)
+- [Kourovka 15.50: regular automorphisms of order 3](kourovka15-problem50/README.md)
