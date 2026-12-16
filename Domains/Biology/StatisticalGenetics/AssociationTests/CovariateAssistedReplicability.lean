@@ -100,10 +100,11 @@ given the state, the p-values are independent with densities $f_{1k}$, $f_{2l}$ 
 constant $1$ being the uniform density on $(0, 1)$; and $\mathcal H$ is the replicability null,
 the states that are not non-null in both primary studies.
 
-Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
-"The oracle procedure", the eight-group model and Equation (1), which is stated there for
-weights $\xi_{klr}$ of a prior on $S$ and densities on $(0, 1)$; here the weights and the
-non-null densities are any real numbers and real functions. -/
+Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, "Coconut: covariate-assisted composite null
+hypothesis testing with applications to replicability analysis of high-throughput experimental
+data", *BMC Bioinformatics* 26 (2025), 163, Methods, "The oracle procedure", the eight-group model
+and Equation (1), which is stated there for weights $\xi_{klr}$ of a prior on $S$ and densities on
+$(0, 1)$; here the weights and the non-null densities are any real numbers and real functions. -/
 noncomputable def covariateLfdr (ξ : Fin 2 → Fin 2 → Fin 2 → ℝ) (f₁₁ f₂₁ f₃₁ : ℝ → ℝ)
     (p₁ p₂ x : ℝ) : ℝ :=
   (∑ k, ∑ l, ∑ r, if k = 1 ∧ l = 1 then 0 else
@@ -188,12 +189,14 @@ $\mathrm{Lfdr}$ is the covariate-assisted local false discovery rate of the repl
 p-values $p_1, p_2$ in two primary studies, a covariate $x$, prior weights $\xi_{klr}$ on the
 hidden states and non-null densities $f_{11}, f_{21}, f_{31}$.
 
-Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
-"The oracle procedure", the sentence after Equation (2), which states that the local false
-discovery rate is non-decreasing in $(p_{1i}, p_{2i}, x_i)$ when $f_{11}, f_{21}, f_{31}$ are
-non-increasing densities on $(0, 1)$; here the weights are any nonnegative numbers, $f_{11}$ is
-any non-increasing function positive on $(0, 1)$, $f_{21}$ and $f_{31}$ need only be nonnegative at
-the fixed points, and the proof is derived here. -/
+Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, "Coconut: covariate-assisted composite null
+hypothesis testing with applications to replicability analysis of high-throughput experimental
+data", *BMC Bioinformatics* 26 (2025), 163, Methods, "The oracle procedure", the sentence after
+Equation (2), which states that the local false discovery rate is non-decreasing in
+$(p_{1i}, p_{2i}, x_i)$ when $f_{11}, f_{21}, f_{31}$ are non-increasing densities on $(0, 1)$; here
+the weights are any nonnegative numbers, $f_{11}$ is any non-increasing function positive on
+$(0, 1)$, $f_{21}$ and $f_{31}$ need only be nonnegative at the fixed points, and the proof is
+derived here. -/
 theorem covariateLfdr_monotoneOn_p₁ {p₂ x : ℝ} (hξ : ∀ k l r, 0 ≤ ξ k l r)
     (hf₁ : AntitoneOn f₁₁ (Ioo 0 1)) (hf₁pos : ∀ u ∈ Ioo (0 : ℝ) 1, 0 < f₁₁ u)
     (hf₂ : 0 ≤ f₂₁ p₂) (hf₃ : 0 ≤ f₃₁ x) :
@@ -218,12 +221,14 @@ $\mathrm{Lfdr}$ is the covariate-assisted local false discovery rate of the repl
 p-values $p_1, p_2$ in two primary studies, a covariate $x$, prior weights $\xi_{klr}$ on the
 hidden states and non-null densities $f_{11}, f_{21}, f_{31}$.
 
-Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
-"The oracle procedure", the sentence after Equation (2), which states that the local false
-discovery rate is non-decreasing in $(p_{1i}, p_{2i}, x_i)$ when $f_{11}, f_{21}, f_{31}$ are
-non-increasing densities on $(0, 1)$; here the weights are any nonnegative numbers, $f_{21}$ is
-any non-increasing function positive on $(0, 1)$, $f_{11}$ and $f_{31}$ need only be nonnegative at
-the fixed points, and the proof is derived here. -/
+Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, "Coconut: covariate-assisted composite null
+hypothesis testing with applications to replicability analysis of high-throughput experimental
+data", *BMC Bioinformatics* 26 (2025), 163, Methods, "The oracle procedure", the sentence after
+Equation (2), which states that the local false discovery rate is non-decreasing in
+$(p_{1i}, p_{2i}, x_i)$ when $f_{11}, f_{21}, f_{31}$ are non-increasing densities on $(0, 1)$; here
+the weights are any nonnegative numbers, $f_{21}$ is any non-increasing function positive on
+$(0, 1)$, $f_{11}$ and $f_{31}$ need only be nonnegative at the fixed points, and the proof is
+derived here. -/
 theorem covariateLfdr_monotoneOn_p₂ {p₁ x : ℝ} (hξ : ∀ k l r, 0 ≤ ξ k l r)
     (hf₂ : AntitoneOn f₂₁ (Ioo 0 1)) (hf₂pos : ∀ u ∈ Ioo (0 : ℝ) 1, 0 < f₂₁ u)
     (hf₁ : 0 ≤ f₁₁ p₁) (hf₃ : 0 ≤ f₃₁ x) :
@@ -249,12 +254,14 @@ non-decreasing on $(0, 1)$, where $\mathrm{Lfdr}$ is the covariate-assisted loca
 rate of the replicability null for p-values $p_1, p_2$ in two primary studies, a covariate $x$,
 prior weights $\xi_{klr}$ on the hidden states and non-null densities $f_{11}, f_{21}, f_{31}$.
 
-Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
-"The oracle procedure", the sentence after Equation (2), which states that the local false
-discovery rate is non-decreasing in $(p_{1i}, p_{2i}, x_i)$ when $f_{11}, f_{21}, f_{31}$ are
-non-increasing densities on $(0, 1)$; here the weights are any nonnegative numbers satisfying the
-condition above, $f_{31}$ is any non-increasing function positive on $(0, 1)$, $f_{11}$ and
-$f_{21}$ need only be nonnegative at the fixed points, and the proof is derived here. -/
+Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, "Coconut: covariate-assisted composite null
+hypothesis testing with applications to replicability analysis of high-throughput experimental
+data", *BMC Bioinformatics* 26 (2025), 163, Methods, "The oracle procedure", the sentence after
+Equation (2), which states that the local false discovery rate is non-decreasing in
+$(p_{1i}, p_{2i}, x_i)$ when $f_{11}, f_{21}, f_{31}$ are non-increasing densities on $(0, 1)$; here
+the weights are any nonnegative numbers satisfying the condition above, $f_{31}$ is any
+non-increasing function positive on $(0, 1)$, $f_{11}$ and $f_{21}$ need only be nonnegative at the
+fixed points, and the proof is derived here. -/
 theorem covariateLfdr_monotoneOn_x {p₁ p₂ : ℝ} (hξ : ∀ k l r, 0 ≤ ξ k l r)
     (hcond : ∀ k l, ¬(k = 1 ∧ l = 1) → ξ k l 1 * ξ 1 1 0 ≤ ξ k l 0 * ξ 1 1 1)
     (hf₃ : AntitoneOn f₃₁ (Ioo 0 1)) (hf₃pos : ∀ u ∈ Ioo (0 : ℝ) 1, 0 < f₃₁ u)
@@ -295,10 +302,11 @@ f_{3r}(x)}$$
 
 is in $(0.4935, 0.4945)$ at the covariate $x = 0.01$ and in $(0.2265, 0.2275)$ at $x = 0.99$.
 
-Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
-"The oracle procedure", the eight-group model and Equation (1), which are stated there for
-weights of a prior on $S$ and densities on $(0, 1)$; the weights, densities and values here are
-derived here. -/
+Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, "Coconut: covariate-assisted composite null
+hypothesis testing with applications to replicability analysis of high-throughput experimental
+data", *BMC Bioinformatics* 26 (2025), 163, Methods, "The oracle procedure", the eight-group model
+and Equation (1), which are stated there for weights of a prior on $S$ and densities on $(0, 1)$;
+the weights, densities and values here are derived here. -/
 theorem covariateLfdr_not_monotone_x :
     0.4935 < covariateLfdr ![![![3 / 10, 2 / 5], ![0, 0]], ![![0, 0], ![29 / 100, 1 / 100]]]
       (fun u => 2 * (1 - u)) (fun u => 2 * (1 - u)) (fun u => 2 * (1 - u)) (1 / 20) (1 / 20)
@@ -331,12 +339,14 @@ $\eta_{kl}(x) = \sum_r \xi_{klr} f_{3r}(x) / m(x)$. Then:
    $\mathrm{Lfdr}(p_1, p_2, x) = \sum_{(k, l) \ne (1, 1)} \eta_{kl}(x) f_{1k}(p_1) f_{2l}(p_2) /
    \sum_{k, l} \eta_{kl}(x) f_{1k}(p_1) f_{2l}(p_2)$.
 
-Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
-"Motivation to incorporate auxiliary information", the derivation of $\eta_{kl}$ from
-Equation (3), which writes the conditional density of $(p_1, p_2)$ given $x$ as the four-group
-mixture of item 1, for a prior $\xi$ on the states and densities on $(0, 1)$ (where the eight-group
-sum is the density of $(p_1, p_2, x)$ and $m$ that of $x$); here the weights and the densities are
-any real numbers and real functions, and item 2 is derived here. -/
+Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, "Coconut: covariate-assisted composite null
+hypothesis testing with applications to replicability analysis of high-throughput experimental
+data", *BMC Bioinformatics* 26 (2025), 163, Methods, "Motivation to incorporate auxiliary
+information", the derivation of $\eta_{kl}$ from Equation (3), which writes the conditional density
+of $(p_1, p_2)$ given $x$ as the four-group mixture of item 1, for a prior $\xi$ on the states and
+densities on $(0, 1)$ (where the eight-group sum is the density of $(p_1, p_2, x)$ and $m$ that of
+$x$); here the weights and the densities are any real numbers and real functions, and item 2 is
+derived here. -/
 theorem covariateLfdr_eq_fourGroup (ξ : Fin 2 → Fin 2 → Fin 2 → ℝ) (f₁₁ f₂₁ f₃₁ : ℝ → ℝ)
     (p₁ p₂ x : ℝ) :
     (∑ k, ∑ l, ∑ r, ξ k l r * stateDensity f₁₁ k p₁ * stateDensity f₂₁ l p₂ *
@@ -422,13 +432,14 @@ Then for $\kappa \circ \pi$-almost every $(p_1, p_2, x)$:
    null is $\mathrm{Lfdr}(p_1, p_2, x)$;
 2. the posterior probability of the states with $k = l = 1$ is $1 - \mathrm{Lfdr}(p_1, p_2, x)$.
 
-Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
-"The oracle procedure", Equation (1), which defines the local false discovery rate as one
-minus the posterior probability of $\theta_1 = \theta_2 = 1$ and states that it equals this ratio,
-for a prior on the states and densities on $(0, 1)$, with the three p-values independent given the
-states, which Equation (3) assumes; here the measures $\kappa(s)$ are any finite measures with these
-densities, the non-null functions are measurable and positive on $(0, 1)$, and the proof is derived
-here. -/
+Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, "Coconut: covariate-assisted composite null
+hypothesis testing with applications to replicability analysis of high-throughput experimental
+data", *BMC Bioinformatics* 26 (2025), 163, Methods, "The oracle procedure", Equation (1), which
+defines the local false discovery rate as one minus the posterior probability of
+$\theta_1 = \theta_2 = 1$ and states that it equals this ratio, for a prior on the states and
+densities on $(0, 1)$, with the three p-values independent given the states, which Equation (3)
+assumes; here the measures $\kappa(s)$ are any finite measures with these densities, the non-null
+functions are measurable and positive on $(0, 1)$, and the proof is derived here. -/
 theorem posterior_eq_covariateLfdr {ξ : Fin 2 → Fin 2 → Fin 2 → ℝ} {f₁₁ f₂₁ f₃₁ : ℝ → ℝ}
     (hξ : ∀ k l r, 0 ≤ ξ k l r) (hξ1 : ∑ k, ∑ l, ∑ r, ξ k l r = 1)
     (hm₁ : Measurable f₁₁) (hm₂ : Measurable f₂₁) (hm₃ : Measurable f₃₁)
@@ -583,12 +594,14 @@ be its estimated false discovery rate. Then:
 2. if $\hat k \ge 1$ and $\ell_{\hat k} < \ell_j$ for every $j > \hat k$, the step-up rule rejects
    exactly the threshold set $R_\lambda$ for $\lambda = \ell_{\hat k}$.
 
-Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, *BMC Bioinformatics* 26 (2025), 163, Methods,
-"Optimal FDR control procedure", which states that rejecting the features whose estimated local
-false discovery rate is at most the supremum $\hat\lambda_m$ of the thresholds
-$\lambda \in [0, 1]$ with estimated false discovery rate at most $\alpha$ is equivalent to the
-step-up procedure that rejects the first $\hat k$; here the two items above are proved for any real
-rates in increasing order and any $\alpha \ge 0$, and the proof is derived here. -/
+Source: Y. Li, Y. Li, H. Ma, Z. Yue and X. Zhang, "Coconut: covariate-assisted composite null
+hypothesis testing with applications to replicability analysis of high-throughput experimental
+data", *BMC Bioinformatics* 26 (2025), 163, Methods, "Optimal FDR control procedure", which states
+that rejecting the features whose estimated local false discovery rate is at most the supremum
+$\hat\lambda_m$ of the thresholds $\lambda \in [0, 1]$ with estimated false discovery rate at most
+$\alpha$ is equivalent to the step-up procedure that rejects the first $\hat k$; here the two items
+above are proved for any real rates in increasing order and any $\alpha \ge 0$, and the proof is
+derived here. -/
 theorem stepUp_threshold {m : ℕ} {ℓ : Fin m → ℝ} (hℓ : Monotone ℓ) {α : ℝ} (hα : 0 ≤ α) :
     (∀ t : ℝ,
       posteriorExpectedFDR (fun i => 1 - ℓ i) (Finset.univ.filter fun i => ℓ i ≤ t) ≤ α →
