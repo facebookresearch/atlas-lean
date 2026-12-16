@@ -275,9 +275,8 @@ theorem inside_offSupport_connected_of_covers {a : Site 2} (Vc : (hypercubicLatt
     {seed : Site 2}
     (hcov : jec_leftRegion Vc ⊆ offSupportComponent Vc seed) :
     ∀ s t : Site 2, s ∈ jec_leftRegion Vc → t ∈ jec_leftRegion Vc →
-      (offSupport Vc).Reachable s t := by
-  intro s t hs ht
-  exact ((interiorHub_of_covers Vc hcov s hs).symm).trans (interiorHub_of_covers Vc hcov t ht)
+      (offSupport Vc).Reachable s t :=
+  inside_offSupport_connected_of_hub Vc (interiorHub_of_covers Vc hcov)
 
 theorem two_components_of_covers {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
     {p q : Site 2} (hp : ¬ Even (jec_rayCount p Vc))
@@ -287,14 +286,10 @@ theorem two_components_of_covers {a : Site 2} (Vc : (hypercubicLattice 2).Walk a
     {sIn sOut : Site 2}
     (hcovIn : jec_leftRegion Vc ⊆ offSupportComponent Vc sIn)
     (hcovOut : (jec_leftRegion Vc)ᶜ ⊆ offSupportComponent Vc sOut) :
-    Nat.card (latticeMinusBarrier (jec_leftRegion Vc)).ConnectedComponent = 2 := by
-  refine jlri_two_components_of_offSupport_connected Vc hp hq
-    (hInOff_of_covers Vc hoffIn hcovIn) ?_
-  intro s t hs ht
-  have hubOut : ∀ r : Site 2, r ∉ jec_leftRegion Vc → (offSupport Vc).Reachable sOut r :=
-    fun r hr => (mem_offSupportComponent Vc).mp (hcovOut hr)
-  have hconn : (offSupport Vc).Reachable s t := ((hubOut s hs).symm).trans (hubOut t ht)
-  exact offSupport_reachable_to_offSupportWalk Vc hconn (hoffOut _ hs)
+    Nat.card (latticeMinusBarrier (jec_leftRegion Vc)).ConnectedComponent = 2 :=
+  jlri_two_components_of_offSupport_connected Vc hp hq
+    (hInOff_of_covers Vc hoffIn hcovIn)
+    (hOutOff_of_exteriorHub Vc hoffOut fun _ hr => (mem_offSupportComponent Vc).mp (hcovOut hr))
 
 theorem minimalLoop_offSupportComponent_subset_interior (K : Set (Site 2))
     (a : {e : Dart // IsBoundaryDart K e}) {seed : Site 2}
