@@ -4,7 +4,7 @@ Let $M$ be a set of goods and let $v$ assign a real value $v(S)$ to every finite
 
 ## Remarks
 
-Over a finite set of goods, $v$ is XOS exactly when it is the pointwise maximum of a finite nonempty family of nonnegative additive functions ([XOS valuations are maxima of finitely many nonnegative additive clauses](../../combinatorial-auctions/is-xos-iff-eq-sup.md)). Lehmann, Lehmann and Nisan define the finite class by applying their XOR operation to additive valuations (Definition 10 and §3.2, item 5). Related results and notions have pages of their own:
+Over a finite set of goods, $v$ is XOS exactly when it is the pointwise maximum of a finite nonempty family of nonnegative additive functions ([XOS valuations are maxima of finitely many nonnegative additive clauses](../../combinatorial-auctions/is-xos-iff-eq-sup.md)). Related results and notions have pages of their own:
 
 - [An XOS valuation is normalized](../../combinatorial-auctions/map-empty.md), [monotone](../../combinatorial-auctions/monotone.md) and [subadditive](../../combinatorial-auctions/subadditive.md);
 - [Normalized monotone valuations with diminishing marginal values are XOS](../../combinatorial-auctions/is-xos-of-diminishing-marginal.md);
@@ -12,6 +12,8 @@ Over a finite set of goods, $v$ is XOS exactly when it is the pointwise maximum 
 
 The linked demand model permits arbitrary real item prices.
 
+The source's claims beyond the statement above. Lehmann, Lehmann and Nisan define the finite class by applying their XOR operation to additive valuations (Definition 10 and §3.2, item 5).
+
 ## Sources
 
-- B. Lehmann, D. Lehmann and N. Nisan, "Combinatorial auctions with decreasing marginal utilities", Games and Economic Behavior 55(2) (2006), 270–296; read in arXiv:cs/0202015v2, §3.2, item 5.
+- B. Lehmann, D. Lehmann and N. Nisan, "Combinatorial auctions with decreasing marginal utilities", Games and Economic Behavior 55(2) (2006), 270–296; read in arXiv:cs/0202015v2, Definition 10 and §3.2, item 5.
