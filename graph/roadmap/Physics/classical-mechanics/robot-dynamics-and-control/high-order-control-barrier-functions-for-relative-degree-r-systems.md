@@ -14,7 +14,7 @@ $$
 
 Call $h$ a **High-Order Control Barrier Function (HOCBF)** of relative degree $r$ if for every $x \in \bigcap_{k=1}^r C_k$ there exists $u \in U$ with $\psi_r(x, u) \ge 0$.
 
-**Theorem (Xiao–Belta, 2022).** Let $h$ be an HOCBF of relative degree $r$, let $K_{\mathrm{hocbf}}(x) = \{u \in U : \psi_r(x, u) \ge 0\}$, and let $C_{\mathrm{HO}} = \bigcap_{k=1}^r C_k$. Let $u$ be a Lipschitz continuous controller and $x$ any solution of $\dot x = f(x) + g(x) u(t)$ defined for all $t \ge t_0$. If $x(t_0) \in C_{\mathrm{HO}}$ and $u(t) \in K_{\mathrm{hocbf}}(x(t))$ for all $t \ge t_0$, then $x(t) \in C_{\mathrm{HO}}$, and in particular $h(x(t)) = \psi_0(x(t)) \ge 0$, for all $t \ge t_0$.
+**Theorem (Xiao–Belta, 2022).** Let $h$ be an HOCBF of relative degree $r$, let $K_{\mathrm{hocbf}}(x) = \{u \in U : \psi_r(x, u) \ge 0\}$, and let $C_{\mathrm{HO}} = \bigcap_{k=1}^r C_k$. Let $u$ be a Lipschitz continuous controller and $x$ any solution of $\dot x = f(x) + g(x) u(t)$ defined for all $t \ge t_0$. If $x(t_0) \in C_{\mathrm{HO}}$ and $u(t) \in K_{\mathrm{hocbf}}(x(t))$ for all $t \ge t_0$, then $x(t) \in C_{\mathrm{HO}}$ and $h(x(t)) \ge 0$, for all $t \ge t_0$.
 
 ## Sources
 
