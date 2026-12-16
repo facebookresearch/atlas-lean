@@ -21,7 +21,7 @@ $B/\mathfrak m_A B$ are [Gorenstein local rings](gorenstein-local-ring.md).
 ## Expansion
 
 - Define flat ring homomorphisms (Stacks, Tag 00HB).
-- Prove that a Gorenstein Noetherian local ring $A$ has finite injective dimension as an $A$-module (Stacks, proof of Lemma 47.21.9).
+- Prove that a Gorenstein Noetherian local ring $A$ has finite injective dimension as an $A$-module (used without proof in Stacks, Tag 0BJL).
 - Prove that a flat local homomorphism of local rings is faithfully flat (Stacks, Tag 00HR).
 - Prove that a Noetherian local ring $(A, \mathfrak m, \kappa)$ is Gorenstein if and only if $\operatorname{Ext}^i_A(\kappa, A) = 0$ for $i \gg 0$ (Stacks, Tag 0BJI).
 - Prove that for a flat ring map $R \to R'$ with $R$ Noetherian, a finite $R$-module $M$ and an $R$-module $N$, $\operatorname{Ext}^i_R(M, N) \otimes_R R' = \operatorname{Ext}^i_{R'}(M \otimes_R R', N \otimes_R R')$ for all $i$ (Stacks, Tag 087R).
