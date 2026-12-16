@@ -29,8 +29,8 @@ $$
 ## Expansion
 
 - Prove that the pulled-back form $s^*d\mu_H$ vanishes at every $(P_1,\ldots,P_g)$ with $H^0(X_{\mathbb C},\Omega^1_{X_{\mathbb C}}(-P_1-\cdots-P_g))\ne0$ (Ullmo, 1998, §4, conclusion of the proof of Theorem 1.1).
-- Prove that $H^0(X_{\mathbb C},\Omega^1_{X_{\mathbb C}}(-gP_0))\ne0$ for a Weierstrass point $P_0$ of $X_{\mathbb C}$ (Ullmo, 1998, §4, conclusion of the proof of Theorem 1.1).
-- Prove that $\pi_1^*\nu\wedge\cdots\wedge\pi_g^*\nu$ is strictly positive at every point of $X_{\mathbb C}^g$ (Ullmo, 1998, §4, conclusion of the proof of Theorem 1.1).
+- Prove that $H^0(X_{\mathbb C},\Omega^1_{X_{\mathbb C}}(-gP_0))\ne0$ for a Weierstrass point $P_0$ of $X_{\mathbb C}$ (stated without proof in Ullmo, 1998, §4, conclusion of the proof of Theorem 1.1).
+- Prove that $\pi_1^*\nu\wedge\cdots\wedge\pi_g^*\nu$ is strictly positive at every point of $X_{\mathbb C}^g$ (stated without proof in Ullmo, 1998, §4, conclusion of the proof of Theorem 1.1).
 
 ## Sources
 
