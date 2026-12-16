@@ -26,8 +26,7 @@ over `F` with `φ (O') = O` maps the affine chart `E' ∖ {O'} = Spec A_{W'}` on
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter II, proof of Theorem 2.1(b), p. 50.
+* [J. S. Milne, *Elliptic Curves* (Chapter II, proof of Theorem 2.1(b), p. 50)][milne2021elliptic].
 -/
 
 @[expose] public section
@@ -140,9 +139,9 @@ points at infinity `O = O' = [0 : 1 : 0]`, and let `φ : E' ⟶ E` be an isomorp
 affine charts, given by an isomorphism of `F`-algebras `A_W ≃ₐ[F] A_{W'}`, `f ↦ f ∘ φ`
 (`affineChart_comp_eq`). The discriminants are not used.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter II, proof of Theorem 2.1(b), p. 50:
-"`f ↦ f ∘ φ` is a homomorphism `k[x, y] → k[x', y']`". -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, proof of Theorem 2.1(b),
+p. 50)][milne2021elliptic]: pulling back along `φ`, `f ↦ f ∘ φ`, gives a homomorphism of
+coordinate rings `k[x, y] → k[x', y']`. -/
 noncomputable def affineChartAlgEquiv :
     W.toAffine.CoordinateRing ≃ₐ[F] W'.toAffine.CoordinateRing :=
   AlgEquiv.ofRingEquiv (f := affineChartRingEquiv φ hO) (affineChartRingEquiv_algebraMap φ hO hφ)

@@ -26,8 +26,8 @@ formula `MetaMathlibExt.lattice_discriminant_eq_eta_product` with Mathlib's cusp
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>: Chapter V, §3, Proposition 3.5 and (3.1b), p. 191.
+* [J. S. Milne, *Elliptic Curves* (Chapter V, §3, Proposition 3.5 and (3.1b),
+  p. 191)][milne2021elliptic].
 * P. Deligne, "Preuve des conjectures de Tate et de Shafarevitch [d'après G. Faltings]",
   Séminaire Bourbaki, exposé 616 (1983/84), Astérisque 121–122 (1985), 25–41,
   <http://www.numdam.org/item/SB_1983-1984__26__25_0/>: Remarque 1.5, p. 28.
@@ -63,8 +63,8 @@ Then for all integers `a, b, c, d` with `a d - b c = 1`,
 `|Δ((a τ + b) / (c τ + d))| Im((a τ + b) / (c τ + d))⁶ = |Δ(τ)| (Im τ)⁶`. The same holds with
 `η²⁴` in place of `Δ`, for the Dedekind eta function `η`.
 
-Sources: J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's
-version <https://jmilne.org/math/Books/EC2.pdf>, Chapter V, §3, Proposition 3.5, p. 191:
+Sources: [J. S. Milne, *Elliptic Curves* (Chapter V, §3, Proposition 3.5,
+p. 191)][milne2021elliptic]:
 `Δ = g₄³ - 27 g₆²` is a cusp form of weight 12 for `Γ₀(1)`, with the transformation law (3.1b),
 p. 191; P. Deligne, Séminaire Bourbaki, exposé 616, Astérisque 121–122 (1985),
 <http://www.numdam.org/item/SB_1983-1984__26__25_0/>, Remarque 1.5, p. 28: the function
