@@ -1,17 +1,16 @@
 # Descent of flatness to a Noetherian approximation stage
 
-Let $R \to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md) and let $M$ be an $S$-[module](../../../Algebra/modules/module.md). Let
-$(\Lambda, \leq)$, the local ring homomorphisms $R_\lambda \to S_\lambda$, and the
-$S_\lambda$-modules $M_\lambda$ be the data of a system as in
-[Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md). Assume that $M$ is flat over $R$.
+Let $R \to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md) such that $S$ is essentially of finite presentation over $R$, and let $M$ be a [finitely presented](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md) $S$-[module](../../../Algebra/modules/module.md). Let $(\Lambda, \leq)$ be a directed set and let $R_\lambda \to S_\lambda$ ($\lambda \in \Lambda$) be a directed system of local homomorphisms of local rings, together with $S_\lambda$-modules $M_\lambda$, such that $R \to S$ is the colimit of the system $R_\lambda \to S_\lambda$ and $M$ is the colimit of the $M_\lambda$; each $R_\lambda$ is essentially of finite type over $\mathbf Z$; each $S_\lambda$ is essentially of finite type over $R_\lambda$; each $M_\lambda$ is finite over $S_\lambda$; and for $\lambda \le \mu$ the map $S_\lambda \otimes_{R_\lambda} R_\mu \to S_\mu$ presents $S_\mu$ as the [localization](../../../Algebra/modules/module-localization.md) of $S_\lambda \otimes_{R_\lambda} R_\mu$ at a [prime ideal](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md) and the map $M_\lambda \otimes_{S_\lambda} S_\mu \to M_\mu$ is an isomorphism (The Stacks project, Algebra, Lemma 10.128.3, Tag 00R6). Assume that $M$ is flat over $R$.
 Then there exists $\lambda \in \Lambda$ such that $M_\lambda$ is flat over $R_\lambda$.
 
 ## Depends on
 
 - [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Local maps between monoids](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md)
-- [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
+- [Finite presentation of a module](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
+- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
+- [Prime ideal of a commutative ring](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
