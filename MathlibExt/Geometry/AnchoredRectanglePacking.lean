@@ -253,7 +253,7 @@ private lemma rightPart_lipschitz {E : Set PackingPoint}
     (add_le_add_right (area_box_le u v 0 1 huv (by norm_num)) _)
   linarith
 
-private lemma rightPart_cut {E : Set PackingPoint} (hE : MeasurableSet E)
+private lemma rightPart_cut {E : Set PackingPoint}
     (hb : E ⊆ square) {x a : ℝ} (hx : x ≤ 1)
     (hleft : ∀ p ∈ E, x < p.1) (ha : 0 < a) (harea : a < area E) :
     ∃ u ∈ Ioo x 1, area (rightPart E u) = a := by
@@ -340,7 +340,7 @@ private lemma horizontal_cut {n : ℕ} (s t : Fin n → PackingPoint)
   have ha0 : 0 ≤ a := rectangle_area_nonneg ht i
   have hA : 0 < area E := by dsimp [E]; linarith
   have ha : 0 < a := positive_rectangle ht i hA
-  obtain ⟨u, hu, heu⟩ := rightPart_cut (tile_measurable s i) (tile_subset s hs i)
+  obtain ⟨u, hu, heu⟩ := rightPart_cut (tile_subset s hs i)
     (hs i).1.2 (fun p hp => hp.1) ha (by dsimp [E, a] at *; linarith)
   let J : Finset (Fin n) := Finset.univ.filter fun j => j < i ∧ (s j).1 ≤ u
   let Y : Finset ℝ := insert 1 (J.image fun j => (s j).2)

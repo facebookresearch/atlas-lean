@@ -3514,7 +3514,7 @@ private theorem omb_circle_of_boundary_empty (M : Type*) [TopologicalSpace M]
 /-- Nonempty boundary: the interior is diffeomorphic to `ℝ`. -/
 private theorem omb_exists_diffeomorph_real_interior (M : Type*) [TopologicalSpace M]
     [ChartedSpace (EuclideanHalfSpace 1) M] [IsManifold (𝓡∂ 1) ∞ M]
-    [T2Space M] [CompactSpace M] [ConnectedSpace M] [SecondCountableTopology M]
+    [T2Space M] [ConnectedSpace M] [SecondCountableTopology M]
     (hB : (ModelWithCorners.boundary (I := 𝓡∂ 1) M).Nonempty) :
     Nonempty (ℝ ≃ₘ⟮𝓘(ℝ, ℝ), 𝓡 1⟯ ↥(ombInterior M)) := by
   rcases omb_blackbox_interior M with ⟨⟨Φ⟩⟩ | ⟨⟨Φ⟩⟩
