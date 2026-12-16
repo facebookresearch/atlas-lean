@@ -8,7 +8,7 @@ The **denominator** $d_R(x)$ is a chosen generator of $I_x$. Equivalently, the i
 
 ## Idea
 
-The possible clearing scalars form an ideal in the coefficient ring. A normalized generator lets divisibility test whether a proposed denominator clears the element.
+The possible clearing scalars form an ideal in the coefficient ring. A scalar clears the element precisely when it is a multiple of a generator of that ideal. No normalization of the generator is needed.
 
 Related reading: [The elements integral over a commutative ring form a subalgebra](../algebraic-integers-ring.md).
 
@@ -17,7 +17,7 @@ Related reading: [The elements integral over a commutative ring form a subalgebr
 - [An algebra denominator as a generator of a scalar ideal](clearing-ideal-generator.md)
 - [A scalar clears an element exactly when its denominator divides the scalar](divisibility-test.md)
 - [An algebraic element has nonzero denominator](nonzero-for-algebraic-elements.md)
-- [The natural-number denominator in a commutative ring](natural-denominator.md)
+- [The natural-number denominator in a commutative ring](natural-denominator.md) — over the integers, taking the absolute value removes the choice of sign.
 
 ## Sources
 
