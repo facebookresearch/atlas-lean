@@ -19,7 +19,7 @@ $H^{-d}(\omega^\bullet)$, which is nonzero.
 
 ## Expansion
 
-- Prove that a dualizing complex of a Noetherian local ring $R$ is a shift of a normalized dualizing complex (stated without proof in The Stacks project authors, 2026, Tag 0A7M, Section 47.16, introduction).
+- Prove that a dualizing complex of a Noetherian local ring $R$ is a shift of a normalized dualizing complex (The Stacks project authors, 2026, Tag 0A7M, Section 47.16, introduction).
 
 ## Depends on
 
