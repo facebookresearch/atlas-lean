@@ -130,7 +130,8 @@ edges. It has even length less than the cycle length and alternates starting out
 
 Source: J. Edmonds, *Paths, Trees, and Flowers*,
 [§§4.5, 4.10 and 4.14, pp. 455–458](https://resolve-he.cambridge.org/core/services/aop-cambridge-core/content/view/08B492B72322C4130AE800C0610E0E21/S0008414X00039419a.pdf/paths_trees_and_flowers.pdf#page=7),
-for the odd circuit with a prescribed exposed vertex and its expansion. -/
+for the odd circuit with a prescribed exposed vertex and its expansion. The even arc is derived
+here. -/
 theorem blossom_even_arc [Finite V] (hm : M.IsMatching) {a b x : V} (B : G.Walk a a)
     (hB : IsMatchingBlossom M B) (hb : IsBlossomBase M B b) (hx : x ∈ B.support) :
     ∃ p : G.Walk b x, p.IsPath ∧ p.toSubgraph ≤ B.toSubgraph ∧ p.length < B.length ∧
@@ -736,7 +737,9 @@ that vertex exactly when the stem is nonempty and the surviving vertex is the pe
 vertex of the stem. Thus a flower with trivial stem contracts to an exposed vertex.
 
 Source: J. Edmonds, *Paths, Trees, and Flowers*,
-[§§4.3, 4.5 and 4.10, pp. 455–457](https://resolve-he.cambridge.org/core/services/aop-cambridge-core/content/view/08B492B72322C4130AE800C0610E0E21/S0008414X00039419a.pdf/paths_trees_and_flowers.pdf#page=7). -/
+[§§4.3, 4.5 and 4.10, pp. 455–457](https://resolve-he.cambridge.org/core/services/aop-cambridge-core/content/view/08B492B72322C4130AE800C0610E0E21/S0008414X00039419a.pdf/paths_trees_and_flowers.pdf#page=7),
+for the stem, the flower and the contracted matching. This characterization is derived here from
+those definitions. -/
 theorem blossomContraction_adj_stem [Finite V] (hm : M.IsMatching) {r a b : V}
     (B : G.Walk a a) (P : G.Walk r b) (hf : IsMatchingFlower M B P)
     (x : ↥(B.toSubgraph.vertsᶜ : Set V)) :
@@ -799,7 +802,8 @@ No stem is required for this direction.
 
 Source: J. Edmonds, *Paths, Trees, and Flowers*,
 [§§4.8, 4.10 and 4.14, pp. 456–458](https://resolve-he.cambridge.org/core/services/aop-cambridge-core/content/view/08B492B72322C4130AE800C0610E0E21/S0008414X00039419a.pdf/paths_trees_and_flowers.pdf#page=8), for expansion
-through the odd circuit and retention of the attaching edge. -/
+through the odd circuit and retention of the attaching edge. The length bound and the
+unchanged vertex sequence of a path avoiding the new vertex are derived here. -/
 theorem lift_blossom_augmenting_walk [Fintype V] (hm : M.IsMatching) {a b : V} (B : G.Walk a a)
     (hB : IsMatchingBlossom M B) (hb : IsBlossomBase M B b) :
     let D := B.toSubgraph.vertsᶜ
@@ -813,124 +817,33 @@ theorem lift_blossom_augmenting_walk [Fintype V] (hm : M.IsMatching) {a b : V} (
   obtain ⟨q, hq, hl, avoid⟩ := lift_aug hm hB hb p ((aug_finset_iff hk p).mp hp)
   exact ⟨q,(aug_finset_iff hm q).mpr hq, hl, avoid⟩
 
--- Charge full scans (including a failed last comparison) rather than relying on early exits in
--- `find?` or `idxOf`. Ten cycle passes cover the index/length scans, the prefix and reversals,
--- dropping one endpoint and appending the emitted segment. Units are indexed vertex operations
--- and list-cell visits, not machine instructions. Row access and cycle-mark lookup are indexed.
-private def extraWork {W : Type*} (cycleSize : ℕ) (rowLen : W → ℕ) (k : ℕ)
-    (x y : Option W) : ℕ :=
-  if special k x y then
-    match x, y with
-    | some w, none | none, some w => rowLen w + 10 * (cycleSize + 1)
-    | _, _ => 0
-  else 0
-
-private def scanWork {W : Type*} (n : ℕ) (rowLen : W → ℕ) : ℕ → Option W → List (Option W) → ℕ
-  | _, _, [] => 0
-  | k, x, y :: ys => 6 + extraWork n rowLen k x y + scanWork n rowLen (k + 1) y ys
-
-/-- **List-scan work for blossom expansion.** Count six units per contracted edge for the path
-scan, ordinary output and splice, and one initial unit. At an unmatched boundary edge, also
-charge a full scan of its outside endpoint's adjacency list and ten full cycle - list passes
-(including endpoints) for finding the attachment, choosing and orienting the arc, and copying
-it into the output. This upper charge assumes indexed adjacency rows and cycle - membership marks.
-
-Source: J. Edmonds, *Paths, Trees, and Flowers*,
-[§§4.8–4.10, pp. 456–457](https://resolve-he.cambridge.org/core/services/aop-cambridge-core/content/view/08B492B72322C4130AE800C0610E0E21/S0008414X00039419a.pdf/paths_trees_and_flowers.pdf#page=8), for retaining the circuit
-to expand a contraction. The charge model is ours and is not in the source. -/
-def blossomExpansionWork {W : Type*} (cycleSize : ℕ) (rowLen : W → ℕ) : List (Option W) → ℕ
-  | [] => 1
-  | x :: xs => 1 + scanWork cycleSize rowLen 0 x xs
-
-private theorem scan_clean {W : Type*} (n : ℕ) (rowLen : W → ℕ) (ys : List (Option W)) :
-    ∀ x k, none ∉ x :: ys → scanWork n rowLen k x ys = 6 * ys.length := by
-  induction ys with
-  | nil => intros; rfl
-  | cons y ys ih =>
-    rintro x k clean
-    have ht : none ∉ y :: ys := fun h ↦ clean (List.mem_cons_of_mem _ h)
-    rw [scanWork, ih y (k + 1) ht, List.length_cons]
-    cases x <;> cases y <;> simp_all [extraWork, special]; omega
-
-private theorem scan_bound {W : Type*} (n m : ℕ) (rowLen : W → ℕ) (hr : ∀ w, rowLen w ≤ m)
-    (ys : List (Option W)) : ∀ x k, (x :: ys).Nodup →
-      scanWork n rowLen k x ys ≤ 6 * ys.length + m + 10 * (n + 1) := by
-  induction ys with
-  | nil => intros; simp [scanWork]
-  | cons y ys ih =>
-    rintro x k hn
-    have ht := (List.nodup_cons.mp hn).2
-    have later := ih y (k + 1) ht
-    rw [scanWork, List.length_cons]
-    cases x with
-    | none =>
-      have clean := (List.nodup_cons.mp hn).1
-      rw [scan_clean n rowLen ys y (k + 1) clean]
-      cases y with
-      | none => exact (clean List.mem_cons_self).elim
-      | some w => have := hr w; simp [extraWork, special]; split <;> omega
-    | some w =>
-      cases y with
-      | some v => simp [extraWork, special]; omega
-      | none =>
-        by_cases even : k % 2 = 0
-        · have odd : (k + 1) % 2 = 1 := by omega
-          have clean := (List.nodup_cons.mp ht).1
-          have after : scanWork n rowLen (k + 1) none ys = 6 * ys.length := by
-            cases ys with
-            | nil => rfl
-            | cons z zs =>
-              rw [scanWork, scan_clean n rowLen zs z (k + 1 + 1) clean]
-              simp [extraWork, special, odd]; omega
-          rw [after]; have := hr w; simp [extraWork, special, even]; omega
-        · simp [extraWork, special, even]; omega
-
 open Classical in
-/-- **Linear-time lifting of a specified augmenting path.** Given adjacency lists without
-repetition and indexed marks for a finite blossom, the expansion routine returns the vertices
-of an augmenting path of the original matching. It leaves an avoiding path unchanged under the
-outside-vertex embedding and increases the length by at most the cycle length. For $n$ original
-vertices its list-scan charge is at most $17n+21$, hence linear also in the input size $n+m$.
-The cycle list is based at the blossom base; rotating the stored cycle and marking its vertices
-require only linear preprocessing.
+/-- **Lifting a specified augmenting path with the expansion routine.** Given adjacency lists and
+indexed marks for a finite blossom, the expansion routine returns the vertices of an augmenting
+path of the original matching. It leaves an avoiding path unchanged under the outside-vertex
+embedding and increases the length by at most the cycle length. The cycle list is based at the
+blossom base.
 
 Source: J. Edmonds, *Paths, Trees, and Flowers*,
 [§§4.8–4.10 and 4.14, pp. 456–458](https://resolve-he.cambridge.org/core/services/aop-cambridge-core/content/view/08B492B72322C4130AE800C0610E0E21/S0008414X00039419a.pdf/paths_trees_and_flowers.pdf#page=8), for
-expanding through the stored circuit. The adjacency-list routine and its $17n+21$ bound are not
-stated in the source and are proved here; the bound is on the list-scan charge
-`blossomExpansionWork`, a cost model defined alongside the routine rather than derived from an
-execution semantics. -/
-theorem blossomExpansion_correct_linear [Fintype V] [DecidableEq V] (hm : M.IsMatching)
+expanding through the stored circuit. The adjacency-list routine, the agreement of its output
+with the lifted path and the length bound are derived here. -/
+theorem blossomExpansion_correct [Fintype V] [DecidableEq V] (hm : M.IsMatching)
     {a b : V} (B : G.Walk a a) (hB : IsMatchingBlossom M B) (hb : IsBlossomBase M B b) :
     let D := B.toSubgraph.vertsᶜ
     let K := blossomContraction M B
     let f := Option.elim' b (Subtype.val : D → V)
     let C := B.rotate b (B.mem_verts_toSubgraph.mp hb.1)
     ∀ (row : D → List V) (flag : V → Bool), (∀ x y, y ∈ row x ↔ G.Adj x y) →
-      (∀ x, (row x).Nodup) → (∀ y, flag y = true ↔ y ∈ B.toSubgraph.verts) →
+      (∀ y, flag y = true ↔ y ∈ B.toSubgraph.verts) →
       ∀ {s t} (p : (G.contractOutside D).Walk s t), IsAugmentingWalk K.edgeSet.toFinset p →
-        (∃ q : G.Walk (f s) (f t), IsAugmentingWalk M.edgeSet.toFinset q ∧
+        ∃ q : G.Walk (f s) (f t), IsAugmentingWalk M.edgeSet.toFinset q ∧
           q.length ≤ p.length + B.length ∧ (none ∉ p.support → q.support = p.support.map f) ∧
-          q.support = expandBlossomVertices b Subtype.val C.support row flag p.support) ∧
-        blossomExpansionWork C.support.length (fun x ↦ (row x).length) p.support ≤
-          17 * Fintype.card V + 21 := by
-  intro D K f C row flag rows nodup flags s t p aug
+          q.support = expandBlossomVertices b Subtype.val C.support row flag p.support := by
+  intro D K f C row flag rows flags s t p aug
   have hk := (blossomContraction_isMatching M hm hB hb).1
   have ac := (aug_finset_iff hk p).mp aug
   obtain ⟨q, hq, size, avoid, word⟩ := lift_render hm hB hb row flag rows flags p ac
-  refine ⟨⟨q,(aug_finset_iff hm q).mpr hq, size, avoid, word⟩, ?_⟩
-  have bound := scan_bound C.support.length (Fintype.card V) (fun x ↦ (row x).length)
-    (fun x ↦ (nodup x).length_le_card) p.support.tail s 0 (p.cons_tail_support ▸ ac.1.support_nodup)
-  have hC : C.support.length = B.length + 1 := by simp [C]
-  have hBlen := hB.1.length_le_natCard
-  have injective : Function.Injective f := by
-    refine Option.injective_iff.mpr ⟨Subtype.val_injective, ?_⟩
-    rintro ⟨x, hx⟩; exact x.property ((show (x : V) = b from hx).symm ▸ hb.1)
-  have plen := ac.1.length_lt_natCard.trans_le (Nat.card_le_card_of_injective f injective)
-  rw [Nat.card_eq_fintype_card] at plen hBlen
-  have ht : p.support.tail.length = p.length := by simp
-  conv_lhs => rw [← p.cons_tail_support]
-  change 1 + scanWork C.support.length (fun x ↦ (row x).length) 0 s p.support.tail ≤ _
-  omega
+  exact ⟨q, (aug_finset_iff hm q).mpr hq, size, avoid, word⟩
 
 end MathlibExt.Combinatorics.Matching

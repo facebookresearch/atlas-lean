@@ -120,10 +120,9 @@ example : ∃ q : G.Walk 0 4, IsAugmentingWalk {s(1, 2)} q ∧ q.length ≤ 4 :=
     rw [empty]; refine ⟨by simp, (Path.singleton e).prop.support_nodup, by simp, by simp,
       by simp, by simp⟩
   let row := fun x : ↥(B.toSubgraph.vertsᶜ : Set V) ↦ (G.neighborFinset x.val).toList
-  have cert := blossomExpansion_correct_linear uMatched B uBlossom uBase row
-    (fun y ↦ decide (y ∈ B.toSubgraph.verts)) (by simp [row, ne_comm]) (fun x ↦ Finset.nodup_toList _)
-    (by simp) e.toWalk aug
-  obtain ⟨q, hq, len, _, _⟩ := cert.1
+  have cert := blossomExpansion_correct uMatched B uBlossom uBase row
+    (fun y ↦ decide (y ∈ B.toSubgraph.verts)) (by simp [row, ne_comm]) (by simp) e.toWalk aug
+  obtain ⟨q, hq, len, _, _⟩ := cert
   rw [edgeSet_subgraphOfAdj] at hq
   exact ⟨q, by simpa using hq, len⟩
 
