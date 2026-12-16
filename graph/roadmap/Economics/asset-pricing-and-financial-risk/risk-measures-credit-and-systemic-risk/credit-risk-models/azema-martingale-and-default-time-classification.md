@@ -7,7 +7,7 @@ M_t=E_Q[(2/\sqrt{\pi})Y_t\mid\mathcal G_t],
 $$
 where $E_Q[\,\cdot\mid\mathcal G_t]$ denotes [conditional expectation](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) under $Q$ given $\mathcal G_t$, and write $\Delta M_t=M_t-M_{t-}$ for its jumps.
 
-The default time $\tau$ is [totally inaccessible](totally-inaccessible-stopping-time.md) in $(\mathcal G_t)$, the distress time $\tau_\alpha$ is a predictable $(\mathcal G_t)$-stopping time, and
+The default time $\tau$ is [totally inaccessible](totally-inaccessible-stopping-time.md) in $(\mathcal G_t)$, the distress time $\tau_\alpha$ is a predictable $(\mathcal G_t)$-stopping time, that is, there are $(\mathcal G_t)$-stopping times $T_n$ with $T_n<\tau_\alpha$ on $\{\tau_\alpha>0\}$ and $T_n\uparrow\tau_\alpha$, and
 $$
 Q(\tau_\alpha<\tau)=1.
 $$
@@ -27,7 +27,6 @@ $$
 
 ## Expansion
 
-- Define a predictable stopping time (used without definition in Meyer, exposé I, N6).
 - Prove that $Y$ is a [Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md) under $Q$ (used without proof in Çetin, Jarrow, Protter and Yıldırım, Section 3).
 - Prove that $\tau=\inf\{t>0:\Delta M_t\ge\alpha\}$ (Çetin, Jarrow, Protter and Yıldırım, Section 3, after equation (3.2)).
 - Prove that every jump time of $M$ is totally inaccessible in $(\mathcal G_t)$ (Çetin, Jarrow, Protter and Yıldırım, Section 3, after equation (3.2)).

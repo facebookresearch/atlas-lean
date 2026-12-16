@@ -13,7 +13,7 @@ $$
 M_t=\operatorname{sign}(Y_t)\sqrt{2(t-\bar g_t)},
 \qquad t\ge0.
 $$
-Its quadratic variation $\lbrack M,M\rbrack$ satisfies the structure equation
+Its quadratic variation $\lbrack M,M\rbrack$, given by $\lbrack M,M\rbrack_t=M_0^2+\lim\sum_i\bigl(M_{t_{i+1}}-M_{t_i}\bigr)^2$, the limit in probability over partitions $0=t_0<\cdots<t_k=t$ whose mesh tends to $0$, satisfies the structure equation
 $$
 d\lbrack M,M\rbrack_t=dt-M_{t-}\,dM_t,
 $$
@@ -32,8 +32,7 @@ None.
 
 ## Expansion
 
-- Define the quadratic variation $\lbrack M,M\rbrack$ of a square-integrable martingale $M$ (used without definition in Émery, section “Structure equations”).
-- Prove that $M_t=\operatorname{sign}(Y_t)\sqrt{2(t-\bar g_t)}$ for every $t\ge0$ (used without proof in Émery, “The Azéma martingales”, pp. 79–80, citing Azéma and Azéma–Yor).
+- Prove that $M_t=\operatorname{sign}(Y_t)\sqrt{2(t-\bar g_t)}$ for every $t\ge0$ (used without proof in Émery, “The Azéma martingales”, pp. 79–80, citing J. Azéma, “Sur les fermés aléatoires”, and J. Azéma and M. Yor, “Étude d’une martingale remarquable”).
 
 ## Sources
 

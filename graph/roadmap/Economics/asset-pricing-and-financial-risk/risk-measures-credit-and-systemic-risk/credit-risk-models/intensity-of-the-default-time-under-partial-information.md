@@ -2,6 +2,8 @@
 
 Consider the [default time under partial information](default-time-under-partial-information.md), with reflected process $Y$, distress time $\tau_\alpha$, default time $\tau$, market [filtration](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $(\mathcal G_t)$ and [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) $Q$. Fix $A$ given by the [continuous-compensator theorem](continuous-compensator-of-the-default-indicator.md). Put $\bar g_t=\sup\{s\le t:Y_s=0\}$, and write $\bar g_{t-}$ for its left limit.
 
+A $(\mathcal G_t)$-intensity of a stopping time $\sigma$ is a nonnegative process $\lambda$ with locally integrable paths for which the [compensator](continuous-compensator-of-the-default-indicator.md) of $(\mathbf 1_{\{t\ge\sigma\}})_{t\ge0}$ is $\bigl(\int_0^{t\wedge\sigma}\lambda_s\,ds\bigr)_{t\ge0}$.
+
 The [stopping time](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $\tau$ has a $(\mathcal G_t)$-intensity $\lambda$ with $\lambda_t=0$ for $0\le t\le\tau_\alpha$ and for $t>\tau$, and
 
 $$
@@ -33,7 +35,6 @@ $$
 
 ## Expansion
 
-- Define the $(\mathcal G_t)$-intensity of a stopping time (Çetin, Jarrow, Protter and Yıldırım, Section 3, Theorem 3.1).
 - Prove that, for every $T>0$, the process $(\mathbf 1_{\{t\ge\tau\}}-A_t)_{0\le t\le T}$ is a square-integrable $(\mathcal G_t)$-martingale (used without proof in Çetin, Jarrow, Protter and Yıldırım, proof of Theorem 3.1).
 
 ## Sources
