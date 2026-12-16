@@ -10,6 +10,8 @@ For positive Radon measures $\mu,\nu$ on $\mathbb R^n$, the lower and upper deri
 
 ## Proof depends on
 
+- [Infima of sequences of measurable functions are measurable](../../../measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/i-inf.md): countable extrema over positive rational radii preserve measurability.
+- [Suprema of sequences of measurable functions are measurable](../../../measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/i-sup.md): countable extrema over positive rational radii preserve measurability.
 - [Measure of a set as an infimum over open supersets](../../../measures/regular-measures/outer-regularity-of-lebesgue-measure/measure-eq-i-inf-is-open.md): open supersets approximate the mass of each closed ball, giving upper semicontinuity as its center varies with the radius fixed.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): each closed Euclidean ball is compact and has finite Radon mass.
 - [Continuity of measures from below and from above](../../../measures/measures-and-countable-additivity/continuity-of-measures/measure-continuity.md): closed balls of radii decreasing to $r>0$ decrease to the closed ball of radius $r$; continuity from above gives right continuity of the ball masses in the radius.
