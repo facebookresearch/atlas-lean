@@ -13,5 +13,4 @@ law $P_X(x) P_{Y \mid X}(y \mid x)$.
 ## Sources
 
 - Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge University Press, 2025 (author draft),
-  Definition 18.1 and the proof of Theorem 19.8 (the information density of the product law is a sum of i.i.d. terms
-  with mean $I(X;Y)$, and the weak law of large numbers applies). <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
+  Definition 18.1 and the proof of Theorem 19.8. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
