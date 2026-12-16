@@ -35,14 +35,17 @@ This count is binomial. The `j` positive families and the immortal link contribu
 geometric counts, so the mass at leaf length `k` is a sum of products of two binomial masses.
 Stirling's bounds give a lower bound of order `1 / √M` on the same window of leaf lengths
 for both heights. Taking two independent draws on this window and averaging over a range of
-root lengths of positive stationary mass yields the common submeasure. An estimator must
-misclassify this mass under at least one of two distinct heights.
+root lengths of positive stationary mass yields the common submeasure. For any estimator, the
+sum of its error probabilities conditional on the two distinct heights is at least the common
+mass. At one of the heights, the error probability is therefore at least half that mass.
 
 ## References
 
 * [W.-T. L. Fan, B. Legried and S. Roch, *Impossibility of consistent distance estimation from
-  sequence lengths under the TKF91 model* (§2, Definitions 1–2 and (2); §3, Theorem 1 and (3);
-  §4, Lemma 4 and Step 3)][fan2020lengths].
+  sequence lengths under the TKF91 model* (arXiv v1, §2, Definitions 1–2 and (2); §3, Theorem 1
+  and the unnumbered paragraph on two-law testing after (3); §4, Lemma 4 and
+  Step 3)][fan2020lengths].
+  We derive the corollary here for any prior on positive heights with at least two distinct atoms.
 * [J. L. Thorne, H. Kishino and J. Felsenstein, *An evolutionary model for maximum likelihood
   alignment of DNA sequences* (equations (8)–(10))][thorne1991alignment].
 -/
