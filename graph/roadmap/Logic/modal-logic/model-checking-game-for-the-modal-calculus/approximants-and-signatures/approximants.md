@@ -12,9 +12,9 @@ where the intersection of no sets is $W$. In particular $\mu^{< 0}\varphi = \emp
 
 ## Remarks
 
-The source defines, for a formula $\mu Z.\varphi$ of its calculus and an ordinal $\alpha$, formulas $\mu Z^{\alpha}.\varphi$ and $\mu Z^{< \alpha}.\varphi$ whose denotations are given by simultaneous induction on $\alpha$ as above, defines the approximants of a greatest fixpoint dually, and notes that $\mu Z^{< 0}.\varphi$ is equivalent to $\bot$ and $\nu Z^{< 0}.\varphi$ to $\top$ (Bradfield and Stirling, §3.4, p. 9, paraphrased).
+For each formula $\mu Z.\varphi$ of its calculus and each ordinal $\alpha$, the source introduces two new formulas, $\mu Z^{\alpha}.\varphi$ and $\mu Z^{< \alpha}.\varphi$, and defines their meaning through the equations above, by a recursion on $\alpha$ that treats both at once. It handles the approximants of a $\nu$-formula in the dual way, and it observes that $\mu Z^{< 0}.\varphi$ amounts to $\bot$ and $\nu Z^{< 0}.\varphi$ to $\top$ (Bradfield and Stirling, §3.4, p. 9, paraphrased).
 
-The source's claims beyond the statement above. The source adds that most of the literature starts the approximants at $\bot$ instead, so that what that literature calls the $\alpha$-th approximant is the source's $\mu Z^{< \alpha}.\varphi$ (§3.4, p. 9, paraphrased).
+The source's claims beyond the statement above. The source points out that most other work on the μ-calculus indexes the approximants differently, starting from $\bot$ at index $0$, so that the approximant of index $\alpha$ there is the source's $\mu Z^{< \alpha}.\varphi$ (§3.4, p. 9, paraphrased).
 
 The page adds the restriction to Kripke models, which have one accessibility relation, and to the formulas of the [modal μ-calculus](../../modal-calculus/mu-formula.md) as defined here, whose variables are de Bruijn indices; the source works with labelled transition systems and named variables (§3.3–3.4, pp. 7–8).
 
@@ -32,4 +32,4 @@ None.
 
 ## Sources
 
-- J. Bradfield and C. Stirling, "Modal mu-calculi", in P. Blackburn, J. van Benthem and F. Wolter (eds.), *Handbook of Modal Logic*, Studies in Logic and Practical Reasoning 3, Elsevier, 2007, Chapter 12, pp. 721–756, [doi:10.1016/S1570-2464(07)80015-2](https://doi.org/10.1016/S1570-2464%2807%2980015-2); read in the [authors' preprint](https://www.julianbradfield.org/Research/MLH-bradstir.pdf) of 15 November 2005, whose page numbers are used here: §3.4, p. 9 (the approximants and the remark on the usual indexing), with the syntax and semantics of §3.3–3.4, pp. 7–8.
+- J. Bradfield and C. Stirling, "Modal mu-calculi", in P. Blackburn, J. van Benthem and F. Wolter (eds.), *Handbook of Modal Logic*, Studies in Logic and Practical Reasoning 3, Elsevier, 2007, Chapter 12, pp. 721–756, [doi:10.1016/S1570-2464(07)80015-2](https://doi.org/10.1016/S1570-2464%2807%2980015-2); read in the [authors' preprint](https://www.julianbradfield.org/Research/MLH-bradstir.pdf) of 15 November 2005, whose page numbers are used here: §3.4, p. 9 (the approximants and the remark on the usual indexing), with the syntax of §3.3 and the semantics of §3.4, pp. 7–8.

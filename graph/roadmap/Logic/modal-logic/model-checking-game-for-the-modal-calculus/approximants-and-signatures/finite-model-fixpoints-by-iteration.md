@@ -6,7 +6,7 @@ $$[\![\mu\varphi]\!]_\rho = \bigcup_{k=0}^{n} F^{k}(\emptyset), \qquad [\![\nu\v
 
 ## Remarks
 
-The source states, in the notation of its logic, that the least fixpoint $\mu Z.\varphi(Z)$ is the disjunction of the iterates $\varphi^{\alpha}(\bot)$ over the ordinals $\alpha < \kappa$, and $\nu Z.\varphi(Z)$ the conjunction of the iterates $\varphi^{\alpha}(\top)$, where $\kappa$ is at worst $|S| + 1$ for a finite set $S$ of states (Bradfield and Stirling, §3.2, p. 7, paraphrased). It gives this bound as the case of a finite set of its bound for monotone maps on a powerset, stated on [the page on transfinite iteration](fixed-points-by-transfinite-iteration.md) (§3.2, pp. 6–7).
+Using infinitary disjunctions and conjunctions, the source writes $\mu Z.\varphi(Z)$ as the disjunction of the formulas $\varphi^{\alpha}(\bot)$ for $\alpha < \kappa$ and $\nu Z.\varphi(Z)$ as the conjunction of the $\varphi^{\alpha}(\top)$, and it notes that $\kappa = |S| + 1$ suffices when the set $S$ of states is finite (Bradfield and Stirling, §3.2, p. 7, paraphrased). This finite bound is the special case, for finite $S$, of its bound for monotone maps on a powerset, which [the page on transfinite iteration](fixed-points-by-transfinite-iteration.md) states (§3.2, pp. 6–7).
 
 The page adds the restriction to Kripke models, which have one accessibility relation, and to the formulas of the [modal μ-calculus](../../modal-calculus/mu-formula.md) as defined here, whose variables are de Bruijn indices; the source works with labelled transition systems and named variables (§3.3–3.4, pp. 7–8).
 

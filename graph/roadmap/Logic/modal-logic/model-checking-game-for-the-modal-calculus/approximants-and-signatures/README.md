@@ -13,4 +13,4 @@ On a Kripke model, the set of worlds that satisfy a least fixpoint formula $\mu\
 
 J. Bradfield and C. Stirling, "Modal mu-calculi", in P. Blackburn, J. van Benthem and F. Wolter (eds.), *Handbook of Modal Logic*, Studies in Logic and Practical Reasoning 3, Elsevier, 2007, Chapter 12, pp. 721–756, [doi:10.1016/S1570-2464(07)80015-2](https://doi.org/10.1016/S1570-2464%2807%2980015-2); read in the [authors' preprint](https://www.julianbradfield.org/Research/MLH-bradstir.pdf) of 15 November 2005, whose page numbers are used here: §3.2, pp. 6–7, §3.4, p. 9, §3.6, pp. 10–12, and §4.4, pp. 15–16.
 
-C. Stirling, *Modal and Temporal Properties of Processes*, Texts in Computer Science, Springer, 2001, [doi:10.1007/978-1-4757-3550-5](https://doi.org/10.1007/978-1-4757-3550-5).
+C. Stirling, *Modal and Temporal Properties of Processes*, Texts in Computer Science, Springer, 2001, [doi:10.1007/978-1-4757-3550-5](https://doi.org/10.1007/978-1-4757-3550-5) (not read; unverified).
