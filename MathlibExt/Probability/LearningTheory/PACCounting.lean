@@ -52,7 +52,7 @@ theorem card_consistent {X : Type*} [Fintype X]
 /-- If `h` disagrees with `c` somewhere, its agreement set has
 at most `|X| - 1` points, so it is consistent on at most
 `(|X| - 1) ^ m` samples. -/
-theorem card_consistent_le {X : Type*} [Fintype X] [DecidableEq X]
+theorem card_consistent_le {X : Type*} [Fintype X]
     (c h : X → Bool) (m : ℕ) (hdis : ∃ x, h x ≠ c x) :
     (Finset.univ.filter (fun s : Fin m → X => ∀ i, h (s i) = c (s i))).card
       ≤ (Fintype.card X - 1) ^ m := by

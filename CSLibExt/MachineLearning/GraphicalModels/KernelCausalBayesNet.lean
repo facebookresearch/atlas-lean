@@ -358,6 +358,7 @@ theorem BayesNet.toKernelCBN_joint_eq_withDensity (b : BayesNet α n) :
     Measure.restrict_singleton, lintegral_smul_measure, lintegral_dirac, smul_eq_mul,
     Measure.count_singleton, one_mul]
 
+omit [Nonempty α] in
 /-- The measure of a point mass is the Dirac measure. -/
 theorem stdSimplexMeasure_single (a : α) :
     stdSimplexMeasure (StdSimplex.single a) = Measure.dirac a := by
