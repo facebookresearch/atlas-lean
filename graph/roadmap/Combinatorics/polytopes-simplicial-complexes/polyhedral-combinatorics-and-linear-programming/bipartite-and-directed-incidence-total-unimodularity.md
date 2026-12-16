@@ -10,15 +10,6 @@ The signed vertex–arc incidence matrix of every finite directed graph is total
 
 For (1), take any subset of vertices $R \subseteq V$ and assign the constant signing $s_v = +1$ for all $v \in R$. Every arc column $a = (u, w)$ has sum $0$ (if both or neither of $u, w$ lie in $R$), $-1$ (if only $u \in R$), or $+1$ (if only $w \in R$), so $M_D$ is totally unimodular by the Ghouila–Houri criterion. For (2), if $G$ is bipartite with bipartition $V = L \sqcup R'$, signing $s_v = +1$ on $R \cap L$ and $s_v = -1$ on $R \cap R'$ gives column sums in $\{-1, 0, 1\}$ for every $R \subseteq V$, so $M_G$ is totally unimodular by Ghouila–Houri. Conversely, if $G$ contains an odd cycle $C$ of length $2k + 1 \ge 3$, the $(2k + 1) \times (2k + 1)$ incidence submatrix of $C$ has determinant $\pm 2 \notin \{-1, 0, 1\}$ (expanding along the first row gives $1 + (-1)^{2k} = 2$), so $M_G$ is not totally unimodular.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Totally unimodular systems have integer solutions](../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
-- [A signing criterion for total unimodularity](../../../GraphTheory/matchings-and-flows/flows-on-arc-networks/is-totally-unimodular-of-signing.md)
-
 ## Informally uses
 
 - [Ghouila–Houri equicoloring criterion for total unimodularity](ghouila-houri-total-unimodularity-criterion.md)
