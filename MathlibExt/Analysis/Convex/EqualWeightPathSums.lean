@@ -34,10 +34,9 @@ namespace MathlibExt.PathSampling
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **Mean of equal-weight samples moving successively along one path.**
-For $n$ samples of a real-parameter map $p$, start sample $j$ at parameter zero and move it
-through the unit interval as $ns$ goes from $j$ to $j+1$, keeping it at one afterwards
-($j=0,\ldots,n-1$). Average their values. At most one parameter is strictly between the
-endpoints. With zero samples the formula gives zero.
+For $p:\mathbb R\to E$, $n\in\mathbb N$ and real $s$, the value is
+$\frac1n\sum_{j=0}^{n-1}p(\min(1,\max(0,ns-j)))$. Sample $j$ sits at parameter $0$ until $ns=j$, at
+$ns-j$ while $j\le ns\le j+1$, and at $1$ afterwards. For $n=0$ the value is $0$.
 
 Source: defined here. -/
 @[expose] def sweptMean (p : ℝ → E) (n : ℕ) (s : ℝ) : E :=
@@ -111,8 +110,8 @@ Choose a positive sample count $n_i$ on each path. Let $C_{ij}$ bound the absolu
 coordinate of $p_i(t)-p_i(0)-t d_i$ throughout the unit interval, and put
 $m_j=\sum_i C_{ij}/n_i$. For every target coordinate vector $v$ satisfying
 $m_j\le v_j\le 1-m_j$ for all $j$, there are parameters $s_i\in[0,1]$ whose swept means sum
-to $\sum_i p_i(0)+A v$. Thus each path supplies exactly $n_i$ equally weighted samples,
-at most one of them away from its endpoints. No differentiability or injectivity is required.
+to $\sum_i p_i(0)+A v$. Thus each path supplies exactly $n_i$ equally weighted samples.
+No differentiability or injectivity is required.
 
 Source: proved here. -/
 theorem realize_interior {ι : Type*} [Fintype ι] (p : ι → ℝ → E)
