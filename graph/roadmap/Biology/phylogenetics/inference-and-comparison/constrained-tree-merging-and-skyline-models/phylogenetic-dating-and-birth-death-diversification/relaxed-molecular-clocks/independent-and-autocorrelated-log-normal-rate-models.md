@@ -22,23 +22,23 @@ where $\Delta t_{uv} = t_u - t_v$, and the rate for a branch is "the rate at the
 
 **The source's version.**
 
-Rannala and Yang, Systematic Biology 56 (2007), Abstract: "The prior for lineage-specific substitution rates is specified using either a model with autocorrelated rates among adjacent lineages (based on a geometric Brownian motion model of rate drift) or a model with independent rates among lineages specified by a log-normal probability distribution."
+Rannala and Yang, Systematic Biology 56 (2007), Abstract: the prior on lineage-specific substitution rates comes from one of two models, one in which rates are autocorrelated between adjacent lineages (rate drift following a geometric Brownian motion model) and one in which lineages have independent rates drawn from a log-normal probability distribution.
 
-Rannala and Yang, Systematic Biology 56 (2007), Theory, "The Bayesian Framework": "The logarithm of the rate drifts according to a Brownian motion process and the rate evolves according to a geometric Brownian motion process. Thus, given the rate … in the ancestor, the rate $r$ time $t$ later has a lognormal distribution. Kishino et al. (2001) force the expectation of the rate $r$ to equal the ancestral rate …, that is …, by applying a bias-correction term" (formulas elided; stated below): the ancestral rate $r_A$ and $E(r \mid r_A) = r_A$.
+Rannala and Yang, Systematic Biology 56 (2007), Theory, "The Bayesian Framework": the log rate drifts as a Brownian motion, so that the rate follows a geometric Brownian motion; hence, given the ancestral rate $r_A$, the rate $r$ a time $t$ later is lognormally distributed, and Kishino et al. (2001) apply a bias-correction term so that the expected rate equals the ancestral one, $E(r \mid r_A) = r_A$.
 
-Rannala and Yang, Systematic Biology 56 (2007), Theory, after Equation (2): "Similarly, let …, …, and then …" (formulas elided; stated below): $y = \log(r)$, $y_A = \log(r_A)$ and $y \mid y_A \sim N(y_A - t\sigma^2/2,\ t\sigma^2)$.
+Rannala and Yang, Systematic Biology 56 (2007), Theory, after Equation (2): in the same way, with $y = \log(r)$ and $y_A = \log(r_A)$, one has $y \mid y_A \sim N(y_A - t\sigma^2/2,\ t\sigma^2)$.
 
-Rannala and Yang, Systematic Biology 56 (2007), Theory, before Equation (3): "We refer to the rate at the midpoint of a branch as the rate for the branch; this is used to approximate the average rate for the whole branch."
+Rannala and Yang, Systematic Biology 56 (2007), Theory, before Equation (3): the rate of a branch is taken to be the rate at its midpoint, which serves as an approximation of the branch's average rate over its whole length.
 
-Rannala and Yang, Systematic Biology 56 (2007), Theory, after Equation (7): "For the root, the rates of its two daughter branches, given the rate at the root ($\mu$), have independent lognormal distributions." and "Because the autocorrelation model assumes that the geometric Brownian motion process is homogeneous, $\mu$ is also the mean rate across the tree."
+Rannala and Yang, Systematic Biology 56 (2007), Theory, after Equation (7): at the root, given the root rate ($\mu$), the rates of the two daughter branches are independent and lognormally distributed; and since the autocorrelation model takes the geometric Brownian motion process to be homogeneous, $\mu$ is the mean rate over the tree as well.
 
-Rannala and Yang, Systematic Biology 56 (2007), Theory, before and after Equation (9): "The average rate over the $i$th branch is given by the log-normal density" and "Parameter $\mu$ is the mean of the rate for all lineages and … is the variance of the log rate" (symbol elided: $\sigma^2$).
+Rannala and Yang, Systematic Biology 56 (2007), Theory, before and after Equation (9): the log-normal density gives the $i$th branch's average rate, the parameter $\mu$ is the mean rate over all lineages, and $\sigma^2$ is the log rate's variance.
 
-Rannala and Yang, Systematic Biology 56 (2007), Theory, after Equation (9): "However, parameter … does not have the same interpretation; under the autocorrelated rates model, the variance of the rate for a descendant branch given the rate for an ancestral branch depends on the elapsed time $t$, but under the independent rates model, the variance depends on … only" (symbol elided: $\sigma^2$).
+Rannala and Yang, Systematic Biology 56 (2007), Theory, after Equation (9): the parameter $\sigma^2$, however, is to be read differently in the two models: in the autocorrelated rates model, a descendant branch's rate, given an ancestral branch's rate, has a variance that changes with the time $t$ that has elapsed, whereas in the independent rates model only $\sigma^2$ determines that variance.
 
-Rannala and Yang, Systematic Biology 56 (2007), "Bayesian Inference with Infinite Number of Sites": "In the limit as the number of sites tends to infinity, the likelihood becomes a point mass with density concentrated at the true values of the branch lengths."
+Rannala and Yang, Systematic Biology 56 (2007), "Bayesian Inference with Infinite Number of Sites": in the limit of infinitely many sites, the likelihood turns into a point mass, with its density at the true branch lengths.
 
-dos Reis et al., Systematic Biology (2018), Methods, "Effect of Genome-Scale Data": "In divergence time estimation, which is an unconventional estimation problem, the nonidentifiability of times and rates means that the uncertainty in the posterior of times does not converge to zero as the amount of molecular data (the sample size) approaches infinity, but rather converge to a limiting value imposed by the uncertainties in the fossil calibrations (Yang and Rannala 2006; Rannala and Yang 2007)."
+dos Reis et al., Systematic Biology (2018), Methods, "Effect of Genome-Scale Data": divergence time estimation is an estimation problem of an unusual kind, in which times and rates cannot be identified separately, so that, as the quantity of molecular data, that is the sample size, grows without bound, the posterior uncertainty about times does not shrink to zero but tends to a limit that the uncertainties of the fossil calibrations impose (Yang and Rannala 2006; Rannala and Yang 2007).
 
 ## Sources
 

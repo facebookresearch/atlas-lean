@@ -423,10 +423,6 @@ lemma torus_normalized_event_comparison (L : ℕ) [Fact (2 < L)]
       (mul_pos (mul_pos (pow_pos (div_pos hp hden) _) (pow_pos hq _)) hq)
       (torusDualWeight_pos L (FK.openSub (onsTorusGraph L) ω) hps0 hps1 hq)
   · intro ω
-    exact mul_pos
-      (torusPrimalWeight_pos L (FK.openSub (onsTorusGraph L) ω) hp hp1 hq)
-      (pow_pos hq _)
-  · intro ω
     have hs := torus_weight_q_sandwich L hclass
       (FK.openSub (onsTorusGraph L) ω) (FK.openSub_le (onsTorusGraph L) ω)
       hp hp1 hq1

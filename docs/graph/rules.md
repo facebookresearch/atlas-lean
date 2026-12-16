@@ -48,8 +48,11 @@ special rows: held declarations, duplicates and Mathlib-credited pages.
   the main result into the Remarks to fit a link: leave the page planned, or
   unlink it. The source's claims beyond the statement go under `## Remarks`,
   in a paragraph that opens "The source's claims beyond the statement above.":
-  verbatim quotes, each credited with a locator, followed by a note such as
-  "The source is an unrefereed preprint." when no settling source backs it.
+  paraphrases in your own words, each credited with a locator, followed by a
+  note such as "The source is an unrefereed preprint." when no settling source
+  backs it. Copy no text verbatim unless the source is in the public domain or
+  under a permissive license
+  ([atlas-quoting-sources](../../.agents/skills/atlas-quoting-sources/SKILL.md)).
   Where another page states a claim, link that page instead. Anything else, a
   derivation or a counterexample, goes in the issue or PR description. A
   docstring that the sync turns into a page follows the same rule, and a Lean

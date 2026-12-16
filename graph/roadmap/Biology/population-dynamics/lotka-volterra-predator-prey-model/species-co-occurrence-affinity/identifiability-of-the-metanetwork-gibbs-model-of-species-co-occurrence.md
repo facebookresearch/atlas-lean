@@ -8,11 +8,7 @@ $$
 
 with species effects $a_i$, location effects $a_l$, a co-presence strength $\beta_l^{\mathrm{p}}$ and a co-absence strength $\beta_l^{\mathrm{a}}$ for interacting pairs. Locations are independent, so the global law is $\mathbb{P}_\psi = \prod_l \mathbb{P}_{\psi_l}$, with $\psi = (\{a_i\}_i, \{a_l, \beta_l^{\mathrm{p}}, \beta_l^{\mathrm{a}}\}_l)$. Write $\deg(i)$ for the degree of species $i$ in $G^\star$. (In the full model the effects $a_i$ also depend on environmental covariates, which separates abiotic from biotic effects on species distributions.)
 
-**Proposition (identifiable combinations).** $\mathbb{P}_\psi$ determines uniquely, for every species $i$ and location $l$,
-
-$$
-\beta_l^{\mathrm{p}} + \beta_l^{\mathrm{a}} \qquad\text{and}\qquad a_i + a_l + \beta_l^{\mathrm{p}}\deg(i) \quad\big(\text{equivalently } a_i + a_l - \beta_l^{\mathrm{a}}\deg(i)\big).
-$$
+**Proposition (identifiable combinations).** $\mathbb{P}_\psi$ determines uniquely, for every species $i$ and location $l$, $a_i + a_l + \beta_l^{\mathrm{p}}\deg(i)$ (equivalently $a_i + a_l - \beta_l^{\mathrm{a}}\deg(i)$), and, if $G^\star$ has at least one edge, $\beta_l^{\mathrm{p}} + \beta_l^{\mathrm{a}}$.
 
 If moreover two species have different degrees in $G^\star$, then $\mathbb{P}_\psi$ also determines the differences $\beta_l^{\mathrm{a}} - \beta_{l'}^{\mathrm{a}}$ (equivalently $\beta_l^{\mathrm{p}} - \beta_{l'}^{\mathrm{p}}$) and $a_l - a_{l'}$ for all locations $l, l'$.
 
