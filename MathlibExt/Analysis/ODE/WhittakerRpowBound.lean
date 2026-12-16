@@ -173,7 +173,7 @@ private lemma cross_decomp (v c w : ℂ) :
       = c.re * (v.re * v.re + v.im * v.im) + (v.re * w.re + v.im * w.im) := by
   simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im]; ring
 
-private lemma rate_bound (p q g S m lre Li cp cm : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (hg0 : 0 ≤ g) (hS
+private lemma rate_bound (p q g S m lre Li cp cm : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (hS
   : 0 ≤ S)
     (hSm : S ≤ m) (hLi : 0 ≤ Li) (hg : 2 * g ≤ Li * (p + q)) (hcp : cp ≤ p * (S * g)) (hcm : cm ≤
       q * (S * g)) :
@@ -183,7 +183,6 @@ private lemma rate_bound (p q g S m lre Li cp cm : ℝ) (hp : 0 ≤ p) (hq : 0 �
   have hl2 : -lre ≤ |lre| := neg_le_abs lre
   have hpq : 0 ≤ p * p := mul_nonneg hp hp
   have hqq : 0 ≤ q * q := mul_nonneg hq hq
-  have hSg : 0 ≤ S * g := mul_nonneg hS hg0
   have h1 : cp + cm ≤ S * g * (p + q) := by nlinarith
   have h2 : 2 * (S * g * (p + q)) ≤ S * (Li * (p + q)) * (p + q) := by
     have := mul_le_mul_of_nonneg_left hg (mul_nonneg hS (add_nonneg hp hq))
@@ -270,7 +269,7 @@ private lemma Efun_hasDerivAt_le (hl : l ≠ 0) (m₀ : ℝ) (hm₀ : ‖ν ^ 2 
   have hg := two_norm_Gf_le l f hl t
   have hmain := rate_bound ‖vp l f t‖ ‖vm l f t‖ ‖Gf f t‖ ‖sfun ν l k t‖ (mfun k m₀ t) l.re ‖l‖⁻¹
     ((vp l f t).re * w.re + (vp l f t).im * w.im) ((vm l f t).re * w.re + (vm l f t).im * w.im)
-    (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) hS0 hS hLi hg (by rw [← hwn]; exact hcp) (by
+    (norm_nonneg _) (norm_nonneg _) hS0 hS hLi hg (by rw [← hwn]; exact hcp) (by
       rw [← hwn]; exact hcm)
   have hnp : (vp l f t).re * (vp l f t).re + (vp l f t).im * (vp l f t).im = ‖vp l f t‖ * ‖vp l f
     t‖ := by
@@ -307,12 +306,11 @@ private lemma Phi_hasDerivAt (m₀ : ℝ) (t : ℝ) : HasDerivAt (Phi l k m₀) 
 private lemma Phi_zero (m₀ : ℝ) : Phi l k m₀ 0 = 0 := by
   unfold Phi; rw [eA_zero]; ring
 
-private lemma Phi_le (m₀ : ℝ) {t : ℝ} (ht : 0 ≤ t) :
+private lemma Phi_le (m₀ : ℝ) {t : ℝ} :
     Phi l k m₀ t ≤ (2 * |l.re| + 2 * ‖l‖⁻¹ * m₀) * t + 2 * ‖l‖⁻¹ * (2 * π * |k| + 4 * π ^ 2 / 2)
       := by
   unfold Phi
   have hA0 : 0 ≤ eA t := (eA_pos t).le
-  have hA1 : eA t ≤ 1 := eA_le_one ht
   have hLi : 0 ≤ ‖l‖⁻¹ := inv_nonneg.mpr (norm_nonneg _)
   have hk0 : 0 ≤ 2 * π * |k| := by positivity
   have hpi : 0 ≤ 4 * π ^ 2 / 2 := by positivity
@@ -390,7 +388,7 @@ private theorem engine (hl : l ≠ 0) (m₀ : ℝ) (hm₀ : ‖ν ^ 2 - l ^ 2‖
       pow_le_pow_left₀ (by positivity) hgl 2
     have hLi2 : 0 ≤ ‖l‖⁻¹ * ‖l‖⁻¹ := mul_nonneg hLi hLi
     nlinarith [mul_le_mul_of_nonneg_left hsum hLi2]
-  have hPhi := Phi_le l k m₀ ht
+  have hPhi := Phi_le l k m₀ (t := t)
   have hexp : Real.exp (Phi l k m₀ t) ≤ Real.exp K * y ^ (-ρ) := by
     rw [Real.rpow_def_of_pos hy, ← Real.exp_add]
     apply Real.exp_le_exp.mpr
