@@ -14,3 +14,4 @@ Projective points can carry multiplicities that specify orders of vanishing.
 - [A universal Gröbner basis for the rational points of projective space](fermat-binomials-for-projective-rational-points.md)
 - [Symbolic powers of plane star configurations](symbolic-powers-of-plane-star-configurations/README.md)
 - [Symbolic cube of the dual Hesse point ideal](symbolic-cube-of-the-dual-hesse-point-ideal/README.md)
+- [Vanishing ideals of Cartesian multiset grids](vanishing-ideals-of-cartesian-multiset-grids/README.md)
