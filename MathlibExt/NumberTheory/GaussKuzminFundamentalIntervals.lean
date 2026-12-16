@@ -31,9 +31,11 @@ namespace MetaMathlibExt
 
 open MeasureTheory Filter Topology Real
 
-namespace cfCylinder_reverse_append_cons_ae_eq
+namespace ContinuedFractionDigits
 
-private theorem s_eq_of_fract (w : ℝ) :
+/-- The continued fraction sequence of `w` is unchanged by taking the fractional part:
+`(GenContFract.of w).s = (GenContFract.of (Int.fract w)).s`. -/
+theorem s_eq_of_fract (w : ℝ) :
     (GenContFract.of w).s = (GenContFract.of (Int.fract w)).s := by
   by_cases h : Int.fract w = 0
   · obtain ⟨a, rfl⟩ : ∃ a : ℤ, w = a := ⟨⌊w⌋, by
@@ -57,14 +59,17 @@ private theorem s_eq_of_fract (w : ℝ) :
       rw [GenContFract.of_s_succ, GenContFract.of_s_succ]
       simp only [Int.fract_fract]
 
-private theorem partDens_eq_of_fract (w : ℝ) (i : ℕ) :
+/-- The partial denominators of the continued fraction of `w` are unchanged by taking the
+fractional part of `w`. -/
+theorem partDens_eq_of_fract (w : ℝ) (i : ℕ) :
     (GenContFract.of w).partDens.get? i = (GenContFract.of (Int.fract w)).partDens.get? i := by
   change (Stream'.Seq.map GenContFract.Pair.b (GenContFract.of w).s).get? i =
     (Stream'.Seq.map GenContFract.Pair.b (GenContFract.of (Int.fract w)).s).get? i
   rw [Stream'.Seq.map_get?, Stream'.Seq.map_get?, s_eq_of_fract]
 
-/-- Shifting past the first partial denominator. -/
-private theorem partDens_succ (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) (i : ℕ) :
+/-- For `0 < x < 1`, the partial denominator of index `i + 1` of the continued fraction of `x` is
+the partial denominator of index `i` of the continued fraction of `x⁻¹`. -/
+theorem partDens_succ (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) (i : ℕ) :
     (GenContFract.of x).partDens.get? (i + 1) =
       (GenContFract.of x⁻¹).partDens.get? i := by
   have hfr : Int.fract x = x := Int.fract_eq_self.mpr ⟨hx0.le, hx1⟩
@@ -74,7 +79,9 @@ private theorem partDens_succ (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) (i : ℕ) :
   rw [hfr] at h1
   exact h1
 
-private theorem partDens_zero (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) :
+/-- For `0 < x < 1`, the first partial denominator of the continued fraction of `x` is
+`⌊x⁻¹⌋`. -/
+theorem partDens_zero (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) :
     (GenContFract.of x).partDens.get? 0 = some ((⌊x⁻¹⌋ : ℤ) : ℝ) := by
   have hfr : Int.fract x = x := Int.fract_eq_self.mpr ⟨hx0.le, hx1⟩
   have hs : (GenContFract.of x).s.get? 0 = some ⟨1, ((⌊x⁻¹⌋ : ℤ) : ℝ)⟩ := by
@@ -85,19 +92,33 @@ private theorem partDens_zero (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) :
   rw [Stream'.Seq.map_get?, hs]
   rfl
 
-/-- Entry formulas for prepending a digit. -/
-private theorem cm_cons_00 (t : ℕ) (a : List ℕ) :
+/-- Entry `(0, 0)` of the convergent matrix of `t :: a` is entry `(1, 0)` of that of `a`. -/
+theorem cm_cons_00 (t : ℕ) (a : List ℕ) :
     convergentMatrix (t :: a) 0 0 = convergentMatrix a 1 0 := by
   rw [convergentMatrix_cons]; simp [Matrix.mul_apply, Fin.sum_univ_two]
-private theorem cm_cons_01 (t : ℕ) (a : List ℕ) :
+
+/-- Entry `(0, 1)` of the convergent matrix of `t :: a` is entry `(1, 1)` of that of `a`. -/
+theorem cm_cons_01 (t : ℕ) (a : List ℕ) :
     convergentMatrix (t :: a) 0 1 = convergentMatrix a 1 1 := by
   rw [convergentMatrix_cons]; simp [Matrix.mul_apply, Fin.sum_univ_two]
-private theorem cm_cons_10 (t : ℕ) (a : List ℕ) :
+
+/-- Entry `(1, 0)` of the convergent matrix of `t :: a` is entry `(0, 0)` of that of `a` plus `t`
+times its entry `(1, 0)`. -/
+theorem cm_cons_10 (t : ℕ) (a : List ℕ) :
     convergentMatrix (t :: a) 1 0 = convergentMatrix a 0 0 + t * convergentMatrix a 1 0 := by
   rw [convergentMatrix_cons]; simp [Matrix.mul_apply, Fin.sum_univ_two]
-private theorem cm_cons_11 (t : ℕ) (a : List ℕ) :
+
+/-- Entry `(1, 1)` of the convergent matrix of `t :: a` is entry `(0, 1)` of that of `a` plus `t`
+times its entry `(1, 1)`. -/
+theorem cm_cons_11 (t : ℕ) (a : List ℕ) :
     convergentMatrix (t :: a) 1 1 = convergentMatrix a 0 1 + t * convergentMatrix a 1 1 := by
   rw [convergentMatrix_cons]; simp [Matrix.mul_apply, Fin.sum_univ_two]
+
+end ContinuedFractionDigits
+
+open ContinuedFractionDigits
+
+namespace cfCylinder_reverse_append_cons_ae_eq
 
 /-- The left endpoint associated with a string. -/
 private noncomputable def endA (a : List ℕ) : ℝ :=
