@@ -16,32 +16,82 @@ public import Mathlib.MeasureTheory.Measure.Hausdorff
 /-!
 # The Fourier extension operator of a compact smooth hypersurface
 
-For a compact smooth hypersurface `S = Set.range ι` of `ℝ^d` (`d ≥ 2`) carrying a finite smooth
-surface measure `σ`, the Fourier extension operator sends a `σ`-integrable function `g` to the
-function on `ℝ^d` whose value at `x` is the integral of `g(ξ) e^{2πi⟪x, ξ⟫}` against `σ`, the
-inverse Fourier transform of the measure `g σ` (`fourierExtension`). It is the adjoint of the
-operator that restricts the Fourier transform of a function on `ℝ^d` to `S`, so bounds for it
-from `L^q(σ)` to `L^p(ℝ^d)` are the dual form of Fourier restriction estimates.
+For a measure `σ` on `ℝ^d`, the Fourier extension of a function `g : ℝ^d → ℂ` is the function on
+`ℝ^d` whose value at `x` is the integral of `g(ξ) e^{2πi⟪x, ξ⟫}` against `σ`, the inverse Fourier
+transform of the measure `g σ` (`MathlibExt.Analysis.Fourier.fourierExtensionOfMeasure`). For the
+finite smooth surface measure `σ` of a compact smooth hypersurface `S = Set.range ι` of `ℝ^d`
+(`d ≥ 2`), it is the Fourier extension operator of `S` on `σ`-integrable functions
+(`fourierExtension`). That operator is the adjoint of the operator that restricts the Fourier
+transform of a function on `ℝ^d` to `S`, so bounds for it from `L^q(σ)` to `L^p(ℝ^d)` are the dual
+form of Fourier restriction estimates.
 
 ## Main definitions
 
-* `fourierExtension`: the Fourier extension operator, given by its defining integral, with its
-  specification.
+* `MathlibExt.Analysis.Fourier.fourierExtensionOfMeasure`: the Fourier extension of a function
+  against any measure on `ℝ^d`.
+* `fourierExtension`: the Fourier extension operator of a compact smooth hypersurface, given by
+  the general one, with its specification.
+
+## Main results
+
+* `MathlibExt.Analysis.Fourier.fourierExtensionOfMeasure_apply`: its defining formula.
+* `MathlibExt.Analysis.Fourier.fourierExtensionOfMeasure_eq_fourierIntegral`: it is Mathlib's
+  `VectorFourier.fourierIntegral` with the character `Real.fourierChar` and the bilinear form
+  `-innerₗ`, the convention of the inverse Fourier transform `𝓕⁻`.
 
 ## References
 
-* T. Tao, *Some recent progress on the Restriction conjecture*, arXiv:math/0303136v1 (2003), §3,
-  p. 4, the formula after (5), where the operator is written `(F dσ)∨` for a smooth `F` on a
-  compact piece of the sphere, the paraboloid or the cone with its canonical measure; here the
-  hypersurface is any compact smoothly embedded one.
-* E. M. Stein, *Harmonic Analysis: Real-Variable Methods, Orthogonality, and Oscillatory
-  Integrals* (1993), Ch. IX, §2, which the page cites (not read; unverified).
+* [T. Tao, *Some recent progress on the Restriction conjecture* (§3, p. 4, the formula after
+  (5))][tao2003restriction], where the operator is written `(F dσ)∨` for a smooth `F` on a
+  compact subset with nonempty interior of the sphere, the paraboloid or the cone, with its
+  canonical measure.
 -/
 
 @[expose] public section
 
 open MeasureTheory
 open scoped ENNReal ContDiff Manifold
+
+namespace MathlibExt.Analysis.Fourier
+
+/-- **Fourier extension of a function against a measure.** Let $d$ be a natural number, let
+$\sigma$ be a measure on the Euclidean space $\mathbb R^d$, and let $g$ be a function from
+$\mathbb R^d$ to the complex numbers. The Fourier extension of $g$ against $\sigma$ is the
+function $E_\sigma g$ on $\mathbb R^d$ given by
+$E_\sigma g(x) = \int g(\xi)\, e^{2\pi i \langle x, \xi \rangle}\, d\sigma(\xi)$ for every
+$x \in \mathbb R^d$, where $\langle x, \xi \rangle$ is the Euclidean inner product: the inverse
+Fourier transform of the measure $g\,\sigma$. The integral is read as $0$ when its integrand is not
+integrable with respect to $\sigma$.
+
+Source: [T. Tao, *Some recent progress on the Restriction conjecture* (§3, p. 4, the formula
+after (5))][tao2003restriction], where it is written $(F\,d\sigma)^\vee$ for a smooth function $F$
+on a compact subset with nonempty interior of the sphere, the paraboloid or the cone, with its
+canonical measure; here the measure and the function are arbitrary. -/
+noncomputable def fourierExtensionOfMeasure {d : ℕ} (σ : Measure (EuclideanSpace ℝ (Fin d)))
+    (g : EuclideanSpace ℝ (Fin d) → ℂ) (x : EuclideanSpace ℝ (Fin d)) : ℂ :=
+  ∫ ξ, g ξ * Complex.exp (↑(2 * Real.pi * inner ℝ x ξ) * Complex.I) ∂σ
+
+-- The defining formula of the Fourier extension against a measure.
+theorem fourierExtensionOfMeasure_apply {d : ℕ} (σ : Measure (EuclideanSpace ℝ (Fin d)))
+    (g : EuclideanSpace ℝ (Fin d) → ℂ) (x : EuclideanSpace ℝ (Fin d)) :
+    fourierExtensionOfMeasure σ g x =
+      ∫ ξ, g ξ * Complex.exp (↑(2 * Real.pi * inner ℝ x ξ) * Complex.I) ∂σ :=
+  rfl
+
+-- The Fourier extension against a measure is Mathlib's vector Fourier integral with the character
+-- `t ↦ e^{2πit}` and the bilinear form `-⟪·, ·⟫`, the convention of the inverse transform `𝓕⁻`.
+theorem fourierExtensionOfMeasure_eq_fourierIntegral {d : ℕ}
+    (σ : Measure (EuclideanSpace ℝ (Fin d))) (g : EuclideanSpace ℝ (Fin d) → ℂ)
+    (x : EuclideanSpace ℝ (Fin d)) :
+    fourierExtensionOfMeasure σ g x =
+      VectorFourier.fourierIntegral Real.fourierChar σ
+        (-innerₗ (EuclideanSpace ℝ (Fin d))) g x := by
+  simp only [fourierExtensionOfMeasure, VectorFourier.fourierIntegral, LinearMap.neg_apply,
+    neg_neg, innerₗ_apply_apply, Circle.smul_def, Real.fourierChar_apply, smul_eq_mul]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)
+  simp only [real_inner_comm x ξ, mul_comm]
+
+end MathlibExt.Analysis.Fourier
 
 namespace MathlibExt.Analysis.FourierExtensionWanted
 
@@ -81,7 +131,7 @@ public noncomputable def fourierExtension {d : ℕ} (_hd : 2 ≤ d)
       ∀ (g : { g : EuclideanSpace ℝ (Fin d) → ℂ // Integrable g σ })
         (x : EuclideanSpace ℝ (Fin d)),
         E g x = ∫ ξ, g.1 ξ * Complex.exp (↑(2 * Real.pi * inner ℝ x ξ) * Complex.I) ∂σ } :=
-  ⟨fun g x => ∫ ξ, g.1 ξ * Complex.exp (↑(2 * Real.pi * inner ℝ x ξ) * Complex.I) ∂σ,
+  ⟨fun g => MathlibExt.Analysis.Fourier.fourierExtensionOfMeasure σ g.1,
     fun _ _ => by
       -- The statement keeps these instance binders, though the formula itself needs neither.
       have _ : IsManifold I ∞ M := inferInstance

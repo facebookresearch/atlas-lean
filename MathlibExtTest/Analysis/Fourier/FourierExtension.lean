@@ -20,12 +20,18 @@ measure `σ` on it, as in the hypotheses of `fourierExtension`:
 * at the origin it is the integral of `g` against `σ`;
 * its norm is at most the integral of `‖g‖` against `σ`, since the exponential factor has
   modulus `1`;
-* it sends the zero function to zero.
+* it sends the zero function to zero;
+* it is the Fourier extension of `g` against `σ`.
+
+For the Fourier extension against an arbitrary measure on `ℝ^d`:
+
+* against the Dirac measure at `ξ₀` it is `g(ξ₀) e^{2πi⟪x, ξ₀⟫}`;
+* against Lebesgue measure it is Mathlib's inverse Fourier transform `𝓕⁻`.
 -/
 
 open MeasureTheory
-open scoped ENNReal ContDiff Manifold
-open MathlibExt.Analysis.FourierExtensionWanted
+open scoped ENNReal ContDiff Manifold FourierTransform
+open MathlibExt.Analysis.FourierExtensionWanted MathlibExt.Analysis.Fourier
 
 namespace MathlibExtTest.Analysis.Fourier.FourierExtension
 
@@ -68,5 +74,23 @@ example (x : EuclideanSpace ℝ (Fin d)) :
     (fourierExtension hd I ι hι hS β hβ0 hβs hβc σ hσ).1 ⟨0, integrable_zero _ _ _⟩ x = 0 := by
   rw [(fourierExtension hd I ι hι hS β hβ0 hβs hβc σ hσ).2]
   simp
+
+-- The operator is the Fourier extension of `g` against `σ`.
+example (g : { g : EuclideanSpace ℝ (Fin d) → ℂ // Integrable g σ })
+    (x : EuclideanSpace ℝ (Fin d)) :
+    (fourierExtension hd I ι hι hS β hβ0 hβs hβc σ hσ).1 g x =
+      fourierExtensionOfMeasure σ g.1 x := by
+  rw [(fourierExtension hd I ι hι hS β hβ0 hβs hβc σ hσ).2, fourierExtensionOfMeasure_apply]
+
+-- Against the Dirac measure at `ξ₀`, the Fourier extension is `g(ξ₀) e^{2πi⟪x, ξ₀⟫}`.
+example (g : EuclideanSpace ℝ (Fin d) → ℂ) (ξ₀ x : EuclideanSpace ℝ (Fin d)) :
+    fourierExtensionOfMeasure (Measure.dirac ξ₀) g x =
+      g ξ₀ * Complex.exp (↑(2 * Real.pi * inner ℝ x ξ₀) * Complex.I) := by
+  rw [fourierExtensionOfMeasure_apply, integral_dirac]
+
+-- Against Lebesgue measure, the Fourier extension is Mathlib's inverse Fourier transform.
+example (g : EuclideanSpace ℝ (Fin d) → ℂ) (x : EuclideanSpace ℝ (Fin d)) :
+    fourierExtensionOfMeasure volume g x = 𝓕⁻ g x :=
+  fourierExtensionOfMeasure_eq_fourierIntegral volume g x
 
 end MathlibExtTest.Analysis.Fourier.FourierExtension
