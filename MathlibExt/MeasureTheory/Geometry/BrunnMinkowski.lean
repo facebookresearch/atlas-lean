@@ -29,11 +29,6 @@ open scoped Pointwise ENNReal
 
 namespace MathlibExt.MeasureTheory.Geometry.BrunnMinkowskiWanted
 
-/-- Minkowski sum of compact sets is compact. -/
-private theorem bm_isCompact_add {d : ℕ} {A B : Set (EuclideanSpace ℝ (Fin d))}
-    (hA : IsCompact A) (hB : IsCompact B) : IsCompact (A + B) :=
-  hA.add hB
-
 /-- Translating `B` by a point of `A` stays inside the Minkowski sum. -/
 private theorem bm_volume_le_volume_add {n : ℕ}
     [MeasurableSpace (EuclideanSpace ℝ (Fin n))]
@@ -166,7 +161,7 @@ private theorem bm_ofReal_pow_add_le_volume_add {n : ℕ}
   have hLm : MeasurableSet (t⁻¹ • B) :=
     (IsCompact.smul _ hB).measurableSet
   have hMm : MeasurableSet ((A + B)) :=
-    (bm_isCompact_add hA hB).measurableSet
+    (hA.add hB).measurableSet
   have hmem : ∀ x ∈ (1 - t)⁻¹ • A, ∀ y ∈ t⁻¹ • B,
       (1 - t) • x + t • y ∈ (A + B) := by
     intro x hx y hy

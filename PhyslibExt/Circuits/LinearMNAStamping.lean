@@ -266,7 +266,7 @@ private theorem deriv_pi_apply {ι : Type*} [Fintype ι] {f : ℝ → ι → ℝ
   have hderiv : deriv f t = fderiv ℝ f t 1 := rfl
   rw [hD.deriv, hderiv, ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply]
 
-private theorem mulVec_deriv_apply {κ : Type*} [Fintype κ] {n : ℕ}
+private theorem mulVec_deriv_apply {κ : Type*} {n : ℕ}
     (A : Matrix κ (Fin n) ℝ)
     {v : ℝ → Fin n → ℝ} {t : ℝ} (hv : DifferentiableAt ℝ v t) (i : κ) :
     (A *ᵥ deriv v t) i = deriv (fun s => (A *ᵥ v s) i) t := by
