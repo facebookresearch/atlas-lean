@@ -91,7 +91,7 @@ private lemma shifted_sv {n : ℕ} (A : Mat (n + 1)) (z : ℂ) (k : ℕ) :
 
 /-- **Shifted determinant bound for a unit-vector residual.** Let $A$ be a square complex
 matrix of positive size $N$, let $z\in\mathbb C$, and let $v$ be a Euclidean unit vector.
-Writing $s_1(A)\ge\cdots\ge s_N(A)$, one has
+Writing $s_1(A)\ge\cdots\ge s_N(A)$ for the singular values of $A$, one has
 $|\det(zI-A)|\le\|(zI-A)v\|_2\prod_{j=1}^{N-1}(|z|+s_j(A))$. The product is empty for
 $N=1$. Neither invertibility nor a nonzero shift is required.
 
@@ -121,9 +121,9 @@ public theorem norm_det_shift_le_residual_prod {n : ℕ}
 
 /-- **Rank-one attainment of eigenvalue backward error.** Let $A$ be a complex square matrix
 of positive size and fix a shift $z$. The least residual $\|(zI-A)v\|_2$ over unit vectors
-and the least operator norm of any perturbation $D$ making $z$ an eigenvalue of $A+D$ both
+and the least operator 2-norm of any perturbation $D$ making $z$ an eigenvalue of $A+D$ both
 equal the smallest singular value of $zI-A$. A perturbation of rank at most one attains the
-minimum; it is zero if $z$ is already an eigenvalue. -/
+minimum. -/
 public theorem isLeast_eigenvalue_perturbation_rank_one {n : ℕ}
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) (z : ℂ) :
     let δ := (z • 1 - A).toEuclideanLin.singularValues n
