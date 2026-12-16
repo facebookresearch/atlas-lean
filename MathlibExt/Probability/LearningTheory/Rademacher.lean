@@ -127,8 +127,7 @@ private lemma exp_avg_le_avg_exp {ι : Type} [Fintype ι] (g : ι → ℝ) (N : 
     mul_comm (∑ i, Real.exp (g i)) N⁻¹]
   exact hJ
 
-private lemma mgf_bound {m : ℕ} {S : Finset (Fin m → ℝ)} (hS : S.Nonempty) (t : ℝ)
-    (_ht : 0 < t) :
+private lemma mgf_bound {m : ℕ} {S : Finset (Fin m → ℝ)} (hS : S.Nonempty) (t : ℝ) :
     t * ((∑ σ : Fin m → Bool,
       S.sup' hS (fun v => ∑ i, (if σ i then (1 : ℝ) else -1) * v i)) / 2 ^ m) ≤
     Real.log S.card + t ^ 2 * (S.sup' hS (fun v => Real.sqrt (∑ i, v i ^ 2))) ^ 2 / 2 := by
@@ -305,4 +304,4 @@ theorem massart_finite_class {m : ℕ} {S : Finset (Fin m → ℝ)} (hS : S.None
     omega
   have hc1 : (1 : ℝ) ≤ S.card := by exact_mod_cast hc1N
   have hL : 0 ≤ Real.log S.card := Real.log_nonneg hc1
-  exact optimize hR hL (fun t ht => mgf_bound hS t ht)
+  exact optimize hR hL (fun t _ => mgf_bound hS t)

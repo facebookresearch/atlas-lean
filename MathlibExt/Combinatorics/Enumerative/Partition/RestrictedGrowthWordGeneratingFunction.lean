@@ -295,7 +295,7 @@ private theorem rgw_coeff_X_mul {σ : Type*} {R : Type*} [Semiring R] (s : σ)
 private noncomputable def rgwCoeff (k m : ℕ) (c : Fin k →₀ ℕ) : ℕ :=
   rgwCount k ((k - m) + c.sum (fun _ x => x)) m (rgwShift k m c)
 
-private theorem rgw_count_succ_term (k m : ℕ) (_hm : m ≤ k) (c : Fin k →₀ ℕ) (n' : ℕ)
+private theorem rgw_count_succ_term (k m : ℕ) (c : Fin k →₀ ℕ) (n' : ℕ)
     (hlen : n' + 1 = (k - m) + c.sum (fun _ x => x)) (a : Fin k) :
     (if (a : ℕ) ≤ m ∧ 1 ≤ rgwShift k m c a then
       rgwCount k n' (max m ((a : ℕ) + 1))
@@ -402,7 +402,7 @@ private theorem rgw_coeff_rec (k m : ℕ) (hm : m ≤ k) (c : Fin k →₀ ℕ) 
     have e1 : rgwCoeff k m c =
         rgwCount k ((k - m) + c.sum (fun _ x => x)) m (rgwShift k m c) := rfl
     rw [e1, hn', rgw_count_succ k n' m (rgwShift k m c),
-      Finset.sum_congr rfl (fun a _ => rgw_count_succ_term k m hm c n' hn'.symm a),
+      Finset.sum_congr rfl (fun a _ => rgw_count_succ_term k m c n' hn'.symm a),
       Finset.sum_add_distrib, rgw_sum_ite_eq k m (rgwCoeff k (m + 1) c)]
     by_cases hmk : m < k
     · rw [ite_eq_left hmk, ite_eq_left hmk]
