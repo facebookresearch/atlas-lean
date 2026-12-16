@@ -100,7 +100,7 @@ signed forcing: with the left side of the second equation as written,
 the dissipative storage balance of `EarthScience.SatisfiesBiotRateSystem`
 has right-hand side `H *ᵥ p - s`. -/
 theorem biot_rate_equation {n m : Type*} [Fintype n] [Fintype m]
-    [DecidableEq n] [DecidableEq m]
+    [DecidableEq n]
     (K : Matrix n n ℝ) (Kinv : Matrix n n ℝ)
     (hK : K * Kinv = 1) (hK' : Kinv * K = 1)
     (Q : Matrix n m ℝ) (C H : Matrix m m ℝ)

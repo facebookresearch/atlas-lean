@@ -91,7 +91,7 @@ theorem filter_cComponent_eq_of_reachable [Fintype V]
 
 open scoped Classical in
 /-- C-component vertex sets sharing a vertex coincide. -/
-theorem filter_cComponent_eq_of_shared [Fintype V] [DecidableEq V]
+theorem filter_cComponent_eq_of_shared [Fintype V]
     {v w x : V}
     (hxv : x ∈ Finset.univ.filter (· ∈ G.cComponent v))
     (hxw : x ∈ Finset.univ.filter (· ∈ G.cComponent w)) :
