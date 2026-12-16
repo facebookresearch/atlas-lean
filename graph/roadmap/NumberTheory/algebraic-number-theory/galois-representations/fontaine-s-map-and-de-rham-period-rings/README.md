@@ -6,7 +6,7 @@
 - [Algebra Map xi pow ne zero](algebra-map-xi-pow-ne-zero.md)
 - [Away Map Nat Cast algebra Map padic](away-map-nat-cast-algebra-map-padic.md)
 - [Away Map Nat Cast algebra Map](away-map-nat-cast-algebra-map.md)
-- [Away Map Nat Cast comp algebra Map](away-map-nat-cast-comp-algebra-map.md)
+- [Induced map between localizations commutes with localization maps](away-map-nat-cast-comp-algebra-map.md)
 - [Away Map Nat Cast comp](away-map-nat-cast-comp.md)
 - [Away Map Nat Cast id](away-map-nat-cast-id.md)
 - [Away Map Nat Cast](away-map-nat-cast.md)

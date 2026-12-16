@@ -82,7 +82,7 @@ private theorem extension_sum (m : ℕ) (hm : 0 < m) (b : List ℕ) (h : ℕ)
   simp only [card_insert_of_notMem (hnew _), Nat.add_sub_add_right, sum_const, nsmul_eq_mul]
   rw [levelRookAvailableRows_card m hm F h hinj hrows,
     show b.length + 1 - F.card = b.length - F.card + 1 by omega,
-    mFallingFactorial_succ, Nat.cast_sub hk]
+    mFallingFactorial, Finset.prod_range_succ, ← mFallingFactorial, Nat.cast_sub hk]
   ring
 
 /-- Let $m > 0$ and let $B$ have $n$ columns, each of height at most $h$.

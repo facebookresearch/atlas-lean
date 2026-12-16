@@ -1,5 +1,4 @@
-# Mem eval Power Series Range
+# Membership in the range subring of a ring homomorphism
 
-For a commutative ring `A`, a commutative `A`-algebra `P` and `β` in an ideal `I` of `P`, an
-element of the `I`-adic completion of `P` lies in `A⟦β⟧` if and only if it is the value at `β` of
-a series with coefficients in `A`.
+Let $R$ and $S$ be rings, $f \colon R \to S$ a ring homomorphism, and $y \in S$. Then $y$ belongs
+to the range subring of $f$ if and only if there exists $x \in R$ such that $f(x) = y$.

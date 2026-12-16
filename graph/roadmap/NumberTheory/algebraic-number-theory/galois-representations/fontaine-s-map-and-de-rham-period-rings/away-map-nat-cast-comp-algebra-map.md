@@ -1,4 +1,6 @@
-# Away Map Nat Cast comp algebra Map
+# Induced map between localizations commutes with localization maps
 
-`awayMapNatCast f n` extends `f`: its composite with `A → A[1/n]` is the composite of `f`
-with `B → B[1/n]`.
+Let $R$ and $P$ be commutative semirings, $M \subseteq R$ and $T \subseteq P$ submonoids, $S$ a
+localization of $R$ at $M$, and $Q$ a localization of $P$ at $T$. If $g \colon R \to P$ is a
+semiring homomorphism mapping $M$ into $T$, then the induced map $S \to Q$ composed with the
+localization map $R \to S$ equals the localization map $P \to Q$ composed with $g$.
