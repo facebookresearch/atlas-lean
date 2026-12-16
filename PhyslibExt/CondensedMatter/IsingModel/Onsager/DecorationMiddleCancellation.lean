@@ -117,7 +117,7 @@ lemma ons_decMiddleAugDir_rev
   · fin_cases side <;> rfl
 
 lemma ons_decMiddleAugRev_ne
-    (L : ℕ) [Fact (2 < L)]
+    (L : ℕ)
     (state : ons_Dart L ⊕ Fin 2) :
     ons_decMiddleAugRev L state ≠ state := by
   rcases state with d | side
@@ -142,7 +142,7 @@ lemma ons_decMiddleAugRev_ne
   exact ⟨d, heq.symm⟩
 
 lemma ons_decMiddleStateWeight_rev
-    (L : ℕ) [Fact (2 < L)]
+    (L : ℕ)
     (decWeight : ons_DecEdge L → ℂ) (t : ℂ)
     (site : ZMod L × ZMod L)
     (state : ons_Dart L ⊕ Fin 2) :
@@ -163,7 +163,7 @@ lemma ons_decMiddleStateWeight_rev
         ons_decMiddleColWeight]
 
 lemma ons_decMiddleInternalFactor_rev
-    (L : ℕ) [Fact (2 < L)]
+    (L : ℕ)
     (decWeight : ons_DecEdge L → ℂ)
     (site : ZMod L × ZMod L)
     (x y : ons_Dart L ⊕ Fin 2) :

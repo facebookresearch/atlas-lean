@@ -483,7 +483,7 @@ private lemma natCast_le_sq (k : ℕ) : (k : ℝ) ≤ (k : ℝ) ^ 2 := by
   · have : (1 : ℝ) ≤ k := Nat.one_le_cast.2 h
     nlinarith
 
-private lemma integrable_natCast_of_sq {μX : Measure ℕ} [IsFiniteMeasure μX]
+private lemma integrable_natCast_of_sq {μX : Measure ℕ}
     (hk2 : Integrable (fun k : ℕ => (k : ℝ) ^ 2) μX) : Integrable (fun k : ℕ => (k : ℝ)) μX :=
   hk2.mono' continuous_of_discreteTopology.aestronglyMeasurable
     (ae_of_all _ fun k => by rw [norm_eq_abs, Nat.abs_cast]; exact natCast_le_sq k)
@@ -497,7 +497,7 @@ private lemma trigammaIncrement_le {a : ℝ} (ha : 0 < a) (k : ℕ) :
         sum_le_sum fun j _ => inv_sq_le ha (by simp)
     _ = (a ^ 2)⁻¹ * k := by rw [sum_const, card_range, nsmul_eq_mul, mul_comm]
 
-private lemma integral_toEuclideanCLM {μX : Measure ℕ} [IsProbabilityMeasure μX]
+private lemma integral_toEuclideanCLM {μX : Measure ℕ}
     {f₁ f₂ f₃ f₄ : ℕ → ℝ} (h₁ : Integrable f₁ μX) (h₂ : Integrable f₂ μX) (h₃ : Integrable f₃ μX)
     (h₄ : Integrable f₄ μX) :
     ∫ k, Matrix.toEuclideanCLM (𝕜 := ℝ) !![f₁ k, f₂ k; f₃ k, f₄ k] ∂μX =

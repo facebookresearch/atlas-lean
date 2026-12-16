@@ -17,22 +17,21 @@ $$
 
 ## Remarks
 
-*The source.* Bubeck, Munos, Stoltz and Szepesvári state: "Lemma 3 Under Assumptions A1 and A2, if the suboptimality
-factor $\Delta_{h,i}$ of a region $P_{h,i}$ is bounded by $c \nu_1 \rho^h$ for some $c \ge 0$, then all arms in
-$P_{h,i}$ are $\max\{2c, c + 1\} \nu_1 \rho^h$-optimal, that is,
-$P_{h,i} \subset \mathcal X_{\max\{2c, c+1\} \nu_1 \rho^h}$" (Section 4.1, p. 1668). Their Assumption A1
+*The source.* Bubeck, Munos, Stoltz and Szepesvári's Lemma 3 (Section 4.1, p. 1668), under A1 and A2, concerns a region
+$P_{h,i}$ whose suboptimality factor satisfies $\Delta_{h,i} \le c \nu_1 \rho^h$ for some $c \ge 0$: each of its arms is
+then $\max\{2c, c + 1\} \nu_1 \rho^h$-optimal, so $P_{h,i} \subset \mathcal X_{\max\{2c, c+1\} \nu_1 \rho^h}$. Their
+Assumption A1
 (pp. 1665–1666) is the condition of geometrically shrinking regions, and their Assumption A2 (p. 1666) the weak
-Lipschitz condition. They apply the lemma with $c = 0$ in the proof of their Lemma 15: "Lemma 3 with $c = 0$ ensures
-that $f^* - f(x) \le \nu_1 \rho^h$ for all arms $x \in P_{h,i}$" (p. 1679); and with $c = 2$ in the proof of their
-Theorem 6: "when $(h, i) \in I_h$, one has $\Delta_{h,i} \le 2 \nu_1 \rho^h$, so that by Lemma 3 the inclusion
-$P_{h,i} \subset \mathcal X_{4 \nu_1 \rho^h}$ holds" (p. 1682).
+Lipschitz condition. The proof of their Lemma 15 (p. 1679) uses the case $c = 0$ to get $f^* - f(x) \le \nu_1 \rho^h$
+at every arm $x \in P_{h,i}$; the proof of their Theorem 6 (p. 1682) uses $c = 2$: a node $(h, i) \in I_h$ has
+$\Delta_{h,i} \le 2 \nu_1 \rho^h$, and Lemma 3 then places $P_{h,i}$ inside $\mathcal X_{4 \nu_1 \rho^h}$.
 
 *An extension.* The source states the lemma for $c \ge 0$, and its uses with $c = 0$ and $c = 2$ are within that
 statement. The statement above takes every real number $c$, an extension to $c < 0$.
 
-*The setting.* The source takes "a measurable space of arms" and, at each arm $x$, a probability distribution $M_x$ on
-the reals, and assumes "that all $M_x$ have bounded supports, included in some fixed bounded interval, say, the unit
-interval $[0, 1]$", and that "the mean-payoff function $f$ thus defined is assumed to be measurable" (p. 1659). The
+*The setting.* The source (p. 1659) works over a measurable space of arms with, at each arm $x$, a probability law $M_x$
+on the reals; it supposes that every $M_x$ is supported in one fixed bounded interval, for instance $[0, 1]$, and that
+the resulting mean-payoff function $f$ is measurable. The
 statement above takes any family of probability measures on $[0, 1]$, and asks no measurability of $x \mapsto \nu_x$ or
 of $f$. For the [noisy evaluations](noisy-evaluations.md) of the interaction pages, a Markov kernel from a nonempty
 measurable space to $[0, 1]$, the family is $x \mapsto \nu_x$. As on the page of geometrically shrinking regions, the
