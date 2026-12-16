@@ -84,16 +84,20 @@ linear embedding and is semirich. Let $I$ be an instance of $P$-CSP (an instance
 CSP with payoff functions whose only payoff is the indicator of $P$) on a finite set $V$ of
 variables, each of whose constraints of positive probability is applied to three distinct
 variables, and whose optimum is at most $s$. Let $(b, b_0, \mu)$, with vectors in a real inner
-product space, be a feasible solution of the basic SDP relaxation of $I$ with objective $1$, hence
-an optimal solution (the objective is at most $1$), such that
-for every constraint $c$ of positive probability the support of the local distribution $\mu_c$, as
-the set of triples $\{(y_0, y_1, y_2) : \mu_c(y) > 0\}$, is semirich and admits no linear
+product space, be a feasible solution of the basic SDP relaxation of $I$ with objective $1$, such
+that for every constraint $c$ of positive probability the support of the local distribution $\mu_c$,
+as the set of triples $\{(y_0, y_1, y_2) : \mu_c(y) > 0\}$, is semirich and admits no linear
 embedding. Then for every $\varepsilon > 0$ there is a dictatorship test for $P$ with perfect
 completeness and soundness $s + \varepsilon$.
 
-The source proves only the test; it presents such tests as the inner step towards hardness on
-satisfiable instances assuming the Rich 2-to-1 Games Conjecture of Braverman–Khot–Minzer, with no
-loss in completeness. That hardness is not stated here.
+Source claims: The source offers such a test as a route to hardness on satisfiable instances. It
+cites the Rich 2-to-1 Games Conjecture from Braverman, Khot and Minzer (ITCS 2021), which, unlike
+the Unique Games Conjecture, costs nothing in completeness (Section 1, p. 5), and it says that this
+conjecture together with a test of this kind whose soundness is $\alpha$ makes it NP-hard to
+approximate $P$-CSP within $\alpha$ on satisfiable instances (Section 1.1, p. 9). It leaves that
+application without a detailed treatment (Section 1, p. 7). All three locators are in A. Bhangale,
+S. Khot, D. Minzer, *On approximability of satisfiable k-CSPs: I*, computational complexity 34
+(2025), article 8, read in that open-access version.
 
 Source: A. Bhangale, S. Khot, D. Minzer, "On approximability of satisfiable k-CSPs: I",
 computational complexity 34 (2025), article 8, read in that open-access version:

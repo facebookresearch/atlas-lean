@@ -86,10 +86,10 @@ feasible when
 * $\|b_0\| = 1$.
 
 Sources:
-- P. Raghavendra, "Optimal algorithms and inapproximability results for every CSP?", STOC
+- P. Raghavendra, *Optimal algorithms and inapproximability results for every CSP?*, STOC
   (2008), read in the author's copy: Section 3.1, Definitions 3.1 and 3.2, for
   generalized CSPs.
-- A. Bhangale, S. Khot, D. Minzer, "On approximability of satisfiable k-CSPs: I",
+- A. Bhangale, S. Khot, D. Minzer, *On approximability of satisfiable k-CSPs: I*,
   computational complexity 34 (2025), article 8, read in that open-access version: Figure 2.1, for
   one predicate. -/
 def IsBasicSDPSolution {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -106,10 +106,10 @@ relaxation is $\sum_c I(c) \sum_{y \in [q]^k} \mu_c(y) \, P_\lambda(y)$: the exp
 $P_\lambda(y)$ when $c$ is drawn from $I$ and $y$ from $\mu_c$.
 
 Sources:
-- P. Raghavendra, "Optimal algorithms and inapproximability results for every CSP?", STOC
+- P. Raghavendra, *Optimal algorithms and inapproximability results for every CSP?*, STOC
   (2008), read in the author's copy: Section 3.1, Definitions 3.1 and 3.2, for
   generalized CSPs.
-- A. Bhangale, S. Khot, D. Minzer, "On approximability of satisfiable k-CSPs: I",
+- A. Bhangale, S. Khot, D. Minzer, *On approximability of satisfiable k-CSPs: I*,
   computational complexity 34 (2025), article 8, read in that open-access version: Figure 2.1, for
   one predicate. -/
 noncomputable def sdpObjective (I : PayoffInstance V payoff)
@@ -126,10 +126,10 @@ payoff functions valued in $[0, 1]$ and every choice of local distributions, the
 basic SDP relaxation is at most $1$. Derived here.
 
 Sources:
-- P. Raghavendra, "Optimal algorithms and inapproximability results for every CSP?", STOC
+- P. Raghavendra, *Optimal algorithms and inapproximability results for every CSP?*, STOC
   (2008), read in the author's copy: Section 3.1, Definitions 3.1 and 3.2, for
   generalized CSPs.
-- A. Bhangale, S. Khot, D. Minzer, "On approximability of satisfiable k-CSPs: I",
+- A. Bhangale, S. Khot, D. Minzer, *On approximability of satisfiable k-CSPs: I*,
   computational complexity 34 (2025), article 8, read in that open-access version: Figure 2.1, for
   one predicate. -/
 theorem sdpObjective_le_one (I : PayoffInstance V payoff)
