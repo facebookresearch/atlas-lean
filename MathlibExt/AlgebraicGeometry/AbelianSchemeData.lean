@@ -90,15 +90,8 @@ public theorem law_one_eq_pts_zero (B : AvatarSchemeBridge A D L σ) :
     L.one σ = B.pts 0 := by
   have hidem : L.mul σ (B.pts 0) (B.pts 0) = B.pts 0 := by
     rw [← B.pts_add, add_zero]
-  calc L.one σ
-      = L.mul σ (L.inv σ (B.pts 0)) (B.pts 0) :=
-        (L.inv_mul_cancel σ (B.pts 0)).symm
-    _ = L.mul σ (L.inv σ (B.pts 0)) (L.mul σ (B.pts 0) (B.pts 0)) := by
-        rw [hidem]
-    _ = L.mul σ (L.mul σ (L.inv σ (B.pts 0)) (B.pts 0)) (B.pts 0) :=
-        (L.mul_assoc σ _ _ _).symm
-    _ = L.mul σ (L.one σ) (B.pts 0) := by rw [L.inv_mul_cancel]
-    _ = B.pts 0 := L.one_mul σ _
+  let := L.pointGroup σ
+  exact (mul_eq_left.mp hidem).symm
 
 end AvatarSchemeBridge
 
