@@ -134,8 +134,9 @@ supported $\varphi \colon \mathbb{R} \to \mathbb{R}$ vanishing outside $(0,T)$, 
 \varphi'(t)\, i_1(i_0(u(t)))\, dt = -\int_0^T \varphi(t)\, D(u)(t)\, dt$. Then $\{i_0 \circ u
 : u \in F\}$ has compact closure in $L^p((0, T); X)$.
 
-Source: J. Simon, Ann. Mat. Pura Appl. 146 (1987), §8, Corollary 4, p. 85. The weak-derivative
-and representative formulations are derived here.
+Source: Jacques Simon, "Compact sets in the space $L^p(0,T;B)$",
+*Annali di Matematica Pura ed Applicata* 146 (1987), 65–96, §8, Corollary 4, p. 85.
+The weak-derivative and representative formulations are derived here.
 -/
 theorem compactness_finite_exponent
     (i₀ : X₀ →L[ℝ] X) (i₁ : X →L[ℝ] X₁)

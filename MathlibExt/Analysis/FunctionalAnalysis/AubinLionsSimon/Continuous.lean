@@ -352,8 +352,9 @@ $G$ from $L^\infty((0, T); X_0)$ to the continuous maps $[0, T] \to X$ such that
 \in F$, $G(u)(t) = i_0(u(t))$ for almost every $t \in (0, T)$, and $G(F)$ has compact closure
 in the space of continuous maps $[0, T] \to X$ with the uniform topology.
 
-Source: J. Simon, Ann. Mat. Pura Appl. 146 (1987), §8, Corollary 4, p. 85. The weak-derivative
-and representative formulations are derived here.
+Source: Jacques Simon, "Compact sets in the space $L^p(0,T;B)$",
+*Annali di Matematica Pura ed Applicata* 146 (1987), 65–96, §8, Corollary 4, p. 85.
+The weak-derivative and representative formulations are derived here.
 -/
 theorem compactness_continuous_representatives
     (i₀ : X₀ →L[ℝ] X) (i₁ : X →L[ℝ] X₁)
