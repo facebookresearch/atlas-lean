@@ -461,7 +461,7 @@ private theorem regularPoint_change (E : Type) [CommRing E]
     regularPoint E G Y old.hom *
     regularPoint E G Y ((WittDiscTorsorModels.actionPullback G f).map b.hom) = _
   rw [regular_restrict_value E G f a.hom, regular_restrict_value E G f b.hom]
-private theorem framedElement_double_mul (p : ℕ) [Fact p.Prime] (E : Type) [Field E]
+private theorem framedElement_double_mul (p : ℕ) (E : Type) [Field E]
     (G : Over (Spec (.of E))) [GrpObj G]
     (H : ∀ W : ESpace p E, GroupDescent p E G W) (P : PullbackPreservation p E G H)
     {X Z : ESpace p E} (d : Z ⟶ X) (U : Puncture p E d) (Q : PoleChart p E d U)

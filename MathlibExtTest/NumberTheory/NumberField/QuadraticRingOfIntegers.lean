@@ -103,4 +103,10 @@ example (hK : Module.finrank ℚ K = 2) :
 #check @NumberField.exists_sq_eq_discr
 #check @NumberField.discr_eq_of_sq_eq_fundamental
 
+example {K : Type*} [Field K] [NumberField K] (h : Module.finrank ℚ K = 2) {θ : K}
+    (ht : θ ^ 2 = 2) :
+    (Algebra.trace ℚ K) '' (integralClosure ℤ K : Set K) = Set.range (fun z : ℤ => 2 * (z : ℚ)) := by
+  simpa using NumberField.trace_image_integralClosure_of_sq_eq h (m := 2) (θ := θ)
+    (by simpa using ht) (Int.squarefree_natAbs.mp Nat.prime_two.squarefree) (by decide)
+
 end QuadraticRingOfIntegersTest

@@ -982,13 +982,6 @@ def toLabeledRankedHistory {n : ℕ} (h : RankedHistory (n + 1)) :
 def rankedTreeShape {n : ℕ} (h : RankedHistory (n + 1)) : RankedTreeShape (n + 1) 1 :=
   ⟦h.toLabeledRankedHistory⟧
 
-/-- Two ranked labeled histories have the same ranked tree shape exactly when a relabelling of
-the genes carries the ancestral partitions of one to those of the other. -/
-theorem rankedTreeShape_eq_iff {n : ℕ} (h₁ h₂ : RankedHistory (n + 1)) :
-    h₁.rankedTreeShape = h₂.rankedTreeShape ↔
-      ∃ σ : Equiv.Perm (Fin (n + 1)), (partitionsOf h₁).map (σ • ·) = partitionsOf h₂ :=
-  Quotient.eq
-
 /-- The F matrix of a ranked labeled history of `n` genes, of size `n - 1`, from its ancestral
 partitions: for `j ≤ i`, entry `(i, j)` is the number of blocks common to the partitions with
 `j + 2` and `i + 2` blocks, that is, the number of the `j + 2` lineages of the interval `j`
@@ -1011,7 +1004,8 @@ theorem fMatrix_eq_fMatrix_iff {n : ℕ} (h₁ h₂ : RankedHistory n) :
     rcases n with _ | n
     · refine ⟨1, ?_⟩
       simp [partitionsOf, blocksOf]
-    · exact (rankedTreeShape_eq_iff h₁ h₂).1 (RankedTreeShape.fMatrix_injective hF)
+    · exact Quotient.exact (RankedTreeShape.fMatrix_injective
+        (show h₁.rankedTreeShape.fMatrix = h₂.rankedTreeShape.fMatrix from hF))
   · rintro ⟨σ, hσ⟩
     rw [fMatrix, fMatrix, ← hσ, lineageFMatrix_map_smul]
 

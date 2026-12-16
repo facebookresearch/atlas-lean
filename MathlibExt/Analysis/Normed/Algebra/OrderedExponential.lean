@@ -659,6 +659,7 @@ theorem tendsto_gridProd {Y : ℕ → ℝ → 𝔸} {Y₀ U : ℝ → 𝔸} {t :
         rw [hA]
         ring
 
+omit [NormOneClass 𝔸] in
 /-- **Constant `Y`:** `s ↦ exp (s A)` is the time-ordered exponential of `Y ≡ A`. -/
 theorem isOrderedExp_const (A : 𝔸) (t : ℝ) :
     IsOrderedExp (fun _ => A) (fun s => exp (s • A)) t := by
@@ -668,6 +669,7 @@ theorem isOrderedExp_const (A : 𝔸) (t : ℝ) :
   rw [integral_exp_smul_aux A hs.1, zero_smul, exp_zero]
   abel
 
+omit [NormOneClass 𝔸] in
 /-- **Two-piece `Y`:** for `Y = A` on `[0, t₁)` and `Y = B` from `t₁` on, the time-ordered
 exponential is `exp (s A)` up to `t₁` and `exp (t₁ A) * exp ((s - t₁) B)` after. -/
 theorem isOrderedExp_piecewise (A B : 𝔸) {t₁ t : ℝ} (h₁ : 0 ≤ t₁) (h : t₁ ≤ t) :
