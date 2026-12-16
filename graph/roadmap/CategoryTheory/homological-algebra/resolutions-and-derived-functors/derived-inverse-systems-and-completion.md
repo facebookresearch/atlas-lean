@@ -89,3 +89,12 @@ from finite-start invariance and its preserved infinity quotient.
 - The Stacks Project, “Derived Completion” ([Tag 091N](https://stacks.math.columbia.edu/tag/091N)) and “Derived completion for Noetherian rings” ([Tag 0BKH](https://stacks.math.columbia.edu/tag/0BKH)), at revision `a04446e57ec1fbc252a871afcec7752fb2807b14`, for general-ring constructions and the hypotheses of the derived-quotient comparison.
 - Jan-Erik Roos, [*Derived functors of inverse limits revisited*](https://doi.org/10.1112/S0024610705022416), Journal of the London Mathematical Society, 2006.
 - Aldridge K. Bousfield and Daniel M. Kan, *Homotopy Limits, Completions and Localizations*, Springer, 1972, [“Homotopy inverse limits”](https://doi.org/10.1007/978-3-540-38117-4_11).
+
+
+## Further public source, 15 December 2026
+
+[Single-complex cycles, adjunctions and local limit APIs](https://github.com/facebookresearch/atlas-lean/pull/54807)
+and the [seventeen-module homological algebra source batch](https://github.com/facebookresearch/atlas-lean/pull/54760)
+provide further comparison interfaces. Native validation is pending. The original
+inverse-system target and compatible lifting conditions in this milestone remain
+explicit requirements.

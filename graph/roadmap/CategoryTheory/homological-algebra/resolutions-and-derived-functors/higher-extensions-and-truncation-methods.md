@@ -93,6 +93,11 @@ retains original chain terms, augmentations and higher composition, including a 
 integral matrix-ring control. Native validation is pending; higher-extension classification
 and the Postnikov/filtered-reader comparisons remain distinct development criteria.
 
+Further source supplement, 15 December 2026: [ordinary Ext coefficient maps in the right tensor batch](https://github.com/facebookresearch/atlas-lean/pull/54745)
+retain the original derived coefficient morphisms and their universe transport. Native
+validation is pending; higher-extension classification, Yoneda splicing and filtered
+reader comparisons remain separate milestones.
+
 ## Sources
 
 - Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956, [book](https://doi.org/10.1515/9781400883844), “Extensions,” “Spectral Sequences,” and “Hyperhomology”.
@@ -102,3 +107,13 @@ and the Postnikov/filtered-reader comparisons remain distinct development criter
 - Mathlib, at revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [Ext and Yoneda composition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean) and [graded direct-sum rings](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/DirectSum/Ring.lean), for the graded composition and finite-support algebraic conventions.
 
 - Nicolas Spaltenstein, [*Resolutions of unbounded complexes*](https://www.numdam.org/item/CM_1988__65_2_121_0/), Compositio Mathematica, 1988, for the K-model comparison strand.
+
+
+## Further public source, 15 December 2026
+
+[Additive homotopy fibres and principal presentations](https://github.com/facebookresearch/atlas-lean/pull/54800)
+and [projective-family endomorphism comparisons](https://github.com/facebookresearch/atlas-lean/pull/54811)
+add maps and clients for the existing higher-extension programme. The [supplied-model
+source](https://github.com/facebookresearch/atlas-lean/pull/54750) also has mathematical
+documentation at its fixed published head. Native validation is pending; extension
+classification, splicing and ordinary Postnikov edge comparisons remain open milestones.

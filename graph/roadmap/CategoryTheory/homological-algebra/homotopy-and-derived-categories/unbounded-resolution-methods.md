@@ -70,3 +70,13 @@ Cartan–Eilenberg convergence argument retain their separate hypotheses and pro
 - Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “The Derived Category”.
 - Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, second edition, Springer, 2003, [Introduction to Homotopic Algebra](https://doi.org/10.1007/978-3-662-12492-5_5).
 - The Stacks Project, *Derived Categories*, “K-injective complexes” ([Tag 070G](https://stacks.math.columbia.edu/tag/070G)), at revision `a04446e57ec1fbc252a871afcec7752fb2807b14`.
+
+
+## Further public source, 15 December 2026
+
+[All-integer Cartan–Eilenberg horseshoe data](https://github.com/facebookresearch/atlas-lean/pull/54802)
+provides resolution rows and augmentation maps. [Specified injective-model
+comparisons](https://github.com/facebookresearch/atlas-lean/pull/54795) and [single-complex
+cycles and adjunctions](https://github.com/facebookresearch/atlas-lean/pull/54807) supply
+additional model readers. Native validation is pending; these source batches do not
+discharge the unrestricted convergence or ordinary Postnikov abutment requirements.

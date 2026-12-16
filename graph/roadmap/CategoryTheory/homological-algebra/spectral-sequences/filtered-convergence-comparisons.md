@@ -65,3 +65,13 @@ convergence and cycle-image lifting obligations remain separate milestones.
 - Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Spectral Sequences”.
 - J. Michael Boardman, [*Conditionally convergent spectral sequences*](https://doi.org/10.1090/conm/239/03597), Contemporary Mathematics, 1999.
 - Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, second edition, Springer, 2003, [Derived Categories and Derived Functors](https://doi.org/10.1007/978-3-662-12492-5_3).
+
+
+## Further public source, 15 December 2026
+
+[Boundary and class-map transport](https://github.com/facebookresearch/atlas-lean/pull/54790),
+[all-integer horseshoe data](https://github.com/facebookresearch/atlas-lean/pull/54802) and
+[exact-target infinity coherence](https://github.com/facebookresearch/atlas-lean/pull/54799)
+provide coefficient and resolution maps for the existing filtration programme. Native
+validation is pending. The filtration on ordinary total homology, its genuine infinity
+grades and the same-sequence edge maps remain separate development requirements.

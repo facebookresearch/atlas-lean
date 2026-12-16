@@ -50,7 +50,28 @@ and [supplied model comparisons](https://github.com/facebookresearch/atlas-lean/
 adds original-map comparison strands. Native validation is pending; coordinate/restart
 interoperability keeps its own canonical-map and naturality criteria.
 
+Further source supplement, 15 December 2026: [coordinate/restart interoperability](https://github.com/facebookresearch/atlas-lean/pull/54744)
+retains the original native infinity maps in both operation orders, and
+[right tensor coefficient transport](https://github.com/facebookresearch/atlas-lean/pull/54745)
+retains the original derived maps and lifted bimodule coordinates. Native validation is
+pending; the existing model and convergence hypotheses remain unchanged.
+
 ## Sources
 
 - Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “The Derived Category”.
 - Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, second edition, Springer, 2003, [Derived Categories and Derived Functors](https://doi.org/10.1007/978-3-662-12492-5_3), [Triangulated Categories](https://doi.org/10.1007/978-3-662-12492-5_4).
+
+
+## Further public source, 15 December 2026
+
+[Exact-target natural-transformation coherence](https://github.com/facebookresearch/atlas-lean/pull/54799)
+adds mixed coefficient squares to the infinity comparisons. [Specified injective
+models](https://github.com/facebookresearch/atlas-lean/pull/54795) and [supplied projective
+family comparisons](https://github.com/facebookresearch/atlas-lean/pull/54811) retain
+canonical model maps and endomorphism conjugation. Native validation is pending; the
+existing canonical-map, naturality and model-computation criteria remain in force.
+
+
+Additional public source, 15 December 2026: [specified-model duality](https://github.com/facebookresearch/atlas-lean/pull/54845)
+and [coefficient comparison intertwining](https://github.com/facebookresearch/atlas-lean/pull/54846)
+retain the original model and coefficient maps. Native validation is pending.
