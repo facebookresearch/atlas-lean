@@ -27,11 +27,13 @@ Clause 2 applies, for instance, to $\mathbb{Z} \times H$ for every finitely gene
 ## Expansion
 
 - Prove that $G$ has a torsion-free nilpotent [subgroup](../../../GroupTheory/group-basics/subgroup.md) $H$ of finite index (stated without proof in Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
-- Prove that $H$ is [finitely generated](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) (Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
-- Prove that if $G$ is not virtually free, the [thick-end criterion](non-virtually-free-groups-have-thick-ends.md) for $G$ and the [finite-index thick-end lemma](finite-index-invariance-of-thick-ends.md) give $H$ a thick end (Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
-- Prove that undecidability of the domino problem of $H$ gives undecidability for $G$ by [the subgroup lemma](domino-problem-undecidable-of-subgroup.md) (Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
-- Prove that every finitely generated virtually [free group](../../../GroupTheory/free-groups/free-group.md) has decidable [domino problem](domino-problem-of-a-group.md) (used without proof in Ballier and Stein, 2018, Section 4, citing Muller and Schupp, *Groups, the theory of ends, and context-free languages*, 1983, and Kuske and Lohrey, *Logical aspects of Cayley-graphs: the group case*, 2005).
-- Prove that if $G$ is not virtually free, the [thick-end criterion](non-virtually-free-groups-have-thick-ends.md) and the [ray avoiding a central cyclic subgroup](central-cyclic-subgroup-avoiding-ray.md) obtained from the extension of Halin's theorem supply generators and a ray satisfying the hypotheses of [the central-element reduction](domino-problem-undecidable-central-element.md) (Ballier and Stein, 2018, Section 4, proof of Theorem 1.2).
+- Prove that $H$ is [finitely generated](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md) (used without proof in Ballier and Stein, 2018, Section 4, proof of Theorem 1.1, citing Schreier's lemma).
+- Prove that if $G$ is not virtually free then $H$ has a thick end (Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
+- Prove that the center of $H$ is finitely generated (used without proof in Ballier and Stein, 2018, Section 4, proof of Theorem 1.1, citing [4], Lemma 1.2.2).
+- Prove that the center of $H$ is non-trivial (stated without proof in Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
+- Prove that if the domino problem of $H$ is undecidable then the domino problem of $G$ is undecidable (Ballier and Stein, 2018, Section 4, proof of Theorem 1.1).
+- Prove that every finitely generated virtually [free group](../../../GroupTheory/free-groups/free-group.md) has decidable [domino problem](domino-problem-of-a-group.md) (used without proof in Ballier and Stein, 2018, Section 1, citing Muller and Schupp, *Groups, the theory of ends, and context-free languages*, 1983, and Kuske and Lohrey, *Logical aspects of Cayley-graphs: the group case*, 2005).
+- Prove that if $G$ satisfies the hypothesis of clause 2 and is not virtually free, then $G$ has generators $g_1,\ldots,g_n$ with $g_1$ central of infinite order and a ray $w\in\{g_1,\ldots,g_n\}^{\mathbb N}$ none of whose nonempty finite subwords represents an element of $\langle g_1\rangle$ (stated without proof in Ballier and Stein, 2018, Section 4, proof of Theorem 1.2).
 
 ## Sources
 

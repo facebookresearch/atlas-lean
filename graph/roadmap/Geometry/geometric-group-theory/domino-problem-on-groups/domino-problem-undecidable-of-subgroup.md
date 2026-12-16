@@ -16,7 +16,7 @@ None.
 ## Expansion
 
 - Define a $G$-SFT $X_G$ from an $H$-SFT $X_H$ by imposing on $G$ the same finite forbidden patterns that define $X_H$ (Ballier and Stein, 2018, Lemma 4.1).
-- Prove that restriction to $H$ sends each configuration in $X_G$ to a configuration in $X_H$ (Ballier and Stein, 2018, Lemma 4.1).
+- Prove that restriction to $H$ sends each configuration in $X_G$ to a configuration in $X_H$ (stated without proof in Ballier and Stein, 2018, Section 4, proof of Lemma 4.1).
 - Define $c'(th)=c(h)$ for $c\in X_H$, $h\in H$, and $t$ in a chosen set of representatives of the left cosets of $H$ in $G$ (Ballier and Stein, 2018, Lemma 4.1).
 - Prove that the configuration $c'$ belongs to $X_G$ (Ballier and Stein, 2018, Lemma 4.1).
 - Prove that the transformation of forbidden patterns defining $X_H$ into those defining $X_G$ is computable (Ballier and Stein, 2018, Lemma 4.1).
