@@ -107,7 +107,7 @@ lemma kraus_sum_eq_one_of_isTracePreserving {dIn dOut : Type*}
 /-- **Kraus operators of a channel.** Every `CPTPMap` is the Kraus map of a
 family of operators satisfying the completeness relation. -/
 lemma exists_kraus_of_cptpMap {dIn dOut : Type*} [Fintype dIn] [Fintype dOut]
-    [DecidableEq dIn] [DecidableEq dOut] (Λ : CPTPMap dIn dOut) :
+    [DecidableEq dIn] (Λ : CPTPMap dIn dOut) :
     ∃ K : (dOut × dIn) → Matrix dOut dIn ℂ,
       Λ.map = MatrixMap.of_kraus K K ∧ ∑ k, (K k).conjTranspose * (K k) = 1 := by
   obtain ⟨K, hKeq⟩ := MatrixMap.IsCompletelyPositive.exists_kraus Λ.map Λ.cp

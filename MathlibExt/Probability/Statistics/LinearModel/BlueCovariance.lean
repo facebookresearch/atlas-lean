@@ -104,7 +104,7 @@ of `A *ᵥ (X *ᵥ β + ε)` is `σ² • (A * Aᵀ)`, entrywise. This generaliz
 hypothesis is needed: covariance is translation-invariant. -/
 theorem covariance_mulVec_apply {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k]
-    [DecidableEq k] {X : Matrix m k ℝ} (β : k → ℝ) {ε : Ω → m → ℝ} (σ : ℝ)
+    {X : Matrix m k ℝ} (β : k → ℝ) {ε : Ω → m → ℝ} (σ : ℝ)
     (hL2 : ∀ i, MemLp (fun ω => ε ω i) 2 μ)
     (hcov : ∀ i j, cov[fun ω => ε ω i, fun ω => ε ω j; μ] = if i = j then σ ^ 2 else 0)
     (A : Matrix k m ℝ) (a b : k) :
@@ -182,7 +182,7 @@ theorem covariance_mulVec_apply {Ω : Type*} [MeasurableSpace Ω] {μ : Measure 
 expectation `β` for every `β` and the errors are integrable with mean zero, then
 `A * X = 1`. Take `β = Pi.single j 1` and read off column `j`. -/
 theorem unbiased_mul_eq_one {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k]
+    [IsProbabilityMeasure μ] {m k : Type*} [Fintype m] [Fintype k]
     [DecidableEq k] {X : Matrix m k ℝ} {ε : Ω → m → ℝ}
     (hint : ∀ i, Integrable (fun ω => ε ω i) μ)
     (hmean : ∀ i, ∫ ω, ε ω i ∂μ = 0) (A : Matrix k m ℝ)
