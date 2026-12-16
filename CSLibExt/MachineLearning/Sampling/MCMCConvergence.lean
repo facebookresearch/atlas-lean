@@ -205,7 +205,7 @@ theorem gibbsSweepMatrix_pos (π : PMF (ι → S)) (hπ : ∀ x, π x ≠ 0) {l 
         · by_cases hji : j = i
           · subst hji; simp [x']
           · simp [hjl, hji, x']
-      rw [hz, gibbsSweep_cons_apply, Measure.bind_apply (measurableSet_singleton _)
+      rw [hz, gibbsSweep, Kernel.comp_apply, Measure.bind_apply (measurableSet_singleton _)
         (gibbsSweep π hπ l).measurable.aemeasurable, lintegral_fintype]
       have hstep : 0 < gibbsStep π hπ i x x' := by
         rw [gibbsStep_apply, ite_eq_left_of_eq_true _ _ (eq_true (by simp [x']))]

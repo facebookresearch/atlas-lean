@@ -41,7 +41,7 @@ private theorem start_typed (r : Role) : Runtime.HasType 1 (services r)
       (by constructor <;> intro h <;> cases h))
     ((Runtime.HasType.cong_iff wrapper_cong).mp (sender_daemon_typed 1 r))
   have hnested : Runtime.HasType 1 (services r) ∅ nestedReceiver := Runtime.HasType.serve
-    ⟨711, rfl, Finmap.mem_of_lookup_eq_some (receiver_declared r)⟩
+    ⟨711, rfl, Finmap.mem_of_lookup_eq_some (Finmap.lookup_insert _)⟩
     (receiver_daemon_typed 1 r) Context.completed_empty
     (fun _ he => False.elim (Finmap.notMem_empty he)) (separated_empty _)
   have hreceiver := Runtime.HasType.par (fun _ _ he => Finmap.notMem_empty he)
@@ -109,6 +109,6 @@ theorem new_continuation_offer (r : Role) :
       (.par receiverDaemon .nil) ∧
     Offered (services r) (.par receiverDaemon .nil) 711 (receiverSignature r) :=
   ⟨fun h => h.elim id id, PiCalculus.Step.commSelect (Select.refl _) (Select.refl _),
-    receiver_declared r, Or.inl rfl⟩
+    Finmap.lookup_insert _, Or.inl rfl⟩
 
 end Cslib.SessionTypes.Endpoint.PersistentOfferTests

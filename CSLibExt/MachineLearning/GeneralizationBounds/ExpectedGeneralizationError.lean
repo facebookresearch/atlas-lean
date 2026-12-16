@@ -42,7 +42,6 @@ independent sample. No uniform convergence over `𝒲` enters.
 
 ## Main results
 
-* `hypothesisLaw_eq_comp`: `P_W = κ ∘ μ^{⊗n}`, the sample law pushed through the algorithm.
 * `integral_empiricalRisk_pi`: `E_{S ~ μ^{⊗n}}[L_S(w)] = L_μ(w)`.
 * `integral_risk_eq_integral_empiricalRisk_prod`: the ghost-sample identity
   `E[L_μ(W)] = E[L_S̄(W̄)]`.
@@ -144,16 +143,6 @@ Source: derived here. -/
 instance isProbabilityMeasure_hypothesisLaw : IsProbabilityMeasure (hypothesisLaw μ κ) := by
   unfold hypothesisLaw
   infer_instance
-
-/-- **The law of the learned hypothesis is the sample law pushed through the algorithm.** For a
-data distribution `μ` on `𝒵` and a randomized learning algorithm `κ` from samples in `𝒵ⁿ` to
-hypotheses in `𝒲`, `P_W = κ ∘ μ^{⊗n}`: the law of the learned hypothesis is the composition of the
-sample law `μ^{⊗n}` with the Markov kernel `κ`.
-
-Source: derived here. -/
-theorem hypothesisLaw_eq_comp :
-    hypothesisLaw μ κ = κ ∘ₘ Measure.pi (fun _ : Fin n => μ) :=
-  Measure.snd_compProd _ _
 
 end Laws
 

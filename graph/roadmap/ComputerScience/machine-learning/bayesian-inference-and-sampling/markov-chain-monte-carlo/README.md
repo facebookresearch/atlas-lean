@@ -18,7 +18,7 @@
 - [Gibbs updates are reversible](is-reversible-gibbs-kernel.md)
 - [Gibbs sampling leaves the target stationary](invariant-gibbs-kernel.md)
 - [Systematic-scan Gibbs sampler](gibbs-sweep.md)
-- [First step of a Gibbs sweep](gibbs-sweep-cons-apply.md)
+- [Evaluation of a composition of Markov kernels at a point](gibbs-sweep-cons-apply.md)
 - [A full Gibbs sweep leaves the target stationary](invariant-gibbs-sweep.md)
 - [Probabilities of a finite law sum to one](sum-to-real-pmf.md)
 - [Metropolis–Hastings transition matrix](mh-matrix.md)

@@ -28,7 +28,7 @@
 - [Labels of the initial chain](mem-seed-labels.md)
 - [No initial expansions](seed-expansions.md)
 - [Union of tableau stages](limit.md)
-- [Label in a limit](mem-limit-labels.md)
+- [Membership in an indexed union of sets](mem-limit-labels.md)
 - [Expansion in a limit](mem-limit-expansions.md)
 - [Branch of a tableau tree](is-branch.md)
 - [Branch criterion](is-branch-iff.md)

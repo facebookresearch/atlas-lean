@@ -335,8 +335,8 @@ private theorem chainBranch : (Tree.limit chainStage).IsBranch (Set.range line) 
       apply (Tree.isNode_iff _ _).2
       right
       cases n with
-      | zero => exact ⟨N, (mem_limit_labels _ _ _).2 ⟨0, Or.inl rfl⟩⟩
-      | succ n => exact ⟨.top, (mem_limit_labels _ _ _).2 ⟨n + 1, Or.inr
+      | zero => exact ⟨N, Set.mem_iUnion.2 ⟨0, Or.inl rfl⟩⟩
+      | succ n => exact ⟨.top, Set.mem_iUnion.2 ⟨n + 1, Or.inr
           ⟨n, Nat.lt_succ_self n, rfl⟩⟩⟩
   · simp [List.ofFn_const]
 

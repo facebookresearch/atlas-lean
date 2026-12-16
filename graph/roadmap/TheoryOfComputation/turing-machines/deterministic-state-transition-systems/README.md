@@ -1,7 +1,7 @@
 # Deterministic state transition systems
 
 - [Run Steps](run-steps.md)
-- [Run Steps succ](run-steps-succ.md)
+- [Successor iterate applies the function after iterating](run-steps-succ.md)
 - [Run Steps add](run-steps-add.md)
 - [Run Steps eq some iff](run-steps-eq-some-iff.md)
 - [Length of run Steps](length-of-run-steps.md)
