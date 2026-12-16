@@ -472,7 +472,7 @@ private theorem V_cert_zero {n : ℕ} (hn : 1 ≤ n) :
   have hz1 : cubicPartialSum (n + 1) = cubicPartialSum n + 1 / ((n : ℝ) + 1) ^ 3 := z_succ n
   have hz2 : cubicPartialSum (n - 1) = cubicPartialSum n - 1 / (n : ℝ) ^ 3 := by
     have h := z_pred hn; linarith
-  have hU := uCertificate_zero hn
+  have hU := uCertificate_zero (n := n)
   simp only [binomialSummand_zero] at hU
   have e1 : ((n : ℝ) + 1) ^ 3 * (1 / ((n : ℝ) + 1) ^ 3) = 1 :=
     mul_one_div_cancel (by positivity)
