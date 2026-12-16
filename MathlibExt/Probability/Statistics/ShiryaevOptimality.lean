@@ -377,25 +377,33 @@ private theorem antitone_shirIter (P₀ P₁ : Measure X) (ρ : ℝ) (lam y : �
     Antitone fun n => shirIter P₀ P₁ ρ lam n y :=
   antitone_nat_of_succ_le fun n => shirIter_succ_le P₀ P₁ ρ lam n y
 
+/-- One step of the scaling bounds for `shirIter`: for `1 ≤ t`, a running cost `a ≤ t * (lam * y)`
+and a continuation `F` with `F x ≤ t * shirIter P₀ P₁ ρ lam n (shirStep P₀ P₁ ρ y x)` for every `x`,
+the Bellman update `min 1 (a + ENNReal.ofReal (1 - ρ) * ∫⁻ x, F x ∂P₀)` is at most
+`t * shirIter P₀ P₁ ρ lam (n + 1) y`. -/
+private theorem bellman_le_mul_shirIter_succ (P₀ P₁ : Measure X) (ρ : ℝ) (lam : ℝ≥0∞) (n : ℕ)
+    {t : ℝ≥0∞} (ht : 1 ≤ t) (y : ℝ≥0∞) {a : ℝ≥0∞} {F : X → ℝ≥0∞} (ha : a ≤ t * (lam * y))
+    (hF : ∀ x, F x ≤ t * shirIter P₀ P₁ ρ lam n (shirStep P₀ P₁ ρ y x)) :
+    min 1 (a + ENNReal.ofReal (1 - ρ) * ∫⁻ x, F x ∂P₀) ≤ t * shirIter P₀ P₁ ρ lam (n + 1) y := by
+  rw [shirIter, mul_min, mul_one, mul_add]
+  refine min_le_min ht (add_le_add ha ?_)
+  calc ENNReal.ofReal (1 - ρ) * ∫⁻ x, F x ∂P₀
+      ≤ ENNReal.ofReal (1 - ρ) * ∫⁻ x, t * shirIter P₀ P₁ ρ lam n (shirStep P₀ P₁ ρ y x) ∂P₀ := by
+        gcongr with x
+        exact hF x
+    _ = t * (ENNReal.ofReal (1 - ρ) * ∫⁻ x, shirIter P₀ P₁ ρ lam n (shirStep P₀ P₁ ρ y x) ∂P₀) := by
+        rw [lintegral_const_mul _ (measurable_shirIter_comp P₀ P₁ ρ lam n y)]
+        ring
+
 private theorem shirIter_mul_le (P₀ P₁ : Measure X) (ρ : ℝ) (lam : ℝ≥0∞) (n : ℕ) {t : ℝ≥0∞}
     (ht : 1 ≤ t) (y : ℝ≥0∞) :
     shirIter P₀ P₁ ρ lam n (t * y) ≤ t * shirIter P₀ P₁ ρ lam n y := by
   induction n generalizing y with
   | zero => exact le_mul_of_one_le_left' ht
   | succ n ih =>
-    simp only [shirIter]
-    rw [mul_min, mul_one]
-    refine min_le_min ht ?_
-    rw [mul_add]
-    refine add_le_add (le_of_eq (by ring)) ?_
-    calc ENNReal.ofReal (1 - ρ) * ∫⁻ x, shirIter P₀ P₁ ρ lam n (shirStep P₀ P₁ ρ (t * y) x) ∂P₀
-        ≤ ENNReal.ofReal (1 - ρ) * ∫⁻ x, t * shirIter P₀ P₁ ρ lam n (shirStep P₀ P₁ ρ y x) ∂P₀ := by
-          gcongr with x
-          exact (shirIter_mono P₀ P₁ ρ lam n (shirStep_mul_le P₀ P₁ ρ ht y x)).trans (ih _)
-      _ = t * (ENNReal.ofReal (1 - ρ) *
-            ∫⁻ x, shirIter P₀ P₁ ρ lam n (shirStep P₀ P₁ ρ y x) ∂P₀) := by
-          rw [lintegral_const_mul _ (measurable_shirIter_comp P₀ P₁ ρ lam n y)]
-          ring
+    refine bellman_le_mul_shirIter_succ P₀ P₁ ρ lam n ht y (mul_left_comm lam t y).le fun x => ?_
+    exact (shirIter_mono P₀ P₁ ρ lam n (shirStep_mul_le P₀ P₁ ρ ht y x)).trans
+      (ih (shirStep P₀ P₁ ρ y x))
 
 private theorem shirIter_mono_cost (P₀ P₁ : Measure X) (ρ : ℝ) {lam lam' : ℝ≥0∞}
     (h : lam ≤ lam') (n : ℕ) (y : ℝ≥0∞) :
@@ -413,19 +421,8 @@ private theorem shirIter_cost_mul_le (P₀ P₁ : Measure X) (ρ : ℝ) (lam : �
   induction n generalizing y with
   | zero => exact le_mul_of_one_le_left' ht
   | succ n ih =>
-    simp only [shirIter]
-    rw [mul_min, mul_one]
-    refine min_le_min ht ?_
-    rw [mul_add]
-    refine add_le_add (le_of_eq (by ring)) ?_
-    calc ENNReal.ofReal (1 - ρ) * ∫⁻ x, shirIter P₀ P₁ ρ (t * lam) n (shirStep P₀ P₁ ρ y x) ∂P₀
-        ≤ ENNReal.ofReal (1 - ρ) * ∫⁻ x, t * shirIter P₀ P₁ ρ lam n (shirStep P₀ P₁ ρ y x) ∂P₀ := by
-          gcongr with x
-          exact ih _
-      _ = t * (ENNReal.ofReal (1 - ρ) *
-            ∫⁻ x, shirIter P₀ P₁ ρ lam n (shirStep P₀ P₁ ρ y x) ∂P₀) := by
-          rw [lintegral_const_mul _ (measurable_shirIter_comp P₀ P₁ ρ lam n y)]
-          ring
+    exact bellman_le_mul_shirIter_succ P₀ P₁ ρ lam n ht y (mul_assoc t lam y).le
+      fun x => ih (shirStep P₀ P₁ ρ y x)
 
 /-- The value function of the Bayes problem with unbounded horizon. -/
 private noncomputable def shirValue (P₀ P₁ : Measure X) (ρ : ℝ) (lam y : ℝ≥0∞) : ℝ≥0∞ :=

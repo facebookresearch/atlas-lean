@@ -17,7 +17,7 @@ Both bounds involve the scale $\log\log n/n$. The consistency condition uses $\s
 
 ## Remarks
 
-The source's claims beyond the statement above. Wang et al., arXiv:1710.00965v1, Section III-A, before Theorem 1: “under null hypothesis $H_0$, $T(\eta_X,\eta_Y)=0$, for all $\eta_X,\eta_Y$; while under the alternative hypothesis $H_1$, $\sup_{\eta_X,\eta_Y}T(\eta_X,\eta_Y)>0$.” Theorem 1, condition (3): “$\sup_{\eta_X,\eta_Y}V(\eta_X,\eta_Y)\cdot T^2(\eta_X,\eta_Y)\gg {\log\log n\over n}$.” After condition (4): “we accept $H_0$ with probability tending to $1-\alpha$ as if $H_0$ holds.”
+The source's claims beyond the statement above. Wang et al., arXiv:1710.00965v1, Section III-A, before Theorem 1: under the null hypothesis $H_0$ one has $T(\eta_X,\eta_Y)=0$ for all $\eta_X,\eta_Y$, while if the alternative $H_1$ holds then $\sup_{\eta_X,\eta_Y}T(\eta_X,\eta_Y)>0$. Theorem 1, condition (3): $\sup_{\eta_X,\eta_Y}V(\eta_X,\eta_Y)\cdot T^2(\eta_X,\eta_Y)\gg {\log\log n\over n}$. After condition (4): when $H_0$ holds, $H_0$ is accepted with a probability that tends to $1-\alpha$.
 
 ## Sources
 

@@ -8,6 +8,7 @@ Thus for every such $u$, $\sqrt{|q|}\,u$ lies in $L^2(0,1)$. This is the inclusi
 
 ## Depends on
 
+- [Spectral form domain and quadratic form of a self-adjoint operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectral-form-domain-of-a-self-adjoint-operator.md)
 - [Dirichlet operator and potential domains on the unit interval](dirichlet-operator-and-potential-domains.md)
 - [Sobolev space $H^1(U)$](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
 - [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](../../../function-spaces/sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md)
@@ -18,6 +19,10 @@ Thus for every such $u$, $\sqrt{|q|}\,u$ lies in $L^2(0,1)$. This is the inclusi
 
 - [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../numerical-analysis/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md): in one dimension the continuous representative of an $H^1$ function on the closed interval is bounded; apply the real statement to its real and imaginary parts.
 - [An essentially bounded multiple of an $L^2$ function is in $L^2$](../multiplication-operators-on-l/mem-lp-mul-of-mem-lp-top.md): multiply the $L^2$ function $\sqrt{|q|}$ by the bounded representative of $u$.
+
+## Expansion
+
+Attach the identification of the Dirichlet form domain with the zero-trace Sobolev space and the square-root multiplier domain for the potential form (Teschl, pp. 77 and 174).
 
 ## Sources
 

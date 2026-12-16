@@ -6,7 +6,8 @@ Readers navigate by larger units. A **card** is such a unit: a **concept card**
 lemmas that serve it). Cards group statement pages and never replace them: the
 statement pages keep their annotations, readiness, tasks and status, and every
 edge between cards is derived from the edges between their statements.
-`scripts/graph/cards.py` checks the cards and derives their data.
+`scripts/graph/cards.py` checks the cards and derives their data; its docstring
+gives the internals.
 
 Below, a *statement page* (or *leaf*) is any page of `graph/roadmap/` that
 is not a folder page. It is *credited* when its annotation names a declaration,
@@ -63,6 +64,7 @@ page as typed text), and has:
   the page is there ("used in the proof").
 - `## Background` (optional): links to other cards a reader should know first.
   These teaching links never count for readiness, status or derived edges.
+  Anywhere else, a link to another card's page goes only to its main statement.
 - `## In Mathlib` (optional): Mathlib facts with no page of their own, each
   linked to its source line at the pinned Mathlib, with the declaration's name
   as the link's title:
@@ -78,8 +80,11 @@ page as typed text), and has:
 
 - The card is its row `id`, whatever its path; an id is never reused.
 - The main statement is a page of the folder with an `id`, and heads no other
-  card. Moving the card to an equivalent main statement keeps its id; a main
-  statement with different mathematics makes a new card and retires the old one.
+  card. Its kind fits the card: a definition for a concept card, a theorem for a
+  result card (a Mathlib main fits by whether its type is a proposition; its
+  editors classify a page-only main with no kind). Moving the card to an
+  equivalent main statement keeps its id; a main statement with different
+  mathematics makes a new card and retires the old one.
 - A split keeps the id on the part that keeps the main statement; a merge keeps
   the id of the card whose main statement survives. A retired id is recorded in
   the move ledger with what replaces it.
@@ -94,17 +99,6 @@ page as typed text), and has:
   page goes to the card's parent folder and is listed as unassigned for an
   editor. No new page takes the name of a folder or an address the move ledger
   records.
-
-## Status
-
-A card's **headline** is the first state that applies to its main statement:
-`stale` (its row names a declaration the Lean no longer has), `held`,
-`not ready`, `page only` (a planned page with no kind, which is never a task),
-then Autoform's state of the page: in Mathlib, fully proved, proved (not fully),
-defined, conditionally proved, ready to prove, stated with its proof blocked,
-ready to state, blocked. Its **supporting progress** counts its other
-statements, each once, by the same precedence. Readiness and tasks stay
-Autoform's.
 
 ## Counterparts
 
@@ -136,77 +130,26 @@ declaration exists or says what the record claims, which is for review.
 
 ## Derived data
 
-`scripts/graph/cards.py rollup` writes `build/cards.json` (schema `atlas-cards/v1`), a
-build output that is never committed. It runs after `sync_wiki.py lean-facts`,
-and only once the strict check below passes; identical inputs give identical
-bytes. It holds:
-
-- `commit` and `pages`: the source commit, and each statement page it mentions,
-  with its article id, credit, markers, Autoform state, declaration kind and
-  card.
-- Each dependency's **origin**: `compiled` between two ATLAS-credited pages;
-  `planned` from a page-only page, whose dependencies are written by hand;
-  `bridge` from an ATLAS-credited page to a Mathlib-credited one; `mathlib`
-  between two Mathlib-credited pages. The last two come from the build's Mathlib
-  registry ([Mathlib-credited pages](maintaining.md#mathlib-credited-pages)).
-- `uses`: card X uses card Y when a statement of X depends on a statement of Y,
-  with every such dependency as a witness. The map may have cycles.
-- `needs`: X needs Y when X's main statement reaches Y's through statements that
-  are no card's main statement, with a walk: `statement_walk` when statement
-  dependencies suffice, else `walk`. `needs` is acyclic.
-- `clusters`: each group of two or more cards that reach one another through
-  `uses`, with one closed walk, `example_cycle`. No edge is dropped.
-- `edges`: every dependency out of a card's statement, counted once, by where it
-  goes.
-- `unassigned`: the statement pages of subjects with cards that no card holds.
+`scripts/graph/cards.py rollup` writes `build/cards.json`, a build output that
+is never committed. For each card it gives the cards it uses (a statement of one
+depends on a statement of the other; cycles show as clusters) and the cards it
+needs (its main statement reaches theirs through statements that are no card's
+main statement; never cyclic), each with its witnesses, and its status: the
+first state that applies to its main statement (`stale`, `held`, `not ready`,
+`page only`, then Autoform's), with the progress of its other statements. It
+also lists the statement pages no card holds. Dependencies that reach
+Mathlib-credited pages come from the build's Mathlib registry
+([Mathlib-credited pages](maintaining.md#mathlib-credited-pages)).
 
 ## Checks and CI
 
-`python scripts/graph/cards.py check` fails on any breach of the rules above and names
-it. Among them: a main statement whose kind does not fit the card (a definition
-for a concept card, a theorem for a result card; a Mathlib main fits by whether
-its type is a proposition, and a page-only main with no kind is classified by
-its editors), and a link to another card's page outside `## Background` other
-than to its main statement. It warns about a `## Background` link to a page that
-is no card's, a circle of `## Background` links, and an `## Informally uses`
-link to a card.
-
-- `--dependencies build/lean-dependencies.json` (the strict check): the
-  checkout's dependencies must equal the extraction's, both ways, and the move
-  ledger must exist.
-- `--registry build/mathlib-registry.json`: the edges that reach
-  Mathlib-credited pages must equal the registry's, which must come from the
-  same extractor run as the extraction; without it, such edges are errors.
-- `--base-ledger`, `--base-links` and `--renames`, given together: the changes
-  since the base commit are reconciled with the ledger ([Move
-  ledger](#move-ledger)).
-
-```sh
-python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json --registry build/mathlib-registry.json
-python scripts/graph/cards.py moves build/card-moves.json
-python scripts/graph/cards.py rollup build/cards.json --dependencies build/lean-dependencies.json \
-  --registry build/mathlib-registry.json \
-  [--base-ledger <a folder with the base commit's card-moves.jsonl and card-moves.d/> \
-   --base-links <its graph/links/> --renames <git diff --name-status -M BASE HEAD -- graph/roadmap>]
-```
-
-In CI:
-
-- `check the graph`, required on every pull request and merge group, checks the
-  move ledger with `scripts/graph/card_moves.py check`.
-- `build the wiki` runs the hook's tests (`scripts/website/test_card_pages.py`), then,
-  after `lean-facts` and before render, `moves` and `rollup` on its own checkout
-  with the extraction and registry it has just made, each in its own step that
-  cannot fail the job ([Reading](#reading)). The website's deployment needs only
-  this job.
-- `check the cards`, a read-only job after `build the wiki` that uses its
-  `blueprint-dependencies` artifact, runs `scripts/graph/test_cards.py` and `rollup`
-  with the strict check, keeping `build/cards.json` as the `cards` artifact. On
-  a pull request it passes the base commit's ledger and annotations and Git's
-  renames since then. It runs only when the website's build runs, never on a
-  merge group ([GitHub Actions and
-  publication](../infra/website.md#github-actions-and-publication)), and does
-  not gate a merge.
+`python scripts/graph/cards.py check` fails on any breach of the rules above and
+names it. It warns about a `## Background` link to a page that is no card's, a
+circle of `## Background` links, and an `## Informally uses` link to a card.
+The required `check the graph` job checks the move ledger with
+`scripts/graph/card_moves.py check`. The graph build runs the strict check (the
+cards' dependencies must equal the Lean extraction's) and `rollup` in its
+`check the cards` job, which does not gate a merge.
 
 ## Move ledger
 
@@ -272,82 +215,20 @@ round.
 
 `python scripts/graph/card_moves.py check [--base <commit>]` checks the rows alone,
 and with `--base` also that the base's frozen file and fragments are unchanged,
-the stamp bound and the independence of the new fragments. It reads only the
-ledger and Git's tree entries, needs no package and writes nothing.
-`check the graph` runs it with `--base` the merge commit's first parent on a
-pull request and the group's base on a merge group; a push to `main` checks the
-combined ledger alone.
-
-`python scripts/graph/cards.py moves OUTPUT.json [--base <commit>]` also checks each
-chain against the annotations and the roadmap as checked out, and that an id
-names one entry. Only when the ledger is valid does it write its receipt, schema
-`atlas-card-moves/v3`, which binds it to its inputs:
-
-- `commit`, the commit checked;
-- `ledger_sha256`: sha256 over each ledger file in logical order, as its path in
-  the repository, a NUL, its length in bytes in decimal, a NUL and its bytes;
-- `annotations_sha256`: sha256 over each `*.jsonl` file and `_defaults.json` of
-  `graph/links/`, in sorted order of name, as its name, a NUL, its length in
-  bytes (`-` for a defaults file that is no regular file), a NUL and its bytes;
-- `cards`, each card by id with its folder, and `cards_complete`, whether that
-  lists every card;
-- `replacements`, the live entry each retirement's replacements end at, by id,
-  with its kind (`page` or `folder`) and node.
-
-The strict check, given the base's ledger, annotations and renames, also replays
-every change since the base: it finds each entry of the base by `id` (else by
-address, declaration or Git's rename), replays the new rows in order, and fails
-on an entry of the base that is gone with no row moving or retiring it.
+the stamp bound and the independence of the new fragments. It needs no package
+and writes nothing. `python scripts/graph/cards.py moves OUTPUT.json` also
+checks each chain against the annotations and the roadmap as checked out, and
+writes the receipt the graph build keeps the moved addresses with. The strict
+check also replays every change since the base and fails on an entry of the base
+that is gone with no row moving or retiring it.
 
 ## Reading
 
-The website shows each card on its folder page. When `build the wiki`'s rollup
-fails, the website shows no card but keeps every moved address, and
-`check the cards` reports the error. If the moved addresses cannot be kept, a
-later step fails `build the wiki`, on a pull request too, and nothing is
-published.
-
-`website/hooks/card_pages.py` keeps the moved addresses only with an
-`atlas-card-moves/v3` receipt of the commit being built whose digests match the
-ledger and `graph/links/` as they are, and only when every address resolves
-to a page the website publishes. It shows card data only from an
-`atlas-cards/v1` rollup of that commit that agrees with itself, the website and
-the receipt. When it shows neither, every page is byte for byte the page of a
-build without it. The build log says what is not shown and why (at INFO, since
-`mkdocs build --strict` fails on a warning), and under GitHub Actions so do a
-workflow annotation and a line of the job summary.
-
-A card's folder page shows, before its first section, a block with the card's
-kind, importance and level; its main statement's [status](#status) and the
-progress of its other statements; its `supports`; the cards it uses and that use
-it, and the cards it needs and that need it, each with its witnesses or walk;
-and its cluster, if any. The block is plain HTML styled by
-`website/theme/stylesheets/atlas-cards.css`.
-
-Every address the move ledger retired keeps leading to its page. The hook
-replays the ledger backwards from the pages the website publishes: a retired
-card's or statement's address leads to where its replacements end, and a gone
-folder with no row of its own leads where its nearest enclosing folder led.
-Render publishes a statement with a declaration kind in a box at
-`<folder>/index.html#<file name>` and one without as `<path>.html`; the ledger
-does not record which, so each old address of a statement keeps both routes. The
-hook writes:
-
-- on an old folder page that still exists, an element with the old anchor of
-  each statement that left it, linking to where it went; an anchor that an
-  element of the page has now, such as a heading, stays that element's, and the
-  build log reports it;
-- at each old `<path>.html` of a statement that moved or was retired, a notice;
-- of a retired statement that a statement replaces at its own address, only the
-  route that statement does not have while it lives there (the notice if it is
-  boxed, the old anchor if it has a page of its own); once it moves away, the
-  old address leads to where it went, as a moved statement's does;
-- at the page of a gone folder, a notice linking to where it went, with an
-  element for each old anchor of its statements, and a notice at its old
-  explorer page `dependencies/scopes/<folder>.html`;
-- `javascripts/atlas-card-moves.js`, a table of every old address and where it
-  leads, which rewrites an explorer link `#node=<old address>` before the
-  explorer starts.
-
-Notices are bare redirect pages, as `website/hooks/trim_pages.py` publishes
-render's own.
+The graph build (`website/hooks/card_pages.py`) shows each card on its folder
+page, with its kind, importance, level, status, supports and derived edges, and
+keeps every address the move ledger retired leading to its page. Render writes
+the same history into the map data that the website reads
+(`autoform/autoform_cli/moved.py`). When the rollup fails, no card is shown but
+every moved address is kept; when the moved addresses cannot be kept, the
+build fails and nothing is published. The hook's docstring gives the routes it
+writes and the checks on the receipt and the rollup.
