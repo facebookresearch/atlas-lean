@@ -14,7 +14,10 @@ Over any finite field $F$ of odd characteristic, the Sylow $2$-subgroups of the 
 
 ## Expansion
 
-Conrad’s proof of Corollary 4.14 (p. 9) uses uniqueness of the involution in $\mathrm{SL}_2(F)$ and noncyclicity of its Sylow $2$-subgroups.
+- Prove that if $F$ is a finite field of odd [characteristic](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), then $-I_2$ is the only element of order $2$ in $\mathrm{SL}_2(F)$ (used without proof in Conrad, proof of Corollary 4.14, p. 9).
+- Prove that if $F$ is a finite field with $q$ elements, then $|\mathrm{SL}_2(F)|=q(q^2-1)$ (used without proof in Conrad, proof of Corollary 4.14, p. 9).
+- Prove that if $q$ is odd, then the largest power of $2$ dividing $q(q^2-1)$ divides neither $q-1$ nor $q+1$ (Conrad, proof of Corollary 4.14, p. 9).
+- Prove that if $F$ is a finite field of odd characteristic with $q$ elements, then every element of $\mathrm{SL}_2(F)$ whose order is a power of $2$ has order dividing $q-1$ or $q+1$ (Conrad, proof of Corollary 4.14, p. 9).
 
 ## Sources
 

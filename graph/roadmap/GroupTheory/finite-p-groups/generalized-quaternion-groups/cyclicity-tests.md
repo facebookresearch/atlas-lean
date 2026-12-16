@@ -16,7 +16,7 @@ For an odd prime $p$, a nontrivial finite $p$-group is cyclic precisely when it 
 
 ## Expansion
 
-Conrad’s proof of Corollary 4.11 (p. 8) uses the existence of two distinct subgroups of order four in $Q_{2^n}$ for $n\ge3$.
+- Prove that for $n\ge3$, with $x,y$ the standard generators of $Q_{2^n}$ and $x$ of order $2^{n-1}$, the [cyclic subgroups](../../group-basics/cyclic-subgroup.md) $\langle x^{2^{n-3}}\rangle$ and $\langle y\rangle$ are two distinct subgroups of order $4$ (Conrad, proof of Corollary 4.11, p. 8).
 
 ## Sources
 
