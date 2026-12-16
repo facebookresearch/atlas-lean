@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.Classes
+import CSLibExt.Logics.Propositional.CookReckhowProperties
 
 /-!
 # Relativized complexity classes
@@ -89,6 +90,19 @@ def IsPolyTimeWithOracle {α β γ : Type} [BitstringEncoding α] [BitstringEnco
     IsPolyTime nextQ ∧ IsPolyTime final ∧
     ∀ a, F a = evalOracle (q.eval (bitEncode a).length) nextQ final O (bitEncode a)
       (p.eval (bitEncode a).length) []
+
+/-- **Constant maps are polynomial-time relative to any oracle.** Let $\alpha$, $\beta$ and
+$\gamma$ be types with canonical bitstring encodings, let $O$ be any oracle answering each bitstring
+with an element of $\gamma$, and let $b \in \beta$. Then the constant map $a \mapsto b$ from
+$\alpha$ to $\beta$ is in $\mathsf{FP}^O$: a machine that runs zero rounds, so asks $O$ nothing,
+and outputs $b$ computes it.
+
+Source: derived here, immediate from the definition of $\mathsf{FP}^O$. -/
+theorem isPolyTimeWithOracle_const {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
+    [BitstringEncoding γ] (O : List Bool → γ) (b : β) :
+    IsPolyTimeWithOracle O (fun _ : α => b) :=
+  ⟨0, 0, fun _ => [], fun _ => b, Cslib.Complexity.isPolyTime_const _,
+    Cslib.Complexity.isPolyTime_const _, fun _ => by simp [evalOracle]⟩
 
 /-! ### Polynomial space -/
 
@@ -330,8 +344,8 @@ of its queries are polynomial in the length of $(x, w, r)$, which is at least $2
 
 Source: adapted from Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 draft of January 2007, https://theory.cs.princeton.edu/complexity/book.pdf, Section 13.4.1
-($\mathsf{MA}_{\mathsf{EXP}}$: one-round proofs with an all-powerful prover and an exponential-time
-probabilistic verifier) and Definitions 3.6 and 8.7 (oracle Turing machines and $\mathsf{MA}$). -/
+(the class $\mathsf{MA}_{\mathsf{EXP}}$, the analogue of $\mathsf{MA}$ whose verifier may run for
+exponential time) and Definitions 3.6 and 8.7 (oracle Turing machines and $\mathsf{MA}$). -/
 def MAEXPWithOracle (O : List Bool → Bool) : DecisionComplexityClass :=
   {L | ∃ p q : Polynomial ℕ, ∃ R : List Bool × List Bool × List Bool → Bool,
     IsPolyTimeWithOracle O R ∧
@@ -387,7 +401,7 @@ draft of January 2007, https://theory.cs.princeton.edu/complexity/book.pdf, Defi
 circuits, with negations of fan-in one and conjunctions and disjunctions of fan-in two) and Chapter
 16, Exercise 5 (oracle gates of unbounded fan-in), with constant gates added. -/
 inductive BoolOracleGate (n : ℕ) where
-  /-- The input variable `x i`. -/
+  /-- The input variable $x_i$. -/
   | var : Fin n → BoolOracleGate n
   /-- A Boolean constant. -/
   | const : Bool → BoolOracleGate n

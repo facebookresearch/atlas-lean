@@ -21,8 +21,6 @@ checks the bounds and counting conventions of its definition. -/
 
 namespace Cslib.Complexity.Classes
 
-open MetaMathlibExt (BitstringEncoding)
-
 /-! ### Space-bounded oracle machines -/
 
 /-- A machine that appends each oracle answer to its configuration: with the always-true oracle,
@@ -137,17 +135,16 @@ example (O : List Bool → Bool) : firstBit ∉ SIZEWithOracle O (fun _ => 0) :=
 
 /-! ### Classes containing the language that accepts every bitstring -/
 
-/-- A constant map is computable in polynomial time with any oracle, by a machine that makes no
-query: with zero rounds it outputs `final` on the empty history. -/
-private theorem isPolyTimeWithOracle_const {α β γ : Type} [BitstringEncoding α]
-    [BitstringEncoding β] [BitstringEncoding γ] (O : List Bool → γ) (b : β) :
-    IsPolyTimeWithOracle O (fun _ : α => b) :=
-  ⟨0, 0, fun _ => [], fun _ => b, Cslib.Complexity.isPolyTime_const _,
-    Cslib.Complexity.isPolyTime_const _, fun _ => by simp [evalOracle]⟩
+/-- Constant maps are polynomial-time relative to an oracle answering natural numbers, here a map
+from natural numbers to bitstrings. -/
+example (O : List Bool → ℕ) : IsPolyTimeWithOracle O (fun _ : ℕ => [true, false]) :=
+  isPolyTimeWithOracle_const O [true, false]
 
-/-- The same with an oracle answering natural numbers. -/
-example (O : List Bool → ℕ) : IsPolyTimeWithOracle O (fun _ : List Bool => true) :=
-  isPolyTimeWithOracle_const O true
+/-- The same with an oracle answering pairs of a bitstring and a natural number, and a constant map
+from pairs of bitstrings to natural numbers. -/
+example (O : List Bool → List Bool × ℕ) :
+    IsPolyTimeWithOracle O (fun _ : List Bool × List Bool => (7 : ℕ)) :=
+  isPolyTimeWithOracle_const O 7
 
 /-- An oracle machine whose decision is constantly true outputs true, whatever it asks. -/
 private theorem evalOracle_final_true (cap : ℕ) (O : List Bool → Bool) (z : List Bool)
