@@ -72,6 +72,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.DeterministicMechanismDesignDomin
 open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyScan)
 open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity.Karp (pairs adjBits)
+open Cslib.Complexity.DenseSAT.Converter (delimit_eq bitEncode_cons bitEncode_eq_flatMap
+  length_bitEncode_list)
 
 /-! ### Iterated finite-state scans -/
 
@@ -88,12 +90,6 @@ private theorem scan_length_le {Q : Type} (step : Q → Bool → Q × List Bool)
     simp only [scan, List.length_append, List.length_cons]
     omega
 
-private theorem length_bitEncode_bits (l : List Bool) :
-    (bitEncode l).length = 3 * l.length := by
-  rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_list,
-    Cslib.Complexity.DenseSAT.Converter.encSnd, List.length_flatMap]
-  simp [Nat.mul_comm]
-
 /-- A scan iterated as often as three times the length of its start, between two
 polynomial-time maps, is polynomial-time, if one pass adds at most a constant to the length. -/
 private theorem isPolyTime_iter {init ex : List Bool → List Bool} (hi : IsPolyTime init)
@@ -102,11 +98,11 @@ private theorem isPolyTime_iter {init ex : List Bool → List Bool} (hi : IsPoly
     (hc : ∀ l, (scan st fi q l).length ≤ l.length + c) :
     IsPolyTime (fun x => ex ((scan st fi q)^[3 * (init x).length + 1] (init x))) := by
   have hit := (polyScan st fi q).iterate (3 * c) (fun l => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
+    rw [length_bitEncode_list, length_bitEncode_list]
     have := hc l
     omega)
   have h := (hi.comp hit).comp he
-  simpa [Function.comp_def, length_bitEncode_bits] using h
+  simpa [Function.comp_def, length_bitEncode_list] using h
 
 /-! ### The walker
 
@@ -193,11 +189,9 @@ private def wstep (ch : Ev → List Bool) : St → St
   | (.d :: q, bs, o) => (q ++ [.d], bs, o ++ emit ch (cellEv .d (mark q)))
   | (.w :: q, bs, o) => (q ++ [.w], bs, o ++ emit ch (cellEv .w (mark q)))
 
-private def esc (bs : List Bool) : List Bool := bs.flatMap fun c => [true, c]
-
 /-- The walker state as a bit string. -/
 private def flat : St → List Bool
-  | (q, bs, o) => q.flatMap Sym.code ++ [true, true, true] ++ esc bs ++ false :: o
+  | (q, bs, o) => q.flatMap Sym.code ++ [true, true, true] ++ delimit bs ++ o
 
 /-! The pass as a finite-state scan of `flat`. -/
 
@@ -293,29 +287,29 @@ private theorem wraw_bt_false (a : Act) : wraw (.bt a) false = (.ot a.out, [fals
 
 private theorem scan_bt (ch : Ev → List Bool) (a : Act)
     (hna : ∀ c, wraw (.bh a) c = (.bt a, [true, c])) (bs rest : List Bool) :
-    scan wraw (wfin ch) (.bt a) (esc bs ++ false :: rest) =
-      esc bs ++ false :: (rest ++ emit ch a.out) := by
+    scan wraw (wfin ch) (.bt a) (delimit bs ++ rest) =
+      delimit bs ++ (rest ++ emit ch a.out) := by
   induction bs with
-  | nil => simp [esc, scan, wraw_bt_false, scan_ot]
+  | nil => simp [delimit, scan, wraw_bt_false, scan_ot]
   | cons c bs ih =>
-    simp only [esc, List.flatMap_cons, List.cons_append, List.nil_append] at ih ⊢
+    simp only [delimit, List.cons_append] at ih ⊢
     simp only [scan, wraw_bt_true, hna, List.nil_append, List.cons_append, ih]
 
 private theorem scan_bt_ofOpt (ch : Ev → List Bool) (x : Option Ev) (bs rest : List Bool) :
-    scan wraw (wfin ch) (.bt (Act.ofOpt x)) (esc bs ++ false :: rest) =
-      esc bs ++ false :: (rest ++ emit ch x) := by
+    scan wraw (wfin ch) (.bt (Act.ofOpt x)) (delimit bs ++ rest) =
+      delimit bs ++ (rest ++ emit ch x) := by
   have h : (Act.ofOpt x).out = x := by cases x <;> rfl
   rw [scan_bt ch _ (fun c => by cases x <;> rfl), h]
 
 private theorem scan_bt_pop_nil (ch : Ev → List Bool) (rest : List Bool) :
-    scan wraw (wfin ch) (.bt .pop) (esc [] ++ false :: rest) = false :: rest := by
-  simp [esc, scan, wraw, Act.out, scan_ot, emit]
+    scan wraw (wfin ch) (.bt .pop) (delimit [] ++ rest) = delimit [] ++ rest := by
+  simp [delimit, scan, wraw, Act.out, scan_ot, emit]
 
 private theorem scan_bt_pop_cons (ch : Ev → List Bool) (c : Bool) (bs rest : List Bool) :
-    scan wraw (wfin ch) (.bt .pop) (esc (c :: bs) ++ false :: rest) =
-      esc bs ++ false :: (rest ++ ch (.r1a c)) := by
+    scan wraw (wfin ch) (.bt .pop) (delimit (c :: bs) ++ rest) =
+      delimit bs ++ (rest ++ ch (.r1a c)) := by
   have h := scan_bt ch (.ev (.r1a c)) (fun _ => rfl) bs rest
-  simp only [esc, List.flatMap_cons, List.cons_append, List.nil_append] at h ⊢
+  simp only [delimit, List.cons_append] at h ⊢
   simp only [scan, wraw, List.nil_append]
   exact h
 
@@ -336,7 +330,7 @@ private theorem scan_front (ch : Ev → List Bool) (s : Sym) (l : List Bool) :
   cases s <;> rfl
 
 private theorem flat_eq (q : List Sym) (bs : List Bool) (o : List Bool) :
-    flat (q, bs, o) = q.flatMap Sym.code ++ true :: true :: true :: (esc bs ++ false :: o) := by
+    flat (q, bs, o) = q.flatMap Sym.code ++ true :: true :: true :: (delimit bs ++ o) := by
   simp [flat]
 
 private theorem scan_cell (ch : Ev → List Bool) (s : Sym) (hs : s ≠ .a) (hm : s.isMark = false)
@@ -349,7 +343,7 @@ private theorem scan_cell (ch : Ev → List Bool) (s : Sym) (hs : s ≠ .a) (hm 
   have hpush : pushes s false = s.code := by cases s <;> simp_all [pushes, Sym.isMark]
   rw [flat_eq, List.flatMap_cons, List.append_assoc, scan_front]
   simp only [hm2, hm, ↓reduceIte, Bool.false_eq_true]
-  have h := scan_u2 ch s none false q (esc bs ++ false :: o)
+  have h := scan_u2 ch s none false q (delimit bs ++ o)
   simp only [Option.none_or] at h
   rw [h, hact, hpush, scan_bt_ofOpt, flat_eq]
   simp
@@ -357,9 +351,9 @@ private theorem scan_cell (ch : Ev → List Bool) (s : Sym) (hs : s ≠ .a) (hm 
 private theorem scan_m2rest (ch : Ev → List Bool) (drop : Bool) (ts : List Sym) (bs : List Bool)
     (o : List Bool) :
     scan wraw (wfin ch) (.u .m2 (some .m2) 2 drop .e0)
-        (ts.flatMap Sym.code ++ true :: true :: true :: (esc bs ++ false :: o)) =
+        (ts.flatMap Sym.code ++ true :: true :: true :: (delimit bs ++ o)) =
       ts.flatMap Sym.code ++ (pushes .m2 drop ++ true :: true :: true ::
-        (esc bs ++ false :: (o ++ ch (.r2m (!drop))))) := by
+        (delimit bs ++ (o ++ ch (.r2m (!drop))))) := by
   rw [scan_u2]
   have h2 : act .m2 ((some Sym.m2).or (mark ts)) drop = Act.ofOpt (some (.r2m (!drop))) := rfl
   rw [h2, scan_bt_ofOpt]
@@ -377,7 +371,7 @@ private theorem scan_flat (ch : Ev → List Bool) (st : St) :
     | w => rw [scan_cell ch .w (by decide) rfl]; rfl
     | a =>
       rw [flat_eq, List.flatMap_cons, List.append_assoc, scan_front]
-      have h := scan_u2 ch .a none false q (esc bs ++ false :: o)
+      have h := scan_u2 ch .a none false q (delimit bs ++ o)
       simp only [Option.none_or] at h
       simp only [Sym.isMark, Bool.false_eq_true, ↓reduceIte, reduceCtorEq] at h ⊢
       rw [h]
@@ -386,7 +380,7 @@ private theorem scan_flat (ch : Ev → List Bool) (st : St) :
         cases bs with
         | nil =>
           rw [scan_bt_pop_nil]
-          simp [flat_eq, pushes, esc]
+          simp [flat_eq, pushes, delimit]
         | cons c bs =>
           rw [scan_bt_pop_cons]
           simp [flat_eq, pushes]
@@ -394,7 +388,7 @@ private theorem scan_flat (ch : Ev → List Bool) (st : St) :
         simp [flat_eq]
     | m1 =>
       rw [flat_eq, List.flatMap_cons, List.append_assoc, scan_front]
-      have h := scan_u2 ch .m1 (some .m1) false q (esc bs ++ false :: o)
+      have h := scan_u2 ch .m1 (some .m1) false q (delimit bs ++ o)
       simp only [Option.some_or] at h
       simp only [Sym.isMark, ↓reduceIte, reduceCtorEq] at h ⊢
       rw [h]
@@ -403,7 +397,7 @@ private theorem scan_flat (ch : Ev → List Bool) (st : St) :
       simp [wstep, flat_eq, pushes, emit]
     | mz =>
       rw [flat_eq, List.flatMap_cons, List.append_assoc, scan_front]
-      have h := scan_u2 ch .mz (some .mz) false q (esc bs ++ false :: o)
+      have h := scan_u2 ch .mz (some .mz) false q (delimit bs ++ o)
       simp only [Option.some_or] at h
       simp only [Sym.isMark, ↓reduceIte, reduceCtorEq] at h ⊢
       rw [h]
@@ -860,15 +854,15 @@ private def ifin (o : List Bool) : IQ → List Bool
   | _ => []
 
 private theorem iscan_bits (o bs : List Bool) :
-    scan iraw (ifin o) .bt bs = esc bs ++ false :: o := by
+    scan iraw (ifin o) .bt bs = delimit bs ++ o := by
   induction bs with
   | nil => rfl
-  | cons c bs ih => simp [scan, iraw, ih, esc]
+  | cons c bs ih => simp [scan, iraw, ih, delimit]
 
 private theorem iscan_np (o : List Bool) (n : ℕ) (bs : List Bool) :
     scan iraw (ifin o) .np (List.replicate n true ++ false :: bs) =
       (List.replicate n Sym.a).flatMap Sym.code ++ Sym.d.code ++ Sym.m1.code ++
-        [true, true, true] ++ esc bs ++ false :: o := by
+        [true, true, true] ++ delimit bs ++ o := by
   induction n with
   | zero => simp [scan, iraw, iscan_bits]
   | succ n ih => simp [List.replicate_succ, scan, iraw, ih]
@@ -908,12 +902,12 @@ private theorem xscan_flat (q : List Sym) (bs : List Bool) (o : List Bool) :
     induction l with
     | nil => rfl
     | cons x l ih => simp [scan, xraw, ih]
-  have hb : scan xraw (fun _ => []) .b0 (esc bs ++ false :: o) = o := by
+  have hb : scan xraw (fun _ => []) .b0 (delimit bs ++ o) = o := by
     induction bs with
-    | nil => simp [esc, scan, xraw, ho]
-    | cons c bs ih => simpa [esc, scan, xraw] using ih
+    | nil => simp [delimit, scan, xraw, ho]
+    | cons c bs ih => simpa [delimit, scan, xraw] using ih
   have hq : ∀ q : List Sym, scan xraw (fun _ => []) .c0
-      (q.flatMap Sym.code ++ true :: true :: true :: (esc bs ++ false :: o)) = o := by
+      (q.flatMap Sym.code ++ true :: true :: true :: (delimit bs ++ o)) = o := by
     intro q
     induction q with
     | nil => simpa [scan, xraw] using hb
@@ -1021,11 +1015,7 @@ private theorem length_flat (q : List Sym) (bs : List Bool) (o : List Bool) :
     induction q with
     | nil => rfl
     | cons s q ih => cases s <;> simp [Sym.code, ih] <;> omega
-  have hb : (esc bs).length = 2 * bs.length := by
-    induction bs with
-    | nil => rfl
-    | cons c bs ih => simp [esc] at ih ⊢; omega
-  simp [flat, hq, hb]
+  simp [flat, hq, length_delimit]
   omega
 
 private theorem walkPiece_succ (ch : Ev → List Bool) (o0 : List Bool) (k m : ℕ)
@@ -1093,7 +1083,6 @@ private theorem cntPiece_right (k n : ℕ) (bs : List Bool) :
 /-! ### The instance and its code -/
 
 open QuadraticProgramming (RatCode ratVal)
-open Cslib.Complexity.DenseSAT.Converter (delimit_eq)
 
 private def zeroR : RatCode := ((0, 0), 1)
 
@@ -1173,22 +1162,14 @@ private def chA : Ev → List Bool
 private theorem reps_succ (n : ℕ) (l : List Bool) : reps (n + 1) l = l ++ reps n l := by
   simp [reps, List.replicate_succ]
 
-private theorem bitEncode_cells (cells : List RatCode) :
-    bitEncode cells = cells.flatMap fun r => delimit (bitEncode r) := go cells
-where
-  go {α : Type} [BitstringEncoding α] (l : List α) :
-      bitEncode l = l.flatMap fun a => delimit (bitEncode a) := by
-    change ((l.map bitEncode).map delimit).flatten = _
-    simp [List.flatMap_def, Function.comp_def]
-
 private theorem bitEncode_row (row : List RatCode) :
     delimit (bitEncode row) = row.flatMap cellU ++ [false] := by
-  rw [delimit_eq, bitEncode_cells, List.flatMap_assoc]
+  rw [delimit_eq, bitEncode_eq_flatMap, List.flatMap_assoc]
   rfl
 
 private theorem bitEncode_rows (rows : List (List RatCode)) :
     bitEncode rows = rows.flatMap fun row => row.flatMap cellU ++ [false] := by
-  rw [bitEncode_cells.go]
+  rw [bitEncode_eq_flatMap]
   induction rows with
   | nil => rfl
   | cons row rows ih => rw [List.flatMap_cons, List.flatMap_cons, bitEncode_row, ih]
@@ -1196,7 +1177,7 @@ private theorem bitEncode_rows (rows : List (List RatCode)) :
 private theorem bitEncode_oRow (cells : List RatCode) :
     delimit (bitEncode [cells]) = cells.flatMap cellO ++ [true, false, false] := by
   change delimit (delimit (bitEncode cells) ++ []) = _
-  rw [List.append_nil, delimit_eq, delimit_eq, bitEncode_cells]
+  rw [List.append_nil, delimit_eq, delimit_eq, bitEncode_eq_flatMap]
   have d2 : ∀ l : List Bool, (l.flatMap fun b => [true, b]).flatMap (fun b => [true, b]) =
       l.flatMap fun b => [true, true, true, b] := by
     simp [List.flatMap_assoc]
@@ -1247,9 +1228,6 @@ private theorem flatMap_const {α : Type} (l : List α) (c : List Bool) :
 
 private theorem reps_succ' (n : ℕ) (l : List Bool) : reps (n + 1) l = reps n l ++ l := by
   simp [reps, List.replicate_succ']
-
-private theorem bitEncode_cons {α : Type} [BitstringEncoding α] (a : α) (l : List α) :
-    bitEncode (a :: l) = delimit (bitEncode a) ++ bitEncode l := rfl
 
 private theorem rowsOut_chO (x y : ℕ) (bs : List Bool) (hbs : bs.length = need x) :
     rowsOut chO x y bs = bitEncode (oRows x y) := by
@@ -1380,10 +1358,10 @@ private theorem reduceKG_eq (k n : ℕ) (bs : List Bool)
 
 /-! ### Pair bits row by row -/
 
-private theorem idxOf_row0 (n w : ℕ) (hw0 : 0 < w) (hw : w ≤ n) :
+private theorem idxOf_row0 (n w : ℕ) (hw : w ≤ n) :
     ((List.range n).reverse.map (fun j => (0, j + 1))).idxOf (0, w) = n - w := by
   induction n with
-  | zero => omega
+  | zero => simp
   | succ n ih =>
     rw [List.range_succ, List.reverse_append, List.reverse_singleton, List.singleton_append,
       List.map_cons, List.idxOf_cons]
@@ -1414,7 +1392,7 @@ private theorem kgAdj_zero (n : ℕ) (bs : List Bool) (hbs : bs.length = (pairs 
     simp only [List.mem_map, List.mem_reverse, List.mem_range, Prod.mk.injEq, true_and]
     exact ⟨w - 1, by omega, by omega⟩
   rw [Cslib.Complexity.Karp.KGVerify.pairs_succ, List.idxOf_append_of_mem hm,
-    idxOf_row0 n w hw0 hw]
+    idxOf_row0 n w hw]
 
 private theorem kgAdj_succ (n : ℕ) (bs : List Bool) (hbs : bs.length = (pairs (n + 1)).length)
     (i j : ℕ) (hij : i < j) (hj : j < n) :
