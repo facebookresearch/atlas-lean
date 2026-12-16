@@ -10,15 +10,15 @@ The square root has positive real part on that ray. The conclusion is local to t
 
 ## Depends on
 
-- [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
-- [Absolutely continuous function on an interval](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
-- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
+- [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
 
 - [High-energy comparison for the left fundamental pair](high-energy-comparison-for-the-left-fundamental-pair.md): the estimates control the growth of the entire comparison built from the two left-initial-value pairs; the common angle rotates the pairs by (9.76).
-- [Locally uniform limits of holomorphic functions are holomorphic](../../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md): the Volterra partial sums for fixed initial data are polynomial in the spectral parameter and converge uniformly on compact parameter sets in the proof of Theorem 9.1; this gives the entire dependence used for the comparison function.
-- [An entire function of sublinear growth is constant](../../../../complex-analysis/entire-functions/liouville-type-theorems/exists-const-of-differentiable-of-tendst.md): after the sector argument gives boundedness, dividing by the spectral variable gives sublinear growth; constancy and decay on the ray force the comparison to vanish.
+- [Locally uniform limits of holomorphic functions are holomorphic](../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md): the Volterra partial sums for fixed initial data are polynomial in the spectral parameter and converge uniformly on compact parameter sets in the proof of Theorem 9.1; this gives the entire dependence used for the comparison function.
+- [An entire function of sublinear growth is constant](../../../complex-analysis/entire-functions/liouville-type-theorems/exists-const-of-differentiable-of-tendst.md): after the sector argument gives boundedness, dividing by the spectral variable gives sublinear growth; constancy and decay on the ray force the comparison to vanish.
 
 ## Expansion
 
