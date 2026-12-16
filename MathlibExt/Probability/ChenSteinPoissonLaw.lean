@@ -45,7 +45,8 @@ different. The solution `f` is `ProbabilityTheory.poissonSteinSolution λ 1_A`, 
 `MathlibExt.Probability.PoissonSteinSolution` proves for every function with values in `[0, 1]`.
 The bound on `f(k + 1) - f(k)` follows from the signs of the coefficients of the masses of `A`
 below, at and above `k`, with the tail inequalities `(λ - k) P(Z ≤ k) ≤ λ P(Z = k)` and
-`(k + 1 - λ) P(Z > k) ≤ λ P(Z = k)` of that module.
+`(k + 1 - λ) P(Z > k) ≤ λ P(Z = k)` and the bounds on the partial sums and tails of a Poisson mean
+from that module.
 
 ## References
 
@@ -61,13 +62,6 @@ open MeasureTheory ProbabilityTheory
 open ProbabilityTheory.ChenStein
 open scoped ENNReal
 
-section ENatSums
-
-private theorem natCast_toNat_le_toENNReal (s : ℕ∞) : ((s.toNat : ℕ) : ℝ≥0∞) ≤ (s : ℝ≥0∞) := by
-  cases s using ENat.recTopCoe <;> simp
-
-end ENatSums
-
 section Analytic
 
 /-- `λ F(k - 1) ≤ k (F(k) - P(Z = 0))`, for `Z` Poisson of mean `λ` and `F(j) = P(Z ≤ j)`. -/
@@ -80,59 +74,10 @@ private theorem lam_mul_sum_range_le_sub {l : ℝ} (hl : 0 ≤ l) (k : ℕ) :
   have hik : (i : ℝ) + 1 ≤ k := by exact_mod_cast Finset.mem_range.mp hi
   nlinarith [poissonWeight_nonneg hl (i + 1)]
 
-/-- `∑_{i < n} (1_A(i) - c) P(Z = i) = P(Z ∈ A, Z < n) - c P(Z < n)`. -/
-private theorem sum_indicator_sub (l : ℝ) (A : Set ℕ) (c : ℝ) (n : ℕ) :
-    ∑ i ∈ Finset.range n, (A.indicator 1 i - c) * poissonWeight l i =
-      ∑ i ∈ Finset.range n, A.indicator 1 i * poissonWeight l i -
-        c * ∑ i ∈ Finset.range n, poissonWeight l i := by
-  rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun i _ => by ring
-
 /-- `0 ≤ 1_A(i) ≤ 1`. -/
-private theorem indicator_bounds (A : Set ℕ) (i : ℕ) :
-    0 ≤ A.indicator (1 : ℕ → ℝ) i ∧ A.indicator (1 : ℕ → ℝ) i ≤ 1 := by
+private theorem indicator_mem_Icc (A : Set ℕ) (i : ℕ) :
+    A.indicator (1 : ℕ → ℝ) i ∈ Set.Icc 0 1 := by
   by_cases h : i ∈ A <;> simp [h]
-
-/-- The tail `c - P(Z ∈ A, Z < n)` lies in `[0, P(Z ≥ n)]` when `c = P(Z ∈ A)`. -/
-private theorem tail_bounds {l : ℝ} (hl : 0 ≤ l) (A : Set ℕ) {c : ℝ}
-    (hc : HasSum (fun i => A.indicator 1 i * poissonWeight l i) c) (n : ℕ) :
-    0 ≤ c - ∑ i ∈ Finset.range n, A.indicator 1 i * poissonWeight l i ∧
-      c - ∑ i ∈ Finset.range n, A.indicator 1 i * poissonWeight l i ≤
-        ∑' i, poissonWeight l (i + n) := by
-  have hs := (hasSum_poissonWeight l).summable
-  have h := hc.summable.sum_add_tsum_nat_add n
-  rw [hc.tsum_eq] at h
-  have ht : c - ∑ i ∈ Finset.range n, A.indicator 1 i * poissonWeight l i =
-      ∑' i, A.indicator 1 (i + n) * poissonWeight l (i + n) := by linarith
-  rw [ht]
-  have hsn : Summable fun i => poissonWeight l (i + n) := (summable_nat_add_iff n).mpr hs
-  have hsa : Summable fun i => A.indicator 1 (i + n) * poissonWeight l (i + n) :=
-    (summable_nat_add_iff n).mpr hc.summable
-  refine ⟨tsum_nonneg fun i =>
-    mul_nonneg (indicator_bounds A _).1 (poissonWeight_nonneg hl _), ?_⟩
-  refine Summable.tsum_le_tsum (fun i => ?_) hsa hsn
-  exact mul_le_of_le_one_left (poissonWeight_nonneg hl _) (indicator_bounds A _).2
-
-/-- `0 ≤ P(Z ∈ A, Z < n) ≤ P(Z < n)`. -/
-private theorem sum_indicator_bounds {l : ℝ} (hl : 0 ≤ l) (A : Set ℕ) (n : ℕ) :
-    0 ≤ ∑ i ∈ Finset.range n, A.indicator 1 i * poissonWeight l i ∧
-      ∑ i ∈ Finset.range n, A.indicator 1 i * poissonWeight l i ≤
-        ∑ i ∈ Finset.range n, poissonWeight l i :=
-  ⟨Finset.sum_nonneg fun i _ => mul_nonneg (indicator_bounds A i).1 (poissonWeight_nonneg hl i),
-    Finset.sum_le_sum fun i _ =>
-      mul_le_of_le_one_left (poissonWeight_nonneg hl i) (indicator_bounds A i).2⟩
-
-/-- `HasSum (fun i => 1_A(i) P(Z = i)) c` for the mean `c` of `1_A` that
-`ProbabilityTheory.poissonSteinSolution` uses. -/
-private theorem hasSum_indicator_mul_poissonWeight {l : ℝ} (hl : 0 ≤ l) (A : Set ℕ) :
-    HasSum (fun i => A.indicator 1 i * poissonWeight l i)
-      (∑' n, poissonWeight l n * A.indicator 1 n) := by
-  have hs : Summable fun i => A.indicator (1 : ℕ → ℝ) i * poissonWeight l i :=
-    (hasSum_poissonWeight l).summable.of_nonneg_of_le
-      (fun i => mul_nonneg (indicator_bounds A i).1 (poissonWeight_nonneg hl i))
-      fun i => mul_le_of_le_one_left (poissonWeight_nonneg hl i) (indicator_bounds A i).2
-  rw [tsum_congr fun n => mul_comm (poissonWeight l n) (A.indicator 1 n)]
-  exact hs.hasSum
 
 /-- Real-arithmetic core of the bound on `Δ f`. -/
 private theorem abs_delta_aux {l K π π' p0 F' G x e r : ℝ} (hl : 0 < l) (hK : 0 < K)
@@ -181,26 +126,32 @@ private theorem abs_poissonSteinSolution_indicator_sub_le {l : ℝ} (hl : 0 < l)
     (k : ℕ) :
     |poissonSteinSolution l (A.indicator 1) (k + 2) -
         poissonSteinSolution l (A.indicator 1) (k + 1)| ≤ (1 - Real.exp (-l)) / l := by
-  have hc := hasSum_indicator_mul_poissonWeight hl.le A
+  have hu := indicator_mem_Icc A
+  -- the partial sums and the tail beyond `k + 1` of the mean of `1_A`, and of the weights
+  have htail := (summable_poissonWeight_mul hl.le hu).sum_add_tsum_nat_add (k + 2)
+  have hsum := (hasSum_poissonWeight l).summable.sum_add_tsum_nat_add (k + 2)
+  rw [(hasSum_poissonWeight l).tsum_eq] at hsum
+  obtain ⟨hr0, hrG⟩ := tsum_poissonWeight_mul_nat_add_mem_Icc hl.le hu (k + 2)
+  obtain ⟨hx0, hxF⟩ := sum_range_poissonWeight_mul_mem_Icc hl.le hu (k + 1)
+  obtain ⟨he0, he1⟩ := hu (k + 1)
+  have hnum : ∀ (c : ℝ) (m : ℕ),
+      ∑ i ∈ Finset.range m, (A.indicator 1 i - c) * poissonWeight l i =
+        ∑ i ∈ Finset.range m, poissonWeight l i * A.indicator 1 i -
+          c * ∑ i ∈ Finset.range m, poissonWeight l i := fun c m => by
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun i _ => by ring
   simp only [poissonSteinSolution]
+  rw [hnum, hnum]
+  rw [Finset.sum_range_succ (fun i => poissonWeight l i * A.indicator 1 i) (k + 1)] at htail ⊢
+  rw [Finset.sum_range_succ (fun i => poissonWeight l i) (k + 1)] at hsum ⊢
+  rw [mul_comm (poissonWeight l (k + 1)) (A.indicator 1 (k + 1))] at htail ⊢
   set c := ∑' n, poissonWeight l n * A.indicator 1 n
-  rw [sum_indicator_sub, sum_indicator_sub, Finset.sum_range_succ _ (k + 1),
-    Finset.sum_range_succ (fun i => poissonWeight l i) (k + 1)]
-  set x := ∑ i ∈ Finset.range (k + 1), A.indicator 1 i * poissonWeight l i
+  set x := ∑ i ∈ Finset.range (k + 1), poissonWeight l i * A.indicator 1 i
   set F' := ∑ i ∈ Finset.range (k + 1), poissonWeight l i
   set G := ∑' i, poissonWeight l (i + (k + 2))
   set e := A.indicator (1 : ℕ → ℝ) (k + 1)
-  set r := c - (x + e * poissonWeight l (k + 1)) with hr
-  have hs := (hasSum_poissonWeight l).summable
-  have hc' : c = x + e * poissonWeight l (k + 1) + r := by rw [hr]; ring
-  have hsum : F' + poissonWeight l (k + 1) + G = 1 := by
-    have h := hs.sum_add_tsum_nat_add (k + 2)
-    rw [(hasSum_poissonWeight l).tsum_eq, Finset.sum_range_succ] at h
-    exact h
-  obtain ⟨hr0, hrG⟩ := tail_bounds hl.le A hc (k + 2)
-  rw [Finset.sum_range_succ] at hr0 hrG
-  obtain ⟨hx0, hxF⟩ := sum_indicator_bounds hl.le A (k + 1)
-  obtain ⟨he0, he1⟩ := indicator_bounds A (k + 1)
+  set r := ∑' i, poissonWeight l (i + (k + 2)) * A.indicator 1 (i + (k + 2))
+  have hc' : c = x + e * poissonWeight l (k + 1) + r := htail.symm
   have hE1 : l * F' ≤ (k + 1 : ℕ) * (F' + poissonWeight l (k + 1)) := by
     have h := sub_mul_sum_range_poissonWeight_le hl.le (k + 1)
     rw [Finset.sum_range_succ (fun i => poissonWeight l i) (k + 1)] at h
@@ -234,10 +185,6 @@ private theorem lam_pos {Ω I : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   obtain ⟨a⟩ := hX.nonempty
   exact ENNReal.toReal_pos ((hX.pos a).trans_le (le_tsum (pr P X) a)).ne' hX.sum_ne_top
 
-private theorem measurable_natCast_comp {Ω : Type*} [MeasurableSpace Ω] {Y : Ω → ℕ}
-    (hY : Measurable Y) : Measurable fun ω => (Y ω : ℝ) :=
-  (measurable_of_countable (fun n : ℕ => (n : ℝ))).comp hY
-
 private theorem measurable_toNat_W {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
     {P : Measure Ω} {X : I → Ω → ℕ} {B : I → Set I} (hX : BernoulliSetting P X B) :
     Measurable fun ω => (W X ω).toNat :=
@@ -247,30 +194,13 @@ private theorem toENNReal_W {Ω I : Type*} (X : I → Ω → ℕ) (ω : Ω) :
     ((W X ω : ℕ∞) : ℝ≥0∞) = ∑' a, (X a ω : ℝ≥0∞) := by
   rw [W, toENNReal_tsum]; simp
 
-private theorem lintegral_W {Ω I : Type*} [MeasurableSpace Ω] [Countable I] {P : Measure Ω}
-    {X : I → Ω → ℕ} {B : I → Set I} (hX : BernoulliSetting P X B) :
-    ∫⁻ ω, (W X ω : ℝ≥0∞) ∂P = ∑' a, pr P X a := by
-  simp_rw [toENNReal_W]
-  exact lintegral_tsum fun a =>
-    ((measurable_of_countable (fun n : ℕ => (n : ℝ≥0∞))).comp (hX.measurable a)).aemeasurable
-
+/-- `W < ⊤` almost surely. -/
 private theorem ae_W_lt_top {Ω I : Type*} [MeasurableSpace Ω] [Countable I] {P : Measure Ω}
     {X : I → Ω → ℕ} {B : I → Set I} (hX : BernoulliSetting P X B) :
     ∀ᵐ ω ∂P, W X ω < ⊤ := by
-  have hm : Measurable fun ω => ((W X ω : ℕ∞) : ℝ≥0∞) :=
-    (measurable_of_countable (fun s : ℕ∞ => (s : ℝ≥0∞))).comp
-      (measurable_tsum_natCast hX.measurable)
-  filter_upwards [ae_lt_top' hm.aemeasurable (by rw [lintegral_W hX]; exact hX.sum_ne_top)]
-    with ω hω
-  rwa [← ENat.toENNReal_lt, ENat.toENNReal_top]
-
-private theorem integrable_toNat_W {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
-    {P : Measure Ω} {X : I → Ω → ℕ} {B : I → Set I} (hX : BernoulliSetting P X B) :
-    Integrable (fun ω => ((W X ω).toNat : ℝ)) P := by
-  refine ⟨(measurable_natCast_comp (measurable_toNat_W hX)).aestronglyMeasurable, ?_⟩
-  have h : ∫⁻ ω, ‖((W X ω).toNat : ℝ)‖ₑ ∂P ≤ ∫⁻ ω, (W X ω : ℝ≥0∞) ∂P :=
-    lintegral_mono fun ω => by rw [Real.eNorm_natCast]; exact natCast_toNat_le_toENNReal _
-  exact h.trans_lt (by rw [lintegral_W hX]; exact hX.sum_ne_top.lt_top)
+  filter_upwards [ae_tsum_natCast_ne_top hX.measurable hX.sum_ne_top] with ω hω
+  rw [← toENNReal_W] at hω
+  exact lt_top_iff_ne_top.2 (ENat.toENNReal_ne_top.1 hω)
 
 private theorem lawWToNat_real {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
     {P : Measure Ω} {X : I → Ω → ℕ} {B : I → Set I} (hX : BernoulliSetting P X B)
@@ -281,26 +211,17 @@ private theorem lawWToNat_real {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
       (measurable_of_countable _).aestronglyMeasurable]
 
 private theorem hasSum_poissonMeasure_real {l : ℝ} (hl : 0 ≤ l) (A : Set ℕ) :
-    HasSum (fun i => A.indicator 1 i * poissonWeight l i)
+    HasSum (fun i => poissonWeight l i * A.indicator 1 i)
       ((poissonMeasure l.toNNReal).real A) := by
   have hi : Integrable (A.indicator (1 : ℕ → ℝ)) (poissonMeasure l.toNNReal) :=
     (integrable_const (1 : ℝ)).indicator MeasurableSet.of_discrete
   have h := hasSum_integral_poissonMeasure hi
   rw [integral_indicator_one MeasurableSet.of_discrete, Real.coe_toNNReal l hl] at h
-  convert h using 1
-  ext i
-  simp only [poissonWeight, smul_eq_mul]
-  ring
+  exact h
 
 end Setting
 
 section Stein
-
-private theorem integrable_of_abs_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsFiniteMeasure P] {g : Ω → ℝ} (hg : Measurable g) (C : ℝ) (h : ∀ ω, |g ω| ≤ C) :
-    Integrable g P :=
-  Integrable.of_bound hg.aestronglyMeasurable C
-    (ae_of_all _ fun ω => (Real.norm_eq_abs _).trans_le (h ω))
 
 /-- Where `W < ⊤`: `W = U_α + V_α` and `U_α = X_α + Y_α` (through `ENat.toNat`), for the sums
 `U_α`, `V_α` and `Y_α` over `B_α`, its complement and `B_α \ {α}`. -/
@@ -314,12 +235,8 @@ private theorem toNat_W_split {Ω I : Type*} {X : I → Ω → ℕ} {B : I → S
     (CompleteLattice.summable.tsum_add_tsum_compl CompleteLattice.summable).symm
   have h2 : (∑' b : B a, (X b ω : ℕ∞)) =
       (X a ω : ℕ∞) + ∑' b : (B a \ {a} : Set I), (X b ω : ℕ∞) := by
-    have h := tsum_union_of_disjoint (f := fun b => (X b ω : ℕ∞))
-      (Set.disjoint_sdiff_right (s := ({a} : Set I)) (t := B a))
-    have hs : ∑' (x : ({a} : Set I)), (X x ω : ℕ∞) = X a ω :=
-      tsum_singleton a (fun b => (X b ω : ℕ∞))
-    rw [Set.union_sdiff_cancel (Set.singleton_subset_iff.mpr (hB a))] at h
-    rw [h, hs]
+    have h := tsum_insert (f := fun b => (X b ω : ℕ∞)) (s := B a \ {a}) (i := a) (by simp)
+    rwa [Set.insert_sdiff_self_of_mem (hB a)] at h
   rw [h1] at hω
   obtain ⟨hU, hV⟩ := WithTop.add_ne_top.mp hω.ne
   have hY := (WithTop.add_ne_top.mp (h2 ▸ hU)).2
@@ -355,7 +272,8 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
   have hNm : Measurable N := measurable_toNat_W hX
   have hVfm : Measurable Vf := measurable_tsum_natCast fun b => hX.measurable b
   have hVm : Measurable V := (measurable_of_countable ENat.toNat).comp hVfm
-  have hXa : Measurable fun ω => (X a ω : ℝ) := measurable_natCast_comp (hX.measurable a)
+  have hXa : Measurable fun ω => (X a ω : ℝ) :=
+    (measurable_of_countable (fun n : ℕ => (n : ℝ))).comp (hX.measurable a)
   have hfN : Measurable fun ω => f (N ω) := (measurable_of_countable f).comp hNm
   have hfN1 : Measurable fun ω => f (N ω + 1) :=
     (measurable_of_countable fun n => f (n + 1)).comp hNm
@@ -365,28 +283,32 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
   have hX0 : ∀ ω, (0 : ℝ) ≤ X a ω := fun ω => Nat.cast_nonneg _
   have hsplit : ∀ ω, W X ω < ⊤ → N ω = U ω + V ω ∧ U ω = X a ω + Y ω :=
     fun ω hω => toNat_W_split hX.mem a hω
+  have hcast : ∀ s : ℕ∞, ((s.toNat : ℕ) : ℝ≥0∞) ≤ (s : ℝ≥0∞) := fun s =>
+    ENat.toENNReal_le.2 (ENat.natCast_toNat_le_self s)
   -- integrability of the pieces, all bounded
   have iU : Integrable (fun ω => p * (f (N ω + 1) - f (V ω + 1))) P :=
-    integrable_of_abs_le (measurable_const.mul (hfN1.sub hfV1)) 2 fun ω => by
-      rw [abs_mul, abs_of_nonneg hp0]
+    Integrable.of_bound (measurable_const.mul (hfN1.sub hfV1)).aestronglyMeasurable 2
+      (ae_of_all _ fun ω => by
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hp0]
       have := (abs_sub _ _).trans (add_le_add (hf (N ω + 1)) (hf (V ω + 1)))
-      nlinarith [abs_nonneg (f (N ω + 1) - f (V ω + 1))]
+      nlinarith [abs_nonneg (f (N ω + 1) - f (V ω + 1))])
   have iV : Integrable (fun ω => (p - X a ω) * f (V ω + 1)) P :=
-    integrable_of_abs_le ((measurable_const.sub hXa).mul hfV1) 1 fun ω => by
-      rw [abs_mul]
+    Integrable.of_bound ((measurable_const.sub hXa).mul hfV1).aestronglyMeasurable 1
+      (ae_of_all _ fun ω => by
+      rw [Real.norm_eq_abs, abs_mul]
       have h1 : |p - X a ω| ≤ 1 := abs_le.mpr ⟨by linarith [hX1 ω], by linarith [hX0 ω]⟩
-      nlinarith [abs_nonneg (p - X a ω), abs_nonneg (f (V ω + 1)), hf (V ω + 1)]
+      nlinarith [abs_nonneg (p - X a ω), abs_nonneg (f (V ω + 1)), hf (V ω + 1)])
   have iY : Integrable (fun ω => (X a ω : ℝ) * (f (V ω + 1) - f (N ω))) P :=
-    integrable_of_abs_le (hXa.mul (hfV1.sub hfN)) 2 fun ω => by
-      rw [abs_mul, abs_of_nonneg (hX0 ω)]
+    Integrable.of_bound (hXa.mul (hfV1.sub hfN)).aestronglyMeasurable 2 (ae_of_all _ fun ω => by
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hX0 ω)]
       have := (abs_sub _ _).trans (add_le_add (hf (V ω + 1)) (hf (N ω)))
-      nlinarith [abs_nonneg (f (V ω + 1) - f (N ω)), hX1 ω, hX0 ω]
+      nlinarith [abs_nonneg (f (V ω + 1) - f (N ω)), hX1 ω, hX0 ω])
   have iN1 : Integrable (fun ω => f (N ω + 1)) P :=
-    integrable_of_abs_le hfN1 1 fun ω => hf _
+    Integrable.of_bound hfN1.aestronglyMeasurable 1 (ae_of_all _ fun ω => hf _)
   have iXN : Integrable (fun ω => (X a ω : ℝ) * f (N ω)) P :=
-    integrable_of_abs_le (hXa.mul hfN) 1 fun ω => by
-      rw [abs_mul, abs_of_nonneg (hX0 ω)]
-      nlinarith [abs_nonneg (f (N ω)), hf (N ω), hX1 ω, hX0 ω]
+    Integrable.of_bound (hXa.mul hfN).aestronglyMeasurable 1 (ae_of_all _ fun ω => by
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hX0 ω)]
+      nlinarith [abs_nonneg (f (N ω)), hf (N ω), hX1 ω, hX0 ω])
   -- a regrouping of the decomposition (12) of Arratia, Goldstein and Gordon
   have hdec : p * ∫ ω, f (N ω + 1) ∂P - ∫ ω, (X a ω : ℝ) * f (N ω) ∂P =
       (∫ ω, p * (f (N ω + 1) - f (V ω + 1)) ∂P +
@@ -399,7 +321,7 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
     congr 1; ext ω; ring
   -- the `b₁` term
   have hU_le : ∀ ω, (U ω : ℝ≥0∞) ≤ ∑' b : B a, (X b ω : ℝ≥0∞) := fun ω => by
-    refine (natCast_toNat_le_toENNReal _).trans_eq ?_
+    refine (hcast _).trans_eq ?_
     rw [toENNReal_tsum]; simp
   have hbU : ‖∫ ω, p * (f (N ω + 1) - f (V ω + 1)) ∂P‖ₑ ≤
       ENNReal.ofReal c₁ * (pr P X a * ∑' b : B a, pr P X b) := by
@@ -427,7 +349,7 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
           rfl
   -- the `b₂` term
   have hY_le : ∀ ω, (Y ω : ℝ≥0∞) ≤ ∑' b : (B a \ {a} : Set I), (X b ω : ℝ≥0∞) := fun ω => by
-    refine (natCast_toNat_le_toENNReal _).trans_eq ?_
+    refine (hcast _).trans_eq ?_
     rw [toENNReal_tsum]; simp
   have hbY : ‖∫ ω, (X a ω : ℝ) * (f (V ω + 1) - f (N ω)) ∂P‖ₑ ≤
       ENNReal.ofReal c₁ * ∑' b : (B a \ {a} : Set I), ∫⁻ ω, (X a ω * X b ω : ℝ≥0∞) ∂P := by
@@ -439,7 +361,7 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
           filter_upwards [ae_W_lt_top hX] with ω hω
           obtain ⟨hs1, hs2⟩ := hsplit ω hω
           rw [ENNReal.tsum_mul_left]
-          rcases (show X a ω = 0 ∨ X a ω = 1 by have := hX.le_one a ω; omega) with h0 | h1
+          rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (hX.le_one a ω) with h0 | h1
           · simp [h0]
           · have hl := hlip (V ω) (Y ω)
             rw [show V ω + 1 + Y ω = N ω by omega] at hl
@@ -461,8 +383,8 @@ private theorem eNorm_term_le {Ω I : Type*} [mΩ : MeasurableSpace Ω] [Countab
   have hm : outsideSumSigma X B a ≤ mΩ := hVfm.comap_le
   set ψ : Ω → ℝ := fun ω => (X a ω : ℝ) - p
   have hψi : Integrable ψ P :=
-    integrable_of_abs_le (hXa.sub measurable_const) 1 fun ω =>
-      abs_le.mpr ⟨by linarith [hX0 ω], by linarith [hX1 ω]⟩
+    Integrable.of_bound (hXa.sub measurable_const).aestronglyMeasurable 1 (ae_of_all _ fun ω =>
+      abs_le.mpr ⟨by linarith [hX0 ω], by linarith [hX1 ω]⟩)
   have hφm : StronglyMeasurable[outsideSumSigma X B a] fun ω => f (V ω + 1) := by
     have : Measurable[outsideSumSigma X B a] fun ω => f (V ω + 1) :=
       (measurable_of_countable fun s : ℕ∞ => f (s.toNat + 1)).comp (comap_measurable Vf)
@@ -507,7 +429,7 @@ private theorem ofReal_abs_lawWToNat_sub_le {P : Measure Ω} [IsProbabilityMeasu
   have hl : 0 < lam P X := lam_pos hX
   have hcu : ∑' n, poissonWeight (lam P X) n * A.indicator 1 n =
       (poissonMeasure (lam P X).toNNReal).real A :=
-    (hasSum_indicator_mul_poissonWeight hl.le A).unique (hasSum_poissonMeasure_real hl.le A)
+    (hasSum_poissonMeasure_real hl.le A).tsum_eq
   set c := (poissonMeasure (lam P X).toNNReal).real A
   set f := poissonSteinSolution (lam P X) (A.indicator 1)
   set c₁ := (1 - Real.exp (-lam P X)) / lam P X
@@ -515,7 +437,7 @@ private theorem ofReal_abs_lawWToNat_sub_le {P : Measure Ω} [IsProbabilityMeasu
   have hc₁ : 0 ≤ c₁ :=
     div_nonneg (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr hl.le))) hl.le
   have hf₀ : ∀ k, |f k| ≤ c₂ :=
-    abs_poissonSteinSolution_le hl fun n => ⟨(indicator_bounds A n).1, (indicator_bounds A n).2⟩
+    abs_poissonSteinSolution_le hl (indicator_mem_Icc A)
   have hf₂ : ∀ k, |f (k + 1)| ≤ c₂ := fun k => hf₀ (k + 1)
   have hf : ∀ k, |f k| ≤ 1 := fun k => (hf₀ k).trans (min_le_left _ _)
   have hlip : ∀ n j : ℕ, |f (n + 1 + j) - f (n + 1)| ≤ c₁ * j := by
@@ -537,14 +459,18 @@ private theorem ofReal_abs_lawWToNat_sub_le {P : Measure Ω} [IsProbabilityMeasu
   have hfN1 : Measurable fun ω => f (N ω + 1) :=
     (measurable_of_countable fun n => f (n + 1)).comp hNm
   have iA : Integrable (fun ω => A.indicator (1 : ℕ → ℝ) (N ω)) P :=
-    integrable_of_abs_le ((measurable_of_countable (A.indicator (1 : ℕ → ℝ))).comp hNm) 1
-      fun ω => by
-        obtain ⟨h0, h1⟩ := indicator_bounds A (N ω)
-        rw [abs_of_nonneg h0]; exact h1
-  have iN1 : Integrable (fun ω => f (N ω + 1)) P := integrable_of_abs_le hfN1 1 fun ω => hf _
+    Integrable.of_bound
+      ((measurable_of_countable (A.indicator (1 : ℕ → ℝ))).comp hNm).aestronglyMeasurable 1
+      (ae_of_all _ fun ω => by
+        obtain ⟨h0, h1⟩ := indicator_mem_Icc A (N ω)
+        rw [Real.norm_eq_abs, abs_of_nonneg h0]; exact h1)
+  have iN1 : Integrable (fun ω => f (N ω + 1)) P :=
+    Integrable.of_bound hfN1.aestronglyMeasurable 1 (ae_of_all _ fun ω => hf _)
+  have iW : Integrable (fun ω => (N ω : ℝ)) P :=
+    integrable_toNat_tsum_natCast hX.measurable hX.sum_ne_top
   have iNf : Integrable (fun ω => (N ω : ℝ) * f (N ω)) P := by
-    refine Integrable.mono' (integrable_toNat_W hX)
-      ((measurable_natCast_comp hNm).mul hfN).aestronglyMeasurable (ae_of_all _ fun ω => ?_)
+    refine Integrable.mono' iW (((measurable_of_countable (fun n : ℕ => (n : ℝ))).comp
+      hNm).mul hfN).aestronglyMeasurable (ae_of_all _ fun ω => ?_)
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
     exact mul_le_of_le_one_right (Nat.cast_nonneg _) (hf _)
   have hXf : ∀ a ω, ‖(X a ω : ℝ) * f (N ω)‖ₑ ≤ (X a ω : ℝ≥0∞) := fun a ω => by
@@ -566,7 +492,8 @@ private theorem ofReal_abs_lawWToNat_sub_le {P : Measure Ω} [IsProbabilityMeasu
       rw [tsum_mul_right, ← toNat_tsum_natCast]; rfl
     simp_rw [hpt]
     refine integral_tsum (fun a =>
-      ((measurable_natCast_comp (hX.measurable a)).mul hfN).aestronglyMeasurable) ?_
+      (((measurable_of_countable (fun n : ℕ => (n : ℝ))).comp (hX.measurable a)).mul
+        hfN).aestronglyMeasurable) ?_
     exact ne_top_of_le_ne_top hX.sum_ne_top
       (tsum_le_tsum fun a => lintegral_mono fun ω => hXf a ω)
   have hs1 : Summable fun a => (pr P X a).toReal * ∫ ω, f (N ω + 1) ∂P :=

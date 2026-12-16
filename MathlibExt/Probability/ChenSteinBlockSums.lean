@@ -157,13 +157,6 @@ end Analytic
 
 section BlockSums
 
-private theorem tsum_natCast_ne_top {α : Type*} {f : α → ℕ} (hf : ∑' a, (f a : ℝ≥0∞) ≠ ⊤) :
-    ∑' a, (f a : ℕ∞) ≠ ⊤ := by
-  intro h
-  have h' := toENNReal_tsum fun a => (f a : ℕ∞)
-  rw [h] at h'
-  exact hf (by simpa using h'.symm)
-
 private theorem tsum_subtype_eq_ite {α : Type*} (p : α → Prop) [DecidablePred p] (f : α → ℕ∞) :
     ∑' a : {a // p a}, f a = ∑' a, if p a then f a else 0 := by
   have := tsum_subtype {a | p a} f
@@ -243,7 +236,9 @@ private theorem one_le_blockSums {Ω I : Type*} {d : ℕ} {X : I → Ω → ℕ}
   have hle : (X a ω : ℕ∞) ≤ ∑' b : {b // part b = part a}, (X b ω : ℕ∞) :=
     (CompleteLattice.summable (f := fun b : {b // part b = part a} => (X b ω : ℕ∞))).le_tsum
       ⟨a, rfl⟩ fun _ _ => zero_le
-  obtain ⟨m, hm⟩ := ENat.ne_top_iff_exists.mp (tsum_natCast_ne_top hfin)
+  have hfin' : ∑' b : {b // part b = part a}, (X b ω : ℕ∞) ≠ ⊤ :=
+    ENat.toENNReal_ne_top.1 (by rw [toENNReal_tsum]; simpa using hfin)
+  obtain ⟨m, hm⟩ := ENat.ne_top_iff_exists.mp hfin'
   simp only [blockSums]
   rw [← hm] at hle ⊢
   rw [ha, Nat.cast_one, Nat.one_le_cast] at hle
@@ -267,31 +262,9 @@ end BlockSums
 
 section Estimates
 
-private theorem measurable_natCast_ennreal {Ω I : Type*} [MeasurableSpace Ω] {X : I → Ω → ℕ}
-    (hmeas : ∀ a, Measurable (X a)) (a : I) : Measurable fun ω => (X a ω : ℝ≥0∞) :=
-  (measurable_of_countable _).comp (hmeas a)
-
-private theorem measurable_natCast_real {Ω I : Type*} [MeasurableSpace Ω] {X : I → Ω → ℕ}
-    (hmeas : ∀ a, Measurable (X a)) (a : I) : Measurable fun ω => (X a ω : ℝ) :=
-  (measurable_of_countable _).comp (hmeas a)
-
-/-- Almost surely only finitely many `X_α` are nonzero. -/
-private theorem ae_tsum_ne_top {Ω I : Type*} [MeasurableSpace Ω] [Countable I] {P : Measure Ω}
-    {X : I → Ω → ℕ} (hmeas : ∀ a, Measurable (X a)) (hsum : ∑' a, pr P X a ≠ ⊤) :
-    ∀ᵐ ω ∂P, ∑' a, (X a ω : ℝ≥0∞) ≠ ⊤ := by
-  have hm : Measurable fun ω => ∑' a, (X a ω : ℝ≥0∞) :=
-    Measurable.tsum fun a => measurable_natCast_ennreal hmeas a
-  refine (ae_lt_top hm ?_).mono fun ω h => h.ne
-  rw [lintegral_tsum fun a => (measurable_natCast_ennreal hmeas a).aemeasurable]
-  exact hsum
-
 private theorem tsum_subtype_ne_top {I : Type*} {f : I → ℝ≥0∞} (p : I → Prop)
     (hf : ∑' a, f a ≠ ⊤) : ∑' a : {a // p a}, f a ≠ ⊤ :=
   ne_top_of_le_ne_top hf (tsum_comp_le_tsum_of_injective Subtype.val_injective f)
-
-private theorem eq_zero_or_one {Ω I : Type*} {X : I → Ω → ℕ} (hle : ∀ a ω, X a ω ≤ 1) (a : I)
-    (ω : Ω) : X a ω = 0 ∨ X a ω = 1 :=
-  Nat.le_one_iff_eq_zero_or_eq_one.mp (hle a ω)
 
 private theorem eNorm_sub_le_two_mul {α : Type*} {G : α → ℝ} {c : ℝ} (hG : ∀ w, |G w| ≤ c)
     (x y : α) : ‖G x - G y‖ₑ ≤ ENNReal.ofReal (2 * c) := by
@@ -299,12 +272,6 @@ private theorem eNorm_sub_le_two_mul {α : Type*} {G : α → ℝ} {c : ℝ} (hG
   refine ENNReal.ofReal_le_ofReal ?_
   have := abs_sub (G x) (G y)
   linarith [hG x, hG y]
-
-private theorem integrable_of_bound {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsFiniteMeasure P] {f : Ω → ℝ} (hf : Measurable f) (C : ℝ) (h : ∀ ω, |f ω| ≤ C) :
-    Integrable f P :=
-  Integrable.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall fun ω => by
-    simpa [Real.norm_eq_abs] using h ω)
 
 /-- The bound `c (2 p_a ∑_{β ∈ B_a} p_β + 2 ∑_{β ∈ B_a, β ≠ a} E X_a X_β
 + E |E(X_a - p_a | σ(X_β : β ∉ B_a))|)` for one index. -/
@@ -344,7 +311,10 @@ private theorem eNorm_integral_index_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
     iSup₂_le fun b _ => (hmeas b).comap_le
   have hVm' : Measurable[outsideSigma X B a] V := measurable_farBlockSums X B part a
   have hVm : Measurable V := hVm'.mono hm_le le_rfl
-  have hXm := measurable_natCast_real hmeas a
+  have hXe : ∀ b, Measurable fun ω => (X b ω : ℝ≥0∞) := fun b =>
+    (measurable_of_countable (fun n : ℕ => (n : ℝ≥0∞))).comp (hmeas b)
+  have hXm : Measurable fun ω => (X a ω : ℝ) :=
+    (measurable_of_countable (fun n : ℕ => (n : ℝ))).comp (hmeas a)
   have hUm : Measurable U :=
     (measurable_of_countable fun w : Fin d → ℕ => Function.update w k (w k - 1)).comp hWm
   have hGe : Measurable fun w : Fin d → ℕ => G (Function.update w k (w k + 1)) :=
@@ -363,32 +333,34 @@ private theorem eNorm_integral_index_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
     have h1 := (abs_le.mp (hXle ω)).2
     have h0 : (0 : ℝ) ≤ X a ω := Nat.cast_nonneg _
     rw [abs_le]; constructor <;> simp only [hg_def] <;> linarith
-  have hi₁ : Integrable f₁ P := integrable_of_bound
-    (measurable_const.mul ((hGe.comp hWm).sub hYm)) (p * (2 * c)) fun ω => by
-      rw [hf₁, abs_mul, abs_of_nonneg hp0]
+  have hi₁ : Integrable f₁ P := Integrable.of_bound
+    (measurable_const.mul ((hGe.comp hWm).sub hYm)).aestronglyMeasurable (p * (2 * c))
+    (ae_of_all _ fun ω => by
+      rw [Real.norm_eq_abs, hf₁, abs_mul, abs_of_nonneg hp0]
       gcongr
       have := abs_sub (G (Function.update (W ω) k (W ω k + 1))) (Y ω)
-      linarith [hG (Function.update (W ω) k (W ω k + 1)), hG (Function.update (V ω) k (V ω k + 1))]
+      linarith [hG (Function.update (W ω) k (W ω k + 1)), hG (Function.update (V ω) k (V ω k + 1))])
   have hYg : ∀ ω, |Y ω * g ω| ≤ c := fun ω => by
     rw [abs_mul]
     calc |Y ω| * |g ω| ≤ c * 1 := mul_le_mul (hG _) (hgle ω) (abs_nonneg _) hc
       _ = c := mul_one c
-  have hi₂ : Integrable f₂ P :=
-    integrable_of_bound (hYm.mul hgm).neg c fun ω => by rw [hf₂, abs_neg]; exact hYg ω
-  have hi₃ : Integrable f₃ P := integrable_of_bound
-    (hXm.mul (hYm.sub (hGe.comp hUm))) (1 * (2 * c)) fun ω => by
-      rw [hf₃, abs_mul]
+  have hi₂ : Integrable f₂ P := Integrable.of_bound (hYm.mul hgm).neg.aestronglyMeasurable c
+    (ae_of_all _ fun ω => by rw [Real.norm_eq_abs, hf₂, abs_neg]; exact hYg ω)
+  have hi₃ : Integrable f₃ P := Integrable.of_bound
+    (hXm.mul (hYm.sub (hGe.comp hUm))).aestronglyMeasurable (1 * (2 * c))
+    (ae_of_all _ fun ω => by
+      rw [Real.norm_eq_abs, hf₃, abs_mul]
       refine mul_le_mul (hXle ω) ?_ (abs_nonneg _) zero_le_one
       have := abs_sub (Y ω) (G (Function.update (U ω) k (U ω k + 1)))
-      linarith [hG (Function.update (U ω) k (U ω k + 1)), hG (Function.update (V ω) k (V ω k + 1))]
+      linarith [hG (Function.update (U ω) k (U ω k + 1)), hG (Function.update (V ω) k (V ω k + 1))])
   -- Almost surely the integrand is the sum of the three terms.
   have hae : (fun ω => p * G (Function.update (W ω) k (W ω k + 1)) - (X a ω : ℝ) * G (W ω))
       =ᵐ[P] fun ω => f₁ ω + f₂ ω + f₃ ω := by
-    filter_upwards [ae_tsum_ne_top hmeas hsum] with ω hω
+    filter_upwards [ae_tsum_natCast_ne_top hmeas hsum] with ω hω
     have hfin : ∑' b : {b // part b = k}, (X b ω : ℝ≥0∞) ≠ ⊤ := tsum_subtype_ne_top _ hω
     have key : (X a ω : ℝ) * G (W ω) =
         (X a ω : ℝ) * G (Function.update (U ω) k (U ω k + 1)) := by
-      rcases eq_zero_or_one hle a ω with h0 | h1
+      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (hle a ω) with h0 | h1
       · simp [h0]
       · have h1le : 1 ≤ W ω k := one_le_blockSums part h1 hfin
         congr 2
@@ -426,17 +398,17 @@ private theorem eNorm_integral_index_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
               _ ≤ _ := by gcongr
       _ = pr P X a * (ENNReal.ofReal (2 * c) * ∑' b : B a, pr P X b) := by
           have hm : Measurable fun ω => ∑' b : B a, (X b ω : ℝ≥0∞) :=
-            Measurable.tsum fun b : B a => measurable_natCast_ennreal hmeas (b : I)
+            Measurable.tsum fun b : B a => hXe (b : I)
           rw [lintegral_const_mul _ (hm.const_mul _), lintegral_const_mul _ hm,
-            lintegral_tsum fun b : B a =>
-              (measurable_natCast_ennreal hmeas (b : I)).aemeasurable]
+            lintegral_tsum fun b : B a => (hXe (b : I)).aemeasurable]
           rfl
   -- Second term: the conditional mean.
   have hT₂ : ‖∫ ω, f₂ ω ∂P‖ₑ ≤
       ENNReal.ofReal c * ∫⁻ ω, ‖P[g | outsideSigma X B a] ω‖ₑ ∂P := by
     have hYsm : StronglyMeasurable[outsideSigma X B a] Y := hYm'.stronglyMeasurable
-    have hgi : Integrable g P := integrable_of_bound hgm 1 hgle
-    have hYgi : Integrable (Y * g) P := integrable_of_bound (hYm.mul hgm) c hYg
+    have hgi : Integrable g P := Integrable.of_bound hgm.aestronglyMeasurable 1 (ae_of_all _ hgle)
+    have hYgi : Integrable (Y * g) P :=
+      Integrable.of_bound (hYm.mul hgm).aestronglyMeasurable c (ae_of_all _ hYg)
     have h1 : ∫ ω, (Y * g) ω ∂P = ∫ ω, (Y * P[g | outsideSigma X B a]) ω ∂P := by
       rw [← integral_condExp hm_le]
       exact integral_congr_ae (condExp_mul_of_stronglyMeasurable_left hYsm hYgi hgi)
@@ -455,14 +427,13 @@ private theorem eNorm_integral_index_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
   have hT₃ : ‖∫ ω, f₃ ω ∂P‖ₑ ≤ ENNReal.ofReal (2 * c) *
       ∑' b : (B a \ {a} : Set I), ∫⁻ ω, (X a ω * X b ω : ℝ≥0∞) ∂P := by
     refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
-    have hprod : ∀ b, Measurable fun ω => (X a ω * X b ω : ℝ≥0∞) := fun b =>
-      (measurable_natCast_ennreal hmeas a).mul (measurable_natCast_ennreal hmeas b)
+    have hprod : ∀ b, Measurable fun ω => (X a ω * X b ω : ℝ≥0∞) := fun b => (hXe a).mul (hXe b)
     calc ∫⁻ ω, ‖f₃ ω‖ₑ ∂P
         ≤ ∫⁻ ω, ENNReal.ofReal (2 * c) *
             ∑' b : (B a \ {a} : Set I), (X a ω * X b ω : ℝ≥0∞) ∂P := by
           refine lintegral_mono fun ω => ?_
           rw [hf₃, eNorm_mul]
-          rcases eq_zero_or_one hle a ω with h0 | h1
+          rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (hle a ω) with h0 | h1
           · simp [h0]
           · rw [show ‖(X a ω : ℝ)‖ₑ = 1 by simp [h1], one_mul]
             by_cases h : ∀ b ∈ B a, b ≠ a → X b ω = 0
@@ -472,7 +443,8 @@ private theorem eNorm_integral_index_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
               exact zero_le
             · push Not at h
               obtain ⟨b, hb, hba, hXb⟩ := h
-              have hXb1 : X b ω = 1 := (eq_zero_or_one hle b ω).resolve_left hXb
+              have hXb1 : X b ω = 1 :=
+                (Nat.le_one_iff_eq_zero_or_eq_one.mp (hle b ω)).resolve_left hXb
               have h1' : (1 : ℝ≥0∞) ≤
                   ∑' b : (B a \ {a} : Set I), (X a ω * X b ω : ℝ≥0∞) := by
                 refine le_trans ?_ (le_tsum (fun b : (B a \ {a} : Set I) =>
@@ -500,33 +472,6 @@ private theorem eNorm_integral_index_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
         rw [h2c]
         ring
 
-private theorem lintegral_blockSums_le {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
-    {P : Measure Ω} {X : I → Ω → ℕ} (hmeas : ∀ a, Measurable (X a)) {d : ℕ}
-    (part : I → Fin d) (k : Fin d) :
-    ∫⁻ ω, (blockSums X part ω k : ℝ≥0∞) ∂P ≤ ∑' a : {a // part a = k}, pr P X a := by
-  calc ∫⁻ ω, (blockSums X part ω k : ℝ≥0∞) ∂P
-      ≤ ∫⁻ ω, ∑' a : {a // part a = k}, (X a ω : ℝ≥0∞) ∂P := by
-        refine lintegral_mono fun ω => ?_
-        have h : ((∑' a : {a // part a = k}, (X a ω : ℕ∞) : ℕ∞) : ℝ≥0∞) =
-            ∑' a : {a // part a = k}, (X a ω : ℝ≥0∞) := by
-          rw [toENNReal_tsum]; simp
-        simp only [blockSums]
-        rw [← h]
-        generalize ∑' a : {a // part a = k}, (X a ω : ℕ∞) = n
-        induction n using ENat.recTopCoe <;> simp
-    _ = ∑' a : {a // part a = k}, pr P X a :=
-        lintegral_tsum fun a => (measurable_natCast_ennreal hmeas (a : I)).aemeasurable
-
-private theorem integrable_blockSums {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
-    {P : Measure Ω} {X : I → Ω → ℕ} (hmeas : ∀ a, Measurable (X a)) (hsum : ∑' a, pr P X a ≠ ⊤)
-    {d : ℕ} (part : I → Fin d) (k : Fin d) :
-    Integrable (fun ω => (blockSums X part ω k : ℝ)) P := by
-  refine ⟨((measurable_of_countable fun w : Fin d → ℕ => (w k : ℝ)).comp
-    (measurable_blockSums hmeas part)).aestronglyMeasurable, ?_⟩
-  simp only [HasFiniteIntegral, Real.eNorm_natCast]
-  exact (lintegral_blockSums_le hmeas part k).trans_lt
-    (lt_top_iff_ne_top.2 (tsum_subtype_ne_top _ hsum))
-
 /-- **The estimate for one block.** For the block `k` and `|G| ≤ c`, the norm of
 `E(λ_k G(W + e_k) - W_k G(W))` is at most the sum, over the indices `a` of the block, of the
 bounds `indexBound P X B c a` of `eNorm_integral_index_le`. -/
@@ -546,7 +491,7 @@ private theorem eNorm_integral_block_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
   have hae : (fun ω => ((∑' a : {a // part a = k}, pr P X a).toNNReal : ℝ) *
       G (Function.update (blockSums X part ω) k (blockSums X part ω k + 1)) -
       (blockSums X part ω k : ℝ) * G (blockSums X part ω)) =ᵐ[P] fun ω => ∑' a, F a ω := by
-    filter_upwards [ae_tsum_ne_top hmeas hsum] with ω hω
+    filter_upwards [ae_tsum_natCast_ne_top hmeas hsum] with ω hω
     have hfin : ∑' a : {a // part a = k}, (X a ω : ℝ≥0∞) ≠ ⊤ := tsum_subtype_ne_top _ hω
     have hW : (blockSums X part ω k : ℝ) = ∑' a : {a // part a = k}, (X a ω : ℝ) :=
       toNat_tsum_natCast fun a : {a // part a = k} => X a ω
@@ -574,7 +519,7 @@ private theorem eNorm_integral_block_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
   have hFm : ∀ a, Measurable (F a) := fun a =>
     ((((measurable_of_countable fun w : Fin d → ℕ => G (Function.update w k (w k + 1))).comp
       (measurable_blockSums hmeas part)).const_mul _).sub
-      ((measurable_natCast_real hmeas (a : I)).mul
+      (((measurable_of_countable (fun n : ℕ => (n : ℝ))).comp (hmeas (a : I))).mul
         ((measurable_of_countable G).comp (measurable_blockSums hmeas part))))
   have hlin : ∀ a, ∫⁻ ω, ‖F a ω‖ₑ ∂P ≤ ENNReal.ofReal c * (2 * pr P X a) := by
     intro a
@@ -609,21 +554,34 @@ section Main
 
 variable {Ω I : Type*} [MeasurableSpace Ω]
 
-/-- **Block-sum Poisson approximation for countably many indicators.** Let `I` be countable, `P` a
-probability measure and `X_α`, `α ∈ I`, measurable with values in `{0, 1}`, whose means
-`p_α = E X_α` (`ProbabilityTheory.ChenStein.pr`) have a finite sum, and let `α ∈ B_α ⊆ I` for
-every `α`. Let `d ≥ 1` and `part : I → Fin d` be such that every block `I(j) = part⁻¹(j)` has a
-positive mean `λ_j = ∑_{α ∈ I(j)} p_α`. Then the law of the block sums `(W_1, …, W_d)`, where
-`W_j = ∑_{α ∈ I(j)} X_α` is taken through `ENat.toNat` (which sends `⊤` to `0`), and the law of
-independent Poisson variables of means `λ_1, …, λ_d` satisfy
-`‖L(W_1, …, W_d) - L(Z_1, …, Z_d)‖ ≤ 2(1 ∧ 1.4 (min_j λ_j)^{-1/2})(2b₁ + 2b₂ + b₃)`, where
-`‖μ - ν‖` is Mathlib's total variation distance `MeasureTheory.tvDist`, which takes values in
-`[0, 2]` on probability measures, and the coefficients `b₁`, `b₂`, `b₃` lie in `[0, ∞]`. Unlike
-the dependent Bernoulli setting, some means `p_α` may be `0`.
+/-- **Block-sum Poisson approximation for countably many indicators.** Let $I$ be a countable set,
+let $P$ be a probability measure on a measurable space $\Omega$, and for each $\alpha \in I$ let
+$X_\alpha$ be a measurable function on $\Omega$ with values in $\{0, 1\}$ and mean
+$p_\alpha = E X_\alpha$, where some $p_\alpha$ may be $0$, such that
+$\sum_{\alpha \in I} p_\alpha < \infty$. For each $\alpha$ let $B_\alpha \subseteq I$ contain
+$\alpha$, and let
+
+$$b_1 = \sum_\alpha \sum_{\beta \in B_\alpha} p_\alpha p_\beta, \qquad
+b_2 = \sum_\alpha \sum_{\beta \in B_\alpha \setminus \{\alpha\}} E(X_\alpha X_\beta),$$
+
+$$b_3 = \sum_\alpha
+E \bigl\lvert E(X_\alpha - p_\alpha \mid \sigma(X_\beta : \beta \notin B_\alpha)) \bigr\rvert,$$
+
+each in $[0, \infty]$. Let $d \ge 1$, and let each $\alpha \in I$ belong to one of $d$ blocks
+$I(1), \dots, I(d)$, every block having a positive mean
+$\lambda_j = \sum_{\alpha \in I(j)} p_\alpha$. Let $W_j = \sum_{\alpha \in I(j)} X_\alpha$, read as
+$0$ where the sum is infinite, and let $Z_1, \dots, Z_d$ be independent Poisson variables with
+means $\lambda_1, \dots, \lambda_d$. Then
+
+$$\|\mathcal L(W_1, \dots, W_d) - \mathcal L(Z_1, \dots, Z_d)\| \le
+2 \min\bigl(1, 1.4 (\min_j \lambda_j)^{-1/2}\bigr) (2 b_1 + 2 b_2 + b_3),$$
+
+where $\|\mu - \nu\|$ is the total variation of $\mu - \nu$, that is
+$2 \sup_A \lvert \mu(A) - \nu(A) \rvert$ over measurable sets $A$, at most $2$.
 
 Source: [R. Arratia, L. Goldstein and L. Gordon, *Two Moments Suffice for Poisson Approximations:
 The Chen-Stein Method* (the bound after (2), p. 11)][arratia1989two], for positive means; the
-extension to means equal to `0` is derived here. -/
+extension to means equal to $0$ is derived here. -/
 public theorem tvDist_blockSums_le_of_countable [Countable I] (P : Measure Ω)
     [IsProbabilityMeasure P] (X : I → Ω → ℕ) (B : I → Set I) (hmeas : ∀ a, Measurable (X a))
     (hle : ∀ a ω, X a ω ≤ 1) (hsum : ∑' a, pr P X a ≠ ⊤) (hmem : ∀ a, a ∈ B a) (d : ℕ)
@@ -681,9 +639,10 @@ public theorem tvDist_blockSums_le_of_countable [Countable I] (P : Measure Ω)
     simp only [lmarginal_univ, lintegral_indicator_one hA] at hrep
     have hfi : Integrable (fun ω => (A.indicator (1 : (Fin d → ℕ) → ℝ≥0∞)
         (blockSums X part ω)).toReal) P :=
-      integrable_of_bound ((measurable_of_countable fun w : Fin d → ℕ =>
-        (A.indicator (1 : (Fin d → ℕ) → ℝ≥0∞) w).toReal).comp hWm) 1 fun ω => by
-          by_cases h : blockSums X part ω ∈ A <;> simp [h]
+      Integrable.of_bound ((measurable_of_countable fun w : Fin d → ℕ =>
+        (A.indicator (1 : (Fin d → ℕ) → ℝ≥0∞) w).toReal).comp hWm).aestronglyMeasurable 1
+        (ae_of_all _ fun ω => by
+          by_cases h : blockSums X part ω ∈ A <;> simp [h])
     have hLA : L.real A = ∫ ω, (A.indicator (1 : (Fin d → ℕ) → ℝ≥0∞)
         (blockSums X part ω)).toReal ∂P := by
       rw [measureReal_def, hL, Measure.map_apply hWm hA, ← measureReal_def,
@@ -696,13 +655,16 @@ public theorem tvDist_blockSums_le_of_countable [Countable I] (P : Measure Ω)
       intro k _
       have h1 : Integrable (fun ω => (r k : ℝ) *
           G k (Function.update (blockSums X part ω) k (blockSums X part ω k + 1))) P :=
-        integrable_of_bound ((measurable_of_countable fun w : Fin d → ℕ =>
-          (r k : ℝ) * G k (Function.update w k (w k + 1))).comp hWm) ((r k : ℝ) * c)
-          fun ω => by
-            rw [abs_mul, abs_of_nonneg (NNReal.coe_nonneg _)]
-            exact mul_le_mul_of_nonneg_left (hG k _) (NNReal.coe_nonneg _)
+        Integrable.of_bound ((measurable_of_countable fun w : Fin d → ℕ =>
+          (r k : ℝ) * G k (Function.update w k (w k + 1))).comp hWm).aestronglyMeasurable
+          ((r k : ℝ) * c) (ae_of_all _ fun ω => by
+            rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (NNReal.coe_nonneg _)]
+            exact mul_le_mul_of_nonneg_left (hG k _) (NNReal.coe_nonneg _))
       have h2 : Integrable (fun ω => (blockSums X part ω k : ℝ) * G k (blockSums X part ω)) P := by
-        have := (integrable_blockSums hmeas hsum part k).bdd_mul (c := c)
+        have hik : Integrable (fun ω => (blockSums X part ω k : ℝ)) P :=
+          integrable_toNat_tsum_natCast (f := fun a : {a // part a = k} => X a)
+            (fun a => hmeas a) (tsum_subtype_ne_top _ hsum)
+        have := hik.bdd_mul (c := c)
           ((measurable_of_countable (G k)).comp hWm).aestronglyMeasurable
           (Filter.Eventually.of_forall fun ω => by simpa [Real.norm_eq_abs] using hG k _)
         simpa only [mul_comm, Function.comp_apply] using this

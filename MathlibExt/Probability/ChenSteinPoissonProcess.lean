@@ -13,6 +13,7 @@ public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.ProductMeasure
 
+import MathlibExt.Probability.PoissonSteinSolution
 import Mathlib.MeasureTheory.Measure.TotalVariation.Basic
 
 /-!
@@ -75,9 +76,9 @@ at most `r²` from `(1 - r) h(0) + r h(1)`, its mean under the Bernoulli law of 
 private theorem abs_integral_poissonMeasure_sub_le (r : ℝ≥0) (h : ℕ → ℝ) (h0 : ∀ n, 0 ≤ h n)
     (h1 : ∀ n, h n ≤ 1) :
     |∫ n, h n ∂poissonMeasure r - ((1 - r) * h 0 + r * h 1)| ≤ (r : ℝ) ^ 2 := by
-  set w : ℕ → ℝ := fun n => Real.exp (-r) * r ^ n / n.factorial with hw
-  have hw0 : ∀ n, 0 ≤ w n := fun n => by positivity
-  have hsum : HasSum w 1 := hasSum_one_poissonMeasure r
+  set w : ℕ → ℝ := poissonWeight r with hw
+  have hw0 : ∀ n, 0 ≤ w n := poissonWeight_nonneg r.2
+  have hsum : HasSum w 1 := hasSum_poissonWeight r
   have hle : ∀ n, w n * h n ≤ w n := fun n => mul_le_of_le_one_right (hw0 n) (h1 n)
   have hs : Summable fun n => w n * h n :=
     hsum.summable.of_nonneg_of_le (fun n => mul_nonneg (hw0 n) (h0 n)) hle
@@ -87,12 +88,13 @@ private theorem abs_integral_poissonMeasure_sub_le (r : ℝ≥0) (h : ℕ → �
       ((summable_nat_add_iff 2).2 hsum.summable)
   have hT := hsum.summable.sum_add_tsum_nat_add 2
   rw [hsum.tsum_eq] at hT
-  rw [integral_poissonMeasure]
-  simp only [smul_eq_mul]
-  rw [← hs.sum_add_tsum_nat_add 2]
+  have hint : ∫ n, h n ∂poissonMeasure r = ∑' n, w n * h n := by
+    rw [integral_poissonMeasure]
+    rfl
+  rw [hint, ← hs.sum_add_tsum_nat_add 2]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add] at hT ⊢
-  have e0 : w 0 = Real.exp (-r) := by simp [hw]
-  have e1 : w 1 = Real.exp (-r) * r := by simp [hw]
+  have e0 : w 0 = Real.exp (-r) := by simp [hw, poissonWeight]
+  have e1 : w 1 = Real.exp (-r) * r := by simp [hw, poissonWeight]
   rw [e0, e1] at hT ⊢
   have hexp : 1 - (r : ℝ) ≤ Real.exp (-r) := Real.one_sub_le_exp_neg r
   have hr : (0 : ℝ) ≤ r := r.2
@@ -205,11 +207,6 @@ private theorem eNorm_resample_sub_le_aux {Ω : Type*} {m mΩ : MeasurableSpace 
         ∫⁻ ω, ‖(ξ ω : ℝ) - r‖ₑ * ‖h ω 0 - h ω 1 - d ω‖ₑ ∂P) +
         ∫⁻ ω, ‖P[fun ω => (ξ ω : ℝ) - r | m] ω‖ₑ ∂P := add_le_add hrest hcond
     _ = _ := by ring
-
-private theorem tsum_subtype_eq_add_tsum_diff {I : Type*} (s : Set I) {k : I} (hk : k ∈ s)
-    (f : I → ℝ≥0∞) : ∑' b : s, f b = f k + ∑' b : (s \ {k} : Set I), f b := by
-  have h := tsum_insert (f := f) (s := s \ {k}) (i := k) (by simp)
-  rwa [Set.insert_sdiff_self_of_mem hk] at h
 
 /-- **One resampling step.** Resampling the coordinate `k` of the process from `Po(p_k)` changes
 the expectation of a measurable function with values in `[0, 1]` by at most
@@ -337,9 +334,12 @@ private theorem eNorm_resample_sub_le {Ω I : Type*} [MeasurableSpace Ω] [Count
     have hmul : Measurable fun ω => (X k ω : ℝ≥0∞) * X b ω := (hXm k).mul (hXm b)
     rw [lintegral_add_left hmul, lintegral_const_mul _ (hXm b)]
     rfl
+  have hsplit : ∑' b : B k, pr P X k * pr P X b =
+      pr P X k * pr P X k + ∑' b : (B k \ {k} : Set I), pr P X k * pr P X b := by
+    have h := tsum_insert (f := fun b => pr P X k * pr P X b) (s := B k \ {k}) (i := k) (by simp)
+    rwa [Set.insert_sdiff_self_of_mem (hmem k)] at h
   refine (add_le_add_right (lintegral_mono hpt) _).trans ?_
-  rw [hint, tsum_subtype_eq_add_tsum_diff (B k) (hmem k) (fun b => pr P X k * pr P X b),
-    ENNReal.ofReal_pow hp0, ENNReal.ofReal_toReal hprt]
+  rw [hint, hsplit, ENNReal.ofReal_pow hp0, ENNReal.ofReal_toReal hprt]
   calc _ = ∫⁻ ω, ‖P[fun ω => (X k ω : ℝ) - (pr P X k).toReal | outsideSigma X B k] ω‖ₑ ∂P +
         2 * ∑' b : (B k \ {k} : Set I), ∫⁻ ω, (X k ω * X b ω : ℝ≥0∞) ∂P +
         2 * ∑' b : (B k \ {k} : Set I), pr P X k * pr P X b + pr P X k * pr P X k := by ring

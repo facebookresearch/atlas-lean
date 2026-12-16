@@ -74,4 +74,39 @@ example {Ω : Type*} [MeasurableSpace Ω] (A : ℕ → Set Ω) (hA : ∀ i, Meas
     Measurable fun ω => ∑' i, (((A i).indicator (fun _ => (1 : ℕ)) ω : ℕ) : ℕ∞) :=
   measurable_tsum_natCast fun i => measurable_const.indicator (hA i)
 
+/-! ### Countable sums with finite total mean
+
+For events `A_i` with `∑ P(A_i) < ∞`, the indicators of the events have finite total mean. -/
+
+/-- The mean of the indicator of a measurable event, with values in `ℕ`, is its probability. -/
+private theorem lintegral_indicator_natCast {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    {A : Set Ω} (hA : MeasurableSet A) :
+    ∫⁻ ω, ((A.indicator (fun _ => (1 : ℕ)) ω : ℕ) : ℝ≥0∞) ∂P = P A := by
+  have h : (fun ω => ((A.indicator (fun _ => (1 : ℕ)) ω : ℕ) : ℝ≥0∞)) = A.indicator 1 := by
+    funext ω
+    by_cases hω : ω ∈ A <;> simp [hω]
+  rw [h, lintegral_indicator_one hA]
+
+/-- Almost surely only finitely many of the events occur (the first Borel–Cantelli lemma, as a
+count). -/
+example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (A : ℕ → Set Ω)
+    (hA : ∀ i, MeasurableSet (A i)) (hsum : ∑' i, P (A i) ≠ ∞) :
+    ∀ᵐ ω ∂P, ∑' i, (((A i).indicator (fun _ => (1 : ℕ)) ω : ℕ) : ℝ≥0∞) ≠ ∞ :=
+  ae_tsum_natCast_ne_top (fun i => measurable_const.indicator (hA i))
+    (by simpa only [lintegral_indicator_natCast P (hA _)] using hsum)
+
+/-- The number of events that occur, read as `0` where it is infinite, is integrable. -/
+example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (A : ℕ → Set Ω)
+    (hA : ∀ i, MeasurableSet (A i)) (hsum : ∑' i, P (A i) ≠ ∞) :
+    Integrable (fun ω => ((∑' i, (((A i).indicator (fun _ => (1 : ℕ)) ω : ℕ) : ℕ∞)).toNat : ℝ))
+      P :=
+  integrable_toNat_tsum_natCast (fun i => measurable_const.indicator (hA i))
+    (by simpa only [lintegral_indicator_natCast P (hA _)] using hsum)
+
+/-- Without a finite total mean the conclusion can fail: under a Dirac mass, infinitely many
+variables equal to `1` have an infinite sum everywhere. -/
+example : ¬ ∀ᵐ _ω ∂(Measure.dirac ()), ∑' _ : ℕ, ((1 : ℕ) : ℝ≥0∞) ≠ ∞ := by
+  rw [ae_dirac_iff MeasurableSet.of_discrete]
+  simp
+
 end MathlibExtTest.Probability.ChenSteinPoissonApproximationDefs

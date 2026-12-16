@@ -59,6 +59,40 @@ example : poissonWeight (-3) 1 < 0 := by
   simp only [poissonWeight, neg_neg, pow_one, Nat.factorial_one, Nat.cast_one, div_one]
   nlinarith [exp_pos 3]
 
+/-! ### Poisson means of functions with values in `[0, 1]` -/
+
+/-- The indicator of the even numbers. -/
+private noncomputable def evens : ℕ → ℝ := Set.indicator {n | Even n} 1
+
+private theorem evens_mem (n : ℕ) : evens n ∈ Set.Icc (0 : ℝ) 1 := by
+  by_cases h : Even n <;> simp [evens, h]
+
+/-- The Poisson mean of the indicator of the even numbers converges. -/
+example : Summable fun n => poissonWeight 3 n * evens n :=
+  summable_poissonWeight_mul (by norm_num) evens_mem
+
+/-- With mean `3`, the terms of the Poisson mean of `evens` below `2` add up to `e^{-3}`, which
+lies between `0` and `P(Z < 2) = 4 e^{-3}`. -/
+example : ∑ v ∈ Finset.range 2, poissonWeight 3 v * evens v = exp (-3) ∧
+    ∑ v ∈ Finset.range 2, poissonWeight 3 v = 4 * exp (-3) ∧
+    ∑ v ∈ Finset.range 2, poissonWeight 3 v * evens v ∈
+      Set.Icc 0 (∑ v ∈ Finset.range 2, poissonWeight 3 v) := by
+  refine ⟨?_, ?_, sum_range_poissonWeight_mul_mem_Icc (by norm_num) evens_mem 2⟩
+  · simp [Finset.sum_range_succ, poissonWeight, evens]
+  · simp [Finset.sum_range_succ, poissonWeight]
+    ring
+
+/-- For any function with values in `[0, 1]`, the tail beyond `0` of its Poisson mean is at most
+`P(Z ≥ 1) = 1 - e^{-r}`. -/
+example (r : ℝ) (hr : 0 ≤ r) (u : ℕ → ℝ) (hu : ∀ n, u n ∈ Set.Icc (0 : ℝ) 1) :
+    ∑' v, poissonWeight r (v + 1) * u (v + 1) ≤ 1 - exp (-r) := by
+  have ht : ∑' v, poissonWeight r (v + 1) = 1 - exp (-r) := by
+    have h := (hasSum_poissonWeight r).summable.sum_add_tsum_nat_add 1
+    rw [(hasSum_poissonWeight r).tsum_eq, Finset.sum_range_one] at h
+    have h0 : poissonWeight r 0 = exp (-r) := by simp [poissonWeight]
+    linarith
+  exact ht ▸ (tsum_poissonWeight_mul_nat_add_mem_Icc hr hu 1).2
+
 /-! ### The upper Stirling bound -/
 
 /-- At `n = 1` the bound is an equality. -/

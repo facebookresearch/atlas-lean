@@ -163,6 +163,45 @@ theorem measurable_tsum_natCast {Ω ι : Type*} [MeasurableSpace Ω] [Countable 
   have : BorelSpace ℕ∞ := ⟨borel_eq_top_of_countable.symm⟩
   exact Measurable.tsum fun i => (measurable_of_countable (fun n : ℕ => (n : ℕ∞))).comp (hf i)
 
+/-- **A countable sum of natural-number-valued random variables with finite total mean is almost
+surely finite.** Let $\iota$ be a countable set, let $P$ be a measure on a measurable space
+$\Omega$, and let $f_i$, $i \in \iota$, be measurable functions on $\Omega$ with values in the
+natural numbers (every subset of which is measurable) such that $\sum_i \int f_i \, dP < \infty$,
+where each integral is a lower Lebesgue integral with values in $[0, \infty]$. Then for $P$-almost
+every $\omega$ the sum $\sum_i f_i(\omega)$, taken in $[0, \infty]$, is finite. -/
+theorem ae_tsum_natCast_ne_top {Ω ι : Type*} [MeasurableSpace Ω] [Countable ι] {P : Measure Ω}
+    {f : ι → Ω → ℕ} (hf : ∀ i, Measurable (f i))
+    (hsum : ∑' i, ∫⁻ ω, (f i ω : ℝ≥0∞) ∂P ≠ ∞) :
+    ∀ᵐ ω ∂P, ∑' i, (f i ω : ℝ≥0∞) ≠ ∞ := by
+  have hm : ∀ i, Measurable fun ω => (f i ω : ℝ≥0∞) := fun i =>
+    (measurable_of_countable (fun n : ℕ => (n : ℝ≥0∞))).comp (hf i)
+  refine (ae_lt_top (Measurable.tsum hm) ?_).mono fun ω h => h.ne
+  rwa [lintegral_tsum fun i => (hm i).aemeasurable]
+
+/-- **The finite part of a countable sum of natural-number-valued random variables with finite
+total mean is integrable.** Let $\iota$ be a countable set, let $P$ be a measure on a measurable
+space $\Omega$, and let $f_i$, $i \in \iota$, be measurable functions on $\Omega$ with values in the
+natural numbers (every subset of which is measurable) such that $\sum_i \int f_i \, dP < \infty$,
+where each integral is a lower Lebesgue integral with values in $[0, \infty]$. For
+$\omega \in \Omega$ let $N(\omega)$ be the sum $\sum_i f_i(\omega)$ when it is finite and $0$ when
+it is infinite. Then $N$, as a real-valued function, is integrable with respect to $P$. -/
+theorem integrable_toNat_tsum_natCast {Ω ι : Type*} [MeasurableSpace Ω] [Countable ι]
+    {P : Measure Ω} {f : ι → Ω → ℕ} (hf : ∀ i, Measurable (f i))
+    (hsum : ∑' i, ∫⁻ ω, (f i ω : ℝ≥0∞) ∂P ≠ ∞) :
+    Integrable (fun ω => ((∑' i, (f i ω : ℕ∞)).toNat : ℝ)) P := by
+  have hm : ∀ i, Measurable fun ω => (f i ω : ℝ≥0∞) := fun i =>
+    (measurable_of_countable (fun n : ℕ => (n : ℝ≥0∞))).comp (hf i)
+  refine ⟨((measurable_of_countable (fun n : ℕ => (n : ℝ))).comp
+    ((measurable_of_countable ENat.toNat).comp (measurable_tsum_natCast hf))).aestronglyMeasurable,
+    ?_⟩
+  have h : ∫⁻ ω, ‖((∑' i, (f i ω : ℕ∞)).toNat : ℝ)‖ₑ ∂P ≤ ∫⁻ ω, ∑' i, (f i ω : ℝ≥0∞) ∂P := by
+    refine lintegral_mono fun ω => ?_
+    rw [Real.eNorm_natCast]
+    calc (((∑' i, (f i ω : ℕ∞)).toNat : ℕ) : ℝ≥0∞) ≤ ((∑' i, (f i ω : ℕ∞) : ℕ∞) : ℝ≥0∞) :=
+          ENat.toENNReal_le.2 (ENat.natCast_toNat_le_self _)
+      _ = ∑' i, (f i ω : ℝ≥0∞) := by rw [toENNReal_tsum]; simp
+  exact h.trans_lt (by rw [lintegral_tsum fun i => (hm i).aemeasurable]; exact hsum.lt_top)
+
 end ENatSums
 
 end ProbabilityTheory.ChenStein

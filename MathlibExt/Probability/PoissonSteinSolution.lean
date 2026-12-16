@@ -28,6 +28,9 @@ and Gordon.
 
 * `hasSum_poissonWeight`, `succ_mul_poissonWeight_succ`, `poissonWeight_pos`: the weights sum to
   `1`, satisfy `(n + 1) w(n + 1) = r w(n)`, and are positive when `r > 0`.
+* `summable_poissonWeight_mul`, `sum_range_poissonWeight_mul_mem_Icc`,
+  `tsum_poissonWeight_mul_nat_add_mem_Icc`: for `u : ℕ → [0, 1]` and `r ≥ 0`, the series
+  `∑ w(n) u(n)` converges, and its partial sums and tails lie between `0` and those of the weights.
 * `Stirling.factorial_le_exp_one_mul_sqrt_mul_div_pow`: the upper Stirling bound
   `n! ≤ e √n (n / e)^n` for `n ≥ 1`.
 * `sub_mul_sum_range_poissonWeight_le`, `sub_mul_tsum_poissonWeight_le`: for `Z` Poisson of mean
@@ -121,6 +124,39 @@ theorem hasSum_poissonWeight (r : ℝ) : HasSum (poissonWeight r) 1 := by
   · funext n
     rw [poissonWeight, mul_div_assoc]
   · simp [← exp_eq_exp_ℝ, ← exp_add]
+
+/-- **The Poisson mean of a function with values in $[0, 1]$ is a convergent series.** For every
+real $r \ge 0$ and every function $u$ from the natural numbers to $[0, 1]$, the family of the
+numbers $w_r(n) \, u(n)$, $n \ge 0$, where $w_r(n) = e^{-r} r^n / n!$, is summable. -/
+theorem summable_poissonWeight_mul {r : ℝ} (hr : 0 ≤ r) {u : ℕ → ℝ}
+    (hu : ∀ n, u n ∈ Set.Icc (0 : ℝ) 1) : Summable fun n => poissonWeight r n * u n :=
+  (hasSum_poissonWeight r).summable.of_nonneg_of_le
+    (fun n => mul_nonneg (poissonWeight_nonneg hr n) (hu n).1)
+    fun n => mul_le_of_le_one_right (poissonWeight_nonneg hr n) (hu n).2
+
+/-- **Partial sums of the Poisson mean of a function with values in $[0, 1]$.** For every real
+$r \ge 0$, every function $u$ from the natural numbers to $[0, 1]$ and every natural number $n$,
+with $w_r(v) = e^{-r} r^v / v!$,
+
+$$0 \le \sum_{v < n} w_r(v) \, u(v) \le \sum_{v < n} w_r(v).$$ -/
+theorem sum_range_poissonWeight_mul_mem_Icc {r : ℝ} (hr : 0 ≤ r) {u : ℕ → ℝ}
+    (hu : ∀ n, u n ∈ Set.Icc (0 : ℝ) 1) (n : ℕ) :
+    ∑ v ∈ range n, poissonWeight r v * u v ∈ Set.Icc 0 (∑ v ∈ range n, poissonWeight r v) :=
+  ⟨sum_nonneg fun v _ => mul_nonneg (poissonWeight_nonneg hr v) (hu v).1,
+    sum_le_sum fun v _ => mul_le_of_le_one_right (poissonWeight_nonneg hr v) (hu v).2⟩
+
+/-- **Tails of the Poisson mean of a function with values in $[0, 1]$.** For every real $r \ge 0$,
+every function $u$ from the natural numbers to $[0, 1]$ and every natural number $n$, with
+$w_r(v) = e^{-r} r^v / v!$,
+
+$$0 \le \sum_{v \ge n} w_r(v) \, u(v) \le \sum_{v \ge n} w_r(v).$$ -/
+theorem tsum_poissonWeight_mul_nat_add_mem_Icc {r : ℝ} (hr : 0 ≤ r) {u : ℕ → ℝ}
+    (hu : ∀ n, u n ∈ Set.Icc (0 : ℝ) 1) (n : ℕ) :
+    ∑' v, poissonWeight r (v + n) * u (v + n) ∈ Set.Icc 0 (∑' v, poissonWeight r (v + n)) :=
+  ⟨tsum_nonneg fun _ => mul_nonneg (poissonWeight_nonneg hr _) (hu _).1,
+    Summable.tsum_le_tsum (fun _ => mul_le_of_le_one_right (poissonWeight_nonneg hr _) (hu _).2)
+      ((summable_nat_add_iff n).2 (summable_poissonWeight_mul hr hu))
+      ((summable_nat_add_iff n).2 (hasSum_poissonWeight r).summable)⟩
 
 end Weights
 
@@ -432,30 +468,18 @@ theorem poissonSteinSolution_eq {r : ℝ} (hr : 0 < r) (u : ℕ → ℝ) (x : �
     push_cast
     ring
 
-private theorem summable_poissonWeight_mul {r : ℝ} (hr : 0 ≤ r) {u : ℕ → ℝ}
-    (hu : ∀ n, u n ∈ Set.Icc (0 : ℝ) 1) : Summable fun n => poissonWeight r n * u n :=
-  (hasSum_poissonWeight r).summable.of_nonneg_of_le
-    (fun n => mul_nonneg (poissonWeight_nonneg hr n) (hu n).1)
-    fun n => mul_le_of_le_one_right (poissonWeight_nonneg hr n) (hu n).2
-
 /-- `|∑_{v ≤ x} (u(v) - E u(Z)) P(Z = v)| ≤ P(Z ≤ x) P(Z > x)` for `u` with values in `[0, 1]`. -/
 private theorem abs_sum_range_sub_mul_le {r : ℝ} (hr : 0 ≤ r) {u : ℕ → ℝ}
     (hu : ∀ n, u n ∈ Set.Icc (0 : ℝ) 1) (x : ℕ) :
     |∑ v ∈ range (x + 1), (u v - ∑' n, poissonWeight r n * u n) * poissonWeight r v| ≤
       lowerTail r x * upperTail r x := by
-  have hs := summable_poissonWeight_mul hr hu
-  have hm := (hs.sum_add_tsum_nat_add (x + 1)).symm
+  have hm := ((summable_poissonWeight_mul hr hu).sum_add_tsum_nat_add (x + 1)).symm
   set a := ∑ v ∈ range (x + 1), poissonWeight r v * u v with ha_def
   set b := ∑' v, poissonWeight r (v + (x + 1)) * u (v + (x + 1)) with hb_def
-  have ha0 : 0 ≤ a := sum_nonneg fun v _ => mul_nonneg (poissonWeight_nonneg hr v) (hu v).1
-  have haQ : a ≤ lowerTail r x :=
-    sum_le_sum fun v _ => mul_le_of_le_one_right (poissonWeight_nonneg hr v) (hu v).2
-  have hb0 : 0 ≤ b := tsum_nonneg fun v => mul_nonneg (poissonWeight_nonneg hr _) (hu _).1
-  have hbT : b ≤ upperTail r x := by
-    refine Summable.tsum_le_tsum
-      (fun v => mul_le_of_le_one_right (poissonWeight_nonneg hr _) (hu _).2)
-      ((summable_nat_add_iff (x + 1)).2 hs)
-      ((summable_nat_add_iff (x + 1)).2 (hasSum_poissonWeight r).summable)
+  have ha0 : 0 ≤ a := (sum_range_poissonWeight_mul_mem_Icc hr hu (x + 1)).1
+  have haQ : a ≤ lowerTail r x := (sum_range_poissonWeight_mul_mem_Icc hr hu (x + 1)).2
+  have hb0 : 0 ≤ b := (tsum_poissonWeight_mul_nat_add_mem_Icc hr hu (x + 1)).1
+  have hbT : b ≤ upperTail r x := (tsum_poissonWeight_mul_nat_add_mem_Icc hr hu (x + 1)).2
   have hQT := lowerTail_add_upperTail r x
   have hN : ∑ v ∈ range (x + 1), (u v - ∑' n, poissonWeight r n * u n) * poissonWeight r v =
       a * upperTail r x - b * lowerTail r x := by
