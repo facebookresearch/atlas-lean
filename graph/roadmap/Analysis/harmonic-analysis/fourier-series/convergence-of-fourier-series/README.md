@@ -1,5 +1,7 @@
 # Convergence of Fourier series
 
+- [Half-range Fourier sine and cosine series](half-range-series/README.md)
+
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](dirichlet-pointwise-convergence.md)
 - [Symmetric Fourier partial sums](fourier-partial-sum.md)
 - [Cesàro means of Fourier series](fourier-cesaro-mean.md)
@@ -14,3 +16,5 @@
 - [Parseval's identity on the circle](parseval-identity-on-the-circle.md)
 
 - [Almost-everywhere convergence of symmetric Fourier sums in L log L, as a statement](symmetric-fourier-convergence-l-log-l.md)
+
+- [Heat evolution on an insulated interval](insulated-interval/README.md)

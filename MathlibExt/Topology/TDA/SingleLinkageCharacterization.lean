@@ -226,7 +226,7 @@ theorem eq_slDist_of_axioms {T : HCMethod} (hT : IsHCMethod T) (h1 : CMCondition
     · exact (hu.pos x x' hxx).le
   have hnot : ¬ SLEquiv d r x x' := fun h =>
     absurd (slDist_le_of_slEquiv hr0 h) (not_le.2 hlt)
-  have e := SLEquiv.equivalence d r
+  have e : Equivalence (SLEquiv d r) := Relation.EqvGen.is_equivalence _
   have : Fintype X := Fintype.ofFinite X
   -- A scale `c > r` below every distance between `r`-inequivalent points.
   obtain ⟨c, hrc, hc⟩ : ∃ c, r < c ∧ ∀ a b, ¬ SLEquiv d r a b → c ≤ d a b := by
