@@ -31,4 +31,6 @@ How many squares does it take to represent minus one? That minimum, when it exis
 ## Sources
 
 - Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), *Journal of Algebra* **426** (2015), 243–258, DOI `10.1016/j.jalgebra.2014.11.026`. Locators in arXiv:1303.1005v2: notation and (2.1)–(2.3), pp. 3–4, and Proposition 3.1 and (3.2), p. 5. The standing ring assumption is that 2 is invertible.
-- Olivier Benoist, [*Sums of squares in function fields over Henselian local fields*](https://arxiv.org/pdf/1905.11665v2), *Mathematische Annalen* **376** (2020), 683–692, DOI `10.1007/s00208-019-01935-z`. Locators in arXiv:1905.11665v2: introduction, p. 1, for the two field invariants and Pfister’s finite-level theorem. (not read; unverified)
+- Olivier Benoist, [*Sums of squares in function fields over Henselian local fields*](https://arxiv.org/pdf/1905.11665v2), arXiv:1905.11665v2, introduction, p. 1, where Benoist defines the field invariants and attributes the classification of finite levels to Pfister.
+- Olivier Benoist, Sums of squares in function fields over Henselian local fields, *Mathematische Annalen* **376** (2020), 683–692, DOI `10.1007/s00208-019-01935-z`. (not read; unverified)
+- A. Pfister, result on finite levels of fields. Attribution in Benoist, arXiv:1905.11665v2, introduction, p. 1. (not read; unverified)
