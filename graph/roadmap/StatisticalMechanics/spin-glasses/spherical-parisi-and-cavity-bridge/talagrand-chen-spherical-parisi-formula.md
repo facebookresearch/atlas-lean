@@ -18,13 +18,13 @@ $$
 
 - [Crisanti–Sommers variational functional for mixed spherical spin glasses](crisanti-sommers-spherical-parisi-functional.md): Crisanti–Sommers spherical Parisi functional $\mathcal{P}_{\mathrm{CS}}(\mu)$
 - [Aizenman–Sims–Starr extended variational cavity principle](aizenman-sims-starr-extended-variational-principle.md): Aizenman–Sims–Starr extended variational cavity lower bound
-- [Talagrand's positivity principle for spin-glass overlaps](talagrand-positivity-principle.md): nonnegativity of asymptotic overlaps restricting $\mu$ to $[0, 1]$
+- [Positivity of Ghirlanda–Guerra overlap arrays](positivity-of-ghirlanda-guerra-overlap-arrays.md): nonnegativity of asymptotic overlaps restricting $\mu$ to $[0, 1]$
 
 ## Proof depends on
 
 - [Bolthausen–Sznitman invariance of Ruelle probability cascades](ruelle-cascade-bolthausen-sznitman-invariance.md): Bolthausen–Sznitman Gaussian integration over the spherical constraint
 - [Aizenman–Sims–Starr extended variational cavity principle](aizenman-sims-starr-extended-variational-principle.md): spherical Aizenman–Sims–Starr lower bound via random overlap structures
-- [Talagrand's positivity principle for spin-glass overlaps](talagrand-positivity-principle.md): positivity of overlaps in perturbed mixed spherical models
+- [Positivity of Ghirlanda–Guerra overlap arrays](positivity-of-ghirlanda-guerra-overlap-arrays.md): positivity of overlaps in perturbed mixed spherical models
 - [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): Gaussian concentration of $N^{-1} \log Z_N$ around its expectation
 
 ## Expansion
