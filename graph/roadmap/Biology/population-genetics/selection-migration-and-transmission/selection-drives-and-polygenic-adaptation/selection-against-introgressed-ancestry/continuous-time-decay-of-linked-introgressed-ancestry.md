@@ -20,9 +20,8 @@ This expected value represents a frequency only if it lies in $[0,1]$. When $0\l
 
 ## Proof sketch
 
-The first term is the contribution from $\tau>T$. The integral averages the survival factor $e^{-st}$ over separations at times $0\le t\le T$, with density $rLe^{-rLt}$ for $rL>0$. If $rL=0$, there is no integral contribution. The segregating-allele formula follows by linearity of expectation.
+The first term is the contribution from $\tau>T$. The integral averages the survival factor $e^{-st}$ over separations at times $0\le t\le T$, with density $rLe^{-rLt}$ for $rL>0$. If $rL=0$, there is no integral contribution. The segregating-allele formula follows by linearity of expectation. For the bounds, write $g = (rL + s\,e^{-T(rL+s)})/(rL+s)$, which lies in $(0, 1]$ for $T \ge 0$ and $rL \ge 0$; the expected value is then $f_a(0)\bigl(1 - (f_N - f_H)(1 - g)\bigr)$, which lies between $f_a(0)(1 - f_N + f_H)$ and $f_a(0)$ when $0 \le f_N - f_H \le 1$ and $f_a(0) \ge 0$. With $f_a(0) = 0.9$, $f_H = 1$, $f_N = 0$, $rL = 0$ and $sT = 1$ it is $0.9\,(2 - e^{-1}) > 1$.
 
 ## Sources
 
 - K. Harris and R. Nielsen, "The genetic cost of Neanderthal introgression", Genetics 203 (2016), 881–891, section "Depletion of Neanderthal Ancestry Near Genes Can Be Explained Without Reproductive Incompatibilities", Equations 1–2, the paragraph after them and the display that follows it, <https://doi.org/10.1534/genetics.116.186890> (PMC4896200).
-- The linear model is the one used in [Continuous-time decay of linked introgressed ancestry](../expected-frequency.md), which gives the Lean result.
