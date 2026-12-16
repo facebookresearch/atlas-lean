@@ -15,9 +15,8 @@ If $\mathcal{A}$ and $\mathcal{B}$ are two properties of [groups](../../group-ba
 
 ## Expansion
 
-- Prove that a finite direct product of finite groups is finite and that a subgroup of a finite group is finite.
-- Prove that an extension of a finite group by a finite group is finite (Berlai, Lemma 3.1).
-- Prove the third isomorphism theorem for groups.
+- Prove that an extension of a finite group by a finite group is finite (Berlai, 2016, Lemma 3.1).
+- Prove that for normal subgroups $L \subseteq N$ of a group $G$, $(G/L)/(N/L) \cong G/N$ (used without proof in Berlai, 2016, §3, proof of Lemma 3.3).
 
 ## Sources
 
