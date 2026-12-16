@@ -18,6 +18,7 @@ import CSLibExt.Computability.Complexity.Karp.CliqueVerify
 import CSLibExt.Computability.Complexity.Karp.ThreeSatEmit
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.TuringMachine.Iteration
+import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import Mathlib.Tactic.DeriveFintype
 
 /-!
@@ -1169,15 +1170,8 @@ private def chA : Ev → List Bool
   | .zend => [false]
   | _ => []
 
-private theorem flatMap_replicate {α : Type} (n : ℕ) (a : α) (f : α → List Bool) :
-    (List.replicate n a).flatMap f = reps n (f a) :=
-  List.flatMap_replicate
-
 private theorem reps_succ (n : ℕ) (l : List Bool) : reps (n + 1) l = l ++ reps n l := by
   simp [reps, List.replicate_succ]
-
-private theorem reps_nil (n : ℕ) : reps n [] = [] :=
-  List.flatten_replicate_nil
 
 private theorem bitEncode_cells (cells : List RatCode) :
     bitEncode cells = cells.flatMap fun r => delimit (bitEncode r) := go cells
@@ -1205,10 +1199,7 @@ private theorem bitEncode_oRow (cells : List RatCode) :
   rw [List.append_nil, delimit_eq, delimit_eq, bitEncode_cells]
   have d2 : ∀ l : List Bool, (l.flatMap fun b => [true, b]).flatMap (fun b => [true, b]) =
       l.flatMap fun b => [true, true, true, b] := by
-    intro l
-    induction l with
-    | nil => rfl
-    | cons b l ih => simp [ih]
+    simp [List.flatMap_assoc]
   have h : ∀ l : List RatCode, ((l.flatMap fun a => delimit (bitEncode a)).flatMap
       fun b => [true, b]).flatMap (fun b => [true, b]) = l.flatMap cellO := by
     intro l
@@ -1222,32 +1213,31 @@ private theorem rowsOut_chU (x y : ℕ) (bs : List Bool) :
   induction x generalizing y bs with
   | zero =>
     simp [rowsOut, uRows, bitEncode_rows, rot1Out, rot2Out, zOut, chU, uRow,
-      flatMap_replicate, reps, List.replicate_succ]
+      List.flatMap_replicate, reps, List.replicate_succ]
   | succ x ih =>
     rw [rowsOut, uRows, ih]
     have h : ∀ l : List Bool, List.flatMap (fun c => cellU (val c)) l =
         List.flatMap cellU (l.map val) := by
       intro l; rw [List.flatMap_map]
-    simp [bitEncode_rows, rot1Out, rot2Out, chU, uRow, reps_nil, flatMap_replicate, h]
+    simp [bitEncode_rows, rot1Out, rot2Out, chU, uRow, reps, List.flatMap_replicate, h]
+
+private theorem encodeNat_one : Computability.encodeNat 1 = [true] := by decide
 
 private theorem bitEncode_natR (a : ℕ) :
     bitEncode (natR a) = delimit (delimit (Computability.encodeNat a)) ++ [true] := by
   change delimit (delimit (bitEncode a) ++ bitEncode (0 : ℕ)) ++ bitEncode (1 : ℕ) = _
-  have h0 : Computability.encodeNat 0 = [] := by decide
-  have h1 : Computability.encodeNat 1 = [true] := by decide
-  simp only [BinaryNatEncoding.bitEncode_nat, h0, h1, List.append_nil]
+  simp only [BinaryNatEncoding.bitEncode_nat, MetaMathlibExt.TM2Recursive.encodeNat_zero,
+    encodeNat_one, List.append_nil]
 
 private theorem cellO_pow (j : ℕ) : cellO (natR (2 ^ j)) = reps j dO ++ sO := by
   rw [cellO, bitEncode_natR, Cslib.Complexity.Karp.Emit3.encodeNat_two_pow]
-  simp only [delimit_eq, List.flatMap_append, flatMap_replicate]
-  have hr : ∀ (n : ℕ) (l : List Bool) (f : Bool → List Bool),
-      (reps n l).flatMap f = reps n (l.flatMap f) := by
-    intro n l f
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [reps_succ, List.flatMap_append, ih, reps_succ]
-  simp only [hr]
-  simp [dO, sO]
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [List.replicate_succ, List.cons_append, reps_succ]
+    simp only [delimit, List.cons_append, List.flatMap_cons] at ih ⊢
+    rw [ih]
+    simp [dO]
 
 private theorem flatMap_const {α : Type} (l : List α) (c : List Bool) :
     l.flatMap (fun _ => c) = reps l.length c := by
@@ -1258,8 +1248,8 @@ private theorem flatMap_const {α : Type} (l : List α) (c : List Bool) :
 private theorem reps_succ' (n : ℕ) (l : List Bool) : reps (n + 1) l = reps n l ++ l := by
   simp [reps, List.replicate_succ']
 
-private theorem bitEncode_oRows_cons (r : List (List RatCode)) (rs : List (List (List RatCode))) :
-    bitEncode (r :: rs) = delimit (bitEncode r) ++ bitEncode rs := rfl
+private theorem bitEncode_cons {α : Type} [BitstringEncoding α] (a : α) (l : List α) :
+    bitEncode (a :: l) = delimit (bitEncode a) ++ bitEncode l := rfl
 
 private theorem rowsOut_chO (x y : ℕ) (bs : List Bool) (hbs : bs.length = need x) :
     rowsOut chO x y bs = bitEncode (oRows x y) := by
@@ -1268,56 +1258,53 @@ private theorem rowsOut_chO (x y : ℕ) (bs : List Bool) (hbs : bs.length = need
     have h := cellO_pow 1
     simp only [reps, List.replicate_one, List.flatten_singleton, pow_one] at h
     have hnil : bitEncode ([] : List (List (List RatCode))) = [] := rfl
-    simp [rowsOut, oRows, oRow, rot1Out, rot2Out, zOut, chO, bitEncode_oRows_cons, bitEncode_oRow,
-      flatMap_replicate, h, reps, List.replicate_succ, hnil]
+    simp [rowsOut, oRows, oRow, rot1Out, rot2Out, zOut, chO,
+      bitEncode_cons (α := List (List RatCode)), bitEncode_oRow,
+      List.flatMap_replicate, h, reps, List.replicate_succ, hnil]
   | succ x ih =>
     have hlen : (bs.take (x + 1)).length = x + 1 := by
       rw [List.length_take, hbs, need]; omega
-    rw [rowsOut, oRows, bitEncode_oRows_cons, ← ih (y + 1) (bs.drop (x + 1))
+    rw [rowsOut, oRows, bitEncode_cons (α := List (List RatCode)), ← ih (y + 1) (bs.drop (x + 1))
       (by rw [List.length_drop, hbs, need]; omega)]
-    simp only [rot1Out, rot2Out, chO, flatMap_const, hlen, reps_nil, oRow, bitEncode_oRow,
-      List.flatMap_cons, List.flatMap_append, flatMap_replicate, cellO_pow,
+    simp only [rot1Out, rot2Out, chO, flatMap_const, hlen, oRow, bitEncode_oRow,
+      List.flatMap_cons, List.flatMap_append, cellO_pow,
       show x + 1 + 1 = x + 2 by omega, reps_succ' (x + 1) dO]
-    simp
+    simp [reps, List.flatMap_replicate]
 
 private theorem priorCode (j : ℕ) :
     delimit (bitEncode ((1, 2 ^ j) : ℕ × ℕ)) =
       [true, true, true, true, true, false] ++ reps j [true, false] ++ [true, true, false] := by
   change delimit (delimit (bitEncode (1 : ℕ)) ++ bitEncode (2 ^ j)) = _
-  have h1 : Computability.encodeNat 1 = [true] := by decide
-  rw [BinaryNatEncoding.bitEncode_nat, BinaryNatEncoding.bitEncode_nat, h1,
+  rw [BinaryNatEncoding.bitEncode_nat, BinaryNatEncoding.bitEncode_nat, encodeNat_one,
     Cslib.Complexity.Karp.Emit3.encodeNat_two_pow]
-  simp [delimit_eq, flatMap_replicate]
-
-private theorem bitEncode_pRows_cons (p : ℕ × ℕ) (ps : List (ℕ × ℕ)) :
-    bitEncode (p :: ps) = delimit (bitEncode p) ++ bitEncode ps := rfl
+  simp [delimit_eq, List.flatMap_replicate, reps]
 
 private theorem rowsOut_chP (x y : ℕ) (bs : List Bool) (hbs : bs.length = need x) :
     rowsOut chP x y bs = bitEncode (pRows x y) := by
   induction x generalizing y bs with
   | zero =>
-    simp [rowsOut, pRows, rot1Out, rot2Out, zOut, chP, bitEncode_pRows_cons, priorCode,
+    simp [rowsOut, pRows, rot1Out, rot2Out, zOut, chP, bitEncode_cons (α := ℕ × ℕ), priorCode,
       reps, List.replicate_succ]
     rfl
   | succ x ih =>
     have hlen : (bs.take (x + 1)).length = x + 1 := by
       rw [List.length_take, hbs, need]; omega
-    rw [rowsOut, pRows, bitEncode_pRows_cons, ← ih (y + 1) (bs.drop (x + 1))
+    rw [rowsOut, pRows, bitEncode_cons (α := ℕ × ℕ), ← ih (y + 1) (bs.drop (x + 1))
       (by rw [List.length_drop, hbs, need]; omega), priorCode]
-    simp only [rot1Out, rot2Out, chP, flatMap_const, hlen, reps_nil,
+    simp only [rot1Out, rot2Out, chP, flatMap_const, hlen,
       show x + 2 = x + 1 + 1 by omega, reps_succ' (x + 1)]
-    simp
+    simp [reps]
 
 private theorem rowsOut_chA (x y : ℕ) (bs : List Bool) :
     rowsOut chA x y bs = bitEncode [List.replicate (x + y + 2) zeroR] := by
   induction x generalizing y bs with
   | zero =>
     rw [bitEncode_rows]
-    simp [rowsOut, rot1Out, rot2Out, zOut, chA, flatMap_replicate,
+    simp [rowsOut, rot1Out, rot2Out, zOut, chA, List.flatMap_replicate,
       reps, List.replicate_succ]
   | succ x ih =>
     rw [rowsOut, ih]
-    simp [rot1Out, rot2Out, chA, reps_nil, flatMap_const, show x + (y + 1) = x + 1 + y by omega]
+    simp [rot1Out, rot2Out, chA, reps, flatMap_const, show x + (y + 1) = x + 1 + y by omega]
 
 /-! ### The reduction from CLIQUE -/
 
@@ -1353,9 +1340,8 @@ private theorem goal_code (k : ℕ) :
       bitEncode ((((k, 0), 1)) : RatCode) := by
   rw [gscan]
   change _ = delimit (delimit (bitEncode k) ++ bitEncode (0 : ℕ)) ++ bitEncode (1 : ℕ)
-  have h0 : Computability.encodeNat 0 = [] := by decide
-  have h1 : Computability.encodeNat 1 = [true] := by decide
-  simp only [BinaryNatEncoding.bitEncode_nat, h0, h1, List.append_nil]
+  simp only [BinaryNatEncoding.bitEncode_nat, MetaMathlibExt.TM2Recursive.encodeNat_zero,
+    encodeNat_one, List.append_nil]
 
 private theorem reduceKG_eq (k n : ℕ) (bs : List Bool)
     (hbs : bs.length = (Cslib.Complexity.Karp.pairs n).length) :
@@ -1382,7 +1368,7 @@ private theorem reduceKG_eq (k n : ℕ) (bs : List Bool)
       rw [bitEncode_rows]; simp [chA, a2pre]
     have hO : ([] ++ chO .zw ++ chO .zend) =
         bitEncode ([[[zeroR]]] : List (List (List RatCode))) := by
-      rw [bitEncode_oRows_cons, bitEncode_oRow]; simp [chO]; rfl
+      rw [bitEncode_cons (α := List (List RatCode)), bitEncode_oRow]; simp [chO]; rfl
     rw [hP, hU, hA, hO, Nat.zero_add, ← BinaryNatEncoding.bitEncode_nat]
     rfl
   | succ m =>
@@ -1452,11 +1438,6 @@ private def ucell (x : ℕ) (bs : List Bool) (v o : ℕ) : RatCode :=
   else if v + o < x + 1 then val (Cslib.Complexity.Karp.adjBits (x + 1) bs v (x + 1 - o))
   else if v + o = x + 1 then natR 2 else zeroR
 
-private theorem getD_replicate_zeroR (n j : ℕ) : (List.replicate n zeroR).getD j zeroR = zeroR := by
-  by_cases h : j < n
-  · exact List.getD_replicate (x := zeroR) h
-  · exact List.getD_eq_default _ _ (by simpa using h)
-
 private theorem getD_uRow (y : ℕ) (cs : List Bool) (o : ℕ) :
     (uRow y cs).getD o zeroR =
       if o = 0 then zeroR else if o ≤ cs.length then val (cs.getD (o - 1) false)
@@ -1474,7 +1455,8 @@ private theorem getD_uRow (y : ℕ) (cs : List Bool) (o : ℕ) :
     by_cases h2 : o = cs.length
     · subst h2; simp
     · obtain ⟨j, hj⟩ : ∃ j, o - cs.length = j + 1 := ⟨o - cs.length - 1, by omega⟩
-      rw [hj, List.getD_cons_succ, getD_replicate_zeroR]
+      rw [hj, List.getD_cons_succ, List.getD_eq_getElem?_getD,
+        List.getElem?_getD_replicate_default_eq]
       simp [show ¬ o + 1 ≤ cs.length by omega, show o ≠ cs.length by omega]
 
 private theorem uRows_getD (x y : ℕ) (bs : List Bool) (hbs : bs.length = need x) (v o : ℕ) :
@@ -1530,13 +1512,14 @@ private theorem oRows_getD (x y v o : ℕ) :
     · simp
     rw [List.getD_cons_succ]
     by_cases h1 : o < x
-    · rw [List.getD_append _ _ _ _ (by simpa using h1), getD_replicate_zeroR,
-        ite_eq_right (by omega)]
+    · rw [List.getD_append _ _ _ _ (by simpa using h1), List.getD_eq_getElem?_getD,
+        List.getElem?_getD_replicate_default_eq, ite_eq_right (by omega)]
     · rw [List.getD_append_right _ _ _ _ (by simpa using h1), List.length_replicate]
       by_cases h2 : o = x
       · subst h2; simp
       · obtain ⟨j, hj⟩ : ∃ j, o - x = j + 1 := ⟨o - x - 1, by omega⟩
-        rw [hj, List.getD_cons_succ, getD_replicate_zeroR, ite_eq_right (by omega)]
+        rw [hj, List.getD_cons_succ, List.getD_eq_getElem?_getD,
+          List.getElem?_getD_replicate_default_eq, ite_eq_right (by omega)]
   induction x generalizing y v with
   | zero =>
     rcases v with _ | _ | v
@@ -1603,7 +1586,7 @@ private theorem utility_two (k m : ℕ) (bs : List Bool) (θ o : ℕ) :
     utility (inst k (m + 1) bs).2.2.1 θ o = 0 := by
   have h : (([List.replicate (m + 2) zeroR].getD θ []).getD o zeroR) = zeroR := by
     rcases θ with _ | θ
-    · exact getD_replicate_zeroR _ _
+    · exact List.getElem?_getD_replicate_default_eq zeroR (m + 2) o
     · simp
   rw [utility]
   change ratVal (([List.replicate (m + 2) zeroR].getD θ []).getD o zeroR) = 0
