@@ -27,6 +27,29 @@ namespace qEulerProduct_fourth_two_dissection
 
 open one_div_f1_pow_four_eight_twelve_two_dissection
 
+/-- The product of the theta-series terms at indices `a + b + e` and `a - b`, each of the form
+$(-1)^n q^{n^2}$, equals $(-1)^e q^{e^2} (q^2)^{a^2 + ea} (q^2)^{b^2 + eb}$ for nonzero `q`. With
+`e = 0` and `e = 1` this matches the even and odd parity classes of an index pair. -/
+private lemma parity_term_mul {q : ℂ} (hq : q ≠ 0) (a b e : ℤ) :
+    (-1 : ℂ) ^ (a + b + e) * q ^ ((a + b + e) * (a + b + e)) *
+        ((-1 : ℂ) ^ (a - b) * q ^ ((a - b) * (a - b))) =
+      (-1 : ℂ) ^ e * q ^ (e * e) * ((q ^ 2) ^ (a * a + e * a) * (q ^ 2) ^ (b * b + e * b)) := by
+  have hneg : (-1 : ℂ) ^ (a + b + e) * (-1 : ℂ) ^ (a - b) = (-1 : ℂ) ^ e := by
+    rw [← zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), show (a + b + e) + (a - b) = 2 * a + e by ring,
+      zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), zpow_mul]
+    norm_num
+  have hpow : q ^ ((a + b + e) * (a + b + e)) * q ^ ((a - b) * (a - b)) =
+      q ^ (e * e) * ((q ^ 2) ^ (a * a + e * a) * (q ^ 2) ^ (b * b + e * b)) := by
+    rw [← zpow_add₀ hq, ← zpow_add₀ (pow_ne_zero 2 hq), ← zpow_natCast q 2, ← zpow_mul,
+      ← zpow_add₀ hq]
+    congr 1
+    ring
+  calc (-1 : ℂ) ^ (a + b + e) * q ^ ((a + b + e) * (a + b + e)) *
+        ((-1 : ℂ) ^ (a - b) * q ^ ((a - b) * (a - b)))
+      = ((-1 : ℂ) ^ (a + b + e) * (-1 : ℂ) ^ (a - b)) *
+          (q ^ ((a + b + e) * (a + b + e)) * q ^ ((a - b) * (a - b))) := by ring
+    _ = _ := by rw [hneg, hpow, mul_assoc]
+
 /-- Squaring the alternating square theta series and splitting the double sum by the parity
 of the two indices gives the Euler-function form of the 2-dissection. -/
 private lemma analytic_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
@@ -44,42 +67,12 @@ private lemma analytic_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
       change (-1 : ℂ) ^ (a + b) * q ^ ((a + b) * (a + b)) *
           ((-1 : ℂ) ^ (a - b) * q ^ ((a - b) * (a - b))) =
           (q ^ 2) ^ (a * a) * (q ^ 2) ^ (b * b)
-      have hneg : (-1 : ℂ) ^ (a + b) * (-1 : ℂ) ^ (a - b) = 1 := by
-        rw [← zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), show (a + b) + (a - b) = 2 * a by ring,
-          zpow_mul]
-        norm_num
-      have hq : q ^ ((a + b) * (a + b)) * q ^ ((a - b) * (a - b)) =
-          (q ^ 2) ^ (a * a) * (q ^ 2) ^ (b * b) := by
-        rw [← zpow_add₀ hq, ← zpow_add₀ (pow_ne_zero 2 hq)]
-        rw [← zpow_natCast q 2, ← zpow_mul]
-        congr 1
-        ring
-      have hcomb : (-1 : ℂ) ^ (a + b) * q ^ ((a + b) * (a + b)) *
-          ((-1 : ℂ) ^ (a - b) * q ^ ((a - b) * (a - b))) =
-            ((-1 : ℂ) ^ (a + b) * (-1 : ℂ) ^ (a - b)) *
-              (q ^ ((a + b) * (a + b)) * q ^ ((a - b) * (a - b))) := by ring
-      rw [hcomb, hneg, hq, one_mul])
+      simpa using parity_term_mul hq a b 0)
     (ho.congr_fun fun (a, b) ↦ by
       change (-1 : ℂ) ^ (a + b + 1) * q ^ ((a + b + 1) * (a + b + 1)) *
           ((-1 : ℂ) ^ (a - b) * q ^ ((a - b) * (a - b))) =
           -q * ((q ^ 2) ^ (a * a + a) * (q ^ 2) ^ (b * b + b))
-      have hneg : (-1 : ℂ) ^ (a + b + 1) * (-1 : ℂ) ^ (a - b) = -1 := by
-        rw [← zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0),
-          show (a + b + 1) + (a - b) = 2 * a + 1 by ring, zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0),
-          zpow_mul]
-        norm_num
-      have hq : q ^ ((a + b + 1) * (a + b + 1)) * q ^ ((a - b) * (a - b)) =
-          q * ((q ^ 2) ^ (a * a + a) * (q ^ 2) ^ (b * b + b)) := by
-        rw [← zpow_add₀ hq, ← zpow_add₀ (pow_ne_zero 2 hq), ← zpow_natCast q 2, ← zpow_mul,
-          ← zpow_one_add₀ hq]
-        congr 1
-        ring
-      have hcomb : (-1 : ℂ) ^ (a + b + 1) * q ^ ((a + b + 1) * (a + b + 1)) *
-          ((-1 : ℂ) ^ (a - b) * q ^ ((a - b) * (a - b))) =
-            ((-1 : ℂ) ^ (a + b + 1) * (-1 : ℂ) ^ (a - b)) *
-              (q ^ ((a + b + 1) * (a + b + 1)) * q ^ ((a - b) * (a - b))) := by ring
-      rw [hcomb, hneg, hq]
-      ring)
+      simpa using parity_term_mul hq a b 1)
   have hid := hs.unique (parityEquiv.hasSum_iff.mp hd)
   have h2ne := euler_ne h2
   have h4ne := euler_ne (norm_sq_lt h2)
