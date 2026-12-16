@@ -28,8 +28,8 @@ $$
 
 ## Expansion
 
-- Prove that $F_\mu(G_\mu(s))=s$ for $\lambda$-almost every $s\in[0,1]$ with $\mu(\{G_\mu(s)\})=0$ (Beiglböck–Juillet, Appendix B.1, proof of Lemma B.2, property (ii)).
-- Prove that $F_\mu(x)=s_0$ for every $s_0\in R\setminus D$ with $G_\mu(s_0)=x$ (Beiglböck–Juillet, Appendix B.1, proof of Lemma B.2, property (ii)).
+- Prove that $F_\mu(G_\mu(s))=s$ for $\lambda$-almost every $s\in[0,1]$ with $\mu(\{G_\mu(s)\})=0$ (Beiglböck and Juillet, 2016, Appendix B.1, proof of Lemma B.2, property (ii)).
+- Prove that $F_\mu(x)=s_0$ for every $s_0\in R\setminus D$ with $G_\mu(s_0)=x$ (Beiglböck and Juillet, 2016, Appendix B.1, proof of Lemma B.2, property (ii)).
 
 ## Sources
 

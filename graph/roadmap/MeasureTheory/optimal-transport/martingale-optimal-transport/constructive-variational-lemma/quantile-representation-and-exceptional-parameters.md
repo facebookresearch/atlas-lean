@@ -20,8 +20,8 @@ The set $D$ is countable, and $G_\mu$ is continuous on $(0,1)\setminus D$.
 
 ## Expansion
 
-- Prove that $D$ is countable (stated without proof in Beiglböck–Juillet, Appendix B.1, construction before Lemma B.2).
-- Prove that $G_\mu$ is continuous on $(0,1)\setminus D$ (stated without proof in Beiglböck–Juillet, Appendix B.1, construction before Lemma B.2).
+- Prove that $D$ is countable (stated without proof in Beiglböck and Juillet, 2016, Appendix B.1, construction before Lemma B.2).
+- Prove that $G_\mu$ is continuous on $(0,1)\setminus D$ (stated without proof in Beiglböck and Juillet, 2016, Appendix B.1, construction before Lemma B.2).
 
 ## Sources
 

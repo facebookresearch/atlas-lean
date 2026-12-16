@@ -21,8 +21,8 @@ $$\lim_{n \to \infty} \frac{1}{\mu(N_n)} \int_{N_n} |\pi_t(B) - \pi_x(B)|\,d\mu(
 
 ## Expansion
 
-- Prove that the conclusion for the family given by the [quantile formula for conditional laws](quantile-formula-for-conditional-laws.md) holds for every disintegration of $\pi$ (stated without proof in Beiglböck–Juillet, Appendix B.1, start of the proof of Lemma B.2).
-- Prove that the family given by the [quantile formula for conditional laws](quantile-formula-for-conditional-laws.md) is a disintegration of $\pi$ (used without proof in Beiglböck–Juillet, Appendix B.1, proof of Lemma B.2).
+- Prove that the conclusion for the family given by the [quantile formula for conditional laws](quantile-formula-for-conditional-laws.md) holds for every disintegration of $\pi$ (stated without proof in Beiglböck and Juillet, 2016, Appendix B.1, start of the proof of Lemma B.2).
+- Prove that the family given by the [quantile formula for conditional laws](quantile-formula-for-conditional-laws.md) is a disintegration of $\pi$ (used without proof in Beiglböck and Juillet, 2016, Appendix B.1, proof of Lemma B.2).
 
 ## Sources
 

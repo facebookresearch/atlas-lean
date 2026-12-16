@@ -17,7 +17,7 @@ None.
 
 ## Expansion
 
-- Prove that there exist random variables $U$ and $Y$ such that $U$ has law $\lambda_{[0,1]}$ and $(G_\mu(U),Y)$ has law $\pi$ (Beiglböck–Juillet, Appendix B.1, construction before Lemma B.2).
+- Prove that there exist random variables $U$ and $Y$ such that $U$ has law $\lambda_{[0,1]}$ and $(G_\mu(U),Y)$ has law $\pi$ (Beiglböck and Juillet, 2016, Appendix B.1, construction before Lemma B.2).
 
 ## Sources
 
