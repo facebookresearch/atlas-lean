@@ -13,14 +13,14 @@ is a positive [variation](variations-of-martingale-transport-plans.md) with $\ti
 ## Proof depends on
 
 - [Spreading a positive variation over nearby fibers](spreading-a-positive-variation-over-nearby-fibers.md)
+- [Variations of martingale transport plans](variations-of-martingale-transport-plans.md)
+- [Measurable selection of spread variations](measurable-selection-of-spread-variations.md)
+- [Positive part and cost linearity of averaged variations](positive-part-of-averaged-signed-measures.md)
 
 ## Expansion
 
-The proof averages the inequalities
-
-$$\sigma_{t_1, \dots, t_n}^+ \le \sum_i \mu(A_i)\, \delta_{t_i} \otimes \pi_{t_i}$$
-
-to get $\tilde\sigma^+ \le \pi|_{\bigcup_i A_i \times \mathbb R}$, and positivity from the positivity of each $\sigma_{t_1, \dots, t_n}$. A proof must establish: the measurability of $(t_1, \dots, t_n) \mapsto \sigma_{t_1, \dots, t_n}$, so that the integral is defined, through a measurable version of the construction; and that the positive part of an average is bounded by the average of the positive parts. Until these are in place, this page is not ready.
+- Prove that $\frac{1}{\mu(A_1) \cdots \mu(A_n)} \int_{A_1 \times \dots \times A_n} \sum_{i=1}^n \mu(A_i)\, (\delta_{t_i} \otimes \pi_{t_i})\, d\mu(t_1) \cdots d\mu(t_n) = \sum_{i=1}^n \int_{A_i} (\delta_{t_i} \otimes \pi_{t_i})\, d\mu(t_i)$ (Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, pp. 63–64).
+- Prove that $\sum_{i=1}^n \int_{A_i} (\delta_{t_i} \otimes \pi_{t_i})\, d\mu(t_i) = \pi|_{\bigcup_{i=1}^n A_i \times \mathbb R}$ (Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 64).
 
 ## Sources
 

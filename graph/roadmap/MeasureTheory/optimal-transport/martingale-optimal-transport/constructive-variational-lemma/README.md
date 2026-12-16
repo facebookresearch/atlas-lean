@@ -20,6 +20,9 @@ A Lebesgue density argument shows that around a regular point the nearby conditi
 - [Bridges between columns of a finitely supported variation](bridges-between-columns-of-a-variation.md)
 - [Moving support points of a positive variation](moving-support-points-of-a-positive-variation.md)
 
+- [Measurable selection of spread variations](measurable-selection-of-spread-variations.md)
+- [Positive part and cost linearity of averaged variations](positive-part-of-averaged-signed-measures.md)
+
 ## Sources
 
 - M. Beiglböck and N. Juillet, "On a problem of optimal transport under marginal martingale constraints", *The Annals of Probability* 44(1):42–106, 2016, <https://doi.org/10.1214/14-AOP966>.
