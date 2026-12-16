@@ -18,7 +18,7 @@ General monotonicity facts used along the way, each under the hypothesis $|A| \l
 
 ## Remarks
 
-The source's claims beyond the statement above. Herbst and Fischer state Main Theorem 2 for every even number $r = 2p$ of states: $f_{k+1,r} = f_{k-p+1,r} + f_{k-p,r}$ for all $k \ge r$ wherever the quantities are defined, and the note after it concludes that the conjectured identity holds for every even $r$ and every $k \ge r$ (arXiv:1702.01436v1, Section 2.4, Main Theorem 2 and the note after it). Both claims fail for $r = 10$ and $r = 20$: `Domains.Biology.Phylogenetics.ParsimonyRootStateLeaves.minLeaves_singleton_values` gives $f_{12,10} = 5$ while $f_{7,10} + f_{6,10} = 6$ (the case $k = 11 \ge r$), and $f_{22,20} = 5$ while $f_{12,20} + f_{11,20} = 6$ (the case $k = 21 \ge r$).
+The source's claims beyond the statement above. Herbst and Fischer state Main Theorem 2 for every even number $r = 2p$ of states: $f_{k+1,r} = f_{k-p+1,r} + f_{k-p,r}$ for all $k \ge r$ wherever the quantities are defined, and the note after it concludes that the conjectured identity holds for every even $r$ and every $k \ge r$ (arXiv:1702.01436v1, Section 2.4, Main Theorem 2 and the note after it). Both claims fail in the stated range; see the Lean-checked counterexamples in [#31106](https://github.com/facebookresearch/atlas-lean/issues/31106).
 
 ## Depends on
 
@@ -27,7 +27,7 @@ The source's claims beyond the statement above. Herbst and Fischer state Main Th
 
 ## Expansion
 
-Fitch's operation gives the recursion for $f_{k+1,r}^A$ directly: the root set is $B * C$ for the root sets $B, C$ of the two subtrees, and the subtrees can be filled independently. The difficulty is the minimum over all pairs $(B, C)$. Lemmas on how $f^A$ depends only on $|A|$, and its monotonicity in $|A|$, $k$ and $r$, reduce the minimum to a short list of candidates (Corollary 1): to get $\{a\}$ at the root one either intersects $\{a\}$ with a large set, or intersects two sets containing $a$ whose other states are disjoint. Identifying $f_{k+1,r}^{A_i}$ with $f_{k-i+2,r}$ (Theorem 3) turns each candidate into a sum of two values of $f_{\cdot,r}$, and the source compares them with the monotonicity in $k$ to reach its Main Theorem 2. Lemma 2 gives the initial values and bounds for even $r$ recorded above. For odd $r$ the extra candidate $2 f_{k,r}^{A_1 \cup D_{p-1}}$ appears, and a direct construction on $T_{p+1}$ with three $a$-leaves refutes the predicted value $4$.
+Fitch's operation gives the recursion for $f_{k+1,r}^A$ directly: the root set is $B * C$ for the root sets $B, C$ of the two subtrees, and the subtrees can be filled independently. The difficulty is the minimum over all pairs $(B, C)$. Lemmas on how $f^A$ depends only on $|A|$, and its monotonicity in $|A|$, $k$ and $r$, reduce the minimum to a short list of candidates (Corollary 1): to get $\{a\}$ at the root one either intersects $\{a\}$ with a large set, or intersects two sets containing $a$ whose other states are disjoint. Identifying $f_{k+1,r}^{A_i}$ with $f_{k-i+2,r}$ (Theorem 3) turns each candidate into a sum of two values of $f_{\cdot,r}$. The source then tries to compare the candidates by monotonicity in $k$; the general comparison fails as noted in the Remarks. Lemma 2 gives the initial values and bounds for even $r$ recorded above. For odd $r$ the extra candidate $2 f_{k,r}^{A_1 \cup D_{p-1}}$ appears, and a direct construction on $T_{p+1}$ with three $a$-leaves refutes the predicted value $4$.
 
 ## Sources
 
