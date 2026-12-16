@@ -30,9 +30,8 @@ $\infty$.
 ## References
 
 * [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries with
-  Advice*, EC (2021); Mathematics of Operations Research 49(2) (2024), arXiv:2011.06726
-  (Section 1.1, Figure 1, Definitions 6 and 7, the paragraph before
-  Theorem 8)][dutting2020secretaries]
+  Advice*, arXiv:2011.06726v1 (Section 1.1, Section 2, Figure 1, Definitions 6 and 7, the
+  paragraph before Theorem 8)][dutting2020secretaries]
 -/
 
 @[expose] public section
@@ -43,37 +42,35 @@ open MathlibExt.Probability.SecretaryWithAdvice
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
-/-- **Best so far.** In an arrival `x`, write $r_j$ for the rank of the candidate at position $j$
-(`x.1 j`). The candidate at position $i$ is best so far, the event $T_i$, when $r_j \le r_i$ for
-every position $j \le i$.
+/-- **Best so far.** In an arrival $x$, write $r_j$ for the rank of the candidate at position $j$.
+The candidate at position $i$ is best so far, the event $T_i$, when $r_j \le r_i$ for every
+position $j \le i$.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, EC (2021); Mathematics of Operations Research 49(2) (2024),
-arXiv:2011.06726][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (Section 2, equation (1), p. 7)][dutting2020secretaries]. -/
 def IsBestSoFar {n : ℕ} {S : Type*} (i : Fin n) (x : Arrival n S) : Prop :=
   ∀ j ≤ i, x.1 j ≤ x.1 i
 
-/-- **Overall best.** In an arrival `x`, write $r_j$ for the rank of the candidate at position $j$
-(`x.1 j`). The candidate at position $i$ is the overall best when $r_j \le r_i$ for every position
-$j$.
+/-- **Overall best.** In an arrival $x$, write $r_j$ for the rank of the candidate at position $j$.
+The candidate at position $i$ is the overall best when $r_j \le r_i$ for every position $j$.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, EC (2021); Mathematics of Operations Research 49(2) (2024),
-arXiv:2011.06726][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (Section 2, p. 7: the goal of stopping at a candidate of the
+greatest rank $n$, which is this event when the ranks lie in $\{1, \dots, n\}$ and some candidate
+has rank $n$)][dutting2020secretaries]. -/
 def IsOverallBest {n : ℕ} {S : Type*} (i : Fin n) (x : Arrival n S) : Prop :=
   ∀ j, x.1 j ≤ x.1 i
 
 /-- **Non-Filtering.** A measure $\mu$ on arrivals, the law of ranks and signals, is non-filtering
 when, for all positions $j < i$ and all signals $s'$ and $s$, under $\mu$ conditioned on the event
-that the candidate at position $j$ is best so far with signal $s'$, the history at time $j$
-(`history j`: the signals and the pairwise rank comparisons of the candidates at positions
-$0, \dots, j$) is independent of the event that the candidate at position $i$ is best so far with
-signal $s$. Conditioning (`ProbabilityTheory.cond`) on an event of measure $0$ or $\infty$ gives
-the zero measure, under which the independence holds.
+that the candidate at position $j$ is best so far with signal $s'$, the history at time $j$ (the
+signals and the pairwise rank comparisons of the candidates at positions $0, \dots, j$) is
+independent of the event that the candidate at position $i$ is best so far with signal $s$.
+Conditioning on an event of measure $0$ or $\infty$ gives the zero measure, under which the
+independence holds.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, EC (2021); Mathematics of Operations Research 49(2) (2024), arXiv:2011.06726
-(Definition 6)][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (Definition 6)][dutting2020secretaries]. -/
 def NonFiltering {n : ℕ} {S : Type*} [MeasurableSpace S] (μ : Measure (Arrival n S)) : Prop :=
   ∀ j i : Fin n, j < i → ∀ s' s : S,
     IndepFun (history j) (fun x ↦ IsBestSoFar i x ∧ x.2 i = s)
@@ -82,43 +79,39 @@ def NonFiltering {n : ℕ} {S : Type*} [MeasurableSpace S] (μ : Measure (Arriva
 /-- **History-Irrelevance.** A measure $\mu$ on arrivals, the law of ranks and signals, is
 history-irrelevant when, for every position $i$ and every signal $s$, under $\mu$ conditioned on
 the event that the candidate at position $i$ is best so far with signal $s$, the history at time
-$i$ (`history i`: the signals and the pairwise rank comparisons of the candidates at positions
-$0, \dots, i$) is independent of the event that the candidate at position $i$ is the overall best.
-Conditioning (`ProbabilityTheory.cond`) on an event of measure $0$ or $\infty$ gives the zero
-measure, under which the independence holds.
+$i$ (the signals and the pairwise rank comparisons of the candidates at positions $0, \dots, i$) is
+independent of the event that the candidate at position $i$ is the overall best. Conditioning on an
+event of measure $0$ or $\infty$ gives the zero measure, under which the independence holds.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, EC (2021); Mathematics of Operations Research 49(2) (2024), arXiv:2011.06726
-(Definition 7)][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (Definition 7)][dutting2020secretaries]. -/
 def HistoryIrrelevant {n : ℕ} {S : Type*} [MeasurableSpace S]
     (μ : Measure (Arrival n S)) : Prop :=
   ∀ (i : Fin n) (s : S),
     IndepFun (history i) (IsOverallBest i) μ[|{x | IsBestSoFar i x ∧ x.2 i = s}]
 
 /-- **Objective coefficients of the factor-revealing linear program.** For a measure $\mu$ on
-arrivals, a position $i$ and a signal $s$, the coefficient $a(i, s)$ is the real-valued measure
-(`Measure.real`) under $\mu$ of the event that the candidate at position $i$ is the overall best
-and has signal $s$: for a probability law $\mu$ of ranks and signals, the probability of that
-event.
+arrivals, a position $i$ and a signal $s$, the coefficient $a(i, s)$ is the measure under $\mu$, as
+a real number (a measure $\infty$ counting as $0$), of the event that the candidate at position $i$
+is the overall best and has signal $s$: for a probability law $\mu$ of ranks and signals, the
+probability of that event.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, EC (2021); Mathematics of Operations Research 49(2) (2024), arXiv:2011.06726
-(Figure 1)][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (Figure 1)][dutting2020secretaries]. -/
 noncomputable def objectiveCoeff {n : ℕ} {S : Type*} [MeasurableSpace S]
     (μ : Measure (Arrival n S)) (i : Fin n) (s : S) : ℝ :=
   μ.real {x | IsOverallBest i x ∧ x.2 i = s}
 
 /-- **Constraint coefficients of the factor-revealing linear program.** For a measure $\mu$ on
 arrivals, positions $i$ and $j$ and signals $s$ and $s'$, the coefficient $c(i, s, j, s')$ is the
-real-valued measure, under $\mu$ conditioned (`ProbabilityTheory.cond`) on the event that the
-candidate at position $i$ is best so far with signal $s$, of the event that the candidate at
+measure, as a real number, under $\mu$ conditioned on the event that the candidate at position $i$
+is best so far with signal $s$, of the event that the candidate at
 position $j$ is best so far with signal $s'$: for a probability law $\mu$ of ranks and signals, the
 conditional probability of the second event given the first. It is $0$ when the conditioning event
-has measure $0$ or $\infty$. `IsFeasible` uses it only for $j < i$.
+has measure $0$ or $\infty$. The feasibility constraints use it only for $j < i$.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, EC (2021); Mathematics of Operations Research 49(2) (2024), arXiv:2011.06726
-(Figure 1)][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (Figure 1)][dutting2020secretaries]. -/
 noncomputable def constraintCoeff {n : ℕ} {S : Type*} [MeasurableSpace S]
     (μ : Measure (Arrival n S)) (i : Fin n) (s : S) (j : Fin n) (s' : S) : ℝ :=
   μ[|{x | IsBestSoFar i x ∧ x.2 i = s}].real {x | IsBestSoFar j x ∧ x.2 j = s'}
@@ -126,22 +119,25 @@ noncomputable def constraintCoeff {n : ℕ} {S : Type*} [MeasurableSpace S]
 /-- **Feasible points of the factor-revealing linear program.** For a measure $\mu$ on arrivals with
 a finite signal space, a real vector $z$ indexed by positions and signals is feasible when
 $0 \le z(i, s) \le 1 - \sum_{j < i} \sum_{s'} c(i, s, j, s')\, z(j, s')$ for every position $i$
-and every signal $s$, where $c$ is given by `constraintCoeff`.
+and every signal $s$, where $c(i, s, j, s')$ is the constraint coefficient: the measure, as a real
+number, under $\mu$ conditioned on the event that the candidate at position $i$ is best so far with
+signal $s$, of the event that the candidate at position $j$ is best so far with signal $s'$ ($0$
+when the conditioning event has measure $0$ or $\infty$).
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, EC (2021); Mathematics of Operations Research 49(2) (2024), arXiv:2011.06726
-(Figure 1)][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (Figure 1)][dutting2020secretaries]. -/
 def IsFeasible {n : ℕ} {S : Type*} [Fintype S] [MeasurableSpace S]
     (μ : Measure (Arrival n S)) (z : Fin n → S → ℝ) : Prop :=
   ∀ i s, 0 ≤ z i s ∧ z i s ≤ 1 - ∑ j ∈ Finset.Iio i, ∑ s', constraintCoeff μ i s j s' * z j s'
 
 /-- **Objective of the factor-revealing linear program.** For a measure $\mu$ on arrivals with a
 finite signal space, the objective value of a real vector $z$ indexed by positions and signals is
-$\sum_i \sum_s a(i, s)\, z(i, s)$, where $a$ is given by `objectiveCoeff`.
+$\sum_i \sum_s a(i, s)\, z(i, s)$, where $a(i, s)$ is the objective coefficient: the measure under
+$\mu$, as a real number, of the event that the candidate at position $i$ is the overall best and
+has signal $s$.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, EC (2021); Mathematics of Operations Research 49(2) (2024), arXiv:2011.06726
-(Figure 1)][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (Figure 1)][dutting2020secretaries]. -/
 noncomputable def objective {n : ℕ} {S : Type*} [Fintype S] [MeasurableSpace S]
     (μ : Measure (Arrival n S)) (z : Fin n → S → ℝ) : ℝ :=
   ∑ i, ∑ s, objectiveCoeff μ i s * z i s
@@ -160,8 +156,7 @@ $s_i$ and on whether the candidate at position $i$ is best so far; the requireme
 only candidates that are best so far is added here.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, EC (2021); Mathematics of Operations Research 49(2) (2024), arXiv:2011.06726
-(the paragraph before Theorem 8)][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (the paragraph before Theorem 8)][dutting2020secretaries]. -/
 def IsMemoryless {n : ℕ} {S R : Type*} [MeasurableSpace R] (ν : Measure R)
     (τ : Arrival n S × R → Option (Fin n)) : Prop :=
   (∀ x r i, τ (x, r) = some i → IsBestSoFar i x) ∧
@@ -172,14 +167,14 @@ def IsMemoryless {n : ℕ} {S R : Type*} [MeasurableSpace R] (ν : Measure R)
 /-- **One candidate with a uniform signal wins surely, yet every objective coefficient is zero.**
 Let $\mu$ be a probability law of the rank and signal of a single candidate whose signal, in
 $[0, 1]$, has the uniform law, and let $\nu$ be a probability law of the policies' random seed, on
-any measurable space. Then the optimal win probability `secretaryWithAdvice` is $1$, yet for every
-signal $s$ the objective coefficient $a(0, s)$ (`objectiveCoeff`), the probability that the
-candidate is the overall best and has signal $s$, is $0$. Position $0$ here is position $1$ when
-positions are numbered from $1$. The source does not state this example; it is derived here.
+any measurable space. Then the optimal win probability of the secretary problem with advice for
+$\mu$ and $\nu$ is $1$, yet for every signal $s$ the objective coefficient $a(0, s)$, the
+probability that the candidate is the overall best and has signal $s$, is $0$. Position $0$ here
+is position $1$ when positions are numbered from $1$. The source does not state this example; it is
+derived here.
 
 Source: [Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, *Secretaries
-with Advice*, EC (2021); Mathematics of Operations Research 49(2) (2024), arXiv:2011.06726
-(Section 1.1 (signal space))][dutting2020secretaries]. -/
+with Advice*, arXiv:2011.06726v1 (Section 1.1 (signal space))][dutting2020secretaries]. -/
 theorem secretaryWithAdvice_one_uniform_signal {R : Type*} [MeasurableSpace R]
     (μ : Measure (Arrival 1 unitInterval)) [IsProbabilityMeasure μ]
     (ν : Measure R) [IsProbabilityMeasure ν]
