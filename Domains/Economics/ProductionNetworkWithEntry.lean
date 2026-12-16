@@ -8,9 +8,35 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+/-!
+# Production network with entry and its efficient allocation
+
+The data of a production network with entry: the household's CES consumption aggregate, the
+firms' output functions, the active connections of an operating vector, the feasible
+allocations, and the efficient allocations, those feasible allocations that maximize
+consumption among all feasible ones.
+
+## Main definitions
+
+* `ProductionNetworkData`: a record of these five pieces of data.
+* `productionNetworkWithEntry`: the production network with entry of given parameters, each
+  field defined by the formula its law states.
+
+## Implementation notes
+
+* The definition keeps the name, binders, statement and docstring of the placeholder it
+  realizes, so that its page keeps its link; the structure `ProductionNetworkData` moves here
+  unchanged, and its fields carry no docstrings, as before.
+* Each field is defined as the right-hand side of its law, so the five laws hold by `rfl` and
+  `Iff.rfl`. The feasibility and efficiency conditions are defined through the output and
+  consumption functions, as the laws state them.
+* The sign and range hypotheses on the parameters are part of the model and are not needed by
+  the formulas; the proof mentions each of them once, which keeps the unused-variables linter
+  quiet.
+-/
 
 @[expose] public section
 
@@ -24,6 +50,10 @@ structure ProductionNetworkData (n : ℕ) where
   Active : (Fin n → ℝ) → Fin n → Fin n → Prop
   Feasible : (Fin n → ℝ) → (Fin n → Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) → Prop
   IsEfficient : (Fin n → ℝ) → (Fin n → Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) → Prop
+
+attribute [nolint docBlame] ProductionNetworkData ProductionNetworkData.consumption
+  ProductionNetworkData.output ProductionNetworkData.Active ProductionNetworkData.Feasible
+  ProductionNetworkData.IsEfficient
 
 /-- **Production network with entry and its efficient allocation.**
 Firms `Fin n` (the page's `N = {1, …, n}`), each produce a differentiated
@@ -46,7 +76,7 @@ production network", Review of Economic Studies 93(2):1354–1392, 2026 (advance
 22 May 2025), https://doi.org/10.1093/restud/rdaf036: Section 2 (preferences (1), fixed
 costs, the production function (2), potential and active connections, operating cycles) and
 Section 3 (the planner's problem (3)–(5) and Lemmas 1 and 2). -/
-public def_wanted productionNetworkWithEntry
+noncomputable def productionNetworkWithEntry
     (n : ℕ)
     (β : Fin n → ℝ) (hβ : ∀ j, 0 ≤ β j)
     (σ : ℝ) (hσ : 1 < σ)
@@ -82,6 +112,35 @@ public def_wanted productionNetworkWithEntry
         data.IsEfficient c x l θ ↔
           data.Feasible c x l θ ∧
           ∀ c' : Fin n → ℝ, ∀ x' : Fin n → Fin n → ℝ, ∀ l' θ' : Fin n → ℝ,
-            data.Feasible c' x' l' θ' → data.consumption c' ≤ data.consumption c) }
+            data.Feasible c' x' l' θ' → data.consumption c' ≤ data.consumption c) } :=
+  let consumption : (Fin n → ℝ) → ℝ := fun c =>
+    Real.rpow (∑ j, Real.rpow (β j) (1 / σ) * Real.rpow (c j) ((σ - 1) / σ)) (σ / (σ - 1))
+  let output : Fin n → (Fin n → ℝ) → ℝ → ℝ → ℝ := fun j x l θv =>
+    A / (Real.rpow (α j) (α j) * Real.rpow (1 - α j) (1 - α j)) * z j * θv *
+      Real.rpow (∑ i, Real.rpow (Ω i j) (1 / ε j) * Real.rpow (x i) ((ε j - 1) / ε j))
+        (ε j / (ε j - 1) * α j) * Real.rpow l (1 - α j)
+  let Feasible : (Fin n → ℝ) → (Fin n → Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) → Prop :=
+    fun c x l θ =>
+      (∀ j, 0 ≤ c j) ∧ (∀ i j, 0 ≤ x i j) ∧ (∀ j, 0 ≤ l j) ∧ (∀ j, θ j = 0 ∨ θ j = 1) ∧
+        (∀ j, c j + ∑ k, x j k ≤ output j (fun i => x i j) (l j) (θ j)) ∧
+        (∑ j, l j + ∑ j, θ j * f j ≤ 1)
+  ⟨{ consumption := consumption
+     output := output
+     Active := fun θ i j => 0 < Ω i j ∧ θ i = 1 ∧ θ j = 1
+     Feasible := Feasible
+     IsEfficient := fun c x l θ =>
+       Feasible c x l θ ∧ ∀ c' x' l' θ', Feasible c' x' l' θ' → consumption c' ≤ consumption c },
+    by
+      have _ := hβ
+      have _ := hσ
+      have _ := hf
+      have _ := hΩ
+      have _ := hΩpos
+      have _ := hε
+      have _ := hα
+      have _ := hA
+      have _ := hz
+      exact ⟨fun _ => rfl, fun _ _ _ _ => rfl, fun _ _ _ => Iff.rfl, fun _ _ _ _ => Iff.rfl,
+        fun _ _ _ _ => Iff.rfl⟩⟩
 
 end WantedExt.Economics.ProductionNetworkWithEntryWanted
