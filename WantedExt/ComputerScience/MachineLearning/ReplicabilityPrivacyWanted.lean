@@ -93,12 +93,10 @@ a seed, then an output at that seed and $S$) satisfies
 $P_S(E) \le e^{\varepsilon} P_{S'}(E) + \delta$ for every measurable $E \subseteq Y$ and all
 datasets $S$ and $S'$ that differ in at most one entry.
 
-Source claims: the source states Theorem 3.1 (p. 17) for every $\beta > 0$. For $\beta$ near $1$
-the failure bound $C \beta \log(1/\beta)$ fails; the statement above takes $0 < \beta \le 1/2$.
-
 Source: M. Bun, M. Gaboardi, M. Hopkins, R. Impagliazzo, R. Lei, T. Pitassi, S. Sivakumar,
 J. Sorrell, "Stability is Stable: Connections between Replicability, Privacy, and Adaptive
-Generalization", STOC (2023), arXiv:2303.12921v2, Theorem 3.1 and Algorithm 1 (pp. 17–18). -/
+Generalization", STOC (2023), arXiv:2303.12921v2, Theorem 3.1 and Algorithm 1 (pp. 17–18), stated
+there for every $\beta > 0$; for $\beta$ near $1$ the bound $C\beta\log(1/\beta)$ fails. -/
 public theorem_wanted exists_differentiallyPrivate_of_isReplicable :
     ∃ C : ℝ, 0 < C ∧
       ∀ {X : Type*} {Ω : Type u} {Y : Type*} [MeasurableSpace X] [MeasurableSpace Ω]
