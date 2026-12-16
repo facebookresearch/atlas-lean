@@ -497,7 +497,9 @@ def Domain.IntervalsInZeroInf (P : Domain) : Prop :=
 /-- **Intervals as tuples.** The bijection between intervals and
 $\mathbb{N} \times \{\mathrm{false}, \mathrm{true}\} \times (\mathbb{N} \cup \{\infty\}) \times
 \{\mathrm{false}, \mathrm{true}\}$ that sends an interval to its left endpoint, whether it contains
-it, its right endpoint, possibly $\infty$, and whether it contains it. -/
+it, its right endpoint, possibly $\infty$, and whether it contains it.
+
+Source: derived here. -/
 def Intv.equivProd : Intv ≃ ℕ × Bool × Option ℕ × Bool where
   toFun I := (I.left, I.leftClosed, I.right, I.rightClosed)
   invFun p := ⟨p.1, p.2.1, p.2.2.1, p.2.2.2⟩
@@ -508,7 +510,9 @@ instance instPrimcodableIntv : Primcodable Intv :=
   Primcodable.ofEquiv _ Intv.equivProd
 
 /-- **Time events as Booleans.** The bijection between time events and Booleans that sends the
-start time to false and the end time to true. -/
+start time to false and the end time to true.
+
+Source: derived here. -/
 def TimeEvent.equivBool : TimeEvent ≃ Bool where
   toFun
     | .start => false
@@ -527,7 +531,9 @@ instance instPrimcodableTimeEvent : Primcodable TimeEvent :=
   Primcodable.ofEquiv _ TimeEvent.equivBool
 
 /-- **Quantifiers as triples.** The bijection between quantifiers $o[x = v]$ and triples of
-natural numbers that sends $o[x = v]$ to $(o, x, v)$. -/
+natural numbers that sends $o[x = v]$ to $(o, x, v)$.
+
+Source: derived here. -/
 def Quantifier.equivProd : Quantifier ≃ ℕ × ℕ × ℕ where
   toFun q := (q.name, q.var, q.value)
   invFun p := ⟨p.1, p.2.1, p.2.2⟩
@@ -540,7 +546,9 @@ instance instPrimcodableQuantifier : Primcodable Quantifier :=
 /-- **Atoms as tagged tuples.** The bijection between atoms and the disjoint union of three sets
 of tuples, one for each kind of atom, that sends $o_1 \le^{e_1, e_2}_I o_2$ to
 $(o_1, e_1, o_2, e_2, I)$ in the first set, $o \le^{e}_I n$ to $(o, e, n, I)$ in the second and
-$n \le^{e}_I o$ to $(n, o, e, I)$ in the third. -/
+$n \le^{e}_I o$ to $(n, o, e, I)$ in the third.
+
+Source: derived here. -/
 def Atom.equivSum : Atom ≃ (ℕ × TimeEvent × ℕ × TimeEvent × Intv) ⊕
     (ℕ × TimeEvent × ℕ × Intv) ⊕ (ℕ × ℕ × TimeEvent × Intv) where
   toFun
@@ -565,7 +573,9 @@ instance instPrimcodableAtom : Primcodable Atom :=
 
 /-- **Existential statements as pairs.** The bijection between existential statements and pairs
 of lists that sends an existential statement to the list of its quantifiers and the list of its
-atoms. -/
+atoms.
+
+Source: derived here. -/
 def ExistentialStatement.equivProd : ExistentialStatement ≃ List Quantifier × List Atom where
   toFun E := (E.quantifiers, E.atoms)
   invFun p := ⟨p.1, p.2⟩
@@ -577,7 +587,9 @@ instance instPrimcodableExistentialStatement : Primcodable ExistentialStatement 
 
 /-- **Synchronization rules as pairs.** The bijection between synchronization rules and pairs of
 an optional trigger and a list of existential statements that sends a rule to its trigger, or to
-a value marking that the rule has no trigger, and to the list of its existential statements. -/
+a value marking that the rule has no trigger, and to the list of its existential statements.
+
+Source: derived here. -/
 def Rule.equivProd : Rule ≃ Option Quantifier × List ExistentialStatement where
   toFun R := (R.trigger, R.disjuncts)
   invFun p := ⟨p.1, p.2⟩
@@ -589,7 +601,9 @@ instance instPrimcodableRule : Primcodable Rule :=
 
 /-- **State variables as pairs.** The bijection between state variables and pairs of lists that
 sends a state variable to the list of the intervals of its duration constraint and its list of
-pairs giving the successor function. -/
+pairs giving the successor function.
+
+Source: derived here. -/
 def StateVar.equivProd : StateVar ≃ List Intv × List (ℕ × ℕ) where
   toFun x := (x.dur, x.next)
   invFun p := ⟨p.1, p.2⟩
@@ -600,7 +614,9 @@ instance instPrimcodableStateVar : Primcodable StateVar :=
   Primcodable.ofEquiv _ StateVar.equivProd
 
 /-- **TP domains as pairs.** The bijection between TP domains and pairs of lists that sends a
-domain to the list of its state variables and the list of its synchronization rules. -/
+domain to the list of its state variables and the list of its synchronization rules.
+
+Source: derived here. -/
 def Domain.equivProd : Domain ≃ List StateVar × List Rule where
   toFun P := (P.vars, P.rules)
   invFun p := ⟨p.1, p.2⟩
