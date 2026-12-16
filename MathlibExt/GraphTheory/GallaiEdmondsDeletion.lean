@@ -227,9 +227,8 @@ Sources:
   [Definition 1.1, p. 2, and Appendix A, p. 12](https://www.openu.ac.il/lists/mediaserver_documents/personalsites/tamirtassa/maxmatch.pdf#page=2),
   for maximally-matchable edges and disjoint extensions in bipartite graphs; the
   endpoint-deletion test is not stated in the source and is proved here, without bipartiteness.
-- N. Immorlica, *Matching: Edmonds–Gallai Decomposition, Edmonds' Algorithm*,
-  [Lecture 2, proof of Theorem 0.1, Case 1, p. 1](https://immorlica.com/combOpt/lec2.pdf#page=1),
-  for the one-vertex deletion comparison used in the $D$ case. -/
+- The $D$ case is derived here: restricting a maximum matching that misses $u$ to the graph
+  without $u$ and $v$ loses at most its one edge at $v$. -/
 theorem maximum_edge_iff_pair_deletion [Finite V] {u v : V} (h : G.Adj u v) :
     ((∃ M : G.Subgraph, IsMaximumMatching G M ∧ M.Adj u v) ↔
       matchingNum (G.induce {u, v}ᶜ) + 1 = matchingNum G) ∧
