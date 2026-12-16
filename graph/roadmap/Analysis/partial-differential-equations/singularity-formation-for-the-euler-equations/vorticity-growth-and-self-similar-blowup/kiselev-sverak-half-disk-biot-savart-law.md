@@ -36,8 +36,8 @@ $$
 
 ## Expansion
 
-- Prove that for a smooth solution of the two-dimensional incompressible Euler equations on $D$ with impermeable boundary condition $u \cdot n = 0$ on $\partial D$, the velocity is given by $u(x, t) = \nabla^\perp \int_D G_D(x, y)\omega(y, t)\,dy$ (stated without proof in Kiselev and Šverák 2014, Section 1).
-- Prove that the two-dimensional incompressible Euler evolution on $D$ preserves odd symmetry $\omega(-x_1, x_2, t) = -\omega(x_1, x_2, t)$ for all $t \ge 0$ (stated without proof in Kiselev and Šverák 2014, Section 3).
+- Prove that for a smooth solution of the two-dimensional incompressible Euler equations on $D$ with impermeable boundary condition $u \cdot n = 0$ on $\partial D$, the velocity is given by $u(x, t) = \nabla^\perp \int_D G_D(x, y)\omega(y, t)\,dy$ (stated without proof in Kiselev and Šverák, 2014, Section 1).
+- Prove that the two-dimensional incompressible Euler evolution on $D$ preserves odd symmetry $\omega(-x_1, x_2, t) = -\omega(x_1, x_2, t)$ for all $t \ge 0$ (stated without proof in Kiselev and Šverák, 2014, Section 3).
 
 ## Sources
 
