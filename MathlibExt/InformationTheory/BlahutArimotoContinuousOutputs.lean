@@ -33,6 +33,9 @@ estimates used for continuity concern the finite input, not the differential ent
 output. The decrease in input KL controls the gap to capacity even when its maximizer lies
 on the boundary of the simplex.
 
+Changing the posterior on a mixture-null set leaves the fixed-prior objective and all
+positive-prior row losses unchanged, but can change the loss of a zero-prior row.
+
 ## References
 
 * [T. Jetka et al., *Information-theoretic analysis of multivariate single-cell signaling
