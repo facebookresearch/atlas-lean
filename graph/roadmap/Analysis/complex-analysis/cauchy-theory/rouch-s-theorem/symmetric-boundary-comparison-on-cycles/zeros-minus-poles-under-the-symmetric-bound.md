@@ -1,6 +1,6 @@
 # The symmetric Rouché inequality preserves zeros minus poles
 
-Let $U\subseteq\mathbb C$ be open. A chain in $U$ is a finite integer combination of continuous paths on compact intervals, each $C^1$ on finitely many closed pieces with nonzero velocity on each piece (one-sided at its endpoints). Let $\Gamma$ be a cycle: its chain is equivalent to a finite integer combination of closed such paths, where equivalence means that the integrals agree for every continuous complex-valued function on $U$. Off its trace, write $n(\Gamma;z)=(2\pi i)^{-1}\int_\Gamma (\zeta-z)^{-1}\,d\zeta$. Suppose this winding number vanishes outside $U$ and belongs to $\{0,1\}$ everywhere off the trace. Set $V=\{z\in U\setminus\operatorname{trace}(\Gamma):n(\Gamma;z)=1\}$.
+Let $U\subseteq\mathbb C$ be open. A chain in $U$ is a finite integer combination of continuous paths $[a,b]\to U$ on compact intervals, each $C^1$ on finitely many closed pieces with nonzero velocity on each piece (one-sided at its endpoints). Let $\Gamma$ be a cycle: its chain is equivalent to a finite integer combination of closed such paths in $U$, where equivalence means that the integrals agree for every continuous complex-valued function on $U$. Off its trace, write $n(\Gamma;z)=(2\pi i)^{-1}\int_\Gamma (\zeta-z)^{-1}\,d\zeta$. Suppose this winding number vanishes outside $U$ and belongs to $\{0,1\}$ everywhere off the trace. Set $V=\{z\in U\setminus\operatorname{trace}(\Gamma):n(\Gamma;z)=1\}$.
 
 Let $f,g$ be meromorphic on $U$, both finite and nonzero on the trace. Suppose
 
@@ -10,6 +10,8 @@ If $N_f,P_f$ are the numbers of zeros and poles of $f$ in $V$, counted with thei
 
 ## Depends on
 
+- [Meromorphic function on a region](../../isolated-singularities/meromorphic-function-on-a-region.md): take meromorphicity on each connected component of the open set.
+- [Complex integral along a piecewise smooth path](../../contour-integrals-and-antiderivatives/integral-on-a-piecewise-smooth-plane-path.md)
 - [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md)
