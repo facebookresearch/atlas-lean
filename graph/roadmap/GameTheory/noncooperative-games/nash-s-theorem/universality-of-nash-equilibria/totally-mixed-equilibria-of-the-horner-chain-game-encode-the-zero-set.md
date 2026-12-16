@@ -18,4 +18,4 @@ By block-affine realization the indifference conditions of each player are exact
 
 ## Sources
 
-- Ruchira S. Datta, "Universality of Nash Equilibria", Mathematics of Operations Research, 2003. Lemma 4 and proof of Theorem 5 (arXiv:math/0301001 numbering).
+- Ruchira S. Datta, "Universality of Nash Equilibria", Mathematics of Operations Research 28(3) (2003), 424–432. Lemma 4 and proof of Theorem 5 (arXiv:math/0301001 numbering).
