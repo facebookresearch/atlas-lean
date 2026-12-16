@@ -327,7 +327,12 @@ $\sigma_{\min}^2 P_{ij}\le |A_{ij}|^2\le \sigma_{\max}^2 Q_{ij}$ for every entry
 Source: recalled in R. Bhatia and T. Jain, *On symplectic eigenvalues of positive definite
 matrices*, J. Math. Phys. 56 (2015), no. 11, 112201 (https://doi.org/10.1063/1.4935852), read in
 [arXiv:1803.04647v1, Eq. (48), p. 17](https://arxiv.org/pdf/1803.04647v1#page=17), attributing
-the bound to Elsner and Friedland. The proof by rectangle estimates and a flow is derived here. -/
+the bound to Elsner and Friedland.
+
+Source: L. Elsner and S. Friedland, *Singular values, doubly stochastic matrices, and
+applications*, Linear Algebra Appl. 220 (1995), 161–169, Main Theorem, p. 162, proved in §1
+through rectangle estimates (Lemma 1.1), the completion of row and column deficits
+(Lemma 1.2) and Cruse's criterion for doubly superstochastic matrices (not read; unverified). -/
 public theorem Matrix.exists_doublyStochastic_singularValues_entry_bounds
     {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℂ) :
     ∃ P ∈ doublyStochastic ℝ (Fin n), ∃ Q ∈ doublyStochastic ℝ (Fin n), ∀ i j,
