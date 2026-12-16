@@ -193,41 +193,33 @@ lemma tac_disconnected_of_ne_ray {x y : Site 2} (h : tac_ray x ≠ tac_ray y) :
     ¬ Connected 2 (removeSite (0 : Site 2) tac_plus) x y :=
   fun hc => h (tac_ray_const_of_connected hc)
 
+/-- If consecutive sites `f m` and `f (m + 1)` of a sequence `f : ℕ → Site d` are joined by an open
+edge of `ω` for every `m`, then `f 0` is connected to `f k` in `ω` for every `k`. -/
+private lemma connected_of_isOpenEdge_succ {ω : ConfigSpace (Sym2 (Site d))} (f : ℕ → Site d)
+    (hstep : ∀ m, IsOpenEdge d ω (f m) (f (m + 1))) (k : ℕ) : Connected d ω (f 0) (f k) := by
+  have := (connected_equivalence ω).isEquiv
+  exact Nat.rel_of_forall_rel_succ_of_le (Connected d ω) (f := f) (fun m => (hstep m).connected)
+    (Nat.zero_le k)
+
+/-- Two sites of `ℤ²` at `ℓ¹` distance `1` that both lie on the horizontal axis or both lie on the
+vertical axis are joined by an open edge of the plus configuration. -/
+private lemma tac_isOpenEdge_of_natAbs {x y : Site 2}
+    (hdist : (x 0 - y 0).natAbs + (x 1 - y 1).natAbs = 1)
+    (haxis : (x 1 = 0 ∧ y 1 = 0) ∨ (x 0 = 0 ∧ y 0 = 0)) : IsOpenEdge 2 tac_plus x y :=
+  (tac_isOpenEdge_iff x y).2
+    ⟨by simpa [hypercubicLattice_adj, Fin.sum_univ_two] using hdist, haxis⟩
+
 lemma tac_conn_east (k : ℕ) : Connected 2 tac_plus ![1, 0] ![(k : ℤ) + 1, 0] := by
-  induction k with
-  | zero => simpa using connected_refl tac_plus ![(1:ℤ), 0]
-  | succ m ih =>
-    refine ih.trans ?_
-    have hstep : IsOpenEdge 2 tac_plus ![(m:ℤ)+1, 0] ![((m:ℤ)+1)+1, 0] := by
-      rw [tac_isOpenEdge_iff]
-      exact ⟨by simp only [hypercubicLattice_adj]; rw [Fin.sum_univ_two]; simp,
-        Or.inl ⟨by simp, by simp⟩⟩
-    have h := hstep.connected
-    rwa [show (((m : ℤ) + 1) + 1) = ((m + 1 : ℕ) : ℤ) + 1 by push_cast; ring] at h
+  simpa using connected_of_isOpenEdge_succ (fun m : ℕ => (![(m : ℤ) + 1, 0] : Site 2))
+    (fun m => tac_isOpenEdge_of_natAbs (by simp) (by simp)) k
 
 lemma tac_conn_west (k : ℕ) : Connected 2 tac_plus ![-1, 0] ![-((k : ℤ) + 1), 0] := by
-  induction k with
-  | zero => simpa using connected_refl tac_plus ![(-1:ℤ), 0]
-  | succ m ih =>
-    refine ih.trans ?_
-    have hstep : IsOpenEdge 2 tac_plus ![-((m:ℤ)+1), 0] ![-(((m:ℤ)+1)+1), 0] := by
-      rw [tac_isOpenEdge_iff]
-      exact ⟨by simp only [hypercubicLattice_adj]; rw [Fin.sum_univ_two]; simp,
-        Or.inl ⟨by simp, by simp⟩⟩
-    have h := hstep.connected
-    rwa [show (-(((m : ℤ) + 1) + 1)) = -(((m + 1 : ℕ) : ℤ) + 1) by push_cast; ring] at h
+  simpa using connected_of_isOpenEdge_succ (fun m : ℕ => (![-((m : ℤ) + 1), 0] : Site 2))
+    (fun m => tac_isOpenEdge_of_natAbs (by simp) (by simp)) k
 
 lemma tac_conn_north (k : ℕ) : Connected 2 tac_plus ![0, 1] ![0, (k : ℤ) + 1] := by
-  induction k with
-  | zero => simpa using connected_refl tac_plus ![(0:ℤ), 1]
-  | succ m ih =>
-    refine ih.trans ?_
-    have hstep : IsOpenEdge 2 tac_plus ![0, (m:ℤ)+1] ![0, ((m:ℤ)+1)+1] := by
-      rw [tac_isOpenEdge_iff]
-      exact ⟨by simp only [hypercubicLattice_adj]; rw [Fin.sum_univ_two]; simp,
-        Or.inr ⟨by simp, by simp⟩⟩
-    have h := hstep.connected
-    rwa [show (((m : ℤ) + 1) + 1) = ((m + 1 : ℕ) : ℤ) + 1 by push_cast; ring] at h
+  simpa using connected_of_isOpenEdge_succ (fun m : ℕ => (![0, (m : ℤ) + 1] : Site 2))
+    (fun m => tac_isOpenEdge_of_natAbs (by simp) (by simp)) k
 
 lemma tac_east_infinite : (cluster 2 tac_plus ![1, 0]).Infinite := by
   refine Set.infinite_of_injective_forall_mem
@@ -248,28 +240,16 @@ lemma tac_north_infinite : (cluster 2 tac_plus ![0, 1]).Infinite := by
   · intro k; exact tac_conn_north k
 
 lemma tac_origin_east : Connected 2 tac_plus (0 : Site 2) ![1, 0] :=
-  IsOpenEdge.connected (by
-    rw [tac_isOpenEdge_iff]
-    exact ⟨by simp only [hypercubicLattice_adj]; rw [Fin.sum_univ_two]; simp,
-      Or.inl ⟨by simp, by simp⟩⟩)
+  (tac_isOpenEdge_of_natAbs (by simp) (by simp)).connected
 
 lemma tac_origin_west : Connected 2 tac_plus (0 : Site 2) ![-1, 0] :=
-  IsOpenEdge.connected (by
-    rw [tac_isOpenEdge_iff]
-    exact ⟨by simp only [hypercubicLattice_adj]; rw [Fin.sum_univ_two]; simp,
-      Or.inl ⟨by simp, by simp⟩⟩)
+  (tac_isOpenEdge_of_natAbs (by simp) (by simp)).connected
 
 lemma tac_origin_north : Connected 2 tac_plus (0 : Site 2) ![0, 1] :=
-  IsOpenEdge.connected (by
-    rw [tac_isOpenEdge_iff]
-    exact ⟨by simp only [hypercubicLattice_adj]; rw [Fin.sum_univ_two]; simp,
-      Or.inr ⟨by simp, by simp⟩⟩)
+  (tac_isOpenEdge_of_natAbs (by simp) (by simp)).connected
 
 lemma tac_origin_south : Connected 2 tac_plus (0 : Site 2) ![0, -1] :=
-  IsOpenEdge.connected (by
-    rw [tac_isOpenEdge_iff]
-    exact ⟨by simp only [hypercubicLattice_adj]; rw [Fin.sum_univ_two]; simp,
-      Or.inr ⟨by simp, by simp⟩⟩)
+  (tac_isOpenEdge_of_natAbs (by simp) (by simp)).connected
 
 lemma tac_origin_isTrifurcation : IsTrifurcation 2 tac_plus (0 : Site 2) := by
   refine ⟨![1, 0], ![-1, 0], ![0, 1], ⟨by decide, by decide, by decide⟩,

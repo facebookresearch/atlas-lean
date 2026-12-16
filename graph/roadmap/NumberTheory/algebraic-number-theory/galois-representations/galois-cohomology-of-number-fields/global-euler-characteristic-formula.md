@@ -35,7 +35,9 @@ and when $F$ is totally imaginary, $\chi_2(G_S, A) = (\# A)^{-[F : \mathbb{Q}]/2
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
   Chapter I, Theorem 5.1 with footnote 13 ("$H^0(G_v, M) = M^{G_v}$ (it is not the Tate cohomology)") and
   Remark 5.2.
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the second form, with $\prod_{v \in S_\infty} \# H^0(F_v, A)$ written through complex conjugations, as
   `ReciprocityTheory.Gal.GlobalEulerChar`.
