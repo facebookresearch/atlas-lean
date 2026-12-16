@@ -414,7 +414,7 @@ private theorem shift_effect {N M : ℕ} {Ω : Type*} [MeasurableSpace Ω]
 private theorem trait_dotProduct {N M : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {ι : Type*} [Fintype ι]
     (D : StratifiedLDScore.Model μ N M) (a : Fin M → ι → ℝ) (τ : ι → ℝ)
-    (hσ : ∀ j, D.sigma2 j = ∑ c, τ c * a j c) (t : ℝ) (_ht : t ≠ 0) (j : Fin M) :
+    (hσ : ∀ j, D.sigma2 j = ∑ c, τ c * a j c) (t : ℝ) (j : Fin M) :
     dotProduct (fun c => t ^ 2 * τ c) (a j) = t ^ 2 * D.sigma2 j := by
   simp only [dotProduct]
   change ∑ c, (t ^ 2 * τ c) * a j c = t ^ 2 * D.sigma2 j
@@ -439,7 +439,7 @@ private theorem trait_effect {N M : ℕ} {Ω : Type*} [MeasurableSpace Ω]
       t ^ 2 * ((∑ j ∈ S, D.sigma2 j) / (S.card : ℝ)) := by
     have e : (fun j => dotProduct (fun c => t ^ 2 * τ c) (a j)) =
         (fun j => t ^ 2 * D.sigma2 j) :=
-      funext (fun j => trait_dotProduct D a τ hσ t ht j)
+      funext (fun j => trait_dotProduct D a τ hσ t j)
     rw [e]
     rw [(Finset.mul_expect S _ _).symm, Finset.expect_eq_sum_div_card]
   have hσ' : ∀ j, dotProduct τ (a j) = D.sigma2 j :=
@@ -543,7 +543,7 @@ public theorem standardizedEffect_spec {N M : ℕ} {Ω ι : Type*}
     exact ⟨fun j => shift_dotProduct D a τ hσ c base hcb haj β j,
       fun d => shift_effect D S a τ hσ c base hcb haj β d⟩
   · intro t ht
-    exact ⟨fun j => trait_dotProduct D a τ hσ t ht j,
+    exact ⟨fun j => trait_dotProduct D a τ hσ t j,
       fun c => trait_effect D S a τ hσ t ht c⟩
   · intro C
     exact sum_sigma2_eq D a τ hσ C
