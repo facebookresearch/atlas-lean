@@ -9,7 +9,6 @@ The formula is cubic on either side of the load. Its fourth derivative in the be
 ## Depends on
 
 - [Static point-load problem with two simple supports](finite-beam-with-an-interior-point-load.md)
-- [Unit step path](../../../../Probability/central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/step-ind.md): the shifted cubic is gated by the unit step at the load; its value at the jump does not affect the profile.
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
