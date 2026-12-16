@@ -77,7 +77,7 @@ private theorem map_collision {K S T : Type*} [Fintype S] [Fintype T]
   simp [ite_mul, mul_ite, eq_comm]
 
 private theorem collision_sum_bound {K S T : Type*} [Fintype K] [Nonempty K]
-    [Fintype S] [Nonempty S] [Fintype T] [Nonempty T]
+    [Fintype S] [Nonempty S] [Fintype T]
     (H : K → S → T) (α γ : ℝ)
     (hH : IsBoundedUniversal H ((1 + α) / Fintype.card T)) (p : PMF S)
     (hp : vulnerability p ≤ γ) :
