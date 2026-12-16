@@ -68,9 +68,11 @@ Source:
   bound nor the greedy argument that gives (P2) uses them.
 - L. Barenboim, M. Elkin, S. Pettie, J. Schneider, "The Locality of Distributed Symmetry
   Breaking", Journal of the ACM 63(3) (2016); FOCS 2012; numbering of arXiv:1202.1983v3:
-  Lemma 3.3.
+  Lemma 3.3 (p. 17), about the set that the paper's own algorithm leaves, not an arbitrary
+  random set.
 - M. Ghaffari, "An Improved Distributed Algorithm for Maximal Independent Set", SODA 2016,
-  arXiv:1506.05093v2, Lemmas 4.1 and 4.2. -/
+  arXiv:1506.05093v2, Lemmas 4.1 (p. 8) and 4.2 (p. 9), both about the set of vertices that the
+  paper's own algorithm leaves undecided, not an arbitrary random set. -/
 public theorem_wanted graph_shattering (c₁ : ℝ) (_hc₁ : 1 ≤ c₁) (c₂ : ℕ) (_hc₂ : 1 ≤ c₂) (c₃ : ℝ) :
     ∃ C : ℝ, 0 < C ∧
       ∀ (V : Type*) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj],
