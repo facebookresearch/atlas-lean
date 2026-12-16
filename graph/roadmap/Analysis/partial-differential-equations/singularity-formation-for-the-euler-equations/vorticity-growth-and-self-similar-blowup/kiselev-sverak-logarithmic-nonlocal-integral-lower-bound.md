@@ -36,8 +36,8 @@ Here $r$ and $\phi$ are polar coordinates about the origin.
 
 ## Expansion
 
-- Prove that for a smooth incompressible two-dimensional Euler flow on $D$, the Lebesgue area of $\{y \in D^+ : \omega(y, t) = 1\}$ is constant in $t \ge 0$ (Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1).
-- Prove that for every [measurable](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) subset $E \subseteq D^+$ and $\lambda > 0$ whose superlevel set $S_\lambda := \{y \in Q(x_1, x_2) : y_1 y_2 / |y|^4 \ge \lambda\}$ satisfies $|S_\lambda| \ge |D^+ \setminus E|$, the integral obeys $\int_{Q(x_1, x_2) \cap E} (y_1 y_2 / |y|^4)\,dy \ge \int_{Q(x_1, x_2) \setminus S_\lambda} (y_1 y_2 / |y|^4)\,dy$ (Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1).
+- Prove that for a smooth incompressible two-dimensional Euler flow on $D$, the Lebesgue area of $\{y \in D^+ : \omega(y, t) = 1\}$ is constant in $t \ge 0$ (stated without proof in Kiselev and Šverák, 2014, Section 3, before Equation (3.15)).
+- Prove that for every [measurable](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) subset $E \subseteq D^+$ and $\lambda > 0$ whose superlevel set $S_\lambda := \{y \in Q(x_1, x_2) : y_1 y_2 / |y|^4 \ge \lambda\}$ satisfies $|S_\lambda| \ge |D^+ \setminus E|$, the integral obeys $\int_{Q(x_1, x_2) \cap E} (y_1 y_2 / |y|^4)\,dy \ge \int_{Q(x_1, x_2) \setminus S_\lambda} (y_1 y_2 / |y|^4)\,dy$ (stated without proof in Kiselev and Šverák, 2014, Section 3, before Equation (3.15)).
 
 ## Sources
 

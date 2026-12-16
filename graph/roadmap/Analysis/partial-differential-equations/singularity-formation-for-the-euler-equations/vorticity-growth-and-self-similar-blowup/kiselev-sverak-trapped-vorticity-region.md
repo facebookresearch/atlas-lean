@@ -47,7 +47,7 @@ $$
 
 ## Expansion
 
-- Prove that on the diagonal boundary segment $x_1 = x_2$ of $\mathcal{O}(a(t), b(t))$, the velocity satisfies $u_1(x, t) > u_2(x, t)$ whenever the constants $C_1, \delta, C(\gamma)$ of the statement satisfy $C_1 \log \delta^{-1} > 100 C(\gamma)$ (Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1).
+- Prove that on the diagonal boundary segment $x_1 = x_2$ of $\mathcal{O}(a(t), b(t))$, the velocity satisfies $u_2(x, t) > u_1(x, t)$ whenever the constants $C_1, \delta, C(\gamma)$ of the statement satisfy $C_1 \log \delta^{-1} > 100 C(\gamma)$ (Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1).
 
 ## Sources
 

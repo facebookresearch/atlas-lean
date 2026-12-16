@@ -22,7 +22,7 @@ $$
 
 ## Expansion
 
-- Prove that for any $t \ge 0$ and $(x_1, x_2) \in \mathcal{O}_t$, the conditions $\omega(0, x_2, t) = 0$ and $\omega(x_1, x_2, t) = 1$ imply $\sup_{0 < s < x_1} |\partial_{x_1} \omega(s, x_2, t)| \ge 1 / x_1$ (Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1).
+- Prove that for any $t \ge 0$ and $(x_1, x_2) \in \mathcal{O}_t$, the conditions $\omega(0, x_2, t) = 0$ and $\omega(x_1, x_2, t) = 1$ imply $\sup_{0 < s < x_1} |\partial_{x_1} \omega(s, x_2, t)| \ge 1 / x_1$ (not covered in Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1).
 
 ## Sources
 

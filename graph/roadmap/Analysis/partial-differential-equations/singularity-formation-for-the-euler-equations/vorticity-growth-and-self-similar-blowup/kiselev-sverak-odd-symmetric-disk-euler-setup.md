@@ -14,7 +14,7 @@ $$
 \omega_0(x_1,x_2)\ge 0\quad\text{when }x_1>0.
 $$
 
-A *global smooth solution* of the two-dimensional incompressible Euler equations on $D$ with initial vorticity $\omega_0$ and impermeable (no-flow) boundary condition consists of smooth velocity and pressure fields $u = (u_1, u_2) \in C^\infty(D \times [0, \infty); \mathbb R^2)$ and $p \in C^\infty(D \times [0, \infty); \mathbb R)$ satisfying $\partial_t u + (u \cdot \nabla) u + \nabla p = 0$ and $\nabla \cdot u = 0$ on $D \times [0, \infty)$, the boundary condition $u(x, t) \cdot n(x) = 0$ for $x \in \partial D$ (where $n(x)$ is the unit outer normal to $\partial D$), and initial scalar two-dimensional vorticity $\omega(x, t) := \partial_{x_1} u_2(x, t) - \partial_{x_2} u_1(x, t)$ with $\omega(x, 0) = \omega_0(x)$.
+A *global smooth solution* of the two-dimensional incompressible Euler equations on $D$ with initial vorticity $\omega_0$ and impermeable (no-flow) boundary condition consists of smooth velocity and pressure fields $u = (u_1, u_2) \in C^\infty(D \times [0, \infty); \mathbb R^2)$ and $p \in C^\infty(D \times [0, \infty); \mathbb R)$ satisfying $\partial_t u + (u \cdot \nabla) u + \nabla p = 0$ and $\nabla \cdot u = 0$ on $D \times [0, \infty)$, the boundary condition $u(x, t) \cdot n(x) = 0$ for $x \in \partial D$ (where $n(x)$ is the unit outer normal to $\partial D$), and initial scalar two-dimensional vorticity $\omega(x, t) := \partial_{x_2} u_1(x, t) - \partial_{x_1} u_2(x, t)$ with $\omega(x, 0) = \omega_0(x)$.
 
 ## Depends on
 
