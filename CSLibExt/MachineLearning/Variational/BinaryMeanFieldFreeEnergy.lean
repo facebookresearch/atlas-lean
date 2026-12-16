@@ -55,12 +55,12 @@ namespace Cslib.MachineLearning.Variational.BinaryMeanField
 open Real Set Filter Topology
 open scoped ContDiff MatrixOrder RealInnerProductSpace
 
-/-- **Entropy of a `±1` variable with mean `t`.** For real $t$,
+/-- **Entropy of a $\pm 1$ variable with mean $t$.** For real $t$,
 $$H(t) = -\frac{1 + t}{2} \log \frac{1 + t}{2} - \frac{1 - t}{2} \log \frac{1 - t}{2},$$
-defined as `Real.binEntropy ((1 + t) / 2)`: for $t \in [-1, 1]$, the binary entropy, in nats, of
-the probability $(1 + t) / 2$ that a $\pm 1$ variable with mean $t$ takes the value $+1$. Here
-$\log$ is `Real.log`, with $\log 0 = 0$, so that $0 \log 0 = 0$ (and $\log x = \log |x|$ for
-$x < 0$).
+the binary entropy of $(1 + t) / 2$: for $t \in [-1, 1]$, the binary entropy, in nats, of the
+probability $(1 + t) / 2$ that a $\pm 1$ variable with mean $t$ takes the value $+1$. Here $\log$
+is the natural logarithm extended by $\log 0 = 0$, so that $0 \log 0 = 0$, and by
+$\log x = \log |x|$ for $x < 0$.
 
 Source: [S. Mei and Y. Wu, *Deep networks as denoising algorithms: sample-efficient learning of
 diffusion models in high-dimensional graphical models*
@@ -68,16 +68,17 @@ diffusion models in high-dimensional graphical models*
 noncomputable def spinEntropy (t : ℝ) : ℝ :=
   binEntropy ((1 + t) / 2)
 
-/-- **The open cube** $(-1, 1)^d$: the set of $m$ in the Euclidean space $\mathbb{R}^d$
-(`EuclideanSpace ℝ (Fin d)`) with $-1 < m_i < 1$ for every coordinate $i$. -/
+/-- **The open cube** $(-1, 1)^d$: the set of $m$ in the Euclidean space $\mathbb{R}^d$ with
+$-1 < m_i < 1$ for every coordinate $i$. -/
 def openCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {m | ∀ i, m i ∈ Ioo (-1) 1}
 
 /-- **Free energy of a binary mean-field model with quadratic coupling.** For a real
 $d \times d$ matrix $U$ and $h \in \mathbb{R}^d$, the function on the Euclidean space
-$\mathbb{R}^d$ (`EuclideanSpace ℝ (Fin d)`)
+$\mathbb{R}^d$
 $$F(m) = -\sum_{i} H(m_i) - \tfrac{1}{2} \langle m, U m \rangle - \langle h, m \rangle,$$
-where $H$ is `spinEntropy`, $U m$ is the matrix-vector product and
+where $H(t)$ is the entropy of a $\pm 1$ variable with mean $t$ (the binary entropy of
+$(1 + t) / 2$, with $0 \log 0 = 0$), $U m$ is the matrix-vector product and
 $\langle \cdot, \cdot \rangle$ is the Euclidean inner product. The formula is evaluated at every
 $m \in \mathbb{R}^d$, not only on the closed cube $[-1, 1]^d$.
 
@@ -350,14 +351,16 @@ private theorem strongConvexOn_freeEnergy {U : Matrix (Fin d) (Fin d) ℝ} {a : 
 /-- **Gradient, Hessian and critical point of the binary mean-field free energy.** Let
 $d \ge 1$, let $U$ be a real symmetric $d \times d$ matrix whose operator norm for the
 Euclidean norm on $\mathbb{R}^d$ satisfies $\|U\| \le a < 1$, and let $h \in \mathbb{R}^d$.
-Write $H$ for `spinEntropy`, $F$ for `freeEnergy U h` and $C$ for the open cube $(-1, 1)^d$
-(`openCube d`). Then:
+Write $H(t)$ for the entropy of a $\pm 1$ variable with mean $t$, the binary entropy of
+$(1 + t) / 2$ (with $0 \log 0 = 0$), $F$ for the free energy
+$F(m) = -\sum_i H(m_i) - \tfrac{1}{2} \langle m, U m \rangle - \langle h, m \rangle$ on
+$\mathbb{R}^d$ and $C$ for the open cube $(-1, 1)^d$. Then:
 
 * $H$ is continuous on $[-1, 1]$, and $H(1) = H(-1) = 0$.
 * (a) $F$ is $C^\infty$ on $C$, and at every $m \in C$ it has the gradient
   $\nabla F(m) = \operatorname{artanh}(m) - U m - h$, with $\operatorname{artanh}$ applied
   coordinatewise.
-* (b) At every $m \in C$ the gradient map $\nabla F$ (`gradient`) is differentiable, and its
+* (b) At every $m \in C$ the gradient map $\nabla F$ is differentiable, and its
   derivative there, the Hessian of $F$, is the linear map of the matrix
   $\nabla^2 F(m) = \operatorname{diag}\bigl((1 - m_i^2)^{-1}\bigr) - U$; this matrix is at least
   $(1 - a) I$ in the Loewner order, that is, $\nabla^2 F(m) - (1 - a) I$ is positive
@@ -366,8 +369,8 @@ Write $H$ for `spinEntropy`, $F$ for `freeEnergy U h` and $C$ for the open cube 
   $F(s x + t y) \le s F(x) + t F(y) - s t \, \tfrac{1 - a}{2} \|x - y\|^2$.
 * (c) There is $m^\star \in C$ such that: an $m \in C$ satisfies $\nabla F(m) = 0$ if and only
   if $m = m^\star$; an $m \in \mathbb{R}^d$ is a fixed point of the mean-field map
-  $m \mapsto \tanh(U m + h)$ (`meanFieldMap`, with $U$ acting on the Euclidean space) if and
-  only if $m = m^\star$; and an $m \in C$ minimizes $F$ over $C$ if and only if $m = m^\star$.
+  $m \mapsto \tanh(U m + h)$, with $\tanh$ applied coordinatewise, if and only if $m = m^\star$;
+  and an $m \in C$ minimizes $F$ over $C$ if and only if $m = m^\star$.
 
 Nothing is stated about minimizers of $F$ over the closed cube $[-1, 1]^d$. The hypothesis
 $d \ge 1$ belongs to the setting; the proof does not use it.
@@ -375,7 +378,7 @@ $d \ge 1$ belongs to the setting; the proof does not use it.
 Source: [S. Mei and Y. Wu, *Deep networks as denoising algorithms: sample-efficient learning of
 diffusion models in high-dimensional graphical models*
 (arXiv:2309.11420v1, Appendix B.1, p. 29)][mei2023denoising], for the free energy of
-Assumption 1 with $U = A - K$ and $h = \lambda_t \sigma_t^{-2} z$ (see `freeEnergy`): the gradient
+Assumption 1 with $U = A - K$ and $h = \lambda_t \sigma_t^{-2} z$ (§3.3, p. 9): the gradient
 (its formula there needs $A - K$ to be symmetric), the Hessian, its lower bound $(1 - a) I$
 when $\|K - A\|_{\mathrm{op}} \le a < 1$, strong convexity, and the equivalence of the critical
 equation with the fixed-point equation, which has a unique solution. The Hessian is displayed
@@ -383,7 +386,7 @@ there without the inverse on its diagonal term; Appendix C.1, p. 33, has the inv
 free energy of a latent-variable Ising model. The source states the Hessian bound for every
 $m \in [-1, 1]^d$ and obtains the fixed point from Brouwer's theorem. Derived here: the facts
 about $H$, smoothness, the restriction to the open cube, uniqueness of the fixed point in all of
-$\mathbb{R}^d$ (from `existsUnique_meanFieldMap_eq_self`, Banach's fixed-point theorem), and
+$\mathbb{R}^d$ (from Banach's fixed-point theorem, as the mean-field map is a contraction), and
 that $m^\star$ is the unique minimizer of $F$ over the open cube. -/
 theorem freeEnergy_gradient_hessian_unique_critical_point (_hd : 1 ≤ d)
     (U : Matrix (Fin d) (Fin d) ℝ) (hU : U.IsSymm) {a : ℝ}
