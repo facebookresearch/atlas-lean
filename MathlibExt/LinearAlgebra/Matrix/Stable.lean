@@ -60,22 +60,14 @@ def ofFinite (n : ℕ) : Matrix (Fin n) (Fin n) A →ₙₐ[k] Stable k A :=
     (fun n : ℕ => Matrix (Fin n) (Fin n) A)
     (fun _ _ h => zeroExtendAlgHom (k := k) (A := A) h) n
 
-@[simp]
-theorem ofFinite_zeroExtend {n m : ℕ} (h : n ≤ m) (B : Matrix (Fin n) (Fin n) A) :
-    ofFinite k A m (zeroExtend h B) = ofFinite k A n B :=
-  DirectLimit.NonUnitalAlgebra.of_f (R := k)
-    (G := fun n : ℕ => Matrix (Fin n) (Fin n) A)
-    (f := fun _ _ h => zeroExtendAlgHom (k := k) (A := A) h) h B
-
-theorem exists_ofFinite (x : Stable k A) :
-    ∃ (n : ℕ) (B : Matrix (Fin n) (Fin n) A), x = ofFinite k A n B :=
-  DirectLimit.exists_eq_mk (f := fun _ _ h => zeroExtendAlgHom (k := k) (A := A) h) x
-
 /-- Every stable matrix has a representative in a matrix stage of positive size. -/
 theorem exists_positive_ofFinite (x : Stable k A) :
     ∃ (n : ℕ) (B : Matrix (Fin (n + 1)) (Fin (n + 1)) A), x = ofFinite k A (n + 1) B := by
-  obtain ⟨n, B, rfl⟩ := exists_ofFinite k A x
-  exact ⟨n, zeroExtend (Nat.le_succ n) B, (ofFinite_zeroExtend k A (Nat.le_succ n) B).symm⟩
+  obtain ⟨n, B, rfl⟩ := DirectLimit.exists_eq_mk
+    (f := fun _ _ h => zeroExtendAlgHom (k := k) (A := A) h) x
+  exact ⟨n, zeroExtend (Nat.le_succ n) B, (DirectLimit.NonUnitalAlgebra.of_f (R := k)
+    (G := fun n : ℕ => Matrix (Fin n) (Fin n) A)
+    (f := fun _ _ h => zeroExtendAlgHom (k := k) (A := A) h) (Nat.le_succ n) B).symm⟩
 
 /-- The k-linear map to the stable matrix module induced by the finite-stage identities. -/
 def toModule : Stable k A →ₗ[k] StableModule k A :=
@@ -83,7 +75,7 @@ def toModule : Stable k A →ₗ[k] StableModule k A :=
     (fun n : ℕ => Matrix (Fin n) (Fin n) A)
     (fun _ _ h => zeroExtendAlgHom (k := k) (A := A) h)
     (fun n => StableModule.ofFinite k A n)
-    (fun _ _ h B => StableModule.ofFinite_zeroExtend k A h B)
+    (fun _ _ h _ => DirectLimit.Module.of_f (hij := h))
 
 /-- The k-linear map from the stable matrix module induced by the finite-stage identities. -/
 def fromModule : StableModule k A →ₗ[k] Stable k A :=
@@ -91,7 +83,9 @@ def fromModule : StableModule k A →ₗ[k] Stable k A :=
     (fun n : ℕ => Matrix (Fin n) (Fin n) A)
     (fun _ _ h => zeroExtendLinear (k := k) (A := A) h)
     (fun n => (ofFinite k A n : _ →ₗ[k] _))
-    (fun _ _ h B => ofFinite_zeroExtend k A h B)
+    (fun _ _ h B => DirectLimit.NonUnitalAlgebra.of_f (R := k)
+      (G := fun n : ℕ => Matrix (Fin n) (Fin n) A)
+      (f := fun _ _ h => zeroExtendAlgHom (k := k) (A := A) h) h B)
 
 /-- The forward comparison preserves each finite-stage inclusion. -/
 @[simp]
