@@ -43,15 +43,16 @@ following steps are derived here:
   metric-short quartets and an induction on cherries;
 * in the proof of Proposition 1, the bound on the peeled terms, which replaces the source's
   conditional independence;
-* in the blow-up bound, whose strategy is the source's Claim 5.4 (charge the edges outside the
-  clusters to red and yellow vertices, remove the overlap, and keep the edges whose image is a
-  single edge): the bound `2 K (1 + 2 r) + 2 o`, with `r` the number of red vertices, `o` the
-  number of overlap pairs and the explicit constant `K = 2^(2ℓ+1) + 2ℓ + 8`, from charging each
-  remaining edge to a red, yellow or root vertex within `2ℓ + 1` levels; counting overlap pairs
-  instead of overlap edges, which avoids the source's Claim 5.2; and the proof that the kept edges
-  embed: they realize splits (by a pure-clade lemma and a transfer of quartets), and medians of
-  matched leaves have isometric images and separate clusters, so that the candidate edges outside
-  the overlap have disjoint single-edge image paths;
+* in the blow-up bound, whose strategy and explicit count are the source's Claim 5.4 (charge the
+  edges outside the clusters to red and yellow vertices, remove the overlap, and keep the edges
+  whose image is a single edge), redone here for this formalization's clusters, each remaining
+  edge charged to a red, yellow or root vertex within `2ℓ + 1` levels, with
+  `K = 2^(2ℓ+1) + 2ℓ + 8`: counting overlap pairs instead of overlap edges, which avoids the
+  source's Claim 5.2 and, with the charging count, gives the bound `2 K (1 + 2 r) + 2 o`, with `r`
+  the number of red vertices and `o` the number of overlap pairs; and the proof that the kept
+  edges embed: they realize splits (by a pure-clade lemma and a transfer of quartets), and
+  medians of matched leaves have isometric images and separate clusters, so that the candidate
+  edges outside the overlap have disjoint single-edge image paths;
 * in the many-R case, the route to each panel;
 * in sparsification, the pull-back of the cut points of `T#` into `T⁰` through Gromov products,
   so that the source's count of removed subtrees at each vertex (Claim 5.9) gives local
