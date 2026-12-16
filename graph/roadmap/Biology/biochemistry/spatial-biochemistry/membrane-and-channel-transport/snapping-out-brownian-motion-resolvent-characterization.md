@@ -1,6 +1,6 @@
 # Resolvent characterization of snapping out Brownian motion
 
-Let $G=(-\infty,0^-]\cup[0^+,\infty)$, with $0^-$ and $0^+$ distinct, and fix $\kappa>0$. Let $X$ be a [snapping out Brownian motion](snapping-out-brownian-motion.md) on $G$ with parameter $\kappa$, and let $(G_\alpha)_{\alpha>0}$ be its resolvent family.
+Let $G=(-\infty,0^-]\cup[0^+,\infty)$, with $0^-$ and $0^+$ distinct, and fix $\kappa>0$. Let $X$ be a [snapping out Brownian motion](snapping-out-brownian-motion.md) on $G$ with parameter $\kappa$, and let $(G_\alpha)_{\alpha>0}$ be its resolvent family, $G_\alpha f(x)=\mathbb E_x\bigl[\int_0^{\infty}e^{-\alpha s}f(X_s)\,ds\bigr]$ for $x\in G$.
 
 For every $\alpha>0$ and every bounded continuous function $f$ on $G$ vanishing at infinity, put $u=G_\alpha f$. Write $\Delta u=u''$ and $\nabla u=u'$ on each half-line of $G$, with one-sided values at $0^-$ and $0^+$. Then $u$ satisfies
 
@@ -26,10 +26,6 @@ Here $\nabla u(0)$ denotes the common boundary value in the preceding equality.
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Define the resolvent family $(G_\alpha)_{\alpha>0}$ of a strong Markov process (Lejay, Section 4).
 
 ## Sources
 
