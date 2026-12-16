@@ -76,10 +76,9 @@ theorem flotation_submerged_fraction {ρi ρw H d : ℝ} (hρi : 0 < ρi) (hρw 
     field_simp
   exact ⟨hd, hd_pos, hd_lt, hfrac_eq⟩
 
-set_option linter.unusedVariables false in
-/-- Flotation boundary: equal densities give a fully submerged prism: for `ρ > 0` and `H > 0`,
+/-- Flotation boundary: equal densities give a fully submerged prism: for `ρ > 0` and real `H`,
 the weight balance `ρ * d = ρ * H` gives `d = H`. -/
-theorem flotation_equal_density {ρ H d : ℝ} (hρ : 0 < ρ) (hH : 0 < H)
+theorem flotation_equal_density {ρ H d : ℝ} (hρ : 0 < ρ)
     (hbal : ρ * d = ρ * H) :
     d = H := by
   exact mul_left_cancel₀ (ne_of_gt hρ) hbal
