@@ -2,19 +2,17 @@
 
 Each of the following properties of [$\mathcal{ALCF}$-TBoxes](tboxes-of-alc-alci-alcf-and-alcfi.md) $\mathcal T$ is undecidable, the first four under the assumption that $\mathrm{P} \neq \mathrm{NP}$ (the classes [P](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md) and [NP](../../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)): the predicate on $\mathcal{ALCF}$-TBoxes that holds exactly for the TBoxes with the property is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
-1. [CQ-evaluation w.r.t. $\mathcal T$ is in PTime](ptime-and-conp-hard-query-evaluation.md).
-2. CQ-evaluation w.r.t. $\mathcal T$ is coNP-hard.
-3. $\mathcal T$ is monadic [$\mathrm{Datalog}^{\neq}$-rewritable](datalog-rewritable-tboxes.md) for CQ.
-4. $\mathcal T$ is $\mathrm{Datalog}^{\neq}$-rewritable for CQ.
+1. $\mathcal T$ has [CQ-evaluation in PTime](ptime-and-conp-hard-query-evaluation.md).
+2. $\mathcal T$ has coNP-hard CQ-evaluation.
+3. For CQ, $\mathcal T$ is monadic [$\mathrm{Datalog}^{\neq}$-rewritable](datalog-rewritable-tboxes.md).
+4. For CQ, $\mathcal T$ is $\mathrm{Datalog}^{\neq}$-rewritable.
 5. $\mathcal T$ is [materializable](materializable-tboxes.md), that is, PEQ-materializable.
 
 The page assumes that $\mathcal{ALCF}$-TBoxes, over the concept names $A_1, A_2, \dots$ and the role names $r_1, r_2, \dots$, are coded by natural numbers through a coding computable in both directions: the code of a TBox is computable from the TBox, and from a number one can compute whether it codes a TBox and, if it does, the TBox.
 
 ## Remarks
 
-The source states: "Lemma 7.2 implies the announced undecidability results." and "Theorem 7.3. For $\mathcal{ALCF}$-TBoxes $\mathcal T$, the following problems are undecidable (Points 1 to 4 are subject to the side condition that PTime $\neq$ NP): (1) CQ-evaluation w.r.t. $\mathcal T$ is in PTime; (2) CQ-evaluation w.r.t. $\mathcal T$ is coNP-hard; (3) $\mathcal T$ is monadic $\mathrm{Datalog}^{\neq}$-rewritable; (4) $\mathcal T$ is $\mathrm{Datalog}^{\neq}$-rewritable; (5) $\mathcal T$ is materializable." (p. 40). Its proof is by "reduction of an undecidable rectangle tiling problem" that reuses "the 'hidden concepts' introduced in the previous section" (p. 37). It defines neither a coding of TBoxes nor undecidability, and names no query language in Points (3) and (4); the page adds the coding and the reading of undecidability above, and reads Points (3) and (4) for CQ, the language of Points (1) and (2) and of Lemma 7.2, and Point (5) as PEQ-materializability, following "Because of Theorem 3.9, we sometimes speak of materializability without reference to a query language and of materializations instead of PEQ-materializations." (p. 15).
-
-The source's claims beyond the statement above. "Observe that the TBoxes constructed in the undecidability and the non-dichotomy proof are both of depth four. This can be easily reduced to depth three" (p. 43), and "Thus, our undecidability and non-dichotomy results hold for $\mathcal{ALCF}$-TBoxes of depth three already." (p. 43).
+The source's claims beyond the statement above. The source derives the theorem from Lemma 7.2 (p. 40), and its approach reduces an undecidable rectangle tiling problem, using the concept names hidden by abstraction from its Section 6 (p. 37). The TBoxes built in the undecidability proof and in the non-dichotomy proof have depth four; the source notes that depth three is easily reached, so that both results already hold for $\mathcal{ALCF}$-TBoxes of depth three (p. 43). It defines neither a coding of TBoxes nor undecidability, and names no query language in Points (3) and (4); the page adds the coding and the reading of undecidability above, reads Points (3) and (4) for CQ, the language of Points (1) and (2) and of Lemma 7.2, and reads Point (5) as PEQ-materializability, the convention the source adopts after its Theorem 3.9 (p. 15).
 
 ## Depends on
 

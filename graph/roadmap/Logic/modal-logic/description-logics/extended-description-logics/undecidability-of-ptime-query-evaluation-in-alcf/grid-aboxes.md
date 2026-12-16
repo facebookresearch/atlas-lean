@@ -1,6 +1,6 @@
 # Grid ABoxes of a finite rectangle tiling problem
 
-Let $\mathfrak P = (\mathfrak T, H, V)$ be an instance of the [finite rectangle tiling problem](finite-rectangle-tiling-problem.md), with the tile types regarded as concept names and $\Sigma_g$ the signature of its [grid TBox](grid-tbox-of-a-tiling-problem.md). A $\Sigma_g$-[ABox](aboxes-under-the-standard-name-assumption.md) $\mathcal A$ is a *grid ABox* with *initial individual* $a$ if there are a tiling $f$ for $\mathfrak P$ with domain $\{0, \dots, n\} \times \{0, \dots, m\}$ and a bijection $g : \{0, \dots, n\} \times \{0, \dots, m\} \to \mathsf{Ind}(\mathcal A)$ with $g(0, 0) = a$ such that:
+Let $\mathfrak P = (\mathfrak T, H, V)$ be a [finite rectangle tiling](finite-rectangle-tiling-problem.md) instance, with the tile types regarded as concept names and $\Sigma_g$ the signature of its [grid TBox](grid-tbox-of-a-tiling-problem.md). A $\Sigma_g$-[ABox](aboxes-under-the-standard-name-assumption.md) $\mathcal A$ is a *grid ABox* with *initial individual* $a$ if there are a tiling $f$ for $\mathfrak P$ with domain $\{0, \dots, n\} \times \{0, \dots, m\}$ and a bijection $g : \{0, \dots, n\} \times \{0, \dots, m\} \to \mathsf{Ind}(\mathcal A)$ with $g(0, 0) = a$ such that:
 
 - for all $j \le n$, $k \le m$ and $T \in \mathfrak T$: $T(g(j, k)) \in \mathcal A$ if and only if $T = f(j, k)$;
 - for all $b_1, b_2 \in \mathsf{Ind}(\mathcal A)$: $x(b_1, b_2) \in \mathcal A$ if and only if $\hat x(b_2, b_1) \in \mathcal A$, if and only if $(b_1, b_2) = (g(j, k), g(j + 1, k))$ for some $j < n$ and $k \le m$;
@@ -8,9 +8,7 @@ Let $\mathfrak P = (\mathfrak T, H, V)$ be an instance of the [finite rectangle 
 
 ## Remarks
 
-The source states: "Call a $\Sigma_g$-ABox $\mathcal A$ an grid ABox (with initial individual $a$) if $\mathcal A$ represents a grid along with a proper tiling for $\mathfrak P$. In detail, we require that there is a tiling $f$ for $\mathfrak P$ with domain $\{0, \dots, n\} \times \{0, \dots, m\}$ and a bijection $g : \{0, \dots, n\} \times \{0, \dots, m\} \to \mathsf{Ind}(\mathcal A)$ with $g(0, 0) = a$ such that • for all $j < n$, $k \le m$: $T(g(j, k)) \in \mathcal A$ iff $T = f(j, k)$; • for all $b_1, b_2 \in \mathsf{Ind}(\mathcal A)$: $x(b_1, b_2) \in \mathcal A$ iff $\hat x(b_2, b_1) \in \mathcal A$ iff there are $j < n$, $k \le m$ such that $(b_1, b_2) = (g(j, k), g(j + 1, k))$; • for all $b_1, b_2 \in \mathsf{Ind}(\mathcal A)$: $y(b_1, b_2) \in \mathcal A$ iff $\hat y(b_2, b_1) \in \mathcal A$ iff there are $j \le n$, $k < m$ such that $(b_1, b_2) = (g(j, k), g(j, k + 1))$." (p. 38). The page takes the tile assertions over all columns $j \le n$, where the source prints "for all $j < n$", which leaves the last column, and with it the final tile at $g(n, m)$, without tile assertions.
-
-The source's claims beyond the statement above. "Clearly, if $\mathfrak P$ admits a tiling then a grid ABox exists and for any grid ABox $\mathcal A$, $\mathcal T_{\mathfrak P}, \mathcal A \models A(a)$ for the (uniquely determined) initial individual $a$ of $\mathcal A$." (p. 38).
+The source's claims beyond the statement above. The source observes that a grid ABox exists whenever $\mathfrak P$ admits a tiling, and that $\mathcal T_{\mathfrak P}, \mathcal A \models A(a)$ holds for every grid ABox $\mathcal A$ and its initial individual $a$, which $\mathcal A$ determines uniquely (p. 38). The page takes the tile assertions over all columns $j \le n$, where the source's first condition has the bound $j < n$, which would leave the last column, and with it the final tile at $g(n, m)$, without tile assertions.
 
 ## Depends on
 

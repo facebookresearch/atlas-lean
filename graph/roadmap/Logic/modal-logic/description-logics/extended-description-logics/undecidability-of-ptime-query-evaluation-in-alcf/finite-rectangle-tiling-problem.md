@@ -1,6 +1,6 @@
 # The finite rectangle tiling problem
 
-An instance of the *finite rectangle tiling problem* is a triple $\mathfrak P = (\mathfrak T, H, V)$, where $\mathfrak T$ is a finite set of *tile types* that contains an *initial tile* $T_{\mathsf{init}}$, to be placed on the lower left corner, and a *final tile* $T_{\mathsf{final}}$, to be placed on the upper right corner, $H \subseteq \mathfrak T \times \mathfrak T$ is a *horizontal matching relation* and $V \subseteq \mathfrak T \times \mathfrak T$ is a *vertical matching relation*. A *tiling* for $\mathfrak P$ is a map $f : \{0, \dots, n\} \times \{0, \dots, m\} \to \mathfrak T$, for some $n, m \geq 0$, such that
+The *finite rectangle tiling problem* takes as instances the triples $\mathfrak P = (\mathfrak T, H, V)$ in which $\mathfrak T$ is a finite set of *tile types* that contains an *initial tile* $T_{\mathsf{init}}$, which belongs in the lower left corner, as well as a *final tile* $T_{\mathsf{final}}$, which belongs in the upper right corner, and $H \subseteq \mathfrak T \times \mathfrak T$ and $V \subseteq \mathfrak T \times \mathfrak T$ are relations, the *horizontal* and the *vertical matching relation*. A map $f : \{0, \dots, n\} \times \{0, \dots, m\} \to \mathfrak T$, for some $n, m \geq 0$, is a *tiling* for $\mathfrak P$ if
 
 - $f(0, 0) = T_{\mathsf{init}}$ and $f(n, m) = T_{\mathsf{final}}$;
 - $(f(i, j), f(i + 1, j)) \in H$ for all $i < n$ and $j \le m$;
@@ -12,9 +12,7 @@ The page assumes that tile types are drawn from a fixed countable set $t_1, t_2,
 
 ## Remarks
 
-The source states: "An instance of the finite rectangle tiling problem is given by a triple $\mathfrak P = (\mathfrak T, H, V)$ with $\mathfrak T$ a finite set of tile types including an initial tile $T_{\mathsf{init}}$ to be placed on the lower left corner and a final tile $T_{\mathsf{final}}$ to be placed on the upper right corner, $H \subseteq \mathfrak T \times \mathfrak T$ a horizontal matching relation, and $V \subseteq \mathfrak T \times \mathfrak T$ a vertical matching relation. A tiling for $(\mathfrak T, H, V)$ is a map $f : \{0, \dots, n\} \times \{0, \dots, m\} \to \mathfrak T$ such that $n, m \geq 0$, $f(0, 0) = T_{\mathsf{init}}$, $f(n, m) = T_{\mathsf{final}}$, $(f(i, j), f(i + 1, j)) \in H$ for all $i < n$, and $(f(i, j), f(i, j + 1)) \in V$ for all $i < m$. We say that $\mathfrak P$ admits a tiling if there exists a map $f$ that is a tiling for $\mathfrak P$." (p. 37). The page reads the vertical condition as ranging over $i \le n$ and $j < m$, the vertically adjacent positions of the rectangle, where the source prints "for all $i < m$"; it fixes no coding of instances, and the page adds the coding above.
-
-The source's claims beyond the statement above. "It is undecidable whether an instance of the finite rectangle tiling problem admits a tiling." (p. 37). The source gives no proof or citation for this claim.
+The source's claims beyond the statement above. The source asserts the undecidability of the problem without proof or citation (p. 37). The page reads the vertical condition as ranging over $i \le n$ and $j < m$, the vertically adjacent positions of the rectangle, where the source's bound is $i < m$; the source fixes no coding of instances, and the page adds the coding above.
 
 ## Depends on
 
