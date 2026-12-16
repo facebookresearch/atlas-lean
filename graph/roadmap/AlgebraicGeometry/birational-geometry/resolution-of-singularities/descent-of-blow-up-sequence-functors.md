@@ -2,8 +2,8 @@
 
 Let $k$ be a field and $B$ a [blow-up sequence functor](../simple-normal-crossing-divisor.md) whose
 domain is the class of affine schemes of finite type over $k$, disconnected ones included, and which
-commutes with smooth surjections. Then exactly one blow-up sequence functor $\bar B$, defined on all
-schemes $X$ of finite type over $k$, restricts to $B$ on affine schemes and commutes with smooth
+commutes with smooth surjections. Then exactly one blow-up sequence functor $\bar B$ on the class of
+all schemes $X$ of finite type over $k$ restricts to $B$ on affine schemes and commutes with smooth
 surjections.
 
 Cover $X$ by **finitely many** affine opens $U_i$ (a scheme of finite type is quasi-compact),
