@@ -14,11 +14,6 @@ Let $A, D$ be regular with $(A \cup D)^c \subset \mathrm{dom}(F)$, let $X$ be th
 
 - Prove that for $\lambda$ with finite right side, the equilibrium potential equals the Laplace transform $E_x[e^{\lambda \tau_A} 1_{\tau_A < \tau_D}]$ on $(A \cup D)^c$ (used without proof in Bovier, Eckhoff, Gayrard and Klein, 2004, Section 2, citing R. M. Blumenthal and R. K. Getoor, *Markov Processes and Potential Theory*; J. L. Doob, *Classical Potential Theory and its Probabilistic Counterpart*; and A.-S. Sznitman, *Brownian Motion, Obstacles and Random Media*).
 - Prove that the Dirichlet Green function inverts the generator on regular domains with Dirichlet boundary conditions (used without proof in Bovier, Eckhoff, Gayrard and Klein, 2004, Section 2, citing R. M. Blumenthal and R. K. Getoor, *Markov Processes and Potential Theory*; J. L. Doob, *Classical Potential Theory and its Probabilistic Counterpart*; and A.-S. Sznitman, *Brownian Motion, Obstacles and Random Media*).
-- Prove that $L_\varepsilon w_{A,D} = h_{A,D}$ in $(A \cup D)^c$ with $w_{A,D} = 0$ on $A \cup D$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 2, (2.21)-(2.23)).
-- Prove that $E_x[\tau_A 1_{\tau_A < \tau_D}] = \int_{(A \cup D)^c} G^{(A \cup D)^c}(x, y) h_{A,D}(y)\,dy$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 2, (2.24)).
-- Prove that for $D$ empty, $L_\varepsilon w_A = 1$ in $A^c$ with $w_A = 0$ on $A$, and $E_x \tau_A = \int_{A^c} G^{A^c}(x, y)\,dy$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 2, (2.25)-(2.26)).
-- Prove that $\int_{\partial B_\rho(x)} e^{-F(z)/\varepsilon} E_z \tau_A\, e_{B_\rho(x),A}(dz) = \int_{A^c} e^{-F(y)/\varepsilon} h_{B_\rho(x),A}(y)\,dy$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 2, (2.27)).
-- Prove that $\int_{\partial B_\rho(x)} e^{-F(z)/\varepsilon} E_z[\tau_A 1_{\tau_A < \tau_D}]\, e_{B_\rho(x),A \cup D}(dz) = \int_{(A \cup D)^c} e^{-F(y)/\varepsilon} h_{B_\rho(x),A \cup D}(y) h_{A,D}(y)\,dy$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 2, (2.28)).
 
 ## Sources
 

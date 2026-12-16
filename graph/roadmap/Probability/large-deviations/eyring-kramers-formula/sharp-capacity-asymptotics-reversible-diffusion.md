@@ -13,7 +13,7 @@ None.
 
 ## Expansion
 
-- Prove that the sharp capacity asymptotics of Theorem 3.1 hold under its hypotheses on $A$, $B$ and $S(A,B)$ (Bovier, Eckhoff, Gayrard and Klein, 2004, Section 5, Theorem 5.1).
+- Prove that the capacity asymptotics of the statement extend from the case of two balls of radius at least $\varepsilon$ centred at local minima, whose saddle set is not contained in the balls, to [closed sets](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md) $A$ and $B$ satisfying the hypotheses (stated without proof in Bovier, Eckhoff, Gayrard and Klein, 2004, Section 5, footnote to Theorem 5.1).
 
 ## Sources
 
