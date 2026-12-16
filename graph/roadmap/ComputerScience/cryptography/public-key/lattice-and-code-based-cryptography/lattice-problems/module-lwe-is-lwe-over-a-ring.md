@@ -13,7 +13,8 @@ Both games are the same probabilistic experiment once $R_q$ is viewed as a ring 
 
 ## Proof depends on
 
-- [The negacyclic ring $\mathbb{Z}_q[X]/(X^n+1)$](negacyclic-ring.md)
+- [Rotation matrices of the negacyclic ring](../coeff-equiv-mul-eq-rot-mul-vec.md)
+- [Module matrices over the negacyclic ring](../flat-mul-vec.md)
 
 ## Sources
 
