@@ -40,10 +40,10 @@ and
 Haldane observes, of random mating in a large population, that whatever the mating system the ratio $u$ of the
 dominant allelomorph to the recessive one stays the same, and that all the plants' gametes may legitimately be
 treated as pooled generation by generation, since doing so plainly leaves unchanged how often each type of gamete is
-paired (p. 363). His calculation of the rate of approach starts from a tetraploid population whose $n$th generation
-produces pooled gametes in the ratio $x_nAA : 2y_nAa : z_naa$, with $x_n + 2y_n + z_n = 1$ (p. 365). Haldane does
+paired (p. 363). To compute how fast equilibrium is approached, he begins with a tetraploid population whose gametes,
+pooled in generation $n$, stand in the ratio $x_nAA : 2y_nAa : z_naa$, with $x_n + 2y_n + z_n = 1$ (p. 365). Haldane does
 not state that each zygote contributes gametes to the pool in proportion to its frequency; the page adds that
-hypothesis. His theorem: at equilibrium under random mating of a $2m$-ploid, the gametes occur in the proportions
+hypothesis. His theorem: for a $2m$-ploid mating at random, at equilibrium the gametes occur in the proportions
 given by expanding $(uA + 1a)^m$ and the zygotic types in those given by expanding $(uA + 1a)^{2m}$ (p. 363); its
 proof concludes that the population is therefore in equilibrium (p. 364). For a tetraploid these are the
 gametes $u^2AA : 2uAa : 1aa$ and the zygotes $u^4A^4 : 4u^3A^3a : 6u^2A^2a^2 : 4uAa^3 : 1a^4$ (p. 363). A diploid
