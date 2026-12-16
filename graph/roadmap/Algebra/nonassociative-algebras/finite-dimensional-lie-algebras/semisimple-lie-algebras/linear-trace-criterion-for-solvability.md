@@ -18,10 +18,10 @@ Let $k$ be a [field](../../../rings-and-fields/field.md) of [characteristic](../
 
 ## Expansion
 
-- Prove that if $M_1\subseteq M_2$ are subspaces of $\mathfrak{gl}(V)$, $A=\{x\in\mathfrak{gl}(V): [x,M_2]\subseteq M_1\}$, and $z\in A$ satisfies $\operatorname{tr}_V(z\circ y)=0$ for every $y\in A$, then $z$ is nilpotent (Elduque, Chapter 2, Lemma 1.10, p. 21).
-- Prove that $\operatorname{tr}_V([u,v]\circ y)=\operatorname{tr}_V(v\circ[y,u])$ for all $u,v,y\in\mathfrak{gl}(V)$ (Elduque, Chapter 2, proof of Proposition 1.11, p. 21).
-- Prove that if a finite-dimensional solvable Lie algebra $L$ over a field of characteristic $0$ acts on a finite-dimensional vector space $W$ with no invariant subspaces other than $0$ and $W$, then every element of $[L,L]$ acts on $W$ as zero (Elduque, Chapter 2, proof of Consequences 1.9(iv), p. 20).
-- Prove that if $V=V_0\supseteq V_1\supseteq\cdots\supseteq V_m=0$ is a chain of subspaces and $x,y\in\mathfrak{gl}(V)$ satisfy $x(V_i)\subseteq V_{i+1}$ and $y(V_i)\subseteq V_i$ for every $i$, then $\operatorname{tr}_V(x\circ y)=0$ (Elduque, Chapter 2, proof of Proposition 1.11, p. 21).
+- Prove that if $M_1\subseteq M_2$ are subspaces of $\mathfrak{gl}(V)$, $A=\{x\in\mathfrak{gl}(V): [x,M_2]\subseteq M_1\}$, and $z\in A$ satisfies $\operatorname{tr}_V(z\circ y)=0$ for every $y\in A$, then $z$ is nilpotent (Elduque, 2025, Chapter 2, Lemma 1.10, p. 21).
+- Prove that $\operatorname{tr}_V([u,v]\circ y)=\operatorname{tr}_V(v\circ[y,u])$ for all $u,v,y\in\mathfrak{gl}(V)$ (Elduque, 2025, Chapter 2, proof of Proposition 1.11, p. 21).
+- Prove that if a finite-dimensional solvable Lie algebra $L$ over a field of characteristic $0$ acts on a finite-dimensional vector space $W$ with no invariant subspaces other than $0$ and $W$, then every element of $[L,L]$ acts on $W$ as zero (Elduque, 2025, Chapter 2, proof of Proposition 1.11, p. 21).
+- Prove that if $V=V_0\supseteq V_1\supseteq\cdots\supseteq V_m=0$ is a chain of subspaces and $x,y\in\mathfrak{gl}(V)$ satisfy $x(V_i)\subseteq V_{i+1}$ and $y(V_i)\subseteq V_i$ for every $i$, then $\operatorname{tr}_V(x\circ y)=0$ (used without proof in Elduque, 2025, Chapter 2, proof of Proposition 1.11, p. 21).
 
 ## Sources
 
