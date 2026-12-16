@@ -124,7 +124,7 @@ private theorem gapUB_sub {m : ℕ} (hm : 1 ≤ m) :
   ring
 
 /-- Lower envelope in terms of the upper envelope. -/
-private theorem gapLB_eq {m : ℕ} (_hm : 1 ≤ m) : gapLB m = gapUB (m + 1) - 1 := by
+private theorem gapLB_eq {m : ℕ} : gapLB m = gapUB (m + 1) - 1 := by
   rw [gapLB, gapUB, log_factorial_succ' m]
   push_cast
   ring
@@ -148,7 +148,7 @@ private theorem delta_lt_half {m : ℕ} (hm : 1 ≤ m) :
 
 /-- Consecutive envelope intervals overlap. -/
 private theorem gapLB_succ_lt {m : ℕ} (hm : 1 ≤ m) : gapLB (m + 1) < gapUB m := by
-  have e1 := gapLB_eq (show 1 ≤ m + 1 by omega)
+  have e1 := gapLB_eq (m := m + 1)
   have e2 := gapUB_sub hm
   have e3 := gapUB_sub (show 1 ≤ m + 1 by omega)
   have d1 := delta_lt_half hm

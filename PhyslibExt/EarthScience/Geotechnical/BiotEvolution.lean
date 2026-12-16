@@ -102,7 +102,6 @@ private def SatisfiesBiotRateSystemAux {n m : Type*} [Fintype n] [Fintype m]
       ∧ (Qᵀ *ᵥ deriv u t - C *ᵥ deriv p t = s - H *ᵥ p t)
 
 private theorem hasDerivAt_mulVec_left {n m : Type*} [Fintype n] [Fintype m]
-    [DecidableEq n] [DecidableEq m]
     (M : Matrix n m ℝ) (f : ℝ → m → ℝ) (f' : m → ℝ) (t : ℝ)
     (hf : HasDerivAt f f' t) :
     HasDerivAt (fun t => M *ᵥ f t) (M *ᵥ f') t := by
@@ -132,7 +131,7 @@ storage equation, and the displacement rate is recovered from
 the equilibrium rate equation, transported from the canonical
 algebraic Biot rate identity supplied as `hrate`. -/
 private theorem biot_pressure_rate_eq_of {n m : Type*} [Fintype n] [Fintype m]
-    [DecidableEq n] [DecidableEq m]
+    [DecidableEq n]
     (hrate : ∀ (K Kinv : Matrix n n ℝ),
       K * Kinv = 1 → Kinv * K = 1 →
       ∀ (Q : Matrix n m ℝ) (C H : Matrix m m ℝ)
@@ -317,7 +316,7 @@ private theorem biot_existsUnique_of {n m : Type*} [Fintype n] [Fintype m]
 the range of `H`; a source outside a singular `H` range admits
 no solution. -/
 private theorem biot_source_mem_range_of_no_dynamics_of {n m : Type*}
-    [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
+    [Fintype n] [Fintype m]
     {K : Matrix n n ℝ} {H : Matrix m m ℝ}
     {s : m → ℝ} {u : ℝ → n → ℝ} {p : ℝ → m → ℝ}
     (hsat : SatisfiesBiotRateSystemAux K 0 0 H 0 s u p) :
@@ -491,7 +490,7 @@ theorem biot_existsUnique {n m : Type*} [Fintype n] [Fintype m]
 `C = 0`, `df = 0`), a solution forces the source `s` to lie in
 the range of `H`. -/
 theorem biot_source_mem_range_of_no_dynamics {n m : Type*}
-    [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
+    [Fintype n] [Fintype m]
     {K : Matrix n n ℝ} {H : Matrix m m ℝ}
     {s : m → ℝ} {u : ℝ → n → ℝ} {p : ℝ → m → ℝ}
     (hsat : SatisfiesBiotRateSystem K 0 0 H 0 s u p) :
