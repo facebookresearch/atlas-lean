@@ -12,7 +12,7 @@ has an instance that is not a theorem of the [Hilbert calculus Cmin](the-hilbert
 
 The source states that (tPS) is not provable by $\mathrm{C_{min}}$ (§3.1, Theorem 3.2, p. 48 of the copy read), and later calls (tPS) the theorem of Pseudo-Scotus (p. 50). Its printed proof, in paraphrase: the three-valued matrices of Pac from its §2.4 (pp. 39–40) validate every axiom of $\mathrm{C_{min}}$, modus ponens preserves validity, and (tPS) is not always validated, so that $\mathrm{C_{min}}$ is a fragment of Pac and cannot prove (tPS). The matrices are those of the page [The three-valued paraconsistent logics Pac, LP and LFI1](three-valued-paraconsistent-logic-pac-and-lp.md).
 
-The source's claims beyond the statement above, in paraphrase: (tPS) is even independent of $\mathrm{C_{min}}$ and of Pac, since its negation is not classically provable and Pac is a deductive fragment of classical logic; and, by the deduction metatheorem and its converse, the failure of the principle of explosion in $\mathrm{C_{min}}$ can be expressed as the unprovability of (tPS) (p. 48).
+The source's claims beyond the statement above, in paraphrase: (tPS) is not merely unprovable but independent of $\mathrm{C_{min}}$ and of Pac, because classical logic does not prove its negation and every inference of Pac is classically valid; and, by the deduction metatheorem and its converse, the failure of the principle of explosion in $\mathrm{C_{min}}$ can be expressed as the unprovability of (tPS) (p. 48).
 
 ## Depends on
 
