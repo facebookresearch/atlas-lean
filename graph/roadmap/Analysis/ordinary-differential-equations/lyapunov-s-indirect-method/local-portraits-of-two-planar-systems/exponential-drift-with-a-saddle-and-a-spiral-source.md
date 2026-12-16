@@ -2,6 +2,8 @@
 
 For the real autonomous system $x'=y+y^2e^x$, $y'=x$, the only equilibria are $(0,0)$ and $(0,-1)$. The first is an unstable saddle, with eigenvalues $-1,1$. The second is an unstable spiral source; its Jacobian eigenvalues are $(1+i\sqrt3)/2$ and $(1-i\sqrt3)/2$. These types concern the flow near each equilibrium, not the existence of periodic orbits elsewhere in the plane.
 
+Instability here means there is a radius $\varepsilon>0$ such that initial points arbitrarily close to the equilibrium have a forward solution segment reaching distance at least $\varepsilon$.
+
 ## Depends on
 
 - [The Euclidean plane](../../../../Dynamics/low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)

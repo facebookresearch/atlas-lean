@@ -2,6 +2,8 @@
 
 The real autonomous system $x'=-y-x^2$, $y'=-x+y^2$ has exactly two equilibria. The origin is an unstable saddle, with Jacobian eigenvalues $-1$ and $1$. At $(1,-1)$ the eigenvalues are $-3$ and $-1$, and this equilibrium is an asymptotically stable node: solutions starting sufficiently close remain close and converge to $(1,-1)$ in forward time. This is a local attraction statement, not a claim that the node attracts every trajectory.
 
+Instability here means there is a radius $\varepsilon>0$ such that initial points arbitrarily close to the equilibrium have a forward solution segment reaching distance at least $\varepsilon$.
+
 ## Depends on
 
 - [The Euclidean plane](../../../../Dynamics/low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
