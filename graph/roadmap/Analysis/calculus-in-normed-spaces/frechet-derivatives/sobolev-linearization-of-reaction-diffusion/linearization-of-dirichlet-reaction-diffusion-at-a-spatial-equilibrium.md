@@ -1,6 +1,6 @@
 # Linearization of Dirichlet reaction–diffusion at a spatial equilibrium
 
-Let $\Omega\subset\mathbb R^n$ be a bounded domain with smooth boundary, $m\ge1$, and let $f:\mathbb R^m\to\mathbb R^m$ be twice continuously differentiable. Write $H^k(\Omega;\mathbb R^m)$ for fields whose components and weak derivatives through order $k$ are square integrable. Take an integer $k\ge2$ with $k>n/2$ and a constant real symmetric positive-definite $m\times m$ matrix $D$. On the subspace of $H^k$ with zero boundary trace, with its inherited norm, define $F(u)=D\Delta u+f(u)$ taking values in $L^2$. Here $\Delta$ is the componentwise sum of second weak derivatives in the space variables. If $\bar u$ lies in this domain and $D\Delta\bar u+f(\bar u)=0$, the derivative on zero-trace perturbations is
+Let $\Omega\subset\mathbb R^n$ be a bounded domain with smooth boundary (a bounded open interval in dimension one), $m\ge1$, and let $f:\mathbb R^m\to\mathbb R^m$ be twice continuously differentiable. Write $H^k(\Omega;\mathbb R^m)$ for fields whose components and weak derivatives through order $k$ are square integrable. Take an integer $k\ge2$ with $k>n/2$ and a constant real symmetric positive-definite $m\times m$ matrix $D$. On the subspace of $H^k$ with zero boundary trace, with its inherited norm, define $F(u)=D\Delta u+f(u)$ taking values in $L^2$. Here $\Delta$ is the componentwise sum of second weak derivatives in the space variables. If $\bar u$ lies in this domain and $D\Delta\bar u+f(\bar u)=0$, the derivative on zero-trace perturbations is
 
 $$
 DF(\bar u)v=D\Delta v+Df(\bar u(\cdot))v.
@@ -10,6 +10,7 @@ Consequently the linearization of $u_t=F(u)$ at $\bar u$ is $v_t=D\Delta v+Df(\b
 
 ## Depends on
 
+- [Continuous differentiability on a set](../../smooth-maps/continuous-differentiability-on-a-set.md)
 - [Sobolev class `W^{k,p}(U)`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [C^k and C^{k,α} boundary regularity of open sets in ℝⁿ](../../../function-spaces/sobolev-spaces-and-variational-foundations/ck-and-holder-boundary-regularity-on-rn.md)
