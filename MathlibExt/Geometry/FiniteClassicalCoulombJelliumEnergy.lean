@@ -22,14 +22,16 @@ background.
 
 ## Main definitions
 
-* `MathlibExt.Geometry.FiniteClassicalCoulombJelliumEnergyWanted.jelliumEnergy`: the energy, with
-  its defining formula.
+* `jelliumEnergyFormula`: the three-term energy, for any number of points, any region and any
+  points.
+* `MathlibExt.Geometry.FiniteClassicalCoulombJelliumEnergyWanted.jelliumEnergy`: the energy under
+  the hypotheses of the jellium model, with its defining formula.
 
 ## Implementation notes
 
-The energy is the value of its formula, so the formula holds by definition. The integrals are
-Bochner integrals over `Ω` for the Lebesgue measure. The definition uses none of the hypotheses on
-`N`, `Ω` and the points; the statement keeps them.
+The integrals are Bochner integrals over `Ω` for the Lebesgue measure. The formula needs none of
+the hypotheses on `N`, `Ω` and the points, so it is the general `jelliumEnergyFormula`, and
+`jelliumEnergy` is its value with the defining equation, which holds by definition.
 
 ## References
 
@@ -47,6 +49,26 @@ open MeasureTheory
 
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
+/-- **Energy of a finite classical Coulomb jellium configuration.** For a natural number $N$, a
+set $\Omega \subseteq \mathbb{R}^3$ and points $x_1, \ldots, x_N \in \mathbb{R}^3$, this is
+$$\sum_{1 \le i < j \le N} \frac{1}{|x_i - x_j|} - \sum_{i=1}^N \int_\Omega \frac{dy}{|x_i - y|}
++ \frac12 \int_\Omega \int_\Omega \frac{dy\,dz}{|y - z|},$$
+where $|\cdot|$ is the Euclidean norm and the integrals are with respect to Lebesgue measure. No
+condition is placed on $N$, $\Omega$ or the points: $1/0$ is read as $0$, so two coincident points
+add $0$ to the first sum, and an integral whose integrand is not integrable, for instance over a
+region of infinite volume, is read as $0$.
+
+Source: introduced here, for the energy of [M. Lewin, E. H. Lieb and R. Seiringer, *Floating Wigner
+crystal with no boundary charge fluctuations* (§II, equation (1), p. 2)][lewin2019floating], which
+is stated there for $N$ point charges in a background region of volume $N$. -/
+noncomputable def jelliumEnergyFormula (N : ℕ) (Ω : Set ℝ³) (x : Fin N → ℝ³) : ℝ :=
+  ((∑ i : Fin N, ∑ j : Fin N, if i < j then ‖x i - x j‖⁻¹ else 0)
+    - (∑ i : Fin N, ∫ y in Ω, ‖x i - y‖⁻¹))
+    + (1 / 2) * (∫ y in Ω, (∫ z in Ω, ‖y - z‖⁻¹))
+
+-- The construction is `jelliumEnergyFormula`, which needs none of the hypotheses on `N`, `Ω` and
+-- the points.
+set_option linter.unusedVariables false in
 /-- **Finite classical Coulomb jellium energy.** Let $N$ be a positive integer, let
 $\Omega \subset \mathbb{R}^3$ be a bounded measurable region of volume $N$, and let
 $x_1, \ldots, x_N$ be distinct points of $\mathbb{R}^3$. With unit point charges, a
@@ -63,6 +85,7 @@ with no boundary charge fluctuations*, Phys. Rev. B **100** (2019), 035127, §II
 equation (1), https://doi.org/10.1103/PhysRevB.100.035127; Xavier Blanc and Mathieu
 Lewin, *The crystallization conjecture: a review*, EMS Surv. Math. Sci. **2** (2015),
 255–306, §2.6, equation (36), https://doi.org/10.4171/EMSS/13. -/
+@[nolint unusedArguments]
 noncomputable def jelliumEnergy (N : ℕ) (hN : 0 < N)
     (Ω : Set ℝ³) (hΩmeas : MeasurableSet Ω)
     (hΩbdd : Bornology.IsBounded Ω) (hΩvol : (volume Ω).toReal = N)
@@ -71,12 +94,6 @@ noncomputable def jelliumEnergy (N : ℕ) (hN : 0 < N)
       E = ((∑ i : Fin N, ∑ j : Fin N, if i < j then ‖x i - x j‖⁻¹ else 0)
         - (∑ i : Fin N, ∫ y in Ω, ‖x i - y‖⁻¹))
         + (1 / 2) * (∫ y in Ω, (∫ z in Ω, ‖y - z‖⁻¹)) } :=
-  ⟨_,
-    have _ := hN
-    have _ := hΩmeas
-    have _ := hΩbdd
-    have _ := hΩvol
-    have _ := hx
-    rfl⟩
+  ⟨jelliumEnergyFormula N Ω x, rfl⟩
 
 end MathlibExt.Geometry.FiniteClassicalCoulombJelliumEnergyWanted

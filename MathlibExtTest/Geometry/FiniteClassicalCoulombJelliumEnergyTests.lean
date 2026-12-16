@@ -19,6 +19,26 @@ open MeasureTheory MathlibExt.Geometry.FiniteClassicalCoulombJelliumEnergyWanted
 
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
+-- The general energy is the three-term formula, for any number of points, region and points.
+example (N : ℕ) (Ω : Set ℝ³) (x : Fin N → ℝ³) :
+    jelliumEnergyFormula N Ω x =
+      ((∑ i : Fin N, ∑ j : Fin N, if i < j then ‖x i - x j‖⁻¹ else 0)
+        - (∑ i : Fin N, ∫ y in Ω, ‖x i - y‖⁻¹))
+        + (1 / 2) * (∫ y in Ω, (∫ z in Ω, ‖y - z‖⁻¹)) :=
+  rfl
+
+-- Outside the hypotheses of the jellium model: two coincident points and an empty background,
+-- whose volume is not the number of points, give energy `0`.
+example (p : ℝ³) : jelliumEnergyFormula 2 ∅ (fun _ => p) = 0 := by
+  simp [jelliumEnergyFormula]
+
+-- The energy of the jellium model is the general energy.
+example (N : ℕ) (hN : 0 < N) (Ω : Set ℝ³) (hΩmeas : MeasurableSet Ω)
+    (hΩbdd : Bornology.IsBounded Ω) (hΩvol : (volume Ω).toReal = N) (x : Fin N → ℝ³)
+    (hx : Function.Injective x) :
+    (jelliumEnergy N hN Ω hΩmeas hΩbdd hΩvol x hx).1 = jelliumEnergyFormula N Ω x :=
+  rfl
+
 -- The energy has the defining formula.
 example (N : ℕ) (hN : 0 < N) (Ω : Set ℝ³) (hΩmeas : MeasurableSet Ω)
     (hΩbdd : Bornology.IsBounded Ω) (hΩvol : (volume Ω).toReal = N) (x : Fin N → ℝ³)
