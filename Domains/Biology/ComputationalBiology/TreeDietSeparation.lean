@@ -391,7 +391,9 @@ vertex type, let `col` be a valid coloring of `T` and let `e` be an edge of `G` 
 `count G (restrict col (parent j)) (restrict col j)`, and every node whose bag has both ends of
 `e` green lies in the subtree of that `j`.
 
-Marchand, Ponty and Bulteau state this for a tree-decomposition `T` of `G` rooted at an empty bag.
+Source claims: Lemma 1 of Marchand, Ponty and Bulteau assumes a valid coloring of a
+tree decomposition of $G$ rooted at an empty bag. In particular, every edge of $G$
+has both ends in some bag.
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
 algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
