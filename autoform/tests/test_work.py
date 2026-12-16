@@ -142,6 +142,72 @@ def test_not_ready_leaves_and_containers_are_never_dispatched(tmp_path: Path) ->
     assert chapter.phase is None and chapter.blockers == ("roadmap:not-a-formalizable-leaf",)
 
 
+def test_work_nodes_lists_the_pages_still_to_break_down(tmp_path: Path) -> None:
+    project = _project(tmp_path)
+    for name, title, number in (("zeta.md", "Zeta", 6), ("alpha.md", "Alpha", 5)):
+        _article(
+            project,
+            name,
+            title=title,
+            metadata=[f"article_id: af_{number:024x}", "declaration: theorem", "not_ready: true"],
+        )
+    # A page marked not ready that Lean already states is no node to expand: its state is no longer not_ready.
+    _article(
+        project,
+        "stated.md",
+        title="Stated",
+        metadata=[
+            "article_id: af_000000000000000000000007",
+            "declaration: theorem",
+            "statement: formalized",
+            "lean: Project.stated",
+            "not_ready: true",
+        ],
+    )
+
+    nodes = work_module.list_nodes_to_expand(project)
+
+    assert nodes.source_revision == load_runtime_graph(project).source_revision
+    assert [item.as_dict() for item in nodes.items] == [
+        {"article_id": "af_000000000000000000000005", "article_path": "blueprint/roadmap/chapter/alpha.md",
+         "node_id": "chapter/alpha", "title": "Alpha"},
+        {"article_id": "af_000000000000000000000006", "article_path": "blueprint/roadmap/chapter/zeta.md",
+         "node_id": "chapter/zeta", "title": "Zeta"},
+    ]
+    # Neither pool holds a node of the other.
+    assert not {item.node_id for item in nodes.items} & {item.node_id for item in list_ready_work(project).items}
+
+
+def test_work_nodes_cli_emits_stable_json_and_text(tmp_path: Path, capsys) -> None:
+    project = _project(tmp_path)
+
+    assert cli.main(["work", "nodes", str(project)]) == 0
+    assert capsys.readouterr().out == "No pages to break down.\n"
+    _article(
+        project,
+        "placeholder.md",
+        title="Placeholder \x1b[31m",
+        metadata=["article_id: af_000000000000000000000005", "declaration: theorem", "not_ready: true"],
+    )
+
+    assert cli.main(["work", "nodes", str(project), "--json"]) == 0
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    listed = json.loads(captured.out)
+    assert set(listed) == {"items", "schema", "source_revision"}
+    assert listed["schema"] == work_module.WORK_NODES_SCHEMA == "autoform-work-nodes/v1"
+    assert listed["source_revision"] == load_runtime_graph(project).source_revision
+    assert listed["items"] == [{
+        "article_id": "af_000000000000000000000005", "article_path": "blueprint/roadmap/chapter/placeholder.md",
+        "node_id": "chapter/placeholder", "title": "Placeholder \x1b[31m",
+    }]
+
+    assert cli.main(["work", "nodes", str(project)]) == 0
+    text = capsys.readouterr().out
+    assert text.startswith("expand: chapter/placeholder [af_000000000000000000000005] - Placeholder")
+    assert "\x1b" not in text and text.isascii()
+
+
 def test_finished_articles_and_containers_need_no_identity(tmp_path: Path) -> None:
     project = _project(tmp_path)
     _edit(project, "base.md", "article_id: af_000000000000000000000001\n", "")

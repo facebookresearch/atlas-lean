@@ -40,7 +40,7 @@ sequence `1` is compact in `ℓ^∞`, but its tails do not vanish. The proofs
 of the compactness criteria therefore assume `p ≠ ⊤`. The coordinate
 extension `lpTrunc` is defined for every `p`, including `∞`. For finite
 `p ≥ 1`, it agrees with the existing bundled Schauder-basis projection;
-its contraction and convergence below use that canonical API.
+its convergence below uses that canonical API.
 
 ## Main declarations
 
@@ -167,29 +167,15 @@ theorem lpTrunc_eq_lpSchauderBasis_proj (hp : p ≠ ⊤) (N : ℕ)
 /-- Truncation is a contraction. -/
 theorem norm_lpTrunc_le (N : ℕ) (x : lp (fun _ : ℕ => 𝕜) p) :
     ‖lpTrunc p N x‖ ≤ ‖x‖ := by
-  by_cases hp : p = ⊤
-  · subst p
-    refine lp.norm_mono (by simp : (⊤ : ℝ≥0∞) ≠ 0) fun i => ?_
-    by_cases hi : i < N
-    · rw [lpTrunc_apply, ite_eq_left hi]
-    · rw [lpTrunc_apply, ite_eq_right hi, norm_zero]
-      exact norm_nonneg _
-  · rw [lpTrunc_eq_lpSchauderBasis_proj hp]
-    exact norm_lpSchauderBasis_classical_proj_apply_le hp N x
-
-/-- The tail of a vector is no larger than the vector itself. -/
-theorem norm_sub_lpTrunc_le (N : ℕ) (x : lp (fun _ : ℕ => 𝕜) p) :
-    ‖x - lpTrunc p N x‖ ≤ ‖x‖ := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le Fact.out).ne'
   refine lp.norm_mono hp0 fun i => ?_
-  rw [lp.coeFn_sub, Pi.sub_apply, lpTrunc_apply]
-  by_cases hi : i < N
-  · rw [ite_eq_left hi, sub_self, norm_zero]
-    exact norm_nonneg _
-  · rw [ite_eq_right hi, sub_zero]
+  rw [lpTrunc_apply]
+  split_ifs <;> simp
 
-/-- Tails shrink as the truncation length grows. -/
-theorem norm_sub_lpTrunc_mono {N M : ℕ} (h : N ≤ M) (x : lp (fun _ : ℕ => 𝕜) p) :
+/-- For an `ℓ^p` sequence over an `RCLike` field with `1 ≤ p`, the tail after
+`M` coordinates has norm at most the tail after `N` coordinates when `N ≤ M`. -/
+private theorem norm_sub_lpTrunc_le_of_le {N M : ℕ} (h : N ≤ M)
+    (x : lp (fun _ : ℕ => 𝕜) p) :
     ‖x - lpTrunc p M x‖ ≤ ‖x - lpTrunc p N x‖ := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le Fact.out).ne'
   refine lp.norm_mono hp0 fun i => ?_
@@ -201,6 +187,17 @@ theorem norm_sub_lpTrunc_mono {N M : ℕ} (h : N ≤ M) (x : lp (fun _ : ℕ => 
   · by_cases hiN : i < N
     · exact absurd (lt_of_lt_of_le hiN h) hiM
     · rw [ite_eq_right hiM, ite_eq_right hiN, sub_zero]
+
+/-- The tail of a vector is no larger than the vector itself. -/
+theorem norm_sub_lpTrunc_le (N : ℕ) (x : lp (fun _ : ℕ => 𝕜) p) :
+    ‖x - lpTrunc p N x‖ ≤ ‖x‖ := by
+  simpa only [lpTrunc, lpLift, Finset.sum_range_zero, sub_zero] using
+    (norm_sub_lpTrunc_le_of_le (Nat.zero_le N) x)
+
+/-- Tails shrink as the truncation length grows. -/
+theorem norm_sub_lpTrunc_mono {N M : ℕ} (h : N ≤ M) (x : lp (fun _ : ℕ => 𝕜) p) :
+    ‖x - lpTrunc p M x‖ ≤ ‖x - lpTrunc p N x‖ := by
+  exact norm_sub_lpTrunc_le_of_le h x
 
 /-- The target `ℓ^p` norm of the finite lift is bounded by
 `N ^ (1 / p)` times the supremum norm of its first `N` coordinates.

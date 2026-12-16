@@ -9,7 +9,7 @@ For an exact measurement at positive variance, the affinity term is the negative
 
 ## Remarks
 
-The source's claims beyond the statement above. Zeng and Gifford (2019, §2.2, “Model structure”) describe the affinity component as “the log probability of the observed affinity under the predicted Gaussian affinity distribution”.
+The source's claims beyond the statement above. Zeng and Gifford (2019, §2.2, “Model structure”) describe the affinity component as the logarithm of the probability given to the measured affinity by the Gaussian over affinities that the model outputs.
 
 ## Sources
 

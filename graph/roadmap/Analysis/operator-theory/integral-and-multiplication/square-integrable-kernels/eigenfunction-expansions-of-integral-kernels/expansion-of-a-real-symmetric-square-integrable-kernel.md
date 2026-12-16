@@ -1,6 +1,6 @@
 # Expansion of a real symmetric square-integrable kernel
 
-Let $\Omega$ be a nonempty open subset of $\mathbb R^d$, $d\ge1$, with Lebesgue measure. Let $k\in L^2(\Omega\times\Omega;\mathbb R)$ be symmetric almost everywhere. On real $L^2(\Omega)$ define $Kf(x)=\int_\Omega k(x,y)f(y)\,dy$ for almost every $x$. There is an orthonormal basis of real eigenfunctions $e_n$ of $K$: their pairwise inner products are $\delta_{mn}$ and their linear span is dense. Writing $Ke_n=\lambda_n e_n$, the corresponding kernel expansion satisfies
+Let $\Omega$ be a nonempty open subset of $\mathbb R^d$, $d\ge1$, with Lebesgue measure. Let $k\in L^2(\Omega\times\Omega;\mathbb R)$ be symmetric almost everywhere. On real $L^2(\Omega)$ define $Kf(x)=\int_\Omega k(x,y)f(y)\,dy$ for almost every $x$. For any orthonormal basis $(e_n)$ of real $L^2(\Omega)$ consisting of eigenfunctions of $K$ (such a basis exists by compact self-adjointness), write $Ke_n=\lambda_n e_n$, the corresponding kernel expansion satisfies
 
 $$
 \lim_{N\to\infty}\int_{\Omega\times\Omega}\left|k(x,y)-\sum_{n=1}^{N}\lambda_n e_n(x)e_n(y)\right|^2\,dx\,dy=0.

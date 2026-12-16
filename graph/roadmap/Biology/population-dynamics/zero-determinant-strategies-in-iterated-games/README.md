@@ -38,3 +38,4 @@
 - [Feasible zero-determinant strategies of a multiplayer social dilemma](exists-is-zero-determinant-iff.md)
 - [Slope and baseline bounds for multiplayer zero-determinant strategies](slope-mem-and-baseline-mem.md)
 - [Payoff relations enforced by zero-determinant strategies in multiplayer social dilemmas](zero-determinant-payoff-relations.md)
+- [Payoff-linear strategy](is-payoff-linear.md)
