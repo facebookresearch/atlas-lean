@@ -4,6 +4,7 @@ Let $U(s)\psi(x)=e^{-ns/2}\psi(e^{-s}x)$ on $L^2(\mathbb R^n)$, and write $U(s)=
 
 ## Depends on
 
+- [Infinitesimal generator of a one-parameter unitary group](../../../../operator-theory/spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/generator-of-a-one-parameter-unitary-group.md)
 - [Radial Mellin transform on Euclidean space](radial-mellin-transform-on-euclidean-space.md)
 - [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
 
