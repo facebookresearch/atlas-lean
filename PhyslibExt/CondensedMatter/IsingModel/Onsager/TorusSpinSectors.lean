@@ -100,13 +100,12 @@ lemma ons_evenHomology_union (L : ℕ)
       Nat.add_mod]
 
 lemma ons_evenHomology_biUnion
-    {L : ℕ} {iota : Type*}
+    {L : ℕ} {iota : Type*} [DecidableEq iota]
     (S : Finset iota)
     (piece : iota → Finset (Sym2 (ZMod L × ZMod L)))
     (hdisj : (S : Set iota).PairwiseDisjoint piece) :
     ons_evenHomology L (S.biUnion piece) =
       ∑ i ∈ S, ons_evenHomology L (piece i) := by
-  classical
   induction S using Finset.induction_on with
   | empty =>
       simp [ons_evenHomology]
