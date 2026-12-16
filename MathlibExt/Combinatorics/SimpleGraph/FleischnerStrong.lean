@@ -1322,7 +1322,7 @@ private noncomputable def trailSystemIncidenceEquiv (c : G.Walk x x)
         rfl
 
 /-- Every vertex outside the cycle has degree two in the Step A trail system. -/
-private theorem trailSystemMultigraph_degree_eq_two [Finite V] (c : G.Walk x x)
+private theorem trailSystemMultigraph_degree_eq_two (c : G.Walk x x)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     {v : V} (hv : v ∉ c.support) :
     (c.trailSystemMultigraph cover).degree v = 2 := by
@@ -1559,7 +1559,7 @@ private theorem IsCycle.sub_one_ne {c : G.Walk x x} (hc : c.IsCycle)
   simp at hval
   omega
 
-private theorem no_cover_inc_bound_vertex [Finite V] (c : G.Walk x x)
+private theorem no_cover_inc_bound_vertex (c : G.Walk x x)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     (i : Fin c.length) (hbound : c.IsBoundVertex (c.getVert i))
     (D : c.outsideGraph.ConnectedComponent) (f : (cover D).Edge) :
@@ -1577,7 +1577,7 @@ private theorem no_cover_inc_bound_vertex [Finite V] (c : G.Walk x x)
     (cover D).cycle_edge f _ _ hends (Or.inl (c.getVert_mem_support i))
   exact hzout (hbound.2 hadj)
 
-private noncomputable def boundIncidenceEquiv [Finite V] (c : G.Walk x x)
+private noncomputable def boundIncidenceEquiv (c : G.Walk x x)
     (hc : c.IsCycle)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     [NeZero c.length]
@@ -1645,7 +1645,7 @@ private noncomputable def boundIncidenceEquiv [Finite V] (c : G.Walk x x)
 
 /-- A bound cycle vertex is incident only with the two cycle edges in the Step A trail
 system. -/
-private theorem trailSystemMultigraph_degree_eq_two_of_isBoundVertex [Finite V]
+private theorem trailSystemMultigraph_degree_eq_two_of_isBoundVertex
     (c : G.Walk x x) (hc : c.IsCycle)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     [NeZero c.length]
@@ -2473,7 +2473,7 @@ private theorem parallelPairPartition_symm_apply_inr (p : M.ParallelPair)
   simp [parallelPairPartition]
 
 /-- Deleting a parallel pair does not change the degree of a vertex outside that pair. -/
-private theorem eraseParallelPair_degree_eq_of_not_inc [Finite E]
+private theorem eraseParallelPair_degree_eq_of_not_inc
     (p : M.ParallelPair) (v : V) (hfirst : ¬M.Inc v p.first) :
     (M.eraseParallelPair p).degree v = M.degree v := by
   classical

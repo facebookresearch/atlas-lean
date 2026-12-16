@@ -223,7 +223,7 @@ private lemma energy_split {V : Type*} [Fintype V] [DecidableEq V] (c : V → �
     abs_sub_comm (c _) (c v)]
   ring
 
-private lemma energy_two_eq {V : Type*} [Fintype V] (c d : V → ℤ) {u v : V} (_hne : u ≠ v)
+private lemma energy_two_eq {V : Type*} [Fintype V] (c d : V → ℤ) {u v : V}
     (hu : d u = c v) (hv : d v = c u)
     (hrest : ∀ x, x ≠ u → x ≠ v → d x = c x) : energy d = energy c := by
   classical
@@ -314,7 +314,7 @@ private lemma Orientation.IsMaximum.flip_equal {V : Type*} [Fintype V] [Decidabl
     omega
   refine ⟨?_, hu, hv⟩
   intro b
-  rw [energy_two_eq a.level (a.reverseEdge u v).level huv.ne hu hv
+  rw [energy_two_eq a.level (a.reverseEdge u v).level hu hv
     (by intro x hxu hxv; simp [a.reverseEdge_level huv.ne, hxu, hxv])]
   exact ha b
 
@@ -934,7 +934,7 @@ private lemma edgeSide_neighbors {V : Type*} {G : SimpleGraph V} (ht : G.IsAcycl
     · exact Or.inr he'
     · exact (edgeSide_right ht hhg hx).elim
 
-private lemma side_tree {V : Type*} {G : SimpleGraph V} (ht : G.IsTree) {h g : V} (_hhg : G.Adj h g) :
+private lemma side_tree {V : Type*} {G : SimpleGraph V} (ht : G.IsTree) {h g : V} :
     (G.induce (edgeSide G h g)).IsTree := by
   classical
   have hnon : Nonempty (edgeSide G h g) := ⟨⟨h, edgeSide_left G h g⟩⟩
@@ -998,7 +998,7 @@ private lemma side_excess {V : Type*} [Fintype V] {G : SimpleGraph V} [Decidable
     [DecidablePred (· ∈ edgeSide G h g)] :
     ∑ x : edgeSide G h g, ((G.degree x.val : ℤ) - 2) = -1 := by
   classical
-  have hs := tree_excess (G.induce (edgeSide G h g)) (side_tree ht hhg)
+  have hs := tree_excess (G.induce (edgeSide G h g)) (side_tree ht)
   simp_rw [side_degree ht.isAcyclic hhg] at hs
   have he (x : edgeSide G h g) : (G.degree x.val : ℤ) - (if x.val = h then 1 else 0) - 2 =
       ((G.degree x.val : ℤ) - 2) - if x.val = h then 1 else 0 := by ring
