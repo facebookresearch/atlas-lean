@@ -1,16 +1,19 @@
 # When positive powers detect divisibility
 
-The first test is relative to a specified ambient algebra: it asks when an element comes from the base. The other tests take place in a domain and compare two elements after raising them to the same positive power.
+Let $R$ be an integral domain that is integrally closed in its fraction field. For $a,b\in R$ and an integer $n>0$, one has $a^n\mid b^n$ in $R$ if and only if $a\mid b$ in $R$, including when one of the elements is zero.
 
-- [An integral positive power detects membership in a relatively integrally closed base](integral-power.md)
+## Idea
+
+For $a\ne0$, divisibility of the powers says that $(b/a)^n$ belongs to $R$. The fraction $b/a$ then satisfies a monic equation over $R$, and integral closedness puts $b/a$ back in $R$. Divisibility in both directions yields the corresponding statement about associates; the relative version instead tests membership in the image of the base ring.
+
+Related reading: [Transitivity of integrality](../../integrality-transitive.md), [The square-and-cube test for a seminormal extension](../seminormal-rings-and-subintegral-extensions/square-and-cube.md).
+
+## Statements
+
 - [Divisibility is reflected by equal positive exponents in an integrally closed domain](divisibility.md)
-- [Association is reflected by equal positive exponents in an integrally closed domain](association.md)
+- [An integral positive power detects membership in a relatively integrally closed base](integral-power.md) — gives the relative membership test that detects a fraction from one integral positive power.
+- [Association is reflected by equal positive exponents in an integrally closed domain](association.md) — applies divisibility in both directions to test association.
 
-## Related results
+## Sources
 
-- [Transitivity of integrality](../../integrality-transitive.md)
-- [Taking integral closure twice in the same algebra](https://github.com/facebookresearch/atlas-lean/blob/dd254c0d3607bb3cfe60f85d9a602c6a5ae8920f/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-integrally-closed-rings/relative-integral-closure-is-idempotent.md)
-- [The square-and-cube test for a seminormal extension](https://github.com/facebookresearch/atlas-lean/blob/386d1e9822a45949ac1119eb90980876cd22dd64/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-integrally-closed-rings/seminormal-rings-and-subintegral-extensions/square-and-cube.md)
-- [Almost integral elements and a common denominator for their powers](https://github.com/facebookresearch/atlas-lean/blob/6c01798b9a000125f738a9d5acf926d11b91ac1f/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-integrally-closed-rings/almost-integral-element.md)
-- [A root test for absolute integral closedness](https://github.com/facebookresearch/atlas-lean/blob/b5396f67762d5b67694f2ff3a6a724308499392c/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-integrally-closed-rings/absolutely-integrally-closed-rings/root-test.md)
-- [Integrality of a monic polynomial value detects integrality of its argument](https://github.com/facebookresearch/atlas-lean/blob/b4ea7049f814ebd872eb7ea18bf28edde788b6a8/graph/roadmap/RingTheory/integral-extensions/tests-for-integral-elements/monic-polynomial-value.md)
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, `Mathlib/RingTheory/IntegralClosure/IntegrallyClosed.lean`, lines 181, 323 and 343: the relative power criterion, divisibility and association, respectively.
