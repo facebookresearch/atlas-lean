@@ -17,4 +17,4 @@ Let $R$ be a [ring with identity](../ring-with-identity.md) whose only elements 
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, (1.2), p. 1: states that the ring with two elements is unique and denotes it $\mathbb F_2$.
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, (1.2), p. 1.
