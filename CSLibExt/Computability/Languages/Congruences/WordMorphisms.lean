@@ -34,7 +34,15 @@ open scoped Computability
 
 namespace Language.Hom
 
-/-- A free-monoid morphism viewed as an upstream language homomorphism on lists. -/
+/-- **Free-monoid homomorphisms as word homomorphisms on lists.**
+Words over an alphabet are finite lists of letters, and a language is a set of words. A word
+homomorphism from words over $\Sigma$ to words over $\Gamma$ is a map $h$ with $h(\varepsilon) =
+\varepsilon$ and $h(xy) = h(x)h(y)$; the same maps can be presented either as monoid homomorphisms
+between free monoids or as maps on lists preserving the empty list and concatenation. Every monoid
+homomorphism $h$ between the free monoids over $\Sigma$ and $\Gamma$ gives a word homomorphism on
+lists: read a list as an element of the free monoid, apply $h$, and read the result back as a list.
+It sends the empty list to the empty list and concatenations to concatenations because $h$ preserves
+the unit and products. -/
 def ofFreeMonoidHom {Source Target : Type*}
     (substitution : FreeMonoid Source →* FreeMonoid Target) : Hom Source Target where
   toFun x := FreeMonoid.toList (substitution (FreeMonoid.ofList x))
@@ -42,7 +50,14 @@ def ofFreeMonoidHom {Source Target : Type*}
   map_append' x y := congrArg FreeMonoid.toList
     (map_mul substitution (FreeMonoid.ofList x) (FreeMonoid.ofList y))
 
-/-- The list action of the language homomorphism obtained from a free-monoid morphism. -/
+/-- **Action of a free-monoid homomorphism on lists.**
+Words over an alphabet are finite lists of letters, and a language is a set of words. A word
+homomorphism from words over $\Sigma$ to words over $\Gamma$ is a map $h$ with $h(\varepsilon) =
+\varepsilon$ and $h(xy) = h(x)h(y)$; the same maps can be presented either as monoid homomorphisms
+between free monoids or as maps on lists preserving the empty list and concatenation. For a monoid
+homomorphism $h$ between the free monoids over $\Sigma$ and $\Gamma$, the corresponding map on lists
+sends a word $x$ to the list of letters of $h(x)$, where $x$ is read as an element of the free
+monoid. -/
 @[simp]
 theorem ofFreeMonoidHom_apply {Source Target : Type*}
     (substitution : FreeMonoid Source →* FreeMonoid Target) (x : List Source) :
@@ -66,16 +81,28 @@ def wordMorphismPreimage (substitution : FreeMonoid Source →* FreeMonoid Targe
     (L : Language Target) : Language Source :=
   {x | FreeMonoid.toList (substitution (FreeMonoid.ofList x)) ∈ L}
 
-/-- The free-monoid preimage is the upstream language preimage under the same morphism.
-Use this equality to rewrite the representation explicitly; membership and identity
-simplification are provided by the word-morphism-preimage lemmas. -/
+/-- **Free-monoid preimage is the list preimage.**
+Words over an alphabet are finite lists of letters, and a language is a set of words. A word
+homomorphism from words over $\Sigma$ to words over $\Gamma$ is a map $h$ with $h(\varepsilon) =
+\varepsilon$ and $h(xy) = h(x)h(y)$; the same maps can be presented either as monoid homomorphisms
+between free monoids or as maps on lists preserving the empty list and concatenation. For a monoid
+homomorphism $h$ between the free monoids over $\Sigma$ and $\Gamma$ and a language $L$ over
+$\Gamma$, the preimage of $L$ under $h$, the set of words $x$ over $\Sigma$ with $h(x) \in L$,
+equals the preimage of $L$ under the corresponding word homomorphism on lists. -/
 theorem wordMorphismPreimage_eq_preimage
     (substitution : FreeMonoid Source →* FreeMonoid Target) (L : Language Target) :
     wordMorphismPreimage substitution L =
       L.preimage (Language.Hom.ofFreeMonoidHom substitution) :=
   rfl
 
-/-- The map-and-flatten image is the upstream image under the lifted letter substitution. -/
+/-- **Image under letter substitution.**
+Words over an alphabet are finite lists of letters, and a language is a set of words. A word
+homomorphism from words over $\Sigma$ to words over $\Gamma$ is a map $h$ with $h(\varepsilon) =
+\varepsilon$ and $h(xy) = h(x)h(y)$; the same maps can be presented either as monoid homomorphisms
+between free monoids or as maps on lists preserving the empty list and concatenation. For a
+substitution $\varphi$ sending each letter of $\Sigma$ to a word over $\Gamma$ and a language $L$
+over $\Sigma$, the set of words $\varphi(a_1) \cdots \varphi(a_n)$ for $a_1 \cdots a_n \in L$ equals
+the image of $L$ under the word homomorphism extending $\varphi$. -/
 theorem homImage_eq_image (φ : Source → List Target) (L : Language Source) :
     (fun x => (x.map φ).flatten) '' L = L.image (Language.Hom.lift φ) :=
   rfl
