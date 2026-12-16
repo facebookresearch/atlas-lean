@@ -14,7 +14,7 @@ None.
 
 ## Expansion
 
-Prove that there exists a constant $0<s<1$ such that there is a polynomial-time reduction from the halting problem to $\mathrm{SuccinctCSP}_{c\text{-}v}(\mathrm{3SAT})_{1,s}^\ast$ (Culf and Mastel; Theorem 16 of the source).
+- Prove that there exists a constant $0<s<1$ such that there is a polynomial-time reduction from the halting problem to $\mathrm{SuccinctCSP}_{c\text{-}v}(\mathrm{3SAT})_{1,s}^\ast$ (used without proof in Culf, Mastel, Paddock and Spirig, 2026, Theorem 16, citing E. Culf and K. Mastel, *RE-completeness of entangled constraint satisfaction problems*, 2024).
 
 ## Sources
 
