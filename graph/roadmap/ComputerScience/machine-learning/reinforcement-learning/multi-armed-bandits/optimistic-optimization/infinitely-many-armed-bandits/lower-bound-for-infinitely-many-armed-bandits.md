@@ -36,5 +36,5 @@ $2 \log(10 \log t) \le E_t \le \log t$, which no sequence satisfies for $2 \le t
 ## Sources
 
 - Y. Wang, J.-Y. Audibert and R. Munos, "Algorithms for infinitely many-armed bandits", in *Advances in Neural Information Processing Systems 21* (NeurIPS 2008); cited by the printed pages of the HAL version, which adds the appendices, <https://hal.science/hal-00830178>: Theorem 3 (p. 7) and its proof (Appendix A, p. 9).
-  - **The constant $c_2$.** The source names $c_2$ from its inequality (2), which it deduces from the mean-reward assumption (p. 3). The proof uses only the upper bound of (2), which the page states as its hypothesis on $c_2$.
-  - **Rounding and $n \ge 2$.** For a real $\kappa$, $\Pr(\bar K \ge \kappa) = (1 - p)^{\lceil \kappa \rceil}$, where the source writes $(1 - p)^\kappa$. With $p \le 1/\kappa$ this is at least $(1 - 1/\kappa)^{\kappa + 1}$. For $n \ge 2$, $\kappa > 1$ and this is bounded below by a positive constant that depends only on $\beta$. For $n = 1$, $\kappa = 1$ and the argument gives nothing, so the page states the bound for $n \ge 2$.
+  - **The constant $c_2$.** The page takes as its hypothesis on $c_2$ the upper bound of the source's inequality (2) (p. 3).
+  - **Rounding and $n \ge 2$.** The page states the bound for $n \ge 2$, and reads the source's $(1 - p)^\kappa$ as $(1 - p)^{\lceil \kappa \rceil}$ (Appendix A, p. 9).
