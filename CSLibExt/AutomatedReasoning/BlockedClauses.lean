@@ -24,47 +24,73 @@ tautological resolvent supplies another of its literals that the assignment make
 blocked is preserved when clauses are removed, so a clause removed by one elimination order
 is blocked, and hence removed, in every complete order: blocked clause elimination is confluent.
 
-Source: M. Järvisalo, A. Biere and M. Heule, "Blocked clause elimination", in *Tools and
-Algorithms for the Construction and Analysis of Systems (TACAS 2010)*, LNCS 6015, Springer,
-2010, pp. 129–144, Section 4: Definitions 1 and 2, Proposition 2, Proposition 3 and
-Proposition 4.
+Source: [M. Järvisalo, A. Biere and M. Heule, *Blocked clause elimination*
+(Section 4: Definitions 1 and 2, Propositions 2, 3 and 4)][jarvisalo2010bce].
 -/
 
 @[expose] public section
 
 namespace Cslib.Logic.LegacyPL.CNF.Blocked
 
-/-- A clause is a tautology when it contains a variable with both polarities. -/
+/-- **Tautological clause.** A clause $C$ is a tautology if it contains both literals of some
+variable $x$: $(x, \mathrm{true}) \in C$ and $(x, \mathrm{false}) \in C$.
+
+Source: [M. Järvisalo, A. Biere and M. Heule, *Blocked clause elimination*
+(Section 2)][jarvisalo2010bce]. -/
 def IsTautology (C : CNFClause) : Prop :=
   ∃ x, (x, true) ∈ C ∧ (x, false) ∈ C
 
-/-- The resolvent of `C` upon its literal `p` with a clause `D` containing `p̄`: the literals of
-`C` other than `p` together with those of `D` other than `p̄`. The positive parent comes first,
-as in `CNFClause.resolvent`. -/
+/-- **Resolvent upon a literal.** Let $p$ be a literal with complement $\bar p$, and let $C$ and
+$D$ be clauses. The resolvent of $C$ upon $p$ with $D$ consists of the literals of $C$ other than
+$p$ and the literals of $D$ other than $\bar p$, each in order, those of the clause in which the
+variable of $p$ is positive coming first.
+
+Source: [M. Järvisalo, A. Biere and M. Heule, *Blocked clause elimination*
+(Section 3 and Definition 1)][jarvisalo2010bce]. -/
 def resolventOn (p : Nat × Bool) (C D : CNFClause) : CNFClause :=
   if p.2 then CNFClause.resolvent p.1 C D else CNFClause.resolvent p.1 D C
 
-/-- **Blocked clause.** Let `F` be a set of clauses. A clause `C` is blocked by a literal `p ∈ C`
-with respect to `F` if every resolvent of `C` upon `p` with a clause of `F` containing `p̄` is a
-tautology. -/
+/-- **Blocked clause.** Let $F$ be a set of clauses. A clause $C$ is blocked by a literal $p \in C$
+with respect to $F$ if, for every clause $D \in F$ containing the complement $\bar p$, the
+resolvent of $C$ upon $p$ with $D$ is a tautology.
+
+Source: [M. Järvisalo, A. Biere and M. Heule, *Blocked clause elimination*
+(Section 4, Definition 1)][jarvisalo2010bce]. -/
 def IsBlockedBy (F : Set CNFClause) (C : CNFClause) (p : Nat × Bool) : Prop :=
   p ∈ C ∧ ∀ D ∈ F, (p.1, !p.2) ∈ D → IsTautology (resolventOn p C D)
 
-/-- A clause is blocked with respect to `F` when some literal blocks it. -/
+/-- **Blocked clause with respect to a set.** Let $F$ be a set of clauses. A clause $C$ is blocked
+with respect to $F$ if some literal $p \in C$ blocks it, that is, every resolvent of $C$ upon $p$
+with a clause of $F$ containing $\bar p$ is a tautology.
+
+Source: [M. Järvisalo, A. Biere and M. Heule, *Blocked clause elimination*
+(Section 4, Definitions 1 and 2)][jarvisalo2010bce]. -/
 def IsBlocked (F : Set CNFClause) (C : CNFClause) : Prop :=
   ∃ p, IsBlockedBy F C p
 
-/-- A set of clauses is satisfiable when one assignment satisfies all its clauses. -/
+/-- **Satisfiable set of clauses.** A set $F$ of clauses is satisfiable if one assignment
+$v : \mathbb{N} \to \{\mathrm{true}, \mathrm{false}\}$ satisfies every clause of $F$, that is,
+makes at least one literal of each clause true.
+
+Source: defined here. -/
 def Satisfiable (F : Set CNFClause) : Prop :=
   ∃ v : Nat → Bool, ∀ C ∈ F, C.Satisfies v
 
-/-- One step of blocked clause elimination: remove a clause blocked with respect to the current
-set. -/
+/-- **Step of blocked clause elimination.** For sets $F$ and $G$ of clauses, $G$ arises from $F$
+by one step if $G = F \setminus \{C\}$ for a clause $C \in F$ blocked with respect to $F$.
+
+Source: [M. Järvisalo, A. Biere and M. Heule, *Blocked clause elimination*
+(Section 4)][jarvisalo2010bce]. -/
 def EliminationStep (F G : Set CNFClause) : Prop :=
   ∃ C ∈ F, IsBlocked F C ∧ G = F \ {C}
 
-/-- A result of blocked clause elimination from `F`: a set reached from `F` by elimination steps
-in which no clause is blocked. -/
+/-- **Result of blocked clause elimination.** For sets $F$ and $G$ of clauses, $G$ is a result of
+blocked clause elimination from $F$ if $G$ arises from $F$ by finitely many steps, possibly none,
+each removing a clause blocked with respect to the current set, and no clause of $G$ is blocked
+with respect to $G$.
+
+Source: defined here, for the blocked clause elimination of [M. Järvisalo, A. Biere and
+M. Heule, *Blocked clause elimination* (Section 4)][jarvisalo2010bce]. -/
 def IsEliminationResult (F G : Set CNFClause) : Prop :=
   Relation.ReflTransGen EliminationStep F G ∧ ∀ C ∈ G, ¬ IsBlocked G C
 
@@ -148,18 +174,18 @@ private theorem subset_of_noBlocked {F G R : Set CNFClause}
     rw [Set.mem_singleton_iff.mp hDC] at hD
     exact hR C hD (hC.mono ih)
 
-/-- **Blocked clause elimination.** Let `F` be a set of clauses and call a clause blocked if some
-literal blocks it with respect to `F`.
+/-- **Blocked clause elimination.** Let $F$ be a set of clauses, and call a clause blocked with
+respect to $F$ if some literal blocks it with respect to $F$.
 
-1. Removing a blocked clause from `F` preserves satisfiability.
-2. If `C ∈ F` is blocked with respect to `F`, then every other clause of `F` blocked with
-   respect to `F` is blocked with respect to `F \ {C}`.
-3. Blocked clause elimination, removing blocked clauses until none is left, is confluent: any
-   two of its results from `F` are equal.
+1. Removing a blocked clause from $F$ preserves satisfiability.
+2. If $C \in F$ is blocked with respect to $F$, then every other clause of $F$ blocked with
+   respect to $F$ is blocked with respect to $F \setminus \{C\}$.
+3. Consequently blocked clause elimination is confluent: if each of two sets of clauses arises
+   from $F$ by finitely many removals of a clause blocked with respect to the current set, and no
+   clause of either set is blocked with respect to that set, then the two sets are equal.
 
-Source: M. Järvisalo, A. Biere and M. Heule, "Blocked clause elimination", in *Tools and
-Algorithms for the Construction and Analysis of Systems (TACAS 2010)*, LNCS 6015, Springer,
-2010, pp. 129–144, Section 4: Proposition 2, Proposition 3 and Proposition 4. -/
+Source: [M. Järvisalo, A. Biere and M. Heule, *Blocked clause elimination*
+(Section 4, Propositions 2, 3 and 4)][jarvisalo2010bce]. -/
 theorem blockedClauseElimination :
     (∀ (F : Set CNFClause) (C : CNFClause), C ∈ F → IsBlocked F C →
       (Satisfiable F ↔ Satisfiable (F \ {C}))) ∧
