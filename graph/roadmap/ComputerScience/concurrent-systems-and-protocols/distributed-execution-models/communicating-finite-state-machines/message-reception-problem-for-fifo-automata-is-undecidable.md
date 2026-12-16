@@ -1,14 +1,16 @@
 # The message reception problem for FIFO automata is undecidable
 
-Let $\Sigma$ be a finite message alphabet and put $\operatorname{Act}(\Sigma)=\{!a,?a\mid a\in\Sigma\}$. A FIFO automaton is a finite-state automaton $\mathcal{A}=(Q,\operatorname{Act}(\Sigma),\delta,q_0)$ with all states accepting, where $q_0\in Q$ is the initial state and $\delta\subseteq Q\times\operatorname{Act}(\Sigma)\times Q$ is its transition relation.
+Let $\Sigma$ be a finite message alphabet and put $\operatorname{Act}(\Sigma)=\{!a,?a\mid a\in\Sigma\}$. A FIFO automaton is a finite-state [automaton](mailbox-systems-of-communicating-automata/automaton.md) $\mathcal{A}=(Q,\operatorname{Act}(\Sigma),\delta,q_0)$ with all states accepting, where $q_0\in Q$ is the initial state and $\delta\subseteq Q\times\operatorname{Act}(\Sigma)\times Q$ is its transition relation.
 
-A configuration is a pair $(q,w)\in Q\times\Sigma^*$, with initial configuration $(q_0,\varepsilon)$, where $\varepsilon$ is the empty word. A transition $(q,!a,q')\in\delta$ sends $(q,w)$ to $(q',wa)$; a transition $(q,?a,q')\in\delta$ sends $(q,aw)$ to $(q',w)$. A trace is a finite sequence of actions executable from the initial configuration; write $\operatorname{Tr}(\mathcal{A})$ for the set of traces. A configuration is stable if its queue is empty, and a trace is stable if it ends in a stable configuration. The automaton is good for reduction if its only stable trace is $\varepsilon$.
+A configuration is a pair $(q,w)\in Q\times\Sigma^*$, with initial configuration $(q_0,\varepsilon)$, where $\varepsilon$ is the empty word. A [transition](mailbox-systems-of-communicating-automata/transition.md) $(q,!a,q')\in\delta$ sends $(q,w)$ to $(q',wa)$; a transition $(q,?a,q')\in\delta$ sends $(q,aw)$ to $(q',w)$. A trace is a finite sequence of actions executable from the initial configuration; write $\operatorname{Tr}(\mathcal{A})$ for the set of traces. A configuration is stable if its queue is empty, and a trace is stable if it ends in a stable configuration. The automaton is good for reduction if its only stable trace is $\varepsilon$.
 
 The message reception problem takes as input a FIFO automaton $\mathcal{A}$ and a distinguished message $m\in\Sigma$, and asks whether there exists a trace $\tau$ such that $\tau\cdot ?m\in\operatorname{Tr}(\mathcal{A})$. This problem is [undecidable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), already for FIFO automata that are good for reduction.
 
 ## Depends on
 
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Automaton](mailbox-systems-of-communicating-automata/automaton.md)
+- [Transition](mailbox-systems-of-communicating-automata/transition.md)
 
 ## Proof depends on
 
