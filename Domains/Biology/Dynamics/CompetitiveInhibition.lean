@@ -48,10 +48,10 @@ The network, its mass-action field and the Michaelis constant are the shared def
 `MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork` and
 `MathlibExt.Biology.Dynamics.MichaelisMenten`; the substrate and complex rates are the shared
 `substrateRate` and `complexRate`; the free inhibitor obeys the same binding law as the
-substrate, so its rate is `substrateRate` with `k₃`, `k₋₃`. Remark (not proved here): with
-`i ≡ y ≡ 0` the inhibitor rates vanish and the remaining conditions are those of the
-Michaelis–Menten system with `kb = k₋₁`, once the vanishing inhibitor complex rate is
-evaluated.
+substrate, so its rate is `substrateRate` with `k₃`, `k₋₃`. The theorem
+`isSolution_zero_inhibitor_iff` shows that with globally constant `i ≡ y ≡ 0`, the inhibitor
+rates vanish and the remaining conditions are exactly those of the Michaelis–Menten system
+with `kb = k₋₁`.
 
 Sources: J. Eilertsen, S. Schnell and S. Walcher, "Natural parameter conditions for singular
 perturbations of chemical and biochemical reaction networks", Bull. Math. Biol. 85 (2023),
@@ -141,6 +141,43 @@ structure IsSolution (k₁ kb k₂ k₃ kb₃ : ℝ) (s i e c y p : ℝ → ℝ)
 definition reads the quotient as `0`. -/
 noncomputable def substrateDissociation (k₁ kb : ℝ) : ℝ :=
   kb / k₁
+
+/-- **Competitive inhibition without inhibitor is Michaelis–Menten.**
+When the inhibitor and inhibitor-complex concentrations are the globally constant zero
+function, the competitive-inhibition solution predicate is equivalent to the Michaelis–Menten
+solution predicate with the same substrate binding, unbinding and catalytic rates. The inhibitor
+binding and unbinding rates are unrestricted because their two rate equations vanish identically.
+
+Source: [J. Eilertsen, S. Schnell and S. Walcher, *Natural parameter conditions
+for singular perturbations of chemical and biochemical reaction networks*
+(§6.3, Eqs. (74)–(75))][eilertsen2023natural] give the mass-action equations. The formal
+equivalence is derived here. -/
+public theorem isSolution_zero_inhibitor_iff (k₁ kb k₂ k₃ kb₃ : ℝ) (s e c p : ℝ → ℝ) :
+    IsSolution k₁ kb k₂ k₃ kb₃ s (fun _ => 0) e c (fun _ => 0) p ↔
+      MathlibExt.Biology.Dynamics.MichaelisMenten.IsSolution k₁ kb k₂ s c e p := by
+  constructor
+  · intro h
+    exact
+      { hasDerivAt_substrate := h.hasDerivAt_substrate
+        hasDerivAt_complex := h.hasDerivAt_complex
+        hasDerivAt_enzyme := by
+          intro t ht
+          simpa [substrateRate] using h.hasDerivAt_enzyme t ht
+        hasDerivAt_product := h.hasDerivAt_product }
+  · intro h
+    exact
+      { hasDerivAt_substrate := h.hasDerivAt_substrate
+        hasDerivAt_inhibitor := by
+          intro t ht
+          simpa [substrateRate] using (hasDerivAt_const (x := t) (c := (0 : ℝ)))
+        hasDerivAt_complex := h.hasDerivAt_complex
+        hasDerivAt_inhibitorComplex := by
+          intro t ht
+          simpa [substrateRate] using (hasDerivAt_const (x := t) (c := (0 : ℝ)))
+        hasDerivAt_enzyme := by
+          intro t ht
+          simpa [substrateRate] using h.hasDerivAt_enzyme t ht
+        hasDerivAt_product := h.hasDerivAt_product }
 
 /-- **Mass-action system of the competitive-inhibition mechanism.**
 With `k₁, k₂, k₃, k₋₃ > 0` and `k₋₁ ≥ 0`, the mass-action vector field of
