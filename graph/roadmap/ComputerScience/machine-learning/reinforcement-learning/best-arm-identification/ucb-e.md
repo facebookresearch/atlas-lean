@@ -12,8 +12,7 @@ $$
 For $0 \le t \le n$ let $T_i(t)$ be the number of rounds among $1, \dots, t$ in which arm $i$ is pulled. UCB-E with
 exploration parameter $a$ pulls, in each round $t = 1, \dots, n$, an arm $I_t$ maximizing $B_{i, T_i(t-1)}$ over
 $i \in \{1, \dots, K\}$, and after round $n$ recommends an arm $J_n$ maximizing $\hat X_{i, T_i(n)}$ over
-$i \in \{1, \dots, K\}$. An arm not yet pulled has the bound $+\infty$, so the first $K$ rounds pull every arm once, and
-$T_i(n) \ge 1$ for every arm $i$. The source fixes no rule among tied arms.
+$i \in \{1, \dots, K\}$. An arm not yet pulled has the bound $+\infty$. The source fixes no rule among tied arms.
 
 ## Depends on
 
@@ -29,4 +28,4 @@ None.
 
 ## Sources
 
-- J.-Y. Audibert, S. Bubeck and R. Munos, "Best arm identification in multi-armed bandits", in *COLT 2010, the 23rd Conference on Learning Theory*, Haifa, 2010; the version read is the authors' copy, whose pages are used here, <http://sbubeck.com/COLT10_ABM.pdf>: Section 2, the arms, the rewards in $[0, 1]$, the pull counts $T_i(t)$ and the empirical means $\hat X_{i,s}$ (p. 2), and Section 3, Figure 2, UCB-E with its parameter $a > 0$ (p. 4). The source defines the algorithm for any reward laws on $[0, 1]$ (p. 3). Its recommendation uses the empirical mean of every arm, which needs each arm to have been pulled; the page takes $n \ge K$, as Theorem 1 of the source does through its condition $0 < a \le \frac{25}{36} \frac{n - K}{H_1}$ (p. 4).
+- J.-Y. Audibert, S. Bubeck and R. Munos, "Best arm identification in multi-armed bandits", in *COLT 2010, the 23rd Conference on Learning Theory*, Haifa, 2010; the version read is the authors' copy, whose pages are used here, <http://sbubeck.com/COLT10_ABM.pdf>: Section 2, the arms, the rewards in $[0, 1]$, the pull counts $T_i(t)$ and the empirical means $\hat X_{i,s}$ (p. 2), and Section 3, Figure 2, UCB-E with its parameter $a > 0$ (p. 4). The source defines the algorithm for any reward laws on $[0, 1]$ (p. 3). The page takes $n \ge K$.
