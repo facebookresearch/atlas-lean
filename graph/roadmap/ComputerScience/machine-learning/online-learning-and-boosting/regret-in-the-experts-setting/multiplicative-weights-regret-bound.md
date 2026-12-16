@@ -13,6 +13,7 @@ For one expert, the play is concentrated on that expert, so item 2 has zero regr
 ## Depends on
 
 - [Multiplicative weights (polynomial weights) algorithm](polynomial-weights-algorithm.md)
+- [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
 
 ## Remarks
 
