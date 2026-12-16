@@ -1,6 +1,5 @@
-"""autoform_cli.moved: the move ledger's resolution for the whole-project map (map_table, map_moved), on render's copy of
-the book's site hook's definitions, and render's use of it (graph_pages.moved_addresses). scripts/website/
-test_card_pages.py holds the copy word for word equal to the hook's, whose replay has its own tests there."""
+"""autoform_cli.moved: the move ledger's resolution for the whole-project map (map_table, map_moved), and render's use
+of it (graph_pages.moved_addresses). scripts/graph/test_cards.py tests the replay itself."""
 
 from __future__ import annotations
 

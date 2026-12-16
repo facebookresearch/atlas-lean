@@ -12,7 +12,10 @@ The function $(u, v) \mapsto u (u/v)^{\alpha-1}$ is jointly convex and positivel
 
 ## Depends on
 
-- [Renyi divergence of discrete distributions](renyi-divergence.md)
+- [Rényi moment](../r-nyi-divergence/renyi-moment.md)
+- [Rényi divergence](../r-nyi-divergence/renyi-div.md)
+- [Rényi moment as a sum over the whole space](../../not-yet-classified/part-02/countable-renyi-divergence/renyi-moment-to-measure-eq-tsum.md)
+- [Rényi divergence as the logarithm of an atomic sum](../../not-yet-classified/part-02/countable-renyi-divergence/renyi-div-to-measure-eq-log-tsum.md)
 
 ## Sources
 
