@@ -72102,7 +72102,7 @@
 "Domains.Biology.Epidemiology.AdaptiveContactSAIS.alertRate": "78795b7400c99e29",
 "Domains.Biology.Epidemiology.AdaptiveContactSAIS.exists_pos_equilibrium_iff": "6b52575a1727619a",
 "Domains.Biology.Epidemiology.AdaptiveContactSAIS.infectedRate": "24cd34442ca7dce4",
-"Domains.Biology.Epidemiology.AdaptiveContactSAIS.meanField_threshold": "de3180150d592664",
+"Domains.Biology.Epidemiology.AdaptiveContactSAIS.meanField_threshold": "c01bcda678d06afc",
 "Domains.Biology.Epidemiology.AdaptiveContactSAIS.thresholdMap": "f5f0aafae9f269f5",
 "Domains.Biology.Epidemiology.AdaptiveContactSAIS.threshold_eq_inv_eigenvalue": "c87dc85bcf4ee561",
 "Domains.Biology.Epidemiology.AgeStandardizedIncidenceRate.directlyStandardizedRate_poisson": "56993b1bd22900dc",
