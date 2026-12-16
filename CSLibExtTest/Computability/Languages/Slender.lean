@@ -125,11 +125,6 @@ example : IsLetterBounded (letterBlockLanguage [false, true]) ∧
     ¬ IsSlender (letterBlockLanguage [false, true]) :=
   ⟨⟨[false, true], le_rfl⟩, not_isSlender_two_blocks (by decide)⟩
 
-/-- A one-letter word is in the star of its letter. -/
-private theorem singleton_mem_kstar (x : Bool) : [x] ∈ ({[x]} : Language Bool)∗ :=
-  Language.mem_kstar.mpr
-    ⟨[[x]], rfl, fun _ hw => Set.mem_singleton_iff.mpr (List.mem_singleton.mp hw)⟩
-
 /-- Every letter of a word of `letterBlockLanguage l` is in `l`. -/
 private theorem mem_of_mem_letterBlockLanguage {α : Type*} {l w : List α}
     (hw : w ∈ letterBlockLanguage l) {x : α} (hx : x ∈ w) : x ∈ l := by
@@ -154,7 +149,7 @@ example : IsDistinctLetterBounded ({[false, true, true]} : Language Bool) := by
   rintro w rfl
   change [false] ++ [true, true] ∈ ({[false]} : Language Bool)∗ * (({[true]} : Language Bool)∗ * 1)
   rw [mul_one]
-  refine Language.append_mem_mul (singleton_mem_kstar false)
+  refine Language.append_mem_mul (le_kstar (α := Language Bool) (a := {[false]}) rfl)
     (Language.mem_kstar.mpr ⟨[[true], [true]], rfl, ?_⟩)
   intro w hw
   exact Set.mem_singleton_iff.mpr (by simpa using hw)
@@ -165,9 +160,10 @@ example : IsLetterBounded ({[false, true, false]} : Language Bool) := by
   rintro w rfl
   change [false] ++ ([true] ++ ([false] ++ [])) ∈ ({[false]} : Language Bool)∗ *
     (({[true]} : Language Bool)∗ * (({[false]} : Language Bool)∗ * 1))
-  exact Language.append_mem_mul (singleton_mem_kstar false)
-    (Language.append_mem_mul (singleton_mem_kstar true)
-      (Language.append_mem_mul (singleton_mem_kstar false) Language.nil_mem_one))
+  exact Language.append_mem_mul (le_kstar (α := Language Bool) (a := {[false]}) rfl)
+    (Language.append_mem_mul (le_kstar (α := Language Bool) (a := {[true]}) rfl)
+      (Language.append_mem_mul (le_kstar (α := Language Bool) (a := {[false]}) rfl)
+        Language.nil_mem_one))
 
 -- ... but not with distinct letters: then the occurrences of each letter form one block.
 example : ¬ IsDistinctLetterBounded ({[false, true, false]} : Language Bool) := by
