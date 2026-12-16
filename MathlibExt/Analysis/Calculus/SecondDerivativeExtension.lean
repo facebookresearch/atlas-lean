@@ -13,6 +13,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import MathlibExt.Analysis.Calculus.OscillatingEndpoint
 
 /-!
 # Endpoint extension under a second-derivative bound
@@ -83,23 +84,6 @@ private theorem continuous_waveSlope : Continuous waveSlope := by
     exact (mul_le_of_le_one_right (abs_nonneg _) (abs_sin_le_one _)).trans_lt hy
   · exact continuousAt_id.mul (continuous_sin.continuousAt.comp (continuousAt_log hx))
 
-private theorem deriv_waveSlope {x : ℝ} (hx : 0 < x) :
-    HasDerivAt waveSlope (sin (log x) + cos (log x)) x := by
-  unfold waveSlope
-  convert (hasDerivAt_id x).fun_mul ((hasDerivAt_sin (log x)).comp x (hasDerivAt_log hx.ne'))
-    using 1 <;> simp [id_eq, mul_comm, hx.ne']
-
-private theorem phase_of_limit {L : ℝ} (h : Tendsto (fun x => sin (log x)) (𝓝[>] 0) (𝓝 L))
-    (v : ℝ) : sin v = L := by
-  have hphase : Tendsto (fun n : ℕ => v - n * (2 * π)) atTop atBot := by
-    simpa only [sub_eq_add_neg, Function.comp_apply] using tendsto_atBot_add_const_left _ v
-      (tendsto_neg_atTop_atBot.comp (tendsto_natCast_atTop_atTop.atTop_mul_const
-        (show 0 < 2 * π by positivity)))
-  have hlim : Tendsto (fun _ : ℕ => sin v) atTop (𝓝 L) := by
-    simpa only [Function.comp_def, log_exp, sin_sub_nat_mul_two_pi] using
-      h.comp (tendsto_exp_atBot_nhdsGT.comp hphase)
-  exact tendsto_nhds_unique tendsto_const_nhds hlim
-
 /-- **The second derivative can fail at the newly included endpoint.**
 There is a function differentiable on $[0,1)$ and twice differentiable on $(0,1)$ with bounded
 second derivative there. Its first derivative on $[0,1)$ has no right derivative at zero.
@@ -114,30 +98,20 @@ theorem exists_bounded_second_deriv_no_second_deriv_at_zero :
   let g (x : ℝ) := ∫ t in 0..x, waveSlope t
   have hD (x : ℝ) := (continuous_waveSlope.integral_hasStrictDerivAt 0 x).hasDerivAt
   have he : deriv g = waveSlope := funext fun x => (hD x).deriv
+  have hW {x : ℝ} (hx : 0 < x) : HasDerivAt waveSlope (sin (log x) + cos (log x)) x :=
+    hasDerivAt_mul_sin_log hx
   refine ⟨g, fun x _ => (hD x).differentiableAt.differentiableWithinAt, ?_, ?_, ?_⟩
   · rw [he]
-    exact fun x hx => (deriv_waveSlope hx.1).differentiableAt.differentiableWithinAt
+    exact fun x hx => (hW hx.1).differentiableAt.differentiableWithinAt
   · refine ⟨2, fun x hx => ?_⟩
-    rw [he, (deriv_waveSlope hx.1).deriv]
+    rw [he, (hW hx.1).deriv]
     apply NNReal.coe_le_coe.mp
     change |sin (log x) + cos (log x)| ≤ 2
     exact (abs_add_le _ _).trans (by linarith [abs_sin_le_one (log x), abs_cos_le_one (log x)])
   · intro hd
     have hwithin : EqOn (derivWithin g (Ico 0 1)) waveSlope (Ico 0 1) :=
       fun x hx => (hD x).hasDerivWithinAt.derivWithin (uniqueDiffOn_Ico 0 1 x hx)
-    have hw := hd.congr hwithin.symm (hwithin (by simp)).symm
-    have H := (hasDerivWithinAt_iff_tendsto_slope' (by simp : (0 : ℝ) ∉ Ioo 0 1)).mp
-      (hw.hasDerivWithinAt.mono Ioo_subset_Ico_self)
-    rw [nhdsWithin_Ioo_eq_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] at H
-    have hsin : Tendsto (fun x => sin (log x)) (𝓝[>] 0)
-        (𝓝 (derivWithin waveSlope (Ico 0 1) 0)) := by
-      apply H.congr'
-      filter_upwards [self_mem_nhdsWithin] with x (hx : 0 < x)
-      simp [slope_def_field, waveSlope, hx.ne']
-    have h0 := phase_of_limit hsin 0
-    have h1 := phase_of_limit hsin (π / 2)
-    rw [sin_zero] at h0
-    rw [sin_pi_div_two] at h1
-    linarith
+    exact not_differentiableWithinAt_extension_mul_sin_log
+      (fun _ hx => hwithin (Ioo_subset_Ico_self hx)) hd
 
 end Real
