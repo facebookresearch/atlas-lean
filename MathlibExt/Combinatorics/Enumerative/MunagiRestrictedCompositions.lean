@@ -458,9 +458,9 @@ private theorem sum_fwd_gen (k n : ℕ) (bl : List ℕ) :
   omega
 
 private theorem sum_bwd_gen (k n : ℕ) (bl : List ℕ) :
-    0 < k → bl ≠ [] → (expandB k bl).sum = bl.sum → bl.sum = n →
+    bl ≠ [] → (expandB k bl).sum = bl.sum → bl.sum = n →
       (bwd k bl).sum = n - k + 1 := by
-  intro hk hne hsumB hsum
+  intro hne hsumB hsum
   obtain ⟨b, bs, rfl⟩ := List.exists_cons_of_ne_nil hne
   rw [bwd_cons, parseBefore_cons, sum_parseAux]
   have hB : (expandB k (b :: bs)).sum = n := hsumB.trans hsum
@@ -563,7 +563,7 @@ theorem munagi_restricted_compositions
               have hsumB :=
                 sum_expandB k c.val.blocks (fun x hx => c.2 x hx)
               have h :=
-                sum_bwd_gen k (n + k - 1) c.val.blocks (by omega) hne hsumB
+                sum_bwd_gen k (n + k - 1) c.val.blocks hne hsumB
                   c.val.blocks_sum
               omega⟩,
             fun p hp =>
