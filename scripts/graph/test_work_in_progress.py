@@ -439,7 +439,7 @@ class Incremental(unittest.TestCase):
 
     def test_a_full_pass_resumes_across_runs_and_rows_are_read_again_oldest_first(self):
         github = FakeGitHub([pr(n, created=ago(hours=20 - n)) for n in range(1, 6)])  # before tasks.json's commit
-        with mock.patch.object(work_in_progress, "PAGE", 2), mock.patch.object(work_in_progress, "FULL_PAGES", 1):
+        with mock.patch.object(work_in_progress, "HEAVY", 2), mock.patch.object(work_in_progress, "FULL_PAGES", 1):
             first = run(github)  # no previous list: a full pass starts
             self.assertEqual((sorted(rows(first)), first["cursor"]), ([1, 2], "2"))
             second = run(github, previous=first, now=NOW + timedelta(minutes=15))
@@ -450,10 +450,32 @@ class Incremental(unittest.TestCase):
         self.assertEqual(rows(second)[1]["verified_at"], work_in_progress.stamp(NOW + timedelta(minutes=15)))
         self.assertEqual(rows(third)[2]["verified_at"], work_in_progress.stamp(NOW + timedelta(minutes=30)))
         # A full pass on request starts again, keeping the rows it has not reached yet.
-        with mock.patch.object(work_in_progress, "PAGE", 2), mock.patch.object(work_in_progress, "FULL_PAGES", 1):
+        with mock.patch.object(work_in_progress, "HEAVY", 2), mock.patch.object(work_in_progress, "FULL_PAGES", 1):
             again = run(github, previous=third, now=NOW + timedelta(minutes=45), full=True)
         self.assertEqual((sorted(rows(again)), again["cursor"]), ([1, 2, 3, 4, 5], "2"))
         self.assertEqual(rows(again)[1]["since"], rows(first)[1]["since"])
+
+    def test_queries_reading_bodies_comments_and_checks_ask_for_ten_pull_requests_at_most(self):
+        github = FakeGitHub([pr(n, created=ago(hours=30 - n)) for n in range(1, 26)])
+        first = run(github)  # a full pass
+        later = work_in_progress.stamp(NOW + timedelta(minutes=5))
+        again = FakeGitHub([pr(n, created=ago(hours=30 - n), updated=later) for n in range(1, 26)])
+        run(again, previous=first, now=NOW + timedelta(minutes=15))  # all 25 read again by number
+        heavy = [(q, v) for q, v in github.queries + again.queries if "comments(last: 20)" in q]
+        sizes = [v["first"] if "pullRequests(" in q else len(re.findall(r"p\d+: pullRequest\(", q)) for q, v in heavy]
+        self.assertEqual(sizes, [10, 10, 10, 10, 10, 5])
+        self.assertEqual(again.details_read(), list(range(1, 26)))
+
+    def test_a_merged_pull_request_keeps_only_the_claims_the_job_list_still_has(self):
+        merged = pr(4, state="MERGED", merged=ago(hours=1), updated=ago(hours=1), body=f"Tasks: {T1} {T2}")
+        first = run(FakeGitHub([pr(1), merged]))
+        self.assertEqual(first["merged"][0]["claims"]["tasks"], [T1, T2])
+        # A later job list without T2 (done by another pull request, say): the row drops it, and the list holds.
+        smaller = tasks_json()
+        smaller["tasks"] = [task for task in smaller["tasks"] if task["id"] != T2]
+        built = work_in_progress.index(FakeGitHub([pr(1), merged]), smaller, first, None, None, OWNERS,
+                                       NOW + timedelta(minutes=15))
+        self.assertEqual(work_in_progress.check(built, smaller)["merged"][0]["claims"]["tasks"], [T1])
 
     def test_no_previous_list_means_a_full_rebuild(self):
         github = FakeGitHub([pr(1)])
