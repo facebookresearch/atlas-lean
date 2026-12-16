@@ -1,6 +1,6 @@
 # Weighted Gauss norms of univariate polynomials
 
-A polynomial has only finitely many nonzero coefficients. Weighting its coefficient in degree $i$ by $c^i$ turns the usual coefficient maximum into a family indexed by $c$. With a non-Archimedean absolute value on the coefficients and $c>0$, the maximum is multiplicative. The pages below distinguish that conclusion from the inequalities that hold for weaker coefficient functions.
+A polynomial has only finitely many nonzero coefficients. Weighting its coefficient in degree $i$ by $c^i$ turns the usual coefficient maximum into a family indexed by $c$. At positive weight, the zero test determines when this maximum vanishes.
 
 ## Reading the coefficients
 
