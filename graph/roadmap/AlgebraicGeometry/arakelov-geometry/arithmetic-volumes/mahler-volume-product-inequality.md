@@ -1,6 +1,6 @@
 # Mahler's volume-product inequality
 
-Let $K$ be a [convex](../../Geometry/convex-geometry/convex-set.md) centrally symmetric bounded and absorbing set in
+Let $K$ be a [convex](../../../Geometry/convex-geometry/convex-set.md) centrally symmetric bounded and absorbing set in
 $\mathbb{R}^n$. Its polar body is
 
 $$
@@ -17,7 +17,7 @@ $$
 
 ## Depends on
 
-- [Convex set](../../Geometry/convex-geometry/convex-set.md)
+- [Convex set](../../../Geometry/convex-geometry/convex-set.md)
 
 ## Proof depends on
 

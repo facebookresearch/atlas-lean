@@ -51,11 +51,11 @@ This node has no prerequisites.
   than $2^m \operatorname{covol}(M)$; the lower bound for the number of points of $M$ in the open
   unit ball is a further step
 
-- [Counting form of Minkowski's first theorem](minkowski-counting-theorem.md)
-- [Minkowski's second theorem on successive minima](minkowski-second-theorem.md)
-- [Mahler's volume-product inequality](mahler-volume-product-inequality.md)
-- [Gillet–Soulé estimate for a body and its polar](gillet-soule-dual-lattice-point-estimate.md)
-- [Gillet–Soulé estimate under dilation](gillet-soule-dilation-estimate.md)
+- [Counting form of Minkowski's first theorem](arithmetic-volumes/minkowski-counting-theorem.md)
+- [Minkowski's second theorem on successive minima](arithmetic-volumes/minkowski-second-theorem.md)
+- [Mahler's volume-product inequality](arithmetic-volumes/mahler-volume-product-inequality.md)
+- [Gillet–Soulé estimate for a body and its polar](arithmetic-volumes/gillet-soule-dual-lattice-point-estimate.md)
+- [Gillet–Soulé estimate under dilation](arithmetic-volumes/gillet-soule-dilation-estimate.md)
 
 ## Sources
 

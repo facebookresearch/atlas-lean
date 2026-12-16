@@ -1,6 +1,6 @@
 # Gillet–Soulé estimate for a body and its polar
 
-Let $K$ be a [convex](../../Geometry/convex-geometry/convex-set.md) centrally symmetric bounded and absorbing set in
+Let $K$ be a [convex](../../../Geometry/convex-geometry/convex-set.md) centrally symmetric bounded and absorbing set in
 $\mathbb{R}^n$, with polar body
 
 $$
@@ -20,7 +20,7 @@ $$
 
 ## Depends on
 
-- [Convex set](../../Geometry/convex-geometry/convex-set.md)
+- [Convex set](../../../Geometry/convex-geometry/convex-set.md)
 
 ## Proof depends on
 
