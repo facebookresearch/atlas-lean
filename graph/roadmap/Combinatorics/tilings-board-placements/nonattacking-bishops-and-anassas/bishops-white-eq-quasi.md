@@ -13,4 +13,4 @@ $$
 
 ## Sources
 
-- Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*, Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 10.
+- Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*, Journal of Integer Sequences 28 (2025), Article 25.8.6, [Theorem 10, (13), p. 10](https://cs.uwaterloo.ca/journals/JIS/VOL28/Santos/santos3.pdf#page=10).

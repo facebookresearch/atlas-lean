@@ -14,7 +14,7 @@ It defines a holomorphic function on $U$ satisfying $g(z)^2=f(z)$ there. The log
 
 - [Is Plane Domain](../../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md): the underlying open connected subset of the complex plane.
 - [Simply connected space](../../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md): every closed path in the domain is null-homotopic.
-- [Meromorphic functions in the unit disc](../../../geometric-function-theory/collingwood-s-problem-on-asymptotic-values/is-meromorphic-in-disc.md): meromorphicity is local on discs, with isolated poles.
+- [Meromorphic function on a region](../../isolated-singularities/meromorphic-function-on-a-region.md)
 - [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md): the order at a zero counts its multiplicity.
 - [Multiplicity of a pole](../../../entire-functions/tur-n-s-three-value-problem/pole-mult.md): the order of a pole is its multiplicity as a pole.
 - [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): the paths have prescribed initial and terminal points.
@@ -23,7 +23,8 @@ It defines a holomorphic function on $U$ satisfying $g(z)^2=f(z)$ there. The log
 
 ## Proof depends on
 
-- [Exponential sheaf sequence and the first Chern class](../../../../../AlgebraicGeometry/hodge-theory/algebraic-cycles-and-lefschetz/exponential-sheaf-sequence-and-first-chern-class.md): the scalar exponential has kernel $2\pi i\mathbb Z$, so changes of the half-integral by these periods leave $g$ unchanged; this does not require a logarithm of $f$ on all of $U$.
+- [Exterior winding characterizes simply connected plane domains](../../../geometric-function-theory/riemann-mapping-theorem/exterior-winding-characterizes-simply-connected-plane-domains.md): vanishing of winding outside the simply connected domain.
+- [Fibres of the complex exponential](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/fibres-of-the-complex-exponential.md): the kernel of the complex exponential is $2\pi i\mathbb Z$.
 - [Winding numbers vanish near infinity](../../winding-numbers-of-closed-piecewise-c1-paths/eventually-winding-number-eq-zero.md): the nonzero winding region of a comparison loop is bounded; simple connectivity of $D$ makes the winding zero off $D$.
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): on a small closed disc in the complement the logarithmic derivative has a convergent power series.
 - [Fundamental theorem of contour integration](../../contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): a local primitive computes the integral over the final straight segment.

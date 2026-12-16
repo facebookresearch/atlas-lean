@@ -164,6 +164,17 @@ theorem ih_harris_of_finite_dependsOn {p : ℝ≥0} (hp : p ≤ 1)
   exact harris_inequality hp (ih_section_isIncreasing hAinc F)
     (ih_section_isIncreasing hBinc F)
 
+/-- Continuity from above of a finite measure, real-valued form: `μ.real (A n)` tends to
+`μ.real (⋂ n, A n)` for a decreasing sequence of measurable sets. -/
+theorem ih_tendsto_measureReal_iInter {Ω : Type*} [MeasurableSpace Ω]
+    (mu : Measure Ω) [IsFiniteMeasure mu]
+    (A : ℕ → Set Ω) (hanti : Antitone A)
+    (hmeas : ∀ n, MeasurableSet (A n)) :
+    Tendsto (fun n => mu.real (A n)) atTop (nhds (mu.real (⋂ n, A n))) := by
+  have h := tendsto_measure_iInter_atTop (μ := mu)
+    (fun n => (hmeas n).nullMeasurableSet) hanti ⟨0, measure_ne_top _ _⟩
+  exact (ENNReal.tendsto_toReal (measure_ne_top mu _)).comp h
+
 omit [Countable E] [DecidableEq E] in
 /-- Positive correlation passes to limits of decreasing sequences of measurable events: if
 `μ(A n) μ(B n) ≤ μ(A n ∩ B n)` for all `n`, the same holds for `⋂ n, A n` and `⋂ n, B n`. -/
@@ -175,36 +186,15 @@ theorem ih_harris_iInter_of_antitone
     (hstage : ∀ n, mu.real (A n) * mu.real (B n) ≤ mu.real (A n ∩ B n)) :
     mu.real (⋂ n, A n) * mu.real (⋂ n, B n) ≤
       mu.real ((⋂ n, A n) ∩ (⋂ n, B n)) := by
-  have hAt : Tendsto (fun n => mu.real (A n)) atTop (nhds (mu.real (⋂ n, A n))) := by
-    have h := tendsto_measure_iInter_atTop (μ := mu)
-      (fun n => (hAmeas n).nullMeasurableSet) hAanti ⟨0, measure_ne_top _ _⟩
-    exact (ENNReal.tendsto_toReal (measure_ne_top mu _)).comp h
-  have hBt : Tendsto (fun n => mu.real (B n)) atTop (nhds (mu.real (⋂ n, B n))) := by
-    have h := tendsto_measure_iInter_atTop (μ := mu)
-      (fun n => (hBmeas n).nullMeasurableSet) hBanti ⟨0, measure_ne_top _ _⟩
-    exact (ENNReal.tendsto_toReal (measure_ne_top mu _)).comp h
+  have hAt := ih_tendsto_measureReal_iInter mu A hAanti hAmeas
+  have hBt := ih_tendsto_measureReal_iInter mu B hBanti hBmeas
   have hIanti : Antitone (fun n => A n ∩ B n) := fun n m hnm =>
     inter_subset_inter (hAanti hnm) (hBanti hnm)
-  have hIt : Tendsto (fun n => mu.real (A n ∩ B n)) atTop
-      (nhds (mu.real (⋂ n, A n ∩ B n))) := by
-    have h := tendsto_measure_iInter_atTop (μ := mu)
-      (fun n => ((hAmeas n).inter (hBmeas n)).nullMeasurableSet)
-      hIanti ⟨0, measure_ne_top _ _⟩
-    exact (ENNReal.tendsto_toReal (measure_ne_top mu _)).comp h
+  have hIt := ih_tendsto_measureReal_iInter mu (fun n => A n ∩ B n) hIanti
+    (fun n => (hAmeas n).inter (hBmeas n))
   have hlim := le_of_tendsto_of_tendsto (hAt.mul hBt) hIt
     (Filter.Eventually.of_forall hstage)
   rw [iInter_inter_distrib] at hlim
   exact hlim
-
-/-- Continuity from above of a finite measure, real-valued form: `μ.real (A n)` tends to
-`μ.real (⋂ n, A n)` for a decreasing sequence of measurable sets. -/
-theorem ih_tendsto_measureReal_iInter {Ω : Type*} [MeasurableSpace Ω]
-    (mu : Measure Ω) [IsFiniteMeasure mu]
-    (A : ℕ → Set Ω) (hanti : Antitone A)
-    (hmeas : ∀ n, MeasurableSet (A n)) :
-    Tendsto (fun n => mu.real (A n)) atTop (nhds (mu.real (⋂ n, A n))) := by
-  have h := tendsto_measure_iInter_atTop (μ := mu)
-    (fun n => (hmeas n).nullMeasurableSet) hanti ⟨0, measure_ne_top _ _⟩
-  exact (ENNReal.tendsto_toReal (measure_ne_top mu _)).comp h
 
 end StatMech
