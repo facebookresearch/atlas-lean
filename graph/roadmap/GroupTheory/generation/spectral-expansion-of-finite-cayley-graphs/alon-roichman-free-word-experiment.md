@@ -1,6 +1,6 @@
 # Alon–Roichman free-word experiment
 
-Let $G$ be a finite [group](../../group-basics/group.md) of order $n\ge 2$, and let $k,m$ be positive integers. The free monoid on the alphabet
+Let $G$ be a finite [group](../../group-basics/group.md) of order $n\ge 2$, and let $k,m$ be positive integers with $k\le n$. The free monoid on the alphabet
 $\{a_1,a_1^{-1},\ldots,a_k,a_k^{-1}\}$ consists of words in these formal symbols, including the empty word. Choose a random word $U$ of length $2m$ [uniformly](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md) from this alphabet, and reduce it in the [free group](../../free-groups/free-group.md) $F_k$ to a [reduced word](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md) $W$. Write $\ell(W)$ for its reduced length, with $\ell(W)=0$ for the empty word.
 
 The group-assignment step assigns a random element $x_i\in G$ to each generator $a_i$; the formal inverse $a_i^{-1}$ is evaluated as $x_i^{-1}$. The evaluated word is denoted $W(x_1,\ldots,x_k)$, with the empty word evaluated as the identity $1_G$.
@@ -31,7 +31,7 @@ None.
 
 ## Expansion
 
-- Define the probability law of the group-assignment step, including its distinctness convention (used without definition in Alon and Roichman, 1994, Section 2.1, proof of Lemma 1, step c).
+- Define the probability law of the group-assignment step: $(x_1,\ldots,x_k)$ is [uniformly distributed](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md) on the $k$-tuples of pairwise distinct elements of $G$, independently of the word $U$ (used without definition in Alon and Roichman, 1994, Section 2.1, proof of Lemma 1, step c).
 
 ## Sources
 
