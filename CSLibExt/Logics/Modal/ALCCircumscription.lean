@@ -168,6 +168,12 @@ structure Semantics {ConceptName : Type u} {Role : Type v} {Individual : Type w}
   conceptCircumscribed_iff : conceptCircumscribed ↔
     ∀ r : Role, Sum.inr r ∉ K.pattern.minimized ∪ K.pattern.fixed
 
+-- These fields move unchanged from `main`; the structure docstrings describe them.
+attribute [nolint docBlame] Pattern.minimized Pattern.fixed Pattern.varying Pattern.priority
+  KnowledgeBase.pattern KnowledgeBase.tbox KnowledgeBase.abox
+  Semantics.preferred Semantics.model Semantics.satisfiable Semantics.instanceOf
+  Semantics.roleFixing Semantics.roleMinimizing Semantics.conceptCircumscribed
+
 /-- **Circumscribed description logic knowledge bases.** Construct the preference, preferred-model
 semantics, concept satisfiability, instance reasoning, and the role-fixing, role-minimizing and
 concept-circumscribed refinements for every ALC knowledge base with a circumscription pattern.
