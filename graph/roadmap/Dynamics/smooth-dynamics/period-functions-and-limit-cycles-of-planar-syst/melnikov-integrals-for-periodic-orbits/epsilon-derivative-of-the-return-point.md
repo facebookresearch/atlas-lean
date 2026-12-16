@@ -28,7 +28,7 @@ $$
 
 ## Expansion
 
-- Prove that for every fixed time $t$ at which the perturbed flow is defined, $\partial_\varepsilon\Phi(t,x,\varepsilon)|_{\varepsilon=0}$ is the value at time $t$ of the solution $y$ of $\dot y(s)=A(s)y(s)+g(x(s),0)$ with $y(0)=0$, where $A(s)$ is the [Jacobian matrix](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md) of $f$ at $x(s)$ (used without proof in Teschl, Section 12.4, (12.54)).
+- Prove that for every fixed time $t$ at which the perturbed flow is defined, $\partial_\varepsilon\Phi(t,x,\varepsilon)|_{\varepsilon=0}$ is the value at time $t$ of the solution $y$ of $\dot y(s)=A(s)y(s)+g(x(s),0)$ with $y(0)=0$, where $A(s)$ is the [Jacobian matrix](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md) of $f$ at $x(s)$ (used without proof in Teschl, 2012, Section 12.4, (12.54), p. 326).
 
 ## Sources
 
