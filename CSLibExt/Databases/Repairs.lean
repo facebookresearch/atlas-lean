@@ -69,7 +69,8 @@ of it have the same key, and for $f \in db$ let the block of $f$ be the nonempty
 $\{g \in db : \kappa(g) = \kappa(f)\}$. A set $r$ of facts is a repair of $db$, a maximal (under
 inclusion) consistent subset of $db$, if and only if $r \subseteq db$ and $r$ contains exactly one
 fact of the block of every $f \in db$. Under one primary key per relation, $\kappa(f)$ is the
-relation name of $f$ together with its values at the key positions.
+relation name of $f$ together with its values at the key positions of that relation, and the
+blocks are the maximal sets of facts of $db$ of one relation that agree on its key.
 
 Source: [P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering
 for conjunctive queries* (arXiv:1501.07864v1, Section 3, p. 3, for blocks, consistency and
@@ -105,13 +106,20 @@ theorem isRepair_iff (db r : Set F) :
     exact hg
 
 /-- **Consistent answers to single-atom queries.** Let $F$ be a set of facts, let
-$\kappa : F \to K$ be an arbitrary key map, and let $db \subseteq F$, with consistency, repairs and
-the block $\{g \in db : \kappa(g) = \kappa(f)\}$ of $f \in db$ as above. For every property $P$ of
-facts, every repair of $db$ contains a fact with property $P$ if and only if there is an $f \in db$
-whose block consists only of facts with property $P$. For a schema with one primary key per relation,
-with $\kappa(f)$ the relation name of $f$ together with its values at the key positions, $P$ may be
-the property of being an instance of an atom $R(\vec s, \vec t)$ with the key positions filled by
-$\vec s$.
+$\kappa : F \to K$ be an arbitrary key map, and let $db \subseteq F$. Call a set of facts
+consistent if no two distinct facts of it have the same key, let a repair of $db$ be a maximal
+(under inclusion) consistent subset of $db$, and for $f \in db$ let the block of $f$ be the
+nonempty set $\{g \in db : \kappa(g) = \kappa(f)\}$. For every property $P$ of facts, every
+repair of $db$ contains a fact with property $P$ if and only if there is an $f \in db$ whose block
+consists only of facts with property $P$.
+
+In particular, take a schema with one primary key per relation, and let $\kappa(f)$ be the
+relation name of $f$ together with its values at the key positions of that relation. Let $q$ be a
+Boolean query consisting of one atom $R(\vec s, \vec t)$, where $\vec s$ fills the key positions
+and the terms are variables or constants. A fact is an instance of the atom if some substitution
+of its variables maps the atom to the fact, and $q$ holds in a set of facts if the set contains an
+instance of the atom. Taking for $P$ the property of being an instance of the atom, $q$ holds in
+every repair of $db$ if and only if some block of $db$ consists only of instances of the atom.
 
 Source: derived here, with blocks, consistency and repairs as in [P. Koutris and J. Wijsen,
 *A trichotomy in the data complexity of certain query answering for conjunctive queries*

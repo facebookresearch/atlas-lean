@@ -1,16 +1,19 @@
 # Repairs are block selections
 
-Let $F$ be a set of facts, let $\kappa : F \to K$ be an arbitrary map giving each fact its key, and let $db \subseteq F$ be
-an instance. Call a set of facts consistent if no two distinct facts in it have the same key. For a fact $f \in db$, the
-block of $f$ in $db$ is the nonempty set $\{g \in db : \kappa(g) = \kappa(f)\}$. A set $r$ of facts is a maximal (under
-inclusion) consistent subset of $db$ (a [repair](repairs-and-consistent-query-answering-under-primary-keys.md)) if and
-only if $r \subseteq db$ and $r$ contains exactly one fact of the block of every $f \in db$.
+Let $db$ be a finite instance over a schema with one primary key per relation, and call a set of facts consistent if no two distinct facts
+in it agree on the relation name and the key. A block of $db$ is a maximal set of facts of $db$ of one relation that agree on its key. A subinstance $r \subseteq db$ is a maximal (under inclusion) consistent subset of $db$ if and only if
+$r$ contains exactly one fact of every block of $db$.
 
-For a schema with one primary key per relation, the key $\kappa(f)$ of a fact is its relation name together with its
-values at the key positions of that relation, and the blocks are the maximal sets of facts of $db$ of one relation that
-agree on its key.
+## Proof
+
+Facts in different blocks never conflict, and two facts in the same block always do. A consistent subset therefore contains at most one fact
+per block; if it misses a block, adding any fact of that block keeps it consistent, so it is not maximal. Conversely, a subset with exactly one fact
+per block is consistent, and adding any other fact of $db$ puts two facts in one block.
+
+## Depends on
+
+- [Repairs and consistent query answering under primary keys](repairs-and-consistent-query-answering-under-primary-keys.md)
 
 ## Sources
 
-- P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering for conjunctive queries*, arXiv:1501.07864v1, Section 3, p. 3 (relation-and-key classes, consistency and inclusion-maximal repairs), and Section 1, p. 1 (a repair described as a choice of one fact from each block). <https://arxiv.org/pdf/1501.07864v1>
-- The equivalence is derived here; proved in the linked Lean declaration.
+- P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering for conjunctive queries*, arXiv:1501.07864v1, Section 3 (a block is a maximal set of key-equal facts; a repair is a maximal consistent subset). <https://arxiv.org/pdf/1501.07864v1>
