@@ -65,10 +65,6 @@ inductive Reachable : UnionFind → Prop
 def RankBounded (uf : UnionFind) : Prop :=
   ∀ r, r < uf.size → uf.parent r = r → 2 ^ uf.rank r ≤ classSize uf r
 
-theorem classSize_le_size (uf : UnionFind) (r : ℕ) : classSize uf r ≤ uf.size := by
-  unfold classSize
-  exact (Finset.card_filter_le _ _).trans (by simp)
-
 private theorem rootD_of_not_lt {uf : UnionFind} {i : ℕ} (h : ¬ i < uf.size) :
     uf.rootD i = i := by
   simp [UnionFind.rootD, h]
@@ -246,7 +242,9 @@ theorem rank_le_log {uf : UnionFind} (h : Reachable uf) (i : ℕ) :
   · have hr : uf.rootD i < uf.size := UnionFind.rootD_lt.2 hi
     have hroot : uf.parent (uf.rootD i) = uf.rootD i :=
       UnionFind.rootD_eq_self.1 UnionFind.rootD_rootD
-    have hpow := (two_pow_rank_le_classSize h hr hroot).trans (classSize_le_size uf _)
+    have hpow : 2 ^ uf.rank (uf.rootD i) ≤ uf.size :=
+      (two_pow_rank_le_classSize h hr hroot).trans
+        ((Finset.card_filter_le _ _).trans (by simp [Finset.card_range]))
     exact UnionFind.le_rank_root.trans (Nat.le_log_of_pow_le Nat.one_lt_two hpow)
   · rw [rank_of_not_lt hi]
     exact Nat.zero_le _
