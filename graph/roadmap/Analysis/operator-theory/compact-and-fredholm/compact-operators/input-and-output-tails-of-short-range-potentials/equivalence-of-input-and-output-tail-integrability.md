@@ -1,6 +1,6 @@
 # Equivalence of input and output tail integrability
 
-Let $H_0=-\Delta$ in complex $L^2(\mathbb R^n)$, with domain $H^2(\mathbb R^n)$, and $R_0(z)=(H_0-zI)^{-1}$. Let $V$ be a real potential multiplier with $D(H_0)\subseteq D(V)$ and $\|Vu\|_2\le a\|H_0u\|_2+b\|u\|_2$ on $D(H_0)$ for some $0\le a<1$, $b\ge0$. With $\chi_r=\mathbf1_{\{|x|\ge r\}}$, the two radius integrals of $\|VR_0(z)\chi_r\|$ and $\|\chi_r VR_0(z)\|$ are finite under exactly the same condition. If either is finite for one $z_0\in\rho(H_0)$, then both are finite at every $z\in\rho(H_0)$. The assertion compares integrability in $r$, not the numerical values of the two norms at each radius.
+Let $H_0=-\Delta$ in complex $L^2(\mathbb R^n)$, with domain $H^2(\mathbb R^n)$, and $R_0(z)=(H_0-zI)^{-1}$. Let $V$ be a real potential multiplier with $D(H_0)\subseteq D(V)$ and $\|Vu\|_2\le a\|H_0u\|_2+b\|u\|_2$ on $D(H_0)$ for some $0\le a<1$, $b\ge0$. With $\chi_r=\mathbf1_{\{|x|\ge r\}}$, for every $z\in\rho(H_0)$ the first norm $\|VR_0(z)\chi_r\|$ is integrable in $r\in[0,\infty)$ if and only if the second norm $\|\chi_r VR_0(z)\|$ is integrable there. If either is finite for one $z_0\in\rho(H_0)$, then both are finite at every $z\in\rho(H_0)$. The assertion compares integrability in $r$, not the numerical values of the two norms at each radius.
 
 ## Depends on
 
