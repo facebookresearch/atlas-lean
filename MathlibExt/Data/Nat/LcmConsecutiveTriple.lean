@@ -14,19 +14,25 @@ import Mathlib.Tactic.Ring.RingNF
 /-!
 # The least common multiple of three consecutive integers
 
-For `n ≥ 2`, `lcm (n - 1, n, n + 1) ≥ (n - 1) n (n + 1) / 2`: consecutive integers are coprime,
-and `n - 1` and `n + 1` share at most the factor `2`, so the least common multiple loses at most a
-factor of `2` from the product (it equals the product for even `n` and half of it for odd `n`).
+The lower bound holds for every natural `n`, with natural-number subtraction and division.
+For `n ≥ 2`, consecutive integers are coprime, and `n - 1` and `n + 1` share at most the factor
+`2`, so the least common multiple loses at most a factor of `2` from the product (it equals the
+product for even `n` and half of it for odd `n`). For `n = 0` or `n = 1`, `n - 1` is zero under
+natural-number subtraction, and both sides of the bound are zero.
 -/
 
 @[expose] public section
 
 namespace Nat
 
-/-- For `n ≥ 2`, `(n - 1) n (n + 1) / 2 ≤ lcm (n - 1) (lcm n (n + 1))`. -/
-theorem sub_one_mul_mul_add_one_div_two_le_lcm (n : ℕ) (hn : 2 ≤ n) :
+/-- For every natural `n`, `(n - 1) * n * (n + 1) / 2 ≤ lcm (n - 1) (lcm n (n + 1))`,
+with natural-number subtraction and division. -/
+theorem sub_one_mul_mul_add_one_div_two_le_lcm (n : ℕ) :
     (n - 1) * n * (n + 1) / 2 ≤
       Nat.lcm (n - 1) (Nat.lcm n (n + 1)) := by
+  by_cases hn : n = 0
+  · subst n
+    simp
   let a := n - 1
   let b := n
   let c := n + 1
