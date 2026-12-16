@@ -72,12 +72,6 @@ def gradedD (p i j : ℤ) : F.GradedPiece p i →ₗ[R] F.GradedPiece p j :=
   (F.previous p i).mapQ (F.previous p j) (F.levelD p i j)
     (fun _ hx => F.d_mem (p - 1) i j hx)
 
-/-- Computing the graded differential only requires differentiating a representative. -/
-theorem gradedD_mk (p i j : ℤ) (x : F.level p i) :
-    F.gradedD p i j ((F.previous p i).mkQ x) =
-      (F.previous p j).mkQ (F.levelD p i j x) :=
-  Submodule.mapQ_apply _ _ _ _
-
 private theorem ambient_d_d (i j k : ℤ) (x : C.X i) :
     (C.d j k).hom ((C.d i j).hom x) = 0 :=
   congrArg (fun f : C.X i ⟶ C.X k => f.hom x) (C.d_comp_d i j k)
@@ -119,7 +113,10 @@ belongs to the preceding filtration level. -/
 theorem gradedD_mk_eq_zero_iff (p i j : ℤ) (x : F.level p i) :
     F.gradedD p i j ((F.previous p i).mkQ x) = 0 ↔
       (C.d i j).hom x.val ∈ F.level (p - 1) j := by
-  rw [F.gradedD_mk]
+  have hmk : F.gradedD p i j ((F.previous p i).mkQ x) =
+      (F.previous p j).mkQ (F.levelD p i j x) :=
+    Submodule.mapQ_apply _ _ _ _
+  rw [hmk]
   exact Submodule.Quotient.mk_eq_zero _
 
 /-- Equality with a graded boundary means equality with a differential modulo the
@@ -127,7 +124,10 @@ preceding filtration level. -/
 theorem gradedD_mk_eq_iff (p i j : ℤ) (y : F.level p i) (x : F.level p j) :
     F.gradedD p i j ((F.previous p i).mkQ y) = (F.previous p j).mkQ x ↔
       x.val - (C.d i j).hom y.val ∈ F.level (p - 1) j := by
-  rw [F.gradedD_mk]
+  have hmk : F.gradedD p i j ((F.previous p i).mkQ y) =
+      (F.previous p j).mkQ (F.levelD p i j y) :=
+    Submodule.mapQ_apply _ _ _ _
+  rw [hmk]
   calc
     _ ↔ (F.previous p j).mkQ (x - F.levelD p i j y) = 0 := by
       rw [map_sub, sub_eq_zero]

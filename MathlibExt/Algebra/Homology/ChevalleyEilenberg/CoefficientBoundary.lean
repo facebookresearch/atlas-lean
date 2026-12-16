@@ -190,17 +190,6 @@ theorem coefficientDiagonalAction_comp_insertion (x y : L) :
 L-module whose Lie action is compatible with its R-module structure.
 Put E=ExteriorAlgebra_R(L), P=E⊗_R M,
 T_x=ad_x⊗id+id⊗[x,−], and c_x(a⊗m)=ι(x)a⊗m.
-For p∈P, T_x(c_y p)=c_{[x,y]}p+c_y(T_x p). -/
-theorem coefficientDiagonalAction_insertion (x y : L) (p : P) :
-    coefficientDiagonalAction R L M x (coefficientInsertion R L M y p) =
-      coefficientInsertion R L M ⁅x, y⁆ p +
-        coefficientInsertion R L M y (coefficientDiagonalAction R L M x p) :=
-  LinearMap.congr_fun (coefficientDiagonalAction_comp_insertion R L M x y) p
-
-/-- Let R be commutative, L an R-Lie algebra and M a left
-L-module whose Lie action is compatible with its R-module structure.
-Put E=ExteriorAlgebra_R(L), P=E⊗_R M,
-T_x=ad_x⊗id+id⊗[x,−], and c_x(a⊗m)=ι(x)a⊗m.
 For the same generator x, T_x c_x=c_x T_x because [x,x]=0. -/
 theorem coefficientDiagonalAction_comp_insertion_self (x : L) :
     (coefficientDiagonalAction R L M x).comp (coefficientInsertion R L M x) =
@@ -367,10 +356,14 @@ private theorem coefficientBoundary_diagonalAction_tmul (x : L) (a : E) :
           (coefficientDiagonalAction R L M x (coefficientInsertion R L M y p)) =
         coefficientDiagonalAction R L M x
           (coefficientBoundary R L M (coefficientInsertion R L M y p))
-      rw [coefficientDiagonalAction_insertion, map_add, coefficientBoundary_insertion,
+      have hdiag (q : P) :
+          coefficientDiagonalAction R L M x (coefficientInsertion R L M y q) =
+            coefficientInsertion R L M ⁅x, y⁆ q +
+              coefficientInsertion R L M y (coefficientDiagonalAction R L M x q) :=
+        LinearMap.congr_fun (coefficientDiagonalAction_comp_insertion R L M x y) q
+      rw [hdiag, map_add, coefficientBoundary_insertion,
         coefficientBoundary_insertion, coefficientBoundary_insertion, hax,
-        map_sub, map_neg, coefficientDiagonalAction_insertion,
-        coefficientDiagonalAction_commutator_apply]
+        map_sub, map_neg, hdiag, coefficientDiagonalAction_commutator_apply]
       abel
 
 /-- Let R be commutative, L an R-Lie algebra and M a left

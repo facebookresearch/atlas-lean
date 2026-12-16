@@ -27,7 +27,7 @@ applying the extended chart of `B` at `π z` to the base point. So, read in thes
 the projection is the first projection `(u, v) ↦ u` of `EB × F` (`Bundle.writtenInExtChartAt_proj`).
 
 * Differentiating this identity, the tangent map of the projection at any point is
-  `ContinuousLinearMap.fst 𝕜 EB F` (`Bundle.mfderiv_proj`), and it is onto
+  `ContinuousLinearMap.fst 𝕜 EB F` (`Bundle.hasMFDerivAt_proj`), and it is onto
   (`Bundle.surjective_mfderiv_proj`).
 * For a `C^n` vector bundle over a `C^n` manifold, the same identity, for the charts at `z` and
   at `π z` (which belong to the maximal atlases), exhibits the projection at `z` as a `C^n`
@@ -90,18 +90,11 @@ theorem hasMFDerivAt_proj (z : TotalSpace F V) :
   filter_upwards [extChartAt_target_mem_nhdsWithin z] with y hy
   exact writtenInExtChartAt_proj z hy
 
-/-- At each point `z` of the total space of a fiber bundle, the tangent map of the projection is
-`ContinuousLinearMap.fst 𝕜 EB F`, which forgets the fiber coordinate. -/
-@[simp]
-theorem mfderiv_proj (z : TotalSpace F V) :
-    mfderiv (IB.prod 𝓘(𝕜, F)) IB (π F V) z = ContinuousLinearMap.fst 𝕜 EB F :=
-  HasMFDerivAt.mfderiv (hasMFDerivAt_proj z)
-
 /-- At each point of the total space of a fiber bundle, the tangent map of the projection is
 onto. -/
 theorem surjective_mfderiv_proj (z : TotalSpace F V) :
     Function.Surjective (mfderiv (IB.prod 𝓘(𝕜, F)) IB (π F V) z) := by
-  rw [mfderiv_proj]
+  rw [(hasMFDerivAt_proj z).mfderiv]
   exact fun w ↦ ⟨(w, 0), rfl⟩
 
 variable [∀ x, AddCommMonoid (V x)] [∀ x, Module 𝕜 (V x)] [VectorBundle 𝕜 F V]

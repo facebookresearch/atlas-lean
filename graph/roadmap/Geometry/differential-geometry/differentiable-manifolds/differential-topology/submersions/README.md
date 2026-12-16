@@ -12,7 +12,7 @@
 - [Local products for smooth proper submersions](local-products-for-smooth-proper-submersions.md)
 - [Written In Ext Chart At proj](written-in-ext-chart-at-proj.md)
 - [Has MFDeriv At proj](has-mfderiv-at-proj.md)
-- [Mfderiv proj](mfderiv-proj.md)
+- [Manifold derivative agrees with a witnessed derivative at a point](mfderiv-proj.md)
 - [Surjective mfderiv proj](surjective-mfderiv-proj.md)
 - [Is Submersion At Of Complement proj](is-submersion-at-of-complement-proj.md)
 - [Is Submersion Of Complement proj](is-submersion-of-complement-proj.md)

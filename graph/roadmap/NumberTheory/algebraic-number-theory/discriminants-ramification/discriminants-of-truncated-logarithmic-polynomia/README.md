@@ -8,7 +8,7 @@
 - [The scaled truncated logarithmic polynomial is $L_n F_n$](map-scaled-truncated-log-polynomial.md)
 - [Resultant product for truncated logarithmic polynomials](truncated-log-resultant-product.md)
 - [Coefficients of a truncated logarithmic polynomial](coeff-truncated-log-polynomial.md)
-- [Nonvanishing of the truncated-log least common multiple](truncated-log-lcm-ne-zero.md)
+- [Least common multiple of positive integers up to $n$ is nonzero](truncated-log-lcm-ne-zero.md)
 - [Discriminant in terms of the truncated-log resultant](discr-truncated-log-mul-lcm.md)
 - [The truncated logarithmic resultant modulo a prime in the monomial range](mod-resultant-monomial.md)
 - [Monomial resultant ne zero](monomial-resultant-ne-zero.md)
