@@ -44,11 +44,11 @@ $\varphi(x)$ of $L$ (for every $n$, $\mathbb N\models\varphi(n)$ if and only if 
 only if $A$ is in NP: some decision problem in NP accepts the binary encoding of each
 $n\in\mathbb N$ exactly when $n\in A$.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: Theorem 5.1; numbering of the author's pre-review version
 deposited at White Rose Research Online, <https://eprints.whiterose.ac.uk/id/eprint/74440/>);
-Pavel Pudlák, "Incompleteness in the finite domain", *Bulletin of Symbolic Logic*
+Pavel Pudlák, *Incompleteness in the finite domain*, *Bulletin of Symbolic Logic*
 23(4):405–441, 2017, doi:10.1017/bsl.2017.32, arXiv:1601.01487v2 (Section 2.3: the classes
 $\Sigma^b_n$, $\Pi^b_n$). -/
 public theorem_wanted isSigmaB_one_definable_iff_mem_NP (A : Set ℕ) :
@@ -62,11 +62,11 @@ $\varphi(x)$ of $L$ (for every $n$, $\mathbb N\models\varphi(n)$ if and only if 
 only if $A$ is in coNP: some decision problem in coNP accepts the binary encoding of each
 $n\in\mathbb N$ exactly when $n\in A$.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: Theorem 5.1; numbering of the author's pre-review version
 deposited at White Rose Research Online, <https://eprints.whiterose.ac.uk/id/eprint/74440/>);
-Pavel Pudlák, "Incompleteness in the finite domain", *Bulletin of Symbolic Logic*
+Pavel Pudlák, *Incompleteness in the finite domain*, *Bulletin of Symbolic Logic*
 23(4):405–441, 2017, doi:10.1017/bsl.2017.32, arXiv:1601.01487v2 (Section 2.3: the classes
 $\Sigma^b_n$, $\Pi^b_n$). -/
 public theorem_wanted isPiB_one_definable_iff_mem_coNP (A : Set ℕ) :
@@ -80,10 +80,10 @@ $\Sigma^b_i$-formula $\varphi(x)$ of $L$ (for every $n$, $\mathbb N\models\varph
 if $n\in A$) if and only if $A$ is in $\Sigma^p_i$: some decision problem in $\Sigma^p_i$
 accepts the binary encoding of each $n\in\mathbb N$ exactly when $n\in A$.
 
-Source: Pavel Pudlák, "Incompleteness in the finite domain", *Bulletin of Symbolic Logic*
+Source: Pavel Pudlák, *Incompleteness in the finite domain*, *Bulletin of Symbolic Logic*
 23(4):405–441, 2017, doi:10.1017/bsl.2017.32, arXiv:1601.01487v2 (Section 2.3: the classes
-$\Sigma^b_n$, $\Pi^b_n$); Samuel R. Buss, "Bounded arithmetic and propositional proof
-complexity", in *Logic of Computation* (H. Schwichtenberg, ed.), Springer, 1997, author's copy
+$\Sigma^b_n$, $\Pi^b_n$); Samuel R. Buss, *Bounded arithmetic and propositional proof
+complexity*, in *Logic of Computation* (H. Schwichtenberg, ed.), Springer, 1997, author's copy
 <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/marktoberdorf95/paper.pdf> (Section 2.1,
 Theorem 2). -/
 public theorem_wanted isSigmaB_definable_iff_mem_sigmaK (i : ℕ) (hi : 1 ≤ i) (A : Set ℕ) :
@@ -95,8 +95,8 @@ public theorem_wanted isSigmaB_definable_iff_mem_sigmaK (i : ℕ) (hi : 1 ≤ i)
 for $\Sigma^b_1$-formulas, BASIC with LIND for $\Pi^b_1$-formulas, and BASIC with PIND for
 $\Pi^b_1$-formulas. The consequences of a theory are the sentences true in all its models.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: the axiomatizations of $S^1_2$ and $S^i_2$; numbering of
 the author's pre-review version deposited at White Rose Research Online,
 <https://eprints.whiterose.ac.uk/id/eprint/74440/>). -/
@@ -109,8 +109,8 @@ public theorem_wanted S2i_one_consequences_eq :
 consequences as BASIC with LIND for $\Sigma^b_i$-formulas: the same sentences are true in all
 models of each.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: the axiomatizations of $S^1_2$ and $S^i_2$; numbering of
 the author's pre-review version deposited at White Rose Research Online,
 <https://eprints.whiterose.ac.uk/id/eprint/74440/>). -/
@@ -122,11 +122,11 @@ $i\ge 0$, every consequence of $T^i_2$ is a consequence of $S^{i+1}_2$, and ever
 $S^{i+1}_2$ is a consequence of $T^{i+1}_2$; the consequences of a theory are the sentences true
 in all its models.
 
-Source: Samuel R. Buss, "Bounded arithmetic and propositional proof complexity", in *Logic of
+Source: Samuel R. Buss, *Bounded arithmetic and propositional proof complexity*, in *Logic of
 Computation* (H. Schwichtenberg, ed.), Springer, 1997, author's copy
 <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/marktoberdorf95/paper.pdf> (Theorem 3:
-$T^i_2\vdash S^i_2$ and $S^i_2\vdash T^{i-1}_2$ for $i\ge 1$); Pavel Pudlák, "Some relations
-between subsystems of arithmetic and complexity of computations", in *Logic from Computer
+$T^i_2\vdash S^i_2$ and $S^i_2\vdash T^{i-1}_2$ for $i\ge 1$); Pavel Pudlák, *Some relations
+between subsystems of arithmetic and complexity of computations*, in *Logic from Computer
 Science* (Y. N. Moschovakis, ed.), MSRI Publications 21, Springer, 1992, pp. 499–519,
 doi:10.1007/978-1-4612-2822-6_19 (Section 2: the chain of inclusions, under a convention that
 enlarges $\Sigma^b_0$ and changes only $T^0_2$). -/
@@ -140,17 +140,17 @@ collapse is provable in $S_2$: there is $k$ with $\mathrm{PH}=\Sigma^p_k$ such t
 $j$ and $n$, every $\Sigma^b_j$-formula $\varphi$ with free variables among $n$ variables is
 equivalent in $S_2$ to some $\Sigma^b_k$-formula $\psi$ with free variables among the same $n$
 variables ($\varphi\leftrightarrow\psi$ holds in every model of $S_2$ under every assignment).
-The last clause is the sense given here to "the collapse is provable in $S_2$" (the sense of
+The last clause is the sense given here to the collapse being provable in $S_2$ (the sense of
 Buss 1995, Theorem 7).
 
 Due to Buss and, independently, to Zambella, as Beyersdorff reports (Section 1).
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 1: finite axiomatizability of $S_2$, shown by Buss and by
 Zambella; numbering of the author's pre-review version deposited at White Rose Research Online,
-<https://eprints.whiterose.ac.uk/id/eprint/74440/>); Samuel R. Buss, "Relating the bounded
-arithmetic and polynomial time hierarchies", *Annals of Pure and Applied Logic* 75(1–2):67–77,
+<https://eprints.whiterose.ac.uk/id/eprint/74440/>); Samuel R. Buss, *Relating the bounded
+arithmetic and polynomial time hierarchies*, *Annals of Pure and Applied Logic* 75(1–2):67–77,
 1995, doi:10.1016/0168-0072(94)00057-A, author's copy
 <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/collapseBAPH/paper.pdf> (Abstract: $S_2$ is finitely
 axiomatized if and only if the polynomial hierarchy provably collapses; Theorem 7: if
@@ -168,16 +168,16 @@ the classes $\Sigma^p_{i+2}$ and $\Pi^p_{i+2}$ of the polynomial hierarchy are e
 
 Due to Krajíček, Pudlák and Takeuti.
 
-Source: Pavel Pudlák, "Some relations between subsystems of arithmetic and complexity of
-computations", in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
+Source: Pavel Pudlák, *Some relations between subsystems of arithmetic and complexity of
+computations*, in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
 Springer, 1992, pp. 499–519, doi:10.1007/978-1-4612-2822-6_19 (Abstract, p. 499: Krajíček,
 Pudlák and Takeuti show that $T^i_2=S^{i+1}_2$ implies $\Sigma^p_{i+2}=\Pi^p_{i+2}$; Section 1,
-p. 500, displays the hypothesis misprinted as $T^i_2=S^i_2$); Samuel R. Buss, "Relating the
-bounded arithmetic and polynomial time hierarchies", *Annals of Pure and Applied Logic*
+p. 500, displays the hypothesis misprinted as $T^i_2=S^i_2$); Samuel R. Buss, *Relating the
+bounded arithmetic and polynomial time hierarchies*, *Annals of Pure and Applied Logic*
 75(1–2):67–77, 1995, doi:10.1016/0168-0072(94)00057-A, author's copy
 <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/collapseBAPH/paper.pdf> (Section 1: the result of
-Krajíček, Pudlák and Takeuti, for every $i\ge 1$); Samuel R. Buss, "Bounded arithmetic and
-propositional proof complexity", in *Logic of Computation* (H. Schwichtenberg, ed.), Springer,
+Krajíček, Pudlák and Takeuti, for every $i\ge 1$); Samuel R. Buss, *Bounded arithmetic and
+propositional proof complexity*, in *Logic of Computation* (H. Schwichtenberg, ed.), Springer,
 1997, author's copy <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/marktoberdorf95/paper.pdf>
 (Section 4.4, Theorem 23 (Krajíček, Pudlák and Takeuti; Buss; Zambella): if $T^i_2=S^{i+1}_2$
 the polynomial hierarchy collapses). -/
