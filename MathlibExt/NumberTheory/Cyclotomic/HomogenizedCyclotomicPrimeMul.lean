@@ -92,7 +92,8 @@ $n = 1$; $v_2(\Phi_n(a, b)) = v_2(a + b)$ if $n = 2$; $v_2(\Phi_n(a, b)) = 1$ if
 for some $\beta \ge 2$; and $v_2(\Phi_n(a, b)) = 0$ if $n$ is not a power of $2$.
 
 Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 3 (v)
-(quoted from reference [6]). -/
+(quoted from reference [6]). The source assumes $a > b$; the proof does not use this
+hypothesis. -/
 public theorem padicValInt_two_homogenizedCyclotomic {a b n : ℕ} (_hba : b < a)
     (ha : Odd a) (hb' : Odd b) (hn : 0 < n) :
     (n = 1 → padicValInt 2 (homogenizedCyclotomic n a b) = padicValInt 2 ((a : ℤ) - b)) ∧
