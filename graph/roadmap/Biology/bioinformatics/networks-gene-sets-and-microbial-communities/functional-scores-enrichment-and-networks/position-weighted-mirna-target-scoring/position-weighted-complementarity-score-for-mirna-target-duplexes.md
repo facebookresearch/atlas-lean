@@ -21,9 +21,9 @@ Candidate sites are retained as predicted targets only if they are conserved: th
 
 ## Remarks
 
-**The source's claims beyond the statement above.** John et al. (2004), Materials and Methods, "miRNA target prediction": "Importantly, complementarity scores at the first eleven positions, counting from the miRNA 5′ end, were multiplied by a scaling factor of 2.0, so as to approximately reflect the experimentally observed 5′–3′ asymmetry; for example, G:C and A:T base pairs contributed +10 to the match score in these positions." Introduction, "The Mechanism of miRNA Action": "(2) G:U wobbles: wobble base pairs are less common in the 5′ end of a miRNA:mRNA duplex, and recent work shows a disproportionate penalty of G:U pairing relative to standard thermodynamic considerations (Doench and Sharp 2004)."
+**The source's claims beyond the statement above.** John et al. (2004), Materials and Methods, "miRNA target prediction": the complementarity scores of positions 1–11, counted from the 5′ end of the miRNA, were scaled by 2.0 to reflect, roughly, the 5′–3′ asymmetry seen in experiments; so, for example, a G:C or A:T pair raised the match score by 10 at those positions. Introduction, "The Mechanism of miRNA Action", point (2) on G:U wobbles: wobble pairs are rarer at the 5′ end of miRNA:mRNA duplexes, and recent work (Doench and Sharp 2004) finds G:U pairing penalised more heavily than usual thermodynamic estimates would give.
 
-John et al. (2004), Materials and Methods, "Randomized trials": "all miRNAs were shuffled by randomly swapping two bases of a miRNA 1,000 times".
+John et al. (2004), Materials and Methods, "Randomized trials": each miRNA was shuffled by 1,000 random swaps of two of its bases.
 
 ## Sources
 
