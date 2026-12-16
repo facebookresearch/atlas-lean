@@ -21,8 +21,9 @@ None.
 
 ## Expansion
 
-- Prove that the first-order theory of the natural numbers with zero, successor and equality is decidable (used without proof in Ito and Tatsuta, 2026, Section 7, citing Presburger, 1929).
+- Prove that the first-order theory of the natural numbers with zero, successor and equality is decidable (used without proof in Ito and Tatsuta, 2026, arXiv:2507.00465v4, Section 7, citing Presburger, 1929).
 
 ## Sources
 
 Sohei Ito and Makoto Tatsuta, Encoding Peano Arithmetic in a Minimal Fragment of Separation Logic, Logical Methods in Computer Science 22(2), Article 22, 2026, <https://doi.org/10.46298/lmcs-22(2:22)2026>: Proposition 7.8, Definition 7.2 and Section 7; arXiv:2507.00465v4, <https://arxiv.org/abs/2507.00465v4>.
+- arXiv:2507.00465v4 (2026), read; published as *Logical Methods in Computer Science* 22(2), Article 22, 2026.
