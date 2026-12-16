@@ -11,7 +11,7 @@ The page assumes the colours and the coding of finite sets of tiles of the page 
 
 ## Remarks
 
-In the proof of Proposition C.1 (Appendix C, p. 291) the source fixes no coding of sentences and no choice of symbols or variables; the page adds the codings, the choice of symbols and variables, and that structures have nonempty domains.
+In the proof of Proposition C.1 (Appendix C, p. 291) the source fixes no coding of sentences and no choice of symbols or variables; the page adds the codings, the choice of symbols and variables, and that structures have nonempty domains. The page reads a block $\forall y_1 \cdots \forall y_k\, \varphi$ of universal quantifiers as $\neg \exists y_1 \cdots \exists y_k\, \neg \varphi$, $\varphi \to \psi$ as $\neg(\varphi \wedge \neg \psi)$ and $\varphi \vee \psi$ as $\neg(\neg \varphi \wedge \neg \psi)$, with the terms of each finite conjunction and disjunction in a fixed order; so rewritten, $\Gamma$ and $\Psi_{\mathbb T}$ are sentences of $\mathrm{GF}_1$.
 
 ## Depends on
 
