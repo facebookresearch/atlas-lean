@@ -23,7 +23,9 @@ $$\mathbb E[f(X_{n+1})\mid\mathcal F_n]=(Kf)(X_n)\qquad\text{almost surely}.$$
 
 Use the respective pointwise equality or inequality at $X_n$. If a two-time formulation is used, iterate with the tower property and conditional monotonicity.
 
-For example, take the neutral Wright–Fisher count chain with $M\ge 1$ gene copies: conditional on $X_n=i$, the next count has distribution $\operatorname{Binomial}(M,i/M)$. For $f(i)=i/M$, the binomial mean gives $Kf(i)=f(i)$, so allele frequency is a bounded martingale, including at the absorbing endpoints $0$ and $1$.
+## Remarks
+
+The source's claims beyond the statement above. In the neutral Wright–Fisher model the number of copies of one allele among $M$ gene copies is a Markov chain whose next value, given the value $i$, is binomial with $M$ trials and success probability $i/M$ (Example 5.1.4), and Exercises 5.2.8 and 5.2.9 have the reader show that this count is a martingale; so the allele frequency is a bounded martingale.
 
 ## Sources
 
