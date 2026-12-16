@@ -58,39 +58,40 @@ namespace Cslib.MachineLearning.SequentialCalibration
 
 open MeasureTheory Finset MathlibExt.GameTheory.DeterministicCalibration
 
-/-- A **randomized adaptive adversary** `A` gives, for each round `t` and each history
-`h : Fin t → ℝ × Bool`, a probability mass function `A t h` on bits. In a history,
-`h s = (p_s, y_s)` is the forecast `p_s` and the bit `y_s` of the earlier round `s < t`; rounds
-are counted from `0`, and the bit `true` stands for `1`.
+/-- A **randomized adaptive adversary** $A$ gives, for each round $t$ and each history
+$h = ((p_0, y_0), \dots, (p_{t-1}, y_{t-1}))$ of the forecasts $p_s \in \mathbb{R}$ and bits
+$y_s \in \{0, 1\}$ of the earlier rounds $s < t$, a probability distribution $A_t(h)$ on the
+bit $y_t \in \{0, 1\}$ of round $t$. Rounds are counted from $0$.
 
 Source: [M. Qiao, G. Valiant, *Stronger Calibration Lower Bounds via Sidestepping*
 (§1.1)][qiao2021sidestepping]. -/
 abbrev AdaptiveAdversary : Type := (t : ℕ) → (Fin t → ℝ × Bool) → PMF Bool
 
-/-- A **randomized forecaster** is a finite set `P ⊆ [0, 1]` of allowed forecasts (`allowed`)
-together with, for each round `t` and each history `h : Fin t → ℝ × Bool`, a probability mass
-function `forecast t h` on `P`. In a history, `h s = (p_s, y_s)` is the forecast `p_s` and the
-bit `y_s` of the earlier round `s < t`; rounds are counted from `0`, and the bit `true` stands
-for `1`.
+/-- A **randomized forecaster** $F$ is a finite set $P \subseteq [0, 1]$ of allowed forecasts
+together with, for each round $t$ and each history
+$h = ((p_0, y_0), \dots, (p_{t-1}, y_{t-1}))$ of the forecasts $p_s \in \mathbb{R}$ and bits
+$y_s \in \{0, 1\}$ of the earlier rounds $s < t$, a probability distribution $F_t(h)$ on $P$,
+the law of the forecast $p_t$ of round $t$. Rounds are counted from $0$.
 
 Source: [M. Qiao, G. Valiant, *Stronger Calibration Lower Bounds via Sidestepping*
 (§1.1)][qiao2021sidestepping]. -/
 structure Forecaster where
   /-- The finite set of allowed forecasts. -/
   allowed : Finset ℝ
-  /-- The allowed forecasts lie in `[0, 1]`. -/
+  /-- The allowed forecasts lie in $[0, 1]$. -/
   allowed_subset : (allowed : Set ℝ) ⊆ Set.Icc 0 1
-  /-- The law of the forecast of round `t` given the history of the earlier rounds. -/
+  /-- The law of the forecast of round $t$ given the history of the earlier rounds. -/
   forecast : (t : ℕ) → (Fin t → ℝ × Bool) → PMF allowed
 
 namespace Forecaster
 
-/-- The **law of the play** of a forecaster `F`, with allowed forecasts `P`, against an adaptive
-adversary `A`: the probability mass function `F.playLaw A n` on the sequences
-`h : Fin n → P × Bool` of the forecasts and bits of the first `n` rounds. For `n = 0` it is the
-point mass at the empty sequence. For `n + 1` rounds it draws `h` from `F.playLaw A n`, then a
-forecast `p` from `F.forecast n h'` and, independently, a bit `y` from `A n h'`, where `h'` is
-`h` with its forecasts read as real numbers, and appends `(p, y)` to `h`.
+/-- The **law of the play** of a forecaster $F$, with allowed forecasts $P$, against an adaptive
+adversary $A$: the probability distribution $\mu_n$ on the sequences
+$h = ((p_0, y_0), \dots, (p_{n-1}, y_{n-1})) \in (P \times \{0, 1\})^n$ of the forecasts and
+bits of the first $n$ rounds. For $n = 0$ it is the point mass at the empty sequence. For $n + 1$
+rounds it draws $h$ from $\mu_n$, then a forecast $p_n$ from $F_n(h)$ and, independently, a bit
+$y_n$ from $A_n(h)$, with the forecasts of $h$ read as real numbers, and appends $(p_n, y_n)$ to
+$h$.
 
 Source: [M. Qiao, G. Valiant, *Stronger Calibration Lower Bounds via Sidestepping*
 (§1.1)][qiao2021sidestepping]. -/
@@ -101,11 +102,14 @@ noncomputable def playLaw (F : Forecaster) (A : AdaptiveAdversary) :
       (F.forecast n (Prod.map Subtype.val id ∘ h)).bind fun p ↦
         (A n (Prod.map Subtype.val id ∘ h)).map fun y ↦ Fin.snoc h (p, y)
 
-/-- The **expected `ℓ₁` calibration error** after `T` rounds of a forecaster `F` against an
-adaptive adversary `A`: the integral, against the law `F.playLaw A T` of the forecasts `p_t` and
-bits `y_t` of the rounds `t < T`, of `T · l1CalibrationError p y`, that is, of
-`∑_v |∑_{t : p_t = v} (y_t - v)|`, the outer sum running over the distinct forecasts `v` and the
-bit `true` counting as `1`.
+/-- The **expected $\ell_1$ calibration error** after $T$ rounds of a forecaster $F$ against an
+adaptive adversary $A$: the expectation, over the forecasts $p_t$ and bits $y_t$ of the rounds
+$t < T$ drawn from the law of the play $\mu_T$, of
+
+$$\sum_{v} \Big| \sum_{t < T,\ p_t = v} (y_t - v) \Big|,$$
+
+the outer sum running over the distinct forecasts $v$ that occur; this is $T$ times the
+$\ell_1$ calibration error of the forecasts and bits.
 
 Source: [M. Qiao, G. Valiant, *Stronger Calibration Lower Bounds via Sidestepping*
 (§1.1)][qiao2021sidestepping]. -/
@@ -124,11 +128,10 @@ theorem playLaw_succ (n : ℕ) :
       (F.forecast n (Prod.map Subtype.val id ∘ h)).bind fun p ↦
         (A n (Prod.map Subtype.val id ∘ h)).map fun y ↦ Fin.snoc h (p, y) := rfl
 
-/-- **The law of the play is a product of the players' conditional laws.** The probability under
-`F.playLaw A (n + 1)` that the first `n` rounds are `h` and that round `n` has forecast `p` and
-bit `y` is the probability of `h` under `F.playLaw A n`, times the probability of `p` under
-`F.forecast n h'`, times the probability of `y` under `A n h'`, where `h'` is `h` with its
-forecasts read as real numbers. -/
+/-- **The law of the play is a product of the players' conditional laws.** For a forecaster $F$
+and an adaptive adversary $A$, the probability under the law of the play $\mu_{n+1}$ that the
+first $n$ rounds are $h$ and that round $n$ has forecast $p$ and bit $y$ is
+$\mu_n(h) \cdot F_n(h)(p) \cdot A_n(h)(y)$, with the forecasts of $h$ read as real numbers. -/
 theorem playLaw_succ_snoc (n : ℕ) (h : Fin n → F.allowed × Bool) (p : F.allowed) (y : Bool) :
     F.playLaw A (n + 1) (Fin.snoc h (p, y)) =
       F.playLaw A n h * F.forecast n (Prod.map Subtype.val id ∘ h) p *
@@ -143,10 +146,11 @@ theorem playLaw_succ_snoc (n : ℕ) (h : Fin n → F.allowed × Bool) (p : F.all
   · intro h' hh'
     simp [PMF.bind_apply, PMF.map_apply, Fin.snoc_inj, Ne.symm hh']
 
-/-- **The expected calibration error is a finite sum.** The expected `ℓ₁` calibration error of
-`F` against `A` after `T` rounds is the sum, over the sequences `h` of forecasts and bits of the
-`T` rounds, of the probability of `h` under `F.playLaw A T` times `T · l1CalibrationError` of
-`h`. -/
+/-- **The expected calibration error is a finite sum.** The expected $\ell_1$ calibration error
+of a forecaster $F$ against an adaptive adversary $A$ after $T$ rounds is the sum, over the
+sequences $h = ((p_0, y_0), \dots, (p_{T-1}, y_{T-1}))$ of allowed forecasts and bits, of
+$\mu_T(h) \cdot \sum_{v} \big| \sum_{t < T,\ p_t = v} (y_t - v) \big|$, where $\mu_T$ is the
+law of the play. -/
 theorem expectedCalibrationError_eq_sum (T : ℕ) :
     F.expectedCalibrationError A T = ∑ h, (F.playLaw A T h).toReal *
       ((T : ℝ) * l1CalibrationError (fun t ↦ ((h t).1 : ℝ)) (fun t ↦ (h t).2)) := by
