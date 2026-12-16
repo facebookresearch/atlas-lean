@@ -25,8 +25,9 @@ degree `Δ = G.maxDegree`. Distances are `SimpleGraph.edist`, which is `⊤` bet
 different components. Vertex `v` draws its randomness from a probability space `(Ω v, μ v)`
 independently of the other vertices, so the randomness of all vertices has the product law
 `Measure.pi μ`. The random set is a function `B` of the randomness of all vertices, and each event
-`{ω | v ∈ B ω}` is measurable. That the indicator of `v ∈ B` depends only on the randomness of
-vertices within `c₂` hops of `v` is `DependsOn (fun ω ↦ v ∈ B ω) {u | G.edist u v ≤ c₂}`. The
+`{ω | v ∈ B ω}` is measurable. The locality condition, that whether `v ∈ B ω` holds is decided by
+the coordinates `ω u` with `G.edist u v ≤ c₂`, is
+`DependsOn (fun ω ↦ v ∈ B ω) {u | G.edist u v ≤ c₂}`. The
 graph $H = G^{[2c_2+1,\, 4c_2+2]}$ is given by its adjacency relation. Logarithms to base `Δ` are
 `Real.logb Δ`, the powers `Δ ^ (-c₁)` and `n ^ (-c₃)` are real powers, and the `O(·)` bound of
 (P2) is a constant `C > 0` that depends only on `c₁`, `c₂` and `c₃`.
