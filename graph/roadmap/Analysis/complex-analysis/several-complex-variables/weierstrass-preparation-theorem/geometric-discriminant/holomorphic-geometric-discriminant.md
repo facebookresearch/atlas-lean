@@ -12,7 +12,6 @@ On the locus of maximal count one can take $\Delta=\prod_{j\ne k}(\alpha_j-\alph
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Product topology](../../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md): boundary accumulation is tested with both the parameter and the fiber point varying.
-- [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md)
 
 ## Proof depends on
 
@@ -23,7 +22,7 @@ On the locus of maximal count one can take $\Delta=\prod_{j\ne k}(\alpha_j-\alph
 
 ## Expansion
 
-Attach Theorem 2.4.12, used on p. 180 to extend across the zero set; Lebl states it in several variables on p. 88, proves the planar case, and assigns the extension in Exercise 2.4.31, p. 89.
+Attach Theorem 2.4.12, used on p. 180 to extend across the zero set; Lebl states it in several variables on p. 88, proves the planar case, and assigns the extension in Exercise 2.4.31, p. 89. For the locally holomorphic labels at constant geometric count, use Proposition 6.3.2; its proof is posed as an exercise in Exercise 6.3.2, p. 177.
 
 ## Related topics
 
