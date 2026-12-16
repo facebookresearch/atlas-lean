@@ -18,7 +18,7 @@ $$
 
 - [Whole-line mollification in the Sobolev norm](whole-line-mollification-in-the-sobolev-norm.md): compactly supported smooth approximation of both factors for $k=1$.
 - [Integration by parts on `ℝⁿ`](../../../../Probability/stochastic-calculus/fokker-planck-equation/integral-mul-pderiv-eq-neg.md): use the one-dimensional identity on the real and imaginary parts of the smooth approximants; their compact support removes the boundary terms.
-- [Continuous right Inner](../../../not-yet-classified/right/continuous-right-inner.md): specialize joint continuity to the scalar Hilbert space $L^2(\mathbb R;\mathbb C)$, and conjugate the first factor to obtain continuity of the bilinear product integral.
+- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): bounds the product pairing of the two L² factors when passing to their approximations.
 
 ## Sources
 
