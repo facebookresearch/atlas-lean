@@ -34,14 +34,27 @@ invariant vector.
 
 ## Implementation notes
 
-The declarations keep the namespace of the module they were stated in, so their names do not
-change. Property (T) is defined as the existence of a Kazhdan pair, so the first characterisation
-holds by definition. For the second, suppose that no pair is a Kazhdan pair. Choose, for each
-compact subset `Q` and each `ε > 0`, a strongly continuous unitary representation with a
-`(Q, ε)`-invariant vector and no nonzero invariant vector, and take the Hilbert sum (`lp _ 2`) of
-these representations over all such pairs `(Q, ε)`. The Hilbert sum is unitary and strongly
-continuous, almost has invariant vectors, and has no nonzero invariant vector, since each
+The declarations use the namespace `MathlibExt.GroupTheory.KazhdanPropertyTWanted`, so their full
+names are unchanged. Property (T) is defined as the existence of a Kazhdan pair, so the first
+characterisation holds by definition. For the second, suppose that no pair is a Kazhdan pair.
+Choose, for each compact subset `Q` and each `ε > 0`, a strongly continuous unitary representation
+with a `(Q, ε)`-invariant vector and no nonzero invariant vector, and take the Hilbert sum
+(`lp _ 2`) of these representations over all such pairs `(Q, ε)`. The Hilbert sum is unitary and
+strongly continuous, almost has invariant vectors, and has no nonzero invariant vector, since each
 coordinate of an invariant vector is invariant.
+
+## References
+
+* B. Bekka, P. de la Harpe and A. Valette, *Kazhdan's Property (T)*, Cambridge University Press,
+  2008, Introduction, p. 1, in the publisher's online excerpt: Kazhdan's definition of property
+  (T). Chapter 1, §1.1, Definitions 1.1.1 and 1.1.3, which the docstrings cite (not read;
+  unverified).
+* M. E. B. Bekka, P.-A. Cherix and P. Jolissaint, *Kazhdan constants associated with Laplacian on
+  connected Lie groups*, Journal of Lie Theory 8 (1998), 95–110, Definition 1.1, p. 95: property
+  (T) through almost invariant vectors.
+* D. A. Kazhdan, *Connection of the dual space of a group with the structure of its closed
+  subgroups*, Functional Analysis and Its Applications 1 (1967), 63–65, which the docstrings cite
+  (not read; unverified).
 -/
 
 @[expose] public section
@@ -74,12 +87,10 @@ def HasNonzeroInvariantVector {G E : Type u} [Group G]
 -- `(Q, ε)` is a Kazhdan pair: `Q` is compact, `ε > 0`, and every strongly continuous unitary
 -- representation of `G` on a complex Hilbert space in the universe of `G` that has a
 -- `(Q, ε)`-invariant vector has a nonzero invariant vector. The binders are kept as stated; the
--- body does not use the last three instance arguments, which the `have` names.
-@[nolint docBlame]
+-- body does not use the last three instance arguments.
+@[nolint docBlame unusedArguments]
 def IsKazhdanPair {G : Type u} [TopologicalSpace G] [Group G] [IsTopologicalGroup G]
     [T2Space G] [LocallyCompactSpace G] (Q : Set G) (ε : ℝ) : Prop :=
-  have _ : IsTopologicalGroup G ∧ T2Space G ∧ LocallyCompactSpace G :=
-    ⟨inferInstance, inferInstance, inferInstance⟩
   IsCompact Q ∧ 0 < ε ∧
     ∀ (E : Type u) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
       (π : Representation ℂ G E),
