@@ -17,11 +17,11 @@ where ${}^g\bigl(V\downarrow^K_{H^g\cap K}\bigr)$ is a module for ${}^g(H^g\cap 
 
 ## Proof depends on
 
-None.
+- [Submodule](../../../../Algebra/modules/submodule.md)
 
 ## Expansion
 
-- Prove that if an $RG$-module $M$ has an $R$-[submodule](../../../../Algebra/modules/submodule.md) $V$ such that $M$ is the direct sum of the distinct submodules $gV$ for $g\in G$, then $M\cong V\uparrow_H^G$, where $H=\{g\in G: gV=V\}$ (Webb, Proposition 4.3.2, pp. 55–56).
+- Prove that if an $RG$-module $M$ has an $R$-[submodule](../../../../Algebra/modules/submodule.md) $V$ such that $M$ is the direct sum of the distinct submodules $gV$ for $g\in G$, then $M\cong V\uparrow_H^G$, where $H=\{g\in G: gV=V\}$ (Webb, 2016, Proposition 4.3.2, pp. 55–56).
 
 ## Sources
 
