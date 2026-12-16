@@ -62,7 +62,7 @@ $x$ exactly when $(x, w) \in R$ for some bitstring $w$.
 
 Source: Noam Mazor and Rafael Pass, "Gap MCSP is not (Levin) NP-complete in Obfustopia",
 *39th Computational Complexity Conference (CCC 2024)*, LIPIcs, 2024,
-https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Definitions 7, 9 and 10, Remark 8). -/
+https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Section 2.4, before Definition 7). -/
 noncomputable def language (R : SearchRel) : DecisionProblem :=
   fun x => decide (∃ w : List Bool, R x w = true)
 
@@ -147,7 +147,7 @@ A Levin reduction is honest when its instance map is.
 
 Source: Noam Mazor and Rafael Pass, "Gap MCSP is not (Levin) NP-complete in Obfustopia",
 *39th Computational Complexity Conference (CCC 2024)*, LIPIcs, 2024,
-https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Definitions 7, 9 and 10, Remark 8). -/
+https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Section 2.4, after Remark 8). -/
 def IsHonest (f : List Bool → List Bool) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∃ N : ℕ, ∀ x : List Bool, N ≤ x.length →
     (x.length : ℝ) ^ δ ≤ ((f x).length : ℝ)
@@ -163,10 +163,10 @@ of $v$ is read.
 
 Source: Noam Mazor and Rafael Pass, "Gap MCSP is not (Levin) NP-complete in Obfustopia",
 *39th Computational Complexity Conference (CCC 2024)*, LIPIcs, 2024,
-https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Definitions 7, 9 and 10, Remark 8). The source writes
-an assignment to a formula over $n$ variables as $v \in \{0,1\}^n$, one bit per variable, and fixes
-no bitstring code of formulas; reading $v$ one bit per literal occurrence, as the verifier does, is
-the choice made here. -/
+https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Section 2.4, after Remark 8). The source writes an
+assignment to a formula over $n$ variables as $v \in \{0,1\}^n$, one bit per variable (Section 2.1),
+and fixes no bitstring code of formulas; reading $v$ one bit per literal occurrence, as the verifier
+does, is the choice made here. -/
 def satRel : SearchRel := fun x v => (Cslib.CookLevin.satVerifier (x, v)).ret
 
 /-- **The language of the canonical SAT relation is SAT.** For every bitstring $x$, there is a
@@ -181,9 +181,9 @@ of $\phi$, taken clause by clause and in order, and is false if $v$ has no bit a
 
 Source: Noam Mazor and Rafael Pass, "Gap MCSP is not (Levin) NP-complete in Obfustopia",
 *39th Computational Complexity Conference (CCC 2024)*, LIPIcs, 2024,
-https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Definitions 7, 9 and 10, Remark 8). The source takes
-$R_{\mathrm{SAT}}$ as the canonical relation of SAT; that its language is SAT, for these
-encodings, is derived here. -/
+https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Section 2.4: the language of a relation before
+Definition 7, the canonical relation of SAT after Remark 8). The source takes $R_{\mathrm{SAT}}$ as
+the canonical relation of SAT; that its language is SAT, for these encodings, is derived here. -/
 theorem language_satRel : satRel.language = Cslib.CookLevin.satDec := by
   funext x
   rw [Bool.eq_iff_iff, SearchRel.language_eq_true_iff]
@@ -218,10 +218,10 @@ taken clause by clause and in order, and is false if $v$ has no bit at that posi
 
 Source: Noam Mazor and Rafael Pass, "Gap MCSP is not (Levin) NP-complete in Obfustopia",
 *39th Computational Complexity Conference (CCC 2024)*, LIPIcs, 2024,
-https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Definitions 7, 9 and 10, Remark 8). The source writes
-an assignment to a formula over $n$ variables as $v \in \{0,1\}^n$, one bit per variable, and fixes
-no bitstring code of formulas; reading $v$ one bit per literal occurrence, as the verifier does, is
-the choice made here. -/
+https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Section 2.4, after Remark 8, with Levin
+reductions as in Definition 7). The source writes an assignment to a formula over $n$ variables as
+$v \in \{0,1\}^n$, one bit per variable (Section 2.1), and fixes no bitstring code of formulas;
+reading $v$ one bit per literal occurrence, as the verifier does, is the choice made here. -/
 def LevinNPHard (R : SearchRel) : Prop :=
   LevinRed satRel R
 
@@ -248,7 +248,7 @@ $R_Y \subseteq R_N$.
 
 Source: Noam Mazor and Rafael Pass, "Gap MCSP is not (Levin) NP-complete in Obfustopia",
 *39th Computational Complexity Conference (CCC 2024)*, LIPIcs, 2024,
-https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Definitions 7, 9 and 10, Remark 8). -/
+https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Section 2.4, before Definition 9). -/
 structure PromiseRelations where
   /-- The relation $R_Y$, whose language is the set of yes-instances. -/
   yesRel : SearchRel
@@ -265,7 +265,7 @@ decision problem.
 
 Source: Noam Mazor and Rafael Pass, "Gap MCSP is not (Levin) NP-complete in Obfustopia",
 *39th Computational Complexity Conference (CCC 2024)*, LIPIcs, 2024,
-https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Definitions 7, 9 and 10, Remark 8). -/
+https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Section 2.4, before Definition 9). -/
 noncomputable def yes (P : PromiseRelations) : DecisionProblem :=
   P.yesRel.language
 
@@ -276,7 +276,7 @@ are not no-instances, as a decision problem.
 
 Source: Noam Mazor and Rafael Pass, "Gap MCSP is not (Levin) NP-complete in Obfustopia",
 *39th Computational Complexity Conference (CCC 2024)*, LIPIcs, 2024,
-https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Definitions 7, 9 and 10, Remark 8). -/
+https://doi.org/10.4230/LIPIcs.CCC.2024.36 (Section 2.4, before Definition 9). -/
 noncomputable def nonNo (P : PromiseRelations) : DecisionProblem :=
   P.nonNoRel.language
 
