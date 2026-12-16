@@ -8,6 +8,7 @@ If such a sequence exists, then $z\in\sigma(A)$. Conversely, every $z\in\partial
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): the vectors must belong to the actual domain $D(A)$.
 - [Closedness of a partial linear map](../partial-hilbert-operators/closed-partial-linear-map.md): closedness concerns the graph in the Hilbert-space product.
 - [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): the frontier of the open resolvent set consists of spectral points approachable from the resolvent set.
@@ -29,4 +30,4 @@ Attach the resolvent-norm lower bound (2.91) of Theorem 2.16 for closed, possibl
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=98), second edition, AMS Graduate Studies in Mathematics 157, §2.4, Lemma 2.17 and proof, p. 86, using Theorem 2.16 and (2.91), pp. 85–86. Definitions (2.69)–(2.71) and the closed-operator convention are on p. 83; the Hilbert space convention is on p. 66.
-- Pinned Physlib, [resolvent points give a positive lower bound on the shifted operator](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/QuantumMechanics/Operators/SpectralTheory/Basic.lean#L650-L656 "LinearPMap.resolventSet_subset_regularityDomain") and [openness of the resolvent set](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/QuantumMechanics/Operators/SpectralTheory/Basic.lean#L682-L696 "LinearPMap.resolventSet_isOpen"). These do not give the stated norm growth by themselves.
+- Pinned Physlib, [resolvent points give a positive lower bound on the shifted operator](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/QuantumMechanics/Operators/SpectralTheory/Basic.lean#L655-L656 "LinearPMap.resolventSet_subset_regularityDomain") and [openness of the resolvent set](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/QuantumMechanics/Operators/SpectralTheory/Basic.lean#L681-L692 "LinearPMap.resolventSet_isOpen"). These do not give the stated norm growth by themselves.
