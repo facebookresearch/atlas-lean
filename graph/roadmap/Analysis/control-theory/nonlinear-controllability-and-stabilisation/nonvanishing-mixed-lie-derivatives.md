@@ -18,4 +18,4 @@ The following conditions are equivalent:
 
 ## Sources
 
-E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed., Texts in Applied Mathematics 6, Springer, 1998, <http://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>: Section 5.3, Corollary 5.3.7, p. 202, following Lemma 5.3.6 and Equation (5.19); Section 4.1, p. 142, for the Lie derivative.
+E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed., Texts in Applied Mathematics 6, Springer, 1998, <http://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>: Section 5.3, Corollary 5.3.7, p. 202, stated without proof as a consequence of Lemma 5.3.6 and Equation (5.19); Section 4.1, p. 142, for the Lie derivative.

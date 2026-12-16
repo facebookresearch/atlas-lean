@@ -55,8 +55,8 @@ Conversely, suppose that $g(x),\mathrm{ad}_f g(x),\ldots,\mathrm{ad}_f^{n-1}g(x)
 - Prove that the identities for $DT(x)f(x)$ imply $L_fT_n=-\alpha/\beta$ on $O$ (Sontag, 1998, Section 5.3, proof of Proposition 5.3.9, p. 203).
 - Prove that the identities for $DT(x)g(x)$ imply $L_gT_i=0$ on $O$ for integers $i$ with $1\leq i<n$ (Sontag, 1998, Section 5.3, proof of Proposition 5.3.9, p. 203).
 - Prove that the identities for $DT(x)g(x)$ imply $L_gT_n=1/\beta$ on $O$ (Sontag, 1998, Section 5.3, proof of Proposition 5.3.9, p. 203).
-- Prove that both implications hold for $n=1$ (not covered in Sontag, 1998, Section 5.3, proof of Proposition 5.3.9, p. 203).
+- Prove that both implications hold for $n=1$ (stated without proof in Sontag, 1998, Section 5.3, Proposition 5.3.9, pp. 202–203).
 
 ## Sources
 
-E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed., Texts in Applied Mathematics 6, Springer, 1998, <http://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>: Section 5.3, Proposition 5.3.9, pp. 202–203, Equations (5.15)–(5.16) and (5.23)–(5.27), and controller form (5.3), p. 199; Section 4.1, p. 142, for the Lie derivative.
+E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed., Texts in Applied Mathematics 6, Springer, 1998, <http://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>: Section 5.3, Proposition 5.3.9, pp. 202–203, Equations (5.23)–(5.27); Equations (5.15)–(5.16), p. 200; controller form (5.3), p. 199; Section 4.1, p. 142, for the Lie derivative.
