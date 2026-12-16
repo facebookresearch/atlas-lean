@@ -117,7 +117,7 @@ https://doi.org/10.48550/arXiv.2103.16502.
 Published in 2021 60th IEEE Conference on Decision and Control (CDC), 3538–3543,
 https://doi.org/10.1109/cdc45484.2021.9683420. -/
 public theorem containment_of_inducedLpNorm_le
-    {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
     (q : ℝ≥0∞) [Fact (1 ≤ q)] (t₀ : ℕ) (c β γ : ℝ)
     (S I R δI : ℕ → ι → ℝ) (α : ℕ → ι → ℝ) (ψ : ι → ℝ)
     (ρ : ℕ → ι → ℝ) (φ : ℕ → Matrix ι ι ℝ)
