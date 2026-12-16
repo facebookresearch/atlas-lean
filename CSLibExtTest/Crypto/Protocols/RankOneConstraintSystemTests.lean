@@ -17,7 +17,7 @@ import Mathlib.Tactic.FinCases
 non-satisfying pairs, codes and the decision problem over `ZMod 5`, and the R1CS of a small
 arithmetic circuit. -/
 
-namespace Cslib.Crypto.Protocols.R1CS
+namespace Cslib.Crypto.Protocols.R1CSTests
 
 open Matrix
 
@@ -53,7 +53,7 @@ example : (cube.A *ᵥ cube.z ![3] ![4, 3]) 0 * (cube.B *ᵥ cube.z ![3] ![4, 3]
 -- The entry-by-entry reading of satisfaction.
 example : ∀ i, (cube.A *ᵥ cube.z ![3] ![4, 2]) i * (cube.B *ᵥ cube.z ![3] ![4, 2]) i =
     (cube.C *ᵥ cube.z ![3] ![4, 2]) i :=
-  (isSatisfying_iff cube ![3] ![4, 2]).1 (by decide)
+  (R1CS.isSatisfying_iff cube ![3] ![4, 2]).1 (by decide)
 
 /-- The elements of `ZMod 5`, which is `Fin 5`, written as `0, …, 4`. -/
 def val5 : ZMod 5 ↪ ℕ :=
@@ -74,12 +74,12 @@ example : r1csSatDec val5 (MetaMathlibExt.BitstringEncoding.bitEncode (cube.code
 
 -- A tuple with `ℓ = n` is the code of no structure, so it is rejected.
 example : r1csSatDec val5 (MetaMathlibExt.BitstringEncoding.bitEncode
-    ((1, 1, 1, [[0]], [[0]], [[0]], [0]) : Code)) = false := by
+    ((1, 1, 1, [[0]], [[0]], [[0]], [0]) : R1CS.Code)) = false := by
   simp only [r1csSatDec, MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode,
     decide_eq_false_iff_not, not_exists, not_and]
   intro S x hS
-  have hn : S.n = 1 := congrArg (fun t : Code => t.2.1) hS
-  have hℓ : S.ℓ = 1 := congrArg (fun t : Code => t.2.2.1) hS
+  have hn : S.n = 1 := congrArg (fun t : R1CS.Code => t.2.1) hS
+  have hℓ : S.ℓ = 1 := congrArg (fun t : R1CS.Code => t.2.2.1) hS
   have := S.ℓ_lt_n
   omega
 
@@ -123,7 +123,7 @@ theorem sqAdd_card : Nat.card {i : Fin sqAdd.size // ∃ x y, sqAdd.gate i = .mu
 -- input `2` its only satisfying witness is the value `2 · 2 = 4` of the multiplication gate.
 example : ∃ (S : R1CS (ZMod 5)) (h : S.ℓ = 1), S.m = 1 ∧ S.n = 3 ∧
     ∀ W : S.Witness, S.IsSatisfying (![2] ∘ Fin.cast h) W ↔ ∀ t, W t = 4 := by
-  obtain ⟨S, h, σ, O, hm, hn, hS⟩ := exists_of_arithmeticCircuit sqAdd sqAdd_card
+  obtain ⟨S, h, σ, O, hm, hn, hS⟩ := R1CS.exists_of_arithmeticCircuit sqAdd sqAdd_card
   have hval : ∀ t, sqAdd.evaluateNode ![2] (σ t) = 4 := fun t => by
     rw [sqAdd_mulGate, ArithmeticCircuit.evaluateNode.eq_1]
     rfl
@@ -136,4 +136,4 @@ example : ∃ (S : R1CS (ZMod 5)) (h : S.ℓ = 1), S.m = 1 ∧ S.n = 3 ∧
     funext t
     rw [hW, hval]
 
-end Cslib.Crypto.Protocols.R1CS
+end Cslib.Crypto.Protocols.R1CSTests

@@ -50,8 +50,8 @@ namespace Cslib.Crypto.Protocols
 
 open Matrix
 
-/-- **R1CS structure.** A rank-1 constraint system (R1CS) structure over $F$ is a tuple
-$(m, n, \ell, A, B, C)$ of natural numbers $m, n, \ell$ with $\ell < n$ and matrices
+/-- **R1CS structure.** Let $F$ be a type. A rank-1 constraint system (R1CS) structure over $F$ is a
+tuple $(m, n, \ell, A, B, C)$ of natural numbers $m, n, \ell$ with $\ell < n$ and matrices
 $A, B, C \in F^{m \times n}$.
 
 Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
@@ -80,8 +80,8 @@ namespace R1CS
 
 variable {F : Type*}
 
-/-- **R1CS instance.** An instance of an R1CS structure $(m, n, \ell, A, B, C)$ over $F$ is a
-vector $x \in F^{\ell}$, given by its entries $x_j \in F$ for $j < \ell$.
+/-- **R1CS instance.** Let $F$ be a type. An instance of an R1CS structure $(m, n, \ell, A, B, C)$
+over $F$ is a vector $x \in F^{\ell}$, given by its entries $x_j \in F$ for $j < \ell$.
 
 Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
 from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
@@ -90,9 +90,9 @@ $x \in F^{\ell}$. -/
 abbrev Instance (S : R1CS F) : Type _ :=
   Fin S.ℓ → F
 
-/-- **R1CS witness.** A witness for an R1CS structure $(m, n, \ell, A, B, C)$ over $F$ is a
-vector $W \in F^{n - \ell - 1}$, given by its entries $W_i \in F$ for $i < n - \ell - 1$. With
-$\ell < n$, the natural-number difference $n - \ell - 1$ is not truncated.
+/-- **R1CS witness.** Let $F$ be a type. A witness for an R1CS structure $(m, n, \ell, A, B, C)$
+over $F$ is a vector $W \in F^{n - \ell - 1}$, given by its entries $W_i \in F$ for
+$i < n - \ell - 1$. With $\ell < n$, the natural-number difference $n - \ell - 1$ is not truncated.
 
 Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
 from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
@@ -102,20 +102,20 @@ $F^{n - \ell - 1}$. -/
 abbrev Witness (S : R1CS F) : Type _ :=
   Fin (S.n - S.ℓ - 1) → F
 
-/-- **Length of $(W, 1, x)$.** For every R1CS structure $(m, n, \ell, A, B, C)$, which has
-$\ell < n$, $n = (n - \ell - 1) + (\ell + 1)$, where $-$ is truncated subtraction of natural
-numbers.
+/-- **Length of $(W, 1, x)$.** Let $F$ be a type. For every R1CS structure $(m, n, \ell, A, B, C)$
+over $F$, which has $\ell < n$, $n = (n - \ell - 1) + (\ell + 1)$, where $-$ is truncated
+subtraction of natural numbers.
 
 Source: derived here. -/
 theorem n_eq_sub_add (S : R1CS F) : S.n = S.n - S.ℓ - 1 + (S.ℓ + 1) := by
   have := S.ℓ_lt_n
   omega
 
-/-- **The vector $z = (W, 1, x)$.** For an R1CS structure $(m, n, \ell, A, B, C)$ over $F$, an
-instance $x \in F^{\ell}$ and a witness $W \in F^{n - \ell - 1}$, the vector
-$z = (W, 1, x) \in F^n$ lists the entries of $W$, then the entry $1$, then the entries of $x$:
-with indices from $0$, $z_i = W_i$ for $i < n - \ell - 1$, $z_{n - \ell - 1} = 1$ and
-$z_{n - \ell + j} = x_j$ for $j < \ell$.
+/-- **The vector $z = (W, 1, x)$.** Let $F$ be a type with a distinguished element $1$. For an R1CS
+structure $(m, n, \ell, A, B, C)$ over $F$, an instance $x \in F^{\ell}$ and a witness
+$W \in F^{n - \ell - 1}$, the vector $z = (W, 1, x) \in F^n$ lists the entries of $W$, then the
+entry $1$, then the entries of $x$: with indices from $0$, $z_i = W_i$ for $i < n - \ell - 1$,
+$z_{n - \ell - 1} = 1$ and $z_{n - \ell + j} = x_j$ for $j < \ell$.
 
 Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
 from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
@@ -124,9 +124,9 @@ $(W, 1, x)$ is chosen here. -/
 def z [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness) : Fin S.n → F :=
   Fin.append W (Fin.cons 1 x) ∘ Fin.cast S.n_eq_sub_add
 
-/-- **Witness entries of $z$.** For an R1CS structure $(m, n, \ell, A, B, C)$ over $F$, an
-instance $x$, a witness $W$ and an index $i < n - \ell - 1$, the entry $i$ of $z = (W, 1, x)$ is
-$W_i$.
+/-- **Witness entries of $z$.** Let $F$ be a type with a distinguished element $1$. For an R1CS
+structure $(m, n, \ell, A, B, C)$ over $F$, an instance $x$, a witness $W$ and an index
+$i < n - \ell - 1$, the entry $i$ of $z = (W, 1, x)$ is $W_i$.
 
 Source: derived here. -/
 theorem z_apply_of_lt [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness) (i : Fin S.n)
@@ -134,8 +134,9 @@ theorem z_apply_of_lt [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness) (i :
   have hi : Fin.cast S.n_eq_sub_add i = Fin.castAdd (S.ℓ + 1) ⟨i, h⟩ := Fin.ext rfl
   simp only [z, Function.comp_apply, hi, Fin.append_left]
 
-/-- **The entry $1$ of $z$.** For an R1CS structure $(m, n, \ell, A, B, C)$ over $F$, an
-instance $x$ and a witness $W$, the entry $n - \ell - 1$ of $z = (W, 1, x)$ is $1$.
+/-- **The entry $1$ of $z$.** Let $F$ be a type with a distinguished element $1$. For an R1CS
+structure $(m, n, \ell, A, B, C)$ over $F$, an instance $x$ and a witness $W$, the entry
+$n - \ell - 1$ of $z = (W, 1, x)$ is $1$.
 
 Source: derived here. -/
 theorem z_apply_eq_one [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness) (i : Fin S.n)
@@ -144,9 +145,9 @@ theorem z_apply_eq_one [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness) (i 
     Fin.ext (by simp [h])
   simp only [z, Function.comp_apply, hi, Fin.append_right, Fin.cons_zero]
 
-/-- **Instance entries of $z$.** For an R1CS structure $(m, n, \ell, A, B, C)$ over $F$, an
-instance $x$, a witness $W$ and $j < \ell$, the entry $n - \ell + j$ of $z = (W, 1, x)$ is
-$x_j$.
+/-- **Instance entries of $z$.** Let $F$ be a type with a distinguished element $1$. For an R1CS
+structure $(m, n, \ell, A, B, C)$ over $F$, an instance $x$, a witness $W$ and $j < \ell$, the entry
+$n - \ell + j$ of $z = (W, 1, x)$ is $x_j$.
 
 Source: derived here. -/
 theorem z_apply_eq_instance [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness) (j : Fin S.ℓ)
@@ -156,9 +157,11 @@ theorem z_apply_eq_instance [One F] (S : R1CS F) (x : S.Instance) (W : S.Witness
     Fin.ext (by simp only [Fin.val_cast, Fin.val_natAdd, Fin.val_succ]; omega)
   simp only [z, Function.comp_apply, hi, Fin.append_right, Fin.cons_succ]
 
-/-- **Satisfying pair.** For an R1CS structure $(m, n, \ell, A, B, C)$ over $F$, an instance
-$x \in F^{\ell}$ and a witness $W \in F^{n - \ell - 1}$, the pair $(x, W)$ is satisfying iff
-$(Az) \circ (Bz) = Cz$ for $z = (W, 1, x)$, where $\circ$ is the entrywise (Hadamard) product,
+/-- **Satisfying pair.** Let $F$ be a non-associative semiring: a commutative additive monoid with
+$0$ and a multiplication with $1$ that distributes over addition and has $0$ as an absorbing
+element, not necessarily associative. For an R1CS structure $(m, n, \ell, A, B, C)$ over $F$, an
+instance $x \in F^{\ell}$ and a witness $W \in F^{n - \ell - 1}$, the pair $(x, W)$ is satisfying
+iff $(Az) \circ (Bz) = Cz$ for $z = (W, 1, x)$, where $\circ$ is the entrywise (Hadamard) product,
 that is, $(Az)_i \, (Bz)_i = (Cz)_i$ for every $i < m$.
 
 Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
@@ -168,8 +171,10 @@ the order $(W, 1, x)$ of $z$ is chosen here. -/
 def IsSatisfying [NonAssocSemiring F] (S : R1CS F) (x : S.Instance) (W : S.Witness) : Prop :=
   (S.A *ᵥ S.z x W) * (S.B *ᵥ S.z x W) = S.C *ᵥ S.z x W
 
-/-- **Satisfying pairs, entry by entry.** For an R1CS structure $(m, n, \ell, A, B, C)$ over
-$F$, an instance $x$ and a witness $W$, the pair $(x, W)$ is satisfying iff
+/-- **Satisfying pairs, entry by entry.** Let $F$ be a non-associative semiring: a commutative
+additive monoid with $0$ and a multiplication with $1$ that distributes over addition and has $0$ as
+an absorbing element, not necessarily associative. For an R1CS structure $(m, n, \ell, A, B, C)$
+over $F$, an instance $x$ and a witness $W$, the pair $(x, W)$ is satisfying iff
 $(Az)_i \, (Bz)_i = (Cz)_i$ for every $i < m$, where $z = (W, 1, x)$.
 
 Source: derived here, as the entrywise form of the satisfaction condition of Abhiram Kothapalli,
@@ -193,7 +198,7 @@ Source: derived here. -/
 abbrev Code : Type :=
   ℕ × ℕ × ℕ × List (List ℕ) × List (List ℕ) × List (List ℕ) × List ℕ
 
-/-- **Code of an R1CS structure with an instance.** For an injective encoding
+/-- **Code of an R1CS structure with an instance.** Let $F$ be a type. For an injective encoding
 $e : F \hookrightarrow \mathbb{N}$ of the elements of $F$, the code of an R1CS structure
 $(m, n, \ell, A, B, C)$ over $F$ with an instance $x \in F^{\ell}$ is the tuple
 $(m, n, \ell, A', B', C', x')$ with $x' = (e(x_0), \dots, e(x_{\ell - 1}))$ and, for each
@@ -392,18 +397,17 @@ private theorem circuitR1CS_C_mulVec (c : ArithmeticCircuit F (Fin k) ι) {m : �
   change Pi.single (witnessVar k m t) (1 : F) ⬝ᵥ v = v (witnessVar k m t)
   rw [single_dotProduct, one_mul]
 
-/-- **Arithmetic circuits are expressed by R1CS.** Let $F$ be a ring and let $c$ be an
-arithmetic circuit over $F$ with inputs $a = (a_0, \dots, a_{k-1}) \in F^k$, outputs indexed by
-$\iota$ and $m$ multiplication gates (gates that multiply two operands, also when an operand is
-a constant). Count as the wires of $c$ the constant wire $1$, the $k$ input wires and the output
-wires of its $m$ multiplication gates, $k + m + 1$ wires in all (constant operands, additions and
-subtractions add no wire). Then there are an R1CS structure
-$(m', n, \ell, A, B, C)$ over $F$ with $m' = m$ constraints, $n = k + m + 1$ variables and
-$\ell = k$, a bijection $\sigma$ from $\{0, \dots, m - 1\}$ onto the multiplication gates of $c$,
-and a matrix $O \in F^{\iota \times n}$ such that for every input $a \in F^k$, taken as the
-instance: a witness $W \in F^{m}$ makes $(a, W)$ satisfying if and only if $W_t$ is the value
-at $a$ of the gate $\sigma(t)$ for every $t < m$; and the outputs of $c$ at $a$ are $O z$ for
-$z = (W, 1, a)$ with that witness $W$.
+/-- **Arithmetic circuits are expressed by R1CS.** Let $F$ be a ring and let $c$ be an arithmetic
+circuit over $F$ with inputs $a = (a_0, \dots, a_{k-1}) \in F^k$, outputs indexed by a type $\iota$
+and $m$ multiplication gates (gates that multiply two operands, also when an operand is a constant).
+Count as the wires of $c$ the constant wire $1$, the $k$ input wires and the output wires of its $m$
+multiplication gates, $k + m + 1$ wires in all (constant operands, additions and subtractions add no
+wire). Then there are an R1CS structure $(m', n, \ell, A, B, C)$ over $F$ with $m' = m$ constraints,
+$n = k + m + 1$ variables and $\ell = k$, a bijection $\sigma$ from $\{0, \dots, m - 1\}$ onto the
+multiplication gates of $c$, and a matrix $O \in F^{\iota \times n}$ such that for every input
+$a \in F^k$, taken as the instance: a witness $W \in F^{m}$ makes $(a, W)$ satisfying if and only if
+$W_t$ is the value at $a$ of the gate $\sigma(t)$ for every $t < m$; and the outputs of $c$ at $a$
+are $O z$ for $z = (W, 1, a)$ with that witness $W$.
 
 Source: derived here, after Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive
 Zero-Knowledge Arguments from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the
@@ -481,16 +485,17 @@ end Circuit
 end R1CS
 
 open Classical in
-/-- **R1CS satisfiability.** For an injective encoding $e : F \hookrightarrow \mathbb{N}$ of the
-elements of $F$, R1CS satisfiability over $F$ is the decision problem that accepts a bitstring
+/-- **R1CS satisfiability.** For a non-associative semiring $F$ (a commutative additive monoid with
+$0$ and a multiplication with $1$ that distributes over addition and has $0$ as an absorbing
+element, not necessarily associative) and an injective encoding $e : F \hookrightarrow \mathbb{N}$
+of its elements, R1CS satisfiability over $F$ is the decision problem that accepts a bitstring
 exactly when it decodes, under the canonical bitstring encoding of tuples of natural numbers and
-lists (natural numbers in binary), to the code of an R1CS structure $(m, n, \ell, A, B, C)$ over
-$F$ with an instance $x$ such that some witness $W$ makes $(x, W)$ satisfying. That code is the
-tuple $(m, n, \ell, A', B', C', x')$ with $x' = (e(x_0), \dots, e(x_{\ell - 1}))$ and, for each
+lists (natural numbers in binary), to the code of an R1CS structure $(m, n, \ell, A, B, C)$ over $F$
+with an instance $x$ such that some witness $W$ makes $(x, W)$ satisfying. That code is the tuple
+$(m, n, \ell, A', B', C', x')$ with $x' = (e(x_0), \dots, e(x_{\ell - 1}))$ and, for each
 $M \in \{A, B, C\}$, $M'$ the list of the $m$ rows of $M$ in order, row $i$ being the list
-$(e(M_{i,0}), \dots, e(M_{i,n-1}))$. Every other bitstring is rejected, including one that does
-not decode and one that decodes to a tuple that is the code of no R1CS structure with an
-instance.
+$(e(M_{i,0}), \dots, e(M_{i,n-1}))$. Every other bitstring is rejected, including one that does not
+decode and one that decodes to a tuple that is the code of no R1CS structure with an instance.
 
 Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
 from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
