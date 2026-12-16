@@ -237,10 +237,11 @@ public theorem swap_iff {V : Type*} [DecidableEq V] (f : V → V) {a b : V} (ne 
   · simp [y, Ne.symm ne, eq_comm]
   · simp [x, y, swap_apply_of_ne_of_ne x y, eq_comm]
 
-/-- **Exact decomposition.** Every commuting transposition either exchanges sibling leaves,
-exchanges two isolated fixed points, or acts within a single bare two-cycle component.
-Thus $T=C+\binom A2+B$ on every map, where $C$ counts sibling pairs, $A$ isolated
-fixed points and $B$ bare two-cycles.
+-- Every commuting transposition either exchanges sibling leaves, exchanges two isolated fixed
+-- points, or acts within a single bare two-cycle component.
+/-- **Exact decomposition.** For every map $f$ on a finite set, $T=C+\binom A2+B$, where $T$ counts
+the transpositions that commute with $f$, $C$ counts sibling pairs, $A$ isolated fixed points and
+$B$ bare two-cycle components.
 
 Source: derived here by applying commutation at the swapped labels and at all other inputs. -/
 public theorem decomposition {V} [Fintype V] [DecidableEq V] (f : V → V) :
@@ -1590,9 +1591,11 @@ public theorem sibling_second {n : ℕ} (hn : 4 ≤ n) :
   rw [avgCC, avgC, cSecond, pairChoices hn, show n - 3 + 1 = n - 2 by omega, show n - 4 + 2 =
     n - 2 by omega]
 
-/-- **Deleting an exceptional pair.** Weighting a map by its number of exceptional swaps
-and then counting its sibling pairs gives the exceptional mean times the sibling mean on
-$n-2$ labels. The identity does not assert independence.
+-- The identity does not assert independence.
+/-- **Deleting an exceptional pair.** For a uniform map $f$ on $n$ labels, the expectation of
+$C\cdot D$, where $C$ is the number of sibling pairs (`siblings f`) and $D$ the number of other
+commuting transpositions (`residual f`), equals $\mathbb E D$ times the expected number of sibling
+pairs of a uniform map on $n-2$ labels.
 
 Source: derived here from the uniform complement of either kind of marked exceptional pair. -/
 public theorem marked_sibling_mean (n : ℕ) :
@@ -1635,9 +1638,10 @@ private lemma pm (u : ℝ≥0) (a : ℕ) : poi u a = (poissonMeasure u).real {a}
   unfold poi series
   ring
 
-/-- **Joint law of isolated loops and bare two-cycles.** The two component counts tend
-to independent Poisson variables of rates $e^{-1}$ and $e^{-2}/2$, respectively.
-Each fixed joint atom converges to the product of its two masses.
+/-- **Joint law of isolated loops and bare two-cycles.** For a uniform map on $n$ labels, as
+$n\to\infty$, the numbers $A$ of isolated fixed points and $B$ of bare two-cycle components converge
+jointly to independent Poisson variables of means $e^{-1}$ and $e^{-2}/2$: for all $a$, $b$, the
+probability that $A=a$ and $B=b$ tends to the product of the corresponding Poisson masses.
 
 Source: derived here by binomial inversion of the joint factorial moments. The
 limiting factors use Mathlib’s `ProbabilityTheory.poissonMeasure`. -/
