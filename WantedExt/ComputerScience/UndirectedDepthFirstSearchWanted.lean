@@ -15,11 +15,11 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 /-!
 # Depth-first search of a connected undirected graph: the search it carries out
 
-For a connected simple graph `G`, an adjacency structure `adj` of `G` and a start vertex `s`, the
-recursive procedure of `CSLibExt.Algorithms.Lean.Graph.UndirectedDepthFirstSearch` has a result,
-and every result numbers the vertices in the discovery order of the left-first search
-`DepthFirstSearch.dfs adj [s]` and lists its tree arcs as that search lists its
-`(child, parent)` pairs.
+This module states, without proof, that for a connected simple graph `G`, an adjacency structure
+`adj` of `G` and a start vertex `s`, the recursive procedure of
+`CSLibExt.Algorithms.Lean.Graph.UndirectedDepthFirstSearch` has a result, and that every result
+numbers the vertices in the discovery order of the left-first search `DepthFirstSearch.dfs adj [s]`
+and lists its tree arcs as that search lists its `(child, parent)` pairs.
 
 ## References
 
@@ -35,14 +35,10 @@ universe u
 
 /-- **The procedure DFS carries out left-first depth-first search.** Let $V$ be a set with
 decidable equality and a hash function, let $G$ be a connected simple graph on $V$, let $A$ be a
-directed adjacency graph on $V$ that is an adjacency structure of $G$, and let $s \in V$. Hopcroft
-and Tarjan state that the procedure DFS performs a depth-first search of a connected undirected
-graph and gives the vertices the numbers $1, 2, \dots$ in the order in which that search reaches
-them; they refer the proof to Tarjan's paper on depth-first search (TR 73-165, §3, pp. 10–12 and
-Lemma 3, with its reference [6], p. 43). In the form stated here: the depth-first search of $A$
-from $s$ has a result, and every result $\tau$ satisfies the following two conditions, in which
-the left-first search is the left-first depth-first search of $A$ from the list of roots
-consisting of $s$ alone.
+directed adjacency graph on $V$ that is an adjacency structure of $G$, and let $s \in V$. Then the
+depth-first search of $A$ from $s$ has a result, and every result $\tau$ satisfies the following
+two conditions, in which the left-first search is the left-first depth-first search of $A$ from
+the list of roots consisting of $s$ alone.
 
 1. Every $v \in V$ occurs in the list of the vertices in the order in which the left-first search
    discovers them, and $\mathrm{NUMBER}(v) = k + 1$ for the numbering $\mathrm{NUMBER}$ of
@@ -53,9 +49,13 @@ consisting of $s$ alone.
    (child, parent) pairs that the left-first search records, in the order in which it records
    them.
 
-Source: derived here, after [J. Hopcroft and R. Tarjan, *Efficient Planarity Testing*, Cornell
-University TR 73-165, April 1973 (§3, p. 10: depth-first search; pp. 11–12: the procedure DFS and
-Lemma 3)][hopcroft1973planarity]. -/
+Source: [J. Hopcroft and R. Tarjan, *Efficient Planarity Testing*, Cornell University TR 73-165,
+April 1973 (§3, pp. 10–12)][hopcroft1973planarity]. The report gives the procedure DFS, which
+numbers the vertices from $1$ in the order in which the search reaches them (p. 11), and states as
+its Lemma 3 that the procedure carries out a depth-first search, referring the proof to Tarjan's
+article on depth-first search, its reference [6] (p. 12). The source does not prove the form
+stated here, which compares the procedure with the left-first depth-first search of the adjacency
+structure and with the (child, parent) pairs that this search records. -/
 public theorem_wanted exists_isSearchResult_and_eq_dfs {V : Type u} [DecidableEq V] [Hashable V]
     (G : SimpleGraph V) (hG : G.Connected) (adj : DirectedAdjacency V)
     (hadj : IsAdjacencyStructure G adj) (s : V) :
