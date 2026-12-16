@@ -468,29 +468,29 @@ private theorem Inv.not_infix_fin {α : Type*} [DecidableEq α] {S L T : List (L
     (hI : Inv S L T) {t z : List α} (ht : t ∈ T) (hz : z ∈ L) : ¬ z <:+: t :=
   fun h => hI.compatL t ht z hz ((compat_self t).infix h)
 
-/-- What a run of MGREEDY from `S`, with working list `L` and finished list `T`, keeps true about
-`T` beyond the invariant `Inv` of the proof of `mgreedy_le_four_opt`: the finished strings are
-substring-free, no finished string is a factor of a working string, and the overlaps of a finished
-string with a working string, either way, are at most the self-overlap of the finished string. -/
-private structure TInv {α : Type*} [DecidableEq α] (S L T : List (List α)) : Prop where
+/-- What a run of MGREEDY with working list `L` and finished list `T` keeps true about `T`, beyond
+the invariant `Inv` of the proof of `mgreedy_le_four_opt`: the finished strings are substring-free,
+no finished string is a factor of a working string, and the overlaps of a finished string with a
+working string, either way, are at most the self-overlap of the finished string. -/
+private structure TInv {α : Type*} [DecidableEq α] (L T : List (List α)) : Prop where
   tfree : SubstringFree T
   finL : ∀ t ∈ T, ∀ z ∈ L, ¬ t <:+: z
   ovT : ∀ t ∈ T, ∀ z ∈ L, overlap t z ≤ overlap t t ∧ overlap z t ≤ overlap t t
 
-private theorem tinv_nil {α : Type*} [DecidableEq α] (S L : List (List α)) : TInv S L [] where
+private theorem tinv_nil {α : Type*} [DecidableEq α] (L : List (List α)) : TInv L [] where
   tfree _ hs := absurd hs List.not_mem_nil
   finL _ ht := absurd ht List.not_mem_nil
   ovT _ ht := absurd ht List.not_mem_nil
 
-private theorem TInv.perm {α : Type*} [DecidableEq α] {S L L' T : List (List α)}
-    (hJ : TInv S L T) (h : L.Perm L') : TInv S L' T where
+private theorem TInv.perm {α : Type*} [DecidableEq α] {L L' T : List (List α)}
+    (hJ : TInv L T) (h : L.Perm L') : TInv L' T where
   tfree := hJ.tfree
   finL t ht z hz := hJ.finL t ht z (h.symm.subset hz)
   ovT t ht z hz := hJ.ovT t ht z (h.symm.subset hz)
 
 private theorem tinv_merge {α : Type*} [DecidableEq α] {S T : List (List α)} {x y : List α}
-    {rest : List (List α)} (hI : Inv S (x :: y :: rest) T) (hJ : TInv S (x :: y :: rest) T) :
-    TInv S (mergeStr x y :: rest) T := by
+    {rest : List (List α)} (hI : Inv S (x :: y :: rest) T) (hJ : TInv (x :: y :: rest) T) :
+    TInv (mergeStr x y :: rest) T := by
   have hx : x ∈ x :: y :: rest := List.mem_cons_self
   have hy : y ∈ x :: y :: rest := List.mem_cons_of_mem _ List.mem_cons_self
   have hr : ∀ z ∈ rest, z ∈ x :: y :: rest := fun z hz =>
@@ -514,9 +514,9 @@ private theorem tinv_merge {α : Type*} [DecidableEq α] {S T : List (List α)} 
     · exact hJ.ovT t ht w (hr w hw)
 
 private theorem tinv_finish {α : Type*} [DecidableEq α] {S T : List (List α)} {x : List α}
-    {rest : List (List α)} (hI : Inv S (x :: rest) T) (hJ : TInv S (x :: rest) T)
+    {rest : List (List α)} (hI : Inv S (x :: rest) T) (hJ : TInv (x :: rest) T)
     (hmax : ∀ a ∈ x :: rest, ∀ b ∈ x :: rest, overlap a b ≤ overlap x x) :
-    TInv S rest (x :: T) := by
+    TInv rest (x :: T) := by
   have hx : x ∈ x :: rest := List.mem_cons_self
   have hr : ∀ z ∈ rest, z ∈ x :: rest := fun z hz => List.mem_cons_of_mem _ hz
   have hxr : x ∉ rest := (List.nodup_cons.mp hI.nodup).1
@@ -541,7 +541,7 @@ private theorem tinv_finish {α : Type*} [DecidableEq α] {S T : List (List α)}
     · exact hJ.ovT t ht z (hr z hz)
 
 private theorem run_tinv {α : Type*} [DecidableEq α] {S L T R : List (List α)}
-    (h : MGreedyReaches L T R) (hI : Inv S L T) (hJ : TInv S L T) : TInv S [] R := by
+    (h : MGreedyReaches L T R) (hI : Inv S L T) (hJ : TInv L T) : TInv [] R := by
   induction h with
   | done T => exact hJ
   | mergeStep L T i j hij hmax R h ih =>
@@ -666,7 +666,7 @@ public theorem tgreedy_le_three_opt_of_nodup (S : List (List α)) (hnd : S.Nodup
     (hr : GreedyReaches T r) :
     IsSuperstring r S ∧ r.length ≤ 3 * optLength S := by
   have hI := run_inv hT (inv_init hnd hfree)
-  have hJ := run_tinv hT (inv_init hnd hfree) (tinv_nil S S)
+  have hJ := run_tinv hT (inv_init hnd hfree) (tinv_nil S)
   refine ⟨fun s hs => ?_, ?_⟩
   · obtain ⟨z, hz, hsz⟩ := hI.cover s hs
     exact hsz.trans (greedy_infix hr z (hz.resolve_left List.not_mem_nil))

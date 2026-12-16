@@ -16,7 +16,8 @@ import all CSLibExtTest.Biology.ComputationalBiology.ShortestSuperstringMGreedy
 
 * From `abc, bca, xyx`, MGREEDY ends with the finished list `xyx, abca` (a run from the tests of
   MGREEDY), and GREEDY merges these two strings, which do not overlap, into `xyxabca`.
-  `tgreedy_le_three_opt` applies to this run, and its bound gives `OPT ≥ 3` for that list.
+  `tgreedy_le_three_opt` applies to this run, and the bound of `tgreedy_le_three_opt_of_nodup`
+  gives `OPT ≥ 3` for that list.
 * The hypothesis that `S` has no repetition cannot be dropped: from five copies of `[0]`, a
   nonempty substring-free list, MGREEDY can finish `[0]`, `[0, 0]` and `[0, 0]`, and GREEDY then
   outputs `[0, 0, 0, 0]`, of length `4`, while a shortest common superstring has length `1`.
