@@ -11,14 +11,14 @@ Then $\tau$ extends to a continuous homomorphism $\widetilde{\tau} \colon G \to 
 - [Topological group](../../../Topology/topological-groups/topological-group.md)
 - [Subgroup](../../group-basics/subgroup.md)
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
-- [CAT(0) spaces](../../../Geometry/metric-geometry/cat-0-spaces/is-catzero.md)
+- [CAT(0) spaces](../../../Geometry/metric-geometry/nonpositive-curvature/cat-0-spaces/is-catzero.md)
 
 ## Proof depends on
 
 - [Topological group](../../../Topology/topological-groups/topological-group.md)
 - [Haar measure](../../../MeasureTheory/haar-measure/is-haar-measure.md)
 - [Banach–Alaoglu–Bourbaki theorem](../../../Analysis/banach-spaces/duality-and-weak-topologies/banach-alaoglu-theorem/banach-alaoglu-bourbaki.md)
-- [CAT(0) spaces](../../../Geometry/metric-geometry/cat-0-spaces/is-catzero.md)
+- [CAT(0) spaces](../../../Geometry/metric-geometry/nonpositive-curvature/cat-0-spaces/is-catzero.md)
 
 ## Expansion
 

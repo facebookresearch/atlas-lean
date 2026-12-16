@@ -50,7 +50,8 @@ space and $m,n\ge0$. Write $J(x,y)$ for the $(m+n)$-tuple obtained by appending 
 $x\in A^m$. For any $S\subseteq A^m\times A^n$, $J(S)$ is measurable in $A^{m+n}$ if and only
 if $S$ is measurable in $A^m\times A^n$, with product σ-algebras throughout.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here using the measurable equivalence that concatenates the blocks.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem measurableSet_image_finAppend_iff [MeasurableSpace A]
     {S : Set ((Fin m → A) × (Fin n → A))} :
     MeasurableSet ((fun z ↦ Fin.append z.1 z.2) '' S) ↔ MeasurableSet S := by
@@ -67,31 +68,37 @@ $m,n\ge0$, the coordinate concatenation $J:A^m\times A^n\to A^{m+n}$ is measurab
 pushes $\mu^{\otimes m}\times\mu^{\otimes n}$ forward to $\mu^{\otimes(m+n)}$. A power
 with no coordinates is the one-point probability space.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here by reindexing the product measure.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem volumePreserving_finAppend (A : Type*) [MeasureSpace A] [SigmaFinite (volume : Measure A)]
     (m n : ℕ) : MeasurePreserving (fun z : (Fin m → A) × (Fin n → A) ↦ Fin.append z.1 z.2) := by
   rw [← appendEquiv_coe]
   exact appendEquiv_preserving
 
 /-- **Outer measure of the image of a set of coordinate pairs.** Let $\mu$ be σ-finite on
-$A$ and let $m,n\ge0$. For a subset $S\subseteq A^m\times A^n$, its outer measure for the
-product of the two coordinate-block measures equals the outer measure of its concatenated
-image $J(S)$ for the $(m+n)$-fold product. No measurability of $S$ is assumed.
+$A$, let $m,n\ge0$, and let $J:A^m\times A^n\to A^{m+n}$ append the second tuple to the first.
+For a subset $S\subseteq A^m\times A^n$, its outer measure for
+$\mu^{\otimes m}\times\mu^{\otimes n}$ equals the outer measure of $J(S)$ for
+$\mu^{\otimes(m+n)}$. No measurability of $S$ is assumed.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here for arbitrary subsets, since $J$ is a measure-preserving measurable
+equivalence.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem volume_image_finAppend [MeasureSpace A] [SigmaFinite (volume : Measure A)]
     (S : Set ((Fin m → A) × (Fin n → A))) :
     volume ((fun z ↦ Fin.append z.1 z.2) '' S) = volume S := by
   rw [← appendEquiv_coe, ← (appendEquiv_preserving (A := A) (m := m) (n := n)).map_eq,
     (appendEquiv A m n).measurableEmbedding.map_apply, (appendEquiv A m n).injective.preimage_image]
 
-/-- **Integration in two finite coordinate blocks.** Let $\mu$ be σ-finite on $A$, and let
-$f:A^{m+n}\to[0,\infty]$ be measurable for the product σ-algebra, with $m,n\ge0$. Integrating
-$f$ for the $(m+n)$-fold product gives the same result as integrating $f(J(x,y))$ first in
-$y$ with the $n$-fold product and then in $x$ with the $m$-fold product. Here $J$ appends the
-second tuple to the first.
+/-- **Integration in two finite coordinate blocks.** Let $\mu$ be σ-finite on $A$, let
+$m,n\ge0$, let $J:A^m\times A^n\to A^{m+n}$ append the second tuple to the first, and let
+$f:A^{m+n}\to[0,\infty]$ be measurable for the product σ-algebra. The integral of $f$ for
+$\mu^{\otimes(m+n)}$ equals the integral of $f(J(x,y))$ taken first in $y$ for
+$\mu^{\otimes n}$ and then in $x$ for $\mu^{\otimes m}$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here from measure preservation and Tonelli’s theorem. See also R. F. Bass, *Real
+Analysis for Graduate Students*, v5.0, §11.2, Theorem 11.3, pp. 93–94.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_finAppend [MeasureSpace A] [SigmaFinite (volume : Measure A)]
     (m n : ℕ) {f : (Fin (m + n) → A) → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ z, f z = ∫⁻ x : Fin m → A, ∫⁻ y : Fin n → A, f (Fin.append x y) := by
