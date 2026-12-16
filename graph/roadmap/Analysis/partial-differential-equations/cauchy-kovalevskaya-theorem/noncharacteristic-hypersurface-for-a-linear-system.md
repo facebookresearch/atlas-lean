@@ -1,20 +1,14 @@
 # Noncharacteristic hypersurface for a linear system
 
-Let $P(x,\partial)=\sum_{|\alpha|\le m} A_\alpha(x)(-i\partial)^\alpha$ be a linear differential operator of order $m$ with square matrix coefficients. At a point $x_0$ of a regular hypersurface $\phi=0$, where $\phi$ has $m$ continuous derivatives and $D\phi(x_0)\ne0$, form the principal symbol using only order-$m$ coefficients:
+Let $d,s,m$ be natural numbers, and for each multi-index $\alpha\in\mathbb N^d$ let $A_\alpha:\mathbb R^d\to\mathbb C^{s\times s}$ be a square matrix coefficient of the linear differential operator $P(x,\partial)=\sum_{|\alpha|\le m} A_\alpha(x)(-i\partial)^\alpha$ of order $m$. Its principal symbol at a point $x_0\in\mathbb R^d$ and a vector $\xi\in\mathbb R^d$ uses only the coefficients of total order $m$:
 
 $$\Lambda(x_0,\xi)=\sum_{|\alpha|=m} A_\alpha(x_0)\xi^\alpha,\qquad \xi^\alpha=\prod_j\xi_j^{\alpha_j}.$$
 
-The hypersurface is noncharacteristic at $x_0$ precisely when $\det\Lambda(x_0,D\phi(x_0))\ne0$. This tests the linear operator on the conormal to the surface; the lower-order coefficients do not enter the test.
+For a function $\phi:\mathbb R^d\to\mathbb R$ and a point $x_0\in\mathbb R^d$, the hypersurface $\phi=0$ is noncharacteristic at $x_0$ exactly when $\phi(x_0)=0$, $\phi$ has continuous derivatives of every order up to $m$ on $\mathbb R^d$, its derivative $D\phi(x_0)$ is nonzero, and
 
-## Expansion
+$$\det\Lambda(x_0,\nu)\ne0,$$
 
-Statement prerequisites:
-
-- [Model space $\mathbb{R}^d$ of the Cauchy–Kovalevskaya problem](e.md)
-- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Mixed Partial](../../distributions/spaces-of-test-functions/mixed-partial.md)
-- [Multi-index monomial](../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/monomial-2.md)
-- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md): the nonzero determinant tests invertibility of the square symbol matrix.
+where $\nu\in\mathbb R^d$ is the conormal vector of the surface at $x_0$, the vector with $D\phi(x_0)v=\langle\nu,v\rangle$ for every $v\in\mathbb R^d$.
 
 ## Sources
 
