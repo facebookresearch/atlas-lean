@@ -1,6 +1,6 @@
 # No partial recursive function selects an element outside a recursively enumerable set
 
-Let $\varphi_n$ be the $n$th partial recursive function and $W_n$ its domain, for $n\in\mathbb{N}$. Fix $k\in\mathbb{N}$ with $k>0$. No partial recursive function $g:\mathbb{N}^{k+2}\to\mathbb{N}$ has the following property: for every $n,x_0,\ldots,x_k\in\mathbb{N}$ with
+Let $\varphi_n$ be the $n$th partial recursive function, given by $\varphi_n(k)=T_n(s_1^{\,k+1})$, where $T_n$ is the $n$th Turing machine with alphabet $\{s_0,s_1\}$ and $s_1^{\,k+1}$ is the tape carrying $k+1$ successive copies of $s_1$, and let $W_n$ be its domain, for $n\in\mathbb{N}$. Fix $k\in\mathbb{N}$ with $k>0$. No partial recursive function $g:\mathbb{N}^{k+2}\to\mathbb{N}$ has the following property: for every $n,x_0,\ldots,x_k\in\mathbb{N}$ with
 
 $$
 |\{x_0,\ldots,x_k\}\cap W_n|\leq1,
@@ -18,9 +18,8 @@ None.
 
 ## Expansion
 
-- Define the enumeration of partial recursive functions $\varphi_n$ and their domains $W_n$ by Turing machines (Chiodo, arXiv:1002.2786v3, §2).
-- Prove that every partial recursive $f:\mathbb{N}^{2}\to\mathbb{N}$ admits a recursive $s:\mathbb{N}\to\mathbb{N}$ with $f(n,m)=\varphi_{s(n)}(m)$ for all $n,m\in\mathbb{N}$ (used without proof in Chiodo, arXiv:1002.2786v3, §3, proof of Lemma 3.4).
-- Prove that for every recursive $s:\mathbb{N}\to\mathbb{N}$ there exists $t\in\mathbb{N}$ with $\varphi_t=\varphi_{s(t)}$ (used without proof in Chiodo, arXiv:1002.2786v3, §3, proof of Lemma 3.4).
+- Prove that every partial recursive $f:\mathbb{N}^{2}\to\mathbb{N}$ admits a recursive $s:\mathbb{N}\to\mathbb{N}$ with $f(n,m)=\varphi_{s(n)}(m)$ for all $n,m\in\mathbb{N}$ (used without proof in Chiodo, 2011, §3, proof of Lemma 3.4).
+- Prove that for every recursive $s:\mathbb{N}\to\mathbb{N}$ there exists $t\in\mathbb{N}$ with $\varphi_t=\varphi_{s(t)}$ (used without proof in Chiodo, 2011, §3, proof of Lemma 3.4).
 
 ## Sources
 

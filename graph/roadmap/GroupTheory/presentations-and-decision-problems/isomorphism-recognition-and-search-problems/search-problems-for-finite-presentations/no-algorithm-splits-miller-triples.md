@@ -1,8 +1,8 @@
 # No algorithm splits the promised triple free products in Miller's family
 
-Let $W_m$ be the domain of the $m$th partial recursive function, and for a finite presentation $P$ write $\overline{P}$ for the [group](../../../group-basics/group.md) it [presents](../../finite-generation-and-presentation/generators-and-relations/presented-group.md). Fix a recursive construction of finite presentations $\Pi_{m,n}$, for $m,n\in\mathbb{N}$, of perfect groups such that $\overline{\Pi}_{m,n}=\{1\}$ if and only if $n\in W_m$, and such that every non-trivial $\overline{\Pi}_{m,n}$ has rank $2$ (the least number of elements generating it is $2$).
+Let $W_m$ be the domain of the $m$th partial recursive function $\varphi_m$, given by $\varphi_m(k)=T_m(s_1^{\,k+1})$, where $T_m$ is the $m$th Turing machine with alphabet $\{s_0,s_1\}$ and $s_1^{\,k+1}$ is the tape carrying $k+1$ successive copies of $s_1$, and for a finite presentation $P$ write $\overline{P}$ for the [group](../../../group-basics/group.md) it [presents](../../finite-generation-and-presentation/generators-and-relations/presented-group.md). Fix a recursive construction of finite presentations $\Pi_{m,n}$, for $m,n\in\mathbb{N}$, of perfect groups (groups equal to their commutator subgroup) such that $\overline{\Pi}_{m,n}=\{1\}$ if and only if $n\in W_m$, and such that every non-trivial $\overline{\Pi}_{m,n}$ has rank $2$ (the least number of elements generating it is $2$).
 
-No algorithm terminates on every input finite presentation of the form
+For finite presentations $P$ and $P'$, write $P*P'$ for their free product presentation, whose generators and relators are the disjoint unions of theirs. No algorithm terminates on every input finite presentation of the form
 
 $$
 Q:=\Pi_{n,a}*\Pi_{n,b}*\Pi_{n,c},
@@ -30,13 +30,9 @@ $$
 
 ## Expansion
 
-- Define the enumeration of partial recursive functions and their domains $W_m$ by Turing machines (Chiodo, arXiv:1002.2786v3, §2).
-- Define perfect groups (Chiodo, arXiv:1002.2786v3, §2).
-- Define free-product indecomposability (Chiodo, arXiv:1002.2786v3, §1).
-- Define free products of finite group presentations (Chiodo, arXiv:1002.2786v3, §1).
-- Prove that two finite free-product decompositions of a finitely presented group into indecomposable groups have the same number of factors and isomorphic factors after a permutation (used without proof in Chiodo, arXiv:1002.2786v3, §5, proof of Lemma 5.4).
-- Prove that every non-trivial finitely generated group is a free product of finitely many indecomposable groups (used without proof in Chiodo, arXiv:1002.2786v3, §5, proof of Lemma 5.4).
-- Prove that there is an algorithm that, on input two finite group presentations, halts if and only if their groups are isomorphic and then outputs an explicit isomorphism on generators (used without proof in Chiodo, arXiv:1002.2786v3, §5, proof of Lemma 5.4).
+- Prove that two finite free-product decompositions of a finitely presented group into indecomposable groups have the same number of factors and isomorphic factors after a permutation (used without proof in Chiodo, 2011, §5, proof of Lemma 5.4).
+- Prove that every non-trivial finitely generated group is a free product of finitely many indecomposable groups (used without proof in Chiodo, 2011, §5, proof of Lemma 5.4).
+- Prove that there is an algorithm that, on input two finite group presentations, halts if and only if their groups are isomorphic and then outputs an explicit isomorphism on generators (used without proof in Chiodo, 2011, §5, proof of Lemma 5.4).
 
 ## Sources
 

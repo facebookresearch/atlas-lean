@@ -21,8 +21,8 @@ As a consequence, Stallings' theorem that a finitely generated group with more t
 
 ## Expansion
 
-- Define perfect groups (Chiodo, arXiv:1002.2786v3, §2).
-- Prove that an explicit recursive procedure constructs, for $m,n\in\mathbb{N}$, finite presentations $\Pi_{m,n}$ of perfect groups such that the group $\overline{\Pi}_{m,n}$ [presented](../../finite-generation-and-presentation/generators-and-relations/presented-group.md) by $\Pi_{m,n}$ is trivial if and only if $n\in W_m$, the domain of the $m$th partial recursive function, and every non-trivial $\overline{\Pi}_{m,n}$ has rank $2$ (the least number of elements generating it is $2$) (Chiodo, arXiv:1002.2786v3, §2, Theorem 2.6 and Corollary 2.5).
+- Define a group to be *perfect* if it equals its commutator subgroup (used without definition in Chiodo, 2011, §1).
+- Prove that an explicit recursive procedure constructs, for $m,n\in\mathbb{N}$, finite presentations $\Pi_{m,n}$ of perfect groups such that the group $\overline{\Pi}_{m,n}$ [presented](../../finite-generation-and-presentation/generators-and-relations/presented-group.md) by $\Pi_{m,n}$ is trivial if and only if $n\in W_m$, the domain of the $m$th partial recursive function, and every non-trivial $\overline{\Pi}_{m,n}$ has rank $2$ (the least number of elements generating it is $2$) (Chiodo, 2011, §2, Theorem 2.6 and Corollary 2.5).
 
 ## Sources
 
