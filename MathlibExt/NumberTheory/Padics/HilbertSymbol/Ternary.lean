@@ -420,8 +420,8 @@ variable {p : ℕ} [Fact p.Prime]
 some $x, y \in \mathbb{Q}_p$ if and only if the $p$-adic Hilbert symbols satisfy
 $(a, b)_p = (t, -ab)_p$.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, Lecture
-11, Lemma 11.3 and its proof, p. 1. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11, Lemma 11.3 and
+its proof, p. 1)][sutherland2013ag-lec11]. -/
 theorem exists_mul_sq_add_mul_sq_eq_iff (a b t : ℚ_[p]ˣ) :
     (∃ x y : ℚ_[p], (a : ℚ_[p]) * x ^ 2 + b * y ^ 2 = t) ↔
       padicHilbertSymbol p a b = padicHilbertSymbol p t (-(a * b)) :=
@@ -432,8 +432,8 @@ theorem exists_mul_sq_add_mul_sq_eq_iff (a b t : ℚ_[p]ˣ) :
 $a x^2 + b y^2 + c z^2 = 0$ for some $(x, y, z) \in \mathbb{Q}_p^3$ other than $(0, 0, 0)$ if and
 only if the $p$-adic Hilbert symbols satisfy $(a, b)_p = (-c, -ab)_p$.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, Lecture
-11, Corollary 11.4, p. 1. The proof here goes through
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11,
+Corollary 11.4, p. 1)][sutherland2013ag-lec11]. The proof here goes through
 `hilbertSymbol.exists_ternary_eq_zero_iff` and bilinearity instead of Sutherland's reduction to
 Lemma 11.3. -/
 theorem exists_ternary_eq_zero_iff (a b c : ℚ_[p]ˣ) :

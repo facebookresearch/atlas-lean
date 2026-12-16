@@ -55,11 +55,11 @@ for every place $v \neq v_0$ of $\mathbb{Q}$, then it has such a solution in $\m
 every place $v$ of $\mathbb{Q}$, $v_0$ included. Here $\mathbb{Q}_v$ is $\mathbb{R}$ at the
 infinite place and $\mathbb{Q}_p$ at the place of a prime $p$.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, Lecture
-11, Corollary 11.5 and its proof, p. 2, for the nondegenerate case; Sutherland's proof uses the
-product formula for Hilbert symbols and Corollary 11.4. Here the criterion at each place is
-`hilbertSymbol.exists_ternary_eq_zero_iff`, and the product formula is
-`Rat.hilbertSymbol_product_formula`. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11,
+Corollary 11.5 and its proof, p. 2)][sutherland2013ag-lec11], for the nondegenerate case;
+Sutherland's proof uses the product formula for Hilbert symbols and Corollary 11.4. Here the
+criterion at each place is `hilbertSymbol.exists_ternary_eq_zero_iff`, and the product formula
+is `Rat.hilbertSymbol_product_formula`. -/
 theorem exists_ternary_eq_zero_of_forall_ne {a₁ a₂ a₃ : ℚ} (h₁ : a₁ ≠ 0) (h₂ : a₂ ≠ 0)
     (h₃ : a₃ ≠ 0) (v₀ : Place)
     (h : ∀ v : Place, v ≠ v₀ → ∃ x y z : CompletedField v, ¬(x = 0 ∧ y = 0 ∧ z = 0) ∧
