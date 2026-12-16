@@ -14,8 +14,9 @@ Let $G$ and $H$ be [finitely generated groups](../../../GroupTheory/presentation
 
 ## Expansion
 
-- Prove that a quasi-isometry between locally finite graphs extends to their ends and preserves thickness (used without proof in Ballier and Stein, 2018, Section 2, citing Woess, *Random walks in infinite graphs and groups*, 2000, Lemma 21.4).
+- Prove that a quasi-isometry between locally finite graphs extends to their ends and preserves thickness (used without proof in Ballier and Stein, 2018, arXiv:1311.4222v4, Section 2, citing Woess, *Random walks in infinite graphs and groups*, 2000, Lemma 21.4).
 
 ## Sources
 
 A. Ballier and M. Stein, The domino problem on groups of polynomial growth, Groups, Geometry, and Dynamics 12 (1), 93–105, 2018, [published article](https://doi.org/10.4171/GGD/439), [arXiv:1311.4222v4](https://arxiv.org/abs/1311.4222v4): Section 2, Lemma 2.2 and the cited Woess Lemma 21.4.
+- Ballier and Stein, arXiv:1311.4222v4 (2018), read; published as the work cited above.

@@ -15,15 +15,16 @@ Suppose a finitely generated [group](../../../GroupTheory/group-basics/group.md)
 
 ## Expansion
 
-- Define the alphabet of $X_G$ to be $A\times\{2,\ldots,n\}$ for a one-step $\mathbb Z^2$-SFT $X$ with alphabet $A$ (Ballier and Stein, 2018, Lemma 4.2).
-- Define the horizontal local rules of $X_G$ to require that, for each $x\in G$, the symbols at $x$ and $xg_1$ have the same second component and their first components form a horizontally allowed pair in $X$ (Ballier and Stein, 2018, Lemma 4.2).
-- Define the vertical local rules of $X_G$ to require that, whenever the symbol at $x$ has second component $i$, the first components at $x$ and $xg_i$ form a vertically allowed pair in $X$, with all pairs not constrained by these rules permitted (Ballier and Stein, 2018, Lemma 4.2).
-- Prove that the finite forbidden patterns defining $X_G$ can be computed from those defining $X$ (stated without proof in Ballier and Stein, 2018, Section 4, proof of Lemma 4.2).
-- Prove that if $X_G\neq\varnothing$ then there is an $X$-admissible configuration on $\mathbb Z\times\mathbb N$ (Ballier and Stein, 2018, Section 4, proof of Lemma 4.2).
-- Prove that if there is an $X$-admissible configuration on $\mathbb Z\times\mathbb N$ then $X\neq\varnothing$ (stated without proof in Ballier and Stein, 2018, Section 4, proof of Lemma 4.2).
-- Define a partial configuration $d$ from $c\in X$ by $d(p_jg_1^\ell)=(c(\ell,j),i_j)$ for $j\in\mathbb N$ and $\ell\in\mathbb Z$, where $p_0=1_G$, $p_j=w_1\cdots w_j$ for $j\geq1$, and $g_{i_j}=w_{j+1}$ with $i_j\in\{2,\ldots,n\}$ (Ballier and Stein, 2018, Lemma 4.2).
-- Prove that $d$ extends to a configuration in $X_G$ (Ballier and Stein, 2018, Section 4, proof of Lemma 4.2).
+- Define the alphabet of $X_G$ to be $A\times\{2,\ldots,n\}$ for a one-step $\mathbb Z^2$-SFT $X$ with alphabet $A$ (Ballier and Stein, 2018, arXiv:1311.4222v4, Lemma 4.2).
+- Define the horizontal local rules of $X_G$ to require that, for each $x\in G$, the symbols at $x$ and $xg_1$ have the same second component and their first components form a horizontally allowed pair in $X$ (Ballier and Stein, 2018, arXiv:1311.4222v4, Lemma 4.2).
+- Define the vertical local rules of $X_G$ to require that, whenever the symbol at $x$ has second component $i$, the first components at $x$ and $xg_i$ form a vertically allowed pair in $X$, with all pairs not constrained by these rules permitted (Ballier and Stein, 2018, arXiv:1311.4222v4, Lemma 4.2).
+- Prove that the finite forbidden patterns defining $X_G$ can be computed from those defining $X$ (stated without proof in Ballier and Stein, 2018, arXiv:1311.4222v4, Section 4, proof of Lemma 4.2).
+- Prove that if $X_G\neq\varnothing$ then there is an $X$-admissible configuration on $\mathbb Z\times\mathbb N$ (Ballier and Stein, 2018, arXiv:1311.4222v4, Section 4, proof of Lemma 4.2).
+- Prove that if there is an $X$-admissible configuration on $\mathbb Z\times\mathbb N$ then $X\neq\varnothing$ (stated without proof in Ballier and Stein, 2018, arXiv:1311.4222v4, Section 4, proof of Lemma 4.2).
+- Define a partial configuration $d$ from $c\in X$ by $d(p_jg_1^\ell)=(c(\ell,j),i_j)$ for $j\in\mathbb N$ and $\ell\in\mathbb Z$, where $p_0=1_G$, $p_j=w_1\cdots w_j$ for $j\geq1$, and $g_{i_j}=w_{j+1}$ with $i_j\in\{2,\ldots,n\}$ (Ballier and Stein, 2018, arXiv:1311.4222v4, Lemma 4.2).
+- Prove that $d$ extends to a configuration in $X_G$ (Ballier and Stein, 2018, arXiv:1311.4222v4, Section 4, proof of Lemma 4.2).
 
 ## Sources
 
 A. Ballier and M. Stein, The domino problem on groups of polynomial growth, Groups, Geometry, and Dynamics 12 (2018), no. 1, 93–105, 2018, [published article](https://doi.org/10.4171/GGD/439): Lemma 4.2, using the numbering of [arXiv:1311.4222v4](https://arxiv.org/abs/1311.4222v4).
+- Ballier and Stein, arXiv:1311.4222v4 (2018), read; published as the work cited above.
