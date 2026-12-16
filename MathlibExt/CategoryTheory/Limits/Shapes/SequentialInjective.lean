@@ -43,11 +43,6 @@ def sequentialInjectiveCofreeRetraction :
     (sequentialCofreeFunctor C).obj J ⟶ J :=
   Injective.factorThru (𝟙 J) ((sequentialCofreeUnit C).app J)
 
-/-- The injective factorization retracts the unit as a morphism of diagrams. -/
-theorem sequentialInjectiveCofreeUnit_retraction :
-    (sequentialCofreeUnit C).app J ≫ sequentialInjectiveCofreeRetraction C J = 𝟙 J :=
-  Injective.comp_factorThru (𝟙 J) ((sequentialCofreeUnit C).app J)
-
 variable [HasZeroMorphisms C]
 
 /-- The cofree transition section transports through the natural retraction. -/
@@ -62,8 +57,9 @@ def sequentialInjectiveTransitionSplitEpi (n : ℕ) :
     SplitEpi (J.map (homOfLE (Nat.le_succ n)).op) where
   section_ := sequentialInjectiveTransitionSection C J n
   id := by
-    have hunit := congr_app (sequentialInjectiveCofreeUnit_retraction C J) (op n)
-    simp only [NatTrans.comp_app, NatTrans.id_app, Functor.id_obj] at hunit
+    have hunit := congr_app (Injective.comp_factorThru (𝟙 J) ((sequentialCofreeUnit C).app J))
+      (op n)
+    simp only [NatTrans.comp_app, NatTrans.id_app] at hunit
     have hco : sequentialCofreeTransitionSection C J n ≫
         ((sequentialCofreeFunctor C).obj J).map (homOfLE (Nat.le_succ n)).op =
         𝟙 (((sequentialCofreeFunctor C).obj J).obj (op n)) :=

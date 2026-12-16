@@ -27,7 +27,7 @@
 - [Termination](ttc-remaining-nat-card.md)
 - [Ttc Remaining ttc Rounds](ttc-remaining-ttc-rounds.md)
 - [Ttc Remaining nonempty of lt ttc Rounds](ttc-remaining-nonempty-of-lt-ttc-rounds.md)
-- [The algorithm takes at most `Nat.card A` rounds](ttc-rounds-le.md)
+- [Infimum of a set of natural numbers is bounded by every member](ttc-rounds-le.md)
 - [Mem top Cycle Agents ttc Round](mem-top-cycle-agents-ttc-round.md)
 - [Ttc Round lt ttc Rounds](ttc-round-lt-ttc-rounds.md)
 - [Ttc Round ttc Trade](ttc-round-ttc-trade.md)

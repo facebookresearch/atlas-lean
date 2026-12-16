@@ -1,3 +1,4 @@
-# The algorithm takes at most `Nat.card A` rounds
+# Infimum of a set of natural numbers is bounded by every member
 
-**The algorithm takes at most `Nat.card A` rounds.**
+Let $s \subseteq \mathbb{N}$ be a set of natural numbers and let $m \in s$. Then
+$\inf s \le m$.

@@ -102,8 +102,6 @@ end CategoryTheory.WholeRepresentationClient
 #print axioms CategoryTheory.WholeRepresentation.ofEnrichedFunctor
 #print axioms CategoryTheory.WholeRepresentation.toEnrichedFunctor_obj
 #print axioms CategoryTheory.WholeRepresentation.toEnrichedFunctor_map
-#print axioms CategoryTheory.WholeRepresentation.of_to_action
-#print axioms CategoryTheory.WholeRepresentation.to_of_map
 #print axioms CategoryTheory.WholeEnrichedFunctor.Hom.comm
 #print axioms CategoryTheory.WholeEnrichedFunctor.Hom.ofAction
 #print axioms CategoryTheory.WholeEnrichedFunctor.instCategory
