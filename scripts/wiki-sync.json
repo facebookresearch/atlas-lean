@@ -29158,7 +29158,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.IsLowRankMDP": "144f25e5fb4d4084",
 "Cslib.Algorithms.Lean.MarkovDecision.IsLowRankRealizable": "2cfddbb88318e7bd",
 "Cslib.Algorithms.Lean.MarkovDecision.IsNormalizedEpisodicMDP": "d410c9aa4ab41d24",
-"Cslib.Algorithms.Lean.MarkovDecision.IsPessimisticValueIteration": "c0eee1c25e7a918c",
+"Cslib.Algorithms.Lean.MarkovDecision.IsPessimisticValueIteration": "6b8c5de75bf5f913",
 "Cslib.Algorithms.Lean.MarkovDecision.IsRowStochastic": "ecb0d5400ff53563",
 "Cslib.Algorithms.Lean.MarkovDecision.IsUniformlyAccurateModel": "7b8ca180bb7eb69e",
 "Cslib.Algorithms.Lean.MarkovDecision.IsUniformlyAccurateModel.lintegral_backup_error_le": "2095aa8eba5adca2",

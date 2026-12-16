@@ -4,7 +4,7 @@ On the event where its penalties bound the errors of the estimated Bellman backu
 
 **Setting.** An episodic MDP $(S,A,H,\mathcal P,r)$ has horizon $H$, step-dependent transition kernels $\mathcal P_h(\cdot\mid x,a)$ and reward functions $r_h\in[0,1]$, $h\in[H]=\{1,\ldots,H\}$. For a policy $\pi=(\pi_h)_{h\in[H]}$, $V^\pi_h(x)=\mathbb E_\pi[\sum_{i=h}^{H}r_i(s_i,a_i)\mid s_h=x]$, and $\pi^*$, $V^*_h$ are optimal, with $V^*_{H+1}=0$. For $f:S\to\mathbb R$ the Bellman operator is $(\mathbb B_hf)(x,a)=\mathbb E[r_h(s_h,a_h)+f(s_{h+1})\mid s_h=x,a_h=a]$. The suboptimality of $\pi$ from $x$ is $\mathrm{SubOpt}(\pi;x)=V^{\pi^*}_1(x)-V^{\pi}_1(x)$. The dataset $\mathcal D=\{(x^\tau_h,a^\tau_h,r^\tau_h)\}_{\tau\in[K],h\in[H]}$ has $K\ge1$ trajectories, collected with law $\mathbb P_{\mathcal D}$.
 
-**Uncertainty quantifier (Jin, Yang and Wang, Definition 4.1).** Let an algorithm build, from $\mathcal D$, estimates $\widehat V_{h+1}:S\to\mathbb R$ and estimated backups $(\widehat{\mathbb B}_h\widehat V_{h+1})(x,a)$. For $\xi\in(0,1)$, functions $\Gamma_h:S\times A\to\mathbb R$, $h\in[H]$, form a $\xi$-uncertainty quantifier with respect to $\mathbb P_{\mathcal D}$ if the event
+**Uncertainty quantifier (Jin, Yang and Wang, Definition 4.1).** Let an algorithm build, from $\mathcal D$, estimates $\widehat V_{h+1}:S\to\mathbb R$ and estimated backups $(\widehat{\mathbb B}_h\widehat V_{h+1})(x,a)$. For $\xi\in(0,1)$, functions $\Gamma_h:S\times A\to\mathbb R$, $h\in[H]$, form a $\xi$-uncertainty quantifier for $\mathbb P_{\mathcal D}$ when the event
 
 $$
 \mathcal E=\Big\{\big|(\widehat{\mathbb B}_h\widehat V_{h+1})(x,a)-(\mathbb B_h\widehat V_{h+1})(x,a)\big|\le\Gamma_h(x,a)\ \text{for all }(x,a)\in S\times A,\ h\in[H]\Big\}

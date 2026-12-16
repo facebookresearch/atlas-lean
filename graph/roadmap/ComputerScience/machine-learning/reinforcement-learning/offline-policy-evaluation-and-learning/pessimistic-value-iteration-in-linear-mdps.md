@@ -6,7 +6,7 @@ For data compliant with a $d$-dimensional linear MDP and measurable, attained gr
 
 **Data.** The dataset is *compliant* with the MDP (Jin, Yang and Wang, Definition 2.1 and Assumption 2.2) if, for every $h$ and $\tau$, conditional on $\{(x^j_h,a^j_h)\}_{j\le\tau}$ and $\{(r^j_h,x^j_{h+1})\}_{j<\tau}$, the pair $(r^\tau_h,x^\tau_{h+1})$ has the law of $(r_h(s_h,a_h),s_{h+1})$ in the MDP given $(s_h,a_h)=(x^\tau_h,a^\tau_h)$. The actions may be chosen arbitrarily, even adaptively, and no coverage is assumed; a fixed behavior policy is a special case.
 
-**Uncertainty quantifier (Jin, Yang and Wang, Definition 4.1).** Let an algorithm build, from $\mathcal D$, estimates $\widehat V_{h+1}:S\to\mathbb R$ and estimated backups $(\widehat{\mathbb B}_h\widehat V_{h+1})(x,a)$. For $\xi\in(0,1)$, functions $\Gamma_h:S\times A\to\mathbb R$, $h\in[H]$, form a $\xi$-uncertainty quantifier with respect to $\mathbb P_{\mathcal D}$ if the event
+**Uncertainty quantifier (Jin, Yang and Wang, Definition 4.1).** Let an algorithm build, from $\mathcal D$, estimates $\widehat V_{h+1}:S\to\mathbb R$ and estimated backups $(\widehat{\mathbb B}_h\widehat V_{h+1})(x,a)$. For $\xi\in(0,1)$, functions $\Gamma_h:S\times A\to\mathbb R$, $h\in[H]$, form a $\xi$-uncertainty quantifier for $\mathbb P_{\mathcal D}$ when the event
 
 $$
 \mathcal E=\Big\{\big|(\widehat{\mathbb B}_h\widehat V_{h+1})(x,a)-(\mathbb B_h\widehat V_{h+1})(x,a)\big|\le\Gamma_h(x,a)\ \text{for all }(x,a)\in S\times A,\ h\in[H]\Big\}

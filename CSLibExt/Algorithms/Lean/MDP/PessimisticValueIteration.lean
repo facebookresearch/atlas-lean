@@ -906,23 +906,17 @@ empty and $H \ge 1$, there is no stochastic policy, so there is no run.
 In Lean the stages are numbered from $0$: the stage `h : Fin H` is the stage $h + 1$, whose cap
 $H - (h + 1) + 1$ is $H - h$, and `Fin.last H` is the stage $H + 1$.
 
-Source claims: Jin, Yang and Wang write: "We consider a meta-algorithm, namely PEVI, which
-constructs an estimated Bellman operator $\widehat{\mathbb{B}}_h$ based on the dataset
-$\mathcal{D}$ so that
-$\widehat{\mathbb{B}}_h \widehat V_{h+1} : \mathcal{S} \times \mathcal{A} \to \mathbb{R}$
-approximates $\mathbb{B}_h \widehat V_{h+1} : \mathcal{S} \times \mathcal{A} \to \mathbb{R}$. Here
-$\widehat V_{h+1} : \mathcal{S} \to \mathbb{R}$ is an estimated value function constructed by the
-meta-algorithm based on $\mathcal{D}$. Note that such a construction of $\widehat{\mathbb{B}}_h$ can
-be implicit in the sense that the meta-algorithm only relies on
-$\widehat{\mathbb{B}}_h \widehat V_{h+1}$ instead of $\widehat{\mathbb{B}}_h$ itself." (Section 4.1,
-p. 9), for an episodic Markov decision process: "We consider an episodic MDP
-$(\mathcal{S}, \mathcal{A}, H, \mathcal{P}, r)$ with the state space $\mathcal{S}$, action space
-$\mathcal{A}$, horizon $H$, transition kernel $\mathcal{P} = \{\mathcal{P}_h\}_{h=1}^H$, and reward
-function $r = \{r_h\}_{h=1}^H$. We assume the reward function is bounded, that is,
-$r_h \in [0, 1]$ for all $h \in [H]$." (Section 2.1, p. 4). Of the penalty they write: "Such a
-penalty function simply flips the sign of the bonus function for promoting exploration in online
-RL, which makes it easily implementable and compatible with general function approximators."
-(Abstract, p. 1). The source states this without proof.
+Source claims: Jin, Yang and Wang present PEVI as a meta-algorithm that builds, from the dataset
+$\mathcal{D}$, an estimated Bellman operator $\widehat{\mathbb{B}}_h$ for which
+$\widehat{\mathbb{B}}_h \widehat V_{h+1}$ approximates $\mathbb{B}_h \widehat V_{h+1}$, where
+$\widehat V_{h+1}$ is the value estimate that the meta-algorithm computes from $\mathcal{D}$; the
+operator may stay implicit, as only $\widehat{\mathbb{B}}_h \widehat V_{h+1}$ is used (Section 4.1,
+p. 9). Their setting is an episodic Markov decision process
+$(\mathcal{S}, \mathcal{A}, H, \mathcal{P}, r)$ with transition kernels $\mathcal{P}_h$ and
+rewards $r_h \in [0, 1]$ (Section 2.1, p. 4). They describe the penalty as the exploration bonus of
+online reinforcement learning with its sign reversed, and say that this makes the method easy to
+implement and compatible with general function approximation (Abstract, p. 1). The source states
+this without proof.
 
 Source: Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, ICML 2021,
 PMLR 139:5084–5096; arXiv:2012.15085v3, Section 4.1, Algorithm 1 (PEVI), which constructs
