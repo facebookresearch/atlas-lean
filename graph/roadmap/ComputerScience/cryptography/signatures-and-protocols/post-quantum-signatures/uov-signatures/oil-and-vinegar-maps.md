@@ -4,7 +4,7 @@ Let $\mathbb{F}$ be a finite field and $n = v + o$ with $v$ *vinegar* and $o$ *o
 
 ## Remarks
 
-The source's claims beyond the statement above. Beullens and coauthors generate the public key as "a sequence of multivariate quadratic polynomials $p_1, \dots, p_m$ that vanish on the oil space $\mathcal{O}$ determined by $\mathbf{O}$", and write: "Here, $\mathrm{Upper}(M)$ denotes the unique upper-triangular matrix $M'$ such that the difference $M' - M$ is alternating" (Section 3.1, "About the public key", p. 12). These are [The UOV public map vanishes on its secret subspace](../public-map-eq-zero-and-finrank-secret-su.md) and [Uniqueness of the UOV 3.0 matrix $P^{(3)}$](../exists-unique-block-triangular-eq-zero-o.md).
+The source's claims beyond the statement above. Beullens and coauthors take the public key to be multivariate quadratic polynomials $p_1, \dots, p_m$ that vanish on the oil space $\mathcal{O}$ given by $\mathbf{O}$, and define $\mathrm{Upper}(M)$ as the one upper-triangular matrix $M'$ for which $M' - M$ is alternating (Section 3.1, "About the public key", p. 12). These are [The UOV public map vanishes on its secret subspace](../public-map-eq-zero-and-finrank-secret-su.md) and [Uniqueness of the UOV 3.0 matrix $P^{(3)}$](../exists-unique-block-triangular-eq-zero-o.md).
 
 See also [Oil-and-vinegar polynomials vanish on the oil subspace](../eval-eq-zero-of-mem-oil-subspace.md).
 
