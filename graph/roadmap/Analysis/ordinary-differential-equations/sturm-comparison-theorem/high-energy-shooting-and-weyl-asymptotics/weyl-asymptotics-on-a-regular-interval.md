@@ -8,17 +8,17 @@ Thus the discrepancy from the displayed quadratic term is bounded by a constant 
 
 ## Depends on
 
+- [Regular Sturm–Liouville operator with separated boundary conditions](../../sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/separated-boundary-operator.md)
+- [Regular Sturm–Liouville equation](../../sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/regular-equation.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
 
 ## Proof depends on
 
+- [Terminal phase at the ordered shooting eigenvalues](../../../numerical-analysis/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/terminal-phase-at-ordered-eigenvalues.md)
+- [Spectral theorem for regular Sturm–Liouville problems](../../sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/eigenfunction-basis.md)
 - [High-energy phase estimates for left and right shooting](high-energy-phases-from-the-two-endpoints.md): at $x=b$, apply the estimate to the left shot at each sufficiently large $E_n$. The endpoint phase identity $\theta_a(E_n,b)=\beta+n\pi$ gives $\sqrt{E_n}\,\ell=n\pi+O(1)$. Since $\ell>0$, squaring introduces at most an $O(n)$ remainder.
-
-## Expansion
-
-Attach the terminal shooting identity (5.92) and the ordered escape $E_n\to+\infty$ from the discrete regular spectrum in Theorem 5.11 (p. 160) and its increasing ordering in Theorem 5.17 (p. 169).
 
 ## Related topics
 
