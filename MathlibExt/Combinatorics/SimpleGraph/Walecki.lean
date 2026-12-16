@@ -54,8 +54,7 @@ private lemma shift {n : ℕ} (r : Fin n) (hr : 2 * r.val + 1 < n) (i j : Fin n)
 
 /-- **Walecki's path factors on cyclic labels.** Two distinct labels are adjacent if the least
 nonnegative residue of their sum modulo $n$ equals $2r$ or $2r+1$ as a natural number. The
-index $r$ itself is not reduced modulo $n$. For $n=2m$ or $n=2m+1$, the spanning paths have
-indices $0\le r<m$; on six labels the factor with index three is empty.
+index $r$ itself is not reduced modulo $n$.
 
 Source: A. Bahmanian and C. A. Rodger, *What are graph amalgamations?*,
 [§1, p. 1, Figure 1](https://arxiv.org/pdf/1710.03844v1#page=1), for the rotation of Walecki's
@@ -80,13 +79,10 @@ private lemma ends {n : ℕ} (r : Fin n) (hr : 2 * r.val + 1 < n) (i : Fin n) :
 
 /-- **Closing Walecki's paths through one new vertex.** Keep factor $r$ on the cyclic labels
 $0,\ldots,n-1$ and join the extra vertex to labels $r$ and $r+\lceil n/2\rceil$ when in range.
-For $n=2m$ or $n=2m+1$ the spanning cycles have indices $0\le r<m$; for $n=2m+1$ the final
-factor $r=m$ is instead the perfect matching.
 
 Source: A. Bahmanian and C. A. Rodger, *What are graph amalgamations?*,
 [§1, p. 1, Figure 1](https://arxiv.org/pdf/1710.03844v1#page=1), for Walecki's rotation around
-a fixed vertex. The endpoint formulas and identification of the final factor in these labels
-are derived here. -/
+a fixed vertex. The endpoint formulas in these labels are derived here. -/
 @[expose] public def cycleFactor (n r : ℕ) : SimpleGraph (Option (Fin n)) where
   Adj
     | none, none => False
@@ -214,7 +210,7 @@ private lemma leave_iff (m : ℕ) (x y : Option (Fin (2 * m + 1))) :
       · simp only [mid, ite_false, Option.some.injEq, Fin.ext_iff, Fin.val_rev, ne_eq]; omega
 
 /-- **The final modular factor is a perfect matching.** On $2m+1$ residues and one extra vertex,
-factor $m$ pairs the extra vertex with $m$ and every other residue $x$ with $2m-x$.
+factor $m$ is a perfect matching of the complete graph on these $2m+2$ vertices.
 
 Source: A. Bahmanian and C. A. Rodger, *What are graph amalgamations?*,
 [§2, Theorem 2.1, p. 4](https://arxiv.org/pdf/1710.03844v1#page=4), for the 1-factor leave in
@@ -242,8 +238,8 @@ edge is itself the perfect matching.
 
 Source: A. Bahmanian and C. A. Rodger, *What are graph amalgamations?*,
 [§2, Theorem 2.1, p. 4](https://arxiv.org/pdf/1710.03844v1#page=4), for the simple even-order
-case of the decomposition with a 1-factor leave, attributed there to Walecki. The identification
-of the leave with the final modular factor and the two-vertex case are verified here. -/
+case of the decomposition with a 1-factor leave, attributed there to Walecki. The two-vertex case
+is verified here. -/
 public theorem even_cycles_with_matching (m : ℕ) :
     ∃ M : (⊤ : SimpleGraph (Option (Fin (2 * m + 1)))).Subgraph, M.IsPerfectMatching ∧
       (∀ r : Fin m, Nonempty (cycleGraph (2 * m + 2) ≃g cycleFactor (2 * m + 1) r.val)) ∧
