@@ -1,6 +1,6 @@
 # Initial-value formula in the eigenbasis of a forced system
 
-Let $A$ be a constant real $n\times n$ matrix with basis of eigenvectors $v_i$ and corresponding eigenvalues $\lambda_i$. Let $E=[v_1\ \cdots\ v_n]$ and let $f$ be continuous on an open time interval containing $0$. For $x'=Ax+f$ with $x(0)=b$, put $g(s)=E^{-1}f(s)$ and $a=E^{-1}b$. The solution on the interval is
+Let $A$ be a constant real $n\times n$ matrix with a real eigenbasis $v_1,\ldots,v_n$ of $\mathbb R^n$, where $Av_i=\lambda_i v_i$ with $\lambda_i\in\mathbb R$. Let $E=[v_1\ \cdots\ v_n]$ and let $f$ be continuous on an open time interval containing $0$. For $x'=Ax+f$ with $x(0)=b$, put $g(s)=E^{-1}f(s)$ and $a=E^{-1}b$. The solution on the interval is
 
 $$x(t)=\sum_{i=1}^n v_i e^{\lambda_i t}\left(a_i+\int_0^t e^{-\lambda_i s}g_i(s)\,ds\right).$$
 
@@ -8,6 +8,7 @@ Each initial coordinate $a_i$ and forcing coordinate $g_i$ enter only the scalar
 
 ## Depends on
 
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Basis of a vector space](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
 - [Eigenvector of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
 - [Matrix Operator](../../matrix-operator.md)
