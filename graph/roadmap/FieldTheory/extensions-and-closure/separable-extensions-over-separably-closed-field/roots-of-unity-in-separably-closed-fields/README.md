@@ -1,29 +1,21 @@
 # Roots of unity in separably closed fields
 
-Taking an $n$th root of $1$ is not the same as finding a root of exact order $n$: the unit $1$ always solves the equation, but its order is only one. The results below give a primitive root and cyclicity of the entire group of $n$th roots when the image of $n$ in the base field is nonzero. They distinguish a field that is already separably closed from the separable or algebraic closure of an arbitrary field.
+Let $F$ be a separably closed field, and let $n$ be a natural number whose image in $F$ is nonzero. There is a unit in $F$ of exact multiplicative order $n$, and the group of all units satisfying $u^n=1$ is cyclic. In positive characteristic the hypothesis excludes multiples of the characteristic; in characteristic zero it holds for every positive $n$.
 
-## In the field itself
+## Idea
+
+The splitting of a separable polynomial provides all its roots, but an arbitrary root of unity need not generate them. The exact-order assertion identifies a generator of the full group. The closure versions place this generator in a larger field rather than in the original one.
+
+Related reading: [Every field has an algebraic closure](../../algebraic-closure-existence.md), [The Galois group of $X^n - 1$ embeds in the unit group of $\mathbb{Z}/n\mathbb{Z}$](../../../galois-theory/cyclotomic-and-kummer-extensions/galois-group-of-x-pow-sub-one-embeds-in-units.md), [Adjoining an $n$-th root over a field with the $n$-th roots of unity gives a cyclic extension of degree dividing $n$](../../../galois-theory/cyclotomic-and-kummer-extensions/kummer-extension-is-cyclic.md).
+
+## Statements
 
 - [Primitive roots of unity in a separably closed field](primitive-root.md)
-- [Roots of unity of power order in a separably closed field](power-orders.md)
-
-## In a separable closure
-
-- [Primitive roots of unity in a separable closure](separable-closure.md)
-- [Roots of unity of power order in a separable closure](separable-closure-power-orders.md)
-
-## In an algebraic closure
-
-- [Primitive roots of unity in an algebraic closure](algebraic-closure.md)
-- [Roots of unity of power order in an algebraic closure](algebraic-closure-power-orders.md)
-
-## Related results
-
-- [Separably closed field](https://github.com/facebookresearch/atlas-lean/blob/ff7c06887841381e7c765942da6da1e0de9b2ea0/graph/roadmap/FieldTheory/extensions-and-closure/separable-extensions-over-separably-closed-field/root-tests-for-separably-closed-fields/splitting-separable-polynomials.md)
-- [Taking nth roots when the exponent is nonzero in the field](https://github.com/facebookresearch/atlas-lean/blob/ff7c06887841381e7c765942da6da1e0de9b2ea0/graph/roadmap/FieldTheory/extensions-and-closure/separable-extensions-over-separably-closed-field/root-tests-for-separably-closed-fields/taking-nth-roots.md)
-- [Every field has an algebraic closure](../../algebraic-closure-existence.md)
-- [The Galois group of $X^n - 1$ embeds in the unit group of $\mathbb{Z}/n\mathbb{Z}$](https://github.com/facebookresearch/atlas-lean/blob/d46ee47e8c27ca1627113aa22855c28f60530b8c/graph/roadmap/FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/galois-group-of-x-pow-sub-one-embeds-in-units.md)
-- [Adjoining an $n$-th root over a field with the $n$-th roots of unity gives a cyclic extension of degree dividing $n$](https://github.com/facebookresearch/atlas-lean/blob/d46ee47e8c27ca1627113aa22855c28f60530b8c/graph/roadmap/FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/kummer-extension-is-cyclic.md)
+- [Roots of unity of power order in a separably closed field](power-orders.md) — replaces the order by a natural power of it.
+- [Primitive roots of unity in a separable closure](separable-closure.md) — places a generator in the separable closure of the base.
+- [Roots of unity of power order in a separable closure](separable-closure-power-orders.md) — combines separable closure with the power-order case.
+- [Primitive roots of unity in an algebraic closure](algebraic-closure.md) — places the generator in an algebraic closure under the stated hypothesis.
+- [Roots of unity of power order in an algebraic closure](algebraic-closure-power-orders.md) — applies the order-power statement in the algebraic closure.
 
 ## Sources
 
