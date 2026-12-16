@@ -34,6 +34,7 @@ Aziz et al. protect.
 
 namespace MathlibExt.GameTheory.SocialChoice.ApprovalCommittee
 
+set_option linter.unusedVariables false in
 /-- **Cohesive groups in an approval election.** Consider a finite set $V$ of $n$ voters, a
 finite set $C$ of candidates, an approval ballot $A_i \subseteq C$ for each voter $i$, a
 committee size $k$ with $1 \le k \le \lvert C \rvert$, and an integer $\ell$ with
@@ -53,9 +54,10 @@ Source: [H. Aziz, M. Brill, V. Conitzer, E. Elkind, R. Freeman and T. Walsh, *Ju
 Representation in Approval-Based Committee Voting*, Social Choice and Welfare 48(2) (2017),
 read as arXiv:1407.8269v4 (§5, Definition 2, for the conditions on the group of voters; §3,
 Definition 1, for the case $\ell = 1$)][aziz2017justified]. -/
+@[nolint unusedArguments]
 def cohesiveGroup {V C : Type*} [Fintype V] [Fintype C] [DecidableEq C]
-    (A : V → Finset C) (k : ℕ) (_hk : 1 ≤ k) (_hkC : k ≤ Fintype.card C)
-    (ℓ : ℕ) (_hℓ : 1 ≤ ℓ) (_hℓk : ℓ ≤ k) :
+    (A : V → Finset C) (k : ℕ) (hk : 1 ≤ k) (hkC : k ≤ Fintype.card C)
+    (ℓ : ℕ) (hℓ : 1 ≤ ℓ) (hℓk : ℓ ≤ k) :
     {P : Finset V → Prop // ∀ N : Finset V,
       P N ↔ ℓ * Fintype.card V ≤ k * N.card ∧
         ℓ ≤ (Finset.univ.filter fun c => ∀ i ∈ N, c ∈ A i).card} :=
