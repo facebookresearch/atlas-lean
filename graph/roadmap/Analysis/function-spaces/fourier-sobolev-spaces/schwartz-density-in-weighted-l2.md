@@ -1,9 +1,10 @@
 # Schwartz functions are dense in weighted $L^2(\mathbb R^n)$
 
-Let $n\ge1$ be an integer, let $s\ge0$ be real, and let $\mu_s$ be the measure on $\mathbb R^n$ with density $(1+|\xi|^2)^s$ with respect to Lebesgue measure. Every complex [Schwartz function](../../distributions/tempered-distributions/definitions-and-examples/schwartz-space.md) $\varphi$ on $\mathbb R^n$ lies in [$L^2(\mathbb R^n,\mu_s)$](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), and the Schwartz functions are dense there: for every $f\in L^2(\mathbb R^n,\mu_s)$ and every $\varepsilon>0$ there is a Schwartz function $\varphi$ with $\|f-\varphi\|_{L^2(\mu_s)}<\varepsilon$.
+Let $n\ge1$ be an integer, let $s\ge0$ be real, and let $\mu_s$ be the [measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md) on $\mathbb R^n$ with density $(1+|\xi|^2)^s$ with respect to Lebesgue measure. Every complex [Schwartz function](../../distributions/tempered-distributions/definitions-and-examples/schwartz-space.md) $\varphi$ on $\mathbb R^n$ lies in [$L^2(\mathbb R^n,\mu_s)$](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), and the Schwartz functions are dense there: for every $f\in L^2(\mathbb R^n,\mu_s)$ and every $\varepsilon>0$ there is a Schwartz function $\varphi$ with $\|f-\varphi\|_{L^2(\mu_s)}<\varepsilon$.
 
 ## Depends on
 
+- [Measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 - [Schwartz functions and their seminorm topology](../../distributions/tempered-distributions/definitions-and-examples/schwartz-space.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
@@ -13,7 +14,7 @@ Let $n\ge1$ be an integer, let $s\ge0$ be real, and let $\mu_s$ be the measure o
 
 ## Expansion
 
-- Prove that $\mu_s(K)<\infty$ for every compact set $K\subseteq\mathbb R^n$ (not covered in Teschl, §7.2, p. 195).
+- Prove that $\mu_s(K)<\infty$ for every [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) set $K\subseteq\mathbb R^n$ (not covered in Teschl, §7.2, p. 195).
 - Prove that every smooth compactly supported function on $\mathbb R^n$ is a Schwartz function (stated without proof in Teschl, §7.1, p. 187).
 - Prove that every Schwartz function on $\mathbb R^n$ lies in $L^2(\mathbb R^n,\mu_s)$ (stated without proof in Teschl, §7.2, p. 195).
 
