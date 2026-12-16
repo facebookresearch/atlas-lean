@@ -355,10 +355,10 @@ $$r J(w) = x - w - (s + \lambda (1 - F(w^-))) J(w).$$
 Source: [R. Shimer, *On-the-job search and strategic bargaining* (§2.1, pp. 814–815, equations
 (1)–(4))][shimer2006onthejob], stated there for $s, \lambda > 0$ and $z < x$, with the wage law of
 a measure of firms each paying its own wage, and with (3) obtained from (1) and (2) by
-differentiating (1) where $F$ is continuous; any $s, \lambda \ge 0$ and real $x$ and $z$, any
-probability law on $[w_{\min}, w_{\max}]$, the definitions of $E$ by (3) for every law, of $U$ by
-(2) and of $J$ by (4), and the proofs of (1), (2), (4) and of the strict increase of $E$ are
-derived here. -/
+differentiating (1) where $F$ is continuous and integrating from $E(z) = U$; any
+$s, \lambda \ge 0$ and real $x$ and $z$, any probability law on $[w_{\min}, w_{\max}]$, the
+definitions of $E$ by (3) for every law, of $U$ by (2) and of $J$ by (4), and the proofs of (1),
+(2), (4) and of the strict increase of $E$ are derived here. -/
 noncomputable def onTheJobSearchValues (r s lam x z wMin wMax : ℝ) (hr : 0 < r) (hs : 0 ≤ s)
     (hlam : 0 ≤ lam) (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (hSupport : μ (Icc wMin wMax)ᶜ = 0) :
@@ -418,8 +418,7 @@ namespace WantedExt.Economics.OnTheJobSearchWanted
 
 open MeasureTheory Set Function
 
--- Built from the general construction above, which needs none of `0 < v`, the wage law's form,
--- the measurability of `W`, `z < x` or `wMin ≤ wMax`, and only `0 ≤ s` and `0 ≤ λ`.
+-- Built from `Domains.Economics.Labor.OnTheJobSearch.onTheJobSearchValues` (no unused hypotheses).
 set_option linter.unusedVariables false in
 /-- **On-the-job search with a given wage distribution.** For `v, r, s, λ > 0` and `z < x`, wanted
 construction of employment values `E`, unemployment value `U`, and filled-job values `J` such that,
