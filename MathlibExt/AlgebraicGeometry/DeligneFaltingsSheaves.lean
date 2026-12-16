@@ -44,10 +44,6 @@ abbrev MonoidSheaf (X : Scheme.{u}) := EtaleMonoidInverseImage.MonoidSheaf X
 /-- The actual local scheme below a small-etale object. -/
 abbrev localScheme {X : Scheme.{u}} (U : X.Etale) := U.left
 
-lemma mapIdentity {X : Scheme.{u}} (A : MonoidSheaf X) (U : X.Etale)
-    (a : A.obj.obj (op U)) : A.obj.map (𝟙 (op U)) a = a := by
-  exact ConcreteCategory.congr_hom (A.obj.map_id (op U)) a
-
 lemma mapComposition {X : Scheme.{u}} (A : MonoidSheaf X)
     {U V W : X.Etale} (f : V ⟶ U) (g : W ⟶ V) (a : A.obj.obj (op U)) :
     A.obj.map ((g ≫ f).op) a = A.obj.map g.op (A.obj.map f.op a) := by
@@ -80,7 +76,8 @@ structure Structure {X : Scheme.{u}} (A : MonoidSheaf X) where
       eqToHom (congrArg ((chart V).module) (map_mul (A.obj.map f.op).hom a b).symm)
   identity : ∀ (U : X.Etale) (a : A.obj.obj (op U)),
     (reindex (𝟙 U) a).hom ≫
-      eqToHom (congrArg ((chart U).module) (mapIdentity A U a)) =
+      eqToHom (congrArg ((chart U).module)
+        (ConcreteCategory.congr_hom (A.obj.map_id (op U)) a)) =
         (Scheme.Modules.pullbackId U.left).hom.app ((chart U).module a)
   composition : ∀ {U V W : X.Etale} (f : V ⟶ U) (g : W ⟶ V)
     (a : A.obj.obj (op U)),
