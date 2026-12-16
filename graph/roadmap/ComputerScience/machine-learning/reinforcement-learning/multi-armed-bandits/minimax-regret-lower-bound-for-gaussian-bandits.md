@@ -6,10 +6,10 @@ vector $\mu \in [0, 1]^k$ such that, in the Gaussian bandit $\nu_\mu$ whose arm 
 
 ## Remarks
 
-- *Theorem 15.2.* The source defines: "Given $\mu \in \mathbb{R}^k$, let $\nu_\mu$ be the Gaussian bandit for which the
-  $i$th arm has reward distribution $\mathcal{N}(\mu_i, 1)$." and states: "Theorem 15.2. Let $k > 1$ and $n \ge k - 1$.
-  Then, for any policy $\pi$, there exists a mean vector $\mu \in [0, 1]^k$ such that
-  $R_n(\pi, \nu_\mu) \ge \frac{1}{27} \sqrt{(k - 1) n}$." (Section 15.2, p. 199). The declaration takes $k \ge 2$,
+- *Theorem 15.2.* For $\mu \in \mathbb{R}^k$ the source writes $\nu_\mu$ for the Gaussian bandit whose arm $i$ pays
+  rewards with law $\mathcal{N}(\mu_i, 1)$, and its Theorem 15.2 (Section 15.2, p. 199) says that when $k > 1$ and
+  $n \ge k - 1$, every policy $\pi$ admits some mean vector $\mu \in [0, 1]^k$ with
+  $R_n(\pi, \nu_\mu) \ge \frac{1}{27} \sqrt{(k - 1) n}$. The declaration takes $k \ge 2$,
   which for an integer $k$ is the source's $k > 1$.
 - *The proof.* The source's proof combines the
   [divergence decomposition](divergence-decomposition-for-stochastic-bandits.md) on the canonical bandit model (its
