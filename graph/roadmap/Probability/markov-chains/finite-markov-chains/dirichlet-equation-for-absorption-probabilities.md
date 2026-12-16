@@ -23,6 +23,7 @@ for $B=\varnothing$ or $B=A$, $h$ is respectively constant zero or one.
 ## Proof depends on
 
 - [Markov property of the path law](../markov-and-strong-markov-properties/markov-property-full.md)
+- [Maximum principle for a finite Markov chain](nonpos-of-harmonic.md)
 
 ## Informally uses
 

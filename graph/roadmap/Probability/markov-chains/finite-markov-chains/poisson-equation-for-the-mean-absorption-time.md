@@ -22,6 +22,7 @@ in $A$.
 
 - [Geometric tail and finite mean of the absorption time](geometric-tail-of-the-absorption-time.md)
 - [Markov property of the path law](../markov-and-strong-markov-properties/markov-property-full.md)
+- [Maximum principle for a finite Markov chain](nonpos-of-harmonic.md)
 
 ## Proof
 
