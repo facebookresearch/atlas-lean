@@ -1577,7 +1577,7 @@ private theorem no_cover_inc_bound_vertex (c : G.Walk x x)
     (cover D).cycle_edge f _ _ hends (Or.inl (c.getVert_mem_support i))
   exact hzout (hbound.2 hadj)
 
-private noncomputable def boundIncidenceEquiv [Finite V] (c : G.Walk x x)
+private noncomputable def boundIncidenceEquiv (c : G.Walk x x)
     (hc : c.IsCycle)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     [NeZero c.length]
@@ -1645,7 +1645,7 @@ private noncomputable def boundIncidenceEquiv [Finite V] (c : G.Walk x x)
 
 /-- A bound cycle vertex is incident only with the two cycle edges in the Step A trail
 system. -/
-private theorem trailSystemMultigraph_degree_eq_two_of_isBoundVertex [Finite V]
+private theorem trailSystemMultigraph_degree_eq_two_of_isBoundVertex
     (c : G.Walk x x) (hc : c.IsCycle)
     (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
     [NeZero c.length]
