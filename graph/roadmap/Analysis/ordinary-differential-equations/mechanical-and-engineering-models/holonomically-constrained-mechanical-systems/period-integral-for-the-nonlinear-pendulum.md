@@ -23,8 +23,14 @@ The integral denotes the limit, as $b$ increases to $a$ through $0<b<a$, of the 
 
 ## Expansion
 
-Attach the pendulum energy identity for release from rest and the endpoint passage from truncated travel times to the turning point in Lebl, §8.3.1, pp. 365–367.
+- Prove that every solution $\theta(t)$ of $\theta'' = -(g/L) \sin \theta$ with $\omega = \theta'$ conserves the energy $\frac{1}{2} \omega^2 - \frac{g}{L} \cos \theta$ (stated without proof in Lebl, 2026, ed. 6, v6.12, Section 8.3.1, p. 365).
+- Prove that every solution $\theta(t)$ of $\theta'' = -(g/L) \sin \theta$ with $\omega = \theta'$ satisfies $\omega = \pm \sqrt{\frac{2g}{L} \cos \theta + C}$ along its trajectory for some constant $C$ (stated without proof in Lebl, 2026, ed. 6, v6.12, Section 8.3.1, p. 366).
+- Prove that for a frictionless pendulum released from rest at $\theta(0) = a \in (0, \pi)$ and $\theta'(0) = 0$, this trajectory constant satisfies $C = -\frac{2g}{L} \cos a$ (Lebl, 2026, ed. 6, v6.12, Section 8.3.1, p. 366).
+- Prove that on the rising arc where $\omega > 0$, inverting $\omega = d\theta / dt$ gives $dt / d\theta = \sqrt{\frac{L}{2g}} (\cos \theta - \cos a)^{-1/2}$ (Lebl, 2026, ed. 6, v6.12, Section 8.3.1, p. 366).
+- Prove that for every cutoff $b \in (0, a)$, the integral of $dt / d\theta$ from $0$ to $b$ along the rising arc equals the travel time from $\theta = 0$ to $\theta = b$ (used without proof in Lebl, 2026, ed. 6, v6.12, Section 8.3.1, p. 366).
+- Prove that the travel time from $\theta = 0$ to $\theta = b$ tends to the travel time from $\theta = 0$ to $\theta = a$ as $b \uparrow a$ (used without proof in Lebl, 2026, ed. 6, v6.12, Section 8.3.1, pp. 366–367).
 
 ## Sources
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §8.3.1, p. 364 (model), pp. 365–366 (conserved energy and the displayed period integral for release from rest), and p. 367, opening paragraph (improper integral).
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.12 (December 11, 2026), §8.3.1, pp. 365–367.
