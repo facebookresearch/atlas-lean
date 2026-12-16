@@ -1,6 +1,6 @@
 # Trace generating series for symmetric powers
 
-Let $d\ge 1$ and $D\in\mathrm{GL}_d(\mathbb C)$. For each nonnegative integer $r$, let $S^r(D)$ denote the operator induced by $D$ on the $r$-th symmetric power of $\mathbb C^d$. Let $I_d$ be the identity operator on $\mathbb C^d$ and let $X$ be a formal variable. In $\mathbb C[[X]]$,
+Let $d\ge 1$ and $D\in\mathrm{GL}_d(\mathbb C)$. For a nonnegative integer $r$, the $r$-th symmetric power $S^r\mathbb C^d$ is the [quotient](../../../Algebra/modules/quotient-module.md) of $(\mathbb C^d)^{\otimes r}$ by the span of the differences $v_1\otimes\cdots\otimes v_r-v_{\sigma(1)}\otimes\cdots\otimes v_{\sigma(r)}$ for $\sigma\in S_r$, and $S^r(D)$ denotes the operator induced on it by $D^{\otimes r}$. Let $I_d$ be the identity operator on $\mathbb C^d$ and let $X$ be a formal variable. In $\mathbb C[[X]]$,
 
 $$
 \sum_{r\ge 0}\operatorname{tr}\bigl(S^r(D)\bigr)X^r
@@ -18,9 +18,8 @@ None.
 
 ## Expansion
 
-- Define the $r$-th symmetric power of a finite-dimensional complex vector space and the operator a linear map induces on it (used without definition in Cogdell, *Lectures on L-functions, converse theorems, and functoriality for GL(n)*, Lecture 7, §3).
-- Prove that $\operatorname{tr}(S^r(D))$ is $h_r(x_1,\ldots,x_d)$, the sum of all monomials of degree $r$ in the eigenvalues $x_1,\ldots,x_d$ of $D$ (not covered in Cogdell, *Lectures on L-functions, converse theorems, and functoriality for GL(n)*, Lecture 7).
-- Prove that $\sum_{r\ge0}h_r(x_1,\ldots,x_d)X^r=\prod_{i=1}^d(1-x_iX)^{-1}$ in $\mathbb C[[X]]$ (not covered in Cogdell, *Lectures on L-functions, converse theorems, and functoriality for GL(n)*, Lecture 7).
+- Prove that $\operatorname{tr}(S^r(D))$ is $h_r(x_1,\ldots,x_d)$, the sum of all monomials of degree $r$ in the eigenvalues $x_1,\ldots,x_d$ of $D$ (not covered in Cogdell, 2004, Lecture 7).
+- Prove that $\sum_{r\ge0}h_r(x_1,\ldots,x_d)X^r=\prod_{i=1}^d(1-x_iX)^{-1}$ in $\mathbb C[[X]]$ (not covered in Cogdell, 2004, Lecture 7).
 
 ## Sources
 

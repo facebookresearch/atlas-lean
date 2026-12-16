@@ -21,8 +21,8 @@ $\mathrm{GL}_n(F)$ with [Satake parameters](../representations-of-p-adic-reducti
 
 ## Expansion
 
-- Prove that the formula for an additive character $\psi$ with $\psi(\varpi^{-1})\ne1$ implies it for every additive character trivial on $\mathcal O$ and nontrivial on $\varpi^{-1}\mathcal O$ (not covered in Cogdell, *Lectures on L-functions, converse theorems, and functoriality for GL(n)*, Lecture 7).
-- Prove the formula when $F$ has positive characteristic (not covered in Cogdell, *Lectures on L-functions, converse theorems, and functoriality for GL(n)*, Lecture 7).
+- Prove that the formula for an additive character $\psi$ with $\psi(\varpi^{-1})\ne1$ implies it for every additive character trivial on $\mathcal O$ and nontrivial on $\varpi^{-1}\mathcal O$ (not covered in Cogdell, 2004, Lecture 7).
+- Prove the formula when $F$ has positive characteristic (not covered in Cogdell, 2004, Lecture 7).
 
 ## Depends on
 
