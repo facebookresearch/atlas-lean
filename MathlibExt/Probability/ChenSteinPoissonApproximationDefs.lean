@@ -116,8 +116,9 @@ theorem pr_le_one {P : Measure Ω} [IsZeroOrProbabilityMeasure P] {X : I → Ω 
 /-- **Means of variables with values in $\{0, 1\}$ are at most one, as real numbers.** Let $P$ be
 a measure on a measurable space $\Omega$ with total mass $0$ or $1$, let $I$ be a set, and let
 $X_\alpha$, $\alpha \in I$, be functions on $\Omega$ with values in the natural numbers such that
-$X_\alpha(\omega) \le 1$ for every $\alpha$ and every $\omega$. Then every mean
-$p_\alpha = \int X_\alpha \, dP$, a lower Lebesgue integral, is a real number in $[0, 1]$. -/
+$X_\alpha(\omega) \le 1$ for every $\alpha$ and every $\omega$. Then the real value of every mean
+$p_\alpha = \int X_\alpha \, dP$, a lower Lebesgue integral with values in $[0, \infty]$, is at
+most $1$, where a mean equal to $\infty$ has real value $0$. -/
 theorem toReal_pr_le_one {P : Measure Ω} [IsZeroOrProbabilityMeasure P] {X : I → Ω → ℕ}
     (hle : ∀ a ω, X a ω ≤ 1) (a : I) : (pr P X a).toReal ≤ 1 :=
   ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using pr_le_one hle a)
