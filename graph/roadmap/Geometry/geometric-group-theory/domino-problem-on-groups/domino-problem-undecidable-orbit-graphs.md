@@ -1,0 +1,34 @@
+# The domino problem is undecidable on orbit graphs of expanding substitutions
+
+Let $(A,R)$ be a non-deterministic substitution with expanding eigenvalue $\lambda>1$, where $A$ is its finite alphabet and $R$ is its finite set of replacement rules. Let $M=\max_{(a,w)\in R}|w|$, where $|w|$ is the length of the replacement word $w$. For an orbit $\Omega=(\omega^i,P_i)_{i\in\mathbb Z}$, each $\omega^i$ is a bi-infinite word over $A$, and $P_i:\mathbb Z\to\mathbb Z$ maps positions in row $i$ to their parents in row $i-1$. Define $\Delta_i:\mathbb Z\to\mathbb Z$ by
+
+$$
+\Delta_i(0)=0,\qquad \Delta_i(j+1)-\Delta_i(j)=|P_i^{-1}(j)|\quad(j\in\mathbb Z).
+$$
+
+The labeled orbit graph $\Gamma_\Omega$ has vertex set $\mathbb Z^2$. It has an edge from $(i,j)$ to $(i,j+1)$ labeled $\mathrm{next}$ and, for every integer $k$ with $\Delta_{i+1}(j)\le k<\Delta_{i+1}(j+1)$, an edge from $(i,j)$ to $(i+1,k)$ labeled $k-\Delta_{i+1}(j)\in\{0,\ldots,M-1\}$.
+
+For every such $\Omega$, no algorithm decides, given a finite alphabet and a finite set of forbidden finite labeled patterns, whether $\Gamma_\Omega$ admits a coloring avoiding those patterns.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+- Prove that when $\lambda>2$, there are a finite alphabet $B$ and finite forbidden patterns $F$ whose subshift on every $\Gamma_\Omega$ is nonempty (Aubrun, Barbieri and Moutot, 2019, Section 4.1, Lemma 8).
+- Prove that each coloring permitted by $F$ encodes an orbit graph of the substitution $0\mapsto00$ (Aubrun, Barbieri and Moutot, 2019, Section 4.1).
+- Prove that enriching $B$ with colors from a finite alphabet $\Sigma$ yields a subshift that is empty exactly when the subshift defined by nearest-neighbor forbidden patterns $F_\Sigma$ on an orbit graph of $0\mapsto00$ is empty (Aubrun, Barbieri and Moutot, 2019, Section 4.2, Lemma 9).
+- Prove that the enriched alphabet and its forbidden patterns can be computed from $\Sigma$ and $F_\Sigma$ (Aubrun, Barbieri and Moutot, 2019, Section 4.2, Theorem 11).
+- Prove that the domino problem is undecidable on every orbit graph of $0\mapsto00$ (used without proof in Aubrun, Barbieri and Moutot, 2019, Section 4, citing Kari).
+- Define $R^{(n)}$ by applying replacement rules from $R$ to every letter for $n$ successive rounds, for a positive integer $n$ (Aubrun, Barbieri and Moutot, 2019, Section 4.2, Theorem 11).
+- Prove that $R^{(n)}$ has expanding eigenvalue $\lambda^n>2$ for a suitable positive integer $n$ (Aubrun, Barbieri and Moutot, 2019, Section 4.2, Theorem 11).
+- Prove that combining the simulations on the $n$ residue classes of rows produces an effectively specified subshift on $\Gamma_\Omega$ that is empty exactly when the prescribed subshift on an orbit graph of $0\mapsto00$ is empty (Aubrun, Barbieri and Moutot, 2019, Section 4.2, Theorem 11).
+
+## Sources
+
+N. Aubrun, S. Barbieri and E. Moutot, The domino problem is undecidable on surface groups, MFCS 2019, LIPIcs 138, article 46, 2019, [published version](https://doi.org/10.4230/LIPIcs.MFCS.2019.46): Definition 6; Section 4.1, Lemma 8; Section 4.2, Lemma 9 and Theorem 11.

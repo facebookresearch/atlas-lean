@@ -11,3 +11,6 @@ The pages describe tilings of finitely generated groups by local rules and compa
 - [The domino problem of (G × Z) * H is hard for the jump of the word problem of G](domino-problem-hard-for-word-problem-jump.md)
 - [A finitely generated virtually nilpotent group has decidable domino problem exactly when it is virtually free](domino-problem-polynomial-growth.md)
 - [Every infinite finitely generated branch group has an SFT with no computable configuration](branch-groups-sft-nonzero-medvedev-degree.md)
+- [The domino problem is undecidable on orbit graphs of expanding substitutions](domino-problem-undecidable-orbit-graphs.md)
+- [The domino problem is undecidable on the surface group of genus two](domino-problem-undecidable-genus-two.md)
+- [Decidability of the domino problem is invariant under commensurability](domino-problem-commensurability-invariant.md)
