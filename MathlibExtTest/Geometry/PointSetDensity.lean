@@ -13,16 +13,18 @@ import MathlibExt.Geometry.PointSetDensity
 /-!
 # Tests for the density of a finite planar point set
 
-* The predicate's value is its characterization, by `rfl`.
-* A set of two distinct points has spread `1`, so it is `α`-dense for every allowed `α`.
+* The wanted predicate is `IsAlphaDense α` on sets of at least two points, by `rfl`.
+* A set of two distinct points has spread `1`, so it is `α`-dense exactly when `1 ≤ α √2`. It is
+  `α`-dense for every `α` that the wanted definition allows, and not `0`-dense.
+* A single point has spread `0`, so it is `0`-dense.
 -/
 
 namespace MathlibExt.Geometry.PointSetDensityWanted
 
--- The predicate is its characterization, definitionally.
+-- The wanted predicate is the general one on sets of at least two points.
 example (α : ℝ) (hα : Real.sqrt 2 * Real.sqrt (Real.sqrt 3) / Real.sqrt Real.pi ≤ α)
     (P : { P : Finset (EuclideanSpace ℝ (Fin 2)) // 2 ≤ P.card }) :
-    (alphaDense α hα).1 P = (spread P.val ≤ α * Real.sqrt (P.val.card : ℝ)) :=
+    (alphaDense α hα).1 P = IsAlphaDense α P.val :=
   rfl
 
 -- Two distinct points have spread `1`.
@@ -33,11 +35,18 @@ private theorem spread_pair {a b : EuclideanSpace ℝ (Fin 2)} (hab : a ≠ b) :
     Set.infsep_pair]
   exact div_self hd
 
--- A set of two distinct points is `α`-dense for every allowed `α`.
+-- Two distinct points are `α`-dense exactly when `1 ≤ α √2`.
+private theorem isAlphaDense_pair_iff (α : ℝ) {a b : EuclideanSpace ℝ (Fin 2)} (hab : a ≠ b) :
+    IsAlphaDense α {a, b} ↔ 1 ≤ α * Real.sqrt 2 := by
+  rw [IsAlphaDense, spread_pair hab, Finset.card_pair hab]
+  norm_num
+
+-- Two distinct points are `α`-dense for every `α` that the wanted definition allows.
 example (α : ℝ) (hα : Real.sqrt 2 * Real.sqrt (Real.sqrt 3) / Real.sqrt Real.pi ≤ α)
     {a b : EuclideanSpace ℝ (Fin 2)} (hab : a ≠ b) :
     (alphaDense α hα).1 ⟨{a, b}, (Finset.card_pair hab).ge⟩ := by
-  rw [(alphaDense α hα).2, spread_pair hab, Finset.card_pair hab]
+  change IsAlphaDense α {a, b}
+  rw [isAlphaDense_pair_iff α hab]
   -- `α √2 ≥ 2 · 3^{1/4} / √π ≥ 1`, since `π ≤ 4 ≤ 4 √3`.
   have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
   have hpi : 0 < Real.sqrt Real.pi := Real.sqrt_pos.2 Real.pi_pos
@@ -55,7 +64,15 @@ example (α : ℝ) (hα : Real.sqrt 2 * Real.sqrt (Real.sqrt 3) / Real.sqrt Real
     rw [div_mul_eq_mul_div, le_div_iff₀ hpi, mul_right_comm, h2]
     nlinarith
   have hsq : 0 ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
-  push_cast
   nlinarith [mul_le_mul_of_nonneg_right hα hsq]
+
+-- Outside the wanted definition's range of `α`: two distinct points are not `0`-dense.
+example {a b : EuclideanSpace ℝ (Fin 2)} (hab : a ≠ b) : ¬ IsAlphaDense 0 {a, b} := by
+  rw [isAlphaDense_pair_iff 0 hab]
+  norm_num
+
+-- A single point has spread `0`, so it is `0`-dense.
+example (a : EuclideanSpace ℝ (Fin 2)) : IsAlphaDense 0 {a} := by
+  simp [IsAlphaDense, spread]
 
 end MathlibExt.Geometry.PointSetDensityWanted
