@@ -27,7 +27,7 @@ the vanishing of `α` on the `p`-power torsion points (Milne writes `ℓ` for `p
 
 ## References
 
-* [J. S. Milne, *Abelian Varieties* (Chapter I, p. 44, for the order `m^{2g}` of `A_m(k^sep)`;
+* [J. S. Milne, *Abelian Varieties* (Chapter I, p. 44, for the order m²ᵍ of Aₘ(kˢᵉᵖ);
   Lemma 10.6 and its proof, p. 45)][milne2008abelian].
 -/
 
