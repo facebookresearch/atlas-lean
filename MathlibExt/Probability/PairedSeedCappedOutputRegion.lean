@@ -18,7 +18,7 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.2, atom caps, pp. 171–173; §6.1, seeded maps, pp. 176–179. Vadhan defines capped sources and
-seeded extraction. The simultaneous two-seed image and its explicit lifts are proved here.
+seeded extraction. The simultaneous two-seed image and the existence of lifts are proved here.
 -/
 
 @[expose] public section

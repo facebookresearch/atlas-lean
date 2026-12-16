@@ -80,7 +80,7 @@ private theorem ifft_neg_samples (d : Nat) (xs : Vector ℂ (2 ^ d)) :
 
 /-- Two vectors `v w` of length `n > 0` are equal if their sample functions on `ZMod n`,
 sending `j` to entry `j.val`, are equal. -/
-private theorem vector_eq_of_samples_eq {n : Nat} [NeZero n] {v w : Vector ℂ n}
+private theorem vector_eq_of_samples_eq {n : Nat} {v w : Vector ℂ n}
     (h : (fun j : ZMod n => v.toArray.getD j.val 0) = fun j => w.toArray.getD j.val 0) :
     v = w := by
   refine Vector.ext fun k hk => ?_

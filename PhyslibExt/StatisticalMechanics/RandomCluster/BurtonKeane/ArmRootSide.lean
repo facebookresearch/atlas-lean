@@ -114,9 +114,8 @@ def bc41_RootSideComparableArm (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     bc37_ArmAdjacent ω n y (par y) →
     Connected d (removeSite y ω) x (par y)
 
-set_option linter.unusedVariables false in
 lemma bc41_rootSideComparableArm_not_trapped_at_self (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (rank : Site d → ℕ ×ₗ ℕ) {y₀ : Site d} :
+    {y₀ : Site d} :
     bc37_ArmAdjacent ω n y₀ ((fun _ => y₀) y₀) → False := by
   intro hadj
   exact bc37_armAdjacent_irrefl ω n y₀ hadj

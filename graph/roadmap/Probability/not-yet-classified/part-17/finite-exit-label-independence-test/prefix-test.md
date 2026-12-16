@@ -10,4 +10,4 @@ apply to signed weights; for probabilities a zero-total bin makes no conditional
 
 ## Sources
 
-- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, finite directed walks and transition matrices, pp. 35–37. Vadhan describes the powers of walk matrices. The labeled stopping experiment and dimension-bounded test are proved here.
+- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, finite directed walks and transition matrices, pp. 35–37. Vadhan describes the powers of walk matrices. The finite prefix criterion for labeled exits is proved here.
