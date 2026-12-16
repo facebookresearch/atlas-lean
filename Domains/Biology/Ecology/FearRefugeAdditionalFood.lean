@@ -10,7 +10,9 @@ module
 
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
 public import Domains.Biology.Dynamics.TuringPatterns
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Order.LiminfLimsup
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
@@ -26,6 +28,18 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Topology.Order.IntermediateValue
+import MathlibExt.Analysis.Calculus.ContDiffGermExtension
+import MathlibExt.Analysis.ODE.MaximalSolution
+import MathlibExt.Analysis.ODE.SmoothDependence
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.Calculus.Deriv.Inverse
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Calculus.ImplicitContDiff
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Predator–prey model with fear, prey refuge and additional food
@@ -59,6 +73,9 @@ assume `Params.Admissible`.
   when `μ₁ s < c a η A`, and then it is `E₂ = (0, ṽ)`; `E₂` is locally exponentially stable if
   `ω (d l + a (1 - m)) ṽ² + (d s ω + a (1 - m) - (r - d) l) ṽ - (r - d) s > 0`, unstable if this
   expression is negative, and its Jacobian is singular where it vanishes.
+* `WantedExt.Biology.Ecology.FearRefugeAdditionalFoodWanted.hopf_bifurcation`: nonconstant
+  periodic solutions accumulate at a coexistence state where the trace crosses zero and the
+  determinant is positive. Their periods approach the period of the linearized system.
 * `turing_instability`: for the local reaction–diffusion model with diffusion
   coefficients `d₁, d₂ > 0`, every Fourier mode whose squared wavenumber lies strictly between
   the roots of `d₁ d₂ k⁴ - (d₂ a₁₁ + d₁ a₂₂) k² + det J` is unstable, where `J = (aᵢⱼ)` is the
@@ -77,16 +94,20 @@ Of the source's transcritical-bifurcation claims (Theorem 3.3), only the stabili
 proved, with a singular Jacobian at the threshold. A transcritical bifurcation also needs
 Sotomayor's nondegeneracy conditions; they are neither proved nor assumed here, and at `E₁` one of
 them fails for some admissible parameters.
-The Hopf bifurcation at the coexistence state is the wanted statement
-`WantedExt.Biology.Ecology.FearRefugeAdditionalFoodWanted.hopf_bifurcation`. The nonlocal model is
-not treated.
+For the Hopf result, divide the displacement of the flow by the initial perturbation using an
+integral of its derivative. At zero amplitude this gives the linearized flow. One coordinate
+of the return equation determines the time of return to the initial line; the other determines
+the fear parameter for which the trajectory closes. No sign of a Lyapunov coefficient or
+uniqueness of the critical parameter is required. The nonlocal model is not treated.
 
 ## References
 
-* Sangeeta Saha, Swadesh Pal and Roderick Melnik, *Analysis of the impact of fear in the presence
-  of additional food and prey refuge with nonlocal predator–prey models*, Ecological Modelling
-  505 (2025), 111103; numbering as in arXiv:2310.01392v3: Section 2, Eqs. (4)–(5), Theorems
-  3.1–3.3 and 3.5, Eqs. (8)–(12), and Appendix A.
+* [S. Saha, S. Pal and R. Melnik, *Analysis of the impact of fear in the presence of additional
+  food and prey refuge with nonlocal predator–prey models*][saha2025fear] introduces the model.
+  The equation and theorem numbers refer to [Saha, Pal and Melnik, *Analysis of the impact of
+  fear in the presence of additional food and prey refuge with nonlocal predator–prey models*
+  (§2, Theorems 3.1–3.5, Eqs. (4)–(13) and Appendix A)][sahaFearArxivV3]. The Hopf conclusion
+  is derived here at each transverse crossing, without assuming a unique root as in Theorem 3.4.
 -/
 
 @[expose] public section
@@ -1043,3 +1064,546 @@ theorem turing_instability (x : Fin 2 → ℝ) {d₁ d₂ : ℝ} (hd₁ : 0 < d�
 end Params
 
 end Domains.Biology.Ecology.FearRefugeAdditionalFood
+
+end
+
+namespace WantedExt.Biology.Ecology.FearRefugeAdditionalFoodWanted
+
+open Domains.Biology.Ecology.FearRefugeAdditionalFood
+open Filter Set Topology Real
+open MathlibExt.Analysis.ODE.MaximalSolutionWanted
+open scoped Matrix
+
+private abbrev Plane := Fin 2 → ℝ
+private abbrev ParamState := ℝ × Plane
+private noncomputable def familyField (P : Params) (z : ParamState) :=
+  ({ P with ω := z.1 } : Params).field z.2
+
+private theorem model_smooth {P : Params} {z : ParamState} (hf : 1 + z.1 * z.2 1 ≠ 0)
+    (hd : P.den z.2 ≠ 0) : ContDiffAt ℝ 2 (familyField P) z := by
+  have hd' : P.s + (1 - P.m) * z.2 0 + P.l * z.2 1 ≠ 0 := hd
+  rw [contDiffAt_pi]
+  intro i
+  fin_cases i
+  · change ContDiffAt ℝ 2 (fun q : ParamState => P.r * q.2 0 / (1 + q.1 * q.2 1) -
+      P.d * q.2 0 - P.p * q.2 0 ^ 2 - P.a * (1 - P.m) * q.2 0 * q.2 1 /
+        (P.s + (1 - P.m) * q.2 0 + P.l * q.2 1)) z
+    fun_prop (disch := assumption)
+  · change ContDiffAt ℝ 2 (fun q : ParamState => P.c * P.a * ((1 - P.m) * q.2 0 + P.η * P.A) *
+      q.2 1 / (P.s + (1 - P.m) * q.2 0 + P.l * q.2 1) - P.μ₁ * q.2 1 - P.μ₂ * q.2 1 ^ 2) z
+    fun_prop (disch := assumption)
+
+private theorem model_partial {P : Params} {ω : ℝ} {x : Plane} (hf : 1 + ω * x 1 ≠ 0)
+    (hd : P.den x ≠ 0) :
+    fderiv ℝ (familyField P) (ω, x) ∘L .inr ℝ ℝ Plane =
+      (({ P with ω := ω } : Params).jac x).toLin'.toContinuousLinearMap := by
+  let Q : Params := { P with ω := ω }
+  have H := (model_smooth (P := P) (z := (ω, x)) hf hd).differentiableAt (by decide)
+  have hin : HasFDerivAt (fun y : Plane => (ω, y)) (.inr ℝ ℝ Plane) x :=
+    (hasFDerivAt_const ω x).prodMk (hasFDerivAt_id x)
+  have hdQ : HasFDerivAt Q.field (Q.jac x).toLin'.toContinuousLinearMap x :=
+    Params.hasFDerivAt_field (P := Q) hf hd
+  exact (H.hasFDerivAt.comp x hin).unique hdQ
+
+-- The implicit function theorem makes the given continuous equilibrium selection smooth.
+private theorem regular_equilibrium {P : Params} {ω : ℝ} {xe : ℝ → Plane}
+    (hc : ContinuousAt xe ω) (he : ∀ᶠ u in 𝓝 ω, familyField P (u, xe u) = 0)
+    (hf : 1 + ω * xe ω 1 ≠ 0) (hd : P.den (xe ω) ≠ 0)
+    (hdet : 0 < (({ P with ω := ω } : Params).jac (xe ω)).det) : ContDiffAt ℝ 2 xe ω := by
+  let J := ({ P with ω := ω } : Params).jac (xe ω)
+  have hi : (fderiv ℝ (familyField P) (ω, xe ω) ∘L .inr ℝ ℝ Plane).IsInvertible := by
+    rw [model_partial hf hd]
+    let E := J.toLinearEquiv' (J.invertibleOfIsUnitDet (isUnit_iff_ne_zero.mpr hdet.ne'))
+    exact ⟨E.toContinuousLinearEquiv, rfl⟩
+  have H := model_smooth (z := (ω, xe ω)) hf hd
+  have hn : (2 : WithTop ℕ∞) ≠ 0 := by decide
+  refine (H.contDiffAt_implicitFunction hn hi).congr_of_eventuallyEq ?_
+  have hh := (continuousAt_id.prodMk hc).tendsto.eventually
+    (H.eventually_apply_eq_iff_implicitFunction hn hi)
+  filter_upwards [hh, he] with u hu he'
+  exact ((hu.mp (he'.trans he.self_of_nhds.symm))).symm
+
+private abbrev FlowPoint := ℝ × ParamState
+
+-- Extend the centered field near the critical parameter, then cut it off to obtain a global flow.
+private theorem global_field {f : ParamState → Plane} {z : ParamState} (h : ContDiffAt ℝ 2 f z) :
+    ∃ W : ParamState → Plane, ContDiff ℝ 2 W ∧ (∃ K, LipschitzWith K W) ∧ W =ᶠ[𝓝 z] f := by
+  obtain ⟨s, hs, hfs⟩ := h.contDiffOn (m := 2) le_rfl (by norm_num)
+  obtain ⟨g, hg, heq⟩ := (hfs.mono interior_subset).exists_contDiff_eventuallyEq (n := (2 : ℕ∞))
+    isOpen_interior (mem_interior_iff_mem_nhds.mpr hs)
+  let b : ContDiffBump z := ⟨1, 2, one_pos, by norm_num⟩
+  have hc : ContDiff ℝ 2 (fun p => b p • g p) := b.contDiff.smul hg
+  have hk : HasCompactSupport (fun p => b p • g p) := b.hasCompactSupport.smul_right
+  exact ⟨_, hc, ContDiff.lipschitzWith_of_hasCompactSupport hk hc (by decide),
+    (b.eventuallyEq_one.smul heq).trans (by simp)⟩
+
+private structure FlowData (W : ParamState → Plane) (φ : FlowPoint → ParamState) : Prop where
+  smooth : ContDiff ℝ 2 φ
+  initial : ∀ z, φ (0, z) = z
+  ode : ∀ z t, HasDerivAt (fun s => φ (s, z)) (0, W (φ (t, z))) t
+  unique : ∀ z (c : ℝ → ParamState), c 0 = z → (∀ t, HasDerivAt c (0, W (c t)) t) →
+    c = fun s => φ (s, z)
+  variational : ∀ z t v, HasDerivAt (fun s => fderiv ℝ (fun y => φ (s, y)) z v)
+    (fderiv ℝ (fun p => ((0 : ℝ), W p)) (φ (t, z)) (fderiv ℝ (fun y => φ (t, y)) z v)) t
+
+-- Keep the parameter constant as an extra state coordinate. Smooth dependence also gives the
+-- variational equation in the initial condition.
+private theorem global_flow {W : ParamState → Plane} (hW : ContDiff ℝ 2 W) {K : NNReal}
+    (hK : LipschitzWith K W) : ∃ φ : FlowPoint → ParamState, FlowData W φ := by
+  let V : ParamState → ParamState := fun z => (0, W z)
+  have hv : ContDiff ℝ 2 V := contDiff_const.prodMk hW
+  have hl : LipschitzWith K V := by simpa [V] using (LipschitzWith.const (0 : ℝ)).prodMk hK
+  have H := fun z => ode_global_exists_of_global_lipschitz (fun _ => V) 0 z K
+    (hv.continuous.comp continuous_snd) (fun _ => hl)
+  choose x hx hu using H
+  let φ : FlowPoint → ParamState := fun p => x p.2 p.1
+  have hx0 : ∀ z ∈ (univ : Set ParamState), φ (0, z) = z := fun z _ => (hx z).1
+  have hxD : ∀ z ∈ (univ : Set ParamState),
+      IsIntegralCurveOn (fun t => φ (t, z)) (fun _ => V) univ :=
+    fun z _ t _ => ((hx z).2 t).hasDerivWithinAt
+  have hm : MapsTo φ ((univ : Set ℝ) ×ˢ univ) univ := fun _ _ => trivial
+  have hs := ODE.contDiffOn_solutions (n := 2) (by decide) isOpen_univ isOpen_univ isOpen_univ
+    ordConnected_univ hv.contDiffOn hm hx0 hxD (mem_univ 0)
+  refine ⟨φ, contDiffOn_univ.mp (by simpa only [univ_prod_univ, WithTop.coe_ofNat] using hs),
+    fun z => (hx z).1, fun z => (hx z).2, fun z c hc h => hu z c ⟨hc, h⟩, ?_⟩
+  exact fun z t v => ODE.hasDerivAt_fderiv_solutions_apply isOpen_univ isOpen_univ isOpen_univ
+    ordConnected_univ (hv.of_le (by decide : (1 : WithTop ℕ∞) ≤ 2)).contDiffOn hm hx0 hxD
+    (mem_univ 0) (mem_univ t) (mem_univ z) v
+
+private abbrev Mat := Matrix (Fin 2) (Fin 2) ℝ
+private def ray : Plane := ![1, 0]
+private noncomputable def halfTrace (J : Mat) := J.trace / 2
+private noncomputable def frequency (J : Mat) := √(J.det - halfTrace J ^ 2)
+private noncomputable def linearPeriod (J : Mat) := 2 * π / frequency J
+-- First column of the linear flow: a rotation of frequency β times exponential growth.
+private noncomputable def linearOrbit (J : Mat) (t : ℝ) : Plane :=
+  ![exp (halfTrace J * t) * (cos (frequency J * t) +
+      ((J 0 0 - halfTrace J) / frequency J) * sin (frequency J * t)),
+    exp (halfTrace J * t) * ((J 1 0 / frequency J) * sin (frequency J * t))]
+
+private theorem lin_zero (J : Mat) : linearOrbit J 0 = ray := by simp [linearOrbit, ray]
+private theorem lin_turn (J : Mat) (hb : 0 < frequency J) :
+    linearOrbit J (linearPeriod J) = exp (halfTrace J * linearPeriod J) • ray := by
+  have h : frequency J * linearPeriod J = 2 * π := mul_div_cancel₀ _ hb.ne'
+  ext i
+  fin_cases i <;> simp [linearOrbit, ray, h]
+
+private theorem entry_ne {J : Mat} (hb : 0 < frequency J) : J 1 0 ≠ 0 := by
+  have hb' := sqrt_pos.mp hb
+  simp only [Matrix.det_fin_two, halfTrace, Matrix.trace_fin_two] at hb'
+  intro hz
+  rw [hz, mul_zero, sub_zero] at hb'
+  nlinarith [sq_nonneg (J 0 0 - J 1 1)]
+
+private theorem lin_deriv {J : Mat} (hb : 0 < frequency J) (t : ℝ) :
+    HasDerivAt (linearOrbit J) (J *ᵥ linearOrbit J t) t := by
+  let a := halfTrace J
+  let b := frequency J
+  have hsum : J 0 0 + J 1 1 = 2 * a := by unfold a halfTrace; rw [Matrix.trace_fin_two]; ring
+  have hsq : b ^ 2 = J 0 0 * J 1 1 - J 0 1 * J 1 0 - a ^ 2 := by
+    simpa [b, frequency, Matrix.det_fin_two, a] using sq_sqrt (sqrt_pos.mp hb).le
+  have hc : b ^ 2 + (J 0 0 - a) ^ 2 + J 0 1 * J 1 0 = 0 := by
+    linear_combination hsq + J 0 0 * hsum
+  have hA : HasDerivAt (fun t => a * t) a t := by simpa using (hasDerivAt_id t).const_mul a
+  have hB : HasDerivAt (fun t => b * t) b t := by simpa using (hasDerivAt_id t).const_mul b
+  have hne : b ≠ 0 := hb.ne'
+  apply hasDerivAt_pi.mpr
+  intro i
+  fin_cases i
+  · refine (hA.exp.mul (hB.cos.add (hB.sin.const_mul ((J 0 0 - a) / b)))).congr_deriv ?_
+    simp only [Fin.zero_eta, Fin.isValue, Pi.add_apply, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_two, linearOrbit, Matrix.cons_val_zero,
+      Matrix.cons_val_one, ← show a = halfTrace J from rfl, ← show b = frequency J from rfl]
+    field_simp
+    linear_combination - sin (t * b) * hc
+  · refine (hA.exp.mul (hB.sin.const_mul (J 1 0 / b))).congr_deriv ?_
+    simp only [Fin.mk_one, Fin.isValue, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_two, linearOrbit, Matrix.cons_val_zero,
+      Matrix.cons_val_one, ← show a = halfTrace J from rfl, ← show b = frequency J from rfl]
+    field_simp
+    linear_combination - J 1 0 * sin (t * b) * hsum
+
+-- Average the radial derivative rather than dividing the displacement by zero at zero radius.
+private theorem divide_displacement {k : (ℝ × ℝ) × ℝ → Plane} (hk : ContDiff ℝ 2 k) :
+    ∃ g : (ℝ × ℝ) × ℝ → Plane, ContDiff ℝ 1 g ∧
+    (∀ p r, r • g (p, r) = k (p, r) - k (p, 0)) ∧
+    ∀ p, HasDerivAt (fun r => k (p, r)) (g (p, 0)) 0 := by
+  let v : (ℝ × ℝ) × ℝ := (0, 1)
+  let d := fun (p : (ℝ × ℝ) × ℝ) => fderiv ℝ k p v
+  have hd : ContDiff ℝ 1 d := (hk.fderiv_right (m := 1) (by decide)).clm_apply contDiff_const
+  let g := fun q : (ℝ × ℝ) × ℝ => ∫ t in (0 : ℝ)..1, d (q.1, t * q.2)
+  have hg : ContDiff ℝ 1 g := by
+    have : ContDiff ℝ 1 (fun z : ((ℝ × ℝ) × ℝ) × ℝ => d (z.1.1, z.2 * z.1.2)) := by fun_prop
+    exact this.parametric_intervalIntegral
+  have hslice (p : ℝ × ℝ) (r : ℝ) : HasDerivAt (fun s => k (p, s)) (d (p, r)) r := by
+    have h := ((hk.differentiable (by decide)) (p, r)).hasFDerivAt.comp_hasDerivAt r
+      ((hasDerivAt_const r p).prodMk (hasDerivAt_id r))
+    exact h
+  refine ⟨g, hg, fun p r => ?_, fun p => ?_⟩
+  · have hcurve (t : ℝ) : HasDerivAt (fun s => k (p, s * r)) (r • d (p, t * r)) t := by
+      simpa [Function.comp_def] using (hslice p (t * r)).scomp t ((hasDerivAt_id t).mul_const r)
+    have hc : Continuous (fun t : ℝ => r • d (p, t * r)) := by fun_prop
+    have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hcurve t)
+      (hc.intervalIntegrable 0 1)
+    simpa [g, intervalIntegral.integral_smul] using hint
+  · simpa [g] using hslice p 0
+
+private theorem scalar_implicit {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] {k : E × ℝ → ℝ} {a : E} {b c : ℝ} (hk : ContDiffAt ℝ 1 k (a, b))
+    (hb : k (a, b) = 0) (hd : HasDerivAt (fun t => k (a, t)) c b) (hc : c ≠ 0) :
+    ∃ t : E → ℝ, t a = b ∧ ContDiffAt ℝ 1 t a ∧ (∀ᶠ x in 𝓝 a, k (x, t x) = 0) ∧
+      ∀ᶠ q in 𝓝 (a, b), k q = 0 → t q.1 = q.2 := by
+  have hi : (fderiv ℝ k (a, b) ∘L .inr ℝ E ℝ).IsInvertible := by
+    refine ⟨ContinuousLinearEquiv.unitsEquivAut ℝ (.mk0 c hc), ?_⟩
+    have hIn : HasFDerivAt (fun t : ℝ => (a, t)) (.inr ℝ E ℝ) b :=
+      (hasFDerivAt_const a b).prodMk (hasFDerivAt_id b)
+    exact (hd.hasFDerivAt_equiv hc).unique
+      ((hk.differentiableAt one_ne_zero).hasFDerivAt.comp b hIn)
+  refine ⟨_, hk.implicitFunction_apply_self one_ne_zero hi,
+    hk.contDiffAt_implicitFunction one_ne_zero hi,
+    (hk.eventually_apply_implicitFunction one_ne_zero hi).mono (fun _ h => h.trans hb), ?_⟩
+  filter_upwards [hk.eventually_apply_eq_iff_implicitFunction one_ne_zero hi] with q hq h
+  exact hq.mp (h.trans hb.symm)
+
+-- Solve the transverse coordinate for time, then the radial coordinate for the parameter.
+private theorem shooting {S : (ℝ × ℝ) × ℝ → Plane} {a : ℝ} {T : ℝ → ℝ}
+    (hs : ContDiffAt ℝ 1 S ((0, a), T a)) (ht : ContinuousAt T a)
+    (hz : S ((0, a), T a) = 0)
+    (hcross : ∃ c ≠ 0, HasDerivAt (fun t => S ((0, a), t) 1) c (T a))
+    (hturn : ∀ᶠ w in 𝓝 a, S ((0, w), T w) 1 = 0)
+    (hrad : ∃ c ≠ 0, HasDerivAt (fun w => S ((0, w), T w) 0) c a) :
+    ∃ w t : ℝ → ℝ, w 0 = a ∧ t 0 = T a ∧ ContinuousAt w 0 ∧ ContinuousAt t 0 ∧
+      ∀ᶠ r in 𝓝 0, S ((r, w r), t r) = 0 := by
+  obtain ⟨c, hc, hd⟩ := hcross
+  have hc1 : ContDiffAt ℝ 1 (fun p => S p 1) ((0, a), T a) := (contDiffAt_pi.mp hs) 1
+  obtain ⟨τ, hτ0, hτ, hτeq, hτuniq⟩ := scalar_implicit hc1 (congrFun hz 1) hd hc
+  have hτbranch : (fun w => τ (0, w)) =ᶠ[𝓝 a] T := by
+    have H := ((continuousAt_const.prodMk continuousAt_id).prodMk ht).tendsto.eventually hτuniq
+    filter_upwards [H, hturn] with w hw h
+    exact hw h
+  let d : ℝ × ℝ → ℝ := fun p => S (p, τ p) 0
+  have hds : ContDiffAt ℝ 1 d (0, a) := by
+    have h0 := (contDiffAt_pi.mp hs) 0
+    rw [← hτ0] at h0
+    exact h0.comp (0, a) (contDiffAt_id.prodMk hτ)
+  have hd0 : d (0, a) = 0 := by simp [d, hτ0, hz]
+  obtain ⟨c', hc', hd'⟩ := hrad
+  have hdτ : HasDerivAt (fun w => d (0, w)) c' a := hd'.congr_of_eventuallyEq
+    (hτbranch.mono fun w hw => show S ((0, w), τ (0, w)) 0 = _ from
+      congrArg (fun t => S ((0, w), t) 0) hw)
+  obtain ⟨w, hw0, hw, hwEq, -⟩ := scalar_implicit hds hd0 hdτ hc'
+  have hw' : Tendsto (fun r => (r, w r)) (𝓝 0) (𝓝 (0, a)) := continuousAt_id.tendsto.prodMk_nhds
+    (by simpa [hw0] using hw.continuousAt.tendsto)
+  refine ⟨w, fun r => τ (r, w r), hw0, by simp [hw0, hτ0], hw.continuousAt, ?_, ?_⟩
+  · simpa [ContinuousAt, hw0, Function.comp_def] using hτ.continuousAt.tendsto.comp hw'
+  · filter_upwards [hwEq, hw'.eventually hτeq] with r hr h
+    funext i
+    fin_cases i
+    · exact hr
+    · exact h
+
+private theorem flow_center {W : ParamState → Plane} {φ : FlowPoint → ParamState} (h : FlowData W φ)
+    {w : ℝ} (hw : W (w, 0) = 0) (t : ℝ) : φ (t, (w, 0)) = (w, 0) := by
+  apply (congrFun (h.unique (w, 0) (fun _ => (w, 0)) rfl ?_) t).symm
+  intro s
+  rw [hw]
+  exact hasDerivAt_const s ((w, 0) : ParamState)
+
+private theorem flow_fst {W : ParamState → Plane} {φ : FlowPoint → ParamState} (h : FlowData W φ)
+    (z : ParamState) (t : ℝ) : (φ (t, z)).1 = z.1 := by
+  have H (s : ℝ) : HasDerivAt (fun t => (φ (t, z)).1) 0 s :=
+    (ContinuousLinearMap.fst ℝ ℝ Plane).hasFDerivAt.comp_hasDerivAt s (h.ode z s)
+  exact (is_const_of_deriv_eq_zero (fun s => (H s).differentiableAt)
+    (fun s => (H s).deriv) t 0).trans
+    (congrArg Prod.fst (h.initial z))
+
+-- At an equilibrium the variational equation has constant coefficients.
+private theorem flow_linear {W : ParamState → Plane} {φ : FlowPoint → ParamState} (h : FlowData W φ)
+    (hs : ContDiff ℝ 2 W) {w : ℝ} {J : Mat} (hw : W (w, 0) = 0) (hb : 0 < frequency J)
+    (hJ : HasFDerivAt (fun y => W (w, y)) J.toLin'.toContinuousLinearMap 0) (t : ℝ) :
+    fderiv ℝ (fun x => φ (t, x)) (w, 0) (0, ray) = (0, linearOrbit J t) := by
+  let A := fderiv ℝ (fun z : ParamState => ((0 : ℝ), W z)) (w, 0)
+  have hin : HasFDerivAt (fun x : Plane => (w, x)) (.inr ℝ ℝ Plane) 0 :=
+    (hasFDerivAt_const w 0).prodMk (hasFDerivAt_id 0)
+  have hf := (contDiff_const (c := (0 : ℝ)) |>.prodMk hs).differentiable (by decide) (w, 0)
+  have hA : A ∘L .inr ℝ ℝ Plane = (0 : Plane →L[ℝ] ℝ).prod J.toLin'.toContinuousLinearMap :=
+    (hf.hasFDerivAt.comp 0 hin).unique ((hasFDerivAt_const (0 : ℝ) (0 : Plane)).prodMk hJ)
+  have hAv (v : Plane) : A (0, v) = (0, J *ᵥ v) :=
+    congrArg (fun L : Plane →L[ℝ] ParamState => L v) hA
+  let Y := fun s => fderiv ℝ (fun x => φ (s, x)) (w, 0) (0, ray)
+  have hY (s : ℝ) : HasDerivAt Y (A (Y s)) s := by
+    simpa only [flow_center h hw] using h.variational (w, 0) s (0, ray)
+  have hZ (s : ℝ) : HasDerivAt (fun t => ((0 : ℝ), linearOrbit J t))
+      (A (0, linearOrbit J s)) s := by
+    rw [hAv]
+    exact (hasDerivAt_const s (0 : ℝ)).prodMk (lin_deriv hb s)
+  have h0 : Y 0 = (0, linearOrbit J 0) := by
+    simp only [Y, h.initial, lin_zero, fderiv_fun_id, ContinuousLinearMap.id_apply]
+  have H := ODE_solution_unique_univ (v := fun _ => A) (s := fun _ => univ)
+    (fun _ => A.lipschitzWith.lipschitzOnWith) (fun s => ⟨hY s, trivial⟩)
+    (fun s => ⟨hZ s, trivial⟩) h0
+  exact congrFun H t
+
+-- The normalized endpoint agrees at zero amplitude with the explicit linear orbit.
+private theorem normalized_flow {W : ParamState → Plane} {φ : FlowPoint → ParamState}
+    (h : FlowData W φ)
+    (hs : ContDiff ℝ 2 W) {a : ℝ} {J : ℝ → Mat}
+    (hnear : ∀ᶠ w in 𝓝 a, W (w, 0) = 0 ∧ 0 < frequency (J w) ∧
+      HasFDerivAt (fun y => W (w, y)) (J w).toLin'.toContinuousLinearMap 0) :
+    ∃ U : (ℝ × ℝ) × ℝ → Plane, ContDiff ℝ 1 U ∧
+      (∀ r w t, r • U ((r, w), t) = (φ (t, (w, r • ray))).2 - (φ (t, (w, 0))).2) ∧
+      ∀ᶠ w in 𝓝 a, ∀ t, U ((0, w), t) = linearOrbit (J w) t := by
+  let k := fun q : (ℝ × ℝ) × ℝ => (φ (q.1.2, (q.1.1, q.2 • ray))).2
+  have hφs := h.smooth
+  have hk : ContDiff ℝ 2 k := by unfold k; fun_prop
+  obtain ⟨g, hg, hgEq, hgD⟩ := divide_displacement hk
+  refine ⟨fun q => g ((q.1.2, q.2), q.1.1), by fun_prop, fun r w t => ?_, ?_⟩
+  · simpa only [k, zero_smul] using hgEq (w, t) r
+  filter_upwards [hnear] with w hw
+  intro t
+  have hφ : DifferentiableAt ℝ (fun x => φ (t, x)) (w, (0 : Plane)) := by
+    have hφ := h.smooth.differentiable (by decide)
+    fun_prop
+  have hd : HasDerivAt (fun r : ℝ => (w, r • ray)) ((0, ray) : ParamState) 0 := by
+    simpa using (hasDerivAt_const 0 w).prodMk ((hasDerivAt_id (0 : ℝ)).smul_const ray)
+  have hl := flow_linear h hs hw.1 hw.2.1 hw.2.2 t
+  have hh := hφ.hasFDerivAt.comp_hasDerivAt_of_eq 0 hd (by simp)
+  have hd₂ := (ContinuousLinearMap.snd ℝ ℝ Plane).hasFDerivAt.comp_hasDerivAt 0 hh
+  exact ((hgD (w, t)).unique hd₂).trans
+    (congrArg Prod.snd hl)
+
+-- At zero radius a complete revolution multiplies the radial coordinate by exp(halfTrace T).
+private theorem return_branch {U : (ℝ × ℝ) × ℝ → Plane} {a : ℝ} {J : ℝ → Mat}
+    (hs : ContDiff ℝ 1 U) (hU : ∀ᶠ w in 𝓝 a, ∀ t, U ((0, w), t) = linearOrbit (J w) t)
+    (hb : ∀ᶠ w in 𝓝 a, 0 < frequency (J w)) (ha : halfTrace (J a) = 0)
+    (hd : ∃ c ≠ 0, HasDerivAt (fun w => halfTrace (J w)) c a)
+    (hT : DifferentiableAt ℝ (fun w => linearPeriod (J w)) a) :
+    ∃ w T : ℝ → ℝ, w 0 = a ∧ T 0 = linearPeriod (J a) ∧ ContinuousAt w 0 ∧ ContinuousAt T 0 ∧
+      ∀ᶠ r in 𝓝 0, U ((r, w r), T r) = ray := by
+  let S := fun q => U q - ray
+  have hturn : ∀ᶠ w in 𝓝 a, U ((0, w), linearPeriod (J w)) =
+      exp (halfTrace (J w) * linearPeriod (J w)) • ray := by
+    filter_upwards [hU, hb] with w hw hbw
+    exact (hw _).trans (lin_turn _ hbw)
+  have hlin : linearOrbit (J a) (linearPeriod (J a)) = ray := by
+    simp [lin_turn _ hb.self_of_nhds, ha]
+  have hz : S ((0, a), linearPeriod (J a)) = 0 := by simp [S, hU.self_of_nhds, hlin]
+  have hdt := hasDerivAt_pi.mp (lin_deriv hb.self_of_nhds (linearPeriod (J a))) 1
+  have hdt' : HasDerivAt (fun t => S ((0, a), t) 1) (J a 1 0) (linearPeriod (J a)) := by
+    have H : HasDerivAt (fun t => linearOrbit (J a) t 1) (J a 1 0) (linearPeriod (J a)) := by
+      simpa only [hlin, Matrix.mulVec, dotProduct, Fin.sum_univ_two, show ray 0 = 1 from rfl,
+        show ray 1 = 0 from rfl, mul_one, mul_zero, add_zero] using hdt
+    apply H.congr_of_eventuallyEq
+    exact Eventually.of_forall fun t => by simp only [S, hU.self_of_nhds, Pi.sub_apply,
+      show ray 1 = 0 from rfl, sub_zero]
+  have hz1 : ∀ᶠ w in 𝓝 a, S ((0, w), linearPeriod (J w)) 1 = 0 := by
+    filter_upwards [hturn] with w hw
+    simp [S, hw, ray]
+  obtain ⟨c, hc, hdc⟩ := hd
+  have htpos : 0 < linearPeriod (J a) := div_pos (by positivity) hb.self_of_nhds
+  have hdr : HasDerivAt (fun w => S ((0, w), linearPeriod (J w)) 0) (c * linearPeriod (J a)) a := by
+    apply HasDerivAt.congr_of_eventuallyEq
+      (f := fun w => exp (halfTrace (J w) * linearPeriod (J w)) - 1)
+    · simpa [ha] using (hdc.mul hT.hasDerivAt).exp.sub_const 1
+    · filter_upwards [hturn] with w hw
+      simp [S, hw, ray]
+  obtain ⟨w, t, hw, ht, hwc, htc, heq⟩ := shooting (S := S) (T := fun w => linearPeriod (J w))
+    (hs.sub contDiff_const).contDiffAt hT.continuousAt hz ⟨_, entry_ne hb.self_of_nhds, hdt'⟩ hz1
+    ⟨_, mul_ne_zero hc htpos.ne', hdr⟩
+  exact ⟨w, t, hw, ht, hwc, htc, heq.mono fun _ h => sub_eq_zero.mp h⟩
+
+private theorem flow_periodic {W : ParamState → Plane} {φ : FlowPoint → ParamState}
+    (h : FlowData W φ)
+    {z : ParamState} {T : ℝ} (hT : φ (T, z) = z) : Function.Periodic (fun t => φ (t, z)) T := by
+  have he := h.unique z (fun t => φ (t + T, z)) (by simpa using hT)
+    (fun t => (h.ode z (t + T)).comp_add_const t T)
+  exact congrFun he
+
+private theorem periodic_all {X : Type*} {f : ℝ → X} {T : ℝ} (hp : Function.Periodic f T)
+    (hT : 0 < T) {P : X → Prop} (hI : ∀ t ∈ Icc 0 T, P (f t)) (t : ℝ) : P (f t) := by
+  let t' := toIcoMod hT 0 t
+  have ht' : t' ∈ Ico 0 T := toIcoMod_mem_Ico' hT _
+  have ht := (hp.zsmul (toIcoDiv hT 0 t)) t'
+  rw [toIcoMod_add_toIcoDiv_zsmul] at ht
+  exact ht ▸ hI t' (Ico_subset_Icc_self ht')
+
+-- Every sufficiently small perturbation stays in the chosen neighborhood for one full revolution.
+private theorem near_for_one_turn {W : ParamState → Plane} {φ : FlowPoint → ParamState}
+    (h : FlowData W φ)
+    {a : ℝ} (h0 : W (a, 0) = 0) {w : ℝ → ℝ} (hw : w 0 = a) (hwc : ContinuousAt w 0)
+    (b : ℝ) {N : Set ParamState} (hN : N ∈ 𝓝 (a, 0)) :
+    ∀ᶠ r in 𝓝 0, ∀ t ∈ Icc 0 b, φ (t, (w r, r • ray)) ∈ N := by
+  apply isCompact_Icc.eventually_forall_of_forall_eventually
+  intro t _
+  have hφ := h.smooth.continuous
+  have hc : ContinuousAt (fun q : ℝ × ℝ => φ (q.2, (w q.1, q.1 • ray))) (0, t) := by fun_prop
+  apply hc.preimage_mem_nhds
+  simpa [hw, flow_center h h0] using hN
+
+-- The closed trajectories of the extended field stay in the region where both fields agree.
+-- Testing the normalized displacement after half a turn rules out a constant trajectory.
+private theorem centered_hopf {f : ParamState → Plane} {a : ℝ} {J : ℝ → Mat}
+    (hf : ContDiffAt ℝ 2 f (a, 0))
+    (he : ∀ᶠ w in 𝓝 a, f (w, 0) = 0 ∧ 0 < frequency (J w) ∧
+      HasFDerivAt (fun y => f (w, y)) (J w).toLin'.toContinuousLinearMap 0)
+    (ha : halfTrace (J a) = 0) (hd : ∃ c ≠ 0, HasDerivAt (fun w => halfTrace (J w)) c a)
+    (hT : DifferentiableAt ℝ (fun w => linearPeriod (J w)) a) {N : Set ℝ} (hN : N ∈ 𝓝 a)
+    {ε : ℝ} (hε : 0 < ε) : ∃ w T : ℝ, ∃ y : ℝ → Plane, w ∈ N ∧ 0 < T ∧
+      |T - linearPeriod (J a)| < ε ∧ (∀ t, HasDerivAt y (f (w, y t)) t) ∧ Function.Periodic y T ∧
+      (∃ t, y t ≠ y 0) ∧ ∀ t, dist (y t) 0 < ε := by
+  obtain ⟨W, hW, ⟨K, hK⟩, hext⟩ := global_field hf
+  obtain ⟨φ, hφ⟩ := global_flow hW hK
+  have hslice : ∀ᶠ w in 𝓝 a, (fun y => W (w, y)) =ᶠ[𝓝 0] fun y => f (w, y) := by
+    rw [Filter.EventuallyEq, nhds_prod_eq] at hext
+    exact hext.curry
+  have hnear := (hslice.and he).mono fun w ⟨hw, he0, hb, hJ⟩ =>
+    And.intro (hw.self_of_nhds.trans he0) (And.intro hb (hJ.congr_of_eventuallyEq hw))
+  obtain ⟨U, hUc, hUE, hUL⟩ := normalized_flow hφ hW hnear
+  obtain ⟨w, T, hw, hT0, hwc, hTc, hret⟩ :=
+    return_branch hUc hUL (he.mono fun _ h => h.2.1) ha hd hT
+  let T₀ := linearPeriod (J a)
+  have hb := he.self_of_nhds.2.1
+  have hTpos : 0 < T₀ := div_pos (by positivity) hb
+  have hwt : Tendsto w (𝓝 0) (𝓝 a) := hw ▸ hwc.tendsto
+  have hTt : Tendsto T (𝓝 0) (𝓝 T₀) := by simpa only [T₀, ← hT0] using hTc.tendsto
+  have htime := hTt.eventually (Ioo_mem_nhds hTpos (show T₀ < T₀ + 1 by linarith))
+  have htime' := hTt.eventually (Metric.ball_mem_nhds T₀ hε)
+  let t₁ := π / frequency (J a)
+  have htest : U ((0, a), t₁) ≠ ray := by
+    rw [hUL.self_of_nhds]
+    intro h
+    have h0 := congrFun h 0
+    have hpi : frequency (J a) * t₁ = π := mul_div_cancel₀ _ hb.ne'
+    norm_num [linearOrbit, ha, ray, hpi] at h0
+  have hcU : ContinuousAt (fun r => U ((r, w r), t₁)) 0 := by have := hUc.continuous; fun_prop
+  have hnc := hcU.eventually_ne (by simpa only [hw] using htest)
+  have heps : {z : ParamState | dist z.2 0 < ε} ∈ 𝓝 (a, 0) := by
+    apply (continuous_snd.dist continuous_const).continuousAt.eventually_lt continuousAt_const
+    simpa using hε
+  have hall := near_for_one_turn hφ hnear.self_of_nhds.1 hw hwc (T₀ + 1) (hext.and heps)
+  have hr0 : ∀ᶠ r : ℝ in 𝓝[≠] 0, r ≠ 0 := self_mem_nhdsWithin
+  have small := hret.and <| hall.and <| hnc.and <| (hwt.eventually hN).and <|
+    (hwt.eventually hnear).and (htime.and htime')
+  obtain ⟨r, hr, h, hcl, hcn, hwN, hwz, htI, htE⟩ :=
+    (hr0.and (small.filter_mono nhdsWithin_le_nhds)).exists
+  let z : ParamState := (w r, r • ray)
+  let y := fun t => (φ (t, z)).2
+  have hdisp (t : ℝ) : r • U ((r, w r), t) = y t := by
+    simpa only [flow_center hφ hwz.1, sub_zero] using hUE r (w r) t
+  have hinit : y 0 = r • ray := congrArg Prod.snd (hφ.initial z)
+  have hp : Function.Periodic (fun t => φ (t, z)) (T r) := by
+    apply flow_periodic hφ
+    exact Prod.ext (flow_fst hφ z _) (by change y _ = _; rw [← hdisp, h])
+  have hsafe := periodic_all hp htI.1 (fun t ht => hcl t ⟨ht.1, ht.2.trans htI.2.le⟩)
+  refine ⟨w r, T r, y, hwN, htI.1, ?_, fun t => ?_, hp.comp Prod.snd,
+    ⟨t₁, ?_⟩, fun t => (hsafe t).2⟩
+  · exact (Real.dist_eq ..) ▸ (Metric.mem_ball.mp htE)
+  · have hy : HasDerivAt y (W (φ (t, z))) t :=
+      (ContinuousLinearMap.snd ℝ ℝ Plane).hasFDerivAt.comp_hasDerivAt t (hφ.ode z t)
+    refine hy.congr_deriv ((hsafe t).1.trans ?_)
+    exact congrArg f (Prod.ext (flow_fst hφ z t) rfl)
+  · intro hy
+    apply hcn
+    exact (smul_right_injective Plane hr) ((hdisp t₁).trans (hy.trans hinit))
+
+private theorem model_jac_smooth {P : Params} {a : ℝ} {xe : ℝ → Plane}
+    (hx : ContDiffAt ℝ 2 xe a) (hf : 1 + a * xe a 1 ≠ 0) (hd : P.den (xe a) ≠ 0)
+    (i j : Fin 2) :
+    DifferentiableAt ℝ (fun w => ({ P with ω := w } : Params).jac (xe w) i j) a := by
+  have hD : P.s + (1 - P.m) * xe a 0 + P.l * xe a 1 ≠ 0 := hd
+  have hh (i : Fin 2) := ((contDiffAt_pi.mp hx) i).differentiableAt (by decide)
+  fin_cases i <;> fin_cases j <;>
+    simp only [Params.jac, Params.den, Params.s, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one,
+      Fin.isValue, Fin.mk_one, Fin.zero_eta] <;>
+    fun_prop (disch := first | assumption | exact pow_ne_zero _ hf | exact pow_ne_zero _ hD)
+
+/-- **Hopf bifurcation at the coexistence state as fear varies.** Let the parameters `P` satisfy
+the standing assumptions, and write `P_ω` for `P` with level of fear `ω`. Let `ω_H > 0`, and let
+`ω ↦ E*(ω)` be continuous at `ω_H`, with `E*(ω)` a coexistence equilibrium of `P_ω` (both
+coordinates positive) for every `ω` near `ω_H`. Suppose that the Jacobian `J` of `P_{ω_H}` at
+`E*(ω_H)` has `tr J = 0` and `det J > 0`, and that `ω ↦ tr` of the Jacobian of `P_ω` at `E*(ω)`
+has a nonzero derivative at `ω_H`. Then for every `ε > 0` there are a level of fear `ω` with
+`|ω - ω_H| < ε` and a nonconstant periodic solution of the model with fear level `ω`, of period
+within `ε` of `2π / √(det J)`, that stays within `ε` of `E*(ω_H)`.
+
+The source states a Hopf bifurcation at a unique `ω_H`, the positive root of `tr J(E*) = 0` with
+`det J(E*) > 0` (Theorem 3.4, p. 8, with Eq. (13), p. 23); such a root need not be unique, since
+at the source's Table 1 parameters (p. 10) there are two (Section 4.1, p. 12), and its
+transversality proof (Appendix A.3, p. 24) needs the nonzero derivative of the trace.
+
+Source: S. Saha, S. Pal and R. Melnik, Ecological Modelling 505 (2025), 111103, numbering and
+pages of arXiv:2310.01392v3 (the version read): Theorem 3.4 (p. 8), Eq. (13) (p. 23) and
+Appendix A.3 (p. 24). -/
+public theorem hopf_bifurcation (P : Params) (hP : P.Admissible) (xe : ℝ → Fin 2 → ℝ)
+    {ωH : ℝ} (hωH : 0 < ωH) (hcont : ContinuousAt xe ωH)
+    (heq : ∀ᶠ ω in 𝓝 ωH,
+      ({ P with ω := ω } : Params).field (xe ω) = 0 ∧ 0 < xe ω 0 ∧ 0 < xe ω 1)
+    (htr : (({ P with ω := ωH } : Params).jac (xe ωH)).trace = 0)
+    (hdet : 0 < (({ P with ω := ωH } : Params).jac (xe ωH)).det)
+    (hderiv : deriv (fun ω => (({ P with ω := ω } : Params).jac (xe ω)).trace) ωH ≠ 0) :
+    ∀ ε > 0, ∃ ω T : ℝ, ∃ γ : ℝ → Fin 2 → ℝ, |ω - ωH| < ε ∧ 0 < T ∧
+      |T - 2 * Real.pi / Real.sqrt (({ P with ω := ωH } : Params).jac (xe ωH)).det| < ε ∧
+      (∀ t, HasDerivAt γ (({ P with ω := ω } : Params).field (γ t)) t) ∧
+      (∀ t, γ (t + T) = γ t) ∧ (∃ t, γ t ≠ γ 0) ∧ ∀ t, dist (γ t) (xe ωH) < ε := by
+  let J := fun w => ({ P with ω := w } : Params).jac (xe w)
+  let f : ParamState → Plane := fun q => familyField P (q.1, xe q.1 + q.2)
+  have hden : ∀ᶠ w in 𝓝 ωH, 1 + w * xe w 1 ≠ 0 ∧ P.den (xe w) ≠ 0 := by
+    filter_upwards [heq, lt_mem_nhds hωH] with w hw hwpos
+    exact ⟨(show 0 < 1 + w * xe w 1 by linarith [mul_pos hwpos hw.2.2]).ne',
+      (hP.s_pos.trans_le (hP.s_le_den hw.2.1.le hw.2.2.le)).ne'⟩
+  have hbase := hden.self_of_nhds
+  have hx := regular_equilibrium (P := P) hcont (heq.mono fun _ h => h.1) hbase.1 hbase.2 hdet
+  have hs : ContDiffAt ℝ 2 f (ωH, 0) := by
+    have H := model_smooth (P := P) (z := (ωH, xe ωH)) hbase.1 hbase.2
+    apply ContDiffAt.comp (f := fun q : ParamState => (q.1, xe q.1 + q.2)) (g := familyField P)
+    · simpa only [add_zero] using H
+    · exact contDiffAt_fst.prodMk ((hx.comp _ contDiffAt_fst).add contDiffAt_snd)
+  let tr := fun w => (J w).trace
+  have htr' : tr ωH = 0 := htr
+  have hdtr : deriv tr ωH ≠ 0 := hderiv
+  have dtr := (differentiableAt_of_deriv_ne_zero hdtr).hasDerivAt
+  have halpha : HasDerivAt (fun w => halfTrace (J w)) (deriv tr ωH / 2) ωH := dtr.div_const 2
+  have hA : halfTrace (J ωH) = 0 := by change tr ωH / 2 = 0; rw [htr', zero_div]
+  have hdetD : DifferentiableAt ℝ (fun w => (J w).det) ωH := by
+    simp only [Matrix.det_fin_two]
+    have h := model_jac_smooth (P := P) hx hbase.1 hbase.2
+    exact ((h 0 0).mul (h 1 1)).sub ((h 0 1).mul (h 1 0))
+  have hdis : 0 < (J ωH).det - halfTrace (J ωH) ^ 2 := by
+    simpa only [hA, zero_pow (by decide : 2 ≠ 0), sub_zero] using hdet
+  have hB : DifferentiableAt ℝ (fun w => frequency (J w)) ωH :=
+    (hdetD.sub (halpha.differentiableAt.pow 2)).sqrt hdis.ne'
+  have hBpos : 0 < frequency (J ωH) := sqrt_pos.mpr hdis
+  have hturn : DifferentiableAt ℝ (fun w => linearPeriod (J w)) ωH :=
+    (differentiableAt_const (2 * π)).div hB hBpos.ne'
+  have hJ : ∀ᶠ w in 𝓝 ωH, f (w, 0) = 0 ∧ 0 < frequency (J w) ∧
+      HasFDerivAt (fun y => f (w, y)) (J w).toLin'.toContinuousLinearMap 0 := by
+    filter_upwards [heq, hden, hB.continuousAt.eventually (lt_mem_nhds hBpos)] with w hw hwD hwB
+    let Q : Params := { P with ω := w }
+    have H := Params.hasFDerivAt_field (P := Q) (x := xe w) hwD.1 hwD.2
+    refine ⟨by simpa only [f, familyField, add_zero] using hw.1, hwB, ?_⟩
+    have hshift := (hasFDerivAt_id (𝕜 := ℝ) (0 : Plane)).const_add (xe w)
+    have H' : HasFDerivAt Q.field (Q.jac (xe w)).toLin'.toContinuousLinearMap (xe w + 0) := by
+      simpa only [add_zero] using H
+    exact H'.comp 0 hshift
+  intro ε hε
+  let N := Metric.ball ωH ε ∩ xe ⁻¹' Metric.ball (xe ωH) (ε / 2)
+  have hN : N ∈ 𝓝 ωH := inter_mem (Metric.ball_mem_nhds _ hε)
+    (hcont.preimage_mem_nhds (Metric.ball_mem_nhds _ (half_pos hε)))
+  obtain ⟨w, T, y, hw, hT, hper, hy, hyp, ⟨t, hne⟩, hsmall⟩ := centered_hopf hs hJ hA
+    ⟨_, div_ne_zero hdtr (by norm_num), halpha⟩ hturn hN (half_pos hε)
+  refine ⟨w, T, fun s => xe w + y s, ?_, hT, ?_, fun s => ?_, fun s => ?_, ⟨t, ?_⟩, fun s => ?_⟩
+  · simpa only [Real.dist_eq] using (Metric.mem_ball.mp hw.1)
+  · have hβ : frequency (J ωH) = √(J ωH).det := by simp [frequency, hA]
+    simpa only [linearPeriod, hβ] using hper.trans (half_lt_self hε)
+  · exact (hy s).const_add (xe w)
+  · exact congrArg (xe w + ·) (hyp s)
+  · exact fun h => hne (add_left_cancel h)
+  · have h := dist_triangle (xe w + y s) (xe w) (xe ωH)
+    have hd : dist (xe w + y s) (xe w) = dist (y s) 0 := by simp [dist_eq_norm]
+    rw [hd] at h
+    have hc : dist (xe w) (xe ωH) < ε / 2 := Metric.mem_ball.mp hw.2
+    change dist (xe w + y s) (xe ωH) < ε
+    linarith [hsmall s]
+
+end WantedExt.Biology.Ecology.FearRefugeAdditionalFoodWanted
