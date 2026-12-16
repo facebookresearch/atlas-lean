@@ -299,7 +299,7 @@ private theorem gapArc_mem_toggle {n : ℕ} {k : ℕ} (hk : k + 1 < n) {Q : ArcS
 /-- Toggling the gap arc of a noncrossing arc set containing a relevant arc never leaves
 the gap arc present. -/
 private theorem gapArc_not_mem_toggle {n : ℕ} {k : ℕ} (hk : k + 1 < n) {Q : ArcSet n}
-    (_hQ : IsNoncrossingArcSet Q) {a : Fin n × Fin n} (ha : a ∈ Q) (hra : IsRelevant k a) :
+    {a : Fin n × Fin n} (ha : a ∈ Q) (hra : IsRelevant k a) :
     gapArc k hk ∉ toggle (gapArc k hk) Q := by
   intro hmem
   by_cases h1 : gapArc k hk ∈ Q
@@ -601,19 +601,17 @@ private theorem step_gapArc_of_no_relevant {n : ℕ} {k : ℕ} (hk : k + 1 < n) 
   exact (foldl_toggle_gapArc hk hQ2nc hL2 hQ2 hb hne
     (fun hmem => hQ1 b ((toggle_mem_of_ne (Ne.symm hne)).mp hmem) hb)).2
 
-/-- From a noncrossing arc set containing a relevant arc, one toggle composite does not
+/-- From an arc set containing a relevant arc, one toggle composite does not
 produce the gap arc. -/
 private theorem step_gapArc_not_mem_of_relevant {n : ℕ} {k : ℕ} (hk : k + 1 < n)
-    {Q : ArcSet n} (hQ : IsNoncrossingArcSet Q) (h : ∃ a ∈ Q, IsRelevant k a) :
+    {Q : ArcSet n} (h : ∃ a ∈ Q, IsRelevant k a) :
     gapArc k hk ∉ toggleComposite n Q := by
   obtain ⟨L1, L2, hsplit, hL1, hL2⟩ := toggleComposite_split hk
   obtain ⟨a, ha, hra⟩ := h
-  have hQ1nc : IsNoncrossingArcSet (L1.foldl (fun Q c => toggle c Q) Q) :=
-    foldl_toggle_noncrossing hQ
   have ha1 : a ∈ L1.foldl (fun Q c => toggle c Q) Q :=
     (foldl_toggle_mem_of_ne (fun c hc => hL1 c hc a hra)).mpr ha
   have hnot : gapArc k hk ∉ toggle (gapArc k hk) (L1.foldl (fun Q c => toggle c Q) Q) :=
-    gapArc_not_mem_toggle hk hQ1nc ha1 hra
+    gapArc_not_mem_toggle hk ha1 hra
   rw [toggleComposite_eq hk hsplit]
   exact fun hmem => hnot ((foldl_toggle_mem_of_ne hL2).mp hmem)
 
@@ -637,7 +635,7 @@ private theorem psi_step_ne_zero {n : ℕ} {k : ℕ} (hk : k + 1 < n) {Q : ArcSe
     by_contra hcon
     have h0 : psi k Q = 0 := (psi_eq_zero_iff).mpr (by push Not at hcon; exact hcon)
     exact h h0
-  exact (step_gapArc_not_mem_of_relevant hk hQ hex) h2
+  exact (step_gapArc_not_mem_of_relevant hk hex) h2
 
 /-- A cyclic sequence of values in `{0, 1, 2}` in which `2` always follows `0` and only
 `0` is followed by `2` sums to its length. -/
@@ -693,7 +691,7 @@ private theorem cycle_sum_eq_of_step {ψ : ℕ → ℕ} {L : ℕ}
 /-- The gap statistic is `1`-mesic along an orbit of the toggle composite: its values
 over a period sum to the period length. -/
 private theorem psi_orbit_sum {n : ℕ} {k : ℕ} (hk : k + 1 < n) {P : ArcSet n}
-    (hP : IsNoncrossingArcSet P) {L : ℕ} (_hL : 1 ≤ L)
+    (hP : IsNoncrossingArcSet P) {L : ℕ}
     (hper : (toggleComposite n)^[L] P = P) :
     ∑ t ∈ Finset.range L, psi k ((toggleComposite n)^[t] P) = L := by
   have hnc : ∀ t, IsNoncrossingArcSet ((toggleComposite n)^[t] P) := by
@@ -834,7 +832,7 @@ theorem noncrossingToggleBlockHomomesy_holds : noncrossingToggleBlockHomomesy :=
       ∑ t ∈ Finset.range L, psi k ((toggleComposite n)^[t] P) = L := by
     intro k hk
     rw [Finset.mem_range] at hk
-    exact psi_orbit_sum (by omega : k + 1 < n) hP hL hper
+    exact psi_orbit_sum (by omega : k + 1 < n) hP hper
   have htotal : 2 * (∑ t ∈ Finset.range L, (((toggleComposite n)^[t] P).card)) =
       L * (n - 1) := by
     calc 2 * (∑ t ∈ Finset.range L, (((toggleComposite n)^[t] P).card))
