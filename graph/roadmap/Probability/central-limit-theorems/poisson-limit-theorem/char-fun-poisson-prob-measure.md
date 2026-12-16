@@ -1,6 +1,3 @@
-# Characteristic function of a Poisson law
+# Characteristic function of the Poisson distribution on $\mathbb{R}$
 
-For $\lambda \ge 0$ and $t \in \mathbb{R}$, the characteristic function of the [Poisson
-law](poisson-prob-measure.md) of rate $\lambda$ is
-
-$$\varphi_{\mathrm{Poisson}(\lambda)}(t) = \exp\big(\lambda\, (e^{it} - 1)\big).$$
+For any rate $r \ge 0$ and any $t \in \mathbb{R}$, the characteristic function of the Poisson distribution of rate $r$ pushed forward from $\mathbb{N}$ to $\mathbb{R}$ is $\exp(r (e^{it} - 1))$.

@@ -86,13 +86,6 @@ theorem charFun_binomialProbMeasure (n : ℕ) (p : I) (t : ℝ) :
   change charFun (Bin(ℝ, n, p)) t = _
   exact MathlibExt.Probability.CharFunStandardizedBinomial.charFun_binomial_real n p t
 
-/-- **Characteristic function of a Poisson law.**
-`φ_{Poisson(λ)}(t) = exp(λ * (e^{it} - 1))`. -/
-theorem charFun_poissonProbMeasure (lam : ℝ≥0) (t : ℝ) :
-    charFun (poissonProbMeasure lam : Measure ℝ) t =
-      Complex.exp (↑lam * (Complex.exp (↑t * Complex.I) - 1)) :=
-  charFun_map_cast_poissonMeasure lam t
-
 /-- The expected number of successes tends to the rate: `n * (λ / (n + λ)) → λ`. -/
 theorem tendsto_mul_poissonApproxProb (lam : ℝ≥0) :
     Tendsto (fun n : ℕ => (n : ℝ) * (poissonApproxProb lam n : ℝ)) atTop
@@ -126,7 +119,7 @@ pointwise to the characteristic function of the Poisson law. -/
 theorem tendsto_charFun_binomialPoissonApprox (lam : ℝ≥0) (t : ℝ) :
     Tendsto (fun n => charFun (binomialPoissonApprox lam n : Measure ℝ) t) atTop
       (𝓝 (charFun (poissonProbMeasure lam : Measure ℝ) t)) := by
-  rw [charFun_poissonProbMeasure]
+  rw [poissonProbMeasure, ProbabilityMeasure.coe_mk, charFun_map_cast_poissonMeasure]
   have hrewrite : ∀ n : ℕ,
       charFun (binomialPoissonApprox lam n : Measure ℝ) t =
         (1 + (poissonApproxProb lam n : ℝ) *
