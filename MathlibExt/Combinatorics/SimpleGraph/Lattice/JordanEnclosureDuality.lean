@@ -258,14 +258,13 @@ theorem jed_reachable_of_separated (H : SimpleGraph (Site 2)) (hfin : H.edgeSet.
     obtain ⟨w, hw⟩ := hv
     exact ⟨w, hKleH hw⟩
   have hKsupp : K.support.Finite := hHsupp.subset hKsuppSub
-  obtain ⟨hop, hoq, hoth⟩ :=
+  obtain ⟨hop, -, hoth⟩ :=
     jed_cutMinusWall_degree_data H p q f0 g0 hpq hfg hshared hsep
   have hdeg : ∀ v, K.degree v = jce_degree E' v := fun v => jed_degree_primalGraph E' v
   have hKp : Odd (K.degree p) := by rw [hdeg]; exact hop
-  have hKq : Odd (K.degree q) := by rw [hdeg]; exact hoq
   have hKoth : ∀ v, v ≠ p → v ≠ q → Even (K.degree v) := by
     intro v hvp hvq; rw [hdeg]; exact hoth v hvp hvq
-  have hKreach : K.Reachable p q := jeb_two_odd_reachable K hKsupp p q hKp hKq hKoth
+  have hKreach : K.Reachable p q := jeb_two_odd_reachable K hKsupp p q hKp hKoth
   exact hKreach.mono hKleH
 
 theorem jed_finiteKeepReconnect : jkr_FiniteKeepReconnectResidue := by
