@@ -8,16 +8,16 @@ Let $L_1, L_2 \in \{0, 1, 2\}$ be the local ancestries (number of chromosomes of
 
 $$Y = \beta_{L_1} L_1 + \beta_{L_2} L_2 + \beta_{\mathrm{int}L}\, L_1 L_2 + \varepsilon' .$$
 
-**Statement** (Aschard, Gusev, Brown and Pasaniuc 2015, Methods, "A single major causal SNP per segment", eqs. (3) and (4) and the paragraph after them). Let the data be $N$ independent copies of $(Y, G_1, G_2, L_1, L_2)$, where the two loci are independent, neither $L_1$ nor $L_2$ is almost surely constant, and $\varepsilon$ is independent of $(G_1, G_2, L_1, L_2)$ with mean $0$ and finite positive variance. Each Wald statistic below is the squared least-squares estimate of the coefficient divided by its usual least-squares variance estimate. As $N \to \infty$:
+**Statement** (Aschard, Gusev, Brown and Pasaniuc 2015, Methods, "A single major causal SNP per segment", eqs. (3) and (4); the paragraph after eq. (4) gives the null of no association for both tests). Let the data be $N$ independent copies of $(Y, G_1, G_2, L_1, L_2)$, where the two loci are independent, neither $L_1$ nor $L_2$ is almost surely constant, and $\varepsilon$ is independent of $(G_1, G_2, L_1, L_2)$ with mean $0$ and finite positive variance. Both least-squares fits include an intercept. Each Wald statistic below is the squared least-squares estimate of the coefficient divided by its usual least-squares variance estimate. As $N \to \infty$:
 
 - if $\beta_{\mathrm{int}G} = 0$, the Wald statistic for $\beta_{\mathrm{int}G} = 0$ in the first regression converges in law to $\chi^2_1$;
-- under the null of no association, $\beta_{G_1} = \beta_{G_2} = \beta_{\mathrm{int}G} = 0$ (so that $Y = \varepsilon$), the Wald statistic for $\beta_{\mathrm{int}L} = 0$ in the second regression converges in law to $\chi^2_1$.
+- under the null of no association, $\beta_{G_1} = \beta_{G_2} = \beta_{\mathrm{int}G} = 0$ (so that $Y = \varepsilon$), the Wald statistic for $\beta_{\mathrm{int}L} = 0$ in the second regression converges in law to $\chi^2_1$ (the paragraph after eq. (4)).
 
-So each test at level $\alpha$ rejects when its statistic exceeds the upper quantile $\chi^2_{1, 1 - \alpha, 0}$, and its size tends to $\alpha$.
+So each test at level $\alpha$ rejects when its statistic exceeds the upper quantile $\chi^2_{1, 1 - \alpha, 0}$. For each fixed null distribution, the rejection probability tends to $\alpha$.
 
 ## Depends on
 
-- [Wald's test](../../../../../../Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/tendsto-in-distribution-wald-statistic.md): the $\chi^2_1$ null of each Wald statistic
+- [Asymptotic normality of ordinary least squares](../../../../../../Probability/linear-models-multivariate/asymptotic-normality-of-ols-with-i-i-d-rows/tendsto-in-distribution-sqrt-mul-ols-seq.md): the normal limit of the least-squares estimates behind each Wald statistic
 - [Chi-square distribution](../../../../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
 
 ## Remarks
