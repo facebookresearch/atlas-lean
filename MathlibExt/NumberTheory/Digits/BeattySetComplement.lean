@@ -9,14 +9,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.NumberTheory.Real.GoldenRatio
-import MathlibExt.NumberTheory.GeneralizedHofstadterGoldenRatio
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 
 /-!
 # Removing the lower Wythoff subsequence
 
-Rayleigh's theorem partitions the positive indices into lower and upper Wythoff numbers.
-Since each step of the generalized Beatty sequence is positive, the two images are disjoint.
+We describe the three sets directly as images of lattice points under
+$(a,b) \mapsto (p+q)a + (2p+q)b + r$. For $a > 0$ and $b \ge 0$, the full strip
+$0 < a\varphi - b < \varphi + 1$ splits at $1$, which no such lattice point attains.
+The part above $1$ gives the lower Wythoff subsequence. When $p+q > 0$ and $2p+q > 0$,
+the map separates the two parts because the points in the strip are ordered coordinatewise.
 -/
 
 open scoped goldenRatio
@@ -60,70 +64,117 @@ theorem beattySet_complement_of_lowerWythoff (p q r : ℤ) (hpq : 0 < p + q)
     (h2pq : 0 < 2 * p + q) (U W : Set ℤ) (hdisj : Disjoint U W)
     (hunion : U ∪ W = beattySet p q r) (hU : U = beattySet (p + q) p (r - p)) :
     W = beattySet (2 * p + q) (p + q) r := by
-  have hφ := Real.goldenRatio_pos
-  have hmono : StrictMono (generalizedBeatty p q r) := by
-    refine strictMono_nat_of_lt_succ fun n ↦ ?_
-    have hstep : ⌊((n : ℝ) + 1) * φ⌋ = ⌊(n : ℝ) * φ⌋ + 1 ∨
-        ⌊((n : ℝ) + 1) * φ⌋ = ⌊(n : ℝ) * φ⌋ + 2 := by
-      rw [add_mul, one_mul]
-      have hlo := Int.floor_mono (add_le_add_right Real.one_lt_goldenRatio.le ((n : ℝ) * φ))
-      have hhi := Int.floor_mono (add_le_add_right Real.goldenRatio_lt_two.le ((n : ℝ) * φ))
-      rw [Int.floor_add_one] at hlo
-      rw [← one_add_one_eq_two, ← add_assoc, Int.floor_add_one, Int.floor_add_one] at hhi
-      omega
-    simp only [generalizedBeatty, Nat.cast_add, Nat.cast_one]
-    rcases hstep with h | h <;> rw [h] <;> linarith
-  let A := fun n : ℕ ↦ ⌊(n : ℝ) * φ⌋₊
-  let B := fun n : ℕ ↦ ⌊(n : ℝ) * φ ^ 2⌋₊
-  have floorA (n : ℕ) : ⌊(n : ℝ) * φ⌋ = (A n : ℤ) :=
-    (Int.natCast_floor_eq_floor (by positivity)).symm
-  have lower (n : ℕ) (hn : 1 ≤ n) :
-      generalizedBeatty p q r (A n) = generalizedBeatty (p + q) p (r - p) n := by
-    have h : A (A n) + 1 = A n + n :=
-      (floor_floor_mul_goldenRatio_mul_goldenRatio hn).1.trans (floor_mul_goldenRatio_sq n)
-    have he : (A (A n) : ℤ) = A n + (n : ℤ) - 1 := by omega
-    simp only [generalizedBeatty, floorA, he]
-    ring
-  have upper (n : ℕ) :
-      generalizedBeatty p q r (B n) = generalizedBeatty (2 * p + q) (p + q) r n := by
-    have hB : B n = A n + n := floor_mul_goldenRatio_sq n
-    -- The fractional part of B(n)φ is (2 - φ) times that of nφ.
-    have he : ⌊(B n : ℝ) * φ⌋ = 2 * (A n : ℤ) + n := by
-      have hf : (n : ℝ) * φ - A n ∈ Set.Ico (0 : ℝ) 1 :=
-        ⟨sub_nonneg.mpr (Nat.floor_le (by positivity)), sub_lt_iff_lt_add'.mpr
-          (Nat.lt_floor_add_one _)⟩
-      have heq : (B n : ℝ) * φ = 2 * A n + n + (2 - φ) * (n * φ - A n) := by
-        rw [hB, Nat.cast_add]
-        linear_combination (n : ℝ) * Real.goldenRatio_sq
-      rw [Int.floor_eq_iff, heq]
+  let value (a b : ℤ) := (p + q) * a + (2 * p + q) * b + r
+  let strip (l u : ℝ) : Set ℤ :=
+    {x | ∃ a b : ℤ, 0 < a ∧ 0 ≤ b ∧ l < a * φ - b ∧ a * φ - b < u ∧ x = value a b}
+  have hφ := Real.one_lt_goldenRatio
+  -- A positive integer multiple of φ never lands on an integer.
+  have mem (s t u x : ℤ) : x ∈ beattySet s t u ↔
+      ∃ n m : ℤ, 0 < n ∧ 0 < n * φ - m ∧ n * φ - m < 1 ∧ x = s * m + t * n + u := by
+    constructor
+    · rintro ⟨n, hn, rfl⟩
+      refine ⟨n, ⌊(n : ℝ) * φ⌋, by omega, ?_, ?_, rfl⟩ <;> rw [Int.cast_natCast]
+      · exact sub_pos.mpr ((Int.floor_le _).lt_of_ne
+          ((Real.goldenRatio_irrational.natCast_mul (by omega : n ≠ 0)).ne_int _).symm)
+      · exact sub_lt_iff_lt_add'.mpr (Int.lt_floor_add_one _)
+    · rintro ⟨n, m, hn, hlo, hhi, rfl⟩
+      have hm : ⌊(n : ℝ) * φ⌋ = m :=
+        Int.floor_eq_iff.mpr ⟨(sub_pos.mp hlo).le, sub_lt_iff_lt_add'.mp hhi⟩
+      refine ⟨n.toNat, by omega, ?_⟩
+      rw [generalizedBeatty, ← Int.cast_natCast, Int.toNat_of_nonneg hn.le, hm]
+  have bounds (n m : ℤ) (hn : 0 < n) (hlo : 0 < n * φ - m) (hhi : n * φ - m < 1) :
+      n ≤ m ∧ m < 2 * n := by
+    have hn' : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
+    have hm : n < m + 1 := by exact_mod_cast (show (n : ℝ) < m + 1 by nlinarith)
+    have h2m : (m : ℝ) < 2 * n := by nlinarith [Real.goldenRatio_lt_two]
+    exact ⟨by omega, by exact_mod_cast h2m⟩
+  -- Write the index as a + b and the floor of its product with φ as a + 2b.
+  have full : beattySet p q r = strip 0 (φ + 1) := by
+    have scale (a b : ℤ) :
+        (φ + 1) * (((a + b : ℤ) : ℝ) * φ - (↑(a + 2 * b : ℤ) : ℝ)) = a * φ - b := by
       push_cast
-      have hpos := sub_pos.mpr Real.goldenRatio_lt_two
-      have hle : 2 - φ ≤ 1 := by linarith [Real.one_lt_goldenRatio]
-      exact ⟨le_add_of_nonneg_right (mul_nonneg hpos.le hf.1),
-        add_lt_add_right ((mul_le_of_le_one_left hf.1 hle).trans_lt hf.2) _⟩
-    rw [generalizedBeatty, he, hB, Nat.cast_add, generalizedBeatty, floorA]
-    ring
+      linear_combination ((a : ℝ) + b) * Real.goldenRatio_sq
+    ext x
+    rw [mem]
+    constructor
+    · rintro ⟨n, m, hn, hlo, hhi, rfl⟩
+      obtain ⟨hm, h2m⟩ := bounds n m hn hlo hhi
+      have hs := scale (2 * n - m) (m - n)
+      rw [show 2 * n - m + (m - n) = n by ring, show 2 * n - m + 2 * (m - n) = m by ring] at hs
+      refine ⟨2 * n - m, m - n, by omega, by omega, ?_, ?_, by unfold value; ring⟩
+      · rw [← hs]; exact mul_pos (by linarith) hlo
+      · rw [← hs]; exact mul_lt_of_lt_one_right (by linarith) hhi
+    · rintro ⟨a, b, ha, hb, hlo, hhi, rfl⟩
+      rw [← scale a b] at hlo hhi
+      refine ⟨a + b, a + 2 * b, by omega, pos_of_mul_pos_right hlo (by linarith), ?_,
+        by unfold value; ring⟩
+      exact (mul_lt_mul_iff_right₀ (show 0 < φ + 1 by linarith)).mp (by simpa using hhi)
+  -- For the lower part, the same coordinates give index b + 1 and floor a + b.
+  have lower : U = strip 1 (φ + 1) := by
+    have scale (a b : ℤ) :
+        φ * (((b + 1 : ℤ) : ℝ) * φ - (↑(a + b : ℤ) : ℝ)) = φ + 1 - (a * φ - b) := by
+      push_cast
+      linear_combination ((b : ℝ) + 1) * Real.goldenRatio_sq
+    ext x
+    rw [hU, mem]
+    constructor
+    · rintro ⟨n, m, hn, hlo, hhi, rfl⟩
+      have hm := (bounds n m hn hlo hhi).1
+      have hs := scale (m - n + 1) (n - 1)
+      rw [sub_add_cancel, show m - n + 1 + (n - 1) = m by ring] at hs
+      refine ⟨m - n + 1, n - 1, by omega, by omega, ?_, ?_, by unfold value; ring⟩
+      · linarith [mul_lt_of_lt_one_right Real.goldenRatio_pos hhi]
+      · linarith [mul_pos Real.goldenRatio_pos hlo]
+    · rintro ⟨a, b, _, hb, hlo, hhi, rfl⟩
+      refine ⟨b + 1, a + b, by omega, ?_, ?_, by unfold value; ring⟩
+      · apply pos_of_mul_pos_right _ Real.goldenRatio_pos.le
+        rw [scale]; linarith
+      · apply (mul_lt_mul_iff_right₀ Real.goldenRatio_pos).mp
+        rw [scale, mul_one]; linarith
+  have upper : beattySet (2 * p + q) (p + q) r = strip 0 1 := by
+    ext x
+    rw [mem]
+    constructor
+    · rintro ⟨a, b, ha, hlo, hhi, rfl⟩
+      have hb := (bounds a b ha hlo hhi).1
+      exact ⟨a, b, ha, ha.le.trans hb, hlo, hhi, by unfold value; ring⟩
+    · rintro ⟨a, b, ha, _, hlo, hhi, rfl⟩
+      exact ⟨a, b, ha, hlo, hhi, by unfold value; ring⟩
+  rw [upper]
+  rw [lower, full] at hunion
+  rw [lower] at hdisj
   ext x
   constructor
   · intro hx
-    have hx' : x ∈ beattySet p q r := hunion ▸ (show x ∈ U ∪ W from Or.inr hx)
-    obtain ⟨m, hm, rfl⟩ := hx'
-    rcases xor_exists_floor_mul_goldenRatio hm with ⟨⟨n, hn, rfl⟩, _⟩ | ⟨⟨n, hn, rfl⟩, _⟩
-    · exact (Set.disjoint_left.mp hdisj (hU.symm ▸ ⟨n, hn, lower n hn⟩) hx).elim
-    · exact ⟨n, hn, upper n⟩
-  · rintro ⟨n, hn, rfl⟩
-    rw [← upper n]
-    have hB : 0 < B n := by rw [show B n = A n + n from floor_mul_goldenRatio_sq n]; omega
-    have hx : generalizedBeatty p q r (B n) ∈ U ∪ W := by
-      rw [hunion]
-      exact ⟨B n, hB, rfl⟩
-    refine hx.resolve_left fun h ↦ ?_
-    rw [hU] at h
-    obtain ⟨m, hm, he⟩ := h
-    have hAB : A m = B n := hmono.injective ((lower m hm).trans he.symm)
-    rcases xor_exists_floor_mul_goldenRatio hB with ⟨_, hnot⟩ | ⟨_, hnot⟩
-    · exact hnot ⟨n, hn, rfl⟩
-    · exact hnot ⟨m, hm, hAB⟩
+    have hv : x ∈ strip 0 (φ + 1) := hunion ▸ (show x ∈ strip 1 (φ + 1) ∪ W from Or.inr hx)
+    obtain ⟨a, b, ha, hb, hlo, hhi, rfl⟩ := hv
+    have hne : (a : ℝ) * φ - b ≠ 1 := by
+      intro he
+      rw [sub_eq_iff_eq_add, ← Int.cast_one, ← Int.cast_add] at he
+      exact (Real.goldenRatio_irrational.intCast_mul ha.ne').ne_int _ he
+    rcases hne.lt_or_gt with h | h
+    · exact ⟨a, b, ha, hb, hlo, h, rfl⟩
+    · exact (Set.disjoint_left.mp hdisj ⟨a, b, ha, hb, h, hhi, rfl⟩ hx).elim
+  · rintro ⟨a, b, ha, hb, hlo, hhi, rfl⟩
+    have hx : value a b ∈ strip 1 (φ + 1) ∪ W := by
+      rw [hunion]; exact ⟨a, b, ha, hb, hlo, by linarith, rfl⟩
+    refine hx.resolve_left ?_
+    rintro ⟨s, t, _, _, hs, ht, he⟩
+    -- Two lattice points in the full strip cannot have oppositely ordered coordinates.
+    unfold value at he
+    rcases le_or_gt s a with h | h
+    · have htb : t < b := by
+        by_contra! ht'
+        have h' : (s : ℝ) ≤ a := by exact_mod_cast h
+        have ht'' : (b : ℝ) ≤ t := by exact_mod_cast ht'
+        nlinarith
+      linarith [mul_le_mul_of_nonneg_left h hpq.le, mul_lt_mul_of_pos_left htb h2pq]
+    · have hbt : b ≤ t := by
+        by_contra! ht'
+        have h' : (a : ℝ) + 1 ≤ s := by exact_mod_cast (show a + 1 ≤ s by omega)
+        have ht'' : (t : ℝ) + 1 ≤ b := by exact_mod_cast (show t + 1 ≤ b by omega)
+        nlinarith
+      linarith [mul_lt_mul_of_pos_left h hpq, mul_le_mul_of_nonneg_left hbt h2pq.le]
 
 end
 
