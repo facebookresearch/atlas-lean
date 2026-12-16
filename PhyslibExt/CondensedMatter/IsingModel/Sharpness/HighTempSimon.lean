@@ -235,12 +235,6 @@ lemma highTempSwitch_recover_F
   simp only [Finset.mem_symmDiff]
   tauto
 
-omit [Fintype V] in
-@[deprecated "Use `symmDiff_symmDiff_cancel_right`." (since := "2026-11-12")]
-lemma highTempSwitch_recover_H (H Q : Finset (Sym2 V)) :
-    (H ∆ Q) ∆ Q = H :=
-  symmDiff_symmDiff_cancel_right Q H
-
 /-- The switching as a map between the finite sets of valid inputs and outputs. -/
 noncomputable def highTempSwitchMap (S : Finset V) (o z : V)
     (ho : o ∈ S) (hz : z ∉ S) :
