@@ -16,9 +16,16 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Stratonovich steady velocity in a tilted periodic potential
 
-The stationary density is proportional to the integral of the Gibbs weight over one moving
-period, divided by the weight at its left endpoint. Multiplying the current equation by the
-same weight gives uniqueness, including at zero force.
+Let `W(x) = exp(+βŨ(x))` be the integrating factor for the constant-current equation. The
+stationary density at `x` is proportional to the integral of `W` over `[x, x + L]` divided by
+`W(x)`. The same integrating factor gives uniqueness even at zero force.
+
+## References
+
+- [P. Reimann, *Brownian motors: noisy transport far from equilibrium*
+  (§2.5, Eqs. (2.36)–(2.38))][reimann2002brownian].
+- [H. Risken, *The Fokker–Planck Equation: Methods of Solution and Applications*
+  (2nd ed., Ch. 11, §11.2)][risken1989fokkerplanck].
 -/
 
 namespace WantedExt.Biology.Biophysics.StratonovichSteadyVelocityWanted
@@ -167,7 +174,7 @@ private lemma velocity_eq_period_mul {L γ D F j : ℝ} {U P : ℝ → ℝ} (hP 
     intervalIntegral.integral_const_mul, hFTC, hPL, intervalIntegral.integral_const]
   simp
 
--- Translating one period multiplies the Gibbs weight by the tilt factor.
+-- Translating one period multiplies the integrating factor exp(+βŨ) by exp(-βFL).
 private lemma weight_shift {U : ℝ → ℝ} {L : ℝ} (hper : Function.Periodic U L) (β F x : ℝ) :
     weight β F U (x + L) = Real.exp (-β * F * L) * weight β F U x := by
   unfold weight tiltedPotential
@@ -210,8 +217,8 @@ private lemma sign_drift {L D B β : ℝ} (hL : 0 < L) (hD : 0 < D) (hB : 0 < B)
     exact (Real.sign_of_pos (mul_pos hL (div_pos (mul_pos hD hnum) hB))).trans
       (Real.sign_of_pos hp).symm
 
--- Normalize the positive periodic cell ratio. After multiplication by the Gibbs weight
--- the density becomes the moving integral divided by a constant, so its flux is explicit.
+-- Normalize the positive periodic cell ratio. Multiplying the density by the integrating
+-- factor exp(+βŨ) leaves the moving integral divided by a constant, so its flux is explicit.
 private lemma stationary_profile {L γ D β F B : ℝ} {U : ℝ → ℝ} (hL : 0 < L)
     (hDβ : D * β = 1 / γ) (hU : ContDiff ℝ 2 U) (hper : Function.Periodic U L)
     (hB : B = ∫ x in 0..L, cell (weight β F U) L x / weight β F U x) :
