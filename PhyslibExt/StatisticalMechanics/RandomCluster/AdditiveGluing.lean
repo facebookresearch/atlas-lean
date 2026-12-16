@@ -101,15 +101,12 @@ noncomputable def agl_glueGraph : SimpleGraph ({x // P x} ⊕ {x // ¬ P x}) :=
 /-- Classical decidability of adjacency in `agl_glueGraph`. -/
 noncomputable instance : DecidableRel (agl_glueGraph K₀ P).Adj := Classical.decRel _
 
-omit [DecidableEq U] [Fintype U] in
 @[simp] lemma agl_sumEquiv_inl (a : {x // P x}) :
     agl_sumEquiv P (Sum.inl a) = (a : U) := rfl
 
-omit [DecidableEq U] [Fintype U] in
 @[simp] lemma agl_sumEquiv_inr (b : {x // ¬ P x}) :
     agl_sumEquiv P (Sum.inr b) = (b : U) := rfl
 
-omit [DecidableEq U] [DecidableRel K₀.Adj] [Fintype U] in
 @[simp] lemma agl_glueGraph_adj (u v : {x // P x} ⊕ {x // ¬ P x}) :
     (agl_glueGraph K₀ P).Adj u v ↔ K₀.Adj (agl_sumEquiv P u) (agl_sumEquiv P v) := by
   unfold agl_glueGraph
