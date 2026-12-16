@@ -32,15 +32,15 @@ By contrast, over deterministic one-counter automata, model checking these logic
 - [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Recurring computations of two-counter machines are Σ¹₁-hard](../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 - [Purification for LTL with registers](purification-for-ltl-with-registers.md)
-- [Polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Expansion
 
-- Define first-order logic with data equality, $\mathrm{FO}^\Sigma(\sim,<,+1)$, over data words (Demri, Lazić and Sangnier, §2.3).
-- Define the finitary and infinitary model-checking problems of one-counter automata against first-order logic with data equality, with their restrictions to $n$ variables and to pure sentences (Demri, Lazić and Sangnier, §2.3).
-- Define weakly deterministic one-counter automata (Demri, Lazić and Sangnier, §4, before Theorem 21).
-- Define PSPACE-completeness under [polynomial-time many-one reductions](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md) (used without definition in Demri, Lazić and Sangnier, Theorem 14).
-- Define the finitary satisfiability problem for LTL with registers (Demri, Lazić and Sangnier, §2.2).
+- Define, for a finite alphabet $\Sigma$, the formulas of first-order logic with data equality $\mathrm{FO}^\Sigma(\sim,<,+1)$ by $\varphi ::= a(x) \mid x \sim y \mid x < y \mid x = y+1 \mid \neg\varphi \mid \varphi \wedge \varphi \mid \exists x\, \varphi$ with $a \in \Sigma$, interpreted on a data word $\sigma$ under a map $u$ from variables to positions of $\sigma$: $a(x)$ holds when $\sigma(u(x)) = a$, $x \sim y$ when $u(x) \sim_\sigma u(y)$, $x < y$ and $x = y + 1$ compare the positions $u(x)$ and $u(y)$, and $\exists x$ ranges over the positions of $\sigma$ (Demri, Lazić and Sangnier, §2.3).
+- Define the finitary [resp. infinitary] model-checking problem of one-counter automata against first-order logic with data equality: given a one-counter automaton $\mathcal A$ with set of states $Q$ and a sentence $\varphi$ of $\mathrm{FO}^Q(\sim,<,+1)$, is there a finite [resp. infinite] accepting run $\rho$ of $\mathcal A$, read as a data word, with $\rho \models \varphi$ (Demri, Lazić and Sangnier, §2.3).
+- Define the restrictions of these model-checking problems to sentences with at most $n$ variables, and their pure versions, whose sentences have no atomic formulas $a(x)$ (Demri, Lazić and Sangnier, §2.3).
+- Define a one-counter automaton $(Q,q_I,\delta,F)$ to be weakly deterministic when for every state $q$ and transitions $(q,l,q'), (q,l',q'') \in \delta$, $l = l'$ implies $q' = q''$ (Demri, Lazić and Sangnier, §4, before Theorem 21).
+- Define PSPACE-completeness: a problem is PSPACE-complete when it lies in [PSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md) and every problem in PSPACE has a [polynomial-time many-one reduction](../../../TheoryOfComputation/complexity-classes/polynomial-time-on-single-tape-machines/polytime-many-one.md) to it (used without definition in Demri, Lazić and Sangnier, Theorem 14).
+- Define the finitary satisfiability problem for LTL with registers: given a finite alphabet $\Sigma$ and a formula $\varphi$ of LTL with registers over $\Sigma$, is there a finite data word $\sigma$ with $\sigma, 0 \models \varphi$ (Demri, Lazić and Sangnier, §2.2).
 - Prove that finitary satisfiability of LTL with registers restricted to one register is decidable (used without proof in Demri, Lazić and Sangnier, Theorem 1, citing Demri and Lazić, Theorem 5.2).
 
 ## Sources
