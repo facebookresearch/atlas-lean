@@ -204,13 +204,12 @@ private lemma gamma_facts :
 /-! ### The counting process to the right of a reference point -/
 
 /-- A finite sum of Dirac masses gives a measurable set the number of its points in the set. -/
-private lemma multiset_sum_dirac_apply (a : Multiset ℝ) {s : Set ℝ} (hs : MeasurableSet s)
-    [DecidablePred (· ∈ s)] :
+private lemma multiset_sum_dirac_apply (a : Multiset ℝ) {s : Set ℝ} [DecidablePred (· ∈ s)] :
     (a.map Measure.dirac).sum s = ((a.filter (· ∈ s)).card : ℝ≥0∞) := by
   induction a using Multiset.induction_on with
   | empty => simp
   | cons x a ih =>
-    rw [Multiset.map_cons, Multiset.sum_cons, add_apply, ih, Measure.dirac_apply' _ hs]
+    rw [Multiset.map_cons, Multiset.sum_cons, add_apply, ih, Measure.dirac_apply]
     by_cases hx : x ∈ s
     · simp [hx, Multiset.filter_cons_of_pos, add_comm]
     · simp [hx, Multiset.filter_cons_of_neg]
@@ -222,13 +221,13 @@ private lemma exists_subset_Icc_of_isBounded {B : Set ℝ} (hb : Bornology.IsBou
 
 /-- A locally finite counting measure gives a bounded measurable set a natural number of points. -/
 private lemma IsLocallyFiniteCounting.exists_nat {μ : Measure ℝ} (hμ : IsLocallyFiniteCounting μ)
-    {B : Set ℝ} (hB : MeasurableSet B) (hb : Bornology.IsBounded B) : ∃ k : ℕ, μ B = k := by
+    {B : Set ℝ} (hb : Bornology.IsBounded B) : ∃ k : ℕ, μ B = k := by
   classical
   obtain ⟨T, hT⟩ := exists_subset_Icc_of_isBounded hb
   obtain ⟨a, ha⟩ := hμ T
   have h : μ B = μ.restrict (Set.Icc (-T) T) B := by
-    rw [Measure.restrict_apply hB, Set.inter_eq_left.2 hT]
-  rw [h, ha, multiset_sum_dirac_apply a hB]
+    rw [Measure.restrict_apply' measurableSet_Icc, Set.inter_eq_left.2 hT]
+  rw [h, ha, multiset_sum_dirac_apply a]
   exact ⟨_, rfl⟩
 
 private lemma floor_toReal_natCast (k : ℕ) : ⌊(k : ℝ≥0∞).toReal⌋₊ = k := by simp
@@ -240,10 +239,8 @@ private lemma countFrom_sub {μ : Measure ℝ} (hμ : IsLocallyFiniteCounting μ
   have hsplit : Set.Ioc a (a + t) = Set.Ioc a (a + s) ∪ Set.Ioc (a + (s : ℝ)) (a + t) :=
     (Set.Ioc_union_Ioc_eq_Ioc (le_add_of_nonneg_right s.coe_nonneg)
       (add_le_add_right (NNReal.coe_le_coe.2 hst) a)).symm
-  obtain ⟨k₁, hk₁⟩ := hμ.exists_nat (B := Set.Ioc a (a + s)) measurableSet_Ioc
-    (Metric.isBounded_Ioc _ _)
-  obtain ⟨k₂, hk₂⟩ := hμ.exists_nat (B := Set.Ioc (a + (s : ℝ)) (a + t)) measurableSet_Ioc
-    (Metric.isBounded_Ioc _ _)
+  obtain ⟨k₁, hk₁⟩ := hμ.exists_nat (Metric.isBounded_Ioc a (a + s))
+  obtain ⟨k₂, hk₂⟩ := hμ.exists_nat (Metric.isBounded_Ioc (a + (s : ℝ)) (a + t))
   rw [hsplit, measure_union (Set.Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc, hk₁, hk₂,
     ← Nat.cast_add, floor_toReal_natCast, floor_toReal_natCast, floor_toReal_natCast,
     Nat.add_sub_cancel_left]
@@ -271,8 +268,7 @@ private lemma isPoissonProcess_countFrom {Ω' : Type*} [MeasurableSpace Ω'] {P'
   refine ⟨Eventually.of_forall fun ω => by simp [countFrom], ?_, ?_, ?_⟩
   · filter_upwards [hLF] with ω hω
     intro s t hst
-    obtain ⟨k, hk⟩ := hω.exists_nat (B := Set.Ioc a (a + t)) measurableSet_Ioc
-      (Metric.isBounded_Ioc _ _)
+    obtain ⟨k, hk⟩ := hω.exists_nat (Metric.isBounded_Ioc a (a + t))
     refine Nat.floor_le_floor (ENNReal.toReal_mono (by simp [hk]) (measure_mono ?_))
     exact Set.Ioc_subset_Ioc_right (add_le_add_right (NNReal.coe_le_coe.2 hst) a)
   · intro n τ hτ
@@ -332,20 +328,19 @@ private lemma isFinCounting_sum {ι : Type*} (s : Finset ι) (f : ι → Measure
     (h : ∀ i ∈ s, IsFinCounting (f i)) : IsFinCounting (∑ i ∈ s, f i) :=
   Finset.sum_induction f IsFinCounting (fun _ _ => IsFinCounting.add) isFinCounting_zero h
 
-private lemma isFinCounting_restrict_dirac (x : ℝ) {s : Set ℝ} (hs : MeasurableSet s) :
+private lemma isFinCounting_restrict_dirac (x : ℝ) (s : Set ℝ) :
     IsFinCounting ((Measure.dirac x).restrict s) := by
   classical
-  rw [restrict_dirac' hs]
+  rw [restrict_dirac]
   split_ifs
   exacts [isFinCounting_dirac x, isFinCounting_zero]
 
-private lemma restrict_multiset_sum_dirac (a : Multiset ℝ) {s : Set ℝ} (hs : MeasurableSet s)
-    [DecidablePred (· ∈ s)] :
+private lemma restrict_multiset_sum_dirac (a : Multiset ℝ) (s : Set ℝ) [DecidablePred (· ∈ s)] :
     ((a.map Measure.dirac).sum).restrict s = ((a.filter (· ∈ s)).map Measure.dirac).sum := by
   induction a using Multiset.induction_on with
   | empty => simp
   | cons x a ih =>
-    rw [Multiset.map_cons, Multiset.sum_cons, Measure.restrict_add, ih, restrict_dirac' hs]
+    rw [Multiset.map_cons, Multiset.sum_cons, Measure.restrict_add, ih, restrict_dirac]
     by_cases hx : x ∈ s
     · simp [hx, Multiset.filter_cons_of_pos]
     · simp [hx, Multiset.filter_cons_of_neg]
@@ -355,7 +350,7 @@ private lemma IsFinCounting.isLocallyFiniteCounting {μ : Measure ℝ} (hμ : Is
   classical
   obtain ⟨a, rfl⟩ := hμ
   intro T
-  exact ⟨_, restrict_multiset_sum_dirac a measurableSet_Icc⟩
+  exact ⟨_, restrict_multiset_sum_dirac a (Set.Icc (-T) T)⟩
 
 /-! ### Existence: independent Poisson points in the unit cells -/
 
@@ -384,19 +379,19 @@ private instance instIsProbabilityMeasureCellLaw (z : ℤ) : IsProbabilityMeasur
 private noncomputable def cellProcess (x : ℕ × (ℕ → ℝ)) : Measure ℝ :=
   ∑ i ∈ Finset.range x.1, Measure.dirac (x.2 i)
 
-private lemma cellProcess_apply (x : ℕ × (ℕ → ℝ)) {s : Set ℝ} (hs : MeasurableSet s) :
+private lemma cellProcess_apply (x : ℕ × (ℕ → ℝ)) (s : Set ℝ) :
     cellProcess x s = ∑ i ∈ Finset.range x.1, s.indicator 1 (x.2 i) := by
-  simp [cellProcess, Measure.dirac_apply' _ hs]
+  simp [cellProcess]
 
-private lemma cellProcess_apply_ne_top (x : ℕ × (ℕ → ℝ)) {s : Set ℝ} (hs : MeasurableSet s) :
+private lemma cellProcess_apply_ne_top (x : ℕ × (ℕ → ℝ)) (s : Set ℝ) :
     cellProcess x s ≠ ∞ := by
-  rw [cellProcess_apply x hs]
+  rw [cellProcess_apply x s]
   refine ENNReal.sum_ne_top.2 fun i _ => ?_
   by_cases h : x.2 i ∈ s <;> simp [h]
 
 private lemma measurable_cellProcess : Measurable cellProcess := by
   refine Measure.measurable_of_measurable_coe _ fun s hs => ?_
-  simp_rw [cellProcess_apply _ hs]
+  simp_rw [cellProcess_apply _ s]
   have h : Measurable fun x : (ℕ → ℝ) × ℕ =>
       ∑ i ∈ Finset.range x.2, s.indicator (1 : ℝ → ℝ≥0∞) (x.1 i) := by
     refine measurable_from_prod_countable_left fun k => ?_
@@ -452,8 +447,8 @@ private noncomputable def cellsMeeting (T : ℝ) : Finset ℤ :=
 
 private lemma cellProcess_eq_zero {x : ℕ × (ℕ → ℝ)} {z : ℤ}
     (hx : ∀ i, x.2 i ∈ Set.Ico (z : ℝ) (z + 1)) {T : ℝ} (hz : z ∉ cellsMeeting T)
-    {s : Set ℝ} (hs : MeasurableSet s) (hsT : s ⊆ Set.Icc (-T) T) : cellProcess x s = 0 := by
-  rw [cellProcess_apply x hs]
+    {s : Set ℝ} (hsT : s ⊆ Set.Icc (-T) T) : cellProcess x s = 0 := by
+  rw [cellProcess_apply x s]
   refine Finset.sum_eq_zero fun i _ => Set.indicator_of_notMem (fun hi => hz ?_) _
   obtain ⟨h1, h2⟩ := hx i
   obtain ⟨h3, h4⟩ := hsT hi
@@ -467,10 +462,10 @@ private lemma cellProcess_eq_zero {x : ℕ × (ℕ → ℝ)} {z : ℤ}
     exact_mod_cast this
 
 private lemma superposition_apply {ω : ℤ → ℕ × (ℕ → ℝ)} (hω : ω ∈ goodSet) {T : ℝ} {s : Set ℝ}
-    (hs : MeasurableSet s) (hsT : s ⊆ Set.Icc (-T) T) :
+    (hsT : s ⊆ Set.Icc (-T) T) :
     superposition ω s = ∑ z ∈ cellsMeeting T, cellProcess (ω z) s := by
-  rw [superposition, Measure.sum_apply _ hs]
-  exact tsum_eq_sum fun z hz => cellProcess_eq_zero (hω z) hz hs hsT
+  rw [superposition, Measure.sum_apply_of_countable]
+  exact tsum_eq_sum fun z hz => cellProcess_eq_zero (hω z) hz hsT
 
 private lemma isLocallyFiniteCounting_superposition {ω : ℤ → ℕ × (ℕ → ℝ)} (hω : ω ∈ goodSet) :
     IsLocallyFiniteCounting (superposition ω) := by
@@ -479,10 +474,10 @@ private lemma isLocallyFiniteCounting_superposition {ω : ℤ → ℕ × (ℕ �
       ∑ i ∈ Finset.range (ω z).1, (Measure.dirac ((ω z).2 i)).restrict (Set.Icc (-T) T) := by
     ext s hs
     rw [Measure.restrict_apply hs,
-      superposition_apply hω (hs.inter measurableSet_Icc) Set.inter_subset_right]
+      superposition_apply hω Set.inter_subset_right]
     simp [cellProcess, Measure.restrict_apply hs]
   obtain ⟨a, ha⟩ := isFinCounting_sum _ _ fun z _ => isFinCounting_sum _ _ fun i _ =>
-    isFinCounting_restrict_dirac ((ω z).2 i) (measurableSet_Icc (a := -T) (b := T))
+    isFinCounting_restrict_dirac ((ω z).2 i) (Set.Icc (-T) T)
   exact ⟨a, key.trans ha⟩
 
 /-! ### The law of one cell -/
@@ -624,8 +619,8 @@ private lemma map_counts_superposition {m : ℕ} (A : Fin m → Set ℝ) (hA : �
     rw [← WithLp.toLp_sum]
     congr 1
     funext j
-    rw [superposition_apply hω (hA j) (hT j),
-      ENNReal.toReal_sum fun z _ => cellProcess_apply_ne_top _ (hA j)]
+    rw [superposition_apply hω (hT j),
+      ENNReal.toReal_sum fun z _ => cellProcess_apply_ne_top _ _]
     simp
   have hind : iIndepFun (fun z ω => X z (ω z)) unitLaw := iIndepFun_infinitePi hX
   rw [← charFun_eq_pi_iff]
@@ -685,8 +680,8 @@ private lemma hasLaw_counts_superposition {m : ℕ} (A : Fin m → Set ℝ)
   funext j
   obtain ⟨T, hT⟩ := exists_subset_Icc_of_isBounded (hAb j)
   have hne : superposition ω (A j) ≠ ∞ := by
-    rw [superposition_apply hω (hA j) hT]
-    exact ENNReal.sum_ne_top.2 fun z _ => cellProcess_apply_ne_top _ (hA j)
+    rw [superposition_apply hω hT]
+    exact ENNReal.sum_ne_top.2 fun z _ => cellProcess_apply_ne_top _ _
   simp [ENNReal.ofReal_toReal hne]
 
 private theorem exists_isUnitPoissonProcess :
@@ -789,7 +784,7 @@ private lemma measurable_counts (n : ℕ) : Measurable (counts n) :=
 
 private lemma IsLocallyFiniteCounting.apply_cell {μ : Measure ℝ} (hμ : IsLocallyFiniteCounting μ)
     (n : ℕ) (j : Fin (2 * n ^ 2)) : μ (cell n j) = counts n μ j := by
-  obtain ⟨k, hk⟩ := hμ.exists_nat (measurableSet_cell n j) (isBounded_cell n j)
+  obtain ⟨k, hk⟩ := hμ.exists_nat (isBounded_cell n j)
   rw [counts, hk, floor_toReal_natCast]
 
 /-- The discretization at level `n` of a count vector: its counts at the left end points. -/
@@ -939,7 +934,7 @@ private lemma tendsto_integral_of_apply_cell {μ : Measure ℝ} (hμ : IsLocally
   set M := (μ (Set.Icc (-(R + 2)) (R + 2))).toReal
   have hM : 0 ≤ M := ENNReal.toReal_nonneg
   have hW0 : μ (Set.Icc (-(R + 2)) (R + 2)) ≠ ∞ := by
-    obtain ⟨k, hk⟩ := hμ.exists_nat measurableSet_Icc (Metric.isBounded_Icc _ _)
+    obtain ⟨k, hk⟩ := hμ.exists_nat (Metric.isBounded_Icc _ _)
     rw [hk]
     exact ENNReal.natCast_ne_top _
   rw [Metric.tendsto_atTop]
@@ -1093,10 +1088,10 @@ private lemma aestronglyMeasurable_comp {Ω : Type*} [MeasurableSpace Ω] {P : M
 /-! ### The unfolded process -/
 
 private lemma unfoldedProcess_apply {Ω : Type*} (ρ : ℝ → ℝ) (E : ℝ) (X : ℕ → Ω → ℝ) (N : ℕ) (ω : Ω)
-    {s : Set ℝ} (hs : MeasurableSet s) :
+    (s : Set ℝ) :
     unfoldedProcess ρ E X N ω s =
       ∑ k ∈ Finset.Icc 1 N, s.indicator 1 ((N : ℝ) * ρ E * (X k ω - E)) := by
-  simp [unfoldedProcess, Measure.dirac_apply' _ hs]
+  simp [unfoldedProcess]
 
 private lemma isLocallyFiniteCounting_unfoldedProcess {Ω : Type*} (ρ : ℝ → ℝ) (E : ℝ)
     (X : ℕ → Ω → ℝ) (N : ℕ) (ω : Ω) : IsLocallyFiniteCounting (unfoldedProcess ρ E X N ω) :=
@@ -1107,7 +1102,7 @@ private lemma counts_unfoldedProcess {Ω : Type*} (ρ : ℝ → ℝ) (E : ℝ) (
     (counts n (unfoldedProcess ρ E X N ω) j : ℝ) =
       ∑ k ∈ Finset.Icc 1 N, (cell n j).indicator (1 : ℝ → ℝ) ((N : ℝ) * ρ E * (X k ω - E)) := by
   classical
-  rw [counts, unfoldedProcess_apply _ _ _ _ _ (measurableSet_cell n j)]
+  rw [counts, unfoldedProcess_apply _ _ _ _ _ (cell n j)]
   simp only [Set.indicator_apply, Pi.one_apply]
   rw [Finset.sum_boole, Finset.sum_boole, floor_toReal_natCast]
 
@@ -1115,7 +1110,7 @@ private lemma aemeasurable_counts_unfoldedProcess {Ω : Type*} [MeasurableSpace 
     (ρ : ℝ → ℝ) (E : ℝ) {X : ℕ → Ω → ℝ} (hX : ∀ k, AEMeasurable (X k) P) (N n : ℕ) :
     AEMeasurable (fun ω => counts n (unfoldedProcess ρ E X N ω)) P := by
   refine aemeasurable_pi_iff.2 fun j => ?_
-  simp_rw [counts, unfoldedProcess_apply _ _ _ _ _ (measurableSet_cell n j)]
+  simp_rw [counts, unfoldedProcess_apply _ _ _ _ _ (cell n j)]
   refine ENNReal.measurable_toReal.nat_floor.comp_aemeasurable ?_
   refine Finset.aemeasurable_fun_sum _ fun k _ => ?_
   exact ((show Measurable (1 : ℝ → ℝ≥0∞) from measurable_one).indicator
@@ -1477,15 +1472,30 @@ private lemma abs_integral_sub_le_of_ae {Ω₀ : Type*} [MeasurableSpace Ω₀] 
   exact abs_integral_le_integral_abs.trans (integral_mono_ae (hf.sub hg).abs hh hfg)
 
 /-- **Poisson limit of the unfolded spectrum of a decoupled diagonal matrix.** Let
-`X 0, X 1, …` be independent real random variables on a probability space `(Ω, P)`, each with
-the law `volume.withDensity fun x => ENNReal.ofReal (ρ x)`, and let `ρ` be continuous at `E` with
-`ρ E > 0`. Then, for every homogeneous Poisson point process `η` of intensity `1` on `(Ω', P')`
-(`IsUnitPoissonProcess`), the unfolded processes `unfoldedProcess ρ E X N` converge to `η` as
-`N → ∞`, in the sense of `ConvergesInDistributionVague`. The function `ρ` need not be measurable
-or nonnegative (`ENNReal.ofReal` reads a negative value as `0`).
+$\rho : \mathbb{R} \to \mathbb{R}$ be a function that is continuous at a point $E$ with
+$\rho(E) > 0$. Let $X_0, X_1, X_2, \dots$ be independent real random variables on a probability
+space $(\Omega, P)$, each with law the measure $A \mapsto \int_A \max(\rho(x), 0)\,dx$ on
+$\mathbb{R}$ (a lower Lebesgue integral when $\rho$ is not measurable). For $N \ge 1$, let
+$\Xi_N = \sum_{k=1}^{N} \delta_{N \rho(E) (X_k - E)}$ be the unfolded spectrum of the diagonal
+matrix with entries $X_1, \dots, X_N$, and let $\Xi_0 = 0$.
 
-Source: derived here. This is the convergence clause of `decoupledDiagonal_poissonLevelSpacing`
-without its hypotheses that `ρ` is measurable and nonnegative. -/
+Let $\eta$ be a homogeneous Poisson point process of intensity $1$ on $\mathbb{R}$, defined on a
+probability space $(\Omega', P')$: a random measure on $\mathbb{R}$, measurable in the outcome up
+to a null set, whose values are almost surely locally finite counting measures (on every bounded
+interval, a finite sum of Dirac masses), such that the number of points $\eta(A)$ in every bounded
+measurable set $A$ has the Poisson law with mean the Lebesgue measure of $A$, and the numbers of
+points in pairwise disjoint bounded measurable sets are independent.
+
+Then $\Xi_N$ converges to $\eta$ in distribution for the vague topology as $N \to \infty$:
+$\int F(\Xi_N)\,dP \to \int F(\eta)\,dP'$ for every bounded function $F$ from the measures on
+$\mathbb{R}$ to $\mathbb{R}$ whose restriction to the locally finite counting measures is
+continuous for the vague topology. In that topology, measures $\mu_i$ converge to $\mu$ when
+$\int f\,d\mu_i \to \int f\,d\mu$ for every continuous compactly supported
+$f : \mathbb{R} \to \mathbb{R}$. The function $\rho$ need not be measurable or nonnegative.
+
+Source: derived here. This is the convergence clause of the exponential gap density theorem for
+decoupled diagonal matrices ($\beta = 0$), without that theorem's hypotheses that $\rho$ is
+measurable and nonnegative. -/
 public theorem convergesInDistributionVague_unfoldedProcess {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ) (ρ : ℝ → ℝ) (E : ℝ)
     (hind : iIndepFun X P)
