@@ -1,22 +1,19 @@
 # Polynomial models for localization
 
-There are two roles a polynomial variable can play when forming fractions. If the denominators come from the coefficient ring, the variables remain indeterminates: localizing before or after adjoining them gives the same polynomial algebra. If the goal is to invert one coefficient $r$, a new variable can instead stand for its inverse. The relation $rU=1$ makes its role explicit.
+Let $R$ be a commutative ring with identity and $r\in R$. If $S$ is a localization of $R$ at the powers of $r$, there is a canonical $R$-algebra isomorphism $R[U]/(rU-1)\to S$. It sends the class of $U$ to the inverse of the image of $r$. This presentation does not require $r$ to be a non-zero-divisor.
 
-## When the denominators are coefficients
+## Idea
 
-- [Localizing the coefficients of a polynomial ring](inverting-coefficients.md)
-- [A coefficient fraction as a constant polynomial](fractions-as-constant-polynomials.md)
+Imposing $rU=1$ forces $U$ to serve as the inverse. A homomorphism out of the quotient is therefore fixed by its values on $R$ once it sends $r$ to a unit. By contrast, when one localizes the coefficients of a polynomial algebra, its polynomial variables remain free.
 
-## When a variable represents an inverse
+Related reading: [Induced map on localizations away from an element](../exists-ring-hom-away-comp-eq.md), [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md).
+
+## Statements
 
 - [Presenting a principal localization by adjoining one inverse](one-variable-presentation.md)
-- [Evaluating a quotient representative at the inverse](evaluation-at-the-inverse.md)
-
-## Related results
-
-- [Induced map on localizations away from an element](../exists-ring-hom-away-comp-eq.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [The degree-zero ring away from a product as a principal localization](https://github.com/facebookresearch/atlas-lean/blob/66fa696fa03f463884e6e7a6e664fb0be04ababd/graph/roadmap/RingTheory/ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/homogeneous-localization/localizing-a-second-time.md)
+- [Evaluating a quotient representative at the inverse](evaluation-at-the-inverse.md) — calculates the image of an individual polynomial representative.
+- [Localizing the coefficients of a polynomial ring](inverting-coefficients.md) — compares polynomial algebras when only coefficients are inverted.
+- [A coefficient fraction as a constant polynomial](fractions-as-constant-polynomials.md) — identifies how a coefficient fraction enters the polynomial localization.
 
 ## Sources
 
