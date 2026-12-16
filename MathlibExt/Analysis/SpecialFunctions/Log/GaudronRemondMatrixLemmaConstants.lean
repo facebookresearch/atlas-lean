@@ -166,10 +166,9 @@ $\log \pi$. For $g \ge 7$ it uses $\log g! \ge g \log g - g$ (from $g^g / g! \le
 $\log g! \le g^2$ and $\log g \ge \log 7 \ge 35/18$: then the maximum in $c_2(g)$ is $0$, as
 $2 \pi^2 e^2 \le 3 g^2$, and $g \log(11 \log g!) / (2 \log g!) \le 3.6$.
 
-Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
-arXiv:1105.1230v1, <https://arxiv.org/abs/1105.1230v1>, the definitions of $c_1(g)$ and $c_2(g)$
-and the end of the proof of Proposition 3.6, p. 10 ("on vérifie que $c_2(g) \le 11 c_1(g)$ pour
-tout $g \ge 1$"). -/
+Source: [É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies* (the
+definitions of c₁(g) and c₂(g) and the end of the proof of Proposition 3.6,
+p. 10)][gaudronremond2014periodes]. -/
 theorem polarizedMatrixLemma_constant_le (g : ℕ) (hg : 1 ≤ g) :
     3 / 2 + max 0 ((g : ℝ) / 2 * log (2 * π ^ 2 * exp 1 / (3 * g)) - 1 / 2 * log (g ! : ℝ)) /
         max 1 (log (g ! : ℝ)) ≤
