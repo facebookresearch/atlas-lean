@@ -2,7 +2,7 @@
 
 A discharge reading represents a volume per unit time. Multiplying by its observation interval and the measured concentration gives a contribution in units of mass.
 
-**Definition (sampled load on complete observations).** At one outlet, take a nonempty record of $n$ consecutive, disjoint observation intervals covering the monitored period. Every row $i$, for $0\le i<n$, supplies a duration $h_i>0$ (s), a representative discharge $q_i\ge0$ (m³/s), and a representative suspended-sediment concentration $c_i\ge0$ (kg/m³). All readings are finite real numbers. The sampled event load, the numerator of the discrete EMC approximation in equation (1) of the source, is
+**Definition (sampled load on complete observations).** At one outlet, take a nonempty record of $n$ consecutive, disjoint observation intervals $I_0,\dots,I_{n-1}$ covering the event interval $[a,b]$ of the [event sediment load](event-sediment-load.md). Every row $i$, for $0\le i<n$, supplies a duration $h_i>0$ (s), a representative discharge $q_i\ge0$ (m³/s), and a representative suspended-sediment concentration $c_i\ge0$ (kg/m³). All readings are finite real numbers. The sampled event load, the numerator of the discrete EMC approximation in equation (1) of the source, is
 
 $$
 \widehat M=\sum_{i=0}^{n-1} c_i q_i h_i\quad\text{(kg)}.
@@ -24,7 +24,7 @@ For an illustrative two-row record, take durations 10 s and 30 s, discharges 0.2
 
 ## Depends on
 
-None.
+- [Event sediment load](event-sediment-load.md)
 
 ## Proof depends on
 
