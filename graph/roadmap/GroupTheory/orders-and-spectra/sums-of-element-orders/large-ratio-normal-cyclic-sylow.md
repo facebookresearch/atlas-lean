@@ -1,6 +1,6 @@
 # A normal cyclic Sylow subgroup above the nilpotency threshold
 
-Let $G$ be a finite group that is not a $2$-group, and let $p$ be the largest prime divisor of $|G|$. If the [comparison ratio](cyclic-comparison-ratio.md) satisfies
+Let $G$ be a finite group that is not a $2$-group (a group whose order is a power of $2$), and let $p$ be the largest prime divisor of $|G|$. If the [comparison ratio](cyclic-comparison-ratio.md) satisfies
 
 $$
 \rho(G)>\frac{13}{21},
@@ -23,7 +23,6 @@ then $G$ has a [cyclic](../../group-basics/cyclic-groups/cyclic-group.md) [norma
 
 ## Expansion
 
-- Define a $2$-group (Tărnăuceanu, 2021, Lemma 2.1).
 - Prove that $\frac{(q^3-q+1)(q+1)}{q^5+1}<\frac{1}{q-1}$ for every prime $q$ (Tărnăuceanu, 2021, Section 1, inequality (1)).
 
 ## Sources
