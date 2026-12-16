@@ -1,6 +1,4 @@
-# When finite, the minimized DFA has as many states as there are Nerode classes
+# Equivalent finite types have the same cardinality
 
-Let $M$
-be a DFA accepting the language $L$. If the set of reachable residuals of $M$ (the states of the
-minimized DFA of $M$) and the set of Nerode classes of $L$ are both finite, then they have the
-same number of elements.
+Let $\alpha$ and $\beta$ be finite types, and let $f \colon \alpha \simeq \beta$ be a
+bijection. Then $|\alpha| = |\beta|$.

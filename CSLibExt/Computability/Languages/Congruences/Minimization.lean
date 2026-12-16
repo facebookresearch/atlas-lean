@@ -216,13 +216,4 @@ noncomputable def minimizedStateEquivIterated (M : DFA Symbol State) :
   (nerodeClassEquivReachableResiduals (minimizedDFA M) (minimizedDFA_accepts M)).symm.trans
     (nerodeClassEquivMinimizedState M)
 
-/-- **When finite, the minimized DFA has as many states as there are Nerode classes.** Let $M$
-be a DFA accepting the language $L$. If the set of reachable residuals of $M$ (the states of the
-minimized DFA of $M$) and the set of Nerode classes of $L$ are both finite, then they have the
-same number of elements. -/
-theorem minimizedDFA_card_eq_nerode (M : DFA Symbol State) [Fintype (reachableResiduals M)]
-    [Fintype (NerodeClass M.accepts)] :
-    Fintype.card (reachableResiduals M) = Fintype.card (NerodeClass M.accepts) := by
-  exact Fintype.card_congr (nerodeClassEquivMinimizedState M).symm
-
 end Cslib.Language
