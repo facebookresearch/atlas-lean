@@ -20,7 +20,7 @@ The right side takes the $q$th root first, followed by the $q'$th root.
 
 ## Expansion
 
-- Prove that $J\subseteq K$ implies $J^{[q]}\subseteq K^{[q]}$ for ideals $J,K$ of $R$ (used without proof in Blickle, Mustață and Smith, §2.1, proof of Lemma 2.4(5)).
+- Prove that $J\subseteq K$ implies $J^{[q]}\subseteq K^{[q]}$ for ideals $J,K$ of $R$ (used without proof in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, §2.1, proof of Lemma 2.4(5), p. 5).
 
 ## Related results
 
