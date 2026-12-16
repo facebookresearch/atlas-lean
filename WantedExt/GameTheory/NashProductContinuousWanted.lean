@@ -32,11 +32,12 @@ the plane. Let $d = (d_1, d_2)$ be a point of $S$, and assume that some $s \in S
 $s_1 > d_1$ and $s_2 > d_2$. Then the function $H \colon \mathbb{R}^2 \to \mathbb{R}$ given by
 $H(s) = (s_1 - d_1)(s_2 - d_2)$ is continuous.
 
-Source: derived here, after the two-agent case of the definition of a bargaining problem (p. 3)
-and of the Nash solution, which selects the point maximizing the product of the two players'
-gains over the disagreement point (p. 4), in [W. Thomson, *Bargaining and the theory of
-cooperative games: John Nash and beyond* (Working Paper No. 554, version of 3 September 2009, §2,
-pp. 3–4, pages 7–8 of the PDF)][thomson2009bargaining]. -/
+Source: the hypotheses on $S$ and $d$ are the two-agent case of the definition of a bargaining
+problem (p. 3), and $H$ is the product of the two players' gains over $d$, which the Nash
+solution maximizes over the points of $S$ that are at least $d$ in both coordinates (p. 4), in
+[W. Thomson, *Bargaining and the theory of cooperative games: John Nash and beyond* (Working Paper
+No. 554, version of 3 September 2009, §2, pp. 3–4, pages 7–8 of the PDF)][thomson2009bargaining].
+The source does not prove that $H$ is continuous. -/
 public theorem_wanted continuous_nashProduct {S : Set (ℝ × ℝ)} (hS : IsCompact S)
     (hconv : Convex ℝ S) {d : ℝ × ℝ} (hd : d ∈ S) (hstrict : ∃ s ∈ S, d.1 < s.1 ∧ d.2 < s.2) :
     Continuous fun s : ℝ × ℝ ↦ (s.1 - d.1) * (s.2 - d.2)
