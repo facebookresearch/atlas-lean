@@ -2,7 +2,7 @@
 
 Combining one shell integration at one loop with the rescaling of the momentum-shell renormalization group gives differential recursion relations for the couplings $(r, u)$ of the $O(N)$ $\phi^4$ model in $d = 4 - \epsilon$.
 
-Let $d \ge 1$, $N \ge 1$, $\epsilon = 4 - d$, and take the action $S[\phi; r, u]$ of the [momentum-shell renormalization group](momentum-shell-rg-and-gaussian-fixed-point.md) with cutoff $\Lambda = 1$. Let $K_d = S_{d-1}/(2\pi)^d$, where $S_{d-1} = 2\pi^{d/2}/\Gamma(d/2)$ is the area of the unit sphere in $\mathbb{R}^d$; so $K_4 = 1/(8\pi^2)$.
+Let $d \ge 1$, $N \ge 1$, $\epsilon = 4 - d$, and take the action $S[\phi; r, u]$ of the [one-loop shell contractions](one-loop-shell-contractions-of-the-o-n-quartic-vertex.md) with cutoff $\Lambda = 1$. Let $K_d = S_{d-1}/(2\pi)^d$, where $S_{d-1} = 2\pi^{d/2}/\Gamma(d/2)$ is the area of the unit sphere in $\mathbb{R}^d$; so $K_4 = 1/(8\pi^2)$.
 
 One step of the renormalization group at scale factor $b = e^{\delta\ell}$ averages over the shell modes $e^{-\delta\ell} < |k| \le 1$, keeping the [one-loop shell contractions](one-loop-shell-contractions-of-the-o-n-quartic-vertex.md) (first order in $u$ for $r$, second order in $u$ at zero external momenta for $u$), and then rescales $k' = b k$ and $\hat\phi'(k') = b^{-(d+2)/2}\, \hat\phi_<(k'/b)$, which keeps the coefficient of $\frac{1}{2}|k'|^2$ equal to $\frac{1}{2}$ at this order. Dropping the second-order correction to $r$, the momentum-dependent terms and the new couplings that the shell average generates, and letting $\delta\ell \to 0$, the couplings satisfy, for $r > -1$,
 
@@ -18,13 +18,13 @@ As in the [shell contractions](one-loop-shell-contractions-of-the-o-n-quartic-ve
 
 ## Depends on
 
-- [Momentum-shell RG and Gaussian fixed-point scaling dimensions for phi^4 theory](momentum-shell-rg-and-gaussian-fixed-point.md): the action, the shell average and the rescaling.
+- [First-order momentum-shell recursion relations of the Landau–Ginzburg Hamiltonian](first-order-momentum-shell-recursion-relations.md): the shell average and the rescaling; its $t$, $K$ and $u$ are $r$, $1$ and $u/4!$ here.
 - [One-loop shell contractions of the $O(N)$ quartic vertex](one-loop-shell-contractions-of-the-o-n-quartic-vertex.md): the contractions kept in each step.
 
 ## Proof depends on
 
 - [One-loop shell contractions of the $O(N)$ quartic vertex](one-loop-shell-contractions-of-the-o-n-quartic-vertex.md): the corrections $\frac{N+2}{6}u\int G$ and $-\frac{N+8}{6}u^2\int G^2$.
-- [Momentum-shell RG and Gaussian fixed-point scaling dimensions for phi^4 theory](momentum-shell-rg-and-gaussian-fixed-point.md): the tree-level dimensions $y_r = 2$ and $y_u = 4 - d$ of the rescaling.
+- [Power counting at the Gaussian fixed point](gaussian-fixed-point-power-counting.md): the tree-level dimensions $y_r = 2$ and $y_u = 4 - d$ of the rescaling, $y_2$ and $y_4$ there.
 
 ## Sources
 

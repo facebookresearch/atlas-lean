@@ -2,7 +2,7 @@
 
 Averaging the quartic interaction of the $O(N)$ $\phi^4$ model over one momentum shell shifts the quadratic coupling by $\frac{N+2}{6}u\int G$ at first order and the quartic coupling by $-\frac{N+8}{6}u^2\int G^2$ at second order.
 
-Let $d \ge 1$, $N \ge 1$, $\Lambda > 0$ and $b > 1$. Take the $N$-component action $S[\phi; r, u]$ of the [momentum-shell renormalization group](momentum-shell-rg-and-gaussian-fixed-point.md), with quadratic part $\int_{|k| \le \Lambda} \frac{d^d k}{(2\pi)^d}\, \frac{1}{2}(|k|^2 + r)|\hat\phi(k)|^2$ and quartic part
+Let $d \ge 1$, $N \ge 1$, $\Lambda > 0$ and $b > 1$. Take the $N$-component action $S[\phi; r, u]$ of the [momentum-shell renormalization group](first-order-momentum-shell-recursion-relations.md), with quadratic part $\int_{|k| \le \Lambda} \frac{d^d k}{(2\pi)^d}\, \frac{1}{2}(|k|^2 + r)|\hat\phi(k)|^2$ and quartic part
 
 $$
 U[\phi] = \frac{u}{4!} \int_{\mathbb{R}^d} d^d x\, \big(\|\phi(x)\|_2^2\big)^2 .
@@ -32,7 +32,7 @@ Averages of an odd number of shell fields vanish. The statement does not cover t
 
 ## Depends on
 
-- [Momentum-shell RG and Gaussian fixed-point scaling dimensions for phi^4 theory](momentum-shell-rg-and-gaussian-fixed-point.md): the action, the cutoff and the split into slow and shell modes.
+- [First-order momentum-shell recursion relations of the Landau–Ginzburg Hamiltonian](first-order-momentum-shell-recursion-relations.md): the action, the cutoff and the split into slow and shell modes; its $t$, $K$ and $u$ are $r$, $1$ and $u/4!$ here.
 
 ## Proof depends on
 
