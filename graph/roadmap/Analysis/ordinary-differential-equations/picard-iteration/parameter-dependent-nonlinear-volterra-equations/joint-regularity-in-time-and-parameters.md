@@ -1,6 +1,6 @@
 # Joint time and parameter regularity on the guaranteed Volterra interval
 
-Consider the nonlinear Volterra equation under the common-interval hypotheses with $M>0$, and take a compact parameter box $\Lambda$ with nonempty interior. If $k(t,\lambda)$ and $K(t,x,\lambda)$ are jointly $C^r$ in their respective variables, for an integer $r\ge1$, then the solution is jointly $C^r$ in time and parameters on the interior of its guaranteed box $[-T_0,T_0]\times\Lambda$, where $T_0=\min(T,\delta/M)$. The first time derivative is
+Consider the nonlinear Volterra equation under the common-interval hypotheses with $M>0$, and take a compact parameter box $\Lambda$ with nonempty interior. If $k(t,\lambda)$ and $K(t,x,\lambda)$ extend to jointly $C^r$ functions on open neighborhoods of their respective time, state and parameter sets, for an integer $r\ge1$, then the solution is jointly $C^r$ in time and parameters on the interior of its guaranteed box $[-T_0,T_0]\times\Lambda$, where $T_0=\min(T,\delta/M)$. The first time derivative is
 
 $$\partial_t x(t,\lambda)=\partial_t k(t,\lambda)+K(t,x(t,\lambda),\lambda).$$
 
