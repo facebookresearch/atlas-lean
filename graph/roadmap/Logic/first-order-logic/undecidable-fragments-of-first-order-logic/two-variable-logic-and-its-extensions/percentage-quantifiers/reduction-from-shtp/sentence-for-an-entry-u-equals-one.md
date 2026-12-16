@@ -10,7 +10,7 @@ $$
 
 ## Remarks
 
-The source states: "**Fact 2.** $\mathcal M \models \varphi_{u_i=1}$ *holds iff there is exactly one element in $\mathcal M$ satisfying $A_u(x)$.*" (p. 36:7), and proves it in the full version: "An immediate consequence of the semantics of $\mathrm{FO}^2_{gl\%}$." (Appendix B.2, p. 17).
+The statement is Fact 2 of the source (p. 36:7); the full version notes that it follows directly from how $\mathrm{FO}^2_{gl\%}$ is interpreted (Appendix B.2, p. 17).
 
 ## Depends on
 

@@ -10,7 +10,7 @@ $$
 
 ## Remarks
 
-The source states: "**Fact 4.** $\mathcal M \models \varphi^i_{parti}(u_i, v_i, w_i)$ *holds iff for all elements $a \in M$, if $a$ satisfies $A_{u_i}(x) \vee A_{v_i}(x)$ then $a$ also satisfies $\mathit{FHalf}^{[i]}(x)$ and if $a$ satisfies $A_{w_i}(x)$ then $a$ also satisfies $\mathit{SHalf}^{[i]}(x)$.*" (p. 36:7), and proves it in the full version: "An immediate consequence of the semantics of $\mathrm{FO}^2_{gl\%}$." (Appendix B.2, p. 17).
+The statement is Fact 4 of the source (p. 36:7); the full version notes that it follows directly from how $\mathrm{FO}^2_{gl\%}$ is interpreted (Appendix B.2, p. 17).
 
 ## Depends on
 

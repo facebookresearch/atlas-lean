@@ -10,7 +10,7 @@ $$
 
 ## Remarks
 
-The source states: "**Lemma 3.** *A well-prepared $\mathcal M$ satisfies $\varphi^i_{add}(u_i, v_i, w_i)$ iff $|A_{u_i}(x)|_{\mathcal M} + |A_{v_i}(x)|_{\mathcal M} = |A_{w_i}(x)|_{\mathcal M}$.*" (p. 36:7), after "Note that the above formula is exactly the $\varphi_{\mathrm{eq}}(\mathrm{Half}, \mathrm{R}, \mathrm{J})$ formula from Section 3.1.1, with $\mathrm{Half} = \mathrm{FHalf}^{[i]}(x)$, $\mathrm{J} = A_{w_i}$ and R defined as a union of $A_{u_i}$ and $A_{v_i}$." (p. 36:7) and "Knowing that exactly 50% of domain elements of an intended model satisfy $\mathrm{FHalf}^{[i]}$ and that $A_{u_i}$, $A_{v_i}$ and $A_{w_i}$ label disjoint parts of the model" (p. 36:7). The full version proves it: "Identical to the proof Fact 1, by taking $\mathrm{Half} = \mathrm{FHalf}^{[i]}(x)$, $\mathrm{J} = A_{w_i}$ and R defined as the union of $A_{u_i}$ and $A_{v_i}$." (Appendix B.3, p. 17).
+The statement is Lemma 3 of the source (p. 36:7). The source notes before it that $\varphi^i_{add}$ is the formula $\varphi_{\mathrm{eq}}(\mathrm{Half}, \mathrm{R}, \mathrm{J})$ of Section 3.1.1, R being the union of $A_{u_i}$ and $A_{v_i}$, with $\mathrm{J} = A_{w_i}$ and $\mathrm{Half} = \mathrm{FHalf}^{[i]}(x)$, and that in an intended model half of the elements satisfy $\mathrm{FHalf}^{[i]}$ while $A_{u_i}$, $A_{v_i}$ and $A_{w_i}$ mark disjoint parts (p. 36:7). The full version proves Lemma 3 by the argument for Fact 1 with these choices (Appendix B.3, p. 17).
 
 ## Depends on
 

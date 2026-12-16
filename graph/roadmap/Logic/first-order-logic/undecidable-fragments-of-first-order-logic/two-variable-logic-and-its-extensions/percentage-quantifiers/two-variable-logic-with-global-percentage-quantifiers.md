@@ -8,9 +8,9 @@ The page assumes that universes are nonempty.
 
 ## Remarks
 
-The source states: "The former logic is a fragment of FO in which we can only use the variables $x$ and $y$. By allowing local and global percentage quantifiers in addition to the standard universal and existential quantifiers, we obtain the logics $\mathrm{FO}^2_{loc\%}$ and $\mathrm{FO}^2_{gl\%}$." (p. 36:4), "We work only on structures with finite universes over purely relational (i.e. constant- and function-free) signatures of arity $\le 2$ containing the equality predicate $=$." (pp. 36:2–36:3), and "The (finite) satisfiability problem is to decide whether an input formula has a (finite) model." (p. 36:3). The page adds that universes are nonempty.
+The logic is the $\mathrm{FO}^2_{gl\%}$ of Section 2.3 of the source, obtained from the fragment of FO in the two variables $x$ and $y$ by allowing global percentage quantifiers beside the universal and existential ones (p. 36:4). The source's structures have finite universes and purely relational signatures, without constants or function symbols, of arity at most $2$, equality included (pp. 36:2–36:3), and its (finite) satisfiability problem asks whether a given formula has a (finite) model (p. 36:3). The page adds that universes are nonempty.
 
-The source's claims beyond the statement above. "We stress here that the semantics of global percentage quantifiers makes sense only over finite domains and hence, we study the satisfiability problem over finite models only." (p. 36:2).
+The source's claims beyond the statement above. Global percentage quantifiers are meaningful only over finite domains, so the source studies satisfiability over finite models alone (p. 36:2).
 
 ## Depends on
 

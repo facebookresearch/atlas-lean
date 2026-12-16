@@ -16,7 +16,7 @@ $$
 
 ## Remarks
 
-The source states: "Let $\mathcal M$ be a finite structure and let Half, R, J be unary predicates. We say that $\mathcal M$ is *(Half, R, J)-separated* whenever it satisfies the following conditions: (a) exactly half of the domain elements from $\mathcal M$ satisfy Half (b) the satisfaction of R implies the satisfaction of Half (c) the satisfaction of J implies the non-satisfaction of Half." and "such a property can be expressed in $\mathrm{FO}^2_{gl\%}$ with the following formula $\varphi_{\mathrm{eq}}(\mathrm{Half}, \mathrm{R}, \mathrm{J})$: [...] $\varphi_{\mathrm{eq}}(\mathrm{Half}, \mathrm{R}, \mathrm{J}) := \exists^{=50\%} x\, (\mathrm{Half}(x) \wedge \neg\mathrm{R}(x)) \vee \mathrm{J}(x)$" and "**Fact 1.** *For (Half, R, J)-separated $\mathcal M$ we have $\mathcal M \models \varphi_{eq}(\mathit{Half}, R, J)$ iff $|R(x)|_{\mathcal M} = |J(x)|_{\mathcal M}$.*" (p. 36:6). The page reads the scope of $\exists^{=50\%} x$ as the whole disjunction, as the source's picture and its proof do ("we conclude that $n = (n - |R(x)|_{\mathcal A}) + |J(x)|_{\mathcal A}$", full version, Appendix B.1, p. 16).
+The statement is Fact 1 of the source, with the definition of $(\mathrm{Half}, \mathrm{R}, \mathrm{J})$-separated structures and the formula $\varphi_{\mathrm{eq}}(\mathrm{Half}, \mathrm{R}, \mathrm{J})$ that precede it in Section 3.1.1 (p. 36:6). The source prints that formula as $\exists^{=50\%} x\, (\mathrm{Half}(x) \wedge \neg\mathrm{R}(x)) \vee \mathrm{J}(x)$; the page reads the scope of $\exists^{=50\%} x$ as the whole disjunction, as the source's picture does and as the proof of Fact 1 in the full version does when it counts $n = (n - |R(x)|_{\mathcal A}) + |J(x)|_{\mathcal A}$ (Appendix B.1, p. 16).
 
 ## Depends on
 

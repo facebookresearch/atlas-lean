@@ -10,7 +10,7 @@ $$
 
 ## Remarks
 
-The source states: "**Fact 3.** $\mathcal M \models \varphi^i_{halves}$ *holds iff exactly half of the domain elements from $\mathcal M$ are labelled with $\mathit{FHalf}^{[i]}$ and the other half of elements are labelled with $\mathit{SHalf}^{[i]}$.*" (p. 36:7), and proves it in the full version: "An immediate consequence of the semantics of $\mathrm{FO}^2_{gl\%}$." (Appendix B.2, p. 17). The page reads "the other half of elements are labelled with $\mathit{SHalf}^{[i]}$" as $\mathit{SHalf}^{[i]}$ holding exactly of the elements outside $\mathit{FHalf}^{[i]}$, which is what the first conjunct of $\varphi^i_{\mathrm{halves}}$ says.
+The statement is Fact 3 of the source (p. 36:7), by which exactly half of the elements carry $\mathit{FHalf}^{[i]}$ and the other half carry $\mathit{SHalf}^{[i]}$; the full version notes that it follows directly from how $\mathrm{FO}^2_{gl\%}$ is interpreted (Appendix B.2, p. 17). The page reads the other half carrying $\mathit{SHalf}^{[i]}$ as $\mathit{SHalf}^{[i]}$ holding exactly of the elements outside $\mathit{FHalf}^{[i]}$, which is what the first conjunct of $\varphi^i_{\mathrm{halves}}$ says.
 
 ## Depends on
 

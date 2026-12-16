@@ -1,6 +1,6 @@
 # The functionality sentence
 
-The functionality sentence $\varphi_{\mathrm{func}}$ is a sentence in two variables, about binary relations $F$, $R$ and $H$, with two local percentage quantifiers "exactly half of the $R$-successors satisfy".
+The functionality sentence $\varphi_{\mathrm{func}}$ is a sentence in two variables, about binary relations $F$, $R$ and $H$, with two local percentage quantifiers $\exists^{=50\%}_R$, which say that exactly half of the $R$-successors satisfy a formula.
 
 Let $F$, $R$ and $H$ be distinct binary relation symbols. The *functionality sentence* is
 
@@ -17,7 +17,7 @@ where $\exists^{=50\%}_R$ is the [local percentage quantifier](local-percentage-
 
 ## Remarks
 
-The source defines it in the full version: "Let us recall that $\varphi_{func}$ is defined as follows: $\forall x \quad x = x \to$ (2) $(\forall y \quad F(x, y) \to R(x, y)) \quad \wedge$ (3) $\exists^{=50\%}_R y R(x, y) \wedge H(x, y) \quad \wedge$ (4) $(\forall y \quad F(x, y) \to (\neg H(x, y) \vee x = y)) \quad \wedge$ (5) $(\exists^{=50\%}_R y(R(x, y) \wedge ((H(x, y) \wedge x \neq y) \vee F(x, y)))$ (6)" (Appendix B.7, p. 18), and in the published paper as "$\varphi_{func} := \forall x\, x = x \to [(\forall y\, F(x, y) \to R(x, y)) \wedge (\exists^{=50\%}_R y\, H(x, y)) \wedge (\forall y\, F(x, y) \to (\neg H(x, y) \vee x = y)) \wedge (\exists^{=50\%}_R y\, ((H(x, y) \wedge x \neq y) \vee F(x, y)))]$" (p. 36:9), after "Let $H, R$ be fresh binary relational symbols." (p. 36:9). The page follows the full version's display, with the scopes its line breaks show.
+The sentence is the one displayed in Appendix B.7 of the full version, an unrefereed preprint (p. 18). The published proof sketch of Theorem 9 introduces $H$ and $R$ as fresh binary relation symbols and prints $\varphi_{func} := \forall x\, x = x \to [(\forall y\, F(x, y) \to R(x, y)) \wedge (\exists^{=50\%}_R y\, H(x, y)) \wedge (\forall y\, F(x, y) \to (\neg H(x, y) \vee x = y)) \wedge (\exists^{=50\%}_R y\, ((H(x, y) \wedge x \neq y) \vee F(x, y)))]$ (p. 36:9). The page follows the full version's display, with the scopes its line breaks show.
 
 ## Depends on
 
