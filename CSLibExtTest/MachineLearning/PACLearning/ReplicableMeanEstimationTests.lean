@@ -15,14 +15,15 @@ import CSLibExt.MachineLearning.PACLearning.ReplicableMeanEstimation
 
 Region midpoints with the offset `1/4` and the width `1/2`: a point of a full cell is rounded to
 the cell's midpoint, a point below the offset to the midpoint of the first region `[0, 1/4)`, and
-the point `1` to the midpoint of the last region `[3/4, 1]`, which contains it. The empirical mean
-of a three-point sample, the width for concrete parameters and the uniform offset law are checked
-by hand, and the coin theorem is applied with explicit parameters.
+the point `1` to the midpoint of the last region `[3/4, 1]`, which contains it. The output of rSTAT
+at a fixed offset and sample, the width for concrete parameters and the uniform offset law are
+checked by hand, and the coin theorem is applied with explicit parameters.
 -/
 
 namespace Cslib.MachineLearning.PACLearning.ReplicableMeanEstimation
 
 open MeasureTheory ProbabilityTheory Set
+open scoped BigOperators
 
 -- A point of the cell `[1/4, 3/4)` is rounded to its midpoint `1/2`.
 example : regionMidpoint (1 / 2) (1 / 4) (3 / 5) = 1 / 2 := by
@@ -42,9 +43,19 @@ example : regionMidpoint (1 / 2) (1 / 4) 1 = 7 / 8 := by
   rw [regionMidpoint, h]
   norm_num
 
--- The empirical mean of the identity on the sample `(0, 1, 1/2)` is `1/2`.
-example : empiricalMean (fun x : ℝ => x) ![0, 1, 1 / 2] = 1 / 2 := by
-  simp [empiricalMean, Fin.sum_univ_succ]
+-- With `τ = 1/4`, `ρ = 1/2` and `δ = 1/4` the width is `1/2`. At the offset `1/4`, rSTAT for the
+-- identity returns `1/2` on the sample `(0, 1, 1/2)`, whose average `1/2` lies in `[1/4, 3/4)`.
+example : (rstat (fun x : ℝ => x) measurable_id (1 / 4) (1 / 2) (1 / 4) 3).outputKernel
+    (1 / 4, ![0, 1, 1 / 2]) = Measure.dirac (1 / 2) := by
+  have hw : regionWidth (1 / 4) (1 / 2) (1 / 4) = 1 / 2 := by norm_num [regionWidth]
+  have hmean : (𝔼 i, (![0, 1, 1 / 2] : Fin 3 → ℝ) i) = 1 / 2 := by
+    rw [Finset.expect_eq_sum_div_card]
+    simp [Fin.sum_univ_succ]
+    norm_num
+  have h : ⌊((1 / 2 : ℝ) - 1 / 4) / (1 / 2)⌋ = 0 := by norm_num [Int.floor_eq_iff]
+  rw [outputKernel_rstat_apply]
+  simp only [hw]
+  rw [hmean, regionMidpoint, h]
   norm_num
 
 -- With `τ = 1/10`, `ρ = 1/2` and `δ = 1/10`, the width is `2τ / (ρ + 1 - 2δ) = 2/13`.
