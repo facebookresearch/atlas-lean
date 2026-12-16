@@ -17,8 +17,9 @@ Let $R$ be a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ri
 
 ## Expansion
 
-- Prove that $\kappa$ has a resolution of length $n$ by finite [free modules](../../../LinearAlgebra/bases-and-dimension/free-module.md) (Stacks Lemma 10.109.7, tag 0CXF) whose maps have image in $\mathfrak m$ times their targets (Stacks Lemma 10.102.2, tag 00MT).
-- Prove the exactness criterion for complexes of finite free modules (Stacks Proposition 10.102.9, tag 00N1).
+- Prove that $\kappa$ has a resolution of length $n$ by finite [free modules](../../../LinearAlgebra/bases-and-dimension/free-module.md) (The Stacks Project, Lemma 10.109.7, tag 0CXF).
+- Prove that the maps in that resolution have image in $\mathfrak m$ times their targets (The Stacks Project, Lemma 10.102.2, tag 00MT).
+- Prove that a complex of finite free modules over a Noetherian local ring is exact if and only if the ranks and the depths of the ideals of minors of its maps satisfy the Buchsbaum-Eisenbud conditions (The Stacks Project, Proposition 10.102.9, tag 00N1).
 
 ## Sources
 

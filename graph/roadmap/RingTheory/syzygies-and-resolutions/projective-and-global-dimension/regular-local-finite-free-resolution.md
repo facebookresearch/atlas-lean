@@ -20,9 +20,9 @@ None.
 
 ## Expansion
 
-- Prove that a maximal Cohen–Macaulay module over a regular local ring is free (Stacks Lemma 10.106.6, tag 00NT).
-- Prove that a finite module of depth $e$ over a Noetherian local ring of dimension $d$ has a maximal Cohen–Macaulay syzygy after $d - e$ steps (Stacks Lemma 10.104.9, tag 00NG).
-- Prove the bound on global dimension from finite free resolutions of finite modules (Stacks Lemma 10.109.12, tag 065T).
+- Prove that a maximal Cohen–Macaulay module over a regular local ring is free (The Stacks Project, Lemma 10.106.6, tag 00NT).
+- Prove that a finite module of depth $e$ over a Noetherian local ring of dimension $d$ has a maximal Cohen–Macaulay syzygy after $d - e$ steps (The Stacks Project, Lemma 10.104.9, tag 00NG).
+- Prove that a Noetherian ring has global dimension at most $d$ if every finite module has a finite free resolution of length at most $d$ (The Stacks Project, Lemma 10.109.12, tag 065T).
 
 ## Sources
 
