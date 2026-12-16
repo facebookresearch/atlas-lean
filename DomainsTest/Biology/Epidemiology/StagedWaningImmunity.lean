@@ -16,7 +16,8 @@ public import Domains.Biology.Epidemiology.StagedWaningImmunity
 Direct evaluations of every definition of the staged-waning-immunity model on a three-stage
 example (`β = (3, 5, 7)`, `p = (0, 1/4, 1/2)`, `δ = 3`, `ω = 2`, `r = 2`, `μ = 1/2`), with a
 second recovery rate `r = 1` that separates `r` from `ω`, checked against values computed by hand
-from Elgart's system (2.1), together with negative examples for the predicates.
+from Elgart's system (2.1), together with negative examples for the predicates. A two-stage
+example tests both sides of the slow-waning threshold, with and without boosting.
 -/
 
 @[expose] public section
@@ -254,5 +255,56 @@ example : R0 2 (schemeB 2 P₁ 3) = 1298 / 635 := by
 example : prevalenceEquation 2 P₁ 2 0 = -13 / 5 ∧ prevalenceEquation 2 P₁ 2 1 = 87 / 133 ∧
     prevalenceEquation 2 P₁ 2 (1 / 2) = 1 / 3 ∧ prevalenceEquation 2 P₁ 0 0 = -9 := by
   norm_num [prevalenceEquation, P₁]
+
+end DomainsTest.Biology.Epidemiology.StagedWaningImmunity
+
+end
+
+namespace DomainsTest.Biology.Epidemiology.StagedWaningImmunity
+
+open Domains.Biology.Epidemiology.StagedWaningImmunity
+open WantedExt.Biology.Epidemiology.StagedWaningImmunityWanted
+
+-- Two susceptible stages with (β₀, β₁) = (0, 2), no recovery or boosting, and μ = 1.
+private noncomputable def twoStage : Params :=
+  ⟨fun i => 2 * i, fun _ => 0, 0, 0, 0, 1⟩
+
+private theorem twoStage_admissible : Admissible 1 twoStage where
+  μ_pos := zero_lt_one
+  r_nonneg := le_rfl
+  δ_nonneg := le_rfl
+  ω_nonneg := le_rfl
+  p_nonneg _ _ := le_rfl
+  p_le_one _ _ := zero_le_one
+  p_zero := rfl
+  β_nonneg i _ := mul_nonneg (by norm_num) (Nat.cast_nonneg i)
+
+private theorem twoStage_mono {i j : ℕ} (h : i ≤ j) : twoStage.β i ≤ twoStage.β j :=
+  mul_le_mul_of_nonneg_left (Nat.cast_le.mpr h) (by norm_num)
+
+-- Boosting the last stage at rate 2 puts the same population below threshold: 2 < 3.
+example : ∃ d₀ > 0, ∀ d : ℝ, 0 ≤ d → d ≤ d₀ → ∀ y, IsFeasible 1 y → 0 < y (.inl ()) →
+    field 1 { schemeB 1 twoStage 2 with δ := d } y ≠ 0 := by
+  have hP : Admissible 1 (schemeB 1 twoStage 2) :=
+    { twoStage_admissible with
+      ω_nonneg := by norm_num [schemeB]
+      p_nonneg := fun i _ => by by_cases h : i = 1 <;> simp [schemeB, h]
+      p_le_one := fun i _ => by by_cases h : i = 1 <;> simp [schemeB, h]
+      p_zero := by norm_num [schemeB] }
+  obtain ⟨d₀, hd₀, _, h⟩ := endemic_equilibrium_of_slow_waning hP (by decide)
+    (fun _ _ hij _ => twoStage_mono hij) (by norm_num [schemeB, twoStage])
+  exact ⟨d₀, hd₀, fun d hd hdd => (h d hd hdd).1 (by norm_num [twoStage, schemeB, boost])⟩
+
+-- Without boosting the threshold reverses, and at zero waning the endemic prevalence is 1/2.
+example : ∃! y, IsFeasible 1 y ∧ field 1 twoStage y = 0 ∧ y (.inl ()) = 1 / 2 := by
+  obtain ⟨d₀, hd₀, K, h⟩ := endemic_equilibrium_of_slow_waning twoStage_admissible (by decide)
+    (fun _ _ hij _ => twoStage_mono hij) (by norm_num [twoStage])
+  obtain ⟨E, hf, _, he, hu, hloc, _⟩ := (h 0 le_rfl hd₀.le).2 (by norm_num [twoStage, boost])
+  have hhalf := hloc (1 / 2) (by constructor <;> norm_num)
+    (by norm_num [prevalenceEquation, twoStage, boost])
+  simp only [Real.sqrt_zero, mul_zero, abs_nonpos_iff, sub_eq_zero] at hhalf
+  refine ⟨E, ⟨hf, he, hhalf⟩, ?_⟩
+  rintro y ⟨hy, hyf, hyi⟩
+  exact hu y hy (by rw [hyi]; norm_num) hyf
 
 end DomainsTest.Biology.Epidemiology.StagedWaningImmunity
