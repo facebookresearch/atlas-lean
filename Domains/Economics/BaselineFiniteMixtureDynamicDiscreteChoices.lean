@@ -26,25 +26,25 @@ transition law $f(x_t \mid x_{t-1}, a_{t-1})$, which is positive, shared by all 
 same in every period; and each later choice depends only on the type and the current state,
 through the probability $P^m(a_t \mid x_t)$. The law of an observed history is the mixture over
 types of the first-period law times the transition and choice probabilities of the later
-periods. Dividing it by the transition probabilities gives the adjusted law, a mixture of
-products of choice probabilities alone. Evaluated at histories whose actions are $1$, the
-adjusted law and its marginals give the observable functions $F$ and the two matrices built
-from them. The parameters are identified when every baseline model with the same history law
-has the same type probabilities, first-period laws and choice probabilities, up to one
-relabelling of the types.
+periods. Dividing it by the transition probabilities gives the adjusted law, the mixture over
+types of the first-period law times the choice probabilities of the later periods. Evaluated at
+histories whose actions are $1$, the adjusted law and its marginals give the observable
+functions $F$ and the two matrices built from them. The parameters are identified when every
+baseline model with the same history law has the same type probabilities, first-period laws and
+choice probabilities, up to one relabelling of the types.
 
 `baselineFiniteMixtureModel` bundles these objects for a state space `X` and `M` types and
 proves the facts that its fields state: prefix laws are marginals of the full law, transitions
 are the conditional state probabilities given histories of positive probability, the adjusted
-law of a baseline model is the type mixture of the choice probabilities, and the three-period
-observable functions are adjusted probabilities and marginals of the adjusted law. The proofs
-compute in `ℝ≥0∞`, where sums of probability mass functions need no summability conditions,
-and pass to `ℝ` at the end. Every real `tsum` in a proved field has nonnegative terms with
-total at most one, so it converges, and the convention that a non-summable `tsum` is zero
-never applies. The adjusted law divides by the product of the transition probabilities, and
-`x / 0 = 0` makes it zero where that product is zero, which happens only outside the baseline
-class. When `X` is empty or `M = 0` there is no model data, since no probability mass function
-lives on an empty type.
+law of a baseline model is the type mixture of the first-period law times the later choice
+probabilities, and the three-period observable functions are adjusted probabilities and
+marginals of the adjusted law. The proofs compute in `ℝ≥0∞`, where sums of probability mass
+functions need no summability conditions, and pass to `ℝ` at the end. Every real `tsum` in a
+proved field has nonnegative terms with total at most one, so it converges, and the convention
+that a non-summable `tsum` is zero never applies. The adjusted law divides by the product of the
+transition probabilities, and `x / 0 = 0` makes it zero where that product is zero, which
+happens only outside the baseline class. When `X` is empty or `M = 0` there is no model data,
+since no probability mass function lives on an empty type.
 
 ## References
 
@@ -92,7 +92,8 @@ def choiceFactor (X : Type*) (M T : ℕ) (q : ModelData X M T)
     (m : Fin M) (h : Fin T → Bool × X) (t : Fin T) : ℝ :=
   if t.val = 0 then 1 else (q.choice m (h t).2 (h t).1).toReal
 
--- The type mixture of the choice factors: the adjusted law of a baseline model.
+-- The type mixture of the first-period law times the choice factors: the adjusted law of a
+-- baseline model.
 @[nolint docBlame]
 def choiceMixture (X : Type*) (M T : ℕ) (hT : 0 < T)
     (q : ModelData X M T) (h : Fin T → Bool × X) : ℝ :=
@@ -217,7 +218,6 @@ structure BaselineFiniteMixtureModel (X : Type*) (M : ℕ) where
       ∃ σ : Equiv.Perm (Fin M), ∀ m,
         q'.weights m = q.weights (σ m) ∧
         q'.initial m = q.initial (σ m) ∧ q'.choice m = q.choice (σ m)
-
 
 attribute [nolint docBlame] ModelData.weights ModelData.initial ModelData.choice
   ModelData.transition
@@ -532,7 +532,6 @@ private theorem choiceMixture_three (q : ModelData X M 3) (o₀ o₁ o₂ : Bool
   simp [choiceMixture, choiceFactor, Fin.prod_univ_three, mul_assoc]
 
 end Proofs
-
 
 /-- **Baseline finite mixture model of dynamic discrete choices.** The bundle specifies
 the baseline model class and its history law, adjusted law, parameter notation,
