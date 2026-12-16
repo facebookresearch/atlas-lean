@@ -18,6 +18,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ExactCoverBy3SetsDefs
+public import CSLibExt.Computability.Complexity.Karp.ExactCoverBy3SetsComplete
 
 @[expose] public section
 
@@ -33,23 +34,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states membership in `Cslib.Complexity.NP`, one of the two halves of NP-completeness
+described in `WantedExt/README.md`. The theorem `satDec_polyManyOneRed_exactCoverBy3Sets` is proved
+in the module `ExactCoverBy3SetsComplete` of `CSLibExt.Computability.Complexity.Karp`.
 -/
 
 /-- **EXACT COVER BY 3-SETS belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted exactCoverBy3Sets_mem_NP :
     exactCoverBy3SetsDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to EXACT COVER BY 3-SETS.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), EXACT COVER BY 3-SETS. -/
-public theorem_wanted satDec_polyManyOneRed_exactCoverBy3Sets :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec exactCoverBy3SetsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ExactCoverBy3Sets
