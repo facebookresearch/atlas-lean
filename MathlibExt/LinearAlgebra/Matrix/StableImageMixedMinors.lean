@@ -141,8 +141,7 @@ open StableMinor
 
 /-- **Coefficients of the mixed-minor determinant polynomial.** For any rectangular pair
 $F,G$ of the same shape over a commutative ring, the coefficient of $t^k$ in $\det(I+tF^TG)$
-is the sum of the products of the corresponding $k$ by $k$ minors of $F$ and $G$. Both sides
-are zero above the smaller of the two matrix dimensions.
+is the sum of the products of the corresponding $k$ by $k$ minors of $F$ and $G$.
 
 Source: O. Knill, *Cauchy–Binet for pseudo-determinants*, Linear Algebra Appl. 459 (2014),
 522–547, [DOI](https://doi.org/10.1016/j.laa.2014.07.013), read in
