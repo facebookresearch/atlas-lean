@@ -1,6 +1,6 @@
 # One-sided profiles at a stationary wave interface
 
-Let $c_1,c_2,k>0$. Use $u_{tt}=c_1^2u_{xx}$ for $x>0$ and $u_{tt}=c_2^2u_{xx}$ for $x<0$. Join the two half-line solutions by $u(0+,t)=u(0-,t)$ and $u_x(0+,t)=k u_x(0-,t)$. For incidence from the right with no incident wave from the left, write the displacement as
+Let $c_1,c_2,k>0$. Use $u_{tt}=c_1^2u_{xx}$ for $x>0$ and $u_{tt}=c_2^2u_{xx}$ for $x<0$. Take the profiles $F,G,H:\mathbb R\to\mathbb R$ and the representation for every real time. Join the two half-line solutions at every time by $u(0+,t)=u(0-,t)$ and $u_x(0+,t)=k u_x(0-,t)$. For incidence from the right with no incident wave from the left, write the displacement as
 
 $$u(x,t)=\begin{cases}F(t+x/c_1)+G(t-x/c_1),&x>0,\\ H(t+x/c_2),&x<0.\end{cases}$$
 
