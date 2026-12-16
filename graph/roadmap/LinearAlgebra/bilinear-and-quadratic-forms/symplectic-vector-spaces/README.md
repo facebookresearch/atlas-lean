@@ -61,4 +61,7 @@
 
 ## Equal transvections determine their vector up to sign
 
+
+## Equal transvections determine their vector up to sign
+
 - [Transvection Sign](forall-add-smul-eq-iff-eq-or-eq-neg.md)

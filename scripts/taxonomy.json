@@ -8292,7 +8292,7 @@
   "Mathlib/Analysis/LocallyConvex/WithSeminorms": {"to": "Topology/topological-modules", "title": "Topologies defined by seminorms"},
   "Mathlib/Analysis/Matrix/Hermitian": {"to": "LinearAlgebra/eigenvalues-and-canonical-forms", "title": "Hermitian matrices and self-adjoint maps"},
   "Mathlib/Analysis/Matrix/HermitianFunctionalCalculus": {"to": "LinearAlgebra/eigenvalues-and-canonical-forms", "title": "Functional calculus for Hermitian matrices"},
-  "Mathlib/Analysis/Matrix/LDL": {"to": "LinearAlgebra/matrix-decompositions", "title": "LDL decomposition"},
+  "Mathlib/Analysis/Matrix/LDL": {"to": "LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination", "title": "LDL decomposition"},
   "Mathlib/Analysis/Matrix/MeasurableSpace": {"to": "MeasureTheory/measurable-spaces", "title": "Measurable spaces of matrices"},
   "Mathlib/Analysis/Matrix/Normed": {"to": "LinearAlgebra/matrix-algebra", "title": "Matrix norms"},
   "Mathlib/Analysis/Matrix/Order": {"to": "LinearAlgebra/positive-definite-matrices", "title": "Löwner order and positive semidefinite matrices"},

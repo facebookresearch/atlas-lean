@@ -2,13 +2,13 @@
 
 Factorizations of matrices (QR, Cholesky, singular value, polar, Schur and LU decompositions), Gaussian elimination and the solvability of linear systems, linear least squares, Krylov subspace methods (Arnoldi, Lanczos, GMRES, conjugate gradients), condition numbers, randomized low-rank approximation (the randomized range finder), and randomized methods for linear systems and traces (the randomized Kaczmarz method and trace estimation).
 
-- [Conditioning and perturbation theory](conditioning-and-perturbation-theory/README.md)
-- [Iterative methods for linear systems](iterative-methods-for-linear-systems/README.md)
 - [Linear systems and Gaussian elimination](linear-systems-and-gaussian-elimination/README.md)
+- [Conditioning and perturbation theory](conditioning-and-perturbation-theory/README.md)
+- [Orthogonalization and least squares](orthogonalization-and-least-squares/README.md)
+- [Singular value and polar decompositions](singular-value-and-polar-decompositions/README.md)
+- [Iterative methods for linear systems](iterative-methods-for-linear-systems/README.md)
 - [Randomized range finder](randomized-range-finder/README.md)
 - [Randomized numerical linear algebra](randomized-numerical-linear-algebra/README.md)
-- [Singular value and polar decompositions](singular-value-and-polar-decompositions/README.md)
-- [Orthogonalization and least squares](orthogonalization-and-least-squares/README.md)
 - [Schur decomposition](schur-decomposition/README.md)
 
 ## Related topics

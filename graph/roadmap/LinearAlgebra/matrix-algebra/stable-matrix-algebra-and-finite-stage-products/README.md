@@ -20,7 +20,13 @@
 
 ## Zero Extension
 
+
+## Finite square matrices under top-left zero extension
+
 - [Zero Extension](zero-extension/README.md)
+
+## Trace of a top-left zero extension
+
 
 ## Trace of a top-left zero extension
 
