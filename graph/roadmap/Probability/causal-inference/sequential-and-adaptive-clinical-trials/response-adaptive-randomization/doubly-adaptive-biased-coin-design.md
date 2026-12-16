@@ -8,12 +8,6 @@ $$g_\gamma(x, y) = \frac{y\,(y / x)^\gamma}{y\,(y / x)^\gamma + (1 - y)\,\bigl((
 
 Fix a burn-in history of $2m_0$ (arm, outcome) pairs, with $m_0 \ge 1$ assignments to each arm in any order. For each history $h$ extending it, with $n$ the length of $h$, let $X_n = N_A(n) / n \in (0, 1)$ be the proportion of assignments to arm $A$ in $h$, let $\hat{\theta}_n = \hat\theta(h)$, and put $\hat{\rho}_n = \rho(\hat{\theta}_n) \in (0, 1)$. The **doubly adaptive biased coin design (DBCD)** assigns subject $n + 1$ to arm $A$ with probability $g_\gamma(X_n, \hat{\rho}_n)$, given the history $h$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Neyman and Rosenberger optimal binary-trial allocations](neyman-and-rosenberger-optimal-allocation.md)
-
 ## Sources
 
 - F. Hu and L.-X. Zhang, "Asymptotic properties of doubly adaptive biased coin designs for multitreatment clinical trials", *The Annals of Statistics* 32(1) (2004), 268–301, Section 2 (allocation function $g_\gamma(x, y)$), <https://doi.org/10.1214/aos/1079120137>.
