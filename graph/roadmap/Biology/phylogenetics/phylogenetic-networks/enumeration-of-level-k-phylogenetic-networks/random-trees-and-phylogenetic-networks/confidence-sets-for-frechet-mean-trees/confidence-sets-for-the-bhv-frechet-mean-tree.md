@@ -26,7 +26,7 @@ The top-dimensional stratum gives Euclidean coordinates near $T^*$. The Fréchet
 
 ## Remarks
 
-The source's claims beyond the statement above. For $0<\alpha<1$ and $n>m$, when the sample mean is in a top-dimensional stratum and the sample covariance $S$ is invertible, Willis's Eq. (4) proposes the following region at nominal level $1-\alpha$ (arXiv:1607.08288v2, §§3.3–5 and 8). With $\bar\Phi = \frac1n\sum_i \Phi_{\hat T_n}(T_i)$ and $S$ the sample covariance of the $\Phi_{\hat T_n}(T_i)$,
+The source's claims beyond the statement above. For $0<\alpha<1$ and $n>m$, when the sample mean is in a top-dimensional stratum and the sample covariance $S$ is invertible, Willis's Eq. (4) proposes the following region at nominal level $1-\alpha$ (arXiv:1607.08288v2, §§3.3–5 and 8). In this display, the projected vectors are written as columns. With $\bar\Phi = \frac1n\sum_i \Phi_{\hat T_n}(T_i)$ and $S$ the sample covariance of the $\Phi_{\hat T_n}(T_i)$,
 
 $$
 \mathcal C = \Big\{ T_0 \in \mathcal T_m : \big(\bar\Phi - \Phi_{\hat T_n}(T_0)\big)^\top S^{-1}\big(\bar\Phi - \Phi_{\hat T_n}(T_0)\big) < \frac{m(n-1)}{n(n-m)}\, F_{m, n-m}(1 - \alpha) \Big\}.
