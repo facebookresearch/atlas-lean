@@ -57,7 +57,6 @@ open scoped BigOperators
 open Finset
 
 set_option linter.unusedFintypeInType false
-set_option linter.unusedDecidableInType false
 
 namespace StatMech
 
@@ -129,7 +128,9 @@ lemma IsSpinMonomial.sum_nonneg {f : ConfigSpace V → ℝ} (hf : IsSpinMonomial
   simp_rw [hm]
   exact sum_monomial_nonneg m
 
+omit [DecidableEq V] in
 lemma isSpinMonomial_spin (x : V) : IsSpinMonomial (fun s => spin s x) := by
+  classical
   refine ⟨Pi.single x 1, fun s => ?_⟩
   unfold monomial
   rw [Finset.prod_eq_single x]
@@ -137,6 +138,7 @@ lemma isSpinMonomial_spin (x : V) : IsSpinMonomial (fun s => spin s x) := by
   · intro y _ hy; rw [Pi.single_eq_of_ne hy]; simp
   · intro h; simp at h
 
+omit [DecidableEq V] in
 lemma isSpinMonomial_bond (e : Sym2 V) : IsSpinMonomial (fun s => bond s e) := by
   induction e with
   | h a b =>
@@ -189,6 +191,7 @@ omit [Fintype V] [DecidableEq V] in
 @[simp] lemma spinProd_empty (s : ConfigSpace V) : spinProd (∅ : Finset V) s = 1 := by
   simp [spinProd]
 
+omit [DecidableEq V] in
 lemma isSpinMonomial_spinProd (A : Finset V) : IsSpinMonomial (spinProd A) := by
   classical
   refine ⟨fun x => if x ∈ A then 1 else 0, fun s => ?_⟩
