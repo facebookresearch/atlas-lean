@@ -983,7 +983,7 @@ open Classical in
 private lemma slot_below_two {S : Finset (Fin (n + 1))} {k : ℕ}
     {τ : Finset (BdV (n := n) (k + 1))} (hτ : BdValid S (k + 1) τ)
     (_hS : 2 ≤ S.card)
-    {m : ℕ} (hm1 : 1 ≤ m) (hm2 : m ≤ S.card)
+    {m : ℕ}
     (hmiss : ∀ v ∈ τ, (BdFin v).card ≠ m)
     (hall : ∀ m', 1 ≤ m' → m' ≤ S.card → m' ≠ m →
       ∃ v ∈ τ, (BdFin v).card = m')
@@ -1129,7 +1129,7 @@ open Classical in
 /-- Between-slot insertions: two extensions when an interior card is missing. -/
 private lemma slot_between_two {S : Finset (Fin (n + 1))} {k : ℕ}
     {τ : Finset (BdV (n := n) (k + 1))} (hτ : BdValid S (k + 1) τ)
-    {m : ℕ} (hm1 : 1 ≤ m) (hm2 : m ≤ S.card)
+    {m : ℕ} (hm2 : m ≤ S.card)
     (hmiss : ∀ v ∈ τ, (BdFin v).card ≠ m)
     (hall : ∀ m', 1 ≤ m' → m' ≤ S.card → m' ≠ m →
       ∃ v ∈ τ, (BdFin v).card = m')
@@ -1846,10 +1846,10 @@ private lemma consec_slot_count {S : Finset (Fin (n + 1))} (hS : 2 ≤ S.card) :
                 BdFin z ⊆ BdFin w ∨ BdFin w ⊆ BdFin z)).card = 2 := by
         by_cases hm'1 : m' = 1
         · subst m'
-          exact slot_below_two humax_valid hS hm1' hm2' hmiss' hall'
+          exact slot_below_two humax_valid hS hmiss' hall'
             rfl
         · have hm'ge : 2 ≤ m' := by omega
-          exact slot_between_two humax_valid hm1' hm2' hmiss'
+          exact slot_between_two humax_valid hm2' hmiss'
             hall' hm'ge hm'lt
       have hfull : BdSuppSet (j + 2) c = S := by
         obtain ⟨wstar, hwstar, hstarcard⟩ :=
@@ -2424,9 +2424,9 @@ private lemma tops_containing_parity {S : Finset (Fin (n + 1))} {k : ℕ}
           (hconsec hmeq)).1 hmsup
       · have hmle : m ≤ S.card - 1 := by omega
         by_cases hm1eq : m = 1
-        · exact slot_below_two hDcopy hS2 hm1 hm2 hmiss hall hm1eq
+        · exact slot_below_two hDcopy hS2 hmiss hall hm1eq
         · have hmlo : 2 ≤ m := by omega
-          exact slot_between_two hDcopy hm1 hm2 hmiss hall hmlo hmle
+          exact slot_between_two hDcopy hm2 hmiss hall hmlo hmle
     rw [hcard, hE2]
   · rw [ite_eq_right hmsup]
     have hmeq : m = S.card := by
