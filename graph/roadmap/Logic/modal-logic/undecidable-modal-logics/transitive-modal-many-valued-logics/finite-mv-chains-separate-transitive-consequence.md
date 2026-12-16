@@ -12,7 +12,7 @@ where $\vdash^l$ is [local consequence](../modal-many-valued-logics/local-conseq
 
 ## Remarks
 
-The source states: "**Lemma 4.6.** *The following hold:* $x \leftrightarrow (\square x)^2, \square(x \leftrightarrow (\square x)^2), \neg\lozenge\square\bot \vdash_{4\mathbb{K}_{\omega\mathrm{Ł}}} \neg x \vee x$ *and* $x \leftrightarrow (\square x)^2, \square(x \leftrightarrow (\square x)^2), \neg\lozenge\square\bot \nvdash_{4\mathbb{K}_{\mathrm{Ł}}} \neg x \vee x$." (p. 16), where "$MV_n$, the ***finite MV algebra*** of $n + 1$ elements, is the subalgebra of $[0,1]_{\mathrm{Ł}}$ with respect to the subuniverse $\{0, \frac{1}{n}, \dots, \frac{n}{n}\}$" (p. 4), and "we will let $\mathbb{K}_{\mathrm{Ł}}$, $\mathbb{K}_{\omega\mathrm{Ł}}$ and $\mathbb{K}_\Pi$ to denote respectively $\mathbb{K}_{[0,1]_{\mathrm{Ł}}}$, $\mathbb{K}_{\{MV_n \colon n \in \omega\}}$ and $\mathbb{K}_{[0,1]_\Pi}$." (p. 5). Its countermodel for the second statement is "$\mathfrak{M} \coloneqq \langle \omega, \{\langle n, m \rangle \colon n < m \in \omega\}, e \rangle$ with $e(0, x) = 0.1$ (any arbitrary value in $(0, 1)$ serves our porpoise) and $e(n + 1, x) = \frac{e(n, x) + 1}{2}$" (p. 16).
+The source's claims beyond the statement above. For the second statement the source's countermodel has the natural numbers as worlds, each related to every larger one, with $e(0, x) = 0.1$, any value in $(0, 1)$ doing equally well, and $e(n + 1, x) = \frac{e(n, x) + 1}{2}$ (p. 16).
 
 ## Depends on
 

@@ -9,9 +9,7 @@ The page assumes that $n \geq 1$ in the source's class $\{MV_n : n \in \omega\}$
 
 ## Remarks
 
-The source states: "**Corollary 4.7.** *$\vdash_{\mathbb{K}_{\omega\mathrm{Ł}}}$ coincides with $\vdash_{\mathbb{K}_{\mathrm{Ł}}}$, while $\vdash_{4\mathbb{K}_{\omega\mathrm{Ł}}}$ is strictly stronger than $\vdash_{4\mathbb{K}_{\mathrm{Ł}}}$.*" (p. 17), after: "It is well known that at a propositional level, the two logics coincide (see eg. [20]). This fact, in combination with Lemma 4.4 above, give us a direct proof of the fact that the (minimal) local modal logic arising from $\mathbb{K}_{\mathrm{Ł}}$ and the one arising from $\mathbb{K}_{\{MV_n \colon n \in \omega\}}$ coincide too." (p. 16), and "Surprisingly enough, the corresponding transitive logics do not coincide, as the following construction shows." (p. 16).
-
-The source's claims beyond the statement above. The source states: "A consequence of this fact is that it cannot exist a set of axioms and rules $G4$ such that both", "the extension of $\vdash_{\mathbb{K}_{\mathrm{Ł}}}$ with $G4$ coincides with $\vdash_{4\mathbb{K}_{\mathrm{Ł}}}$, and", "the extension of $\vdash_{\mathbb{K}_{\omega\mathrm{Ł}}}$ with $G4$ coincides with $\vdash_{4\mathbb{K}_{\omega\mathrm{Ł}}}$.", and "In particular, usual axiom $4 \colon \square\varphi \to \square\square\varphi$ is no longer enough to characterize transitive models of the class in at least one of the previous cases." (p. 17).
+The source's claims beyond the statement above. The source concludes that no single set $G4$ of axioms and rules, added to $\vdash_{\mathbb{K}_{\mathrm{Ł}}}$ and to $\vdash_{\mathbb{K}_{\omega\mathrm{Ł}}}$, gives $\vdash_{4\mathbb{K}_{\mathrm{Ł}}}$ and $\vdash_{4\mathbb{K}_{\omega\mathrm{Ł}}}$ respectively, and in particular that the axiom $4$, $\square\varphi \to \square\square\varphi$, fails to capture the transitive models in at least one of the two cases (p. 17).
 
 ## Depends on
 

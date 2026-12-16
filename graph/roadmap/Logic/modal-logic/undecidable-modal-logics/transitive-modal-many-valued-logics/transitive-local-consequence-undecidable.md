@@ -6,7 +6,7 @@ The page assumes that the propositional variables are $p_0, p_1, \dots$, one for
 
 ## Remarks
 
-The source states: "**Theorem 3.1.** *The problem of determining whether $\varphi$ follows locally from $\Gamma$ in $4\mathbb{K}_{\mathcal{A}}$ is undecidable. Moreover, also the problem of determining whether $\varphi$ follows locally from $\Gamma$ in $\omega 4\mathbb{K}_{\mathcal{A}}$ is undecidable. More in particular, the three-variable fragments of both previous deductive systems are undecidable.*" (p. 7), and: "Its proof follows as a simple consequence of Proposition 3.9, which we now proceed to formulate and prove." (p. 7). Its local consequence is defined in "**Definition 2.5.** Let $\Gamma, \varphi \subseteq_\omega Fm$, and $\mathbb{C}$ be a class of $\mathbf{FL_{ew}}$-Kripke models." (p. 5).
+The source's claims beyond the statement above. The source derives the theorem directly from Proposition 3.9 (p. 7), and its local consequence relates finite sets of formulas (Definition 2.5, p. 5).
 
 ## Depends on
 

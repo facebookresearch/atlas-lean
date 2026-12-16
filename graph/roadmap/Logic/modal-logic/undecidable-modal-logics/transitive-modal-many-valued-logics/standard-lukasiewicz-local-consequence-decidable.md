@@ -6,9 +6,7 @@ The page assumes that the propositional variables are $p_0, p_1, \dots$, one for
 
 ## Remarks
 
-The source states: "**Corollary 4.5.** *The finitary companion of $\vdash_{K_{\mathrm{Ł}}}$ is decidable.*" (p. 16), where "$[0,1]_{\mathrm{Ł}}$, the ***standard MV algebra***, further lets $a \cdot b \coloneqq \max\{0, a + b - 1\}$ and $a \to b \coloneqq \min\{1, 1 - a + b\}$" (p. 4), after "In the algebras below, $\wedge$ and $\vee$ stand for usual lattice conjunction (min) and disjunction (max) in $[0,1]$" (pp. 3–4), and "we will let $\mathbb{K}_{\mathrm{Ł}}$, $\mathbb{K}_{\omega\mathrm{Ł}}$ and $\mathbb{K}_\Pi$ to denote respectively $\mathbb{K}_{[0,1]_{\mathrm{Ł}}}$, $\mathbb{K}_{\{MV_n \colon n \in \omega\}}$ and $\mathbb{K}_{[0,1]_\Pi}$." (p. 5).
-
-The source's claims beyond the statement above. The source states: "First, arising as a consequence of some results from [21] and [5], we show the decidability of the local modal Łukasiewicz logic (as consequence relation), which interestingly provides us with an example of a decidable modal logic whose transitive expansion is undecidable (a phenomena of which, to the best of our knowledge, there were not known examples up to now)." (p. 3).
+The source's claims beyond the statement above. The source derives the result from results of Hájek (reference [21]) and Caicedo (reference [5]), and presents it as the first example it knows of a modal logic that is decidable although its transitive expansion is not (p. 3).
 
 ## Depends on
 
@@ -28,7 +26,7 @@ The source's claims beyond the statement above. The source states: "First, arisi
 The source's proof (pp. 13–16) rests on four steps, none of which has a page:
 
 1. Lemma 4.1 (p. 14), which the source cites from Hájek (reference [21], Lemma 3) and Caicedo (reference [5], Proposition 3.10): every standard first-order Łukasiewicz structure embeds in a witnessed one by a map that preserves the value of every first-order formula;
-2. Lemma 4.2 and Corollary 4.3 (pp. 14–15): every $[0,1]_{\mathrm{Ł}}$-Kripke model embeds in a witnessed one by a map that preserves the value of every modal formula at every world, so that local consequence over $K_{\mathrm{Ł}}$ is complete with respect to witnessed models;
+2. Lemma 4.2 and Corollary 4.3 (pp. 14–15): every $[0,1]_{\mathrm{Ł}}$-Kripke model embeds in a witnessed one by a map that preserves the value of every modal formula at every world, so that every local nonconsequence over $K_{\mathrm{Ł}}$ has a witnessed countermodel;
 3. Lemma 4.4 (p. 15): $\Gamma \vdash^l_{K_{\mathrm{Ł}}} \varphi$ holds if and only if a consequence in finitary propositional Łukasiewicz logic holds between finitely many formulas computed from $\Gamma$ and $\varphi$;
 4. the decidability of finitary propositional Łukasiewicz consequence, which the source cites from Hájek (reference [20]).
 
