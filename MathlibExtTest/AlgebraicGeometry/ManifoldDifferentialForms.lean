@@ -42,6 +42,13 @@ example (U : Opens M) (p : ℕ) (a : M) (α β : RoughForm ℝ E M U p) (c : ℝ
 example (U : Opens M) (p : ℕ) : (0 : RoughForm ℝ E M U p) ∈ smoothForms ℝ E M U p :=
   (smoothForms ℝ E M U p).zero_mem
 
+-- The pullback can change the model space and uses the derivative in every slot.
+example (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (N : Type*) [TopologicalSpace N] [ChartedSpace F N] (p : ℕ)
+    (f : M → N) (α : RoughForm ℝ F N ⊤ p) (x : M) (v : Fin p → TangentSpace 𝓘(ℝ, E) x) :
+    pullback ℝ E M F N f α ⟨x, trivial⟩ v =
+      α ⟨f x, trivial⟩ (fun i => mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F) f x (v i)) := rfl
+
 variable [IsManifold 𝓘(ℝ, E) ∞ M] [ExteriorTheory ℝ E M]
 
 /-- Exact forms are closed. -/
