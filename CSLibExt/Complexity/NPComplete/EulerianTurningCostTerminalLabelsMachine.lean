@@ -40,17 +40,13 @@ noncomputable def terminalRightLabel (l : Fin 11 ↪ K) : Program K Unit :=
 noncomputable def terminalLabels (l : Fin 11 ↪ K) : Program K Unit :=
   bind (railLeftLabel l) (fun _ => terminalRightLabel l)
 
-omit [DecidableEq K] in
-private theorem reg_ne {i j : Fin 11} (l : Fin 11 ↪ K) (h : i ≠ j) : l i ≠ l j :=
-  fun e => h (l.injective e)
-
 /- The terminal label calculation changes only its destination and charges the actual copies. -/
 theorem terminalRightLabel_run (l : Fin 11 ↪ K) (S : Store K) (b i remaining : ℕ)
     (h₀ : S (l 0) = cnt true remaining) (h₁ : S (l 1) = cnt true (i + 1))
     (h₂ : S (l 2) = cnt true b) (h₄ : S (l 4) = []) (h₅ : S (l 5) = []) :
     Works (terminalRightLabel l) (2 * b + 2 * remaining + 6 * i + 21) S
       (some ((), update S (l 4) (cnt true (b + remaining + 3 * i + 1)))) := by
-  have ne {a c : Fin 11} (h : a ≠ c) : l a ≠ l c := reg_ne l h
+  have ne {a c : Fin 11} (h : a ≠ c) : l a ≠ l c := l.injective.ne h
   let T := update S (l 4) (cnt true b)
   let U := update S (l 4) (cnt true (remaining + b))
   let m := 3 * (i + 1) + (remaining + b)
@@ -97,7 +93,7 @@ theorem terminalLabels_run (l : Fin 11 ↪ K) (S : Store K) (b i remaining : ℕ
       (some ((), setTwo S (l 3) (l 4) (cnt true (b + i))
         (cnt true (b + remaining + 3 * i + 1)))) := by
   let T := update S (l 3) (cnt true (b + i))
-  have eq (j : Fin 11) (hj : j ≠ 3) : T (l j) = S (l j) := update_of_ne (reg_ne l hj) _ _
+  have eq (j : Fin 11) (hj : j ≠ 3) : T (l j) = S (l j) := update_of_ne (l.injective.ne hj) _ _
   have hL := railLeftLabel_run l S b i h₁ h₂ h₃ h₅
   have hR := terminalRightLabel_run l T b i remaining ((eq 0 (by decide)).trans h₀)
     ((eq 1 (by decide)).trans h₁) ((eq 2 (by decide)).trans h₂)

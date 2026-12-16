@@ -43,7 +43,12 @@ theorem encodeEdgeRows_append (as bs : List (ℕ × ℕ)) :
       (delimit (bitEncode a) ++ bitEncode as) ++ bitEncode bs
     rw [ih, List.append_assoc]
 
-private theorem encodeEdgeRows_flatMap (f : ℕ → List (ℕ × ℕ)) (is : List ℕ) :
+/- **Encoding concatenated edge-row lists concatenates their encodings.**
+For a list of natural-number indices, encoding the concatenated lists of endpoint pairs
+is the same as concatenating the encoded list for each index in order.
+
+Source: derived here. -/
+theorem encodeEdgeRows_flatMap (f : ℕ → List (ℕ × ℕ)) (is : List ℕ) :
     bitEncode (is.flatMap f) = is.flatMap (fun i => bitEncode (f i)) := by
   induction is with
   | nil => rfl

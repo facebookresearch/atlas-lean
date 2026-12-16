@@ -137,7 +137,7 @@ theorem exists_junction_state {v : V} {T : Finset (Sym2 E)}
   obtain ⟨state, hs⟩ := exists_eq_junctionMate f hf (fun i => hadj i (f i) (hpair i))
   exact ⟨state, fun i => by simpa only [← hs] using hpair i⟩
 
-/-- **Joined junctions have the same state in a zero-cost Eulerian circuit.**
+/-- **Joined junctions have the same state in an Eulerian circuit.**
 In an Eulerian circuit, the states of two joined junctions must agree. A disagreement pairs
 two parallel rails with each other at both ends, while a terminal supplies a third edge outside
 that two-edge circuit. State agreement is derived here; the source proves that each subtrail

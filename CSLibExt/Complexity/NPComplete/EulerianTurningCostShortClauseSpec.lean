@@ -52,14 +52,6 @@ private theorem slot_value_eq_iff {i j : Fin 3} (l : Fin 6 ↪ K) :
   · rintro rfl
     rfl
 
-omit [DecidableEq K] in
-private theorem nameLocation_not_small (l : Fin 6 ↪ K) (i : Fin 3) (j : Fin 6) (hj : j.val < 3) :
-    nameLocation l i ≠ l j := by
-  intro h
-  have he := congrArg Fin.val (l.injective h)
-  change 3 + i.val = j.val at he
-  omega
-
 /- The slots computed from the actual signs decode back to the exact original clause. -/
 theorem read_slots_input_reconstruct (cs : List (ℕ × Bool)) (h : cs.length ≤ 3) :
     (slotsOfSigns (clauseSigns cs)).map (fun s => (clauseNames cs s.1, s.2)) = cs := by
@@ -143,7 +135,7 @@ theorem shortClauseResult_scratch (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S
     let T := (shortClauseResult l cs S).2
     T (l 0) = [] ∧ T (l 1) = [] ∧ T (l 2) = [] := by
   have ne (i : Fin 3) (j : Fin 6) (hj : j.val < 3) : l j ≠ nameLocation l i :=
-    (nameLocation_not_small l i j hj).symm
+    (nameLocation_ne_first l i j hj).symm
   have bitnil : bitEncode ([] : List (ℕ × Bool)) = [] := rfl
   have h10 : l 1 ≠ l 0 := fun h => (by decide : (1 : Fin 6) ≠ 0) (l.injective h)
   have h20 : l 2 ≠ l 0 := fun h => (by decide : (2 : Fin 6) ≠ 0) (l.injective h)
@@ -174,7 +166,7 @@ theorem shortClauseResult_name (l : Fin 6 ↪ K) (cs : List (ℕ × Bool)) (S : 
     (shortClauseResult l cs S).2 (nameLocation l i) =
       if (clauseSigns cs i).isSome then encodeNat (clauseNames cs i + 3)
       else S (nameLocation l i) := by
-  have ne (j : Fin 3) : nameLocation l j ≠ l 0 := nameLocation_not_small l j 0 (by decide)
+  have ne (j : Fin 3) : nameLocation l j ≠ l 0 := nameLocation_ne_first l j 0 (by decide)
   have dif {a b : Fin 3} (h : a ≠ b) : nameLocation l a ≠ nameLocation l b :=
     fun he => h ((slot_value_eq_iff l).mp he)
   rcases cs with _ | ⟨a, _ | ⟨b, _ | ⟨c, rest⟩⟩⟩

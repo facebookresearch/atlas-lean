@@ -49,13 +49,9 @@ def DedupReady (l : Fin 11 ↪ K) (S : Store K) : Prop :=
   S (l 1) = [] ∧ S (l 2) = [] ∧ ∀ i : Fin 11, 4 ≤ i.val → S (l i) = []
 
 omit [DecidableEq K] in
-private theorem slot_ne {i j : Fin 11} (l : Fin 11 ↪ K) (h : i ≠ j) : l i ≠ l j :=
-  fun he => h (l.injective he)
-
-omit [DecidableEq K] in
 private theorem high_ne (l : Fin 11 ↪ K) (i : Fin 11) (hi : 4 ≤ i.val)
     (j : Fin 11) (hj : j.val < 4) : l i ≠ l j := by
-  apply slot_ne
+  apply l.injective.ne
   intro he
   have h := congrArg Fin.val he
   omega
@@ -78,7 +74,7 @@ theorem finishDedupPayload_run (l : Fin 11 ↪ K) (S : Store K) (n : ℕ)
   by_cases hn : n = 0
   · have hE : Works (empty (l 7)) 1 T (some (true, T)) := by
       simpa [hT7, hn, cnt] using empty_run (l 7) T
-    have hF := frame_run (l 1) (l 3) (slot_ne l (by decide)) S
+    have hF := frame_run (l 1) (l 3) (l.injective.ne (by decide)) S
     have hLast := bind_some (q := fun _ => pure true) hF (pure_run true _)
     have hCont : Works (finishDedupPayload l true) (n + 1 + ((S (l 1)).length + 1 + 1)) T
         (some (true, setTwo S (l 1) (l 3) [] ((delimit (S (l 1))).reverse ++ S (l 3)))) :=
@@ -119,7 +115,7 @@ theorem dedupFrameStep_run (l : Fin 11 ↪ K) (S : Store K) (w : List Bool)
     (hN : (S (l 0)).length ≤ N) (hS : DedupReady l S) :
     Works (dedupFrameStep l) (7 * N + 9 + (ws.length + 1) * (5 * N + 12)) S
       (some (true, dedupStepStore l S w ws)) := by
-  have ne {i j : Fin 11} (h : i ≠ j) : l i ≠ l j := slot_ne l h
+  have ne {i j : Fin 11} (h : i ≠ j) : l i ≠ l j := l.injective.ne h
   have hE : Works (empty (l 0)) 1 S (some (false, S)) := by
     have hnonempty : (S (l 0)).isEmpty = false := by
       rw [hx]

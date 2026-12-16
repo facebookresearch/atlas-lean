@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Complexity.NPComplete.EulerianTurningCostNameFrames
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.StackFrameMap
+import CSLibExt.Complexity.NPComplete.EulerianTurningCostFlattenClauses
 import CSLibExt.Computability.CookLevin
 import Mathlib.Tactic.FinCases
 
@@ -56,25 +57,6 @@ private theorem nameFramePayload_bitEncode (a : ℕ) (b : Bool) :
     (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mpr rfl
   simp [nameFramePayload, he]
 
-private theorem enc_frames {α : Type} [BitstringEncoding α] (xs : List α) :
-    bitEncode xs = (xs.map bitEncode).flatMap delimit := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    change delimit (bitEncode x) ++ bitEncode xs = (bitEncode x :: xs.map bitEncode).flatMap delimit
-    rw [List.flatMap_cons, ih]
-
-private theorem frame_member_length_le (rows : List (List Bool)) {w : List Bool} (h : w ∈ rows) :
-    w.length ≤ (rows.flatMap delimit).length := by
-  induction rows with
-  | nil => exact (List.not_mem_nil h).elim
-  | cons r rs ih =>
-    simp only [List.flatMap_cons, List.length_append, length_delimit]
-    rcases List.mem_cons.mp h with rfl | h
-    · omega
-    · have h' := ih h
-      omega
-
 /- Discarding the signs and the inner pair delimiters does not increase the encoded length. -/
 theorem codeNameList_len (cs : List (ℕ × Bool)) :
     (bitEncode (cs.map Prod.fst)).length ≤ (bitEncode cs).length := by
@@ -110,7 +92,7 @@ theorem clauseNameFrames_run (l : Fin 7 ↪ K) (S : Store K) (cs : List (ℕ × 
   have hinput : S (p 0) = rows.flatMap delimit := h₀.trans (enc_frames cs)
   have hLen (w : List Bool) (hw : w ∈ rows) : w.length ≤ N := by
     rw [show N = (rows.flatMap delimit).length from congrArg List.length hinput]
-    exact frame_member_length_le rows hw
+    exact framed_len_bound rows hw
   have hbody (w : List Bool) (hw : w ∈ rows) (Q : Store K) (hQ : safe Q)
       (h : Q (p 1) = w) :
       Works (extractNameFrame body) (4 * N + 10) Q

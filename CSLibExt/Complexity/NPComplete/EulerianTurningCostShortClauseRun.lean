@@ -28,23 +28,6 @@ open StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-omit [DecidableEq K] in
-private theorem nameLocation_injective (l : Fin 6 ↪ K) : Function.Injective (nameLocation l) := by
-  intro i j h
-  have he := l.injective h
-  apply Fin.ext
-  have hv := congrArg Fin.val he
-  change 3 + i.val = 3 + j.val at hv
-  omega
-
-omit [DecidableEq K] in
-private theorem nameLocation_ne_first (l : Fin 6 ↪ K) (i : Fin 3) (j : Fin 6) (hj : j.val < 3) :
-    nameLocation l i ≠ l j := by
-  intro h
-  have hh := congrArg Fin.val (l.injective h)
-  change 3 + i.val = j.val at hh
-  omega
-
 private theorem readShifted_store (l : Fin 6 ↪ K) (i : Fin 3) (S T : Store K)
     (n : ℕ) (tail : List (ℕ × Bool))
     (h₁ : S (l 1) = []) (h₂ : S (l 2) = [])

@@ -34,6 +34,33 @@ variable {K : Type} [DecidableEq K]
 def nameLocation (l : Fin 6 ↪ K) (i : Fin 3) : K :=
   l ⟨3 + i.val, by have := i.isLt; omega⟩
 
+omit [DecidableEq K] in
+/- **The three literal name stacks are distinct.**
+An embedding of the six stack indices sends different literal positions to different
+name stacks among the last three indices.
+
+Source: derived here. -/
+theorem nameLocation_injective (l : Fin 6 ↪ K) : Function.Injective (nameLocation l) := by
+  intro i j h
+  have he := l.injective h
+  apply Fin.ext
+  have hv := congrArg Fin.val he
+  change 3 + i.val = 3 + j.val at hv
+  omega
+
+omit [DecidableEq K] in
+/- **A literal name stack is not among the first three stacks.**
+With an embedding of the six stack indices, a literal name stack cannot equal a
+stack at an index whose value is less than three.
+
+Source: derived here. -/
+theorem nameLocation_ne_first (l : Fin 6 ↪ K) (i : Fin 3) (j : Fin 6) (hj : j.val < 3) :
+    nameLocation l i ≠ l j := by
+  intro h
+  have hh := congrArg Fin.val (l.injective h)
+  change 3 + i.val = j.val at hh
+  omega
+
 /- The slot number for a literal reader, taking the name from one of the last three stacks. -/
 def literalIndexValue (i : Fin 3) (j : Fin 4) : Fin 6 :=
   match j.val with

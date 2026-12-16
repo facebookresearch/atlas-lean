@@ -36,12 +36,6 @@ def ringTerminalRows (b m : ℕ) : List (ℕ × ℕ) :=
 noncomputable def emitRingTerminals (l : Fin 11 ↪ K) : Program K Unit :=
   forUnary (l 0) (l 1) (emitTerminalJoin l)
 
-private theorem encodeEdgeRows_flatMap (f : ℕ → List (ℕ × ℕ)) (is : List ℕ) :
-    bitEncode (is.flatMap f) = is.flatMap (fun i => bitEncode (f i)) := by
-  induction is with
-  | nil => rfl
-  | cons i is ih => rw [List.flatMap_cons, List.flatMap_cons, encodeEdgeRows_append, ih]
-
 /- Every terminal edge is emitted in canonical order, with bounded actual execution. -/
 theorem emitRingTerminals_run (l : Fin 11 ↪ K) (S : Store K) (b m N : ℕ) (hN : b + 3 * m ≤ N)
     (h₀ : S (l 0) = cnt true m) (h₁ : S (l 1) = []) (h₂ : S (l 2) = cnt true b)

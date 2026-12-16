@@ -36,11 +36,6 @@ def widthStep (q : Option (Fin 4)) (s : Sym) : Option (Fin 4) :=
   | .cl => q.map (fun _ => 0)
   | _ => q
 
-private theorem widthStep_none (ts : List Sym) : ts.foldl widthStep none = none := by
-  induction ts with
-  | nil => rfl
-  | cons s ts ih => cases s <;> exact ih
-
 private theorem width_name (bits : List Bool) (q : Option (Fin 4)) :
     ((bits.map Sym.bit).reverse).foldl widthStep q = q := by
   induction bits with

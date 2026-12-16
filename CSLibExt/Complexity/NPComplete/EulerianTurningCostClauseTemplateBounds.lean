@@ -24,18 +24,6 @@ namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.ClausePrepara
 
 open Cslib.Logic.LegacyPL
 
-private theorem mem_dedupSlots (eqName : Fin 3 → Fin 3 → Bool) (slots : List LiteralSlot)
-    {s : LiteralSlot} (hs : s ∈ dedupSlots eqName slots) : s ∈ slots := by
-  induction slots with
-  | nil => exact hs
-  | cons a slots ih =>
-    unfold dedupSlots at hs
-    split at hs
-    · exact List.mem_cons_of_mem _ (ih hs)
-    · rcases List.mem_cons.mp hs with rfl | hs
-      · exact List.mem_cons_self
-      · exact List.mem_cons_of_mem _ (ih hs)
-
 private theorem padClause_names_lt (ls : CNFClause) (h : ∀ t ∈ ls, t.1 < 6)
     {row : CNFClause} (hr : row ∈ padClause ls) {t : ℕ × Bool} (ht : t ∈ row) : t.1 < 6 := by
   rcases ls with _ | ⟨a, _ | ⟨b, _ | ⟨c, rest⟩⟩⟩

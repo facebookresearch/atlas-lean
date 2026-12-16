@@ -50,17 +50,13 @@ noncomputable def railRightLabel (l : Fin 11 ↪ K) : Program K Unit :=
 noncomputable def railLabels (l : Fin 11 ↪ K) : Program K Unit :=
   bind (railLeftLabel l) (fun _ => railRightLabel l)
 
-omit [DecidableEq K] in
-private theorem reg_ne {i j : Fin 11} (l : Fin 11 ↪ K) (h : i ≠ j) : l i ≠ l j :=
-  fun e => h (l.injective e)
-
 /- A linear actual machine run loads the outgoing label, without changing the iterators. -/
 theorem railLeftLabel_run (l : Fin 11 ↪ K) (S : Store K) (b i : ℕ)
     (hs : S (l 1) = cnt true (i + 1)) (hb : S (l 2) = cnt true b)
     (h₃ : S (l 3) = []) (h₅ : S (l 5) = []) :
     Works (railLeftLabel l) (2 * b + 2 * i + 8) S
       (some ((), update S (l 3) (cnt true (b + i)))) := by
-  have ne {i j : Fin 11} (h : i ≠ j) : l i ≠ l j := reg_ne l h
+  have ne {i j : Fin 11} (h : i ≠ j) : l i ≠ l j := l.injective.ne h
   let T := update S (l 3) (cnt true b)
   let U := update S (l 3) (cnt true ((i + 1) + b))
   have h₁ := addUnary_run (l 2) (l 3) (l 5) (ne (by decide)) (ne (by decide))
@@ -88,7 +84,7 @@ theorem railRightLabel_run (l : Fin 11 ↪ K) (S : Store K) (b i remaining : ℕ
     (hb : S (l 2) = cnt true b) (h₄ : S (l 4) = []) (h₅ : S (l 5) = []) :
     Works (railRightLabel l) (2 * b + 2 * i + 7) S
       (some ((), update S (l 4) (cnt true (b + (if remaining = 0 then 0 else i + 1))))) := by
-  have ne {i j : Fin 11} (h : i ≠ j) : l i ≠ l j := reg_ne l h
+  have ne {i j : Fin 11} (h : i ≠ j) : l i ≠ l j := l.injective.ne h
   let T := update S (l 4) (cnt true b)
   have h₁ := addUnary_run (l 2) (l 4) (l 5) (ne (by decide)) (ne (by decide))
     (ne (by decide)) S b 0 hb h₄ h₅
@@ -131,7 +127,7 @@ theorem railLabels_run (l : Fin 11 ↪ K) (S : Store K) (b i rem : ℕ)
         (cnt true (b + (if rem = 0 then 0 else i + 1))))) := by
   let T := update S (l 3) (cnt true (b + i))
   have ht (j : Fin 11) (hj : j ≠ 3) : T (l j) = S (l j) :=
-    update_of_ne (reg_ne l hj) _ _
+    update_of_ne (l.injective.ne hj) _ _
   have hL := railLeftLabel_run l S b i hi hb h₃ h₅
   have hR := railRightLabel_run l T b i rem ((ht 0 (by decide)).trans hr)
     ((ht 1 (by decide)).trans hi) ((ht 2 (by decide)).trans hb)

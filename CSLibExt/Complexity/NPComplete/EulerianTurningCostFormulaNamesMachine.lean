@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Complexity.NPComplete.EulerianTurningCostClauseNamesMachine
 public import CSLibExt.Logics.Propositional.CNF.Basic
+import CSLibExt.Complexity.NPComplete.EulerianTurningCostFlattenClauses
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -63,14 +64,6 @@ def clauseNamesPayload (w : List Bool) : List Bool :=
 noncomputable def formulaNameFrames (l : Fin 10 ↪ K) : Program K Unit :=
   mapFrames (formulaFrameLayout l) (clauseNameFrames (nameClauseLayout l))
 
-private theorem enc_frames {α : Type} [BitstringEncoding α] (xs : List α) :
-    bitEncode xs = (xs.map bitEncode).flatMap delimit := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    change delimit (bitEncode x) ++ bitEncode xs = (bitEncode x :: xs.map bitEncode).flatMap delimit
-    rw [List.flatMap_cons, ih]
-
 private theorem clauseNamesPayload_bitEncode (c : CNFClause) :
     clauseNamesPayload (bitEncode c) = bitEncode (c.map Prod.fst) := by
   simp [clauseNamesPayload, bitDecode_bitEncode]
@@ -85,17 +78,6 @@ private theorem encoded_formulaNameList (φ : CNF) :
     change clauseNamesPayload (bitEncode c) ++ (φ.map bitEncode).flatMap clauseNamesPayload =
       bitEncode (c.map Prod.fst ++ formulaNameList φ)
     rw [clauseNamesPayload_bitEncode, ih, he]
-
-private theorem frame_member_len (rows : List (List Bool)) {w : List Bool} (h : w ∈ rows) :
-    w.length ≤ (rows.flatMap delimit).length := by
-  induction rows with
-  | nil => exact (List.not_mem_nil h).elim
-  | cons r rs ih =>
-    simp only [List.flatMap_cons, List.length_append, length_delimit]
-    rcases List.mem_cons.mp h with rfl | h
-    · omega
-    · have h' := ih h
-      omega
 
 private theorem encoded_list_count_le {α : Type} [BitstringEncoding α] (xs : List α) :
     xs.length ≤ (bitEncode xs).length := by
@@ -140,7 +122,7 @@ theorem formulaNameFrames_run (l : Fin 10 ↪ K) (S : Store K) (φ : CNF) (N : �
   have hin : S (p 0) = rows.flatMap delimit := h₀.trans (enc_frames φ)
   have hw (w : List Bool) (hw' : w ∈ rows) : w.length ≤ N := by
     have h : (rows.flatMap delimit).length ≤ N := by rw [← hin]; exact hN
-    exact (frame_member_len rows hw').trans h
+    exact (framed_len_bound rows hw').trans h
   have hp (w : List Bool) (hw' : w ∈ rows) (Q : Store K) (hQ : safe Q) (hq : Q (p 1) = w) :
       Works (clauseNameFrames body) ((N + 1) * (7 * N + 17) + (N + 1)) Q
         (some ((), update Q (p 1) (clauseNamesPayload w))) := by

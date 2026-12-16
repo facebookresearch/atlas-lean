@@ -28,12 +28,6 @@ open ClausePreparation StackProgram.Code.Partial StackWords
 
 variable {K : Type} [DecidableEq K]
 
-omit [DecidableEq K] in
-private theorem nameReg_injective (l : Fin 6 ↪ K) : Function.Injective (nameLocation l) := by
-  intro a b h
-  have he := congrArg (fun i : Fin 6 => i.val) (l.injective h)
-  exact Fin.ext (Nat.add_left_cancel he)
-
 /- Filling absent names only touches the name registers. -/
 theorem fillNamesResult_frame (l : Fin 6 ↪ K) (signs : Fin 3 → Option Bool)
     (is : List (Fin 3)) (S : Store K) {k : K} (hk : ∀ i, k ≠ nameLocation l i) :
@@ -60,7 +54,7 @@ theorem fillNamesResult_at (l : Fin 6 ↪ K) (signs : Fin 3 → Option Bool)
     by_cases he : j = i
     · subst j
       cases hi : signs i <;> simp [nd.1]
-    · have hne : nameLocation l j ≠ nameLocation l i := fun h => he (nameReg_injective l h)
+    · have hne : nameLocation l j ≠ nameLocation l i := fun h => he (nameLocation_injective l h)
       cases hi : signs i <;> simp [he, hne]
 
 /- The clause scan and finite fill provide the canonical bit word for every named slot,

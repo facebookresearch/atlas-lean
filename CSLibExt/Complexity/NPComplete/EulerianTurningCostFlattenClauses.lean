@@ -53,17 +53,6 @@ private theorem flattenWords_eq (φ : CNF) : (φ.map bitEncode).flatMap id = bit
     change bitEncode c ++ (φ.map bitEncode).flatMap id = bitEncode (c ++ φ.flatten)
     rw [henc, ih]
 
-private theorem payload_length_le (rows : List (List Bool)) {w : List Bool} (hw : w ∈ rows) :
-    w.length ≤ (rows.flatMap delimit).length := by
-  induction rows with
-  | nil => exact (List.not_mem_nil hw).elim
-  | cons row rows ih =>
-    simp only [List.flatMap_cons, List.length_append, length_delimit]
-    rcases List.mem_cons.mp hw with rfl | h
-    · omega
-    · have h' := ih h
-      omega
-
 /- The actual scanner writes the exact flattened literal encoding and restores every stack
 other than the source input and reverse accumulator. -/
 theorem flattenClauseFrames_run (l : Fin 4 ↪ K) (S : Store K) (φ : CNF) (N : ℕ)
@@ -77,7 +66,7 @@ theorem flattenClauseFrames_run (l : Fin 4 ↪ K) (S : Store K) (φ : CNF) (N : 
       Works (pure ()) 1 T (some ((), update T (l 1) (id w))) := by
     simpa only [id_eq, ← hw, update_eq_self] using pure_run () T
   have hd (w : List Bool) (hw : w ∈ rows) : (id w).length ≤ N :=
-    (payload_length_le rows hw).trans (h₀ ▸ hN)
+    (framed_len_bound rows hw).trans (h₀ ▸ hN)
   obtain ⟨T, h, ht₀, ht₁, ht₂, ht₃, hf⟩ := mapFrames_run l (pure ()) id (fun _ => True)
     (fun _ _ _ _ => trivial) 1 N N rows hb hd S trivial h₀ hN hp ht
   have hm : rows.length ≤ N := (frameCount_le rows).trans (h₀ ▸ hN)

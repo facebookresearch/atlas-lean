@@ -27,6 +27,22 @@ namespace Cslib.Complexity.PolynomialEncoding.StackWords
 open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
 open StackProgram.Code.Partial
 
+/- **The payload of a member frame fits in the full framed word.**
+If `w` is one of the payloads in `rows`, its length is at most the length of the
+concatenation of the delimited rows.
+
+Source: derived here. -/
+theorem framed_len_bound (rows : List (List Bool)) {w : List Bool} (hw : w ∈ rows) :
+    w.length ≤ (rows.flatMap delimit).length := by
+  induction rows with
+  | nil => exact (List.not_mem_nil hw).elim
+  | cons r rs ih =>
+    simp only [List.flatMap_cons, List.length_append, length_delimit]
+    rcases List.mem_cons.mp hw with rfl | ht
+    · omega
+    · have hh := ih ht
+      omega
+
 variable {K : Type} [DecidableEq K]
 
 /-- **Read the first framed stack word.**

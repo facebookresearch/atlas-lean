@@ -90,17 +90,6 @@ private theorem flatMap_marks (q : List Bool) (rows : List (List Bool)) :
       rw [he]
       simp [equalityMark, h]
 
-private theorem framed_len_bound (rows : List (List Bool)) {w : List Bool} (hw : w ∈ rows) :
-    w.length ≤ (rows.flatMap delimit).length := by
-  induction rows with
-  | nil => exact (List.not_mem_nil hw).elim
-  | cons r rs ih =>
-    simp only [List.flatMap_cons, List.length_append, length_delimit]
-    rcases List.mem_cons.mp hw with rfl | ht
-    · omega
-    · have hh := ih ht
-      omega
-
 /-- **Bounded scan counts matches in a framed stack word.**
 The stack machine counts the occurrences of the read-only query with an input-relative
 polynomial step bound. The query and comparison scratch are restored.
