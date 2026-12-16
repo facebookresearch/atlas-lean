@@ -10,6 +10,7 @@ Thus placing a compact operator *after* the strongly convergent operators does n
 
 ## Depends on
 
+- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md): the unit ball image has compact closure.
 - [The sequence space $\ell^2(\mathbb{N}, \mathbb{K})$](../../../integral-and-multiplication/ces-ro-operator/cesaro-space.md): take complex scalars and label the first coordinate by $1$.
 - [Backward shift](../../../shift-toeplitz-hankel/unilateral-shift/backward-clm.md)
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
