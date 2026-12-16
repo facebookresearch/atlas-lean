@@ -18,6 +18,26 @@ namespace MetaMathlibExt
 
 open PowerSeries
 
+/-- A one-step perturbation drops one power of `X` when `A` and `V` have nonzero constant
+coefficients. The two inputs use the same branch of `qCollatz`, so `B` is unrestricted. -/
+public theorem qCollatz_add_X_pow_mul_of_odd_multiplier (A B : PowerSeries (ZMod 2))
+    (hA : constantCoeff A ≠ 0) (n : ℕ) (U V : PowerSeries (ZMod 2))
+    (hV : constantCoeff V ≠ 0) :
+    ∃ W : PowerSeries (ZMod 2), constantCoeff W ≠ 0 ∧
+      qCollatz A B (U + X ^ (n + 1) * V) = qCollatz A B U + X ^ n * W := by
+  have hShift (u v : PowerSeries (ZMod 2)) : qShift (u + X * v) = qShift u + v := by
+    ext i
+    simp [qShift, coeff_succ_X_mul]
+  have hpow : X ^ (n + 1) * V = X * (X ^ n * V) := by rw [pow_succ', mul_assoc]
+  rw [hpow]
+  by_cases hU : constantCoeff U = 0
+  · exact ⟨V, hV, by simp [qCollatz, hU, hShift]⟩
+  · have h : A * (U + X * (X ^ n * V)) + B =
+        (A * U + B) + X * (X ^ n * (A * V)) := by ring
+    refine ⟨A * V, ?_, ?_⟩
+    · simpa only [map_mul] using mul_ne_zero hA hV
+    · simp [qCollatz, hU, h, hShift]
+
 /-- **A perturbation at $q^{n+1}$ moves to $q^n$ under $T_{A,B}$.** Let $A, B, U, V$ be power
 series in $\mathbb{F}_2[[q]]$ with $A$, $B$ and $V$ odd (constant term $1$), let $T_{A,B}$ be the
 $q$-analog of the $3x+1$ map, and let $n \ge 0$ be an integer. Then there is an odd power series
@@ -30,8 +50,9 @@ public theorem qCollatz_add_X_pow_mul (A B : PowerSeries (ZMod 2))
     (hV : constantCoeff V ≠ 0) :
     ∃ W : PowerSeries (ZMod 2), constantCoeff W ≠ 0 ∧
       qCollatz A B (U + X ^ (n + 1) * V) = qCollatz A B U + X ^ n * W := by
-  simpa only [Function.iterate_one, Nat.add_sub_cancel] using
-    qCollatz_iterate_add_X_pow_mul A B hA hB n U V hV 1 (Nat.succ_le_succ (Nat.zero_le n))
+  -- Keep the source statement's named argument when specialising the companion.
+  exact (fun _ : constantCoeff B ≠ 0 =>
+    qCollatz_add_X_pow_mul_of_odd_multiplier A B hA n U V hV) hB
 
 end
 
