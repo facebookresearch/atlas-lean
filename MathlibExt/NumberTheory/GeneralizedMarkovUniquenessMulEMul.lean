@@ -68,6 +68,17 @@ a $k$-generalized Cohn matrix has determinant one. -/
 public theorem IsGenCohnMatrix.det_eq_one {k : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
     (h : IsGenCohnMatrix k M) : M.det = 1 := h.1
 
+/-- For a $2 \times 2$ integer matrix $N$ with $\det N = 1$ and an integer $e$, let $E$ be the
+matrix with entry $e$ in row $2$, column $1$, and zeros elsewhere. Then
+$NEN = (n_{12}\,e)N + E$. -/
+private theorem mul_E_mul_of_det_eq_one (N : Matrix (Fin 2) (Fin 2) ℤ) (e : ℤ) (hN : N.det = 1) :
+    N * !![0, 0; e, 0] * N = (N 0 1 * e) • N + !![0, 0; e, 0] := by
+  rw [Matrix.det_fin_two] at hN
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, -zsmul_eq_mul]
+  · linear_combination e * hN
+  · ring
+
 /-- **A product identity for generalized Cohn matrices.** Let $k$ be a natural number, let $M$
 be a $k$-generalized Cohn matrix, and let $E$ be the $2 \times 2$ integer matrix whose only
 nonzero entry is $3 + 3k$, in row $2$ and column $1$. Then $MEM = (\operatorname{tr} M + k)M + E$
@@ -82,58 +93,21 @@ public theorem IsGenCohnMatrix.mul_E_mul {k : ℕ} {M : Matrix (Fin 2) (Fin 2) �
       M⁻¹ * !![0, 0; 3 + 3 * (k : ℤ), 0] * M⁻¹ =
         (-(M⁻¹.trace + (k : ℤ))) • M⁻¹ + !![0, 0; 3 + 3 * (k : ℤ), 0] := by
   obtain ⟨hdet, n, hb, -, htr⟩ := hM
-  have hkey : (3 + 3 * (k : ℤ)) * M 0 1 - M.trace - (k : ℤ) = 0 := by
+  have hkey : M 0 1 * (3 + 3 * (k : ℤ)) = M.trace + (k : ℤ) := by
     rw [hb]
     linear_combination -htr
-  have hdet' : M 0 0 * M 1 1 - M 0 1 * M 1 0 = 1 := by
-    rw [← Matrix.det_fin_two]
-    exact hdet
-  have hE00 : (!![0, 0; 3 + 3 * (k : ℤ), 0] : Matrix (Fin 2) (Fin 2) ℤ) 0 0 = 0 := rfl
-  have hE01 : (!![0, 0; 3 + 3 * (k : ℤ), 0] : Matrix (Fin 2) (Fin 2) ℤ) 0 1 = 0 := rfl
-  have hE10 : (!![0, 0; 3 + 3 * (k : ℤ), 0] : Matrix (Fin 2) (Fin 2) ℤ) 1 0
-      = 3 + 3 * (k : ℤ) := rfl
-  have hE11 : (!![0, 0; 3 + 3 * (k : ℤ), 0] : Matrix (Fin 2) (Fin 2) ℤ) 1 1 = 0 := rfl
   have hMinv : M⁻¹ = !![M 1 1, -M 0 1; -M 1 0, M 0 0] := by
     rw [Matrix.inv_def, hdet, Ring.inverse_one, one_smul, Matrix.adjugate_fin_two]
   have htrInv : M⁻¹.trace = M.trace := by
     rw [hMinv, Matrix.trace_fin_two_of, Matrix.trace_fin_two, add_comm]
-  have i00 : M⁻¹ 0 0 = M 1 1 := by simp [hMinv]
+  have hdetInv : M⁻¹.det = 1 := by
+    rw [Matrix.det_nonsing_inv, hdet, Ring.inverse_one]
   have i01 : M⁻¹ 0 1 = -M 0 1 := by simp [hMinv]
-  have i10 : M⁻¹ 1 0 = -M 1 0 := by simp [hMinv]
-  have i11 : M⁻¹ 1 1 = M 0 0 := by simp [hMinv]
   constructor
-  · rw [← Matrix.ext_iff]
-    refine Fin.forall_fin_two.mpr ⟨?_, ?_⟩ <;> refine Fin.forall_fin_two.mpr ⟨?_, ?_⟩
-    · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply,
-        Matrix.smul_apply, smul_eq_mul, hE00, hE01, hE10, hE11]
-      linear_combination (M 0 0) * hkey
-    · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply,
-        Matrix.smul_apply, smul_eq_mul, hE00, hE01, hE10, hE11]
-      linear_combination (M 0 1) * hkey
-    · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply,
-        Matrix.smul_apply, smul_eq_mul, hE00, hE01, hE10, hE11]
-      linear_combination (3 + 3 * (k : ℤ)) * hdet' + (M 1 0) * hkey
-    · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply,
-        Matrix.smul_apply, smul_eq_mul, hE00, hE01, hE10, hE11]
-      linear_combination (M 1 1) * hkey
-  · rw [← Matrix.ext_iff]
-    refine Fin.forall_fin_two.mpr ⟨?_, ?_⟩ <;> refine Fin.forall_fin_two.mpr ⟨?_, ?_⟩
-    · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply,
-        Matrix.smul_apply, smul_eq_mul, htrInv, hE00, hE01, hE10, hE11, i00, i01,
-        i10]
-      linear_combination (-(M 1 1)) * hkey
-    · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply,
-        Matrix.smul_apply, smul_eq_mul, htrInv, hE00, hE01, hE10, hE11, i00, i01,
-        i11]
-      linear_combination (M 0 1) * hkey
-    · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply,
-        Matrix.smul_apply, smul_eq_mul, htrInv, hE00, hE01, hE10, hE11, i00, i10,
-        i11]
-      linear_combination (3 + 3 * (k : ℤ)) * hdet' + (M 1 0) * hkey
-    · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply,
-        Matrix.smul_apply, smul_eq_mul, htrInv, hE00, hE01, hE10, hE11, i01, i10,
-        i11]
-      linear_combination (-(M 0 0)) * hkey
+  · rw [← hkey]
+    exact mul_E_mul_of_det_eq_one M (3 + 3 * (k : ℤ)) hdet
+  · rw [htrInv, ← hkey, ← neg_mul, ← i01]
+    exact mul_E_mul_of_det_eq_one M⁻¹ (3 + 3 * (k : ℤ)) hdetInv
 
 end
 
