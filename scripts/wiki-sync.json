@@ -70888,7 +70888,7 @@
 "Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.dp_eq": "fbc4d23c52d7f467",
 "Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.dp_root_eq_card_sub_card_lostEdges": "6d759d03765a1e10",
 "Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.existsUnique_mem_count": "bb6f01be5a136f6b",
-"Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.exists_isDTreeDiet_iff_exists_isDietValid": "7c69ef0718c362a3",
+"Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.exists_isDTreeDiet_iff_exists_isDietValid": "54a4a2ef9b212516",
 "Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.greenBag": "d7f75e8a62f5bc9c",
 "Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.greenTree": "8ab7a3ffbd08273d",
 "Domains.Biology.ComputationalBiology.TreeDiet.RootedBagTree.isDTreeDiet_iff": "b515d3fb36edc4c4",
