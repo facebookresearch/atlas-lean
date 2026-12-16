@@ -8,7 +8,7 @@ $$p_r(y_1 \succ y_2 \mid x) = \frac{e^{r(x,y_1)}}{e^{r(x,y_1)} + e^{r(x,y_2)}}.$
 
 ## Remarks
 
-The source's claims beyond the statement above. That the Bradley–Terry model "depends only on the difference of rewards between two completions" (Rafailov and coauthors, Section 4, p. 4) is stated by [Bradley–Terry preferences as a logistic function of the reward difference](../bradley-terry-eq-sigmoid.md). Gheshlaghi Azar and coauthors write: "Consider the simple example where we have two actions $y$ and $y'$ such that $p^*(y \succ y') = 1$, i.e., $y$ is always preferred to $y'$. Then the Bradley-Terry model would require that $(r(y) - r(y')) \to +\infty$ to satisfy (1)." (Section 4.2).
+The source's claims beyond the statement above. That the Bradley–Terry model sees two responses only through the difference of their rewards (Rafailov and coauthors, Section 4, p. 4) is stated by [Bradley–Terry preferences as a logistic function of the reward difference](../bradley-terry-eq-sigmoid.md). Gheshlaghi Azar and coauthors observe that when an action $y$ is always preferred to an action $y'$, that is $p^*(y \succ y') = 1$, the Bradley–Terry model can match this preference in (1) only in the limit $r(y) - r(y') \to +\infty$ (Section 4.2).
 
 ## Sources
 
