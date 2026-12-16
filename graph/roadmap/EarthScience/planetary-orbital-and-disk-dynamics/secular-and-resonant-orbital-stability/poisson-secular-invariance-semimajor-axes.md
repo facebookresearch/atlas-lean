@@ -26,6 +26,6 @@ Thus to second order in the masses the semi-major axes, and hence the mean motio
 
 ## Sources
 
-- S. D. Poisson, Mémoire sur les inégalités séculaires des moyens mouvements des planètes, Journal de l'École Polytechnique (1809).
-- J.-L. Lagrange, Sur l'altération des moyens mouvements des planètes, Nouveaux Mémoires de l'Académie Royale des Sciences de Berlin (1776).
-- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817).
+- S. D. Poisson, Mémoire sur les inégalités séculaires des moyens mouvements des planètes, *Journal de l'École Polytechnique* 8, cahier 15 (1809), pp. 1-56, credited for part 2, as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 4.5.1 (Analytic results), pp. 248-252 (not read; unverified).
+- J.-L. Lagrange, Sur l'altération des moyens mouvements des planètes, *Nouveaux Mémoires de l'Académie Royale des Sciences et Belles-Lettres de Berlin* (année 1776), credited for part 1, as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 4.5.1 (Analytic results), pp. 248-252 (not read; unverified).
+- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press (1999), Chapter 6 (The Disturbing Function), Section 6.8 (Lagrange's planetary equations), pp. 225-273, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817), for the equation for $da_j/dt$ (not read; unverified).

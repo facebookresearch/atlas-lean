@@ -44,6 +44,5 @@ None.
 
 ## Sources
 
-- G. Colombo, Cassini's second and third laws, The Astronomical Journal (1966), pp. 891, [DOI:10.1086/109983](https://doi.org/10.1086/109983).
-- S. J. Peale, Generalized Cassini's laws, The Astronomical Journal (1969), pp. 483, [DOI:10.1086/110825](https://doi.org/10.1086/110825).
-- S. Tremaine, *Dynamics of Planetary Systems*, Princeton University Press, 2023.
+- G. Colombo, Cassini's second and third laws, *The Astronomical Journal* 71 (1966), pp. 891-896, [DOI:10.1086/109983](https://doi.org/10.1086/109983), as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 7.4 (Colombo's top and Cassini states), pp. 379-388 (not read; unverified).
+- S. J. Peale, Generalized Cassini's laws, *The Astronomical Journal* 74 (1969), pp. 483-489, [DOI:10.1086/110825](https://doi.org/10.1086/110825), as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 7.4 (Colombo's top and Cassini states), pp. 379-388 (not read; unverified).

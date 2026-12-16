@@ -14,8 +14,6 @@ $$
 |I(t)-I(0)|\le C\varepsilon^b\qquad\text{for}\qquad|t|\le T_0\exp\left((\varepsilon_0/\varepsilon)^a\right).
 $$
 
-The planetary $N$-body Hamiltonian, written in Poincaré variables with $\varepsilon$ the ratio of planetary to stellar mass, has this near-integrable form except that its Keplerian part depends only on the $N$ semi-major-axis actions; extending the theorem to this properly degenerate case guarantees that the semi-major axes stay close to their initial values, and the eccentricities and inclinations remain small, over exponentially long times for planetary systems with small masses, eccentricities and inclinations.
-
 ## Depends on
 
 - [Lagrange–Laplace secular stability theorem for planetary systems](lagrange-laplace-secular-stability.md)
@@ -35,5 +33,4 @@ None.
 
 ## Sources
 
-- N. N. Nekhoroshev, An exponential estimate of the time of stability of nearly-integrable Hamiltonian systems, Russian Mathematical Surveys (1977).
-- S. Tremaine, *Dynamics of Planetary Systems*, Princeton University Press, 2023.
+- N. N. Nekhoroshev, An exponential estimate of the time of stability of nearly-integrable Hamiltonian systems, *Russian Mathematical Surveys* 32 (1977), no. 6, pp. 1-65, [DOI:10.1070/RM1977v032n06ABEH003859](https://doi.org/10.1070/RM1977v032n06ABEH003859), credited for the exponential stability estimate, as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 4.5.1 (Analytic results), pp. 248-252 (not read; unverified).

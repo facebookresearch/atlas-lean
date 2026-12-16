@@ -32,5 +32,4 @@ In particular a torque independent of $\dot\gamma$ ($b=0$) gives zero capture pr
 
 ## Sources
 
-- P. Goldreich and S. Peale, Spin-orbit coupling in the solar system, The Astronomical Journal (1966), pp. 425, [DOI:10.1086/109947](https://doi.org/10.1086/109947).
-- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817).
+- P. Goldreich and S. J. Peale, Spin-orbit coupling in the solar system, *The Astronomical Journal* 71 (1966), pp. 425-438, [DOI:10.1086/109947](https://doi.org/10.1086/109947), credited for the capture probability, as presented in C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press (1999), Chapter 5 (Spin-Orbit Coupling), Section 5.5 (Capture into resonance), pp. 189-224, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817) (not read; unverified).

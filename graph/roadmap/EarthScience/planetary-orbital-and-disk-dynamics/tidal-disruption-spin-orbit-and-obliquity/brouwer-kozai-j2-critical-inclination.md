@@ -37,6 +37,5 @@ At these inclinations the factor $1-5\cos^2i$ appears as a small divisor in the 
 
 ## Sources
 
-- D. Brouwer, Solution of the problem of artificial satellite theory without drag, The Astronomical Journal (1959), pp. 378, [DOI:10.1086/107958](https://doi.org/10.1086/107958).
-- Y. Kozai, The motion of a close earth satellite, The Astronomical Journal (1959), pp. 367, [DOI:10.1086/107957](https://doi.org/10.1086/107957).
-- C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press, 1999, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817).
+- D. Brouwer, Solution of the problem of artificial satellite theory without drag, *The Astronomical Journal* 64 (1959), pp. 378-397, [DOI:10.1086/107958](https://doi.org/10.1086/107958), credited for the secular rates and the critical inclination, as presented in C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press (1999), Chapter 6 (The Disturbing Function), Section 6.11 (The effect of planetary oblateness), pp. 225-273, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817) (not read; unverified).
+- Y. Kozai, The motion of a close earth satellite, *The Astronomical Journal* 64 (1959), pp. 367-377, [DOI:10.1086/107957](https://doi.org/10.1086/107957), credited for the first-order secular rates, as presented in C. D. Murray and S. F. Dermott, *Solar System Dynamics*, Cambridge University Press (1999), Chapter 6 (The Disturbing Function), Section 6.11 (The effect of planetary oblateness), pp. 225-273, [DOI:10.1017/cbo9781139174817](https://doi.org/10.1017/cbo9781139174817) (not read; unverified).

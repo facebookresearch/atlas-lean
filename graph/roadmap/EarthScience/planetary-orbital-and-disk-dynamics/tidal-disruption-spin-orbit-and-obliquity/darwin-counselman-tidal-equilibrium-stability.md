@@ -36,6 +36,6 @@ Tidal dissipation decreases $E$ at fixed $\mathbf{L}$, and the tidal equilibria 
 
 ## Sources
 
-- G. H. Darwin, On the precession of a viscous spheroid, and on the remote history of the Earth, Philosophical Transactions of the Royal Society of London (1879), pp. 447-538, [DOI:10.1098/rstl.1879.0073](https://doi.org/10.1098/rstl.1879.0073).
-- C. C. Counselman, Outcomes of tidal evolution, The Astrophysical Journal (1973).
-- P. Hut, Stability of tidal equilibrium, Astronomy and Astrophysics (1980).
+- G. H. Darwin, On the precession of a viscous spheroid, and on the remote history of the Earth, *Philosophical Transactions of the Royal Society of London* 170 (1879), pp. 447-538, [DOI:10.1098/rstl.1879.0073](https://doi.org/10.1098/rstl.1879.0073), as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 8.1 (The minimum-energy state), pp. 398-402 (not read; unverified).
+- C. C. Counselman III, Outcomes of tidal evolution, *The Astrophysical Journal* 180 (1973), pp. 307-314, [DOI:10.1086/151964](https://doi.org/10.1086/151964), credited for parts 1 and 2, as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 8.1 (The minimum-energy state), pp. 398-402 (not read; unverified).
+- P. Hut, Stability of tidal equilibrium, *Astronomy and Astrophysics* 92 (1980), pp. 167-170, credited for the stability criterion of part 3, as presented in S. Tremaine, *Dynamics of Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023), Section 8.1 (The minimum-energy state), pp. 398-402 (not read; unverified).
