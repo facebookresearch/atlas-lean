@@ -8,6 +8,7 @@ The formulas agree by continuity on the characteristics between adjacent regions
 
 ## Depends on
 
+- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Space-time point](../../scalar-conservation-laws-and-entropy-solutions/spacetime-point.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 
@@ -18,4 +19,4 @@ The formulas agree by continuity on the characteristics between adjacent regions
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=83), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.6.1, Example 2.6.6, two regions on p. 72 and the negative-time profile and third region on p. 73, following (2.6.25)–(2.6.27).
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=82), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.6.1, Example 2.6.6, two regions on p. 72 and the negative-time profile and third region on p. 73, following (2.6.25)–(2.6.27).
