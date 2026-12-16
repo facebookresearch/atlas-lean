@@ -11,6 +11,7 @@ module
 public import CSLibExt.Crypto.Framework.Asymptotic
 public import CSLibExt.Crypto.Protocols.Commitment.VectorCommitment
 public import Mathlib.Data.Nat.Log
+import CSLibExt.Privacy.HypothesisTesting
 
 /-!
 # Somewhere statistically binding hashes
@@ -103,11 +104,6 @@ collision-finding advantage (`MerkleVectorCommitment.positionBindingAdvantage_le
 namespace Cslib.Crypto.Protocols.Commitment.SomewhereStatisticallyBindingHash
 
 open Cslib.Crypto.Framework
-
-/-- The outer measure of a set under a `PMF` is finite: it is at most `1`. -/
-private theorem toOuterMeasure_ne_top {α : Type*} (p : PMF α) (s : Set α) :
-    p.toOuterMeasure s ≠ ⊤ :=
-  (p.toOuterMeasure_apply s) ▸ p.tsum_coe_indicator_ne_top s
 
 /-! ### Lengths and correctness of local openings -/
 
@@ -303,13 +299,13 @@ fixed.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
 Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
-pp. 121–145, read in Springer's published version, Definition 2.2, p. 126 (its statistical binding
-condition for openings); its Section 2 (p. 125) says that this definition follows that of Pavel
-Hubáček and Daniel Wichs, ITCS (2015).
+pp. 121–145, read in Springer's published version, Definition 2.2, pp. 126–127 (its statistical
+binding condition for openings); its Section 2 (p. 125) says that this definition follows that of
+Pavel Hubáček and Daniel Wichs, ITCS (2015).
 
 Source claims: Okamoto, Pietrzak, Waters and Wichs (LNCS 9452, read in Springer's published
 version, Definition 2.2, p. 127) call the case in which a key is binding at the hidden index with
-probability $1$ perfectly binding. -/
+probability $1$ perfectly binding with respect to opening. -/
 def SomewhereStatisticallyBinding {Γ : Type*} {K C P : ℕ → ℕ → Type*}
     (gen : (n N : ℕ) → Fin N → PMF (K n N))
     (H : (n N : ℕ) → K n N → VectorCommitmentScheme N Γ (C n N) (P n N)) : Prop :=
@@ -371,7 +367,8 @@ theorem SomewhereStatisticallyBindingDigest.of_somewhereStatisticallyBinding {Γ
     SomewhereStatisticallyBindingDigest gen fun n N k => (H n N k).commit := by
   intro N i hN
   refine (hb N i hN).mono fun n =>
-    ENNReal.toReal_mono (toOuterMeasure_ne_top _ _) (PMF.toOuterMeasure_mono _ ?_)
+    ENNReal.toReal_mono (CSLibExt.Privacy.HypothesisTesting.toOuterMeasure_ne_top _ _ _)
+      (PMF.toOuterMeasure_mono _ ?_)
   rintro k ⟨⟨x, x', hxx', hne⟩, hk⟩ hbind
   exact hne (hbind.eq_of_commit_eq (hc n (N n) (hN n) (i n) k hk) hxx')
 
@@ -463,7 +460,8 @@ theorem isSSBHash_bruteForceHash {Γ : Type*} {K : ℕ → ℕ → Type*} {ℓ :
     exact (bruteForceHash_verify_eq_true_iff _ _ _ _ _ _ _ _).mpr ⟨x, rfl, rfl⟩
   · intro N i hN
     refine (hd N i hN).mono fun n =>
-      ENNReal.toReal_mono (toOuterMeasure_ne_top _ _) (PMF.toOuterMeasure_mono _ ?_)
+      ENNReal.toReal_mono (CSLibExt.Privacy.HypothesisTesting.toOuterMeasure_ne_top _ _ _)
+        (PMF.toOuterMeasure_mono _ ?_)
     rintro k ⟨hk, -⟩
     rw [Set.mem_ofPred_eq] at hk ⊢
     by_contra hne
