@@ -8,7 +8,7 @@ for $x\in[0,24]$.
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Diekman and Bose write: "for each $x$, we start with an initial condition that lies on the intersection of $P$ and the LD-entrained solution", the ensuing trajectory "will lie close to the LD-entrained solution for a finite amount of time", and it crosses $P$ "in a neighborhood of the crossing point of the entrained solution" (Materials and Methods, "The Entrainment Map $\Pi(x)$").
+**The source's claims beyond the statement above.** Diekman and Bose start, for each $x$, at a point where $P$ meets the LD-entrained solution; the trajectory that follows stays, for a finite time, near the LD-entrained solution and crosses $P$ close to where the entrained solution crosses it (Materials and Methods, "The Entrainment Map $\Pi(x)$").
 
 ## Sources
 
