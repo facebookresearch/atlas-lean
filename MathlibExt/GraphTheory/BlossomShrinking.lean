@@ -259,7 +259,8 @@ cycle lists include endpoints; the cycle repeats its base at the end.
 
 Source: J. Edmonds, *Paths, Trees, and Flowers*,
 [§§4.8–4.10 and 4.14, pp. 456–458](https://resolve-he.cambridge.org/core/services/aop-cambridge-core/content/view/08B492B72322C4130AE800C0610E0E21/S0008414X00039419a.pdf/paths_trees_and_flowers.pdf#page=8), for expansion
-through a stored odd circuit. The adjacency-list routine specifies a choice of attachment. -/
+through a stored odd circuit. The adjacency-list routine specifies a choice of attachment and is
+derived here. -/
 def expandBlossomVertices {W : Type*} [DecidableEq V] (base : V) (outside : W → V)
     (cycle : List V) (row : W → List V) (inside : V → Bool) (path : List (Option W)) : List V :=
   match path with
@@ -827,7 +828,8 @@ blossom base.
 Source: J. Edmonds, *Paths, Trees, and Flowers*,
 [§§4.8–4.10 and 4.14, pp. 456–458](https://resolve-he.cambridge.org/core/services/aop-cambridge-core/content/view/08B492B72322C4130AE800C0610E0E21/S0008414X00039419a.pdf/paths_trees_and_flowers.pdf#page=8), for
 expanding through the stored circuit. The adjacency-list routine, the agreement of its output
-with the lifted path and the length bound are derived here. -/
+with the lifted path, the unchanged vertex sequence of a path avoiding the new vertex and the
+length bound are derived here. -/
 theorem blossomExpansion_correct [Fintype V] [DecidableEq V] (hm : M.IsMatching)
     {a b : V} (B : G.Walk a a) (hB : IsMatchingBlossom M B) (hb : IsBlossomBase M B b) :
     let D := B.toSubgraph.vertsᶜ
