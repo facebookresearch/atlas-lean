@@ -33,7 +33,7 @@ and `2` for `q = 5`. A simple group of order `60` is isomorphic to `A₅`
 ## References
 
 * P. J. Cameron, *Classical Groups*, Chapter 2, §2.5, Theorem 2.11(a), p. 22, and
-  Exercise 2.7(b), p. 24.
+  Exercise 2.7(b), p. 24 (not read; unverified).
 * P. J. Cameron, *Notes on finite group theory*, October 2013, §2.3.2, p. 59, cases `q = 4` and
   `q = 5`, https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf.
 -/
@@ -99,13 +99,16 @@ private lemma card_fin_two_eq_sixty_of_card_eq_five {F : Type*} [Field F] [Finit
   rw [card_fin_two_of_card_rootsOfUnity hroots, card_SL_field, hq]
   decide
 
-/-- **`PSL₂(𝔽₄)` and `PSL₂(𝔽₅)` are isomorphic to `A₅`.** For a field `F₄` with four elements and a
-field `F₅` with five elements, the projective special linear groups `PSL₂(F₄)` and `PSL₂(F₅)` (the
-quotients of `SL₂` by its center) are both isomorphic to the alternating group on five letters.
+/-- **$\mathrm{PSL}_2(\mathbb F_4)$ and $\mathrm{PSL}_2(\mathbb F_5)$ are isomorphic to $A_5$.**
+For a field $\mathbb F_4$ with four elements and a field $\mathbb F_5$ with five elements, the
+projective special linear groups $\mathrm{PSL}_2(\mathbb F_4)$ and $\mathrm{PSL}_2(\mathbb F_5)$
+(the quotients of $\mathrm{SL}_2$ by its center) are both isomorphic to the alternating group $A_5$
+on five letters.
 
 Source: P. J. Cameron, *Classical Groups*, Chapter 2, §2.5, Theorem 2.11(a), p. 22, and
-Exercise 2.7(b), p. 24; P. J. Cameron, *Notes on finite group theory*, October 2013, §2.3.2,
-p. 59, cases `q = 4` and `q = 5`, https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf. -/
+Exercise 2.7(b), p. 24 (not read; unverified); P. J. Cameron, *Notes on finite group theory*,
+October 2013, §2.3.2, p. 59, cases $q = 4$ and $q = 5$,
+https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf. -/
 theorem nonempty_fin_two_mulEquiv_alternatingGroup_five
     (F₄ F₅ : Type*) [Field F₄] [Finite F₄] [Field F₅] [Finite F₅]
     (h₄ : Nat.card F₄ = 4) (h₅ : Nat.card F₅ = 5) :
