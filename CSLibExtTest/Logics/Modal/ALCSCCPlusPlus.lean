@@ -22,7 +22,8 @@ true only at `true`. In it:
 * the nested `sat(|sat(|r| = 1)| = 1)` holds everywhere, since exactly one element has one
   successor.
 
-The concept name `A` is satisfiable, and `A ⊓ ¬A` is not.
+The concept name `A` is satisfiable, and `A ⊓ ¬A` is not. The general semantics also takes the
+infinite type `ℕ` of concept names, over which a concept name is satisfiable.
 -/
 
 open Cslib.Logic.Modal Cslib.Logic.Modal.ALC Cslib.Logic.Modal.ALCSCCPlusPlusWanted
@@ -86,6 +87,20 @@ example : (semantics Unit Unit false).extension model
 -- The concept name `A` is satisfiable.
 example : (semantics Unit Unit false).Satisfiable A :=
   ⟨model, true, by rw [extension_A]; rfl⟩
+
+-- One element at which every concept name holds, over the infinite type `ℕ` of concept names,
+-- which the finite-signature `semantics` cannot take.
+private def natModel : FiniteInterpretation ℕ Unit Empty where
+  base :=
+    { Domain := Unit
+      nonempty_domain := ⟨()⟩
+      modal := ⟨⟨fun _ _ _ => False⟩, fun _ _ => True⟩
+      individual := fun a => a.elim }
+  finite_domain := inferInstanceAs (Finite Unit)
+
+-- Over `ℕ` concept names, the general semantics makes the concept name `0` satisfiable.
+example : (semanticsOfSignature ℕ Unit false).Satisfiable (.alc (.atom 0)) :=
+  ⟨natModel, (), by rw [(semanticsOfSignature ℕ Unit false).alc_extension]; exact trivial⟩
 
 -- `A ⊓ ¬A` is not satisfiable.
 example : ¬ (semantics Unit Unit false).Satisfiable (.and A (.not A)) := by
