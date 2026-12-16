@@ -221,8 +221,7 @@ open scoped Classical in
 $n$ matrices over a field of order $q$ and $C^\perp$ its dual for the entrywise dot product.
 For $0\le k\le n$, the sum over $A\in C$ of the Gaussian coefficients
 $\binom{n-\operatorname{rank}A}{k}_q$, multiplied by $q^{mk}$, equals $|C|$ times the sum
-over $B\in C^\perp$ of $\binom{n-\operatorname{rank}B}{n-k}_q$. At $k=0$ both sides are
-$|C|$; at $k=n$ this gives $q^{mn}=|C|\,|C^\perp|$.
+over $B\in C^\perp$ of $\binom{n-\operatorname{rank}B}{n-k}_q$.
 
 Source: M. Gadouleau and Z. Yan, *MacWilliams Identity for Codes with the Rank Metric*,
 EURASIP Journal on Wireless Communications and Networking 2008, Article 754021,
