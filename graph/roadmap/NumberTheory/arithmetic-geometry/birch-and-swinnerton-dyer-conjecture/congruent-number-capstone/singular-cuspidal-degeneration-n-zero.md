@@ -11,4 +11,4 @@ is a group isomorphism, with inverse $\varphi^{-1}(0) = O$ and $\varphi^{-1}(t) 
 ## Sources
 
 - Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter III, §2: Proposition III.2.5(b), p. 56, and its proof, pp. 56–58 (over a perfect field $K$, for the points over an algebraic closure of $K$ of a Weierstrass curve with a cusp; the proof treats $Y^2 Z = X^3$, with the map $[X, Y, Z] \mapsto X/Y$); Remark III.2.6, p. 56, and Exercise 3.5(b), p. 105 (the points over $K$ itself).
-- J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/ectext6.pdf), BookSurge, 2006, Chapter II, §3, "Singular cubic curves" and "Cubic curves with a cusp", pp. 56–57 (over a perfect field of characteristic other than $2$).
+- J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/ectext6.pdf), BookSurge, 2006, Chapter II, §3, the passages on singular cubic curves and on cubic curves with a cusp, pp. 56–57 (over a perfect field of characteristic other than $2$).
