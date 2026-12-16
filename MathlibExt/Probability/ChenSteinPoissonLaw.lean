@@ -12,8 +12,7 @@ public import MathlibExt.Probability.ChenSteinPoissonApproximationDefs
 public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
 public import Mathlib.Probability.Distributions.Poisson.Basic
 
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Stirling
+import MathlibExt.Probability.PoissonSteinSolution
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Measure.TotalVariation.Basic
 import Mathlib.Topology.Instances.ENNReal.ENatENNReal
@@ -41,12 +40,12 @@ the bound for `tvDist`, where the source takes the supremum over functions `h` w
 ## Implementation notes
 
 The source refers to Barbour and Eagleson (1983) for the proof of Lemma 1; the argument here is
-different. The bound `|f| ≤ 1` comes from `P(Z ≤ k) P(Z > k) ≤ λ P(Z = k)`. When `√λ ≥ 1.4`
-(otherwise `1 ∧ 1.4 λ^{-1/2} = 1`), the bound `|f| ≤ 1.4 λ^{-1/2}` comes from
-`P(Z ≤ k) P(Z > k) ≤ 1.4 √λ P(Z = k)`: away from the mean through
-`λ P(Z = k) ≥ (λ - k) P(Z ≤ k)` and `λ P(Z = k) ≥ (k + 1 - λ) P(Z > k)`, and near it through
-Stirling's bound `k! ≤ e √k (k / e)^k`. The bound on `f(k + 1) - f(k)` follows from the signs of
-the coefficients of the masses of `A` below, at and above `k`.
+different. The solution `f` is `ProbabilityTheory.poissonSteinSolution λ 1_A`, and the bound
+`|f| ≤ 1 ∧ 1.4 λ^{-1/2}` is `ProbabilityTheory.abs_poissonSteinSolution_le`, which
+`MathlibExt.Probability.PoissonSteinSolution` proves for every function with values in `[0, 1]`.
+The bound on `f(k + 1) - f(k)` follows from the signs of the coefficients of the masses of `A`
+below, at and above `k`, with the tail inequalities `(λ - k) P(Z ≤ k) ≤ λ P(Z = k)` and
+`(k + 1 - λ) P(Z > k) ≤ λ P(Z = k)` of that module.
 
 ## References
 
@@ -71,235 +70,21 @@ end ENatSums
 
 section Analytic
 
-/-- The Poisson probability `P(Z = k) = e^{-λ} λ^k / k!`. -/
-private noncomputable def ppmf (l : ℝ) (k : ℕ) : ℝ :=
-  Real.exp (-l) * l ^ k / (k.factorial : ℝ)
-
-private theorem ppmf_pos {l : ℝ} (hl : 0 < l) (k : ℕ) : 0 < ppmf l k := by
-  unfold ppmf; positivity
-
-private theorem ppmf_succ (l : ℝ) (k : ℕ) :
-    ((k : ℝ) + 1) * ppmf l (k + 1) = l * ppmf l k := by
-  unfold ppmf
-  rw [Nat.factorial_succ, Nat.cast_mul, pow_succ]
-  field_simp
-  push_cast
-  ring
-
-private theorem hasSum_ppmf {l : ℝ} (hl : 0 ≤ l) : HasSum (ppmf l) 1 := by
-  have := hasSum_one_poissonMeasure l.toNNReal
-  rw [Real.coe_toNNReal l hl] at this
-  exact this
-
-/-- `λ F(k - 1) ≤ k F(k)`, i.e. `E(Z; Z ≤ k) ≤ k P(Z ≤ k)`. -/
-private theorem lam_mul_sum_range_le {l : ℝ} (hl : 0 < l) (k : ℕ) :
-    l * ∑ i ∈ Finset.range k, ppmf l i ≤ k * ∑ i ∈ Finset.range (k + 1), ppmf l i := by
-  have h1 : ∑ i ∈ Finset.range (k + 1), (i : ℝ) * ppmf l i =
-      l * ∑ i ∈ Finset.range k, ppmf l i := by
-    rw [Finset.sum_range_succ', Finset.mul_sum]
-    simp only [Nat.cast_add, Nat.cast_one, ppmf_succ, Nat.cast_zero, zero_mul, add_zero]
-  rw [← h1, Finset.mul_sum]
-  refine Finset.sum_le_sum fun i hi => ?_
-  have hik : (i : ℝ) ≤ k := by exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  exact mul_le_mul_of_nonneg_right hik (ppmf_pos hl i).le
-
-/-- `λ F(k - 1) ≤ k (F(k) - P(Z = 0))`. -/
-private theorem lam_mul_sum_range_le_sub {l : ℝ} (hl : 0 < l) (k : ℕ) :
-    l * ∑ i ∈ Finset.range k, ppmf l i ≤
-      k * (∑ i ∈ Finset.range (k + 1), ppmf l i - ppmf l 0) := by
+/-- `λ F(k - 1) ≤ k (F(k) - P(Z = 0))`, for `Z` Poisson of mean `λ` and `F(j) = P(Z ≤ j)`. -/
+private theorem lam_mul_sum_range_le_sub {l : ℝ} (hl : 0 ≤ l) (k : ℕ) :
+    l * ∑ i ∈ Finset.range k, poissonWeight l i ≤
+      k * (∑ i ∈ Finset.range (k + 1), poissonWeight l i - poissonWeight l 0) := by
   rw [Finset.sum_range_succ', add_sub_cancel_right, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_le_sum fun i hi => ?_
-  have h := ppmf_succ l i
+  have h := succ_mul_poissonWeight_succ l i
   have hik : (i : ℝ) + 1 ≤ k := by exact_mod_cast Finset.mem_range.mp hi
-  nlinarith [ppmf_pos hl (i + 1)]
-
-/-- `(k + 1) P(Z > k) ≤ λ P(Z ≥ k)`, i.e. `(k + 1) P(Z > k) ≤ E(Z; Z > k)`. -/
-private theorem succ_mul_tail_le {l : ℝ} (hl : 0 < l) (k : ℕ) :
-    ((k : ℝ) + 1) * ∑' i, ppmf l (i + (k + 1)) ≤
-      l * (ppmf l k + ∑' i, ppmf l (i + (k + 1))) := by
-  have hs := (hasSum_ppmf hl.le).summable
-  have hsk : Summable fun i => ppmf l (i + k) := (summable_nat_add_iff k).mpr hs
-  have hsk1 : Summable fun i => ppmf l (i + (k + 1)) := (summable_nat_add_iff (k + 1)).mpr hs
-  have h1 : ∑' i, ppmf l (i + k) = ppmf l k + ∑' i, ppmf l (i + (k + 1)) := by
-    rw [hsk.tsum_eq_zero_add]
-    simp only [zero_add]
-    congr 1
-    exact tsum_congr fun i => by rw [add_right_comm, add_assoc]
-  have h2 : ∀ i : ℕ, ((i : ℝ) + ((k : ℝ) + 1)) * ppmf l (i + (k + 1)) = l * ppmf l (i + k) := by
-    intro i
-    have := ppmf_succ l (i + k)
-    rw [Nat.add_assoc] at this
-    push_cast at this
-    linarith
-  calc ((k : ℝ) + 1) * ∑' i, ppmf l (i + (k + 1))
-      = ∑' i, ((k : ℝ) + 1) * ppmf l (i + (k + 1)) := (tsum_mul_left).symm
-    _ ≤ ∑' i : ℕ, ((i : ℝ) + ((k : ℝ) + 1)) * ppmf l (i + (k + 1)) := by
-        refine Summable.tsum_le_tsum (fun i => ?_) (hsk1.mul_left _) ?_
-        · exact mul_le_mul_of_nonneg_right (by linarith [(Nat.cast_nonneg i : (0 : ℝ) ≤ i)])
-            (ppmf_pos hl _).le
-        · simp_rw [h2]; exact hsk.mul_left l
-    _ = ∑' i : ℕ, l * ppmf l (i + k) := tsum_congr h2
-    _ = l * ∑' i, ppmf l (i + k) := tsum_mul_left
-    _ = _ := by rw [h1]
-
-/-- Stirling's bound `k! ≤ e √k (k / e)^k` for `k ≥ 1`. -/
-private theorem factorial_le_stirling {k : ℕ} (hk : 1 ≤ k) :
-    (k.factorial : ℝ) ≤ Real.exp 1 * √(k : ℝ) * ((k : ℝ) / Real.exp 1) ^ k := by
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  have h := Stirling.stirlingSeq'_antitone (Nat.zero_le j)
-  simp only [Function.comp_apply, Nat.succ_eq_add_one, zero_add, Stirling.stirlingSeq_one] at h
-  rw [Stirling.stirlingSeq, div_le_div_iff₀ (by positivity) (by positivity)] at h
-  have h2 : √(2 * ((j + 1 : ℕ) : ℝ)) = √2 * √((j + 1 : ℕ) : ℝ) := Real.sqrt_mul (by norm_num) _
-  rw [h2] at h
-  have h3 : (0 : ℝ) < √2 := by positivity
-  nlinarith
-
-/-- `e^{74/49} ≤ 5.6`. -/
-private theorem exp_center_le : Real.exp (1 + 25 / 49) ≤ 28 / 5 := by
-  rw [Real.exp_add]
-  have h1 := Real.exp_one_lt_d9
-  have h2 : Real.exp (25 / 49) ≤ 1 / (1 - 25 / 49) :=
-    Real.exp_bound_div_one_sub_of_interval (by norm_num) (by norm_num)
-  have h3 : 0 < Real.exp (25 / 49) := Real.exp_pos _
-  calc Real.exp 1 * Real.exp (25 / 49) ≤ 2.7182818286 * (1 / (1 - 25 / 49)) := by
-        gcongr
-    _ ≤ 28 / 5 := by norm_num
-
-/-- Stirling's bound near the mean: if `k ≥ 1` and `(k - λ)² + (k - λ) / 2 ≤ 25 λ / 49`, then
-`P(Z = k) ≥ 1 / (5.6 √λ)`. -/
-private theorem one_le_ppmf_center {l : ℝ} (hl : 0 < l) {k : ℕ} (hk : 1 ≤ k)
-    (hc : ((k : ℝ) - l) ^ 2 + ((k : ℝ) - l) / 2 ≤ 25 / 49 * l) :
-    1 ≤ 28 / 5 * √l * ppmf l k := by
-  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
-  set u : ℝ := k / l with hu
-  have hu0 : 0 < u := div_pos hk0 hl
-  have hku : (k : ℝ) = u * l := by rw [hu]; field_simp
-  have e1 : u ≤ Real.exp (u - 1) := by linarith [Real.add_one_le_exp (u - 1)]
-  have e2 : u ^ k ≤ Real.exp (k * (u - 1)) := by
-    rw [Real.exp_nat_mul]
-    exact pow_le_pow_left₀ hu0.le e1 k
-  have e3 : √u ≤ Real.exp ((u - 1) / 2) := by
-    rw [Real.exp_half]
-    exact Real.sqrt_le_sqrt e1
-  have hexp : 1 + (u - 1) / 2 + k * (u - 1) + (l - k) ≤ 1 + 25 / 49 := by
-    have h1 : (u - 1) / 2 + k * (u - 1) + (l - k) =
-        (((k : ℝ) - l) ^ 2 + ((k : ℝ) - l) / 2) / l := by
-      rw [hu]; field_simp; ring
-    have h2 : (((k : ℝ) - l) ^ 2 + ((k : ℝ) - l) / 2) / l ≤ 25 / 49 := by
-      rw [div_le_iff₀ hl]; linarith
-    linarith
-  have key : Real.exp 1 * √u * u ^ k * Real.exp (l - k) ≤ 28 / 5 := by
-    calc Real.exp 1 * √u * u ^ k * Real.exp (l - k)
-        ≤ Real.exp 1 * Real.exp ((u - 1) / 2) * Real.exp (k * (u - 1)) * Real.exp (l - k) := by
-          gcongr
-      _ = Real.exp (1 + (u - 1) / 2 + k * (u - 1) + (l - k)) := by
-          simp only [Real.exp_add]
-      _ ≤ Real.exp (1 + 25 / 49) := Real.exp_le_exp.mpr hexp
-      _ ≤ 28 / 5 := exp_center_le
-  have hst := factorial_le_stirling hk
-  have hfac : (0 : ℝ) < k.factorial := by exact_mod_cast Nat.factorial_pos k
-  have hsplit : Real.exp 1 * √(k : ℝ) * ((k : ℝ) / Real.exp 1) ^ k =
-      (Real.exp 1 * √u * u ^ k * Real.exp (l - k)) * (√l * Real.exp (-l) * l ^ k) := by
-    have hek : Real.exp 1 ^ k = Real.exp k := by rw [← Real.exp_nat_mul, mul_one]
-    have hlk : Real.exp (l - k) * Real.exp (-l) = (Real.exp k)⁻¹ := by
-      rw [← Real.exp_add, ← Real.exp_neg]; congr 1; ring
-    have hsk : √(k : ℝ) = √u * √l := by rw [hku, Real.sqrt_mul hu0.le]
-    have hpk : (k : ℝ) ^ k = u ^ k * l ^ k := by rw [hku, mul_pow]
-    rw [div_pow, hek, hsk, hpk]
-    calc Real.exp 1 * (√u * √l) * (u ^ k * l ^ k / Real.exp k)
-        = Real.exp 1 * √u * u ^ k * √l * l ^ k * (Real.exp k)⁻¹ := by ring
-      _ = _ := by rw [← hlk]; ring
-  have hpos : 0 ≤ √l * Real.exp (-l) * l ^ k := by positivity
-  have hfin : (k.factorial : ℝ) ≤ 28 / 5 * (√l * Real.exp (-l) * l ^ k) := by
-    calc (k.factorial : ℝ) ≤ _ := hst
-      _ = _ := hsplit
-      _ ≤ 28 / 5 * (√l * Real.exp (-l) * l ^ k) := mul_le_mul_of_nonneg_right key hpos
-  unfold ppmf
-  rw [show 28 / 5 * √l * (Real.exp (-l) * l ^ k / (k.factorial : ℝ)) =
-    (28 / 5 * (√l * Real.exp (-l) * l ^ k)) / k.factorial by ring]
-  rw [le_div_iff₀ hfac, one_mul]
-  exact hfin
-
-/-- For `λ > 0`, `F(k) G(k) ≤ λ P(Z = k)` and, if `√λ ≥ 1.4`, `F(k) G(k) ≤ 1.4 √λ P(Z = k)`, where
-`F(k) = P(Z ≤ k)` and `G(k) = P(Z > k)`. -/
-private theorem cdf_mul_tail_le {l : ℝ} (hl : 0 < l) (k : ℕ) :
-    (∑ i ∈ Finset.range (k + 1), ppmf l i) * ∑' i, ppmf l (i + (k + 1)) ≤ l * ppmf l k ∧
-      (7 / 5 ≤ √l → (∑ i ∈ Finset.range (k + 1), ppmf l i) * ∑' i, ppmf l (i + (k + 1)) ≤
-        7 / 5 * √l * ppmf l k) := by
-  set F := ∑ i ∈ Finset.range (k + 1), ppmf l i with hF
-  set G := ∑' i, ppmf l (i + (k + 1)) with hG
-  set π := ppmf l k
-  have hs := (hasSum_ppmf hl.le).summable
-  have hFG : F + G = 1 := by
-    rw [hF, hG, hs.sum_add_tsum_nat_add (k + 1), (hasSum_ppmf hl.le).tsum_eq]
-  have hF0 : 0 ≤ F := Finset.sum_nonneg fun i _ => (ppmf_pos hl i).le
-  have hG0 : 0 ≤ G := tsum_nonneg fun i => (ppmf_pos hl _).le
-  have hπ0 : 0 < π := ppmf_pos hl k
-  have hE1 : (l - k) * F ≤ l * π := by
-    have h := lam_mul_sum_range_le hl k
-    rw [Finset.sum_range_succ] at h
-    rw [hF, Finset.sum_range_succ]
-    linarith
-  have hE2 : ((k : ℝ) + 1 - l) * G ≤ l * π := by
-    have h := succ_mul_tail_le hl k
-    linarith
-  refine ⟨?_, fun hs7 => ?_⟩
-  · calc F * G = G * ((l - k) * F) + F * (((k : ℝ) + 1 - l) * G) := by ring
-      _ ≤ G * (l * π) + F * (l * π) :=
-        add_le_add (mul_le_mul_of_nonneg_left hE1 hG0) (mul_le_mul_of_nonneg_left hE2 hF0)
-      _ = (F + G) * (l * π) := by ring
-      _ = l * π := by rw [hFG, one_mul]
-  · set s := √l
-    have hls : l = s ^ 2 := (Real.sq_sqrt hl.le).symm
-    have hs0 : 0 < s := by positivity
-    by_cases hA : 5 / 7 * s ≤ l - k
-    · have h1 : 5 / 7 * s * F ≤ s ^ 2 * π := by
-        rw [← hls]; exact (mul_le_mul_of_nonneg_right hA hF0).trans hE1
-      have h2 : F ≤ 7 / 5 * s * π := by nlinarith
-      nlinarith
-    by_cases hB : 5 / 7 * s ≤ (k : ℝ) + 1 - l
-    · have h1 : 5 / 7 * s * G ≤ s ^ 2 * π := by
-        rw [← hls]; exact (mul_le_mul_of_nonneg_right hB hG0).trans hE2
-      have h2 : G ≤ 7 / 5 * s * π := by nlinarith
-      nlinarith
-    push Not at hA hB
-    have hk : 1 ≤ k := by
-      by_contra hk
-      have hk0 : k = 0 := by omega
-      rw [hk0, Nat.cast_zero, sub_zero, hls] at hA
-      nlinarith
-    have hc : ((k : ℝ) - l) ^ 2 + ((k : ℝ) - l) / 2 ≤ 25 / 49 * l := by
-      have hw : 25 / 49 * l = (5 / 7 * s) ^ 2 := by rw [hls]; ring
-      rw [hw]
-      nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 5 / 7 * s - ((k : ℝ) - l) - 1)
-        (by linarith : (0 : ℝ) ≤ 5 / 7 * s + ((k : ℝ) - l))]
-    have hcen := one_le_ppmf_center hl hk hc
-    nlinarith [sq_nonneg (F - G)]
-
-/-- The solution of the Stein equation `λ f(k + 1) - k f(k) = 1_A(k) - c` with `f(0) = 0`. -/
-private noncomputable def steinF (l : ℝ) (A : Set ℕ) (c : ℝ) : ℕ → ℝ
-  | 0 => 0
-  | k + 1 => (∑ i ∈ Finset.range (k + 1), (A.indicator 1 i - c) * ppmf l i) / (l * ppmf l k)
-
-/-- The **Stein equation** `λ f(k + 1) - k f(k) = 1_A(k) - c`. -/
-private theorem steinF_eq {l : ℝ} (hl : 0 < l) (A : Set ℕ) (c : ℝ) (k : ℕ) :
-    l * steinF l A c (k + 1) - k * steinF l A c k = A.indicator 1 k - c := by
-  have hp := ppmf_pos hl
-  cases k with
-  | zero =>
-    simp only [steinF, zero_add, Finset.sum_range_one, Nat.cast_zero, zero_mul, sub_zero]
-    field_simp [(hp 0).ne']
-  | succ j =>
-    simp only [steinF]
-    rw [Finset.sum_range_succ, ← ppmf_succ l j]
-    push_cast
-    field_simp [(hp j).ne', (hp (j + 1)).ne']
-    ring
+  nlinarith [poissonWeight_nonneg hl (i + 1)]
 
 /-- `∑_{i < n} (1_A(i) - c) P(Z = i) = P(Z ∈ A, Z < n) - c P(Z < n)`. -/
 private theorem sum_indicator_sub (l : ℝ) (A : Set ℕ) (c : ℝ) (n : ℕ) :
-    ∑ i ∈ Finset.range n, (A.indicator 1 i - c) * ppmf l i =
-      ∑ i ∈ Finset.range n, A.indicator 1 i * ppmf l i - c * ∑ i ∈ Finset.range n, ppmf l i := by
+    ∑ i ∈ Finset.range n, (A.indicator 1 i - c) * poissonWeight l i =
+      ∑ i ∈ Finset.range n, A.indicator 1 i * poissonWeight l i -
+        c * ∑ i ∈ Finset.range n, poissonWeight l i := by
   rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i _ => by ring
 
@@ -309,76 +94,55 @@ private theorem indicator_bounds (A : Set ℕ) (i : ℕ) :
   by_cases h : i ∈ A <;> simp [h]
 
 /-- The tail `c - P(Z ∈ A, Z < n)` lies in `[0, P(Z ≥ n)]` when `c = P(Z ∈ A)`. -/
-private theorem tail_bounds {l : ℝ} (hl : 0 < l) (A : Set ℕ) {c : ℝ}
-    (hc : HasSum (fun i => A.indicator 1 i * ppmf l i) c) (n : ℕ) :
-    0 ≤ c - ∑ i ∈ Finset.range n, A.indicator 1 i * ppmf l i ∧
-      c - ∑ i ∈ Finset.range n, A.indicator 1 i * ppmf l i ≤ ∑' i, ppmf l (i + n) := by
-  have hs := (hasSum_ppmf hl.le).summable
+private theorem tail_bounds {l : ℝ} (hl : 0 ≤ l) (A : Set ℕ) {c : ℝ}
+    (hc : HasSum (fun i => A.indicator 1 i * poissonWeight l i) c) (n : ℕ) :
+    0 ≤ c - ∑ i ∈ Finset.range n, A.indicator 1 i * poissonWeight l i ∧
+      c - ∑ i ∈ Finset.range n, A.indicator 1 i * poissonWeight l i ≤
+        ∑' i, poissonWeight l (i + n) := by
+  have hs := (hasSum_poissonWeight l).summable
   have h := hc.summable.sum_add_tsum_nat_add n
   rw [hc.tsum_eq] at h
-  have ht : c - ∑ i ∈ Finset.range n, A.indicator 1 i * ppmf l i =
-      ∑' i, A.indicator 1 (i + n) * ppmf l (i + n) := by linarith
+  have ht : c - ∑ i ∈ Finset.range n, A.indicator 1 i * poissonWeight l i =
+      ∑' i, A.indicator 1 (i + n) * poissonWeight l (i + n) := by linarith
   rw [ht]
-  have hsn : Summable fun i => ppmf l (i + n) := (summable_nat_add_iff n).mpr hs
-  have hsa : Summable fun i => A.indicator 1 (i + n) * ppmf l (i + n) :=
+  have hsn : Summable fun i => poissonWeight l (i + n) := (summable_nat_add_iff n).mpr hs
+  have hsa : Summable fun i => A.indicator 1 (i + n) * poissonWeight l (i + n) :=
     (summable_nat_add_iff n).mpr hc.summable
-  refine ⟨tsum_nonneg fun i => mul_nonneg (indicator_bounds A _).1 (ppmf_pos hl _).le, ?_⟩
+  refine ⟨tsum_nonneg fun i =>
+    mul_nonneg (indicator_bounds A _).1 (poissonWeight_nonneg hl _), ?_⟩
   refine Summable.tsum_le_tsum (fun i => ?_) hsa hsn
-  exact mul_le_of_le_one_left (ppmf_pos hl _).le (indicator_bounds A _).2
+  exact mul_le_of_le_one_left (poissonWeight_nonneg hl _) (indicator_bounds A _).2
 
 /-- `0 ≤ P(Z ∈ A, Z < n) ≤ P(Z < n)`. -/
-private theorem sum_indicator_bounds {l : ℝ} (hl : 0 < l) (A : Set ℕ) (n : ℕ) :
-    0 ≤ ∑ i ∈ Finset.range n, A.indicator 1 i * ppmf l i ∧
-      ∑ i ∈ Finset.range n, A.indicator 1 i * ppmf l i ≤ ∑ i ∈ Finset.range n, ppmf l i :=
-  ⟨Finset.sum_nonneg fun i _ => mul_nonneg (indicator_bounds A i).1 (ppmf_pos hl i).le,
-    Finset.sum_le_sum fun i _ => mul_le_of_le_one_left (ppmf_pos hl i).le (indicator_bounds A i).2⟩
+private theorem sum_indicator_bounds {l : ℝ} (hl : 0 ≤ l) (A : Set ℕ) (n : ℕ) :
+    0 ≤ ∑ i ∈ Finset.range n, A.indicator 1 i * poissonWeight l i ∧
+      ∑ i ∈ Finset.range n, A.indicator 1 i * poissonWeight l i ≤
+        ∑ i ∈ Finset.range n, poissonWeight l i :=
+  ⟨Finset.sum_nonneg fun i _ => mul_nonneg (indicator_bounds A i).1 (poissonWeight_nonneg hl i),
+    Finset.sum_le_sum fun i _ =>
+      mul_le_of_le_one_left (poissonWeight_nonneg hl i) (indicator_bounds A i).2⟩
 
-/-- **Bound on the Stein solution** (Arratia, Goldstein and Gordon 1989, Lemma 1, for
-`h = 1_A`): for `λ > 0` and `c = P(Z ∈ A)`, `|f(k + 1)| ≤ 1 ∧ 1.4 λ^{-1/2}`. -/
-private theorem abs_steinF_succ_le {l : ℝ} (hl : 0 < l) (A : Set ℕ) {c : ℝ}
-    (hc : HasSum (fun i => A.indicator 1 i * ppmf l i) c) (k : ℕ) :
-    |steinF l A c (k + 1)| ≤ min 1 (1.4 / √l) := by
-  simp only [steinF]
-  rw [sum_indicator_sub]
-  set a := ∑ i ∈ Finset.range (k + 1), A.indicator 1 i * ppmf l i
-  set F := ∑ i ∈ Finset.range (k + 1), ppmf l i
-  set G := ∑' i, ppmf l (i + (k + 1))
-  have hs := (hasSum_ppmf hl.le).summable
-  have hFG : F + G = 1 := by
-    simp only [F, G]; rw [hs.sum_add_tsum_nat_add (k + 1), (hasSum_ppmf hl.le).tsum_eq]
-  obtain ⟨hr0, hrG⟩ := tail_bounds hl A hc (k + 1)
-  obtain ⟨ha0, haF⟩ := sum_indicator_bounds hl A (k + 1)
-  have hπ := ppmf_pos hl k
-  have hnum : |a - c * F| ≤ F * G := by
-    rw [abs_le]
-    constructor <;> nlinarith [mul_nonneg ha0 (show 0 ≤ G by linarith),
-      mul_nonneg hr0 (show 0 ≤ F by linarith), mul_le_mul_of_nonneg_right haF
-        (show 0 ≤ G by linarith), mul_le_mul_of_nonneg_right hrG (show 0 ≤ F by linarith)]
-  obtain ⟨h1, h2⟩ := cdf_mul_tail_le hl k
-  have hd : 0 < l * ppmf l k := by positivity
-  rw [abs_div, abs_of_pos hd]
-  refine le_min ?_ ?_
-  · rw [div_le_one hd]; exact hnum.trans h1
-  · have hsl : 0 < √l := Real.sqrt_pos.mpr hl
-    by_cases hs7 : 7 / 5 ≤ √l
-    · rw [div_le_div_iff₀ hd hsl]
-      have hls : l = √l * √l := (Real.mul_self_sqrt hl.le).symm
-      calc |a - c * F| * √l ≤ 7 / 5 * √l * ppmf l k * √l :=
-            mul_le_mul_of_nonneg_right (hnum.trans (h2 hs7)) hsl.le
-        _ = 7 / 5 * (√l * √l) * ppmf l k := by ring
-        _ = 1.4 * (l * ppmf l k) := by rw [← hls]; norm_num; ring
-    · push Not at hs7
-      have : 1 ≤ 1.4 / √l := by rw [le_div_iff₀ hsl]; norm_num; linarith
-      exact (div_le_one hd |>.mpr (hnum.trans h1)).trans this
+/-- `HasSum (fun i => 1_A(i) P(Z = i)) c` for the mean `c` of `1_A` that
+`ProbabilityTheory.poissonSteinSolution` uses. -/
+private theorem hasSum_indicator_mul_poissonWeight {l : ℝ} (hl : 0 ≤ l) (A : Set ℕ) :
+    HasSum (fun i => A.indicator 1 i * poissonWeight l i)
+      (∑' n, poissonWeight l n * A.indicator 1 n) := by
+  have hs : Summable fun i => A.indicator (1 : ℕ → ℝ) i * poissonWeight l i :=
+    (hasSum_poissonWeight l).summable.of_nonneg_of_le
+      (fun i => mul_nonneg (indicator_bounds A i).1 (poissonWeight_nonneg hl i))
+      fun i => mul_le_of_le_one_left (poissonWeight_nonneg hl i) (indicator_bounds A i).2
+  rw [tsum_congr fun n => mul_comm (poissonWeight l n) (A.indicator 1 n)]
+  exact hs.hasSum
 
 /-- Real-arithmetic core of the bound on `Δ f`. -/
 private theorem abs_delta_aux {l K π π' p0 F' G x e r : ℝ} (hl : 0 < l) (hK : 0 < K)
     (hπ : 0 < π) (hlK : l * π' = K * π) (hx0 : 0 ≤ x) (hxF : x ≤ F') (he0 : 0 ≤ e)
-    (he1 : e ≤ 1) (hr0 : 0 ≤ r) (hrG : r ≤ G) (hF'0 : 0 ≤ F') (hsum : F' + π + G = 1)
+    (he1 : e ≤ 1) (hr0 : 0 ≤ r) (hrG : r ≤ G) (hsum : F' + π + G = 1)
     (hE1 : l * F' ≤ K * (F' + π)) (hE2 : (K + 1) * G ≤ l * (π + G))
     (hP5 : l * F' ≤ K * (F' + π - p0)) :
     |((x + e * π) - (x + e * π + r) * (F' + π)) / (l * π) -
         (x - (x + e * π + r) * F') / (l * π')| ≤ (1 - p0) / l := by
+  have hF'0 : 0 ≤ F' := hx0.trans hxF
   rw [hlK]
   set D := K * ((x + e * π) - (x + e * π + r) * (F' + π)) - l * (x - (x + e * π + r) * F')
   have hDeq : ((x + e * π) - (x + e * π + r) * (F' + π)) / (l * π) -
@@ -411,40 +175,49 @@ private theorem abs_delta_aux {l K π π' p0 F' G x e r : ℝ} (hl : 0 < l) (hK 
     _ = (1 - p0) * (l * K * π) := by ring
 
 /-- **Bound on the increments of the Stein solution** (Arratia, Goldstein and Gordon 1989,
-Lemma 1, for `h = 1_A`): for `λ > 0` and `c = P(Z ∈ A)`,
+Lemma 1, for `h = 1_A`): for `λ > 0`, the solution `f = poissonSteinSolution λ 1_A` satisfies
 `|f(k + 2) - f(k + 1)| ≤ (1 - e^{-λ}) / λ`. -/
-private theorem abs_steinF_sub_le {l : ℝ} (hl : 0 < l) (A : Set ℕ) {c : ℝ}
-    (hc : HasSum (fun i => A.indicator 1 i * ppmf l i) c) (k : ℕ) :
-    |steinF l A c (k + 2) - steinF l A c (k + 1)| ≤ (1 - Real.exp (-l)) / l := by
-  simp only [steinF]
+private theorem abs_poissonSteinSolution_indicator_sub_le {l : ℝ} (hl : 0 < l) (A : Set ℕ)
+    (k : ℕ) :
+    |poissonSteinSolution l (A.indicator 1) (k + 2) -
+        poissonSteinSolution l (A.indicator 1) (k + 1)| ≤ (1 - Real.exp (-l)) / l := by
+  have hc := hasSum_indicator_mul_poissonWeight hl.le A
+  simp only [poissonSteinSolution]
+  set c := ∑' n, poissonWeight l n * A.indicator 1 n
   rw [sum_indicator_sub, sum_indicator_sub, Finset.sum_range_succ _ (k + 1),
-    Finset.sum_range_succ (fun i => ppmf l i) (k + 1)]
-  set x := ∑ i ∈ Finset.range (k + 1), A.indicator 1 i * ppmf l i
-  set F' := ∑ i ∈ Finset.range (k + 1), ppmf l i
-  set G := ∑' i, ppmf l (i + (k + 2))
+    Finset.sum_range_succ (fun i => poissonWeight l i) (k + 1)]
+  set x := ∑ i ∈ Finset.range (k + 1), A.indicator 1 i * poissonWeight l i
+  set F' := ∑ i ∈ Finset.range (k + 1), poissonWeight l i
+  set G := ∑' i, poissonWeight l (i + (k + 2))
   set e := A.indicator (1 : ℕ → ℝ) (k + 1)
-  set r := c - (x + e * ppmf l (k + 1)) with hr
-  have hs := (hasSum_ppmf hl.le).summable
-  have hc' : c = x + e * ppmf l (k + 1) + r := by rw [hr]; ring
-  have hsum : F' + ppmf l (k + 1) + G = 1 := by
+  set r := c - (x + e * poissonWeight l (k + 1)) with hr
+  have hs := (hasSum_poissonWeight l).summable
+  have hc' : c = x + e * poissonWeight l (k + 1) + r := by rw [hr]; ring
+  have hsum : F' + poissonWeight l (k + 1) + G = 1 := by
     have h := hs.sum_add_tsum_nat_add (k + 2)
-    rw [(hasSum_ppmf hl.le).tsum_eq, Finset.sum_range_succ] at h
+    rw [(hasSum_poissonWeight l).tsum_eq, Finset.sum_range_succ] at h
     exact h
-  obtain ⟨hr0, hrG⟩ := tail_bounds hl A hc (k + 2)
+  obtain ⟨hr0, hrG⟩ := tail_bounds hl.le A hc (k + 2)
   rw [Finset.sum_range_succ] at hr0 hrG
-  obtain ⟨hx0, hxF⟩ := sum_indicator_bounds hl A (k + 1)
+  obtain ⟨hx0, hxF⟩ := sum_indicator_bounds hl.le A (k + 1)
   obtain ⟨he0, he1⟩ := indicator_bounds A (k + 1)
-  have hE1 := lam_mul_sum_range_le hl (k + 1)
-  rw [Finset.sum_range_succ (fun i => ppmf l i) (k + 1)] at hE1
-  have hE2 := succ_mul_tail_le hl (k + 1)
-  have hP5 := lam_mul_sum_range_le_sub hl (k + 1)
-  rw [Finset.sum_range_succ (fun i => ppmf l i) (k + 1)] at hP5
-  have hlK := ppmf_succ l k
-  have hpk : ppmf l 0 = Real.exp (-l) := by simp [ppmf]
+  have hE1 : l * F' ≤ (k + 1 : ℕ) * (F' + poissonWeight l (k + 1)) := by
+    have h := sub_mul_sum_range_poissonWeight_le hl.le (k + 1)
+    rw [Finset.sum_range_succ (fun i => poissonWeight l i) (k + 1)] at h
+    push_cast at h ⊢
+    linarith
+  have hE2 : ((k + 1 : ℕ) + 1) * G ≤ l * (poissonWeight l (k + 1) + G) := by
+    have h := sub_mul_tsum_poissonWeight_le hl.le (k + 1)
+    push_cast at h ⊢
+    linarith
+  have hP5 := lam_mul_sum_range_le_sub hl.le (k + 1)
+  rw [Finset.sum_range_succ (fun i => poissonWeight l i) (k + 1)] at hP5
+  have hlK := succ_mul_poissonWeight_succ l k
+  have hpk : poissonWeight l 0 = Real.exp (-l) := by simp [poissonWeight]
   rw [← hpk, hc']
   push_cast at hE1 hE2 hP5 hlK ⊢
-  exact abs_delta_aux hl (by positivity) (ppmf_pos hl _) hlK.symm hx0 hxF he0 he1 hr0 hrG
-    (Finset.sum_nonneg fun i _ => (ppmf_pos hl i).le) hsum hE1 hE2 hP5
+  exact abs_delta_aux hl (by positivity) (poissonWeight_pos hl _) hlK.symm hx0 hxF he0 he1 hr0
+    hrG hsum hE1 hE2 hP5
 
 end Analytic
 
@@ -508,14 +281,15 @@ private theorem lawWToNat_real {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
       (measurable_of_countable _).aestronglyMeasurable]
 
 private theorem hasSum_poissonMeasure_real {l : ℝ} (hl : 0 ≤ l) (A : Set ℕ) :
-    HasSum (fun i => A.indicator 1 i * ppmf l i) ((poissonMeasure l.toNNReal).real A) := by
+    HasSum (fun i => A.indicator 1 i * poissonWeight l i)
+      ((poissonMeasure l.toNNReal).real A) := by
   have hi : Integrable (A.indicator (1 : ℕ → ℝ)) (poissonMeasure l.toNNReal) :=
     (integrable_const (1 : ℝ)).indicator MeasurableSet.of_discrete
   have h := hasSum_integral_poissonMeasure hi
   rw [integral_indicator_one MeasurableSet.of_discrete, Real.coe_toNNReal l hl] at h
   convert h using 1
   ext i
-  simp only [ppmf, smul_eq_mul]
+  simp only [poissonWeight, smul_eq_mul]
   ring
 
 end Setting
@@ -731,25 +505,25 @@ private theorem ofReal_abs_lawWToNat_sub_le {P : Measure Ω} [IsProbabilityMeasu
         b₃' P X B * ENNReal.ofReal (min 1 (1.4 / Real.sqrt (lam P X))) := by
   have : Countable I := hX.countable
   have hl : 0 < lam P X := lam_pos hX
-  have hc := hasSum_poissonMeasure_real hl.le A
+  have hcu : ∑' n, poissonWeight (lam P X) n * A.indicator 1 n =
+      (poissonMeasure (lam P X).toNNReal).real A :=
+    (hasSum_indicator_mul_poissonWeight hl.le A).unique (hasSum_poissonMeasure_real hl.le A)
   set c := (poissonMeasure (lam P X).toNNReal).real A
-  set f := steinF (lam P X) A c
+  set f := poissonSteinSolution (lam P X) (A.indicator 1)
   set c₁ := (1 - Real.exp (-lam P X)) / lam P X
   set c₂ := min 1 (1.4 / Real.sqrt (lam P X))
   have hc₁ : 0 ≤ c₁ :=
     div_nonneg (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr hl.le))) hl.le
-  have hf₂ : ∀ k, |f (k + 1)| ≤ c₂ := abs_steinF_succ_le hl A hc
-  have hf : ∀ k, |f k| ≤ 1 := by
-    intro k
-    cases k with
-    | zero => simp [f, steinF]
-    | succ k => exact (hf₂ k).trans (min_le_left _ _)
+  have hf₀ : ∀ k, |f k| ≤ c₂ :=
+    abs_poissonSteinSolution_le hl fun n => ⟨(indicator_bounds A n).1, (indicator_bounds A n).2⟩
+  have hf₂ : ∀ k, |f (k + 1)| ≤ c₂ := fun k => hf₀ (k + 1)
+  have hf : ∀ k, |f k| ≤ 1 := fun k => (hf₀ k).trans (min_le_left _ _)
   have hlip : ∀ n j : ℕ, |f (n + 1 + j) - f (n + 1)| ≤ c₁ * j := by
     intro n j
     induction j with
     | zero => simp
     | succ j ih =>
-      have h := abs_steinF_sub_le hl A hc (n + j)
+      have h := abs_poissonSteinSolution_indicator_sub_le hl A (n + j)
       rw [show n + j + 2 = n + 1 + (j + 1) by omega, show n + j + 1 = n + 1 + j by omega] at h
       calc |f (n + 1 + (j + 1)) - f (n + 1)|
           ≤ |f (n + 1 + (j + 1)) - f (n + 1 + j)| + |f (n + 1 + j) - f (n + 1)| :=
@@ -784,7 +558,7 @@ private theorem ofReal_abs_lawWToNat_sub_le {P : Measure Ω} [IsProbabilityMeasu
           rw [lawWToNat_real hX A, integral_sub iA (integrable_const c), integral_const,
             probReal_univ, one_smul]
       _ = ∫ ω, (lam P X * f (N ω + 1) - (N ω : ℝ) * f (N ω)) ∂P := by
-          congr 1; ext ω; exact (steinF_eq hl A c (N ω)).symm
+          congr 1; ext ω; rw [← hcu]; exact (poissonSteinSolution_eq hl _ (N ω)).symm
       _ = lam P X * ∫ ω, f (N ω + 1) ∂P - ∫ ω, (N ω : ℝ) * f (N ω) ∂P := by
           rw [integral_sub (iN1.const_mul _) iNf, integral_const_mul]
   have h2 : ∫ ω, (N ω : ℝ) * f (N ω) ∂P = ∑' a, ∫ ω, (X a ω : ℝ) * f (N ω) ∂P := by

@@ -1,0 +1,138 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import MathlibExt.Probability.PoissonSteinSolution
+
+namespace MathlibExtTest.Probability.PoissonSteinSolution
+
+open Real ProbabilityTheory
+open scoped Nat
+
+/-! ### Poisson weights -/
+
+/-- The weight of `0` is `e^{-r}`. -/
+example (r : ℝ) : poissonWeight r 0 = exp (-r) := by
+  simp [poissonWeight]
+
+/-- With mean `0` all the mass sits at `0`. -/
+example : poissonWeight 0 0 = 1 := by
+  simp [poissonWeight]
+
+example (n : ℕ) : poissonWeight 0 (n + 1) = 0 := by
+  simp [poissonWeight]
+
+/-- With mean `2` the weight of `2` is `2 e^{-2}`. -/
+example : poissonWeight 2 2 = 2 * exp (-2) := by
+  rw [poissonWeight, Nat.factorial_two]
+  ring
+
+/-- The weights are the masses of Mathlib's Poisson law: the Poisson law of mean `1` gives `{0}`
+the mass `e^{-1}`. -/
+example : (poissonMeasure 1).real {0} = exp (-1) := by
+  rw [← poissonWeight_eq_measureReal]
+  simp [poissonWeight]
+
+/-- Nonnegativity holds at mean `0`, where the weight of `3` vanishes. -/
+example : 0 ≤ poissonWeight 0 3 :=
+  poissonWeight_nonneg le_rfl 3
+
+example : 0 < poissonWeight 2 5 :=
+  poissonWeight_pos two_pos 5
+
+/-- The recursion holds for a negative `r` too: `2 w(2) = -w(1)` for `r = -1`. -/
+example : 2 * poissonWeight (-1) 2 = -poissonWeight (-1) 1 := by
+  have h := succ_mul_poissonWeight_succ (-1) 1
+  norm_num at h
+  exact h
+
+/-- For a negative `r` the weights still sum to `1`, although some of them are negative. -/
+example : HasSum (poissonWeight (-3)) 1 :=
+  hasSum_poissonWeight (-3)
+
+example : poissonWeight (-3) 1 < 0 := by
+  simp only [poissonWeight, neg_neg, pow_one, Nat.factorial_one, Nat.cast_one, div_one]
+  nlinarith [exp_pos 3]
+
+/-! ### The upper Stirling bound -/
+
+/-- At `n = 1` the bound is an equality. -/
+example : exp 1 * √(1 : ℕ) * ((1 : ℕ) / exp 1) ^ 1 = (1 ! : ℝ) := by
+  simp [(exp_pos 1).ne']
+
+example : (5 ! : ℝ) ≤ exp 1 * √(5 : ℕ) * ((5 : ℕ) / exp 1) ^ 5 :=
+  Stirling.factorial_le_exp_one_mul_sqrt_mul_div_pow (by norm_num)
+
+/-! ### Tails of the Poisson law -/
+
+/-- With mean `2` and `k = 1`: `(2 - 1) P(Z ≤ 1) ≤ 2 P(Z = 1)`. -/
+example : ((2 : ℝ) - (1 : ℕ)) * ∑ n ∈ Finset.range (1 + 1), poissonWeight 2 n ≤
+    2 * poissonWeight 2 1 :=
+  sub_mul_sum_range_poissonWeight_le zero_le_two 1
+
+/-- With mean `0` the upper tail vanishes, so the upper-tail inequality reads `0 ≤ 0`. -/
+example (k : ℕ) : ((k : ℝ) + 1 - 0) * ∑' n, poissonWeight 0 (n + (k + 1)) ≤
+    0 * poissonWeight 0 k :=
+  sub_mul_tsum_poissonWeight_le le_rfl k
+
+/-- `√4 = 2`, so the factor `1 ∧ 1.4 r^{-1/2}` is `0.7` for `r = 4`. -/
+private theorem min_one_div_sqrt_four : min 1 (1.4 / √(4 : ℝ)) = 0.7 := by
+  rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  norm_num
+
+/-- With mean `4` and `k = 4`, near the mean: `P(Z ≤ 4) P(Z > 4) ≤ 0.7 · 4 P(Z = 4)`. -/
+example : (∑ n ∈ Finset.range (4 + 1), poissonWeight 4 n) * ∑' n, poissonWeight 4 (n + (4 + 1)) ≤
+    0.7 * (4 * poissonWeight 4 4) := by
+  have h := sum_range_poissonWeight_mul_tsum_le (r := 4) (by norm_num) 4
+  rwa [min_one_div_sqrt_four] at h
+
+/-! ### The solution of the Stein equation -/
+
+example (r : ℝ) (u : ℕ → ℝ) : poissonSteinSolution r u 0 = 0 :=
+  rfl
+
+/-- For a constant function the solution vanishes, as the mean of a constant is the constant. -/
+example (r c : ℝ) (x : ℕ) : poissonSteinSolution r (fun _ => c) x = 0 := by
+  cases x with
+  | zero => rfl
+  | succ x =>
+    have hc : ∑' n, poissonWeight r n * c = c := by
+      rw [tsum_mul_right, (hasSum_poissonWeight r).tsum_eq, one_mul]
+    simp [poissonSteinSolution, hc]
+
+/-- The mean of the indicator of `{0}` is `e^{-r}`. -/
+private theorem tsum_poissonWeight_mul_indicator_zero (r : ℝ) :
+    ∑' n, poissonWeight r n * Set.indicator {0} (1 : ℕ → ℝ) n = exp (-r) := by
+  rw [tsum_eq_single 0 fun n hn => by simp [hn]]
+  simp [poissonWeight]
+
+/-- For the indicator of `{0}` the value at `1` is `(1 - e^{-r}) / r`. -/
+example (r : ℝ) (hr : 0 < r) :
+    poissonSteinSolution r (Set.indicator {0} 1) 1 = (1 - exp (-r)) / r := by
+  simp only [poissonSteinSolution, tsum_poissonWeight_mul_indicator_zero]
+  have := (exp_pos (-r)).ne'
+  simp only [zero_add, Finset.range_one, Finset.sum_singleton, Set.mem_singleton_iff,
+    Set.indicator_of_mem, Pi.one_apply, poissonWeight, pow_zero, Nat.factorial_zero, Nat.cast_one,
+    mul_one, div_one]
+  field_simp
+
+/-- The Stein equation at `x = 0` for the indicator of `{0}`: `r f(1) = 1 - e^{-r}`. -/
+example (r : ℝ) (hr : 0 < r) :
+    r * poissonSteinSolution r (Set.indicator {0} 1) 1 = 1 - exp (-r) := by
+  have h := poissonSteinSolution_eq hr (Set.indicator {0} 1) 0
+  rw [tsum_poissonWeight_mul_indicator_zero] at h
+  simpa using h
+
+/-- For mean `4` and any function with values in `[0, 1]`, the solution is at most `0.7` in
+absolute value. -/
+example (u : ℕ → ℝ) (hu : ∀ n, u n ∈ Set.Icc (0 : ℝ) 1) (x : ℕ) :
+    |poissonSteinSolution 4 u x| ≤ 0.7 := by
+  have h := abs_poissonSteinSolution_le (r := 4) (by norm_num) hu x
+  rwa [min_one_div_sqrt_four] at h
+
+end MathlibExtTest.Probability.PoissonSteinSolution

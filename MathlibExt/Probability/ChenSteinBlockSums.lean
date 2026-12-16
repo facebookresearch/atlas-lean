@@ -12,8 +12,7 @@ public import MathlibExt.Probability.ChenSteinPoissonApproximationDefs
 public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
 public import Mathlib.Probability.Distributions.Poisson.Basic
 
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Stirling
+import MathlibExt.Probability.PoissonSteinSolution
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Measure.TotalVariation.Basic
 import Mathlib.Topology.Instances.ENNReal.ENatENNReal
@@ -44,11 +43,8 @@ Write `c = 1 ∧ 1.4 (min_j λ_j)^{-1/2}` and `e_k` for the `k`-th unit vector o
 
 1. *One coordinate.* For `r > 0` and `u : ℕ → [0, 1]`, the solution `f` of
    `r f(x + 1) - x f(x) = u(x) - E u(Z)`, with `Z` Poisson of mean `r` and `f(0) = 0`, satisfies
-   `|f| ≤ 1 ∧ 1.4 r^{-1/2}`. Indeed `r P(Z = x) f(x + 1)` is the sum of
-   `(u(v) - E u(Z)) P(Z = v)` over `v ≤ x`, at most `P(Z ≤ x) P(Z > x)` in absolute value, and
-   `P(Z ≤ x) P(Z > x) ≤ (1 ∧ 1.4 r^{-1/2}) r P(Z = x)`: away from the mean by
-   `(r - x) P(Z ≤ x) ≤ r P(Z = x)` and `(x + 1 - r) P(Z > x) ≤ r P(Z = x)`, and near it by
-   Stirling's bound `x! ≤ e √x (x / e)^x`.
+   `|f| ≤ 1 ∧ 1.4 r^{-1/2}` (`ProbabilityTheory.abs_poissonSteinSolution_le`, in
+   `MathlibExt.Probability.PoissonSteinSolution`).
 2. *Decomposition.* Integrating out the coordinates one at a time against the Poisson laws
    (`MeasureTheory.lmarginal`) writes `h(w) - E h(Z_1, …, Z_d)`, for `h : ℕ^d → [0, 1]`, as
    `∑_k (λ_k G_k(w + e_k) - w_k G_k(w))`, where `G_k` solves the equation of step 1 in the
@@ -66,12 +62,13 @@ Write `c = 1 ∧ 1.4 (min_j λ_j)^{-1/2}` and `e_k` for the `k`-th unit vector o
 ## Implementation notes
 
 The source proves this bound in Section 6 with a Stein operator for each coordinate, replacing
-the block sums by Poisson variables one coordinate at a time. The proof here follows that plan,
-splits each term at `V_α` as in step 3, and proves the bound of step 1 (the bound on `f` in
-Lemma 1 of the source, which refers to Barbour and Eagleson (1983) for its proof) by the
-elementary argument above. The dependent Bernoulli setting provides no `Countable I` instance:
-the proof of `tvDist_blockSums_le` obtains one from the positive means with finite sum, as
-`ProbabilityTheory.ChenStein.b₃'_le_b₃` does.
+the block sums by Poisson variables one coordinate at a time. The proof here follows that plan
+and splits each term at `V_α` as in step 3. The bound of step 1 is the bound on `f` in Lemma 1 of
+the source, which refers to Barbour and Eagleson (1983) for its proof;
+`MathlibExt.Probability.PoissonSteinSolution` proves it by an elementary argument. The dependent
+Bernoulli setting provides no `Countable I` instance: the proof of `tvDist_blockSums_le` obtains
+one from the positive means with finite sum
+(`ProbabilityTheory.ChenStein.BernoulliSetting.countable`).
 
 ## References
 
@@ -91,362 +88,14 @@ open scoped ENNReal NNReal
 section Analytic
 
 open Real Finset
-open scoped Nat
-
-/-- The Poisson weights `e^{-r} r^n / n!`. -/
-private noncomputable def poissonWeight (r : ℝ) (n : ℕ) : ℝ := exp (-r) * r ^ n / n !
-
-private theorem poissonWeight_pos {r : ℝ} (hr : 0 < r) (n : ℕ) : 0 < poissonWeight r n := by
-  unfold poissonWeight
-  positivity
-
-private theorem succ_mul_poissonWeight_succ (r : ℝ) (n : ℕ) :
-    ((n : ℝ) + 1) * poissonWeight r (n + 1) = r * poissonWeight r n := by
-  unfold poissonWeight
-  rw [Nat.factorial_succ, Nat.cast_mul, pow_succ]
-  have : (n ! : ℝ) ≠ 0 := by positivity
-  field_simp
-  push_cast
-  ring
-
-private theorem hasSum_poissonWeight {r : ℝ} (hr : 0 ≤ r) : HasSum (poissonWeight r) 1 :=
-  hasSum_one_poissonMeasure ⟨r, hr⟩
-
-/-- The lower tail `P(Z ≤ x)`. -/
-private noncomputable def lowerTail (r : ℝ) (x : ℕ) : ℝ := ∑ v ∈ range (x + 1), poissonWeight r v
-
-/-- The upper tail `P(Z > x)`. -/
-private noncomputable def upperTail (r : ℝ) (x : ℕ) : ℝ := ∑' v, poissonWeight r (v + (x + 1))
-
-private theorem lowerTail_add_upperTail {r : ℝ} (hr : 0 ≤ r) (x : ℕ) :
-    lowerTail r x + upperTail r x = 1 := by
-  rw [lowerTail, upperTail, (hasSum_poissonWeight hr).summable.sum_add_tsum_nat_add,
-    (hasSum_poissonWeight hr).tsum_eq]
-
-private theorem lowerTail_nonneg {r : ℝ} (hr : 0 < r) (x : ℕ) : 0 ≤ lowerTail r x :=
-  sum_nonneg fun v _ => (poissonWeight_pos hr v).le
-
-private theorem upperTail_nonneg {r : ℝ} (hr : 0 < r) (x : ℕ) : 0 ≤ upperTail r x :=
-  tsum_nonneg fun _ => (poissonWeight_pos hr _).le
-
-private theorem mul_lowerTail_eq (r : ℝ) (x : ℕ) :
-    r * lowerTail r x =
-      ∑ v ∈ range (x + 1), (v : ℝ) * poissonWeight r v + r * poissonWeight r x := by
-  induction x with
-  | zero => simp [lowerTail]
-  | succ x ih =>
-    rw [lowerTail, sum_range_succ, mul_add, ← lowerTail, ih, sum_range_succ _ (x + 1),
-      ← succ_mul_poissonWeight_succ]
-    push_cast
-    ring
-
-private theorem sub_mul_lowerTail_le {r : ℝ} (hr : 0 < r) (x : ℕ) :
-    (r - x) * lowerTail r x ≤ r * poissonWeight r x := by
-  have h := mul_lowerTail_eq r x
-  have hle : ∑ v ∈ range (x + 1), (v : ℝ) * poissonWeight r v ≤ (x : ℝ) * lowerTail r x := by
-    rw [lowerTail, mul_sum]
-    refine sum_le_sum fun v hv => ?_
-    have : (v : ℝ) ≤ x := by
-      exact_mod_cast Nat.lt_succ_iff.mp (mem_range.mp hv)
-    exact mul_le_mul_of_nonneg_right this (poissonWeight_pos hr v).le
-  nlinarith
-
-private theorem mul_upperTail_le {r : ℝ} (hr : 0 < r) (x : ℕ) :
-    ((x : ℝ) + 1 - r) * upperTail r x ≤ r * poissonWeight r x := by
-  rcases le_or_gt ((x : ℝ) + 1 - r) 0 with h | h
-  · exact (mul_nonpos_of_nonpos_of_nonneg h (upperTail_nonneg hr x)).trans (by
-      have := poissonWeight_pos hr x; positivity)
-  have key : ∀ N : ℕ, ((x : ℝ) + 1 - r) * ∑ v ∈ range N, poissonWeight r (v + (x + 1)) +
-      ((N : ℝ) + x + 1) * poissonWeight r (N + (x + 1)) ≤
-        ((x : ℝ) + 1) * poissonWeight r (x + 1) := by
-    intro N
-    induction N with
-    | zero => simp
-    | succ N ih =>
-      rw [sum_range_succ]
-      have h1 := succ_mul_poissonWeight_succ r (N + (x + 1))
-      have h2 := poissonWeight_pos hr (N + (x + 1))
-      have h3 : N + 1 + (x + 1) = N + (x + 1) + 1 := by ring
-      rw [h3]
-      push_cast at h1 ⊢
-      nlinarith
-  have hsum : ∑' v, ((x : ℝ) + 1 - r) * poissonWeight r (v + (x + 1)) ≤ r * poissonWeight r x := by
-    refine Real.tsum_le_of_sum_range_le (fun v => (mul_pos h (poissonWeight_pos hr _)).le)
-      fun N => ?_
-    rw [← mul_sum]
-    have := key N
-    have h4 := succ_mul_poissonWeight_succ r x
-    have h5 : 0 ≤ ((N : ℝ) + x + 1) * poissonWeight r (N + (x + 1)) := by
-      have := poissonWeight_pos hr (N + (x + 1)); positivity
-    linarith
-  rwa [tsum_mul_left] at hsum
-
-private theorem lowerTail_mul_upperTail_le {r : ℝ} (hr : 0 < r) (x : ℕ) :
-    lowerTail r x * upperTail r x ≤ r * poissonWeight r x := by
-  have h1 := sub_mul_lowerTail_le hr x
-  have h2 := mul_upperTail_le hr x
-  have hs := lowerTail_add_upperTail hr.le x
-  have hQ := lowerTail_nonneg hr x
-  have hT := upperTail_nonneg hr x
-  have e : lowerTail r x * upperTail r x =
-      ((r - x) * lowerTail r x) * upperTail r x +
-        (((x : ℝ) + 1 - r) * upperTail r x) * lowerTail r x := by
-    ring
-  rw [e]
-  calc ((r - x) * lowerTail r x) * upperTail r x +
-        (((x : ℝ) + 1 - r) * upperTail r x) * lowerTail r x
-      ≤ (r * poissonWeight r x) * upperTail r x + (r * poissonWeight r x) * lowerTail r x := by
-        gcongr
-    _ = r * poissonWeight r x := by rw [← mul_add, add_comm, hs, mul_one]
-
-private theorem factorial_le_stirling {n : ℕ} (hn : 1 ≤ n) :
-    (n ! : ℝ) ≤ exp 1 * √n * (n / exp 1) ^ n := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have h := Stirling.stirlingSeq'_antitone (Nat.zero_le m)
-  simp only [Function.comp_apply, Nat.succ_eq_add_one, zero_add, Stirling.stirlingSeq_one] at h
-  rw [Stirling.stirlingSeq] at h
-  have hpos : 0 < √(2 * ((m + 1 : ℕ) : ℝ)) * (((m + 1 : ℕ) : ℝ) / exp 1) ^ (m + 1) := by
-    positivity
-  rw [div_le_iff₀ hpos] at h
-  refine h.trans (le_of_eq ?_)
-  rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-  have : (0 : ℝ) < √2 := by positivity
-  field_simp
-
-/-- For `r ≥ 1.96` and `x` with `r - x < √r / 1.4` and `x + 1 - r < √r / 1.4`, the Poisson weight
-of `x` is at least `1 / (5.6 √r)`. -/
-private theorem one_le_mul_poissonWeight {r : ℝ} (hr : 1.96 ≤ r) {x : ℕ}
-    (h1 : r - x < √r / 1.4) (h2 : (x : ℝ) + 1 - r < √r / 1.4) :
-    1 ≤ 5.6 * √r * poissonWeight r x := by
-  set s := √r with hs_def
-  clear_value s
-  have hr0 : 0 < r := by linarith
-  have hs0 : 0 < s := by rw [hs_def]; exact Real.sqrt_pos.2 hr0
-  have hss : s * s = r := by rw [hs_def]; exact Real.mul_self_sqrt hr0.le
-  have hs14 : 1.4 ≤ s := by
-    rw [hs_def, show (1.4 : ℝ) = √(1.4 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
-    exact Real.sqrt_le_sqrt (by norm_num; linarith)
-  have hx0 : (0 : ℝ) < x := by
-    have : s / 1.4 < r := by
-      rw [← hss]
-      have : s / 1.4 ≤ s := div_le_self hs0.le (by norm_num)
-      nlinarith
-    linarith
-  have hx1 : 1 ≤ x := by exact_mod_cast hx0
-  set y : ℝ := x - r with hy_def
-  clear_value y
-  -- Stirling and the elementary bounds `√x ≤ s (1 + y / (2r))`, `x^x ≤ r^x exp(x y / r)`.
-  have hst := factorial_le_stirling hx1
-  have hsqrt : √(x : ℝ) ≤ s * exp (y / (2 * r)) := by
-    have hxs : √(x : ℝ) * √(x : ℝ) = x := Real.mul_self_sqrt hx0.le
-    have hxs0 : 0 ≤ √(x : ℝ) := Real.sqrt_nonneg _
-    have h3 : 1 + y / (2 * r) ≤ exp (y / (2 * r)) := by linarith [Real.add_one_le_exp (y / (2 * r))]
-    have h4 : √(x : ℝ) ≤ s * (1 + y / (2 * r)) := by
-      have e : s * (1 + y / (2 * r)) = (x + r) / (2 * s) := by
-        rw [hy_def]; field_simp; nlinarith
-      rw [e, le_div_iff₀ (by positivity)]
-      nlinarith [sq_nonneg (√(x : ℝ) - s)]
-    exact h4.trans (mul_le_mul_of_nonneg_left h3 hs0.le)
-  have hpow : (x : ℝ) ^ x ≤ r ^ x * exp (x * (y / r)) := by
-    have e : (x : ℝ) = r * (1 + y / r) := by rw [hy_def]; field_simp; ring
-    have h0 : 0 ≤ 1 + y / r := by
-      have : 1 + y / r = x / r := by rw [hy_def]; field_simp; ring
-      rw [this]; positivity
-    calc (x : ℝ) ^ x = r ^ x * (1 + y / r) ^ x := by
-          conv_lhs => rw [e]
-          rw [mul_pow]
-      _ ≤ r ^ x * (exp (y / r)) ^ x := by
-          gcongr
-          linarith [Real.add_one_le_exp (y / r)]
-      _ = r ^ x * exp (x * (y / r)) := by rw [← Real.exp_nat_mul]
-  -- The exponent is at most `1 + 1 / 1.96`.
-  have hquad : y / (2 * r) + x * (y / r) - y ≤ 1 / 1.96 := by
-    have e : y / (2 * r) + x * (y / r) - y = (2 * y ^ 2 + y) / (2 * r) := by
-      rw [hy_def]; field_simp; ring
-    rw [e, div_le_iff₀ (by positivity)]
-    have hτ : 1 ≤ s / 1.4 := by rw [le_div_iff₀ (by norm_num)]; linarith
-    have hy1 : -(s / 1.4) < y := by rw [hy_def]; linarith
-    have hy2 : y < s / 1.4 - 1 := by rw [hy_def]; linarith
-    have hprod := mul_pos (by linarith : 0 < y + s / 1.4) (by linarith : 0 < s / 1.4 - 1 - y)
-    have hexpand : (y + s / 1.4) * (s / 1.4 - 1 - y) = -y ^ 2 - y + s * s / 1.96 - s / 1.4 := by
-      ring
-    rw [hexpand, hss] at hprod
-    norm_num at hprod hy1 ⊢
-    linarith
-  have hexp : exp (1 + 1 / 1.96) ≤ 5.6 := by
-    rw [Real.exp_add]
-    have h5 := Real.exp_bound_div_one_sub_of_interval' (x := 1 / 1.96) (by norm_num) (by norm_num)
-    have h6 := Real.exp_one_lt_d9
-    calc exp 1 * exp (1 / 1.96) ≤ 2.7182818286 * (1 / (1 - 1 / 1.96)) := by
-          gcongr
-      _ ≤ 5.6 := by norm_num
-  -- Assemble.
-  have hfac : (x ! : ℝ) ≤ 5.6 * s * (exp (-r) * r ^ x) := by
-    refine hst.trans ?_
-    have e1 : exp 1 * √(x : ℝ) * ((x : ℝ) / exp 1) ^ x =
-        exp 1 * √(x : ℝ) * (x : ℝ) ^ x * exp (-x) := by
-      rw [div_pow, ← Real.exp_nat_mul, mul_one, Real.exp_neg]
-      ring
-    rw [e1]
-    have hxr : exp (-(x : ℝ)) = exp (-r) * exp (-y) := by
-      rw [← Real.exp_add]; congr 1; rw [hy_def]; ring
-    calc exp 1 * √(x : ℝ) * (x : ℝ) ^ x * exp (-x)
-        ≤ exp 1 * (s * exp (y / (2 * r))) * (r ^ x * exp (x * (y / r))) * exp (-x) := by
-          gcongr
-      _ = s * (exp (-r) * r ^ x) * exp (1 + (y / (2 * r) + x * (y / r) - y)) := by
-          rw [hxr, show 1 + (y / (2 * r) + x * (y / r) - y) = 1 + y / (2 * r) + x * (y / r) + -y
-            by ring, Real.exp_add, Real.exp_add, Real.exp_add]
-          ring
-      _ ≤ s * (exp (-r) * r ^ x) * exp (1 + 1 / 1.96) := by
-          gcongr
-      _ ≤ s * (exp (-r) * r ^ x) * 5.6 := by gcongr
-      _ = 5.6 * s * (exp (-r) * r ^ x) := by ring
-  have hfac0 : (0 : ℝ) < x ! := by positivity
-  have e2 : 5.6 * s * poissonWeight r x = 5.6 * s * (exp (-r) * r ^ x) / (Nat.factorial x : ℝ) := by
-    rw [poissonWeight]; ring
-  rw [e2, le_div_iff₀ hfac0, one_mul]
-  exact hfac
-
-/-- `P(Z ≤ x) P(Z > x) ≤ (1 ∧ 1.4 r^{-1/2}) r P(Z = x)`. -/
-private theorem lowerTail_mul_upperTail_le_min {r : ℝ} (hr : 0 < r) (x : ℕ) :
-    lowerTail r x * upperTail r x ≤ min 1 (1.4 / √r) * (r * poissonWeight r x) := by
-  have hs0 : 0 < √r := Real.sqrt_pos.2 hr
-  have hss : √r * √r = r := Real.mul_self_sqrt hr.le
-  rcases le_or_gt r 1.96 with hr2 | hr2
-  · have hs : √r ≤ 1.4 := by
-      rw [show (1.4 : ℝ) = √(1.4 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
-      exact Real.sqrt_le_sqrt (by norm_num; linarith)
-    have : min 1 (1.4 / √r) = 1 := min_eq_left (by rw [le_div_iff₀ hs0]; linarith)
-    rw [this, one_mul]
-    exact lowerTail_mul_upperTail_le hr x
-  have hs : 1.4 ≤ √r := by
-    rw [show (1.4 : ℝ) = √(1.4 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
-    exact Real.sqrt_le_sqrt (by norm_num; linarith)
-  have hmin : min 1 (1.4 / √r) = 1.4 / √r := min_eq_right (by rw [div_le_iff₀ hs0]; linarith)
-  rw [hmin]
-  have e : 1.4 / √r * (r * poissonWeight r x) = 1.4 * √r * poissonWeight r x := by
-    rw [div_mul_eq_mul_div, div_eq_iff hs0.ne']
-    linear_combination (-(1.4 * poissonWeight r x)) * hss
-  rw [e]
-  have hQ := lowerTail_nonneg hr x
-  have hT := upperTail_nonneg hr x
-  have hQT := lowerTail_add_upperTail hr.le x
-  have hp := poissonWeight_pos hr x
-  have h1 := sub_mul_lowerTail_le hr x
-  have h2 := mul_upperTail_le hr x
-  have h6 : √r * (1.4 * √r * poissonWeight r x) = 1.4 * (r * poissonWeight r x) := by
-    linear_combination (1.4 * poissonWeight r x) * hss
-  by_cases hA : √r / 1.4 ≤ r - x
-  · have hQ' : lowerTail r x ≤ 1.4 * √r * poissonWeight r x := by
-      have h4 : √r / 1.4 * lowerTail r x ≤ r * poissonWeight r x :=
-        (mul_le_mul_of_nonneg_right hA hQ).trans h1
-      have h5 : √r * lowerTail r x = 1.4 * (√r / 1.4 * lowerTail r x) := by ring
-      have h3 : √r * lowerTail r x ≤ √r * (1.4 * √r * poissonWeight r x) := by rw [h5, h6]; linarith
-      exact le_of_mul_le_mul_left h3 hs0
-    nlinarith
-  by_cases hB : √r / 1.4 ≤ (x : ℝ) + 1 - r
-  · have hT' : upperTail r x ≤ 1.4 * √r * poissonWeight r x := by
-      have h4 : √r / 1.4 * upperTail r x ≤ r * poissonWeight r x :=
-        (mul_le_mul_of_nonneg_right hB hT).trans h2
-      have h5 : √r * upperTail r x = 1.4 * (√r / 1.4 * upperTail r x) := by ring
-      have h3 : √r * upperTail r x ≤ √r * (1.4 * √r * poissonWeight r x) := by rw [h5, h6]; linarith
-      exact le_of_mul_le_mul_left h3 hs0
-    nlinarith
-  have hM := one_le_mul_poissonWeight hr2.le (not_le.mp hA) (not_le.mp hB)
-  nlinarith [sq_nonneg (lowerTail r x - upperTail r x)]
-
-/-- The Poisson mean `∑ p_n u(n)`. -/
-private noncomputable def poissonAverage (r : ℝ) (u : ℕ → ℝ) : ℝ := ∑' n, poissonWeight r n * u n
-
-/-- The partial Stein sums `∑_{v ≤ x} (u(v) - E u(Z)) p_v`. -/
-private noncomputable def steinNumerator (r : ℝ) (u : ℕ → ℝ) (x : ℕ) : ℝ :=
-  ∑ v ∈ range (x + 1), (u v - poissonAverage r u) * poissonWeight r v
-
-/-- The solution `f` of the Poisson Stein equation `r f(x + 1) - x f(x) = u(x) - E u(Z)` with
-`f(0) = 0`; `steinSolution_eq` checks the equation for `r > 0`. -/
-private noncomputable def steinSolution (r : ℝ) (u : ℕ → ℝ) : ℕ → ℝ
-  | 0 => 0
-  | x + 1 => steinNumerator r u x / (r * poissonWeight r x)
-
-private theorem steinSolution_eq {r : ℝ} (hr : 0 < r) (u : ℕ → ℝ) (x : ℕ) :
-    r * steinSolution r u (x + 1) - x * steinSolution r u x = u x - poissonAverage r u := by
-  have hp := poissonWeight_pos hr
-  cases x with
-  | zero =>
-    simp only [steinSolution, steinNumerator, zero_add, range_one, sum_singleton,
-      CharP.cast_eq_zero, zero_mul, sub_zero]
-    field_simp [(hp 0).ne']
-  | succ y =>
-    simp only [steinSolution]
-    have h := succ_mul_poissonWeight_succ r y
-    rw [steinNumerator, sum_range_succ, ← steinNumerator, ← h]
-    have := (hp y).ne'
-    have := (hp (y + 1)).ne'
-    field_simp
-    push_cast
-    ring
-
-private theorem summable_poissonWeight_mul {r : ℝ} (hr : 0 < r) {u : ℕ → ℝ}
-    (hu : ∀ n, u n ∈ Set.Icc (0 : ℝ) 1) : Summable fun n => poissonWeight r n * u n :=
-  (hasSum_poissonWeight hr.le).summable.of_nonneg_of_le
-    (fun n => mul_nonneg (poissonWeight_pos hr n).le (hu n).1)
-    fun n => mul_le_of_le_one_right (poissonWeight_pos hr n).le (hu n).2
-
-private theorem abs_steinNumerator_le {r : ℝ} (hr : 0 < r) {u : ℕ → ℝ}
-    (hu : ∀ n, u n ∈ Set.Icc (0 : ℝ) 1) (x : ℕ) :
-    |steinNumerator r u x| ≤ lowerTail r x * upperTail r x := by
-  have hs := summable_poissonWeight_mul hr hu
-  have hm := (hs.sum_add_tsum_nat_add (x + 1)).symm
-  set a := ∑ v ∈ range (x + 1), poissonWeight r v * u v with ha_def
-  set b := ∑' v, poissonWeight r (v + (x + 1)) * u (v + (x + 1)) with hb_def
-  have ha0 : 0 ≤ a := sum_nonneg fun v _ => mul_nonneg (poissonWeight_pos hr v).le (hu v).1
-  have haQ : a ≤ lowerTail r x :=
-    sum_le_sum fun v _ => mul_le_of_le_one_right (poissonWeight_pos hr v).le (hu v).2
-  have hb0 : 0 ≤ b := tsum_nonneg fun v => mul_nonneg (poissonWeight_pos hr _).le (hu _).1
-  have hbT : b ≤ upperTail r x := by
-    refine Summable.tsum_le_tsum
-      (fun v => mul_le_of_le_one_right (poissonWeight_pos hr _).le (hu _).2)
-      ((summable_nat_add_iff (x + 1)).2 hs)
-      ((summable_nat_add_iff (x + 1)).2 (hasSum_poissonWeight hr.le).summable)
-  have hQT := lowerTail_add_upperTail hr.le x
-  have hN : steinNumerator r u x = a * upperTail r x - b * lowerTail r x := by
-    have e : steinNumerator r u x = a - poissonAverage r u * lowerTail r x := by
-      rw [steinNumerator, lowerTail, mul_sum, ← sum_sub_distrib]
-      refine sum_congr rfl fun v _ => ?_
-      ring
-    rw [e, poissonAverage, ← ha_def, ← hb_def] at *
-    rw [e, hm]
-    have : upperTail r x = 1 - lowerTail r x := by linarith
-    rw [this]
-    ring
-  rw [hN, abs_le]
-  have hQ := lowerTail_nonneg hr x
-  have hT := upperTail_nonneg hr x
-  constructor <;> nlinarith [mul_le_mul_of_nonneg_right haQ hT, mul_le_mul_of_nonneg_right hbT hQ,
-    mul_nonneg ha0 hT, mul_nonneg hb0 hQ]
-
-/-- For `r > 0` and `u : ℕ → [0, 1]`, the Stein solution is bounded by `1 ∧ 1.4 r^{-1/2}`. -/
-private theorem abs_steinSolution_le {r : ℝ} (hr : 0 < r) {u : ℕ → ℝ}
-    (hu : ∀ n, u n ∈ Set.Icc (0 : ℝ) 1) (x : ℕ) :
-    |steinSolution r u x| ≤ min 1 (1.4 / √r) := by
-  cases x with
-  | zero =>
-    simp only [steinSolution, abs_zero]
-    exact le_min zero_le_one (by positivity)
-  | succ x =>
-    simp only [steinSolution]
-    have hpos := mul_pos hr (poissonWeight_pos hr x)
-    rw [abs_div, abs_of_pos hpos, div_le_iff₀ hpos]
-    exact (abs_steinNumerator_le hr hu x).trans (lowerTail_mul_upperTail_le_min hr x)
 
 private theorem toReal_lintegral_poissonMeasure (r : ℝ≥0) {g : ℕ → ℝ≥0∞} (hg : ∀ n, g n ≤ 1) :
-    (∫⁻ n, g n ∂poissonMeasure r).toReal = poissonAverage r fun n => (g n).toReal := by
+    (∫⁻ n, g n ∂poissonMeasure r).toReal = ∑' n, poissonWeight r n * (g n).toReal := by
   have hfin : ∀ n, g n * poissonMeasure r {n} ≠ ⊤ := fun n =>
     ENNReal.mul_ne_top (ne_top_of_le_ne_top ENNReal.one_ne_top (hg n)) (measure_ne_top _ _)
-  rw [lintegral_countable', ENNReal.tsum_toReal_eq hfin, poissonAverage]
+  rw [lintegral_countable', ENNReal.tsum_toReal_eq hfin]
   refine tsum_congr fun n => ?_
-  rw [ENNReal.toReal_mul, poissonMeasure_singleton, ENNReal.toReal_ofReal (by positivity),
-    poissonWeight, mul_comm]
+  rw [ENNReal.toReal_mul, ← measureReal_def, ← poissonWeight_eq_measureReal, mul_comm]
 
 /-- **One coordinate of the Stein decomposition.** For `r > 0`, a coordinate `k` and `g ≤ 1` on
 `ℕ^ι`, some `G` with `|G| ≤ 1 ∧ 1.4 r^{-1/2}` satisfies
@@ -461,10 +110,10 @@ private theorem exists_stein_coordinate {ι : Type*} [DecidableEq ι] {r : ℝ�
   have hu : ∀ w n, (g (Function.update w k n)).toReal ∈ Set.Icc (0 : ℝ) 1 := fun w n =>
     ⟨ENNReal.toReal_nonneg, by
       simpa using ENNReal.toReal_mono ENNReal.one_ne_top (hg (Function.update w k n))⟩
-  refine ⟨fun w => steinSolution r (fun n => (g (Function.update w k n)).toReal) (w k),
-    fun w => abs_steinSolution_le hr' (hu w) _, fun w => ?_⟩
+  refine ⟨fun w => poissonSteinSolution r (fun n => (g (Function.update w k n)).toReal) (w k),
+    fun w => abs_poissonSteinSolution_le hr' (hu w) _, fun w => ?_⟩
   simp only [Function.update_idem, Function.update_self]
-  rw [steinSolution_eq hr', Function.update_eq_self,
+  rw [poissonSteinSolution_eq hr', Function.update_eq_self,
     toReal_lintegral_poissonMeasure r fun n => hg (Function.update w k n)]
 
 private theorem lmarginal_le_one {ι : Type*} [DecidableEq ι] (r : ι → ℝ≥0) (s : Finset ι)
@@ -508,29 +157,12 @@ end Analytic
 
 section BlockSums
 
-private theorem toENNReal_tsum_natCast {α : Type*} (f : α → ℕ) :
-    ((∑' a, (f a : ℕ∞) : ℕ∞) : ℝ≥0∞) = ∑' a, (f a : ℝ≥0∞) := by
-  have := (CompleteLattice.summable (f := fun a => (f a : ℕ∞))).map_tsum
-    ENat.toENNRealRingHom ENat.continuous_toENNReal
-  simpa using this
-
 private theorem tsum_natCast_ne_top {α : Type*} {f : α → ℕ} (hf : ∑' a, (f a : ℝ≥0∞) ≠ ⊤) :
     ∑' a, (f a : ℕ∞) ≠ ⊤ := by
   intro h
-  have h' := toENNReal_tsum_natCast f
+  have h' := toENNReal_tsum fun a => (f a : ℕ∞)
   rw [h] at h'
   exact hf (by simpa using h'.symm)
-
-/-- On a family with finite sum, `toNat` of the `ℕ∞`-sum is the real sum. -/
-private theorem toNat_tsum_eq {α : Type*} {f : α → ℕ} (hf : ∑' a, (f a : ℝ≥0∞) ≠ ⊤) :
-    (((∑' a, (f a : ℕ∞)).toNat : ℕ) : ℝ) = ∑' a, (f a : ℝ) := by
-  have h := toENNReal_tsum_natCast f
-  obtain ⟨m, hm⟩ := ENat.ne_top_iff_exists.mp (tsum_natCast_ne_top hf)
-  rw [← hm, ENat.toENNReal_coe] at h
-  rw [← hm, ENat.toNat_natCast]
-  have := ENNReal.tsum_toReal_eq (f := fun a => (f a : ℝ≥0∞)) fun _ => ENNReal.natCast_ne_top _
-  simp only [ENNReal.toReal_natCast] at this
-  rw [← this, ← h, ENNReal.toReal_natCast]
 
 private theorem tsum_subtype_eq_ite {α : Type*} (p : α → Prop) [DecidablePred p] (f : α → ℕ∞) :
     ∑' a : {a // p a}, f a = ∑' a, if p a then f a else 0 := by
@@ -617,40 +249,23 @@ private theorem one_le_blockSums {Ω I : Type*} {d : ℕ} {X : I → Ω → ℕ}
   rw [ha, Nat.cast_one, Nat.one_le_cast] at hle
   rwa [ENat.toNat_natCast]
 
-private theorem measurable_toNat_tsum {Ω I : Type*} {m : MeasurableSpace Ω} [Countable I]
-    {X : I → Ω → ℕ} (p : I → Prop) (hmeas : ∀ b, p b → Measurable (X b)) :
-    Measurable fun ω => (∑' b : {b // p b}, (X b ω : ℕ∞)).toNat := by
-  let : PolishSpace ℕ∞ := ENat.isClosedEmbedding_toENNReal.polishSpace
-  let : BorelSpace ℕ∞ := ⟨borel_eq_top_of_countable.symm⟩
-  refine (measurable_of_countable ENat.toNat).comp (Measurable.tsum fun b => ?_)
-  exact (measurable_of_countable (fun n : ℕ => (n : ℕ∞))).comp (hmeas b b.2)
-
 private theorem measurable_blockSums {Ω I : Type*} {m : MeasurableSpace Ω} [Countable I] {d : ℕ}
     {X : I → Ω → ℕ} (hmeas : ∀ b, Measurable (X b)) (part : I → Fin d) :
     Measurable (blockSums X part) :=
-  Measurable.of_eval fun j => measurable_toNat_tsum (fun b => part b = j) fun b _ => hmeas b
+  Measurable.of_eval fun j => (measurable_of_countable ENat.toNat).comp
+    (measurable_tsum_natCast (f := fun b : {b // part b = j} => X b) fun b => hmeas b)
 
 private theorem measurable_farBlockSums {Ω I : Type*} [Countable I] {d : ℕ}
     (X : I → Ω → ℕ) (B : I → Set I) (part : I → Fin d) (a : I) :
     Measurable[outsideSigma X B a] (farBlockSums X B part a) := by
   let : MeasurableSpace Ω := outsideSigma X B a
-  refine Measurable.of_eval fun j =>
-    measurable_toNat_tsum (fun b => part b = j ∧ b ∉ B a) fun b hb => ?_
-  exact .of_comap_le <| le_iSup_of_le b (le_iSup_of_le hb.2 le_rfl)
+  refine Measurable.of_eval fun j => (measurable_of_countable ENat.toNat).comp
+    (measurable_tsum_natCast (f := fun b : {b // part b = j ∧ b ∉ B a} => X b) fun b => ?_)
+  exact .of_comap_le <| le_iSup_of_le (b : I) (le_iSup_of_le b.2.2 le_rfl)
 
 end BlockSums
 
 section Estimates
-
-private theorem pr_le_one {Ω I : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : I → Ω → ℕ} (hle : ∀ a ω, X a ω ≤ 1) (a : I) : pr P X a ≤ 1 :=
-  calc pr P X a = ∫⁻ ω, (X a ω : ℝ≥0∞) ∂P := rfl
-    _ ≤ ∫⁻ _, 1 ∂P := lintegral_mono fun ω => by exact_mod_cast hle a ω
-    _ = 1 := by simp
-
-private theorem pr_ne_top {Ω I : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : I → Ω → ℕ} (hle : ∀ a ω, X a ω ≤ 1) (a : I) : pr P X a ≠ ⊤ :=
-  ne_top_of_le_ne_top ENNReal.one_ne_top (pr_le_one hle a)
 
 private theorem measurable_natCast_ennreal {Ω I : Type*} [MeasurableSpace Ω] {X : I → Ω → ℕ}
     (hmeas : ∀ a, Measurable (X a)) (a : I) : Measurable fun ω => (X a ω : ℝ≥0∞) :=
@@ -686,7 +301,7 @@ private theorem eNorm_sub_le_two_mul {α : Type*} {G : α → ℝ} {c : ℝ} (hG
   linarith [hG x, hG y]
 
 private theorem integrable_of_bound {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {f : Ω → ℝ} (hf : Measurable f) (C : ℝ) (h : ∀ ω, |f ω| ≤ C) :
+    [IsFiniteMeasure P] {f : Ω → ℝ} (hf : Measurable f) (C : ℝ) (h : ∀ ω, |f ω| ≤ C) :
     Integrable f P :=
   Integrable.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall fun ω => by
     simpa [Real.norm_eq_abs] using h ω)
@@ -892,8 +507,11 @@ private theorem lintegral_blockSums_le {Ω I : Type*} [MeasurableSpace Ω] [Coun
   calc ∫⁻ ω, (blockSums X part ω k : ℝ≥0∞) ∂P
       ≤ ∫⁻ ω, ∑' a : {a // part a = k}, (X a ω : ℝ≥0∞) ∂P := by
         refine lintegral_mono fun ω => ?_
+        have h : ((∑' a : {a // part a = k}, (X a ω : ℕ∞) : ℕ∞) : ℝ≥0∞) =
+            ∑' a : {a // part a = k}, (X a ω : ℝ≥0∞) := by
+          rw [toENNReal_tsum]; simp
         simp only [blockSums]
-        rw [← toENNReal_tsum_natCast]
+        rw [← h]
         generalize ∑' a : {a // part a = k}, (X a ω : ℕ∞) = n
         induction n using ENat.recTopCoe <;> simp
     _ = ∑' a : {a // part a = k}, pr P X a :=
@@ -931,7 +549,7 @@ private theorem eNorm_integral_block_le {Ω I : Type*} [MeasurableSpace Ω] [Cou
     filter_upwards [ae_tsum_ne_top hmeas hsum] with ω hω
     have hfin : ∑' a : {a // part a = k}, (X a ω : ℝ≥0∞) ≠ ⊤ := tsum_subtype_ne_top _ hω
     have hW : (blockSums X part ω k : ℝ) = ∑' a : {a // part a = k}, (X a ω : ℝ) :=
-      toNat_tsum_eq hfin
+      toNat_tsum_natCast fun a : {a // part a = k} => X a ω
     have hs1 : Summable fun a : {a // part a = k} => (pr P X a).toReal :=
       ENNReal.summable_toReal hsumk
     have hs2 : Summable fun a : {a // part a = k} => (X a ω : ℝ) := by
@@ -1147,10 +765,7 @@ public theorem tvDist_blockSums_le (P : Measure Ω) [IsProbabilityMeasure P]
       2 * ENNReal.ofReal (min 1 (1.4 / Real.sqrt
           (⨅ j : Fin d, (∑' a : {a // part a = j}, pr P X a).toReal))) *
         (2 * b₁ P X B + 2 * b₂ P X B + b₃ P X B) := by
-  -- Positive means with a finite sum have countable support, which here is all of `I`.
-  have hsupport : (Function.support (pr P X)).Countable :=
-    Summable.countable_support_ennreal hX.sum_ne_top
-  have : Countable I := Set.countable_univ_iff.mp (hsupport.mono fun a _ => (hX.pos a).ne')
+  have : Countable I := hX.countable
   refine tvDist_blockSums_le_of_countable P X B hX.measurable hX.le_one hX.sum_ne_top hX.mem d hd
     part fun j => ?_
   -- Every block contains an index, whose mean is positive.
