@@ -36,7 +36,7 @@ finitely many edges has a spanning tree: the edges that realize the edges of a s
 ## References
 
 * [I. Benjamini, R. Lyons, Y. Peres and O. Schramm, *Uniform spanning forests*
-  (authors' version of 27 January 2009, §2, p. 5, and §3, p. 7)][benjamini2001forests]
+  (authors' version of 27 January 2009, §2, p. 5, and §3, p. 7)][benjamini2009forests]
 -/
 
 @[expose] public section
@@ -61,7 +61,7 @@ following three conditions hold.
    equal, then $e = f$.
 
 Source: derived here, after [I. Benjamini, R. Lyons, Y. Peres and O. Schramm, *Uniform spanning
-forests* (authors' version of 27 January 2009, §2, p. 5)][benjamini2001forests]. -/
+forests* (authors' version of 27 January 2009, §2, p. 5)][benjamini2009forests]. -/
 def IsSpanningTree (end₁ end₂ : E → V) (t : Finset E) : Prop :=
   (underlyingGraph (fun e : t => end₁ e) (fun e : t => end₂ e)).IsTree ∧
     (∀ e ∈ t, end₁ e ≠ end₂ e) ∧ Set.InjOn (fun e => s(end₁ e, end₂ e)) t
@@ -76,7 +76,7 @@ cycle), no $e \in t$ has $\mathrm{end}_1(e) = \mathrm{end}_2(e)$, and no two dis
 have the same unordered pair of endpoints.
 
 Source: derived here, after [I. Benjamini, R. Lyons, Y. Peres and O. Schramm, *Uniform spanning
-forests* (authors' version of 27 January 2009, §2, p. 5)][benjamini2001forests]. -/
+forests* (authors' version of 27 January 2009, §2, p. 5)][benjamini2009forests]. -/
 noncomputable def spanningTrees [Fintype E] (end₁ end₂ : E → V) : Finset (Finset E) := by
   classical
   exact Finset.univ.filter (IsSpanningTree end₁ end₂)
@@ -97,7 +97,7 @@ of $t$ joins them is a tree, no $e \in t$ has $\mathrm{end}_1(e) = \mathrm{end}_
 distinct edges of $t$ have the same unordered pair of endpoints.
 
 Source: [I. Benjamini, R. Lyons, Y. Peres and O. Schramm, *Uniform spanning forests*
-(authors' version of 27 January 2009, §3, p. 7)][benjamini2001forests], for connected graphs;
+(authors' version of 27 January 2009, §3, p. 7)][benjamini2009forests], for connected graphs;
 the case of finitely many edges, with spanning trees in the sense above, is derived here. -/
 theorem exists_isSpanningTree [Finite E] {end₁ end₂ : E → V}
     (hconn : (underlyingGraph end₁ end₂).Connected) : ∃ t, IsSpanningTree end₁ end₂ t := by
