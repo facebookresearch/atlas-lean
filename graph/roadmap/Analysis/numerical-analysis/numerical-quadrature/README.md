@@ -29,7 +29,7 @@ The composite trapezoidal rule $T_N(f; a, b) = h\bigl(\tfrac12 f(a) + f(a + h) +
 
 - [Integrable weight](integrable-weight.md)
 - [Weighted Integral eq set Integral](weighted-integral-eq-set-integral.md)
-- [Integrable mul weight of continuous On](integrable-mul-weight-of-continuous-on.md)
+- [Weight functions and exactness](weight-functions-and-exactness/README.md)
 - [Integrable eval mul weight](integrable-eval-mul-weight.md)
 - [Exact Up To iff moments](exact-up-to-iff-moments.md)
 
