@@ -53,6 +53,7 @@ variable {ι V : Type*} [DecidableEq ι] [DecidableEq V] [Fintype V] [Fintype ι
 
 /-! ## A. The switching gap -/
 
+omit [DecidableEq ι] in
 open Classical in
 lemma switching_disconnect_card (ends : ι → Sym2 V) (m : Finset ι)
     (hnd : ∀ i ∈ m, ¬ (ends i).IsDiag) (A : Finset V) (hm : sources ends m = A)
@@ -66,6 +67,7 @@ lemma switching_disconnect_card (ends : ι → Sym2 V) (m : Finset ι)
   · simp [hconn]
   · simp [hconn]
 
+omit [DecidableEq ι] in
 open Classical in
 lemma switching_disconnect_lemma (ends : ι → Sym2 V) (m : Finset ι)
     (hnd : ∀ i ∈ m, ¬ (ends i).IsDiag) (A : Finset V) (hm : sources ends m = A)
@@ -80,6 +82,7 @@ lemma switching_disconnect_lemma (ends : ι → Sym2 V) (m : Finset ι)
   · simp [hconn]
   · simp [hconn]
 
+omit [DecidableEq ι] in
 open Classical in
 lemma srcPairDisconnect_eq (ends : ι → Sym2 V)
     (hnd : ∀ i, ¬ (ends i).IsDiag)
