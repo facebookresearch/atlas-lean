@@ -15,6 +15,10 @@ For probability measures on an arbitrary measurable space, the total variation d
 - [Bretagnolle–Huber inequality](bretagnolle-huber-inequality.md)
 - [Total variation norm is twice the supremum over events](tv-dist-eq-two-mul-total-variation-dist.md)
 - [Csiszar kullback pinsker of support](csiszar-kullback-pinsker-of-support.md)
+- [Total variation does not increase under a measurable map](total-variation-dist-map-le.md)
+- [Total variation is invariant under a measurable equivalence](total-variation-dist-map-measurable-equi.md)
+- [Total variation of a product of two measures](total-variation-dist-prod-le.md)
+- [Total variation of a finite product of measures](total-variation-dist-pi-le.md)
 
 ## Related topics
 
