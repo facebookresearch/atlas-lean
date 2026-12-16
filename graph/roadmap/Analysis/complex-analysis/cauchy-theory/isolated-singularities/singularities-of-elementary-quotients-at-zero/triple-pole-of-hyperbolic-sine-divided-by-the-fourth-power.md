@@ -13,6 +13,7 @@ $$
 
 ## Proof depends on
 
+- [Laurent-series classification of isolated singularities](../laurent-series-classification-of-isolated-singularities.md)
 - [Uniqueness of Laurent coefficients](../../laurent-series/ext-of-tsum-eq.md): the series converges on the punctured unit disc, so its sum there determines its Laurent coefficients at zero.
 
 ## Expansion
