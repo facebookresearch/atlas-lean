@@ -23,9 +23,9 @@ module defines
   bounded when `t` has the form `|s|`;
 * the class `Σ^b_0 = Π^b_0` of formulas all of whose quantifiers are sharply bounded
   (`IsSharplyBounded`) and the classes `Σ^b_i`, `Π^b_i` (`IsSigmaB`, `IsPiB`), by Buss's
-  inductive clauses, which count the alternations of bounded quantifiers and ignore the
-  sharply bounded ones; a formula that is not in prenex form is classified through its
-  connectives;
+  inductive clauses, which on a formula in prenex form count the alternations of bounded
+  quantifiers and ignore the sharply bounded ones; a formula that is not in prenex form is
+  classified through its connectives;
 * Buss's 32 open axioms `BASIC`;
 * the induction axioms `indAxiom`, `pindAxiom`, `lindAxiom` and the schemes `IND`, `PIND`,
   `LIND` for a class of formulas;
@@ -283,8 +283,9 @@ quantifiers are sharply bounded, and $\Sigma^b_{i+1}$ is the smallest
 class of formulas that contains $\Pi^b_i$, contains $(\exists x\le t)\,\varphi$ and
 $(\forall x\le|s|)\,\varphi$ whenever it contains $\varphi$ (for terms $t$ and $s$ not containing
 $x$), and contains $\varphi\to\psi$ whenever $\varphi$ is in $\Pi^b_{i+1}$ and $\psi$ is in
-$\Sigma^b_{i+1}$. These clauses count the alternations of bounded quantifiers, ignoring sharply
-bounded quantifiers.
+$\Sigma^b_{i+1}$. On a formula in prenex form, these clauses count the alternations of bounded
+quantifiers, ignoring sharply bounded quantifiers; a formula not in prenex form is classified
+through its connectives.
 
 Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
 proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
@@ -315,8 +316,9 @@ quantifiers are sharply bounded, and $\Pi^b_{i+1}$ is the smallest
 class of formulas that contains $\Sigma^b_i$, contains $(\forall x\le t)\,\varphi$ and
 $(\exists x\le|s|)\,\varphi$ whenever it contains $\varphi$ (for terms $t$ and $s$ not containing
 $x$), and contains $\varphi\to\psi$ whenever $\varphi$ is in $\Sigma^b_{i+1}$ and $\psi$ is in
-$\Pi^b_{i+1}$. These clauses count the alternations of bounded quantifiers, ignoring sharply
-bounded quantifiers.
+$\Pi^b_{i+1}$. On a formula in prenex form, these clauses count the alternations of bounded
+quantifiers, ignoring sharply bounded quantifiers; a formula not in prenex form is classified
+through its connectives.
 
 Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
 proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
