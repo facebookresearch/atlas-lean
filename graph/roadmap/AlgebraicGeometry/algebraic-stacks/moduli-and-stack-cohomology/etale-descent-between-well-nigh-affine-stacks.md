@@ -17,7 +17,7 @@ Let $h \colon \mathcal{X}' \to \mathcal{X}$ be an étale morphism of [well-nigh 
 
 ## Expansion
 
-- Define étale morphism of algebraic stacks (used without definition in Stacks Project, Tag 0DUQ).
+- Define an étale morphism $h \colon \mathcal{X}' \to \mathcal{X}$ of algebraic stacks as a morphism that is locally of finite presentation and such that for some (equivalently every) smooth surjective morphism $U \to \mathcal{X}$ from a scheme and smooth surjective morphism $V \to U \times_{\mathcal{X}} \mathcal{X}'$ from a scheme, the composition $V \to U$ is an étale morphism of schemes (used without definition in The Stacks Project, Tag 0DUQ).
 
 ## Sources
 

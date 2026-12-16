@@ -16,8 +16,8 @@ Let $\mathcal{X}$ be a [well-nigh affine algebraic stack](well-nigh-affine-algeb
 
 ## Expansion
 
-- Prove that for a finite locally free groupoid in affine schemes $(U, R, s, t, c)$ with $U = \operatorname{Spec}(A)$ and $R = \operatorname{Spec}(B)$, the ring $A$ is integral over the invariant subring $A^R = \{a \in A : s^*(a) = t^*(a)\}$ (Stacks Project, proof of Lemma, Tag 0DUP).
-- Prove that for a finite locally free groupoid in affine schemes $(U, R, s, t, c)$ with $U = \operatorname{Spec}(A)$, formation of the invariant subring $A^R$ commutes with flat base change of $A^R$ (Stacks Project, proof of Lemma, Tag 0DUP).
+- Prove that for a finite locally free groupoid in affine schemes $(U, R, s, t, c)$ with $U = \operatorname{Spec}(A)$ and $R = \operatorname{Spec}(B)$, the ring $A$ is integral over the invariant subring $A^R = \{a \in A : s^*(a) = t^*(a)\}$ (The Stacks Project, proof of Lemma, Tag 0DUP).
+- Prove that for a finite locally free groupoid in affine schemes $(U, R, s, t, c)$ with $U = \operatorname{Spec}(A)$, formation of the invariant subring $A^R$ commutes with flat base change of $A^R$ (The Stacks Project, proof of Lemma, Tag 0DUP).
 
 ## Sources
 
