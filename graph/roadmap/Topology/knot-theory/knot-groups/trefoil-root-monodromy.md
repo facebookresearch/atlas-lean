@@ -16,11 +16,26 @@ A deck transformation of a connected cover is determined by the image of one poi
 
 ## Expansion
 
-- In the coordinates $z=p/3$, $w=iq/2$, the simple-root locus $U$ is the complement of $z^3=w^2$. Weighted radial normalisation retracts it strongly onto the radius-$\sqrt{2}$ sphere minus the trefoil $u\mapsto(u^2,u^3)$, $|u|=1$.
-- For $A$ the ordered triples of distinct roots with sum zero and $B$ the coefficient pairs with one root marked, keeping the first entry gives a two-sheeted cover $A\to B$; forgetting the mark gives a three-sheeted cover $B\to U$, and the composite has six sheets.
-- Removing the three collision lines from the complex plane of centred triples leaves $A$ path connected. The quotient spaces $B,U$ and the spaces of the tower restricted to the sphere complement are path connected as well.
-- Starting with the roots $-1,0,1$, continuation around two coefficient loops interchanges the first two and the last two respectively. The transported action of the based trefoil group on the three sheets has image $S_3$.
-- The two-sheeted map over the marked-root space and the six-sheeted map over the coefficient space are regular, with deck groups $C_2$ and $S_3$. The marked-root cover itself has trivial deck group and is not regular. These descriptions persist on the sphere complement.
+- Prove that the coordinate change $(p,q)\mapsto(p/3,iq/2)$ identifies $U$ with the complement of $z^3=w^2$ (Paulin, 2009–10, E.33(5), pp. 64–66).
+- Prove that for $a,b>0$ the equation $at^6+bt^4=2$ determines a unique positive solution $t(a,b)$ that depends continuously on $(a,b)$ (Paulin, 2009–10, E.33(5), pp. 64–66).
+- Prove that this positive normalising scale extends continuously to $a,b\ge0$ with $a+b>0$ (not covered in Paulin, 2009–10, E.33(5), pp. 64–66).
+- Prove that weighted radial normalisation, including points where either coordinate vanishes, gives a strong deformation retraction onto the radius-$\sqrt{2}$ sphere complement $M$ (not covered in Paulin, 2009–10, E.33(5), pp. 64–66).
+- Prove that $(z,w)\mapsto w/z$ is a continuous inverse to the parametrisation $u\mapsto(u^2,u^3)$ of $K$, $|u|=1$ (Paulin, 2009–10, E.33(5), pp. 64–66).
+- Prove that radial scaling of ordered roots gives a strong deformation retraction of $A$ onto the inverse image of $M$ under $A\to U$ (not covered in Paulin, 2009–10, E.33(5), pp. 64–66).
+- Prove that radial scaling of a marked root gives a strong deformation retraction of $B$ onto the inverse image of $M$ under $B\to U$ (not covered in Paulin, 2009–10, E.33(5), pp. 64–66).
+- Prove that these root-scaling deformations commute with both maps of the tower $A\to B\to U$ (not covered in Paulin, 2009–10, E.33(5), pp. 64–66).
+- Prove that the inverse image of $M$ in $A$ is path connected (not covered in Paulin, 2009–10, E.33(2), (5), pp. 64–66).
+- Prove that the inverse image of $M$ in $B$ is path connected (not covered in Paulin, 2009–10, E.33(2), (5), pp. 64–66).
+- Prove that $M$ is path connected (not covered in Paulin, 2009–10, E.33(2), (5), pp. 64–66).
+- Prove that for an ordered triple $(x,y,z)\in A$ there is a path $\gamma:[0,1]\to\mathbb C\setminus\{-2x,x,-x/2\}$ with $\gamma(0)=y$ and $\gamma(1)=z$ (Paulin, 2009–10, E.33(3), pp. 64–66).
+- Prove that the coefficient loop of $(x,\gamma(v),-x-\gamma(v))$, $0\le v\le1$, has three lifts under $B\to U$ whose root coordinates are $x$, $\gamma(v)$ and $-x-\gamma(v)$ (Paulin, 2009–10, E.33(3), pp. 64–66).
+- Prove that the monodromy of this coefficient loop fixes $x$ and exchanges $y$ and $z$ (Paulin, 2009–10, E.33(3), pp. 64–66).
+- Prove that the coefficient loop with lifted roots $((-1-u)/2,(-1+u)/2,1)$, $u=e^{i\pi v}$ and $0\le v\le1$, interchanges the roots $-1$ and $0$ at $b=(-1,0)$ (not covered in Paulin, 2009–10, E.33(3), pp. 64–66).
+- Prove that the coefficient loop with lifted roots $(-1,(1-u)/2,(1+u)/2)$, $u=e^{i\pi v}$ and $0\le v\le1$, interchanges the roots $0$ and $1$ at $b=(-1,0)$ (not covered in Paulin, 2009–10, E.33(3), pp. 64–66).
+- Prove that the action of the [based trefoil group](knot-group.md) on the three roots transported to the retraction image of $b$ has image the [symmetric group $S_3$](../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md) (not covered in Paulin, 2009–10, E.33(3), (5), pp. 64–66).
+- Prove that the restriction of $A\to B$ over $M$ is regular with deck group isomorphic to the [cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) of order two (not covered in Paulin, 2009–10, E.33(4), (5), pp. 64–66).
+- Prove that the restriction of $A\to U$ over $M$ is regular with deck group isomorphic to the [symmetric group $S_3$](../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md) (not covered in Paulin, 2009–10, E.33(4), (5), pp. 64–66).
+- Prove that the restriction of $B\to U$ over $M$ has trivial deck group and is not regular (not covered in Paulin, 2009–10, E.33(4), (5), pp. 64–66).
 
 ## Depends on
 
@@ -32,6 +47,9 @@ A deck transformation of a connected cover is determined by the image of one poi
 
 - [Rouché's theorem on a disc](../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
 - [Based fundamental group under homotopy equivalence](../../not-yet-classified/fundamental-group-iso/mul-equiv-of-homotopy-equiv-at.md)
+- [Finite covering tower for centred cubic roots](centred-cubic-covering-tower.md)
+- [Path connectedness of the centred cubic-root spaces](centred-cubic-root-spaces-path-connected.md)
+- [Regularity and deck groups of the cubic-root covering tower](cubic-root-covering-deck-groups.md)
 
 ## Sources
 
