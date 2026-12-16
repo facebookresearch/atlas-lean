@@ -106,11 +106,14 @@ open WantedExt.Economics.KrugmanCorePeripheryWanted
 /-- **Data of Krugman's core–periphery model.** Let $\mu$, $\sigma$, $T$ and $\gamma$ be real
 numbers: the expenditure share of manufactures, the elasticity of substitution between varieties,
 the iceberg trade cost and the speed of migration. The data of the two-region core–periphery model
-with these parameters are the following; all powers are real powers, and an integral whose
-integrand is not integrable is read as $0$.
+with these parameters are the following. All powers are real powers, with
+$x^y = |x|^y \cos(\pi y)$ for $x < 0$, $0^0 = 1$ and $0^y = 0$ for $y \ne 0$; a quotient by $0$
+is read as $0$, as in $1/\sigma$ for $\sigma = 0$ and $1/(1 - 1/\sigma)$ for $\sigma = 1$; and an
+integral whose integrand is not integrable is read as $0$.
 
-- Utility is $U(C_A, C_M) = C_A^{1-\mu} C_M^{\mu}$, and the composite consumption of a
-  consumption profile $c$ over the varieties $i$ from $0$ to $n$ is
+- A consumer who consumes the quantity $C_A$ of the agricultural good and the quantity $C_M$ of
+  the composite manufactured good has utility $U(C_A, C_M) = C_A^{1-\mu} C_M^{\mu}$, and the
+  composite consumption of a consumption profile $c$ over the varieties $i$ from $0$ to $n$ is
   $\left(\int_0^n c(i)^{1-1/\sigma}\, di\right)^{1/(1-1/\sigma)}$.
 - The variable and fixed labour requirements are $r = 1 - 1/\sigma$ and $F = \mu/\sigma$, skilled
   labour is $L = \mu$, unskilled labour is $L_U = 1 - \mu$, and the mass of varieties is $1$.
