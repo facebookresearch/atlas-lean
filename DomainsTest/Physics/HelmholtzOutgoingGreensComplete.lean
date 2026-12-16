@@ -22,8 +22,9 @@ open Laplacian
 namespace DomainsTest.Physics.HelmholtzOutgoingGreensComplete
 
 /-- Positive nonzero test: for `k = 1` and source `y = 0`, `helmholtz_outgoing_greens_sommerfeld`
-yields all seven properties of `G(x) = exp(i‖x‖) / (4π‖x‖)`, including the exact Helmholtz PDE
-and radial derivative `-exp(i) / (4π)` at the unit basis vector `e₁ = (1, 0, 0)`. -/
+yields four of the seven properties of `G(x) = exp(i‖x‖) / (4π‖x‖)`: local integrability,
+smoothness away from `0`, the exact Helmholtz PDE at `e₁ = (1, 0, 0)`, and the radial derivative
+`-exp(i) / (4π)` at `e₁`. -/
 theorem test_helmholtz_outgoing_greens_positive :
     let G : EuclideanSpace ℝ (Fin 3) → ℂ := fun x =>
       Complex.exp (Complex.I * (1 : ℝ) * ‖x - 0‖) / (4 * Real.pi * ‖x - 0‖)
@@ -42,11 +43,9 @@ theorem test_helmholtz_outgoing_greens_positive :
   · have hr := hrad e₁ he₁_ne
     simpa [sub_zero, he₁_norm] using hr
 
-/-- Genuine negative boundary test: dropping ONLY the hypothesis `0 < k` (setting `k = 0`, `y = 0`),
-the constant shift `H(x) = G₀(x) + 1` of the Newtonian kernel `G₀(x) = 1 / (4π‖x‖)` is smooth on
-`ℝ³ \ {0}`, has the exact same Fréchet derivative as `G₀`, and satisfies the `k = 0` Sommerfeld
-condition `‖x‖ * (∂_r H - i * 0 * H) → 0`, yet `¬ Set.EqOn H G₀ {0}ᶜ` — showing that `0 < k` is
-genuinely required for uniqueness under the radiation condition. -/
+/-- Boundary test at `k = 0`, `y = 0`: adding a constant leaves the Fréchet derivative away from
+`0` unchanged, so `H(x) = G₀(x) + 1` has the same Fréchet derivative as the Newtonian kernel
+`G₀(x) = 1 / (4π‖x‖)` on `ℝ³ \ {0}` while differing from `G₀` there. -/
 theorem test_helmholtz_outgoing_greens_negative_k_zero :
     let G₀ : EuclideanSpace ℝ (Fin 3) → ℂ := fun x =>
       Complex.exp (Complex.I * (0 : ℝ) * ‖x - 0‖) / (4 * Real.pi * ‖x - 0‖)
