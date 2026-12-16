@@ -91,12 +91,16 @@ Here $T_t(P) = \bigl(\tau_h / (\rho \phi S_A) + 1 / (V_b \theta(P))\bigr)^{-1}$ 
 factor, with $\theta(P) = K_c' \sigma (1 - S(P)) \kappa Hb$ the rate of oxygen uptake by whole
 blood. A quotient with zero denominator and the inverse of $0$ are read as $0$, and the derivative
 $S'(P)$ is taken to be $0$ where $S$ is not differentiable. No condition is imposed on the
-parameters, on $S$ or on the air-side pressures.
+parameters, on $S$ or on the air-side pressures. When $t_T \le 0$ the derivative conditions
+impose nothing (for $t_T = 0$, every number counts as a derivative within the one-point set
+$\{0\}$), so the law then asks only $P_{b,n}(0) = P_v$.
 
 Source: introduced here, for the capillary blood oxygen law of [A. J. Swan and M. H. Tawhai,
 *Evidence for minimal oxygen heterogeneity in the healthy human pulmonary acinus* (The
 Computational Model, "Gas Exchange", Equations 2–5 and the paragraph after Equation 2; Appendix A,
-Equations 11–15)][swan2011evidence], where the saturation is given by the Kelman equations. -/
+Equations 11–15)][swan2011evidence], which is stated there for the positive parameter values of its
+Table 1, a saturation from the Kelman equations and air-side pressures from its coupled air-side
+advection–diffusion equation (Equation 1). -/
 def IsCapillaryBloodOxygenTrajectory (Vb σ Hb τh ρ φ SA KcPrime κ Pv tT : ℝ)
     (S : ℝ → ℝ) (PA : ℕ → ℝ → ℝ) (Pb : ℕ → ℝ → ℝ) : Prop :=
   ∀ n : ℕ,
