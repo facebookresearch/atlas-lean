@@ -1,4 +1,4 @@
-# The free locus under base change and localization
+# The free locus of a module
 
 The free locus consists of primes at which the localized module is free. The linked theorem about constructing a basis near a free stalk uses this definition.
 

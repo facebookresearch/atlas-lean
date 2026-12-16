@@ -1,6 +1,6 @@
 # Free locus and rank of a module
 
-- [The free locus under base change and localization](free-locus-under-base-change-and-localization/README.md)
+- [The free locus of a module](free-locus-under-base-change-and-localization/README.md)
 
 ## Local
 
