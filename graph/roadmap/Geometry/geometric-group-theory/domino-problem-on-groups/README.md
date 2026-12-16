@@ -10,6 +10,8 @@ The pages describe tilings of finitely generated groups by local rules and compa
 - [A minor-excluded group has undecidable domino problem exactly when it is not virtually free](minor-excluded-group-domino-undecidable.md)
 - [The domino problem of (G × Z) * H is hard for the jump of the word problem of G](domino-problem-hard-for-word-problem-jump.md)
 - [A finitely generated virtually nilpotent group has decidable domino problem exactly when it is virtually free](domino-problem-polynomial-growth.md)
+- [The domino problem is undecidable on orbit graphs of expanding substitutions](domino-problem-undecidable-orbit-graphs.md)
+- [The domino problem is undecidable on the surface group of genus two](domino-problem-undecidable-genus-two.md)
 - [Medvedev degrees of mass problems](medvedev-reducibility.md)
 - [Medvedev spectrum of finite-type subshifts](sft-medvedev-spectrum.md)
 - [Degree zero and computable configurations](degree-zero-and-computable-configurations.md)
