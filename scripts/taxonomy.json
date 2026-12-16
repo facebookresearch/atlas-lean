@@ -566,7 +566,7 @@
      {"slug": "isometries-and-symmetry", "title": "Isometries and crystallographic groups", "description": "Distance-preserving maps of Euclidean space, their classification, and discrete symmetry groups such as wallpaper and space groups.", "subfields": [{"slug": "discrete-symmetry", "title": "Discrete groups and crystallography", "description": "Begin with discrete groups of Euclidean isometries and their planar examples. The later articles treat translation lattices, the Bieberbach theorems and the role of point groups in crystal elasticity."}]}
     ]},
     {"slug": "polygon-geometry", "title": "Polygon geometry", "description": "Polygons in affine and Euclidean spaces: quadrilaterals, cyclic polygons and figures erected on polygon sides.", "msc": ["51M04", "52B05"], "subfields": [
-     {"slug": "polygons", "title": "Polygons and quadrilaterals", "description": "Theorems about quadrilaterals, cyclic polygons and squares erected on polygon sides."}
+     {"slug": "polygons", "title": "Polygons and quadrilaterals", "description": "Theorems about quadrilaterals, cyclic polygons and squares erected on polygon sides.", "subfields": [{"slug": "square-constructions", "title": "Constructions with squares", "description": "The Finsler–Hadwiger theorem concerns two squares with a common vertex. Van Aubel’s theorem concerns squares on the sides of a quadrilateral.", "msc": ["51M04"]}]}
     ]},
     {"slug": "convex-geometry", "title": "Convex geometry", "description": "Convex sets and convex bodies in Euclidean space: Helly-type and Radon-type theorems, partitions, sections, valuations and linear optimization over polyhedra.", "msc": ["52A20", "52A35", "52A21", "52A40", "90C05"], "subfields": [
      {"slug": "convex-spaces", "title": "Convex spaces", "description": "Convex spaces, which admit finite weighted averages whose weights form a standard simplex."},
@@ -19888,7 +19888,7 @@
   "MathlibExt/Geometry/Euclidean/EulerQuadrilateral": {"to": "Geometry/polygon-geometry/polygons", "title": "Euler's quadrilateral theorem"},
   "MathlibExt/Geometry/Euclidean/FermatTorricelli": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Extremal points and inequalities"},
   "MathlibExt/Geometry/Euclidean/FeuerbachTheorem": {"to": "Geometry/euclidean-geometry/triangle-geometry/triangle-circles", "title": "Feuerbach's theorem"},
-  "MathlibExt/Geometry/Euclidean/FinslerHadwiger": {"to": "Geometry/polygon-geometry/polygons", "title": "Finsler–Hadwiger theorem"},
+  "MathlibExt/Geometry/Euclidean/FinslerHadwiger": {"to": "Geometry/polygon-geometry/polygons/square-constructions", "title": "Finsler–Hadwiger theorem"},
   "MathlibExt/Geometry/Euclidean/FussTheorem": {"to": "Geometry/polygon-geometry/polygons", "title": "Tangential and bicentric quadrilaterals"},
   "MathlibExt/Geometry/Euclidean/HadwigerFinsler": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Extremal points and inequalities"},
   "MathlibExt/Geometry/Euclidean/Hinge": {"to": "Geometry/euclidean-geometry/triangle-geometry/sides-and-angles", "title": "Comparison of triangles by their included angles", "folder": "hinge-theorem"},
@@ -19936,7 +19936,7 @@
   "MathlibExt/Geometry/Euclidean/SymmedianTangents": {"to": "Geometry/euclidean-geometry/triangle-geometry/cevians-and-pedal-triangles", "title": "Cevians and isogonal conjugates"},
   "MathlibExt/Geometry/Euclidean/TriangleShape": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Shape parameters of triangles"},
   "MathlibExt/Geometry/Euclidean/UnitBallGraph": {"to": "GraphTheory/graph-families-and-operations", "title": "Unit ball graphs"},
-  "MathlibExt/Geometry/Euclidean/VanAubel": {"to": "Geometry/polygon-geometry/polygons", "title": "Van Aubel's theorem"},
+  "MathlibExt/Geometry/Euclidean/VanAubel": {"to": "Geometry/polygon-geometry/polygons/square-constructions", "title": "Van Aubel's theorem"},
   "MathlibExt/Geometry/Euclidean/VanSchooten": {"to": "Geometry/euclidean-geometry/triangle-geometry/equilateral-configurations", "title": "Van Schooten’s circumcircle configuration", "folder": "van-schooten-s-theorem"},
   "MathlibExt/Geometry/Euclidean/Varignon": {"to": "Geometry/polygon-geometry/polygons", "title": "Varignon's theorem"},
   "MathlibExt/Geometry/Euclidean/Viviani": {"to": "Geometry/euclidean-geometry/triangle-geometry/equilateral-configurations", "title": "Viviani’s distances to the sides of an equilateral triangle", "folder": "viviani-s-theorem"},
