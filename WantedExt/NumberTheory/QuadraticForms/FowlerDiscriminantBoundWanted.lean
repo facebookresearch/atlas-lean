@@ -24,7 +24,7 @@ using the unique reduced representative of each proper class. In particular, $D$
 fundamental and this is not the weighted Hurwitz class number.
 
 Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
-$\mathbb{C}^n$* (Proposition 2.7, p. 615)][fowler2026andreoort]. -/
+ℂⁿ* (Proposition 2.7, p. 615)][fowler2026andreoort]. -/
 public theorem_wanted sqrt_abs_discriminant_le_of_gaussClassNumber_le (D : ℤ) (k : ℕ)
     (hD : ImaginaryQuadraticDiscriminant.IsImaginaryQuadraticDiscriminant D)
     (hk : 0 < k) (hClass : gaussClassNumber D ≤ k) :
