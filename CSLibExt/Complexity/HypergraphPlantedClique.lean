@@ -59,8 +59,9 @@ of a known partition of the vertices into `k` parts of size `n / k`.
 ## References
 
 * M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
-  Leakage", COLT (2020), arXiv:2005.08099: Section 2 and Conjecture 2.3 (the problem and the
-  conjecture), Sections 3 and 6.2 (solving a detection problem, randomized polynomial time).
+  Leakage", COLT (2020), read in arXiv:2005.08099v2: Section 2 and Conjecture 2.3, p. 12 (the
+  problem and the conjecture), Section 3, p. 13, and Section 6.2, pp. 35–36 (solving a detection
+  problem, randomized polynomial time).
 -/
 
 @[expose] public section
@@ -70,14 +71,14 @@ namespace Cslib.Complexity.HypergraphPlantedClique
 open Filter Asymptotics MeasureTheory ProbabilityTheory
 open MetaMathlibExt MetaMathlibExt.ComplexityTheory MetaMathlibExt.BitstringEncoding
 
-/-- **Binomial random `s`-uniform hypergraph.** For $n, s \in \mathbb{N}$ and $p \in [0, 1]$,
-the law of a random set $H$ of subsets of $\{0, \dots, n - 1\}$ that contains each $s$-element
-subset independently with probability $p$ and no other subset: Mathlib's
-`setBernoulli {e | e.card = s} p`, as a probability mass function.
+/-- **Binomial random $s$-uniform hypergraph.** For $n, s \in \mathbb{N}$ and $p \in [0, 1]$,
+the law, as a probability mass function, of a random set $H$ of subsets of
+$\{0, \dots, n - 1\}$ that contains each $s$-element subset independently with probability $p$
+and no other subset.
 
 Source: M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
-Leakage", COLT (2020), arXiv:2005.08099, Conjecture 2.3 and Section 12.1, where the case
-$p = 1/2$ is the null hypothesis of $k\text{-HPC}^s(n, k, 1/2)$. -/
+Leakage", COLT (2020), read in arXiv:2005.08099v2, Section 2, p. 12 (the hypothesis $H_0$ of
+$k\text{-HPC}^s(n, k, 1/2)$, defined before Conjecture 2.3), which is the case $p = 1/2$. -/
 noncomputable def binomialRandomHypergraph (n s : ℕ) (p : unitInterval) :
     PMF (Set (Finset (Fin n))) :=
   (setBernoulli {e : Finset (Fin n) | e.card = s} p).toPMF
@@ -88,20 +89,25 @@ $\sigma : \{0, \dots, k - 1\} \to \{0, \dots, m - 1\}$, the set
 $\{\, i m + \sigma(i) : 0 \le i < k \,\}$ of elements of $\{0, \dots, n - 1\}$.
 
 Source: M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
-Leakage", COLT (2020), arXiv:2005.08099, Conjecture 2.3 and Section 12.1. -/
+Leakage", COLT (2020), read in arXiv:2005.08099v2, Section 2, p. 12 (the $k$-partite clique,
+with one vertex in each part of a known partition into $k$ parts of size $n / k$, defined
+before Conjecture 2.3; the source notes there that any such partition may be used). -/
 def partiteCliqueVertices (n k : ℕ) (σ : Fin k → Fin (n / k)) : Finset (Fin n) :=
   Finset.univ.image fun i => Fin.castLE (Nat.mul_div_le n k) (finProdFinEquiv (i, σ i))
 
-/-- **Hypergraph with a planted `k`-partite clique.** For $n, k, s \in \mathbb{N}$ and
+/-- **Hypergraph with a planted $k$-partite clique.** For $n, k, s \in \mathbb{N}$ and
 $p \in [0, 1]$, with $m = \lfloor n / k \rfloor$ ($m = 0$ when $k = 0$): if $m > 0$, draw
 $\sigma : \{0, \dots, k - 1\} \to \{0, \dots, m - 1\}$ uniformly at random and, independently,
-$H$ from `binomialRandomHypergraph n s p`, and output $H \cup \{\, e \subseteq S : |e| = s \,\}$,
-where $S = \{\, i m + \sigma(i) : 0 \le i < k \,\}$ is `partiteCliqueVertices n k σ`. If $m = 0$,
-the law is `binomialRandomHypergraph n s p`.
+$H$ from the binomial random $s$-uniform hypergraph on $\{0, \dots, n - 1\}$ with hyperedge
+probability $p$ (defined above), and output $H \cup \{\, e \subseteq S : |e| = s \,\}$, where
+$S = \{\, i m + \sigma(i) : 0 \le i < k \,\}$ is the set of clique vertices of $\sigma$ defined
+above. If $m = 0$, the law is that of the binomial random $s$-uniform hypergraph alone.
 
 Source: M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
-Leakage", COLT (2020), arXiv:2005.08099, Conjecture 2.3 and Section 12.1, where the case
-$p = 1/2$ is the planted hypothesis of $k\text{-HPC}^s(n, k, 1/2)$. -/
+Leakage", COLT (2020), read in arXiv:2005.08099v2, Section 2, p. 12 (the hypothesis $H_1$ of
+$k\text{-HPC}^s(n, k, 1/2)$, defined before Conjecture 2.3), which is the case $p = 1/2$, and
+Section 12.1, p. 86 (the clique vertex set drawn uniformly among the sets with one vertex in
+each part). -/
 noncomputable def plantedPartiteClique (n k s : ℕ) (p : unitInterval) :
     PMF (Set (Finset (Fin n))) :=
   if h : 0 < n / k then
@@ -114,13 +120,15 @@ noncomputable def plantedPartiteClique (n k s : ℕ) (p : unitInterval) :
 open scoped Classical in
 /-- **Encoded hypergraph instance.** For $n, k, s \in \mathbb{N}$ and a set $H$ of subsets of
 $\{0, \dots, n - 1\}$, the triple $(n, k, b)$, where $b$ is the list of booleans with one entry
-for each $s$-element sublist $l$ of the list $(0, 1, \dots, n - 1)$, in the order of
-`List.sublistsLen s (List.finRange n)`, the entry being true exactly when the set of entries of
-$l$ belongs to $H$.
+for each $s$-element subset $e$ of $\{0, \dots, n - 1\}$, the entry being true exactly when
+$e \in H$. The subsets are listed as increasing sequences in decreasing lexicographic order:
+for $n = 4$ and $s = 2$, the order is $\{2, 3\}, \{1, 3\}, \{1, 2\}, \{0, 3\}, \{0, 2\},
+\{0, 1\}$.
 
 Source: M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
-Leakage", COLT (2020), arXiv:2005.08099, Conjecture 2.3 and Section 12.1, which fixes no encoding
-of instances. -/
+Leakage", COLT (2020), read in arXiv:2005.08099v2, Section 2, p. 12 (the problem
+$k\text{-HPC}^s(n, k, 1/2)$, defined before Conjecture 2.3), which fixes no encoding of
+instances. -/
 noncomputable def encodeInstance (n k s : ℕ) (H : Set (Finset (Fin n))) :
     ℕ × ℕ × List Bool :=
   (n, k, (List.sublistsLen s (List.finRange n)).map fun l => decide (l.toFinset ∈ H))
@@ -131,7 +139,8 @@ coefficients and $a \in \alpha$, the law of $A(a, r)$, where $r$ is a uniformly 
 $q(\ell)$ booleans and $\ell$ is the length of the bitstring encoding of $a$.
 
 Source: M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
-Leakage", COLT (2020), arXiv:2005.08099, Section 6.2 (randomized polynomial-time algorithms). -/
+Leakage", COLT (2020), read in arXiv:2005.08099v2, Section 6.2, pp. 35–36 (randomized
+polynomial-time algorithms have access to polynomially many independent random bits). -/
 noncomputable def runWithCoins {α β : Type} [BitstringEncoding α] (A : α × List Bool → β)
     (q : Polynomial ℕ) (a : α) : PMF β :=
   (uniformOn (Set.univ : Set (Fin (q.eval (bitEncode a).length) → Bool))).toPMF.map
@@ -140,37 +149,40 @@ noncomputable def runWithCoins {α β : Type} [BitstringEncoding α] (A : α × 
 /-- **Solving a sequence of detection problems in randomized polynomial time.** For a type
 $\alpha$ with a bitstring encoding and probability mass functions $P_0(t)$ (null) and $P_1(t)$
 (planted) on $\alpha$ for $t \in \mathbb{N}$: there are a function
-$R : \alpha \times \{0, 1\}^* \to \{0, 1\}$ that is polynomial-time computable on the bitstring
-encodings (`MetaMathlibExt.ComplexityTheory.IsPolyTime`), a polynomial $q$ with natural-number
+$R : \alpha \times \{0, 1\}^* \to \{0, 1\}$ that is computable in polynomial time on the
+bitstring encodings of its inputs and outputs, a polynomial $q$ with natural-number
 coefficients and a real number $\varepsilon > 0$ such that, for all sufficiently large $t$,
 
 $$\Pr_{a \sim P_0(t)}[R(a, r) = \mathrm{true}] + \Pr_{a \sim P_1(t)}[R(a, r) = \mathrm{false}]
 \le 1 - \varepsilon,$$
 
 where $r$ is a uniformly random list of $q(\ell)$ booleans, independent of $a$, and $\ell$ is the
-length of the bitstring encoding of $a$ (`runWithCoins R q`).
+length of the bitstring encoding of $a$, as in the output law of a randomized algorithm defined
+above.
 
 Source: M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
-Leakage", COLT (2020), arXiv:2005.08099, Sections 3 and 6.2 (solving a detection problem in
-randomized polynomial time). -/
+Leakage", COLT (2020), read in arXiv:2005.08099v2, Section 3, p. 13 (solving a hypothesis
+testing problem: Type I plus Type II error bounded away from $1$) and Section 6.2, pp. 35–36
+(randomized polynomial time). -/
 def SolvableInRandomizedPolyTime {α : Type} [BitstringEncoding α] (P₀ P₁ : ℕ → PMF α) : Prop :=
   ∃ (R : α × List Bool → Bool) (q : Polynomial ℕ), IsPolyTime R ∧ ∃ ε : ℝ, 0 < ε ∧
     ∀ᶠ t in atTop, ((P₀ t).bind (runWithCoins R q) true).toReal +
       ((P₁ t).bind (runWithCoins R q) false).toReal ≤ 1 - ε
 
-/-- **The `k`-partite hypergraph planted clique conjecture.** For every natural number
+/-- **The $k$-partite hypergraph planted clique conjecture.** For every natural number
 $s \ge 3$ and all sequences $n, k : \mathbb{N} \to \mathbb{N}$ with $n_t \to \infty$,
 $k_t \mid n_t$ for every $t$ and $k_t = o(\sqrt{n_t})$ as $t \to \infty$, the following
-sequence of detection problems is not solvable in randomized polynomial time
-(`SolvableInRandomizedPolyTime`). At index $t$, the null law is that of the encoded instance
-(`encodeInstance`) of a hypergraph drawn from the binomial random $s$-uniform hypergraph on
-$n_t$ vertices with hyperedge probability $1/2$ (`binomialRandomHypergraph`), and the planted
-law is that of the encoded instance of a hypergraph drawn from the same hypergraph with a
-planted $k_t$-clique that has one uniformly random vertex in each of the $k_t$ blocks of
-$n_t / k_t$ consecutive vertices (`plantedPartiteClique`), or the null law when $n_t = 0$.
+sequence of detection problems is not solvable in randomized polynomial time, in the sense
+defined above. At index $t$, the null law is that of the encoded instance $(n_t, k_t, b)$,
+as defined above, of a hypergraph drawn from the binomial random $s$-uniform hypergraph on
+$n_t$ vertices with hyperedge probability $1/2$, and the planted law is that of the encoded
+instance of a hypergraph drawn from the same hypergraph with a planted $k_t$-clique that has
+one uniformly random vertex in each of the $k_t$ blocks of $n_t / k_t$ consecutive vertices,
+or the null law when $n_t = 0$.
 
 Source: M. Brennan, G. Bresler, "Reducibility and Statistical-Computational Gaps from Secret
-Leakage", COLT (2020), arXiv:2005.08099, Conjecture 2.3 and Section 12.1. -/
+Leakage", COLT (2020), read in arXiv:2005.08099v2, Conjecture 2.3, part 4 (p. 12), with the
+problem defined just before it in Section 2. -/
 def KPartiteHypergraphPlantedCliqueConjecture : Prop :=
   ∀ s : ℕ, 3 ≤ s → ∀ n k : ℕ → ℕ, Tendsto n atTop atTop → (∀ t, k t ∣ n t) →
     (fun t => (k t : ℝ)) =o[atTop] (fun t => √(n t : ℝ)) →
