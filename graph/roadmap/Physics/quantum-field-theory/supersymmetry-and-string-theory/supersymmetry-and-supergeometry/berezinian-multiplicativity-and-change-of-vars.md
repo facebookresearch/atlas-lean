@@ -28,7 +28,5 @@ The Berezinian is multiplicative on even invertible supermatrices, $\operatornam
 
 ## Sources
 
-- F. A. Berezin, *Introduction to Superanalysis*, Mathematical Physics and Applied Mathematics 9, D. Reidel, Dordrecht, 1987.
-- D. A. Leites, "Introduction to the theory of supermanifolds", *Russian Mathematical Surveys* 35:1 (1980), 1–64.
-- P. Deligne and J. W. Morgan, "Notes on supersymmetry (following Joseph Bernstein)", in *Quantum Fields and Strings: A Course for Mathematicians*, Vol. 1, American Mathematical Society and Institute for Advanced Study, 1999.
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §31.3.
+- S. Noja, "On the geometry of forms on supermanifolds", *Differential Geometry and its Applications* 88 (2023), 101999 ([arXiv:2111.12841v2](https://arxiv.org/abs/2111.12841v2)), Definition 4.1, equations (4.1)–(4.2), Theorem 4.11, equation (4.21), Theorem 7.2, Definition 7.3 and Remark 7.4.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §31.3 (not read; unverified).

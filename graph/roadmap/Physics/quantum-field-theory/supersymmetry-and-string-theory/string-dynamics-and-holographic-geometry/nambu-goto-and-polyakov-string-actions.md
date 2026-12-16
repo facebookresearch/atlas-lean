@@ -13,7 +13,7 @@ The Polyakov action makes sense for every smooth $X$. A critical point is a conf
 
 **Theorem.**
 
-1. **Symmetries.** $S_{\mathrm{P}}$ is invariant under diffeomorphisms of $\Sigma$, $(X,h)\mapsto(X\circ f,f^*h)$ with $K$ replaced by $f^{-1}(K)$; under Weyl rescalings $h\mapsto e^{2\omega}h$ for every smooth $\omega:\Sigma\to\mathbb{R}$, because $\sqrt{-\det h}\,h^{ab}$ is Weyl invariant in two dimensions; and under Poincaré transformations $X\mapsto\Lambda X+c$ of the target. $S_{\mathrm{NG}}$ is invariant under diffeomorphisms of $\Sigma$ and Poincaré transformations.
+1. **Symmetries.** $S_{\mathrm{P}}$ is invariant under diffeomorphisms of $\Sigma$, $(X,h)\mapsto(X\circ f,f^*h)$ with $K$ replaced by $f^{-1}(K)$; under Weyl rescalings $h\mapsto e^{2\omega}h$ for every smooth $\omega:\Sigma\to\mathbb{R}$; and under Poincaré transformations $X\mapsto\Lambda X+c$ of the target. $S_{\mathrm{NG}}$ is invariant under diffeomorphisms of $\Sigma$ and Poincaré transformations.
 2. **Metric equation.** The variation with respect to $h$ is
 
     $$
@@ -43,10 +43,7 @@ None.
 
 ## Sources
 
-- T. Goto, "Relativistic quantum mechanics of one-dimensional mechanical continuum and subsidiary condition of dual resonance model", *Progress of Theoretical Physics* 46 (1971), 1560–1569. [doi:10.1143/PTP.46.1560](https://doi.org/10.1143/PTP.46.1560)
-- L. Brink, P. Di Vecchia and P. Howe, "A locally supersymmetric and reparametrization invariant action for the spinning string", *Physics Letters B* 65 (1976), 471–474.
-- S. Deser and B. Zumino, "A complete action for the spinning string", *Physics Letters B* 65 (1976), 369–373.
-- A. M. Polyakov, "Quantum geometry of bosonic strings", *Physics Letters B* 103 (1981), 207–210.
-- J. Polchinski, *String Theory, Vol. I: An Introduction to the Bosonic String*, Cambridge University Press, 1998, Chapter 1.
-- M. B. Green, J. H. Schwarz and E. Witten, *Superstring Theory, Vol. 1: Introduction*, Cambridge University Press, 1987, Chapter 2.
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §§31.5 and 31.9.
+- D. Tong, *Lectures on String Theory*, University of Cambridge Part III lecture notes ([arXiv:0908.0333v3](https://arxiv.org/abs/0908.0333v3)), §§1.2–1.3, equations (1.12) and (1.22)–(1.28).
+- J. Polchinski, *String Theory, Vol. I: An Introduction to the Bosonic String*, Cambridge University Press, 1998, Chapter 1 (not read; unverified).
+- M. B. Green, J. H. Schwarz and E. Witten, *Superstring Theory, Vol. 1: Introduction*, Cambridge University Press, 1987, Chapter 2 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §§31.5 and 31.9 (not read; unverified).

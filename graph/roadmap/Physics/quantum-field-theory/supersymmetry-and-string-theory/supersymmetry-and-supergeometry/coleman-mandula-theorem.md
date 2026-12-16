@@ -27,6 +27,5 @@ The node needs the scattering-theory framework stated as its own definitions bef
 
 ## Sources
 
-- S. Coleman and J. Mandula, "All possible symmetries of the S matrix", *Physical Review* 159 (1967), 1251–1256. [doi:10.1103/PhysRev.159.1251](https://doi.org/10.1103/PhysRev.159.1251)
-- S. Weinberg, *The Quantum Theory of Fields, Vol. III: Supersymmetry*, Cambridge University Press, 2000, Chapter 24.
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §31.2.
+- S. Weinberg, *The Quantum Theory of Fields, Vol. III: Supersymmetry*, Cambridge University Press, 2000, Chapter 24 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §31.2 (not read; unverified).

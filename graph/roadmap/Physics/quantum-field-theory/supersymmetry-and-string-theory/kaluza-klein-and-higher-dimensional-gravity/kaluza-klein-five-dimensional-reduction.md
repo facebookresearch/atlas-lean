@@ -36,7 +36,7 @@ $$
     G_{\mu\nu}=\frac{\phi^2}{2}\,T_{\mu\nu}+\frac1\phi\big(\nabla_\mu\nabla_\nu\phi-g_{\mu\nu}\Box_g\phi\big),\qquad \nabla_\mu\big(\phi^3F^{\mu\nu}\big)=0,\qquad \Box_g\phi=\frac14\,\phi^3F_{\mu\nu}F^{\mu\nu},
     $$
 
-    where $G_{\mu\nu}=R_{\mu\nu}-\frac12Rg_{\mu\nu}$ and $T_{\mu\nu}=F_{\mu\alpha}F_\nu{}^\alpha-\frac14g_{\mu\nu}F_{\alpha\beta}F^{\alpha\beta}$. These are the Euler–Lagrange equations of the reduced density in item 3 (with the dilaton equation $R=\frac34\phi^2F_{\mu\nu}F^{\mu\nu}$ replaced by its equivalent, given the trace $R=3\Box_g\phi/\phi$ of the first equation). In the subclass $\phi\equiv1$ the third equation forces $F_{\mu\nu}F^{\mu\nu}=0$, and the first two become the Einstein–Maxwell equations with that constraint.
+    where $G_{\mu\nu}=R_{\mu\nu}-\frac12Rg_{\mu\nu}$ and $T_{\mu\nu}=F_{\mu\alpha}F_\nu{}^\alpha-\frac14g_{\mu\nu}F_{\alpha\beta}F^{\alpha\beta}$. These are equivalent to the Euler–Lagrange equations of the reduced density in item 3. In the subclass $\phi\equiv1$ the third equation forces $F_{\mu\nu}F^{\mu\nu}=0$, and the first two become the Einstein–Maxwell equations with that constraint.
 
 The theorem is a statement about Lorentzian metrics on $M\times S^1$. It does not assert that spacetime has a fifth dimension.
 
@@ -52,8 +52,5 @@ The theorem is a statement about Lorentzian metrics on $M\times S^1$. It does no
 
 ## Sources
 
-- Th. Kaluza, "Zum Unitätsproblem der Physik", *Sitzungsberichte der Preussischen Akademie der Wissenschaften zu Berlin (Mathematisch-Physikalische Klasse)* 1921, 966–972.
-- O. Klein, "Quantentheorie und fünfdimensionale Relativitätstheorie", *Zeitschrift für Physik* 37 (1926), 895–906. [doi:10.1007/BF01397481](https://doi.org/10.1007/BF01397481)
-- J. M. Overduin and P. S. Wesson, "Kaluza–Klein gravity", *Physics Reports* 283 (1997), 303–378. [doi:10.1016/S0370-1573(96)00046-4](https://doi.org/10.1016/S0370-1573%2896%2900046-4)
-- R. S. Palais, "The principle of symmetric criticality", *Communications in Mathematical Physics* 69 (1979), 19–30. [doi:10.1007/BF01941322](https://doi.org/10.1007/BF01941322)
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §31.4.
+- J. M. Overduin and P. S. Wesson, "Kaluza–Klein gravity", *Physics Reports* 283 (1997), 303–378 ([arXiv:gr-qc/9805018v1](https://arxiv.org/abs/gr-qc/9805018v1)), §§3.2–3.4, equations (4)–(9) (uses signature $(+,-,-,-)$, giving the opposite sign on the $\phi$-derivative term of equation (6) relative to the $(-,+,+,+)$ convention on this page).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §31.4 (not read; unverified).

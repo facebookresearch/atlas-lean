@@ -36,7 +36,7 @@ The node needs, beyond the prerequisites listed on the Coleman–Mandula page: t
 
 ## Sources
 
-- R. Haag, J. T. Łopuszański and M. Sohnius, "All possible generators of supersymmetries of the S-matrix", *Nuclear Physics B* 88 (1975), 257–274. [doi:10.1016/0550-3213(75)90279-5](https://doi.org/10.1016/0550-3213%2875%2990279-5)
-- S. Weinberg, *The Quantum Theory of Fields, Vol. III: Supersymmetry*, Cambridge University Press, 2000, Chapter 25.
-- J. Wess and J. Bagger, *Supersymmetry and Supergravity*, 2nd edition, Princeton University Press, 1992, Chapters I–II.
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §§31.2–31.3.
+- A. Bilal, "Introduction to Supersymmetry", LPTENS-01/04 lecture notes ([arXiv:hep-th/0101055v1](https://arxiv.org/abs/hep-th/0101055v1)), §3.1, equations (3.1)–(3.3) (extended $\mathcal{N}$-supersymmetry algebra and antisymmetric central charges $Z^{IJ}=-Z^{JI}$).
+- S. Weinberg, *The Quantum Theory of Fields, Vol. III: Supersymmetry*, Cambridge University Press, 2000, Chapter 25 (not read; unverified).
+- J. Wess and J. Bagger, *Supersymmetry and Supergravity*, 2nd edition, Princeton University Press, 1992, Chapters I–II (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §§31.2–31.3 (not read; unverified).
