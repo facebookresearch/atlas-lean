@@ -10,11 +10,7 @@ None.
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that if $f$ is holomorphic on an open set containing the closed annulus $\{w\in\mathbb C:r_1\le|w|\le r_2\}$, where $0<r_1<r_2$, then the integrals of $f$ over the positively oriented circles $|w|=r_1$ and $|w|=r_2$ are equal (used without proof in Pemantle, Wilson and Melczer, 2024, proof of Lemma 10.57).
+- [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
 
 ## Sources
 
