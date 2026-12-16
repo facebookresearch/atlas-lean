@@ -14,7 +14,9 @@ $$
 
 ## Expansion
 
-Proof prerequisite to attach: simultaneous surjectivity of the action on a finite family of pairwise nonisomorphic simple modules (§3.2, Theorem 3.2.2(ii), p. 46).
+- Prove that if $V$ is a simple left $A$-module and $v\in V$ is nonzero, then $V=Av$, so $V$ is finite-dimensional over $k$ (Etingof et al., proof of Theorem 3.5.4, p. 50).
+- Prove that if $V_1,\dots,V_r$ are pairwise nonisomorphic finite-dimensional simple left $A$-modules, then the action map $A\to\bigoplus_{i=1}^r\operatorname{End}_k(V_i)$ is surjective (Etingof et al., Theorem 3.2.2(ii), p. 46).
+- Prove that the number of isomorphism classes of simple left $A$-modules is at most $\dim_k A$ (Etingof et al., proof of Theorem 3.5.4, p. 50).
 
 ## Sources
 
