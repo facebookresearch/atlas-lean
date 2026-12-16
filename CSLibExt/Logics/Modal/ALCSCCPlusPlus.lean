@@ -8,9 +8,42 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.Modal.ALC
 public import Mathlib.Data.Set.Card
+
+/-!
+# The description logic ALCSCC++
+
+ALCSCC++ adds to the Boolean operations on concepts the constraint concepts `sat(φ)`, where `φ` is
+a formula of quantifier-free Boolean algebra with Presburger arithmetic (QFBAPA) whose set variables
+are role names and concepts. Over a finite interpretation, `sat(φ)` holds at an element `d` when `φ`
+is true with each concept read as its whole extension and each role read as the set of successors
+of `d`, so one constraint can compare counts of whole extensions with counts of successors.
+ALCISCC++ also allows inverse roles.
+
+## Main definitions
+
+* `ExtendedConcept`: the concepts, with QFBAPA formulas nested inside `sat`.
+* `Semantics`: an extension of each concept in each finite interpretation, with its defining
+  equations, together with `Semantics.Satisfiable`, `Semantics.QueryHolds` and
+  `Semantics.FiniteEntails`.
+* `semantics`: the semantics.
+
+## Implementation notes
+
+Concepts occur as set variables inside the formulas of `sat`, so `ExtendedConcept` is a nested
+inductive type. The extension is defined by structural recursion through that nesting, in one
+mutual block that evaluates concepts, formulas, constraints, set terms, Presburger terms and set
+variables. On formulas and terms, these helpers agree with the generic evaluation under the
+substitution that reads concepts through their extensions and roles through successors, which gives
+the equation for `sat`.
+
+## References
+
+* [F. Baader, B. Bednarczyk and S. Rudolph, *Satisfiability and query answering in description
+  logics with global and local cardinality constraints* (§2, pp. 4–5; §5, p. 21; §6,
+  p. 23)][baader2020cardinality]
+-/
 
 @[expose] public section
 
@@ -207,6 +240,134 @@ def Semantics.FiniteEntails {ConceptName RoleName Individual Var : Type} {invers
     (q : ConjunctiveQuery ConceptName RoleName Var inverseRoles) : Prop :=
   ∀ I : FiniteInterpretation ConceptName RoleName Individual, modelsKB I → S.QueryHolds I q
 
+-- Cardinalities make the extension noncomputable.
+noncomputable section
+
+-- The helpers below compute extensions by one structural recursion through the formulas nested in
+-- `sat`: on concepts, formulas, constraints, set terms, Presburger terms and set variables.
+mutual
+
+-- The extension of an extended concept in a finite interpretation.
+@[nolint docBlame]
+def extensionAux {ConceptName RoleName Individual : Type} {inverseRoles : Bool}
+    (I : FiniteInterpretation ConceptName RoleName Individual) :
+    ExtendedConcept ConceptName RoleName inverseRoles → Set I.base.Domain
+  | .alc C => {d | Satisfies I.base.modal d C}
+  | .and C D => extensionAux I C ∩ extensionAux I D
+  | .or C D => extensionAux I C ∪ extensionAux I D
+  | .not C => (extensionAux I C)ᶜ
+  | .sat con => {d | formulaHoldsAux I d con}
+
+-- Whether the formula of a constraint concept holds at `d`.
+@[nolint docBlame]
+def formulaHoldsAux {ConceptName RoleName Individual : Type} {inverseRoles : Bool}
+    (I : FiniteInterpretation ConceptName RoleName Individual) (d : I.base.Domain) :
+    Formula (RoleTerm RoleName inverseRoles ⊕ ExtendedConcept ConceptName RoleName inverseRoles) →
+      Prop
+  | .atom c => constraintHoldsAux I d c
+  | .and p q => formulaHoldsAux I d p ∧ formulaHoldsAux I d q
+  | .or p q => formulaHoldsAux I d p ∨ formulaHoldsAux I d q
+  | .not p => ¬ formulaHoldsAux I d p
+
+-- Whether an atomic constraint holds at `d`.
+@[nolint docBlame]
+def constraintHoldsAux {ConceptName RoleName Individual : Type}
+    {inverseRoles : Bool} (I : FiniteInterpretation ConceptName RoleName Individual)
+    (d : I.base.Domain) :
+    Constraint
+        (RoleTerm RoleName inverseRoles ⊕ ExtendedConcept ConceptName RoleName inverseRoles) →
+      Prop
+  | .setEq s t => setEvalAux I d s = setEvalAux I d t
+  | .subset s t => setEvalAux I d s ⊆ setEvalAux I d t
+  | .intEq k l => intEvalAux I d k = intEvalAux I d l
+  | .lt k l => intEvalAux I d k < intEvalAux I d l
+  | .divides n k => n ∣ intEvalAux I d k
+
+-- The set a set term denotes at `d`.
+@[nolint docBlame]
+def setEvalAux {ConceptName RoleName Individual : Type} {inverseRoles : Bool}
+    (I : FiniteInterpretation ConceptName RoleName Individual) (d : I.base.Domain) :
+    SetTerm (RoleTerm RoleName inverseRoles ⊕ ExtendedConcept ConceptName RoleName inverseRoles) →
+      Set I.base.Domain
+  | .var v => varEvalAux I d v
+  | .empty => ∅
+  | .univ => Set.univ
+  | .inter s t => setEvalAux I d s ∩ setEvalAux I d t
+  | .union s t => setEvalAux I d s ∪ setEvalAux I d t
+  | .compl s => (setEvalAux I d s)ᶜ
+
+-- The integer a Presburger term denotes at `d`.
+@[nolint docBlame]
+def intEvalAux {ConceptName RoleName Individual : Type} {inverseRoles : Bool}
+    (I : FiniteInterpretation ConceptName RoleName Individual) (d : I.base.Domain) :
+    IntegerTerm
+        (RoleTerm RoleName inverseRoles ⊕ ExtendedConcept ConceptName RoleName inverseRoles) →
+      Int
+  | .constant k => k
+  | .card s => (setEvalAux I d s).ncard
+  | .add k l => intEvalAux I d k + intEvalAux I d l
+  | .scale n k => n * intEvalAux I d k
+
+-- The set a set variable denotes at `d`: the successors of `d` for a role term, and the whole
+-- extension for a concept.
+@[nolint docBlame]
+def varEvalAux {ConceptName RoleName Individual : Type} {inverseRoles : Bool}
+    (I : FiniteInterpretation ConceptName RoleName Individual) (d : I.base.Domain) :
+    RoleTerm RoleName inverseRoles ⊕ ExtendedConcept ConceptName RoleName inverseRoles →
+      Set I.base.Domain
+  | .inl r => r.successors I d
+  | .inr C => extensionAux I C
+
+end
+
+section
+
+variable {ConceptName RoleName Individual : Type} {inverseRoles : Bool}
+
+private theorem setEvalAux_eq (I : FiniteInterpretation ConceptName RoleName Individual)
+    (d : I.base.Domain)
+    (s : SetTerm
+      (RoleTerm RoleName inverseRoles ⊕ ExtendedConcept ConceptName RoleName inverseRoles)) :
+    setEvalAux I d s = s.eval (varEvalAux I d) := by
+  induction s with
+  | var v => rfl
+  | empty => rfl
+  | univ => rfl
+  | inter s t hs ht => simp only [setEvalAux, SetTerm.eval, hs, ht]
+  | union s t hs ht => simp only [setEvalAux, SetTerm.eval, hs, ht]
+  | compl s hs => simp only [setEvalAux, SetTerm.eval, hs]
+
+private theorem intEvalAux_eq (I : FiniteInterpretation ConceptName RoleName Individual)
+    (d : I.base.Domain)
+    (k : IntegerTerm
+      (RoleTerm RoleName inverseRoles ⊕ ExtendedConcept ConceptName RoleName inverseRoles)) :
+    intEvalAux I d k = @IntegerTerm.eval _ _ I.finite_domain (varEvalAux I d) k := by
+  induction k with
+  | constant k => rfl
+  | card s => simp only [intEvalAux, IntegerTerm.eval, setEvalAux_eq]
+  | add k l hk hl => simp only [intEvalAux, IntegerTerm.eval, hk, hl]
+  | scale n k hk => simp only [intEvalAux, IntegerTerm.eval, hk]
+
+private theorem constraintHoldsAux_iff (I : FiniteInterpretation ConceptName RoleName Individual)
+    (d : I.base.Domain)
+    (c : Constraint
+      (RoleTerm RoleName inverseRoles ⊕ ExtendedConcept ConceptName RoleName inverseRoles)) :
+    constraintHoldsAux I d c ↔ @Constraint.Holds _ _ I.finite_domain (varEvalAux I d) c := by
+  cases c <;> simp only [constraintHoldsAux, Constraint.Holds, setEvalAux_eq, intEvalAux_eq]
+
+private theorem formulaHoldsAux_iff (I : FiniteInterpretation ConceptName RoleName Individual)
+    (d : I.base.Domain)
+    (p : Formula
+      (RoleTerm RoleName inverseRoles ⊕ ExtendedConcept ConceptName RoleName inverseRoles)) :
+    formulaHoldsAux I d p ↔ @Formula.Holds _ _ I.finite_domain (varEvalAux I d) p := by
+  induction p with
+  | atom c => simp only [formulaHoldsAux, Formula.Holds, constraintHoldsAux_iff]
+  | and p q hp hq => simp only [formulaHoldsAux, Formula.Holds, hp, hq]
+  | or p q hp hq => simp only [formulaHoldsAux, Formula.Holds, hp, hq]
+  | not p hp => simp only [formulaHoldsAux, Formula.Holds, hp]
+
+end
+
 /-- The description logic ALCSCC++ (`inverseRoles = false`) and its inverse-role extension
 ALCISCC++ (`inverseRoles = true`), over finite concept-name and role-name signatures.
 The wanted data assign extensions obeying `Semantics`' equations: unchanged ALC semantics,
@@ -221,7 +382,23 @@ Source: Baader, Bednarczyk and Rudolph, "Satisfiability and query answering in d
 logics with global and local cardinality constraints", ECAI 2020,
 doi:10.3233/FAIA200146, [arXiv:2002.06072v1](https://arxiv.org/abs/2002.06072v1),
 Sections 2, 5 and 6. -/
-def_wanted semantics (ConceptName RoleName : Type) [Finite ConceptName] [Finite RoleName]
-    (inverseRoles : Bool) : Semantics ConceptName RoleName inverseRoles
+def semantics (ConceptName RoleName : Type) [Finite ConceptName] [Finite RoleName]
+    (inverseRoles : Bool) : Semantics ConceptName RoleName inverseRoles :=
+  -- The wanted statement fixes these binders; the construction does not need them.
+  have _ : Finite ConceptName := inferInstance
+  have _ : Finite RoleName := inferInstance
+  { extension := fun I C => extensionAux I C
+    alc_extension := fun _ _ _ => rfl
+    and_extension := fun _ _ _ _ => rfl
+    or_extension := fun _ _ _ _ => rfl
+    not_extension := fun _ _ _ => rfl
+    sat_extension := fun _ I con => by
+      ext d
+      change formulaHoldsAux I d con ↔ _
+      rw [formulaHoldsAux_iff, Set.mem_ofPred_eq]
+      exact Iff.of_eq (congrArg (fun σ => @Formula.Holds _ _ I.finite_domain σ con)
+        (funext fun v => by cases v <;> rfl)) }
+
+end
 
 end Cslib.Logic.Modal.ALCSCCPlusPlusWanted
