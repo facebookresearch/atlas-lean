@@ -23,7 +23,7 @@ $$
 
 ## Expansion
 
-- Prove that $D_N(e^{i\theta}) = \sin((N + \tfrac12)\theta) / \sin(\tfrac12 \theta)$ for every real $\theta$ that is not an integer multiple of $2\pi$ (used without proof in Driver, 2003, proof of Proposition 28.11, (28.3), p. 603).
+- Prove that $D_N(e^{i\theta}) = \sin((N + \tfrac12)\theta) / \sin(\tfrac12 \theta)$ for every real $\theta$ that is not an integer multiple of $2\pi$ (Driver, 2003, §28.1.1, p. 602).
 - Prove that $\int_{\mathbb T} |D_N|\, dm \ge \tfrac{2}{\pi} \int_0^{(N + 1/2)\pi} \tfrac{|\sin y|}{y}\, dy$ (Driver, 2003, proof of Proposition 28.11, p. 603).
 - Prove that $\int_0^X \tfrac{|\sin y|}{y}\, dy \to \infty$ as $X \to \infty$ (used without proof in Driver, 2003, proof of Proposition 28.11, p. 603).
 
