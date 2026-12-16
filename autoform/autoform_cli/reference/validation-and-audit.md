@@ -198,6 +198,13 @@ root. Deeper ones, such as `definitions/` and `theorems/` buckets, are exempt.
 children. A roadmap root whose children are all chapter pages may hold 64; one
 root-level leaf returns it to 24. A `navigation: module` page may hold 120.
 
+The audit warns, without failing, with `map-overwide` at a folder article
+with more than 30 parts directly below it in the project map, which shows them
+in generated groups titled as pages of it (render reports the same level). A
+folder article is a part of the map unless its navigation is `collection` or
+`transparent`, which lends the parts below it to the part above it; the
+roadmap root is not counted, as the map groups its parts by area first.
+
 ### Elaboration limits
 
 With `--lean-root`, the audit reads the `maxHeartbeats`,
