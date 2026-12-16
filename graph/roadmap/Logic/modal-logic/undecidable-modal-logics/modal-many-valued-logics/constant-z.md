@@ -15,7 +15,11 @@ None.
 
 ## Expansion
 
-Record the elementary step that at a world with a successor, equal box and diamond values for the same variable force that value at every successor. Formulas (1) and (2) then transport the value of $z$ along the finite path from the root.
+- Prove that at a world $w$ with a successor, $\square 0$ takes the value $0$ (Vidal, 2022, proof of Lemma 3.3).
+- Prove that at such a world the formula $\neg\square 0\to(\square z\leftrightarrow\lozenge z)$ of $\Gamma_P$ gives $e(w,\square z)=e(w,\lozenge z)$ (Vidal, 2022, proof of Lemma 3.3).
+- Prove that at such a world the formula $\neg\square 0\to(z\leftrightarrow\square z)$ of $\Gamma_P$ gives $e(w,z)=e(w,\square z)$ (Vidal, 2022, proof of Lemma 3.3).
+- Prove that if $e(w,\square p)=e(w,\lozenge p)$ at a world $w$ with a successor, then $p$ takes this common value at every successor of $w$ (Vidal, 2022, proof of Lemma 3.3).
+- Prove that $e(w',z)=e(w,z)$ for every successor $w'$ of such a world $w$ (Vidal, 2022, proof of Lemma 3.3).
 
 ## Sources
 
