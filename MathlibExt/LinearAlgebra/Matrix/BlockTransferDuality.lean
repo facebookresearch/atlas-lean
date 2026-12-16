@@ -291,7 +291,8 @@ private lemma rawDual {n m} (A B C : Fin (n + 1) → Sq (Fin m)) (bunit : ∀ i,
 $A_j u_j+B_j u_{j+1}+C_j u_{j-1}$, with the out-of-range values $u_N=z u_0$ and
 $u_{-1}=z^{-1}u_{N-1}$. The argument $C_j$ is the lower block in *row* $j$. For at
 least three sites these are distinct positions; the top-right corner is $z^{-1}C_0$
-and the bottom-left corner is $z B_{N-1}$.
+and the bottom-left corner is $z B_{N-1}$. At $z=0$ the convention $0^{-1}=0$ applies, so
+both corner blocks are zero.
 
 Source: L. G. Molinari, *Determinants of block tridiagonal matrices*, Linear Algebra Appl.
 429 (2008), nos. 8–9, 2221–2226, DOI: 10.1016/j.laa.2008.06.015, read in
@@ -310,8 +311,8 @@ The additive convention for overlapping positions at one or two sites is defined
 /-- **Transfer matrix around one period.** From $(u_j,u_{j-1})$ to $(u_{j+1},u_j)$,
 the upper blocks of the one-step transfer are $B_j^{-1}(xI-A_j)$ and $-B_j^{-1}C_j$;
 the bottom blocks are $I$ and zero. The factors act in increasing site order, so the
-last site is the leftmost factor in the product. Invertible upper blocks $B_j$ are
-required for this to propagate the eigen-equation.
+last site is the leftmost factor in the product. For a singular $B_j$ the inverse is taken
+to be $0$, so that factor has zero upper blocks.
 
 Source: L. G. Molinari, *Determinants of block tridiagonal matrices*, Linear Algebra Appl.
 429 (2008), nos. 8–9, 2221–2226, DOI: 10.1016/j.laa.2008.06.015, read in
@@ -321,11 +322,13 @@ Source: L. G. Molinari, *Determinants of block tridiagonal matrices*, Linear Alg
   (List.ofFn fun j ↦ fromBlocks ((B j)⁻¹ * (x • (1 : Matrix (Fin m) (Fin m) ℂ) - A j))
     (-((B j)⁻¹ * C j)) 1 0).reverse.prod
 
-/-- **Determinant duality for cyclic block tridiagonal matrices.** For $N\ge3$ complex
-blocks of size $m$, a nonzero boundary twist $z$, and invertible $B_j$, the determinant
+/-- **Determinant duality for cyclic block tridiagonal matrices.** Take $N\ge3$ sites
+with complex $m\times m$ blocks $A_j,B_j,C_j$, every $B_j$ invertible, and a nonzero
+boundary twist $z$. Let $M(z)$ be the cyclic block tridiagonal matrix with boundary twist
+$z$ (`cyclicMatrix A B C z`), and let $T(x)$ be the ordered product of the one-step
+transfer matrices (`periodTransfer A B C x`). Then for every complex $x$, the determinant
 of $xI-M(z)$ multiplied by $(-z)^m$ equals $\prod_j\det B_j$ times the determinant of
-$T(x)-zI$. The identity holds at every $x$, including repeated eigenvalues, without
-assuming the intermediate Schur complements or the lower blocks $C_j$ are invertible.
+$T(x)-zI$. The lower blocks $C_j$ need not be invertible.
 
 Source: L. G. Molinari, *Determinants of block tridiagonal matrices*, Linear Algebra Appl.
 429 (2008), nos. 8–9, 2221–2226, DOI: 10.1016/j.laa.2008.06.015, read in
