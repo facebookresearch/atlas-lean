@@ -6,6 +6,10 @@ Let $(M,\tau)$ be a [tracial von Neumann algebra](tracial-ultraproduct-conventio
 
 - [Tracial-ultraproduct conventions](tracial-ultraproduct-conventions.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - [Kunnawalkam Elayavalli and Patchell, Sequential commutation in tracial von Neumann algebras, Journal of Functional Analysis 288 (2025), 110719](https://doi.org/10.1016/j.jfa.2024.110719).

@@ -1,6 +1,6 @@
 # Sequential commutation diameter and orbit count
 
-Let $(M,\tau)$ be a [tracial diffuse von Neumann algebra](tracial-ultraproduct-conventions.md). For an orbit $\mathcal O\subset\mathcal H(M)$ of [$\sim_M$](sequential-commutation-relation.md), where $\mathcal H(M)$ is the set of [Haar unitaries](haar-unitaries.md), define $\mathfrak R(\mathcal O):=\sup_{u,v\in\mathcal O}p_M(u,v)$, where [$p_M$](sequential-commutation-path-length.md) is the path length. Define by $\mathfrak R(M)$ the supremum of $\mathfrak R(\mathcal O)$ over all orbits $\mathcal O$ of $\sim_M$. We also define $\mathfrak O(M)$ to be the number of orbits of $\sim_M$ in $\mathcal H(M)$.
+Let $(M,\tau)$ be a [tracial diffuse von Neumann algebra](tracial-ultraproduct-conventions.md), that is, a tracial von Neumann algebra with no nonzero minimal projections. For an orbit $\mathcal O\subset\mathcal H(M)$ of [$\sim_M$](sequential-commutation-relation.md), where $\mathcal H(M)$ is the set of [Haar unitaries](haar-unitaries.md), define $\mathfrak R(\mathcal O):=\sup_{u,v\in\mathcal O}p_M(u,v)$, where [$p_M$](sequential-commutation-path-length.md) is the path length. Define by $\mathfrak R(M)$ the supremum of $\mathfrak R(\mathcal O)$ over all orbits $\mathcal O$ of $\sim_M$. We also define $\mathfrak O(M)$ to be the number of orbits of $\sim_M$ in $\mathcal H(M)$.
 
 ## Depends on
 
@@ -9,9 +9,9 @@ Let $(M,\tau)$ be a [tracial diffuse von Neumann algebra](tracial-ultraproduct-c
 - [Sequential commutation relation](sequential-commutation-relation.md)
 - [Sequential commutation path length](sequential-commutation-path-length.md)
 
-## Expansion
+## Proof depends on
 
-- Define diffuse von Neumann algebras.
+None.
 
 ## Sources
 
