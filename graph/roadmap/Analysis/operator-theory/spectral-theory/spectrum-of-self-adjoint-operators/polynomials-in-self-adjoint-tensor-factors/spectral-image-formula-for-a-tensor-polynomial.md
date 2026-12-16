@@ -8,6 +8,8 @@ The closure on the right is ordinary closure in $\mathbb R$. For a closed operat
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Closable operator and its closure](../../../symmetric-and-closed-unbounded-operators/closable-operator-and-closure.md)
 - [Tensor polynomial on the common power domain](tensor-polynomial-on-the-common-power-domain.md)
 - [Closedness of a partial linear map](../../partial-hilbert-operators/closed-partial-linear-map.md)
 - [Closure of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)

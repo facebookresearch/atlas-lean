@@ -24,7 +24,7 @@ $$\limsup_{t \to \infty} \frac{\ln \min_i x_i(t)}{t} < 0.$$
 
 ## Remarks
 
-The source's claims beyond the statement above. Hening and Nguyen's Theorem 4.1 reads: "Suppose $n$ species compete with each other according to (4.3), the number of species is greater than the number of resources $n > m$, the resources depend on the species densities according to (2.2) so that they eventually get exhausted and the random temporal environmental variation is linear, i.e. $g_i(x) = 1$ for all $x \in [0,\infty)^n$ and all $i = 1, \dots, n$. Then for any initial species densities $x(0) \in (0,\infty)^n$ with probability one at least one species will go extinct." (Theorem 4.1.)
+The source's claims beyond the statement above. Hening and Nguyen's Theorem 4.1: if $n$ species compete as in (4.3), there are more species than resources ($n > m$), the resources are functions of the species densities given by (2.2) in such a way that they are eventually used up, and the random temporal variation of the environment is linear, that is $g_i(x) = 1$ for every $x \in [0,\infty)^n$ and every $i = 1, \dots, n$, then from every initial vector of species densities $x(0) \in (0,\infty)^n$, almost surely, some species goes extinct (Theorem 4.1).
 
 ## Expansion
 

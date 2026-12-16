@@ -4,6 +4,8 @@ For self-adjoint factors $A_j$ and a real polynomial $P$, the operator $T_P$ on 
 
 ## Depends on
 
+- [Closable operator and its closure](../../../symmetric-and-closed-unbounded-operators/closable-operator-and-closure.md)
+- [Essentially self-adjoint operator and core](../../../symmetric-and-closed-unbounded-operators/essentially-self-adjoint-operator-and-core.md)
 - [Tensor polynomial on the common power domain](tensor-polynomial-on-the-common-power-domain.md)
 - [Closedness of a partial linear map](../../partial-hilbert-operators/closed-partial-linear-map.md)
 
