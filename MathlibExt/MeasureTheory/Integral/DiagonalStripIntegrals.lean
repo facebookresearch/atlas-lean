@@ -34,8 +34,8 @@ local notation "tent" => (fun y : ℝ ↦ Set.indicator (Set.Ioc 0 1) (fun t ↦
 On $\mathbb R^2$, the function is zero for $x<0$. For $x\ge0$ it is one if $x\le y<x+1$,
 minus one if $x+1\le y<x+2$, and zero otherwise.
 
-Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.11, p. 99. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, version 5.0, §11.4, Exercise 11.11, p. 99
+(the function f). -/
 @[expose] noncomputable def diagonalStripDifference (x y : ℝ) : ℝ :=
   if 0 ≤ x then band 0 x y - band 1 x y else 0
 
@@ -139,8 +139,9 @@ then in $x$ gives zero, whereas integrating first in $x$ and then in $y$ gives o
 is not integrable for product Lebesgue measure, so the integrability hypothesis of Fubini's
 theorem is not satisfied.
 
-Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.11, p. 99. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, version 5.0, §11.4, Exercise 11.11, p. 99
+(the two iterated integrals differ). The values 0 and 1 and the failure of product integrability are
+derived here. -/
 theorem diagonalStripDifference_iterated :
     (∫ x : ℝ, ∫ y : ℝ, diagonalStripDifference x y) = 0 ∧
       (∫ y : ℝ, ∫ x : ℝ, diagonalStripDifference x y) = 1 ∧
