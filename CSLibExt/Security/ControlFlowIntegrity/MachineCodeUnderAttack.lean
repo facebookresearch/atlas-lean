@@ -8,9 +8,24 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.PNat.Defs
 public import Mathlib.Logic.Function.Basic
+
+/-!
+# Machine code under a memory-corrupting attacker
+
+This module defines the machine of the formal study of control-flow integrity by Abadi, Budiu,
+Erlingsson and Ligatti: its instructions (`Instruction`), its states (`State`, read through
+`State.read`), the effect of an instruction (`execute`), the normal steps (`normalStep`) and
+the attack steps (`attackStep`). `machineCodeUnderAttack` gives the program entry states and
+the normal, attack and combined one-step relations of a program, as `MachineSemantics`. The
+relations are defined by the formulas of its statement, so its four laws hold by `Iff.rfl`.
+
+## References
+
+* [M. Abadi, M. Budiu, Ú. Erlingsson and J. Ligatti, *Control-flow integrity: principles,
+  implementations, and applications* (§§6.1–6.2.3, Figures 12–14)][abadi2007cfi].
+-/
 
 @[expose] public section
 
@@ -123,12 +138,21 @@ Source: M. Abadi, M. Budiu, Ú. Erlingsson and J. Ligatti,
 on Information and System Security 13(1), 2009; February 2007 author version,
 Sections 6.1–6.2.3 and Figures 13–14,
 https://cseweb.ucsd.edu/~dstefan/cse127-winter19/papers/abadi:cfi.pdf. -/
-def_wanted machineCodeUnderAttack (n : ℕ+) (decode : ℕ → Instruction) :
+def machineCodeUnderAttack (n : ℕ+) (decode : ℕ → Instruction) :
     {relations : MachineSemantics n //
       (∀ s : State n, relations.initial s ↔ s.pc = 0) ∧
       (∀ s t : State n, relations.normal s t ↔ normalStep decode s t) ∧
       (∀ s t : State n, relations.attack s t ↔ attackStep s t) ∧
       (∀ s t : State n,
-        relations.next s t ↔ relations.normal s t ∨ relations.attack s t)}
+        relations.next s t ↔ relations.normal s t ∨ relations.attack s t)} :=
+  ⟨{ initial := fun s => s.pc = 0
+     normal := normalStep decode
+     attack := attackStep
+     next := fun s t => normalStep decode s t ∨ attackStep s t },
+    fun _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl⟩
+
+-- The fields of `State` and `MachineSemantics` are described in their structures' docstrings.
+attribute [nolint docBlame] State.code State.data State.registers State.pc
+  MachineSemantics.initial MachineSemantics.normal MachineSemantics.attack MachineSemantics.next
 
 end Cslib.ControlFlowIntegrity
