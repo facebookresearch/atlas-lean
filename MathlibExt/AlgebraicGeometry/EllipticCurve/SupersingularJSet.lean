@@ -688,8 +688,8 @@ $\iota : \mathbb{F}_{p^2} \to \overline{\mathbb{F}}_p$ and a variable change $C$
 $\overline{\mathbb{F}}_p$ with $C \cdot E = \iota(E_0)$, the curve whose coefficients are those of
 $E_0$ mapped by $\iota$.
 
-Source: David Jao, Luca De Feo, "Towards Quantum-Resistant Cryptosystems from Supersingular
-Elliptic Curve Isogenies", PQCrypto (2011), Sections 2 and 2.2 (numbering of the authors' report
+Source: David Jao, Luca De Feo, *Towards Quantum-Resistant Cryptosystems from Supersingular
+Elliptic Curve Isogenies*, PQCrypto (2011), Sections 2 and 2.2 (numbering of the authors' report
 CACR 2011-32). -/
 theorem exists_variableChange_eq_map {p : ℕ} [Fact p.Prime]
     {E : WeierstrassCurve (AlgebraicClosure (ZMod p))} [E.IsElliptic]
