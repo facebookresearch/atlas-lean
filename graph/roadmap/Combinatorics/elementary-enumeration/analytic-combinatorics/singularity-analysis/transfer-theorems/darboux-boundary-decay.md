@@ -14,7 +14,7 @@ For $0<r<1$, Cauchy on the radius-$r$ circle gives $r^n[z^n]F=(2\pi)^{-1}\int_0^
 
 ## Depends on
 
-- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
+- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
 
 ## Proof depends on
 

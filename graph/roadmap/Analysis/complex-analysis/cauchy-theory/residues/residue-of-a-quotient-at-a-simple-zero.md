@@ -7,7 +7,7 @@ $$\operatorname{Res}_{z = z_0} \frac{f(z)}{g(z)} = \frac{f(z_0)}{g'(z_0)}.$$
 ## Depends on
 
 - [Residue of a function at a point](../residue-theorem/residue.md)
-- [Multiplicity of a root of $f = w$](../../entire-functions/tur-n-s-three-value-problem/root-mult.md)
+- [Multiplicity of a root of $f = w$](../../entire-functions/value-distribution-theory/tur-n-s-three-value-problem/root-mult.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 

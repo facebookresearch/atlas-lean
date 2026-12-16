@@ -1,4 +1,4 @@
-# AMR22 Problem2070
+# Bank–Laine conjecture
 
 - [Max Modulus](max-modulus.md)
 - [Order Growth](order-growth.md)

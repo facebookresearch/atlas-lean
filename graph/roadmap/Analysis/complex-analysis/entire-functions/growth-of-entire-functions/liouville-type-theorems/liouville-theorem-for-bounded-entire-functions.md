@@ -5,11 +5,11 @@ Let $f:\mathbb C\to\mathbb C$ be entire. If its image lies in some open disk of 
 ## Depends on
 
 - [Entire functions](../growth-of-entire-functions-along-continua/entire.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md)
 
 ## Proof depends on
 
-- [ML estimate for contour integrals](../../cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md): applied on a circle parametrized at constant speed.
+- [ML estimate for contour integrals](../../../cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md): applied on a circle parametrized at constant speed.
 
 ## Expansion
 

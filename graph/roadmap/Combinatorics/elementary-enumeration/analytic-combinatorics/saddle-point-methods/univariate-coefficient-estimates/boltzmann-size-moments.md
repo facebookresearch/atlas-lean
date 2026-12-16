@@ -6,9 +6,9 @@ If the support of $G$ contains at least two indices, then $b(r)>0$ and $a$ is st
 
 ## Depends on
 
-- [Tilted coefficient measure](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-tilted-measure.md)
-- [Hayman auxiliary function $A$](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-a.md)
-- [Hayman auxiliary function $B$](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-b.md)
+- [Tilted coefficient measure](../../../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions/wiman-valiron-theory/wiman-tilted-measure.md)
+- [Hayman auxiliary function $A$](../../../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions/hayman-admissibility/hayman-auxiliary-a.md)
+- [Hayman auxiliary function $B$](../../../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions/hayman-admissibility/hayman-auxiliary-b.md)
 
 ## Proof depends on
 

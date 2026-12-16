@@ -15,7 +15,7 @@ Conventions: with coefficients in $\mathbb{Z}$ instead of $\mathbb{Z}[z]$ the pr
 
 - [Hilbert's tenth problem over a ring](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/hilbert-s-tenth-problem-over-a-ring.md)
 - [Commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Entire functions](../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md)
+- [Entire functions](../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions/growth-of-entire-functions-along-continua/entire.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

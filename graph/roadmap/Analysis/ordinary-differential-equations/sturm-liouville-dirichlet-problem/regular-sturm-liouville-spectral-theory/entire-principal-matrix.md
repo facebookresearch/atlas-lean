@@ -6,7 +6,7 @@ For a regular Sturm–Liouville equation on $(a,b)$, fix $x_0,x\in(a,b)$. Write 
 
 - [Regular Sturm–Liouville equation](regular-equation.md)
 - [Fundamental matrix of a linear system](../../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md)
-- [Entire functions](../../../complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md)
+- [Entire functions](../../../complex-analysis/entire-functions/growth-of-entire-functions/growth-of-entire-functions-along-continua/entire.md)
 
 ## Proof depends on
 

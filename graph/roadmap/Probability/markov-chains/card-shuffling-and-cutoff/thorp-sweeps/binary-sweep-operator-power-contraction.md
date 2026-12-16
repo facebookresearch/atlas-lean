@@ -11,7 +11,7 @@ For $d\ge 1$, let $G_d$ be the symmetric group of the slots $\{0,1\}^d$, and let
 
 - [Conditional sweep moments on perturbed product grids](conditional-perturbed-grid-moments.md)
 - [Boundary maximum principle for subharmonic functions](../../../../Analysis/potential-theory/subharmonic-functions/subharmonic-boundary-maximum-principle.md)
-- [Jensen's inequality for the logarithm of an analytic function](../../../../Analysis/not-yet-classified/log-norm-le-circle-average-log-norm.md)
+- [Jensen's inequality for the logarithm of an analytic function](../../../../Analysis/complex-analysis/entire-functions/zeros-of-entire-functions/jensen-s-formula/log-norm-le-circle-average-log-norm.md)
 
 ## Sources
 

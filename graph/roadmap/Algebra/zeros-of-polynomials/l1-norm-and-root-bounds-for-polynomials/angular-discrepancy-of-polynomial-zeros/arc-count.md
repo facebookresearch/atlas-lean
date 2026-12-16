@@ -20,7 +20,7 @@ $$
 ## Proof depends on
 
 - Soundararajan, Lemma 3 (v1, p. 5), credited there to an observation of Schur: replacing each root by its direction preserves the arc counts and does not increase $h$.
-- [Jensen's formula](../../../../Analysis/complex-analysis/entire-functions/jensen-formula.md), including the case of zeros on the circle. For the projected polynomial, Lemma 4 and (7) in v1, pp. 6–7, relate its logarithm on the circle to the Fourier sums of its root directions. Proposition 5 (pp. 7–8) bounds the discrepancy tested against a smooth weight.
+- [Jensen's formula](../../../../Analysis/complex-analysis/entire-functions/zeros-of-entire-functions/jensen-s-formula/jensen-formula.md), including the case of zeros on the circle. For the projected polynomial, Lemma 4 and (7) in v1, pp. 6–7, relate its logarithm on the circle to the Fourier sums of its root directions. Proposition 5 (pp. 7–8) bounds the discrepancy tested against a smooth weight.
 - [Fourier series](../../../../Analysis/harmonic-analysis/fourier-series/README.md), for the periodic convolution in Lemma 6 (v1, pp. 8–10). Soundararajan’s §5 (pp. 10–11) convolves an enlarged arc with a triangular kernel of integral one for normalized circle measure. Balancing the resulting smoothing and arc-length errors gives the upper bound; the complementary arc gives the other sign.
 
 ## Expansion

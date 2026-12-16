@@ -29,4 +29,4 @@ Attach holomorphy of the shifted power series and uniqueness of its coefficients
 
 - [Local normal form at a zero, meromorphic order](exists-eq-pow-of-meromorphic-order-at-eq.md)
 - [If a function is holomorphic on a neighbourhood of a closed disc of positive radius and is not identically zero on its interior, it has finitely many zeros in that interior](../finite-zeros-in-ball-of-not-identically.md)
-- [Multiplicity at a prescribed value](../../entire-functions/tur-n-s-three-value-problem/root-mult.md): multiplicity defined through the meromorphic order.
+- [Multiplicity at a prescribed value](../../entire-functions/value-distribution-theory/tur-n-s-three-value-problem/root-mult.md): multiplicity defined through the meromorphic order.

@@ -14,7 +14,7 @@ Both error bounds are uniform over the indicated integers $N$ as $n\to\infty$, f
 
 ## Depends on
 
-- [Hayman auxiliary function $A$](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-a.md)
+- [Hayman auxiliary function $A$](../../../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions/hayman-admissibility/hayman-auxiliary-a.md)
 - [Logarithmic mean and variance coefficients](../../limit-laws-for-combinatorial-parameters/gaussian-and-discrete-schemas/analytic-mean-and-variance.md)
 
 ## Proof depends on

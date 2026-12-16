@@ -27,7 +27,7 @@ Evaluate each expanded term by the reciprocal gamma integral and recurrence. In 
 ## Depends on
 
 - [Algebraic and logarithmic model functions](algebraic-logarithmic-models.md)
-- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
+- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
 - [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
 
 ## Proof depends on

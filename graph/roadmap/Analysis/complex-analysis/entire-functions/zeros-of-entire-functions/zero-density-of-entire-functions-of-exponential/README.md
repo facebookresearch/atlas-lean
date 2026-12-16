@@ -1,4 +1,4 @@
-# Unimodular Taylor
+# Zero density of entire functions of exponential type
 
 - [Zero Count](zero-count.md)
 - [Zero Count eq finsum analytic Order Nat At](zero-count-eq-finsum-analytic-order-nat.md)

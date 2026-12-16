@@ -11,7 +11,7 @@ The displayed choice of imaginary part has value zero at the origin.
 ## Depends on
 
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): the Laplace equation in two real coordinates.
-- [Entire functions](../../complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md)
+- [Entire functions](../../complex-analysis/entire-functions/growth-of-entire-functions/growth-of-entire-functions-along-continua/entire.md)
 - [Tri Hex Plane Coordinates](../../../StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/tri-hex/plane-positions-of-the-triangular-and-hexagonal/tri-hex-plane-coordinates.md): the identification of a complex number with its real and imaginary coordinates.
 
 ## Proof depends on

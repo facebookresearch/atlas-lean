@@ -14,7 +14,7 @@ Let $n \ge 1$ and let $u \in C^2(\mathbb{R}^n)$ be harmonic on $\mathbb{R}^n$ an
 
 ## Related topics
 
-- [Liouville-type theorems](../../complex-analysis/entire-functions/liouville-type-theorems/README.md): the theorem for bounded entire functions.
+- [Liouville-type theorems](../../complex-analysis/entire-functions/growth-of-entire-functions/liouville-type-theorems/README.md): the theorem for bounded entire functions.
 
 ## Sources
 

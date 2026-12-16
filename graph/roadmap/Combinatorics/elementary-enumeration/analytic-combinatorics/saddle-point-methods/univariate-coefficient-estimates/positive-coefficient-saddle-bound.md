@@ -6,7 +6,7 @@ If $n>m$, the radius that minimizes the circular upper bound $G(r)r^{-n}$ instea
 
 ## Depends on
 
-- [Hayman auxiliary function $A$](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-a.md)
+- [Hayman auxiliary function $A$](../../../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions/hayman-admissibility/hayman-auxiliary-a.md)
 
 ## Proof depends on
 

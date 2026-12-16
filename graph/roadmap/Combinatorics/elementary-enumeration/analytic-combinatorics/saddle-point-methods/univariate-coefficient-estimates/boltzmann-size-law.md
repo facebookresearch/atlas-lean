@@ -4,12 +4,12 @@ Let $G(z)=\sum_{k\ge0}g_kz^k$ be a nonzero series with nonnegative real coeffici
 
 ## Depends on
 
-- [Tilted coefficient measure](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-tilted-measure.md)
+- [Tilted coefficient measure](../../../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions/wiman-valiron-theory/wiman-tilted-measure.md)
 - [Probability generating function](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf.md)
 
 ## Proof depends on
 
-- [Point masses of the Wiman coefficient measure](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-coefficient-measure-singleton.md)
+- [Point masses of the Wiman coefficient measure](../../../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions/wiman-valiron-theory/wiman-coefficient-measure-singleton.md)
 
 ## Sources
 

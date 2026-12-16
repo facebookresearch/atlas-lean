@@ -13,7 +13,7 @@ Without specified parameters, logarithmic type means that such a pair exists.
 
 ## Depends on
 
-- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
+- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
 - [Dominant singularities of a Taylor series](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/dominant-singularity.md)
 - [Delta domains](delta-domain.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)

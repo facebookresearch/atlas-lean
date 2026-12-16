@@ -21,7 +21,7 @@ Use Cauchy estimates on that disc to bound each of the first $k$ derivatives of 
 ## Depends on
 
 - [Algebraic and logarithmic model functions](algebraic-logarithmic-models.md)
-- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
+- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
 
 ## Proof depends on
 

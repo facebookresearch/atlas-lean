@@ -10,7 +10,7 @@ Let $G \subseteq \mathbb{C}$ and $f : G \to \mathbb{C}$. The function $f$ is *ho
 
 ## Related topics
 
-- [Entire functions](../../entire-functions/growth-of-entire-functions-along-continua/entire.md): functions differentiable at every point of $\mathbb{C}$.
+- [Entire functions](../../entire-functions/growth-of-entire-functions/growth-of-entire-functions-along-continua/entire.md): functions differentiable at every point of $\mathbb{C}$.
 
 ## Sources
 

@@ -10,7 +10,7 @@ Let $U\subseteq\mathbb C$ be open. Suppose that the holomorphic functions $f_n:U
 - [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md): the closed disc required to lie in $U$.
 - [Circle in the plane](../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md): the circle on which $f$ must not vanish.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the disc in which zeros are counted.
-- [Multiplicity of a root of $f = w$](../../entire-functions/tur-n-s-three-value-problem/root-mult.md): multiplicity at target value zero.
+- [Multiplicity of a root of $f = w$](../../entire-functions/value-distribution-theory/tur-n-s-three-value-problem/root-mult.md): multiplicity at target value zero.
 
 ## Proof depends on
 

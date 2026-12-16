@@ -10,7 +10,7 @@ $$
 
 - [Regular Sturm–Liouville operator with separated boundary conditions](separated-boundary-operator.md)
 - [Boundary Wronskian of a separated Sturm–Liouville problem](boundary-wronskian.md)
-- [Entire functions](../../../complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md)
+- [Entire functions](../../../complex-analysis/entire-functions/growth-of-entire-functions/growth-of-entire-functions-along-continua/entire.md)
 
 ## Proof depends on
 

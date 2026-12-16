@@ -11,15 +11,15 @@ $$
 ## Depends on
 
 - [Entire functions](../growth-of-entire-functions-along-continua/entire.md)
-- [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
-- [Partition of an interval](../../../real-functions/integration/riemann-integral/partition.md)
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
+- [Partition of an interval](../../../../real-functions/integration/riemann-integral/partition.md)
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
 
 ## Proof depends on
 
-- [Homotopy of continuous maps](../../../../Topology/algebraic-topology/homotopy-theory/homotopy.md): the contraction is a homotopy through closed paths.
+- [Homotopy of continuous maps](../../../../../Topology/algebraic-topology/homotopy-theory/homotopy.md): the contraction is a homotopy through closed paths.
 
 ## Expansion
 
@@ -27,7 +27,7 @@ Link the winding-number form of Cauchy's theorem (Wilkins, Course 214, Theorem 6
 
 ## Related topics
 
-- [Cauchy's theorem for a curve minus small circles](../../cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
+- [Cauchy's theorem for a curve minus small circles](../../../cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
 
 ## Sources
 
