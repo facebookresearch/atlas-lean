@@ -32,9 +32,9 @@ and is **asymptotically optimal** (decay rate $2\rho_1$) whenever $\bar{U}(0, x_
 
 ## Expansion
 
-1. Prove the limiting variational lower bound for $Q^\varepsilon(t, x; \bar{u})$ assumed in [Subsolution comparison for the multiscale variational limit](subsolution-comparison-for-multiscale-variational-limit.md), for the cell-corrected control $v^*$ (used without proof in Section 4, proof of Theorem 4.1).
-2. Prove that, under the cell-corrected control $v^*$, the $O(\varepsilon/\delta)$ drift terms vanish in the limit (Dupuis–Spiliopoulos–Wang 2012, Section 4).
-3. Prove that, under the cell-corrected control $v^*$, the controlled occupation measures of the fast variable are tight (Dupuis–Spiliopoulos–Wang 2012, Section 4).
+- Prove the limiting variational lower bound for $Q^\varepsilon(t, x; \bar{u})$ assumed in [Subsolution comparison for the multiscale variational limit](subsolution-comparison-for-multiscale-variational-limit.md), for the cell-corrected control $v^*$ (used without proof in Dupuis, Spiliopoulos and Wang, 2012, Section 4, proof of Theorem 4.1).
+- Prove that, under the cell-corrected control $v^*$, the $O(\varepsilon/\delta)$ drift terms vanish in the limit (used without proof in Dupuis, Spiliopoulos and Wang, 2012, Section 4, proof of Theorem 4.1, citing Dupuis and Spiliopoulos, Large deviations for multiscale diffusion via weak convergence methods, 2012, Proposition 3.1 and Theorem 2.8).
+- Prove that, under the cell-corrected control $v^*$, the controlled occupation measures of the fast variable are tight (used without proof in Dupuis, Spiliopoulos and Wang, 2012, Section 4, proof of Theorem 4.1, citing Dupuis and Spiliopoulos, Large deviations for multiscale diffusion via weak convergence methods, 2012, Proposition 3.1 and Theorem 2.8).
 
 ## Sources
 
