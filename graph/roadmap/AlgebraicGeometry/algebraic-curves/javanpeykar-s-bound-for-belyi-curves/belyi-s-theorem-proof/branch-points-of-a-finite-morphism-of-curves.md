@@ -25,12 +25,11 @@ B) \to Y \setminus B$ is unramified.
 - Prove that a morphism of schemes is finite if and only if it is affine and proper (Stacks, Tag 01WN).
 - Prove that proper morphisms of schemes are closed (Stacks, Tag 01W1).
 - Prove that if $U\subseteq X$ is a nonempty open subscheme on which $f$ is unramified and $B=f(X\setminus U)$, then $f^{-1}(Y\setminus B)\subseteq U$ and $f^{-1}(Y\setminus B)\to Y\setminus B$ is unramified (used without proof in Vakil, §21.4, pp. 617–618).
-- Define finite morphisms of schemes (used without definition in Vakil, §21.4, pp. 617–618).
-- Define proper morphisms of schemes (used without definition in Vakil, §21.4, pp. 617–618).
-- Define the relative dimension of a morphism of schemes (used without definition in Vakil, §21.4, pp. 617–618).
-- Define geometrically irreducible schemes over a field (used without definition in Vakil, §21.4, pp. 617–618).
-- Define closed points of a scheme (used without definition in Vakil, §21.4, pp. 617–618).
-- Define unramified morphisms of schemes (used without definition in Vakil, §21.4, pp. 617–618).
+- Define a morphism $f\colon X\to Y$ of schemes to be *finite* if for every affine open subset $\operatorname{Spec}B$ of $Y$, the preimage $f^{-1}(\operatorname{Spec}B)$ is the spectrum of a finite $B$-algebra (Vakil, 2025, §8.3.5, p. 238).
+- Define a morphism of schemes to be *proper* if it is separated, of finite type and universally closed (Vakil, 2025, Definition 11.4.1, p. 325).
+- Define a $k$-scheme $X$ to be *geometrically irreducible* if for every algebraically closed field $K$ containing $k$, the fiber $X\times_{\operatorname{Spec}k}\operatorname{Spec}K$ of the structure morphism is irreducible (Vakil, 2025, §10.5.2, pp. 293–294).
+- Define a point $p$ of a scheme to be *closed* if $\{p\}$ is a closed subset (Vakil, 2025, Definition 3.6.8, p. 121).
+- Define a morphism $f\colon X\to Y$ of schemes to be *unramified* if it is locally of finite type and its sheaf of relative differentials $\Omega_{X/Y}$ is zero (Vakil, 2025, §21.7, p. 632).
 
 ## Sources
 
@@ -43,3 +42,4 @@ B) \to Y \setminus B$ is unramified.
   automatically separable in characteristic 0".
 - B. Köck, *Belyi's theorem revisited*, Beitr. Algebra Geom. 45 (2004), no. 1, 253–265, <https://www.emis.de/ft/11086>, proof of Theorem 3.3, p. 262, where the critical values of the chosen morphism
   form the finite set to which Lemma 3.5 is applied.
+- R. Vakil, *The Rising Sea: Foundations of Algebraic Geometry*, draft of October 21, 2025, Definition 3.6.8, p. 121; §8.3.5, p. 238; §10.5.2, pp. 293–294; Definition 11.4.1, p. 325; §21.7, p. 632.

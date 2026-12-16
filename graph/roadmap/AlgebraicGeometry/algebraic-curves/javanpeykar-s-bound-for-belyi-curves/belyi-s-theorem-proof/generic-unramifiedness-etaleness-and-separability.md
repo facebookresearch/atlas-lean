@@ -1,12 +1,12 @@
 # Generic unramifiedness, étaleness, and separability
 
-Let $k$ be a [field](../../../../Algebra/rings-and-fields/field.md) and let $f \colon X \to Y$ be a nonconstant morphism of
+Let $k$ be a [field](../../../../Algebra/rings-and-fields/field.md) and let $f \colon X \to Y$ be a nonconstant morphism, that is, one whose image is not a single point, of
 [smooth](../../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md) [curves](curve-over-a-field.md) over $k$. Write $k(X)$ and $k(Y)$ for
-the function fields of $X$ and $Y$, with the extension $k(X)/k(Y)$ induced by
+the function fields of $X$ and $Y$, the local rings at their generic points, with the extension $k(X)/k(Y)$ induced by
 $f$. The following conditions are equivalent:
 
 1. There exists a nonempty open $U \subset X$ such that
-   $f|_U \colon U \to Y$ is unramified.
+   $f|_U \colon U \to Y$ is unramified, that is, locally of finite type with sheaf of relative differentials $\Omega_{U/Y}=0$.
 2. There exists a nonempty open $U \subset X$ such that
    $f|_U \colon U \to Y$ is [étale](../../../schemes-and-morphisms/etale-morphism-of-schemes.md).
 3. The extension $k(X)/k(Y)$ is [finite](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
@@ -27,14 +27,12 @@ $f$. The following conditions are equivalent:
 
 ## Expansion
 
-- Prove that a nonconstant morphism $f\colon X\to Y$ of curves over $k$ is dominant, induces a finite extension $k(X)/k(Y)$, and is [flat](../../../schemes-and-morphisms/flat-morphism-of-schemes.md) (Stacks, Lemma 53.2.3, Tag 0CCK).
+- Define a morphism of schemes to be *dominant* if its image is dense in the target (Vakil, 2025, §7.5, p. 217).
+- Prove that a nonconstant morphism $f\colon X\to Y$ of curves over $k$ is dominant (used without proof in The Stacks Project, proof of Lemma 53.2.3, Tag 0CCK).
+- Prove that the extension $k(X)/k(Y)$ induced by a nonconstant morphism of curves over $k$ is finite (used without proof in The Stacks Project, proof of Lemma 53.12.1, Tag 0C1C).
+- Prove that a nonconstant morphism of curves over $k$ with normal target is [flat](../../../schemes-and-morphisms/flat-morphism-of-schemes.md) (The Stacks Project, Lemma 53.2.3, Tag 0CCK).
 - Prove that a flat morphism locally of finite presentation is étale at a point if and only if it is unramified at that point (Stacks, Tag 02GV).
-- Prove that if $k(X)/k(Y)$ is finite separable then $f$ is smooth on a nonempty open subscheme of $X$ (used without proof in Stacks, proof of Lemma 53.12.1, citing Tag 07ND).
-- Define nonconstant morphisms of curves (used without definition in Stacks, Lemma 53.12.1, Tag 0C1C).
-- Define dominant morphisms of schemes (used without definition in Stacks, Lemma 53.12.1, Tag 0C1C).
-- Define the function field of an integral scheme (used without definition in Stacks, Lemma 53.12.1, Tag 0C1C).
-- Define open subschemes of a scheme (used without definition in Stacks, Lemma 53.12.1, Tag 0C1C).
-- Define unramified morphisms of schemes (used without definition in Stacks, Lemma 53.12.1, Tag 0C1C).
+- Prove that if $k(X)/k(Y)$ is finite separable then $f$ is smooth on a nonempty open subscheme of $X$ (The Stacks Project, Algebra, Lemma 10.140.9, Tag 07ND).
 
 ## Sources
 
@@ -45,3 +43,5 @@ $f$. The following conditions are equivalent:
 - The Stacks project, Algebraic Curves, Lemma 53.2.3 (Tag 0CCK), statement
   and proof, <https://stacks.math.columbia.edu/tag/0CCK>, at the same pinned
   commit.
+- The Stacks project, Algebra, Lemma 10.140.9 (Tag 07ND), <https://stacks.math.columbia.edu/tag/07ND>, at the same pinned commit.
+- R. Vakil, *The Rising Sea: Foundations of Algebraic Geometry*, draft of October 21, 2025, <https://math.stanford.edu/~vakil/216blog/FOAGoct2125public.pdf>, §7.5, p. 217.
