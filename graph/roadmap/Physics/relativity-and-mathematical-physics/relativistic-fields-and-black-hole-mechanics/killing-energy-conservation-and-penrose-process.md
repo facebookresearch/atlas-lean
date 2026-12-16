@@ -30,15 +30,9 @@ Setting. $(M, g)$ is a smooth time-oriented Lorentzian manifold of signature $(-
 - [Negative Killing energy where the Killing field is spacelike](../../physical-cosmology/rotating-black-holes/negative-killing-energy.md)
 - [Frame dragging around a Kerr black hole](../../physical-cosmology/rotating-black-holes/kerr-frame-dragging.md)
 
-## Remarks
-
-Part 1 is $\frac{d}{d\lambda} g(\dot\gamma, \xi) = g(\dot\gamma, \nabla_{\dot\gamma}\xi) = \dot\gamma^a \dot\gamma^b \nabla_a \xi_b = 0$, by the geodesic equation and the antisymmetry of $\nabla_a\xi_b$. If a fragment of energy $E$ and angular momentum $L$ falls in and the hole settles to a Kerr hole with $\delta M = E$ and $\delta J = L$, part 4 gives $\delta M \ge \Omega_H\, \delta J$; Christodoulou showed this is equivalent to $\delta M_{\mathrm{irr}} \ge 0$ for the [irreducible mass](../../physical-cosmology/rotating-black-holes/kerr-irreducible-mass.md), which bounds the energy the Penrose process can extract.
-
 ## Sources
 
-- R. Penrose, "Gravitational collapse: the role of general relativity", *Rivista del Nuovo Cimento* 1 (1969), 252–276; reprinted in *General Relativity and Gravitation* 34 (2002), 1141–1165.
-- R. Penrose and R. M. Floyd, "Extraction of rotational energy from a black hole", *Nature Physical Science* 229 (1971), 177–179. https://doi.org/10.1038/physci229177a0
-- D. Christodoulou, "Reversible and irreversible transformations in black-hole physics", *Physical Review Letters* 25 (1970), 1596–1597. https://doi.org/10.1103/PhysRevLett.25.1596
-- H. S. Reall, [*Black Holes*](http://www.damtp.cam.ac.uk/user/hsr1000/black_holes_lectures_2024.pdf), Cambridge Part III (2024), §7.3 (the Killing field $\partial_t + \Omega_H \partial_\phi$ normal to the future horizon $r = r_+$) and §7.6 (the Penrose process).
-- R. M. Wald, *General Relativity*, University of Chicago Press, 1984. https://doi.org/10.7208/chicago/9780226870373.001.0001, Appendix C.3 (conserved quantities along geodesics from Killing fields) and §12.4 (energy extraction from black holes).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §30.6 (Killing vectors and energy flow) and §30.7 (energy outflow from negative-energy orbits).
+- R. Brito, V. Cardoso and P. Pani, *Superradiance*, Lecture Notes in Physics 906, Springer, 2015 ([arXiv:1501.06570v5](https://arxiv.org/abs/1501.06570v5)), §4.3.
+- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Appendix C.3 and §12.4 (not read; unverified).
+- H. S. Reall, *Black Holes*, Cambridge Part III lecture notes (2024), §7.3 and §7.6 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §§30.6–30.7 (not read; unverified).

@@ -31,8 +31,4 @@ Hawking, King and McCarthy proved the conclusion for strongly causal spacetimes 
 
 ## Sources
 
-- D. B. Malament, "The class of continuous timelike curves determines the topology of spacetime", *Journal of Mathematical Physics* 18 (1977), 1399–1404. https://doi.org/10.1063/1.523436
-- S. W. Hawking, A. R. King and P. J. McCarthy, "A new topology for curved space-time which incorporates the causal, differential, and conformal structures", *Journal of Mathematical Physics* 17 (1976), 174–181. https://doi.org/10.1063/1.522874
-- L. Bombelli, J. Lee, D. Meyer and R. D. Sorkin, "Space-time as a causal set", *Physical Review Letters* 59 (1987), 521–524. https://doi.org/10.1103/PhysRevLett.59.521
-- E. Minguzzi and M. Sánchez, "The causal hierarchy of spacetimes", in *Recent Developments in Pseudo-Riemannian Geometry*, ESI Lectures in Mathematics and Physics, EMS, 2008, pp. 299–358. https://doi.org/10.4171/051-1/9
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §33.1 (theories where geometry has discrete elements).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §33.1 (not read; unverified).

@@ -48,7 +48,6 @@ Part 1 uses $t(\operatorname{grad}\varphi) = t_a h^{ab}\nabla_b\varphi = 0$. In 
 
 ## Sources
 
-- A. Trautman, "Foundations and current problems of general relativity", in S. Deser and K. W. Ford (eds.), *Lectures on General Relativity* (Brandeis Summer Institute in Theoretical Physics 1964), Vol. 1, Prentice-Hall, 1965, pp. 1–248.
-- D. B. Malament, *Topics in the Foundations of General Relativity and Newtonian Gravitation Theory*, Chicago Lectures in Physics, University of Chicago Press, 2012, Chapter 4 (the geometrization of Newtonian gravitation, Trautman's geometrization theorem).
-- C. W. Misner, K. S. Thorne and J. A. Wheeler, *Gravitation*, W. H. Freeman, 1973, Chapter 12 (Newtonian gravity in the language of curved spacetime).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §17.3–§17.5 (Newtonian dynamics in spacetime terms, the principle of equivalence, Cartan's "Newtonian spacetime").
+- D. B. Malament, *Topics in the Foundations of General Relativity and Newtonian Gravitation Theory*, Chicago Lectures in Physics, University of Chicago Press, 2012, Chapter 4 (not read; unverified).
+- C. W. Misner, K. S. Thorne and J. A. Wheeler, *Gravitation*, W. H. Freeman, 1973, Chapter 12 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §§17.3–17.5 (not read; unverified).

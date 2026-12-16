@@ -42,6 +42,5 @@ GRW suggested $r_C \approx 10^{-7}\,\mathrm{m}$ and $\lambda \approx 10^{-16}\,\
 
 ## Sources
 
-- G. C. Ghirardi, A. Rimini and T. Weber, "Unified dynamics for microscopic and macroscopic systems", *Physical Review D* 34 (1986), 470–491. https://doi.org/10.1103/PhysRevD.34.470
-- A. Bassi and G. C. Ghirardi, "Dynamical reduction models", *Physics Reports* 379 (2003), 257–426. https://doi.org/10.1016/S0370-1573(03)00103-0
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §29.2 (unconventional ontologies for quantum theory).
+- A. Bassi and G. C. Ghirardi, "Dynamical reduction models", *Physics Reports* 379 (2003), 257–426 ([arXiv:quant-ph/0302164v2](https://arxiv.org/abs/quant-ph/0302164v2)), §§6.1–6.2 and §6.6.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §29.2 (not read; unverified).

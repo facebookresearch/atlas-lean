@@ -40,12 +40,9 @@ None.
 
 ## Remarks
 
-For $n = 2$ the idempotent is $f_2 = 1 - d^{-1} e_1$: indeed $f_2^2 = 1 - 2d^{-1}e_1 + d^{-2} d\, e_1 = f_2$ and $e_1 f_2 = e_1 - e_1 = 0$. Spin-network evaluations such as [the theta network](../spin-networks-and-loop-variables/theta-network-evaluation.md) place $f_a$ on an edge labelled $a$; Penrose's binor calculus is the case $A = -1$.
+For $n = 2$ the idempotent is $f_2 = 1 - d^{-1} e_1$. Spin-network evaluations such as [the theta network](../spin-networks-and-loop-variables/theta-network-evaluation.md) place $f_a$ on an edge labelled $a$; Penrose's binor calculus is the case $A = -1$.
 
 ## Sources
 
-- H. N. V. Temperley and E. H. Lieb, "Relations between the 'percolation' and 'colouring' problem and other graph-theoretical problems associated with regular planar lattices: some exact results for the 'percolation' problem", *Proceedings of the Royal Society of London A* 322 (1971), 251–280. https://doi.org/10.1098/rspa.1971.0067
-- V. F. R. Jones, "Index for subfactors", *Inventiones Mathematicae* 72 (1983), 1–25. https://doi.org/10.1007/BF01389127
-- H. Wenzl, "On sequences of projections", *Comptes Rendus Mathématiques de l'Académie des Sciences, La Société Royale du Canada* 9 (1987), 5–9.
-- L. H. Kauffman and S. L. Lins, *Temperley-Lieb Recoupling Theory and Invariants of 3-Manifolds*, Annals of Mathematics Studies 134, Princeton University Press, 1994. https://doi.org/10.1515/9781400882533 (the Temperley–Lieb algebra, Jones–Wenzl projectors and their recursion).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.6 (spin networks).
+- P. Fendley and V. Krushkal, "Tutte chromatic identities from the Temperley–Lieb algebra", *Geometry & Topology* 13 (2009), 709–741 ([arXiv:0711.0016v3](https://arxiv.org/abs/0711.0016v3)), §5.1, Figure 24.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.6 (not read; unverified).

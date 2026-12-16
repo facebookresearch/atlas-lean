@@ -42,9 +42,5 @@ This node is to be broken down. A good expansion adds pages for: asymptotically 
 
 ## Sources
 
-- H. Bondi, M. G. J. van der Burg and A. W. K. Metzner, "Gravitational waves in general relativity VII. Waves from axi-symmetric isolated systems", *Proceedings of the Royal Society of London A* 269 (1962), 21–52. https://doi.org/10.1098/rspa.1962.0161
-- R. K. Sachs, "Gravitational waves in general relativity VIII. Waves in asymptotically flat space-time", *Proceedings of the Royal Society of London A* 270 (1962), 103–126. https://doi.org/10.1098/rspa.1962.0206
-- R. Penrose, "Asymptotic properties of fields and space-times", *Physical Review Letters* 10 (1963), 66–68. https://doi.org/10.1103/PhysRevLett.10.66
-- R. M. Wald, *General Relativity*, University of Chicago Press, 1984. https://doi.org/10.7208/chicago/9780226870373.001.0001, §11.2 (Bondi energy and its decrease by gravitational radiation).
-- R. Schoen and S.-T. Yau, "Proof that the Bondi mass is positive", *Physical Review Letters* 48 (1982), 369–371. https://doi.org/10.1103/PhysRevLett.48.369
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §19.8 (gravitational field energy).
+- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, §11.2 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §19.8 (not read; unverified).

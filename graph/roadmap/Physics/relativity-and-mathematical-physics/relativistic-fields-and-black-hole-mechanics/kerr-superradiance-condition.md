@@ -41,8 +41,5 @@ The radial equation is $\Delta \frac{d}{dr}\big(\Delta \frac{dR}{dr}\big) + \big
 
 ## Sources
 
-- Ya. B. Zel'dovich, "Generation of waves by a rotating body", *JETP Letters* 14 (1971), 180–181.
-- A. A. Starobinsky, "Amplification of waves during reflection from a rotating 'black hole'", *Soviet Physics JETP* 37 (1973), 28–32.
-- S. A. Teukolsky and W. H. Press, "Perturbations of a rotating black hole. III. Interaction of the hole with gravitational and electromagnetic radiation", *The Astrophysical Journal* 193 (1974), 443–461.
-- R. Brito, V. Cardoso and P. Pani, *Superradiance*, Lecture Notes in Physics 906, Springer, 2015 (superradiant scattering of scalar waves off Kerr black holes, from the Wronskian of the radial equation).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §30.7 (energy outflow from negative-energy orbits).
+- R. Brito, V. Cardoso and P. Pani, *Superradiance*, Lecture Notes in Physics 906, Springer, 2015 ([arXiv:1501.06570v5](https://arxiv.org/abs/1501.06570v5)), §4.2 and §4.7.1.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §30.7 (not read; unverified).

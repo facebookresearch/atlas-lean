@@ -33,8 +33,7 @@ This node is to be broken down. A good expansion adds pages for: conformal compl
 
 ## Sources
 
-- S. W. Hawking, "Gravitational radiation from colliding black holes", *Physical Review Letters* 26 (1971), 1344–1346. https://doi.org/10.1103/PhysRevLett.26.1344
-- S. W. Hawking and G. F. R. Ellis, *The Large Scale Structure of Space-Time*, Cambridge University Press, 1973. https://doi.org/10.1017/CBO9780511524646, §9.2 (black holes and the area of the event horizon).
-- R. M. Wald, *General Relativity*, University of Chicago Press, 1984. https://doi.org/10.7208/chicago/9780226870373.001.0001, §12.1 (strong asymptotic predictability) and §12.2 (the area theorem).
-- P. T. Chruściel, E. Delay, G. J. Galloway and R. Howard, "Regularity of horizons and the area theorem", *Annales Henri Poincaré* 2 (2001), 109–178. https://doi.org/10.1007/PL00001029
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §27.10 (black-hole entropy).
+- P. T. Chruściel, E. Delay, G. J. Galloway and R. Howard, "Regularity of horizons and the area theorem", *Annales Henri Poincaré* 2 (2001), 109–178 ([arXiv:gr-qc/0001003v2](https://arxiv.org/abs/gr-qc/0001003v2)), Theorem 1.1.
+- S. W. Hawking and G. F. R. Ellis, *The Large Scale Structure of Space-Time*, Cambridge University Press, 1973, §9.2 (not read; unverified).
+- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, §§12.1–12.2 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §27.10 (not read; unverified).

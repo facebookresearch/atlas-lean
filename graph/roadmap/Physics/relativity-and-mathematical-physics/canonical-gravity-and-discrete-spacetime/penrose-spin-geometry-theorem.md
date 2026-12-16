@@ -28,7 +28,5 @@ This node is to be broken down. A good expansion first fixes the precise hypothe
 
 ## Sources
 
-- R. Penrose, "Angular momentum: an approach to combinatorial space-time", in T. Bastin (ed.), *Quantum Theory and Beyond*, Cambridge University Press, 1971.
-- J. P. Moussouris, *Quantum Models of Space-Time Based on Recoupling Theory*, D.Phil. thesis, University of Oxford, 1983.
-- S. A. Major, "A spin network primer", *American Journal of Physics* 67 (1999), 972–980. https://doi.org/10.1119/1.19175
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.6 (spin networks).
+- S. A. Major, "A spin network primer", *American Journal of Physics* 67 (1999), 972–980 ([arXiv:gr-qc/9905020v2](https://arxiv.org/abs/gr-qc/9905020v2)), §§2–4.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.6 (not read; unverified).

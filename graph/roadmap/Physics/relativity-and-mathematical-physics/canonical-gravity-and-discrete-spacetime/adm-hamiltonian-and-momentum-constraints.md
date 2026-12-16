@@ -46,8 +46,5 @@ For asymptotically flat data on a noncompact $\Sigma$ the volume integral is not
 
 ## Sources
 
-- P. A. M. Dirac, "The theory of gravitation in Hamiltonian form", *Proceedings of the Royal Society of London A* 246 (1958), 333–343. https://doi.org/10.1098/rspa.1958.0142
-- R. Arnowitt, S. Deser and C. W. Misner, "The dynamics of general relativity", in L. Witten (ed.), *Gravitation: An Introduction to Current Research*, Wiley, 1962, pp. 227–265; republished in *General Relativity and Gravitation* 40 (2008), 1997–2027. https://doi.org/10.1007/s10714-008-0661-1
-- T. Regge and C. Teitelboim, "Role of surface integrals in the Hamiltonian formulation of general relativity", *Annals of Physics* 88 (1974), 286–318. https://doi.org/10.1016/0003-4916(74)90404-7
-- R. M. Wald, *General Relativity*, University of Chicago Press, 1984. https://doi.org/10.7208/chicago/9780226870373.001.0001, Appendix E.2 (Hamiltonian formulation of general relativity).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.1 (canonical quantum gravity).
+- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Appendix E.2 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.1 (not read; unverified).

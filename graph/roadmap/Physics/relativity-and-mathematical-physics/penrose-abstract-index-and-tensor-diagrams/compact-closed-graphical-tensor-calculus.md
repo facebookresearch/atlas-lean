@@ -25,8 +25,5 @@ The "if" directions are soundness: isomorphic or isotopic diagrams represent equ
 
 ## Sources
 
-- A. Joyal and R. Street, "The geometry of tensor calculus, I", *Advances in Mathematics* 88 (1991), 55–112. https://doi.org/10.1016/0001-8708(91)90003-P
-- G. M. Kelly and M. L. Laplaza, "Coherence for compact closed categories", *Journal of Pure and Applied Algebra* 19 (1980), 193–213. https://doi.org/10.1016/0022-4049(80)90101-2
-- P. Selinger, "A survey of graphical languages for monoidal categories", in B. Coecke (ed.), *New Structures for Physics*, Lecture Notes in Physics 813, Springer, 2011, pp. 289–355. https://doi.org/10.1007/978-3-642-12821-9_4, §3.1 (planar monoidal categories), §3.5 (symmetric monoidal categories) and §4.8 (compact closed categories)
-- R. Penrose, "Applications of negative dimensional tensors", in D. J. A. Welsh (ed.), *Combinatorial Mathematics and its Applications*, Academic Press, 1971, pp. 221–244.
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §12.8 (tensors; abstract-index and diagrammatic notation).
+- P. Selinger, "A survey of graphical languages for monoidal categories", in B. Coecke (ed.), *New Structures for Physics*, Lecture Notes in Physics 813, Springer, 2011 ([arXiv:0908.3347v1](https://arxiv.org/abs/0908.3347v1)), §3.1, §3.5 and §4.8.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §12.8 (not read; unverified).
