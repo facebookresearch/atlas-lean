@@ -26,7 +26,7 @@ The source's proof (p. 4) passes through an isomorphism of $T_0$ with the theory
 - the isomorphism of $T_0$ with the theory without axioms over two binary function symbols (p. 4);
 - the rigidity of that theory, whose consequences are the equations $s = s$ only.
 
-Leads: S. Szawiel and M. Zawadowski, "Theories of analytic monads", *Mathematical Structures in Computer Science* 24(6), 2014, article e240604, doi:10.1017/S0960129513000868, read as [arXiv:1204.2703v2](https://arxiv.org/abs/1204.2703v2), Section 2, pp. 4–5 (equational theories, interpretations and the category they form); and a direct argument through an interpretation of $T_0$ in the theory without axioms, which carries the consequences of $T_0$ to consequences of that theory.
+Leads: S. Szawiel and M. Zawadowski, *Theories of analytic monads*, *Mathematical Structures in Computer Science* 24(6), 2014, article e240604, doi:10.1017/S0960129513000868, read as [arXiv:1204.2703v2](https://arxiv.org/abs/1204.2703v2), Section 2, pp. 4–5 (equational theories, interpretations and the category they form); and a direct argument through an interpretation of $T_0$ in the theory without axioms, which carries the consequences of $T_0$ to consequences of that theory.
 
 ## Sources
 
