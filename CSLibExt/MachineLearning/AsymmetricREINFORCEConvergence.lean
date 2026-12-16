@@ -17,42 +17,49 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Convergence of expected asymmetric REINFORCE on softmax logits
 
-Let `Y` be a finite set, `r : Y → ℝ` a reward, `μ` a behavior policy and `V < V^μ` a baseline.
-Expected asymmetric REINFORCE moves the logits `l` of a softmax policy `π_l` by gradient ascent in
-the expected AsymRE direction `𝔼_{y ∼ μ}[∇_l log π_l(y) (r(y) - V)]` with a learning rate `η`. On
-the policies this is the multiplicative update
-`π_{t+1}(y) ∝ π_t(y) exp (η (μ(y)(r(y) - V) - (V^μ - V) π_t(y)))`. This module proves that for
-`0 < η ≤ 1 / (V^μ - V)` the iterates converge to the limit policy `T_V μ` of Arnal, Narozniak,
-Cabannes, Tang, Kempe and Munos, the first case of their Theorem 4.2
-(`tendsto_weights_softmaxLogits`).
+Let $Y$ be a finite set, $r : Y \to \mathbb{R}$ a reward, $\mu$ a behavior policy and $V < V^\mu$ a
+baseline. Expected asymmetric REINFORCE moves the logits $l$ of a softmax policy $\pi_l$ by
+gradient ascent in the expected AsymRE direction
+$\mathbb{E}_{y \sim \mu}[\nabla_l \log \pi_l(y)\,(r(y) - V)]$ with a learning rate $\eta$. On the
+policies this is the multiplicative update
+
+$$\pi_{t+1}(y) \propto \pi_t(y) \exp\bigl(\eta\,(\mu(y)(r(y) - V) - (V^\mu - V)\,\pi_t(y))\bigr).$$
+
+This module proves that for $0 < \eta \le 1/(V^\mu - V)$ the iterates converge to the limit policy
+$T_V \mu$ of Arnal, Narozniak, Cabannes, Tang, Kempe and Munos, the first case of their
+Theorem 4.2.
 
 ## Main definitions
 
-* `softmaxFamily e`: the softmax policies on `Y` with logits in `ℝ^d`, read through `e : Y ≃ Fin d`.
-* `softmaxLogits μ r V e η θ₀`: the logits of expected asymmetric REINFORCE from `θ₀`.
+* The softmax policies on $Y$ with logits $\theta \in \mathbb{R}^d$, read through a bijection $e$
+  from $Y$ to $\{0, \dots, d - 1\}$.
+* The logits of expected asymmetric REINFORCE from initial logits $\theta_0$.
 
 ## Main statements
 
-* `direction_softmaxFamily_apply`: the expected AsymRE direction of the softmax family is
-  `μ(y)(r(y) - V) - (V^μ - V) π_θ(y)` at the coordinate of `y`.
-* `tendsto_weights_softmaxLogits`: the convergence of the iterates to `T_V μ`.
+* The expected AsymRE direction of the softmax family is
+  $\mu(y)(r(y) - V) - (V^\mu - V)\,\pi_\theta(y)$ at the coordinate of $y$.
+* The iterates converge to $T_V \mu$.
 
 Without a bound on the learning rate the iterates need not converge: with constant rewards, where
-`T_V μ = μ`, and `η` large, the logits can cycle with period two (the tests give one with
-`η = 4 log 3 > 1 / (V^μ - V) = 1`, alternating between the policies `(3/4, 1/4)` and
-`(1/4, 3/4)`).
+$T_V \mu = \mu$, and $\eta$ large, the logits can cycle with period two (the tests give one with
+$\eta = 4 \log 3 > 1/(V^\mu - V) = 1$, alternating between the policies $(3/4, 1/4)$ and
+$(1/4, 3/4)$).
 
 ## Implementation notes
 
 The update is entropic mirror ascent on the concave function
-`Φ(π) = ∑_y μ(y)(r(y) - V) π(y) - (V^μ - V) / 2 ∑_y π(y)²` of the simplex, whose maximizer is
-`T_V μ` (`sum_mul_sub_limitPolicy_nonpos`, its first-order condition). Writing `b = V^μ - V`,
-one step decreases the Kullback–Leibler divergence `KL(T_V μ ‖ π_t)` by at least
-`η b / 2 ‖π_t - T_V μ‖²` when `η b ≤ 1`: the step's own divergence `KL(π_{t+1} ‖ π_t)` is at least
-`‖π_{t+1} - π_t‖² / 2` by Pinsker's inequality, and this absorbs the curvature term
-`η b / 2 ‖π_{t+1} - π_t‖²` (`kl_step`). The squared distances are then summable, so they tend to
-`0`. The argument covers every baseline `V < V^μ`, also when `T_V μ` gives some responses
-probability `0`, and every behavior policy, with or without full support.
+
+$$\Phi(\pi) = \sum_y \mu(y)(r(y) - V)\,\pi(y) - \frac{V^\mu - V}{2} \sum_y \pi(y)^2$$
+
+on the simplex, whose maximizer is $T_V \mu$ (a lemma below proves its first-order condition).
+Writing $b = V^\mu - V$, one step decreases the Kullback–Leibler divergence
+$\mathrm{KL}(T_V \mu \,\|\, \pi_t)$ by at least $\frac{\eta b}{2} \|\pi_t - T_V \mu\|^2$ when
+$\eta b \le 1$: the step's own divergence $\mathrm{KL}(\pi_{t+1} \,\|\, \pi_t)$ is at least
+$\|\pi_{t+1} - \pi_t\|^2 / 2$ by Pinsker's inequality, and this absorbs the curvature term
+$\frac{\eta b}{2} \|\pi_{t+1} - \pi_t\|^2$. The squared distances are then summable, so they tend to
+$0$. The argument covers every baseline $V < V^\mu$, also when $T_V \mu$ gives some responses
+probability $0$, and every behavior policy, with or without full support.
 
 ## References
 
@@ -319,12 +326,13 @@ private lemma log_weights_softmaxLogits_succ [Nonempty Y] (μ : StdSimplex ℝ Y
   ring
 
 /-- **Expected asymmetric REINFORCE on softmax logits converges to the limit policy.** Let $Y$ be a
-finite set, let $r : Y \to \mathbb{R}$ be a reward, let the behavior policy $\mu$ be a probability
-distribution on $Y$, and let $V$ be a baseline with $V < V^\mu = \mathbb{E}_{y \sim \mu}[r(y)]$.
-Consider the softmax policy representation $\pi_l(y) = e^{l(y)} / \sum_{y'} e^{l(y')}$ on $Y$, whose
-parameters are the logits $\{l(y)\}_{y \in Y}$, and the expected asymmetric REINFORCE algorithm with
-respect to the logits: starting from any logits $l_0$, it moves the logits by gradient ascent in the
-expected AsymRE direction with learning rate $\eta$,
+nonempty finite set, let $r : Y \to \mathbb{R}$ be a reward, let the behavior policy $\mu$ be a
+probability distribution on $Y$, and let $V$ be a baseline with
+$V < V^\mu = \mathbb{E}_{y \sim \mu}[r(y)]$. Consider the softmax policy representation
+$\pi_l(y) = e^{l(y)} / \sum_{y'} e^{l(y')}$ on $Y$, whose parameters are the logits
+$\{l(y)\}_{y \in Y}$, and the expected asymmetric REINFORCE algorithm with respect to the logits:
+starting from any logits $l_0$, it moves the logits by gradient ascent in the expected AsymRE
+direction with learning rate $\eta$,
 
 $$
 l_{t+1} = l_t + \eta \, \mathbb{E}_{y \sim \mu}\bigl[\nabla_l \log \pi_{l_t}(y) \, (r(y) - V)\bigr],
@@ -338,11 +346,9 @@ $$\pi^*_{\mu,V}(y) = \frac{\bigl(\mu(y)(r(y) - V) - \tau_{\mu,V}\bigr)^+}{V^\mu 
 where $\tau_{\mu,V}$ is the real number uniquely characterized by
 $\sum_{y \in Y} \bigl(\mu(y)(r(y) - V) - \tau_{\mu,V}\bigr)^+ = V^\mu - V$, and $x^+ = \max(x, 0)$.
 
-In Lean the logits are a vector $\theta \in \mathbb{R}^d$ of `EuclideanSpace ℝ (Fin d)`, read as
-logits on $Y$ through an enumeration `e : Y ≃ Fin d`, $l(y) = \theta(e(y))$; the softmax policies
-are `softmaxFamily e`, the expected AsymRE direction is `direction`, the iterates are
-`softmaxLogits μ r V e η θ₀`, the limit distribution is `limitPolicy μ r V hV` and
-$\tau_{\mu,V}$ is `threshold`.
+The logits are given as a vector $\theta \in \mathbb{R}^d$ read through a bijection $e$ from $Y$ to
+$\{0, \dots, d - 1\}$, with $l(y) = \theta_{e(y)}$; as $e$ is a bijection, every family of logits on
+$Y$ arises this way.
 
 Source: C. Arnal, G. Narozniak, V. Cabannes, Y. Tang, J. Kempe and R. Munos, *Asymmetric
 REINFORCE for off-Policy Reinforcement Learning: Balancing positive and negative rewards*,
