@@ -35,7 +35,8 @@ family of real intervals. An interval is any order-connected set: with two point
 every point between them. Endpoints may be included or excluded, and rays, the whole line,
 singletons, and the empty interval are allowed.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: the class is defined in Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, 2020
+edition, Example 5.11 (not read; unverified). -/
 abbrev IsFiniteIntervalUnion (S : Set ℝ) : Prop := S ∈ supClosure {s : Set ℝ | s.OrdConnected}
 
 /-- **Countable interval unions on the real line.**
@@ -43,7 +44,8 @@ A set $S\subseteq\mathbb R$ is a countable interval union when it is the union o
 countably many order-connected subsets of $\mathbb R$. The family may be empty, and the
 intervals may be unbounded or have only one point.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: the class is defined in Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, 2020
+edition, Example 5.12 (not read; unverified). -/
 abbrev IsCountableIntervalUnion (S : Set ℝ) : Prop :=
   S ∈ countableSupClosure {s : Set ℝ | s.OrdConnected}
 
@@ -95,7 +97,9 @@ private lemma compl_interval {I : Set ℝ} (hI : I.OrdConnected) : IsFiniteInter
 If $S\subseteq\mathbb R$ is a finite union of intervals, then $\mathbb R\setminus S$ is also
 a finite union of intervals, allowing all endpoint conventions.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Example 5.11 (the verification is Exercise 5 in Section 5A) in Sheldon Axler,
+*Measure, Integration & Real Analysis*, GTM 282, 2020 edition (not read; unverified). The proof is
+derived here. -/
 theorem IsFiniteIntervalUnion.compl {S : Set ℝ} (hS : IsFiniteIntervalUnion S) :
     IsFiniteIntervalUnion Sᶜ := by
   obtain ⟨F, hF, hI, rfl⟩ := finite_witness.mp hS
@@ -112,7 +116,9 @@ The class of finite interval unions on $\mathbb R$ contains the empty set and is
 unions of two members and complements relative to $\mathbb R$. The intervals may have any
 endpoint convention and need not be bounded.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Example 5.11 (the verification is Exercise 5 in Section 5A) in Sheldon Axler,
+*Measure, Integration & Real Analysis*, GTM 282, 2020 edition (not read; unverified). The proof is
+derived here. -/
 theorem isSetAlgebra_finiteIntervalUnions : IsSetAlgebra {s : Set ℝ | IsFiniteIntervalUnion s} where
   empty_mem := finite_of_interval ordConnected_empty
   union_mem := fun _ _ hs ht ↦ union_finite hs ht
@@ -122,7 +128,8 @@ theorem isSetAlgebra_finiteIntervalUnions : IsSetAlgebra {s : Set ℝ | IsFinite
 If each member $S_n$ of a sequence of subsets of $\mathbb R$ is a countable union of intervals,
 then $\bigcup_n S_n$ is a countable union of intervals.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Example 5.12 in Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+2020 edition (not read; unverified). The proof is derived here. -/
 theorem IsCountableIntervalUnion.iUnion {S : ℕ → Set ℝ} (h : ∀ n, IsCountableIntervalUnion (S n)) :
     IsCountableIntervalUnion (⋃ n, S n) :=
   countableSupClosed_countableSupClosure.iSup_mem h
@@ -131,7 +138,9 @@ theorem IsCountableIntervalUnion.iUnion {S : ℕ → Set ℝ} (h : ∀ n, IsCoun
 Some countable interval union in $\mathbb R$ has a complement which is not a countable union
 of intervals. Singletons are included among the permitted intervals.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Example 5.12 (the verification is Exercise 6 in Section 5A) in Sheldon Axler,
+*Measure, Integration & Real Analysis*, GTM 282, 2020 edition (not read; unverified). The witness
+built from the rationals and the proof are derived here. -/
 theorem exists_countableIntervalUnion_not_compl :
     ∃ s : Set ℝ, IsCountableIntervalUnion s ∧ ¬IsCountableIntervalUnion sᶜ := by
   let Q := range ((↑) : ℚ → ℝ)
@@ -156,7 +165,9 @@ theorem exists_countableIntervalUnion_not_compl :
 On the real line, the family of all countable interval unions fails the axioms for an algebra
 of sets.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Example 5.12 in Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+2020 edition (not read; unverified). The witness built from the rationals and the proof are derived
+here. -/
 theorem not_isSetAlgebra_countableIntervalUnions :
     ¬IsSetAlgebra {s : Set ℝ | IsCountableIntervalUnion s} := by
   obtain ⟨s, hs, hc⟩ := exists_countableIntervalUnion_not_compl
