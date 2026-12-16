@@ -6,7 +6,7 @@ The page assumes that the language with two individual variables, a single binar
 
 ## Remarks
 
-The source states: "**Theorem 6.1.** *Logic $\mathbf{QLC}$ is $\Sigma^0_1$-complete in the language with two individual variables, a single binary predicate letter, and infinitely many unary predicate letters.*" (p. 12), with the proof "Immediately follows from Lemmas 5.1 and 5.2." (p. 12). The source does not define $\Sigma^0_1$-completeness and fixes neither the letters of the language nor a coding of its formulas; the page adds the language $\mathcal{L}_2$, the coding and the reading of completeness above.
+The source's Theorem 6.1 (p. 12): $\mathbf{QLC}$ is $\Sigma^0_1$-complete in the source's two-variable language, with one binary letter and an infinite supply of unary letters (the page's $\mathcal{L}_2$); its proof is a direct consequence of Lemmas 5.1 and 5.2 (p. 12). The source does not define $\Sigma^0_1$-completeness and fixes neither the letters of the language nor a coding of its formulas; the page adds the language $\mathcal{L}_2$, the coding and the reading of completeness above.
 
 ## Depends on
 
