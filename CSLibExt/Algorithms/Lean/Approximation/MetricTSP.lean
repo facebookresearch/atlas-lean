@@ -331,12 +331,11 @@ is at most that of every such tree. Let $H = (x_0, \dots, x_k)$ be a tour of $V$
 a permutation of $V$. Then the weight of $T$ is at most the cost
 $\sum_{i=1}^{k} d(x_{i-1}, x_i) + d(x_k, x_0)$ of the closed tour $H$.
 
-Williamson and Shmoys take symmetric costs that are nonnegative and zero from each city to itself,
-and their proof assumes at least two cities. Here $d$ need only be nonnegative and may take values
-in any such monoid, and $V$ may have a single vertex; this generality is derived here.
-
 Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms* (§2.4,
-p. 43: the costs of the problem; Lemma 2.10 and its proof, pp. 44–45)][williamson2011design] -/
+p. 43: the costs of the problem; Lemma 2.10 and its proof, pp. 44–45)][williamson2011design],
+which take symmetric costs that are nonnegative and zero from each city to itself, with at least
+two cities in the proof; nonnegative costs in any such monoid, without symmetry or zero diagonal,
+and a single vertex are derived here. -/
 theorem weight_le_tourCost_of_nonneg (hd : ∀ x y, 0 ≤ d x y) {V : List α} {r : α} {F : Forest α}
     (hT : IsMinSpanning d V r F) {H : List α} (hH : IsTour V H) :
     F.weight d r ≤ tourCost d H := by

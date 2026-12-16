@@ -39,7 +39,8 @@ parallel edges. The circuit starts at a vertex of `V`, and the returned tour
 * `ChristofidesRun.isTour_tour`: every run returns a tour of `V`, whatever the costs.
 * `ChristofidesRun.three_halves_approx`: for a symmetric cost with the triangle inequality, every
   run returns a tour of `V`, and twice its cost is at most three times the cost of every tour of
-  `V`.
+  `V`. So the returned tour costs at most $\frac32$ times an optimal tour; the costs may be, for
+  example, natural numbers or reals.
 
 The proof follows the usual analysis: the circuit costs `d(T) + d(M)` and shortcutting does not
 increase the cost; `d(T)` is at most the cost of any tour, since a tour minus its closing edge is
@@ -313,7 +314,7 @@ structure ChristofidesRun {α : Type*} {R : Type*} [DecidableEq α] [AddCommMono
 /-- **The tour returned by Christofides' algorithm.** For a run of Christofides' algorithm whose
 Euler circuit visits the vertices $w_0, w_1, \dots, w_k = w_0$ in this order, the returned tour
 shortcuts repeated vertices: it is the list $w_0, w_1, \dots, w_k$ with every entry that repeats
-an earlier entry deleted, so that each vertex is kept at its first occurrence only.
+an earlier entry deleted, that is, each vertex is kept at its first occurrence only.
 
 Sources:
 - [N. Christofides, *Worst-Case Analysis of a New Heuristic for the Travelling Salesman
@@ -448,9 +449,9 @@ theorem ChristofidesRun.isTour_tour {α : Type*} {R : Type*} [DecidableEq α] [A
   exact ⟨hsupp x, hcover x⟩
 
 /-- **Christofides' algorithm is a 3/2-approximation for metric TSP.** Let $d$ be a cost function
-on the vertices with values in a linearly ordered cancellative additive commutative monoid (such
-as $\mathbb{N}$ or $\mathbb{R}$) that is symmetric, $d(x, y) = d(y, x)$, and satisfies the
-triangle inequality $d(x, z) \le d(x, y) + d(y, z)$, for all vertices $x$, $y$, $z$. Let $V$ be a
+on the vertices with values in a linearly ordered cancellative additive commutative monoid that
+is symmetric, $d(x, y) = d(y, x)$, and satisfies the triangle inequality
+$d(x, z) \le d(x, y) + d(y, z)$, for all vertices $x$, $y$, $z$. Let $V$ be a
 list of vertices, and take any run of Christofides' algorithm on the complete graph on $V$ with
 costs $d$: a minimum spanning tree $T$, a minimum-weight perfect matching $M$ on the vertices of
 odd degree in $T$, an Euler circuit of the multigraph $T \uplus M$ at a vertex of $V$, and the
@@ -460,16 +461,14 @@ such that the entries of $V$ are distinct and $H$ is a permutation of $V$. When 
 three entries, these lists, read cyclically, are the Hamiltonian cycles of the complete graph on
 $V$; for one or two entries they are the closed tours $(v)$ and $(u, v)$. The cost of a closed
 tour $(x_0, \dots, x_k)$ is $d(x_0, \dots, x_k) = \sum_{i=1}^{k} d(x_{i-1}, x_i) + d(x_k, x_0)$.
-So the resulting tour costs at most $\frac32$ times the cost of any Hamiltonian cycle, in
-particular of an optimal tour. The sources state the bound for real costs; costs in any such
-monoid, and lists of one or two vertices, are derived here.
 
 Sources:
 - [N. Christofides, *Worst-Case Analysis of a New Heuristic for the Travelling Salesman
   Problem* (Theorem 1, p. 2, and its proof, pp. 3–4; the proof gives a strict bound for positive
   costs and notes, p. 3, that zero-cost links turn it into $\le$)][christofides2022worstcase]
 - [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms* (§2.4,
-  Theorem 2.13, pp. 46–47)][williamson2011design] -/
+  Theorem 2.13, pp. 46–47)][williamson2011design]; both sources state the bound for real
+  costs, and costs in any such monoid, and lists of one or two vertices, are derived here. -/
 theorem ChristofidesRun.three_halves_approx {α : Type*} {R : Type*} [DecidableEq α]
     [AddCommMonoid R] [LinearOrder R] [IsOrderedCancelAddMonoid R] {d : α → α → R}
     (hsymm : ∀ x y, d x y = d y x) (htri : ∀ x y z, d x z ≤ d x y + d y z) {V : List α}
