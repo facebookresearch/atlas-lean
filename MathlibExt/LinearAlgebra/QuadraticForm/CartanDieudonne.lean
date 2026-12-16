@@ -614,14 +614,13 @@ private theorem prodR_basis {n : ℕ} (Q : QuadraticForm K V) (b : Fin n → V)
 
 end Main
 
-/-- **Cartan–Dieudonné theorem.** Over a field `K` in which `2` is invertible
-(i.e. of characteristic different from `2`), every isometry `φ` of a
-finite-dimensional nondegenerate quadratic space `(V, Q)` is a product of at most
-`n = dim V` hyperplane reflections along anisotropic vectors, with `det φ = (-1)^k`
-for a product of `k` reflections. Hence `φ` has determinant `1` if and only if it is
-a product of an even number of hyperplane reflections. The bound `k ≤ n` is sharp,
-attained by `-id`, which is the product of the `n` reflections along any ordered
-orthogonal basis.
+/-- **Cartan–Dieudonné theorem.** Let $(V,Q)$ be a finite-dimensional nondegenerate quadratic
+space over a field $K$ of characteristic different from $2$, and let $n=\dim_K V$. Every isometry
+$\varphi$ of $(V,Q)$ is a product of at most $n$ hyperplane reflections along anisotropic vectors.
+For any factorization into $k$ such reflections, $\det\varphi=(-1)^k$. Hence $\det\varphi=1$
+if and only if $\varphi$ is a product of $k$ hyperplane reflections for some even
+$k \le 2\lfloor n/2\rfloor$. The bound of $n$ reflections is sharp: $-\mathrm{id}_V$ requires
+all $n$ and is the product of the reflections along any ordered orthogonal basis.
 
 Source: É. Cartan, *Leçons sur la théorie des spineurs*, Hermann, 1938 (English translation:
 *The Theory of Spinors*, Dover, 1981).
@@ -629,10 +628,10 @@ Source: É. Cartan, *Leçons sur la théorie des spineurs*, Hermann, 1938 (Engli
 Source: J. Dieudonné, *Sur les groupes classiques*, Hermann, 1948.
 
 Source: T. Y. Lam, *Introduction to Quadratic Forms over Fields*, Graduate Studies in Mathematics
-67, AMS, 2005, Ch. 1, <https://doi.org/10.1090/gsm/067>.
+67, AMS, 2005.
 
 Source: W. Scharlau, *Quadratic and Hermitian Forms*, Grundlehren der mathematischen
-Wissenschaften 270, Springer, 1985, Ch. 1, <https://doi.org/10.1007/978-3-642-69971-9>.
+Wissenschaften 270, Springer, 1985.
 The four assertions above are proved here. -/
 public theorem cartan_dieudonne {K : Type u} {V : Type v} [Field K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] [Invertible (2 : K)]

@@ -14,11 +14,11 @@ An assignment gives each propositional variable a truth value, and the truth val
 
 ## Remarks
 
-The source states: "(1) Propositional variables: $F_1, F_2, \cdots, G_1, G_2, \cdots, P_1, P_2, \cdots$. (2) Truth-values: Let $N$ be the set of natural numbers and $\Omega = \{0, 1\}$." (p. 145), and: "A truth-value is defined as a member of $(2^N)^{N \times N \times N}$, i.e. it is such a function $g$." (p. 146).
+The source (p. 145; p. 146).
 
-The source states: "Monadic operations: $X, Y, Z, \exists_x, \exists_y, \exists_z, \Diamond, \neg$, Duadic operation: $\vee$." and "$X$: If a truth-value of wff $\mathfrak{A}$ has $v_{iii}$ at $(i, i, i)$ in $N \times N \times N$, the truth-value of $X\mathfrak{A}$ has the same $v_{iii}$ at every $(i, y, z)$ where $y, z = 1, 2, 3, \cdots$. $Y, Z$: Those are defined by the similar way to $X$. $\vee, \neg$: Those are defined by the usual way." (p. 146).
+The source (p. 146).
 
-The source states: "$\exists_x$: We consider all elements $(x, j, k)$ in $N \times N \times N$ where $j, k$ are constants. If there exists $a$ such that a $*_\lambda$ at $(a, j, k)$ of truth-value of wff $\mathfrak{A}$ is 1, then the truth-value of $\exists_x\mathfrak{A}$ has 1 at $*_\lambda$ of every $(x, j, k)$. If a truth-value of $\mathfrak{A}$ has 0 at $*_\lambda$ of $(x, j, k)$ for every $x$, then the truth-value of $\exists_x\mathfrak{A}$ has 0 at $*_\lambda$ in every $(x, j, k)$. $\exists_y, \exists_z$: Those are defined by the similar way to $\exists_x$." and, for $\Diamond$, that $\Diamond g(x, y, z)$ has "every $*_\lambda (\lambda = 1, 2, 3, \cdots)$ is 1, if $*_\lambda = 1$ for some $\lambda$" and "every $*_\lambda (\lambda = 1, 2, 3, \cdots)$ is 0 otherwise" (p. 146), and in a footnote: "Using those logical operations, we define $P_1 \wedge P_2 \overset{D}{=} \neg(\neg P_1 \vee \neg P_2)$, $P_1 \supset P_2 \overset{D}{=} \neg P_1 \vee P_2$." (p. 146).
+The source (p. 146), and in a footnote (p. 146).
 
 The page adds that $N = \{1, 2, 3, \dots\}$, the range of the indices in the source's definitions, and that $\neg$ and $\vee$ act entry by entry, which the source calls the usual way.
 

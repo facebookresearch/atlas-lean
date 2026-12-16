@@ -195,24 +195,6 @@ private theorem realizable_sq {u : ℕ → ℤ} (hu : Realizable u)
   have h := congrArg (fun x : ZMod p => x ^ 2) (realizable_abs hu (p := p) hm k)
   simpa only [← Int.cast_pow, sq_abs] using h
 
-private theorem exists_jacobi_factor {d : ℤ} {a : ℕ} (h : jacobiSym d a = -1) :
-    ∃ p : ℕ, p.Prime ∧ p ∣ a ∧ jacobiSym d p = -1 := by
-  classical
-  by_contra! H
-  rw [jacobiSym] at h
-  have hge : 0 ≤ (a.primeFactorsList.pmap (fun p hp => @legendreSym p ⟨hp⟩ d)
-      (fun _ hp => Nat.prime_of_mem_primeFactorsList hp)).prod := by
-    apply List.prod_nonneg
-    intro e he
-    obtain ⟨p, hp, rfl⟩ := List.mem_pmap.mp he
-    let _ : Fact p.Prime := ⟨Nat.prime_of_mem_primeFactorsList hp⟩
-    rw [jacobiSym.legendreSym.to_jacobiSym]
-    rcases jacobiSym.trichotomy d p with h | h | h
-    · rw [h]
-    · rw [h]; decide
-    · exact (H _ Fact.out (Nat.dvd_of_mem_primeFactorsList hp) h).elim
-  omega
-
 /-! ## Nonresidue primes for a nonsquare discriminant -/
 
 private theorem jacobi_left_congr {a b d : ℕ} (h : a ≡ b [MOD d]) :
@@ -243,7 +225,7 @@ private theorem exists_large_nonsquare_prime {d : ℕ} (hd : ¬ IsSquare d) (N :
   have hextract (a : ℕ) (ha : Odd a) (hac : a ≡ 1 [MOD n'])
       (hqca : ¬q ∣ a) (hJ : jacobiSym d a = -1) :
       ∃ p > N, ∃ _ : p.Prime, ¬ IsSquare (d : ZMod p) := by
-    obtain ⟨p, hp, hpa, hpJ⟩ := exists_jacobi_factor hJ
+    obtain ⟨p, hp, hpa, hpJ⟩ := jacobiSym.eq_neg_one_at_prime_divisor_of_eq_neg_one hJ
     let _ : Fact p.Prime := ⟨hp⟩
     refine ⟨p, ?_, hp, ?_⟩
     · by_contra! hple
