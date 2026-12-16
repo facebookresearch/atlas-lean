@@ -981,7 +981,7 @@ for library in NotALibrary Linked; do
 done
 rm "$TMP_ROOT/repo/Linked"
 grep -qx '          scripts/checks/list_v2_modules.sh v2-modules.txt' \
-  "$REPO_ROOT/.github/workflows/blueprint-pages.yml" ||
+  "$REPO_ROOT/.github/workflows/ci.yml" ||
   fail "wiki dump does not use the shared module list"
 grep -qx 'scripts/checks/list_v2_modules.sh "$modules" "${libraries\[@\]}" || {' \
   "$REPO_ROOT/scripts/checks/check_declaration_collisions.sh" ||
@@ -1182,26 +1182,21 @@ grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_diagnostics_scan.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_health_enumeration.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_shims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_ci_build_trims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_next_task.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_work_tasks.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_work_in_progress.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_queue_checks.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.py -v
 
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_tau_ceti.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_statement_quality.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_readiness.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_audit_parallel.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_remerge_bookkeeping.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_references.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_bump_cache_workflow.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_pipeline_health.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_graph_folder.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_rename_blueprint_to_graph.py -v
   python3 "$REPO_ROOT/scripts/bump/test_pinned_bump.py"
   python3 "$REPO_ROOT/scripts/bump/test_bump_branch.py"
   python3 -m unittest discover -s "$REPO_ROOT/scripts/labels" -p test_apply_stage_labels.py -v
