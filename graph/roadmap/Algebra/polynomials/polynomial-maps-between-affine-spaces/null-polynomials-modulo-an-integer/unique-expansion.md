@@ -8,24 +8,20 @@ with the following conventions. The coefficients of $Q_i$ are taken modulo $n/\a
 
 ## Depends on
 
-- [Basic null polynomials from consecutive linear factors](basic-null-polynomials.md)
-- [The factorial degree sequence of a modulus](factorial-degrees.md)
+- [Consecutive-factor products attain the two least degrees for null polynomials](basic-null-polynomials.md)
+- [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
 - [Polynomial functions and null polynomials on a residue ring](polynomial-functions.md)
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
 
 ## Proof depends on
 
-- [Basic null polynomials from consecutive linear factors](basic-null-polynomials.md)
+- [Consecutive-factor products attain the two least degrees for null polynomials](basic-null-polynomials.md)
 - [Vanishing on consecutive residues annihilates every coefficient after factorial scaling](consecutive-residues.md)
-- [The factorial degree sequence of a modulus](factorial-degrees.md)
+- [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
 
 ## Expansion
 
 Existence uses monic division followed by successive division of the remaining coefficients by the prescribed integer factors. Uniqueness uses the highest nonmatching coefficient in the first differing block.
-
-## Related results
-
-- [A finite generating set from factorial valuations at every exponent](https://github.com/facebookresearch/atlas-lean/blob/bc8b37a809b87aeb701b219a989a5bff56a592bd/graph/roadmap/Algebra/polynomials/denominators-of-rational-polynomials/prime-power-fixed-divisors-of-integer-polynomial/factorial-cutoff.md)
 
 ## Sources
 

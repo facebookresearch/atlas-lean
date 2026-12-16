@@ -9,7 +9,7 @@ The numerator counts polynomials with no terms of degree $\beta_1$ or higher. Th
 ## Depends on
 
 - [Polynomial functions and null polynomials on a residue ring](polynomial-functions.md)
-- [The factorial degree sequence of a modulus](factorial-degrees.md)
+- [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
 - [Unique expansion of a null polynomial in the basic null polynomials](unique-expansion.md)
 
 ## Proof depends on
