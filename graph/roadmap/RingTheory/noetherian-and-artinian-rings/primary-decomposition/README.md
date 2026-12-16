@@ -1,6 +1,6 @@
 # Primary decomposition of ideals
 
-A primary decomposition expresses an ideal as an intersection. Minimality does not make all
+A primary decomposition expresses an ideal as an intersection (Altman–Kleiman, (18.13): finitely many primary ideals). Minimality does not make all
 the components unique: the first uniqueness theorem recovers their radicals, while the second
 recovers the components belonging to minimal primes.
 
@@ -40,12 +40,12 @@ is always $(x,y)$.
 
 For a Noetherian ring $A$, the component radicals in a minimal decomposition of $I$ are the
 associated primes of the module $A/I$ (Altman–Kleiman, Theorem 18.20). Here an associated
-prime of a module is the annihilator of an element of that module (Stacks, Tag 00LA).
+prime of a module is the annihilator of an element of that module (Stacks, Tag 00LA: the annihilator must itself be prime).
 
 - [Associated primes of modules](../associated-primes-of-modules/README.md)
 - [Minimal primes over the annihilator of a finitely generated module over a Noetherian ring are associated primes](../associated-primes-of-modules/minimal-primes-associated.md)
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), September 1, 2013 version, §18.13, Example 18.14 and Theorems 18.20 and 18.25, pp. 107–110.
-- The Stacks Project, revision 58aa52616ac4dd2abbe09658e4f090f126371076, [Tag 00LA](https://stacks.math.columbia.edu/tag/00LA) (definition of an associated prime of a module).
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), September 1, 2013 version, Definition 17.1, p. 101 (associated primes); (18.13) and Example 18.14, pp. 107–108 (decompositions and the polynomial example); Theorems 18.20 and 18.25, pp. 109–110 (uniqueness over a Noetherian ring, with a finitely generated ambient module in 18.25).
+- The Stacks Project, revision 58aa52616ac4dd2abbe09658e4f090f126371076, [Tag 00LA](https://stacks.math.columbia.edu/tag/00LA), Definition 10.63.1.

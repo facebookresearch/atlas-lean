@@ -61,7 +61,12 @@ A phase with no working states starts halted and takes no steps.
 
 Source: T. Radó, "On non-computable functions", Bell System Technical Journal
 41(3):877–884 (1962), Section V, p. 881, the symbolic diagram in the proof of the
-Theorem, whose cards are written out with consecutive indices. -/
+Theorem, whose cards are written out with consecutive indices.
+Pascal Michel, *The Busy Beaver Competition: a historical survey*, v7 (30 November 2022),
+§2, p. 4, <https://arxiv.org/pdf/0906.3749v7>. Michel counts only working states and requires a
+halting instruction to write one and move right. Here a halt may write either bit and move either
+way. Sequential composition with $a+b$ working states, preserving the head and tape at handover
+and allowing a phase with no working states, is proved here. -/
 theorem sequentialComposition_wanted (a b : ℕ) (M : Machine a) (M' : Machine b) :
     ∃ N : Machine (a + b),
       (∀ (q : Fin a) (s : Fin 2),
