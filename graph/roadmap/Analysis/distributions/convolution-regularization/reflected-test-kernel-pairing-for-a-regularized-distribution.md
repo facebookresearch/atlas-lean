@@ -21,6 +21,7 @@ $$
 
 ## Proof depends on
 
+- [Smoothness and derivatives of a distribution convolved with a test function](smoothness-and-derivatives-of-a-test-function-regularization.md)
 - [Convergence of test functions](../spaces-of-test-functions/convergence-of-test-functions.md)
 
 ## Expansion

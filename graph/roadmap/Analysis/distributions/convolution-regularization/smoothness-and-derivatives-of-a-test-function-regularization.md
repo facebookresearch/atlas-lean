@@ -25,4 +25,4 @@ Attach the differentiation rule for a parameter-dependent test pairing under the
 
 ## Sources
 
-- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=69), 1 December 2026, §6.1.1, Theorem 6.4, (6.10), p. 69 (the compactly supported kernel case of (6.11)); Proposition 6.3, pp. 68–69; §3.1, (3.2), p. 38.
+- Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=69), 1 December 2026, §6.1.1, Theorem 6.4, (6.10), p. 69 (the compactly supported kernel case; (6.11) verifies properness of the projection); Proposition 6.3, pp. 68–69; §3.1, (3.2), p. 38.
