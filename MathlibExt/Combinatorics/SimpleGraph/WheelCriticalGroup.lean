@@ -296,10 +296,11 @@ private noncomputable def elimination {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
     exact DFunLike.congr_fun eq x
 
 -- The two maps are inverse additive maps, rather than just equality of determinant or order.
-/-- **Elimination to two generators retains both closing relations.** For `n ≥ 3` rim
-vertices, an additive equivalence from `Critical n` to `Closing n` sending the rim generator at
-`i` to the class of `Q^(2i)(1,0)`. Conversely the two coordinate generators correspond to the
-first rim chip and the second rim chip minus twice the first.
+/-- **Elimination to two generators retains both closing relations.** With `Q(x,y) = (x+y, x)` on
+integer pairs, for `n ≥ 3` rim vertices this is an additive equivalence from `Critical n` to
+`Closing n` sending the rim generator at `i` to the class of `Q^(2i)(1,0)`. Conversely the two
+coordinate generators correspond to the first rim chip and the second rim chip minus twice the
+first.
 
 Source: two-coordinate derivation of the unsigned formula in Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public noncomputable def presentation {n : ℕ} (hn : 3 ≤ n) : Critical n ≃+ Closing n :=
@@ -473,7 +474,7 @@ public theorem evenEquiv_apply {n : ℕ} (hn : 3 ≤ n) (par : Even n) (x : Fin 
       (coordinates x).1 - (coordinates x).2 : ℤ) : ZMod (5 * Nat.fib n))) := by
   unfold evenEquiv; rw [AddEquiv.trans_apply, presentation_apply]; rfl
 
-/-- **Compute the two wheel residues.** For integer rim configurations `x` and `y`, let
+/-- **Compare the two wheel residues.** For integer rim configurations `x` and `y`, let
 `(a, b) = coordinates x` and `(c, d) = coordinates y`. For even `n`, `equivalent x y` is whether
 `a ≡ c (mod Fₙ)` and `2a − b ≡ 2c − d (mod 5Fₙ)`; for odd `n`, whether `a ≡ c` and
 `b ≡ d (mod Lₙ)`. This is defined for every `n`.
@@ -525,9 +526,8 @@ public theorem cardinality {n : ℕ} (hn : 3 ≤ n) : Nat.card (Critical n) = if
 private lemma coords_unit {n : ℕ} (i : Fin n) : coordinates (unit i) = word i.val := by
   rw [coordinates_eq]; simp [unit, Pi.single_apply, ite_smul]
 
-/-- **Natural generators for an odd wheel.** For odd `n ≥ 3`, a chip on rim vertex zero and the
-difference between a chip on vertex one and two chips on zero map to the standard generators of the
-two Lucas factors.
+/-- **Natural generators for an odd wheel.** For odd `n ≥ 3`, under `oddEquiv` a chip on rim
+vertex zero maps to `(1, 0)`, and a chip on vertex one minus two chips on zero maps to `(0, 1)`.
 
 Source: explicit representatives for Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public theorem odd_generators {n : ℕ} [NeZero n] (hn : 3 ≤ n) (o : Odd n) : oddEquiv hn o (chip
