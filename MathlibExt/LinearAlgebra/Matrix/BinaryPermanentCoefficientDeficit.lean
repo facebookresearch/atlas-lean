@@ -24,7 +24,8 @@ import Mathlib.Tactic.Ring
 
 Choosing the first variable in exactly $k$ rows gives the coefficient of bidegree $(k,l)$.
 Each such choice occurs $k!l!$ times in the permanent with repeated columns. For complex
-coefficients, Cauchy–Binet gives the exact deficit in the coefficient bound.
+coefficients, Cauchy–Binet gives the exact deficit in the coefficient bound. The bound is
+sharp: all-ones columns attain it.
 -/
 
 open Finset Equiv MvPolynomial
@@ -36,8 +37,9 @@ variable {k l : ℕ} {R : Type*} [CommSemiring R]
 
 /-- **Coefficient of bidegree $(k,l)$ in a product of binary linear forms.**
 
-For $k+l$ rows this is $[x^ky^l]\prod_i(a_ix+b_iy)$, with $x$ and $y$ the variables
-indexed by $0$ and $1$ respectively.
+For a commutative semiring $R$ and $a,b\in R^{k+l}$, this is
+$[x^ky^l]\prod_i(a_ix+b_iy)$, with $x$ and $y$ the variables indexed by $0$ and $1$
+respectively.
 
 Source: B. Roos, *Generalization of a Hadamard type inequality for permanents*, Linear
 Algebra Appl. 571 (2019), 58–77, DOI 10.1016/j.laa.2019.02.015; read in
@@ -119,7 +121,9 @@ private lemma enum_prod {n h : ℕ} (s : Finset (Fin n)) (hs : s.card = h) (a : 
 
 /-- **A permanent with two repeated columns counts a binary coefficient with factorial weights.**
 
-Let $A$ have $k$ copies of the column $a$ and $l$ copies of $b$. Then
+Let $R$ be a commutative semiring, let $a,b\in R^{k+l}$, and let $A$ be the
+$(k+l)\times(k+l)$ matrix whose first $k$ columns equal $a$ and whose last $l$ columns
+equal $b$. Then
 
 $$\operatorname{per}(A)=k!l!\,[x^ky^l]\prod_i(a_ix+b_iy).$$
 
@@ -127,7 +131,7 @@ The identity is division-free and includes empty column blocks.
 
 Source: B. Roos, *Generalization of a Hadamard type inequality for permanents*, Linear
 Algebra Appl. 571 (2019), 58–77, DOI 10.1016/j.laa.2019.02.015; read in
-[arXiv:1709.05225v2](https://arxiv.org/pdf/1709.05225v2#page=6), Lemma 2.1, p. 6 (proof p. 17).
+[arXiv:1709.05225v2](https://arxiv.org/pdf/1709.05225v2#page=6), Lemma 2.1, p. 6 (proof pp. 17–18).
 Roos traces the four-variable case to Muir [18] and the square case to Bebiano [1, (2.5)]
 (as attributed, not read). The binary identity over a commutative semiring is proved here. -/
 public theorem permanent_repeated_columns (k l : ℕ) (a b : Fin (k + l) → R) :
@@ -252,17 +256,19 @@ private lemma complement_sum (b : N k l → ℂ) :
       right_inv := fun s ↦ Subtype.ext (compl_compl _) }
   rw [subset_sum]; exact (e.sum_comp (fun s ↦ ‖wt b s.val‖ ^ 2)).symm
 
-/-- **Binary coefficients satisfy a sharp symmetric-sum bound with a sum-of-squares deficit.**
+/-- **Binary coefficients satisfy a symmetric-sum bound with a sum-of-squares deficit.**
 
-Write $c=[x^ky^l]\prod_i(a_ix+b_iy)$. For each $k$-subset $I$, put
-$u_I=\prod_{i\in I}a_i$ and $v_I=\prod_{i\notin I}b_i$. Writing $E$ for the product of the
-order-$k$ and order-$l$ elementary symmetric sums of the squared moduli of $a$ and $b$,
-respectively, we have $|c|^2\le E$ and
+Let $a,b\in\mathbb C^{k+l}$ and write $c=[x^ky^l]\prod_i(a_ix+b_iy)$. For each $k$-subset
+$I$ of $\{1,\dots,k+l\}$, put $u_I=\prod_{i\in I}a_i$ and $v_I=\prod_{i\notin I}b_i$.
+Writing $E$ for the product of the order-$k$ and order-$l$ elementary symmetric sums of the
+squared moduli of $a$ and $b$, respectively, we have $|c|^2\le E$ and
 
-$$2(E-|c|^2)=\sum_{I,J}|u_I\overline{v_J}-u_J\overline{v_I}|^2.$$
+$$2(E-|c|^2)=\sum_{I,J}|u_I\overline{v_J}-u_J\overline{v_I}|^2,$$
+
+where $I$ and $J$ range over the $k$-subsets of $\{1,\dots,k+l\}$.
 
 Equality holds exactly when every displayed minor vanishes. This includes identically zero
-subset-product vectors and requires no division. All-ones columns attain the bound.
+subset-product vectors and requires no division.
 
 Source: B. Roos, *Generalization of a Hadamard type inequality for permanents*, Linear
 Algebra Appl. 571 (2019), 58–77, DOI 10.1016/j.laa.2019.02.015; read in
