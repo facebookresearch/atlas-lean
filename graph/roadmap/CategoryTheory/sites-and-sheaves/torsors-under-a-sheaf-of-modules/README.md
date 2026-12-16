@@ -62,3 +62,5 @@
 - [Torsor Class comp mk₀](torsor-class-comp-mk.md)
 - [Torsor Class eq of hom](torsor-class-eq-of-hom.md)
 - [The class of a twisted torsor](torsor-class-twist.md)
+- [The torsor of sections of an extension mapping to one](torsor-of-sections-mapping-to-one.md)
+- [Torsors with the same class are isomorphic](torsors-with-the-same-class-are-isomorphic.md)

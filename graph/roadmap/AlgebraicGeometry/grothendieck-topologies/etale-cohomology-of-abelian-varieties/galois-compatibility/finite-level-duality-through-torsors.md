@@ -41,7 +41,7 @@ $f \colon A_n(k) \to \mathbb{Z}/n\mathbb{Z}$ it sends $f_*(c_n)$ to $f \circ \rh
   for the torsor of $n_A$
 - [The class of a torsor](../../etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
   for the class $c_n$ and the maps $f_*$
-- [Torsors and first cohomology](../../etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
+- [Torsors and first cohomology](../../etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology-h1.md),
   for the class $c_n$ as an element of $H^1(A_{\mathrm{et}}, A_n(k))$
 
 ## Proof depends on
