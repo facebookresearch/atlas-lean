@@ -85,16 +85,18 @@ open MathlibExt.Economics.TwoLocationPlanningWanted
 /-- **Data of the two-location planning problem.** Let $v$, $g_1$ and $g_2$ be real numbers: the
 measure of firms and the fractions of workers who send one and two applications. When a fraction
 $r$ of the firms is at location $2$ and the rest at location $1$, the effective queue length at
-location $2$ is $\mu_2(r) = g_2/(v r)$, the probability that an effective application there
-yields a match is $p_2(r) = (1 - e^{-\mu_2(r)})/\mu_2(r)$, the effective queue length at location
-$1$ is $\mu_1(r) = (g_1 + g_2 - g_2\, p_2(r))/(v(1 - r))$, and the planner's output is
+location $2$ is $\mu_2(r) = g_2/(v r)$. Put $p_2(r) = (1 - e^{-\mu_2(r)})/\mu_2(r)$; for $v > 0$,
+$g_2 > 0$ and $0 < r < 1$, this is the probability that an effective application at location $2$
+yields a match. The effective queue length at location $1$ is
+$\mu_1(r) = (g_1 + g_2 - g_2\, p_2(r))/(v(1 - r))$, and the planner's output is
 $M(r) = (1 - r)\, v\, (1 - e^{-\mu_1(r)}) + r\, v\, (1 - e^{-\mu_2(r)})$. A quotient with
 denominator $0$ is read as $0$.
 
 Source: [P. Kircher, *Efficiency of simultaneous search* (§III.B, (7) and the formulas after it,
 p. 873; (2)–(4), pp. 870–871)][kircher2009efficiency], stated there for $v > 0$, a search
 intensity $(g_0, g_1, g_2)$ in the unit simplex with $g_2 > 0$ and $0 \le r \le 1$, where
-$p_2 = 1$ when $\mu_2 = 0$; here the parameters are any real numbers. -/
+$p_2 = 1$ when $\mu_2 = 0$; here the parameters are any real numbers, and $p_2 = 0$ when
+$\mu_2 = 0$. -/
 noncomputable def planningData (v g₁ g₂ : ℝ) : TwoLocationPlanningData where
   queueHigh r := g₂ / (v * r)
   queueLow r := (g₁ + g₂ - g₂ * offerProbHigh (g₂ / (v * r))) / (v * (1 - r))
