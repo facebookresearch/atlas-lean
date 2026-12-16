@@ -33,8 +33,9 @@ variable {n : ℕ}
 Source: nodup list with precisely the requested vertex set. -/
 @[expose] def Lists (T : Finset (Fin n)) (l : List (Fin n)) := l.Nodup ∧ l.toFinset = T
 
-/-- **An optimal suffix row attains its score and bounds every competitor order**
-on the same survivor set, using the original graph throughout.
+/-- **An optimal suffix row attains its score and bounds every competitor order.**
+`Best E T (k, l)` holds when `Lists T l`, `forced E l` has `k` elements, and `k` is at most the
+number of elements of `forced E q` for every `q` with `Lists T q`.
 
 Source: subset Bellman invariant proved here. -/
 @[expose] def Best (E : Edges n) (T : Finset (Fin n)) (r : ℕ × List (Fin n)) :=
