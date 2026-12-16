@@ -19,11 +19,11 @@ The case of a non-abelian free group $F$ of finite rank is Corollary 4.2, and fo
 
 ## Expansion
 
-- Prove that for every $n \ge 2$ there is a [finitely presented group](../../finite-generation-and-presentation/finitely-presented-group.md) with $n$ generators whose word problem is undecidable (used without proof in Myasnikov, Nikolaev and Ushakov, proof of Corollary 4.2, citing Miller).
-- Prove that for a free group $F$ of rank $n \ge 2$ the word problem of every finitely presented group with $n$ generators reduces to $\mathrm{HWP}(F)$ (Myasnikov, Nikolaev and Ushakov, proof of Corollary 4.2).
-- Prove that there is a finitely presented group with $4$ generators and $12$ relators whose word problem is undecidable (used without proof in Myasnikov, Nikolaev and Ushakov, Section 4, citing Borisov).
-- Prove that for Borisov's presentation the instance of $\mathrm{GPCP}$ built in the reduction from the hereditary word problem has $2 \cdot 4 + 2 \cdot 12 = 32$ pairs (Myasnikov, Nikolaev and Ushakov, proof of Corollary 4.3).
-- Prove that decidability of $\mathrm{GPCP}$ in a finitely generated group is inherited by its finitely generated subgroups (Myasnikov, Nikolaev and Ushakov, Section 4, before Corollary 4.7).
+- Prove that for every $n \ge 2$ there is a [finitely presented group](../../finite-generation-and-presentation/finitely-presented-group.md) with $n$ generators whose word problem is undecidable (used without proof in Myasnikov, Nikolaev and Ushakov, 2014, proof of Corollary 4.2, citing Miller, *Decision problems for groups: survey and reflections*, 1992).
+- Prove that for a free group $F$ of rank $n \ge 2$ the word problem of every finitely presented group with $n$ generators reduces to $\mathrm{HWP}(F)$ (Myasnikov, Nikolaev and Ushakov, 2014, proof of Corollary 4.2).
+- Prove that there is a finitely presented group with $4$ generators and $12$ relators whose word problem is undecidable (used without proof in Myasnikov, Nikolaev and Ushakov, 2014, Section 4, citing Borisov, *Simple examples of groups with unsolvable word problem*, 1969).
+- Prove that for Borisov's presentation the instance of $\mathrm{GPCP}$ built in the reduction from the hereditary word problem has $2 \cdot 4 + 2 \cdot 12 = 32$ pairs (Myasnikov, Nikolaev and Ushakov, 2014, proof of Corollary 4.3).
+- Prove that decidability of $\mathrm{GPCP}$ in a finitely generated group is inherited by its finitely generated subgroups (Myasnikov, Nikolaev and Ushakov, 2014, Section 4, before Corollary 4.7).
 
 ## Sources
 
