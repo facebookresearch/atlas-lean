@@ -41,8 +41,9 @@ termination and uniqueness are not used to define the chase.
   <https://github.com/pdm-book/community>, Definitions 10.2 and 10.3 (p. 70),
   Definition 10.5 and the definition of the chase homomorphism (pp. 71–73).
   We use the singleton-right-side form of their step.
-* S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-  Section 8.4, Lemma 8.4.4 (p. 176), for comparison with `not_infiniteRun`.
+* [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+  (Section 8.4, Lemma 8.4.4, p. 176)][abiteboul1995foundations], for comparison with
+  `not_infiniteRun`.
 -/
 
 @[expose] public section
@@ -355,10 +356,10 @@ theorem Step.activeDomain_ssubset {I : AtomSet S C V} {p : V × (C ⊕ V)}
 variables and any dependencies, there is no infinite run of non-failing chase steps. A failing step
 (two distinct constants) ends a finite run, so it never occurs in an infinite one.
 
-Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-Lemma 8.4.4 (p. 176), first clause, stated there for the tableau chase; the extension to this
-chase on atom sets with functional dependencies only, which allows constants and several
-relations, is derived here. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Section 8.4, Lemma 8.4.4, p. 176)][abiteboul1995foundations], first clause, stated there for the
+tableau chase; the extension to this chase on atom sets with functional dependencies only, which
+allows constants and several relations, is derived here. -/
 theorem not_infiniteRun (states : ℕ → AtomSet S C V) (replacements : ℕ → V × (C ⊕ V)) :
     ¬ InfiniteRun deps I states replacements := by
   intro h
