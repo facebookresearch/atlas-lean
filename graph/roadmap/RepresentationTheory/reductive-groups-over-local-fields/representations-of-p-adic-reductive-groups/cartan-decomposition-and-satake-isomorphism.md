@@ -23,9 +23,13 @@ group containing $X_*(A)$ with the same rank.
 
 ## Expansion
 
-- Prove that for $\mathbf{G}$ unramified, $\tilde K \backslash G(F)/\tilde K \cong W(\mathbf{G},A) \backslash X_*(A)$ (stated without proof in Haines and Rostami, 2010, Introduction, citing P. Cartier, Representations of p-adic groups: a survey, 1979).
-- Prove that for $\mathbf{G}$ unramified, $\mathcal{H}_{\tilde K} \cong \mathbb{C}[X_*(A)]^W$ as $\mathbb{C}$-algebras (stated without proof in Haines and Rostami, 2010, Introduction, citing P. Cartier, Representations of p-adic groups: a survey, 1979).
+- Prove that for $\mathbf{G}$ unramified, $\tilde K \backslash G(F)/\tilde K \cong W(\mathbf{G},A) \backslash X_*(A)$ (used without proof in Haines and Rostami, 2010, Introduction, citing P. Cartier, *Representations of p-adic groups: a survey*, 1979).
+- Prove that for $\mathbf{G}$ unramified, $\mathcal{H}_{\tilde K} \cong \mathbb{C}[X_*(A)]^W$ as $\mathbb{C}$-algebras (used without proof in Haines and Rostami, 2010, Introduction, citing P. Cartier, *Representations of p-adic groups: a survey*, 1979).
 - Prove that $K = \tilde K$ when $\mathbf{G}$ is unramified or semisimple and simply connected (stated without proof in Haines and Rostami, 2010, §11).
+
+The unramified Satake parameters of an unramified
+representation are read off from the character of $\mathbb{C}[X_*(A)]^W$ by which $\mathcal{H}_{\tilde K}$ acts on its
+$\tilde K$-fixed line.
 
 ## Depends on
 
