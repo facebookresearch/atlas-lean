@@ -178,21 +178,22 @@ In Lean the kernels are `T : Fin H → Kernel (S × A) S`, $\mathbb{R}^d$ is
 integrated normalization `IntegratedNormalization`, and the definition asks
 `AdmitsLowRankDecomposition` at every stage (`isLowRankMDP_iff`).
 
-Source claims: Agarwal and coauthors write: "We consider an episodic Markov decision process
-$\mathcal{M}$ with episode length $H \in \mathbb{N}$, state space $\mathcal{X}$, and a finite action
-space $\mathcal{A} = \{1, \ldots, K\}$." and "We assume the starting state is fixed and that there
-is only one available action at time 0." (Section 2, p. 2). Their definition is for densities: "An
-operator $T : \mathcal{X} \times \mathcal{A} \to \Delta(\mathcal{X})$ admits a low rank
-decomposition with dimension $d \in \mathbb{N}$ if there exists two embedding functions
+Source claims: Agarwal and coauthors consider an episodic Markov decision process $\mathcal{M}$
+with episode length $H \in \mathbb{N}$, state space $\mathcal{X}$ and finite action space
+$\mathcal{A} = \{1, \ldots, K\}$, with a fixed starting state and a single available action at
+time $0$ (Section 2, p. 2). They state the definition for densities: an operator
+$T : \mathcal{X} \times \mathcal{A} \to \Delta(\mathcal{X})$ has a low-rank decomposition of
+dimension $d \in \mathbb{N}$ when there are embeddings
 $\phi^\star : \mathcal{X} \times \mathcal{A} \to \mathbb{R}^d$ and
-$\mu^\star : \mathcal{X} \to \mathbb{R}^d$ such that
-$\forall x, x' \in \mathcal{X}, a \in \mathcal{A} : T(x' \mid x, a) = \langle \phi^\star(x, a),
-\mu^\star(x') \rangle$. For normalization, we assume that $\lVert \phi^\star(x, a) \rVert_2 \le 1$
-for all $x, a$ and for any function $g : \mathcal{X} \to [0, 1]$,
-$\lVert \int \mu^\star(x) g(x) dx \rVert_2 \le \sqrt{d}$. An MDP $\mathcal{M}$ is a low rank MDP if
-for each $h \in [H]$, $T_h$ admits a low rank decomposition with dimension $d$." (Definition 1,
-p. 3), and "Note that the condition on $\mu^\star$ ensures that the Bellman backup operator is
-well-behaved." (Section 2, p. 3). The source states this without proof.
+$\mu^\star : \mathcal{X} \to \mathbb{R}^d$ with
+$T(x' \mid x, a) = \langle \phi^\star(x, a), \mu^\star(x') \rangle$ for all
+$x, x' \in \mathcal{X}$ and $a \in \mathcal{A}$, normalized by
+$\lVert \phi^\star(x, a) \rVert_2 \le 1$ for all $x, a$ and
+$\lVert \int \mu^\star(x) g(x) dx \rVert_2 \le \sqrt{d}$ for every
+$g : \mathcal{X} \to [0, 1]$; and $\mathcal{M}$ is a low-rank MDP when $T_h$ has a low-rank
+decomposition of dimension $d$ for each $h \in [H]$ (Definition 1, p. 3). They add that the
+condition on $\mu^\star$ makes the Bellman backup operator well behaved (Section 2, p. 3). The
+source states this without proof.
 
 Source: A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, *FLAMBE: Structural Complexity and
 Representation Learning of Low Rank MDPs*, arXiv:2006.10814v2, Section 2 (the episodic setting with
