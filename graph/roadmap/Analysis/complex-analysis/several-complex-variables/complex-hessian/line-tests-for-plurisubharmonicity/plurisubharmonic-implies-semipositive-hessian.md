@@ -15,12 +15,13 @@ is positive semidefinite.
 
 ## Proof depends on
 
+- [The Laplacian is nonpositive at an interior maximum](../../../../potential-theory/maximum-principle-for-harmonic-functions/laplacian-nonpos-of-is-local-max.md): excludes a positive interior maximum with strictly positive Laplacian.
+- [Poisson Extension specification](../../../../potential-theory/subharmonic-functions/poisson-extension-specification.md): gives the harmonic extension of boundary data on a disc.
 - [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): a Hermitian matrix is normal, so a unitary change of coordinates can isolate a negative eigenvalue on a diagonal.
-- [Subharmonic functions with second partial derivatives have nonnegative Laplacian](../../../../potential-theory/subharmonic-functions/saks184-subharmonic-laplacian-nonneg.md): the corresponding plane-wide result identifies the obstruction of a negative Laplacian; here a local version on a coordinate slice is needed.
 
 ## Expansion
 
-Attach the local subharmonic-to-nonnegative-Laplacian implication of Proposition 2.4.6, whose proof is posed as an exercise in Exercise 2.4.14, p. 82, and the affine Hessian change used in Proposition 2.4.9, p. 85.
+Attach the affine complex-line change of coordinates and chain rule relating its planar Laplacian to the restricted complex Hessian.
 
 ## Sources
 
