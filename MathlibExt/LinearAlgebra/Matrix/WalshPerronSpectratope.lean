@@ -145,7 +145,7 @@ private lemma coeffs {n} (w : Idx n → ℝ) : (∑ i, w i • walsh n i) = wals
 
 /-- **Perron spectracone of the Walsh matrix.** A real diagonal list $v$ gives an
 entrywise nonnegative matrix $H D_v H^{-1}$ if and only if it is a nonnegative linear
-combination of the rows of $H$. Its coefficients are $2^{-n}Hv$.
+combination of the rows of $H$.
 
 Source: C. R. Johnson and P. Paparella, *Perron Spectratopes and the Real Nonnegative
 Inverse Eigenvalue Problem*, Linear Algebra Appl. 493 (2016), 281–300,
