@@ -1,9 +1,10 @@
 # The Fourier transform of a polynomial distribution on the line
 
-On $\mathbb R$ use the forward Fourier transform with phase $e^{-2\pi i x\xi}$ and ordinary Lebesgue measure. Let a polynomial $p$ act on Schwartz tests by $\langle T_p,\varphi\rangle=\int_{\mathbb R}p(x)\varphi(x)\,dx$. The Fourier transform of $T_p$ is a finite linear combination of distributional derivatives of the point mass at zero, including the point mass itself. Here the $j$th derivative acts by $\langle\delta_0^{(j)},\varphi\rangle=(-1)^j\varphi^{(j)}(0)$.
+On $\mathbb R$ use the forward Fourier transform with phase $e^{-2\pi i x\xi}$ and ordinary Lebesgue measure. Extend this transform to distributions by $\langle\mathcal F_cT,\varphi\rangle=\langle T,\mathcal F_c\varphi\rangle$. Let a polynomial $p$ with complex coefficients act on Schwartz tests by $\langle T_p,\varphi\rangle=\int_{\mathbb R}p(x)\varphi(x)\,dx$. The Fourier transform of $T_p$ is a finite linear combination of distributional derivatives of the point mass at zero, including the point mass itself. Here the $j$th derivative acts by $\langle\delta_0^{(j)},\varphi\rangle=(-1)^j\varphi^{(j)}(0)$.
 
 ## Depends on
 
+- [Angular Fourier transforms on tempered distributions](angular-fourier-transforms-on-tempered-distributions.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
 - [Mixed Partial](../spaces-of-test-functions/mixed-partial.md)
@@ -12,6 +13,8 @@ On $\mathbb R$ use the forward Fourier transform with phase $e^{-2\pi i x\xi}$ a
 
 ## Proof depends on
 
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Fourier transforms of point masses and plane waves](fourier-duality-between-point-masses-and-characters.md): in cycle frequency the point mass at zero transforms to the constant one.
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md): inversion on Schwartz tests gives the inverse on distributions. Differentiating the point mass repeatedly corresponds to multiplication by powers of the frequency; inversion and linearity give the stated span for polynomials.
 

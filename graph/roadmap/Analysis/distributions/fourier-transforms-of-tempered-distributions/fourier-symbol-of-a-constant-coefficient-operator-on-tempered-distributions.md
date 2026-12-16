@@ -1,6 +1,6 @@
 # Polynomial Fourier symbols of differential operators on tempered distributions
 
-Let $T$ be a tempered distribution on $\mathbb R^n$ and let $P=\sum_{|\alpha|\le d} c_\alpha\partial^\alpha$ have constant coefficients. In the symmetric angular convention the Fourier transform of $PT$ satisfies
+Let $T$ be a tempered distribution on $\mathbb R^n$ and let $P=\sum_{|\alpha|\le d} c_\alpha\partial^\alpha$ have constant complex coefficients. In the symmetric angular convention the Fourier transform of $PT$ satisfies
 
 $$
 \widehat{PT}=p\,\widehat T,\qquad p(k)=\sum_{|\alpha|\le d}c_\alpha(ik)^\alpha.
