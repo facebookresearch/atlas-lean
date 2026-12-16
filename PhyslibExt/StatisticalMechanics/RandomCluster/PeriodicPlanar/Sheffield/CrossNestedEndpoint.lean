@@ -3028,7 +3028,6 @@ lemma PairedAdjacentBoundaryBandScheduleData.alignedExact_primalAdjacent_limit
     {E : PeriodicPlaneEmbedding P} {Edual : PeriodicPlaneEmbedding Pdual}
     {mu : Measure (ConfigSpace (Sym2 V))} [IsProbabilityMeasure mu]
     {muDual : Measure (ConfigSpace (Sym2 W))}
-      [IsProbabilityMeasure muDual]
     {step : Nat -> Int}
     (scheduleData : PairedAdjacentBoundaryBandScheduleData
       E Edual mu muDual step)
@@ -3076,7 +3075,7 @@ data, at a suitable radius. Assumes positive association (FKG), translation inva
 surely exactly one infinite cluster for the dual measure `muDual`. -/
 lemma PairedAdjacentBoundaryBandScheduleData.exists_alignedExact_dualOutwardRadius
     {E : PeriodicPlaneEmbedding P} {Edual : PeriodicPlaneEmbedding Pdual}
-    {mu : Measure (ConfigSpace (Sym2 V))} [IsProbabilityMeasure mu]
+    {mu : Measure (ConfigSpace (Sym2 V))}
     {muDual : Measure (ConfigSpace (Sym2 W))}
       [IsProbabilityMeasure muDual]
     {step : Nat -> Int}
