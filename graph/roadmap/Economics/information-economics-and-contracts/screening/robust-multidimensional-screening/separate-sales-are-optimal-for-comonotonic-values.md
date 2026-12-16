@@ -8,6 +8,7 @@ In [joint screening with known marginals](joint-screening-with-known-marginals.m
 - [Mechanism of the joint environment](is-joint-mechanism.md): the mechanisms whose revenue is bounded
 - [Joint distributions with given marginals](marginal-set.md): the set $\Pi$
 - [Optimal revenue of a screening problem](optimal-revenue.md): the revenues $R^{\ast g}$, with $R^\ast = \sum_g R^{\ast g}$
+- [Virtual valuation](../../../../GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/virtual-value.md): the virtual values $\theta^g - (1 - F^g(\theta^g))/f^g(\theta^g)$ whose sign the hypothesis fixes
 
 ## Proof depends on
 
