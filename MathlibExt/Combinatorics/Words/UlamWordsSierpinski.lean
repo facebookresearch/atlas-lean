@@ -28,7 +28,7 @@ stage.
 * `MathlibExt.Combinatorics.Words.UlamWords`: the endpoint cut lemma
   `isUlamWord_three_ones_zeros_iff.block_succ` and the base-case and symmetry lemmas
   `isUlamWord_three_ones_zeros_iff.one_leading`,
-  `isUlamWord_three_ones_zeros_iff.length_eq_one_of_replicate`,
+  `UlamWords.length_eq_one_of_replicate`,
   `isUlamWord_zeros_four_ones_zeros_iff.ulam_reverse` and
   `isUlamWord_map_not_and_ulamResidueCount_eq`. For Lucas's theorem in base two we use
   `card_ulam_zeros_one_zeros.odd_choose_digit` from the same module.
@@ -153,7 +153,7 @@ public theorem isUlamWord_ones_zeros_iff_mem_discreteSierpinski (x y : ℕ) (hy 
       (x, y) = (1, 1) ∨ (x, y) ∈ discreteSierpinski := by
   have hreplicate : IsUlamWord (List.replicate y true) ↔ y = 1 := by
     constructor
-    · exact length_eq_one_of_replicate
+    · exact UlamWords.length_eq_one_of_replicate
     · rintro rfl
       decide
   rw [mem_triangle_iff]

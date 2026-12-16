@@ -24,106 +24,7 @@ namespace MetaMathlibExt
 
 namespace zeros10101
 
-private abbrev pad (a : ℕ) (middle : List Bool) (b : ℕ) : List Bool :=
-  List.replicate a false ++ middle ++ List.replicate b false
-
-private theorem length_eq_one_of_replicate {f n : ℕ} {c : Bool}
-    (h : ulamWordAux f (List.replicate n c) = true) : n = 1 := by
-  induction f generalizing n with
-  | zero => simp [ulamWordAux] at h
-  | succ f ih =>
-    by_contra hn
-    simp only [ulamWordAux, List.length_replicate, ite_eq_right hn, beq_iff_eq] at h
-    obtain ⟨k, _, hk⟩ := List.countP_pos_iff.mp (h ▸ Nat.zero_lt_one)
-    simp only [List.take_replicate, List.drop_replicate, Bool.and_eq_true, bne_iff_ne] at hk
-    obtain ⟨⟨hne, hl⟩, hr⟩ := hk
-    exact hne (by rw [ih hl, ih hr])
-
-private theorem aux_eq {w : List Bool} (f g : ℕ) (hf : w.length ≤ f) (hg : w.length ≤ g) :
-    ulamWordAux f w = ulamWordAux g w := by
-  cases w with
-  | nil => cases f <;> cases g <;> rfl
-  | cons c w =>
-    have hw : 0 < (c :: w).length := Nat.succ_pos _
-    obtain ⟨f, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : f ≠ 0)
-    obtain ⟨g, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : g ≠ 0)
-    rw [ulamWordAux, ulamWordAux]
-    split
-    · rfl
-    · apply congrArg (· == 1)
-      apply List.countP_congr
-      intro k hk
-      have hk' := List.mem_range.mp hk
-      have ht := List.length_take (i := k + 1) (l := c :: w)
-      have hd := List.length_drop (i := k + 1) (l := c :: w)
-      rw [aux_eq (w := (c :: w).take (k + 1)) f g (by omega) (by omega),
-        aux_eq (w := (c :: w).drop (k + 1)) f g (by omega) (by omega)]
-termination_by f
-
-private def cut (w : List Bool) (k : ℕ) : Bool :=
-  decide (w.take (k + 1) ≠ w.drop (k + 1) ∧
-    IsUlamWord (w.take (k + 1)) ∧ IsUlamWord (w.drop (k + 1)))
-
-private theorem cut_iff (w : List Bool) (k : ℕ) :
-    cut w k ↔ w.take (k + 1) ≠ w.drop (k + 1) ∧
-      IsUlamWord (w.take (k + 1)) ∧ IsUlamWord (w.drop (k + 1)) :=
-  decide_eq_true_iff
-
-private theorem cut_append {w u v : List Bool} {k : ℕ} (hw : w = u ++ v)
-    (hk : k + 1 = u.length) : cut w k ↔ u ≠ v ∧ IsUlamWord u ∧ IsUlamWord v := by
-  rw [cut_iff, hw, hk, List.take_append_length, List.drop_append_length]
-
-private theorem count_cuts {w : List Bool} (hw : 2 ≤ w.length) :
-    IsUlamWord w ↔ (List.range (w.length - 1)).countP (cut w) = 1 := by
-  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : w.length ≠ 0)
-  rw [IsUlamWord, hn, ulamWordAux, ite_eq_right (by omega), beq_iff_eq, ← hn]
-  apply iff_of_eq
-  apply congrArg (· = 1)
-  apply List.countP_congr
-  intro k hk
-  have hk' := List.mem_range.mp hk
-  have ht := List.length_take (i := k + 1) (l := w)
-  have hd := List.length_drop (i := k + 1) (l := w)
-  rw [cut_iff]
-  simp only [IsUlamWord, Bool.and_eq_true, bne_iff_ne, and_assoc]
-  rw [aux_eq (w := w.take (k + 1)) n _ (by omega) (Nat.le_refl _),
-    aux_eq (w := w.drop (k + 1)) n _ (by omega) (Nat.le_refl _)]
-
-private theorem eq_padding_of_eq {a b : ℕ} {u v : List Bool}
-    (h : List.replicate a false ++ (true :: u) = List.replicate b false ++ (true :: v)) :
-    a = b := by
-  have less_impossible {i j : ℕ} {x y : List Bool} (hij : i < j)
-      (he : List.replicate i false ++ (true :: x) = List.replicate j false ++ (true :: y)) :
-      False := by
-    have hget := congrArg (fun l : List Bool => l[i]?) he
-    rw [List.getElem?_append_right (by simp),
-      List.getElem?_append_left (by simpa using hij)] at hget
-    simp [hij] at hget
-  rcases lt_trichotomy a b with hlt | he | hgt
-  · exact (less_impossible hlt h).elim
-  · exact he
-  · exact (less_impossible hgt h.symm).elim
-
-private theorem ulam_iff_unique_cut {w : List Bool} (hw : 2 ≤ w.length) :
-    IsUlamWord w ↔ ∃ k, (k < w.length - 1 ∧ cut w k) ∧
-      ∀ j, j < w.length - 1 → cut w j → j = k := by
-  rw [count_cuts hw, List.countP_eq_length_filter]
-  let ks := (List.range (w.length - 1)).filter (cut w)
-  change ks.length = 1 ↔ _
-  have hmem (k : ℕ) : k ∈ ks ↔ k < w.length - 1 ∧ cut w k := by simp [ks]
-  constructor
-  · intro h
-    obtain ⟨k, hk⟩ := List.length_eq_one_iff.mp h
-    exact ⟨k, (hmem k).mp (by simp [hk]), fun j hj hc => by
-      simpa [hk] using (hmem j).mpr ⟨hj, hc⟩⟩
-  · rintro ⟨k, hk, hu⟩
-    have hnodup : ks.Nodup := List.nodup_range.filter _
-    have hcount := List.count_eq_one_of_mem hnodup ((hmem k).mpr hk)
-    rw [List.count_eq_length_filter, List.filter_eq_self.mpr ?_] at hcount
-    · exact hcount
-    · intro j hj
-      obtain ⟨hj, hc⟩ := (hmem j).mp hj
-      simp [hu j hj hc]
+open UlamWords
 
 /-- For a middle word `m` of length at least `2` and a cut point `k < a` inside the leading zeros,
 cutting `0^a m 0^b` after position `k` is a valid Ulam split iff `k = 0` and `0^(a-1) m 0^b` is an
@@ -172,8 +73,6 @@ private theorem pad_right_cut (m : List Bool) (hm : 2 ≤ m.length) (a b k : ℕ
     intro h
     have hlen := length_eq_one_of_replicate (hd ▸ ((cut_iff _ _).mp h).2.2)
     omega
-
-private abbrev spaced (a b : ℕ) : List Bool := pad a [true, false, true] b
 
 private theorem spaced_left_cut (a b k : ℕ) (hk : k < a) :
     cut (spaced a b) k ↔ k = 0 ∧ IsUlamWord (spaced (a - 1) b) :=
