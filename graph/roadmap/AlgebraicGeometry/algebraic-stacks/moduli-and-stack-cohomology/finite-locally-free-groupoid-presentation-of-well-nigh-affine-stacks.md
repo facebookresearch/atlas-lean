@@ -19,7 +19,7 @@ None.
 
 ## Expansion
 
-- Prove that if $U \to \mathcal{X}$ is a finite locally free surjective morphism from an affine scheme $U$ to an algebraic stack $\mathcal{X}$ with affine diagonal, then $R = U \times_{\mathcal{X}} U$ is an affine scheme with finite locally free projections $s, t \colon R \to U$ (The Stacks Project, proof of Lemma, Tag 0DUM).
+- Prove that if $U \to \mathcal{X}$ is a finite locally free surjective morphism from an affine scheme $U$ to an algebraic stack $\mathcal{X}$ with affine diagonal, then $R = U \times_{\mathcal{X}} U$ is an affine scheme with finite locally free projections $s, t \colon R \to U$ (The Stacks project authors, 2026, Tag 0DUM, proof).
 
 ## Sources
 

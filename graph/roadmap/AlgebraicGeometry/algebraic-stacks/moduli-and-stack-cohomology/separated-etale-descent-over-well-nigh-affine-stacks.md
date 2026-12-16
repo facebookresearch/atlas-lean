@@ -13,13 +13,15 @@ Let $\mathcal{X}$ be a [well-nigh affine algebraic stack](well-nigh-affine-algeb
 
 ## Proof depends on
 
+- [Étale descent between well-nigh affine stacks](etale-descent-between-well-nigh-affine-stacks.md)
+- [Uniform categorical moduli spaces of well-nigh affine stacks](uniform-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)
 - [Affine categorical moduli spaces of well-nigh affine stacks](affine-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)
 
 ## Expansion
 
-- Define an étale morphism $h \colon \mathcal{X}' \to \mathcal{X}$ of algebraic stacks as a morphism that is locally of finite presentation and such that for some (equivalently every) smooth surjective morphism $U \to \mathcal{X}$ from a scheme and smooth surjective morphism $V \to U \times_{\mathcal{X}} \mathcal{X}'$ from a scheme, the composition $V \to U$ is an étale morphism of schemes (used without definition in The Stacks Project, Tag 0DUS).
+- Define an étale morphism $h \colon \mathcal{X}' \to \mathcal{X}$ of algebraic stacks as a morphism that is locally of finite presentation and such that for some (equivalently every) smooth surjective morphism $U \to \mathcal{X}$ from a scheme and smooth surjective morphism $V \to U \times_{\mathcal{X}} \mathcal{X}'$ from a scheme, the composition $V \to U$ is an étale morphism of schemes (used without proof in The Stacks project authors, 2026, Tag 0DUS).
 
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Section 106.13, Lemma ([Tag 0DUS](https://stacks.math.columbia.edu/tag/0DUS)).
-- The Stacks Project (commit `a04446e57ec1`), Morphisms of Stacks, inertia formulation of inducing isomorphisms on automorphism groups ([Tag 0DTW](https://stacks.math.columbia.edu/tag/0DTW)).
+- The Stacks Project (commit `a04446e57ec1`), Morphisms of Stacks, inertia formulation of inducing isomorphisms on automorphism groups ([Tag 0DU9](https://stacks.math.columbia.edu/tag/0DU9)).
