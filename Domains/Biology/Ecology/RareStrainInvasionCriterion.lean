@@ -17,6 +17,11 @@ import MathlibExt.Analysis.ODE.LinearizedInstability
 At a vanishing abundance the corresponding row of the Jacobian is diagonal. To test
 linearized instability relative to the admissible states, square the vanishing constrained
 coordinates before applying the unrestricted instability theorem.
+
+## References
+
+* [E. Bakkeren et al., *Strain displacement in microbiomes via ecological competition*
+  (Results, Eqs. (1)–(2); Supplementary Information, Theorem 1)][bakkeren2025displacement].
 -/
 
 namespace WantedExt.Biology.RareStrainInvasionWanted
