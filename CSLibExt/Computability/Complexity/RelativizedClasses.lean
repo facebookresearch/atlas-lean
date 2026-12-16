@@ -94,8 +94,7 @@ def IsPolyTimeWithOracle {α β γ : Type} [BitstringEncoding α] [BitstringEnco
 /-- **Constant maps are polynomial-time relative to any oracle.** Let $\alpha$, $\beta$ and
 $\gamma$ be types with canonical bitstring encodings, let $O$ be any oracle answering each bitstring
 with an element of $\gamma$, and let $b \in \beta$. Then the constant map $a \mapsto b$ from
-$\alpha$ to $\beta$ is in $\mathsf{FP}^O$: a machine that runs zero rounds, so asks $O$ nothing,
-and outputs $b$ computes it.
+$\alpha$ to $\beta$ is in $\mathsf{FP}^O$.
 
 Source: derived here, immediate from the definition of $\mathsf{FP}^O$. -/
 theorem isPolyTimeWithOracle_const {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
