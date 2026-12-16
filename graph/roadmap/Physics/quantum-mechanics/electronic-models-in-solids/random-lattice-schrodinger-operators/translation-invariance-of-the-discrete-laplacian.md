@@ -19,8 +19,9 @@ for every $u\in\ell^2(\mathbb Z^d;\mathbb C)$ and every $j\in\mathbb Z^d$.
 
 ## Expansion
 
-- Prove that $H_0T_j=T_jH_0$ for every $j\in\mathbb Z^d$ (stated without proof in Kirsch, §4.2, before (4.6)).
+- Prove that $H_0T_j=T_jH_0$ for every $j\in\mathbb Z^d$ (stated without proof in Kirsch, 2007, arXiv:0709.3707v1, §4.2, before (4.6)).
 
 ## Sources
 
 - W. Kirsch, *An invitation to random Schrödinger operators*, in M. Disertori et al., *Random Schrödinger operators*, Panoramas et Synthèses 25, Société Mathématique de France, Paris, 2008, pp. 1–119, §4.2, the statement before (4.6). [Open copy, arXiv:0709.3707v1](https://arxiv.org/pdf/0709.3707v1).
+- arXiv:0709.3707v1 (2007), read; published as W. Kirsch, *An invitation to random Schrödinger operators*, Panoramas et Synthèses 25 (2008), 1–119.
