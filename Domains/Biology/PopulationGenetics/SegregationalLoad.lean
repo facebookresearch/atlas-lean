@@ -16,8 +16,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Segregational load at an overdominant equilibrium
 
-With viabilities `1 - s`, `1`, `1 - t` and the overdominant equilibrium frequency
-`p_e = t / (s + t)`, the mean viability under random mating is `1 - s t / (s + t)`, the load
+With viabilities `1 - s`, `1`, `1 - t` and `p_e = t / (s + t)` (the overdominant equilibrium
+frequency, as context), the mean viability under random mating is `1 - s t / (s + t)`, the load
 `s t / (s + t)` is at most `1/2`, and inbreeding at coefficient `F` multiplies the load by `1 + F`
 (`segregationalLoad`).
 
@@ -30,15 +30,19 @@ Chapter II, Exercise 14; Section V.14, equation (V-48))][felsenstein2019teg].
 namespace Domains.Biology.PopulationGenetics.SegregationalLoad
 
 /-- **Segregational load at an overdominant equilibrium.** Let the genotypes `AA`, `Aa`, `aa`
-have viabilities `1 - s`, `1`, `1 - t` with `0 < s, t ≤ 1`, and let `p_e = t / (s + t)`. Then:
+have viabilities $1 - s$, $1$, $1 - t$ with $0 < s \le 1$ and $0 < t \le 1$, and let
+$p_e = t/(s + t)$ and $q_e = 1 - p_e$. (Under random mating $p_e$ is the overdominant equilibrium
+allele frequency; this theorem uses only its value and does not prove that it is an equilibrium.)
+Then:
 
 1. the mean viability at `p_e` is
    `1 - s p_e² - t (1 - p_e)² = 1 - s t / (s + t)`, so the segregational load, the reduction
    relative to the fittest genotype `Aa`, is `s t / (s + t)`;
 2. this load is half the harmonic mean `2 / (1/s + 1/t)` of `s` and `t`, and is at most `1/2`;
-3. for genotype frequencies `p_e² + F p_e q_e`, `2 p_e q_e (1 - F)`, `q_e² + F p_e q_e` of
-   inbreeding coefficient `F` (`q_e = 1 - p_e`), the mean viability is
-   `1 - (1 + F) s t / (s + t)`; in particular complete inbreeding (`F = 1`) doubles the load.
+3. for any real $F$, with the weights $p_e^2 + Fp_eq_e$, $2p_eq_e(1 - F)$ and $q_e^2 + Fp_eq_e$
+   on $AA$, $Aa$, $aa$, the weighted mean viability is $1 - (1 + F)\,st/(s + t)$; for a biological
+   inbreeding coefficient $F$ these weights are the genotype frequencies under inbreeding, and
+   complete inbreeding ($F = 1$) doubles the load.
 
 Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (Section II.8, subsection
 "Segregational load", equation (II-119), p. 99; Chapter II, Exercise 14, p. 135, for the bound
