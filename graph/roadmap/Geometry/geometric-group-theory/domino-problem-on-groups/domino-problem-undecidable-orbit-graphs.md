@@ -1,6 +1,6 @@
 # The domino problem is undecidable on orbit graphs of expanding substitutions
 
-Let $(A,R)$ be a non-deterministic substitution with expanding eigenvalue $\lambda>1$, where $A$ is its finite alphabet and $R$ is its finite set of replacement rules. Let $M=\max_{(a,w)\in R}|w|$, where $|w|$ is the length of the replacement word $w$. For an orbit $\Omega=(\omega^i,P_i)_{i\in\mathbb Z}$, each $\omega^i$ is a bi-infinite word over $A$, and $P_i:\mathbb Z\to\mathbb Z$ maps positions in row $i$ to their parents in row $i-1$. Define $\Delta_i:\mathbb Z\to\mathbb Z$ by
+Let $(A,R)$ be a non-deterministic substitution: $A$ is a finite alphabet and $R\subseteq A\times A^\ast$ is a finite set of replacement rules $(a,w)$. Suppose $(A,R)$ has an expanding eigenvalue $\lambda>1$: there is $v:A\to\mathbb R_{>0}$ with $\lambda v(a)=\sum_{i=1}^{|w|}v(w_i)$ for every $(a,w)\in R$, where $w=w_1\cdots w_{|w|}$ and $|w|$ is the length of $w$. Let $M=\max_{(a,w)\in R}|w|$. An orbit $\Omega=(\omega^i,P_i)_{i\in\mathbb Z}$ consists of bi-infinite words $\omega^i\in A^{\mathbb Z}$ and onto non-decreasing maps $P_i:\mathbb Z\to\mathbb Z$, sending positions in row $i$ to their parents in row $i-1$, such that $(\omega^{i-1}_j,\ \omega^i|_{P_i^{-1}(j)})\in R$ for all $i,j\in\mathbb Z$, where $\omega^i|_{P_i^{-1}(j)}$ is the finite subword of $\omega^i$ on the positions $P_i^{-1}(j)$. Define $\Delta_i:\mathbb Z\to\mathbb Z$ by
 
 $$
 \Delta_i(0)=0,\qquad \Delta_i(j+1)-\Delta_i(j)=|P_i^{-1}(j)|\quad(j\in\mathbb Z).
