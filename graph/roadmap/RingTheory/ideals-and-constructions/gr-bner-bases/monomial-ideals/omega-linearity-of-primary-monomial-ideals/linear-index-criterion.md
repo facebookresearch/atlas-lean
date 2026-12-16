@@ -25,7 +25,11 @@ The first condition is called **$\omega$-linearity**. The exponent $a$ in the cr
 
 ## Expansion
 
-Formalize the element absorption index and the uniform quantifier over ordinary powers, then derive the equivalence in Lemma 12(2) from the bounds in its proof.
+- Prove that $\omega(I)\ge\max\{\deg f: f\in G(I)\}$ for every nonzero proper [monomial ideal](../monomial-ideal.md) $I$ of $R$ (Choi and Walker, 2019, Lemma 4.1, p. 214).
+- Prove that $\omega(J)\le\omega(I)$ whenever $I\subseteq J$ are primary ideals of $R$ with the same radical (Choi and Walker, 2019, Lemma 4.2, p. 215).
+- Prove that $\omega\bigl((x_{j_1}^{e_1},\ldots,x_{j_t}^{e_t})\bigr)=e_1+\cdots+e_t-t+1$ for all $t\ge1$, $1\le j_1<\cdots<j_t\le d$ and $e_1,\ldots,e_t\ge1$ (Choi and Walker, 2019, Lemma 2.4, p. 208).
+- Prove that if $G(Q)=\{x_{i_1}^{a_1},\ldots,x_{i_r}^{a_r}\}$, then $\omega(Q^m)=(m-1)a+\omega(Q)$ for every positive integer $m$, where $Q$ is the primary monomial ideal of the statement and $a=\max_{1\le j\le r}a_j$ (Choi and Walker, 2019, Lemma 4.7(1), p. 216).
+- Prove that $\omega(I^m)\le m\,\omega(I)$ for every primary monomial ideal $I$ of $R$ and every positive integer $m$ (Choi and Walker, 2019, Corollary 4.6, p. 216).
 
 ## Related results
 
@@ -34,3 +38,4 @@ Formalize the element absorption index and the uniform quantifier over ordinary 
 ## Sources
 
 - Hyun Seung Choi and Andrew Walker, *$n$-absorbing monomial ideals in polynomial rings*, *International Electronic Journal of Algebra* **26** (2019), 204–223; Zbl 1416.13001. Locators for [arXiv:1812.05791v1](https://arxiv.org/abs/1812.05791v1): Definition 1 and conventions, p. 1; introduction, p. 2; minimal generators and Lemma 3, p. 3; Lemma 4, pp. 3–4; $\omega$-linearity and Lemma 9, p. 8; Lemma 10, p. 9; Corollary 7, Lemma 12(1) and the criterion in Lemma 12(2), p. 10.
+- Published pages for the Expansion steps: Hyun Seung Choi and Andrew Walker, *$n$-absorbing monomial ideals in polynomial rings*, *International Electronic Journal of Algebra* **26** (2019), 204–223, <https://doi.org/10.24330/ieja.587073>: Lemma 2.4, p. 208; Lemma 4.1, p. 214; Lemma 4.2, p. 215; Corollary 4.6 and Lemma 4.7, pp. 216–217.
