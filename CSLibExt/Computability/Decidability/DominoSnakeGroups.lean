@@ -281,7 +281,8 @@ def SeededSnakeReachabilityProblem (Γ : TilesetGraph S A) (a₀ : A) (p q : G) 
 /-! ### Instances -/
 
 /-- **Enumeration of $S$.** The elements $s_0, \dots, s_{d-1}$ of the finite set $S$,
-$d = |S|$, numbered by `Finset.equivFin`, fixed once and for all: `generator S i` is $s_i$.
+$d = |S|$, numbered by a bijection from $\{0, \dots, d - 1\}$ onto $S$ fixed once and for all:
+the generator of index $i$ is $s_i$.
 
 Source: Nathalie Aubrun and Nicolas Bitar, "Domino Snake Problems on Groups", in *Fundamentals
 of Computation Theory (FCT 2023)*, Lecture Notes in Computer Science 14292, Springer, 2023,
@@ -293,7 +294,7 @@ noncomputable def generator (S : Finset G) (i : Fin S.card) : G :=
 /-- **Value of a word over $S \cup S^{-1}$.** A word over $S \cup S^{-1}$ is a finite list of
 letters $(i, b)$, with $i < |S|$ and $b$ a boolean; the letter $(i, b)$ stands for $s_i$ if $b$
 is true and for $s_i^{-1}$ if $b$ is false, where $s_0, \dots, s_{|S|-1}$ is the enumeration
-`generator S` of $S$. The value of the word $x_1 \cdots x_m$ is the product
+of $S$ fixed above. The value of the word $x_1 \cdots x_m$ is the product
 $\bar x_1 \cdots \bar x_m \in G$ of the elements $\bar x_j$ its letters stand for; the empty word
 has value $1$.
 
@@ -323,9 +324,9 @@ theorem wordValue_singleton_mem (S : Finset G) (x : Fin S.card × Bool) :
 /-- **Codes of tileset graphs.** For $d \in \mathbb N$, a code $(k, E)$ is a number $k$ of
 tiles, the tiles being $0, \dots, k - 1$, and a finite list $E$ of entries $(a, a', x)$ of numbers
 $a, a'$ and a letter $x = (i, b)$ with $i < d$ and $b$ a boolean. For a finite set $S$ with
-$d = |S|$ elements, $x$ is a letter over $S \cup S^{-1}$, as in `wordValue`, and the entry stands
-for the edge from the tile $a$ to the tile $a'$ labeled by the element $\bar x$ that $x$ stands
-for, and for its mirror edge from $a'$ to $a$ labeled $\bar x^{-1}$.
+$d = |S|$ elements, $x$ is a letter over $S \cup S^{-1}$, as in the value of a word, and the
+entry stands for the edge from the tile $a$ to the tile $a'$ labeled by the element $\bar x$ that
+$x$ stands for, and for its mirror edge from $a'$ to $a$ labeled $\bar x^{-1}$.
 
 Source: Nathalie Aubrun and Nicolas Bitar, "Domino Snake Problems on Groups", in *Fundamentals
 of Computation Theory (FCT 2023)*, Lecture Notes in Computer Science 14292, Springer, 2023,
@@ -543,8 +544,8 @@ Source: Nathalie Aubrun and Nicolas Bitar, "Domino Snake Problems on Groups", in
 of Computation Theory (FCT 2023)*, Lecture Notes in Computer Science 14292, Springer, 2023,
 pp. 46–59, doi:10.1007/978-3-031-43587-4_4; read in arXiv:2307.12655v1, whose numbering is
 used: Appendix B, Lemma 4. The source also says that $\Gamma_\tau$ is effectively constructed
-from $\tau$; the construction is `TilesetGraph.ofWangTiles`, and no computability statement is
-made. -/
+from $\tau$; the construction is the tileset graph $\Gamma_\tau$ above, and no computability
+statement is made. -/
 theorem TilesetGraph.isSnake_ofWangTiles_iff {C : Type*} (τ : Finset (GroupWangTile S C))
     (I : SnakeDomain) (ω : I.carrier → G) (ζ : I.carrier → τ) :
     (ofWangTiles τ).IsSnake I ω ζ ↔ IsWangSnake τ I ω ζ :=
@@ -722,7 +723,7 @@ end OfTilesetGraph
 /-! ### Wang tiles of `ℤ²` -/
 
 /-- **Standard generators of $\mathbb Z^2$.** The set $\{(1, 0), (0, 1)\}$ of the standard
-generators of the group $\mathbb Z^2$, written multiplicatively as `Multiplicative (ℤ × ℤ)`.
+generators of the group $\mathbb Z^2$, with its group law written multiplicatively.
 
 Source: Nathalie Aubrun and Nicolas Bitar, "Domino Snake Problems on Groups", in *Fundamentals
 of Computation Theory (FCT 2023)*, Lecture Notes in Computer Science 14292, Springer, 2023,
