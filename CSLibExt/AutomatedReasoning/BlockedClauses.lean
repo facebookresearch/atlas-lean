@@ -21,8 +21,9 @@ resolvent of `C` upon `p` with a clause of `F` containing the complement `p̄` i
 If an assignment satisfies every clause of `F` except `C`, making `p` true satisfies `C` as well
 and keeps every other clause satisfied: a clause made false would contain `p̄`, and the
 tautological resolvent supplies another of its literals that the assignment makes true. Being
-blocked is preserved when clauses are removed, so a clause removed by one elimination order
-is blocked, and hence removed, in every complete order: blocked clause elimination is confluent.
+blocked is preserved when clauses are removed, so a clause removed in one finite sequence of
+removals that ends with no blocked clause is absent from the result of every other such finite
+sequence: blocked clause elimination is confluent for finite terminal sequences.
 
 Source: [M. Järvisalo, A. Biere and M. Heule, *Blocked clause elimination*
 (Section 4: Definitions 1 and 2, Propositions 2, 3 and 4)][jarvisalo2010bce].
@@ -41,12 +42,13 @@ def IsTautology (C : CNFClause) : Prop :=
   ∃ x, (x, true) ∈ C ∧ (x, false) ∈ C
 
 /-- **Resolvent upon a literal.** Let $p$ be a literal with complement $\bar p$, and let $C$ and
-$D$ be clauses. The resolvent of $C$ upon $p$ with $D$ consists of the literals of $C$ other than
-$p$ and the literals of $D$ other than $\bar p$, each in order, those of the clause in which the
-variable of $p$ is positive coming first.
+$D$ be clauses, given as lists of literals. Remove all copies of $p$ from $C$ and of $\bar p$ from
+$D$, preserving order in each list. The resolvent of $C$ upon $p$ with $D$ concatenates filtered $C$
+before filtered $D$ if $p$ is positive, and filtered $D$ before filtered $C$ otherwise.
 
 Source: [M. Järvisalo, A. Biere and M. Heule, *Blocked clause elimination*
-(Section 3 and Definition 1)][jarvisalo2010bce]. -/
+(Section 3 and Definition 1)][jarvisalo2010bce], for the resolvent as a set of literals; the list
+order is a convention of this formalization. -/
 def resolventOn (p : Nat × Bool) (C D : CNFClause) : CNFClause :=
   if p.2 then CNFClause.resolvent p.1 C D else CNFClause.resolvent p.1 D C
 
@@ -185,7 +187,9 @@ respect to $F$ if some literal blocks it with respect to $F$.
    clause of either set is blocked with respect to that set, then the two sets are equal.
 
 Source: [M. Järvisalo, A. Biere and M. Heule, *Blocked clause elimination*
-(Section 4, Propositions 2, 3 and 4)][jarvisalo2010bce]. -/
+(Section 4, Propositions 2, 3 and 4)][jarvisalo2010bce]. The source states these results for
+finite CNF formulas; item 3 for arbitrary sets of clauses, with finitely many removals, is the
+generalization proved here. -/
 theorem blockedClauseElimination :
     (∀ (F : Set CNFClause) (C : CNFClause), C ∈ F → IsBlocked F C →
       (Satisfiable F ↔ Satisfiable (F \ {C}))) ∧
