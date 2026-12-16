@@ -36,8 +36,6 @@ $\Lambda_R(n; \mathcal H, \ell)$ and their squares.
 
 ## References
 
-* [D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I*][goldston2009primes]
-  (not read; unverified).
 * [D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I* (arXiv version 1,
   Section 2, (2.1), (2.8) and (2.13), and Section 3, (3.1)–(3.3))][goldston2005primes].
 -/
