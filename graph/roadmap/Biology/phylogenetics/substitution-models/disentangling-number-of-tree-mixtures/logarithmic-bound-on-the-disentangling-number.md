@@ -25,7 +25,7 @@ Derived here, not stated in the source: the linear upper bound $D(r) \le 3r$ fai
 
 ## Remarks
 
-Sullivant attributes to Humphries the bounds $3(\lfloor\log_{2}r\rfloor+1)\leq D(r)\leq 3r$: "Humphries [2] proved that the disentangling number exists, and gave the bounds $3(\lfloor\log_{2}r\rfloor+1)\leq D(r)\leq 3r$", reference [2] being Humphries's PhD thesis (University of Canterbury, 2008). The upper bound fails at $r = 1$, see the Expansion. He gives the exact values as "the only exactly known values of the disentangling number are $D(1)=4$ and $D(2)=6$ [4]", reference [4] being Matsen, Mossel and Steel, and adds that "This first value $D(1)=4$, is usually stated as saying that "the quartets determine the tree"".
+Sullivant attributes to Humphries the bounds $3(\lfloor\log_{2}r\rfloor+1)\leq D(r)\leq 3r$: Humphries [2] established the existence of the disentangling number and bounded it by $3(\lfloor\log_{2}r\rfloor+1)\leq D(r)\leq 3r$, reference [2] being Humphries's PhD thesis (University of Canterbury, 2008). The upper bound fails at $r = 1$, see the Expansion. He gives the exact values: $D(1)=4$ and $D(2)=6$ [4] are the only values of the disentangling number known exactly, reference [4] being Matsen, Mossel and Steel; and he adds that the first, $D(1)=4$, is usually expressed by saying that a tree is determined by its quartets.
 
 ## Sources
 

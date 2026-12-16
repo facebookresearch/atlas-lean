@@ -283,6 +283,17 @@ private theorem exists_representative {α : Type} {κ : Cardinal} {S A : Set α}
   obtain ⟨i, hi⟩ := (hf ⟨z, hTS hz⟩).mp hz
   simpa only [q, pattern, hi, Option.elim_some] using congrFun hcolor i
 
+/-- **Recursive choice along a well-founded order.** If for every index `i` and every family
+`prev` of values at the indices `j < i` there is a value `x` at `i` with `P i prev x`, then some
+family `f` satisfies `P i (fun j _ => f j) (f i)` for every index `i`. -/
+private theorem exists_recursive_choice {ι : Type} [LT ι] [WellFoundedLT ι] {X : ι → Sort*}
+    (P : ∀ i, (∀ j < i, X j) → X i → Prop) (h : ∀ i prev, ∃ x, P i prev x) :
+    ∃ f : ∀ i, X i, ∀ i, P i (fun j _ => f j) (f i) := by
+  let f : ∀ i, X i := wellFounded_lt.fix fun i prev => (h i prev).choose
+  have hf (i) : f i = (h i fun j _ => f j).choose := wellFounded_lt.fix_eq _ i
+  refine ⟨f, fun i => ?_⟩
+  simpa only [← hf i] using (h i (fun j _ => f j)).choose_spec
+
 open Filter in
 private theorem exists_monochromatic_indices (c : ℕ → ℕ → Bool) :
     ∃ (v : ℕ → ℕ) (b : Bool), StrictMono v ∧ ∀ i j, i < j → c (v i) (v j) = b := by
@@ -296,25 +307,13 @@ private theorem exists_monochromatic_indices (c : ℕ → ℕ → Bool) :
     · exact ⟨true, h⟩
   choose d hd using fun i => limit (c i)
   obtain ⟨b, hb⟩ := limit d
-  let good (v : ℕ → ℕ) (n j : ℕ) : Prop :=
-    d j = b ∧ ∀ i < n, v i < j ∧ c (v i) j = d (v i)
-  have exists_good (v : ℕ → ℕ) (n : ℕ) : ∃ j, good v n j := by
-    apply Eventually.exists (f := (U : Filter ℕ))
-    refine hb.and ?_
-    apply (Set.finite_lt_nat n).eventually_all.mpr
-    intro i hi
-    exact ((eventually_gt_atTop (v i)).filter_mono hU).and (hd (v i))
-  let v : ℕ → ℕ := wellFounded_lt.fix fun n prev =>
-    (exists_good (fun i => if hi : i < n then prev i hi else 0) n).choose
-  have hv (n) : good v n (v n) := by
-    let v' : ℕ → ℕ := fun i => if i < n then v i else 0
-    have h := (exists_good v' n).choose_spec
-    have he : v n = (exists_good v' n).choose := wellFounded_lt.fix_eq _ n
-    rw [← he] at h
-    refine ⟨h.1, fun i hi => ?_⟩
-    simpa only [v', ite_eq_left hi] using h.2 i hi
-  exact ⟨v, b, fun _ j hij => ((hv j).2 _ hij).1,
-    fun i j hij => (((hv j).2 i hij).2).trans (hv i).1⟩
+  have exists_good (n : ℕ) (prev : ∀ i < n, ℕ) :
+      ∃ j, d j = b ∧ ∀ i : Fin n, prev i i.isLt < j ∧ c (prev i i.isLt) j = d (prev i i.isLt) := by
+    refine (hb.and (eventually_all.mpr fun i => ?_)).exists
+    exact ((eventually_gt_atTop (prev i i.isLt)).filter_mono hU).and (hd (prev i i.isLt))
+  obtain ⟨v, hv⟩ := exists_recursive_choice _ exists_good
+  exact ⟨v, b, fun i j hij => ((hv j).2 ⟨i, hij⟩).1,
+    fun i j hij => ((hv j).2 ⟨i, hij⟩).2.trans (hv i).1⟩
 
 private theorem mk_iUnion_le_of_countable {α ι : Type} [Countable ι] {κ : Cardinal}
     (hκ : ℵ₀ ≤ κ) (s : ι → Set α) (hs : ∀ i, #(s i) ≤ κ) : #(⋃ i, s i) ≤ κ :=
@@ -405,13 +404,9 @@ private theorem exists_blocks {α : Type} {δ : Cardinal}
       hcard, hmono, profile, fun b _ hx j => congrFun (hagree (hsub b hx)) j⟩, ?_⟩
     intro j hj b d x hx y hy
     exact ((hU (hsub d hy)).2 x (hT j hj b hx)).trans ((prev j hj).agrees b hx i)
-  let blocks : ∀ i, Block i := wellFounded_lt.fix fun i prev => (next i prev).choose
-  refine ⟨fun i => (blocks i).carrier, fun i => (blocks i).profile,
-    fun i b => ⟨(blocks i).card b, (blocks i).mono b⟩, ?_⟩
-  intro i j hij
-  have hj : blocks j = (next j (fun i _ => blocks i)).choose := wellFounded_lt.fix_eq _ j
-  have hcross := (next j (fun i _ => blocks i)).choose_spec i hij
-  rwa [← hj] at hcross
+  obtain ⟨blocks, hcross⟩ := exists_recursive_choice _ next
+  exact ⟨fun i => (blocks i).carrier, fun i => (blocks i).profile,
+    fun i b => ⟨(blocks i).card b, (blocks i).mono b⟩, fun i j hij => hcross j i hij⟩
 
 /--
 **Shelah's theorem (Erdős Problem 1219).** For every strictly increasing sequence
