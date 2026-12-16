@@ -16,10 +16,9 @@ public import Std
 unique and equals a counted execution of `max(B-C, 0)` iterations. The frame theorem
 covers every destination/source ordering. Access bounds are stated independently.
 
-This module establishes loop control, frames and explicit access bounds. Transport of
-the original source snapshot in overlapping ranges is a further obligation, to be
-connected to the existing backward tape-copy result. No tree-preservation claim is
-made by the loop relation itself. Arithmetic here is mathematical integer arithmetic.
+This module establishes loop control, frames and explicit access bounds.
+It does not establish transport of a source snapshot through overlapping ranges
+or tree preservation. Arithmetic here is mathematical integer arithmetic.
 
 Original formalization by jcguu95, with an explicit totality/determinism characterization.
 -/
@@ -27,7 +26,7 @@ Original formalization by jcguu95, with an explicit totality/determinism charact
 
 namespace Cslib.SectorLisp.C
 
-/-- Mathematical word memory; finite RAM bounds are separate obligations. -/
+/-- Mathematical word memory indexed by integer addresses. -/
 abbrev Memory := Int → Int
 
 /-- Write one mathematical word, preserving every other address. -/
@@ -69,14 +68,20 @@ theorem move_frame (n : Nat) (m : Memory) (a b x : Int)
     rw [move, ih _ _ _ _ outside']
     simp [store, ne]
 
-/-- Operational while-loop relation, with the original `C < B` guard. -/
+/-- `MoveLoop c m a b r` means that copying from memory `m`, with destination pointer
+`a` and source pointer `b`, terminates in `r` under the guard `c < b`. Each iteration
+decrements both pointers and reads the source word before writing the destination.
+
+Source: Sector Lisp's `Eval` compaction loop in
+https://github.com/jart/sectorlisp/blob/162c845c1dc3d0ac445951b6ef5af9f660682143/lisp.c.
+The model uses mathematical integers and does not specify C overflow or finite RAM. -/
 inductive MoveLoop (c : Int) : Memory → Int → Int → MoveResult → Prop where
   | done (m : Memory) (a b : Int) : b ≤ c → MoveLoop c m a b ⟨m, a, b⟩
   | step {m : Memory} {a b : Int} {r : MoveResult} : c < b →
       MoveLoop c (store m (a - 1) (m (b - 1))) (a - 1) (b - 1) r →
       MoveLoop c m a b r
 
-/-- A finite counted execution satisfies the original strict source-pointer guard. -/
+/-- `move n m a b` is a run of `MoveLoop (b - n)` from memory `m` and pointers `a`, `b`. -/
 theorem move_loop (n : Nat) (m : Memory) (a b : Int) :
     MoveLoop (b - n) m a b (move n m a b) := by
   induction n generalizing m a b with
@@ -99,8 +104,8 @@ theorem moveLoop_unique {c : Int} {m : Memory} {a b : Int} {r s : MoveResult}
     | done => omega
     | step _ tail => exact ih tail
 
-/-- The mathematical loop terminates for every initial memory and pair of pointers.
-It executes `max(B-C, 0)` iterations; finite-machine arithmetic is a separate obligation. -/
+/-- For every memory `m` and integer pointers `a`, `b`, the loop with bound `c`
+terminates at `move (b - c).toNat m a b`, after `max(b - c, 0)` iterations. -/
 theorem moveLoop_terminates (c : Int) (m : Memory) (a b : Int) :
     MoveLoop c m a b (move (b - c).toNat m a b) := by
   by_cases stopped : b ≤ c
@@ -121,8 +126,8 @@ theorem moveLoop_iff (c : Int) (m : Memory) (a b : Int) (r : MoveResult) :
     rw [result]
     exact moveLoop_terminates c m a b
 
-/-- Sufficient finite-memory bounds for every load/store in the loop.
-Sector Lisp C's M-relative RAM range is [-16384, 16384). -/
+/-- If `b ≤ a`, `low ≤ b - n` and `a ≤ high`, then for every `i < n` both
+`b - (i + 1)` and `a - (i + 1)` lie in `[low, high)`. -/
 theorem move_access_bounds (n : Nat) (a b low high : Int)
     (order : b ≤ a) (lower : low ≤ b - n) (upper : a ≤ high)
     (i : Nat) (hi : i < n) :
