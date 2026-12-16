@@ -13,11 +13,8 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 
 ## Proof depends on
 
+- [Return time to a transversal hypersurface](../../smooth-dynamics/period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/return-time-to-a-transversal-hypersurface.md)
 - [The flow is continuous](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/continuous-on-maximal-mflow.md)
-
-## Expansion
-
-Attach the local hitting-time lemma for a transverse hypersurface (§6.4, Lemma 6.9, p. 197).
 
 ## Sources
 

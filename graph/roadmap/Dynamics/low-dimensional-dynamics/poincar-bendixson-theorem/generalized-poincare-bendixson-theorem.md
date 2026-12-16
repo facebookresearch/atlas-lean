@@ -21,6 +21,7 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 
 ## Proof depends on
 
+- [Periodicity of a half-orbit meeting its limit set](half-orbit-meeting-its-limit-set.md)
 - [Compact limit sets without equilibria on a planar domain](compact-limit-sets-without-equilibria.md)
 - [A connected planar limit set containing a regular periodic orbit](connected-limit-set-containing-a-periodic-orbit.md)
 - [A transversal arc through a regular point](transversal-arc-through-a-regular-point.md)

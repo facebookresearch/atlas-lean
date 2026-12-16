@@ -16,7 +16,7 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 ## Proof depends on
 
 - [Jordan Curve](../../../Topology/not-yet-classified/jordan-curve-separation.md)
-- [Maximality of the curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/eq-on-maximal-mintegral-curve.md)
+- [Maximality of the curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/integral-curve-of-a-vector-field/eq-on-maximal-mintegral-curve.md)
 - [Riemann mapping theorem](../../../Analysis/complex-analysis/geometric-function-theory/riemann-mapping-theorem/riemann-mapping-normalized.md)
 
 ## Expansion
