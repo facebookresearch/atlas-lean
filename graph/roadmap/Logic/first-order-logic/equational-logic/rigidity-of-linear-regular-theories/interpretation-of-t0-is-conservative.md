@@ -4,7 +4,7 @@ Let $T$ be the [theory of an instance](theory-of-a-word-problem-instance.md) of 
 
 ## Remarks
 
-The source's claims beyond the statement above. Lemma 3.5 of the source also states the converse: if $I$ is conservative, then (2) fails (p. 5). The page states only the direction that the proof of Theorem 3.1 uses.
+The source's claims beyond the statement above. Lemma 3.5 of the source also states the converse: if $I$ is conservative, then (2) fails (p. 5); the printed computation behind this converse leaves its last equality unjustified (issue #51935). The page states only the direction that the proof of Theorem 3.1 uses.
 
 ## Depends on
 
