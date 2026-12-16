@@ -1,44 +1,39 @@
 # Peak warming at the stationary point when warming is linear in cumulative emissions
 
-Consider the climate–economy model of Dietz and Venmans. Cumulative CO₂ emissions $S$ and warming $T$ evolve by
+Let $\varepsilon,\zeta,\gamma,\phi,\varphi,\eta$ be positive reals with $\eta\ne1$, and let $n<\rho$ and $g$ be reals. Let $\tilde g,\vartheta,t^\ast,T^\ast$ be reals with $\tilde g=g$ and $\vartheta=0$, and let $S:\mathbb R\to\mathbb R$ be a function such that $S$ has derivative $0$ at $t^\ast$ and $S'$ has derivative $0$ at $t^\ast$. Write
 
 $$
-\dot S = E, \qquad \dot T = \varepsilon(\zeta S - T),
+a=\rho-n+(\eta-1)\tilde g,\qquad b=\frac{\varepsilon^2\zeta^2\gamma}{(\rho-n+\varepsilon)(\varepsilon+\vartheta)\varphi},\qquad c=\frac{a\phi}{\varphi},
 $$
 
-with emissions flow $E$, transient climate response to cumulative emissions $\zeta > 0$ and adjustment rate $\varepsilon > 0$. Population $L = e^{nt}$ grows at rate $n$, labour-augmenting productivity at rate $g$, and with effective labour $\hat L = e^{(n+g)t}$ and capital per effective worker $\hat k$, output is
+and suppose that at $t^\ast$
 
 $$
-Q = \hat L\, f(\hat k)\, \exp\!\Big(-\frac{\gamma}{2}T^2 + \phi E - \frac{\varphi}{2}E^2\Big), \qquad \gamma, \phi, \varphi > 0,
+S''(t^\ast)=a\,S'(t^\ast)+b\,S(t^\ast)-c,\qquad T^\ast=\frac{\varepsilon\zeta\,S(t^\ast)}{\varepsilon+\vartheta}.
 $$
 
-with positive and diminishing returns to capital and labour and the Inada conditions; capital per effective worker follows $\dot{\hat k} = \hat q - \hat c - (\delta + n + g)\hat k$, where $\hat q = Q/\hat L$ and $\hat c$ are output and consumption per effective worker and $\delta$ is the depreciation rate of capital. Below, $q = Q/L$ is output per capita. A planner chooses consumption per capita $c$ and emissions to maximize $\int_0^\infty e^{(n-\rho)t}\, c^{1-\eta}/(1-\eta)\, dt$, with $\eta > 0$, $\eta \ne 1$, and $\rho > n$.
-
-The reduction uses approximations, which the analysis takes as assumptions: (i) the marginal welfare cost of warming $c^{-\eta} q \gamma T$ is constant over the short adjustment period, so the shadow price of temperature equals $c^{-\eta} q\gamma T/(\rho - n + \varepsilon)$; (ii) the growth rate $\vartheta = \dot S/S$ of cumulative emissions is constant over that period, so $T = \varepsilon \zeta S/(\varepsilon + \vartheta)$; (iii) the economy is on a balanced growth path throughout, with output per capita net of damages and abatement costs growing at a constant rate $\tilde g$ and a constant savings rate; (iv) initial capital per effective worker is close to its steady state. Under these assumptions the planner's first-order conditions reduce to the linear equation
+Then
 
 $$
-\ddot S = a \dot S + b S - c, \qquad a = \rho - n + (\eta - 1)\tilde g, \quad b = \frac{\varepsilon^2 \zeta^2 \gamma}{(\rho - n + \varepsilon)(\varepsilon + \vartheta)\varphi}, \quad c = a\,\frac{\phi}{\varphi}.
+S(t^\ast)=\frac{\rho-n+\varepsilon}{\varepsilon}\cdot\frac{[\rho-n+(\eta-1)g]\,\phi}{\zeta^2\gamma},\qquad
+T^\ast=\zeta S(t^\ast)=\frac{\rho-n+\varepsilon}{\varepsilon}\cdot\frac{[\rho-n+(\eta-1)g]\,\phi}{\zeta\gamma}.
 $$
 
-**Theorem.** Under assumptions (i)–(iv), at the stationary point of this reduced system, where $\vartheta = 0$ and $\tilde g = g$, cumulative emissions equal
+Moreover, let $W(\phi,\zeta,\gamma,\varphi)=\zeta c_0/b_0$, where $c_0=[\rho-n+(\eta-1)g]\phi/\varphi$ and $b_0=\varepsilon^2\zeta^2\gamma/((\rho-n+\varepsilon)\varepsilon\varphi)$ are $c$ and $b$ with $\tilde g=g$ and $\vartheta=0$. Then $W(\phi,\zeta,\gamma,\varphi)=T^\ast$; replacing $\varphi$ by any positive value leaves $W$ equal to $T^\ast$; for every $r>0$, replacing $\phi$ by $r\phi$ gives $rT^\ast$, while replacing $\zeta$ by $r\zeta$, or $\gamma$ by $r\gamma$, gives $T^\ast/r$; and if $T^\ast>0$ and $r>1$, the first of these is strictly larger than $T^\ast$ and the other two are strictly smaller. Finally, for every $e>0$,
 
 $$
-S^\ast = \frac{\rho - n + \varepsilon}{\varepsilon} \cdot \frac{[\rho - n + (\eta - 1) g]\,\phi}{\zeta^2 \gamma},
+\left|\frac{\rho-n+e}{e}-1\right|=\frac{\rho-n}{e},
 $$
 
-and optimal peak warming is
+and $(\rho-n+e)/e\to1$ as $e\to\infty$.
 
-$$
-T^\ast = \zeta S^\ast = \frac{\rho - n + \varepsilon}{\varepsilon} \cdot \frac{[\rho - n + (\eta - 1) g]\,\phi}{\zeta \gamma}.
-$$
+## Remarks
 
-Peak warming does not depend on the slope $\varphi$ of the marginal abatement cost curve: it rises one for one with the marginal cost $\phi$ of eliminating the last unit of emissions, and falls one for one with $\zeta$ and with $\gamma$. When $\varepsilon$ is large relative to $\rho - n$, the delay factor $(\rho - n + \varepsilon)/\varepsilon$ is close to $1$. The source calls $T^\ast$ optimal peak warming. Which solutions of the reduced equation converge to $S^\ast$ is treated on [solutions of the cumulative-emissions equation](solutions-of-the-cumulative-emissions-equation-and-the-stable-transition.md): with $\tilde g = g$ and $\vartheta = 0$, the bounded solutions converge to $S^\ast$. Optimality of that path is not claimed here.
+The source's claims beyond the statement above. In the climate–economy model of Dietz and Venmans, warming $T$ and cumulative CO₂ emissions $S$ evolve by $\dot T=\varepsilon(\zeta S-T)$ and $\dot S=E$, with $\zeta$ the transient climate response to cumulative emissions, $\varepsilon$ an adjustment rate and $E$ the flow of emissions (Dietz and Venmans, 2019, Section 2, equations (2)–(3), p. 111). Output carries the damage and abatement factor $\exp(-\tfrac{\gamma}{2}T^2+\phi E-\tfrac{\varphi}{2}E^2)$, and a planner maximises discounted utility $\int_0^\infty e^{(n-\rho)t}u(c)\,dt$ with $u(c)=c^{1-\eta}/(1-\eta)$ (Dietz and Venmans, 2019, Section 2, equations (4)–(6), p. 112). Under Assumptions 1 and 2, which hold the marginal welfare cost of warming and the growth rate of cumulative emissions constant over short periods, the planner's first-order conditions reduce to the linear equation for $S$ and the relation for $T$ assumed above (Dietz and Venmans, 2019, Section 3, Assumptions 1 and 2 and equations (16)–(27), pp. 115–116). The source calls $T^\ast$ optimal peak warming (Dietz and Venmans, 2019, Proposition 1, equation (28), p. 116). It notes that peak warming is independent of the parameter $\varphi$ that governs the slope of the marginal abatement cost function (Dietz and Venmans, 2019, Section 3.1, p. 117). For its central values $\varepsilon=0.5$ and $\rho-n=0.006$, the delay factor $(\rho-n+\varepsilon)/\varepsilon$ is $1.012$ (Dietz and Venmans, 2019, Section 3.1, pp. 116–117).
 
-## Expansion
+## Related topics
 
-Statement prerequisites:
-
-- [The cumulative-emissions climate–economy model and its first-order conditions](cumulative-emissions-model-and-hamiltonian-first-order-conditions.md)
+- [Solutions of the cumulative-emissions equation](solutions-of-the-cumulative-emissions-equation-and-the-stable-transition.md)
 
 ## Sources
 
