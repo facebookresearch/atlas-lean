@@ -12,13 +12,13 @@ This is strictly larger than $\bigcup_{p\in B_r(0)}\omega_+(\{p\})$. Allowing th
 
 - [Decoupled cubic flow in the plane](decoupled-cubic-flow-in-the-plane.md)
 - [Omega-limit of an initial set](omega-limit-of-an-initial-set.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 
 ## Proof depends on
 
 - [Limits from fixed initial points in the cubic flow](limits-from-fixed-initial-points-in-the-cubic-flow.md)
-- [Scalar exponential solution](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
-- [Decaying exponential tends to zero](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): $e^{-t}\to0$. For $(a,b)\in B_r(0)$ this controls the vertical coordinate uniformly, since $|b e^{-t}|\le r e^{-t}$.
+- [Scalar exponential solution](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
+- [Decaying exponential tends to zero](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): $e^{-t}\to0$. For $(a,b)\in B_r(0)$ this controls the vertical coordinate uniformly, since $|b e^{-t}|\le r e^{-t}$.
 
 ## Expansion
 
@@ -26,4 +26,4 @@ Attach a proof of the two inclusions in Teschl’s stated formula (8.4), §8.1, 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=241), AMS Graduate Studies in Mathematics 140, §8.1, pp. 229–230, (8.2)–(8.5) and the description of the connecting orbits after (8.5).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=241), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §8.1, pp. 229–230, (8.2)–(8.5) and the description of the connecting orbits after (8.5).
