@@ -26,7 +26,7 @@ base: the two covers are already given.
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §1.3,
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §1.3,
   p. 63, Proposition 1.37, p. 67, and the paragraph after Theorem 1.38 on p. 68. Page numbers
   here are those of that edition.
 -/

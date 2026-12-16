@@ -19,7 +19,7 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 @[expose] public section
 
 open MeasureTheory Set
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 namespace Cslib.Probabilistic.MarkovDecisionProcessWanted
 
@@ -43,6 +43,21 @@ def weight {S A AP : Type*} [Fintype S] [Fintype A]
   match M.transition s a with
   | none => 0
   | some p => p t
+
+/-- **Reward structures.** A reward structure for a Markov decision process `M` with states `S`
+and actions `A` is a pair `r = (r_state, r_action)` of a state reward function
+`r_state : S → ℝ≥0` and an action reward function `r_action : S × A → ℝ≥0`, both with values in
+the nonnegative reals. Action rewards are also called transition, impulse or state-action
+rewards.
+
+Source: V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, *Automated verification techniques
+for probabilistic systems*, SFM 2011, LNCS 6659, §3, Definition 5.
+https://www.prismmodelchecker.org/papers/sfm11.pdf -/
+structure RewardStructure {S A AP : Type*} [Fintype S] [Fintype A] (M : MDP S A AP) where
+  /-- The state reward function `r_state : S → ℝ≥0`. -/
+  state : S → ℝ≥0
+  /-- The action reward function `r_action : S × A → ℝ≥0`. -/
+  action : S × A → ℝ≥0
 
 /-- The empty list is legal from any state. A list beginning with `(a, t)` is legal from `s` exactly
 when `a` is enabled at `s`, the transition to `t` has positive weight, and the remaining list is

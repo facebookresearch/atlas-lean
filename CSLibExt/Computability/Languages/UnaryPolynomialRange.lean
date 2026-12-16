@@ -81,9 +81,10 @@ private theorem eval_add_lt_eval_succ (P : Polynomial ℕ) (hd : 2 ≤ P.natDegr
 coefficients and degree at least two, no finite automaton recognizes exactly the words of
 length $P(n)$ over a one-letter alphabet, with $n$ ranging over all of $\mathbb{N}$ including zero.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, Exercise 3(c), p. 22
-(PDF p. 57), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The exercise does not specify a coefficient convention; here $P \in \mathbb{N}[X]$. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 3, Exercise 3(c), p.
+22, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise
+asks for nonregularity at polynomial lengths of degree at least two, without specifying a
+coefficient domain. The result for polynomials over the natural numbers is proved here. -/
 theorem not_isRegular_unaryLang_range_eval (P : Polynomial ℕ) (hd : 2 ≤ P.natDegree) :
     ¬(unaryLang (Set.range P.eval)).IsRegular := by
   have h := eval_add_lt_eval_succ P hd
