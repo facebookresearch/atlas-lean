@@ -45,63 +45,45 @@ The activation law takes excitation followed by activation; contraction laws tak
 activation followed by their normalized state and, when implicit, their extra control.
 Muscle and time arguments allow the laws to include prescribed geometry and scaling. -/
 structure ProblemData (M K : ℕ) where
-  /-- The initial time `t₀`. -/
   t₀ : ℝ
-  /-- The final time `tf`. -/
   tf : ℝ
   time_lt : t₀ < tf
   muscles_pos : 0 < M
   joints_pos : 0 < K
-  /-- The inverse-dynamics torque `T_IDk(t)` of joint `k` at time `t`. -/
   inverseTorque : Fin K → ℝ → ℝ
-  /-- The moment arm `d_mk(t)` of muscle `m` about joint `k` at time `t`. -/
   momentArm : Fin M → Fin K → ℝ → ℝ
-  /-- The ideal-actuator strength `T_max`. -/
   actuatorStrength : ℝ
-  /-- The weight `w` of the ideal-actuator term of the objective. -/
   weight : ℝ
   weight_pos : 0 < weight
-  /-- The activation law of muscle `m` at time `t`, a function of excitation and then activation. -/
   activationLaw : Fin M → ℝ → ℝ → ℝ → ℝ
-  /-- The tendon force-length curve `f_t` of muscle `m`. -/
   tendonCurve : Fin M → ℝ → ℝ
-  /-- The active muscle force-length curve `f_act` of muscle `m`. -/
   activeCurve : Fin M → ℝ → ℝ
-  /-- The muscle force-velocity curve `f_v` of muscle `m`. -/
   velocityCurve : Fin M → ℝ → ℝ
-  /-- The passive muscle force-length curve `f_pas` of muscle `m`. -/
   passiveCurve : Fin M → ℝ → ℝ
-  /-- The explicit contraction law `f_1` of muscle `m` at time `t`, a function of activation and
-  normalized tendon force. -/
   f₁ : Fin M → ℝ → ℝ → ℝ → ℝ
-  /-- The explicit contraction law `f_2` of muscle `m` at time `t`, a function of activation and
-  normalized fiber length. -/
   f₂ : Fin M → ℝ → ℝ → ℝ → ℝ
-  /-- The implicit contraction law `f_3` of muscle `m` at time `t`, a function of activation,
-  normalized tendon force and the extra control `u_F`. -/
   f₃ : Fin M → ℝ → ℝ → ℝ → ℝ → ℝ
-  /-- The implicit contraction law `f_4` of muscle `m` at time `t`, a function of activation,
-  normalized fiber length and the extra control `u_v`. -/
   f₄ : Fin M → ℝ → ℝ → ℝ → ℝ → ℝ
-  /-- The muscle-tendon length `l_MT(t)` of muscle `m` at time `t`. -/
   muscleTendonLength : Fin M → ℝ → ℝ
-  /-- The tendon slack length `l_T^s` of muscle `m`. -/
   tendonSlackLength : Fin M → ℝ
-  /-- The optimal fiber length `l_M^0` of muscle `m`. -/
   optimalFiberLength : Fin M → ℝ
-  /-- The maximal fiber velocity `v_M^max` of muscle `m`. -/
   maxFiberVelocity : Fin M → ℝ
-  /-- The peak isometric force `F_M^0` of muscle `m`. -/
   peakForce : Fin M → ℝ
-  /-- The pennation angle `α_0` of muscle `m` at optimal fiber length. -/
   optimalPennation : Fin M → ℝ
   tendonSlackLength_pos : ∀ m, 0 < tendonSlackLength m
   optimalFiberLength_pos : ∀ m, 0 < optimalFiberLength m
   maxFiberVelocity_pos : ∀ m, 0 < maxFiberVelocity m
   peakForce_pos : ∀ m, 0 < peakForce m
-  /-- The force-rate scale `s_F` of the implicit tendon-force formulation. -/
   forceRateScale : ℝ
   forceRateScale_pos : 0 < forceRateScale
+
+-- The structure's docstring describes its fields.
+attribute [nolint docBlame] ProblemData.t₀ ProblemData.tf ProblemData.inverseTorque
+  ProblemData.momentArm ProblemData.actuatorStrength ProblemData.weight ProblemData.activationLaw
+  ProblemData.tendonCurve ProblemData.activeCurve ProblemData.velocityCurve ProblemData.passiveCurve
+  ProblemData.f₁ ProblemData.f₂ ProblemData.f₃ ProblemData.f₄ ProblemData.muscleTendonLength
+  ProblemData.tendonSlackLength ProblemData.optimalFiberLength ProblemData.maxFiberVelocity
+  ProblemData.peakForce ProblemData.optimalPennation ProblemData.forceRateScale
 
 /-- Functions on `[t₀, tf]`: for each muscle an excitation, activation, tendon force,
 muscle force, tendon length, fiber length, pennation angle and the extra controls
@@ -111,25 +93,15 @@ differentiable, on `[t₀, tf]`. Bounds and dynamics are separate path operators
 The two extra controls are used by the implicit operators. Tendon length, muscle force
 and pennation are algebraic Hill-model variables. -/
 structure Trajectory {M K : ℕ} (p : ProblemData M K) where
-  /-- The excitation of muscle `m` at time `t`. -/
   excitation : Fin M → ℝ → ℝ
-  /-- The ideal-actuator input of joint `k` at time `t`. -/
   actuatorInput : Fin K → ℝ → ℝ
-  /-- The activation of muscle `m` at time `t`. -/
   activation : Fin M → ℝ → ℝ
-  /-- The tendon force of muscle `m` at time `t`. -/
   tendonForce : Fin M → ℝ → ℝ
-  /-- The muscle force of muscle `m` at time `t`. -/
   muscleForce : Fin M → ℝ → ℝ
-  /-- The tendon length of muscle `m` at time `t`. -/
   tendonLength : Fin M → ℝ → ℝ
-  /-- The fiber length of muscle `m` at time `t`. -/
   fiberLength : Fin M → ℝ → ℝ
-  /-- The pennation angle of muscle `m` at time `t`. -/
   pennation : Fin M → ℝ → ℝ
-  /-- The extra control `u_F` of muscle `m`, used by the implicit tendon-force operator. -/
   uF : Fin M → ℝ → ℝ
-  /-- The extra control `u_v` of muscle `m`, used by the implicit fiber-length operator. -/
   uv : Fin M → ℝ → ℝ
   excitation_continuous : ∀ m, ContinuousOn (excitation m) (Icc p.t₀ p.tf)
   actuatorInput_continuous : ∀ k, ContinuousOn (actuatorInput k) (Icc p.t₀ p.tf)
@@ -138,6 +110,11 @@ structure Trajectory {M K : ℕ} (p : ProblemData M K) where
   activation_differentiable : ∀ m, DifferentiableOn ℝ (activation m) (Icc p.t₀ p.tf)
   tendonForce_differentiable : ∀ m, DifferentiableOn ℝ (tendonForce m) (Icc p.t₀ p.tf)
   fiberLength_differentiable : ∀ m, DifferentiableOn ℝ (fiberLength m) (Icc p.t₀ p.tf)
+
+-- The structure's docstring describes its fields.
+attribute [nolint docBlame] Trajectory.excitation Trajectory.actuatorInput Trajectory.activation
+  Trajectory.tendonForce Trajectory.muscleForce Trajectory.tendonLength Trajectory.fiberLength
+  Trajectory.pennation Trajectory.uF Trajectory.uv
 
 /-- Tendon length in units of tendon slack length. -/
 noncomputable def Trajectory.normalizedTendonLength {M K : ℕ} {p : ProblemData M K}
@@ -173,24 +150,20 @@ def costDensity {M K : ℕ} {p : ProblemData M K} (x : Trajectory p) (t : ℝ) :
 predicates on trajectories: control bounds, torque balance, activation dynamics,
 the Hill model, and four alternative contraction-dynamics conditions. -/
 structure Operators {M K : ℕ} (p : ProblemData M K) where
-  /-- The objective, a real number for each trajectory. -/
   objective : Trajectory p → ℝ
-  /-- The bounds on excitations and ideal-actuator inputs. -/
   controlBounds : Trajectory p → Prop
-  /-- Torque balance at every joint. -/
   torqueBalance : Trajectory p → Prop
-  /-- The activation dynamics of every muscle. -/
   activationDynamics : Trajectory p → Prop
-  /-- The Hill-model relations of every muscle. -/
   hillModel : Trajectory p → Prop
-  /-- Contraction dynamics with normalized tendon force as the state. -/
   explicitForce : Trajectory p → Prop
-  /-- Contraction dynamics with normalized fiber length as the state. -/
   explicitLength : Trajectory p → Prop
-  /-- Implicit contraction dynamics with normalized tendon force as the state. -/
   implicitForce : Trajectory p → Prop
-  /-- Implicit contraction dynamics with normalized fiber length as the state. -/
   implicitLength : Trajectory p → Prop
+
+-- The structure's docstring describes its fields.
+attribute [nolint docBlame] Operators.objective Operators.controlBounds Operators.torqueBalance
+  Operators.activationDynamics Operators.hillModel Operators.explicitForce Operators.explicitLength
+  Operators.implicitForce Operators.implicitLength
 
 /-- Objective, torque-balance, activation and Hill-model path operators, together with
 four alternative contraction-dynamics operators for the muscle-redundancy formulations.
