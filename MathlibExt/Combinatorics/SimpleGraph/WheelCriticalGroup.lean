@@ -28,9 +28,10 @@ open Matrix Finset MetaMathlibExt
 open scoped Fin.CommRing
 
 /-- **Wheel with the hub distinguished.** `wheel n` is the wheel with `n` rim vertices: `none` is
-the hub, adjacent to every rim vertex; `some i` is rim vertex `i`, and two rim vertices are adjacent
-exactly when they are adjacent in Mathlib's `cycleGraph n` (a single edge for `n = 2`, no edges for
-`n ≤ 1`). Thus `wheel n` has `n+1` vertices.
+the hub, adjacent to every rim vertex; `some i` is rim vertex `i`, for `i = 0, …, n − 1` numbered
+around the rim, and two rim vertices are adjacent exactly when they are adjacent in Mathlib's
+`cycleGraph n`, that is, when their indices differ by one modulo `n` (a single edge for `n = 2`, no
+edges for `n ≤ 1`). Thus `wheel n` has `n+1` vertices.
 
 Source: Cho, Dochtermann, Inagaki, Oh, Snustad and Zacovic, [*Chip-firing and critical groups of signed graphs*, Definition 4.10, p. 24](https://arxiv.org/pdf/2306.09315v2#page=24). -/
 @[expose] public def wheel (n : ℕ) : SimpleGraph (Option (Fin n)) where
@@ -44,7 +45,8 @@ Source: Cho, Dochtermann, Inagaki, Oh, Snustad and Zacovic, [*Chip-firing and cr
     · exact id
     · exact (cycleGraph n).loopless.irrefl a⟩
 
-/-- **Decidable wheel adjacency.** The hub and rim cases reduce to a finite cyclic test.
+-- The hub and rim cases reduce to a finite cyclic test.
+/-- **Decidable wheel adjacency.** Adjacency in `wheel n` is decidable.
 
 Source: Cho et al., [Definition 4.10, p. 24](https://arxiv.org/pdf/2306.09315v2#page=24). -/
 public instance wheelDecidable (n : ℕ) : DecidableRel (wheel n).Adj
@@ -190,15 +192,15 @@ private lemma run_back (k : ℕ) (x : Plane) : run k (back k x) = x := by
   | zero => rfl
   | succ k ih => simp only [run, back, AddMonoidHom.comp_apply, ih, step_inverse]
 
-/-- **Wheel closing map on the integer plane.** `delta n` sends an integer pair `x` to
-`Q^(2n) x − x`, where `Q(x,y) = (x+y, x)` is the Fibonacci step.
+/-- **Wheel closing map on the integer plane.** `delta n` sends an integer pair `v` to
+`Q^(2n) v − v`, where `Q(a,b) = (a+b, a)` is the Fibonacci step.
 
 Source: transfer calculation for Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public def delta (n : ℕ) : (ℤ × ℤ) →+ (ℤ × ℤ) := run (n + n) - AddMonoidHom.id Plane
 
 -- Two Fibonacci steps advance by one rim vertex, and after `n` such advances the indices close.
-/-- **Two-generator closing presentation of the wheel.** On integer pairs put
-`Q(x,y)=(x+y,x)`. `Closing n` is the quotient of `ℤ × ℤ` by the subgroup of all `Q^(2n) x - x`.
+/-- **Two-generator closing presentation of the wheel.** On integer pairs put `Q(a,b) = (a+b, a)`.
+`Closing n` is the quotient of `ℤ × ℤ` by the subgroup of all `Q^(2n) v − v`.
 
 Source: transfer presentation derived for Biggs's theorem as stated by Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public abbrev Closing (n : ℕ) := (ℤ × ℤ) ⧸ (delta n).range
@@ -299,11 +301,11 @@ private noncomputable def elimination {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
     exact DFunLike.congr_fun eq x
 
 -- The two maps are inverse additive maps, rather than just equality of determinant or order.
-/-- **Elimination to two generators retains both closing relations.** With `Q(x,y) = (x+y, x)` on
-integer pairs, for `n ≥ 3` rim vertices this is an additive equivalence from `Critical n` to
-`Closing n` sending the rim generator at `i` to the class of `Q^(2i)(1,0)`. Conversely the two
-coordinate generators correspond to the first rim chip and the second rim chip minus twice the
-first.
+/-- **Elimination to two generators retains both closing relations.** With `Q(a,b) = (a+b, a)` on
+integer pairs and the rim vertices numbered `0, …, n − 1` around the rim, for `n ≥ 3` rim vertices
+`presentation hn` is an additive equivalence from `Critical n` to `Closing n` sending `chip i`, for
+`i = 0, …, n − 1`, to the class of `Q^(2i)(1,0)`. Conversely, the classes of `(1, 0)` and `(0, 1)`
+correspond to `chip 0` and `chip 1 − 2 • chip 0`.
 
 Source: two-coordinate derivation of the unsigned formula in Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public noncomputable def presentation {n : ℕ} (hn : 3 ≤ n) : Critical n ≃+ Closing n :=
@@ -434,9 +436,10 @@ public theorem delta_apply (n : ℕ) (x : ℤ × ℤ) : delta n x = (((Nat.fib (
   change run (n + n) x - x = _; rw [forward_formula, two_mul]; ext <;> simp <;> ring
 
 -- These are representatives in the two-generator presentation, before either parity quotient.
-/-- **Integral coordinates of an arbitrary configuration.** `coordinates x` is the sum over rim
-positions `i` of `x i • (F₂ᵢ₊₁, F₂ᵢ)`, where $F_k$ is `Nat.fib k` ($F_0=0$, $F_1=1$): a chip at rim
-position `i` contributes `(F₂ᵢ₊₁, F₂ᵢ)`.
+/-- **Integral coordinates of an arbitrary configuration.** For an integer configuration `x` on the
+rim vertices `0, …, n − 1` of `wheel n`, numbered around the rim, `coordinates x` is the sum over
+these `i` of `x i • (F₂ᵢ₊₁, F₂ᵢ)`, where $F_k$ is `Nat.fib k` ($F_0=0$, $F_1=1$): a chip at rim
+vertex `i` contributes `(F₂ᵢ₊₁, F₂ᵢ)`.
 
 Source: explicit coordinates derived for Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 @[expose] public def coordinates {n : ℕ} (x : Fin n → ℤ) : ℤ × ℤ := ∑ i, x i • ((Nat.fib
