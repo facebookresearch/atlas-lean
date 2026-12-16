@@ -45,8 +45,8 @@ Then:
    complete inbreeding ($F = 1$) doubles the load.
 
 Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (Section II.8, subsection
-"Segregational load", equation (II-119), p. 99; Chapter II, Exercise 14, p. 135, for the bound
-$1/2$; Section V.14, equation (V-48), p. 244)][felsenstein2019teg]; item 3's value at $p_e$ follows
+"Segregational load", equation (II-119), p. 99; Chapter II, Exercise 14, p. 135, for the upper
+bound; Section V.14, equation (V-48), p. 244)][felsenstein2019teg]; item 3's value at $p_e$ follows
 from (V-48) and (II-119) and is derived here. -/
 public theorem segregationalLoad (s t : ℝ) (hs : 0 < s) (hs1 : s ≤ 1) (ht : 0 < t)
     (ht1 : t ≤ 1) :
