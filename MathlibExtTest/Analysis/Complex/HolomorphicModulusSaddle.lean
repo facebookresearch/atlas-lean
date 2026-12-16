@@ -20,8 +20,8 @@ import Mathlib.Tactic.NormNum
 Through the law of `IsHolomorphicModulusSaddle`, on the whole plane:
 
 * `1 + z ^ 2` has a simple saddle at `0` and `1 + z ^ 3` a double one;
-* `1 + z ^ 2` has no double saddle at `0`, `z ^ 2` has a zero there, not a saddle, and `1 + z` has
-  an ordinary point there, a saddle of no multiplicity;
+* `1 + z ^ 2` has no double saddle at `0`; `0` is no saddle of any multiplicity of `z ^ 2`, which
+  vanishes there, nor of `1 + z`, for which it is an ordinary point;
 * no point is a saddle of multiplicity `0`.
 -/
 
@@ -67,12 +67,12 @@ example : ¬ (IsHolomorphicModulusSaddle (fun z : ℂ => 1 + z ^ 2) Set.univ 0 2
   rw [iteratedDeriv_one_add_pow_zero 2 (by omega)] at h2
   norm_num [Nat.factorial] at h2
 
-/-- `0`, a zero of `z ^ 2`, is a saddle of `|z ^ 2|` of no multiplicity. -/
+/-- `0`, a zero of `z ^ 2`, is not a saddle of `|z ^ 2|` of any multiplicity. -/
 example (p : ℕ) : ¬ (IsHolomorphicModulusSaddle (fun z : ℂ => z ^ 2) Set.univ 0 p).1 := by
   intro h
   exact ((IsHolomorphicModulusSaddle _ _ _ _).2.1 h).2.2.2.2.1 (by norm_num)
 
-/-- `0`, an ordinary point of `1 + z`, is a saddle of `|1 + z|` of no multiplicity. -/
+/-- `0`, an ordinary point of `1 + z`, is not a saddle of `|1 + z|` of any multiplicity. -/
 example (p : ℕ) : ¬ (IsHolomorphicModulusSaddle (fun z : ℂ => 1 + z ^ 1) Set.univ 0 p).1 := by
   intro h
   obtain ⟨-, -, -, hp, -, hvanish, -⟩ := (IsHolomorphicModulusSaddle _ _ _ _).2.1 h
