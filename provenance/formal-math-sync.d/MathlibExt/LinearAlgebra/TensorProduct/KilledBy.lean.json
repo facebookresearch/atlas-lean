@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/LinearAlgebra/TensorProduct/KilledBy.lean", "published_sha256": "d2310b8165802e69b0183d7a807dfd67665f13a952eb167fbb3d22e7e0ad3512", "rationale": "Retain the natural-number annihilator lemmas for either tensor factor over a commutative ring, with independent carrier universes. State the factor-annihilation hypotheses and tensor vanishing explicitly; the original proof and map data are unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "256a678e129053a2e82e4c0337851dd80ccb4505f84388bf1e6cb144b172db1e"}
-  ]
-}

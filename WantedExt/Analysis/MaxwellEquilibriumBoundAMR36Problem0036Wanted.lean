@@ -29,7 +29,7 @@ namespace MathlibExt.Analysis.MaxwellEquilibriumBoundAMR36Problem0036Wanted
 /-!
 Source: A. Eremenko, My favorite unsolved problems: Equilibrium points of Newtonian potentials
 (Maxwell), Question 2, https://www.math.purdue.edu/~eremenko/dvi/equil2.pdf. UnsolvedMath record
-UM-03700036 (`AMR-036-0036`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-03700036 (`AMR-036-0036`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The equilibrium set (`equilibriumSet`) is the set of points off the charges where the derivative of
 `u` vanishes (`u` is smooth there). Charges sit at distinct points. The target is Maxwell's bound

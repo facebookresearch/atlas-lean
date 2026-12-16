@@ -23,30 +23,13 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import MathlibExt.NumberTheory.GobelSequenceGobelSequenceErrorEqTsumLe
 public import MathlibExt.NumberTheory.GobelResidue
+public import MathlibExt.NumberTheory.GobelSequenceGobelSequenceIntegralLeSixAndSevenIff
 
 namespace MetaMathlibExt
 
 open Filter Topology Asymptotics
 
 @[expose] public section
-
-/-- **Integrality of the early terms of $(k, l)$-Göbel sequences.** Let $g_{k,l}$ denote the
-$(k, l)$-Göbel sequence. For all natural numbers $k, l \ge 2$ and $1 \le n \le 6$, the value
-$g_{k,l}(n)$ is an integer. Moreover, for all natural numbers $k, l \ge 2$, the value $g_{k,l}(7)$
-is not an integer if and only if $k \equiv 2 \pmod 6$ and $l \equiv 3 \pmod 7$.
-
-Equivalently, if $N_{k,l}$ is the first index at which $g_{k,l}$ is not an integer, then
-$\min_{k,l \ge 2} N_{k,l} = 7$, and $N_{k,l} = 7$ if and only if $k \equiv 2 \pmod 6$ and
-$l \equiv 3 \pmod 7$.
-
-Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic
-Behavior of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024),
-Article 24.8.1, Theorem 2 (`jis-2024-24.8.1-thm-2`). -/
-public theorem_wanted gobelSequence_integral_le_six_and_seven_iff :
-    (∀ k l : ℕ, 2 ≤ k → 2 ≤ l → ∀ n : ℕ, 1 ≤ n → n ≤ 6 →
-        ∃ z : ℤ, gobelSequence k l n = z) ∧
-      ∀ k l : ℕ, 2 ≤ k → 2 ≤ l →
-        ((¬ ∃ z : ℤ, gobelSequence k l 7 = z) ↔ k % 6 = 2 ∧ l % 7 = 3)
 
 /-- **Key $p$-adic properties of the $(k, l)$-Göbel sequences.** Let $p$ be a prime, let $N \ge 1$
 be a natural number, let $r = \nu_p(N!)$, where $\nu_p$ is the $p$-adic valuation on $\mathbb{Q}$

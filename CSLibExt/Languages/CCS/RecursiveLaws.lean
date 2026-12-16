@@ -134,30 +134,37 @@ theorem choiceLift_isSimulation
       · obtain ⟨next', step', related'⟩ := hright rightRelated action next step
         exact ⟨next', .choiceRight step', .right related'⟩
 
+/-- A simulation `relation` is a bisimulation if its converse is a simulation `converse`,
+that is, `relation left right` holds exactly when `converse right left` does. -/
+private theorem isHomBisimulation_of_converse
+    {relation converse : Process Name Constant → Process Name Constant → Prop}
+    (simulation : (lts specification).IsHomSimulation relation)
+    (converseSimulation : (lts specification).IsHomSimulation converse)
+    (toConverse : ∀ {left right}, relation left right → converse right left)
+    (ofConverse : ∀ {left right}, converse left right → relation right left) :
+    (lts specification).IsHomBisimulation relation := by
+  refine IsBisimulation.isSimulation_iff.mpr ⟨simulation, ?_⟩
+  intro target source related action next step
+  obtain ⟨next', step', related'⟩ := converseSimulation (toConverse related) action next step
+  exact ⟨next', step', ofConverse related'⟩
+
 theorem choiceLift_isBisimulation
     {leftRel rightRel : Process Name Constant → Process Name Constant → Prop}
     (hleft : (lts specification).IsHomBisimulation leftRel)
     (hright : (lts specification).IsHomBisimulation rightRel) :
     (lts specification).IsHomBisimulation (ChoiceLift leftRel rightRel) := by
-  intro source target related action
-  constructor
-  · exact choiceLift_isSimulation hleft.isSimulation hright.isSimulation related action
-  · intro next step
+  have flipLift : ∀ {leftRel' rightRel' : Process Name Constant → Process Name Constant → Prop}
+      {source target}, ChoiceLift leftRel' rightRel' source target →
+        ChoiceLift (flip leftRel') (flip rightRel') target source := by
+    intro leftRel' rightRel' source target related
     cases related with
-    | left related =>
-        obtain ⟨next', step', related'⟩ := (hleft related action).2 next step
-        exact ⟨next', step', .left related'⟩
-    | right related =>
-        obtain ⟨next', step', related'⟩ := (hright related action).2 next step
-        exact ⟨next', step', .right related'⟩
-    | choice leftRelated rightRelated =>
-        change Step specification (.choice _ _) action next at step
-        rw [choice_step_iff] at step
-        rcases step with step | step
-        · obtain ⟨next', step', related'⟩ := (hleft leftRelated action).2 next step
-          exact ⟨next', .choiceLeft step', .left related'⟩
-        · obtain ⟨next', step', related'⟩ := (hright rightRelated action).2 next step
-          exact ⟨next', .choiceRight step', .right related'⟩
+    | left related => exact .left related
+    | right related => exact .right related
+    | choice leftRelated rightRelated => exact .choice leftRelated rightRelated
+  exact isHomBisimulation_of_converse
+    (choiceLift_isSimulation hleft.isSimulation hright.isSimulation)
+    (choiceLift_isSimulation hleft.flip_isSimulation hright.flip_isSimulation)
+    flipLift flipLift
 
 /-- Choice preserves strong bisimilarity componentwise. -/
 theorem choice_congr {left₁ left₂ right₁ right₂ : Process Name Constant}
@@ -217,34 +224,18 @@ theorem parallelLift_isBisimulation
     (hleft : (lts specification).IsHomBisimulation leftRel)
     (hright : (lts specification).IsHomBisimulation rightRel) :
     (lts specification).IsHomBisimulation (ParallelLift leftRel rightRel) := by
-  intro source target related action
-  constructor
-  · exact parallelLift_isSimulation hleft.isSimulation hright.isSimulation related action
-  · intro next step
+  have flipLift : ∀ {leftRel' rightRel' : Process Name Constant → Process Name Constant → Prop}
+      {source target}, ParallelLift leftRel' rightRel' source target →
+        ParallelLift (flip leftRel') (flip rightRel') target source := by
+    intro leftRel' rightRel' source target related
     cases related with
-    | left related =>
-        obtain ⟨next', step', related'⟩ := (hleft related action).2 next step
-        exact ⟨next', step', .left related'⟩
-    | right related =>
-        obtain ⟨next', step', related'⟩ := (hright related action).2 next step
-        exact ⟨next', step', .right related'⟩
-    | parallel leftRelated rightRelated =>
-        change Step specification (.parallel _ _) action next at step
-        cases step with
-        | parallelLeft componentStep =>
-            obtain ⟨next', step', related'⟩ := (hleft leftRelated action).2 _ componentStep
-            exact ⟨.parallel next' _, .parallelLeft step',
-              .parallel related' rightRelated⟩
-        | parallelRight componentStep =>
-            obtain ⟨next', step', related'⟩ := (hright rightRelated action).2 _ componentStep
-            exact ⟨.parallel _ next', .parallelRight step',
-              .parallel leftRelated related'⟩
-        | communicate leftStep rightStep complementary =>
-            obtain ⟨left', leftStep', leftRelated'⟩ := (hleft leftRelated _).2 _ leftStep
-            obtain ⟨right', rightStep', rightRelated'⟩ := (hright rightRelated _).2 _ rightStep
-            exact ⟨.parallel left' right',
-              .communicate leftStep' rightStep' complementary,
-              .parallel leftRelated' rightRelated'⟩
+    | left related => exact .left related
+    | right related => exact .right related
+    | parallel leftRelated rightRelated => exact .parallel leftRelated rightRelated
+  exact isHomBisimulation_of_converse
+    (parallelLift_isSimulation hleft.isSimulation hright.isSimulation)
+    (parallelLift_isSimulation hleft.flip_isSimulation hright.flip_isSimulation)
+    flipLift flipLift
 
 /-- Parallel composition preserves strong bisimilarity componentwise. -/
 theorem parallel_congr {left₁ left₂ right₁ right₂ : Process Name Constant}
@@ -340,21 +331,17 @@ theorem restrictionLift_isBisimulation {blocked : List Name}
     {relation : Process Name Constant → Process Name Constant → Prop}
     (bisimulation : (lts specification).IsHomBisimulation relation) :
     (lts specification).IsHomBisimulation (RestrictionLift blocked relation) := by
-  intro source target related action
-  constructor
-  · exact restrictionLift_isSimulation bisimulation.isSimulation related action
-  · intro next step
+  have flipLift : ∀ {relation' : Process Name Constant → Process Name Constant → Prop}
+      {source target}, RestrictionLift blocked relation' source target →
+        RestrictionLift blocked (flip relation') target source := by
+    intro relation' source target related
     cases related with
-    | base related =>
-        obtain ⟨next', step', related'⟩ := (bisimulation related action).2 next step
-        exact ⟨next', step', .base related'⟩
-    | restriction related =>
-        change Step specification (.restriction blocked _) action next at step
-        rw [restriction_step_iff] at step
-        obtain ⟨target', targetStep, allowed, rfl⟩ := step
-        obtain ⟨source', sourceStep, related'⟩ := (bisimulation related action).2 target' targetStep
-        exact ⟨.restriction blocked source', .restrict sourceStep allowed,
-          .restriction related'⟩
+    | base related => exact .base related
+    | restriction related => exact .restriction related
+  exact isHomBisimulation_of_converse
+    (restrictionLift_isSimulation bisimulation.isSimulation)
+    (restrictionLift_isSimulation bisimulation.flip_isSimulation)
+    flipLift flipLift
 
 /-- Restriction preserves strong bisimilarity. -/
 theorem restriction_congr (blocked : List Name) {left right : Process Name Constant}
@@ -395,22 +382,17 @@ theorem relabellingLift_isBisimulation {rename : Relabelling Name}
     {relation : Process Name Constant → Process Name Constant → Prop}
     (bisimulation : (lts specification).IsHomBisimulation relation) :
     (lts specification).IsHomBisimulation (RelabellingLift rename relation) := by
-  intro source target related action
-  constructor
-  · exact relabellingLift_isSimulation bisimulation.isSimulation related action
-  · intro next step
+  have flipLift : ∀ {relation' : Process Name Constant → Process Name Constant → Prop}
+      {source target}, RelabellingLift rename relation' source target →
+        RelabellingLift rename (flip relation') target source := by
+    intro relation' source target related
     cases related with
-    | base related =>
-        obtain ⟨next', step', related'⟩ := (bisimulation related action).2 next step
-        exact ⟨next', step', .base related'⟩
-    | relabelling related =>
-        change Step specification (.relabelling rename _) action next at step
-        rw [relabelling_step_iff] at step
-        obtain ⟨sourceAction, target', targetStep, rfl, rfl⟩ := step
-        obtain ⟨source', sourceStep, related'⟩ :=
-          (bisimulation related sourceAction).2 target' targetStep
-        exact ⟨.relabelling rename source', .relabel sourceStep,
-          .relabelling related'⟩
+    | base related => exact .base related
+    | relabelling related => exact .relabelling related
+  exact isHomBisimulation_of_converse
+    (relabellingLift_isSimulation bisimulation.isSimulation)
+    (relabellingLift_isSimulation bisimulation.flip_isSimulation)
+    flipLift flipLift
 
 /-- Relabelling preserves strong bisimilarity. -/
 theorem relabelling_congr (rename : Relabelling Name) {left right : Process Name Constant}

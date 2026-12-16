@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Category/ModuleCat/TensorHomFiniteFactor.lean", "published_sha256": "c5960cd74e954cd09648247af00c4b6e3953d697205e1dcf260c2d1438157f61", "rationale": "Retain the canonical tensor-Hom contraction when the tensor factor is finite and categorically projective, with arbitrary Hom-domain and coefficient modules and no scalar-ring Small premise. Reuse shared common-annihilator bounds while keeping the existing quotient actions, projectivity transfer and underlying map. Use ordinary proof-local let bindings for the same quotient modules, scalar towers, small quotient, projectivity and finite-generation instances.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "d1eb4b730c61acd4aa565cd01c0b13f28ace8ee47604fd6a644168597b8c6a15"}
-  ]
-}

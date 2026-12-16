@@ -84,15 +84,11 @@ private theorem hFsub {R : Type*} [CommRing R] (φ w : PowerSeries R)
     F.subst w = C (coeff 0 F) + X * ((φ * (mk fun i => coeff (i + 1) F)).subst w) := by
   have hs : HasSubst w := HasSubst.of_constantCoeff_zero' hw0
   set F₁ : PowerSeries R := mk fun i => coeff (i + 1) F with hF₁
-  have hsplit : F = C (coeff 0 F) + X * F₁ := by
-    ext n
-    cases n with
-    | zero => simp [hF₁]
-    | succ m => simp [hF₁, coeff_succ_C, coeff_succ_X_mul, coeff_mk]
   have hww : w * (F₁.subst w) = X * ((φ * F₁).subst w) := by
     rw [subst_mul hs, ← mul_assoc, ← hw]
-  conv_lhs => rw [hsplit]
-  rw [subst_add hs, subst_mul hs, subst_X hs, subst_C, hww, ← C_apply]
+  conv_lhs => rw [eq_X_mul_shift_add_const F, ← hF₁]
+  rw [subst_add hs, subst_mul hs, subst_X hs, subst_C, hww, ← C_apply, add_comm,
+    coeff_zero_eq_constantCoeff_apply]
 
 /-- One reversion step: `coeff (N+1) (F(w)) = coeff N ((φ · F₁)(w))`. -/
 private theorem hrec {R : Type*} [CommRing R] (φ w : PowerSeries R)
@@ -111,12 +107,9 @@ private theorem needS {R : Type*} [CommRing R] (φ w : PowerSeries R)
   induction N with
   | zero =>
     intro F
-    set c₀ := coeff 0 F with hc₀
+    have hsplit := eq_X_mul_shift_add_const F
+    set c₀ := constantCoeff F
     set F₁ : PowerSeries R := mk fun i => coeff (i + 1) F with hF₁
-    have hsplit : F = C c₀ + X * F₁ := by
-      ext n; cases n with
-      | zero => simp [hc₀]
-      | succ m => simp [hF₁, coeff_succ_C, coeff_succ_X_mul, coeff_mk]
     rw [hrec φ w hw0 hw 0 F, ← hF₁, need0 w hw0 (φ * F₁)]
     have hmul0 :
         X * (φ * F₁) + X * (F * derivative φ * φ ^ 0)
@@ -131,12 +124,9 @@ private theorem needS {R : Type*} [CommRing R] (φ w : PowerSeries R)
     linear_combination h2
   | succ k ih =>
     intro F
-    set c₀ := coeff 0 F with hc₀
+    have hsplit := eq_X_mul_shift_add_const F
+    set c₀ := constantCoeff F
     set F₁ : PowerSeries R := mk fun i => coeff (i + 1) F with hF₁
-    have hsplit : F = C c₀ + X * F₁ := by
-      ext n; cases n with
-      | zero => simp [hc₀]
-      | succ m => simp [hF₁, coeff_succ_C, coeff_succ_X_mul, coeff_mk]
     have hih := ih (φ * F₁)
     rw [hrec φ w hw0 hw (k + 1) F, ← hF₁]
     have hmul :

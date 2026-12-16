@@ -159,18 +159,9 @@ University Press, 2025), Theorem 7.7(a), eq. (7.19). -/
 theorem one_sub_totalVariationDist_le_add_compl [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {A : Set Ω} (hA : MeasurableSet A) :
     1 - totalVariationDist μ ν ≤ μ.real A + ν.real Aᶜ := by
-  obtain ⟨s, h⟩ := exists_isHahnDecomposition μ ν
-  rw [totalVariationDist_eq_of_isHahnDecomposition h, probReal_compl_eq_one_sub hA]
-  have hs := h.measurableSet
-  have a1 := real_inter_le h A
-  have b1 := real_inter_compl_le h A
-  have sμ := real_split μ hs A
-  have sν := real_split ν hs A
-  have hμc : μ.real sᶜ = 1 - μ.real s := probReal_compl_eq_one_sub hs
-  have hνc : ν.real sᶜ = 1 - ν.real s := probReal_compl_eq_one_sub hs
-  have tμ := real_split' μ hA s
-  have tν := real_split' ν hA s
-  have a2 := real_inter_le h Aᶜ
+  have hle : ν.real A - μ.real A ≤ totalVariationDist μ ν :=
+    (abs_sub_le_iff.mp (abs_sub_le_totalVariationDist hA)).2
+  rw [probReal_compl_eq_one_sub hA]
   linarith
 
 /-- The two-point testing bound is attained: some measurable event `A` (a Hahn set) has total
@@ -185,6 +176,23 @@ theorem exists_add_compl_eq_one_sub_totalVariationDist [IsProbabilityMeasure μ]
   refine ⟨s, h.measurableSet, ?_⟩
   rw [totalVariationDist_eq_of_isHahnDecomposition h, probReal_compl_eq_one_sub h.measurableSet]
   ring
+
+/-- For two probability laws `P` and `Q` on the same measurable space, given equal prior odds,
+choosing `Q` on a measurable region `A` and `P` otherwise has error `(P(A) + Q(Aᶜ))/2`. -/
+noncomputable def testError (P Q : Measure Ω) (A : Set Ω) : ℝ :=
+  (P.real A + Q.real Aᶜ) / 2
+
+/-- For probability laws `P` and `Q` with equal priors, the least error over all measurable
+decision regions is `(1 - TV(P,Q))/2`, and some region attains it. Here `TV(P,Q)` is the
+supremum of `|P(A) - Q(A)|` over measurable `A`. -/
+theorem optimal_testError (P Q : Measure Ω) [IsProbabilityMeasure P] [IsProbabilityMeasure Q] :
+    IsLeast {e | ∃ A, MeasurableSet A ∧ testError P Q A = e}
+      ((1 - totalVariationDist P Q) / 2) := by
+  constructor
+  · obtain ⟨A, hA, he⟩ := exists_add_compl_eq_one_sub_totalVariationDist (μ := P) (ν := Q)
+    exact ⟨A, hA, by rw [testError, he]⟩
+  · rintro _ ⟨A, hA, rfl⟩
+    exact div_le_div_of_nonneg_right (one_sub_totalVariationDist_le_add_compl hA) (by norm_num)
 
 /-- **Pinsker's inequality** for probability measures on an arbitrary measurable space:
 `2 TV(μ, ν)² ≤ D(μ ‖ ν)`, where `TV(μ, ν) = sup_B |μ(B) - ν(B)|` and `D = klDiv` uses the

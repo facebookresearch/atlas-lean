@@ -26,27 +26,17 @@ public import MathlibExt.NumberTheory.RoundedQuotientLatticeDisc
 public import MathlibExt.NumberTheory.RoundedQuotientThresholdCounts
 public import MathlibExt.NumberTheory.ShiftedFloorThresholdCounts
 public import MathlibExt.Geometry.LatticePointAsymptotics
+public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesFloorQuotientOddCountAsymptotic
+public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesShiftedFloorResidueCountAsymptoticSeries
+public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesShiftedFloorResidueCountOneAsymptoticSeries
+public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesShiftedFloorResidueCountAsymptoticIntegral
+public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesShiftedFloorResidueCountDivTendsto
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Filter Topology
-
-/-- **Asymptotics of the floor parity count.** Let $\mathcal{F}_n$ be the number of integers $k$
-with $1 \le k \le n$ for which $\lfloor n/k \rfloor$ is odd. There is a real constant $C$ such
-that $|\mathcal{F}_n - n \log 2| \le C \sqrt{n}$ for every integer $n \ge 1$, and
-$\mathcal{F}_n / n \to \log 2$ as $n \to \infty$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Proposition 7 (`jis-2024-24.2.5-prop-7`). -/
-public theorem_wanted floorQuotientOddCount_asymptotic :
-    (∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
-      |(floorQuotientOddCount n : ℝ) - n * Real.log 2| ≤ C * Real.sqrt n) ∧
-    Tendsto (fun n : ℕ => (floorQuotientOddCount n : ℝ) / n) atTop
-      (𝓝 (Real.log 2))
-
 
 /-- **Floor-sum formulas for the shifted floor residue counts.** Let $n$ and $m$ be natural
 numbers with $m \ge 2$, and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$,
@@ -82,112 +72,6 @@ public theorem_wanted shiftedFloorResidueCount_eq_sum_floor_sub (n m : ℕ)
         ∑ i ∈ Finset.range (n + 1),
           (⌊((n : ℝ) - ν) / (r + i * m - α)⌋ -
             ⌊((n : ℝ) - ν) / (r + 1 + i * m - α)⌋)
-
-/-- **Series asymptotics for the shifted floor residue counts with $2 \le r \le m$.** Let $r$ and
-$m$ be natural numbers with $2 \le r \le m$, and let $\alpha$ and $\nu$ be real numbers with
-$0 \le \alpha < 1$ and $0 \le \nu < 1$. For a natural number $n$ let
-$\mathcal N_{n,\alpha,\nu,r,m}$ be the number of integers $k$ with $1 \le k \le n$ such that
-$\lfloor (n - \nu)/k + \alpha \rfloor \equiv r \pmod m$, and put
-
-$$S = \sum_{i \ge 0} \Bigl( \frac{1}{r + im - \alpha} - \frac{1}{r + 1 + im - \alpha} \Bigr).$$
-
-Then there is a constant $C$ such that
-$\bigl| \mathcal N_{n,\alpha,\nu,r,m} - nS \bigr| \le C \sqrt n$ for every natural number
-$n \ge 1$ with $\nu \le n\alpha$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 34 (`jis-2024-24.2.5-cor-34`). -/
-public theorem_wanted shiftedFloorResidueCount_asymptotic_series (r m : ℕ)
-    (hr : 2 ≤ r) (hrm : r ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1)
-    (hν₀ : 0 ≤ ν) (hν₁ : ν < 1) :
-    ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ν ≤ n * α →
-      |(shiftedFloorResidueCount n α ν r m : ℝ) -
-          n * ∑' i : ℕ, (1 / ((r : ℝ) + i * m - α) - 1 / ((r : ℝ) + 1 + i * m - α))|
-        ≤ C * Real.sqrt n
-
-/-- **Series asymptotics for the shifted floor residue count with $r = 1$.** Let $m \ge 2$ be a
-natural number and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$ and
-$0 \le \nu < 1$. For a natural number $n$ let $\mathcal N_{n,\alpha,\nu,1,m}$ be the number of
-integers $k$ with $1 \le k \le n$ such that
-$\lfloor (n - \nu)/k + \alpha \rfloor \equiv 1 \pmod m$, and put
-
-$$S = \sum_{i \ge 0} \Bigl( \frac{1}{1 + im - \alpha} - \frac{1}{2 + im - \alpha} \Bigr).$$
-
-Then there is a constant $C$ such that
-
-$$\Bigl| \mathcal N_{n,\alpha,\nu,1,m} - \Bigl( -\frac{\alpha n}{1 - \alpha} + nS \Bigr) \Bigr| \le
-C \sqrt n$$
-
-for every natural number $n \ge 1$ with $\nu \le n\alpha$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 35 (`jis-2024-24.2.5-cor-35`). -/
-public theorem_wanted shiftedFloorResidueCount_one_asymptotic_series (m : ℕ)
-    (hm : 2 ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hν₀ : 0 ≤ ν)
-    (hν₁ : ν < 1) :
-    ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ν ≤ n * α →
-      |(shiftedFloorResidueCount n α ν 1 m : ℝ) -
-          (-α * n / (1 - α) +
-            n * ∑' i : ℕ, (1 / (1 + (i : ℝ) * m - α) - 1 / (2 + (i : ℝ) * m - α)))|
-        ≤ C * Real.sqrt n
-
-/-- **Integral asymptotics for the shifted floor residue counts.** Let $m \ge 1$ be a natural
-number and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$ and $0 \le \nu < 1$.
-For natural numbers $n$ and $r$ let $\mathcal N_{n,\alpha,\nu,r,m}$ be the number of integers $k$
-with $1 \le k \le n$ such that $\lfloor (n - \nu)/k + \alpha \rfloor \equiv r \pmod m$, and put
-
-$$I_r = \int_0^1 \frac{(1 - x)\, x^{r - 1 - \alpha}}{1 - x^m} \, dx.$$
-
-Then there is a constant $C$ such that
-
-$$\Bigl| \mathcal N_{n,\alpha,\nu,1,m} - \Bigl( -\frac{\alpha n}{1 - \alpha} + n I_1 \Bigr) \Bigr|
-\le C \sqrt n$$
-
-for every natural number $n \ge 1$ with $\nu \le n\alpha$, and for every natural number $r$ with
-$2 \le r \le m$ there is a constant $C_r$ such that
-$\bigl| \mathcal N_{n,\alpha,\nu,r,m} - n I_r \bigr| \le C_r \sqrt n$ for every natural number
-$n \ge 1$ with $\nu \le n\alpha$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 37 (`jis-2024-24.2.5-thm-37`). -/
-public theorem_wanted shiftedFloorResidueCount_asymptotic_integral (m : ℕ)
-    (hm : 1 ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hν₀ : 0 ≤ ν)
-    (hν₁ : ν < 1) :
-    (∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ν ≤ n * α →
-      |(shiftedFloorResidueCount n α ν 1 m : ℝ) -
-          (-α * n / (1 - α) +
-            n * ∫ x in (0 : ℝ)..1, (1 - x) * x ^ (-α) / (1 - x ^ m))|
-        ≤ C * Real.sqrt n) ∧
-    ∀ r : ℕ, 2 ≤ r → r ≤ m →
-      ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ν ≤ n * α →
-        |(shiftedFloorResidueCount n α ν r m : ℝ) -
-            n * ∫ x in (0 : ℝ)..1, (1 - x) * x ^ ((r : ℝ) - 1 - α) / (1 - x ^ m)|
-          ≤ C * Real.sqrt n
-
-/-- **Limiting densities of the shifted floor residue counts.** Let $r$ and $m$ be natural
-numbers with $1 \le r \le m$, and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$
-and $0 \le \nu < 1$. For a natural number $n$ let $\mathcal N_{n,\alpha,\nu,r,m}$ be the number
-of integers $k$ with $1 \le k \le n$ such that
-$\lfloor (n - \nu)/k + \alpha \rfloor \equiv r \pmod m$, and for a natural number $s$ put
-
-$$I_s = \int_0^1 \frac{(1 - x)\, x^{s - 1 - \alpha}}{1 - x^m} \, dx.$$
-
-Then, as $n \to \infty$, $\mathcal N_{n,\alpha,\nu,r,m}/n$ tends to $-\alpha/(1 - \alpha) + I_1$
-if $r = 1$ and to $I_r$ if $r \ge 2$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 38 (`jis-2024-24.2.5-cor-38`). -/
-public theorem_wanted shiftedFloorResidueCount_div_tendsto (r m : ℕ)
-    (hr : 1 ≤ r) (hrm : r ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1)
-    (hν₀ : 0 ≤ ν) (hν₁ : ν < 1) :
-    Tendsto (fun n : ℕ => (shiftedFloorResidueCount n α ν r m : ℝ) / n) atTop
-      (𝓝 (if r = 1 then
-          -α / (1 - α) + ∫ x in (0 : ℝ)..1, (1 - x) * x ^ (-α) / (1 - x ^ m)
-        else ∫ x in (0 : ℝ)..1, (1 - x) * x ^ ((r : ℝ) - 1 - α) / (1 - x ^ m)))
 
 /-- **Lattice points in the disc of radius $\sqrt{n}$ via shifted floor sequences.** For every
 natural number $n$, the number of pairs $(x, y) \in \mathbb{Z}^2$ with $x^2 + y^2 \le n$ equals

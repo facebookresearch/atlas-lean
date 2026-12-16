@@ -82,16 +82,26 @@ def upperBoundTwo : Prop :=
   sendovRadius ≤ 2
 
 /--
-**Sendov's conjecture holds.** Sendov's conjecture is true: the Sendov radius is at most $1$.
+**Sendov's conjecture, as a statement to prove.** The statement that the Sendov radius is at most
+$1$, that is, `sendovConjecture`.
 
-Sendov's conjecture was resolved in 2026 by Lech Mazur's computer-assisted proof.
+T. Tao writes: "The following conjecture was first introduced by Sendov in 1958 (see [17, p. 267]),
+and first reported in the literature by Hayman [11, Problem 4.5], who incorrectly attributed it to
+Ilieff who was presenting the conjecture." and "The conjecture is known for low degrees, and
+specifically for all $n<9$ [3]." (*Acta Math.* 229 (2022), 347–392, Introduction, p. 347; [3] is
+Brown and Xiang); his Theorem 1.2 reads "Sendov's conjecture is true for all sufficiently large
+$n$."
 
-Source: Lech Mazur, A Computer-Assisted Proof of Sendov's Conjecture,
-ProofAtlas, August 5, 2026,
-https://www.proofatlas.ai/papers/sendov-conjecture/SENDOV_CONJECTURE_PROOF_AUGUST_5_2026.pdf;
-teorth/sendov, Sendov's conjecture in Lean, commit 1ddea92d89f951a0a7cbbffa6c267cf7e6640b1d,
-https://github.com/teorth/sendov/blob/1ddea92d89f951a0a7cbbffa6c267cf7e6640b1d/Sendov/Conjecture.lean.
-Moved from `OpenConjectures/Analysis/SendovRadiusConstant`.
+Mazur's preprint (unrefereed) states: "We present a computer-assisted proof." (*A Computer-Assisted
+Proof of Sendov's Conjecture*, 5 August 2026, Abstract).
+
+Source: T. Tao, "Sendov's conjecture for sufficiently-high-degree polynomials", Acta Math. 229(2)
+(2022), 347–392, https://doi.org/10.4310/acta.2022.v229.n2.a3, Introduction and Theorem 1.2;
+J. E. Brown and G. Xiang, "Proof of the Sendov conjecture for polynomials of degree at most eight",
+J. Math. Anal. Appl. 232(2) (1999), 272–292, https://doi.org/10.1006/jmaa.1999.6267 (reference [3]
+of Tao's paper); L. Mazur, "A Computer-Assisted Proof of Sendov's Conjecture", unrefereed preprint
+dated 5 August 2026,
+https://www.proofatlas.ai/papers/sendov-conjecture/SENDOV_CONJECTURE_PROOF_AUGUST_5_2026.pdf.
 -/
 public theorem_wanted sendovConjecture_holds : sendovConjecture
 

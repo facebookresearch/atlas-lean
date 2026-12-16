@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Statistics.MantelHaenszel
 public import Domains.Biology.StatisticalGenetics.AssociationTests.MantelHaenszelFixedMargin
+import Batteries.Tactic.Alias
 import Mathlib.Tactic.FieldSimp
 
 /-!
@@ -91,3 +92,23 @@ public theorem summaryChiSquare_eq_zero_iff {K : ℕ} (A B C D : Fin K → ℝ)
     sub_eq_zero, ← summaryOddsRatio_eq_one_iff A B C D hT hpos]
 
 end Domains.Biology.StatisticalGenetics.AssociationTests.MantelHaenszel
+
+namespace WantedExt.Biology.StatisticalGenetics.MantelHaenszelWanted
+
+@[deprecated (since := "2026-12-03")]
+noncomputable alias summaryChiSquare :=
+  Domains.Biology.StatisticalGenetics.AssociationTests.MantelHaenszel.summaryChiSquare
+
+@[deprecated (since := "2026-12-03")]
+alias summaryOddsRatio_eq_weighted :=
+  Domains.Biology.StatisticalGenetics.AssociationTests.MantelHaenszel.summaryOddsRatio_eq_weighted
+
+@[deprecated (since := "2026-12-03")]
+alias summaryOddsRatio_eq_one_iff :=
+  Domains.Biology.StatisticalGenetics.AssociationTests.MantelHaenszel.summaryOddsRatio_eq_one_iff
+
+@[deprecated (since := "2026-12-03")]
+alias summaryChiSquare_eq_zero_iff :=
+  Domains.Biology.StatisticalGenetics.AssociationTests.MantelHaenszel.summaryChiSquare_eq_zero_iff
+
+end WantedExt.Biology.StatisticalGenetics.MantelHaenszelWanted

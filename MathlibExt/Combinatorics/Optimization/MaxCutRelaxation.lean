@@ -12,6 +12,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.GramMatrix
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import MathlibExt.Combinatorics.Optimization.GoemansWilliamsonConstant
+import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
 # The Goemans–Williamson relaxation of MAX CUT
@@ -235,5 +236,70 @@ theorem exists_gram_eq_of_sdpFeasible [Finite ι] {Y : Matrix ι ι ℝ} (hY : S
     rw [← real_inner_self_eq_norm_sq, ← Matrix.gram_apply (𝕜 := ℝ) v i i, hgram, hY.2 i]
   have := norm_nonneg (v i)
   nlinarith [sq_nonneg (‖v i‖ - 1)]
+
+omit [LinearOrder ι] in
+/-- For a finite index type `ι` and `m ≥ Fintype.card ι`, a real matrix `Y` is positive
+semidefinite with unit diagonal if and only if `Y` is the Gram matrix of a family of unit
+vectors in `ℝ^m`. Goemans and Williamson use the number of indices as the dimension
+(§2, p. 1120); larger dimensions allow zero padding. For MAX-2SAT the index type is
+`Option (Fin n)`, so there are `n + 1` indices including the reference. -/
+theorem sdpFeasible_iff_exists_unit_vectors {m : ℕ}
+    (hm : Fintype.card ι ≤ m) (Y : Matrix ι ι ℝ) :
+    SDPFeasible Y ↔
+      ∃ v : ι → EuclideanSpace ℝ (Fin m), (∀ i, ‖v i‖ = 1) ∧ Matrix.gram ℝ v = Y := by
+  constructor
+  · intro hY
+    obtain ⟨k, u, hu, hgram⟩ := exists_gram_eq_of_sdpFeasible hY
+    let W : Submodule ℝ (EuclideanSpace ℝ (Fin k)) := Submodule.span ℝ (Set.range u)
+    let d : ℕ := Module.finrank ℝ W
+    have hd_le_card : d ≤ Fintype.card ι := by
+      have hrange : LinearMap.range (Fintype.linearCombination ℝ u) = W :=
+        Fintype.range_linearCombination ℝ u
+      have hle := LinearMap.finrank_range_le (Fintype.linearCombination ℝ u)
+      rw [hrange, Module.finrank_pi] at hle
+      exact hle
+    have hdm : d ≤ m := hd_le_card.trans hm
+    let b : OrthonormalBasis (Fin d) ℝ W := stdOrthonormalBasis ℝ W
+    let w : ι → EuclideanSpace ℝ (Fin d) :=
+      fun i => b.repr ⟨u i, Submodule.subset_span ⟨i, rfl⟩⟩
+    let v : ι → EuclideanSpace ℝ (Fin m) :=
+      fun i => WithLp.toLp 2 fun r : Fin m => if h : r.1 < d then w i ⟨r.1, h⟩ else 0
+    have hinner : ∀ i j, inner ℝ (v i) (v j) = inner ℝ (u i) (u j) := by
+      intro i j
+      have h1 : inner ℝ (v i) (v j) = inner ℝ (w i) (w j) := by
+        simp only [v, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
+        have hsplit :
+            (∑ r : Fin m,
+                (if h : r.1 < d then w j ⟨r.1, h⟩ else 0) *
+                  (if h : r.1 < d then w i ⟨r.1, h⟩ else 0)) =
+              ∑ r ∈ Finset.univ.filter (fun r : Fin m => r.1 < d),
+                (if h : r.1 < d then w j ⟨r.1, h⟩ else 0) *
+                  (if h : r.1 < d then w i ⟨r.1, h⟩ else 0) := by
+          rw [Finset.sum_filter]
+          refine Finset.sum_congr rfl fun r _ => ?_
+          split_ifs <;> simp
+        rw [hsplit]
+        refine Finset.sum_bij (fun r hr => ⟨r.1, (Finset.mem_filter.mp hr).2⟩)
+          (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
+        · intro r₁ _ r₂ _ h
+          exact Fin.ext (congrArg (fun x : Fin d => x.1) h)
+        · intro s _
+          refine ⟨Fin.castLE hdm s, Finset.mem_filter.mpr ⟨Finset.mem_univ _, s.2⟩, rfl⟩
+        · intro r hr
+          have hlt : r.1 < d := (Finset.mem_filter.mp hr).2
+          simp [hlt]
+      have h2 : inner ℝ (w i) (w j) = inner ℝ (u i) (u j) := by
+        simp [w]
+      exact h1.trans h2
+    refine ⟨v, fun i => ?_, ?_⟩
+    · have hsq : ‖v i‖ ^ 2 = 1 := by
+        rw [← real_inner_self_eq_norm_sq, hinner i i, real_inner_self_eq_norm_sq, hu i, one_pow]
+      have hnn := norm_nonneg (v i)
+      nlinarith [sq_nonneg (‖v i‖ - 1)]
+    · ext i j
+      rw [← hgram, Matrix.gram_apply, Matrix.gram_apply, hinner i j]
+  · rintro ⟨v, hv, rfl⟩
+    refine ⟨Matrix.posSemidef_gram ℝ v, fun i => ?_⟩
+    rw [Matrix.gram_apply, real_inner_self_eq_norm_sq, hv i, one_pow]
 
 end MathlibExt.Combinatorics.Optimization.GoemansWilliamson

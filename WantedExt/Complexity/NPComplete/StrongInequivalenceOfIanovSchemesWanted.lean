@@ -25,8 +25,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.StrongInequivalenceOfIanovSchemesDefs
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 
 @[expose] public section
 
@@ -58,75 +58,29 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP` (`strongInequivalenceOfIanovSchemes_mem_NP`) and a polynomial-time many-one
+reduction `Cslib.Complexity.PolyManyOneRed` from 3SAT (`Cslib.Complexity.Karp.sat3Dec`), in
+`sat3Dec_polyManyOneRed_strongInequivalenceOfIanovSchemes`.
+`Cslib.Complexity.NPHard.of_polyManyOneRed`, applied to `Cslib.Complexity.Karp.sat3Dec_npHard`,
+turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
+membership.
 -/
 
-/-- An Ianov scheme: its instruction list `I₁, …, Iₘ` (see the module docstring). -/
-abbrev IanovScheme := List (ℕ × ℕ × ℕ × ℕ)
+/-- **STRONG INEQUIVALENCE OF IANOV SCHEMES belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time.
 
-/-- An instance: `|F|`, `|P|`, and the two schemes. -/
-abbrev StrongInequivalenceOfIanovSchemesInstance := ℕ × ℕ × IanovScheme × IanovScheme
+For membership: Rutledge (1964), per Garey and Johnson (1979), [PO16]. -/
+public theorem_wanted strongInequivalenceOfIanovSchemes_mem_NP :
+    strongInequivalenceOfIanovSchemesDec ∈ Cslib.Complexity.NP
 
-/-- A scheme over `nF` function symbols and `nP` predicate symbols: nonempty, every
-instruction is `x ← f_r(x)` with `r < nF`, `if p_r(x) then goto Iⱼ else goto Iₖ` with `r < nP`
-and `1 ≤ j, k ≤ m`, or `halt`, and no assignment is the last instruction. -/
-def IsScheme (nF nP : ℕ) (S : IanovScheme) : Prop :=
-  S ≠ [] ∧
-    ∀ c < S.length,
-      (∃ r < nF, S[c]? = some (0, r, 0, 0) ∧ c + 1 < S.length) ∨
-        (∃ r < nP, ∃ j k, S[c]? = some (1, r, j, k) ∧
-          1 ≤ j ∧ j ≤ S.length ∧ 1 ≤ k ∧ k ≤ S.length) ∨
-        S[c]? = some (2, 0, 0, 0)
+/-- **3SAT reduces to STRONG INEQUIVALENCE OF IANOV SCHEMES.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: both schemes are schemes over `F` and `P`. -/
-def WellFormed (i : StrongInequivalenceOfIanovSchemesInstance) : Prop :=
-  IsScheme i.1 i.2.1 i.2.2.1 ∧ IsScheme i.1 i.2.1 i.2.2.2
-
-/-- One execution step on a configuration `(c, x)`, where `c` is the `0`-based index of the
-current instruction `I_{c+1}`: an assignment applies its function and moves to the next
-instruction, a test jumps to `Iⱼ` (index `j - 1`) or `Iₖ`, and a halted configuration is
-fixed. -/
-def step {D : Type} (S : IanovScheme) (F : ℕ → D → D) (P : ℕ → D → Bool) (cx : ℕ × D) :
-    ℕ × D :=
-  match S[cx.1]? with
-  | some (0, r, _, _) => (cx.1 + 1, F r cx.2)
-  | some (1, r, j, k) => (if P r cx.2 then j - 1 else k - 1, cx.2)
-  | _ => cx
-
-/-- Started at `I₁` with `x = x₀`, the scheme halts with final value `v`. -/
-def HaltsWith {D : Type} (S : IanovScheme) (F : ℕ → D → D) (P : ℕ → D → Bool) (x₀ v : D) :
-    Prop :=
-  ∃ n : ℕ, S[((step S F P)^[n] (0, x₀)).1]? = some (2, 0, 0, 0) ∧
-    ((step S F P)^[n] (0, x₀)).2 = v
-
-/-- The two schemes are not strongly equivalent: under some domain, interpretation and
-initial value, both halt with different final values, or exactly one of them halts. -/
-def StrongInequivalenceOfIanovSchemesFeasible
-    (i : StrongInequivalenceOfIanovSchemesInstance) : Prop :=
-  ∃ (D : Type) (F : ℕ → D → D) (P : ℕ → D → Bool) (x₀ : D),
-    (∃ v w, HaltsWith i.2.2.1 F P x₀ v ∧ HaltsWith i.2.2.2 F P x₀ w ∧ v ≠ w) ∨
-      ((∃ v, HaltsWith i.2.2.1 F P x₀ v) ∧ ¬ ∃ w, HaltsWith i.2.2.2 F P x₀ w) ∨
-      ((¬ ∃ v, HaltsWith i.2.2.1 F P x₀ v) ∧ ∃ w, HaltsWith i.2.2.2 F P x₀ w)
-
-open Classical in
-/-- STRONG INEQUIVALENCE OF IANOV SCHEMES as a decision problem over bitstrings. -/
-noncomputable def strongInequivalenceOfIanovSchemesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := StrongInequivalenceOfIanovSchemesInstance) x with
-  | some i => decide (WellFormed i ∧ StrongInequivalenceOfIanovSchemesFeasible i)
-  | none => false
-
-/-- **STRONG INEQUIVALENCE OF IANOV SCHEMES is NP-complete.** Source: Garey and Johnson
-(1979), [PO16]; Constable, Hunt and Sahni (1980); Rutledge (1964). -/
-public theorem_wanted strongInequivalenceOfIanovSchemes_npComplete :
-    strongInequivalenceOfIanovSchemesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L strongInequivalenceOfIanovSchemesDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO16]; Constable, Hunt and Sahni
+(1980). -/
+public theorem_wanted sat3Dec_polyManyOneRed_strongInequivalenceOfIanovSchemes :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec strongInequivalenceOfIanovSchemesDec
 
 end MetaMathlibExt.Complexity.NPComplete.StrongInequivalenceOfIanovSchemes

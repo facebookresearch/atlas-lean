@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
@@ -19,10 +20,10 @@ recovery, infection and the like; in a model it is built from `u` itself and fro
 densities. The equation comes with an initial age profile `u(0, a) = u₀(a)` and a value at age
 `0`, `u(t, 0) = b(t)`, the inflow of newborn, newly infected or newly vaccinated individuals.
 
-Along each characteristic line `a - t = c` the equation is the ordinary differential equation
-`d/ds u(s, c + s) = f(s, c + s)`. A solution **along characteristics** on `[0, T] × [0, ∞)` is a
-function `u` such that `u(0, a) = u₀(a)` for `a ≥ 0`, `u(t, 0) = b(t)` for `0 < t ≤ T`, and, for
-every point `(t, a)` of `[0, T] × [0, ∞)` and every `0 ≤ h ≤ min t a`,
+A solution **along characteristics** integrates the equation along the characteristic lines
+`a - t = c`: on `[0, T] × [0, ∞)` it is a function `u` such that `u(0, a) = u₀(a)` for `a ≥ 0`,
+`u(t, 0) = b(t)` for `0 < t ≤ T`, and, for every point `(t, a)` of `[0, T] × [0, ∞)` and every
+`0 ≤ h ≤ min t a`,
 
 `u(t, a) = u(t - h, a - h) + ∫_{t-h}^t f(s, a - t + s) ds`.
 
@@ -34,10 +35,14 @@ Taking `h = min t a` gives the explicit formula (`IsSolution.eq_initial_add_char
 * `u(t, a) = b(t - a) + ∫_{t-a}^t f(s, a - t + s) ds` for `a < t`, transported from the
   inflow at age `0`.
 
-For a balance term `f` that does not depend on `u`, this is the unique solution of the linear
-initial–boundary value problem in the sense of distributions with `L¹` data (Perthame 2007,
-Chapter 3; Colombo and Garavello 2019, §4.2, Definition 4.3 and formula (4.9)). When `f` is
-built from `u`, the identity is a fixed-point condition along each characteristic.
+For a balance term `f` that does not depend on `u`, Colombo and Garavello (2019, §4.2) treat the
+linear problem `∂ₜ u + ∂ₐ u = f`, `u(0, ·) = u₀`, `u(·, 0) = b` (their (4.8), with speed `g = 1`
+and no mortality term `m`) under their hypothesis (f): `f ∈ C⁰([0, T]; L¹([0, ∞)))`, with
+`‖f(t, ·)‖_{L¹}` and `‖f(t, ·)‖_{L^∞} + TV(f(t, ·); [0, ∞))` bounded in `t`. For
+`u₀ ∈ (L¹ ∩ BV)([0, ∞))` and `b` of locally bounded variation, their Lemma 4.5 (SP.1) states that
+the explicit formula (their (4.9)) solves it in the sense of distributions (their
+Definition 4.3), and they state just before (4.9) that it is the unique such solution. When `f`
+is built from `u`, the identity is a fixed-point condition along each characteristic.
 
 ## Conventions
 
@@ -61,6 +66,9 @@ built from `u`, the identity is a fixed-point condition along each characteristi
   formula, so two solutions with the same `f`, `u₀` and `b` agree on `[0, T] × [0, ∞)`.
 * `McKendrickVonFoerster.isSolution_charSolution`: the explicit formula is a solution whenever
   `f` is interval integrable along the characteristic segments.
+* `McKendrickVonFoerster.IsSolution.tendsto_along_characteristic`: along a characteristic, a
+  solution tends to its value at `(t, a)` from below, `u(t - h, a - h) → u(t, a)` as `h → 0+`,
+  for `0 < t ≤ T` and `0 < a`.
 
 ## References
 
@@ -76,7 +84,7 @@ built from `u`, the identity is a fixed-point condition along each characteristi
 
 @[expose] public section
 
-open MeasureTheory Set
+open MeasureTheory Set Filter Topology
 
 namespace Domains.Biology.Epidemiology.McKendrickVonFoerster
 
@@ -109,10 +117,12 @@ structure IsSolution (T : ℝ) (f : ℝ → ℝ → ℝ) (u₀ b : ℝ → ℝ) 
   characteristic : ∀ t a h, 0 ≤ t → t ≤ T → 0 ≤ a → 0 ≤ h → h ≤ min t a →
     u t a = u (t - h) (a - h) + charIntegral f t a h
 
-/-- **Explicit solution of the McKendrick–von Foerster equation.** The solution along
-characteristics of `∂ₜ u + ∂ₐ u = f` with initial age profile `u₀` and inflow `b` at age `0`:
+/-- **Explicit solution of the McKendrick–von Foerster equation.** The formula along
+characteristics for `∂ₜ u + ∂ₐ u = f` with initial age profile `u₀` and inflow `b` at age `0`:
 `u₀(a - t) + ∫_0^t f(s, a - t + s) ds` for `t ≤ a`, and `b(t - a) + ∫_{t-a}^t f(s, a - t + s) ds`
-for `a < t`. -/
+for `a < t`. Every solution on `[0, T] × [0, ∞)` agrees with it there
+(`IsSolution.eq_charSolution`), and it is a solution when `f` is interval integrable along the
+characteristic segments (`isSolution_charSolution`). -/
 noncomputable def charSolution (f : ℝ → ℝ → ℝ) (u₀ b : ℝ → ℝ) (t a : ℝ) : ℝ :=
   if t ≤ a then u₀ (a - t) + charIntegral f t a t else b (t - a) + charIntegral f t a a
 
@@ -146,6 +156,37 @@ theorem eq_of_isSolution {v : ℝ → ℝ → ℝ} (hu : IsSolution T f u₀ b u
     (hv : IsSolution T f u₀ b v) {t a : ℝ} (ht : 0 ≤ t) (hT : t ≤ T) (ha : 0 ≤ a) :
     u t a = v t a := by
   rw [hu.eq_charSolution ht hT ha, hv.eq_charSolution ht hT ha]
+
+-- Along a characteristic, a solution tends to its value at `(t, a)` from below:
+-- `u (t - h) (a - h) → u t a` as `h → 0+`, for `0 < t ≤ T` and `0 < a`.
+theorem tendsto_along_characteristic (hu : IsSolution T f u₀ b u) {t a : ℝ} (ht : 0 < t)
+    (hT : t ≤ T) (ha : 0 < a) :
+    Tendsto (fun h => u (t - h) (a - h)) (𝓝[>] 0) (𝓝 (u t a)) := by
+  have hm : 0 < min t a := lt_min ht ha
+  have hint := hu.integrable t a ht.le hT ha.le
+  have hle : t - min t a ≤ t := sub_le_self t hm.le
+  -- the characteristic integral over `[t - h, t]` tends to `0`
+  have hcont := intervalIntegral.continuousOn_primitive_interval_left
+    (μ := volume) (f := fun s => f s (a - t + s))
+    (by rw [uIcc_of_le hle]; exact (intervalIntegrable_iff_integrableOn_Icc_of_le hle).1 hint)
+  have hmem : t ∈ uIcc (t - min t a) t := right_mem_uIcc
+  have hlim : Tendsto (fun x => ∫ s in x..t, f s (a - t + s)) (𝓝[uIcc (t - min t a) t] t)
+      (𝓝 0) := by
+    have := (hcont t hmem).tendsto
+    rwa [intervalIntegral.integral_same] at this
+  have hsub : Tendsto (fun h : ℝ => t - h) (𝓝[>] 0) (𝓝[uIcc (t - min t a) t] t) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+    · have : Tendsto (fun h : ℝ => t - h) (𝓝 0) (𝓝 (t - 0)) := tendsto_const_nhds.sub tendsto_id
+      simpa using this.mono_left nhdsWithin_le_nhds
+    · filter_upwards [Ioo_mem_nhdsGT hm] with h hh
+      rw [uIcc_of_le hle]
+      exact ⟨by linarith [hh.2], by linarith [hh.1]⟩
+  have hci : Tendsto (fun h => charIntegral f t a h) (𝓝[>] 0) (𝓝 0) := hlim.comp hsub
+  have heq : ∀ᶠ h in 𝓝[>] 0, u t a - charIntegral f t a h = u (t - h) (a - h) := by
+    filter_upwards [Ioo_mem_nhdsGT hm] with h hh
+    rw [hu.characteristic t a h ht.le hT ha.le hh.1.le hh.2.le]
+    ring
+  simpa using (tendsto_const_nhds.sub hci).congr' heq
 
 end IsSolution
 

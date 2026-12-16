@@ -26,7 +26,7 @@ namespace MathlibExt.Complexity.DenseHypergraphPerfectMatchingOWR1386Problem015W
 /-!
 Source: A. Ruciński, in Combinatorics, Probability and Computing, Oberwolfach Reports 3 (2006), no.
 48, p. 2929, Problem 5, DOI 10.4171/OWR/2006/48. UnsolvedMath record UM-30000608 (`OWR-1386-015`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The answer (polynomial time) is stated with the repository's bitstring complexity class `P`
 (`MetaMathlibExt.ComplexityTheory`). The input is `(n, E)`, a vertex count and an edge list; the

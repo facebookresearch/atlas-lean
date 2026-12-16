@@ -121,21 +121,8 @@ lemma bc89_genuineTrif_open_degree_ge_three {Vset : Finset (Site d)}
     (vx : (↑Vset : Type)) (b : Fin 3 → (↑Vset : Type))
     (hbne : b 0 ≠ b 1 ∧ b 0 ≠ b 2 ∧ b 1 ≠ b 2)
     (hnbr : ∀ i, F.Adj vx (b i)) :
-    3 ≤ F.degree vx := by
-  classical
-  have hsub : ({b 0, b 1, b 2} : Finset (↑Vset : Type)) ⊆ F.neighborFinset vx := by
-    intro w hw
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hw
-    rw [F.mem_neighborFinset]
-    rcases hw with h | h | h <;> (subst h; first | exact hnbr 0 | exact hnbr 1 | exact hnbr 2)
-  have hcard3 : ({b 0, b 1, b 2} : Finset (↑Vset : Type)).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simp only [Finset.mem_singleton]; exact hbne.2.2
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hbne.1, hbne.2.1⟩
-  rw [← F.card_neighborFinset_eq_degree]
-  calc 3 = ({b 0, b 1, b 2} : Finset (↑Vset : Type)).card := hcard3.symm
-    _ ≤ (F.neighborFinset vx).card := Finset.card_le_card hsub
+    3 ≤ F.degree vx :=
+  bc71_deg3_of_three_neighbours F (hnbr 0) (hnbr 1) (hnbr 2) hbne.1 hbne.2.1 hbne.2.2
 
 lemma bc89_upperLines_open_nbr {x v : Site 2}
     (hadj : (openSubgraph 2 bc60_upperLines).Adj x v) :

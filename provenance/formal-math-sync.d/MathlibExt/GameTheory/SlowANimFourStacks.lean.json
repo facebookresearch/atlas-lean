@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/SlowANimFourStacks.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7329e41de748284bc7f18f933ed92c24ec7ed6636017c4a103639b149d3e7623", "rationale": "Move the four-stack parity characterization from WantedExt/Combinatorics/SlowANimWanted.lean when proving it, preserving its name, statement and docstring. Also: Share the vector-based Slow Nim outcome characterization and kernel proof between the three- and four-stack results."}
-  ]
-}

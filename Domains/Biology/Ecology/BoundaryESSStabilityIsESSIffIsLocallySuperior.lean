@@ -133,14 +133,17 @@ private theorem continuous_seg (p q : ι → ℝ) :
 omit [Fintype ι] in
 /-- Points of the segment `p + t • (q - p)` with `t > 0` differ from `p` when `q ≠ p`. -/
 private theorem seg_ne {p q : ι → ℝ} (hqp : q ≠ p) {t : ℝ} (ht : 0 < t) :
-    p + t • (q - p) ≠ p := by
-  intro hcon
-  apply hqp
-  have h1 : t • (q - p) = 0 := by
-    have h2 := congrArg (· - p) hcon
-    simpa using h2
-  have h0 := eq_zero_of_smul_eq_zero ht.ne' h1
-  exact sub_eq_zero.1 h0
+    p + t • (q - p) ≠ p :=
+  add_ne_left.2 (smul_ne_zero ht.ne' (sub_ne_zero.2 hqp))
+
+/-- For a finite index type `ι`, a real payoff matrix `A : Matrix ι ι ℝ`, vectors
+`p y : ι → ℝ`, and any `t : ℝ`, the payoff of `p + t • y` against itself minus the payoff
+of `p` against `p + t • y` equals `t * (y ⬝ᵥ A *ᵥ p + t * (y ⬝ᵥ A *ᵥ y))`. -/
+private theorem advantage_ray (A : Matrix ι ι ℝ) (p y : ι → ℝ) (t : ℝ) :
+    (p + t • y) ⬝ᵥ A *ᵥ (p + t • y) - p ⬝ᵥ A *ᵥ (p + t • y)
+      = t * (y ⬝ᵥ A *ᵥ p + t * (y ⬝ᵥ A *ᵥ y)) := by
+  rw [expand_self, expand_right]
+  ring
 
 open scoped Classical in
 /-- **ESS ⇔ local superiority** (Hofbauer, Schuster and Sigmund 1979). For every payoff matrix
@@ -214,27 +217,17 @@ public theorem isESS_iff_isLocallySuperior (A : Matrix ι ι ℝ) (p : ι → �
       ((continuous_self A).tendsto w).comp hvtend
     have ha_le : w ⬝ᵥ A *ᵥ p ≤ 0 :=
       le_of_tendsto hatend (Filter.Eventually.of_forall fun n => (ha_neg n).le)
-    have hf : ∀ n, p ⬝ᵥ A *ᵥ y n - y n ⬝ᵥ A *ᵥ y n
-        = -(δ n * (v n ⬝ᵥ A *ᵥ p)) - (δ n) ^ 2 * (v n ⬝ᵥ A *ᵥ v n) := by
+    have hstep : ∀ n, 0 ≤ v n ⬝ᵥ A *ᵥ p + δ n * (v n ⬝ᵥ A *ᵥ v n) := by
       intro n
-      rw [hydecomp n, expand_right, expand_self]
-      ring
+      have h := sub_nonneg.2 (hyle n)
+      rw [hydecomp n, advantage_ray] at h
+      exact nonneg_of_mul_nonneg_right h (hδpos n)
     have ha_ge : 0 ≤ w ⬝ᵥ A *ᵥ p := by
-      have hlim : Tendsto (fun n => -(v n ⬝ᵥ A *ᵥ p) - δ n * (v n ⬝ᵥ A *ᵥ v n)) atTop
-          (𝓝 (-(w ⬝ᵥ A *ᵥ p) - 0 * (w ⬝ᵥ A *ᵥ w))) :=
-        hatend.neg.sub (hδtend.mul hbtend)
-      have hstep : ∀ n, -(v n ⬝ᵥ A *ᵥ p) - δ n * (v n ⬝ᵥ A *ᵥ v n) ≤ 0 := by
-        intro n
-        have h0' : p ⬝ᵥ A *ᵥ y n - y n ⬝ᵥ A *ᵥ y n ≤ 0 := sub_nonpos.2 (hyle n)
-        rw [hf n] at h0'
-        have hmul : δ n * (-(v n ⬝ᵥ A *ᵥ p) - δ n * (v n ⬝ᵥ A *ᵥ v n)) ≤ 0 := by
-          have hring : δ n * (-(v n ⬝ᵥ A *ᵥ p) - δ n * (v n ⬝ᵥ A *ᵥ v n))
-              = -(δ n * (v n ⬝ᵥ A *ᵥ p)) - (δ n) ^ 2 * (v n ⬝ᵥ A *ᵥ v n) := by ring
-          rw [hring]
-          exact h0'
-        exact nonpos_of_mul_pos hmul (hδpos n)
-      have hle := le_of_tendsto hlim (Filter.Eventually.of_forall hstep)
-      simpa only [zero_mul, sub_zero, neg_nonpos] using hle
+      have hlim : Tendsto (fun n => v n ⬝ᵥ A *ᵥ p + δ n * (v n ⬝ᵥ A *ᵥ v n)) atTop
+          (𝓝 (w ⬝ᵥ A *ᵥ p + 0 * (w ⬝ᵥ A *ᵥ w))) :=
+        hatend.add (hδtend.mul hbtend)
+      have hge := ge_of_tendsto hlim (Filter.Eventually.of_forall hstep)
+      simpa only [zero_mul, add_zero] using hge
     have ha0 : w ⬝ᵥ A *ᵥ p = 0 := le_antisymm ha_le ha_ge
     have hsum0 : ∑ i, w i = 0 := by
       have hsumcont : Continuous fun y : ι → ℝ => ∑ i, y i :=
@@ -322,12 +315,7 @@ public theorem isESS_iff_isLocallySuperior (A : Matrix ι ι ℝ) (p : ι → �
           linarith [hfrac]
       exact ⟨hnonneg, hsum⟩
     have hqmem0 : p + t₀ • w ∈ simplex ι := hqmem t₀ ht₀pos le_rfl
-    have hqne : p + t₀ • w ≠ p := by
-      intro hcon
-      have h1 : t₀ • w = 0 := by
-        have h2 := congrArg (· - p) hcon
-        simpa using h2
-      exact hwne (eq_zero_of_smul_eq_zero ht₀pos.ne' h1)
+    have hqne : p + t₀ • w ≠ p := add_ne_left.2 (smul_ne_zero ht₀pos.ne' hwne)
     have hqAp : (p + t₀ • w) ⬝ᵥ A *ᵥ p = p ⬝ᵥ A *ᵥ p := by
       rw [expand_left, ha0, mul_zero, add_zero]
     have hb_neg : w ⬝ᵥ A *ᵥ w < 0 := by
@@ -335,30 +323,16 @@ public theorem isESS_iff_isLocallySuperior (A : Matrix ι ι ℝ) (p : ι → �
       rcases hdisj with hlt | ⟨heq, hlt⟩
       · rw [hqAp] at hlt
         exact absurd hlt (lt_irrefl _)
-      · rw [expand_self, expand_right, ha0] at hlt
-        have hmul : t₀ ^ 2 * (w ⬝ᵥ A *ᵥ w) < 0 := by
-          have hring : t₀ ^ 2 * (w ⬝ᵥ A *ᵥ w)
-              = (p ⬝ᵥ A *ᵥ p + t₀ * (0 + p ⬝ᵥ A *ᵥ w) + t₀ ^ 2 * (w ⬝ᵥ A *ᵥ w))
-                - (p ⬝ᵥ A *ᵥ p + t₀ * (p ⬝ᵥ A *ᵥ w)) := by ring
-          rw [hring]
-          linarith [hlt]
-        exact neg_of_mul_pos hmul (pow_pos ht₀pos 2)
+      · have h := sub_neg.2 hlt
+        rw [advantage_ray, ha0, zero_add] at h
+        exact neg_of_mul_pos (neg_of_mul_pos h ht₀pos) ht₀pos
     have hev_pos : ∀ᶠ n in atTop, 0 < v n ⬝ᵥ A *ᵥ p := by
       have hb2 : w ⬝ᵥ A *ᵥ w < (w ⬝ᵥ A *ᵥ w) / 2 := by linarith [hb_neg]
       have hev := hbtend.eventually_lt_const hb2
       filter_upwards [hev] with n hn
-      have h0' : p ⬝ᵥ A *ᵥ y n - y n ⬝ᵥ A *ᵥ y n ≤ 0 := sub_nonpos.2 (hyle n)
-      rw [hf n] at h0'
-      have hbpos : 0 < -(v n ⬝ᵥ A *ᵥ v n) := by linarith [hn, hb_neg]
-      have hda : 0 < δ n * (v n ⬝ᵥ A *ᵥ p) := by
-        have h2 : (0 : ℝ) < (δ n) ^ 2 * (-(v n ⬝ᵥ A *ᵥ v n)) :=
-          mul_pos (pow_pos (hδpos n) 2) hbpos
-        have hring : (δ n) ^ 2 * (-(v n ⬝ᵥ A *ᵥ v n))
-            = δ n * (v n ⬝ᵥ A *ᵥ p)
-              + (-(δ n * (v n ⬝ᵥ A *ᵥ p)) - (δ n) ^ 2 * (v n ⬝ᵥ A *ᵥ v n)) := by ring
-        rw [hring] at h2
-        linarith [h0']
-      exact pos_of_mul_pos_right hda (hδpos n).le
+      have hbneg : v n ⬝ᵥ A *ᵥ v n < 0 := by linarith [hn, hb_neg]
+      have hdb : δ n * (v n ⬝ᵥ A *ᵥ v n) < 0 := mul_neg_of_pos_of_neg (hδpos n) hbneg
+      linarith [hstep n]
     have hcontra := ((Filter.Eventually.of_forall ha_neg).and hev_pos).exists
     obtain ⟨n, hn1, hn2⟩ := hcontra
     exact absurd hn1 (not_lt_of_gt hn2)
@@ -384,14 +358,8 @@ public theorem isESS_iff_isLocallySuperior (A : Matrix ι ι ℝ) (p : ι → �
       have h0' : 0 < t := h0
       have hmem := add_smul_sub_mem_simplex hp hq h0'.le h1.le
       have hne : p + t • (q - p) ≠ p := seg_ne hqp h0'
-      have hine := ht hmem hne
-      rw [expand_self, expand_right] at hine
-      have hmul : t * ((q - p) ⬝ᵥ A *ᵥ p + t * ((q - p) ⬝ᵥ A *ᵥ (q - p))) < 0 := by
-        have hring : t * ((q - p) ⬝ᵥ A *ᵥ p + t * ((q - p) ⬝ᵥ A *ᵥ (q - p)))
-            = t * ((q - p) ⬝ᵥ A *ᵥ p + p ⬝ᵥ A *ᵥ (q - p)) + t ^ 2 * ((q - p) ⬝ᵥ A *ᵥ (q - p))
-              - t * (p ⬝ᵥ A *ᵥ (q - p)) := by ring
-        rw [hring]
-        linarith [hine]
+      have hmul := sub_neg.2 (ht hmem hne)
+      rw [advantage_ray] at hmul
       exact neg_of_mul_pos hmul h0'
     have hcts2 : Continuous fun t : ℝ =>
         (q - p) ⬝ᵥ A *ᵥ p + t * ((q - p) ⬝ᵥ A *ᵥ (q - p)) := by

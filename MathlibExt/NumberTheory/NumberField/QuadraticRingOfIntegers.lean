@@ -31,6 +31,11 @@ Let `K` be a number field with `[K : ℚ] = 2` and ring of integers `𝒪_K = in
 * `NumberField.discr_eq_of_sq_eq_fundamental`: if `θ² = D` for a fundamental discriminant
   `D ≠ 1`, then `disc K = D`.
 
+## References
+
+* K. Conrad, [*The Different Ideal*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/different.pdf),
+  Example 4.24, pp. 17–18 (the trace image).
+
 The source is F. Keune, *Number Fields*, Radboud University Press, 2023: Theorem 1.9
 ("Integers of a quadratic number field", p. 7) and Example 1.44 (p. 21).
 -/
@@ -411,27 +416,23 @@ m ≡ 2, 3 (mod 4) we have disc(Q(√m)) = 4m, whereas disc(Q(√m)) = m for m �
 theorem discr_eq_of_sq_eq (hK : finrank ℚ K = 2) {θ : K} {m : ℤ}
     (hθ : θ ^ 2 = m) (hm : Squarefree m) (hm1 : m ≠ 1) :
     discr K = if m % 4 = 1 then m else 4 * m := by
+  have coe_discr_eq_of_integral_basis_pair (c d : ℚ) (hd : d ≠ 0)
+      (hmem : ∀ x : K, x ∈ integralClosure ℤ K ↔ ∃ a b : ℤ, x = a + b * ((c : K) + d * θ)) :
+      (discr K : ℚ) = 4 * d ^ 2 * m := by
+    rw [coe_discr_eq_discr_pair hK _ (add_mul_notMem_range hθ hm hm1 c d hd) hmem]
+    exact discr_pair hK hθ hm hm1 c d
   have hmem := mem_integralClosure_iff_of_sq_eq hK hθ hm hm1
+  apply Int.cast_injective (α := ℚ)
   by_cases hm4 : m % 4 = 1
   · simp only [ite_eq_left_of_eq_true _ _ (eq_true hm4)] at hmem ⊢
     have hω : (1 + θ) / 2 = ((1 / 2 : ℚ) : K) + ((1 / 2 : ℚ) : K) * θ := by
       push_cast
       ring
-    have hnot := add_mul_notMem_range hθ hm hm1 (1 / 2) (1 / 2) (by norm_num)
-    rw [← hω] at hnot
-    have h := coe_discr_eq_discr_pair hK _ hnot hmem
-    have h2 := discr_pair hK hθ hm hm1 (1 / 2) (1 / 2)
-    rw [← hω] at h2
-    rw [h2] at h
-    have h3 : ((discr K : ℤ) : ℚ) = ((m : ℤ) : ℚ) := by rw [h]; ring
-    exact_mod_cast h3
+    rw [coe_discr_eq_of_integral_basis_pair (1 / 2) (1 / 2) (by norm_num) (by rwa [← hω])]
+    ring
   · simp only [ite_eq_right_of_eq_false _ _ (eq_false hm4)] at hmem ⊢
-    have h := coe_discr_eq_discr_pair hK _ (notMem_range_of_sq_eq hθ hm hm1) hmem
-    have h2 := discr_pair hK hθ hm hm1 0 1
-    simp only [Rat.cast_zero, Rat.cast_one, zero_add, one_mul] at h2
-    rw [h2] at h
-    have h3 : ((discr K : ℤ) : ℚ) = ((4 * m : ℤ) : ℚ) := by rw [h]; push_cast; ring
-    exact_mod_cast h3
+    rw [coe_discr_eq_of_integral_basis_pair 0 1 one_ne_zero (by simpa using hmem)]
+    push_cast; ring
 
 /-- **The discriminant of a quadratic field is fundamental.** If $K$ is a number field with
 $[K : \mathbb{Q}] = 2$, then $\operatorname{disc} K$ is a fundamental discriminant
@@ -547,5 +548,39 @@ theorem discr_eq_of_sq_eq_fundamental (hK : finrank ℚ K = 2) {θ : K} {D : ℤ
     have hm1 : m ≠ 1 := by omega
     have hm4 : ¬ m % 4 = 1 := by omega
     rw [discr_eq_of_sq_eq hK hθ' hm hm1, ite_eq_right_of_eq_false _ _ (eq_false hm4)]
+
+/-- **Trace image of the quadratic integers.** Let $K=\mathbb Q(\sqrt m)$ with $m\ne1$
+squarefree. The set of traces to $\mathbb Q$ of elements of $\mathcal O_K$ is $\mathbb Z$ if
+$m\equiv1\pmod4$, and $2\mathbb Z$ otherwise.
+
+Source: K. Conrad, [*The Different Ideal*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/different.pdf),
+Example 4.24, pp. 17–18. -/
+theorem trace_image_integralClosure_of_sq_eq (hK : finrank ℚ K = 2) {θ : K} {m : ℤ}
+    (hθ : θ ^ 2 = m) (hm : Squarefree m) (hm1 : m ≠ 1) :
+    (Algebra.trace ℚ K) '' (integralClosure ℤ K : Set K) =
+      Set.range (fun z : ℤ => if m % 4 = 1 then (z : ℚ) else 2 * z) := by
+  let w : K := if m % 4 = 1 then (1 + θ) / 2 else θ
+  have hw (a b : ℤ) : (a : K) + b * w ∈ integralClosure ℤ K :=
+    (mem_integralClosure_iff_of_sq_eq hK hθ hm hm1 _).mpr ⟨a, b, rfl⟩
+  have htr (a b : ℤ) : Algebra.trace ℚ K ((a : K) + b * w) =
+      if m % 4 = 1 then (2 * a + b : ℚ) else 2 * a := by
+    by_cases h : m % 4 = 1
+    · simp only [w, h, ite_true]
+      have he : (a : K) + b * ((1 + θ) / 2) =
+          ((a + (b : ℚ) / 2 : ℚ) : K) + ((b / 2 : ℚ) : K) * θ := by push_cast; ring
+      rw [he, trace_add_mul hK hθ hm hm1]; ring
+    · simpa [w, h] using trace_add_mul hK hθ hm hm1 (a : ℚ) (b : ℚ)
+  ext t
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    obtain ⟨a, b, rfl⟩ := (mem_integralClosure_iff_of_sq_eq hK hθ hm hm1 _).mp hx
+    rw [htr]
+    by_cases h : m % 4 = 1
+    · exact ⟨2 * a + b, by simp [h]⟩
+    · exact ⟨a, by simp [h]⟩
+  · rintro ⟨z, rfl⟩
+    by_cases h : m % 4 = 1
+    · exact ⟨_, hw 0 z, by rw [htr]; simp [h]⟩
+    · exact ⟨_, hw z 0, by rw [htr]; simp [h]⟩
 
 end NumberField

@@ -28,7 +28,7 @@ namespace MathlibExt.Probability.StudentTNormalTotalVariationAIMProbabilityProbl
 /-!
 Source: AimPL: Stein's method and applications in high-dimensional statistics, Section 1, Problem
 1.25, https://aimpl.org/steinhd/1/. UnsolvedMath record UM-20002583 (`AIM-PROBABILITY-0025`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `t_r` has Student's density `f_r(x) = Γ((r + 1)/2) / (√(r π) Γ(r/2)) · (1 + x²/r)^{-(r+1)/2}` for
 real `r > 0` (Pinelis's (1.1)), `Z` has density `ProbabilityTheory.gaussianPDFReal 0 1`, and

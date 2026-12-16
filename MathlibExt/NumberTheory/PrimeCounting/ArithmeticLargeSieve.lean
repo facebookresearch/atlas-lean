@@ -213,6 +213,73 @@ private theorem btFareyDen_mem {z : ℕ} (p : btFareyIndex z) :
   · exact p.2.1
   · exact Nat.lt_succ_iff.mp p.1.2.isLt
 
+private theorem btArithmeticLargeSieveOn (N z : ℕ) (hz : 0 < z)
+    (D : Finset ℕ) (S : Finset ℕ)
+    (hS : S ⊆ Finset.range N)
+    (hlocal : ∀ r ∈ D,
+      (((ArithmeticFunction.moebius r : ℤ) : ℝ) ^ 2 / Nat.totient r) * S.card ^ 2 ≤
+        ∑ p : btFareyIndex z,
+          if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) :
+    (∑ r ∈ D, ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ *
+      (((ArithmeticFunction.moebius r : ℤ) : ℝ) ^ 2 / Nat.totient r)) *
+        S.card ^ 2 ≤ S.card := by
+  let w : ℕ → ℝ := fun r ↦ ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹
+  have hsummed :
+      (∑ r ∈ D, w r *
+        (((ArithmeticFunction.moebius r : ℤ) : ℝ) ^ 2 / Nat.totient r)) *
+          S.card ^ 2 ≤
+        ∑ r ∈ D, w r * ∑ p : btFareyIndex z,
+          if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0 := by
+    rw [Finset.sum_mul]
+    apply Finset.sum_le_sum
+    intro r hr
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left (hlocal r hr) (btSieveWeight_nonneg N z r)
+  have hcollapse :
+      (∑ r ∈ D, w r * ∑ p : btFareyIndex z,
+        if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) =
+      ∑ p : btFareyIndex z,
+        if p.1.2.1 ∈ D then w p.1.2.1 * ‖btFareyFourier S p‖ ^ 2 else 0 := by
+    calc
+      (∑ r ∈ D, w r * ∑ p : btFareyIndex z,
+          if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) =
+          ∑ r ∈ D, ∑ p : btFareyIndex z,
+            w r * (if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) := by
+        apply Finset.sum_congr rfl
+        intro r _
+        rw [Finset.mul_sum]
+      _ = ∑ p : btFareyIndex z, ∑ r ∈ D,
+          w r * (if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) :=
+        Finset.sum_comm
+      _ = _ := by
+        apply Finset.sum_congr rfl
+        intro p _
+        by_cases hp : p.1.2.1 ∈ D
+        · rw [ite_eq_left hp]
+          simp only [mul_ite, mul_zero, Finset.sum_ite_eq, hp, ite_true]
+        · rw [ite_eq_right hp]
+          apply Finset.sum_eq_zero
+          intro r hr
+          have hne : p.1.2.1 ≠ r := by
+            intro heq
+            exact hp (heq ▸ hr)
+          simp [hne]
+  rw [hcollapse] at hsummed
+  have hsub :
+      (∑ p : btFareyIndex z,
+        if p.1.2.1 ∈ D then w p.1.2.1 * ‖btFareyFourier S p‖ ^ 2 else 0) ≤
+      ∑ p : btFareyIndex z, w p.1.2.1 * ‖btFareyFourier S p‖ ^ 2 := by
+    apply Finset.sum_le_sum
+    intro p _
+    split_ifs
+    · exact le_rfl
+    · positivity
+  have hlarge := btFareyLargeSieve N z hz
+    (fun n ↦ if n ∈ S then (1 : ℂ) else 0)
+  simp_rw [btIndicatorFourier S hS] at hlarge
+  rw [btIndicatorNormSum S hS] at hlarge
+  exact hsummed.trans (hsub.trans hlarge)
+
 private theorem btArithmeticLargeSieve (N z : ℕ) (hz : 0 < z) (S : Finset ℕ)
     (hS : S ⊆ Finset.range N)
     (hlocal : ∀ r ∈ Finset.Icc 1 z,
@@ -220,102 +287,11 @@ private theorem btArithmeticLargeSieve (N z : ℕ) (hz : 0 < z) (S : Finset ℕ)
         ∑ p : btFareyIndex z,
           if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) :
     btSieveDensity N z * S.card ^ 2 ≤ S.card := by
-  let w : ℕ → ℝ := fun r ↦ ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹
-  have hsummed : btSieveDensity N z * S.card ^ 2 ≤
-      ∑ r ∈ Finset.Icc 1 z, w r *
-        ∑ p : btFareyIndex z,
-          if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0 := by
-    rw [btSieveDensity, Finset.sum_mul]
-    apply Finset.sum_le_sum
-    intro r hr
-    rw [mul_assoc]
-    exact mul_le_mul_of_nonneg_left (hlocal r hr) (btSieveWeight_nonneg N z r)
-  have hcollapse :
-      (∑ r ∈ Finset.Icc 1 z, w r *
-        ∑ p : btFareyIndex z,
-          if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) =
-        ∑ p : btFareyIndex z, w p.1.2.1 * ‖btFareyFourier S p‖ ^ 2 := by
-    calc
-      (∑ r ∈ Finset.Icc 1 z, w r *
-          ∑ p : btFareyIndex z,
-            if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) =
-          ∑ r ∈ Finset.Icc 1 z, ∑ p : btFareyIndex z,
-            w r * (if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) := by
-        apply Finset.sum_congr rfl
-        intro r _
-        rw [Finset.mul_sum]
-      _ = ∑ p : btFareyIndex z, ∑ r ∈ Finset.Icc 1 z,
-          w r * (if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) :=
-        Finset.sum_comm
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro p _
-        simp only [mul_ite, mul_zero]
-        rw [Finset.sum_ite_eq]
-        simp only [btFareyDen_mem p, ite_true]
-  rw [hcollapse] at hsummed
-  have hlarge := btFareyLargeSieve N z hz
-    (fun n ↦ if n ∈ S then (1 : ℂ) else 0)
-  simp_rw [btIndicatorFourier S hS] at hlarge
-  rw [btIndicatorNormSum S hS] at hlarge
-  exact hsummed.trans hlarge
-
-private theorem btCompleteRootSum (k : ℕ) (hk : 0 < k) :
-    ∑ b ∈ Finset.range k,
-        Complex.exp ((((2 * Real.pi * ((b : ℝ) / k) : ℝ) : ℂ) * Complex.I)) =
-      if k = 1 then 1 else 0 := by
-  cases k with
-  | zero => omega
-  | succ k =>
-      by_cases hk0 : k = 0
-      · subst k
-        norm_num
-      · have hk1 : k.succ ≠ 1 := by omega
-        rw [ite_eq_right hk1, ← Fin.sum_univ_eq_sum_range]
-        let _ : NeZero k.succ := ⟨by omega⟩
-        let _ : Fact (1 < k.succ) := ⟨by omega⟩
-        have hchar (j : ZMod k.succ) :
-            ZMod.stdAddChar j =
-              Complex.exp ((((2 * Real.pi *
-                ((j.val : ℝ) / k.succ) : ℝ) : ℂ) * Complex.I)) := by
-          rw [ZMod.stdAddChar_apply, ZMod.toCircle_apply]
-          push_cast
-          congr 1
-          ring
-        have hzero : (∑ j : ZMod k.succ, ZMod.stdAddChar j) = 0 := by
-          have hone : (1 : ZMod k.succ) ≠ 0 := one_ne_zero
-          have hshift :
-              (∑ j : ZMod k.succ, ZMod.stdAddChar (1 * j)) = 0 :=
-            AddChar.sum_eq_zero_of_ne_one (ZMod.isPrimitive_stdAddChar k.succ hone)
-          simpa only [one_mul] using hshift
-        calc
-          (∑ b : Fin k.succ,
-              Complex.exp ((((2 * Real.pi *
-                ((b : ℝ) / (k.succ : ℝ)) : ℝ) : ℂ) * Complex.I))) =
-              ∑ b : Fin k.succ, ZMod.stdAddChar (ZMod.finEquiv k.succ b) := by
-                apply Finset.sum_congr rfl
-                intro b _
-                rw [hchar]
-                rfl
-          _ = ∑ j : ZMod k.succ, ZMod.stdAddChar j := by
-            exact Fintype.sum_equiv (ZMod.finEquiv k.succ).toEquiv _ _
-              (fun _ ↦ rfl)
-          _ = 0 := hzero
+  rw [btSieveDensity]
+  exact btArithmeticLargeSieveOn N z hz (Finset.Icc 1 z) S hS hlocal
 
 private noncomputable def btRoot (k b : ℕ) : ℂ :=
   Complex.exp ((((2 * Real.pi * ((b : ℝ) / k) : ℝ) : ℂ) * Complex.I))
-
-private theorem btRoot_add (k b c : ℕ) :
-    btRoot k (b + c) = btRoot k b * btRoot k c := by
-  unfold btRoot
-  rw [← Complex.exp_add]
-  congr 1
-  push_cast
-  ring
-
-private theorem btRoot_norm (k b : ℕ) : ‖btRoot k b‖ = 1 := by
-  unfold btRoot
-  convert Complex.norm_exp_ofReal_mul_I (2 * Real.pi * ((b : ℝ) / k)) using 1
 
 private theorem btCompleteRootSum_mul (k n : ℕ) (hk : 0 < k)
     (hn : Nat.Coprime n k) :
@@ -358,6 +334,25 @@ private theorem btCompleteRootSum_mul (k n : ℕ) (hk : 0 < k)
               (fun _ ↦ rfl)
           _ = 0 := hzero
 
+private theorem btCompleteRootSum (k : ℕ) (hk : 0 < k) :
+    ∑ b ∈ Finset.range k,
+        Complex.exp ((((2 * Real.pi * ((b : ℝ) / k) : ℝ) : ℂ) * Complex.I)) =
+      if k = 1 then 1 else 0 := by
+  simpa only [btRoot, mul_one] using
+    btCompleteRootSum_mul k 1 hk (Nat.coprime_one_left k)
+
+private theorem btRoot_add (k b c : ℕ) :
+    btRoot k (b + c) = btRoot k b * btRoot k c := by
+  unfold btRoot
+  rw [← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+private theorem btRoot_norm (k b : ℕ) : ‖btRoot k b‖ = 1 := by
+  unfold btRoot
+  convert Complex.norm_exp_ofReal_mul_I (2 * Real.pi * ((b : ℝ) / k)) using 1
+
 private theorem btRoot_mul_div (r d a : ℕ) (hr : 0 < r) (hd : 0 < d)
     (hdr : d ∣ r) (hda : d ∣ a) :
     btRoot r a = btRoot (r / d) (a / d) := by
@@ -375,30 +370,6 @@ private theorem btRoot_mul_div (r d a : ℕ) (hr : 0 < r) (hd : 0 < d)
   unfold btRoot
   congr 3
   rw [hfrac]
-
-private theorem btRootMultiplesSum (r d : ℕ) (hr : 0 < r) (hd : 0 < d)
-    (hdr : d ∣ r) :
-    ∑ a ∈ Finset.range r, (if d ∣ a then btRoot r a else 0) =
-      ∑ b ∈ Finset.range (r / d), btRoot (r / d) b := by
-  rw [← Finset.sum_filter]
-  refine Finset.sum_bij (fun a _ ↦ a / d) ?_ ?_ ?_ ?_
-  · intro a ha
-    simp only [Finset.mem_filter, Finset.mem_range] at ha
-    exact Finset.mem_range.mpr ((Nat.div_lt_div_right hd.ne' hdr).mpr ha.1)
-  · intro a ha b hb hab
-    simp only [Finset.mem_filter] at ha hb
-    rw [← Nat.mul_div_cancel' ha.2, ← Nat.mul_div_cancel' hb.2, hab]
-  · intro b hb
-    simp only [Finset.mem_range] at hb
-    refine ⟨d * b, ?_, Nat.mul_div_cancel_left b hd⟩
-    simp only [Finset.mem_filter, Finset.mem_range, Nat.dvd_mul_right]
-    constructor
-    · rw [← Nat.mul_div_cancel' hdr]
-      exact (Nat.mul_lt_mul_left hd).mpr hb
-    · simp
-  · intro a ha
-    simp only [Finset.mem_filter] at ha
-    exact btRoot_mul_div r d a hr hd hdr ha.2
 
 private theorem btRootMultiplesSum_mul (r d n : ℕ) (hr : 0 < r) (hd : 0 < d)
     (hdr : d ∣ r) :
@@ -426,6 +397,12 @@ private theorem btRootMultiplesSum_mul (r d n : ℕ) (hr : 0 < r) (hd : 0 < d)
     rw [btRoot_mul_div r d (a * n) hr hd hdr hdan]
     congr 2
     rw [mul_comm a n, Nat.mul_div_assoc n ha.2, mul_comm]
+
+private theorem btRootMultiplesSum (r d : ℕ) (hr : 0 < r) (hd : 0 < d)
+    (hdr : d ∣ r) :
+    ∑ a ∈ Finset.range r, (if d ∣ a then btRoot r a else 0) =
+      ∑ b ∈ Finset.range (r / d), btRoot (r / d) b := by
+  simpa only [mul_one] using btRootMultiplesSum_mul r d 1 hr hd hdr
 
 private theorem btSumMoebiusDivisorsLocal (n : ℕ) :
     (∑ d ∈ n.divisors, ArithmeticFunction.moebius d) =
@@ -681,73 +658,6 @@ private noncomputable def btRestrictedSieveDensity (N z q : ℕ) : ℝ :=
     ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ *
       (((ArithmeticFunction.moebius r : ℤ) : ℝ) ^ 2 / Nat.totient r)
 
-private theorem btArithmeticLargeSieveOn (N z : ℕ) (hz : 0 < z)
-    (D : Finset ℕ) (S : Finset ℕ)
-    (hS : S ⊆ Finset.range N)
-    (hlocal : ∀ r ∈ D,
-      (((ArithmeticFunction.moebius r : ℤ) : ℝ) ^ 2 / Nat.totient r) * S.card ^ 2 ≤
-        ∑ p : btFareyIndex z,
-          if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) :
-    (∑ r ∈ D, ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ *
-      (((ArithmeticFunction.moebius r : ℤ) : ℝ) ^ 2 / Nat.totient r)) *
-        S.card ^ 2 ≤ S.card := by
-  let w : ℕ → ℝ := fun r ↦ ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹
-  have hsummed :
-      (∑ r ∈ D, w r *
-        (((ArithmeticFunction.moebius r : ℤ) : ℝ) ^ 2 / Nat.totient r)) *
-          S.card ^ 2 ≤
-        ∑ r ∈ D, w r * ∑ p : btFareyIndex z,
-          if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0 := by
-    rw [Finset.sum_mul]
-    apply Finset.sum_le_sum
-    intro r hr
-    rw [mul_assoc]
-    exact mul_le_mul_of_nonneg_left (hlocal r hr) (btSieveWeight_nonneg N z r)
-  have hcollapse :
-      (∑ r ∈ D, w r * ∑ p : btFareyIndex z,
-        if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) =
-      ∑ p : btFareyIndex z,
-        if p.1.2.1 ∈ D then w p.1.2.1 * ‖btFareyFourier S p‖ ^ 2 else 0 := by
-    calc
-      (∑ r ∈ D, w r * ∑ p : btFareyIndex z,
-          if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) =
-          ∑ r ∈ D, ∑ p : btFareyIndex z,
-            w r * (if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) := by
-        apply Finset.sum_congr rfl
-        intro r _
-        rw [Finset.mul_sum]
-      _ = ∑ p : btFareyIndex z, ∑ r ∈ D,
-          w r * (if p.1.2.1 = r then ‖btFareyFourier S p‖ ^ 2 else 0) :=
-        Finset.sum_comm
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro p _
-        by_cases hp : p.1.2.1 ∈ D
-        · rw [ite_eq_left hp]
-          simp only [mul_ite, mul_zero, Finset.sum_ite_eq, hp, ite_true]
-        · rw [ite_eq_right hp]
-          apply Finset.sum_eq_zero
-          intro r hr
-          have hne : p.1.2.1 ≠ r := by
-            intro heq
-            exact hp (heq ▸ hr)
-          simp [hne]
-  rw [hcollapse] at hsummed
-  have hsub :
-      (∑ p : btFareyIndex z,
-        if p.1.2.1 ∈ D then w p.1.2.1 * ‖btFareyFourier S p‖ ^ 2 else 0) ≤
-      ∑ p : btFareyIndex z, w p.1.2.1 * ‖btFareyFourier S p‖ ^ 2 := by
-    apply Finset.sum_le_sum
-    intro p _
-    split_ifs
-    · exact le_rfl
-    · positivity
-  have hlarge := btFareyLargeSieve N z hz
-    (fun n ↦ if n ∈ S then (1 : ℂ) else 0)
-  simp_rw [btIndicatorFourier S hS] at hlarge
-  rw [btIndicatorNormSum S hS] at hlarge
-  exact hsummed.trans (hsub.trans hlarge)
-
 private theorem btProgressionLargeSieve (N z q a : ℕ) (hz : 0 < z)
     (S : Finset ℕ) (hS : S ⊆ Finset.range N)
     (hprime : ∀ n ∈ S, (q * n + a).Prime)
@@ -770,81 +680,31 @@ private theorem btProgressionLargeSieve (N z q a : ℕ) (hz : 0 < z)
 private noncomputable def btSquarefreeDivisorSum (q : ℕ) : ℝ :=
   ∑ d ∈ q.divisors.filter Squarefree, (Nat.totient d : ℝ)⁻¹
 
+/-- For any finite set `D` of natural numbers, the weighted sum of `μ(r)^2 / φ(r)` over
+`r ∈ D` equals the weighted sum of `φ(r)⁻¹` over the squarefree `r ∈ D`, with the
+weight `(N + 3 r z / 2)⁻¹` in both sums. -/
+private theorem btSieveDensityTerms_eq_squarefree (N z : ℕ) (D : Finset ℕ) :
+    ∑ r ∈ D, ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ *
+        (((ArithmeticFunction.moebius r : ℤ) : ℝ) ^ 2 / Nat.totient r) =
+      ∑ r ∈ D.filter Squarefree,
+        ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ * (Nat.totient r : ℝ)⁻¹ := by
+  rw [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro r _
+  rw [← Int.cast_pow, ArithmeticFunction.moebius_sq]
+  split_ifs <;> simp [one_div]
+
 private theorem btSieveDensity_eq_squarefree (N z : ℕ) :
     btSieveDensity N z =
       ∑ r ∈ (Finset.Icc 1 z).filter Squarefree,
         ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ * (Nat.totient r : ℝ)⁻¹ := by
-  rw [btSieveDensity]
-  calc
-    (∑ r ∈ Finset.Icc 1 z,
-        ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ *
-          (((ArithmeticFunction.moebius r : ℤ) : ℝ) ^ 2 / Nat.totient r)) =
-        ∑ r ∈ Finset.Icc 1 z, if Squarefree r then
-          ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ * (Nat.totient r : ℝ)⁻¹ else 0 := by
-      apply Finset.sum_congr rfl
-      intro r _
-      by_cases hsq : Squarefree r
-      · rw [ite_eq_left hsq]
-        have hmu := ArithmeticFunction.moebius_sq_eq_one_of_squarefree hsq
-        have hmuReal : (((ArithmeticFunction.moebius r : ℤ) : ℝ) ^ 2) = 1 := by
-          have hcast := congrArg (fun n : ℤ ↦ (n : ℝ)) hmu
-          norm_num at hcast
-          rcases hcast with hcast | hcast
-          · rw [hcast]
-            norm_num
-          · rw [hcast]
-            norm_num
-        rw [hmuReal]
-        simp only [one_div]
-      · rw [ite_eq_right hsq,
-          ArithmeticFunction.moebius_eq_zero_of_not_squarefree hsq]
-        norm_num
-    _ = _ := by rw [Finset.sum_filter]
+  rw [btSieveDensity, btSieveDensityTerms_eq_squarefree]
 
 private theorem btRestrictedSieveDensity_eq_squarefree (N z q : ℕ) :
     btRestrictedSieveDensity N z q =
       ∑ r ∈ (Finset.Icc 1 z).filter (fun r ↦ Nat.Coprime r q ∧ Squarefree r),
         ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ * (Nat.totient r : ℝ)⁻¹ := by
-  rw [btRestrictedSieveDensity]
-  calc
-    (∑ r ∈ (Finset.Icc 1 z).filter (fun r ↦ Nat.Coprime r q),
-        ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ *
-          (((ArithmeticFunction.moebius r : ℤ) : ℝ) ^ 2 / Nat.totient r)) =
-        ∑ r ∈ (Finset.Icc 1 z).filter (fun r ↦ Nat.Coprime r q),
-          if Squarefree r then
-            ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ *
-              (Nat.totient r : ℝ)⁻¹ else 0 := by
-      apply Finset.sum_congr rfl
-      intro r _
-      by_cases hsq : Squarefree r
-      · rw [ite_eq_left hsq]
-        have hmu := ArithmeticFunction.moebius_sq_eq_one_of_squarefree hsq
-        have hmuReal : (((ArithmeticFunction.moebius r : ℤ) : ℝ) ^ 2) = 1 := by
-          have hcast := congrArg (fun n : ℤ ↦ (n : ℝ)) hmu
-          norm_num at hcast
-          rcases hcast with hcast | hcast
-          · rw [hcast]
-            norm_num
-          · rw [hcast]
-            norm_num
-        rw [hmuReal]
-        simp only [one_div]
-      · rw [ite_eq_right hsq,
-          ArithmeticFunction.moebius_eq_zero_of_not_squarefree hsq]
-        norm_num
-    _ = ∑ r ∈ ((Finset.Icc 1 z).filter (fun r ↦ Nat.Coprime r q)).filter Squarefree,
-          ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ * (Nat.totient r : ℝ)⁻¹ := by
-      exact (Finset.sum_filter (s :=
-        (Finset.Icc 1 z).filter (fun r ↦ Nat.Coprime r q))
-        (fun r : ℕ ↦ Squarefree r) (fun r : ℕ ↦
-        ((N : ℝ) + 3 * (r : ℝ) * z / 2)⁻¹ * (Nat.totient r : ℝ)⁻¹)).symm
-    _ = _ := by
-      apply Finset.sum_congr
-      · ext r
-        simp only [Finset.mem_filter, Finset.mem_Icc]
-        tauto
-      · intro r _
-        rfl
+  rw [btRestrictedSieveDensity, btSieveDensityTerms_eq_squarefree, Finset.filter_filter]
 
 private theorem btSieveDensity_le_divisor_mul_restricted (N z q : ℕ) (hq : 0 < q) :
     btSieveDensity N z ≤ btSquarefreeDivisorSum q * btRestrictedSieveDensity N z q := by

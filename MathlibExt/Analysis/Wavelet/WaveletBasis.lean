@@ -660,6 +660,16 @@ private lemma neg_one_zpow_mul_self (a b : ℤ) (h : Even (a + b)) :
   rw [← zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0)]
   exact h.neg_one_zpow
 
+/-- Termwise product of the mirror filter with itself: for a square-summable complex
+sequence `c` indexed by `ℤ` and `a b : ℤ`,
+`conj (mirrorLp c a) * mirrorLp c b = (-1) ^ a * (-1) ^ b * (c (1 - a) * conj (c (1 - b)))`. -/
+private lemma conj_mirrorLp_mul_mirrorLp (c : lp (fun _ : ℤ => ℂ) 2) (a b : ℤ) :
+    conj ((mirrorLp c : ∀ _ : ℤ, ℂ) a) * (mirrorLp c : ∀ _ : ℤ, ℂ) b =
+      (-1 : ℂ) ^ a * (-1 : ℂ) ^ b *
+        ((c : ∀ _ : ℤ, ℂ) (1 - a) * conj ((c : ∀ _ : ℤ, ℂ) (1 - b))) := by
+  simp only [mirrorLp_apply, map_mul, conj_neg_one_zpow, Complex.conj_conj]
+  ring
+
 private lemma inner_shift_mirror_mirror (c : lp (fun _ : ℤ => ℂ) 2) (n m : ℤ) :
     ⟪shiftLpEquiv (2 * n) (mirrorLp c), shiftLpEquiv (2 * m) (mirrorLp c)⟫_ℂ =
       conj ⟪shiftLpEquiv (2 * m) c, shiftLpEquiv (2 * n) c⟫_ℂ := by
@@ -672,20 +682,12 @@ private lemma inner_shift_mirror_mirror (c : lp (fun _ : ℤ => ℂ) 2) (n m : �
         = ∑' k, (c : ∀ _ : ℤ, ℂ) (1 - k + 2 * n) *
             conj ((c : ∀ _ : ℤ, ℂ) (1 - k + 2 * m)) := by
       refine tsum_congr fun k => ?_
-      simp only [shiftLpEquiv_apply, mirrorLp_apply, map_mul, conj_neg_one_zpow,
-        Complex.conj_conj]
-      have hsgn : (-1 : ℂ) ^ (k - 2 * n) * (-1 : ℂ) ^ (k - 2 * m) = 1 :=
-        neg_one_zpow_mul_self _ _ ⟨k - n - m, by ring⟩
+      simp only [shiftLpEquiv_apply]
+      rw [conj_mirrorLp_mul_mirrorLp,
+        neg_one_zpow_mul_self (k - 2 * n) (k - 2 * m) ⟨k - n - m, by ring⟩, one_mul]
       have hidx1 : 1 - (k - 2 * n) = 1 - k + 2 * n := by ring
       have hidx2 : 1 - (k - 2 * m) = 1 - k + 2 * m := by ring
       rw [hidx1, hidx2]
-      calc ((-1 : ℂ) ^ (k - 2 * n) * (c : ∀ _ : ℤ, ℂ) (1 - k + 2 * n)) *
-              ((-1 : ℂ) ^ (k - 2 * m) * conj ((c : ∀ _ : ℤ, ℂ) (1 - k + 2 * m)))
-          = ((-1 : ℂ) ^ (k - 2 * n) * (-1 : ℂ) ^ (k - 2 * m)) *
-              ((c : ∀ _ : ℤ, ℂ) (1 - k + 2 * n) *
-                conj ((c : ∀ _ : ℤ, ℂ) (1 - k + 2 * m))) := by ring
-        _ = (c : ∀ _ : ℤ, ℂ) (1 - k + 2 * n) *
-              conj ((c : ∀ _ : ℤ, ℂ) (1 - k + 2 * m)) := by rw [hsgn, one_mul]
     rw [hstep]
     rw [← (Equiv.subLeft (1 + 2 * n)).tsum_eq (fun j => (c : ∀ _ : ℤ, ℂ) j *
       conj ((c : ∀ _ : ℤ, ℂ) (j - 2 * (n - m))))]
@@ -883,25 +885,11 @@ private lemma mirror_autocorr_even (c : lp (fun _ : ℤ => ℂ) 2) (t l : ℤ) :
       = ∑' n, (c : ∀ _ : ℤ, ℂ) (1 - l + 2 * n) *
           conj ((c : ∀ _ : ℤ, ℂ) (1 - l - 2 * t + 2 * n)) := by
     refine tsum_congr fun n => ?_
-    simp only [mirrorLp_apply, map_mul, conj_neg_one_zpow, Complex.conj_conj]
-    have hsgn : (-1 : ℂ) ^ (l - 2 * n) * (-1 : ℂ) ^ (l + 2 * t - 2 * n) = 1 := by
-      have hprod : (-1 : ℂ) ^ (l - 2 * n) * (-1 : ℂ) ^ (l + 2 * t - 2 * n)
-          = (-1 : ℂ) ^ ((l - 2 * n) + (l + 2 * t - 2 * n)) :=
-        (zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0) _ _).symm
-      rw [hprod]
-      apply Even.neg_one_zpow
-      exact ⟨l + t - 2 * n, by ring⟩
+    rw [conj_mirrorLp_mul_mirrorLp,
+      neg_one_zpow_mul_self (l - 2 * n) (l + 2 * t - 2 * n) ⟨l + t - 2 * n, by ring⟩, one_mul]
     have hidx1 : 1 - (l - 2 * n) = 1 - l + 2 * n := by ring
     have hidx2 : 1 - (l + 2 * t - 2 * n) = 1 - l - 2 * t + 2 * n := by ring
     rw [hidx1, hidx2]
-    calc ((-1 : ℂ) ^ (l - 2 * n) * (c : ∀ _ : ℤ, ℂ) (1 - l + 2 * n)) *
-            ((-1 : ℂ) ^ (l + 2 * t - 2 * n) *
-              conj ((c : ∀ _ : ℤ, ℂ) (1 - l - 2 * t + 2 * n)))
-        = ((-1 : ℂ) ^ (l - 2 * n) * (-1 : ℂ) ^ (l + 2 * t - 2 * n)) *
-            ((c : ∀ _ : ℤ, ℂ) (1 - l + 2 * n) *
-              conj ((c : ∀ _ : ℤ, ℂ) (1 - l - 2 * t + 2 * n))) := by ring
-      _ = (c : ∀ _ : ℤ, ℂ) (1 - l + 2 * n) *
-            conj ((c : ∀ _ : ℤ, ℂ) (1 - l - 2 * t + 2 * n)) := by rw [hsgn, one_mul]
   have hconj : conj (parityAutocorr c (-(2 * t)) (l + 1)) =
       ∑' n, (c : ∀ _ : ℤ, ℂ) (l + 1 - 2 * n) *
         conj ((c : ∀ _ : ℤ, ℂ) (l + 1 - 2 * t - 2 * n)) := by
@@ -937,27 +925,14 @@ private lemma mirror_autocorr_odd (c : lp (fun _ : ℤ => ℂ) 2) {s l : ℤ} (h
           conj ((c : ∀ _ : ℤ, ℂ) (1 - l - s + 2 * n))) := by
     rw [← tsum_neg]
     refine tsum_congr fun n => ?_
-    simp only [mirrorLp_apply, map_mul, conj_neg_one_zpow, Complex.conj_conj]
-    have hsgn : (-1 : ℂ) ^ (l - 2 * n) * (-1 : ℂ) ^ (l + s - 2 * n) = -1 := by
-      have hprod : (-1 : ℂ) ^ (l - 2 * n) * (-1 : ℂ) ^ (l + s - 2 * n)
-          = (-1 : ℂ) ^ ((l - 2 * n) + (l + s - 2 * n)) :=
-        (zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0) _ _).symm
-      rw [hprod]
-      apply Odd.neg_one_zpow
+    have hsgn : Odd ((l - 2 * n) + (l + s - 2 * n)) := by
       obtain ⟨t, ht⟩ := hs
       exact ⟨l - 2 * n + t, by omega⟩
+    rw [conj_mirrorLp_mul_mirrorLp, ← zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0),
+      hsgn.neg_one_zpow, neg_one_mul]
     have hidx1 : 1 - (l - 2 * n) = 1 - l + 2 * n := by ring
     have hidx2 : 1 - (l + s - 2 * n) = 1 - l - s + 2 * n := by ring
     rw [hidx1, hidx2]
-    calc ((-1 : ℂ) ^ (l - 2 * n) * (c : ∀ _ : ℤ, ℂ) (1 - l + 2 * n)) *
-            ((-1 : ℂ) ^ (l + s - 2 * n) *
-              conj ((c : ∀ _ : ℤ, ℂ) (1 - l - s + 2 * n)))
-        = ((-1 : ℂ) ^ (l - 2 * n) * (-1 : ℂ) ^ (l + s - 2 * n)) *
-            ((c : ∀ _ : ℤ, ℂ) (1 - l + 2 * n) *
-              conj ((c : ∀ _ : ℤ, ℂ) (1 - l - s + 2 * n))) := by ring
-      _ = -( (c : ∀ _ : ℤ, ℂ) (1 - l + 2 * n) *
-            conj ((c : ∀ _ : ℤ, ℂ) (1 - l - s + 2 * n))) := by
-        rw [hsgn, neg_one_mul]
   have hR : (∑' n, (c : ∀ _ : ℤ, ℂ) (1 - l + 2 * n) *
         conj ((c : ∀ _ : ℤ, ℂ) (1 - l - s + 2 * n))) =
       conj (parityAutocorr c (-s) (1 - l)) := by
@@ -1391,20 +1366,22 @@ private lemma dilSymmIter_mem {V : ℤ → Submodule ℂ (Lp ℂ 2 (volume : Mea
   have h2 := dilIter_mem hV (-j) k f hf
   rwa [show k + -j = k - j by ring] at h2
 
+/-- A unitary `U` of `L²(ℝ)` maps `Kᗮ` into `Lᗮ` whenever `U.symm` maps `L` into `K`. -/
+private lemma orth_map_mem {K L : Submodule ℂ (Lp ℂ 2 (volume : Measure ℝ))}
+    (U : Lp ℂ 2 (volume : Measure ℝ) ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ))
+    (hLK : ∀ y ∈ L, U.symm y ∈ K) {w : Lp ℂ 2 (volume : Measure ℝ)} (hw : w ∈ Kᗮ) :
+    U w ∈ Lᗮ := by
+  have hL : L ≤ K.map U.toLinearEquiv.toLinearMap := fun y hy =>
+    ⟨U.symm y, hLK y hy, U.apply_symm_apply y⟩
+  have hUw : U w ∈ Kᗮ.map U.toLinearEquiv.toLinearMap := Submodule.mem_map.mpr ⟨w, hw, rfl⟩
+  rw [Submodule.map_orthogonal_equiv K U] at hUw
+  exact Submodule.orthogonal_le hL hUw
+
 private lemma dilIter_orth_mem {V : ℤ → Submodule ℂ (Lp ℂ 2 (volume : Measure ℝ))}
     (hV : IsMultiresolutionApproximation V) (j : ℤ)
     {w : Lp ℂ 2 (volume : Measure ℝ)} (hw : w ∈ (V 0)ᗮ) :
-    (dilEquiv ^ j) w ∈ (V j)ᗮ := by
-  rw [Submodule.mem_orthogonal]
-  intro y hy
-  have hU : ⟪y, (dilEquiv ^ j) w⟫_ℂ =
-      ⟪(dilEquiv ^ j).symm y, w⟫_ℂ := by
-    have h := LinearIsometryEquiv.inner_map_map (dilEquiv ^ j).symm y ((dilEquiv ^ j) w)
-    rw [LinearIsometryEquiv.symm_apply_apply] at h
-    exact h.symm
-  rw [hU]
-  exact (Submodule.mem_orthogonal (V 0) w).mp hw ((dilEquiv ^ j).symm y)
-    (by simpa using dilSymmIter_mem hV j j y hy)
+    (dilEquiv ^ j) w ∈ (V j)ᗮ :=
+  orth_map_mem (dilEquiv ^ j) (fun y hy => by simpa using dilSymmIter_mem hV j j y hy) hw
 
 private lemma dilIter_symm_apply (j : ℤ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     (dilEquiv ^ j).symm f = (dilEquiv ^ (-j)) f := by
@@ -1444,19 +1421,11 @@ private lemma trans_orth_mem {V : ℤ → Submodule ℂ (Lp ℂ 2 (volume : Meas
     (hV : IsMultiresolutionApproximation V) (k : ℤ)
     {w : Lp ℂ 2 (volume : Measure ℝ)} (hw : w ∈ (V 0)ᗮ) :
     transEquiv (k : ℝ) w ∈ (V 0)ᗮ := by
-  rw [Submodule.mem_orthogonal]
-  intro y hy
-  have hU : ⟪y, transEquiv (k : ℝ) w⟫_ℂ = ⟪(transEquiv (k : ℝ)).symm y, w⟫_ℂ := by
-    have h := LinearIsometryEquiv.inner_map_map (transEquiv (k : ℝ)).symm y
-      (transEquiv (k : ℝ) w)
-    rw [LinearIsometryEquiv.symm_apply_apply] at h
-    exact h.symm
-  rw [hU]
-  exact (Submodule.mem_orthogonal (V 0) w).mp hw ((transEquiv (k : ℝ)).symm y) (by
-    rw [transEquiv_symm_eq]
-    have hcast : (-(k : ℝ)) = ((-k : ℤ) : ℝ) := by push_cast; ring
-    rw [hcast, ← transEquiv_apply]
-    exact trans_mem_V0 hV (-k) hy)
+  refine orth_map_mem (transEquiv (k : ℝ)) (fun y hy => ?_) hw
+  rw [transEquiv_symm_eq]
+  have hcast : (-(k : ℝ)) = ((-k : ℤ) : ℝ) := by push_cast; ring
+  rw [hcast, ← transEquiv_apply]
+  exact trans_mem_V0 hV (-k) hy
 
 /-- The wavelet at scale zero: the mirror filter applied to the scaling function,
 transported back from `ℓ²(ℤ)` to `V 1`. -/
@@ -1691,16 +1660,8 @@ private noncomputable def dilSubO {V : ℤ → Submodule ℂ (Lp ℂ 2 (volume :
       rwa [show (1 : ℤ) + j = j + 1 by ring] at h2⟩)
     (fun _f hf => by
       refine ⟨?_, ?_⟩
-      · refine (Submodule.mem_orthogonal (V 0) _).mpr ?_
-        intro y hy
-        have hU : ⟪y, (dilEquiv ^ j).symm _f⟫_ℂ = ⟪(dilEquiv ^ j) y, _f⟫_ℂ := by
-          have h := LinearIsometryEquiv.inner_map_map (dilEquiv ^ j) y
-            ((dilEquiv ^ j).symm _f)
-          rw [LinearIsometryEquiv.apply_symm_apply] at h
-          exact h.symm
-        rw [hU]
-        exact (Submodule.mem_orthogonal (V j) _f).mp hf.1 ((dilEquiv ^ j) y)
-          (by simpa using dilIter_mem hV j 0 y hy)
+      · exact orth_map_mem (dilEquiv ^ j).symm
+          (fun y hy => by simpa using dilIter_mem hV j 0 y hy) hf.1
       · have hsymm : (dilEquiv ^ j).symm _f = (dilEquiv ^ (-j)) _f := dilIter_symm_apply j _f
         rw [hsymm]
         have h2 := dilIter_mem hV (-j) (j + 1) _f hf.2

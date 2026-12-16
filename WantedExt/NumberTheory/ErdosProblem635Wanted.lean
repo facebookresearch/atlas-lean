@@ -23,7 +23,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.ErdosProblem635Wanted
 
-/-! Source record `EP-635` (Erdős Problem 635). -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-635`), CC BY 4.0 (Erdős Problem 635). -/
 
 /-- Admissible tuple for Erdős Problem #635 [EP-635]: `t ≥ 1`,
 `A ⊆ {1, …, N}`, with `b - a ∤ b` whenever `a, b ∈ A` and `b - a ≥ t`

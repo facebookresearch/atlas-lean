@@ -165,6 +165,20 @@ theorem subst_subst (σ : Sub Γ Δ) (τ : Sub Δ Ξ) (t : Tm Γ A) :
       | zero => rfl
       | succ x => exact subst_lift_weaken τ (σ x)
 
+/-- **Single substitution cancels weakening.** Let $t$ be a term of type $A$ in the typing context
+$\Gamma$ and $a$ a term of type $B$ in context $\Gamma$. Weakening $t$ by a new newest variable of
+type $B$ and then applying the substitution that replaces the newest variable by $a$ and leaves
+every older variable unchanged gives back $t$. -/
+@[simp] theorem subst_single_weaken (a : Tm Γ B) (t : Tm Γ A) :
+    subst (Sub.single a) (weaken (B := B) t) = t := by
+  rw [weaken, subst_rename]
+  calc
+    subst (fun x ↦ Sub.single a (.succ x)) t = subst Sub.id t := by
+      apply subst_congr
+      intro C x
+      rfl
+    _ = t := subst_id t
+
 end Tm
 
 namespace Sub
@@ -269,35 +283,13 @@ theorem lift_single_apply (σ : Sub Γ Δ) (a : Tm Δ A) (x : Var (A :: Γ) B) :
     comp (lift σ) (single a) x = cons a σ x := by
   cases x with
   | zero => rfl
-  | succ x =>
-      change Tm.subst (single a) (Tm.rename (fun y ↦ Var.succ y) (σ x)) = σ x
-      rw [Tm.subst_rename]
-      calc
-        Tm.subst (fun y ↦ single a (.succ y)) (σ x) = Tm.subst id (σ x) := by
-          apply Tm.subst_congr
-          intro C y
-          rfl
-        _ = σ x := Tm.subst_id (σ x)
+  | succ x => exact Tm.subst_single_weaken a (σ x)
 
 end Sub
 
 namespace Tm
 
 /-! ## Naturality of single substitution -/
-
-/-- **Single substitution cancels weakening.** Let $t$ be a term of type $A$ in the typing context
-$\Gamma$ and $a$ a term of type $B$ in context $\Gamma$. Weakening $t$ by a new newest variable of
-type $B$ and then applying the substitution that replaces the newest variable by $a$ and leaves
-every older variable unchanged gives back $t$. -/
-@[simp] theorem subst_single_weaken (a : Tm Γ B) (t : Tm Γ A) :
-    subst (Sub.single a) (weaken (B := B) t) = t := by
-  rw [weaken, subst_rename]
-  calc
-    subst (fun x ↦ Sub.single a (.succ x)) t = subst Sub.id t := by
-      apply subst_congr
-      intro C x
-      rfl
-    _ = t := subst_id t
 
 /-- **Instantiating a weakened term.** For terms $b$ of type $B$ and $a$ of type $A$ in a context
 $\Gamma$, weakening $b$ to the context $\Gamma$ extended by a newest variable of type $A$ and then

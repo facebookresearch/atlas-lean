@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.SpectrumRecognitionPSL27Kourovka16Problem57Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.57 (V. D.
-Mazurov). UnsolvedMath record UM-00701249 (`KOU-16.57`), dataset ulamai/UnsolvedMath v1.8.0.
+Mazurov). UnsolvedMath record UM-00701249 (`KOU-16.57`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G` is an arbitrary group in `Type`, possibly infinite; its spectrum is the set of element orders,
 so an element of infinite order (`orderOf = 0`) is excluded by the hypothesis. `L₂(7) = PSL(2, 7)`

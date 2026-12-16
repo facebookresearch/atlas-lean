@@ -440,17 +440,12 @@ theorem ext_of_sectionalCurvature (h₁ : IsAlgebraicCurvatureTensor R₁)
       rw [hvw', sub_self]
     · rw [h₁.apply_eq_zero_of_not_linearIndependent hvw,
         h₂.apply_eq_zero_of_not_linearIndependent hvw, sub_self]
-  refine LinearMap.ext fun v ↦ LinearMap.ext fun w ↦ LinearMap.ext fun x ↦ LinearMap.ext fun u ↦
-    sub_eq_zero.mp ?_
-  refine eq_zero_of_polarization (fun v w x y ↦ R₁ v w x y - R₂ v w x y)
-    (fun _ _ _ _ _ ↦ by simp only [map_add, LinearMap.add_apply]; ring)
-    (fun _ _ _ _ _ ↦ by simp only [map_add, LinearMap.add_apply]; ring)
-    (fun _ _ _ _ _ ↦ by simp only [map_add, LinearMap.add_apply]; ring)
-    (fun _ _ _ _ _ ↦ by simp only [map_add]; ring)
-    (fun a b c d ↦ by rw [h₁.antisymm_left a b, h₂.antisymm_left a b]; ring)
-    (fun a b c d ↦ by rw [h₁.antisymm_right a b c, h₂.antisymm_right a b c]; ring)
-    (fun a b c d ↦ by rw [h₁.pair_symm a b, h₂.pair_symm a b])
-    (fun a b c d ↦ by linarith [h₁.bianchi a b c d, h₂.bianchi a b c d]) hdiag v w x u
+  -- `R₁ - R₂`, written `R₁ + (-1) • R₂`, is an algebraic curvature tensor, hence zero.
+  have hzero := (h₁.add (h₂.smul (-1))).eq_zero_of_forall_apply_eq_zero fun v w ↦ by
+    simpa [sub_eq_add_neg] using hdiag v w
+  refine LinearMap.ext fun v ↦ LinearMap.ext fun w ↦ LinearMap.ext fun x ↦ LinearMap.ext fun u ↦ ?_
+  have hvwxu : R₁ v w x u + (-1 : ℝ) * R₂ v w x u = 0 := congr($hzero v w x u)
+  linarith
 
 variable {ι : Type*} [Fintype ι]
 

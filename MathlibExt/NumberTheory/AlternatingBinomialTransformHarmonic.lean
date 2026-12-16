@@ -280,6 +280,25 @@ private lemma hHlemma (k : ℕ) :
   intro j _
   rw [Rat.cast_inv, Rat.cast_natCast]
 
+/-- Summation by parts against harmonic numbers: if for every `j` with `1 ≤ j ≤ n` the tail sum
+`∑_{k=j}^{n} a k` equals `T + b j` and `b j / j = c * a j`, then
+`∑_{k=1}^{n} a k H_k = T H_n + c ∑_{k=1}^{n} a k`. -/
+private lemma sum_mul_harmonic_of_tail {a b : ℕ → ℂ} {T c : ℂ} {n : ℕ}
+    (htail : ∀ j ∈ Finset.Icc 1 n, ∑ k ∈ Finset.Icc j n, a k = T + b j)
+    (hratio : ∀ j ∈ Finset.Icc 1 n, b j * ((j : ℕ) : ℂ)⁻¹ = c * a j) :
+    ∑ k ∈ Finset.Icc 1 n, a k * ((harmonic k : ℚ) : ℂ)
+      = T * ((harmonic n : ℚ) : ℂ) + c * ∑ k ∈ Finset.Icc 1 n, a k := by
+  calc ∑ k ∈ Finset.Icc 1 n, a k * ((harmonic k : ℚ) : ℂ)
+      = ∑ k ∈ Finset.Icc 1 n, ∑ j ∈ Finset.Icc 1 k, a k * ((j : ℕ) : ℂ)⁻¹ :=
+        Finset.sum_congr rfl (fun k _ => by rw [hHlemma k, Finset.mul_sum])
+    _ = ∑ j ∈ Finset.Icc 1 n, (∑ k ∈ Finset.Icc j n, a k) * ((j : ℕ) : ℂ)⁻¹ := by
+        rw [interchange]
+        exact Finset.sum_congr rfl (fun j _ => (Finset.sum_mul _ _ _).symm)
+    _ = ∑ j ∈ Finset.Icc 1 n, (T * ((j : ℕ) : ℂ)⁻¹ + c * a j) :=
+        Finset.sum_congr rfl (fun j hj => by rw [htail j hj, add_mul, hratio j hj])
+    _ = T * ((harmonic n : ℚ) : ℂ) + c * ∑ k ∈ Finset.Icc 1 n, a k := by
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hHlemma n]
+
 end Work3
 
 namespace Work4
@@ -379,35 +398,6 @@ private lemma main_ne (s : ℂ) (n : ℕ)
   have hN : (((n : ℂ) + s)) ≠ 0 := by
     rw [← hNsn]
     exact add_ne_zero_of_hs s n hs hn
-  have e1 : (∑ k ∈ Finset.Icc 1 n,
-        ((-1 : ℂ) ^ k *
-          (Complex.Gamma ((((n : ℂ) + s)) + 1) /
-            (Complex.Gamma ((((k : ℕ)) : ℂ) + 1) *
-              Complex.Gamma (((((n : ℂ) + s)) - ((((k : ℕ)) : ℂ))) + 1))) *
-          ((((harmonic k : ℚ))) : ℂ)))
-      = ∑ k ∈ Finset.Icc 1 n, ∑ j ∈ Finset.Icc 1 k,
-        (((-1 : ℂ) ^ k *
-          (Complex.Gamma ((((n : ℂ) + s)) + 1) /
-            (Complex.Gamma ((((k : ℕ)) : ℂ) + 1) *
-              Complex.Gamma (((((n : ℂ) + s)) - ((((k : ℕ)) : ℂ))) + 1)))) *
-          (((((j : ℕ))) : ℂ))⁻¹) :=
-    Finset.sum_congr rfl (fun k _ => by rw [hHlemma k, Finset.mul_sum])
-  rw [e1, interchange]
-  have e2 : (∑ j ∈ Finset.Icc 1 n, ∑ k ∈ Finset.Icc j n,
-        (((-1 : ℂ) ^ k *
-          (Complex.Gamma ((((n : ℂ) + s)) + 1) /
-            (Complex.Gamma ((((k : ℕ)) : ℂ) + 1) *
-              Complex.Gamma (((((n : ℂ) + s)) - ((((k : ℕ)) : ℂ))) + 1)))) *
-          (((((j : ℕ))) : ℂ))⁻¹))
-      = ∑ j ∈ Finset.Icc 1 n,
-        ((∑ k ∈ Finset.Icc j n,
-          ((-1 : ℂ) ^ k *
-            (Complex.Gamma ((((n : ℂ) + s)) + 1) /
-              (Complex.Gamma ((((k : ℕ)) : ℂ) + 1) *
-                Complex.Gamma (((((n : ℂ) + s)) - ((((k : ℕ)) : ℂ))) + 1))))) *
-          (((((j : ℕ))) : ℂ))⁻¹) :=
-    Finset.sum_congr rfl (fun j _ => (Finset.sum_mul _ _ _).symm)
-  rw [e2]
   have e3 : ∀ j ∈ Finset.Icc 1 n,
       (∑ k ∈ Finset.Icc j n,
         ((-1 : ℂ) ^ k *
@@ -429,25 +419,6 @@ private lemma main_ne (s : ℂ) (n : ℕ)
     have h := inner_sum s n hs hs0 hn u (by omega)
     rw [Nat.add_sub_cancel]
     exact h
-  have e5 : (∑ j ∈ Finset.Icc 1 n,
-        ((∑ k ∈ Finset.Icc j n,
-          ((-1 : ℂ) ^ k *
-            (Complex.Gamma ((((n : ℂ) + s)) + 1) /
-              (Complex.Gamma ((((k : ℕ)) : ℂ) + 1) *
-                Complex.Gamma (((((n : ℂ) + s)) - ((((k : ℕ)) : ℂ))) + 1))))) *
-          (((((j : ℕ))) : ℂ))⁻¹))
-      = ∑ j ∈ Finset.Icc 1 n,
-        (((-1 : ℂ) ^ n *
-          (Complex.Gamma (((n : ℂ) + s)) /
-            (Complex.Gamma ((((n : ℕ)) : ℂ) + 1) *
-              Complex.Gamma (((((n : ℂ) + s)) - ((((n : ℕ)) : ℂ)))))) +
-          (-1 : ℂ) ^ j *
-          (Complex.Gamma (((n : ℂ) + s)) /
-            (Complex.Gamma ((((j - 1 : ℕ)) : ℂ) + 1) *
-              Complex.Gamma (((((n : ℂ) + s)) - ((((j - 1 : ℕ)) : ℂ))))))) *
-          (((((j : ℕ))) : ℂ))⁻¹) :=
-    Finset.sum_congr rfl (fun j hj => by rw [e3 j hj])
-  rw [e5]
   have erat : ∀ j ∈ Finset.Icc 1 n,
       (((-1 : ℂ) ^ j *
         (Complex.Gamma (((n : ℂ) + s)) /
@@ -470,52 +441,7 @@ private lemma main_ne (s : ℂ) (n : ℕ)
     have h2 := hr
     simp only [div_eq_mul_inv] at h2
     linear_combination ((-1 : ℂ) ^ (u + 1)) * h2
-  have e6 : (∑ j ∈ Finset.Icc 1 n,
-        (((-1 : ℂ) ^ n *
-          (Complex.Gamma (((n : ℂ) + s)) /
-            (Complex.Gamma ((((n : ℕ)) : ℂ) + 1) *
-              Complex.Gamma (((((n : ℂ) + s)) - ((((n : ℕ)) : ℂ)))))) +
-          (-1 : ℂ) ^ j *
-          (Complex.Gamma (((n : ℂ) + s)) /
-            (Complex.Gamma ((((j - 1 : ℕ)) : ℂ) + 1) *
-              Complex.Gamma (((((n : ℂ) + s)) - ((((j - 1 : ℕ)) : ℂ))))))) *
-          (((((j : ℕ))) : ℂ))⁻¹))
-      = (-1 : ℂ) ^ n *
-        (Complex.Gamma (((n : ℂ) + s)) /
-          (Complex.Gamma ((((n : ℕ)) : ℂ) + 1) *
-            Complex.Gamma (((((n : ℂ) + s)) - ((((n : ℕ)) : ℂ)))))) *
-        (∑ j ∈ Finset.Icc 1 n, (((((j : ℕ))) : ℂ))⁻¹) +
-        ((((n : ℂ) + s)))⁻¹ *
-        (∑ j ∈ Finset.Icc 1 n,
-          ((-1 : ℂ) ^ j *
-            (Complex.Gamma ((((n : ℂ) + s)) + 1) /
-              (Complex.Gamma ((((j : ℕ)) : ℂ) + 1) *
-                Complex.Gamma (((((n : ℂ) + s)) - ((((j : ℕ)) : ℂ))) + 1))))) := by
-    have e6a : ∀ j ∈ Finset.Icc 1 n,
-        (((-1 : ℂ) ^ n *
-          (Complex.Gamma (((n : ℂ) + s)) /
-            (Complex.Gamma ((((n : ℕ)) : ℂ) + 1) *
-              Complex.Gamma (((((n : ℂ) + s)) - ((((n : ℕ)) : ℂ)))))) +
-          (-1 : ℂ) ^ j *
-          (Complex.Gamma (((n : ℂ) + s)) /
-            (Complex.Gamma ((((j - 1 : ℕ)) : ℂ) + 1) *
-              Complex.Gamma (((((n : ℂ) + s)) - ((((j - 1 : ℕ)) : ℂ))))))) *
-          (((((j : ℕ))) : ℂ))⁻¹)
-        = ((-1 : ℂ) ^ n *
-          (Complex.Gamma (((n : ℂ) + s)) /
-            (Complex.Gamma ((((n : ℕ)) : ℂ) + 1) *
-              Complex.Gamma (((((n : ℂ) + s)) - ((((n : ℕ)) : ℂ)))))) *
-          (((((j : ℕ))) : ℂ))⁻¹) +
-          (((((n : ℂ) + s)))⁻¹ *
-          ((-1 : ℂ) ^ j *
-            (Complex.Gamma ((((n : ℂ) + s)) + 1) /
-              (Complex.Gamma ((((j : ℕ)) : ℂ) + 1) *
-                Complex.Gamma (((((n : ℂ) + s)) - ((((j : ℕ)) : ℂ))) + 1))))) := by
-      intro j hj
-      rw [add_mul, erat j hj]
-    rw [Finset.sum_congr rfl (fun j hj => e6a j hj), Finset.sum_add_distrib,
-      (Finset.mul_sum _ _ _).symm, (Finset.mul_sum _ _ _).symm]
-  rw [e6, ← hHlemma n, second_sum s n hs hs0 hn]
+  rw [sum_mul_harmonic_of_tail e3 erat, second_sum s n hs hs0 hn]
   ring
 
 end Work5
@@ -628,11 +554,7 @@ private lemma inner_sum_zero (N u : ℕ) (hu : u + 1 ≤ N + 1) :
 /-- The outer alternating sum at `s = 0`. -/
 private lemma second_sum_zero (N : ℕ) :
     ∑ j ∈ Finset.Icc 1 (N + 1), ((-1 : ℂ) ^ j * (((N + 1).choose j : ℕ) : ℂ)) = -1 := by
-  have hIco : Finset.Icc 1 (N + 1) = Finset.Ico 1 (N + 1 + 1) :=
-    (Finset.Ico_add_one_right_eq_Icc _ _).symm
-  rw [hIco, Finset.sum_Ico_eq_sub _ (by omega : 1 ≤ N + 1 + 1)]
-  rw [full_zero (N + 1) (by omega), Finset.sum_range_one]
-  simp [Nat.choose_zero_right]
+  simpa using inner_sum_zero N 0 (by omega)
 
 end Work6
 
@@ -669,36 +591,16 @@ private lemma main_zero (n : ℕ) (hn : 0 < n) :
     have hkn : k ≤ N + 1 := (Finset.mem_Icc.mp hk).2
     rw [chooseB_eq (N + 1) k hkn]
   rw [Finset.sum_congr rfl (fun k hk => eB k hk)]
-  have e1z : (∑ k ∈ Finset.Icc 1 (N + 1),
-        (((-1 : ℂ) ^ k * ((((N + 1).choose k : ℕ)) : ℂ)) * ((((harmonic k : ℚ))) : ℂ)))
-      = ∑ k ∈ Finset.Icc 1 (N + 1), ∑ j ∈ Finset.Icc 1 k,
-        (((-1 : ℂ) ^ k * ((((N + 1).choose k : ℕ)) : ℂ)) * (((((j : ℕ))) : ℂ))⁻¹) :=
-    Finset.sum_congr rfl (fun k _ => by rw [hHlemma k, Finset.mul_sum])
-  rw [e1z, interchange]
-  have e2z : (∑ j ∈ Finset.Icc 1 (N + 1), ∑ k ∈ Finset.Icc j (N + 1),
-        (((-1 : ℂ) ^ k * ((((N + 1).choose k : ℕ)) : ℂ)) * (((((j : ℕ))) : ℂ))⁻¹))
-      = ∑ j ∈ Finset.Icc 1 (N + 1),
-        ((∑ k ∈ Finset.Icc j (N + 1), ((-1 : ℂ) ^ k * ((((N + 1).choose k : ℕ)) : ℂ))) *
-          (((((j : ℕ))) : ℂ))⁻¹) :=
-    Finset.sum_congr rfl (fun j _ => (Finset.sum_mul _ _ _).symm)
-  rw [e2z]
   have e3z : ∀ j ∈ Finset.Icc 1 (N + 1),
       (∑ k ∈ Finset.Icc j (N + 1), ((-1 : ℂ) ^ k * ((((N + 1).choose k : ℕ)) : ℂ)))
-      = (-1 : ℂ) ^ j * (((N.choose (j - 1) : ℕ)) : ℂ) := by
+      = 0 + (-1 : ℂ) ^ j * (((N.choose (j - 1) : ℕ)) : ℂ) := by
     intro j hj
     have hj1 : 1 ≤ j := (Finset.mem_Icc.mp hj).1
     have hjn : j ≤ N + 1 := (Finset.mem_Icc.mp hj).2
     obtain ⟨u, rfl⟩ : ∃ u, j = u + 1 := ⟨j - 1, by omega⟩
     have h := inner_sum_zero N u (by omega)
-    rw [Nat.add_sub_cancel]
+    rw [zero_add, Nat.add_sub_cancel]
     exact h
-  have e5z : (∑ j ∈ Finset.Icc 1 (N + 1),
-        ((∑ k ∈ Finset.Icc j (N + 1), ((-1 : ℂ) ^ k * ((((N + 1).choose k : ℕ)) : ℂ))) *
-          (((((j : ℕ))) : ℂ))⁻¹))
-      = ∑ j ∈ Finset.Icc 1 (N + 1),
-        (((-1 : ℂ) ^ j * (((N.choose (j - 1) : ℕ)) : ℂ)) * (((((j : ℕ))) : ℂ))⁻¹) :=
-    Finset.sum_congr rfl (fun j hj => by rw [e3z j hj])
-  rw [e5z]
   have eratz : ∀ j ∈ Finset.Icc 1 (N + 1),
       (((-1 : ℂ) ^ j * (((N.choose (j - 1) : ℕ)) : ℂ)) * (((((j : ℕ))) : ℂ))⁻¹)
       = ((((N : ℕ)) : ℂ) + 1)⁻¹ * ((-1 : ℂ) ^ j * ((((N + 1).choose j : ℕ)) : ℂ)) := by
@@ -713,16 +615,7 @@ private lemma main_zero (n : ℕ) (hn : 0 < n) :
     have h2 := hr
     rw [div_eq_mul_inv, div_eq_mul_inv] at h2
     linear_combination ((-1 : ℂ) ^ (u + 1)) * h2
-  have e6z : (∑ j ∈ Finset.Icc 1 (N + 1),
-        (((-1 : ℂ) ^ j * (((N.choose (j - 1) : ℕ)) : ℂ)) * (((((j : ℕ))) : ℂ))⁻¹))
-      = ((((N : ℕ)) : ℂ) + 1)⁻¹ *
-        (∑ j ∈ Finset.Icc 1 (N + 1), ((-1 : ℂ) ^ j * ((((N + 1).choose j : ℕ)) : ℂ))) := by
-    have e6a : ∀ j ∈ Finset.Icc 1 (N + 1),
-        (((-1 : ℂ) ^ j * (((N.choose (j - 1) : ℕ)) : ℂ)) * (((((j : ℕ))) : ℂ))⁻¹)
-        = ((((N : ℕ)) : ℂ) + 1)⁻¹ * ((-1 : ℂ) ^ j * ((((N + 1).choose j : ℕ)) : ℂ)) :=
-      fun j hj => eratz j hj
-    rw [Finset.sum_congr rfl (fun j hj => e6a j hj), ← Finset.mul_sum]
-  rw [e6z, second_sum_zero N]
+  rw [sum_mul_harmonic_of_tail e3z eratz, second_sum_zero N]
   have eD := chooseD_zero (N + 1)
   have h0N : (0 : ℂ) + ((((N + 1 : ℕ))) : ℂ) = ((((N + 1 : ℕ))) : ℂ) := by ring
   have ecastN : ((((N + 1 : ℕ))) : ℂ) = ((((N : ℕ)) : ℂ) + 1) := Nat.cast_add_one N

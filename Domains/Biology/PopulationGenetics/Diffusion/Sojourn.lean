@@ -179,23 +179,27 @@ theorem generator_integral_neutralGreen {g : ℝ → ℝ} (hg : Continuous g) {p
   field_simp
   ring
 
+/-- If `G(q, x) = 0` for every `x ∈ (0, 1]`, then `∫ x in 0..1, G(q, x) g(x) = 0` for every
+`g`. -/
+private theorem integral_neutralGreen_mul_eq_zero {q : ℝ} (g : ℝ → ℝ)
+    (hq : ∀ x ∈ Ioc (0 : ℝ) 1, neutralGreen q x = 0) :
+    ∫ x in (0 : ℝ)..1, neutralGreen q x * g x = 0 := by
+  apply intervalIntegral.integral_zero_ae
+  exact MeasureTheory.ae_of_all _ fun x hx => by
+    rw [uIoc_of_le zero_le_one] at hx
+    simp [hq x hx]
+
 /-- Boundary value at `0`: an allele that is absent spends no time in `(0, 1)`, so
 `∫ x in 0..1, G(0, x) g(x) = 0`. -/
 theorem integral_neutralGreen_left (g : ℝ → ℝ) :
-    ∫ x in (0 : ℝ)..1, neutralGreen 0 x * g x = 0 := by
-  refine (intervalIntegral.integral_congr_ae (g := fun _ => (0 : ℝ))
-    (MeasureTheory.ae_of_all _ fun x hx => ?_)).trans (by simp)
-  rw [uIoc_of_le zero_le_one] at hx
-  simp [neutralGreen, not_le.2 hx.1]
+    ∫ x in (0 : ℝ)..1, neutralGreen 0 x * g x = 0 :=
+  integral_neutralGreen_mul_eq_zero g fun x hx => by simp [neutralGreen, not_le.2 hx.1]
 
 /-- Boundary value at `1`: a fixed allele spends no time in `(0, 1)`, so
 `∫ x in 0..1, G(1, x) g(x) = 0`. -/
 theorem integral_neutralGreen_right (g : ℝ → ℝ) :
-    ∫ x in (0 : ℝ)..1, neutralGreen 1 x * g x = 0 := by
-  refine (intervalIntegral.integral_congr_ae (g := fun _ => (0 : ℝ))
-    (MeasureTheory.ae_of_all _ fun x hx => ?_)).trans (by simp)
-  rw [uIoc_of_le zero_le_one] at hx
-  simp [neutralGreen, hx.2]
+    ∫ x in (0 : ℝ)..1, neutralGreen 1 x * g x = 0 :=
+  integral_neutralGreen_mul_eq_zero g fun x hx => by simp [neutralGreen, hx.2]
 
 /-- `∫₀^p 1 / (1 - x) dx = -log (1 - p)` for `p < 1`. -/
 private theorem integral_one_div_one_sub {p : ℝ} (hp : p < 1) :
@@ -211,16 +215,9 @@ sojourn time `∫ x in 0..1, G(p, x)` is the Kimura–Ohta mean absorption time
 theorem integral_neutralGreen {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
     ∫ x in (0 : ℝ)..1, neutralGreen p x = meanAbsorptionTime p := by
   rcases hp.1.eq_or_lt with rfl | hp0
-  · rw [intervalIntegral.integral_congr_ae (g := fun _ => (0 : ℝ))
-      (Filter.Eventually.of_forall fun x hx => ?_)]
-    · simp [meanAbsorptionTime]
-    · rw [uIoc_of_le zero_le_one] at hx
-      simp [neutralGreen, not_le.mpr hx.1]
+  · simpa [meanAbsorptionTime] using integral_neutralGreen_left fun _ => 1
   rcases hp.2.eq_or_lt with rfl | hp1
-  · rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) fun x hx => ?_]
-    · simp [meanAbsorptionTime]
-    · rw [uIcc_of_le zero_le_one] at hx
-      simp [neutralGreen, hx.2]
+  · simpa [meanAbsorptionTime] using integral_neutralGreen_right fun _ => 1
   have h := integral_neutralGreen_mul (g := fun _ => (1 : ℝ)) continuous_const ⟨hp0, hp1⟩
   simp only [mul_one] at h
   rw [h, integral_one_div_one_sub hp1, integral_one_div_of_pos hp0 one_pos,

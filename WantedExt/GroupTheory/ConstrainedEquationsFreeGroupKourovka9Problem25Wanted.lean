@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.ConstrainedEquationsFreeGroupKourovka9Problem25
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.25 (G. S.
-Makanin). UnsolvedMath record UM-00700558 (`KOU-9.25`), dataset ulamai/UnsolvedMath v1.8.0.
+Makanin). UnsolvedMath record UM-00700558 (`KOU-9.25`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `F` is the free group `F_k` of finite rank `k`; equations may contain constants. An equation is the
 1.18 entry's `Equation k`, a list of letters (generators of `F_k` and unknowns `xᵢ`, with a sign);

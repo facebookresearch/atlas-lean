@@ -242,19 +242,8 @@ Two adjointable operators E → F are equal whenever they agree on every vector 
 -/
 @[ext]
 theorem ext {T S : AdjointableOperator B E F}
-    (h : ∀ x, T x = S x) : T = S := by
-  have hforward : T.toContinuousLinearMap = S.toContinuousLinearMap := by
-    ext x
-    exact h x
-  have hadjoint : T.adjoint = S.adjoint := by
-    apply adjoint_unique (B := B) T.toContinuousLinearMap
-    · exact T.adjoint_inner_toContinuousLinearMap
-    · intro x y
-      rw [hforward]
-      exact S.adjoint_inner_toContinuousLinearMap x y
-  cases T
-  cases S
-  simp_all
+    (h : ∀ x, T x = S x) : T = S :=
+  toContinuousLinearMap_injective (ContinuousLinearMap.ext h)
 
 /--
 Let B be a possibly nonunital complex C*-algebra with a partial order on Bᵐᵒᵖ. Let E be a normed

@@ -65,20 +65,20 @@ public lemma lucas_odd_lt (k : ℕ) :
   have h1 : (0 : ℝ) < (-ψ) ^ (2 * k + 1) := pow_pos hpos _
   linarith
 
+/-- Every positive power of the golden-ratio conjugate has absolute value less than one. -/
+private lemma abs_goldenConj_pow_lt_one {n : ℕ} (hn : n ≠ 0) : |ψ ^ n| < 1 := by
+  rw [abs_pow]
+  refine pow_lt_one₀ (abs_nonneg ψ) ?_ hn
+  rw [abs_lt]
+  constructor <;> linarith [Real.goldenConj_neg, Real.neg_one_lt_goldenConj]
+
 /-- The golden ratio raised to any odd index is strictly less than one plus the Lucas number
 at that index. -/
 public lemma lucas_odd_add_one_gt (k : ℕ) :
     φ ^ ((2 * k + 1 : ℕ) : ℤ) < (lucasNumber (2 * k + 1) : ℝ) + 1 := by
   rw [← cb_lucas_binet]
   simp only [zpow_natCast]
-  have hodd : Odd (2 * k + 1) := ⟨k, rfl⟩
-  have hψr : ψ = -(-ψ) := by ring
-  have hr0 : (0 : ℝ) ≤ -ψ := le_of_lt (by linarith [Real.goldenConj_neg])
-  have hr1 : -ψ < 1 := by linarith [Real.neg_one_lt_goldenConj]
-  have h1 : (-ψ) ^ (2 * k + 1) < 1 := pow_lt_one₀ hr0 hr1 (by omega)
-  have h2 : ψ ^ (2 * k + 1) = -((-ψ) ^ (2 * k + 1)) := by
-    conv_lhs => rw [hψr]
-    exact hodd.neg_pow (-ψ)
+  have h1 : -1 < ψ ^ (2 * k + 1) := (abs_lt.1 (abs_goldenConj_pow_lt_one (by omega))).1
   linarith
 
 /-- At a positive even index, the Lucas number minus one is strictly less than the golden ratio
@@ -87,14 +87,7 @@ public lemma lucas_even_sub_one_lt (k : ℕ) :
     (lucasNumber (2 * k + 2) : ℝ) - 1 < φ ^ ((2 * k + 2 : ℕ) : ℤ) := by
   rw [← cb_lucas_binet]
   simp only [zpow_natCast]
-  have hev : Even (2 * k + 2) := ⟨k + 1, by ring⟩
-  have hψr : ψ = -(-ψ) := by ring
-  have hr0 : (0 : ℝ) ≤ -ψ := le_of_lt (by linarith [Real.goldenConj_neg])
-  have hr1 : -ψ < 1 := by linarith [Real.neg_one_lt_goldenConj]
-  have h1 : (-ψ) ^ (2 * k + 2) < 1 := pow_lt_one₀ hr0 hr1 (by omega)
-  have h2 : ψ ^ (2 * k + 2) = (-ψ) ^ (2 * k + 2) := by
-    conv_lhs => rw [hψr]
-    exact hev.neg_pow (-ψ)
+  have h1 : ψ ^ (2 * k + 2) < 1 := (abs_lt.1 (abs_goldenConj_pow_lt_one (by omega))).2
   linarith
 
 /-- The golden-ratio powers at positions $2n$ and $-2n$ sum to the Lucas number $L_{2n}$,

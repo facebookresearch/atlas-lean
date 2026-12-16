@@ -28,7 +28,7 @@ namespace MathlibExt.NumberTheory.SchmidtWeightedBadlyApproximableAIMOtherProble
 /-!
 Source: AIM workshop Emerging applications of measure rigidity (June 2004), open problems,
 Conjecture 32 (W. M. Schmidt), https://aimath.org/WWN/measrigid/measrigid.pdf. UnsolvedMath record
-UM-20003313 (`AIM-OTHER-0120`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-20003313 (`AIM-OTHER-0120`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The sets are Badziahin, Pollington and Velani's `Bad(i, j)`, `0 ≤ i, j ≤ 1`, `i + j = 1`: points
 `(x, y)` with `max {‖qx‖^{1/i}, ‖qy‖^{1/j}} > c / q` for some `c > 0` and every integer `q ≥ 1`,

@@ -78,35 +78,43 @@ private lemma abs_goldenConj_le_two_thirds : |Real.goldenConj| ≤ 2 / 3 := by
   rw [abs_of_neg Real.goldenConj_neg, Real.goldenConj]
   nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5), Real.sqrt_nonneg 5]
 
+/-- For every `k` and every `m ≤ k`, $|\psi^k| \le (2/3)^m$, where $\psi$ is the golden
+conjugate. -/
+private lemma abs_goldenConj_pow_le {k m : ℕ} (hm : m ≤ k) :
+    |Real.goldenConj ^ k| ≤ (2 / 3 : ℝ) ^ m := calc
+  _ = |Real.goldenConj| ^ k := abs_pow ..
+  _ ≤ |Real.goldenConj| ^ m :=
+    pow_le_pow_of_le_one (abs_nonneg _) (abs_goldenConj_le_two_thirds.trans (by norm_num)) hm
+  _ ≤ (2 / 3 : ℝ) ^ m := pow_le_pow_left₀ (abs_nonneg _) abs_goldenConj_le_two_thirds _
+
+/-- For every `n` and every integer `z`, five times the distance from `fibGapScale * F_{n+1}`
+to `z` is at least $1 - |\psi^{n+1}|$, where $\psi$ is the golden conjugate, because the
+integer `fibResidue n - 5 * z` is nonzero. -/
+private lemma one_sub_abs_goldenConj_pow_le_five_mul_abs_sub (n : ℕ) (z : ℤ) :
+    1 - |Real.goldenConj ^ (n + 1)| ≤ 5 * |fibGapScale * Nat.fib (n + 1) - z| := by
+  have hr : fibResidue n - 5 * z ≠ 0 := by
+    intro hz
+    exact five_not_dvd_fibResidue n ⟨z, by omega⟩
+  have hr' : (1 : ℝ) ≤ |((fibResidue n - 5 * z : ℤ) : ℝ)| := by
+    exact_mod_cast Int.one_le_abs hr
+  have hscale : 5 * (fibGapScale * Nat.fib (n + 1) - (z : ℝ)) =
+      ((fibResidue n - 5 * z : ℤ) : ℝ) + Real.goldenConj ^ (n + 1) := by
+    push_cast
+    linarith only [fibGapScale_mul_fib_succ n]
+  have habs :=
+    abs_sub_abs_le_abs_add ((fibResidue n - 5 * z : ℤ) : ℝ) (Real.goldenConj ^ (n + 1))
+  rw [← hscale, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 5)] at habs
+  linarith only [hr', habs]
+
 private lemma fibGapScale_separated {d : ℕ} (hd : d ∈ positiveFibonacciSet) (z : ℤ) :
     (1 / 10 : ℝ) < |fibGapScale * d - z| := by
   obtain ⟨j, hj, rfl⟩ := (mem_positiveFibonacciSet_iff d).mp hd
   cases j with
   | zero => omega
   | succ n =>
-    have hscale : 5 * (fibGapScale * Nat.fib (n + 1) - (z : ℝ)) =
-        ((fibResidue n - 5 * z : ℤ) : ℝ) + Real.goldenConj ^ (n + 1) := by
-      rw [Int.cast_sub, Int.cast_mul]
-      norm_num
-      linarith only [fibGapScale_mul_fib_succ n]
-    have hp : |Real.goldenConj ^ (n + 1)| < 1 / 2 := calc
-      _ = |Real.goldenConj| ^ (n + 1) := abs_pow ..
-      _ ≤ |Real.goldenConj| ^ 2 :=
-        pow_le_pow_of_le_one (abs_nonneg _) (abs_goldenConj_le_two_thirds.trans (by norm_num)) hj
-      _ ≤ (2 / 3 : ℝ) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) abs_goldenConj_le_two_thirds _
-      _ < _ := by norm_num
-    have hn : fibResidue n - 5 * z ≠ 0 := by
-      intro hz
-      exact five_not_dvd_fibResidue n ⟨z, by omega⟩
-    have hsign : fibResidue n - 5 * z ≤ -1 ∨ 1 ≤ fibResidue n - 5 * z := by omega
-    by_contra! h
-    obtain ⟨hlo, hhi⟩ := abs_le.mp h
-    obtain ⟨hplo, hphi⟩ := abs_lt.mp hp
-    rcases hsign with hneg | hpos
-    · have hneg' : ((fibResidue n - 5 * z : ℤ) : ℝ) ≤ -1 := by exact_mod_cast hneg
-      linarith only [hscale, hlo, hphi, hneg']
-    · have hpos' : (1 : ℝ) ≤ ((fibResidue n - 5 * z : ℤ) : ℝ) := by exact_mod_cast hpos
-      linarith only [hscale, hhi, hplo, hpos']
+    have hp : |Real.goldenConj ^ (n + 1)| ≤ (2 / 3 : ℝ) ^ 2 := abs_goldenConj_pow_le hj
+    have hdist := one_sub_abs_goldenConj_pow_le_five_mul_abs_sub n z
+    linarith only [hp, hdist]
 
 /-- **Two-colorings avoiding long $D$-progressions.** Let $D$ be a set of positive integers,
 let $\alpha$ be a real number and let $\varepsilon > 0$ be such that
@@ -246,30 +254,15 @@ private lemma exists_int_abs_sub_fibGapScale_bounds {d : ℕ} (hd : d ∈ positi
     have hr : -2 ≤ r ∧ r ≤ 2 := by
       dsimp only [r, z]
       omega
-    have hr₀ : r ≠ 0 := by
-      intro hzero
-      exact five_not_dvd_fibResidue n ⟨z, by dsimp only [r] at hzero; omega⟩
     have hcast : (r : ℝ) = (fibResidue n : ℝ) - 5 * (z : ℝ) := by simp [r]
-    have heq : 5 * (fibGapScale * Nat.fib (n + 1) - (z : ℝ)) =
-        (r : ℝ) + Real.goldenConj ^ (n + 1) := by
-      linarith only [fibGapScale_mul_fib_succ n, hcast]
-    have hp : |Real.goldenConj ^ (n + 1)| ≤ (2 / 3 : ℝ) ^ 4 := by
-      rw [abs_pow]
-      exact (pow_le_pow_of_le_one (abs_nonneg _) (by linarith [abs_goldenConj_le_two_thirds])
-        h).trans (pow_le_pow_left₀ (abs_nonneg _) abs_goldenConj_le_two_thirds _)
+    have hp : |Real.goldenConj ^ (n + 1)| ≤ (2 / 3 : ℝ) ^ 4 := abs_goldenConj_pow_le h
+    have hdist := one_sub_abs_goldenConj_pow_le_five_mul_abs_sub n z
     obtain ⟨hp₁, hp₂⟩ := abs_le.mp hp
     have hr₁ : (-2 : ℝ) ≤ r := by exact_mod_cast hr.1
     have hr₂ : (r : ℝ) ≤ 2 := by exact_mod_cast hr.2
-    refine ⟨z, ?_, abs_le.mpr ⟨?_, ?_⟩⟩
-    · rcases (show r ≤ -1 ∨ 1 ≤ r by omega) with hneg | hpos
-      · have hneg' : (r : ℝ) ≤ -1 := by exact_mod_cast hneg
-        rw [abs_of_neg (by linarith only [hneg', hp₂, heq])]
-        linarith only [hneg', hp₂, heq]
-      · have hpos' : (1 : ℝ) ≤ r := by exact_mod_cast hpos
-        rw [abs_of_pos (by linarith only [hpos', hp₁, heq])]
-        linarith only [hpos', hp₁, heq]
-    · linarith only [hr₁, hp₁, heq, hlo]
-    · linarith only [hr₂, hp₂, heq, hlo]
+    refine ⟨z, by linarith only [hp, hdist], abs_le.mpr ⟨?_, ?_⟩⟩
+    · linarith only [hr₁, hp₁, hcast, fibGapScale_mul_fib_succ n, hlo]
+    · linarith only [hr₂, hp₂, hcast, fibGapScale_mul_fib_succ n, hlo]
 
 /-- **Arithmetic progressions with Fibonacci gaps are not $2$-regular.** There is a coloring of the
 positive integers with two colors that admits no monochromatic $5$-term arithmetic progression

@@ -216,37 +216,9 @@ private def Jfun (w : ℂ) : ℂ :=
   (Real.eulerMascheroniConstant : ℂ) + deriv Complex.Gamma (w + 1) / Complex.Gamma (w + 1)
 
 private lemma Jfun_analyticOnH : AnalyticOnNhd ℂ Jfun H := by
-  intro w hw
-  have hw1 : ∀ m : ℕ, w + 1 ≠ -((m : ℕ) : ℂ) := by
-    intro m hcon
-    have hrew : (w + 1).re = w.re + 1 := by simp [Complex.add_re]
-    have hcon2 : (w + 1).re = -((m : ℕ) : ℝ) := by
-      have h := congrArg Complex.re hcon
-      simpa using h
-    have hpos : (0 : ℝ) < w.re := hw
-    have hnn : (0 : ℝ) ≤ ((m : ℕ) : ℝ) := Nat.cast_nonneg m
-    linarith
-  have hG : AnalyticAt ℂ Complex.Gamma (w + 1) := Complex.analyticAt_Gamma _ hw1
-  have hshift : AnalyticAt ℂ (fun w : ℂ => w + 1) w :=
-    (analyticAt_id.add analyticAt_const).congr (Filter.Eventually.of_forall fun v => rfl)
-  have hnumcomp : AnalyticAt ℂ ((deriv Complex.Gamma) ∘ (fun w : ℂ => w + 1)) w :=
-    AnalyticAt.comp (f := (fun w : ℂ => w + 1)) (x := w) hG.deriv hshift
-  have hnum : AnalyticAt ℂ (fun w : ℂ => deriv Complex.Gamma (w + 1)) w :=
-    hnumcomp.congr (Filter.Eventually.of_forall fun v => rfl)
-  have hdencomp : AnalyticAt ℂ (Complex.Gamma ∘ (fun w : ℂ => w + 1)) w :=
-    AnalyticAt.comp (f := (fun w : ℂ => w + 1)) (x := w) hG hshift
-  have hden : AnalyticAt ℂ (fun w : ℂ => Complex.Gamma (w + 1)) w :=
-    hdencomp.congr (Filter.Eventually.of_forall fun v => rfl)
-  have hne : (fun w : ℂ => Complex.Gamma (w + 1)) w ≠ 0 :=
-    Complex.Gamma_ne_zero hw1
-  have hdiv : AnalyticAt ℂ ((fun w : ℂ => deriv Complex.Gamma (w + 1)) /
-      (fun w : ℂ => Complex.Gamma (w + 1))) w :=
-    hnum.div hden hne
-  have hadd : AnalyticAt ℂ ((fun _ : ℂ => (Real.eulerMascheroniConstant : ℂ)) +
-      ((fun w : ℂ => deriv Complex.Gamma (w + 1)) /
-        (fun w : ℂ => Complex.Gamma (w + 1)))) w :=
-    analyticAt_const.add hdiv
-  exact hadd.congr (Filter.Eventually.of_forall fun v => rfl)
+  have hdiff : DifferentiableOn ℂ Jfun H := fun w hw =>
+    (aux_interpFun_diffble w fun k => H_avoids w hw (k + 1)).differentiableWithinAt
+  exact hdiff.analyticOnNhd H_isOpen
 
 private lemma F1_analyticOnH : AnalyticOnNhd ℂ (deriv Jfun) H := Jfun_analyticOnH.deriv
 
@@ -390,63 +362,14 @@ private lemma U_shift (z : ℂ) (hz : ∀ k : ℕ, z ≠ -((k + 1 : ℕ) : ℂ))
 /-- Value recurrence for `Jfun`. -/
 private lemma Jfun_shift (z : ℂ) (hz : ∀ k : ℕ, z ≠ -((k + 1 : ℕ) : ℂ)) :
     Jfun (z + 1) = Jfun z + 1 / (z + 1) := by
-  have hz1 : z + 1 ≠ 0 := by
-    intro hcon
-    have h := hz 0
-    simp only [Nat.zero_add, Nat.cast_one] at h
-    apply h
-    linear_combination hcon
-  have hG1 : ∀ m : ℕ, z + 1 ≠ -((m : ℕ) : ℂ) := aux_pole_shift z hz
-  have hzU1 : ∀ k : ℕ, z + 1 ≠ -(((k + 1 : ℕ)) : ℂ) := by
-    intro k hcon
-    apply hz (k + 1)
-    push_cast at hcon ⊢
-    linear_combination hcon
-  have hG2 : ∀ m : ℕ, z + 1 + 1 ≠ -((m : ℕ) : ℂ) := aux_pole_shift (z + 1) hzU1
-  have hC1 : HasDerivAt Complex.Gamma (deriv Complex.Gamma (z + 1)) (z + 1) :=
-    (Complex.differentiableAt_Gamma _ hG1).hasDerivAt
-  have hC2 : HasDerivAt Complex.Gamma (deriv Complex.Gamma (z + 1 + 1)) (z + 1 + 1) :=
-    (Complex.differentiableAt_Gamma _ hG2).hasDerivAt
-  have hL : HasDerivAt (Complex.Gamma ∘ (fun t : ℂ => t + 1))
-      (deriv Complex.Gamma (z + 1 + 1) * 1) (z + 1) :=
-    HasDerivAt.comp (z + 1) hC2 ((hasDerivAt_id' (z + 1)).add_const 1)
-  have hR : HasDerivAt (fun t : ℂ => t * Complex.Gamma t)
-      (1 * Complex.Gamma (z + 1) + (z + 1) * deriv Complex.Gamma (z + 1)) (z + 1) :=
-    (hasDerivAt_id' (z + 1)).mul hC1
-  have hmem : z + 1 ∈ ({0} : Set ℂ)ᶜ := by simpa using hz1
-  have heq : (Complex.Gamma ∘ (fun t : ℂ => t + 1))
-      =ᶠ[𝓝 (z + 1)] (fun t : ℂ => t * Complex.Gamma t) := by
-    apply Filter.eventuallyEq_of_mem (isOpen_compl_singleton.mem_nhds hmem)
-    intro t ht
-    have ht0 : t ≠ 0 := by simpa using ht
-    show Complex.Gamma (t + 1) = t * Complex.Gamma t
-    exact Complex.Gamma_add_one t ht0
-  have huniq := (hL.congr_of_eventuallyEq heq.symm).unique hR
-  have hGne1 : Complex.Gamma (z + 1) ≠ 0 := Complex.Gamma_ne_zero hG1
-  have hGre : Complex.Gamma (z + 1 + 1) = (z + 1) * Complex.Gamma (z + 1) :=
-    Complex.Gamma_add_one _ hz1
-  have hD : deriv Complex.Gamma (z + 1 + 1)
-      = Complex.Gamma (z + 1) + (z + 1) * deriv Complex.Gamma (z + 1) := by
-    linear_combination huniq
-  simp only [Jfun]
-  rw [hGre, hD]
-  field_simp
-  ring
+  change (Real.eulerMascheroniConstant : ℂ) + Complex.digamma (z + 1 + 1) =
+    (Real.eulerMascheroniConstant : ℂ) + Complex.digamma (z + 1) + 1 / (z + 1)
+  rw [Complex.digamma_apply_add_one (z + 1) (aux_pole_shift z hz), one_div, add_assoc]
 
 /-- Derivative recurrence for `Jfun`. -/
 private lemma Jfun_deriv_shift (z : ℂ) (hz : ∀ k : ℕ, z ≠ -((k + 1 : ℕ) : ℂ)) :
     deriv Jfun (z + 1) = deriv Jfun z - 1 / (z + 1) ^ 2 := by
-  have hz1 : z + 1 ≠ 0 := by
-    intro hcon
-    have h := hz 0
-    simp only [Nat.zero_add, Nat.cast_one] at h
-    apply h
-    linear_combination hcon
-  have hzU1 : ∀ k : ℕ, z + 1 ≠ -(((k + 1 : ℕ)) : ℂ) := by
-    intro k hcon
-    apply hz (k + 1)
-    push_cast at hcon ⊢
-    linear_combination hcon
+  have hz1 : z + 1 ≠ 0 := by simpa using aux_pole_shift z hz 0
   obtain ⟨r, hrpos, hball⟩ := U_ball z hz
   have heq : (fun w => Jfun (w + 1)) =ᶠ[𝓝 z] (fun w => Jfun w + 1 / (w + 1)) := by
     apply Filter.eventuallyEq_of_mem (Metric.ball_mem_nhds z hrpos)
@@ -455,18 +378,6 @@ private lemma Jfun_deriv_shift (z : ℂ) (hz : ∀ k : ℕ, z ≠ -((k + 1 : ℕ
   have hdz : DifferentiableAt ℂ Jfun z := by
     rw [Jfun_eq]
     exact aux_interpFun_diffble z hz
-  have hdz1 : DifferentiableAt ℂ Jfun (z + 1) := by
-    rw [Jfun_eq]
-    exact aux_interpFun_diffble _ hzU1
-  have hL : HasDerivAt (fun w => Jfun (w + 1)) (deriv Jfun (z + 1)) z := by
-    have hcomp : HasDerivAt (Jfun ∘ (fun w : ℂ => w + 1)) (deriv Jfun (z + 1) * 1) z := by
-      have houter : HasDerivAt Jfun (deriv Jfun (z + 1))
-          ((fun w : ℂ => w + 1) z) := hdz1.hasDerivAt
-      exact HasDerivAt.comp z houter ((hasDerivAt_id' z).add_const 1)
-    have hconv : (fun w => Jfun (w + 1)) =ᶠ[𝓝 z] (Jfun ∘ (fun w : ℂ => w + 1)) :=
-      Filter.Eventually.of_forall fun w => rfl
-    have hL' := hcomp.congr_of_eventuallyEq hconv
-    simpa using hL'
   have hR : HasDerivAt (fun w => Jfun w + 1 / (w + 1))
       (deriv Jfun z + -1 / (z + 1) ^ 2) z := by
     have h1 : HasDerivAt (fun w : ℂ => w + 1) 1 z := ((hasDerivAt_id' z).add_const 1)
@@ -477,8 +388,8 @@ private lemma Jfun_deriv_shift (z : ℂ) (hz : ∀ k : ℕ, z ≠ -((k + 1 : ℕ
         Filter.Eventually.of_forall fun w => one_div (w + 1)
       exact h2.congr_of_eventuallyEq hconv2
     exact hdz.hasDerivAt.add h2'
-  have huniq := (hL.congr_of_eventuallyEq heq.symm).unique hR
-  linear_combination huniq
+  rw [← deriv_comp_add_const Jfun 1 z, heq.deriv_eq, hR.deriv]
+  ring
 
 /-- Summability of `triTerm` at any `z`. -/
 private lemma tri_summable (z : ℂ) :
@@ -539,10 +450,7 @@ private lemma extend (n : ℕ) (w : ℂ) (hw : ∀ k : ℕ, w ≠ -((k + 1 : ℕ
     exact hasSumH w hmem
   | succ n ih =>
     have hw1 : ∀ k : ℕ, (w + 1) ≠ -((k + 1 : ℕ) : ℂ) := by
-      intro k hcon
-      apply hw (k + 1)
-      push_cast at hcon ⊢
-      linear_combination hcon
+      simpa using U_shift w hw 1
     have hcast : w + (((n + 1 : ℕ)) : ℂ) = (w + 1) + ((n : ℕ) : ℂ) := by
       push_cast
       ring
