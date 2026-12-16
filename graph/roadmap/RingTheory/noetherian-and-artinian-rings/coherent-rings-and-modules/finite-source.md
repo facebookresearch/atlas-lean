@@ -28,6 +28,8 @@ Let $u:N\to M$ be a linear map of modules over a commutative ring $R$ with ident
 
 - Prove that for every short exact sequence $0 \to M_1 \to M_2 \to M_3 \to 0$ of $R$-modules with $M_1$ and $M_3$ finitely generated, $M_2$ is finitely generated (The Stacks Project, Lemma 10.5.3(1), Tag 0519).
 
+This proof does not assume the source coherent.
+
 ## Related results
 
 - [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
