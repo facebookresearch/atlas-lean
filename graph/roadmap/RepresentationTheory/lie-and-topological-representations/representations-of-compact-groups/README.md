@@ -1,4 +1,7 @@
 # Representations of compact groups
+- [Irreducible unitary representations of a compact group are finite dimensional](finite-dimensionality-of-irreducible-unitary-representations.md)
+- [Schur orthogonality on a compact group](schur-orthogonality-on-a-compact-group.md)
+- [Isotypic decomposition of a unitary representation of a compact group](isotypic-decomposition-of-unitary-representations.md)
 
 - [Finite-dimensional continuous complex representation](finite-dimensional-continuous-representation.md)
 - [Unitarisability and complete reducibility for compact groups](unitarisability-and-complete-reducibility.md)
