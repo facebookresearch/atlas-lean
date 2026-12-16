@@ -21,4 +21,4 @@ For finite normal extensions, [existence of a splitting polynomial](https://gith
 
 ## Sources
 
-- Keith Conrad, [*The Galois Correspondence*](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoiscorr.pdf), PDF of 5 April 2026, Theorem 3.18 and proof, p. 11.
+- Keith Conrad, [*The Galois Correspondence*](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoiscorr.pdf), Theorem 3.18 and proof, p. 11.
