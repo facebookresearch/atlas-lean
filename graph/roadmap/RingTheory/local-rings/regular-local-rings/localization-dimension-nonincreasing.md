@@ -19,8 +19,8 @@ None.
 
 ## Expansion
 
-- Prove that localization is exact (Stacks, Proposition 10.9.12, Tag 00CS).
-- Prove that a localization of a projective module is projective (Stacks, Lemma 10.94.1(4), Tag 05A3).
+- Prove that localization is exact (The Stacks project authors, 2026, Tag 00CS, Proposition 10.9.12).
+- Prove that a localization of a projective module is projective (stated without proof in The Stacks project authors, 2026, Tag 05A3, Lemma 10.94.1(4)).
 
 ## Sources
 
