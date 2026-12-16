@@ -25,8 +25,11 @@ the metric completion and replaces each of its edges `{a, b}` by the edges of a 
 whichever minimum spanning tree and shortest paths they choose.
 
 `kouMarkowskyBerman_two_approx` shows that every output connects `R` and weighs at most twice any
-Steiner tree for `R` in `G`. Shortest-path distances satisfy the triangle inequality, so the proof
-applies the metric bound `TerminalSteinerMST.Costs.terminalMST_two_approx` to them.
+Steiner tree for `R` in `G`; in particular it weighs at most twice the optimum Steiner tree
+weight. Shortest-path distances satisfy the triangle inequality, so the proof applies the metric
+bound `TerminalSteinerMST.Costs.terminalMST_two_approx` to them. Trees are nonempty, so no graph
+is an output when `R` is empty. The shortest-path costs `shortestPathCosts` are symmetric and
+vanish on the diagonal by `SimpleGraph.weightedDist_comm` and `SimpleGraph.weightedDist_self`.
 
 ## References
 
@@ -45,11 +48,11 @@ open Cslib.Algorithms.Lean.MinimumSpanningTree (IsMinimumSpanningTree)
 
 variable {V : Type*}
 
-/-- **Shortest-path costs.** For a simple graph $G$ with nonnegative edge weights $w$, the cost
-of two vertices $u$ and $v$ is the weighted distance $d_G(u, v)$: the infimum, over the walks
-from $u$ to $v$ in $G$, of the sum of $w$ over the edges of the walk counted with multiplicity,
-taken as $0$ when $v$ is not reachable from $u$. These costs are symmetric and vanish on the
-diagonal.
+/-- **Shortest-path costs.** For a simple graph $G$ with nonnegative edge weights $w$, the
+shortest-path costs are the symmetric cost function, zero on the diagonal, that gives two vertices
+$u$ and $v$ the cost $d_G(u, v)$, the weighted distance: the infimum, over the walks from $u$ to
+$v$ in $G$, of the sum of $w$ over the edges of the walk counted with multiplicity, taken as $0$
+when $v$ is not reachable from $u$.
 
 Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
 (electronic web edition, Exercise 2.5(b), p. 60)][williamson2011designweb]. -/
@@ -80,10 +83,10 @@ Kou–Markowsky–Berman heuristic when there are
   $d_G(a, b)$ over its edges $\{a, b\}$ is at most that of every tree on $R$; and
 * for each edge $\{a, b\}$ of $T$, a shortest path $P_{ab}$ from $a$ to $b$ in $G$: a path whose
   weight, the sum of $w$ over its edges, equals $d_G(a, b)$, with $P_{ba}$ the reverse of
-  $P_{ab}$, so that each edge of $T$ gets a single path;
+  $P_{ab}$ (one path for each edge of $T$);
 
-such that the edges of $H$ are exactly the edges of the paths $P_{ab}$. Trees are nonempty, so
-there is no output when $R$ is empty.
+such that the edges of $H$ are exactly the edges of the paths $P_{ab}$. There is no output when
+$R$ is empty.
 
 Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
 (electronic web edition, Exercise 2.5(b), pp. 59–60)][williamson2011designweb]. -/
@@ -156,8 +159,7 @@ exactly those of chosen shortest paths in $G$, one between the endpoints of each
 Then any two terminals are joined by a walk in $H$, and the weight $\sum_{e \in E(H)} w(e)$ of
 $H$ is at most twice the weight $\sum_{e \in E(U)} w(e)$ of every Steiner tree $U$ for $R$ in
 $G$, that is, of every tree $U$ on a set $W$ of vertices with $R \subseteq W$ whose edges are
-edges of $G$; in particular it is at most twice the optimum Steiner tree weight. There is no
-output when $R$ is empty, since trees are nonempty.
+edges of $G$. There is no output when $R$ is empty.
 
 Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*
 (electronic web edition, Exercise 2.5(b), pp. 59–60)][williamson2011designweb]. -/
