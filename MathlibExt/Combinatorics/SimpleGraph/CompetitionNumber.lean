@@ -74,9 +74,12 @@ private lemma acyclic {W : Type*} {D : W → W → Prop} (r : W → ℕ) (h : �
     | tail _ e ih => exact ih.trans (h e)
   exact fun x p => (lt_irrefl (r x)) (up p)
 
-/-- **Build a realization by assigning prey to edges.** Distinct unordered edges receive
-distinct targets. A rank higher than both endpoints certifies that all arcs run forward.
-A target can be an original vertex, provided the order permits it.
+-- A rank higher than both endpoints certifies that all arcs run forward; a target can be an
+-- original vertex, provided the order permits it.
+/-- **Build a realization by assigning prey to edges.** If distinct edges of $G$ receive
+distinct targets among the original vertices and $k$ new vertices, and natural-number ranks $r$
+put each target above both endpoints of its edge, then $G$ is realized with $k$ new isolated
+vertices.
 
 Source: derived edge-by-edge construction for the definition in Kim, Lee, Park and Sano, [§1, p. 1](https://arxiv.org/pdf/1103.1028v2#page=1). -/
 public theorem of_edge_targets {k : ℕ} (t : G.edgeSet ↪ V ⊕ Fin k) (r : V ⊕ Fin k → ℕ) (later :
@@ -142,7 +145,7 @@ Source: clique-cover consequence of the common-prey definition in Kim, Lee, Park
     (∀ s ∈ C, G.IsClique (s : Set V)) ∧ ∀ ⦃x y⦄, G.Adj x y → ∃ s ∈ C, x ∈ s ∧ y ∈ s
 
 -- The first two vertices in a topological ordering have at most one predecessor each.
-/-- **Two vertices cannot supply a shared prey.** If a finite graph on $n\ge2$ vertices is
+/-- **A realization gives a small edge clique cover.** If a finite graph on $n\ge2$ vertices is
 realized with `k` new isolated vertices, it has an edge clique cover $C$ with
 $|C|+2\le n+k$.
 
@@ -183,7 +186,7 @@ public theorem cover_of_realizes [Finite V] [Nontrivial V] {k : ℕ} (ok : Reali
       omega
     have le := card_image_le (s := U) (f := pred); omega
 
-/-- **Each clique covers at most one edge without triangles.** Any edge clique cover of a
+/-- **Edge clique covers of triangle-free graphs.** Any edge clique cover of a
 triangle-free graph has at least as many members as the graph has edges.
 
 Source: derived here, for the formula used in Kim, Lee, Park and Sano, [Proposition 1, p. 3](https://arxiv.org/pdf/1103.1028v2#page=3). -/
