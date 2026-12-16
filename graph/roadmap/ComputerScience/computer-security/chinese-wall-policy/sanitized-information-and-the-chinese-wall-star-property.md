@@ -6,9 +6,9 @@ In the [Chinese Wall model](chinese-wall-model.md), fix a company dataset $y_o$ 
 - (Axiom 5) For every object $o_a$, $y_a = y_o$ if and only if $x_a = x_o$.
 - (Axiom 6, $*$-property) Start with access matrix $N$ and a request by subject $s_u$ for object $o_b$. Write access is allowed exactly when a transition for that request, whether the request is granted or denied, leads to a matrix $N'$ satisfying two conditions: $N'(u,b)$ is true, and no object $o_a$ with $N'(u,a)$ true has both $y_a \ne y_b$ and $y_a \ne y_o$. Here the readable objects for $s_u$ are the ones with $N'(u,a)$ true.
 
-## Expansion
+## Remarks
 
-See [the consequence for readable objects](company-eq-or-sanitized-of-write-permitt.md).
+If $s_u$ may write to $o_b$, then every object $s_u$ can read lies in the company dataset of $o_b$ or is sanitized: see [A Chinese Wall write needs every readable object in the same dataset or sanitized](company-eq-or-sanitized-of-write-permitt.md).
 
 ## Sources
 
