@@ -19,9 +19,8 @@ At a biallelic locus with genotype frequencies `p² + F p q`, `2 p q (1 - F)` an
 population mean of genotype values is linear in the inbreeding coefficient `F`, with slope
 `-p q (2 w_Aa - w_AA - w_aa)` (`meanFitness_inbreeding`).
 
-Source: J. Felsenstein, "Theoretical Evolutionary Genetics" (GENOME 562 course text, University
-of Washington, version of December 2019), https://felsenst.github.io/pgbook/pgbook.pdf,
-Section V.14, equation (V-48).
+Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (Section V.14, equation (V-48),
+p. 244)][felsenstein2019teg].
 -/
 
 @[expose] public section
@@ -36,13 +35,13 @@ population mean is
 
 1. `w̄(F) = w̄(0) - F p q (2 w_Aa - w_AA - w_aa)`;
 2. for `0 < p < 1` and `F > 0`, `w̄(F) < w̄(0)` exactly when `w_Aa > (w_AA + w_aa) / 2`;
-3. with Falconer's genotypic values `a`, `d`, `-a`, `w̄(0) - w̄(F) = 2 p q d F`;
+3. with genotypic values `a`, `d`, `-a`, `w̄(0) - w̄(F) = 2 p q d F`;
 4. with fitnesses `1`, `1 - h s`, `1 - s`, `w̄(F) = w̄(0) - F p q s (1 - 2 h)`, and for
    `0 < p < 1`, `F > 0` and `s > 0`, `w̄(F) < w̄(0)` exactly when `h < 1/2`.
 
-Source: J. Felsenstein, "Theoretical Evolutionary Genetics" (GENOME 562 course text, University
-of Washington, version of December 2019), https://felsenst.github.io/pgbook/pgbook.pdf,
-Section V.14 "The Effects of Inbreeding", equation (V-48). -/
+Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (Section V.14, equation (V-48),
+p. 244)][felsenstein2019teg], for items 1 and 2; items 3 and 4 are derived here from (V-48) by
+substituting their genotype values. -/
 public theorem meanFitness_inbreeding (p : ℝ) :
     let w : ℝ → ℝ → ℝ → ℝ → ℝ := fun F wAA wAa waa =>
       (p ^ 2 + F * p * (1 - p)) * wAA + 2 * p * (1 - p) * (1 - F) * wAa +
