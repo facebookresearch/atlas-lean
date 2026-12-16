@@ -8,14 +8,14 @@ $S = R \setminus \mathfrak p$. Then their [depths](local-depth.md) satisfy
 
 $$
 \operatorname{depth}(M_{\mathfrak p}) + \dim(R/\mathfrak p)
-\geq \operatorname{depth}(M).
+\geq \operatorname{depth}(M),
 $$
 
 where $\dim$ is the [Krull dimension](../krull-dimension/krull-dimension.md).
 
 ## Expansion
 
-- Prove that $\dim(R/\mathfrak p) \geq \operatorname{depth}(M)$ for every associated prime $\mathfrak p$ of $M$ (Stacks, Tag 0BK4).
+- Prove that $\dim(R/\mathfrak p) \geq \operatorname{depth}(M)$ for every associated prime $\mathfrak p$ of $M$ (The Stacks Project, Lemma 10.72.9, Tag 0BK4).
 
 ## Depends on
 
@@ -33,7 +33,6 @@ where $\dim$ is the [Krull dimension](../krull-dimension/krull-dimension.md).
 - [A finitely generated module over a Noetherian ring has only finitely many associated primes](../../noetherian-and-artinian-rings/associated-primes-of-modules/associated-primes-finite.md)
 - [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../../noetherian-and-artinian-rings/associated-primes-of-modules/zero-divisors-associated-primes.md)
 - [Depth drops by one modulo a nonzerodivisor](depth-quot-smul-top-add-one.md)
-- [Depth drops by one modulo a nonzerodivisor](depth-quot-smul-top.md)
 
 ## Sources
 
