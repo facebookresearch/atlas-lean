@@ -9,9 +9,9 @@ Choose which associated primes should occur in the quotient; the rest are to occ
 
 The following comparisons use radicals of element annihilators, or impose Noetherianity for the cyclic embedding test. They are not substitutes for the element-annihilator results over arbitrary rings used here.
 
-- [Associated primes under an injective linear map](https://github.com/facebookresearch/atlas-lean/blob/d9015a04fe702962065967711e7249500500fc99/graph/roadmap/RingTheory/noetherian-and-artinian-rings/associated-primes-of-modules/associated-primes-under-an-injection.md)
-- [Associated primes of the middle term of an exact sequence](https://github.com/facebookresearch/atlas-lean/blob/d9015a04fe702962065967711e7249500500fc99/graph/roadmap/RingTheory/noetherian-and-artinian-rings/associated-primes-of-modules/associated-primes-in-an-exact-sequence.md)
-- [Testing an associated prime by embedding a cyclic quotient](https://github.com/facebookresearch/atlas-lean/blob/d9015a04fe702962065967711e7249500500fc99/graph/roadmap/RingTheory/noetherian-and-artinian-rings/associated-primes-of-modules/cyclic-submodule-test.md)
+- [Associated primes under an injective linear map](../associated-primes-under-an-injection.md)
+- [Associated primes of the middle term of an exact sequence](../associated-primes-in-an-exact-sequence.md)
+- [Testing an associated prime by embedding a cyclic quotient](../cyclic-submodule-test.md)
 
 ## Sources
 

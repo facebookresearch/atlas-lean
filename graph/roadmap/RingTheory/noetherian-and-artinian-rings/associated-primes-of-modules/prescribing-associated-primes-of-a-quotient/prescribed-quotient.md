@@ -8,11 +8,12 @@ $$\operatorname{Ass}_R(M/N)=S,\qquad \operatorname{Ass}_R(N)=\operatorname{Ass}_
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md), for the action defining $\operatorname{Ann}_R(x)$.
 - [Submodule](../../../../Algebra/modules/submodule.md)
 - [Quotient module](../../../../Algebra/modules/quotient-module.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md), for the ideals of $R$; a prime ideal is proper and contains a factor of each product it contains.
+- [Ideal of a ring](../../../commutative-rings/ideal.md)
 
 ## Proof depends on
 

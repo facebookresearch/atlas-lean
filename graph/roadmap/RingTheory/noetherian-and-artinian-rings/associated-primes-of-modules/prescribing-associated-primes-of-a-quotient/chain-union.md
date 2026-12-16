@@ -8,11 +8,12 @@ $$\operatorname{Ass}_R\!\left(\bigcup_{L\in\mathcal C}L\right)=\bigcup_{L\in\mat
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md), for the scalar action used in an element's annihilator.
 - [Submodule](../../../../Algebra/modules/submodule.md), for submodules ordered by inclusion.
 - [Partially ordered set](../../../../Order/ordered-sets/partial-order.md), for comparability in that order.
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md), for the ideals of $R$; a prime ideal is proper and contains a factor of each product it contains.
+- [Ideal of a ring](../../../commutative-rings/ideal.md)
 
 ## Proof depends on
 
