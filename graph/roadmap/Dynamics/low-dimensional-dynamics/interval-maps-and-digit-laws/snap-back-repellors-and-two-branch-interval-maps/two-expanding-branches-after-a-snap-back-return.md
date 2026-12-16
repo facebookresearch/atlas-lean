@@ -26,12 +26,13 @@ Both branches are for the same iterate $f^n$.
 
 - Prove that there are a nondegenerate return point $q\in W$ and an integer $l\ge1$ with $f^l(q)=p$, for the neighborhood $W\subseteq U$ of $p$ on which the [contracting local inverse](contracting-local-inverse-at-a-repellor.md) $g$ is defined (not covered in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that there is $\alpha>1$ with $|f'(x)|\ge\alpha$ for every $x\in W$ (stated without proof in Teschl, 2012, Section 11.7, p. 313).
-- Prove that for a localized nondegenerate return point $q\in W$ and a positive return time $l$ with $f^l(q)=p$, there are a compact interval $J\subseteq W$ containing $q$ and a number $\varepsilon>0$ such that $|(f^l)'(x)|\ge\varepsilon$ for every $x\in J$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that for a localized nondegenerate return point $q\in W$ and a positive return time $l$ with $f^l(q)=p$, there are a compact interval $J\subseteq W$ containing $q$ in its interior and a number $\varepsilon>0$ such that $|(f^l)'(x)|\ge\varepsilon$ for every $x\in J$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that $J$ can be shrunk while retaining these conditions so that $f^l(J)\cap J=\varnothing$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that a positive integer $m$ can be chosen with $g^m(J)\subseteq f^l(J)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that $m$ can be chosen to satisfy also $\alpha^m\varepsilon>1$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
-- Prove that a compact interval $K\subseteq J$ can be chosen with $g^m(J)\subseteq f^l(K)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that a compact interval $K\subseteq J$ containing $q$ can be chosen with $g^m(J)\subseteq f^l(K)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that $K$ can be chosen to satisfy also $f^l(K)\subseteq g^m(W)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that $K$ can be chosen to satisfy also $g^l(f^l(K))\subseteq f^l(K)$ (not covered in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that $g^m(K)\subseteq f^l(K)$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that for the positive integer $n=m+l$ one has $f^n(K)\subseteq W$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that $K\subseteq f^n(K)$ (not covered in Teschl, 2012, Section 11.7, proof of Theorem 11.24).
