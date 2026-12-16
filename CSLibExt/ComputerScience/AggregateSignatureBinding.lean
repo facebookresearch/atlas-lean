@@ -219,8 +219,8 @@ Unforgeability uses the single honest challenge-key experiment with a signing or
 adversarially chosen remaining keys. Efficiency is represented by explicit admissible families,
 as in the framework: `hbind` and `hstrip` require the collision extraction and digest-stripping
 reductions to preserve admissibility, including independent hash-key generation. Query bounds
-alone do not express polynomial time. Nonempty message and coin types exclude empty-type
-vacuity; hash evaluation and the scheme algorithms are abstract, as in `HashFamily` and
+alone do not express polynomial time. The message, public-key, and binding-coin types are
+nonempty (the forger coin type may be empty); hash evaluation and the scheme algorithms are abstract, as in `HashFamily` and
 `SigScheme`. For the computational interpretation, the classes are the intended efficient
 algorithms, and hash evaluation and key generation are efficient.
 
