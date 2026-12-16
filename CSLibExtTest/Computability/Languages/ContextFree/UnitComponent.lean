@@ -34,11 +34,11 @@ private abbrev sample : ContextFreeGrammar Bool where
 private abbrev image := unitComponent sample
 
 private theorem merged : image near = image far :=
-  unitComponent_eq_iff.mpr ⟨.single (by decide), .single (by decide)⟩
+  Quotient.sound ⟨.single (by decide), .single (by decide)⟩
 
 private theorem separated : image far ≠ image stop := by
   intro h
-  have back := (unitComponent_eq_iff.mp h).2
+  have back := (Quotient.exact h).2
   have sink (v : Vertex) : edge stop v ∉ sample.rules := by cases v <;> decide
   have : far = stop := (Relation.reflTransGen_iff_eq sink).mp back
   cases this
