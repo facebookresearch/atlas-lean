@@ -309,11 +309,6 @@ theorem leftDerivation_start {A : ℕ} {side : Domino α → List α}
   simp only [List.map_nil, List.nil_append, List.append_nil] at hd
   exact LeftDerivation.step (p := []) (v := []) hr hd
 
-omit [DecidableEq α] in
-theorem eq_of_sideWord_eq {side : Domino α → List α} {is js : List ℕ}
-    (h : sideWord side P is = sideWord side P js) : is = js :=
-  List.reverse_injective (eq_of_map_inl_append_map_inr h).2
-
 /-- **The ambiguity grammar of $P$ is ambiguous exactly when $P$ has a solution.** For every list
 $P$ of dominoes, the ambiguity grammar of $P$ is ambiguous, that is, some word has two different
 leftmost derivations from its start symbol, if and only if $P$ has a PCP solution. -/
@@ -333,12 +328,12 @@ theorem isAmbiguous_iff_pcp (P : List (Domino α)) : IsAmbiguous (ambGrammar P).
         List.flatMap_nil, List.reverse_nil, List.map_nil, List.length_nil] at this
       exact hne₁ (List.eq_nil_of_length_eq_zero (by omega))
     rcases hA₁ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases hA₂ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact (hne (by rw [eq_of_sideWord_eq hw])).elim
+    · exact (hne (by rw [List.reverse_injective (eq_of_map_inl_append_map_inr hw).2])).elim
     · exact (pcp_iff_exists_mem_inter P).mpr ⟨_, hmem (Or.inl ⟨rfl, rfl⟩) hne₁ hlt₁,
         hw ▸ hmem (Or.inr ⟨rfl, rfl⟩) hne₂ hlt₂⟩
     · exact (pcp_iff_exists_mem_inter P).mpr ⟨_, hw ▸ hmem (Or.inl ⟨rfl, rfl⟩) hne₂ hlt₂,
         hmem (Or.inr ⟨rfl, rfl⟩) hne₁ hlt₁⟩
-    · exact (hne (by rw [eq_of_sideWord_eq hw])).elim
+    · exact (hne (by rw [List.reverse_injective (eq_of_map_inl_append_map_inr hw).2])).elim
   · intro h
     obtain ⟨w, h₁, h₂⟩ := (pcp_iff_exists_mem_inter P).mp h
     obtain ⟨is, hne, hlt, rfl⟩ := mem_language_sideGrammar.mp h₁
