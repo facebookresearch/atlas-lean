@@ -226,6 +226,7 @@ private theorem α_root (hh : h ≠ 0) (hg : g = algebraMap B F v * h ^ k) :
       algebraMap F (AdjoinRoot (fg k g)) h⁻¹ * AdjoinRoot.root (fg k g) := by
   simp [α]
 
+omit [IsDomain B] [IsIntegrallyClosed B] [IsFractionRing B F] in
 private theorem β_root (hg : g = algebraMap B F v * h ^ k) :
     β k v h g hg (AdjoinRoot.root (fg k g)) =
       algebraMap F (AdjoinRoot (fv F k v)) h * AdjoinRoot.root (fv F k v) := by
@@ -243,6 +244,7 @@ private noncomputable def τ (hh : h ≠ 0) (hg : g = algebraMap B F v * h ^ k) 
       rw [AlgHom.comp_apply, α_root, map_mul, AlgHom.commutes, β_root, ← mul_assoc, ← map_mul,
         inv_mul_cancel₀ hh, map_one, one_mul, AlgHom.coe_id, id_eq])
 
+omit [IsDomain B] [IsIntegrallyClosed B] [IsFractionRing B F] in
 private theorem τ_root (hh : h ≠ 0) (hg : g = algebraMap B F v * h ^ k) :
     τ k v h g hh hg (AdjoinRoot.root (fv F k v)) =
       algebraMap F (AdjoinRoot (fg k g)) h⁻¹ * AdjoinRoot.root (fg k g) := by
