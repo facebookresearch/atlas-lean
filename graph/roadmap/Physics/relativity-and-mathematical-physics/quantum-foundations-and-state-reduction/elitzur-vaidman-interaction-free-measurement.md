@@ -25,12 +25,7 @@ None.
 
 None.
 
-## Remarks
-
-For part 2, $\cos^2\theta = 1 - \sin^2\theta \ge 1 - \theta^2$, and Bernoulli's inequality, valid since $\theta^2 \le 1$ for $N \ge 2$, gives $(1 - \theta^2)^N \ge 1 - N\theta^2 = 1 - \pi^2/(4N)$. The model is the textbook idealization: lossless optics, perfect detectors and a perfectly absorbing object. Kwiat, Weinfurter, Herzog, Zeilinger and Kasevich proposed and realized the Zeno version with polarization rotators and a polarizing beam splitter. Penrose uses the single-stage experiment to illustrate null measurements, in which information is gained from an event that does not happen.
-
 ## Sources
 
-- A. C. Elitzur and L. Vaidman, "Quantum mechanical interaction-free measurements", *Foundations of Physics* 23 (1993), 987–997. https://doi.org/10.1007/BF00736012
-- P. Kwiat, H. Weinfurter, T. Herzog, A. Zeilinger and M. A. Kasevich, "Interaction-free measurement", *Physical Review Letters* 74 (1995), 4763–4766. https://doi.org/10.1103/PhysRevLett.74.4763
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §22.7 (null measurements; helicity).
+- A. C. Elitzur and L. Vaidman, "Quantum mechanical interaction-free measurements", *Foundations of Physics* 23 (1993), 987–997 ([arXiv:hep-th/9305002v2](https://arxiv.org/abs/hep-th/9305002v2)), pp. 3–7.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §22.7 (not read; unverified).

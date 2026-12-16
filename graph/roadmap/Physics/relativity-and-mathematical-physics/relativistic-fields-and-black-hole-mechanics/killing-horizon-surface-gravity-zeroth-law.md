@@ -25,15 +25,8 @@ Rescaling $\chi$ by a constant $c \neq 0$ multiplies $\kappa$ by $c$.
 - [Einstein field equation with matter and cosmological constant](../../physical-cosmology/general-relativity-foundations/einstein-equation-with-matter.md)
 - [Focusing of null geodesic congruences](../black-holes-and-singularities/null-congruence-focusing.md)
 
-## Remarks
-
-In the proof of part 3 the generators of a Killing horizon have vanishing expansion and shear, so the null Raychaudhuri equation gives $R_{ab}\chi^a\chi^b = 0$ on $N$; the dominant energy condition then forces $T^a{}_b\chi^b$ to be proportional to $\chi^a$, and a Killing identity expressing $\chi_{[d}\nabla_{e]}\kappa$ through $\chi_{[d}R_{e]f}\chi^f$ makes $\nabla_a\kappa$ proportional to $\chi_a$. For the Schwarzschild horizon with $\chi = \partial_t$, $\kappa = 1/(4M)$, the value used on [the Bekenstein–Hawking entropy page](../../physical-cosmology/black-holes/bekenstein-hawking-entropy-and-the-first-law.md). For the Kerr horizon with $\chi = \partial_t + \Omega_H\partial_\phi$, $\kappa = (r_+ - r_-)/(2(r_+^2 + a^2))$, which vanishes exactly in the extremal case ([frame dragging around a Kerr black hole](../../physical-cosmology/rotating-black-holes/kerr-frame-dragging.md)). Rácz and Wald showed conversely that, under suitable global conditions, a Killing horizon with constant nonzero $\kappa$ is part of a bifurcate Killing horizon of an extended spacetime.
-
 ## Sources
 
-- J. M. Bardeen, B. Carter and S. W. Hawking, "The four laws of black hole mechanics", *Communications in Mathematical Physics* 31 (1973), 161–170. https://doi.org/10.1007/BF01645742
-- B. S. Kay and R. M. Wald, "Theorems on the uniqueness and thermal properties of stationary, nonsingular, quasifree states on spacetimes with a bifurcate Killing horizon", *Physics Reports* 207 (1991), 49–136. https://doi.org/10.1016/0370-1573(91)90015-E
-- I. Rácz and R. M. Wald, "Extensions of spacetimes with Killing horizons", *Classical and Quantum Gravity* 9 (1992), 2643–2656. https://doi.org/10.1088/0264-9381/9/12/008
-- R. M. Wald, *General Relativity*, University of Chicago Press, 1984. https://doi.org/10.7208/chicago/9780226870373.001.0001, §12.5 (surface gravity of a Killing horizon and the zeroth law).
-- R. M. Wald, "The thermodynamics of black holes", *Living Reviews in Relativity* 4 (2001), 6. https://doi.org/10.12942/lrr-2001-6, §2 (Killing horizons, surface gravity and the zeroth law).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §27.10 (black-hole entropy).
+- R. M. Wald, "The thermodynamics of black holes", *Living Reviews in Relativity* 4 (2001), 6 ([arXiv:gr-qc/9912119v2](https://arxiv.org/abs/gr-qc/9912119v2)), §2, equations (3)–(4).
+- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, §12.5 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §27.10 (not read; unverified).

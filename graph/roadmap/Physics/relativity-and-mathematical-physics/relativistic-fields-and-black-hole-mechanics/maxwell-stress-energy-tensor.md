@@ -37,12 +37,8 @@ In an inertial frame of Minkowski space with $F_{i0} = E_i$ and $F_{ij} = \epsil
 - [Spacetime](../lorentzian-geometry-and-causal-structure/spacetime.md)
 - [Is Future Causal](../lorentzian-geometry-and-causal-structure/is-future-causal.md)
 
-## Remarks
-
-Part 4 uses $\nabla_\mu (F^{\mu\alpha}F^{\nu}{}_{\alpha}) = -J^\alpha F^{\nu}{}_{\alpha} + F^{\mu\alpha}\nabla_\mu F^{\nu}{}_{\alpha}$ and the identity $F^{\mu\alpha}\nabla_\mu F^{\nu}{}_{\alpha} = \tfrac14 \nabla^\nu (F_{\alpha\beta}F^{\alpha\beta})$, which follows from $dF = 0$. The same tensor in the language of spacetime algebra, on flat space, is [the electromagnetic stress–energy tensor in spacetime algebra](../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/spacetime-and-conformal-geometric-algebra/sta-electromagnetic-stress-energy-and-lorentz-force.md); its energy balance in three-vector form is [Poynting's theorem](../../fields-electromagnetism/electrodynamics/poynting-theorem.md). Penrose's §19.8 discusses gravitational field energy, for which there is no local tensor analogous to $T^{\mu\nu}$.
-
 ## Sources
 
-- S. W. Hawking and G. F. R. Ellis, *The Large Scale Structure of Space-Time*, Cambridge University Press, 1973. https://doi.org/10.1017/CBO9780511524646, Chapter 3 (the electromagnetic field as a matter field and its energy–momentum tensor) and §4.3 (energy conditions, including the dominant energy condition).
-- R. M. Wald, *General Relativity*, University of Chicago Press, 1984. https://doi.org/10.7208/chicago/9780226870373.001.0001, Chapter 4 (Maxwell's equations and the electromagnetic stress–energy tensor in curved spacetime) and Chapter 9 (energy conditions).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §19.5 (the energy–momentum tensor) and §19.8 (gravitational field energy).
+- S. W. Hawking and G. F. R. Ellis, *The Large Scale Structure of Space-Time*, Cambridge University Press, 1973, Chapter 3 and §4.3 (not read; unverified).
+- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Chapters 4 and 9 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §19.5 and §19.8 (not read; unverified).

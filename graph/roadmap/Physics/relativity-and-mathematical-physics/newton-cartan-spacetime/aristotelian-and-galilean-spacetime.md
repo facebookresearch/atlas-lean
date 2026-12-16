@@ -24,5 +24,5 @@ None.
 
 ## Sources
 
-- D. B. Malament, *Topics in the Foundations of General Relativity and Newtonian Gravitation Theory*, Chicago Lectures in Physics, University of Chicago Press, 2012, Chapter 4 (classical spacetimes, temporal and spatial metrics, Galilean spacetime).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §17.1 (the spacetime of Aristotelian physics) and §17.2 (spacetime for Galilean relativity).
+- D. B. Malament, *Topics in the Foundations of General Relativity and Newtonian Gravitation Theory*, Chicago Lectures in Physics, University of Chicago Press, 2012, Chapter 4 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §§17.1–17.2 (not read; unverified).

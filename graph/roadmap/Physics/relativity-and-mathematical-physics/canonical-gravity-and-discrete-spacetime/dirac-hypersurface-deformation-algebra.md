@@ -42,8 +42,5 @@ The normal–normal bracket comes only from the cross terms between the kinetic 
 
 ## Sources
 
-- P. A. M. Dirac, "The theory of gravitation in Hamiltonian form", *Proceedings of the Royal Society of London A* 246 (1958), 333–343. https://doi.org/10.1098/rspa.1958.0142
-- B. S. DeWitt, "Quantum theory of gravity. I. The canonical theory", *Physical Review* 160 (1967), 1113–1148. https://doi.org/10.1103/PhysRev.160.1113
-- S. A. Hojman, K. Kuchař and C. Teitelboim, "Geometrodynamics regained", *Annals of Physics* 96 (1976), 88–135. https://doi.org/10.1016/0003-4916(76)90112-3
-- T. Thiemann, *Modern Canonical Quantum General Relativity*, Cambridge Monographs on Mathematical Physics, Cambridge University Press, 2007. https://doi.org/10.1017/CBO9780511755682, Chapter 1 (the classical canonical formulation and the hypersurface-deformation algebra).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.1 (canonical quantum gravity).
+- T. Thiemann, *Modern Canonical Quantum General Relativity*, Cambridge Monographs on Mathematical Physics, Cambridge University Press, 2007, Chapter 1 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.1 (not read; unverified).

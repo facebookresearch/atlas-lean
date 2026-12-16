@@ -29,7 +29,5 @@ Consequences of the definition:
 
 ## Sources
 
-- É. Cartan, "Sur les variétés à connexion affine et la théorie de la relativité généralisée (première partie)", *Annales scientifiques de l'École Normale Supérieure* 40 (1923), 325–412.
-- A. Trautman, "Foundations and current problems of general relativity", in S. Deser and K. W. Ford (eds.), *Lectures on General Relativity* (Brandeis Summer Institute in Theoretical Physics 1964), Vol. 1, Prentice-Hall, 1965, pp. 1–248.
-- D. B. Malament, *Topics in the Foundations of General Relativity and Newtonian Gravitation Theory*, Chicago Lectures in Physics, University of Chicago Press, 2012, Chapter 4 (classical spacetimes and geometrized Newtonian gravitation theory, with the curvature conditions above).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §17.5 (Cartan's "Newtonian spacetime").
+- D. B. Malament, *Topics in the Foundations of General Relativity and Newtonian Gravitation Theory*, Chicago Lectures in Physics, University of Chicago Press, 2012, Chapter 4 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §17.5 (not read; unverified).

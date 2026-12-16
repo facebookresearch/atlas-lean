@@ -37,6 +37,6 @@ Penrose and Rindler define the algebra more generally, for a module over a commu
 
 ## Sources
 
-- R. Penrose and W. Rindler, *Spinors and Space-Time, Volume 1: Two-Spinor Calculus and Relativistic Fields*, Cambridge Monographs on Mathematical Physics, Cambridge University Press, 1984, Chapter 2 (abstract indices).
-- R. M. Wald, *General Relativity*, University of Chicago Press, 1984. https://doi.org/10.7208/chicago/9780226870373.001.0001, §2.4 (the abstract index notation).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §12.8 (tensors; abstract-index and diagrammatic notation).
+- R. Penrose and W. Rindler, *Spinors and Space-Time, Volume 1: Two-Spinor Calculus and Relativistic Fields*, Cambridge Monographs on Mathematical Physics, Cambridge University Press, 1984, Chapter 2 (not read; unverified).
+- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, §2.4 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §12.8 (not read; unverified).

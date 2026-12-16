@@ -48,7 +48,6 @@ The sign convention $K_{ij} = +\nabla_i n_j$ follows Wald; Misner, Thorne and Wh
 
 ## Sources
 
-- R. Arnowitt, S. Deser and C. W. Misner, "The dynamics of general relativity", in L. Witten (ed.), *Gravitation: An Introduction to Current Research*, Wiley, 1962, pp. 227–265; republished in *General Relativity and Gravitation* 40 (2008), 1997–2027. https://doi.org/10.1007/s10714-008-0661-1
-- R. M. Wald, *General Relativity*, University of Chicago Press, 1984. https://doi.org/10.7208/chicago/9780226870373.001.0001, §10.2 (initial value formulation, lapse, shift and extrinsic curvature) and Appendix E.2 (Hamiltonian formulation of general relativity).
-- C. W. Misner, K. S. Thorne and J. A. Wheeler, *Gravitation*, W. H. Freeman, 1973, Chapter 21 (variational principle and initial-value data, the ADM formalism).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.1 (canonical quantum gravity).
+- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, §10.2 and Appendix E.2 (not read; unverified).
+- C. W. Misner, K. S. Thorne and J. A. Wheeler, *Gravitation*, W. H. Freeman, 1973, Chapter 21 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.1 (not read; unverified).

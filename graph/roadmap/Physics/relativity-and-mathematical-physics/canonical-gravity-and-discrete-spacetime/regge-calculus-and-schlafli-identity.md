@@ -46,7 +46,4 @@ Regge calculus is a discretization of the Einstein–Hilbert action, introduced 
 
 ## Sources
 
-- T. Regge, "General relativity without coordinates", *Il Nuovo Cimento* 19 (1961), 558–571. https://doi.org/10.1007/BF02733251
-- J. Milnor, "The Schläfli differential equality", in *Collected Papers, Volume 1: Geometry*, Publish or Perish, 1994.
-- J. Cheeger, W. Müller and R. Schrader, "On the curvature of piecewise flat spaces", *Communications in Mathematical Physics* 92 (1984), 405–454. https://doi.org/10.1007/BF01210729
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §33.1 (theories where geometry has discrete elements).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §33.1 (not read; unverified).

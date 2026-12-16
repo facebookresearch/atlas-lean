@@ -44,8 +44,5 @@ In part 4, Stokes's theorem on a spacelike hypersurface between a horizon cross-
 
 ## Sources
 
-- A. Komar, "Covariant conservation laws in general relativity", *Physical Review* 113 (1959), 934–936. https://doi.org/10.1103/PhysRev.113.934
-- L. Smarr, "Mass formula for Kerr black holes", *Physical Review Letters* 30 (1973), 71–73. https://doi.org/10.1103/PhysRevLett.30.71
-- J. M. Bardeen, B. Carter and S. W. Hawking, "The four laws of black hole mechanics", *Communications in Mathematical Physics* 31 (1973), 161–170. https://doi.org/10.1007/BF01645742
-- R. M. Wald, *General Relativity*, University of Chicago Press, 1984. https://doi.org/10.7208/chicago/9780226870373.001.0001, §11.2 (Komar mass of a stationary spacetime) and §12.3 (mass and angular momentum of the Kerr solution).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §19.8 (gravitational field energy) and §27.10 (black-hole entropy).
+- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, §11.2 and §12.3 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §19.8 and §27.10 (not read; unverified).

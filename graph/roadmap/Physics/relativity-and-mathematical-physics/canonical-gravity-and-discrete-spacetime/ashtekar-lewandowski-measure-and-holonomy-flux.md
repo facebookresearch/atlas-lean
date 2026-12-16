@@ -28,11 +28,5 @@ This node is to be broken down. A good expansion adds pages for: the groupoid of
 
 ## Sources
 
-- A. Ashtekar and J. Lewandowski, "Representation theory of analytic holonomy $C^*$-algebras", in J. C. Baez (ed.), *Knots and Quantum Gravity*, Oxford Lecture Series in Mathematics and its Applications 1, Oxford University Press, 1994.
-- A. Ashtekar and J. Lewandowski, "Projective techniques and functional integration for gauge theories", *Journal of Mathematical Physics* 36 (1995), 2170–2191.
-- J. C. Baez, "Spin network states in gauge theory", *Advances in Mathematics* 117 (1996), 253–272.
-- C. Rovelli and L. Smolin, "Spin networks and quantum gravity", *Physical Review D* 52 (1995), 5743–5759. https://doi.org/10.1103/PhysRevD.52.5743
-- A. Ashtekar and J. Lewandowski, "Background independent quantum gravity: a status report", *Classical and Quantum Gravity* 21 (2004), R53–R152. https://doi.org/10.1088/0264-9381/21/15/R01
-- J. Lewandowski, A. Okołów, H. Sahlmann and T. Thiemann, "Uniqueness of diffeomorphism invariant states on holonomy-flux algebras", *Communications in Mathematical Physics* 267 (2006), 703–733.
-- T. Thiemann, *Modern Canonical Quantum General Relativity*, Cambridge Monographs on Mathematical Physics, Cambridge University Press, 2007. https://doi.org/10.1017/CBO9780511755682
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.6 (spin networks).
+- A. Ashtekar and J. Lewandowski, "Background independent quantum gravity: a status report", *Classical and Quantum Gravity* 21 (2004), R53–R152 ([arXiv:gr-qc/0404018v2](https://arxiv.org/abs/gr-qc/0404018v2)), §4.1–§4.3.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.6 (not read; unverified).
