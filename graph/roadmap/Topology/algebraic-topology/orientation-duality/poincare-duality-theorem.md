@@ -13,11 +13,11 @@ A good expansion of this node links each prerequisite of its statement and proof
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Cap product of singular homology with singular cohomology](../homology-cohomology/cap-product.md)
+- [Cap product of singular homology with singular cohomology](../homology-cohomology/singular-cohomology-and-cup-products/cap-product.md)
 - [Closed manifold, not required to be connected](../../manifolds-geometric-topology/closed-topological-manifold.md)
 - [Fundamental class of a closed R-oriented manifold](fundamental-class.md)
 - [R-orientation of a topological manifold](homological-orientation.md)
-- [Singular cohomology with coefficients in an abelian group](../homology-cohomology/singular-cohomology-coefficients.md)
+- [Singular cohomology with coefficients in an abelian group](../homology-cohomology/singular-cohomology-and-cup-products/singular-cohomology-coefficients.md)
 
 ## Sources
 

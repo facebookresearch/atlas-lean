@@ -24,15 +24,15 @@ Construct $\operatorname{Sq}^i$ via the equivariant diagonal approximation $W \o
 ## Depends on
 
 - [Cohomology operations](../unstable-to-stable-and-serre-finiteness/cohomology-operation.md)
-- [The cup product](../../homology-cohomology/cup-product.md)
-- [The cohomology long exact sequence of a pair](../../homology-cohomology/cohomology-long-exact-sequence-pair.md)
+- [The cup product](../../homology-cohomology/singular-cohomology-and-cup-products/cup-product.md)
+- [The cohomology long exact sequence of a pair](../../homology-cohomology/singular-cohomology-and-cup-products/cohomology-long-exact-sequence-pair.md)
 
 ## Proof depends on
 
 - [Cohomology operations](../unstable-to-stable-and-serre-finiteness/cohomology-operation.md)
 - [Classification of unstable cohomology operations](../unstable-to-stable-and-serre-finiteness/cohomology-operations-classification.md)
-- [The cup product](../../homology-cohomology/cup-product.md)
-- [Eilenberg-Zilber theorem: the singular chain complex of X × Y is chain homotopy equivalent to C(X) ⊗ C(Y)](../../homology-cohomology/eilenberg-zilber-theorem.md)
+- [The cup product](../../homology-cohomology/singular-cohomology-and-cup-products/cup-product.md)
+- [Eilenberg-Zilber theorem: the singular chain complex of X × Y is chain homotopy equivalent to C(X) ⊗ C(Y)](../../homology-cohomology/singular-homology-theory/eilenberg-zilber-theorem.md)
 
 ## Sources
 

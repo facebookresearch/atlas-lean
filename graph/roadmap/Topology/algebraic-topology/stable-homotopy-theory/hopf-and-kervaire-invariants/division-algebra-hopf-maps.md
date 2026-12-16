@@ -26,7 +26,7 @@ yielding four locally trivial sphere bundles (for $\mathbb{R}, \mathbb{C}, \math
 - [Integral Hopf invariant](hopf-invariant.md)
 - [Mod-2 Steenrod detection of the Hopf invariant](hopf-invariant-mod-two-steenrod.md)
 - [Complex Hopf fibration and higher homotopy of the 2-sphere](../unstable-to-stable-and-serre-finiteness/complex-hopf-fibration.md)
-- [The integral cohomology ring of finite complex projective space](../../homology-cohomology/projective-space-cohomology.md)
+- [The integral cohomology ring of finite complex projective space](../../homology-cohomology/singular-cohomology-and-cup-products/projective-space-cohomology.md)
 
 ## Sources
 

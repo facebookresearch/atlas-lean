@@ -8,9 +8,9 @@ A good expansion of this node links each result it uses: Homotopy group π_n(X, 
 
 ## Depends on
 
-- [Homotopic maps induce the same maps on singular homology](../singular-homology/homology-homotopy-invariance.md)
-- [Homology groups of spheres](../singular-homology/homology-of-spheres.md)
-- [Singular chain complex functor](../singular-chain-complex-functor.md)
+- [Homotopic maps induce the same maps on singular homology](../singular-homology-theory/singular-homology/homology-homotopy-invariance.md)
+- [Homology groups of spheres](../singular-homology-theory/singular-homology/homology-of-spheres.md)
+- [Singular chain complex functor](../singular-homology-theory/singular-chain-complex-functor.md)
 - [Integral singular homology](integral-homology.md)
 
 ## Sources

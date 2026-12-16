@@ -14,8 +14,8 @@ A good expansion of this node links each result it uses: Relative singular homol
 
 ## Proof depends on
 
-- [Long exact sequence of a pair in homology with coefficients in an abelian group G: ⋯ → H_n(A; G) → H_n(X; G) → H_n(X, A; G) → H_{n−1}(A; G) → ⋯](../homology-cohomology/singular-homology/homology-les-pair-coefficients.md)
-- [Excision in relative singular homology](../homology-cohomology/excision.md)
+- [Long exact sequence of a pair in homology with coefficients in an abelian group G: ⋯ → H_n(A; G) → H_n(X; G) → H_n(X, A; G) → H_{n−1}(A; G) → ⋯](../homology-cohomology/singular-homology-theory/singular-homology/homology-les-pair-coefficients.md)
+- [Excision in relative singular homology](../homology-cohomology/singular-homology-theory/excision.md)
 
 ## Sources
 

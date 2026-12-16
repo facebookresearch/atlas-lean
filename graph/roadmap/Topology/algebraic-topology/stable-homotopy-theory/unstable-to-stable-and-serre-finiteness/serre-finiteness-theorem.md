@@ -24,7 +24,7 @@ Break Serre's proof into: (1) finite generation of $\pi_k(X)$ for every simply c
 - [Serre mod-class Hurewicz and Whitehead theorems](serre-mod-c-hurewicz-theorem.md)
 - [Rational cohomology of Eilenberg–MacLane spaces](rational-cohomology-eilenberg-maclane.md)
 - [Freudenthal suspension theorem](freudenthal-suspension-theorem.md)
-- [Homotopy groups of a spectrum](../stable-homotopy-groups.md)
+- [Homotopy groups of a spectrum](../spectra-and-the-stable-homotopy-category/stable-homotopy-groups.md)
 
 ## Proof depends on
 

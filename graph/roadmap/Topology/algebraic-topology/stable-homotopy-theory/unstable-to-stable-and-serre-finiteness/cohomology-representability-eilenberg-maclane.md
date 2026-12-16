@@ -20,17 +20,17 @@ where $[X, K(G, n)]$ denotes unbased homotopy classes of continuous maps. For ev
 
 - [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
 - [CW complexes](../../homotopy-theory/cw-complex.md)
-- [Singular cohomology with coefficients in an abelian group](../../homology-cohomology/singular-cohomology-coefficients.md)
+- [Singular cohomology with coefficients in an abelian group](../../homology-cohomology/singular-cohomology-and-cup-products/singular-cohomology-coefficients.md)
 
 ## Proof depends on
 
 - [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
 - [CW complexes](../../homotopy-theory/cw-complex.md)
-- [Singular cohomology with coefficients in an abelian group](../../homology-cohomology/singular-cohomology-coefficients.md)
+- [Singular cohomology with coefficients in an abelian group](../../homology-cohomology/singular-cohomology-and-cup-products/singular-cohomology-coefficients.md)
 - [First homology is the abelianized fundamental group](../../homology-cohomology/hurewicz-theorem/hurewicz-h1-abelianization.md)
 - [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](../../homology-cohomology/hurewicz-theorem/hurewicz-theorem.md)
 - [Hom Universal Coefficient Sequence short Exact](../../../../CategoryTheory/homological-algebra/universal-coefficient-sequences-for-full-hom-coc/hom-universal-coefficient-sequence-short.md)
-- [Brown representability for reduced cohomology theories](../brown-representability.md)
+- [Brown representability for reduced cohomology theories](../generalized-homology-and-cohomology-theories/brown-representability.md)
 
 ## Sources
 

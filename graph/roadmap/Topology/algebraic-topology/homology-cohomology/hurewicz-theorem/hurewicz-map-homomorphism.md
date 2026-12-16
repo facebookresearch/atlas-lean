@@ -13,15 +13,15 @@ A good expansion of this node links each result it uses: Homotopy group π_n(X, 
 ## Depends on
 
 - [Multiplication-preserving maps and group homomorphisms](../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
-- [Homology groups of spheres](../singular-homology/homology-of-spheres.md)
+- [Homology groups of spheres](../singular-homology-theory/singular-homology/homology-of-spheres.md)
 - [Hurewicz map h: π_n(X, x_0) → H_n(X), sending the class of f: S^n → X to f_*(α) for a fixed generator α of H_n(S^n)](hurewicz-map.md)
 - [Integral singular homology](integral-homology.md)
-- [Singular homology functor](../singular-homology-functor.md)
+- [Singular homology functor](../singular-homology-theory/singular-homology-functor.md)
 
 ## Proof depends on
 
-- [Reduced homology of a wedge sum: for pointed spaces whose basepoints are closed and are deformation retracts of neighbourhoods, the inclusions induce an isomorphism $\bigoplus_\alpha \tilde H_n(X_\alpha) \cong \tilde H_n(\bigvee_\alpha X_\alpha)$](../singular-homology/reduced-homology-wedge-sum.md)
-- [Homotopic maps induce the same maps on singular homology](../singular-homology/homology-homotopy-invariance.md)
+- [Reduced homology of a wedge sum: for pointed spaces whose basepoints are closed and are deformation retracts of neighbourhoods, the inclusions induce an isomorphism $\bigoplus_\alpha \tilde H_n(X_\alpha) \cong \tilde H_n(\bigvee_\alpha X_\alpha)$](../singular-homology-theory/singular-homology/reduced-homology-wedge-sum.md)
+- [Homotopic maps induce the same maps on singular homology](../singular-homology-theory/singular-homology/homology-homotopy-invariance.md)
 
 ## Sources
 

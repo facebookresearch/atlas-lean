@@ -1,0 +1,16 @@
+# Excision and small chains
+
+- [Geometry](geometry/README.md)
+- [Linear Chains](linear-chains/README.md)
+- [Linear Simplex Face Chain](linear-simplex-face-chain/README.md)
+- [Operators](operators/README.md)
+- [Relative Chains](relative-chains/README.md)
+- [Small Chains](small-chains/README.md)
+- [Two Set](two-set/README.md)
+- [Two Set Quasi Iso](two-set-quasi-iso/README.md)
+- [Linear Simplex](lin-simplex-barycenter.md)
+- [Barycentric subdivision for linear chains](barycentric-subdivision-for-linear-chains/README.md)
+- [Subspace chains - basic](subspace-chains-basic/README.md)
+- [Excision](excision/README.md)
+- [Small-chain quasi-isomorphism foundations](small-chain-quasi-isomorphism-foundations/README.md)
+- [Realization of singular subdivision](realization-of-singular-subdivision/README.md)

@@ -19,15 +19,15 @@ Reversing the orientation of $S^{2n-1}$ negates $y$ and hence $H(f)$, while reve
 ## Depends on
 
 - [CW complexes](../../homotopy-theory/cw-complex.md)
-- [The cup product](../../homology-cohomology/cup-product.md)
-- [Graded commutativity of the cup product](../../homology-cohomology/cup-product-graded-commutativity.md)
+- [The cup product](../../homology-cohomology/singular-cohomology-and-cup-products/cup-product.md)
+- [Graded commutativity of the cup product](../../homology-cohomology/singular-cohomology-and-cup-products/cup-product-graded-commutativity.md)
 
 ## Proof depends on
 
 - [CW complexes](../../homotopy-theory/cw-complex.md)
-- [The cup product](../../homology-cohomology/cup-product.md)
-- [Graded commutativity of the cup product](../../homology-cohomology/cup-product-graded-commutativity.md)
-- [Cellular chains compute singular homology](../../homology-cohomology/cellular-homology.md)
+- [The cup product](../../homology-cohomology/singular-cohomology-and-cup-products/cup-product.md)
+- [Graded commutativity of the cup product](../../homology-cohomology/singular-cohomology-and-cup-products/cup-product-graded-commutativity.md)
+- [Cellular chains compute singular homology](../../homology-cohomology/cellular-homology-of-cw-complexes/cellular-homology.md)
 
 ## Sources
 

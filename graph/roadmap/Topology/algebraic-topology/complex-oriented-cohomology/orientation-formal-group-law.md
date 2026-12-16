@@ -27,7 +27,7 @@ used above. The trivial line gives the identity; associativity and symmetry foll
 
 - [Finite projective space in a complex oriented theory](complex-oriented-projective-space.md)
 - [Atiyah–Hirzebruch spectral sequence](../spectral-sequences/atiyah-hirzebruch-spectral-sequence.md)
-- [Milnor exact sequence for a CW union](../stable-homotopy-theory/milnor-exact-sequence.md)
+- [Milnor exact sequence for a CW union](../stable-homotopy-theory/generalized-homology-and-cohomology-theories/milnor-exact-sequence.md)
 
 ## Sources
 

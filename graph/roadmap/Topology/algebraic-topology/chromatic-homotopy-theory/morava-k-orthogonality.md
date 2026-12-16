@@ -8,7 +8,7 @@ $K(0)=H\mathbb Q$.
 ## Depends on
 
 - [Morava K-theory](morava-k-theory.md)
-- [The smash product of spectra](../stable-homotopy-theory/smash-product-of-spectra.md)
+- [The smash product of spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/smash-product-of-spectra.md)
 
 ## Expansion
 

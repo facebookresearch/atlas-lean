@@ -16,13 +16,13 @@ meaning that $f^*(\theta_Y(x)) = \theta_X(f^*(x))$ for every continuous map $f \
 ## Depends on
 
 - [CW complexes](../../homotopy-theory/cw-complex.md)
-- [Singular cohomology with coefficients in an abelian group](../../homology-cohomology/singular-cohomology-coefficients.md)
+- [Singular cohomology with coefficients in an abelian group](../../homology-cohomology/singular-cohomology-and-cup-products/singular-cohomology-coefficients.md)
 - [Suspension of a topological space](../../homotopy-theory/cones-and-suspensions/let-x-be-a-topological-space.md)
 
 ## Proof depends on
 
 - [CW complexes](../../homotopy-theory/cw-complex.md)
-- [Singular cohomology with coefficients in an abelian group](../../homology-cohomology/singular-cohomology-coefficients.md)
+- [Singular cohomology with coefficients in an abelian group](../../homology-cohomology/singular-cohomology-and-cup-products/singular-cohomology-coefficients.md)
 
 ## Sources
 

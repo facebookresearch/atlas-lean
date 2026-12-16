@@ -28,7 +28,7 @@ Decompose Browder's proof into: (1) construction of the Wu-orientation spectrum 
 - [Kervaire–Arf invariant of a framed manifold](kervaire-invariant-framed-manifold.md)
 - [Classical mod-p Adams spectral sequence](../steenrod-algebra-and-adams-spectral-sequence/classical-adams-spectral-sequence.md)
 - [Mod-2 Adem relations](../steenrod-algebra-and-adams-spectral-sequence/adem-relations-mod-two.md)
-- [Pontryagin–Thom isomorphism for framed cobordism](../spectra-and-framed-bordism/pontryagin-thom-framed-bordism.md)
+- [Pontryagin–Thom isomorphism for framed cobordism](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/pontryagin-thom-framed-bordism.md)
 
 ## Sources
 

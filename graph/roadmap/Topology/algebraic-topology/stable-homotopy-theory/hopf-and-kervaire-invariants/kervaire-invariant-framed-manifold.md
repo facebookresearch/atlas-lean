@@ -30,15 +30,15 @@ Break the construction and well-definedness into: (1) definition of the function
 
 ## Depends on
 
-- [Framed bordism ring](../spectra-and-framed-bordism/framed-bordism-ring.md)
-- [Pontryagin–Thom isomorphism for framed cobordism](../spectra-and-framed-bordism/pontryagin-thom-framed-bordism.md)
+- [Framed bordism ring](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/framed-bordism-ring.md)
+- [Pontryagin–Thom isomorphism for framed cobordism](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/pontryagin-thom-framed-bordism.md)
 - [Poincaré duality: for a closed R-oriented n-manifold M, α ↦ [M] ⌢ α is an isomorphism H^k(M; R) → H_{n−k}(M; R)](../../orientation-duality/poincare-duality-theorem.md)
 - [Mod-2 Steenrod squares](../steenrod-algebra-and-adams-spectral-sequence/steenrod-squares.md)
 
 ## Proof depends on
 
-- [Framed bordism ring](../spectra-and-framed-bordism/framed-bordism-ring.md)
-- [Pontryagin–Thom isomorphism for framed cobordism](../spectra-and-framed-bordism/pontryagin-thom-framed-bordism.md)
+- [Framed bordism ring](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/framed-bordism-ring.md)
+- [Pontryagin–Thom isomorphism for framed cobordism](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/pontryagin-thom-framed-bordism.md)
 - [Poincaré duality: for a closed R-oriented n-manifold M, α ↦ [M] ⌢ α is an isomorphism H^k(M; R) → H_{n−k}(M; R)](../../orientation-duality/poincare-duality-theorem.md)
 - [Mod-2 Steenrod squares](../steenrod-algebra-and-adams-spectral-sequence/steenrod-squares.md)
 

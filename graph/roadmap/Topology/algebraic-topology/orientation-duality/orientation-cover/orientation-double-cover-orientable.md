@@ -12,7 +12,7 @@ Let $M$ be an $n$-manifold (a Hausdorff space in which every point has an open n
 ## Proof depends on
 
 - [The orientation cover $\widetilde M \to M$ of a manifold is a two-sheeted covering space](orientation-double-cover-is-covering.md)
-- [Excision in relative singular homology](../../homology-cohomology/excision.md)
+- [Excision in relative singular homology](../../homology-cohomology/singular-homology-theory/excision.md)
 
 ## Sources
 

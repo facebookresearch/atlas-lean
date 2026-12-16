@@ -20,13 +20,13 @@ is a well-defined homomorphism $e_{\mathbb{C}} \colon \pi_{2m-1}^s \to \mathbb{Q
 
 - [Complex topological $K$-theory in degree zero](../complex-k-theory.md)
 - [Complex Bott periodicity](../bott-periodicity.md)
-- [Comparison of suspension-colimit and spectrum homotopy groups](../spectra-and-framed-bordism/stabilization-colimit-spectrum-homotopy.md)
+- [Comparison of suspension-colimit and spectrum homotopy groups](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/stabilization-colimit-spectrum-homotopy.md)
 
 ## Proof depends on
 
 - [Complex topological $K$-theory in degree zero](../complex-k-theory.md)
 - [Complex Bott periodicity](../bott-periodicity.md)
-- [Comparison of suspension-colimit and spectrum homotopy groups](../spectra-and-framed-bordism/stabilization-colimit-spectrum-homotopy.md)
+- [Comparison of suspension-colimit and spectrum homotopy groups](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/stabilization-colimit-spectrum-homotopy.md)
 
 ## Sources
 

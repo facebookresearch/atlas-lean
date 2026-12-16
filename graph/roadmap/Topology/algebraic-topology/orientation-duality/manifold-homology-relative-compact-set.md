@@ -20,12 +20,12 @@ A good expansion of this node links each result it uses: Section of a continuous
 - [Topological manifold](../../manifolds-geometric-topology/topological-manifold.md)
 - [The space $M_R$ of local homology classes of a manifold, with its projection to $M$](manifold-local-homology-covering-space.md)
 - [The projection $M_R \to M$ of local homology classes is a covering space](manifold-local-homology-covering-is-covering.md)
-- [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](../homology-cohomology/singular-homology/relative-homology-with-coefficients.md)
+- [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](../homology-cohomology/singular-homology-theory/singular-homology/relative-homology-with-coefficients.md)
 
 ## Proof depends on
 
-- [Excision in relative singular homology](../homology-cohomology/excision.md)
-- [Homotopic maps induce the same maps on singular homology](../homology-cohomology/singular-homology/homology-homotopy-invariance.md)
+- [Excision in relative singular homology](../homology-cohomology/singular-homology-theory/excision.md)
+- [Homotopic maps induce the same maps on singular homology](../homology-cohomology/singular-homology-theory/singular-homology/homology-homotopy-invariance.md)
 
 ## Sources
 

@@ -16,13 +16,13 @@ Since this map is homotopic to the identity, its Lefschetz number $\tau$ equals 
 - [Path component](../../../general-topology/path-component.md)
 - [Homeomorphism](../../../topological-spaces/homeomorphism.md)
 - [Homotopy of continuous maps](../../homotopy-theory/homotopy.md)
-- [Singular homology functor](../../homology-cohomology/singular-homology-functor.md)
+- [Singular homology functor](../../homology-cohomology/singular-homology-theory/singular-homology-functor.md)
 
 ## Proof depends on
 
-- [Singular chain complex](../../homology-cohomology/singular-chain-complex-functor.md)
-- [Cellular chains compute singular homology](../../homology-cohomology/cellular-homology.md)
-- [Homotopic maps induce the same maps on singular homology](../../homology-cohomology/singular-homology/homology-homotopy-invariance.md)
+- [Singular chain complex](../../homology-cohomology/singular-homology-theory/singular-chain-complex-functor.md)
+- [Cellular chains compute singular homology](../../homology-cohomology/cellular-homology-of-cw-complexes/cellular-homology.md)
+- [Homotopic maps induce the same maps on singular homology](../../homology-cohomology/singular-homology-theory/singular-homology/homology-homotopy-invariance.md)
 
 ## Sources
 

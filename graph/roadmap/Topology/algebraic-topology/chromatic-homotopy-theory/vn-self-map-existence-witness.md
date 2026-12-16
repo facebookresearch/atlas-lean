@@ -8,7 +8,7 @@ with multiplication by $p$ gives the analogous witness in degree zero.
 
 - [Chromatic type](chromatic-type.md)
 - [Periodic self-map at a chromatic height](vn-self-map.md)
-- [Sphere spectrum](../../not-yet-classified/stable-spectra-infinity-source/sphere-spectrum.md)
+- [Sphere spectrum](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/the-stable-infinity-category-of-spectra/stable-spectra-infinity-source/sphere-spectrum.md)
 
 ## Expansion
 

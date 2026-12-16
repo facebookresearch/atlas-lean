@@ -45,7 +45,7 @@ nonzero $K(n)$-homology have smash product with nonzero $K(n)$-homology.
 - [Relative smash product of module spectra](relative-smash-of-module-spectra.md)
 - [Complex orientations](../complex-oriented-cohomology/complex-orientation.md)
 - [Height of a formal group law](../complex-oriented-cohomology/formal-group-law-height-and-strict-isomorphisms/formal-group-height.md)
-- [Generalized homology represented by a spectrum](../stable-homotopy-theory/generalized-homology.md)
+- [Generalized homology represented by a spectrum](../stable-homotopy-theory/generalized-homology-and-cohomology-theories/generalized-homology.md)
 
 ## Proof depends on
 

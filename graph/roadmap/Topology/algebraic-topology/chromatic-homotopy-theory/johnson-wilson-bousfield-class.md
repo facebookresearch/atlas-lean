@@ -16,7 +16,7 @@ the spectra representing the homology theories need not split as wedges.
 
 - [Johnson–Wilson theory](johnson-wilson-theory.md)
 - [Morava K-theory](morava-k-theory.md)
-- [Smash product of spectra](../stable-homotopy-theory/smash-product-of-spectra.md)
+- [Smash product of spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/smash-product-of-spectra.md)
 
 ## Expansion
 

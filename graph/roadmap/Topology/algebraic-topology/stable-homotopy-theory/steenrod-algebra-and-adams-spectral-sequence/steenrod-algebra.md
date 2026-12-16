@@ -21,7 +21,7 @@ which is coassociative and cocommutative. Together with the augmentation $\varep
 - [Cartan formula for Steenrod operations](cartan-formula-steenrod-operations.md)
 - [Mod-2 Adem relations](adem-relations-mod-two.md)
 - [Odd-prime Steenrod reduced powers and Adem relations](steenrod-reduced-powers-odd-prime.md)
-- [Eilenberg–MacLane spectra](../spectra-and-framed-bordism/eilenberg-maclane-spectrum.md)
+- [Eilenberg–MacLane spectra](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/eilenberg-maclane-spectrum.md)
 
 ## Proof depends on
 

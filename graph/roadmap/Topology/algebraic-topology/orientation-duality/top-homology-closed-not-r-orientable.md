@@ -12,8 +12,8 @@ Missing proof prerequisite: two lifts of one map to a covering space that agree 
 - [Closed manifold, not required to be connected](../../manifolds-geometric-topology/closed-topological-manifold.md)
 - [Connected space](../../general-topology/connectedness/connected-space.md)
 - [R-orientation of a topological manifold](homological-orientation.md)
-- [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](../homology-cohomology/singular-homology/relative-homology-with-coefficients.md)
-- [Homomorphisms $f_*\colon H_n(X, A; G) \to H_n(Y, B; G)$ induced on relative singular homology by a continuous map of pairs $f\colon (X, A) \to (Y, B)$](../homology-cohomology/singular-homology/relative-homology-induced-homomorphism.md)
+- [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](../homology-cohomology/singular-homology-theory/singular-homology/relative-homology-with-coefficients.md)
+- [Homomorphisms $f_*\colon H_n(X, A; G) \to H_n(Y, B; G)$ induced on relative singular homology by a continuous map of pairs $f\colon (X, A) \to (Y, B)$](../homology-cohomology/singular-homology-theory/singular-homology/relative-homology-induced-homomorphism.md)
 - [Local homology of a topological $n$-manifold $M$ at a point: $H_n(M, M - \{x\}; R)$ is a free $R$-module of rank one for every $x \in M$ and every commutative ring $R$ with identity](manifold-local-homology-rank-one.md)
 
 ## Proof depends on

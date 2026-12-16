@@ -13,7 +13,7 @@ group occurs when $X$ has type $n$.
 ## Depends on
 
 - [Morava K-theory](morava-k-theory.md)
-- [Finite spectra](../stable-homotopy-theory/finite-spectra.md)
+- [Finite spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/finite-spectra.md)
 - [Chromatic type](chromatic-type.md)
 
 ## Sources

@@ -11,8 +11,8 @@ composition of coordinate changes.
 ## Depends on
 
 - [The Brown–Peterson spectrum](brown-peterson-spectrum.md)
-- [The smash product of spectra](../stable-homotopy-theory/smash-product-of-spectra.md)
-- [Homotopy groups of a spectrum](../stable-homotopy-theory/stable-homotopy-groups.md)
+- [The smash product of spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/smash-product-of-spectra.md)
+- [Homotopy groups of a spectrum](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/stable-homotopy-groups.md)
 - [Strict isomorphisms of formal group laws](formal-group-isomorphisms.md)
 - [p-typical formal group laws](p-typical-formal-groups.md)
 

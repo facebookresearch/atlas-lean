@@ -1,8 +1,5 @@
 # Sphere
 
-- [Sphere Suspension Nat Iso](sphere-suspension-nat-iso.md)
-- [Sphere Suspension Iso](sphere-suspension-iso.md)
-- [Sphere Suspension Iso hom naturality theory](sphere-suspension-iso-hom-naturality-the.md)
 - [Sphere Suspension Cylinder Map](sphere-suspension-cylinder-map.md)
 - [Sphere North Map](sphere-north-map.md)
 - [Sphere South Map](sphere-south-map.md)

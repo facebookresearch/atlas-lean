@@ -23,14 +23,14 @@ where $\beta$ is the mod-$p$ Bockstein homomorphism. For any degree-$2$ class $v
 
 - [Mod-2 Steenrod squares](steenrod-squares.md)
 - [Odd-prime Steenrod reduced powers and Adem relations](steenrod-reduced-powers-odd-prime.md)
-- [The cup product](../../homology-cohomology/cup-product.md)
+- [The cup product](../../homology-cohomology/singular-cohomology-and-cup-products/cup-product.md)
 
 ## Proof depends on
 
 - [Mod-2 Steenrod squares](steenrod-squares.md)
 - [Odd-prime Steenrod reduced powers and Adem relations](steenrod-reduced-powers-odd-prime.md)
-- [The cup product](../../homology-cohomology/cup-product.md)
-- [Graded commutativity of the cup product](../../homology-cohomology/cup-product-graded-commutativity.md)
+- [The cup product](../../homology-cohomology/singular-cohomology-and-cup-products/cup-product.md)
+- [Graded commutativity of the cup product](../../homology-cohomology/singular-cohomology-and-cup-products/cup-product-graded-commutativity.md)
 
 ## Sources
 

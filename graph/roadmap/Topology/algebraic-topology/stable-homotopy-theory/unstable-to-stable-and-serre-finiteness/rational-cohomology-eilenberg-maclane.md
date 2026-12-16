@@ -27,7 +27,7 @@ whose total space is contractible: when $n - 1$ is odd, the exterior generator $
 - [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
 - [Cohomological Serre spectral sequence](../../spectral-sequences/cohomological-serre-spectral-sequence.md)
 - [Multiplicative Serre spectral sequence](../../spectral-sequences/multiplicative-serre-spectral-sequence.md)
-- [The integral cohomology ring of infinite complex projective space](../../homology-cohomology/infinite-projective-space-cohomology.md)
+- [The integral cohomology ring of infinite complex projective space](../../homology-cohomology/singular-cohomology-and-cup-products/infinite-projective-space-cohomology.md)
 
 ## Sources
 

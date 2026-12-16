@@ -17,16 +17,16 @@ In particular, the de Rham cohomology of $M$ depends only on the homotopy type o
 ## Depends on
 
 - [De Rham complex and de Rham cohomology](de-rham-complex-and-cohomology.md)
-- [Singular cohomology with coefficients](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
-- [Cup product](../../../../../../Topology/algebraic-topology/homology-cohomology/cup-product.md)
+- [Singular cohomology with coefficients](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-and-cup-products/singular-cohomology-coefficients.md)
+- [Cup product](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-and-cup-products/cup-product.md)
 - [Integrating a differential form on parametrised cubes](../../periods-of-differential-forms/integration-on-parametrised-cubes.md)
 
 ## Proof depends on
 
 - [Mayer–Vietoris sequences for de Rham cohomology](mayer-vietoris-for-de-rham-cohomology.md)
 - [Poincaré lemma for de Rham cohomology of Euclidean space](poincare-lemma-euclidean.md)
-- [Singular cohomology with coefficients](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
-- [Cup product](../../../../../../Topology/algebraic-topology/homology-cohomology/cup-product.md)
+- [Singular cohomology with coefficients](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-and-cup-products/singular-cohomology-coefficients.md)
+- [Cup product](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-and-cup-products/cup-product.md)
 - [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Sources

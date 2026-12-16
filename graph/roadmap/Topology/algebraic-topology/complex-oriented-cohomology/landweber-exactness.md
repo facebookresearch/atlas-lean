@@ -16,7 +16,7 @@ For the $p$-local proof, establish the Landweber filtration theorem for finitely
 
 ## Depends on
 
-- [Generalized homology represented by a spectrum](../stable-homotopy-theory/generalized-homology.md)
+- [Generalized homology represented by a spectrum](../stable-homotopy-theory/generalized-homology-and-cohomology-theories/generalized-homology.md)
 - [p-typical formal group laws](p-typical-formal-groups.md)
 - [Complex cobordism](complex-cobordism.md)
 - [Quillen's theorem on complex cobordism](quillen-theorem.md)

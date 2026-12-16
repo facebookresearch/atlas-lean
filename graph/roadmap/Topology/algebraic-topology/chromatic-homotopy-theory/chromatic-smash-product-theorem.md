@@ -16,8 +16,8 @@ retains heights $0$ through $n$.
 ## Depends on
 
 - [Chromatic localization](chromatic-localization.md)
-- [The smash product of spectra](../stable-homotopy-theory/smash-product-of-spectra.md)
-- [Sphere spectrum](../../not-yet-classified/stable-spectra-infinity-source/sphere-spectrum.md)
+- [The smash product of spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/smash-product-of-spectra.md)
+- [Sphere spectrum](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/the-stable-infinity-category-of-spectra/stable-spectra-infinity-source/sphere-spectrum.md)
 
 ## Proof depends on
 

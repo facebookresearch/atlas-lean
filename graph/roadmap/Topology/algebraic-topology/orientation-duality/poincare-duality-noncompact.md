@@ -14,7 +14,7 @@ A good expansion of this node links each result it uses: Singular cohomology wit
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [R-orientation of a topological manifold](homological-orientation.md)
-- [Singular homology functor](../homology-cohomology/singular-homology-functor.md)
+- [Singular homology functor](../homology-cohomology/singular-homology-theory/singular-homology-functor.md)
 - [Relative cap pairings](relative-cap-product.md)
 - [Topological manifold](../../manifolds-geometric-topology/topological-manifold.md)
 - [For a compact subset $A$ of a topological $n$-manifold $M$ and a commutative ring $R$: $H_i(M, M - A; R) = 0$ for $i > n$, and a section of $M_R \to M$ determines a unique class in $H_n(M, M - A; R)$ restricting to it at each point of $A$](manifold-homology-relative-compact-set.md)
@@ -22,7 +22,7 @@ A good expansion of this node links each result it uses: Singular cohomology wit
 ## Proof depends on
 
 - [Original Grp Cat five Lemma](../../../Algebra/not-yet-classified/exactness-transport/original-grp-cat-five-lemma.md)
-- [The singular homology Mayer–Vietoris sequence](../homology-cohomology/mayer-vietoris.md)
+- [The singular homology Mayer–Vietoris sequence](../homology-cohomology/singular-homology-theory/mayer-vietoris.md)
 - [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
 
 ## Sources

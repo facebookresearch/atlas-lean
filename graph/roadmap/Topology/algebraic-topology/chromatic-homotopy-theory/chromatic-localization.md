@@ -11,8 +11,8 @@ The transition maps form the tower $\cdots\to L_2X\to L_1X\to L_0X$. For $n\ge1$
 
 ## Depends on
 
-- [Generalized homology represented by a spectrum](../stable-homotopy-theory/generalized-homology.md)
-- [The smash product of spectra](../stable-homotopy-theory/smash-product-of-spectra.md)
+- [Generalized homology represented by a spectrum](../stable-homotopy-theory/generalized-homology-and-cohomology-theories/generalized-homology.md)
+- [The smash product of spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/smash-product-of-spectra.md)
 - [Johnson–Wilson theory](johnson-wilson-theory.md)
 - [Morava K-theory](morava-k-theory.md)
 

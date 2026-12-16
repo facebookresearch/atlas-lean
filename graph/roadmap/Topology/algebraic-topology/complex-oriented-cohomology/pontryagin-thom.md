@@ -25,7 +25,7 @@ Develop the relative embedding and tubular neighborhood constructions needed for
 - [Complex cobordism](complex-cobordism.md)
 - [Classifying complex vector bundles](complex-vector-bundle-classification.md)
 - [Thom space of a complex vector bundle](thom-space.md)
-- [Homotopy groups of a spectrum](../stable-homotopy-theory/stable-homotopy-groups.md)
+- [Homotopy groups of a spectrum](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/stable-homotopy-groups.md)
 
 ## Sources
 

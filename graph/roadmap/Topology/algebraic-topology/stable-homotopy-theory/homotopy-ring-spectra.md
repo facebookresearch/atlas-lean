@@ -17,9 +17,9 @@ copies of $E$.
 
 ## Depends on
 
-- [The category of spectra](spectra.md)
-- [The smash product of spectra](smash-product-of-spectra.md)
-- [Sphere spectrum](../../not-yet-classified/stable-spectra-infinity-source/sphere-spectrum.md)
+- [The category of spectra](spectra-and-the-stable-homotopy-category/spectra.md)
+- [The smash product of spectra](spectra-and-the-stable-homotopy-category/smash-product-of-spectra.md)
+- [Sphere spectrum](spectra-and-the-stable-homotopy-category/the-stable-infinity-category-of-spectra/stable-spectra-infinity-source/sphere-spectrum.md)
 
 ## Sources
 

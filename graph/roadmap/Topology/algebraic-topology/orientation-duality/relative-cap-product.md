@@ -18,10 +18,10 @@ front-face and back-face formula as the absolute cap product.
 
 ## Depends on
 
-- [Relative singular cohomology](../homology-cohomology/relative-cohomology.md)
-- [Cap product](../homology-cohomology/cap-product.md)
-- [Relative singular homology](../homology-cohomology/singular-homology/relative-homology.md)
-- [Singular cohomology with coefficients](../homology-cohomology/singular-cohomology-coefficients.md)
+- [Relative singular cohomology](../homology-cohomology/singular-cohomology-and-cup-products/relative-cohomology.md)
+- [Cap product](../homology-cohomology/singular-cohomology-and-cup-products/cap-product.md)
+- [Relative singular homology](../homology-cohomology/singular-homology-theory/singular-homology/relative-homology.md)
+- [Singular cohomology with coefficients](../homology-cohomology/singular-cohomology-and-cup-products/singular-cohomology-coefficients.md)
 
 ## Sources
 

@@ -13,7 +13,7 @@ The comodule records strict $p$-typical coordinate changes, so calculations can 
 
 ## Depends on
 
-- [Stable homotopy groups](../stable-homotopy-theory/stable-homotopy-groups.md)
+- [Stable homotopy groups](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/stable-homotopy-groups.md)
 - [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md)
 - [Spectral sequence pages and indexing](../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md)
 - [The Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md)

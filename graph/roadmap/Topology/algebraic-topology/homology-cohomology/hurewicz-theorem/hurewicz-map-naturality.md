@@ -16,15 +16,15 @@ A good expansion of this node links each prerequisite of its statement and proof
 ## Depends on
 
 - [Integral singular homology](integral-homology.md)
-- [Long exact sequence of a pair in singular homology](../singular-homology/homology-long-exact-sequence-pair.md)
+- [Long exact sequence of a pair in singular homology](../singular-homology-theory/singular-homology/homology-long-exact-sequence-pair.md)
 - [Long exact sequence of homotopy groups of a pair](../../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
-- [Relative singular homology of a pair of spaces](../singular-homology/relative-homology.md)
+- [Relative singular homology of a pair of spaces](../singular-homology-theory/singular-homology/relative-homology.md)
 - [Relative homotopy groups of a pair of spaces](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-group.md)
 - [Relative Hurewicz map](relative-hurewicz-map.md)
 
 ## Proof depends on
 
-- [The homology of a good pair is the reduced homology of its quotient](../singular-homology/good-pair-quotient-homology.md)
+- [The homology of a good pair is the reduced homology of its quotient](../singular-homology-theory/singular-homology/good-pair-quotient-homology.md)
 
 ## Sources
 

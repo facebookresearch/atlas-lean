@@ -53,7 +53,7 @@ and the relation $h_1^3 = h_0^2 h_2$ in $E_\infty^{3,6}$ (with no higher-filtrat
 - [Mod-2 Steenrod squares](steenrod-squares.md)
 - [Odd-prime Steenrod reduced powers and Adem relations](steenrod-reduced-powers-odd-prime.md)
 - [Cartan formula for Steenrod operations](cartan-formula-steenrod-operations.md)
-- [The integral cohomology ring of finite complex projective space](../../homology-cohomology/projective-space-cohomology.md)
+- [The integral cohomology ring of finite complex projective space](../../homology-cohomology/singular-cohomology-and-cup-products/projective-space-cohomology.md)
 
 ## Sources
 

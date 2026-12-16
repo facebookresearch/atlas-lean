@@ -27,7 +27,7 @@ Break the proof into: (1) inductive Serre spectral sequence computation of $H^*(
 ## Depends on
 
 - [The mod-p Steenrod algebra](steenrod-algebra.md)
-- [Eilenberg–MacLane spectra](../spectra-and-framed-bordism/eilenberg-maclane-spectrum.md)
+- [Eilenberg–MacLane spectra](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/eilenberg-maclane-spectrum.md)
 - [Classification of unstable cohomology operations](../unstable-to-stable-and-serre-finiteness/cohomology-operations-classification.md)
 
 ## Proof depends on

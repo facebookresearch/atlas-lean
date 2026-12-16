@@ -23,15 +23,15 @@ of $H^*(Y; \mathbb{F}_p)$. The canonical (cobar) Adams resolution chooses $K_s =
 
 ## Depends on
 
-- [The category of spectra](../spectra.md)
-- [Triangulated structure on the stable homotopy category](../spectra-and-framed-bordism/triangulated-structure-stable-homotopy-category.md)
-- [Eilenberg–MacLane spectra](../spectra-and-framed-bordism/eilenberg-maclane-spectrum.md)
+- [The category of spectra](../spectra-and-the-stable-homotopy-category/spectra.md)
+- [Triangulated structure on the stable homotopy category](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/triangulated-structure-stable-homotopy-category.md)
+- [Eilenberg–MacLane spectra](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/eilenberg-maclane-spectrum.md)
 - [The mod-p Steenrod algebra](steenrod-algebra.md)
 
 ## Proof depends on
 
-- [Triangulated structure on the stable homotopy category](../spectra-and-framed-bordism/triangulated-structure-stable-homotopy-category.md)
-- [Eilenberg–MacLane spectra](../spectra-and-framed-bordism/eilenberg-maclane-spectrum.md)
+- [Triangulated structure on the stable homotopy category](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/triangulated-structure-stable-homotopy-category.md)
+- [Eilenberg–MacLane spectra](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/eilenberg-maclane-spectrum.md)
 - [Serre–Cartan admissible basis of the Steenrod algebra](serre-cartan-admissible-basis.md)
 
 ## Sources

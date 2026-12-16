@@ -8,9 +8,9 @@ For a homotopy commutative ring spectrum $E$, a complex orientation determines a
 
 ## Depends on
 
-- [Spectra](../stable-homotopy-theory/spectra.md)
-- [Sequential spectra of based spaces](../stable-homotopy-theory/sequential-spectra.md)
-- [Sequential and symmetric models of spectra](../stable-homotopy-theory/sequential-spectrum-comparison.md)
+- [Spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/spectra.md)
+- [Sequential spectra of based spaces](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/sequential-spectra.md)
+- [Sequential and symmetric models of spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/sequential-spectrum-comparison.md)
 - [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)
 - [Classifying complex vector bundles](complex-vector-bundle-classification.md)
 - [Complex orientation](complex-orientation.md)

@@ -14,7 +14,7 @@ For example, let $H\subset\mathbb{CP}^i\times\mathbb{CP}^j$ be a smooth hypersur
 
 - [Thom isomorphism for complex bundles](thom-isomorphism.md), for the class dual to the transverse zero set of the ambient line bundle.
 - [Relative fundamental class](../orientation-duality/relative-fundamental-class.md), for the vanishing of the evaluations on oriented boundaries.
-- [Cohomology of projective space](../homology-cohomology/projective-space-cohomology.md), for the ring truncations and the evaluation of the top monomial.
+- [Cohomology of projective space](../homology-cohomology/singular-cohomology-and-cup-products/projective-space-cohomology.md), for the ring truncations and the evaluation of the top monomial.
 
 ## Sources
 

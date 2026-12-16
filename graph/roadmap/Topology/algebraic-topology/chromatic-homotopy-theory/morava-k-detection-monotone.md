@@ -33,7 +33,7 @@ so a nonzero finite $p$-local spectrum has nonzero $K(n)$-homology.
 
 ## Depends on
 
-- [Finite spectra](../stable-homotopy-theory/finite-spectra.md)
+- [Finite spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/finite-spectra.md)
 - [Morava K-theory](morava-k-theory.md)
 
 ## Proof depends on

@@ -34,7 +34,7 @@ Break the construction into: (1) exact couple of the Adams tower $Y_{s+1} \to Y_
 
 - [Mod-p Adams resolution of a spectrum](adams-resolution.md)
 - [Milnor dual Steenrod algebra](milnor-dual-steenrod-algebra.md)
-- [Finite spectra](../finite-spectra.md)
+- [Finite spectra](../spectra-and-the-stable-homotopy-category/finite-spectra.md)
 - [Exact couples](../../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md)
 - [Spectral sequence pages and indexing](../../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md)
 
@@ -43,7 +43,7 @@ Break the construction into: (1) exact couple of the Adams tower $Y_{s+1} \to Y_
 - [Mod-p Adams resolution of a spectrum](adams-resolution.md)
 - [Serre–Cartan admissible basis of the Steenrod algebra](serre-cartan-admissible-basis.md)
 - [Milnor dual Steenrod algebra](milnor-dual-steenrod-algebra.md)
-- [Triangulated structure on the stable homotopy category](../spectra-and-framed-bordism/triangulated-structure-stable-homotopy-category.md)
+- [Triangulated structure on the stable homotopy category](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/triangulated-structure-stable-homotopy-category.md)
 - [Exact couples](../../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md)
 
 ## Sources

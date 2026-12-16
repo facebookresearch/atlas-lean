@@ -10,11 +10,11 @@ $\partial M=\varnothing$, this is the ordinary fundamental class.
 ## Depends on
 
 - [R-orientation of the interior](homological-orientation.md)
-- [Relative singular homology](../homology-cohomology/singular-homology/relative-homology.md)
+- [Relative singular homology](../homology-cohomology/singular-homology-theory/singular-homology/relative-homology.md)
 
 ## Proof depends on
 
-- [Excision](../homology-cohomology/excision.md): compare relative groups near the boundary and on a compact subset of the interior.
+- [Excision](../homology-cohomology/singular-homology-theory/excision.md): compare relative groups near the boundary and on a compact subset of the interior.
 
 ## Expansion
 

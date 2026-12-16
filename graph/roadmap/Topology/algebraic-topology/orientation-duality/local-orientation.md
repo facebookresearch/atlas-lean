@@ -6,7 +6,7 @@ Let $n \ge 0$ and let $M$ be an $n$-manifold in the sense of the source: a Hausd
 
 - [Hausdorff space](../../general-topology/hausdorff-separation/hausdorff-space.md)
 - [Homeomorphism](../../topological-spaces/homeomorphism.md)
-- [Relative singular homology of a pair of spaces](../homology-cohomology/singular-homology/relative-homology.md)
+- [Relative singular homology of a pair of spaces](../homology-cohomology/singular-homology-theory/singular-homology/relative-homology.md)
 
 ## Sources
 

@@ -37,7 +37,7 @@ Break Milnor's proof into: (1) definition of the dual coaction $\lambda^* \colon
 
 - [The mod-p Steenrod algebra](steenrod-algebra.md)
 - [Serre–Cartan admissible basis of the Steenrod algebra](serre-cartan-admissible-basis.md)
-- [Eilenberg–MacLane spectra](../spectra-and-framed-bordism/eilenberg-maclane-spectrum.md)
+- [Eilenberg–MacLane spectra](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/eilenberg-maclane-spectrum.md)
 
 ## Proof depends on
 

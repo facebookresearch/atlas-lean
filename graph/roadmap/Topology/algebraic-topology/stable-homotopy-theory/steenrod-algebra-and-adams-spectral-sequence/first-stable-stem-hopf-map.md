@@ -30,7 +30,7 @@ $$
 - [Low-stem odd-prime Adams E2-page](adams-e2-odd-prime-low-stem.md)
 - [Adams filtration detection of multiplication by p](adams-filtration-multiplication-by-p.md)
 - [Mod-2 Steenrod squares](steenrod-squares.md)
-- [The integral cohomology ring of finite complex projective space](../../homology-cohomology/projective-space-cohomology.md)
+- [The integral cohomology ring of finite complex projective space](../../homology-cohomology/singular-cohomology-and-cup-products/projective-space-cohomology.md)
 - [Sharpness of the Freudenthal stability bound at the 2-sphere](../unstable-to-stable-and-serre-finiteness/freudenthal-stability-bound-sharpness.md)
 
 ## Sources

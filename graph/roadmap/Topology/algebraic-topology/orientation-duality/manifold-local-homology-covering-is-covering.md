@@ -10,8 +10,8 @@ Let $R$ be a commutative ring with identity, let $M$ be an $n$-manifold (a Hausd
 
 ## Proof depends on
 
-- [Excision in relative singular homology](../homology-cohomology/excision.md)
-- [Homotopy invariance of relative singular homology with coefficients in an abelian group $G$: maps of pairs $(X, A) \to (Y, B)$ homotopic through maps of pairs induce the same homomorphisms $H_n(X, A; G) \to H_n(Y, B; G)$](../homology-cohomology/singular-homology/relative-homology-coefficients-homotopy-invariance.md)
+- [Excision in relative singular homology](../homology-cohomology/singular-homology-theory/excision.md)
+- [Homotopy invariance of relative singular homology with coefficients in an abelian group $G$: maps of pairs $(X, A) \to (Y, B)$ homotopic through maps of pairs induce the same homomorphisms $H_n(X, A; G) \to H_n(Y, B; G)$](../homology-cohomology/singular-homology-theory/singular-homology/relative-homology-coefficients-homotopy-invariance.md)
 
 ## Sources
 

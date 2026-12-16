@@ -13,8 +13,8 @@ $E_\infty$-algebra.
 
 ## Depends on
 
-- [The category of spectra](spectra.md)
-- [The smash product of spectra](smash-product-of-spectra.md)
+- [The category of spectra](spectra-and-the-stable-homotopy-category/spectra.md)
+- [The smash product of spectra](spectra-and-the-stable-homotopy-category/smash-product-of-spectra.md)
 - [Homotopy ring spectra](homotopy-ring-spectra.md)
 
 ## Sources

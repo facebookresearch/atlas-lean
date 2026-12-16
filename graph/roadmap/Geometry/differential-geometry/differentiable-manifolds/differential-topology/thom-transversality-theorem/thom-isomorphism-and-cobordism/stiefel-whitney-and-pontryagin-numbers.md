@@ -20,8 +20,8 @@ The proof uses the bundle isomorphism $TW|_M \cong TM \oplus \underline{\mathbb{
 
 - [Unoriented and oriented smooth cobordism rings](smooth-cobordism-rings.md)
 - [Pontryagin classes via Chern–Weil theory](../../../vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/pontryagin-classes-via-chern-weil.md)
-- [Singular cohomology with coefficients](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
-- [Cup product](../../../../../../Topology/algebraic-topology/homology-cohomology/cup-product.md)
+- [Singular cohomology with coefficients](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-and-cup-products/singular-cohomology-coefficients.md)
+- [Cup product](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-and-cup-products/cup-product.md)
 - [Fundamental class of a closed R-oriented manifold](../../../../../../Topology/algebraic-topology/orientation-duality/fundamental-class.md)
 - [Integral of a compactly supported top form](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 

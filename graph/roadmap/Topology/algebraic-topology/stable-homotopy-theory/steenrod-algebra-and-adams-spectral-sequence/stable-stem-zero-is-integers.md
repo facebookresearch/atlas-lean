@@ -12,7 +12,7 @@ In the mod-$p$ Adams spectral sequence for every prime $p$, stem $t - s = 0$ sat
 
 ## Depends on
 
-- [Comparison of suspension-colimit and spectrum homotopy groups](../spectra-and-framed-bordism/stabilization-colimit-spectrum-homotopy.md)
+- [Comparison of suspension-colimit and spectrum homotopy groups](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/stabilization-colimit-spectrum-homotopy.md)
 - [Freudenthal suspension theorem](../unstable-to-stable-and-serre-finiteness/freudenthal-suspension-theorem.md)
 - [Low-stem mod-2 Adams E2-page through stem five](adams-e2-low-stem-mod-two.md)
 - [Low-stem odd-prime Adams E2-page](adams-e2-odd-prime-low-stem.md)
@@ -20,7 +20,7 @@ In the mod-$p$ Adams spectral sequence for every prime $p$, stem $t - s = 0$ sat
 
 ## Proof depends on
 
-- [Comparison of suspension-colimit and spectrum homotopy groups](../spectra-and-framed-bordism/stabilization-colimit-spectrum-homotopy.md)
+- [Comparison of suspension-colimit and spectrum homotopy groups](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/stabilization-colimit-spectrum-homotopy.md)
 - [Freudenthal suspension theorem](../unstable-to-stable-and-serre-finiteness/freudenthal-suspension-theorem.md)
 - [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](../../homology-cohomology/hurewicz-theorem/hurewicz-theorem.md)
 - [Low-stem mod-2 Adams E2-page through stem five](adams-e2-low-stem-mod-two.md)

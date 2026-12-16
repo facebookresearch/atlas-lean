@@ -8,10 +8,10 @@ A finite-spectrum form uses the height theories: if a map $f:X\to Y$ of finite $
 
 - [Complex cobordism](../complex-oriented-cohomology/complex-cobordism.md)
 - [Morava K-theory](morava-k-theory.md)
-- [Finite spectra](../stable-homotopy-theory/finite-spectra.md)
+- [Finite spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/finite-spectra.md)
 - [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md).
-- [Homotopy groups of a spectrum](../stable-homotopy-theory/stable-homotopy-groups.md)
-- [The smash product of spectra](../stable-homotopy-theory/smash-product-of-spectra.md)
+- [Homotopy groups of a spectrum](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/stable-homotopy-groups.md)
+- [The smash product of spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/smash-product-of-spectra.md)
 
 ## Expansion
 

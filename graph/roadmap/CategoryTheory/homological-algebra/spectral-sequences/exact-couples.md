@@ -12,7 +12,7 @@ For an increasing filtration of a space by subspaces $X_p$, fix coefficients in 
 ## Depends on
 
 - [Exactness of sequences of groups](../../../Algebra/modules/exact-sequence-groups.md): the image of each map in the triangle is the kernel of the next.
-- [The long exact sequence of a pair](../../../Topology/algebraic-topology/homology-cohomology/singular-homology/homology-long-exact-sequence-pair.md): the exact couple of a filtration of spaces arranges these sequences in a single triangle.
+- [The long exact sequence of a pair](../../../Topology/algebraic-topology/homology-cohomology/singular-homology-theory/singular-homology/homology-long-exact-sequence-pair.md): the exact couple of a filtration of spaces arranges these sequences in a single triangle.
 
 ## Proof sketch
 

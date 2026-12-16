@@ -7,7 +7,7 @@ Let $R$ be a commutative ring with identity and let $M$ be a closed connected $n
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Closed manifold, not required to be connected](../../manifolds-geometric-topology/closed-topological-manifold.md)
 - [Connected space](../../general-topology/connectedness/connected-space.md)
-- [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](../homology-cohomology/singular-homology/relative-homology-with-coefficients.md)
+- [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](../homology-cohomology/singular-homology-theory/singular-homology/relative-homology-with-coefficients.md)
 
 ## Proof depends on
 

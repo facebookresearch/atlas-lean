@@ -10,8 +10,8 @@ As a set, $M_R$ consists of the classes $\alpha_x \in H_n(M \mid x; R)$ for all 
 - [Hausdorff space](../../general-topology/hausdorff-separation/hausdorff-space.md)
 - [Homeomorphism](../../topological-spaces/homeomorphism.md)
 - [Open ball in a pseudometric space](../../metric-spaces/metric-open-ball.md)
-- [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](../homology-cohomology/singular-homology/relative-homology-with-coefficients.md)
-- [Homomorphisms $f_*\colon H_n(X, A; G) \to H_n(Y, B; G)$ induced on relative singular homology by a continuous map of pairs $f\colon (X, A) \to (Y, B)$](../homology-cohomology/singular-homology/relative-homology-induced-homomorphism.md)
+- [Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$](../homology-cohomology/singular-homology-theory/singular-homology/relative-homology-with-coefficients.md)
+- [Homomorphisms $f_*\colon H_n(X, A; G) \to H_n(Y, B; G)$ induced on relative singular homology by a continuous map of pairs $f\colon (X, A) \to (Y, B)$](../homology-cohomology/singular-homology-theory/singular-homology/relative-homology-induced-homomorphism.md)
 - [Topological space](../../topological-spaces/topological-space.md)
 
 ## Sources

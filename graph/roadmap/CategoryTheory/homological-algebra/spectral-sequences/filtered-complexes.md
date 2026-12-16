@@ -15,8 +15,8 @@ A class on the first page has a representative in $F_pC_{p+q}$ whose boundary li
 ## Example
 
 A filtration of a space by subspaces $X_p$ gives the filtration
-$F_pC=C_\bullet(X_p;R)$ of its [singular chain complex](../../../Topology/algebraic-topology/homology-cohomology/singular-chain-complex-functor.md).
-Its quotients are the [relative chain complexes](../../../Topology/algebraic-topology/homology-cohomology/singular-homology/relative-homology.md)
+$F_pC=C_\bullet(X_p;R)$ of its [singular chain complex](../../../Topology/algebraic-topology/homology-cohomology/singular-homology-theory/singular-chain-complex-functor.md).
+Its quotients are the [relative chain complexes](../../../Topology/algebraic-topology/homology-cohomology/singular-homology-theory/singular-homology/relative-homology.md)
 of successive subspaces.
 
 ## Expansion

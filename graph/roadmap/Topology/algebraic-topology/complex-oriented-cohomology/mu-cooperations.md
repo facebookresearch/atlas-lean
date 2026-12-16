@@ -17,8 +17,8 @@ Compute the homology of the universal Thom spaces and identify the polynomial ge
 ## Depends on
 
 - [Complex cobordism](complex-cobordism.md)
-- [Homotopy groups of a spectrum](../stable-homotopy-theory/stable-homotopy-groups.md)
-- [Smash product of spectra](../stable-homotopy-theory/smash-product-of-spectra.md)
+- [Homotopy groups of a spectrum](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/stable-homotopy-groups.md)
+- [Smash product of spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/smash-product-of-spectra.md)
 - [Strict isomorphisms of formal group laws](formal-group-isomorphisms.md)
 - [Quillen's theorem on complex cobordism](quillen-theorem.md)
 

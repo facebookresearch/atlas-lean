@@ -23,7 +23,7 @@ Separate the affine chart, its compactification, the attachment at infinity and 
 - [Projective space as lines](../../b-zout-s-theorem/proj-space.md)
 - [The sphere modulo antipodes](../../../../Topology/continua-infinite-dimensional/topology-of-infinite-dimensional-banach-and-hilb/projective-hilbert-space.md)
 - [Homotopy of continuous maps](../../../../Topology/algebraic-topology/homotopy-theory/homotopy.md)
-- [Singular cohomology with coefficients](../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
+- [Singular cohomology with coefficients](../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-and-cup-products/singular-cohomology-coefficients.md)
 
 ## Proof depends on
 

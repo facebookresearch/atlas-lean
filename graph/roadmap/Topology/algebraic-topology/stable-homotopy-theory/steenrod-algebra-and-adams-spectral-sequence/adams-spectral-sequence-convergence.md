@@ -27,13 +27,13 @@ Break the proof into: (1) identification of $\operatorname{holim}_s (Y / Y_s)$ w
 
 - [Classical mod-p Adams spectral sequence](classical-adams-spectral-sequence.md)
 - [Convergence and extensions](../../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md)
-- [Milnor exact sequence for a tower of spectra](../milnor-exact-sequence-of-a-tower.md)
+- [Milnor exact sequence for a tower of spectra](../spectra-and-the-stable-homotopy-category/milnor-exact-sequence-of-a-tower.md)
 - [Serre finiteness theorem for homotopy groups of spheres](../unstable-to-stable-and-serre-finiteness/serre-finiteness-theorem.md)
 
 ## Proof depends on
 
 - [Classical mod-p Adams spectral sequence](classical-adams-spectral-sequence.md)
-- [Milnor exact sequence for a tower of spectra](../milnor-exact-sequence-of-a-tower.md)
+- [Milnor exact sequence for a tower of spectra](../spectra-and-the-stable-homotopy-category/milnor-exact-sequence-of-a-tower.md)
 - [Convergence and extensions](../../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md)
 - [Serre finiteness theorem for homotopy groups of spheres](../unstable-to-stable-and-serre-finiteness/serre-finiteness-theorem.md)
 

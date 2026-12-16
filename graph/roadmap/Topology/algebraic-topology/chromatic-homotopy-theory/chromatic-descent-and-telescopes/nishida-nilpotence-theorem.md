@@ -13,7 +13,7 @@ This follows directly from the Devinatz–Hopkins–Smith nilpotence theorem app
 ## Depends on
 
 - [The nilpotence theorem](../nilpotence-theorem.md)
-- [Homotopy groups of a spectrum](../../stable-homotopy-theory/stable-homotopy-groups.md)
+- [Homotopy groups of a spectrum](../../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/stable-homotopy-groups.md)
 - [Serre finiteness theorem for homotopy groups of spheres](../../stable-homotopy-theory/unstable-to-stable-and-serre-finiteness/serre-finiteness-theorem.md)
 
 ## Proof depends on

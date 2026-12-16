@@ -25,7 +25,7 @@ Break the Hill–Hopkins–Ravenel proof into its five equivariant pillars for t
 - [Browder theorem on the Kervaire invariant](browder-kervaire-invariant-criterion.md)
 - [Complex cobordism](../../complex-oriented-cohomology/complex-cobordism.md)
 - [Ring spectra](../ring-spectra.md)
-- [Orthogonal spectra](../spectra-and-framed-bordism/orthogonal-spectra.md)
+- [Orthogonal spectra](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/orthogonal-spectra.md)
 
 ## Sources
 

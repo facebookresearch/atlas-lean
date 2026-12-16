@@ -27,14 +27,14 @@ $$
 ## Depends on
 
 - [Farber's topological complexity of a configuration space](farber-topological-complexity.md)
-- [The cup product in singular cohomology](../../../../Topology/algebraic-topology/homology-cohomology/cup-product.md)
-- [Graded commutativity of the cup product](../../../../Topology/algebraic-topology/homology-cohomology/cup-product-graded-commutativity.md)
+- [The cup product in singular cohomology](../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-and-cup-products/cup-product.md)
+- [Graded commutativity of the cup product](../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-and-cup-products/cup-product-graded-commutativity.md)
 
 ## Proof depends on
 
 - [Farber's topological complexity of a configuration space](farber-topological-complexity.md)
-- [The cup product in singular cohomology](../../../../Topology/algebraic-topology/homology-cohomology/cup-product.md)
-- [Graded commutativity of the cup product](../../../../Topology/algebraic-topology/homology-cohomology/cup-product-graded-commutativity.md)
+- [The cup product in singular cohomology](../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-and-cup-products/cup-product.md)
+- [Graded commutativity of the cup product](../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-and-cup-products/cup-product-graded-commutativity.md)
 
 ## Sources
 

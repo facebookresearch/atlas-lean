@@ -5,7 +5,7 @@ For a finite $p$-local spectrum $X$, its chromatic type is the least $n\ge0$ wit
 ## Depends on
 
 - [Morava K-theory](morava-k-theory.md)
-- [Finite spectra](../stable-homotopy-theory/finite-spectra.md)
+- [Finite spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/finite-spectra.md)
 
 ## Sources
 

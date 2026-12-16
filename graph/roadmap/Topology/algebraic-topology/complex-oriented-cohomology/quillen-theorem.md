@@ -13,7 +13,7 @@ In Ravenel's proof, compute ordinary homology of $MU$ and the image of the stabl
 - [Complex cobordism](complex-cobordism.md)
 - [Formal group law of a complex orientation](orientation-formal-group-law.md)
 - [Lazard ring](lazard-ring.md)
-- [Homotopy groups of a spectrum](../stable-homotopy-theory/stable-homotopy-groups.md)
+- [Homotopy groups of a spectrum](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/stable-homotopy-groups.md)
 
 ## Proof depends on
 

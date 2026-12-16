@@ -20,15 +20,15 @@ equivalence is stated for finite spectra.
 ## Depends on
 
 - [Chromatic localization](chromatic-localization.md)
-- [Finite spectra](../stable-homotopy-theory/finite-spectra.md)
-- [Homotopy groups of a spectrum](../stable-homotopy-theory/stable-homotopy-groups.md)
+- [Finite spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/finite-spectra.md)
+- [Homotopy groups of a spectrum](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/stable-homotopy-groups.md)
 - [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
 
 ## Proof depends on
 
 - [The Adams–Novikov spectral sequence](adams-novikov-spectral-sequence.md), for the filtration on homotopy groups.
 - [Johnson–Wilson localization is smashing](chromatic-smash-product-theorem.md), for the $BP$-convergence of the localization fibers in Ravenel's argument.
-- [Milnor exact sequence for a tower of spectra](../stable-homotopy-theory/milnor-exact-sequence-of-a-tower.md), for both the tower of fibers and the displayed exact sequence.
+- [Milnor exact sequence for a tower of spectra](../stable-homotopy-theory/spectra-and-the-stable-homotopy-category/milnor-exact-sequence-of-a-tower.md), for both the tower of fibers and the displayed exact sequence.
 - [Mittag–Leffler towers have vanishing first derived limit](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md), to conclude vanishing on the tower of fibers once its groups are pro-zero.
 
 ## Expansion

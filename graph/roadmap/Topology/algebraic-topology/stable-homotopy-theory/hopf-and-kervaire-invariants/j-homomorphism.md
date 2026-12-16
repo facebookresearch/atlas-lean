@@ -20,14 +20,14 @@ Under the Pontryagin–Thom isomorphism $\Omega_k^{\mathrm{fr}} \xrightarrow{\si
 
 ## Depends on
 
-- [Comparison of suspension-colimit and spectrum homotopy groups](../spectra-and-framed-bordism/stabilization-colimit-spectrum-homotopy.md)
-- [Pontryagin–Thom isomorphism for framed cobordism](../spectra-and-framed-bordism/pontryagin-thom-framed-bordism.md)
+- [Comparison of suspension-colimit and spectrum homotopy groups](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/stabilization-colimit-spectrum-homotopy.md)
+- [Pontryagin–Thom isomorphism for framed cobordism](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/pontryagin-thom-framed-bordism.md)
 - [Suspension homomorphism on homotopy groups](../unstable-to-stable-and-serre-finiteness/suspension-homomorphism.md)
 
 ## Proof depends on
 
-- [Comparison of suspension-colimit and spectrum homotopy groups](../spectra-and-framed-bordism/stabilization-colimit-spectrum-homotopy.md)
-- [Pontryagin–Thom isomorphism for framed cobordism](../spectra-and-framed-bordism/pontryagin-thom-framed-bordism.md)
+- [Comparison of suspension-colimit and spectrum homotopy groups](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/stabilization-colimit-spectrum-homotopy.md)
+- [Pontryagin–Thom isomorphism for framed cobordism](../spectra-and-the-stable-homotopy-category/spectra-and-framed-bordism/pontryagin-thom-framed-bordism.md)
 - [Freudenthal suspension theorem](../unstable-to-stable-and-serre-finiteness/freudenthal-suspension-theorem.md)
 
 ## Sources

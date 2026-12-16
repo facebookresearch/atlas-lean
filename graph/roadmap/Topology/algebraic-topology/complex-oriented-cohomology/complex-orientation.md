@@ -11,10 +11,10 @@ For example, Morava $K$-theory admits a complex orientation at the prime $2$, wh
 
 ## Depends on
 
-- [Cohomology represented by a spectrum](../stable-homotopy-theory/spectrum-cohomology.md)
+- [Cohomology represented by a spectrum](../stable-homotopy-theory/generalized-homology-and-cohomology-theories/spectrum-cohomology.md)
 - [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)
 - [Classifying complex vector bundles](complex-vector-bundle-classification.md)
-- [The integral cohomology ring of finite complex projective space](../homology-cohomology/projective-space-cohomology.md)
+- [The integral cohomology ring of finite complex projective space](../homology-cohomology/singular-cohomology-and-cup-products/projective-space-cohomology.md)
 
 ## Sources
 

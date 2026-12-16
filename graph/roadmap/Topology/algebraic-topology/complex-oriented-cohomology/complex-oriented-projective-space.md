@@ -22,7 +22,7 @@ does not require the coefficient groups in odd degrees to vanish.
 
 ## Proof depends on
 
-- [The integral cohomology ring of finite complex projective space](../homology-cohomology/projective-space-cohomology.md)
+- [The integral cohomology ring of finite complex projective space](../homology-cohomology/singular-cohomology-and-cup-products/projective-space-cohomology.md)
 - [Atiyah–Hirzebruch spectral sequence](../spectral-sequences/atiyah-hirzebruch-spectral-sequence.md)
 
 ## Sources
