@@ -80,7 +80,7 @@
 - [Mode mix eq](mode-mix-eq.md)
 - [Mode mu eq](mode-mu-eq.md)
 - [Kernel le mode](kernel-le-mode.md)
-- [Complete Score stops iff](complete-score-stops-iff.md)
+- [Monotonicity equivalence of the real logarithm on positive reals](complete-score-stops-iff.md)
 - [Auxiliary eq](auxiliary-eq.md)
 - [Auxiliary le em Step](auxiliary-le-em-step.md)
 - [Counts indicators sites](counts-indicators-sites.md)

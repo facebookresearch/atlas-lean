@@ -140,7 +140,8 @@ example (x : I) {τ : SamplePath → WithTop ℝ≥0} (hτ : IsStoppingTime (nat
           ∂neutralKernel t
             (projIcc (0 : ℝ) 1 zero_le_one (stoppedValue (modifiedProcess x) τ ω))) :=
   condExp_indicator_comp_stoppedValue_add (continuous_modifiedProcess x)
-    (stronglyAdapted_naturalFiltration x)
+    (show StronglyAdapted (naturalFiltration x) (modifiedProcess x) from
+      Filtration.stronglyAdapted_natural _)
     (fun _ _ hst g => condExp_modifiedProcess_eq_wfSemigroup x hst g) hτ t
     (measurable_const.indicator measurableSet_Iio) (C := 1)
     (fun _ => (norm_indicator_le_norm_self _ _).trans (by simp))
@@ -158,7 +159,8 @@ example (x : I) {τ : SamplePath → WithTop ℝ≥0} (hτ : IsStoppingTime (nat
           ∂finiteChainKernel neutralKernel 0 ![1, 2]
             (projIcc (0 : ℝ) 1 zero_le_one (stoppedValue (modifiedProcess x) τ ω))) :=
   condExp_indicator_finite_stoppedValue_add (continuous_modifiedProcess x)
-    (stronglyAdapted_naturalFiltration x)
+    (show StronglyAdapted (naturalFiltration x) (modifiedProcess x) from
+      Filtration.stronglyAdapted_natural _)
     (fun _ _ hst g => condExp_modifiedProcess_eq_wfSemigroup x hst g) hτ
     (t := ![1, 2]) (fun i j hij => by fin_cases i <;> fin_cases j <;> simp_all)
     (measurable_const.indicator (measurableSet_le (measurable_pi_apply 0) (measurable_pi_apply 1)))

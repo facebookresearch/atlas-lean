@@ -285,7 +285,7 @@ theorem isWrightFisherSolution_zero_modifiedProcess (x : I) :
     KimuraFixationProcess.IsWrightFisherSolution 0 (naturalFiltration x) (rawMeasure x)
       (modifiedProcess x) :=
   isWrightFisherSolution_zero_of_markov (modifiedProcess_mem_Icc x) (continuous_modifiedProcess x)
-    (stronglyAdapted_naturalFiltration x) fun _ _ hst g =>
+    (Filtration.stronglyAdapted_natural _) fun _ _ hst g =>
       condExp_modifiedProcess_eq_wfSemigroup x hst g
 
 end MathlibExt.Biology.PopulationGenetics.Diffusion.NeutralMartingaleProblem

@@ -40,7 +40,7 @@
 - [Sample estimate of a fusion probability](fusion-fraction.md)
 - [Fused genes](fused-genes.md)
 - [Posterior probabilities are at most one](posterior-prob-le-one.md)
-- [The allocation space has posterior probability one](posterior-prob-univ.md)
+- [Division of a nonzero finite extended nonnegative real by itself](posterior-prob-univ.md)
 - [Every gene is fused across one dataset](fusion-prob-singleton.md)
 - [Fusion across more datasets is less probable](fusion-prob-anti.md)
 - [Sample fusion fractions lie in the unit interval](fusion-fraction-mem-icc.md)

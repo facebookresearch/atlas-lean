@@ -97,16 +97,11 @@ theorem ConeSubset.image_maximum {n m : ℕ} (f : Vertex.{u} n →o Vertex.{u} m
   change (a.vertices.image f).max' _ = f (a.vertices.max' _)
   exact Finset.max'_image f.monotone a.vertices _
 
-/-- Whole subset images retain the original inclusion order. -/
-theorem ConeSubset.image_mono {n m : ℕ} (f : Vertex.{u} n →o Vertex.{u} m)
-    {i : Vertex.{u} n} {a b : ConeSubset i} (h : a ≤ b) : a.image f ≤ b.image f :=
-  Finset.image_subset_image h
-
 /-- A monotone original ordinal map induces the genuine whole cone-subset functor. -/
 def coneImageFunctor {n m : ℕ} (f : Vertex.{u} n →o Vertex.{u} m) (i : Vertex.{u} n) :
     ConeSubset i ⥤ ConeSubset (f i) where
   obj a := a.image f
-  map h := homOfLE (ConeSubset.image_mono f (leOfHom h))
+  map h := homOfLE (Finset.image_subset_image (leOfHom h))
 
 /-- Its native nerve map preserves precisely the original maximum-preserving marking. -/
 def coneImage {n m : ℕ} (f : Vertex.{u} n →o Vertex.{u} m) (i : Vertex.{u} n) :

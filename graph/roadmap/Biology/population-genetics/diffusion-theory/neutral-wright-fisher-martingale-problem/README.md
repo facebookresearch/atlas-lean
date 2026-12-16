@@ -11,7 +11,7 @@
 - [Continuous realization as a process with values in the unit interval](modified-state.md)
 - [At each fixed time the realization equals the coordinate almost surely](modified-state-ae-eq-eval.md)
 - [Natural filtration of the realization](natural-filtration.md)
-- [The realization is adapted to its natural filtration](strongly-adapted-natural-filtration.md)
+- [A strongly measurable process is strongly adapted to its natural filtration](strongly-adapted-natural-filtration.md)
 - [Earlier values of the realization are measurable at later times](measurable-modified-process-natural-filt.md)
 
 ## Laws of the realization
