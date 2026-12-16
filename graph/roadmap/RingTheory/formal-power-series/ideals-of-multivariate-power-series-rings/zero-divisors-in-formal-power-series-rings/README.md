@@ -8,7 +8,7 @@ No separate $1_R\ne0_R$ assumption is needed. This is a statement about zero pro
 
 ## Idea
 
-A nonzero initial coefficient detects whether a series can annihilate another. This connects coefficient regularity, regular monomials, and the product of nonzero formal series.
+Well-order the variables and use the associated lexicographic monomial order. For nonzero series $F,G$ with least supported exponents $a,b$, every coefficient of $FG$ below $a+b$ vanishes, and the coefficient at $a+b$ is $F_aG_b$. Over a semiring without zero divisors this coefficient is nonzero. For a general semiring the one-sided constant-term tests instead require that the constant coefficient be a non-zero-divisor on the relevant side; a nonzero coefficient alone does not suffice. The monomial test likewise depends on regularity of its coefficient.
 
 Related reading: [Units of the power series ring](../../units-order-and-completion/unit-criterion.md), [Order of a product of formal power series](../../units-order-and-completion/order-of-a-product.md), [Power series over a domain form a domain](../../units-order-and-completion/power-series-over-a-domain.md).
 
