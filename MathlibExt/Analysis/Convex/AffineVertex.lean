@@ -76,7 +76,7 @@ theorem precedence_le_iff {ι : Type*} [Fintype ι]
 possibly empty finite vertex set exactly when it holds at every vertex. This is
 the fixed-schedule vertex certificate: precedence inequalities with
 affine durations need only be checked at hull vertices. -/
-theorem affineFun_nonneg_hull_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem affineFun_nonneg_hull_iff {ι : Type*} [Fintype ι]
     (s : Finset (ι → ℝ))
     (c : ℝ) (p : ι → ℝ) :
     (∀ x ∈ convexHull ℝ (s : Set (ι → ℝ)), 0 ≤ affineFun c p x)
