@@ -21,11 +21,11 @@ Related reading: [Perfect field](../perfect-field.md), [The purely inseparable e
 - [The equality test over a reduced base ring](equality-over-a-reduced-ring.md) — simplifies that criterion using reducedness.
 - [Addition of representatives at different Frobenius stages](adding-stage-representatives.md) — calculates the additive operation in representatives.
 - [Multiplication of representatives at different Frobenius stages](multiplying-stage-representatives.md) — calculates the multiplicative operation in representatives.
-- [The canonical map from a ring to its perfect closure](stage-zero-map.md) — embeds the starting data in the construction.
-- [Iterated Frobenius recovers the initial-stage image](returning-to-stage-zero.md) — relates a representative and the image of its iterated Frobenius.
+- [The canonical map from a ring to its perfect closure](stage-zero-map.md) — sends each element to its class at stage zero; different elements can have the same image.
+- [Iterated Frobenius recovers the initial-stage image](returning-to-stage-zero.md) — raising $[n,a]$ to the power $p^n$ gives the stage-zero image of $a$.
 - [Frobenius on the perfect closure is bijective](frobenius-is-bijective.md) — supplies the perfect-ring property.
 - [The perfect closure is reduced](no-nonzero-nilpotents.md) — describes the reducedness of the constructed ring.
-- [Extending homomorphisms from a ring to its perfect closure](extension-to-perfect-targets.md) — characterizes maps out of the construction.
+- [Extending homomorphisms from a ring to its perfect closure](extension-to-perfect-targets.md) — describes extensions of ring homomorphisms when the target is a perfect commutative semiring of characteristic $p$.
 
 ## Sources
 
