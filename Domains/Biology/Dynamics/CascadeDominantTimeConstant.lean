@@ -17,13 +17,15 @@ import Mathlib.Tactic.Linarith
 /-!
 # Dominant time constant of a linear cascade
 
-The impulse response of a cascade of first-order low-pass stages with distinct time constants is
-a sum of decaying exponentials; at long times the stage with the longest time constant dominates
-(`tendsto_cascadeResponse_div`).
+For strictly decreasing real rates $a_0 > a_1 > \cdots > a_n$ and $C \ne 0$, the sum of
+exponentials $C \sum_i e^{-a_i t} / \prod_{j \ne i} (a_j - a_i)$ is asymptotic, as $t \to \infty$,
+to its term with the smallest rate $a_n$ (`tendsto_cascadeResponse_div`). Such a sum is the impulse
+response of a cascade of first-order low-pass stages with distinct time constants $1 / a_i$.
 
-Source: S. Nikonov, N. Engheta and E. N. Pugh Jr., "Kinetics of recovery of the dark-adapted
-salamander rod photoresponse", Journal of General Physiology 111(1) (1998), 7–37, Theorem 2,
-Theorem 3 and Appendix I, https://doi.org/10.1085/jgp.111.1.7.
+## References
+
+* [S. Nikonov, N. Engheta and E. N. Pugh Jr., *Kinetics of recovery of the dark-adapted salamander
+  rod photoresponse* (Theorem 2 and Appendix I, Eqs. A2.1 to A2.4)][nikonov1998kinetics]
 -/
 
 @[expose] public section
@@ -33,18 +35,17 @@ namespace MathlibExt.Biology.Dynamics.LinearCascade
 open Filter Finset
 open scoped Topology
 
-/-- **Dominant time constant of a linear cascade.** Consider a cascade of `n + 1` first-order
-low-pass stages with rates `a i = 1 / τ i > 0`, distinct and listed in decreasing order (so that
-the time constants `τ i` increase and the last stage has the longest one), and an overall gain
-`C ≠ 0`. Its impulse response is
-`e*(t) = C ∑ i, e^{-a i t} / ∏_{j ≠ i} (a j - a i)`. With
-`C' = C / ∏_{j ≠ last} (a j - a last)`, the ratio `e*(t) / (C' e^{-a last t})` tends to `1` as
-`t → ∞`: for every `δ > 0` there is a time after which `e*(t) = C' e^{-t / τ last} (1 + ε(t))`
-with `|ε(t)| < δ`.
+/-- **Dominant time constant of a linear cascade.** Let $n$ be a natural number, let
+$a_0 > a_1 > \cdots > a_n$ be real numbers and $C \ne 0$ a real number, and let
+$e^*(t) = C \sum_{i=0}^{n} e^{-a_i t} / \prod_{j \ne i} (a_j - a_i)$ and
+$C' = C / \prod_{j < n} (a_j - a_n)$. Then $e^*(t) / (C' e^{-a_n t}) \to 1$ as $t \to \infty$:
+for every $\delta > 0$ there is a time after which $e^*(t) = C' e^{-a_n t} (1 + \varepsilon(t))$
+with $|\varepsilon(t)| < \delta$.
 
-Source: S. Nikonov, N. Engheta and E. N. Pugh Jr., "Kinetics of recovery of the dark-adapted
-salamander rod photoresponse", Journal of General Physiology 111(1) (1998), 7–37, Theorem 2,
-Theorem 3 and Appendix I (Eqs. A2.1–A2.4), https://doi.org/10.1085/jgp.111.1.7. -/
+Source: [S. Nikonov, N. Engheta and E. N. Pugh Jr., *Kinetics of recovery of the dark-adapted
+salamander rod photoresponse* (Theorem 2 and Appendix I, Eqs. A2.1 to A2.4)][nikonov1998kinetics],
+where such a sum of exponentials is the impulse response of a cascade of first-order stages with
+rates $a_i = 1/\tau_i$; the statement as a limit is derived here. -/
 public theorem tendsto_cascadeResponse_div {n : ℕ} (a : Fin (n + 1) → ℝ) (ha : StrictAnti a)
     (C : ℝ) (hC : C ≠ 0) :
     Tendsto (fun t : ℝ =>
