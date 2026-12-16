@@ -10,7 +10,7 @@ A natural number $n$ *represents* the string $w$ when $n = [w]$.
 
 ## Remarks
 
-The source defines: "We encode candidate strings over $\{1, \ldots, N\}$ as natural numbers where the empty string $\epsilon$ is represented by $[\epsilon] = 0$, and a non-empty string $i_0 i_1 \cdots i_k$ is represented by $[i_0 i_1 \cdots i_k] = N \cdot [i_1 \cdots i_k] + i_0$. So $[i_0 i_1 \cdots i_k] = i_0 + i_1 \cdot N + \cdots + i_k \cdot N^k$." (p. 301), with the example "assuming $N = 3$, the number $102$ encodes the candidate string $3313$ since $102 = 3 \cdot 33 + 3$, $33 = 3 \cdot 10 + 3$, $10 = 3 \cdot 3 + 1$ and $3 = 3 \cdot 0 + 3$. Conversely, the candidate string $112$ is mapped to $22 = 1 + 1 \cdot 3^1 + 2 \cdot 3^2$." (p. 301).
+The source gives this numbering of the candidate strings in the proof of its Theorem 1, with a worked example for $N = 3$ in which $102$ encodes the string $3313$ and the string $112$ is sent to $22$ (p. 301).
 
 ## Depends on
 

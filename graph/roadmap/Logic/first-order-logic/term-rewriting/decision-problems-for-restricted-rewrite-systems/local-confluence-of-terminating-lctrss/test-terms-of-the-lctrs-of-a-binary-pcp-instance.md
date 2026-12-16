@@ -10,7 +10,7 @@ Otherwise $\mathsf{test}(\mathsf{alpha}(n), \mathsf{beta}(n)) \to_{\mathcal R_P}
 
 ## Remarks
 
-The source states: "By construction of the rules for $\mathsf{test}$, $\mathsf{test}(\mathsf{alpha}(n), \mathsf{beta}(n)) \to^* \top$ if $n$ represents a solution of $P$ and $\mathsf{test}(\mathsf{alpha}(n), \mathsf{beta}(n)) \to^* \bot$ if $n$ does not represent a solution of $P$." (p. 302). The page states it for $n > 0$, the values of $n$ in the constrained critical pair that the sentence follows, "$\mathsf{test}(\mathsf{alpha}(n), \mathsf{beta}(n)) \approx \mathsf{test}(\mathsf{alpha}(m), \mathsf{beta}(m))\ [n > 0 \wedge m > 0]$" (p. 302).
+The source states this in the proof of its Theorem 1, as a consequence of the way the rules for $\mathsf{test}$ are built (p. 302). The page states it for $n > 0$, the values of $n$ in $\mathsf{test}(\mathsf{alpha}(n), \mathsf{beta}(n)) \approx \mathsf{test}(\mathsf{alpha}(m), \mathsf{beta}(m))\ [n > 0 \wedge m > 0]$, the constrained critical pair that precedes the sentence (p. 302).
 
 ## Depends on
 
