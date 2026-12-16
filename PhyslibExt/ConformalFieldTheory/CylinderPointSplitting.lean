@@ -26,26 +26,33 @@ import Mathlib.Tactic.Ring
 
 ## i. Overview
 
-For the exponential coordinate with scale `a`, the pullback of the normalized plane-current
-two-point kernel is `a² exp(a x) / (exp(a x) - 1)²`. Multiplication by `x²` removes its double
-pole. The resulting formal power series has constant coefficient `1`, linear coefficient `0`,
-and quadratic coefficient `-a²/12`. Consequently the finite part of half the current square,
-the free-boson stress-tensor normalization, is `-a²/24`.
+For a complex scale `a`, let `X` be the formal variable, `Eₐ = exp(aX)` and
+`Uₐ = Σₙ aⁿXⁿ/(n+1)!`. The formal normalized kernel is `Kₐ = Eₐ Uₐ⁻²`.
+Since `Uₐ` has constant coefficient `1`, this inverse is defined by a unit for every `a`.
+For `a ≠ 0`, it describes the double-pole normalization of the analytic current kernel
+`a² exp(a x)/(exp(a x)-1)²` near zero; at `a = 0`, its regular extension is `K₀ = 1`.
+The first three coefficients are `1`, `0` and `-a²/12`.
+
+The coefficient shift `Rₐ = Σₙ coeff(n+2,Kₐ)Xⁿ` satisfies `Kₐ = 1 + X²Rₐ`.
+Half its constant coefficient is `-a²/24`. This computes the scalar vacuum correction in
+the point-splitting convention `T = (1/2):JJ:`, rather than the full stress operator.
 
 The plane-current normalization is `JJ ~ 1/x²`, obtained from the scalar convention in
 Tong's (4.23) by `J = i sqrt(2/α') ∂X`. His (4.25) then reads `T = (1/2) :JJ:`.
 The formal regular-part operation below implements subtraction of that plane double pole.
 
-This is a formal short-distance calculation. The declarations concern the specified current
-kernel and its coefficients; they do not construct a Hilbert-space field or prove a general
-operator coordinate-transformation law.
+For the coordinate change `z = exp(a w)` with `a ≠ 0`, the scalar term accompanies the
+transformed plane stress operator. Tong's `z = exp(-i w)` gives `+1/24` when `c = 1`.
+He derives that special case from the Schwarzian law; the general-scale formal
+point-splitting calculation is derived here. The formal Schwarzian uses the power-series
+inverse, which is zero when the derivative has zero constant coefficient.
 
 ## ii. Key results
 
 - `cylinderCurrent_coeff_two`: the finite part of the cylinder-current two-point kernel.
-- `freeBosonCylinderStress`: the point-split stress-tensor constant.
+- `half_constantCoeff_currentRegularPart`: the scalar point-splitting correction.
 - `schwarzian_expMinusOne`: the corresponding unit-scale formal Schwarzian.
-- `freeBosonCylinderStress_eq_schwarzian`: the point-split constant equals the `c = 1`
+- `half_constantCoeff_currentRegularPart_eq_schwarzian`: the scalar correction equals the `c = 1`
   Schwarzian correction at unit scale.
 
 ## iii. Table of contents
@@ -59,8 +66,9 @@ operator coordinate-transformation law.
 - [P. Di Francesco, P. Mathieu and D. Sénéchal, *Conformal Field Theory*][difrancesco1997cft].
 - [Fedor K. Popov, *LeanVOA: Formal Schwarzian of the exponential coordinate*][popov2026schwarzian].
   Credit to the LeanVOA project of Fedor K. Popov and Leonardo Rastelli for the adapted calculation.
-- [David Tong, *String Theory: Conformal Field Theory* (§4.4.1, (4.33), p. 85)][tong2009stringcft].
-- [David Tong, *String Theory: Conformal Field Theory*
+- [David Tong, *String Theory* (§4.4, (4.31)–(4.32), p. 84;
+  §4.4.1, (4.33), p. 85)][tong2009stringcft].
+- [David Tong, *String Theory*
   (§4.3.1, (4.23), p. 78; §4.3.3, (4.25), p. 80)][tong2009stringcft].
 -/
 
@@ -72,34 +80,44 @@ open PowerSeries
 
 /-! ## A. The normalized cylinder-current kernel -/
 
-/-- The entire formal series `(exp(x) - 1) / x`, with constant coefficient one. -/
+/-- The complex formal series `reducedExp = Σₙ Xⁿ/(n+1)!`, with constant coefficient `1`.
+It is defined by these coefficients; `exp(X)-1 = X * reducedExp` is proved separately. -/
 noncomputable def reducedExp : PowerSeries ℂ :=
   mk fun n => algebraMap ℚ ℂ (1 / (n + 1).factorial)
 
-/-- The exponential series at coordinate scale `a`. -/
+/-- For `a : ℂ`, `scaledExp a = rescale a (exp ℂ) = Σₙ aⁿXⁿ/n!` is the formal
+exponential series in the variable `X` at scale `a`. -/
 noncomputable def scaledExp (a : ℂ) : PowerSeries ℂ := rescale a (exp ℂ)
 
-/-- The double-pole-normalized cylinder current kernel:
-`x² a² exp(a x) / (exp(a x) - 1)²`, with its regular extension to `a = 0`. -/
+/-- For `a : ℂ`, `cylinderCurrent a = exp(aX) * Uₐ⁻²`, where
+`Uₐ = Σₙ aⁿXⁿ/(n+1)!` and `X` is the formal variable. The inverse is the power-series
+inverse; `Uₐ` has constant coefficient `1`, so it is a unit for every `a`.
+For nonzero `a`, this is the formal double-pole normalization of the analytic current
+kernel `a² exp(a x)/(exp(a x)-1)²` near zero. At `a = 0` it is the regular extension `1`. -/
 noncomputable def cylinderCurrent (a : ℂ) : PowerSeries ℂ :=
   scaledExp a * (rescale a reducedExp)⁻¹ ^ 2
 
+/-- The formal series `Σₙ Xⁿ/(n+1)!` has constant coefficient `1`. -/
 lemma reducedExp_constantCoeff : constantCoeff reducedExp = 1 := by
   rw [← coeff_zero_eq_constantCoeff_apply]
   norm_num [reducedExp, coeff_mk, Nat.factorial]
 
+/-- The coefficient of `X` in the formal series `Σₙ Xⁿ/(n+1)!` is `1/2`. -/
 lemma reducedExp_coeff_one : coeff 1 reducedExp = (1 / 2 : ℂ) := by
   norm_num [reducedExp, coeff_mk, Nat.factorial]
 
+/-- The coefficient of `X²` in the formal series `Σₙ Xⁿ/(n+1)!` is `1/6`. -/
 lemma reducedExp_coeff_two : coeff 2 reducedExp = (1 / 6 : ℂ) := by
   norm_num [reducedExp, coeff_mk, Nat.factorial]
 
-/-- Removing the constant coefficient of the exponential gives `x * reducedExp`. -/
+/-- In complex formal power series, `exp(X)-1 = X * reducedExp`, where
+`reducedExp = Σₙ Xⁿ/(n+1)!`. -/
 lemma exp_sub_one_eq_X_mul_reducedExp :
     exp ℂ - 1 = X * reducedExp := by
   simpa [reducedExp, coeff_exp] using sub_const_eq_X_mul_shift (exp ℂ)
 
-/-- The exponential coordinate difference has the factored denominator used by the kernel. -/
+/-- For every `a : ℂ`, `exp(aX)-1 = aX * Uₐ` as formal power series, where
+`Uₐ = Σₙ aⁿXⁿ/(n+1)! = rescale a reducedExp` and `exp(aX) = scaledExp a`. -/
 lemma scaledExp_sub_one (a : ℂ) :
     scaledExp a - 1 = C a * X * rescale a reducedExp := by
   have h := congrArg (rescale a) exp_sub_one_eq_X_mul_reducedExp
@@ -139,7 +157,9 @@ private lemma rescale_reducedExp_inv_coeff_two (a : ℂ) :
     rescale_reducedExp_inv_coeff_one]
   ring
 
-/-- Multiplying the normalized current kernel by its unit denominator recovers the numerator. -/
+/-- For every `a : ℂ`, `cylinderCurrent a * Uₐ² = exp(aX)`, where
+`Uₐ = Σₙ aⁿXⁿ/(n+1)!`, `exp(aX) = scaledExp a`, and
+`cylinderCurrent a = exp(aX)Uₐ⁻²`. The denominator has constant coefficient `1`. -/
 lemma cylinderCurrent_mul_denominator (a : ℂ) :
     cylinderCurrent a * (rescale a reducedExp) ^ 2 = scaledExp a := by
   have hu : (rescale a reducedExp)⁻¹ * rescale a reducedExp = 1 :=
@@ -153,16 +173,22 @@ lemma cylinderCurrent_mul_denominator (a : ℂ) :
 
 /-! ## B. Short-distance coefficients -/
 
+/-- For every complex scale `a`, the formal kernel `exp(aX)Uₐ⁻²`, where
+`Uₐ = Σₙ aⁿXⁿ/(n+1)!`, has constant coefficient `1`. -/
 lemma cylinderCurrent_constantCoeff (a : ℂ) : constantCoeff (cylinderCurrent a) = 1 := by
   simp [cylinderCurrent, scaledExp_constantCoeff, rescale_reducedExp_constantCoeff]
 
+/-- For every complex scale `a`, the coefficient of `X` in the formal kernel
+`exp(aX)Uₐ⁻²`, where `Uₐ = Σₙ aⁿXⁿ/(n+1)!`, is zero. -/
 lemma cylinderCurrent_coeff_one (a : ℂ) : coeff 1 (cylinderCurrent a) = 0 := by
   rw [cylinderCurrent, coeff_one_mul, coeff_one_pow]
   norm_num [scaledExp_coeff_one, rescale_reducedExp_constantCoeff,
     rescale_reducedExp_inv_coeff_one, scaledExp_constantCoeff]
   ring
 
-/-- The regular term after subtracting the plane-current double pole is `-a²/12`. -/
+/-- For every complex scale `a`, the coefficient of `X²` in `cylinderCurrent a` is
+`-a²/12`, where `cylinderCurrent a = exp(aX)Uₐ⁻²` and `Uₐ = Σₙ aⁿXⁿ/(n+1)!`.
+This formal short-distance coefficient is derived here. -/
 theorem cylinderCurrent_coeff_two (a : ℂ) : coeff 2 (cylinderCurrent a) = -a ^ 2 / 12 := by
   have hdiag : Finset.antidiagonal 2 = {(0, 2), (1, 1), (2, 0)} := rfl
   have hdiagOne : Finset.antidiagonal 1 = {(0, 1), (1, 0)} := rfl
@@ -172,11 +198,16 @@ theorem cylinderCurrent_coeff_two (a : ℂ) : coeff 2 (cylinderCurrent a) = -a ^
     rescale_reducedExp_inv_coeff_two]
   ring
 
-/-- The regular series left after subtracting the plane-current double pole. -/
+/-- For `a : ℂ`, `currentRegularPart a = Σₙ cₙ₊₂Xⁿ`, where `cₙ` are the coefficients of
+`cylinderCurrent a = exp(aX)Uₐ⁻²` and `Uₐ = Σₙ aⁿXⁿ/(n+1)!`.
+This definition shifts the coefficients by two; the reconstruction identity
+`cylinderCurrent a = 1 + X² * currentRegularPart a` is proved separately. -/
 noncomputable def currentRegularPart (a : ℂ) : PowerSeries ℂ :=
   mk fun n => coeff (n + 2) (cylinderCurrent a)
 
-/-- The normalized current kernel has exactly the prescribed double pole and no simple pole. -/
+/-- For every `a : ℂ`, `cylinderCurrent a = 1 + X² * currentRegularPart a`.
+Here the kernel is `exp(aX)Uₐ⁻²` with `Uₐ = Σₙ aⁿXⁿ/(n+1)!`, and the regular part
+is the series whose coefficient at `n` is the kernel's coefficient at `n+2`. -/
 lemma cylinderCurrent_eq (a : ℂ) :
     cylinderCurrent a = 1 + X ^ 2 * currentRegularPart a := by
   ext n
@@ -188,17 +219,26 @@ lemma cylinderCurrent_eq (a : ℂ) :
     | zero => simp [coeff_X_pow_mul', cylinderCurrent_coeff_one]
     | succ n => simp [coeff_X_pow_mul', currentRegularPart, coeff_mk]
 
+/-- For every `a : ℂ`, the constant coefficient of `currentRegularPart a` is `-a²/12`.
+The regular part shifts by two the coefficients of the formal kernel `exp(aX)Uₐ⁻²`,
+where `Uₐ = Σₙ aⁿXⁿ/(n+1)!`. -/
 lemma currentRegularPart_constantCoeff (a : ℂ) :
     constantCoeff (currentRegularPart a) = -a ^ 2 / 12 := by
   rw [← coeff_zero_eq_constantCoeff_apply, currentRegularPart, coeff_mk]
   exact cylinderCurrent_coeff_two a
 
-/-- With `T = (1/2) :JJ:`, the point-split cylinder stress has finite part `-a²/24`.
-For the spatial-cylinder convention `z = exp(-i w)`, `a = -i` gives `+1/24`.
+/-- For every `a : ℂ`, `(1/2) * constantCoeff (currentRegularPart a) = -a²/24`.
+Here `currentRegularPart a = Σₙ cₙ₊₂Xⁿ`, where `cₙ` are the coefficients of
+`cylinderCurrent a = exp(aX)Uₐ⁻²` and `Uₐ = Σₙ aⁿXⁿ/(n+1)!`; `X` is the formal variable.
+With the normalized plane current `JJ ~ 1/(z₁-z₂)²` and `T = (1/2):JJ:`, this is the
+scalar plane-vacuum correction from point splitting in `w` for `z = exp(a w)` when `a ≠ 0`.
+At `a = 0` the coefficient formula is its formal extension. At `a = -i` it gives `1/24`.
 
-Source: [David Tong, *String Theory: Conformal Field Theory*
-(§4.4.1, (4.33), p. 85)][tong2009stringcft]. -/
-theorem freeBosonCylinderStress (a : ℂ) :
+Source: [David Tong, *String Theory*
+(§4.4.1, (4.33), p. 85)][tong2009stringcft], for the scalar `c/24` term at
+`z = exp(-i w)`, derived there from the Schwarzian law, with `c = 1` here.
+The general scale and formal point-splitting coefficient computation are derived here. -/
+theorem half_constantCoeff_currentRegularPart (a : ℂ) :
     (1 / 2 : ℂ) * constantCoeff (currentRegularPart a) =
     -a ^ 2 / 24 := by
   rw [currentRegularPart_constantCoeff]
@@ -206,26 +246,38 @@ theorem freeBosonCylinderStress (a : ℂ) :
 
 /-! ## C. The formal Schwarzian calculation -/
 
-/-- The totalized formal Schwarzian. Its coordinate interpretation requires that the derivative
-have nonzero constant coefficient. -/
+/-- For `f : PowerSeries ℂ`, the formal Schwarzian is
+`schwarzian f = f‴(f′)⁻¹ - (3/2)(f″(f′)⁻¹)²`, where primes are formal derivatives
+and inverse means power-series inverse. A series with zero constant coefficient has inverse
+zero, so this expression is zero if `f′` has zero constant coefficient.
+When that coefficient is nonzero, `f′` is a unit and the expression represents the
+Schwarzian of the coordinate change `f`.
+
+Source: [David Tong, *String Theory* (§4.4, (4.32), p. 84)][tong2009stringcft].
+The formal definition is adapted from `VOA.schwarzian` by Fedor K. Popov in
+[Fedor K. Popov, *LeanVOA: Formal Schwarzian of the exponential coordinate*
+(`VOA.schwarzian`)][popov2026schwarzian]. -/
 noncomputable def schwarzian (f : PowerSeries ℂ) : PowerSeries ℂ :=
   derivative (derivative (derivative f)) * (derivative f)⁻¹ -
     (3 / 2 : ℂ) • (derivative (derivative f) * (derivative f)⁻¹) ^ 2
 
-/-- The unit-scale exponential coordinate `exp(x) - 1`. -/
+/-- The complex formal series `expMinusOne = exp(X)-1`, with zero constant coefficient
+and linear coefficient `1`. It is the unit-scale exponential coordinate in the variable `X`. -/
 noncomputable def expMinusOne : PowerSeries ℂ := exp ℂ - 1
 
+/-- The formal derivative of the complex series `expMinusOne = exp(X)-1` is `exp(X)`. -/
 lemma derivative_expMinusOne : derivative expMinusOne = exp ℂ := by
   simp [expMinusOne, derivative_exp]
 
-/-- The unit-scale exponential coordinate has Schwarzian `-1/2`.
-
-Adapted from `VOA.schwarzian_expMinusOne` by Fedor K. Popov in Lean_VOA; the derivative API
-is updated to the pinned Mathlib derivation. Credit also to the Lean_VOA project of Fedor Popov
-and Leonardo Rastelli.
+/-- For the complex formal series `expMinusOne = exp(X)-1`,
+`schwarzian expMinusOne` is the constant series `-1/2`.
+The operation is `f‴(f′)⁻¹ - (3/2)(f″(f′)⁻¹)²` with formal derivatives and power-series
+inverse. Here `f′ = exp(X)` has constant coefficient `1`, so the inverse is a unit inverse.
 
 Source: [Fedor K. Popov, *LeanVOA: Formal Schwarzian of the exponential coordinate*
-(`VOA.schwarzian_expMinusOne`)][popov2026schwarzian]. -/
+(`VOA.schwarzian_expMinusOne`)][popov2026schwarzian]. The definition and computation
+are adapted from Fedor K. Popov's code; credit also to the LeanVOA project of Popov and
+Leonardo Rastelli. -/
 theorem schwarzian_expMinusOne : schwarzian expMinusOne =
     (-(1 / 2) : ℂ) • (1 : PowerSeries ℂ) := by
   have hd1 := derivative_expMinusOne
@@ -241,15 +293,24 @@ theorem schwarzian_expMinusOne : schwarzian expMinusOne =
       rw [sub_smul, one_smul]
     _ = (-(1 / 2) : ℂ) • 1 := by norm_num
 
-/-- At unit scale, the point-split free-boson constant is precisely the Schwarzian correction
-with coefficient `c/12 = 1/12`.
+/-- Half the constant coefficient of `currentRegularPart 1` equals `1/12` times the
+constant coefficient of `schwarzian expMinusOne`.
+Here the regular part shifts by two the coefficients of `exp(X)U⁻²`,
+`U = Σₙ Xⁿ/(n+1)!`, and `expMinusOne = exp(X)-1`.
+The Schwarzian is `f‴(f′)⁻¹ - (3/2)(f″(f′)⁻¹)²` with formal derivatives and power-series
+inverse. This is the plane coordinate as a function of the cylinder coordinate, the orientation
+`S(z,w)` in Tong's cylinder example. Both sides are `-1/24`; the coefficient is `c/12` for `c = 1`.
 
-Source: [David Tong, *String Theory: Conformal Field Theory*
-(§4.4, (4.31), p. 84)][tong2009stringcft]. -/
-theorem freeBosonCylinderStress_eq_schwarzian :
+Source: [David Tong, *String Theory*
+(§4.4, (4.31)–(4.32), p. 84; §4.4.1, (4.33), p. 85)][tong2009stringcft].
+The unit-scale identification of the formal point-splitting constant with the Schwarzian
+is derived here, using the adapted exponential Schwarzian calculation of Fedor K. Popov in
+[Fedor K. Popov, *LeanVOA: Formal Schwarzian of the exponential coordinate*
+(`VOA.schwarzian_expMinusOne`)][popov2026schwarzian]. -/
+theorem half_constantCoeff_currentRegularPart_eq_schwarzian :
     (1 / 2 : ℂ) * constantCoeff (currentRegularPart 1) =
       (1 / 12 : ℂ) * constantCoeff (schwarzian expMinusOne) := by
-  rw [freeBosonCylinderStress, schwarzian_expMinusOne]
+  rw [half_constantCoeff_currentRegularPart, schwarzian_expMinusOne]
   norm_num
 
 end ConformalFieldTheory
