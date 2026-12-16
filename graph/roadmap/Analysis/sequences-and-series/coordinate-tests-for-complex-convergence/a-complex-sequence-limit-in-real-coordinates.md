@@ -12,12 +12,13 @@ Here convergence to a proposed limit means that for each $\varepsilon>0$ all ter
 
 ## Depends on
 
-- [Tri Hex Plane Coordinates](../../../StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/tri-hex/plane-positions-of-the-triangular-and-hexagonal/tri-hex-plane-coordinates.md): identifies a complex number with its real and imaginary coordinates.
+- [Convergence to a real limit](../limits-of-real-sequences/limit.md)
+- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): neighborhoods of a proposed finite limit are tested by open balls.
 
 ## Proof depends on
 
-- [Squared Euclidean distance in the plane](../../../Geometry/euclidean-geometry/circles-and-conics/lune-of-hippocrates/euclidean-dist-sq.md): for $w=p+iq$, complex modulus is Euclidean length, $|w|^2=p^2+q^2$, so both $|p|$ and $|q|$ are at most $|w|$.
+- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): identifies complex modulus with Euclidean length.
 - [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality bounds the length of a difference by the sum of the two component errors.
 
 ## Sources

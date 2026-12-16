@@ -12,7 +12,7 @@ All three sums are limits of the first $N$ terms as $N\to\infty$: for each posit
 
 ## Depends on
 
-- [Tri Hex Plane Coordinates](../../../StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/tri-hex/plane-positions-of-the-triangular-and-hexagonal/tri-hex-plane-coordinates.md): identifies a complex number with its real and imaginary coordinates.
+- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
 - [Convergence of a series in order](../convergence/riemann-rearrangement-theorem/ordered-has-sum.md): the component series use their partial sums in the given order.
 
 ## Proof depends on
