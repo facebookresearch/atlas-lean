@@ -1,6 +1,6 @@
 # Newton–Puiseux expansion at an algebraic singularity
 
-Let $f$ be a branch of a complex algebraic function satisfying $P(z,f(z))=0$, and let $\zeta$ be a finite singularity of that branch. On the domain obtained by deleting one radial segment from a sufficiently small disk centred at $\zeta$, there are an integer $m\ge1$, an integer $k_0$, coefficients $c_k\in\mathbb C$, and a fixed holomorphic determination $t$ of $(z-\zeta)^{1/m}$ such that
+Let $f$ be a branch of a complex algebraic function satisfying $P(z,f(z))=0$, and let $\zeta$ be a finite singularity of that branch. Choose $\theta\in\mathbb R$. For all sufficiently small $r>0$, remove $\{\zeta+se^{i\theta}:0\le s<r\}$ from the disk $|z-\zeta|<r$. On the resulting domain there are an integer $m\ge1$, an integer $k_0$, coefficients $c_k\in\mathbb C$, and a fixed holomorphic determination $t$ of $(z-\zeta)^{1/m}$ such that
 
 $$
 f(z)=\sum_{k\ge k_0}c_k t(z)^k,
