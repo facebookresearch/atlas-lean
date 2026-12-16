@@ -8,7 +8,7 @@ In particular the busy periods, and the mean amount of work in a stationary queu
 
 ## Remarks
 
-The source's claims beyond the statement above. Adan and Resing, *Queueing Systems* (26 March 2015), §9.4, p. 93: ‘Customers enter service in an order independent of their service times and they may not be interrupted during their service.’
+The source's claims beyond the statement above. Adan and Resing, *Queueing Systems* (26 March 2015), §9.4, p. 93: the order in which customers start service does not depend on their service times, and a service, once started, is never interrupted.
 
 ## Sources
 
