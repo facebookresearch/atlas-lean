@@ -380,6 +380,43 @@ def test_work_cli_context_reports_lean_targets_and_sources(tmp_path: Path, capsy
     assert "Sources: https://example.invalid/paper" in context
 
 
+def test_the_work_list_carries_no_web_link_and_keeps_repository_sources(tmp_path: Path, capsys) -> None:
+    # The job list built from the work list is published: of a page's `## Sources`, it keeps only the targets inside
+    # the repository, whatever their credit says. The runtime and `work context` still read every source.
+    project = _project(tmp_path)
+    (project / "blueprint/sources").mkdir(parents=True)
+    (project / "blueprint/sources/paper.md").write_text("# Paper\n", encoding="utf-8")
+    article = project / "blueprint/roadmap/chapter/prove.md"
+    links = [
+        "https://example.com/paper",
+        "http://example.com/notes#p2",
+        "HTTPS://example.com/book",
+        "../../sources/paper.md",
+    ]
+    article.write_text(
+        article.read_text(encoding="utf-8")
+        + "\n## Sources\n\n"
+        + "- [paper](https://example.com/paper), Theorem 1.\n"
+        + "- [notes](http://example.com/notes#p2) (not read; unverified).\n"
+        + "- [book](HTTPS://example.com/book) and its [source note](../../sources/paper.md).\n",
+        encoding="utf-8",
+    )
+    node = next(node for node in load_runtime_graph(project).nodes if node.id == "chapter/prove")
+    assert node.source_targets == tuple(links)
+    assert work_context(project, "chapter/prove")[1].source_targets == tuple(links)
+
+    items = {item.node_id: item for item in list_ready_work(project).items}
+    assert items["chapter/prove"].source_targets == ("../../sources/paper.md",)
+    assert cli.main(["work", "list", str(project), "--json"]) == 0
+    listed = json.loads(capsys.readouterr().out)["items"]
+    assert [item["source_targets"] for item in listed if item["node_id"] == "chapter/prove"] == [
+        ["../../sources/paper.md"]
+    ]
+    assert not any("example.com" in target for item in listed for target in item["source_targets"])
+    # Everything else of the item is as the runtime projects it.
+    assert replace(items["chapter/prove"], source_targets=tuple(links)) == work_context(project, "chapter/prove")[1]
+
+
 def test_work_cli_human_output_is_ascii_and_escapes_project_text(tmp_path: Path, capsys) -> None:
     project = _project(tmp_path)
     _edit(project, "state.md", "# State me", "# State me\x1b[2J")
