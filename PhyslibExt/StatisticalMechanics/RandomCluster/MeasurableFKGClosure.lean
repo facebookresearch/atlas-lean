@@ -95,6 +95,7 @@ lemma finiteUpwardHull_dependsOn
       rw [← hagree e he]
       exact hle e he⟩
 
+omit [Countable E] in
 lemma finiteUpwardHull_isClopen
     (F : Finset E) (A : Set (ConfigSpace E)) :
     IsClopen (finiteUpwardHull F A) :=
@@ -144,6 +145,7 @@ lemma finiteUpwardHull_not_mem_of_disjoint_Iic
 
 /-! ## B. Closed increasing sets as intersections of clopen ones -/
 
+omit [Countable E] in
 lemma exists_increasing_isClopen_superset_not_mem
     (C : Set (ConfigSpace E)) (hCclosed : IsClosed C)
     (hCinc : IsIncreasing C) {x : ConfigSpace E} (hx : x ∉ C) :
@@ -264,6 +266,7 @@ lemma configOrder_isClosed :
   let : OrderClosedTopology Bool := ⟨isClosed_discrete _⟩
   exact isClosed_le_prod (α := ConfigSpace E)
 
+omit [DecidableEq E] [Countable E] in
 lemma configUpwardClosure_isCompact
     {K : Set (ConfigSpace E)} (hK : IsCompact K) :
     IsCompact (configUpwardClosure K) := by
@@ -281,6 +284,7 @@ lemma configUpwardClosure_isCompact
   rw [himage]
   exact hR.image continuous_snd
 
+omit [DecidableEq E] [Countable E] in
 lemma configUpwardClosure_isClosed
     {K : Set (ConfigSpace E)} (hK : IsCompact K) :
     IsClosed (configUpwardClosure K) :=

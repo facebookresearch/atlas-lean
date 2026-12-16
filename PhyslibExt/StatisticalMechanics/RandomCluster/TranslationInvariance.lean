@@ -88,12 +88,10 @@ omit [Fintype V] [DecidableEq V] in
 lemma fkTI_reCfg_apply (σ : V ≃ V) (ω : ConfigSpace (Sym2 V)) (e : Sym2 V) :
     reCfg σ ω e = ω (Sym2.map σ e) := rfl
 
-omit [Fintype V] [DecidableEq V] in
 lemma fkTI_reCfg_reCfg (σ : V ≃ V) (ω : ConfigSpace (Sym2 V)) :
     reCfg σ.symm (reCfg σ ω) = ω := by
   funext e; unfold reCfg; rw [Sym2.map_map]; simp
 
-omit [Fintype V] [DecidableEq V] in
 lemma fkTI_reCfg_reCfg' (σ : V ≃ V) (ω : ConfigSpace (Sym2 V)) :
     reCfg σ (reCfg σ.symm ω) = ω := by
   funext e; unfold reCfg; rw [Sym2.map_map]; simp
