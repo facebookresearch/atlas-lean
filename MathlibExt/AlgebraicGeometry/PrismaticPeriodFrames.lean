@@ -87,7 +87,7 @@ def vector : T.SeedModule :=
     dsimp only
     rw [T.normalization]
     change (periodIdeal p P n).toCotangent
-      ⟨G.product (n + 1), periodIdeal_step_le p P n (G.product_mem (n + 1))⟩ =
+      ⟨G.product (n + 1), Ideal.mul_le_left (G.product_mem (n + 1))⟩ =
         (p : P.ring) • (periodIdeal p P n).toCotangent ⟨G.product n, G.product_mem n⟩
     rw [← map_smul]
     apply (Ideal.toCotangent_eq _).mpr

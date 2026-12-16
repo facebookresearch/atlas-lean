@@ -186,8 +186,6 @@ noncomputable def dks : List FK := (Finset.univ.erase (FK.h .out)).toList
 
 theorem mem_dks (q : FK) : q ∈ dks ↔ q ≠ FK.h .out := by simp [dks]
 
-theorem dks_nodup : dks.Nodup := Finset.nodup_toList _
-
 /-- **Only the output stack survives the drain.** For any alphabets and any assignment $T$ of
 contents to the stacks of the full machine, the contents that are empty on every stack to drain
 and agree with $T$ elsewhere are the contents that agree with $T$ on the output stack and are
@@ -242,7 +240,7 @@ theorem g_run_gen {P : Λ → TM2.Stmt (FΓ g r) Λ Bool} {fin : Λ} (hfin : P f
   subst hT
   have r2 : Run (gprog P fin) 1 ⟨some (.f fin), v', T'⟩ ⟨some (dlab _ 0), v', T'⟩ :=
     Run.single (by simp [gprog, TM2.stepAux])
-  have r3 := drain_run (M := gprog P fin) dks (dlab _) dks_nodup
+  have r3 := drain_run (M := gprog P fin) dks (dlab _) (Finset.nodup_toList _)
     (fun i hi => by simp [gprog, dlab, min_eq_left hi]) v' T'
   exact (r1.trans (r2.le le_rfl)).trans (r3.le le_rfl)
 

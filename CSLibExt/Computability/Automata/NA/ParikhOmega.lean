@@ -158,11 +158,6 @@ theorem syncBuchi_imp_asyncBuchi {p c : Nat → Prop} (h : Acceptance.syncBuchi.
     Acceptance.asyncBuchi.Holds p c :=
   ⟨h.mono fun _ hn => hn.1, h.mono fun _ hn => hn.2⟩
 
-/-- Co-Büchi's two conditions may be checked at separate cutoffs: the later one works for both. -/
-theorem coBuchi_iff {p c : Nat → Prop} :
-    Acceptance.coBuchi.Holds p c ↔ (∀ᶠ n in Filter.atTop, p n) ∧ ∀ᶠ n in Filter.atTop, c n :=
-  Filter.eventually_and
-
 open Cslib.CookLevin (encodeNatPrefix)
 
 namespace Binary
