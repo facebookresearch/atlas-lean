@@ -11,7 +11,7 @@ Thus values on the product of the circles determine $f$ in the interior. For $n>
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): each disc uses the ordinary distance on the complex plane; the radii need not be equal.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): continuity is required on the full closed polydisc, although only the distinguished boundary enters the integral.
 - [Holomorphic function](../../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): in Lebl’s Definition 1.1.2, holomorphy on the open polydisc means local boundedness and one-variable holomorphy in each coordinate with the other coordinates fixed in their open discs. Continuity on the closed polydisc ensures the boundedness here.
-- [Coordinate Wedge](../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/coordinate-wedge.md): after parametrization this is the real angular volume element; the complex circle derivatives supply its scalar factors.
+- [Coordinate Wedge](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/coordinate-wedge.md): after parametrization this is the real angular volume element; the complex circle derivatives supply its scalar factors.
 
 ## Proof depends on
 

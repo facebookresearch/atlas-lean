@@ -53,8 +53,8 @@ namespace MathlibExt.Analysis.InnerProductSpace.SeparableHilbertIsoL2
 
 /-- **A Hilbert basis of an infinite-dimensional space has infinite index type.**
 A finite index type would give a finite basis, hence finite dimension. -/
-private theorem infinite_of_not_finiteDimensional [CompleteSpace H] [SeparableSpace H]
-    (hInf : ¬FiniteDimensional 𝕜 H) {ι : Type u} [Countable ι] (b : HilbertBasis ι 𝕜 H) :
+private theorem infinite_of_not_finiteDimensional
+    (hInf : ¬FiniteDimensional 𝕜 H) {ι : Type u} (b : HilbertBasis ι 𝕜 H) :
     Infinite ι := by
   by_contra hfin
   have hFinite : Finite ι := Finite.of_not_infinite hfin

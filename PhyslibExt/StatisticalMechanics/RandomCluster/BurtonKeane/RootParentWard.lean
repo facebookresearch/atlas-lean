@@ -118,13 +118,11 @@ lemma bc43_farWitness_rank_not_injective (ω : ConfigSpace (Sym2 (Site d))) (n :
   refine hinj x₀ hx0box htri0 z₀ hz0box htriz0 hx0z0 hconnxz ?_
   simp only [ite_eq_right hne, ite_eq_right hz0y0]
 
-set_option linter.unusedVariables false in
 lemma bc43_rootWardRootParent_no_farParent_trap
     (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ y₀ z₀ : Site d} (hx0box : x₀ ∈ box d n) (htri0 : IsTrifurcation d ω x₀)
     (hz0box : z₀ ∈ box d n) (htriz0 : IsTrifurcation d ω z₀)
-    (hne : x₀ ≠ y₀) (hz0y0 : z₀ ≠ y₀) (hx0z0 : x₀ ≠ z₀) (hconnxz : Connected d ω x₀ z₀)
-    (hfar : ¬ Connected d (removeSite y₀ ω) x₀ z₀) :
+    (hne : x₀ ≠ y₀) (hz0y0 : z₀ ≠ y₀) (hx0z0 : x₀ ≠ z₀) (hconnxz : Connected d ω x₀ z₀) :
     bc43_RootWardRootParent ω n
       (fun w => toLex (if w = y₀ then (1 : ℕ) else 0, (0 : ℕ))) (fun _ => z₀) := by
   intro hinj

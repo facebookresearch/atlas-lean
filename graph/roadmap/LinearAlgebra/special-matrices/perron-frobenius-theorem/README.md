@@ -12,5 +12,6 @@ A nonnegative matrix whose directed graph is strongly connected has a dominant e
 - [Perron–Frobenius theorem for nonzero irreducible nonnegative matrices](perron-frobenius-2.md): a variant for nonzero irreducible matrices
 - [Complexification of a real matrix](to-complex-matrix.md): the complexification of a real matrix, used to speak of its complex eigenvalues
 - [Perron–Frobenius theorem for primitive nonnegative matrices](perron-frobenius-for-primitive-nonnegative-matri.md): simplicity, strict dominance and convergence of normalized powers
-- [Positive left Perron vector of an irreducible matrix](positive-left-perron-vector.md)
+- [Positive left Perron vector of an irreducible matrix](left-perron-vector-of-an-irreducible-matrix.md)
+- [Irreducibility passes to the transpose](is-irreducible-transpose.md): used for the left Perron vector
 - [The spectral radius of a matrix of moment generating functions is convex](the-spectral-radius-of-a-matrix-of-moment-generating-functions-is-convex.md)

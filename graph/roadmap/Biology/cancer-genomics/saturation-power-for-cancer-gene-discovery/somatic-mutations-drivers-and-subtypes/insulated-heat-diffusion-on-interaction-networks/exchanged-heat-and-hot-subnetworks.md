@@ -16,7 +16,7 @@ Statement prerequisites:
 
 ## Remarks
 
-**The source's claims beyond the statement above.** "HotNet2 employs a statistical test to determine the significance of the number and size of the subnetworks determined in the previous step." (Leiserson et al., Nature Genetics 47 (2015), Online Methods, "Statistical test for subnetworks".)
+**The source's claims beyond the statement above.** HotNet2 uses a statistical test of how significant the number and the sizes of the subnetworks found in the step before are. (Leiserson et al., Nature Genetics 47 (2015), Online Methods, "Statistical test for subnetworks".)
 
 ## Sources
 

@@ -7,14 +7,13 @@ and the Lean declarations its pages credit, in seconds rather than the hours of 
 It checks only what the change from REV to HEAD (or --head) touches, as `git diff -M --name-status` lists it, and,
 like graph_batch.math_issues, reports only what the change introduces: what the base already had is left out. It
 reads both commits from Git's objects alone, as data, and never checks one out or runs anything of it, so a trusted
-checkout of main can check a pull request's merge commit (docs/infra/website.md, Checking a pull request's pages). It
+checkout of main can check a pull request's merge commit. It
 never fetches a missing object either: it refuses a partial clone (`--filter=blob:none`) before reading anything, and
 exits 2, as it needs a clone that has the blobs of both commits; it runs git with lazy fetching off besides.
 --files keeps only the changed paths it lists, by their path from the repository's root, and the findings about them;
 `--files -` reads the list from standard input, one path a line.
 
-Errors are what the site's build (Blueprint Pages: `build the wiki` and `check the cards`) fails on or publishes
-broken, on what the change touches:
+Errors are what the site's build fails on or publishes broken, on what the change touches:
 
 - a changed page that Autoform's check of what the site may publish refuses (sync_wiki.published), which the site
   shows as typed, with no link or heading; a changed page that is a symbolic link or in a folder that is one;
@@ -68,9 +67,9 @@ all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits
 otherwise, and 2 when it cannot run, as on a revision Git cannot read or a step that fails; every path and text it
 prints or reports has its control characters and bytes that are not UTF-8 escaped.
 
-It reads the rows with this checkout's tools and the site's Markdown with this checkout's website/mkdocs.yml, as the
-graph-sync check does. Run it with a Python that has Autoform installed from autoform/ and the site's Markdown
-extensions (see blueprint-pages.yml).
+It reads the rows with this checkout's tools and the site's Markdown with the extensions this checkout's
+scripts/graph/site_markdown.yml lists, as the graph-sync check does. Run it with a Python that has Autoform installed
+from autoform/ and those Markdown extensions (AutoformBot's locked environment has them).
 """
 
 from __future__ import annotations
@@ -1055,7 +1054,7 @@ class Check:
 
     def left_anchors(self, side: Side) -> dict[str, set[str]]:
         """By folder address, the anchors of the statements the move ledger moves or retires out of it, which
-        website/hooks/card_pages.py keeps on its page."""
+        the site keeps on its page."""
         if side.commit not in self._left:
             found: dict[str, set[str]] = {}
             try:
