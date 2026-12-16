@@ -23,30 +23,33 @@ public section
 namespace Cslib.Algorithms.Lean.OfflinePacking
 open Finset OpenBinScore Online.BinPacking
 
+-- It certifies feasibility and the reported count, not optimality on its own.
 /-- **Independently verify a proposed occupied-bin count and original-ID assignment.**
-This checks every occurrence exactly once, bounds each bin's load and rejects empty
-bins. It certifies feasibility and the reported count, not optimality on its own.
+`verify items C k bs` is true exactly when `Packs items.get C univ bs` and `bs` has `k` bins.
 
 Source: direct verifier for the reconstructed witness here. -/
 def verify (items : List ℕ) (C k : ℕ) (bs : Bins (Fin items.length)) : Bool :=
   @decide (Packs items.get C univ bs ∧ bs.length = k) (by unfold Packs; infer_instance)
 
+-- Equal-sized items cannot impersonate each other in a verification of indices.
 /-- **The verifier is equivalent to the literal original-occurrence packing conditions.**
-Equal-sized items cannot impersonate each other in a verification of indices.
+`verify items C k bs` holds exactly when `Packs items.get C univ bs` and `bs` has `k` bins.
 
 Source: exact specification of `verify`. -/
 theorem verify_iff {items : List ℕ} {C k bs} : verify items C k bs ↔
     Packs items.get C univ bs ∧ bs.length = k := by simp [verify]
 
-/-- **Identify the first individually oversized item**, in original input order, not
-just its size or a failed internal table branch.
+/-- **Identify the first individually oversized item.** `oversized items C` is `some i` for the
+least index `i` with `C < items[i]`, and `none` when every item is at most `C`.
 
 Source: feasibility obstruction for nonnegative single-capacity packing. -/
 @[expose] def oversized (items : List ℕ) (C : ℕ) := items.findIdx? (fun a => C < a)
 
-/-- **A failure has an oversized ID and it is the earliest such ID.** Failure is
-impossible merely because the remaining items are awkward to group: sufficiently many
-bins always suffice when every occurrence fits.
+-- Failure is impossible merely because the remaining items are awkward to group: sufficiently many
+-- bins always suffice when every occurrence fits.
+/-- **A failure has an oversized ID and it is the earliest such ID.** `oversized items C = none`
+exactly when `solve items C` is `some`, and `oversized items C = some i` exactly when `i` is a
+position with `C < items[i]` and every earlier item is at most `C`.
 
 Source: exact acceptance of the solver and `List.findIdx?` correctness. -/
 theorem oversized_spec (items : List ℕ) (C : ℕ) :
@@ -56,9 +59,11 @@ theorem oversized_spec (items : List ℕ) (C : ℕ) :
   rw [(solve_spec items C).1]
   simp [oversized,List.findIdx?_eq_none_iff,List.findIdx?_eq_some_iff_getElem]
 
-/-- **The actual selected witness minimizes the load of its open bin among equally
-short occupied-bin witnesses.** The competing bins may be reordered freely; the count
-objective always takes precedence over this refinement.
+-- The competing bins may be reordered freely; the count objective always takes precedence over this
+-- refinement.
+/-- **The actual selected witness minimizes the load of its open bin among equally short
+occupied-bin witnesses.** If `solve items C = some (k, bs)` and `ds` has `k` bins with
+`Packs items.get C univ ds`, then `active items.get bs ≤ active items.get ds`.
 
 Source: lexicographic optimality of the final subset layer proved here. -/
 theorem active_minimum {items : List ℕ} {C k bs} (ret : solve items C = some (k, bs))

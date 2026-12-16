@@ -27,24 +27,31 @@ namespace Cslib.Algorithms.Lean.OfflinePacking
 open Finset
 variable {n : ℕ}
 
-/-- **A witness minimizing the pair of occupied-bin count and open-bin load among all
-indexed packings of a subset.** A small open load is used only to break bin-count ties.
+-- A small open load is used only to break bin-count ties.
+/-- **A witness minimizing the pair of occupied-bin count and open-bin load among all indexed
+packings of a subset.** `Best w C S bs` holds when `Packs w C S bs` and `rank w C bs ≤ rank w C ds`
+for every `ds` with `Packs w C S ds`.
 
 Source: subset state invariant developed here. -/
 @[expose] def Best (w : Fin n → ℕ) (C) (S : Finset (Fin n)) (bs) :=
   Packs w C S bs ∧ ∀ ds, Packs w C S ds → rank w C bs ≤ rank w C ds
 
-/-- **Last-occurrence update.** The value retained by this minimization is the actual
-list of bins, not just a pair of numbers.
+-- The value retained by this minimization is the actual list of bins, not just a pair of numbers.
+/-- **Last-occurrence update.** `update w C prior S` forms, for each `i ∈ S` in increasing order,
+the candidate `put w C i (prior (S.erase i))`, and returns a candidate of least `rank`, the first
+one on ties, or `[]` when `S` is empty.
 
 Source: exact subset recurrence proved here. -/
 def update (w : Fin n → ℕ) (C : ℕ) (prior : Finset (Fin n) → Bins (Fin n)) (S : Finset (Fin n)) :=
   ((S.sort.map (fun i => put w C i (prior (S.erase i)))).minOn? (rank w C)).getD []
 
+-- Delete an occurrence from a competing packing's open bin and use dominance after reinsertion. The
+-- raw update does not reject oversized items, so the fit hypothesis is needed for the returned bins
+-- to satisfy capacity.
 /-- **On a nonempty subset of individually fitting items, optimal predecessors give an optimal
-update.** Delete an occurrence from a competing packing's open bin and use dominance after
-reinsertion. The raw update does not reject oversized items: even a singleton needs the fit
-hypothesis for the returned bin to satisfy capacity.
+update.** If `S` is nonempty, `w i ≤ C` for every `i ∈ S`, and
+`Best w C (S.erase i) (prior (S.erase i))` for every `i ∈ S`, then
+`Best w C S (update w C prior S)`.
 
 Source: original-ID deletion and rank monotonicity proved here. -/
 theorem update_best {w : Fin n → ℕ} {C S prior} (ne : S.Nonempty)
@@ -66,14 +73,15 @@ theorem update_best {w : Fin n → ℕ} {C S prior} (ne : S.Nonempty)
     have b := ih i h; have add := put_mono b.1 sub (fit i h) (b.2 t sub)
     exact (List.apply_minOn_le_of_mem (f := rank w C) (member h)).trans (add.trans le)
 
-/-- **Materialized subset keys of one cardinality.** Each is generated from the
-increasing list of the original universe's indices, without repeated occurrences.
+/-- **Materialized subset keys of one cardinality.** `keys U k` lists every `k`-element subset of
+`U` once, as the sets of entries of the length-`k` sublists of the increasing list of `U`.
 
 Source: Mathlib `List.sublistsLen` on sorted finite sets. -/
 @[expose] def keys (U : Finset (Fin n)) (k : ℕ) := (U.sort.sublistsLen k).map List.toFinset
 
-/-- **Exactly a binomial number of subset rows are produced.** This bounds records,
-not the bit complexity of list lookup, witness copying or summation.
+-- This bounds records, not the bit complexity of list lookup, witness copying or summation.
+/-- **Exactly a binomial number of subset rows are produced.** The list `keys U k` has length
+$\binom{|U|}{k}$.
 
 Source: Mathlib `List.length_sublistsLen` specialized to occurrence sets. -/
 theorem keys_length (U : Finset (Fin n)) (k) : (keys U k).length = U.card.choose k := by
@@ -88,9 +96,11 @@ private theorem has_key {S U : Finset (Fin n)} (sub : S ⊆ U) : S ∈ keys U S.
   have len : l.length = S.card := by rw [← same,List.toFinset_card_of_nodup nd]
   exact List.mem_map.mpr ⟨l,List.mem_sublistsLen.mpr ⟨List.filter_sublist,len⟩,same⟩
 
-/-- **Compute a cardinality layer from the preceding layer.** With zero items the
-packing is empty, not a single unused bin. A missing lookup has an empty fallback;
-`layer_best` shows that every actual predecessor needed by the algorithm is present.
+-- With zero items the packing is empty, not a single unused bin. `layer_best` shows that every
+-- predecessor needed by the algorithm is present.
+/-- **Compute a cardinality layer from the preceding layer.** `layer w C U 0 = [(∅, [])]`, and
+`layer w C U (k + 1)` pairs each `S` in `keys U (k + 1)`, in that order, with `update w C prior S`,
+where `prior T` is the bins paired with `T` in `layer w C U k`, or `[]` if `T` is missing.
 
 Source: witness-carrying tabulation of the subset recurrence here. -/
 def layer (w : Fin n → ℕ) (C : ℕ) (U : Finset (Fin n)) : ℕ → List (Finset (Fin n) × Bins (Fin n))
@@ -108,9 +118,10 @@ private theorem read_row (ks : List (Finset (Fin n))) (f : Finset (Fin n) → Bi
     · have neq := beq_eq_false_iff_ne.mpr (Ne.symm e)
       simpa [List.lookup_cons,neq] using ih ((List.mem_cons.mp m).resolve_left (Ne.symm e))
 
-/-- **An optimal occupied-bin witness is stored for each subset of the requested size.**
-All item sizes in that subset must fit, including the possible size zero. The caller
-can evaluate just the layers through the desired subset cardinality.
+-- The caller can evaluate just the layers through the desired subset cardinality.
+/-- **An optimal occupied-bin witness is stored for each subset of the requested size.** For every
+subset `S ⊆ U` with `k` elements and `w i ≤ C` for every `i ∈ S`, the bins paired with `S` in
+`layer w C U k` (or `[]` if none) satisfy `Best w C S`.
 
 Source: induction over actual subset-table lookups, proved here. -/
 theorem layer_best (w : Fin n → ℕ) (C : ℕ) (U : Finset (Fin n)) (k) (S : Finset (Fin n))

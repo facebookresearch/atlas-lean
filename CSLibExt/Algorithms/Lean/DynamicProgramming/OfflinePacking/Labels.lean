@@ -26,7 +26,8 @@ public section
 namespace Cslib.Algorithms.Lean.OfflinePacking
 open Finset Online.BinPacking
 
-/-- **Read the sizes in each original-ID bin.** Groups and within-bin order stay intact.
+/-- **Read the sizes in each original-ID bin.** `sizes items bs` replaces each ID `i` in each bin of
+`bs` by `items[i]`, keeping the bins and their order.
 
 Source: projection onto `Online.BinPacking.IsPacking` here. -/
 @[expose] def sizes (items : List ℕ) (bs : Bins (Fin items.length)) := bs.map (List.map items.get)
@@ -34,8 +35,10 @@ Source: projection onto `Online.BinPacking.IsPacking` here. -/
 private theorem read_all (items : List ℕ) : (List.finRange items.length).map items.get = items := by
   apply List.ext_getElem <;> simp
 
-/-- **A full indexed witness is a packing in the existing sense.** The flattened sizes
-permute the input with multiplicity; distinct labels with the same size remain counted.
+-- The flattened sizes permute the input with multiplicity; distinct labels with the same size
+-- remain counted.
+/-- **A full indexed witness is a packing in the existing sense.** If `Packs items.get C univ bs`,
+then `sizes items bs` is a packing of `items` at capacity `C` in the sense of `IsPacking`.
 
 Source: `Online.BinPacking.isPacking_iff` and the original-ID invariant here. -/
 theorem isPacking_sizes (items : List ℕ) (C : ℕ) {bs : Bins (Fin items.length)}
@@ -54,9 +57,10 @@ private theorem flatten_filter {α : Type*} (bs : List (List α)) :
   | nil => rfl
   | cons b bs ih => cases b <;> simp [ih]
 
-/-- **Lift every size packing to an occupied-bin occurrence witness with no more bins.**
-The competitor is arbitrary, not necessarily an online or next-fit packing. Empty bins
-are harmless because removing them changes neither flattened contents nor any load.
+-- Empty bins are harmless because removing them changes neither flattened contents nor any load.
+/-- **Lift every size packing to an occupied-bin occurrence witness with no more bins.** For every
+packing `bins` of `items` at capacity `C` in the sense of `IsPacking`, empty bins allowed, there is
+`bs` with `Packs items.get C univ bs` and at most as many bins as `bins`.
 
 Source: `List.lift_grouped_perm` and the existing `IsPacking` predicate. -/
 theorem lift_packing (items : List ℕ) (C : ℕ) (bins : List (List ℕ)) (h : IsPacking items C bins) :
@@ -75,8 +79,9 @@ theorem lift_packing (items : List ℕ) (C : ℕ) (bins : List (List ℕ)) (h : 
   · have len := congrArg List.length eq; simp only [List.length_map] at len
     exact (List.length_filter_le ..).trans_eq len
 
-/-- **Every packed occurrence fits individually**, including a zero-sized occurrence
-when the bin capacity is zero.
+-- This includes a zero-sized occurrence when the bin capacity is zero.
+/-- **Every packed occurrence fits individually.** If `items` has a packing at capacity `C` in the
+sense of `IsPacking`, then every item is at most `C`.
 
 Source: nonnegative summands of a capacity-bounded bin in `IsPacking`. -/
 theorem fits_of_packing {items : List ℕ} {C bins} (ok : IsPacking items C bins) :

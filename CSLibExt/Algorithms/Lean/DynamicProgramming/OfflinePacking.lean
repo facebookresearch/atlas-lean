@@ -25,12 +25,15 @@ namespace Cslib.Algorithms.Lean.OfflinePacking
 open Finset Online.BinPacking
 open MetaMathlibExt.Complexity.NPComplete.BinPacking (BinPackingFeasible)
 
-/-- **Run the subset optimizer and return the minimum count and its original-ID bins.**
-The ordinary positive-size version is the task of minimizing the number of elevator
-rides. Here a nonempty all-zero input needs one bin even when the capacity is zero.
+-- Here a nonempty all-zero input needs one bin even when the capacity is zero.
+/-- **Run the subset optimizer and return the minimum count and its original-ID bins.** If every
+item is at most `C`, `solve items C` is `some (bs.length, bs)`, where `bs` is the bins that the
+subset table `layer items.get C univ items.length` pairs with the set of all positions (`[]` if
+none); otherwise it is `none`. Its properties are `solve_spec`.
 
 Source: CSES Problem Set, *Elevator Rides*, task 1653 (problem statement),
-https://cses.fi/problemset/task/1653/; witness DP and its proofs developed here. -/
+https://cses.fi/problemset/task/1653/, the positive-size version of this minimization; witness DP
+and its proofs developed here. -/
 @[expose] def solve (items : List ℕ) (C : ℕ) : Option (ℕ × Bins (Fin items.length)) :=
   if ∀ a ∈ items, a ≤ C then
     let U : Finset (Fin items.length) := univ
@@ -38,10 +41,11 @@ https://cses.fi/problemset/task/1653/; witness DP and its proofs developed here.
     some (bs.length,bs)
   else none
 
-/-- **Attainment, exact bin count and equality to the existing abstract optimum.**
-Return a valid original-ID packing, whose projected sizes satisfy the actual repository
-`IsPacking`. Compare with every size packing, even those carrying empty bins. On every
-fitting input the count equals `Online.BinPacking.optBins` without changing that API.
+/-- **Attainment, exact bin count and equality to the existing abstract optimum.** `solve items C`
+is `some` exactly when every item is at most `C`. If `solve items C = some (k, bs)`, then
+`Packs items.get C univ bs`, `sizes items bs` is a packing in the sense of `IsPacking`, `bs` has `k`
+bins, every packing of `items` at capacity `C` in the sense of `IsPacking`, empty bins allowed, has
+at least `k` bins, and `k = optBins items C`.
 
 Source: exact subset recurrence, occurrence lifting, and the existing minimum/attainment
 lemmas of `Online.BinPacking.Basic`. -/
@@ -75,9 +79,11 @@ private theorem pad {items : List ℕ} {C bins} (h : IsPacking items C bins) (k 
     · exact h.2 b m
     · have eq := (List.mem_replicate.mp m).2; subst b; simp
 
-/-- **Exact threshold for the original `BinPackingFeasible` decision.** That definition
-requires exactly `K` bins; the solver minimizes occupied bins. Padding with empty bins
-bridges the conventions in both directions, including an empty input or zero budget.
+-- That definition requires exactly K bins while the solver minimizes occupied bins; padding with
+-- empty bins bridges the conventions in both directions, including an empty input or zero budget.
+/-- **Exact threshold for the original `BinPackingFeasible` decision.**
+`BinPackingFeasible (items, C, K)` holds exactly when `solve items C = some (k, bs)` for some
+`k ≤ K` and some `bs`; in particular it fails for every `K` once an item exceeds `C`.
 
 Source: repository's `binPackingFeasible_iff_exists`, and padding proved here. -/
 theorem budget_iff (items : List ℕ) (C K : ℕ) :

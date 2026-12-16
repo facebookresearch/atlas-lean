@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Order.Lex.OpenBinScore
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.OfflinePacking.OpenBinScore
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 
@@ -25,44 +25,48 @@ namespace Cslib.Algorithms.Lean.OfflinePacking
 open Finset OpenBinScore
 variable {ι : Type*} [DecidableEq ι]
 
-/-- **Occupied bins of original item IDs**, with the current open bin first.
+/-- **Lists of bins of item IDs.** `Bins ι` is the type of lists of bins, each a list of IDs in `ι`;
+the first bin is treated as the open one.
 
 Source: occurrence-level witness for the bin packing objective. -/
 abbrev Bins (ι : Type*) := List (List ι)
 
-/-- **Total size of one bin.**
+/-- **Total size of one bin.** `load w b` is the sum of `w i` over the IDs `i` in `b`.
 
 Source: sum-of-sizes capacity constraint. -/
 def load (w : ι → ℕ) (b : List ι) := (b.map w).sum
 
-/-- **Valid indexed packing of a specified subset**, using no empty bins. Every item
-of the subset occurs exactly once across the entire packing and each load is bounded.
+/-- **Valid indexed packing of a specified subset.** `Packs w C S bs` holds when the IDs in `bs` are
+pairwise distinct, their set is `S`, and every bin is nonempty with load at most `C`.
 
 Source: indexed version here of the bin packing feasibility criterion. -/
 def Packs (w : ι → ℕ) (C : ℕ) (S : Finset ι) (bs : Bins ι) :=
   bs.flatten.Nodup ∧ bs.flatten.toFinset = S ∧ ∀ b ∈ bs, b ≠ [] ∧ load w b ≤ C
 
-/-- **Current load**, zero before the first bin has been opened.
+/-- **Current load.** `active w bs` is the load of the first bin of `bs`, or `0` if `bs` is empty.
 
 Source: active-bin coordinate here. -/
 def active (w : ι → ℕ) : Bins ι → ℕ | [] => 0 | b::_ => load w b
 
-/-- **Numeric rank of the bin lists.** On a valid packing the active load is at most capacity,
-so this compares bin count first and active load second. The function does not check validity.
+-- On a valid packing the active load is at most capacity, so this compares bin count first and
+-- active load second. The function does not check validity.
+/-- **Numeric rank of the bin lists.** `rank w C bs = key C bs.length (active w bs)`.
 
 Source: `OpenBinScore.key`. -/
 def rank (w : ι → ℕ) (C : ℕ) (bs : Bins ι) := key C bs.length (active w bs)
 
-/-- **Extend by one identified occurrence**, fitting it in the active bin if possible.
-An empty packing opens a bin unconditionally. The update does not check that the item fits
-by itself or that the ID is fresh; those are hypotheses of `packs_put`.
+-- The update does not check that the item fits by itself or that the ID is fresh; those are
+-- hypotheses of `packs_put`.
+/-- **Extend by one identified occurrence.** `put w C i [] = [[i]]`; otherwise, with first bin `b`,
+`put` adds `i` to `b` if `load w b + w i ≤ C`, and adds `[i]` as a new first bin if not.
 
 Source: witness-producing extension for the offline subset recurrence here. -/
 def put (w : ι → ℕ) (C : ℕ) (i : ι) : Bins ι → Bins ι
   | [] => [[i]]
   | b::bs => if load w b + w i ≤ C then (i::b)::bs else [i]::b::bs
 
-/-- **A valid packing's active load is within capacity.**
+/-- **A valid packing's active load is within capacity.** If `Packs w C S bs`, then
+`active w bs ≤ C`.
 
 Source: projection of `Packs`. -/
 theorem active_le {w : ι → ℕ} {C S bs} (p : Packs w C S bs) : active w bs ≤ C := by
@@ -82,7 +86,8 @@ private theorem shape (w : ι → ℕ) (C i bs) :
         false_or,ite_eq_left (Nat.lt_of_not_ge room)]
       simp [load]
 
-/-- **Adding a fresh individually fitting item preserves exact coverage and capacity.**
+/-- **Adding a fresh individually fitting item preserves exact coverage and capacity.** If
+`Packs w C S bs`, `i ∉ S` and `w i ≤ C`, then `Packs w C (insert i S) (put w C i bs)`.
 
 Source: reconstruction invariant of the subset update. -/
 theorem packs_put {w : ι → ℕ} {C S bs} (p : Packs w C S bs) {i} (fresh : i ∉ S) (fit : w i ≤ C) :
@@ -105,8 +110,9 @@ theorem packs_put {w : ι → ℕ} {C S bs} (p : Packs w C S bs) {i} (fresh : i 
       · exact ⟨List.cons_ne_nil _ _,by simpa [load] using fit⟩
       · exact valid B m
 
-/-- **Rank dominance persists under one more item.** This statement concerns the
-actual reconstructed packings rather than pairs of counts alone.
+-- This concerns the actual reconstructed packings rather than pairs of counts alone.
+/-- **Rank dominance persists under one more item.** If `Packs w C S bs`, `Packs w C T ds`,
+`w i ≤ C` and `rank w C bs ≤ rank w C ds`, then `rank w C (put w C i bs) ≤ rank w C (put w C i ds)`.
 
 Source: witness-level form of `OpenBinScore.next_mono`. -/
 theorem put_mono {w : ι → ℕ} {C i S bs T ds} (a : Packs w C S bs) (b : Packs w C T ds)

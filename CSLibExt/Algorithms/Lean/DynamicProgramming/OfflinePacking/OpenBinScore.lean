@@ -20,17 +20,18 @@ overflows one candidate's open bin but not another's.
 -/
 
 @[expose] public section
-namespace OpenBinScore
+namespace Cslib.Algorithms.Lean.OfflinePacking.OpenBinScore
 
-/-- **Lexicographic key for the number of bins and the open load.** Only ranks with a
-load at most the capacity are used to compare packings.
+-- Only keys with a load at most the capacity are used to compare packings.
+/-- **Lexicographic key for the number of bins and the open load.** `key C k u = k * (C + 1) + u`.
 
-Source: bounded-pair encoding developed here. -/
+Source: defined here (bounded-pair encoding). -/
 def key (C k u : ℕ) := k*(C+1)+u
 
-/-- **For loads at most the capacity, the numeric key compares bin count first and load second.**
-Without that bound an extra unit of load can carry into the count: at capacity two, one bin
-with load three and two bins with load zero have the same key.
+-- Without that bound an extra unit of load can carry into the count: at capacity two, one bin with
+-- load three and two bins with load zero have the same key.
+/-- **For loads at most the capacity, the numeric key compares bin count first and load second.** If
+`u ≤ C` and `v ≤ C`, then `key C k u ≤ key C l v` exactly when `k < l`, or `k = l` and `u ≤ v`.
 
 Source: bounded radix comparison proved here. -/
 theorem key_le_iff {C k l u v} (hu : u ≤ C) (hv : v ≤ C) :
@@ -47,16 +48,19 @@ theorem key_le_iff {C k l u v} (hu : u ≤ C) (hv : v ≤ C) :
     · exact Nat.le_of_lt (strict lt hu)
     · exact Nat.add_le_add_left le _
 
-/-- **Add one item to an open-bin state.** Use the current bin when possible, or start
-a new one; the empty state opens a bin even for an item of size zero.
+-- Use the current bin when possible, or start a new one; the empty state opens a bin even for an
+-- item of size zero.
+/-- **Add one item to an open-bin state.** `next C a k u` is `(k + 1, a)` if `k = 0` or `C < u + a`,
+and `(k, u + a)` otherwise.
 
-Source: local extension used by the exact subset recurrence here. -/
+Source: defined here (local extension used by the exact subset recurrence). -/
 def next (C a k u : ℕ) : ℕ × ℕ :=
   if k = 0 ∨ C < u+a then (k+1,a) else (k,u+a)
 
-/-- **Keeping just the best key cannot spoil a subsequent extension.** A state with
-fewer bins may have to open a new one, but then its fresh load is no larger than that
-of a competing state which stayed in its existing bin. Empty states are handled too.
+-- A state with fewer bins may have to open a new one, but then its fresh load is no larger than
+-- that of a competing state which stayed in its existing bin.
+/-- **Keeping just the best key cannot spoil a subsequent extension.** If `a ≤ C`, `u ≤ C`, `v ≤ C`
+and `key C k u ≤ key C l v`, then the key of `next C a k u` is at most the key of `next C a l v`.
 
 Source: extension monotonicity proved here. -/
 theorem next_mono {C a k l u v} (ha : a ≤ C) (hu : u ≤ C) (hv : v ≤ C)
@@ -67,4 +71,4 @@ theorem next_mono {C a k l u v} (ha : a ≤ C) (hu : u ≤ C) (hv : v ≤ C)
   unfold next; dsimp only
   split <;> split <;> apply (key_le_iff (by omega) (by omega)).mpr <;> omega
 
-end OpenBinScore
+end Cslib.Algorithms.Lean.OfflinePacking.OpenBinScore
