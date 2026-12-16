@@ -26,6 +26,19 @@ noncomputable def promiseRandComplexity {X Y : Type*}
   sInf {c | ∃ P : RandomizedProtocol X Y, P.cost ≤ c ∧
     ∀ x y b, f x y = some b → P.error (fun _ _ => b) x y ≤ ε}
 
+-- A total problem `f`, read as a promise problem defined on every input pair, has promise
+-- complexity equal to its randomized complexity `randComplexity f ε`: the error of a protocol for
+-- the constant answer `f x y` at `(x, y)` is its error for `f` there.
+theorem promiseRandComplexity_some {X Y : Type*} (f : X → Y → Bool) (ε : ℝ) :
+    promiseRandComplexity (fun x y => some (f x y)) ε = randComplexity f ε := by
+  unfold promiseRandComplexity randComplexity
+  congr 1
+  ext c
+  simp only [Set.mem_ofPred_eq, Option.some.injEq]
+  refine exists_congr fun P => and_congr_right fun _ => ⟨fun h x y => h x y _ rfl, ?_⟩
+  rintro h x y b rfl
+  exact h x y
+
 /-- **Gap-Hamming Distance promise problem `GHD_{n,g}`.** Alice and Bob hold
 `x, y : Fin n → Bool`. The answer is `true` exactly when
 `hammingDist x y ≥ n/2 + g`, and `false` exactly when

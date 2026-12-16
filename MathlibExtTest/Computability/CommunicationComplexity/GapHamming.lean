@@ -12,6 +12,7 @@ import MathlibExt.Computability.CommunicationComplexity.GapHamming
 
 /-! # Tests for the Gap-Hamming Distance promise problem -/
 
+open MathlibExt.Computability.CommunicationComplexity
 open MathlibExt.Computability.CommunicationComplexity.GapHammingWanted
 
 -- With `n = 4` and gap `g = 1`, inputs at Hamming distance `4 ≥ 4/2 + 1` are answered `true`.
@@ -42,3 +43,35 @@ example :
       norm_num at this
     · have := h.1.mp hv
       norm_num at this
+
+-- A total problem read as a promise problem keeps its randomized complexity: equality of 100-bit
+-- strings has promise complexity at most `11` at error `2⁻¹⁰`.
+example : promiseRandComplexity (fun x y => some (eqFn 100 x y)) (1 / 2 ^ 10) ≤ 11 := by
+  rw [promiseRandComplexity_some (eqFn 100)]
+  exact randComplexity_eqFn_le 100 10
+
+-- The promise matters: answering `true` with no communication solves the problem defined only
+-- where Alice's bit is set, with error `0` there, but on the excluded input `(false, false)` it
+-- errs with probability `1` for the total problem that returns Alice's bit.
+example :
+    let f : Bool → Bool → Option Bool := fun x _ => if x then some true else none
+    let P : RandomizedProtocol Bool Bool := Convexity.StdSimplex.single (Protocol.output true)
+    P.cost = 0 ∧ (∀ x y b, f x y = some b → P.error (fun _ _ => b) x y ≤ 0) ∧
+      P.error (fun x _ => x) false false = 1 := by
+  intro f P
+  refine ⟨?_, fun x y b h => ?_, ?_⟩
+  · simp [P, RandomizedProtocol.cost, Protocol.depth]
+  · cases x <;> simp [f] at h
+    subst h
+    simp [P, RandomizedProtocol.error, errorIndicator, Protocol.eval]
+  · simp [P, RandomizedProtocol.error, errorIndicator, Protocol.eval]
+
+-- So that promise problem has complexity `0` at error `0`, witnessed by the same protocol.
+example :
+    promiseRandComplexity (fun (x : Bool) (_ : Bool) => if x then some true else none) 0 = 0 := by
+  refine Nat.eq_zero_of_le_zero
+    (Nat.sInf_le ⟨Convexity.StdSimplex.single (Protocol.output true), ?_, fun x y b h => ?_⟩)
+  · simp [RandomizedProtocol.cost, Protocol.depth]
+  · cases x <;> simp at h
+    subst h
+    simp [RandomizedProtocol.error, errorIndicator, Protocol.eval]
