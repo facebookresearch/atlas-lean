@@ -22,4 +22,4 @@ Here $|A|$ is Lebesgue measure and $\operatorname{dist}(x,B)=\inf_{z\in B}|x-z|$
 
 ## Sources
 
-- Juha Kinnunen, [*Sobolev Spaces*, §5.4, “Sobolev inequalities on domains”](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=144), Department of Mathematics, Aalto University, 2026, §5.4, proof of Theorem 5.33, pp. 141–142: the fixed base ball, properties (1)–(3), and the construction outside the doubled base ball. The proof for points inside the doubled base ball is posed as an exercise in the paragraph after property (3) on p. 142. The all-point chain is stated in the proof; the separate near-center construction in the PR is not in the notes.
+- Juha Kinnunen, [*Sobolev Spaces*, §5.4](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=144), Department of Mathematics, Aalto University, 2026, §5.4, proof of Theorem 5.33, pp. 141–142: the fixed base ball, properties (1)–(3), and the construction outside the doubled base ball. The proof for points inside the doubled base ball is posed as an exercise in the paragraph after property (3) on p. 142. The all-point chain is stated in the proof.
