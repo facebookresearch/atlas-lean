@@ -1,6 +1,6 @@
 # Admissible and Member are exists-forall definable
 
-Let [Admissible](member-relation.md) and [Member](member-relation.md) be the relations defined there. Then $\mathrm{Admissible}$ is definable without parameters by an $\exists^4\forall^{14}$ $\sin$-PA formula with quantifiers over $\mathbb{N}$, and $\mathrm{Member}$ is definable without parameters by an $\exists^{10}\forall^{14}$ $\sin$-PA formula with quantifiers over $\mathbb{N}$. That is, there is a prenex $\sin$-PA formula with $4$ existential quantifiers followed by $14$ universal quantifiers defining $\mathrm{Admissible}$, and one with $10$ existential quantifiers followed by $14$ universal quantifiers defining $\mathrm{Member}$.
+Let [Admissible](member-relation.md) and [Member](member-relation.md) be the relations defined there. A $\sin$-PA formula with quantifiers over $\mathbb{N}$ is a prenex formula $Q_1 x_1 \in \mathbb{N}^{n_1} \cdots Q_r x_r \in \mathbb{N}^{n_r}\, \Phi$ with alternating quantifiers $Q_1, \dots, Q_r$ and a quantifier-free matrix $\Phi$ in the signature $\{<, +, 0, 1, \sin, (\lambda_q)_{q \in \mathbb{Q}}\}$, interpreted over the real numbers. Then $\mathrm{Admissible}$ is definable without parameters by an $\exists^4\forall^{14}$ $\sin$-PA formula with quantifiers over $\mathbb{N}$, and $\mathrm{Member}$ is definable without parameters by an $\exists^{10}\forall^{14}$ $\sin$-PA formula with quantifiers over $\mathbb{N}$. That is, there is a prenex $\sin$-PA formula with $4$ existential quantifiers followed by $14$ universal quantifiers defining $\mathrm{Admissible}$, and one with $10$ existential quantifiers followed by $14$ universal quantifiers defining $\mathrm{Member}$.
 
 ## Depends on
 
@@ -9,10 +9,6 @@ Let [Admissible](member-relation.md) and [Member](member-relation.md) be the rel
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Define $\sin$-PA formulas with quantifiers over $\mathbb{N}$: prenex formulas $Q_1 x_1 \in \mathbb{N}^{n_1} \cdots Q_r x_r \in \mathbb{N}^{n_r}\, \Phi$ with alternating quantifiers and a quantifier-free matrix $\Phi$ in the signature $\{<, +, 0, 1, \sin, (\lambda_q)_{q \in \mathbb{Q}}\}$, interpreted over the real numbers (Blanchard and Hieronymi, Sections 2.2 and 3).
 
 ## Sources
 

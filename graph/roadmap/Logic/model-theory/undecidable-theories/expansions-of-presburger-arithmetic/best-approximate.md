@@ -2,7 +2,7 @@
 
 Let $\mathbb{N}$ be the natural numbers and $\mathbb{N}_{\le d} = \{n \in \mathbb{N} : n \le d\}$. Let $d, X \in \mathbb{N}$. The best approximate of $X$ up to $d$, denoted $X|_d$, is the number in $\mathbb{N}_{\le d}$ that best approximates $X$ from the left under the sine function, when it exists. That is, $X|_d = Y$ when $Y \in \mathbb{N}$, $Y \le d$, and $\sin Y$ is the maximum value of $\sin(\mathbb{N}_{\le d}) \cap (-\infty, \sin X]$.
 
-If no number in $\mathbb{N}_{\le d}$ has sine value less than $\sin X$, then $X|_d$ is undefined. The number $d$ is called the degree of approximation. If $Y$ is the best approximate of $X$ up to some $d$, then $Y$ is called a best approximate of $X$.
+If no number in $\mathbb{N}_{\le d}$ has sine value at most $\sin X$, then $X|_d$ is undefined. The number $d$ is called the degree of approximation. If $Y$ is the best approximate of $X$ up to some $d$, then $Y$ is called a best approximate of $X$.
 
 ## Depends on
 

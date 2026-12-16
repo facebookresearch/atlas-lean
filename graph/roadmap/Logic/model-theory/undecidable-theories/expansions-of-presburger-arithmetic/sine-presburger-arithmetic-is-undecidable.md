@@ -26,8 +26,8 @@ Without sine the truth of such sentences is decidable, since [Presburger arithme
 
 ## Expansion
 
-- Prove that if $\mathcal{N}$ is a first-order expansion of $(\mathbb{N}, <, +)$ by a $6$-ary predicate $P$ such that for every finite $S \subseteq \mathbb{N}^2$ there is $\mathbf{X} \in \mathbb{N}^4$ with $(s, t) \in S \iff (\mathbf{X}, s, t) \in P$ for all $(s, t) \in \mathbb{N}^2$, then the truth in $\mathcal{N}$ of $\exists^{50}\forall^3$-sentences containing at most $242$ appearances of $P$ is undecidable (used without proof in Blanchard and Hieronymi, Fact 3.1, citing Hieronymi, Nguyen and Pak, Presburger arithmetic with algebraic scalar multiplications, proof of Theorem 7.1).
-- Prove that every $\sin$-PA formula with quantifiers over $\mathbb{N}$ is equivalent to a $\sin$-PA formula with quantifiers over $\mathbb{Z}$ with the same quantifier blocks and block sizes (stated without proof in Blanchard and Hieronymi, Section 3).
+- Prove the coding result of Hieronymi, Nguyen and Pak: if $\mathcal{N}$ is a first-order expansion of $(\mathbb{N}, <, +)$ by a $6$-ary predicate $P$ such that for every finite $S \subseteq \mathbb{N}^2$ there is $\mathbf{X} \in \mathbb{N}^4$ with $(s, t) \in S \iff (\mathbf{X}, s, t) \in P$ for all $(s, t) \in \mathbb{N}^2$, then the truth in $\mathcal{N}$ of $\exists^{50}\forall^3$-sentences containing at most $242$ appearances of $P$ is undecidable (used without proof in Blanchard and Hieronymi, 2024, Fact 3.1, citing P. Hieronymi, D. Nguyen and I. Pak, *Presburger arithmetic with algebraic scalar multiplications*, 2021, proof of Theorem 7.1).
+- Prove that every $\sin$-PA formula with quantifiers over $\mathbb{N}$ is equivalent to a $\sin$-PA formula with quantifiers over $\mathbb{Z}$ with the same quantifier blocks and block sizes (stated without proof in Blanchard and Hieronymi, 2024, Section 3).
 
 ## Sources
 

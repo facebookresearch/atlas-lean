@@ -1,6 +1,6 @@
 # Admissible and Member relations
 
-Let $\mathbb{N}$ be the natural numbers and let $\mathbf{Best}$ denote the Best relation. Define $\mathrm{Admissible}$ to be the $12$-ary relation on $\mathbb{N}$ that holds precisely for tuples $(d_1, d_2, d_3, d_4, e_1, e_2, X_1, X_2, X_3, X_4, s, t) \in \mathbb{N}^{12}$ such that:
+Let $\mathbb{N}$ be the natural numbers. For $\mathbf{X}=(X_1,X_2)$ and $\mathbf{Y}=(Y_1,Y_2)$ in $\mathbb{N}^2$ put $g(\mathbf{X},\mathbf{Y})=\bigl|\sin X_2-\sin X_1-|\sin Y_2-\sin Y_1|\bigr|$, and let $\mathbf{Best}$ be the relation on $\mathbb{N}\times\mathbb{N}\times\mathbb{N}^2\times\mathbb{N}$ that holds for $(d,e,\mathbf{X},Y_1)$ exactly when there is $Y_2\in\mathbb{N}$ with $Y_1\le d$, $Y_2\le e$, $Y_1<Y_2$ and $g(\mathbf{X},\mathbf{Y})<g(\mathbf{X},\mathbf{Z})$ for every $\mathbf{Z}=(Z_1,Z_2)$ with $Z_1\le d$, $Z_2\le e$ and $\{Z_1,Z_2\}\ne\{Y_1,Y_2\}$, where $\mathbf{Y}=(Y_1,Y_2)$. Define $\mathrm{Admissible}$ to be the $12$-ary relation on $\mathbb{N}$ that holds precisely for tuples $(d_1, d_2, d_3, d_4, e_1, e_2, X_1, X_2, X_3, X_4, s, t) \in \mathbb{N}^{12}$ such that:
 
 - $d_1 < d_2 < d_3$ are consecutive [best approximates](best-approximate.md) of $X_1$,
 - $d_1 \le d_4 < d_2$ and $d_4$ is a [best approximate](best-approximate.md) of $X_3$,
@@ -17,10 +17,6 @@ where $X|_d$ denotes the best approximate of $X$ up to $d$. Define $\mathrm{Memb
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Define the relation $\mathbf{Best}$ on $\mathbb{N} \times \mathbb{N} \times \mathbb{N}^2 \times \mathbb{N}$ (Blanchard and Hieronymi, Definition 3.9).
 
 ## Sources
 
