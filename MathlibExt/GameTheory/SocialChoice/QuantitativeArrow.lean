@@ -4944,7 +4944,6 @@ private lemma single_influential_approximation {n : ℕ} (μ : TripleVote → �
 
 private lemma three_boolean_stability_parameters {n : ℕ} (μ : TripleVote → ℝ) (α ε τ t γ B : ℝ) (m d : ℕ)
     (hα : 0 < α) (hμ : ∀ v, 0 ≤ μ v) (hmin : ∀ v, legalTripleVote v → α ≤ μ v)
-    (hlegal : ∀ v, ¬ legalTripleVote v → μ v = 0)
     (hsum : (∑ v, μ v) = 1) (hsym : ∀ v, μ (reverseTripleVote v) = μ v)
     (hε : 0 < ε) (hε1 : ε < 1 / 2) (hτ : 0 < τ)
     (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (hγ : 0 < γ) (hB : 0 ≤ B)
@@ -4977,10 +4976,6 @@ private lemma three_boolean_stability_parameters {n : ℕ} (μ : TripleVote → 
     fun v hv => hmin _ ((rotateTripleVote_legal v).mpr hv)
   have hmin2 : ∀ v, legalTripleVote v → α ≤ μ2 v :=
     fun v hv => hmin1 _ ((rotateTripleVote_legal v).mpr hv)
-  have hleg1 : ∀ v, ¬ legalTripleVote v → μ1 v = 0 :=
-    fun v hv => hlegal _ (fun hh => hv ((rotateTripleVote_legal v).mp hh))
-  have hleg2 : ∀ v, ¬ legalTripleVote v → μ2 v = 0 :=
-    fun v hv => hleg1 _ (fun hh => hv ((rotateTripleVote_legal v).mp hh))
   have hsum1 := rotated_weights_sum μ hsum
   have hsum2 := rotated_weights_sum μ1 hsum1
   have hsym1 := rotated_weights_symm μ hsym
@@ -5245,7 +5240,6 @@ private lemma three_boolean_stability_exp (α : ℝ) (hα : 0 < α) (hα1 : α �
     ∃ C : ℝ, 0 < C ∧ ∀ (ε : ℝ), 0 < ε → ε < 1 / 2 →
       ∀ (μ : TripleVote → ℝ),
       (∀ v, 0 ≤ μ v) → (∀ v, legalTripleVote v → α ≤ μ v) →
-      (∀ v, ¬ legalTripleVote v → μ v = 0) →
       (∑ v, μ v) = 1 → (∀ v, μ (reverseTripleVote v) = μ v) →
       ∀ n (f g h : BooleanCube n → Bool),
         booleanParadox μ f g h < Real.exp (-C / (α * ε ^ (3 + 1 / (2 * α ^ 2)))) →
@@ -5265,7 +5259,7 @@ private lemma three_boolean_stability_exp (α : ℝ) (hα : 0 < α) (hα1 : α �
     nlinarith
   have hC : 0 < C := by dsimp [C, D, A]; positivity
   refine ⟨C, hC, ?_⟩
-  intro ε hε hε1 μ hμ hmin hlegal hsum hsym n f g h hp
+  intro ε hε hε1 μ hμ hmin hsum hsym n f g h hp
   let δ : ℝ := (ε / 2) ^ q
   let γ := δ / 1000
   let t := 1 - α * γ
@@ -5293,7 +5287,7 @@ private lemma three_boolean_stability_exp (α : ℝ) (hα : 0 < α) (hα1 : α �
     α ε (3 + 1 / (2 * α ^ 2)) (q + 1) (by dsimp [D]; positivity) hα hε (by linarith) hq
   change Real.exp (-C / (α * ε ^ (3 + 1 / (2 * α ^ 2)))) ≤ _ at htfer
   have hsmall := hp.trans_le (htfer.trans hb)
-  apply three_boolean_stability_parameters μ α ε τ t γ B m d hα hμ hmin hlegal hsum hsym
+  apply three_boolean_stability_parameters μ α ε τ t γ B m d hα hμ hmin hsum hsym
     hε hε1 hτ herr.2.1 herr.2.2.1 herr.1 hB.le hderiv (by linarith) herr.2.2.2.1 herr.2.2.2.2 f g h
   have hγδ : γ ≤ δ / 2 := by dsimp [γ]; linarith
   have hminle : min (α ^ 2 * (τ / 2) ^ N) (α * γ) ≤
@@ -6020,15 +6014,13 @@ public theorem exists_transitiveConstitution_constitutionDistance_lt (α : ℝ) 
         intro v hv
         rw [hscale]
         exact tripleMarginal_minimum μ β hmin a b c hab hbc hca v hv
-      have hνlegal : ∀ v, ¬ legalTripleVote v → ν v = 0 :=
-        tripleMarginal_illegal μ a b c hab hbc hca
       have hνsum : (∑ v, ν v) = 1 := tripleMarginal_sum μ hsum a b c
       have hνsym : ∀ v, ν (reverseTripleVote v) = ν v :=
         tripleMarginal_symmetric μ hsym a b c hab hbc hca
       have hbound : booleanParadox ν (comparisonRule F a b) (comparisonRule F b c) (comparisonRule F c a) <
           Real.exp (-C / (α * (ε / 3) ^ p)) :=
         (restricted_paradox_le μ hμ F hIIA a b c hab hbc hca).trans_lt hptr
-      obtain ⟨f, g, h, ht, hd⟩ := hmain (ε / 3) hεsmall hεsmall1 ν hν hνmin hνlegal hνsum hνsym
+      obtain ⟨f, g, h, ht, hd⟩ := hmain (ε / 3) hεsmall hεsmall1 ν hν hνmin hνsum hνsym
         n (comparisonRule F a b) (comparisonRule F b c) (comparisonRule F c a) hbound
       have heps : 3 * (ε / 3) = ε := by ring
       rw [heps] at hd
