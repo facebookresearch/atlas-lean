@@ -16,10 +16,7 @@ $$
 ## Proof depends on
 
 - [Classification of finite-dimensional irreducible $\mathfrak{sl}_2$-modules](classification-of-irreducibles.md)
-
-## Expansion
-
-Attach Schur’s lemma for endomorphisms of finite-dimensional irreducible complex Lie modules.
+- [Schur's lemma for finite-dimensional irreducible complex representations of a Lie algebra](schur-lemma-lie-algebra.md)
 
 ## Sources
 
