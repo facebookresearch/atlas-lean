@@ -88047,6 +88047,8 @@
 "Ideal.isMaximal_map_of_dimensionLEOne": "3c5a3c85171ccd74",
 "Ideal.isPGroup_ramificationGroup_one": "051b1cfd6a2c176f",
 "Ideal.isPGroup_ramificationQuotient": "6a8364c749337aa8",
+"Ideal.isPrimary_finsetInf_and_radical_finsetInf_eq": "bbb29cf205a3f06b",
+"Ideal.isPrimary_finsetInf_and_radical_finsetInf_eq_of_radical_eq": "830b316ffe883053",
 "Ideal.isPrime_map_of_coprime_clearDenom": "c94ee5c84c9fd71e",
 "Ideal.isSolvable_ramificationGroup_zero": "a7edbde7ee4e079c",
 "Ideal.isTopologicallyNilpotent_of_mem_radical": "f8161c0731c0f7d7",
