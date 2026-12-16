@@ -57,11 +57,11 @@ the better or the worse of its two sets, and that Blair's order refines the pref
 ## References
 
 * F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
-  Theoretical Economics 1 (2006), 233–273 (the published version, open access, the version read),
-  Section 4.4 (p. 243), Section 9.2 (pp. 250–251) and Section 14 (p. 268).
+  Theoretical Economics 1 (2006), 233–273 (not read; unverified), Section 4.4 (p. 243),
+  Section 9.2 (pp. 250–251) and Section 14 (p. 268).
 * C. Blair, *The lattice structure of the set of stable matchings with multiple partners*,
-  Mathematics of Operations Research 13 (1988), 619–628 (not read), to which the source credits
-  Blair's order.
+  Mathematics of Operations Research 13 (1988), 619–628 (not read; unverified), to which the
+  source credits Blair's order.
 -/
 
 @[expose] public section
@@ -178,9 +178,8 @@ has $\nu'(w) \succeq^B_w \nu(w)$.
 
 Source: introduced here, for the order $\le^B_F$ on pre-matchings of F. Echenique and J. Oviedo,
 *A theory of stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273
-(the published version, open access, the version read), Section 9.2, Definition 9.2
-(pp. 250–251), with the relation $R^B$ of Section 4.4 (p. 243), which are stated there for finite
-sets of workers and firms. -/
+(not read; unverified), Section 9.2, Definition 9.2 (pp. 250–251), with the relation $R^B$ of
+Section 4.4 (p. 243), which are stated there for finite sets of workers and firms. -/
 def BlairLE [DecidableEq W] [DecidableEq F] (ν' ν : PreMatching W F) : Prop :=
   (∀ f, BlairWeakPref (m.prefF f) (ν.workers f) (ν'.workers f)) ∧
     ∀ w, BlairWeakPref (m.prefW w) (ν'.firms w) (ν.firms w)
@@ -207,11 +206,11 @@ for that agent: $\mathrm{Ch}(\nu(f), P(f)) = \nu(f)$ for every firm $f$ and
 $\mathrm{Ch}(\nu(w), P(w)) = \nu(w)$ for every worker $w$.
 
 Source: introduced here, for the pre-matchings of F. Echenique and J. Oviedo, *A theory of
-stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273 (the
-published version, open access, the version read), where a matching $\mu$ is individually
-rational if and only if $\mu(a) = \mathrm{Ch}(\mu(a), P(a))$ for every agent $a$ (Section 3.2,
-p. 240), which is stated there for finite sets of workers and firms; the source has no name for the
-condition on pre-matchings. -/
+stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273
+(not read; unverified), where a matching $\mu$ is individually rational if and only if
+$\mu(a) = \mathrm{Ch}(\mu(a), P(a))$ for every agent $a$ (Section 3.2, p. 240), which is stated
+there for finite sets of workers and firms; the source has no name for the condition on
+pre-matchings. -/
 def IsChoiceClosed (ν : PreMatching W F) : Prop :=
   (∀ f, choice (m.prefF f) (ν.workers f) = ν.workers f) ∧
     ∀ w, choice (m.prefW w) (ν.firms w) = ν.firms w
@@ -227,8 +226,8 @@ $\nu(f) \mathrel{R(f)} \nu'(f)$ and every worker has $\nu'(w) \mathrel{R(w)} \nu
 
 Source: introduced here, for the order $\le_F$ on pre-matchings of F. Echenique and J. Oviedo,
 *A theory of stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273
-(the published version, open access, the version read), Section 9.2, Definition 9.3 (p. 251),
-which is stated there for finite sets of workers and firms. -/
+(not read; unverified), Section 9.2, Definition 9.3 (p. 251), which is stated there for finite
+sets of workers and firms. -/
 def PrefLE (ν' ν : PreMatching W F) : Prop :=
   (∀ f, WeakPref (m.prefF f) (ν.workers f) (ν'.workers f)) ∧
     ∀ w, WeakPref (m.prefW w) (ν'.firms w) (ν.firms w)
@@ -257,8 +256,8 @@ every worker $w$.
 
 Source: introduced here, for the set $V'$ of pre-matchings of F. Echenique and J. Oviedo, *A
 theory of stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273
-(the published version, open access, the version read), Section 14, before Lemma 14.3 (p. 268),
-which is stated there for finite sets of workers and firms. -/
+(not read; unverified), Section 14, before Lemma 14.3 (p. 268), which is stated there for finite
+sets of workers and firms. -/
 def IsAcceptable (ν : PreMatching W F) : Prop :=
   (∀ f, WeakPref (m.prefF f) (ν.workers f) ∅) ∧ ∀ w, WeakPref (m.prefW w) (ν.firms w) ∅
 
@@ -284,10 +283,10 @@ Then:
    $\rho \le \nu$ and $\rho \le \nu'$.
 
 Source: derived here, for Remark 9.5 of F. Echenique and J. Oviedo, *A theory of stability in
-many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273 (the published version,
-open access, the version read), Section 9.2 (p. 251), which states, for finite sets of workers and
-firms, that the pre-matchings ordered by $\le_F$ form a lattice with these operations, by
-Remark 9.1 on products of lattices. -/
+many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273 (not read; unverified),
+Section 9.2 (p. 251), which states, for finite sets of workers and firms, that the pre-matchings
+ordered by $\le_F$ form a lattice with these operations, by Remark 9.1 on products of
+lattices. -/
 theorem prefLE_lattice :
     ((∀ ν, m.PrefLE ν ν) ∧ (∀ ν₁ ν₂ ν₃, m.PrefLE ν₁ ν₂ → m.PrefLE ν₂ ν₃ → m.PrefLE ν₁ ν₃) ∧
       ∀ ν ν', m.PrefLE ν ν' → m.PrefLE ν' ν → ν = ν') ∧
@@ -337,9 +336,9 @@ $\nu' \le \nu$ in the preference order: every firm has $\nu(f) \mathrel{R(f)} \n
 worker has $\nu'(w) \mathrel{R(w)} \nu(w)$.
 
 Source: derived here, for Remark 9.4 of F. Echenique and J. Oviedo, *A theory of stability in
-many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273 (the published version,
-open access, the version read), Section 9.2 (p. 251), which states it, for finite sets of workers
-and firms, as Blair's order being coarser than the preference order. -/
+many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273 (not read; unverified),
+Section 9.2 (p. 251), which states it, for finite sets of workers and firms, as Blair's order
+being coarser than the preference order. -/
 theorem prefLE_of_blairLE [DecidableEq W] [DecidableEq F] {ν' ν : PreMatching W F}
     (h : m.BlairLE ν' ν) : m.PrefLE ν' ν :=
   ⟨fun f => (h.1 f).weakPref, fun w => (h.2 w).weakPref⟩
