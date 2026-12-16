@@ -28,7 +28,7 @@ example : O ⧸ q.comap (algebraMap O B) ≃+* B ⧸ q :=
 
 /-- The generic `Nat.card` corollary. -/
 example : Nat.card (O ⧸ q.comap (algebraMap O B)) = Nat.card (B ⧸ q) :=
-  Ideal.nat_card_quotient_coprime_residue_eq q c hc hclear
+  Nat.card_congr (Ideal.quotient_coprime_residue_equiv q c hc hclear).toEquiv
 
 /-- The generic `Submodule.cardQuot` corollary. -/
 example : Submodule.cardQuot (q.comap (algebraMap O B) : Submodule O O) =
@@ -62,8 +62,8 @@ example : Nonempty (R ⧸ p.comap (algebraMap R R) ≃+* R ⧸ p) :=
 
 /-- Identity-algebra specialization of the `Nat.card` corollary. -/
 example : Nat.card (R ⧸ p.comap (algebraMap R R)) = Nat.card (R ⧸ p) :=
-  Ideal.nat_card_quotient_coprime_residue_eq p ⊤ (top_not_le_of_isMaximal p)
-    (top_clears_identity)
+  Nat.card_congr (Ideal.quotient_coprime_residue_equiv p ⊤ (top_not_le_of_isMaximal p)
+    (top_clears_identity)).toEquiv
 
 end Identity
 
@@ -80,8 +80,8 @@ example : Nonempty ((ZMod 2) ⧸ (⊥ : Ideal (ZMod 2)).comap (algebraMap (ZMod 
 example : Nat.card ((ZMod 2) ⧸ (⊥ : Ideal (ZMod 2)).comap (algebraMap (ZMod 2) _)) =
     Nat.card ((ZMod 2) ⧸ (⊥ : Ideal (ZMod 2))) := by
   have _inst := Ideal.bot_isMaximal (K := ZMod 2)
-  exact Ideal.nat_card_quotient_coprime_residue_eq ⊥ ⊤ (top_not_le_of_isMaximal ⊥)
-    (top_clears_identity)
+  exact Nat.card_congr (Ideal.quotient_coprime_residue_equiv ⊥ ⊤ (top_not_le_of_isMaximal ⊥)
+    (top_clears_identity)).toEquiv
 
 end Concrete
 

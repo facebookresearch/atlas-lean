@@ -47,5 +47,6 @@ example :
     (presentation ℤ A).Exact ∧
       ((presentationCokernelIso ℤ A).hom).hom x =
         KaehlerDifferential.D ℤ A Polynomial.X ∧ x ≠ 0 := by
-  exact ⟨presentation_exact ℤ A, x_image, x_ne_zero⟩
+  exact ⟨CategoryTheory.ShortComplex.exact_of_g_is_cokernel (presentation ℤ A)
+    (presentationIsCokernel ℤ A), x_image, x_ne_zero⟩
 end PolynomialPresentationTests
