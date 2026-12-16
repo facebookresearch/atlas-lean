@@ -13,7 +13,6 @@ Localize the content ideal in the coefficient ring, minimize the number of gener
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md), applied to an ideal as an $R$-module.
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
-- [An ideal is the intersection of its contracted localizations at maximal ideals](../../../ideals-and-constructions/localization-of-ideals-and-submodules/eq-i-inf-comap-map-localization-maximal.md), for the extended ideal at a maximal ideal of the base.
 
 ## Proof depends on
 

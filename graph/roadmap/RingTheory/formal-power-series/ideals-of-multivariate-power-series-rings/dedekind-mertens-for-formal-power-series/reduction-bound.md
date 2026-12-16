@@ -20,7 +20,7 @@ Multiply the content formula by the $(k-1)$st power of the second content and re
 
 ## Related results
 
-- [Product content is a reduction of the product of content ideals](https://github.com/facebookresearch/atlas-lean/blob/683cb0605545be6abf54517c9defaa9b7e23c9c2/graph/roadmap/RingTheory/factorization-domains/dedekind-mertens-and-gaussian-polynomials/reduction-bound.md), for the polynomial version with degree bounds.
+- [Product content is a reduction of the product of content ideals](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/reduction-bound.md), for the polynomial version with degree bounds.
 
 ## Sources
 

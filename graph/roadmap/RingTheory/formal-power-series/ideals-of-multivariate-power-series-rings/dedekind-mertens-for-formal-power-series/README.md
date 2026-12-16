@@ -20,9 +20,7 @@ The coefficients of a formal series generate an ideal in the base ring. For two 
 
 ## Related results
 
-- [The Dedekind–Mertens content formula](https://github.com/facebookresearch/atlas-lean/blob/683cb0605545be6abf54517c9defaa9b7e23c9c2/graph/roadmap/RingTheory/factorization-domains/dedekind-mertens-and-gaussian-polynomials/dedekind-mertens.md), for ordinary polynomials.
-- [A coefficient test for extension of a finitely generated ideal](https://github.com/facebookresearch/atlas-lean/blob/44e170e9ea98ccd92780d584310dbab0dec6ec19/graph/roadmap/RingTheory/formal-power-series/ideals-of-multivariate-power-series-rings/finitely-generated-coefficient-test.md), for extension of an ideal from the coefficient ring, as opposed to multiplying two series contents.
-- [Formal series inherit the absence of zero divisors](https://github.com/facebookresearch/atlas-lean/blob/64531a4ea497647326930248ffd1ad2fd52f63c2/graph/roadmap/RingTheory/formal-power-series/ideals-of-multivariate-power-series-rings/zero-divisors-in-formal-power-series-rings/absence-of-zero-divisors.md), for a different property of multiplication, under an assumption on zero divisors.
+- [The Dedekind–Mertens content formula](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/dedekind-mertens.md), for ordinary polynomials.
 
 ## Sources
 
