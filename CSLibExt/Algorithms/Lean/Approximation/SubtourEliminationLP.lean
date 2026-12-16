@@ -49,6 +49,9 @@ and `minTourLength` is the minimum tour length $\mathrm{OPT}$.
 * `isFeasible_iff_of_isMinOn`: a point is feasible exactly when it satisfies the degree and
   nonnegativity constraints and the cut constraint of a global minimum cut.
 
+`IsFeasible` leaves out the bounds $x_e \le 1$ of the LP in the thesis: for $n \ge 3$ the other
+constraints imply them (`IsFeasible.le_one`). The costs are natural numbers, hence nonnegative.
+
 ## References
 
 * [David P. Williamson, *Analysis of the Held-Karp Heuristic for the Traveling Salesman
@@ -78,13 +81,13 @@ abbrev Edge (n : ℕ) : Type := (completeGraph (Fin n)).edgeSet
 /-- **Entries of the weight matrix.** For a symmetric TSP instance $(n, w, B)$ and
 $u, v \in V = \{0, \dots, n - 1\}$, the entry $w_{u,v}$ of $w$ in row $u$ and column $v$, rows
 and columns numbered from $0$, read as $0$ when it lies outside the list (no row $u$, or row $u$
-too short), as in the length of a tour of such an instance.
+too short).
 
 Source: derived here. -/
 def weight (i : TspInstance) (u v : Fin i.1) : ℕ := (i.2.1.getD u []).getD v 0
 
 /-- **Metric TSP instances.** A symmetric TSP instance $(n, w, B)$ is metric when its costs
-$c(uv) = w_{u,v}$, which are natural numbers and hence nonnegative, are symmetric,
+$c(uv) = w_{u,v}$, natural numbers, are symmetric,
 $w_{u,v} = w_{v,u}$ for all $u, v \in V = \{0, \dots, n - 1\}$, and satisfy the triangle
 inequality $w_{u,z} \le w_{u,v} + w_{v,z}$ for all pairwise distinct $u, v, z \in V$. An entry of
 $w$ outside the list is read as $0$.
@@ -122,15 +125,14 @@ noncomputable def cutValue {n : ℕ} (x : Edge n → ℝ) (S : Finset (Fin n)) :
 /-- **Feasible points of the subtour elimination LP.** A vector $x \in \mathbb{R}^E$ is feasible
 when it satisfies the degree constraints $x(\delta(v)) = 2$ for every $v \in V$, where
 $\delta(v) = \delta(\{v\})$; the cut constraints $x(\delta(S)) \ge 2$ for every $S$ with
-$\emptyset \ne S \subsetneq V$; and $x \ge 0$, that is, $x_e \ge 0$ for every $e \in E$. The
-first source's LP also has the bounds $x_e \le 1$, which this definition leaves out: for
-$n \ge 3$ the constraints above imply them (derived here).
+$\emptyset \ne S \subsetneq V$; and $x \ge 0$, that is, $x_e \ge 0$ for every $e \in E$.
 
 Sources:
 - [David P. Williamson, *Analysis of the Held-Karp Heuristic for the Traveling
   Salesman Problem* (§1.2, LP (1.1), p. 17, which the thesis credits to Held and Karp, with
   its subtour constraints in the cut form of p. 18, in the scan the author
-  posts)][williamson1990heldkarp]
+  posts)][williamson1990heldkarp]; that LP also has the bounds $x_e \le 1$, which this
+  definition leaves out
 - [Martin Grötschel, László Lovász and Alexander Schrijver, *Geometric Algorithms and
   Combinatorial Optimization* (§8.5, constraints (8.5.26) and (8.5.28), p. 263, first
   edition)][grotschel1988geometric] -/
@@ -538,7 +540,7 @@ theorem objective_cycleIndicator (i : TspInstance)
 
 /-- **The LP value is at most the minimum tour length.** Let $(n, w, B)$ be a symmetric TSP
 instance with $n \ge 3$ whose weight matrix is symmetric, $w_{u,v} = w_{v,u}$ for all
-$u, v \in V = \{0, \dots, n - 1\}$ (as for a metric instance). Then
+$u, v \in V = \{0, \dots, n - 1\}$. Then
 $\mathrm{OPT}_{\mathrm{LP}} \le \mathrm{OPT}$: the optimal value of the subtour elimination LP is
 at most the minimum tour length.
 
