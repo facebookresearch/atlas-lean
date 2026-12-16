@@ -14,6 +14,8 @@ $$
 
 Here the limit is punctured and degree counts poles with multiplicity in one period cell. The conclusion is equality as meromorphic functions, hence pointwise equality at every $z\notin\Lambda$.
 
+The full period lattice is the set of all $w$ for which translation by $w$ leaves the meromorphic function unchanged, not just a chosen lattice of periods (Wilkins, p. 90).
+
 ## Depends on
 
 - [Elliptic functions](../../is-elliptic-function.md): a nonconstant meromorphic function with two real-linearly independent periods is elliptic.
@@ -22,6 +24,7 @@ Here the limit is punctured and degree counts poles with multiplicity in one per
 
 ## Proof depends on
 
+- [The order of a periodic function is periodic](../meromorphic-order-at-add.md): a period must carry the pole at zero to another lattice pole.
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): on a sufficiently small closed disc about zero there is no other lattice point. The tail of the regularized series is bounded termwise by a constant times $|\lambda|^{-3}$, a summable majorant; the finitely many remaining regular terms are continuous.
 - [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md): the regular part is continuous at zero, where each summand with $\lambda\ne0$ vanishes. Its limit there is zero, not merely finite.
 - [$\wp - c$ is elliptic](../is-elliptic-function-weierstrass-p-sub.md): put $c=0$ to use the periodicity of $\wp_\Lambda$ in translating its local behavior at zero.
@@ -33,9 +36,9 @@ Here the limit is punctured and degree counts poles with multiplicity in one per
 
 ## Expansion
 
-Attach the regularized-summand estimate on printed pp. 97–98 used to take the termwise limit in the normalization of Lemma 9.12.
+Attach the regularized-summand estimate on printed pp. 97–98 used to take the termwise limit in the normalization of Lemma 9.12. Attach summability of inverse powers of the nonzero lattice norms for real exponents greater than two (Wilkins, pp. 96–97; pinned Mathlib, ZLattice.summable_norm_rpow).
 
 ## Sources
 
-- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.4, “The Elliptic Functions of Weierstrass”](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=14), Lemma 9.12 and proof, printed p. 99; regularized series on p. 97 and its normalization on p. 98.
+- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.4](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=14), Lemma 9.12 and proof, printed p. 99; regularized series on p. 97 and its normalization on p. 98.
 - Pinned Mathlib: [isolating one lattice summand](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass.lean#L270) and [analyticity after that summand is omitted](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass.lean#L775) apply to the regular part at zero. The [value of the omitted-term function at zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass.lean#L258-L259) is zero.
