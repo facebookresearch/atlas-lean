@@ -8,7 +8,7 @@ $\bar D$). Then:
 1. $F^{**}$ agrees with $F$ on $\bar D$;
 2. $F^*$ is differentiable at every point of $D^*$, $\nabla F$ is a bijection from $D$ onto $D^*$, and the inverse of
    $\nabla F$ is the restriction of $\nabla F^*$ to $D^*$;
-3. for all $x, y \in D$,
+3. for every two points $x, y \in D$,
 
 $$
 D_F(x, y) = D_{F^*}\big(\nabla F(y), \nabla F(x)\big),
