@@ -32,6 +32,7 @@ $N_i$ times in the first $n$ rounds.
 
 - [Conditional Hoeffding lemma](../../../../Probability/concentration-inequalities/azuma-s-inequality/has-cond-subgaussian-mgf-of-mem-icc-of-c.md)
 - [Azuma–Hoeffding inequality for conditionally sub-Gaussian increments](../../../../Probability/concentration-inequalities/sub-gaussian-random-variables-and-tail-bounds/measure-sum-ge-le-of-has-cond-subgaussian-mgf.md)
+- [Bounded optional stopping, conditional form, supermartingale dual](../../../../Probability/martingales/optional-stopping-theorem/cond-exp-stopped-value-le-stopped-value.md)
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
 
 ## Remarks
