@@ -6,7 +6,6 @@ Let $U\subseteq\mathbb C^n$ be open. A subset $X\subseteq U$ is an analytic subv
 
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
-- [Zero Set](../../analytic-nullstellensatz/zero-set.md): the local ideal version uses common zeros of representatives; this definition instead tests each point of the ambient open set.
 
 ## Sources
 

@@ -10,6 +10,7 @@ Suppose $X$ is an analytic subvariety of pure codimension one in an open subset 
 
 ## Proof depends on
 
+- [The regular locus of a complex analytic subvariety is relatively open and dense](regular-locus-is-open-and-dense.md): density of regular points identifies the generator’s zero set.
 - [Weierstrass preparation theorem](../../weierstrass-preparation.md): use a local reduced equation and prepare it after a linear change of variables.
 - [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): the total multiplicity stays fixed under a small tilt, and counting on disjoint small circles preserves one intersection per circle near a slice with simple roots (p. 191).
 
