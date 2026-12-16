@@ -19,12 +19,6 @@ Then $\sigma(\varepsilon)=\varepsilon s-\varepsilon^2S\Delta f\Delta\beta_P$, $\
 
 Since $0<q_P<1$, the genetic variation $q_P(1-q_P)$ is positive, and the first-order frequency velocity is positive exactly when $s>0$. Greater pre-symptomatic transmission, fewer asymptomatic infections, and a smaller progression rate contribute nonnegatively in their favorable directions: their respective contributions are nonnegative when $\Delta\beta_P\ge0$, $\Delta f\le0$, and $\Delta\kappa_P\le0$. With mean pre-symptomatic duration interpreted as the reciprocal of the positive constant progression rate, $1/(\kappa_P+\Delta\kappa_P)>1/\kappa_P$ exactly when $\Delta\kappa_P<0$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Negative-binomial extinction probability is the least fixed point](../../../stochastic-epidemic-models/superspreading-and-negative-binomial-offspring/is-least-extinction-prob-nb-offspring.md)
-
 ## Sources
 
 - T. Day, S. Gandon, S. Lion, S. P. Otto, "On the evolutionary epidemiology of SARS-CoV-2", Current Biology (2020), model of Figure 2, section "Modeling evolution", Eqs. (1a) and (1b), <https://doi.org/10.1016/j.cub.2020.06.031> (PMC7287426).
