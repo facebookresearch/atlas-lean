@@ -18,6 +18,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryDivisorPrimePow
 
 /-!
 # Biunitary divisor sums of prime powers
@@ -33,64 +34,6 @@ namespace MetaMathlibExt
 open Finset
 
 namespace exists_prime_dvd_sigmaBiunitary_fortyOne_pow
-
-private theorem biunitary_pow_iff {p g i : ℕ} (hp : p.Prime) (hg : 0 < g) (hi : i ≤ g) :
-    gcdUnitary (p ^ i) (p ^ g / p ^ i) = 1 ↔ 2 * i ≠ g := by
-  rw [Nat.pow_div hi hp.pos]
-  constructor
-  · intro h hmid
-    have he : g - i = i := by omega
-    have hmem : p ^ i ∈ (p ^ i).unitaryDivisors := by simp [Nat.unitaryDivisors_prime_pow hp]
-    rw [he] at h
-    have hle := le_gcdUnitary hmem hmem
-    rw [h] at hle
-    exact (Nat.one_lt_pow (by omega : i ≠ 0) hp.one_lt).not_ge hle
-  · intro hmid
-    obtain ⟨h₁, h₂⟩ := gcdUnitary_mem_unitaryDivisors
-      (pow_ne_zero i hp.ne_zero) (pow_ne_zero (g - i) hp.ne_zero)
-    simp only [Nat.unitaryDivisors_prime_pow hp, mem_insert, mem_singleton] at h₁ h₂
-    rcases h₁ with h | h
-    · exact h
-    rcases h₂ with h' | h'
-    · exact h'
-    have he := Nat.pow_right_injective hp.two_le (h.symm.trans h')
-    omega
-
-/-- Every power up to the given exponent occurs except the middle one. -/
-private theorem sigmaBiunitary_prime_pow_eq_sum {p g : ℕ} (hp : p.Prime) (hg : 0 < g) :
-    sigmaBiunitary (p ^ g) = ∑ i ∈ range (g + 1), if 2 * i = g then 0 else p ^ i := by
-  rw [sigmaBiunitary, biunitaryDivisors, sum_filter, Nat.sum_divisors_prime_pow hp]
-  apply sum_congr rfl
-  intro i hi
-  simp [biunitary_pow_iff hp hg (Nat.le_of_lt_succ (mem_range.mp hi)), ite_not]
-
--- Pair the lower block of exponents with its translate by n, skipping the middle when g is even.
-private theorem pow_add_one_dvd_sum {p : ℕ} (hp : p.Prime) (g : ℕ) (hg : 0 < g) :
-    p ^ (g / 2 + 1) + 1 ∣ sigmaBiunitary (p ^ g) := by
-  let n := g / 2 + 1
-  let k := (g + 1) / 2
-  have hsplit : g + 1 = n + k := by dsimp [n, k]; omega
-  have hblocks : n = k ∨ n = k + 1 := by dsimp [n, k]; omega
-  let f (i : ℕ) := if 2 * i = g then 0 else p ^ i
-  have hsum : sigmaBiunitary (p ^ g) = ∑ i ∈ range (g + 1), f i :=
-    sigmaBiunitary_prime_pow_eq_sum hp hg
-  have low : ∑ i ∈ range k, f i = ∑ i ∈ range k, p ^ i := by
-    apply sum_congr rfl
-    intro i hi
-    have := mem_range.mp hi
-    simp [f, show 2 * i ≠ g by omega]
-  have lowBlock : ∑ i ∈ range n, f i = ∑ i ∈ range k, p ^ i := by
-    rcases hblocks with h | h
-    · rwa [h]
-    · rw [h, sum_range_succ, low]
-      simp [f, show 2 * k = g by omega]
-  refine ⟨∑ i ∈ range k, p ^ i, ?_⟩
-  change sigmaBiunitary (p ^ g) = (p ^ n + 1) * _
-  rw [hsum, hsplit, sum_range_add, lowBlock, add_mul, one_mul, add_comm, mul_sum]
-  congr 1
-  apply sum_congr rfl
-  intro i _
-  simp [f, show 2 * (n + i) ≠ g by omega, pow_add]
 
 private theorem prime_dvd_pow_add_one (n : ℕ) (hn : 1 ≤ n) :
     ∃ q : ℕ, q.Prime ∧ q ∣ 41 ^ n + 1 ∧ q ∉ ({2, 3, 5, 13} : Finset ℕ) := by
@@ -124,7 +67,7 @@ Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 8 (V) (`jis-2025-2
 public theorem exists_prime_dvd_sigmaBiunitary_fortyOne_pow (g : ℕ) (hg : 1 ≤ g) :
     ∃ q, q.Prime ∧ q ∣ sigmaBiunitary (41 ^ g) ∧ q ∉ ({2, 3, 5, 13} : Finset ℕ) := by
   obtain ⟨q, hq, hdvd, hout⟩ := prime_dvd_pow_add_one (g / 2 + 1) (by omega)
-  exact ⟨q, hq, hdvd.trans (pow_add_one_dvd_sum (by decide) g hg), hout⟩
+  exact ⟨q, hq, hdvd.trans (pow_add_one_dvd_sigmaBiunitary_prime_pow (by decide) g hg), hout⟩
 
 /-- **Lower bounds for the biunitary divisor sum of a prime power.** Let $p$ be a prime and
 $e \ge 1$, and write $\sigma^{**}$ for the biunitary divisor sum. Then, in $\mathbb{Q}$,
