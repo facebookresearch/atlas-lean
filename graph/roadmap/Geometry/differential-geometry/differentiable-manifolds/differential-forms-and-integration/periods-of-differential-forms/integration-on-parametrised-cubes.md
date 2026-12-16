@@ -21,7 +21,7 @@ For a square with parameters $(s,t)$ the signed sides are right minus left, minu
 - Prove that $I(F^*\eta)(c)=I(\eta)(F\circ c)$ for a form $\eta$ on $P$, including in degree zero (not covered in Sjamaar, 2017, §§5.1–5.4).
 - Prove that Stokes' formula for chains holds for a manifold target (not covered in Sjamaar, 2017, §5.4).
 - Define $(\delta\phi)(b)=\phi(\partial b)$ for a functional $\phi$ on chains (not covered in Sjamaar, 2017, §5.4).
-- Define the pairing $H^k_{\rm dR}(M)\times H_k(N_\bullet)\to\mathbb R$ induced by $I$ (not covered in Sjamaar, 2017, §§5.1–5.4).
+- Define the pairing $H^k_{\rm dR}(M)\times H_k(N_\bullet)\to\mathbb R$ by sending the class of a closed $k$-form $\omega$ and the class of a normalised $k$-cycle $z$ to $I(\omega)(z)$ (not covered in Sjamaar, 2017, §§5.1–5.4).
 - Prove that changing a closed form by $d\alpha$ does not change the pairing on a normalised cycle (not covered in Sjamaar, 2017, §§5.1–5.4).
 - Prove that changing a normalised cycle by $\partial b$ does not change the pairing for a closed form $\omega$ (not covered in Sjamaar, 2017, §§5.1–5.4).
 
