@@ -16,8 +16,8 @@ public import MathlibExt.Geometry.PlatonicClassificationDefs
 An edge–face incidence of a convex polytope in `ℝ³` is a facet together with one of its edges and
 the unit tangent of that edge along the clockwise traversal of the facet seen from outside. Two
 incidences compensate when their edges are parallel, their facets are equal or parallel, and their
-tangents are opposite. Hasan and Lubiw characterize the equiprojective polyhedra as those whose
-incidences can be partitioned into compensating pairs.
+tangents are opposite. Hasan and Lubiw show that a convex polyhedron is equiprojective exactly
+when its incidences split into compensating pairs.
 
 ## Main definitions
 
