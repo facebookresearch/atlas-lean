@@ -6,7 +6,7 @@ $$
 \oint_C\frac{\exp(z)}{\sin(z)}\,dz=2\pi i(1-e^{\pi}).
 $$
 
-Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)$. For a circle with center $a$ and radius $r$, the integral uses $z(t)=a+r\exp(it)$, $0\le t\le2\pi$, and integrates $F(z(t))z'(t)$ in the real parameter.
+Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)$. For a circle with center $a$ and radius $r$, the integral uses $z(t)=a+r\exp(it)$, $0\le t\le2\pi$, and integrates $F(z(t))z'(t)$ in the real parameter, where $F(z)=\exp(z)/\sin(z)$.
 
 ## Depends on
 
@@ -23,7 +23,7 @@ Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)
 
 ## Expansion
 
-Attach the zero-set theorem for complex sine, stated by [Complex.sin_eq_zero_iff](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Complex.lean#L46); the singularities inside this contour are $0$ and $\pi$. The proof of Lebl’s Theorem 5.3.2 gives the general decomposition into small-circle integrals. It does not evaluate either small-circle integral for $\exp(z)/\sin(z)$ or their sum on $|z-2|=3$; an independent source for that evaluation is still needed.
+Attach the zero-set theorem for complex sine, stated by [Complex.sin_eq_zero_iff](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Complex.lean#L46 "Complex.sin_eq_zero_iff"); the singularities inside this contour are $0$ and $\pi$. The proof of Lebl’s Theorem 5.3.2 gives the general decomposition into small-circle integrals. It does not evaluate either small-circle integral for $\exp(z)/\sin(z)$ or their sum on $|z-2|=3$; a good expansion cites an independent source for that evaluation.
 
 ## Sources
 

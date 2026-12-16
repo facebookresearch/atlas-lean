@@ -55,6 +55,7 @@ variable {R : Type u} [CommRing R] [IsDomain R]
   {K : Type v} [Field K] [Algebra R K] [IsFractionRing R K]
   {S : Type w} [CommRing S] [Algebra R S]
 
+omit [IsDomain R] in
 private theorem includeRight_injective [Module.Flat R S] :
     Function.Injective (Algebra.TensorProduct.includeRight : S →ₐ[R] K ⊗[R] S) := by
   have h1 : Function.Injective ((Algebra.linearMap R K).rTensor S) :=

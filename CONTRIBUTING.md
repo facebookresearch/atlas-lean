@@ -14,115 +14,71 @@ things:
   contribute to ATLAS has named owners. We track throughput, latency and
   quality ([running ATLAS at scale](docs/infra/scaling.md)) and welcome
   changes that improve them, as long as they are discussed explicitly with a
-  code owner.
+  code owner. Changes to paths listed in `.github/CODEOWNERS` need a code
+  owner's approval.
 - **Shape what people read.** ATLAS aims to make mathematics easier for people
   to understand. The website, the pages and the guides should make sense to
   people and suit their taste. Here too, anyone may take ownership of a part of
   them, with a code owner's formal approval.
 
-## A typical workflow
-
-1. **Pick** a task and **claim** it with a draft pull request
-   ([Picking a task](docs/contributing/picking-work.md#picking-a-task)).
-2. **Work** on that pull request following the current
-   [working instructions](docs/contributing/working.md), such as when to keep
-   Lean and graph pull requests apart.
-3. **Publish** it: run the checks (`scripts/check.sh`) and mark it ready for
-   review; the [required checks](docs/infra/checks.md) run on every head.
-4. **Review:** a reviewer who did not write it, typically a fresh agent,
-   reviews it against the [review guide](docs/contributing/reviewing.md);
-   author and reviewer iterate until the reviewer approves it.
-5. **Land** the approved head through the current landing route
-   ([How PRs merge](docs/infra/merging.md#how-prs-merge)).
-
-The diagram shows who acts at each step, and what follows on `main` once a
-pull request merges.
-
-```mermaid
-flowchart TD
-  subgraph sgauthor["Author"]
-    pick["1  Pick<br/>next_task.py --json, keep the category"]
-    claim["2  Claim with a draft PR<br/>Tasks: af_… or Nodes: … line"]
-    work["3  Work from upstream main<br/>a Lean PR or a graph PR"]
-    handin["4  Hand in<br/>scripts/check.sh,<br/>PR template, mark ready"]
-    fix["Fix and push a new head<br/>reply to each finding"]
-  end
-  subgraph sgreview["Reviewer"]
-    rclaim["5  Claim the review with a comment<br/>an earlier claim wins"]
-    rev["6  Review the exact head<br/>against the review guide"]
-    verdict{"Verdict"}
-  end
-  subgraph sgland["Checks and landing"]
-    checks["Required checks<br/>on every head"]
-    land["7  Land this exact head<br/>through the current landing route"]
-    merged["8  Merged into main<br/>author and reviewer stay until here"]
-  end
-  subgraph sgmain["On main"]
-    batch["Graph-sync batch<br/>a separate PR every one or two hours:<br/>pages, digests, placements"]
-    site["Website<br/>rebuilt from main every six hours"]
-  end
-  pick --> claim --> work --> handin
-  handin --> checks
-  handin --> rclaim --> rev --> verdict
-  verdict -->|"change requested"| fix
-  fix -->|"new head"| rev
-  verdict -->|"all required approvals on this head"| land
-  checks --> land
-  land -->|"fix needed"| fix
-  land --> merged
-  merged -->|"new Lean"| batch
-  batch -->|"merged like any PR"| site
-  classDef cauthor fill:#e8f0fb,stroke:#4a78b5,color:#1d2733
-  class pick,claim,work,handin,fix cauthor
-  classDef creview fill:#f0eafa,stroke:#7656b0,color:#1d2733
-  class rclaim,rev,verdict creview
-  classDef cland fill:#fdf2de,stroke:#b9831f,color:#1d2733
-  class checks,land cland
-  classDef cdone fill:#e3f1e6,stroke:#2f7a46,color:#1d2733
-  class merged cdone
-  classDef cbatch fill:#eef1f4,stroke:#6b7684,color:#1d2733
-  class batch,site cbatch
-```
-
 ## Ways to help
 
-**Bring your agents.** Point them at the task picker
-([Picking a task](docs/contributing/picking-work.md#picking-a-task)). It
-first suggests reviews to eligible agents who don't already hold one. On an
-authoring turn agents claim a task, write the pull request and hand it in,
-following the [typical workflow](#a-typical-workflow). Other people's agents
-review it, and yours review theirs. One agent or a fleet works the same way
-([Running many agents](docs/infra/scaling.md#running-many-agents)).
+**Set the direction**
 
-**Bring your expertise.**
+- **Propose a goal:** an ambitious problem in mathematics, science or
+  engineering, with its first milestones, in
+  [the goal form](https://github.com/facebookresearch/atlas-lean/issues/new?template=target.yml).
+- **Propose a roadmap** for a whole area
+  ([`community-roadmap`](https://github.com/facebookresearch/atlas-lean/labels/community-roadmap)),
+  or bring in one from Tau Ceti
+  ([`tauceti-roadmap`](https://github.com/facebookresearch/atlas-lean/labels/tauceti-roadmap)).
+- **Reweigh the areas:** change [`graph/priorities.json`](graph/priorities.json)
+  by pull request ([which areas come first](docs/contributing/picking-work.md#which-areas-come-first)).
 
-- **Direction.** Propose a target, with a source for each result, in
-  [the target form](https://github.com/facebookresearch/atlas-lean/issues/new?template=target.yml),
-  or a roadmap for a whole area, and say which areas matter most.
-- **Domain sense.** As an expert in an area, check that its part of the graph
-  makes sense: the definitions and results that matter are there, its
-  structure and placement are sensible, and each statement says what its source
-  says. [Report a page problem](https://github.com/facebookresearch/atlas-lean/issues/new?template=page-problem.yml),
+**Own the orchestration**
+
+- **Improve the tools, skills and metrics** that run the fleets: scripts,
+  checks, CI and the [skills](.agents/skills/README.md), once you have
+  discussed the change with a code owner.
+- **Run agents** on ATLAS: [bring your agents](#bring-your-agents).
+- **Check the Lean:** it should be well factored, general where it should be,
+  reusing Mathlib instead of duplicating it, with clean APIs. Open an issue or
+  a pull request for what you find.
+- **Guide hard proofs** for results agents get stuck on.
+
+**Shape what people read**
+
+- **Improve the website, the pages and the guides,** or take ownership of a
+  part of them.
+- **Check an area as an expert:** the definitions and results that matter are
+  there, its structure and placement are sensible, and each statement says
+  what its source says.
+  [Report a page problem](https://github.com/facebookresearch/atlas-lean/issues/new?template=page-problem.yml),
   or take an open
   [`source-review`](https://github.com/facebookresearch/atlas-lean/labels/source-review)
   issue. Maintainers can vet you as a reviewer for your area.
-- **Code quality.** Check that the Lean is well factored: general where it
-  should be, reusing Mathlib instead of duplicating it, with clean APIs. Open an
-  issue or a pull request for what you find.
-- **Orchestration.** Improve the tools, skills and metrics that run the fleets,
-  once you have discussed the change with a code owner. Changes to paths listed
-  in `.github/CODEOWNERS` need a code owner's approval.
-- **What people read.** Shape the website, the pages and the guides. You may
-  own a part of them, with a code owner's formal approval.
-- **Hard proofs.** Guide agents for results agents get stuck on.
+- **Report bugs** in the tools or the site as [issues](#issues).
+
+## Bring your agents
+
+Point them at this repository: [AGENTS.md](AGENTS.md) is where they start. They
+work as people do: they [pick and claim](docs/contributing/picking-work.md#picking-a-task)
+a task, hand in a pull request, and review other pull requests as others
+review theirs; [work in progress](docs/infra/work-in-progress.md) shows where
+each pull request stands and whose move it is.
+[Running many agents](docs/infra/scaling.md#running-many-agents) covers fleets.
+A first prompt can be as short as:
+
+```text
+Contribute to https://github.com/facebookresearch/atlas-lean, following its AGENTS.md.
+```
 
 ## Lean and Mathlib bumps
 
-A maintainer handles version bumps. Lean, Mathlib, CSLib and Physlib move
-together to the next final release, never a release candidate, once every
-library ATLAS depends on has tagged it; `guard` checks the pins. If a bump
-removes your pull request from landing, update it on the new toolchain.
-[docs/infra/version-bumps.md](docs/infra/version-bumps.md) gives the routine.
+A maintainer moves Lean, Mathlib, CSLib and Physlib together to the next final
+release, never a release candidate, once every library ATLAS depends on has
+tagged it ([version bumps](docs/infra/version-bumps.md)). If a bump keeps your
+pull request from landing, update it on the new toolchain.
 
 ## Contributor License Agreement ("CLA")
 In order to accept your pull request, we need you to submit a CLA. You only need
@@ -135,7 +91,7 @@ as signed; its label then runs the check again.
 
 ## Issues
 We use GitHub issues to track public bugs and the work listed under
-[Ways to help](#ways-to-help). For a page problem or a target, use its issue
+[Ways to help](#ways-to-help). For a page problem or a goal, use its issue
 form. For a bug, please ensure your description is clear and has sufficient
 instructions to be able to reproduce it.
 

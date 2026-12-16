@@ -86,8 +86,8 @@ theorem continuous_quadratic_difference_ratio_iff (p : ℝ) : Continuous (K p) �
 
 /-- **The weighted difference-of-squares integral has the same value in either order.**
 On the closed unit square, $(x^2-y^2)(x^2+y^2)^{-3/4}\log(4+\sin x)$, with value zero
-at the origin, is Lebesgue integrable. Integrating first in $x$ or first in $y$ gives the
-same result.
+at the origin, is Lebesgue integrable. Its iterated Bochner interval integral from $0$ to $1$ in
+each variable has the same value in either order.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
 Exercise 11.9, p. 98. -/

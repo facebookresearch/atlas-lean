@@ -15,12 +15,9 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 /-!
 # Completeness of the Hölder space on `[0, 1]`
 
-For $\alpha>0$ the Hölder norm of $f:[0,1]\to\mathbb R$ is $\sup|f|+[f]_\alpha$, where
-$[f]_\alpha$ is the least constant $C$ with $|f(x)-f(y)|\le C|x-y|^\alpha$ (Mathlib's
-`nnHolderNorm`). A Cauchy sequence for this norm is uniformly Cauchy, so it converges pointwise
-to some $g$. Letting $m\to\infty$ in $|(f_n-f_m)(x)-(f_n-f_m)(y)|\le\varepsilon|x-y|^\alpha$ and in
-$|f_n-f_m|\le\varepsilon$ shows that $f_n-g$ is Hölder with small norm, so $g$ is Hölder and the
-sequence converges to it.
+For $\alpha>0$ and an $\alpha$-Hölder function $f:[0,1]\to\mathbb R$, the Hölder norm is
+$\sup|f|+[f]_\alpha$. Here $[f]_\alpha$ is the least $C\ge0$ with $|f(x)-f(y)|\le C|x-y|^\alpha$
+for all $x,y\in[0,1]$ (Mathlib's `nnHolderNorm`).
 -/
 
 public section
@@ -47,9 +44,9 @@ private theorem bddAbove_abs {r : ℝ≥0} (hr0 : 0 < r) {h : I → ℝ} (hm : M
   (isCompact_range (hm.holderWith.continuous hr0).abs).bddAbove
 
 /-- **The Hölder space $C^\alpha([0,1])$ is complete.** Let $\alpha>0$ and let
-$f_n:[0,1]\to\mathbb R$ be $\alpha$-Hölder functions forming a Cauchy sequence for the norm
-$\|h\|_{C^\alpha}=\sup|h|+[h]_\alpha$, where $[h]_\alpha$ is the best Hölder constant. Then there
-is an $\alpha$-Hölder function $g$ with $\|f_n-g\|_{C^\alpha}\to0$.
+$f_n:[0,1]\to\mathbb R$ be $\alpha$-Hölder functions. On differences of such functions use the norm
+$\|h\|_{C^\alpha}=\sup|h|+[h]_\alpha$, with $[h]_\alpha$ the least Hölder constant. If $(f_n)$ is
+Cauchy in this norm, there is an $\alpha$-Hölder function $g$ with $\|f_n-g\|_{C^\alpha}\to0$.
 
 Source: proved here, for every $\alpha>0$, by uniform Cauchyness. See also R. F. Bass, *Real
 Analysis for Graduate Students*, v5.0, Exercise 18.4, p. 193, hint pp. 449–450. -/
