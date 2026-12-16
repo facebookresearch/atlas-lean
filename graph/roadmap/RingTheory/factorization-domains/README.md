@@ -10,5 +10,6 @@ Unique factorization domains and monoids, principal ideal domains, Euclidean and
 - [A Euclidean domain in the classical sense that is not a field has a universal side divisor](euclidean-domain-has-universal-side-divisor.md)
 - [Dedekind–Hasse criterion for principal ideal domains](dedekind-hasse-criterion.md)
 - [A principal ideal domain with no ℕ-valued Euclidean function](principal-ideal-domain-that-is-not-euclidean.md)
+- [Unique factorization as a finite exponent vector](factorization-as-an-exponent-vector/README.md)
 - [Every principal ideal domain is a unique factorization domain](principal-ideal-domain-is-unique-factorization-domain.md)
 - [Factorization in polynomial rings](factorization-in-polynomial-rings/README.md)
