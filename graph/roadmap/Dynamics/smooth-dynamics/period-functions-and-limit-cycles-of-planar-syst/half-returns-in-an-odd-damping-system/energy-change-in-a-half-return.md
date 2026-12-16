@@ -8,6 +8,7 @@ The excursion belongs to a periodic orbit precisely when $P(h)=-h$, or equivalen
 
 ## Depends on
 
+- [Local flow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
 - [Inner and outer sign conditions](inner-and-outer-sign-conditions.md)
 - [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
@@ -24,4 +25,4 @@ Attach the ordering of half-returns for disjoint solution curves and the odd ref
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=229), AMS Graduate Studies in Mathematics 140, §7.2, pp. 216–219, (7.26)–(7.28); first-axis-hit definition between pp. 217–218, and odd reflection of the return on p. 219.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=229), author’s preliminary version for AMS Graduate Studies in Mathematics 140, §7.2, pp. 216–219, (7.26)–(7.28); first-axis-hit definition between pp. 217–218, and odd reflection of the return on p. 219.

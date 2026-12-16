@@ -16,7 +16,9 @@ import Mathlib.GroupTheory.Perm.ViaEmbedding
 /-!
 # Excedance generating functions with a prescribed number of cycles
 
-This module proves `permEGF_cycleCount_eq`, which gives the series
+This module proves `exp_circularPermEGF_eq_permEGF`, that the exponential of the circular
+permutation series is the series of all permutations, and `permEGF_cycleCount_eq`, which gives
+the series
 `permExcedanceCycleEGF (fun _ σ => cycleQuotientCount σ = k) x 1` restricted to
 permutations with `k` cycles as `L ^ k / k!` for any exponential logarithm `L` of the
 full series. Pointing at the cycle containing the largest point gives a differential
@@ -29,7 +31,8 @@ series `cycleEGF`.
 
 * Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
   Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-  (2025), Article 25.5.7, Corollary 43 (`jis-2025-25.5.7-cor-43`).
+  (2025), Article 25.5.7, Theorem 6 (`jis-2025-25.5.7-thm-6`) and Corollary 43
+  (`jis-2025-25.5.7-cor-43`).
 -/
 
 namespace MetaMathlibExt
@@ -1015,6 +1018,26 @@ private theorem subst_cycleEGF_eq {R : Type*} [CommRing R] [Algebra ℚ R] (x : 
   simp only [kCycWeightSum]
   rw [Finset.sum_fiberwise_of_maps_to (fun σ _ =>
     Finset.mem_range.mpr (Nat.lt_succ_of_le (cycleQuotientCount_le n σ)))]
+
+/-- **Logarithm of the Eulerian generating function.** Let $R$ be a commutative $\mathbb{Q}$-algebra
+and $x \in R$, and work with formal power series in $u$ over $R$. For a permutation $\sigma$ write
+$e(\sigma)$ for its number of excedances (points $i$ with $\sigma(i) > i$), and let $S_n$ be the
+set of permutations of $\{0, \dots, n-1\}$. Let
+$A(x,u) = \sum_{n \ge 0} \sum_{\sigma \in S_n} x^{e(\sigma)} u^n/n!$ be the exponential generating
+function of excedances over all permutations, and let $C(x,u)$ be the same sum restricted to
+circular permutations, that is, to the permutations of $n \ge 1$ points that consist of a single
+cycle. Then $\exp C(x,u) = A(x,u)$, that is, $C(x,u) = \ln A(x,u)$.
+
+Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
+Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
+(2025), Article 25.5.7, Theorem 6 (`jis-2025-25.5.7-thm-6`). -/
+public theorem exp_circularPermEGF_eq_permEGF {R : Type*} [CommRing R] [Algebra ℚ R]
+    (x : R) :
+    PowerSeries.subst
+        (permExcedanceCycleEGF (fun n σ => 0 < n ∧ ∀ i j, σ.SameCycle i j) x 1)
+        (PowerSeries.exp R) =
+      permExcedanceCycleEGF (fun _ _ => True) x 1 := by
+  simpa only [cycleEGF] using subst_cycleEGF_eq x
 
 /-- **Excedance generating function of permutations with $k$ cycles.** Let $R$ be a commutative
 $\mathbb{Q}$-algebra and $x \in R$. For a permutation $\sigma$ of $\{0, \dots, n-1\}$ let

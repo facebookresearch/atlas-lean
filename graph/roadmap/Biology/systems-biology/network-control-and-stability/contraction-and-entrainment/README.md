@@ -4,3 +4,9 @@ A system is contracting when the distance between any two trajectories shrinks e
 
 - [Entrainment of contracting systems to periodic inputs](entrainment-of-contracting-systems-to-periodic-inputs.md)
 - [Entrainment of a driven transcriptional module](entrainment-of-a-driven-transcriptional-module.md)
+- [Matrix measure](matrix-measure.md)
+- [Matrix measure as a limit](tendsto-matrix-measure.md)
+- [Contracting system with a given rate](is-contracting-system-with.md)
+- [Contracting system](is-contracting-system.md)
+- [Contraction from a negative matrix measure](norm-sub-le-of-matrix-measure-le.md)
+- [Contraction criterion](is-contracting-system-of-matrix-measure.md)

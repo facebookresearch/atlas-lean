@@ -4,6 +4,7 @@ For the planar system $x'=y-f(x)$, $y'=-x$, with differentiable $f$ and $f(0)=0$
 
 ## Depends on
 
+- [Local flow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
 - [The Euclidean plane](../../../low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
@@ -13,4 +14,4 @@ For the planar system $x'=y-f(x)$, $y'=-x$, with differentiable $f$ and $f(0)=0$
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=228), AMS Graduate Studies in Mathematics 140, §7.2, (7.26), p. 216; Lemma 7.6 and its differentiated expression for $y-f(x)$, p. 217.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=228), author’s preliminary version for AMS Graduate Studies in Mathematics 140, §7.2, (7.26), p. 216; Lemma 7.6 and its differentiated expression for $y-f(x)$, p. 217.

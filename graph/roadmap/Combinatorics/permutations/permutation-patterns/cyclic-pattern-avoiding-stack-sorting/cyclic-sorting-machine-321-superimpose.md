@@ -1,4 +1,4 @@
-# One pass of $SC_{(321)}$ on superimposed increasing runs
+# One pass of $SC_{[321]}$ on superimposed increasing runs
 
 Let $n \ge 4$ and
 $1 \le m < \lceil (2n-1)/3 \rceil = \lfloor (2n+1)/3 \rfloor$. Then the cyclic avoidance machine

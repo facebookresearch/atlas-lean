@@ -8,6 +8,7 @@ The origin itself remains at rest. The conclusion is convergence to the orbit as
 
 ## Depends on
 
+- [Local flow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
 - [Inner and outer sign conditions](inner-and-outer-sign-conditions.md)
 - [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [The Euclidean plane](../../../low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
@@ -25,4 +26,4 @@ Attach the monotonicity comparison of the energy change above the reference excu
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=230), AMS Graduate Studies in Mathematics 140, §7.2, Theorem 7.8, second assertion and proof, p. 219; condition (iv) on p. 216 and (7.28)–(7.31), pp. 218–219.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=230), author’s preliminary version for AMS Graduate Studies in Mathematics 140, §7.2, Theorem 7.8, second assertion and proof, p. 219; condition (iv) on p. 216 and (7.28)–(7.31), pp. 218–219.
