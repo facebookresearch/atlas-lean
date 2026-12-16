@@ -30,7 +30,7 @@ variable {n : ℕ}
 /-- **A row has a marked column outside the remaining set.** `Started T R` holds when some column of
 `R` is not in `T`.
 
-Source: subset boundary condition for a contiguous interval of ones. -/
+Source: defined here (subset boundary condition for a contiguous interval of ones). -/
 def Started (T R : Finset (Fin n)) := ∃ z ∈ R, z ∉ T
 
 -- Membership of the column in `T` is a separate condition in `valid_cons`; this predicate alone
@@ -46,11 +46,11 @@ def Allows (rows : List (Finset (Fin n))) (T : Finset (Fin n)) (x : Fin n) :=
 instance (rows : List (Finset (Fin n))) (T : Finset (Fin n)) (x : Fin n) :
     Decidable (Allows rows T x) := by unfold Allows Started; infer_instance
 
-/-- **Suffix orders from a boundary.** `Valid rows T l` holds when `l` lists each column of `T`
-exactly once and, for each row `R`, the columns of `R` in `l` form an initial segment of `l` if `R`
-has a column outside `T`, and form one block otherwise.
+/-- **Suffix orders from a boundary.** `Valid rows T l` holds when `l` is an ordering of `T` and,
+for each row `R`, the columns of `R` in `l` form an initial segment of `l` if `R` has a column
+outside `T`, and form one block otherwise.
 
-Source: list interval characterization with the set of already-used columns. -/
+Source: defined here (list interval characterization with the set of already-used columns). -/
 def Valid (rows : List (Finset (Fin n))) (T : Finset (Fin n)) (l : List (Fin n)) :=
   l.Nodup ∧ l.toFinset = T ∧ ∀ R ∈ rows, Residual (Started T R) (· ∈ R) l
 

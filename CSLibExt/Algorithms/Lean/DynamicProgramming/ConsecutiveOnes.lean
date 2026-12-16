@@ -32,9 +32,9 @@ Source: support representation of the consecutive-subset problem. -/
 @[expose] def supports (A : Fin m → Fin n → Bool) :=
   List.ofFn (fun r => univ.filter (fun c => A r c))
 
-/-- **The literal positional requirement for a proposed column permutation.** `Accepts A σ` holds
-when position `p` of the reordered matrix holds original column `σ p`, and in every row, whenever
-positions `i ≤ j ≤ k` have ones at `σ i` and `σ k`, there is also a one at `σ j`.
+/-- **The literal positional requirement for a proposed column permutation.** Reorder the columns so
+that position `p` holds original column `σ p`. `Accepts A σ` holds when, for every row `r` and all
+positions `i ≤ j ≤ k`, if `A r (σ i)` and `A r (σ k)` are true, then so is `A r (σ j)`.
 
 Source: the `HasConsecutiveOnes` predicate in namespace
 `MetaMathlibExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentation`, with no matrix edits. -/
@@ -79,8 +79,8 @@ theorem exists_order {l : List (Fin n)} (nd : l.Nodup) (ids : l.toFinset = univ)
 -- The count is over original labeled columns: even if all rows are empty, distinct column
 -- permutations are distinct answers.
 /-- **Return the exact count and one order when one exists.** `solve A` is the pair of the count
-stored for the full column set in `build (supports A) n` and the order `trace` reconstructs from
-that table.
+stored for the full column set in `build (supports A) n` and
+`trace (supports A) (build (supports A) n) n univ`.
 
 Source: subset-count table and positive-branch traceback proved here. -/
 @[expose] def solve (A : Fin m → Fin n → Bool) :=
