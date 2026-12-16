@@ -1476,7 +1476,7 @@ private theorem adoSemidirectQuotient_faithful_left
     [AddCommGroup V] [Module K V]
     (ψ : H →ₗ⁅K⁆ LieDerivation K I I)
     (ρ : I →ₗ⁅K⁆ Module.End K V) (hρ : Function.Injective ρ)
-    (Q : Ideal (adoUEA K I)) [Q.IsTwoSided]
+    (Q : Ideal (adoUEA K I))
     (hQker :
       (Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K ≤
         LinearMap.ker (UniversalEnvelopingAlgebra.lift K ρ).toLinearMap)
@@ -1577,7 +1577,7 @@ private theorem adoSemidirectQuotient_left_isNilpotent
 private theorem adoSemidirectQuotient_right_isNilpotent
     {K I H : Type*} [Field K] [LieRing I] [LieAlgebra K I]
     [LieRing H] [LieAlgebra K H] (ψ : H →ₗ⁅K⁆ LieDerivation K I I)
-    (Q : Ideal (adoUEA K I)) [Q.IsTwoSided]
+    (Q : Ideal (adoUEA K I))
     (hQ : ∀ h u, u ∈ Q → adoExtendDerivation (ψ h) u ∈ Q)
     [Module.Finite K (adoUEA K I ⧸
       (Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K)]
