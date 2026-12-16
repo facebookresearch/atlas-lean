@@ -862,7 +862,9 @@ def modDec (m : ℕ) : MetaMathlibExt.ComplexityTheory.DecisionProblem :=
   fun x : List Bool => decide ((x.filter fun b => b).length % m ≠ 0)
 
 /-- **$\mathrm{MOD}_2$ is parity.** The decision problem $\mathrm{MOD}_2$ is the parity language:
-both accept a bitstring exactly when an odd number of its entries are true. -/
+both accept a bitstring exactly when an odd number of its entries are true.
+
+Source: derived here. -/
 theorem modDec_two : modDec 2 = parityDec := by
   funext x
   simp [modDec, parityDec]

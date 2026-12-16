@@ -29,7 +29,8 @@ true inputs is divisible by `m`: it computes the negation of `MOD_m`.
 
 namespace Cslib.Complexity.Classes
 
-/-- **Razborov–Smolensky: $\mathrm{MOD}_p$ is not in $\mathsf{ACC}^0(q)$.** For distinct primes
+/-- **Razborov–Smolensky: $\mathrm{MOD}_p$ is not in $\mathsf{ACC}^0(q)$, as a statement to
+prove.** For distinct primes
 $p$ and $q$, the decision problem $\mathrm{MOD}_p$, which accepts a bitstring exactly when the
 number of its true entries is not divisible by $p$, is not in
 $\mathsf{ACC}^0(q) = \mathsf{AC}^0[q]$. That is, there are no depth bound $d$, polynomial $P$
