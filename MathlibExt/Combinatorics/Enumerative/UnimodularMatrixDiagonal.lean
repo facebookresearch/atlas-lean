@@ -71,11 +71,11 @@ noncomputable def mDiagonal {d : ℕ} (hd : 1 ≤ d)
           MvPowerSeries.coeff (Finsupp.equivFunOnFinite.symm
             (Sum.elim (fun i => ((M.mulVec fun j => (r j : ℤ)) i).toNat)
               (fun _ : Unit => ((M.mulVec fun j => (r j : ℤ)) (lastIdx hd)).toNat))) H } :=
-  have _ := hMdet
-  have _ := hMnonneg
   ⟨fun s => MvPowerSeries.coeff (Finsupp.equivFunOnFinite.symm
       (Sum.elim (fun i => ((M.mulVec fun j => (s j : ℤ)) i).toNat)
         (fun _ : Unit => ((M.mulVec fun j => (s j : ℤ)) (lastIdx hd)).toNat))) H,
+    have _ := hMdet
+    have _ := hMnonneg
     fun _ => rfl⟩
 
 end WantedExt.Combinatorics.UnimodularMatrixDiagonalWanted
