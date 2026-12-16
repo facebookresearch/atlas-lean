@@ -213,7 +213,6 @@ noncomputable local instance shb_bondwiseDecidableAdj (H : SimpleGraph V) :
 
 /-! ## C. Flux bit configurations and suffix events -/
 
-omit [LinearOrder V] in
 /-- Two copy sets with the same copies outside a cut give the same flux on edges outside the cut. -/
 lemma profileFlux_eq_of_outsideCopies_eq
     (m : G.edgeFinset -> Nat) (cut : Set (Sym2 V))
@@ -254,7 +253,6 @@ def SuffixFresh
   ∀ e ∈ X.determinedTrace (X.advance d accepted) suffix,
     e ∉ (X.bondwiseOrdered.tests d).determinedCut accepted
 
-omit [LinearOrder V] in
 lemma fluxBitConfig_eq_on_freshSuffix
     (X : shb_DynamicEdgeExploration D (Sym2 V)) (d : D)
     (accepted : Sym2 V) (suffix : List (Sym2 V))
@@ -290,7 +288,6 @@ noncomputable instance bondwiseSuffixEventDecidable
     DecidablePred (BondwiseSuffixEvent G X d suffix bit) :=
   Classical.decPred _
 
-omit [LinearOrder V] in
 /-- Under `SuffixFresh`, the suffix event is an event outside the determined cut. -/
 lemma bondwiseSuffixEvent_fluxEventOutsideCut
     (X : shb_DynamicEdgeExploration D (Sym2 V)) (d : D)
