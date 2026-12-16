@@ -63,8 +63,8 @@ abbrev Row (A I : Type*) := Attr A I → Value A I
 value.
 
 Source: [T. Bläsius, T. Friedrich and M. Schirneck, *The Complexity of Dependency Detection and
-Discovery in Relational Databases*, arXiv:2103.13331v1, 2021 (proof of Lemma 9, the row $r_0$,
-p. 21)][blasius2021dependency]. -/
+Discovery in Relational Databases*, arXiv:2103.13331v1, 2021 (proof of Lemma 9, the zero row,
+p. 21)][blasius2021dependency], where this row is called $r_0$. -/
 def zeroRow : Row A I := fun _ => none
 
 /-- **Row of an edge.** For an index $i$ and a finite set $E$ of vertices, the row of the profile
@@ -72,9 +72,9 @@ relation that takes the tag of $(i, E)$ at every vertex of $E$, the index mark a
 zero value at every other attribute.
 
 Source: [T. Bläsius, T. Friedrich and M. Schirneck, *The Complexity of Dependency Detection and
-Discovery in Relational Databases*, arXiv:2103.13331v1, 2021 (proof of Lemma 9, the rows $r_j$,
-p. 22)][blasius2021dependency], where the edges are numbered and the row of the edge $E_j$ takes the
-value $j$ on $E_j$; tagging by the pair $(i, E)$ is derived here. -/
+Discovery in Relational Databases*, arXiv:2103.13331v1, 2021 (proof of Lemma 9, the edge rows,
+p. 22)][blasius2021dependency], where the edges are numbered and the row $r_j$ of the edge $E_j$
+takes the value $j$ on $E_j$; tagging by the pair $(i, E)$ is derived here. -/
 def edgeRow [DecidableEq A] [DecidableEq I] (i : I) (E : Finset A) : Row A I
   | .inl a => if a ∈ E then some (.inl (i, E)) else none
   | .inr j => if j = i then some (.inr true) else none
@@ -83,8 +83,8 @@ def edgeRow [DecidableEq A] [DecidableEq I] (i : I) (E : Finset A) : Row A I
 mark at $a$ and the zero value at every other attribute.
 
 Source: [T. Bläsius, T. Friedrich and M. Schirneck, *The Complexity of Dependency Detection and
-Discovery in Relational Databases*, arXiv:2103.13331v1, 2021 (proof of Lemma 9, the rows $r_v$,
-p. 22)][blasius2021dependency]. -/
+Discovery in Relational Databases*, arXiv:2103.13331v1, 2021 (proof of Lemma 9, the vertex rows,
+p. 22)][blasius2021dependency], where the row of a vertex $v$ is called $r_v$. -/
 def bumpRow [DecidableEq A] (a : A) : Row A I
   | .inl b => if b = a then some (.inr false) else none
   | .inr _ => none
