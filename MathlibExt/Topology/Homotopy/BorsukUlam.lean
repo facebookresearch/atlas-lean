@@ -1964,10 +1964,10 @@ private theorem bu_loose_not_bdry {n m : ℕ} (hm : 1 ≤ m)
     rw [hbi0, h0] at hiN
     omega
 
-private theorem bu_loose_strict_growth {n m : ℕ}
-    {σ : Finset (Fin n → ℤ)} (_hchainσ : bu_tkChain σ)
+private theorem bu_loose_strict_growth {n : ℕ}
+    {σ : Finset (Fin n → ℤ)}
     (hc : σ.card = (bu_tkS σ).card + 1)
-    {v : Fin n → ℤ} (_hvbox : v ∈ bu_tkBox n m) (hvnot : v ∉ σ)
+    {v : Fin n → ℤ} (hvnot : v ∉ σ)
     (hchain : bu_tkChain (insert v σ)) :
     bu_tkS σ ⊂ bu_tkS (insert v σ) := by
   have hsub : bu_tkS σ ⊆ bu_tkS (insert v σ) :=
@@ -2502,7 +2502,7 @@ private theorem bu_down_tight {n : ℕ} {L : (Fin n → ℤ) → Bool × Fin n}
 
 /-- Loose chains covered by `S` have no up-neighbors (signs would grow). -/
 private theorem bu_up_loose_eq {n m : ℕ} {L : (Fin n → ℤ) → Bool × Fin n}
-    {σ : Finset (Fin n → ℤ)} (hσ : bu_tkHappy m L σ)
+    {σ : Finset (Fin n → ℤ)}
     (hc : σ.card = (bu_tkS σ).card + 1) (himg : σ.image L = bu_tkS σ) :
     bu_upFin m L σ = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
@@ -2512,7 +2512,7 @@ private theorem bu_up_loose_eq {n m : ℕ} {L : (Fin n → ℤ) → Bool × Fin 
   obtain ⟨hvbox, hvnot, hchainv, hcover⟩ := hvF
   have hlt : (bu_tkS σ).card < (bu_tkS (insert v σ)).card :=
     Finset.card_lt_card
-      (bu_loose_strict_growth hσ.2.1 hc hvbox hvnot hchainv)
+      (bu_loose_strict_growth hc hvnot hchainv)
   have hle : (bu_tkS (insert v σ)).card ≤ (bu_tkS σ).card := by
     rw [himg] at hcover
     exact Finset.card_le_card hcover
@@ -3025,7 +3025,7 @@ private theorem bu_down_singleton {n : ℕ} {L : (Fin n → ℤ) → Bool × Fin
 /-- For loose chains with a new label, up-neighbors gain exactly `ℓ`. -/
 private theorem bu_upFin_loose_new_card {n m : ℕ} {L : (Fin n → ℤ) → Bool × Fin n}
     {σ : Finset (Fin n → ℤ)} {ℓ : Bool × Fin n}
-    (hchainσ : bu_tkChain σ) (hc : σ.card = (bu_tkS σ).card + 1)
+    (hc : σ.card = (bu_tkS σ).card + 1)
     (himg : σ.image L = insert ℓ (bu_tkS σ)) (hℓ : ℓ ∉ bu_tkS σ) :
     (bu_upFin m L σ).card = (bu_tkUpL m σ ℓ).card := by
   have hfilter : ((bu_tkBox n m).filter fun v =>
@@ -3039,7 +3039,7 @@ private theorem bu_upFin_loose_new_card {n m : ℕ} {L : (Fin n → ℤ) → Boo
     · rintro ⟨hvbox, hvnot, hchain, hcover⟩
       refine ⟨hvbox, hvnot, hchain, ?_⟩
       rw [himg] at hcover
-      have hstrict := bu_loose_strict_growth hchainσ hc hvbox hvnot hchain
+      have hstrict := bu_loose_strict_growth hc hvnot hchain
       have hsub1 : bu_tkS σ ⊆ bu_tkS (insert v σ) :=
         Finset.sup_mono (Finset.subset_insert v σ)
       have hlt : (bu_tkS σ).card < (bu_tkS (insert v σ)).card :=
@@ -3146,7 +3146,7 @@ private theorem bu_degree_singleton {n m : ℕ} {L : (Fin n → ℤ) → Bool ×
       exact bu_zero_mem_tkBox
     calc (bu_upFin m L σ.val).card = (bu_upFin m L {0}).card := by rw [hval]
       _ = (bu_tkUpL m {0} (L 0)).card := by
-          exact bu_upFin_loose_new_card hchain0 hc0 himg0 hℓ0
+          exact bu_upFin_loose_new_card hc0 himg0 hℓ0
       _ = 1 := bu_loose_upL_card hm hsub0 hchain0 hc0 hℓ0 hℓn0
   have hdown : (bu_downFin L σ.val).card = 0 := by
     rw [hval, bu_down_singleton, Finset.card_empty]
@@ -3182,7 +3182,7 @@ private theorem bu_degree_loose_eq {n m : ℕ} {L : (Fin n → ℤ) → Bool × 
     (himg : σ.val.image L = bu_tkS σ.val) (hne : σ.val ≠ ({0} : Finset (Fin n → ℤ))) :
     (bu_tkG n m L hm).degree σ = 2 := by
   have hup0 : (bu_upFin m L σ.val).card = 0 := by
-    rw [bu_up_loose_eq hσ hc himg, Finset.card_empty]
+    rw [bu_up_loose_eq hc himg, Finset.card_empty]
   have hSne : bu_tkS σ.val ≠ ∅ := by
     intro hcon
     exact hne ((bu_happy_empty_iff hσ.2.1).mp hcon)
@@ -3207,7 +3207,7 @@ private theorem bu_degree_loose_new {n m : ℕ} {L : (Fin n → ℤ) → Bool ×
     (bu_tkG n m L hm).degree σ = 2 := by
   obtain ⟨hℓn, _⟩ := bu_happy_loose_neg hσ hN hℓnot himg
   have hup1 : (bu_upFin m L σ.val).card = 1 := by
-    rw [bu_upFin_loose_new_card hσ.2.1 hc himg hℓnot,
+    rw [bu_upFin_loose_new_card hc himg hℓnot,
       bu_loose_upL_card hm hσ.1 hσ.2.1 hc hℓnot hℓn]
   have h1pos : 1 ≤ σ.val.card := Finset.card_pos.mpr hσ.2.1.1
   have h2 : 2 ≤ σ.val.card := by
