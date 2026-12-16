@@ -222,8 +222,6 @@ lemma sdr_deltaRewrite_perEdge
         (∀ m, ¬ (P₁ m ∧ P₂ m)) →
         pairSum (fun m => P₁ m ∨ P₂ m) = pairSum P₁ + pairSum P₂)
     (disconn caseA caseB : Cur → Prop)
-    [DecidablePred disconn] [DecidablePred caseA] [DecidablePred caseB]
-    [DecidablePred (fun m => (disconn m ∧ caseA m) ∨ (disconn m ∧ caseB m))]
     (hcov : covTerm = pairSum disconn)
     (hdich : ∀ m, disconn m → (caseA m ↔ ¬ caseB m)) :
     covTerm
