@@ -53,7 +53,7 @@ local notation "T" => integerProductTailTower A p
 local notation "P" => sequentialProduct T
 local notation:max "cut" N:max => p + (N : ℤ)
 local notation:max "π" N:max =>
-  Pi.π (fun N : ℕ => Functor.obj (integerProductTailTower A p) (op N)) N
+  Pi.π (fun k : ℕ => Functor.obj (integerProductTailTower A p) (op k)) N
 local notation:max "μ" N:max s:max => integerProductTailCoordinate A (cut N) s
 local notation:max "z" N:max s:max => (π N) ≫ (μ N s)
 local notation "D" => sequentialDifference T
@@ -151,11 +151,12 @@ theorem integerProductTailDifference_inverse : D ≫ I = 𝟙 P := by
   intro s
   by_cases hs : s < cut N
   · rw [integerProductTailCoordinate_below A (cut N) s hs]
-    simp only [comp_zero]
+    exact (CategoryTheory.Limits.comp_zero _).trans
+      (CategoryTheory.Limits.comp_zero _).symm
   · obtain ⟨m, rfl⟩ := Int.le.dest (le_of_not_gt hs)
-    simp only [Category.assoc, Category.id_comp]
-    rw [integerProductTailRoosInverse_coordinate, Preadditive.comp_sum]
-    simp_rw [integerProductTailDifference_coordinate]
+    erw [Category.id_comp, Category.assoc, Category.assoc]
+    erw [integerProductTailRoosInverse_coordinate, Preadditive.comp_sum]
+    erw [integerProductTailDifference_coordinate]
     have hz : z (N + (m + 1)) (cut N + (m : ℤ)) = 0 := by
       rw [integerProductTailCoordinate_below A (cut (N + (m + 1))) _ (by omega), comp_zero]
     have hsum := integerTailCellSum_difference

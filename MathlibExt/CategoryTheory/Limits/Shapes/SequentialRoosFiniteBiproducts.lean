@@ -40,12 +40,13 @@ attribute [local instance] CategoryTheory.Abelian.hasFiniteBiproducts
 local instance sequentialLimOneFunctor_preservesFiniteShape :
     PreservesBiproductsOfShape J (sequentialLimOneFunctor (C := C)) where
   preserves {f} :=
-    { preserves := fun hb => by
+    { preserves := fun {b} hb => by
         letI : Fintype J := Fintype.ofFinite J
         exact ⟨CategoryTheory.Limits.isBilimitOfTotal _ (by
-          simp_rw [(sequentialLimOneFunctor (C := C)).mapBicone_π,
-            (sequentialLimOneFunctor (C := C)).mapBicone_ι,
-            ← (sequentialLimOneFunctor (C := C)).map_comp]
+          change (∑ j : J, (sequentialLimOneFunctor (C := C)).map (b.π j) ≫
+            (sequentialLimOneFunctor (C := C)).map (b.ι j)) =
+              𝟙 ((sequentialLimOneFunctor (C := C)).obj b.pt)
+          simp_rw [← (sequentialLimOneFunctor (C := C)).map_comp]
           erw [← (sequentialLimOneFunctor (C := C)).map_sum,
             ← (sequentialLimOneFunctor (C := C)).map_id, IsBilimit.total hb])⟩ }
 
@@ -56,7 +57,8 @@ theorem sequentialLimOne_biproduct_π (j : J) :
         ((sequentialLimOneFunctor (C := C)).mapBiproduct A).hom ≫
         biproduct.π (fun j => sequentialLimOne (A j)) j =
       sequentialProductMap (biproduct.π A j) ≫ sequentialLimOneπ (A j) := by
-  simp only [Functor.mapBiproduct_hom, Category.assoc, biproduct.lift_π]
+  simp only [Functor.mapBiproduct_hom, Category.assoc]
+  erw [biproduct.lift_π]
   exact sequentialLimOneπ_comp_map (biproduct.π A j)
 
 /-- Its inverse retains the original summand inclusion after the same quotient. -/
@@ -65,7 +67,8 @@ theorem sequentialLimOne_biproduct_ι (j : J) :
     sequentialLimOneπ (A j) ≫ biproduct.ι (fun j => sequentialLimOne (A j)) j ≫
         ((sequentialLimOneFunctor (C := C)).mapBiproduct A).inv =
       sequentialProductMap (biproduct.ι A j) ≫ sequentialLimOneπ (biproduct A) := by
-  simp only [Functor.mapBiproduct_inv, Category.assoc, biproduct.ι_desc]
+  simp only [Functor.mapBiproduct_inv, Category.assoc]
+  erw [biproduct.ι_desc]
   exact sequentialLimOneπ_comp_map (biproduct.ι A j)
 
 /-- Arbitrary summand coefficients preserve the native comparison and original cokernel maps. -/
@@ -78,8 +81,8 @@ theorem sequentialLimOne_biproduct_coefficient {B : J → ℕᵒᵖ ⥤ C}
         biproduct.map (fun j => sequentialLimOneMap (α j)) := by
   apply biproduct.hom_ext
   intro j
-  simp only [Category.assoc, Functor.mapBiproduct_hom, biproduct.map_π,
-    biproduct.lift_π, biproduct.lift_π_assoc]
+  simp only [Category.assoc, Functor.mapBiproduct_hom]
+  erw [biproduct.map_π, biproduct.lift_π, biproduct.lift_π_assoc]
   change sequentialLimOneMap (biproduct.map α) ≫ sequentialLimOneMap (biproduct.π B j) =
     sequentialLimOneMap (biproduct.π A j) ≫ sequentialLimOneMap (α j)
   rw [← sequentialLimOneMap_comp, biproduct.map_π, sequentialLimOneMap_comp]
