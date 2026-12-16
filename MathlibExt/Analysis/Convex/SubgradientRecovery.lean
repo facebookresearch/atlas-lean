@@ -122,8 +122,7 @@ theorem pinned_transfer (f g : E → ℝ) (hg : ConvexOn ℝ univ g) (x p : E)
 /-- **Every limiting subgradient is recovered on its fixed point-plus-slope diagonal.**
 Let real-valued convex functions $g_n$ on a finite-dimensional real inner product space converge
 locally uniformly to $f$. A vector $p$ supports $f$ at $x$ if and only if there are $y_n\to x$
-such that $x+p-y_n$ supports $g_n$ at $y_n$ for all sufficiently large $n$. In particular the
-approximating slopes converge to $p$ as well, and their sums with the contact points do not drift.
+such that $x+p-y_n$ supports $g_n$ at $y_n$ for all sufficiently large $n$.
 
 Source: proved here. -/
 theorem diagonal_limit_iff (g : ℕ → E → ℝ) (f : E → ℝ) (hg : ∀ n, ConvexOn ℝ univ (g n))
