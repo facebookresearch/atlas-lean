@@ -13,11 +13,11 @@ $$\frac{dq_P}{dt} = s\, q_P (1 - q_P), \tag{1a}$$
 
 $$s = S(1 - f)\,\Delta\beta_P - S\beta_P\,\Delta f - \Delta\kappa_P. \tag{1b}$$
 
-Here the first-order convention is the Taylor expansion at $\varepsilon=0$ when all trait differences are scaled by a common real parameter $\varepsilon$, with the current frequency held fixed. Extend the algebraic growth formula to every real $\varepsilon$ and write
+Here the first-order convention is the Taylor expansion at $\varepsilon=0$ when all trait differences are scaled by a common real parameter $\varepsilon$, with the current frequency held fixed. For every real $\varepsilon$ let
 $\sigma(\varepsilon)=S(1-f-\varepsilon\Delta f)(\beta_P+\varepsilon\Delta\beta_P)-(\kappa_P+\varepsilon\Delta\kappa_P)-[S(1-f)\beta_P-\kappa_P]$.
 Then $\sigma(\varepsilon)=\varepsilon s-\varepsilon^2S\Delta f\Delta\beta_P$, $\sigma'(0)=s$, and the derivative at zero of $\sigma(\varepsilon)q_P(1-q_P)$ is $s q_P(1-q_P)$. The exact reduced frequency derivative at the observation time is $(s-S\Delta f\Delta\beta_P)q_P(1-q_P)$.
 
-Since $0<q_P<1$, the genetic variation $q_P(1-q_P)$ is positive, and the first-order frequency velocity is positive exactly when $s>0$. Greater pre-symptomatic transmission, fewer asymptomatic infections, and a smaller progression rate contribute nonnegatively in their favorable directions: their respective contributions are nonnegative when $\Delta\beta_P\ge0$, $\Delta f\le0$, and $\Delta\kappa_P\le0$. With mean pre-symptomatic duration interpreted as the reciprocal of the positive constant progression rate, $1/(\kappa_P+\Delta\kappa_P)>1/\kappa_P$ exactly when $\Delta\kappa_P<0$.
+Moreover $0<q_P<1$, the genetic variation $q_P(1-q_P)$ is positive, and $s\,q_P(1-q_P)>0$ if and only if $s>0$. Greater pre-symptomatic transmission, fewer asymptomatic infections, and a smaller progression rate contribute nonnegatively in their favorable directions: their respective contributions are nonnegative when $\Delta\beta_P\ge0$, $\Delta f\le0$, and $\Delta\kappa_P\le0$. With mean pre-symptomatic duration interpreted as the reciprocal of the positive constant progression rate, $1/(\kappa_P+\Delta\kappa_P)>1/\kappa_P$ exactly when $\Delta\kappa_P<0$.
 
 ## Sources
 
