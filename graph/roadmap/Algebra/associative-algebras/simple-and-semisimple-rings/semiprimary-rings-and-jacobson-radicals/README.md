@@ -4,18 +4,18 @@ For a semiprimary ring, it is the quotient by the Jacobson radical that must be 
 
 ## Rings and their radical quotients
 
-- [Semiprimary ring](semiprimary-ring.md)
-- [The Jacobson radical of a semisimple ring is zero](semisimple-ring-radical.md)
+- [Semiprimary ring](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Semiprimary.lean#L59 "IsSemiprimaryRing")
+- [The Jacobson radical of a semisimple ring is zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Semiprimary.lean#L39 "IsSemisimpleRing.jacobson_eq_bot")
 
 ## Radicals of modules
 
-- [The module radical of a simple module is zero](simple-module-radical.md)
-- [The module radical of a semisimple module is zero](semisimple-module-radical.md)
+- [The module radical of a simple module is zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Semiprimary.lean#L29 "IsSimpleModule.jacobson_eq_bot")
+- [The module radical of a semisimple module is zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Semiprimary.lean#L32 "IsSemisimpleModule.jacobson_eq_bot")
 
 ## Kernels and annihilators
 
-- [Maps to a semisimple module kill the source module radical](radical-in-a-semilinear-kernel.md)
-- [The ring radical annihilates every semisimple module](ring-radical-annihilates.md)
+- [Maps to a semisimple module kill the source module radical](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Semiprimary.lean#L42 "IsSemisimpleModule.jacobson_le_ker")
+- [The ring radical annihilates every semisimple module](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Semiprimary.lean#L47 "IsSemisimpleModule.jacobson_le_annihilator")
 
 ## Related articles
 
@@ -27,8 +27,7 @@ For a semiprimary ring, it is the quotient by the Jacobson radical that must be 
 - [Units characterization of the Jacobson radical of a commutative ring](../../../../RingTheory/commutative-rings/jacobson-radical-unit-characterization.md)
 - [Nakayama's lemma for finitely generated submodules](../../../../RingTheory/local-rings/nakayama-lemma.md)
 - [Nakayama’s lemma and finite modules](../../../../RingTheory/modules/nakayama-and-finite-modules/README.md)
-- [Jacobson radical of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/jacobson-radical.md)
-- [Idempotents from a direct sum of left ideals](https://github.com/facebookresearch/atlas-lean/blob/0445308932d79f27cffdaf68b959b81ec3d911ad/graph/roadmap/Algebra/graded-structures/idempotents-from-left-ideal-decompositions/README.md)
+- [Jacobson radical of a commutative ring](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/jacobson-radical.md)
 
 ## Sources
 
