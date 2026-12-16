@@ -19,8 +19,8 @@ import Mathlib.Tactic.Linarith
 
 For strictly decreasing real rates $a_0 > a_1 > \cdots > a_n$ and $C \ne 0$, the sum of
 exponentials $C \sum_i e^{-a_i t} / \prod_{j \ne i} (a_j - a_i)$ is asymptotic, as $t \to \infty$,
-to its term with the smallest rate $a_n$ (`tendsto_cascadeResponse_div`). Such a sum is the impulse
-response of a cascade of first-order low-pass stages with distinct time constants $1 / a_i$.
+to its term with the smallest rate $a_n$ (`tendsto_cascadeResponse_div`). For positive rates $a_i$,
+the cited first-order cascade has this form, with time constants $1 / a_i$.
 
 ## References
 
@@ -30,7 +30,7 @@ response of a cascade of first-order low-pass stages with distinct time constant
 
 @[expose] public section
 
-namespace MathlibExt.Biology.Dynamics.LinearCascade
+namespace Domains.Biology.Dynamics.LinearCascade
 
 open Filter Finset
 open scoped Topology
@@ -98,4 +98,4 @@ public theorem tendsto_cascadeResponse_div {n : ℕ} (a : Fin (n + 1) → ℝ) (
         (∏ j ∈ univ.erase i, (a j - a i)))
   simpa using hlim
 
-end MathlibExt.Biology.Dynamics.LinearCascade
+end Domains.Biology.Dynamics.LinearCascade
