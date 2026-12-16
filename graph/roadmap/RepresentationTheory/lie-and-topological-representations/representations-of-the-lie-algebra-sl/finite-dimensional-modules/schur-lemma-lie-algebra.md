@@ -18,10 +18,6 @@ for some $\lambda \in \mathbb{C}$, where $\operatorname{id}_V$ is the identity m
 
 None.
 
-## Expansion
-
-- Prove that every endomorphism of a finite-dimensional irreducible complex representation of a Lie algebra commuting with the action is a scalar multiple of the identity (stated without proof in Kirillov, Jr., §4.4, Lemma 4.23 and the sentence after it, p. 54).
-
 ## Sources
 
-- A. Kirillov, Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), author-hosted book draft, §4.4, Lemma 4.23 and the sentence after it, p. 54.
+- A. Kirillov, Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), author-hosted book draft, 2007, §4.4, the sentence after Lemma 4.23 (stated without proof), p. 54.
