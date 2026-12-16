@@ -252,7 +252,6 @@ of `exists_isFreeDisposalEquilibrium_of_brouwer`, if moreover every good is in s
 demand whenever its normalized price is zero, some strictly positive normalized price vector
 clears all markets exactly. -/
 theorem exists_excessDemand_eq_zero_of_brouwer {I L : Type*} [Fintype I] [Fintype L]
-    [Nonempty L]
     (hB : ∀ g : (L → ℝ) → (L → ℝ), ContinuousOn g (priceSimplex L) →
       Set.MapsTo g (priceSimplex L) (priceSimplex L) → ∃ p ∈ priceSimplex L, g p = p)
     (E : ExchangeEconomy I L) (hcont : ∀ i, ContinuousOn (E.demand i) (priceSimplex L))
