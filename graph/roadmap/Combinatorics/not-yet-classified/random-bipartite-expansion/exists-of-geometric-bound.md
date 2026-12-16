@@ -8,4 +8,4 @@ neighbors.
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.2.1, Theorem 11.2.3, p. 205, and §11.6, pp. 226–228, use a probabilistic existence argument with replacement. The closed integer cutoff and the sufficient one-half criterion for distinct neighbors are derived here.
+- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.2.1, Theorem 11.2.3, p. 205, and §11.6, pp. 226–227, use a probabilistic existence argument with replacement. The closed integer cutoff and the sufficient one-half criterion for distinct neighbors are derived here.
