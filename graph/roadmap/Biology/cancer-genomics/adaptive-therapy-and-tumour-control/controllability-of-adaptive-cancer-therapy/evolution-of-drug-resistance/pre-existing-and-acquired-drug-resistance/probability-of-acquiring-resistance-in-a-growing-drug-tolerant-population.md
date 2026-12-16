@@ -12,7 +12,7 @@ $$R(T) = 1 - (1-\mu)^{B(T)} \;\approx\; \mu\,B(T) \quad \text{when } \mu B(T) \l
 
 ## Remarks
 
-Hata, Niederst, Archibald et al. (Online Methods, "Mathematical modeling of evolution of T790M from drug tolerant cells") write $R = 1-(1-\mu)^{N_0 e^{(b-d)T} b/(b-d)} \sim N_0 e^{(b-d)T}\frac{b}{b-d}\,\mu$ with no condition, where $R$ is "the fraction of PC9 drug tolerant pools that acquire a T790M mutation as a function of time ($T$)", and $N_0 e^{(b-d)T} b/(b-d)$ is "the number of birth events from day 0 to the end of the experiment". They add that "the mutation rate in the equation is not the average mutation per SNV per cell division, but rather 360 times larger". The approximation fails when $\mu B(T)$ is not small, see the Expansion; the statement keeps it for $\mu B(T) \ll 1$.
+Hata, Niederst, Archibald et al. (Online Methods, "Mathematical modeling of evolution of T790M from drug tolerant cells") write $R = 1-(1-\mu)^{N_0 e^{(b-d)T} b/(b-d)} \sim N_0 e^{(b-d)T}\frac{b}{b-d}\,\mu$ with no condition, where $R$ is the fraction of PC9 drug-tolerant pools that have picked up a T790M mutation by time $T$, and $N_0 e^{(b-d)T} b/(b-d)$ counts the birth events from day 0 until the experiment ends. They add that the equation's mutation rate is 360 times the mean mutation for each SNV in each cell division, not that mean itself. The approximation fails when $\mu B(T)$ is not small, see the Expansion; the statement keeps it for $\mu B(T) \ll 1$.
 
 ## Expansion
 

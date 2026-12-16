@@ -84,7 +84,7 @@ theorem pkc_kkl_logGain_largeInfl {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     have hLog : 4 * (p * (1 - p)) * Real.log (1 / r) ≤ 2 := le_of_eq hr0bal
     exact pen_logGain_assembly (V := V) (D := D) (T := T) (δ := δ)
       (L := Real.log (1 / r)) (pp := p * (1 - p)) (M := M)
-      hVpos hDpos hTnn hδnn (by nlinarith [hp0, hp1] : (0:ℝ) ≤ p * (1 - p)) hMeq
+      hVpos hDpos hTnn hδnn hMeq
       hextVDM hDampV hLog
 
 /-- The threshold location is at most `exp(-2)` away from `1/2` in the
