@@ -14,7 +14,7 @@ None.
 
 ## Expansion
 
-- Prove that a convex subset of $\mathbb{R}^n$ that is contained in no affine hyperplane has nonempty interior (used without proof in Massar, proof of Lemma 2).
+- Prove that a [convex](../../../Geometry/convex-geometry/convex-set.md) subset of $\mathbb{R}^n$ that is contained in no affine hyperplane has nonempty interior (used without proof in Massar, 2026, proof of Lemma 2).
 
 ## Sources
 

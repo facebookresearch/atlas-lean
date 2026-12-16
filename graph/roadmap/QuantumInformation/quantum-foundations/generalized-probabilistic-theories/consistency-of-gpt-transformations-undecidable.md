@@ -18,7 +18,7 @@ The source remarks that if unboundedness of matrix products is undecidable for $
 
 ## Expansion
 
-- Prove that given integers $k, d \ge 1$ and rational $d \times d$ matrices $M_1, \dots, M_k$, it is undecidable whether there is $\Lambda > 0$ with $\|M_w\| \le \Lambda$ for every word $w$, where $M_w = M_{i_L} \cdots M_{i_1}$ for $w = i_1, \dots, i_L$ and $\|\cdot\|$ is the spectral norm (used without proof in Massar, Theorem 2, citing Blondel and Tsitsiklis).
+- Prove that given integers $k, d \ge 1$ and rational $d \times d$ matrices $M_1, \dots, M_k$, it is undecidable whether there is $\Lambda > 0$ with $\|M_w\| \le \Lambda$ for every word $w$, where $M_w = M_{i_L} \cdots M_{i_1}$ for $w = i_1, \dots, i_L$ and $\|\cdot\|$ is the spectral norm (used without proof in Massar, 2026, Theorem 2, citing V. D. Blondel and J. N. Tsitsiklis, *The boundedness of all products of a pair of matrices is undecidable*, 2000).
 
 ## Sources
 
