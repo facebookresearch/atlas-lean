@@ -32,7 +32,7 @@ At a finite left endpoint $a$, the equivalence is between extension to $(a-h,b)$
 - Prove that if $(s_j, u(s_j)) \to (b, y) \in U$ for some sequence $s_j \in (a, b)$, then $\lim_{t \uparrow b} u(t) = y$ (Teschl, 2012, Section 2.6, p. 52, Lemma 2.14, (2.65)).
 - Prove that for continuous $f$ on a closed cylinder $V = [b, b + T] \times \overline{B}_\delta(y) \subseteq U$ with $M = \max_{(t, x) \in V} |f(t, x)|$, the initial value problem $\tilde{u}' = f(t, \tilde{u})$, $\tilde{u}(b) = y$ has a solution on $[b, b + T_0]$ remaining in $\overline{B}_\delta(y)$, where $T_0 = T$ if $M = 0$ and $T_0 = \min(T, \delta / M)$ if $M > 0$ (Teschl, 2012, Section 2.7, p. 56, Theorem 2.19).
 - Prove that if a continuous function $v \colon (a, b + h) \to \mathbb{R}^n$ is differentiable on $(a, b)$ and on $(b, b + h)$ and satisfies $\lim_{t \uparrow b} v'(t) = \lim_{t \downarrow b} v'(t) = f(b, y)$, then $v$ is differentiable at $b$ with $v'(b) = f(b, y)$ (used without proof in Teschl, 2012, Section 2.6, p. 52, proof of Lemma 2.14).
-- Prove that setting $w(t) = u(-t)$ on $(-b, -a)$ reduces extending $u' = f(t, u)$ past a finite left endpoint $a$ to extending $w' = -f(-t, w)$ past the finite right endpoint $-a$ (not covered in Teschl, 2012, Section 2.6, p. 52, Lemma 2.14).
+- Prove that setting $w(t) = u(-t)$ on $(-b, -a)$ reduces extending $u' = f(t, u)$ past a finite left endpoint $a$ to extending $w' = -f(-t, w)$ past the finite right endpoint $-a$ (used without proof in Teschl, 2012, Section 2.6, p. 52, Lemma 2.14).
 
 ## Related topics
 
