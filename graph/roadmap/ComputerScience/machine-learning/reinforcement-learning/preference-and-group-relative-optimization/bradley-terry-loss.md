@@ -1,18 +1,17 @@
 # Bradley–Terry negative log-likelihood of a comparison dataset
 
 Let $X$ be a type of
-prompts, $Y$ a type of responses, $r : X \times Y \to \mathbb{R}$ a reward and $\mathcal{D}$ a
-dataset of $N \ge 1$ comparisons $(x^{(i)}, y_w^{(i)}, y_l^{(i)})$, in each of which the response
-$y_w^{(i)}$ was preferred to $y_l^{(i)}$ at the prompt $x^{(i)}$: a family
-`D : Fin N → X × Y × Y` with `[NeZero N]` and $D(i) = (x^{(i)}, y_w^{(i)}, y_l^{(i)})$. The
-Bradley–Terry negative log-likelihood of $r$ on $\mathcal{D}$ is
+prompts, $Y$ a type of responses, $r : X \times Y \to \mathbb{R}$ a reward and
+$\mathcal{D} = \bigl((x^{(i)}, y_w^{(i)}, y_l^{(i)})\bigr)_{i=1}^{N}$ a dataset of $N \ge 1$
+comparisons, not necessarily distinct, in each of which the response $y_w^{(i)}$ was preferred to
+$y_l^{(i)}$ at the prompt $x^{(i)}$. The Bradley–Terry negative log-likelihood of $r$ on
+$\mathcal{D}$ is
 
-$$\mathcal{L}_R(r, \mathcal{D}) = -\frac{1}{N} \sum_{i}
+$$\mathcal{L}_R(r, \mathcal{D}) = -\frac{1}{N} \sum_{i=1}^{N}
   \log \sigma\bigl(r(x^{(i)}, y_w^{(i)}) - r(x^{(i)}, y_l^{(i)})\bigr),$$
 
-the sum over the $N$ comparisons, that is, minus the average over $\mathcal{D}$ (Mathlib's
-`Finset.expect`) of $\log \sigma(r(x, y_w) - r(x, y_l))$, where $\sigma(t) = 1/(1 + e^{-t})$ is
-the logistic function (`Real.sigmoid`) and $\log$ is the natural logarithm.
+that is, minus the average over the $N$ comparisons of $\log \sigma(r(x, y_w) - r(x, y_l))$,
+where $\sigma(t) = 1/(1 + e^{-t})$ is the logistic function and $\log$ is the natural logarithm.
 
 ## Sources
 

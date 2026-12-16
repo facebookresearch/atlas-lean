@@ -128,8 +128,8 @@ theorem bradleyTerry_add_bradleyTerry (r : X × Y → ℝ) (x : X) (y₁ y₂ : 
 /-- **Preferences that follow the Bradley–Terry model.** Let $X$ be a type of prompts and $Y$ a
 type of responses. A preference $p : X \to Y \to Y \to \mathbb{R}$, whose value $p(x, y_1, y_2)$
 stands for the preference $p(y_1 \succ y_2 \mid x)$ of $y_1$ over $y_2$ at the prompt $x$, follows
-the Bradley–Terry model if $p = p_{r^*}$ (`bradleyTerry`) for some latent reward
-$r^* : X \times Y \to \mathbb{R}$.
+the Bradley–Terry model if $p = p_{r^*}$, the Bradley–Terry preference with reward $r^*$, for
+some latent reward $r^* : X \times Y \to \mathbb{R}$.
 
 Source: R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and C. Finn, *Direct
 Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023, Section 3,
@@ -175,14 +175,13 @@ theorem FollowsBradleyTerry.add_swap {p : X → Y → Y → ℝ} (hp : FollowsBr
 
 /-- **Plackett–Luce ranking model.** Let $X$ be a type of prompts, $Y$ a type of responses and
 $r : X \times Y \to \mathbb{R}$ a reward. The Plackett–Luce model with reward $r$ assigns to a
-prompt $x$, responses $y_0, \dots, y_{K-1}$ (a family `y : Fin K → Y`) and a ranking given by a
-permutation $\tau$ of $\{0, \dots, K-1\}$ (`Equiv.Perm (Fin K)`), with $y_{\tau(0)}$ ranked first,
-the weight
+prompt $x$, responses $y_0, \dots, y_{K-1}$, not necessarily distinct, and a ranking given by a
+permutation $\tau$ of $\{0, \dots, K-1\}$, with $y_{\tau(0)}$ ranked first, the weight
 
 $$p_r(\tau \mid y_0, \dots, y_{K-1}, x) = \prod_{k=0}^{K-1}
   \frac{e^{r(x, y_{\tau(k)})}}{\sum_{j=k}^{K-1} e^{r(x, y_{\tau(j)})}}.$$
 
-Positions are numbered from $0$, as in `Fin K`: the source's $y_1, \dots, y_K$ and
+Positions are numbered from $0$: the source's $y_1, \dots, y_K$ and
 $\tau(1), \dots, \tau(K)$ are $y_0, \dots, y_{K-1}$ and $\tau(0), \dots, \tau(K-1)$ here. For
 $K = 0$ the product is empty and the weight is $1$.
 
@@ -257,18 +256,17 @@ theorem sum_plackettLuce (r : X × Y → ℝ) (x : X) {K : ℕ} (y : Fin K → Y
 /-! ### Reward learning -/
 
 /-- **Bradley–Terry negative log-likelihood of a comparison dataset.** Let $X$ be a type of
-prompts, $Y$ a type of responses, $r : X \times Y \to \mathbb{R}$ a reward and $\mathcal{D}$ a
-dataset of $N \ge 1$ comparisons $(x^{(i)}, y_w^{(i)}, y_l^{(i)})$, in each of which the response
-$y_w^{(i)}$ was preferred to $y_l^{(i)}$ at the prompt $x^{(i)}$: a family
-`D : Fin N → X × Y × Y` with `[NeZero N]` and $D(i) = (x^{(i)}, y_w^{(i)}, y_l^{(i)})$. The
-Bradley–Terry negative log-likelihood of $r$ on $\mathcal{D}$ is
+prompts, $Y$ a type of responses, $r : X \times Y \to \mathbb{R}$ a reward and
+$\mathcal{D} = \bigl((x^{(i)}, y_w^{(i)}, y_l^{(i)})\bigr)_{i=1}^{N}$ a dataset of $N \ge 1$
+comparisons, not necessarily distinct, in each of which the response $y_w^{(i)}$ was preferred to
+$y_l^{(i)}$ at the prompt $x^{(i)}$. The Bradley–Terry negative log-likelihood of $r$ on
+$\mathcal{D}$ is
 
-$$\mathcal{L}_R(r, \mathcal{D}) = -\frac{1}{N} \sum_{i}
+$$\mathcal{L}_R(r, \mathcal{D}) = -\frac{1}{N} \sum_{i=1}^{N}
   \log \sigma\bigl(r(x^{(i)}, y_w^{(i)}) - r(x^{(i)}, y_l^{(i)})\bigr),$$
 
-the sum over the $N$ comparisons, that is, minus the average over $\mathcal{D}$ (Mathlib's
-`Finset.expect`) of $\log \sigma(r(x, y_w) - r(x, y_l))$, where $\sigma(t) = 1/(1 + e^{-t})$ is
-the logistic function (`Real.sigmoid`) and $\log$ is the natural logarithm.
+that is, minus the average over the $N$ comparisons of $\log \sigma(r(x, y_w) - r(x, y_l))$,
+where $\sigma(t) = 1/(1 + e^{-t})$ is the logistic function and $\log$ is the natural logarithm.
 
 Source: R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and C. Finn, *Direct
 Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023, Section 3,
@@ -306,8 +304,7 @@ $$\mathcal{L}_{\mathrm{BT}}(r) = -\sum_{x \in X} \rho(x) \sum_{y \in Y} \sum_{y'
 
 the expectation of $-p(x, y, y') \log \sigma(r(x,y) - r(x,y'))$ over a prompt $x \sim \rho$ and
 two responses $y, y' \sim \mu(\cdot \mid x)$ drawn independently, where
-$\sigma(t) = 1/(1 + e^{-t})$ is the logistic function (`Real.sigmoid`) and $\log$ is the natural
-logarithm.
+$\sigma(t) = 1/(1 + e^{-t})$ is the logistic function and $\log$ is the natural logarithm.
 
 Source: M. Gheshlaghi Azar, M. Rowland, B. Piot, D. Guo, D. Calandriello, M. Valko and R. Munos,
 *A General Theoretical Paradigm to Understand Learning from Human Preferences*, AISTATS 2024,

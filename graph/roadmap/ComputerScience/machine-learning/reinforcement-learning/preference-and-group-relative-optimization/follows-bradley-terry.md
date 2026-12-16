@@ -3,8 +3,8 @@
 Let $X$ be a type of prompts and $Y$ a
 type of responses. A preference $p : X \to Y \to Y \to \mathbb{R}$, whose value $p(x, y_1, y_2)$
 stands for the preference $p(y_1 \succ y_2 \mid x)$ of $y_1$ over $y_2$ at the prompt $x$, follows
-the Bradley–Terry model if $p = p_{r^*}$ (`bradleyTerry`) for some latent reward
-$r^* : X \times Y \to \mathbb{R}$.
+the Bradley–Terry model if $p = p_{r^*}$, the Bradley–Terry preference with reward $r^*$, for
+some latent reward $r^* : X \times Y \to \mathbb{R}$.
 
 ## Sources
 

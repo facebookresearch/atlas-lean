@@ -13,8 +13,7 @@ $$\mathcal{L}_{\mathrm{BT}}(r) = -\sum_{x \in X} \rho(x) \sum_{y \in Y} \sum_{y'
 
 the expectation of $-p(x, y, y') \log \sigma(r(x,y) - r(x,y'))$ over a prompt $x \sim \rho$ and
 two responses $y, y' \sim \mu(\cdot \mid x)$ drawn independently, where
-$\sigma(t) = 1/(1 + e^{-t})$ is the logistic function (`Real.sigmoid`) and $\log$ is the natural
-logarithm.
+$\sigma(t) = 1/(1 + e^{-t})$ is the logistic function and $\log$ is the natural logarithm.
 
 ## Sources
 
