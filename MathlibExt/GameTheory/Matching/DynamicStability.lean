@@ -8,8 +8,26 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib
+
+/-!
+# Dynamic stability
+
+Doval's dynamically stable matchings of two-sided dynamic markets, where agents arrive over time,
+match one to one and irreversibly, and discount their utilities. The helpers state the economies,
+their matchings, the agents' payoffs, the conjectures and the conditions (D1)–(D3).
+
+`MathlibExt.GameTheory.Matching.DynamicStability.dynamicStability δA δB u v` builds the family of
+dynamically stable matchings by recursion on the length of the economy, for any discount factors
+and every economy. The wanted definition
+`MathlibExt.GameTheory.DynamicStabilityWanted.dynamicStability` also takes the source's setting,
+finitely many agents on each side and discount factors in `[0, 1]`, and asks the characterization
+only of economies whose arrivals are pairwise disjoint; it is that construction.
+
+## References
+
+- [L. Doval, *Dynamically stable matching* (§§2–3)][doval2022dynamically]
+-/
 
 @[expose] public section
 
@@ -23,6 +41,8 @@ Source: L. Doval, "Dynamically stable matching", Theoretical Economics 17 (2022)
 structure DynEcon (A B : Type*) (T : ℕ) where
   Aarr : Fin T → Finset A
   Barr : Fin T → Finset B
+
+attribute [nolint docBlame] DynEcon.Aarr DynEcon.Barr
 
 /-- **Side-$A$ arrivals through period $t$.** $\mathbf A_t = A_1 \cup \dots \cup A_t$, the union of
 the side-$A$ arrivals of the periods $s \le t$ among $1, \dots, T$.
@@ -82,6 +102,8 @@ structure DynMatching {A B : Type*} [DecidableEq A] [DecidableEq B] {T : ℕ}
   period_ok : ∀ i : Fin T, IsPeriodMatching E (i.val + 1) (toFun i)
   irreversible : ∀ (i j : Fin T) (k : A ⊕ B),
     i.val ≤ j.val → toFun i k ≠ k → toFun j k = toFun i k
+
+attribute [nolint docBlame] DynMatching.toFun
 
 /-- **Side-$A$ agents who can match in period $t$.** For $1 \le t \le T$, the set $A(m^{t-1})$:
 $A(m^0) = A_1$, and for $t \ge 2$,
@@ -348,6 +370,146 @@ def DynCondD3 {A B : Type*} [DecidableEq A] [DecidableEq B] {T : ℕ}
     u a b > payoffU E m δA u t ht1 htT a ∧
     v a b > payoffV E m δB v t ht1 htT b
 
+end MathlibExt.GameTheory.DynamicStabilityWanted
+
+end
+
+public section
+
+namespace MathlibExt.GameTheory.Matching.DynamicStability
+
+open MathlibExt.GameTheory.DynamicStabilityWanted
+
+variable {A B : Type*} [DecidableEq A] [DecidableEq B]
+
+-- The family by recursion on the length: every matching at length `0`, the stable ones at length
+-- `1`, and from length `2` on those that satisfy (D1)–(D3) with the sets at shorter lengths.
+private def family (δA : A → ℝ) (δB : B → ℝ) (u v : A → B → ℝ) : DynFamily A B
+  | 0, _ => Set.univ
+  | 1, E => {m | IsOnePeriodStable E m δA δB u v}
+  | T + 2, E => {m | ∀ (t : ℕ) (ht1 : 1 ≤ t) (htT : t ≤ T + 2),
+      DynCondD1 (fun T' E' => if _ : T' < T + 2 then family δA δB u v T' E' else ∅)
+        E m δA δB u v t ht1 htT ∧
+      DynCondD2 (fun T' E' => if _ : T' < T + 2 then family δA δB u v T' E' else ∅)
+        E m δA δB u v t ht1 htT ∧
+      DynCondD3 E m δA δB u v t ht1 htT}
+termination_by T _ => T
+
+private theorem family_one (δA : A → ℝ) (δB : B → ℝ) (u v : A → B → ℝ) (E : DynEcon A B 1) :
+    family δA δB u v 1 E = {m | IsOnePeriodStable E m δA δB u v} := by
+  rw [family]
+
+private theorem family_add_two (δA : A → ℝ) (δB : B → ℝ) (u v : A → B → ℝ) (T : ℕ)
+    (E : DynEcon A B (T + 2)) :
+    family δA δB u v (T + 2) E = {m | ∀ (t : ℕ) (ht1 : 1 ≤ t) (htT : t ≤ T + 2),
+      DynCondD1 (fun T' E' => if _ : T' < T + 2 then family δA δB u v T' E' else ∅)
+        E m δA δB u v t ht1 htT ∧
+      DynCondD2 (fun T' E' => if _ : T' < T + 2 then family δA δB u v T' E' else ∅)
+        E m δA δB u v t ht1 htT ∧
+      DynCondD3 E m δA δB u v t ht1 htT} := by
+  rw [family]
+
+-- (D1) and (D2) in period `t` look at the family only at length `T - t`.
+private theorem dynCondD1_congr {T : ℕ} {D₁ D₂ : DynFamily A B} {E : DynEcon A B T}
+    {m : DynMatching E} {δA : A → ℝ} {δB : B → ℝ} {u v : A → B → ℝ} {t : ℕ} {ht1 : 1 ≤ t}
+    {htT : t ≤ T} (h : D₁ (T - t) = D₂ (T - t)) :
+    DynCondD1 D₁ E m δA δB u v t ht1 htT ↔ DynCondD1 D₂ E m δA δB u v t ht1 htT := by
+  unfold DynCondD1 Conjectures IsConjecture
+  rw [h]
+
+private theorem dynCondD2_congr {T : ℕ} {D₁ D₂ : DynFamily A B} {E : DynEcon A B T}
+    {m : DynMatching E} {δA : A → ℝ} {δB : B → ℝ} {u v : A → B → ℝ} {t : ℕ} {ht1 : 1 ≤ t}
+    {htT : t ≤ T} (h : D₁ (T - t) = D₂ (T - t)) :
+    DynCondD2 D₁ E m δA δB u v t ht1 htT ↔ DynCondD2 D₂ E m δA δB u v t ht1 htT := by
+  unfold DynCondD2 Conjectures IsConjecture
+  rw [h]
+
+/-- **Dynamically stable matchings for any discount factors.**
+Let $A$ and $B$ be the agents of the two sides of a market. Each $a \in A$ has a discount factor
+$\delta_a \in \mathbb R$ and a utility $u(a, b) \in \mathbb R$ for each $b \in B$, each $b \in B$
+has a discount factor $\delta_b \in \mathbb R$ and a utility $v(a, b) \in \mathbb R$ for each
+$a \in A$, and an agent who ends single gets $0$. An economy $E^T$ of length $T$ lists, for each
+period $t = 1, \dots, T$, finite sets $A_t \subseteq A$ and $B_t \subseteq B$ of arriving agents;
+$\mathbf A_t$ and $\mathbf B_t$ are the agents of each side who have arrived by period $t$.
+
+* A period-$t$ matching is a map $f$ on the agents of both sides that sends each $a$ in
+  $\mathbf A_t$ to itself or to some $b$ in $\mathbf B_t$ and each $b$ in $\mathbf B_t$ to itself
+  or to some $a$ in $\mathbf A_t$, with $f(f(k)) = k$ for every agent $k$ who has arrived by
+  period $t$ and $f(k) = k$ for every other agent. A matching $m = (m_1, \dots, m_T)$ of $E^T$ has a
+  period-$t$ matching $m_t$ for each $t$ and is irreversible: if $s \le r$ and $m_s(k) \ne k$,
+  then $m_r(k) = m_s(k)$.
+* The agents who can match in period $t$ are those of $A_t$ and $B_t$ and, for $t \ge 2$, those
+  who have arrived by period $t - 1$ and whom $m_{t-1}$ leaves single. For such an agent $a$, let
+  $t_m(a)$ be the first period $s \ge t$ with $m_s(a) \ne a$, or $T$ if there is none; then
+  $a$'s payoff is $U_t(a, m) = \delta_a^{t_m(a) - t} u(a, m_T(a))$, where $u(a, m_T(a)) = 0$ when
+  $m_T(a) = a$. The payoff $V_t(b, m)$ of an agent $b$ of side $B$ is defined in the same way.
+* After period $t$, the continuation economy of $m$ has length $T - t$: its first arrivals are
+  the agents who can match in period $t + 1$, and its later ones those of periods
+  $t + 2, \dots, T$.
+* The period-$t$ matching $m_t$ is stable among those who match in period $t$ when every agent
+  who can match in period $t$ and whom $m_t$ matches has a nonnegative payoff $U_t$ or $V_t$, and
+  no two such agents $a$ and $b$ have $u(a, b) > U_t(a, m)$ and $v(a, b) > V_t(b, m)$.
+
+For a family $D$ that assigns to each length $T$ and each economy $E^T$ of that length a set
+$D_T(E^T)$ of its matchings, a conjecture for an agent $k$ at $m$ in period $t$ is a matching
+$\tilde m$ of $E^T$ that agrees with $m$ before period $t$ and leaves $k$ single in period $t$,
+whose period-$t$ matching is stable among those who match in period $t$, and, when $t < T$, whose
+periods $t + 1, \dots, T$, for every agent who has not arrived by period $t$ or is single in
+period $t$, agree with those of some element of $D_{T - t}$ of the continuation economy of
+$\tilde m$.
+
+The construction gives a family $D$ such that, for every economy:
+
+* $D_1(E^1)$ is the set of stable matchings of $E^1$: those $m$ such that $U_1(a, m) \ge 0$ for
+  every $a \in A_1$, $V_1(b, m) \ge 0$ for every $b \in B_1$, and no $a \in A_1$ and $b \in B_1$
+  have $u(a, b) > U_1(a, m)$ and $v(a, b) > V_1(b, m)$;
+* for $T \ge 2$, a matching $m$ of $E^T$ is in $D_T(E^T)$ exactly when, in every period $t$, every
+  agent $a$ of side $A$ who can match in period $t$ has a conjecture $\tilde m$ for $a$ at $m$ in
+  period $t$, formed with $D$ itself, such that $U_t(a, m) \ge U_t(a, \tilde m)$, every agent $b$
+  of side $B$ who can match has one such that $V_t(b, m) \ge V_t(b, \tilde m)$, and no two
+  agents $a$ and $b$ who can match in period $t$ have $u(a, b) > U_t(a, m)$ and
+  $v(a, b) > V_t(b, m)$.
+
+It is built by recursion on the length; every matching of an economy of length $0$ is in $D_0$.
+
+Source: [L. Doval, *Dynamically stable matching* (§2, pp. 691–692, with Definition 4, and §3,
+equation (1) and Definitions 5 and 6, pp. 696–697)][doval2022dynamically], stated there for
+finitely many agents with discount factors in $[0, 1]$ and economies whose arrivals in different
+periods are disjoint; any agents and discount factors, economies with overlapping arrivals,
+period matchings defined on all agents, irreversibility on both sides, blocking pairs drawn from
+the agents of each side who can match, stability among those who match stated with the payoffs,
+and the family's value at length $0$ are derived here. -/
+def dynamicStability (δA : A → ℝ) (δB : B → ℝ) (u v : A → B → ℝ) :
+    { D : DynFamily A B //
+      (∀ (E : DynEcon A B 1) (m : DynMatching E),
+        m ∈ D 1 E ↔ IsOnePeriodStable E m δA δB u v) ∧
+      (∀ (T : ℕ) (_hT : 2 ≤ T) (E : DynEcon A B T) (m : DynMatching E),
+        m ∈ D T E ↔
+          ∀ (t : ℕ) (ht1 : 1 ≤ t) (htT : t ≤ T),
+            DynCondD1 D E m δA δB u v t ht1 htT ∧
+            DynCondD2 D E m δA δB u v t ht1 htT ∧
+            DynCondD3 E m δA δB u v t ht1 htT) } :=
+  ⟨family δA δB u v, fun E m => by rw [family_one]; rfl, fun T hT E m => by
+    obtain ⟨T, rfl⟩ : ∃ T', T = T' + 2 := ⟨T - 2, by omega⟩
+    rw [family_add_two]
+    refine forall_congr' fun t => forall_congr' fun ht1 => forall_congr' fun htT => ?_
+    have h : (fun T' (E' : DynEcon A B T') =>
+        if _ : T' < T + 2 then family δA δB u v T' E' else ∅) (T + 2 - t) =
+          family δA δB u v (T + 2 - t) :=
+      funext fun _ => dite_eq_left (by omega)
+    exact and_congr (dynCondD1_congr h) (and_congr (dynCondD2_congr h) Iff.rfl)⟩
+
+end MathlibExt.GameTheory.Matching.DynamicStability
+
+end
+
+@[expose] public section
+
+namespace MathlibExt.GameTheory.DynamicStabilityWanted
+
+-- The discount bounds and `Fintype` instances are unused: the general `dynamicStability` drops
+-- them.
+set_option linter.unusedVariables false in
 /-- **Dynamic stability for matching markets.** Fix finite agent types on two sides with
 discount factors in `[0, 1]` and utilities for matched partners (unmatched gives `0`).
 An economy lists per-period arrivals `A_t`, `B_t`. A period-`t` matching is a map on the
@@ -379,7 +541,8 @@ range over the product of the available sets on the two sides.
 Source: Laura Doval, "Dynamically stable matching", Theoretical Economics 17 (2022),
 687--724, Definitions 1--6 and equation (1) (Sections 2--3).
 https://doi.org/10.3982/TE4187 -/
-def_wanted dynamicStability {A B : Type*} [Fintype A] [Fintype B]
+@[nolint unusedArguments]
+def dynamicStability {A B : Type*} [Fintype A] [Fintype B]
     [DecidableEq A] [DecidableEq B]
     (δA : A → ℝ) (δB : B → ℝ) (u v : A → B → ℝ)
     (hδA : ∀ a, 0 ≤ δA a ∧ δA a ≤ 1)
@@ -394,6 +557,13 @@ def_wanted dynamicStability {A B : Type*} [Fintype A] [Fintype B]
             ∀ (t : ℕ) (ht1 : 1 ≤ t) (htT : t ≤ T),
               DynCondD1 D E m δA δB u v t ht1 htT ∧
               DynCondD2 D E m δA δB u v t ht1 htT ∧
-              DynCondD3 E m δA δB u v t ht1 htT) }
+              DynCondD3 E m δA δB u v t ht1 htT) } :=
+  ⟨(MathlibExt.GameTheory.Matching.DynamicStability.dynamicStability δA δB u v).1,
+    fun E _ m =>
+      (MathlibExt.GameTheory.Matching.DynamicStability.dynamicStability δA δB u v).2.1 E m,
+    fun T hT E _ m =>
+      (MathlibExt.GameTheory.Matching.DynamicStability.dynamicStability δA δB u v).2.2 T hT E m⟩
 
 end MathlibExt.GameTheory.DynamicStabilityWanted
+
+end
