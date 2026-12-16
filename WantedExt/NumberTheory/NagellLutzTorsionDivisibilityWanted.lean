@@ -18,7 +18,7 @@ namespace MetaMathlibExt
 
 /-- **Nagell–Lutz divisibility for torsion points.** Let $E : y^2 = x^3 + Ax + B$ be an
 elliptic curve over $\mathbb{Q}$ with $A, B \in \mathbb{Z}$, so that $D = 4A^3 + 27B^2 \ne 0$
-and the discriminant is $\Delta = -16D \ne 0$ (both encoded by `[W.IsElliptic]`). If
+and the discriminant is $\Delta = -16D \ne 0$ (the curve is assumed elliptic). If
 $P = (x, y) \in E(\mathbb{Q})$ is an affine point of finite order, then
 $y = 0$ holds if and only if $2P = O$, and either $y = 0$ or $y \in \mathbb{Z}$ with
 $y^2 \mid D$ and $y^2 \mid -16D = \Delta$.
