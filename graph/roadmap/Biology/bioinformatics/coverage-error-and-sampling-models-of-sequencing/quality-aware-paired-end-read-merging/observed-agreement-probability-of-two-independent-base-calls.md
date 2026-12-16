@@ -10,13 +10,9 @@ $$\Pr(X = t \mid X = Y) = \frac{(1 - e_x)(1 - e_y)}{(1 - e_x)(1 - e_y) + e_x e_y
 
 The denominator $\Pr(X = Y)$ vanishes exactly when one of $e_x, e_y$ is $0$ and the other $1$; then, by convention, conditioning on the null event $\{X = Y\}$ gives the zero measure and $x / 0 = 0$, so both sides are $0$.
 
-## Proof sketch
-
-Agreement happens either when both calls are correct, with probability $(1-e_x)(1-e_y)$, or when both are wrong and pick the same one of the three wrong bases, with probability $e_x e_y \cdot 3 \cdot (1/3)^2 = e_x e_y/3$; one correct and one wrong call can never agree. The complement gives the mismatch probability, and Bayes' rule gives the conditional statement.
-
 ## Remarks
 
-The source's claims beyond the statement above. PEAR uses quality scores to weight candidate overlaps: it weights an observed match by the estimated chance that the true bases agree, and an observed mismatch by the estimated chance that they differ (Section 2.1). These are conditioned on the observed calls, rather than on a fixed shared true base.
+The source's claims beyond the statement above. PEAR uses quality scores to weight candidate overlaps: it weights an observed match by the estimated chance, given the observed calls, that the true bases agree, and an observed mismatch by the estimated chance that they differ (Section 2.1).
 
 ## Sources
 
