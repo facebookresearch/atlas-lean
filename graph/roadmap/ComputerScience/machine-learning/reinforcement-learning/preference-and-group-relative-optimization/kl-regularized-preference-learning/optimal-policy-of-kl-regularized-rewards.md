@@ -30,7 +30,7 @@ $\pi_r(y \mid x) = \pi_{\mathrm{ref}}(y \mid x)\, e^{r(x,y)/\beta} / Z(x)$. Then
 
 ## Remarks
 
-The source's claims beyond the statement above. Rafailov and coauthors write: "Even if we use the MLE estimate $r_\phi$ of the ground-truth reward function $r^*$, it is still expensive to estimate the partition function $Z(x)$ [17, 15], which makes this representation hard to utilize in practice." (Section 4, p. 4).
+The source's claims beyond the statement above. Rafailov and coauthors remark that even with the maximum-likelihood estimate $r_\phi$ of the true reward $r^*$, the partition function $Z(x)$ is costly to estimate, so that this form of the optimal policy is hard to use in practice (Section 4, p. 4).
 
 ## Sources
 
