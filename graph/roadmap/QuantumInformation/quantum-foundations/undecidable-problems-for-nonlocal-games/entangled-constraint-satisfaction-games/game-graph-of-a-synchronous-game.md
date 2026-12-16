@@ -1,6 +1,6 @@
 # Game graph of a synchronous game
 
-Let $\mathcal G=(Q,A,\pi,V)$ be a synchronous [nonlocal game](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md). Here $Q$ and $A$ are the common finite question and answer sets of the two players, $\pi$ is a probability distribution on $Q\times Q$, and
+Let $\mathcal G=(Q,A,\pi,V)$ be a synchronous [nonlocal game](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md). Here $Q$ and $A$ are the common finite question and answer sets of the two players, $\pi$ is a [probability distribution](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $Q\times Q$, and
 
 $$
 V:Q\times Q\times A\times A\longrightarrow\{0,1\}
@@ -24,6 +24,7 @@ $$
 
 - [Two-prover one-round game and its value](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 - [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
