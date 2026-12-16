@@ -12,7 +12,7 @@ The *almost-quadratic Heilbronn conjecture* asserts that for every $\varepsilon>
 
 **Known bounds.** Below, the bound of Komlós, Pintz and Szemerédi above. Above, Cohen, Pohoata and Zakharov prove: "For any $\varepsilon>0$, every set of $n$ points in the unit square contains a triangle of area $\Delta\lesssim_\varepsilon n^{-7/6+\varepsilon}$." (Theorem 1.8).
 
-**An unrefereed claim.** An unrefereed preprint by OpenAI claims the opposite of the conjecture: "There are absolute constants $\eta, c_1>0$ such that, for every sufficiently large integer $n$, one can choose $n$ points in the unit square so that every triangle they determine has area at least $c_1n^{-2+\eta}$. Thus the almost $n^{-2}$ upper-bound formulation of Heilbronn's triangle problem is false." (Abstract).
+**An unrefereed claim.** OpenAI (2026), unrefereed preprint, is cited for this page's question; its claim is not stated here.
 
 ## Sources
 
@@ -20,4 +20,4 @@ The *almost-quadratic Heilbronn conjecture* asserts that for every $\varepsilon>
 - János Komlós, János Pintz, Endre Szemerédi, "A lower bound for Heilbronn's problem", *Journal of the London Mathematical Society* (2) 25 (1982), 13–24, <https://doi.org/10.1112/jlms/s2-25.1.13>. Its lower bound is quoted from Zakharov, Section 2.
 - Alex Cohen, Cosmin Pohoata, Dmitrii Zakharov, "Lower bounds for incidences", *Inventiones mathematicae* 240(3) (2025), 1045–1118, <https://doi.org/10.1007/s00222-025-01331-2>. The refereed version of the manuscript cited next. Locators and quotations are those of that manuscript.
 - Alex Cohen, Cosmin Pohoata, Dmitrii Zakharov, "Lower bounds for incidences", authors' manuscript in the NSF Public Access Repository, Section 1.3, Theorem 1.8, <https://par.nsf.gov/servlets/purl/10587111>; also arXiv:2409.07658.
-- OpenAI, "A power improvement in the Heilbronn triangle lower bound", preprint (25 September 2026), Abstract, <https://www.emergentmind.com/openai-math-explorer/papers/344.pdf>. The source is an unrefereed preprint.
+- OpenAI (2026), unrefereed preprint.
