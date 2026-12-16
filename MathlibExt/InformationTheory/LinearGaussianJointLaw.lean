@@ -124,7 +124,7 @@ theorem map_prod_eq_compProd_noiseKernel {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-! ### Private helpers -/
 
-private lemma coord_toEuclideanLin {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+private lemma coord_toEuclideanLin {ι κ : Type*} [Fintype κ]
     [DecidableEq κ] (H : Matrix ι κ ℝ) (x : EuclideanSpace ℝ κ) (i : ι) :
     toEuclideanLin H x i = ∑ a, H i a * x a := by
   simp [toEuclideanLin, mulVec, dotProduct]
@@ -135,7 +135,7 @@ private lemma memLp_coord {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure 
   (EuclideanSpace.proj (𝕜 := ℝ) a).comp_memLp' hX2
 
 private lemma memLp_toEuclideanLin {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-    {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (H : Matrix ι κ ℝ)
+    {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ] (H : Matrix ι κ ℝ)
     {X : Ω → EuclideanSpace ℝ κ} (hX2 : MemLp X 2 μ) :
     MemLp (fun ω => toEuclideanLin H (X ω)) 2 μ := by
   have := (LinearMap.toContinuousLinearMap (toEuclideanLin H)).comp_memLp' hX2
