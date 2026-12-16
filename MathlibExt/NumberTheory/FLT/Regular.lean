@@ -2459,7 +2459,7 @@ open Polynomial IsCyclotomicExtension.Rat
 open scoped nonZeroDivisors
 
 include hcong hp in
-lemma zeta_sub_one_pow_dvd_poly :
+lemma zeta_sub_one_pow_dvd_poly [IsCyclotomicExtension {p} ℚ K] :
     C ((hζ.toInteger - 1 : 𝓞 K) ^ p) ∣
       (C (hζ.toInteger - 1 : 𝓞 K) * X - 1) ^ p + C (u : 𝓞 K) := by
   rw [← dvd_sub_left (_root_.map_dvd C hcong), add_sub_assoc, C.map_sub (u : 𝓞 K), ← sub_add,
