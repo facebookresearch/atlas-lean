@@ -1505,7 +1505,7 @@ private theorem PairWeight_mono {N : ℕ} {a b : ℕ × ℕ}
   · exact le_rfl
 
 private theorem WeightedConfig_transport {s t : ℕ × ℕ → Prop} {N : ℕ}
-    (hs : ∀ a, s a → a.2 < a.1) (ht : ∀ a, t a → a.2 < a.1)
+    (hs : ∀ a, s a → a.2 < a.1)
     (e : (ℕ × ℕ) ≃ (ℕ × ℕ))
     (he : ∀ a, s a ↔ t (e a))
     (hdir : ∀ a, s a → PairD (e a) ≤ PairD a ∧ PairE a ≤ PairE (e a)) (a : ℕ × ℕ) :
@@ -1522,7 +1522,7 @@ private theorem potential_transport {s t : ℕ × ℕ → Prop} {N : ℕ}
     (he : DirectedEquiv s t) (hsum : Summable (WeightedConfig s N)) :
     Summable (WeightedConfig t N) ∧ ConfigPotential t N ≤ ConfigPotential s N := by
   obtain ⟨e, he, hd⟩ := he
-  have hmono := WeightedConfig_transport hs ht e he hd (N := N)
+  have hmono := WeightedConfig_transport hs e he hd (N := N)
   have hsum' : Summable (fun a => WeightedConfig t N (e a)) :=
     Summable.of_nonneg_of_le (fun a => WeightedConfig_nonneg t N ht (e a)) hmono hsum
   have hsumt : Summable (WeightedConfig t N) := (e.summable_iff).mp hsum'
@@ -1867,7 +1867,7 @@ private theorem potential_drop {s t : ℕ × ℕ → Prop} (N d : ℕ)
       ConfigPotential s N - ConfigPotential t N := by
   classical
   obtain ⟨e, he, hd⟩ := htrans
-  have hm := WeightedConfig_transport hs ht e he hd (N := N)
+  have hm := WeightedConfig_transport hs e he hd (N := N)
   have hsum' : Summable (fun a => WeightedConfig t N (e a)) :=
     Summable.of_nonneg_of_le (fun a => WeightedConfig_nonneg t N ht (e a)) hm hsum
   let G := ((CrossBox N).filter s).filter
