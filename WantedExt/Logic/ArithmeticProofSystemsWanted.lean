@@ -25,8 +25,8 @@ $\mathbb P_f(\mathbb F)$ polynomially simulate each other on equations between f
 $\mathbb P_c(\mathbb F)$ proof with $k$ lines of an equation between circuits of size at most $s$
 yields a $\mathbb P_c(\mathbb F)$ proof of size $\mathrm{poly}(s, k)$.
 
-The polynomial bounds have natural-number coefficients, and a size bound "of size $p(s)$" is read
-as "of size at most $p(s)$".
+The polynomials in the bounds have natural-number coefficients, and each bound limits a size
+from above.
 
 ## References
 
@@ -72,8 +72,8 @@ natural-number coefficients such that, for all formulas $F, G$ over $\mathbb F$ 
 in $V$, every $\mathbb P_c(\mathbb F)$ proof of $F = G$ of size $s$ yields an extended
 $\mathbb P_f(\mathbb F)$ proof of $F = G$ of size at most $p(s)$, and every extended
 $\mathbb P_f(\mathbb F)$ proof of $F = G$ of size $s$ yields a $\mathbb P_c(\mathbb F)$ proof of
-$F = G$ of size at most $p(s)$. The source states this without proof, as analogous to the
-propositional case.
+$F = G$ of size at most $p(s)$. The source gives no proof, pointing to the matching result
+for propositional proof systems.
 
 Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
 *SIAM Journal on Computing*, 2015 (conference version STOC 2012),
@@ -94,7 +94,7 @@ size at most $s$, every $\mathbb P_c(\mathbb F)$ proof of $F = G$ with $k$ lines
 $\mathbb P_c(\mathbb F)$ proof of $F = G$ of size at most $q(s, k)$. The hypotheses that $F$ and
 $G$ are circuits, which the source states, also follow from the existence of a
 $\mathbb P_c(\mathbb F)$ proof of $F = G$, since every line of one is a circuit. The source
-states this result without proof, as analogous to the propositional case.
+gives no proof, pointing to the matching result for propositional proof systems.
 
 Source: Pavel Hrubeš and Iddo Tzameret, "Short Proofs for the Determinant Identities",
 *SIAM Journal on Computing*, 2015 (conference version STOC 2012),
