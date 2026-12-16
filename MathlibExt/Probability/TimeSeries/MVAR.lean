@@ -46,9 +46,10 @@ vectors are indexed by `Fin p × Fin d`: block `j` holds the lag `j`.
 * A. Shojaie and E. B. Fox, *Granger causality: a review and recent advances*,
   arXiv:2105.02675v1, 2021, Sections 2 and 3.1.
 * E. Herbst, *ECON 616: Lecture Four: VARs*, lecture notes, Georgetown University, 2025.
-* H. Lütkepohl, *New Introduction to Multiple Time Series Analysis*, Springer, 2005, Section 2.1.
+* H. Lütkepohl, *New Introduction to Multiple Time Series Analysis*, Springer, 2005, Section 2.1
+  (not read; unverified).
 * P. J. Brockwell and R. A. Davis, *Time Series: Theory and Methods*, 2nd ed., Springer, 1991,
-  Section 11.3.
+  Section 11.3 (not read; unverified).
 -/
 
 @[expose] public section
@@ -83,10 +84,10 @@ there for white-noise innovations with a covariance matrix $\Sigma$, with an ord
 finite or infinite and with no positivity condition on $\Sigma$.
 
 Source: H. Lütkepohl, *New Introduction to Multiple Time Series Analysis*, Springer, 2005,
-Section 2.1 (not read).
+Section 2.1 (not read; unverified).
 
 Source: P. J. Brockwell and R. A. Davis, *Time Series: Theory and Methods*, 2nd ed., Springer,
-1991, Section 11.3 (not read). -/
+1991, Section 11.3 (not read; unverified). -/
 structure IsMVAR (μ : Measure Ω) (A : Fin p → Matrix (Fin d) (Fin d) ℝ)
     (S : Matrix (Fin d) (Fin d) ℝ) (ε X : ℤ → Ω → Fin d → ℝ) : Prop where
   isProbabilityMeasure : IsProbabilityMeasure μ
