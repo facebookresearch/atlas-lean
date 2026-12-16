@@ -7,8 +7,8 @@ name: Work data
 # maintainer tools call after a verdict, a review claim or a frozen batch). Nothing runs on pull request, issue or
 # comment events, and no job runs pull request code: every job runs on main and checks out main's scripts, whatever
 # triggered it (`ref: main`), and takes the commit CI built only as data. The jobs that read GitHub can only read;
-# `publish` can only upload the files it checked, and `labels`, off unless the repository variable WORK_DATA_LABELS
-# is true, can only write the stage labels.
+# `publish` can only upload the files it checked, and `labels`, which runs on the first attempt of a scheduled run
+# alone and only while the repository variable WORK_DATA_LABELS is true, can only write the stage labels.
 on:
   schedule:
     - cron: "4,19,34,49 * * * *" # The in-progress list, every 15 minutes, off the busy quarter hours.
@@ -102,7 +102,7 @@ jobs:
       group: work-data-in-progress
       cancel-in-progress: false
     runs-on: 16-core-ubuntu
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: read
       pull-requests: read
@@ -129,6 +129,45 @@ jobs:
           name: job-list
           path: build
 
+      # LEGACY: once, the claims today's picker gives the pull requests opened before the cutover
+      # (work_in_progress.LEGACY_CUTOVER), from that picker as main had it at 7a967233, the last commit before it
+      # was replaced: on the first run, or a manual `full` run, while the release has no legacy-claims.json. That
+      # picker reads pull request text with this job's read-only token (about 250 GraphQL points, once); only its
+      # pull request numbers and job-list ids are kept, and they are checked before use and upload. A failure leaves
+      # the list without legacy claims, never stops it. Delete this step with the legacy claims.
+      - name: Make the legacy claims once
+        continue-on-error: true
+        timeout-minutes: 40
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FULL: ${{ inputs.run == 'full' }}
+          RELEASE: https://github.com/${{ github.repository }}/releases/download/work-data
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          if curl -sfIL -o /dev/null "$RELEASE/legacy-claims.json"; then exit 0; fi
+          if [[ "$FULL" != true ]] && curl -sfIL -o /dev/null "$RELEASE/in-progress.json.gz"; then exit 0; fi
+          tasks=build/tasks.json.gz
+          if [[ ! -f "$tasks" ]]; then
+            tasks="$RUNNER_TEMP/tasks.json.gz"
+            curl -sfL -o "$tasks" "$RELEASE/tasks.json.gz"
+          fi
+          old="$RUNNER_TEMP/legacy"
+          mkdir -p "$old/scripts/graph"
+          git fetch -q --depth=1 origin 7a967233c56adaa0269bab4bc9402be164b78ec0
+          git show FETCH_HEAD:scripts/graph/next_task.py > "$old/scripts/graph/next_task.py"
+          # The job list in the old picker's two formats.
+          gunzip -c "$tasks" | jq '{schema: "autoform-work/v2", commit, commit_date, items: [.tasks[]
+            | {node_id: .node, article_id: .id, ready: true, phase,
+               state: (if .phase == "statement" then "can_state" else "can_prove" end),
+               lean_targets: [.lean[] | {declaration: .}]}]}' > "$old/tasks.json"
+          gunzip -c "$tasks" | jq '{schema: "atlas-graph-tasks/v1", commit, commit_date,
+            nodes: [.nodes[] | {node_id: .id}]}' > "$old/graph-tasks.json"
+          python3 -I "$old/scripts/graph/next_task.py" --type author --json -n 1 \
+            --tasks "$old/tasks.json" --graph-tasks "$old/graph-tasks.json" \
+            | jq '{taken_by, graph: {taken_by: .graph.taken_by}}' > "$old/claims.json"
+          mv "$old/claims.json" build/legacy-claims.json
+
       # Reads pull request metadata with this job's read-only token, keeps only the claim lines' known ids and
       # whether a comment's first line is `Review claim`, and writes the list and its label changes, or nothing
       # when nothing changed since the last run.
@@ -142,6 +181,7 @@ jobs:
           mkdir -p build
           args=(--output build/in-progress.json.gz --labels-out build/labels.json --plan)
           if [[ -f build/tasks.json.gz ]]; then args+=(--tasks build/tasks.json.gz); fi
+          if [[ -f build/legacy-claims.json ]]; then args+=(--legacy build/legacy-claims.json); fi
           if [[ "$FULL" == true ]]; then args+=(--full); fi
           python3 -I scripts/graph/work_in_progress.py "${args[@]}"
           if [[ -f build/in-progress.json.gz ]]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
@@ -154,6 +194,7 @@ jobs:
           path: |
             build/in-progress.json.gz
             build/labels.json
+            build/legacy-claims.json
           if-no-files-found: error
           retention-days: 3
 
@@ -205,25 +246,30 @@ jobs:
             python3 -I scripts/graph/work_tasks.py --check build/tasks.json.gz
             tasks=build/tasks.json.gz
           fi
-          python3 -I scripts/graph/work_in_progress.py --check build/in-progress.json.gz --tasks "$tasks"
+          legacy=()
+          if [[ -f build/legacy-claims.json ]]; then legacy=(--legacy build/legacy-claims.json); fi
+          python3 -I scripts/graph/work_in_progress.py --check build/in-progress.json.gz --tasks "$tasks" "${legacy[@]}"
           if ! gh release view work-data > /dev/null 2>&1; then
             gh release create work-data --prerelease --target main --title "Work data" \
               --notes "Job list and in-progress list for task picking (docs/contributing/picking-work.md)."
           fi
           if [[ -f build/tasks.json.gz ]]; then gh release upload work-data build/tasks.json.gz --clobber; fi
           gh release upload work-data build/in-progress.json.gz --clobber
+          if [[ -f build/legacy-claims.json ]]; then gh release upload work-data build/legacy-claims.json --clobber; fi
 
   labels:
     name: sync the stage labels
     needs: [in-progress, publish]
+    # At most LABEL_WRITES (work_in_progress.py) writes per scheduled run, four scheduled runs an hour (a re-run keeps
+    # its event, hence the first attempt alone), one writer at a time: about 360 writes an hour.
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' && needs.publish.result == 'success'
-      && vars.WORK_DATA_LABELS == 'true'
+      && vars.WORK_DATA_LABELS == 'true' && github.event_name == 'schedule' && github.run_attempt == 1
     concurrency:
       group: work-data-labels
       cancel-in-progress: false
     runs-on: 16-core-ubuntu
-    timeout-minutes: 30
+    timeout-minutes: 10
     # The REST label calls on a pull request's issue need only pull-requests: write.
     permissions:
       pull-requests: write
@@ -242,8 +288,10 @@ jobs:
           name: in-progress
           path: build
 
-      # The seven stage labels only, one a second; the first refusal stops it, and the job's timeout bounds it.
-      # Labels written with this token trigger no workflow.
+      # The seven stage labels only: each pull request's labels read first and only what is still to change sent, at
+      # most LABEL_WRITES writes, one a second. A refusal fails the step with a warning; a REST budget below half (it is
+      # the repository's, shared with every workflow) stops it with a notice; the job's timeout bounds it. Labels
+      # written with this token trigger no workflow.
       - name: Sync the stage labels
         env:
           GITHUB_TOKEN: ${{ github.token }}
