@@ -1,6 +1,6 @@
 # Boundary zero tests for positive ball modes
 
-Fix $a>0$ and an angular degree $\ell\ge0$. For regular separated modes in the ball of radius $a$, the admissible **positive** spatial separation constants $\lambda$ satisfy the following tests:
+Fix $a>0$ and an angular degree $\ell\ge0$. Call $\lambda>0$ admissible for either specified wall condition if a classical separated mode has $-\Delta v=\lambda v$ and $v(x)=P(|x|)Y(x/|x|)$ away from the center for a nonzero spherical harmonic $Y$ of degree $\ell$. The two wall conditions give the following tests:
 
 - **Dirichlet:** $j_\ell(a\sqrt\lambda)=0$, so the positive values are $(z/a)^2$ for the positive roots $z$ of $j_\ell$.
 - **Neumann:** $j_\ell'(a\sqrt\lambda)=0$, so the positive values are $(w/a)^2$ for the positive roots $w$ of $j_\ell'$.

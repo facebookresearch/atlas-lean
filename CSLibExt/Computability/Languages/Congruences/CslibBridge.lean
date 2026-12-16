@@ -33,7 +33,12 @@ namespace Cslib.Language
 
 variable {α : Type}
 
-/-- The two-sided context congruence is CSLib's Myhill congruence on the free monoid. -/
+/-- **The syntactic congruence is the Myhill congruence.**
+For a language $L$ over an alphabet $\Sigma$, the syntactic congruence of $L$, which relates words
+$x$
+and $y$ when $uxv \in L \iff uyv \in L$ for all words $u$ and $v$, coincides with the Myhill
+congruence
+of $L$ on the free monoid $\Sigma^*$. -/
 theorem syntacticCon_eq_cslib (L : _root_.Language α) :
     syntacticCon L = (_root_.Language.MyhillCongruence L).toCon := by
   ext x y
@@ -41,20 +46,30 @@ theorem syntacticCon_eq_cslib (L : _root_.Language α) :
   · simpa using h (FreeMonoid.ofList w) (FreeMonoid.ofList z)
   · simpa using h u.toList v.toList
 
-/-- Identify the extension's quotient with CSLib v4.36.0's syntactic monoid.
-The equivalence preserves every word class and multiplication. -/
+/-- **The syntactic monoid as the quotient by the Myhill congruence.**
+The syntactic monoid of a language $L$ is isomorphic, as a monoid, to the quotient of the free
+monoid by
+the Myhill congruence of $L$, by an isomorphism that sends the class of every word to the class of
+the
+same word. -/
 def SyntacticMonoid.toCslib (L : _root_.Language α) :
     SyntacticMonoid L ≃* _root_.Language.SyntacticMonoid L :=
   Con.congr (MulEquiv.refl _) (syntacticCon_eq_cslib L)
 
-/-- The bridge sends each canonical word class to the same upstream word class. -/
+/-- **The isomorphism with the Myhill quotient preserves word classes.**
+The isomorphism from the syntactic monoid of $L$ to the quotient by the Myhill congruence of $L$
+sends
+the class of each word $w$ to the class of $w$. -/
 @[simp]
 theorem SyntacticMonoid.toCslib_mk (L : _root_.Language α) (w : FreeMonoid α) :
     SyntacticMonoid.toCslib L (w : SyntacticMonoid L) =
       (w : _root_.Language.SyntacticMonoid L) :=
   rfl
 
-/-- The inverse bridge sends each upstream word class back to the same local word class. -/
+/-- **The inverse isomorphism preserves word classes.**
+The inverse of the isomorphism from the syntactic monoid of $L$ to the quotient by the Myhill
+congruence
+of $L$ sends the class of each word $w$ back to the class of $w$ in the syntactic monoid. -/
 @[simp]
 theorem SyntacticMonoid.toCslib_symm_mk (L : _root_.Language α) (w : FreeMonoid α) :
     (SyntacticMonoid.toCslib L).symm (w : _root_.Language.SyntacticMonoid L) =

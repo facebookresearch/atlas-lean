@@ -14,7 +14,7 @@ $$p(G \mid T, N_e g) \;=\; \prod_{i=1}^{n} \prod_{j=2}^{n_i} \frac{\dfrac{1}{N_e
 
 ## Remarks
 
-The source's claims beyond the statement above. Didelot, Gardy and Colijn (2014), Materials and Methods, "Bayesian Decomposition": "The posterior distribution of interest is therefore […] (1) The last three terms represent the prior distribution of the parameters β, γ, and N_e g, which we take to be exponential(1)". Results, "Within-Host Diversity Affects Placement of Transmission Events on a Phylogenetic Tree": "If the effective population size within hosts is […], then within-host diversity is zero, and transmission events coincide exactly with coalescent events of the phylogeny".
+The source's claims beyond the statement above. Didelot, Gardy and Colijn (2014), Materials and Methods, "Bayesian Decomposition": in the posterior of interest, their Eq. (1), the last three factors are the priors of the parameters β, γ and N_e g, each taken to be exponential(1). Results, "Within-Host Diversity Affects Placement of Transmission Events on a Phylogenetic Tree": when the within-host effective population size takes the value given there (not reproduced here), within-host diversity vanishes and every transmission event falls exactly on a coalescent event of the phylogeny.
 
 ## Sources
 
