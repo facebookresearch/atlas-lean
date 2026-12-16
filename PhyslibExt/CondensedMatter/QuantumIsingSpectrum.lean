@@ -56,25 +56,130 @@ open scoped BigOperators
 
 /-! ## A. Finite parity blocks and their energy scale -/
 
-/-- The matrix `[[-2h, -2J], [-2J, 2h]]` on the ordered computational states `00`, `11`,
-for real coupling `J` and transverse field `h`. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+The even-parity matrix is $A$ on $|00\rangle,|11\rangle$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 def evenBlock (J h : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![-2 * (h : ℂ), -2 * (J : ℂ); -2 * (J : ℂ), 2 * (h : ℂ)]
 
-/-- The matrix `[[0, -2J], [-2J, 0]]` on the ordered computational states `10`, `01`,
-for real coupling `J`. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+The odd-parity matrix is $B$ on $|10\rangle,|01\rangle$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 def oddBlock (J : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![0, -2 * (J : ℂ); -2 * (J : ℂ), 0]
 
-/-- The real number `√(J² + h²)` for real coupling `J` and transverse field `h`. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+Define the real radius $R=\sqrt{J^2+h^2}$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 noncomputable def energyRadius (J h : ℝ) : ℝ := Real.sqrt (J ^ 2 + h ^ 2)
 
-/-- The computational states ordered by parity: `00`, `11`, `10`, `01`. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+The two even labels map respectively to $|00\rangle,|11\rangle$, and the two odd labels to
+$|10\rangle,|01\rangle$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 def parityState : (Fin 2 ⊕ Fin 2) → Basis 2
   | .inl i => fun _ => if i = 0 then 0 else 1
   | .inr i => fun j => if j = i then 1 else 0
 
-/-- The basis permutation ordering the two-qubit computational states as `00`, `11`, `10`, `01`. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+The bijection $U$ orders the four computational states as
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 def parityBasis : (Fin 2 ⊕ Fin 2) ≃ Basis 2 where
   toFun := parityState
   invFun := fun v => if v 0 = v 1 then .inl (if v 0 = 0 then 0 else 1)
@@ -82,20 +187,56 @@ def parityBasis : (Fin 2 ⊕ Fin 2) ≃ Basis 2 where
   left_inv := by decide
   right_inv := by decide
 
-/-- The even states in the parity basis are the empty and doubly occupied states. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For $i\in\{0,1\}$, the even label $i$ has both occupation bits equal to $i$ under $U$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 lemma parity_basis_even (i : Fin 2) :
     parityBasis (.inl i) = (fun _ => if i = 0 then 0 else 1 : Basis 2) := by
   rfl
 
 private lemma val_one : (1 : ZMod 2).val = 1 := by decide
 
-/-- For all real `J` and `h`, reordering the periodic two-site Ising Hamiltonian
-`H = -2J X₀X₁ - h(Z₀ + Z₁)` as `00`, `11`, `10`, `01` gives
-`[[-2h, -2J], [-2J, 2h]] ⊕ [[0, -2J], [-2J, 0]]`. The two directed ring bonds are both counted.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§2, (23), p. 9)][mbeng2024quantumIsing]
-specifies the Hamiltonian. Its two-site block calculation is derived here. -/
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For all real $J,h$, reindexing $H$ by $U$ gives $A\oplus B$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§2, (23), p.
+9)][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 theorem spin_hamiltonian_blocks (J h : ℝ) :
     Matrix.reindex parityBasis.symm parityBasis.symm (spinHamiltonian 1 J h) =
       Matrix.fromBlocks (evenBlock J h) 0 0 (oddBlock J) := by
@@ -114,8 +255,28 @@ theorem spin_hamiltonian_blocks (J h : ℝ) :
   all_goals try (exfalso; clear J h; revert hh; decide)
   all_goals ring
 
-/-- The characteristic polynomial of `[[-2h, -2J], [-2J, 2h]]` is
-`X² - 4(J² + h²)`, for real `J` and `h`. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For all real $J,h$, $\det(zI-A)=z^2-4(J^2+h^2)$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 lemma evenBlock_charpoly (J h : ℝ) :
     (evenBlock J h).charpoly = Polynomial.X ^ 2 -
       Polynomial.C (4 * ((J : ℂ) ^ 2 + (h : ℂ) ^ 2)) := by
@@ -123,7 +284,28 @@ lemma evenBlock_charpoly (J h : ℝ) :
     map_mul, map_add, map_pow, map_ofNat]
   ring
 
-/-- The characteristic polynomial of `[[0, -2J], [-2J, 0]]` is `X² - 4J²`, for real `J`. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For all real $J$, $\det(zI-B)=z^2-4J^2$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 lemma oddBlock_charpoly (J : ℝ) :
     (oddBlock J).charpoly = Polynomial.X ^ 2 - Polynomial.C (4 * (J : ℂ) ^ 2) := by
   norm_num [Matrix.charpoly, Matrix.det_fin_two, Matrix.charmatrix_apply, oddBlock,
@@ -132,13 +314,28 @@ lemma oddBlock_charpoly (J : ℝ) :
 
 /-! ## B. Characteristic polynomial, energy roots and ground energy -/
 
-/-- For all real `J` and `h`, the characteristic polynomial over `ℂ` of the periodic two-site
-Ising Hamiltonian `H = -2J X₀X₁ - h(Z₀ + Z₁)` is
-`(X² - 4(J² + h²))(X² - 4J²)`. Both directed ring bonds are counted.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§2, (23), p. 9)][mbeng2024quantumIsing]
-specifies the Hamiltonian. This characteristic polynomial is derived here. -/
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For all real $J,h$, $\det(zI-H)=(z^2-4(J^2+h^2))(z^2-4J^2)$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§2, (23), p.
+9)][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 theorem spin_charpoly (J h : ℝ) :
     (spinHamiltonian 1 J h).charpoly =
       (Polynomial.X ^ 2 - Polynomial.C (4 * ((J : ℂ) ^ 2 + (h : ℂ) ^ 2))) *
@@ -146,22 +343,82 @@ theorem spin_charpoly (J h : ℝ) :
   rw [← Matrix.charpoly_reindex parityBasis.symm, spin_hamiltonian_blocks,
     Matrix.charpoly_fromBlocks_zero₁₂, evenBlock_charpoly, oddBlock_charpoly]
 
-/-- For all real `J` and `h`, `0 ≤ √(J² + h²)`. -/
-lemma energyRadius_nonneg (J h : ℝ) : 0 ≤ energyRadius J h := by
+/- For all real `J` and `h`, `0 ≤ √(J² + h²)`. -/
+private lemma energyRadius_nonneg (J h : ℝ) : 0 ≤ energyRadius J h := by
   exact Real.sqrt_nonneg _
 
-/-- For all real `J` and `h`, `(√(J² + h²))² = J² + h²`. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For all real $J,h$, $R^2=J^2+h^2$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 lemma energyRadius_sq (J h : ℝ) : energyRadius J h ^ 2 = J ^ 2 + h ^ 2 := by
   exact Real.sq_sqrt (add_nonneg (sq_nonneg J) (sq_nonneg h))
 
-/-- The multiset `{-2√(J² + h²), 2√(J² + h²), -2J, 2J}` in `ℂ`, for real `J` and `h`.
-Equal entries are retained with their multiplicities. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+Define the multiset $\{-2R,2R,-2J,2J\}$ in $\mathbb C$, retaining repeated entries.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 noncomputable def energies (J h : ℝ) : Multiset ℂ :=
   {-2 * (energyRadius J h : ℂ), 2 * (energyRadius J h : ℂ), -2 * (J : ℂ), 2 * (J : ℂ)}
 
-/-- For real `J` and `h`, the characteristic polynomial of the periodic two-site Hamiltonian
-`H = -2J X₀X₁ - h(Z₀ + Z₁)` is the product of `X - E` for
-`E = -2√(J² + h²), 2√(J² + h²), -2J, 2J`, counting repeated factors. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For all real $J,h$, $\det(zI-H)=(z+2R)(z-2R)(z+2J)(z-2J)$, including repeated factors.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 lemma spin_charpoly_factor (J h : ℝ) :
     (spinHamiltonian 1 J h).charpoly =
       (Polynomial.X - Polynomial.C (-2 * (energyRadius J h : ℂ))) *
@@ -178,14 +435,28 @@ lemma spin_charpoly_factor (J h : ℝ) :
   rw [← hR]
   ring
 
-/-- For all real `J` and `h`, the characteristic polynomial of the periodic two-site Ising
-Hamiltonian `H = -2J X₀X₁ - h(Z₀ + Z₁)` has the multiset of roots
-`{-2√(J² + h²), 2√(J² + h²), -2J, 2J}` in `ℂ`. Both directed ring bonds and repeated roots
-are retained.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§2, (23), p. 9)][mbeng2024quantumIsing]
-specifies the Hamiltonian. Its two-site roots are derived here. -/
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For all real $J,h$, the roots of $\det(zI-H)$ are the multiset $\{-2R,2R,-2J,2J\}$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§2, (23), p.
+9)][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 theorem energy_roots (J h : ℝ) :
     (spinHamiltonian 1 J h).charpoly.roots = energies J h := by
   have hp : (spinHamiltonian 1 J h).charpoly =
@@ -195,13 +466,29 @@ theorem energy_roots (J h : ℝ) :
     ring
   rw [hp, Polynomial.roots_multiset_prod_X_sub_C]
 
-/-- For all real `J` and `h`, a complex number `E` is in the spectrum of the periodic two-site
-Ising Hamiltonian `H = -2J X₀X₁ - h(Z₀ + Z₁)` if and only if
-`E = -2√(J² + h²)`, `2√(J² + h²)`, `-2J` or `2J`. Both directed ring bonds are counted.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§2, (23), p. 9)][mbeng2024quantumIsing]
-specifies the Hamiltonian. This two-site spectrum is derived here. -/
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For all real $J,h$ and $z\in\mathbb C$, $z$ belongs to the spectrum of $H$ exactly when
+$z\in\{-2R,2R,-2J,2J\}$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§2, (23), p.
+9)][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 theorem spin_spectrum_iff (J h : ℝ) (E : ℂ) :
     E ∈ spectrum ℂ (spinHamiltonian 1 J h) ↔
       E = -2 * (energyRadius J h : ℂ) ∨ E = 2 * (energyRadius J h : ℂ) ∨
@@ -211,26 +498,58 @@ theorem spin_spectrum_iff (J h : ℝ) (E : ℂ) :
     energy_roots]
   simp [energies]
 
-/-- For all real `J` and `h`, a complex number `E` is an eigenvalue, with a nonzero eigenvector,
-of the periodic two-site Ising Hamiltonian `H = -2J X₀X₁ - h(Z₀ + Z₁)` if and only if
-`E = -2√(J² + h²)`, `2√(J² + h²)`, `-2J` or `2J`. Both directed ring bonds are counted.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§2, (23), p. 9)][mbeng2024quantumIsing]
-specifies the Hamiltonian. This eigenvalue classification is derived here. -/
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For all real $J,h$ and $z\in\mathbb C$, a nonzero vector $v$ with $Hv=zv$ exists exactly when
+$z\in\{-2R,2R,-2J,2J\}$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§2, (23), p.
+9)][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 theorem spin_hasEigenvalue_iff (J h : ℝ) (E : ℂ) :
     Module.End.HasEigenvalue (spinHamiltonian 1 J h).toLin' E ↔
       E = -2 * (energyRadius J h : ℂ) ∨ E = 2 * (energyRadius J h : ℂ) ∨
       E = -2 * (J : ℂ) ∨ E = 2 * (J : ℂ) := by
   rw [Module.End.hasEigenvalue_iff_mem_spectrum, Matrix.spectrum_toLin', spin_spectrum_iff]
 
-/-- For all real `J`, `h` and `E`, the complex embedding of `E` is in the spectrum of the
-periodic two-site Ising Hamiltonian `H = -2J X₀X₁ - h(Z₀ + Z₁)` if and only if
-`E = -2√(J² + h²)`, `2√(J² + h²)`, `-2J` or `2J`. Both directed ring bonds are counted.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§2, (23), p. 9)][mbeng2024quantumIsing]
-specifies the Hamiltonian. This real-spectrum classification is derived here. -/
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For real $J,h,E$, the complex scalar $E$ belongs to the spectrum of $H$ exactly when
+$E\in\{-2R,2R,-2J,2J\}$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§2, (23), p.
+9)][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 theorem real_spectrum_iff (J h E : ℝ) :
     (E : ℂ) ∈ spectrum ℂ (spinHamiltonian 1 J h) ↔
       E = -2 * energyRadius J h ∨ E = 2 * energyRadius J h ∨
@@ -238,21 +557,57 @@ theorem real_spectrum_iff (J h E : ℝ) :
   rw [spin_spectrum_iff]
   norm_cast
 
-/-- For all real `J` and `h`, `|J| ≤ √(J² + h²)`. -/
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
+
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For all real $J,h$, $|J|\le R$.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
+Ising chain for beginners*,
+ arXiv:2009.09208v2 (2024), §2, (23), p. 9][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 lemma energyRadius_ge_abs (J h : ℝ) : |J| ≤ energyRadius J h := by
   have hr := energyRadius_sq J h
   have hn := energyRadius_nonneg J h
   have ha := abs_nonneg J
   nlinarith [sq_abs J, sq_nonneg h]
 
-/-- For all real `J` and `h`, the least real number in the spectrum of the periodic two-site
-transverse-field Ising Hamiltonian `H = -2J X₀X₁ - h(Z₀ + Z₁)` is `-2√(J² + h²)`.
-Both directed bonds of the two-site ring are counted. The statement includes zero couplings
-and degenerate levels.
+/-- On $\mathcal H_N=(\mathbb C^2)^{\otimes N}$, use the computational basis
+$|x\rangle$ for $x\in\{0,1\}^N$, and let $I$ be the identity.
+The Pauli operators satisfy $X_j|x\rangle=|x+e_j\rangle$ and
+$Z_j|x\rangle=(-1)^{x_j}|x\rangle$, where addition of bits is modulo two.
+Let $Y_j=iX_jZ_j$, $a_j=(\prod_{r<j}Z_r)X_j$,
+$b_j=(\prod_{r<j}Z_r)Y_j$, $c_j=(a_j+ib_j)/2$ and $P=\prod_jZ_j$.
+Sites have labels $0\le j<N$, and all operators are $2^N\times2^N$ complex matrices. The symbol
+$\delta_{jk}$ is $1$ if $j=k$ and $0$ otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§2, (23), p. 9)][mbeng2024quantumIsing]
-specifies the Hamiltonian. Its two-site spectrum and least energy are derived here. -/
+For $N=2$ and real $J,h$, let $H=-2JX_0X_1-h(Z_0+Z_1)$ on two qubits,
+with both directed ring bonds retained. In the order
+$|00\rangle,|11\rangle,|10\rangle,|01\rangle$,
+set $A=\begin{pmatrix}-2h&-2J\\-2J&2h\end{pmatrix}$,
+$B=\begin{pmatrix}0&-2J\\-2J&0\end{pmatrix}$ and $R=\sqrt{J^2+h^2}$.
+Let $U$ denote this reordering of the computational basis.
+
+For all real $J,h$, $-2R$ is the least real scalar in the spectrum of $H$; zero coupling and
+repeated levels are included.
+
+Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) (§2, (23), p.
+9)][mbeng2024quantumIsing].
+The two-site matrix calculation and its degenerate cases are derived here. -/
 theorem ground_energy (J h : ℝ) :
     IsLeast {E : ℝ | (E : ℂ) ∈ spectrum ℂ (spinHamiltonian 1 J h)}
       (-2 * energyRadius J h) := by
