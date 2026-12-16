@@ -7,13 +7,13 @@ Let $K$ be a set and $\mathcal F$ an [algebra](algebra-of-functions.md) of bound
 - [Real and complex function algebras](algebra-of-functions.md)
 - [Uniform approximation by a set of functions](uniform-approximation-by-a-set-of-functions.md)
 
+## Proof depends on
+
+None.
+
 ## Related results
 
 - [Uniform closure of a function algebra](uniform-closure.md): the compact metric, continuous-function case.
-
-## Expansion
-
-Prove that functions from $\mathcal F$ uniformly approximate $c_1f_1+\cdots+c_nf_n$ on $K$ (Lebl, Exercise 9.2.1(b)).
 
 ## Sources
 

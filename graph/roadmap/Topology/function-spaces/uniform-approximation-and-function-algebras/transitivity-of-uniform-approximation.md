@@ -6,9 +6,9 @@ Let $K$ be a set, $f$ a function on $K$, and $\mathcal F$ and $\mathcal G$ sets 
 
 - [Uniform approximation by a set of functions](uniform-approximation-by-a-set-of-functions.md)
 
-## Expansion
+## Proof depends on
 
-Prove that functions from $\mathcal F$ uniformly approximate $f$ on $K$ (Lebl, Exercise 9.2.1(c)).
+None.
 
 ## Sources
 
