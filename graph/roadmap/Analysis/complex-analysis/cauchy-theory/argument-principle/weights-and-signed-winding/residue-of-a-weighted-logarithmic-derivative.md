@@ -8,9 +8,10 @@ The singular part is $m h(a)/(z-a)$; it may vanish when $h(a)=0$.
 
 ## Depends on
 
+- [Holomorphic function](../../cauchy-riemann-equations/holomorphic-function.md)
 - [Residue of a function at a point](../../residue-theorem/residue.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Meromorphic functions in the unit disc](../../../geometric-function-theory/collingwood-s-problem-on-asymptotic-values/is-meromorphic-in-disc.md): meromorphicity is local; a disc about $a$ suffices here.
+- [Meromorphic function on a region](../../isolated-singularities/meromorphic-function-on-a-region.md)
 
 ## Proof depends on
 
