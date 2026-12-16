@@ -2,7 +2,7 @@
 
 With the logit transform $\Psi(q) = \log(q/(1-q))$ and Bradley–Terry preferences, Ψ-preference optimization and KL-regularized maximization of the Bradley–Terry reward have the same maximizers, and their closed-form optimum minimizes the population DPO loss.
 
-Let $X$ and $Y$ be finite, $\rho$ a distribution on $X$, $\mu$ a behavior policy, $\tau > 0$ and $\pi_{\mathrm{ref}}$ a reference policy. Suppose the preferences follow the [Bradley–Terry model](bradley-terry-and-plackett-luce-models.md) with a reward $r$, that is $p^*(y \succ y' \mid x) = \sigma(r(x,y) - r(x,y'))$ for all $x, y, y'$; these probabilities lie in $(0,1)$, where $\Psi(q) = \log(q/(1-q))$ is applied. Then for every $x$ and $y$
+Let $X$ and $Y$ be finite, $\rho$ a distribution on $X$, $\mu$ a behavior policy, $\tau > 0$ and $\pi_{\mathrm{ref}}$ a reference policy. Suppose the preferences [follow the Bradley–Terry model](../follows-bradley-terry.md) with a reward $r$, that is $p^*(y \succ y' \mid x) = \sigma(r(x,y) - r(x,y'))$ for all $x, y, y'$; these probabilities lie in $(0,1)$, where $\Psi(q) = \log(q/(1-q))$ is applied. Then for every $x$ and $y$
 
 $$\mathbb{E}_{y' \sim \mu(\cdot \mid x)}\Bigl[\Psi\bigl(p^*(y \succ y' \mid x)\bigr)\Bigr] = r(x,y) - \mathbb{E}_{y' \sim \mu(\cdot \mid x)}\, r(x,y'),$$
 
@@ -10,12 +10,15 @@ a reward equivalent to $r$, so the [ΨPO objective](psi-preference-optimization.
 
 ## Depends on
 
-- [Bradley–Terry and Plackett–Luce preference models](bradley-terry-and-plackett-luce-models.md)
+- [Bradley–Terry preference model](../bradley-terry.md)
+- [Preferences that follow the Bradley–Terry model](../follows-bradley-terry.md)
 - [Equivalent reward functions](equivalent-reward-functions.md)
 - [Ψ-preference optimization](psi-preference-optimization.md)
 - [KL-regularized reward maximization](kl-regularized-reward-maximization.md)
 - [Optimal policy of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md)
 - [Direct preference optimization loss](direct-preference-optimization-loss.md)
+- [Bradley–Terry preferences as a logistic function of the reward difference](../bradley-terry-eq-sigmoid.md)
+- [Bradley–Terry preferences lie in the open interval (0, 1)](../mem-ioo.md)
 
 ## Proof depends on
 
@@ -23,6 +26,8 @@ a reward equivalent to $r$, so the [ΨPO objective](psi-preference-optimization.
 - [Equivalent rewards induce the same KL-regularized optimal policy](equivalent-rewards-give-equal-optimal-policies.md)
 - [DPO and KL-regularized reward maximization have the same optimal policies](dpo-and-rlhf-have-equal-optimal-policies.md)
 - [Gibbs' inequality](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy-le-cross-entropy.md)
+- [Bradley–Terry preferences as a logistic function of the reward difference](../bradley-terry-eq-sigmoid.md)
+- [Bradley–Terry preferences of the two orders sum to one](../add-swap.md)
 
 ## Expansion
 

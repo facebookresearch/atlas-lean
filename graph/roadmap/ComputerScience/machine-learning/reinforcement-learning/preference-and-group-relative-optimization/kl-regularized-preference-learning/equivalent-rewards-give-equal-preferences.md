@@ -2,20 +2,21 @@
 
 Under the Plackett–Luce model, and in particular under the Bradley–Terry model, two equivalent rewards induce the same distribution over rankings, so preference data cannot distinguish rewards within an equivalence class.
 
-Let $r, r' : X \times Y \to \mathbb{R}$ be [equivalent rewards](equivalent-reward-functions.md), $r'(x,y) = r(x,y) + f(x)$, and let $p_r$ and $p_{r'}$ be the [Plackett–Luce models](bradley-terry-and-plackett-luce-models.md) they define. Then for every prompt $x$, every $K \ge 2$, all responses $y_1, \dots, y_K$ and every ranking $\tau$,
+Let $r, r' : X \times Y \to \mathbb{R}$ be [equivalent rewards](equivalent-reward-functions.md), $r'(x,y) = r(x,y) + f(x)$, and let $p_r$ and $p_{r'}$ be the [Plackett–Luce models](../plackett-luce.md) they define. Then for every prompt $x$, every $K \ge 2$, all responses $y_1, \dots, y_K$ and every ranking $\tau$,
 
 $$p_{r'}(\tau \mid y_1, \dots, y_K, x) = p_r(\tau \mid y_1, \dots, y_K, x).$$
 
-In particular $p_{r'}(y_1 \succ y_2 \mid x) = p_r(y_1 \succ y_2 \mid x)$ for the Bradley–Terry model ($K = 2$).
+In particular $p_{r'}(y_1 \succ y_2 \mid x) = p_r(y_1 \succ y_2 \mid x)$ for the [Bradley–Terry model](../bradley-terry.md) ($K = 2$).
 
 ## Depends on
 
-- [Bradley–Terry and Plackett–Luce preference models](bradley-terry-and-plackett-luce-models.md)
+- [Bradley–Terry preference model](../bradley-terry.md)
+- [Plackett–Luce ranking model](../plackett-luce.md)
 - [Equivalent reward functions](equivalent-reward-functions.md)
 
 ## Proof depends on
 
-None.
+- [The Plackett–Luce model for two responses is the Bradley–Terry model](../plackett-luce-two.md)
 
 ## Expansion
 
