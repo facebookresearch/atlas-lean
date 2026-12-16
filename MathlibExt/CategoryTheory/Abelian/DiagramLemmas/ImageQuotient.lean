@@ -68,13 +68,6 @@ theorem factorThruImage_imageCompMap :
 noncomputable instance imageCompMap_mono : Mono (imageCompMap a b) :=
   mono_of_mono_fac (imageCompMap_ι a b)
 
-/-- A morphism killed by `b` is also killed by the epimorphism onto
-`image b`. -/
-@[deprecated "Use `CategoryTheory.Limits.comp_factorThruImage_eq_zero`." (since := "2026-12-15")]
-theorem comp_factorThruImage_eq_zero (hxb : x ≫ b = 0) :
-    x ≫ factorThruImage b = 0 :=
-  CategoryTheory.Limits.comp_factorThruImage_eq_zero hxb
-
 /-- Forward comparison from the quotient by `a` and an exact-kernel map to
 the quotient of the two nested images. -/
 noncomputable def imageQuotientForward (hxb : x ≫ b = 0) :

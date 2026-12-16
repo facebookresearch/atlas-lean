@@ -21,10 +21,8 @@ CLRS, third edition, Section 16.4: for an undirected graph `G`, the forests of `
 without cycles) are the independent sets of a matroid, the graphic matroid `M_G` (Theorem 16.5),
 and the greedy algorithm on `M_G` is Kruskal's algorithm.
 
-* `ncard_edgeSet_add_card_connectedComponent`: a forest on `V` with `e` edges has
-  `|V| - e` connected components. The proof deletes edges one at a time: in a forest every edge is
-  a bridge, and deleting a bridge adds exactly one component
-  (`card_connectedComponent_deleteEdges_of_not_reachable`).
+* `SimpleGraph.IsAcyclic.ncard_edgeSet_add_card_connectedComponent`: Mathlib's forest identity
+  (a forest on `V` with `e` edges has `|V| - e` connected components).
 * `exists_insert_isAcyclic`: the augmentation property. If two forests have `|I| < |J|`, some
   edge of `J` extends `I` to a forest: otherwise every edge of `J` joins vertices already
   connected by `I`, so `J` has at least as many components as `I`, hence at most as many edges.
@@ -138,19 +136,6 @@ theorem card_connectedComponent_deleteEdges_of_not_reachable [Finite V] (hab : H
     Nat.card_eq_fintype_card]
 
 end Bridge
-
-/-! ## Forests: edges plus components equal vertices -/
-
-/-- **Edges plus components of a forest.** Let $V$ be a finite vertex set. For every natural
-number $n$ and every forest (acyclic simple graph) $F$ on $V$ with exactly $n$ edges, the number
-of edges of $F$ plus the number of connected components of $F$ equals $|V|$. So a forest on $V$
-with $e$ edges has $|V| - e$ connected components. -/
-@[deprecated
-  "Use `SimpleGraph.IsAcyclic.ncard_edgeSet_add_card_connectedComponent`." (since := "2026-12-15")]
-theorem ncard_edgeSet_add_card_connectedComponent [Finite V] :
-    ∀ (n : ℕ) (F : SimpleGraph V), F.IsAcyclic → F.edgeSet.ncard = n →
-      F.edgeSet.ncard + Nat.card F.ConnectedComponent = Nat.card V :=
-  fun _ _ hF _ => hF.ncard_edgeSet_add_card_connectedComponent
 
 /-! ## Augmentation -/
 
