@@ -367,7 +367,7 @@ private theorem abs_sub_eq_add_sub_two_min (a b : ℝ) :
     ring
 
 private theorem tvDist_eq_one_minus_overlap {Outcome : Type*} [Fintype Outcome]
-    [Nonempty Outcome] (P R : PMF Outcome) :
+    (P R : PMF Outcome) :
     tvDist P R = 1 - ∑ w, min ((P w).toReal) ((R w).toReal) := by
   rw [tvDist_unfold]
   have hpt : ∀ w : Outcome,
@@ -455,7 +455,7 @@ open Classical in
 `MathlibExt.Probability.MulticommodityFlow.sum_sub_le_tvDist` (mass functions swapped);
 kept private to this module. -/
 private theorem event_diff_le_tvDist {Outcome : Type*} [Fintype Outcome]
-    [Nonempty Outcome] (P R : PMF Outcome) (s : Finset Outcome) :
+    (P R : PMF Outcome) (s : Finset Outcome) :
     (∑ w ∈ s, (P w).toReal) - (∑ w ∈ s, (R w).toReal) ≤ tvDist P R := by
   classical
   have hsub : s ⊆ Finset.univ := Finset.subset_univ s
