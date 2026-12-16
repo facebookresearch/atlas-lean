@@ -4,6 +4,7 @@ Let $H_0=-d^2/dx^2$ on complex $L^2(\mathbb R,dx)$ with domain $H^2(\mathbb R)$ 
 
 ## Depends on
 
+- [Self-adjointness of the free Laplacian](../../integral-and-multiplication/free-laplacian/self-adjointness-of-the-free-laplacian.md): its one-dimensional realization has the indicated Sobolev domain.
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): use dimensions and exponents $n=1$, $p=2$, at orders one and two, on real and imaginary parts.
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)

@@ -8,6 +8,8 @@ For the corresponding form sum $H_q$ and free operator $H_0=-d^2/dx^2$ on $L^2(\
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Whole-line potential form from unit-interval masses](whole-line-potential-form-from-unit-interval-masses.md): specifies the form realization.
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
@@ -15,13 +17,12 @@ For the corresponding form sum $H_q$ and free operator $H_0=-d^2/dx^2$ on $L^2(\
 
 ## Proof depends on
 
-- [Whole-line potential form from unit-interval masses](whole-line-potential-form-from-unit-interval-masses.md)
 - [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): the limit in operator norm of the compact resolvent differences is compact.
 - [The trace-class ideal and its basis-independent cyclic trace](../../spectral-theory/trace-class-ideal-and-cyclic-trace.md): the compact-interior comparison in Lemma 9.35 yields a trace-class difference; this link gives compactness once trace class is established.
 
 ## Expansion
 
-Attach the compact-interior trace-class comparison and small-tail estimate at a common negative point (Lemma 9.35, pp. 251–252; (6.44)), transport to other common points (Lemma 6.21), and Weyl’s theorem (6.35)–(6.36).
+Attach the compact-interior trace-class comparison and small-tail estimate at a common negative point (Lemma 9.35, pp. 251–252; (6.44)), transport to other common points (Lemma 6.21), and Weyl’s theorem (6.35)–(6.36). The one-dimensional free spectrum is given by Teschl, Theorem 7.17, p. 198.
 
 ## Sources
 
