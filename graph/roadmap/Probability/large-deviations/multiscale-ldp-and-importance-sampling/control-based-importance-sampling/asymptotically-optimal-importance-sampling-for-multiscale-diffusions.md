@@ -32,10 +32,11 @@ and is **asymptotically optimal** (decay rate $2\rho_1$) whenever $\bar{U}(0, x_
 
 ## Expansion
 
-- Prove the limiting variational lower bound for $Q^\varepsilon(t, x; \bar{u})$ assumed in [Subsolution comparison for the multiscale variational limit](subsolution-comparison-for-multiscale-variational-limit.md), for the cell-corrected control $v^*$ (stated without proof in Dupuis, Spiliopoulos and Wang, 2012, Section 4, proof of Theorem 4.1).
-- Prove that, under the cell-corrected control $v^*$, the controlled occupation measures of the fast variable are tight and their limits are characterized by relaxed controls (used without proof in Dupuis, Spiliopoulos and Wang, 2012, Section 4, proof of Theorem 4.1, citing Dupuis and Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, 2012, Proposition 3.1 and Theorem 2.8).
+- Prove the limiting variational lower bound for $Q^\varepsilon(t, x; \bar{u})$ assumed in [Subsolution comparison for the multiscale variational limit](subsolution-comparison-for-multiscale-variational-limit.md), for the cell-corrected control $v^*$ (stated without proof in Dupuis, Spiliopoulos and Wang, 2011, arXiv:1107.5448v1, Section 4, proof of Theorem 4.1).
+- Prove that, under the cell-corrected control $v^*$, the controlled occupation measures of the fast variable are tight and their limits are characterized by relaxed controls (used without proof in Dupuis, Spiliopoulos and Wang, 2011, arXiv:1107.5448v1, Section 4, proof of Theorem 4.1, citing Dupuis and Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, 2012, Proposition 3.1 and Theorem 2.8).
 
 ## Sources
 
 - P. Dupuis, K. Spiliopoulos, and H. Wang, *Importance sampling for multiscale diffusions*, Multiscale Model. Simul. 10 (2012), 1–27, Section 3.2 and Section 4 (Theorem 4.1), [SIAM](https://doi.org/10.1137/110842545), [arXiv:1107.5448v1](https://arxiv.org/abs/1107.5448v1).
 - P. Dupuis and K. Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, Stochastic Process. Appl. 122 (2012), 1947–1987, Section 5, [Elsevier](https://doi.org/10.1016/j.spa.2011.12.006), [arXiv:1011.5933v1](https://arxiv.org/abs/1011.5933v1).
+- Dupuis, Spiliopoulos and Wang, arXiv:1107.5448v1 (2011), read; published as the work cited above.

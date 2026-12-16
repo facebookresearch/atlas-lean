@@ -28,9 +28,10 @@ $$
 
 ## Expansion
 
-- Define, for $\varepsilon,\delta>0$, functions $b,c:\mathbb R^d\times\mathbb R^d\to\mathbb R^d$ and a matrix-valued $\sigma$ on $\mathbb R^d\times\mathbb R^d$, all $\lambda$-periodic in the second variable, and a standard Brownian motion $W$, the locally periodic multiscale small-noise diffusion $X^\varepsilon$ on $[t,T]$ by $X^\varepsilon(t)=x$ and $dX^\varepsilon(s)=\bigl[\frac{\varepsilon}{\delta}b\bigl(X^\varepsilon(s),X^\varepsilon(s)/\delta\bigr)+c\bigl(X^\varepsilon(s),X^\varepsilon(s)/\delta\bigr)\bigr]ds+\sqrt\varepsilon\,\sigma\bigl(X^\varepsilon(s),X^\varepsilon(s)/\delta\bigr)dW(s)$ (Dupuis, Spiliopoulos and Wang, 2012, Section 3.1).
-- Define, for the control $u(s)=\bar u\bigl(s,X^\varepsilon(s),X^\varepsilon(s)/\delta\bigr)$, the importance sampling measure $\bar{\mathrm P}^\varepsilon$ by $\frac{d\bar{\mathrm P}^\varepsilon}{d\mathrm P}=\exp\bigl\{-\frac{1}{2\varepsilon}\int_t^T\lVert u(s)\rVert^2ds+\frac{1}{\sqrt\varepsilon}\int_t^T\langle u(s),dW(s)\rangle\bigr\}$ (Dupuis, Spiliopoulos and Wang, 2012, Section 4).
+- Define, for $\varepsilon,\delta>0$, functions $b,c:\mathbb R^d\times\mathbb R^d\to\mathbb R^d$ and a matrix-valued $\sigma$ on $\mathbb R^d\times\mathbb R^d$, all $\lambda$-periodic in the second variable, and a standard Brownian motion $W$, the locally periodic multiscale small-noise diffusion $X^\varepsilon$ on $[t,T]$ by $X^\varepsilon(t)=x$ and $dX^\varepsilon(s)=\bigl[\frac{\varepsilon}{\delta}b\bigl(X^\varepsilon(s),X^\varepsilon(s)/\delta\bigr)+c\bigl(X^\varepsilon(s),X^\varepsilon(s)/\delta\bigr)\bigr]ds+\sqrt\varepsilon\,\sigma\bigl(X^\varepsilon(s),X^\varepsilon(s)/\delta\bigr)dW(s)$ (Dupuis, Spiliopoulos and Wang, 2011, arXiv:1107.5448v1, Section 3.1).
+- Define, for the control $u(s)=\bar u\bigl(s,X^\varepsilon(s),X^\varepsilon(s)/\delta\bigr)$, the importance sampling measure $\bar{\mathrm P}^\varepsilon$ by $\frac{d\bar{\mathrm P}^\varepsilon}{d\mathrm P}=\exp\bigl\{-\frac{1}{2\varepsilon}\int_t^T\lVert u(s)\rVert^2ds+\frac{1}{\sqrt\varepsilon}\int_t^T\langle u(s),dW(s)\rangle\bigr\}$ (Dupuis, Spiliopoulos and Wang, 2011, arXiv:1107.5448v1, Section 4).
 
 ## Sources
 
 - P. Dupuis, K. Spiliopoulos, and H. Wang, *Importance sampling for multiscale diffusions*, Multiscale Model. Simul. 10 (2012), 1–27, Section 4, Lemma 4.3, [SIAM](https://doi.org/10.1137/110842545), [arXiv:1107.5448v1](https://arxiv.org/abs/1107.5448v1).
+- Dupuis, Spiliopoulos and Wang, arXiv:1107.5448v1 (2011), read; published as the work cited above.
