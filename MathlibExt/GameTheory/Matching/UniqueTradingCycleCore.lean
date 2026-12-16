@@ -154,7 +154,7 @@ simultaneous round is made here. -/
 /-- **Top trading cycles gives the unique competitive allocation.** In a finite housing market
 with strict preferences the positive round prices support the TTC allocation. Any allocation
 supported by prices belongs to the strict core and equals TTC; conversely TTC admits strictly
-positive prices. Uniqueness is of the allocation, not of the supporting prices.
+positive prices. The uniqueness stated here is that of the allocation.
 
 Sources:
 - L. Shapley and H. Scarf, *On Cores and Indivisibility*,
@@ -188,7 +188,6 @@ theorem ttc_unique_competitive (x : A ≃ H) :
 /-- **Price-comparison paths on original owners.** For a candidate allocation, join each agent
 in both directions to the owner of its assigned house. Also draw an arc from the agent to
 the owner of each strictly preferred house. Price reachability allows zero or more such steps.
-Trade steps enforce equal prices; preference steps require a strict price increase.
 
 Source: Roth and Postlewaite, *Weak versus strong domination in a market with indivisible
 goods*, [§3, pp. 133–134](https://stanford.edu/~alroth/papers/RothPostlewaite.JME1977.pdf#page=3),
@@ -363,17 +362,18 @@ private theorem round_occurs (k : ℕ) (h : k < M.ttcRounds) : ∃ i, M.ttcRound
   obtain ⟨i, hi⟩ := M.topCycleAgents_nonempty (M.ttcRemaining_nonempty_of_lt_ttcRounds h)
   exact ⟨i, M.ttcRound_eq_of_mem_topCycleAgents hi⟩
 
-/-- **Fewest competitive price levels.** If there are $R$ simultaneous TTC rounds, every
-supporting price system uses at least $R$ distinct prices, and the positive integer round
-prices use exactly $R$. Pointwise, an agent leaving in round $k$ has at least $k$ distinct
-prices strictly above the price of its endowment. All those bounds are attained at once by
-the round prices. Prices need not distinguish different cycles leaving in the same round.
+/-- **Fewest competitive price levels.** Let $R$ be the number of TTC rounds. For any price
+system supporting an allocation, $R$ is at most the number of distinct prices, and the round
+prices take exactly $R$ distinct values. For an agent leaving in round $k$, the supporting
+prices have at least $k$ distinct values strictly above the price of its endowment, and the
+round prices have exactly $k$ such values. That the round prices are positive and support the
+TTC allocation is `ttc_unique_competitive`.
 
 Source: L. Shapley and H. Scarf, *On Cores and Indivisibility*,
 [§6, pp. 30–31](https://rohitvaish.in/data/Papers/%5BShapley,Scarf%5D%20On%20Cores%20and%20Indivisibility.pdf#page=8),
 for Gale's supporting prices and the possibility of ties across disjoint cycles available at
-the same stage. The integer normalization, the sharp minimum of $R$ distinct prices, and the
-pointwise lower bounds with simultaneous attainment are proved here. -/
+the same stage. The integer normalization, the bound by $R$ distinct prices with equality for
+the round prices, and the pointwise bounds are proved here. -/
 theorem minimum_competitive_price_levels {x : A ≃ H} {p : H → ℝ} (hp : M.BudgetSupports x p) :
     M.ttcRounds ≤ (range p).ncard ∧ (range M.roundPrice).ncard = M.ttcRounds ∧
     ∀ i, M.ttcRound i ≤ {z ∈ range p | p (M.endowment i) < z}.ncard ∧
