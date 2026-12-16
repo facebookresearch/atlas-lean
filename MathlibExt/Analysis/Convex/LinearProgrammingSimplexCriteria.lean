@@ -12,10 +12,10 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Order.Filter.Extr
-import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Order.Filter.AtTopBot.Field
 import Mathlib.Order.Filter.AtTopBot.Group
 import MathlibExt.Analysis.Convex.LinearProgrammingSlackness
+import MathlibExt.Analysis.Convex.MixedFormDuality
 
 /-!
 # Optimality, unboundedness and pivot criteria of the simplex method
@@ -103,16 +103,6 @@ private theorem extend_single (B : Fin m ↪ Fin n) (g : Fin m → ℝ) {j : Fin
   · obtain ⟨r, rfl⟩ := hk
     simp [B.injective.extend_apply, hj r]
   · simp [Function.extend_apply' _ _ _ hk]
-
-/-- Weak duality for the standard-form program and its dual with free variables: if
-`A *ᵥ x = b`, `0 ≤ x` and `c ≤ Aᵀ *ᵥ u`, then `c ⬝ᵥ x ≤ b ⬝ᵥ u`. -/
-private theorem dotProduct_le_of_feasible {A : Matrix (Fin m) (Fin n) ℝ} {b : Fin m → ℝ}
-    {c x : Fin n → ℝ} {u : Fin m → ℝ} (hx : A *ᵥ x = b) (hx0 : 0 ≤ x) (hu : c ≤ Aᵀ *ᵥ u) :
-    c ⬝ᵥ x ≤ b ⬝ᵥ u := by
-  have h := LPDuality.dualityGap_eq_slackProducts A b u c x
-  rw [hx, sub_self, dotProduct_zero, zero_add] at h
-  have h0 : 0 ≤ x ⬝ᵥ (Aᵀ *ᵥ u - c) := dotProduct_nonneg_of_nonneg hx0 (sub_nonneg.2 hu)
-  linarith
 
 /-- **Simplex optimality, unboundedness, and improvement criteria.** Let $A$ be a real
 $m\times n$ matrix, let $b\in\mathbb{R}^m$ and $c\in\mathbb{R}^n$, let
@@ -252,15 +242,22 @@ theorem simplex_optimality_unboundedness_improvement_criteria
       have h := hcbar k
       simp only [cbar, Pi.sub_apply] at h
       linarith
+    -- Weak duality, as the mixed form with no inequality rows and every variable nonnegative.
+    have hweak : ∀ (x : Fin n → ℝ) (u : Fin m → ℝ), A *ᵥ x = b → 0 ≤ x → c ≤ Aᵀ *ᵥ u →
+        c ⬝ᵥ x ≤ b ⬝ᵥ u := fun x u hx hx0 hu =>
+      LPDuality.mixed_weak_duality (I := ∅) (J := Set.univ)
+        ⟨fun j _ => hx0 j, fun i hi => absurd hi (Set.notMem_empty i), fun i _ => congrFun hx i⟩
+        ⟨fun i hi => absurd hi (Set.notMem_empty i), fun j _ => hu j,
+          fun j hj => absurd (Set.mem_univ j) hj⟩
     refine ⟨⟨⟨hxB, hxB0⟩, ?_⟩, ⟨hyD, ?_⟩, hval⟩
     · rw [isMaxOn_iff]
       rintro x ⟨hx, hx0⟩
       rw [hval]
-      exact dotProduct_le_of_feasible hx hx0 hyD
+      exact hweak x y hx hx0 hyD
     · rw [isMinOn_iff]
       intro u hu
       rw [← hval]
-      exact dotProduct_le_of_feasible hxB hxB0 hu
+      exact hweak xB u hxB hxB0 hu
   · -- The unboundedness criterion.
     intro j hj hcj hdj x
     refine ⟨fun t ht => ⟨⟨(hray j hj t).1, ?_⟩, (hray j hj t).2⟩, ?_⟩
