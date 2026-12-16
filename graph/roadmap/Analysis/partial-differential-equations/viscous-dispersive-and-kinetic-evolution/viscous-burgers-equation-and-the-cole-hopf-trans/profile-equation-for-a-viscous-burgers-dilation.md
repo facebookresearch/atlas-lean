@@ -1,13 +1,14 @@
 # Profile equation for a viscous Burgers dilation
 
-Let $u_t+u u_x=u_{xx}$ and $u(x,t)=t^{-1/2}\phi(\xi)$ with $t>0$, $\xi=xt^{-1/2}$ and a twice continuously differentiable real profile. The reduced equation is
+Let $\phi:\mathbb R\to\mathbb R$ be $C^2$ and assume $u(x,t)=t^{-1/2}\phi(xt^{-1/2})$ solves $u_t+u u_x=u_{xx}$ throughout $x\in\mathbb R$, $t>0$. Writing $\xi=xt^{-1/2}$, its profile satisfies
 
 $$-\tfrac12(\xi\phi)' + \phi\phi'=\phi''.$$
 
-For the zero-integration-constant branch chosen in the worked example, it becomes $\phi'=-\xi\phi/2+\phi^2/2$.
+There is a constant $C$ with $\phi^{\prime}+\xi\phi/2-\phi^2/2=C$ on $\mathbb R$. Example 3.B.4 takes $C=0$.
 
 ## Depends on
 
+- [Space-time point](../../riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/spacetime-point.md)
 - [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
