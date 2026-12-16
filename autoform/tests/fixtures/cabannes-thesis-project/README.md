@@ -17,8 +17,3 @@ Its theorem DAG deliberately shows a partial state: the Full Supervision
 chapter is proved; in the Infimum Loss chapter the infimum loss theorem is
 ready to state, and the stronger supervision-recovery target stays planned
 behind it and Full Supervision.
-
-To start a project, do not copy this one: `autoform project new` and
-`autoform init` write the layout with current pins. They write its CI too when
-they can determine an Autoform pin or are given one; see
-[workflow pins](../../../autoform_cli/reference/project-setup.md#workflow-pins).
