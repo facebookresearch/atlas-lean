@@ -35,11 +35,12 @@ $S_d = \{s \in S : s_1 \ge d_1 \text{ and } s_2 \ge d_2\}$, and let
 $H(s) = (s_1 - d_1)(s_2 - d_2)$ for every point $s$ of the plane. If a point $z = (z_1, z_2)$ of
 $S_d$ satisfies $H(s) \le H(z)$ for every $s \in S_d$, then $z_1 > d_1$ and $z_2 > d_2$.
 
-Source: derived here, after the two-agent case of the definition of a bargaining problem (p. 3)
-and of the Nash solution, which selects the point maximizing the product of the two players'
-gains over the disagreement point (p. 4), in [W. Thomson, *Bargaining and the theory of
-cooperative games: John Nash and beyond* (Working Paper No. 554, version of 3 September 2009, §2,
-pp. 3–4, pages 7–8 of the PDF)][thomson2009bargaining]. -/
+Source: the hypotheses on $S$ and $d$ are the two-agent case of the definition of a bargaining
+problem (p. 3), and $H$ is the product of the two players' gains over $d$, which the Nash
+solution maximizes over the points of $S$ that are at least $d$ in both coordinates (p. 4), in
+[W. Thomson, *Bargaining and the theory of cooperative games: John Nash and beyond* (Working Paper
+No. 554, version of 3 September 2009, §2, pp. 3–4, pages 7–8 of the PDF)][thomson2009bargaining].
+The source does not prove that both players gain strictly at a maximizer of $H$ on $S_d$. -/
 public theorem_wanted fst_lt_fst_and_snd_lt_snd_of_isMaxOn {S : Set (ℝ × ℝ)} (hS : IsCompact S)
     (hconv : Convex ℝ S) {d : ℝ × ℝ} (hd : d ∈ S) (hstrict : ∃ s ∈ S, d.1 < s.1 ∧ d.2 < s.2)
     {z : ℝ × ℝ} (hz : z ∈ {s ∈ S | d.1 ≤ s.1 ∧ d.2 ≤ s.2})
