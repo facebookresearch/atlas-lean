@@ -19,8 +19,10 @@ The facts recorded about Buss's theories (`CSLibExt.Logics.FirstOrder.BoundedAri
 definability of NP, coNP and `Σ^p_i` (`i ≥ 1`) by `Σ^b_1`-, `Π^b_1`- and `Σ^b_i`-formulas in the
 standard model; the axiomatizations of `S^1_2` by `Σ^b_1`-LIND, `Π^b_1`-LIND and `Π^b_1`-PIND,
 and of `S^i_2` (`i ≥ 1`) by `Σ^b_i`-LIND; the chain `T^0_2 ⊆ S^1_2 ⊆ T^1_2 ⊆ S^2_2 ⊆ ⋯`; the
-characterization of the finite axiomatizability of `S_2`; and, for `i ≥ 1`,
-`Σ^p_{i+2} = Π^p_{i+2}` if `T^i_2 = S^{i+1}_2`.
+characterization of the finite axiomatizability of `S_2`; and Pudlák's form of the collapse
+theorem of Krajíček, Pudlák and Takeuti, which Pudlák states as their result: for `i ≥ 1`,
+`Σ^p_{i+2} = Π^p_{i+2}` if `T^i_2 = S^{i+1}_2`. In this form that statement is open, not
+established: Buss's notes state the theorem as the collapse of the polynomial hierarchy.
 
 Theories are compared by their consequences, `Theory.consequences T`, the sentences true in every
 model of `T`: an inclusion `T ⊆ U` of theories is `T.consequences ⊆ U.consequences`, and two
@@ -160,9 +162,12 @@ public theorem_wanted S2_isFinitelyAxiomatizable_iff :
         ∀ (j n : ℕ) (φ : BussLanguage.Formula (Fin n)), IsSigmaB j φ →
           ∃ ψ : BussLanguage.Formula (Fin n), IsSigmaB k ψ ∧ φ ⇔[S2] ψ
 
-/-- **If $T^i_2=S^{i+1}_2$ then $\Sigma^p_{i+2}=\Pi^p_{i+2}$.** For $i\ge 1$, if $T^i_2$ and
-$S^{i+1}_2$ have the same consequences (the same sentences are true in all models of each), then
-the classes $\Sigma^p_{i+2}$ and $\Pi^p_{i+2}$ of the polynomial hierarchy are equal.
+/-- **Pudlák's form of the collapse theorem of Krajíček, Pudlák and Takeuti.** Pudlák states, as
+a result of Krajíček, Pudlák and Takeuti, that for $i\ge 1$, if $T^i_2$ and $S^{i+1}_2$ have the
+same consequences (the same sentences are true in all models of each), then the classes
+$\Sigma^p_{i+2}$ and $\Pi^p_{i+2}$ of the polynomial hierarchy are equal. In this form the
+statement is open, not established: Buss's notes state the theorem as the collapse of the
+polynomial hierarchy.
 
 Source: Pavel Pudlák, *Some relations between subsystems of arithmetic and complexity of
 computations*, in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
