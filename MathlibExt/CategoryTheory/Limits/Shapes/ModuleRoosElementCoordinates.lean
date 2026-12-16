@@ -38,7 +38,10 @@ theorem moduleRoos_eq_of_coordinates {a b : sequentialProduct (C := ModuleCat.{v
   apply (ModuleCat.mono_iff_injective
     (ModuleCat.piIsoPi (fun m : ℕ => A.obj (op m))).hom).mp inferInstance
   funext m
-  simpa only [moduleRoos_product_coordinate] using h m
+  change ((ModuleCat.piIsoPi (fun k : ℕ => A.obj (op k))).hom.hom a) m =
+    ((ModuleCat.piIsoPi (fun k : ℕ => A.obj (op k))).hom.hom b) m
+  exact (moduleRoos_product_coordinate A a m).trans
+    ((h m).trans (moduleRoos_product_coordinate A b m).symm)
 
 /-- The chosen categorical difference reads as the original identity-minus-shift equation. -/
 theorem moduleRoos_difference_coordinate (a : sequentialProduct (C := ModuleCat.{v} R) A) (m : ℕ) :

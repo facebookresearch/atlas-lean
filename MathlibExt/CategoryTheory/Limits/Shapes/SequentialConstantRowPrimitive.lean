@@ -51,7 +51,8 @@ theorem sequentialConstantRowPrimitive_difference :
     sequentialConstantRowPrimitive h z ≫ sequentialDifference CB =
       z ≫ sequentialProductMap h := by
   rw [sequentialConstantRowPrimitive, Category.assoc, Category.assoc,
-    sequentialDifference_const, sequentialConstantDifferenceSection_comp, Category.comp_id]
+    sequentialDifference_const, sequentialConstantDifferenceSection_comp]
+  erw [Category.comp_id]
 
 /-- The literal row primitive retains its negative finite endpoint sums. -/
 @[reassoc]
@@ -118,10 +119,8 @@ theorem sequentialConstantRowCorrection_effect
   rw [Category.assoc, sequentialConstantRowAugmentedMap_difference,
     sequentialConstantRowPrimitive_difference] at hd
   rw [sub_comp, Category.assoc, ← sequentialDifference_naturality]
-  change z ≫ sequentialProductMap h -
-    sequentialConstantRowLift h z hz ≫ biprod.fst ≫ sequentialProductMap h ≫
-      sequentialDifference CB = 0
-  rw [hd, sub_self]
+  dsimp only [sequentialConstantRowCorrection]
+  rw [Category.assoc, hd, sub_self]
 
 /-- The unrepaired part is retained in the actual product-row kernel. -/
 def sequentialConstantRowReducedDefect

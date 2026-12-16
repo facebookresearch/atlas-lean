@@ -37,13 +37,19 @@ def sequentialRoosKernelRowIso :
     kernel (sequentialProductDifferenceMap S) ≅ sequentialLimitRow S := by
   refine ShortComplex.isoMk (sequentialRoosKernelLeftIso S)
     (sequentialRoosKernelMiddleIso S) (sequentialRoosKernelRightIso S) ?_ ?_
-  · apply (cancel_mono (sequentialLimitToProduct S.X₂)).1
-    rw [Category.assoc, ← sequentialLimitToProduct_naturality,
+  · change (sequentialRoosKernelLeftIso S).hom ≫ limMap S.f =
+      (kernel (sequentialProductDifferenceMap S)).f ≫
+        (sequentialRoosKernelMiddleIso S).hom
+    apply (cancel_mono (sequentialLimitToProduct S.X₂)).1
+    erw [Category.assoc, ← sequentialLimitToProduct_naturality,
       ← Category.assoc, sequentialRoosKernelLeftIso_hom_toProduct,
       Category.assoc, sequentialRoosKernelMiddleIso_hom_toProduct]
     exact (kernel.ι (sequentialProductDifferenceMap S)).comm₁₂
-  · apply (cancel_mono (sequentialLimitToProduct S.X₃)).1
-    rw [Category.assoc, ← sequentialLimitToProduct_naturality,
+  · change (sequentialRoosKernelMiddleIso S).hom ≫ limMap S.g =
+      (kernel (sequentialProductDifferenceMap S)).g ≫
+        (sequentialRoosKernelRightIso S).hom
+    apply (cancel_mono (sequentialLimitToProduct S.X₃)).1
+    erw [Category.assoc, ← sequentialLimitToProduct_naturality,
       ← Category.assoc, sequentialRoosKernelMiddleIso_hom_toProduct,
       Category.assoc, sequentialRoosKernelRightIso_hom_toProduct]
     exact (kernel.ι (sequentialProductDifferenceMap S)).comm₂₃
@@ -53,12 +59,32 @@ def sequentialRoosCokernelRowIso :
     cokernel (sequentialProductDifferenceMap S) ≅ sequentialLimOneRow S := by
   refine ShortComplex.isoMk (sequentialRoosCokernelLeftIso S)
     (sequentialRoosCokernelMiddleIso S) (sequentialRoosCokernelRightIso S) ?_ ?_
-  · apply (cancel_epi (cokernel.π (sequentialProductDifferenceMap S)).τ₁).1
-    rw [← Category.assoc, sequentialRoosCokernelLeftIso_π, sequentialLimOneπ_comp_map,
+  · haveI : Epi (cokernel.π (sequentialProductDifferenceMap S)).τ₁ := by
+      have hπ : (cokernel.π (sequentialProductDifferenceMap S)).τ₁ =
+          sequentialLimOneπ S.X₁ ≫ (sequentialRoosCokernelLeftIso S).inv := by
+        erw [← sequentialRoosCokernelLeftIso_π S, Category.assoc,
+          Iso.hom_inv_id, Category.comp_id]
+      rw [hπ]
+      infer_instance
+    change (sequentialRoosCokernelLeftIso S).hom ≫ sequentialLimOneMap S.f =
+      (cokernel (sequentialProductDifferenceMap S)).f ≫
+        (sequentialRoosCokernelMiddleIso S).hom
+    apply (cancel_epi (cokernel.π (sequentialProductDifferenceMap S)).τ₁).1
+    erw [← Category.assoc, sequentialRoosCokernelLeftIso_π, sequentialLimOneπ_comp_map,
       ← Category.assoc, (cokernel.π (sequentialProductDifferenceMap S)).comm₁₂,
       Category.assoc, sequentialRoosCokernelMiddleIso_π]
-  · apply (cancel_epi (cokernel.π (sequentialProductDifferenceMap S)).τ₂).1
-    rw [← Category.assoc, sequentialRoosCokernelMiddleIso_π, sequentialLimOneπ_comp_map,
+  · haveI : Epi (cokernel.π (sequentialProductDifferenceMap S)).τ₂ := by
+      have hπ : (cokernel.π (sequentialProductDifferenceMap S)).τ₂ =
+          sequentialLimOneπ S.X₂ ≫ (sequentialRoosCokernelMiddleIso S).inv := by
+        erw [← sequentialRoosCokernelMiddleIso_π S, Category.assoc,
+          Iso.hom_inv_id, Category.comp_id]
+      rw [hπ]
+      infer_instance
+    change (sequentialRoosCokernelMiddleIso S).hom ≫ sequentialLimOneMap S.g =
+      (cokernel (sequentialProductDifferenceMap S)).g ≫
+        (sequentialRoosCokernelRightIso S).hom
+    apply (cancel_epi (cokernel.π (sequentialProductDifferenceMap S)).τ₂).1
+    erw [← Category.assoc, sequentialRoosCokernelMiddleIso_π, sequentialLimOneπ_comp_map,
       ← Category.assoc, (cokernel.π (sequentialProductDifferenceMap S)).comm₂₃,
       Category.assoc, sequentialRoosCokernelRightIso_π]
 

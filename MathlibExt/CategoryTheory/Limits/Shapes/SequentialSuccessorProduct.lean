@@ -248,7 +248,7 @@ theorem sequentialSuccessorDrop_difference :
   have hstep := sequentialSuccessorDrop_π_assoc A (n + 1)
     (A.map ((homOfLE (Nat.le_succ (n + 1))).op))
   simp only [Category.assoc, hdrop, hA, hS, Preadditive.comp_sub, hstep]
-  erw [hA, hstep]
+  erw [hA, hstep] <;> rfl
 
 /-- The Roos difference is the identity on the actual first-coordinate inclusion. -/
 theorem sequentialHeadInclusion_difference :
@@ -303,7 +303,7 @@ theorem sequentialSuccessorSection_difference :
         (A.map ((homOfLE (Nat.le_succ (n + 1))).op))
       simp only [Preadditive.add_comp, Category.assoc, hA, Preadditive.comp_sub,
         hsection, hhead, hstep, comp_zero, add_zero, hS]
-      erw [hS]
+      erw [hS] <;> rfl
 
 /-- The original coefficient maps commute with dropping the first coordinate. -/
 theorem sequentialSuccessorDrop_naturality {B : ℕᵒᵖ ⥤ C} (α : A ⟶ B) :
@@ -316,7 +316,7 @@ theorem sequentialSuccessorDrop_naturality {B : ℕᵒᵖ ⥤ C} (α : A ⟶ B) 
   have hmapS := sequentialProductMap_π (sequentialSuccessorMap α) n
   have hdrop := sequentialSuccessorDrop_π_assoc A n (α.app (op (n + 1)))
   simp only [Category.assoc, hB, hmap, hmapS, sequentialSuccessorMap_app, hdrop]
-  erw [hmap, hdrop]
+  erw [hmap, hdrop] <;> rfl
 
 end Difference
 
