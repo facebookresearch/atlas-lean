@@ -1,8 +1,10 @@
 # Nowhere density is equivalent to superflatness
 
-A class of finite simple undirected graphs is nowhere dense if and only if it is superflat. No closure assumption is needed.
+A class of simple undirected graphs is nowhere dense if and only if it is superflat. No closure assumption is needed.
 
 ## Proof
+
+Both conditions depend only on the finite subgraphs of the members. Let $\mathcal G_{\mathrm{fin}}$ be the class of finite subgraphs of members of $\mathcal G$. A subgraph of a member contains no obstruction that the member avoids, so each condition passes from $\mathcal G$ to $\mathcal G_{\mathrm{fin}}$. Conversely, $K_m^{r}$ is finite, so a copy of it in a member lies in a finite subgraph of that member. A depth-$d$ model of $K_m$ in a member can be made finite too: in each branch set, keep its center and, for each other branch set, one path of at most $d$ edges inside the set from the center to the end of a chosen edge joining the two sets. The kept vertices form finite connected branch sets whose vertices are still within $d$ edges of their centers inside the set, and the chosen edges still join every pair, so the model lies in a finite subgraph of the member. Hence $\mathcal G$ is nowhere dense, or superflat, exactly when $\mathcal G_{\mathrm{fin}}$ is, and it suffices to prove the equivalence for classes of finite graphs. Assume from now on that every member of $\mathcal G$ is finite; the shallow-minor comparison below is then applied only to finite graphs.
 
 An exact $r$-subdivision of $K_m$ is a topological clique model with paths of length $r+1$. Thus if superflatness fails, arbitrarily large clique models occur at one bounded topological depth and nowhere density fails.
 
