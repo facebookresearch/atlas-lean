@@ -7,9 +7,35 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import WantedExt.Geometry.PlatonicClassificationWanted
 public import Mathlib
+public import MathlibExt.Geometry.PlatonicClassificationDefs
+
+/-!
+# Compensating edge–face pairs of a convex polyhedron
+
+An edge–face incidence of a convex polytope in `ℝ³` is a facet together with one of its edges and
+the unit tangent of that edge along the clockwise traversal of the facet seen from outside. Two
+incidences compensate when their edges are parallel, their facets are equal or parallel, and their
+tangents are opposite. Hasan and Lubiw characterize the equiprojective polyhedra as those whose
+incidences can be partitioned into compensating pairs.
+
+## Main definitions
+
+* `EdgeFaceIncidence`, `Compensates`: edge–face incidences and compensation.
+* `IsPartitionIntoCompensatingPairs`: a set of blocks partitions the incidences into compensating
+  pairs, for any convex polytope in `ℝ³`.
+* `partition_into_compensating_pairs`: that property, for a full-dimensional polytope.
+
+## Implementation notes
+
+The partition property does not use full-dimensionality, so `IsPartitionIntoCompensatingPairs`
+states it for every convex polytope in `ℝ³`, and `partition_into_compensating_pairs`, whose
+statement takes a full-dimensional polytope, is that property.
+
+## References
+
+* [M. Hasan and A. Lubiw, *Equiprojective polyhedra* (§2)][hasan2003equiprojective]
+-/
 
 @[expose] public section
 
@@ -54,6 +80,35 @@ def Compensates (P : ConvexPolytope 3)
     (i.facet = j.facet ∨ vectorSpan ℝ i.facet = vectorSpan ℝ j.facet) ∧
     i.tangent = -j.tangent
 
+-- These declarations move unchanged from `main`, without docstrings; the docstrings of
+-- `IsPartitionIntoCompensatingPairs` and `partition_into_compensating_pairs` describe them.
+attribute [nolint docBlame] IsFacet IsPolyEdge vertexAverage IsOutwardNormal IsClockwiseTangent
+  EdgeFaceIncidence EdgeFaceIncidence.edge EdgeFaceIncidence.facet EdgeFaceIncidence.tangent
+  Compensates
+
+/-- **Partition of the edge–face incidences into compensating pairs.** Let $P \subset \mathbb{R}^3$
+be a convex polytope, not necessarily full-dimensional. An edge–face incidence of $P$ is a pair
+$(e, f)$ of a facet $f$ of $P$ (a face whose affine dimension is one less than that of $P$) and an
+edge $e$ of $P$ contained in $f$, together with the unit tangent $v(e, f)$ of $e$ along the
+clockwise traversal of the boundary of $f$ seen from outside $P$. Two distinct incidences
+$(e, f)$ and $(e', f')$ compensate when $e$ and $e'$ are parallel, $f$ and $f'$ are equal or have
+parallel planes, and $v(e, f) = -v(e', f')$. A set $S$ of sets of incidences partitions the
+incidences into compensating pairs when every member of $S$ consists of two distinct incidences
+that compensate each other, every incidence lies in some member of $S$, and two members of $S$ that
+share an incidence are equal.
+
+Source: derived here, for the partition into compensating pairs of [M. Hasan and A. Lubiw,
+*Equiprojective polyhedra* (§2)][hasan2003equiprojective], which considers convex polyhedra in
+$\mathbb{R}^3$. -/
+def IsPartitionIntoCompensatingPairs (P : ConvexPolytope 3)
+    (S : Set (Set (EdgeFaceIncidence P))) : Prop :=
+  (∀ B ∈ S, ∃ i j, i ≠ j ∧ B = {i, j} ∧ Compensates P i j) ∧
+    (∀ i, ∃ B ∈ S, i ∈ B) ∧
+    ∀ B₁ ∈ S, ∀ B₂ ∈ S, ∀ i, i ∈ B₁ → i ∈ B₂ → B₁ = B₂
+
+-- `IsPartitionIntoCompensatingPairs` needs no full-dimensionality; the page's statement fixes it,
+-- and keeps the name `hP` of the unused hypothesis and the underscores of the name.
+set_option linter.unusedVariables false in
 /-- **Partition into compensating pairs.** Let $P \subset \mathbb{R}^3$ be a full-dimensional
 convex polytope. An edge–face incidence of $P$ is a pair $(e, f)$ in which $f$ is a facet of
 $P$ (a face of affine dimension $2$) and $e$ is an edge of $f$ (a face of $P$ of affine
@@ -74,11 +129,13 @@ outward unit normal $n$ of $f$.
 Source: M. Hasan and A. Lubiw, *Equiprojective polyhedra*, Computational Geometry 40 (2008),
 148–155 (https://doi.org/10.1016/j.comgeo.2007.05.002); also the authors' CCCG 2003 version,
 pp. 47–50, §2, definition of edge–face duples, parallelism and compensation. -/
-def_wanted partition_into_compensating_pairs (P : ConvexPolytope 3)
+@[nolint unusedArguments defsWithUnderscore]
+def partition_into_compensating_pairs (P : ConvexPolytope 3)
     (hP : P.IsFullDim) (S : Set (Set (EdgeFaceIncidence P))) :
     { isPartition : Prop // isPartition ↔
       (∀ B ∈ S, ∃ i j, i ≠ j ∧ B = {i, j} ∧ Compensates P i j) ∧
       (∀ i, ∃ B ∈ S, i ∈ B) ∧
-      ∀ B₁ ∈ S, ∀ B₂ ∈ S, ∀ i, i ∈ B₁ → i ∈ B₂ → B₁ = B₂ }
+      ∀ B₁ ∈ S, ∀ B₂ ∈ S, ∀ i, i ∈ B₁ → i ∈ B₂ → B₁ = B₂ } :=
+  ⟨IsPartitionIntoCompensatingPairs P S, Iff.rfl⟩
 
 end MathlibExt.Geometry.CompensatingEdgeFacePairsWanted
