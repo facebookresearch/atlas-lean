@@ -207,6 +207,7 @@ lemma oaf_cover_leaf (a : V) (haT : a ∉ Ttree) :
       | exact absurd (by decide : (_ : V) ∈ Ttree) haT
       | exact oaf_adj_reach (by unfold G fromRel E edges; decide) (by decide) (by decide)
 
+@[deprecated "Use `SimpleGraph.Adj.reachable`." (since := "2026-12-15")]
 lemma oaf_edge_reach {a b : V} (h : G.Adj a b) : G.Reachable a b :=
   SimpleGraph.Adj.reachable h
 
@@ -217,21 +218,21 @@ private lemma oaf_adj03 : G.Adj 0 3 := by unfold G fromRel E edges; decide
 lemma oaf_root_reach (a : V) : G.Reachable 0 a := by
   fin_cases a
   · exact Reachable.refl _
-  · exact oaf_edge_reach oaf_adj01
-  · exact oaf_edge_reach oaf_adj02
-  · exact oaf_edge_reach oaf_adj03
-  · exact (oaf_edge_reach oaf_adj01).trans
-      (oaf_edge_reach (by unfold G fromRel E edges; decide))
-  · exact (oaf_edge_reach oaf_adj01).trans
-      (oaf_edge_reach (by unfold G fromRel E edges; decide))
-  · exact (oaf_edge_reach oaf_adj02).trans
-      (oaf_edge_reach (by unfold G fromRel E edges; decide))
-  · exact (oaf_edge_reach oaf_adj02).trans
-      (oaf_edge_reach (by unfold G fromRel E edges; decide))
-  · exact (oaf_edge_reach oaf_adj03).trans
-      (oaf_edge_reach (by unfold G fromRel E edges; decide))
-  · exact (oaf_edge_reach oaf_adj03).trans
-      (oaf_edge_reach (by unfold G fromRel E edges; decide))
+  · exact oaf_adj01.reachable
+  · exact oaf_adj02.reachable
+  · exact oaf_adj03.reachable
+  · exact oaf_adj01.reachable.trans
+      (SimpleGraph.Adj.reachable (by unfold G fromRel E edges; decide))
+  · exact oaf_adj01.reachable.trans
+      (SimpleGraph.Adj.reachable (by unfold G fromRel E edges; decide))
+  · exact oaf_adj02.reachable.trans
+      (SimpleGraph.Adj.reachable (by unfold G fromRel E edges; decide))
+  · exact oaf_adj02.reachable.trans
+      (SimpleGraph.Adj.reachable (by unfold G fromRel E edges; decide))
+  · exact oaf_adj03.reachable.trans
+      (SimpleGraph.Adj.reachable (by unfold G fromRel E edges; decide))
+  · exact oaf_adj03.reachable.trans
+      (SimpleGraph.Adj.reachable (by unfold G fromRel E edges; decide))
 
 lemma oaf_tree_not_forestPeel : ¬ oaf_AbstractForestPeel G Ttree := by
   refine oaf_abstractForestPeel_false_of_rootCover G Ttree (r := 0) (c := child) ?_ ?_ ?_ ?_
