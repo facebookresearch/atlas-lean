@@ -12,10 +12,22 @@ Choose a Cartan subalgebra and positive roots of a finite-dimensional complex se
 - [Cartan subalgebra](../../../Algebra/nonassociative-algebras/cartan-subalgebra.md)
 - [Minuscule weights](minuscule-weight.md)
 - [Orbit of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/orbit.md)
+- [Root order on weights](root-order.md)
+- [Lie algebra with trivial radical](../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/semisimple-lie-algebras/semisimple-lie-algebra.md)
+
+## Proof depends on
+
+- [Saturated subsets of the weight lattice](saturated-subset.md)
+- [Saturated sets are Weyl-stable](saturated-weyl-stable.md)
+- [Smallest saturated set containing a dominant weight](smallest-saturated-set.md)
 
 ## Expansion
 
-Still to attach: semisimple Lie algebras, irreducible highest-weight modules, the root order, the Weyl action and saturated sets of weights.
+- Define the irreducible module of dominant integral highest weight (used without definition in Stembridge, 1998, §0).
+- Define the action of the Weyl group on weights by reflections (used without definition in Stembridge, 1998, §0).
+- Prove that the set of weights occurring with nonzero multiplicity in the irreducible module of highest weight equals the smallest saturated set containing that weight (used without proof in Stembridge, 1998, Remark 1.11, citing Bourbaki).
+- Prove that the smallest saturated set containing a minuscule dominant weight equals its Weyl orbit (Stembridge, 1998, Proposition 1.12).
+- Prove that the smallest saturated set containing a non-minuscule dominant weight contains more than one Weyl orbit (Stembridge, 1998, Proposition 1.12).
 
 ## Sources
 

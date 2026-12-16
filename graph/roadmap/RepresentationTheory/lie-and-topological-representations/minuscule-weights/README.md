@@ -8,6 +8,10 @@ The coroot pairing defines minuscule weights. The pages below give tests for dom
 - [Every nonzero dominant minuscule weight is fundamental](nonzero-minuscule-fundamental.md)
 - [Testing a fundamental weight against the highest coroot](highest-coroot-test.md)
 - [A nonzero dominant minuscule weight lies outside the root lattice](root-lattice-obstruction.md)
+- [Root order on weights](root-order.md)
+- [Saturated subsets of the weight lattice](saturated-subset.md)
+- [Saturated sets are Weyl-stable](saturated-weyl-stable.md)
+- [Smallest saturated set containing a dominant weight](smallest-saturated-set.md)
 - [Minuscule weights, Weyl orbits and dominance minimality](orbit-criterion.md)
 
 ## Weight multiplicities, root vectors and tensor products
