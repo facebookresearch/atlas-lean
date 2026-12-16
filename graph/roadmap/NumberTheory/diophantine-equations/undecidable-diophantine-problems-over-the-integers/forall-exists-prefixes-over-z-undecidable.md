@@ -28,9 +28,10 @@ Conventions: the sentences have no free variables and no parameters; $P$ and $Q$
 
 ## Expansion
 
-- Prove that for every [recursively enumerable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set $\mathcal{A} \subseteq \mathbb{N}$ there is a polynomial $P_{\mathcal{A}}(z_0, \dots, z_9)$ with integer coefficients such that, for every $a \in \mathbb{N}$, if $P_{\mathcal{A}}(a, z_1, \dots, z_9) = 0$ for some integers $z_1, \dots, z_8$ and $z_9 \ge 0$ then $a \in \mathcal{A}$, and if $a \in \mathcal{A}$ then for every integer $Z > 0$ there are integers $z_1, \dots, z_9 \ge Z$ with $P_{\mathcal{A}}(a, z_1, \dots, z_9) = 0$ (Sun, Theorem 1.1(i)).
-- Prove that for every recursively enumerable set $\mathcal{A} \subseteq \mathbb{N}$ there is a polynomial $Q_{\mathcal{A}}(z_0, \dots, z_{10})$ with integer coefficients such that, for every $a \in \mathbb{N}$, $a \in \mathcal{A}$ if and only if $Q_{\mathcal{A}}(a, z_1, \dots, z_{10}) = 0$ for some integers $z_1, \dots, z_9$ and $z_{10} \ne 0$ (Sun, Theorem 1.1(ii)).
-- Prove that for every integer $m$, $m \ne 0$ if and only if $m = (2x+1)(3y+1)$ for some integers $x$ and $y$ (used without proof in Sun, (1.5), citing Tung).
+- Prove that for every [recursively enumerable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set $\mathcal{A} \subseteq \mathbb{N}$ there is a polynomial $P_{\mathcal{A}}(z_0, \dots, z_9)$ with integer coefficients such that, for every $a \in \mathbb{N}$, if $P_{\mathcal{A}}(a, z_1, \dots, z_9) = 0$ for some integers $z_1, \dots, z_8$ and $z_9 \ge 0$ then $a \in \mathcal{A}$, and if $a \in \mathcal{A}$ then for every integer $Z > 0$ there are integers $z_1, \dots, z_9 \ge Z$ with $P_{\mathcal{A}}(a, z_1, \dots, z_9) = 0$ (Sun, 2021, Theorem 1.1(i)).
+- Prove that for every recursively enumerable set $\mathcal{A} \subseteq \mathbb{N}$ there is a polynomial $Q_{\mathcal{A}}(z_0, \dots, z_{10})$ with integer coefficients such that, for every $a \in \mathbb{N}$, $a \in \mathcal{A}$ if and only if $Q_{\mathcal{A}}(a, z_1, \dots, z_{10}) = 0$ for some integers $z_1, \dots, z_9$ and $z_{10} \ne 0$ (Sun, 2021, Theorem 1.1(ii)).
+- Prove Tung's identity: for every integer $m$, $m \ne 0$ if and only if $m = (2x+1)(3y+1)$ for some integers $x$ and $y$ (used without proof in Sun, 2021, (1.5), citing S. P. Tung, *On weak number theories*, 1985).
+- Prove the lemma expressing $P \ne 0$ existentially: for every integer $P$, $P \ne 0$ if and only if $P = x$ for some integer $x \ne 0$ (Sun, 2021, proof of Corollary 1.4).
 
 ## Sources
 

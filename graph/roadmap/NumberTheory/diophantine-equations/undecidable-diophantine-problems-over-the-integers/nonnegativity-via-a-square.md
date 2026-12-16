@@ -12,7 +12,7 @@ None.
 
 ## Expansion
 
-- Prove that for every positive integer $D$ that is not a square, $y^2 - D x^2 = 1$ has a solution in integers with $x \ne 0$ (used without proof in Sun, proof of Lemma 5.5).
+- Prove that for every positive integer $D$ that is not a square, $y^2 - D x^2 = 1$ has a solution in integers with $x \ne 0$ (used without proof in Sun, 2021, proof of Lemma 5.5).
 
 ## Sources
 
