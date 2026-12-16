@@ -23,16 +23,17 @@ namespace Cslib.Algorithms.Lean.ConsecutiveOnes
 open Finset
 variable {n : ℕ}
 
-/-- **Verify a proposed family of impossible subsets using only the original row
-constraints.** No count or answer from the optimizer is used by the checker.
+/-- **Verify a proposed family of impossible subsets using only the original row constraints.**
+`checkDead rows D` is true exactly when `univ ∈ D`, `∅ ∉ D`, and `T.erase x ∈ D` for every `T ∈ D`
+and every `x ∈ T` with `Allows rows T x`.
 
 Source: inductive obstruction in the admissible-transition subset graph. -/
 @[expose] def checkDead (rows : List (Finset (Fin n))) (D : Finset (Finset (Fin n))) :=
   decide (univ ∈ D ∧ ∅ ∉ D ∧ ∀ T ∈ D, ∀ x ∈ T, Allows rows T x → T.erase x ∈ D)
 
-/-- **Any accepted negative certificate rules out every valid original-column order.**
-Every valid move would stay inside the certificate, but the completed empty subset is
-outside. This is stronger than finding a gap in a single permutation.
+-- Every valid move would stay inside the certificate, but the completed empty subset is outside.
+/-- **Any accepted negative certificate rules out every valid original-column order.** If
+`checkDead rows D` holds, no list `l` satisfies `Valid rows univ l`.
 
 Source: finite path invariance under the exact boundary recurrence. -/
 theorem checkDead_sound {rows : List (Finset (Fin n))} {D} (ok : checkDead rows D) :
@@ -46,9 +47,10 @@ theorem checkDead_sound {rows : List (Finset (Fin n))} {D} (ok : checkDead rows 
                      exact ih _ (closed T mem x mx allow) rest
   rintro ⟨l,h⟩; exact bad l univ start h
 
-/-- **Construct the family of zero-count subsets** from the fully materialized table.
-It may be larger than a minimal obstruction. It is not asserted to be a forbidden
-submatrix or a linear-size PQ-tree certificate.
+-- It may be larger than a minimal obstruction, and it is not asserted to be a forbidden submatrix
+-- or a linear-size PQ-tree certificate.
+/-- **Construct the family of zero-count subsets.** `dead rows` is the set of column subsets `T`
+whose count in `build rows n` is `0`.
 
 Source: zero-completion boundary states of the exact counting recurrence here. -/
 @[expose] def dead (rows : List (Finset (Fin n))) :=
@@ -56,8 +58,7 @@ Source: zero-completion boundary states of the exact counting recurrence here. -
   univ.filter (fun T => count B T = 0)
 
 /-- **The constructed negative certificate passes exactly on infeasible instances.**
-The independent verifier therefore does not need to trust the method that proposed
-the dead-set family.
+`checkDead rows (dead rows)` holds exactly when no list `l` satisfies `Valid rows univ l`.
 
 Source: exact subset counts and the extension lemma `valid_cons`. -/
 theorem checkDead_complete (rows : List (Finset (Fin n))) :

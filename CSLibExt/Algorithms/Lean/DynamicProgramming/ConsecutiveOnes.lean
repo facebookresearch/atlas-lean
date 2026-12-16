@@ -25,15 +25,16 @@ namespace Cslib.Algorithms.Lean.ConsecutiveOnes
 open Finset List.OneBlock
 variable {m n : ℕ}
 
-/-- **Ones of each original row**, as sets of original column IDs.
+/-- **Ones of each original row.** `supports A` lists, for each row `r` in order, the set of columns
+`c` with `A r c = true`.
 
 Source: support representation of the consecutive-subset problem. -/
 @[expose] def supports (A : Fin m → Fin n → Bool) :=
   List.ofFn (fun r => univ.filter (fun c => A r c))
 
-/-- **The literal positional requirement for a proposed column permutation.** Between
-two ones of any row every intervening position must also be a one. Empty rows and rows
-with one marked position satisfy the requirement automatically.
+/-- **The literal positional requirement for a proposed column permutation.** `Accepts A σ` holds
+when position `p` of the reordered matrix holds original column `σ p`, and in every row, whenever
+positions `i ≤ j ≤ k` have ones at `σ i` and `σ k`, there is also a one at `σ j`.
 
 Source: the `HasConsecutiveOnes` predicate in namespace
 `MetaMathlibExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentation`, with no matrix edits. -/
@@ -44,9 +45,9 @@ private theorem positions (P : Fin n → Prop) (σ : Equiv.Perm (Fin n)) :
     Block P (List.ofFn σ) ↔ ∀ i j k, i ≤ j → j ≤ k → P (σ i) → P (σ k) → P (σ j) := by
   rw [block_iff]; simp only [Fin.forall_iff,List.length_ofFn,List.get_ofFn,Fin.cast_mk,Fin.mk_le_mk]
 
-/-- **A permutation's column list is a valid complete suffix iff its permuted matrix
-has consecutive ones in every row.** The direction is position-to-original-column,
-not its inverse.
+-- The direction is position-to-original-column, not its inverse.
+/-- **A permutation's column list is a valid complete suffix iff its permuted matrix has consecutive
+ones in every row.** `Valid (supports A) univ (List.ofFn σ)` holds exactly when `Accepts A σ` holds.
 
 Source: `List.OneBlock.block_iff` applied to the original Boolean matrix. -/
 theorem valid_order (A : Fin m → Fin n → Bool) (σ : Equiv.Perm (Fin n)) :
@@ -59,8 +60,8 @@ theorem valid_order (A : Fin m → Fin n → Bool) (σ : Equiv.Perm (Fin n)) :
     simpa using (positions _ σ).mp h
   · intro h R mr; obtain ⟨r,rfl⟩ := mr; apply (positions _ σ).mpr; simpa using h r
 
-/-- **Every complete original-ID list represents a column permutation.** Surjectivity
-requires that no original column is omitted; injectivity uses no repeated positions.
+/-- **Every complete original-ID list represents a column permutation.** If `l` has no repeated
+entry and contains every column, then `l = List.ofFn σ` for some permutation `σ`.
 
 Source: list lookup on a complete duplicate-free list. -/
 theorem exists_order {l : List (Fin n)} (nd : l.Nodup) (ids : l.toFinset = univ) :
@@ -75,9 +76,11 @@ theorem exists_order {l : List (Fin n)} (nd : l.Nodup) (ids : l.toFinset = univ)
   · simp [size]
   · intro i hi hl; simp [List.getElem_ofFn,σ,f]
 
-/-- **Return the exact count and one order when one exists.** The count is over
-original labeled columns. Even if all rows are empty, distinct column permutations
-are still distinct answers. A zero count is accompanied by no witness.
+-- The count is over original labeled columns: even if all rows are empty, distinct column
+-- permutations are distinct answers.
+/-- **Return the exact count and one order when one exists.** `solve A` is the pair of the count
+stored for the full column set in `build (supports A) n` and the order `trace` reconstructs from
+that table.
 
 Source: subset-count table and positive-branch traceback proved here. -/
 @[expose] def solve (A : Fin m → Fin n → Bool) :=
@@ -85,9 +88,10 @@ Source: subset-count table and positive-branch traceback proved here. -/
   (count B univ,trace rows B n univ)
 
 open Classical in
-/-- **Exact cardinality, recognition and witness on the positional matrix predicate.**
-The result counts permutations `σ : Equiv.Perm (Fin n)` themselves, not a quotient by
-identical rows or columns, and returns an actual positional reading of such a permutation.
+-- The count is of permutations themselves, not a quotient by identical rows or columns.
+/-- **Exact cardinality, recognition and witness on the positional matrix predicate.** The count of
+`solve A` is the number of permutations `σ` with `Accepts A σ`; `solve A` returns an order exactly
+when such a `σ` exists; and every returned list is `List.ofFn σ` for some `σ` with `Accepts A σ`.
 
 Source: finite bijection between accepting permutations and valid column lists proved here. -/
 theorem solve_spec (A : Fin m → Fin n → Bool) :

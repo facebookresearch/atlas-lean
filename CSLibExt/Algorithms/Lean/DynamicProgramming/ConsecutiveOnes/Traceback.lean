@@ -23,15 +23,16 @@ namespace Cslib.Algorithms.Lean.ConsecutiveOnes
 open Finset
 variable {n : ℕ}
 
-/-- **Columns that can start at least one completion.** A legal boundary test alone
-is not enough: the remaining subset must have a positive completion count.
+/-- **Columns that can start at least one completion.** `available rows B T` lists, in increasing
+order, the columns `x` of `T` with `Allows rows T x` and `0 < count B (T.erase x)`.
 
 Source: certified branch viability derived from the exact subset counts here. -/
 @[expose] def available (rows : List (Finset (Fin n))) (B : Table n) (T : Finset (Fin n)) :=
   T.sort.filter (fun x => decide (Allows rows T x ∧ 0 < count B (T.erase x)))
 
-/-- **A listed next column occurs first in a genuinely valid completion**, and all
-possible first choices are listed.
+/-- **A listed next column occurs first in a genuinely valid completion.** For the table
+`build rows n`, `x` is in `available rows (build rows n) T` exactly when `Valid rows T (x :: q)` for
+some `q`.
 
 Source: exact count positivity and the boundary step equivalence. -/
 theorem mem_available (rows : List (Finset (Fin n))) (T x) :
@@ -42,9 +43,10 @@ theorem mem_available (rows : List (Finset (Fin n))) (T x) :
   · rintro ⟨q,ok⟩; obtain ⟨m,h,rest⟩ := (valid_cons ..).mp ok
     exact ⟨m,h,q,(mem_family ..).mpr rest⟩
 
-/-- **Follow positive counts to construct one original-column order.** The guarantee uses
-the table built for these rows and depth equal to the remaining cardinality. Depth zero
-returns the empty list without testing the supplied set.
+-- The guarantee uses the table built for these rows and depth equal to the remaining cardinality.
+/-- **Follow positive counts to construct one original-column order.** `trace rows B 0 T = some []`;
+at depth `k + 1`, `trace` takes the first column `x` of `available rows B T`, if any, and prepends
+it to `trace rows B k (T.erase x)`.
 
 Source: positive-count traceback through the subset table. -/
 def trace (rows : List (Finset (Fin n))) (B : Table n) : ℕ → Finset (Fin n) → Option (List (Fin n))
@@ -54,8 +56,10 @@ def trace (rows : List (Finset (Fin n))) (B : Table n) : ℕ → Finset (Fin n) 
     let l ← trace rows B k (T.erase x)
     return x::l
 
-/-- **Reconstruction succeeds exactly on completable subsets and its answer is valid.**
-In particular a zero count is never confused with the one empty completion.
+-- In particular a zero count is never confused with the one empty completion.
+/-- **Reconstruction succeeds exactly on completable subsets and its answer is valid.** For the
+table `build rows n` and depth `T.card`, `trace rows (build rows n) T.card T` returns a list exactly
+when some `l` satisfies `Valid rows T l`, and every returned list satisfies it.
 
 Source: induction on remaining cardinality using `mem_available`. -/
 theorem trace_spec (rows : List (Finset (Fin n))) (T : Finset (Fin n)) :
@@ -87,8 +91,10 @@ theorem trace_spec (rows : List (Finset (Fin n))) (T : Finset (Fin n)) :
       intro u hu; rw [ans,Option.some.injEq] at hu; subst u
       exact (valid_cons ..).mpr ⟨m,allow,sound l ret⟩
 
-/-- **Optional enumeration of the whole feasible order family.** It may be factorial
-in output size even though counting does not enumerate full permutations.
+-- It may be factorial in output size even though counting does not enumerate full permutations.
+/-- **Optional enumeration of feasible orders.** `enumerate rows B 0 T = [[]]`, and at depth `k + 1`
+it lists `x :: q` for each `x` in `available rows B T` and each `q` in the depth-`k` enumeration of
+`T.erase x`, with duplicates removed.
 
 Source: disjoint enumeration over positive first-column branches. -/
 def enumerate (rows : List (Finset (Fin n))) (B : Table n) :
@@ -97,7 +103,9 @@ def enumerate (rows : List (Finset (Fin n))) (B : Table n) :
   | k+1,T => ((available rows B T).flatMap (fun x =>
       (enumerate rows B k (T.erase x)).map (List.cons x))).dedup
 
-/-- **Optional enumeration agrees exactly with the reference set and has no duplicates.**
+/-- **Optional enumeration agrees exactly with the reference set and has no duplicates.** For the
+table `build rows n` and depth `T.card`, `enumerate rows (build rows n) T.card T` has no repeated
+entry and its set of entries is `family rows T`.
 
 Source: disjoint first-choice semantics and certified positive subset counts. -/
 theorem enumerate_spec (rows : List (Finset (Fin n))) (T : Finset (Fin n)) :

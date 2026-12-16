@@ -26,14 +26,15 @@ namespace Cslib.Algorithms.Lean.ConsecutiveOnes
 open Finset
 variable {n : ℕ}
 
-/-- **Column subsets of a fixed cardinality**, generated from subsequences of the
-increasing list of original IDs.
+/-- **Column subsets of a fixed cardinality.** `keys n k` lists the sets of entries of the
+length-`k` sublists of `List.finRange n`, in the order that `List.sublistsLen` gives.
 
 Source: `List.sublistsLen` on `List.finRange`. -/
 @[expose] def keys (n k : ℕ) := ((List.finRange n).sublistsLen k).map List.toFinset
 
-/-- **A cardinality layer has a binomial number of records.** This counts states, not
-the time spent on row checks or association-list lookups.
+-- This counts states, not the time spent on row checks or association-list lookups.
+/-- **A cardinality layer has a binomial number of records.** The list `keys n k` has length
+$\binom{n}{k}$.
 
 Source: Mathlib `List.length_sublistsLen`. -/
 theorem keys_length (n k : ℕ) : (keys n k).length = n.choose k := by
@@ -46,20 +47,21 @@ private theorem has_key (T : Finset (Fin n)) : T ∈ keys n T.card := by
   have len : l.length = T.card := by rw [← same,List.toFinset_card_of_nodup nd]
   exact List.mem_map.mpr ⟨l,List.mem_sublistsLen.mpr ⟨List.filter_sublist,len⟩,same⟩
 
-/-- **All stored cardinality layers** of subset/count records. The earlier layers
-remain available during witness reconstruction.
+/-- **All stored cardinality layers.** A `Table n` is a list of layers, each a list of pairs of a
+column subset and a count.
 
-Source: subset table representation here. -/
+Source: defined here (subset table representation). -/
 abbrev Table (n : ℕ) := List (List (Finset (Fin n) × ℕ))
 
-/-- **Lookup the completion count** at the subset's cardinality index. An unavailable
-entry would default to zero; `count_correct` proves every relevant entry was computed.
+/-- **Lookup the completion count.** `count B T` is the count paired with `T` in layer `T.card` of
+`B`, or `0` if there is none.
 
 Source: lookup for the materialized subset layers here. -/
 @[expose] def count (B : Table n) (T : Finset (Fin n)) := ((B[T.card]?.getD []).lookup T).getD 0
 
-/-- **Build all layers through a chosen cardinality.** The empty suffix contributes
-one, and every subsequent nonempty state sums admissible first-column branches.
+/-- **Build all layers through a chosen cardinality.** `build rows 0 = [[(∅, 1)]]`, and
+`build rows (k + 1)` appends to `build rows k` the layer pairing each `T` in `keys n (k + 1)` with
+`addBranches rows T (count (build rows k))`.
 
 Source: disjoint recurrence `addBranches_card` implemented bottom-up. -/
 def build (rows : List (Finset (Fin n))) : ℕ → Table n
@@ -80,9 +82,9 @@ private theorem lookup_key (ks : List (Finset (Fin n))) (f : Finset (Fin n) → 
     · have e := beq_eq_false_iff_ne.mpr (Ne.symm eq)
       simpa [List.lookup_cons,e] using ih ((List.mem_cons.mp m).resolve_left (Ne.symm eq))
 
-/-- **Every computed count is the exact number of distinct legal column completions.**
-At the full set this counts all labeled column orders; zero is an impossibility result
-rather than a missing predecessor or search cutoff.
+/-- **Every computed count is the exact number of distinct legal column completions.** For `T` with
+at most `k` elements, `count (build rows k) T` is the number of elements of `family rows T`, that
+is, of valid labeled orders of `T`.
 
 Source: induction over actual table lookups using the disjoint first-choice count. -/
 theorem count_correct (rows : List (Finset (Fin n))) (k T) (sz : T.card ≤ k) :
