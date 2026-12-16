@@ -158,7 +158,7 @@ discriminant $\Delta$ number $2^{\omega(\Delta)}$ if $\Delta \equiv 0 \pmod{32}$
 $2^{\omega(\Delta) - 2}$ if $\Delta \equiv 4 \pmod{16}$, and $2^{\omega(\Delta) - 1}$ otherwise.
 
 Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
-$\mathbb{C}^n$* (preprint arXiv:2405.06456v2, proof of Proposition 7.6,
+ℂⁿ* (preprint arXiv:2405.06456v2, proof of Proposition 7.6,
 p. 21)][fowler2026andreoort]. The count is `BinaryQuadraticForm.ncard_ambiguous_reduced_forms` with
 $d = |\Delta|$. -/
 theorem nat_card_twoTorsion {D : ℤ} [Fact (¬ IsSquare D)] [Fact (D % 4 = 0 ∨ D % 4 = 1)]
@@ -198,7 +198,7 @@ $D \not\equiv 0 \pmod{32}$ and $D \not\equiv 4 \pmod{16}$ for a fundamental $D$)
 theorem gives the divisibility.
 
 Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
-$\mathbb{C}^n$* (preprint arXiv:2405.06456v2, proof of Proposition 2.6,
+ℂⁿ* (preprint arXiv:2405.06456v2, proof of Proposition 2.6,
 p. 8)][fowler2026andreoort]. -/
 theorem two_pow_dvd_gaussClassNumber {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D) :
@@ -215,7 +215,7 @@ distinct primes dividing $D$, $h(D)$ is the Gauss class number and $v_2(h(D))$ i
 integer $k$ with $2^k \mid h(D)$.
 
 Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
-$\mathbb{C}^n$* (preprint arXiv:2405.06456v2, proof of Proposition 2.6,
+ℂⁿ* (preprint arXiv:2405.06456v2, proof of Proposition 2.6,
 p. 8)][fowler2026andreoort]. -/
 theorem card_primeFactors_sub_one_le_padicValNat_gaussClassNumber {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D) :

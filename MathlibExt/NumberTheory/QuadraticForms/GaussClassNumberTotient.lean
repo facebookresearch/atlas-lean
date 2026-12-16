@@ -1101,7 +1101,7 @@ Here $h(d)$ is the Gauss class number `gaussClassNumber d`, the number of primit
 definite Gauss-reduced binary quadratic forms of discriminant $d$.
 
 Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
-$\mathbb{C}^n$* (proof of Proposition 2·7, pp. 615–616)][fowler2026andreoort], which derives
+ℂⁿ* (proof of Proposition 2·7, pp. 615–616)][fowler2026andreoort], which derives
 both bounds from the class number formula for imaginary quadratic orders
 (Cox, *Primes of the form* $x^2 + ny^2$, Theorem 7.24, as cited there). -/
 public theorem gaussClassNumber_mul_totient_le {D : ℤ}
