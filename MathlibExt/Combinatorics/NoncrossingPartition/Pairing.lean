@@ -529,14 +529,12 @@ perfect matching `f`. -/
 def matchingPartition {f : ℕ → ℕ} (hf : IsNCMatching n f) : SetPartition n :=
   Finpartition.ofSetoid (matchingSetoid hf)
 
-theorem mem_part_matchingPartition {f : ℕ → ℕ} (hf : IsNCMatching n f) (x y : Fin n) :
-    y ∈ (matchingPartition hf).part x ↔ (y : ℕ) = x ∨ (y : ℕ) = f x :=
-  Finpartition.mem_part_ofSetoid_iff_rel
-
 theorem part_matchingPartition {f : ℕ → ℕ} (hf : IsNCMatching n f) (x : Fin n) :
     (matchingPartition hf).part x = {x, ⟨f x, hf.lt x x.2⟩} := by
   ext y
-  rw [mem_part_matchingPartition, mem_insert, mem_singleton, Fin.ext_iff, Fin.ext_iff]
+  rw [matchingPartition, Finpartition.mem_part_ofSetoid_iff_rel]
+  change (y : ℕ) = x ∨ (y : ℕ) = f x ↔ _
+  rw [mem_insert, mem_singleton, Fin.ext_iff, Fin.ext_iff]
 
 theorem isPairPartition_matchingPartition {f : ℕ → ℕ} (hf : IsNCMatching n f) :
     IsPairPartition (matchingPartition hf) := by
@@ -551,12 +549,12 @@ theorem isNoncrossing_matchingPartition {f : ℕ → ℕ} (hf : IsNCMatching n f
   rintro ⟨a, b, c, d, hab, hbc, hcd, hac, hbd, hne⟩
   have hc : (c : ℕ) = f a := by
     have : c ∈ (matchingPartition hf).part a := by rw [hac]; exact mem_part_self _ c
-    rcases (mem_part_matchingPartition hf a c).1 this with h | h
+    rcases (Finpartition.mem_part_ofSetoid_iff_rel (s := matchingSetoid hf)).1 this with h | h
     · exact absurd (Fin.ext h) (ne_of_gt (hab.trans hbc))
     · exact h
   have hd : (d : ℕ) = f b := by
     have : d ∈ (matchingPartition hf).part b := by rw [hbd]; exact mem_part_self _ d
-    rcases (mem_part_matchingPartition hf b d).1 this with h | h
+    rcases (Finpartition.mem_part_ofSetoid_iff_rel (s := matchingSetoid hf)).1 this with h | h
     · exact absurd (Fin.ext h) (ne_of_gt (hbc.trans hcd))
     · exact h
   have hab' : (a : ℕ) < b := hab
