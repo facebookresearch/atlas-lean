@@ -225,7 +225,6 @@ private lemma counterexample :
       ∀ N : Subgroup (Lamps ≀ᵣ AltFive), N.Normal → F ≤ N → ¬ N.index.Prime := by
   classical
   let : Fintype AltFive := Fintype.ofFinite _
-  let (p : PrimeOfSixty) : NeZero p.val := ⟨(Nat.mem_primeFactors.mp p.property).1.ne_zero⟩
   let π : Lamps ≀ᵣ AltFive →* AltFive := rightHom
   have hπ : Function.Surjective π := fun b => ⟨inl b, fun_id b⟩
   have hbase : π.ker ≠ ⊤ := by
