@@ -26,8 +26,10 @@ the fundamental group of the closed orientable surface of genus $g$. The domino 
 
 ## Expansion
 
-- Prove that $G_1 \cong \mathbb{Z}^2$ (Aubrun, Barbieri and Moutot, 2019, Section 5.1).
-- Prove that the domino problem of $G_1$ is equivalent to the Wang tiling problem (Aubrun, Barbieri and Moutot, 2019, Section 5.1).
+For $g = 1$, $G_1 \cong \mathbb{Z}^2$ and the domino problem is the Wang tiling problem, undecidable by Berger. For $g \ge 2$ all the groups $G_g$ are commensurable, and decidability of the domino problem is a commensurability invariant, so the case $g = 2$ suffices. The source proves that the domino problem is undecidable on every orbit graph of a non-deterministic substitution with an expanding eigenvalue (Theorem 7), extending Kari's theorem for the hyperbolic plane, and then finds such an orbit graph inside the Cayley graph of $G_2$, with labels that are computable locally, giving a reduction to the domino problem of $G_2$. The source also notes that if every one-ended hyperbolic group contains a surface group (Gromov's question), then a hyperbolic group has decidable domino problem exactly when it is virtually free.
+
+- Prove that $G_1 \cong \mathbb{Z}^2$ (stated without proof in Aubrun, Barbieri and Moutot, 2019, Section 5.1).
+- Prove that the domino problem of $G_1$ is equivalent to the Wang tiling problem (used without proof in Aubrun, Barbieri and Moutot, 2019, Section 5.1, citing Berger, 1966).
 - Prove that the surface groups $G_g$ for $g \ge 2$ are pairwise commensurable (used without proof in Aubrun, Barbieri and Moutot, 2019, Section 5.1, citing Climenhaga and Katok, From Groups to Geometry and Back, 2017, Proposition 6.7).
 
 ## Sources
