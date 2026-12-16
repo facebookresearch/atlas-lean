@@ -22,6 +22,7 @@
 - [Proper inclusion for polynomial gate-list families](proper-inclusion-of-polynomial-gate-families-in-boolean-sum-families.md)
 - [Same-characteristic transfer of exact gate lists](same-characteristic-transfer-of-exact-gate-lists.md)
 - [Exact determinant bounds from smooth initial forms](smooth-initial-form-exact-determinant-bound.md)
+- [Nisan's theorem: exact rank characterization and exponential lower bounds for non-commutative ABPs](nisan-noncommutative-abp-lower-bound.md)
 - [The contracting case: exact gate bound for the Hamiltonian cycle polynomial and the permanent](the-contracting-case-exact-gate-bound.md)
 - [The flat case: exact gate bound for the Hamiltonian cycle polynomial and the permanent](the-flat-case-exact-gate-bound.md)
 - [The Hamiltonian cycle polynomial is complete for grid sums](the-hamiltonian-cycle-polynomial-is-complete-for-grid-sums.md)
