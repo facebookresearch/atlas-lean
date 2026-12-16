@@ -156,7 +156,7 @@ def AdmitsLowRankDecomposition (T : S × A → Measure S) (d : ℕ) : Prop :=
     ∃ (φ : S × A → EuclideanSpace ℝ (Fin d)) (μ : Fin d → SignedMeasure S),
       IsLowRankDecomposition T φ μ
 
-/-- **Low-rank Markov decision process.** Consider an episodic Markov decision process with a
+/-- **Low-rank Markov decision process.** Take an episodic Markov decision process with a
 measurable state space $S$, a measurable action space $A$ and stages $h = 0, \dots, H - 1$, given
 by transition kernels $T_h$ from $S \times A$ to $S$: measurable maps
 $(x, a) \mapsto T_h(\cdot \mid x, a)$ into the measures on $S$, for the product σ-algebra on
@@ -178,10 +178,10 @@ In Lean the kernels are `T : Fin H → Kernel (S × A) S`, $\mathbb{R}^d$ is
 integrated normalization `IntegratedNormalization`, and the definition asks
 `AdmitsLowRankDecomposition` at every stage (`isLowRankMDP_iff`).
 
-Source claims: Agarwal and coauthors consider an episodic Markov decision process $\mathcal{M}$
-with episode length $H \in \mathbb{N}$, state space $\mathcal{X}$ and finite action space
-$\mathcal{A} = \{1, \ldots, K\}$, with a fixed starting state and a single available action at
-time $0$ (Section 2, p. 2). They state the definition for densities: an operator
+Source claims: Agarwal and coauthors work in an episodic setting: a Markov decision process
+$\mathcal{M}$ with episode length $H \in \mathbb{N}$, state space $\mathcal{X}$ and finite action
+space $\mathcal{A} = \{1, \ldots, K\}$, with a fixed starting state and a single available action
+at time $0$ (Section 2, p. 2). They state the definition for densities: an operator
 $T : \mathcal{X} \times \mathcal{A} \to \Delta(\mathcal{X})$ has a low-rank decomposition of
 dimension $d \in \mathbb{N}$ when there are embeddings
 $\phi^\star : \mathcal{X} \times \mathcal{A} \to \mathbb{R}^d$ and
