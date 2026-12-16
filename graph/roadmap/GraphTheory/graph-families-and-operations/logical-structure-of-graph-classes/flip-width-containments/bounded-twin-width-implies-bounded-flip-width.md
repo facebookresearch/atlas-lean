@@ -24,9 +24,10 @@ The flipper follows an uncontraction sequence of red degree at most $d$. After t
 
 ## Expansion
 
-- Prove that a graph of twin-width at most $d\le1$ has twin-width at most $2$ (not covered in Toruńczyk, 2023, Theorem 7.1).
-- Prove that $\mathrm{fw}_0(G)\le 3$ for every graph $G$ (not covered in Toruńczyk, 2023, Theorem 7.1).
+- Prove that a graph of twin-width at most $d\le1$ has twin-width at most $2$ (not covered in Toruńczyk, 2024, arXiv:2302.00352v3, Theorem 7.1).
+- Prove that $\mathrm{fw}_0(G)\le 3$ for every graph $G$ (not covered in Toruńczyk, 2024, arXiv:2302.00352v3, Theorem 7.1).
 
 ## Sources
 
 - S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023; full version arXiv:2302.00352v3, Theorems 2.7 and 7.1, Appendix G.1, and the subcubic counterexample immediately after Theorem 7.1 (citing Bonnet et al., *Twin-width II: small classes*). For the expansion comparison see Theorem 2.5(3) and Example 3.2.
+- Toruńczyk, arXiv:2302.00352v3 (2024), read; published as the work cited above.

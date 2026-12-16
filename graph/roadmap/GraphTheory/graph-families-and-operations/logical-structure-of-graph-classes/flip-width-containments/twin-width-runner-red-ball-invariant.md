@@ -38,8 +38,9 @@ $$
 
 ## Expansion
 
-- Prove that every $P\in\mathcal R$ is homogeneous toward every $Q\in B^i_{2r-1}(\mathcal F)$: all pairs in $P\times Q$ are edges of $G$, or all are nonedges (stated without proof in Toruńczyk, 2023, Appendix G.1, Claim G.2).
+- Prove that every $P\in\mathcal R$ is homogeneous toward every $Q\in B^i_{2r-1}(\mathcal F)$: all pairs in $P\times Q$ are edges of $G$, or all are nonedges (stated without proof in Toruńczyk, 2024, arXiv:2302.00352v3, Appendix G.1, Claim G.2).
 
 ## Sources
 
 - S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023, 663–700, doi:10.1109/FOCS57990.2023.00045; full version arXiv:2302.00352v3, Appendix G.1, Claim G.3 and the singleton-partition conclusion of the proof; §5, flipper-game timing.
+- Toruńczyk, arXiv:2302.00352v3 (2024), read; published as the work cited above.

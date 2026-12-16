@@ -32,8 +32,9 @@ $$
 
 ## Expansion
 
-- Prove that $|B^i_{2r}(\mathcal F)|\le 2(d+3)d^{2r}$ (stated without proof in Toruńczyk, 2023, Appendix G.1, display after Claim G.2).
+- Prove that $|B^i_{2r}(\mathcal F)|\le 2(d+3)d^{2r}$ (stated without proof in Toruńczyk, 2024, arXiv:2302.00352v3, Appendix G.1, display after Claim G.2).
 
 ## Sources
 
 - S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023, 663–700, doi:10.1109/FOCS57990.2023.00045; full version arXiv:2302.00352v3, Appendix G.1, definition of $\mathcal P_i'$ and the displayed bound on its size immediately following Claim G.2.
+- Toruńczyk, arXiv:2302.00352v3 (2024), read; published as the work cited above.
