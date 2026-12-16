@@ -627,7 +627,7 @@ private theorem coupling_tv {α : Type*} [PseudoMetricSpace α] [Fintype α]
     (K : α → PMF α) (C : α → α → PMF (α × α))
     (hC_fst : ∀ x y, (C x y).map Prod.fst = K x)
     (hC_snd : ∀ x y, (C x y).map Prod.snd = K y)
-    {β δ : ℝ} (hδ : 0 < δ)
+    {β δ : ℝ} (hβ : β ≤ 1) (hδ : 0 < δ)
     (hdist : ∀ x y : α, x ≠ y → δ ≤ dist x y)
     (hcontract : ∀ x y, ∑ z, (C x y z).toReal * dist z.1 z.2 ≤
       β * dist x y)
@@ -664,7 +664,7 @@ theorem path_coupling_tv {α : Type*} [PseudoMetricSpace α] [Fintype α]
     (Cadj : ∀ x y, Adj x y → PMF (α × α))
     (hCadj_fst : ∀ x y (h : Adj x y), (Cadj x y h).map Prod.fst = K x)
     (hCadj_snd : ∀ x y (h : Adj x y), (Cadj x y h).map Prod.snd = K y)
-    {β δ : ℝ} (_hβ : β ≤ 1) (hδ : 0 < δ)
+    {β δ : ℝ} (hβ : β ≤ 1) (hδ : 0 < δ)
     (hdist : ∀ x y : α, x ≠ y → δ ≤ dist x y)
     (hcontract_adj : ∀ x y (h : Adj x y),
       ∑ z, ((Cadj x y h) z).toReal * dist z.1 z.2 ≤ β * dist x y)
@@ -674,6 +674,6 @@ theorem path_coupling_tv {α : Type*} [PseudoMetricSpace α] [Fintype α]
   choose C hC_fst hC_snd hC_contract using
     fun x y => coupling_of_path K Adj Cadj hCadj_fst hCadj_snd
       hcontract_adj (hpath x y)
-  exact coupling_tv K C hC_fst hC_snd hδ hdist hC_contract x y t
+  exact coupling_tv K C hC_fst hC_snd hβ hδ hdist hC_contract x y t
 
 end MathlibExt.Probability.PathCoupling

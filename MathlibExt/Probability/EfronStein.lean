@@ -118,7 +118,7 @@ private theorem var_eq_half_pair
 
 /-- The product weight sums to one. -/
 private theorem sum_eweight_eq_one
-    (α : Type*) [Fintype α]
+    (α : Type*) [Fintype α] [Nonempty α]
     (n : ℕ)
     (p : α → ℝ)
     (hp_sum : ∑ a : α, p a = 1) :
@@ -128,7 +128,7 @@ private theorem sum_eweight_eq_one
 
 -- E-versions by defeq
 private theorem update_consEquiv_zero
-    (α : Type*)
+    (α : Type*) [Nonempty α]
     (n : ℕ)
     (a b : α) (y : Fin n → α) :
     Function.update (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) 0 b
@@ -136,7 +136,7 @@ private theorem update_consEquiv_zero
   Fin.update_cons_zero (α := fun _ => α) a y b
 
 private theorem update_consEquiv_succ
-    (α : Type*)
+    (α : Type*) [Nonempty α]
     (n : ℕ)
     (k : Fin n) (a b : α) (y : Fin n → α) :
     Function.update (Fin.consEquiv (fun _ : Fin (n + 1) => α) (a, y)) k.succ b
@@ -144,7 +144,7 @@ private theorem update_consEquiv_succ
   (Fin.cons_update (α := fun _ => α) a y k b).symm
 
 private theorem weight_consEquiv
-    (α : Type*)
+    (α : Type*) [Nonempty α]
     (n : ℕ)
     (p : α → ℝ)
     (a : α) (y : Fin n → α) :
@@ -229,7 +229,7 @@ private theorem total_variance_nested
 
 /-- Fiber form of total variance, with explicit cons expressions. -/
 private theorem fiber_total_variance
-    (α : Type*) [Fintype α]
+    (α : Type*) [Fintype α] [Nonempty α]
     (n : ℕ)
     (p : α → ℝ)
     (f : (Fin (n + 1) → α) → ℝ)
