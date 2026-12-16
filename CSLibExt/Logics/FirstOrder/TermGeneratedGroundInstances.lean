@@ -40,7 +40,7 @@ empty assignment of ground terms; the empty clause can be represented by the fal
 in that context.
 This generalizes Waldmann, *Automated Reasoning II*, §3.4, Lemma 3.10, p. 59, from clauses with
 equality to arbitrary formulas. -/
-theorem model_groundInstances_iff {L : Language} {M : Type*} [L.Structure M] [Nonempty M]
+theorem model_groundInstances_iff {L : Language} {M : Type*} [L.Structure M]
     (hgen : Function.Surjective (fun t : L.Term Empty ↦ t.realize (Empty.elim : Empty → M)))
     (N : Set (Σ n : ℕ, L.Formula (Fin n))) :
     (M ⊨ {ψ : L.Sentence | ∃ c ∈ N, ∃ σ : Fin c.1 → L.Term Empty, c.2.subst σ = ψ}) ↔

@@ -230,7 +230,7 @@ public theorem appendHash_binding_and_unforgeability
     {K M PK SK S A D RB RF : ℕ → Type}
     [∀ n, DecidableEq (M n)] [∀ n, DecidableEq (PK n)] [∀ n, DecidableEq (D n)]
     [∀ n, Nonempty (M n)] [∀ n, Nonempty (PK n)]
-    [∀ n, Nonempty (RB n)] [∀ n, Nonempty (RF n)]
+    [∀ n, Nonempty (RB n)]
     (Sch : (n : ℕ) → AggregateScheme (M n) (PK n) (SK n) (S n) (A n))
     (H : (n : ℕ) → HashFamily (K n) (Statement (PK n) (M n)) (D n))
     (AdmB : ((n : ℕ) → BindingAdversary (K n) (PK n) (M n) (A n × D n) (RB n)) → Prop)
