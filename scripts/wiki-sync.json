@@ -178717,6 +178717,7 @@
 "Nat.prime_radix_strong_test": "5b1c485ad6301478",
 "Nat.reverseDigits": "06bd1d55d65476d2",
 "Nat.sigmaStar": "1c587c06ae8c7640",
+"Nat.sophie_germain_factor_of_mersenne": "876892ae6cc8a0f2",
 "Nat.sq_mod_eight": "331b8091ba608cbd",
 "Nat.sq_mod_sixteen_of_odd": "a940675d4d22829d",
 "Nat.sqrt_le_totient_iff": "a843eef614bea36a",
