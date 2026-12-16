@@ -128,7 +128,7 @@ example : ∃ c : ℕ+ → Fin 2, ¬ ∃ x : Fin 2 → ℕ+,
       ring
     rw [heq, Int.fract_add_natCast, Int.fract_eq_self.mpr ⟨by norm_num, by norm_num⟩]
   have h := coloring_avoids_diffsequence_of_fractional_bounds 2 (by decide) _ d
-    (fun i j hij => by dsimp [d]; omega) rfl (by decide) (1 / 2) (1 / 2) (by norm_num)
+    rfl (1 / 2) (1 / 2) (by norm_num)
     (fun n => by rw [hfrac]; norm_num)
   have hlen : Nat.ceil ((((2 : ℕ) : ℝ) * (1 / 2 : ℝ))⁻¹) = 1 := by norm_num
   rw [hlen] at h
