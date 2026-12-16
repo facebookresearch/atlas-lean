@@ -103,14 +103,16 @@ private theorem resistance_lt {a L k h b₁ b₂ : ℝ} (ha : 0 < a) (hL : 0 < L
       div_pos (by linarith) (by positivity)
     linarith
 
-/-- **Critical radius of insulation on a cylinder.** Let `a, L, k, h > 0` (inner radius, length,
-conductivity of the sleeve and outer heat transfer coefficient) and `T_i > T_∞`. For an outer
-radius `b ≥ a`, let the steady outward heat rate be `Q(b) = (T_i - T_∞) / R(b)` with total
-resistance `R(b) = log (b / a) / (2π k L) + 1 / (2π b L h)`, and let `b_c = k / h`. Then:
+/-- **Critical radius of insulation on a cylinder.** Let $a, L, k, h > 0$ be the inner radius,
+the length, the conductivity of the sleeve and the outer heat transfer coefficient, and let
+$T_i > T_\infty$ be the inner-surface and fluid temperatures. For an outer radius $b \ge a$, let
+the steady outward heat rate be $Q(b) = (T_i - T_\infty)/R(b)$, with total resistance
+$R(b) = \log(b/a)/(2\pi k L) + 1/(2\pi b L h)$, and let $b_c = k/h$. Then:
 
-1. if `a < b_c`, `Q` is strictly increasing on `[a, b_c]` and strictly decreasing on `[b_c, ∞)`;
-2. if `a ≥ b_c`, `Q` is strictly decreasing on `[a, ∞)`;
-3. `max a b_c` is the unique outer radius `b ≥ a` at which `Q` is maximal.
+1. if $a < b_c$, $Q$ is strictly increasing on $[a, b_c]$ and strictly decreasing on
+   $[b_c, \infty)$;
+2. if $a \ge b_c$, $Q$ is strictly decreasing on $[a, \infty)$;
+3. $\max(a, b_c)$ is the unique outer radius $b \ge a$ at which $Q$ is maximal.
 
 Source: J. H. Lienhard V and J. H. Lienhard IV, *A Heat Transfer Textbook*, 6th ed., version 6.00,
 https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf, Section 2.3, Example 2.6,
