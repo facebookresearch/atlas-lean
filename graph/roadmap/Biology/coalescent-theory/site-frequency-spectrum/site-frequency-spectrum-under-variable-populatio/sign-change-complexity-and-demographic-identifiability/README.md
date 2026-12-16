@@ -13,4 +13,4 @@ Identifiability of population size histories from the expected site frequency sp
 
 ## Sources
 
-- A. Bhaskar and Y. S. Song, *Descartes' rule of signs and the identifiability of population demographic models from genomic variation data*, The Annals of Statistics 42(6) (2014), 2469–2493, doi:10.1214/14-AOS1264. §2.2, Lemma 1 and its proof, eqs. (7) and (8).
+- A. Bhaskar and Y. S. Song, *Descartes' rule of signs and the identifiability of population demographic models from genomic variation data*, The Annals of Statistics 42(6) (2014), 2469–2493, doi:10.1214/14-AOS1264. §2.2, Lemma 1; §3, its proof, eqs. (7) and (8).
