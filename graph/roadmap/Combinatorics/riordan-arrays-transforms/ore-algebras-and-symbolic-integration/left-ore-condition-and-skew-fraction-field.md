@@ -19,6 +19,9 @@ Because matching the leading term of $U Q$ to $P$ (for $p = \deg P \ge q = \deg 
 
 ## Proof depends on
 
+- [The left Ore test in a ring without zero divisors](../../../Algebra/associative-algebras/embedding-domains-in-skew-fields/ore-localization-of-rings/criterion-without-zero-divisors.md) — supplies Ore data for nonzero denominators.
+- [The numerator homomorphism into a left Ore localization](../../../Algebra/associative-algebras/embedding-domains-in-skew-fields/ore-localization-of-rings/numerator-map.md) — gives the homomorphism from the domain to its localization.
+- [Left regular denominators make the numerator map injective](../../../Algebra/associative-algebras/embedding-domains-in-skew-fields/ore-localization-of-rings/injective-numerator-map.md) — makes this homomorphism an embedding.
 - [Univariate skew-polynomial Ore ring](skew-polynomial-ore-ring.md)
 
 ## Sources
