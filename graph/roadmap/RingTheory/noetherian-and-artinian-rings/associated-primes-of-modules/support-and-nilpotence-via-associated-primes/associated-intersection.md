@@ -18,10 +18,6 @@ Thus $a\in R$ belongs to every associated prime exactly when **one** positive po
 - [Nilpotent scalars are the intersection of the primes in the support](support-intersection.md)
 - [Support is the union of the closed sets of the associated primes](support-union.md)
 
-## Expansion
-
-The proof needs the support-intersection formula together with the description of support by prime containment, at the hypotheses of (13.29) and (17.17).
-
 ## Sources
 
 - Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, Theorem (17.19) and its proof, p. 103; Definitions (13.28), p. 80, and (17.1), p. 101, for the conventions.
