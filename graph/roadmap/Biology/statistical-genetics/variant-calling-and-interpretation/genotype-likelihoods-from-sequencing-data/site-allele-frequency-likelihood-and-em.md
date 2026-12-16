@@ -12,7 +12,7 @@ Outside these conditions no EM update is specified.
 
 ## Remarks
 
-The source's claims beyond the statement above. Li (2011), §2.3.1: “If the estimate does not converge after 10 rounds, we switch to Brent's method.”
+The source's claims beyond the statement above. Li (2011), §2.3.1: when the estimate has not converged within 10 rounds, the method falls back on Brent's method.
 
 ## Sources
 

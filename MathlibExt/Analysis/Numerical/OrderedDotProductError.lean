@@ -122,7 +122,7 @@ theorem product_sub (m : ℕ) (h dh x dx dp : Fin m → ℝ) (k : Fin m) :
 with yhat the m-step zero-initialized left fold and y = sum h_k * x_k. -/
 theorem orderedDotProduct_error_bound (m : ℕ) (h dh x dx dp da : Fin m → ℝ)
     (ex eh ep ea : ℝ)
-    (hex : 0 ≤ ex) (heh : 0 ≤ eh) (hep : 0 ≤ ep) (hea : 0 ≤ ea)
+    (heh : 0 ≤ eh)
     (hdx : ∀ k : Fin m, |dx k| ≤ ex)
     (hdh : ∀ k : Fin m, |dh k| ≤ eh)
     (hdp : ∀ k : Fin m, |dp k| ≤ ep)
@@ -130,9 +130,6 @@ theorem orderedDotProduct_error_bound (m : ℕ) (h dh x dx dp da : Fin m → ℝ
     |outputPerturbed m h dh x dx dp da - outputIdeal m h x|
       ≤ ex * (∑ k : Fin m, |h k|) + eh * (∑ k : Fin m, |x k|)
         + (m : ℝ) * eh * ex + (m : ℝ) * ep + (m : ℝ) * ea := by
-  have _ := hex
-  have _ := hep
-  have _ := hea
   have hfold : outputPerturbed m h dh x dx dp da
       = ∑ k : Fin m, (productPerturbed m h dh x dx dp k + da k) := by
     unfold outputPerturbed
