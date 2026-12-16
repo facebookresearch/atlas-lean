@@ -19,9 +19,16 @@ In particular $L(t)=O(t^{-1})$ as $t\to+\infty$: $tL(t)$ is bounded for all suff
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the displayed integrals use the real parameter.
 - [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the real logarithm is taken only at positive arguments.
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-Attach the truncated integration-by-parts identity and its vanishing endpoint term as the lower cutoff tends to zero, used in §17.4, proof of Theorem 39, p. 70.
+- Prove that, for real $t>0$ and $0<\varepsilon<1/2$, integration by parts with $u\,\Phi'(u)=u-1$ gives
+  $\int_\varepsilon^{1/2}e^{-t\Phi(u)}\,\frac{du}{u}=-\frac1t\Bigl[\frac{e^{-t\Phi(u)}}{u-1}\Bigr]_{u=\varepsilon}^{u=1/2}-\frac1t\int_\varepsilon^{1/2}\frac{e^{-t\Phi(u)}}{(u-1)^2}\,du$
+  (Romik, 2020, §17.4, proof of Theorem 39, p. 70).
+- Prove that the endpoint term at $u=\varepsilon$ tends to $0$ as $\varepsilon\downarrow0$ (stated without proof in Romik, 2020, §17.4, proof of Theorem 39, p. 70).
 
 ## Sources
 

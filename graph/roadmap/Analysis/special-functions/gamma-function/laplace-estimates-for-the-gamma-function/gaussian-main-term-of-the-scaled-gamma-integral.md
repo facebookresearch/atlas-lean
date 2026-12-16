@@ -27,6 +27,13 @@ Here $O(t^{-1/5})$ denotes an error bounded in absolute value by $C t^{-1/5}$ fo
 
 Attach the uniform central-window estimate and a quadratic lower bound for the phase on both sides of its minimum that justify the complementary Gaussian tail in §17.4, proof of Theorem 39, pp. 68–69.
 
+- Prove that $\lvert\Phi(u)-(u-1)^2/2\rvert\le\lvert u-1\rvert^3$ for $1/2\le u\le2$ (stated without proof in Romik, 2020, §17.4, proof of Theorem 39, p. 69).
+- Prove that the substitution $v=\sqrt t\,(u-1)$ gives $\int_{1/2}^{2}e^{-t\Phi(u)}\,\frac{du}{u}=\frac{1}{\sqrt t}\int_{-\sqrt t/2}^{\sqrt t}e^{-t\Phi(1+v/\sqrt t)}\,\frac{dv}{1+v/\sqrt t}$ (Romik, 2020, §17.4, proof of Theorem 39, p. 69).
+- Prove that, for $M=t^{1/10}$, the part of this integral over $\lvert v\rvert\le M$ equals $\sqrt{2\pi/t}\,\bigl(1+O(t^{-1/5})\bigr)$ (stated without proof in Romik, 2020, §17.4, proof of Theorem 39, p. 69).
+- Prove that $\Phi(u)\ge(u-1)^2/2$ for $0<u\le1$ (stated without proof in Romik, 2020, §17.4, proof of Theorem 39, p. 69).
+- Prove that the part over $-\sqrt t/2\le v<-M$ is $t^{-1/2}\,O(t^{-1/5})$ (Romik, 2020, §17.4, proof of Theorem 39, p. 69).
+- Prove that the part over $M<v\le\sqrt t$ is $t^{-1/2}\,O(t^{-1/5})$ (not covered in Romik, 2020, §17.4, proof of Theorem 39, p. 69).
+
 ## Related topics
 
 - [Stirling expansion in a complex sector](../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/singularity-analysis/transfer-theorems/sectorial-stirling-expansion.md): its positive-real specialization gives the full gamma asymptotic, not this estimate on the finite central interval.
