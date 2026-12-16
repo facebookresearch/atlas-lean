@@ -7,13 +7,14 @@ $$
 \qquad\text{for every } h\in C^\infty(\mathbb R^n;\mathbb C).
 $$
 
-The functions $h$ testing the convergence need not have compact support.
+For smooth $h$ this value is $\langle T,\chi h\rangle$, independent of the compactly supported smooth cutoff $\chi$ equal to one near the support of $T$ (Dyatlov, Theorem 4.6, pp. 47–48).
 
 ## Depends on
 
+- [Complex Distribution](../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/complex-distribution.md)
+- [Compactly supported distributions and finite order](../oscillatory-integrals-and-kernels/compactly-supported-distributions.md): extends the pairing to smooth functions.
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Variable-order neighbourhoods in the space of test functions](../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md)
-- [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
@@ -21,7 +22,6 @@ The functions $h$ testing the convergence need not have compact support.
 
 ## Proof depends on
 
-- [Compactly supported distributions and finite order](../oscillatory-integrals-and-kernels/compactly-supported-distributions.md)
 - [Smoothness and derivatives of a distribution convolved with a test function](smoothness-and-derivatives-of-a-test-function-regularization.md)
 - [Support bound for convolution of a distribution with a test function](support-of-a-test-function-regularization.md)
 - [Testing a distribution after mollification](reflected-test-kernel-pairing-for-a-regularized-distribution.md)
