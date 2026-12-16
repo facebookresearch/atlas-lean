@@ -104,7 +104,9 @@ theorem measurable_arm_apply (r : Ω) (t : ℕ) : Measurable (π.arm r t) :=
 /-- **The policy of a seed.** For a seeded policy with arms $A_r(t, h)$ and a seed $r$, the
 policy of the canonical bandit model whose kernel at round $t + 1$ maps each history $h$ of the
 first $t$ rounds to the point mass at the arm $A_r(t, h)$: the deterministic policy that follows
-the seed $r$. -/
+the seed $r$.
+
+Source: derived here. -/
 noncomputable def policy (r : Ω) : Policy k where
   kernel t := Kernel.deterministic (π.arm r t) (π.measurable_arm_apply r t)
   isMarkovKernel_kernel t := Kernel.isMarkovKernel_deterministic (π.measurable_arm_apply r t)
