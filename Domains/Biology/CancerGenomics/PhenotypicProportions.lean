@@ -250,8 +250,8 @@ multi-phenotype cell population dynamics", PLoS ONE 12 (2017), e0170916,
 https://doi.org/10.1371/journal.pone.0170916, Section 3, Eqs. (2)–(4) and Theorem 1, which are
 stated there for the deterministic model (1), whose off-diagonal entries $a_{ij}$ are
 non-negative; here $A$ is any real matrix, the equation $\dot p = pQ$ of the first two items is
-asked of every solution from a positive initial state, and the last item and the proof are derived
-here. -/
+asked of every solution from a positive initial state, and the second item, that every such $Q$ is
+$A - k I$, the last item and the proof are derived here. -/
 theorem exists_isKolmogorov_iff_and_eq [DecidableEq ι] (A : Matrix ι ι ℝ) :
     ((∃ Q, IsKolmogorov A Q) ↔ ∃ k, ∀ i, ∑ j, A i j = k) ∧
       (∀ Q k, IsKolmogorov A Q → (∀ i, ∑ j, A i j = k) → Q = A - k • 1) ∧
