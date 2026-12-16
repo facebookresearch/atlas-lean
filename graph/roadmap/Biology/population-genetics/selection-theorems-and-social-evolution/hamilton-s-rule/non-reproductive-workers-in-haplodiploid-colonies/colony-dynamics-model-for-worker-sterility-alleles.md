@@ -6,7 +6,7 @@ $$\dot X_{G,m} = \binom{n}{m}\, x_G\, y_A^{\,n-m} y_a^{\,m} - \phi\, X_{G,m}, \q
 
 where $\phi$ is a density-dependent death rate and $c > 0$ a constant.
 
-**Colony phenotype.** If a fraction $z$ of a colony's workers is non-reproductive, the colony produces reproductives at rate $r_z$, and a fraction $p_z$ of its males are laid by the queen (the rest by reproductive workers, in proportion to their genotypes); $p_1 = 1$, and one normalizes $r_0 = 1$. Females are produced by the queen from her two alleles and her mates' sperm, males by the queen (one of her alleles) or by workers (one of a worker's alleles).
+**Colony phenotype.** The allele $a$ acts in workers under one of two rules, fixed for the model: as a recessive allele, so that only $aa$ workers are non-reproductive, or as a dominant allele, so that $Aa$ and $aa$ workers are non-reproductive. Let $z$ be the fraction of a colony's workers that are non-reproductive under that rule; the colony produces reproductives at rate $r_z$, and a fraction $p_z$ of its males are laid by the queen (the rest by reproductive workers, in proportion to their genotypes); $p_1 = 1$, and one normalizes $r_0 = 1$. Females are produced by the queen from her two alleles and her mates' sperm, males by the queen (one of her alleles) or by workers (one of a worker's alleles).
 
 ## Depends on
 
@@ -17,7 +17,7 @@ where $\phi$ is a density-dependent death rate and $c > 0$ a constant.
 
 The source's claims beyond the statement above. Olejarz, Allen, Veller and Nowak require the total number of colonies $\sum_{G,m} X_{G,m}$ to stay equal to $c$ and choose $\phi$ as above to enforce it ("Description of the model", Eqs. (6) and (7)). They then give the following.
 
-For a recessive sterility allele ($aa$ workers sterile; Fig. 1B and Eq. (9), rescaled in Eq. (15)), the sterile worker fraction is $z = 0$ in $AA,m$ colonies, $z = m/(2n)$ in $Aa,m$ colonies and $z = m/n$ in $aa,m$ colonies. Up to the common factors for the fraction of offspring that become reproductives, the gyne numbers are
+For a recessive sterility allele (Fig. 1B and Eq. (9), rescaled in Eq. (15)), the sterile worker fraction is $z = 0$ in $AA,m$ colonies, $z = m/(2n)$ in $Aa,m$ colonies and $z = m/n$ in $aa,m$ colonies. Up to the common factors for the fraction of offspring that become reproductives, the gyne numbers are
 
 $$x_{AA} = \sum_m \Big[\tfrac{n-m}{n} r_0 X_{AA,m} + \tfrac{n-m}{2n} r_{m/2n} X_{Aa,m}\Big],$$
 
@@ -25,7 +25,7 @@ $$x_{Aa} = \sum_m \Big[\tfrac{m}{n} r_0 X_{AA,m} + \tfrac12 r_{m/2n} X_{Aa,m} + 
 
 and the fraction of $A$ drones is $\frac{2n - m + m p_0}{2n}$ in $AA,m$ colonies, $\frac{n(3 - p) - m(2 - p)}{2(2n - m)}$ with $p = p_{m/2n}$ in $Aa,m$ colonies, and $\tfrac12 (1 - p_{m/n})$ in $aa,m$ colonies.
 
-For a dominant sterility allele (any worker carrying $a$ sterile; Fig. 1C and Eq. (8)), only $AA$ workers reproduce, so $z = m/n$ in $AA,m$ colonies, $z = (n+m)/(2n)$ in $Aa,m$ colonies and $z = 1$ in $aa,m$ colonies.
+For a dominant sterility allele (Fig. 1C and Eq. (8)), only $AA$ workers reproduce, so $z = m/n$ in $AA,m$ colonies, $z = (n+m)/(2n)$ in $Aa,m$ colonies and $z = 1$ in $aa,m$ colonies.
 
 `Domains.Biology.PopulationGenetics.WorkerSterility.sum_colonyField_eq_zero` and `Domains.Biology.PopulationGenetics.WorkerSterility.sum_eq_of_hasDerivAt_modelField` state the constant total, `Domains.Biology.PopulationGenetics.WorkerSterility.sterileFraction_recessive` and `Domains.Biology.PopulationGenetics.WorkerSterility.sterileFraction_dominant` the sterile worker fractions, `Domains.Biology.PopulationGenetics.WorkerSterility.gyneNumber_recessive` the gyne numbers and `Domains.Biology.PopulationGenetics.WorkerSterility.droneFraction_recessive` the fractions of $A$ drones.
 
