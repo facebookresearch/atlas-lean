@@ -148,9 +148,9 @@ end ColumnVolume
 open ColumnVolume in
 /-- **Expected squared Frobenius projection error under column volume sampling.**
 Select $k$ columns $C=A_{:,S}$ of a real matrix $A$ with probability proportional to
-$\det(C^TC)$. For $k\le\operatorname{rank}A$, the total weight $Z_k$ is positive, and the
-mean squared Frobenius error of $CC^\dagger A$ is exactly $(k + 1)Z_{k+1}/Z_k$, where $Z_j$
-sums the $j$-column Gram determinants. A singular selection has weight zero.
+$\det(C^TC)$. Every weight is nonnegative. For $k\le\operatorname{rank}A$, the total weight
+$Z_k$ is positive, and the mean squared Frobenius error of $CC^\dagger A$ is exactly
+$(k + 1)Z_{k+1}/Z_k$, where $Z_j$ sums the $j$-column Gram determinants.
 
 Source: A. Deshpande, L. Rademacher, S. Vempala and G. Wang, *Matrix Approximation and Projective
 Clustering via Volume Sampling*, Theory of Computing 2 (2006), 225–247, proof of Theorem 1.3,
@@ -164,14 +164,14 @@ theorem volume_sampling_column_projection_error {m n k : ℕ} (A : Matrix (Fin m
     let W := fun S ↦ ((C S)ᵀ * C S).det
     let Z := fun t ↦ ∑ S ∈ Finset.univ.powersetCard t, W S
     let error := fun S ↦ ∑ i, ∑ j, ((A - C S * (C S).moorePenrose * A) i j) ^ 2
-    0 < Z k ∧ (∑ S ∈ Finset.univ.powersetCard k, W S * error S) / Z k =
+    (∀ S, 0 ≤ W S) ∧ 0 < Z k ∧ (∑ S ∈ Finset.univ.powersetCard k, W S * error S) / Z k =
       (k + 1 : ℝ) * Z (k + 1) / Z k := by
   intro C W Z error
   obtain ⟨S, hs, hp⟩ := positive_selection A hk
   have nonneg (T : Finset (Fin n)) : 0 ≤ W T := by
     have psd := posSemidef_conjTranspose_mul_self (C T)
     simpa only [conjTranspose_eq_transpose_of_trivial] using psd.det_nonneg
-  refine ⟨Finset.sum_pos' (fun T _ ↦ nonneg T)
+  refine ⟨nonneg, Finset.sum_pos' (fun T _ ↦ nonneg T)
     ⟨S, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hs⟩, hp⟩, ?_⟩
   congr 1
   calc
