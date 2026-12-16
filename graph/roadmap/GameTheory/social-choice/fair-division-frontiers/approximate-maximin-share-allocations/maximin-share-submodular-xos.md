@@ -20,4 +20,4 @@ Normalize $\mu_i = 1$ and first allocate any single good worth at least the targ
 
 ## Sources
 
-- M. Ghodsi, M. HajiAghayi, M. Seddighin, S. Seddighin, H. Yami, "Fair Allocation of Indivisible Goods: Improvements and Generalizations", EC 2018, arXiv:1704.00222.
+- M. Ghodsi, M. HajiAghayi, M. Seddighin, S. Seddighin, H. Yami, "Fair Allocation of Indivisible Goods: Improvements and Generalizations", EC 2018, arXiv:1704.00222; read in v3, §2 (oracle definitions).
