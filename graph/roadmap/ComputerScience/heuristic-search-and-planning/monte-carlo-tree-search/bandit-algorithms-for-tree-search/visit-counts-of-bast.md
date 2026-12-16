@@ -48,7 +48,7 @@ factors, whatever the number of leaves below it (p. 7).
 ## Sources
 
 - P.-A. Coquelin and R. Munos, "Bandit algorithms for tree search", in *Proceedings of the 23rd Conference on Uncertainty in Artificial Intelligence (UAI 2007)*, Vancouver, 2007; the version read is the HAL deposit, cited by the pages of its PDF file, whose first page is HAL's cover, <https://inria.hal.science/inria-00150207v1>: Section 5, Assumption A* (p. 6), Theorem 3 (p. 6) and its proof (pp. 6–7), and Proposition 1, Azuma's inequality (p. 4).
-  - **The assumption.** Assumption A* asks, for each depth $d < D$, for one optimal node of depth $d$ whose leaves are all within $\delta_d$ of $\mu^*$ (p. 6). The proof needs these nodes to form a path from the root, and the source's text before the assumption speaks of the optimal path that the proof follows. The proof also uses the coefficients $\delta_d$ of BAST's bounds, which the assumption then constrains; as printed, the assumption only asks that some positive $\delta_d$ exist, which $\delta_d = 1$ always satisfies. The page states that reading.
+  - **The assumption.** The page reads Assumption A* (p. 6) with its optimal nodes on one path from the root, as the source's text before the assumption describes, and with the coefficients $\delta_d$ of BAST's bounds.
   - **The counts.** The page states the bound that the proof establishes, before its closed forms.
-  - **Proposition 1.** The conference version states Azuma's inequality for increments with $0 \le Y_t \le d_t$, which together with a zero conditional mean forces $Y_t = 0$. The inequality holds, and the proof uses it, for increments that lie in an interval of length $d_t$ fixed by the past, here $d_t = 1$.
-  - **Ties.** The proof uses only that each chosen child has a largest bound, so the bound holds for every rule among tied children.
+  - **Proposition 1.** The conference version states Azuma's inequality for increments with $0 \le Y_t \le d_t$; the page reads it for increments in an interval of length $d_t$ fixed by the past, here $d_t = 1$.
+  - **Ties.** The page states the bound for every rule among tied children.

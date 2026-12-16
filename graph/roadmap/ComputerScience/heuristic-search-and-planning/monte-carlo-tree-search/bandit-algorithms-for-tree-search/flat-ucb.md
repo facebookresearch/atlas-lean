@@ -28,5 +28,5 @@ None.
 
 ## Sources
 
-- P.-A. Coquelin and R. Munos, "Bandit algorithms for tree search", in *Proceedings of the 23rd Conference on Uncertainty in Artificial Intelligence (UAI 2007)*, Vancouver, 2007; the version read is the HAL deposit, cited by the pages of its PDF file, whose first page is HAL's cover, <https://inria.hal.science/inria-00150207v1>: Section 4, the bound (6) and the sequence $\beta_n$ (p. 5). The source takes $\beta > 0$; the page takes $\beta < 1$, the range in which its regret bound says something.
+- P.-A. Coquelin and R. Munos, "Bandit algorithms for tree search", in *Proceedings of the 23rd Conference on Uncertainty in Artificial Intelligence (UAI 2007)*, Vancouver, 2007; the version read is the HAL deposit, cited by the pages of its PDF file, whose first page is HAL's cover, <https://inria.hal.science/inria-00150207v1>: Section 4, the bound (6) and the sequence $\beta_n$ (p. 5). The source takes $\beta > 0$; the page takes $0 < \beta < 1$.
 - P.-A. Coquelin and R. Munos, *Bandit algorithms for tree search*, INRIA research report RR-6141, 2007, cited by its printed pages, <https://inria.hal.science/inria-00136198v2>, also arXiv:cs/0703062: Section 4 (p. 10), with $\sqrt{2 \log(1/\beta_n)/n}$ and $\beta_n = \beta/(2^D n(n+1))$ in place of the conference version's terms.

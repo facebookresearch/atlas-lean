@@ -41,6 +41,6 @@ of the optimum (p. 7).
 ## Sources
 
 - P.-A. Coquelin and R. Munos, "Bandit algorithms for tree search", in *Proceedings of the 23rd Conference on Uncertainty in Artificial Intelligence (UAI 2007)*, Vancouver, 2007; the version read is the HAL deposit, cited by the pages of its PDF file, whose first page is HAL's cover, <https://inria.hal.science/inria-00150207v1>: Section 5, Assumption $A_\eta$ (p. 6), and Theorem 4 and its proof (p. 7).
-  - **The depth $h$.** The source's proof takes the nodes of depth $h$, the least depth with $\delta \gamma^h \le \eta/3$, which are nodes of the tree only when $h \le D$; the page assumes $\delta \gamma^D \le \eta/3$, which the proof uses.
-  - **The counts.** The page states the bound with the counts that the proof of the visit counts establishes, before their closed forms. The closed form of the second term that the proof gives from them is $\frac{108 (3\delta)^c}{\eta^{2+c}} \log\frac{36N}{\eta^2 \beta}$, weaker than the printed one: the printed bound drops the factor $2$ of $2^h \le 2(3\delta/\eta)^c$, and the factor $9$ from $(\Delta_i - \delta_h)^2 \ge \eta^2/9$ inside the logarithm.
-  - **Ties.** The proof uses only that each chosen child has a largest bound, so the bound holds for every rule among tied children.
+  - **The depth $h$.** The page adds the hypothesis $\delta \gamma^D \le \eta/3$, which the source's proof uses.
+  - **The counts.** The page states the bound with the counts of the visit-counts page, before their closed forms. The closed form of the second term that the source's proof gives is $\frac{108 (3\delta)^c}{\eta^{2+c}} \log\frac{36N}{\eta^2 \beta}$, weaker than the printed one.
+  - **Ties.** The page states the bound for every rule among tied children.
