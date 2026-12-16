@@ -623,7 +623,7 @@ private lemma mixed_poisson_compare
     {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P]
     (K : Ω → ℕ) (G : Ω → ℝ)
-    (W : Measure ℝ) [IsProbabilityMeasure W]
+    (W : Measure ℝ)
     (L M : ℝ) (hc : 0 ≤ L * M)
     (hG : Measurable G)
     (hGlaw : HasLaw G W P)

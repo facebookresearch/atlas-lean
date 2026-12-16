@@ -213,7 +213,6 @@ lemma abcc_conn_inside_blocked (B : Set W) (S : Finset W)
   exact ⟨hsupp y hySupp, g, hsupp g hgSupp,
     Set.mem_singleton g, ⟨walk.induce (S : Set W) hsupp⟩⟩
 
-omit [DecidableRel H.Adj] in
 lemma abcc_conn_surface_factor_set (p : Sym2 W → ℝ)
     (B : Set W) (S : Finset W) (y : W) (T : Set W) :
     probV p (connEvent H (S : Set W) y T ∩ mpiSurfaceEvent H B S) =

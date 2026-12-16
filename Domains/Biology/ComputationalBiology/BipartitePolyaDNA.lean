@@ -804,7 +804,7 @@ theorem axisCoeff_eq_sum (m n s : ℕ) : axisCoeff m n s = ∑ r ∈ range (n+1)
   rw [coeff_blockInventory_pow _ _ _ _ one_pos (by have := mem_range.mp hr; omega),
     coeff_blockInventory_pow _ _ _ _ (by decide) (Nat.sub_le _ _)]
 
-/-- For positive `m` and natural AT and GC totals, the rotation contribution's numerator is
+/-- For natural `m` and natural AT and GC totals, the rotation contribution's numerator is
 the divisor sum of Euler's totient times the two closed positive-composition counts.
 Derived here from Hillebrand et al., §3, (3.2)–(3.3) and §2.5, Lemma 5. -/
 theorem rotationNumerator_eq_sum (m : ℕ) (a b : ℕ) : rotationNumerator m a b =
