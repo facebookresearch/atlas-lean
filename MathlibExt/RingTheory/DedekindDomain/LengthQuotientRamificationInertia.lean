@@ -364,7 +364,6 @@ private noncomputable def ef (B : ValuationSubring κ) (h : ∀ c : C, algebraMa
   letI := overAlgebra B h
   (maximalIdeal C).ramificationIdx' (maximalIdeal B) * (maximalIdeal C).inertiaDeg' (maximalIdeal B)
 
-omit [IsDiscreteValuationRing C] [IsDedekindDomain D₁] in
 private theorem algebraMap_Cκ_injective : Function.Injective (algebraMap C κ) ↔
     Function.Injective (algebraMap C D₁) := by
   rw [IsScalarTower.algebraMap_eq C D₁ κ, RingHom.coe_comp]
@@ -408,7 +407,6 @@ private noncomputable def center (B : ValuationSubring κ) (h : ∀ x : D₁, al
     Ideal D₁ :=
   (maximalIdeal B).comap (toOver B h)
 
-omit [IsDedekindDomain D₁] [IsFractionRing D₁ κ] in
 private theorem mem_center_iff (B : ValuationSubring κ) (h : ∀ x : D₁, algebraMap D₁ κ x ∈ B)
     (s : D₁) : s ∈ center B h ↔ algebraMap D₁ κ s ∈ B.nonunits := by
   rw [center, Ideal.mem_comap, ← ValuationSubring.coe_mem_nonunits_iff]
@@ -529,10 +527,10 @@ end Dict
 
 private theorem valuationSubring_equiv_primesOver
     {C : Type*} [CommRing C] [IsDomain C] [IsDiscreteValuationRing C]
-    (K : Type*) [Field K] [Algebra C K]
+    (K : Type*) [Field K] [Algebra C K] [IsFractionRing C K]
     {D₁ : Type*} [CommRing D₁] [IsDedekindDomain D₁] [Algebra C D₁]
     (κ : Type*) [Field κ] [Algebra D₁ κ] [IsFractionRing D₁ κ] [Algebra C κ] [IsScalarTower C D₁ κ]
-    [Algebra K κ]
+    [Algebra K κ] [IsScalarTower C K κ]
     (hinj : Function.Injective (algebraMap C D₁)) :
     ∃ ε : {B : ValuationSubring κ // (∀ c : C, algebraMap C κ c ∈ B) ∧ (∀ x : D₁, algebraMap D₁ κ x ∈ B) ∧
               ∀ c : C, algebraMap C κ c ∈ B.nonunits ↔ c ∈ maximalIdeal C}
@@ -699,7 +697,6 @@ section FiniteLength
 
 variable {D : Type*} [CommRing D] [IsDomain D] [IsNoetherianRing D]
 
-omit [IsDomain D] in
 private theorem isArtinianRing_quotient_of_ne_bot (hDdim : Ring.DimensionLEOne D) (𝔟 : Ideal D) (h𝔟 : 𝔟 ≠ ⊥) :
     IsArtinianRing (D ⧸ 𝔟) := by
   haveI := hDdim
@@ -869,8 +866,9 @@ private theorem core
     {C : Type*} [CommRing C] [IsDomain C] [IsDiscreteValuationRing C]
     (K : Type*) [Field K] [Algebra C K] [IsFractionRing C K]
     {D : Type*} [CommRing D] [IsDomain D] [IsLocalRing D] [IsNoetherianRing D] [Algebra C D]
+    (hDmax : ∀ c : C, algebraMap C D c ∈ maximalIdeal D ↔ c ∈ maximalIdeal C)
     (hDres : ∀ d : D, ∃ c : C, d - algebraMap C D c ∈ maximalIdeal D)
-    (hDdim : Ring.DimensionLEOne D)
+    (hDdim : Ring.DimensionLEOne D) (hDnf : maximalIdeal D ≠ ⊥)
     (κ : Type*) [Field κ] [Algebra D κ] [IsFractionRing D κ] [Algebra C κ] [IsScalarTower C D κ]
     [Algebra K κ] [IsScalarTower C K κ] [FiniteDimensional K κ] [Algebra.IsSeparable K κ]
     (D₁ : Type*) [CommRing D₁] [IsDedekindDomain D₁] [Algebra D D₁] [Module.Finite D D₁]
@@ -1125,4 +1123,4 @@ public theorem IsLocalRing.length_quotient_map_maximalIdeal_eq_finsum_ramificati
   haveI : IsDedekindDomain ↥D₁ :=
     LengthQuotientAux.isDedekindDomain_of_locallyPrincipal hDdim D₁ hfin hloc
   haveI : IsFractionRing ↥D₁ κ := LengthQuotientAux.isFractionRing_subalgebra κ D₁
-  exact LengthQuotientAux.core K hDres hDdim κ ↥D₁
+  exact LengthQuotientAux.core K hDmax hDres hDdim hDnf κ ↥D₁

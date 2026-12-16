@@ -139,7 +139,7 @@ private theorem algebraMap_injective_of_map_ne_bot'
     exact one_ne_zero hmap
   · exact hϖA_ne ((pow_eq_zero_iff (Nat.succ_ne_zero n)).mp hmap)
 
-set_option linter.unusedSectionVars false in
+omit [Module.Finite A B] [IsLocalHom (algebraMap A B)] in
 /-- Faithfulness of the action, from injectivity of the structure map. -/
 private theorem faithfulSMul_of_map_ne_bot'
     (hJ : (maximalIdeal A).map (algebraMap A B) ≠ ⊥) : FaithfulSMul A B := by
