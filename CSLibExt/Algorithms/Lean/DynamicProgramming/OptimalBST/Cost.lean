@@ -47,7 +47,7 @@ private theorem fold_count {α : Type v} {β : Type w}
       (a₁ := count initial) (a₂ := 0))
 
 private theorem interval_write_count [AddCommMonoid R] [LinearOrder R]
-    [IsOrderedAddMonoid R] {n : Nat} (p : Vector R n)
+    {n : Nat} (p : Vector R n)
     (q : Vector R (n + 1))
     (e₀ w₀ : Vector (Vector R (n + 1)) (n + 1))
     (roots₀ : Vector (Vector (Option (Fin n)) n) n)
@@ -98,7 +98,7 @@ private theorem interval_write_count [AddCommMonoid R] [LinearOrder R]
   exact congrArg (fun state => state.2.2.2) hWrite
 
 private theorem interval_starts_count [AddCommMonoid R] [LinearOrder R]
-    [IsOrderedAddMonoid R] {n : Nat} (p : Vector R n)
+    {n : Nat} (p : Vector R n)
     (q : Vector R (n + 1))
     (e₀ w₀ : Vector (Vector R (n + 1)) (n + 1))
     (roots₀ : Vector (Vector (Option (Fin n)) n) n)
@@ -158,7 +158,7 @@ private theorem interval_starts_count [AddCommMonoid R] [LinearOrder R]
   · simp [Nat.mul_comm]
 
 private theorem interval_lengths_count [AddCommMonoid R] [LinearOrder R]
-    [IsOrderedAddMonoid R] {n : Nat} (p : Vector R n)
+    {n : Nat} (p : Vector R n)
     (q : Vector R (n + 1))
     (e₀ w₀ : Vector (Vector R (n + 1)) (n + 1))
     (roots₀ : Vector (Vector (Option (Fin n)) n) n)
