@@ -122,11 +122,6 @@ theorem sweepLaw_singleton (d : ℕ) (j : Fin d) :
   rw [← uniform_map_equiv e, PMF.map_comp]
   rfl
 
-/-- **Empty sweep.** In every dimension the full permutation law for an empty coordinate list
-is the point mass at the identity. -/
-@[simp] theorem sweepLaw_nil (d : ℕ) : sweepLaw ([] : List (Fin d)) = PMF.pure (Equiv.refl _) := by
-  exact PMF.map_const _ _
-
 /-- **Marked-list transitions in different frames.** Given input and output slot equivalences
 from the binary cube into the same carrier `S`, the transition from an injective list `x` in `S`
 can be formed in two ways. Push the full sweep law along the endpoint change of frame and then

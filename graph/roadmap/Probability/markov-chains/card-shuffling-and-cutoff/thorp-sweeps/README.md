@@ -37,7 +37,7 @@
 - [Coordinate-fiber sweeps on the binary cube](binary-sweep-step-law.md)
 - [Probability of a specified sweep permutation](sweep-law-apply.md)
 - [Uniform law of a single coordinate layer](sweep-law-singleton.md)
-- [Empty sweep](sweep-law-nil.md)
+- [Pushforward of a probability mass function along a constant map](sweep-law-nil.md)
 - [Marked-list transitions in different frames](map-sweep-law-marked-frame.md)
 - [Tabloid Specht modules and all-copy subgroups on occupied boards](occupied-board-specht-model.md)
 - [Signed occurrences in Hilbert Specht sweeps](signed-occurrence-model.md)
