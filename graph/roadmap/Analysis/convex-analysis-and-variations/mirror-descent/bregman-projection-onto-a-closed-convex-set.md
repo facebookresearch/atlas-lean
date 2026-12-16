@@ -1,8 +1,8 @@
 # Bregman projection onto a closed convex set
 
 Let $F : \bar D \to \mathbb R$ be a [Legendre function](legendre-function.md) on the closure of a nonempty open convex set
-$D \subseteq \mathbb R^d$, with Bregman divergence $D_F$, and let $K \subseteq \bar D$ be a closed
-[convex set](../../../Geometry/convex-geometry/convex-set.md) with $K \cap D \neq \emptyset$. For every $x \in D$, the function $y \mapsto D_F(y, x)$ has a unique
+$D \subseteq \mathbb R^d$, with Bregman divergence $D_F$, and let $K \subseteq \bar D$ be closed and
+[convex](../../../Geometry/convex-geometry/convex-set.md), with $K \cap D \neq \emptyset$. For every $x \in D$, the function $y \mapsto D_F(y, x)$ has a unique
 minimizer $z$ over $K$, the Bregman projection of $x$ onto $K$. The point $z$ lies in $K \cap D$, and
 
 $$
@@ -23,4 +23,4 @@ $$
 
 ## Sources
 
-- S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; the version read is arXiv:1204.5721v2, whose page numbers are those of the journal version, Section 5.2, Lemma 5.2, pp. 70–71, which refers to N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (2006), Lemma 11.3, for a proof. The source's inequality is quantified over the points $z$ of $K \cap D$, reusing the name of the projection; the statement takes the reading that the projection lies in $K \cap D$ and the inequality holds for every $y \in K$, which is how the proof of Theorem 5.3 (p. 72) applies it.
+- S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic Multi-armed Bandit Problems*, Foundations and Trends in Machine Learning 5(1) (2012), 1–122, doi:10.1561/2200000024; the version read is arXiv:1204.5721v2, whose page numbers are those of the journal version, Section 5.2, Lemma 5.2, pp. 70–71, which refers to N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (2006), Lemma 11.3, for a proof. The source's inequality is quantified over the points $z$ of $K \cap D$, reusing the name of the projection; the statement takes the reading that the projection lies in $K \cap D$ and the inequality holds for every $y \in K$.
