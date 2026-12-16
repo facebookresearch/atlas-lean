@@ -13,7 +13,7 @@ Let $2<r\le 3$ and $p=1-1/r$. Starting at any $x_0\in(1/r,p)$ and following the 
 
 ## Expansion
 
-- Prove that the even iterates $x_{2n}$ converge to $p$ (not covered in Teschl, 2012, Section 11.1, p. 293).
+- Prove that the even iterates $x_{2n}$ converge to $p$ (stated without proof in Teschl, 2012, Section 11.1, p. 293, (11.4)).
 
 ## Sources
 
