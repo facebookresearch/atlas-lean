@@ -69,3 +69,10 @@ example : (rCycleStirlingEulerian 3 9 3, rCycleStirlingEulerian 3 9 4,
 example {r n m : ℕ} (hr : n + 1 < r) (hm : m ≤ n) : rCycleStirlingEulerian r (n + 1) m = 0 := by
   rw [rCycleStirlingEulerian_succ r n m (by omega) hm, Nat.choose_eq_zero_of_lt (by omega),
     zero_mul]
+
+-- At `r = 2` and `n = m = 1` the block of the largest label is the whole set, so the complement
+-- is empty: the recurrence gives `C(1,1) · C₂,₁ · A⁽²⁾₀,₀ = 1`, the single transposition.
+example : rCycleStirlingEulerian 2 (1 + 1) 1 = 1 := by
+  have h := rCycleStirlingEulerian_succ 2 1 1 (by decide) le_rfl
+  norm_num [two_support, rCycleStirlingEulerian_small.1] at h
+  exact h

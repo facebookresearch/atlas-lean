@@ -99,26 +99,13 @@ private lemma card_uniform (r n m : ℕ) : Fintype.card (Uniform r n m) =
   unfold rCycleStirlingEulerian
   apply Fintype.card_of_subtype; simp
 
-/-- **Recurrence for $r$-cycle Stirling Eulerian numbers.** An excedance of a permutation
-$\sigma$ of $\{0, \dots, N-1\}$ is an index $i$ with $\sigma(i) > i$. Let $A^{(r)}_{N,M}$ be the
-number of permutations of $\{0, \dots, N-1\}$ with exactly $M$ excedances all of whose cycles,
-fixed points included, have exactly $r$ elements, and let $C_{r,k}$ be the number of permutations
-of $\{0, \dots, r-1\}$ with exactly $k$ excedances that consist of a single cycle through all $r$
-points. Then for all natural numbers $r$, $n$, $m$ with $r \ge 2$ and $m \le n$,
-$$A^{(r)}_{n+1,m} = \binom{n}{r-1} \sum_{k=1}^{m} C_{r,k}\, A^{(r)}_{n-(r-1),\,m-k},$$
-where $n - (r-1)$ is truncated subtraction, equal to $0$ when $n < r - 1$ (harmless, since then
-$\binom{n}{r-1} = 0$).
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, [Theorem 20, (23), p. 12](https://cs.uwaterloo.ca/journals/JIS/VOL28/Rakotoson/rakoto12.pdf#page=12). -/
-public theorem rCycleStirlingEulerian_succ (r n m : ℕ) (hr : 2 ≤ r) (hm : m ≤ n) :
+-- The bijection also works beyond the stated range of excedance counts (both sides vanish), so
+-- the recurrence holds without the bound `m ≤ n`.
+private theorem succ_all (r n m : ℕ) (hr : 2 ≤ r) :
     rCycleStirlingEulerian r (n + 1) m =
       n.choose (r - 1) * ∑ k ∈ Finset.Icc 1 m,
         circularEulerian r k * rCycleStirlingEulerian r (n - (r - 1)) (m - k) := by
   classical
-  -- The bijection also works beyond the stated range of excedance counts (both sides vanish).
-  have _ := hm
   cases r with
   | zero => omega
   | succ s =>
@@ -131,5 +118,25 @@ public theorem rCycleStirlingEulerian_succ (r n m : ℕ) (hr : 2 ≤ r) (hm : m 
       card_uniform]
     rw [Finset.sum_coe_sort (Finset.Icc 1 m) (fun k ↦
       circularEulerian (s + 1) k * rCycleStirlingEulerian (s + 1) (n - s) (m - k))]
+
+/-- **Recurrence for $r$-cycle Stirling Eulerian numbers.** An excedance of a permutation
+$\sigma$ of $\{0, \dots, N-1\}$ is an index $i$ with $\sigma(i) > i$. Let $A^{(r)}_{N,M}$ be the
+number of permutations of $\{0, \dots, N-1\}$ with exactly $M$ excedances all of whose cycles,
+fixed points included, have exactly $r$ elements, and let $C_{r,k}$ be the number of permutations
+of $\{0, \dots, r-1\}$ with exactly $k$ excedances that consist of a single cycle through all $r$
+points. Then for all natural numbers $r$, $n$, $m$ with $r \ge 2$ and $m \le n$,
+$$A^{(r)}_{n+1,m} = \binom{n}{r-1} \sum_{k=1}^{m} C_{r,k}\, A^{(r)}_{n-(r-1),\,m-k},$$
+where $n - (r-1)$ is truncated subtraction, equal to $0$ when $n < r - 1$ (harmless, since then
+$\binom{n}{r-1} = 0$). The identity also holds without the bound $m \le n$; the bound is kept so
+that the statement matches Theorem 20 of the source.
+
+Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
+Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
+(2025), Article 25.5.7, [Theorem 20, (23), p. 12](https://cs.uwaterloo.ca/journals/JIS/VOL28/Rakotoson/rakoto12.pdf#page=12). -/
+public theorem rCycleStirlingEulerian_succ (r n m : ℕ) (hr : 2 ≤ r) (_hm : m ≤ n) :
+    rCycleStirlingEulerian r (n + 1) m =
+      n.choose (r - 1) * ∑ k ∈ Finset.Icc 1 m,
+        circularEulerian r k * rCycleStirlingEulerian r (n - (r - 1)) (m - k) :=
+  succ_all r n m hr
 
 end MetaMathlibExt
