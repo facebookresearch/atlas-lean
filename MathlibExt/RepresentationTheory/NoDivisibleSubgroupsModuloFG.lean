@@ -271,8 +271,7 @@ private theorem no_divisible_cokernel (R M N Q : Type*) [CommRing R]
   exact (hz 0).symm.trans hz0
 
 private theorem no_divisible_fg_cokernel (R M N H : Type*) [CommRing R] [TopologicalSpace R]
-    [IsTopologicalRing R] [AddCommGroup M] [Module R M] [TopologicalSpace M]
-    [IsTopologicalAddGroup M]
+    [AddCommGroup M] [Module R M] [TopologicalSpace M]
     [AddCommGroup N] [Module R N] [TopologicalSpace N] [IsTopologicalAddGroup N]
     [ContinuousSMul R N] [T2Space N] [AddCommGroup H] [Module R H]
     (p : ℕ) (hR : ∀ a : ℕ → R, Summable (fun i => (p ^ i) • a i))
