@@ -13,7 +13,7 @@ $$
 - [Invariance and escape for the real tent map](invariance-and-escape-for-the-real-tent-map.md) (the restriction to the survivor set)
 - [Binary itinerary of a tent-map survivor](binary-itinerary-of-a-tent-map-survivor.md)
 - [Distance between one-sided binary itineraries](distance-between-one-sided-binary-itineraries.md)
-- [The Cantor space $\{0,1\}^{\mathbb{N}}$](../../topological-symbolic-dynamics/orbit-equivalence-of-cantor-minimal-systems/cantor-space.md)
+- [The Cantor space $\lbrace 0,1\rbrace^{\mathbb{N}}$](../../topological-symbolic-dynamics/orbit-equivalence-of-cantor-minimal-systems/cantor-space.md)
 - [The one-sided left shift](../../ergodic-theory/mixing/shift.md)
 - [Homeomorphism](../../../Topology/topological-spaces/homeomorphism.md)
 - [Subspace topology](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
@@ -24,7 +24,11 @@ $$
 
 ## Expansion
 
-Attach the nested-interval intersection and the finite-prefix continuity estimates used on p. 301 around (11.26).
+- Prove that if $I_n=[u_n,v_n]$ for $n=0,1,\ldots$, with $u_n,v_n\in\mathbb R$, $u_n\le v_n$, and $I_{n+1}\subseteq I_n$, then $\bigcap_{n\ge0}I_n$ is nonempty and is a singleton whenever $v_n-u_n\to0$ as $n\to\infty$ (used without proof in Teschl, Section 11.4, p. 301, at (11.26)).
+- Prove that for every $x\in K$ and every nonnegative integer $n$, there exists $\delta>0$ such that every $y\in K$ with $|x-y|<\delta$ satisfies $h(x)_j=h(y)_j$ for $0\le j\le n$ (Teschl, Section 11.4, p. 301, after (11.26)).
+- Prove that for every $\varepsilon>0$, there exists a nonnegative integer $n$ such that $d(s,t)<\varepsilon$ for all binary sequences $s,t$ satisfying $s_j=t_j$ for $0\le j\le n$ (Teschl, Section 11.4, p. 301, after (11.26)).
+- Prove that for every nonnegative integer $n$, there exists $\varepsilon>0$ such that all binary sequences $s,t$ with $d(s,t)<\varepsilon$ satisfy $s_j=t_j$ for $0\le j\le n$ (Teschl, Section 11.4, p. 301, after (11.26)).
+- Prove that for every nonnegative integer $n$ and all $x,y\in K$, equality $h(x)_j=h(y)_j$ for $0\le j\le n$ implies $|x-y|\le a^{-(n+1)}$ (Teschl, Section 11.4, p. 301, after (11.26)).
 
 ## Sources
 

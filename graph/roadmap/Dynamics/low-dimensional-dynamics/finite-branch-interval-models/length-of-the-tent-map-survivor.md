@@ -13,10 +13,12 @@ Let $a>2$ and write $m$ for Lebesgue measure on the real line. The $n$-step surv
 - [Intervals of finite tent-map itineraries](intervals-of-finite-tent-map-itineraries.md)
 - [Finite additivity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md)
 - [Monotonicity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md)
+- [Lebesgue measure of a closed interval](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/closed-interval.md)
+- [Continuity of measures from below and from above](../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/measure-continuity.md)
 
 ## Expansion
 
-Attach the closed-interval length formula and the geometric limit used in the measure estimate before Lemma 11.4 on p. 299.
+- Prove that $\lim_{n\to\infty}(2/a)^n=0$ for every real $a>2$, with $n$ ranging over nonnegative integers (used without proof in Teschl, Section 11.4, after (11.19))
 
 ## Sources
 
