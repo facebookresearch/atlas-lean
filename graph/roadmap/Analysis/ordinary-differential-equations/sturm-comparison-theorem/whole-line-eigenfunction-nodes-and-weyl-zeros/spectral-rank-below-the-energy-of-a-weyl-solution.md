@@ -8,6 +8,8 @@ where $P_H$ is the spectral projection measure. Consequently neither end's Weyl 
 
 ## Depends on
 
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Representation of a densely defined closed nonnegative form](../../../operator-theory/spectral-theory/closed-nonnegative-form-representation.md): shift $h$ by $b\|\cdot\|^2$ so the form is nonnegative, closed with form norm equivalent to the $H^1$ norm; subtract $bI$ from the represented operator.
 - [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/projection-valued-measures.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): here $k=1$, $p=2$, in one dimension; for complex functions apply the weak-derivative definition to the real and imaginary parts.
@@ -25,4 +27,4 @@ Attach the one-ended trial-space construction of Corollary 9.41 (p. 254): justif
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=266), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.7, Corollary 9.41 immediately after Theorem 9.40, p. 254, with its reference to the restriction argument (9.127); §9.2, Lemma 9.7 and the endpoint solution construction, pp. 224–225; §4.5, projection argument for Theorem 4.15(i), pp. 141–142. For the solution representative see §9.1, (9.1), (9.3) and Theorem 9.1, pp. 217–218. The form-domain spectral integral (first absolute moment, not second moment) is §3.1, (3.52)–(3.53), p. 109.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=266), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.7, Corollary 9.41 immediately after Theorem 9.40, p. 254, with its reference to the restriction argument (9.127); §9.2, Lemma 9.7 and the endpoint solution construction, pp. 224–225; §4.5, projection argument for Theorem 4.15(i), pp. 141–142. For the solution representative see §9.1, (9.1), (9.3) and Theorem 9.1, pp. 217–218. The form-domain spectral integral (first absolute moment, not second moment) is §3.1, (3.52)–(3.53), p. 109. For the shifted form and its norm see Lemmas 9.32–9.33, (9.119)–(9.121), pp. 250–251.
