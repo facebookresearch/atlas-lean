@@ -1,0 +1,30 @@
+# Scalarization of the M-estimation auxiliary optimization
+
+Consider the vector auxiliary optimization of the [normalized comparison problems](m-estimation-normalized-comparison-problems.md) and the four-variable scalar auxiliary optimization of the [scalar comparison programs](m-estimation-scalar-comparison-programs.md), with the same $K_\alpha,K_\beta>0$ and the same $g,h,z,x_0,\mathcal L,f,\lambda$.
+
+Then:
+
+(i) The two optimizations have the same optimal cost.
+
+(ii) The scalar objective is continuous on its domain, jointly convex in $(\alpha,\tau_g)$, and jointly concave in $(\beta,\tau_h)$.
+
+(iii) Interchanging the order of infimum and supremum in the scalar auxiliary optimization does not change its optimal cost.
+
+The scalar domain is $0\le\alpha\le K_\alpha$, $0\le\beta\le K_\beta$, $\tau_g>0$, and $\tau_h>0$.
+
+## Depends on
+
+- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md)
+- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md)
+
+## Proof depends on
+
+- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md)
+
+## Expansion
+
+- Define the scalar auxiliary objective at $\beta=0$ (Thrampoulidis–Abbasi–Hassibi, Appendix A, Scalarization).
+
+## Sources
+
+- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Appendix A, Scalarization, Lemma A.4 (i)–(iii). (arXiv:1601.06233v1)

@@ -36,15 +36,24 @@ $$
 
 - [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md): Primary and Auxiliary bilinear Gaussian min-max formulations
 - [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): Convex Gaussian Min-Max Theorem and minimizer concentration transfer
+- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md)
+- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md)
+- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md)
 
 ## Proof depends on
 
 - [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): transfer of high-probability restriction to $\{\|w\|_2 \in (\alpha_* - \varepsilon, \alpha_* + \varepsilon)\}$ from AO to PO
 - [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): pointwise concentration of empirical Moreau envelopes around their deterministic limits $L, F$
+- [Boundedness reduction for the M-estimation error](m-estimation-boundedness-reduction.md)
+- [Bounded dual reformulation for regularized M-estimation](m-estimation-bounded-dual-reformulation.md)
+- [CGMT transfer for the regularized M-estimation error](m-estimation-cgmt-transfer.md)
+- [Scalarization of the M-estimation auxiliary optimization](m-estimation-ao-scalarization.md)
+- [Convergence properties of the M-estimation auxiliary optimization](m-estimation-ao-convergence.md)
+- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md)
 
 ## Expansion
 
-Break into: (1) Fenchel-dual reformulation of $\min_w \mathcal{L}(z - A w) + \lambda f(x_0 + w)$ as a convex–concave bilinear PO $\min_w \max_u u^\top A w + \psi(w, u)$; (2) compactification of the primal and dual domains to bounded Euclidean balls with high probability under coercivity; (3) scalarization of the AO over norms $\alpha = \|w\|_2 / \sqrt{n}$ and $\beta = \|u\|_2 / \sqrt{n}$ via Moreau envelopes; (4) uniform convergence of the random scalar AO objective to $\mathcal{D}(\alpha, \tau_g, \beta, \tau_h)$ and CGMT transfer to $\|\hat{x} - x_0\|_2^2 / n \to \alpha_*^2$.
+- Prove that for separable $\mathcal L(v)=\sum_{i=1}^m\ell(v_i)$ and $f(x)=\sum_{j=1}^n\tilde f(x_j)$ with empirical distributions converging to $P_Z$ and $P_X$, $L(c,\tau)=\mathbb E[e_\ell(cG+Z;\tau)-\ell(Z)]$ and $F(c,\tau)=\mathbb E[e_{\tilde f}(cH+X_0;\tau)-\tilde f(X_0)]$ (Thrampoulidis–Abbasi–Hassibi, Section III).
 
 ## Sources
 
