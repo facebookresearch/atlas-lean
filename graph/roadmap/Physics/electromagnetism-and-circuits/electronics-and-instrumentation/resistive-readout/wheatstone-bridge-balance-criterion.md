@@ -1,26 +1,24 @@
 # When a Wheatstone bridge balances
 
-A null reading determines a resistance ratio without requiring the magnitude of the supply voltage.
+A null reading determines a resistance ratio without requiring the magnitude of the supply voltage. The supply must still be on: zero excitation gives a null for every choice of arms.
 
-Take an open-detector DC bridge with strictly positive real ohmic arms $A,B$ (left, top to bottom) and $C,D$ (right, top to bottom). Let the common real top-to-bottom excitation be $E\ne0$.
-
-Nodes $0,1,2,3$ are ground, top rail, left midpoint and right midpoint. Branches $0,1,2,3$ are respectively the arms $A,B,C,D$, oriented from top to midpoint and midpoint to ground; branch $4$ is the ideal voltage source, oriented from top to ground. There is no detector, capacitor or inductor branch.
-
-Let $v:\{0,1,2,3\}\to\mathbb R$ be the node potentials and $v_b,i:\{0,1,2,3,4\}\to\mathbb R$ the branch voltages and currents, with constant DC data. The ground potential is zero. Each branch voltage is its tail potential minus its head potential, the currents satisfy Kirchhoff's current law at every node with zero external nodal injection, the resistor branches obey Ohm's law with their respective resistances, and the source branch voltage is $E$.
-
-With output measured left minus right, $v(2)-v(3)$, the detector reads zero if and only if
+Take an open-detector DC bridge with positive ohmic arms $A,B$ (left, top to bottom) and $C,D$ (right, top to bottom), with output measured left minus right. Let the common top-to-bottom excitation be $E\ne0$. The detector reads zero if and only if
 
 $$
-BC=AD.
+BC=AD,\qquad\text{equivalently}\qquad \frac{A}{B}=\frac{C}{D}.
 $$
 
-This resistance equality holds if and only if
+Indeed, the bridge output is $E$ times the difference of $B/(A+B)$ and $D/(C+D)$. Divide by the nonzero excitation and clear the positive denominators. The equality becomes $B(C+D)=D(A+B)$; canceling $BD$ leaves $BC=AD$. Every step is reversible.
 
-$$
-\frac{A}{B}=\frac{C}{D}.
-$$
+If $B$ is unknown and the other three arms are known, a null therefore identifies $B=AD/C$. Equal arms are sufficient but not necessary: arms $2,4$ on the left and $3,6$ on the right, in the same resistance units, balance at a common midpoint potential of $2E/3$.
 
-If $B$ is unknown and the other three arms are known, a null identifies $B=AD/C$.
+## Depends on
+
+- [Wheatstone bridge and its oriented output voltage](wheatstone-bridge-output.md)
+
+## Proof depends on
+
+- [Wheatstone bridge and its oriented output voltage](wheatstone-bridge-output.md)
 
 ## Sources
 
