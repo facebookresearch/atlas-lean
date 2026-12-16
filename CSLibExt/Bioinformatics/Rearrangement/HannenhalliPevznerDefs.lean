@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# The Hannenhalli–Pevzner duality theorem for signed reversal distance
+module
+
+public import CSLibExt.Bioinformatics.Rearrangement.SortingByReversals
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Int.Basic
+public import Mathlib.Algebra.Group.Nat.Even
+public import Mathlib.Algebra.Ring.Parity
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Logic.Relation
+
+/-!
+# The definitions of the Hannenhalli–Pevzner duality theorem
 
 A signed permutation `π = (π_1, …, π_n)` contains each of `1, …, n` exactly once, each with a
 sign. A reversal `ρ(i, j)` reverses the block `π_i … π_j` and changes the sign of each of its
@@ -42,22 +54,11 @@ reversal distance are the canonical `SValid`, `srevBlock`, `sbreaks`, `dbl` and 
 where `sbreaks_eq_ubreaks_dbl_of_valid` relates `b(π)` to the breakpoints of the unsigned image.
 Theorem 6 (the algorithm Reversal_Sort sorts optimally in `O(n^4)` time) is not stated.
 
-Sources: S. Hannenhalli and P. A. Pevzner, "Transforming cabbage into turnip: polynomial
-algorithm for sorting signed permutations by reversals", J. ACM 46(1):1-27, 1999,
-doi:10.1145/300515.300516, Theorem 5.
--/
-module
+## References
 
-public import Batteries.Util.ProofWanted
-public import CSLibExt.Bioinformatics.Rearrangement.SortingByReversals
-public import Mathlib.Data.List.Perm.Basic
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Fintype.Fin
-public import Mathlib.Data.Int.Basic
-public import Mathlib.Algebra.Group.Nat.Even
-public import Mathlib.Algebra.Ring.Parity
-public import Mathlib.Logic.Function.Iterate
-public import Mathlib.Logic.Relation
+* [S. Hannenhalli and P. A. Pevzner, *Transforming cabbage into turnip: polynomial algorithm for
+  sorting signed permutations by reversals* (Theorem 5)][hannenhalli1999cabbage]
+-/
 
 @[expose] public section
 
@@ -164,19 +165,5 @@ def IsSuperhurdle (n : ℕ) (π : List ℤ) (U : Finset (Fin (n + 1))) : Prop :=
 def IsFortress (n : ℕ) (π : List ℤ) : Prop :=
   Odd (hurdles n π) ∧
     ∀ U, IsHurdle n π (unorientedComponents n π) U → IsSuperhurdle n π U
-
-open Classical in
-/-- **Hannenhalli–Pevzner duality** (1999, Theorem 5). For every signed permutation `π` of
-`1, …, n` (`SValid n π`), the reversal distance `sdist n π` equals `b(π) - c(π) + h(π) + 1` if `π`
-is a fortress and `b(π) - c(π) + h(π)` otherwise, where `b(π) = sbreaks n π`.
-
-Source: S. Hannenhalli and P. A. Pevzner, J. ACM 46 (1999) 1-27, Theorem 5.
-
-Source: R. Shamir and I. Pe'er, *Algorithms for Molecular Biology*, lecture 11 scribe notes,
-Tel Aviv University, 1998, Theorem 11.12,
-<https://www.cs.tau.ac.il/~rshamir/algmb/98/scribe/html/lec11/node13.html>. -/
-theorem_wanted sdist_eq (n : ℕ) {π : List ℤ} (hπ : SValid n π) :
-    (sdist n π hπ : ℤ) = (sbreaks n π : ℤ) - cycles n π + hurdles n π +
-      (if IsFortress n π then 1 else 0)
 
 end WantedExt.Biology.ComputationalBiology.HannenhalliPevznerWanted
