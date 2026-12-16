@@ -27,10 +27,11 @@ This file extends `CSLibExt.Databases.FunctionalDependencies` without changing i
 
 ## References
 
-* J. Demetrovics, *On the equivalence of candidate keys with Sperner systems*, Acta Cybernetica 4
-  (1979), 247–252, Section 3 (p. 248) and Section 4 (Lemmas 1 and 2, Theorem 2, p. 250).
-* J. Demetrovics, *On the number of candidate keys*, Information Processing Letters 7 (1978),
-  266–269 (not read; unverified).
+* [J. Demetrovics, *On the equivalence of candidate keys with Sperner systems*, Acta Cybernetica 4
+  (1979), 247–252 (§3, p. 248, and §4, Lemmas 1 and 2, Theorem 2,
+  p. 250)][demetrovics1979equivalence].
+* §4 (p. 250) of that article credits earlier work of J. Demetrovics, *On the number of candidate
+  keys*, Information Processing Letters 7 (1978), 266–269, which was not read for this file.
 -/
 
 @[expose] public section
@@ -53,10 +54,10 @@ theorem mem_candidateKeys {F : Finset (FD A)} {K : Finset A} :
 /-- **Candidate keys form an antichain.** For a finite set $F$ of functional dependencies over a
 finite set of attributes, no candidate key of $F$ is contained in a different candidate key of $F$.
 
-Source: J. Demetrovics, *On the equivalence of candidate keys with Sperner systems*, Acta
-Cybernetica 4 (1979), 247–252 (§3, p. 248), which observes that the candidate keys of a relation
-form a Sperner system unless the whole set of attributes is the only one; the version for sets of
-functional dependencies is derived here. -/
+Source: [J. Demetrovics, *On the equivalence of candidate keys with Sperner systems*, Acta
+Cybernetica 4 (1979), 247–252 (§3, p. 248)][demetrovics1979equivalence], which observes that the
+candidate keys of a relation form a Sperner system unless the whole set of attributes is the only
+one; the version for sets of functional dependencies is derived here. -/
 theorem isAntichain_candidateKeys (F : Finset (FD A)) :
     IsAntichain (· ⊆ ·) (candidateKeys F : Set (Finset A)) := by
   intro K hK K' hK' hne hsub
@@ -67,9 +68,10 @@ theorem isAntichain_candidateKeys (F : Finset (FD A)) :
 functional dependencies over $n$ attributes, $F$ has at most $\binom{n}{\lfloor n/2 \rfloor}$
 candidate keys.
 
-Source: J. Demetrovics, *On the equivalence of candidate keys with Sperner systems*, Acta
-Cybernetica 4 (1979), 247–252 (Lemma 1 and Theorem 2, p. 250), which bound the candidate keys of a
-relation; the version for sets of functional dependencies is derived here. -/
+Source: [J. Demetrovics, *On the equivalence of candidate keys with Sperner systems*, Acta
+Cybernetica 4 (1979), 247–252 (Lemma 1 and Theorem 2, p. 250)][demetrovics1979equivalence], which
+bound the candidate keys of a relation; the version for sets of functional dependencies is derived
+here. -/
 theorem card_candidateKeys_le (F : Finset (FD A)) :
     (candidateKeys F).card ≤ (Fintype.card A).choose (Fintype.card A / 2) :=
   (isAntichain_candidateKeys F).sperner
@@ -163,9 +165,9 @@ theorem candidateKeys_uniformKeyFDs {k : ℕ} (hk : k ≤ Fintype.card A) :
 dependencies $K \to A$ for all subsets $K \subseteq A$ with $\lfloor n/2 \rfloor$ elements have
 exactly $\binom{n}{\lfloor n/2 \rfloor}$ candidate keys.
 
-Source: J. Demetrovics, *On the equivalence of candidate keys with Sperner systems*, Acta
-Cybernetica 4 (1979), 247–252 (Theorem 2, p. 250), which shows that some relation attains the
-bound; the attainment by this family of dependencies is derived here. -/
+Source: [J. Demetrovics, *On the equivalence of candidate keys with Sperner systems*, Acta
+Cybernetica 4 (1979), 247–252 (Theorem 2, p. 250)][demetrovics1979equivalence], which shows that
+some relation attains the bound; the attainment by this family of dependencies is derived here. -/
 theorem card_candidateKeys_uniformKeyFDs :
     (candidateKeys (uniformKeyFDs (A := A) (Fintype.card A / 2))).card =
       (Fintype.card A).choose (Fintype.card A / 2) := by
