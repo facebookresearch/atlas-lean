@@ -26,10 +26,10 @@ coefficients of `ζ(2s)²`
 
 ## Proof
 
-`ψ` is multiplicative, and at a prime `p` the series `∑_k ψ(p^k) X^k` is the inverse of
-`(1 - a_p X + p X²)(1 + a_p X + p X²) = (1 - α² X²)(1 - β² X²)`, `αβ = p`, `|α| = |β| = √p`
-(of `1 - a_p² X²` when `p ∣ N`). So `ψ(p^k) = 0` for odd `k` and
-`|ψ(p^{2m})| ≤ (m + 1) p^m ≤ √(p^{2m}) z(p^{2m})` (`liouvilleTwistLocalFactor_coeff`).
+At each prime, `LSeries.mk_convolution_prime_pow` identifies the local convolution series with
+the product of the two local series. With the given recurrences, `liouvilleTwistLocalFactor_coeff`
+gives $\psi_{p^{2m+1}}=0$ and $|\psi_{p^{2m}}|\le (m+1)p^m$ for every $m\in\mathbb N$. The
+comparison with $z_{p^{2m}}$ and the resulting bound for all positive indices are proved here.
 -/
 
 @[expose] public section
@@ -146,12 +146,15 @@ private theorem isMultiplicative_toAF (f : ℕ → ℂ) (h1 : f 1 = 1)
 end OesterleProp2PsiCoefficients
 
 open OesterleProp2PsiCoefficients in
-/-- **Oesterlé's condition (C1) for `L(f, s) L(f ⊗ λ, s)`, coefficientwise.** Let
-`a : ℕ → ℂ` satisfy `a 1 = 1`, `a (mn) = a m a n` for coprime `m`, `n`, the recursions
-`a(p^{k+2}) = a_p a(p^{k+1}) - p a(p^k)` for primes `p ∤ N` and `a(p^{k+2}) = a_p a(p^{k+1})` for
-primes `p ∣ N`, with `a_p` real, `|a_p| ≤ 2√p` for `p ∤ N` and `|a_p| ≤ 1` for `p ∣ N`. Then
-`ψ = a ⍟ λa`, `λ(n) = (-1)^{Ω(n)}`, satisfies `|ψ_n| ≤ √n z_n` for every `n ≥ 1`, where `z_n` are
-the coefficients of `ζ(2s)²` (`zetaTwoSqCoeffs`).
+/-- **The $\psi$-coefficient bound in Oesterlé's condition (C1).** The following sequence form is
+proved here. Let $N\in\mathbb N$ and $a:\mathbb N\to\mathbb C$, with $a_1=1$ and $a_{uv}=a_u a_v$
+for coprime $u,v$. For each prime $p$, assume $a_p$ is real. If $p\nmid N$, assume
+$|a_p|\le 2\sqrt p$ and $a_{p^{k+2}}=a_p a_{p^{k+1}}-p a_{p^k}$ for every $k\in\mathbb N$. If
+$p\mid N$, assume $|a_p|\le 1$ and $a_{p^{k+2}}=a_p a_{p^{k+1}}$ for every $k\in\mathbb N$.
+Write $\psi=a*(\lambda a)$ for Dirichlet convolution, with $(\lambda a)_n=(-1)^{\Omega(n)}a_n$ for
+$n\ge 1$, where $\Omega(n)$ counts prime factors with multiplicity.
+Then $|\psi_n|\le\sqrt n\,z_n$ for every $n\ge 1$, where $z_n$ is the $n$th
+Dirichlet coefficient of $\zeta(2s)^2$ (`zetaTwoSqCoeffs`).
 
 Oesterlé (Proposition 2) applies this bound, the first half of his condition (C1), to the
 coefficients of a normalized weight-two newform; this declaration does not prove that those
