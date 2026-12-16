@@ -84,8 +84,9 @@ condition is placed on $q$ or on the values.
 Source: introduced here, for step 5 of the algorithm of [E. J. Cosgrove, T. S. Gardner and
 E. D. Kolaczyk, *On the Choice and Number of Microarrays for Transcriptional Regulatory Network
 Inference* (Methods, Correlation-based TRNI using $n_{\mathrm{eff}}$, p. 14, equations (9) and (10)
-and step 5)][cosgrove2010microarrays], which applies it to the effective-sample-size adjusted
-p-values of the gene pairs at a level $q$ in $[0, 1]$. -/
+and step 5)][cosgrove2010microarrays], which thresholds the effective-sample-size adjusted p-values
+with the Benjamini–Hochberg procedure at an FDR level $q$ and reports only transcription
+factor–gene interactions. -/
 noncomputable def bhRelevanceNetwork {p : ℕ} (TF : Finset (Fin p)) (q : ℝ)
     (P : GenePair p → ℝ) : Finset (Fin p × Fin p) := by
   classical
@@ -100,10 +101,12 @@ $(i, j)$ is an edge of the Benjamini–Hochberg relevance network if and only if
 and the procedure at level $q$, applied to the values of all pairs listed once each, rejects the
 pair $\{i, j\}$.
 
-Source: introduced here, for step 5 of the algorithm of [E. J. Cosgrove, T. S. Gardner and
+Source: derived here, for step 5 of the algorithm of [E. J. Cosgrove, T. S. Gardner and
 E. D. Kolaczyk, *On the Choice and Number of Microarrays for Transcriptional Regulatory Network
 Inference* (Methods, Correlation-based TRNI using $n_{\mathrm{eff}}$, p. 14, equations (9) and (10)
-and step 5)][cosgrove2010microarrays]. -/
+and step 5)][cosgrove2010microarrays], which thresholds the effective-sample-size adjusted p-values
+with the Benjamini–Hochberg procedure at an FDR level $q$ and reports only transcription
+factor–gene interactions. -/
 theorem mem_bhRelevanceNetwork {p : ℕ} (TF : Finset (Fin p)) (q : ℝ) (P : GenePair p → ℝ)
     (i j : Fin p) :
     (i, j) ∈ bhRelevanceNetwork TF q P ↔ i ∈ TF ∧
