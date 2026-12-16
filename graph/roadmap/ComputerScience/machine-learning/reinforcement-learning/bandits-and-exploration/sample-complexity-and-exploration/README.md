@@ -68,7 +68,6 @@ How many samples reinforcement learning needs: planning in an empirical model bu
 - [Gram matrices of LSVI-UCB](gram-matrix.md)
 - [Optimistic action values of LSVI-UCB](q-value.md)
 - [Weights of LSVI-UCB](weight.md)
-- [Runs of LSVI-UCB](is-run.md)
 - [Ridge estimates and optimistic values in the sweep of LSVI-UCB](sweep-spec.md)
 - [LSVI-UCB with operation counts](run-t.md)
 - [Running time and memory of LSVI-UCB](run-t-spec.md)
