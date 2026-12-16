@@ -62,9 +62,8 @@ theorem via_empty : Via E ∅ a b ↔ E a b := by
   · intro h; cases h with | edge e => exact e | join m _ _ => simp at m
   · exact Via.edge
 
-/-- **Admitting one more internal vertex gives exactly one pivot.** This establishes
-that processing the same eliminated set in different orders gives the same relation,
-although the lists of fill edges incident to eliminated vertices need not be the same.
+/-- **Admitting one more internal vertex gives exactly one pivot.** `Via E (insert v S) a b`
+holds if and only if `Via E S a b` holds, or both `Via E S a v` and `Via E S v b` hold.
 
 Source: restricted path decomposition at a pivot, proved here. -/
 theorem via_insert [DecidableEq V] (v : V) : Via E (insert v S) a b ↔

@@ -53,7 +53,9 @@ Source: filtering the finite product of original vertex ranges. -/
 @[expose] def serialize (F : Edges n) :=
   ((((List.finRange n) ×ˢ (List.finRange n)).filter (fun p => p ∈ F)).map raw)
 
-/-- **Serialization preserves the actual count and is duplicate-free.**
+/-- **Serialization preserves the actual count and is duplicate-free.** `serialize F` has no
+repeated entries, has as many entries as `F` has elements, and contains `e` exactly when
+`e = raw p` for some `p` in `F`.
 
 Source: nodup product enumeration and injective original-ID conversion. -/
 theorem serialize_spec (F : Edges n) : (serialize F).Nodup ∧ (serialize F).length = F.card ∧
@@ -66,8 +68,9 @@ theorem serialize_spec (F : Edges n) : (serialize F).Nodup ∧ (serialize F).len
     change (ls.map raw).length = _; rw [List.length_map,← eq,List.toFinset_card_of_nodup nd],
     fun e => by change e ∈ ls.map raw ↔ _; simp only [List.mem_map,mem]⟩
 
-/-- **Adjacency in the literal augmented graph.** This expression covers either
-orientation of either original or added pairs.
+/-- **Adjacency in the literal augmented graph.** Vertices `a` and `b` are adjacent in
+`GraphAug i A` if and only if $a\ne b$ and one of the numeric pairs `(a, b)` and `(b, a)` lies
+in the edge list of `i` or in `A`.
 
 Source: `SimpleGraph.fromRel_adj` unfolded in `MinimumFillIn.GraphAug`. -/
 theorem aug_adj (i : MinimumFillInInstance) (A : List (ℕ × ℕ)) (a b : Fin i.1) :
@@ -75,8 +78,9 @@ theorem aug_adj (i : MinimumFillInInstance) (A : List (ℕ × ℕ)) (a b : Fin i
       raw (a, b) ∈ A ∨ raw (b, a) ∈ A) := by
   simp [GraphAug,Cslib.Complexity.Karp.edgeGraph,SimpleGraph.fromRel_adj,raw]; tauto
 
-/-- **A serialized forced set puts exactly its certified links in `GraphAug`.** This
-also establishes that the solver has not inserted any original edge or loop.
+/-- **A serialized forced set puts exactly its certified links in `GraphAug`.** For every
+order `l`, adjacency in `GraphAug i (serialize (forced (input i) l))` is
+`Link (input i) (forced (input i) l)`.
 
 Source: positional edge membership, canonical orientation, and `aug_adj`. -/
 theorem aug_forced (i : MinimumFillInInstance) (l : List (Fin i.1)) (a b : Fin i.1) :
@@ -92,8 +96,9 @@ theorem aug_forced (i : MinimumFillInInstance) (l : List (Fin i.1)) (a b : Fin i
   rw [mem,mem]; change _ ↔ ((a, b) ∈ input i ∨ key a b ∈ F)
   simp only [input,mem_filter,mem_univ,true_and,Prod.swap_prod_mk,key]; split <;> grind
 
-/-- **Each emitted numeric pair is in bounds, nonreversed, absent initially and
-encoded exactly once.** This supplies the side conditions of the existing decision API.
+/-- **Each emitted numeric pair is in bounds, nonreversed and absent initially.** For every
+order `l`, each `(u, v)` in `serialize (forced (input i) l)` has $u,v<n$, $u\ne v$, `(v, u)`
+not in that list, and neither `(u, v)` nor `(v, u)` in the edge list of `i`.
 
 Source: structural endpoint invariants for the certified augmentation. -/
 theorem legal (i : MinimumFillInInstance) (l : List (Fin i.1)) :

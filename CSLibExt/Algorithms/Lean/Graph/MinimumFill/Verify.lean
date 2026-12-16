@@ -24,6 +24,8 @@ namespace Cslib.Algorithms.Lean.MinimumFill
 open Finset MetaMathlibExt.Complexity.NPComplete.MinimumFillIn
 
 /-- **The supplied edge list encodes legal insertions, counting each pair only once.**
+`NewEdges i A` holds when `A` has no repeated entries and each `(u, v)` in `A` has $u,v<n$,
+$u\ne v$, `(v, u)` not in `A`, and neither `(u, v)` nor `(v, u)` in the edge list of `i`.
 
 Source: edge-list conditions of `MinimumFillInFeasible`, unchanged. -/
 @[expose] def NewEdges (i : MinimumFillInInstance) (A : List (ℕ × ℕ)) := A.Nodup ∧
@@ -32,8 +34,10 @@ Source: edge-list conditions of `MinimumFillInFeasible`, unchanged. -/
 private instance (i : MinimumFillInInstance) (A : List (ℕ × ℕ)) : Decidable (NewEdges i A) := by
   unfold NewEdges; infer_instance
 
-/-- **Check a claimed edge count and completed elimination order.** This validator
-uses the raw original and added pairs, and never optimizes over orders.
+/-- **Check a claimed edge count and completed elimination order.** `verify i k l A` returns
+`true` exactly when `A` has `k` entries, `NewEdges i A` holds, `l` is a permutation of all
+vertices, and `l` satisfies the positional later-neighbour clique test in the graph whose
+edges are those of `i` together with `A` (the conditions of `verify_iff`).
 
 Source: direct replay of the repository's positional definition. -/
 def verify (i : MinimumFillInInstance) (k : ℕ) (l : List (Fin i.1)) (A : List (ℕ × ℕ)) :=
@@ -69,15 +73,17 @@ theorem verify_solve (i : MinimumFillInInstance) :
 private instance (i : MinimumFillInInstance) : Decidable (WellFormed i) := by
   unfold WellFormed; infer_instance
 
-/-- **Checked input distinguishes malformed raw edge lists from valid instances whose
-optimum exceeds the requested budget.** Malformation includes loops, out-of-bounds
-endpoints, duplicates, and pairs repeated in reverse orientation.
+/-- **Checked input.** `checked i` is `some (solve i)` when `WellFormed i` holds and `none`
+otherwise. Malformation includes loops, out-of-bounds endpoints, duplicates, and pairs
+repeated in reverse orientation.
 
 Source: existing `WellFormed` and `minimumFillInDec`. -/
 def checked (i : MinimumFillInInstance) :=
   if WellFormed i then some (solve i) else none
 
-/-- **Acceptance of the checked optimizer and the decoded decision threshold.**
+/-- **Acceptance of the checked optimizer and the decoded decision threshold.** If the bit
+string $x$ decodes to the instance $i$, then `minimumFillInDec` accepts $x$ if and only if
+`checked i` is `some out` for an `out` whose score is at most the budget of $i$.
 
 Source: `minimumFillInDec` applied to its actual decoded instance. -/
 theorem checked_decision {bits i} (decoded : MetaMathlibExt.BitstringEncoding.bitDecode

@@ -40,8 +40,10 @@ Source: subset Bellman invariant proved here. -/
 @[expose] def Best (E : Edges n) (T : Finset (Fin n)) (r : ℕ × List (Fin n)) :=
   Lists T r.2 ∧ (forced E r.2).card = r.1 ∧ ∀ q, Lists T q → r.1 ≤ (forced E q).card
 
-/-- **Try every possible next pivot and keep an attaining minimum.** The restricted
-connection matrix is built once for the state and shared by all its trials.
+/-- **Try every possible next pivot and keep an attaining minimum.** Let `D` be `matrix E`
+over the vertices outside `T`. For each `v` in `T`, in increasing order, the candidate is
+`((incident E D T v).card + (prev (T.erase v)).1, v :: (prev (T.erase v)).2)`. `update`
+returns a candidate of least score, chosen by `List.minOn?`, or `(0, [])` when `T` is empty.
 
 Source: disjoint incident-edge costs (`count_cons`) and minimization over next vertices. -/
 def update (E : Edges n) (T : Finset (Fin n)) (prev : Finset (Fin n) → ℕ × List (Fin n)) :=
@@ -59,9 +61,10 @@ private theorem extend {E : Edges n} (sym : ∀ a b, (a, b) ∈ E → (b, a) ∈
   have eq : (v::r.2).toFinset = T := by simp [set,insert_erase m]
   exact ⟨⟨List.nodup_cons.mpr ⟨fresh,nd⟩,eq⟩,by rw [count_cons sym fresh,eq,size]⟩
 
-/-- **One nonempty subset update is globally optimal given exact smaller rows.** Any
-competitor has a first vertex and pays that vertex's mandatory charge regardless of
-how it orders the remaining vertices.
+-- Any competitor has a first vertex and pays that vertex's charge however it orders the rest.
+/-- **One nonempty subset update is globally optimal given exact smaller rows.** Let `E` be
+symmetric and `T` nonempty. If `prev (T.erase v)` is `Best` for `T.erase v` for every `v` in
+`T`, then `update E T prev` is `Best` for `T`.
 
 Source: fixed-order edge accounting and the subset recurrence here. -/
 theorem update_best (E : Edges n) (sym : ∀ a b, (a, b) ∈ E → (b, a) ∈ E) {T : Finset (Fin n)}
@@ -92,8 +95,8 @@ theorem update_best (E : Edges n) (sym : ∀ a b, (a, b) ∈ E → (b, a) ∈ E)
 Source: `List.sublistsLen` over the increasing original IDs. -/
 @[expose] def keys (n k : ℕ) := ((List.finRange n).sublistsLen k).map List.toFinset
 
-/-- **Each layer has a binomial number of records.** This is a state count, not a
-unit-cost bound on matrix saturation, list lookup or order reconstruction.
+-- This is a state count, not a unit-cost bound on matrix saturation, lookup or reconstruction.
+/-- **Each layer has a binomial number of records.** `keys n k` has `n.choose k` entries.
 
 Source: `List.length_sublistsLen`. -/
 theorem keys_length (n k : ℕ) : (keys n k).length = n.choose k := by
@@ -106,8 +109,9 @@ private theorem has_key (T : Finset (Fin n)) : T ∈ keys n T.card := by
   have len : l.length = T.card := by rw [← same,List.toFinset_card_of_nodup nd]
   exact List.mem_map.mpr ⟨l,List.mem_sublistsLen.mpr ⟨List.filter_sublist,len⟩,same⟩
 
-/-- **Materialize one layer of subset scores and elimination orders.** Starting with
-the empty suffix, the next layer looks up already computed proper subsets.
+/-- **Materialize one layer of subset scores and elimination orders.** `layer E 0` is
+`[(∅, (0, []))]`, and `layer E (k + 1)` pairs each `T` in `keys n (k + 1)` with
+`update E T prev`, where `prev S` is the row stored for `S` in `layer E k` (or `(0, [])`).
 
 Source: cardinality tabulation of minimum fill here. -/
 def layer (E : Edges n) : ℕ → List (Finset (Fin n) × (ℕ × List (Fin n)))
@@ -124,7 +128,9 @@ private theorem lookup_key (ks : List (Finset (Fin n))) (f : Finset (Fin n) → 
                     · simpa [List.lookup_cons,beq_eq_false_iff_ne.mpr (Ne.symm e)] using
                         ih ((List.mem_cons.mp m).resolve_left (Ne.symm e))
 
-/-- **Every relevant lookup attains the least number of forced fill edges.**
+/-- **Every relevant lookup attains the least number of forced fill edges.** If `E` is
+symmetric and `T` has `k` elements, the row stored for `T` in `layer E k` (or `(0, [])` if
+there is none) is `Best` for `T`.
 
 Source: induction on the materialized subset layers. -/
 theorem layer_best (E : Edges n) (sym : ∀ a b, (a, b) ∈ E → (b, a) ∈ E) (k T) (sz : T.card = k) :
