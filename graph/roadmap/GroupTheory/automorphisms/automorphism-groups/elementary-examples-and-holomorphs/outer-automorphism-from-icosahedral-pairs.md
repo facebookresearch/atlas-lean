@@ -27,8 +27,9 @@ For any bijection $b:\mathcal P\to X$, the automorphism $g\mapsto b\circ\rho_{\m
 
 ## Expansion
 
-- Prove that there is an $S_X$-equivariant bijection from $\mathcal P$ to the set of [admissible triangle divisions](admissible-triangle-divisions.md) (stated without proof in Howard, Millson, Snowden and Vakil, 2008, §1.3).
+- Prove that there is an $S_X$-equivariant bijection from $\mathcal P$ to the set of [admissible triangle divisions](admissible-triangle-divisions.md) (stated without proof in Howard, Millson, Snowden and Vakil, 2007, arXiv:0710.5916v1, §1.3).
 
 ## Sources
 
 - B. Howard, J. Millson, A. Snowden and R. Vakil, [*A description of the outer automorphism of S₆, and the invariants of six points in projective space*](https://arxiv.org/pdf/0710.5916v1), *Journal of Combinatorial Theory, Series A* 115 (2008), 1296–1303; §1.3.
+- arXiv:0710.5916v1 (2007), read; published as *Journal of Combinatorial Theory, Series A* 115 (2008), 1296–1303.

@@ -31,9 +31,12 @@ $$
 
 ## Expansion
 
-- Prove that $|U_Y|=15$ (McCammond, 2014, §3).
+- Prove that $|U_Y|=15$ (not covered in Howard, Millson, Snowden and Vakil, 2007, arXiv:0710.5916v1, §§1.1–1.3).
+- Prove that $\rho_{\mathcal C}((12))$ is a product of three disjoint transpositions in $\operatorname{Sym}(\mathcal C)$ (stated without proof in Howard, Millson, Snowden and Vakil, 2007, arXiv:0710.5916v1, §1.2).
+- Prove that $\rho_{\mathcal P}((12))$ is a product of three disjoint transpositions in $\operatorname{Sym}(\mathcal P)$ (not covered in Howard, Millson, Snowden and Vakil, 2007, arXiv:0710.5916v1, §1.3).
 
 ## Sources
 
 - B. Howard, J. Millson, A. Snowden and R. Vakil, [*A description of the outer automorphism of S₆, and the invariants of six points in projective space*](https://arxiv.org/pdf/0710.5916v1), *Journal of Combinatorial Theory, Series A* 115 (2008), 1296–1303; §§1.1–1.3.
 - Jon McCammond, [*The Exceptional Symmetry*](https://arxiv.org/pdf/1412.1855v1), arXiv:1412.1855v1 (2014), §3.
+- arXiv:0710.5916v1 (2007), read; published as *Journal of Combinatorial Theory, Series A* 115 (2008), 1296–1303.
