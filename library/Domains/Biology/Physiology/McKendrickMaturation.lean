@@ -8,12 +8,25 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.UniformSpace.Defs
+
+/-!
+# The McKendrick maturation model with a variable ageing rate
+
+The parameters, the admissibility conditions and the solution predicates of the McKendrick
+age-structured maturation model with a variable ageing rate and of its state-dependent
+distributed-delay initial-value problem, and the pair of model predicates: `maturationModels` for
+any parameters, and `mckendrick_maturation_model` for admissible ones, where it is the same pair.
+
+## References
+
+* [T. Cassidy, M. Craig and A. R. Humphries, *Equivalences between age structured models and
+  state dependent distributed delay differential equations*][cassidy2019equivalences]
+-/
 
 @[expose] public section
 
@@ -41,6 +54,11 @@ structure Parameters where
   f : ℝ → ℝ
   x₀ : ℝ
   ρ : ℝ → ℝ
+
+-- The structure's docstring describes its fields.
+attribute [nolint docBlame] Parameters.V Parameters.μ Parameters.K Parameters.F Parameters.γ
+  Parameters.β Parameters.t₀ Parameters.Vmin Parameters.Vmax Parameters.Vstar Parameters.γmax
+  Parameters.f Parameters.x₀ Parameters.ρ
 
 /-- Shared restrictions: `β > 0`; `V` is continuous with `0 < Vmin ≤ V t ≤ Vmax` for every
 `t` and `V t = Vstar` for `t ≤ t₀`; `μ` is continuous and nonnegative; and `K` is a Lebesgue
@@ -138,6 +156,52 @@ structure IsDelaySolution (p : Parameters) (x : ℝ → ℝ) : Prop where
     HasDerivAt x (p.F (x t, delayInflux p x t) - p.γ (x t) * x t) t
   history : ∀ s, s ≤ p.t₀ → x s = p.ρ s
 
+/-- **The McKendrick maturation model and its distributed-delay problem, for any parameters.**
+Let the parameters be functions $V, \mu, K, \gamma, f, \rho : \mathbb{R} \to \mathbb{R}$ and
+$F : \mathbb{R}^2 \to \mathbb{R}$ and real numbers $\beta$, $t_0$, $V_{\min}$, $V_{\max}$, $V^*$,
+$\gamma_{\max}$ and $x_0$, with no condition on them. Write
+$S(a) = 1 - \int_0^a K(\sigma)\,d\sigma$, $h_t(a) = V(t) K(a) / S(a)$ and
+$a_t(\varphi) = \int_{t - \varphi}^t V(s)\,ds$, and, for a function $x$ of time,
+$E_t(\varphi) = \exp\big(-\int_{t - \varphi}^t \mu(x(s))\,ds\big)$,
+$k_t(\varphi) = K(a_t(\varphi))\,\beta x(t - \varphi)\,E_t(\varphi) / V(t - \varphi)$ and
+$\bar x(t) = V(t) \int_0^\infty k_t(\varphi)\,d\varphi$. The returned pair of predicates is as
+follows.
+
+The first holds of an immature density $n(t, a)$ and a mature population $x(t)$ exactly when: $n$ is
+jointly continuous on $[t_0, \infty) \times [0, \infty)$; $x$ is right-continuous at $t_0$;
+$S(a) > 0$ for $a \ge 0$; $a \mapsto h_t(a)\,n(t, a)$ is integrable on $[0, \infty)$ for every
+real $t$; for $t > t_0$ and $a > 0$ both partial derivatives of $n$ exist and
+$\partial_t n(t, a) + V(t)\,\partial_a n(t, a) = -(\mu(x(t)) + h_t(a))\,n(t, a)$;
+$V(t)\,n(t, 0) = \beta x(t)$ for $t \ge t_0$; $n(t_0, a) = f(a)$ and $f(a) \ge 0$ for $a \ge 0$;
+$x'(t) = F\big(x(t), \int_0^\infty h_t(a)\,n(t, a)\,da\big) - \gamma(x(t))\,x(t)$ for $t > t_0$;
+and $x(0) = x_0$.
+
+The second holds of a mature population $x(t)$ exactly when: $x$ is right-continuous at $t_0$; $F$
+and $\gamma$ are continuously differentiable; $F(u, v) > 0$ when $u > 0$ or $v > 0$, and
+$F(0, 0) = 0$; $\gamma(u) < \gamma_{\max}$ for every $u$; $\rho$ is bounded and uniformly continuous
+on $(-\infty, t_0]$; for $t > t_0$, $s \mapsto \mu(x(s))$ is integrable on $[t - \varphi, t]$ for
+every $\varphi \ge 0$ and $k_t$ is integrable on $[0, \infty)$;
+$x'(t) = F(x(t), \bar x(t)) - \gamma(x(t))\,x(t)$ for $t > t_0$; and $x(s) = \rho(s)$ for
+$s \le t_0$.
+
+A quotient by $0$ is read as $0$, and the integral of a function that is not integrable as $0$;
+these readings matter only for a density $K$ or an ageing rate $V$ that is not integrable, or a
+vanishing $V$.
+
+Source: [T. Cassidy, M. Craig and A. R. Humphries, *Equivalences between age structured models
+and state dependent distributed delay differential equations* (Section 2, Eqs. (2.1), (2.2),
+(2.4) and (2.6), pp. 5421–5423; Section 3, Eqs. (3.1)–(3.3) and the bounded uniformly continuous
+history class, pp. 5425–5426)][cassidy2019equivalences], stated there for a probability density
+$K$, $\beta > 0$ and $0 < V_{\min} \le V(t) \le V_{\max}$, which neither predicate needs. -/
+def maturationModels (p : Parameters) :
+    {models : ((ℝ → ℝ → ℝ) → (ℝ → ℝ) → Prop) × ((ℝ → ℝ) → Prop) //
+      (∀ n x, models.1 n x ↔ IsAgeStructuredSolution p n x) ∧
+      (∀ x, models.2 x ↔ IsDelaySolution p x)} :=
+  ⟨(IsAgeStructuredSolution p, IsDelaySolution p), fun _ _ => Iff.rfl, fun _ => Iff.rfl⟩
+
+-- The pair does not use `hp`: it is `maturationModels p`, which takes any parameters. The name
+-- is the wanted one.
+set_option linter.unusedVariables false in
 /-- The McKendrick maturation model with variable ageing rate and its separately
 specified state-dependent distributed-delay initial-value problem, represented by
 exact solution predicates. Immature density `n(t,a)` uses nonnegative ages; only
@@ -163,9 +227,11 @@ Mathematical Biosciences and Engineering 16(5) (2019), 5419–5450,
 https://doi.org/10.3934/mbe.2019270, Section 2, Eqs. (2.1), (2.2), (2.4), (2.6),
 Theorem 2.1 and its proof (pp. 5421–5424), and Section 3, Eqs. (3.1)–(3.3)
 and the bounded uniformly continuous history class (pp. 5425–5426). -/
-def_wanted mckendrick_maturation_model (p : Parameters) (hp : AdmissibleParameters p) :
+@[nolint unusedArguments defsWithUnderscore]
+def mckendrick_maturation_model (p : Parameters) (hp : AdmissibleParameters p) :
     {models : ((ℝ → ℝ → ℝ) → (ℝ → ℝ) → Prop) × ((ℝ → ℝ) → Prop) //
       (∀ n x, models.1 n x ↔ IsAgeStructuredSolution p n x) ∧
-      (∀ x, models.2 x ↔ IsDelaySolution p x)}
+      (∀ x, models.2 x ↔ IsDelaySolution p x)} :=
+  maturationModels p
 
 end WantedExt.Biology.McKendrickMaturationWanted
