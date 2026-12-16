@@ -64,7 +64,8 @@ Source: introduced here, for the activation of [S. Rossi, T. Lassila, R. Ruiz-Ba
 and A. Quarteroni, *Thermodynamically consistent orthotropic activation model capturing
 ventricular systolic wall thickening in cardiac electromechanics* (Section 2.2, equation (7),
 p. 132, and Section 2.3, equation (9), p. 133)][rossi2014thermodynamically], stated there for
-orthonormal fibre, sheetlet and sheetlet-normal vectors and $\kappa > 0$. -/
+the material fibre, sheetlet and sheetlet-normal frame (orthonormal, as its volume-conservation
+step requires) and $\kappa > 0$. -/
 noncomputable def ActiveStrain.orthotropic (f0 s0 n0 : Fin 3 → ℝ) (ξf κ : ℝ) : ActiveStrain where
   γf := ξf
   γs := 1 / ((1 + ξf) * (1 + κ * ξf)) - 1
@@ -75,7 +76,6 @@ noncomputable def ActiveStrain.orthotropic (f0 s0 n0 : Fin 3 → ℝ) (ξf κ : 
 -- The three hypotheses describe the setting and are not used: the active strain is
 -- `ActiveStrain.orthotropic`, which is defined for all data.
 set_option linter.unusedVariables false in
-
 /-- **Orthotropic active strain with sheetlet thickening.** In the active-strain split
 `F = FE * FA`, the active part for cardiac tissue with orthonormal material fibre, sheetlet
 and sheetlet-normal vectors `f0`, `s0`, `n0` is
