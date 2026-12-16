@@ -25,8 +25,8 @@ Examples and exercises: describe $\operatorname{Spec} \mathbb Z$, $\operatorname
 - [Nakayama's lemma for finitely generated submodules](../local-rings/nakayama-lemma.md)
 - [Nakayama's lemma for maps onto a finite module](../local-rings/nakayama-surjectivity-criterion.md)
 - [Tensor products and multilinear algebra](../../LinearAlgebra/multilinear-algebra/README.md)
-- [Tensoring with a flat module preserves exactness](../modules/tensor-with-a-flat-module-preserves-exactness.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../modules/flatness-ideal-criterion.md)
+- [Tensoring with a flat module preserves exactness](../modules/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 
 Further standard results:
 
