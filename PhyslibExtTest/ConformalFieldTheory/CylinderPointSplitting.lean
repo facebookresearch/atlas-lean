@@ -40,14 +40,11 @@ example : (1 / 2 : ℂ) * constantCoeff (currentRegularPart (-2 * Complex.I)) = 
 
 -- Zero scale is a regular formal extension, not an invertible coordinate change.
 example : cylinderCurrent 0 = 1 := by
-  simp [cylinderCurrent, scaledExp, rescale_zero_apply, reducedExp_constantCoeff]
+  simp [cylinderCurrent, scaledExp, reducedExp_constantCoeff]
 
 -- A vanishing linear coefficient forces the power-series inverse to be zero.
 example : schwarzian ((X : PowerSeries ℂ) ^ 2) = 0 := by
-  have hc : constantCoeff (derivative ((X : PowerSeries ℂ) ^ 2)) = 0 := by
-    simp [derivative_X_pow]
-  have hi : (derivative ((X : PowerSeries ℂ) ^ 2))⁻¹ = 0 := PowerSeries.inv_eq_zero.mpr hc
-  simp [schwarzian, hi]
+  simp [schwarzian]
 
 -- Translating the plane coordinate leaves the formal derivative expression unchanged.
 example : schwarzian (exp ℂ) = schwarzian expMinusOne := by
