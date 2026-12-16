@@ -1,6 +1,6 @@
 # Word problem and computable one-to-one Følner preimages
 
-Let $\Gamma$ be a [group](../../group-basics/group.md) with a finite generating set $X$, and let $\pi_\Gamma\colon F_X\to\Gamma$ be the canonical map from the [free group](../../free-groups/free-group.md) on $X$. Write $\mathfrak{Føl}_{\Gamma,X}(n)$ for the family of $n$-Følner sets with respect to $X$.
+Let $\Gamma$ be a [group](../../group-basics/group.md) with a finite generating set $X$, and let $\pi_\Gamma\colon F_X\to\Gamma$ be the canonical map from the [free group](../../free-groups/free-group.md) on $X$. For $n\in\mathbb N$, a nonempty finite set $\Omega\subseteq\Gamma$ is an $n$-Følner set with respect to $X$ if $|\Omega\setminus x\Omega|/|\Omega|\le 1/n$ for every $x\in X$; write $\mathfrak{Føl}_{\Gamma,X}(n)$ for the family of these sets.
 
 The following are equivalent:
 
@@ -27,9 +27,8 @@ None.
 
 ## Expansion
 
-- Define the family $\mathfrak{Føl}_{\Gamma,X}(n)$ of $n$-Følner sets of $\Gamma$ with respect to $X$ (Cavaleri, arXiv:1703.04133v2, Section 1, display (1)).
-- Prove that if $\Omega\in\mathfrak{Føl}_{\Gamma,X}(n)$ then $|\Omega\setminus x^{-1}\Omega|/|\Omega|\le 1/n$ for every $x\in X$ (used without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
-- Prove that $\Omega\in\mathfrak{Føl}_{\Gamma,X}(n)$ if and only if $|\Omega\cap x\Omega|/|\Omega|\ge 1-1/n$ for every $x\in X$ (used without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
+- Prove that if $\Omega\in\mathfrak{Føl}_{\Gamma,X}(n)$ then $|\Omega\setminus x^{-1}\Omega|/|\Omega|\le 1/n$ for every $x\in X$ (stated without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
+- Prove that $\Omega\in\mathfrak{Føl}_{\Gamma,X}(n)$ if and only if $|\Omega\cap x\Omega|/|\Omega|\ge 1-1/n$ for every $x\in X$ (stated without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
 
 ## Sources
 
