@@ -92,8 +92,10 @@ Given a continuous kernel $K$ on the closed disk times the circle and uniformly 
 complex functions $f_n$ on the circle, the functions
 $$F_n(z)=\int_0^1 f_n(\gamma(t))K(z,\gamma(t))|\gamma'(t)|\,dt$$
 have a subsequence converging uniformly on the closed disk to a continuous function. For Lebl's
-piecewise smooth parametrizations this is an arc-length integral. For a general continuous path,
-integrable speed alone does not guarantee that it gives the geometric arc-length integral.
+piecewise smooth parametrizations this is an arc-length integral. The statement assumes only that
+$t\mapsto\lVert\gamma'(t)\rVert$, the norm of the derivative of $\gamma$ on $\mathbb R$ (taken to
+be $0$ where $\gamma$ is not differentiable), is integrable on $[0,1]$. It does not assume that
+$\gamma$ is piecewise smooth.
 
 Source: Posed as an exercise in Jiří Lebl,
 [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.6, Exercise 11.6.6,
