@@ -10,6 +10,7 @@ Both subspaces are closed for the supremum norm.
 
 ## Depends on
 
+- [Continuous kernels on the unit square](../kernel-type.md)
 - [Continuous functions on the unit interval](../kernel-space.md)
 - [Integral operator with a continuous kernel](../kernel-operator.md)
 - [Linearly independent family](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
