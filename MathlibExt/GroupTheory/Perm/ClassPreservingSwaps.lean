@@ -132,7 +132,7 @@ private theorem product_stays {r : Setoid α} (l : List (Perm α))
 Partition a finite $n$-element set into classes. A permutation $\sigma$ with $c$ cycles, counting
 fixed points, is a product of exactly $m$ swaps within classes if and only if it preserves each
 class and $m=n-c+2k$ for a nonnegative integer $k$ such that either $k=0$ or some class contains
-two distinct points. If all classes are singletons, the empty word is the only possibility.
+two distinct points.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.2, Exercise
 8.2.7(a), p. 32, is the one-class existence case. The exact lengths under a partition constraint
