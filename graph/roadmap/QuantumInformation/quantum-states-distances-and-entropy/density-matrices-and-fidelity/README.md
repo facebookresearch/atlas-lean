@@ -2,6 +2,7 @@
 
 - [Density matrices, pure states and reduced states](density-matrices-and-reduced-states.md)
 - [Trace norm and trace distance](trace-norm-and-trace-distance.md)
+- [Completely bounded trace norm](completely-bounded-trace-norm.md)
 - [Fidelity of positive semidefinite matrices](root-fidelity.md)
 - [Extremal values and multiplicativity of fidelity](fidelity-extremal-values-and-multiplicativity.md)
 - [Uhlmann's theorem in local-unitary form for arbitrary bipartite vectors](uhlmann-local-unitary-attainment.md)
