@@ -117,7 +117,7 @@ The derived data of a candidate are the shares $\Omega_{ij} = P_j M_{ij} / (P_i 
 $\omega^L_i = W L_i / (P_i Q_i)$, $\beta_j = P_j Y_j / Y$ and $\gamma_i = P_i Q_i / (W L)$; the
 production elasticities $\sigma_{ij}$ and $\sigma^L_i$, the derivatives of $\log F_i$ with
 respect to the logarithm of the input $M_{ij}$ or $L_i$, computed by replacing that input by $e^t$
-and differentiating at its logarithm, and zero at a zero input; the influence vector
+and differentiating at its logarithm, and zero when that input is not positive; the influence vector
 $\mu^{\top} = \beta^{\top} (I - \Sigma)^{-1}$, where $\Sigma = (\sigma_{ij})$, when
 $\det(I - \Sigma) \ne 0$; the centrality $\xi_i = \mu_i / \gamma_i$ when influence is defined
 (influence and centrality are undefined otherwise); and the demand shares
