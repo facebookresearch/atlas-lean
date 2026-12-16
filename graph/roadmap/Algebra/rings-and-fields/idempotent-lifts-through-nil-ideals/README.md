@@ -13,12 +13,12 @@ Lifting each idempotent separately does not yet preserve orthogonality or the su
 ## Statements
 
 - [Lifting a finite orthogonal family whose sum is one](lifting-a-complete-family.md)
-- [A polynomial correction for a nilpotent idempotency defect](correcting-a-nilpotent-defect.md)
-- [An idempotent in the image of a ring map with nil kernel lifts](lifting-one-idempotent.md)
-- [Lifting while keeping a prescribed idempotent orthogonal](keeping-an-orthogonal-idempotent.md)
-- [Simultaneous lifts of a finite orthogonal family](lifting-an-orthogonal-family.md)
-- [Commuting idempotents with nilpotent difference are equal](commuting-idempotents-with-nilpotent-difference.md)
-- [Uniqueness of the idempotent lift from a commutative ring](unique-lift-from-a-commutative-ring.md)
+- [A polynomial correction for a nilpotent idempotency defect](correcting-a-nilpotent-defect.md) — gives a correction before one tries to lift a family.
+- [An idempotent in the image of a ring map with nil kernel lifts](lifting-one-idempotent.md) — constructs a single lift without imposing relations between different lifts.
+- [Lifting while keeping a prescribed idempotent orthogonal](keeping-an-orthogonal-idempotent.md) — maintains orthogonality when adding one lift to a family.
+- [Simultaneous lifts of a finite orthogonal family](lifting-an-orthogonal-family.md) — lifts the family without yet prescribing its sum.
+- [Commuting idempotents with nilpotent difference are equal](commuting-idempotents-with-nilpotent-difference.md) — explains when two commuting candidates must coincide.
+- [Uniqueness of the idempotent lift from a commutative ring](unique-lift-from-a-commutative-ring.md) — specializes uniqueness to a commutative source.
 
 ## Sources
 
