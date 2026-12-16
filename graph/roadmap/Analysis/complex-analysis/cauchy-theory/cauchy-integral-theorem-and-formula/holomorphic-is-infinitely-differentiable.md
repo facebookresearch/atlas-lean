@@ -20,7 +20,9 @@ Let $G \subseteq \mathbb{C}$ be a region (a connected open set) and let $f : G \
 
 ## Expansion
 
-- Prove that a convergent complex power series is infinitely complex differentiable, term by term (Lebl, Corollary 2.4.3, §2.4, p. 47).
+Attach Cauchy's integral formula for the first two derivatives and the coordinate Cauchy–Riemann identities (Lebl, Theorem 3.3.4, pp. 74–75, and Proposition 2.1.4, p. 28).
+
+- Prove that a convergent complex power series is infinitely complex differentiable, term by term (Lebl, 2026, Corollary 2.4.3, §2.4, p. 47).
 
 ## Sources
 

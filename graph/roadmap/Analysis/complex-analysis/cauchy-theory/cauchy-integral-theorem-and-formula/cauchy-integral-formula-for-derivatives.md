@@ -19,7 +19,7 @@ $$
 
 ## Expansion
 
-Prove that the $x$ and $y$ partial derivatives pass under the integral, by the Leibniz integral rule and its several-variable generalization (Lebl cites it in the proof of Theorem 3.3.4, §3.3, pp. 74–75).
+- Prove that, for each $k\ge0$, the $x$ and $y$ partial derivatives of $z\mapsto\int_{\partial\Delta_r(p)}\frac{f(\zeta)}{(\zeta-z)^{k+1}}\,d\zeta$ on $\Delta_r(p)$, where $z=x+iy$, may be taken under the integral sign (used without proof in Lebl, 2026, proof of Theorem 3.3.4, §3.3, pp. 74–75).
 
 ## Sources
 
