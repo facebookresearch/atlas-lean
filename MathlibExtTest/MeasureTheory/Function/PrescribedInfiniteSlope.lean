@@ -13,7 +13,7 @@ import MathlibExt.MeasureTheory.Function.PrescribedInfiniteSlope
 open Set MeasureTheory Filter
 open scoped Topology
 
--- Recover the exercise's incremental quotient on a null set in the unit interval, including
+-- Recover the incremental quotient on a null set in the unit interval, including
 -- possible endpoints. The witness is on the whole line, so the limit is even two-sided there.
 example {A : Set ℝ} (hn : volume A = 0) : ∃ F : ℝ → ℝ, StrictMonoOn F (Icc 0 1) ∧
     AbsolutelyContinuousOnInterval F 0 1 ∧ ∀ x ∈ A ∩ Icc 0 1,

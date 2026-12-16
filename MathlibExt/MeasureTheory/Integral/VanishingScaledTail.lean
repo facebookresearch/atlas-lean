@@ -89,8 +89,9 @@ theorem reciprocal_log_mass_and_tail :
   ⟨fun _ ↦ profile_mass, fun _ ↦ profile_tail⟩
 
 /-- **Vanishing scaled tail mass does not imply integrability on the unit interval.**
-There exists a measurable real function $f$, nonnegative on $[0,1]$, whose Lebesgue integral
-there is not finite, although $t\,m(\{x\in[0,1]: f(x)\ge t\})\to0$ as $t\to\infty$.
+There exists a measurable real function $f$, nonnegative on $[0,1]$, which is not integrable on
+$[0,1]$, although $t\,m(\{x\in[0,1]: f(x)\ge t\})\to0$ as $t\to\infty$, where $m$ is Lebesgue
+measure.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
 Exercise 8.5, p. 75, hint p. 431. -/

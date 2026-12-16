@@ -34,10 +34,14 @@ theorem algebraicIndependent_symbolicPoint : AlgebraicIndependent F (symbolicPoi
 /-- **Generic Reed–Solomon code.** Over the fraction field $F(X_1,\ldots,X_n)$, evaluate all
 polynomials of degree less than $k$ at the $n$ independent variables.
 
-Source: J. Brakensiek, S. Gopi and V. Makam, *Generic Reed–Solomon Codes Achieve List-decoding
-Capacity*, SIAM Journal on Computing (2024), doi:10.1137/23M1598064, read in the author version
-[arXiv:2206.05256v4](https://arxiv.org/abs/2206.05256v4), Definition 1.4, for a finite base field
-and $k\le n$; the construction over any field is this definition's. -/
+Source: J. Brakensiek, S. Gopi and V. Makam, *Generic Reed–Solomon Codes Achieve
+List-decoding Capacity*, SIAM Journal on Computing (2024).
+V. Guruswami, A. Rudra and M. Sudan,
+[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+August 26, 2025, §5.2, Definition 5.2.1, pp. 98–99, defines ordinary evaluation at fixed
+distinct points of a finite field when $k\le n\le q$. Here the evaluation points are symbolic
+and the base field and natural degree cutoff are unrestricted; no dimension claim is made
+when $k>n$. -/
 noncomputable def genericCode : LinearCode (EvaluationField F n) (Fin n) :=
   code (symbolicPoint F n) k
 
@@ -47,10 +51,13 @@ noncomputable def genericCode : LinearCode (EvaluationField F n) (Fin n) :=
 points, choose an ordered injection of the $n$ coordinates into $F$ uniformly and take the
 Reed–Solomon code of degree less than $k$ at those points.
 
-Source: J. Brakensiek, S. Gopi and V. Makam, *Generic Reed–Solomon Codes Achieve List-decoding
-Capacity*, SIAM Journal on Computing (2024), doi:10.1137/23M1598064, read in the author version
-[arXiv:2206.05256v4](https://arxiv.org/abs/2206.05256v4), the paragraph immediately following
-Definition 1.4. -/
+Source: J. Brakensiek, S. Gopi and V. Makam, *Generic Reed–Solomon Codes Achieve
+List-decoding Capacity*, SIAM Journal on Computing (2024).
+V. Guruswami, A. Rudra and M. Sudan,
+[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+August 26, 2025, §5.2, Definition 5.2.1, pp. 98–99, defines ordinary evaluation at fixed
+distinct points of a finite field when $k\le n\le q$. Here the ordered injection is sampled
+uniformly and its law is pushed forward to codes for an arbitrary natural degree cutoff. -/
 noncomputable def randomPuncturing [Fintype F] [Nonempty (Fin n ↪ F)] :
     PMF (LinearCode F (Fin n)) :=
   (PMF.uniformFintype (Fin n ↪ F)).map fun e : Fin n ↪ F => code e k

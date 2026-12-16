@@ -23,7 +23,7 @@ where $\Phi$ and $\varphi$ are the standard normal distribution function and den
 
 ## Remarks
 
-Monotonicity in the offered load $a$ **at fixed $\beta$** is a different question. Janssen, van Leeuwaarden and Zwart pose it as Conjecture 2 in their *Queueing Systems* note. D’Auria’s preprint (Theorem 1) states: “The function $C(a+\beta\sqrt a,a)$ is strictly decreasing in $a$ for any fixed $\beta>0$. In particular, for any $a>0$, $C(a+\beta\sqrt a,a)>C_*(\beta)$.” Here $C_*(\beta)=\theta(\beta)$. D’Auria compares the tails of $(1+X_a)^{\sqrt a}$, where $X_a$ has density $at(1+t)^{a-1}e^{-at}$ for $t>0$. The source is a preprint; no published version is listed.
+Monotonicity in the offered load $a$ **at fixed $\beta$** is a different question. Janssen, van Leeuwaarden and Zwart pose it as Conjecture 2 in their *Queueing Systems* note. D’Auria’s preprint (Theorem 1) states that, for each fixed $\beta>0$, $C(a+\beta\sqrt a,a)$ decreases strictly in $a$, so that $C(a+\beta\sqrt a,a)>C_*(\beta)$ for every $a>0$. Here $C_*(\beta)=\theta(\beta)$. D’Auria compares the tails of $(1+X_a)^{\sqrt a}$, where $X_a$ has density $at(1+t)^{a-1}e^{-at}$ for $t>0$. The source is a preprint; no published version is listed.
 
 ## Depends on
 
