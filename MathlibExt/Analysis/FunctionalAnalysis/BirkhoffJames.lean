@@ -164,6 +164,14 @@ def dualityMapping (𝕜 : Type*) [RCLike 𝕜] {E : Type*} [NormedAddCommGroup 
     [NormedSpace 𝕜 E] (x : E) : Set (E →L[𝕜] 𝕜) :=
   {f | f x = ((‖x‖ ^ 2 : ℝ) : 𝕜) ∧ ‖f‖ = ‖x‖}
 
+/-- A norming functional `f` of `x` (so `‖f‖ = 1` and `f x = ‖x‖`), scaled by
+`‖x‖`, lies in the duality mapping at `x`. -/
+private theorem smul_norm_mem_dualityMapping {x : E} {f : E →L[𝕜] 𝕜} (hf : ‖f‖ = 1)
+    (hfx : f x = ‖x‖) : (‖x‖ : 𝕜) • f ∈ dualityMapping 𝕜 x := by
+  constructor
+  · rw [smul_apply, hfx, smul_eq_mul, ← RCLike.ofReal_mul, ← pow_two]
+  · rw [norm_smul, hf, mul_one, RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg _)]
+
 /-- The duality mapping is nonempty at every point: take a Hahn–Banach norming
 functional and scale it by `‖x‖`. -/
 theorem dualityMapping_nonempty (x : E) : (dualityMapping 𝕜 x).Nonempty := by
@@ -172,10 +180,16 @@ theorem dualityMapping_nonempty (x : E) : (dualityMapping 𝕜 x).Nonempty := by
     exact ⟨0, by simp [dualityMapping]⟩
   · obtain ⟨g, hg1, hg2⟩ :=
       exists_dual_vector 𝕜 x (norm_ne_zero_iff.mpr hx)
-    refine ⟨(‖x‖ : 𝕜) • g, ?_, ?_⟩
-    · rw [smul_apply, hg2, smul_eq_mul, ← RCLike.ofReal_mul,
-        ← pow_two]
-    · rw [norm_smul, hg1, mul_one, RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg _)]
+    exact ⟨(‖x‖ : 𝕜) • g, smul_norm_mem_dualityMapping hg1 hg2⟩
+
+/-- For `x ≠ 0` and `f` in the duality mapping at `x`, the functional `‖x‖⁻¹ • f`
+is a norming functional of `x`: it has norm `1` and sends `x` to `‖x‖`. -/
+private theorem norming_inv_norm_smul_of_mem_dualityMapping {x : E} (hx : x ≠ 0)
+    {f : E →L[𝕜] 𝕜} (hf : f ∈ dualityMapping 𝕜 x) :
+    ‖(‖x‖⁻¹ : 𝕜) • f‖ = 1 ∧ ((‖x‖⁻¹ : 𝕜) • f) x = ‖x‖ := by
+  constructor
+  · simp [norm_smul, hf.2, hx]
+  · simp [hf.1, sq, hx]
 
 /-- Birkhoff–James orthogonality to `y` is equivalent to the existence of a
 functional in the duality mapping at `x` that vanishes at `y`. -/
@@ -188,30 +202,14 @@ theorem birkhoffJamesOrthogonal_iff_exists_dualityMapping {x y : E} :
       exact ⟨0, by simp [dualityMapping], by simp⟩
     · obtain ⟨f₀, hf₀1, hf₀x, hf₀y⟩ :=
         exists_norming_of_birkhoffJamesOrthogonal hx h
-      refine ⟨(‖x‖ : 𝕜) • f₀, ⟨?_, ?_⟩, ?_⟩
-      · rw [smul_apply, hf₀x, smul_eq_mul, ← RCLike.ofReal_mul,
-          ← pow_two]
-      · rw [norm_smul, hf₀1, mul_one, RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg _)]
-      · rw [smul_apply, hf₀y, smul_zero]
+      exact ⟨(‖x‖ : 𝕜) • f₀, smul_norm_mem_dualityMapping hf₀1 hf₀x,
+        by rw [smul_apply, hf₀y, smul_zero]⟩
   · rintro ⟨f, hfmem, hfy⟩
-    obtain ⟨hfx, hfnorm⟩ := hfmem
-    intro c
     by_cases hx : x = 0
     · subst hx
-      simp
-    · have hfxc : f (x + c • y) = ((‖x‖ ^ 2 : ℝ) : 𝕜) := by
-        rw [map_add, map_smul, hfy, smul_zero, add_zero]
-        exact hfx
-      have hnorm : ‖f (x + c • y)‖ = ‖x‖ ^ 2 := by
-        rw [hfxc, RCLike.norm_ofReal, abs_of_nonneg (sq_nonneg _)]
-      have hle : ‖x‖ ^ 2 ≤ ‖x‖ * ‖x + c • y‖ := by
-        rw [← hnorm, ← hfnorm]
-        exact f.le_opNorm _
-      have hpos : (0 : ℝ) < ‖x‖ := norm_pos_iff.mpr hx
-      have hle' : ‖x‖ * ‖x‖ ≤ ‖x‖ * ‖x + c • y‖ := by
-        rw [← sq]
-        exact hle
-      exact le_of_mul_le_mul_left hle' hpos
+      exact birkhoffJamesOrthogonal_zero_left y
+    · obtain ⟨hf1, hfx⟩ := norming_inv_norm_smul_of_mem_dualityMapping hx hfmem
+      exact birkhoffJamesOrthogonal_of_exists_norming hf1 hfx (by rw [smul_apply, hfy, smul_zero])
 
 end Normed
 

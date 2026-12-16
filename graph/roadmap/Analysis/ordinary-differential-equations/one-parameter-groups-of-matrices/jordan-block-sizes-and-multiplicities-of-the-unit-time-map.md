@@ -6,6 +6,8 @@ In particular, for an eigenvalue $\nu$ of $T$, its algebraic multiplicity (multi
 
 ## Depends on
 
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): specifies the matrix exponential used for the unit-time map.
+- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): supplies the Jordan-block decomposition.
 - [One-parameter group of complex matrices](is-one-parameter-group.md): the time-one matrix belongs to the exponential evolution.
 - [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md): size is the length of one Jordan chain, not the total dimension belonging to its eigenvalue.
 - [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md): the geometric multiplicity counts linearly independent eigenvectors.
@@ -13,9 +15,7 @@ In particular, for an eigenvalue $\nu$ of $T$, its algebraic multiplicity (multi
 
 ## Proof depends on
 
-- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): over the complex numbers the characteristic polynomial splits. Pass to a basis of Jordan blocks.
 - [Intertwining passes to the exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/exp-mul-eq-mul-exp-of-mul-eq.md): similarity passes to the exponential; its series acts block by block on a block diagonal matrix.
-- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): write the block as $\alpha I+N$. Its two summands commute, so its exponential is $e^\alpha\exp(N)$.
 - [Exponential of a nilpotent matrix](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/matrix-exp-eq-sum-of-is-nilpotent.md): $N^s=0$, hence $\exp(N)=I+N+\cdots+N^{s-1}/(s-1)!$.
 - [Falling factorial in terms of signed Stirling numbers](../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/desc-pochhammer-eq-sum-signed-stirling-f.md): the signed coefficients of the falling factorials specify the triangular chain change in the source proof. In the factorial-scaled monomial basis of polynomials of degree less than $s$, differentiation has matrix $N$, and its exponential translates a polynomial by one. The difference of the normalized falling factorial of degree $k$ at $x+1$ and $x$ is the normalized falling factorial of degree $k-1$ for $k\ge1$. These basis elements therefore form a single chain for $\exp(N)-I$. Multiplying by the nonzero scalar $e^\alpha$ does not change its length.
 
