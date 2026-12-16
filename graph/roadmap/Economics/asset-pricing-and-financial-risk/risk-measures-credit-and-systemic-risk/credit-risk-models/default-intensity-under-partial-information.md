@@ -24,7 +24,6 @@ So the market, seeing a coarsening of management's information, faces a reduced-
 - [Classification of the default and distress times](azema-martingale-and-default-time-classification.md)
 - [Intensity of the default time under partial information](intensity-of-the-default-time-under-partial-information.md)
 - [Predictable representation by Azéma's martingale](predictable-representation-by-azema-martingale.md)
-- [Optional stopping theorem in continuous time](../../../../Probability/martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
 - [Azéma martingale of Brownian signs](azema-martingale-of-brownian-signs.md)
 - [Continuous compensator of the default indicator](continuous-compensator-of-the-default-indicator.md)
 

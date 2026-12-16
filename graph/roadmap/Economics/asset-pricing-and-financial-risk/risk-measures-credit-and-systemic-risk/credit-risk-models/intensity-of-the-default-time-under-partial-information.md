@@ -31,12 +31,13 @@ $$
 - [Azéma martingale of Brownian signs](azema-martingale-of-brownian-signs.md)
 - [Continuous compensator of the default indicator](continuous-compensator-of-the-default-indicator.md)
 - [Predictable representation by Azéma's martingale](predictable-representation-by-azema-martingale.md)
-- [Optional stopping theorem in continuous time](../../../../Probability/martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
 
 ## Expansion
 
-- Prove that, for every $T>0$, the process $(\mathbf 1_{\{t\ge\tau\}}-A_t)_{0\le t\le T}$ is a square-integrable $(\mathcal G_t)$-martingale (used without proof in Çetin, Jarrow, Protter and Yıldırım, proof of Theorem 3.1).
+- Prove that, for every $T>0$, the process $(\mathbf 1_{\{t\ge\tau\}}-A_t)_{0\le t\le T}$ is a square-integrable $(\mathcal G_t)$-martingale (used without proof in Çetin, Jarrow, Protter and Yıldırım, 2004, arXiv:math/0407060v1, proof of Theorem 3.1).
+- Prove that $H_{\sigma}=E_Q[H_{\rho}\mid\mathcal G_{\sigma}]$ almost surely for every right-continuous $(\mathcal G_t)$-martingale $H$ and all stopping times $\sigma\le\rho$ bounded by a constant (used without proof in Çetin, Jarrow, Protter and Yıldırım, 2004, arXiv:math/0407060v1, proof of Theorem 3.1).
 
 ## Sources
 
 - U. Çetin, R. Jarrow, P. Protter and Y. Yıldırım, “Modeling credit risk with partial information”, *The Annals of Applied Probability* 14(3) (2004), 1167–1178, Section 3, Theorem 3.1 and its proof, equations (3.3)–(3.8), DOI: 10.1214/105051604000000251.
+- arXiv:math/0407060v1 (2004), read; published as U. Çetin, R. Jarrow, P. Protter and Y. Yıldırım, Ann. Appl. Probab. 14 (2004), 1167–1178.

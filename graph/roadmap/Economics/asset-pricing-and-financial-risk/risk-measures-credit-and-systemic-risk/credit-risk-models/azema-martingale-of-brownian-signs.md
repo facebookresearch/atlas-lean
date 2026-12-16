@@ -8,7 +8,7 @@ M_t=E_Q[(2/\sqrt{\pi})Y_t\mid\mathcal G_t],
 $$
 where $E_Q[\,\cdot\mid\mathcal G_t]$ denotes [conditional expectation](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) under $Q$ given $\mathcal G_t$.
 
-The process $M$ is a $(\mathcal G_t)$-[martingale](../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale.md), and
+The process $M$ is a $(\mathcal G_t)$-martingale, that is, $M$ is $(\mathcal G_t)$-adapted, $E_Q|M_t|<\infty$ and $E_Q[M_t\mid\mathcal G_s]=M_s$ almost surely for all $0\le s\le t$, and
 $$
 M_t=\operatorname{sign}(Y_t)\sqrt{2(t-\bar g_t)},
 \qquad t\ge0.
@@ -32,7 +32,7 @@ None.
 
 ## Expansion
 
-- Prove that $M_t=\operatorname{sign}(Y_t)\sqrt{2(t-\bar g_t)}$ for every $t\ge0$ (used without proof in Émery, “The Azéma martingales”, pp. 79–80, citing J. Azéma, “Sur les fermés aléatoires”, and J. Azéma and M. Yor, “Étude d’une martingale remarquable”).
+- Prove that $M_t=\operatorname{sign}(Y_t)\sqrt{2(t-\bar g_t)}$ for every $t\ge0$ (used without proof in Émery, 1989, “On the Azéma martingales”, pp. 79–80, citing J. Azéma, “Sur les fermés aléatoires”, and J. Azéma and M. Yor, “Étude d’une martingale remarquable”).
 
 ## Sources
 
