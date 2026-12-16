@@ -6,6 +6,8 @@ $$v_K(\mathfrak{D}_{K_n/K}) = en + c + p^{-n}a_n \qquad (1.70)$$
 
 for all $n \ge 0$. The proof evaluates (1.54), $v_K(\mathfrak{D}_{K_n/K}) = \int_{-1}^{\infty} (1 - |\operatorname{Gal}(K_n/K)^v|^{-1})\,dv$, with $|\operatorname{Gal}(K_n/K)^v| = p^{n-i}$ for $v_i < v \le v_{i+1}$, $i < n$, by (1.68).
 
+See also: [An element of trace one with denominator bounded by the different](../../../exists-trace-eq-one-mem-zpow.md).
+
 ## Depends on
 
 - [Different and discriminant ideals](../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/README.md), for the different $\mathfrak{D}_{K_n/K}$
@@ -14,10 +16,6 @@ for all $n \ge 0$. The proof evaluates (1.54), $v_K(\mathfrak{D}_{K_n/K}) = \int
 
 - [The different through the ramification groups](../../../../../../../RingTheory/ramification/decomposition-and-inertia-groups/different-ramification-properties-of-sep.md), for (1.54) for $K_n/K$
 - [Ramification of totally ramified Z_p-extensions](../ramification-of-totally-ramified-z-p-extensions.md), for (1.68) and $v_{n+1} = v_n + e$ for $n \gg 0$
-
-## Remarks
-
-- See also on main: [An element of trace one with denominator bounded by the different](../../../exists-trace-eq-one-mem-zpow.md).
 
 ## Sources
 
