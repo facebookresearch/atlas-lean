@@ -66,9 +66,9 @@ public theorem concatenatedError_le_of_depth {c ε : ℝ} (hc : 0 < c) {p : ℕ 
 open Asymptotics Filter Topology in
 /-- Fix $c > 0$ and an initial error $p$ with $0 < cp < 1$. As the target $\varepsilon$ tends to
 zero from above, the ceiling of $\log_2(\log(c\varepsilon)/\log(cp))$ truncated below at zero is
-$O(\log\log(1/\varepsilon))$. This growth bound is derived here for the sufficient integer depth
-in `concatenatedError_le_of_depth` when $0 < c\varepsilon < 1$; it does not give a lower bound
-on the depth needed by a particular sequence. -/
+$O(\log\log(1/\varepsilon))$.
+
+Source: derived here. -/
 public theorem concatenatedError_depth_isBigO {c p : ℝ} (hc : 0 < c) (hp₀ : 0 < c * p)
     (hp₁ : c * p < 1) :
     (fun ε : ℝ ↦ (⌈Real.logb 2 (Real.log (c * ε) / Real.log (c * p))⌉₊ : ℝ))
