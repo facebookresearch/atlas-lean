@@ -455,7 +455,7 @@ private lemma facet_cover (A : Finset ℕ) (T : Set X) {x : X} (hx : x ∈ edge 
     exact hx.2 (upper_lt_crown hy.1 hlt')
   exact ⟨B, hBA, hBne, hBx, hmin⟩
 
-private lemma facet_union_cd (A B : Finset ℕ) (hB : B ⊆ A) (T : Set X)
+private lemma facet_union_cd (A B : Finset ℕ) (T : Set X)
     (D : (B → ℝ) → Set X) (hD : ∀ w, CD (D w))
     (hsub : ∀ w, D w ⊆ closure (T ∩ facet A B T ∩ {x | ∀ i : B, x i = w i})) :
     CD (⋃ w, D w) := by
@@ -1023,7 +1023,7 @@ private lemma facet_kernel (U : X → Set X) (r : X → ℕ) (P : Set X) (hP : I
   refine ⟨F, ?_, ?_, ?_⟩
   · apply cd_iUnion_finite
     intro B
-    exact facet_union_cd A B.val B.property S (D B) (hDc B) (hDs B)
+    exact facet_union_cd A B.val S (D B) (hDc B) (hDs B)
   · intro x hx
     obtain ⟨B, hx⟩ := mem_iUnion.mp hx
     obtain ⟨w, hx⟩ := mem_iUnion.mp hx
@@ -1073,7 +1073,7 @@ private lemma bottom_kernel (U : X → Set X) (P : Set X) (hP : IsClosed P)
 private lemma local_rank_kernel (U : X → Set X) (hU : ∀ x, IsOpen (U x))
     (r : X → ℕ) (hUr : ∀ x, box x (r x) ⊆ U x)
     (P : Set X) (hP : IsClosed P) (m : ℕ) (A : Finset ℕ) (hA : A.Nonempty)
-    (hAm : A ⊆ Finset.range m) (R : Set X) (hRc : IsClosed R) (hRP : R ⊆ P)
+    (R : Set X) (hRc : IsClosed R) (hRP : R ⊆ P)
     (hRb : broom (Finset.range m \ A) R) (w : A → ℤ)
     (T : Set X) (hTR : T ⊆ R) (hTc : T ⊆ cell A m w) (hTr : ∀ x ∈ T, r x = m)
     (hIH : ∀ B ⊆ A, B.Nonempty → ∀ S, IsClosed S → S ⊆ P →
@@ -1143,7 +1143,7 @@ private lemma rank_kernel (U : X → Set X) (hU : ∀ x, IsOpen (U x))
         exact ih (A \ B) hproper (Finset.sdiff_subset.trans hAm)
           (hAn.mono_left Finset.sdiff_subset) S hSc hSP hSb
       have hw (w : A → ℤ) : kernel U (R ∩ cell A m w) {x ∈ R ∩ cell A m w | r x = m} := by
-        apply local_rank_kernel U hU r hUr P hP m A hA hAm R hRc hRP hRb w
+        apply local_rank_kernel U hU r hUr P hP m A hA R hRc hRP hRb w
           {x ∈ R ∩ cell A m w | r x = m}
         · exact fun x hx => hx.1.1
         · exact fun x hx => hx.1.2

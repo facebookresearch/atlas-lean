@@ -303,7 +303,7 @@ private lemma link_normal_condition {V : Type*} [Fintype V] [DecidableEq V] {K :
   omega
 
 private lemma facet_step_lift {V : Type*} [DecidableEq V] {K : FaceSet V} {r : ℕ}
-    {F G : Finset V} {x : V} (hK : IsComplex K) (hp : IsPure K r) (hx : {x} ∈ K)
+    {F G : Finset V} {x : V} (hp : IsPure K r) (hx : {x} ∈ K)
     (h : FacetStep (link K {x}) (r - 1) F G) :
     FacetStep K r (F ∪ {x}) (G ∪ {x}) := by
   have hF := (facet_link_iff hp hx).mp h.1
@@ -326,12 +326,12 @@ private lemma facet_step_lift {V : Type*} [DecidableEq V] {K : FaceSet V} {r : �
     omega
 
 private lemma facet_path_lift {V : Type*} [DecidableEq V] {K : FaceSet V} {r : ℕ}
-    {F G : Finset V} {x : V} (hK : IsComplex K) (hp : IsPure K r) (hx : {x} ∈ K)
+    {F G : Finset V} {x : V} (hp : IsPure K r) (hx : {x} ∈ K)
     (h : Relation.ReflTransGen (FacetStep (link K {x}) (r - 1)) F G) :
     Relation.ReflTransGen (FacetStep K r) (F ∪ {x}) (G ∪ {x}) := by
   induction h with
   | refl => exact .refl
-  | tail _ he ih => exact ih.tail (facet_step_lift hK hp hx he)
+  | tail _ he ih => exact ih.tail (facet_step_lift hp hx he)
 
 private lemma strong_of_normal {V : Type*} [Fintype V] [DecidableEq V] {K : FaceSet V} {r : ℕ}
     (hK : IsComplex K) (hp : IsPure K r)
@@ -373,7 +373,7 @@ private lemma strong_of_normal {V : Type*} [Fintype V] [DecidableEq V] {K : Face
         apply (facet_link_iff hp hvK).mpr
         refine ⟨by simp, ?_⟩
         simpa [hvB] using hB
-      have hpath := facet_path_lift hK hp hvK (hls.2 hAe hBe)
+      have hpath := facet_path_lift hp hvK (hls.2 hAe hBe)
       simpa [hvA, hvB] using hpath
     have hconn : ConnectedOn K (vertices K) := by
       simpa [link_empty] using hn hK.1 (by simpa using hr)
