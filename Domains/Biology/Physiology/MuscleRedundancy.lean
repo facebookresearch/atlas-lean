@@ -7,12 +7,26 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
-/-! # Objective and constraint operators for muscle redundancy -/
+/-!
+# Objective and constraint operators for muscle redundancy
+
+For a Hill-type musculoskeletal model with $M$ muscles and $K$ joints on a time interval
+$[t_0, t_f]$, `objectiveAndConstraintOperators` gives the objective of the muscle-redundancy
+problem, the integral of the squared excitations plus the weighted squared ideal-actuator
+inputs, together with its control bounds, torque balance, activation dynamics, Hill-model
+relations and four alternative contraction-dynamics conditions, each by its formula.
+
+## References
+
+* [F. De Groote, A. L. Kinney, A. V. Rao and B. J. Fregly, *Evaluation of direct collocation
+  optimal control problem formulations for solving the muscle redundancy problem*
+  (Methods, "Musculoskeletal Model", (1)–(7) and Fig. 1; "Problem Formulations and Solution
+  Method", (8)–(17))][degroote2016muscleredundancy]
+-/
 
 @[expose] public section
 
@@ -159,7 +173,7 @@ the muscle redundancy problem", Annals of Biomedical Engineering 44 (2016),
 equations (1)–(7), Figure 1, and "Problem Formulations and Solution Method",
 equations (8)–(17). Activation and force laws are supplied rather than specialized
 to the source's particular curves. -/
-public def_wanted objectiveAndConstraintOperators {M K : ℕ} (p : ProblemData M K) :
+public noncomputable def objectiveAndConstraintOperators {M K : ℕ} (p : ProblemData M K) :
     {o : Operators p //
       (∀ x : Trajectory p, o.objective x = ∫ t in p.t₀..p.tf, costDensity x t) ∧
       (∀ x : Trajectory p, IntervalIntegrable (costDensity x) volume p.t₀ p.tf) ∧
@@ -203,6 +217,53 @@ public def_wanted objectiveAndConstraintOperators {M K : ℕ} (p : ProblemData M
         HasDerivWithinAt (x.normalizedFiberLength m)
           ((p.maxFiberVelocity m / p.optimalFiberLength m) * x.uv m t)
           (Icc p.t₀ p.tf) t ∧
-        p.f₄ m t (x.activation m t) (x.normalizedFiberLength m t) (x.uv m t) = 0)}
+        p.f₄ m t (x.activation m t) (x.normalizedFiberLength m t) (x.uv m t) = 0)} :=
+  ⟨{ objective := fun x => ∫ t in p.t₀..p.tf, costDensity x t
+     controlBounds := fun x =>
+       (∀ m t, t ∈ Icc p.t₀ p.tf → 0 ≤ x.excitation m t ∧ x.excitation m t ≤ 1) ∧
+         (∀ k t, t ∈ Icc p.t₀ p.tf → -1 ≤ x.actuatorInput k t ∧ x.actuatorInput k t ≤ 1)
+     torqueBalance := fun x => ∀ k t, t ∈ Icc p.t₀ p.tf →
+       p.inverseTorque k t =
+         (∑ m : Fin M, p.momentArm m k t * x.tendonForce m t) +
+           x.actuatorInput k t * p.actuatorStrength
+     activationDynamics := fun x => ∀ m t, t ∈ Icc p.t₀ p.tf →
+       HasDerivWithinAt (x.activation m)
+         (p.activationLaw m t (x.excitation m t) (x.activation m t)) (Icc p.t₀ p.tf) t
+     hillModel := fun x => ∀ m t, t ∈ Icc p.t₀ p.tf →
+       x.tendonForce m t = p.peakForce m * p.tendonCurve m (x.normalizedTendonLength m t) ∧
+       x.muscleForce m t = p.peakForce m *
+         (x.activation m t * p.activeCurve m (x.normalizedFiberLength m t) *
+           p.velocityCurve m (x.normalizedFiberVelocity m t) +
+             p.passiveCurve m (x.normalizedFiberLength m t)) ∧
+       p.muscleTendonLength m t =
+         x.tendonLength m t + x.fiberLength m t * Real.cos (x.pennation m t) ∧
+       x.fiberLength m t * Real.sin (x.pennation m t) =
+         p.optimalFiberLength m * Real.sin (p.optimalPennation m) ∧
+       x.tendonForce m t = x.muscleForce m t * Real.cos (x.pennation m t)
+     explicitForce := fun x => ∀ m t, t ∈ Icc p.t₀ p.tf →
+       HasDerivWithinAt (x.normalizedTendonForce m)
+         (p.f₁ m t (x.activation m t) (x.normalizedTendonForce m t)) (Icc p.t₀ p.tf) t
+     explicitLength := fun x => ∀ m t, t ∈ Icc p.t₀ p.tf →
+       HasDerivWithinAt (x.normalizedFiberLength m)
+         (p.f₂ m t (x.activation m t) (x.normalizedFiberLength m t)) (Icc p.t₀ p.tf) t
+     implicitForce := fun x => ∀ m t, t ∈ Icc p.t₀ p.tf →
+       HasDerivWithinAt (x.normalizedTendonForce m) (p.forceRateScale * x.uF m t)
+         (Icc p.t₀ p.tf) t ∧
+       p.f₃ m t (x.activation m t) (x.normalizedTendonForce m t) (x.uF m t) = 0
+     implicitLength := fun x => ∀ m t, t ∈ Icc p.t₀ p.tf →
+       x.uv m t = x.normalizedFiberVelocity m t ∧
+       HasDerivWithinAt (x.normalizedFiberLength m)
+         ((p.maxFiberVelocity m / p.optimalFiberLength m) * x.uv m t) (Icc p.t₀ p.tf) t ∧
+       p.f₄ m t (x.activation m t) (x.normalizedFiberLength m t) (x.uv m t) = 0 },
+    fun _ => rfl,
+    fun x => by
+      refine ContinuousOn.intervalIntegrable ?_
+      rw [uIcc_of_le p.time_lt.le]
+      exact (continuousOn_finsetSum _ fun m _ => (x.excitation_continuous m).pow 2).add
+        (continuousOn_const.mul
+          (continuousOn_finsetSum _ fun k _ => (x.actuatorInput_continuous k).pow 2)),
+    fun _ => Iff.rfl, fun _ => Iff.rfl,
+    fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ => Iff.rfl,
+    fun _ => Iff.rfl⟩
 
 end WantedExt.Biology.MuscleRedundancyWanted
