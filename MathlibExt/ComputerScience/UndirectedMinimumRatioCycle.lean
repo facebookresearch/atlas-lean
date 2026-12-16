@@ -71,9 +71,9 @@ noncomputable def IsApproximateMinimumRatioCycle {V E : Type*} [Fintype E] [Deci
 open Function
 
 private theorem orbit_step {V : Type*} (f : V → V) (x : V)
-    (i : Fin (minimalPeriod f x)) :
+    (hp : 0 < minimalPeriod f x) (i : Fin (minimalPeriod f x)) :
     f^[(finRotate _ i).val] x = f (f^[i.val] x) := by
-  let : NeZero (minimalPeriod f x) := ⟨(Fin.pos i).ne'⟩
+  let : NeZero (minimalPeriod f x) := ⟨hp.ne'⟩
   rw [finRotate_apply]
   simp only [Fin.val_add, Fin.val_one']
   rw [Nat.add_mod_mod, iterate_mod_minimalPeriod_eq, iterate_succ_apply']
@@ -96,7 +96,7 @@ private theorem orbit_circuit {V E : Type*} (a b : E → V) (pick : V → E)
     have h := congrArg a hij
     simpa [edge, Function.comp_def, hpick] using h
   have ht (i : Fin n) : a (edge i) = w i := hpick _
-  have hh (i : Fin n) : b (edge i) = w (finRotate n i) := (orbit_step f x i).symm
+  have hh (i : Fin n) : b (edge i) = w (finRotate n i) := (orbit_step f x hx i).symm
   let F := Finset.univ.image edge
   have hmem (v : V) : v ∈ support a b F ↔ ∃ i, w i = v := by
     constructor
@@ -423,10 +423,11 @@ private theorem smul_circulation {V E : Type*} [Fintype E] [DecidableEq V]
       mul_left_comm (g _) c, ← Finset.mul_sum]
     exact mul_div_mul_left _ _ hc.ne'
 
-private theorem normalized_compact {V E : Type*} [Fintype E]
+private theorem normalized_compact {V E : Type*} [Finite V] [Fintype E]
     [DecidableEq V] (end₁ end₂ : E → V) (ℓ : E → ℝ) (hℓ : ∀ e, 0 < ℓ e) :
     IsCompact {Δ : E → ℝ | orientedIncidence end₁ end₂ *ᵥ Δ = 0 ∧
       circulationLength ℓ Δ = 1} := by
+  let : Fintype V := Fintype.ofFinite V
   classical
   have hclosed : IsClosed {Δ : E → ℝ | orientedIncidence end₁ end₂ *ᵥ Δ = 0 ∧
       circulationLength ℓ Δ = 1} := by
