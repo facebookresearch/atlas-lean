@@ -117,7 +117,7 @@ private lemma product (c s : ℝ) (X : M P) :
 
 /-- **Partial-swap interaction.** On an ordered pair of qubits use the unitary
 $U=\cos(\theta)I+i\sin(\theta)S$, where $S|a,b\rangle=|b,a\rangle$. The positive imaginary
-sign fixes both commutator signs below.
+sign fixes both commutator signs in `collision_marginals`.
 
 Source: M. Ziman, P. Štelmachovič, V. Bužek, M. Hillery, V. Scarani and N. Gisin,
 *Diluting quantum information: An analysis of information transfer in system-reservoir
@@ -263,9 +263,9 @@ private lemma differences (θ : ℝ) (ξ ρ σ : MState Q) :
 private def Z (p : ℝ) : M Q :=
   diagonal ![(p : ℂ), 1 - (p : ℂ)]
 
-/-- **Reservoir eigenvalue parameter.** A qubit with spectrum $p,1-p$ admits an
-orthonormal basis in which its density matrix is diagonal with these two entries. No order
-on the entries is prescribed.
+/-- **Reservoir eigenvalue parameter.** For a qubit state $\xi$ and real $p$, `HasSpectrum ξ p`
+holds when $\xi=U\operatorname{diag}(p,1-p)U^*$ for some unitary $U$. No order on the entries is
+prescribed.
 
 Source: M. Ziman, P. Štelmachovič, V. Bužek, M. Hillery, V. Scarani and N. Gisin,
 *Diluting quantum information: An analysis of information transfer in system-reservoir
@@ -278,8 +278,7 @@ def HasSpectrum (ξ : MState Q) (p : ℝ) : Prop :=
   ∃ U : Matrix.unitaryGroup Q ℂ, ξ.m = U.val * diagonal ![(p : ℂ), 1 - (p : ℂ)] * U.valᴴ
 
 /-- **Every reservoir is covered.** For every qubit density operator there is a real
-$p\in[0,1]$ such that its spectrum is $p,1-p$. Thus the eigenbasis analysis is not restricted
-to states diagonal in the computational basis.
+$p\in[0,1]$ such that its spectrum is $p,1-p$.
 
 Source: M. Ziman, P. Štelmachovič, V. Bužek, M. Hillery, V. Scarani and N. Gisin,
 *Diluting quantum information: An analysis of information transfer in system-reservoir
@@ -417,10 +416,10 @@ private lemma control {ρ σ ρ' σ' ξ : MState Q} {p a b : ℝ} (hs : HasSpect
 
 /-! ## C. Optimal coefficient and sequential homogenization -/
 
-/-- **Spectrum-dependent factor.** For $c=\cos\theta$, $s=\sin\theta$ and reservoir
-eigenvalues $p,1-p$, the sharp system contraction factor is
-$|c|\sqrt{c^2+((2p-1)s)^2}$. Interchanging $c$ and $s$ gives the outgoing reservoir bound.
-The expression is symmetric under exchanging the eigenvalues.
+/-- **Spectrum-dependent factor.** For real $c,s,p$, this is $|c|\sqrt{c^2+((2p-1)s)^2}$. For
+$c=\cos\theta$, $s=\sin\theta$ and a reservoir eigenvalue $p$, it is the system coefficient in
+`marginal_bounds` and `attains_system_factor`; with $c$ and $s$ interchanged it is the outgoing
+reservoir coefficient in `marginal_bounds`.
 
 Source: M. Ziman, P. Štelmachovič, V. Bužek, M. Hillery, V. Scarani and N. Gisin,
 *Diluting quantum information: An analysis of information transfer in system-reservoir
@@ -459,7 +458,7 @@ private lemma upper {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (θ : ℝ) :
     Real.cos_sq_add_sin_sq θ]
 
 /-- **Trace-distance bounds for both outputs.** Use the same fresh reservoir qubit
-$\xi$, of spectrum $p,1-p$, for two different system inputs. The system distance is at most
+$\xi$, of spectrum $p,1-p$, for any two system inputs. The system distance is at most
 $T$ times the input distance and the outgoing reservoir distance is at most $R$ times it,
 where $T=|c|\sqrt{c^2+((2p-1)s)^2}$ and $R=|s|\sqrt{s^2+((2p-1)c)^2}$.
 Here $c=\cos\theta$, $s=\sin\theta$ and distance is half the trace norm.
@@ -514,10 +513,9 @@ private lemma eqdiff :
       ← Complex.ofReal_mul, Real.mul_self_sqrt]
 
 /-- **Attainment of the system coefficient.** For each fixed reservoir of eigenvalues
-$p,1-p$ and every angle there are two system inputs at trace distance one whose system
-outputs are exactly $|c|\sqrt{c^2+((2p-1)s)^2}$ apart. Take the plus and minus equal
-superpositions in a reservoir eigenbasis. This includes the fully mixed reservoir, for which
-no preferred eigenbasis is needed.
+$p,1-p$ and every angle $\theta$, with $c=\cos\theta$ and $s=\sin\theta$, there are two system
+inputs at trace distance one whose system outputs are exactly $|c|\sqrt{c^2+((2p-1)s)^2}$
+apart. This includes the fully mixed reservoir, for which no preferred eigenbasis is needed.
 
 Source: M. Ziman, P. Štelmachovič, V. Bužek, M. Hillery, V. Scarani and N. Gisin,
 *Diluting quantum information: An analysis of information transfer in system-reservoir
@@ -559,11 +557,13 @@ def systemAfter (θ : ℝ) (ξ ρ : MState Q) : ℕ → MState Q
   | 0 => ρ
   | n + 1 => systemOutput θ ξ (systemAfter θ ξ ρ n)
 
-/-- **Finite collision bounds.** Write $D$ for half the trace norm of a state difference,
-$T$ for the system factor and $R$ for the outgoing reservoir factor. With fresh qubits in the
-same state $\xi$ and the same collision angle throughout, $D(\rho_n,\xi)\le T^n D(\rho_0,\xi)$.
-The qubit leaving collision $n+1$ deviates from its initial state by at most
-$R T^n D(\rho_0,\xi)$. The first outgoing qubit corresponds to $n=0$.
+/-- **Finite collision bounds.** Let the reservoir state $\xi$ have eigenvalues $p$ and $1-p$,
+let $c=\cos\theta$ and $s=\sin\theta$, and put $T=|c|\sqrt{c^2+((2p-1)s)^2}$ and
+$R=|s|\sqrt{s^2+((2p-1)c)^2}$. Write $D$ for half the trace norm of a state difference, and
+$\rho_n$ for the system state after $n$ collisions at angle $\theta$ with fresh copies of
+$\xi$, starting from $\rho_0=\rho$. Then $D(\rho_n,\xi)\le T^n D(\rho_0,\xi)$, and the qubit
+leaving collision $n+1$ is within $R T^n D(\rho_0,\xi)$ of $\xi$. The first outgoing qubit
+corresponds to $n=0$.
 
 Source: M. Ziman, P. Štelmachovič, V. Bužek, M. Hillery, V. Scarani and N. Gisin,
 *Diluting quantum information: An analysis of information transfer in system-reservoir
@@ -594,8 +594,7 @@ lemma fresh_collision_bounds {ξ : MState Q} {p : ℝ} (hs : HasSpectrum ξ p) (
 
 /-- **Homogenization of the system.** When $|\cos\theta|<1$, repeated collisions with
 fresh independent copies of any qubit state $\xi$ bring the system trace distance to $\xi$
-to zero for every initial state. At angles with $|\cos\theta|=1$ the collisions cause no
-change in the system, so strictness matters.
+to zero for every initial state.
 
 Source: M. Ziman, P. Štelmachovič, V. Bužek, M. Hillery, V. Scarani and N. Gisin,
 *Diluting quantum information: An analysis of information transfer in system-reservoir
@@ -603,9 +602,9 @@ interactions*, Phys. Rev. A 65 (2002), no. 4, 042105,
 [DOI](https://doi.org/10.1103/PhysRevA.65.042105), read in *Quantum homogenization*,
 [arXiv:quant-ph/0110164v1](https://arxiv.org/pdf/quant-ph/0110164v1#page=4),
 §III, (3.6)–(3.8) and the following contraction argument, p. 4. -/
-lemma tendsto_reservoir {ξ : MState Q} {p : ℝ} (hs : HasSpectrum ξ p)
-    (hp : p ∈ Set.Icc (0 : ℝ) 1) {θ : ℝ} (hc : |Real.cos θ| < 1) (ρ : MState Q) :
+lemma tendsto_reservoir (ξ : MState Q) {θ : ℝ} (hc : |Real.cos θ| < 1) (ρ : MState Q) :
     Filter.Tendsto (fun n ↦ TrDistance (systemAfter θ ξ ρ n) ξ) Filter.atTop (nhds 0) := by
+  obtain ⟨p, hp, hs⟩ := exists_spectrum ξ
   have h :=
     tendsto_pow_atTop_nhds_zero_of_lt_one (rate0 _ _ _) ((upper hp θ).trans_lt hc)
   apply squeeze_zero (fun _ ↦ nonnegD _ _) (fun n ↦ (fresh_collision_bounds hs θ ρ n).1)
