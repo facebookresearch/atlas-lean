@@ -4,10 +4,10 @@ On an oriented manifold, one compactly supported factor suffices to integrate a 
 
 ## Expansion
 
-- Prove that for $0\le k\le n$, closed $k$-form $\alpha$ and compactly supported closed $(n-k)$-form $\beta$ on oriented $M$ of dimension $n\ge1$, the integral over $M$ of $(\alpha+d\alpha')\wedge(\beta+d\beta')$ equals the integral of $\alpha\wedge\beta$ when $\beta'$ has compact support (Paulin, 2006–07, §6.5, Th. 6.51 proof).
+- Prove that for $0\le k\le n$, closed $k$-form $\alpha$ and compactly supported closed $(n-k)$-form $\beta$ on oriented $M$ of dimension $n\ge1$, the integral over $M$ of $(\alpha+d\alpha')\wedge(\beta+d\beta')$ equals the integral of $\alpha\wedge\beta$ when $\beta'$ has compact support (Paulin, 2006–07, §6.5, proof of Th. 6.51, p. 266).
 - Prove that for $0\le k\le n$, closed $k$-form $\alpha$ on $M$ and compactly supported closed $(n-k)$-form $b$ on $A$, with $A\subset M$ oriented open of dimension $n\ge1$ with induced orientation, the integral over $A$ of the restriction of $\alpha$ wedged with $b$ equals the integral over $M$ of $\alpha$ wedged with the extension of $b$ by zero (stated without proof in Paulin, 2006–07, §6.5, proof of Th. 6.51).
 - Prove that for $0\le k\le n$, oriented $M=U\cup V$ of dimension $n\ge1$ with $O=U\cap V$, closed $(k-1)$-form $\theta$ on $O$ and compactly supported closed $(n-k)$-form $\gamma$ on $M$, the integral over $M$ of the ordinary connecting class wedged with $\gamma$ equals $(-1)^k$ times the integral over $O$ of $\theta$ wedged with the compact connecting class (not covered in Paulin, 2006–07, §6.5, proof of Th. 6.51).
-- Prove that on oriented $M$ of dimension $n\ge1$, the integral over $M$ of the exterior derivative of a compactly supported $(n-1)$-form is zero (Paulin, 2006–07, Cor. 6.41).
+- Prove that on oriented $M$ of dimension $n\ge1$, the integral over $M$ of the exterior derivative of a compactly supported $(n-1)$-form is zero (Paulin, 2006–07, Cor. 6.41, p. 258).
 - Prove that for nonempty connected oriented $M$ of dimension $n\ge1$, integration induces an isomorphism $H_c^n(M)\cong\mathbb{R}$ (used without proof in Paulin, 2006–07, §6.5, remark after 6.54, citing Godbillon, Éléments de topologie algébrique, 1971).
 - Prove that for $n\ge1$, $H_c^n(\varnothing)=0$ (not covered in Paulin, 2006–07, §6.5).
 - Prove that for $n\ge1$, integration from $H_c^n(\varnothing)$ to $\mathbb{R}$ is not onto (not covered in Paulin, 2006–07, §6.5).
@@ -24,7 +24,7 @@ On an oriented manifold, one compactly supported factor suffices to integrate a 
 - [Existence of subordinate smooth partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 - [The five lemma for exact rows of groups](../../../../../Algebra/not-yet-classified/exactness-transport/original-grp-cat-five-lemma.md), applied to the underlying additive groups of the two cohomology sequences.
 - [Finite-dimensional cohomology from a finite good cover](finite-good-cover-finite-cohomology.md)
-- [Poincaré duality from a finite good cover](finite-good-cover-poincare-duality.md)
+- [Poincaré duality in de Rham cohomology](de-rham-cohomology/de-rham-poincare-duality.md)
 - [Vanishing top compact cohomology in the nonorientable case](nonorientable-vanishing-top-compact-cohomology.md)
 - [Mayer–Vietoris sequences for de Rham cohomology](de-rham-cohomology/mayer-vietoris-for-de-rham-cohomology.md)
 

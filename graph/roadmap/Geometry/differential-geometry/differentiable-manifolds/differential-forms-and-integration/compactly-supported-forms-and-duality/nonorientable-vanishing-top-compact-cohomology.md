@@ -4,7 +4,8 @@ Let $n\ge1$ and let $M$ be a connected nonorientable smooth Hausdorff second-cou
 
 ## Depends on
 
-None.
+- [De Rham complex and de Rham cohomology](de-rham-cohomology/de-rham-complex-and-cohomology.md)
+- [Smooth orientation of a manifold](../orientations-of-manifolds/is-smooth-orientation.md)
 
 ## Proof depends on
 
@@ -16,4 +17,4 @@ None.
 
 ## Sources
 
-- Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2006–07: §6.5, Prop. 6.55, pp. 265–268.
+- Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2006–07: §6.5, Prop. 6.55, p. 268.

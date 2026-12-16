@@ -4,7 +4,7 @@ Let $n\ge1$ and let $M$ be a smooth Hausdorff second-countable $n$-dimensional m
 
 ## Depends on
 
-None.
+- [De Rham complex and de Rham cohomology](de-rham-cohomology/de-rham-complex-and-cohomology.md)
 
 ## Proof depends on
 
@@ -15,4 +15,4 @@ None.
 
 ## Sources
 
-- Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2006–07: §6.5, Prop. 6.50, pp. 265–268.
+- Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2006–07: §6.5, Prop. 6.50, p. 266.

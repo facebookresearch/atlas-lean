@@ -5,7 +5,6 @@ An exact form can lose its primitive when both are required to have compact supp
 - [Proper pullback and gluing by zero](proper-pullback-and-gluing-by-zero.md)
 - [Integration along a line and the local compact class](line-integration-and-local-classes.md)
 - [Finite-dimensional cohomology from a finite good cover](finite-good-cover-finite-cohomology.md)
-- [Poincaré duality from a finite good cover](finite-good-cover-poincare-duality.md)
 - [Vanishing top compact cohomology in the nonorientable case](nonorientable-vanishing-top-compact-cohomology.md)
 - [Wedge duality from a finite smooth cover](finite-cover-wedge-duality.md)
 - [De Rham cohomology and Poincaré duality](de-rham-cohomology/README.md)
