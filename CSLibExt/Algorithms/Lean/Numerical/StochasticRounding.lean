@@ -55,9 +55,17 @@ public theorem probabilityUp_eq (b : Neighbors F x) (h : b.lower < b.upper) :
     (b.probabilityUp : ℝ) = (x - b.lower) / (b.upper - b.lower) := by
   simp [probabilityUp, h]
 
-/-- **Proportional stochastic rounding.** The one-step rounding law is Bernoulli on the
-upper and lower representable neighbors, assigning the fractional location of $x$ to the
-upper neighbor and its complement to the lower. Coincident neighbors give a point mass. -/
+/-- **Proportional stochastic rounding.** Let $F$ be a set of real numbers and $x$ a real number
+such that $F$ has a largest member $\lfloor x \rfloor$ at most $x$ and a smallest member
+$\lceil x \rceil$ at least $x$. If $\lfloor x \rfloor < \lceil x \rceil$, the rounding law gives
+$\lceil x \rceil$ the probability
+$p = (x - \lfloor x \rfloor)/(\lceil x \rceil - \lfloor x \rfloor)$ and $\lfloor x \rfloor$ the
+probability $1 - p$. Otherwise $\lfloor x \rfloor = \lceil x \rceil = x$, which happens exactly
+when $x \in F$, and the law is the point mass at $x$.
+
+Source: M. P. Connolly, N. J. Higham and T. Mary, *Stochastic rounding and its probabilistic
+backward error analysis*, SIAM J. Sci. Comput. 43(1) (2021), A566–A585, Section 1, definition
+(1.2) (mode 2), where $F$ is a set of floating-point numbers. -/
 public noncomputable def law (b : Neighbors F x) : Measure ℝ :=
   bernoulliMeasure b.upper b.lower b.probabilityUp
 
