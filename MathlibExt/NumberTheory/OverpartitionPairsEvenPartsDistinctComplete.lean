@@ -37,6 +37,7 @@ import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruen
 import MathlibExt.NumberTheory.ArithmeticFunction.FourTriangularNumbers
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
+import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2SqDivF1Dissection
 
 /-!
 # Congruences for `[j, k]`-overpartition pairs with even parts distinct
@@ -44,6 +45,8 @@ import MathlibExt.NumberTheory.ModularForms.QParamProduct
 Complete proofs of Theorems 1–6 from Adam Paksok and Nipen Saikia, *New Congruences for
 `[j, k]`-Overpartition Pairs with Even Parts Distinct*, INTEGERS 26 (2026), Article A118.
 -/
+
+open MetaMathlibExt (f2_sq_div_f1_dissection)
 
 open PowerSeries UpperHalfPlane
 open scoped PowerSeries.WithPiTopology Topology UpperHalfPlane
@@ -435,35 +438,6 @@ private lemma qPochhammerInfRaw_eq_eulerFunction {q : ℂ} (h : ‖q‖ < 1) :
     QPochhammer.qPochhammerInfRaw q q = eulerFunction q := by
   rw [QPochhammer.qPochhammerInfRaw, eulerFunction_eq_tprod h]
   congr 1; funext n; rw [pow_succ']
-
-/-- Cleared 3-dissection of `ψ(q) = f₂² / f₁`. -/
-private lemma psi_three_dissection_ps :
-    𝔣 2 ^ 2 * 𝔣 3 * 𝔣 9 * 𝔣 18 =
-      𝔣 1 * 𝔣 6 * 𝔣 9 ^ 3 + X * 𝔣 1 * 𝔣 3 * 𝔣 18 ^ 3 := by
-  have h1 := represents_euler 1 one_ne_zero; simp only [pow_one] at h1
-  have h2 := represents_euler 2 two_ne_zero
-  have h3 := represents_euler 3 (by decide)
-  have h6 := represents_euler 6 (by decide)
-  have h9 := represents_euler 9 (by decide)
-  have h18 := represents_euler 18 (by decide)
-  have hlhs := (((h2.pow 2).mul h3).mul h9).mul h18
-  have hr1 := (h1.mul h6).mul (h9.pow 3)
-  have hr2 := ((represents_X.mul h1).mul h3).mul (h18.pow 3)
-  refine hlhs.eq_of_eval (hr1.add hr2) fun q _ hq => ?_
-  have hd := ramanujanPsi_three_dissection q hq
-  rw [qPochhammerInfRaw_eq_eulerFunction hq,
-    qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq two_ne_zero),
-    qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq (by decide)),
-    qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq (by decide)),
-    qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq (by decide)),
-    qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq (by decide))] at hd
-  have n1 := euler_ne_zero hq
-  have n3 := euler_ne_zero (norm_pow_lt_one hq (by decide : (3 : ℕ) ≠ 0))
-  have n9 := euler_ne_zero (norm_pow_lt_one hq (by decide : (9 : ℕ) ≠ 0))
-  have n18 := euler_ne_zero (norm_pow_lt_one hq (by decide : (18 : ℕ) ≠ 0))
-  field_simp at hd
-  simp only [id_eq]
-  linear_combination hd
 
 /-- Cleared identity `f₁ f₂³ f₃⁹ = f₂⁸ f₃⁴ f₆ - X f₁⁴ f₆⁹` from
 `eulerFunction_six_cube_nine_six_div_eq`. -/
@@ -1415,7 +1389,7 @@ private lemma C1_expand2_cleared :
     expand 2 two_ne_zero C1Series * (𝔣 1 ^ 2 * 𝔣 2 * 𝔣 3 ^ 3 * 𝔣 6 ^ 3) =
       𝔣 2 ^ 3 * 𝔣 3 ^ 9 - 2 * X * 𝔣 1 ^ 3 * 𝔣 6 ^ 9 := by
   have hphi := qEulerProduct_sq_div_three_dissection
-  have hpsi := psi_three_dissection_ps
+  have hpsi := f2_sq_div_f1_dissection
   -- Multiply `hphi * hpsi^2`:
   -- `f₁² f₆ f₉ f₁₈ * (f₂² f₃ f₉ f₁₈)² = f₂ (f₆ f₉³ - 2 X f₃ f₁₈³) * f₁² (f₆ f₉³ + X f₃ f₁₈³)²`
   have hmul :
