@@ -29,3 +29,4 @@ $$r^n\bigl(a\cos(n\theta)+b\sin(n\theta)\bigr),\qquad n\ge1.$$
 ## Sources
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.11, §4.10.2, pp. 265–266, for the separated equations, radial families and exclusion of their unbounded terms; §4.1, Example 4.1.5, p. 192, for the angular classification. In that example the derivative-endpoint check is posed as an exercise in the discussion of positive eigenvalues.
+- Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*, sixth edition, version 6.12 (2026), read; the step locators follow this version.
