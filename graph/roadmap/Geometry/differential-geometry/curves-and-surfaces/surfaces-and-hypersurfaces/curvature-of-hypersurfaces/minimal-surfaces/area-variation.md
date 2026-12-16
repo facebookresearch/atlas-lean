@@ -14,13 +14,13 @@ The cancellation works for densities, including on a nonorientable parameter sur
 
 ## Depends on
 
-- [Second form of a regular level set](../level-set-second-fundamental-form.md)
-- [Trace for the gradient normal](../level-set-mean-curvature.md)
+- [Second form of a regular level set](../curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
+- [Trace for the gradient normal](../curvature-of-regular-level-sets/level-set-mean-curvature.md)
 - [The induced volume measure and its coordinate density](../../../../differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 
 ## Proof depends on
 
-- [Smooth partitions of unity on a manifold with boundary](../../../../differentiable-manifolds/partition-of-unity-existence.md) (localise the tangential divergence and choose interior normal tests)
+- [Smooth partitions of unity on a manifold with boundary](../../../../differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md) (localise the tangential divergence and choose interior normal tests)
 - [Interchanging the coordinate integrations](../../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): first use the product-integral form of Fubini on the compactly supported density in each chart, extended by zero outside its coordinate domain, then take the differentiating coordinate first. At a boundary chart this coordinate ranges over a half-line when it is transverse to the boundary.
 
 ## Sources
