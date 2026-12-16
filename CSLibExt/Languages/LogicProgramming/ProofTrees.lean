@@ -33,8 +33,8 @@ A ground atom has a proof tree from `P` exactly when it lies in the least Herbra
 
 ## References
 
-- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-  Section 12.4.
+* [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+  (Section 12.4)][abiteboul1995foundations].
 -/
 
 @[expose] public section
@@ -44,18 +44,26 @@ namespace Cslib.LogicProgramming
 variable {α : Type*}
 
 /-- **Labelled finite tree.** A tree whose nodes are labelled by elements of $\alpha$: a node
-carries a label and the list of its subtrees, in order. -/
+carries a label and the list of its subtrees, in order.
+
+Source: defined here. -/
 inductive ProofTree (α : Type*) where
   /-- The tree with root label `label` and the subtrees `children`, in order. -/
   | node (label : α) (children : List (ProofTree α))
 
 namespace ProofTree
 
-/-- The label of the root of a tree. -/
+/-- **Root label of a tree.** For a finite tree whose nodes are labelled by elements of $\alpha$,
+its root label is the label of its root node.
+
+Source: defined here. -/
 def root : ProofTree α → α
   | node a _ => a
 
-/-- The root label of `node a ts` is `a`. -/
+/-- **Root label of a node.** The tree with root label $a$ and subtrees $t_1, \dots, t_n$ has root
+label $a$.
+
+Source: derived here. -/
 @[simp]
 theorem root_node (a : α) (ts : List (ProofTree α)) : (node a ts).root = a := rfl
 
@@ -64,15 +72,20 @@ over a type $\alpha$ of ground atoms, a labelled tree is a proof tree from $P$ i
 with label $A_0$ and children with root labels $A_1, \dots, A_n$ in order, the clause
 $A_0 \leftarrow A_1, \dots, A_n$ belongs to $P$.
 
-Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Section 12.4, p. 286; giving the
-leaves as fact clauses of $P$ is our own encoding. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Section 12.4, p. 286)][abiteboul1995foundations] (proof trees); giving the leaves as fact clauses
+of $P$ is derived here. -/
 inductive IsValid (P : Set (DefiniteClause α)) : ProofTree α → Prop
   /-- A node is valid if its clause is in `P` and all its subtrees are valid. -/
   | node {a : α} {ts : List (ProofTree α)} :
       (⟨a, ts.map root⟩ : DefiniteClause α) ∈ P → (∀ t ∈ ts, IsValid P t) → IsValid P (node a ts)
 
-/-- A node is a proof tree from $P$ exactly when its clause lies in $P$ and all its subtrees are
-proof trees from $P$. -/
+/-- **Proof trees with a given root node.** Let $P$ be a set of ground definite clauses over a
+type $\alpha$ of ground atoms. The tree with root label $a$ and subtrees $t_1, \dots, t_n$ is a
+proof tree from $P$ if and only if the clause $a \leftarrow b_1, \dots, b_n$ belongs to $P$, where
+$b_k$ is the root label of $t_k$, and every $t_k$ is a proof tree from $P$.
+
+Source: derived here. -/
 theorem isValid_node_iff {P : Set (DefiniteClause α)} {a : α} {ts : List (ProofTree α)} :
     IsValid P (node a ts) ↔ (⟨a, ts.map root⟩ : DefiniteClause α) ∈ P ∧ ∀ t ∈ ts, IsValid P t :=
   ⟨fun | .node hc hts => ⟨hc, hts⟩, fun ⟨hc, hts⟩ ↦ .node hc hts⟩
@@ -86,9 +99,10 @@ a set of ground definite clauses over a type $\alpha$ of ground atoms. A ground 
 the least Herbrand model $M_P$ of $P$ if and only if there is a proof tree from $P$ with root
 label $a$.
 
-Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Section 12.4, p. 287, with proof
-trees as defined on p. 286; the formulation for ground definite programs, with the input
-instance given as fact clauses of the program, is derived here. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Section 12.4, p. 287)][abiteboul1995foundations], with proof trees as defined on p. 286; the
+formulation for ground definite programs, with the input instance given as fact clauses of the
+program, and its proof are derived here. -/
 theorem mem_leastModel_iff_exists_proofTree {P : Set (DefiniteClause α)} {a : α} :
     a ∈ leastModel P ↔ ∃ t : ProofTree α, t.IsValid P ∧ t.root = a := by
   have hleast := (leastModel_characterization P).2.1
