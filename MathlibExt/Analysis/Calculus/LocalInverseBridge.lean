@@ -57,7 +57,7 @@ theorem exists_mem_nhds_injOn_of_hasStrictFDerivAt {𝕜 : Type*} [NontriviallyN
 is injective on a neighbourhood of `a`. -/
 theorem exists_mem_nhds_injOn_of_contDiffAt {E F : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
-    [FiniteDimensional ℝ F] {f : E → F} {f' : E ≃L[ℝ] F} {a : E} {n : WithTop ℕ∞}
+    {f : E → F} {f' : E ≃L[ℝ] F} {a : E} {n : WithTop ℕ∞}
     (hf : ContDiffAt ℝ n f a) (hf' : HasFDerivAt f (f' : E →L[ℝ] F) a) (hn : n ≠ 0) :
     ∃ s ∈ 𝓝 a, InjOn f s :=
   exists_mem_nhds_injOn_of_hasStrictFDerivAt (hf.hasStrictFDerivAt' hf' hn)
