@@ -69,12 +69,13 @@ private theorem mem_spectrum_add_mul_of_vecMul_eq_zero (A : Matrix (Fin n) (Fin 
   rw [Matrix.map_add _ (map_add (algebraMap ℝ ℂ)), Matrix.map_mul, sub_add_eq_sub_sub,
     vecMul_sub, hA, ← vecMul_vecMul, hB, zero_vecMul, sub_zero]
 
-/-- **The Hautus rank is full away from the closed-loop eigenvalues.** Let `A ∈ ℝ^{n×n}`,
-`B ∈ ℝ^{n×m}`, `F ∈ ℝ^{m×n}` and `λ ∈ ℂ`, and suppose that `λ` is not an eigenvalue of `A + B F`:
-it is not in the spectrum of `A + B F` mapped entrywise into `ℂ`. Then `rank [λ I - A, B] = n`.
-Here `[λ I - A, B]` is the complex `n × (n + m)` block matrix `Matrix.fromCols (λ • 1 - A) B`, with
-`A` and `B` mapped entrywise into `ℂ`, and the rank is `Matrix.rank` over `ℂ`. The dimensions `n`
-and `m` may be zero.
+/-- **The Hautus rank is full away from the closed-loop eigenvalues.** Let
+$A \in \mathbb{R}^{n \times n}$, $B \in \mathbb{R}^{n \times m}$, $F \in \mathbb{R}^{m \times n}$
+and $\lambda \in \mathbb{C}$, and suppose that $\lambda$ is not an eigenvalue of $A + BF$, read as a
+complex matrix. Then $\operatorname{rank}[\lambda I - A, B] = n$. Here $[\lambda I - A, B]$ is the
+complex $n \times (n + m)$ block matrix whose columns are those of $\lambda I - A$ followed by those
+of $B$, with $A$ and $B$ read as complex matrices, and the rank is taken over $\mathbb{C}$. The
+dimensions $n$ and $m$ may be zero.
 
 Source: [E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
 2nd ed., Texts in Applied Mathematics 6, Springer, 1998 (Theorem 13, p. 186, with
@@ -99,12 +100,13 @@ theorem rank_fromCols_eq_of_notMem_spectrum_add_mul {A : Matrix (Fin n) (Fin n) 
   by_contra hw0
   exact h (mem_spectrum_add_mul_of_vecMul_eq_zero A B F hw0 hA hB)
 
-/-- **The dual Hautus rank is full away from the closed-loop eigenvalues.** Let `A ∈ ℝ^{n×n}`,
-`C ∈ ℝ^{p×n}`, `L ∈ ℝ^{n×p}` and `λ ∈ ℂ`, and suppose that `λ` is not an eigenvalue of `A + L C`:
-it is not in the spectrum of `A + L C` mapped entrywise into `ℂ`. Then `rank [λ I - A; C] = n`.
-Here `[λ I - A; C]` is the complex `(n + p) × n` block matrix `Matrix.fromRows (λ • 1 - A) C`, with
-`λ I - A` above `C` and `A` and `C` mapped entrywise into `ℂ`, and the rank is `Matrix.rank` over
-`ℂ`. The dimensions `n` and `p` may be zero.
+/-- **The dual Hautus rank is full away from the closed-loop eigenvalues.** Let
+$A \in \mathbb{R}^{n \times n}$, $C \in \mathbb{R}^{p \times n}$, $L \in \mathbb{R}^{n \times p}$
+and $\lambda \in \mathbb{C}$, and suppose that $\lambda$ is not an eigenvalue of $A + LC$, read as a
+complex matrix. Then $\operatorname{rank}[\lambda I - A; C] = n$. Here $[\lambda I - A; C]$ is the
+complex $(n + p) \times n$ block matrix whose rows are those of $\lambda I - A$ followed by those of
+$C$, with $A$ and $C$ read as complex matrices, and the rank is taken over $\mathbb{C}$. The
+dimensions $n$ and $p$ may be zero.
 
 Source: [E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
 2nd ed., Texts in Applied Mathematics 6, Springer, 1998 (Theorem 13, p. 186, with
@@ -119,12 +121,13 @@ theorem rank_fromRows_eq_of_notMem_spectrum_add_mul {A : Matrix (Fin n) (Fin n) 
     ← transpose_map, ← transpose_map]
   exact rank_fromCols_eq_of_notMem_spectrum_add_mul hT
 
-/-- **The Hautus condition is necessary for stabilizability.** Let `A ∈ ℝ^{n×n}`,
-`B ∈ ℝ^{n×m}` and `F ∈ ℝ^{m×n}` be such that `A + B F` is Hurwitz (`Matrix.IsHurwitz`: every
-complex eigenvalue of `A + B F` has negative real part). Then `rank [λ I - A, B] = n` for every
-`λ ∈ ℂ` with `Re λ ≥ 0`. Here `[λ I - A, B]` is the complex `n × (n + m)` block matrix
-`Matrix.fromCols (λ • 1 - A) B`, with `A` and `B` mapped entrywise into `ℂ`, and the rank is
-`Matrix.rank` over `ℂ`. The dimensions `n` and `m` may be zero.
+/-- **The Hautus condition is necessary for stabilizability.** Let $A \in \mathbb{R}^{n \times n}$,
+$B \in \mathbb{R}^{n \times m}$ and $F \in \mathbb{R}^{m \times n}$ be such that $A + BF$ is
+Hurwitz: every complex eigenvalue of $A + BF$ has negative real part. Then
+$\operatorname{rank}[\lambda I - A, B] = n$ for every $\lambda \in \mathbb{C}$ with
+$\operatorname{Re} \lambda \ge 0$. Here $[\lambda I - A, B]$ is the complex $n \times (n + m)$ block
+matrix whose columns are those of $\lambda I - A$ followed by those of $B$, with $A$ and $B$ read as
+complex matrices, and the rank is taken over $\mathbb{C}$. The dimensions $n$ and $m$ may be zero.
 
 Source: [E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
 2nd ed., Texts in Applied Mathematics 6, Springer, 1998 (Proposition 5.5.6, equivalence of parts 3
@@ -137,12 +140,13 @@ theorem rank_fromCols_eq_of_isHurwitz_add_mul {A : Matrix (Fin n) (Fin n) ℝ}
     (fromCols (μ • 1 - A.map (algebraMap ℝ ℂ)) (B.map (algebraMap ℝ ℂ))).rank = n :=
   rank_fromCols_eq_of_notMem_spectrum_add_mul fun h => not_lt.2 hμ (hF μ h)
 
-/-- **The Hautus condition is necessary for detectability.** Let `A ∈ ℝ^{n×n}`,
-`C ∈ ℝ^{p×n}` and `L ∈ ℝ^{n×p}` be such that `A + L C` is Hurwitz (`Matrix.IsHurwitz`: every
-complex eigenvalue of `A + L C` has negative real part). Then `rank [λ I - A; C] = n` for every
-`λ ∈ ℂ` with `Re λ ≥ 0`. Here `[λ I - A; C]` is the complex `(n + p) × n` block matrix
-`Matrix.fromRows (λ • 1 - A) C`, with `λ I - A` above `C` and `A` and `C` mapped entrywise into
-`ℂ`, and the rank is `Matrix.rank` over `ℂ`. The dimensions `n` and `p` may be zero.
+/-- **The Hautus condition is necessary for detectability.** Let $A \in \mathbb{R}^{n \times n}$,
+$C \in \mathbb{R}^{p \times n}$ and $L \in \mathbb{R}^{n \times p}$ be such that $A + LC$ is
+Hurwitz: every complex eigenvalue of $A + LC$ has negative real part. Then
+$\operatorname{rank}[\lambda I - A; C] = n$ for every $\lambda \in \mathbb{C}$ with
+$\operatorname{Re} \lambda \ge 0$. Here $[\lambda I - A; C]$ is the complex $(n + p) \times n$ block
+matrix whose rows are those of $\lambda I - A$ followed by those of $C$, with $A$ and $C$ read as
+complex matrices, and the rank is taken over $\mathbb{C}$. The dimensions $n$ and $p$ may be zero.
 
 Source: [E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
 2nd ed., Texts in Applied Mathematics 6, Springer, 1998 (Lemma 7.1.2 and the Hautus condition
