@@ -18,7 +18,7 @@ and $G_N$ is a **Bd$_r$-amplifier** (resp. **dB$_r$-amplifier**) if $\rho_r^{Bd}
 
 ## Remarks
 
-The source's claims beyond the statement above. In the dart graph $D_5$, start with two neutral mutants, at the leaf and at the vertex adjacent to all four other vertices. The fixation probabilities are $15/31$ for Bd and $5/12$ for dB. Both exceed the two-mutant complete-graph probability $2/5$ (S1 Text, Section 2, Figure 1). For Theorem 3, the printed statement takes $N$ large before choosing $r$; the proof's lower bound on $N$ depends on $r$ (S1 Text, Section 4).
+The source's claims beyond the statement above. In the dart graph $D_5$ (a 4-cycle with one chord, and a fifth vertex of degree $1$ joined to one end of the chord), start with two neutral mutants, at the vertex of degree $1$ and at its neighbour, which is adjacent to all four other vertices. The fixation probabilities are $15/31$ for Bd and $5/12$ for dB. Both exceed the two-mutant complete-graph probability $2/5$ (S1 Appendix, Section 2, Figure 1). For Theorem 3, the printed statement takes $N$ large before choosing $r$; the proof's lower bound on $N$ depends on $r$ (S1 Appendix, Section 4).
 
 ## Expansion
 
@@ -26,4 +26,4 @@ For $r=1$ on an undirected graph with weighted degrees $d_u$, the known neutral 
 
 ## Sources
 
-- J. Svoboda, S. Joshi, J. Tkadlec, K. Chatterjee, "Amplifiers of selection for the Moran process with both Birth-death and death-Birth updating", PLOS Computational Biology 20(3) (2024) e1012008, <https://doi.org/10.1371/journal.pcbi.1012008>, PMCID PMC11006194. Eq. (1), Theorems 1–3 and Fig. 3; Supplementary Information (S1 Text), Sections 2–4 and Figure 1.
+- J. Svoboda, S. Joshi, J. Tkadlec, K. Chatterjee, "Amplifiers of selection for the Moran process with both Birth-death and death-Birth updating", PLOS Computational Biology 20(3) (2024) e1012008, <https://doi.org/10.1371/journal.pcbi.1012008>, PMCID PMC11006194. Eq. (1), Theorems 1–3 and Fig. 3; Supplementary Information (S1 Appendix), Sections 2–4 and Figure 1.
