@@ -13,10 +13,12 @@ When the ancestral state of each site is unknown, only the folded spectrum is ob
 
 ## Expansion
 
-1. The [folded spectrum](../../expected-site-frequency-spectrum/folded-count.md) and its expectation.
-2. The linear map from expected epoch lengths to the expected folded spectrum, and its rank.
-3. Theorem 12 for $K$-piece families of finite sign-change complexity that contain members outside the class covered by the linked folded-spectrum theorem (for example members with $R_f(\infty) < \infty$), via the symmetry of Lemma 13.
-4. Whether the folded bound is tight, as a separate question.
+- The [folded spectrum](../../expected-site-frequency-spectrum/folded-count.md) and its expectation.
+- Prove that the constants $W_{b,m}$ of the [Polanski–Kimmel representation](../../expected-site-frequency-spectrum/truncated-site-frequency-spectrum/truncated-sfs-and-its-polanski-kimmel-representation.md) $\gamma_{n,b}=\sum_{m=2}^nW_{b,m}c_m$, where $\gamma_{n,b}$ is the expected total length of branches subtending $b$ leaves and $c_m=E[T_{m,m}]$, satisfy $W_{n-b,m}=(-1)^mW_{b,m}$ for $1\le b\le n-1$ and $2\le m\le n$ (Bhaskar and Song, 2014, Lemma 13, pp. 2486–2487).
+- Prove that the kernel of the $\lfloor n/2\rfloor\times(n-1)$ matrix $Y=ZW$, where $Z_{d,j}=1$ if $j\in\{d,n-d\}$ and $Z_{d,j}=0$ otherwise, is spanned by the unit vectors $e_m$ with $m$ odd and $3\le m\le n$ (Bhaskar and Song, 2014, proof of Theorem 12, p. 2488).
+- Prove that two models in $M_K(F)$ with the same expected folded spectrum have the same first-coalescence mean $c_m$ for every even $m$ with $2\le m\le n$ (Bhaskar and Song, 2014, proof of Theorem 12, p. 2488).
+- Prove that if $\lceil(n-1)/2\rceil>(2K-2)+(2K-1)S(F)$, then two distinct models in $M_K(F)$ do not have the same first-coalescence means $c_m$ for all even $m$ (stated without proof in Bhaskar and Song, 2014, proof of Theorem 12, p. 2489).
+- Whether the folded bound is tight, as a separate question.
 
 ## Sources
 
