@@ -18,9 +18,9 @@ None.
 
 ## Expansion
 
-- Define the calculus $\mathbf{EL}^-$ (Kanovich, Kuznetsov and Scedrov, Section 3).
-- Define the right-division fragment $\mathbf{EL}^-_/$ of $\mathbf{EL}^-$ (Kanovich, Kuznetsov and Scedrov, the opening of Section 9).
-- Prove that the cut rule is admissible in $\mathbf L + \mathcal A$ (used without proof in Kanovich, Kuznetsov and Scedrov, Section 8, citing Buszkowski, *Some decision problems in the theory of syntactic categories*).
+- Define the calculus $\mathbf{EL}^-$ as the sequent calculus for sequents $\Pi\to A$ of Lambek types built from variables by $\backslash$, $/$ and $!$, with axioms $A\to A$ and the rules $(\to\backslash)$ and $(\to/)$, each requiring the remaining antecedent $\Pi$ to contain a non-bang-formula (a type not of the form $!B$), the left rules $(\backslash\to)$ and $(/\to)$, the rule $(!\to)$ from $\Delta_1,A,\Delta_2\to B$ to $\Delta_1,!A,\Delta_2\to B$ when $\Delta_1,\Delta_2$ contains a non-bang-formula, weakening and contraction for $!$-types, and the permutations $(\mathrm{perm}_1)$, $(\mathrm{perm}_2)$ moving a $!$-type past an adjacent type; it has no $(\to!)$ rule and no cut rule (Kanovich, Kuznetsov and Scedrov, 2020, Section 3).
+- Define the right-division fragment $\mathbf{EL}^-_/$ as the restriction of $\mathbf{EL}^-$ to types built from variables by $/$ and $!$ alone (Kanovich, Kuznetsov and Scedrov, 2020, the opening of Section 9).
+- Prove that the cut rule is admissible in $\mathbf L + \mathcal A$ (used without proof in Kanovich, Kuznetsov and Scedrov, 2020, Section 8, citing Buszkowski, *Some decision problems in the theory of syntactic categories*).
 
 ## Sources
 

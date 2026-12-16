@@ -19,7 +19,7 @@ $\mathbf{EL}^-$ enjoys cut elimination (Theorem 2) and on sequents without $!$ d
 
 ## Expansion
 
-- Define the calculus $\mathbf{EL}_{mk}$ with marked types (Kanovich, Kuznetsov and Scedrov, Section 6).
+- Define the calculus $\mathbf{EL}_{mk}$ as the sequent calculus on marked sequents $\Pi\to A$, where $\Pi$ is a sequence of types $B^{(m)}$ with marking bit $m\in\{0,1\}$, with axioms $p^{(0)}\to p$ for variables $p$, the rules $(\to/)$ and $(\to\backslash)$ requiring the remaining antecedent to contain an unmarked type, the left rules $(/\to)$ and $(\backslash\to)$ that keep the mark of the principal type, the rule $(!\to)$ from $\Delta_1,A^{(m)},\Delta_2\to B$ to $\Delta_1,(!A)^{(1)},\Delta_2\to B$ when $\Delta_1,\Delta_2$ contains an unmarked type, the rule $(\to!)$ from $!\Gamma,\Delta\to A$ to $!\Gamma,!\Delta\to!A$, weakening introducing $(!A)^{(1)}$, contraction giving $(!A)^{(\min\{m_1,m_2\})}$, and the two permutations of $!$-types; a sequent is derivable when it arises by forgetting the marks of a derivable marked sequent (Kanovich, Kuznetsov and Scedrov, 2020, Section 6).
 
 ## Sources
 
