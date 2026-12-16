@@ -421,10 +421,6 @@ omit [NeZero n] in
 lemma down_up (p : ZMod m) : down (up p) = p := by
   rw [down, val_up, ZMod.natCast_zmod_val]
 
-omit [NeZero n] [NeZero m] in
-@[deprecated "Use `ZMod.val_neg_one`." (since := "2026-12-15")]
-lemma val_neg_one_succ : (-1 : ZMod (m + 1)).val = m := ZMod.val_neg_one m
-
 omit [NeZero n] in
 lemma up_down {y : ZMod (m + 1)} (hy : y.val < m) : up (down y) = y := by
   rw [zmod_eq_iff, val_up, down, ZMod.val_natCast, Nat.mod_eq_of_lt hy]

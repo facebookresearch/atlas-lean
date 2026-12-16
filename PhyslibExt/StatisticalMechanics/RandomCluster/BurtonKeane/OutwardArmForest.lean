@@ -207,10 +207,6 @@ lemma oaf_cover_leaf (a : V) (haT : a ∉ Ttree) :
       | exact absurd (by decide : (_ : V) ∈ Ttree) haT
       | exact oaf_adj_reach (by unfold G fromRel E edges; decide) (by decide) (by decide)
 
-@[deprecated "Use `SimpleGraph.Adj.reachable`." (since := "2026-12-15")]
-lemma oaf_edge_reach {a b : V} (h : G.Adj a b) : G.Reachable a b :=
-  SimpleGraph.Adj.reachable h
-
 private lemma oaf_adj01 : G.Adj 0 1 := by unfold G fromRel E edges; decide
 private lemma oaf_adj02 : G.Adj 0 2 := by unfold G fromRel E edges; decide
 private lemma oaf_adj03 : G.Adj 0 3 := by unfold G fromRel E edges; decide

@@ -48,19 +48,9 @@ namespace InnerProductSpace
 abbrev IsHarmonic (u : ℂ → ℝ) (Ω : Set ℂ) : Prop :=
   InnerProductSpace.HarmonicOnNhd u Ω
 
-@[deprecated "Use `InnerProductSpace.HarmonicOnNhd.contDiffOn`." (since := "2026-12-15")]
-lemma IsHarmonic.contDiffOn {u : ℂ → ℝ} {Ω : Set ℂ} (hu : IsHarmonic u Ω) :
-    ContDiffOn ℝ 2 u Ω :=
-  HarmonicOnNhd.contDiffOn hu
-
 lemma IsHarmonic.harmonicAt {u : ℂ → ℝ} {Ω : Set ℂ} (hu : IsHarmonic u Ω)
     {z : ℂ} (hz : z ∈ Ω) : HarmonicAt u z :=
   hu z hz
-
-@[deprecated "Use `InnerProductSpace.HarmonicOnNhd.mono`." (since := "2026-12-15")]
-lemma IsHarmonic.mono {u : ℂ → ℝ} {Ω₁ Ω₂ : Set ℂ} (hu : IsHarmonic u Ω₁) (h : Ω₂ ⊆ Ω₁) :
-    IsHarmonic u Ω₂ :=
-  HarmonicOnNhd.mono hu h
 
 /-- If `Ω` is open and contains the closed annulus `r₁ ≤ ‖z - z₀‖ ≤ r₂` with `0 < r₁`, and
 `r₁ ≤ r₀ ≤ r₂`, then for some `δ > 0` there is a compact set `L ⊆ Ω` containing every circle
