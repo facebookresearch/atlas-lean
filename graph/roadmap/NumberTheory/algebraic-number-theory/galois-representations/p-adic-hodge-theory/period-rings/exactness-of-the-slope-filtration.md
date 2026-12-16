@@ -6,9 +6,7 @@ $$0 \to D_1^\mu \to D^\mu \to D_2^\mu \to 0$$
 
 is exact.
 
-## Remarks
-
-See also on main: [Newton Number eq add of exact](../newton-number-eq-add-of-exact.md).
+See also: [Newton Number eq add of exact](../newton-number-eq-add-of-exact.md).
 
 ## Depends on
 
@@ -23,7 +21,7 @@ See also on main: [Newton Number eq add of exact](../newton-number-eq-add-of-exa
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63 (locator to be checked), of which no readable copy is written on main.
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63 (locator to be checked).
 
 ## Sources
 
