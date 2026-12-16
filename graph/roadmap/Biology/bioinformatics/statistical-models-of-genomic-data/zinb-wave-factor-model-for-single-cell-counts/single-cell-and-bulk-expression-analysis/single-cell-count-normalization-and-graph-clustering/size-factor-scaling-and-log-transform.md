@@ -10,7 +10,7 @@ and sets $s_i \propto \sum_{j \in G} c_{ij}$, which requires this retained depth
 
 $$f_S = \operatorname{med}_{j = 1, \dots, g} \frac{\sum_{i \in S} c_{ij} / t_i}{\frac{1}{n} \sum_{i=1}^{n} c_{ij} / t_i}.$$
 
-Two conventions fix this median. A gene with $\sum_{i=1}^{n} c_{ij} / t_i = 0$ gets the ratio $0$, by the convention $x / 0 = 0$, and still counts among the $g$ values. When $g$ is even the median is the upper of the two middle values: with $g = 2$ and ratios $1$ and $3$, $f_S = 3$, not $2$. The median of no values is $0$. The estimator returns every $s = (s_1, \dots, s_n)$ that minimises
+Two conventions fix this median. A gene with $\sum_{i=1}^{n} c_{ij} / t_i = 0$ gets the ratio $0$, by the convention $x / 0 = 0$, and still counts among the $g$ values. When $g$ is even the median is the upper of the two middle values: with $g = 2$ and ratios $1$ and $3$, $f_S = 3$, not $2$. The median of no values is $0$. The estimator returns all vectors $s \in \mathbb{R}^n$ that minimise the following objective, with no positivity constraint on the fit:
 
 $$\sum_{S \in P} \Bigl(\sum_{i \in S} s_i / t_i - f_S\Bigr)^2,$$
 
