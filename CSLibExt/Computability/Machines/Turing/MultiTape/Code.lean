@@ -50,7 +50,7 @@ is in `MultiTape/CodeCompleteness.lean`; a universal *machine* is not built here
 
 ## Main results
 
-- `Code.decode_encode`: codes round-trip through `ℕ`.
+- `Encodable.encodek`, `Encodable.encode_injective`: codes round-trip injectively through `ℕ`.
 - `Code.state_runFrom_mem_states`: every state a run of `c.toTM` enters lies in `c.states`.
 - `Code.represents_iterate`: the evaluator's configuration after `t` steps represents the
   configuration of `c.toTM` after `t` steps.
@@ -165,19 +165,6 @@ def encode (c : Code k) : ℕ := Encodable.encode c
 under the standard primitive recursive coding of codes, which identifies a code with its table,
 a list of pairs of a key and a coded action. The result is empty when $n$ codes no code. -/
 def decode (n : ℕ) : Option (Code k) := Encodable.decode n
-
-/-- **Code round-trip.** For every code $c$ with $k$ work tapes, decoding the natural number
-$\operatorname{encode}(c)$ returns $c$: $\operatorname{decode}(\operatorname{encode}(c))$ is
-defined and equals $c$. -/
-@[deprecated "Use `Encodable.encodek`." (since := "2026-12-15")]
-theorem decode_encode (c : Code k) : decode (encode c) = some c :=
-  Encodable.encodek c
-
-/-- **Injectivity of the numeric coding of codes.** If two codes $c$ and $c'$ with the same
-number of work tapes have the same numeric code, then $c = c'$. -/
-@[deprecated "Use `Encodable.encode_injective`." (since := "2026-12-15")]
-theorem encode_injective : Function.Injective (encode (k := k)) :=
-  Encodable.encode_injective
 
 /-- **Action of a code at a key.** For a code $c$ with $k$ work tapes, a state
 $q \in \mathbb{N}$, a symbol $a$ under the input head and symbols $w = (w_i)_{i < k}$ under the
