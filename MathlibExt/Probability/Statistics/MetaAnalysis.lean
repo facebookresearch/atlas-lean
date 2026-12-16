@@ -166,7 +166,7 @@ theorem hasLaw_fisherStatistic (hk : 0 < k) {μ : Measure Ω} [IsProbabilityMeas
 
 /-! ### Stouffer's method -/
 
-private theorem variance_sum_mul {μ : Measure Ω}
+private theorem variance_sum_mul {μ : Measure Ω} [IsProbabilityMeasure μ]
     {X : Fin k → Ω → ℝ} (hX : ∀ i, MemLp (X i) 2 μ)
     (hind : Pairwise fun i j => X i ⟂ᵢ[μ] X j) (c : Fin k → ℝ) :
     Var[fun ω => ∑ i, c i * X i ω; μ] = ∑ i, c i ^ 2 * Var[X i; μ] := by

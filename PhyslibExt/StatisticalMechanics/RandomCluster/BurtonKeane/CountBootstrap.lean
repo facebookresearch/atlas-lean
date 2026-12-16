@@ -118,8 +118,7 @@ lemma bc85_finiteN_not_enough_note {L : ℕ} (hL : 3 ≤ L) :
 
 /-! ## C. Ordering of the argument -/
 
-lemma bc85_bootstrap_noncircular_order (μ : Measure (ConfigSpace (Sym2 (Site d))))
-    [IsProbabilityMeasure μ] (L : ℕ)
+lemma bc85_bootstrap_noncircular_order (μ : Measure (ConfigSpace (Sym2 (Site d)))) (L : ℕ)
     (hinv : IsTranslationInvariant (G := Multiplicative (Site d)) μ) :
     ((μ {ω | bc61_IsCoarseTrifurcation ω L 0} = 0) →
       ∀ R : ℕ, ∀ᵐ ω ∂μ, bc73_SublatticeForest ω L R) ∧
