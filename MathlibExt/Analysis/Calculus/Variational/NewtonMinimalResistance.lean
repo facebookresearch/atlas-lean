@@ -761,7 +761,7 @@ private lemma scaled_box_height {Ω : Set ℂ} {M : ℝ} {u : ℂ → ℝ}
 
 private lemma gradient_on_box {Ω : Set ℂ} {M : ℝ} {u : ℂ → ℝ}
     (hu : IsNewtonResistanceAdmissible Ω M u) (hM : 0 < M) (hΩ : IsClosed Ω) {z t T θ A B : ℝ}
-    (hz : 0 < z) (h0 : ((0 : ℂ), z) ∈ graphBody Ω u)
+    (h0 : ((0 : ℂ), z) ∈ graphBody Ω u)
     (ht : 0 < t) (hT : 8 * t < T) (hθ : 0 < θ) (hθ1 : θ ≤ 1 / 8)
     (hA : A < 0) (hB : 0 < B)
     (htA : t ≤ θ * (-A)) (htB : t ≤ θ * B) (htT : t ≤ θ * T) (htt : t ≤ θ)
@@ -1058,7 +1058,7 @@ private lemma normalized_no_positive {Ω : Set ℂ} (hΩ : IsCompact Ω) (hc : C
     nlinarith [H.2, hkt]
   have Himp := box_improves_resistance hΩ hu.1 hf hp hA hδ hC hQ hz hθ ht hk
     (hAa.trans hBb) hkt (by dsimp [N]; field_simp) hsmall hδA hbox hcut
-    (fun x hx => gradient_on_box hu.1 hM hΩ.isClosed hz h0 ht htT hθ hθ1 hAa hBb
+    (fun x hx => gradient_on_box hu.1 hM hΩ.isClosed h0 ht htT hθ hθ1 hAa hBb
       htA htB httT htt hrect hupper hx)
   exact Himp.not_ge ((minimizesNewtonResistance_iff.mp hu).2 _ (truncate_admissible hu.1 hhalf hk.le))
 

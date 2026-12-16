@@ -641,7 +641,7 @@ private lemma radial_flux {N : ℕ} {a x : EuclideanSpace ℝ (Fin N)}
       ring
 
 private lemma radial_div {N : ℕ} {a x : EuclideanSpace ℝ (Fin N)}
-    (hx : x ≠ a) {c t : ℝ} (hct : c * t ≠ 0) (p : ℝ) :
+    (hx : x ≠ a) {c t : ℝ} (p : ℝ) :
     divField (fun y => flux p (gradient (fun z => c * ‖z - a‖ ^ t) y)) x =
       (|c * t| ^ (p - 2) * (c * t)) *
       ((N : ℝ) - 1 + (t - 1) * (p - 1)) * ‖x - a‖ ^ ((t - 1) * (p - 1) - 1) := by
@@ -707,7 +707,7 @@ private lemma radial_pq_div {N : ℕ} {a x : EuclideanSpace ℝ (Fin N)}
     (B := fun y => flux q (gradient (fun z => c * ‖z - a‖ ^ t) y))
     (((flux_contDiffAt (radial_ne_gradient hx hct)).comp x hd).differentiableAt one_ne_zero)
     (((flux_contDiffAt (radial_ne_gradient hx hct)).comp x hd).differentiableAt one_ne_zero),
-    radial_div hx hct, radial_div hx hct]
+    radial_div hx, radial_div hx]
 
 private lemma lower_barrier {N : ℕ} {p q : ℝ} (hp : 1 < p) (hq : 1 < q)
     {u g : EuclideanSpace ℝ (Fin N) → ℝ}
@@ -838,7 +838,7 @@ private lemma radial_abs_bound {N : ℕ} {a x : EuclideanSpace ℝ (Fin N)}
           ‖x - a‖ ^ ((t - 1) * (p - 1 - m) - 1)) := by
   have hct := mul_ne_zero hc ht
   have hr := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
-  rw [radial_div hx hct, radial_grad_norm hx]
+  rw [radial_div hx, radial_grad_norm hx]
   rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _),
     abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
   rw [radial_ratio_identity (m := m) hr (abs_pos.mpr hct)]
