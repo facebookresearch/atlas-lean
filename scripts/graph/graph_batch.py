@@ -2850,8 +2850,8 @@ class PlacementMerge:
     both: list[str] = field(default_factory=list)
 
 
-# The keys of a placement as make writes one and the wiki reads it (generate_wiki.topic_folders,
-# extract_mathlib_graph.placement_entry): its topic's field and title, and the optional folder the topic's pages take.
+# The keys of a placement as make writes one and the wiki reads it (generate_wiki.topic_folders): its topic's field
+# and title, and the optional folder the topic's pages take.
 PLACEMENT_KEYS = (frozenset({"to", "title"}), frozenset({"to", "title", "folder"}))
 
 
