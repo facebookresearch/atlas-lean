@@ -24,8 +24,8 @@ stationary density at `x` is proportional to the integral of `W` over `[x, x + L
 
 - [P. Reimann, *Brownian motors: noisy transport far from equilibrium*
   (§2.5, Eqs. (2.36)–(2.38))][reimann2002brownian].
-- [H. Risken, *The Fokker–Planck Equation: Methods of Solution and Applications*
-  (2nd ed., Ch. 11, §11.2)][risken1989fokkerplanck].
+- Background on normalization: [H. Risken, *The Fokker–Planck Equation: Methods of Solution and
+  Applications* (2nd ed., Ch. 11, §11.2)][risken1989fokkerplanck].
 -/
 
 namespace WantedExt.Biology.Biophysics.StratonovichSteadyVelocityWanted
