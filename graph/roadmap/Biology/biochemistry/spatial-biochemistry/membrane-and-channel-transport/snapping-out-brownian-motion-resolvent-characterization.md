@@ -25,7 +25,15 @@ Here $\nabla u(0)$ denotes the common boundary value in the preceding equality.
 
 ## Proof depends on
 
-None.
+- [Elastic Brownian motion on a half-line](elastic-brownian-motion-on-a-half-line.md)
+- [Strong Markov property of elastic Brownian motion](elastic-brownian-motion-strong-markov-property.md)
+
+## Expansion
+
+- Prove that the killing time $\zeta=\inf\{t>0:L_t\geq\xi\}$ of elastic Brownian motion started at $x\geq0$ satisfies $\mathbb E_x[e^{-\alpha\zeta}]=\frac{\kappa}{\sqrt{2\alpha}+\kappa}e^{-\sqrt{2\alpha}x}$ for every $\alpha>0$ (stated without proof in Lejay, 2016, Section 2, the display defining $\psi(x,\alpha)$).
+- Prove that, with $G^{\mathrm{el}}_\alpha$ the resolvent of elastic Brownian motion on the half-line of $x$ and $\psi(y,\alpha)=\frac{\kappa}{\sqrt{2\alpha}+\kappa}e^{-\sqrt{2\alpha}y}$, $G_\alpha f(x)=G^{\mathrm{el}}_\alpha f(x)+\frac12\psi(|x|,\alpha)\bigl(G_\alpha f(0^+)+G_\alpha f(0^-)\bigr)$ for $x\in G$ (stated without proof in Lejay, 2016, Section 4, proof of Proposition 1, first display).
+- Prove that $\nabla G^{\mathrm{el}}_\alpha f(0^\pm)=\pm\kappa G^{\mathrm{el}}_\alpha f(0^\pm)$ (stated without proof in Lejay, 2016, Section 4, proof of Proposition 1).
+- Prove that these three facts give the two interface conditions at $0^\pm$ and $(\alpha-\frac12\Delta)G_\alpha f=f$ on $G$ (Lejay, 2016, Section 4, proof of Proposition 1).
 
 ## Sources
 
