@@ -107,11 +107,6 @@ def greedyBy (S : Fin n → Finset α) (key : Fin n → K) : Finset (Fin n) :=
 theorem mem_greedyOrder (key : Fin n → K) (i : Fin n) : i ∈ greedyOrder key := by
   simp [greedyOrder]
 
-/-- In the scan order, each earlier bid has key at least that of each later bid. -/
-theorem pairwise_greedyOrder (key : Fin n → K) :
-    (greedyOrder key).Pairwise fun i j => key j ≤ key i :=
-  List.pairwise_insertionSort _ _
-
 /-- Suppose the remaining list `L` is in nonincreasing key order, the accepted bids `acc` belong
 to the prefix `P` and have pairwise disjoint bundles, and every key in `acc` is at least every
 key in `L`. Scanning `L` preserves pairwise disjointness and retains every bid in `acc`. For each
@@ -176,17 +171,13 @@ theorem foldl_acceptStep (S : Fin n → Finset α) (key : Fin n → K) :
           (List.cons_sublist_cons.2 (List.nil_sublist L))
     · exact h3 j hj
 
-/-- A bid belongs to the greedy allocation exactly when it occurs in the accepted list. -/
-theorem mem_greedyBy {S : Fin n → Finset α} {key : Fin n → K} {i : Fin n} :
-    i ∈ greedyBy S key ↔ i ∈ greedyByList S key := List.mem_toFinset
-
 /-- The greedy allocation is a packing, for every ranking of the bids. -/
 theorem isPacking_greedyBy (S : Fin n → Finset α) (key : Fin n → K) :
     IsPacking S (greedyBy S key) := by
-  have hd := (foldl_acceptStep S key [] (greedyOrder key) [] (pairwise_greedyOrder key)
+  have hd := (foldl_acceptStep S key [] (greedyOrder key) [] (List.pairwise_insertionSort _ _)
     (by simp) (by simp) List.Pairwise.nil).1
   intro a ha b hb hab
-  exact hd.forall (mem_greedyBy.1 ha) (mem_greedyBy.1 hb) hab
+  exact hd.forall (List.mem_toFinset.1 ha) (List.mem_toFinset.1 hb) hab
 
 /-- **Charging.** Every bid `j` is accepted by the greedy algorithm, or some accepted bid `w`
 comes before `j` in the scan, has a bundle that meets the bundle of `j`, and has a key at least
@@ -194,9 +185,9 @@ that of `j`. -/
 theorem greedyBy_charge (S : Fin n → Finset α) (key : Fin n → K) (j : Fin n) :
     j ∈ greedyBy S key ∨ ∃ w ∈ greedyBy S key, ¬Disjoint (S w) (S j) ∧ key j ≤ key w ∧
       [w, j].Sublist (greedyOrder key) := by
-  have h3 := (foldl_acceptStep S key [] (greedyOrder key) [] (pairwise_greedyOrder key)
+  have h3 := (foldl_acceptStep S key [] (greedyOrder key) [] (List.pairwise_insertionSort _ _)
     (by simp) (by simp) List.Pairwise.nil).2.2 j (mem_greedyOrder key j)
-  simpa [mem_greedyBy, greedyByList] using h3
+  simpa [greedyBy, List.mem_toFinset, greedyByList] using h3
 
 /-- Every bid `j` with a nonempty bundle has an accepted bid `w` whose bundle intersects `S j`
 and whose key is at least that of `j`. Either `w = j` or `w` precedes `j` in the scan. -/
