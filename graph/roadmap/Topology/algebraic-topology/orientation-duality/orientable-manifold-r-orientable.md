@@ -2,6 +2,10 @@
 
 Let $M$ be an $n$-manifold (a Hausdorff space in which every point has an open neighbourhood homeomorphic to $\mathbb{R}^n$) that is orientable, that is, $\mathbb{Z}$-orientable. Then $M$ is $R$-orientable for every commutative ring $R$ with identity.
 
+## Expansion
+
+- Prove that $H_n(M, M\setminus\{x\}; R)\cong H_n(M, M\setminus\{x\})\otimes R$ canonically for every $x\in M$ (used without proof in Hatcher, 2002, §3.3, p. 235).
+
 ## Depends on
 
 - [Hausdorff space](../../general-topology/hausdorff-separation/hausdorff-space.md)
