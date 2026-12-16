@@ -21,9 +21,9 @@ None.
 
 ## Expansion
 
-- Define regular category (Longley, Definition 1.2.9).
-- Define exact functor (Longley, Section 1.2.2, the paragraph after Proposition 1.2.12).
-- Prove that for every regular category $\mathcal C$ and every exact category $\mathcal E$, $(-) \circ I$ is part of an equivalence $\mathbf{Ex}[\mathrm{EC}(\mathcal C), \mathcal E] \simeq \mathbf{Ex}[\mathcal C, \mathcal E]$ (used without proof in Longley, Theorem 1.3.6, citing Freyd and Scedrov, *Categories, Allegories*, §2.169).
+- Define a category to be regular when it has finite limits and coequalizers of kernel pairs and the pullback of a regular epimorphism along any morphism is a regular epimorphism (Longley, 1994, Definition 1.2.9).
+- Define a functor between regular categories to be exact when it preserves finite limits and coequalizers of kernel pairs (Longley, 1994, Section 1.2.2, the paragraph after Proposition 1.2.12).
+- Prove that for every regular category $\mathcal C$ and every exact category $\mathcal E$, $(-) \circ I$ is part of an equivalence $\mathbf{Ex}[\mathrm{EC}(\mathcal C), \mathcal E] \simeq \mathbf{Ex}[\mathcal C, \mathcal E]$ (used without proof in Longley, 1994, Theorem 1.3.6, citing Freyd and Scedrov, *Categories, Allegories*, §2.169).
 
 ## Sources
 

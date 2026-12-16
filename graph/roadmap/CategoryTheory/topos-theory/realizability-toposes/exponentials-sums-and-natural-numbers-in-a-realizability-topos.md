@@ -14,16 +14,16 @@ None.
 
 ## Expansion
 
-- Define exponential object (used without definition in Longley, Theorem 1.3.8).
-- Define finite sum (used without definition in Longley, Theorem 1.3.8).
-- Define natural number object (used without definition in Longley, Theorem 1.3.8).
-- Prove that $\mathbf{RT}(A)$ has exponentials (used without proof in Longley, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
-- Prove that $\mathbf{RT}(A)$ has finite sums (used without proof in Longley, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
-- Prove that $\mathbf{RT}(A)$ has a natural number object (used without proof in Longley, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
-- Prove that $I$ is full (used without proof in Longley, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
-- Prove that $I$ preserves exponentials (used without proof in Longley, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
-- Prove that $I$ preserves finite sums (used without proof in Longley, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
-- Prove that $I$ preserves the natural number object (used without proof in Longley, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
+- Define an exponential of objects $B$ and $C$ in a category with finite products as an object $C^B$ with a morphism $\mathrm{ev}:C^B\times B\to C$ such that every morphism $g:A\times B\to C$ equals $\mathrm{ev}\circ(h\times\mathrm{id}_B)$ for a unique $h:A\to C^B$ (used without definition in Longley, 1994, Theorem 1.3.8).
+- Define finite sums in a category as finite coproducts, that is, an initial object and a coproduct of every pair of objects (used without definition in Longley, 1994, Theorem 1.3.8).
+- Define a natural number object in a category with a terminal object $1$ as an object $N$ with morphisms $0:1\to N$ and $s:N\to N$ such that for every object $X$ with morphisms $x:1\to X$ and $f:X\to X$ there is a unique $h:N\to X$ with $h0=x$ and $hs=fh$ (used without definition in Longley, 1994, Theorem 1.3.8).
+- Prove that $\mathbf{RT}(A)$ has exponentials (used without proof in Longley, 1994, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
+- Prove that $\mathbf{RT}(A)$ has finite sums (used without proof in Longley, 1994, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
+- Prove that $\mathbf{RT}(A)$ has a natural number object (used without proof in Longley, 1994, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
+- Prove that $I$ is full (used without proof in Longley, 1994, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
+- Prove that $I$ preserves exponentials (used without proof in Longley, 1994, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
+- Prove that $I$ preserves finite sums (used without proof in Longley, 1994, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
+- Prove that $I$ preserves the natural number object (used without proof in Longley, 1994, Theorem 1.3.8, citing Hyland, *The effective topos*, 1982).
 
 ## Sources
 

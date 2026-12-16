@@ -18,10 +18,10 @@ Let $A$ be a [partial combinatory algebra](../../../ComputerScience/type-systems
 
 ## Expansion
 
-- Define regular epimorphism (Longley, Section 1.2.2, the paragraph after Definition 1.2.9).
-- Define projective object (Longley, Definition 2.4.8).
-- Prove that for every object $Z$ of $\mathbf{RT}(A)$ there are an assembly $Z'$ and a regular epimorphism $IZ' \to Z$ (used without proof in Longley, proof of Proposition 2.4.9).
-- Prove that in a regular category every morphism factors, uniquely up to isomorphism, as a regular epimorphism followed by a monomorphism (used without proof in Longley, Proposition 1.2.12(ii)).
+- Define a regular epimorphism as a morphism that is the coequalizer of some pair of morphisms (Longley, 1994, Section 1.2.2, the paragraph after Definition 1.2.9).
+- Define an object $X$ to be projective when for every regular epimorphism $e:Y\to Z$ and every morphism $f:X\to Z$ there is a morphism $g:X\to Y$ with $f=eg$ (Longley, 1994, Definition 2.4.8).
+- Prove that for every object $Z$ of $\mathbf{RT}(A)$ there are an assembly $Z'$ and a regular epimorphism $IZ' \to Z$ (used without proof in Longley, 1994, proof of Proposition 2.4.9).
+- Prove that in a regular category every morphism factors, uniquely up to isomorphism, as a regular epimorphism followed by a monomorphism (used without proof in Longley, 1994, Proposition 1.2.12(ii)).
 
 ## Sources
 

@@ -13,10 +13,10 @@ None.
 
 ## Expansion
 
-- Define regular category (Longley, Definition 1.2.9).
-- Define exact functor (Longley, Section 1.2.2, the paragraph after Proposition 1.2.12).
-- Prove that for every regular category $\mathcal C$, $\mathrm{EC}(\mathcal C)$ is an exact category (used without proof in Longley, Proposition 1.3.5, citing Freyd and Scedrov, *Categories, Allegories*, §2.16).
-- Prove that for every regular category $\mathcal C$, the functor $I : \mathcal C \to \mathrm{EC}(\mathcal C)$ is exact (used without proof in Longley, Proposition 1.3.5, citing Freyd and Scedrov, *Categories, Allegories*, §2.16).
+- Define a category to be regular when it has finite limits and coequalizers of kernel pairs and the pullback of a regular epimorphism along any morphism is a regular epimorphism (Longley, 1994, Definition 1.2.9).
+- Define a functor between regular categories to be exact when it preserves finite limits and coequalizers of kernel pairs (Longley, 1994, Section 1.2.2, the paragraph after Proposition 1.2.12).
+- Prove that for every regular category $\mathcal C$, $\mathrm{EC}(\mathcal C)$ is an exact category (used without proof in Longley, 1994, Proposition 1.3.5, citing Freyd and Scedrov, *Categories, Allegories*, §2.16).
+- Prove that for every regular category $\mathcal C$, the functor $I : \mathcal C \to \mathrm{EC}(\mathcal C)$ is exact (used without proof in Longley, 1994, Proposition 1.3.5, citing Freyd and Scedrov, *Categories, Allegories*, §2.16).
 
 ## Sources
 

@@ -19,11 +19,11 @@ Let $A$ be a [partial combinatory algebra](../../../ComputerScience/type-systems
 
 ## Expansion
 
-- Define exact functor (Longley, Section 1.2.2, the paragraph after Proposition 1.2.12).
-- Prove that $\Gamma$ is left adjoint to $\nabla$ and that $\Gamma \nabla = \mathrm{id}_{\mathbf{Set}}$ (Longley, Proposition 1.2.15).
-- Prove that $\Gamma$ is naturally isomorphic to $\mathbf{Ass}(A)(1, -)$ (used without proof in Longley, Section 1.2.3, the paragraph after Definition 1.2.14).
-- Prove that $\nabla : \mathbf{Set} \to \mathbf{Ass}(A)$ is an exact functor (used without proof in Longley, Section 1.2.3, the paragraph after Definition 1.2.13).
-- Prove that every object of $\mathbf{RT}(A)$ that is not initial admits a morphism from the terminal object $1$ (used without proof in Longley, proof of Proposition 1.3.9).
+- Define a functor between regular categories to be exact when it preserves finite limits and coequalizers of kernel pairs (Longley, 1994, Section 1.2.2, the paragraph after Proposition 1.2.12).
+- Prove that $\Gamma$ is left adjoint to $\nabla$ and that $\Gamma \nabla = \mathrm{id}_{\mathbf{Set}}$ (Longley, 1994, Proposition 1.2.15).
+- Prove that $\Gamma$ is naturally isomorphic to $\mathbf{Ass}(A)(1, -)$ (used without proof in Longley, 1994, Section 1.2.3, the paragraph after Definition 1.2.14).
+- Prove that $\nabla : \mathbf{Set} \to \mathbf{Ass}(A)$ is an exact functor (used without proof in Longley, 1994, Section 1.2.3, the paragraph after Definition 1.2.13).
+- Prove that every object of $\mathbf{RT}(A)$ that is not initial admits a morphism from the terminal object $1$ (used without proof in Longley, 1994, proof of Proposition 1.3.9).
 
 ## Sources
 

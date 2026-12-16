@@ -13,10 +13,10 @@ None.
 
 ## Expansion
 
-- Define regular epimorphism (Longley, Section 1.2.2, the paragraph after Definition 1.2.9).
-- Define projective object (Longley, Definition 2.4.8).
-- Prove that in a category with pullbacks a morphism is a regular epimorphism if and only if it is the coequalizer of its own kernel pair (used without proof in Longley, the paragraph after Definition 1.2.9).
-- Prove that the coequalizer of the kernel pair of a morphism $e : Y \to Z$ of assemblies is the function from $|Y|$ onto $e(|Y|)$, tracked by $\mathsf i = \mathsf s \mathsf k \mathsf k$, into the assembly $W$ with $|W| = e(|Y|)$ and $\|w\|_W = \bigcup_{e(y) = w} \|y\|_Y$ (Longley, Proposition 1.2.10).
+- Define a regular epimorphism as a morphism that is the coequalizer of some pair of morphisms (Longley, 1994, Section 1.2.2, the paragraph after Definition 1.2.9).
+- Define an object $X$ to be projective when for every regular epimorphism $e:Y\to Z$ and every morphism $f:X\to Z$ there is a morphism $g:X\to Y$ with $f=eg$ (Longley, 1994, Definition 2.4.8).
+- Prove that in a category with pullbacks a morphism is a regular epimorphism if and only if it is the coequalizer of its own kernel pair (used without proof in Longley, 1994, the paragraph after Definition 1.2.9).
+- Prove that the coequalizer of the kernel pair of a morphism $e : Y \to Z$ of assemblies is the function from $|Y|$ onto $e(|Y|)$, tracked by $\mathsf i = \mathsf s \mathsf k \mathsf k$, into the assembly $W$ with $|W| = e(|Y|)$ and $\|w\|_W = \bigcup_{e(y) = w} \|y\|_Y$ (Longley, 1994, Proposition 1.2.10).
 
 ## Sources
 
