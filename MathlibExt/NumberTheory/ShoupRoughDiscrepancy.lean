@@ -85,13 +85,13 @@ private lemma sieve_bound (S : Finset ℕ) (hs : ∀ p ∈ S, p.Prime) (x : ℝ)
     exact (abs_sub _ _).trans (by linarith [ih hs' x hx, ih hs' (x/p) (by positivity)])
 
 open Classical in
-/-- **Shoup's rough-number discrepancy.** For nonnegative real $x,y$, count the positive
+/-- **Shoup's rough-number discrepancy.** For nonnegative real $x$ and real $y$, count the positive
 integers up to $x$ all of whose prime divisors exceed $y$, including one whenever $x\ge1$.
 This count differs from $x\prod_{p\le y}(1-1/p)$ by at most $2^{\pi(y)}$.
 
 Source: Victor Shoup, *A Computational Introduction to Number Theory and Algebra*, Version 2,
 §10.3.2, Theorem 10.5, p. 318, <https://shoup.net/ntb/ntb-v2.pdf>. -/
-public theorem rough_count_euler_discrepancy (x y : ℝ) (hx : 0 ≤ x) (_hy : 0 ≤ y) :
+public theorem rough_count_euler_discrepancy (x y : ℝ) (hx : 0 ≤ x) :
     |(((Ioc 0 ⌊x⌋₊).filter (fun n ↦ n.IsRough ⌊y⌋₊)).card : ℝ) -
       x*(∏ p ∈ Nat.primesLE ⌊y⌋₊, (1 - 1/(p : ℝ)))| ≤ 2^(Nat.primeCounting ⌊y⌋₊) := by
   have he : (Ioc 0 ⌊x⌋₊).filter (fun n ↦ n.IsRough ⌊y⌋₊) = survivors (Nat.primesLE ⌊y⌋₊) ⌊x⌋₊ := by
