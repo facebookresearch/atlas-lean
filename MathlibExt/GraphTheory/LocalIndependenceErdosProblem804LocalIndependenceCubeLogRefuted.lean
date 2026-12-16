@@ -10,8 +10,11 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import Mathlib.Topology.UnitInterval
 import MathlibExt.Combinatorics.SimpleGraph.RamseyErdosLowerBound
-import Mathlib.Combinatorics.SimpleGraph.Extremal.Turan
+import MathlibExt.Combinatorics.SimpleGraph.CaroWei
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -54,54 +57,23 @@ open MeasureTheory SimpleGraph Finset
   MathlibExt.Probability.Combinatorics.RandomSubset
   MathlibExt.Combinatorics.RamseyErdosLowerBound
 
+-- The average-degree bound used in the Turán step also follows from Caro–Wei
+-- by Cauchy–Schwarz applied to the reciprocal degree sum.
 private theorem exists_indep_of_edge_bound {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (r : ℕ)
-    (h : r * (2 * G.edgeFinset.card + Fintype.card V) < (Fintype.card V) ^ 2) :
-    ∃ I : Finset V, r ≤ I.card ∧ G.IsIndepSet (I : Set V) := by
+    (G : SimpleGraph V) [DecidableRel G.Adj] (t : ℕ) (hn : 0 < Fintype.card V)
+    (h : t * (2 * G.edgeFinset.card + Fintype.card V) ≤ (Fintype.card V) ^ 2) :
+    ∃ I : Finset V, t ≤ I.card ∧ G.IsIndepSet (I : Set V) := by
   classical
-  by_contra! hnone
-  have hfree : Gᶜ.CliqueFree (r + 1) := by
-    intro I hI
-    have hi : G.IsIndepSet (I : Set V) := G.isClique_compl.mp hI.1
-    have hIc : I.card = r + 1 := hI.card_eq
-    have hc := hnone I (by omega : r ≤ I.card)
-    exact hc hi
-  have hT := hfree.card_edgeFinset_le
-  have hmul := mul_turanNumber_le (n := Fintype.card V) (r := r)
-  have hdisj : Disjoint G.edgeFinset Gᶜ.edgeFinset := by
-    rw [disjoint_edgeFinset]
-    exact disjoint_compl_right
-  have hsum : G.edgeFinset.card + Gᶜ.edgeFinset.card = (Fintype.card V).choose 2 := by
-    have hun : G.edgeFinset ∪ Gᶜ.edgeFinset = (⊤ : SimpleGraph V).edgeFinset := by
-      ext e
-      induction e using Sym2.ind with
-      | _ a b =>
-        by_cases hab : a = b
-        · subst b; simp
-        · by_cases hadj : G.Adj a b <;> simp [compl_adj, hab, hadj]
-    rw [← Finset.card_union_of_disjoint hdisj, hun, card_edgeFinset_top_eq_card_choose_two]
-  have hchoose : 2 * (Fintype.card V).choose 2 =
-      Fintype.card V * (Fintype.card V - 1) := by
-    rw [Nat.choose_two_right]
-    exact Nat.mul_div_cancel' (Nat.even_mul_pred_self _).two_dvd
-  have hm : 0 < Fintype.card V := by
-    by_contra hz
-    have : Fintype.card V = 0 := by omega
-    simp [this] at h
-  have hr : 0 < r := by
-    by_contra hz
-    have : r = 0 := by omega
-    subst this
-    exact hnone ∅ (by simp) (by simp)
-  have hmul' : 2 * r * Gᶜ.edgeFinset.card ≤ (r - 1) * (Fintype.card V) ^ 2 :=
-    (Nat.mul_le_mul_left (2 * r) hT).trans hmul
-  have hm' : Fintype.card V - 1 + 1 = Fintype.card V := by omega
-  have hr' : r - 1 + 1 = r := by omega
-  have hsumr := congrArg (fun a : ℕ => 2 * r * a) hsum
-  have hchooser := congrArg (fun a : ℕ => r * a) hchoose
-  have hmr := congrArg (fun a : ℕ => r * Fintype.card V * a) hm'
-  have hrm := congrArg (fun a : ℕ => a * (Fintype.card V) ^ 2) hr'
-  nlinarith
+  obtain ⟨I, hi, cw⟩ := G.exists_isIndepSet_caroWei
+  have cs := Finset.sq_sum_div_le_sum_sq_div (R := ℝ) univ (fun _ : V ↦ (1 : ℝ))
+    (g := fun v : V ↦ (G.degree v : ℝ) + 1) (fun _ _ ↦ by positivity)
+  have hs : (∑ v, ((G.degree v : ℝ) + 1)) = 2 * G.edgeFinset.card + Fintype.card V := by
+    rw [sum_add_distrib, ← Nat.cast_sum, G.sum_degrees_eq_twice_card_edges]; simp
+  rw [hs] at cs
+  simp only [sum_const, card_univ, nsmul_eq_mul, mul_one, one_pow] at cs
+  have hp : (0 : ℝ) < 2 * G.edgeFinset.card + Fintype.card V := by positivity
+  have ht : (t : ℝ) ≤ I.card := (le_div_iff₀ hp).mpr (by exact_mod_cast h) |>.trans (cs.trans cw)
+  exact ⟨I, by exact_mod_cast ht, hi⟩
 
 open scoped Classical in
 private theorem card_edges_induce_pairGraph {n : ℕ} (ω : Pair n → Bool)
@@ -209,32 +181,32 @@ private theorem exists_indicator {n m k a : ℕ} (p : unitInterval)
       ((not_cliqueFree_iff_top_isContained a).mp hfree)
     exact hω (Or.inr (Set.mem_iUnion₂.mpr ⟨S, hS, hall⟩))
 
-private theorem choose_mul_pow_le_exp {N k : ℕ} {p : ℝ} (hp : 0 ≤ p) :
-    (N.choose k : ℝ) * p ^ k ≤ Real.exp (2 * p * N - k * Real.log 2) := by
+private theorem choose_mul_pow_le_exp {N k : ℕ} {p : ℝ} (hp : 0 ≤ p) (b : ℝ) (hb : 0 < b) :
+    (N.choose k : ℝ) * p ^ k ≤ Real.exp (b * p * N - k * Real.log b) := by
   by_cases hk : k ≤ N
-  · have hterm : (N.choose k : ℝ) * p ^ k * 2 ^ k ≤ (1 + 2 * p) ^ N := by
+  · have hterm : (N.choose k : ℝ) * p ^ k * b ^ k ≤ (1 + b * p) ^ N := by
       calc
-        _ = (2 * p) ^ k * 1 ^ (N - k) * (N.choose k : ℝ) := by ring
-        _ ≤ ∑ i ∈ range (N + 1), (2 * p) ^ i * 1 ^ (N - i) * (N.choose i : ℝ) :=
+        _ = (b * p) ^ k * 1 ^ (N - k) * (N.choose k : ℝ) := by ring
+        _ ≤ ∑ i ∈ range (N + 1), (b * p) ^ i * 1 ^ (N - i) * (N.choose i : ℝ) :=
           single_le_sum (s := range (N + 1))
-            (f := fun i => (2 * p) ^ i * (1 : ℝ) ^ (N - i) * (N.choose i : ℝ))
+            (f := fun i => (b * p) ^ i * (1 : ℝ) ^ (N - i) * (N.choose i : ℝ))
             (fun i hi => by positivity) (mem_range.mpr (Nat.lt_succ_of_le hk))
-        _ = (2 * p + 1) ^ N := (add_pow _ _ _).symm
+        _ = (b * p + 1) ^ N := (add_pow _ _ _).symm
         _ = _ := by rw [add_comm]
-    have hexp : (1 + 2 * p) ^ N ≤ Real.exp (2 * p * N) := by
+    have hexp : (1 + b * p) ^ N ≤ Real.exp (b * p * N) := by
       calc
-        _ ≤ (Real.exp (2 * p)) ^ N :=
+        _ ≤ (Real.exp (b * p)) ^ N :=
           pow_le_pow_left₀ (by positivity)
-            (by simpa only [add_comm] using Real.add_one_le_exp (2 * p)) _
-        _ = Real.exp (2 * p * N) := by
+            (by simpa only [add_comm] using Real.add_one_le_exp (b * p)) _
+        _ = Real.exp (b * p * N) := by
           rw [← Real.exp_nat_mul]
           congr 1; ring
     calc
-      _ ≤ (1 + 2 * p) ^ N / 2 ^ k :=
-        (le_div_iff₀ (by positivity : 0 < (2 : ℝ) ^ k)).mpr hterm
-      _ ≤ Real.exp (2 * p * N) / 2 ^ k :=
+      _ ≤ (1 + b * p) ^ N / b ^ k :=
+        (le_div_iff₀ (by positivity : 0 < b ^ k)).mpr hterm
+      _ ≤ Real.exp (b * p * N) / b ^ k :=
         div_le_div_of_nonneg_right hexp (by positivity)
-      _ = _ := by rw [Real.exp_sub, Real.exp_nat_mul, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+      _ = _ := by rw [Real.exp_sub, Real.exp_nat_mul, Real.exp_log hb]
   · simp only [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hk), Nat.cast_zero, zero_mul]
     exact (Real.exp_pos _).le
 
@@ -255,6 +227,73 @@ private theorem independent_union_bound_le_exp {n a : ℕ} {p : ℝ}
     _ = Real.exp (a * Real.log n) * Real.exp (-p * a.choose 2) := by
       rw [Real.exp_nat_mul, Real.exp_log (by exact_mod_cast hn)]
     _ = _ := by rw [← Real.exp_add]; congr 1; ring
+
+-- Turn the two bad-event counts into one graph, then apply the local edge criterion
+-- on each induced vertex set. This step is common to the square and cube scales.
+private theorem local_global_of_sum {n m t d a : ℕ} (p : unitInterval)
+    (room : t * (2 * d + 1) ≤ m)
+    (sum_lt : (n.choose m : ℝ) * (m.choose 2).choose (m * d + 1) * (p : ℝ) ^ (m * d + 1) +
+      (n.choose a : ℝ) * (1 - (p : ℝ)) ^ (a.choose 2) < 1) :
+    ∃ G : SimpleGraph (Fin n), HasLocalIndependence G m t ∧
+      ∀ I : Finset (Fin n), G.IsIndepSet (I : Set (Fin n)) → I.card < a := by
+  classical
+  obtain ⟨ω, dense, free⟩ := exists_indicator p sum_lt
+  let G := pairGraph ω
+  refine ⟨G, ?_, ?_⟩
+  · intro S size
+    let H := G.induce (S : Set (Fin n))
+    have order : Fintype.card S = m := by simpa using size
+    have bound := dense S size
+    rw [← card_edges_induce_pairGraph] at bound
+    have edges : H.edgeFinset.card ≤ m * d := Nat.le_of_lt_succ bound
+    have denom : 2 * H.edgeFinset.card + m ≤ (2 * d + 1) * m := by nlinarith
+    by_cases zero : m = 0
+    · have tz : t = 0 := by nlinarith [Nat.mul_le_mul_left t (show 1 ≤ 2 * d + 1 by omega)]
+      exact ⟨∅, Finset.empty_subset _, by simp [tz], by simp⟩
+    have bound : t * (2 * H.edgeFinset.card + Fintype.card S) ≤ (Fintype.card S) ^ 2 := by
+      rw [order, pow_two]; exact (Nat.mul_le_mul_left t denom).trans (by
+        rw [← Nat.mul_assoc]; exact Nat.mul_le_mul_right m room)
+    have size_pos : 0 < Fintype.card S := by rw [order]; omega
+    obtain ⟨J, hj, ind⟩ := exists_indep_of_edge_bound H t size_pos bound
+    let e : S ↪ Fin n := Function.Embedding.subtype _
+    refine ⟨J.map e, ?_, by simpa using hj, ?_⟩
+    · intro x hx; obtain ⟨u, _, rfl⟩ := mem_map.mp hx; exact u.property
+    · intro x hx y hy ne adj
+      obtain ⟨u, hu, rfl⟩ := mem_map.mp hx; obtain ⟨v, hv, rfl⟩ := mem_map.mp hy
+      exact ind hu hv (fun h ↦ ne (congrArg Subtype.val h)) adj
+  · intro I ind; by_contra! large
+    obtain ⟨J, sub, size⟩ := exists_subset_card_eq large
+    exact free J ⟨G.isClique_compl.mpr (ind.mono (Finset.coe_subset.mpr sub)), size⟩
+
+/-- **First-moment criterion for local independent sets with a global upper bound.**
+Let $n>0$ and $m,t,d,a$ be natural numbers, with $t(2d+1)\le m$. Put $k=md+1$. Given an edge
+probability $0\le p\le1$ and $b>0$, suppose the sum of
+$\exp(m\log n+bp\binom m2-k\log b)$ and $\exp(a\log n-p\binom a2)$ is less than one.
+Then some $n$-vertex graph has an independent $t$-set in every $m$-set, but none of size $a$.
+
+Source: Alon and Sudakov, [*On graphs with subgraphs having large independence numbers*, proof of Theorem 2.3, pp. 4–5](https://web.math.princeton.edu/~nalon/PDFS/erdoshajnal4.pdf#page=4),
+for the random-graph edge-count argument. The displayed finite exponential criterion with a
+free parameter $b$ is derived here. The local independence estimate uses the Caro–Wei
+bound in place of the paper’s application of Turán’s theorem. -/
+theorem exists_localIndependence_of_exponential_bound {n m t d a : ℕ} (hn : 0 < n)
+    (p : unitInterval) (b : ℝ) (hb : 0 < b) (room : t * (2 * d + 1) ≤ m)
+    (h : Real.exp ((m : ℝ) * Real.log n + b * (p : ℝ) * m.choose 2 - (m * d + 1 : ℕ) * Real.log b) +
+      Real.exp ((a : ℝ) * Real.log n - (p : ℝ) * a.choose 2) < 1) :
+    ∃ G : SimpleGraph (Fin n), HasLocalIndependence G m t ∧
+      ∀ I : Finset (Fin n), G.IsIndepSet (I : Set (Fin n)) → I.card < a := by
+  have hp : 0 ≤ (p : ℝ) := p.property.1
+  apply local_global_of_sum p room
+  apply lt_of_le_of_lt _ h
+  apply add_le_add _ (independent_union_bound_le_exp hn p.property.2)
+  let k := m * d + 1
+  have ways : (n.choose m : ℝ) ≤ (n : ℝ) ^ m := by exact_mod_cast Nat.choose_le_pow n m
+  calc _ = (n.choose m : ℝ) * (((m.choose 2).choose k : ℝ) * (p : ℝ) ^ k) := by ring
+       _ ≤ (n : ℝ) ^ m * Real.exp (b * p * m.choose 2 - k * Real.log b) :=
+         mul_le_mul ways (choose_mul_pow_le_exp p.property.1 b hb) (by positivity) (by positivity)
+       _ = _ := by
+         rw [show (n : ℝ) ^ m = Real.exp (m * Real.log n) by
+           rw [Real.exp_nat_mul, Real.exp_log (by exact_mod_cast hn)], ← Real.exp_add]
+         congr 1; ring
 
 private theorem log_parameters (r : ℕ) (hr : 8192 ≤ r) :
     (r : ℝ) / 2 ≤ Real.log (2 ^ r : ℕ) ∧
@@ -371,7 +410,8 @@ private theorem probability_bound (r m : ℕ) (hr : 8192 ≤ r)
     calc
       _ = ((2 ^ r).choose m : ℝ) * (((m.choose 2).choose k : ℝ) * p ^ k) := by ring
       _ ≤ (2 ^ r : ℕ) ^ m * Real.exp (2 * p * m.choose 2 - k * Real.log 2) :=
-        mul_le_mul hchoose (choose_mul_pow_le_exp hp0) (by positivity) (by positivity)
+        mul_le_mul hchoose (choose_mul_pow_le_exp hp0 2 (by norm_num))
+          (by positivity) (by positivity)
       _ = Real.exp ((m : ℝ) * Real.log (2 ^ r : ℕ)) *
           Real.exp (2 * p * m.choose 2 - k * Real.log 2) := by
         rw [Real.exp_nat_mul, Real.exp_log (by exact_mod_cast hn)]
@@ -422,8 +462,6 @@ private theorem graph_family (r : ℕ) (hr : 8192 ≤ r) :
   classical
   let m := ⌊Real.log (2 ^ r : ℕ) ^ 3⌋₊
   let d := r ^ 2 / 64
-  let k := m * d + 1
-  let a := 8192 * r ^ 2
   have hrR : (8192 : ℝ) ≤ r := by exact_mod_cast hr
   have hr0 : (0 : ℝ) < r := by linarith only [hrR]
   have hp0 : (0 : ℝ) ≤ 1 / (1024 * r) := by positivity
@@ -432,54 +470,18 @@ private theorem graph_family (r : ℕ) (hr : 8192 ≤ r) :
     linarith only [hrR]
   let p : unitInterval := ⟨1 / (1024 * r), hp0, hp1⟩
   obtain ⟨-, -, hmlo, hmhi, ht⟩ := log_parameters r hr
-  obtain ⟨ω, hdense, hfree⟩ := exists_indicator (n := 2 ^ r) (m := m) (k := k) (a := a) p
-    (probability_bound r m hr hmlo hmhi)
-  let G := pairGraph ω
-  refine ⟨G, ?_, ?_⟩
-  · intro S hS
-    let H := G.induce (S : Set (Fin (2 ^ r)))
-    have hcard : Fintype.card S = m := by simpa only [Fintype.card_coe] using hS
-    have hE : H.edgeFinset.card ≤ m * d := by
-      have h := hdense S hS
-      rw [← card_edges_induce_pairGraph ω S] at h
-      dsimp [k] at h
-      simpa only [H, G] using Nat.le_of_lt_succ h
-    have hdhi := (quotient_parameters r hr).2
-    have hr2 : (8192 : ℝ) ^ 2 ≤ (r : ℝ) ^ 2 :=
-      pow_le_pow_left₀ (by norm_num) hrR 2
-    have hgap : (32 : ℝ) * r < (r : ℝ) ^ 3 := by
-      have h := mul_lt_mul_of_pos_right (by nlinarith only [hr2] : (32 : ℝ) < (r : ℝ) ^ 2) hr0
-      nlinarith only [h]
-    have hsmall : (r : ℝ) * (2 * (d : ℝ) + 1) < m := by
-      have h := mul_le_mul_of_nonneg_left hdhi hr0.le
-      nlinarith only [h, hmlo, hgap]
-    have hm0 : (0 : ℝ) < m := by
-      have hnonneg : 0 ≤ (r : ℝ) * (2 * (d : ℝ) + 1) := by positivity
-      linarith only [hsmall, hnonneg]
-    have hboundR : (r : ℝ) * (2 * H.edgeFinset.card + m) < (m : ℝ) ^ 2 := by
-      have hER : (H.edgeFinset.card : ℝ) ≤ (m : ℝ) * d := by exact_mod_cast hE
-      have hmul := mul_lt_mul_of_pos_left hsmall hm0
-      have hEmul := mul_le_mul_of_nonneg_left hER hr0.le
-      nlinarith only [hmul, hEmul]
-    have hbound : r * (2 * H.edgeFinset.card + Fintype.card S) < (Fintype.card S) ^ 2 := by
-      rw [hcard]
-      exact_mod_cast hboundR
-    obtain ⟨J, hJcard, hJ⟩ := exists_indep_of_edge_bound H r hbound
-    let e : S ↪ Fin (2 ^ r) := ⟨Subtype.val, Subtype.val_injective⟩
-    refine ⟨J.map e, ?_, ?_, ?_⟩
-    · intro x hx
-      obtain ⟨u, -, rfl⟩ := mem_map.mp hx
-      exact u.prop
-    · simpa only [card_map] using ht.trans hJcard
-    · intro x hx y hy hxy hadj
-      obtain ⟨u, hu, rfl⟩ := mem_map.mp hx
-      obtain ⟨v, hv, rfl⟩ := mem_map.mp hy
-      exact hJ hu hv (fun h => hxy (congrArg Subtype.val h)) hadj
-  · intro I hI
-    by_contra! hsize
-    obtain ⟨J, hJI, hJa⟩ := exists_subset_card_eq hsize
-    exact hfree J ⟨G.isClique_compl.mpr (hI.mono (Finset.coe_subset.mpr hJI)), hJa⟩
-
+  have hdhi := (quotient_parameters r hr).2
+  have hr2 : (8192 : ℝ) ^ 2 ≤ (r : ℝ) ^ 2 :=
+    pow_le_pow_left₀ (by norm_num) hrR 2
+  have hgap : (32 : ℝ) * r < (r : ℝ) ^ 3 := by
+    have h := mul_lt_mul_of_pos_right (by nlinarith only [hr2] : (32 : ℝ) < (r : ℝ) ^ 2) hr0
+    nlinarith only [h]
+  have hsmall : (r : ℝ) * (2 * (d : ℝ) + 1) < m := by
+    have h := mul_le_mul_of_nonneg_left hdhi hr0.le
+    nlinarith only [h, hmlo, hgap]
+  apply local_global_of_sum (d := d) p _ (probability_bound r m hr hmlo hmhi)
+  have lt : r * (2 * d + 1) < m := by exact_mod_cast hsmall
+  exact (Nat.mul_le_mul_right _ ht).trans lt.le
 
 /-- **Resolution of Erdős Problem 804, second question.** It is not the case that there is a real
 $c > 0$ such that for all sufficiently large $n$, every simple graph on $\{0, \dots, n-1\}$ in which

@@ -1,6 +1,6 @@
 # Reflected and transmitted displacement coefficients
 
-For waves incident only from the right in the two-speed interface problem, let $c_1>0$ be the right speed, $c_2>0$ the left speed and $k>0$ the ratio in $u_x(0+,t)=k u_x(0-,t)$. Normalize all three profiles to vanish before incidence. For continuously differentiable profiles, given the incident displacement profile $F$, the reflected and transmitted profiles are respectively
+For waves incident only from the right in the two-speed interface problem, let $c_1>0$ be the right speed, $c_2>0$ the left speed and $k>0$ the ratio in $u_x(0+,t)=k u_x(0-,t)$. Assume there is a time $t_0\in\mathbb R$ such that $F(t)=G(t)=H(t)=0$ for every $t<t_0$. For continuously differentiable profiles, given the incident displacement profile $F$, the reflected and transmitted profiles are respectively
 
 $$G=\frac{c_2-kc_1}{c_2+kc_1}F,\qquad H=\frac{2c_2}{c_2+kc_1}F.$$
 
