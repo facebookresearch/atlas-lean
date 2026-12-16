@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: public-references-${{ github.event_name }}-${{ github.event.merge_group.head_sha || github.event.pull_request.number }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
 
 jobs:
   public-references:

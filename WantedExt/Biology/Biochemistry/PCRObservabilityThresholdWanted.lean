@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.Biochemistry.PCRObservabilityThreshold
+public import Domains.Biology.Biochemistry.PCRThresholdCycle
 public import Mathlib
 
 /-!
@@ -33,8 +33,8 @@ probability measure, `0 < v ≤ 1` and the initial count `z₀` is fixed.
   distribution as `m → ∞`.
 * `tendsto_integral_density_sequence`: the sequences `k ↦ density v K U z₀ (m + k)`, `k ∈ ℤ`,
   converge in distribution in `ℝ ^ ℤ` to `k ↦ H (b ^ k W(z₀))`.
-* `tendstoInMeasure_density_floor_logb`: for general `K → ∞`,
-  `density v K U z₀ ⌊log_b K⌋ - H (W(z₀) b ^ (⌊log_b K⌋ - log_b K)) → 0` in probability.
+The rounded-cycle convergence in probability is proved in
+`Domains.Biology.Biochemistry.PCRThresholdCycle` and is re-exported here.
 
 ## References
 
@@ -88,25 +88,7 @@ theorem_wanted tendsto_integral_density_sequence {Ω : Type*} [MeasurableSpace �
         density v ((1 + v) ^ m) U z₀ ((m : ℤ) + k).toNat ω) ∂μ) atTop
       (𝓝 (∫ ω, G (fun k : ℤ => limitFunction v ((1 + v) ^ k * linearLimit v U z₀ ω)) ∂μ))
 
-/-- **Threshold cycle for a general Michaelis–Menten constant.** Let `U` be an array of
-independent variables uniform on `[0, 1]` under a probability measure `μ`, let `0 < v ≤ 1`,
-and fix the initial count `z₀`. Write `n K = ⌊log_{1+v} K⌋₊`. As `K → ∞`, the difference
-`density v K U z₀ (n K) - limitFunction v (linearLimit v U z₀ (1 + v) ^ (n K - log_{1+v} K))`
-converges to `0` in probability, the real power being `Real.rpow`.
-
-Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
-when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Remark 2 (the
-rounding correction, stated there as convergence in distribution to `0`),
-https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem_wanted tendstoInMeasure_density_floor_logb {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ)
-    {v : ℝ} (hv0 : 0 < v) (hv1 : v ≤ 1) (z₀ : ℕ) :
-    TendstoInMeasure μ (fun K : ℝ => fun ω =>
-        density v K U z₀ ⌊Real.logb (1 + v) K⌋₊ ω -
-          limitFunction v (linearLimit v U z₀ ω *
-            (1 + v) ^ ((⌊Real.logb (1 + v) K⌋₊ : ℝ) - Real.logb (1 + v) K))) atTop
-      (fun _ => 0)
-
-export Domains.Biology.Biochemistry.PCRObservabilityThreshold (limitSequence_continuous)
+export Domains.Biology.Biochemistry.PCRObservabilityThreshold
+  (limitSequence_continuous tendstoInMeasure_density_floor_logb)
 
 end WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted

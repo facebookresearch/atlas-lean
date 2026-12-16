@@ -6,7 +6,7 @@ Let $(L, \ell_0, \ell_{\mathrm{err}}, E)$ be a control-flow graph with initial s
 
 1. $\mathrm{loc}(r) = \ell_0$ and $\phi_0 \models \psi(r)$;
 2. for every tree edge $v \xrightarrow{e} v'$ with $e = (\mathrm{loc}(v), \mathrm{loc}(v')) \in E$, $\psi(v)(x) \land \rho_e(x, x') \models \psi(v')(x')$;
-3. for every covering arc $v \preceq w$, $\mathrm{loc}(v) = \mathrm{loc}(w)$, $\psi(v) \models \psi(w)$, and $w$ is **uncovered** (in particular, no covering arc can target a covered vertex, which excludes both ancestor–descendant and sibling covering cycles).
+3. for every covering arc $v \preceq w$, $\mathrm{loc}(v) = \mathrm{loc}(w)$, $\psi(v) \models \psi(w)$, and $w$ is **uncovered**.
 
 A well-labeled ART is *safe* if $\psi(v) \land \psi_{\mathrm{err}} \models \bot$ for every uncovered vertex $v$ with $\mathrm{loc}(v) = \ell_{\mathrm{err}}$, and *complete* if every uncovered vertex $v$ has a tree child $v'$ for every outgoing edge $e = (\mathrm{loc}(v), \ell') \in E$.
 

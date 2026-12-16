@@ -96,32 +96,28 @@ private theorem mem_pairsLE (d : ℕ) (s : Σ _ : ℕ, ℕ) :
   simp only [pairsLE, Finset.mem_sigma, Finset.mem_range]
   omega
 
-private theorem card_pairsLE (d : ℕ) : 2 * (pairsLE d).card = (d + 1) * (d + 2) := by
-  have hcard : (pairsLE d).card = ∑ a ∈ Finset.range (d + 1), (d + 1 - a) := by
-    rw [pairsLE, Finset.card_sigma]
+/-- Twice the number of pairs `(a, b)` with `a < n` and `b < n - a` is `n * (n + 1)`. -/
+private theorem card_triangle (n : ℕ) :
+    2 * (Finset.sigma (Finset.range n) (fun a => Finset.range (n - a))).card
+      = n * (n + 1) := by
+  have hcard : (Finset.sigma (Finset.range n) (fun a => Finset.range (n - a))).card
+      = ∑ a ∈ Finset.range n, (n - a) := by
+    rw [Finset.card_sigma]
     apply Finset.sum_congr rfl
     intro a _
     rw [Finset.card_range]
-  have hrefl : ∑ a ∈ Finset.range (d + 1), (d + 1 - a)
-      = ∑ a ∈ Finset.range (d + 1), (a + 1) := by
-    have h := Finset.sum_range_reflect (fun j => j + 1) (d + 1)
-    have hpt : ∀ j ∈ Finset.range (d + 1), (d + 1 - j) = ((d + 1) - 1 - j) + 1 := by
-      intro j hj
-      simp only [Finset.mem_range] at hj
-      omega
-    calc ∑ a ∈ Finset.range (d + 1), (d + 1 - a)
-        = ∑ j ∈ Finset.range (d + 1), (((d + 1) - 1 - j) + 1) :=
-          Finset.sum_congr rfl hpt
-      _ = ∑ j ∈ Finset.range (d + 1), (j + 1) := h
-  have hsum : ∑ a ∈ Finset.range (d + 1), (a + 1)
-      = (∑ a ∈ Finset.range (d + 1), a) + (d + 1) := by
-    rw [Finset.sum_add_distrib]
-    simp [Finset.sum_const, Finset.card_range]
-  have hgauss := Finset.sum_range_id_mul_two (d + 1)
-  have hd1 : (d + 1) - 1 = d := by omega
-  rw [hd1] at hgauss
-  rw [hcard, hrefl, hsum]
+  have hrefl : ∑ a ∈ Finset.range n, (n - a) = ∑ a ∈ Finset.range n, (a + 1) := by
+    simpa only [Finset.sum_const, Finset.card_range, Nat.nsmul_eq_mul, mul_one] using
+      (Finset.sum_range_diag_flip n (fun _ _ => (1 : ℕ))).symm
+  have hshift : ∑ a ∈ Finset.range (n + 1), a = ∑ a ∈ Finset.range n, (a + 1) :=
+    Finset.sum_range_succ' (fun a => a) n
+  have hgauss := Finset.sum_range_id_mul_two (n + 1)
+  rw [Nat.add_sub_cancel, hshift] at hgauss
+  rw [hcard, hrefl]
   linear_combination hgauss
+
+private theorem card_pairsLE (d : ℕ) : 2 * (pairsLE d).card = (d + 1) * (d + 2) := by
+  rw [pairsLE, card_triangle (d + 1)]
 
 private def pairsLT (m : ℕ) : Finset (Σ _ : ℕ, ℕ) :=
   Finset.sigma (Finset.range m) (fun a => Finset.range (m - a))
@@ -131,38 +127,8 @@ private theorem mem_pairsLT (m : ℕ) (s : Σ _ : ℕ, ℕ) :
   simp only [pairsLT, Finset.mem_sigma, Finset.mem_range]
   omega
 
-private theorem card_pairsLT (m : ℕ) : 2 * (pairsLT m).card = m * (m + 1) := by
-  cases m with
-  | zero =>
-    simp [pairsLT]
-  | succ k =>
-    have hcard : (pairsLT (k + 1)).card
-        = ∑ a ∈ Finset.range (k + 1), (k + 1 - a) := by
-      rw [pairsLT, Finset.card_sigma]
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [Finset.card_range]
-    have hrefl : ∑ a ∈ Finset.range (k + 1), (k + 1 - a)
-        = ∑ a ∈ Finset.range (k + 1), (a + 1) := by
-      have h := Finset.sum_range_reflect (fun j => j + 1) (k + 1)
-      have hpt : ∀ j ∈ Finset.range (k + 1),
-          (k + 1 - j) = ((k + 1) - 1 - j) + 1 := by
-        intro j hj
-        simp only [Finset.mem_range] at hj
-        omega
-      calc ∑ a ∈ Finset.range (k + 1), (k + 1 - a)
-          = ∑ j ∈ Finset.range (k + 1), (((k + 1) - 1 - j) + 1) :=
-            Finset.sum_congr rfl hpt
-        _ = ∑ j ∈ Finset.range (k + 1), (j + 1) := h
-    have hsum : ∑ a ∈ Finset.range (k + 1), (a + 1)
-        = (∑ a ∈ Finset.range (k + 1), a) + (k + 1) := by
-      rw [Finset.sum_add_distrib]
-      simp [Finset.sum_const, Finset.card_range]
-    have hgauss := Finset.sum_range_id_mul_two (k + 1)
-    have hk1 : (k + 1) - 1 = k := by omega
-    rw [hk1] at hgauss
-    rw [hcard, hrefl, hsum]
-    linear_combination hgauss
+private theorem card_pairsLT (m : ℕ) : 2 * (pairsLT m).card = m * (m + 1) :=
+  card_triangle m
 
 private noncomputable def expsLE (d : ℕ) : Finset (Fin 2 →₀ ℕ) :=
   (pairsLE d).map ⟨pairToExp, pairToExp_injective⟩
@@ -390,16 +356,22 @@ private theorem exists_poly_of_dim_gt (x : Fin 10 → AffinePoint) (d m : ℕ)
   rw [condMatrix_apply] at hzero
   exact hzero
 
+/-- If every point `x i` has multiplicity at least `m` on `f`, then the total multiplicity
+`∑ i, multiplicity f (x i)` over the ten points is at least `10 * m`. -/
+private theorem ten_mul_le_sum_multiplicity {x : Fin 10 → AffinePoint} {f : PlanePolynomial}
+    {m : ℕ} (hmult : ∀ i, m ≤ SeshadriConstant.multiplicity f (x i)) :
+    10 * m ≤ ∑ i, SeshadriConstant.multiplicity f (x i) := by
+  simpa using Finset.card_nsmul_le_sum Finset.univ
+    (fun i => SeshadriConstant.multiplicity f (x i)) m (fun i _ => hmult i)
+
 private theorem ratio_le_of_poly {x : Fin 10 → AffinePoint} {f : PlanePolynomial}
     {d m : ℕ} (hdeg : f.totalDegree ≤ d)
     (hmult : ∀ i, m ≤ SeshadriConstant.multiplicity f (x i))
     (hmpos : 0 < m) (hdpos : 0 < d) :
     (f.totalDegree : ℝ) / ((∑ i, SeshadriConstant.multiplicity f (x i) : ℕ) : ℝ)
       ≤ (d : ℝ) / (10 * (m : ℝ)) := by
-  have hsum_ge : 10 * m ≤ ∑ i, SeshadriConstant.multiplicity f (x i) := by
-    have hle : ∑ _i : Fin 10, m ≤ ∑ i, SeshadriConstant.multiplicity f (x i) :=
-      Finset.sum_le_sum (fun i _ => hmult i)
-    simpa [Finset.sum_const, Finset.card_univ, Fintype.card_fin] using hle
+  have hsum_ge : 10 * m ≤ ∑ i, SeshadriConstant.multiplicity f (x i) :=
+    ten_mul_le_sum_multiplicity hmult
   have hsum_pos : 0 < ∑ i, SeshadriConstant.multiplicity f (x i) :=
     lt_of_lt_of_le (Nat.mul_pos (by decide) hmpos) hsum_ge
   have hSpos : (0 : ℝ) < ((∑ i, SeshadriConstant.multiplicity f (x i) : ℕ) : ℝ) := by
@@ -493,12 +465,8 @@ private theorem exists_ratio_le_add (x : Fin 10 → AffinePoint) (ε : ℝ)
       dim_lt_of_ge sqrt10_sq sqrt10_gt_three (by positivity) hd_ge
     exact_mod_cast hR
   obtain ⟨f, hfne, hdeg, hmult⟩ := exists_poly_of_dim_gt x d m hdim
-  have hsum_ge : 10 * m ≤ ∑ i, SeshadriConstant.multiplicity f (x i) := by
-    have hle : ∑ _i : Fin 10, m ≤ ∑ i, SeshadriConstant.multiplicity f (x i) :=
-      Finset.sum_le_sum (fun i _ => hmult i)
-    simpa [Finset.sum_const, Finset.card_univ, Fintype.card_fin] using hle
   have hsum_pos : 0 < ∑ i, SeshadriConstant.multiplicity f (x i) :=
-    lt_of_lt_of_le (Nat.mul_pos (by decide) hmpos) hsum_ge
+    lt_of_lt_of_le (Nat.mul_pos (by decide) hmpos) (ten_mul_le_sum_multiplicity hmult)
   have hratio := ratio_le_of_poly hdeg hmult hmpos hdpos
   have hmR : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hmpos
   have h10Mpos : (0 : ℝ) < 10 * (m : ℝ) := by positivity

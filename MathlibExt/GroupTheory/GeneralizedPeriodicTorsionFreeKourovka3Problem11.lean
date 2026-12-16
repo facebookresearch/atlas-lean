@@ -31,6 +31,11 @@ infinite dihedral groups.
 * A. P. Goryushkin, *Example of a finitely generated G-periodic torsion-free group*,
   Siberian Mathematical Journal 14 (1973), no. 1, 146–148, the original construction
   cited by the Archive: <https://doi.org/10.1007/BF00967275>.
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.11 (Yu. M.
+Gorchakov). UnsolvedMath record UM-00700165 (`KOU-3.11`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 @[expose] public section
