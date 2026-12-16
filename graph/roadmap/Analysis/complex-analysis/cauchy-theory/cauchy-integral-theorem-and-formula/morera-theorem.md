@@ -29,9 +29,9 @@ $$
 
 ## Expansion
 
-- Prove that every region (a connected open subset of $\mathbb{C}$) is path-connected (used without proof in Romik, 2020, Section 5, proof of Proposition 2, p. 16).
+- Prove that every region (a connected open subset of $\mathbb{C}$) is path-connected (used without proof in Romik, 2020, Section 5, proof of Proposition 2, p. 16, citing E. M. Stein and R. Shakarchi, *Complex Analysis*, 2003).
 - Prove that if $f$ is continuous on a region $\Omega$ and its integral over every closed contour in $\Omega$ vanishes, then $f$ has a primitive on $\Omega$ (Romik, 2020, Section 5, Proposition 2, p. 16).
-- Prove that the derivative of a holomorphic function on $\Omega$ is again holomorphic on $\Omega$, as [holomorphic functions are infinitely differentiable](holomorphic-is-infinitely-differentiable.md) (Romik, 2020, Section 7, Theorem 12, p. 22).
+- Prove that the derivative of a holomorphic function on $\Omega$ is again holomorphic on $\Omega$ (Romik, 2020, Section 7, Theorem 12, p. 22).
 
 ## Sources
 
