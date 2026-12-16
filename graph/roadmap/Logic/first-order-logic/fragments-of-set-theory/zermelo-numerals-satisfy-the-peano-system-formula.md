@@ -4,7 +4,7 @@ Let $N$ and $Z$ be distinct set variables and $S$ a map variable. Let $\mathcal 
 
 ## Remarks
 
-The source states: "Given any interpretation $I$ such that $I\mathsf N = \mathcal N_0$, $I\mathsf S = \mathcal S_0$, $I\mathsf Z = \emptyset$, and $\pi^I = \pi_{\mathrm{Kur}}$, $I \models \mathtt{is\_Peano}(\mathsf N, \mathsf Z, \mathsf S)$ follows from the very definition of $\mathbb S_0$, so that $\mathtt{is\_Peano}(\mathsf N, \mathsf Z, \mathsf S)$ is satisfiable." (p. 234), where "$\mathcal N_0$ is the minimal set containing the empty set $\emptyset$ and satisfying $(\forall u \in \mathcal N_0)(\{u\} \in \mathcal N_0)$, and $\mathcal S_0$ is the relation over $\mathcal N_0$ such that $\pi_{\mathrm{Kur}}(u, v) \in \mathcal S_0$ if and only if $u \in v$" (p. 233) and "Kuratowski's ordered pairs, defined by $\pi_{\mathrm{Kur}}(u, v) =_{\mathrm{Def}} \{\{u\}, \{u, v\}\}$" (p. 227).
+The source's claims beyond the statement above. The source says that the statement follows directly from the definition of $\mathbb S_0$, and concludes from it that $\mathtt{is\_Peano}(\mathsf N, \mathsf Z, \mathsf S)$ is satisfiable (proof of Theorem 2, p. 234). It defines $\mathcal N_0$ and $\mathcal S_0$ on p. 233 and $\pi_{\mathrm{Kur}}$ on p. 227.
 
 ## Depends on
 

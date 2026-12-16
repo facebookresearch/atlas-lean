@@ -8,14 +8,12 @@ $$
 
 The operation $\pi$ is a *pairing function* if
 
-1. $\pi(u, v) = \pi(u', v')$ holds if and only if $u = u'$ and $v = v'$, for all $u, u', v, v' \in V$, and
+1. for all $u, u', v, v' \in V$, $\pi(u, v) = \pi(u', v')$ holds exactly when $u = u'$ and $v = v'$, and
 2. $u \times_\pi v$ is a set of $V$ for all $u, v \in V$.
 
 ## Remarks
 
-The source defines: "Let $\pi(\cdot, \cdot)$ be a binary operation over the universe $V$. The Cartesian product $u \times_\pi v$ of two sets $u, v \in V$, relative to $\pi$, is defined as $u \times_\pi v =_{\mathrm{Def}} \{\pi(u', v') : u' \in u \wedge v' \in v\}$. [...] A binary operation $\pi$ over sets in $V$ is said to be a pairing function if (i) $\pi(u, v) = \pi(u', v') \iff u = u' \wedge v = v'$, for all $u, u', v, v' \in V$, and (ii) the Cartesian product $u \times v$ (relative to $\pi$) is a set of $V$, for all $u, v \in V$." (pp. 226–227), where $V$ is "the von Neumann standard cumulative hierarchy of sets $V$, which is the class containing all the pure sets (i.e., all sets whose members are recursively based on the empty set $\emptyset$)", with $V_0 = \emptyset$, $V_{\gamma+1} = \mathcal P(V_\gamma)$ "for each ordinal $\gamma$", $V_\lambda = \bigcup_{\mu < \lambda} V_\mu$ "for each limit ordinal $\lambda$" and $V = \bigcup_{\gamma \in \mathit{On}} V_\gamma$ (p. 226).
-
-The source's claims beyond the statement above. "In view of the replacement axiom, condition (ii) is obvioulsy met when $\pi(u, v)$ is expressible by a set-theoretic term. This, for instance, is the case for Kuratowski's ordered pairs, defined by $\pi_{\mathrm{Kur}}(u, v) =_{\mathrm{Def}} \{\{u\}, \{u, v\}\}$, for all $u, v \in V$." (p. 227). The page [Ordered pair of sets](../../../SetTheory/axiomatic-set-theory/ordered-pair.md) defines the Kuratowski pair.
+The source's claims beyond the statement above. The source describes $V$ as the class of all pure sets, the sets built up from $\emptyset$ alone (p. 226). By the axiom of replacement, condition 2 holds automatically whenever $\pi(u, v)$ is given by a set-theoretic term, as it is for Kuratowski's pairs $\pi_{\mathrm{Kur}}(u, v) = \{\{u\}, \{u, v\}\}$ (p. 227). The page [Ordered pair of sets](../../../SetTheory/axiomatic-set-theory/ordered-pair.md) defines the Kuratowski pair.
 
 ## Depends on
 

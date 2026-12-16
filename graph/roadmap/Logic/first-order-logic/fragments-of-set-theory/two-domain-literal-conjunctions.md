@@ -14,11 +14,11 @@ $$
 \varphi \wedge x_1 \subseteq \mathrm{dom}(f_1) \wedge x_2 \subseteq \mathrm{dom}(f_2),
 $$
 
-where $\varphi$ is a [normalized $\forall^{\pi}_{0,2}$-conjunction](normalized-conjunction.md), $x_1, x_2$ are set variables and $f_1, f_2$ are map variables, not necessarily distinct. A pair-aware interpretation $I$ is a model of such a formula if $I \models \varphi$, $I \models x_1 \subseteq \mathrm{dom}(f_1)$ and $I \models x_2 \subseteq \mathrm{dom}(f_2)$, and the formula is *satisfiable* if it has a model.
+where $\varphi$ is a [normalized $\forall^{\pi}_{0,2}$-conjunction](normalized-conjunction.md), with set variables $x_1, x_2$ and map variables $f_1, f_2$, not necessarily distinct. A pair-aware interpretation $I$ is a model of such a formula if $I \models \varphi$, $I \models x_1 \subseteq \mathrm{dom}(f_1)$ and $I \models x_2 \subseteq \mathrm{dom}(f_2)$, and the formula is *satisfiable* if it has a model.
 
 ## Remarks
 
-The source defines: "All instances of the domino problem can be formalized with normalized $\forall^{\pi}_{0,2}$-conjunctions extended with two positive literals of the form $x \subseteq \mathrm{dom}(f)$, with $x \in \mathit{SVars}$ and $f \in \mathit{MVars}$, where the obvious semantics for the operator $\mathrm{dom}(\cdot)$ is $I(\mathrm{dom}(f)) =_{\mathrm{Def}} \{u \in V : [u, v] \in I f, \text{ for some } v \in V\}$, for any interpretation $I$. [...] the class $\forall^{\pi+2\mathrm{dom}}_{0,2}$ of normalized $\forall^{\pi}_{0,2}$-conjunctions extended with two positive literals of the form $x \subseteq \mathrm{dom}(f)$" (p. 233). The page reads "extended with two positive literals" as the conjunction with exactly two domain literals, and $[u, v]$ for sets $u, v$ as $\pi^I(u, v)$, as in the source's evaluation $I[x, y] = \pi^I(I x, I y)$ of pair terms (p. 227).
+The source's claims beyond the statement above. The source introduces the class by observing that it can express every instance of the domino problem (p. 233). It describes the class as normalized conjunctions extended by two positive literals $x \subseteq \mathrm{dom}(f)$ (p. 233); the page reads this as the conjunction with exactly two domain literals. In the source's semantics of $\mathrm{dom}$ (p. 233) the page reads $[u, v]$, for sets $u, v$, as $\pi^I(u, v)$, matching the source's evaluation $I[x, y] = \pi^I(I x, I y)$ of pair terms (p. 227).
 
 ## Depends on
 
