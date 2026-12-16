@@ -71,8 +71,10 @@ $|x| \le 2\beta$ and $k(x) = 0$ otherwise, where $\frac{1}{4\beta}$ is read as $
 $\beta = 0$: the uniform density on $[-2\beta, 2\beta]$ when $\beta > 0$, whose mean dispersal
 distance is $\beta$.
 
-Source: C. A. Cobbold and R. Stana, *Bulletin of Mathematical Biology* 82(2) (2020), article 26,
-Section 2, Eq. (3), stated there for a mean dispersal distance $\beta > 0$. -/
+Source: C. A. Cobbold and R. Stana, "Should I stay or should I go: partially sedentary populations
+can outperform fully dispersing populations in response to climate-induced range shifts", *Bulletin
+of Mathematical Biology* 82(2) (2020), article 26, Section 2, Eq. (3), stated there for a mean
+dispersal distance $\beta > 0$. -/
 noncomputable def topHat (β x : ℝ) : ℝ :=
   if |x| ≤ 2 * β then (4 * β)⁻¹ else 0
 
@@ -86,9 +88,10 @@ for every $x \in [-L/2, L/2]$, and $u(x) = 0$ for every $x \notin [-L/2, L/2]$. 
 function that is not integrable on the interval is read as $0$. The zero function solves it for
 every $\lambda$.
 
-Source: C. A. Cobbold and R. Stana, *Bulletin of Mathematical Biology* 82(2) (2020), article 26,
-Section 3.1, Eq. (8), stated there for a symmetric dispersal kernel, a constant fraction $p$ of
-dispersers and $R = f'(0)$. -/
+Source: C. A. Cobbold and R. Stana, "Should I stay or should I go: partially sedentary populations
+can outperform fully dispersing populations in response to climate-induced range shifts", *Bulletin
+of Mathematical Biology* 82(2) (2020), article 26, Section 3.1, Eq. (8), stated there for a
+symmetric dispersal kernel, a constant fraction $p$ of dispersers and $R = f'(0)$. -/
 def IsEigenpair (L c p R : ℝ) (k : ℝ → ℝ) (lam : ℝ) (u : ℝ → ℝ) : Prop :=
   (∀ x ∈ Icc (-(L / 2)) (L / 2),
       lam * u x = (∫ y in (-(L / 2))..(L / 2), p * R * u y * k (x - y + c)) +
@@ -100,8 +103,10 @@ $n(x) = \min\{n \ge 1 : x + nc \notin [-L/2, L/2]\}$, the least integer $n \ge 1
 $x + nc$ outside the patch, and $n(x) = 0$ if there is none (which happens only when $c = 0$ and
 $x$ lies in the patch).
 
-Source: C. A. Cobbold and R. Stana, *Bulletin of Mathematical Biology* 82(2) (2020), article 26,
-Section 3.2, Lemma 1, stated there for $x \in [-L/2, L/2]$ under the hypotheses of the lemma. -/
+Source: C. A. Cobbold and R. Stana, "Should I stay or should I go: partially sedentary populations
+can outperform fully dispersing populations in response to climate-induced range shifts", *Bulletin
+of Mathematical Biology* 82(2) (2020), article 26, Section 3.2, Lemma 1, stated there for
+$x \in [-L/2, L/2]$ under the hypotheses of the lemma. -/
 noncomputable def stepIndex (L c x : ℝ) : ℕ :=
   sInf {n : ℕ | 1 ≤ n ∧ x + n * c ∉ Icc (-(L / 2)) (L / 2)}
 
@@ -154,10 +159,11 @@ $n(x) = \min\{n \ge 1 : x + nc \notin [-L/2, L/2]\}$. Then:
 The value $\lfloor L/c \rfloor + 1$ is taken on $[-L/2, L/2 - \lfloor L/c \rfloor c]$, which is the
 single point $-L/2$ when $L/c$ is an integer.
 
-Source: C. A. Cobbold and R. Stana, *Bulletin of Mathematical Biology* 82(2) (2020), article 26,
-Section 3.2, Lemma 1 and the discussion after its proof (the steps of the eigenfunction), stated
-there for the top-hat kernel with $2\beta > L$ and $c < 2\beta - L$. The intervals on which $n$ is
-constant and its range are derived here. -/
+Source: C. A. Cobbold and R. Stana, "Should I stay or should I go: partially sedentary populations
+can outperform fully dispersing populations in response to climate-induced range shifts", *Bulletin
+of Mathematical Biology* 82(2) (2020), article 26, Section 3.2, Lemma 1 and the discussion after its
+proof (the steps of the eigenfunction), stated there for the top-hat kernel with $2\beta > L$ and
+$c < 2\beta - L$. The intervals on which $n$ is constant and its range are derived here. -/
 theorem stepIndex_steps {L c : ℝ} (hL : 0 ≤ L) (hc : 0 < c) :
     (∀ x ∈ Icc (-(L / 2)) (L / 2), ∀ k : ℕ, 1 ≤ k →
       (stepIndex L c x = k ↔ L / 2 - k * c < x ∧ x ≤ L / 2 - (k - 1) * c)) ∧
@@ -247,11 +253,13 @@ and $n(x) = \min\{n \ge 1 : x + nc \notin [-L/2, L/2]\}$. Then for every $x \in 
 - if moreover $\lambda \ne q$, then
   $u(x) = \frac{B\,(\lambda^{n(x)} - q^{n(x)})}{\lambda^{n(x)}(\lambda - q)}$.
 
-Source: C. A. Cobbold and R. Stana, *Bulletin of Mathematical Biology* 82(2) (2020), article 26,
-Section 3.2, Lemma 1, Eqs. (9), (10) and (12), and Appendix A, Eqs. (15)–(17), stated there, with
-the top-hat kernel, $2\beta > L$ and $c < 2\beta - L$, for the solution of the eigenvalue problem
-(8); its proof takes the positive eigenvalue of largest modulus. The statement for every
-eigenvalue $\lambda \ne 0$, every real $p$ and $R$ and $c \le 2\beta - L$ is derived here. -/
+Source: C. A. Cobbold and R. Stana, "Should I stay or should I go: partially sedentary populations
+can outperform fully dispersing populations in response to climate-induced range shifts", *Bulletin
+of Mathematical Biology* 82(2) (2020), article 26, Section 3.2, Lemma 1, Eqs. (9), (10) and (12),
+and Appendix A, Eqs. (15)–(17), stated there, with the top-hat kernel, $2\beta > L$ and
+$c < 2\beta - L$, for the solution of the eigenvalue problem (8); its proof takes the positive
+eigenvalue of largest modulus. The statement for every eigenvalue $\lambda \ne 0$, every real $p$
+and $R$ and $c \le 2\beta - L$ is derived here. -/
 theorem eigenfunction_eq {L c β p R q B lam : ℝ} {u : ℝ → ℝ} (hc : 0 < c)
     (hcβ : c ≤ 2 * β - L) (hq : q = R * (1 - p))
     (hB : B = R * p / (4 * β) * ∫ y in (-(L / 2))..(L / 2), u y)
@@ -429,10 +437,12 @@ integrable on the interval being read as $0$. Then:
   \frac{q\,(1 - q^{N})}{1 - q}\right)}$;
 - if $q = 1$, then $c = \frac{4\beta}{pR\,(N + 1)(N/2 + \epsilon)}$.
 
-Source: C. A. Cobbold and R. Stana, *Bulletin of Mathematical Biology* 82(2) (2020), article 26,
-Section 3.2, Lemma 1, Eq. (11), with its proof and Appendix A, stated there for the top-hat
-kernel with $2\beta > L$ and $c < 2\beta - L$. The equation stated here, its form for $q = 1$,
-and the statement for every real $p$ and $R$ and $c \le 2\beta - L$ are derived here. -/
+Source: C. A. Cobbold and R. Stana, "Should I stay or should I go: partially sedentary populations
+can outperform fully dispersing populations in response to climate-induced range shifts", *Bulletin
+of Mathematical Biology* 82(2) (2020), article 26, Section 3.2, Lemma 1, Eq. (11), with its proof
+and Appendix A, stated there for the top-hat kernel with $2\beta > L$ and $c < 2\beta - L$. The
+equation stated here, its form for $q = 1$, and the statement for every real $p$ and $R$ and
+$c \le 2\beta - L$ are derived here. -/
 theorem criticalSpeed_eq {L c β p R q ε : ℝ} {N : ℕ} {u : ℝ → ℝ} (hL : 0 < L) (hc : 0 < c)
     (hcβ : c ≤ 2 * β - L) (hq : q = R * (1 - p)) (hN : N = ⌈L / c⌉₊ - 1)
     (hε : ε = L / c - N) (hu : IsEigenpair L c p R (topHat β) 1 u) (hu0 : u ≠ 0) :
