@@ -53,7 +53,7 @@ private theorem cdf_gaussianReal_mem_Ioo {μ : ℝ} {v : NNReal} (hv : v ≠ 0) 
 fixes `N(0, 1)`, independence is preserved under negation, and the sum of independent Gaussians
 adds means and variances. -/
 private theorem hasLaw_diff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {X_N X_S : Ω → ℝ} {d' : ℝ}
+    [IsProbabilityMeasure P] {X_N X_S : Ω → ℝ} {d' : ℝ}
     (hNoise : HasLaw X_N (gaussianReal 0 1) P)
     (hSignal : HasLaw X_S (gaussianReal d' 1) P)
     (hIndependent : IndepFun X_N X_S P) :

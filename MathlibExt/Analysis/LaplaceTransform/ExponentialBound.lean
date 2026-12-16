@@ -199,7 +199,7 @@ $b < \operatorname{Re} s_0$. If the Laplace transform of $f$ converges at $s_0$ 
 $t \mapsto |t| e^{-b t} \|f(t)\|$ is integrable on $(0, \infty)$, then the Laplace transform of
 $f$ is complex differentiable at $s_0$ (by dominated differentiation on the ball of radius
 $\operatorname{Re} s_0 - b$ around $s_0$). -/
-private lemma differentiableAt_laplace_of_integrableOn_dominating
+private lemma differentiableAt_laplace_of_integrableOn_dominating [CompleteSpace E]
     {f : ℝ → E} (hf : AEStronglyMeasurable f (volume.restrict (Set.Ioi 0)))
     {s₀ : ℂ} {b : ℝ} (hbs : b < s₀.re) (hconv : LaplaceConvergent f s₀)
     (hB : IntegrableOn (fun t : ℝ => |t| * Real.exp (-b * t) * ‖f t‖) (Set.Ioi 0)) :
