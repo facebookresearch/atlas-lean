@@ -552,7 +552,7 @@ private theorem mul_list_prod_eq_zero (y : ChowRing M) (F : Set α)
     calc y * (x M G ^ (a + 1) * (x M K * R)) = y * x M G ^ a * (x M G * x M K) * R := by ring
       _ = 0 := by rw [hz]; ring
 
-private theorem x_mul_list_prod_eq_zero_aux [M.Loopless] {r : ℕ} (hr : M.eRank = r + 1)
+private theorem x_mul_list_prod_eq_zero_aux {r : ℕ} (hr : M.eRank = r + 1)
     (m : ℕ) : ∀ F : ProperFlat M, r - rk M F.1 = m → ∀ d, r < d + rk M F.1 →
       ∀ l : List (ProperFlat M), l.length = d → (∀ K ∈ l, F.1 ⊂ K.1) →
         x M F * (l.map (x M)).prod = 0 := by
