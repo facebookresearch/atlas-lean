@@ -20,7 +20,7 @@ At `p = 1/2` with Falconer's values `a = 1`, `d = 1/2` and `F = 1`, the inbreedi
 
 namespace DomainsTest.Biology.PopulationGenetics.InbreedingMeanFitness
 
-open MathlibExt.Biology.PopulationGenetics.Inbreeding
+open Domains.Biology.PopulationGenetics.InbreedingMeanFitness
 
 example :
     ((1 / 2 : ℝ) ^ 2 + 0 * (1 / 2) * (1 - 1 / 2)) * 1 +
