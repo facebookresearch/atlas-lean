@@ -213,10 +213,6 @@ private theorem wasserstein_map_subtype_le {s : Set X} [Finite s] [Nonempty s]
         exact (show _ ≤ _ by linarith only [hμ, hν]).trans
           ((ENNReal.ofReal_le_iff_le_toReal htop).mp (hB f hf))
 
-private theorem ofReal_le_eNorm (r : ℝ) : ENNReal.ofReal r ≤ ‖r‖ₑ := by
-  rw [Real.eNorm_eq_ofReal_abs]
-  exact ENNReal.ofReal_le_ofReal (le_abs_self _)
-
 /-- Replacing both measures by their pushforwards under a common finite-range map costs at
 most twice the sum of the two mean displacements, including the error in the test integrals. -/
 private theorem wasserstein_le_of_finite_range [CompleteSpace X] (μ ν : ProbabilityMeasure X)
@@ -274,9 +270,9 @@ private theorem wasserstein_le_of_finite_range [CompleteSpace X] (μ ν : Probab
         ENNReal.ofReal_add_le.trans (add_le_add_left ENNReal.ofReal_add_le _)
       _ ≤ A μ + B + A ν := by
         gcongr
-        · exact (ofReal_le_eNorm _).trans (hμf.trans hleft)
+        · exact (Real.ofReal_le_eNorm _).trans (hμf.trans hleft)
         · exact hB f hf
-        · exact (ofReal_le_eNorm _).trans (hνf.trans hright)
+        · exact (Real.ofReal_le_eNorm _).trans (hνf.trans hright)
   calc
     wasserstein 1 μ ν ≤ wasserstein 1 μ (μ.map T) + wasserstein 1 (μ.map T) ν :=
       wasserstein_triangle le_rfl μ (μ.map T) ν
@@ -319,7 +315,7 @@ public theorem wasserstein_one_eq_iSup_lipschitz {X : Type*}
         (finite_range_nearestPoint x₀ u n) hB
   · refine iSup₂_le fun ψ hψ => ?_
     rw [← one_mul (wasserstein 1 μ ν)]
-    exact (ofReal_le_eNorm _).trans (enorm_integral_sub_le_mul_wasserstein_one hψ
+    exact (Real.ofReal_le_eNorm _).trans (enorm_integral_sub_le_mul_wasserstein_one hψ
       (integrable_lipschitz hμ hψ) (integrable_lipschitz hν hψ))
 
 end MathlibExt.MeasureTheory.WassersteinWanted

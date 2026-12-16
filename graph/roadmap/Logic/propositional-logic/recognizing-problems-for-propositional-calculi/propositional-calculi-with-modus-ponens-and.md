@@ -19,7 +19,7 @@ where $\sigma A$ is any substitution instance of $A$. $[P]$ is the set of formul
 
 ## Remarks
 
-The source's claims beyond the statement above. Bokov (2016), Introduction: "In 1946, Tarski [24] proposed to consider decision problems for a propositional calculus, which is defined as a finite set of propositional formulas over some signature with a finite set of rules of inference."
+The source's claims beyond the statement above. Bokov (2016), Introduction, traces these decision problems to Tarski [24], who in 1946 suggested studying them for a propositional calculus, understood as a finite set of propositional formulas over some signature together with finitely many inference rules.
 
 ## Sources
 
