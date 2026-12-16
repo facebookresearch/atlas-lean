@@ -17,10 +17,6 @@ $$\sum_\omega \pi_A(\omega) u(f(\omega)) \ge \sum_\omega \pi_A(\omega) u(g(\omeg
 
 **Theorem.** A family $\{\succsim_A\}_{A \in \Sigma}$ satisfies WbP, consequentialism and dynamic coherence if and only if it admits a minimal hypothesis-testing representation $(u, \rho, \epsilon)$. Moreover $\epsilon = 0$ if and only if the family also satisfies dynamic consistency.
 
-## Depends on
-
-None beyond the definitions on this page.
-
 ## Sources
 
 - P. Ortoleva, "Modeling the change of paradigm: non-Bayesian reactions to unexpected news", *American Economic Review* 102(6) (2012), 2410–2436, <https://doi.org/10.1257/aer.102.6.2410>, Section II.A (states, consequences, events, beliefs and beliefs over beliefs, acts, the primitive family with footnote 9, Definition 1 null events), Section II.B (Axioms 1–4), Section III.A (Bayesian updates (1)–(2), Definition 2) and Section III.B (Definition 3, Theorem 1).
