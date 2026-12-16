@@ -156,46 +156,42 @@ def AdmitsLowRankDecomposition (T : S × A → Measure S) (d : ℕ) : Prop :=
     ∃ (φ : S × A → EuclideanSpace ℝ (Fin d)) (μ : Fin d → SignedMeasure S),
       IsLowRankDecomposition T φ μ
 
-/-- **Low-rank Markov decision process.** Take an episodic Markov decision process with a
-measurable state space $S$, a measurable action space $A$ and stages $h = 0, \dots, H - 1$, given
-by transition kernels $T_h$ from $S \times A$ to $S$: measurable maps
+/-- **Low-rank Markov decision process.** Take a Markov decision process run in episodes, with a
+measurable state space $S$, a measurable action space $A$ and stages $h = 0, \dots, H - 1$, given by
+transition kernels $T_h$ from $S \times A$ to $S$: measurable maps
 $(x, a) \mapsto T_h(\cdot \mid x, a)$ into the measures on $S$, for the product σ-algebra on
-$S \times A$, which may depend on the stage. The process is a *low-rank MDP of dimension* $d$ if,
-for every stage $h$, every $T_h(\cdot \mid x, a)$ is a probability measure and there are embeddings
-$\phi^\star_h : S \times A \to \mathbb{R}^d$ and $\mu^\star_h = (\mu^{\star (1)}_h, \dots,
-\mu^{\star (d)}_h)$, a vector of $d$ signed measures on $S$, such that
-$T_h(B \mid x, a) = \sum_{i=1}^d \phi^\star_h(x, a)_i \, \mu^{\star (i)}_h(B)$ for all $(x, a)$ and
-every measurable $B \subseteq S$, $\lVert \phi^\star_h(x, a) \rVert_2 \le 1$ for all $(x, a)$, and
-$\lVert \int_S g \, d\mu^\star_h \rVert_2 \le \sqrt d$ for every measurable $g : S \to [0, 1]$,
-where $\int_S g \, d\mu^\star_h$ is the vector of the integrals of $g$ against the $d$ signed
-measures. The embeddings are only asserted to exist, stage by stage. The starting state and the
-action at time $0$ play no part in the definition. For $H = 0$ every family of kernels is a low-rank
-MDP of every dimension; for $H \ge 1$ and $d = 0$ there is none unless $S \times A$ is empty, as a
-probability measure is not the zero measure.
+$S \times A$, which may depend on the stage. The process is called a *low-rank MDP of dimension* $d$
+if, for every stage $h$, every $T_h(\cdot \mid x, a)$ is a probability measure and there are
+embeddings $\phi^\star_h : S \times A \to \mathbb{R}^d$ and
+$\mu^\star_h = (\mu^{\star (1)}_h, \dots, \mu^{\star (d)}_h)$, a vector of $d$ signed measures on
+$S$, such that $T_h(B \mid x, a) = \sum_{i=1}^d \phi^\star_h(x, a)_i \, \mu^{\star (i)}_h(B)$ for
+every $(x, a)$ and every measurable $B \subseteq S$, $\lVert \phi^\star_h(x, a) \rVert_2 \le 1$ for
+every $(x, a)$, and $\lVert \int_S g \, d\mu^\star_h \rVert_2 \le \sqrt d$ for every measurable
+$g : S \to [0, 1]$, where $\int_S g \, d\mu^\star_h$ is the vector of the integrals of $g$ against
+the $d$ signed measures. The embeddings are only asserted to exist, stage by stage. The starting
+state and the action at time $0$ play no part in the definition. For $H = 0$ every family of kernels
+qualifies, in every dimension; for $H \ge 1$ and $d = 0$ there is none unless $S \times A$ is empty.
 
-Source claims: Agarwal and coauthors work in an episodic setting: a Markov decision process
-$\mathcal{M}$ with episode length $H \in \mathbb{N}$, state space $\mathcal{X}$ and finite action
-space $\mathcal{A} = \{1, \ldots, K\}$, with a fixed starting state and a single available action
-at time $0$ (Section 2, p. 2). They state the definition for densities: an operator
-$T : \mathcal{X} \times \mathcal{A} \to \Delta(\mathcal{X})$ has a low-rank decomposition of
-dimension $d \in \mathbb{N}$ when there are embeddings
-$\phi^\star : \mathcal{X} \times \mathcal{A} \to \mathbb{R}^d$ and
-$\mu^\star : \mathcal{X} \to \mathbb{R}^d$ with
-$T(x' \mid x, a) = \langle \phi^\star(x, a), \mu^\star(x') \rangle$ for all
-$x, x' \in \mathcal{X}$ and $a \in \mathcal{A}$, normalized by
-$\lVert \phi^\star(x, a) \rVert_2 \le 1$ for all $x, a$ and
-$\lVert \int \mu^\star(x) g(x) dx \rVert_2 \le \sqrt{d}$ for every
-$g : \mathcal{X} \to [0, 1]$; and $\mathcal{M}$ is a low-rank MDP when $T_h$ has a low-rank
-decomposition of dimension $d$ for each $h \in [H]$ (Definition 1, p. 3). They add that the
-condition on $\mu^\star$ makes the Bellman backup operator well behaved (Section 2, p. 3). The
-source states this without proof.
+Source claims: Agarwal and coauthors consider episodes of $H \in \mathbb{N}$ steps in a Markov
+decision process $\mathcal{M}$ whose states lie in a set $\mathcal{X}$ and whose actions are
+$1, \ldots, K$; every episode begins in one fixed state, where only one action can be taken at time
+$0$ (Section 2, p. 2). Their Definition 1 (p. 3) is stated for densities: a map
+$T : \mathcal{X} \times \mathcal{A} \to \Delta(\mathcal{X})$ factors in dimension $d \in \mathbb{N}$
+through two maps $\phi^\star : \mathcal{X} \times \mathcal{A} \to \mathbb{R}^d$ and
+$\mu^\star : \mathcal{X} \to \mathbb{R}^d$, as
+$T(x' \mid x, a) = \langle \phi^\star(x, a), \mu^\star(x') \rangle$ at every $x, x' \in \mathcal{X}$
+and $a \in \mathcal{A}$, under the normalization $\lVert \phi^\star(x, a) \rVert_2 \le 1$ everywhere
+and $\lVert \int \mu^\star(x) g(x) dx \rVert_2 \le \sqrt{d}$ whenever $g : \mathcal{X} \to [0, 1]$;
+the process $\mathcal{M}$ is low-rank when every $T_h$, $h \in [H]$, factors in this way. They add
+that the condition on $\mu^\star$ makes the Bellman backup operator well behaved (Section 2, p. 3).
+The source states this without proof.
 
 Source: A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, *FLAMBE: Structural Complexity and
 Representation Learning of Low Rank MDPs*, arXiv:2006.10814v2, Section 2 (the episodic setting with
 the non-stationary transition operators $T_h$) and Definition 1. The source takes a finite action
-set and writes the factorization for densities with respect to a measure $dx$ that it does not
-name; here $A$ is any measurable space, the second embedding is a vector of signed measures, and
-the transition kernels are measurable. -/
+set and writes the factorization for densities with respect to a measure $dx$ that it does not name;
+here $A$ is any measurable space, the second embedding is a vector of signed measures, and the
+transition kernels are measurable. -/
 def IsLowRankMDP [MeasurableSpace A] {H : ℕ} (T : Fin H → Kernel (S × A) S) (d : ℕ) : Prop :=
   ∀ h, (∀ xa, IsProbabilityMeasure (T h xa)) ∧
     ∃ (φ : S × A → EuclideanSpace ℝ (Fin d)) (μ : Fin d → SignedMeasure S),
