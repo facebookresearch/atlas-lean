@@ -124,12 +124,11 @@ public theorem_wanted exists_isFlCholesky_of_forall_mem_spectrum_lt {n p : ℕ}
     ∃ R : Matrix (Fin n) (Fin n) ℝ, IsFlCholesky p A R
 
 /-- **Wilkinson's condition for floating-point Cholesky factorization to succeed.** Let $n$ and
-$p$ be natural numbers, let $u = 2^{-p}$ and suppose that $(n + 1) u < 1/2$. Let $\mathrm{fl}$
-round each real number to nearest, ties to even, to a binary floating-point number with a $p$-bit
-significand and unbounded exponent. Let $A = (a_{ij})$ be a real symmetric positive definite
-$n \times n$ matrix, let $\|M\|_2$ be the operator norm of a real $n \times n$ matrix $M$ acting
-on Euclidean space, and let $\kappa_2(A) = \|A\|_2 \|A^{-1}\|_2$. Suppose that
-$20 n^{3/2} \cdot 1.06\, u \, \kappa_2(A) \le 1$.
+$p$ be natural numbers and let $u = 2^{-p}$. Let $\mathrm{fl}$ round each real number to nearest,
+ties to even, to a binary floating-point number with a $p$-bit significand and unbounded exponent.
+Let $A = (a_{ij})$ be a real symmetric positive definite $n \times n$ matrix, let $\|M\|_2$ be the
+operator norm of a real $n \times n$ matrix $M$ acting on Euclidean space, and let
+$\kappa_2(A) = \|A\|_2 \|A^{-1}\|_2$. Suppose that $20 n^{3/2} \cdot 1.06\, u \, \kappa_2(A) \le 1$.
 
 Then Cholesky factorization of $A$ in this arithmetic runs to completion without taking the square
 root of a nonpositive pivot: there is a real $n \times n$ matrix $\hat R = (\hat r_{ij})$ such
@@ -146,14 +145,12 @@ $2^{-t_1} = 1.06 \cdot 2^{-t}$ as in (2.2)–(2.3). That arithmetic bounds by $2
 error of each product and quotient, writes a rounded sum or difference of $a$ and $b$ as
 $a (1 + \varepsilon_1) \pm b (1 + \varepsilon_2)$ with
 $|\varepsilon_1|, |\varepsilon_2| \le 2^{-t}$, and asks of a rounded square root $x$ of $a$ only
-that $x^2 = a (1 + \varepsilon)$ with $|\varepsilon| \le 2.2 \cdot 2^{-t_1}$; the rounding here
-meets all three, the last because the hypothesis on $\kappa_2(A)$ makes $u$ small. Wilkinson
-states the theorem for a matrix whose entries are floating-point numbers, and without the
-hypothesis $(n + 1) u < 1/2$. The source does not prove the case of a matrix with other real
-entries. -/
+that $x^2 = a (1 + \varepsilon)$ with $|\varepsilon| \le 2 \cdot 2^{-t_1}$; the rounding here
+meets all three, the last because, for $n \ge 1$, the hypothesis on $\kappa_2(A)$ gives
+$u \le 0.12$. Wilkinson states the theorem for a matrix whose entries are floating-point numbers.
+The source does not prove the case of a matrix with other real entries. -/
 public theorem_wanted exists_isFlCholesky_of_mul_condition_le_one {n p : ℕ}
     {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
-    (hu : ((n : ℝ) + 1) * 2 ^ (-(p : ℤ)) < 1 / 2)
     (hκ : 20 * (n : ℝ) ^ ((3 : ℝ) / 2) * (53 / 50 * 2 ^ (-(p : ℤ))) *
       (‖toEuclideanCLM (𝕜 := ℝ) A‖ * ‖toEuclideanCLM (𝕜 := ℝ) A⁻¹‖) ≤ 1) :
     ∃ R : Matrix (Fin n) (Fin n) ℝ, IsFlCholesky p A R
