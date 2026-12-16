@@ -62,7 +62,6 @@ theorem character_selfPairing_eq_sum_sq
     [Invertible (Nat.card G : k)] [IsAlgClosed k]
     {ι : Type u} [Fintype ι] [DecidableEq ι]
     {V : ι → Type u} [∀ i, AddCommGroup (V i)] [∀ i, Module k (V i)]
-    [∀ i, FiniteDimensional k (V i)]
     (ρ : ∀ i, Representation k G (V i))
     [∀ i, (ρ i).IsIrreducible]
     (h_pairwise : ∀ i j, i ≠ j → ¬Nonempty (Representation.Equiv (ρ i) (ρ j)))
