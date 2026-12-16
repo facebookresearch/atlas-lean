@@ -37,7 +37,9 @@ point and small error.
 
 * Samples are CSLib's `LabeledSample X Y m` and realizability is `realizableFamily`. As in
   CSLib's `IsPACLearnerFor`, the accuracy and the confidence lie in `(0, 1)`, a learner fails
-  when the error exceeds the accuracy, and each accuracy and confidence has its own sample size.
+  when the error exceeds the accuracy, and each accuracy and confidence has its own sample size
+  and its own learner; Charikar and Pabbaraju's Definition 2 and the page have one algorithm
+  for all of them.
 
 ## References
 
@@ -87,8 +89,9 @@ drawn from $D$ that the error $D\{(x, y) : y \notin \mu(x)\}$ of the learner's o
 $\varepsilon$ is at most $\delta$.
 
 Source: [M. Charikar and C. Pabbaraju, *A Characterization of List Learnability*
-(Definition 2)][charikar2023list], stated there with a sample size that also serves every
-larger one and with failure when the error is at least $\varepsilon$. -/
+(Definition 2)][charikar2023list], stated there for one learning algorithm serving every
+$\varepsilon$ and $\delta$, with a sample size that also serves every larger one, and with
+failure when the error is at least $\varepsilon$. -/
 def IsListPACLearnable (k : ℕ) (H : ConceptClass X Y) : Prop :=
   ∀ ε δ : Set.Ioo (0 : ℝ≥0) 1, ∃ (m : ℕ) (A : LabeledSample X Y m → X → Finset Y),
     (∀ S, IsListPredictor k (A S)) ∧
