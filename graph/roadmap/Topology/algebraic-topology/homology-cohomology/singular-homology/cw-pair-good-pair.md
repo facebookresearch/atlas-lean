@@ -19,6 +19,9 @@ A subcomplex is closed by definition. Build open sets $N^n \subseteq X^n$ by ind
 - [Restriction of a quotient map to an open saturated subset](../../../topological-spaces/inducing-maps-embeddings-and-quotient-maps/image-factorization-of-saturated.md)
 - [Product of a quotient map with the identity on a locally compact space](../../../not-yet-classified/quotient-product/prod-map-left.md)
 - [Continuity criterion for maps out of a quotient](../../../topological-spaces/inducing-maps-embeddings-and-quotient-maps/quotient-map-universal-property.md)
+- [An outer-shell neighborhood after attaching a disk](../../../not-yet-classified/disk-attachment-neighborhood/neighborhood.md)
+- [A strong deformation of the attaching neighborhood onto the old stage](../../../not-yet-classified/disk-attachment-neighborhood/exists-deformation.md)
+- [The old stage is homotopy equivalent to the outer shell](../../../not-yet-classified/disk-attachment-neighborhood/old-equiv.md)
 
 ## Sources
 
