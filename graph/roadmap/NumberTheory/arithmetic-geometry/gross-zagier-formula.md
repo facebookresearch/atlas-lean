@@ -30,7 +30,7 @@ $L'(E/K, 1) \ne 0$.
 
 ## Remarks
 
-$L(E/K, s)$ extends to an entire function and vanishes at $s = 1$.
+For the continuation of $L(E/K, s)$ to an entire function and its vanishing at $s = 1$, see [Continuation, functional equation and central vanishing of the Rankin L-series](../modular-forms-q-series/rankin-method-and-holomorphic-projection/continuation-and-central-vanishing-of-rankin-l-series.md), with $\chi$ trivial.
 
 Gross and Zagier assume throughout that the discriminant is odd (Chapter I, §3, p. 227). The
 [Gross–Zagier–Zhang formula](gross-zagier-zhang-formula.md) states the result without that assumption.
