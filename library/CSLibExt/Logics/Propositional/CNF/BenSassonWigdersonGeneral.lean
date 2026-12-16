@@ -39,6 +39,7 @@ This module proves the general bound `refutation_narrow`.
 namespace MathlibExt.TheoryOfComputation.BenSassonWigdersonWanted
 
 open Cslib.Logic.LegacyPL Cslib.Logic.LegacyPL.CNF
+open Cslib.Logic.LegacyPL.CNFClause (width_le_of_subset)
 
 namespace RefutationNarrow
 
@@ -63,7 +64,7 @@ private theorem derivation_snoc_iff {φ : CNF} {π : List CNFClause} {C : CNFCla
       simpa only [List.take_append_of_le_length le_rfl, List.take_length,
         List.getElem_append_right le_rfl, Nat.sub_self, List.getElem_singleton] using h2
   · rintro ⟨hπ, hC⟩
-    exact derivation_snoc hπ hC
+    exact hπ.snoc hC
 
 /-- **A clause whose literals all use variables of the formula has at most
 twice as many distinct literals as the formula has variables.** -/
@@ -122,7 +123,7 @@ private theorem combine_refutations {φ : CNF} {x w : ℕ} {b : Bool}
   have hunit : WithinWidth φ w [(x, !b)] := by
     simpa only [Bool.not_not] using lift_tree t₁ ((Nat.add_le_add_right ht₁ 1).trans hw₁) hφ
   obtain ⟨t, ht⟩ := derive_with_unit (b := !b) hφ hunit t₂ (ht₂.trans hw₂)
-  obtain ⟨π, hπ, hlast, hw⟩ := flatten_tree t
+  obtain ⟨π, hπ, hlast, hw⟩ := ResolutionTree.exists_derivation_width_le t
   exact ⟨π, ⟨hπ, hlast⟩, hw.trans ht⟩
 
 /-- **Drop literals whose variable does not occur in the formula.** Weakening
@@ -191,7 +192,7 @@ private theorem clean_refutation {φ : CNF} {π : List CNFClause}
         intro hρ
         obtain ⟨hρ', hstep⟩ := derivation_snoc_iff.mp hρ
         rw [List.map_append, List.map_singleton]
-        exact derivation_snoc (ih hρ') (step_cleanClause hstep)
+        exact IsResolutionDerivation.snoc (ih hρ') (step_cleanClause hstep)
     exact key π hπ.1
   refine ⟨⟨hderiv, ?_⟩, by simp, ?_, ?_⟩
   · rw [List.getLast?_map, hπ.2]
@@ -302,7 +303,7 @@ private theorem restrict_refutation {φ : CNF} {π : List CNFClause}
         · have hmap : restrictList (ρ ++ [D]) l = restrictList ρ l ++ [D.restrict l] := by
             simp [restrictList, List.filterMap_append, hlD]
           rw [hmap]
-          exact derivation_snoc (ih hρ') (restrict_step hstep hlD)
+          exact IsResolutionDerivation.snoc (ih hρ') (restrict_step hstep hlD)
     exact key π hπ.1
   have hlast : (restrictList π l).getLast? = some [] := by
     obtain ⟨ρ, hrfl⟩ := List.getLast?_eq_some_iff.mp hπ.2
