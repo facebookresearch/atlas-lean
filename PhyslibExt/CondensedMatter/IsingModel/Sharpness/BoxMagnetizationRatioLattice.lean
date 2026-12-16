@@ -230,26 +230,31 @@ lemma sctOriginMag_le_one (d : ℕ) (β h : ℝ) (n : ℕ) :
     sctOriginMag d β h n ≤ 1 :=
   expectation_spin_le_one (sctBoxGraph d n) β h (sctBoxOrigin d n)
 
+/-- Griffiths monotonicity along an embedding. Let `G` and `K` be graphs on finite vertex types
+`V` and `U` with decidable equality and decidable adjacency, and let `P` be a decidable predicate
+on `U`. If the equivalence `e : V ≃ {u // P u}` preserves and reflects adjacency between `G` and
+the subgraph of `K` induced on `{u // P u}`, then for `β, h ≥ 0` the magnetization of `G` at `x`
+is at most the magnetization of `K` at `(e x).1`. -/
+private lemma sctSpin_le_of_induced_equiv {V U : Type*} [Fintype V] [Fintype U]
+    [DecidableEq V] [DecidableEq U] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (K : SimpleGraph U) [DecidableRel K.Adj] (P : U → Prop) [DecidablePred P]
+    (e : V ≃ {u // P u})
+    (he : ∀ a b, G.Adj a b ↔ (K.comap (Subtype.val : {u // P u} → U)).Adj (e a) (e b))
+    (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h) (x : V) :
+    isingExpectation G β h (fun s => spin s x) ≤
+      isingExpectation K β h (fun s => spin s (e x).1) :=
+  (isingExpectation_spin_relabel G (K.comap (Subtype.val : {u // P u} → U)) e he β h x).trans_le
+    (isingExpectation_spin_induce_le K P β h hβ hh (e x))
+
 lemma sctOriginMag_monotone (d : ℕ) (β h : ℝ)
     (hβ : 0 ≤ β) (hh : 0 ≤ h) : Monotone (sctOriginMag d β h) := by
   intro n m hnm
-  let e := sctBoxInclusionEquiv d hnm
   calc
-    sctOriginMag d β h n =
-        isingExpectation
-          ((sctBoxGraph d m).comap
-            (Subtype.val :
-              {z : sctBox d m // sctBoxInLarger d n m z} → sctBox d m)) β h
-          (fun s => spin s (e (sctBoxOrigin d n))) := by
-            exact isingExpectation_spin_relabel (sctBoxGraph d n)
-              ((sctBoxGraph d m).comap
-                (Subtype.val :
-                  {z : sctBox d m // sctBoxInLarger d n m z} → sctBox d m))
-              e (sctBoxInclusionEquiv_adj d hnm) β h (sctBoxOrigin d n)
-    _ ≤ isingExpectation (sctBoxGraph d m) β h
-          (fun s => spin s (e (sctBoxOrigin d n)).1) :=
-      isingExpectation_spin_induce_le (sctBoxGraph d m)
-        (sctBoxInLarger d n m) β h hβ hh (e (sctBoxOrigin d n))
+    sctOriginMag d β h n ≤ isingExpectation (sctBoxGraph d m) β h
+          (fun s => spin s (sctBoxInclusionEquiv d hnm (sctBoxOrigin d n)).1) :=
+      sctSpin_le_of_induced_equiv (sctBoxGraph d n) (sctBoxGraph d m) (sctBoxInLarger d n m)
+        (sctBoxInclusionEquiv d hnm) (sctBoxInclusionEquiv_adj d hnm) β h hβ hh
+        (sctBoxOrigin d n)
     _ = sctOriginMag d β h m := by
       congr 2
 
@@ -264,22 +269,10 @@ lemma sctBoxMag_le_double (d : ℕ) (β h : ℝ)
     sctBoxMag d β h n x =
         isingExpectation (sctTranslatedBoxGraph d n x.1) β h
           (fun s => spin s o) := sctBoxMag_eq_translated_origin d β h n x
-    _ = isingExpectation
-          ((sctBoxGraph d (2 * n)).comap
-            (Subtype.val :
-              {z : sctBox d (2 * n) // sctTranslatedInDouble d n x z} →
-                sctBox d (2 * n))) β h
-          (fun s => spin s (e o)) := by
-            exact isingExpectation_spin_relabel (sctTranslatedBoxGraph d n x.1)
-              ((sctBoxGraph d (2 * n)).comap
-                (Subtype.val :
-                  {z : sctBox d (2 * n) // sctTranslatedInDouble d n x z} →
-                    sctBox d (2 * n)))
-              e (sctTranslatedInDoubleEquiv_adj d n x) β h o
     _ ≤ isingExpectation (sctBoxGraph d (2 * n)) β h
           (fun s => spin s (e o).1) :=
-      isingExpectation_spin_induce_le (sctBoxGraph d (2 * n))
-        (sctTranslatedInDouble d n x) β h hβ hh (e o)
+      sctSpin_le_of_induced_equiv (sctTranslatedBoxGraph d n x.1) (sctBoxGraph d (2 * n))
+        (sctTranslatedInDouble d n x) e (sctTranslatedInDoubleEquiv_adj d n x) β h hβ hh o
     _ = sctOriginMag d β h (2 * n) := by
       have hsite : (e o).1 = sctBoxOrigin d (2 * n) := by
         ext i

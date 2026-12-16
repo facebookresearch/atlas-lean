@@ -8,7 +8,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Finite probability vectors
@@ -32,5 +35,16 @@ finite set $Z$ is a probability distribution when $q(z) \ge 0$ for every $z \in 
 $\sum_{z \in Z} q(z) = 1$. -/
 def IsDist {α : Type*} [Fintype α] (p : α → ℝ) : Prop :=
   (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1
+
+/-- **Product of finite probability distributions.** If `p` and `q` are probability
+distributions on finite types, their independent product `p x * q y` is a probability
+distribution on the product type. -/
+theorem isDist_product {α β : Type*} [Fintype α] [Fintype β]
+    {p : α → ℝ} {q : β → ℝ} (hp : IsDist p) (hq : IsDist q) :
+    IsDist (fun x : α × β => p x.1 * q x.2) := by
+  constructor
+  · intro x
+    exact mul_nonneg (hp.1 x.1) (hq.1 x.2)
+  · rw [Fintype.sum_prod_type, ← Fintype.sum_mul_sum, hp.2, hq.2, one_mul]
 
 end MathlibExt.Probability.FiniteDist

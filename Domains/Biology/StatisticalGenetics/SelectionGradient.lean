@@ -101,48 +101,42 @@ private lemma integrable_sub_mul_bounded {W : ℝ → ℝ} (hWm : Measurable W)
   exact (hi.sub (integrable_const μ)).mul_bdd hWm.aestronglyMeasurable
     (ae_of_all _ fun x => by simpa only [Real.norm_eq_abs] using hC x)
 
+/-- For `v ≠ 0`, if `-(x - m) ^ 2 ≤ -(x - c) ^ 2 + 1`, then the `N(m, v)` density at `x` is
+at most `exp (1 / (2 v))` times the `N(c, v)` density at `x`. -/
+private lemma pdf_le_exp_mul_pdf {v : ℝ≥0} (hv : v ≠ 0) {m c x : ℝ}
+    (he : -(x - m) ^ 2 ≤ -(x - c) ^ 2 + 1) :
+    gaussianPDFReal m v x ≤ Real.exp (1 / (2 * (v : ℝ))) * gaussianPDFReal c v x := by
+  have hvp : 0 < (v : ℝ) := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hv)
+  have hden : 0 < 2 * (v : ℝ) := by positivity
+  have hA : 0 ≤ (Real.sqrt (2 * Real.pi * (v : ℝ)))⁻¹ := by positivity
+  unfold gaussianPDFReal
+  calc
+    _ ≤ (Real.sqrt (2 * Real.pi * (v : ℝ)))⁻¹ *
+        Real.exp ((-(x - c) ^ 2 + 1) / (2 * (v : ℝ))) :=
+      mul_le_mul_of_nonneg_left
+        (Real.exp_le_exp.mpr ((div_le_div_iff_of_pos_right hden).mpr he)) hA
+    _ = _ := by rw [add_div, Real.exp_add]; ring
+
 private lemma pdf_le_nearby {v : ℝ≥0} (hv : v ≠ 0) (μ m x : ℝ)
     (hm : |m - μ| ≤ 1) :
     gaussianPDFReal m v x ≤ Real.exp (1 / (2 * (v : ℝ))) *
       (gaussianPDFReal (μ + 1) v x + gaussianPDFReal (μ - 1) v x) := by
-  have hvp : 0 < (v : ℝ) := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hv)
-  have hden : 0 < 2 * (v : ℝ) := by positivity
   have hml := (abs_le.mp hm).1
   have hmu := (abs_le.mp hm).2
-  have hA : 0 ≤ (Real.sqrt (2 * Real.pi * (v : ℝ)))⁻¹ := by positivity
-  by_cases ht : 0 ≤ x - μ
-  · have hp : (x - μ) * (m - μ - 1) ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos ht (by linarith)
-    have he : -(x - m) ^ 2 ≤ -(x - (μ + 1)) ^ 2 + 1 := by
-      nlinarith [sq_nonneg (m - μ)]
-    have hle : gaussianPDFReal m v x ≤
-        Real.exp (1 / (2 * (v : ℝ))) * gaussianPDFReal (μ + 1) v x := by
-      unfold gaussianPDFReal
-      calc
-        _ ≤ (Real.sqrt (2 * Real.pi * (v : ℝ)))⁻¹ *
-            Real.exp ((-(x - (μ + 1)) ^ 2 + 1) / (2 * (v : ℝ))) :=
-          mul_le_mul_of_nonneg_left
-            (Real.exp_le_exp.mpr ((div_le_div_iff_of_pos_right hden).mpr he)) hA
-        _ = _ := by rw [add_div, Real.exp_add]; ring
-    exact hle.trans (mul_le_mul_of_nonneg_left
-      (le_add_of_nonneg_right (gaussianPDFReal_nonneg _ _ _)) (Real.exp_pos _).le)
-  · have ht' : x - μ ≤ 0 := le_of_not_ge ht
-    have hp : 0 ≤ (x - μ) * (m - μ + 1) * (-1) := by
-      have := mul_nonpos_of_nonpos_of_nonneg ht' (by linarith : 0 ≤ m - μ + 1)
-      nlinarith
-    have he : -(x - m) ^ 2 ≤ -(x - (μ - 1)) ^ 2 + 1 := by
-      nlinarith [sq_nonneg (m - μ)]
-    have hle : gaussianPDFReal m v x ≤
-        Real.exp (1 / (2 * (v : ℝ))) * gaussianPDFReal (μ - 1) v x := by
-      unfold gaussianPDFReal
-      calc
-        _ ≤ (Real.sqrt (2 * Real.pi * (v : ℝ)))⁻¹ *
-            Real.exp ((-(x - (μ - 1)) ^ 2 + 1) / (2 * (v : ℝ))) :=
-          mul_le_mul_of_nonneg_left
-            (Real.exp_le_exp.mpr ((div_le_div_iff_of_pos_right hden).mpr he)) hA
-        _ = _ := by rw [add_div, Real.exp_add]; ring
-    exact hle.trans (mul_le_mul_of_nonneg_left
-      (le_add_of_nonneg_left (gaussianPDFReal_nonneg _ _ _)) (Real.exp_pos _).le)
+  obtain ⟨c, he, hc⟩ : ∃ c, -(x - m) ^ 2 ≤ -(x - c) ^ 2 + 1 ∧
+      gaussianPDFReal c v x ≤ gaussianPDFReal (μ + 1) v x + gaussianPDFReal (μ - 1) v x := by
+    by_cases ht : 0 ≤ x - μ
+    · have hp : (x - μ) * (m - μ - 1) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos ht (by linarith)
+      exact ⟨μ + 1, by nlinarith [sq_nonneg (m - μ)],
+        le_add_of_nonneg_right (gaussianPDFReal_nonneg _ _ _)⟩
+    · have ht' : x - μ ≤ 0 := le_of_not_ge ht
+      have hp : 0 ≤ (x - μ) * (m - μ + 1) * (-1) := by
+        have := mul_nonpos_of_nonpos_of_nonneg ht' (by linarith : 0 ≤ m - μ + 1)
+        nlinarith
+      exact ⟨μ - 1, by nlinarith [sq_nonneg (m - μ)],
+        le_add_of_nonneg_left (gaussianPDFReal_nonneg _ _ _)⟩
+  exact (pdf_le_exp_mul_pdf hv he).trans (mul_le_mul_of_nonneg_left hc (Real.exp_pos _).le)
 
 private lemma integrable_abs_sub_pdf {v : ℝ≥0} (hv : v ≠ 0) (μ a : ℝ) :
     Integrable (fun x => (|x - μ| + 1) * gaussianPDFReal a v x) := by

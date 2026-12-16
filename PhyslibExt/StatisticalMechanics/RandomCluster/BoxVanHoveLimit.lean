@@ -95,6 +95,14 @@ lemma fkc_edgeFreeEnergy_eq (d : ℕ) (s q : ℝ) (n : ℕ) :
 
 -/
 
+/-- For a finite type `ι`, if every `some` term of a real-valued function on `Option ι` equals
+`x`, its sum is the `none` term plus `card ι * x`. -/
+private lemma fkc_sum_option_const {ι : Type*} [Fintype ι] (f : Option ι → ℝ) (x : ℝ)
+    (hf : ∀ a, f (some a) = x) : ∑ τ, f τ = f none + (Fintype.card ι : ℝ) * x := by
+  rw [Fintype.sum_option,
+    Finset.sum_eq_card_nsmul (s := Finset.univ) (f := fun a => f (some a)) (fun a _ => hf a),
+    Finset.card_univ, nsmul_eq_mul]
+
 /-- Doubling bound: the free energy of the box of side `2(2K + 1) + 1` is at most `2^d` times that
 of side `2K + 1` plus `-log (1 - p)` times the number of boundary edges. -/
 lemma fkc_box_neglog_doubling (d K : ℕ) (s q : ℝ) (hq : 1 ≤ q) :
@@ -115,19 +123,12 @@ lemma fkc_box_neglog_doubling (d K : ℕ) (s q : ℝ) (hq : 1 ≤ q) :
         ecz_uu (qp_blkG (boxGraph d (2 * K + 1)) (qp_boxTag d K) τ) p q)
       = ecz_uu (qp_blkG (boxGraph d (2 * K + 1)) (qp_boxTag d K) none) p q
         + (2 : ℝ) ^ d * fkc_u d s q K := by
-    rw [show (∑ τ ∈ (Finset.univ : Finset (Option (Fin d → Bool))),
-            ecz_uu (qp_blkG (boxGraph d (2 * K + 1)) (qp_boxTag d K) τ) p q)
-          = ∑ τ : Option (Fin d → Bool),
-              ecz_uu (qp_blkG (boxGraph d (2 * K + 1)) (qp_boxTag d K) τ) p q from rfl,
-      Fintype.sum_option]
-    congr 1
     have heach : ∀ t : Fin d → Bool,
         ecz_uu (qp_blkG (boxGraph d (2 * K + 1)) (qp_boxTag d K) (some t)) p q
           = fkc_u d s q K := fun t => by
       rw [ecz_uu, fkc_u, ecz_block_fkZEdge]
-    rw [Finset.sum_congr rfl (fun t _ => heach t), Finset.sum_const, Finset.card_univ,
-      show Fintype.card (Fin d → Bool) = 2 ^ d from by simp [Fintype.card_bool],
-      nsmul_eq_mul]
+    rw [fkc_sum_option_const _ _ heach,
+      show Fintype.card (Fin d → Bool) = 2 ^ d from by simp [Fintype.card_bool]]
     push_cast; ring
   have hnone : ecz_uu (qp_blkG (boxGraph d (2 * K + 1)) (qp_boxTag d K) none) p q
       ≤ ((2 * d * (qp_Jset d K).card : ℕ) : ℝ) * c := by
@@ -184,39 +185,25 @@ lemma fkc_box_vanHove_subadd (d m n : ℕ) (s q : ℝ) (hq : 1 ≤ q) :
   have hsplit_u : (∑ τ : Option (Fin d → Fin (ecz_T m n)), ecz_uu (qp_blkG K₀ tag τ) p q)
       = ecz_uu (qp_blkG K₀ tag none) p q
         + ((ecz_T m n) ^ d : ℝ) * fkc_u d s q m := by
-    rw [Fintype.sum_option]
-    congr 1
     have heach : ∀ a : Fin d → Fin (ecz_T m n),
         ecz_uu (qp_blkG K₀ tag (some a)) p q = fkc_u d s q m := fun a => by
       rw [ecz_uu, fkc_u, hp, ecz_cellBlock_fkZEdge m n a]
-    rw [Finset.sum_congr rfl (fun a _ => heach a), Finset.sum_const, Finset.card_univ,
-      ecz_cell_card, nsmul_eq_mul]
+    rw [fkc_sum_option_const _ _ heach, ecz_cell_card]
     push_cast; ring
   have hsplit_E : (∑ τ : Option (Fin d → Fin (ecz_T m n)),
         ((qp_blkG K₀ tag τ).edgeFinset.card : ℝ))
       = ((qp_blkG K₀ tag none).edgeFinset.card : ℝ)
         + ((ecz_T m n) ^ d : ℝ) * ((boxGraph d m).edgeFinset.card : ℝ) := by
-    rw [Fintype.sum_option]
-    congr 1
     have heach : ∀ a : Fin d → Fin (ecz_T m n),
         ((qp_blkG K₀ tag (some a)).edgeFinset.card : ℝ)
           = ((boxGraph d m).edgeFinset.card : ℝ) := fun a => by
       rw [ecz_cellBlock_edge_card m n a]
-    rw [Finset.sum_congr rfl (fun a _ => heach a), Finset.sum_const, Finset.card_univ,
-      ecz_cell_card, nsmul_eq_mul]
+    rw [fkc_sum_option_const _ _ heach, ecz_cell_card]
     push_cast; ring
   have hnone : ecz_uu (qp_blkG K₀ tag none) p q
       ≤ ((qp_blkG K₀ tag none).edgeFinset.card : ℝ) * c := by
     rw [ecz_uu, hc]
     exact ecz_neglogZEdge_le_edges _ hp0 hp1 hq
-  rw [show (∑ τ ∈ (Finset.univ : Finset (Option (Fin d → Fin (ecz_T m n)))),
-        ecz_uu (qp_blkG K₀ tag τ) p q)
-      = ∑ τ : Option (Fin d → Fin (ecz_T m n)), ecz_uu (qp_blkG K₀ tag τ) p q from rfl]
-    at hsub
-  rw [show (∑ τ ∈ (Finset.univ : Finset (Option (Fin d → Fin (ecz_T m n)))),
-        ((qp_blkG K₀ tag τ).edgeFinset.card : ℝ))
-      = ∑ τ : Option (Fin d → Fin (ecz_T m n)),
-          ((qp_blkG K₀ tag τ).edgeFinset.card : ℝ) from rfl] at hsub
   rw [hrest_u, hsplit_u, hrest_E, hsplit_E] at hsub
   set uNone : ℝ := ecz_uu (qp_blkG K₀ tag none) p q
   set ENone : ℝ := ((qp_blkG K₀ tag none).edgeFinset.card : ℝ)

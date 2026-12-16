@@ -145,10 +145,10 @@ private lemma hausdorffConnected_of_preconnected (G : Type*) [TopologicalSpace G
   simp [hd.inter_eq] at h
 
 /--
-**Connected metric groups need not be arcwise connected.** The claim of part (2) of Scottish
-Book Problem 160 is false: there is a metric group $G$ (a group with a metric for which
-multiplication and inversion are continuous) that is connected in the sense of Hausdorff but
-not arcwise connected, that is, there are points $x, y \in G$ such that no continuous map
+**Negation of Scottish Book Problem 160, part (2), as a statement.** The claim of part (2) of
+Scottish Book Problem 160 is false: there is a metric group $G$ (a group with a metric for which
+multiplication and inversion are continuous) that is connected in the sense of Hausdorff but not
+arcwise connected, that is, there are points $x, y \in G$ such that no continuous map
 $\gamma \colon \mathbb{R} \to G$ has $\gamma(0) = x$ and $\gamma(1) = y$.
 
 The $p$-adic solenoid, the inverse limit of circles under $z \mapsto z^p$, is such a group:

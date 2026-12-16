@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/KJacobsthalIntegralCompanionKJacobsthalMulEqIntegral.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d15a0801ee42728af74826aeb5695ef8641b7a9d004e3239df39cf063961b1e7", "rationale": "Move the statement and docstring for `lucasU_kJacobsthal_mul_eq_integral` from WantedExt/NumberTheory/Recurrences/KJacobsthalIntegralWanted.lean and prove it by specializing the companion integral in the same module. Also: Prove the k-Jacobsthal–Lucas integral by specializing the companion integral to initial values (2, k). Also: Prove the even and odd k-Jacobsthal–Lucas integral formulas in the companion integral module. Also: Use the public companion Lucas addition formula to identify the odd-indexed shift. Also: Import the Lucas addition lemma through a shorter re-exporting module. Also: Prove the even- and odd-index k-Jacobsthal integral formulas by specializing the multiple-index and companion formulas."}
-  ]
-}

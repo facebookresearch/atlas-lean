@@ -45,7 +45,7 @@ expresses diameter exactly two: the graph is not complete, so some pair is not a
 - P. Erdős, *Some old and new problems in various branches of combinatorics*,
   Discrete Math. 165–166 (1997), 227–231. https://doi.org/10.1016/S0012-365X(96)00173-2
 - T. F. Bloom, *Erdős Problems*, Problem #133, https://www.erdosproblems.com/133.
-- UnsolvedMath record UM-30006734 (`EP-133`), dataset `ulamai/UnsolvedMath` v1.8.0.
+- UnsolvedMath record UM-30006734 (`EP-133`), dataset `ulamai/UnsolvedMath` v1.8.0, CC BY 4.0.
   https://huggingface.co/datasets/ulamai/UnsolvedMath/tree/d371ee917ac9647fbb06cd6fc529deec6f3dda82
 - Compare Formal Conjectures, `FormalConjectures/ErdosProblems/133.lean`,
   `Erdos133.erdos_133.variants.isTheta`, which states the order of growth using `f` and
@@ -342,15 +342,16 @@ def triangleFreeDiameterTwoDegreeSuperSqrt : Prop :=
 
 end
 
-/-- **Refutation of Erdős Problem 133, second question.** There is a real `K` such that for
-arbitrarily large `n` some triangle-free graph on `n` vertices has diameter at most two and
+/-- **Negation of Erdős Problem 133, second question, as a statement.** There is a real `K` such
+that for arbitrarily large `n` some triangle-free graph on `n` vertices has diameter at most two and
 all its degrees are strictly less than `K * √n`.
 
-The negative answer is due to D. Hanson and K. Seyffarth (1984, cited above): their triangle-free
-graphs of diameter at most two have maximum degree `O(√n)`, and Bloom records their bound as
-`√2 + o(1)` times `√n`.
+The negative answer is due to D. Hanson and K. Seyffarth (1984): their triangle-free graphs of
+diameter at most two have maximum degree `O(√n)`, and Bloom records their bound as `√2 + o(1)` times
+`√n`.
 
-Source: T. F. Bloom, *Erdős Problems*, Problem #133, second question,
+Sources: D. Hanson and K. Seyffarth, *k-saturated graphs of prescribed maximum degree*, Congr.
+Numer. 42 (1984), 169–182; T. F. Bloom, *Erdős Problems*, Problem #133, second question,
 https://www.erdosproblems.com/133. -/
 public theorem triangleFreeDiameterTwoDegreeSuperSqrt_refuted :
     ¬ triangleFreeDiameterTwoDegreeSuperSqrt := by
@@ -405,16 +406,16 @@ def triangleFreeDiameterTwoDegreeOrderSqrt : Prop :=
 
 end
 
-/-- **The least maximum degree is of order `√n` (Erdős Problem 133, first question).**
-There exist `c, C > 0` such that `c * √n ≤ f(n) ≤ C * √n` for every sufficiently large
-order `n`. The proof takes `c = 1 / 2`, `C = 4`, and `36` as the threshold.
+/-- **Erdős Problem 133, first question, as a statement.** There exist `c, C > 0` such that for
+every sufficiently large order `n`, every triangle-free graph on `n` vertices of diameter at most
+two has a vertex of degree at least `c * √n`, and some such graph has all degrees at most `C * √n`.
 
 Source: T. F. Bloom, *Erdős Problems*, Problem #133, first question,
-https://www.erdosproblems.com/133, following Erdős's 1997 paper. Bloom records the Moore
-bound `n ≤ d ^ 2 + 1` for maximum degree `d`, which gives `f(n) ≥ (1 - o(1)) * √n`, and
-attributes sharper upper estimates to Hanson–Seyffarth (`√2 + o(1)` times `√n`) and
-Füredi–Seress (`2 / √3 + o(1)` times `√n`). The pinned `plby/lean-proofs` formalization
-cited above proves `√n - 1 ≤ f(n) ≤ 4 * √n` for `n ≥ 64` in `erdos133_two_sided`. -/
+https://www.erdosproblems.com/133, following Erdős's 1997 paper. Bloom records the Moore bound
+`n ≤ d ^ 2 + 1` for maximum degree `d`, which gives `f(n) ≥ (1 - o(1)) * √n`, where `f(n)` is the
+least maximum degree of a triangle-free graph on `n` vertices with diameter `2`, and attributes
+sharper upper estimates to Hanson–Seyffarth (`√2 + o(1)` times `√n`) and Füredi–Seress
+(`2 / √3 + o(1)` times `√n`). -/
 public theorem triangleFreeDiameterTwoDegreeOrderSqrt_holds :
     triangleFreeDiameterTwoDegreeOrderSqrt := by
   classical

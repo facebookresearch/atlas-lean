@@ -163,6 +163,34 @@ private theorem B_period (k n : ℕ) (hk : 1 ≤ k) :
         (hper.1.mul (Int.ModEq.refl _)).add (hper.2.mul (Int.ModEq.refl _))
     _ = B (n % 2 ^ k) := by ring
 
+/-- For $k \ge 2$ and $r_0$ with $B(r_0) = 1$ and $A(r_0)$ odd, the imaginary part of
+$(1 + \sqrt{-2})^{2^k + r_0}$ is not $1$ modulo $2^{k+1}$. -/
+private theorem B_two_pow_add_not_modEq (k : ℕ) (hk : 2 ≤ k) (r0 : ℕ) (hB : B r0 = 1)
+    (hA : Odd (A r0)) : ¬ B (2 ^ k + r0) ≡ 1 [ZMOD (2 : ℤ) ^ (k + 1)] := by
+  intro h
+  obtain ⟨m, hm⟩ := hA
+  have hBr : B (2 ^ k + r0) ≡ 1 + (2 : ℤ) ^ k [ZMOD (2 : ℤ) ^ (k + 1)] := by
+    rw [add_B, hB, hm]
+    calc A (2 ^ k) * 1 + B (2 ^ k) * (2 * m + 1)
+        ≡ 1 * 1 + (2 : ℤ) ^ k * (2 * m + 1) [ZMOD (2 : ℤ) ^ (k + 1)] :=
+          ((pow2k_cong k hk).1.mul (Int.ModEq.refl _)).add
+            ((pow2k_cong k hk).2.mul (Int.ModEq.refl _))
+      _ ≡ 1 + (2 : ℤ) ^ k [ZMOD (2 : ℤ) ^ (k + 1)] := by
+          rw [Int.modEq_iff_dvd]
+          refine ⟨-m, ?_⟩
+          rw [pow_succ']; ring
+  have hdvd : (2 : ℤ) ^ (k + 1) ∣ (2 : ℤ) ^ k := by
+    have h := hBr.symm.trans h
+    rw [Int.modEq_iff_dvd] at h
+    have heq : (1 : ℤ) - (1 + (2 : ℤ) ^ k) = -(2 : ℤ) ^ k := by ring
+    rw [heq] at h
+    exact dvd_neg.mp h
+  have hle : (2 : ℤ) ^ (k + 1) ≤ (2 : ℤ) ^ k :=
+    Int.le_of_dvd (by positivity) hdvd
+  have hlt : (2 : ℤ) ^ k < (2 : ℤ) ^ (k + 1) := by
+    rw [pow_succ']; nlinarith [pow_pos (show (0 : ℤ) < 2 by norm_num) k]
+  omega
+
 /-- If the imaginary part of $(1 + \sqrt{-2})^r$ is $1$ modulo $2^k$, then $r$ is $1$ or $3$. -/
 private theorem key (k : ℕ) (hk : 2 ≤ k) : ∀ r : ℕ, r < 2 ^ k →
     B r ≡ 1 [ZMOD (2 : ℤ) ^ k] → r = 1 ∨ r = 3 := by
@@ -203,55 +231,17 @@ private theorem key (k : ℕ) (hk : 2 ≤ k) : ∀ r : ℕ, r < 2 ^ k →
     · rcases hq with hq0 | hq1
       · have hreq' := hreq; rw [hq0, h1] at hreq'
         simp only [mul_zero, zero_add] at hreq'; exact Or.inl hreq'
-      · exfalso
-        have hBr : B r ≡ 1 + (2 : ℤ) ^ k [ZMOD (2 : ℤ) ^ (k + 1)] := by
-          have hr1 : r = 2 ^ k + 1 := by
-            have hreq' := hreq; rw [hq1, h1] at hreq'; simpa using hreq'
-          rw [hr1, add_B, B_val_one, A_val_one]
-          calc A (2 ^ k) * 1 + B (2 ^ k) * 1
-              ≡ 1 * 1 + (2 : ℤ) ^ k * 1 [ZMOD (2 : ℤ) ^ (k + 1)] :=
-                ((pow2k_cong k hk).1.mul (Int.ModEq.refl _)).add
-                  ((pow2k_cong k hk).2.mul (Int.ModEq.refl _))
-            _ = 1 + (2 : ℤ) ^ k := by ring
-        have hdvd : (2 : ℤ) ^ (k + 1) ∣ (2 : ℤ) ^ k := by
-          have h := hBr.symm.trans hB
-          rw [Int.modEq_iff_dvd] at h
-          have heq : (1 : ℤ) - (1 + (2 : ℤ) ^ k) = -(2 : ℤ) ^ k := by ring
-          rw [heq] at h
-          exact dvd_neg.mp h
-        have hle : (2 : ℤ) ^ (k + 1) ≤ (2 : ℤ) ^ k :=
-          Int.le_of_dvd (by positivity) hdvd
-        have hlt : (2 : ℤ) ^ k < (2 : ℤ) ^ (k + 1) := by
-          rw [pow_succ']; nlinarith [pow_pos (show (0 : ℤ) < 2 by norm_num) k]
-        omega
+      · have hr1 : r = 2 ^ k + 1 := by
+          have hreq' := hreq; rw [hq1, h1] at hreq'; simpa using hreq'
+        rw [hr1] at hB
+        exact absurd hB (B_two_pow_add_not_modEq k hk 1 B_val_one (by rw [A_val_one]; decide))
     · rcases hq with hq0 | hq1
       · have hreq' := hreq; rw [hq0, h3] at hreq'
         simp only [mul_zero, zero_add] at hreq'; exact Or.inr hreq'
-      · exfalso
-        have hBr : B r ≡ 1 + (2 : ℤ) ^ k [ZMOD (2 : ℤ) ^ (k + 1)] := by
-          have hr3 : r = 2 ^ k + 3 := by
-            have hreq' := hreq; rw [hq1, h3] at hreq'; simpa using hreq'
-          rw [hr3, add_B, B_val_three, A_val_three]
-          calc A (2 ^ k) * 1 + B (2 ^ k) * -5
-              ≡ 1 * 1 + (2 : ℤ) ^ k * -5 [ZMOD (2 : ℤ) ^ (k + 1)] :=
-                ((pow2k_cong k hk).1.mul (Int.ModEq.refl _)).add
-                  ((pow2k_cong k hk).2.mul (Int.ModEq.refl _))
-            _ ≡ 1 + (2 : ℤ) ^ k [ZMOD (2 : ℤ) ^ (k + 1)] := by
-                rw [Int.modEq_iff_dvd]
-                refine ⟨3, ?_⟩
-                have he : (2 : ℤ) ^ (k + 1) = 2 * (2 : ℤ) ^ k := pow_succ' 2 k
-                rw [he]; ring
-        have hdvd : (2 : ℤ) ^ (k + 1) ∣ (2 : ℤ) ^ k := by
-          have h := hBr.symm.trans hB
-          rw [Int.modEq_iff_dvd] at h
-          have heq : (1 : ℤ) - (1 + (2 : ℤ) ^ k) = -(2 : ℤ) ^ k := by ring
-          rw [heq] at h
-          exact dvd_neg.mp h
-        have hle : (2 : ℤ) ^ (k + 1) ≤ (2 : ℤ) ^ k :=
-          Int.le_of_dvd (by positivity) hdvd
-        have hlt : (2 : ℤ) ^ k < (2 : ℤ) ^ (k + 1) := by
-          rw [pow_succ']; nlinarith [pow_pos (show (0 : ℤ) < 2 by norm_num) k]
-        omega
+      · have hr3 : r = 2 ^ k + 3 := by
+          have hreq' := hreq; rw [hq1, h3] at hreq'; simpa using hreq'
+        rw [hr3] at hB
+        exact absurd hB (B_two_pow_add_not_modEq k hk 3 B_val_three (by rw [A_val_three]; decide))
 
 /-- The imaginary part of $(1 + \varepsilon\sqrt{-2})^n$ is $\varepsilon$ times that of
 $(1 + \sqrt{-2})^n$ when $\varepsilon = \pm 1$. -/

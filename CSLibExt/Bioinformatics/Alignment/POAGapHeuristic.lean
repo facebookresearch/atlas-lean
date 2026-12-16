@@ -334,10 +334,9 @@ theorem gapHeuristic_exact_le [IsOrderedRing K] [Finite V] [DecidableEq V] (c : 
 from `u` to `v` ends at position `pos u + d`. No finiteness hypothesis is needed. -/
 private theorem position_eq {g : Digraph V} (pos : V → ℕ)
     (step : ∀ ⦃u v⦄, g.Adj u v → pos v = pos u + 1) {u v : V} {d : ℕ}
-    (p : RelatesInSteps g.Adj u v d) : pos v = pos u + d := by
-  induction p with
-  | refl => rfl
-  | tail _ _ _ _ e ih => have := step e; omega
+    (p : RelatesInSteps g.Adj u v d) : pos v = pos u + d :=
+  (p.apply_le_apply_add pos fun _ _ e => (step e).le).antisymm
+    (rank_bound pos (fun _ _ e => (step e).ge) p)
 
 /-- Suppose positions biject the vertices of a POA DAG with `0,…,n+1`, the sink is last, and
 edges are exactly the increments by one. At any `v`, both exact edge extrema minus one equal

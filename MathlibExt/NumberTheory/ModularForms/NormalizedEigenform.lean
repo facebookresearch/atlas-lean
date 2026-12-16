@@ -24,7 +24,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -50,7 +50,7 @@ import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
 import MathlibExt.LinearAlgebra.Eigenspace.CommonEigenvector
 import MathlibExt.NumberTheory.ModularForms.HeckeAlgebra
 import MathlibExt.NumberTheory.ModularForms.HeckeOperator.CoeffCommute
-import MathlibExt.NumberTheory.ModularForms.QCoeffExt
+public import MathlibExt.NumberTheory.ModularForms.QCoeffExt
 import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 import MathlibExt.NumberTheory.ModularForms.SturmBoundGamma0
 
@@ -154,15 +154,6 @@ public theorem qCoeff_zero {N : ℕ} {k : ℤ} (f : CuspForm (CongruenceSubgroup
   CuspFormClass.qExpansion_coeff_zero f one_pos
     (CongruenceSubgroup.one_mem_strictPeriods_Gamma0 N)
 
-/-- The `q`-expansion coefficients of a cusp form on `Γ₀(N)` are linear in the form
-with respect to scalar multiplication. -/
-public theorem qCoeff_smul {N : ℕ} {k : ℤ} (c : ℂ)
-    (f : CuspForm (CongruenceSubgroup.Gamma0 N) k) (n : ℕ) :
-    ModularFormClass.qCoeff ⇑(c • f) n = c * ModularFormClass.qCoeff ⇑f n := by
-  unfold ModularFormClass.qCoeff
-  rw [FunLike.coe_smul, ModularForm.qExpansion_smul one_pos
-    (CongruenceSubgroup.one_mem_strictPeriods_Gamma0 N) c f, map_smul, smul_eq_mul]
-
 private theorem qCoeff_add {N : ℕ} {k : ℤ} (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k)
     (n : ℕ) :
     ModularFormClass.qCoeff ⇑(f + g) n =
@@ -201,29 +192,40 @@ private theorem coprime_pow_of_not_dvd {p m : ℕ} (hp : p.Prime) (hm : ¬ p ∣
     (p ^ k).Coprime m :=
   Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd hp).mpr hm)
 
+/-- For a prime `p`, the weight-two coefficient Hecke operator `T p` at index `p ^ (s + 1) * m`
+is `a (p ^ (s + 2) * m) + p * a (p ^ s * m)`. -/
+private theorem coeffHeckeT_two_pow_succ_mul {p : ℕ} (hp : p.Prime) (s m : ℕ) :
+    coeffHeckeT 2 p a (p ^ (s + 1) * m) = a (p ^ (s + 2) * m) + p * a (p ^ s * m) := by
+  rw [coeffHeckeT_two, show p ^ (s + 1) * m = p * (p ^ s * m) by ring,
+    ite_eq_left (dvd_mul_right p _), Nat.mul_div_cancel_left _ hp.pos,
+    show p * (p ^ s * m) * p = p ^ (s + 2) * m by ring]
+
 private theorem heckeT_eigen_of_rec {p : ℕ} (hp : p.Prime) (h0 : a 0 = 0)
     (hmul : ∀ m n : ℕ, m.Coprime n → a (m * n) = a m * a n)
     (hrec : ∀ r : ℕ, a (p ^ (r + 2)) = a p * a (p ^ (r + 1)) - p * a (p ^ r)) (n : ℕ) :
     coeffHeckeT 2 p a n = a p * a n := by
-  rw [coeffHeckeT_two]
   rcases eq_or_ne n 0 with rfl | hn
-  · simp [h0]
+  · simp [coeffHeckeT_two, h0]
   obtain ⟨r, m, hm, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn p hp.ne_one
   cases r with
   | zero =>
-    have hpm : ¬ p ∣ p ^ 0 * m := by simpa using hm
-    rw [ite_eq_right hpm, add_zero, pow_zero, one_mul, hmul m p
+    rw [pow_zero, one_mul, coeffHeckeT_two, ite_eq_right hm, add_zero, hmul m p
       (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd hp).mpr hm)), mul_comm]
   | succ s =>
-    have hpn : p ∣ p ^ (s + 1) * m :=
-      dvd_mul_of_dvd_left (dvd_pow_self p (Nat.succ_ne_zero s)) m
-    have hdiv : p ^ (s + 1) * m / p = p ^ s * m := by
-      rw [show p ^ (s + 1) * m = p * (p ^ s * m) by ring, Nat.mul_div_cancel_left _ hp.pos]
-    rw [ite_eq_left hpn, hdiv, show p ^ (s + 1) * m * p = p ^ (s + 2) * m by ring,
+    rw [coeffHeckeT_two_pow_succ_mul a hp s m,
       hmul _ _ (coprime_pow_of_not_dvd hp hm (s + 2)),
       hmul _ _ (coprime_pow_of_not_dvd hp hm s),
       hmul _ _ (coprime_pow_of_not_dvd hp hm (s + 1)), hrec s]
     ring
+
+/-- If `a 1 = 1` and `a (p ^ (r + 2)) = a p * a (p ^ (r + 1))` for all `r`, then
+`a (p ^ (r + 1)) = a p * a (p ^ r)` for all `r`, including `r = 0`. -/
+private theorem pow_succ_of_heckeU_rec {p : ℕ} (h1 : a 1 = 1)
+    (hrec : ∀ r : ℕ, a (p ^ (r + 2)) = a p * a (p ^ (r + 1))) (r : ℕ) :
+    a (p ^ (r + 1)) = a p * a (p ^ r) := by
+  cases r with
+  | zero => rw [zero_add, pow_one, pow_zero, h1, mul_one]
+  | succ s => exact hrec s
 
 private theorem heckeU_eigen_of_rec {p : ℕ} (hp : p.Prime) (h0 : a 0 = 0) (h1 : a 1 = 1)
     (hmul : ∀ m n : ℕ, m.Coprime n → a (m * n) = a m * a n)
@@ -233,24 +235,17 @@ private theorem heckeU_eigen_of_rec {p : ℕ} (hp : p.Prime) (h0 : a 0 = 0) (h1 
   rcases eq_or_ne n 0 with rfl | hn
   · simp [h0]
   obtain ⟨r, m, hm, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn p hp.ne_one
-  have hstep : a (p ^ (r + 1)) = a p * a (p ^ r) := by
-    cases r with
-    | zero => rw [zero_add, pow_one, pow_zero, h1, mul_one]
-    | succ s => exact hrec s
   rw [show p ^ r * m * p = p ^ (r + 1) * m by ring,
     hmul _ _ (coprime_pow_of_not_dvd hp hm (r + 1)),
-    hmul _ _ (coprime_pow_of_not_dvd hp hm r), hstep]
+    hmul _ _ (coprime_pow_of_not_dvd hp hm r), pow_succ_of_heckeU_rec a h1 hrec r]
   ring
 
 private theorem rec_of_heckeT_eigen {p : ℕ} (hp : p.Prime)
     (hT : ∀ n : ℕ, coeffHeckeT 2 p a n = a p * a n) (r : ℕ) :
     a (p ^ (r + 2)) = a p * a (p ^ (r + 1)) - p * a (p ^ r) := by
-  have h := hT (p ^ (r + 1))
-  have hpn : p ∣ p ^ (r + 1) := dvd_pow_self p (Nat.succ_ne_zero r)
-  have hdiv : p ^ (r + 1) / p = p ^ r := by
-    rw [pow_succ', Nat.mul_div_cancel_left _ hp.pos]
-  rw [coeffHeckeT_two, ite_eq_left hpn, hdiv, ← pow_succ] at h
-  linear_combination h
+  have h := coeffHeckeT_two_pow_succ_mul a hp r 1
+  simp only [mul_one, hT] at h
+  linear_combination -h
 
 private theorem rec_of_heckeU_eigen {p : ℕ} (hU : ∀ n : ℕ, coeffHeckeU p a n = a p * a n)
     (r : ℕ) : a (p ^ (r + 2)) = a p * a (p ^ (r + 1)) := by
@@ -272,12 +267,7 @@ private theorem pow_mul_of_heckeT_eigen {p : ℕ} (hp : p.Prime) (h1 : a 1 = 1)
       rw [pow_one, mul_comm p m, h]
     | s + 2, ih =>
       have h := hT (p ^ (s + 1) * m)
-      have hpn : p ∣ p ^ (s + 1) * m :=
-        dvd_mul_of_dvd_left (dvd_pow_self p (Nat.succ_ne_zero s)) m
-      have hdiv : p ^ (s + 1) * m / p = p ^ s * m := by
-        rw [show p ^ (s + 1) * m = p * (p ^ s * m) by ring, Nat.mul_div_cancel_left _ hp.pos]
-      rw [coeffHeckeT_two, ite_eq_left hpn, hdiv,
-        show p ^ (s + 1) * m * p = p ^ (s + 2) * m by ring,
+      rw [coeffHeckeT_two_pow_succ_mul a hp s m,
         ih (s + 1) (by omega) m hm, ih s (by omega) m hm] at h
       rw [rec_of_heckeT_eigen a hp hT s]
       linear_combination h
@@ -292,11 +282,7 @@ private theorem pow_mul_of_heckeU_eigen {p : ℕ} (h1 : a 1 = 1)
     intro m hm
     have h := hU (p ^ s * m)
     rw [coeffHeckeU_apply, show p ^ s * m * p = p ^ (s + 1) * m by ring, ih m hm] at h
-    have hstep : a (p ^ (s + 1)) = a p * a (p ^ s) := by
-      cases s with
-      | zero => rw [zero_add, pow_one, pow_zero, h1, mul_one]
-      | succ t => exact rec_of_heckeU_eigen a hU t
-    rw [h, hstep]
+    rw [h, pow_succ_of_heckeU_rec a h1 (rec_of_heckeU_eigen a hU) s]
     ring
 
 private theorem mul_of_coprime_of_pow_mul (h1 : a 1 = 1)

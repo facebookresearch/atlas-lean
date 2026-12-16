@@ -424,29 +424,20 @@ lemma decodeToken_eq_some_iff {cs : List Char} {q : ℚ} :
 
 private lemma mapM_decodeToken_encode {ts : List TraceToken} (h : ∀ t ∈ ts, t.Admissible) :
     (ts.map TraceToken.encode).mapM decodeToken = some (ts.map TraceToken.value) := by
-  induction ts with
-  | nil => rfl
-  | cons t ts ih =>
-    have ht := decodeToken_eq_some_iff.mpr ⟨t, h t (by simp), rfl, rfl⟩
-    rw [List.map_cons, List.mapM_cons, ht, ih fun u hu => h u (by simp [hu])]
-    rfl
+  rw [List.mapM_eq_some_iff_forall₂, List.forall₂_map_left_iff, List.forall₂_map_right_iff,
+    List.forall₂_same]
+  exact fun t ht => decodeToken_eq_some_iff.mpr ⟨t, h t ht, rfl, rfl⟩
 
 private lemma mapM_decodeToken_eq_some {fs : List (List Char)} {y : List ℚ}
     (h : fs.mapM decodeToken = some y) :
     ∃ ts : List TraceToken, (∀ t ∈ ts, t.Admissible) ∧ fs = ts.map TraceToken.encode ∧
       y = ts.map TraceToken.value := by
-  induction fs generalizing y with
-  | nil =>
-    simp only [List.mapM_nil] at h
-    cases h
-    exact ⟨[], by simp, rfl, rfl⟩
-  | cons f fs ih =>
-    rw [List.mapM_cons] at h
-    obtain ⟨q, hq, h'⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨qs, hqs, h''⟩ := Option.bind_eq_some_iff.mp h'
-    cases h''
+  replace h := List.mapM_eq_some_iff_forall₂.mp h
+  induction h with
+  | nil => exact ⟨[], by simp, rfl, rfl⟩
+  | cons hq _ ih =>
     obtain ⟨t, ht, rfl, rfl⟩ := decodeToken_eq_some_iff.mp hq
-    obtain ⟨ts, hts, rfl, rfl⟩ := ih hqs
+    obtain ⟨ts, hts, rfl, rfl⟩ := ih
     exact ⟨t :: ts, List.forall_mem_cons.mpr ⟨ht, hts⟩, rfl, rfl⟩
 
 private lemma comma_not_mem_encode {t : TraceToken} (ht : t.Admissible) : ',' ∉ t.encode := by

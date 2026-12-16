@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/PebblingCompleteThreeLargePile.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "734da35ad91267b93b3c5a028f6e10524067767cf2ed7a08d6ec2bb584f6199e", "rationale": "Prove the large-pile triangle pebbling criterion of Barker et al., Lemma 12, preserving the original statement and docstring. Also: Prove the all-N threshold for positive k (Barker et al., Theorem 2), preserving its name, statement, and docstring."}
-  ]
-}

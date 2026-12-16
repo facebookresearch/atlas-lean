@@ -39,6 +39,7 @@ Clause list for [EP-1054] (Erdős Problem #1054):
 (j) almost-all little-o on a density-one set;
 (k) `limsup f(n) / n = ∞`.
 Every clause appears in the binders below.
+UnsolvedMath record `EP-1054`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 /-- Sum of the `k` smallest divisors of `m`, via the sorted divisor list

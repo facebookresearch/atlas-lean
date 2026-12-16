@@ -355,34 +355,11 @@ theorem existsUnique_zeroOutside_differentiableOn_eqOn_diff_codimTwo_pi {n : ℕ
   have hf' : DifferentiableOn ℂ (f ∘ e.symm) (e.symm ⁻¹' U \ codimTwoLocus (Fin n → ℂ)) := by
     rw [← hP, ← preimage_sdiff]
     exact hf.comp e.symm.differentiableOn (mapsTo_preimage _ _)
-  obtain ⟨F, hFd, hFf⟩ := exists_differentiableOn_eqOn_diff_codimTwo hU' hf'
-  have hFd' : DifferentiableOn ℂ (F ∘ e) U := by
-    refine hFd.comp e.differentiableOn fun z hz => ?_
-    simpa using hz
-  have hFf' : EqOn (F ∘ e) f (U \ {z | z 0 = 0 ∧ z 1 = 0}) := by
-    intro z hz
-    have : e z ∈ e.symm ⁻¹' U \ codimTwoLocus (Fin n → ℂ) := by
-      rw [← hP, ← preimage_sdiff]
-      simpa using hz
-    simpa using hFf this
-  classical
-  refine ⟨fun x => if x ∈ U then F (e x) else 0, ⟨⟨?_, fun x hx => ?_⟩, fun x hx => ?_⟩, ?_⟩
-  · exact hFd'.congr fun x hx => by simp [hx]
-  · simp only [hx.1, ite_true]
-    exact hFf' hx
-  · simp [hx]
-  · rintro G ⟨⟨hGd, hGf⟩, hG0⟩
-    funext x
-    by_cases hx : x ∈ U
-    · simp only [hx, ite_true]
-      have h := eqOn_of_eqOn_diff_codimTwo hU' (hGd.continuousOn.comp e.symm.continuous.continuousOn
-        (mapsTo_preimage _ _)) (hFd'.continuousOn.comp e.symm.continuous.continuousOn
-        (mapsTo_preimage _ _)) (by
-          rw [← hP, ← preimage_sdiff]
-          intro y hy
-          simp only [Function.comp_apply]
-          exact (hGf hy).trans (hFf' hy).symm) (show e x ∈ e.symm ⁻¹' U by simpa using hx)
-      simpa using h
-    · simp [hx, hG0 x hx]
+  refine ((e.toLinearEquiv.toEquiv.arrowCongr (Equiv.refl ℂ)).existsUnique_congr fun F => ?_).2
+    (existsUnique_zeroOutside_differentiableOn_eqOn_diff_codimTwo hU' hf')
+  rw [← hP, ← preimage_sdiff]
+  exact and_congr (and_congr e.symm.comp_right_differentiableOn_iff.symm
+    e.symm.toLinearEquiv.toEquiv.forall_congr_right.symm)
+    e.symm.toLinearEquiv.toEquiv.forall_congr_right.symm
 
 end MathlibExt.SeveralComplexVariables

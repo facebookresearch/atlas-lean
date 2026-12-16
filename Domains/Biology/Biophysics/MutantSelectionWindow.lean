@@ -256,6 +256,13 @@ private theorem exists_crossing (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m)
     ⟨sub_neg.mpr (mutantR0_zero_lt_wildTypeR0_zero hR00 hm hs hσ), sub_pos.mpr h⟩
   exact ⟨Dx, hx0, hx1, sub_eq_zero.mp hx⟩
 
+/-- For `R00 > 0`, `m > 0`, `s > 0` and `σ > -1`, a concentration `D ≥ 0` at which the mutant is
+at least as fit as the wild type is positive. -/
+private theorem pos_of_wildTypeR0_le_mutantR0 (hR00 : 0 < R00) (hm : 0 < m) (hs : 0 < s)
+    (hσ : -1 < σ) (hD : 0 ≤ D) (h : wildTypeR0 R00 IC50 m D ≤ mutantR0 R00 IC50 m s ρ σ D) :
+    0 < D :=
+  hD.lt_of_ne fun h0 => (mutantR0_zero_lt_wildTypeR0_zero hR00 hm hs hσ).not_ge (h0 ▸ h)
+
 -- At a positive concentration `Dx` where the two ratios are equal, the mutant is fitter exactly
 -- above `Dx`.
 theorem wildTypeR0_lt_mutantR0_iff_of_crossing (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m)
@@ -266,11 +273,10 @@ theorem wildTypeR0_lt_mutantR0_iff_of_crossing (hR00 : 0 < R00) (hIC50 : 0 < IC5
     wildTypeR0_lt_mutantR0_of_le hR00 hIC50 hm hs hs1 hρ hσ hσ0 hDx hlt hx.symm.le⟩
   by_contra hle
   push Not at hle
-  rcases hD.lt_or_eq with hD0 | rfl
-  · rcases hle.lt_or_eq with hlt' | rfl
-    · exact (wildTypeR0_lt_mutantR0_of_le hR00 hIC50 hm hs hs1 hρ hσ hσ0 hD0 hlt' hlt.le).ne hx.symm
-    · exact hlt.ne hx.symm
-  · exact lt_asymm hlt (mutantR0_zero_lt_wildTypeR0_zero hR00 hm hs hσ)
+  have hD0 := pos_of_wildTypeR0_le_mutantR0 hR00 hm hs hσ hD hlt.le
+  rcases hle.lt_or_eq with hlt' | rfl
+  · exact (wildTypeR0_lt_mutantR0_of_le hR00 hIC50 hm hs hs1 hρ hσ hσ0 hD0 hlt' hlt.le).ne hx.symm
+  · exact hlt.ne hx.symm
 
 theorem mutantR0_eq_wildTypeR0_iff_of_crossing (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m)
     (hs : 0 < s) (hs1 : s < 1) (hρ : 0 < ρ) (hσ : -1 < σ) (hσ0 : σ ≤ 0) {Dx : ℝ} (hDx : 0 < Dx)
@@ -278,10 +284,9 @@ theorem mutantR0_eq_wildTypeR0_iff_of_crossing (hR00 : 0 < R00) (hIC50 : 0 < IC5
     mutantR0 R00 IC50 m s ρ σ D = wildTypeR0 R00 IC50 m D ↔ D = Dx := by
   refine ⟨fun heq => ?_, fun h => by rw [h]; exact hx⟩
   rcases lt_trichotomy D Dx with hlt | rfl | hgt
-  · rcases hD.lt_or_eq with hD0 | rfl
-    · exact absurd hx.symm
-        (wildTypeR0_lt_mutantR0_of_le hR00 hIC50 hm hs hs1 hρ hσ hσ0 hD0 hlt heq.symm.le).ne
-    · exact absurd heq (mutantR0_zero_lt_wildTypeR0_zero hR00 hm hs hσ).ne
+  · have hD0 := pos_of_wildTypeR0_le_mutantR0 hR00 hm hs hσ hD heq.symm.le
+    exact absurd hx.symm
+      (wildTypeR0_lt_mutantR0_of_le hR00 hIC50 hm hs hs1 hρ hσ hσ0 hD0 hlt heq.symm.le).ne
   · rfl
   · exact absurd heq.symm
       ((wildTypeR0_lt_mutantR0_iff_of_crossing hR00 hIC50 hm hs hs1 hρ hσ hσ0 hDx hx hD).mpr hgt).ne
@@ -319,10 +324,9 @@ theorem fitness_dichotomy (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m) (hs :
     push Not at hC
     intro D hD
     refine lt_of_le_of_ne (hC D hD) fun heq => ?_
-    rcases hD.lt_or_eq with hD0 | rfl
-    · exact (hC (D + 1) (by linarith)).not_gt
-        (wildTypeR0_lt_mutantR0_of_le hR00 hIC50 hm hs hs1 hρ hσ hσ0 hD0 (lt_add_one D) heq.symm.le)
-    · exact (mutantR0_zero_lt_wildTypeR0_zero hR00 hm hs hσ).ne heq
+    have hD0 := pos_of_wildTypeR0_le_mutantR0 hR00 hm hs hσ hD heq.symm.le
+    exact (hC (D + 1) (by linarith)).not_gt
+      (wildTypeR0_lt_mutantR0_of_le hR00 hIC50 hm hs hs1 hρ hσ hσ0 hD0 (lt_add_one D) heq.symm.le)
 
 -- The mutant is fitter than the wild type at some concentration exactly when its slope is lower
 -- (`σ < 0`) or `1 < ρ ^ m * (1 - s)`.
@@ -420,6 +424,27 @@ theorem one_lt_mutantR0_iff (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m) (hs
   · have := wildTypeR0_le (A := R00 * (1 - s)) (by nlinarith) (mul_pos hρ hIC50) hn hD
     exact ⟨fun h => absurd (h.trans_le this) hB, fun h => absurd h.1 hB⟩
 
+/-- For `R00 > 0`, `IC50 > 0`, `m > 0`, `0 < s < 1`, `ρ > 0` and `-1 < σ ≤ 0`, if the mutant grows
+without drug, `1 < R00 * (1 - s)`, and the two ratios are equal at `Dx > 0`, the mutant selection
+window is `Set.Ioo Dx Dmut`, where `Dmut = ρ * IC50 * (R00 * (1 - s) - 1) ^ (1 / (m * (1 + σ)))`. -/
+private theorem mutantSelectionWindow_eq_Ioo_of_crossing (hR00 : 0 < R00) (hIC50 : 0 < IC50)
+    (hm : 0 < m) (hs : 0 < s) (hs1 : s < 1) (hρ : 0 < ρ) (hσ : -1 < σ) (hσ0 : σ ≤ 0)
+    (hB : 1 < R00 * (1 - s)) {Dx Dmut : ℝ} (hx0 : 0 < Dx)
+    (hx : mutantR0 R00 IC50 m s ρ σ Dx = wildTypeR0 R00 IC50 m Dx)
+    (hDmut : Dmut = ρ * IC50 * (R00 * (1 - s) - 1) ^ (1 / (m * (1 + σ)))) :
+    mutantSelectionWindow R00 IC50 m s ρ σ = Ioo Dx Dmut := by
+  have hC := fun D (hD : 0 ≤ D) =>
+    wildTypeR0_lt_mutantR0_iff_of_crossing hR00 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx hD
+  have hM := fun D (hD : 0 ≤ D) => hDmut ▸ one_lt_mutantR0_iff hR00 hIC50 hm hs1 hρ hσ hD
+  ext D
+  simp only [mutantSelectionWindow, mem_ofPred_eq, mem_Ioo]
+  constructor
+  · rintro ⟨hD, hlt, h1⟩
+    exact ⟨(hC D hD).mp hlt, ((hM D hD).mp h1).2⟩
+  · rintro ⟨hxD, hDm⟩
+    have hD : 0 ≤ D := hx0.le.trans hxD.le
+    exact ⟨hD, (hC D hD).mpr hxD, (hM D hD).mpr ⟨hB, hDm⟩⟩
+
 -- The mutant selection window is nonempty exactly when the mutant grows without drug,
 -- `1 < R00 * (1 - s)`, and its growth threshold `Dmut` exceeds the wild type's, `Dwt`.
 theorem mutantSelectionWindow_nonempty_iff (hR00 : 1 < R00) (hIC50 : 0 < IC50) (hm : 0 < m)
@@ -440,10 +465,7 @@ theorem mutantSelectionWindow_nonempty_iff (hR00 : 1 < R00) (hIC50 : 0 < IC50) (
     obtain ⟨hB, hD₁m⟩ := (hM D₁ hD₁).mp h1
     have hmut1 : mutantR0 R00 IC50 m s ρ σ Dmut = 1 := by
       rw [hDmut, mutantR0_eq]; exact wildTypeR0_threshold hB hK' hn
-    have hD₁0 : 0 < D₁ := by
-      rcases hD₁.lt_or_eq with h | rfl
-      · exact h
-      · exact absurd hlt (lt_asymm (mutantR0_zero_lt_wildTypeR0_zero hR0 hm hs hσ))
+    have hD₁0 := pos_of_wildTypeR0_le_mutantR0 hR0 hm hs hσ hD₁ hlt.le
     have hlt' := wildTypeR0_lt_mutantR0_of_le hR0 hIC50 hm hs hs1 hρ hσ hσ0 hD₁0 hD₁m hlt.le
     refine ⟨hB, lt_of_not_ge fun hle => ?_⟩
     have := hanti.antitoneOn (hD₁.trans hD₁m.le) hDwt0 hle
@@ -453,16 +475,10 @@ theorem mutantSelectionWindow_nonempty_iff (hR00 : 1 < R00) (hIC50 : 0 < IC50) (
     have hmut1 : mutantR0 R00 IC50 m s ρ σ Dmut = 1 := by
       rw [hDmut, mutantR0_eq]; exact wildTypeR0_threshold hB hK' hn
     have hwt : wildTypeR0 R00 IC50 m Dmut < 1 := hwt1 ▸ hanti hDwt0 hDmut0.le hlt
-    rcases fitness_dichotomy hR0 hIC50 hm hs hs1 hρ hσ hσ0 with hall | ⟨Dx, hx0, hbelow, hx, habove⟩
-    · linarith [hall Dmut hDmut0.le]
-    · have hxD : Dx < Dmut := by
-        by_contra hle
-        push Not at hle
-        rcases hle.lt_or_eq with hlt' | heq
-        · linarith [hbelow Dmut hDmut0.le hlt']
-        · rw [heq] at hmut1 hwt; linarith
-      exact ⟨(Dx + Dmut) / 2, by linarith, habove _ (by linarith),
-        (hM _ (by linarith)).mpr ⟨hB, by linarith⟩⟩
+    obtain ⟨Dx, hx0, hxDmut, hx⟩ :=
+      exists_crossing hR0 hIC50 hm hs hρ hσ hDmut0.le (by rwa [hmut1])
+    rw [mutantSelectionWindow_eq_Ioo_of_crossing hR0 hIC50 hm hs hs1 hρ hσ hσ0 hB hx0 hx hDmut]
+    exact nonempty_Ioo.mpr hxDmut
 
 -- The ranges of concentration when the mutant selection window is nonempty.
 private theorem ranges_of_nonempty (hR00 : 1 < R00) (hIC50 : 0 < IC50) (hm : 0 < m)
@@ -484,27 +500,17 @@ private theorem ranges_of_nonempty (hR00 : 1 < R00) (hIC50 : 0 < IC50) (hm : 0 <
     (mutantSelectionWindow_nonempty_iff hR00 hIC50 hm hs hs1 hρ hσ hσ0 hDwt hDmut).mp hne
   obtain ⟨D₁, hD₁, hlt₁, h1₁⟩ := hne
   obtain ⟨Dx, hx0, hxD₁, hx⟩ := exists_crossing hR0 hIC50 hm hs hρ hσ hD₁ hlt₁
-  have hC : ∀ D, 0 ≤ D →
-      (wildTypeR0 R00 IC50 m D < mutantR0 R00 IC50 m s ρ σ D ↔ Dx < D) :=
-    fun D hD => wildTypeR0_lt_mutantR0_iff_of_crossing hR0 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx hD
   have hmanti := wildTypeR0_strictAntiOn (A := R00 * (1 - s)) (K := ρ * IC50)
     (h := m * (1 + σ)) (mul_pos hR0 (by linarith)) (mul_pos hρ hIC50) (mul_pos hm (by linarith))
   have hxwt : Dx < Dwt := by
     have h1x : 1 < mutantR0 R00 IC50 m s ρ σ Dx := h1₁.trans (hmanti hx0.le hD₁ hxD₁)
     exact (hW Dx hx0.le).mp (hx ▸ h1x)
   have hDwt0 : 0 ≤ Dwt := hx0.le.trans hxwt.le
-  refine ⟨Dx, hx0, hxwt, hwm, ?_, ?_, fun D hD =>
-    mutantR0_eq_wildTypeR0_iff_of_crossing hR0 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx hD,
+  refine ⟨Dx, hx0, hxwt, hwm,
+    mutantSelectionWindow_eq_Ioo_of_crossing hR0 hIC50 hm hs hs1 hρ hσ hσ0 hB hx0 hx hDmut, ?_,
+    fun D hD => mutantR0_eq_wildTypeR0_iff_of_crossing hR0 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx hD,
     fun D hD hlt =>
       mutantR0_lt_wildTypeR0_of_lt_crossing hR0 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx hD hlt⟩
-  · ext D
-    simp only [mutantSelectionWindow, mem_ofPred_eq, mem_Ioo]
-    constructor
-    · rintro ⟨hD, hlt, h1⟩
-      exact ⟨(hC D hD).mp hlt, ((hM D hD).mp h1).2⟩
-    · rintro ⟨hxD, hDm⟩
-      have hD : 0 ≤ D := hx0.le.trans hxD.le
-      exact ⟨hD, (hC D hD).mpr hxD, (hM D hD).mpr ⟨hB, hDm⟩⟩
   · ext D
     simp only [mem_ofPred_eq, mem_Ici]
     constructor
@@ -550,22 +556,12 @@ private theorem ranges_of_empty (hR00 : 1 < R00) (hIC50 : 0 < IC50) (hm : 0 < m)
     rcases lt_trichotomy (mutantR0 R00 IC50 m s ρ σ D) (wildTypeR0 R00 IC50 m D) with h | h | h
     · exact h
     · exfalso
-      rcases fitness_dichotomy hR0 hIC50 hm hs hs1 hρ hσ hσ0 with hall | ⟨Dx, hx0, -, hx, -⟩
-      · exact (hall D hD).ne h
-      · have hDx : D = Dx :=
-          (mutantR0_eq_wildTypeR0_iff_of_crossing hR0 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx hD).mp h
-        -- the mutant grows at the crossing, so the window is nonempty
-        have hmut : 1 < mutantR0 R00 IC50 m s ρ σ Dx := by rw [← hDx, h]; exact h1
-        have hne : (mutantSelectionWindow R00 IC50 m s ρ σ).Nonempty := by
-          obtain ⟨hB, hxm⟩ := (one_lt_mutantR0_iff hR0 hIC50 hm hs1 hρ hσ hx0.le).mp hmut
-          refine ⟨(Dx + ρ * IC50 * (R00 * (1 - s) - 1) ^ (1 / (m * (1 + σ)))) / 2,
-            by linarith, ?_, ?_⟩
-          · exact (wildTypeR0_lt_mutantR0_iff_of_crossing hR0 hIC50 hm hs hs1 hρ hσ hσ0 hx0 hx
-              (by linarith)).mpr (by linarith)
-          · exact (one_lt_mutantR0_iff hR0 hIC50 hm hs1 hρ hσ (by linarith)).mpr
-              ⟨hB, by linarith⟩
-        rw [he] at hne
-        exact not_nonempty_empty hne
+      have hD0 := pos_of_wildTypeR0_le_mutantR0 hR0 hm hs hσ hD h.symm.le
+      -- the mutant grows at the crossing `D`, so the window is nonempty
+      have hmut : 1 < mutantR0 R00 IC50 m s ρ σ D := h.symm ▸ h1
+      obtain ⟨hB, hxm⟩ := (one_lt_mutantR0_iff hR0 hIC50 hm hs1 hρ hσ hD0.le).mp hmut
+      rw [mutantSelectionWindow_eq_Ioo_of_crossing hR0 hIC50 hm hs hs1 hρ hσ hσ0 hB hD0 h rfl] at he
+      exact (nonempty_Ioo.mpr hxm).ne_empty he
     · exact absurd (h1.trans h) (hnot D hD h).not_gt
 
 end Model
@@ -889,16 +885,8 @@ theorem window_boundaries_and_times {R00 IC50 m s ρ Dwt Dmut Dx : ℝ} (hR00 : 
   have hMSWc : ρ ^ (-m) < 1 - s → mutantSelectionWindow R00 IC50 m s ρ 0 = Ioo Dx Dmut := by
     intro hc
     obtain ⟨hx0, hx⟩ := hcross hc
-    have hC := fun D (hD : 0 ≤ D) =>
-      wildTypeR0_lt_mutantR0_iff_of_crossing hR0 hIC50 hm hs hs1 hρ0 hσ le_rfl hx0 hx hD
-    ext D
-    simp only [mutantSelectionWindow, mem_ofPred_eq, mem_Ioo]
-    constructor
-    · rintro ⟨hD, hlt, h1⟩
-      exact ⟨(hC D hD).mp hlt, (hM D hD).mp h1⟩
-    · rintro ⟨hxD, hDm⟩
-      have hD : 0 ≤ D := hx0.le.trans hxD.le
-      exact ⟨hD, (hC D hD).mpr hxD, (hM D hD).mpr hDm⟩
+    exact mutantSelectionWindow_eq_Ioo_of_crossing hR0 hIC50 hm hs hs1 hρ0 hσ le_rfl hB hx0 hx
+      (by rw [hn, hDmut])
   refine ⟨hWGW, ?_, fun hc D hD => ?_, fun hc => ?_, fun hc => ?_, fun hc hxm T D₀ hT hD₀ => ?_,
     fun T D₀ hT hD₀ => ?_⟩
   · ext D

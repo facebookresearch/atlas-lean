@@ -64,4 +64,62 @@ theorem stableModels_self_and_mutual_negation (p q : ℕ) (hpq : p ≠ q) :
       ∀ M, IsStableModel [(p, [], [q]), (q, [], [p])] M ↔ M = {p} ∨ M = {q} :=
   ⟨no_self p, mutual_negation p q hpq⟩
 
+/-- Over the singleton atom set `{p}`, the normal program with its only rule
+`p ← not p` has no stable model. The empty candidate has the fact reduct with
+least model `{p}`; the candidate `{p}` has the empty reduct with empty least model.
+Thus neither candidate is the least model of its own reduct.
+
+Sources: M. Gelfond and V. Lifschitz, "The stable model semantics for logic
+programming" (1988), §§2–3, https://www.cs.utexas.edu/~vl/papers/stable.ps;
+V. Lifschitz, "Foundations of logic programming" (1996), §§3.1, 3.8,
+https://www.cs.utexas.edu/~vl/papers/flp.ps. -/
+theorem selfNegation_no_stableModel (p : ℕ) :
+    let P : StableModelExistenceInstance := [(p, [], [p])]
+    (∀ M : Finset ℕ, ¬ IsStableModel P M) ∧
+      reduct P ∅ = [[(p, true)]] ∧
+      close (reduct P ∅) ∅ = {p} ∧
+      reduct P {p} = [] ∧
+      close (reduct P {p}) ∅ = ∅ := by
+  intro P
+  have h0 : reduct P ∅ = [[(p, true)]] := by simp [P, reduct]
+  have h1 : reduct P {p} = [] := by simp [P, reduct]
+  refine ⟨fun M hM => no_self p ⟨M, hM⟩, h0, ?_, h1, ?_⟩
+  · rw [h0]
+    simpa using close_facts [p]
+  · rw [h1]
+    simpa using close_facts []
+
+/-- **Two stable models for mutual default negation.** The program `p ← not q`, `q ← not p`,
+encoded with `p = 0` and `q = 1` as `[(0, [], [1]), (1, [], [0])]`, has exactly the stable models
+`{p}` and `{q}`. Each singleton's reduct consists only of its own positive fact and has that
+singleton as its least model. The empty candidate's reduct consists of both facts and has least
+model `{p, q}`; the full candidate's reduct has no rules and has the empty least model.
+
+Source: M. Gelfond and V. Lifschitz, *The Stable Model Semantics for Logic Programming*,
+ICLP/SLP 1988, §3 (the two singleton models); the four reducts follow from the definition in
+§2. -/
+theorem stableModels_mutual_negation_zero_one :
+    (∀ M : Finset ℕ, IsStableModel [(0, [], [1]), (1, [], [0])] M ↔ M = {0} ∨ M = {1}) ∧
+    reduct [(0, [], [1]), (1, [], [0])] {0} = [[(0, true)]] ∧
+    close (reduct [(0, [], [1]), (1, [], [0])] {0}) ∅ = {0} ∧
+    reduct [(0, [], [1]), (1, [], [0])] {1} = [[(1, true)]] ∧
+    close (reduct [(0, [], [1]), (1, [], [0])] {1}) ∅ = {1} ∧
+    reduct [(0, [], [1]), (1, [], [0])] ∅ = [[(0, true)], [(1, true)]] ∧
+    close (reduct [(0, [], [1]), (1, [], [0])] ∅) ∅ = {0, 1} ∧
+    reduct [(0, [], [1]), (1, [], [0])] {0, 1} = [] ∧
+    close (reduct [(0, [], [1]), (1, [], [0])] {0, 1}) ∅ = ∅ := by
+  have h0 : reduct [(0, [], [1]), (1, [], [0])] {0} = [[(0, true)]] := by decide
+  have h1 : reduct [(0, [], [1]), (1, [], [0])] {1} = [[(1, true)]] := by decide
+  have he : reduct [(0, [], [1]), (1, [], [0])] ∅ = [[(0, true)], [(1, true)]] := by decide
+  have hf : reduct [(0, [], [1]), (1, [], [0])] {0, 1} = [] := by decide
+  refine ⟨mutual_negation 0 1 (by decide), h0, ?_, h1, ?_, he, ?_, hf, ?_⟩
+  · rw [h0]
+    exact (close_facts [0]).trans (by decide)
+  · rw [h1]
+    exact (close_facts [1]).trans (by decide)
+  · rw [he]
+    exact (close_facts [0, 1]).trans (by decide)
+  · rw [hf]
+    exact (close_facts []).trans (by decide)
+
 end MetaMathlibExt.Complexity.NPComplete.StableModelExistence

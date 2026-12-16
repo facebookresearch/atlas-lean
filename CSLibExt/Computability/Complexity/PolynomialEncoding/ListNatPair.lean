@@ -54,16 +54,22 @@ private theorem blocks_projection_length_le (bs : List (List Bool))
       length_delimit] at hb ⊢
     omega
 
+/-- A raw list that decodes to a list of Nat pairs is the concatenation of
+delimited blocks. -/
+private theorem exists_blocks_of_decode_some {x : List Bool}
+    {as : List (Nat × Nat)} (h : bitDecode x = some as) :
+    ∃ bs : List (List Bool), x = (bs.map delimit).flatten := by
+  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
+  obtain ⟨bs, hb, _⟩ := Option.bind_eq_some_iff.mp h
+  exact ⟨bs, blocks_decode_sound hb⟩
+
 /-- Both projected canonical lists together are bounded by four times
 the original raw list length, including noncanonical input payloads. -/
 theorem projection_length_le {x : List Bool} {as : List (Nat × Nat)}
     (h : bitDecode x = some as) :
     (bitEncode (as.map Prod.fst)).length +
       (bitEncode (as.map Prod.snd)).length ≤ 4 * x.length := by
-  have hp := h
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at hp
-  obtain ⟨bs, hb, _⟩ := Option.bind_eq_some_iff.mp hp
-  rw [blocks_decode_sound hb] at h ⊢
+  obtain ⟨bs, rfl⟩ := exists_blocks_of_decode_some h
   exact blocks_projection_length_le bs as h
 
 /-- Raw outer input, two reversed accumulators, two outputs, and the
@@ -131,6 +137,26 @@ def st (input aw av ow ov : List Bool) (P : NatPair.K → List Bool) :
   | .output right => if right then ov else ow
   | .pair k => P k
 
+/-- If one run changes only stacks `a, b` (taking `S` to `S₁`) and a second run
+changes only stacks `c, d` (taking `S₁` to `S₂`), then `S₂ = T` for every `T`
+that agrees with `S₂` on `a, b, c, d` and with `S` on all other stacks. -/
+private theorem eq_of_two_frames {S S₁ S₂ T : K → List Bool} {a b c d : K}
+    (h₁ : ∀ k, k ≠ a → k ≠ b → S₁ k = S k)
+    (h₂ : ∀ k, k ≠ c → k ≠ d → S₂ k = S₁ k)
+    (hT : ∀ k, k ≠ a → k ≠ b → k ≠ c → k ≠ d → T k = S k)
+    (ha : S₂ a = T a) (hb : S₂ b = T b) (hc : S₂ c = T c)
+    (hd : S₂ d = T d) : S₂ = T := by
+  funext k
+  by_cases hka : k = a
+  · exact hka ▸ ha
+  by_cases hkb : k = b
+  · exact hkb ▸ hb
+  by_cases hkc : k = c
+  · exact hkc ▸ hc
+  by_cases hkd : k = d
+  · exact hkd ▸ hd
+  rw [h₂ k hkc hkd, h₁ k hka hkb, hT k hka hkb hkc hkd]
+
 private theorem read_pair_run (p r aw av ow ov : List Bool) (v : Bool) :
     ∃ w, Run prog (2 * p.length + 3)
       ⟨some .loop, v, st (delimit p ++ r) aw av ow ov
@@ -154,23 +180,15 @@ private theorem read_pair_run (p r aw av ow ov : List Bool) (v : Bool) :
     (d := some) (g := id) (self := Lab.back) (next := .pair (.pair .read))
     rfl (by decide) p.reverse p.reverse [] false S₁
     (by simpa [S, st, NatPair.st] using hs) (by simp [IsBitBlock]) rfl
-  have other (k : K) (hki : k ≠ .input)
-      (hks : k ≠ .pair (.pair .scratch)) (hkp : k ≠ .pair (.pair .input)) :
-      S₂ k = S k := (hf₂ k hks hkp).trans (hf₁ k hki hks)
   have he : S₂ = st r aw av ow ov (NatPair.st p [] [] [] [] []) := by
-    funext k
-    cases k with
-    | input => exact (hf₂ .input (by decide) (by decide)).trans hi
-    | acc b | output b => exact other _ (by simp) (by simp) (by simp)
-    | pair k =>
-      cases k with
-      | pair k =>
-        cases k with
-        | input => simpa [st, NatPair.st, hz] using hp
-        | scratch => exact ht
-        | left => exact other _ (by decide) (by decide) (by decide)
-      | buffer | left | right =>
-        exact other _ (by decide) (by decide) (by decide)
+    refine eq_of_two_frames hf₁ hf₂ ?_
+      ((hf₂ .input (by decide) (by decide)).trans hi) ht ht
+      (by simpa [st, NatPair.st, hz] using hp)
+    intro k h₁ h₂ h₃ h₄
+    cases k
+    case' pair k => cases k
+    case' pair k => cases k
+    all_goals simp_all [S, st, NatPair.st]
   refine ⟨w, ?_⟩
   rw [he] at hr₂
   exact ((first.trans hr₁).trans hr₂).of_eq (by simp; omega)
@@ -229,27 +247,18 @@ private theorem emit_pair_run (left right r aw av ow ov : List Bool)
     (g := id) (self := Lab.emit true) (next := Lab.loop)
     rfl (by decide) id (fun _ => rfl) right [] false S₁ rfl
     (by simpa using hright)
-  have other (k : K) (hl : k ≠ .pair .left) (ha : k ≠ .acc false)
-      (hr : k ≠ .pair .right) (hb : k ≠ .acc true) : S₂ k = S k :=
-    (hf₂ k hr hb).trans (hf₁ k hl ha)
   have he : S₂ = st r ((delimit left).reverse ++ aw)
       ((delimit right).reverse ++ av) ow ov (NatPair.st [] [] [] [] [] []) := by
-    funext k
-    cases k with
-    | input | output b => exact other _ (by simp) (by simp) (by simp) (by simp)
-    | acc b =>
-      cases b with
-      | false =>
-        simpa [S, st] using (hf₂ (.acc false) (by decide) (by decide)).trans haw
-      | true => simpa [st, hav] using hav₂
-    | pair k =>
-      cases k with
-      | left => exact (hf₂ (.pair .left) (by decide) (by decide)).trans hl
-      | right => exact hr
-      | pair k =>
-        cases k <;>
-          exact other _ (by decide) (by decide) (by decide) (by decide)
-      | buffer => exact other _ (by decide) (by decide) (by decide) (by decide)
+    refine eq_of_two_frames hf₁ hf₂ ?_
+      ((hf₂ (.pair .left) (by decide) (by decide)).trans hl)
+      (by simpa [S, st] using (hf₂ (.acc false) (by decide) (by decide)).trans haw)
+      hr (by simpa [st, hav] using hav₂)
+    intro k h₁ h₂ h₃ h₄
+    cases k
+    case' acc b => cases b
+    case' pair k => cases k
+    case' pair k => cases k
+    all_goals simp_all [S, st, NatPair.st]
   rw [he] at hr₂
   exact (hr₁.trans hr₂).of_eq (by omega)
 
@@ -336,24 +345,15 @@ private theorem finish_run (weights values ow ov : List Bool) (v : Bool) :
     (g := id) (self := Lab.finish true) (next := Lab.good)
     rfl (by decide) values.reverse values.reverse [] v₁ S₁
     (by simpa using hav) (by simp [IsBitBlock]) rfl
-  have other (k : K) (ha : k ≠ .acc false) (ho : k ≠ .output false)
-      (hb : k ≠ .acc true) (hp : k ≠ .output true) : S₂ k = S k :=
-    (hf₂ k hb hp).trans (hf₁ k ha ho)
   have he : S₂ = st [] [] [] (weights ++ ow) (values ++ ov)
       (NatPair.st [] [] [] [] [] []) := by
-    funext k
-    cases k with
-    | input | pair k => exact other _ (by simp) (by simp) (by simp) (by simp)
-    | acc b =>
-      cases b with
-      | false => exact (hf₂ (.acc false) (by decide) (by decide)).trans ha
-      | true => exact ha₂
-    | output b =>
-      cases b with
-      | false =>
-        simpa [S, st] using
-          (hf₂ (.output false) (by decide) (by decide)).trans ho
-      | true => simpa [st, hov] using ho₂
+    refine eq_of_two_frames hf₁ hf₂ ?_
+      ((hf₂ (.acc false) (by decide) (by decide)).trans ha)
+      (by simpa [S, st] using
+        (hf₂ (.output false) (by decide) (by decide)).trans ho)
+      ha₂ (by simpa [st, hov] using ho₂)
+    intro k _ _ _ _
+    rcases k with _ | (_ | _) | (_ | _) | _ <;> simp_all [S, st]
   refine ⟨v₂, ?_⟩
   rw [he] at hr₂
   exact (hr₁.trans hr₂).of_eq (by simp; omega)
@@ -367,14 +367,8 @@ theorem run_some {x : List Bool} {as : List (Nat × Nat)}
       ⟨some .good, w, st [] [] [] (bitEncode (as.map Prod.fst) ++ ow)
         (bitEncode (as.map Prod.snd) ++ ov)
         (NatPair.st [] [] [] [] [] [])⟩ := by
-  have hp := h
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at hp
-  obtain ⟨bs, hb, _⟩ := Option.bind_eq_some_iff.mp hp
-  have hx := blocks_decode_sound hb
-  have hbs : bitDecode (bs.map delimit).flatten = some as := by
-    simpa only [hx] using h
-  have hr₁ := blocks_run bs as hbs [] [] ow ov v
-  rw [← hx] at hr₁
+  obtain ⟨bs, rfl⟩ := exists_blocks_of_decode_some h
+  have hr₁ := blocks_run bs as h [] [] ow ov v
   simp only [List.append_nil] at hr₁
   obtain ⟨w, hr₂⟩ := finish_run (bitEncode (as.map Prod.fst))
     (bitEncode (as.map Prod.snd)) ow ov false

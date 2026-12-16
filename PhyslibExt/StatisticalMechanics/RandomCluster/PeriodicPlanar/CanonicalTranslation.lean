@@ -253,6 +253,23 @@ lemma PeriodicGraph.centered_eq_shifted_free_multiMass
   refine Finset.sum_congr rfl fun omega _ => ?_
   rw [med_reCfgIso_preimage (P.shiftBufferedEquiv z n) t]
 
+/-- Let `V` have decidable equality, and let `0 < p < 1` and `1 ≤ q`. Let `s ⊆ s'` be finite
+vertex sets carrying graphs `Gin` and `Gout` with decidable adjacency, such that two vertices of `s`
+are adjacent in `Gin` exactly when they are adjacent in `Gout`. Let `t` be a finite set of unordered
+pairs of vertices of `s`. Then the free FK probability on `Gin` that all edges of `t` are open is at
+most the free FK probability on `Gout` that all edges of `t`, viewed as edges of `s'`, are open. -/
+private lemma free_multiMass_le_of_subset {s s' : Finset V} [Fintype s] [Fintype s']
+    {Gin : SimpleGraph s} [DecidableRel Gin.Adj] {Gout : SimpleGraph s'} [DecidableRel Gout.Adj]
+    (h : (s : Set V) ⊆ s') (hadj : ocd_AdjMatch Gin Gout (Set.inclusion h))
+    {p q : Real} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) (t : Finset (Sym2 s)) :
+    med_multiMassProb (fkProb Gin p q) t ≤
+      med_multiMassProb (fkProb Gout p q) (t.image (ocd_innerEdge (Set.inclusion h))) := by
+  have hinj := Set.inclusion_injective h
+  have hdom := bdp_free_inner_dominated_fkProb hinj hadj hp hp1 hq
+    (A := med_genericMultiOpenEvent t) (med_genericMultiOpenEvent_increasing t)
+  rw [ocd_innerRestrict_preimage_multiOpenEvent hinj t] at hdom
+  exact hdom
+
 lemma PeriodicGraph.shifted_free_multiMass_le_buffered
     (P : PeriodicGraph V) (z : Site 2) (n m : Nat)
     (hsub : (P.shiftedBufferedVertices z n : Set V) ⊆
@@ -262,17 +279,7 @@ lemma PeriodicGraph.shifted_free_multiMass_le_buffered
     med_multiMassProb (fkProb (P.shiftedBufferedGraph z n) p q) t ≤
       med_multiMassProb (fkProb (P.bufferedGraph m) p q)
         (t.image (ocd_innerEdge (P.shiftedToBufferedIncl z n m hsub))) := by
-  let incl := P.shiftedToBufferedIncl z n m hsub
-  have hinj : Function.Injective incl := fun x y h =>
-    Subtype.ext (congrArg (fun v : P.BufferedVertex m => v.1) h)
-  have hadj : ocd_AdjMatch (P.shiftedBufferedGraph z n)
-      (P.bufferedGraph m) incl := by
-    intro x y
-    rfl
-  have hdom := bdp_free_inner_dominated_fkProb hinj hadj hp hp1 hq
-    (A := med_genericMultiOpenEvent t) (med_genericMultiOpenEvent_increasing t)
-  rw [ocd_innerRestrict_preimage_multiOpenEvent hinj t] at hdom
-  exact hdom
+  exact free_multiMass_le_of_subset hsub (fun _ _ => Iff.rfl) hp hp1 hq t
 
 lemma PeriodicGraph.buffered_free_multiMass_le_shifted
     (P : PeriodicGraph V) (z : Site 2) (n m : Nat)
@@ -283,17 +290,7 @@ lemma PeriodicGraph.buffered_free_multiMass_le_shifted
     med_multiMassProb (fkProb (P.bufferedGraph n) p q) t ≤
       med_multiMassProb (fkProb (P.shiftedBufferedGraph z m) p q)
         (t.image (ocd_innerEdge (P.bufferedToShiftedIncl z n m hsub))) := by
-  let incl := P.bufferedToShiftedIncl z n m hsub
-  have hinj : Function.Injective incl := fun x y h =>
-    Subtype.ext (congrArg (fun v : P.ShiftedBufferedVertex z m => v.1) h)
-  have hadj : ocd_AdjMatch (P.bufferedGraph n)
-      (P.shiftedBufferedGraph z m) incl := by
-    intro x y
-    rfl
-  have hdom := bdp_free_inner_dominated_fkProb hinj hadj hp hp1 hq
-    (A := med_genericMultiOpenEvent t) (med_genericMultiOpenEvent_increasing t)
-  rw [ocd_innerRestrict_preimage_multiOpenEvent hinj t] at hdom
-  exact hdom
+  exact free_multiMass_le_of_subset hsub (fun _ _ => Iff.rfl) hp hp1 hq t
 
 /-- The free FK probability, in the translated box of index `m`, that the translates of the edges
 of `t` are all open. -/

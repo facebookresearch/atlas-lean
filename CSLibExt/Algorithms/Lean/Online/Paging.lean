@@ -173,6 +173,25 @@ def phaseSplit (k : ℕ) : List α → List α → List α × List α
         (p :: r.1, r.2)
       else ([], p :: rest)
 
+/-- Moving a page $p$ to the front of a duplicate-free list $S$, removing its first occurrence
+from $S$, gives a duplicate-free list. -/
+private theorem nodup_cons_erase {S : List α} (p : α) (hnd : S.Nodup) : (p :: S.erase p).Nodup :=
+  List.nodup_cons.2 ⟨hnd.not_mem_erase, hnd.erase p⟩
+
+/-- **A repeated page keeps the recency invariant.** Let $k$ be a capacity, $c$ a cache (most
+recently used first) and $S$ a duplicate-free list of at most $k$ pages equal to the first $|S|$
+pages of $c$. If $p \in S$, then $p \in c$; the list $S'$ given by $p$ followed by $S$ with the
+first occurrence of $p$ removed has $|S'| = |S|$ and is duplicate-free; and after one LRU step
+with capacity $k$ serving $p$, the first $|S'|$ pages of the cache are $S'$. -/
+private theorem phase_step_of_mem {k : ℕ} {c S : List α} {p : α} (hS : c.take S.length = S)
+    (hnd : S.Nodup) (hk : S.length ≤ k) (hp : p ∈ S) :
+    p ∈ c ∧ (p :: S.erase p).length = S.length ∧ (p :: S.erase p).Nodup ∧
+      (lruStep k c p).take (p :: S.erase p).length = p :: S.erase p := by
+  have hlen : (p :: S.erase p).length = S.length := List.length_erase_add_one hp
+  refine ⟨List.mem_of_mem_take (by rw [hS]; exact hp : p ∈ c.take S.length), hlen,
+    nodup_cons_erase p hnd, ?_⟩
+  rw [hlen]; exact lruStep_take_of_mem hS hk hp
+
 theorem phaseSplit_append (k : ℕ) : ∀ (seen σ : List α),
     (phaseSplit k seen σ).1 ++ (phaseSplit k seen σ).2 = σ
   | _, [] => rfl
@@ -196,16 +215,7 @@ theorem lruMisses_phase (k : ℕ) : ∀ (seen c σ : List α), c.take seen.lengt
   | seen, c, p :: rest, hS, hnd, hk => by
       simp only [phaseSplit]
       split_ifs with hp hlt
-      · have hpc : p ∈ c := List.mem_of_mem_take (by rw [hS]; exact hp : p ∈ c.take seen.length)
-        have hlen : (p :: seen.erase p).length = seen.length := by
-          rw [List.length_cons, List.length_erase_of_mem hp]
-          have := List.length_pos_of_mem hp
-          omega
-        have hS' : (lruStep k c p).take (p :: seen.erase p).length = p :: seen.erase p := by
-          rw [hlen]; exact lruStep_take_of_mem hS hk hp
-        have hnd' : (p :: seen.erase p).Nodup :=
-          List.nodup_cons.2 ⟨fun h => (List.Nodup.mem_erase_iff hnd).1 h |>.1 rfl,
-            hnd.erase p⟩
+      · obtain ⟨hpc, hlen, hnd', hS'⟩ := phase_step_of_mem hS hnd hk hp
         have ih := lruMisses_phase k (p :: seen.erase p) (lruStep k c p) rest hS' hnd'
           (by rw [hlen]; exact hk)
         simp only [lruMisses, hpc, ↓reduceIte, Nat.zero_add]
@@ -238,15 +248,9 @@ theorem phaseSplit_snd_cons (k : ℕ) : ∀ (seen σ : List α) (q : α) (rest :
   | seen, p :: σ, q, rest, hnd, hk, h => by
       simp only [phaseSplit] at h ⊢
       split_ifs at h ⊢ with hp hlt
-      · have hlen : (p :: seen.erase p).length = seen.length := by
-          rw [List.length_cons, List.length_erase_of_mem hp]
-          have := List.length_pos_of_mem hp
-          omega
-        have hnd' : (p :: seen.erase p).Nodup :=
-          List.nodup_cons.2 ⟨fun h => (List.Nodup.mem_erase_iff hnd).1 h |>.1 rfl,
-            hnd.erase p⟩
-        obtain ⟨S, hS, hSl, hq, hsub⟩ :=
-          phaseSplit_snd_cons k _ σ q rest hnd' (by rw [hlen]; exact hk) h
+      · have hlen : (p :: seen.erase p).length = seen.length := List.length_erase_add_one hp
+        obtain ⟨S, hS, hSl, hq, hsub⟩ := phaseSplit_snd_cons k _ σ q rest
+          (nodup_cons_erase p hnd) (by rw [hlen]; exact hk) h
         refine ⟨S, hS, hSl, hq, fun x hx => ?_⟩
         rcases hsub x hx with h1 | h1
         · rcases List.mem_cons.1 h1 with rfl | h1
@@ -285,8 +289,7 @@ def lruTrace (k : ℕ) : List α → List α → List (CacheEvent α)
 
 theorem lruStep_valid {k : ℕ} {c : List α} (p : α) (hnd : c.Nodup) :
     (lruStep k c p).Nodup ∧ (lruStep k c p).length ≤ k :=
-  ⟨(List.nodup_cons.2 ⟨fun h => (List.Nodup.mem_erase_iff hnd).1 h |>.1 rfl,
-      hnd.erase p⟩).sublist (List.take_sublist _ _), List.length_take_le _ _⟩
+  ⟨(nodup_cons_erase p hnd).sublist (List.take_sublist _ _), List.length_take_le _ _⟩
 
 private theorem erase_getLast {c : List α} (hnd : c.Nodup) (h : c ≠ []) :
     c.erase (c.getLast h) = c.dropLast := by
@@ -306,10 +309,7 @@ theorem lru_tr {k : ℕ} {c : List α} (p : α) (hnd : c.Nodup) (hck : c.length 
   unfold lruEvent lruStep
   by_cases hp : p ∈ c
   · simp only [hp, ↓reduceIte]
-    have hlen : (p :: c.erase p).length ≤ k := by
-      rw [List.length_cons, List.length_erase_of_mem hp]
-      have := List.length_pos_of_mem hp
-      omega
+    have hlen : (p :: c.erase p).length ≤ k := (List.length_erase_add_one hp).trans_le hck
     rw [List.take_of_length_le hlen]
     exact ⟨hp, (List.perm_cons_erase hp).symm⟩
   · simp only [hp, ↓reduceIte, List.erase_of_not_mem hp]
@@ -379,16 +379,7 @@ private theorem exists_lruMisses_phase_le (k : ℕ) : ∀ (seen c σ : List α),
   | seen, c, p :: rest, hS, hnd, hk => by
       simp only [phaseSplit]
       split_ifs with hp hlt
-      · have hpc : p ∈ c := List.mem_of_mem_take (by rw [hS]; exact hp : p ∈ c.take seen.length)
-        have hlen : (p :: seen.erase p).length = seen.length := by
-          rw [List.length_cons, List.length_erase_of_mem hp]
-          have := List.length_pos_of_mem hp
-          omega
-        have hS' : (lruStep k c p).take (p :: seen.erase p).length = p :: seen.erase p := by
-          rw [hlen]; exact lruStep_take_of_mem hS hk hp
-        have hnd' : (p :: seen.erase p).Nodup :=
-          List.nodup_cons.2 ⟨fun h => (List.Nodup.mem_erase_iff hnd).1 h |>.1 rfl,
-            hnd.erase p⟩
+      · obtain ⟨hpc, hlen, hnd', hS'⟩ := phase_step_of_mem hS hnd hk hp
         obtain ⟨D, hD, hsub, hle⟩ := exists_lruMisses_phase_le k (p :: seen.erase p)
           (lruStep k c p) rest hS' hnd' (by rw [hlen]; exact hk)
         refine ⟨D, hD, fun x hx => ⟨fun hxs => ?_, List.mem_cons_of_mem _ (hsub x hx).2⟩, ?_⟩

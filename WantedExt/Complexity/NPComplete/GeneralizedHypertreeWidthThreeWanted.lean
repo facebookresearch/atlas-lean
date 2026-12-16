@@ -23,10 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Data.Fintype.Basic
+public import CSLibExt.Complexity.NPComplete.GeneralizedHypertreeWidthThreeDefs
 
 @[expose] public section
 
@@ -64,44 +61,6 @@ NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardnes
 reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
 NP-completeness.
 -/
-
-/-- An instance: a natural number `n` and the hyperedges, each a list of natural labels that need
-not be below `n` (validation checks the range); hyperedges are identified by their position in
-the list. -/
-abbrev GeneralizedHypertreeWidthThreeInstance := ℕ × List (List ℕ)
-
-/-- The vertex set of hyperedge `e`. -/
-def edgeSet (i : GeneralizedHypertreeWidthThreeInstance) (e : Fin i.2.length) :
-    Finset (Fin i.1) :=
-  Finset.univ.filter fun v => v.1 ∈ i.2.get e
-
-/-- Well-formedness of an instance: every hyperedge lists only vertices `< n`. -/
-def WellFormed (i : GeneralizedHypertreeWidthThreeInstance) : Prop :=
-  ∀ e ∈ i.2, ∀ v ∈ e, v < i.1
-
-/-- `⟨T, B, Λ⟩` is a generalized hypertree decomposition of width at most 3: conditions (1)-(3),
-and every `Λ u`, a set of hyperedge indices, has at most 3 elements; repeated hyperedge entries
-count separately. -/
-def IsGHDWidthAtMostThree (i : GeneralizedHypertreeWidthThreeInstance) {N : ℕ}
-    (T : SimpleGraph (Fin N)) (B : Fin N → Finset (Fin i.1)) (Λ : Fin N → Finset (Fin i.2.length)) :
-    Prop :=
-  T.IsTree ∧ (∀ e, ∃ u, edgeSet i e ⊆ B u) ∧
-    (∀ v, (T.induce {u | v ∈ B u}).Preconnected) ∧
-    (∀ u, B u ⊆ (Λ u).biUnion (edgeSet i)) ∧ ∀ u, (Λ u).card ≤ 3
-
-/-- Some generalized hypertree decomposition of the hypergraph has width at most 3. -/
-def GeneralizedHypertreeWidthThreeFeasible (i : GeneralizedHypertreeWidthThreeInstance) : Prop :=
-  ∃ (N : ℕ) (T : SimpleGraph (Fin N)) (B : Fin N → Finset (Fin i.1))
-    (Λ : Fin N → Finset (Fin i.2.length)), IsGHDWidthAtMostThree i T B Λ
-
-open Classical in
-/-- GENERALIZED HYPERTREE WIDTH AT MOST 3 as a decision problem over bitstrings. -/
-noncomputable def generalizedHypertreeWidthThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GeneralizedHypertreeWidthThreeInstance) x with
-  | some i => decide (WellFormed i ∧ GeneralizedHypertreeWidthThreeFeasible i)
-  | none => false
 
 /-- **GENERALIZED HYPERTREE WIDTH AT MOST 3 belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

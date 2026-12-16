@@ -21,7 +21,8 @@ import Mathlib.Tactic.FinCases
 The theorem `conjecture_holds` proves the existence of an infinite antichain of
 finite multigraphs under cycle-continuous maps.
 
-UnsolvedMath record `OPG-323__3223`.
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-323`, dataset id 3223), CC BY 4.0.
 
 We use a variant of Šámal's path of 3-joined snarks. Every block is the same
 18-vertex snark. The three attachment vertices are distinguished by the number
@@ -276,17 +277,21 @@ private theorem noCoverCheck :
       (List.finRange 27).any fun e => !(m.testBit e.val || k.testBit e.val)) = true := by
   decide +kernel
 
+/-- A `Color`-valued edge labelling is a flow exactly when, at every vertex, its values on the
+three incident edges sum to zero. -/
+private theorem flow_iff_total {x : Edge → Color} :
+    Flow x ↔ ∀ v, x (star v 0) + x (star v 1) + x (star v 2) = 0 := by
+  simp [Flow, Balanced, total, Fin.sum_univ_three, Prod.ext_iff, forall_and]
+
 private theorem full_of_flow {x : Edge → Color} (hx : Flow x) (hn : ∀ e, x e ≠ 0)
     {m k : ℕ} (hm : Prod.fst ∘ x = bits m) (hk : Prod.snd ∘ x = bits k) :
     (∀ v, touches m v = true) ∧ ∀ v, touches k v = true := by
   have localFact :
-      ∀ (a b c : Color), a ≠ 0 → b ≠ 0 → c ≠ 0 →
-        a.1 + b.1 + c.1 = 0 → a.2 + b.2 + c.2 = 0 →
+      ∀ (a b c : Color), a ≠ 0 → b ≠ 0 → c ≠ 0 → a + b + c = 0 →
         (a.1 ≠ 0 ∨ b.1 ≠ 0 ∨ c.1 ≠ 0) ∧ (a.2 ≠ 0 ∨ b.2 ≠ 0 ∨ c.2 ≠ 0) := by
     decide +kernel
   have hv (v : Vertex) := localFact _ _ _ (hn (star v 0)) (hn (star v 1)) (hn (star v 2))
-    (by simpa only [total, Fin.sum_univ_three, Function.comp_apply] using hx.1 v)
-    (by simpa only [total, Fin.sum_univ_three, Function.comp_apply] using hx.2 v)
+    (flow_iff_total.mp hx v)
   have hb (p : ℕ) (e : Edge) : bits p e ≠ 0 ↔ p.testBit e.val = true := by
     unfold bits
     cases p.testBit e.val <;> decide
@@ -821,14 +826,23 @@ private theorem glue_include {n : ℕ} {A : Type*} {y : Block n → Edge → A}
     · rfl
     · exact hy j k
 
-private theorem glue_cycle {n : ℕ} {y : Block n → Edge → Bit}
-    (hy : ∀ i, Balanced (y i)) (hc : Compatible y) :
-    support (glue y) ∈ cycleSpace (pathGraph n) := by
+/-- Gluing a compatible family `y` of blocks and projecting to `Bit` along `t` gives a binary
+cycle of the path, provided `t ∘ y i` is balanced on every block `i`. -/
+private theorem glue_comp_cycle {n : ℕ} {A : Type*} (t : A → Bit) {y : Block n → Edge → A}
+    (hy : ∀ i, Balanced (t ∘ y i)) (hc : Compatible y) :
+    support (t ∘ glue y) ∈ cycleSpace (pathGraph n) := by
   apply (path_cycle_iff _).mpr
   intro i v _
-  have he : glue y ∘ includeEdge i = y i := funext (glue_include hc i)
+  have he : (t ∘ glue y) ∘ includeEdge i = t ∘ y i := by
+    funext e
+    simp only [Function.comp_apply, glue_include hc]
   rw [he]
   exact hy i v
+
+private theorem glue_cycle {n : ℕ} {y : Block n → Edge → Bit}
+    (hy : ∀ i, Balanced (y i)) (hc : Compatible y) :
+    support (glue y) ∈ cycleSpace (pathGraph n) :=
+  glue_comp_cycle id hy hc
 
 private theorem map_preserves_balanced {m n : ℕ} {f : PathEdge m → PathEdge n}
     (hf : IsCycleContinuous (pathGraph m) (pathGraph n) f) {x : PathEdge n → Bit}
@@ -943,19 +957,7 @@ private theorem flow_recolor (j : Fin 6) {x : Edge → Color} (hx : Flow x) :
   have hl : ∀ (j : Fin 6) (a b c : Color), a + b + c = 0 →
       recolor j a + recolor j b + recolor j c = 0 := by
     decide +kernel
-  have hz (v : Vertex) : total (recolor j ∘ x) v = 0 := by
-    simp only [total, Fin.sum_univ_three, Function.comp_apply]
-    apply hl
-    exact Prod.ext
-      (by simpa only [total, Fin.sum_univ_three, Function.comp_apply, Prod.fst_add, Prod.snd_add,
-        Prod.fst_zero, Prod.snd_zero] using hx.1 v)
-      (by simpa only [total, Fin.sum_univ_three, Function.comp_apply, Prod.fst_add, Prod.snd_add,
-        Prod.fst_zero, Prod.snd_zero] using hx.2 v)
-  constructor <;> intro v
-  · simpa only [total, Fin.sum_univ_three, Function.comp_apply, Prod.fst_add, Prod.snd_add,
-      Prod.fst_zero, Prod.snd_zero] using congrArg Prod.fst (hz v)
-  · simpa only [total, Fin.sum_univ_three, Function.comp_apply, Prod.fst_add, Prod.snd_add,
-      Prod.fst_zero, Prod.snd_zero] using congrArg Prod.snd (hz v)
+  exact flow_iff_total.mpr fun v => hl j _ _ _ (flow_iff_total.mp hx v)
 
 set_option maxRecDepth 5000 in
 set_option maxHeartbeats 0 in
@@ -982,11 +984,7 @@ private theorem recolor_match (a b : Fin 3 → Color)
 
 private theorem flow_total {x : Edge → Color} (hx : Flow x) (v : Vertex) :
     x (star v 0) + x (star v 1) + x (star v 2) = 0 :=
-  Prod.ext
-    (by simpa only [total, Fin.sum_univ_three, Function.comp_apply, Prod.fst_add, Prod.snd_add,
-        Prod.fst_zero, Prod.snd_zero] using hx.1 v)
-    (by simpa only [total, Fin.sum_univ_three, Function.comp_apply, Prod.fst_add, Prod.snd_add,
-        Prod.fst_zero, Prod.snd_zero] using hx.2 v)
+  flow_iff_total.mp hx v
 
 -- Work left to right. Adjusting the next block leaves all earlier junctions unchanged.
 private theorem align_family {n : ℕ} (x : Block n → Edge → Color)
@@ -1177,16 +1175,8 @@ private theorem cover_proper_range {n : ℕ} (P : PathEdge n → Prop)
       l_active _ (left_of_succ j), r_active _ (right_of_castSucc j),
       prev_of_succ, next_of_castSucc]
   obtain ⟨y, hy, hcolors, hcy⟩ := align_family x hx hpattern
-  have hp' (t : Color → Bit) (ht : ∀ i, Balanced (t ∘ y i)) :
-      support (t ∘ glue y) ∈ cycleSpace (pathGraph n) := by
-    apply (path_cycle_iff _).mpr
-    intro i v _
-    have he : (t ∘ glue y) ∘ includeEdge i = t ∘ y i := by
-      funext e
-      simp only [Function.comp_apply, glue_include hcy]
-    rw [he]
-    exact ht i v
-  refine ⟨glue y, hp' _ fun i => (hy i).1, hp' _ fun i => (hy i).2, fun e he hz' => ?_⟩
+  refine ⟨glue y, glue_comp_cycle Prod.fst (fun i => (hy i).1) hcy,
+    glue_comp_cycle Prod.snd (fun i => (hy i).2) hcy, fun e he hz' => ?_⟩
   cases e with
   | inl p =>
     obtain ⟨⟨i, e⟩, h⟩ := p

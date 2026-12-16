@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/InformationTheory/Fano.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9fe7f5f736257943b949e3ab51df3daf89d5af21c400561f50234e2416b9f2c6", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "95cdbc229329ccdd9eaa2f88aaa18a7b9d3fb3edd26a66e5529c8e34ef7b5eb6"}
-  ]
-}

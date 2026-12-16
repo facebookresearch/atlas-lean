@@ -30,7 +30,7 @@ negative. Its proof shows that for every `k ≥ 1` some connected graph `G` on `
 vertices with at most `241n` edges has `R(K₃, G) ≠ 2n - 1`, so the statement fails for `C = 241`.
 
 Source: T. F. Bloom, Erdős Problems, Problem #1182, https://www.erdosproblems.com/1182 (status
-OPEN). UnsolvedMath record UM-30007223 (`EP-1182`), dataset ulamai/UnsolvedMath v1.8.0.
+OPEN). UnsolvedMath record UM-30007223 (`EP-1182`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `R(K₃, G)` is the MathlibExt pair Ramsey number `SimpleGraph.graphPairRamsey (⊤ : SimpleGraph (Fin
 3)) G` (least `N` such that every graph on `N` vertices contains a triangle or its complement
@@ -301,14 +301,13 @@ private theorem exists_counterexample (k : ℕ) (hk : 1 ≤ k) :
             (fun x hx y hy hxy => e.injective (Prod.ext ((hT x hx).trans (hT y hy).symm) hxy))
       _ = 4 * k + 1 := by simp
 
-/-- **No superlinear threshold for triangle-good graphs (Erdős Problem 1182).** It is not true
-that for every real number $C$, for all sufficiently large natural numbers $n$, every connected
-graph $G$ on the vertex set $\{0, \dots, n - 1\}$ with at most $Cn$ edges has
-$R(K_3, G) = 2n - 1$. Equivalently, there is a real number $C$ such that for infinitely many $n$
-some connected graph $G$ on $\{0, \dots, n - 1\}$ with at most $Cn$ edges has
-$R(K_3, G) \ne 2n - 1$. Here $R(K_3, G)$ is the Ramsey number of the pair: the least $N$ such
-that every graph on $N$ vertices contains a triangle or has a complement containing a copy of
-$G$, and $0$ if there is no such $N$.
+/-- **Negation of the last question of Erdős Problem 1182, as a statement.** It is not true that for
+every real number $C$, for all sufficiently large natural numbers $n$, every connected graph $G$ on
+the vertex set $\{0, \dots, n - 1\}$ with at most $Cn$ edges has $R(K_3, G) = 2n - 1$. Equivalently,
+there is a real number $C$ such that for infinitely many $n$ some connected graph $G$ on
+$\{0, \dots, n - 1\}$ with at most $Cn$ edges has $R(K_3, G) \ne 2n - 1$. Here $R(K_3, G)$ is the
+Ramsey number of the pair: the least $N$ such that every graph on $N$ vertices contains a triangle
+or has a complement containing a copy of $G$, and $0$ if there is no such $N$.
 
 Brandt proved $F(n) \le 84n$, where $F(n)$ is the largest $m$ such that every connected graph on
 $n$ vertices with at most $m$ edges has $R(K_3, G) = 2n - 1$. So for all large $n$ some connected

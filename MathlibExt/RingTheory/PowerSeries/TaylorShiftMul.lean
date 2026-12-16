@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -77,26 +77,33 @@ private theorem norm_shift_term_le (F : PowerSeries L) {ρ M : ℝ} (hρ : 0 < �
     _ = ‖PowerSeries.coeff (n + k) F‖ * ‖a ^ k‖ := by rw [mul_one]
     _ ≤ M / ρ ^ n * (‖a‖ / ρ) ^ k := h
 
+omit [CompleteSpace L] in
+/-- In a nontrivially normed ultrametric field `L`, if `0 < ρ`, `‖z‖ < ρ`, and
+`‖f k‖ ≤ C * (‖z‖ / ρ) ^ k` for every `k`, then the real series of norms `‖f k‖` is
+summable and `‖∑' k, f k‖ ≤ C`. -/
+private theorem summable_norm_and_norm_tsum_le_of_norm_le_geometric {f : ℕ → L} {ρ C : ℝ}
+    (hρ : 0 < ρ) {z : L} (hz : ‖z‖ < ρ) (hf : ∀ k, ‖f k‖ ≤ C * (‖z‖ / ρ) ^ k) :
+    Summable (fun k => ‖f k‖) ∧ ‖∑' k, f k‖ ≤ C := by
+  have hr0 : 0 ≤ ‖z‖ / ρ := div_nonneg (norm_nonneg _) hρ.le
+  have hr : ‖z‖ / ρ < 1 := (div_lt_one hρ).mpr hz
+  have hC : 0 ≤ C := by simpa using (norm_nonneg (f 0)).trans (hf 0)
+  refine ⟨Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hf
+    ((summable_geometric_of_lt_one hr0 hr).mul_left C), ?_⟩
+  refine IsUltrametricDist.norm_tsum_le_of_forall_le_of_nonneg hC fun k => ?_
+  calc ‖f k‖ ≤ C * (‖z‖ / ρ) ^ k := hf k
+    _ ≤ C * 1 := mul_le_mul_of_nonneg_left (pow_le_one₀ hr0 hr.le) hC
+    _ = C := mul_one C
+
 private theorem summable_shifted (F : PowerSeries L) {ρ M : ℝ} (hρ : 0 < ρ)
     (hF : ∀ n, ‖PowerSeries.coeff n F‖ * ρ ^ n ≤ M) (a : L) (ha : ‖a‖ < ρ) (j : ℕ) :
-    Summable (fun m : ℕ => PowerSeries.coeff (j + m) F * a ^ m) := by
-  have hr : ‖a‖ / ρ < 1 := (div_lt_one hρ).mpr ha
-  have hr0 : 0 ≤ ‖a‖ / ρ := div_nonneg (norm_nonneg _) hρ.le
-  exact Summable.of_norm_bounded ((summable_geometric_of_lt_one hr0 hr).mul_left (M / ρ ^ j))
-    (fun m => norm_term_le F hρ hF a ha j m)
+    Summable (fun m : ℕ => PowerSeries.coeff (j + m) F * a ^ m) :=
+  (summable_norm_and_norm_tsum_le_of_norm_le_geometric hρ ha
+    (norm_term_le F hρ hF a ha j)).1.of_norm
 
 private theorem norm_tsum_shifted_le (F : PowerSeries L) {ρ M : ℝ} (hρ : 0 < ρ)
     (hF : ∀ n, ‖PowerSeries.coeff n F‖ * ρ ^ n ≤ M) (a : L) (ha : ‖a‖ < ρ) (j : ℕ) :
-    ‖∑' m : ℕ, PowerSeries.coeff (j + m) F * a ^ m‖ ≤ M / ρ ^ j := by
-  have hM := bound_nonneg F hF
-  have hC : 0 ≤ M / ρ ^ j := div_nonneg hM (pow_pos hρ j).le
-  refine IsUltrametricDist.norm_tsum_le_of_forall_le_of_nonneg hC fun m => ?_
-  have hr1 : (‖a‖ / ρ) ^ m ≤ 1 :=
-    pow_le_one₀ (div_nonneg (norm_nonneg _) hρ.le) ((div_le_one hρ).mpr ha.le)
-  calc ‖PowerSeries.coeff (j + m) F * a ^ m‖
-      ≤ M / ρ ^ j * (‖a‖ / ρ) ^ m := norm_term_le F hρ hF a ha j m
-    _ ≤ M / ρ ^ j * 1 := by gcongr
-    _ = M / ρ ^ j := mul_one _
+    ‖∑' m : ℕ, PowerSeries.coeff (j + m) F * a ^ m‖ ≤ M / ρ ^ j :=
+  (summable_norm_and_norm_tsum_le_of_norm_le_geometric hρ ha (norm_term_le F hρ hF a ha j)).2
 
 private theorem summable_and_norm_tsum_coeff_mul_pow_le (F : PowerSeries L) {ρ M : ℝ}
     (hρ : 0 < ρ) (hF : ∀ n, ‖PowerSeries.coeff n F‖ * ρ ^ n ≤ M)
@@ -135,16 +142,12 @@ private theorem tsum_coeff_mul_mul_pow_eq_of_norm_lt (F G : PowerSeries L) {ρ M
     (hG : ∀ n, ‖PowerSeries.coeff n G‖ * ρ ^ n ≤ M') (z : L) (hz : ‖z‖ < ρ) :
     ∑' n, PowerSeries.coeff n (F * G) * z ^ n
       = (∑' n, PowerSeries.coeff n F * z ^ n) * ∑' n, PowerSeries.coeff n G * z ^ n := by
-  have hr : ‖z‖ / ρ < 1 := (div_lt_one hρ).mpr hz
-  have hr0 : 0 ≤ ‖z‖ / ρ := div_nonneg (norm_nonneg _) hρ.le
-  have hFn : Summable (fun n => ‖PowerSeries.coeff n F * z ^ n‖) := by
-    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_)
-      ((summable_geometric_of_lt_one hr0 hr).mul_left (M / ρ ^ 0))
-    simpa using norm_term_le F hρ hF z hz 0 n
-  have hGn : Summable (fun n => ‖PowerSeries.coeff n G * z ^ n‖) := by
-    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_)
-      ((summable_geometric_of_lt_one hr0 hr).mul_left (M' / ρ ^ 0))
-    simpa using norm_term_le G hρ hG z hz 0 n
+  have hFn : Summable (fun n => ‖PowerSeries.coeff n F * z ^ n‖) :=
+    (summable_norm_and_norm_tsum_le_of_norm_le_geometric hρ hz
+      (fun n => by simpa using norm_term_le F hρ hF z hz 0 n)).1
+  have hGn : Summable (fun n => ‖PowerSeries.coeff n G * z ^ n‖) :=
+    (summable_norm_and_norm_tsum_le_of_norm_le_geometric hρ hz
+      (fun n => by simpa using norm_term_le G hρ hG z hz 0 n)).1
   rw [tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hFn hGn]
   refine tsum_congr fun n => ?_
   rw [PowerSeries.coeff_mul, Finset.sum_mul]
@@ -158,24 +161,10 @@ private theorem norm_coeff_taylorShift_mul_pow_le (F : PowerSeries L) {ρ M : �
     Summable (fun k : ℕ => PowerSeries.coeff (n + k) F * ((n + k).choose n : L) * a ^ k) ∧
       ‖PowerSeries.coeff n (PowerSeries.mk fun n => ∑' k : ℕ,
           PowerSeries.coeff (n + k) F * ((n + k).choose n : L) * a ^ k)‖ * ρ ^ n ≤ M := by
-  have hr : ‖a‖ / ρ < 1 := (div_lt_one hρ).mpr ha
-  have hr0 : 0 ≤ ‖a‖ / ρ := div_nonneg (norm_nonneg _) hρ.le
-  have hsum : Summable (fun k : ℕ =>
-      PowerSeries.coeff (n + k) F * ((n + k).choose n : L) * a ^ k) :=
-    Summable.of_norm_bounded ((summable_geometric_of_lt_one hr0 hr).mul_left (M / ρ ^ n))
-      (fun k => norm_shift_term_le F hρ hF a ha n k)
-  refine ⟨hsum, ?_⟩
+  obtain ⟨hsum, h⟩ := summable_norm_and_norm_tsum_le_of_norm_le_geometric hρ ha
+    (norm_shift_term_le F hρ hF a ha n)
+  refine ⟨hsum.of_norm, ?_⟩
   rw [PowerSeries.coeff_mk]
-  have hM := bound_nonneg F hF
-  have hC : 0 ≤ M / ρ ^ n := div_nonneg hM (pow_pos hρ n).le
-  have h : ‖∑' k : ℕ, PowerSeries.coeff (n + k) F * ((n + k).choose n : L) * a ^ k‖
-      ≤ M / ρ ^ n := by
-    refine IsUltrametricDist.norm_tsum_le_of_forall_le_of_nonneg hC fun k => ?_
-    have hr1 : (‖a‖ / ρ) ^ k ≤ 1 := pow_le_one₀ hr0 hr.le
-    calc ‖PowerSeries.coeff (n + k) F * ((n + k).choose n : L) * a ^ k‖
-        ≤ M / ρ ^ n * (‖a‖ / ρ) ^ k := norm_shift_term_le F hρ hF a ha n k
-      _ ≤ M / ρ ^ n * 1 := by gcongr
-      _ = M / ρ ^ n := mul_one _
   exact (le_div_iff₀ (pow_pos hρ n)).mp h
 
 private theorem tsum_prod_eq_tsum_sum_antidiagonal (T : ℕ × ℕ → L) (hT : Summable T) :
@@ -321,12 +310,11 @@ private theorem eq_of_forall_tsum_coeff_mul_pow_eq (F G : PowerSeries L) {ρ M M
     rw [hs1.tsum_sub hs2, h z hz, sub_self])
   exact sub_eq_zero.mp h0
 
-/-- The Taylor shift of a power series by `a`: the coefficient of degree
-`n` is the (conditionally convergent, in general) sum
-`∑' k, coeff (n + k) F * (n + k).choose n * a ^ k`. Under a coefficient
-bound `‖coeff n F‖ * ρ ^ n ≤ M` with `‖a‖ < ρ` in a complete
-nonarchimedean field, each sum converges; see
-`summable_taylorShift_coeff`. -/
+/-- **Taylor shift of a power series.** Let `L` be a complete nontrivially normed field with an
+ultrametric absolute value, `a ∈ L` and `F ∈ L⟦X⟧`. The Taylor shift of `F` by `a` is the power
+series whose coefficient of `X ^ n` is the sum `∑' k, coeff (n + k) F * (n + k).choose n * a ^ k`,
+with the convention that a sum that is not summable is `0`. For when these sums converge, see
+`PowerSeries.summable_taylorShift_coeff`. -/
 public noncomputable def taylorShift (a : L) (F : PowerSeries L) :
     PowerSeries L :=
   PowerSeries.mk fun n => ∑' k : ℕ, PowerSeries.coeff (n + k) F

@@ -255,6 +255,39 @@ private lemma scaled_re_gt_one {s : ℂ} (hs : 1 / 2 < s.re) (k : ℕ) (hk : 2 �
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   nlinarith
 
+private lemma factor_product {s : ℂ} (hs : 1 / 2 < s.re) (L : List ℕ)
+    (hL : ∀ d ∈ L, 2 ≤ d) :
+    HasProd (fun p : Nat.Primes => (L.map fun d => (1 - ((p : ℂ) ^ (-s)) ^ d)⁻¹).prod)
+      ((L.map fun d : ℕ => riemannZeta (d * s)).prod) := by
+  induction L with
+  | nil => simp
+  | cons d ds ih =>
+    exact (zeta_product d (scaled_re_gt_one hs d (hL d (by simp)))).mul
+      (ih fun k hk => hL k (by simp [hk]))
+
+/-- Let `1 / 2 < re s`, let `Num` and `Den` be lists of naturals at least `2`, and let `r 0 = 1`
+with `coeff r` L-summable at `s`. If for all `‖x‖ < 1` the local squareful series times
+`∏_{d ∈ Den} (1 - xᵈ)⁻¹` equals `∏_{d ∈ Num} (1 - xᵈ)⁻¹ ∑ r k xᵏ`, then the squareful L-series
+at `s` is `∏_{d ∈ Num} ζ(d s) / ∏_{d ∈ Den} ζ(d s)` times the L-series of `coeff r`. -/
+private lemma squareful_LSeries_eq_zeta_quotient {r : ℕ → ℂ} (hr : r 0 = 1) {s : ℂ}
+    (hs : 1 / 2 < s.re) (Num Den : List ℕ) (hNum : ∀ d ∈ Num, 2 ≤ d) (hDen : ∀ d ∈ Den, 2 ≤ d)
+    (hr_sum : LSeriesSummable (coeff r) s)
+    (hlocal : ∀ {x : ℂ}, ‖x‖ < 1 →
+      (∑' k, squarefulLocal k * x ^ k) * (Den.map fun d => (1 - x ^ d)⁻¹).prod =
+        (Num.map fun d => (1 - x ^ d)⁻¹).prod * ∑' k, r k * x ^ k) :
+    LSeries (coeff squarefulLocal) s = (Num.map fun d : ℕ => riemannZeta (d * s)).prod /
+      (Den.map fun d : ℕ => riemannZeta (d * s)).prod * LSeries (coeff r) s := by
+  have hs₀ : s ≠ 0 := fun h => by norm_num [h] at hs
+  have left := (euler rfl hs₀ (squareful_summable hs)).mul (factor_product hs Den hDen)
+  have right := (factor_product hs Num hNum).mul (euler hr hs₀ hr_sum)
+  have heq := left.unique (right.congr_fun fun p => hlocal (x := (p : ℂ) ^ (-s)) (by
+    rw [norm_natCast_cpow_of_pos p.2.pos, neg_re]
+    exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast p.2.one_lt) (by linarith)))
+  have hn : (Den.map fun d : ℕ => riemannZeta (d * s)).prod ≠ 0 := List.prod_ne_zero fun hz => by
+    obtain ⟨d, hd, he⟩ := List.mem_map.mp hz
+    exact riemannZeta_ne_zero_of_one_lt_re (scaled_re_gt_one hs d (hDen d hd)) he
+  rwa [div_mul_eq_mul_div, eq_div_iff hn]
+
 end squareful_two_pow_omega_LSeries_eq_zeta_quotient_fifteen
 
 open squareful_two_pow_omega_LSeries_eq_zeta_quotient_fifteen
@@ -288,24 +321,11 @@ public theorem squareful_two_pow_omega_LSeries_eq_zeta_quotient_five :
       linarith
   refine ⟨coeff remainderLocal, fun _ => hrem, ?_⟩
   intro s hs
-  have hpos : 0 < s.re := by linarith
-  have hs₀ : s ≠ 0 := fun h => by simp [h] at hpos
-  have hf := squareful_summable hs
-  have hz := scaled_re_gt_one hs
-  have z₂ := (zeta_product 2 (hz 2 (by decide))).pow 2
-  have z₃ := (zeta_product 3 (hz 3 (by decide))).pow 2
-  have z₄ := zeta_product 4 (hz 4 (by decide))
-  have left := (euler (c := squarefulLocal) rfl hs₀ hf).mul z₄
-  have right := (z₂.mul z₃).mul (euler (c := remainderLocal) rfl hs₀ (hrem (by linarith)))
-  have heq := left.unique (right.congr_fun (fun p => local_identity (x := (p : ℂ) ^ (-s)) (by
-    rw [norm_natCast_cpow_of_pos p.2.pos, neg_re]
-    exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast p.2.one_lt) (by linarith))))
-  simp only [Nat.cast_ofNat] at heq
+  have h := squareful_LSeries_eq_zeta_quotient rfl hs [2, 2, 3, 3] [4] (by decide) (by decide)
+    (hrem (by linarith)) fun hx => by
+      simpa [pow_two, mul_assoc] using local_identity hx
   simp_rw [← squareful_coeff]
-  have hn := riemannZeta_ne_zero_of_one_lt_re (hz 4 (by decide))
-  simp only [Nat.cast_ofNat] at hn
-  rw [div_mul_eq_mul_div, eq_div_iff hn]
-  exact heq
+  simpa [pow_two, mul_assoc] using h
 
 namespace squareful_two_pow_omega_LSeries_eq_zeta_quotient_fifteen
 
@@ -399,16 +419,6 @@ private lemma local_generates {x : ℂ} (hx : ‖x‖ < 1) :
     have hpos : ∀ k ∈ denominator, 0 < k := by decide
     exact accumulate_generates h hx (hpos d hd)
 
-private lemma factor_product {s : ℂ} (hs : 1 / 2 < s.re) (L : List ℕ)
-    (hL : ∀ d ∈ L, 2 ≤ d) :
-    HasProd (fun p : Nat.Primes => (L.map fun d => (1 - ((p : ℂ) ^ (-s)) ^ d)⁻¹).prod)
-      ((L.map fun d : ℕ => riemannZeta (d * s)).prod) := by
-  induction L with
-  | nil => simp
-  | cons d ds ih =>
-    exact (zeta_product d (scaled_re_gt_one hs d (hL d (by simp)))).mul
-      (ih fun k hk => hL k (by simp [hk]))
-
 private lemma local_identity_fine {x : ℂ} (hx : ‖x‖ < 1) :
     (∑' k, squarefulLocal k * x ^ k) * (denominator.map fun d => (1 - x ^ d)⁻¹).prod =
       (numerator.map fun d => (1 - x ^ d)⁻¹).prod * ∑' k, (localCoeff k : ℂ) * x ^ k := by
@@ -466,22 +476,8 @@ public theorem squareful_two_pow_omega_LSeries_eq_zeta_quotient_fifteen :
       linarith
   refine ⟨coeff c, fun _ => hrem, ?_⟩
   intro s hs
-  have hpos : 0 < s.re := by linarith
-  have hs₀ : s ≠ 0 := fun h => by simp [h] at hpos
-  have hnum : ∀ d ∈ numerator, 2 ≤ d := by decide
-  have hden : ∀ d ∈ denominator, 2 ≤ d := by decide
-  have left := (euler rfl hs₀ (squareful_summable hs)).mul (factor_product hs denominator hden)
-  have right := (factor_product hs numerator hnum).mul (euler hc hs₀ (hrem (by linarith)))
-  have heq := left.unique (right.congr_fun fun p => local_identity_fine (x := (p : ℂ) ^ (-s)) (by
-    rw [norm_natCast_cpow_of_pos p.2.pos, neg_re]
-    exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast p.2.one_lt) (by linarith)))
-  have hn : (denominator.map fun d : ℕ => riemannZeta (d * s)).prod ≠ 0 := by
-    apply List.prod_ne_zero
-    intro hz
-    obtain ⟨d, hd, he⟩ := List.mem_map.mp hz
-    exact riemannZeta_ne_zero_of_one_lt_re (scaled_re_gt_one hs d (hden d hd)) he
-  have hquot := (eq_div_iff hn).mpr heq
-  rw [← div_mul_eq_mul_div] at hquot
+  have hquot := squareful_LSeries_eq_zeta_quotient hc hs numerator denominator (by decide)
+    (by decide) (hrem (by linarith)) local_identity_fine
   simp_rw [← squareful_coeff]
   simpa only [numerator, denominator, List.map_append, List.map_replicate, List.prod_append,
     List.prod_replicate, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,

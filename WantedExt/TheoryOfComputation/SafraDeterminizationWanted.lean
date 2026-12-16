@@ -29,7 +29,7 @@ Safra's construction turns a nondeterministic Büchi automaton into a
 deterministic Rabin automaton; Piterman's refinement turns it into a
 deterministic parity automaton with `2^O(n log n)` states. The statement below
 is this state bound, made explicit through a universal constant `c` (as in
-`Cslib.BuchiComplementationWanted.buchi_complement_bounded_wanted`); it does not
+`Cslib.Automata.NA.Buchi.buchi_complement_bounded`); it does not
 bound the priorities.
 -/
 

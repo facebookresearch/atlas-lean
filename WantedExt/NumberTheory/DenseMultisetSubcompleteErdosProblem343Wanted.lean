@@ -29,7 +29,8 @@ namespace MathlibExt.NumberTheory.DenseMultisetSubcompleteErdosProblem343Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #343, https://www.erdosproblems.com/343 (status PROVED
 (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980), p. 54. UnsolvedMath record UM-30006830 (`EP-343`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980), p. 54. UnsolvedMath record UM-30006830 (`EP-343`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The multiset has `m n < ∞` copies of each positive integer `n`, and `|A ∩ [1, N]|` counts
 multiplicity. `≫ N` is read as `≥ C N` for a suitable absolute constant `C` and all large `N`

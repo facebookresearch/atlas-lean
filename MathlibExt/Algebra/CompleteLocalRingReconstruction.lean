@@ -40,7 +40,8 @@ OWR-1453-004: Reconstructing complete local rings from finite quotients.
 If complete local Noetherian rings `A`, `B` satisfy `A/𝔪^r ≅ B/𝔫^r`
 for every natural number `r`, must `A ≅ B`?
 
-Source record `OWR-1453-004__30000671`.
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-1453-004`), CC BY 4.0.
 
 `conjecture_refuted` gives a counterexample. Over the perfect closure of a rational
 function field in variables `xᵢ` over `𝔽₂`, an automorphism of each truncated Witt ring
@@ -772,11 +773,17 @@ private theorem refutes.{u, v} : ¬ conjecture.{u, v} := by
   exact no_equiv ⟨l.symm.trans (e.trans r)⟩
 
 /--
-**The complete local ring reconstruction conjecture is false.** There exist commutative
-Noetherian local rings $A$ and $B$, with maximal ideals $\mathfrak m_A$ and $\mathfrak m_B$, that
-are complete and Hausdorff for the $\mathfrak m_A$-adic and $\mathfrak m_B$-adic topologies, such
-that $A/\mathfrak m_A^r$ and $B/\mathfrak m_B^r$ are isomorphic as rings for every natural number
-$r$, but $A$ and $B$ are not isomorphic as rings.
+**Negation of the complete local ring reconstruction conjecture, as a statement.** There exist
+commutative Noetherian local rings $A$ and $B$, with maximal ideals $\mathfrak m_A$ and
+$\mathfrak m_B$, that are complete and Hausdorff for the $\mathfrak m_A$-adic and
+$\mathfrak m_B$-adic topologies, such that $A/\mathfrak m_A^r$ and $B/\mathfrak m_B^r$ are
+isomorphic as rings for every natural number $r$, but $A$ and $B$ are not isomorphic as rings.
+
+As of 7 December 2026, the Lean statement `conjecture_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+Van den Dries's abstract (Proc. Amer. Math. Soc. 136 (2008), 3435-3448) states: "Examples by Gabber
+show that the answer is no in general."
 
 Van den Dries proves that such rings are isomorphic when the residue field is algebraic over its
 prime field, and reports examples by Gabber showing that the answer is no in general.

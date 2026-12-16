@@ -15,6 +15,9 @@ public import MathlibExt.Analysis.Convex.ConstrainedOptimization
 
 * Existence: the compact-set statement in the form `∃ x ∈ K, ∀ y ∈ K, f x ≤ f y`, the simplex
   instance on `Fin 3`, and `∑ i, x i ^ 2` on `simplex 3` with minimum `1 / 3` at the centre only.
+* Supports: a point of `simplex 3` positive only at the last index is that vertex; for the
+  monotone vector `β = (0, 1, 2)`, the point `(0, 1/2, 1/2)` has `β 1 ≤ β ⬝ᵥ (0, 1/2, 1/2)`, and
+  every point `y` of `simplex 3` has `β ⬝ᵥ y ≤ β 2`.
 * No-minimum countermodels: `y ↦ y` on `(0, 1)` (compactness dropped) and a jump on `[0, 1]`
   (continuity dropped). The alternative `1 / y` on `(0, 1]` attains its minimum at `1` (it has no
   maximizer), so it is not a countermodel for minima.
@@ -76,6 +79,36 @@ example : ¬ IsMinOn (fun x : Fin 3 → ℝ => ∑ i, x i ^ 2) (simplex 3) ![1, 
     mem_simplex.2 ⟨fun i => by fin_cases i <;> simp, by simp [Fin.sum_univ_three]⟩
   have h1 := congrFun (eq_simplexCenter_of_isMinOn_sum_sq (by norm_num) hmem h) 1
   simp [simplexCenter] at h1
+
+/-- A point of `simplex 3` whose only positive coordinate is the last one is the vertex
+`Pi.single 2 1`. -/
+example {y : Fin 3 → ℝ} (hy : y ∈ simplex 3) (h : ∀ k, 0 < y k → k = 2) :
+    y = Pi.single 2 1 :=
+  eq_single_of_support hy h
+
+/-- For the monotone vector `β = (0, 1, 2)`, the point `(0, 1/2, 1/2)` of `simplex 3`, supported
+above the index `1`, has `β 1 ≤ β ⬝ᵥ (0, 1/2, 1/2)`. -/
+example : (![0, 1, 2] : Fin 3 → ℝ) 1 ≤ ![0, 1, 2] ⬝ᵥ ![0, 1 / 2, 1 / 2] := by
+  have hβ : Monotone (![0, 1, 2] : Fin 3 → ℝ) := by
+    rw [Fin.monotone_iff_le_succ]
+    intro i
+    fin_cases i <;> simp
+  have hy : (![0, 1 / 2, 1 / 2] : Fin 3 → ℝ) ∈ simplex 3 :=
+    mem_simplex.2 ⟨fun i => by fin_cases i <;> norm_num, by simp [Fin.sum_univ_three]; norm_num⟩
+  refine le_dotProduct_of_support hβ hy fun k hk => ?_
+  fin_cases k
+  · simp at hk
+  · exact le_rfl
+  · decide
+
+/-- For the monotone vector `β = (0, 1, 2)`, every point `y` of `simplex 3` has `β ⬝ᵥ y ≤ β 2`,
+since its support lies below the last index. -/
+example {y : Fin 3 → ℝ} (hy : y ∈ simplex 3) : (![0, 1, 2] : Fin 3 → ℝ) ⬝ᵥ y ≤ ![0, 1, 2] 2 := by
+  have hβ : Monotone (![0, 1, 2] : Fin 3 → ℝ) := by
+    rw [Fin.monotone_iff_le_succ]
+    intro i
+    fin_cases i <;> simp
+  exact dotProduct_le_of_support hβ hy fun k _ => Fin.le_last k
 
 /-! ### No-minimum countermodels -/
 

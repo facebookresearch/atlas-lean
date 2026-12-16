@@ -83,4 +83,18 @@ theorem correctedIntensity_of_location_eq_zero (μ σ α : ℝ) :
   rw [h0, zero_div, inverseMillsRatio, cdf_gaussianReal_zero]
   ring
 
+open MathlibExt.Probability MathlibExt.Probability.NormalExponential in
+/-- At the mean of the independent coordinate sum, the actual cumulant gives the closed-form
+approximation at zero tilt. -/
+example : secondOrderTilt (cgf (Prod.fst + Prod.snd) (model 0 1 1)) 0 1 =
+    densityApprox 0 1 1 1 := by
+  have hα : (0 : ℝ) < 1 := zero_lt_one
+  have := isProbabilityMeasure_model (μ := 0) (σ := 1) hα
+  have h := (normexp_saddlepoint (μ := 0) (σ := 1) hα hα measurable_fst measurable_snd
+    (hasLaw_fst (μ := 0) (σ := 1) hα) (hasLaw_snd hα) (indepFun_fst_snd hα) 1).2
+  have ht : saddlepoint 0 1 1 1 = 0 := by
+    norm_num [saddlepoint]
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2), sub_self]
+  simpa only [one_pow, ht] using h
+
 end DomainsTest.NormexpBackgroundCorrection

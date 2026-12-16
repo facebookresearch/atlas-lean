@@ -164,6 +164,41 @@ private theorem card_triples (a : K) :
   simp only [ite_and]
   split_ifs <;> simp
 
+/-- For $a \ne 0$, a triple $(s, y, z)$ in `triples a` satisfies $y^2 - sy + 1 = 0$, $y \ne 0$,
+$z \ne 0$, $y + z \ne 0$ and $yz^2 + y^2z - ayz + y + z = 0$. -/
+private theorem nondegenerate_of_mem_triples {a s y z : K} (ha : a ≠ 0)
+    (ht : (s, y, z) ∈ triples a) :
+    y ^ 2 - s * y + 1 = 0 ∧ y ≠ 0 ∧ z ≠ 0 ∧ y + z ≠ 0 ∧
+      y * z ^ 2 + y ^ 2 * z - a * y * z + y + z = 0 := by
+  simp only [triples, Finset.mem_filter, Finset.mem_univ, true_and] at ht
+  obtain ⟨hy, hz⟩ := ht
+  have hy0 : y ≠ 0 := by rintro rfl; simp at hy
+  have hz0 : z ≠ 0 := by rintro rfl; simp at hz
+  have hC : y * z ^ 2 + y ^ 2 * z - a * y * z + y + z = 0 := by
+    linear_combination y * hz + z * hy
+  have hyz : y + z ≠ 0 := by
+    intro h
+    have hz' : z = -y := by linear_combination h
+    rw [hz'] at hC
+    exact ha (by
+      have : a * y ^ 2 = 0 := by linear_combination hC
+      simpa [hy0] using this)
+  exact ⟨hy, hy0, hz0, hyz, hC⟩
+
+/-- An affine point $(x, Y)$ of $E_a$ with $x \ne 0, 1$ satisfies the curve equation,
+$x \ne 0$, $x - 1 \ne 0$ and $Y \ne 0$. -/
+private theorem nondegenerate_of_mem_curvePoints {a x Y : K}
+    (hp : (x, Y) ∈ (curvePoints a).filter fun p => p.1 ≠ 0 ∧ p.1 ≠ 1) :
+    Y ^ 2 + a * x * Y = x ^ 3 - 2 * x ^ 2 + x ∧ x ≠ 0 ∧ x - 1 ≠ 0 ∧ Y ≠ 0 := by
+  simp only [curvePoints, Finset.mem_filter, Finset.mem_univ, true_and] at hp
+  obtain ⟨hE, hx0, hx1⟩ := hp
+  have hx1' : x - 1 ≠ 0 := sub_ne_zero.2 hx1
+  have hY0 : Y ≠ 0 := by
+    rintro rfl
+    have : x * (x - 1) ^ 2 = 0 := by linear_combination -hE
+    simp [hx0, hx1'] at this
+  exact ⟨hE, hx0, hx1', hY0⟩
+
 /-- For $a \neq 0$, the triples correspond to the affine points of $E_a$ with $X \ne 0, 1$. -/
 private theorem card_triples_eq (a : K) (ha : a ≠ 0) :
     (triples a).card = ((curvePoints a).filter fun p => p.1 ≠ 0 ∧ p.1 ≠ 1).card := by
@@ -171,19 +206,7 @@ private theorem card_triples_eq (a : K) (ha : a ≠ 0) :
     (fun p => (p.2 / (p.1 * (p.1 - 1)) + p.1 * (p.1 - 1) / p.2, p.2 / (p.1 * (p.1 - 1)),
       -p.2 / (p.1 - 1))) ?_ ?_ ?_ ?_
   · rintro ⟨s, y, z⟩ ht
-    simp only [triples, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at ht
-    obtain ⟨hy, hz⟩ := ht
-    have hy0 : y ≠ 0 := by rintro rfl; simp at hy
-    have hz0 : z ≠ 0 := by rintro rfl; simp at hz
-    have hC : y * z ^ 2 + y ^ 2 * z - a * y * z + y + z = 0 := by
-      linear_combination y * hz + z * hy
-    have hyz : y + z ≠ 0 := by
-      intro h
-      have hz' : z = -y := by linear_combination h
-      rw [hz'] at hC
-      exact ha (by
-        have : a * y ^ 2 = 0 := by linear_combination hC
-        simpa [hy0] using this)
+    obtain ⟨-, hy0, hz0, hyz, hC⟩ := nondegenerate_of_mem_triples ha ht
     simp only [curvePoints, Finset.coe_filter, Finset.mem_filter, Finset.mem_univ, true_and,
       Set.mem_ofPred_eq]
     refine ⟨?_, ?_, ?_⟩
@@ -200,14 +223,7 @@ private theorem card_triples_eq (a : K) (ha : a ≠ 0) :
       field_simp at h
       linear_combination -h
   · rintro ⟨x, Y⟩ hp
-    simp only [curvePoints, Finset.coe_filter, Finset.mem_filter, Finset.mem_univ, true_and,
-      Set.mem_ofPred_eq] at hp
-    obtain ⟨hE, hx0, hx1⟩ := hp
-    have hx1' : x - 1 ≠ 0 := sub_ne_zero.2 hx1
-    have hY0 : Y ≠ 0 := by
-      rintro rfl
-      have : x * (x - 1) ^ 2 = 0 := by linear_combination -hE
-      simp [hx0, hx1'] at this
+    obtain ⟨hE, hx0, hx1', hY0⟩ := nondegenerate_of_mem_curvePoints hp
     simp only [triples, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq]
     refine ⟨?_, ?_⟩
     · field_simp
@@ -218,19 +234,7 @@ private theorem card_triples_eq (a : K) (ha : a ≠ 0) :
         ring
       rw [key, sub_eq_zero.2 hE, zero_div]
   · rintro ⟨s, y, z⟩ ht
-    simp only [triples, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at ht
-    obtain ⟨hy, hz⟩ := ht
-    have hy0 : y ≠ 0 := by rintro rfl; simp at hy
-    have hz0 : z ≠ 0 := by rintro rfl; simp at hz
-    have hC : y * z ^ 2 + y ^ 2 * z - a * y * z + y + z = 0 := by
-      linear_combination y * hz + z * hy
-    have hyz : y + z ≠ 0 := by
-      intro h
-      have hz' : z = -y := by linear_combination h
-      rw [hz'] at hC
-      exact ha (by
-        have : a * y ^ 2 = 0 := by linear_combination hC
-        simpa [hy0] using this)
+    obtain ⟨hy, hy0, hz0, hyz, -⟩ := nondegenerate_of_mem_triples ha ht
     have hs : s = (y ^ 2 + 1) / y := by rw [eq_div_iff hy0]; linear_combination -hy
     have hyz' : -y - z ≠ 0 := fun h => hyz (by linear_combination -h)
     have hzy : -z - y ≠ 0 := fun h => hyz (by linear_combination -h)
@@ -248,14 +252,7 @@ private theorem card_triples_eq (a : K) (ha : a ≠ 0) :
     · field_simp
       ring
   · rintro ⟨x, Y⟩ hp
-    simp only [curvePoints, Finset.coe_filter, Finset.mem_filter, Finset.mem_univ, true_and,
-      Set.mem_ofPred_eq] at hp
-    obtain ⟨hE, hx0, hx1⟩ := hp
-    have hx1' : x - 1 ≠ 0 := sub_ne_zero.2 hx1
-    have hY0 : Y ≠ 0 := by
-      rintro rfl
-      have : x * (x - 1) ^ 2 = 0 := by linear_combination -hE
-      simp [hx0, hx1'] at this
+    obtain ⟨-, hx0, hx1', hY0⟩ := nondegenerate_of_mem_curvePoints hp
     simp only [Prod.mk.injEq]
     refine ⟨?_, ?_⟩
     · field_simp

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/Graph/Kruskal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "225df94979528a3e148e2f6d26331e02de8f224d192f8293c574fe9859f8fa0e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: Expose the selected-edge count bound and lexicographic threshold connectivity, with self-loops omitted from the order condition.", "upstream_sha256": "b4929f15450ec870c4e29f4a38f371daeea5a1428ac7fd75ec441b4ea6f7811c"}
-  ]
-}
