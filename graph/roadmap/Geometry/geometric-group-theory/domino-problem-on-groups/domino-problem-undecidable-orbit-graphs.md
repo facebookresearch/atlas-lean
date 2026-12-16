@@ -24,7 +24,7 @@ None.
 - Prove that each coloring permitted by $F$ encodes an orbit graph of the substitution $0\mapsto00$ (Aubrun, Barbieri and Moutot, 2019, Section 4.1).
 - Prove that enriching $B$ with colors from a finite alphabet $\Sigma$ yields a subshift that is empty exactly when the subshift defined by nearest-neighbor forbidden patterns $F_\Sigma$ on an orbit graph of $0\mapsto00$ is empty (Aubrun, Barbieri and Moutot, 2019, Section 4.2, Lemma 9).
 - Prove that the enriched alphabet and its forbidden patterns can be computed from $\Sigma$ and $F_\Sigma$ (Aubrun, Barbieri and Moutot, 2019, Section 4.2, Theorem 11).
-- Prove that the domino problem is undecidable on every orbit graph of $0\mapsto00$ (used without proof in Aubrun, Barbieri and Moutot, 2019, Section 4, citing Kari).
+- Prove that the domino problem is undecidable on every orbit graph of $0\mapsto00$ (used without proof in Aubrun, Barbieri and Moutot, 2019, Section 4, citing Kari, *On the undecidability of the tiling problem*, 2008).
 - Define $R^{(n)}$ by applying replacement rules from $R$ to every letter for $n$ successive rounds, for a positive integer $n$ (Aubrun, Barbieri and Moutot, 2019, Section 4.2, Theorem 11).
 - Prove that $R^{(n)}$ has expanding eigenvalue $\lambda^n>2$ for a suitable positive integer $n$ (Aubrun, Barbieri and Moutot, 2019, Section 4.2, Theorem 11).
 - Prove that combining the simulations on the $n$ residue classes of rows produces an effectively specified subshift on $\Gamma_\Omega$ that is empty exactly when the prescribed subshift on an orbit graph of $0\mapsto00$ is empty (Aubrun, Barbieri and Moutot, 2019, Section 4.2, Theorem 11).
