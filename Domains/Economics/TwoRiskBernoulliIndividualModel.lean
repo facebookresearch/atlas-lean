@@ -73,7 +73,7 @@ private lemma marginal_probability {Ω : Type*} [MeasurableSpace Ω]
     linarith)) ((hI (measurableSet_singleton _)).inter (hJ (measurableSet_singleton _)))
 
 private lemma loss_moments {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (B I : Ω → ℝ)
+    (μ : Measure Ω) (B I : Ω → ℝ)
     (hB : Measurable B) (hI : Measurable I)
     (hv : ∀ᵐ ω ∂μ, I ω = 0 ∨ I ω = 1) (hIB : IndepFun I B μ)
     (hBsq : MemLp B 2 μ) :
