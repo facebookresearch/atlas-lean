@@ -4,26 +4,25 @@ What can the coefficients of a polynomial tell us about a root in the fraction f
 
 ## Clearing a denominator
 
-- [Clearing a root denominator in a localization](clearing-a-denominator-in-a-localization.md)
-- [The reduced numerator is a root of the scaled polynomial](the-numerator-as-a-scaled-root.md)
+- [Clearing a root denominator in a localization](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/RationalRoot.lean#L41 "scaleRoots_aeval_eq_zero_of_aeval_mk'_eq_zero")
+- [The reduced numerator is a root of the scaled polynomial](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/RationalRoot.lean#L49 "num_isRoot_scaleRoots_of_aeval_eq_zero")
 
 ## The two divisibility tests
 
-- [The numerator of a root divides the constant coefficient](the-numerator-and-the-constant-coefficient.md)
-- [The denominator of a root divides the leading coefficient](the-denominator-and-the-leading-coefficient.md)
+- [The numerator of a root divides the constant coefficient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/RationalRoot.lean#L68 "num_dvd_of_is_root")
+- [The denominator of a root divides the leading coefficient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/RationalRoot.lean#L88 "den_dvd_of_is_root")
 
 ## What monicity adds
 
 - [A fraction-field root of a monic polynomial belongs to the base ring](monic-roots-in-the-base-ring.md)
-- [A monic root is represented by a divisor of the constant coefficient](a-base-ring-divisor-representing-the-root.md)
+- [A monic root is represented by a divisor of the constant coefficient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/RationalRoot.lean#L118 "exists_integer_of_is_root_of_monic")
 
 ## Related results
 
-- [Rational root theorem](https://github.com/facebookresearch/atlas-lean/blob/538731db6bf8b2036d7a0d04495bd46a65577e66/graph/roadmap/RingTheory/factorization-domains/factorization-in-polynomial-rings/rational-root-theorem.md): the two tests together for integer polynomials and rational roots.
+- [Rational root theorem](../factorization-in-polynomial-rings/rational-root-theorem.md): the two tests together for integer polynomials and rational roots.
 - [Undergraduate ring theory: a reading guide](../../commutative-rings/undergraduate-ring-theory-reading-guide.md): section 8 gives an overview of the two divisibility tests.
-- [Evaluating a scaled polynomial at a scaled argument](https://github.com/facebookresearch/atlas-lean/blob/42d3a83a03ea5ab76f2c75c201d9e9361fb96505/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/evaluation.md)
-- [A scalar clears an element exactly when its denominator divides the scalar](https://github.com/facebookresearch/atlas-lean/blob/2d0978bae9e4dd75c4038f9fe575d0864a569a02/graph/roadmap/RingTheory/integral-extensions/denominators-of-algebraic-elements/divisibility-test.md)
-- [A primitive polynomial that divides over the field of fractions divides over the ring](https://github.com/facebookresearch/atlas-lean/blob/538731db6bf8b2036d7a0d04495bd46a65577e66/graph/roadmap/RingTheory/factorization-domains/factorization-in-polynomial-rings/primitive-divisor-over-the-fraction-field.md)
+- [Evaluating a scaled polynomial at a scaled argument](../../../Algebra/polynomials/univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/evaluation.md)
+- [A primitive polynomial that divides over the field of fractions divides over the ring](../factorization-in-polynomial-rings/primitive-divisor-over-the-fraction-field.md)
 
 ## Sources
 
