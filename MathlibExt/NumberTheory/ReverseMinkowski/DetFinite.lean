@@ -286,4 +286,3 @@ theorem one_le_norm_of_isStable {L : Submodule ℤ E} (hL : IsStable L) {y : E} 
   rwa [latticeDet_span_singleton hy] at h
 
 end MathlibExt.GeometryOfNumbers
-
