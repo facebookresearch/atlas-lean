@@ -12,7 +12,7 @@ The page assumes the coding of lists of tiles.
 
 ## Remarks
 
-The source states: "Clearly, the construction of the tiling formula $\phi_{\mathcal W}$ from a finite set of tiles $\mathcal W$ is computable. It therefore only remains to prove the tiling lemmas, Lemmas 3.3 and 3.4, which we now proceed to do." (p. 16), after announcing "We reduce the tiling problem to our setting by computably constructing, for each $\mathcal W$, a formula $\phi_{\mathcal W} \in \mathcal L$ such that $\phi_{\mathcal W}$ is valid if and only if $\mathcal W$ fails to tile the quadrant." (p. 7). The source fixes no coding of tile sets or of formulas; the page adds the coding of lists of tiles and the structural coding of formulas of the linked page, and states the computability from the listing, on which the tiling formula of the linked page depends.
+The source's claims beyond the statement above. Section 3 (p. 7) announces the reduction of the tiling problem as a computable construction, for each $\mathcal W$, of a formula $\phi_{\mathcal W} \in \mathcal L$ that is valid exactly when $\mathcal W$ does not tile the quadrant. After Definition 4.3 (p. 16) the source calls the computability of the construction of $\phi_{\mathcal W}$ from $\mathcal W$ evident, so that only Lemmas 3.3 and 3.4 remain to be proved. The source fixes no coding of tile sets or of formulas; the page adds the coding of lists of tiles and the structural coding of formulas of the linked page, and states the computability from the listing, on which the tiling formula of the linked page depends.
 
 ## Depends on
 

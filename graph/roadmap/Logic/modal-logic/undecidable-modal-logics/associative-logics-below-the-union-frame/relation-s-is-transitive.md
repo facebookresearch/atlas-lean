@@ -2,10 +2,6 @@
 
 Let $(X, R)$ be an [associative frame](../is-associative.md) and let $S$ be its [relation S](relation-s-of-an-associative-frame.md). Then $S$ is transitive: for all $x, y, z \in X$, if $xSy$ and $ySz$, then $xSz$.
 
-## Remarks
-
-The source states: "and note that, due to associativity, the relation $S$ is transitive: if $xSySz$, then $xSz$." (Remark 4.2, p. 14).
-
 ## Depends on
 
 - [The relation S of an associative frame](relation-s-of-an-associative-frame.md)
