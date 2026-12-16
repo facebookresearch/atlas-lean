@@ -144,11 +144,13 @@ private lemma dyadic {K : Set (ℝ × ℝ)} (hc : IsCompact K)
         exact ⟨t,rc it,(right it.1).trans et,er ▸ dt⟩
 
 /-- **Approximating compact interval-fiber relations by graphs without moving any height.**
-Suppose a compact planar set has a nonempty interval as its vertical section above each point
-of $[0,1]$. For every positive horizontal tolerance and any two admissible endpoint heights,
-there is a continuous real function taking those endpoint values whose graph on $[0,1]$ matches
-the relation above that interval in both directions. Matched points have identical height
-and their first coordinates differ by less than the tolerance.
+Let $K \subseteq \mathbb R^2$ be compact, and suppose that for each $x \in [0,1]$ the vertical
+section $\{y : (x,y) \in K\}$ is nonempty and contains every height between any two of its
+heights (a single point counts). Let $\varepsilon > 0$ and let $(0,A) \in K$ and $(1,B) \in K$.
+Then there is a continuous $f : \mathbb R \to \mathbb R$ with $f(0) = A$ and $f(1) = B$ such
+that each $x \in [0,1]$ has some $t \in [0,1]$ with $(t, f(x)) \in K$ and $|x - t| < \varepsilon$,
+and each $(x,y) \in K$ with $x \in [0,1]$ has some $t \in [0,1]$ with $f(t) = y$ and
+$|x - t| < \varepsilon$.
 
 Source: proved here. -/
 theorem horizontal_interpolation (K : Set (ℝ × ℝ)) (hc : IsCompact K)
