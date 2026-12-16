@@ -19,6 +19,12 @@ import Mathlib.Analysis.InnerProductSpace.l2Space
 The normalized singular coefficients of exact data are the Fourier coefficients of any
 preimage in the right singular system. Their synthesis therefore projects that preimage
 onto the orthogonal complement of the kernel.
+
+## References
+
+* [Clason][clason2021regularization], §3.1, Definition 3.2, Lemma 3.4, Theorem 3.5, Corollary 3.8;
+  §3.2, Theorem 3.10, (3.13)–(3.14), and pp. 23–24.
+* [Jin][jin2024computational2], Lecture 2, slides 5–7.
 -/
 
 open Filter Topology
