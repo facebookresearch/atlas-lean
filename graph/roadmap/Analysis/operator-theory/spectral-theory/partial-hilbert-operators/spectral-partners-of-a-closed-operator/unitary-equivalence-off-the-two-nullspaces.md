@@ -1,9 +1,10 @@
 # Unitary equivalence off the two nullspaces
 
-Let $H_0=A^*A$ and $H_1=AA^*$ for a densely defined closed operator on a separable complex Hilbert space. The polar isometry of $A$ restricts to a unitary operator $U:(\ker H_0)^\perp\to(\ker H_1)^\perp$ intertwining the two restricted operators. In other words, it takes $D(H_0)\cap(\ker H_0)^\perp$ onto $D(H_1)\cap(\ker H_1)^\perp$ and $H_1 Uu=U H_0u$ there. Here unitary means a surjective complex-linear isometry between the two orthogonal complements.
+Let $H_0=A^*A$ and $H_1=AA^*$ for a densely defined closed operator $A$ on a separable complex Hilbert space $H$. The polar isometry of $A$ restricts to a unitary operator $U:(\ker H_0)^\perp\to(\ker H_1)^\perp$ intertwining the two restricted operators. In other words, it takes $D(H_0)\cap(\ker H_0)^\perp$ onto $D(H_1)\cap(\ker H_1)^\perp$ and $H_1 Uu=U H_0u$ there. Here unitary means a surjective complex-linear isometry between the two orthogonal complements.
 
 ## Depends on
 
+- [Polar decomposition of a closed densely defined operator](../../polar-decomposition-of-closed-operators.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
 - [The adjoint of a partial linear map](../adjoint-of-a-partial-linear-map.md)
 
