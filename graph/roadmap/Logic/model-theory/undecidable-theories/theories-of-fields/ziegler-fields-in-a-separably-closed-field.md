@@ -1,6 +1,6 @@
 # Ziegler's subfields of a separably closed field of finite imperfection degree
 
-Let $p$ be a prime and $e \ge 1$, let $\widetilde{\mathbb F_p(t)}$ be an algebraic closure of the rational function field $\mathbb F_p(t)$, let $u_1, \ldots, u_e$ be [algebraically independent](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-family.md) over it, and let $L$ be a separable closure of $\widetilde{\mathbb F_p(t)}(u_1, \ldots, u_e)$. For each prime $q \neq p$ there is a subfield $K_q \subseteq L$ such that
+Let $p$ be a prime and $e \ge 1$, let $\widetilde{\mathbb F_p(t)}$ be an algebraic closure of the rational function field $\mathbb F_p(t)$, let $u_1, \ldots, u_e$ be [algebraically independent](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-family.md) over it, and let $L$ be a separable closure of $\widetilde{\mathbb F_p(t)}(u_1, \ldots, u_e)$. Here an *algebraic closure* of a field $F$ is an algebraic extension of $F$ that is algebraically closed, a *separable closure* of $F$ is a [separable](../../../../FieldTheory/extensions-and-closure/separable-extension.md) algebraic extension of $F$ with no proper separable algebraic extension, and a subset $X$ of a field $K$ is *definable with parameters* in $K$ in the language of rings if $X = \{x \in K : K \models \varphi(x, \bar b)\}$ for a first-order formula $\varphi(x, \bar y)$ of the language of rings and a tuple $\bar b$ of elements of $K$ (used without definition in Tyrrell, 2025, Sections 1 and 3). For each prime $q \neq p$ there is a subfield $K_q \subseteq L$ such that
 
 1. $\mathbb F_p[t]$ is definable with parameters in $K_q$ in the language of rings;
 2. every intermediate field $K_q \subseteq H \subseteq L$ that is finite and [separable](../../../../FieldTheory/extensions-and-closure/separable-extension.md) over $K_q$ has $[H : K_q] = 1$ or $q \mid [H : K_q]$.
@@ -16,19 +16,15 @@ Let $p$ be a prime and $e \ge 1$, let $\widetilde{\mathbb F_p(t)}$ be an algebra
 
 ## Expansion
 
-- Define the algebraic closure of a field (used without definition in Tyrrell, Section 1).
-- Define the separable closure of a field (used without definition in Tyrrell, Section 3).
-- Define definability with parameters of a subset of a structure (used without definition in Tyrrell, Section 1).
-- Define a valuation on a field (used without definition in Tyrrell, Section 3).
-- Define the value group of a valuation (used without definition in Tyrrell, Section 3).
-- Define the residue field of a valuation (used without definition in Tyrrell, Section 3).
-- Define discrete valuation (used without definition in Tyrrell, Section 3).
-- Define an extension of a valuation to an extension field (used without definition in Tyrrell, Section 3).
-- Define dependent valuations on a field (Tyrrell, Definition 3.4).
-- Prove that if $(H_1, v_1)$ is a discretely valued field, $H_2 / H_1$ a finite extension and $q$ a prime not dividing $[H_2 : H_1]$, then $v_1$ has an extension $v_2$ to $H_2$ such that $q$ does not divide the index $(v_2 H_2 : v_1 H_1)$ of the value group $v_1 H_1$ of $v_1$ in the value group $v_2 H_2$ of $v_2$ (used without proof in Tyrrell, Lemma 3.2, citing Ziegler, "Einige unentscheidbare Körpertheorien", Lemma 1).
-- Prove that if $(H, v)$ is a valued field, $q$ a prime distinct from the characteristic of its residue field, and $a \in H$ not in the set $H^q$ of $q$-th powers of elements of $H$, with $q \mid v(a)$, then $v$ has an extension $w$ to $H(\sqrt[q]{a})$ with the same value group (used without proof in Tyrrell, Lemma 3.3, citing Ziegler, "Einige unentscheidbare Körpertheorien", Lemma 2).
-- Prove that if $v_1, v_2$ are discrete valuations on a field $K$ whose valuation rings satisfy $\mathcal O_{v_1} \mathcal O_{v_2} \subsetneq K$, then $\mathcal O_{v_1} = \mathcal O_{v_2}$ (Tyrrell, Lemma 3.5).
-- Prove that if $v_1, \ldots, v_k$ are pairwise independent valuations on a field $E$, then for all $a_1, \ldots, a_k \in E$ and all $\gamma_j$ in the value group of $v_j$ there is $b \in E$ with $v_j(b - a_j) > \gamma_j$ for every $j$ (used without proof in Tyrrell, Section 3, citing Engler and Prestel, *Valued fields*, Theorem 2.4.1).
+- Define a valuation on a field $K$ as a surjective map $v : K \to \Gamma \cup \{\infty\}$ onto an ordered abelian group $\Gamma$, the value group $vK$ of $v$, with $v(a) = \infty$ exactly when $a = 0$, $v(ab) = v(a) + v(b)$ and $v(a + b) \ge \min(v(a), v(b))$ (used without definition in Tyrrell, 2025, Section 3).
+- Define the valuation ring $\mathcal O_v = \{a \in K : v(a) \ge 0\}$ of a valuation $v$ on $K$, its maximal ideal $\mathfrak m_v = \{a \in K : v(a) > 0\}$ and its residue field $\mathcal O_v / \mathfrak m_v$ (used without definition in Tyrrell, 2025, Section 3).
+- Define a valuation $v$ on $K$ to be discrete if its value group $vK$ is isomorphic to $\mathbb Z$ as an ordered group (used without definition in Tyrrell, 2025, Section 3).
+- Define an extension of a valuation $v$ on $K$ to a field extension $H \supseteq K$ as a valuation $w$ on $H$ with $\mathcal O_w \cap K = \mathcal O_v$ (used without definition in Tyrrell, 2025, Section 3).
+- Define valuations $v_1, v_2$ on a field $K$ to be dependent if the subring $\mathcal O_{v_1} \mathcal O_{v_2}$ of $K$ generated by their valuation rings is a proper subring of $K$, and independent otherwise (Tyrrell, 2025, Definition 3.4).
+- Prove that if $(H_1, v_1)$ is a discretely valued field, $H_2 / H_1$ a finite extension and $q$ a prime not dividing $[H_2 : H_1]$, then $v_1$ has an extension $v_2$ to $H_2$ such that $q$ does not divide the index $(v_2 H_2 : v_1 H_1)$ of the value group $v_1 H_1$ of $v_1$ in the value group $v_2 H_2$ of $v_2$ (used without proof in Tyrrell, 2025, Lemma 3.2, citing Ziegler, "Einige unentscheidbare Körpertheorien", 1982, Lemma 1).
+- Prove that if $(H, v)$ is a valued field, $q$ a prime distinct from the characteristic of its residue field, and $a \in H$ not in the set $H^q$ of $q$-th powers of elements of $H$, with $q \mid v(a)$, then $v$ has an extension $w$ to $H(\sqrt[q]{a})$ with the same value group (used without proof in Tyrrell, 2025, Lemma 3.3, citing Ziegler, "Einige unentscheidbare Körpertheorien", 1982, Lemma 2).
+- Prove that if $v_1, v_2$ are discrete valuations on a field $K$ whose valuation rings satisfy $\mathcal O_{v_1} \mathcal O_{v_2} \subsetneq K$, then $\mathcal O_{v_1} = \mathcal O_{v_2}$ (Tyrrell, 2025, Lemma 3.5).
+- Prove that if $v_1, \ldots, v_k$ are pairwise independent valuations on a field $E$, then for all $a_1, \ldots, a_k \in E$ and all $\gamma_j$ in the value group of $v_j$ there is $b \in E$ with $v_j(b - a_j) > \gamma_j$ for every $j$ (used without proof in Tyrrell, 2025, Section 3, citing Engler and Prestel, *Valued fields*, 2005, Theorem 2.4.1).
 
 ## Sources
 
