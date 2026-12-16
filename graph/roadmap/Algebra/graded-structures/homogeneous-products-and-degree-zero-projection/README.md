@@ -4,25 +4,23 @@ Every homogeneous component gives an additive projection. A homogeneous factor l
 
 ## Components and homogeneous factors
 
-- [Additive projection onto a homogeneous component](projecting-to-one-degree.md)
-- [A homogeneous left factor selects a component of the right factor](a-homogeneous-left-factor.md)
-- [A homogeneous right factor selects a component of the left factor](a-homogeneous-right-factor.md)
+- [Additive projection onto a homogeneous component](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/GradedAlgebra/Basic.lean#L98 "GradedRing.proj")
+- [A homogeneous left factor selects a component of the right factor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/GradedAlgebra/Basic.lean#L127 "DirectSum.coe_decompose_mul_add_of_left_mem")
+- [A homogeneous right factor selects a component of the left factor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/GradedAlgebra/Basic.lean#L132 "DirectSum.coe_decompose_mul_add_of_right_mem")
 
 ## Degree zero
 
-- [Projection to the degree-zero piece as a semiring homomorphism](projecting-to-degree-zero.md)
-- [The degree-zero projection retracts the inclusion](retracting-the-inclusion.md)
+- [Projection to the degree-zero piece as a semiring homomorphism](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/GradedAlgebra/Basic.lean#L287 "GradedRing.projZeroRingHom'")
+- [The degree-zero projection retracts the inclusion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/GradedAlgebra/Basic.lean#L294 "GradedRing.projZeroRingHom'_apply_coe")
 
 ## Maps between graded semirings
 
-- [Restricting a degree-preserving map to the zero pieces](restricting-a-graded-map.md)
-- [Degree-preserving maps commute with extracting components](mapping-a-component.md)
+- [Restricting a degree-preserving map to the zero pieces](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/GradedAlgebra/RingHom.lean#L269 "GradedRingHom.gradedZeroRingHom")
+- [Degree-preserving maps commute with extracting components](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/GradedAlgebra/RingHom.lean#L301 "GradedRingHom.map_directSumDecompose")
 
 ## Related results
 
-- [The irrelevant ideal of a graded semiring](https://github.com/facebookresearch/atlas-lean/blob/756084124bba2c6a555d837046908f321601849d/graph/roadmap/RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/irrelevant-ideal.md)
-- [A submodule closed under all degree projections](https://github.com/facebookresearch/atlas-lean/blob/eb6df8d2bbb7bbbc22fea9192be0a94b6ecb003d/graph/roadmap/Algebra/graded-structures/homogeneous-submodules-and-subsemirings/projection-closed-submodule.md)
-- [A semiring filtration compatible with the unit and multiplication](https://github.com/facebookresearch/atlas-lean/blob/3f040368773aeea96a163f1225745654db774e25/graph/roadmap/Algebra/graded-structures/filtered-rings-and-additive-groups/semiring-filtration.md)
+- [The irrelevant ideal of a graded semiring](../../../RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/irrelevant-ideal.md)
 
 ## Sources
 
