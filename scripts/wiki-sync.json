@@ -120847,6 +120847,8 @@
 "MathlibExt.GameTheory.FairDivision.TopTradingEnvyCycle.TopTradingCycle": "f3a8bfbe65ca45e0",
 "MathlibExt.GameTheory.FairDivision.TopTradingEnvyCycle.TopTradingCycle.swapped": "b189a16145ab4e3b",
 "MathlibExt.GameTheory.FairDivision.TopTradingEnvyCycle.topTradingEnvyCycleElimination": "ce4f3888e11869a9",
+"MathlibExt.GameTheory.FamilyMembershipRelief.own": "f5bce069c7583095",
+"MathlibExt.GameTheory.FamilyMembershipRelief.pooling": "258e3b23cabca640",
 "MathlibExt.GameTheory.FictitiousPlay.IsRobinsonPlay": "bbe4a761209745fd",
 "MathlibExt.GameTheory.FictitiousPlay.IsRobinsonPlay.eventually_gap_le": "f2f07f86a22a212b",
 "MathlibExt.GameTheory.FictitiousPlay.IsRobinsonPlay.exists_saddle_bounds": "33c5bb965a606b5c",
