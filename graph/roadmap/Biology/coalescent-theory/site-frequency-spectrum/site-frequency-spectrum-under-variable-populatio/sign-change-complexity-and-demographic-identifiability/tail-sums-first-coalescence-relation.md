@@ -30,9 +30,13 @@ The case $n=2$ is included.
 - [Tail sums of epoch-length means](epoch-length-tail-sums.md)
 - [Expected time to the first coalescence](../first-coal-mean.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-- Prove that $\psi_{n,k}=\sum_{m=k}^{n}a_{km}c_m$ for $2\le k\le n$ (Polanski, Bobrowski and Kimmel 2003; Bhaskar–Song, §2.2, eq. (8)).
+- Prove that $\psi_{n,k}=\sum_{m=k}^{n}a_{km}c_m$ for $2\le k\le n$ (used without proof in Bhaskar and Song, 2014, §2.2, eq. (8), citing A. Polanski, A. Bobrowski and M. Kimmel, “A note on distributions of times to coalescence, under time-dependent population size”, 2003).
 
 ## Sources
 
