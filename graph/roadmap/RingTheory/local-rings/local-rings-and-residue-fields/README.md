@@ -3,6 +3,7 @@
 ## Recognizing local rings
 
 - [The nonunit ideal criterion for a local ring](nonunit-ideal-criterion.md)
+- [A maximal ideal plus an outside element is the whole ring](maximal-ideal-plus-outside-element.md)
 - [Testing locality on one plus a maximal ideal](one-plus-maximal-ideal-criterion.md)
 - [A unit test for locality using complementary elements](unit-or-one-minus-unit-test.md)
 - [The Jacobson radical of a local ring is its maximal ideal](jacobson-radical-of-a-local-ring.md)
