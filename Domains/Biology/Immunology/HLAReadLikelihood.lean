@@ -180,15 +180,6 @@ Source: Shukla et al. (2015), Online Methods, “Allele inference”,
 <https://doi.org/10.1038/nbt.3344>. -/
 def unalignedPenalty (n m : ℕ) : ℝ := (phredErrorProb 93 / 3) ^ (n + m)
 
-/-- For any end lengths `n,m` in bases, `log (unalignedPenalty n m) = (n+m) log(10^(-93/10)/3)`.
-Here `log` is the natural logarithm; the per-base factor is the Q93 mismatch probability.
-
-Source: Shukla et al. (2015), Online Methods, “Allele inference”,
-<https://doi.org/10.1038/nbt.3344>. -/
-theorem log_unalignedPenalty (n m : ℕ) :
-    Real.log (unalignedPenalty n m) = ((n + m : ℕ) : ℝ) * Real.log (phredErrorProb 93 / 3) :=
-  Real.log_pow _ _
-
 variable {A : Type*}
 
 /-- For a pair aligned to allele `a`, the likelihood is `L₁ L₂ D`, the product of its two end
@@ -381,7 +372,7 @@ theorem log_pairLikelihood (run : List ℕ) (r : ReadPair A) (a : A)
           Real.log (insertFrequency run r.insertSize)
       | none => ((r.left.length + r.right.length : ℕ) : ℝ) * Real.log (phredErrorProb 93 / 3) := by
   cases ha : r.alignment a with
-  | none => simp [pairLikelihood, ha, log_unalignedPenalty]
+  | none => simp [pairLikelihood, ha, unalignedPenalty, Real.log_pow]
   | some xy =>
     obtain ⟨x, y⟩ := xy
     simp only [pairLikelihood, ha] at h ⊢
