@@ -76,7 +76,8 @@ There is an array of real numbers $a_{m,n}$, indexed from zero, with a convergen
 every row and every column. Summing the row sums gives zero, whereas the partial sums of the
 column sums tend to $+\infty$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Exercise 5B.2(a) in Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+p. 135 (not read; unverified). The example and its proof are derived here. -/
 theorem exists_double_series_zero_rows_divergent_columns :
     ∃ a : ℕ → ℕ → ℝ, (∀ m, Summable (a m)) ∧ (∀ n, Summable (fun m ↦ a m n)) ∧
       HasSum (fun m ↦ ∑' n, a m n) 0 ∧
@@ -94,7 +95,9 @@ For the cancellation array of the constant sequence $u_n=1$ write $a_{m,n}$ for 
 row $m$ has $m+1$ at index $m$ and $-(m+1)$ at index $m+1$. At least one entry is negative,
 and the absolute values are not summable as a single family indexed by $\mathbb N^2$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: posed as Exercise 5B.2(b) in Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+p. 135 (not read; unverified). The formal rendering of its answer (a negative entry, and absolute
+values not summable over $\mathbb N^2$) and its proof are derived here. -/
 theorem rowCancellationArray_one_negative_not_summable_abs :
     (∃ m n, rowCancellationArray (fun _ ↦ 1) m n < 0) ∧
       ¬Summable (fun p : ℕ × ℕ ↦ |rowCancellationArray (fun _ ↦ 1) p.1 p.2|) := by
