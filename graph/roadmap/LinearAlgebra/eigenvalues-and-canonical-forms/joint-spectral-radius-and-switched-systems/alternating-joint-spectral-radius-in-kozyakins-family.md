@@ -44,8 +44,8 @@ None.
 
 ## Expansion
 
-- Prove that $\rho(A_1(t_k),A_2(t_k))<1$ for all sufficiently large $k$ (used without proof in Ahmadi and Jungers, §2, proof of Theorem 3, pp. 8–9, citing Kozyakin).
-- Prove that $\rho(A_1(u_k),A_2(u_k))>1$ for all sufficiently large $k$ (used without proof in Ahmadi and Jungers, §2, proof of Theorem 3, pp. 8–9, citing Kozyakin).
+- Prove that $\rho(A_1(t_k),A_2(t_k))<1$ for all sufficiently large $k$ (used without proof in Ahmadi and Jungers, 2016, §2, proof of Theorem 3, pp. 8–9, citing V. S. Kozyakin, *Algebraic unsolvability of problem of absolute stability of desynchronized systems*, 1990).
+- Prove that $\rho(A_1(u_k),A_2(u_k))>1$ for all sufficiently large $k$ (used without proof in Ahmadi and Jungers, 2016, §2, proof of Theorem 3, pp. 8–9, citing V. S. Kozyakin, *Algebraic unsolvability of problem of absolute stability of desynchronized systems*, 1990).
 
 ## Sources
 
