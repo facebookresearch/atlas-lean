@@ -25,8 +25,8 @@ This file extends `CSLibExt.Databases.RelationalAlgebra` without changing it.
 
 ## References
 
-* S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-  Exercise 5.8.
+* [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+  (Exercise 5.8)][abiteboul1995foundations].
 -/
 
 @[expose] public section
@@ -40,9 +40,10 @@ $T$ of attributes and finite sets $r$ and $s$ of tuples, the division of $r$ by 
 the tuples $t \in \pi_{S \setminus T}(r)$ such that $\{t\} \bowtie s \subseteq r$, where
 $\pi_{S \setminus T}$ is projection onto $S \setminus T$ and $\bowtie$ is the natural join.
 
-Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
-(Exercise 5.8, p. 99), where division is defined for $r$ over $S$ and $s$ over $T$ with
-$T \subseteq S$; allowing arbitrary $S$, $T$, $r$ and $s$ is a modelling choice made here. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Exercise 5.8, p. 99)][abiteboul1995foundations], where division is defined for $r$ over $S$ and $s$
+over $T$ with $T \subseteq S$; allowing arbitrary $S$, $T$, $r$ and $s$ is a modelling choice made
+here. -/
 def divide [DecidableEq A] [DecidableEq D] [Fintype A] (S T : Finset A)
     (r s : Finset (Tuple A D)) : Finset (Tuple A D) :=
   (project (S \ T) r).filter fun t => join {t} s ⊆ r
@@ -52,8 +53,9 @@ finite sets $S$ and $T$ of attributes and finite sets $r$ and $s$ of tuples, a t
 the division of $r$ by $s$ if and only if $t \in \pi_{S \setminus T}(r)$ and
 $\{t\} \bowtie s \subseteq r$.
 
-Source: derived here, from the definition of division in S. Abiteboul, R. Hull and V. Vianu,
-*Foundations of Databases*, Addison-Wesley, 1995 (Exercise 5.8, p. 99). -/
+Source: derived here, from the definition of division in [S. Abiteboul, R. Hull and V. Vianu,
+*Foundations of Databases*, Addison-Wesley, 1995 (Exercise 5.8, p. 99)][abiteboul1995foundations].
+-/
 theorem mem_divide [DecidableEq A] [DecidableEq D] [Fintype A] {S T : Finset A}
     {r s : Finset (Tuple A D)} {t : Tuple A D} :
     t ∈ divide S T r s ↔ t ∈ project (S \ T) r ∧ join {t} s ⊆ r := by
@@ -78,9 +80,9 @@ is, a finite set of tuples each defined exactly on $S$. Then for every finite se
 the division of $r$ by $s$ is $\pi_X(r) \setminus \pi_X((\pi_X(r) \bowtie s) \setminus r)$, an
 expression in projection, natural join and difference.
 
-Source: derived here, for Exercise 5.8 (p. 99) of S. Abiteboul, R. Hull and V. Vianu,
-*Foundations of Databases*, Addison-Wesley, 1995, which asks for division to be expressed in the
-named algebra. -/
+Source: derived here, for [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*,
+Addison-Wesley, 1995 (Exercise 5.8, p. 99)][abiteboul1995foundations], which asks for division to be
+expressed in the named algebra. -/
 theorem divide_eq_sdiff [DecidableEq A] [DecidableEq D] [Fintype A] {S T : Finset A}
     {r : Finset (Tuple A D)} (s : Finset (Tuple A D)) (hr : IsOver S r) :
     divide S T r s =
@@ -109,8 +111,9 @@ theorem divide_eq_sdiff [DecidableEq A] [DecidableEq D] [Fintype A] {S T : Finse
 finite sets $S$ and $T$ of attributes and all finite sets $r$, $r'$ and $s$ of tuples, if
 $r \subseteq r'$, then the division of $r$ by $s$ is contained in the division of $r'$ by $s$.
 
-Source: derived here, for Exercise 5.8 (p. 99) of S. Abiteboul, R. Hull and V. Vianu,
-*Foundations of Databases*, Addison-Wesley, 1995, which asks whether division is monotone. -/
+Source: derived here, for [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*,
+Addison-Wesley, 1995 (Exercise 5.8, p. 99)][abiteboul1995foundations], which asks whether division
+is monotone. -/
 theorem divide_mono_left [DecidableEq A] [DecidableEq D] [Fintype A] {S T : Finset A}
     {r r' s : Finset (Tuple A D)} (h : r ⊆ r') : divide S T r s ⊆ divide S T r' s := by
   intro t ht
@@ -122,8 +125,9 @@ theorem divide_mono_left [DecidableEq A] [DecidableEq D] [Fintype A] {S T : Fins
 finite sets $S$ and $T$ of attributes and all finite sets $r$, $s$ and $s'$ of tuples, if
 $s \subseteq s'$, then the division of $r$ by $s'$ is contained in the division of $r$ by $s$.
 
-Source: derived here, for Exercise 5.8 (p. 99) of S. Abiteboul, R. Hull and V. Vianu,
-*Foundations of Databases*, Addison-Wesley, 1995, which asks whether division is monotone. -/
+Source: derived here, for [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*,
+Addison-Wesley, 1995 (Exercise 5.8, p. 99)][abiteboul1995foundations], which asks whether division
+is monotone. -/
 theorem divide_anti_right [DecidableEq A] [DecidableEq D] [Fintype A] {S T : Finset A}
     {r s s' : Finset (Tuple A D)} (h : s ⊆ s') : divide S T r s' ⊆ divide S T r s := by
   intro t ht
