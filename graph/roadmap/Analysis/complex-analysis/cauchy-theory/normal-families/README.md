@@ -6,7 +6,7 @@
 - [Montel's theorem](montel.md)
 - [Vitali's convergence theorem](vitali.md)
 
-## Boundedness and compactness
+## Local boundedness and equicontinuity
 
-- [Local boundedness of a family of functions](boundedness-on-compact-subsets.md)
-- [Equicontinuity of locally bounded holomorphic families](equicontinuity-of-compactly-bounded-analytic-families.md)
+- [Local boundedness of a family of functions](locally-bounded-family.md)
+- [Equicontinuity of locally bounded holomorphic families](equicontinuity-of-locally-bounded-holomorphic-families.md)
