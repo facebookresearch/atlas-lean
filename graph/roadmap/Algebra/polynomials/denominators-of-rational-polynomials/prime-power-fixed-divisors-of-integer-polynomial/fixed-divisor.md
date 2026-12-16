@@ -22,7 +22,7 @@ Form the subring of rational polynomials taking integer values, then span the se
 
 ## Related results
 
-- [Integer-valued rational polynomials in a set of variables](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md), for the ambient ring in any set of variables.
+- [Integer-valued rational polynomials in a set of variables](../../../../RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md), for the ambient ring in any set of variables.
 - [Denominator of a rational polynomial](../polynomial-denominator.md), for denominators of coefficients.
 
 ## Sources

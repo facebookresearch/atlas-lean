@@ -23,7 +23,6 @@ Use contraction along the inclusion of integer-coefficient polynomials into the 
 
 ## Related results
 
-- [Fixed-divisor alternative for coprime moduli](https://github.com/facebookresearch/atlas-lean/blob/ae4026902f10c4e7be7aa448d46849a8ba81800a/MathlibExt/NumberTheory/PolynomialFixedDivisorCover.lean#L23-L32), which instead tests a cover by several coprime moduli.
 - [Denominator one characterizes integer polynomials](../polynomial-denominator-eq-one-iff.md), for the stronger coefficient condition.
 
 ## Sources

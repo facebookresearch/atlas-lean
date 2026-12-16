@@ -28,9 +28,8 @@ A rational polynomial can take integer values even when it has a nontrivial coef
 - [Divisibility by a polynomial denominator](../polynomial-denominator-dvd-iff.md)
 - [Denominator after natural scaling](../polynomial-denominator-nat-cast-mul.md)
 - [Denominator one characterizes integer polynomials](../polynomial-denominator-eq-one-iff.md)
-- [Integer-valued rational polynomials in a set of variables](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md), for integer-valued polynomials as the ambient ring.
-- [Binomial polynomials form an integral basis in one variable](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-polynomial-basis.md), for the binomial basis in one variable.
-- [Fixed-divisor alternative for coprime moduli](https://github.com/facebookresearch/atlas-lean/blob/ae4026902f10c4e7be7aa448d46849a8ba81800a/MathlibExt/NumberTheory/PolynomialFixedDivisorCover.lean#L23-L32), for a different condition involving several coprime moduli.
+- [Integer-valued rational polynomials in a set of variables](../../../../RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md), for integer-valued polynomials as the ambient ring.
+- [Binomial polynomials form an integral basis in one variable](../../../../RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-polynomial-basis.md), for the binomial basis in one variable.
 
 ## Sources
 

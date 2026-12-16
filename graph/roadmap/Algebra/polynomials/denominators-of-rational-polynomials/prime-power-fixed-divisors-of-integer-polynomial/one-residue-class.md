@@ -8,10 +8,10 @@ An integer polynomial belongs to the ideal on the right if and only if $p^n\mid 
 
 ## Depends on
 
+- [Primary ideals and their specified radicals](../../../../RingTheory/noetherian-and-artinian-rings/primary-decomposition/primary-ideal.md)
 - [Value conditions at individual p-adic integers](adic-value-ideals.md)
 - [Integer polynomials with all values divisible by a prime power](prime-power-value-ideal.md)
 - [Congruence modulo an element of an additive commutative monoid](../../../../GroupTheory/group-basics/congruence-modulo.md)
-- [Lasker–Noether theorem: primary decomposition in a Noetherian module](../../../../RingTheory/noetherian-and-artinian-rings/lasker-noether-theorem.md)
 - [Radical of an ideal](../../../../RingTheory/commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 - [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
 
@@ -21,7 +21,6 @@ An integer polynomial belongs to the ideal on the right if and only if $p^n\mid 
 - [Approximations as sums of p-adic digits](../../../../NumberTheory/p-adic-numbers/p-adic-expansions/appr-eq-sum-padic-digit.md)
 - [First-order Taylor expansion of a polynomial](../../../zeros-of-polynomials/taylor-expansion-and-double-roots/exists-unique-taylor-remainder.md), for divisibility of $f(X)-f(a)$ by $X-a$ over the integers.
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
-- [Lasker–Noether theorem: primary decomposition in a Noetherian module](../../../../RingTheory/noetherian-and-artinian-rings/lasker-noether-theorem.md)
 
 ## Expansion
 
