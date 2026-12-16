@@ -35,7 +35,9 @@ $\phi$ is any function `Submodule ℤ (EuclideanSpace ℝ (Fin n)) → ℝ`, eva
   $t$.
 * `IncGDDInput`, `IncGDD`: given a basis, a target $t$, $n$ linearly independent vectors
   $S = (s_1, \dots, s_n)$ of $L$ and a real number $r > \gamma\phi(L)$, a vector $s$ of $L$ with
-  $\|s - t\| \le \|S\|/g + r$, where $\|S\| = \max_i \|s_i\|$.
+  $\|s - t\| \le \|S\|/g + r$, where $\|S\| = \max_i \|s_i\|$. The planned page on these
+  problems writes the case $g = 8$ as $\mathrm{IncGDD}^{\phi}_\gamma$; Micciancio and Regev keep $g$
+  and write $\mathrm{IncGDD}^{\phi}_{\gamma,8}$ (Lemmas 5.10 and 5.11).
 
 `SVP`, `GIVP`, `SIVP`, `GDD` and `IncGDD` take the condition $\gamma \ge 1$ on the approximation
 factor, and `IncGDD` also $g > 0$, as hypothesis arguments that none of their conditions involves.
@@ -194,10 +196,8 @@ $S = (s_1, \dots, s_n)$ of vectors of $L$ linearly independent over $\mathbb{R}$
 number $r > \gamma\,\phi(L)$. A vector $s \in \mathbb{R}^n$ is an acceptable output of
 $\mathrm{IncGDD}^{\phi}_{\gamma,g}$ on the input $I$ exactly when
 $$s \in L, \qquad \|s - t\| \le \frac{\|S\|}{g} + r,$$
-where $\|S\| = \max_i \|s_i\|$, which is $0$ for $n = 0$. The page *Shortest vector,
-independent vectors and guaranteed distance decoding problems* writes the case $g = 8$ as
-$\mathrm{IncGDD}^{\phi}_\gamma$. The hypotheses $\gamma \ge 1$ and $g > 0$ are conventions of this
-page: the conditions above do not involve them.
+where $\|S\| = \max_i \|s_i\|$, which is $0$ for $n = 0$. The hypotheses $\gamma \ge 1$ and
+$g > 0$ are conventions of this page: the conditions above do not involve them.
 
 Source: D. Micciancio and O. Regev, *Worst-Case to Average-Case Reductions Based on Gaussian
 Measures*, SIAM Journal on Computing 37(1), 2007, Definition 5.6, with $\|S\|$ as in
