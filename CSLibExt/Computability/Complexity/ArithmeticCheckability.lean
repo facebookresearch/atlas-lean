@@ -110,11 +110,11 @@ canonical encoding writes an integer as its sign and the binary expansion of its
 
 Source: Russell Impagliazzo, Valentine Kabanets and Antonina Kolokolova, "An Axiomatic Approach to
 Algebrization", *Proceedings of the 41st ACM Symposium on Theory of Computing (STOC 2009)*, 2009,
-https://doi.org/10.1145/1536414.1536509 (Section 2, Definition 2.1), for the polynomial families
-this oracle applies to. The source also uses such families as oracles (Section 2, Theorem 2.3) but
-does not fix how a machine queries them; this convention, an encoded list of integers in and the
-value of the family there out, with the answer $0$ on a bitstring that encodes no list, is derived
-here. -/
+https://doi.org/10.1145/1536414.1536509 (Definition 2.1, Section 2), for polynomial families, the
+sequences this oracle is used with. The source also uses such families as oracles (Theorem 2.3,
+Section 2) but does not fix how a machine queries them; this convention, an encoded list of integers
+in and the value of the family there out, with the answer $0$ on a bitstring that encodes no list,
+is derived here. -/
 noncomputable def familyOracle (f : (n : ℕ) → MvPolynomial (Fin n) ℤ) (s : List Bool) : ℤ :=
   match bitDecode (α := List ℤ) s with
   | some y => MvPolynomial.eval y.get (f y.length)

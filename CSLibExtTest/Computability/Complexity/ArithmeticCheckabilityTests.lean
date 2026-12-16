@@ -22,8 +22,7 @@ and a self-algebrizing oracle. -/
 namespace Cslib.Complexity.ArithmeticCheckability
 
 open MvPolynomial MetaMathlibExt.BitstringEncoding
-open MetaMathlibExt (BitstringEncoding)
-open Cslib.Complexity.Classes (IsPolyTimeWithOracle evalOracle)
+open Cslib.Complexity.Classes (isPolyTimeWithOracle_const)
 
 /-- The sums $f_n = y_1 + \dots + y_n$. -/
 private noncomputable def sumFamily (n : ℕ) : MvPolynomial (Fin n) ℤ := ∑ i, X i
@@ -75,14 +74,6 @@ example : ¬ ExtendsUnderProjection (fun n => (0 : MvPolynomial (Fin n) ℤ)) fi
   simpa [evalBits, firstBit] using h [true]
 
 /-! ### Polynomial-time families and the classes ALG-PF and ALG-PF∗ -/
-
-/-- A constant map is computable in polynomial time with any oracle, by a machine that makes no
-query: with zero rounds it outputs `final` on the empty history. -/
-private theorem isPolyTimeWithOracle_const {α β γ : Type} [BitstringEncoding α]
-    [BitstringEncoding β] [BitstringEncoding γ] (O : List Bool → γ) (b : β) :
-    IsPolyTimeWithOracle O (fun _ : α => b) :=
-  ⟨0, 0, fun _ => [], fun _ => b, Cslib.Complexity.isPolyTime_const _,
-    Cslib.Complexity.isPolyTime_const _, fun _ => by simp [evalOracle]⟩
 
 /-- The constant family $f_n = 1$ is polynomial-time computable. -/
 example : IsPolyTimeFamily (fun n => (1 : MvPolynomial (Fin n) ℤ)) :=
