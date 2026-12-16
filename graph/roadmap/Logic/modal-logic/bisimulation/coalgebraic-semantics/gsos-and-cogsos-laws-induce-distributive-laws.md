@@ -14,10 +14,10 @@ None.
 
 ## Expansion
 
-- Prove that two distributive laws $\lambda, \lambda'$ with $\lambda \circ \iota B^\infty = \lambda' \circ \iota B^\infty$ are equal (stated without proof in Klin and Nachyła, Lemma 16(a)).
-- Prove that two distributive laws $\lambda, \lambda'$ with $\pi\Sigma^* \circ \lambda = \pi\Sigma^* \circ \lambda'$ are equal (stated without proof in Klin and Nachyła, Lemma 16(b)).
-- Prove that every GSOS law and every coGSOS law yields a distributive law of $\Sigma^*$ over $B^\infty$ (used without proof in Klin and Nachyła, proof sketch of Theorem 17, citing Turi and Plotkin).
-- Prove that the distributive law constructed from a GSOS or coGSOS law extends the associated natural transformation $\Sigma B^\infty \Rightarrow B\Sigma^*$ (stated without proof in Klin and Nachyła, proof sketch of Theorem 17).
+- Prove that two distributive laws $\lambda, \lambda'$ with $\lambda \circ \iota B^\infty = \lambda' \circ \iota B^\infty$ are equal (stated without proof in Klin and Nachyła, 2014, Lemma 16(a)).
+- Prove that two distributive laws $\lambda, \lambda'$ with $\pi\Sigma^* \circ \lambda = \pi\Sigma^* \circ \lambda'$ are equal (stated without proof in Klin and Nachyła, 2014, Lemma 16(b)).
+- Prove that every GSOS law and every coGSOS law yields a distributive law of $\Sigma^*$ over $B^\infty$ (used without proof in Klin and Nachyła, 2014, proof sketch of Theorem 17, citing Turi and Plotkin, *Towards a mathematical operational semantics*, 1997).
+- Prove that the distributive law constructed from a GSOS or coGSOS law extends the associated natural transformation $\Sigma B^\infty \Rightarrow B\Sigma^*$ (stated without proof in Klin and Nachyła, 2014, proof sketch of Theorem 17).
 
 ## Sources
 

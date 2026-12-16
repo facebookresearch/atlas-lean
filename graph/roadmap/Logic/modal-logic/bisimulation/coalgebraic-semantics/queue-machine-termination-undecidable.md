@@ -12,8 +12,8 @@ None.
 
 ## Expansion
 
-- Prove that termination from the initial configuration is undecidable for classical queue machines, which in each step remove exactly one letter and append a word (used without proof in Klin and Nachyła, proof of Theorem 19, citing Kozen).
-- Prove that every classical queue machine can be simulated by a queue machine as above that terminates from $(q_1, \$)$ exactly when the classical machine terminates from its initial configuration (Klin and Nachyła, proof of Theorem 19).
+- Prove that termination from the initial configuration is undecidable for classical queue machines, which in each step remove exactly one letter and append a word (used without proof in Klin and Nachyła, 2014, proof of Theorem 19, citing Kozen, *Automata and computability*, 1997).
+- Prove that every classical queue machine can be simulated by a queue machine as above that terminates from $(q_1, \$)$ exactly when the classical machine terminates from its initial configuration (Klin and Nachyła, 2014, proof of Theorem 19).
 
 ## Sources
 
