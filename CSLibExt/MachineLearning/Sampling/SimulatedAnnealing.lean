@@ -151,6 +151,7 @@ theorem annealStep_eq_mhStep [Nonempty S] (hR : ∀ x y, R x y = R y x) {T : ℝ
   · rw [hy, zero_mul, zero_mul]
   · simp only [key x y hy]
 
+omit [DecidableEq S] in
 /-- Detailed balance of the annealing step for the Gibbs law. -/
 theorem gibbs_detailedBalance [Nonempty S] (hR : ∀ x y, R x y = R y x) {T : ℝ}
     (hT : 0 < T) (x y : S) :
@@ -159,6 +160,7 @@ theorem gibbs_detailedBalance [Nonempty S] (hR : ∀ x y, R x y = R y x) {T : �
   rw [h]
   exact mh_detailedBalance _ _ x y
 
+omit [DecidableEq S] in
 /-- The Gibbs law is stationary for the annealing step. -/
 theorem bind_annealStep [Nonempty S] (hR : ∀ x y, R x y = R y x) {T : ℝ}
     (hT : 0 < T) :
@@ -400,6 +402,7 @@ theorem depth_lt_top_of_localMin (hSI : StronglyIrreducible R V) {s : S}
       _ ≤ ENNReal.ofReal E' := iInf_le _ hP
   exact lt_of_le_of_lt hle ENNReal.ofReal_lt_top
 
+omit [DecidableEq S] in
 /-- Under SI, `d*` is finite. -/
 theorem dStar_lt_top (hSI : StronglyIrreducible R V) : dStar R V < ⊤ := by
   have hall : ∀ s : S, (⨆ _ : IsHajekLocalMin R V s ∧ s ∉ globalMinSet V,
