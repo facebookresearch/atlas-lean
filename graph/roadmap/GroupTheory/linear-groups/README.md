@@ -29,3 +29,4 @@ Groups of matrices over fields and rings: SL2, PGL2 and SU(2) and their conjugac
 - [Unipotent groups in characteristic zero: central series, exponential map and sections](unipotent-groups-in-characteristic-zero.md)
 - [Decision problems for matrix groups](decision-problems-for-matrix-groups/README.md)
 - [Discrete projective actions](discrete-projective-actions/README.md)
+- [Kourovka 19.48: closed elementary nets](kourovka19-problem48/README.md)

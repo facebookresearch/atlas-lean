@@ -23,7 +23,7 @@ so the Banach–Mazur distance from any $n$-dimensional normed space $(\mathbb{R
 ## Proof depends on
 
 - [Existence and uniqueness of John's maximal-volume inscribed ellipsoid](john-maximal-volume-ellipsoid.md)
-- [Support function](../../../straszewicz-s-theorem/supp-func.md)
+- [Support function](../../../exposed-and-extreme-faces/straszewicz-s-theorem/supp-func.md)
 
 ## Sources
 

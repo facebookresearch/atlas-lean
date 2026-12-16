@@ -204,14 +204,14 @@ lemma bc46_parentFunneling_of_correctedParentGeometry (ω : ConfigSpace (Sym2 (S
   refine ⟨b, bc45_armDepthRank ω n, bc45_armForestPar ω n, hdataC,
     bc45_armDepthRank_injective ω n, ?_⟩
   intro x hxbox htri y hybox htriy hxy hconn hlt
-  obtain ⟨hparT, hpadj, hprank⟩ :=
+  obtain ⟨hparT, hpadj, _⟩ :=
     bc45_rooting_spec ω n x hxbox htri y hybox htriy hxy hconn hlt
   obtain ⟨hloc, hself, hmiss⟩ := hclauses x hxbox htri y hybox htriy hxy hconn hlt
   refine ⟨hloc, hself, fun hxne => ?_⟩
   have hxT : x ∈ tfc_trifFinset ω n := tfc_mem_trifFinset.mpr ⟨hxbox, htri⟩
   have hyT : y ∈ tfc_trifFinset ω n := tfc_mem_trifFinset.mpr ⟨hybox, htriy⟩
   have hrs : Connected d (removeSite y ω) x (bc45_armForestPar ω n y) :=
-    bc45_rootWard_connected ω n hxT hyT hxy hconn hlt hpadj hparT hprank
+    bc45_rootWard_connected ω n hxT hyT hxy hconn hlt hpadj hparT
   have hbxy : b x ≠ y := hmiss hxne
   obtain ⟨_, hedge, _⟩ := hdata x hxbox htri
   have hlink : Connected d (removeSite y ω) x (b x) :=
