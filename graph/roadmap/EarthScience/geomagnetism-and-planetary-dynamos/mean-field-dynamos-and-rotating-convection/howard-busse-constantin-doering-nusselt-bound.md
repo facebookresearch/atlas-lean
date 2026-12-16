@@ -36,6 +36,6 @@ None.
 
 ## Sources
 
-- Howard, L. N. (1963). Heat transport by turbulent convection. *Journal of Fluid Mechanics* 17.
-- Busse, F. H. (1969). On Howard's upper bound for heat transport by turbulent convection. *Journal of Fluid Mechanics* 37, pp. 457-477, [DOI:10.1017/s0022112069000668](https://doi.org/10.1017/s0022112069000668).
-- Doering, C. R. and Constantin, P. (1996). Variational bounds on energy dissipation in incompressible flows. III. Convection. *Physical Review E* 53.
+- Howard, L. N. (1963). Heat transport by turbulent convection. *Journal of Fluid Mechanics* 17(3), pp. 405-432, [DOI:10.1017/s0022112063001427](https://doi.org/10.1017/s0022112063001427) (not read; unverified).
+- Busse, F. H. (1969). On Howard's upper bound for heat transport by turbulent convection. *Journal of Fluid Mechanics* 37(3), pp. 457-477, [DOI:10.1017/s0022112069000668](https://doi.org/10.1017/s0022112069000668) (not read; unverified).
+- Doering, C. R. and Constantin, P. (1996). Variational bounds on energy dissipation in incompressible flows. III. Convection. *Physical Review E* 53(6), pp. 5957-5981, [DOI:10.1103/physreve.53.5957](https://doi.org/10.1103/physreve.53.5957) (not read; unverified).

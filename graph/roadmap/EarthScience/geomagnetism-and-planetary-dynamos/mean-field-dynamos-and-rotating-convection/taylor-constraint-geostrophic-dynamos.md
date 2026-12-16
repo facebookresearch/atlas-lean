@@ -16,7 +16,6 @@ $$
 
 ## Depends on
 
-- [Alfvén's frozen-in magnetic flux theorem](../kinematic-dynamo-and-antidynamo-theorems/alfven-frozen-in-magnetic-flux.md)
 - [The vorticity equation of an ideal incompressible fluid](../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 
 ## Proof depends on
@@ -25,5 +24,6 @@ None.
 
 ## Sources
 
-- Taylor, J. B. (1963). The magneto-hydrodynamics of a rotating fluid and the earth's dynamo problem. *Proceedings of the Royal Society of London A* 274, pp. 274-283, [DOI:10.1098/rspa.1963.0130](https://doi.org/10.1098/rspa.1963.0130).
-- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*. Cambridge University Press, [DOI:10.1017/9781107588691](https://doi.org/10.1017/9781107588691).
+- Taylor, J. B. (1963). The magneto-hydrodynamics of a rotating fluid and the earth's dynamo problem. *Proceedings of the Royal Society of London A* 274(1357), pp. 274-283, [DOI:10.1098/rspa.1963.0130](https://doi.org/10.1098/rspa.1963.0130) (not read; unverified).
+- Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*, 1st edition. Cambridge University Press, Ch. 6, §6.6.1 "The Taylor Theorem", pp. 285-286 (not read; unverified).
+- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*, 1st edition. Cambridge University Press, Ch. 13, §13.6.1 "Necessary condition for a steady solution U(x)", pp. 384-385, [DOI:10.1017/9781107588691](https://doi.org/10.1017/9781107588691) (not read; unverified).

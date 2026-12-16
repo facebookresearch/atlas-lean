@@ -24,15 +24,14 @@ Let the core be $\{|\mathbf{x}|<c\}$ and let $S=\{|\mathbf{x}|=c\}$. The core is
 
 ## Depends on
 
-- [Alfvén's frozen-in magnetic flux theorem](../kinematic-dynamo-and-antidynamo-theorems/alfven-frozen-in-magnetic-flux.md)
 - [Mie–Elsasser poloidal–toroidal decomposition on spherical shells](mie-elsasser-poloidal-toroidal-decomposition.md)
 
 ## Proof depends on
 
-- [Alfvén's frozen-in magnetic flux theorem](../kinematic-dynamo-and-antidynamo-theorems/alfven-frozen-in-magnetic-flux.md)
+None.
 
 ## Sources
 
-- Roberts, P. H. and Scott, S. (1965). On analysis of the secular variation. 1. A hydromagnetic constraint: theory. *Journal of Geomagnetism and Geoelectricity* 17, pp. 137-151, [DOI:10.5636/jgg.17.137](https://doi.org/10.5636/jgg.17.137).
-- Backus, G. E. (1968). Kinematics of geomagnetic secular variation in a perfectly conducting core. *Philosophical Transactions of the Royal Society of London A* 263, pp. 239-266, [DOI:10.1098/rsta.1968.0014](https://doi.org/10.1098/rsta.1968.0014).
-- Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*. Cambridge University Press.
+- Roberts, P. H. and Scott, S. (1965). On analysis of the secular variation. 1. A hydromagnetic constraint: theory. *Journal of Geomagnetism and Geoelectricity* 17(2), pp. 137-151, [DOI:10.5636/jgg.17.137](https://doi.org/10.5636/jgg.17.137) (not read; unverified).
+- Backus, G. E. (1968). Kinematics of geomagnetic secular variation in a perfectly conducting core. *Philosophical Transactions of the Royal Society of London A* 263(1141), pp. 239-266, [DOI:10.1098/rsta.1968.0014](https://doi.org/10.1098/rsta.1968.0014) (not read; unverified).
+- Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*, 1st edition. Cambridge University Press, Ch. 6, §6.4.1 "The Hypothesis of Roberts and Scott" and §6.4.2 "Null-Flux Curves", pp. 247-260 (not read; unverified).

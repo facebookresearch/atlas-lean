@@ -35,4 +35,4 @@ In both cases $\mathrm{Ra}_c=\min_{a>0}\mathrm{Ra}(a)$. Setting $\mathrm{Ta}=Q=0
 
 ## Sources
 
-- Chandrasekhar, S. (1961). *Hydrodynamic and Hydromagnetic Stability*. Oxford University Press.
+- Chandrasekhar, S. (1961). *Hydrodynamic and Hydromagnetic Stability*, 1st edition. Clarendon Press, Oxford, Ch. III (Bénard convection in a rotating layer; large-Taylor-number onset on p. 97) and Ch. IV (Bénard convection in a vertical magnetic field) (not read; unverified).

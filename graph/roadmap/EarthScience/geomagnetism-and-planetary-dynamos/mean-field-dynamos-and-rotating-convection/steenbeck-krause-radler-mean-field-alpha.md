@@ -24,8 +24,7 @@ So whenever $\alpha\ne0$, every scale with $0<k<|\alpha|/\eta_T$ grows exponenti
 
 ## Depends on
 
-- [Alfvén's frozen-in magnetic flux theorem](../kinematic-dynamo-and-antidynamo-theorems/alfven-frozen-in-magnetic-flux.md)
-- [Cowling's axisymmetric anti-dynamo theorem](../kinematic-dynamo-and-antidynamo-theorems/cowling-axisymmetric-antidynamo-theorem.md)
+None.
 
 ## Proof depends on
 
@@ -33,6 +32,5 @@ None.
 
 ## Sources
 
-- Steenbeck, M., Krause, F. and Rädler, K.-H. (1966). Berechnung der mittleren Lorentz-Feldstärke für ein elektrisch leitendes Medium in turbulenter, durch Coriolis-Kräfte beeinflußter Bewegung. *Zeitschrift für Naturforschung A* 21, pp. 369-376, [DOI:10.1515/zna-1966-0401](https://doi.org/10.1515/zna-1966-0401).
-- Krause, F. and Rädler, K.-H. (1980). *Mean-Field Magnetohydrodynamics and Dynamo Theory*. Pergamon Press, [DOI:10.1515/9783112729694](https://doi.org/10.1515/9783112729694).
-- Moffatt, H. K. (1978). *Magnetic Field Generation in Electrically Conducting Fluids*. Cambridge University Press.
+- Steenbeck, M., Krause, F. and Rädler, K.-H. (1966). Berechnung der mittleren Lorentz-Feldstärke für ein elektrisch leitendes Medium in turbulenter, durch Coriolis-Kräfte beeinflußter Bewegung. *Zeitschrift für Naturforschung A* 21(4), pp. 369-376, [DOI:10.1515/zna-1966-0401](https://doi.org/10.1515/zna-1966-0401) (not read; unverified).
+- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*, 1st edition. Cambridge University Press, Ch. 7, §7.5 "First-order smoothing" (pp. 195-196) and §7.10 "Lagrangian approach to the weak diffusion limit" (pp. 206-209), and Ch. 9, §9.2 "Free modes of the α²-dynamo" (pp. 233-236), [DOI:10.1017/9781107588691](https://doi.org/10.1017/9781107588691) (not read; unverified).
