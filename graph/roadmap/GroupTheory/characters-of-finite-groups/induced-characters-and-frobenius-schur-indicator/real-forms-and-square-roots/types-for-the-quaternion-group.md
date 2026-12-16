@@ -18,4 +18,4 @@ Attach the quaternion group of order eight and its character table from Davighi,
 
 ## Sources
 
-Source: J. Davighi, B. Gripaios and N. Lohitsiri, [*Anomalies of non-Abelian finite groups via cobordism*](https://arxiv.org/pdf/2207.10700v2), arXiv:2207.10700v2, §4.2, pp. 12–13, Table 3 and the indicator classification immediately after it on p. 13; equation (2.6), p. 7, specifies the signs.
+Source: J. Davighi, B. Gripaios and N. Lohitsiri, [*Anomalies of non-Abelian finite groups via cobordism*](https://arxiv.org/pdf/2207.10700v2), arXiv:2207.10700v2, §4.2, pp. 12–13, Table 3 and the indicator classification in the paragraph beginning with the application of the Frobenius–Schur indicator on p. 13; equation (2.6), p. 7, gives the signs and uses the term *pseudo-real* for the type with indicator $-1$.

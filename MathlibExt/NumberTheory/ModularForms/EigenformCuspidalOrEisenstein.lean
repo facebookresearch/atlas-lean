@@ -66,7 +66,7 @@ theorem heckeOp_toArithmeticFunction_eq_smul {k p : ℕ} (hp : p.Prime) {c : ℕ
     simp [toArithmeticFunction, hn]
 
 -- `q`-coefficients of `f - a g` for modular forms on `Γ₁(N)`.
-theorem qCoeff_sub_smul [NeZero N] {k : ℤ} {F G : Type*} [FunLike F ℍ ℂ] [FunLike G ℍ ℂ]
+theorem qCoeff_sub_smul {k : ℤ} {F G : Type*} [FunLike F ℍ ℂ] [FunLike G ℍ ℂ]
     [ModularFormClass F ((Gamma1 N : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)) k]
     [ModularFormClass G ((Gamma1 N : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)) k]
     (f : F) (g : G) (a : ℂ) (n : ℕ) :

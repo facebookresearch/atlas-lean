@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Finite Colimit Support](exists-finite-sum.md)
 - [Extend Homotopy](extend-hom-naturality.md)
@@ -330,3 +330,4 @@ Topics added since this subject's fields were last revised.
 - [Interchange Idempotent](op-eq-op-of-interchange-of-idempotent.md)
 - [Chebyshev Second Kind Binet](sub-mul-eq-pow-succ-sub-pow-succ-of-recu.md)
 - [Sum Inv Erase Inequality](sum-div-sum-erase-le-sum-one-div.md)
+- [Hermite's signature theorem](hermite-trace-form-signature.md)

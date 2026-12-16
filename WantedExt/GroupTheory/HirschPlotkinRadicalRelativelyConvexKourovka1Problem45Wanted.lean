@@ -26,7 +26,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.Order.CompletePartialOrder
 public import MathlibExt.GroupTheory.Orderability
-public import WantedExt.GroupTheory.LocallyNilpotentShared
+public import MathlibExt.GroupTheory.LocallyNilpotentShared
 
 @[expose] public section
 
