@@ -1,10 +1,8 @@
 # Schreier refinement theorem
 
-Let $G$ be a group. A *subnormal series* of $G$ is a chain of subgroups $G = G_0 \supseteq G_1 \supseteq \cdots \supseteq G_n = 1$ in which each $G_{i+1}$ is normal in $G_i$; repetitions $G_i = G_{i+1}$ are allowed, and the *factors* are the quotients $G_i / G_{i+1}$. A *refinement* of such a series is a subnormal series that contains every $G_i$ among its terms. Two subnormal series are *equivalent* if there is a bijection between their nontrivial factors under which corresponding factors are isomorphic; trivial factors, from repeated terms, are ignored.
+Let $G$ be a group. A *subnormal series* of $G$ is a chain of subgroups $G = G_0 \supseteq G_1 \supseteq \cdots \supseteq G_n = 1$ in which each $G_{i+1}$ is normal in $G_i$; repetitions $G_i = G_{i+1}$ are allowed, and the *factors* are the quotients $G_i / G_{i+1}$. A *refinement* of such a series is a subnormal series that contains every $G_i$ among its terms. Two subnormal series are *equivalent* if there is a bijection between the occurrences of nontrivial factors in the two series under which corresponding factors are isomorphic; trivial factors, from repeated terms, are ignored.
 
 Then any two subnormal series of $G$ have refinements that are equivalent to each other. The same holds with normal series, in which every term is normal in $G$, and normal refinements.
-
-Not part of the statement: the usual proof inserts the subgroups $G_{i+1}(G_i \cap H_j)$ and $H_{j+1}(G_i \cap H_j)$ and gives refinements of the same length $nm$ whose factors, trivial ones included, correspond bijectively. A composition series has no refinements other than those obtained by repeating terms, which only add trivial factors; so for two composition series the theorem gives the Jordan–Hölder theorem.
 
 ## Sources
 
