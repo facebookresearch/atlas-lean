@@ -14,4 +14,4 @@ An atom with zero joint mass contributes zero. No stationarity assumption is mad
 ## Sources
 
 - T. Schreiber, "Measuring information transfer", Physical Review Letters 85 (2000), 461–464, <https://doi.org/10.1103/PhysRevLett.85.461> (numbering of arXiv:nlin/0001042v1: Eqs. (1) and (4)).
-- O. Stetter, D. Battaglia, J. Soriano and T. Geisel, "Model-free reconstruction of excitatory neuronal connectivity from calcium imaging signals", PLoS Computational Biology 8 (2012), e1002653, Materials and Methods ("Generalized Transfer Entropy"), Eq. (9), <https://doi.org/10.1371/journal.pcbi.1002653> (PMC3426566).
+- O. Stetter, D. Battaglia, J. Soriano and T. Geisel, "Model-free reconstruction of excitatory neuronal connectivity from calcium imaging signals", PLoS Computational Biology 8 (2012), e1002653, Materials and Methods, [Eq. (9)](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1002653#pcbi.1002653.e191) (PMC3426566).
