@@ -37,7 +37,7 @@ end EvalEvalBC
 example {F : Type*} [Field F] (k : Type*) [Field k] [Algebra F k] [DecidableEq k]
     [IsAlgClosed k] (W : WeierstrassCurve F) :
     (1 : AddMonoid.End (W.baseChange k).toAffine.Point) ∈ rationalEndSubring k W :=
-  one_mem_rationalEndSubring k W
+  Subring.one_mem _
 
 /-! A non-geometric additive map is not rational. -/
 
