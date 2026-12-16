@@ -1,6 +1,6 @@
 # Positive eigenvalues with two free ends
 
-For the beam free at $x=0$ and $x=L$, the positive spatial eigenvalues are the same as for two clamped ends: they are the values $k^4$ for $k>0$ satisfying $\cosh(kL)\cos(kL)=1$. The shapes need not be the same. The free-free eigenfunction at such a root is in the family
+For the beam free at $x=0$ and $x=L$, the positive spatial eigenvalues are the same as for two clamped ends: they are the values $k^4$ for $k>0$ satisfying $\cosh(kL)\cos(kL)=1$. The eigenfunctions differ. The free-free eigenfunction at such a root is in the family
 
 $$X(x)=A(\cosh(kx)+\cos(kx))+B(\sinh(kx)+\sin(kx)),$$
 

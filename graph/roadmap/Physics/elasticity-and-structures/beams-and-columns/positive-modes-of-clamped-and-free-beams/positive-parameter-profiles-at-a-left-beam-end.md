@@ -1,11 +1,10 @@
 # Positive-parameter profiles at a left beam end
 
-Write a positive spatial parameter as $\lambda=k^4$ with $k>0$. The clamped and free profiles in Example 4.2.8 have the following forms:
+Let $L,k>0$ and $X\in C^4([0,L];\mathbb R)$ satisfy $X^{(4)}=k^4X$ in the interior. The following are the solution families with the indicated left-end conditions, each parametrized by unique real $A,B$; every displayed combination solves the problem.
 
-- Clamped at $0$: $X(x)=A(\cosh(kx)-\cos(kx))+B(\sinh(kx)-\sin(kx))$.
-- Two free ends: $X(x)=A(\cosh(kx)+\cos(kx))+B(\sinh(kx)+\sin(kx))$.
+- For $X(0)=X^{\prime}(0)=0$: $X(x)=A(\cosh(kx)-\cos(kx))+B(\sinh(kx)-\sin(kx))$.
+- For $X^{\prime\prime}(0)=X^{(3)}(0)=0$: $X(x)=A(\cosh(kx)+\cos(kx))+B(\sinh(kx)+\sin(kx))$.
 
-The right-end conditions restrict $A,B$ in an eigenmode. For the separated displacement $u(x,t)=X(x)T(t)$, the time factor satisfies $T''+Kk^4T=0$.
 
 ## Depends on
 
