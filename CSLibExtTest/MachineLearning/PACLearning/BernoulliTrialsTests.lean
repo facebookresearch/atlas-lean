@@ -28,7 +28,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
     (X : Fin 7 → Ω → ℝ) (hind : iIndepFun X μ) (hmeas : ∀ i, Measurable (X i))
     (h01 : ∀ i ω, X i ω = 0 ∨ X i ω = 1) (hp : ∀ i, 1 / 2 ≤ μ.real {ω | X i ω = 1}) :
     μ.real {ω | ∑ i, X i ω < (1 : ℕ)} < 1 / 2 := by
-  refine measureReal_sum_lt_lt_inv X hind hmeas h01 (by norm_num) hp le_rfl ?_
+  refine measureReal_sum_lt_lt_inv X hind hmeas h01 (by norm_num) hp ?_
   have := Real.log_two_lt_d9
   push_cast
   norm_num at this ⊢
