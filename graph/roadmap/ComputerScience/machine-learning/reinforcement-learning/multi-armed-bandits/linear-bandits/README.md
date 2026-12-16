@@ -20,10 +20,6 @@ The lemma's page and the pages on the model, LinUCB, its regret and the confiden
 - [Regret of LinUCB when the confidence sets contain the parameter](regret-of-linucb-on-the-confidence-event.md)
 - [Confidence ellipsoid of regularized least squares](confidence-ellipsoid-of-regularized-least-squares.md)
 
-## Related topics
-
-- [The information matrix is positive definite](../../../../../Analysis/control-theory/recursive-least-squares/pos-def-rls-information.md): with $P_0 = V_0^{-1}$ its information matrix is the Gram matrix $V_t$, so it also states that $V_t$ is positive definite when $V_0$ is.
-
 ## Adversarial linear bandits
 
 In an adversarial linear bandit the learner plays, in each round, a point of a finite set $\mathcal K \subset \mathbb R^d$,
@@ -34,3 +30,7 @@ gives regret of order $\sqrt{n d \ln N}$ over $n$ rounds for $N$ points (Bubeck 
 
 - [Exp2 with John's exploration](exp2-with-john-s-exploration.md)
 - [Regret of Exp2 with John's exploration](regret-of-exp2-with-john-s-exploration.md)
+
+## Related topics
+
+- [The information matrix is positive definite](../../../../../Analysis/control-theory/recursive-least-squares/pos-def-rls-information.md): with $P_0 = V_0^{-1}$ its information matrix is the Gram matrix $V_t$, so it also states that $V_t$ is positive definite when $V_0$ is.
