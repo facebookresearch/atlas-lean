@@ -276,7 +276,7 @@ connected resistor graph, the Kron-reduced port conductance matrix is positive d
 every grounded network solution satisfies the reduced port law, the interior reconstruction,
 and the corrected dissipation split. -/
 theorem groundedKron_correct {nN nB : ℕ} {m p : Type*} [Fintype m] [Fintype p]
-    [DecidableEq m] [DecidableEq p] (tail head : Fin nB → Fin nN) (Rset : Finset (Fin nB))
+    [DecidableEq p] (tail head : Fin nB → Fin nN) (Rset : Finset (Fin nB))
     (Rval : Fin nB → ℝ) (hR : ∀ e ∈ Rset, 0 < Rval e) (ground : Fin nN)
     (hconn : (resistorGraph tail head Rset).Connected) (σ : m ⊕ p ≃ {v // v ≠ ground})
     (φ j : Fin nN → ℝ) (hground : φ ground = 0)
@@ -303,7 +303,7 @@ theorem groundedKron_correct {nN nB : ℕ} {m p : Type*} [Fintype m] [Fintype p]
 potential solves the network exactly when its port part solves the reduced port law and its
 interior part is the reconstruction. -/
 theorem groundedKCL_iff_reduced {nN nB : ℕ} {m p : Type*} [Fintype m] [Fintype p]
-    [DecidableEq m] [DecidableEq p] (tail head : Fin nB → Fin nN) (Rset : Finset (Fin nB))
+    [DecidableEq p] (tail head : Fin nB → Fin nN) (Rset : Finset (Fin nB))
     (Rval : Fin nB → ℝ) (hR : ∀ e ∈ Rset, 0 < Rval e) (ground : Fin nN)
     (hconn : (resistorGraph tail head Rset).Connected) (σ : m ⊕ p ≃ {v // v ≠ ground})
     (φ j : Fin nN → ℝ) (hground : φ ground = 0) :
