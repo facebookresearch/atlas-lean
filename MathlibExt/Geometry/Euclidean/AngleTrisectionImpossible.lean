@@ -218,19 +218,8 @@ private lemma tower_two_pow (n : ℕ) (F : Fin (n + 1) → IntermediateField ℚ
           = (a : ℝ) := by
         intro a
         exact IntermediateField.coe_inclusion hle a
-      have hcompat : ∀ x : ℚ, algebraMap ↥(F j.castSucc) ↥(F j.succ)
-          (algebraMap ℚ ↥(F j.castSucc) x) = algebraMap ℚ ↥(F j.succ) x := by
-        intro x
-        apply Subtype.val_injective
-        rw [hval]
-        simp
-      have htower : IsScalarTower ℚ ↥(F j.castSucc) ↥(F j.succ) := by
-        constructor
-        intro x y z
-        simp only [Algebra.smul_def]
-        rw [map_mul, hcompat]
-        ring
-      have := htower
+      have : IsScalarTower ℚ ↥(F j.castSucc) ↥(F j.succ) :=
+        IsScalarTower.of_algHom (IntermediateField.inclusion hle)
       have hdvd : Module.finrank ↥(F j.castSucc) ↥(F j.succ) ∣ 2 :=
         step_dvd _ _ b hb hval hspan
       have hmul : Module.finrank ℚ ↥(F j.succ)
@@ -286,44 +275,9 @@ private lemma trisect_pow_contradiction (Flast : IntermediateField ℚ ℝ) (n :
   have hadj_le : IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)} ≤ Flast :=
     IntermediateField.adjoin_le_iff.mpr
       (Set.singleton_subset_iff.mpr hcF)
-  let : Algebra ↥(IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)}) ↥Flast :=
-    RingHom.toAlgebra (IntermediateField.inclusion hadj_le).toRingHom
-  have hval : ∀ a : ↥(IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)}),
-      ((algebraMap ↥(IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)}) ↥Flast a
-        : ↥Flast) : ℝ) = (a : ℝ) := by
-    intro a
-    exact IntermediateField.coe_inclusion hadj_le a
-  have hcompat : ∀ x : ℚ, algebraMap
-      ↥(IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)}) ↥Flast
-      (algebraMap ℚ ↥(IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)}) x)
-      = algebraMap ℚ ↥Flast x := by
-    intro x
-    apply Subtype.val_injective
-    rw [hval]
-    simp
-  have htower : IsScalarTower ℚ
-      ↥(IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)}) ↥Flast := by
-    constructor
-    intro x y z
-    simp only [Algebra.smul_def]
-    rw [map_mul, hcompat]
-    ring
-  have := htower
-  have : Module ↥(IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)}) ↥Flast :=
-    Algebra.toModule
-  have := Module.Free.of_divisionRing ℚ
-    ↥(IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)})
-  have := Module.Free.of_divisionRing
-    ↥(IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)}) ↥Flast
-  have hmul : Module.finrank ℚ
-      ↥(IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)})
-      * Module.finrank ↥(IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)})
-        ↥Flast
-      = Module.finrank ℚ ↥Flast :=
-    Module.finrank_mul_finrank ℚ
-      ↥(IntermediateField.adjoin ℚ {Real.cos (Real.pi / 9)}) ↥Flast
-  rw [hfr3] at hmul
-  have h3dvd : 3 ∣ Module.finrank ℚ ↥Flast := ⟨_, hmul.symm⟩
+  have h3dvd : 3 ∣ Module.finrank ℚ ↥Flast := by
+    rw [← hfr3]
+    exact IntermediateField.finrank_dvd_of_le_right hadj_le
   have h32 : (3 : ℕ) ∣ 2 ^ n := h3dvd.trans hpow
   have h32' : (3 : ℕ) ∣ 2 := Nat.Prime.dvd_of_dvd_pow (by norm_num) h32
   norm_num at h32'
