@@ -21,12 +21,15 @@ Without sine the truth of such sentences is decidable, since [Presburger arithme
 
 ## Proof depends on
 
-None.
+- [Member codes every finite subset of the grid](member-codes-every-finite-subset-of-the-grid.md)
+- [Admissible and Member are exists-forall definable](member-is-exists-forall-definable.md)
 
 ## Expansion
 
-The proof gives an $\exists^{10}\forall^{14}$ $\sin$-PA formula $\mathrm{Member}(\mathbf{X}, s, t)$ with $\mathbf{X} \in \mathbb{N}^4$ such that every finite set $S \subseteq \mathbb{N}^2$ equals $\{(s,t) : \mathrm{Member}(\mathbf{X}, s, t)\}$ for some $\mathbf{X}$; the construction codes finite sets through best approximations of $\sin X$ from below by values $\sin Y$ with $Y \le d$, using that the values $\sin n$, $n \in \mathbb{N}$, are dense in $[-1,1]$, in place of the Ostrowski representations used for irrational scalar multiplication. A result implicit in Hieronymi, Nguyen and Pak then shows that any expansion of $(\mathbb{N}, <, +)$ by a $6$-ary predicate coding all finite subsets of $\mathbb{N}^2$ in this way has an undecidable set of true $\exists^{50}\forall^3$ sentences with at most $242$ occurrences of the predicate, because it interprets the weak monadic second-order theory of the grid $(\mathbb{N}^2, s_1, s_2)$, which is undecidable. Substituting $\mathrm{Member}$ gives the bound $K = 3388$. A complete expansion links pages for the undecidability of the weak monadic second-order theory of the grid and for the coding result of Hieronymi, Nguyen and Pak.
+- Derive the coding obstruction for an expansion of $(\mathbb N,<,+)$ by a six-place predicate $P$. A tuple $\mathbf X\in\mathbb N^4$ selects the grid points $(s,t)$ for which $P(\mathbf X,s,t)$ holds. If these slices include every finite subset of $\mathbb N^2$, four numbers suffice to name an arbitrary finite grid configuration. Show how the reduction encodes finite computation histories this way: existential variables supply a code and universal tests check its local constraints. A decision procedure for the resulting $\exists^{50}\forall^3$ sentences with at most $242$ occurrences of $P$ would then decide whether an accepting history exists (used without proof in Blanchard and Hieronymi, 2024, Fact 3.1, citing P. Hieronymi, D. Nguyen and I. Pak, *Presburger arithmetic with algebraic scalar multiplications*, 2021, proof of Theorem 7.1).
+- Prove that every $\sin$-PA formula with quantifiers over $\mathbb{N}$ is equivalent to a $\sin$-PA formula with quantifiers over $\mathbb{Z}$ with the same quantifier blocks and block sizes (stated without proof in Blanchard and Hieronymi, 2024, Section 3).
 
 ## Sources
 
 - E. Blanchard and P. Hieronymi, "Decidability bounds for Presburger arithmetic extended by sine", *Annals of Pure and Applied Logic* 175(10), 2024, article 103487, doi:[10.1016/j.apal.2024.103487](https://doi.org/10.1016/j.apal.2024.103487); read as arXiv:2204.00099v2 ([arXiv](https://arxiv.org/abs/2204.00099v2)), whose numbering is used: Theorems A and B of the introduction, Section 3 with Fact 3.1, derived from Hieronymi, Nguyen and Pak, and Proposition 5.1 in the conclusion.
+- P. Hieronymi, D. Nguyen and I. Pak, "Presburger arithmetic with algebraic scalar multiplications", *Logical Methods in Computer Science* 17(3), 2021, proof of Theorem 7.1.
