@@ -15,3 +15,6 @@ Numerical and polynomial invariants of graphs such as degree sequences, arborici
 
 - [Šoltés's problem for the Wiener index](soltes-problem-for-the-wiener-index.md)
 - [Theta Sandwich and Perfect Graph Optimization](theta-sandwich-and-perfect-graph-optimization/README.md)
+- [Degree sequences](degree-sequences/README.md)
+- [Linear arrangements](linear-arrangements/README.md)
+- [Resolving Set Locally Finite](finite-neighbor-set-of-resolving.md)

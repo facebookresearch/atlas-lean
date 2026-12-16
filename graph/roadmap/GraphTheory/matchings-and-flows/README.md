@@ -25,3 +25,4 @@ Matchings and factors in graphs, stable matchings, and flows in networks, includ
 - [T-joins, dijoins, arborescences, and multicommodity flows](t-joins-dijoins-and-network-flows/README.md)
 - [Gallai-Edmonds Structure and Blossoms](gallai-edmonds-structure-and-blossoms/README.md)
 - [Concave generalized flows](concave-generalized-flows/README.md)
+- [Hall's marriage theorem](hall-s-marriage-theorem/README.md)

@@ -1,4 +1,4 @@
-# Hypercube Path Decomposition
+# Path decompositions
 
 - [Has Path Edge Partition](has-path-edge-partition.md)
 - [Has Path Edge Partition iff vertex Sequences](has-path-edge-partition-iff-vertex-seque.md)

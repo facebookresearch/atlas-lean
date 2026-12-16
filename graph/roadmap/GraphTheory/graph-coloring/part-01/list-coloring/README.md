@@ -17,3 +17,4 @@
 - [The partial list colouring number $\lambda_t$](lambda-min.md)
 - [Iradmusa's partial list colouring conjecture](conjecture-2.md)
 - [Negation of Iradmusa's Conjecture 1 on partial list coloring, as a statement](conjecture-refuted-2.md)
+- [List Hadwiger Linear Bound](list-hadwiger-linear-bound/README.md)

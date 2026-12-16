@@ -26,7 +26,6 @@ Graphs studied through groups and matrices: Cayley and vertex-transitive graphs,
 - [Strongly regular graphs](part-01/strongly-regular-graphs/README.md)
 - [ε-light vertex sets](part-01/light-vertex-sets/README.md)
 - [Andrásfai graph](part-01/andrasfai-graph.md)
-- [Cayley digraph](part-01/directed-cayley-graph.md)
 - [Cayley's formula](part-01/cayley-formula.md)
 - [Coxeter graph](part-01/coxeter-graph.md)
 - [Edge-transposition graph](part-01/edge-transposition-graph.md)
@@ -34,6 +33,7 @@ Graphs studied through groups and matrices: Cayley and vertex-transitive graphs,
 - [Moore graph](part-01/is-moore-graph.md)
 - [Petersen graph](part-01/petersen-graph.md)
 - [Powers of a weighted adjacency matrix sum the weights of walks](part-01/adj-matrix-pow-weighted-walk-sum.md)
+- [Cayley graphs and digraphs](part-01/cayley-graphs-and-digraphs/README.md)
 
 ## [Part 2 of 2](part-02/README.md)
 
@@ -49,3 +49,5 @@ Graphs studied through groups and matrices: Cayley and vertex-transitive graphs,
 - [Laplacian scores of weighted graph signals](part-02/laplacian-scores-of-weighted-graph-signals/README.md)
 - [Laplacian spectrum of path graphs](part-02/laplacian-spectrum-of-path-graphs/README.md)
 - [Spectral inequalities for graphs](part-02/spectral-inequalities-for-graphs/README.md)
+- [Spectra of digraphs](part-02/spectra-of-digraphs/README.md)
+- [Chip-firing and sandpile groups](part-02/chip-firing-and-sandpile-groups/README.md)

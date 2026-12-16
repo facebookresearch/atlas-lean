@@ -8,3 +8,4 @@
 - [Erdős Problem 752 (cycle lengths in graphs of large girth)](large-girth-many-cycle-lengths.md)
 - [Erdős Problem 72 (a density-zero set of unavoidable cycle lengths)](zero-density-unavoidable-cycle-lengths.md)
 - [Resolution of Erdős Problem 72](zero-density-unavoidable-cycle-lengths-h.md)
+- [Erdos Problem71](erdos-problem71/README.md)

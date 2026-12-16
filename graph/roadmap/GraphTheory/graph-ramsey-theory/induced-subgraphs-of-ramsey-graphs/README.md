@@ -10,3 +10,5 @@
 - [Resolution of Erdős Problem 88](ramsey-graph-induced-edge-counts-holds.md)
 - [Erdős Problem 1031 (regular induced subgraphs)](ramsey-graph-large-regular-induced.md)
 - [Resolution of Erdős Problem 1031](ramsey-graph-large-regular-induced-holds.md)
+- [Erdos Problem1036](erdos-problem1036/README.md)
+- [Erdos Problem1037](erdos-problem1037/README.md)

@@ -12,7 +12,6 @@
 - [Strongly regular graphs](strongly-regular-graphs/README.md)
 - [ε-light vertex sets](light-vertex-sets/README.md)
 - [Andrásfai graph](andrasfai-graph.md)
-- [Cayley digraph](directed-cayley-graph.md)
 - [Cayley's formula](cayley-formula.md)
 - [Coxeter graph](coxeter-graph.md)
 - [Edge-transposition graph](edge-transposition-graph.md)
@@ -23,3 +22,4 @@
 - [Oriented incidence matrices](oriented-incidence-matrices/README.md)
 - [Graph Laplacians and Cheeger's inequality](graph-laplacians-and-cheeger-s-inequality/README.md)
 - [Effective resistance and electrical networks](effective-resistance-and-electrical-networks/README.md)
+- [Cayley graphs and digraphs](cayley-graphs-and-digraphs/README.md)

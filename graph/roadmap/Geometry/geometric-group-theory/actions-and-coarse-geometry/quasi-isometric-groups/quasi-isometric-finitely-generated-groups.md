@@ -16,7 +16,7 @@ None.
 
 ## Background
 
-- [Cayley digraph](../../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md): the Cayley digraph whose path metric is the word metric.
+- [Cayley digraph](../../../../GraphTheory/algebraic-graph-theory/part-01/cayley-graphs-and-digraphs/directed-cayley-graph.md): the Cayley digraph whose path metric is the word metric.
 
 ## Sources
 

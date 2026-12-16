@@ -12,3 +12,5 @@
 - [Laplacian scores of weighted graph signals](laplacian-scores-of-weighted-graph-signals/README.md)
 - [Laplacian spectrum of path graphs](laplacian-spectrum-of-path-graphs/README.md)
 - [Spectral inequalities for graphs](spectral-inequalities-for-graphs/README.md)
+- [Spectra of digraphs](spectra-of-digraphs/README.md)
+- [Chip-firing and sandpile groups](chip-firing-and-sandpile-groups/README.md)

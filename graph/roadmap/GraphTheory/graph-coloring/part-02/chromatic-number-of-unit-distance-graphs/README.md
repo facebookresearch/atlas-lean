@@ -1,4 +1,4 @@
-# Erdos Problem705
+# Chromatic number of unit-distance graphs
 
 ## EP705
 

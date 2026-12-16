@@ -15,7 +15,7 @@ The *seeded* variants add a tile $a_0$ and require $\zeta(0)=a_0$. An instance i
 ## Depends on
 
 - [Group](../../../../GroupTheory/group-basics/group.md)
-- [Cayley digraph](../../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
+- [Cayley digraph](../../../../GraphTheory/algebraic-graph-theory/part-01/cayley-graphs-and-digraphs/directed-cayley-graph.md)
 
 ## Proof depends on
 

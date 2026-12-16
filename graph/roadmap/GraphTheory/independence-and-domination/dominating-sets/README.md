@@ -9,3 +9,7 @@
 - [Independent dominating sets are at least as large as the independent domination number](indep-domination-number-le-card.md)
 - [A minimum dominating set exists](exists-domination-number-eq-card.md)
 - [Dominating sets are at least as large as the domination number](domination-number-le-card.md)
+- [Total Domination](total-domination/README.md)
+- [Well Totally Dominated P5 Free](well-totally-dominated-p5-free/README.md)
+- [Defensive Alliance](card-sq-ge-mul-card-add-card-of-dominati.md)
+- [Domination bound](exists-dominating-card-le.md)
