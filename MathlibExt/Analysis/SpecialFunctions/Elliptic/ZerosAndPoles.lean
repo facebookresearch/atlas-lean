@@ -28,9 +28,8 @@ integrals over opposite sides of $D$ cancel
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021; author's version at
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter III, §2, Proposition 2.1 (b) and its proof,
-  pp. 86–87.
+* [J. S. Milne, *Elliptic Curves* (Chapter III, §2, Proposition 2.1 (b) and its proof,
+  pp. 86–87)][milne2021elliptic].
 -/
 
 @[expose] public section
@@ -51,9 +50,10 @@ $P \in D$ have $\operatorname{ord}_P f \ne 0$, and the sum over $P \in D$ of the
 $(\operatorname{ord}_P f)$`.untop₀` is $0$; by the first part each of these orders is finite, so
 `untop₀` only reads off the integer.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §2, Proposition 2.1 (b) and its proof,
-pp. 86–87. The source assumes that $f$ is not identically zero; the page phrases this as
-$\operatorname{ord}_P f \ne \top$ for every $P$. This hypothesis is dropped: it follows from the
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §2, Proposition 2.1 (b) and its proof,
+pp. 86–87)][milne2021elliptic]. The source assumes that $f$ is not identically zero, which for a
+meromorphic function on $\mathbb{C}$ means $\operatorname{ord}_P f \ne \top$ for every $P$. This
+hypothesis is dropped: it follows from the
 boundary hypothesis on the untruncated order, since $\mathbb{C}$ is connected and
 $\operatorname{ord}_{z_0} f = 0$ at the vertex $z_0$ (for $f \equiv 0$ the order is $\top$ at
 $z_0$, so the boundary hypothesis fails). -/

@@ -40,9 +40,8 @@ says which.
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021; author's version at
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter III, §2, Proposition 2.1 and its proof,
-  pp. 86–87.
+* [J. S. Milne, *Elliptic Curves* (Chapter III, §2, Proposition 2.1 and its proof,
+  pp. 86–87)][milne2021elliptic].
 -/
 
 @[expose] public section
@@ -110,8 +109,9 @@ $f'/f$ (Mathlib's `logDeriv f`, with $f'(z)/f(z) = 0$ where $f(z) = 0$) is an el
 $L$: it is meromorphic on $\mathbb{C}$ and $(f'/f)(z + \omega) = (f'/f)(z)$ for every period
 $\omega$ of $L$.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, proof of Proposition 2.1, p. 87: "For (b)
-one applies the residue theorem to $f'/f$, noting that this is again doubly periodic". The source
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, proof of Proposition 2.1,
+p. 87)][milne2021elliptic], where part (b) comes from the residue theorem for $f'/f$, using that
+$f'/f$ is doubly periodic as well. The source
 assumes that $f$ is not identically zero as a meromorphic function, that is, $f$ vanishes on no
 punctured neighbourhood of any point (equivalently, its meromorphic order is finite at every
 point). The proof does not use this, and the hypothesis is dropped: for instance, for $f = 0$ the
@@ -146,8 +146,9 @@ $z_0, \omega_1, \omega_2 \in \mathbb{C}$. If $g(z + \omega_1) = g(z)$ and $g(z +
 for all $z$, then the boundary integral of $g$ over the parallelogram with vertex $z_0$ and sides
 $\omega_1$, $\omega_2$ is $0$.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, proof of Proposition 2.1, p. 87: "Because
-$f$ is periodic, the integrals over opposite sides of $D$ cancel, and so the integral is zero."
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, proof of Proposition 2.1,
+p. 87)][milne2021elliptic], the step in which periodicity makes the integrals over opposite sides
+of $D$ cancel, so that the boundary integral is $0$.
 No integrability, meromorphy or linear independence of $\omega_1, \omega_2$ is needed: the
 integrands over opposite sides agree pointwise. -/
 theorem Function.Periodic.parallelogramBoundaryIntegral_eq_zero {g : ℂ → ℂ} {ω₁ ω₂ : ℂ}
@@ -168,8 +169,9 @@ $g : \mathbb{C} \to \mathbb{C}$ satisfy $g(z + \omega) = g(z)$ for all $z \in \m
 $\omega \in \Lambda$. Then for every $z_0 \in \mathbb{C}$ the boundary integral of $g$ over the
 parallelogram with vertex $z_0$ and sides $\omega_1$, $\omega_2$ is $0$.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, proof of Proposition 2.1, p. 87: "Because
-$f$ is periodic, the integrals over opposite sides of $D$ cancel, and so the integral is zero."
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, proof of Proposition 2.1,
+p. 87)][milne2021elliptic], the step in which periodicity makes the integrals over opposite sides
+of $D$ cancel, so that the boundary integral is $0$.
 No integrability or meromorphy of $g$ is needed. -/
 theorem PeriodPair.IsLatticePeriodic.parallelogramBoundaryIntegral_eq_zero {L : PeriodPair}
     {g : ℂ → ℂ} (hg : L.IsLatticePeriodic g) (z₀ : ℂ) :
@@ -186,8 +188,9 @@ $P = z_0 + t_1\omega_1 + t_2\omega_2$ with $t_1, t_2 \in [0, 1]$ at which the or
 nonzero, that is, the set of zeros and poles of $f$ in the closed parallelogram with vertex $z_0$
 and sides $\omega_1$, $\omega_2$, is finite.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, Proposition 2.1, pp. 86–87: the sums in
-(b) and (c) run over the points of $D$ where $f$ has a zero or a pole, and "Each sum is finite."
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, Proposition 2.1,
+pp. 86–87)][milne2021elliptic]: the sums in (b) and (c) run over the points of $D$ where $f$ has a
+zero or a pole, and the proposition states that each of them is finite.
 The source takes $f$ elliptic for $\omega_1, \omega_2$; periodicity and linear independence of
 $\omega_1, \omega_2$ are not used and are dropped. The finite-order hypothesis says that $f$
 vanishes on no punctured neighbourhood of any point, that is, $f$ is not the zero meromorphic
@@ -220,8 +223,9 @@ $z_0 \in \mathbb{C}$. Then the set of points $P = z_0 + t_1\omega_1 + t_2\omega_
 $t_1, t_2 \in [0, 1]$ at which the order of $f$ is nonzero, that is, the set of zeros and poles of
 $f$ in the closed period parallelogram with vertex $z_0$, is finite.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, Proposition 2.1, pp. 86–87: the sums in
-(b) and (c) run over the points of $D$ where $f$ has a zero or a pole, and "Each sum is finite."
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, Proposition 2.1,
+pp. 86–87)][milne2021elliptic]: the sums in (b) and (c) run over the points of $D$ where $f$ has a
+zero or a pole, and the proposition states that each of them is finite.
 The source assumes $f$ not identically zero, as a meromorphic function; the finite-order
 hypothesis is this condition. Periodicity is not used in the proof. -/
 theorem PeriodPair.IsEllipticFunction.finite_closedParallelogram_inter_order_ne_zero

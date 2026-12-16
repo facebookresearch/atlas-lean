@@ -57,9 +57,8 @@ function only off a finite set; this is enough for the side integrals to be the 
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021; author's version at
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter III, §2, Proposition 2.1 and its proof,
-  pp. 86–87.
+* [J. S. Milne, *Elliptic Curves* (Chapter III, §2, Proposition 2.1 and its proof,
+  pp. 86–87)][milne2021elliptic].
 -/
 
 @[expose] public section
@@ -729,9 +728,9 @@ closed curve (`MeromorphicOn.argument_principle`) to `parallelogramPath z₀ ω�
 injective on $[0, 1)$, has inside $D$ (`inside_range_parallelogramPath`) and winds once around
 every point of $D$ (`windingNumber_parallelogramPath`).
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., Chapter III, §2, proof of Proposition 2.1, p. 87:
-the residue theorem applied to $f'/f$ over the boundary of the period parallelogram $D$, with
-$\operatorname{Res}_P(f'/f) = \operatorname{ord}_P(f)$. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §2, proof of Proposition 2.1,
+p. 87)][milne2021elliptic]: the residue theorem applied to $f'/f$ over the boundary of the period
+parallelogram $D$, with $\operatorname{Res}_P(f'/f) = \operatorname{ord}_P(f)$. -/
 theorem MeromorphicOn.parallelogramBoundaryIntegral_logDeriv_of_im_pos {Ω : Set ℂ} (hΩ : IsOpen Ω)
     {f : ℂ → ℂ} (hf : MeromorphicOn f Ω) {z₀ ω₁ ω₂ : ℂ} (hω : 0 < (ω₂ / ω₁).im)
     (hPΩ : {P | ∃ t₁ t₂ : ℝ, 0 ≤ t₁ ∧ t₁ ≤ 1 ∧ 0 ≤ t₂ ∧ t₂ ≤ 1 ∧ P = z₀ + t₁ • ω₁ + t₂ • ω₂} ⊆ Ω)
@@ -937,9 +936,9 @@ set of zeros and poles in $D$ is assumed. The first follows from the hypotheses,
 $\overline{D}$ is connected and meets the boundary, where the order is $0$; the second is part of
 the conclusion.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., Chapter III, §2, proof of Proposition 2.1, p. 87:
-the residue theorem applied to $f'/f$ over the boundary of the period parallelogram $D$, with
-$\operatorname{Res}_P(f'/f) = \operatorname{ord}_P(f)$. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §2, proof of Proposition 2.1,
+p. 87)][milne2021elliptic]: the residue theorem applied to $f'/f$ over the boundary of the period
+parallelogram $D$, with $\operatorname{Res}_P(f'/f) = \operatorname{ord}_P(f)$. -/
 theorem MeromorphicOn.parallelogramBoundaryIntegral_logDeriv {Ω : Set ℂ} (hΩ : IsOpen Ω)
     {f : ℂ → ℂ} (hf : MeromorphicOn f Ω) {z₀ ω₁ ω₂ : ℂ} (hω : (ω₂ / ω₁).im ≠ 0)
     (hPΩ : {P | ∃ t₁ t₂ : ℝ, 0 ≤ t₁ ∧ t₁ ≤ 1 ∧ 0 ≤ t₂ ∧ t₂ ≤ 1 ∧ P = z₀ + t₁ • ω₁ + t₂ • ω₂} ⊆ Ω)

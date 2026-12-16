@@ -39,9 +39,8 @@ proved here.
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021; author's version
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter IV, §7, the cases `ab ≠ 0`, `a = 0` and `b = 0`
-  before Proposition 7.13, and Proposition 7.13, p. 140, which apply Chapter II, Theorem 2.1(b),
+* [J. S. Milne, *Elliptic Curves* (Chapter IV, §7, Proposition 7.13, p. 140)][milne2021elliptic],
+  with the cases `ab ≠ 0`, `a = 0` and `b = 0` before it, which apply Chapter II, Theorem 2.1(b),
   p. 50.
 * J. H. Silverman, *The Arithmetic of Elliptic Curves*, second edition, GTM 106, Springer, 2009,
   Theorem III.10.1 (cited as stated).
