@@ -24,19 +24,31 @@ namespace Cslib.Databases.ConjunctiveQueries
 
 namespace ViewUnfolding
 
-/-- A relation name paired with its list of argument variables. -/
+/-- **Atoms of a conjunctive query.** An atom $R(x_1, \dots, x_k)$ is a relation name
+$R \in \mathbb N$ together with a finite list $(x_1, \dots, x_k)$ of variables $x_i \in \mathbb N$,
+possibly empty and possibly with repetitions.
+
+Source: derived here. -/
 abbrev Atom := ℕ × List ℕ
 
-/-- Encode an outer-query variable `x` as the even index `2 * x`. -/
+/-- **Renaming the variables of the outer query.** The variable $x \in \mathbb N$ of the outer
+query is renamed $2x$.
+
+Source: derived here. -/
 def outerVar (x : ℕ) : ℕ := 2 * x
 
-/-- Given the supplied pairing equivalence `pair`, encode local variable `x` at call
-position `i` as the odd index `2 * pair (i, x) + 1`. -/
+/-- **Renaming the other variables of a copy of the view.** For a bijection
+$\pi : \mathbb N \times \mathbb N \to \mathbb N$, a body position $i \in \mathbb N$ and a variable
+$x \in \mathbb N$, the renamed variable is $2\pi(i, x) + 1$.
+
+Source: derived here. -/
 def localVar (pair : (ℕ × ℕ) ≃ ℕ) (i x : ℕ) : ℕ := 2 * pair (i, x) + 1
 
-/-- Scan the head and caller argument lists in lockstep. Return the caller variable
-at the first paired occurrence of the requested head variable, or `none` if no such
-pair occurs before either list ends. -/
+/-- **The argument matched to a head variable.** For lists $(v_1, \dots, v_k)$ and
+$(u_1, \dots, u_m)$ of variables and a variable $x$, the value is $u_j$ for the least
+$j \le \min(k, m)$ with $v_j = x$; there is no value when there is no such $j$.
+
+Source: derived here. -/
 def headArg : List ℕ → List ℕ → ℕ → Option ℕ
   | v :: vs, u :: us, x => if x = v then some u else headArg vs us x
   | _, _, _ => none
@@ -103,26 +115,47 @@ private theorem head_map_eq_of_agree {σ ρ : Assign} {hs args : List ℕ}
           change ρ v :: vs.map ρ = σ u :: us.map σ
           rw [hh, ht]
 
-/-- If `headArg` finds a caller variable, return its even encoding. Otherwise return
-the odd encoding of the supplied view variable at this call position. -/
+/-- **Renaming a variable of a copy of the view.** For a bijection
+$\pi : \mathbb N \times \mathbb N \to \mathbb N$, a body position $i$, a view head
+$(v_1, \dots, v_k)$, an argument list $(u_1, \dots, u_m)$ and a variable $x$: if some
+$j \le \min(k, m)$ has $v_j = x$, then $x$ is renamed $2u_j$ for the least such $j$; otherwise it
+is renamed $2\pi(i, x) + 1$.
+
+Source: derived here. -/
 def viewVar (pair : (ℕ × ℕ) ≃ ℕ) (i : ℕ) (hs args : List ℕ) (x : ℕ) : ℕ :=
   match headArg hs args x with
   | some y => outerVar y
   | none => localVar pair i x
 
-/-- Apply a variable renaming to the arguments of an atom. -/
+/-- **Renaming the variables of an atom.** For a map $f : \mathbb N \to \mathbb N$, the atom
+$R(x_1, \dots, x_k)$ becomes $R(f(x_1), \dots, f(x_k))$.
+
+Source: derived here. -/
 def renameAtom (f : ℕ → ℕ) (a : Atom) : Atom := (a.1, a.2.map f)
 
-/-- If the atom names `r`, return the view body with its variables renamed by `viewVar`
-for this position, view head and argument list. Otherwise return the singleton atom
-with its variables encoded by `outerVar`. -/
+/-- **Unfolding one atom.** Let $\pi : \mathbb N \times \mathbb N \to \mathbb N$ be a bijection,
+$r$ a relation name, $V$ a conjunctive query (the view) with head $(v_1, \dots, v_k)$, $i$ a body
+position and $R(u_1, \dots, u_m)$ an atom. If $R \ne r$, the result is the single atom
+$R(2u_1, \dots, 2u_m)$. If $R = r$, it is the list of the atoms of the body of $V$, in order, in
+each of which every variable $x$ becomes $2u_j$ for the least $j \le \min(k, m)$ with $v_j = x$,
+or $2\pi(i, x) + 1$ if there is no such $j$.
+
+Source: derived here. -/
 def inlineAtom (pair : (ℕ × ℕ) ≃ ℕ) (r : ℕ) (view : CQ) (i : ℕ) (a : Atom) :
     List Atom :=
   if a.1 = r then view.body.map (renameAtom (viewVar pair i view.head a.2))
   else [renameAtom outerVar a]
 
-/-- Concatenate the `inlineAtom` expansions in input order, starting at the supplied
-index and incrementing it for every input atom, not only calls of `r`. -/
+/-- **Unfolding a list of atoms.** Let $\pi : \mathbb N \times \mathbb N \to \mathbb N$ be a
+bijection, $r$ a relation name, $V$ a conjunctive query (the view) with head $(v_1, \dots, v_k)$,
+$i \in \mathbb N$ a start position and $A_0, \dots, A_{\ell - 1}$ atoms. The result lists, for
+$t = 0, \dots, \ell - 1$ in order: the atom $R(2u_1, \dots, 2u_m)$ if $A_t = R(u_1, \dots, u_m)$
+with $R \ne r$; and if $R = r$, the atoms of the body of $V$, in order, in each of which every
+variable $x$ becomes $2u_j$ for the least $j \le \min(k, m)$ with $v_j = x$, or
+$2\pi(i + t, x) + 1$ if there is no such $j$. Every atom advances the position, whether or not it
+is named $r$.
+
+Source: derived here. -/
 def inlineBody (pair : (ℕ × ℕ) ≃ ℕ) (r : ℕ) (view : CQ) :
     ℕ → List Atom → List Atom
   | _, [] => []
@@ -132,23 +165,38 @@ end ViewUnfolding
 
 open ViewUnfolding
 
-/-- Encode the outer head variables as even indices and expand the outer body from
-index zero. Replace calls of `r` by copies of the view body using `headArg` for
-positional substitution and odd indices for the remaining variables, tagged by the
-original body position. Other outer atoms keep their relation names and use even
-indices. Atoms inside a copied body are not unfolded again.
+/-- **Unfolding a view in a conjunctive query.** Let
+$\pi : \mathbb N \times \mathbb N \to \mathbb N$ be a bijection, $r$ a relation name, $V$ a
+conjunctive query (the view) with head $(v_1, \dots, v_k)$ and $Q$ a conjunctive query with head
+$(y_1, \dots, y_n)$ and body $A_0, \dots, A_{\ell - 1}$, both with variables in $\mathbb N$ and no
+constants. The unfolding of $V$ in $Q$ is the conjunctive query with head $(2y_1, \dots, 2y_n)$
+whose body lists, for $t = 0, \dots, \ell - 1$ in order: the atom $R(2u_1, \dots, 2u_m)$ if
+$A_t = R(u_1, \dots, u_m)$ with $R \ne r$; and if $R = r$, the atoms of the body of $V$, in
+order, in each of which every variable $x$ becomes $2u_j$ for the least $j \le \min(k, m)$ with
+$v_j = x$, or $2\pi(t, x) + 1$ if there is no such $j$. The copied atoms are not unfolded again,
+even those named $r$.
 
-The positional substitution and separate renaming of local variables follow Abiteboul,
-Hull and Vianu, *Foundations of Databases*, §4.3, Example 4.3.1, p. 49.
-The even/odd encoding is our own, not the source's. -/
+Source: derived here. Replacing the head variables of the view by the arguments of the atom,
+position by position, and renaming the other variables of each copy apart follow S. Abiteboul,
+R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995 (§4.3, Example 4.3.1,
+p. 49); the encoding of variables by even and odd numbers is this formalization's. -/
 def inlineView (pair : (ℕ × ℕ) ≃ ℕ) (r : ℕ) (view outer : CQ) : CQ :=
   ⟨outer.head.map outerVar, inlineBody pair r view 0 outer.body⟩
 
-/-- An assignment `σ` satisfies the staged outer body on `D` if every atom named `r`
-has a view assignment satisfying the view body on `D` with the same ordered head
-tuple as the atom's arguments under `σ`, and every other atom under `σ` is a fact
-of `D`. Only the outer body treats `r` as a view; the view body reads `D` even for
-relation `r`. -/
+/-- **Satisfying a conjunctive query through a view.** Let $D$ be a database (a finite set
+$D(R)$ of tuples of natural numbers for each relation name $R \in \mathbb N$), $r$ a relation
+name, $V$ a conjunctive query (the view) with head $(v_1, \dots, v_k)$, $Q$ a conjunctive query and
+$\sigma : \mathbb N \to \mathbb N$ an assignment. Then $\sigma$ satisfies $Q$ on $D$ through $V$
+when every atom $R(u_1, \dots, u_m)$ of the body of $Q$ meets this condition: if $R \ne r$,
+$(\sigma(u_1), \dots, \sigma(u_m)) \in D(R)$; if $R = r$, some assignment $\rho$ has
+$(\rho(x_1), \dots, \rho(x_p)) \in D(S)$ for every atom $S(x_1, \dots, x_p)$ of the body of $V$
+and $(\rho(v_1), \dots, \rho(v_k)) = (\sigma(u_1), \dots, \sigma(u_m))$, which forces $m = k$.
+The body of $V$ is read in $D$ for every relation name, $r$ included.
+
+Source: derived here, after the value that a conjunctive query program gives to a relation it
+defines, in S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(§4.3, p. 49). Reading $r$ in $D$ inside $V$, when $r$ is also a relation name of $D$, is this
+formalization's convention. -/
 def SatisfiesWithView (D : DB) (r : ℕ) (view outer : CQ) (σ : Assign) : Prop :=
   ∀ a ∈ outer.body,
     if a.1 = r then ∃ ρ : Assign, Satisfies D view ρ ∧ view.head.map ρ = a.2.map σ
@@ -316,15 +364,29 @@ private theorem inline_body_reverse {D : DB} {pair : (ℕ × ℕ) ≃ ℕ} {r : 
       · exact ih (i + 1) (fun c hc => hArity c (List.mem_cons.mpr (Or.inr hc)))
           (fun c hc => h c (List.mem_append.mpr (Or.inr hc))) b hb
 
-/-- For one constant-free view and a constant-free outer query, assume the view head
-has no repeated variable and each outer body atom named `r` has as many arguments
-as that head. For a supplied pairing equivalence `ℕ × ℕ ≃ ℕ`, `σ` satisfies the staged
-outer body if and only if there is an assignment `τ` satisfying the unfolded body on
-`D` with `τ (2 * x) = σ x` for every `x`.
+/-- **Unfolding a view preserves satisfaction.** Let
+$\pi : \mathbb N \times \mathbb N \to \mathbb N$ be a bijection, $D$ a database (a finite set
+$D(R)$ of tuples of natural numbers for each relation name $R \in \mathbb N$), $r$ a relation
+name, $V$ and $Q$ conjunctive queries without constants (the view and the outer query) and
+$\sigma : \mathbb N \to \mathbb N$ an assignment. Assume that the head $(v_1, \dots, v_k)$ of $V$
+has no repeated variable and that every atom of the body of $Q$ named $r$ has exactly $k$
+arguments. Then the following are equivalent:
 
-Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, §4.3, Example 4.3.1, p. 49,
-and Theorem 4.3.3, p. 50; the pairing-based equivalence is derived here. Allowing `r` to
-shadow a relation only in the outer body is our convention. -/
+1. every atom $R(u_1, \dots, u_m)$ of the body of $Q$ with $R \ne r$ has
+   $(\sigma(u_1), \dots, \sigma(u_m)) \in D(R)$, and every atom $r(u_1, \dots, u_k)$ of it has
+   $(\sigma(u_1), \dots, \sigma(u_k)) = (\rho(v_1), \dots, \rho(v_k))$ for some assignment $\rho$
+   with $(\rho(x_1), \dots, \rho(x_p)) \in D(S)$ for every atom $S(x_1, \dots, x_p)$ of the body
+   of $V$ (read in $D$, even for $S = r$);
+2. some assignment $\tau$ has $\tau(2x) = \sigma(x)$ for every $x \in \mathbb N$ and
+   $(\tau(x_1), \dots, \tau(x_p)) \in D(S)$ for every atom $S(x_1, \dots, x_p)$ of the body of
+   the unfolding of $V$ in $Q$: the body of $Q$, in order, with each atom $R(u_1, \dots, u_m)$,
+   $R \ne r$, renamed $R(2u_1, \dots, 2u_m)$, and each atom $r(u_1, \dots, u_k)$ at position $t$
+   (counted from $0$ over all atoms of the body) replaced by a copy of the body of $V$ in which
+   each $v_j$ becomes $2u_j$ and every other variable $x$ becomes $2\pi(t, x) + 1$.
+
+Source: derived here. The unfolding follows S. Abiteboul, R. Hull and V. Vianu, *Foundations of
+Databases*, Addison-Wesley, 1995 (§4.3, Example 4.3.1, p. 49); reading $r$ in $D$ inside $V$ is
+this formalization's convention. -/
 theorem satisfiesWithView_iff_exists_satisfies_inlineView (pair : (ℕ × ℕ) ≃ ℕ)
     (D : DB) (r : ℕ) (view outer : CQ) (σ : Assign) (hnd : view.head.Nodup)
     (hArity : ∀ a ∈ outer.body, a.1 = r → a.2.length = view.head.length) :
