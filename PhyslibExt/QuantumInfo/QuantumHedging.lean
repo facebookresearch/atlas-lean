@@ -151,7 +151,7 @@ private lemma id_value : singlePass CPTPMap.id = c ^ 2 := by
       Complex.ofReal_re, ← pow_two, ← Complex.ofReal_pow]; exact r_sq
   rw [entry, entry, entry]; nlinarith only [angles.1, angles.2]
 /-- **Optimal single-test pass probability.** Over all qubit channels on the transmitted
-qubit, the greatest pass probability is $\cos^2(\pi/8)=(2+\sqrt2)/4<1$. The identity
+qubit, the greatest pass probability is $\cos^2(\pi/8)<1$. The identity
 channel attains it.
 
 Source: A. Molina and J. Watrous, *Hedging bets with correlated quantum strategies*,
