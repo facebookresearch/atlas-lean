@@ -27,12 +27,10 @@ exist. `Model.Safe` is existence at every assignment and formula, and
 `Tautology` and `MonadicTautology` describe validity over the chosen chain and signature.
 No completeness, decidability, or comparison of the tautology sets of different chains is asserted.
 
-## Reference
+## References
 
-M. Bianchi, *First-order nilpotent minimum logics: first steps*, Archive for Mathematical
-Logic 52 (2013), 295–316, §§2.1–2.3, the beginning of §3, and §3.1.1. DOI:
-[10.1007/s00153-012-0317-4](https://doi.org/10.1007/s00153-012-0317-4),
-[arXiv:1103.6025v2](https://arxiv.org/abs/1103.6025v2).
+- [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+  (§§2.1–2.3, §3, §3.1.1)][bianchi2013first].
 -/
 
 @[expose] public section
@@ -41,8 +39,13 @@ namespace Cslib.Logic.FOL.NilpotentMinimum
 
 universe u v w
 
-/-- The order-theoretic data of a nilpotent minimum chain. Its strong conjunction and
-residual implication are the nilpotent minimum operations of this involution. -/
+/-- **NM-chain given by its strong negation.** A bounded linear order $A$, with bottom $0$ and
+top $1$, together with a strong negation $n : A \to A$: an order-reversing map ($x \le y$ implies
+$n(y) \le n(x)$) with $n(n(x)) = x$ for every $x \in A$. The chain's strong conjunction $\ast$
+and residual implication $\Rightarrow$ are the nilpotent minimum operations defined from $n$.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.2, p. 5)][bianchi2013first]. -/
 structure Chain (A : Type u) [LinearOrder A] [BoundedOrder A] where
   /-- Strong negation. -/
   neg : A → A
@@ -51,16 +54,22 @@ structure Chain (A : Type u) [LinearOrder A] [BoundedOrder A] where
   /-- Double strong negation is the identity. -/
   neg_neg : Function.Involutive neg
 
-/-- The standard nilpotent minimum chain on the real unit interval, with strong negation
-`x ↦ 1 - x`. -/
+/-- The standard NM-chain $[0,1]_{\mathrm{NM}}$: the real unit interval $[0,1]$ with its usual
+order and the strong negation $n(x) = 1 - x$.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.2, pp. 5–6)][bianchi2013first]. -/
 noncomputable def standardChain : Chain unitInterval where
   neg := unitInterval.symm
   antitone_neg := unitInterval.strictAnti_symm.antitone
   neg_neg := unitInterval.symm_involutive
 
-/-- A subset of a chain containing the endpoints and closed under strong negation.
-It is also closed under the remaining operations: `min` and `max` select one of their
-arguments, and the exceptional branches of the two nilpotent operations are endpoints. -/
+/-- A *subchain* of an NM-chain $A$ with strong negation $n$: a subset $S \subseteq A$ that
+contains $0$ and $1$ and is closed under $n$.
+
+Source: derived here (generalizing the subalgebras of $[0,1]_{\mathrm{NM}}$ in
+[M. Bianchi, *First-order nilpotent minimum logics: first steps* (§2.2, p. 6; §3, Proposition 1,
+p. 9)][bianchi2013first]). -/
 structure Subchain {A : Type u} [LinearOrder A] [BoundedOrder A] (N : Chain A) where
   /-- Elements of the subchain. -/
   carrier : Set A
@@ -78,7 +87,12 @@ variable {A : Type u} [LinearOrder A] [BoundedOrder A] {N : Chain A}
 instance (S : Subchain N) : BoundedOrder S.carrier :=
   Subtype.boundedOrder S.bot_mem S.top_mem
 
-/-- Restrict the original chain structure to a subset closed under negation and endpoints. -/
+/-- The NM-chain on a subchain $S$ of $A$: the set $S$ with the order, bottom and top of $A$, and
+the restriction of $n$ to $S$ as its strong negation.
+
+Source: derived here (generalizing the subalgebras of $[0,1]_{\mathrm{NM}}$ in
+[M. Bianchi, *First-order nilpotent minimum logics: first steps* (§2.2, p. 6; §3, Proposition 1,
+p. 9)][bianchi2013first]). -/
 def induced (S : Subchain N) : Chain S.carrier where
   neg x := ⟨N.neg x.val, S.neg_mem x.property⟩
   antitone_neg := fun _ _ h ↦ N.antitone_neg h
@@ -86,7 +100,9 @@ def induced (S : Subchain N) : Chain S.carrier where
 
 end Subchain
 
-/-- The reciprocal `1/(n+1)` as an element of the real unit interval. -/
+/-- For $n \in \mathbb{N}$, the point $1/(n+1)$ of the unit interval $[0,1]$.
+
+Source: derived here. -/
 noncomputable def reciprocal (n : ℕ) : unitInterval := by
   have h : (1 : ℝ) ≤ (n : ℝ) + 1 := le_add_of_nonneg_left (Nat.cast_nonneg n)
   have hp : (0 : ℝ) < (n : ℝ) + 1 := zero_lt_one.trans_le h
@@ -97,7 +113,9 @@ noncomputable def reciprocal (n : ℕ) : unitInterval := by
   change (1 : ℝ) / ((0 : ℕ) + 1) = 1
   norm_num
 
-/-- The midpoint of the real unit interval. -/
+/-- The midpoint $1/2$ of the real unit interval $[0,1]$.
+
+Source: derived here. -/
 noncomputable def midpoint : unitInterval := ⟨1 / 2, by constructor <;> norm_num⟩
 
 @[simp] theorem standardChain_neg_midpoint : standardChain.neg midpoint = midpoint := by
@@ -105,7 +123,10 @@ noncomputable def midpoint : unitInterval := ⟨1 / 2, by constructor <;> norm_n
   change (1 : ℝ) - 1 / 2 = 1 / 2
   norm_num
 
-/-- The range of a family of truth values together with their reflected values. -/
+/-- For a sequence $(f(n))_{n \in \mathbb{N}}$ in $[0,1]$, the set
+$\{f(n) : n \in \mathbb{N}\} \cup \{1 - f(n) : n \in \mathbb{N}\}$.
+
+Source: derived here. -/
 noncomputable def reflectedRange (f : ℕ → unitInterval) : Set unitInterval :=
   Set.range f ∪ Set.range (fun n ↦ standardChain.neg (f n))
 
@@ -115,7 +136,11 @@ theorem neg_mem_reflectedRange (f : ℕ → unitInterval) {x : unitInterval}
   · exact Or.inr ⟨n, rfl⟩
   · exact Or.inl ⟨n, (standardChain.neg_neg _).symm⟩
 
-/-- Bianchi's `NM∞`, on the reciprocals of positive integers and their negations. -/
+/-- The subchain $NM_\infty = \{1/n : n \ge 1\} \cup \{1 - 1/n : n \ge 1\}$ of the standard
+NM-chain.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.2, pp. 5–6)][bianchi2013first]. -/
 noncomputable def nmInfinity : Subchain standardChain where
   carrier := reflectedRange reciprocal
   bot_mem := Or.inr ⟨0, by
@@ -125,7 +150,10 @@ noncomputable def nmInfinity : Subchain standardChain where
   top_mem := Or.inl ⟨0, reciprocal_zero⟩
   neg_mem := neg_mem_reflectedRange reciprocal
 
-/-- Bianchi's `NM∞⁻`, obtained by omitting the midpoint of `NM∞`. -/
+/-- The subchain $NM_\infty^- = NM_\infty \setminus \{1/2\}$ of the standard NM-chain.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.2, pp. 5–6)][bianchi2013first]. -/
 noncomputable def nmInfinityMinus : Subchain standardChain where
   carrier := {x | x ∈ nmInfinity.carrier ∧ x ≠ midpoint}
   bot_mem := ⟨nmInfinity.bot_mem, by
@@ -144,7 +172,9 @@ noncomputable def nmInfinityMinus : Subchain standardChain where
     rw [standardChain.neg_neg, standardChain_neg_midpoint] at he
     exact hx.2 he
 
-/-- The lower point `1/2 - 1/(2(n+1))` in the third named chain. -/
+/-- For $n \in \mathbb{N}$, the point $1/2 - 1/(2(n+1))$ of the unit interval $[0,1]$.
+
+Source: derived here. -/
 noncomputable def lowerApproach (n : ℕ) : unitInterval := by
   let r : ℝ := reciprocal n
   have h₀ : 0 ≤ r := (reciprocal n).property.1
@@ -160,15 +190,19 @@ noncomputable def lowerApproach (n : ℕ) : unitInterval := by
   change (1 : ℝ) / 2 - 1 / 2 = 0
   exact sub_self _
 
-/-- The reflected points of the third named chain are `1/2 + 1/(2(n+1))`. -/
+-- For every n, 1 - (1/2 - 1/(2(n+1))) = 1/2 + 1/(2(n+1)).
 theorem coe_neg_lowerApproach (n : ℕ) :
     (standardChain.neg (lowerApproach n) : ℝ) = 1 / 2 + 1 / (2 * ((n : ℝ) + 1)) := by
   change 1 - (1 / 2 - (1 / ((n : ℝ) + 1)) / 2) = _
   rw [div_div, mul_comm ((n : ℝ) + 1) 2]
   ring
 
-/-- Bianchi's `NM'∞`: the two mirrored sequences approaching the midpoint, together
-with the midpoint itself. -/
+/-- The subchain
+$NM'_\infty = \{1/2 - 1/(2n) : n \ge 1\} \cup \{1/2 + 1/(2n) : n \ge 1\} \cup \{1/2\}$ of the
+standard NM-chain.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.2, pp. 5–6)][bianchi2013first]. -/
 noncomputable def nmInfinityPrime : Subchain standardChain where
   carrier := reflectedRange lowerApproach ∪ {midpoint}
   bot_mem := Or.inl (Or.inl ⟨0, lowerApproach_zero⟩)
@@ -187,15 +221,23 @@ namespace Chain
 
 variable {A : Type u} [LinearOrder A] [BoundedOrder A] (N : Chain A)
 
-/-- Strong conjunction: below or at the cutoff the result is bottom. -/
+/-- **Strong conjunction of an NM-chain.** For $x, y \in A$, $x \ast y = 0$ if $x \le n(y)$, and
+$x \ast y = \min(x, y)$ otherwise.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.2, p. 5)][bianchi2013first]. -/
 def tensor (x y : A) : A :=
   if x ≤ N.neg y then ⊥ else min x y
 
-/-- Residual implication: an already ordered pair has truth value top. -/
+/-- **Residual implication of an NM-chain.** For $x, y \in A$, $x \Rightarrow y = 1$ if $x \le y$,
+and $x \Rightarrow y = \max(n(x), y)$ otherwise.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.2, p. 5)][bianchi2013first]. -/
 def impl (x y : A) : A :=
   if x ≤ y then ⊤ else max (N.neg x) y
 
-/-- The two equivalent forms of the nilpotent cutoff. -/
+/-- In an NM-chain, for all $x, y$: $x \le n(y)$ if and only if $y \le n(x)$. -/
 theorem le_neg_iff (x y : A) : x ≤ N.neg y ↔ y ≤ N.neg x := by
   constructor <;> intro h
   · simpa only [N.neg_neg y] using N.antitone_neg h
@@ -237,7 +279,8 @@ private theorem neg_min (x y : A) : N.neg (min x y) = max (N.neg x) (N.neg y) :=
   · rw [min_eq_left h, max_eq_left (N.antitone_neg h)]
   · rw [min_eq_right h, max_eq_right (N.antitone_neg h)]
 
-/-- Strong conjunction is associative, including the equality case at each cutoff. -/
+/-- In an NM-chain, strong conjunction is associative: $(x \ast y) \ast z = x \ast (y \ast z)$
+for all $x, y, z$. -/
 theorem tensor_assoc (x y z : A) : N.tensor (N.tensor x y) z = N.tensor x (N.tensor y z) := by
   by_cases hxy : x ≤ N.neg y
   · rw [N.tensor_of_le hxy, N.bot_tensor]
@@ -257,7 +300,8 @@ theorem tensor_assoc (x y z : A) : N.tensor (N.tensor x y) z = N.tensor x (N.ten
           exact not_le_of_gt (max_lt (lt_of_not_ge hxy) (lt_of_not_ge hxz))
         rw [N.tensor_of_not_le h₁, N.tensor_of_not_le h₂, min_assoc]
 
-/-- The nilpotent minimum and its implication form a residuated pair. -/
+/-- In an NM-chain, strong conjunction and implication form a residuated pair: for all
+$x, y, z$, $z \ast x \le y$ if and only if $z \le (x \Rightarrow y)$. -/
 theorem residuation (z x y : A) : N.tensor z x ≤ y ↔ z ≤ N.impl x y := by
   by_cases h : x ≤ y
   · refine iff_of_true ?_ (by simp [impl, h])
@@ -285,13 +329,15 @@ theorem residuation (z x y : A) : N.tensor z x ≤ y ↔ z ≤ N.impl x y := by
   · simp [h]
   · simp [impl, show ¬ x ≤ (⊥ : A) from fun hx ↦ h (le_bot_iff.mp hx)]
 
-/-- MTL prelinearity. -/
+/-- **Prelinearity.** In an NM-chain, $\max(x \Rightarrow y,\ y \Rightarrow x) = 1$ for all
+$x, y$. -/
 theorem prelinear (x y : A) : max (N.impl x y) (N.impl y x) = ⊤ := by
   rcases le_total x y with h | h
   · simp [impl, h]
   · simp [impl, h]
 
-/-- The weak nilpotent minimum law. Together with the involution this extends MTL to NM. -/
+/-- **Weak nilpotent minimum law.** In an NM-chain,
+$\max\bigl(n(x \ast y),\ \min(x, y) \Rightarrow (x \ast y)\bigr) = 1$ for all $x, y$. -/
 theorem weak_nilpotent (x y : A) :
     max (N.neg (N.tensor x y)) (N.impl (min x y) (N.tensor x y)) = ⊤ := by
   by_cases h : x ≤ N.neg y <;> simp [tensor, h]
@@ -351,7 +397,10 @@ theorem impl_mem (S : Subchain N) {x y : A} (hx : x ∈ S.carrier) (hy : y ∈ S
 end Subchain
 
 /-- A countable signature of constants and arity-indexed predicate symbols. Predicates of
-arity zero are allowed. No positive-arity function symbols or logical equality are added. -/
+arity zero are allowed. No positive-arity function symbols or logical equality are added.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.3, p. 7)][bianchi2013first]. -/
 structure Signature where
   /-- Constant symbols. -/
   Constants : Type u
@@ -360,13 +409,19 @@ structure Signature where
   /-- Countability of the full signature. -/
   countable : Countable (Constants ⊕ (Σ n, Predicates n))
 
-/-- The terms are variables (numbered by naturals) and constants. -/
+/-- The terms are variables (numbered by naturals) and constants.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.3, p. 7)][bianchi2013first]. -/
 inductive Term (L : Signature.{u, v}) : Type u
   | var (name : ℕ)
   | const (symbol : L.Constants)
 
 /-- First-order formulas with the primitive NM connectives. The number in a quantifier
-names the bound variable; a nested quantifier may bind the same name again. -/
+names the bound variable; a nested quantifier may bind the same name again.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps* (§2.1, p. 3; §2.3,
+p. 7)][bianchi2013first]. -/
 inductive Formula (L : Signature.{u, v}) : Type (max u v)
   | atom {n : ℕ} (symbol : L.Predicates n) (args : Fin n → Term L)
   | bot
@@ -380,14 +435,23 @@ namespace Formula
 
 variable {L : Signature.{u, v}}
 
-/-- Strong negation as implication into bottom. -/
+/-- Strong negation as implication into bottom: $\neg \varphi := \varphi \to \bot$.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.1, p. 3)][bianchi2013first]. -/
 def neg (φ : Formula L) : Formula L := .impl φ .bot
 
-/-- The derived formula with truth value top. -/
+/-- The formula $\top := \bot \to \bot$.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.1, p. 3)][bianchi2013first]. -/
 def top : Formula L := .impl .bot .bot
 
 /-- Monadic formulas use only unary predicates and no constant terms. Unused symbols in
-the ambient signature do not affect membership in this fragment. -/
+the ambient signature do not affect membership in this fragment.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§3.1.1, p. 20)][bianchi2013first]. -/
 def IsMonadic : Formula L → Prop
   | .atom (n := n) _ ts => n = 1 ∧ ∀ i, ∃ x, ts i = .var x
   | .bot => True
@@ -396,7 +460,12 @@ def IsMonadic : Formula L → Prop
 
 end Formula
 
-/-- An `A`-valued interpretation with nonempty domain `M`, including nullary predicates. -/
+/-- **$A$-model.** For a signature $L$ and a set $A$ of truth values: a nonempty domain $M$, an
+element $m_c \in M$ for each constant symbol $c$, and for each $n$-ary predicate symbol $P$ a map
+$r_P : M^n \to A$ (for $n = 0$, a single truth value).
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.3, p. 8)][bianchi2013first]. -/
 structure Model (L : Signature.{u, v}) (A : Type*) (M : Type w) where
   /-- The domain is nonempty. -/
   nonempty : Nonempty M
@@ -410,14 +479,26 @@ namespace Model
 variable {L : Signature.{u, v}} {A : Type*} {M : Type w} (𝓜 : Model L A M)
 variable [LinearOrder A] [BoundedOrder A] (N : Chain A)
 
-/-- Interpret a variable using the assignment, or a constant using the model. -/
+/-- Interpret a variable using the assignment, or a constant using the model.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.3, p. 8)][bianchi2013first]. -/
 def evalTerm (s : ℕ → M) : Term L → M
   | .var x => s x
   | .const c => 𝓜.constant c
 
-/-- `Eval N φ s a` says that the value of `φ` at `s` exists and equals `a`. At a
-quantifier every modified assignment must have a value, and its range must have the
-specified greatest lower bound or least upper bound in the original chain. -/
+/-- **Truth value of a formula at an assignment.** For an $A$-model over an NM-chain $A$, a
+formula $\varphi$, an assignment $s$ of domain elements to the variables and $a \in A$, the
+relation '$\varphi$ has value $a$ at $s$' is defined by recursion on $\varphi$: an atom
+$P(t_1, \dots, t_n)$ has the value of $r_P$ at the interpretations of $t_1, \dots, t_n$; $\bot$
+has value $0$; if $\varphi$ and $\psi$ have values $b$ and $c$, then $\varphi \,\&\, \psi$,
+$\varphi \wedge \psi$ and $\varphi \to \psi$ have values $b \ast c$, $\min(b, c)$ and
+$b \Rightarrow c$; $(\forall x)\varphi$ (resp. $(\exists x)\varphi$) has value $a$ when $\varphi$
+has a value at every assignment that differs from $s$ at most at $x$ and $a$ is the greatest lower
+bound (resp. least upper bound) of these values in $A$.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.3, p. 8)][bianchi2013first]. -/
 def Eval : Formula L → (ℕ → M) → A → Prop
   | .atom p ts, s, a => a = 𝓜.predicate p (fun i ↦ 𝓜.evalTerm s (ts i))
   | .bot, _, a => a = ⊥
@@ -452,7 +533,10 @@ theorem eval_unique (φ : Formula L) (s : ℕ → M) {a b : A}
       subst g
       exact ha.unique hb
 
-/-- A model is safe when all formulas have values at all assignments. -/
+/-- A model is safe when all formulas have values at all assignments.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.3, p. 8)][bianchi2013first]. -/
 def Safe : Prop := ∀ (φ : Formula L) (s : ℕ → M), ∃ a, 𝓜.Eval N φ s a
 
 /-- Sufficient local rules for safety: every domain-indexed family has an infimum and a
@@ -487,7 +571,10 @@ theorem safe_of_completeLattice {B : Type*} [CompleteLinearOrder B]
   𝓜.safe_of_bounds N (fun f ↦ ⟨⨅ m, f m, isGLB_iInf⟩) (fun f ↦ ⟨⨆ m, f m, isLUB_iSup⟩)
 
 /-- The whole-model value of a formula is the greatest lower bound of its values at all
-assignments. This requires a value at every assignment, as well as the bound itself. -/
+assignments. This requires a value at every assignment, as well as the bound itself.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§2.3, p. 8)][bianchi2013first]. -/
 def Value (φ : Formula L) (a : A) : Prop :=
   (∀ s, ∃ b, 𝓜.Eval N φ s b) ∧ IsGLB {b | ∃ s, 𝓜.Eval N φ s b} a
 
@@ -511,13 +598,20 @@ theorem value_top_iff (h : 𝓜.Safe N) (φ : Formula L) :
 
 end Model
 
-/-- A formula belongs to the first-order tautologies of the chain if its whole-model
-value is top in every safe model of the fixed signature, at domain universe `w`. -/
+/-- A formula $\varphi$ is a first-order tautology of the NM-chain $A$ if its whole-model value is
+$1$ in every safe $A$-model of the fixed signature whose domain is a type in this declaration's
+universe $w$.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps* (§2.3, p. 9; §3,
+p. 9)][bianchi2013first]. -/
 def Tautology {L : Signature.{u, v}} {A : Type*} [LinearOrder A] [BoundedOrder A]
     (N : Chain A) (φ : Formula L) : Prop :=
   ∀ {M : Type w} (𝓜 : Model L A M), 𝓜.Safe N → 𝓜.Value N φ ⊤
 
-/-- The restriction of the chain's first-order tautologies to the monadic fragment. -/
+/-- The restriction of the chain's first-order tautologies to the monadic fragment.
+
+Source: [M. Bianchi, *First-order nilpotent minimum logics: first steps*
+(§3.1.1, p. 20)][bianchi2013first]. -/
 def MonadicTautology {L : Signature.{u, v}} {A : Type*} [LinearOrder A] [BoundedOrder A]
     (N : Chain A) (φ : Formula L) : Prop :=
   φ.IsMonadic ∧ Tautology.{u, v, w} N φ
