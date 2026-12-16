@@ -7,8 +7,8 @@ name: Work data
 # maintainer tools call after a verdict, a review claim or a frozen batch). Nothing runs on pull request, issue or
 # comment events, and no job runs pull request code: every job runs on main and checks out main's scripts, whatever
 # triggered it (`ref: main`), and takes the commit CI built only as data. The jobs that read GitHub can only read;
-# `publish` can only upload the files it checked, and `labels`, off unless the repository variable WORK_DATA_LABELS
-# is true, can only write the stage labels.
+# `publish` can only upload the files it checked, and `labels`, which runs on the first attempt of a scheduled run
+# alone and only while the repository variable WORK_DATA_LABELS is true, can only write the stage labels.
 on:
   schedule:
     - cron: "4,19,34,49 * * * *" # The in-progress list, every 15 minutes, off the busy quarter hours.
@@ -260,14 +260,16 @@ jobs:
   labels:
     name: sync the stage labels
     needs: [in-progress, publish]
+    # At most LABEL_WRITES (work_in_progress.py) writes per scheduled run, four scheduled runs an hour (a re-run keeps
+    # its event, hence the first attempt alone), one writer at a time: about 360 writes an hour.
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' && needs.publish.result == 'success'
-      && vars.WORK_DATA_LABELS == 'true'
+      && vars.WORK_DATA_LABELS == 'true' && github.event_name == 'schedule' && github.run_attempt == 1
     concurrency:
       group: work-data-labels
       cancel-in-progress: false
     runs-on: 16-core-ubuntu
-    timeout-minutes: 30
+    timeout-minutes: 10
     # The REST label calls on a pull request's issue need only pull-requests: write.
     permissions:
       pull-requests: write
@@ -286,8 +288,10 @@ jobs:
           name: in-progress
           path: build
 
-      # The seven stage labels only, one a second; the first refusal stops it, and the job's timeout bounds it.
-      # Labels written with this token trigger no workflow.
+      # The seven stage labels only: each pull request's labels read first and only what is still to change sent, at
+      # most LABEL_WRITES writes, one a second. A refusal fails the step with a warning; a REST budget below half (it is
+      # the repository's, shared with every workflow) stops it with a notice; the job's timeout bounds it. Labels
+      # written with this token trigger no workflow.
       - name: Sync the stage labels
         env:
           GITHUB_TOKEN: ${{ github.token }}
