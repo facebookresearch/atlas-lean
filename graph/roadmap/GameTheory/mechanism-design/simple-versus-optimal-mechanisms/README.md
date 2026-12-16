@@ -261,7 +261,7 @@
 - [Integral abs right Slope le](integral-abs-right-slope-le.md)
 - [Expected receipt of a fixed price at a point mass](integral-anonymous-receipt-dirac.md)
 - [Every anonymous posted price earns at most AR](integral-anonymous-receipt-le-anonymous.md)
-- [Higher coupled values earn at least as much](integral-anonymous-receipt-le-of-couplin.md)
+- [Monotonicity of the Bochner integral under almost-everywhere inequality](integral-anonymous-receipt-le-of-couplin.md)
 - [Expected receipt of the sample price](integral-anonymous-receipt-pair.md)
 - [Expected receipt of a fixed price](integral-anonymous-receipt-unit.md)
 - [Layer cake for one allocation probability](integral-levels-eq.md)

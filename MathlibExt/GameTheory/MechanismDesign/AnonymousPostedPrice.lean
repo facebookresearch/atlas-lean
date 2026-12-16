@@ -111,20 +111,4 @@ theorem anonymousReceipt_mono {ι : Type*} {p : ℝ} (hp : 0 ≤ p) :
   · simp only [anonymousReceipt, ite_eq_right h]
     split <;> simp [hp]
 
-/-- **Higher coupled values earn at least as much.** Let `X` and `Y` be value profiles on a
-common measure space `(Ω, μ)` with `X ω ≤ Y ω` coordinatewise for `μ`-almost every `ω`, and let
-`0 ≤ p` be a common price. If both receipts `ω ↦ anonymousReceipt p (X ω)` and
-`ω ↦ anonymousReceipt p (Y ω)` are integrable, the integral of the first is at most the
-integral of the second. Neither profile needs independent coordinates. The integrability
-hypotheses are stated because `μ` is an arbitrary measure; on a finite measure they hold if the
-two sale events are measurable (in particular, for finitely many bidders with measurable bids),
-since the receipts are bounded. -/
-theorem integral_anonymousReceipt_le_of_coupling {ι Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} {X Y : Ω → ι → ℝ} {p : ℝ} (hp : 0 ≤ p)
-    (hX : Integrable (fun ω => anonymousReceipt p (X ω)) μ)
-    (hY : Integrable (fun ω => anonymousReceipt p (Y ω)) μ)
-    (hXY : ∀ᵐ ω ∂μ, X ω ≤ Y ω) :
-    ∫ ω, anonymousReceipt p (X ω) ∂μ ≤ ∫ ω, anonymousReceipt p (Y ω) ∂μ :=
-  integral_mono_ae hX hY (hXY.mono (fun _ h => anonymousReceipt_mono hp h))
-
 end MathlibExt.GameTheory.MechanismDesign.SingleItemPricing

@@ -147,7 +147,7 @@ theorem classic_lottery_feasible_not_individuallyRational :
     (![1 / 2, 3] : Fin 2 → ℝ) ∈ (pdGame classic).feasiblePayoffs ∧
       ¬ (pdGame classic).IsIndividuallyRational ![1 / 2, 3] := by
   refine ⟨?_, fun h => ?_⟩
-  · have hmem := (pdGame classic).convex_feasiblePayoffs
+  · have hmem : _ ∈ (pdGame classic).feasiblePayoffs := convex_convexHull ℝ _
       ((pdGame classic).payoffVector_mem_feasiblePayoffs suckerProfile)
       ((pdGame classic).payoffVector_mem_feasiblePayoffs fun _ => false)
       (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
@@ -206,7 +206,7 @@ def splitGame : StrategicGame (Fin 2) (fun _ => Bool) where
 
 /-- A fair public coin between `(true, true)` and `(false, false)` pays `(1/2, 1/2)`. -/
 theorem splitGame_half_feasible : (fun _ : Fin 2 => (1 / 2 : ℝ)) ∈ splitGame.feasiblePayoffs := by
-  have hmem := splitGame.convex_feasiblePayoffs
+  have hmem : _ ∈ splitGame.feasiblePayoffs := convex_convexHull ℝ _
     (splitGame.payoffVector_mem_feasiblePayoffs fun _ => true)
     (splitGame.payoffVector_mem_feasiblePayoffs fun _ => false) (by norm_num : (0 : ℝ) ≤ 1 / 2)
     (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
@@ -406,7 +406,7 @@ theorem generous_strictlyIR_not_dominating :
       generous.IsStrictlyIndividuallyRational ![1 / 2, 3 / 2] ∧
       ¬ ∀ i, generous.payoff i generousNash < (![1 / 2, 3 / 2] : Fin 2 → ℝ) i := by
   refine ⟨?_, ?_, ?_⟩
-  · have hmem := generous.convex_feasiblePayoffs
+  · have hmem : _ ∈ generous.feasiblePayoffs := convex_convexHull ℝ _
       (generous.payoffVector_mem_feasiblePayoffs fun _ => true)
       (generous.payoffVector_mem_feasiblePayoffs ![true, false])
       (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)

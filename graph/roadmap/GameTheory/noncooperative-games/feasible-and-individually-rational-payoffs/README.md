@@ -3,7 +3,7 @@
 - [Payoff Vector](payoff-vector.md)
 - [Lottery Payoff](lottery-payoff.md)
 - [Feasible Payoffs](feasible-payoffs.md)
-- [Convex feasible Payoffs](convex-feasible-payoffs.md)
+- [The convex hull of any set is convex](convex-feasible-payoffs.md)
 - [Payoff Vector mem feasible Payoffs](payoff-vector-mem-feasible-payoffs.md)
 - [Lottery Payoff single](lottery-payoff-single.md)
 - [Feasible payoffs are lottery payoffs](mem-feasible-payoffs-iff.md)

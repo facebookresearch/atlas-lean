@@ -150,7 +150,7 @@ instance CyclotomicPrime.fact_prime (ℓ : CyclotomicPrime k) : Fact ℓ.1.Prime
 /-- The cyclotomic character `χ_cycl : G_k →* ∏_{ℓ ≠ char k} ℤ_ℓˣ` of a field `k`, whose
 components are the `ℓ`-adic cyclotomic characters (`ellAdicCyclotomicCharacter`). Its
 defining property is `cyclotomicCharacterProd_spec`, and it is continuous for the product
-topology (`continuous_cyclotomicCharacterProd`).
+topology.
 
 Page: *Cyclotomic character and Tate twists* (`af_04b38c0b2968aca1898d6fbe`). Source:
 Neukirch–Schmidt–Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition
@@ -158,13 +158,6 @@ version 2.3, Chapter VII, §3, (7.3.6) Definition and the text before it, p. 397
 noncomputable def cyclotomicCharacterProd :
     absoluteGaloisGroup k →* ((ℓ : CyclotomicPrime k) → ℤ_[ℓ.1]ˣ) :=
   MonoidHom.pi fun ℓ => ellAdicCyclotomicCharacter k ℓ.1
-
-/-- The cyclotomic character `χ_cycl : G_k →* ∏_{ℓ ≠ char k} ℤ_ℓˣ` is continuous for the
-Krull topology and the product topology. Page `af_04b38c0b2968aca1898d6fbe`: "the cyclotomic
-character is the continuous homomorphism". Neukirch–Schmidt–Wingberg introduce the character in
-the text before (7.3.6) Definition, p. 397, and do not state its continuity there. -/
-theorem continuous_cyclotomicCharacterProd : Continuous (cyclotomicCharacterProd k) :=
-  continuous_pi fun ℓ => continuous_ellAdicCyclotomicCharacter k ℓ.1
 
 private theorem zpow_eq_of_modEq {K : Type*} [Field K] {η : K} {N : ℕ} (hN : N ≠ 0)
     (hη : η ^ N = 1) (a b : ℤ) (h : (N : ℤ) ∣ b - a) : η ^ a = η ^ b := by

@@ -202,7 +202,7 @@
 - [Mechanism T](mechanism-t.md)
 - [Mechanism to Instance is Nonmanipulable](mechanism-to-instance-is-nonmanipulable.md)
 - [Mechanism](mechanism.md)
-- [Menu With Outside eq of mem](menu-with-outside-eq-of-mem.md)
+- [Inserting an existing member of a finite set leaves it unchanged](menu-with-outside-eq-of-mem.md)
 - [Menu With Outside](menu-with-outside.md)
 - [Menu](menu.md)
 - [Model](model.md)

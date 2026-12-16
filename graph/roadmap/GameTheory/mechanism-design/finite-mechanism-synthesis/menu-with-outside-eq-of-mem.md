@@ -1,3 +1,3 @@
-# Menu With Outside eq of mem
+# Inserting an existing member of a finite set leaves it unchanged
 
-An outside option already on the menu adds nothing.
+For any finite set $s$ and any element $a \in s$, inserting $a$ into $s$ yields $s$.

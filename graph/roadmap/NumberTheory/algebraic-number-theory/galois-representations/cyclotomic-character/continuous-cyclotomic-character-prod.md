@@ -1,6 +1,5 @@
-# Continuous cyclotomic Character Prod
+# Continuity of a map into a product space
 
-The cyclotomic character `χ_cycl : G_k →* ∏_{ℓ ≠ char k} ℤ_ℓˣ` is continuous for the
-Krull topology and the product topology. Page `af_04b38c0b2968aca1898d6fbe`: "the cyclotomic
-character is the continuous homomorphism". Neukirch–Schmidt–Wingberg introduce the character in
-the text before (7.3.6) Definition, p. 397, and do not state its continuity there.
+Let $X$ be a topological space, $(A_i)_{i \in \iota}$ a family of topological spaces, and
+$f \colon X \to \prod_{i \in \iota} A_i$ a function. If every coordinate function
+$x \mapsto f(x)_i$ is continuous, then $f$ is continuous for the product topology.
