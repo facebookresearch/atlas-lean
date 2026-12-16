@@ -17,7 +17,7 @@ public import MathlibExt.Probability.ConvexSubGaussianComparisonDavisPowerSharpL
 /-!
 # Sharp one-dimensional convex sub-Gaussian comparison: literature requests
 
-The two results below are unproved data, not proofs. The implemented probability
+The result below is unproved data, not a proof. The implemented probability
 model and characteristic APIs are upstream. The numerical approximations in Davis–Power
 Remark 2 are not asserted here, and the solved one-dimensional problem is not an open target.
 The finiteness of the comparison constant is proved in
@@ -25,7 +25,9 @@ The finiteness of the comparison constant is proved in
 (`davisPowerSharpLower`) is proved in
 `MathlibExt.Probability.ConvexSubGaussianComparisonDavisPowerSharpLower`, the Davis–Power upper
 bound (`davisPowerSharpUpper`) is proved in
-`MathlibExt.Probability.ConvexSubGaussianComparisonDavisPowerSharpUpper`, and the existence and
+`MathlibExt.Probability.ConvexSubGaussianComparisonDavisPowerSharpUpper`, the Davis–Power value
+of the comparison constant (`comparisonConstant_eq_davisPowerC0_sq`) is proved in
+`MathlibExt.Probability.ConvexSubGaussianComparisonDavisPowerValue`, and the existence and
 uniqueness of the Davis–Power system solution (`davisPowerSystem_existsUnique`) is proved in
 `MathlibExt.Probability.ConvexSubGaussianComparisonDavisPowerSystemExistsUnique`, where the
 Davis–Power equation data it uses is defined.
@@ -66,14 +68,6 @@ end MathlibExt.Probability.ConvexSubGaussianComparisonWantedDavis
 open MathlibExt.Probability.ConvexSubGaussianComparisonWantedDavis
 
 namespace MathlibExt.Probability.ConvexSubGaussianComparisonWanted
-
-/-- **Davis–Power value of the convex sub-Gaussian comparison constant.** The convex
-sub-Gaussian comparison constant, the infimum in $[0, \infty]$ of all admissible variance factors,
-equals $c_0^2$, where $c_0$ is the Davis–Power constant.
-
-Source: Davis–Power (2026), the exact solved one-dimensional catalogue constant. -/
-public theorem_wanted comparisonConstant_eq_davisPowerC0_sq :
-    comparisonConstant = ENNReal.ofReal (davisPowerC0 ^ 2)
 
 /-- **Davis–Power extremal variable.** Let $c_0$ be the Davis–Power constant and $G$ a standard
 Gaussian, and say that a real random variable $X$ is dominated by $Y$ in the convex order when
