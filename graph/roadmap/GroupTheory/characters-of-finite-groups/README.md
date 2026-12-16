@@ -10,6 +10,7 @@ Complex characters and representations used to study finite groups: class functi
 - [Character Degrees; Irreducible Character](character-degrees-irreducible-character/README.md)
 - [Character values of simple groups](character-values-of-simple-groups/README.md)
 - [Convolution on finite groups](convolution-on-finite-groups/README.md)
+- [Dihedral groups: conjugacy classes and representations](dihedral-group-representations/README.md)
 - [Fields of values of characters](fields-of-values-of-characters/README.md)
 - [Frobenius group determinant](frobenius-group-determinant/README.md)
 - [Induced characters and Frobenius–Schur indicators](induced-characters-and-frobenius-schur-indicator/README.md)

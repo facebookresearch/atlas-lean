@@ -70,6 +70,7 @@
 - [Reciprocal Estate Clearing](reciprocal-estate-clearing/README.md)
 - [Rectangular Subgame Payoffs](rectangular-subgame-payoffs/README.md)
 - [Reserve Replay Histogram](reserve-replay-histogram/README.md)
+- [Rims](rims/README.md)
 - [Rook Move](rook-move/README.md)
 - [Royalty Restart Surplus](royalty-restart-surplus/README.md)
 - [Scaled Latency Efficiency](scaled-latency-efficiency/README.md)
