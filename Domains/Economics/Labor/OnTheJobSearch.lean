@@ -335,7 +335,7 @@ A job produces $x$ and pays its wage $w$, and an unemployed worker gets $z$, for
 $z$. A job ends at rate $s \ge 0$, and every worker, employed or not, meets a firm at rate
 $\lambda \ge 0$. The wage of the firm met follows a probability law $\mu$ on $\mathbb R$ that
 gives no mass outside $[w_{\min}, w_{\max}]$, and a worker moves to that firm whenever its wage is
-at least her current one. Let $F(w) = \mu((-\infty, w])$ be the law's distribution function and
+at least the worker's current wage. Let $F(w) = \mu((-\infty, w])$ be the law's distribution function and
 $F(w^-) = \mu((-\infty, w))$ its left limit, and let
 $$\Delta(w) = \int_z^w \frac{dt}{r + s + \lambda (1 - F(t))}$$
 for every real $w$, an oriented integral that is negative for $w < z$; the rate in it is at
@@ -356,8 +356,9 @@ Source: [R. Shimer, *On-the-job search and strategic bargaining* (§2.1, pp. 814
 (1)–(4))][shimer2006onthejob], stated there for $s, \lambda > 0$ and $z < x$, with the wage law of
 a measure of firms each paying its own wage, and with (3) obtained from (1) and (2) by
 differentiating (1) where $F$ is continuous; any $s, \lambda \ge 0$ and real $x$ and $z$, any
-probability law on $[w_{\min}, w_{\max}]$, the construction of $U$ and $J$ from (3), (2) and (4),
-and the proofs of (1), (2), (4) and of the strict increase of $E$ are derived here. -/
+probability law on $[w_{\min}, w_{\max}]$, the definitions of $E$ by (3) for every law, of $U$ by
+(2) and of $J$ by (4), and the proofs of (1), (2), (4) and of the strict increase of $E$ are
+derived here. -/
 noncomputable def onTheJobSearchValues (r s lam x z wMin wMax : ℝ) (hr : 0 < r) (hs : 0 ≤ s)
     (hlam : 0 ≤ lam) (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (hSupport : μ (Icc wMin wMax)ᶜ = 0) :
