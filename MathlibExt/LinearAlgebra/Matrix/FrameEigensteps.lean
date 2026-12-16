@@ -189,17 +189,20 @@ private lemma read_weight {m} (a w : Fin m → ℝ) (θ : ℝ) (mem : θ ∈ val
       mem⟩) (by simp [lin]), mul_zero]
   · exact fun hn ↦ (hn mem).elim
 
-/-- **Negative residue of a prescribed spectral transition.** Let $p$ and $q$ be the monic
-polynomials with old and new roots (with multiplicities), and $D$ the product of $X-\lambda$
-over the distinct old roots. At an old root $\theta$ of a weakly interlacing transition,
-$H=qD/p$ is a polynomial. The negative residue of $q/p$ there is $-H(\theta)/D'(\theta)$.
-At a removable singularity the value is zero. The formula counts each distinct pole only once.
+/-- **Residue weight of a prescribed spectral transition.** For $a,b\in\mathbb R^m$ and real
+$\theta$, let $T$ be the set of entries of $a$, let $p=\prod_i(X-a_i)$, $q=\prod_i(X-b_i)$ and
+$D=\prod_{t\in T}(X-t)$, and let $H$ be the quotient of $qD$ by the monic polynomial $p$, with
+the remainder discarded. The value is $-H(\theta)/\prod_{t\in T,\,t\ne\theta}(\theta-t)$.
 
 Source: J. Cahill, M. Fickus, D. G. Mixon, M. J. Poteet and N. K. Strawn, *Constructing
 finite frames of a given spectrum and set of lengths*, Appl. Comput. Harmon. Anal. 35
 (2013), no. 1, 52–73, DOI: 10.1016/j.acha.2012.08.001, read in
-[arXiv:1106.0921v1](https://arxiv.org/pdf/1106.0921v1), Theorem 2, (6)–(7), p. 4.
-This polynomial-division form of the limit in (7) is defined here. -/
+[arXiv:1106.0921v1](https://arxiv.org/pdf/1106.0921v1), Theorem 2, (6)–(7), p. 4. There the
+squared norm of the projection of the next vector onto each eigenspace is prescribed as minus
+the limit at $\theta$ of $(x-\theta)$ times the next row's polynomial (6) divided by the current
+row's. When $b$ weakly interlaces $a$, $p$ divides $qD$, and at an entry $\theta$ of $a$ this
+value is that negative limit. This polynomial-division form of the limit in (7) is defined
+here. -/
 @[expose] def residueWeight {m} (a b : Fin m → ℝ) (θ : ℝ) : ℝ := by
   let T := univ.image a
   let p : ℝ[X] := ∏ i, (X - C (a i))
@@ -287,16 +290,17 @@ private lemma update_char {m} {A : Matrix (Fin m) (Fin m) ℂ} (h : A.IsHermitia
     rw [charpoly_mul_comm (uᴴ * (A + outer v)), ← Matrix.mul_assoc, uinv, Matrix.one_mul]
   rw [us, Matrix.mul_add, Matrix.add_mul, e, cov, diagChar]
 
-/-- **Energy in a whole eigenspace.** For a Hermitian matrix $A$, sum the squared moduli
-of the coordinates of $v$ at every occurrence of $\theta$ in an orthonormal eigenbasis.
-This is the squared norm of the orthogonal projection onto the entire $\theta$-eigenspace,
-not the squared coordinate in one arbitrarily selected direction.
+/-- **Energy in a whole eigenspace.** For a Hermitian matrix $A$ with Hermitian proof $h$, a
+vector $v$ and real $\theta$, this is the sum of the squared moduli of the coordinates of $v$
+in the orthonormal eigenbasis `h.eigenvectorUnitary`, taken over all basis vectors whose
+eigenvalue in `h.eigenvalues` equals $\theta$.
 
 Source: J. Cahill, M. Fickus, D. G. Mixon, M. J. Poteet and N. K. Strawn, *Constructing
 finite frames of a given spectrum and set of lengths*, Appl. Comput. Harmon. Anal. 35
 (2013), no. 1, 52–73, DOI: 10.1016/j.acha.2012.08.001, read in
 [arXiv:1106.0921v1](https://arxiv.org/pdf/1106.0921v1), Theorem 2, (7), p. 4, and
-Theorem 4, p. 5. -/
+Theorem 4, p. 5, where the corresponding quantity is the squared norm of the orthogonal
+projection of the vector onto the $\theta$-eigenspace. -/
 @[expose] def projectionEnergy {m} {A : Matrix (Fin m) (Fin m) ℂ} (h : A.IsHermitian) (v : Fin m
   → ℂ) (θ : ℝ) : ℝ :=
   ∑ i ∈ univ.filter (fun i ↦ h.eigenvalues i = θ),
@@ -355,11 +359,12 @@ private lemma step_exists {m} {A : Matrix (Fin m) (Fin m) ℂ} (h : A.IsHermitia
     simp [z, er, ne]
   · intro absent; exact False.elim (absent (mem_filter.mpr ⟨mem_univ _, sel θ mem⟩))
 
-/-- **Admissible eigensteps for prescribed frame data.** Given descending nonnegative final
-spectrum $\lambda$ and descending nonnegative squared lengths $\mu$, the rows of a table
-are indexed by $k=0,\dots,N$. Row zero vanishes, the final row is $\lambda$, consecutive
-rows weakly interlace, and each row sum is the sum of the first $k$ squared lengths.
-Rows are listed in descending order. In particular no positive lower frame bound is assumed.
+/-- **Admissible eigensteps for prescribed frame data.** For $\lambda\in\mathbb R^M$,
+$\mu\in\mathbb R^N$ and a table with rows $a_0,\dots,a_N\in\mathbb R^M$, the predicate holds
+when $\lambda$ and $\mu$ are nonincreasing and nonnegative, row $0$ is zero, row $N$ is
+$\lambda$, each row interlaces the previous one from above ($a_{k-1,i}\le a_{k,i}$ for every
+$i$, and $a_{k,j}\le a_{k-1,i}$ whenever $i<j$), and row $k$ sums to $\mu_1+\cdots+\mu_k$.
+It follows that every row is nonincreasing. No positive lower frame bound is assumed.
 
 Source: J. Cahill, M. Fickus, D. G. Mixon, M. J. Poteet and N. K. Strawn, *Constructing
 finite frames of a given spectrum and set of lengths*, Appl. Comput. Harmon. Anal. 35
@@ -421,18 +426,21 @@ private lemma lenRealized {m n} {spec : Fin m → ℝ} {μ : Fin n → ℝ} {a :
     split_ifs <;> first | exact sub_self _ | omega
   · simp
 
-/-- **All realizations of an eigenstep table.** For an admissible table and a complex vector
-family, every partial frame spectrum equals its prescribed row and every squared vector
-length equals its prescribed value if and only if the following rule holds at each step:
-the energy of the next vector in each whole old eigenspace is the negative residue of the
-next characteristic polynomial divided by the current one. This includes repeated roots,
-zero residues, and the step from the zero operator.
+/-- **All realizations of an eigenstep table.** Let $a$ be an admissible table for
+$\lambda,\mu$ and let $f_1,\dots,f_N$ be complex vectors. Then each partial frame operator
+$\sum_{i\le k}f_if_i^*$ has characteristic polynomial $\prod_i(X-a_{k,i})$ and each
+$\|f_i\|^2$ equals $\mu_i$ if and only if, at each step $k<N$ and for each distinct entry
+$\theta$ of row $k$, the eigenspace energy `projectionEnergy` of $f_{k+1}$ at $\theta$ for the
+$k$th partial frame operator equals `residueWeight` of rows $k$ and $k+1$ at $\theta$.
+That weight is built from the polynomials whose roots are the entries of rows $k$ and $k+1$.
+This includes repeated roots, zero weights, and the step from the zero operator.
 
 Source: J. Cahill, M. Fickus, D. G. Mixon, M. J. Poteet and N. K. Strawn, *Constructing
 finite frames of a given spectrum and set of lengths*, Appl. Comput. Harmon. Anal. 35
 (2013), no. 1, 52–73, DOI: 10.1016/j.acha.2012.08.001, read in
 [arXiv:1106.0921v1](https://arxiv.org/pdf/1106.0921v1), Definition 1, p. 3, and Theorem 2,
-(6)–(7), p. 4. The unified step from row zero and empty sizes are derived here. -/
+(6)–(7), p. 4, where the rule is the negative limit (7) for the polynomials (6) of the table
+rows. The unified step from row zero and empty sizes are derived here. -/
 theorem realizes_iff {m n} {spec : Fin m → ℝ} {μ : Fin n → ℝ} {a : Fin (n + 1) → Fin m → ℝ}
     (H : Admissible spec μ a) (f : Fin n → Fin m → ℂ) :
     ((∀ k : Fin (n + 1), (partialOperator f k.val).charpoly = ∏ i, (X - C (a k i : ℂ))) ∧
