@@ -17,7 +17,7 @@ Let $U\subseteq\mathbb C^n$ be a domain. If $H^{0,q}_{\bar\partial}(U)=0$ for al
 
 ## Expansion
 
-Attach the interior comparison ball of Exercise 4.5.8 and the componentwise induction producing a slice function that cannot extend through its boundary point in the proof of Theorem 4.5.6, pp. 149–150.
+Attach the interior comparison ball of Exercise 4.5.8 and the componentwise induction producing a slice function that cannot extend through its boundary point in the proof of Theorem 4.5.6, pp. 149–150. Include the one-variable domain-of-holomorphy base case on p. 149 and passage to components of the slice using Exercise 4.4.7, p. 139.
 
 ## Sources
 
