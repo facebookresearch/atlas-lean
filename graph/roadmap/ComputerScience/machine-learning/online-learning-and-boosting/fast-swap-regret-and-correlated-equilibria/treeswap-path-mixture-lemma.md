@@ -25,18 +25,15 @@ the source does not assume.
 
 ## Remarks
 
-The source's claims beyond the statement above. Dagan, Daskalakis, Fishelson and Golowich work with a countable set
-$\mathcal X$ of actions, with the discrete σ-algebra (Section 2.1, p. 10 of the full version, whose printed pages are used
-here), and a class $\mathcal F \subseteq [0,1]^{\mathcal X}$
-of utilities closed under convex combinations. They assume that for every horizon some learner keeps its normalized
-external regret against an adaptive adversary at most $R_{\mathrm{Alg}}(T)$ over $T$ rounds (Assumption 1, p. 12). For
-$M \ge 2$ and $M^{d-1} \le T \le M^d$, the distributions that TreeSwap plays then have normalized swap regret at most
-$R_{\mathrm{Alg}}(M) + 3/d$ against every sequence of utilities the adversary picks (Theorem 3.1, p. 12). They stress that
-the reduction does not depend on the number of actions, and apply it to infinite function classes (Section 3, p. 12,
-and Section 3.2, p. 16). Their swap regret is the distributional one, for a learner that plays a distribution over
-actions; they recall that a learner which must play a single action, possibly at random, faces a lower bound of order
-$\sqrt{NT}$ with $N$ actions, which the distributional setting escapes (Section 2.1, p. 10). The bound in expectation
-against adaptive adversaries is the [expected form of the lemma](tree-swap-has-expected-swap-regret.md).
+The source's claims beyond the statement above. Dagan, Daskalakis, Fishelson and Golowich state the result for a
+countable set of actions with the discrete σ-algebra, for utilities and a learner with no seed, with the normalized
+swap regret bounded by $R_{\mathrm{Alg}}(M) + 3/d$ for every adversarial sequence (Section 2.1, p. 10 of the full
+version, whose printed pages are used here, and Theorem 3.1, p. 12). That form is
+[Swap regret of TreeSwap over a countable set of actions](../swap-and-internal-regret/swap-regret-of-treeswap-over-a-countable-set-of-actions.md).
+Their swap regret is the distributional one, for a learner that plays a distribution over actions; they recall that a
+learner which must play a single action, possibly at random, faces a lower bound of order $\sqrt{NT}$ with $N$
+actions, which the distributional setting escapes (Section 2.1, p. 10). The bound in expectation against adaptive
+adversaries is the [expected form of the lemma](tree-swap-has-expected-swap-regret.md).
 
 ## Sources
 
