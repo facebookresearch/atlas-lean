@@ -55,12 +55,15 @@ $$\sum_{1 \le i < j \le N} \frac{1}{|x_i - x_j|} - \sum_{i=1}^N \int_\Omega \fra
 + \frac12 \int_\Omega \int_\Omega \frac{dy\,dz}{|y - z|},$$
 where $|\cdot|$ is the Euclidean norm and the integrals are with respect to Lebesgue measure. No
 condition is placed on $N$, $\Omega$ or the points: $1/0$ is read as $0$, so two coincident points
-add $0$ to the first sum, and an integral whose integrand is not integrable, for instance over a
-region of infinite volume, is read as $0$.
+add $0$ to the first sum; an integral whose integrand is not integrable, for instance over all of
+$\mathbb{R}^3$, is read as $0$; and when $\Omega$ is not measurable, the integrals over $\Omega$ are
+taken over a measurable hull of $\Omega$, a measurable set containing it with the same outer
+volume.
 
 Source: introduced here, for the energy of [M. Lewin, E. H. Lieb and R. Seiringer, *Floating Wigner
 crystal with no boundary charge fluctuations* (§II, equation (1), p. 2)][lewin2019floating], which
-is stated there for $N$ point charges in a background region of volume $N$. -/
+is stated there for $N$ point charges in a background region of volume $N$, the density having
+been scaled to $1$. -/
 noncomputable def jelliumEnergyFormula (N : ℕ) (Ω : Set ℝ³) (x : Fin N → ℝ³) : ℝ :=
   ((∑ i : Fin N, ∑ j : Fin N, if i < j then ‖x i - x j‖⁻¹ else 0)
     - (∑ i : Fin N, ∫ y in Ω, ‖x i - y‖⁻¹))
