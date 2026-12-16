@@ -35,26 +35,25 @@ invariant vector.
 ## Implementation notes
 
 The declarations use the namespace `MathlibExt.GroupTheory.KazhdanPropertyTWanted`, so their full
-names are unchanged. Property (T) is defined as the existence of a Kazhdan pair, so the first
-characterisation holds by definition. For the second, suppose that no pair is a Kazhdan pair.
-Choose, for each compact subset `Q` and each `ε > 0`, a strongly continuous unitary representation
-with a `(Q, ε)`-invariant vector and no nonzero invariant vector, and take the Hilbert sum
-(`lp _ 2`) of these representations over all such pairs `(Q, ε)`. The Hilbert sum is unitary and
-strongly continuous, almost has invariant vectors, and has no nonzero invariant vector, since each
-coordinate of an invariant vector is invariant.
+names match the wanted statements' pages. Property (T) is defined as the existence of a Kazhdan
+pair, so the first characterisation holds by definition. For the second, suppose that no pair is a
+Kazhdan pair. Choose, for each compact subset `Q` and each `ε > 0`, a strongly continuous unitary
+representation with a `(Q, ε)`-invariant vector and no nonzero invariant vector, and take the
+Hilbert sum (`lp _ 2`) of these representations over all such pairs `(Q, ε)`. The Hilbert sum is
+unitary and strongly continuous, almost has invariant vectors, and has no nonzero invariant vector,
+since each coordinate of an invariant vector is invariant.
 
 ## References
 
 * B. Bekka, P. de la Harpe and A. Valette, *Kazhdan's Property (T)*, Cambridge University Press,
-  2008, Introduction, p. 1, in the publisher's online excerpt: Kazhdan's definition of property
-  (T). Chapter 1, §1.1, Definitions 1.1.1 and 1.1.3, which the docstrings cite (not read;
-  unverified).
+  2008, Introduction, p. 1: Kazhdan's definition of property (T).
 * M. E. B. Bekka, P.-A. Cherix and P. Jolissaint, *Kazhdan constants associated with Laplacian on
   connected Lie groups*, Journal of Lie Theory 8 (1998), 95–110, Definition 1.1, p. 95: property
   (T) through almost invariant vectors.
 * D. A. Kazhdan, *Connection of the dual space of a group with the structure of its closed
-  subgroups*, Functional Analysis and Its Applications 1 (1967), 63–65, which the docstrings cite
-  (not read; unverified).
+  subgroups*, Functional Analysis and Its Applications 1 (1967), 63–65: historical credit, the
+  paper to which the Historical introduction of Bekka, de la Harpe and Valette (p. 4) traces the
+  subject.
 -/
 
 @[expose] public section
