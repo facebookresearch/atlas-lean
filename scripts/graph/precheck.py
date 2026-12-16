@@ -17,7 +17,8 @@ and test_precheck checks that every rule is still in the docs.
 
 The checks:
 
-- `linked-page-sections`: a page that the change links to a declaration of the project, by its links row or, with
+- `linked-page-sections`: a page that the change links to a declaration, of the project or of Mathlib, by its links
+  row (one that now credits a declaration its row, by page or by article id, did not credit at the base) or, with
   --body, through its `Graph:` line as the graph-sync batch would link it (graph_batch.link_plan), and that still has
   a `## Depends on` or `## Proof depends on`, or an `## Expansion`, the proof plan of a planned page.
 - `page-docstring-code`: code spans, and words that look like Lean names (unsure), in the statement of a docstring
@@ -28,12 +29,14 @@ The checks:
   the editor links the page.
 - `credit`: such a docstring with no `Source:` or `Sources:` paragraph; and (unsure) a credit that seems to give no
   title, in such a docstring or in the Sources section of a page the change edits, and a sentence that reads like a
-  derivation in the statement of such a docstring or of a page the change edits. A credit that says the result is
-  derived here is never flagged, nor is anything under a planned page's `## Expansion`.
+  derivation in the statement of such a docstring or of a page the change edits, or what the change writes in a
+  page's proof section (`## Proof sketch` and the like). A credit that says the result is derived here is never
+  flagged, nor is a sentence about the source, nor anything under a planned page's `## Expansion`.
 - `wanted-contents`: a public `def`, `abbrev`, `structure`, `theorem` or `lemma` that the change adds to a module of
-  WantedExt, other than a predicate (a `Prop`-valued definition) that a wanted statement of the module names, which
-  only spells out the target. Wanted statements themselves are not judged: a corrected target that the source does not
-  prove is a wanted statement like any other when its docstring says so.
+  WantedExt, other than a predicate (a `Prop`- or `Set`-valued definition) that a wanted statement of the module
+  names, or that such a predicate names, which only spells out the target. Wanted statements themselves are not
+  judged: a corrected target that the source does not prove is a wanted statement like any other when its
+  docstring says so.
 - `marker`: a variant of the marker ` (not read; unverified)` on a line the change adds to a Lean file or a page that
   is not written exactly so (a space before it, round brackets, a semicolon, lower case; a line break inside it
   counts as the space it renders as). Whether a credit needs the marker is not checked: that needs more than the
