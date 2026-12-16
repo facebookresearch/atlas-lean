@@ -23,7 +23,8 @@ is the unique classical solution of $u'(t)=Au(t)+h(t)$ for $0<t\le T$, with $u(0
 
 ## Expansion
 
-Attach the continuity argument after the endpoint subtraction in (4.17)–(4.19) and its use of Lemma 4.1.6 to obtain a classical solution, pp. 54–57.
+- Prove that the mild solution $u$ of $u'=Au+h$ with $u(0)=x$ is a classical solution on $(0,T]$ as soon as $u$ is continuous on $(0,T]$ in the graph norm of $D(A)$ (Lorenzi–Lunardi–Metafune–Pallara, 2005, §4.1, Lemma 4.1.6, p. 54).
+- Prove that $t\mapsto A\int_0^tS(t-s)h(s)\,ds$ is continuous on $(0,T]$ (Lorenzi–Lunardi–Metafune–Pallara, 2005, §4.1, proof of Theorem 4.1.7, pp. 55–57).
 
 ## Sources
 

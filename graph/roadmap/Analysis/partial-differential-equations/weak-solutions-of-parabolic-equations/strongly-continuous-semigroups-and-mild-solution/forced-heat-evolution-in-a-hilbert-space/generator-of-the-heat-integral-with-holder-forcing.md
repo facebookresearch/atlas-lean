@@ -19,10 +19,10 @@ The integral uses $s<t$; the formula does not apply $A$ to $h(t)$.
 - [Closedness of a partial linear map](../../../../operator-theory/spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md)
 - [Derivatives and integrals of power laws](../../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md)
 - [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
-
-## Expansion
-
-Attach the positive-time semigroup estimate (1.14) and the integrated-orbit identity (1.19) used in (4.16)–(4.17), pp. 55–56.
+- [Smoothing bound for the spectral heat semigroup](../smoothing-bound-for-the-spectral-heat-semigroup.md)
+- [A closed operator commutes with integration of graph-continuous paths](integration-of-a-path-in-the-domain-of-a-closed-operator.md)
+- [Heat evolution for a nonpositive self-adjoint operator](../spectral-heat-evolution.md)
+- [Integral identities for a strongly continuous semigroup and its generator](../../../../operator-theory/integral-identities-for-semigroup-generators.md)
 
 ## Sources
 

@@ -17,10 +17,6 @@ $$
 
 - [Mesh of a partition](../../../../real-functions/integration/riemann-integral/mesh.md)
 
-## Expansion
-
-Attach convergence of the paired Riemann sums in the graph of the closed operator, as in Appendix A, Lemma A.4, pp. A3–A4.
-
 ## Sources
 
 - Luca Lorenzi, Alessandra Lunardi, Giorgio Metafune and Diego Pallara, [*Analytic Semigroups and Reaction-Diffusion Problems*](https://people.dmi.unipr.it/alessandra.lunardi/LectureNotes/I-Sem2005.pdf#page=112), Internet Seminar 2004–2005, 16 February 2005, Appendix A, Lemma A.4 and proof, pp. A3–A4 (the compact-interval case for continuous paths and their continuous images).
