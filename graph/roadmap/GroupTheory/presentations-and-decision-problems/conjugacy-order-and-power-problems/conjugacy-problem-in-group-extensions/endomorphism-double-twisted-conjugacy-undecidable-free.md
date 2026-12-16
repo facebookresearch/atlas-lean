@@ -22,10 +22,10 @@ Since free groups have decidable twisted conjugacy problem (Bogopolski, Martino,
 
 ## Expansion
 
-- Prove that in a relatively free group with basis $a_1, \ldots, a_n$, an instance $(g_1, h_1), \ldots, (g_n, h_n)$ with constant $a$ of $\mathrm{GPCP}_n$ has a solution if and only if $a$ and $1$ are $(\phi, \psi)$-double-twisted conjugate for the endomorphisms $\phi$ and $\psi$ with $a_i^\phi = g_i$ and $a_i^\psi = h_i$ (Myasnikov, Nikolaev and Ushakov, Proposition 3.2).
-- Prove that the twisted conjugacy problem is decidable in finitely generated free groups (used without proof in Myasnikov, Nikolaev and Ushakov, before Corollary 4.4, citing Bogopolski, Martino, Maslakova and Ventura).
-- Prove that there is a finitely presented solvable group whose word problem is undecidable (used without proof in Myasnikov, Nikolaev and Ushakov, before Corollary 4.6, citing Kharlampovich).
-- Prove that $\mathrm{GPCP}_n(S_{m,n})$ is undecidable for the free solvable group $S_{m,n}$ of class $m \ge 3$ and rank $n \ge N_{\mathrm{sol}}$, where $N_{\mathrm{sol}}$ is the least total number of generators and relators of a finite presentation of a solvable group with undecidable word problem (stated without proof in Myasnikov, Nikolaev and Ushakov, Corollary 4.6).
+- Prove that in a relatively free group with basis $a_1, \ldots, a_n$, an instance $(g_1, h_1), \ldots, (g_n, h_n)$ with constant $a$ of $\mathrm{GPCP}_n$ has a solution if and only if $a$ and $1$ are $(\phi, \psi)$-double-twisted conjugate for the endomorphisms $\phi$ and $\psi$ with $a_i^\phi = g_i$ and $a_i^\psi = h_i$ (Myasnikov, Nikolaev and Ushakov, 2014, Proposition 3.2).
+- Prove that the twisted conjugacy problem is decidable in finitely generated free groups (used without proof in Myasnikov, Nikolaev and Ushakov, 2014, before Corollary 4.4, citing Bogopolski, Martino, Maslakova and Ventura, *The conjugacy problem is solvable in free-by-cyclic groups*, 2006).
+- Prove that there is a finitely presented solvable group whose word problem is undecidable (used without proof in Myasnikov, Nikolaev and Ushakov, 2014, before Corollary 4.6, citing Kharlampovich, *A finitely presented solvable group with unsolvable word problem*, 1981).
+- Prove that $\mathrm{GPCP}_n(S_{m,n})$ is undecidable for the free solvable group $S_{m,n}$ of class $m \ge 3$ and rank $n \ge N_{\mathrm{sol}}$, where $N_{\mathrm{sol}}$ is the least total number of generators and relators of a finite presentation of a solvable group with undecidable word problem (stated without proof in Myasnikov, Nikolaev and Ushakov, 2014, Corollary 4.6).
 
 ## Sources
 
