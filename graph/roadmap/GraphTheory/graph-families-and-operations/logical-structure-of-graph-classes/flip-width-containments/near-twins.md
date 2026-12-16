@@ -6,6 +6,10 @@ Let $G$ be a [finite simple graph](../../../planar-graphs-and-minors/graph-minor
 
 - [Finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023, 663–700, doi:10.1109/FOCS57990.2023.00045; full version arXiv:2302.00352v3, §5.4, Lemma 5.20 and its proof, and §6.1, proof of Theorem 6.1.

@@ -13,6 +13,10 @@ $$
 - [Finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md)
 - [Partition flips of a graph](../flip-width-partition-flips.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023, 663–700, doi:10.1109/FOCS57990.2023.00045; full version arXiv:2302.00352v3, §5.2, Definition 5.4.

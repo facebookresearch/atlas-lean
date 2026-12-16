@@ -17,9 +17,9 @@ Let $G$ be a [finite simple graph](../../../planar-graphs-and-minors/graph-minor
 
 ## Expansion
 
-1. Prove that, for a $\mathcal P$-flip $G'$ of $G$, two vertices in one part of $\mathcal P$ that are $2bk$-near-twins in $G'$ are $2bk$-near-twins in $G$ (§5.4, proof of Lemma 5.20).
-2. Prove the statement when $b=0$.
-3. Prove that $\mathrm{fw}_1(G)\ge 1$ for every graph $G$, so the case $k=0$ is vacuous.
+- Prove that, for a $\mathcal P$-flip $G'$ of $G$, two vertices in one part of $\mathcal P$ that are $2bk$-near-twins in $G'$ are $2bk$-near-twins in $G$ (Toruńczyk, 2023, §5.4, proof of Lemma 5.20).
+- Prove that when $b=0$ any single vertex of $G$ forms a set of $b+1=1$ mutual $0$-near-twins (not covered in Toruńczyk, 2023, §5.4, proof of Lemma 5.20).
+- Prove that $\mathrm{fw}_1(G)\ge 1$ for every graph $G$ with at least one vertex, so the case $k=0$ is vacuous (not covered in Toruńczyk, 2023, §5.4, proof of Lemma 5.20).
 
 ## Sources
 
