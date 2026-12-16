@@ -8,15 +8,13 @@ $$
 
 for $F\in C^1([0,1],\mathbb R)$, using one-sided derivatives at the endpoints. The correspondence sends $f$ to its primitive $F=Vf$ and sends $F$ back to $f=F'$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [The Volterra operator](../volterra-operator.md)
 - [The domain of the Volterra operator](../volterra-space.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Derivative of an interval integral at the upper endpoint](../../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
 - [The clamped extension is continuous](../volterra-extend-continuous.md)
