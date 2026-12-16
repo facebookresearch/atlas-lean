@@ -46,32 +46,17 @@ open Cslib.Algorithms.Lean
 
 variable {κ V : Type*}
 
-/-- **Best-buddy edge weights for Hi-C scaffold graphs** (Ghurye et al. 2019, Methods, "Scaffold
-graph construction"). Represent each contig by two nodes, its beginning `B` and end `E` (the halves
-of the contig on either side of its midpoint): the contig ends form a type `V`, and `contig u : κ`
-is the contig carrying the end `u` (nothing here uses that each contig has two ends). For ends
-`u`, `v` of different contigs let `N s(u, v)` be the number of Hi-C read pairs with one read on
-each, and let `C (contig u)` be the number of restriction-enzyme cut sites on the contig carrying
-`u`. The normalized Hi-C weight is
+/-- **Best-buddy edge weights for Hi-C scaffold graphs.** Let `V` be a type of contig ends,
+`contig : V → κ` send each end to its contig, `N : Sym2 V → ℕ` count Hi-C read pairs for
+unordered pairs of ends, and `C : κ → ℕ` count restriction-enzyme cut sites per contig.
+For any ends `u` and `v`, put `W(u,v) = N s(u,v) / (C (contig u) + C (contig v))` in `ℝ`.
+The best-buddy weight divides `W(u,v)` by the supremum of the weights of unordered pairs
+that meet `s(u,v)`, are different from it, and join two different contigs. The real
+supremum is `0` for an empty or unbounded-above set, and division by zero gives `0`.
 
-`W(u, v) = N s(u, v) / (C (contig u) + C (contig v))`,
-
-defined when `C (contig u) + C (contig v) > 0`; Lean's `x / 0 = 0` makes it `0` otherwise. The
-best-buddy weight of the edge `{u, v}` is its weight relative to the strongest competing edge at
-either endpoint,
-
-`BB(u, v) = W(u, v) / max {W(x, y) | {x, y} ≠ {u, v}, {x, y} ∩ {u, v} ≠ ∅}`,
-
-the maximum over the edges `{x, y}` between ends of different contigs (`contig x ≠ contig y`)
-other than `{u, v}` (`s(x, y) ≠ s(u, v)`) that meet it (`x ∈ s(u, v) ∨ y ∈ s(u, v)`); the
-definition divides by the supremum of these competing weights. `BB(u, v)` is defined when this
-maximum exists and is positive; for finitely many ends, that is exactly when some competing edge at
-`u` or `v` has positive weight. The source does not specify the remaining case: when no competing
-edge has positive weight, the supremum is `0`, and Lean's `x / 0 = 0` gives `BB(u, v) = 0`. Only
-edges with `BB(u, v) > 1` are retained. `bestBuddyWeight_spec` proves that a retained edge is the
-unique heaviest edge incident to both `u` and `v`, so that the retained edges form a matching, and
-that, if the largest and second-largest incident weights are stored at each node, all best-buddy
-weights are computed in `O(|E|)` time. -/
+Source: J. Ghurye et al., *Integrating Hi-C links with assembly graphs for chromosome-scale
+assembly*, PLoS Computational Biology 15 (2019), e1007273, Methods, "Scaffold graph
+construction". The zero conventions are those of this definition, not specified there. -/
 @[expose] public noncomputable def bestBuddyWeight (contig : V → κ) (N : Sym2 V → ℕ) (C : κ → ℕ)
     (u v : V) : ℝ :=
   N s(u, v) / (C (contig u) + C (contig v)) /
