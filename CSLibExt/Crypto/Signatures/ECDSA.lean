@@ -18,15 +18,19 @@ public import Mathlib.RingTheory.PowerBasis
 
 The mathematical core of the Elliptic Curve Digital Signature Algorithm: the field-element
 conversion `IsNISTConversion`, the hash truncation `hashToInteger`, a signing attempt with a
-supplied nonce `signAttempt`, verification `verify`, and the signature scheme `ecdsa`.
+supplied nonce `signAttempt`, verification `verify`, the signature scheme `ecdsaScheme` for any
+nonce generator, and `ecdsa`, the same scheme under the standard's conditions.
 
 ## Implementation notes
 
-* With random nonces, `ecdsa` signs by drawing a nonce from its law conditioned on the attempt
-  succeeding, an event of positive probability by `hSuccess`, and returning that attempt. The
-  retry equation of `ecdsa` then holds by `map_filter_eq_bind`: the attempt fails with the
-  probability `1 - c` of the failing nonces and otherwise yields the conditioned law, weighted by
-  `c`.
+* `ecdsaScheme` takes only what the construction uses. `ecdsa` adds the standard's conditions on
+  the domain parameters, the field-element conversion and the hash, as the placeholder states it,
+  and is `ecdsaScheme` under them.
+* With random nonces, `ecdsaScheme` signs by drawing a nonce from its law conditioned on the
+  attempt succeeding, and returning that attempt. Write `c` for the probability that the attempt
+  succeeds, positive by `hSuccess`. The retry equation of `ecdsa` then holds by
+  `map_filter_eq_bind`: the attempt fails with probability `1 - c`, after which signing starts
+  afresh, and otherwise yields the conditioned law, which carries the weight `c`.
 -/
 
 @[expose] public section
@@ -124,6 +128,51 @@ private theorem map_filter_eq_bind {α β : Type*} (p : PMF α) (A : α → Opti
   rw [PMF.bind_apply, tsum_congr hterm, tsum_add, ENNReal.tsum_mul_right, hT, ← add_mul,
     hsum, one_mul]
 
+/-- **The ECDSA signature scheme.** Let $K$ be a field with decidable equality, $E$ a Weierstrass
+curve over $K$, $G$ a point of $E$, $n$ a natural number, $\gamma : K \to \mathbb{N}$ a map from
+field elements to integers, $e$ a map from messages to integers, and $\kappa$ a probability law
+on the private keys, the integers $d$ with $1 \le d < n$. Nonces are the integers $k$ with
+$1 \le k < n$. A signing attempt on a message $m$ with the key $d$ and the nonce $k$ fails if
+$R = [k]G$ is the point at infinity. Otherwise it sets $r = \gamma(x_R) \bmod n$, where $x_R$ is
+the $x$-coordinate of $R$, and $s = k^{-1}(e(m) + r d) \bmod n$, and it fails if $r = 0$ or
+$s = 0$ and gives $(r, s)$ otherwise.
+
+The scheme draws $d$ from $\kappa$ and outputs the public key $[d]G$ with the private key $d$.
+Verification on $m$ under a public key $Q$ rejects a failure and any $(r, s)$ with $r$ or $s$
+outside $[1, n - 1]$. Otherwise it sets $u = e(m) s^{-1} \bmod n$, $v = r s^{-1} \bmod n$ and
+$R_1 = [u]G + [v]Q$, rejects if $R_1$ is the point at infinity, and accepts exactly when
+$r = \gamma(x_{R_1}) \bmod n$. Signing depends on the nonce generator:
+* a deterministic generator, a function $k(d, m)$, signs with the attempt with the nonce $k(d, m)$,
+  failure included;
+* a random generator, a probability law $\nu(d, m)$ on nonces for each key $d$ and message $m$
+  that gives positive probability to a nonce whose attempt succeeds, signs by drawing $k$ from
+  $\nu(d, m)$ conditioned on the attempt succeeding and returning that attempt's signature.
+
+Source: derived here, from the retry rule of [NIST, *Digital Signature Standard (DSS)*
+(§6.4.1, Step 11)][nist2023fips186-5]. -/
+noncomputable def ecdsaScheme {K M : Type*} [Field K] [DecidableEq K] (E : WeierstrassCurve K)
+    (n : ℕ) (G : E.toAffine.Point) (convert : K → ℕ) (e : M → ℕ) (keys : PMF (Scalar n))
+    (generator : NonceGenerator n M)
+    (hSuccess : match generator with
+      | .inl nonces => ∀ d message, ∃ k,
+          signAttempt E G n convert e d message k ≠ none ∧ k ∈ (nonces d message).support
+      | .inr _ => True) :
+    Framework.SigScheme M E.toAffine.Point (Scalar n) (Option (ℕ × ℕ)) :=
+  match generator, hSuccess with
+  | .inl nonces, hSuccess =>
+    { gen := keys.map (fun d => (d.val • G, d))
+      sign := fun d message => ((nonces d message).filter
+        {k | signAttempt E G n convert e d message k ≠ none} (hSuccess d message)).map
+          (signAttempt E G n convert e d message)
+      verify := verify E G n convert e }
+  | .inr nonce, _ =>
+    { gen := keys.map (fun d => (d.val • G, d))
+      sign := fun d message => PMF.pure (signAttempt E G n convert e d message (nonce d message))
+      verify := verify E G n convert e }
+
+-- `ecdsaScheme` is the general form of `ecdsa`: it needs none of the conditions on the domain
+-- parameters, the conversion and the hash that this statement records.
+set_option linter.unusedVariables false in
 /-- The mathematical core of ECDSA. The finite field is either of odd prime cardinality with
 least nonnegative representatives, or of cardinality `2 ^ m` with the polynomial-basis
 conversion. The curve is elliptic, `G` has prime order `n`, and the cofactor is the number of
@@ -149,6 +198,7 @@ Sources: NIST, FIPS 186-5 (2023), §§6.1–6.4, doi:10.6028/NIST.FIPS.186-5;
 NIST SP 800-186 (2023), Appendix F.1, doi:10.6028/NIST.SP.800-186;
 S. D. Galbraith, Mathematics of Public Key Cryptography, extended and corrected version 2.0,
 §22.2.2, doi:10.1017/CBO9781139012843. -/
+@[nolint unusedArguments]
 noncomputable def ecdsa {K M : Type*} [Field K] [Fintype K] [DecidableEq K] (E : WeierstrassCurve K)
     [E.IsElliptic] (n : ℕ) (hn : n.Prime) (G : E.toAffine.Point)
     (hOrder : addOrderOf G = n) (cofactor : ℕ)
@@ -172,31 +222,9 @@ noncomputable def ecdsa {K M : Type*} [Field K] [Fintype K] [DecidableEq K] (E :
             scheme.sign d message = PMF.pure
               (signAttempt E G n convert e d message (nonce d message))) ∧
       scheme.verify = verify E G n convert e } :=
-  match generator, hSuccess with
-  | .inl nonces, hSuccess =>
-    ⟨{ gen := keys.map (fun d => (d.val • G, d))
-       sign := fun d message => ((nonces d message).filter
-          {k | signAttempt E G n convert e d message k ≠ none} (hSuccess d message)).map
-            (signAttempt E G n convert e d message)
-       verify := verify E G n convert e }, by
-      have _ : E.IsElliptic := inferInstance
-      have _ := hn
-      have _ := hOrder
-      have _ := hCofactor
-      have _ := hConversion
-      have _ := hHash
-      exact ⟨rfl, fun d message => map_filter_eq_bind _ _ _, rfl⟩⟩
-  | .inr nonce, _ =>
-    ⟨{ gen := keys.map (fun d => (d.val • G, d))
-       sign := fun d message =>
-          PMF.pure (signAttempt E G n convert e d message (nonce d message))
-       verify := verify E G n convert e }, by
-      have _ : E.IsElliptic := inferInstance
-      have _ := hn
-      have _ := hOrder
-      have _ := hCofactor
-      have _ := hConversion
-      have _ := hHash
-      exact ⟨rfl, fun _ _ => rfl, rfl⟩⟩
+  ⟨ecdsaScheme E n G convert e keys generator hSuccess, by
+    match generator, hSuccess with
+    | .inl _, _ => exact ⟨rfl, fun _ _ => map_filter_eq_bind _ _ _, rfl⟩
+    | .inr _, _ => exact ⟨rfl, fun _ _ => rfl, rfl⟩⟩
 
 end Cslib.Crypto.Signatures.ECDSA

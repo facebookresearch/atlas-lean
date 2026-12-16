@@ -13,6 +13,9 @@ public import CSLibExt.Crypto.Signatures.ECDSA
 /-!
 # Tests for ECDSA
 
+* `ecdsaScheme` takes no condition on the domain parameters: with a deterministic nonce, it signs
+  with the point mass at the attempt.
+* `ecdsa` is `ecdsaScheme` under the standard's conditions.
 * With a deterministic nonce, signing is the point mass at the attempt.
 * Key generation and verification are those the statement of `ecdsa` fixes.
 * With random nonces, signing never returns the failure `none`, and when every nonce gives a
@@ -23,6 +26,15 @@ namespace Cslib.Crypto.Signatures.ECDSATests
 
 open Cslib.Crypto.Signatures.ECDSA
 
+-- With a deterministic nonce, the general scheme signs with the point mass at the attempt, with
+-- no condition on the domain parameters, the conversion or the hash.
+example {K M : Type*} [Field K] [DecidableEq K] (E : WeierstrassCurve K) (n : ℕ)
+    (G : E.toAffine.Point) (convert : K → ℕ) (e : M → ℕ) (keys : PMF (Scalar n))
+    (nonce : Scalar n → M → Scalar n) (d : Scalar n) (message : M) :
+    (ecdsaScheme E n G convert e keys (.inr nonce) trivial).sign d message =
+      PMF.pure (signAttempt E G n convert e d message (nonce d message)) :=
+  rfl
+
 variable {K M : Type*} [Field K] [Fintype K] [DecidableEq K] (E : WeierstrassCurve K)
     [E.IsElliptic] (n : ℕ) (hn : n.Prime) (G : E.toAffine.Point)
     (hOrder : addOrderOf G = n) (cofactor : ℕ)
@@ -31,6 +43,15 @@ variable {K M : Type*} [Field K] [Fintype K] [DecidableEq K] (E : WeierstrassCur
     (hashlen : ℕ) (hash : M → Fin (2 ^ hashlen)) (e : M → ℕ)
     (hHash : ∀ message, e message = hashToInteger n hashlen (hash message))
     (keys : PMF (Scalar n))
+
+-- `ecdsa` is `ecdsaScheme` under the standard's conditions.
+example (generator : NonceGenerator n M) (hSuccess : match generator with
+      | .inl nonces => ∀ d message, ∃ k,
+          signAttempt E G n convert e d message k ≠ none ∧ k ∈ (nonces d message).support
+      | .inr _ => True) :
+    (ecdsa E n hn G hOrder cofactor hCofactor convert hConversion hashlen hash e hHash keys
+      generator hSuccess).1 = ecdsaScheme E n G convert e keys generator hSuccess :=
+  rfl
 
 -- With a deterministic nonce, signing is the point mass at the attempt, failure included.
 example (nonce : Scalar n → M → Scalar n) (d : Scalar n) (message : M) :
