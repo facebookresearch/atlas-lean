@@ -139,7 +139,7 @@ lemma ons_sum_dirExponentY_cast_zero {L n : ℕ} [NeZero n]
         Equiv.sum_comp (Equiv.addRight (1 : Fin n)) (fun k => (d k).1.2)
       rw [hs, sub_self]
 
-lemma ons_loop_winding_exists {L n : ℕ} [NeZero L] [NeZero n]
+lemma ons_loop_winding_exists {L n : ℕ} [NeZero n]
     (d : Fin n → ons_Dart L)
     (hvalid : ∀ k : Fin n,
       (d k).1 = ons_dirStep L (d (k + 1)).2 (d (k + 1)).1) :

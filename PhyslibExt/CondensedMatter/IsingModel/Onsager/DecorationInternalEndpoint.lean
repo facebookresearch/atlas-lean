@@ -170,13 +170,13 @@ lemma ons_sum_indicator_eq_visitCount
   rw [ons_visitCount_eq_card_filter, Finset.card_eq_sum_ones,
     Finset.sum_filter]
 
-/-- Let `2 < L`, `n ≠ 0`, and let `loop : Fin n → ons_Dart L` have no U-turns
+/-- Let `n ≠ 0`, and let `loop : Fin n → ons_Dart L` have no U-turns
 (`(loop k).2 ≠ (loop (k + 1)).2 + 2` for every `k`). If the decidable predicate `P` on `Fin n`
 holds at `k` exactly when `loop k = e` or `loop (k + 1) = ons_dartRev L e`, then the number of
 indices `k` with `P k` is the number of visits to `e` plus the number of visits to
 `ons_dartRev L e`. -/
 private lemma ons_sum_indicator_cross_eq_visits
-    (L : ℕ) [Fact (2 < L)] {n : ℕ} [NeZero n]
+    (L : ℕ) {n : ℕ} [NeZero n]
     (loop : Fin n → ons_Dart L)
     (hnonUturn : ∀ k : Fin n,
       (loop k).2 ≠ (loop (k + 1)).2 + 2)

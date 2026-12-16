@@ -264,7 +264,7 @@ lemma ons_summable_phaseBucketE_firstReturn
       e (ons_dartRev L e) her hsum hsmall
 
 lemma ons_hlam_spinPhase_firstReturn
-    {L : ℕ} [NeZero L] [Fact (2 < L)]
+    {L : ℕ} [NeZero L]
     (x omega : ℂ) (a b : Fin 2) (e : ons_Dart L)
     (hsum : Summable fun s =>
       ‖ons_firstReturnWeight (ons_KWmatPhase L x omega
