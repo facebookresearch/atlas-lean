@@ -2,13 +2,23 @@
 
 As in the Stacks Project's conventions (Section 10.2, Tag 00AQ), rings are commutative with $1$, and the zero ring is allowed.
 
-Let $R$ be a ring, let $J$ be a principal [ideal](../ideal.md) of $R$, and let $I$ be an ideal of $R$ with $I \subseteq J$. Then
+Let $R$ be a ring, let $J$ be a principal ideal of $R$, and let $I$ be an ideal of $R$ with $I \subseteq J$. Then
 
 $$
 I = J\,(I : J),
 $$
 
-where $(I : J)$ is the [colon](colon-ideal.md) $\{x \in R : xJ \subseteq I\}$ and $J\,(I : J)$ is the [product of ideals](sum-intersection-product-of-ideals.md).
+where $(I : J)$ is the colon $\{x \in R : xJ \subseteq I\}$ and $J\,(I : J)$ is the product of ideals.
+
+## Depends on
+
+- [Ideal of a ring](../ideal.md)
+- [Colon of two ideals](colon-ideal.md)
+- [Sum, intersection and product of two ideals](sum-intersection-product-of-ideals.md)
+
+## Proof depends on
+
+- [Colon of two ideals](colon-ideal.md)
 
 ## Sources
 
