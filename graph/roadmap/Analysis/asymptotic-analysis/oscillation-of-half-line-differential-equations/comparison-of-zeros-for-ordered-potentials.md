@@ -11,9 +11,16 @@ Then $u_1$ has a zero in $(c,d)$ unless $u_1$ and $u_0$ are proportional on $(c,
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Wronskian](../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md): for the ordered pair $(u_1,u_0)$.
 
+## Proof depends on
+
+- [The Prüfer phase crosses half-turns upwards](../../numerical-analysis/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/upward-half-turn-crossings.md)
+
 ## Expansion
 
-Attach the zero and Wronskian conditions in Prüfer angles, (5.87) and (5.97), and the angle comparison of Lemma 5.19 used in Teschl’s proof of Theorem 5.20, §5.5, pp. 167, 170–171.
+- Prove that for nonzero real solutions $u_0,u_1$ on $J$ with continuous Prüfer angles $\theta_j$ and radii $\rho_j=\sqrt{u_j^2+(u_j')^2}$, so that $u_j=\rho_j\sin\theta_j$ and $u_j'=\rho_j\cos\theta_j$, the Wronskian satisfies $u_0u_1'-u_0'u_1=\rho_0\rho_1\sin(\theta_0-\theta_1)$ on $J$ (stated without proof in Teschl, 2012, §5.5, (5.97), p. 171).
+- Prove that for nonzero real solutions $u_0,u_1$ on $J$ with continuous Prüfer angles $\theta_j$ and radii $\rho_j=\sqrt{u_j^2+(u_j')^2}$, so that $u_j=\rho_j\sin\theta_j$ and $u_j'=\rho_j\cos\theta_j$, if $q_1\le q_0$ on $J$ and $\theta_1(c)\ge\theta_0(c)$, then $\theta_1(x)\ge\theta_0(x)$ for every $x>c$ in $J$ (Teschl, 2012, §5.5, Lemma 5.19, p. 170).
+- Prove that for nonzero real solutions $u_0,u_1$ on $J$ with continuous Prüfer angles $\theta_j$ and radii $\rho_j=\sqrt{u_j^2+(u_j')^2}$, so that $u_j=\rho_j\sin\theta_j$ and $u_j'=\rho_j\cos\theta_j$, if $q_1\le q_0$ on $J$ and $\theta_1(x_1)>\theta_0(x_1)$ at some $x_1\in J$, then $\theta_1(x)>\theta_0(x)$ for every $x>x_1$ in $J$ (Teschl, 2012, §5.5, Lemma 5.19, p. 170).
+- Prove that for nonzero real solutions $u_0,u_1$ on $J$ with continuous Prüfer angles $\theta_j$ and radii $\rho_j=\sqrt{u_j^2+(u_j')^2}$, so that $u_j=\rho_j\sin\theta_j$ and $u_j'=\rho_j\cos\theta_j$, if $q_1\le q_0$ on $J$, $\theta_1(c)=\theta_0(c)$ and $\theta_1(d)=\theta_0(d)$ for some $c<d$ in $J$, then $q_1=q_0$ on $(c,d)$ (Teschl, 2012, §5.5, Lemma 5.19, p. 170).
 
 ## Sources
 
