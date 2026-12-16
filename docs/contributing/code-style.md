@@ -21,9 +21,12 @@ letters, digits, hyphens or underscores, and a public `url` on its own line.
 Use a versioned URL when numbering or pagination depends on the version. Reuse
 the key for different locations in the same edition.
 
-In a declaration docstring, keep the exact section, theorem, equation or page
-in the label, in parentheses. Start a separate `Source:` paragraph so that the
-wiki generator can move it into the page's **Sources** section:
+In a declaration docstring, start a separate `Source:` paragraph for one work,
+or a `Sources:` paragraph with one `-` bullet per work. This puts the citations
+in the generated page's **Sources** section. Include the exact section, theorem,
+equation or page in the label, in parentheses. Keep the label as prose: use
+Unicode for notation rather than inline math or code spans, and avoid nested
+square brackets.
 
 ```markdown
 Source: [L. Tóth, *Proofs, generalizations and analogs of Menon's identity: a survey*
@@ -32,10 +35,11 @@ Source: [L. Tóth, *Proofs, generalizations and analogs of Menon's identity: a s
 
 Use the same `[Author, *Title* (Location)][key]` notation in a module docstring's
 `## References` section. The location is optional for a whole-work citation.
-The wiki generator resolves keys from the bibliography in `Source:` paragraphs
-to clickable links. It leaves other Markdown reference-style links as written.
-In Markdown outside this pipeline (for example, a GitHub PR description), use
-an ordinary link unless the document defines the Markdown reference itself.
+The wiki generator resolves known bibliography keys in declaration `Source:`
+and `Sources:` paragraphs, leaving other reference-style links as written.
+Module docstrings do not get this automatic linking. In standalone Markdown,
+such as a pull request description, use an ordinary link or supply the Markdown
+reference definition in the document.
 
 ## Copyright headers
 
