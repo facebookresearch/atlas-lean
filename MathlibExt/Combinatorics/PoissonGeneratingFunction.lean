@@ -17,7 +17,9 @@ public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 For a complex sequence $(a_k)_{k \ge 0}$, the Poisson generating function multiplies the sum of the
 exponential series $\sum_{k \ge 0} a_k z^k / k!$ by $e^{-z}$. It is defined at the points $z$ where
 that series converges in increasing index order. At a real point $\lambda \ge 0$ its value is the
-expected value of $a_N$ for a Poisson random variable $N$ with mean $\lambda$.
+Poisson-weighted sum $\sum_{k \ge 0} a_k e^{-\lambda} \lambda^k / k!$, taken in increasing index
+order. When this series converges absolutely, it is the expected value of $a_N$ for a Poisson random
+variable $N$ with mean $\lambda$.
 
 ## Main definitions
 
