@@ -16,12 +16,12 @@ None.
 
 ## Expansion
 
-- Prove that a set $F \subseteq T_x$ has $\theta_F = \theta_{T_x}$ for every equivalence relation $\theta$ on every algebra of a class exactly when $\operatorname{Cg}^A(a, b) = \theta^F(a, b)$ for all $a, b$ in every algebra $A$ of the class (used without proof in Nurakunov and Stronkowski, Lemma 2.4, citing Clark, Davey, Freese and Jackson, Lemma 2.3).
-- Prove that $\theta_{T_x}$ is the largest congruence of $A$ contained in $\theta$ (used without proof in Nurakunov and Stronkowski, Section 2.2, citing Clark, Davey, Freese and Jackson, Lemma 2.1).
-- Prove that if a finite set $F \subseteq T_x$ has $\operatorname{Cg}^A(a, b) = \theta^F(a, b)$ for all $a, b$ in every algebra $A$ of a class, then the pair $F, F$ witnesses term finite principal subcongruences of the class (stated without proof in Nurakunov and Stronkowski, proof of Theorem 3.3).
-- Prove that if $(a, b) \in \theta_F$ then $\theta^F(a, b) \subseteq \theta$ (stated without proof in Nurakunov and Stronkowski, Lemma 2.5).
-- Prove that $(a, b) \in \theta_F$ if and only if the classes of $a$ and $b$ modulo $\theta_{T_x}$ are related by $(\theta/\theta_{T_x})_F$ in $A/\theta_{T_x}$ (Nurakunov and Stronkowski, Lemma 3.1).
-- Prove that if a class of algebras is closed under homomorphic images and finite sets $F, G \subseteq T_x$ witness its term finite principal subcongruences, then the set of terms $s(t(x, \bar q), \bar p)$ with $s \in G$ and $t \in F$ witnesses its finitely determined syntactic congruences (Nurakunov and Stronkowski, Proposition 3.2).
+- Prove that a set $F \subseteq T_x$ has $\theta_F = \theta_{T_x}$ for every equivalence relation $\theta$ on every algebra of a class exactly when $\operatorname{Cg}^A(a, b) = \theta^F(a, b)$ for all $a, b$ in every algebra $A$ of the class (used without proof in Nurakunov and Stronkowski, 2018, Lemma 2.4, citing D. M. Clark, B. A. Davey, R. S. Freese and M. Jackson, "Standard topological algebras: syntactic and principal congruences and profiniteness", 2004, Lemma 2.3).
+- Prove that $\theta_{T_x}$ is the largest congruence of $A$ contained in $\theta$ (used without proof in Nurakunov and Stronkowski, 2018, Section 2.2, citing D. M. Clark, B. A. Davey, R. S. Freese and M. Jackson, "Standard topological algebras: syntactic and principal congruences and profiniteness", 2004, Lemma 2.1).
+- Prove that if a finite set $F \subseteq T_x$ has $\operatorname{Cg}^A(a, b) = \theta^F(a, b)$ for all $a, b$ in every algebra $A$ of a class, then the pair $F, F$ witnesses term finite principal subcongruences of the class (stated without proof in Nurakunov and Stronkowski, 2018, proof of Theorem 3.3).
+- Prove that if $(a, b) \in \theta_F$ then $\theta^F(a, b) \subseteq \theta$ (stated without proof in Nurakunov and Stronkowski, 2018, Lemma 2.5).
+- Prove that $(a, b) \in \theta_F$ if and only if the classes of $a$ and $b$ modulo $\theta_{T_x}$ are related by $(\theta/\theta_{T_x})_F$ in $A/\theta_{T_x}$ (Nurakunov and Stronkowski, 2018, Lemma 3.1).
+- Prove that if a class of algebras is closed under homomorphic images and finite sets $F, G \subseteq T_x$ witness its term finite principal subcongruences, then the set of terms $s(t(x, \bar q), \bar p)$ with $s \in G$ and $t \in F$ witnesses its finitely determined syntactic congruences (Nurakunov and Stronkowski, 2018, Proposition 3.2).
 
 ## Sources
 
