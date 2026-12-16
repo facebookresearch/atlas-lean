@@ -1,0 +1,17 @@
+# Proper homotopy invariance of compactly supported cohomology
+
+Let $M$ and $N$ be smooth, Hausdorff and second countable manifolds without boundary, with real coefficients for forms. Let $f,g:M\to N$ be smooth proper maps, where proper means the preimage of every compact set is compact, and suppose $f$ and $g$ are properly differentiably homotopic, meaning there exists a smooth homotopy $h:M\times\mathbb{R}\to N$ from $f$ to $g$ whose restriction to $M\times[0,1]$ is proper. Write $H_c^q$ for the [smooth $q$-forms](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/global-forms.md) with compact support that are closed ($d\omega=0$) modulo $d$ of compactly supported forms, where $d$ is [exterior differentiation](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/d.md) with [$d^2=0$](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/exterior-theory.md). Then $f^*=g^*:H_c^*(N)\to H_c^*(M)$ in every integer degree $q$ (including $q=0$), with $H_c^q(M)=0$ for $q<0$ or $q>\dim M$ and $H_c^q(N)=0$ for $q<0$ or $q>\dim N$.
+
+## Depends on
+
+- [Smooth forms on the whole manifold](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/global-forms.md)
+- [Exterior differentiation of global forms](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/d.md)
+- [The exterior derivative laws, including square-zero](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/exterior-theory.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2026, §6.4, Théorème 6.43, pp. 260–261.
