@@ -58,8 +58,7 @@ rejection.
 ## References
 
 * I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school choice*,
-  Theoretical Economics 8 (2013), 325–363 (the published version, open access, the version read):
-  Section 3 (p. 333).
+  Theoretical Economics 8 (2013), 325–363: Section 3 (p. 333) (not read; unverified).
 -/
 
 @[expose] public section
@@ -241,11 +240,11 @@ variable (P)
 
 /-! ### The matching -/
 
-/-- **Deferred acceptance with minority reserves.** Let $S$ be a finite set of students, with a set
-$S^m \subseteq S$ of minority students, and $C$ a finite set of schools. Each student $s$ has a
-strict preference $\succ_s$ over the schools and her outside option, and calls a school acceptable
-if she prefers it to her outside option. Each school $c$ has a strict priority order $\succ_c$ over
-the students, a capacity $q_c$ and a minority reserve $r^m_c \le q_c$, with
+/-- **Deferred acceptance with minority reserves, run step by step.** Let $S$ be a finite set of
+students, with a set $S^m \subseteq S$ of minority students, and $C$ a finite set of schools. Each
+student $s$ has a strict preference $\succ_s$ over the schools and her outside option, and calls a
+school acceptable if she prefers it to her outside option. Each school $c$ has a strict priority
+order $\succ_c$ over the students, a capacity $q_c$ and a minority reserve $r^m_c \le q_c$, with
 $\sum_{c \in C} q_c \ge |S|$. From a set $A$ of applicants, school $c$ first accepts up to $r^m_c$
 minority students of $A$ of highest priority (all of them if there are fewer), then fills its
 remaining seats, up to $q_c$ in all, with the students of highest priority among the rest of $A$,
@@ -259,8 +258,8 @@ held after step $k - 1$. The algorithm stops at the first step with no rejection
 produced gives each student the school that holds her at that step, if any.
 
 Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
-choice*, Theoretical Economics 8 (2013), 325–363, Section 3 (p. 333; the published version, open
-access, the version read). -/
+choice*, Theoretical Economics 8 (2013), 325–363, Section 3 (p. 333; the published version)
+(not read; unverified). -/
 noncomputable def daReservesSteps (rm : C → ℕ) (hrm : ∀ c, rm c ≤ P.cap c) :
     Assignment S C P.cap where
   assign := P.applyTo (P.rejectionsAfter rm (P.stopStep rm))
