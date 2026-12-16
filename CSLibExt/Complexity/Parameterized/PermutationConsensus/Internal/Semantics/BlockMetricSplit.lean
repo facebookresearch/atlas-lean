@@ -61,19 +61,17 @@ abbrev breakpointPerm (A : Perm (Fin (n + 1))) : Perm (Fin (n + 1)) :=
   (finRotate (n + 1))⁻¹ * (A⁻¹ * finRotate (n + 1) * A)
 
 lemma finRotate_val_of_lt (x : Fin (n + 1)) (hx : x.val < n) :
-    (finRotate (n + 1) x).val = x.val + 1 := by
-  rw [coe_finRotate_of_ne_last]
-  intro h
-  rw [h, Fin.val_last] at hx
-  omega
+    (finRotate (n + 1) x).val = x.val + 1 :=
+  coe_finRotate_of_ne_last (Fin.ne_of_lt hx)
 
+@[deprecated "Use `finRotate_of_lt`." (since := "2026-12-15")]
 lemma finRotate_mk {t : ℕ} (ht : t < n) :
     finRotate (n + 1) ⟨t, by omega⟩ = ⟨t + 1, by omega⟩ :=
-  Fin.ext (finRotate_val_of_lt _ ht)
+  finRotate_of_lt ht
 
 lemma finRotate_inv_mk {t : ℕ} (ht : t < n) :
     (finRotate (n + 1))⁻¹ ⟨t + 1, by omega⟩ = ⟨t, by omega⟩ :=
-  Perm.inv_eq_iff_eq.mpr (finRotate_mk ht).symm
+  Perm.inv_eq_iff_eq.mpr (finRotate_of_lt ht).symm
 
 /- A non-identity arrangement fixing the anchor has crossing positions `i < j ≤ k < l` whose
 two transpositions split a cycle of the breakpoint permutation one after the other. The first
@@ -129,7 +127,7 @@ lemma exists_breakpointPerm_split (A : Perm (Fin (n + 1))) (hA0 : A 0 = 0) (hA :
     have h₁ : A ⟨t, by omega⟩ = ⟨t, by omega⟩ := hbelow t (by omega)
     have h₂ : A⁻¹ ⟨t + 1, by omega⟩ = ⟨t + 1, by omega⟩ :=
       Perm.inv_eq_iff_eq.mpr (hbelow (t + 1) ht).symm
-    simp only [breakpointPerm, Perm.mul_apply, h₁, finRotate_mk (n := n) (t := t) (by omega), h₂,
+    simp only [breakpointPerm, Perm.mul_apply, h₁, finRotate_of_lt (n := n) (k := t) (by omega), h₂,
       finRotate_inv_mk (n := n) (t := t) (by omega)]
   -- After the first split, every position up to `i` is fixed.
   have hY1fix (x : Fin (n + 1)) (hx : x.val ≤ m - 1) : (swap i k * breakpointPerm A) x = x := by

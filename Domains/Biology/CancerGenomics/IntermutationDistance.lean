@@ -607,7 +607,7 @@ private lemma measure_siteSeq_prefix (hX : IsBernoulliSiteModel X q P) (hq : q �
     rw [hvx i (Finset.mem_range.1 hi), siteLaw_singleton hq x hx i]
 
 -- Two finite measures on `ℕ → ℕ` that agree on every prefix cylinder are equal.
-private lemma measure_eq_of_prefix {ν ν' : Measure (ℕ → ℕ)} [IsFiniteMeasure ν]
+private lemma measure_eq_of_prefix {ν ν' : Measure (ℕ → ℕ)}
     [IsFiniteMeasure ν']
     (h : ∀ k (v : ℕ → ℕ), ν {y | ∀ i < k, y i = v i} = ν' {y | ∀ i < k, y i = v i}) :
     ν = ν' := by
@@ -662,7 +662,6 @@ private lemma aemeasurable_siteSeq (hX : IsBernoulliSiteModel X q P) :
 -- The first mutated base and the distances are independent with geometric laws.
 private lemma hasLaw_siteSeq (hX : IsBernoulliSiteModel X q P) (hq : q ≠ 0) :
     HasLaw (fun ω => siteSeq X ω) (Measure.infinitePi (siteLaw q)) P := by
-  have := hX.isProbabilityMeasure
   have := isProbabilityMeasure_siteLaw q
   refine ⟨hX.aemeasurable_siteSeq, measure_eq_of_prefix fun k v => ?_⟩
   have hpi : {y : ℕ → ℕ | ∀ i < k, y i = v i} = (↑(Finset.range k) : Set ℕ).pi fun i => {v i} := by
