@@ -15,7 +15,7 @@ Let $C_n$ denote a [cyclic group](../../group-basics/cyclic-groups/cyclic-group.
 
 ## Expansion
 
-- Prove that the only sequences of invariant factors $d_1\mid d_2\mid\cdots$ with $d_1>1$ and product $12$ are $(12)$ and $(2,6)$ (not covered in Milne, *Group Theory*, version 4.01).
+- Prove that the only sequences of invariant factors $d_1\mid d_2\mid\cdots$ with $d_1>1$ and product $12$ are $(12)$ and $(2,6)$ (not covered in Milne, 2025, Example 5.16, p. 83).
 
 ## Sources
 

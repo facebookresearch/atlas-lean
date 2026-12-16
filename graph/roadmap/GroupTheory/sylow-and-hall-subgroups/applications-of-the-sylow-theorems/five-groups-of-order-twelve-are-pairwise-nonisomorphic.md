@@ -19,8 +19,8 @@ Let $C_n$ denote a [cyclic group](../../group-basics/cyclic-groups/cyclic-group.
 
 ## Expansion
 
-- Prove that $A_4$ has trivial [centre](../../group-basics/group-center.md), while $S_3\times C_2$ and $C_3\rtimes C_4$ have centres of order $2$ (not covered in Milne, *Group Theory*, version 4.01).
-- Prove that $S_3\times C_2$ has seven elements of order $2$ and $C_3\rtimes C_4$ has exactly one (not covered in Milne, *Group Theory*, version 4.01).
+- Prove that $A_4$ has trivial [centre](../../group-basics/group-center.md), while $S_3\times C_2$ and $C_3\rtimes C_4$ have centres of order $2$ (not covered in Milne, 2025, Example 5.16, p. 83).
+- Prove that $S_3\times C_2$ has seven elements of order $2$ and $C_3\rtimes C_4$ has exactly one (not covered in Milne, 2025, Example 5.16, p. 83).
 
 ## Sources
 
