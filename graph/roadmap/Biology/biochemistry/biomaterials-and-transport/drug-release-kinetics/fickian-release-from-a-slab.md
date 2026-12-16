@@ -28,7 +28,7 @@ None.
 
 ## Expansion
 
-1. Prove that $\sum_{k\ge0}(2k+1)^{-2}=\pi^2/8$ (Section 3.2.2, Eq. (39)).
+- Prove that $\sum_{k\ge0}(2k+1)^{-2}=\pi^2/8$ (Mircioiu et al., 2019, Section 3.2.2, Eq. (39)).
 
 ## Sources
 
