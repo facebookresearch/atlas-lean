@@ -1,0 +1,28 @@
+# Biagini–Frittelli extension of the Namioka–Klee theorem
+
+Let $L$ be a Fréchet lattice and let $\rho:L\to\mathbb{R}\cup\{+\infty\}$ be convex and monotone decreasing. Write $\operatorname{dom}(\rho)=\{X\in L:\rho(X)<+\infty\}$, let $L^*$ be the continuous dual for the Fréchet lattice topology, and let $L^*_+$ be its cone of positive functionals.
+
+At every point of $\operatorname{int}(\operatorname{dom}(\rho))$, the function $\rho$ is continuous for the topology of $L$ and admits a subgradient. For every $X\in\operatorname{int}(\operatorname{dom}(\rho))$,
+
+$$
+\rho(X)=\max_{Q\in L^*_+}\bigl(Q(-X)-\alpha(Q)\bigr),\qquad
+\alpha(Q)=\sup_{Z\in L}\bigl(Q(-Z)-\rho(Z)\bigr),\quad Q\in L^*.
+$$
+
+The penalty $\alpha$ is convex and lower semicontinuous for the weak topology $\sigma(L^*,L)$.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+- Prove that a convex, monotone decreasing function on a Fréchet lattice has the continuity, subdifferentiability and positive-functional maximum representation above on the interior of its domain (stated without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.2, Theorem A.2, citing S. Biagini and Frittelli, 2009, Theorem 1)
+
+## Sources
+
+F. Biagini, J.-P. Fouque, M. Frittelli and T. Meyer-Brandis, “On fairness of systemic risk measures”, *Finance and Stochastics* 24(2), 2020, <https://doi.org/10.1007/s00780-020-00417-4>: Appendix A.2, Theorem A.2.
