@@ -18,8 +18,8 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 On the one-point probability space with the trivial filtration:
 
 * with one state variable, no jump variable, no shock, zero matrices and initial state zero, the
-  data satisfy the assumptions of the wanted specification, and the zero processes are a
-  non-explosive solution of it;
+  data satisfy the assumptions of the wanted specification, the zero processes are a
+  non-explosive solution of it, and a state process that starts elsewhere is not a solution;
 * with no state and no jump variable, which the wanted specification excludes, every pair of
   processes is a non-explosive solution of the general construction.
 -/
@@ -73,6 +73,13 @@ example : scalarSystem.1.2 (zeroProcess 1) (zeroProcess 0) := by
   · refine ae_of_all _ fun ω => ⟨0, le_rfl, fun t => ?_⟩
     rw [condExp_norm_zero _ _ (by funext; simp [zeroProcess])]
     rfl
+
+/-- A state process that does not start at the initial state is not a solution. -/
+example : ¬ scalarSystem.1.1 (fun _ _ => EuclideanSpace.single 0 1) (zeroProcess 0) := by
+  intro h
+  obtain ⟨ω, hω⟩ := ((scalarSystem.2.1 _ _).1 h).2.2.2.2.2.1.exists
+  have := congrArg (fun x : EuclideanSpace ℝ (Fin 1) => x 0) hω
+  simp at this
 
 /-! ### No state and no jump variable, outside the wanted specification's assumptions -/
 
