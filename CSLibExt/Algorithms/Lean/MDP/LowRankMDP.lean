@@ -173,11 +173,6 @@ action at time $0$ play no part in the definition. For $H = 0$ every family of k
 MDP of every dimension; for $H \ge 1$ and $d = 0$ there is none unless $S \times A$ is empty, as a
 probability measure is not the zero measure.
 
-In Lean the kernels are `T : Fin H → Kernel (S × A) S`, $\mathbb{R}^d$ is
-`EuclideanSpace ℝ (Fin d)`, the decomposition of a stage is `IsLowRankDecomposition` with the
-integrated normalization `IntegratedNormalization`, and the definition asks
-`AdmitsLowRankDecomposition` at every stage (`isLowRankMDP_iff`).
-
 Source claims: Agarwal and coauthors work in an episodic setting: a Markov decision process
 $\mathcal{M}$ with episode length $H \in \mathbb{N}$, state space $\mathcal{X}$ and finite action
 space $\mathcal{A} = \{1, \ldots, K\}$, with a fixed starting state and a single available action
