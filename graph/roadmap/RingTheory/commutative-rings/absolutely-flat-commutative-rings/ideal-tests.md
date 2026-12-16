@@ -21,6 +21,7 @@ The square in these tests is an ideal product; the last condition does not ask t
 
 ## Proof depends on
 
+- [Idempotent generators of finitely generated ideals](../pure-ideals-and-finitely-generated-idempotent-id/idempotent-generator.md)
 - [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 - [Ideal of a ring](../ideal.md)
 - [Elementwise criterion for pure ideals](../pure-ideals-and-finitely-generated-idempotent-id/pure-iff-forall-exists-eq-mul.md)
@@ -29,9 +30,11 @@ The square in these tests is an ideal product; the last condition does not ask t
 
 ## Expansion
 
-Condition (2) uses [complementary submodules](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Disjoint.lean#L312 "IsCompl") of the regular module. For condition (4), the [product of principal ideals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Operations.lean#L413 "Ideal.span_singleton_mul_span_singleton") specializes to $(x)^2=(x^2)$.
-
-The proof in Altman–Kleiman (10.9), p. 192, uses (10.8) on direct-summand ideals and (9.26) on testing flatness. The graph still needs the comparison between the splitting of a finite ideal and flatness of its quotient in that proof.
+- Define an ideal $I$ of $R$ to be a *direct summand* of $R$ if it has a *complementary submodule*, that is, an $R$-submodule $J$ of $R$ with $I\cap J=0$ and $I+J=R$ (used without definition in Altman and Kleiman, 2013, Exercise (10.8)(5), p. 61).
+- Prove that a finitely generated ideal $I$ with $R/I$ flat over $R$ is a direct summand of $R$ (Altman and Kleiman, 2013, solution of Exercise (10.8), p. 192).
+- Prove that a finitely generated ideal $I$ is a direct summand of $R$ exactly when $I^2=I$ (Altman and Kleiman, 2013, solution of Exercise (10.8), p. 192).
+- Prove that if $(x)^2=(x)$ for every $x\in R$, then $I^2=I$ for every finitely generated ideal $I$ (Altman and Kleiman, 2013, solution of Exercise (10.9), p. 192).
+- Prove that if every finitely generated ideal $I$ is a direct summand of $R$, then for every $R$-module $M$ the multiplication map $I\otimes_RM\to IM$ is injective (Altman and Kleiman, 2013, solution of Exercise (10.9), p. 192).
 
 ## Sources
 
