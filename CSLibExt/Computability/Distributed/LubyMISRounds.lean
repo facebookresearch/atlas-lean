@@ -134,7 +134,7 @@ private theorem inv_init : RoundInvariant G (∅, univ) where
 private theorem inv_round {s : Finset (Fin n) × Finset (Fin n)}
     (h : RoundInvariant G s) (prio : Fin n → ℕ) : RoundInvariant G (lubyRound G s prio) := by
   obtain ⟨I, R⟩ := s
-  have hSR : lubySelect G prio R ⊆ R := lubySelect_subset G prio R
+  have hSR : lubySelect G prio R ⊆ R := Finset.filter_subset _ _
   refine ⟨?_, ?_, ?_, ?_⟩
   · simp only [lubyRound, coe_union]
     intro x hx y hy hxy hadj

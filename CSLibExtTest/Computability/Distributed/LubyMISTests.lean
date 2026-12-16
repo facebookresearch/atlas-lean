@@ -19,7 +19,7 @@ public import Mathlib.Data.Fin.VecNotation
 * On the path `0 - 1 - 2` with priorities `1, 1, 0`, the adjacent vertices `0` and `1` have
   equal priority and the smaller index `0` wins the tie, so `decide` computes the selection
   `{0, 2}`; with only `{0, 1}` active it is `{0}`.
-* `lubySelect_isIndepSet` and `lubySelect_subset` apply to the computed selection.
+* `lubySelect_isIndepSet` applies to the computed selection.
 -/
 
 @[expose] public section
@@ -55,6 +55,6 @@ example : (SimpleGraph.pathGraph 3).IsIndepSet (({0, 2} : Finset (Fin 3)) : Set 
 
 /-- Selected vertices are active. -/
 example : lubySelect (SimpleGraph.pathGraph 3) prio3 {0, 1} ⊆ {0, 1} :=
-  lubySelect_subset _ _ _
+  Finset.filter_subset _ _
 
 end Cslib.Distributed.LubyMISTests

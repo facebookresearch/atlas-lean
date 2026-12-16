@@ -1,7 +1,3 @@
-# The recurrence time is nonnegative
+# Infimum of a set of nonnegative real numbers is nonnegative
 
-For all parameters, `n` and noise `ω`, `γ_n ≥ 0`.
-
-## Sources
-
-- K. Leder, R. Sun, Z. Wang and X. Zhang, *Parameter estimation from single patient, single time-point sequencing data of recurrent tumors*, Journal of Mathematical Biology 89(5) (2024), 51, <https://doi.org/10.1007/s00285-024-02149-x>; numbering from arXiv:2403.13081v1, Eq. (2.1).
+Let $s \subseteq \mathbb{R}$. If $0 \le x$ for every $x \in s$, then $0 \le \inf s$ (under the convention $\inf \emptyset = 0$).

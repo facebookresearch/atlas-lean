@@ -68,7 +68,7 @@ before `t` and alive at `t` (`aliveCloneCount`), the Simpson index `R_n(t)` of t
   reciprocal of `Domains.Biology.Ecology.InverseSimpson.inverseSimpson` of the relative sizes,
   `simpsonIndex_mem_Icc` places it in `[1 / S, 1]`, and `simpsonIndex_eq_one_iff` says it is `1`
   exactly when one clone holds every cell.
-* `recurrenceTime_nonneg`, `recurrenceTime_of_not_recurs`, `simpsonAt_le_one` and
+* `recurrenceTime_of_not_recurs`, `simpsonAt_le_one` and
   `cloneCount_le_aliveCloneCount`: path-wise facts; the last two assume that only finitely many
   clones are nonempty, respectively alive, at the time considered.
 
@@ -734,15 +734,6 @@ single time-point sequencing data of recurrent tumors*, Journal of Mathematical 
 Eq. (2.1) with `β = 1`. -/
 noncomputable def recurrenceTime (P : Params) (n : ℕ) (ω : Noise) : ℝ :=
   sInf {t : ℝ | 0 ≤ t ∧ n ≤ resistantSize P n t ω}
-
-/-- **The recurrence time is nonnegative.** For all parameters, `n` and noise `ω`, `γ_n ≥ 0`.
-
-Source: K. Leder, R. Sun, Z. Wang and X. Zhang, *Parameter estimation from single patient,
-single time-point sequencing data of recurrent tumors*, Journal of Mathematical Biology 89(5)
-(2024), 51, <https://doi.org/10.1007/s00285-024-02149-x>; numbering from arXiv:2403.13081v1,
-Eq. (2.1). -/
-theorem recurrenceTime_nonneg (P : Params) (n : ℕ) (ω : Noise) : 0 ≤ recurrenceTime P n ω :=
-  Real.sInf_nonneg fun _ ht => ht.1
 
 /-- **Recurrence time without recurrence.** For all parameters, `n` and noise `ω`, if the
 resistant population never reaches `n`, then `recurrenceTime P n ω = 0`.

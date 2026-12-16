@@ -41,7 +41,7 @@
 - [Simpson index of the resistant clones](simpson-at.md)
 - [Recurrence of the tumour](recurs.md)
 - [Recurrence time](recurrence-time.md)
-- [The recurrence time is nonnegative](recurrence-time-nonneg.md)
+- [Infimum of a set of nonnegative real numbers is nonnegative](recurrence-time-nonneg.md)
 - [Recurrence time without recurrence](recurrence-time-of-not-recurs.md)
 - [The Simpson index of the resistant clones lies in `(0, 1)`](simpson-at-le-one.md)
 - [Surviving clones are observed](clone-count-le-alive-clone-count.md)

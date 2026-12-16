@@ -79,15 +79,11 @@ theorem supportedDepth_le : supportedDepth label A q ≤ R :=
 /-- The expected taxonomy of `q` is a prefix of its full label `q.toList`. -/
 theorem expectedTaxonomy_prefix : expectedTaxonomy label A q <+: q.toList := List.take_prefix _ _
 
-/-- If `A ⊆ B`, the depth supported by `A` for `q` is at most the depth supported by `B`. -/
-theorem supportedDepth_mono (h : A ⊆ B) : supportedDepth label A q ≤ supportedDepth label B q :=
-  Finset.sup_mono h
-
 /-- If `A ⊆ B`, the expected taxonomy of `q` with training set `A` is a prefix of its
 expected taxonomy with training set `B`. -/
 theorem expectedTaxonomy_prefix_of_subset (h : A ⊆ B) :
     expectedTaxonomy label A q <+: expectedTaxonomy label B q :=
-  List.take_prefix_take_left (supportedDepth_mono h)
+  List.take_prefix_take_left (Finset.sup_mono h)
 
 /-- With a nonempty training set, a single training path witnesses the entire returned prefix.
 In particular the construction does not assemble a label from ranks of different records. -/

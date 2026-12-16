@@ -4,7 +4,7 @@
 - [Supported Depth le](supported-depth-le.md)
 - [Length expected Taxonomy](length-expected-taxonomy.md)
 - [Expected Taxonomy prefix](expected-taxonomy-prefix.md)
-- [Supported Depth mono](supported-depth-mono.md)
+- [Monotonicity of finite-set suprema](supported-depth-mono.md)
 - [Expected Taxonomy prefix of subset](expected-taxonomy-prefix-of-subset.md)
 - [Exists training prefix](exists-training-prefix.md)
 - [Expected Taxonomy eq full iff](expected-taxonomy-eq-full-iff.md)

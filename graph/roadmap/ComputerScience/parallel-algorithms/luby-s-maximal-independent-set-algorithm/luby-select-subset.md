@@ -1,3 +1,3 @@
-# Luby's algorithm selects only active vertices
+# Filtering a finite set produces a subset
 
-For a simple graph on $\{0, \dots, n-1\}$ with decidable adjacency, any priorities and any set of active vertices, the vertices selected in one round of Luby's algorithm form a subset of the active vertices.
+For any type $\alpha$, any decidable predicate $p$ on $\alpha$, and any finite set $s$ of elements of $\alpha$, the filtered finite set $\{x \in s \mid p(x)\}$ is a subset of $s$.

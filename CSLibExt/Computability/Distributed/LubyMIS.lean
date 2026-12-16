@@ -27,7 +27,6 @@ priorities broken by vertex index: vertices are compared by the key
   indices.
 * `Cslib.Distributed.LubyMIS.lubySelect`: the active vertices whose key is smaller than the
   key of every active neighbor.
-* `Cslib.Distributed.LubyMIS.lubySelect_subset`: selected vertices are active.
 * `Cslib.Distributed.LubyMIS.lubySelect_isIndepSet`: the selected set is an independent set
   of `G`.
 
@@ -81,12 +80,6 @@ def lubySelect (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (prio : Fin n → 
     (active : Finset (Fin n)) : Finset (Fin n) :=
   active.filter (fun v => ∀ u ∈ G.neighborFinset v ∩ active,
     lubyKey prio v < lubyKey prio u)
-
-/-- Selected vertices are active. -/
-theorem lubySelect_subset (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (prio : Fin n → ℕ) (active : Finset (Fin n)) :
-    lubySelect G prio active ⊆ active :=
-  Finset.filter_subset _ _
 
 /-- The selected set is an independent set of `G`: two adjacent selected vertices would
 each have the smaller key. -/
