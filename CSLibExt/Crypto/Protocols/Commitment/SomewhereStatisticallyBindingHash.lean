@@ -13,7 +13,7 @@ public import CSLibExt.Crypto.Protocols.Commitment.VectorCommitment
 public import Mathlib.Data.Nat.Log
 
 /-!
-# Somewhere statistically binding hashes with local openings
+# Somewhere statistically binding hashes
 
 A **keyed hash with local openings** over an alphabet `Γ` is given, at security parameter `n`
 (written `λ` in the sources) and input length `N`, by key generation at a hidden index
@@ -52,6 +52,7 @@ SSB hash, digests and openings are bit strings of lengths `ℓ n N` and `p n N`.
 **Conventions.** The definitions follow Okamoto, Pietrzak, Waters and Wichs's Definitions 2.1
 and 2.2, which by their Section 2 follow Hubáček and Wichs's definition, and depart from them as
 follows.
+
 * Efficiency is not modelled: the algorithms, verification included, are arbitrary functions, so
   local openings add nothing (the last item below), and the class `Admissible` of adversary
   families in `IndexHiding` is a parameter. Computational indistinguishability is the case of the
@@ -116,11 +117,7 @@ $\mathrm{poly}(n, \log N)$ when some polynomial $q$ with natural-number coeffici
 $f(n, N) \le q(n + \lceil \log_2 N \rceil)$ for all $n$ and $N$, where $\lceil \log_2 N \rceil$ is
 read as $0$ for $N \le 1$.
 
-Source: derived here, as a reading of the bound $\mathrm{poly}(\lambda, \log N)$; Tatsuaki Okamoto,
-Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of Somewhere Statistically Binding
-Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452, pp. 121–145, read in Springer's
-published version, Definitions 2.1 and 2.2 (pp. 125–126), take lengths $\ell(\lambda, s)$ and
-$p(\lambda, s)$ that do not depend on the input length $L \le 2^\lambda$. -/
+Source: derived here, as a reading of the bound $\mathrm{poly}(\lambda, \log N)$. -/
 def PolyBoundedInLog (f : ℕ → ℕ → ℕ) : Prop :=
   ∃ q : Polynomial ℕ, ∀ n N, f n N ≤ q.eval (n + Nat.clog 2 N)
 
@@ -217,13 +214,9 @@ all coins $r$ of $A_n$ has negligible advantage: the index-hiding advantage of $
 generation at security parameter $n$ is bounded by a negligible function of $n$. At each security
 parameter $n$ the adversary $A_n$ chooses, from its coins, an input length $N \le 2^n$ and two
 indices $i_0, i_1$, gets a key generated at $i_0$ or at $i_1$, and its advantage is the absolute
-difference between the probabilities that it outputs $1$ in the two cases. The source bounds instead
-the guessing advantage $\lvert \Pr[b' = b] - 1/2 \rvert$ of the experiment with a uniform bit $b$,
-which is half of it (proved above). The alphabet is fixed, so the adversary does not choose a block
-length, as the source's attacker does. Computational indistinguishability is the case where the
-admissible families are the efficient (probabilistic polynomial-time) ones; the library has no such
-class, so the class is a parameter. As in the library's other asymptotic security notions, the coin
-sets are nonempty, and the notion holds vacuously when no family is admissible.
+difference between the probabilities that it outputs $1$ in the two cases. The class of admissible
+families is a parameter; the coin sets $R_n$ are nonempty, and the notion holds vacuously when no
+family is admissible.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
 Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
@@ -239,14 +232,13 @@ def IndexHiding {K : ℕ → ℕ → Type*} (gen : (n N : ℕ) → Fin N → PMF
 
 /-- **Index-hiding adversaries within the length bound exist.** For every family of key sets and
 nonempty coin sets $R_n$ there is a family $(A_n)_n$ of index-hiding adversaries whose input lengths
-satisfy $N(r) \le 2^n$ for every security parameter $n$ and all coins $r$: at each $n$, with a fixed
-coin value, the adversary that chooses the input length $1$ and the indices $i_0 = i_1 = 0$ and
-outputs $1$.
+satisfy $N(r) \le 2^n$ for every security parameter $n$ and all coins $r$.
 
 Source: derived here. -/
 theorem exists_indexHidingAdversary_length_le {K : ℕ → ℕ → Type*} {R : ℕ → Type*}
     [∀ n, Nonempty (R n)] :
     ∃ A : (n : ℕ) → IndexHidingAdversary (K n) (R n), ∀ n r, (A n).length r ≤ 2 ^ n :=
+  -- At each `n`, with a fixed coin value: input length `1`, indices `0` and `0`, output `true`.
   ⟨fun _ => ⟨PMF.pure (Classical.arbitrary _), fun _ => 1, fun _ => (0, 0), fun _ _ => true⟩,
     fun _ _ => Nat.one_le_two_pow⟩
 
@@ -266,8 +258,8 @@ def BindingAt {N : ℕ} {Γ C P : Type*} (V : VectorCommitmentScheme N Γ C P) (
   ∀ (c : C) (x x' : Γ) (π π' : P), V.verify i x c π = true → V.verify i x' c π' = true → x = x'
 
 /-- **Binding at a position and the position-binding game.** The keyed hash with local openings of
-one key is binding at position $i$ exactly when no output wins the library's position-binding game
-against it at position $i$: there is no digest $c$ with two value–opening pairs $(u, \pi)$ and
+one key is binding at position $i$ exactly when no output wins the position-binding game against
+it at position $i$: there is no digest $c$ with two value–opening pairs $(u, \pi)$ and
 $(u', \pi')$ that both verify at position $i$ against $c$ and have $u \ne u'$.
 
 Source: derived here. -/
@@ -306,16 +298,18 @@ $N_n \le 2^n$ and indices $i_n \in \{0, \dots, N_n - 1\}$ chosen for each securi
 the probability that a key drawn from $\mathrm{Gen}_{n,N_n}(i_n)$ is not binding at position $i_n$,
 that is, that some digest has two valid local openings at position $i_n$ to different values, is
 bounded by a negligible function of $n$. The probability of a set of keys is its outer measure under
-the key distribution. Nothing is required at input lengths $N > 2^n$, as the source's input lengths
-satisfy $L \le 2^\lambda$. The alphabet is fixed, while the source's block length $s$ is a
-parameter. The source calls the case of probability $1$, where every key that key generation outputs
-with positive probability is binding, perfectly binding.
+the key distribution. Nothing is required at input lengths $N > 2^n$, and the alphabet $\Gamma$ is
+fixed.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
 Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
-pp. 121–145, read in Springer's published version, Definition 2.2, pp. 126–127 (its statistical
-binding condition for openings, and perfect binding); its Section 2 (p. 125) says that this
-definition follows that of Pavel Hubáček and Daniel Wichs, ITCS (2015). -/
+pp. 121–145, read in Springer's published version, Definition 2.2, p. 126 (its statistical binding
+condition for openings); its Section 2 (p. 125) says that this definition follows that of Pavel
+Hubáček and Daniel Wichs, ITCS (2015).
+
+Source claims: Okamoto, Pietrzak, Waters and Wichs (LNCS 9452, read in Springer's published
+version, Definition 2.2, p. 127) call the case in which a key is binding at the hidden index with
+probability $1$ perfectly binding. -/
 def SomewhereStatisticallyBinding {Γ : Type*} {K C P : ℕ → ℕ → Type*}
     (gen : (n N : ℕ) → Fin N → PMF (K n N))
     (H : (n N : ℕ) → K n N → VectorCommitmentScheme N Γ (C n N) (P n N)) : Prop :=
@@ -347,8 +341,7 @@ lengths $N_n \le 2^n$ and indices $i_n \in \{0, \dots, N_n - 1\}$ chosen for eac
 $n$, the probability that a key $k$ drawn from $\mathrm{Gen}_{n,N_n}(i_n)$ admits two inputs $x, x'$
 with $h_k(x) = h_k(x')$ and $x_{i_n} \ne x'_{i_n}$ is bounded by a negligible function of $n$. The
 probability of a set of keys is its outer measure under the key distribution. Nothing is required at
-input lengths $N > 2^n$, as the source's input lengths satisfy $L \le 2^\lambda$. The alphabet is
-fixed, while the source's block length $s$ is a parameter.
+input lengths $N > 2^n$, and the alphabet $\Gamma$ is fixed.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
 Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
@@ -388,6 +381,7 @@ distribution $\mathrm{Gen}_{n,N}(i)$ on keys, and each key $k$ gives a keyed has
 openings over the alphabet $\Gamma$ whose digests are bit strings of length $\ell(n, N)$ and whose
 local openings are bit strings of length $p(n, N)$. They form an SSB hash for a class of admissible
 adversary families, with coins in nonempty sets $R_n$, when
+
 * the digest length $\ell$ and the opening length $p$ are $\mathrm{poly}(n, \log N)$, at every input
   length $N$;
 * honest local openings verify for every key that key generation outputs, at input lengths
@@ -398,18 +392,8 @@ adversary families, with coins in nonempty sets $R_n$, when
   probability that a key generated at an index $i$ admits a digest with two valid local openings at
   position $i$ to different values is negligible (somewhere statistical binding).
 
-The alphabet is fixed, while the source's block length $s$ is a parameter; local openings are
-computed deterministically; and efficiency is not modelled. The source's lengths $\ell(\lambda, s)$
-and $p(\lambda, s)$ do not depend on the input length $L \le 2^\lambda$, while here they may depend
-on $N$ and are bounded by $\mathrm{poly}(n, \log N)$ at every input length. The other requirements
-concern the input lengths $N \le 2^n$, as in the source. The source's binding of the digest itself
-(its Definition 2.1) is not a separate requirement: it follows from correct openings and binding
-with respect to openings (proved above). Since verification is an arbitrary function, the bound on
-the opening length does not make openings local in the source's sense: a verifier that searches all
-inputs for one with the given digest needs no openings, so a key generation admits an SSB hash with
-local openings exactly when it is index hiding and admits a keyed hash without openings, with
-digests of length $\mathrm{poly}(n, \log N)$, that binds its digest statistically, the source's
-Definition 2.1 with these conventions (proved below).
+The alphabet $\Gamma$ is fixed, and hashing, opening and verification are arbitrary deterministic
+functions.
 
 Source: Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel Wichs, "New Realizations of
 Somewhere Statistically Binding Hashing and Positional Accumulators", ASIACRYPT (2015), LNCS 9452,
@@ -454,7 +438,7 @@ theorem bruteForceHash_verify_eq_true_iff {Γ : Type*} {K : ℕ → ℕ → Type
     (bruteForceHash h n N k).verify j u c π = true ↔ ∃ x : Fin N → Γ, h n N k x = c ∧ x j = u := by
   simp [bruteForceHash]
 
-/-- **Local openings add nothing when verification is unrestricted.** Let key generation
+/-- **Brute-force verification gives an SSB hash with empty openings.** Let key generation
 $\mathrm{Gen}_{n,N}(i)$ be index hiding for a class of admissible adversary families with coins in
 nonempty sets $R_n$, and let a keyed hash without openings, a digest
 $h_k(x) \in \{0,1\}^{\ell(n,N)}$ of each input $x \in \Gamma^N$ for each key $k$, have a digest
@@ -495,7 +479,7 @@ sets $R_n$, with some digest and opening lengths $\ell$ and $p$ and some keyed h
 openings, exactly when it is index hiding for that class and some keyed hash without openings, a
 digest $h_k(x) \in \{0,1\}^{\ell(n,N)}$ of each input $x \in \Gamma^N$ for each key $k$, has a
 digest length $\ell$ that is $\mathrm{poly}(n, \log N)$ and binds its digest statistically.
-Verification is an arbitrary function, as in brute-force verification.
+Hashing, opening and verification are arbitrary deterministic functions.
 
 Source: derived here, for the notions of Tatsuaki Okamoto, Krzysztof Pietrzak, Brent Waters, Daniel
 Wichs, "New Realizations of Somewhere Statistically Binding Hashing and Positional Accumulators",
