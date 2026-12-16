@@ -116,7 +116,12 @@ theorem polyScan {Q : Type} [Finite Q]
     omega
   · simpa [y, st, comp] using ho
 
-/-- Two polynomial-time bit-string maps on the same input, paired, take polynomial time. -/
+/-- **Pairing two polynomial-time maps.** Write $\mathbb{B}^*$ for the set of bit strings. If
+$f, g : \mathbb{B}^* \to \mathbb{B}^*$ are polynomial-time computable, then so is the map
+$x \mapsto (f(x), g(x))$ from $\mathbb{B}^*$ to $\mathbb{B}^* \times \mathbb{B}^*$, with respect
+to the canonical bitstring encodings.
+
+Source: derived here. -/
 theorem polyPair {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime (fun x => (f x, g x)) :=
   ((isPolyTime_dup.comp hg.map_fst).comp isPolyTime_swap).comp hf.map_fst

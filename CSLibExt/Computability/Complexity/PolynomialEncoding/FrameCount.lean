@@ -37,17 +37,29 @@ namespace Cslib.Complexity.PolynomialEncoding.FrameCount
 open Turing Function MetaMathlibExt BitstringEncoding TM2Program
 open Cslib.Complexity ClosestValidityTools FrameMap
 
-/-- **The frame-multiplicity check.** For a Boolean `dir` and bit strings `x` and `u`, the check
-accepts when `x` is a sequence of complete self-delimiting frames $s_1, \dots, s_n$ such that,
-for every $i$, the statement $|u| \le |\{j : s_j = s_i\}|$ has truth value `dir`; it rejects when
-`x` is not a sequence of complete frames. -/
+/-- **The block-multiplicity check.** Write
+$\delta(s) = (\mathrm{true}, s_1, \dots, \mathrm{true}, s_k, \mathrm{false})$ for the
+self-delimiting form of a bit string $s = (s_1, \dots, s_k)$ and $|u|$ for the length of a bit
+string $u$. For a bit $d$ and bit strings $x$ and $u$, the check $\chi_d(x, u)$ is the bit
+$\mathrm{false}$ when $x$ is not a concatenation of self-delimiting forms of bit strings. When
+$x = \delta(s_1) \cdots \delta(s_n)$ with $n \ge 0$ (the bit strings $s_1, \dots, s_n$ are then
+determined by $x$), let $N_i$ be the number of indices $j \in \{1, \dots, n\}$ with
+$s_j = s_i$. Then $\chi_d(x, u)$ is $\mathrm{true}$ exactly when $|u| \le N_i$ for every
+$i \in \{1, \dots, n\}$ if $d = \mathrm{true}$, and exactly when $N_i < |u|$ for every such $i$ if
+$d = \mathrm{false}$. In particular $\chi_d(x, u) = \mathrm{true}$ when $x$ is empty.
+
+Source: derived here. -/
 def countCheck (dir : Bool) (x u : List Bool) : Bool :=
   match undelimitBlocks x with
   | none => false
   | some ss => ss.all fun s => decide (u.length ≤ ss.count s) == dir
 
-/-- The stacks: the input, its full copy, a scanned copy, the bound, the counter, the target
-frame, the candidate frame, two comparison scratch stacks and a copy buffer. -/
+/-- **Stacks of the block-multiplicity machine.** The type $K$ of the ten stacks of the multi-stack
+Turing machine that decides the block-multiplicity check: the input, a full copy of the input, a
+copy being scanned, the bound, the counter, the target block, the candidate block, two scratch
+stacks for comparing blocks, and a buffer for copying. Equality of stacks is decidable.
+
+Source: derived here. -/
 inductive K | src | full | scan | bound | ctr | tgt | cand | pa | pb | tmp
   deriving DecidableEq
 
@@ -55,7 +67,17 @@ instance instFintypeK : Fintype K where
   elems := ⟨↑[K.src, .full, .scan, .bound, .ctr, .tgt, .cand, .pa, .pb, .tmp], by decide⟩
   complete k := by cases k <;> decide
 
-/-- The labels. -/
+/-- **Labels of the block-multiplicity machine.** The type $L$ of the twenty labels of the
+multi-stack Turing machine that decides the block-multiplicity check: two labels that copy the
+input to the full copy; the head of the outer loop over the blocks of the input; reading the
+target block; two labels that copy the full copy to the scanned stack and two that copy the bound
+to the counter; the head of the inner loop over the scanned stack; reading a candidate block;
+comparing it with the target; removing one bit from the counter; restoring the target; two labels
+that clear the candidate block and the first scratch stack; the judgement after an inner loop;
+two labels that clear the target and the counter; and the accepting and the rejecting label.
+Equality of labels is decidable.
+
+Source: derived here. -/
 inductive Lab | cpF1 | cpF2 | outer | readT | cpS1 | cpS2 | cpU1 | cpU2 | inner | readD | cmp
   | dec | rest | clrD | clrP | judge | clrT | clrC | yes | no
   deriving DecidableEq
@@ -65,7 +87,21 @@ instance instFintypeLab : Fintype Lab where
     .dec, .rest, .clrD, .clrP, .judge, .clrT, .clrC, .yes, .no], by decide⟩
   complete l := by cases l <;> decide
 
-/-- The machine deciding `countCheck dir`. -/
+/-- **The block-multiplicity machine.** For a bit $d$, the multi-stack Turing machine with the
+ten stacks and the twenty labels of the block-multiplicity machine, every stack over the alphabet
+$\{\mathrm{true}, \mathrm{false}\}$, and a Boolean internal state, that runs as follows when
+started at the first label that copies the input, with a bit string $x$ on the input stack, a bit
+string $u$ on the bound stack and every other stack empty. It copies $x$ to the full copy. Then,
+while the input stack is nonempty, it reads the first self-delimiting block of the input stack as
+the target $t$, copies the full copy to the scanned stack and the bound to the counter, and reads
+the scanned stack block by block, comparing each block with $t$, removing one bit from the counter
+when they are equal, and restoring $t$. Once the scanned stack is empty, it clears the target and
+the counter and goes on with the next block of the input if the counter is empty when
+$d = \mathrm{true}$, or nonempty when $d = \mathrm{false}$; otherwise it halts at the rejecting
+label. It halts at the accepting label when the input stack is empty, and at the rejecting label
+when a stack it reads does not begin with a self-delimiting block.
+
+Source: derived here. -/
 def prog (dir : Bool) : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
   | .cpF1 => moveB .src .tmp some id .cpF1 .cpF2
   | .cpF2 => splitB .tmp .src .full some id id .cpF2 .outer
@@ -90,7 +126,13 @@ def prog (dir : Bool) : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
   | .clrC => cleanS [.ctr] .clrC .outer
   | .yes | .no => .halt
 
-/-- The stack contents, in the order of `K`. -/
+/-- **Stack contents of the block-multiplicity machine.** For ten bit strings
+$a_1, \dots, a_{10}$, the contents of the stacks of the block-multiplicity machine that put $a_1$
+on the input, $a_2$ on the full copy, $a_3$ on the scanned copy, $a_4$ on the bound, $a_5$ on the
+counter, $a_6$ on the target block, $a_7$ on the candidate block, $a_8$ and $a_9$ on the two
+scratch stacks, and $a_{10}$ on the copy buffer.
+
+Source: derived here. -/
 def st (src full scan bound ctr tgt cand pa pb tmp : List Bool) : K → List Bool
   | .src => src | .full => full | .scan => scan | .bound => bound | .ctr => ctr
   | .tgt => tgt | .cand => cand | .pa => pa | .pb => pb | .tmp => tmp
@@ -358,8 +400,19 @@ private theorem outer_run (x0 u : List Bool) (ss : List (List Bool))
       simp only [List.length_append, length_delimit]
       nlinarith
 
-/-- **The run of the machine.** From the input `x` and the bound `u`, the machine reaches `yes` or
-`no` according to `countCheck dir x u` within $16 (|x| + |u| + 1)^2$ steps. -/
+/-- **Running time of the block-multiplicity machine.** Write
+$\delta(s) = (\mathrm{true}, s_1, \dots, \mathrm{true}, s_k, \mathrm{false})$ for the
+self-delimiting form of a bit string $s = (s_1, \dots, s_k)$ and $|u|$ for the length of a bit
+string $u$. For a bit $d$ and bit strings $x$ and $u$, let $\chi_d(x, u)$ be $\mathrm{true}$ exactly
+when $x = \delta(s_1) \cdots \delta(s_n)$ for some $n \ge 0$ and bit strings $s_1, \dots, s_n$ such
+that, for every $i \in \{1, \dots, n\}$, the number $N_i$ of indices $j \in \{1, \dots, n\}$ with
+$s_j = s_i$ satisfies $|u| \le N_i$ if $d = \mathrm{true}$ and $N_i < |u|$ if $d = \mathrm{false}$.
+Started at the first label that copies the input, with internal state $\mathrm{false}$, $x$ on the
+input stack, $u$ on the bound stack and every other stack empty, the block-multiplicity machine for
+$d$ reaches, within $16 (|x| + |u| + 1)^2$ steps, a configuration at the accepting label if
+$\chi_d(x, u) = \mathrm{true}$ and at the rejecting label otherwise.
+
+Source: derived here. -/
 theorem run (x u : List Bool) : ∃ v S, RunLe (prog dir) (16 * (x.length + u.length + 1) ^ 2)
     ⟨some .cpF1, false, st x [] [] u [] [] [] [] [] []⟩
     ⟨some (if countCheck dir x u then .yes else .no), v, S⟩ := by
@@ -435,7 +488,7 @@ theorem run (x u : List Bool) : ∃ v S, RunLe (prog dir) (16 * (x.length + u.le
 end Runs
 
 /-- The machine as a component of the generic verifier host. -/
-def component (dir : Bool) : Host.Comp where
+private def component (dir : Bool) : Host.Comp where
   K := K
   Γ := fun _ => Bool
   L := Lab
@@ -444,8 +497,17 @@ def component (dir : Bool) : Host.Comp where
   ks_nodup := by decide
   mem_ks k := by cases k <;> decide
 
-/-- **The frame-multiplicity check takes polynomial time.** For each Boolean `dir`, the map
-sending a pair of bit strings $(x, u)$ to `countCheck dir x u` is polynomial-time computable. -/
+/-- **The block-multiplicity check takes polynomial time.** Write
+$\delta(s) = (\mathrm{true}, s_1, \dots, \mathrm{true}, s_k, \mathrm{false})$ for the
+self-delimiting form of a bit string $s = (s_1, \dots, s_k)$ and $|u|$ for the length of a bit
+string $u$. For a bit $d$ and bit strings $x$ and $u$, let $\chi_d(x, u)$ be $\mathrm{true}$ exactly
+when $x = \delta(s_1) \cdots \delta(s_n)$ for some $n \ge 0$ and bit strings $s_1, \dots, s_n$ such
+that, for every $i \in \{1, \dots, n\}$, the number $N_i$ of indices $j \in \{1, \dots, n\}$ with
+$s_j = s_i$ satisfies $|u| \le N_i$ if $d = \mathrm{true}$ and $N_i < |u|$ if $d = \mathrm{false}$.
+For each bit $d$, the map $(x, u) \mapsto \chi_d(x, u)$, from pairs of bit strings to bits, is
+polynomial-time computable with respect to the canonical bitstring encodings.
+
+Source: derived here. -/
 theorem isPolyTime_countCheck (dir : Bool) :
     ComplexityTheory.IsPolyTime fun q : List Bool × List Bool => countCheck dir q.1 q.2 := by
   apply Host.isPolyTime_verifier (c := component dir) (cX := K.src) (cW := K.bound) (gX := id)
