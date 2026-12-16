@@ -713,6 +713,7 @@ private lemma tendstoInMeasure_realized_sub (hX : ∀ n k, StronglyMeasurable[F 
     nlinarith
   linarith
 
+omit [IsProbabilityMeasure μ] in
 /-- Off the event `{K < ∑_{k < r n} E[X n k² | F n k]}`, the cut changes nothing up to
 time `r n`. -/
 private lemma cut_eq_off (n : ℕ) {K : ℝ} :
