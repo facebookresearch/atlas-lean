@@ -14,17 +14,6 @@ $$
 
 The error bound may depend on the order $j$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
-
-Proof prerequisites:
-
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
-- [Cauchy's estimate for the coefficients of the Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
-
 ## Sources
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009: [§IX.5, Lemma IX.1, (31) and the fixed-order differentiation of the logarithm in the first paragraph of its proof, printed p. 646; Note IX.21, p. 647](https://ac.cs.princeton.edu/home/AC.pdf).
