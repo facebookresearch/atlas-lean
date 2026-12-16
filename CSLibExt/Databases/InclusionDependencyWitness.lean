@@ -24,8 +24,9 @@ that match to `R(ū)`, so the seed has a match exactly when the result satisfies
 
 Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
 Data* (preliminary version of 19 August 2022, definitions of
-$\mathrm{new}_\star$ and of witnesses, p. 83, and Lemma 11.13, p. 84)][arenas2022pdm]; the
-condition that consecutive atoms of a witness differ is added here.
+the placeholder atom and of witnesses, p. 83, and Lemma 11.13, p. 84)][arenas2022pdm], where the
+placeholder atom is written $\mathrm{new}_\star$; the condition that consecutive atoms of a
+witness differ is added here.
 -/
 
 @[expose] public section
@@ -41,11 +42,12 @@ $\bar u = (u_1, \dots, u_{\mathrm{ar}(R)})$ be a tuple of terms indexed by the p
 and let $\star$ be a term used as a placeholder. Then
 $\mathrm{new}_\star(\sigma, \bar u)$ is the atom $P(v_1, \dots, v_{\mathrm{ar}(P)})$ with
 $v_{j_l} = u_{i_l}$ for $l = 1, \dots, k$ and $v_m = \star$ at every other position $m$ of $P$: the
-atom $\mathrm{new}(\sigma, \bar u)$ of a chase step with every fresh variable replaced by $\star$.
+atom $\mathrm{new}(\sigma, \bar u)$ of a chase step with every fresh variable introduced by that
+step replaced by $\star$; copied terms are kept, even when they are themselves fresh terms.
 
 Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
 Data* (preliminary version of 19 August 2022, definition of
-$\mathrm{new}_\star$, p. 83)][arenas2022pdm]. -/
+the placeholder atom, p. 83)][arenas2022pdm], where it is written $\mathrm{new}_\star$. -/
 noncomputable def newStar {T : Type*} (σ : IND S) (ū : S.Attr σ.source → T) (star : T) :
     Atom S T :=
   ⟨σ.target, fun ℓ => if h : ∃ k, σ.rhs k = ℓ then ū (σ.lhs h.choose) else star⟩
@@ -261,7 +263,7 @@ result of every finite and of every infinite chase sequence of `S_σ` under `dep
 
 Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
 Data* (preliminary version of 19 August 2022, definitions of
-$\mathrm{new}_\star$ and of witnesses, p. 83, and Lemma 11.13, p. 84)][arenas2022pdm], whose
+the placeholder atom and of witnesses, p. 83, and Lemma 11.13, p. 84)][arenas2022pdm], whose
 witnesses do not ask consecutive atoms to differ; the proof is derived here. -/
 theorem holdsIn_iff_exists_witness (deps : Set (IND S)) (σ : IND S) :
     (∀ s : FiniteChaseSequence deps (seed σ),

@@ -27,7 +27,7 @@ instance satisfying `Σ`, hence `σ`, and injectivity carries `σ` back to the r
 
 Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
 Data* (preliminary version of 19 August 2022, definition of
-$S_\sigma$ and Lemma 11.10, p. 82)][arenas2022pdm].
+the seed and Lemma 11.10, p. 82)][arenas2022pdm], where the seed is written $S_\sigma$.
 -/
 
 @[expose] public section
@@ -43,7 +43,7 @@ $R(x_1, \dots, x_n)$, where $x_1, \dots, x_n$ are distinct variables, one for ea
 
 Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
 Data* (preliminary version of 19 August 2022, definition of
-$S_\sigma$, p. 82)][arenas2022pdm]. -/
+the seed, p. 82)][arenas2022pdm], where the seed is written $S_\sigma$. -/
 noncomputable def seed (σ : IND S) : FDChase.AtomSet S Empty (S.Attr σ.source) :=
   ⟨Function.update (fun _ => ∅) σ.source {fun a => Sum.inr a}, fun R => by
     by_cases h : R = σ.source
@@ -58,9 +58,9 @@ theorem seed_val_source (σ : IND S) :
   classical
   simp [seed]
 
-/-- **Rows of the seed.** For an inclusion dependency $\sigma$ whose left-hand relation is $R$, of
-arity $n$, the seed $S_\sigma$ has no row on any relation other than $R$, and its only row on $R$
-is the tuple $(x_1, \dots, x_n)$ of its distinct variables.
+/-- **Rows of the seed.** Let $\sigma$ be an inclusion dependency whose left-hand relation is $R$,
+of arity $n$. If a tuple is in the seed $S_\sigma$ of $\sigma$, it belongs to the left-hand
+relation $R$ and is its tuple $(x_1, \dots, x_n)$ of distinct position variables.
 
 Source: derived here. -/
 theorem mem_seed_val {σ : IND S} {R : S.Name} {t : S.Attr R → Empty ⊕ S.Attr σ.source}
@@ -166,7 +166,7 @@ result of every finite and of every infinite chase sequence.
 
 Source: [M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying
 Data* (preliminary version of 19 August 2022, definition of
-$S_\sigma$ and Lemma 11.10, p. 82)][arenas2022pdm]. -/
+the seed and Lemma 11.10, p. 82)][arenas2022pdm], where the seed is written $S_\sigma$. -/
 theorem implies_iff_holdsIn_chase_result {W : Type*} (hW : Nonempty (ℕ ≃ W))
     (deps : Set (IND S)) (σ : IND S) :
     (∀ s : FiniteChaseSequence deps (seed σ),
