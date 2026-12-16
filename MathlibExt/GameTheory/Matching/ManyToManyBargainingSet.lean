@@ -42,7 +42,7 @@ the market with the two sides exchanged.
 ## References
 
 * F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
-  Theoretical Economics 1 (2006), 233–273 (the published version, open access, the version read).
+  Theoretical Economics 1 (2006), 233–273 (not read; unverified).
 -/
 
 @[expose] public section
@@ -69,7 +69,7 @@ $\mu'(s) = \mathrm{Ch}(\mu'(s), P(s))$ for every $s \in W' \cup F'$.
 
 Source: introduced here, for the individually rational blocks of F. Echenique and J. Oviedo, *A
 theory of stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273,
-Section 4.2, Definition 4.3 on p. 242 (the published version, open access, the version read), which
+Section 4.2, Definition 4.3 on p. 242 (not read; unverified), which
 are stated there for finite sets of workers and firms. -/
 def IsIndividuallyRationalBlock (μ : Matching W F) (W' : Finset W) (F' : Finset F)
     (μ' : Matching W F) : Prop :=
@@ -90,7 +90,7 @@ $\mu'(s) \mathrel{P(s)} \mu(s)$.
 
 Source: introduced here, for the individually rational core of F. Echenique and J. Oviedo, *A theory
 of stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273, Section
-4.2, Definition 4.4 on p. 242 (the published version, open access, the version read), which is
+4.2, Definition 4.4 on p. 242 (not read; unverified), which is
 stated there for finite sets of workers and firms. -/
 def IsIndividuallyRationalCore (μ : Matching W F) : Prop :=
   μ.IsIndividuallyRational m ∧
@@ -107,7 +107,7 @@ $\mu'$, $\mu'(s) \mathrel{P(s)} \mu(s)$: the conditions of a setwise block but t
 
 Source: introduced here, for the objections of F. Echenique and J. Oviedo, *A theory of stability in
 many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273, Section 4.3, Definition 4.5
-on p. 242 (the published version, open access, the version read), which are stated there for finite
+on p. 242 (not read; unverified), which are stated there for finite
 sets of workers and firms. -/
 def IsObjection (μ : Matching W F) (W' : Finset W) (F' : Finset F) (μ' : Matching W F) : Prop :=
   (W'.Nonempty ∨ F'.Nonempty) ∧
@@ -124,7 +124,7 @@ $\mu''(s) \setminus \mu'(s) \subseteq W'' \cup F''$ and $\mu''(s) \mathrel{P(s)}
 
 Source: introduced here, for the counterobjections of F. Echenique and J. Oviedo, *A theory of
 stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273, Section 4.3,
-Definition 4.5 on p. 242 (the published version, open access, the version read), which are stated
+Definition 4.5 on p. 242 (not read; unverified), which are stated
 there for finite sets of workers and firms. -/
 def IsCounterobjection (μ' : Matching W F) (W' : Finset W) (F' : Finset F) (W'' : Finset W)
     (F'' : Finset F) (μ'' : Matching W F) : Prop :=
@@ -144,7 +144,7 @@ $W'' \subseteq W'$ and $F'' \subseteq F'$.
 
 Source: introduced here, for the bargaining set of F. Echenique and J. Oviedo, *A theory of
 stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273, Section 4.3,
-Definition 4.6 on p. 242 (the published version, open access, the version read), which is stated
+Definition 4.6 on p. 242 (not read; unverified), which is stated
 there for finite sets of workers and firms. -/
 def IsInBargainingSet (μ : Matching W F) : Prop :=
   μ.IsIndividuallyRational m ∧
@@ -399,9 +399,9 @@ $\mathrm{SW}(P) \subseteq \mathcal E(P)$ and $\mathcal B(P) \subseteq \mathcal E
 
 Source: F. Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets*,
 Theoretical Economics 1 (2006), 233–273, Section 6.2, the first statement of Theorem 6.4 on p. 246,
-and Section 12, Lemmas 12.1 and 12.2 with their proofs on pp. 262–263 (the published version, open
-access, the version read), which are stated there for finite sets of workers and firms with strict
-preferences over sets of partners. -/
+and Section 12, Lemmas 12.1 and 12.2 with their proofs on pp. 262–263 (not read; unverified), which
+are stated there for finite sets of workers and firms with strict preferences over sets of partners.
+-/
 theorem setwiseStable_and_bargainingSet_subset_fixPointSet :
     Matching.toPreMatching '' {μ : Matching W F | μ.IsSetwiseStable m} ⊆ m.fixPointSet ∧
       Matching.toPreMatching '' {μ : Matching W F | μ.IsInBargainingSet m} ⊆ m.fixPointSet := by
