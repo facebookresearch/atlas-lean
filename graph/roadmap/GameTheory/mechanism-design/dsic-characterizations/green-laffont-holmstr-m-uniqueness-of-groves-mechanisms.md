@@ -1,21 +1,10 @@
 # Green–Laffont–Holmström uniqueness of Groves mechanisms
 
-Let $\Omega$ be a finite set of outcomes. Agent $i$ reports a valuation from a connected set $V_i\subseteq\mathbb R^\Omega$, and $b$ denotes the report profile. Suppose a direct quasilinear mechanism is dominant-strategy incentive compatible and chooses a reported-welfare maximizer $f(b)$ for every $b$. Then its payment for agent $i$ has the form $h_i(b_{-i})-\sum_{j\ne i}b_j(f(b))$, where $h_i$ depends only on the other agents' reports. This includes unrestricted valuation domains $V_i=\mathbb R^\Omega$ (the Green–Laffont case). Without connectedness, the conclusion can fail.
+Let finitely many agents $i$ report valuations from domains $V_i\subseteq\mathbb R^\Omega$, where $\Omega$ is a finite set of outcomes and each $V_i$ is preconnected (connected or empty) in the usual topology of $\mathbb R^\Omega$; $b$ denotes the report profile. Suppose a direct mechanism with quasilinear utilities chooses the outcome $f(b)$ and charges agent $i$ the payment $p_i(b)$, that $f(b)$ maximizes the reported welfare $\sum_i b_i(\omega)$ over the outcomes $\omega\in\Omega$ for every $b$, and that the mechanism is dominant-strategy incentive compatible. Then its payments are Groves payments: there are terms $h_i(b)$, each unchanged when agent $i$ alone changes its report, with $p_i(b)=h_i(b)-\sum_{j\ne i}b_j(f(b))$ for every profile $b$ and agent $i$. This includes unrestricted valuation domains $V_i=\mathbb R^\Omega$ (the Green–Laffont case). Without connectedness, the conclusion can fail.
 
 ## Proof sketch
 
-Fix agent $i$ and the other reports. By the taxation principle, each of two incentive-compatible payment rules for the same outcome rule assigns a fixed price to each outcome that can be selected. If two reports are within sup-norm distance $\varepsilon$, the incentive inequalities put both price differences between their selected outcomes in the same interval of length at most $2\varepsilon$. Thus the difference of the two payment rules is a continuous function of the report. It takes finitely many values because there are finitely many outcomes, so it is constant on the connected report domain. Taking one payment rule to be the Groves rule, which is incentive compatible by Vickrey–Clarke–Groves, gives the claimed form.
-
-## Depends on
-
-- [Groves payment](../vickrey-clarke-groves-mechanisms/groves-payment.md)
-- [Social welfare](../vickrey-clarke-groves-mechanisms/welfare.md)
-- [Dominant-strategy incentive compatibility](../revelation-principle/is-dominant-strategy-incentive-compatibl.md)
-
-## Proof depends on
-
-- [Vickrey–Clarke–Groves theorem](../vickrey-clarke-groves-mechanisms/is-incentive-compatible-groves.md)
-- [Taxation principle](taxation-principle.md)
+Fix agent $i$ and the other reports. By the taxation principle, each of two incentive-compatible payment rules for the same outcome rule assigns a fixed price to each outcome that can be selected. If two reports are within sup-norm distance $\varepsilon$, the incentive inequalities put both price differences between their selected outcomes in the same interval of length at most $2\varepsilon$. Thus the difference of the two payment rules is a continuous function of the report. It takes finitely many values because there are finitely many outcomes, so it is constant on the preconnected report domain. Taking one payment rule to be the Groves rule, which is incentive compatible by Vickrey–Clarke–Groves, gives the claimed form.
 
 ## Remarks
 
