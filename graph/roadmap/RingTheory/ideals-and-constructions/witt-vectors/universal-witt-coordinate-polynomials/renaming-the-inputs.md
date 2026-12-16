@@ -1,6 +1,6 @@
 # Renaming the inputs commutes with integral coordinate construction
 
-Let $p$ be prime, $I,J$ sets, and $u:I\to J$ any function. For $\Phi\in\mathbb Z[T_i:i\in I]$, write $u_*\Phi$ for substitution of $T_{u(i)}$ for $T_i$. Let $P_n(\Phi)$ be the $n$th integral Witt coordinate polynomial obtained by applying $\Phi$ to the ghosts of the inputs. For every $n\ge0$,
+Let $p$ be prime, $I,J$ sets, and $u:I\to J$ any function. For $\Phi\in\mathbb Z[T_i:i\in I]$, write $u_*\Phi$ for substitution of $T_{u(i)}$ for $T_i$. Let $P_n(\Phi)$ be the $n$th polynomial of the [universal integral family](universal-integral-family.md) obtained by applying $\Phi$ to the ghosts of the inputs. For every $n\ge0$,
 
 $$P_n(u_*\Phi)=(u\times\mathrm{id}_{\mathbb N})_*P_n(\Phi).$$
 
