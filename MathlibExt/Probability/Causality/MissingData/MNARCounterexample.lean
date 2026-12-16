@@ -461,7 +461,7 @@ theorem condIndepDiscrete_map_stratumShift
 independent of the outcome given the covariate, but the stratum `x = x₀` has positive probability
 and no respondents, then every real number is the outcome mean of a full-data law that still
 satisfies the conditional independence and has the same observed-data law. -/
-theorem exists_condIndepDiscrete_map_obsXRY_eq_integral_eq [Countable 𝒳]
+theorem exists_condIndepDiscrete_map_obsXRY_eq_integral_eq
     {P : Measure (𝒳 × Bool × ℝ)}
     [IsProbabilityMeasure P] (hP : Integrable (fun z => z.2.2) P)
     (hMAR : MissingOutcomes.MissingAtRandom P {z | z.2.1 = true} (fun z => z.2.2) Prod.fst)

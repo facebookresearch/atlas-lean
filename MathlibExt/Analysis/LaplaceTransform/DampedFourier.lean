@@ -35,7 +35,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 then the one-sided Laplace transform converges at each `σ + (2πξ)i` with value `𝓕 g ξ`.
 On this line, it is bounded by the `L¹` norm of `g` and continuous in the real frequency `ξ`.
 This is an identity on the line itself, not a limit from a half-plane. -/
-theorem hasLaplace_damped_fourier [CompleteSpace E] {f : ℝ → E} {σ : ℝ}
+theorem hasLaplace_damped_fourier {f : ℝ → E} {σ : ℝ}
     (hf : Integrable ((Set.Ioi 0).indicator (fun t : ℝ ↦ Real.exp (-σ * t) • f t))) :
     let g := (Set.Ioi 0).indicator (fun t : ℝ ↦ Real.exp (-σ * t) • f t)
     let s (ξ : ℝ) := (σ : ℂ) + ↑(2 * π * ξ) * Complex.I
