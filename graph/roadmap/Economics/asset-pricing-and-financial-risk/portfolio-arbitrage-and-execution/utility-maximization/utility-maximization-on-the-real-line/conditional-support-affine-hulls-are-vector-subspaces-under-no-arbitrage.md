@@ -1,6 +1,6 @@
 # Conditional-support affine hulls are vector subspaces under no-arbitrage
 
-In the setting of the [discrete-time utility maximization problem](discrete-time-utility-maximization-problem.md), for $1 \le t \le T$ let $D_t(\omega)$ be the smallest affine subspace containing the support of the [regular conditional distribution](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md) of $\Delta S_t$ given $\mathcal F_{t-1}$. Under [(NA)](discrete-time-utility-maximization-problem.md), $D_t(\omega)$ is a [vector subspace](../../../../../Algebra/modules/submodule.md) of $\mathbb R^d$ almost surely.
+In the setting of the [discrete-time utility maximization problem](discrete-time-utility-maximization-problem.md), for $1 \le t \le T$ let $D_t(\omega)$ be the smallest affine subspace of $\mathbb R^d$ containing the support of the [regular conditional distribution](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md) $\mu_t(\omega,\cdot)$ of $\Delta S_t$ given $\mathcal F_{t-1}$: the intersection of all sets $x+V$, with $x\in\mathbb R^d$ and $V$ a vector subspace of $\mathbb R^d$, such that $\mu_t(\omega,x+V)=1$. Under [(NA)](discrete-time-utility-maximization-problem.md), $D_t(\omega)$ is a [vector subspace](../../../../../Algebra/modules/submodule.md) of $\mathbb R^d$ almost surely.
 
 ## Depends on
 
@@ -8,7 +8,6 @@ In the setting of the [discrete-time utility maximization problem](discrete-time
 - [Existence of regular conditional distributions (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
 - [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Submodule](../../../../../Algebra/modules/submodule.md)
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
@@ -16,8 +15,7 @@ None.
 
 ## Expansion
 
-- Define the smallest affine subspace of $\mathbb R^d$ containing the support of a [probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R^d$ (Rásonyi–Stettner, Section 3).
-- Prove that under (NA) the set $D_t(\omega)$ is a vector subspace of $\mathbb R^d$ almost surely (used without proof in Rásonyi–Stettner, proof of Proposition 3.2, citing Jacod and Shiryaev 1998, Theorem 3).
+- Prove that under (NA) the set $D_t(\omega)$ is a vector subspace of $\mathbb R^d$ almost surely (used without proof in Rásonyi–Stettner, proof of Proposition 3.2, citing J. Jacod and A. N. Shiryaev, “Local martingales and the fundamental asset pricing theorems in the discrete-time case”, 1998, Theorem 3).
 
 ## Sources
 
