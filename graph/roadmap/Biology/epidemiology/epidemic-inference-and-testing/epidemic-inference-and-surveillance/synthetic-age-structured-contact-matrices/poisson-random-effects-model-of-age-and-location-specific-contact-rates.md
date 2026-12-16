@@ -24,7 +24,7 @@ In the physical-distancing scenarios of Prem et al. (2021, Materials and methods
 
 ## Expansion
 
-Without the random effect, repeated reports by the same participant at several locations would be treated as independent and over-dispersion across individuals would be absorbed into the age rates; the multiplicative $\sigma_i$ turns the Poisson into a Poisson mixture whose marginal variance exceeds its mean, while leaving $\lambda$ interpretable as the rate for an average participant. Because $R_0$ is the spectral radius of a matrix that scales linearly with $C$, a uniform reduction of all contacts by a fraction $r$ scales $R_0$ by $1 - r$, but a reduction confined to non-household settings reduces $R_0$ by less, by an amount that depends on how much of the dominant eigenvector's mass sits in household contacts. Comparison of the updated synthetic matrices with empirical matrices from eleven settings gave a median correlation of 0.84 (interquartile range 0.76–0.88), and the basic reproduction number computed from urban matrices exceeded that from rural matrices.
+Without the random effect, repeated reports by the same participant at several locations would be treated as independent and over-dispersion across individuals would be absorbed into the age rates; the multiplicative $\sigma_i$ turns the Poisson into a Poisson mixture whose marginal variance exceeds its mean, while leaving $\lambda$ interpretable as the rate for an average participant. Comparison of the updated synthetic matrices with empirical matrices from eleven settings gave a median correlation of 0.84 (interquartile range 0.76–0.88), and the basic reproduction number computed from urban matrices exceeded that from rural matrices.
 
 ## Sources
 
