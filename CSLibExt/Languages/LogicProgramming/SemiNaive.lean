@@ -43,8 +43,8 @@ Herbrand model.
 
 ## References
 
-- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-  Algorithm 13.1.1 and Exercise 13.3.
+* [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+  (Algorithm 13.1.1 and Exercise 13.3)][abiteboul1995foundations].
 -/
 
 @[expose] public section
@@ -58,28 +58,34 @@ ground atoms, a current set $S$ and a set $\Delta$ of last new atoms, the heads 
 clauses $A_0 \leftarrow A_1, \dots, A_n$ of $P$ with $A_1, \dots, A_n \in S$ and some
 $A_j \in \Delta$, minus $S$.
 
-Our own definition for ground definite programs, following Abiteboul, Hull and Vianu,
-*Foundations of Databases*, Algorithm 13.1.1, p. 315. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Algorithm 13.1.1, p. 315)][abiteboul1995foundations]; the definition for ground definite programs
+is derived here. -/
 def seminaiveDelta (P : Set (DefiniteClause α)) (S Δ : Set α) : Set α :=
   {a | ∃ c ∈ P, c.head = a ∧ (∀ b ∈ c.body, b ∈ S) ∧ ∃ b ∈ c.body, b ∈ Δ} \ S
 
 /-- **Semi-naive iteration.** For a set $P$ of ground definite clauses, the pair
 $(S_i, \Delta_{i+1})$ of the current set and the new atoms after $i$ rounds: $S_0 = \emptyset$,
 $\Delta_1 = T_P(\emptyset)$, $S_{i+1} = S_i \cup \Delta_{i+1}$ and $\Delta_{i+2}$ is the semi-naive
-round from $S_{i+1}$ and $\Delta_{i+1}$.
+round from $S_{i+1}$ and $\Delta_{i+1}$, where $T_P$ is the immediate consequence operator of $P$:
+$T_P(I)$ is the set of heads of the clauses of $P$ whose bodies lie in $I$.
 
-Our own definition for ground definite programs, following Abiteboul, Hull and Vianu,
-*Foundations of Databases*, Algorithm 13.1.1, p. 315. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Algorithm 13.1.1, p. 315)][abiteboul1995foundations]; the definition for ground definite programs
+is derived here. -/
 def seminaive (P : Set (DefiniteClause α)) : ℕ → Set α × Set α
   | 0 => (∅, immediateConsequence P ∅)
   | i + 1 =>
     let S := (seminaive P i).1 ∪ (seminaive P i).2
     (S, seminaiveDelta P S (seminaive P i).2)
 
-/-- **One semi-naive round finds exactly the new immediate consequences.** For a set $P$ of
-ground definite clauses over a type $\alpha$ of ground atoms and Herbrand interpretations
+/-- **One semi-naive round finds exactly the new immediate consequences.** For a set $P$ of ground
+definite clauses over a type $\alpha$ of ground atoms and Herbrand interpretations
 $S', S \subseteq \alpha$ with $T_P(S') \subseteq S$, the semi-naive round from $S$ and the atoms
-$S \setminus S'$ is $T_P(S) \setminus S$. -/
+$S \setminus S'$ is $T_P(S) \setminus S$, where $T_P$ is the immediate consequence operator of $P$:
+$T_P(I)$ is the set of heads of the clauses of $P$ whose bodies lie in $I$.
+
+Source: derived here. -/
 theorem seminaiveDelta_diff_eq {P : Set (DefiniteClause α)} {S S' : Set α}
     (h : immediateConsequence P S' ⊆ S) :
     seminaiveDelta P S (S \ S') = immediateConsequence P S \ S := by
@@ -94,19 +100,27 @@ theorem seminaiveDelta_diff_eq {P : Set (DefiniteClause α)} {S S' : Set α}
     by_contra hb''
     exact hnew ⟨b, hb', hb b hb', hb''⟩
 
-/-- The naive iterates $T_P^i(\emptyset)$ increase with $i$. -/
+/-- **The naive iterates increase.** For a set $P$ of ground definite clauses over a type $\alpha$
+of ground atoms, the iterates $T_P^i(\emptyset)$ increase with $i$, where $T_P$ is the immediate
+consequence operator of $P$: $T_P(I)$ is the set of heads of the clauses of $P$ whose bodies lie in
+$I$.
+
+Source: derived here. -/
 theorem monotone_iterate_immediateConsequence (P : Set (DefiniteClause α)) :
     Monotone fun i ↦ (immediateConsequence P)^[i] ∅ :=
   (immediateConsequence P).monotone.monotone_iterate_of_le_map (Set.empty_subset _)
 
-/-- **Semi-naive evaluation agrees with naive evaluation.** For a set $P$ of ground definite
-clauses over a type $\alpha$ of ground atoms and every $i \ge 0$, after $i$ rounds of semi-naive
-evaluation the current set is $S_i = T_P^i(\emptyset)$ and the new atoms are
-$\Delta_{i+1} = T_P^{i+1}(\emptyset) \setminus T_P^i(\emptyset)$.
+/-- **Semi-naive evaluation agrees with naive evaluation.** For a set $P$ of ground definite clauses
+over a type $\alpha$ of ground atoms and every $i \ge 0$, after $i$ rounds of semi-naive evaluation
+the current set is $S_i = T_P^i(\emptyset)$ and the new atoms are
+$\Delta_{i+1} = T_P^{i+1}(\emptyset) \setminus T_P^i(\emptyset)$, where $T_P$ is the immediate
+consequence operator of $P$: $T_P(I)$ is the set of heads of the clauses of $P$ whose bodies lie in
+$I$.
 
-Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Algorithm 13.1.1, p. 315, and
-Exercise 13.3(b), pp. 337–338, stated there for datalog programs and an input instance; the
-formulation for ground definite programs is derived here. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Algorithm 13.1.1, p. 315, and Exercise 13.3(b), p. 338)][abiteboul1995foundations], for
+datalog programs and an input instance; the formulation for ground definite programs and its proof
+are derived here. -/
 theorem seminaive_eq (P : Set (DefiniteClause α)) (i : ℕ) :
     seminaive P i = ((immediateConsequence P)^[i] ∅,
       (immediateConsequence P)^[i + 1] ∅ \ (immediateConsequence P)^[i] ∅) := by
@@ -125,9 +139,10 @@ theorem seminaive_eq (P : Set (DefiniteClause α)) (i : ℕ) :
 clauses over a type $\alpha$ of ground atoms, the union of the current sets $S_i$ of semi-naive
 evaluation is the least Herbrand model $M_P$.
 
-Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Algorithm 13.1.1, p. 315, and
-Exercise 13.3(c), p. 338, stated there for datalog programs and an input instance; the
-formulation for ground definite programs is derived here. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Algorithm 13.1.1, p. 315, and Exercise 13.3(c), p. 338)][abiteboul1995foundations], for
+datalog programs and an input instance; the formulation for ground definite programs and its proof
+are derived here. -/
 theorem iUnion_seminaive_fst_eq_leastModel (P : Set (DefiniteClause α)) :
     ⋃ i, (seminaive P i).1 = leastModel P := by
   simp only [seminaive_eq]
@@ -138,9 +153,10 @@ clauses over a type $\alpha$ of ground atoms, if semi-naive evaluation finds no 
 $i$ rounds ($\Delta_{i+1} = \emptyset$), then its current set $S_i$ is the least Herbrand model
 $M_P$.
 
-Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Algorithm 13.1.1, p. 315, and
-Exercise 13.3(c), p. 338, stated there for datalog programs and an input instance; the
-formulation for ground definite programs is derived here. -/
+Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Algorithm 13.1.1, p. 315, and Exercise 13.3(c), p. 338)][abiteboul1995foundations], for
+datalog programs and an input instance; the formulation for ground definite programs and its proof
+are derived here. -/
 theorem seminaive_fst_eq_leastModel_of_snd_eq_empty {P : Set (DefiniteClause α)} {i : ℕ}
     (h : (seminaive P i).2 = ∅) : (seminaive P i).1 = leastModel P := by
   have hchar := leastModel_characterization P
