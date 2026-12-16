@@ -1,9 +1,10 @@
 # Fuchs system on the Riemann sphere in a fixed frame
 
-Write a complex linear differential system as $w^{\prime}(z)=A(z)w(z)$, where $w$ has $n$ components and $A$ has holomorphic entries away from its singular points. In the chosen frame the system is a **Fuchs system** if it has only finitely many singular points on the sphere and all of them are at most simple. At a finite point $a$ this condition means that $(z-a)A(z)$ extends holomorphically across $a$, entry by entry. At infinity use the same test at $\zeta=0$ for the coefficient of the differential equation in the coordinate $\zeta=1/z$, keeping the same dependent vector. An ordinary point is allowed: its local coefficient matrix already extends holomorphically there.
+Write a complex linear differential system as $w^{\prime}(z)=A(z)w(z)$, where $w$ has $n$ components and $A$ has holomorphic entries away from its singular points. In the chosen frame the system is a **Fuchs system** if it has only finitely many singular points on the sphere and all of them are at most simple. At a finite singular point this is the simple-singularity condition for the coefficient matrix. At infinity use the same test at $\zeta=0$ for the coefficient of the differential equation in the coordinate $\zeta=1/z$, keeping the same dependent vector. An ordinary point is allowed: its local coefficient matrix already extends holomorphically there.
 
 ## Depends on
 
+- [Simple singularity of a complex linear system](../../../differential-equations-in-the-complex-domain/simple-singularity-of-a-linear-system.md)
 - [Chart Infty](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/chart-infty.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Principal part with finitely many coefficients](../../../entire-functions/mittag-leffler-theorem/principal-part.md)
