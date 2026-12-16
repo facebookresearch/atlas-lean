@@ -26,7 +26,8 @@ Suppose a group $G$ acts on a set $X$ of at least two points, transitively on th
 
 ## Expansion
 
-Attach the maximality of a point stabilizer and the trivial-or-transitive alternative for normal subgroups in a doubly transitive action (Conrad, Theorems 2.5–2.6).
+- Prove that if a group $G$ acts on a set $X$ of at least two points, transitively on ordered pairs $(x,y)\in X\times X$ of distinct points, then the stabilizer of each point of $X$ is a maximal [subgroup](../../../group-basics/subgroup.md) of $G$ (Conrad, Theorem 2.5, pp. 1–2).
+- Prove that if a group $G$ acts on a set $X$ transitively on ordered pairs of distinct points, then every normal subgroup of $G$ acts on $X$ either trivially or transitively (Conrad, Theorem 2.6, p. 2).
 
 ## Sources
 
