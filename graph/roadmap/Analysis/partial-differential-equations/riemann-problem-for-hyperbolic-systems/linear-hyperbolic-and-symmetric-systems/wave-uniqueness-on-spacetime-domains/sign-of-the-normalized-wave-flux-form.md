@@ -1,6 +1,6 @@
 # Sign of the normalized wave flux form
 
-At a regular boundary point with $\nu_t\ne0$, consider the real quadratic form in $s\in\mathbb R$ and $v\in\mathbb R^n$ given by
+Fix $c>0$ and a spacetime unit normal $\nu=(\nu_t,\nu_x)$ at a regular point of a hypersurface in $\mathbb R\times\mathbb R^n$, with $\nu_t\ne0$, consider the real quadratic form in $s\in\mathbb R$ and $v\in\mathbb R^n$ given by
 
 $$Q_\nu(s,v)=s^2+\|v\|^2-2s\,\frac{c}{\nu_t}\,\nu_x\cdot v.$$
 

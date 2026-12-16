@@ -4,7 +4,7 @@ Let $D\subseteq\mathbb R^n$ be a spatial domain with smooth boundary and let $c>
 
 $$0<t<\tau,\qquad x\in D,\qquad \|x-y\|<c(\tau-t).$$
 
-Let $u$ be a real classical solution of $u_{tt}-c^2\Delta_xu=0$ there, twice continuously differentiable up to the regular boundary faces, with classical regularity at their junctions sufficient for the divergence theorem on each truncation below the vertex. Suppose $u=u_t=0$ at $t=0$ for $x\in D$ with $\|x-y\|<c\tau$. At each point of the stationary wall $x\in\partial D$ inside the positive-time cone, assume either $u=0$ or $\partial_{n_D}u=0$, where $n_D$ is the spatial outward unit normal. Then $u=0$ throughout the displayed region. The wall condition is homogeneous; no condition on the solution is imposed on the sloping cone face.
+Let $u$ be a real classical solution of $u_{tt}-c^2\Delta_xu=0$ there, extending to a twice continuously differentiable function on an open neighborhood of the closure of the clipped cone. Suppose $u=u_t=0$ at $t=0$ for $x\in D$ with $\|x-y\|<c\tau$. At each point of the stationary wall $x\in\partial D$ inside the positive-time cone, assume either $u=0$ or $\partial_{n_D}u=0$, where $n_D$ is the spatial outward unit normal. Then $u=0$ throughout the displayed region. The wall condition is homogeneous; no condition on the solution is imposed on the sloping cone face.
 
 ## Depends on
 
@@ -18,6 +18,8 @@ Let $u$ be a real classical solution of $u_{tt}-c^2\Delta_xu=0$ there, twice con
 
 ## Proof depends on
 
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
+- [Product rule for partial derivatives](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
 - [Sign of the normalized wave flux form](sign-of-the-normalized-wave-flux-form.md): the sloping cone has an outgoing characteristic normal; only use the normalized form there, not on the stationary wall.
 - [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md)
 - [Gradient of a function on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md): the only spatial-wall flux term involves $u_t\,\nabla_xu\cdot n_D$. If the normal derivative is nonzero, it remains nonzero locally, so the identically zero displacement trace on that wall neighborhood gives $u_t=0$.

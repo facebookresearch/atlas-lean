@@ -4,7 +4,7 @@ Fix a wave speed $c>0$. Let $\Omega\subset\mathbb R_t\times\mathbb R_x^n$ be a b
 
 $$u_{tt}-c^2\Delta_xu=0\quad\text{in }\Omega.$$
 
-Use classical regularity up to the piecewise smooth boundary, including at face junctions, sufficient to apply the divergence theorem to the energy flux on time truncations (for example, $u$ extends $C^2$ to a neighborhood of the closure).
+Assume that the domain is Lipschitz and that the field extends to a twice continuously differentiable function on an open neighborhood of its closure.
 
 If $u=0$ and $u_t=0$ on $\Sigma_-$, then $u=0$ throughout $\Omega$. No Cauchy data are prescribed on $\Sigma_+$.
 
@@ -24,7 +24,7 @@ If $u=0$ and $u_t=0$ on $\Sigma_-$, then $u=0$ throughout $\Omega$. No Cauchy da
 - [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md): use the scalar divergence theorem in spacetime on the portion below a horizontal slice.
 - [Implicit function theorem](../../../../real-functions/multivariable-calculus/implicit-function-theorem.md): the incoming normal has nonzero time component, so each smooth incoming face is locally a time graph; zero trace and $u_t=0$ there give zero spatial gradient.
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md): the integrand on the horizontal cap is continuous and nonnegative, so zero cap energy forces it to vanish everywhere on the open slice.
-- [Is const of mfderiv eq zero](../../../../../Geometry/differential-geometry/differentiable-manifolds/derivatives/derivatives-and-tangent-maps-on-manifolds/is-const-of-mfderiv-eq-zero-2.md): after all first derivatives vanish in the connected interior, the zero trace fixes the constant.
+- [Is const of mfderiv eq zero](../../../../../Geometry/differential-geometry/differentiable-manifolds/derivatives/derivatives-and-tangent-maps-on-manifolds/derivative-of-a-map-between-manifolds/is-const-of-mfderiv-eq-zero-2.md): after all first derivatives vanish in the connected interior, the zero trace fixes the constant.
 
 ## Expansion
 

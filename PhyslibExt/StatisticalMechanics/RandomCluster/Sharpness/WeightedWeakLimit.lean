@@ -300,15 +300,13 @@ lemma weightedPhaseInfiniteVolume_nonLattice_multiOpen_zero
         ProbabilityMeasure _) : Measure _).real (cdc_multiOpenEvent T) = 0 := by
   obtain ⟨phi, _, hconv⟩ := weightedPhaseInfiniteVolume_isLimit
     d phaseJ a hJ q beta hq hbeta
-  have hport := hconv.tendsto_real_of_isClopen (cdc_multiOpenEvent_isClopen T)
-  have hzero : Tendsto
-      (fun k => ((weightedPhaseFiniteMeasure d (phi k) phaseJ a hJ q beta
-        hq hbeta : ProbabilityMeasure _) : Measure _).real (cdc_multiOpenEvent T))
-      atTop (nhds 0) := tendsto_const_nhds.congr' <|
-        Filter.Eventually.of_forall fun k =>
-          weightedPhaseFiniteMeasure_nonLattice_multiOpen_zero
-            d (phi k) phaseJ a hJ q beta hq hbeta T e heT he |>.symm
-  exact tendsto_nhds_unique hport hzero
+  have hle := real_le_of_weakLimit (ρ := (0 : Measure (ConfigSpace (Sym2 (Site d)))))
+    hconv (cdc_multiOpenEvent_isClopen T) fun k => by
+      rw [measureReal_zero_apply]
+      exact (weightedPhaseFiniteMeasure_nonLattice_multiOpen_zero
+        d (phi k) phaseJ a hJ q beta hq hbeta T e heT he).le
+  rw [measureReal_zero_apply] at hle
+  exact le_antisymm hle measureReal_nonneg
 
 lemma lattice_finset_in_positive_box
     (T : Finset (Sym2 (Site d)))
@@ -388,20 +386,13 @@ lemma weightedPhaseFiniteMeasure_tendsto_selected
     obtain ⟨e, heT, he⟩ := hT
     have hselected := weightedPhaseInfiniteVolume_nonLattice_multiOpen_zero
       d phaseJ a hJ q beta (zero_lt_one.trans_le hq) hbeta T e heT he
-    have hw : WeakConvergesTo
-        ((fun n => weightedPhaseFiniteMeasure d n phaseJ a hJ q beta
-          (zero_lt_one.trans_le hq) hbeta) ∘ psi) xi := hconv
-    have hport := hw.tendsto_real_of_isClopen (cdc_multiOpenEvent_isClopen T)
-    have hzero : Tendsto
-        (fun k => ((weightedPhaseFiniteMeasure d (psi k) phaseJ a hJ q beta
-          (zero_lt_one.trans_le hq) hbeta : ProbabilityMeasure _) : Measure _).real
-            (cdc_multiOpenEvent T)) atTop (nhds 0) :=
-      tendsto_const_nhds.congr' <| Filter.Eventually.of_forall fun k =>
-        weightedPhaseFiniteMeasure_nonLattice_multiOpen_zero d (psi k)
-          phaseJ a hJ q beta (zero_lt_one.trans_le hq) hbeta T e heT he |>.symm
-    rw [show (nu : Measure _).real (cdc_multiOpenEvent T) = 0 by
-      simpa [nu] using hselected]
-    exact tendsto_nhds_unique hport hzero
+    have hle := real_le_of_weakLimit (ρ := (0 : Measure (ConfigSpace (Sym2 (Site d)))))
+      hconv (cdc_multiOpenEvent_isClopen T) fun k => by
+        rw [measureReal_zero_apply]
+        exact (weightedPhaseFiniteMeasure_nonLattice_multiOpen_zero d (psi k)
+          phaseJ a hJ q beta (zero_lt_one.trans_le hq) hbeta T e heT he).le
+    rw [measureReal_zero_apply] at hle
+    exact (le_antisymm hle measureReal_nonneg).trans hselected.symm
 
 lemma weightedPhaseFiniteMeasure_weakLimit_unique
     (d : Nat) {P : Type*}
