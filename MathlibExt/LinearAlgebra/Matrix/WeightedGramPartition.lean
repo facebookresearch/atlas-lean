@@ -19,7 +19,8 @@ Give each column index real label weights summing to one; negative weights are a
 nonnegative weights, the product of the weights describes independent label choices. The
 selected Gram columns lie in orthogonal blocks, so the Gram matrix splits by label. This gives
 a finite partition formula for a mixed characteristic polynomial, with an explicit power of the
-variable accounting for the difference between the two matrix dimensions.
+variable accounting for the difference between the two matrix dimensions. The formula is stated
+for $q$ labels and $d\times m$ blocks with $m\le qd$.
 -/
 
 namespace Matrix

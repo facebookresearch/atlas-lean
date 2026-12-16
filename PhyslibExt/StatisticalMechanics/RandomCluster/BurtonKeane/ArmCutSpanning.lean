@@ -235,8 +235,8 @@ lemma bc39_cutGeometryFixed_shadow_consistent (parNode bpar bself : ℕ)
   intro w hw
   exact ⟨hnode, hF w hw⟩
 
-lemma bc39_cutGeometryFixed_clauses_coexist (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (b : Site d → Site d) {t s : Site d} (_hadj : bc37_ArmAdjacent ω n t s)
+lemma bc39_cutGeometryFixed_clauses_coexist (ω : ConfigSpace (Sym2 (Site d)))
+    (b : Site d → Site d) {t s : Site d}
     (hloc : ¬ Connected d (removeSite t ω) (b t) (b s))
     (hself : ¬ Connected d (removeSite t ω) (b t) s)
     (hfun : ∀ x, x ≠ s → x ≠ t → Connected d (removeSite t ω) (b x) s) :

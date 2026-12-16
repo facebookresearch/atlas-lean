@@ -16,13 +16,13 @@ for a covariance matrix $\Sigma$ determined by $F$.
 
 **Proposition (consistency of the estimated log map).** If $T^*$ is not on an orthant boundary and $\int d(\mathbf 0, T)^2\, dF(T) < \infty$, where $\mathbf 0$ is the star tree, then for every fixed $t$, $\Phi_{\hat T_n}(t) \to \Phi_{T^*}(t)$ almost surely as $n \to \infty$.
 
-**Confidence set.** With $\bar\Phi = \frac1n\sum_i \Phi_{\hat T_n}(T_i)$ and sample covariance $S$, the set
+**Confidence set.** With $\bar\Phi = \frac1n\sum_i \Phi_{\hat T_n}(T_i)$ and sample covariance $S$, consider the set
 
 $$
-A = \Big\{ T_0 \in \mathcal T_m : \big(\bar\Phi - \Phi_{\hat T_n}(T_0)\big)^\top S^{-1}\big(\bar\Phi - \Phi_{\hat T_n}(T_0)\big) < \frac{m(n-1)}{n(n-m)}\, F_{m, n-m}(1 - \alpha) \Big\}
+A = \Big\{ T_0 \in \mathcal T_m : \big(\bar\Phi - \Phi_{\hat T_n}(T_0)\big)^\top S^{-1}\big(\bar\Phi - \Phi_{\hat T_n}(T_0)\big) < \frac{m(n-1)}{n(n-m)}\, F_{m, n-m}(1 - \alpha) \Big\}.
 $$
 
-is an asymptotic $100(1-\alpha)\%$ confidence set for $T^*$. It may contain trees of several topologies near the mean.
+The source proposes this set as an asymptotic $100(1-\alpha)\%$ confidence set for $T^*$; this fails in general, since $S$ estimates the covariance $V$ of $\Phi_{T^*}(T)$ while the limiting covariance of $\Phi_{\hat T_n}(\hat T_n)$ is the covariance $\Sigma$ of the central limit theorem above, which in general differs from $V$, and for a three-point law on five-leaf tree space the nominal $95\%$ set has limiting coverage below $63\%$. It may contain trees of several topologies near the mean.
 
 ## Depends on
 

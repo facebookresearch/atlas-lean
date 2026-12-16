@@ -60,7 +60,7 @@ variable {d : ℕ}
 /-! ## A. Pivotal edges on a surface -/
 
 lemma internal_edge_ne_boundary {S : Finset (Site d)} {x y : Site d}
-    (_hx : x ∈ S) (hy : y ∉ S) {e : Sym2 (Site d)}
+    (hy : y ∉ S) {e : Sym2 (Site d)}
     (he : e ∈ Sharpness.internalEdges (S : Set (Site d))) : e ≠ s(x, y) := by
   rintro rfl
   obtain ⟨a, ha, b, hb, hab⟩ := he
@@ -117,7 +117,7 @@ lemma pivotal_of_surface_imp_withinConn {n : ℕ} {ω : ConfigSpace (Sym2 (Site 
       (setOpen e ω) j = ω j := by
     intro j hj
     apply StatMech.setOpen_of_ne
-    simpa only [e] using internal_edge_ne_boundary hxS hyS hj
+    simpa only [e] using internal_edge_ne_boundary (x := x) hyS hj
   let mapToS : T → ↥(S : Set (Site d)) := fun v => ⟨(v.1 : Site d), v.2⟩
   let homToS :
       (openSubgraphInduce d (setOpen e ω) (box d n)).induce T →g
