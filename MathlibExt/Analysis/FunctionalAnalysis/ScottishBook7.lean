@@ -84,7 +84,7 @@ private theorem exists_compact_convex_infinite_span :
     (convex_convexHull ℝ S).closure, infinite_span_of_contains_smallCoordinates hsub⟩
 
 /--
-**Scottish Book Problem 7 fails: closed convex sets need not be homeomorphic.** The Scottish Book
+**Negation of Scottish Book Problem 7 on closed convex sets, as a statement.** The Scottish Book
 Problem 7 claim is false: there are a real Banach space $E$ and closed convex subsets
 $A, B \subseteq E$, each with infinite-dimensional linear span, that are not homeomorphic.
 

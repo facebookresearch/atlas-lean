@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.BaerSuzukiPeriodicBinaryFiniteKourovka11Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.11 (A. V.
-Borovik). UnsolvedMath record UM-00700704 (`KOU-11.11`), dataset ulamai/UnsolvedMath v1.8.0.
+Borovik). UnsolvedMath record UM-00700704 (`KOU-11.11`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Part (a) is formalized for `p = 2`, the case the Archive answers. A normal `p`-subgroup is a normal
 subgroup all of whose elements have `p`-power order. Binary finite means that every two elements

@@ -39,7 +39,8 @@ The theorem here states only the exact-complement conclusion, not Zhang's sharp 
 
 See [T. F. Bloom, *Erdős Problems*, Problem 785](https://www.erdosproblems.com/785).
 The problem is recorded in UnsolvedMath as UM-30007033 (`EP-785`), dataset
-ulamai/UnsolvedMath v1.8.0. An [earlier Lean formalization](https://github.com/Woett/Lean-files/blob/64f0ff5a89f7e1deaff80f2af07d42e1649cd569/ErdosProblem785.lean#L2266), obtained with Aristotle and linked from Formal Conjectures' `ErdosProblems/785.lean`, follows Ruzsa's argument instead. This module does not import that development.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+An [earlier Lean formalization](https://github.com/Woett/Lean-files/blob/64f0ff5a89f7e1deaff80f2af07d42e1649cd569/ErdosProblem785.lean#L2266), obtained with Aristotle and linked from Formal Conjectures' `ErdosProblems/785.lean`, follows Ruzsa's argument instead. This module does not import that development.
 -/
 
 open Filter

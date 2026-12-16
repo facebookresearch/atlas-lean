@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.UpperCompositionFactorsKourovka11Problem57Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.57 (A. Mann,
-D. Segal). UnsolvedMath record UM-00700749 (`KOU-11.57`), dataset ulamai/UnsolvedMath v1.8.0.
+D. Segal). UnsolvedMath record UM-00700749 (`KOU-11.57`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A simple group `T` is a composition factor of a finite group `Q` when it is a homomorphic image of a
 subnormal subgroup of `Q` (refining the kernel and the subnormal chain gives a composition series

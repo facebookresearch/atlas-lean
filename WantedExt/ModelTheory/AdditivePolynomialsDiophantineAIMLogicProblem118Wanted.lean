@@ -32,7 +32,7 @@ namespace MathlibExt.ModelTheory.AdditivePolynomialsDiophantineAIMLogicProblem11
 Source: AIM workshop Extensions of Hilbert's tenth problem, problem list moderated by B. Poonen and
 T. Scanlon, notes by J. Demeyer, Question 5 (T. Pheidas),
 https://aimath.org/WWN/hilberts10th/hilberts10th.pdf. UnsolvedMath record UM-20002342
-(`AIM-LOGIC-0118`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-LOGIC-0118`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The additive polynomials are the list's `α₀Z + α₁Z^p + ⋯ + αₙZ^{pⁿ}` with `αᵢ ∈ 𝔽_p`, that is the
 polynomials in `𝔽_p[Z]` all of whose monomials have an exponent that is a power of `p` (the zero

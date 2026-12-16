@@ -91,6 +91,12 @@ private theorem prodMap_snd
   simpa only [WithCStarModule.equiv_snd] using
     congrArg Prod.snd (prodMap_equiv_apply T S x)
 
+/-- Two elements of a C*-module synonym `WithCStarModule R (X × Y)` of a binary product are equal
+when their first components are equal and their second components are equal. -/
+private theorem product_ext {R X Y : Type*} {x y : WithCStarModule R (X × Y)}
+    (h₁ : x.1 = y.1) (h₂ : x.2 = y.2) : x = y :=
+  (WithCStarModule.equiv R (X × Y)).injective (Prod.ext h₁ h₂)
+
 /-- **Homogeneous block-diagonal module operators.** Let `B` be a graded nonunital complex C*-algebra
 with a star-compatible order on its opposite algebra, and let `E,F,E′,F′` be complete right Hilbert
 `B`-modules with compatible gradings. If adjointable operators `T : E → E′` and `S : F → F′` both
@@ -109,23 +115,10 @@ theorem prodMap_isHomogeneousOperator
     IsHomogeneousOperator (prod deltaE deltaF) (prod deltaE' deltaF') n
       (CStarModule.AdjointableOperator.prodMap T S) := by
   intro x
-  apply (WithCStarModule.equivL (R := ℂ) (A := Bᵐᵒᵖ)
-    (E := E' × F')).injective
-  change WithCStarModule.equiv Bᵐᵒᵖ (E' × F')
-      ((prod deltaE' deltaF').generator
-        (CStarModule.AdjointableOperator.prodMap T S x)) =
-    WithCStarModule.equiv Bᵐᵒᵖ (E' × F')
-      (CStarGrading.degreeSign n •
-        CStarModule.AdjointableOperator.prodMap T S
-          ((prod deltaE deltaF).generator x))
-  rw [prod_generator_apply, WithCStarModule.equiv_smul,
-    prodMap_equiv_apply]
-  apply Prod.ext
-  · simp only [Prod.smul_fst]
-    rw [prodMap_fst, prod_generator_fst]
+  apply product_ext
+  · simp [prod_generator_fst]
     exact hT x.1
-  · simp only [Prod.smul_snd]
-    rw [prodMap_snd, prod_generator_snd]
+  · simp [prod_generator_snd]
     exact hS x.2
 
 /-- **Graded block-diagonal endomorphism homomorphism.** Let `B` be a graded nonunital complex
@@ -163,21 +156,9 @@ def prodEndHom
       map_smul' := by
         intro c p
         ext x
-        apply (WithCStarModule.equivL (R := ℂ) (A := Bᵐᵒᵖ)
-          (E := E × F)).injective
-        change WithCStarModule.equiv Bᵐᵒᵖ (E × F)
-            (CStarModule.AdjointableOperator.prodMap
-              (c • p).1 (c • p).2 x) =
-          WithCStarModule.equiv Bᵐᵒᵖ (E × F)
-            ((c • CStarModule.AdjointableOperator.prodMap p.1 p.2) x)
-        rw [prodMap_equiv_apply,
-          CStarModule.AdjointableOperator.smul_apply,
-          WithCStarModule.equiv_smul, prodMap_equiv_apply]
-        apply Prod.ext
-        · simp only [Prod.smul_fst,
-            CStarModule.AdjointableOperator.smul_apply]
-        · simp only [Prod.smul_snd,
-            CStarModule.AdjointableOperator.smul_apply] }
+        apply product_ext
+        · simp [prodMap_fst, -CStarModule.AdjointableOperator.prodMap_apply]
+        · simp [prodMap_snd, -CStarModule.AdjointableOperator.prodMap_apply] }
   equivariant' := by
     intro n p
     fin_cases n
@@ -193,21 +174,11 @@ def prodEndHom
       rw [operatorGrading_generatorAut, operatorGrading_generatorAut,
         operatorGrading_generatorAut]
       ext x
-      apply (WithCStarModule.equivL (R := ℂ) (A := Bᵐᵒᵖ)
-        (E := E × F)).injective
-      change WithCStarModule.equiv Bᵐᵒᵖ (E × F)
-          (CStarModule.AdjointableOperator.prodMap
-            (operatorGenerator deltaE p.1)
-            (operatorGenerator deltaF p.2) x) =
-        WithCStarModule.equiv Bᵐᵒᵖ (E × F)
-          (operatorGenerator (prod deltaE deltaF)
-            (CStarModule.AdjointableOperator.prodMap p.1 p.2) x)
-      rw [prodMap_equiv_apply]
-      simp only [operatorGenerator_apply]
-      rw [prod_generator_apply]
-      apply Prod.ext
-      · rw [prodMap_fst, prod_generator_fst]
-      · rw [prodMap_snd, prod_generator_snd]
+      apply product_ext
+      · rw [prodMap_fst, operatorGenerator_apply, operatorGenerator_apply,
+          prod_generator_fst, prodMap_fst, prod_generator_fst]
+      · rw [prodMap_snd, operatorGenerator_apply, operatorGenerator_apply,
+          prod_generator_snd, prodMap_snd, prod_generator_snd]
 
 @[simp]
 theorem prodEndHom_apply

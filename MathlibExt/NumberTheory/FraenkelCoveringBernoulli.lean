@@ -188,6 +188,36 @@ private theorem fraenkelAux_keycount (q M m : ℕ) (a n : Fin q → ℕ)
   rw [hfilter_eq, hc_eq, hN]
   exact fraenkelAux_sum_residue (a i) (n i) (ci * t) m hpos hai
 
+/-- For rational $c$ and natural numbers $d$, $p$, $t$, the scaled Faulhaber polynomial
+$\sum_{s=0}^{p} c \binom{p+1}{s} B_s d^{p+1-s} X^{p+1-s} / (p+1)$, with Bernoulli numbers
+$B_s$ in the convention $B_1 = -1/2$, evaluated at $t$ equals $c \sum_{0 \le k < dt} k^p$. -/
+private theorem fraenkelAux_eval_scaled_faulhaber (c : ℚ) (d p t : ℕ) :
+    Polynomial.eval ((t : ℚ))
+      (∑ s ∈ Finset.range (p + 1), Polynomial.C (c * bernoulli s * ((Nat.choose (p + 1) s : ℚ)) *
+          ((d : ℚ)) ^ (p + 1 - s) / (((p : ℚ)) + 1)) * Polynomial.X ^ (p + 1 - s)) =
+    c * ∑ k ∈ Finset.range (d * t), ((k : ℚ)) ^ p := by
+  rw [fraenkelAux_faulhaber (d * t) p, Polynomial.eval_finsetSum, Polynomial.eval_finsetSum,
+    Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro s _
+  simp only [Polynomial.eval_C_mul, Polynomial.eval_X_pow]
+  push_cast
+  rw [mul_pow]
+  ring
+
+/-- For rational $c$, $d$ and a natural number $k$, the coefficient of $X$ in the scaled
+Faulhaber polynomial $\sum_{s=0}^{k} c \binom{k+1}{s} B_s d^{k+1-s} X^{k+1-s} / (k+1)$, with
+Bernoulli numbers $B_s$ in the convention $B_1 = -1/2$, is $c B_k d$. -/
+private theorem fraenkelAux_coeff_one_scaled_faulhaber (c d : ℚ) (k : ℕ) :
+    (∑ s ∈ Finset.range (k + 1), Polynomial.C (c * bernoulli s * ((Nat.choose (k + 1) s : ℚ)) *
+        d ^ (k + 1 - s) / (((k : ℚ)) + 1)) * Polynomial.X ^ (k + 1 - s)).coeff 1 =
+    c * bernoulli k * d := by
+  rw [fraenkelAux_coeff_pick]
+  show c * bernoulli k * ((Nat.choose (k + 1) k : ℚ)) * d ^ (k + 1 - k) / (((k : ℚ)) + 1) = _
+  rw [Nat.choose_succ_self_right k, Nat.add_sub_cancel_left, pow_one]
+  push_cast
+  field_simp
+
 /-- **Fraenkel's Bernoulli recurrence for exact covers by any number of classes.** Let $q$, $M$
 and $m \ge 1$ be natural numbers, and for $i = 1, \dots, q$ let $n_i$ be a positive integer and
 $a_i$ an integer with $0 \le a_i < n_i$. Suppose the residue classes $a_i \bmod n_i$, counted
@@ -251,15 +281,7 @@ theorem fraenkel_exact_M_cover_bernoulli_recurrence_general
   have hevalP : ∀ t : ℕ, Polynomial.eval ((t : ℚ)) P =
       (M : ℚ) * ∑ k ∈ Finset.range (L * t), ((k : ℚ)) ^ m := by
     intro t
-    have hF := fraenkelAux_faulhaber (L * t) m
-    rw [hPdef, Polynomial.eval_finsetSum, hF, Polynomial.eval_finsetSum, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro s _
-    rw [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C,
-      Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C]
-    push_cast
-    rw [mul_pow]
-    ring
+    exact fraenkelAux_eval_scaled_faulhaber (M : ℚ) L m t
   have hevalQ : ∀ t : ℕ, Polynomial.eval ((t : ℚ)) Q =
       ∑ i : Fin q, ∑ j ∈ Finset.range ((L / n i) * t), (((a i : ℚ)) + ((j : ℚ)) * ((n i : ℚ))) ^
           m := by
@@ -271,15 +293,8 @@ theorem fraenkel_exact_M_cover_bernoulli_recurrence_general
     rw [hE, Polynomial.eval_finsetSum]
     apply Finset.sum_congr rfl
     intro r _
-    have hFr := fraenkelAux_faulhaber ((L / n i) * t) r
-    rw [Polynomial.eval_finsetSum, hFr, Polynomial.eval_finsetSum, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro s _
-    rw [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C,
-      Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C]
-    push_cast
-    rw [mul_pow]
-    ring
+    exact fraenkelAux_eval_scaled_faulhaber
+      ((Nat.choose m r : ℚ) * ((a i : ℚ)) ^ (m - r) * ((n i : ℚ)) ^ r) (L / n i) r t
   have heval : ∀ t : ℕ, Polynomial.eval ((t : ℚ)) P = Polynomial.eval ((t : ℚ)) Q := by
     intro t
     rw [hevalP, hevalQ]
@@ -293,20 +308,7 @@ theorem fraenkel_exact_M_cover_bernoulli_recurrence_general
     exact Set.Infinite.mono hsub (Set.infinite_range_of_injective Nat.cast_injective)
   have hcoeff : P.coeff 1 = Q.coeff 1 := by rw [hPQ]
   have hcoeffP : P.coeff 1 = (M : ℚ) * bernoulli m * ((L : ℚ)) := by
-    rw [hPdef, fraenkelAux_coeff_pick]
-    show (M : ℚ) * bernoulli m * ((Nat.choose (m + 1) m : ℚ)) * ((L : ℚ)) ^ (m + 1 - m) /
-        (((m : ℚ)) + 1) = _
-    have hC : Nat.choose (m + 1) m = m + 1 := Nat.choose_succ_self_right m
-    have hCq : ((Nat.choose (m + 1) m : ℕ) : ℚ) = ((m : ℚ)) + 1 := by
-      rw [hC]
-      push_cast
-      ring
-    have hm1 : m + 1 - m = 1 := by omega
-    rw [hCq, hm1, pow_one]
-    have hmp1 : ((m : ℚ)) + 1 ≠ 0 := by
-      have hnn : (0 : ℚ) ≤ ((m : ℚ)) := Nat.cast_nonneg m
-      linarith
-    field_simp
+    exact fraenkelAux_coeff_one_scaled_faulhaber (M : ℚ) (L : ℚ) m
   have hcoeffQ : Q.coeff 1 =
       ∑ i : Fin q, ∑ r ∈ Finset.range (m + 1), ((Nat.choose m r : ℚ)) * ((a i : ℚ)) ^ (m - r) *
           ((n i : ℚ)) ^ r *
@@ -317,21 +319,8 @@ theorem fraenkel_exact_M_cover_bernoulli_recurrence_general
     rw [Polynomial.finsetSum_coeff]
     apply Finset.sum_congr rfl
     intro r _
-    rw [fraenkelAux_coeff_pick]
-    show ((Nat.choose m r : ℚ)) * ((a i : ℚ)) ^ (m - r) * ((n i : ℚ)) ^ r *
-        bernoulli r * ((Nat.choose (r + 1) r : ℚ)) * ((((L / n i : ℕ))) : ℚ) ^ (r + 1 - r) /
-            (((r : ℚ)) + 1) = _
-    have hCr : Nat.choose (r + 1) r = r + 1 := Nat.choose_succ_self_right r
-    have hCrq : ((Nat.choose (r + 1) r : ℕ) : ℚ) = ((r : ℚ)) + 1 := by
-      rw [hCr]
-      push_cast
-      ring
-    have hre : r + 1 - r = 1 := by omega
-    rw [hCrq, hre, pow_one]
-    have hrp1 : ((r : ℚ)) + 1 ≠ 0 := by
-      have hnn : (0 : ℚ) ≤ ((r : ℚ)) := Nat.cast_nonneg r
-      linarith
-    field_simp
+    exact fraenkelAux_coeff_one_scaled_faulhaber
+      ((Nat.choose m r : ℚ) * ((a i : ℚ)) ^ (m - r) * ((n i : ℚ)) ^ r) ((L / n i : ℕ) : ℚ) r
   have hBeq : (M : ℚ) * bernoulli m * ((L : ℚ)) =
       ∑ i : Fin q, ∑ r ∈ Finset.range (m + 1), ((Nat.choose m r : ℚ)) * ((a i : ℚ)) ^ (m - r) *
           ((n i : ℚ)) ^ r *

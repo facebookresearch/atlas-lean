@@ -20,11 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+public import CSLibExt.Complexity.NPComplete.DominatingSetChordalGraphsDefs
 
 @[expose] public section
 
@@ -54,22 +50,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the parent's (a simple edge list on `Fin n`), the graph is
-chordal (no induced cycle of length at least `4`), and `0 < K ≤ n`. -/
-def WellFormed (i : DominatingSet.DominatingSetInstance) : Prop :=
-  DominatingSet.WellFormed i ∧
-    (∀ k, 4 ≤ k → ¬ (SimpleGraph.cycleGraph k).IsIndContained (DominatingSet.Graph i)) ∧
-      0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- DOMINATING SET for chordal graphs as a decision problem over bitstrings. -/
-noncomputable def dominatingSetChordalGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominatingSet.DominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ DominatingSet.DominatingSetFeasible i)
-  | none => false
 
 /-- **DOMINATING SET for chordal graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

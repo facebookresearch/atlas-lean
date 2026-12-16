@@ -79,13 +79,17 @@ private theorem continuous_exp_smul (A : E →L[ℝ] E) :
     Continuous fun s : ℝ => NormedSpace.exp (s • A) :=
   (differentiable_exp_smul_const ℝ A).continuous
 
+/-- For a finite-dimensional real inner product space `E` and a continuous linear endomorphism
+`A : E →L[ℝ] E`, the map `s ↦ (e^{sA})*` is continuous on `ℝ`. -/
+private theorem continuous_adjoint_exp_smul (A : E →L[ℝ] E) :
+    Continuous fun s : ℝ => ContinuousLinearMap.adjoint (NormedSpace.exp (s • A)) :=
+  (ContinuousLinearMap.adjoint (𝕜 := ℝ) (E := E) (F := E)).continuous.comp (continuous_exp_smul A)
+
 private theorem continuous_gramian_integrand (A : E →L[ℝ] E) (B : U →L[ℝ] E) :
     Continuous fun s : ℝ => NormedSpace.exp (s • A) ∘L B ∘L ContinuousLinearMap.adjoint B ∘L
-      ContinuousLinearMap.adjoint (NormedSpace.exp (s • A)) := by
-  have he := continuous_exp_smul A
-  have hadj : Continuous fun s : ℝ => ContinuousLinearMap.adjoint (NormedSpace.exp (s • A)) :=
-    (ContinuousLinearMap.adjoint (𝕜 := ℝ) (E := E) (F := E)).continuous.comp he
-  exact he.clm_comp (continuous_const.clm_comp (continuous_const.clm_comp hadj))
+      ContinuousLinearMap.adjoint (NormedSpace.exp (s • A)) :=
+  (continuous_exp_smul A).clm_comp
+    (continuous_const.clm_comp (continuous_const.clm_comp (continuous_adjoint_exp_smul A)))
 
 omit [FiniteDimensional ℝ U] in
 /-- The endpoint of every solution with continuous control is given by the variation of
@@ -148,11 +152,16 @@ private theorem eqOn_zero_of_integral_eq_zero {f : ℝ → ℝ} {T : ℝ} (hT : 
     have hle : volume V ≤ volume ({t | f t ≠ 0} ∩ Ioc 0 T) :=
       measure_mono (inter_subset_inter_right _ Ioo_subset_Ioc_self)
     exact absurd (hzero ▸ hle) (not_le.2 hVpos)
-  intro s hs
-  have hcl : closure (Ioo (0 : ℝ) T) = Icc 0 T := closure_Ioo hT.ne
-  have hclosed : IsClosed {t | f t = 0} := isClosed_eq hf continuous_const
-  have hsub : Ioo (0 : ℝ) T ⊆ {t | f t = 0} := hIoo
-  exact (hclosed.closure_subset_iff.2 hsub) (hcl ▸ hs)
+  exact EqOn.of_subset_closure hIoo hf.continuousOn continuousOn_const Ioo_subset_Icc_self
+    (closure_Ioo hT.ne).ge
+
+/-- For finite-dimensional real inner product spaces `E` and `U`, continuous linear maps
+`A : E →L[ℝ] E` and `B : U →L[ℝ] E`, and a fixed vector `η : E`, the map `s ↦ B* (e^{sA})* η`
+from `ℝ` to `U` is continuous. -/
+private theorem continuous_adjoint_apply_adjoint_exp (A : E →L[ℝ] E) (B : U →L[ℝ] E) (η : E) :
+    Continuous fun s : ℝ => ContinuousLinearMap.adjoint B
+      (ContinuousLinearMap.adjoint (NormedSpace.exp (s • A)) η) :=
+  continuous_const.clm_apply ((continuous_adjoint_exp_smul A).clm_apply continuous_const)
 
 /-- If `W_T η = 0` then `η` is orthogonal to `e^{sA} B v` for all `s ∈ [0, T]` and all `v`. -/
 private theorem inner_exp_eq_zero_of_gramian {A : E →L[ℝ] E} {B : U →L[ℝ] E} {T : ℝ}
@@ -160,12 +169,7 @@ private theorem inner_exp_eq_zero_of_gramian {A : E →L[ℝ] E} {B : U →L[ℝ
     ∀ s ∈ Icc 0 T, ∀ v : U, ⟪η, NormedSpace.exp (s • A) (B v)⟫ = 0 := by
   have hq := inner_gramian_apply A B T η
   rw [hη, inner_zero_right] at hq
-  have hc : Continuous fun s : ℝ => ContinuousLinearMap.adjoint B
-      (ContinuousLinearMap.adjoint (NormedSpace.exp (s • A)) η) := by
-    have hadj : Continuous fun s : ℝ => ContinuousLinearMap.adjoint (NormedSpace.exp (s • A)) :=
-      (ContinuousLinearMap.adjoint (𝕜 := ℝ) (E := E) (F := E)).continuous.comp
-        (continuous_exp_smul A)
-    exact continuous_const.clm_apply (hadj.clm_apply continuous_const)
+  have hc := continuous_adjoint_apply_adjoint_exp A B η
   have h0 := eqOn_zero_of_integral_eq_zero hT (hc.norm.pow 2) (fun s => sq_nonneg _) hq.symm
   intro s hs v
   have hs0 : ContinuousLinearMap.adjoint B
@@ -224,12 +228,8 @@ theorem isControllableOn_iff_bijective_gramian (A : E →L[ℝ] E) (B : U →L[�
     obtain ⟨ξ, hξ⟩ := hsurj (x₁ - NormedSpace.exp (T • A) x₀)
     set u : ℝ → U := fun s => ContinuousLinearMap.adjoint B
       (ContinuousLinearMap.adjoint (NormedSpace.exp ((T - s) • A)) ξ) with hu_def
-    have hu : Continuous u := by
-      have hadj : Continuous fun s : ℝ =>
-          ContinuousLinearMap.adjoint (NormedSpace.exp ((T - s) • A)) :=
-        (ContinuousLinearMap.adjoint (𝕜 := ℝ) (E := E) (F := E)).continuous.comp
-          ((continuous_exp_smul A).comp (continuous_const.sub continuous_id))
-      exact continuous_const.clm_apply (hadj.clm_apply continuous_const)
+    have hu : Continuous u :=
+      (continuous_adjoint_apply_adjoint_exp A B ξ).comp (continuous_const.sub continuous_id)
     obtain ⟨x, hx0, hx⟩ := exists_solution A B u hu x₀
     refine ⟨u, hu, x, hx0, hx, ?_⟩
     rw [endpoint_eq A B T u hu x hx, hx0]
@@ -342,10 +342,8 @@ private theorem inner_exp_pow_eq_zero {A : E →L[ℝ] E} {B : U →L[ℝ] E} {T
         filter_upwards [isOpen_Ioo.mem_nhds ht] with r hr
         exact ih r (Ioo_subset_Icc_self hr) v
       exact (hderiv t).unique ((hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq hev)
-    have hcl : closure (Ioo (0 : ℝ) T) = Icc 0 T := closure_Ioo hT.ne
-    have hclosed : IsClosed {t : ℝ | ⟪η, NormedSpace.exp (t • A) (A w)⟫ = 0} :=
-      isClosed_eq hc continuous_const
-    have hmem := (hclosed.closure_subset_iff.2 hIoo) (hcl ▸ hs)
+    have hmem := EqOn.of_subset_closure hIoo hc.continuousOn continuousOn_const
+      Ioo_subset_Icc_self (closure_Ioo hT.ne).ge hs
     simpa [hw, pow_succ', mul_apply_eq_comp] using hmem
 
 /-- **Kalman rank condition** (Coron, *Control and Nonlinearity*, AMS 2007, Theorem 1.16, which
@@ -356,15 +354,9 @@ Theory*, 2nd ed., Theorem 3). For
 does not depend on `T > 0`. -/
 theorem isControllableOn_iff_kalman (A : E →L[ℝ] E) (B : U →L[ℝ] E) {T : ℝ} (hT : 0 < T) :
     IsControllableOn A B T ↔ kalmanSubspace A B = ⊤ := by
-  rw [isControllableOn_iff_bijective_gramian A B hT]
+  rw [isControllableOn_iff_bijective_gramian A B hT, kalmanSubspace_eq_top_iff]
   constructor
-  · intro hbij
-    by_contra hne
-    have hperp : (kalmanSubspace A B)ᗮ ≠ ⊥ := by
-      rwa [Ne, Submodule.orthogonal_eq_bot_iff]
-    obtain ⟨η, hηmem, hη0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hperp
-    have hpow : ∀ k (v : U), ⟪η, (A ^ k) (B v)⟫ = 0 := fun k v =>
-      Submodule.inner_left_of_mem_orthogonal (pow_apply_mem_kalmanSubspace A B k v) hηmem
+  · intro hbij η hpow
     have hB : ∀ s : ℝ, ContinuousLinearMap.adjoint B
         (ContinuousLinearMap.adjoint (NormedSpace.exp (s • A)) η) = 0 := by
       intro s
@@ -373,26 +365,16 @@ theorem isControllableOn_iff_kalman (A : E →L[ℝ] E) (B : U →L[ℝ] E) {T :
       rw [ContinuousLinearMap.adjoint_inner_left, ContinuousLinearMap.adjoint_inner_left,
         inner_zero_left]
       exact inner_exp_eq_zero_of_forall_pow hpow s v
-    apply hη0
     apply hbij.1
     rw [map_zero, gramian, ContinuousLinearMap.intervalIntegral_apply
       ((continuous_gramian_integrand A B).intervalIntegrable 0 T)]
     simp [hB]
-  · intro hK
+  · intro h
     refine ⟨?_, (LinearMap.injective_iff_surjective
       (f := (gramian A B T : E →ₗ[ℝ] E))).1 ?_⟩ <;>
     · rw [injective_iff_map_eq_zero]
       intro η hη
       have h0 := inner_exp_pow_eq_zero hT (inner_exp_eq_zero_of_gramian hT hη)
-      have hspan : ∀ x ∈ kalmanSubspace A B, ⟪η, x⟫ = 0 := by
-        intro x hx
-        induction hx using Submodule.span_induction with
-        | mem y hy =>
-          obtain ⟨i, -, v, rfl⟩ := hy
-          simpa using h0 i 0 ⟨le_rfl, hT.le⟩ v
-        | zero => exact inner_zero_right η
-        | add y z _ _ hy hz => rw [inner_add_right, hy, hz, add_zero]
-        | smul a y _ hy => rw [inner_smul_right, hy, mul_zero]
-      exact inner_self_eq_zero.1 (hspan η (hK ▸ Submodule.mem_top))
+      exact h η fun k v => by simpa using h0 k 0 ⟨le_rfl, hT.le⟩ v
 
 end MathlibExt.Analysis.Control

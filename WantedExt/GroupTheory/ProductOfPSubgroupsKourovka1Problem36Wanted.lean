@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.ProductOfPSubgroupsKourovka1Problem36Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.36 (Sh. S.
-Kemkhadze). UnsolvedMath record UM-00700031 (`KOU-1.36`), dataset ulamai/UnsolvedMath v1.8.0.
+Kemkhadze). UnsolvedMath record UM-00700031 (`KOU-1.36`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A `p`-group is one in which every element has `p`-power order (`IsPGroup`), for a prime `p`; `G =
 AB` means every element is a product `ab` with `a ∈ A`, `b ∈ B`. The target is stated for every

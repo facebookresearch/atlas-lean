@@ -471,6 +471,19 @@ theorem IsSolution.abs_substrate_sub_reduced_le (h : IsSolution k₁ kb k₂ kb�
           Mc * (w0 * exp (-D * r) + eT ^ 2 * F / D ^ 2) := by
           gcongr
       _ = Mc * (w0 * exp (-D * r) + L) := by rw [hLdef]; ring
+  -- the drift splits into the `hcore` quantity and a monotonicity term
+  have hsplit : ∀ r, 0 ≤ r → substrateRate k₁ kb (s r) (c r) (e r) -
+      -reducedRate k₁ kb k₂ kb₂ M (S (eT * r)) * (eT * 1) =
+      (eT * (reducedRate k₁ kb k₂ kb₂ M (s r) - revMMRate k₁ kb k₂ kb₂ (s r) (p r)) +
+        (k₁ * s r + kb) * (c r - revQSSComplex k₁ kb k₂ kb₂ eT (s r) (p r))) +
+      eT * (reducedRate k₁ kb k₂ kb₂ M (S (eT * r)) - reducedRate k₁ kb k₂ kb₂ M (s r)) := by
+    intro r hr
+    obtain ⟨hs1, -, -, -, -, -, hp1, -⟩ := hreg r hr
+    have he : e r = eT - c r := by linarith [h.enzyme_conservation hr]
+    have hA : k₁ * s r + kb₂ * p r + D ≠ 0 := by
+      nlinarith [mul_nonneg hk₁.le hs1, mul_nonneg hkb₂ hp1]
+    rw [he, substrateRate_eq hA]
+    ring
   have key := abs_le_of_drift (d := fun r ↦ s r - S (eT * r))
     (d' := fun r ↦ substrateRate k₁ kb (s r) (c r) (e r) -
       -reducedRate k₁ kb k₂ kb₂ M (S (eT * r)) * (eT * 1))
@@ -498,39 +511,16 @@ theorem IsSolution.abs_substrate_sub_reduced_le (h : IsSolution k₁ kb k₂ kb�
     have : 0 ≤ L * r := mul_nonneg hL hr
     positivity
   · intro r hr hd
-    obtain ⟨hs1, hs2, -, -, -, -, hp1, -⟩ := hreg r hr
-    have hcons := h.enzyme_conservation hr
-    have he : e r = eT - c r := by linarith
-    have hA : k₁ * s r + kb₂ * p r + D ≠ 0 := by
-      nlinarith [mul_nonneg hk₁.le hs1, mul_nonneg hkb₂ hp1]
-    rw [he, substrateRate_eq hA]
     have hm : reducedRate k₁ kb k₂ kb₂ M (S (eT * r)) ≤ reducedRate k₁ kb k₂ kb₂ M (s r) :=
-      reducedRate_mono hk₁.le hkb hk₂ hkb₂ (hSmem _ (by positivity)).1 (by linarith) hs2
-    calc _ = (eT * (reducedRate k₁ kb k₂ kb₂ M (s r) - revMMRate k₁ kb k₂ kb₂ (s r) (p r)) +
-          (k₁ * s r + kb) * (c r - revQSSComplex k₁ kb k₂ kb₂ eT (s r) (p r))) -
-          eT * (reducedRate k₁ kb k₂ kb₂ M (s r) -
-            reducedRate k₁ kb k₂ kb₂ M (S (eT * r))) := by ring
-      _ ≤ eT * (reducedRate k₁ kb k₂ kb₂ M (s r) - revMMRate k₁ kb k₂ kb₂ (s r) (p r)) +
-          (k₁ * s r + kb) * (c r - revQSSComplex k₁ kb k₂ kb₂ eT (s r) (p r)) :=
-          sub_le_self _ (mul_nonneg heT (sub_nonneg.2 hm))
-      _ ≤ _ := (le_abs_self _).trans (hcore r hr)
+      reducedRate_mono hk₁.le hkb hk₂ hkb₂ (hSmem _ (by positivity)).1 (by linarith)
+        (hreg r hr).2.1
+    rw [hsplit r hr]
+    linarith [mul_nonneg heT (sub_nonneg.2 hm), (abs_le.1 (hcore r hr)).2]
   · intro r hr hd
-    obtain ⟨hs1, -, -, -, -, -, hp1, -⟩ := hreg r hr
-    have hcons := h.enzyme_conservation hr
-    have he : e r = eT - c r := by linarith
-    have hA : k₁ * s r + kb₂ * p r + D ≠ 0 := by
-      nlinarith [mul_nonneg hk₁.le hs1, mul_nonneg hkb₂ hp1]
-    rw [he, substrateRate_eq hA]
     have hm : reducedRate k₁ kb k₂ kb₂ M (s r) ≤ reducedRate k₁ kb k₂ kb₂ M (S (eT * r)) :=
-      reducedRate_mono hk₁.le hkb hk₂ hkb₂ hs1 (by linarith) (hSmem _ (by positivity)).2
-    calc _ = -(eT * (reducedRate k₁ kb k₂ kb₂ M (s r) - revMMRate k₁ kb k₂ kb₂ (s r) (p r)) +
-          (k₁ * s r + kb) * (c r - revQSSComplex k₁ kb k₂ kb₂ eT (s r) (p r))) -
-          eT * (reducedRate k₁ kb k₂ kb₂ M (S (eT * r)) -
-            reducedRate k₁ kb k₂ kb₂ M (s r)) := by ring
-      _ ≤ -(eT * (reducedRate k₁ kb k₂ kb₂ M (s r) - revMMRate k₁ kb k₂ kb₂ (s r) (p r)) +
-          (k₁ * s r + kb) * (c r - revQSSComplex k₁ kb k₂ kb₂ eT (s r) (p r))) :=
-          sub_le_self _ (mul_nonneg heT (sub_nonneg.2 hm))
-      _ ≤ _ := (neg_le_abs _).trans (hcore r hr)
+      reducedRate_mono hk₁.le hkb hk₂ hkb₂ (hreg r hr).1 (by linarith) (hSmem _ (by positivity)).2
+    rw [hsplit r hr]
+    linarith [mul_nonneg heT (sub_nonneg.2 hm), (abs_le.1 (hcore r hr)).1]
 
 /-! ### Standard data: the uniform first-order estimate on a slow window -/
 

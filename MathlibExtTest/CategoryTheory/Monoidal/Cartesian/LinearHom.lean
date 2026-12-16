@@ -101,7 +101,95 @@ example (h : M ⟶ N) {A W : C} (a : W ⟶ dual R N) (d : A ⟶ W)
         evaluationPoints N (regular R) (v ≫ h.hom) (d ≫ a) :=
   dualCompositeEvaluation_points h a _ rfl v d
 
+example (e : M ≅ N) : dualIso e = (dualFunctor R).mapIso e.op := rfl
+
 end Functoriality
+
+section FixedPostcomposition
+
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCategory C]
+  {R : C} [RingObj R] (M : ModuleObjCat R) {N P : ModuleObjCat R}
+  [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
+  [HasEqualizer (ModuleObjCat.lawLhs M N) (ModuleObjCat.lawRhs M N)]
+  [HasEqualizer (ModuleObjCat.lawLhs M P) (ModuleObjCat.lawRhs M P)]
+
+open ModuleObjCat
+
+/-- Target change retains the exact native inclusions without any closedness for its targets. -/
+example (f : N ⟶ P) : postcomp f ≫ linearHomι M P =
+    linearHomι M N ≫ (ihom M.X).map f.hom := postcomp_linearHomι f
+
+example (f : N ⟶ P) {A : C} (x : A ⟶ M.X) (φ : A ⟶ linearHom M N) :
+    evaluationPoints M P x (φ ≫ postcomp f) = evaluationPoints M N x φ ≫ f.hom :=
+  evaluationPoints_postcomp f x φ
+
+example (e : N ≅ P) : (postcompIso M e).inv = postcomp e.inv := rfl
+
+end FixedPostcomposition
+
+section FixedPrecomposition
+
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCategory C]
+  {R : C} [RingObj R] {M N : ModuleObjCat R} (P : ModuleObjCat R)
+  [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
+  [Closed N.X] [Closed (N.X ⊗ N.X)] [Closed (R ⊗ N.X)]
+  [HasEqualizer (ModuleObjCat.lawLhs N P) (ModuleObjCat.lawRhs N P)]
+  [HasEqualizer (ModuleObjCat.lawLhs M P) (ModuleObjCat.lawRhs M P)]
+
+open ModuleObjCat
+
+example (f : M ⟶ N) : precomp f P ≫ linearHomι M P =
+    linearHomι N P ≫ (MonoidalClosed.pre f.hom).app P.X := precomp_linearHomι f P
+
+example (f : M ⟶ N) {A : C} (x : A ⟶ M.X) (φ : A ⟶ linearHom N P) :
+    evaluationPoints M P x (φ ≫ precomp f P) = evaluationPoints N P (x ≫ f.hom) φ :=
+  evaluationPoints_precomp f P x φ
+
+example (e : M ≅ N) : (precompIso e P).inv = precomp e.inv P := rfl
+
+end FixedPrecomposition
+
+section FixedNaturality
+
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCategory C]
+  {R : C} [RingObj R] {M M' N N' : ModuleObjCat R}
+  [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
+  [Closed M'.X] [Closed (M'.X ⊗ M'.X)] [Closed (R ⊗ M'.X)]
+  [HasEqualizer (ModuleObjCat.lawLhs M N) (ModuleObjCat.lawRhs M N)]
+  [HasEqualizer (ModuleObjCat.lawLhs M' N) (ModuleObjCat.lawRhs M' N)]
+  [HasEqualizer (ModuleObjCat.lawLhs M N') (ModuleObjCat.lawRhs M N')]
+  [HasEqualizer (ModuleObjCat.lawLhs M' N') (ModuleObjCat.lawRhs M' N')]
+
+open ModuleObjCat
+
+/-- Interchange uses only the four selected Hom equalizers, not all equalizers in the category. -/
+example (f : M' ⟶ M) (g : N ⟶ N') :
+    precomp f N ≫ postcomp g = postcomp g ≫ precomp f N' := precomp_postcomp f g
+
+end FixedNaturality
+
+section FixedDual
+
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCategory C]
+  {R : C} [RingObj R] {M N : ModuleObjCat R}
+  [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
+  [Closed N.X] [Closed (N.X ⊗ N.X)] [Closed (R ⊗ N.X)]
+  [HasEqualizer (ModuleObjCat.lawLhs M (ModuleObjCat.regular R))
+    (ModuleObjCat.lawRhs M (ModuleObjCat.regular R))]
+  [HasEqualizer (ModuleObjCat.lawLhs N (ModuleObjCat.regular R))
+    (ModuleObjCat.lawRhs N (ModuleObjCat.regular R))]
+
+open ModuleObjCat
+
+example (e : M ≅ N) {A : C} (x : A ⟶ M.X) (φ : A ⟶ dual R M) :
+    evaluationPoints N (regular R) (x ≫ e.hom.hom) (φ ≫ (dualIso e).inv) =
+      evaluationPoints M (regular R) x φ := evaluationPoints_inverse_dualIso e x φ
+
+example (f : M ⟶ N) :
+    M.X ◁ precomp f (regular R) ≫ evaluation M (regular R) =
+      f.hom ▷ dual R N ≫ evaluation N (regular R) := evaluation_precomp f (regular R)
+
+end FixedDual
 
 noncomputable section Types
 

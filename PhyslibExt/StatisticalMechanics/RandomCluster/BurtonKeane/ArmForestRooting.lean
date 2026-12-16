@@ -209,6 +209,39 @@ lemma bc37_selfDownArm_of_parentFunneling (ω : ConfigSpace (Sym2 (Site d))) (n 
     (h : bc37_ParentFunneling ω n) : bc36_SelfDownArm ω n :=
   bc37_selfDownArm_of_downArmSelector ω n (bc37_downArmSelector_of_parentFunneling ω n h)
 
+/-- If the trifurcations of the box all lie in `{x₀, y₀}` with `x₀ ≠ y₀`, and `b x₀`, `b y₀` are
+arm ends (in the box, connected to their trifurcation, with infinite cluster once the
+trifurcations of the box are removed), then `b` gives arm ends at every trifurcation of the box,
+and there is a rank that separates distinct trifurcations in the box. For trifurcations `x` and
+`y` in the box, `rank x < rank y` holds only for `x = x₀`, `y = y₀`. -/
+private lemma bc37_twoTrif_rank (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    {x₀ y₀ : Site d} (b : Site d → Site d) (hx0y0 : x₀ ≠ y₀)
+    (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀)
+    (hbx0 : b x₀ ∈ box d n ∧ Connected d ω x₀ (b x₀) ∧
+      (cluster d (removeSites (tfc_trifFinset ω n) ω) (b x₀)).Infinite)
+    (hby0 : b y₀ ∈ box d n ∧ Connected d ω y₀ (b y₀) ∧
+      (cluster d (removeSites (tfc_trifFinset ω n) ω) (b y₀)).Infinite) :
+    ∃ rank : Site d → ℕ ×ₗ ℕ,
+      (∀ x, x ∈ box d n → IsTrifurcation d ω x →
+        b x ∈ box d n ∧ Connected d ω x (b x) ∧
+        (cluster d (removeSites (tfc_trifFinset ω n) ω) (b x)).Infinite) ∧
+      (∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ y, y ∈ box d n → IsTrifurcation d ω y →
+        x ≠ y → rank x ≠ rank y) ∧
+      (∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ y, y ∈ box d n → IsTrifurcation d ω y →
+        rank x < rank y → x = x₀ ∧ y = y₀) := by
+  classical
+  refine ⟨fun z => if z = y₀ then toLex (1, 0) else toLex (0, 0), ?_, ?_, ?_⟩
+  · intro x hxbox htri
+    rcases htwo x hxbox htri with rfl | rfl
+    · exact hbx0
+    · exact hby0
+  · intro x hxbox htri y hybox htriy hxy
+    rcases htwo x hxbox htri with rfl | rfl <;> rcases htwo y hybox htriy with rfl | rfl <;>
+      simp [hx0y0, hx0y0.symm] at hxy ⊢
+  · intro x hxbox htri y hybox htriy hlt
+    rcases htwo x hxbox htri with rfl | rfl <;> rcases htwo y hybox htriy with rfl | rfl <;>
+      simp [hx0y0, Prod.Lex.toLex_lt_toLex] at hlt ⊢
+
 lemma bc37_armForestRooting_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ y₀ : Site d} (b : Site d → Site d) (hx0y0 : x₀ ≠ y₀)
     (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀)
@@ -218,32 +251,54 @@ lemma bc37_armForestRooting_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : �
       (cluster d (removeSites (tfc_trifFinset ω n) ω) (b y₀)).Infinite)
     (hdiv : ¬ Connected d (removeSite y₀ ω) (b y₀) (b x₀)) :
     bc36_SelfDownArm ω n := by
-  classical
+  obtain ⟨rank, hdata, hrank, hord⟩ := bc37_twoTrif_rank ω n b hx0y0 htwo hbx0 hby0
   apply bc37_selfDownArm_of_downArmSelector
-  refine ⟨b, (fun z => if z = y₀ then toLex (1, 0) else toLex (0, 0)), ?_, ?_, ?_⟩
-  · intro x hxbox htri
-    rcases htwo x hxbox htri with rfl | rfl
-    · exact hbx0
-    · exact hby0
-  · intro x hxbox htri y hybox htriy hxy _
-    rcases htwo x hxbox htri with rfl | rfl
-    · rcases htwo y hybox htriy with rfl | rfl
-      · exact absurd rfl hxy
-      · simp only [ite_eq_right hx0y0, ite_eq_left]; exact stt_lex_ne_fst (by norm_num)
-    · rcases htwo y hybox htriy with rfl | rfl
-      · simp only [ite_eq_right hx0y0, ite_eq_left]; exact stt_lex_ne_fst (by norm_num)
-      · exact absurd rfl hxy
-  · intro x hxbox htri y hybox htriy hxy _ hlt
-    rcases htwo x hxbox htri with rfl | rfl
-    · rcases htwo y hybox htriy with rfl | rfl
-      · exact absurd rfl hxy
-      · exact hdiv
-    · rcases htwo y hybox htriy with rfl | rfl
-      · simp only [ite_eq_right hx0y0, ite_eq_left] at hlt
-        exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-      · exact absurd rfl hxy
+  refine ⟨b, rank, hdata, fun x hx htri y hy htriy hxy _ => hrank x hx htri y hy htriy hxy, ?_⟩
+  intro x hxbox htri y hybox htriy _ _ hlt
+  obtain ⟨rfl, rfl⟩ := hord x hxbox htri y hybox htriy hlt
+  exact hdiv
 
-set_option linter.unusedSimpArgs false in
+/-- If the trifurcations of the box all lie in `{x₀, m, g}` with `x₀`, `m`, `g` pairwise distinct,
+and `b x₀`, `b m`, `b g` are arm ends (in the box, connected to their trifurcation, with infinite
+cluster once the trifurcations of the box are removed), then `b` gives arm ends at every
+trifurcation of the box, and there is a rank that separates distinct trifurcations in the box.
+For trifurcations `x` and `y` in the box, `rank x < rank y` holds only for `y = m`, `x = x₀` or
+for `y = g`, `x ∈ {x₀, m}`. -/
+private lemma bc37_threeChain_rank (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    {x₀ m g : Site d} (b : Site d → Site d)
+    (hx0m : x₀ ≠ m) (hx0g : x₀ ≠ g) (hmg : m ≠ g)
+    (hthree : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = m ∨ x = g)
+    (hbx0 : b x₀ ∈ box d n ∧ Connected d ω x₀ (b x₀) ∧
+      (cluster d (removeSites (tfc_trifFinset ω n) ω) (b x₀)).Infinite)
+    (hbm : b m ∈ box d n ∧ Connected d ω m (b m) ∧
+      (cluster d (removeSites (tfc_trifFinset ω n) ω) (b m)).Infinite)
+    (hbg : b g ∈ box d n ∧ Connected d ω g (b g) ∧
+      (cluster d (removeSites (tfc_trifFinset ω n) ω) (b g)).Infinite) :
+    ∃ rank : Site d → ℕ ×ₗ ℕ,
+      (∀ x, x ∈ box d n → IsTrifurcation d ω x →
+        b x ∈ box d n ∧ Connected d ω x (b x) ∧
+        (cluster d (removeSites (tfc_trifFinset ω n) ω) (b x)).Infinite) ∧
+      (∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ y, y ∈ box d n → IsTrifurcation d ω y →
+        x ≠ y → rank x ≠ rank y) ∧
+      (∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ y, y ∈ box d n → IsTrifurcation d ω y →
+        rank x < rank y → (y = m ∧ x = x₀) ∨ (y = g ∧ (x = x₀ ∨ x = m))) := by
+  classical
+  refine ⟨fun z => if z = x₀ then toLex (0, 0)
+    else if z = m then toLex (1, 0) else toLex (2, 0), ?_, ?_, ?_⟩
+  · intro x hxbox htri
+    rcases hthree x hxbox htri with rfl | rfl | rfl
+    · exact hbx0
+    · exact hbm
+    · exact hbg
+  · intro x hxbox htri y hybox htriy hxy
+    rcases hthree x hxbox htri with rfl | rfl | rfl <;>
+      rcases hthree y hybox htriy with rfl | rfl | rfl <;>
+      simp [hx0m, hx0g, hmg, hx0m.symm, hx0g.symm, hmg.symm] at hxy ⊢
+  · intro x hxbox htri y hybox htriy hlt
+    rcases hthree x hxbox htri with rfl | rfl | rfl <;>
+      rcases hthree y hybox htriy with rfl | rfl | rfl <;>
+      simp [hx0m, hmg, hx0m.symm, hx0g.symm, hmg.symm, Prod.Lex.toLex_lt_toLex] at hlt ⊢
+
 lemma bc37_armForestRooting_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ m g : Site d} (b : Site d → Site d)
     (hx0m : x₀ ≠ m) (hx0g : x₀ ≠ g) (hmg : m ≠ g)
@@ -258,36 +313,15 @@ lemma bc37_armForestRooting_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n 
     (hsxg : ¬ Connected d (removeSite g ω) (b g) (b x₀))
     (hsmg : ¬ Connected d (removeSite g ω) (b g) (b m)) :
     bc36_SelfDownArm ω n := by
-  classical
+  obtain ⟨rank, hdata, hrank, hord⟩ :=
+    bc37_threeChain_rank ω n b hx0m hx0g hmg hthree hbx0 hbm hbg
   apply bc37_selfDownArm_of_downArmSelector
-  refine ⟨b, (fun z => if z = x₀ then toLex (0, 0)
-              else if z = m then toLex (1, 0) else toLex (2, 0)), ?_, ?_, ?_⟩
-  · intro x hxbox htri
-    rcases hthree x hxbox htri with rfl | rfl | rfl
-    · exact hbx0
-    · exact hbm
-    · exact hbg
-  · intro x hxbox htri y hybox htriy hxy _
-    simp only
-    rcases hthree x hxbox htri with rfl | rfl | rfl <;>
-      rcases hthree y hybox htriy with rfl | rfl | rfl <;>
-      simp only [↓reduceIte, ite_eq_right hx0m.symm, ite_eq_right hx0g.symm, ite_eq_right hmg.symm,
-        ite_eq_right hx0m, ite_eq_right hx0g, ite_eq_right hmg] <;>
-      first
-      | exact absurd rfl hxy
-      | exact stt_lex_ne_fst (by norm_num)
-  · intro x hxbox htri y hybox htriy hxy _ hlt
-    simp only at hlt
-    rcases hthree y hybox htriy with rfl | rfl | rfl <;>
-      rcases hthree x hxbox htri with rfl | rfl | rfl <;>
-      simp only [↓reduceIte, ite_eq_right hx0m, ite_eq_right hx0g, ite_eq_right hmg,
-        ite_eq_right hx0m.symm, ite_eq_right hx0g.symm, ite_eq_right hmg.symm] at hlt ⊢ <;>
-      first
-      | exact absurd rfl hxy
-      | exact hsxm
-      | exact hsxg
-      | exact hsmg
-      | exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
+  refine ⟨b, rank, hdata, fun x hx htri y hy htriy hxy _ => hrank x hx htri y hy htriy hxy, ?_⟩
+  intro x hxbox htri y hybox htriy _ _ hlt
+  rcases hord x hxbox htri y hybox htriy hlt with ⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩
+  · exact hsxm
+  · exact hsxg
+  · exact hsmg
 
 lemma bc37_parentFunneling_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hno : ∀ x, x ∈ box d n → ¬ IsTrifurcation d ω x) :
@@ -307,30 +341,12 @@ lemma bc37_parentFunneling_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : �
     (hlocal : ¬ Connected d (removeSite y₀ ω) (b y₀) (b x₀))
     (hself : ¬ Connected d (removeSite y₀ ω) (b y₀) x₀) :
     bc37_ParentFunneling ω n := by
-  classical
-  refine ⟨b, (fun z => if z = y₀ then toLex (1, 0) else toLex (0, 0)),
-    (fun _ => x₀), ?_, ?_, ?_⟩
-  · intro x hxbox htri
-    rcases htwo x hxbox htri with rfl | rfl
-    · exact hbx0
-    · exact hby0
-  · intro x hxbox htri y hybox htriy hxy _
-    rcases htwo x hxbox htri with rfl | rfl
-    · rcases htwo y hybox htriy with rfl | rfl
-      · exact absurd rfl hxy
-      · simp only [ite_eq_right hx0y0, ite_eq_left]; exact stt_lex_ne_fst (by norm_num)
-    · rcases htwo y hybox htriy with rfl | rfl
-      · simp only [ite_eq_right hx0y0, ite_eq_left]; exact stt_lex_ne_fst (by norm_num)
-      · exact absurd rfl hxy
-  · intro x hxbox htri y hybox htriy hxy _ hlt
-    rcases htwo x hxbox htri with rfl | rfl
-    · rcases htwo y hybox htriy with rfl | rfl
-      · exact absurd rfl hxy
-      · exact ⟨hlocal, hself, fun hne => absurd rfl hne⟩
-    · rcases htwo y hybox htriy with rfl | rfl
-      · simp only [ite_eq_right hx0y0, ite_eq_left] at hlt
-        exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-      · exact absurd rfl hxy
+  obtain ⟨rank, hdata, hrank, hord⟩ := bc37_twoTrif_rank ω n b hx0y0 htwo hbx0 hby0
+  refine ⟨b, rank, (fun _ => x₀), hdata,
+    fun x hx htri y hy htriy hxy _ => hrank x hx htri y hy htriy hxy, ?_⟩
+  intro x hxbox htri y hybox htriy _ _ hlt
+  obtain ⟨rfl, rfl⟩ := hord x hxbox htri y hybox htriy hlt
+  exact ⟨hlocal, hself, fun hne => absurd rfl hne⟩
 
 lemma bc37_parentFunneling_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (x₀ : Site d) (y : Fin 3 → Site d) (b : Site d → Site d)
@@ -405,8 +421,6 @@ lemma bc37_claw_funnelShadow_consistent (x0node bx0 : ℕ) (byv : Fin 3 → ℕ)
     refine ⟨hnode, ?_⟩
     exact fun he => hji (hbyinj he)
 
-set_option linter.unreachableTactic false in
-set_option linter.unusedTactic false in
 lemma bc37_parentFunneling_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ m g : Site d} (b : Site d → Site d)
     (hx0m : x₀ ≠ m) (hx0g : x₀ ≠ g) (hmg : m ≠ g)
@@ -423,49 +437,19 @@ lemma bc37_parentFunneling_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n :
     (hsg : ¬ Connected d (removeSite g ω) (b g) m)
     (hfg : Connected d (removeSite g ω) (b x₀) m) :
     bc37_ParentFunneling ω n := by
-  classical
-  set dep : Site d → ℕ := fun z => if z = x₀ then 0 else if z = m then 1 else 2 with hdep
-  have hdx0 : dep x₀ = 0 := by simp [hdep]
-  have hdm : dep m = 1 := by simp [hdep, hx0m.symm]
-  have hdg : dep g = 2 := by simp [hdep, hx0g.symm, hmg.symm]
-  refine ⟨b, (fun z => toLex (dep z, 0)), (fun z => if z = g then m else x₀), ?_, ?_, ?_⟩
-  · intro x hxbox htri
-    rcases hthree x hxbox htri with rfl | rfl | rfl
-    · exact hbx0
-    · exact hbm
-    · exact hbg
-  · intro x hxbox htri yv hyvbox htriv hxy _
-    simp only
-    rcases hthree x hxbox htri with rfl | rfl | rfl <;>
-      rcases hthree yv hyvbox htriv with rfl | rfl | rfl <;>
-      first
-      | exact absurd rfl hxy
-      | (first
-          | (rw [hdx0, hdm]; exact stt_lex_ne_fst (by norm_num))
-          | (rw [hdx0, hdg]; exact stt_lex_ne_fst (by norm_num))
-          | (rw [hdm, hdx0]; exact stt_lex_ne_fst (by norm_num))
-          | (rw [hdm, hdg]; exact stt_lex_ne_fst (by norm_num))
-          | (rw [hdg, hdx0]; exact stt_lex_ne_fst (by norm_num))
-          | (rw [hdg, hdm]; exact stt_lex_ne_fst (by norm_num)))
-  · intro x hxbox htri yv hyvbox htriv hxy _ hlt
-    simp only at hlt
-    rcases hthree yv hyvbox htriv with rfl | rfl | rfl
-    · rcases hthree x hxbox htri with rfl | rfl | rfl
-      · exact absurd rfl hxy
-      · rw [hdm, hdx0] at hlt; exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-      · rw [hdg, hdx0] at hlt; exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-    · simp only [ite_eq_right hmg]
-      rcases hthree x hxbox htri with rfl | rfl | rfl
-      · exact ⟨hlm, hsm, fun hne => absurd rfl hne⟩
-      · exact absurd rfl hxy
-      · rw [hdg, hdm] at hlt; exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-    · simp only
-      refine ⟨hlg, hsg, ?_⟩
-      intro hxne
-      rcases hthree x hxbox htri with rfl | rfl | rfl
-      · exact hfg
-      · exact absurd rfl hxne
-      · exact absurd rfl hxy
+  obtain ⟨rank, hdata, hrank, hord⟩ :=
+    bc37_threeChain_rank ω n b hx0m hx0g hmg hthree hbx0 hbm hbg
+  refine ⟨b, rank, (fun z => if z = g then m else x₀), hdata,
+    fun x hx htri y hy htriy hxy _ => hrank x hx htri y hy htriy hxy, ?_⟩
+  intro x hxbox htri y hybox htriy _ _ hlt
+  rcases hord x hxbox htri y hybox htriy hlt with ⟨rfl, rfl⟩ | ⟨rfl, hx⟩
+  · simp only [ite_eq_right hmg]
+    exact ⟨hlm, hsm, fun hne => absurd rfl hne⟩
+  · simp only
+    refine ⟨hlg, hsg, fun hxne => ?_⟩
+    rcases hx with rfl | rfl
+    · exact hfg
+    · exact absurd rfl hxne
 
 lemma bc37_Tcount_le_boundary_of_parentFunneling (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hn : 1 ≤ n) (h : bc37_ParentFunneling ω n) :

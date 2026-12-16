@@ -390,6 +390,21 @@ public theorem IsPPositionSet.eq {α : Type*} {R : α → α → Prop}
     (hQ : IsPPositionSet R Q) : P = Q :=
   pPositions_unique R hR P Q hP.1 hP.2 hQ.1 hQ.2
 
+/-- **Sets of P-positions pull back along surjections.** Let $R$ be a move relation on a type
+$\beta$ of positions, where $R\,x\,y$ means that $y$ is an option of $x$, let $P$ be a set of
+P-positions for $R$, and let $f : \alpha \to \beta$ be surjective. Then $f^{-1}(P)$ is a set of
+P-positions for the move relation on $\alpha$ in which $y$ is an option of $x$ when $f(y)$ is an
+option of $f(x)$ for $R$.
+
+Source: derived here. -/
+public theorem IsPPositionSet.preimage {α β : Type*} {R : β → β → Prop} {P : Set β}
+    (hP : IsPPositionSet R P) {f : α → β} (hf : Function.Surjective f) :
+    IsPPositionSet (fun x y => R (f x) (f y)) (f ⁻¹' P) := by
+  refine ⟨fun x y hx hxy hy => hP.1 _ _ hx hxy hy, fun x hx => ?_⟩
+  obtain ⟨z, hz, hzP⟩ := hP.2 (f x) hx
+  obtain ⟨y, rfl⟩ := hf z
+  exact ⟨y, hz, hzP⟩
+
 /-- **Moves of the playable game graph of Slow $A$-Nim.** The playable (reduced) game graph of
 Slow $A$-Nim on $n$ stacks has the reduced positions as its positions. For reduced positions
 $x$ and $y$, there is a move from $x$ to $y$ when $y$ is the reduction $r(q)$ of some option

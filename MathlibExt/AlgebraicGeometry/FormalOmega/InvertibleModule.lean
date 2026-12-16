@@ -20,7 +20,7 @@ for `<Y>` in the list below:
 `Module_Invertible_of_isLocalizedModule_of_span_range_eq_top`
 `IsLocalizedModule_existsUnique_forall_comp_eq_of_span_eq_top`
 `LinearMap_exists_forall_localizedModule_mk_eq_of_forall_exists_chart`
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4

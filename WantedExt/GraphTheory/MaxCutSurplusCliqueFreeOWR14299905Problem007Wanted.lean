@@ -28,7 +28,7 @@ namespace MathlibExt.GraphTheory.MaxCutSurplusCliqueFreeOWR14299905Problem007Wan
 Source: A. Milojević (with Z. Jin, I. Tomon and S. Zhang), MaxCut in H-free graphs: recent results
 and connections, in Combinatorics, Oberwolfach Reports 23 (2026), no. 1, pp. 13-14, DOI
 10.4171/OWR/2026/1. UnsolvedMath record UM-30006540 (`OWR-14299905-007`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The surplus is `surp(G) = mc(G) - m/2`, `mc(G)` the maximum number of edges crossing a bipartition.
 `Ω_r(m^{1/2 + ε})` is read as: every `K_r`-free `G` has a vertex set `S` with at least `m/2 + c_r

@@ -24,7 +24,7 @@ namespace MathlibExt.Geometry.RichLinesSzemerediTrotterErdosProblem1069Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1069, https://www.erdosproblems.com/1069 (status
-SOLVED). UnsolvedMath record UM-30007152 (`EP-1069`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007152 (`EP-1069`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `k ≥ 2`: for `k ≤ 1` there are infinitely many `k`-rich lines. A line with at least two of the
 points is `line[ℝ, p, q]` for two of them, so `k`-rich lines are counted among those; the constant

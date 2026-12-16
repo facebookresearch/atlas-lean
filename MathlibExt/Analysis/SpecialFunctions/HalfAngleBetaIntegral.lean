@@ -10,6 +10,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
@@ -149,6 +151,13 @@ public theorem intervalIntegrable_cos_half_cpow_mul_sin_half_cpow (u v : ℂ)
       volume 0 π :=
   (halfAngle_integrable_and_beta u v hu hv).1
 
+/-- For `-1 < z.re`, the Gamma value `Γ(z / 2 + 1)` is nonzero. -/
+private lemma gamma_half_add_one_ne_zero (z : ℂ) (hz : -1 < z.re) :
+    Complex.Gamma (z / 2 + 1) ≠ 0 :=
+  Complex.Gamma_ne_zero_of_re_pos (by
+    rw [Complex.add_re, Complex.div_ofNat_re, Complex.one_re]
+    linarith)
+
 -- Legendre duplication in the normalization of the generalized binomial.
 private lemma gamma_half_eq (z : ℂ) (hz : -1 < z.re) :
     Complex.Gamma ((z + 1) / 2) =
@@ -156,8 +165,7 @@ private lemma gamma_half_eq (z : ℂ) (hz : -1 < z.re) :
   have h := Complex.Gamma_mul_Gamma_add_half ((z + 1) / 2)
   rw [show (z + 1) / 2 + 1 / 2 = z / 2 + 1 by ring,
     show 2 * ((z + 1) / 2) = z + 1 by ring, show 1 - (z + 1) = -z by ring] at h
-  have hn : Complex.Gamma (z / 2 + 1) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (by
-    rw [Complex.add_re, Complex.div_ofNat_re, Complex.one_re]; linarith)
+  have hn := gamma_half_add_one_ne_zero z hz
   rw [gammaBinom, show z - z / 2 = z / 2 by ring]
   generalize Complex.Gamma (z / 2 + 1) = a at hn h ⊢
   apply (mul_left_inj' hn).mp
@@ -207,12 +215,8 @@ Sums*, INTEGERS 26 (2026), Article A19, Lemma 1 (`integers-2026-A19-lem-1`). -/
 public theorem integral_sin_half_cpow (u : ℂ) (hu : -1 < u.re) :
     ∫ x in (0 : ℝ)..Real.pi, ((Real.sin (x / 2) : ℂ)) ^ u =
       (2 : ℂ) ^ (-u) * Real.pi * gammaBinom u (u / 2) := by
-  have hΓ : Complex.Gamma (u / 2 + 1) ≠ 0 :=
-    Complex.Gamma_ne_zero_of_re_pos (by
-      rw [Complex.add_re, Complex.div_ofNat_re, Complex.one_re]
-      linarith)
   have hright : gammaBinom (u / 2) 0 = 1 := by
-    simp [gammaBinom, Complex.Gamma_one, hΓ]
+    simp [gammaBinom, Complex.Gamma_one, gamma_half_add_one_ne_zero u hu]
   have hzero : gammaBinom 0 0 = 1 := by simp [gammaBinom, Complex.Gamma_one]
   simpa only [Complex.cpow_zero, one_mul, neg_zero, zero_sub, zero_div, hzero, zero_add, hright,
     inv_one, mul_one] using integral_cos_half_cpow_mul_sin_half_cpow 0 u (by norm_num) hu
@@ -281,5 +285,106 @@ public theorem integral_cos_pow_mul_sin_cpow (m : ℕ) (v : ℂ) (hv : -1 < v.re
   · have ho : Odd m := (Nat.even_or_odd m).resolve_left he
     have hsign : (-1 : ℂ) ^ m = -1 := by simpa only [one_pow] using ho.neg_pow (1 : ℂ)
     rw [ite_eq_right he, hSplit, hsign, neg_one_mul, add_neg_cancel]
+
+/-- **Convolution of generalized central binomial coefficients.** For complex numbers $u$ and
+$w$ write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized
+binomial coefficient, which is the ordinary binomial coefficient at natural arguments. For
+every natural number $n$ and every real number $v > -1$,
+$$\sum_{k=0}^{n} \binom{n}{k} \binom{2k+v}{(2k+v)/2} \binom{2n-2k+v}{(2n-2k+v)/2}
+\binom{n+v}{(2k+v)/2}^{-1} = 2^{2n} \binom{v}{v/2}.$$
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Theorem 6 (`integers-2026-A19-thm-6`). -/
+public theorem sum_choose_gammaBinom_convolution (n : ℕ) (v : ℝ) (hv : -1 < v) :
+    ∑ k ∈ Finset.range (n + 1),
+        (n.choose k : ℂ) * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
+          gammaBinom (2 * n - 2 * k + v) ((2 * n - 2 * k + v) / 2) *
+          (gammaBinom (n + v) ((2 * k + v) / 2))⁻¹ =
+      2 ^ (2 * n) * gammaBinom v (v / 2) := by
+  let a (k : ℕ) : ℂ := 2 * k + v
+  let b (k : ℕ) : ℂ := 2 * n - 2 * k + v
+  let f (u w : ℂ) (x : ℝ) : ℂ := (Real.cos (x / 2) : ℂ) ^ u * (Real.sin (x / 2) : ℂ) ^ w
+  let c : ℂ := (2 : ℂ) ^ (-2 * n - 2 * v : ℂ) * Real.pi
+  have htwo : (2 : ℂ) ≠ 0 := by norm_num
+  have hc : c ≠ 0 := mul_ne_zero (Complex.cpow_ne_zero_iff.mpr (Or.inl htwo))
+    (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
+  have ha (k : ℕ) : -1 < (a k).re := by
+    simp [a, Complex.mul_re]
+    linarith [Nat.cast_nonneg (α := ℝ) k]
+  have hb (k : ℕ) (hk : k ≤ n) : -1 < (b k).re := by
+    simp [b, Complex.mul_re]
+    linarith [Nat.cast_le (α := ℝ).2 hk]
+  have hpoint : EqOn
+      (fun x ↦ ∑ k ∈ Finset.range (n + 1), (n.choose k : ℂ) * f (a k) (b k) x)
+      (f v v) (Ioo 0 π) := by
+    intro x hx
+    let C : ℂ := Real.cos (x / 2)
+    let S : ℂ := Real.sin (x / 2)
+    obtain ⟨hs, hc'⟩ := sin_cos_half_pos hx
+    have hC : C ≠ 0 := Complex.ofReal_ne_zero.mpr hc'.ne'
+    have hS : S ≠ 0 := Complex.ofReal_ne_zero.mpr hs.ne'
+    have hsq : C ^ 2 + S ^ 2 = 1 := by
+      dsimp [C, S]
+      rw [add_comm]
+      exact_mod_cast Real.sin_sq_add_cos_sq (x / 2)
+    change (∑ k ∈ Finset.range (n + 1), (n.choose k : ℂ) * (C ^ a k * S ^ b k)) =
+      C ^ (v : ℂ) * S ^ (v : ℂ)
+    calc
+      _ = ∑ k ∈ Finset.range (n + 1),
+          ((C ^ 2) ^ k * (S ^ 2) ^ (n - k) * n.choose k) * (C ^ (v : ℂ) * S ^ (v : ℂ)) := by
+        apply Finset.sum_congr rfl
+        intro k hk
+        have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+        rw [show a k = (k : ℂ) * 2 + v by dsimp [a]; ring,
+          show b k = ((n - k : ℕ) : ℂ) * 2 + v by dsimp [b]; rw [Nat.cast_sub hkn]; ring,
+          Complex.cpow_add _ _ hC, Complex.cpow_add _ _ hS, Complex.cpow_nat_mul,
+          Complex.cpow_nat_mul, Complex.cpow_two, Complex.cpow_two]
+        ring
+      _ = _ := by rw [← Finset.sum_mul, ← add_pow, hsq, one_pow, one_mul]
+  have hsum : (∑ k ∈ Finset.range (n + 1), (n.choose k : ℂ) *
+      (∫ x in (0 : ℝ)..π, f (a k) (b k) x)) = ∫ x in (0 : ℝ)..π, f v v x := by
+    rw [← intervalIntegral.integral_congr_Ioo_of_le Real.pi_pos.le hpoint,
+      intervalIntegral.integral_finsetSum]
+    · simp only [intervalIntegral.integral_const_mul]
+    · intro k hk
+      exact ((halfAngle_integrable_and_beta _ _ (ha k)
+        (hb k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)))).1).const_mul _
+  apply (mul_left_inj' hc).mp
+  calc
+    _ = ∑ k ∈ Finset.range (n + 1), (n.choose k : ℂ) *
+        (∫ x in (0 : ℝ)..π, f (a k) (b k) x) := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro k hk
+      change _ = (n.choose k : ℂ) * (∫ x in (0 : ℝ)..π,
+        (Real.cos (x / 2) : ℂ) ^ a k * (Real.sin (x / 2) : ℂ) ^ b k)
+      rw [integral_cos_half_cpow_mul_sin_half_cpow _ _ (ha k)
+        (hb k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))),
+        show (a k + b k) / 2 = (n : ℂ) + v by dsimp [a, b]; ring,
+        show -a k - b k = -2 * (n : ℂ) - 2 * v by dsimp [a, b]; ring]
+      dsimp [a, b, c]
+      ring
+    _ = ∫ x in (0 : ℝ)..π, f v v x := hsum
+    _ = _ := by
+      have hv' : -1 < (v : ℂ).re := by simpa only [Complex.ofReal_re] using hv
+      have hcentral : gammaBinom v ((v : ℂ) / 2) ≠ 0 := by
+        have h := gamma_half_add_one_ne_zero (v : ℂ) hv'
+        rw [gammaBinom, show (v : ℂ) - v / 2 = v / 2 by ring]
+        refine div_ne_zero (Complex.Gamma_ne_zero_of_re_pos ?_) (mul_ne_zero h h)
+        rw [Complex.add_re, Complex.one_re]
+        linarith [hv']
+      have hscale : (2 : ℂ) ^ (-(v : ℂ) - v) * Real.pi = c * (2 : ℂ) ^ (2 * n) := by
+        dsimp [c]
+        rw [← Complex.cpow_natCast (2 : ℂ) (2 * n), mul_right_comm,
+          ← Complex.cpow_add _ _ htwo]
+        congr 2
+        push_cast
+        ring
+      change (∫ x in (0 : ℝ)..π, (Real.cos (x / 2) : ℂ) ^ (v : ℂ) *
+        (Real.sin (x / 2) : ℂ) ^ (v : ℂ)) = _
+      rw [integral_cos_half_cpow_mul_sin_half_cpow _ _ hv' hv',
+        show ((v : ℂ) + v) / 2 = v by ring, hscale]
+      simp only [mul_assoc, mul_inv_cancel₀ hcentral, mul_one]
+      ring
 
 end MetaMathlibExt

@@ -321,17 +321,23 @@ lemma measurableSet_connected (x y : Site d) :
   · rw [ite_eq_left hh]; exact MeasurableSet.univ
   · rw [ite_eq_right hh]; exact MeasurableSet.empty
 
+/-- For any set of sites `S`, the event that `x` is connected to some site of `S` is
+measurable. -/
+private lemma measurableSet_exists_connected (x : Site d) (S : Set (Site d)) :
+    MeasurableSet {ω : ConfigSpace (Sym2 (Site d)) | ∃ y ∈ S, Connected d ω x y} := by
+  have hconnected (y : S) : Measurable (fun ω => Connected d ω x (y : Site d)) :=
+    measurableSet_setOfPred.mp (measurableSet_connected x (y : Site d))
+  simpa only [SetCoe.exists, exists_prop] using (Measurable.exists hconnected).setOf
+
 /-- The one-arm event `crossingEvent d n` (the origin is connected to a site outside
 `box d (n - 1)`) is measurable. -/
 theorem measurableSet_crossingEvent (n : ℕ) : MeasurableSet (crossingEvent d n) := by
   have hrw : crossingEvent d n
-      = ⋃ v ∈ {v : Site d | v ∉ box d (n - 1)}, {ω | Connected d ω (origin d) v} := by
+      = {ω | ∃ v ∈ {v : Site d | v ∉ box d (n - 1)}, Connected d ω (origin d) v} := by
     ext ω
-    simp only [mem_crossingEvent, Set.mem_iUnion, Set.mem_ofPred_eq]
-    exact ⟨fun ⟨v, hc, hb⟩ => ⟨v, hb, hc⟩, fun ⟨v, hb, hc⟩ => ⟨v, hc, hb⟩⟩
+    simp [mem_crossingEvent, and_comm]
   rw [hrw]
-  exact MeasurableSet.biUnion (Set.to_countable _)
-    (fun v _ => measurableSet_connected (origin d) v)
+  exact measurableSet_exists_connected (origin d) {v | v ∉ box d (n - 1)}
 
 lemma cluster_infinite_iff (ω : ConfigSpace (Sym2 (Site d))) (x : Site d) :
     (cluster d ω x).Infinite ↔ ∀ n : ℕ, ∃ y, y ∉ box d n ∧ Connected d ω x y := by
@@ -350,21 +356,11 @@ lemma cluster_infinite_iff (ω : ConfigSpace (Sym2 (Site d))) (x : Site d) :
 lemma measurableSet_clusterInfinite (x : Site d) :
     MeasurableSet {ω : ConfigSpace (Sym2 (Site d)) | (cluster d ω x).Infinite} := by
   have heq : {ω : ConfigSpace (Sym2 (Site d)) | (cluster d ω x).Infinite}
-      = ⋂ n : ℕ, ⋃ y ∈ {y : Site d | y ∉ box d n}, {ω | Connected d ω x y} := by
+      = ⋂ n : ℕ, {ω | ∃ y ∈ {y : Site d | y ∉ box d n}, Connected d ω x y} := by
     ext ω
-    rw [Set.mem_ofPred_eq, cluster_infinite_iff]
-    simp only [Set.mem_iInter, Set.mem_iUnion, Set.mem_ofPred_eq]
-    constructor
-    · intro h n
-      obtain ⟨y, hyb, hyc⟩ := h n
-      exact ⟨y, hyb, hyc⟩
-    · intro h n
-      obtain ⟨y, hyb, hyc⟩ := h n
-      exact ⟨y, hyb, hyc⟩
+    simp [cluster_infinite_iff]
   rw [heq]
-  apply MeasurableSet.iInter; intro n
-  apply MeasurableSet.biUnion (Set.to_countable _); intro y _
-  exact measurableSet_connected x y
+  exact MeasurableSet.iInter fun n => measurableSet_exists_connected x {y | y ∉ box d n}
 
 lemma exists_encode_min (S : Set (Site d)) (hne : S.Nonempty) :
     ∃ x ∈ S, ∀ y ∈ S, Encodable.encode x ≤ Encodable.encode y := by
@@ -419,16 +415,12 @@ lemma measurableSet_repSet (x : Site d) :
       ∀ y, Connected d ω x y → Encodable.encode x ≤ Encodable.encode y} := by
     have heq : {ω : ConfigSpace (Sym2 (Site d)) |
           ∀ y, Connected d ω x y → Encodable.encode x ≤ Encodable.encode y}
-        = ⋂ y ∈ {y : Site d | Encodable.encode y < Encodable.encode x},
-            {ω | ¬ Connected d ω x y} := by
+        = {ω | ∃ y ∈ {y : Site d | Encodable.encode y < Encodable.encode x},
+            Connected d ω x y}ᶜ := by
       ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_iInter]
-      constructor
-      · intro h y hy hc; exact absurd (h y hc) (not_le.mpr hy)
-      · intro h y hc; by_contra hlt; rw [not_le] at hlt; exact h y hlt hc
+      simp [imp_not_comm]
     rw [heq]
-    apply MeasurableSet.biInter (Set.to_countable _); intro y _
-    exact (measurableSet_connected x y).compl
+    exact (measurableSet_exists_connected x {y | Encodable.encode y < Encodable.encode x}).compl
   have : {ω : ConfigSpace (Sym2 (Site d)) | x ∈ repSet d ω}
       = {ω | (cluster d ω x).Infinite}
           ∩ {ω | ∀ y, Connected d ω x y → Encodable.encode x ≤ Encodable.encode y} := by

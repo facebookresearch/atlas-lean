@@ -456,6 +456,64 @@ theorem pmfIID_succ {α : Type*} (μ : PMF α) (d : ℕ) :
     pmfIID μ (d + 1) = μ.bind fun x => (pmfIID μ d).map fun f => Fin.cons x f :=
   rfl
 
+-- Independent draws from a point mass are the constant tuple.
+theorem pmfIID_pure {α : Type*} (a : α) : ∀ d, pmfIID (PMF.pure a) d = PMF.pure fun _ => a
+  | 0 => by
+    change PMF.pure _ = PMF.pure _
+    congr 1
+    funext i
+    exact i.elim0
+  | d + 1 => by
+    rw [pmfIID_succ, PMF.pure_bind, pmfIID_pure a d, PMF.pure_map]
+    congr 1
+    funext i
+    exact Fin.cases rfl (fun _ => rfl) i
+
+-- Independent draws of the images under `f` are the images of independent draws.
+theorem pmfIID_map {α β : Type*} (μ : PMF α) (f : α → β) :
+    ∀ d, pmfIID (μ.map f) d = (pmfIID μ d).map fun xs i => f (xs i)
+  | 0 => by
+    change PMF.pure _ = (PMF.pure _).map _
+    rw [PMF.pure_map]
+    congr 1
+    funext i
+    exact i.elim0
+  | d + 1 => by
+    rw [pmfIID_succ, pmfIID_succ, pmfIID_map μ f d, PMF.bind_map, PMF.map_bind]
+    congr 1
+    funext a
+    rw [Function.comp_apply, PMF.map_comp, PMF.map_comp]
+    congr 1
+    funext xs
+    funext i
+    exact Fin.cases rfl (fun _ => rfl) i
+
+-- Independent draws of independent pairs are the pairs of two tuples of independent draws.
+theorem pmfIID_prod {α β : Type*} (μ : PMF α) (ν : PMF β) :
+    ∀ d, pmfIID (μ.bind fun a => ν.map fun b => (a, b)) d =
+      (pmfIID μ d).bind fun xs => (pmfIID ν d).map fun ys i => (xs i, ys i)
+  | 0 => by
+    change PMF.pure _ = (PMF.pure _).bind fun xs => (PMF.pure _).map _
+    rw [PMF.pure_bind, PMF.pure_map]
+    congr 1
+    funext i
+    exact i.elim0
+  | d + 1 => by
+    rw [pmfIID_succ, pmfIID_prod μ ν d, pmfIID_succ, pmfIID_succ, PMF.bind_bind, PMF.bind_bind]
+    congr 1
+    funext a
+    rw [PMF.bind_map, PMF.bind_map]
+    simp only [Function.comp_def, PMF.map_bind, PMF.map_comp]
+    rw [PMF.bind_comm ν]
+    congr 1
+    funext xs
+    congr 1
+    funext b
+    congr 1
+    funext ys
+    funext i
+    exact Fin.cases rfl (fun _ => rfl) i
+
 /-- **Generation from a bias-vector distribution.** The generator that draws a bias vector $p$
 from `biasDist`, then a codebook whose entries are independent with $\Pr[c_{ij} = 1] = p_j$, and
 returns the codebook with $p$ as the key. -/

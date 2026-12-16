@@ -51,34 +51,24 @@ private def compositionsTrib_consEquiv (k n : ℕ) :
     apply Subtype.ext
     exact Fin.tail_cons (α := fun _ : Fin (k + 1) ↦ Fin 3) j b
 
+/-- Adding the same constant `c` to both sides of the sum condition does not change the
+number of words: the words `b : Fin k → Fin 3` with
+`(∑ i : Fin k, ((b i).val + 1)) + c = m + c` are counted by `compositionsTrib_fixed k m`. -/
+private theorem compositionsTrib_card_add_right (k c m : ℕ) :
+    Fintype.card {b : Fin k → Fin 3 // (∑ i : Fin k, ((b i).val + 1)) + c = m + c} =
+      compositionsTrib_fixed k m :=
+  Fintype.card_congr <| Equiv.subtypeEquivRight fun _ ↦ by omega
+
 private theorem compositionsTrib_fixed_succ (k n : ℕ) :
     compositionsTrib_fixed (k + 1) (n + 3) =
       compositionsTrib_fixed k (n + 2) + compositionsTrib_fixed k (n + 1) +
         compositionsTrib_fixed k n := by
-  unfold compositionsTrib_fixed
-  rw [Fintype.card_congr (compositionsTrib_consEquiv k (n + 3))]
+  rw [compositionsTrib_fixed, Fintype.card_congr (compositionsTrib_consEquiv k (n + 3))]
   rw [Fintype.card_sigma]
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.val_zero, Fin.val_succ,
     Nat.reduceAdd, add_zero]
-  have h1 :
-      Fintype.card {b : Fin k → Fin 3 //
-        (∑ i : Fin k, ((b i).val + 1)) + 1 = n + 3} =
-        Fintype.card {b : Fin k → Fin 3 //
-          (∑ i : Fin k, ((b i).val + 1)) = n + 2} := by
-    exact Fintype.card_congr <| Equiv.subtypeEquivRight fun _ ↦ by omega
-  have h2 :
-      Fintype.card {b : Fin k → Fin 3 //
-        (∑ i : Fin k, ((b i).val + 1)) + 2 = n + 3} =
-        Fintype.card {b : Fin k → Fin 3 //
-          (∑ i : Fin k, ((b i).val + 1)) = n + 1} := by
-    exact Fintype.card_congr <| Equiv.subtypeEquivRight fun _ ↦ by omega
-  have h3 :
-      Fintype.card {b : Fin k → Fin 3 //
-        (∑ i : Fin k, ((b i).val + 1)) + 3 = n + 3} =
-        Fintype.card {b : Fin k → Fin 3 //
-          (∑ i : Fin k, ((b i).val + 1)) = n} := by
-    exact Fintype.card_congr <| Equiv.subtypeEquivRight fun _ ↦ by omega
-  rw [h1, h2, h3]
+  rw [compositionsTrib_card_add_right k 1 (n + 2), compositionsTrib_card_add_right k 2 (n + 1),
+    compositionsTrib_card_add_right k 3 n]
   omega
 
 private theorem compositionsTrib_length_le_sum {k : ℕ} (a : Fin k → Fin 3) :
@@ -106,28 +96,25 @@ private theorem compositionsTrib_fixed_zero {n : ℕ} (h : 0 < n) :
     compositionsTrib_fixed 0 n = 0 := by
   simp [compositionsTrib_fixed, h.ne]
 
+/-- Terms with `k > n` vanish in `∑ k ∈ range M, compositionsTrib_fixed k n`, so for
+`n < N ≤ M` the sum over `range M` equals the sum over `range N`. -/
+private theorem compositionsTrib_sum_range_fixed_of_lt {n N M : ℕ} (hNM : N ≤ M) (hn : n < N) :
+    ∑ k ∈ Finset.range M, compositionsTrib_fixed k n =
+      ∑ k ∈ Finset.range N, compositionsTrib_fixed k n :=
+  (Finset.sum_subset (Finset.range_subset_range.2 hNM) fun _ hk hk' ↦
+    compositionsTrib_fixed_eq_zero (by simp at hk hk'; omega)).symm
+
 private theorem compositionsTrib_count_add_three (n : ℕ) :
     compositionsTrib_count (n + 3) =
       compositionsTrib_count (n + 2) + compositionsTrib_count (n + 1) +
         compositionsTrib_count n := by
-  have hdrop1 :
-      (∑ k ∈ Finset.range (n + 3), compositionsTrib_fixed k (n + 1)) =
-        ∑ k ∈ Finset.range (n + 2), compositionsTrib_fixed k (n + 1) := by
-    rw [show n + 3 = (n + 2) + 1 by omega, Finset.sum_range_succ]
-    rw [compositionsTrib_fixed_eq_zero (by omega), add_zero]
-  have hdrop2 :
-      (∑ k ∈ Finset.range (n + 3), compositionsTrib_fixed k n) =
-        ∑ k ∈ Finset.range (n + 1), compositionsTrib_fixed k n := by
-    rw [show n + 3 = (n + 2) + 1 by omega, Finset.sum_range_succ]
-    rw [compositionsTrib_fixed_eq_zero (by omega), add_zero]
-    rw [show n + 2 = (n + 1) + 1 by omega, Finset.sum_range_succ]
-    rw [compositionsTrib_fixed_eq_zero (by omega), add_zero]
   unfold compositionsTrib_count
   conv_lhs => rw [Finset.sum_range_succ']
   rw [compositionsTrib_fixed_zero (n := n + 3) (by omega), add_zero]
   simp_rw [compositionsTrib_fixed_succ]
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
-  rw [hdrop1, hdrop2]
+  rw [compositionsTrib_sum_range_fixed_of_lt (n := n + 1) (N := n + 2) (by omega) (by omega),
+    compositionsTrib_sum_range_fixed_of_lt (n := n) (N := n + 1) (by omega) (by omega)]
 
 private theorem compositionsTrib_count_one : compositionsTrib_count 1 = 1 := by
   decide

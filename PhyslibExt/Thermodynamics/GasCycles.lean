@@ -270,6 +270,26 @@ noncomputable def ottoNetWork (T₁ r γ Cv Qin : ℝ) : ℝ :=
   Cv * (ottoPeakTemp T₁ r γ Cv Qin - ottoExpandedTemp T₁ r γ Cv Qin) -
     Cv * (ottoCompressedTemp T₁ r γ - T₁)
 
+/-- A reversible ideal-gas leg from `(T, V)` to `(T', V')`, with `0 < T`, `0 < T'`, `0 < V`,
+`0 < V'`, `Cv ≠ 0` and `γ - 1 = nR / Cv`, whose temperature ratio is `T' / T = (V / V') ^ (γ - 1)`
+satisfies the integrated adiabatic relation `Cv * log (T' / T) + nR * log (V' / V) = 0`, hence the
+invariant `T' * V' ^ (γ - 1) = T * V ^ (γ - 1)` of `adiabatic_invariant_TV`. -/
+private lemma adiabat_of_temp_ratio {T T' V V' Cv nR γ : ℝ} (hT : 0 < T) (hT' : 0 < T')
+    (hV : 0 < V) (hV' : 0 < V') (hCv : Cv ≠ 0) (hγ : γ - 1 = nR / Cv)
+    (hratio : T' / T = (V / V') ^ (γ - 1)) :
+    Cv * Real.log (T' / T) + nR * Real.log (V' / V) = 0 ∧ T' * V' ^ (γ - 1) = T * V ^ (γ - 1) := by
+  have hlogT : Real.log (T' / T) = (γ - 1) * Real.log (V / V') := by
+    rw [hratio, Real.log_rpow (div_pos hV hV')]
+  have hlogV : Real.log (V' / V) = -Real.log (V / V') := by
+    rw [← Real.log_inv, inv_div]
+  have hCv_eq : Cv * (γ - 1) = nR := by
+    rw [hγ]
+    field_simp
+  have had : Cv * Real.log (T' / T) + nR * Real.log (V' / V) = 0 := by
+    rw [hlogT, hlogV]
+    linear_combination Real.log (V / V') * hCv_eq
+  exact ⟨had, adiabatic_invariant_TV T T' V V' Cv nR γ hT hT' hV hV' hCv hγ had⟩
+
 /-- Compression leg on the existing adiabat: for `0 < T₁`, `0 < V₁`, `0 < r`, `Cv ≠ 0` and
 `γ - 1 = nR / Cv`, the states `(T₁, V₁)` and `(T₂, V₁ / r)` satisfy the integrated adiabatic
 relation `Cv * log (T₂ / T₁) + nR * log (V₂ / V₁) = 0`, hence the invariant
@@ -278,33 +298,16 @@ lemma ottoCompression_adiabat {T₁ V₁ r γ Cv nR : ℝ} (hT₁ : 0 < T₁) (h
     (hr : 0 < r) (hCv : Cv ≠ 0) (hγ : γ - 1 = nR / Cv) :
     Cv * Real.log (ottoCompressedTemp T₁ r γ / T₁) + nR * Real.log (V₁ / r / V₁) = 0 ∧
       ottoCompressedTemp T₁ r γ * (V₁ / r) ^ (γ - 1) = T₁ * V₁ ^ (γ - 1) := by
-  have hT₁' : T₁ ≠ 0 := ne_of_gt hT₁
   have hV₁' : V₁ ≠ 0 := ne_of_gt hV₁
-  have hr' : r ≠ 0 := ne_of_gt hr
-  have hVpos : 0 < V₁ / r := div_pos hV₁ hr
   have hpow_pos : 0 < r ^ (γ - 1) := Real.rpow_pos_of_pos hr _
   have hT₂ : 0 < ottoCompressedTemp T₁ r γ := by
     simp only [ottoCompressedTemp]
     exact mul_pos hT₁ hpow_pos
-  have hTdiv : ottoCompressedTemp T₁ r γ / T₁ = r ^ (γ - 1) := by
+  have hratio : ottoCompressedTemp T₁ r γ / T₁ = (V₁ / (V₁ / r)) ^ (γ - 1) := by
     simp only [ottoCompressedTemp]
+    rw [div_div_cancel₀ hV₁']
     field_simp
-  have hVdiv : V₁ / r / V₁ = r⁻¹ := by
-    field_simp
-  have hlogT : Real.log (ottoCompressedTemp T₁ r γ / T₁) = (γ - 1) * Real.log r := by
-    rw [hTdiv, Real.log_rpow hr]
-  have hlogV : Real.log (V₁ / r / V₁) = -Real.log r := by
-    rw [hVdiv, Real.log_inv]
-  have hCv_eq : Cv * (γ - 1) = nR := by
-    rw [hγ]
-    field_simp
-  have had : Cv * Real.log (ottoCompressedTemp T₁ r γ / T₁)
-      + nR * Real.log (V₁ / r / V₁) = 0 := by
-    rw [hlogT, hlogV]
-    linear_combination Real.log r * hCv_eq
-  refine ⟨had, ?_⟩
-  exact adiabatic_invariant_TV T₁ (ottoCompressedTemp T₁ r γ) V₁ (V₁ / r) Cv nR γ
-    hT₁ hT₂ hV₁ hVpos hCv hγ had
+  exact adiabat_of_temp_ratio hT₁ hT₂ hV₁ (div_pos hV₁ hr) hCv hγ hratio
 
 /-- Expansion leg on the existing adiabat: with also `0 < Cv` and `0 ≤ Qin` (so `T₃ > 0`), the
 states `(T₃, V₁ / r)` and `(T₄, V₁)` satisfy the integrated adiabatic relation, hence
@@ -331,30 +334,14 @@ lemma ottoExpansion_adiabat {T₁ V₁ r γ Cv nR Qin : ℝ} (hT₁ : 0 < T₁) 
   have hexp_pos : 0 < ottoExpandedTemp T₁ r γ Cv Qin := by
     simp only [ottoExpandedTemp]
     exact mul_pos hpeak_pos hpow_exp
-  have hTdiv : ottoExpandedTemp T₁ r γ Cv Qin / ottoPeakTemp T₁ r γ Cv Qin
-      = r ^ (1 - γ) := by
+  have hratio : ottoExpandedTemp T₁ r γ Cv Qin / ottoPeakTemp T₁ r γ Cv Qin
+      = (V₁ / r / V₁) ^ (γ - 1) := by
+    have hVdiv : V₁ / r / V₁ = r⁻¹ := by
+      field_simp
     simp only [ottoExpandedTemp]
+    rw [hVdiv, Real.inv_rpow hr.le, ← Real.rpow_neg hr.le, neg_sub]
     field_simp
-  have hVdiv : V₁ / (V₁ / r) = r := by
-    field_simp
-  have hlogT : Real.log (ottoExpandedTemp T₁ r γ Cv Qin / ottoPeakTemp T₁ r γ Cv Qin)
-      = (1 - γ) * Real.log r := by
-    rw [hTdiv, Real.log_rpow hr]
-  have hlogV : Real.log (V₁ / (V₁ / r)) = Real.log r := by
-    rw [hVdiv]
-  have hCv_eq : Cv * (γ - 1) = nR := by
-    rw [hγ]
-    field_simp
-  have hCv_eq2 : Cv * (1 - γ) = -nR := by
-    linear_combination -hCv_eq
-  have had : Cv * Real.log (ottoExpandedTemp T₁ r γ Cv Qin / ottoPeakTemp T₁ r γ Cv Qin)
-      + nR * Real.log (V₁ / (V₁ / r)) = 0 := by
-    rw [hlogT, hlogV]
-    linear_combination Real.log r * hCv_eq2
-  refine ⟨had, ?_⟩
-  exact adiabatic_invariant_TV (ottoPeakTemp T₁ r γ Cv Qin)
-    (ottoExpandedTemp T₁ r γ Cv Qin) (V₁ / r) V₁ Cv nR γ
-    hpeak_pos hexp_pos hVpos hV₁ hCv' hγ had
+  exact adiabat_of_temp_ratio hpeak_pos hexp_pos hVpos hV₁ hCv' hγ hratio
 
 /-- The loop closes: for `0 < r` and `Cv ≠ 0`, the heat-input leg absorbs
 `Cv * (T₃ - T₂) = Qin`; the closing isochoric leg rejects `Qout = r ^ (1 - γ) * Qin`, because
@@ -582,28 +569,14 @@ lemma dieselExpansion_adiabat {T₁ V₁ r γ Cv nR rc : ℝ} (hT₁ : 0 < T₁)
     simp only [dieselExpandedTemp]
     exact mul_pos hT₃ hpow2
   have hV₃ : 0 < rc * (V₁ / r) := by positivity
-  have hTdiv : dieselExpandedTemp T₁ r γ rc / dieselCutoffTemp T₁ r γ rc
-      = (rc / r) ^ (γ - 1) := by
+  have hratio : dieselExpandedTemp T₁ r γ rc / dieselCutoffTemp T₁ r γ rc
+      = (rc * (V₁ / r) / V₁) ^ (γ - 1) := by
+    have hVdiv : rc * (V₁ / r) / V₁ = rc / r := by
+      field_simp
     simp only [dieselExpandedTemp]
+    rw [hVdiv]
     field_simp
-  have hVdiv : V₁ / (rc * (V₁ / r)) = (rc / r)⁻¹ := by
-    field_simp
-  have hlogT : Real.log (dieselExpandedTemp T₁ r γ rc / dieselCutoffTemp T₁ r γ rc)
-      = (γ - 1) * Real.log (rc / r) := by
-    rw [hTdiv, Real.log_rpow hrcr]
-  have hlogV : Real.log (V₁ / (rc * (V₁ / r))) = -Real.log (rc / r) := by
-    rw [hVdiv, Real.log_inv]
-  have hCveq : Cv * (γ - 1) = nR := by
-    rw [hγ]
-    field_simp
-  have had : Cv * Real.log (dieselExpandedTemp T₁ r γ rc / dieselCutoffTemp T₁ r γ rc)
-      + nR * Real.log (V₁ / (rc * (V₁ / r))) = 0 := by
-    rw [hlogT, hlogV]
-    linear_combination Real.log (rc / r) * hCveq
-  refine ⟨had, ?_⟩
-  exact adiabatic_invariant_TV (dieselCutoffTemp T₁ r γ rc)
-    (dieselExpandedTemp T₁ r γ rc) (rc * (V₁ / r)) V₁ Cv nR γ
-    hT₃ hT₄ hV₃ hV₁ hCv hγ had
+  exact adiabat_of_temp_ratio hT₃ hT₄ hV₃ hV₁ hCv hγ hratio
 
 /-! ### Closure, efficiency and the Otto comparison -/
 
@@ -978,6 +951,63 @@ noncomputable def braytonEfficiency (rp R cp : ℝ) : ℝ := 1 - 1 / braytonTemp
 
 /-! ### D.2. The isentropic legs -/
 
+/-- A unit-mass ideal-gas leg from `(p, T)` to pressure `k p` at the Poisson temperature
+`T' = k ^ (R / cp) * T`, for `0 < R < cp`, `0 < k`, `0 < T`, `0 < p` and the ideal-gas specific
+volumes `p v = R T` and `(k p) v' = R T'`, satisfies the integrated adiabatic relation
+`(cp - R) log (T' / T) + R log (v' / v) = 0` (`cv = cp - R`), hence the invariant `p v ^ γ`,
+`γ = cp / (cp - R)`, of `adiabatic_invariant_pV` at unit mass. -/
+private lemma adiabat_of_pressure_ratio {cp R k T T' p v v' : ℝ} (hR : 0 < R) (hRcp : R < cp)
+    (hk : 0 < k) (hT : 0 < T) (hp : 0 < p) (hv : p * v = R * T) (hv' : k * p * v' = R * T')
+    (hT' : T' = k ^ (R / cp) * T) :
+    (cp - R) * Real.log (T' / T) + R * Real.log (v' / v) = 0 ∧
+      idealGasP 1 R T' v' * v' ^ (cp / (cp - R)) = idealGasP 1 R T v * v ^ (cp / (cp - R)) := by
+  have hcp : 0 < cp := lt_trans hR hRcp
+  have hcp0 : cp ≠ 0 := ne_of_gt hcp
+  have hcv : 0 < cp - R := sub_pos.mpr hRcp
+  have hcv0 : cp - R ≠ 0 := ne_of_gt hcv
+  have ha : 0 < k ^ (R / cp) := Real.rpow_pos_of_pos hk _
+  have ha0 : k ^ (R / cp) ≠ 0 := ne_of_gt ha
+  have hk0 : k ≠ 0 := ne_of_gt hk
+  have hp0 : p ≠ 0 := ne_of_gt hp
+  have hT0 : T ≠ 0 := ne_of_gt hT
+  have hT'pos : 0 < T' := by
+    rw [hT']
+    exact mul_pos ha hT
+  have hvpos : 0 < v := by
+    have h : 0 < p * v := by rw [hv]; exact mul_pos hR hT
+    exact (mul_pos_iff_of_pos_left hp).mp h
+  have hv'pos : 0 < v' := by
+    have h : 0 < k * p * v' := by rw [hv']; exact mul_pos hR hT'pos
+    have hkp : 0 < k * p := mul_pos hk hp
+    exact (mul_pos_iff_of_pos_left hkp).mp h
+  have hv0 : v ≠ 0 := ne_of_gt hvpos
+  have hTratio : T' / T = k ^ (R / cp) := by
+    rw [hT']
+    field_simp
+  have hvratio : v' / v = k ^ (R / cp) / k := by
+    have e1 : k * p * v' = k ^ (R / cp) * (p * v) := by
+      rw [hv, hv', hT']
+      ring
+    have e2 : k * v' = k ^ (R / cp) * v := by
+      have hcancel : p * (k * v') = p * (k ^ (R / cp) * v) := by
+        linear_combination e1
+      exact mul_left_cancel₀ hp0 hcancel
+    rw [div_eq_div_iff hv0 hk0]
+    linear_combination e2
+  have hlog_a : Real.log (k ^ (R / cp)) = (R / cp) * Real.log k := Real.log_rpow hk _
+  have had : (cp - R) * Real.log (T' / T) + R * Real.log (v' / v) = 0 := by
+    rw [hTratio, hvratio, Real.log_div ha0 hk0, hlog_a]
+    field_simp
+    ring
+  refine ⟨had, ?_⟩
+  have hγ : cp / (cp - R) - 1 = 1 * R / (cp - R) := by
+    field_simp
+    ring
+  have had' : (cp - R) * Real.log (T' / T) + 1 * R * Real.log (v' / v) = 0 := by
+    linear_combination had
+  exact adiabatic_invariant_pV 1 R T T' v v' (cp - R) (cp / (cp - R)) (by norm_num) hR hT
+    hT'pos hvpos hv'pos hcv0 hγ had'
+
 /-- Compression leg on the existing adiabat: for `0 < R < cp`, `rp > 0`, `T₁ > 0`, `p₁ > 0` and
 the ideal-gas specific volumes `p₁ v₁ = R T₁` and `(rp p₁) v₂ = R T₂` at `T₂ = a T₁`, the two
 states satisfy the integrated adiabatic relation `(cp - R) log (T₂ / T₁) + R log (v₂ / v₁) = 0`
@@ -989,63 +1019,7 @@ lemma braytonCompression_adiabat {cp R rp T₁ p₁ v₁ v₂ : ℝ} (hR : 0 < R
     (cp - R) * Real.log (braytonCompressedTemp T₁ rp R cp / T₁) + R * Real.log (v₂ / v₁) = 0 ∧
       idealGasP 1 R (braytonCompressedTemp T₁ rp R cp) v₂ * v₂ ^ (cp / (cp - R)) =
         idealGasP 1 R T₁ v₁ * v₁ ^ (cp / (cp - R)) := by
-  have hcp : 0 < cp := lt_trans hR hRcp
-  have hcp0 : cp ≠ 0 := ne_of_gt hcp
-  have hcv : 0 < cp - R := sub_pos.mpr hRcp
-  have hcv0 : cp - R ≠ 0 := ne_of_gt hcv
-  have ha : 0 < braytonTempRatio rp R cp := by
-    simp only [braytonTempRatio]
-    exact Real.rpow_pos_of_pos hrp _
-  have ha0 : braytonTempRatio rp R cp ≠ 0 := ne_of_gt ha
-  have hrp0 : rp ≠ 0 := ne_of_gt hrp
-  have hp₁0 : p₁ ≠ 0 := ne_of_gt hp₁
-  have hT₁0 : T₁ ≠ 0 := ne_of_gt hT₁
-  have hT₂ : 0 < braytonCompressedTemp T₁ rp R cp := by
-    simp only [braytonCompressedTemp]
-    exact mul_pos ha hT₁
-  have hv₁pos : 0 < v₁ := by
-    have h : 0 < p₁ * v₁ := by rw [hv₁]; exact mul_pos hR hT₁
-    exact (mul_pos_iff_of_pos_left hp₁).mp h
-  have hv₂pos : 0 < v₂ := by
-    have h : 0 < rp * p₁ * v₂ := by rw [hv₂]; exact mul_pos hR hT₂
-    have hrp₁ : 0 < rp * p₁ := mul_pos hrp hp₁
-    exact (mul_pos_iff_of_pos_left hrp₁).mp h
-  have hv₁0 : v₁ ≠ 0 := ne_of_gt hv₁pos
-  have hTratio : braytonCompressedTemp T₁ rp R cp / T₁ = braytonTempRatio rp R cp := by
-    simp only [braytonCompressedTemp]
-    field_simp
-  have hvratio : v₂ / v₁ = braytonTempRatio rp R cp / rp := by
-    have e1 : rp * p₁ * v₂ = braytonTempRatio rp R cp * (p₁ * v₁) := by
-      rw [hv₁, hv₂]
-      simp only [braytonCompressedTemp]
-      ring
-    have e2 : rp * v₂ = braytonTempRatio rp R cp * v₁ := by
-      have hcancel : p₁ * (rp * v₂) = p₁ * (braytonTempRatio rp R cp * v₁) := by
-        linear_combination e1
-      exact mul_left_cancel₀ hp₁0 hcancel
-    rw [div_eq_div_iff hv₁0 hrp0]
-    linear_combination e2
-  have hlog_a : Real.log (braytonTempRatio rp R cp) = (R / cp) * Real.log rp := by
-    simp only [braytonTempRatio]
-    exact Real.log_rpow hrp _
-  have hlog_T : Real.log (braytonCompressedTemp T₁ rp R cp / T₁) = (R / cp) * Real.log rp := by
-    rw [hTratio, hlog_a]
-  have hlog_v : Real.log (v₂ / v₁) = Real.log (braytonTempRatio rp R cp) - Real.log rp := by
-    rw [hvratio, Real.log_div ha0 hrp0]
-  have had : (cp - R) * Real.log (braytonCompressedTemp T₁ rp R cp / T₁) +
-      R * Real.log (v₂ / v₁) = 0 := by
-    rw [hlog_T, hlog_v, hlog_a]
-    field_simp
-    ring
-  refine ⟨had, ?_⟩
-  have hγ : cp / (cp - R) - 1 = 1 * R / (cp - R) := by
-    field_simp
-    ring
-  have had' : (cp - R) * Real.log (braytonCompressedTemp T₁ rp R cp / T₁) +
-      1 * R * Real.log (v₂ / v₁) = 0 := by
-    linear_combination had
-  exact adiabatic_invariant_pV 1 R T₁ (braytonCompressedTemp T₁ rp R cp) v₁ v₂ (cp - R)
-    (cp / (cp - R)) (by norm_num) hR hT₁ hT₂ hv₁pos hv₂pos hcv0 hγ had'
+  exact adiabat_of_pressure_ratio hR hRcp hrp hT₁ hp₁ hv₁ hv₂ rfl
 
 /-- Expansion leg on the existing adiabat: for `0 < R < cp`, `rp > 0`, `T₃ > 0`, `p₁ > 0` and
 the ideal-gas specific volumes `(rp p₁) v₃ = R T₃` and `p₁ v₄ = R T₄` at `T₄ = T₃ / a`, the two
@@ -1056,64 +1030,26 @@ lemma braytonExpansion_adiabat {cp R rp T₃ p₁ v₃ v₄ : ℝ} (hR : 0 < R) 
     (cp - R) * Real.log (braytonExpandedTemp T₃ rp R cp / T₃) + R * Real.log (v₄ / v₃) = 0 ∧
       idealGasP 1 R (braytonExpandedTemp T₃ rp R cp) v₄ * v₄ ^ (cp / (cp - R)) =
         idealGasP 1 R T₃ v₃ * v₃ ^ (cp / (cp - R)) := by
-  have hcp : 0 < cp := lt_trans hR hRcp
-  have hcp0 : cp ≠ 0 := ne_of_gt hcp
-  have hcv : 0 < cp - R := sub_pos.mpr hRcp
-  have hcv0 : cp - R ≠ 0 := ne_of_gt hcv
   have ha : 0 < braytonTempRatio rp R cp := by
     simp only [braytonTempRatio]
     exact Real.rpow_pos_of_pos hrp _
   have ha0 : braytonTempRatio rp R cp ≠ 0 := ne_of_gt ha
-  have hrp0 : rp ≠ 0 := ne_of_gt hrp
-  have hp₁0 : p₁ ≠ 0 := ne_of_gt hp₁
-  have hT₃0 : T₃ ≠ 0 := ne_of_gt hT₃
   have hT₄ : 0 < braytonExpandedTemp T₃ rp R cp := by
     simp only [braytonExpandedTemp]
     exact div_pos hT₃ ha
-  have hv₃pos : 0 < v₃ := by
-    have h : 0 < rp * p₁ * v₃ := by rw [hv₃]; exact mul_pos hR hT₃
-    have hrp₁ : 0 < rp * p₁ := mul_pos hrp hp₁
-    exact (mul_pos_iff_of_pos_left hrp₁).mp h
-  have hv₄pos : 0 < v₄ := by
-    have h : 0 < p₁ * v₄ := by rw [hv₄]; exact mul_pos hR hT₄
-    exact (mul_pos_iff_of_pos_left hp₁).mp h
-  have hv₃0 : v₃ ≠ 0 := ne_of_gt hv₃pos
-  have hTratio : braytonExpandedTemp T₃ rp R cp / T₃ = 1 / braytonTempRatio rp R cp := by
+  have hT₃eq : T₃ = braytonTempRatio rp R cp * braytonExpandedTemp T₃ rp R cp := by
     simp only [braytonExpandedTemp]
     field_simp
-  have hvratio : v₄ / v₃ = rp / braytonTempRatio rp R cp := by
-    have e1 : braytonTempRatio rp R cp * (p₁ * v₄) = rp * p₁ * v₃ := by
-      rw [hv₃, hv₄]
-      simp only [braytonExpandedTemp]
-      field_simp
-    have e2 : braytonTempRatio rp R cp * v₄ = rp * v₃ := by
-      have hcancel : p₁ * (braytonTempRatio rp R cp * v₄) = p₁ * (rp * v₃) := by
-        linear_combination e1
-      exact mul_left_cancel₀ hp₁0 hcancel
-    rw [div_eq_div_iff hv₃0 ha0]
-    linear_combination e2
-  have hlog_a : Real.log (braytonTempRatio rp R cp) = (R / cp) * Real.log rp := by
-    simp only [braytonTempRatio]
-    exact Real.log_rpow hrp _
+  -- The expansion `3 → 4` is the compression `4 → 3` from `p₁` to `rp p₁`, traversed backwards.
+  obtain ⟨had, hinv⟩ := adiabat_of_pressure_ratio hR hRcp hrp hT₄ hp₁ hv₄ hv₃ hT₃eq
   have hlog_T : Real.log (braytonExpandedTemp T₃ rp R cp / T₃) =
-      -((R / cp) * Real.log rp) := by
-    rw [hTratio, Real.log_div one_ne_zero ha0, Real.log_one, zero_sub, hlog_a]
-  have hlog_v : Real.log (v₄ / v₃) = Real.log rp - Real.log (braytonTempRatio rp R cp) := by
-    rw [hvratio, Real.log_div hrp0 ha0]
-  have had : (cp - R) * Real.log (braytonExpandedTemp T₃ rp R cp / T₃) +
-      R * Real.log (v₄ / v₃) = 0 := by
-    rw [hlog_T, hlog_v, hlog_a]
-    field_simp
-    ring
-  refine ⟨had, ?_⟩
-  have hγ : cp / (cp - R) - 1 = 1 * R / (cp - R) := by
-    field_simp
-    ring
-  have had' : (cp - R) * Real.log (braytonExpandedTemp T₃ rp R cp / T₃) +
-      1 * R * Real.log (v₄ / v₃) = 0 := by
-    linear_combination had
-  exact adiabatic_invariant_pV 1 R T₃ (braytonExpandedTemp T₃ rp R cp) v₃ v₄ (cp - R)
-    (cp / (cp - R)) (by norm_num) hR hT₃ hT₄ hv₃pos hv₄pos hcv0 hγ had'
+      -Real.log (T₃ / braytonExpandedTemp T₃ rp R cp) := by
+    rw [← Real.log_inv, inv_div]
+  have hlog_v : Real.log (v₄ / v₃) = -Real.log (v₃ / v₄) := by
+    rw [← Real.log_inv, inv_div]
+  refine ⟨?_, hinv.symm⟩
+  rw [hlog_T, hlog_v]
+  linear_combination -had
 
 /-- The compressor exit temperature is forced by the existing isentrope: if a state at pressure
 `rp p₁` with specific volume `v > 0` and temperature `T` obeys the ideal-gas law and lies on the

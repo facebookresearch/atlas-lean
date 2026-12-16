@@ -105,18 +105,10 @@ lemma triangularEdgeChart_surjective : Function.Surjective triangularEdgeChart :
   | _ x y =>
       rw [SimpleGraph.mem_edgeSet, triangularGraph_adj, triangularAdj] at he
       obtain ⟨i, h | h⟩ := he
-      · have hy : y = x + triangularStep i := by
-          ext k
-          have hk := congrFun h k
-          simp only [Pi.sub_apply, Pi.add_apply] at hk ⊢
-          omega
+      · have hy : y = x + triangularStep i := sub_eq_iff_eq_add'.mp h
         refine ⟨(x, i), Subtype.ext ?_⟩
         simp [triangularEdgeChart, triangularIndexedEdge, hy]
-      · have hx : x = y + triangularStep i := by
-          ext k
-          have hk := congrFun h k
-          simp only [Pi.sub_apply, Pi.add_apply] at hk ⊢
-          omega
+      · have hx : x = y + triangularStep i := sub_eq_iff_eq_add'.mp h
         refine ⟨(y, i), Subtype.ext ?_⟩
         simp [triangularEdgeChart, triangularIndexedEdge, hx]
 
@@ -167,22 +159,14 @@ lemma hexagonalEdgeChart_surjective : Function.Surjective hexagonalEdgeChart := 
   | _ u v =>
       rw [SimpleGraph.mem_edgeSet, hexagonalGraph_adj, hexagonalAdj] at he
       rcases he with ⟨hu, hv, i, hi⟩ | ⟨hv, hu, i, hi⟩
-      · have hvSite : v.1 = u.1 + hexagonalStep i := by
-          ext k
-          have hk := congrFun hi k
-          simp only [Pi.sub_apply, Pi.add_apply] at hk ⊢
-          omega
+      · have hvSite : v.1 = u.1 + hexagonalStep i := sub_eq_iff_eq_add'.mp hi
         refine ⟨(u.1, i), Subtype.ext ?_⟩
         apply Sym2.eq_iff.mpr
         left
         constructor
         · exact Prod.ext rfl hu.symm
         · exact Prod.ext hvSite.symm hv.symm
-      · have huSite : u.1 = v.1 + hexagonalStep i := by
-          ext k
-          have hk := congrFun hi k
-          simp only [Pi.sub_apply, Pi.add_apply] at hk ⊢
-          omega
+      · have huSite : u.1 = v.1 + hexagonalStep i := sub_eq_iff_eq_add'.mp hi
         refine ⟨(v.1, i), Subtype.ext ?_⟩
         apply Sym2.eq_iff.mpr
         right

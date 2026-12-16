@@ -12,7 +12,7 @@ public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
-import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -99,45 +99,42 @@ private lemma odd_plus_prod {q : ℂ} (h : ‖q‖ < 1) :
     (euler_ne (norm_sq_lt h)))).mpr (hprod.unique (plus_prod h))]
   exact ho.hasProd
 
+/-- The Jacobi triple product as an integer-exponent sum: for `z ≠ 0` and `‖q‖ < 1`, if the
+products over `n : ℕ` of `1 + z * q ^ (2 * n + 1)` and of `1 + z⁻¹ * q ^ (2 * n + 1)` are `A`
+and `B`, then `∑ n : ℤ, z ^ n * q ^ (n * n) = eulerFunction (q ^ 2) * A * B`. -/
+private lemma jacobi_hasSum {z q : ℂ} (hz : z ≠ 0) (h : ‖q‖ < 1) ⦃A B : ℂ⦄
+    (hA : HasProd (fun n : ℕ ↦ 1 + z * q ^ (2 * n + 1)) A)
+    (hB : HasProd (fun n : ℕ ↦ 1 + z⁻¹ * q ^ (2 * n + 1)) B) :
+    HasSum (fun n : ℤ ↦ z ^ n * q ^ (n * n)) (eulerFunction (q ^ 2) * A * B) := by
+  obtain ⟨hs, _, he⟩ := jacobi_triple_product z q hz h
+  have hm := (hasProd_eulerFunction (norm_sq_lt h)).congr_fun
+    (g := fun n : ℕ ↦ 1 - q ^ (2 * n + 2)) fun n ↦ by ring
+  rw [← ((hm.mul hA).mul hB).tprod_eq, ← he]
+  convert hs.hasSum using 3 with n
+  rw [← zpow_natCast, Int.toNat_of_nonneg (mul_self_nonneg n)]
+
 /-- The square theta series is the triple product at `z = 1`. -/
 private lemma theta_sum {q : ℂ} (h : ‖q‖ < 1) :
     HasSum (fun n : ℤ ↦ q ^ (n * n)) (eulerFunction (q ^ 2) ^ 5 /
       (eulerFunction q ^ 2 * eulerFunction ((q ^ 2) ^ 2) ^ 2)) := by
-  obtain ⟨hs, _, he⟩ := jacobi_triple_product 1 q one_ne_zero h
-  simp only [one_zpow, inv_one, one_mul] at hs he
-  have hm := (hasProd_eulerFunction (norm_sq_lt h)).congr_fun
-    (g := fun n : ℕ ↦ 1 - q ^ (2 * n + 2)) fun n ↦ by ring
-  have hp := ((hm.mul (odd_plus_prod h)).mul (odd_plus_prod h)).tprod_eq
-  rw [hp] at he
-  have hsum := hs.hasSum
-  rw [he] at hsum
-  convert hsum using 1
-  · funext n
-    rw [← zpow_natCast, Int.toNat_of_nonneg (mul_self_nonneg n)]
-  · field_simp [euler_ne h, euler_ne (norm_sq_lt h), euler_ne (norm_sq_lt (norm_sq_lt h))]
+  have hj := jacobi_hasSum one_ne_zero h
+  simp only [one_zpow, inv_one, one_mul] at hj
+  convert hj (odd_plus_prod h) (odd_plus_prod h) using 1
+  field_simp [euler_ne h, euler_ne (norm_sq_lt h), euler_ne (norm_sq_lt (norm_sq_lt h))]
 
 /-- At `z = q` the third product starts at exponent zero, contributing a factor of two. -/
 private lemma shifted_sum {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     HasSum (fun n : ℤ ↦ q ^ (n * n + n)) (2 * eulerFunction ((q ^ 2) ^ 2) ^ 2 /
       eulerFunction (q ^ 2)) := by
-  obtain ⟨hs, _, he⟩ := jacobi_triple_product q q hq h
   have heven := plus_prod (norm_sq_lt h)
-  have hm := (hasProd_eulerFunction (norm_sq_lt h)).congr_fun
-    (g := fun n : ℕ ↦ 1 - q ^ (2 * n + 2)) fun n ↦ by ring
   have hp := heven.congr_fun (g := fun n : ℕ ↦ 1 + q * q ^ (2 * n + 1)) fun n ↦ by ring
-  have head := tprod_eq_zero_mul' (f := fun n : ℕ ↦ 1 + (q ^ 2) ^ n) heven.multipliable
-  have hl := multipliable_one_add_of_summable (f := fun n : ℕ ↦ (q ^ 2) ^ n)
-    (by simpa [norm_pow] using summable_geometric_of_lt_one (norm_nonneg _) (norm_sq_lt h))
-  rw [heven.tprod_eq] at head
-  have ht := hl.hasProd.congr_fun (g := fun n : ℕ ↦ 1 + q⁻¹ * q ^ (2 * n + 1)) fun n ↦ by
+  have hwhole := HasProd.zero_mul (f := fun n : ℕ ↦ 1 + (q ^ 2) ^ n) heven
+  have ht := hwhole.congr_fun (g := fun n : ℕ ↦ 1 + q⁻¹ * q ^ (2 * n + 1)) fun n ↦ by
     rw [pow_succ, ← pow_mul]
     field_simp
-  rw [((hm.mul hp).mul ht).tprod_eq, head] at he
-  have hsum := hs.hasSum
-  rw [he] at hsum
-  convert hsum using 1
+  convert jacobi_hasSum hq h hp ht using 1
   · funext n
-    rw [← zpow_natCast, Int.toNat_of_nonneg (mul_self_nonneg n), ← zpow_add₀ hq, add_comm]
+    rw [← zpow_add₀ hq, add_comm]
   · simp only [pow_zero]
     field_simp [euler_ne (norm_sq_lt h)]
     ring
@@ -201,11 +198,11 @@ open UpperHalfPlane Function
 
 local notation "𝕢" => Periodic.qParam 1
 
-/-- A complex function represented by an integer power series on the punctured unit disk. -/
-private def Represents (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
+-- A complex function represented by an integer power series on the punctured unit disk.
+public def Represents (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
   ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (F.coeff n : ℂ) * 𝕢 τ ^ n) (f (𝕢 τ))
 
-private lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
+public lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
     (hf : Represents F f) (hg : Represents G g) :
     Represents (F * G) (fun q ↦ f q * g q) := by
   intro τ
@@ -216,29 +213,29 @@ private lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
       (by simpa [coeff_map, ι, Represents] using hf)
       (by simpa [coeff_map, ι, Represents] using hg) τ
 
-private lemma Represents.add {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
+public lemma Represents.add {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
     (hf : Represents F f) (hg : Represents G g) :
     Represents (F + G) (fun q ↦ f q + g q) := by
   intro τ
   simpa [add_mul] using (hf τ).add (hg τ)
 
-private lemma represents_const (c : ℤ) : Represents (C c) (fun _ ↦ (c : ℂ)) := by
+public lemma represents_const (c : ℤ) : Represents (C c) (fun _ ↦ (c : ℂ)) := by
   intro τ
   refine (hasSum_ite_eq (0 : ℕ) (c : ℂ)).congr_fun fun n ↦ ?_
   rw [coeff_C]
   split_ifs with h <;> simp_all
 
-private lemma represents_X : Represents X id := by
+public lemma represents_X : Represents X id := by
   intro τ
   simpa +contextual [coeff_X, apply_ite, ite_mul] using hasSum_ite_eq (1 : ℕ) (𝕢 τ)
 
-private lemma Represents.pow {F : ℤ⟦X⟧} {f : ℂ → ℂ} (hf : Represents F f) (n : ℕ) :
+public lemma Represents.pow {F : ℤ⟦X⟧} {f : ℂ → ℂ} (hf : Represents F f) (n : ℕ) :
     Represents (F ^ n) (fun q ↦ f q ^ n) := by
   induction n with
   | zero => simpa using represents_const 1
   | succ n ih => simpa only [pow_succ] using ih.mul hf
 
-private lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
+public lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
     Represents (qEulerProduct k) (fun q ↦ eulerFunction (q ^ k)) := by
   rw [qEulerProduct_eq_expand k hk]
   intro τ
@@ -259,7 +256,7 @@ private lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
     have hd : ¬ k ∣ n := by simpa [dvd_def, eq_comm] using hn
     simp [coeff_expand_of_not_dvd _ _ _ hd]
 
-private lemma Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
+public lemma Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
     (hf : Represents F f) (hg : Represents G g)
     (heq : ∀ q : ℂ, q ≠ 0 → ‖q‖ < 1 → f q = g q) : F = G := by
   have hzero : cuspFunction 1 (0 : ℍ → ℂ) = 0 := by

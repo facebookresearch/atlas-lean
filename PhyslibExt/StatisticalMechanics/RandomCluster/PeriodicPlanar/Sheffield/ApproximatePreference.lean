@@ -216,6 +216,14 @@ lemma rectangleEndpointPreferenceError_nonneg {n m : Nat}
   unfold rectangleEndpointPreferenceError
   positivity
 
+/-- For real-valued functions `f` and `g` on a finite type `ι` and any `i : ι`, `f i` is at
+most `g i` plus the sum of `max (f k - g k) 0` over all `k : ι`. -/
+private lemma le_add_sum_max_sub {ι : Type*} [Fintype ι] (f g : ι → Real) (i : ι) :
+    f i ≤ g i + ∑ k, max (f k - g k) 0 := by
+  have hsum : max (f i - g i) 0 ≤ ∑ k, max (f k - g k) 0 :=
+    Finset.single_le_sum (fun k _ => le_max_right (f k - g k) 0) (Finset.mem_univ i)
+  linarith [le_max_left (f i - g i) 0]
+
 lemma rectangleEndpointPreferenceError_bounds {n m : Nat}
     (bottom top left right : PreferenceGridVertex n m → Real) :
     (∀ i : Fin (n + 1), top (i, 0) ≤ bottom (i, 0) +
@@ -226,77 +234,32 @@ lemma rectangleEndpointPreferenceError_bounds {n m : Nat}
       rectangleEndpointPreferenceError bottom top left right) ∧
     ∀ j : Fin (m + 1), left (Fin.last n, j) ≤ right (Fin.last n, j) +
       rectangleEndpointPreferenceError bottom top left right := by
-  let eB : Fin (n + 1) → Real := fun i =>
-    max (top (i, 0) - bottom (i, 0)) 0
-  let eT : Fin (n + 1) → Real := fun i =>
-    max (bottom (i, Fin.last m) - top (i, Fin.last m)) 0
-  let eL : Fin (m + 1) → Real := fun j =>
-    max (right (0, j) - left (0, j)) 0
-  let eR : Fin (m + 1) → Real := fun j =>
-    max (left (Fin.last n, j) - right (Fin.last n, j)) 0
-  have hsumB (i : Fin (n + 1)) : eB i ≤ ∑ k, eB k := by
-    exact Finset.single_le_sum (s := Finset.univ) (f := eB)
-      (fun k _ => by dsimp only [eB]; exact le_max_right _ _)
-      (Finset.mem_univ i)
-  have hsumT (i : Fin (n + 1)) : eT i ≤ ∑ k, eT k := by
-    exact Finset.single_le_sum (s := Finset.univ) (f := eT)
-      (fun k _ => by dsimp only [eT]; exact le_max_right _ _)
-      (Finset.mem_univ i)
-  have hsumL (j : Fin (m + 1)) : eL j ≤ ∑ k, eL k := by
-    exact Finset.single_le_sum (s := Finset.univ) (f := eL)
-      (fun k _ => by dsimp only [eL]; exact le_max_right _ _)
-      (Finset.mem_univ j)
-  have hsumR (j : Fin (m + 1)) : eR j ≤ ∑ k, eR k := by
-    exact Finset.single_le_sum (s := Finset.univ) (f := eR)
-      (fun k _ => by dsimp only [eR]; exact le_max_right _ _)
-      (Finset.mem_univ j)
-  have hnonnegB : 0 ≤ ∑ k, eB k := by positivity
-  have hnonnegT : 0 ≤ ∑ k, eT k := by positivity
-  have hnonnegL : 0 ≤ ∑ k, eL k := by positivity
-  have hnonnegR : 0 ≤ ∑ k, eR k := by positivity
+  unfold rectangleEndpointPreferenceError
+  have hnonnegB : 0 ≤ ∑ i : Fin (n + 1), max (top (i, 0) - bottom (i, 0)) 0 := by
+    positivity
+  have hnonnegT : 0 ≤ ∑ i : Fin (n + 1),
+      max (bottom (i, Fin.last m) - top (i, Fin.last m)) 0 := by positivity
+  have hnonnegL : 0 ≤ ∑ j : Fin (m + 1), max (right (0, j) - left (0, j)) 0 := by
+    positivity
+  have hnonnegR : 0 ≤ ∑ j : Fin (m + 1),
+      max (left (Fin.last n, j) - right (Fin.last n, j)) 0 := by positivity
   refine ⟨fun i => ?_, fun i => ?_, fun j => ?_, fun j => ?_⟩
-  · have hd : top (i, 0) - bottom (i, 0) ≤ eB i := le_max_left _ _
-    have htotal : eB i ≤
-        (∑ k, eB k) + (∑ k, eT k) + (∑ k, eL k) + ∑ k, eR k := by
-      calc
-        eB i ≤ ∑ k, eB k := hsumB i
-        _ ≤ (∑ k, eB k) + (∑ k, eT k) + (∑ k, eL k) +
-            ∑ k, eR k := by linarith
-    change top (i, 0) ≤ bottom (i, 0) +
-      ((∑ k, eB k) + (∑ k, eT k) + (∑ k, eL k) + ∑ k, eR k)
-    linarith
-  · have hd : bottom (i, Fin.last m) - top (i, Fin.last m) ≤ eT i :=
-      le_max_left _ _
-    have htotal : eT i ≤
-        (∑ k, eB k) + (∑ k, eT k) + (∑ k, eL k) + ∑ k, eR k := by
-      calc
-        eT i ≤ ∑ k, eT k := hsumT i
-        _ ≤ (∑ k, eB k) + (∑ k, eT k) + (∑ k, eL k) +
-            ∑ k, eR k := by linarith
-    change bottom (i, Fin.last m) ≤ top (i, Fin.last m) +
-      ((∑ k, eB k) + (∑ k, eT k) + (∑ k, eL k) + ∑ k, eR k)
-    linarith
-  · have hd : right (0, j) - left (0, j) ≤ eL j := le_max_left _ _
-    have htotal : eL j ≤
-        (∑ k, eB k) + (∑ k, eT k) + (∑ k, eL k) + ∑ k, eR k := by
-      calc
-        eL j ≤ ∑ k, eL k := hsumL j
-        _ ≤ (∑ k, eB k) + (∑ k, eT k) + (∑ k, eL k) +
-            ∑ k, eR k := by linarith
-    change right (0, j) ≤ left (0, j) +
-      ((∑ k, eB k) + (∑ k, eT k) + (∑ k, eL k) + ∑ k, eR k)
-    linarith
-  · have hd : left (Fin.last n, j) - right (Fin.last n, j) ≤ eR j :=
-      le_max_left _ _
-    have htotal : eR j ≤
-        (∑ k, eB k) + (∑ k, eT k) + (∑ k, eL k) + ∑ k, eR k := by
-      calc
-        eR j ≤ ∑ k, eR k := hsumR j
-        _ ≤ (∑ k, eB k) + (∑ k, eT k) + (∑ k, eL k) +
-            ∑ k, eR k := by linarith
-    change left (Fin.last n, j) ≤ right (Fin.last n, j) +
-      ((∑ k, eB k) + (∑ k, eT k) + (∑ k, eL k) + ∑ k, eR k)
-    linarith
+  · linarith [le_add_sum_max_sub (fun i => top (i, 0)) (fun i => bottom (i, 0)) i]
+  · linarith [le_add_sum_max_sub (fun i => bottom (i, Fin.last m))
+      (fun i => top (i, Fin.last m)) i]
+  · linarith [le_add_sum_max_sub (fun j => right (0, j)) (fun j => left (0, j)) j]
+  · linarith [le_add_sum_max_sub (fun j => left (Fin.last n, j))
+      (fun j => right (Fin.last n, j)) j]
+
+/-- If `v N → 1` and `u N ≤ 1`, `v N ≤ 1` for every `N`, then the positive part
+`max (u N - v N) 0` tends to `0`. -/
+private lemma tendsto_max_sub_zero_of_le_one {u v : Nat → Real}
+    (hv : Tendsto v atTop (nhds 1)) (hu : ∀ N, u N ≤ 1) (hv1 : ∀ N, v N ≤ 1) :
+    Tendsto (fun N => max (u N - v N) 0) atTop (nhds 0) := by
+  have hupper : Tendsto (fun N => 1 - v N) atTop (nhds 0) := by
+    simpa using (tendsto_const_nhds (x := (1 : Real))).sub hv
+  exact squeeze_zero (fun _ => le_max_right _ _) (fun N =>
+    max_le (by linarith [hu N]) (by linarith [hv1 N])) hupper
 
 /-- The endpoint error tends to `0` when the preferred boundary connection probabilities tend to
 `1`. -/
@@ -316,46 +279,18 @@ lemma rectangleEndpointPreferenceError_tendsto_zero {n m : Nat}
     (hrightLe : ∀ N x, right N x ≤ 1) :
     Tendsto (fun N => rectangleEndpointPreferenceError
       (bottom N) (top N) (left N) (right N)) atTop (nhds 0) := by
-  have htermBottom (i : Fin (n + 1)) : Tendsto (fun N =>
-      max (top N (i, 0) - bottom N (i, 0)) 0) atTop (nhds 0) := by
-    have hupper : Tendsto (fun N => 1 - bottom N (i, 0)) atTop (nhds 0) := by
-      simpa using (tendsto_const_nhds (x := (1 : Real))).sub (hbottomOne i)
-    exact squeeze_zero (fun _ => le_max_right _ _) (fun N =>
-      max_le (by linarith [htopLe N (i, 0)])
-        (by linarith [hbottomLe N (i, 0)])) hupper
-  have htermTop (i : Fin (n + 1)) : Tendsto (fun N =>
-      max (bottom N (i, Fin.last m) - top N (i, Fin.last m)) 0)
-      atTop (nhds 0) := by
-    have hupper : Tendsto (fun N => 1 - top N (i, Fin.last m))
-        atTop (nhds 0) := by
-      simpa using (tendsto_const_nhds (x := (1 : Real))).sub (htopOne i)
-    exact squeeze_zero (fun _ => le_max_right _ _) (fun N =>
-      max_le (by linarith [hbottomLe N (i, Fin.last m)])
-        (by linarith [htopLe N (i, Fin.last m)])) hupper
-  have htermLeft (j : Fin (m + 1)) : Tendsto (fun N =>
-      max (right N (0, j) - left N (0, j)) 0) atTop (nhds 0) := by
-    have hupper : Tendsto (fun N => 1 - left N (0, j)) atTop (nhds 0) := by
-      simpa using (tendsto_const_nhds (x := (1 : Real))).sub (hleftOne j)
-    exact squeeze_zero (fun _ => le_max_right _ _) (fun N =>
-      max_le (by linarith [hrightLe N (0, j)])
-        (by linarith [hleftLe N (0, j)])) hupper
-  have htermRight (j : Fin (m + 1)) : Tendsto (fun N =>
-      max (left N (Fin.last n, j) - right N (Fin.last n, j)) 0)
-      atTop (nhds 0) := by
-    have hupper : Tendsto (fun N => 1 - right N (Fin.last n, j))
-        atTop (nhds 0) := by
-      simpa using (tendsto_const_nhds (x := (1 : Real))).sub (hrightOne j)
-    exact squeeze_zero (fun _ => le_max_right _ _) (fun N =>
-      max_le (by linarith [hleftLe N (Fin.last n, j)])
-        (by linarith [hrightLe N (Fin.last n, j)])) hupper
-  have hsumBottom := tendsto_finsetSum Finset.univ
-    (fun i _ => htermBottom i)
-  have hsumTop := tendsto_finsetSum Finset.univ
-    (fun i _ => htermTop i)
-  have hsumLeft := tendsto_finsetSum Finset.univ
-    (fun j _ => htermLeft j)
-  have hsumRight := tendsto_finsetSum Finset.univ
-    (fun j _ => htermRight j)
+  have hsumBottom := tendsto_finsetSum Finset.univ (fun i _ =>
+    tendsto_max_sub_zero_of_le_one (hbottomOne i)
+      (fun N => htopLe N (i, 0)) (fun N => hbottomLe N (i, 0)))
+  have hsumTop := tendsto_finsetSum Finset.univ (fun i _ =>
+    tendsto_max_sub_zero_of_le_one (htopOne i)
+      (fun N => hbottomLe N (i, Fin.last m)) (fun N => htopLe N (i, Fin.last m)))
+  have hsumLeft := tendsto_finsetSum Finset.univ (fun j _ =>
+    tendsto_max_sub_zero_of_le_one (hleftOne j)
+      (fun N => hrightLe N (0, j)) (fun N => hleftLe N (0, j)))
+  have hsumRight := tendsto_finsetSum Finset.univ (fun j _ =>
+    tendsto_max_sub_zero_of_le_one (hrightOne j)
+      (fun N => hleftLe N (Fin.last n, j)) (fun N => hrightLe N (Fin.last n, j)))
   simpa [rectangleEndpointPreferenceError] using
     (((hsumBottom.add hsumTop).add hsumLeft).add hsumRight)
 

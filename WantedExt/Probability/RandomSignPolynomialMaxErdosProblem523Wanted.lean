@@ -18,7 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import WantedExt.Probability.RandomSignSequenceShared
+public import MathlibExt.Probability.RandomSignSequenceShared
 
 @[expose] public section
 
@@ -26,7 +26,7 @@ namespace MathlibExt.Probability.RandomSignPolynomialMaxErdosProblem523Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #523, https://www.erdosproblems.com/523 (status
-PROVED). UnsolvedMath record UM-30006916 (`EP-523`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006916 (`EP-523`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Random signs are any sequence of measurable, independent, almost surely `±1` random variables, each
 equal to `1` with probability `1/2`, on an arbitrary probability space. The maximum over the circle

@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.BinomialSmallPrimeFactorErdosProblem384Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #384, https://www.erdosproblems.com/384 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006848 (`EP-384`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006848 (`EP-384`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The bound is `p ≤ n/2` (written `2p ≤ n`), as in Ecklund's theorem and formal-conjectures: with the
 strict bound printed on the page the statement fails, for example `C(4, 2) = 2 · 3` and `C(6, 2) = 3

@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -113,11 +113,6 @@ variable (𝓞) in
 representation. -/
 def traceSubalgebra {A : ProartinianCat 𝓞} (ρ : G →ₜ* GL n A) : Subalgebra 𝓞 A.carrier :=
   (Algebra.adjoin 𝓞 (traceSet 𝓞 ρ)).topologicalClosure
-
-omit [IsLocalRing 𝓞] in
-theorem isClosed_traceSubalgebra {A : ProartinianCat 𝓞} (ρ : G →ₜ* GL n A) :
-    IsClosed ((traceSubalgebra 𝓞 ρ : Subalgebra 𝓞 A.carrier) : Set A.carrier) :=
-  Subalgebra.isClosed_topologicalClosure _
 
 omit [IsLocalRing 𝓞] in
 theorem trace_mem_traceSubalgebra {A : ProartinianCat 𝓞} (ρ : G →ₜ* GL n A) (g : G) :

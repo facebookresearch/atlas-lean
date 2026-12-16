@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.DiophantineApproximationMeasureLimitErdosProbl
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1001, https://www.erdosproblems.com/1001 (status
-SOLVED). UnsolvedMath record UM-30007119 (`EP-1001`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007119 (`EP-1001`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The parameters range over `A > 0` and `c > 1`, as in Erdős, Szüsz and Turán and in the resolving
 papers. `x` is an integer and `y` a natural number; the measure is Lebesgue measure on `ℝ` of a

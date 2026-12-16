@@ -29,7 +29,7 @@ namespace MathlibExt.Combinatorics.DistributiveLatticeChainPolynomialAMR156Probl
 /-!
 Source: R. P. Stanley, Positivity Problems and Conjectures in Algebraic Combinatorics (1999),
 Problem 20' (chain polynomial of a finite distributive lattice). UnsolvedMath record UM-00801195
-(`AMR-156-0021`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-156-0021`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A finite distributive lattice is a type with `DistribLattice` and `Fintype` instances; chains are
 finite subsets totally ordered by `≤` (the empty chain gives `c_0 = 1`). `C(L, t)` is nonzero, so
@@ -283,7 +283,7 @@ private lemma evalNormSq_spec (a b : ℚ) :
   simp [Complex.normSq_apply, evalNormSq]
 
 /--
-**Stanley's Problem 20' has a negative answer.** It is not true that for every finite
+**Negation of Stanley's Problem 20', as a statement.** It is not true that for every finite
 distributive lattice $L$ every complex root of the chain polynomial $C(L, t)$ is real, where
 $C(L, t) = \sum_{k \ge 0} c_k(L)\, t^k$ and $c_k(L)$ is the number of $k$-element chains of $L$.
 
