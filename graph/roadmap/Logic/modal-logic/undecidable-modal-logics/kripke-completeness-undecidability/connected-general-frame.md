@@ -1,12 +1,10 @@
 # Connected general frame
 
-Let $S$ be a finite set of positive integers. A [general frame](general-frames-for-polymodal-logics.md) $(\mathbf W, P)$ for $\mathbf K_S$, with $\mathbf W = (W, (\prec_i)_{i \in S})$, is *connected* if the smallest equivalence relation on $W$ that contains the relation $\prec_i$ for every $i \in S$ is $W \times W$.
+Let $S$ be a finite set of positive integers. A [general frame](general-frames-for-polymodal-logics.md) $(\mathbf W, P)$ for $\mathbf K_S$, with $\mathbf W = (W, (\prec_i)_{i \in S})$, is *connected* if $W \times W$ is the least equivalence relation on $W$ that includes $\prec_i$ for each $i \in S$.
 
 The page assumes that $S$ is finite.
 
 ## Remarks
-
-The source states: "A general frame $(W, P)$ is *connected* if the smallest equivalence relation containing all the $\prec_i$'s is $W \times W$" (Thomason, p. 342).
 
 The page adds the assumption that $S$ is finite, as the signatures of the linked syntax are.
 

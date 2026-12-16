@@ -1,14 +1,12 @@
 # General frames determine a finitely axiomatized normal polymodal logic
 
-Let $S$ be a finite set of positive integers, $\mathcal L_S$ the set of formulas of [normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md) in the signature $S$, and $\alpha, \beta \in \mathcal L_S$. Then $\alpha$ is a thesis of $\mathbf K_S \oplus \{\beta\}$, the least normal modal logic in the signature $S$ that contains $\beta$, if and only if $\alpha$ is valid on every [general frame](general-frames-for-polymodal-logics.md) for $\mathbf K_S$ on which $\beta$ is valid.
+Let $S$ be a finite set of positive integers, $\mathcal L_S$ the set of formulas of [normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md) in the signature $S$, and $\alpha, \beta \in \mathcal L_S$. Then $\alpha$ is a thesis of $\mathbf K_S \oplus \{\beta\}$, the least normal modal logic in the signature $S$ that contains $\beta$, exactly when $\alpha$ is valid on each [general frame](general-frames-for-polymodal-logics.md) for $\mathbf K_S$ on which $\beta$ is valid.
 
 The page assumes that $S$ is finite.
 
 ## Remarks
 
-The source states: "It is easily seen (cf. [4]) that $\alpha$ is a thesis of $K_S(\beta)$ if and only if $\alpha$ is valid on every general frame on which $\beta$ is valid" (Thomason, p. 342).
-
-Holliday and Litak state the unimodal form for sets of axioms: "Then it can be shown that there is an exact match between $\vDash_G$ and the derivability relation $\vdash^{mnu}_{\mathsf K}$ above: $\Sigma \vDash_G \varphi$ iff $\varphi$ belongs to the smallest normal modal logic containing $\Sigma$." (p. 9).
+The source's claims beyond the statement above. Holliday and Litak state the unimodal form for an arbitrary set $\Sigma$ of axioms: a formula $\varphi$ follows from $\Sigma$ over general frames, written $\Sigma \vDash_G \varphi$, exactly when $\varphi$ belongs to the least normal modal logic that contains $\Sigma$ (p. 9).
 
 The page adds the assumption that $S$ is finite, as the signatures of the linked syntax are.
 

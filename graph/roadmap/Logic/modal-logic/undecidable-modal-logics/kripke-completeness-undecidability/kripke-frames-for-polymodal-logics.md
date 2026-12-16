@@ -16,8 +16,6 @@ The page assumes that $S$ is finite.
 
 ## Remarks
 
-The source states: "We shall consider logics with several necessity operators: if $S \subseteq N = \{1, 2, \ldots\}$ let $K_S$ be the logic whose language has $\neg$, $\vee$, and distinct unary operators $\Box_i$ for $i \in S$, and which has the axioms and rules of $K$ for each $\Box_i$." (Thomason, p. 341), "Let $\mathrm{Fla}_S$ be the set of all formulas of $K_S$." (p. 341), and "A *Kripke frame* $W$ for $K_S$ consists of a non-empty set $W$ together with binary relations $\prec_i$ $(i \in S)$ on $W$. The relation $W \models \beta$ ($\beta$ is *valid on* $W$) is defined as follows: a *valuation* $\theta$ assigns to each $\alpha \in \mathrm{Fla}_S$ a subset $\theta(\alpha)$ of $W$ subject to the conditions $\theta(\neg\alpha) = W - \theta(\alpha)$, $\theta(\alpha \vee \beta) = \theta(\alpha) \cup \theta(\beta)$, $\theta(\Box_i\alpha) = \{w \mid (\forall v)(w \prec_i v \Rightarrow v \in \theta(\alpha))\}$, and $W \models \beta$ if $\theta(\beta) = W$ for every valuation $\theta$." (p. 341).
-
 The page adds the assumption that $S$ is finite, as the signatures of the linked syntax are.
 
 ## Depends on

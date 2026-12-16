@@ -1,12 +1,10 @@
 # Connected, refined general frames determine a finitely axiomatized normal polymodal logic
 
-Let $S$ be a finite set of positive integers, $\mathcal L_S$ the set of formulas of [normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md) in the signature $S$, and $\alpha, \beta \in \mathcal L_S$. Then $\alpha$ is a thesis of $\mathbf K_S \oplus \{\beta\}$, the least normal modal logic in the signature $S$ that contains $\beta$, if and only if $\alpha$ is valid on every [connected](connected-general-frame.md), [refined](refined-general-frame.md) [general frame](general-frames-for-polymodal-logics.md) for $\mathbf K_S$ on which $\beta$ is valid.
+Let $S$ be a finite set of positive integers, $\mathcal L_S$ the set of formulas of [normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md) in the signature $S$, and $\alpha, \beta \in \mathcal L_S$. Then $\alpha$ is a thesis of $\mathbf K_S \oplus \{\beta\}$, the least normal modal logic in the signature $S$ that contains $\beta$, exactly when $\alpha$ is valid on each [connected](connected-general-frame.md), [refined](refined-general-frame.md) [general frame](general-frames-for-polymodal-logics.md) for $\mathbf K_S$ on which $\beta$ is valid.
 
 The page assumes that $S$ is finite.
 
 ## Remarks
-
-The source states: "Hence $K_S(\beta) \vdash \alpha$ if and only if $\alpha$ is valid on every connected, refined, general frame on which $\beta$ is valid." (Thomason, p. 342).
 
 The page adds the assumption that $S$ is finite, as the signatures of the linked syntax are.
 
