@@ -36,8 +36,9 @@ the action is transitive when `E` is path-connected (`IsCoveringMap.exists_monod
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 1.3, p. 56 and
-  Proposition 1.32 (p. 61).
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Section 1.3, p. 56
+  and Proposition 1.32 (p. 61). Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -55,7 +56,7 @@ include hp
 
 /-- **The number of sheets of a covering map is locally constant.** For a covering map
 $p : E \to X$, the cardinality of the fiber $p^{-1}(x)$ is a locally constant function of
-$x \in X$. Stated in A. Hatcher, *Algebraic Topology*, Section 1.3, p. 56. -/
+$x \in X$. Stated in A. Hatcher, *Algebraic Topology* (online edition), Section 1.3, p. 56. -/
 theorem isLocallyConstant_cardinalMk_fiber :
     IsLocallyConstant fun x : X ↦ Cardinal.mk (p ⁻¹' {x}) := by
   refine (IsLocallyConstant.iff_eventually_eq _).2 fun x ↦ ?_
@@ -66,8 +67,8 @@ theorem isLocallyConstant_cardinalMk_fiber :
 
 /-- **A covering map of a preconnected space has a constant number of sheets.** For a covering map
 $p : E \to X$ with $X$ preconnected, any two fibers $p^{-1}(x)$ and $p^{-1}(y)$ have the same
-cardinality. Stated in A. Hatcher, *Algebraic Topology*, Section 1.3, p. 56, for connected
-$X$. -/
+cardinality. Stated in A. Hatcher, *Algebraic Topology* (online edition), Section 1.3, p. 56,
+for connected $X$. -/
 theorem cardinalMk_fiber_eq [PreconnectedSpace X] (x y : X) :
     Cardinal.mk (p ⁻¹' {x}) = Cardinal.mk (p ⁻¹' {y}) :=
   hp.isLocallyConstant_cardinalMk_fiber.apply_eq_of_preconnectedSpace x y
@@ -77,8 +78,8 @@ be a covering map with $E$ path-connected, and let $e$ be a point of $E$ over $x
 $H = p_*\pi_1(E, e)$, a subgroup of $\pi_1(X, x)$, where the product $\gamma\delta$ of two loop
 classes traverses $\delta$ first. Sending the coset $\gamma H$ to the endpoint of the lift of
 $\gamma$ starting at $e$ is a well-defined bijection from the cosets of $H$ onto the fiber
-$p^{-1}(x)$. This is the bijection constructed in the proof of A. Hatcher, *Algebraic Topology*,
-Proposition 1.32, p. 61. -/
+$p^{-1}(x)$. This is the bijection constructed in the proof of A. Hatcher, *Algebraic Topology*
+(online edition), Proposition 1.32, p. 61. -/
 noncomputable def quotientRangeEquivFiber [PathConnectedSpace E] {x : X} (e : p ⁻¹' {x}) :
     FundamentalGroup X x ⧸ (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ e.2).range ≃
       p ⁻¹' {x} :=
@@ -96,8 +97,8 @@ noncomputable def quotientRangeEquivFiber [PathConnectedSpace E] {x : X} (e : p 
 /-- **The fiber point of a coset is the endpoint of a lift.** Let $p : E \to X$ be a covering map
 with $E$ path-connected, $e$ a point of $E$ over $x$ and $\gamma \in \pi_1(X, x)$. The bijection
 from the cosets of $p_*\pi_1(E, e)$ onto the fiber $p^{-1}(x)$ sends the coset of $\gamma$ to the
-endpoint of the lift of $\gamma$ starting at $e$. A. Hatcher, *Algebraic Topology*, proof of
-Proposition 1.32, p. 61. -/
+endpoint of the lift of $\gamma$ starting at $e$. A. Hatcher, *Algebraic Topology* (online
+edition), proof of Proposition 1.32, p. 61. -/
 theorem quotientRangeEquivFiber_mk [PathConnectedSpace E] {x : X} (e : p ⁻¹' {x})
     (γ : FundamentalGroup X x) :
     hp.quotientRangeEquivFiber e (QuotientGroup.mk γ) = hp.monodromy γ.asHom e :=
@@ -106,8 +107,8 @@ theorem quotientRangeEquivFiber_mk [PathConnectedSpace E] {x : X} (e : p ⁻¹' 
 /-- **The number of sheets is the index of $p_*\pi_1(E, e)$.** Let $p : E \to X$ be a covering
 map with $E$ path-connected, and let $e$ be a point of $E$ over $x \in X$. Then the cardinality
 of the fiber $p^{-1}(x)$ equals the index of the subgroup $p_*\pi_1(E, e)$ in $\pi_1(X, x)$, that
-is, the cardinality of its set of cosets. A. Hatcher, *Algebraic Topology*, Proposition 1.32,
-p. 61, states this for a covering space with $X$ and $E$ both path-connected. -/
+is, the cardinality of its set of cosets. A. Hatcher, *Algebraic Topology* (online edition),
+Proposition 1.32, p. 61, states this for a covering space with $X$ and $E$ both path-connected. -/
 theorem lift_cardinalMk_fiber_eq_lift_cardinalMk_quotient [PathConnectedSpace E] {x : X}
     (e : p ⁻¹' {x}) :
     Cardinal.lift.{v} (Cardinal.mk (p ⁻¹' {x})) =
@@ -118,8 +119,8 @@ theorem lift_cardinalMk_fiber_eq_lift_cardinalMk_quotient [PathConnectedSpace E]
 /-- **A finite number of sheets is the index of $p_*\pi_1(E, e)$.** Let $p : E \to X$ be a
 covering map with $E$ path-connected, and let $e$ be a point of $E$ over $x \in X$. The number of
 points of the fiber $p^{-1}(x)$ equals the index of $p_*\pi_1(E, e)$ in $\pi_1(X, x)$, where an
-infinite fiber and an infinite index both count as $0$. A. Hatcher, *Algebraic Topology*,
-Proposition 1.32, p. 61, states this for a covering space with $X$ and $E$ both
+infinite fiber and an infinite index both count as $0$. A. Hatcher, *Algebraic Topology*
+(online edition), Proposition 1.32, p. 61, states this for a covering space with $X$ and $E$ both
 path-connected. -/
 theorem natCard_fiber_eq_index [PathConnectedSpace E] {x : X} (e : p ⁻¹' {x}) :
     Nat.card (p ⁻¹' {x}) = (FundamentalGroup.mapOfEq ⟨p, hp.continuous⟩ e.2).range.index := by
