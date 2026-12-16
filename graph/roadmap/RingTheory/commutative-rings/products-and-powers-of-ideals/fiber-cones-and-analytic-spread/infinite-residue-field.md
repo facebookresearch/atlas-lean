@@ -4,6 +4,7 @@ Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfr
 
 ## Depends on
 
+- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [Minimal reductions and basic ideals](minimal-reduction.md)
 - [Analytic spread as the dimension of the fiber cone](analytic-spread.md)
 - [Every reduction needs at least the analytic spread in generators](generator-bound.md)
@@ -19,10 +20,6 @@ Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfr
 ## Expansion
 
 Graded Noether normalization over an infinite field must give parameters in degree one in the subalgebra coming from the reduction. Arbitrary degrees do not suffice here. Lift their classes to elements of the given reduction.
-
-## Related results
-
-- [Reduction of an ideal](https://github.com/facebookresearch/atlas-lean/blob/856e1f2b866cfa04aad7dc8987d93dad62d435a3/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 
 ## Sources
 

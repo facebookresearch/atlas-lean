@@ -20,7 +20,7 @@ Use graded Noether normalization over an arbitrary field with homogeneous parame
 
 ## Related results
 
-- [Reduction of an ideal](https://github.com/facebookresearch/atlas-lean/blob/856e1f2b866cfa04aad7dc8987d93dad62d435a3/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
+- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 
 ## Sources
 

@@ -4,6 +4,7 @@ Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfr
 
 ## Depends on
 
+- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [The fiber cone of an ideal](fiber-cone.md)
 - [Detecting a reduction of an ideal power in the fiber cone](finite-over-the-fiber-subalgebra.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
@@ -16,10 +17,6 @@ Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfr
 ## Expansion
 
 Corollary 8.2.2 gives the degree bound for homogeneous module generators in the Rees algebra; transferring the bound to its fiber uses Nakayama’s lemma.
-
-## Related results
-
-- [Reduction of an ideal](https://github.com/facebookresearch/atlas-lean/blob/856e1f2b866cfa04aad7dc8987d93dad62d435a3/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 
 ## Sources
 

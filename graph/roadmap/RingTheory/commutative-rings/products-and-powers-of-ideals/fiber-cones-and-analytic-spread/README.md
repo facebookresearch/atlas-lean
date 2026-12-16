@@ -25,7 +25,7 @@ The fiber cone collects the spaces $I^d/\mathfrak m I^d$ of an ideal in a Noethe
 
 ## Related results
 
-- [Reduction of an ideal](https://github.com/facebookresearch/atlas-lean/blob/856e1f2b866cfa04aad7dc8987d93dad62d435a3/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
+- [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md)
 - [Degree-one generators of the Rees algebra](https://github.com/facebookresearch/atlas-lean/blob/9e885141780c33ec7d8293980028f6a70223e872/graph/roadmap/RingTheory/ideals-and-constructions/affine-dilatations/rees-degree-one-generators.md)
 - [The Rees algebra of a finitely generated ideal is of finite type](https://github.com/facebookresearch/atlas-lean/blob/9e885141780c33ec7d8293980028f6a70223e872/graph/roadmap/RingTheory/ideals-and-constructions/affine-dilatations/finite-type-rees-algebra.md)
 
