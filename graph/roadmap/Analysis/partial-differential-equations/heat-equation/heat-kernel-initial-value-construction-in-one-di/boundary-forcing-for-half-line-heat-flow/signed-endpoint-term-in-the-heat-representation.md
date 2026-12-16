@@ -1,6 +1,6 @@
 # Signed endpoint term in the heat representation
 
-Let $u$ be a classical solution of $u_t=ku_{xx}$ on the positive half-line, in the sub-Gaussian growth class, with initial temperature $g$ and continuous temperature and derivative traces at the left endpoint. For either reflected kernel $G$ and $x,t>0$,
+Let $u$ be a classical solution of $u_t=ku_{xx}$ on the positive half-line, in the sub-Gaussian growth class, with initial temperature $g$. For each $x>0$, $u(x,t)\to g(x)$ as $t\downarrow0$. The endpoint traces are continuous for $t>0$, and the derivative trace belongs to $L^1(0,T)$ for every finite $T>0$. For either reflected kernel $G$ and $x,t>0$,
 
 $$u(x,t)=\int_0^\infty G(x,y,t)g(y)\,dy+k\int_0^t\!\big[\partial_yG(x,0,t-\tau)u(0,\tau)-G(x,0,t-\tau)u_x(0,\tau)\big]d\tau.$$
 
