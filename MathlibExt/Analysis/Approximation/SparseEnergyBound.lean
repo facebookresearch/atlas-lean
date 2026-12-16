@@ -118,7 +118,7 @@ private lemma blockNormSum_ne {n : Type*} [Fintype n] [DecidableEq n]
 
 private lemma apply_restrictVec_le_blockNormSum
     {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (A : Matrix m n ℂ) (r : ℕ) (hr : 0 < r) (C : ℝ) (_hC : 0 ≤ C)
+    (A : Matrix m n ℂ) (r : ℕ) (hr : 0 < r) (C : ℝ)
     (hA : ∀ S : Finset n, S.card ≤ r → ∀ z : EuclideanSpace ℂ n,
       (∀ i ∉ S, z i = 0) → ‖Matrix.toEuclideanLin A z‖ ≤ C * ‖z‖)
     (x : EuclideanSpace ℂ n) (l : List n) (hl : l.Nodup) :
@@ -323,7 +323,7 @@ public theorem norm_toEuclideanLin_le_of_sparse {m n : Type*} [Fintype m] [Finty
     ‖Matrix.toEuclideanLin A x‖
         = ‖Matrix.toEuclideanLin A (restrictVec l.toFinset x)‖ := by rw [hres]
     _ ≤ Real.sqrt (1 + δ) * blockNormSum r hr x l :=
-      apply_restrictVec_le_blockNormSum A r hr (Real.sqrt (1 + δ)) (Real.sqrt_nonneg _) hA x l hl
+      apply_restrictVec_le_blockNormSum A r hr (Real.sqrt (1 + δ)) hA x l hl
     _ ≤ Real.sqrt (1 + δ) * (‖restrictVec l.toFinset x‖ +
           (∑ i ∈ l.toFinset, ‖x i‖) / Real.sqrt r) := by
             exact mul_le_mul_of_nonneg_left (blockNormSum_le r hr x l hl hsorted)
