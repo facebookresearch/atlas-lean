@@ -1,6 +1,6 @@
 # Testing weak convergence against an orthonormal basis
 
-Let $(b_i)_{i\in I}$ be an orthonormal basis of a Hilbert space $H$: the $b_i$ have norm one, $\langle b_i,b_j\rangle=0$ for $i\ne j$, and their finite linear combinations are dense in $H$ in norm. Fix a vector $x\in H$ and a sequence $(x_n)$ in $H$. The following conditions are equivalent:
+Let $(b_i)_{i\in I}$ be an orthonormal basis of a Hilbert space $H$ over $\mathbb K$, where $\mathbb K$ is the real or complex field: the $b_i$ have norm one, $\langle b_i,b_j\rangle=0$ for $i\ne j$, and their finite linear combinations are dense in $H$ in norm. Fix a vector $x\in H$ and a sequence $(x_n)$ in $H$. The following conditions are equivalent:
 
 1. The sequence converges weakly to $x$: for every $y\in H$, the scalars $\langle x_n,y\rangle$ converge to $\langle x,y\rangle$.
 2. There is a real constant $M$ with $\|x_n\|\le M$ for every $n$, and for each $i\in I$ one has $\langle x_n,b_i\rangle\to\langle x,b_i\rangle$ as $n\to\infty$.
@@ -14,7 +14,7 @@ Let $(b_i)_{i\in I}$ be an orthonormal basis of a Hilbert space $H$: the $b_i$ h
 ## Proof depends on
 
 - [Riesz representation theorem for Hilbert spaces](../riesz-representation-hilbert.md): inner-product testing gives convergence under every continuous linear functional, using conjugate symmetry if the fixed vector is in the other slot.
-- [Weakly convergent sequences are norm-bounded (weak topology form)](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/bdd-above-norm-range-of-tendsto-weak-spa.md): applied after identifying the inner-product and weak-topology tests.
+- [Weakly convergent sequences are norm-bounded](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/bdd-above-norm-range-of-forall-tendsto.md): boundedness follows by testing against every continuous linear functional supplied by Riesz representation.
 
 ## Expansion
 
