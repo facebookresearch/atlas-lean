@@ -253,8 +253,9 @@ lemma fourierCreation_apply (q : Circle) (k : ZMod N) :
   rw [Matrix.conjTranspose_smul, site_annihilation_adjoint]
   rfl
 
-/-- Bilinearity of the anticommutator of two finite linear combinations. -/
-private lemma weighted_anticommutator (f g : ZMod N → ℂ)
+/-- For N ≥ 1, the anticommutator of two complex weighted original-spin matrix
+sums is the doubly weighted sum of their pair anticommutators. -/
+lemma weighted_anticommutator (f g : ZMod N → ℂ)
     (A B : ZMod N → Operator N) :
     (∑ j, f j • A j) * (∑ k, g k • B k) +
       (∑ k, g k • B k) * (∑ j, f j • A j) =
