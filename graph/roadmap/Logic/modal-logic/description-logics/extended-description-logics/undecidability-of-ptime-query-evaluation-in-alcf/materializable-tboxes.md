@@ -3,15 +3,13 @@
 Let $\mathcal T$ be an [$\mathcal{ALCFI}$-TBox](tboxes-of-alc-alci-alcf-and-alcfi.md) and $Q$ one of the classes CQ, PEQ, ELIQ and ELQ of [conjunctive and positive existential queries](positive-existential-and-conjunctive-queries.md) and of [instance queries](el-and-eli-instance-queries.md).
 
 1. A model $\mathcal I$ of $\mathcal T$ and an [ABox](aboxes-under-the-standard-name-assumption.md) $\mathcal A$, finite or infinite, is a $Q$-*materialization* of $\mathcal T$ and $\mathcal A$ if, for every query $q(\vec x) \in Q$ and every tuple $\vec a$ of individual names in $\mathsf{Ind}(\mathcal A)$ of the length of $\vec x$, $\mathcal I \models q(\vec a)$ if and only if $\mathcal T, \mathcal A \models q(\vec a)$ ($\vec a$ is a [certain answer](certain-answers-over-a-tbox-and-an-abox.md)).
-2. $\mathcal T$ is $Q$-*materializable* if, for every ABox $\mathcal A$ that is consistent w.r.t. $\mathcal T$, there is a $Q$-materialization of $\mathcal T$ and $\mathcal A$.
+2. $\mathcal T$ is $Q$-*materializable* if a $Q$-materialization of $\mathcal T$ and $\mathcal A$ exists for each ABox $\mathcal A$ that is consistent w.r.t. $\mathcal T$.
 
 A *materialization* is a PEQ-materialization, and $\mathcal T$ is *materializable* if it is PEQ-materializable.
 
 ## Remarks
 
-The source states: "Definition 3.1. Let $\mathcal T$ be an $\mathcal{ALCFI}$-TBox and $Q \in \{\mathrm{CQ}, \mathrm{PEQ}, \mathrm{ELIQ}, \mathrm{ELQ}\}$. Then (1) a model $\mathcal I$ of $\mathcal T$ and an ABox $\mathcal A$ is a $Q$-materialization of $\mathcal T$ and $\mathcal A$ if for all queries $q(\vec x) \in Q$ and $\vec a \subseteq \mathsf{Ind}(\mathcal A)$, we have $\mathcal I \models q(\vec a)$ iff $\mathcal T, \mathcal A \models q(\vec a)$; (2) $\mathcal T$ is $Q$-materializable if for every ABox $\mathcal A$ that is consistent w.r.t. $\mathcal T$, there exists a $Q$-materialization of $\mathcal T$ and $\mathcal A$." (p. 10), after describing a materialization as "a (potentially infinite) model of $\mathcal T$ and $\mathcal A$ that gives the same answers to queries in $Q$ as $\mathcal T$ and $\mathcal A$ do" (p. 10). It continues: "Because of Theorem 3.9, we sometimes speak of materializability without reference to a query language and of materializations instead of PEQ-materializations." (p. 15). The page reads materializability without a query language as PEQ-materializability.
-
-The source's claims beyond the statement above. "Trivially, every PEQ-materialization is a CQ-materialization, every CQ-materialization is an ELIQ-materialization and every ELIQ-materialization is an ELQ-materialization." (p. 11), and "As an application of Theorem 3.7, we now show that materializability coincides for the query languages PEQ, CQ, and ELIQ (and that for $\mathcal{ALCF}$-TBoxes, all these also coincide with ELQ-materializability)." (p. 15).
+The source's claims beyond the statement above. Each PEQ-materialization is a CQ-materialization, each CQ-materialization an ELIQ-materialization, and each ELIQ-materialization an ELQ-materialization, which the source calls trivial (p. 11). As an application of its Theorem 3.7, the source shows in Theorem 3.9 that PEQ-, CQ- and ELIQ-materializability coincide, and that for $\mathcal{ALCF}$-TBoxes they also coincide with ELQ-materializability; it therefore sometimes omits the query language and writes materialization for PEQ-materialization (p. 15), which is how the page reads materializability without a query language.
 
 ## Depends on
 

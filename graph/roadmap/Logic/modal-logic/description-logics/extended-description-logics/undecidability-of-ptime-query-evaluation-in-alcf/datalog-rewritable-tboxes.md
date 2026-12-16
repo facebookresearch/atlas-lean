@@ -6,9 +6,7 @@ For an [$\mathcal{ALCFI}$-TBox](tboxes-of-alc-alci-alcf-and-alcfi.md) $\mathcal 
 
 ## Remarks
 
-The source states: "A (monadic) Datalog program $\Pi$ is a (monadic) Datalog-rewriting of an OMQ $(\mathcal T, q(\vec x))$ if for all ABoxes $\mathcal A$ and $\vec a$ from $\mathsf{Ind}(\mathcal A)$, $\mathcal T, \mathcal A \models q(\vec a)$ iff $\mathcal A \models \Pi(\vec a)$. In this case the OMQ $(\mathcal T, q(\vec x))$ is called (monadic) Datalog-rewritable." (p. 9), "We refer to such extended programs as (monadic) $\mathrm{Datalog}^{\neq}$ programs and accordingly speak of (monadic) $\mathrm{Datalog}^{\neq}$-rewritability." (p. 9), and "Definition 2.6. Let $\mathcal T$ be an $\mathcal{ALCFI}$-TBox and let $Q \in \{\mathrm{CQ}, \mathrm{PEQ}, \mathrm{ELIQ}, \mathrm{ELQ}\}$. Then $\mathcal T$ is (monadic) $\mathrm{Datalog}^{\neq}$-rewritable for $Q$ if $(\mathcal T, q(\vec x))$ is (monadic) $\mathrm{Datalog}^{\neq}$-rewritable for every $q(\vec x) \in Q$." (p. 9).
-
-The source's claims beyond the statement above. "$\mathrm{Datalog}^{\neq}$-programs can be evaluated in PTime [CGT89] in data complexity, and thus $\mathrm{Datalog}^{\neq}$-rewritability for $Q$ of a TBox $\mathcal T$ implies that $Q$-evaluation w.r.t. $\mathcal T$ is in PTime in data complexity." (p. 9), and "We would like to stress that the extension of Datalog to $\mathrm{Datalog}^{\neq}$ makes sense only in the presence of functional roles." (p. 9).
+The source's claims beyond the statement above. Since $\mathrm{Datalog}^{\neq}$ programs are evaluable in polynomial time in data complexity, for which the source cites its reference [CGT89], a TBox $\mathcal T$ that is $\mathrm{Datalog}^{\neq}$-rewritable for $Q$ has $Q$-evaluation in PTime. The source also stresses that extending Datalog by inequalities is meaningful only for logics with functional roles (p. 9).
 
 ## Depends on
 

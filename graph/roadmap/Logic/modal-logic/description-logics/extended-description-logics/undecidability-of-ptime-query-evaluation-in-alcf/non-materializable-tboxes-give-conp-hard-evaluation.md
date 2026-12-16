@@ -4,9 +4,7 @@ If an [$\mathcal{ALCFI}$-TBox](tboxes-of-alc-alci-alcf-and-alcfi.md) $\mathcal T
 
 ## Remarks
 
-The source states: "Theorem 3.11. If an $\mathcal{ALCFI}$-TBox $\mathcal T$ ($\mathcal{ALCF}$-TBox $\mathcal T$) is not materializable, then ELIQ-evaluation (ELQ-evaluation) w.r.t. $\mathcal T$ is coNP-hard." (p. 16). Its proof begins: "The proof is by reduction of 2+2-SAT, a variant of propositional satisfiability that was first introduced by Schaerf as a tool for establishing lower bounds for the data complexity of query answering in a DL context [Sch93]." and continues "Since $\mathcal T$ is not materializable, by Theorem 3.10 it does not have the ABox disjunction property." (p. 16). The page reads "not materializable" as not ELIQ-materializable, and not ELQ-materializable for $\mathcal{ALCF}$-TBoxes, the form of Theorem 3.10 that the proof applies.
-
-The source's claims beyond the statement above. "The converse of Theorem 3.11 fails, i.e., there are TBoxes that are materializable, but for which ELIQ-evaluation is coNP-hard." (p. 18).
+The source's claims beyond the statement above. The proof reduces from Schaerf's 2+2-SAT, a restricted form of the satisfiability problem of propositional logic that he devised to show that query answering in description logics is hard in data complexity (the source's reference [Sch93]), and it starts from the failure of the ABox disjunction property, which Theorem 3.10 gives for a TBox that is not materializable (p. 16). The converse of the theorem does not hold: some materializable TBoxes have coNP-hard ELIQ-evaluation (p. 18). The page reads the theorem's hypothesis that $\mathcal T$ is not materializable as failure of ELIQ-materializability, and of ELQ-materializability for $\mathcal{ALCF}$-TBoxes, the form of Theorem 3.10 that the proof applies.
 
 ## Depends on
 

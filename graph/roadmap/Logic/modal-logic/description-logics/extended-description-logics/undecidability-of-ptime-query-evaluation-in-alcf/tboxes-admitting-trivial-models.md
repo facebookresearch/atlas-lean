@@ -2,10 +2,6 @@
 
 An [$\mathcal{ALCFI}$-TBox](tboxes-of-alc-alci-alcf-and-alcfi.md) $\mathcal T$ *admits trivial models* if the interpretation $\mathcal I$ with a single element in which $X^{\mathcal I} = \varnothing$ for every concept name and every role name $X$ is a model of $\mathcal T$.
 
-## Remarks
-
-The source states: "A TBox $\mathcal T$ admits trivial models if the singleton interpretation $\mathcal I$ with $X^{\mathcal I} = \emptyset$ for all $X \in \mathsf{N_C} \cup \mathsf{N_R}$ is a model of $\mathcal T$." (p. 33).
-
 ## Depends on
 
 - [TBoxes of ALC, ALCI, ALCF and ALCFI](tboxes-of-alc-alci-alcf-and-alcfi.md)

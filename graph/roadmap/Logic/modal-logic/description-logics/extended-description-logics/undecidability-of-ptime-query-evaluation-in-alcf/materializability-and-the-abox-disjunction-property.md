@@ -1,10 +1,10 @@
 # Materializability and the ABox disjunction property
 
-An [$\mathcal{ALCFI}$-TBox](tboxes-of-alc-alci-alcf-and-alcfi.md) $\mathcal T$ is ELIQ-[materializable](materializable-tboxes.md) if and only if it has the [ABox disjunction property](abox-disjunction-property.md) for [ELIQs](el-and-eli-instance-queries.md). An $\mathcal{ALCF}$-TBox $\mathcal T$ is ELQ-materializable if and only if it has the ABox disjunction property for ELQs.
+An [$\mathcal{ALCFI}$-TBox](tboxes-of-alc-alci-alcf-and-alcfi.md) $\mathcal T$ is ELIQ-[materializable](materializable-tboxes.md) if and only if the [ABox disjunction property](abox-disjunction-property.md) for [ELIQs](el-and-eli-instance-queries.md) holds for $\mathcal T$. An $\mathcal{ALCF}$-TBox $\mathcal T$ is ELQ-materializable if and only if the ABox disjunction property for ELQs holds for $\mathcal T$.
 
 ## Remarks
 
-The source states: "Theorem 3.10. An $\mathcal{ALCFI}$- ($\mathcal{ALCF}$-)TBox $\mathcal T$ is materializable iff it has the ABox disjunction property for ELIQs (ELQs)." (p. 16), and its proof begins: "For the nontrivial 'if' direction, let $\mathcal A$ be an ABox that is consistent w.r.t. $\mathcal T$ and such that there is no ELIQ-materialization of $\mathcal T$ and $\mathcal A$." (p. 16). Its materializability without a query language rests on its Theorem 3.9: "Because of Theorem 3.9, we sometimes speak of materializability without reference to a query language" (p. 15). The page states the theorem for ELIQ-materializability, the form the printed proof treats, and for ELQ-materializability of $\mathcal{ALCF}$-TBoxes, its analogue, which the theorem's parenthesis states.
+The source's claims beyond the statement above. For the nontrivial direction, the proof starts from an ABox that is consistent w.r.t. $\mathcal T$ but has no ELIQ-materialization of $\mathcal T$ and that ABox (p. 16). The theorem names no query language for materializability, a convention the source bases on its Theorem 3.9 (p. 15). The page states the theorem for ELIQ-materializability, the form the printed proof treats, and for ELQ-materializability of $\mathcal{ALCF}$-TBoxes, its analogue, which the theorem's parenthesis states.
 
 ## Depends on
 

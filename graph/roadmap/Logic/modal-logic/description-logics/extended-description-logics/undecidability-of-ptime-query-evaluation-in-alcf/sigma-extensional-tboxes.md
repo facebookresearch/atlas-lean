@@ -1,10 +1,6 @@
 # Σ-extensional TBoxes
 
-Let $\mathcal T$ be an [$\mathcal{ALCFI}$-TBox](tboxes-of-alc-alci-alcf-and-alcfi.md) and $\Sigma$ a [signature](aboxes-under-the-standard-name-assumption.md). Then $\mathcal T$ is $\Sigma$-*extensional* if, for every $\Sigma$-ABox $\mathcal A$ that is consistent w.r.t. $\mathcal T$, there is a model $\mathcal I$ of $\mathcal T$ and $\mathcal A$ with $\Delta^{\mathcal I} = \mathsf{Ind}(\mathcal A)$, $A^{\mathcal I} = \{a \mid A(a) \in \mathcal A\}$ for every concept name $A \in \Sigma$, and $r^{\mathcal I} = \{(a, b) \mid r(a, b) \in \mathcal A\}$ for every role name $r \in \Sigma$.
-
-## Remarks
-
-The source states: "It is $\Sigma$-extensional if for every $\Sigma$-ABox $\mathcal A$ consistent w.r.t. $\mathcal T$, there exists a model $\mathcal I$ of $\mathcal T$ and $\mathcal A$ such that $\Delta^{\mathcal I} = \mathsf{Ind}(\mathcal A)$, $A^{\mathcal I} = \{a \mid A(a) \in \mathcal A\}$ for all concept names $A \in \Sigma$, and $r^{\mathcal I} = \{(a, b) \mid r(a, b) \in \mathcal A\}$ for all role names $r \in \Sigma$." (p. 33).
+Let $\mathcal T$ be an [$\mathcal{ALCFI}$-TBox](tboxes-of-alc-alci-alcf-and-alcfi.md) and $\Sigma$ a [signature](aboxes-under-the-standard-name-assumption.md). Then $\mathcal T$ is $\Sigma$-*extensional* if, whenever a $\Sigma$-ABox $\mathcal A$ is consistent w.r.t. $\mathcal T$, some model $\mathcal I$ of $\mathcal T$ and $\mathcal A$ satisfies $\Delta^{\mathcal I} = \mathsf{Ind}(\mathcal A)$, $A^{\mathcal I} = \{a \mid A(a) \in \mathcal A\}$ for every concept name $A \in \Sigma$, and $r^{\mathcal I} = \{(a, b) \mid r(a, b) \in \mathcal A\}$ for every role name $r \in \Sigma$.
 
 ## Depends on
 
