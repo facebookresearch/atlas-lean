@@ -111,7 +111,7 @@ theorem ncard_image_union_ite {α β : Type*} [Finite α] {f : α → β}
   · simp [h, Set.ncard_image_of_injective _ hf]
 
 open scoped Classical in
-theorem ncard_neighbor_glue_inl {A B : Type} [Finite A] [Finite B]
+theorem ncard_neighbor_glue_inl {A B : Type} [Finite A]
     (G : SimpleGraph A) (H : SimpleGraph B) (a x : A) (b : B) :
     ((glue G H a b).neighborSet (.inl x)).ncard =
       (G.neighborSet x).ncard + if x = a then 1 else 0 := by
@@ -120,7 +120,7 @@ theorem ncard_neighbor_glue_inl {A B : Type} [Finite A] [Finite B]
   exact ncard_image_union_ite Sum.inl_injective (G.neighborSet x) (Sum.inr b) (by simp) (x = a)
 
 open scoped Classical in
-theorem ncard_neighbor_glue_inr {A B : Type} [Finite A] [Finite B]
+theorem ncard_neighbor_glue_inr {A B : Type} [Finite B]
     (G : SimpleGraph A) (H : SimpleGraph B) (a : A) (b y : B) :
     ((glue G H a b).neighborSet (.inr y)).ncard =
       (H.neighborSet y).ncard + if y = b then 1 else 0 := by

@@ -25,10 +25,10 @@ hold GitHub metadata only, never titles, bodies or comments:
  "pushed": "2026-12-14T20:30:00Z", "claims": {"tasks": ["af_…"], "nodes": []},
  "reviewers": [{"login": "akiezun", "claimed": "2026-12-14T21:02:00Z", "acted": "2026-12-14T23:33:00Z",
                 "verdict": "changes_requested", "at": "0dc6f382…"}],
- "checks_failed": ["build"], "checks_pending": false, "conflict": false, "labels": ["awaiting-author"],
+ "checks_failed": [], "checks_pending": false, "conflict": false, "labels": ["awaiting-author"],
  "stage": "awaiting-author", "since": "2026-12-14T23:33:00Z", "waiting_on": ["neelsomani"],
  "review": {"claimed_by": "akiezun", "verdict": "changes_requested", "at": "0dc6f382…"},
- "lapsed": false}
+ "lapsed": false, "author_acted": "2026-12-14T20:30:00Z", "takeover": false, "taken_over_by": null}
 ```
 
 A run recomputes every stage from the rows alone, so they keep what that needs:
@@ -39,9 +39,26 @@ verdict, verdict and its commit), `checks_pending`, `conflict` and the stage
 claims. GitHub's API gives no push time, so `pushed` is the head commit's
 committer date, no earlier than the creation and no later than the last
 update. A pull request opened before the cutover may carry `legacy` claims.
-The header also gives `built_at`, `cursor`, `pending` and `legacy_open`; rows
-also keep `verified_at`, when they were last read; a merged row
+The header also gives `built_at`, `cursor`, `pending`, `legacy_open` and
+`stats`; rows also keep `verified_at`, when they were last read; a merged row
 keeps `pr`, `author`, `created`, `merged` and `claims`.
+
+`author_acted` is when the author last pushed, commented or replied to a
+review, never earlier than the list can prove from the last 20 comments and
+reviews it reads. `takeover` is true for an `awaiting-author` pull request
+that claims work and whose author has been silent for 7 days: anyone may take
+it over by saying so on it and carrying its work over in a pull request of
+their own, never on its branch, and the picker offers it before reviews and
+new work ([Picking a task](../contributing/picking-work.md#picking-a-task)).
+Its claims then yield: once a pull request by another author, open or merged
+since the job list's commit, claims one of its tasks or nodes, it is taken
+over (`taken_over_by`, the first such pull request), is no longer offered and
+holds none of its tasks; until then its tasks are not free, and only its
+takeover offers them. `stats`
+counts the open pull requests per stage (`count`), gives their median age in
+that stage in hours, from `since` as of `indexed_through`
+(`median_age_hours`, `null` for an empty stage), and counts the takeovers
+(`takeover`); the picker reads them to decide between reviews and new work.
 
 ## Claiming a review
 
@@ -70,7 +87,7 @@ Each open pull request has one stage, the first that applies:
 | `awaiting-dependency` | Base is not `main`, or it merges after another pull request | another pull request |
 | `awaiting-author` | A change request at the head, a failed required check, or a conflict | the author |
 | `needs-maintainer` | Held, or blocked on a step only maintainers can take (`cut.json`) | maintainers |
-| `ready-to-merge` | Approved at the head by an approval that counts, checks green | maintainers |
+| `ready-to-merge` | Approved at the head by an approval that counts, no failed check | maintainers |
 | `ongoing-review` | A live review claim, no verdict yet at this head | the reviewer |
 | `awaiting-review` | Ready, unclaimed | any eligible reviewer |
 
@@ -78,7 +95,13 @@ An approval counts when it is at the head and comes from a login that
 `.github/CODEOWNERS` names, other than the author's; the same file names the
 onboarded authors. A required check
 ([GitHub CI](github-ci.md#required-checks)) has failed when a result at the
-head failed and none passed; one still running holds nothing back. A conflict
+head failed and none passed (a skipped run is finished, but passes nothing);
+one still running holds nothing back. Pull
+requests skip four of them, `repository integrity`, `build`, `check the graph`
+and `source-diagnostics`, which run on `main` and in merge groups: a result of
+one at a pull request's head, an old run's or a manual one's, counts as
+nothing, neither failed nor passed. Only `guard` can fail a pull request; the
+merge group runs the other four. A conflict
 is GitHub's `CONFLICTING` (`UNKNOWN` counts as none). `waiting_on` lists logins
 only, so it is empty when the move is the maintainers', any reviewer's or
 another pull request's.
@@ -94,7 +117,7 @@ flowchart LR
   ar -->|"Review claim"| or["ongoing-review"]
   or -->|"change requested"| aa["awaiting-author"]
   aa -->|"new head"| or
-  or -->|"approved, checks green"| rm["ready-to-merge"]
+  or -->|"approved, no failed check"| rm["ready-to-merge"]
   rm -->|"batch frozen"| m["merging"]
   m -->|"lands"| main(("main"))
   m -->|"dropped from the batch"| aa
@@ -123,14 +146,29 @@ The labels on GitHub are the list's stages, shown where people look, so the
 pull request list can be filtered by stage (`in-work` has none: drafts carry no
 label). They are redundant with the list on purpose:
 
-- the same CI run writes them, right after it publishes the list, only for the
-  pull requests whose stage changed or that it read again, so they lag exactly
-  as much;
-- nothing reads them back: the list is computed from GitHub's facts, never
-  from labels, and a hand edit is reverted when the pull request is next read,
-  within about a day;
-- they are written only once the repository variable `WORK_DATA_LABELS` is
-  `true` (or a manual run asks for it).
+- the scheduled runs write them, right after they publish the list, for every
+  pull request whose stage labels, as last read, are not its stage's: at most
+  90 writes per scheduled run (a write adds the stage's label, or removes
+  another), one a second, four scheduled runs an hour and one writer at a
+  time, so about 360 writes an hour, under GitHub's limit of about 500 for one
+  token. A re-run of a scheduled run writes none;
+- the order is `merging`, `ready-to-merge`, `awaiting-author`,
+  `ongoing-review`, `needs-maintainer`, `awaiting-dependency`, then
+  `awaiting-review`, then the drafts that lose theirs, the longest in its stage
+  first, and later runs take the rest. The order is strict: while stages
+  change faster than the writes allow, the last ones, `awaiting-review` above
+  all, can lag with no bound on when they catch up;
+- the writer reads each pull request's labels just before it writes and sends
+  only what is still to change, so a write already made is never sent again,
+  even by a run that planned from older labels. A refusal, such as a rate
+  limit, stops it and fails its step with a warning. It also stops, its step
+  passing with a notice, once GitHub's REST budget for the repository, which
+  every workflow shares, falls below half. Either way the next scheduled run
+  goes on;
+- nothing reads them to compute a stage: the list is computed from GitHub's
+  facts, never from labels, and a later scheduled run reverts a hand edit;
+- they are written only while the repository variable `WORK_DATA_LABELS` is
+  `true`; a manual run cannot turn them on.
 
 ## Source of truth
 
@@ -162,13 +200,13 @@ lands.
   since time passing changes nothing on GitHub. When nothing changed, it
   publishes nothing.
 - **No lost updates, no lock files:** every run catches up from
-  `indexed_through` instead of applying one event. Runs are serialised by the
-  workflow's `concurrency` group, so when GitHub drops a queued run, the next
-  one covers it. Reading every row again about daily corrects any drift. A
-  first build, or a full pass started by hand, reads every open pull request
-  over several runs, resuming from the header's `cursor`, and the picker warns
-  until it ends; rows keep `since` and their first-claim times, which GitHub's
-  last 20 comments may no longer show.
+  `indexed_through` instead of applying one event. Each job has its own
+  `concurrency` group, with one run going, one waiting and none cancelled, so
+  when GitHub replaces a waiting job, the next run covers it. Reading every row
+  again about daily corrects any drift. A first build, or a full pass started
+  by hand, reads every open pull request over several runs, resuming from the
+  header's `cursor`, and the picker warns until it ends; rows keep `since` and
+  their first-claim times, which GitHub's last 20 comments may no longer show.
 - **No event triggers:** nothing runs on pull request, issue or comment
   events. A fork's events get a read-only token, the trigger that would give a
   write token (`pull_request_target`) is a known risk, and a reviewer reads a

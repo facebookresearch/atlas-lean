@@ -26,12 +26,12 @@ the equation admits a travelling wave $U(x,t) = u(x - ct)$ whose profile $u$ is 
 
 The source's claims beyond the statement above.
 
-- "For $D_i>4D_g$, the thresholds of conditions (15) and (16) are ordered as $c^* > 2\sqrt{D'(\beta)R(\beta)}$." (Section 2.2, Lemma 2; display set inline)
-- "Consequently, also for $2\sqrt{D'(\beta)R(\beta)}< c<c^*$ there exists a heteroclinic orbit connecting (1, 0) to (0, 0) passing through holes in the walls $(\alpha,0)$ and $(\beta,0)$ in system (12). However, these correspond to smooth travelling wave solutions of (2) with (3) and (5) that are not monotone and instead oscillate around 0." (Section 2.2)
-- "That is, (2) with (3) and (5) do not support smooth travelling wave solutions for $0<c<2\sqrt{D'(\beta)R(\beta)}$." (Section 2.2)
-- "The lower bound $c^*$ in Theorem 1 is often called the *minimum wave speed* as it represents the monotone nonnegative travelling wave solutions with the lowest wave speed (Murray 2002)." (Section 1)
+- When $D_i>4D_g$, the two thresholds, those set by (15) and by (16), stand in the order $c^* > 2\sqrt{D'(\beta)R(\beta)}$. (Section 2.2, Lemma 2; display set inline)
+- Hence, for $2\sqrt{D'(\beta)R(\beta)}< c<c^*$ as well, system (12) has a heteroclinic orbit from (1, 0) to (0, 0) that goes through the walls' holes at $(\alpha,0)$ and $(\beta,0)$; but these orbits give smooth travelling-wave solutions to (2) under (3) and (5) that oscillate about 0 rather than being monotone. (Section 2.2)
+- So for $0<c<2\sqrt{D'(\beta)R(\beta)}$, (2) under (3) and (5) admits no smooth travelling-wave solution. (Section 2.2)
+- Theorem 1's lower bound $c^*$ commonly goes by the name *minimum wave speed*, being the speed of the slowest travelling-wave solutions that are monotone and nonnegative (Murray 2002). (Section 1)
 
-The passage of the travelling-wave orbit through the singular lines $u = \alpha$ and $u = \beta$ ("holes in the wall") is justified in the source by appeal to canard theory for a regularised slow-fast system (Remark 2); the details are not written out there.
+The passage of the travelling-wave orbit through the singular lines $u = \alpha$ and $u = \beta$ (the holes in the wall) is justified in the source by appeal to canard theory for a regularised slow-fast system (Remark 2); the details are not written out there.
 
 ## Expansion
 
