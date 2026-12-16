@@ -23,7 +23,7 @@ complexity of a protocol is the worst-case number of queries.
 
 ## Expansion
 
-- Define protocols in the Robertson–Webb query model and the number of queries a protocol makes (Procaccia, 2016, Section 13.4).
+- Define a protocol in the Robertson–Webb query model: a cake-cutting algorithm that obtains information about the valuations only through the queries $\mathrm{eval}_i$ and $\mathrm{cut}_i$, with its complexity measured by the number of queries it makes (Procaccia, 2016, Section 13.4).
 - Prove that for a [piecewise constant density](cake-cutting-and-the-robertson-webb-model/piecewise-constant-density.md) whose interval endpoints and heights are rational, an evaluation query with rational endpoints and a cut query with rational start and rational target have rational answers (not covered in Procaccia, 2016, Section 13.5.1).
 
 ## Sources
