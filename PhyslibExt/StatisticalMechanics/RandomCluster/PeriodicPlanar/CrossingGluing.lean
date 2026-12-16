@@ -144,6 +144,7 @@ lemma PeriodicPlaneEmbedding.exists_common_support_of_walkArc_intersection
       · exact q.fst_mem_support_of_mem_edges hcdq
       · exact q.snd_mem_support_of_mem_edges hcdq
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.openWalk_start_reachable_of_walkArc_intersection
     (E : PeriodicPlaneEmbedding P) (omega : ConfigSpace (Sym2 V))
     {x y z w : V} (p : (P.openSubgraph omega).Walk x y)
@@ -193,6 +194,7 @@ private lemma PeriodicPlaneEmbedding.mem_rectVertices_of_mem_support_map_openRec
   obtain ⟨u, -, rfl⟩ := List.mem_map.mp hw
   exact u.2
 
+omit [Countable V] in
 /-- An open horizontal crossing of a slightly shorter rectangle and an open vertical crossing of a
 slightly narrower one have starting points joined by an open walk inside the full rectangle. -/
 lemma PeriodicPlaneEmbedding.bufferedOpenRectWalks_start_reachable
@@ -365,6 +367,7 @@ lemma PeriodicPlaneEmbedding.bufferedOpenRectWalks_start_reachable
     exact ⟨by linarith [hwRect.1], by linarith [hwRect.2.1],
       hwRect.2.2.1, hwRect.2.2.2⟩
 
+omit [Countable V] in
 /-- If a configuration crosses a rectangle horizontally (with vertical margin `4 B`) and vertically
 (with horizontal margin `4 B`), then the two crossings lie in one open cluster. -/
 lemma PeriodicPlaneEmbedding.bufferedCrossings_openCluster
@@ -405,6 +408,7 @@ lemma PeriodicPlaneEmbedding.bufferedCrossings_openCluster
   exact ⟨xp, yp, xd, yd, hxp, hyp, hxd, hyd,
     pOpen.reachable, qOpen.reachable, r.reachable⟩
 
+omit [Countable V] in
 /-- Horizontal crossings of two overlapping rectangles, together with a vertical crossing of their
 overlap, give a horizontal crossing of the union rectangle. -/
 lemma PeriodicPlaneEmbedding.overlapCrossings_glue_horizontal

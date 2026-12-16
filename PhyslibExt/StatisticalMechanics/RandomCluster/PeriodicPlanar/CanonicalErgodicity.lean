@@ -501,6 +501,7 @@ private lemma exists_finset_abs_bound
   intro x hx
   exact Finset.single_le_sum (fun y _ => abs_nonneg (f y)) hx
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.bufferedEdgeWindow_escape
     {P : PeriodicGraph V} (E : PeriodicPlaneEmbedding P)
     (F : Finset (Sym2 V)) (k : ℕ) :

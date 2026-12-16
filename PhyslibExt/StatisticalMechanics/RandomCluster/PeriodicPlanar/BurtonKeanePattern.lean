@@ -106,6 +106,7 @@ lemma PeriodicGraph.exteriorOpenGraph_le (P : PeriodicGraph V)
     (omega : ConfigSpace (Sym2 V)) (K : Finset V) :
     P.exteriorOpenGraph omega K ≤ P.openSubgraph omega := fun _ _ h => h.1
 
+omit [Countable V] in
 /-- After opening exactly the edges of `O` among the edges touching `K`, the vertices `a` and `b`
 are joined by an open edge iff they are adjacent in `P.graph` and the edge `s(a, b)` lies in `O`
 when it touches `K`, or is open in `omega` when it does not. -/

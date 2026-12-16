@@ -172,6 +172,7 @@ lemma PeriodicGraph.bufferedRadius_add_le
         (Nat.succ_le_of_lt
           (P.bufferedRadius_strictMono (Nat.lt_succ_self (n + c))))
 
+omit [Countable V] in
 lemma PeriodicGraph.shiftedBuffered_subset_buffered
     (P : PeriodicGraph V) (z : Site 2) (n : Nat) :
     (P.shiftedBufferedVertices z n : Set V) ⊆
@@ -182,6 +183,7 @@ lemma PeriodicGraph.shiftedBuffered_subset_buffered
     (P.bufferedRadius_add_le n (flc_vrad z))
     (P.shift_orbitBox_subset_orbitBox z (P.bufferedRadius n) hx)
 
+omit [Countable V] in
 lemma PeriodicGraph.buffered_subset_shiftedBuffered
     (P : PeriodicGraph V) (z : Site 2) {a n : Nat}
     (h : a + flc_vrad z ≤ n) :
@@ -241,6 +243,7 @@ lemma PeriodicGraph.freeBufferedMeasure_real_multiOpen
       med_genericMultiOpenEvent t then 1 else 0) * _ = _
   rw [hrefl]
 
+omit [Countable V] in
 lemma PeriodicGraph.centered_eq_shifted_free_multiMass
     (P : PeriodicGraph V) (z : Site 2) (n : Nat)
     (t : Finset (Sym2 (P.BufferedVertex n))) (p q : Real) :
@@ -276,6 +279,7 @@ private lemma free_multiMass_le_of_subset {s s' : Finset V} [Fintype s] [Fintype
   rw [ocd_innerRestrict_preimage_multiOpenEvent hinj t] at hdom
   exact hdom
 
+omit [Countable V] in
 lemma PeriodicGraph.shifted_free_multiMass_le_buffered
     (P : PeriodicGraph V) (z : Site 2) (n m : Nat)
     (hsub : (P.shiftedBufferedVertices z n : Set V) ⊆
@@ -287,6 +291,7 @@ lemma PeriodicGraph.shifted_free_multiMass_le_buffered
         (t.image (ocd_innerEdge (P.shiftedToBufferedIncl z n m hsub))) := by
   exact free_multiMass_le_of_subset hsub (fun _ _ => Iff.rfl) hp hp1 hq t
 
+omit [Countable V] in
 lemma PeriodicGraph.buffered_free_multiMass_le_shifted
     (P : PeriodicGraph V) (z : Site 2) (n m : Nat)
     (hsub : (P.orbitBox (P.bufferedRadius n) : Set V) ⊆

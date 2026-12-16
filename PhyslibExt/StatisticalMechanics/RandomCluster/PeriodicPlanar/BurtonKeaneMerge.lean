@@ -143,6 +143,7 @@ lemma PeriodicGraph.adj_forceOpenFinset_cases (P : PeriodicGraph V)
     rw [P.openSubgraph_adj]
     exact ⟨h.1, by simpa [forceOpenFinset, he] using h.2⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.forceOpen_reachable_anchor (P : PeriodicGraph V)
     (F : Finset (Sym2 V)) (omega : ConfigSpace (Sym2 V)) (x z : V)
     (h : (P.openSubgraph (forceOpenFinset F omega)).Reachable x z) :
@@ -159,6 +160,7 @@ lemma PeriodicGraph.forceOpen_reachable_anchor (P : PeriodicGraph V)
       · exact Or.inr ⟨z, ⟨s(y, z), he, Sym2.mem_mk_right y z⟩,
           SimpleGraph.Reachable.refl z⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.exists_old_infinite_cluster_in_forceOpen
     (P : PeriodicGraph V) (F : Finset (Sym2 V))
     (omega : ConfigSpace (Sym2 V)) (x : V)
@@ -322,6 +324,7 @@ lemma PeriodicGraph.exists_distinctInfinitePair_pos
   rw [hunion0] at hone
   exact one_ne_zero (le_antisymm hone bot_le)
 
+omit [Countable V] in
 lemma PeriodicGraph.exists_forceOpen_walk
     (P : PeriodicGraph V) (hconn : P.graph.Connected) (x y : V) :
     ∃ F : Finset (Sym2 V), ∀ omega,

@@ -125,6 +125,7 @@ lemma PeriodicGraph.infiniteClusters_configTranslate
       (Set.injOn_of_injective (P.shift z).injective)).2 hinf,
       P.shift z x, (P.cluster_configTranslate z omega x).symm⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.numInfiniteClusters_configTranslate
     (P : PeriodicGraph V) (z : Site 2)
     (omega : ConfigSpace (Sym2 V)) :
@@ -256,6 +257,7 @@ lemma PeriodicGraph.measurable_numInfiniteClusters (P : PeriodicGraph V) :
 
 /-! ## D. Uniqueness and almost-sure constancy -/
 
+omit [Countable V] in
 /-- The infinite-cluster count equals `1` exactly when there is a unique infinite cluster. -/
 lemma PeriodicGraph.numInfiniteClusters_eq_one_iff_hasUnique
     (P : PeriodicGraph V) (omega : ConfigSpace (Sym2 V)) :
@@ -295,6 +297,7 @@ lemma PeriodicGraph.numInfiniteClusters_eq_one_iff_hasUnique
     unfold PeriodicGraph.numInfiniteClusters
     rw [hset, Set.encard_singleton]
 
+omit [Countable V] in
 lemma PeriodicGraph.numInfiniteClusters_eq_one_event
     (P : PeriodicGraph V) :
     {omega : ConfigSpace (Sym2 V) | P.numInfiniteClusters omega = 1} =
