@@ -35,14 +35,13 @@ itself, is absolutely continuous on every `[0, x]` with `x < M`, and extends con
 to the finite endpoint `M`. It satisfies `0 ≤ f(X) ≤ X` almost surely under `μ`, and is
 differentiable with derivative in `[0, 1]` almost everywhere on `[0, M)`.
 Contracts are represented by total real functions; their values outside the loss domain
-are irrelevant. These regularity and origin conditions make the integral representation
-precise, and the endpoint convention permits an atom at `X = M`.
+are irrelevant.
 
 For `ρ(Y) = ∫₀∞ T₀(P(Y > z)) dz` and
 `πᵢ(f) = (1 + θᵢ) ∫₀∞ Tᵢ(Qᵢ(f(X) > z)) dz`, minimize
 `ρ(X - ∑ᵢ fᵢ(X) + ∑ᵢ πᵢ(fᵢ))` over individually admissible contracts with admissible sum.
-Survival integrals, premiums, and objective values lie in `ℝ≥0∞`; an infinite total premium
-gives an infinite insured loss and infinite objective. No finite-premium assumption is imposed.
+Survival integrals, premiums, and objective values lie in `ℝ≥0∞`. No finite-premium
+assumption is imposed.
 
 An admissible allocation attains the infimum if and only if
 `fᵢ(x) = ∫₀ˣ hᵢ(z) dz` for every `x ∈ [0, M)`, with measurable marginal cessions.
