@@ -135,9 +135,10 @@ theorem tendsto_of_sampled_clock {X : Type*} [PseudoMetricSpace X] (t : ℕ → 
     linarith only [h',hh,hb,dist_triangle (x n) (x (f (j + 1))) z]
 
 /-- **Which checkpoints detect all real limits under a prescribed step budget.**
-For strictly increasing checkpoint indices and a nondecreasing clock, the sampled limit
-always determines the full limit for real sequences respecting the step budgets exactly
-when the clock distance from each index to the samples tends to zero.
+Let $t$ be a nondecreasing real sequence and let $f$ be strictly increasing checkpoint indices. The
+following are equivalent: every real sequence $x$ with $|x_{n+1}-x_n| \le t_{n+1}-t_n$ for all $n$
+whose samples $x_{f(k)}$ converge to some $z \in \mathbb{R}$ converges to $z$; and the distance from
+$t_n$ to the set $\{t_{f(k)} : k \in \mathbb{N}\}$ of sampled values tends to $0$ as $n \to \infty$.
 
 Source: proved here. -/
 theorem sampled_limit_detection_iff (t : ℕ → ℝ) (ht : Monotone t) (f : ℕ → ℕ) (hf : StrictMono f) :
