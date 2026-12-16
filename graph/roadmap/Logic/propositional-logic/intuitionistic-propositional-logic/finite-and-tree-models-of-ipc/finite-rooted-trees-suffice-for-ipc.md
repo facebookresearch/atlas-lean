@@ -19,6 +19,10 @@ Let $\varphi$ be a formula built from propositional variables with $\wedge$, $\v
 - [Forcing is unchanged in generated submodels](generated-submodels-preserve-forcing.md)
 - [P-morphisms of Kripke models preserve forcing](p-morphisms-preserve-forcing.md)
 
+## Expansion
+
+The direction from forcing to derivability also needs a step that no page states: the unravelling of a finite Kripke model with a least state into a Kripke model on a finite tree, together with a p-morphism from the tree model onto the given model that sends the root of the tree to the least state. N. Bezhanishvili's thesis says that the theorem follows by filtration and unravelling (Section 2.1.2, p. 17) and refers for the proof to A. Chagrov and M. Zakharyaschev, *Modal Logic*, Oxford University Press, 1997, Corollary 2.33, which was not read for this page. A good expansion adds a page for the unravelling, on a settled source that proves it, and lists it under `## Proof depends on`.
+
 ## Sources
 
 - J. Moschovakis, *Intuitionistic Logic*, *The Stanford Encyclopedia of Philosophy* (Summer 2024 Edition), E. N. Zalta and U. Nodelman (eds.), <https://plato.stanford.edu/archives/sum2024/entries/logic-intuitionistic/> (substantive revision of 16 December 2022), Section 5.1, the paragraph on propositional Kripke semantics: the statement. Section 2.1 gives the propositional language, built from proposition letters with $\wedge$, $\vee$, $\to$ and $\neg$, and Section 2.2 relates the Hilbert-style system to natural deduction.
