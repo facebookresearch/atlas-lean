@@ -23,9 +23,12 @@ $$
 
 ## Proof depends on
 
-- [Epsilon-derivative of the perturbed flow solves the variational equation](epsilon-derivative-of-the-perturbed-flow.md)
 - [Transverse component of the variational solution after one period](transverse-component-of-the-variational-solution.md)
 - [Return time to a transversal hypersurface](return-time-to-a-transversal-hypersurface.md)
+
+## Expansion
+
+- Prove that for every fixed time $t$ at which the perturbed flow is defined, $\partial_\varepsilon\Phi(t,x,\varepsilon)|_{\varepsilon=0}$ is the value at time $t$ of the solution $y$ of $\dot y(s)=A(s)y(s)+g(x(s),0)$ with $y(0)=0$, where $A(s)$ is the [Jacobian matrix](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md) of $f$ at $x(s)$ (used without proof in Teschl, Section 12.4, (12.54)).
 
 ## Sources
 

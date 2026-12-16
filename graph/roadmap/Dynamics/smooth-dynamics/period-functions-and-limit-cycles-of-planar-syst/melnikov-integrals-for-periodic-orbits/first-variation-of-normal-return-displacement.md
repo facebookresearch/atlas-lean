@@ -19,7 +19,6 @@ $$
 - [Transverse coefficient of the planar variational equation](transverse-coefficient-of-the-variational-equation.md)
 - [Variation of constants for time-varying linear systems](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md)
 - [The derivative solves the variational equation](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/has-deriv-at-fderiv-solutions-apply.md)
-- [Epsilon-derivative of the perturbed flow solves the variational equation](epsilon-derivative-of-the-perturbed-flow.md)
 - [Transverse component of the variational solution after one period](transverse-component-of-the-variational-solution.md)
 - [Epsilon-derivative of the return point](epsilon-derivative-of-the-return-point.md)
 
