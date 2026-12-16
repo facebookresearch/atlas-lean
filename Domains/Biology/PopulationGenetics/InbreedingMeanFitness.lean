@@ -26,7 +26,7 @@ Section V.14, equation (V-48).
 
 @[expose] public section
 
-namespace MathlibExt.Biology.PopulationGenetics.Inbreeding
+namespace Domains.Biology.PopulationGenetics.InbreedingMeanFitness
 
 /-- **Mean fitness is linear in the inbreeding coefficient.** At a biallelic locus with allele
 frequency `p` (`q = 1 - p`), let the genotypes `AA`, `Aa`, `aa` have frequencies
@@ -88,4 +88,4 @@ public theorem meanFitness_inbreeding (p : ℝ) :
     · intro hlt
       nlinarith
 
-end MathlibExt.Biology.PopulationGenetics.Inbreeding
+end Domains.Biology.PopulationGenetics.InbreedingMeanFitness
