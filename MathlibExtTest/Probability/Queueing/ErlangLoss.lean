@@ -59,7 +59,7 @@ example :
 example (π : Fin 3 → ℝ) (hnonneg : ∀ j, 0 ≤ π j) (hsum : ∑ j, π j = 1)
     (hbal : ∀ i : Fin 2, 6 * π i.castSucc = (i.succ.val : ℝ) * 3 * π i.succ) :
     π (Fin.last 2) = 2 / 5 := by
-  have h := (erlang_loss_balance_iff 2 (by decide) (arrival := 6) (service := 3) (by norm_num)
+  have h := (erlang_loss_balance_iff 2 (arrival := 6) (service := 3) (by norm_num)
     (by norm_num) π).mp ⟨hnonneg, hsum, hbal⟩ (Fin.last 2)
   change π (Fin.last 2) =
     ((6 / 3 : ℝ) ^ 2 / (2 : ℕ).factorial) /

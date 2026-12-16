@@ -8,4 +8,4 @@ restricted.
 
 ## Remarks
 
-In the source (van Benthem, Mierzewski and Zaffora Blando, *The modal logic of stepwise removal*, arXiv:2103.05117v1, Definition 1.1), for a relational model $\mathcal{M}=(W, R, V)$ with $R\subseteq W\times W$, "$\mathcal{M}-\{t\}$ is the submodel of $\mathcal{M}$ having just the point $t$ removed from its domain". Here each relation $R_i$ of the family is restricted to $W \setminus \{t\}$.
+In the source (van Benthem, Mierzewski and Zaffora Blando, *The modal logic of stepwise removal*, arXiv:2103.05117v1, Definition 1.1), for a relational model $\mathcal{M}=(W, R, V)$ with $R\subseteq W\times W$, $\mathcal{M}-\{t\}$ denotes the submodel of $\mathcal{M}$ whose domain lacks exactly the point $t$. Here each relation $R_i$ of the family is restricted to $W \setminus \{t\}$.
