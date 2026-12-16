@@ -34,9 +34,8 @@ The scalar `M` acts trivially in weight two.
 ## References
 
 * S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
-  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §4, p. 8: the trace (4.1) from
-  level `Nℓ` to level `N`, `ℓ ∤ N`, and the formula `Tr_ℓ f = f + ℓ^{1−k/2} U_ℓ w_ℓ f` stated
-  after it. The identities here are formulas of the same kind, proved directly from the coset
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018) (§4, (4.1) and the formula after
+  it, p. 8) (not read; unverified). The identities here are proved directly from the coset
   representatives.
 -/
 
