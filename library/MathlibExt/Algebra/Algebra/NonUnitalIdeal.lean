@@ -92,7 +92,7 @@ def mapQuotient : I.Quotient →ₙₐ[k] J.Quotient := by
   let F : I.Quotient →ₗ[k] J.Quotient := I.toSubmodule.liftQ
     ((Quotient.mkL J).comp (f : A →ₗ[k] B)) (fun a ha => by
       change (Quotient.mk J) (f a) = 0
-      exact (Quotient.mk_eq_zero J (f a)).mpr (hf a ha))
+      exact (Submodule.Quotient.mk_eq_zero (quotientSubmodule J)).mpr (hf a ha))
   exact
     { toFun := F
       map_zero' := map_zero _

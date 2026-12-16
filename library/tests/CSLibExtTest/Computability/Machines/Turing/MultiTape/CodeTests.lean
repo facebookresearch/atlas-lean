@@ -100,7 +100,7 @@ example (x : List Bool) (t q : ℕ)
 
 /-! ### Coding by numbers and primitive recursiveness -/
 
-example : Code.decode (Code.encode lastBit) = some lastBit := Code.decode_encode _
+example : Code.decode (Code.encode lastBit) = some lastBit := Encodable.encodek _
 
 example : Primrec fun p : Code 1 × List Bool × ℕ ↦ p.1.evalSteps p.2.1 p.2.2 :=
   Code.primrec_evalSteps
