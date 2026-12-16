@@ -13,10 +13,7 @@ For a commutative ring $A$ with identity, write $N$ for the set of elements with
 
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-
-## Expansion
-
-A proof needs [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../../commutative-rings/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md) (Altman–Kleiman, Corollary (2.31), p. 10).
+- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../../commutative-rings/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
 
 ## Remarks
 
