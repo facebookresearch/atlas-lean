@@ -25,8 +25,8 @@ $(2^n+1)^{n+1}$ different Boolean functions admitting a strict affine separator.
 of functions, so distinct real representations of the same truth table are counted only once.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 edition, Exercise 5.4(a), p. 134, asks for an upper bound of $2^{n^2+O(n)}$ on the
-number of linear threshold functions and hints at Chow’s theorem (Theorem 5.1, p. 114). The
+May 2021 edition, Exercise 5.4(a), p. 134, poses as an exercise an upper bound of $2^{n^2+O(n)}$
+on the number of linear threshold functions and hints at Chow’s theorem (Theorem 5.1, p. 114). The
 specific finite bound $(2^n+1)^{n+1}$ is proved here. -/
 theorem count_linear_threshold_functions (n : ℕ) :
     let L := {f : BoolCube n → Bool // ∃ ℓ : BoolCube n → ℝ, MultilinearDegreeLE n ℓ 1 ∧

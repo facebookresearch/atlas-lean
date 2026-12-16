@@ -12,4 +12,4 @@ Fix $k\ge 2$ and a subring $S$ of the real algebraic numbers. Given finite linea
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §§1.4–1.5, closure theorem, parts (a) and (b).
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §§1.4–1.5, closure theorem, parts (a) and (b).

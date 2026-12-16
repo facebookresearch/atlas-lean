@@ -23,4 +23,4 @@ Prerequisite still to attach: the action of the affine semidirect product on its
 
 ## Sources
 
-- Peter J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §3.1.2, first example, p. 70; Exercise 3.7(b), p. 78, and its solution, p. 99.
+- Peter J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §3.1.2, first example, p. 70. The affine-group form is posed in Exercise 3.7(b), p. 78, and proved in its solution, p. 99.
