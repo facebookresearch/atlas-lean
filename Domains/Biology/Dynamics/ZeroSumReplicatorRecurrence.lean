@@ -273,21 +273,21 @@ local notation "𝕩" => (![1 / 3, 1 / 3, 1 / 3, 0] : Fin 4 → ℝ)
    finitely many players (possibly none), player $i$ with the $m_i + 1$ actions
    $0, 1, \dots, m_i$, whose payoff block matrix is antisymmetric, and with a Nash equilibrium
    $p$ whose coordinates are all positive. Along every solution $x$ of the replicator equation
-   from a profile with positive coordinates, $\sum_i \mathrm{KL}(p_i \,\|\, x_i(t))$ is
-   constant and every coordinate stays above some $\delta > 0$. The dynamics are Poincaré
-   recurrent. Here cumulative-payoff space consists of the real vectors $y = (y_{i,k})$ with
-   $k < m_i$, and $f^{-1}(y)$ is the profile with $f^{-1}(y)_{i,0} = 1/S_i(y)$ and
-   $f^{-1}(y)_{i,k+1} = e^{y_{i,k}}/S_i(y)$, where $S_i(y) = 1 + \sum_k e^{y_{i,k}}$. Poincaré
-   recurrence means that for every open set $U$ of profiles and Lebesgue-almost every $y$ with
-   $f^{-1}(y) \in U$, every solution from $f^{-1}(y)$ returns to $U$ at arbitrarily large
-   times.
-2. *Collapse (Theorem 6, Lemma 3).* Let $A$ be an antisymmetric $n \times n$ matrix ($n \ge 1$)
-   with no Nash equilibrium whose coordinates are all positive. Some Nash equilibrium $z$ has
-   $z_k > 0$ or $(Az)_k < 0$ for every $k$. For such a $z$ and every solution $x$ from a point
-   with positive coordinates, $\frac{d}{dt} \mathrm{KL}(z \,\|\, x(t)) = x(t) \cdot Az < 0$.
-   If a real vector $p$ has $p_k > 0$ whenever some Nash equilibrium $q$ has $q_k > 0$, then
-   along every solution from an interior point of the simplex each coordinate $k$ with $p_k = 0$
-   tends to $0$.
+   from a profile of mixed strategies with positive coordinates,
+   $\sum_i \mathrm{KL}(p_i \,\|\, x_i(t))$ is constant and every coordinate stays above some
+   $\delta > 0$. The dynamics are Poincaré recurrent. Here cumulative-payoff space consists of
+   the real vectors $y = (y_{i,k})$ with $k < m_i$, and $f^{-1}(y)$ is the profile with
+   $f^{-1}(y)_{i,0} = 1/S_i(y)$ and $f^{-1}(y)_{i,k+1} = e^{y_{i,k}}/S_i(y)$, where
+   $S_i(y) = 1 + \sum_k e^{y_{i,k}}$. Poincaré recurrence means that for every open set $U$ of
+   profiles and Lebesgue-almost every $y$ with $f^{-1}(y) \in U$, every solution from
+   $f^{-1}(y)$ returns to $U$ at arbitrarily large times.
+2. *Collapse (Theorem 6, and Lemma 3 in a corrected form derived here).* Let $A$ be an
+   antisymmetric $n \times n$ matrix ($n \ge 1$) with no Nash equilibrium whose coordinates are
+   all positive. Some Nash equilibrium $z$ has $z_k > 0$ or $(Az)_k < 0$ for every $k$. For such
+   a $z$ and every solution $x$ from a point with positive coordinates,
+   $\frac{d}{dt} \mathrm{KL}(z \,\|\, x(t)) = x(t) \cdot Az < 0$. If a real vector $p$ has
+   $p_k > 0$ whenever some Nash equilibrium $q$ has $q_k > 0$, then along every solution from an
+   interior point of the simplex each coordinate $k$ with $p_k = 0$ tends to $0$.
 3. *Dichotomy (Theorem 7).* Let one population play an $(n+1) \times (n+1)$ matrix $A$. The
    replicator dynamics conserve volume in cumulative-payoff space, that is, the cumulative-payoff
    vector field of the one-player game has divergence $0$ everywhere, if and only if
