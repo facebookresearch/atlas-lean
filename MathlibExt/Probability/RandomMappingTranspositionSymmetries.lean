@@ -52,9 +52,9 @@ choose their images independently in the complement, including the same image. T
 second-order log expansion matters because the disjoint-pair term and squared mean are
 both quadratic before cancellation.
 
-Source: Alan Frieze and Michał Karoński, *Introduction to Random Graphs*,
-[§21.2, printed p. 482](https://www.math.cmu.edu/~af1p/Book.pdf#page=492), authors' PDF dated
-December 12, 2026, for the uniform mapping and functional-digraph model only. The
+Source: Alan Frieze and Michał Karoński, *Introduction to Random Graphs*, authors' PDF dated
+14 December 2026, [§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494), for the
+uniform mapping and functional-digraph model only. The
 classification, counts and limits are derived here.
 -/
 
@@ -80,8 +80,8 @@ private abbrev commutes {V} [DecidableEq V] (f : V → V) (s : Finset V) :=
 /-- **Pairs of sibling leaves.** Each unordered pair of labels of indegree zero with the
 same image counts once; the parent need not have degree two.
 
-Source: defined here in the uniform mapping model of Frieze–Karoński
-[§21.2, printed p. 482](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: defined here in the uniform mapping model of Frieze–Karoński, authors' PDF dated
+14 December 2026, [§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
 @[expose] public def siblings {V} [Fintype V] [DecidableEq V] (f : V → V) :=
   (((univ : Finset V).powersetCard 2).filter (fun s ↦ (∀ z, f z ∉ s) ∧ ∀ x ∈ s, ∀ y ∈ s, f x =
       f y)).card
@@ -89,21 +89,24 @@ Source: defined here in the uniform mapping model of Frieze–Karoński
 /-- **Transposition symmetries.** Count unordered pairs whose swap commutes with the
 endofunction at every input, i.e. preserves directed functional edges.
 
-Source: defined here for the [§21.2 model](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+Source: defined here for the uniform mapping model of Frieze–Karoński, authors' PDF dated
+14 December 2026, [§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
 @[expose] public def transpositions {V} [Fintype V] [DecidableEq V] (f : V → V) :=
   (((univ : Finset V).powersetCard 2).filter (fun s ↦ ∀ a ∈ s, ∀ b ∈ s, ∀ z, f (swap a b z) =
       swap a b (f z))).card
 
 /-- **Isolated fixed points.** A loop counts only if it has no other preimages.
 
-Source: the functional digraph of Frieze–Karoński §21.2. -/
+Source: the functional digraph of Frieze–Karoński, authors' PDF dated 14 December 2026,
+[§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
 @[expose] public def bareLoops {V} [Fintype V] [DecidableEq V] (f : V → V) :=
   (univ.filter (fun x ↦ f x = x ∧ ∀ z, f z = x → z = x)).card
 
 /-- **Bare two-cycle components.** Both arrows stay in the pair and traverse it, and
 there are no incoming edges from outside. A two-cycle with an attached tree does not count.
 
-Source: the functional digraph of Frieze–Karoński §21.2. -/
+Source: the functional digraph of Frieze–Karoński, authors' PDF dated 14 December 2026,
+[§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
 @[expose] public def bareTwos {V} [Fintype V] [DecidableEq V] (f : V → V) :=
   (((univ : Finset V).powersetCard 2).filter (fun s ↦ (∀ z, z ∉ s → f z ∉ s) ∧ ∀ x ∈ s, f x ∈ s ∧
       f x ≠ x)).card
@@ -203,9 +206,10 @@ private lemma indicator3 (p a b c : Prop) [Decidable p] [Decidable a] [Decidable
     (if c then 1 else 0) := by
   split_ifs <;> simp_all
 
-/-- **When a specified swap is a symmetry.** For two distinct labels, no third label may map to
-either of them. Subject to that condition, the two labels either have one common outside image,
-are both fixed, or map to each other. The cases do not require the map to be invertible.
+-- The cases do not require the map to be invertible.
+/-- **When a specified swap is a symmetry.** For two distinct labels $a$, $b$, the transposition of
+$a$ and $b$ commutes with $f$ if and only if no third label maps to either of them, and either $a$
+and $b$ have one common image outside the pair, or both are fixed, or they map to each other.
 
 Source: derived here by evaluating commutation at the two labels and off the pair. -/
 public theorem swap_iff {V : Type*} [DecidableEq V] (f : V → V) {a b : V} (ne : a ≠ b) :
@@ -917,7 +921,8 @@ private lemma c_square (V : Type*) [Fintype V] [DecidableEq V] :
 
 /-- **Uniform mapping average.** Each of the $n^n$ endofunctions on $n$ labels has equal weight.
 
-Source: Frieze–Karoński, [§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492), model only. -/
+Source: Frieze–Karoński, authors' PDF dated 14 December 2026,
+[§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494), model only. -/
 @[expose] public def average (n : ℕ) (g : (Fin n → Fin n) → ℝ) := (∑ f, g f) / (n : ℝ) ^ n
 
 private def cMean (n : ℕ) : ℝ := (cTotal n : ℝ) / (n : ℝ) ^ n
@@ -1530,12 +1535,13 @@ private lemma residual_atom (n d : ℕ) :
   intro i _
   by_cases le : i.choose 2 ≤ d <;> simp [le, atom, average]
 
-/-- **Mixed factorial moments of bare components.** Mark $a$ ordered isolated loops and
-$b$ ordered isolated two-cycles. They use $k=a+2b$ distinct labels, and each two-cycle
-has two equivalent endpoint orderings. The unmarked complement supports an arbitrary map.
-For a uniform map on $n$ labels, with $A,B$ the two component counts and $(x)_j$ the
-falling factorial, this gives $\mathbb E[(A)_a(B)_b]=(n)_k(n-k)^{n-k}/(2^b n^n)$ for
-$k\le n$, and zero for $k>n$. An empty complement has one map ($0^0=1$).
+-- Mark a ordered isolated loops and b ordered isolated two-cycles; they use k = a + 2b distinct
+-- labels, each two-cycle has two equivalent endpoint orderings, and the unmarked complement
+-- supports an arbitrary map.
+/-- **Mixed factorial moments of bare components.** For a uniform map on $n$ labels, with $A,B$ the
+numbers of isolated fixed points and of bare two-cycle components and $(x)_j$ the falling factorial,
+$\mathbb E[(A)_a(B)_b]=(n)_k(n-k)^{n-k}/(2^b n^n)$ for $k=a+2b\le n$, and zero for $k>n$, with
+$0^0=1$.
 
 Source: derived here by deleting marked components of the uniform random mapping. -/
 public theorem bare_factorial_moments (n a b : ℕ) :
@@ -1550,11 +1556,12 @@ public theorem bare_factorial_moments (n a b : ℕ) :
   rw [← h]
   field_simp
 
-/-- **Mean sibling and exceptional swap counts.** For a fixed pair of siblings the
-outside map avoids both labels, and the two have one common outside image. For an
-exceptional pair there are instead exactly two possible internal maps, each isolated.
-For a uniform map on $n\ge2$ labels, write $C$ for sibling pairs and $D$ for the other
-commuting transpositions. Then $\mathbb E C=\binom n2(n-2)^{n-1}/n^n$ and
+-- For a fixed pair of siblings the outside map avoids both labels, and the two have one common
+-- outside image. For an exceptional pair there are exactly two possible internal maps, each
+-- isolated.
+/-- **Mean sibling and exceptional swap counts.** For a uniform map $f$ on $n$ labels, write $C$ for
+the number of sibling pairs (`siblings f`) and $D$ for the number of other commuting transpositions
+(`residual f`), with $n\ge2$. Then $\mathbb E C=\binom n2(n-2)^{n-1}/n^n$ and
 $\mathbb E D=2\binom n2(n-2)^{n-2}/n^n$, with $0^0=1$ at $n=2$.
 
 Source: derived here by counting the maps with a prescribed pair. -/
@@ -1566,10 +1573,12 @@ public theorem means (n : ℕ) (hn : 2 ≤ n) :
   rw [avgC, avgD]
   simp only [cMean, dMean, cTotal, dTotal, show n - 2 + 1 = n - 1 by omega, and_self]
 
-/-- **Sibling-pair overlap moment.** For each first unordered pair there are $2(n-2)$
-other pairs meeting it and $\binom{n-2}{2}$ disjoint pairs. A shared endpoint forces all
-three leaves to have the same image. Disjoint pairs may share a parent or have different parents.
-For a uniform map on $n\ge4$ labels, the sibling-pair count $C$ therefore satisfies
+-- For each first unordered pair there are 2(n-2) other pairs meeting it and choose(n-2, 2) disjoint
+-- pairs. A shared endpoint forces all three leaves to have the same image. Disjoint pairs may share
+-- a parent or have different parents.
+/-- **Sibling-pair overlap moment.** For a uniform map on $n\ge4$ labels, the number $C$ of sibling
+pairs satisfies
+
 $$\mathbb E[C^2]=\mathbb E C + \frac{\binom n2}{n^n}
 \left(2(n-2)(n-3)^{n-2}+\binom{n-2}2(n-4)^{n-2}\right).$$
 
@@ -1591,9 +1600,9 @@ public theorem marked_sibling_mean (n : ℕ) :
       average n (fun f ↦ (residual f : ℝ)) * average (n - 2) (fun f ↦ (siblings f : ℝ)) := by
   rw [avgCD, avgD, avgC]
 
-/-- **Linear sibling mean and variance.** Dividing by $n$, the mean tends to $e^{-2}/2$
-and the variance to $e^{-2}/2+e^{-3}-e^{-4}$. Sibling swaps therefore occur on a
-linear scale, in contrast to the bounded mean number of exceptional swaps.
+/-- **Linear sibling mean and variance.** For a uniform map on $n$ labels, let $C$ be the number of
+sibling pairs. As $n\to\infty$, $\mathbb E C/n$ tends to $e^{-2}/2$ and $\operatorname{Var} C/n$
+tends to $e^{-2}/2+e^{-3}-e^{-4}$.
 
 Source: derived here from the exact first and second moments. -/
 public theorem sibling_limits :
@@ -1603,9 +1612,11 @@ public theorem sibling_limits :
         (𝓝 (Real.exp (-2) / 2 + Real.exp (-3) - Real.exp (-4))) := by
   simpa only [avgC, variance] using And.intro cLim var_lim
 
-/-- **Negative limiting covariance.** The covariance between sibling swaps and all
-other transposition symmetries tends to $-e^{-4}$, not to zero. Marking a residual swap
-removes exactly two labels from the population available to sibling leaves.
+-- Marking a residual swap removes exactly two labels from the population available to sibling
+-- leaves.
+/-- **Negative limiting covariance.** For a uniform map $f$ on $n$ labels, write $C$ for the number
+of sibling pairs (`siblings f`) and $D$ for the number of other commuting transpositions
+(`residual f`). As $n\to\infty$, the covariance of $C$ and $D$ tends to $-e^{-4}$.
 
 Source: derived here from the deletion identity and a first-order mean expansion. -/
 public theorem covariance_limit : Tendsto (fun n ↦
@@ -1637,9 +1648,11 @@ public theorem bare_cycle_limits (a b : ℕ) : Tendsto (fun n ↦ average n (fun
   erw [← pm, ← pm]
   exact atom_lim a b
 
-/-- **Limiting residual distribution.** For independent Poisson variables $A,B$ of
-rates $e^{-1},e^{-2}/2$, the limiting atom at $d$ is that of $\binom A2+B$, not that
-of $A+B$. The finite sum includes both zero and one isolated loop when $d=0$.
+-- The limiting sum over the number i of isolated loops includes both i = 0 and i = 1 when d = 0.
+/-- **Limiting residual distribution.** For a uniform map $f$ on $n$ labels, let $D$ be the number
+of commuting transpositions that are not sibling swaps (`residual f`). For independent Poisson
+variables $A,B$ of means $e^{-1},e^{-2}/2$ and every $d$, the probability that $D=d$ tends, as
+$n\to\infty$, to the probability that $\binom A2+B=d$.
 
 Source: derived here from the exact swap classification and the joint bare-cycle law. -/
 public theorem residual_limit (d : ℕ) : Tendsto (fun n ↦ average n (fun f ↦
@@ -1654,9 +1667,10 @@ public theorem residual_limit (d : ℕ) : Tendsto (fun n ↦ average n (fun f �
     exact atom_lim i (d - i.choose 2)
   · exact tendsto_const_nhds
 
-/-- **Probability that all transposition symmetries are sibling swaps.** This event
-allows zero or one isolated fixed point but no bare two-cycle. Its probability tends
-to $(1+e^{-1})\exp(-e^{-1}-e^{-2}/2)$, rather than to one.
+-- This event allows zero or one isolated fixed point but no bare two-cycle.
+/-- **Probability that all transposition symmetries are sibling swaps.** For a uniform map on $n$
+labels, the probability that every commuting transposition is a sibling swap tends, as $n\to\infty$,
+to $(1+e^{-1})\exp(-e^{-1}-e^{-2}/2)$.
 
 Source: the zero residual atom of the limiting distribution derived here. -/
 public theorem all_siblings_limit : Tendsto (fun n ↦ average n (fun f ↦
