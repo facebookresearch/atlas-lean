@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 open Filter Topology StatMech.IsingChain
 open WantedExt.Analysis.IsingChainTransferMatrixWanted
 
--- The actual response of uncoupled spins at inverse temperature three.
+-- The response of uncoupled spins at inverse temperature three.
 example : HasDerivAt (magnetization 0 3) 3 0 := by
   simpa using hasDerivAt_magnetization_zero 0 3
 
@@ -41,6 +41,21 @@ private lemma coupling_log_two : reducedCoupling (Real.log 2 / 2) 1 = (1 / 3 : �
 example : ringCorrelationSusceptibility 2 (Real.log 2 / 2) 1 = (8 / 5 : ℝ) := by
   rw [ringCorrelationSusceptibility_eq _ _ _ (by norm_num), exp_log_two, coupling_log_two]
   norm_num
+
+-- Evaluate the two Gibbs averages directly, without the integrated-response theorem.
+example : ringCorrelationSusceptibility 2 (Real.log 2 / 2) 1 = (8 / 5 : ℝ) := by
+  have hc := (ising_chain_transfer_matrix_solution.1 2 (by norm_num)
+    (Real.log 2 / 2) 0 1 (by norm_num)).2.2.2.2.2
+  have h0 := hc 0 0 (by norm_num)
+  have h1 := hc 0 1 (by norm_num)
+  norm_num [coupling_log_two] at h0 h1
+  unfold ringCorrelationSusceptibility
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, one_mul]
+  rw [h0, h1]
+  norm_num
+
+example : 0 < zeroFieldSusceptibility (-2) 3 :=
+  zeroFieldSusceptibility_pos (-2) 3 (by norm_num)
 
 example : ringCorrelationSusceptibility 2 (-(Real.log 2 / 2)) 1 = (2 / 5 : ℝ) := by
   have ht : reducedCoupling (-(Real.log 2 / 2)) 1 = (-1 / 3 : ℝ) := by
@@ -71,3 +86,4 @@ example : Tendsto (fun n : ℕ => ringCorrelationSusceptibility (n + 1) (Real.lo
 #print axioms infiniteCorrelationSusceptibility_eq
 #print axioms ringCorrelationSusceptibility_eq
 #print axioms ringCorrelationSusceptibility_limit
+#print axioms zeroFieldSusceptibility_pos

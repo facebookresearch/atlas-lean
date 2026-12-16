@@ -20,21 +20,25 @@ import Mathlib.Tactic.Ring
 /-!
 # Zero-field susceptibility of the Ising chain
 
-The magnetic response and integrated spin correlations of the existing periodic Ising chain.
+The magnetic response and integrated zero-field spin correlations of the periodic Ising chain.
 
 ## i. Overview
 
-Magnetic moments are one and susceptibility is per spin. We use the actual magnetization
-and Gibbs correlations proved by Atlas's transfer-matrix solution, with inverse temperature
-held fixed when the number of sites tends to infinity. The ring convention includes the
-self-bond at one site and the doubled bond at two sites. The finite correlation sum is
-identified with the thermodynamic magnetic response in the volume limit; a separate finite
-field-derivative theorem is not asserted.
+Magnetic moments are one and susceptibility is per spin. The magnetization is
+`m(h) = sinh(βh) / √(sinh(βh)² + exp(-4βJ))`, and its zero-field derivative is
+`χ = β exp(2βJ)`. With `t = tanh(βJ)`, the infinite-chain correlation sum is defined by
+`β (1 + 2 ∑_{r ≥ 1} t^r)`. The function `t^r` is the zero-field infinite-volume two-point
+function in the limit clause of `ising_chain_transfer_matrix_solution`.
+
+For `N ≥ 1` and `β > 0`, the sum of the Gibbs two-point averages on a ring is
+`β ∑_{r=0}^{N-1} ⟨σ₀σᵣ⟩_N = χ (1-t^N)/(1+t^N)`. The ring convention includes
+the self-bond at one site and the doubled bond at two sites. At fixed inverse temperature
+the finite correlation sums tend to `χ` as the number of sites tends to infinity.
 
 ## ii. Key results
 
-* `hasDerivAt_magnetization_zero`: the actual field response `β exp(2βJ)`.
-* `infiniteCorrelationSusceptibility_eq`: equality with the integrated spin correlations.
+* `hasDerivAt_magnetization_zero`: the field derivative `β exp(2βJ)` at zero.
+* `infiniteCorrelationSusceptibility_eq`: `β (1 + 2 ∑_{r ≥ 1} t^r) = χ`.
 * `ringCorrelationSusceptibility_eq`: the exact finite-ring Gibbs correlation sum.
 * `ringCorrelationSusceptibility_limit`: its fixed-temperature volume limit.
 
@@ -50,13 +54,10 @@ field-derivative theorem is not asserted.
 * [Michael E. Peskin, *Solution of the 1-Dimensional Ising Model*, Physics 212,
   equations (32)–(36), page 5][peskinIsingChain].
 * [James H. Taylor, *Susceptibility of the one-dimensional Ising model: is the singularity at
-  T = 0 an essential one?*, arXiv:2001.01693v1, equation (16), page 5]
-  [taylor2020IsingSusceptibility]. Only the exact finite-ring formula is used; its
-  size-dependent low-temperature regime is distinct from a fixed-temperature volume limit.
-
-This extends the Atlas contributors' existing `IsingChainTransferMatrix` formalization,
-using its genuine Gibbs averages and thermodynamic magnetization. No VOA or scaling-limit
-identification is required.
+  T = 0 an essential one?* (equations (4), (6), (9), (15)–(17), pp. 3–5)]
+  [taylor2020IsingSusceptibility]. The finite correlation-sum form is derived here from
+  `ising_chain_transfer_matrix_solution`. Taylor's size-dependent low-temperature regime
+  is distinct from the fixed-temperature volume limit.
 -/
 
 @[expose] public section
@@ -70,25 +71,33 @@ open WantedExt.Analysis.IsingChainTransferMatrixWanted
 
 /-! ## A. Thermodynamic magnetic response -/
 
-/-- **Thermodynamic zero-field susceptibility per spin.** The field derivative of the
-existing infinite-chain magnetization, with inverse temperature `β` and coupling `J`. -/
+/-- **Thermodynamic zero-field susceptibility per spin.** `χ = ∂m/∂h|_{h=0}` for
+`m(h) = sinh(βh) / √(sinh(βh)² + exp(-4βJ))`, at fixed real `β` and `J`. -/
 noncomputable def zeroFieldSusceptibility (J β : ℝ) : ℝ :=
   deriv (magnetization J β) 0
 
 /-! ## B. Finite-ring integrated correlations -/
 
-/-- **Finite-ring integrated zero-field correlations per spin.** The sum over all separations
-from a fixed site, multiplied by `β`, for a ring of `N` sites. -/
+/-- **Finite-ring integrated zero-field correlations per spin.**
+`β ∑_{r=0}^{N-1} ⟨σ₀σᵣ⟩_N` for a ring of `N ≥ 1` sites with Gibbs weights
+`exp(-β H_N)`, including the one-site self-bond and two-site doubled bond. -/
 noncomputable def ringCorrelationSusceptibility (N : ℕ) [NeZero N] (J β : ℝ) : ℝ :=
   β * ∑ r ∈ Finset.range N, gibbsAvg N J β 0
     (fun σ => StatMech.Ising.spin σ 0 * StatMech.Ising.spin σ (r : ZMod N))
 
-/-- **Infinite-chain integrated zero-field correlations per spin.** The origin contributes
-one, and each positive separation occurs once to the left and once to the right. -/
+/-- **Infinite-chain correlation sum per spin.** `β (1 + 2 ∑_{r ≥ 1} tanh(βJ)^r)`.
+The terms use the closed form `tanh(βJ)^r`, which is the zero-field infinite-volume
+two-point function at separation `r` in the limit clause of
+`ising_chain_transfer_matrix_solution`. The origin contributes one; positive separations
+occur on each side of the origin.
+
+Source: [Michael E. Peskin, *Solution of the 1-Dimensional Ising Model*
+(equation (36), p. 5)][peskinIsingChain]. -/
 noncomputable def infiniteCorrelationSusceptibility (J β : ℝ) : ℝ :=
   β * (1 + 2 * ∑' r : ℕ, reducedCoupling J β ^ (r + 1))
 
-/-- The actual zero-field derivative of the established thermodynamic magnetization. -/
+/-- The magnetization per spin `m(h) = sinh(βh) / √(sinh(βh)² + exp(-4βJ))` has
+field derivative `β exp(2βJ)` at `h = 0`, for all real `J` and `β`. -/
 lemma hasDerivAt_magnetization_zero (J β : ℝ) :
     HasDerivAt (magnetization J β) (β * Real.exp (2 * β * J)) 0 := by
   have hs : HasDerivAt (fun h : ℝ => Real.sinh (β * h)) β 0 := by
@@ -122,13 +131,18 @@ lemma hasDerivAt_magnetization_zero (J β : ℝ) :
       congr 2
       ring
 
-/-- The chain's thermodynamic susceptibility is `β exp(2βJ)`. -/
-lemma zeroFieldSusceptibility_eq (J β : ℝ) :
+/-- The chain's thermodynamic susceptibility per spin is `χ = β exp(2βJ)`.
+
+Source: [James H. Taylor, *Susceptibility of the one-dimensional Ising model: is the
+singularity at T = 0 an essential one?* (equation (17), p. 5)]
+[taylor2020IsingSusceptibility], with magnetic moment one; the identity for all real
+`J` and `β` is derived here from the explicit magnetization. -/
+theorem zeroFieldSusceptibility_eq (J β : ℝ) :
     zeroFieldSusceptibility J β = β * Real.exp (2 * β * J) :=
   (hasDerivAt_magnetization_zero J β).deriv
 
-/-- The actual second field derivative of the Gibbs thermodynamic free energy is the
-negative susceptibility. Its first derivative comes from the established chain theorem. -/
+/-- At `β > 0`, the thermodynamic free energy per spin has second field derivative
+`-β exp(2βJ)` at `h = 0`, since `∂f/∂h = -m`. -/
 lemma hasDerivAt_freeEnergy_fieldDeriv_zero (J β : ℝ) (hβ : 0 < β) :
     HasDerivAt (fun h => deriv (fun h' => freeEnergy J (β, h')) h)
       (-(β * Real.exp (2 * β * J))) 0 := by
@@ -139,7 +153,7 @@ lemma hasDerivAt_freeEnergy_fieldDeriv_zero (J β : ℝ) (hβ : 0 < β) :
   rw [heq]
   exact (hasDerivAt_magnetization_zero J β).neg
 
-/-- The transfer-matrix reduced coupling gives the exponential magnetic-response factor. -/
+/-- For `t = tanh(βJ)`, the response factor satisfies `(1+t)/(1-t) = exp(2βJ)`. -/
 lemma reducedCoupling_response (J β : ℝ) :
     (1 + reducedCoupling J β) / (1 - reducedCoupling J β) = Real.exp (2 * β * J) := by
   have hc := ne_of_gt (Real.cosh_pos (β * J))
@@ -164,9 +178,10 @@ lemma reducedCoupling_response (J β : ℝ) :
       congr 1
       ring
 
-/-! ### C. Infinite-chain response and correlation sum -/
+/-! ## C. Infinite-chain response and correlation sum -/
 
-/-- Positive-separation correlations form an absolutely convergent geometric series. -/
+/-- The geometric series `∑_{r ≥ 1} t^r` has sum `t/(1-t)` for `t = tanh(βJ)`;
+it converges absolutely since `|t| < 1` for all real `J` and `β`. -/
 lemma hasSum_positive_correlations (J β : ℝ) :
     HasSum (fun r : ℕ => reducedCoupling J β ^ (r + 1))
       (reducedCoupling J β / (1 - reducedCoupling J β)) := by
@@ -174,7 +189,14 @@ lemma hasSum_positive_correlations (J β : ℝ) :
     (reducedCoupling J β)
   simpa only [reducedCoupling, pow_succ, div_eq_mul_inv, mul_comm] using h
 
-/-- The integrated left and right spin correlations equal the actual magnetic response. -/
+/-- The closed-form correlation sum `β (1 + 2 ∑_{r ≥ 1} tanh(βJ)^r)` equals
+`zeroFieldSusceptibility J β`. The summands are the zero-field infinite-volume two-point
+function from the limit clause of `ising_chain_transfer_matrix_solution`.
+
+Source: [James H. Taylor, *Susceptibility of the one-dimensional Ising model: is the
+singularity at T = 0 an essential one?* (equations (6), (9), p. 3)]
+[taylor2020IsingSusceptibility], per spin with magnetic moment one. The equality for
+all real `J` and `β` is derived here by the absolutely convergent geometric series. -/
 lemma infiniteCorrelationSusceptibility_eq (J β : ℝ) :
     infiniteCorrelationSusceptibility J β = zeroFieldSusceptibility J β := by
   rw [infiniteCorrelationSusceptibility, (hasSum_positive_correlations J β).tsum_eq,
@@ -210,13 +232,17 @@ private lemma sum_paired_powers (t : ℝ) (ht : t ≠ 1) (N : ℕ) :
   simp only [geom_sum_mul_neg]
   ring
 
-/-! ### D. Exact finite-ring correlations and fixed-temperature volume limit -/
+/-! ## D. Exact finite-ring correlations and fixed-temperature volume limit -/
 
-/-- **Exact finite-ring integrated correlations.** This follows from the genuine Gibbs
-two-point averages in the existing transfer-matrix solution, including the small rings.
+/-- **Exact finite-ring integrated correlations.** For `N ≥ 1` and `β > 0`,
+`β ∑_{r=0}^{N-1} ⟨σ₀σᵣ⟩_N = β exp(2βJ) (1-t^N)/(1+t^N)` with `t = tanh(βJ)`.
+The Gibbs averages include the one-site self-bond and two-site doubled bond.
 
-Source: [James H. Taylor, arXiv:2001.01693v1, equation (16), page 5]
-[taylor2020IsingSusceptibility], normalized per spin with unit magnetic moment. -/
+Source: [James H. Taylor, *Susceptibility of the one-dimensional Ising model: is the
+singularity at T = 0 an essential one?* (equations (4), (15)–(16), pp. 3–5)]
+[taylor2020IsingSusceptibility], per spin with magnetic moment one. The source computes
+the field derivative of the partition function; the correlation-sum form is derived here
+from `ising_chain_transfer_matrix_solution`. -/
 theorem ringCorrelationSusceptibility_eq (N : ℕ) [NeZero N] (J β : ℝ) (hβ : 0 < β) :
     ringCorrelationSusceptibility N J β = β * Real.exp (2 * β * J) *
       (1 - reducedCoupling J β ^ N) / (1 + reducedCoupling J β ^ N) := by
@@ -241,12 +267,13 @@ theorem ringCorrelationSusceptibility_eq (N : ℕ) [NeZero N] (J β : ℝ) (hβ 
           (1 - reducedCoupling J β ^ N) / (1 + reducedCoupling J β ^ N) := by ring
     _ = _ := by rw [reducedCoupling_response]
 
-/-- **Fixed-temperature thermodynamic response limit.** The integrated correlations on
-larger and larger genuine Gibbs rings tend to the actual infinite-chain magnetic response.
-The inverse temperature is fixed before taking this volume limit.
+/-- **Fixed-temperature thermodynamic response limit.** For fixed `J` and `β > 0`,
+`β ∑_{r=0}^{N-1} ⟨σ₀σᵣ⟩_N` tends to `χ = β exp(2βJ)` as `N → ∞` through positive
+ring sizes.
 
-Source: [Michael E. Peskin, equations (32)–(36), page 5][peskinIsingChain]; the response
-identity is derived here using the existing Atlas transfer-matrix theorem. -/
+Source: [Michael E. Peskin, *Solution of the 1-Dimensional Ising Model*
+(equations (32)–(36), p. 5)][peskinIsingChain]. The integrated-response limit is derived
+here from the finite two-point formula in `ising_chain_transfer_matrix_solution`. -/
 theorem ringCorrelationSusceptibility_limit (J β : ℝ) (hβ : 0 < β) :
     Tendsto (fun n : ℕ => ringCorrelationSusceptibility (n + 1) J β)
       atTop (𝓝 (zeroFieldSusceptibility J β)) := by
@@ -269,7 +296,7 @@ theorem ringCorrelationSusceptibility_limit (J β : ℝ) (hβ : 0 < β) :
   simpa only [ringCorrelationSusceptibility_eq _ _ _ hβ,
     zeroFieldSusceptibility_eq, sub_zero, add_zero, div_one] using hlim
 
-/-- The zero-field susceptibility is positive at every positive inverse temperature. -/
+/-- For every real `J` and `β > 0`, the susceptibility `χ = β exp(2βJ)` is positive. -/
 lemma zeroFieldSusceptibility_pos (J β : ℝ) (hβ : 0 < β) :
     0 < zeroFieldSusceptibility J β := by
   rw [zeroFieldSusceptibility_eq]
