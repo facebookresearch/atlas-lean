@@ -1259,7 +1259,7 @@ private lemma minimal_isolated_discrete {G : Type*} [Group G] (φ : G →* (ℝ 
     (hinv : ∀ (g : G) (x : ℝ), x ∈ M → φ g x ∈ M)
     (hmin : ∀ N : Set ℝ, IsClosed N → N.Nonempty →
       (∀ (g : G) (x : ℝ), x ∈ N → φ g x ∈ N) → N ⊆ M → N = M)
-    (x : ℝ) (_hx : x ∈ M) (U : Set ℝ) (hU : IsOpen U) (hUx : U ∩ M = {x}) :
+    (x : ℝ) (U : Set ℝ) (hU : IsOpen U) (hUx : U ∩ M = {x}) :
     IsDiscrete M := by
   apply isDiscrete_iff_forall_mem_exists_isOpen.mpr
   intro y hy
@@ -1292,7 +1292,7 @@ private lemma minimal_discrete_or_perfect {G : Type*} [Group G] (φ : G →* (�
   by_contra hn
   obtain ⟨V, hVU, hVo, hxV⟩ := mem_nhds_iff.mp hU
   apply hd
-  apply minimal_isolated_discrete φ M hc hinv hmin x hx V hVo
+  apply minimal_isolated_discrete φ M hc hinv hmin x V hVo
   ext y
   constructor
   · intro hy
@@ -1700,7 +1700,7 @@ private lemma free_normal_dense_affine {G : Type*} [Group G] (φ : G →* (ℝ �
     (A : Subgroup G) [A.Normal]
     (hfree : ∀ a : A, (∃ x : ℝ, φ a x = x) → a = 1)
     (hirr : ∀ x : ℝ, ∃ a : A, φ a x ≠ x)
-    (τ : A →* Multiplicative ℝ) (_hτi : Function.Injective τ)
+    (τ : A →* Multiplicative ℝ)
     (hτo : ∀ a b : A, (τ a).toAdd ≤ (τ b).toAdd ↔ φ a 0 ≤ φ b 0)
     (hτd : DenseRange (fun a : A => (τ a).toAdd)) :
     ∃ ψ : G →* (ℝ ≃o ℝ), (∀ g : G, AffineAction.IsAffine (ψ g)) ∧
@@ -2202,7 +2202,7 @@ private lemma coordinate_on_strip (f : ℝ ≃o ℝ) (hf : ∀ x : ℝ, x < f x)
       exact ⟨n, hx, hbn⟩
   simp only [coordinate, hs]
 
-private lemma strip_normalized (f : ℝ ≃o ℝ) (_hf : ∀ x : ℝ, x < f x)
+private lemma strip_normalized (f : ℝ ≃o ℝ)
     (p x : ℝ) (n : ℤ) (hx : (f ^ n) p ≤ x) (hx' : x < (f ^ (n + 1)) p) :
     p ≤ (f ^ (-n)) x ∧ (f ^ (-n)) x < f p := by
   have h₀ := (f ^ (-n)).monotone hx
@@ -2217,7 +2217,7 @@ private lemma coordinate_mem_strip (f : ℝ ≃o ℝ) (hf : ∀ x : ℝ, x < f x
     (p x : ℝ) (n : ℤ) (hx : (f ^ n) p ≤ x) (hx' : x < (f ^ (n + 1)) p) :
     (n : ℝ) ≤ coordinate f p x ∧ coordinate f p x < (n : ℝ) + 1 := by
   rw [coordinate_on_strip f hf p x n hx hx']
-  have ht := strip_normalized f hf p x n hx hx'
+  have ht := strip_normalized f p x n hx hx'
   constructor
   · exact le_add_of_nonneg_right (div_nonneg (sub_nonneg.mpr ht.1) (sub_pos.mpr (hf p)).le)
   · have hfrac : ((f ^ (-n)) x - p) / (f p - p) < 1 :=
@@ -2458,7 +2458,7 @@ private lemma free_normal_affine {G : Type*} [Group G]
       add_mem' := by rintro x y ⟨a, rfl⟩ ⟨b, rfl⟩; exact ⟨a * b, by simp⟩
       neg_mem' := by rintro x ⟨a, rfl⟩; exact ⟨a⁻¹, by simp⟩ }
   by_cases hTd : Dense (T : Set ℝ)
-  · obtain ⟨ψ, hAff, hIrr, H, hHm, _, hHe⟩ := free_normal_dense_affine φ A hfree hirr τ hτi hτo hTd
+  · obtain ⟨ψ, hAff, hIrr, H, hHm, _, hHe⟩ := free_normal_dense_affine φ A hfree hirr τ hτo hTd
     exact ⟨ψ, hAff, hIrr, H, hHm, hHe⟩
   · have hTbot : T ≠ ⊥ := by
       intro ht
@@ -2724,7 +2724,7 @@ private lemma recursive_lower_bound (f k : ClosedUnitInterval ≃o ClosedUnitInt
       _ ≤ ((k ^ a.val) (f⁻¹ Y) : ℝ) - (k ^ a.val) (f⁻¹ X) := hpower
       _ = (word f k N (n + 1) (a, w) y : ℝ) - word f k N (n + 1) (a, w) x := rfl
 
-private lemma support_packing (f k : ℝ ≃o ℝ) (l r : ℝ) (_hlr : l < r)
+private lemma support_packing (f k : ℝ ≃o ℝ) (l r : ℝ)
     (hk : ∀ x : ℝ, x ≤ k x) (hkl : k l = l) (hkr : k r = r)
     (hfl : l < f⁻¹ l) (hfr : f⁻¹ r < r)
     (hsep : f⁻¹ r ≤ k (f⁻¹ l)) :
@@ -2971,7 +2971,7 @@ private lemma expanding_support_c1_obstruction
   have hsep : f⁻¹ r ≤ k (f⁻¹ l) :=
     (PackingWords.separated_from_laminar_support f b l r hbr hpos hcomm hil hir).trans
       (le_max_right _ _)
-  have hpack := PackingWords.support_packing f k l r hbr.lt hk
+  have hpack := PackingWords.support_packing f k l r hk
     (PositivePart.fixed b hbr.left_fixed) (PositivePart.fixed b hbr.right_fixed) hil hir hsep
   obtain ⟨c, hc, hcF⟩ := hglobal
   obtain ⟨N, hN⟩ := exists_nat_gt (1 / c)
@@ -3775,7 +3775,7 @@ private lemma semiconjugate_move_right {G : Type*} [Group G]
 
 private lemma semiconjugate_cofinal {G : Type*} [Group G]
     (φ : G →* (ClosedUnitInterval ≃o ClosedUnitInterval)) (ψ : G →* (ℝ ≃o ℝ))
-    (h : ℝ → ℝ) (_hm : MonotoneOn h (Set.Ioo (0 : ℝ) 1))
+    (h : ℝ → ℝ)
     (heq : ∀ (g : G) (x : ClosedUnitInterval), 0 < (x : ℝ) → (x : ℝ) < 1 →
       h (φ g x : ℝ) = ψ g (h x))
     (hirr : ∀ t : ℝ, ∃ g : G, ψ g t ≠ t) (t : ℝ) :
@@ -3847,7 +3847,7 @@ private lemma c1_affine_injective {G : Type*} [Group G]
   have hσ₀ : 0 < σ := hσa₀.trans_le (le_max_left _ _)
   have hσ₁ : σ < 1 := max_lt hσa₁ (max_lt hσi₁ hσb₁)
   let s : ClosedUnitInterval := ⟨σ, hσ₀.le, hσ₁.le⟩
-  obtain ⟨p, hp₀, hp₁, hpH⟩ := semiconjugate_cofinal φ ψ h hm heq hirr (max 0 (h s))
+  obtain ⟨p, hp₀, hp₁, hpH⟩ := semiconjugate_cofinal φ ψ h heq hirr (max 0 (h s))
   have hpσ : σ < (p : ℝ) := by
     by_contra hn
     have ht := hm ⟨hp₀, hp₁⟩ ⟨hσ₀, hσ₁⟩ (le_of_not_gt hn)
@@ -3998,7 +3998,6 @@ private lemma c1_nonabelian_upgrade {G : Type*} [Group G]
     (φ : G →* (ClosedUnitInterval ≃o ClosedUnitInterval))
     (hC1 : ∀ g : G, ContDiffOn ℝ 1 (extend (φ g)) (Set.Icc (0 : ℝ) 1))
     (ψ : G →* (ℝ ≃o ℝ)) (hAff : ∀ g : G, AffineAction.IsAffine (ψ g))
-    (_hirr : ∀ t : ℝ, ∃ g : G, ψ g t ≠ t)
     (h : ℝ → ℝ) (hm : MonotoneOn h (Set.Ioo (0 : ℝ) 1))
     (heq : ∀ (g : G) (x : ClosedUnitInterval), 0 < (x : ℝ) → (x : ℝ) < 1 →
       h (φ g x : ℝ) = ψ g (h x))
@@ -4079,6 +4078,6 @@ public theorem exists_affine_semiconjugacy
   obtain ⟨ψ, hAff, hψirr, h, hm, he⟩ :=
     SolvableAffineSemiconjugacy.IntervalCoordinates.affine_semiconjugacy hvirt φ hC1 hirr
   refine ⟨ψ, hAff, hψirr, h, Or.inl hm, he, ?_⟩
-  exact SolvableAffineSemiconjugacy.IntervalAction.c1_nonabelian_upgrade φ hC1 ψ hAff hψirr h hm he
+  exact SolvableAffineSemiconjugacy.IntervalAction.c1_nonabelian_upgrade φ hC1 ψ hAff h hm he
 
 end OrderIso

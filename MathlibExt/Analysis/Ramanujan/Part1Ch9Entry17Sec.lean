@@ -193,7 +193,7 @@ private lemma entry17Ti2_term_hasDerivAt (n : ℕ) (t : ℝ) :
     field_simp
   rwa [hsimp] at hdiv
 
-private lemma entry17Ti2_majorant (r : ℝ) (_hr0 : 0 < r) (_hr1 : r < 1) (n : ℕ)
+private lemma entry17Ti2_majorant (r : ℝ) (_hr0 : 0 < r) (n : ℕ)
     (y : ℝ) (hy : y ∈ Set.Ioo (-r) r) :
     ‖(-1 : ℝ) ^ n * y ^ (2 * n) / (((2 * n + 1 : ℕ)) : ℝ)‖ ≤ (r ^ 2) ^ n := by
   have hyr : ‖y‖ < r := by
@@ -234,7 +234,7 @@ private lemma entry17Ti2_hasDerivAt_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 
     fun n z _ => entry17Ti2_term_hasDerivAt n z
   have hbound : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r : ℝ) r,
       ‖(-1 : ℝ) ^ n * z ^ (2 * n) / (((2 * n + 1 : ℕ)) : ℝ)‖ ≤ (r ^ 2) ^ n :=
-    fun n z hz => entry17Ti2_majorant r hr0 hr1 n z hz
+    fun n z hz => entry17Ti2_majorant r hr0 n z hz
   have hy0 : (0 : ℝ) ∈ Set.Ioo (-r : ℝ) r := by simp [Set.mem_Ioo, hr0]
   have hsum0 : Summable (fun n : ℕ => (-1 : ℝ) ^ n * (0 : ℝ) ^ (2 * n + 1) /
       ((((2 * n + 1 : ℕ)) : ℝ) ^ 2)) := by
