@@ -18,7 +18,7 @@ $$
 
 ## Remarks
 
-The source's Lemma 2 states that "the function $\ell : \mathcal S \to \mathbb R$ defined in Lemma 1 is concave" (Section 3.4), and its proof, in Appendix A, computes the Hessian of $\ell$. As stated this fails, since $\ell$ is not real-valued on all of $\mathcal S$: it takes the value $-\infty$ on part of $\mathcal S$ as soon as some $P_{ij} = 0$ at a site with $c_i^a > 0$, or some $P_{ij} = 1$ at a site with $c_i^r > 0$. For $v = s = 2$, $P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ and $c^a = c^r = (1, 0)$, $\ell(w) = \log w_1 + \log w_2$, which is $-\infty$ at both vertices of $\mathcal S$.
+The source's Lemma 2 states that the function $\ell : \mathcal S \to \mathbb R$ of its Lemma 1 is concave (Section 3.4), and its proof, in Appendix A, computes the Hessian of $\ell$. As stated this fails, since $\ell$ is not real-valued on all of $\mathcal S$: it takes the value $-\infty$ on part of $\mathcal S$ as soon as some $P_{ij} = 0$ at a site with $c_i^a > 0$, or some $P_{ij} = 1$ at a site with $c_i^r > 0$. For $v = s = 2$, $P = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ and $c^a = c^r = (1, 0)$, $\ell(w) = \log w_1 + \log w_2$, which is $-\infty$ at both vertices of $\mathcal S$.
 
 ## Expansion
 

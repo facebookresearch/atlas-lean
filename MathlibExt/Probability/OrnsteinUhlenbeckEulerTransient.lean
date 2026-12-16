@@ -99,7 +99,7 @@ independent of them, has a normal law at every $t$, since (39.2) writes $X_t$ as
 $a^t X_0 + b \sum_{j<t} a^j$ plus a linear combination of the shocks; the proof follows that route
 with $a = 1 - \theta h$, $b = 0$ and $c \, W_{k+1} = \sigma \Delta W_k$, and the deterministic start
 and the sum for $v_n$ are derived here. -/
-theorem hasLaw_ouEuler [IsProbabilityMeasure P] {Y ΔW : ℕ → Ω → ℝ} {θ σ y : ℝ} {h : ℝ≥0}
+theorem hasLaw_ouEuler {Y ΔW : ℕ → Ω → ℝ} {θ σ y : ℝ} {h : ℝ≥0}
     (hY₀ : ∀ ω, Y 0 ω = y) (hY : ∀ k ω, Y (k + 1) ω = Y k ω - θ * h * Y k ω + σ * ΔW k ω)
     (hΔW : ∀ k, HasLaw (ΔW k) (gaussianReal 0 h) P) (hind : iIndepFun ΔW P) (n : ℕ) :
     HasLaw (Y n) (gaussianReal ((1 - θ * h) ^ n * y)
@@ -244,7 +244,6 @@ theorem IsBrownianReal.ouEuler_comparison {B : ℝ≥0 → Ω → ℝ} (hB : IsB
         Var[Y n; P] - Var[X (n * h); P] = v n - s n) ∧
       P[Y 0] - P[X 0] = 0 ∧ Var[Y 0; P] - Var[X 0; P] = 0 := by
   intro X v s
-  have : IsProbabilityMeasure P := hB.toIsPreBrownianReal.isGaussianProcess.isProbabilityMeasure
   obtain ⟨hind, hlaw⟩ := hB.iIndepFun_hasLaw_increments h
   have hYlaw (n : ℕ) : HasLaw (Y n) (gaussianReal ((1 - θ * h) ^ n * y) (v n).toNNReal) P :=
     hasLaw_ouEuler hY₀ hY hlaw hind n

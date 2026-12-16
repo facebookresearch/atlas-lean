@@ -28,7 +28,7 @@ open MathlibExt.RingTheory.MinimalGradedResolution
 
 private theorem betti_zero_of_ranks_eq_zero {k : Type*} [Field k] {n : ℕ} {M : Type*}
     [AddCommGroup M] [Module (PolynomialRing k n) M]
-    [Module k M] [IsScalarTower k (PolynomialRing k n) M]
+    [Module k M]
     (G : Grading (k := k) (n := n) (M := M))
     (P : MinimalResolution G) (i : ℕ) (j : ℤ) (h : P.ranks i = 0) :
     betti G P i j = 0 := by
@@ -161,7 +161,7 @@ private theorem freeProjection_single {k : Type*} [Field k] {n b : ℕ}
 
 private theorem graded_projection_commutes {k : Type*} [Field k] {n b : ℕ} {N : Type*}
     [AddCommGroup N] [Module (PolynomialRing k n) N]
-    [Module k N] [IsScalarTower k (PolynomialRing k n) N]
+    [Module k N]
     (degrees : Fin b → ℤ) (H : ℤ → Submodule k N) (hH : DirectSum.IsInternal H)
     (f : (Fin b → PolynomialRing k n) →ₗ[PolynomialRing k n] N)
     (hf : ∀ d, ∀ x ∈ freePiece degrees d, f x ∈ H d) (j : ℤ)
@@ -191,7 +191,7 @@ private theorem graded_projection_commutes {k : Type*} [Field k] {n b : ℕ} {N 
 
 private theorem graded_preimage {k : Type*} [Field k] {n b : ℕ} {N : Type*}
     [AddCommGroup N] [Module (PolynomialRing k n) N]
-    [Module k N] [IsScalarTower k (PolynomialRing k n) N]
+    [Module k N]
     (degrees : Fin b → ℤ) (H : ℤ → Submodule k N) (hH : DirectSum.IsInternal H)
     (f : (Fin b → PolynomialRing k n) →ₗ[PolynomialRing k n] N)
     (hf : ∀ d, ∀ x ∈ freePiece degrees d, f x ∈ H d)
@@ -213,7 +213,7 @@ private theorem linearFromImages_apply {R : Type*} [CommRing R] {b : ℕ} {N : T
 
 private theorem linearFromImages_graded {k : Type*} [Field k] {n b : ℕ} {N : Type*}
     [AddCommGroup N] [Module (PolynomialRing k n) N]
-    [Module k N] [IsScalarTower k (PolynomialRing k n) N]
+    [Module k N]
     (degrees : Fin b → ℤ) (H : ℤ → Submodule k N)
     (hsmul : ∀ a b, ∀ p ∈ polynomialPiece (k := k) (n := n) a,
       ∀ x ∈ H b, p • x ∈ H (a + b))
@@ -236,7 +236,7 @@ private theorem freePiece_smul {k : Type*} [Field k] {n b : ℕ}
 
 private theorem graded_lift {k : Type*} [Field k] {n a b : ℕ} {N : Type*}
     [AddCommGroup N] [Module (PolynomialRing k n) N]
-    [Module k N] [IsScalarTower k (PolynomialRing k n) N]
+    [Module k N]
     (sourceDegrees : Fin a → ℤ) (targetDegrees : Fin b → ℤ)
     (H : ℤ → Submodule k N) (hH : DirectSum.IsInternal H)
     (f : (Fin b → PolynomialRing k n) →ₗ[PolynomialRing k n] N)
@@ -429,14 +429,14 @@ private theorem degree_counts_eq {k : Type*} [Field k] {n a b : ℕ}
 
 private theorem augmentation_differential {k : Type*} [Field k] {n : ℕ} {M : Type*}
     [AddCommGroup M] [Module (PolynomialRing k n) M]
-    [Module k M] [IsScalarTower k (PolynomialRing k n) M]
+    [Module k M]
     (G : Grading (k := k) (n := n) (M := M)) (P : MinimalResolution G) :
     P.augmentation.comp (P.differential 0) = 0 :=
   LinearMap.range_le_ker_iff.mp P.exact_zero.le
 
 private theorem differential_differential {k : Type*} [Field k] {n : ℕ} {M : Type*}
     [AddCommGroup M] [Module (PolynomialRing k n) M]
-    [Module k M] [IsScalarTower k (PolynomialRing k n) M]
+    [Module k M]
     (G : Grading (k := k) (n := n) (M := M)) (P : MinimalResolution G) (i : ℕ) :
     (P.differential i).comp (P.differential (i + 1)) = 0 :=
   LinearMap.range_le_ker_iff.mp (P.exact_succ i).le

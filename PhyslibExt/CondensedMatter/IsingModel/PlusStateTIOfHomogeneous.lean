@@ -164,8 +164,7 @@ lemma iti_closure_isMonomial {hh : C(ConfigSpace (Site d), ℝ)}
 noncomputable def iti_monomialBcf (T : Finset (Site d)) : ConfigSpace (Site d) →ᵇ ℝ :=
   BoundedContinuousFunction.mkOfCompact (iti_monomialCM T)
 
-lemma iti_integral_monomialBcf (T : Finset (Site d)) (μ : Measure (ConfigSpace (Site d)))
-    [IsFiniteMeasure μ] :
+lemma iti_integral_monomialBcf (T : Finset (Site d)) (μ : Measure (ConfigSpace (Site d))) :
     (∫ ω, iti_monomialBcf T ω ∂μ) = μ.real (fmu_multiOpen (E := Site d) T) := by
   have heq : (fun ω => iti_monomialBcf T ω)
       = Set.indicator (fmu_multiOpen (E := Site d) T) (fun _ => (1 : ℝ)) := by

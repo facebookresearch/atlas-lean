@@ -26,24 +26,22 @@ $$0 = -ru_2\rho(a)V_i + \{r(V_{i+1} - V_i) + (V_{i-1} - V_i)\}\frac{N - i}{ir + 
 
 These are (3)–(5) and (7) of Iwasa, Michor and Nowak (pp. 1573–1574). Their Moran process has $N$ cells; at each
 step one cell, chosen with probability proportional to fitness, gives rise to an offspring, subject to possible
-mutation, and one cell chosen at random dies (p. 1572). They write: "Usually we are interested in the situation
-where $r \le 1$ and $a > 1$." (p. 1572). They also write: "Throughout the article we assume that the population
-size is less than the inverse of the mutation rate from type 0 to type 1. In this case, we can approximate the
-evolutionary dynamics as a Markov process describing the transition from a population that contains only type 0
-cells to one that contains only type 1 cells to one that contains only type 2 cells." (p. 1572). In that
-approximation, with the forward equation (1), $R$ is the rate of the transition from all type $0$ to all type $2$
+mutation, and one cell chosen at random dies (p. 1572). The case of usual interest to them is $r \le 1$ with
+$a > 1$ (p. 1572). Throughout they take the population to be smaller than the reciprocal of the type 0 to type 1
+mutation rate, so that the population's evolution can be treated, approximately, as a Markov process going from an
+all-type-0 population to an all-type-1 one and then to an all-type-2 one (p. 1572). In that
+approximation, with the forward equation (1), $R$ is the rate at which the process moves from all type $0$ to all type $2$
 that never visits all type $1$, the stochastic tunnel (p. 1573). For a given trajectory $Y$, $1 - P$ is their
 probability of appearance and fixation of a type $2$ mutant, whose exponent multiplies the cumulative number of type
 $1$ cells by $ru_2$ and by $\rho(a)$, the probability of fixation of one type $2$ cell in a population of type $0$
-cells; they add: "Note that using $\rho(a)$ is an approximation, because the type 2 cell arises in a population
-that contains a mixture of type 0 and type 1 cells." (p. 1573). With $\Pr[Y(\infty) = 0] = 1 - \rho(r)$,
+cells; they point out that $\rho(a)$ is only an approximation here, since the population in which the type 2 cell
+appears holds cells of both type 0 and type 1 (p. 1573). With $\Pr[Y(\infty) = 0] = 1 - \rho(r)$,
 $\rho(r) = (1 - 1/r)/(1 - 1/r^N)$, and $\rho(1) = 1/N$, the fixation probability they quote for the Moran model
 (p. 1573), the rate is their (6), $R = Nu_1\{1 - V_1 - \rho(r)\}$, and they compute $V_1$ from the recursion by
-the iteration (8). For their explicit formulas (9)–(11) for $R$ they write "we can use a heuristic argument as
-follows" (Appendix A, p. 1578).
+the iteration (8). Their explicit formulas (9)–(11) for $R$ rest on a heuristic argument (Appendix A, p. 1578).
 
-Of the positivity of $R$ they write: "Note that the above expression for $R$ is always positive, because $P < 1$
-and $P = 0$ if the intermediate mutant becomes fixed, $Y(\infty) = N$." (p. 1574). The page adds the assumption
+On the positivity of $R$: their expression for $R$ is positive in every case, since $P < 1$, with $P = 0$ when the
+intermediate mutant fixes, $Y(\infty) = N$ (p. 1574). The page adds the assumption
 $N \ge 2$; their lineage starts from one type $1$ cell among cells of type $0$ (p. 1573).
 
 ## Proof sketch
