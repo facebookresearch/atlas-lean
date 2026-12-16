@@ -101,6 +101,7 @@ lemma wpd_wiredFkZ_logistic (t q : ℝ) :
   rw [ivp2_edgeProduct_logistic G t ω]
   ring
 
+omit [DecidablePred bdry] in
 /-- For `q > 0`, the wired cluster weights `q^{k^w(ω)}` are nonnegative and at least one of them
 is positive. -/
 private lemma wpd_wiredClusterWeight_nonneg_exists_pos {q : ℝ} (hq : 0 < q) :
