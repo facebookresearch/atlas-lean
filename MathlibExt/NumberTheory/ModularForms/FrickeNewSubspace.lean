@@ -38,7 +38,7 @@ For `N ≥ 1` and the Fricke operator `W_N` (`CuspForm.fricke`), this file shows
   doi:10.1007/BF01359701 (open copy:
   https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0185/LOG_0035.pdf) (p. 135;
   (2.3), Lemmas 9 and 11, p. 139; p. 141; p. 145; Lemma 22, p. 146; Lemma 26, p. 148; (5.1) and
-  (5.2), p. 149).
+  (5.2), p. 149) (not read; unverified).
 * J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press,
   1997; online edition (https://johncremona.github.io/book/fulltext/chapter2.pdf), by the page
   numbers printed there: Chapter II, §2.4, pp. 18–19: on `S₂(Γ₀(N))`, the weight-two slash, the
@@ -190,10 +190,10 @@ Source: H. Darmon, *Rational points on modular elliptic curves*
 (2004), author's version, (2.12), pp. 17–18, for the new subspace.
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160
-(p. 135; (2.3), Lemmas 9 and 11, p. 139; p. 141). The composition of Lemma 11 over the `W_q`
-into the commutation for `W_N`, the passage from their stroke to Mathlib's weight-`2k` slash,
-which carries `(ad - bc)^(2k-1)`, and the integral weights that are odd or at most zero are
-derived here. No source cited here states this step. -/
+(p. 135; (2.3), Lemmas 9 and 11, p. 139; p. 141) (not read; unverified). The composition of
+Lemma 11 over the `W_q` into the commutation for `W_N`, the passage from their stroke to
+Mathlib's weight-`2k` slash, which carries `(ad - bc)^(2k-1)`, and the integral weights that are
+odd or at most zero are derived here. No source cited here states this step. -/
 theorem fricke_heckeTLin_any_weight [NeZero N] (k : ℤ) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)
     (f : CuspForm (Gamma0 N) k) :
     fricke N k (heckeTLin k hℓ hℓN f) = heckeTLin k hℓ hℓN (fricke N k f) := by
@@ -301,9 +301,9 @@ cusp form `f` of weight `k` on `Γ₀(N)` lies in the old subspace of `S_k(Γ₀
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160
 (p. 135; (2.3), Lemma 9, p. 139; p. 145; Lemma 22, p. 146; Lemma 26, p. 148; (5.1) and (5.2),
-p. 149). The composition over the `W_q` into `W_N`, the passage from their stroke to Mathlib's
-weight-`2k` slash, which carries `(ad - bc)^(2k-1)`, and the integral weights that are odd or at
-most zero are derived here. No source cited here states this step. -/
+p. 149) (not read; unverified). The composition over the `W_q` into `W_N`, the passage from their
+stroke to Mathlib's weight-`2k` slash, which carries `(ad - bc)^(2k-1)`, and the integral weights
+that are odd or at most zero are derived here. No source cited here states this step. -/
 theorem fricke_mem_oldSubmoduleGamma0 [NeZero N] {k : ℤ} {f : CuspForm (Gamma0 N) k}
     (hf : f ∈ oldSubmoduleGamma0 N k) : fricke N k f ∈ oldSubmoduleGamma0 N k := by
   have hle : oldSubmoduleGamma0 N k ≤ (oldSubmoduleGamma0 N k).comap (fricke N k) := by
@@ -348,7 +348,7 @@ Source: M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 2.6, p. 3, 
 version.
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160
-(p. 145). -/
+(p. 145) (not read; unverified). -/
 theorem heckeTLin_mem_newSubmoduleGamma0 [NeZero N] {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)
     {f : CuspForm (Gamma0 N) 2} (hf : f ∈ newSubmoduleGamma0 N 2) :
     heckeTLin 2 hℓ hℓN f ∈ newSubmoduleGamma0 N 2 := fun h hh => by
