@@ -142,6 +142,7 @@ def indexedNumClustersBC (ends : E -> Sym2 V)
     (C : SimpleGraph V) [DecidableRel C.Adj] (omega : E -> Bool) : Nat :=
   Nat.card (indexedOpenGraph ends omega ⊔ C).ConnectedComponent
 
+omit [DecidableEq E] in
 /-- For wirings `C ≤ C'`, `k_C(a) + k_{C'}(b) ≤ k_C(a ⊓ b) + k_{C'}(a ⊔ b)`. -/
 lemma indexedMixed_supermodular_bc
     (ends : E -> Sym2 V)
@@ -239,6 +240,7 @@ lemma indexedBcProb_sum_eq_one
   rw [← Finset.sum_div]
   exact div_self (indexedBcZ_pos ends C hp hp1 hq).ne'
 
+omit [DecidableEq E] in
 /-- For `C ≤ C'` and `q ≥ 1`, the weights satisfy the Holley lattice condition. -/
 lemma indexedBcWeight_cross
     (ends : E -> Sym2 V)
