@@ -299,9 +299,16 @@ private theorem replacementOf_spec {a b : C ⊕ V} {p : V × (C ⊕ V)} (hne : a
       · rw [max_eq_left hle, min_eq_right hle]
         exact ⟨Or.inl rfl, Or.inr rfl, fun h => hxy (Sum.inr_injective h).symm⟩
 
-/-- **A non-failing step shrinks the active domain.** If the replacement `p = (x, t)` is an
-applicable non-failing step on a finite atom set `I`, then the active domain of the image of `I`
-under the replacement is a proper subset of the active domain of `I`. -/
+/-- **A non-failing step shrinks the active domain.** Let $I$ be a finite atom set on a relational
+schema, whose entries are terms: constants, or variables from a linearly ordered set. Let $F$ give a
+set of functional dependencies for each relation name. Suppose that a non-failing chase step by $F$
+applies to $I$ and replaces the variable $x$ by the term $t$: two rows of one relation $R$ agree on
+the left side of a dependency of $F$ for $R$ and differ at an attribute of its right side, where one
+entry is $x$ and the other is $t$, a constant or a variable smaller than $x$. Let $I'$ be obtained
+from $I$ by replacing $x$ by $t$ in every entry of every row. Then the active domain of $I'$, the
+set of the terms that occur in its rows, is a proper subset of the active domain of $I$.
+
+Source: derived here. -/
 theorem Step.activeDomain_ssubset {I : AtomSet S C V} {p : V × (C ⊕ V)}
     (h : Step deps I (some p)) :
     RelationalSchema.Instance.activeDomain (S := S) (mapTerms (replace p) I).val ⊂
@@ -344,13 +351,14 @@ theorem Step.activeDomain_ssubset {I : AtomSet S C V} {p : V × (C ⊕ V)}
   refine (Set.ssubset_iff_of_subset fun w hw => (hsub hw).1).2 ⟨Sum.inr p.1, hxmem, ?_⟩
   exact fun hmem => (hsub hmem).2 (Set.mem_singleton _)
 
-/-- **The functional-dependency chase terminates.** From a finite atom set, with linearly
-ordered variables and any dependencies, there is no infinite run of non-failing chase steps.
-A failing step (two distinct constants) ends a finite run, so it never occurs in an infinite one.
+/-- **The functional-dependency chase terminates.** From a finite atom set, with linearly ordered
+variables and any dependencies, there is no infinite run of non-failing chase steps. A failing step
+(two distinct constants) ends a finite run, so it never occurs in an infinite one.
 
-Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Lemma 8.4.4 (p. 176), first
-clause, stated for the tableau chase. The extension to this FD-only atom-set chase, which allows
-constants and several relations, is derived here. -/
+Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
+Lemma 8.4.4 (p. 176), first clause, stated there for the tableau chase; the extension to this
+chase on atom sets with functional dependencies only, which allows constants and several
+relations, is derived here. -/
 theorem not_infiniteRun (states : ℕ → AtomSet S C V) (replacements : ℕ → V × (C ⊕ V)) :
     ¬ InfiniteRun deps I states replacements := by
   intro h
