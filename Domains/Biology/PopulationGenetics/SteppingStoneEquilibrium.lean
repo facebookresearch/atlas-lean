@@ -45,6 +45,10 @@ $V_p (1 - \alpha^2 - 4 \alpha \beta r_1 - 2 \beta^2 (1 + r_2) + 1 / (2 N_e)) =
 \bar p (1 - \bar p) / (2 N_e)$, the variance is $V_p = \bar p (1 - \bar p) / (1 + 2 N_e C_0)$,
 where $C_0 = 2 R_1 R_2 / (R_1 + R_2)$.
 
+`equilibrium_correlations_and_variance` states the same for every real $\bar p$, since the
+variance step does not use $\bar p \in [0, 1]$, and `stepping_stone_equilibrium` is proved from
+it.
+
 ## Implementation notes
 
 The interior equation is a linear recurrence of order four. Its characteristic polynomial is
@@ -57,7 +61,7 @@ powers vanish, and $r_0 = 1$ and the boundary equation give $C_2$ and $C_4$.
 
 @[expose] public section
 
-namespace WantedExt.Biology.SteppingStoneEquilibriumWanted
+namespace Domains.Biology.PopulationGenetics.SteppingStoneEquilibrium
 
 open scoped Topology
 
@@ -162,22 +166,27 @@ private lemma decaying_solution {α β l₂ l₄ m₂ m₄ : ℝ} (hβ : 0 < β)
 
 end Helpers
 
--- The statement's hypotheses after its colon are binders of the type, which no proof term can
--- name, so the unused-variables linter is off for this declaration.
-set_option linter.unusedVariables false in
-/-- **Equilibrium correlations in the one-dimensional stepping-stone model.**
-For positive nearest-neighbor and long-range migration rates whose sum is at most one,
-the two decaying characteristic roots lie in `(0, 1)` and `(-1, 0)`. A real correlation
-sequence normalized at zero, vanishing at infinity, and satisfying the interior and
-boundary equilibrium equations has the stated two-root closed form at every natural index.
-Conditionally on positive effective population size, a mean allele frequency in `[0, 1]`,
-and the variance equilibrium equation, the variance has the stated closed form.
+/-- **Equilibrium correlations and variance of the stepping-stone model for any real mean.**
+Let $m_1 > 0$ and $m_\infty > 0$ with $m_1 + m_\infty \le 1$, and put $\alpha = 1 - m_1 - m_\infty$,
+$\beta = m_1 / 2$, $R_1 = \sqrt{(1 + \alpha)^2 - (2 \beta)^2}$,
+$R_2 = \sqrt{(1 - \alpha)^2 - (2 \beta)^2}$, $\lambda_2 = ((1 - \alpha) - R_2) / (2 \beta)$ and
+$\lambda_4 = -((1 + \alpha) - R_1) / (2 \beta)$. Then $0 < \lambda_2 < 1$ and $-1 < \lambda_4 < 0$.
+A real sequence $(r_k)_{k \ge 0}$ with $r_0 = 1$ and $r_k \to 0$ as $k \to \infty$ that satisfies
+$(\alpha^2 + 2 \beta^2 - 1) r_k + 2 \alpha \beta (r_{k+1} + r_{k-1}) +
+\beta^2 (r_{k+2} + r_{k-2}) = 0$ for every $k \ge 2$ and
+$(\alpha^2 + 2 \beta^2 - 1) r_1 + 2 \alpha \beta (r_2 + 1) + \beta^2 (r_3 + r_1) = 0$ is
+$r_k = C_2 \lambda_2^k + C_4 \lambda_4^k$ for every $k$, with $C_2 = R_1 / (R_1 + R_2)$ and
+$C_4 = R_2 / (R_1 + R_2)$. For such a sequence, any $N_e > 0$ and any real numbers $\bar p$ and
+$V_p$ with
+$V_p (1 - \alpha^2 - 4 \alpha \beta r_1 - 2 \beta^2 (1 + r_2) + 1 / (2 N_e)) =
+\bar p (1 - \bar p) / (2 N_e)$ satisfy $V_p = \bar p (1 - \bar p) / (1 + 2 N_e C_0)$, where
+$C_0 = 2 R_1 R_2 / (R_1 + R_2)$; no bound on $\bar p$ is needed.
 
-Source: M. Kimura and G. H. Weiss, "The stepping stone model of population structure and the
-decrease of genetic correlation with distance", Genetics 49 (1964), 561–576, pp. 563–564,
-equations (1.3)–(1.10), https://doi.org/10.1093/genetics/49.4.561. -/
-theorem stepping_stone_equilibrium (m₁ mInf : ℝ)
-    (hm₁ : 0 < m₁) (hmInf : 0 < mInf) (hm : m₁ + mInf ≤ 1) :
+Source: [M. Kimura and G. H. Weiss, *The stepping stone model of population structure and the
+decrease of genetic correlation with distance* (Genetics 49 (1964), pp. 563–564, equations
+(1.3)–(1.10))][kimura1964stepping]. The proof is derived here. -/
+theorem equilibrium_correlations_and_variance (m₁ mInf : ℝ) (hm₁ : 0 < m₁) (hmInf : 0 < mInf)
+    (hm : m₁ + mInf ≤ 1) :
     let α : ℝ := 1 - m₁ - mInf
     let β : ℝ := m₁ / 2
     let R₁ : ℝ := Real.sqrt ((1 + α) ^ 2 - (2 * β) ^ 2)
@@ -188,19 +197,17 @@ theorem stepping_stone_equilibrium (m₁ mInf : ℝ)
     let C₄ : ℝ := R₂ / (R₁ + R₂)
     let C₀ : ℝ := 2 * R₁ * R₂ / (R₁ + R₂)
     (0 < lambda₂ ∧ lambda₂ < 1) ∧ (-1 < lambda₄ ∧ lambda₄ < 0) ∧
-    ∀ (r : ℕ → ℝ) (hr₀ : r 0 = 1)
-      (hr_lim : Filter.Tendsto r Filter.atTop (𝓝 0))
-      (hr_rec : ∀ k : ℕ, 2 ≤ k →
+    ∀ r : ℕ → ℝ, r 0 = 1 → Filter.Tendsto r Filter.atTop (𝓝 0) →
+      (∀ k : ℕ, 2 ≤ k →
         (α ^ 2 + 2 * β ^ 2 - 1) * r k +
           2 * α * β * (r (k + 1) + r (k - 1)) +
-          β ^ 2 * (r (k + 2) + r (k - 2)) = 0)
-      (hr_boundary : (α ^ 2 + 2 * β ^ 2 - 1) * r 1 +
-        2 * α * β * (r 2 + 1) + β ^ 2 * (r 3 + r 1) = 0),
+          β ^ 2 * (r (k + 2) + r (k - 2)) = 0) →
+      (α ^ 2 + 2 * β ^ 2 - 1) * r 1 + 2 * α * β * (r 2 + 1) + β ^ 2 * (r 3 + r 1) = 0 →
       (∀ k : ℕ, r k = C₂ * lambda₂ ^ k + C₄ * lambda₄ ^ k) ∧
-      (∀ (Nₑ pBar Vₚ : ℝ) (hNₑ : 0 < Nₑ) (hp₀ : 0 ≤ pBar) (hp₁ : pBar ≤ 1)
-        (hvariance : Vₚ * (1 - α ^ 2 - 4 * α * β * r 1 -
-          2 * β ^ 2 * (1 + r 2) + 1 / (2 * Nₑ)) = pBar * (1 - pBar) / (2 * Nₑ)),
-        Vₚ = pBar * (1 - pBar) / (1 + 2 * Nₑ * C₀)) := by
+      ∀ Nₑ pBar Vₚ : ℝ, 0 < Nₑ →
+        Vₚ * (1 - α ^ 2 - 4 * α * β * r 1 - 2 * β ^ 2 * (1 + r 2) + 1 / (2 * Nₑ)) =
+          pBar * (1 - pBar) / (2 * Nₑ) →
+        Vₚ = pBar * (1 - pBar) / (1 + 2 * Nₑ * C₀) := by
   intro α β R₁ R₂ lambda₂ lambda₄ C₂ C₄ C₀
   have hα : α = 1 - m₁ - mInf := rfl
   have hβ' : β = m₁ / 2 := rfl
@@ -325,7 +332,7 @@ theorem stepping_stone_equilibrium (m₁ mInf : ℝ)
   have hclosed : ∀ k : ℕ, r k = C₂ * lambda₂ ^ k + C₄ * lambda₄ ^ k := fun k => by
     rw [hab k, ha, hb']
   refine ⟨hclosed, ?_⟩
-  intro Nₑ pBar Vₚ hNₑ _ _ hvariance
+  intro Nₑ pBar Vₚ hNₑ hvariance
   have hsum' : C₂ + C₄ = 1 := by rw [← ha, ← hb']; exact hsum
   have h1 : 4 * α * β * lambda₂ + 2 * β ^ 2 * lambda₂ ^ 2 =
       2 * β * (1 + α) * lambda₂ - 2 * β ^ 2 := by linear_combination (2 * β) * q₂
@@ -345,5 +352,59 @@ theorem stepping_stone_equilibrium (m₁ mInf : ℝ)
   rw [eq_div_iff (by positivity)]
   field_simp at hvariance
   linarith
+
+end Domains.Biology.PopulationGenetics.SteppingStoneEquilibrium
+
+namespace WantedExt.Biology.SteppingStoneEquilibriumWanted
+
+open scoped Topology
+open Domains.Biology.PopulationGenetics.SteppingStoneEquilibrium
+
+-- The statement's hypotheses after its colon are binders of the type, which no proof term can
+-- name, so the unused-variables linter is off for this declaration. Two of them, `hp₀` and
+-- `hp₁`, are also unused: they follow the statement's reading of `pBar` as a mean allele
+-- frequency, which the proof does not need, and `equilibrium_correlations_and_variance` drops
+-- them.
+set_option linter.unusedVariables false in
+/-- **Equilibrium correlations in the one-dimensional stepping-stone model.**
+For positive nearest-neighbor and long-range migration rates whose sum is at most one,
+the two decaying characteristic roots lie in `(0, 1)` and `(-1, 0)`. A real correlation
+sequence normalized at zero, vanishing at infinity, and satisfying the interior and
+boundary equilibrium equations has the stated two-root closed form at every natural index.
+Conditionally on positive effective population size, a mean allele frequency in `[0, 1]`,
+and the variance equilibrium equation, the variance has the stated closed form.
+
+Source: M. Kimura and G. H. Weiss, "The stepping stone model of population structure and the
+decrease of genetic correlation with distance", Genetics 49 (1964), 561–576, pp. 563–564,
+equations (1.3)–(1.10), https://doi.org/10.1093/genetics/49.4.561. -/
+theorem stepping_stone_equilibrium (m₁ mInf : ℝ)
+    (hm₁ : 0 < m₁) (hmInf : 0 < mInf) (hm : m₁ + mInf ≤ 1) :
+    let α : ℝ := 1 - m₁ - mInf
+    let β : ℝ := m₁ / 2
+    let R₁ : ℝ := Real.sqrt ((1 + α) ^ 2 - (2 * β) ^ 2)
+    let R₂ : ℝ := Real.sqrt ((1 - α) ^ 2 - (2 * β) ^ 2)
+    let lambda₂ : ℝ := ((1 - α) - R₂) / (2 * β)
+    let lambda₄ : ℝ := -((1 + α) - R₁) / (2 * β)
+    let C₂ : ℝ := R₁ / (R₁ + R₂)
+    let C₄ : ℝ := R₂ / (R₁ + R₂)
+    let C₀ : ℝ := 2 * R₁ * R₂ / (R₁ + R₂)
+    (0 < lambda₂ ∧ lambda₂ < 1) ∧ (-1 < lambda₄ ∧ lambda₄ < 0) ∧
+    ∀ (r : ℕ → ℝ) (hr₀ : r 0 = 1)
+      (hr_lim : Filter.Tendsto r Filter.atTop (𝓝 0))
+      (hr_rec : ∀ k : ℕ, 2 ≤ k →
+        (α ^ 2 + 2 * β ^ 2 - 1) * r k +
+          2 * α * β * (r (k + 1) + r (k - 1)) +
+          β ^ 2 * (r (k + 2) + r (k - 2)) = 0)
+      (hr_boundary : (α ^ 2 + 2 * β ^ 2 - 1) * r 1 +
+        2 * α * β * (r 2 + 1) + β ^ 2 * (r 3 + r 1) = 0),
+      (∀ k : ℕ, r k = C₂ * lambda₂ ^ k + C₄ * lambda₄ ^ k) ∧
+      (∀ (Nₑ pBar Vₚ : ℝ) (hNₑ : 0 < Nₑ) (hp₀ : 0 ≤ pBar) (hp₁ : pBar ≤ 1)
+        (hvariance : Vₚ * (1 - α ^ 2 - 4 * α * β * r 1 -
+          2 * β ^ 2 * (1 + r 2) + 1 / (2 * Nₑ)) = pBar * (1 - pBar) / (2 * Nₑ)),
+        Vₚ = pBar * (1 - pBar) / (1 + 2 * Nₑ * C₀)) := by
+  obtain ⟨hl₂, hl₄, h⟩ := equilibrium_correlations_and_variance m₁ mInf hm₁ hmInf hm
+  refine ⟨hl₂, hl₄, fun r hr₀ hr_lim hr_rec hr_boundary => ?_⟩
+  obtain ⟨hclosed, hvar⟩ := h r hr₀ hr_lim hr_rec hr_boundary
+  exact ⟨hclosed, fun Nₑ pBar Vₚ hNₑ _ _ hvariance => hvar Nₑ pBar Vₚ hNₑ hvariance⟩
 
 end WantedExt.Biology.SteppingStoneEquilibriumWanted
