@@ -33,6 +33,7 @@ and unit weights:
 * the box radius on a concrete running maximum (a step without exit, a jump to the grid value),
   eqs. (13) and (14) on it, adaptation of the coin model's iterates, and admissible box
   parameters for `β = 1 / 2`, `D = 1`;
+* `weightedMaxNorm_eq_norm_div` and `runMax_one_eq_norm` on one coordinate and on none;
 * `anyMap_scaledIterate`: the adapted form `ae_scaledIterate_of_stronglyAdapted` applies to the
   iterates of every map with the growth bound (9), measurable or not, and
   `ae_uniform_tail_scaledNoise_of_stronglyAdapted` to a process that follows no update rule.
@@ -1228,6 +1229,33 @@ example : StronglyAdapted coinFiltration coinIterate := by
 /-- Admissible box parameters for `β = 1 / 2`, `D = 1`, from `exists_boxParams`. -/
 example : ∃ G₀ ε : ℝ, 0 < G₀ ∧ 0 < ε ∧ (1 + ε) * (1 / 2 * G₀ + 1) ≤ G₀ := by
   exact exists_boxParams (by norm_num) (by norm_num)
+
+/-! ### The norm identities -/
+
+/-- With one coordinate, weight `2` and value `-6`, the weighted maximum norm is the maximum norm
+of the rescaled value `-3`, that is `3`. -/
+example : weightedMaxNorm (fun _ : Unit => (2 : ℝ)) (fun _ => -6) = 3 := by
+  rw [weightedMaxNorm_eq_norm_div (fun _ => two_pos), pi_norm_const]
+  norm_num
+
+/-- With no coordinates, both sides of `weightedMaxNorm_eq_norm_div` are `0`. -/
+example (v y : Fin 0 → ℝ) : weightedMaxNorm v y = 0 := by
+  rw [weightedMaxNorm_eq_norm_div finZeroElim, Subsingleton.elim (fun i => y i / v i) 0,
+    norm_zero]
+
+/-- The unit-weight running maximum of the one-coordinate sequence `y s = s` through time `t` is
+`t`, read off the maximum norm of `runMax_one_eq_norm`. -/
+example (t : ℕ) : runMax (fun _ => 1) (fun s (_ : Unit) => (s : ℝ)) t = t := by
+  rw [runMax_one_eq_norm]
+  refine le_antisymm ((pi_norm_le_iff_of_nonneg (Nat.cast_nonneg t)).mpr fun s => ?_) ?_
+  · rw [pi_norm_const, Real.norm_natCast]
+    exact_mod_cast s.is_le
+  · have h := norm_le_pi_norm (fun s : Fin (t + 1) => fun (_ : Unit) => ((s : ℕ) : ℝ)) (Fin.last t)
+    rwa [pi_norm_const, Real.norm_natCast, Fin.val_last] at h
+
+/-- With no coordinates, both sides of `runMax_one_eq_norm` are `0`. -/
+example (y : ℕ → Fin 0 → ℝ) (t : ℕ) : runMax (fun _ => 1) y t = 0 := by
+  rw [runMax_one_eq_norm, Subsingleton.elim (fun s : Fin (t + 1) => y s) 0, norm_zero]
 
 /-! ### The adapted forms -/
 
