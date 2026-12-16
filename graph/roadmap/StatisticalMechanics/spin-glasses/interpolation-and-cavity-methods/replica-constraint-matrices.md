@@ -29,10 +29,6 @@ $$
 
 None.
 
-## Expansion
-
-- Define a real symmetric $n\times n$ matrix $Q$ to be positive semidefinite when $v^{\top}Qv\ge0$ for every $v\in\mathbb R^n$ (used without definition in Panchenko 2013, Section 3).
-
 ## Sources
 
 - D. Panchenko, "The Parisi ultrametricity conjecture", *Annals of Mathematics* 177 (2013), 383–393, Section 1 (random-measure notation) and Section 3 (definitions preceding Theorem 4), [doi:10.4007/annals.2013.177.1.8](https://doi.org/10.4007/annals.2013.177.1.8).

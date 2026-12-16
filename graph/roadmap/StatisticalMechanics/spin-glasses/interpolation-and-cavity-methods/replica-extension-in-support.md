@@ -45,9 +45,10 @@ $$
 
 ## Expansion
 
-- Prove that the support of the distribution of the overlap matrix $(R_{\ell,\ell'})_{\ell,\ell'\le n+1}$ under $\mathbb E G^{\otimes\infty}$ is [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) (Panchenko 2013, Section 3, paragraph following Theorem 4).
+- Prove that the support of the distribution of the overlap matrix $(R_{\ell,\ell'})_{\ell,\ell'\le n+1}$ under $\mathbb E G^{\otimes\infty}$ is [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) (stated without proof in Panchenko, 2015, arXiv:1112.1003v2, Section 3, paragraph following Theorem 4).
 
 ## Sources
 
 - D. Panchenko, "The Parisi ultrametricity conjecture", *Annals of Mathematics* 177 (2013), 383–393, Sections 1 and 3, support-extension consequence immediately following Theorem 4, [doi:10.4007/annals.2013.177.1.8](https://doi.org/10.4007/annals.2013.177.1.8).
 - Open author's copy: D. Panchenko, "The Parisi ultrametricity conjecture", [arXiv:1112.1003v2](https://arxiv.org/abs/1112.1003v2), Sections 1 and 3, support-extension consequence immediately following Theorem 4.
+- arXiv:1112.1003v2 (2015), read; published as *Annals of Mathematics* 177 (2013), 383–393.

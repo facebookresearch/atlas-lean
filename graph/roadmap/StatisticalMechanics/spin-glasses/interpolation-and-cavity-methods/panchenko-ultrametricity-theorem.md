@@ -33,10 +33,11 @@ Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces 
 
 ## Expansion
 
-- Prove that the identities above for the power test functions $R_{1,n+1}^p$ imply the same identities for bounded [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) test functions of $R_{1,n+1}$ on $[-1,1]$ (not covered in Panchenko 2013, Section 1).
+- Prove that the identities above for the power test functions $R_{1,n+1}^p$ imply the same identities for bounded [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) test functions of $R_{1,n+1}$ on $[-1,1]$ (not covered in Panchenko, 2015, arXiv:1112.1003v2, Section 1).
 
 ## Sources
 
 - D. Panchenko, "The Parisi ultrametricity conjecture", *Annals of Mathematics* 177 (2013), 383–393, Theorem 1, [doi:10.4007/annals.2013.177.1.8](https://doi.org/10.4007/annals.2013.177.1.8).
 - D. Panchenko, "The Parisi formula for mixed $p$-spin models", *Annals of Probability* 42 (2014), 946–966, [doi:10.1214/12-AOP800](https://doi.org/10.1214/12-AOP800).
 - D. Panchenko, *The Sherrington–Kirkpatrick Model*, Springer, 2013, Chapter 2, Theorem 2.14, [doi:10.1007/978-1-4614-6289-7](https://doi.org/10.1007/978-1-4614-6289-7).
+- arXiv:1112.1003v2 (2015), read; published as *Annals of Mathematics* 177 (2013), 383–393.

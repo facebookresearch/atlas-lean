@@ -14,7 +14,7 @@ $$
 
 Fix an integer $n\ge1$ and bounded [measurable functions](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $f_1,\ldots,f_n:\mathbb R\to\mathbb R$. Let $F$ and $F_\ell$ be the [overlap reweighting functions](overlap-reweighting-functions.md).
 
-For every bounded measurable $\Phi:\mathbb R^{n^2}\to\mathbb R$,
+For every bounded measurable $\Phi:\mathbb R^{n^2}\to\mathbb R$, constant when $n=1$,
 
 $$
 \mathbb E\langle\Phi(R^n)\rangle
