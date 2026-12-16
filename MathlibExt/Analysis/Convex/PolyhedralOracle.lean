@@ -235,7 +235,8 @@ half-space description at a rational point returns the normal of its first viola
 or a membership answer if there is none. All comparisons in this scan are rational.
 
 Source: R. O'Donnell, *Ellipsoid II*, [§9.3, pp. 3–4](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15859-f11/www/notes/lecture09.pdf#page=4),
-for separating an explicit linear system by a violated row. -/
+for the existence of a strong separation oracle for an explicitly given polytope. The scan for
+a violated row is derived here. -/
 def separateRows {n : ℕ} (y : QVec n) : List (QVec n × ℚ) → Option (QVec n)
   | [] => none
   | (a, b) :: rest => if b < a ⬝ᵥ y then some a else separateRows y rest
@@ -492,10 +493,10 @@ theorem weak_score_bounds {n : ℕ} (K : CenteredBody n) (c : QVec n) (δ : ℚ)
   have upper := mul_le_mul_of_nonneg_left (mem_closedBall.mp near) (norm_nonneg (point c))
   dsimp [b]; exact ⟨by linarith, by linarith [best v hv]⟩
 
-/-- **All four rational oracle tasks admit a correct response.** Strong separation and strong
-optimization are exact over the real polyhedron. Weak membership allows overlap, and weak
-optimization always admits a rational point response. Totality makes no claim about the
-number of oracle calls or elementary steps needed to compute responses.
+/-- **All four rational oracle tasks admit a correct response.** Each of the four queries has at
+least one accepted answer. This makes no claim about the number of oracle calls or elementary
+steps needed to compute an answer. Rational answers to weak optimization are a separate result,
+`rational_weak_optimizer`.
 
 Sources:
 - R. O'Donnell, *Ellipsoid II*, [Definitions 9.3–9.4 and Theorem 9.9, pp. 4–9](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15859-f11/www/notes/lecture09.pdf#page=4),
@@ -592,8 +593,8 @@ private theorem indicator_score {n : ℕ} (S : Finset (Fin n)) (x : Space n) :
   rw [inner_coords]; simp [dotProduct, realVec, indicator, apply_ite (Rat.cast : ℚ → ℝ), ite_mul]
 
 /-- **The clique relaxation has a short facet description and explicit separating witnesses.**
-For an $n$-vertex graph with $n>0$, the nonnegativity and clique inequalities describe
-$\mathrm{QSTAB}(G)$ using at most $3(n+1)$ bits per whole row in the signed-fraction convention.
+For an $n$-vertex graph with $n>0$, $\mathrm{QSTAB}(G)$ is a well-described polyhedron with facet
+parameter $3(n+1)$ in the signed-fraction convention.
 A rational query outside it either has a negative coordinate or gives some clique weight
 greater than one. In the latter case that clique's indicator strictly separates the query.
 This does not assert that finding the clique is fast.
