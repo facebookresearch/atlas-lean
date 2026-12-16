@@ -2,9 +2,10 @@
 
 Let $U\subsetneq\mathbb C^n$ be a domain and $\rho(z)=\inf_{q\in\partial U}\|z-q\|$. If $-\log\rho$ is plurisubharmonic in $U$, then $U$ admits a continuous real plurisubharmonic exhaustion: its strict sublevel sets have compact closure in $U$. For bounded $U$ one can take $-\log\rho$ itself; for unbounded $U$ the function $z\mapsto\max\{-\log\rho(z),\|z\|^2\}$ works.
 
+All distances use the Euclidean norm $\|z\|=(\sum_{j=1}^n|z_j|^2)^{1/2}$; $\rho(z)$ is the infimum of $\|z-w\|$ over the nonempty boundary.
+
 ## Depends on
 
-- [Hull tested by plurisubharmonic functions on a domain](plurisubharmonic-hull.md)
 - [Is Plurisubharmonic](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md)
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
@@ -23,4 +24,4 @@ Attach plurisubharmonicity of the squared Euclidean norm used in Example 2.5.5 a
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.5, Theorem 2.5.6, p. 92. Definition 2.5.3 and Example 2.5.5 on the same page.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.5, Theorem 2.5.6, p. 92. Definition 2.5.3 and Example 2.5.5 on the same page. The norm convention is on p. 13 and the boundary-distance footnote is on p. 95.

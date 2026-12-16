@@ -1,4 +1,4 @@
-# Hull tested by plurisubharmonic functions on a domain
+# Hull tested by plurisubharmonic functions on an open set
 
 For nonempty $K\subseteq U$, where $U\subseteq\mathbb C^n$ is open, its plurisubharmonic hull consists of the $z\in U$ with $u(z)\le\sup_K u$ for every plurisubharmonic $u:U\to\mathbb R\cup\{-\infty\}$. The supremum is in the extended reals. Convexity with respect to these functions means that every relatively compact $K$ has relatively compact hull in $U$ (with the empty hull for the empty set).
 
@@ -6,7 +6,6 @@ The tests are upper-semicontinuous functions subharmonic on every complex line w
 
 ## Depends on
 
-- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
 - [Compact space](../../../../../Topology/topological-spaces/compact-space.md)
 - [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)

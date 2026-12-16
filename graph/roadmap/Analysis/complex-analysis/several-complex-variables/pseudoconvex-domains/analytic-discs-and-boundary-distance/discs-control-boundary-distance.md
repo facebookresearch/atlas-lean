@@ -2,10 +2,11 @@
 
 Suppose $U\subsetneq\mathbb C^n$ is a domain satisfying the disc compactness condition: any family of closed analytic discs in $U$ whose boundary images together stay relatively compact in $U$ also has relatively compact union of full images. Then $z\mapsto-\log\operatorname{dist}(z,\partial U)$ is plurisubharmonic on $U$.
 
+All distances use the Euclidean norm $\|z\|=(\sum_{j=1}^n|z_j|^2)^{1/2}$; $\rho(z)$ is the infimum of $\|z-w\|$ over the nonempty boundary.
+
 ## Depends on
 
 - [Closed analytic discs and the compactness condition for their images](closed-analytic-discs.md)
-- [Hull tested by plurisubharmonic functions on a domain](plurisubharmonic-hull.md)
 - [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Is Plurisubharmonic](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md)
@@ -21,4 +22,4 @@ Attach the directional radii, their logarithmic supremum and the analytic-disc d
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*, v4.5, §2.5, Theorem 2.5.6(iv) ⇒ (i), pp. 92–93](https://www.jirka.org/scv/scv.pdf#page=92), including Figure 2.15. The proof invokes the comparison-function reduction posed as an exercise in [§2.4, Exercise 2.4.13, p. 82](https://www.jirka.org/scv/scv.pdf#page=82).
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*, v4.5, §2.5, Theorem 2.5.6(iv) ⇒ (i), pp. 92–93](https://www.jirka.org/scv/scv.pdf#page=92), including Figure 2.15. The proof invokes the comparison-function reduction posed as an exercise in [§2.4, Exercise 2.4.13, p. 82](https://www.jirka.org/scv/scv.pdf#page=82). The norm convention is on p. 13 and the boundary-distance footnote is on p. 95.

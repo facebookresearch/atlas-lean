@@ -4,7 +4,7 @@ Let $U\subseteq\mathbb C^n$ be open and convex with respect to the plurisubharmo
 
 ## Depends on
 
-- [Hull tested by plurisubharmonic functions on a domain](plurisubharmonic-hull.md)
+- [Hull tested by plurisubharmonic functions on an open set](plurisubharmonic-hull.md)
 - [Closed analytic discs and the compactness condition for their images](closed-analytic-discs.md)
 - [Compact space](../../../../../Topology/topological-spaces/compact-space.md)
 
