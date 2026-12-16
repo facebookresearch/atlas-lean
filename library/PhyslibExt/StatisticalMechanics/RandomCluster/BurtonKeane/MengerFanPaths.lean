@@ -208,9 +208,7 @@ noncomputable def bc19_glueFans [Fintype V] {A B S RA RB : Set V} (hS : S.ncard 
     · exact hij (bc19_AFan_c_inj FA (bc19_cross_eq hS hRR FA FB hjA hiB)).symm
     · exact FB.hdisj ((bc19_match_inj hS FA FB).ne hij) hiB hjB
 
--- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
-set_option linter.unusedFintypeInType false in
+omit [DecidableEq V] in
 lemma bc19_aFan_extract {A B S : Set V}
     (hmin : ∀ C, bc16_IsSeparator G A B C → k ≤ C.ncard)
     (hSsep : bc16_IsSeparator G A B S)
@@ -402,8 +400,8 @@ lemma bc19_Y_sep_of_xyA {A B Y : Set V} {x y : V}
     exact bc18_contra_of_reachable hYsep hxA hb₀ hxY h2
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
 set_option linter.unusedFintypeInType false in
+omit [DecidableEq V] in
 lemma bc19_subset_AReach_of_min [Fintype V] {A B S : Set V}
     (hSsep : bc16_IsSeparator G A B S)
     (hmin : ∀ C, bc16_IsSeparator G A B C → k ≤ C.ncard)
