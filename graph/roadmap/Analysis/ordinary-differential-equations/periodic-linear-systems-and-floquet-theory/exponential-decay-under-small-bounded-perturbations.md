@@ -1,6 +1,6 @@
 # Exponential decay of linear systems under small bounded perturbations
 
-Let $n \ge 1$, let $A, B : [0, \infty) \to \mathbb R^{n \times n}$ be [continuous](../../../Topology/topological-spaces/continuous-map.md), and let $\Pi_A$ and $\Pi_{A + B}$ be the [principal matrix solutions](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md) of $\dot x = A(t) x$ and $\dot x = (A(t) + B(t)) x$. Suppose there exist constants $C, \alpha > 0$, $b_0 \ge 0$, and $t_0 \ge 0$ such that
+Let $n \ge 1$, let $A, B : [0, \infty) \to \mathbb R^{n \times n}$ be [continuous](../../../Topology/topological-spaces/continuous-map.md), and let $\Pi_A$ and $\Pi_{A + B}$ be the [principal matrix solutions](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md) of $\dot x = A(t) x$ and $\dot x = (A(t) + B(t)) x$. Write $\|\cdot\|$ for the induced Euclidean operator norm on $\mathbb R^{n \times n}$. Suppose there exist constants $C, \alpha > 0$, $b_0 \ge 0$, and $t_0 \ge 0$ such that
 
 $$\|\Pi_A(t, s)\| \le C e^{-\alpha(t - s)} \quad (t \ge s \ge t_0), \qquad \|B(t)\| \le b_0 \quad (t \ge t_0),$$
 
