@@ -51,7 +51,7 @@ theorem cokernelComparison_π :
     H.map (sequentialLimOneπ A) ≫ cokernelComparison H A =
       productComparison H A ≫ sequentialLimOneπ (A ⋙ H) := by
   dsimp only [cokernelComparison, sequentialLimOneπ]
-  rw [← Category.assoc, PreservesCokernel.π_iso_hom, cokernel.map, cokernel.π_desc]
+  erw [← Category.assoc, PreservesCokernel.π_iso_hom, cokernel.map, cokernel.π_desc]
 
 /-- Native cokernel preservation makes the image of the original quotient map epic. -/
 instance mapped_limOneπ_epi : Epi (H.map (sequentialLimOneπ A)) := by
@@ -139,7 +139,12 @@ instance cokernelComparison_isIso_of_preserved_product (A : ℕᵒᵖ ⥤ C)
   let e₁ := PreservesCokernel.iso H (sequentialDifference A)
   let e₂ := cokernel.mapIso (H.map (sequentialDifference A))
     (sequentialDifference (A ⋙ H)) e e (by
-      simpa only [PreservesProduct.iso_hom] using productComparison_difference H A)
+      have he : e.hom = productComparison H A := by
+        change (PreservesProduct.iso H (fun m : ℕ => A.obj (op m))).hom =
+          piComparison H (fun m : ℕ => A.obj (op m))
+        exact PreservesProduct.iso_hom H _
+      erw [he]
+      exact productComparison_difference H A)
   change IsIso ((e₁ ≪≫ e₂).hom)
   infer_instance
 
