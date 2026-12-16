@@ -16,9 +16,10 @@ the sum ranging over covariate histories whose conditioning events have positive
 
 ## Expansion
 
-This node states a precise result. A good expansion adds a page for the pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: longitudinal potential outcomes under static treatment regimes, with consistency, sequential exchangeability and positivity.
+- Define a static treatment strategy $\bar a=(a_0,\dots,a_{K-1})$ and the counterfactual outcome $Y^{\bar a}$ under it (Hernán and Robins, 2025, Section 19.2, p. 250).
+- Define sequential consistency: $Y^{\bar a}=Y$ if $\bar A=\bar a$, and $\bar L_t^{\bar a}=\bar L_t$ if $\bar A_{t-1}=\bar a_{t-1}$ (Hernán and Robins, 2025, Technical Point 19.2, p. 255).
+- Define sequential positivity: $P(A_t=a_t\mid\bar L_t=\bar l_t,\bar A_{t-1}=\bar a_{t-1})>0$ whenever $P(\bar L_t=\bar l_t,\bar A_{t-1}=\bar a_{t-1})>0$ (Hernán and Robins, 2025, Technical Point 19.2, p. 255).
+- Define static sequential exchangeability: $Y^{\bar a}$ is independent of $A_t$ given $\bar A_{t-1}=\bar a_{t-1}$ and $\bar L_t$, for every $t$ (Hernán and Robins, 2025, Section 19.5, p. 257).
 
 ## Related topics
 
