@@ -15,7 +15,7 @@ Then, for all $x, y, z, w \in A$:
 
 ## Remarks
 
-The source states: "LEMMA. Let $\mathfrak{A} \in \mathrm{CA}_\alpha \cup \mathrm{Df}_\alpha$ where $3 \le \alpha$. Suppose $e_0, e_1 \in A$ and (a) $c_0 e_0 = e_0$ and $c_1 e_1 = e_1$. Define a binary operation $;$ on $A$ by $x ; y = c_2(c_1(e_0 \cdot c_2 x) \cdot c_0(e_1 \cdot c_2 y))$ for all $x, y \in A$. Then the following identities hold in $\mathfrak{A}$. (i) $c_1(x ; y) = x ; c_1 y$. (ii) $x ; c_1 y = c_1(c_2 x \cdot c_0 c_2(e_0 \cdot e_1 \cdot c_2 c_1 y))$. (iii) $(x ; y) ; c_1 z = x ; (y ; c_1 z)$. (iv) $((x ; y) ; z) ; c_1 w = (x ; (y ; z)) ; c_1 w$." (p. 312), and: "We will use (a)–(d) to prove (i)–(iv)." (p. 312), where (b)–(d) are the identities $c_k c_k x = c_k x$, $c_k(x \cdot c_k y) = c_k x \cdot c_k y$ and $c_k c_l x = c_l c_k x$ for $k, l < 3$ (p. 312). The page states the diagonal-free case of finite dimension.
+The source's claims beyond the statement above. Maddux states the lemma for every $\mathfrak{A} \in \mathrm{CA}_\alpha \cup \mathrm{Df}_\alpha$ with $3 \le \alpha$ and derives (i)–(iv) from the hypothesis (a), $c_0 e_0 = e_0$ and $c_1 e_1 = e_1$, and the identities (b)–(d), $c_k c_k x = c_k x$, $c_k(x \cdot c_k y) = c_k x \cdot c_k y$ and $c_k c_l x = c_l c_k x$ for $k, l < 3$ (p. 312). The page states the diagonal-free case of finite dimension.
 
 ## Depends on
 

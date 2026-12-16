@@ -4,9 +4,7 @@ An [algebra](algebras-of-a-finite-type.md) $A$ of a finite type is *simple* when
 
 ## Remarks
 
-Burris and Sankappanavar call an algebra simple when its congruences are only the identity relation and the full relation, admit one-element algebras under this definition, and note that many algebraists require a simple algebra to have more than one element (Burris and Sankappanavar, Chapter II, §8, Definition 8.8 and the paragraph after it, p. 59 of the Millennium Edition). The page adds the requirement of at least two elements.
-
-Maddux uses the notion in the form: "Now we need two facts: for any $x, y \in A$, $x \neq y$ iff $0 \neq x \oplus y$ and $0 \neq x$ iff $1 = c_{(\alpha)} x$. The first is familiar from Boolean algebra and the second holds in every simple $\mathrm{CA}_\alpha$ [4, 2.3.14]." (Maddux, p. 313).
+The source's claims beyond the statement above. Burris and Sankappanavar call an algebra simple when its congruences are only the identity relation and the full relation, admit one-element algebras under this definition, and note that many algebraists require a simple algebra to have more than one element (Burris and Sankappanavar, Chapter II, §8, Definition 8.8 and the paragraph after it, p. 59 of the Millennium Edition). Maddux applies the notion to cylindric algebras, using that an element $x$ of a simple $\mathrm{CA}_\alpha$ is nonzero exactly when $c_{(\alpha)} x = 1$, which he cites from Henkin, Monk and Tarski, 2.3.14 (Maddux, p. 313). The page adds the requirement of at least two elements.
 
 ## Depends on
 

@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-Maddux states, in the proof of his lemma for an algebra $\mathfrak{A} \in \mathrm{CA}_\alpha \cup \mathrm{Df}_\alpha$ with $3 \le \alpha$: "$\mathfrak{A}$ satisfies the following identities whenever $k, l < 3$ [4, 1.1.1 and 1.2.3]. (b) $c_k c_k x = c_k x$. (c) $c_k(x \cdot c_k y) = c_k x \cdot c_k y$. (d) $c_k c_l x = c_l c_k x$." (p. 312), where [4] is Henkin, Monk and Tarski, *Cylindric algebras. Part I* (p. 316). The page states the diagonal-free case of finite dimension.
+The source's claims beyond the statement above. Maddux records the three identities in the proof of his lemma, for algebras in $\mathrm{CA}_\alpha \cup \mathrm{Df}_\alpha$ with $3 \le \alpha$, citing Henkin, Monk and Tarski, *Cylindric algebras. Part I*, 1.1.1 and 1.2.3 (Maddux, p. 312, and his reference [4], p. 316). The page states the diagonal-free case of finite dimension.
 
 ## Depends on
 

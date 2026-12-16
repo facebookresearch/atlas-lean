@@ -6,7 +6,7 @@ Here a semigroup is a set with an associative binary operation, as on [Semigroup
 
 ## Remarks
 
-The source states: "The word problem for semigroups is to find an algorithm which will determine, given terms $p_0, \dots, p_m, q_0, \dots, q_m, r, s \in T_n$, whether or not the following condition holds. (W0) $r \approx s$ is derivable from $p_0 \approx q_0, \dots, p_m \approx q_m$ using the associative law. This condition is equivalent to the following one. (W1) If $h$ is an assignment of the variables $v_0, \dots, v_n$ to some elements of a semigroup and $h$ satisfies $p_0 \approx q_0, \dots, p_m \approx q_m$, then $h$ also satisfies $r \approx s$." (p. 312).
+The source's claims beyond the statement above. Maddux states the equivalence as that of his conditions (W0), derivability using the associative law, and (W1), truth of $r \approx s$ under every assignment into a semigroup that satisfies the given equations, and he describes the word problem for semigroups as the task of finding an algorithm that decides (W0) for given terms (Maddux, p. 312). The page writes $T_k$ for his $T_n$.
 
 ## Depends on
 

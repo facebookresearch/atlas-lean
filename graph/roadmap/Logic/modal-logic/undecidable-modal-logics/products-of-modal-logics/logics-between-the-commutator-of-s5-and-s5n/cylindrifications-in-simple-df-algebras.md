@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-Maddux states: "Now we need two facts: for any $x, y \in A$, $x \neq y$ iff $0 \neq x \oplus y$ and $0 \neq x$ iff $1 = c_{(\alpha)} x$. The first is familiar from Boolean algebra and the second holds in every simple $\mathrm{CA}_\alpha$ [4, 2.3.14]." (p. 313), with "If $u, v$ are any terms, then “$c_{(\alpha)} u$”, “$u \oplus v$”, “$u ; v$” and “$u \geq v$” are abbreviations of “$c_0 c_1 \cdots c_{\alpha - 1} u$”, “$-u \cdot v + u \cdot -v$”, “$c_2(c_1(v_{n+2} \cdot c_2 u) \cdot c_0(v_{n+3} \cdot c_2 v))$” and “$u \cdot v \approx v$”, respectively." (p. 313), and: "In the argument above we needed to know that every subdirectly irreducible $\mathrm{CA}_\alpha$ is simple (for finite $\alpha$) and that in every simple $\mathrm{CA}_\alpha$, $c_{(\alpha)} x = 1$ iff $0 \neq x \in A$. $\mathrm{Df}_\alpha$'s also have these properties. The proofs of the relevant theorems in [4] apply to $\mathrm{Df}_\alpha$." (p. 314), where [4] is Henkin, Monk and Tarski, *Cylindric algebras. Part I* (p. 316).
+The source's claims beyond the statement above. Maddux uses the fact for simple $\mathrm{CA}_\alpha$, citing Henkin, Monk and Tarski, 2.3.14, together with the Boolean fact that $x \neq y$ exactly when $x \oplus y \neq 0$; here $c_{(\alpha)} u$ abbreviates $c_0 c_1 \cdots c_{\alpha - 1} u$ and $u \oplus v$ abbreviates $-u \cdot v + u \cdot -v$ (Maddux, p. 313). He adds that the algebras of $\mathrm{Df}_\alpha$ have the same property, since the proofs in Henkin, Monk and Tarski carry over to them (Maddux, p. 314). The page states the diagonal-free case, with $n$ for the dimension $\alpha$.
 
 ## Depends on
 
