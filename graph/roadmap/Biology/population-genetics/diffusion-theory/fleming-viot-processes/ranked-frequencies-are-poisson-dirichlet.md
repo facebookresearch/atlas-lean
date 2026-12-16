@@ -21,6 +21,11 @@ stationary distribution and is reversible and ergodic.
 
 ## Expansion
 
+- Prove that for a gamma subordinator $(\tau_s)_{s\ge0}$, whose Lévy measure is $x^{-1}e^{-x}\,dx$ on $(0,\infty)$, the jumps $\tau_s-\tau_{s-}$ with $0\le s\le\theta$ form a Poisson point process with intensity measure $\theta x^{-1}e^{-x}\,dx$ (Pitman and Yor, 1997, (8) and (9)).
+- Prove that for every $\theta>0$ the decreasingly ranked jumps $V_1(\tau_\theta)\ge V_2(\tau_\theta)\ge\cdots$ of $(\tau_s)_{0\le s\le\theta}$, divided by $\tau_\theta$, have the Poisson–Dirichlet distribution $\mathrm{PD}(0,\theta)$ and are independent of $\tau_\theta$ (Pitman and Yor, 1997, Proposition 5).
+- Prove that a random probability measure with law $\mathrm{DP}(\theta,\nu_0)$ has the representation $\sum_{i\ge1}W_i\delta_{Y_i}$ with $W_i=Q_i/\sum_{j\ge1}Q_j$, where $(Q_i)$ are the jumps of a gamma process with mean measure $\theta y^{-1}e^{-y}\,dy$ and $(Y_i)$ are iid with law $\nu_0$, independent of $(Q_i)$ (stated without proof in Papaspiliopoulos, Ruggiero and Spanò, 2016, Section 2.1.1, (8)).
+- Prove that if $\nu_0$ has no atoms then, almost surely, $Y_i\ne Y_j$ for all $i\ne j$.
+
 A sound expansion defines the Poisson–Dirichlet law from the gamma-process construction, proves the
 series representation of the Dirichlet process, and deduces the ranked-mass statement for diffuse
 $\nu_0$; the ranked-frequency diffusion and its stationary law are a separate page.
@@ -35,3 +40,4 @@ $\nu_0$; the ranked-frequency diffusion and its stationary law are a separate pa
   37 (1975), 1–15, <https://doi.org/10.1111/j.2517-6161.1975.tb01024.x>.
 - S. N. Ethier and T. G. Kurtz, "The infinitely-many-neutral-alleles diffusion model", Advances in
   Applied Probability 13 (1981), 429–452, <https://doi.org/10.2307/1426779>.
+- J. Pitman and M. Yor, "The two-parameter Poisson–Dirichlet distribution derived from a stable subordinator", *Annals of Probability* 25(2) (1997), 855–900, <https://doi.org/10.1214/aop/1024404422>, Definition 1, (8)–(9) and Proposition 5 (read in the authors' copy).
