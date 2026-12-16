@@ -22,10 +22,11 @@ is an [equivalence](../../../../CategoryTheory/categories-and-functors/equivalen
 
 ## Expansion
 
-- Define thickenings of schemes (More on Morphisms, Definition 04EX).
+- Define a scheme $X'$ to be a thickening of a scheme $X$ when $X$ is a closed subscheme of $X'$ with the same underlying topological space (The Stacks Project, More on Morphisms, Definition 04EX).
+- Define a thickening $X\subseteq X'$ to be first order when the ideal sheaf $\mathcal I\subseteq\mathcal O_{X'}$ defining $X$ satisfies $\mathcal I^2=0$ (The Stacks Project, More on Morphisms, Definition 04EX).
 - Prove that the pushout in schemes of a thickening along an affine morphism of schemes over $S$ is also a pushout in algebraic spaces over $S$ (Pushouts of Spaces, Lemma 07SY).
 - Prove that for a pushout $Y'=Y\amalg_X X'$ of algebraic spaces along a thickening $X\to X'$ and an affine morphism $X\to Y$, and a morphism $V'\to Y'$, quasi-coherent $\mathcal{O}_{V'}$-modules flat over $Y'$ are equivalent to triples of flat quasi-coherent modules on $Y\times_{Y'}V'$ and $X'\times_{Y'}V'$ with an isomorphism of their pullbacks to $X\times_{Y'}V'$, compatibly with finite type and finite presentation (Pushouts of Spaces, Lemma 08KV).
-- Prove that $(T,g,\mathcal{F})\mapsto(T,g)$ is a $1$-morphism from $\mathcal{C}oh_{X/B}$ to the stack in sets of $B$, and that its $2$-fibre product with the morphism induced by any $B'\to B$ is $\mathcal{C}oh_{X'/B'}$ for $X'=X\times_B B'$ (Quot, Remark 08LP).
+- Prove that $(T,g,\mathcal{F})\mapsto(T,g)$ is a $1$-morphism from $\mathcal{C}oh_{X/B}$ to the stack in sets of $B$, and that its $2$-fibre product with the morphism induced by any $B'\to B$ is $\mathcal{C}oh_{X'/B'}$ for $X'=X\times_B B'$ (The Stacks Project, Quot, Remark 08LP).
 
 ## Depends on
 

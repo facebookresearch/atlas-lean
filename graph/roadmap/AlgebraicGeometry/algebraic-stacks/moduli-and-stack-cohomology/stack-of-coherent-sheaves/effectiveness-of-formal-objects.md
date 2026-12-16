@@ -16,9 +16,10 @@ For every such $A$, the functor from objects of $\mathcal{X}$ over $\operatornam
 
 ## Expansion
 
-- Define a locally Noetherian scheme (Properties, Definition 01OV).
-- Define formal objects of $\mathcal{X}$ over $A$ and the functor from objects over $\operatorname{Spec}(A)$ to formal objects (Artin's Axioms, Section 07X3 and Equation 07X6).
-- Prove that for an algebraic stack over a locally Noetherian scheme $S$ this functor is an equivalence for every such $A$ (Artin's Axioms, Lemma 07X8).
+- Define a scheme $X$ to be locally Noetherian when every $x\in X$ has an affine open neighbourhood $\operatorname{Spec}(R)$ with $R$ Noetherian (The Stacks Project, Properties, Definition 01OV).
+- Define a formal object $(R,\xi_n,f_n)$ of $\mathcal X$ as a Noetherian complete local $S$-algebra $R$ with $R/\mathfrak m_R$ a field of finite type over $S$, objects $\xi_n$ of $\mathcal X$ over $\operatorname{Spec}(R/\mathfrak m_R^n)$, and morphisms $f_n:\xi_n\to\xi_{n+1}$ over $\operatorname{Spec}(R/\mathfrak m_R^n)\to\operatorname{Spec}(R/\mathfrak m_R^{n+1})$ (The Stacks Project, Artin's Axioms, Section 07X3).
+- Define the functor from objects $x$ of $\mathcal X$ over $\operatorname{Spec}(R)$, for $R$ as above, to formal objects by sending $x$ to its restrictions $x|_{\operatorname{Spec}(R/\mathfrak m_R^n)}$ with the induced morphisms (The Stacks Project, Artin's Axioms, Section 07X3, Equation 07X6).
+- Prove that for an algebraic stack over a locally Noetherian scheme $S$ this functor is an equivalence for every such $A$ (The Stacks Project, Artin's Axioms, Lemma 07X8).
 - Prove Grothendieck's existence theorem for algebraic spaces: for $X$ separated and of finite type over a Noetherian ring $A$ complete with respect to an ideal $I$, coherent $\mathcal{O}_X$-modules with support proper over $A$ are equivalent to compatible systems of such modules on the $X\times_{\operatorname{Spec}(A)}\operatorname{Spec}(A/I^n)$ (More on Morphisms of Spaces, Theorem 08BE, in the setting of Remark 08BF).
 - Prove that for $X$ locally of finite presentation over a Noetherian ring $A$ and a coherent $\mathcal{O}_X$-module whose pullbacks to $X\times_{\operatorname{Spec}(A)}\operatorname{Spec}(A/I^n)$ are flat over $A/I^n$ for all $n$, the open locus where the module is flat over $\operatorname{Spec}(A)$ contains the inverse image of $V(I)$ (More on Morphisms of Spaces, Lemma 08VP).
 
