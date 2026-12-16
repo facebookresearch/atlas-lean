@@ -22,6 +22,10 @@ $$
 - [The double centralizer on a faithful semisimple module](double-centralizer-on-a-faithful-semisimple-module.md)
 - [The centralizer of a semisimple action is a product of simple algebras](centralizer-of-a-semisimple-action.md)
 
+## Expansion
+
+- Prove that $B=\operatorname{End}_A(E)$ is isomorphic as a $k$-algebra to $\prod_i\operatorname{End}_k(T_i)$, acting on $E\cong\bigoplus_i S_i\otimes_k T_i$ through the second factors (stated without proof in Etingof et al., 2011, §5.18, proof of Theorem 5.18.1, p. 123).
+
 ## Sources
 
 Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §5.18, Theorem 5.18.1(iii) and the description of the multiplicity spaces in its proof, pp. 122–123. (not read; unverified)
