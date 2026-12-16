@@ -15,7 +15,7 @@ Let $G\ne\{1\}$ be a finite subgroup of $\mathrm{SU}(2)$, and let $V=\mathbb C^2
 
 ## Expansion
 
-- Prove that the defining representation given by the inclusion $G\subseteq\mathrm{SU}(2)$ is faithful (used without proof in Benkart 2014, §2, Remark 2.4, p. 8; Aizenbud and Entova-Aizenbud 2023, §2.5, Lemma 2.16).
+- Prove that the defining representation given by the inclusion $G\subseteq\mathrm{SU}(2)$ is faithful (used without proof in Benkart, 2014, Section 2, Remark 2.4, p. 8).
 
 ## Sources
 
