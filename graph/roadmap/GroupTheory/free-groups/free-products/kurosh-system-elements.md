@@ -1,6 +1,6 @@
 # Elements associated to a Kurosh system
 
-Let $G=\ast_{\alpha\in A}G_\alpha$ be a [free product of groups](free-product.md), let $H$ be a [subgroup](../../group-basics/subgroup.md) of $G$, and fix a Kurosh system $\{D_\alpha,T_\alpha\mid\alpha\in A\}$. Write the right cosets of $H$ as $\{H_i\mid i\in I\}$, with $1\in I$ and $H_1=H$. Write $\alpha(H_i)$ for the representative of $H_i$ in $T_\alpha$ and $\alpha(HgG_\alpha)$ for the representative of $HgG_\alpha$ in $D_\alpha$, and fix $\alpha_0\in A$.
+Let $G=\ast_{\alpha\in A}G_\alpha$ be a [free product of groups](free-product.md), let $H$ be a [subgroup](../../group-basics/subgroup.md) of $G$, and fix a [Kurosh system](kurosh-system.md) $\{D_\alpha,T_\alpha\mid\alpha\in A\}$. Write the right cosets of $H$ as $\{H_i\mid i\in I\}$, with $1\in I$ and $H_1=H$. Write $\alpha(H_i)$ for the representative of $H_i$ in $T_\alpha$ and $\alpha(HgG_\alpha)$ for the representative of $HgG_\alpha$ in $D_\alpha$, and fix $\alpha_0\in A$.
 
 For $\alpha\in A$, $i\in I$ and $x\in G_\alpha$, put
 
@@ -21,6 +21,7 @@ The following statements hold for all indicated indices:
 
 ## Depends on
 
+- [Kurosh system](kurosh-system.md)
 - [Free product of monoids and groups](free-product.md)
 - [Subgroup](../../group-basics/subgroup.md)
 
@@ -30,9 +31,8 @@ None.
 
 ## Expansion
 
-- Define a Kurosh system of right-coset transversals and double-coset representatives (Ribes–Steinberg, Definition 4.2.1).
-- Define the last syllable of a nonidentity element of a free product (Ribes–Steinberg, §4.1).
-- Prove that every nonidentity element of a free product has a unique reduced expression with nonidentity syllables from alternating factors (used without proof in Ribes–Steinberg, §4.1, citing Lyndon and Schupp, Chapter IV).
+- Define the *last syllable* of a nonidentity element $g=g_1\cdots g_m$ of $G=\ast_{\alpha\in A}G_\alpha$, written in normal form, as the index $\alpha$ with $g_m\in G_\alpha$; then $g$ *ends in the syllable* $\alpha$ (Ribes and Steinberg, 2010, §4.1, p. 60).
+- Prove that every nonidentity element of a free product has a unique reduced expression with nonidentity syllables from alternating factors (used without proof in Ribes and Steinberg, 2010, §4.1, citing R. C. Lyndon and P. E. Schupp, *Combinatorial group theory*, Springer, 1977, Chapter IV).
 
 ## Sources
 
