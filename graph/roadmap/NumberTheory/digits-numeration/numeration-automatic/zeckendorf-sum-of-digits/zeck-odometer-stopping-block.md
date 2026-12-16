@@ -6,7 +6,7 @@ representation $r = \sum_{j \in Z(r)} F_j$ (all indices $\ge 2$, no two consecut
 $r_j = 1$ if $j \in Z(r)$ and $r_j = 0$ otherwise. Let $\mathbb{X} \subseteq \{0,1\}^{\mathbb{N}}$
 be the set of Zeckendorf-adic integers (sequences with $x_0 = x_1 = 0$ and no two consecutive
 ones), and write $x + n = T^n(x)$ for the $n$-th iterate of the Zeckendorf odometer $T$. Let
-$x \in \mathbb{X}$, $\ell \ge 2$ and $m \in \mathbb{N}$ with $x_i = 0$ for
+$x \in \mathbb{X}$ and $\ell, m \in \mathbb{N}$ with $x_i = 0$ for
 $i \in \{\ell, \ell+1, \ell+2, \ell+3, \ell+2m+4, \ell+2m+5, \ell+2m+6, \ell+2m+7\}$, and let
 $r$ satisfy $r_{\ell+1} = r_{\ell+2m+7} = 0$ and $r_{\ell+2i+3} = 1$ for $i = 0, \dots, m+1$.
 Let $\tilde r = \sum_{j \in Z(r),\, j \le \ell} F_j$ be the part of $r$ of index at most $\ell$,
