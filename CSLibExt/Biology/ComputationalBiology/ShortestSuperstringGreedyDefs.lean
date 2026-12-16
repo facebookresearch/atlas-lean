@@ -16,20 +16,21 @@ public import Mathlib.Order.Lattice.Nat
 /-!
 # Greedy shortest common superstring: definitions
 
-The definitions that the statement of `mgreedy_le_four_opt` uses (it is proved in
-`CSLibExt.Biology.ComputationalBiology.ShortestSuperstringMGreedy`), moved here unchanged and under
+The definitions that the statements of `mgreedy_le_four_opt` and `tgreedy_le_three_opt` use (they
+are proved in `CSLibExt.Biology.ComputationalBiology.ShortestSuperstringMGreedy` and
+`CSLibExt.Biology.ComputationalBiology.ShortestSuperstringTGreedy`), moved here unchanged and under
 their full names from `WantedExt.Biology.ComputationalBiology.ShortestSuperstringGreedyWanted`, so
-that proofs can import them. The statements left in that module use them too, together with the
-runs of GREEDY (`GreedyReaches`), which stay there. Following Blum, Jiang, Li, Tromp and Yannakakis
-(1994): the proper overlap `overlap` and the merge `mergeStr` of two strings, common superstrings
-(`IsSuperstring`), substring-free lists of strings (`SubstringFree`), the length `optLength` of a
-shortest common superstring, the list with two positions removed (`eraseTwo`), and the runs of
-MGREEDY (`MGreedyReaches`).
+that proofs can import them. The statement left in that module, `greedy_le_four_opt`, uses them
+too. Following Blum, Jiang, Li, Tromp and Yannakakis (1994): the proper overlap `overlap` and the
+merge `mergeStr` of two strings, common superstrings (`IsSuperstring`), substring-free lists of
+strings (`SubstringFree`), the length `optLength` of a shortest common superstring, the list with
+two positions removed (`eraseTwo`), and the runs of GREEDY (`GreedyReaches`) and of MGREEDY
+(`MGreedyReaches`).
 
 ## References
 
 * [A. Blum, T. Jiang, M. Li, J. Tromp and M. Yannakakis, *Linear approximation of shortest
-  superstrings* (Sections 2 and 3)][blum1994linear]
+  superstrings* (Sections 1, 2 and 3)][blum1994linear]
 -/
 
 @[expose] public section
@@ -69,6 +70,17 @@ noncomputable def optLength (S : List (List α)) : ℕ :=
 /-- The list `L` with the entries at positions `i` and `j` removed. -/
 def eraseTwo (L : List (List α)) (i j : Fin L.length) : List (List α) :=
   ((List.finRange L.length).filter (fun k => k ≠ i ∧ k ≠ j)).map fun k => L.get k
+
+/-- `GreedyReaches L r`: some run of **GREEDY** on the list `L` ends with the single string `r`.
+At each step a pair of distinct positions `i ≠ j` with maximum overlap among all such pairs is
+merged, ties broken arbitrarily. -/
+inductive GreedyReaches : List (List α) → List α → Prop
+  | single (s : List α) : GreedyReaches [s] s
+  | step (L : List (List α)) (i j : Fin L.length) (hij : i ≠ j)
+      (hmax : ∀ i' j' : Fin L.length, i' ≠ j' →
+        overlap (L.get i') (L.get j') ≤ overlap (L.get i) (L.get j))
+      (r : List α) (h : GreedyReaches (mergeStr (L.get i) (L.get j) :: eraseTwo L i j) r) :
+      GreedyReaches L r
 
 /-- `MGreedyReaches L T R`: some run of **MGREEDY** started from the working list `L` and the
 finished list `T` ends with the finished list `R`. At each step positions `i, j` (possibly equal)
