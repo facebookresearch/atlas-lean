@@ -2,7 +2,7 @@
 
 Fix $p>0$, an integer $n\ge2$, a time of origin $t>0$, and a mutation rate $\theta\ge0$. Under the [fixed-origin sampling law](coalescent-point-process-of-a-sample-from-a-critical-birth-death-tree.md) $P^t_n$, use the [mutation counts](mutation-counts-for-a-critical-branching-sample.md) $\xi_k$ and expectation $E^t_n$. Set $\tau=pt$.
 
-**Proposition 3.1 (preprint).** For every integer $1\le k\le n-1$, the expected site frequency spectrum satisfies
+For every integer $1\le k\le n-1$, the expected site frequency spectrum satisfies
 
 $$
 \begin{aligned}
@@ -29,7 +29,6 @@ For $k=1$, the sum from $i=1$ to $k-1$ is empty and equals $0$.
 ## Proof depends on
 
 - [Fixed-origin sample genealogy](coalescent-point-process-of-a-sample-from-a-critical-birth-death-tree.md)
-- Source mutation-length calculation for Proposition 3.1 and appendix integral evaluations, arXiv:1407.7720v1.
 
 ## Related results
 
@@ -41,4 +40,4 @@ For $k=1$, the sum from $i=1$ to $k-1$ is empty and equals $0$.
 ## Sources
 
 - C. Delaporte, G. Achaz and A. Lambert, *Mutational pattern of a sample from a critical branching population*, *Journal of Mathematical Biology* 73 (2016), 627–664, <https://doi.org/10.1007/s00285-015-0964-2>.
-- G. Achaz, C. Delaporte and A. Lambert, *Sample genealogy and mutational patterns for critical branching populations*, arXiv:1407.7720v1, <https://arxiv.org/abs/1407.7720v1>, Section 3.2.1, Proposition 3.1. These locators and proposition numbers refer to this preprint.
+- G. Achaz, C. Delaporte and A. Lambert, *Sample genealogy and mutational patterns for critical branching populations*, arXiv:1407.7720v1, <https://arxiv.org/abs/1407.7720v1>, Section 3.2.1, Proposition 3.1.
