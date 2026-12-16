@@ -10,7 +10,11 @@ Let $u$ solve $u^{\prime}=f(t,u)$ on $[t_0,T)$, and let $b$ be a strict upper so
 ## Proof depends on
 
 - [Comparison with a strict barrier on an interval](../le-of-lt-on-eq.md): at a contact the derivative of the upper curve minus the solution is strictly positive. The strict-barrier estimate supplies weak order on compact time intervals (translate the starting time).
-- [Positive derivative at a point: $f$ is below $f(x_0)$ just left and above it just right](../../../../real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/eventually-lt-of-has-deriv-at-pos.md): if the gap begins at zero its positive right derivative makes it positive immediately. A later zero cannot have positive derivative and nonnegative values on its left. For a lower solution use the solution minus the lower curve.
+- [Positivity where a zero would have a positive derivative](../../pos-of-nonneg-of-has-deriv-at.md): excludes interior contact once weak order is established.
+
+## Expansion
+
+Attach the right-derivative comparison from the initial endpoint for the gap on each closed subinterval; use the right-sided fencing lemma of pinned Mathlib, MeanValue.lean, line 166, rather than an interior derivative at the starting time.
 
 ## Sources
 
