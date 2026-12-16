@@ -9,9 +9,7 @@ Let $\mathfrak F_h = \langle W_h, R_h\rangle$ and $\mathfrak F_v = \langle W_v, 
 
 ## Remarks
 
-The source states: "**Claim 2.1.** (grid generation) If $\mathfrak M, \langle r_h, r_v\rangle \models \mathsf{grid}$ then there exist points $\langle x_n \in W_h \cap W_v : n < \omega\rangle$ such that, for all $n < \omega$, (i) $r_h R_h x_n$, (ii) $x_0 = r_v$, and if $n > 0$ then $x_0 R_v x_n$, (iii) if $n > 0$ then $x_{n-1} R_h x_n$, (iv) if $n > 0$ then $x_n$ is the only $R_h$-successor of $x_{n-1}$. (We do not claim that all the $x_n$ are distinct.)" (p. 468). The source's claims beyond the statement above: "Observe that because of Claim 2.1(iii) and (iv), $\Box_h$ in fact expresses ‘horizontal next-time’ in our grid. For any formula $\psi$ and any $w \in W_v$, $\mathfrak M, \langle x_n, w\rangle \models \Box_h\psi$ iff $\mathfrak M, \langle x_{n+1}, w\rangle \models \psi$, for all $n < \omega$. (8)" (p. 469).
-
-The source states the claim in the proof of Theorem 2, for a model based on "the δ-product of some frame $\mathfrak F_h = \langle W_h, R_h\rangle$ in $\mathrm{Fr}\,L_h$ and some frame $\mathfrak F_v = \langle W_v, R_v\rangle$ in $\mathrm{Fr}\,L_v$" (p. 468); the page states it for any two unimodal frames.
+The source's claims beyond the statement above. The source does not claim that the points $x_n$ are pairwise distinct (Claim 2.1, p. 468). It observes that by items (iii) and (iv), $\Box_h$ acts on the grid as a next-time operator in the horizontal direction: for every formula $\psi$, every $w \in W_v$ and every $n < \omega$, $\mathfrak M, \langle x_n, w\rangle \models \Box_h\psi$ if and only if $\mathfrak M, \langle x_{n+1}, w\rangle \models \psi$ (formula (8), p. 469). The source states the claim in the proof of Theorem 2, for a model on the δ-product of a frame $\mathfrak F_h = \langle W_h, R_h\rangle$ in $\mathrm{Fr}\,L_h$ with a frame $\mathfrak F_v = \langle W_v, R_v\rangle$ in $\mathrm{Fr}\,L_v$ (p. 468); the page states it for any two unimodal frames.
 
 ## Depends on
 

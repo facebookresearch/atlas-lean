@@ -24,7 +24,7 @@ for the insertion-error run.
 
 ## Remarks
 
-The source's claims beyond the statement above. It introduces the variables as "two fresh propositional variables $\mathsf C^\circ_i$ and $\mathsf C^\bullet_i$" for "each $i < N$ of its counters", and says "the following formulas force the possible changes in the counters during the lossy and insertion-error runs, respectively" (p. 469).
+The source's claims beyond the statement above. The source introduces two fresh variables $\mathsf C^\circ_i$ and $\mathsf C^\bullet_i$ for each counter index $i < N$ and explains that $\mathsf{fix}^\circ_i$, $\mathsf{inc}^\circ_i$ and $\mathsf{dec}^\circ_i$ constrain how the counters may change along the lossy run, and $\mathsf{fix}^\bullet_i$, $\mathsf{inc}^\bullet_i$ and $\mathsf{dec}^\bullet_i$ along the insertion-error run (p. 469).
 
 ## Depends on
 

@@ -6,9 +6,7 @@ The page assumes that the states of a counter machine are natural numbers, and t
 
 ## Remarks
 
-The source's claims beyond the statement above. The source lists the problem as "CM non-termination: ($\Pi^0_1$-hard [27])" (p. 467), where [27] is M. Minsky, *Finite and Infinite Machines*, Prentice-Hall, 1967. That book was not read for this page.
-
-The source fixes no coding of counter machines; the page adds the assumption on states and the coding.
+The source's claims beyond the statement above. The source lists the problem under the name CM non-termination and calls it $\Pi^0_1$-hard, citing M. Minsky, *Finite and Infinite Machines*, Prentice-Hall, 1967, its reference [27] (p. 467). That book was not read for this page. The source fixes no coding of counter machines; the page adds the assumption on states and the coding.
 
 ## Depends on
 

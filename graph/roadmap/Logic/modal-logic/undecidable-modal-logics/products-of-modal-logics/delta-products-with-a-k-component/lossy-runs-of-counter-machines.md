@@ -12,9 +12,7 @@ Let $0 < B \leq \omega$ and let $\vec\tau = \langle\langle\alpha_n, q_n\rangle :
 
 ## Remarks
 
-The source's claims beyond the statement above. The source describes the lossy semantics as the one "when counters can spontaneously decrease, both before and after performing $\alpha$" (p. 466), citing R. Mayr, "Undecidable problems in unreliable computations", LATIN 2000 (its reference [26]).
-
-The page adds the reading of $c_i - 1$ as subtraction in the integers.
+The source's claims beyond the statement above. The source explains the lossy semantics as modelling counters that may shrink spontaneously, before as well as after the operation $\alpha$ is performed (p. 466), and cites R. Mayr, *Undecidable problems in unreliable computations*, LATIN 2000 (its reference [26]). The page adds the reading of $c_i - 1$ as subtraction in the integers.
 
 ## Depends on
 

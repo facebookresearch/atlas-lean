@@ -12,9 +12,7 @@ Let $0 < B \leq \omega$ and let $\vec\tau = \langle\langle\alpha_n, q_n\rangle :
 
 ## Remarks
 
-The source's claims beyond the statement above. The source describes the insertion-error semantics as the one "when counters can spontaneously increase, both before and after performing $\alpha$" (p. 466), citing J. Ouaknine and J. Worrell, "On metric temporal logic and faulty Turing machines", FoSSaCS 2006 (its reference [29]).
-
-The page adds the reading of $c_i - 1$ as subtraction in the integers.
+The source's claims beyond the statement above. The source explains the insertion-error semantics as modelling counters that may grow spontaneously, before as well as after the operation $\alpha$ is performed (p. 466), and cites J. Ouaknine and J. Worrell, *On metric temporal logic and faulty Turing machines*, FoSSaCS 2006 (its reference [29]). The page adds the reading of $c_i - 1$ as subtraction in the integers.
 
 ## Depends on
 

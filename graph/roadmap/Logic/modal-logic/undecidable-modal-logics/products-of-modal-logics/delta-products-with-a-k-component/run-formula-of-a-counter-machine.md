@@ -40,7 +40,7 @@ The page assumes that an empty conjunction is $\neg\bot$ and an empty disjunctio
 
 ## Remarks
 
-The source prints the first formula as "$\Box_h\bigl(\delta \to (\widehat{\mathsf S}_{q_{\mathsf{ini}}} \wedge \Box^+_v(\neg\mathsf C^\circ_i \wedge \neg\mathsf C^\bullet_i))\bigr)$, (10)" (p. 470), with $i$ not bound, and uses it in the proof of Lemma 2.3 as "As $\vec c^{\,\circ}(0) = \vec c^{\,\bullet}(0) = \vec 0$ by (10), the lemma will follow." (p. 471), which concerns every counter. It introduces "a fresh propositional variable $\mathsf S_q$" for "each state $q \in Q$" (p. 470). The page adds the reading of $i$ in (10) and the conventions for empty conjunctions and disjunctions.
+The source's claims beyond the statement above. The source prints the first formula as $\Box_h\bigl(\delta \to (\widehat{\mathsf S}_{q_{\mathsf{ini}}} \wedge \Box^+_v(\neg\mathsf C^\circ_i \wedge \neg\mathsf C^\bullet_i))\bigr)$, its formula (10) (p. 470), with $i$ not bound, and its proof of Lemma 2.3 uses (10) to obtain $\vec c^{\,\circ}(0) = \vec c^{\,\bullet}(0) = \vec 0$ (p. 471), a claim about every counter. The page adds the reading of $i$ in (10) and the conventions for empty conjunctions and disjunctions.
 
 ## Depends on
 

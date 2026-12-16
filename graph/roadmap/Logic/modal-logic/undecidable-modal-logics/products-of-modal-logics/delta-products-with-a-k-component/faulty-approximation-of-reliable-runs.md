@@ -4,7 +4,7 @@ Let $M$ be a [counter machine](counter-machines-with-terminal-states.md), let $0
 
 ## Remarks
 
-The source states: "**Proposition 3.** (faulty approximation) Given any sequence $\vec\tau$ of instructions, there exists a reliable $\vec\tau$-run iff there exist both lossy and insertion-error $\vec\tau$-runs." (p. 467). For the direction from the faulty runs to the reliable run, its proof claims "that there is a sequence $\langle\vec c(n) : n < B\rangle$ of $N$-tuples of natural numbers such that, for every $n < B$, (a) $c^\circ_i(n) \leq c_i(n) \leq c^\bullet_i(n)$ for every $i < N$, (b) if $n > 0$ then $\langle q_{n-1}, \vec c(n-1)\rangle \xrightarrow{\alpha_n} \langle q_n, \vec c(n)\rangle$", where $\vec c^{\,\circ}$ and $\vec c^{\,\bullet}$ are the counter contents of the lossy and the insertion-error run, proves the case of a test, and adds "The other cases are straightforward and left to the reader." (p. 467).
+The source's claims beyond the statement above. For the direction from the two faulty runs to the reliable run, its proof claims a sequence $\langle\vec c(n) : n < B\rangle$ whose terms are $N$-tuples of natural numbers and which satisfies, for each $n < B$, (a) $c^\circ_i(n) \leq c_i(n) \leq c^\bullet_i(n)$ for every $i < N$, and (b) $\langle q_{n-1}, \vec c(n-1)\rangle \xrightarrow{\alpha_n} \langle q_n, \vec c(n)\rangle$ when $n > 0$, where $\vec c^{\,\circ}$ and $\vec c^{\,\bullet}$ are the counter contents of the lossy and of the insertion-error run. It proves the case of a test and leaves the other cases to the reader as straightforward (p. 467).
 
 ## Depends on
 
