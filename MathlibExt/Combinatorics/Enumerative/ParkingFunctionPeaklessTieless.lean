@@ -146,6 +146,25 @@ private lemma card_filter_enumeration (s : Finset (Fin (2 * n + 1))) (hs : s.car
           (fun r => preference r ≤ k)).card := by rw [Finset.filter_map, Finset.card_map]; rfl
     _ = _ := by rw [s.map_orderEmbOfFin_univ]
 
+/-- A map `g : Fin m → Fin m` that is strictly antitone on `Set.Iic p` and strictly monotone
+on `Set.Ici p`, for some `p`, has no ties and no peaks. -/
+private lemma noTies_noPeaks_of_valley {m : ℕ} {g : Fin m → Fin m} {p : Fin m}
+    (hl : StrictAntiOn g (Set.Iic p)) (hr : StrictMonoOn g (Set.Ici p)) :
+    (NoTies g) ∧ NoPeaks g := by
+  refine ⟨?_, ?_⟩
+  · intro i j hij
+    have hij' : i < j := by change i.val < j.val; omega
+    by_cases h : p ≤ i
+    · exact (hr h (h.trans hij'.le) hij').ne
+    · have h' : j ≤ p := by change j.val ≤ p.val; rw [Fin.le_iff_val_le_val] at h; omega
+      exact (hl (hij'.le.trans h') h' hij').ne'
+  · intro i j k hij hjk hh
+    have hij' : i < j := by change i.val < j.val; omega
+    have hjk' : j < k := by change j.val < k.val; omega
+    have h : p ≤ j := le_of_not_gt fun h =>
+      (hl (hij'.le.trans h.le) h.le hij').not_gt hh.1
+    exact (hr h (h.trans hjk'.le) hjk').not_gt hh.2
+
 private theorem rankSets_equiv_parking (n : ℕ) : Nonempty (RankSets n ≃ ↥(ptpfSet (n + 1))) := by
   classical
   have center (s : RankSets n) : ∃ p, (s.val.orderEmbOfFin s.prop.1 p).val = n := by
@@ -180,19 +199,7 @@ private theorem rankSets_equiv_parking (n : ℕ) : Nonempty (RankSets n ≃ ↥(
     refine ⟨(isParkingFunction_iff_card_filter_le _ _).2 fun k => ?_, ?_⟩
     · simpa only [decode, card_filter_enumeration] using s.prop.2 k
     obtain ⟨p, hleft, hright⟩ := shape s
-    refine ⟨?_, ?_⟩
-    · intro i j hij
-      have hij' : i < j := by change i.val < j.val; omega
-      by_cases h : p ≤ i
-      · exact (hright h (h.trans hij'.le) hij').ne
-      · have h' : j ≤ p := by change j.val ≤ p.val; rw [Fin.le_iff_val_le_val] at h; omega
-        exact (hleft (hij'.le.trans h') h' hij').ne'
-    · intro i j k hij hjk hh
-      have hij' : i < j := by change i.val < j.val; omega
-      have hjk' : j < k := by change j.val < k.val; omega
-      have h : p ≤ j := le_of_not_gt fun h =>
-        (hleft (hij'.le.trans h.le) h.le hij').not_gt hh.1
-      exact (hright h (h.trans hjk'.le) hjk').not_gt hh.2
+    exact noTies_noPeaks_of_valley hleft hright
   refine ⟨Equiv.ofBijective (fun s => ⟨decode s, mem_decode s⟩) ⟨?_, ?_⟩⟩
   · intro s t h
     have hd : decode s = decode t := congrArg Subtype.val h
@@ -662,7 +669,7 @@ private lemma tieValue_mapsTo (n : ℕ) :
   have hz : f 0 = 0 := le_antisymm (hle 0) (Fin.zero_le _)
   let g := peaklessTielessOfNondecreasing (n + 1) f
   obtain ⟨p, hl, hr⟩ := tieValue_shape hf.2 hz
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, noTies_noPeaks_of_valley hl hr⟩
   · let u (i : Fin (n + 1)) := if tie f i then i else f i
     have hu (i) : u i ≤ i := by
       dsimp only [u]
@@ -680,21 +687,6 @@ private lemma tieValue_mapsTo (n : ℕ) :
       (isParkingFunction_iff_le_id_of_monotone monotone_id).2 fun _ => le_rfl
     exact ((isParkingFunction_iff_card_filter_le _ _).1 hid k).trans <|
       Finset.card_le_card (Finset.monotone_filter_right _ fun i _ hi => (hu i).trans hi)
-  · intro i j hij
-    have hij' : i < j := by change i.val < j.val; omega
-    by_cases h : p ≤ i
-    · exact (hr h (h.trans hij'.le) hij').ne
-    · have h' : j ≤ p := by
-        simp only [not_le, Fin.lt_def] at h
-        change j.val ≤ p.val
-        omega
-      exact (hl (hij'.le.trans h') h' hij').ne'
-  · intro i j k hij hjk hh
-    have hij' : i < j := by change i.val < j.val; omega
-    have hjk' : j < k := by change j.val < k.val; omega
-    have h : p ≤ j := le_of_not_gt fun h =>
-      (hl (hij'.le.trans h.le) h.le hij').not_gt hh.1
-    exact (hr h (h.trans hjk'.le) hjk').not_gt hh.2
 
 private lemma eq_of_ties_eq_of_values_eq {f g : Fin (n + 1) → Fin (n + 1)}
     (hf : Monotone f) (hg : Monotone g) (hf0 : f 0 = 0) (hg0 : g 0 = 0)

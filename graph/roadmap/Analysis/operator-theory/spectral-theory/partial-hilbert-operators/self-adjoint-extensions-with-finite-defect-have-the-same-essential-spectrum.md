@@ -12,13 +12,16 @@ Here the essential spectrum of a self-adjoint operator is its spectrum with the 
 
 ## Depends on
 
-- [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): symmetry means that the inner-product pairing is unchanged on interchanging the action of the operator between its two arguments on its domain; a self-adjoint operator equals its adjoint in domain and values.
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Symmetric operator](../../symmetric-and-closed-unbounded-operators/symmetric-operator.md)
+- [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): the domains of the operator and its Hilbert adjoint.
 - [The adjoint of a partial linear map](adjoint-of-a-partial-linear-map.md): for a partial operator $T:D(T)\to H$, its eigenspace at $\lambda$ means $\{u\in D(T):Tu=\lambda u\}$. Equivalently it is the kernel of $T-\lambda\iota_T:D(T)\to H$, where $\iota_T$ is the inclusion. Use this convention for the defect spaces of $A^*$ and for the eigenvalue multiplicities of the extensions.
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md): each of the two defect spaces has finite dimension.
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): separability is the standing Hilbert-space convention in the book.
 
 ## Proof depends on
 
+- [Extending a densely defined operator shrinks its adjoint](../../symmetric-and-closed-unbounded-operators/adjoint-reverses-inclusion.md)
 - [Finite-rank operators are compact](../spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md): take the common nonreal resolvent point $i$ and put $R_j=(A_j-iI)^{-1}$. Since $A\subseteq A_j=A_j^*$, adjoint inclusion gives $A_j\subseteq A^*$. Thus $R_jx\in D(A^*)$ and $(A^*-iI)R_jx=x$ for every $x\in H$. Subtracting places the range of the bounded difference $R_1-R_2$ in $\ker(A^*-iI)$, so its rank is finite and it is compact. Apply Weyl’s resolvent comparison at $i$.
 
 ## Expansion
