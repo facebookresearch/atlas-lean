@@ -13,7 +13,7 @@ Use the inhomogeneous Sobolev capacity: $\operatorname{cap}_p(A)$ is the infimum
 
 ## Sources
 
-- Juha Kinnunen, [*Sobolev Spaces*, §4.3, “Quasicontinuity”](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=110), Department of Mathematics, Aalto University, 2026, Definition 4.23 and Remark 4.24, printed p. 107; the open-exceptional-set convention uses outer regularity, §4.1, Remark 4.5, pp. 95–96. The capacity convention is [§4.1, Definition 4.1, p. 92](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=95).
+- Juha Kinnunen, [*Sobolev Spaces*, §4.3](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=110), Department of Mathematics, Aalto University, 2026, Definition 4.23 and Remark 4.24, printed p. 107; the open-exceptional-set convention uses outer regularity, §4.1, Remark 4.5, p. 95. The capacity convention is [§4.1, Definition 4.1, p. 92](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=95).
 
 ## Related topics
 
