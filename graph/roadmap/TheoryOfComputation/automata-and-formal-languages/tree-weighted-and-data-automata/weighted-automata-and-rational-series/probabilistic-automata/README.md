@@ -18,6 +18,7 @@ Probabilistic finite automata, labeled Markov chains and nondeterministic probab
 - [A linearly ambiguous probabilistic automaton for a difference of radix values](linearly-ambiguous-automaton-for-a-difference-of-radix-values.md)
 - [The strict threshold problem for total variation distance is undecidable](strict-threshold-for-total-variation-distance-is.md)
 - [The two-tier value-1 problem for probabilistic automata is undecidable](the-two-tier-value-1-problem-for-probabilistic-a.md)
+- [Emptiness reduces to the two-tier value-1 problem for probabilistic automata](emptiness-reduces-to-two-tier-value-1-for-probabilistic-automata.md)
 - [Emptiness and containment of linearly ambiguous probabilistic automata are undecidable](emptiness-of-linearly-ambiguous-probabilistic.md)
 - [Probabilistic automaton emptiness is undecidable for a fixed automaton](probabilistic-automaton-emptiness-is-undecidable.md)
 - [The Post correspondence problem reduces to emptiness of probabilistic automata](pcp-reduces-to-emptiness-of-probabilistic-automata.md)
