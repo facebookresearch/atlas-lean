@@ -15,7 +15,6 @@ In particular, without an additional condition at infinity, the boundary value z
 
 - [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Unit sphere in Euclidean space](../../../../../Topology/manifolds-geometric-topology/annulus-theorem/sph.md)
 - [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
