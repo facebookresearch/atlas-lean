@@ -10,6 +10,7 @@ $\zeta^{256} = -1$ in $\mathbb{Z}_q$, so the odd powers are roots of $X^{256}+1$
 
 - [The ML-DSA signature scheme](ml-dsa-scheme.md)
 - [The negacyclic ring](../../../public-key/lattice-and-code-based-cryptography/negacyclic-ring.md)
+- [Coefficient vectors in the negacyclic ring](../../../public-key/lattice-and-code-based-cryptography/mk-sum-monomial-eq-iff.md)
 
 ## Sources
 
