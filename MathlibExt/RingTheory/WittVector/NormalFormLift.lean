@@ -1260,8 +1260,6 @@ instance : One (Ext c) := ⟨⟨1, 0⟩⟩
 @[simp] theorem fst_one : (1 : Ext c).fst = 1 := rfl
 @[simp] theorem snd_one : (1 : Ext c).snd = 0 := rfl
 
-variable [IsScalarTower R S M]
-
 theorem mul_comm' (a b : Ext c) : a * b = b * a := by
   ext
   · simp only [fst_mul, mul_comm]
@@ -1312,6 +1310,8 @@ instance instCommRing : CommRing (Ext c) where
     · simp only [snd_mul, fst_add, snd_add, smul_add, add_smul, map_add, LinearMap.add_apply]
       abel
   mul_comm := mul_comm' c
+
+variable [IsScalarTower R S M]
 
 theorem smul_mul_assoc' (r : R) (a b : Ext c) : (r • a) * b = r • (a * b) := by
   ext
@@ -1988,6 +1988,7 @@ theorem tw_apply (D : ℕ) (Φ : Fin (N + 1) → Fin (N + 1) → Fin (N + 1) →
 variable (hd0 : d 0 = 0) (hd : ∀ i, i ≠ 0 → d i = 1 ∨ d i = 2)
 
 
+include hd0 hd in
 theorem reflect_term (DΦ DΨ : ℕ)
     (Φ Ψ : Fin (N + 1) → Fin (N + 1) → Fin (N + 1) → S[X])
     (HΦ : ∀ i j k, (Φ i j k).natDegree ≤ DΦ + d i + d j - d k)
@@ -2018,7 +2019,7 @@ theorem reflect_P1 (DΦ DΨ : ℕ)
     reflect (DΦ + DΨ + (d i + d j + d l - d m)) (∑ k, Φ i j k * Ψ k l m) =
       ∑ k, tw d DΦ Φ i j k * tw d DΨ Ψ k l m := by
   rw [reflect_sum]
-  exact Finset.sum_congr rfl fun k _ => reflect_term d DΦ DΨ Φ Ψ HΦ VΦ HΨ VΨ i j k l m
+  exact Finset.sum_congr rfl fun k _ => reflect_term d hd0 hd DΦ DΨ Φ Ψ HΦ VΦ HΨ VΨ i j k l m
 
 include hd0 hd in
 
@@ -2035,7 +2036,7 @@ theorem reflect_P2 (DΦ DΨ : ℕ)
   rw [reflect_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   have hN : d i + d j + d l - d m = d j + d l + d i - d m := by omega
-  rw [Ψc i k m, hN, reflect_term d DΦ DΨ Φ Ψ HΦ VΦ HΨ VΨ j l k i m, tw_apply, tw_apply,
+  rw [Ψc i k m, hN, reflect_term d hd0 hd DΦ DΨ Φ Ψ HΦ VΦ HΨ VΨ j l k i m, tw_apply, tw_apply,
     tw_apply, Ψc k i m, Nat.add_right_comm DΨ (d k) (d i)]
 
 def D2 (γ : Fin (N + 1) → Fin (N + 1) → Fin (N + 1) → S[X])
@@ -3727,7 +3728,6 @@ def rho (m : ℕ) : TruncatedWittVector p (m + 1) K →+* K :=
       rw [RingHom.mem_ker, WittVector.constantCoeff_apply]
       exact hx 0 (Nat.succ_pos m)⟩
 
-omit [CharP K p] [PerfectRing K p] in
 theorem rho_truncate (m : ℕ) (x : 𝕎 K) :
     rho p K m (WittVector.truncate (m + 1) x) = x.coeff 0 :=
   RingHom.liftOfRightInverse_comp_apply _ _ _ _ _
@@ -3886,7 +3886,6 @@ def table0 : Table ((TruncatedWittVector p 1 K)[X]) n :=
   (tableOfBasis D.b D.hb0).map
     (Polynomial.mapRingHom ((rhoZeroEquiv p K).symm : K ≃+* TruncatedWittVector p 1 K).toRingHom)
 
-omit [IsDomain B] [IsIntegrallyClosed B] in
 theorem table0_γ (i j k : Fin (n + 1)) :
     (table0 p D).γ i j k =
       (D.b.repr (D.b i * D.b j) k).map
