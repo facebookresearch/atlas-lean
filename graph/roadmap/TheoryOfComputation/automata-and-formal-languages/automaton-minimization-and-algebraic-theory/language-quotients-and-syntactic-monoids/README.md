@@ -5,7 +5,7 @@
 - [Accepting set for a context quotient](context-accept.md)
 - [Recognizers recognize context quotients](context-quotient-2.md)
 - [The canonical map to the syntactic monoid of a context quotient](context-quotient-to-syntactic.md)
-- [Size bound for the syntactic monoid of a context quotient](card-syntactic-monoid-context-quotient-l.md)
+- [Cardinality bound from a surjection between finite types](card-syntactic-monoid-context-quotient-l.md)
 - [Context quotients preserve finiteness of the syntactic monoid](finite-syntactic-monoid-context-quotient.md)
 - [Regular languages are closed under context quotients](context-quotient-3.md)
 - [Syntactic equivalence via context quotients](syntactic-rel-iff-mem-context-quotient.md)

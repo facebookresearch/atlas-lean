@@ -6,7 +6,7 @@
 - [First](first.md)
 - [Second](second.md)
 - [Collapse](collapse.md)
-- [Boundary collapse](boundary-collapse.md)
+- [Composition of the canonical inclusion with a morphism out of a mapping cone](boundary-collapse.md)
 - [Is Trivial Mono Fibration](is-trivial-mono-fibration.md)
 - [Lifting Square](lifting-square.md)
 - [Relative Lift](relative-lift.md)

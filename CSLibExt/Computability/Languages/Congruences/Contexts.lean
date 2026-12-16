@@ -126,19 +126,6 @@ theorem contextQuotientToSyntactic_surjective (L : Language Symbol)
     (contextAccept (syntacticMorphism L) (syntacticAccept L) left right)
     ((recognizes_syntacticMorphism L).contextQuotient left right)
 
-/-- **Size bound for the syntactic monoid of a context quotient.** Let $L$ be a language over an
-alphabet $A$, let $u, v$ be words over $A$, and write $u^{-1} L v^{-1} = \{x \mid uxv \in L\}$
-for the context quotient. If the image of the syntactic morphism of $L$ and the syntactic monoid
-of $u^{-1} L v^{-1}$ are both finite, then the syntactic monoid of $u^{-1} L v^{-1}$ has at most
-as many elements as the image of the syntactic morphism of $L$. -/
-theorem card_syntacticMonoid_contextQuotient_le_mrange (L : Language Symbol)
-    (left right : List Symbol)
-    [Fintype (MonoidHom.mrange (syntacticMorphism L))]
-    [Fintype (SyntacticMonoid (contextQuotient L left right))] :
-    Fintype.card (SyntacticMonoid (contextQuotient L left right)) ≤
-      Fintype.card (MonoidHom.mrange (syntacticMorphism L)) :=
-  Fintype.card_le_of_surjective _ (contextQuotientToSyntactic_surjective L left right)
-
 /-- **Context quotients preserve finiteness of the syntactic monoid.** Let $L$ be a language over
 an alphabet $A$ whose syntactic monoid is finite. Then for all words $u, v$ over $A$, the
 syntactic monoid of the context quotient $u^{-1} L v^{-1} = \{x \mid uxv \in L\}$ is finite. -/

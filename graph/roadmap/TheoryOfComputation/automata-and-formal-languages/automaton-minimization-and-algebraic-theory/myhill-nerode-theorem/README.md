@@ -37,7 +37,7 @@
 - [Representative of a Nerode class](representative.md)
 - [Nerode classes to DFA states](to-dfastate.md)
 - [Distinct Nerode classes reach distinct states](to-dfastate-injective.md)
-- [Nerode classes bound the number of DFA states](card-nerode-class-le-card-state.md)
+- [Cardinality bound from an injection between finite types](card-nerode-class-le-card-state.md)
 - [Myhill–Nerode lower bound via left quotients](nat-card-range-left-quotient-le-nat-card.md)
 - [Equality case of the Nerode state bound](card-nerode-class-eq-card-state-iff.md)
 - [Strict Nerode state bound](card-nerode-class-lt-card-state.md)

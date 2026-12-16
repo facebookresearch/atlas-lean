@@ -26,4 +26,4 @@
 - [Homology Iso extend Down Nat To Int naturality](homology-iso-extend-down-nat-to-int-natu.md)
 - [Homology Iso extend Down Nat To Int inv naturality](homology-iso-extend-down-nat-to-int-inv.md)
 - [Is Zero homology extend Down Nat To Int neg](is-zero-homology-extend-down-nat-to-int.md)
-- [Quasi Iso extend Down Nat To Int iff](quasi-iso-extend-down-nat-to-int-iff.md)
+- [Extension by zero along an embedding of complex shapes preserves and reflects quasi-isomorphisms](quasi-iso-extend-down-nat-to-int-iff.md)
