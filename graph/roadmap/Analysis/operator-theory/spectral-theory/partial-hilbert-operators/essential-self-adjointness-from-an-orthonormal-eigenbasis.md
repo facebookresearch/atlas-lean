@@ -6,6 +6,9 @@ Then $A$ is essentially self-adjoint: the closure of its graph is the graph of a
 
 ## Depends on
 
+- [Closable operator and its closure](../../symmetric-and-closed-unbounded-operators/closable-operator-and-closure.md)
+- [Essentially self-adjoint operator and core](../../symmetric-and-closed-unbounded-operators/essentially-self-adjoint-operator-and-core.md)
+- [Symmetric operator](../../symmetric-and-closed-unbounded-operators/symmetric-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): the dense domain contains the span of the given orthonormal family; self-adjointness includes equality of domains with the adjoint.
 - [Closedness of a partial linear map](closed-partial-linear-map.md): graph closure is taken in the product Hilbert space.
 - [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md): the eigenvalue equation is required only on the given domain.
@@ -13,7 +16,6 @@ Then $A$ is essentially self-adjoint: the closure of its graph is the graph of a
 
 ## Proof depends on
 
-- [A separable Hilbert space admits a countable Hilbert basis](../../../hilbert-spaces/separable-hilbert-spaces/exists-countable-hilbert-basis.md): use the dense-span property of the hypothesized Hilbert basis; a basis chosen without regard to $A$ would not suffice. For a finite sum $v=\sum_j c_j e_j$, the eigenvalues are real by symmetry, so for either sign $w_\pm=\sum_j c_j(\lambda_j\pm i)^{-1}e_j$ lies in the same finite span and $(A\pm iI)w_\pm=v$.
 - [Range of a linear map as a subspace of its target](../../../../Algebra/modules/range-linear-map.md): for each of $A$ and its finite-span restriction, both shifted ranges contain the full dense span, hence are dense. Their orthogonal complements vanish, so the criterion for essential self-adjointness at $i$ and $-i$ applies to both. It requires density of the ranges here, not surjectivity of the shifts before closure.
 
 ## Sources
