@@ -49,7 +49,6 @@ The node needs planned pages for: conformal classes and the conformal infinity o
 
 ## Sources
 
-- C. Fefferman and C. R. Graham, "Conformal invariants", in *Élie Cartan et les mathématiques d'aujourd'hui*, Astérisque, numéro hors série (1985), 95–116.
-- C. Fefferman and C. R. Graham, *The Ambient Metric*, Annals of Mathematics Studies 178, Princeton University Press, 2012, Chapter 4.
-- C. R. Graham, "Volume and area renormalizations for conformally compact Einstein metrics", *Rendiconti del Circolo Matematico di Palermo, Serie II, Supplemento* 63 (2000), 31–42.
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §31.16.
+- C. Fefferman and C. R. Graham, *The Ambient Metric*, Annals of Mathematics Studies 178, Princeton University Press, 2012 ([arXiv:0710.0919v2](https://arxiv.org/abs/0710.0919v2)), Theorem 3.8, Proposition 4.3, Theorem 4.5 and Theorem 4.8.
+- C. R. Graham, "Volume and area renormalizations for conformally compact Einstein metrics", *Rendiconti del Circolo Matematico di Palermo, Serie II, Supplemento* 63 (2000), 31–42 ([arXiv:math/9909042v1](https://arxiv.org/abs/math/9909042v1)), §2, equations (2.7)–(2.10).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §31.16 (not read; unverified).

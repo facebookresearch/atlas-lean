@@ -23,7 +23,7 @@ which is nonzero only if $a-\alpha'p^2$ is a nonnegative integer, the level $N$ 
 3. If $D\ge27$, then for suitable $p\ne0$ (at level $2$, with $\alpha'p^2=-1$) the space $\mathcal{P}_1(p)$ contains a vector of negative norm.
 4. If $a>1$, then for every $p$ with $\alpha'p^2=a-1$ the level-one state $e\cdot\alpha_{-1}|0;p\rangle$ with $e\cdot p=0$ and $e\cdot e<0$ lies in $\mathcal{P}_a(p)$ and has negative norm.
 
-The hypothesis $p\ne0$ is needed: at $p=0$ and $a=1$ the state $\alpha^0_{-1}|0;0\rangle$ is physical with norm $-1$. The theorem concerns a representation of the Virasoro algebra on an indefinite Fock space; it is a consistency condition internal to the bosonic string model.
+The theorem concerns a representation of the Virasoro algebra on an indefinite Fock space; it is a consistency condition internal to the bosonic string model.
 
 ## Depends on
 
@@ -41,8 +41,7 @@ The node needs planned pages for its objects before its clauses become tasks: th
 
 ## Sources
 
-- P. Goddard and C. B. Thorn, "Compatibility of the dual Pomeron with unitarity and the absence of ghosts in the dual resonance model", *Physics Letters B* 40 (1972), 235–238.
-- R. C. Brower, "Spectrum-generating algebra and no-ghost theorem for the dual model", *Physical Review D* 6 (1972), 1655–1662.
-- M. B. Green, J. H. Schwarz and E. Witten, *Superstring Theory, Vol. 1: Introduction*, Cambridge University Press, 1987, Chapter 2.
-- J. Polchinski, *String Theory, Vol. I: An Introduction to the Bosonic String*, Cambridge University Press, 1998, Chapter 4.
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §§31.5–31.7.
+- D. Tong, *Lectures on String Theory*, University of Cambridge Part III lecture notes ([arXiv:0908.0333v3](https://arxiv.org/abs/0908.0333v3)), §2.4, p. 47 (critical dimension $D=26$ and intercept $a=1$).
+- M. B. Green, J. H. Schwarz and E. Witten, *Superstring Theory, Vol. 1: Introduction*, Cambridge University Press, 1987, Chapter 2 (not read; unverified).
+- J. Polchinski, *String Theory, Vol. I: An Introduction to the Bosonic String*, Cambridge University Press, 1998, Chapter 4 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §§31.5–31.7 (not read; unverified).

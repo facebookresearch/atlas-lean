@@ -52,5 +52,5 @@ The node needs the Hamiltonian (ADM) formulation of three-dimensional gravity wi
 
 ## Sources
 
-- J. D. Brown and M. Henneaux, "Central charges in the canonical realization of asymptotic symmetries: an example from three-dimensional gravity", *Communications in Mathematical Physics* 104 (1986), 207–226. [doi:10.1007/BF01211590](https://doi.org/10.1007/BF01211590)
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §31.16.
+- G. Compère, *Advanced Lectures on General Relativity*, Lecture Notes in Physics 952, Springer, 2019 ([arXiv:1801.07064v2](https://arxiv.org/abs/1801.07064v2)), §2.2, equations (2.38), (2.49) and (2.65)–(2.70).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §31.16 (not read; unverified).

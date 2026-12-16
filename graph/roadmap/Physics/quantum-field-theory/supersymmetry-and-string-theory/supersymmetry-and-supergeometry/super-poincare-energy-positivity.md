@@ -1,4 +1,4 @@
-# Energy is nonnegative in unitary representations of the super-Poincaré algebra
+# Energy positivity in unitary representations of the super-Poincaré algebra
 
 In every unitary representation of the four-dimensional $\mathcal{N}=1$ super-Poincaré algebra, the energy is a sum of squares, $H=\frac14\sum_\alpha(Q_\alpha Q_\alpha^\dagger+Q_\alpha^\dagger Q_\alpha)$, so $\langle\psi,H\psi\rangle\ge0$, with equality exactly for states annihilated by every $Q_\alpha$ and $Q_\alpha^\dagger$.
 
@@ -21,7 +21,7 @@ In every unitary representation of the four-dimensional $\mathcal{N}=1$ super-Po
     with equality if and only if $Q_\alpha\psi=Q_\alpha^\dagger\psi=0$ for $\alpha=1,2$.
 3. If $\mathcal{D}$ is a core for the self-adjoint operator $H$, the spectrum of $H$ lies in $[0,\infty)$.
 
-Item 1 follows by summing the bracket $\{Q_\alpha,\bar Q_{\dot\beta}\}=2\sigma^\mu_{\alpha\dot\beta}P_\mu$ over $\dot\beta=\dot\alpha$: $\sum_\alpha\{Q_\alpha,\bar Q_{\dot\alpha}\}=2\,\mathrm{tr}(\sigma^\mu)P_\mu=4P_0$, because the Pauli matrices are traceless and $\mathrm{tr}\,\sigma^0=2$. The theorem concerns representations of the algebra; it asserts nothing about whether supersymmetry is realized in nature.
+The theorem concerns representations of the algebra; it asserts nothing about whether supersymmetry is realized in nature.
 
 ## Depends on
 
@@ -35,6 +35,7 @@ Item 1 follows by summing the bracket $\{Q_\alpha,\bar Q_{\dot\beta}\}=2\sigma^\
 
 ## Sources
 
-- J. Wess and J. Bagger, *Supersymmetry and Supergravity*, 2nd edition, Princeton University Press, 1992, Chapters I–II.
-- S. Weinberg, *The Quantum Theory of Fields, Vol. III: Supersymmetry*, Cambridge University Press, 2000, Chapter 25.
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §§31.2–31.3.
+- A. Bilal, "Introduction to Supersymmetry", LPTENS-01/04 lecture notes ([arXiv:hep-th/0101055v1](https://arxiv.org/abs/hep-th/0101055v1)), §3.2, equation (3.4).
+- J. Wess and J. Bagger, *Supersymmetry and Supergravity*, 2nd edition, Princeton University Press, 1992, Chapters I–II (not read; unverified).
+- S. Weinberg, *The Quantum Theory of Fields, Vol. III: Supersymmetry*, Cambridge University Press, 2000, Chapter 25 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §§31.2–31.3 (not read; unverified).

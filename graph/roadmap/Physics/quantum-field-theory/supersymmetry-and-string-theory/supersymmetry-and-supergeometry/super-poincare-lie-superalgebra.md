@@ -14,7 +14,7 @@ The $\mathcal{N}=1$ super-Poincaré algebra is the Lie superalgebra whose even p
     \{Q_\alpha,Q_\beta\}=0,\qquad \{\bar Q_{\dot\alpha},\bar Q_{\dot\beta}\}=0,\qquad \{Q_\alpha,\bar Q_{\dot\beta}\}=2\,\sigma^\mu_{\alpha\dot\beta}\,P_\mu .
     $$
 
-4. The Lorentz algebra acts on $S$ and on $\bar S$ by the unique representations for which the bracket in item 3 is $\mathfrak{so}(1,3)$-equivariant; $S$ and $\bar S$ are then the two inequivalent two-dimensional irreducible representations of $\mathfrak{sl}(2,\mathbb{C})$, the left- and right-handed Weyl spinors. Uniqueness holds because $\mathfrak{sl}(2,\mathbb{C})$ equals its own derived algebra, so it has no nonzero one-dimensional representation that could be added to one factor and subtracted from the other.
+4. The Lorentz algebra acts on $S$ and on $\bar S$ by the unique representations for which the bracket in item 3 is $\mathfrak{so}(1,3)$-equivariant; $S$ and $\bar S$ are then the two inequivalent two-dimensional irreducible representations of $\mathfrak{sl}(2,\mathbb{C})$, the left- and right-handed Weyl spinors.
 
 With these brackets the super-Jacobi identity holds, so $\mathfrak{s}$ is a Lie superalgebra containing $\mathfrak{p}_{\mathbb{C}}$ as its even part. The real form relevant to unitary representations has $Q_\alpha^*=\bar Q_{\dot\alpha}$ and the real Poincaré generators.
 
@@ -32,6 +32,7 @@ The [positivity of the energy](super-poincare-energy-positivity.md) in every uni
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §§31.2–31.3.
-- J. Wess and J. Bagger, *Supersymmetry and Supergravity*, 2nd edition, Princeton University Press, 1992, Chapters I–II (in the conventions $\eta=\mathrm{diag}(-1,1,1,1)$, $\sigma^0=-1$ used there).
-- S. Weinberg, *The Quantum Theory of Fields, Vol. III: Supersymmetry*, Cambridge University Press, 2000, Chapter 25.
+- A. Bilal, "Introduction to Supersymmetry", LPTENS-01/04 lecture notes ([arXiv:hep-th/0101055v1](https://arxiv.org/abs/hep-th/0101055v1)), §3.1, equations (3.1)–(3.3).
+- J. Wess and J. Bagger, *Supersymmetry and Supergravity*, 2nd edition, Princeton University Press, 1992, Chapters I–II (in the conventions $\eta=\mathrm{diag}(-1,1,1,1)$, $\sigma^0=-1$ used there) (not read; unverified).
+- S. Weinberg, *The Quantum Theory of Fields, Vol. III: Supersymmetry*, Cambridge University Press, 2000, Chapter 25 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, Chapter 31, §§31.2–31.3 (not read; unverified).
