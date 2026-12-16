@@ -23,7 +23,12 @@ Its eigenvalues satisfy $\lambda^2+f'(a)=0$. If $f'(a)<0$, the eigenvalues are r
 
 ## Expansion
 
-Attach the local saddle classification and the closed-orbit argument for a simple equilibrium with $f'(a)>0$; Lebl, §8.2.2–4, pp. 357–362, gives the general classification but works out the energy curves for Example 8.2.4.
+- Prove that if $V$ is an antiderivative of $f$ near $a$, then $\tfrac12y^2+V(x)$ is constant along every solution of $x'=y$, $y'=-f(x)$ near $(a,0)$ (Lebl, 2026, §8.2.4, p. 361).
+- Prove that the trajectories near $(a,0)$ are mirrored across the $x$-axis: if $(x,y)$ lies on one, then $(x,-y)$ lies on a trajectory with the same value of $\tfrac12y^2+V(x)$ (Lebl, 2026, §8.2.4, p. 362).
+- Prove that an almost linear isolated critical point of a planar autonomous system, one at which the Jacobian matrix is invertible, is a saddle and is unstable when the eigenvalues of its Jacobian matrix are real and of opposite signs (stated without proof in Lebl, 2026, §8.2.2, Table 8.1, p. 358).
+- Prove that if $f'(a)>0$ and $V'=f$ near $a$, then $V$ has a strict local minimum at $a$ (not covered in Lebl, 2026, §8.2.4, p. 362).
+- Prove that if $f'(a)>0$, then for every neighbourhood $U$ of $(a,0)$ there is $\varepsilon>0$ such that for $V(a)<C<V(a)+\varepsilon$ the component near $(a,0)$ of the level set $\tfrac12y^2+V(x)=C$ is a closed curve around $(a,0)$ that lies in $U$ and contains no critical point (stated without proof in Lebl, 2026, §8.2.4, p. 362).
+- Prove that if every neighbourhood $U$ of an equilibrium $p$ of a planar autonomous system contains a neighbourhood $W$ of $p$ such that the trajectory through each point of $W\setminus\{p\}$ is a closed curve around $p$ that lies in $U$ and contains no critical point, then $p$ is a stable center (used without proof in Lebl, 2026, §8.2.4, p. 362).
 
 ## Sources
 
