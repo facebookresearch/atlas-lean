@@ -19,7 +19,6 @@ Let $G_1$ and $G_2$ be finite [groups](../../group-basics/group.md). Then the [f
 ## Expansion
 
 - Prove that the kernel of the canonical projection $G_1 \ast G_2 \to G_1 \times G_2$ intersects each factor $G_i$ trivially.
-- Prove that a finite direct product of finite groups is finite.
 
 ## Sources
 
