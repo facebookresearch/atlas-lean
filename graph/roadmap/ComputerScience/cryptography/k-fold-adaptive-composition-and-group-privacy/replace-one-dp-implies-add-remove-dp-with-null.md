@@ -23,8 +23,9 @@ No further prerequisites: the proof uses only the two neighbouring relations and
 
 ## Remarks
 
-The source's claims beyond the statement above. Steinke notes that padding cannot model an addition or removal if the mechanism rejects null records (§6.2, p. 42). The source read is an unrefereed preprint.
+The source's claims beyond the statement above. Steinke notes that padding cannot model an addition or removal if the mechanism rejects null records (Chapter 3, §3.6.2, p. 123; §6.2, p. 42 of the preprint).
 
 ## Sources
 
-- T. Steinke, *Composition of Differential Privacy & Privacy Amplification by Subsampling*, arXiv:2210.00597v4 (2022), §6.2, p. 42, <https://arxiv.org/abs/2210.00597v4>.
+- T. Steinke, *Composition of Differential Privacy & Privacy Amplification by Subsampling*, Chapter 3 of F. Fioretto and P. Van Hentenryck (eds.), *Differential Privacy in Artificial Intelligence: From Theory to Practice*, now Publishers, 2025, §3.6.2, pp. 122–123, <https://doi.org/10.1561/9781638284772>.
+- Preprint version: arXiv:2210.00597v4 (2022), §6.2, p. 42, <https://arxiv.org/abs/2210.00597v4>.
