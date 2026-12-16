@@ -19,7 +19,8 @@ None.
 
 ## Expansion
 
-- Prove that, for a reduced word $W$ with no singleton letter, the probability that $W$ evaluates to $1_G$ is at most $2^{\ell(W)}(\ell(W)/(2k))^{\ell(W)/2}$ (Alon and Roichman, 1994, Section 2.1, equation (4)).
+- Prove that for every integer $l\ge L$, conditional on $\ell(W)=l$, the probability that no generator occurs exactly once in $W$, counting a generator and its formal inverse together, is at most $2^{l}(l/(2k))^{l/2}\le 2^{l}(m/k)^{l/2}$ (Alon and Roichman, 1994, Section 2.1, equation (4)).
+- Prove that $2^{l}(m/k)^{l/2}\le 2^{L}(m/k)^{L/2}$ for every $l\ge L$ whenever $2^{L}(m/k)^{L/2}\le 1$ (Alon and Roichman, 1994, Section 2.1, the remark closing the proof of Lemma 1).
 
 ## Sources
 

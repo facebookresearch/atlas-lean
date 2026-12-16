@@ -23,7 +23,7 @@ None.
 
 ## Expansion
 
-- Prove that, after exposing all assignments except that of a generator $\tau$ occurring exactly once, the conditional probability of $g x(\tau)h=1_G$ is at most $1/(n-2m)$ for the known elements $g,h\in G$ (Alon and Roichman, 1994, Section 2.1, proof of Lemma 1, bound (5)).
+- Prove that, for a generator $\tau$ occurring exactly once in $W$, after exposing the assignments of the other generators occurring in $W$, the conditional probability of $g x(\tau)h=1_G$ is at most $1/(n-2m)$ for the known elements $g,h\in G$ (Alon and Roichman, 1994, Section 2.1, proof of Lemma 1, bound (5)).
 
 ## Sources
 
