@@ -24,7 +24,7 @@ Let $T$ be a measurable map on a measurable space $X$ preserving a measure $\mu$
 - Prove that $\mu(A\setminus H)=0$ when $T$ is conservative (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
 - Prove that $\mu(H\mathbin{\triangle}U)=0$ when $T$ is conservative (not covered in Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
 - Prove that $H$ is conull for an ergodic probability-preserving $T$ (Paulin, 2026–27, Exercise E.17, correction (2), p. 74).
-- Prove that $U$ is conull for conservative ergodic $T$ (stated without proof in Zweimüller, 2009, Section 2, Remark 1, p. 9).
+- Prove that $U$ is conull for conservative ergodic $T$ (stated without proof in Zweimüller, 2009, Section 2, Remark 1, p. 10).
 - Prove that for a probability measure and $T=\operatorname{id}_X$ with $0<\mu(A)<1$, the positive sweep is $U=A$ (not covered in Paulin, 2026–27, Theorem 1.2, pp. 33–34).
 - Prove that for a probability measure and $T=\operatorname{id}_X$ with $0<\mu(A)<1$, $\int_A r\,dP_A=1$ (not covered in Paulin, 2026–27, Theorem 1.2, pp. 33–34).
 - Prove that in the [one-sided](../mixing/measure-preserving-shift.md) shift with independent identically distributed letters and product probability measure $\mu$, for $A=\{x:x_0=a\}$ and $p=\mu(A)>0$, the return law under $P_A$ is $P_A(r=1)=p$ and $P_A(r=n)=p(1-p)^{n-1}$ for every integer $n\ge2$ (Paulin, 2026–27, Exercise E.6, correction, (12), p. 35).
