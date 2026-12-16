@@ -128,7 +128,7 @@ Source: Karen J. Sacanamboy, Eric F. Bravo, and Jhon J. Bravo, *Perrin Squares
 Which Are Again Perrin*, INTEGERS 25 (2025), Article A70, Lemma 3
 (`integers-2025-A70-lem-3`). -/
 public theorem one_div_partialQuotient_bound_lt_abs_sub {x : ℝ} (hx : Irrational x)
-    {M N : ℕ} (hM : 0 < M) (hNM : (GenContFract.of x).dens N ≤ M)
+    {M N : ℕ} (hNM : (GenContFract.of x).dens N ≤ M)
     (hMN : (M : ℝ) < (GenContFract.of x).dens (N + 1)) {aM : ℝ} (ha0 : (⌊x⌋ : ℝ) ≤ aM)
     (ha : ∀ j ≤ N, ∀ b : ℝ, (GenContFract.of x).partDens.get? j = some b → b ≤ aM)
     {p q : ℤ} (hq : 0 < q) (hqM : q < M) :
