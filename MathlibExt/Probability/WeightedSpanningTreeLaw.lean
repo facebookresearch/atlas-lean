@@ -37,7 +37,7 @@ finitely many vertices.
 ## References
 
 * [I. Benjamini, R. Lyons, Y. Peres and O. Schramm, *Uniform spanning forests*
-  (authors' version of 27 January 2009, §1, p. 4, §2, pp. 5–6, and §3, p. 7)][benjamini2001forests]
+  (authors' version of 27 January 2009, §1, p. 4, §2, pp. 5–6, and §3, p. 7)][benjamini2009forests]
 -/
 
 @[expose] public section
@@ -61,7 +61,7 @@ joins them is a tree, no $e \in t$ has $\mathrm{end}_1(e) = \mathrm{end}_2(e)$, 
 distinct edges of $t$ have the same unordered pair of endpoints.
 
 Source: derived here, after [I. Benjamini, R. Lyons, Y. Peres and O. Schramm, *Uniform spanning
-forests* (authors' version of 27 January 2009, §3, p. 7)][benjamini2001forests]. -/
+forests* (authors' version of 27 January 2009, §3, p. 7)][benjamini2009forests]. -/
 theorem sum_prod_spanningTrees_pos [Fintype E] {end₁ end₂ : E → V}
     (hconn : (underlyingGraph end₁ end₂).Connected) {c : E → ℝ} (hc : ∀ e, 0 < c e) :
     0 < ∑ t ∈ spanningTrees end₁ end₂, ∏ e ∈ t, c e := by
@@ -83,7 +83,7 @@ $t$ joins them is a tree, no $e \in t$ has $\mathrm{end}_1(e) = \mathrm{end}_2(e
 distinct edges of $t$ have the same unordered pair of endpoints.
 
 Source: derived here, after [I. Benjamini, R. Lyons, Y. Peres and O. Schramm, *Uniform spanning
-forests* (authors' version of 27 January 2009, §3, p. 7)][benjamini2001forests]. -/
+forests* (authors' version of 27 January 2009, §3, p. 7)][benjamini2009forests]. -/
 theorem sum_ofReal_prod_div_eq_one [Fintype E] {end₁ end₂ : E → V}
     (hconn : (underlyingGraph end₁ end₂).Connected) {c : E → ℝ} (hc : ∀ e, 0 < c e) :
     ∑ t : spanningTrees end₁ end₂, ENNReal.ofReal ((∏ e ∈ (t : Finset E), c e) /
@@ -114,7 +114,7 @@ for every spanning tree $t$, where $t'$ runs over all spanning trees of $G$ and 
 the empty set equals $1$.
 
 Source: [I. Benjamini, R. Lyons, Y. Peres and O. Schramm, *Uniform spanning forests*
-(authors' version of 27 January 2009, §1, p. 4, §2, pp. 5–6, and §3, p. 7)][benjamini2001forests],
+(authors' version of 27 January 2009, §1, p. 4, §2, pp. 5–6, and §3, p. 7)][benjamini2009forests],
 for networks with at least two vertices; the description of spanning trees through the simple
 graph on $V$, and the case of one vertex, are derived here, after §2, p. 5. -/
 noncomputable def weightedSpanningTreeLaw [Fintype E] (end₁ end₂ : E → V)
