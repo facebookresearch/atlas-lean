@@ -164,7 +164,7 @@ over-and-above choice rule). https://doi.org/10.3982/ECTA17788 -/
 noncomputable def overAndAboveChoiceRule
     {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (σ : ι → ℝ) (hσnn : ∀ i, 0 ≤ σ i) (hσinj : Function.Injective σ)
-    (ρ : ι → Option κ) (q : ℕ) (qRes : κ → ℕ) (_hCap : ∑ c, qRes c ≤ q) :
+    (ρ : ι → Option κ) (q : ℕ) (qRes : κ → ℕ) (hCap : ∑ c, qRes c ≤ q) :
     { C : ChoiceRule ρ q qRes // IsOverAndAbove σ ρ q qRes C } :=
   let top := topByMerit σ hσnn hσinj
   let openPick := fun I => top (q - ∑ c, qRes c) I
@@ -210,6 +210,7 @@ noncomputable def overAndAboveChoiceRule
      aggregate := fun I => openPick I ∪ univ.biUnion fun c => catPick c I
      aggregate_eq := fun _ => rfl },
     (by
+      have _ := hCap
       exact ⟨fun I => isTopChoice_topByMerit σ hσnn hσinj _ I,
         fun c I => isTopChoice_topByMerit σ hσnn hσinj _ _⟩)⟩
 
