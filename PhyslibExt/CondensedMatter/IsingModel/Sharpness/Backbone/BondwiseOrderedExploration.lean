@@ -254,6 +254,7 @@ def SuffixFresh
   ∀ e ∈ X.determinedTrace (X.advance d accepted) suffix,
     e ∉ (X.bondwiseOrdered.tests d).determinedCut accepted
 
+omit [LinearOrder V] in
 lemma fluxBitConfig_eq_on_freshSuffix
     (X : shb_DynamicEdgeExploration D (Sym2 V)) (d : D)
     (accepted : Sym2 V) (suffix : List (Sym2 V))
