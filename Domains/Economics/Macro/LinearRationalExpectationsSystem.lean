@@ -89,11 +89,11 @@ noncomputable def solutionConditions (Ω : Type*) [mΩ : MeasurableSpace Ω]
 /-- **The solution predicates of a linear rational expectations system with arbitrary data.**
 Take a filtered measurable space with a measure, natural numbers $n_1$, $n_2$ and $k$, a real
 $(n_1 + n_2) \times (n_1 + n_2)$ matrix $A$, a real $(n_1 + n_2) \times k$ matrix $B$, a process
-$z$ of shocks in $\mathbb{R}^k$ and an initial state $x_0$ in $\mathbb{R}^{n_1}$, with no
-condition on any of them. For a state process $X$ in $\mathbb{R}^{n_1}$ and a jump process $P$
-in $\mathbb{R}^{n_2}$, the solution predicate holds exactly when $X$ and $P$ are adapted, $X_t$,
-$P_t$ and $\lVert X_t \rVert + \lVert P_t \rVert$ are integrable at every time $t$,
-$X_0 = x_0$, $E_t[X_{t+1}] = X_{t+1}$, and
+$z$ of shocks in $\mathbb{R}^k$ and a random initial state $x_0$ with values in
+$\mathbb{R}^{n_1}$, with no condition on any of them. For a state process $X$ in
+$\mathbb{R}^{n_1}$ and a jump process $P$ in $\mathbb{R}^{n_2}$, the solution predicate holds
+exactly when $X$ and $P$ are adapted, $X_t$, $P_t$ and $\lVert X_t \rVert + \lVert P_t \rVert$
+are integrable at every time $t$, $X_0 = x_0$, $E_t[X_{t+1}] = X_{t+1}$, and
 $$(X_{t+1}, E_t[P_{t+1}]) = A (X_t, P_t) + B z_t$$
 for every time $t$, where $E_t$ is the conditional expectation given the time-$t$
 $\sigma$-algebra and the state coordinates come before the jump coordinates. The non-explosive
@@ -103,7 +103,8 @@ $t$.
 
 Equalities and bounds between random quantities hold almost everywhere, norms are Euclidean, and
 the Euclidean spaces carry their Borel $\sigma$-algebras. A conditional expectation of a
-function that is not integrable is zero.
+function that is not integrable is zero, and so is a conditional expectation given a
+$\sigma$-algebra on which the measure is not $\sigma$-finite.
 
 Source: [R. Kollmann and S. Zeugner, *Blanchard and Kahn's (1980) Solution for a Linear Rational
 Expectations Model with One State Variable and One Jump Variable: The Correct Formula* (Appendix,
@@ -122,8 +123,8 @@ noncomputable def rationalExpectationsPredicates (Ω : Type*) [mΩ : MeasurableS
         ∀ t : ℕ, (μ[fun η => ‖X t η‖ + ‖P t η‖ | ℱ 0]) ω ≤ C)
 
 -- The construction is `rationalExpectationsPredicates`, which uses none of the assumptions
--- `hn`, `hz`, `hz_integrable`, `hz_norm_integrable`, `hz_bound`, `hx₀` and `hx₀_integrable`;
--- they are kept verbatim from the wanted statement.
+-- `[IsProbabilityMeasure μ]`, `hn`, `hz`, `hz_integrable`, `hz_norm_integrable`, `hz_bound`, `hx₀`
+-- and `hx₀_integrable`; they are kept verbatim from the wanted statement.
 set_option linter.unusedVariables false in
 /-- **Linear rational expectations system.** Let natural dimensions satisfy
 `1 ≤ n₁ + n₂`; either endogenous block and the shock block may be empty. On a
