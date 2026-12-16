@@ -973,7 +973,7 @@ private lemma prepend_fresh
 private noncomputable def prepend
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {y : I} {z : I}
     (h : ProjectionAxioms d t) (p : ForcePath d t y z) (x : I)
-    (hxy : x ≠ y) (hxz : x ≠ z) (hd : 8 * t < d y x z) : ForcePath d t x z := by
+    (hxy : x ≠ y) (hd : 8 * t < d y x z) : ForcePath d t x z := by
   classical
   let f : ℕ → I := fun j => if j = 0 then x else p.v (j - 1)
   have before : f 0 = x := by simp [f]
@@ -1047,7 +1047,7 @@ private lemma penultimate_close
 private lemma penultimate_stable
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
     (h : ProjectionAxioms d t) {x y z : I}
-    (hxy : x ≠ y) (hzy : z ≠ y) (hxz : x ≠ z) (hd : 9 * t < d y x z) :
+    (hxy : x ≠ y) (hzy : z ≠ y) (hd : 9 * t < d y x z) :
     Penultimate d t z x = Penultimate d t z y := by
   apply Set.Subset.antisymm
   · rintro w ⟨p, hp, hw⟩
@@ -1060,7 +1060,7 @@ private lemma penultimate_stable
       rwa [e]
     exact hy ▸ ⟨q, hq, he⟩
   · rintro w ⟨p, hp, hw⟩
-    let q := p.prepend h x hxy hxz ((scale_mono (by omega : 8 ≤ 9)).trans_lt hd)
+    let q := p.prepend h x hxy ((scale_mono (by omega : 8 ≤ 9)).trans_lt hd)
     have he : q.v (q.len - 1) = w := by
       change (if p.len + 1 - 1 = 0 then x else p.v (p.len + 1 - 1 - 1)) = w
       simp only [Nat.add_sub_cancel, show p.len ≠ 0 from Nat.ne_of_gt p.pos, ↓reduceIte]
@@ -1155,10 +1155,10 @@ private lemma new_strong
         (penultimate_avoids hb) (penultimate_avoids ha)).trans
         (add_le_add (nd_bound (Or.inl hc) (Or.inr hb)) (nd_bound (Or.inl hb) (Or.inr ha)))
     · exact (nd_bound (Or.inr ha) (Or.inr hc)).trans (le_add_left le_rfl)
-  · intro y x z hxy hzy hxz hd w hw
+  · intro y x z hxy hzy _ hd w hw
     have hraw : 9 * t < d y x z := cut_mul (new_bounds h hxy hzy).2 (by norm_num; exact hd)
     unfold newDistance
-    rw [penultimate_stable h hxy hzy hxz hraw]
+    rw [penultimate_stable h hxy hzy hraw]
   · intro y x hxy
     have hh := (new_bounds h hxy hxy).2.trans (add_le_add (h.diagonal y x hxy) le_rfl)
     have he : t + 2 * t = 3 * t := by have he := scale_add (t := t) 1 2; norm_num at he; exact he.symm
