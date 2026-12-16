@@ -24,11 +24,11 @@ For complete S-automata in general, whether some $\omega$-word has an infinite o
 
 ## Expansion
 
-- Define the dual automaton $\partial\mathcal T$ of an [S-automaton](automaton-semigroups.md) $\mathcal T$ by interchanging its states and alphabet (D'Angeli, Francoeur, Rodaro and Wächter, §2).
-- Define the reversal $\partial\boldsymbol q$ of a finite state sequence $\boldsymbol q$ (D'Angeli, Francoeur, Rodaro and Wächter, §2).
-- Define torsion for an element of an automaton semigroup (D'Angeli, Francoeur, Rodaro and Wächter, §2).
-- Prove that, for every S-automaton $\mathcal T=(Q,\Sigma,\delta)$ and every $\boldsymbol q\in Q^+$, torsion of $\partial\boldsymbol q$ in $\mathscr S(\mathcal T)$, finiteness of $\Sigma^*\circ_{\partial}\boldsymbol q^\omega$, and finiteness of $\Sigma^*\circ_{\partial}\boldsymbol p\boldsymbol q^\omega$ for every $\boldsymbol p\in Q^*$ are equivalent, where $\circ_{\partial}$ denotes the action of the dual automaton $\partial\mathcal T$ (stated without proof in D'Angeli, Francoeur, Rodaro and Wächter, §2, Theorem 2.9; used without proof in §4, proofs of Propositions 4.3 and 4.4).
-- Prove that the dual of a [G-automaton](automaton-semigroups.md) is complete and reversible (used without proof in D'Angeli, Francoeur, Rodaro and Wächter, §4, proofs of Propositions 4.3 and 4.4).
+- Define the *dual* of an [S-automaton](automaton-semigroups.md) $\mathcal T=(Q,\Sigma,\delta)$ as $\partial\mathcal T=(\Sigma,Q,\partial\delta)$, where $\partial\delta$ has a transition $a\xrightarrow{p/q}b$ for each transition $p\xrightarrow{a/b}q$ of $\delta$ (D'Angeli, Francoeur, Rodaro and Wächter, 2022, §2, arXiv p. 7).
+- Define the *reverse* of a finite state sequence $\boldsymbol q=q_1\cdots q_\ell$ as $\partial\boldsymbol q=q_\ell\cdots q_1$ (D'Angeli, Francoeur, Rodaro and Wächter, 2022, §2, arXiv pp. 3–4).
+- Define an element $s$ of a semigroup to have *torsion* if $s^i=s^j$ for some $i\neq j$ with $i,j\ge1$ (D'Angeli, Francoeur, Rodaro and Wächter, 2022, §2, arXiv p. 4).
+- Prove that, for every S-automaton $\mathcal T=(Q,\Sigma,\delta)$ and every $\boldsymbol q\in Q^+$, torsion of $\partial\boldsymbol q$ in $\mathscr S(\mathcal T)$, finiteness of $\Sigma^*\circ_{\partial}\boldsymbol q^\omega$, and finiteness of $\Sigma^*\circ_{\partial}\boldsymbol p\boldsymbol q^\omega$ for every $\boldsymbol p\in Q^*$ are equivalent, where $\circ_{\partial}$ denotes the action of the dual automaton $\partial\mathcal T$ (used without proof in D'Angeli, Francoeur, Rodaro and Wächter, 2022, §2, Theorem 2.9, arXiv p. 10, citing D. D'Angeli, D. Francoeur, E. Rodaro and J. P. Wächter, *Infinite automaton semigroups and groups have infinite orbits*, J. Algebra 553 (2020), 119–137, Theorem 3.12).
+- Prove that the dual of a [G-automaton](automaton-semigroups.md) is complete and reversible (used without proof in D'Angeli, Francoeur, Rodaro and Wächter, 2022, §4, proofs of Propositions 4.3 and 4.4).
 
 ## Sources
 
