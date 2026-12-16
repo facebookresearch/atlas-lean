@@ -20,4 +20,4 @@ Attach the local parameter-dependent stable and unstable manifold charts of the 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=346), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §13.3, Lemma 13.3, (13.19) and proof, p. 336; the parameter-dependent manifold parametrization invoked there is Theorem 12.10, p. 321.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=347), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §13.3, Lemma 13.3, (13.19) and proof, p. 336; the parameter-dependent manifold parametrization invoked there is Theorem 12.10, p. 321.

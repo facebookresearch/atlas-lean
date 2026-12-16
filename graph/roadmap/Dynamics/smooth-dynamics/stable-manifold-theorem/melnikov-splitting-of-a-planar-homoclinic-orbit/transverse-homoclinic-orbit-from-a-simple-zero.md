@@ -1,6 +1,6 @@
 # A simple Melnikov zero gives a transverse homoclinic orbit of the return map
 
-Let a smooth planar autonomous field have a nonconstant homoclinic trajectory to a hyperbolic saddle. Perturb the field smoothly by $\varepsilon g(\tau,x,\varepsilon)$, periodic of period $2\pi$ in $\tau$, with $\dot\tau=1$. Suppose the homoclinic Melnikov function at a regular base point satisfies $M_a(t_*)=0$ and $M_a^{\prime}(t_*)\ne0$, where the derivative is in the forcing phase offset. For every sufficiently small **nonzero** $\varepsilon$, the fixed-phase return map has a transverse homoclinic orbit to the fixed point of the continued saddle periodic orbit. At a point of this orbit distinct from the fixed point, the stable and unstable curves cross with different tangent lines. The condition is sufficient; a multiple zero or an identically vanishing first-order integral does not decide the intersection.
+Let a smooth planar autonomous field have a nonconstant homoclinic trajectory to a hyperbolic saddle. Perturb the field smoothly by $\varepsilon g(\tau,x,\varepsilon)$, periodic of period $2\pi$ in $\tau$, with $\dot\tau=1$. Suppose the homoclinic Melnikov function at a regular base point satisfies $M_a(t_*)=0$ and $M_a^{\prime}(t_*)\ne0$, where the derivative is in the forcing phase offset. For every sufficiently small **nonzero** $\varepsilon$, the fixed-phase return map has a transverse homoclinic orbit to the fixed point of the continued saddle periodic orbit. At a point of this orbit distinct from the fixed point, the stable and unstable curves cross with different tangent lines. This is a sufficient condition.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ Attach the differentiable extension of the reduced displacement to parameter zer
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=346), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §13.3, Theorem 13.4, p. 337, with (13.13), (13.21)–(13.23) and the reduced-displacement argument recalled on p. 336 from §12.4, p. 323.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=348), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §13.3, Theorem 13.4, p. 337, with (13.13), (13.21)–(13.23) and the reduced-displacement argument recalled on p. 336 from §12.4, p. 323.
