@@ -644,7 +644,6 @@ end PhyslibExtTest.Chemistry.Spectrometry
 #print axioms Chemistry.Spectrometry.nominalPattern
 #print axioms Chemistry.Spectrometry.coeff_atomPattern
 #print axioms Chemistry.Spectrometry.coeff_nominalPattern
-#print axioms Chemistry.Spectrometry.nominalPattern_union
 #print axioms Chemistry.Spectrometry.coeff_nominalPattern_union
 #print axioms Chemistry.Spectrometry.coeff_nominalPattern_nonneg
 #print axioms Chemistry.Spectrometry.isotopeMin

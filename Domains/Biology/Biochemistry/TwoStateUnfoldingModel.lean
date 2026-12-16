@@ -74,10 +74,6 @@ def freeEnergy (T : ℝ) : ℝ := M.enthalpy T - T * M.entropy T
 Source: Seelig and Seelig (2023), Eq. (7); Masson and Lushchekina (2022), Eq. (4). -/
 def equilibriumConstant (T : ℝ) : ℝ := Real.exp (-M.freeEnergy T / (M.gasConstant * T))
 
-/-- The equilibrium constant is strictly positive. The exponential formula has this property
-also for its formal extension to all real $T$. Source: Seelig and Seelig (2023), Eq. (7). -/
-theorem equilibriumConstant_pos (T : ℝ) : 0 < M.equilibriumConstant T := Real.exp_pos _
-
 /-- The fraction of unfolded molecules at $T>0$ is $\Theta_U=K_{NU}/(1+K_{NU})$.
 Source: Seelig and Seelig (2023), Eq. (11). -/
 def unfoldedFraction (T : ℝ) : ℝ := M.equilibriumConstant T / (1 + M.equilibriumConstant T)
@@ -89,7 +85,7 @@ def nativeFraction (T : ℝ) : ℝ := 1 / (1 + M.equilibriumConstant T)
 /-- The unfolded fraction is strictly between zero and one, including for the formal extension
 of the formula to all real $T$. Source: Seelig and Seelig (2023), Eq. (11). -/
 theorem unfoldedFraction_mem_Ioo (T : ℝ) : M.unfoldedFraction T ∈ Ioo 0 1 := by
-  have hK := M.equilibriumConstant_pos T
+  have hK : 0 < M.equilibriumConstant T := Real.exp_pos _
   have hden : 0 < 1 + M.equilibriumConstant T := add_pos zero_lt_one hK
   exact ⟨div_pos hK hden, (div_lt_one hden).2 (lt_one_add _)⟩
 
@@ -100,7 +96,7 @@ Source: Seelig and Seelig (2023), Eqs. (4), (11). -/
 theorem equilibriumPopulation_spec (T : ℝ) :
     M.unfoldedFraction T + M.nativeFraction T = 1 ∧
       M.unfoldedFraction T / M.nativeFraction T = M.equilibriumConstant T := by
-  have hden : 0 < 1 + M.equilibriumConstant T := add_pos zero_lt_one (M.equilibriumConstant_pos T)
+  have hden : 0 < 1 + M.equilibriumConstant T := add_pos zero_lt_one (Real.exp_pos _)
   constructor
   · unfold unfoldedFraction nativeFraction
     rw [← add_div, add_comm (M.equilibriumConstant T), div_self hden.ne']
@@ -144,7 +140,7 @@ theorem differentiableAt_excessEnthalpy (T : ℝ) (hT : 0 < T) :
     (differentiableAt_const M.gasConstant).mul differentiableAt_id
   have hK : DifferentiableAt ℝ M.equilibriumConstant T :=
     (hG.neg.div hRT (mul_ne_zero M.gasConstant_pos.ne' hT.ne')).exp
-  have hden : 0 < 1 + M.equilibriumConstant T := add_pos zero_lt_one (M.equilibriumConstant_pos T)
+  have hden : 0 < 1 + M.equilibriumConstant T := add_pos zero_lt_one (Real.exp_pos _)
   have hθ : DifferentiableAt ℝ M.unfoldedFraction T :=
     hK.div ((differentiableAt_const (1 : ℝ)).add hK) hden.ne'
   exact hθ.mul hH

@@ -78,7 +78,7 @@ example :
 With `N` empty the row maximum is `0` by convention. -/
 
 example (Λ : Matrix (Fin 3) (Fin 0) ℝ) (g : Fin 3) : rowMax Λ g = 0 :=
-  rowMax_of_isEmpty Λ g
+  Real.iSup_of_isEmpty _
 
 /-! ### Two-group model
 

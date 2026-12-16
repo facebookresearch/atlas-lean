@@ -6,7 +6,7 @@
 - [Nominal isotope pattern of a molecule](nominal-pattern.md)
 - [Coefficients of an atom's isotope polynomial](coeff-atom-pattern.md)
 - [Coefficients of the nominal pattern as isotopologue weights](coeff-nominal-pattern.md)
-- [Nominal patterns multiply over disjoint atom groups](nominal-pattern-union.md)
+- [Product over a disjoint union of finite sets](nominal-pattern-union.md)
 - [Nominal pattern coefficients convolve over disjoint groups](coeff-nominal-pattern-union.md)
 - [Nominal pattern coefficients are nonnegative](coeff-nominal-pattern-nonneg.md)
 - [Least nucleon number of an isotope set](isotope-min.md)
