@@ -53,8 +53,11 @@ need not map `D` into itself.
 ## References
 
 * H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in Hilbert
-  Spaces*, 2nd ed., Springer, 2017, Definition 4.1, Proposition 4.4, Definition 4.33, and
-  Proposition 4.35, [doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5).
+  Spaces*, 2nd ed., Springer, 2017, read in the publisher's preview of Chapter 4: Definition 4.1,
+  p. 69, and Proposition 4.4, p. 70,
+  [doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5).
+* P. L. Combettes and I. Yamada, "Compositions and convex combinations of averaged nonexpansive
+  operators", arXiv:1407.5100v2 (2014), Definition 1.1 and Proposition 2.1, p. 2.
 -/
 
 @[expose] public section
@@ -72,9 +75,11 @@ possibly empty. An operator $T : D \to H$ is firmly nonexpansive if for all $x, 
 
 $$\|Tx - Ty\|^2 \le \langle Tx - Ty, x - y \rangle.$$
 
-Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in
-Hilbert Spaces*, 2nd ed., Springer, 2017, Definition 4.1 and Proposition 4.4,
-[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5). -/
+Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in Hilbert
+Spaces*, 2nd ed., Springer, 2017, read in the publisher's preview of Chapter 4: Definition 4.1,
+p. 69, and Proposition 4.4, p. 70,
+[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5). The source takes $D$
+nonempty; the empty case is derived here. -/
 def IsFirmlyNonexpansive {D : Set H} (T : D → H) : Prop :=
   ∀ x y : D, ‖T x - T y‖ ^ 2 ≤ ⟪T x - T y, (x : H) - y⟫_ℝ
 
@@ -85,9 +90,10 @@ $\|Nx - Ny\| \le \|x - y\|$ for all $x, y \in D$, such that $T = (1 - \alpha) I 
 $Tx = (1 - \alpha) x + \alpha N x$ for every $x \in D$. So no operator is $\alpha$-averaged when
 $\alpha \notin (0, 1]$; $\alpha = 1$ is included, as on the page.
 
-Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in
-Hilbert Spaces*, 2nd ed., Springer, 2017, Definition 4.33,
-[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5). -/
+Source: P. L. Combettes and I. Yamada, "Compositions and convex combinations of averaged
+nonexpansive operators", arXiv:1407.5100v2 (2014), Definition 1.1, p. 2, which takes $D$ nonempty,
+$\alpha \in (0, 1)$ and $T$ nonexpansive (which the decomposition implies); the case $\alpha = 1$ is
+added here. -/
 def IsAveraged {D : Set H} (α : ℝ) (T : D → H) : Prop :=
   α ∈ Set.Ioc 0 1 ∧ ∃ N : D → H, LipschitzWith 1 N ∧ ∀ x, T x = (1 - α) • (x : H) + α • N x
 
@@ -136,9 +142,11 @@ $x, y \in D$
 
 $$\|Tx - Ty\|^2 + \|(I - T)x - (I - T)y\|^2 \le \|x - y\|^2.$$
 
-Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in
-Hilbert Spaces*, 2nd ed., Springer, 2017, Definition 4.1 and Proposition 4.4,
-[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5). -/
+Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in Hilbert
+Spaces*, 2nd ed., Springer, 2017, read in the publisher's preview of Chapter 4: Definition 4.1,
+p. 69, and Proposition 4.4, p. 70,
+[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5). The source takes $D$
+nonempty; the empty case is derived here. -/
 theorem isFirmlyNonexpansive_iff_norm_sub_sq_add_norm_sub_sq_le {D : Set H} (T : D → H) :
     IsFirmlyNonexpansive T ↔ ∀ x y : D,
       ‖T x - T y‖ ^ 2 + ‖((x : H) - T x) - ((y : H) - T y)‖ ^ 2 ≤ ‖(x : H) - y‖ ^ 2 := by
@@ -151,9 +159,11 @@ space, $D \subseteq H$ and $T : D \to H$, and let $I$ be the identity. Then $T$ 
 nonexpansive if and only if $2T - I$ is nonexpansive on $D$, that is,
 $\|(2Tx - x) - (2Ty - y)\| \le \|x - y\|$ for all $x, y \in D$.
 
-Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in
-Hilbert Spaces*, 2nd ed., Springer, 2017, Definition 4.1 and Proposition 4.4,
-[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5). -/
+Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in Hilbert
+Spaces*, 2nd ed., Springer, 2017, read in the publisher's preview of Chapter 4: Definition 4.1,
+p. 69, and Proposition 4.4, p. 70,
+[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5). The source takes $D$
+nonempty; the empty case is derived here. -/
 theorem isFirmlyNonexpansive_iff_lipschitzWith_two_smul_sub {D : Set H} (T : D → H) :
     IsFirmlyNonexpansive T ↔ LipschitzWith 1 fun x : D => (2 : ℝ) • T x - (x : H) := by
   simp only [lipschitzWith_one_iff_norm_sub_sq_le]
@@ -168,10 +178,12 @@ the page) and $T : D \to H$. Then $T$ is $\alpha$-averaged if and only if for al
 
 $$\|Tx - Ty\|^2 - 2(1 - \alpha)\langle Tx - Ty, x - y \rangle + (1 - 2\alpha)\|x - y\|^2 \le 0.$$
 
-Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in
-Hilbert Spaces*, 2nd ed., Springer, 2017, Definition 4.33 and Proposition 4.35,
-[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5). The case
-$\alpha = 1$ is derived here. -/
+Source: P. L. Combettes and I. Yamada, "Compositions and convex combinations of averaged
+nonexpansive operators", arXiv:1407.5100v2 (2014), Definition 1.1 and Proposition 2.1, p. 2, for $D$
+nonempty, $\alpha \in (0, 1)$ and $T$ nonexpansive. The empty case, the case $\alpha = 1$, and the
+equivalence without assuming $T$ nonexpansive (each side implies it) are derived here. For these
+characterizations that paper refers to Proposition 4.25 of the first edition (2011) of Bauschke and
+Combettes's book. -/
 theorem isAveraged_iff_norm_sub_sq_sub_inner_add_nonpos {D : Set H} {α : ℝ}
     (hα : α ∈ Set.Ioc 0 1) (T : D → H) :
     IsAveraged α T ↔ ∀ x y : D,
@@ -211,10 +223,10 @@ if and only if
 
 $$\|Tx - Ty\|^2 - 2(1 - \alpha)\langle Tx - Ty, x - y \rangle + (1 - 2\alpha)\|x - y\|^2 \le 0.$$
 
-Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in
-Hilbert Spaces*, 2nd ed., Springer, 2017, Proposition 4.35,
-[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5). This equivalence,
-for each pair of points and every $\alpha > 0$, is derived here. -/
+Source: P. L. Combettes and I. Yamada, "Compositions and convex combinations of averaged
+nonexpansive operators", arXiv:1407.5100v2 (2014), Proposition 2.1 (iii) and (iv), p. 2, for $\alpha
+\in (0, 1)$ and $T$ nonexpansive, at every pair of points. This equivalence, for each pair of points
+and every $\alpha > 0$, is derived here. -/
 theorem norm_sub_sq_add_div_mul_norm_sub_sq_le_iff {D : Set H} {α : ℝ} (hα : 0 < α)
     (T : D → H) (x y : D) :
     ‖T x - T y‖ ^ 2 + (1 - α) / α * ‖((x : H) - T x) - ((y : H) - T y)‖ ^ 2 ≤
@@ -231,10 +243,12 @@ $\alpha$-averaged if and only if for all $x, y \in D$
 
 $$\|Tx - Ty\|^2 + \frac{1 - \alpha}{\alpha}\|(I - T)x - (I - T)y\|^2 \le \|x - y\|^2.$$
 
-Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in
-Hilbert Spaces*, 2nd ed., Springer, 2017, Definition 4.33 and Proposition 4.35,
-[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5). The case
-$\alpha = 1$ is derived here. -/
+Source: P. L. Combettes and I. Yamada, "Compositions and convex combinations of averaged
+nonexpansive operators", arXiv:1407.5100v2 (2014), Definition 1.1 and Proposition 2.1, p. 2, for $D$
+nonempty, $\alpha \in (0, 1)$ and $T$ nonexpansive. The empty case, the case $\alpha = 1$, and the
+equivalence without assuming $T$ nonexpansive (each side implies it) are derived here. For these
+characterizations that paper refers to Proposition 4.25 of the first edition (2011) of Bauschke and
+Combettes's book. -/
 theorem isAveraged_iff_norm_sub_sq_add_div_mul_norm_sub_sq_le {D : Set H} {α : ℝ}
     (hα : α ∈ Set.Ioc 0 1) (T : D → H) :
     IsAveraged α T ↔ ∀ x y : D,
@@ -247,9 +261,18 @@ theorem isAveraged_iff_norm_sub_sq_add_div_mul_norm_sub_sq_le {D : Set H} {α : 
 real inner product space, $D \subseteq H$ and $T : D \to H$. Then $T$ is firmly nonexpansive if
 and only if $T$ is $\frac{1}{2}$-averaged.
 
-Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in
-Hilbert Spaces*, 2nd ed., Springer, 2017, Definition 4.1, Proposition 4.4, Definition 4.33, and
-Proposition 4.35, [doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5). -/
+Sources:
+- H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in Hilbert
+  Spaces*, 2nd ed., Springer, 2017, read in the publisher's preview of Chapter 4: Definition 4.1,
+  p. 69, and Proposition 4.4, p. 70,
+  [doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5), for firm
+  nonexpansiveness and its form $\|Tx - Ty\|^2 \le \langle Tx - Ty, x - y \rangle$ (item (iv)),
+  which implies nonexpansiveness (p. 70);
+- P. L. Combettes and I. Yamada, "Compositions and convex combinations of averaged nonexpansive
+  operators", arXiv:1407.5100v2 (2014), Definition 1.1 and Proposition 2.1 (iv), p. 2, which for
+  $\alpha = \frac{1}{2}$ is that form.
+
+The equivalence is derived here from these, with the empty case. -/
 theorem isFirmlyNonexpansive_iff_isAveraged_one_half {D : Set H} (T : D → H) :
     IsFirmlyNonexpansive T ↔ IsAveraged (1 / 2) T := by
   rw [isAveraged_iff_norm_sub_sq_sub_inner_add_nonpos ⟨by norm_num, by norm_num⟩]
@@ -261,11 +284,14 @@ product space, $D \subseteq H$ and $T : D \to H$. Then $T$ is $1$-averaged ($\al
 included, as on the page) if and only if $T$ is nonexpansive, that is,
 $\|Tx - Ty\| \le \|x - y\|$ for all $x, y \in D$.
 
-Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in
-Hilbert Spaces*, 2nd ed., Springer, 2017, Definition 4.1 and Definition 4.33,
-[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5), for the notions of
-a nonexpansive and an averaged operator. The equivalence is derived here from the definition:
-for $\alpha = 1$, $T = (1 - \alpha) I + \alpha N$ says $T = N$. -/
+Sources: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in
+Hilbert Spaces*, 2nd ed., Springer, 2017, read in the publisher's preview of Chapter 4,
+Definition 4.1 (ii), p. 69,
+[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5), for the notion of a
+nonexpansive operator; P. L. Combettes and I. Yamada, "Compositions and convex combinations of
+averaged nonexpansive operators", arXiv:1407.5100v2 (2014), Definition 1.1, p. 2, for averaged
+operators with $\alpha \in (0, 1)$. The equivalence is derived here from the definition: for $\alpha
+= 1$, $T = (1 - \alpha) I + \alpha N$ says $T = N$. -/
 theorem isAveraged_one_iff_lipschitzWith_one {D : Set H} (T : D → H) :
     IsAveraged 1 T ↔ LipschitzWith 1 T := by
   constructor
@@ -281,12 +307,12 @@ projection onto $K$. Then for every $D \subseteq H$ the restriction of $P_K$ to 
 nonexpansive: $\|P_K x - P_K y\|^2 \le \langle P_K x - P_K y, x - y \rangle$ for all
 $x, y \in D$. In particular ($D = H$), $P_K$ is firmly nonexpansive.
 
-Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in
-Hilbert Spaces*, 2nd ed., Springer, 2017, Definition 4.1 and Proposition 4.4,
-[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5), for the notion of
-a firmly nonexpansive operator. The statement itself is derived here from
-`convexProjection_firmly_nonexpansive`, the inequality
-$\|P_K x - P_K y\|^2 + \|(x - P_K x) - (y - P_K y)\|^2 \le \|x - y\|^2$. -/
+Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in Hilbert
+Spaces*, 2nd ed., Springer, 2017, read in the publisher's preview of Chapter 4: Definition 4.1,
+p. 69, and Proposition 4.4, p. 70,
+[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5), for the notion of a
+firmly nonexpansive operator. The statement itself is derived here from the inequality $\|P_K x -
+P_K y\|^2 + \|(x - P_K x) - (y - P_K y)\|^2 \le \|x - y\|^2$. -/
 theorem isFirmlyNonexpansive_domRestrict_convexProjection [CompleteSpace H] {K : Set H}
     (hKne : K.Nonempty) (hKc : IsClosed K) (hKv : Convex ℝ K) (D : Set H) :
     IsFirmlyNonexpansive (D.domRestrict (convexProjection K)) :=
@@ -303,13 +329,12 @@ is $\frac{hL}{2}$-averaged. In particular ($D = H$), $I - h \nabla f$ is
 $\frac{hL}{2}$-averaged. For $h = 2/L$ this is the case $\frac{hL}{2} = 1$, which is included,
 as on the page.
 
-Source: H. H. Bauschke and P. L. Combettes, *Convex Analysis and Monotone Operator Theory in
-Hilbert Spaces*, 2nd ed., Springer, 2017, Definition 4.33,
-[doi:10.1007/978-3-319-48311-5](https://doi.org/10.1007/978-3-319-48311-5), for the notion of
-an averaged operator. The statement itself is derived here:
-$I - h \nabla f = (1 - \frac{hL}{2}) I + \frac{hL}{2} N$ with $N = I - \frac{2}{L} \nabla f$,
-which is nonexpansive by `Cocoercivity.norm_gradientStep_sub_le`, a consequence of the
-co-coercivity of $\nabla f$. -/
+Source: P. L. Combettes and I. Yamada, "Compositions and convex combinations of averaged
+nonexpansive operators", arXiv:1407.5100v2 (2014), Definition 1.1, p. 2, for the notion of an
+averaged operator. The statement itself is derived here: $I - h \nabla f = (1 - \frac{hL}{2}) I +
+\frac{hL}{2} N$ with $N = I - \frac{2}{L} \nabla f$, which is nonexpansive because $\nabla f$ is
+co-coercive: $\langle \nabla f(x) - \nabla f(y), x - y \rangle \ge \frac{1}{L}\|\nabla f(x) - \nabla
+f(y)\|^2$. -/
 theorem isAveraged_domRestrict_sub_smul_gradient [CompleteSpace H] {f : H → ℝ} {L : ℝ≥0}
     (hf : ConvexOn ℝ Set.univ f) (hdiff : Differentiable ℝ f)
     (hL : LipschitzWith L (gradient f)) {h : ℝ} (hh : 0 < h) (hhL : h ≤ 2 / L) (D : Set H) :
