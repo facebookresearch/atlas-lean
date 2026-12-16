@@ -59,7 +59,7 @@ and `Qmax ≥ 0`, every secant slope between distinct densities in
 `0`, and taking pointwise minima cannot produce a steeper secant,
 including secants that cross a corner or the plateau. -/
 theorem capped_triangular_secant_bounds {v w kj Qmax kL kR : ℝ}
-    (hv : 0 < v) (hw : 0 < w) (hQ : 0 ≤ Qmax)
+    (hv : 0 < v) (hw : 0 < w) (hkj : 0 < kj) (hQ : 0 ≤ Qmax)
     (hkL : kL ∈ Set.Icc 0 kj) (hkR : kR ∈ Set.Icc 0 kj)
     (hdist : kL ≠ kR) :
     -w ≤ (min (v * kR) (min (w * (kj - kR)) Qmax)
@@ -67,8 +67,8 @@ theorem capped_triangular_secant_bounds {v w kj Qmax kL kR : ℝ}
       ∧ (min (v * kR) (min (w * (kj - kR)) Qmax)
         - min (v * kL) (min (w * (kj - kL)) Qmax)) / (kR - kL) ≤ v := by
   have hne : kR - kL ≠ 0 := sub_ne_zero.mpr (Ne.symm hdist)
-  have _ : 0 ≤ Qmax ∧ kL ∈ Set.Icc 0 kj ∧ kR ∈ Set.Icc 0 kj :=
-    ⟨hQ, hkL, hkR⟩
+  have _ : 0 < kj ∧ 0 ≤ Qmax ∧ kL ∈ Set.Icc 0 kj ∧ kR ∈ Set.Icc 0 kj :=
+    ⟨hkj, hQ, hkL, hkR⟩
   have hRL := min_min_sub_min_min_le (v * kR) (w * (kj - kR)) (v * kL) (w * (kj - kL)) Qmax
   have hLR := min_min_sub_min_min_le (v * kL) (w * (kj - kL)) (v * kR) (w * (kj - kR)) Qmax
   rcases lt_or_gt_of_ne hne with hneg | hpos

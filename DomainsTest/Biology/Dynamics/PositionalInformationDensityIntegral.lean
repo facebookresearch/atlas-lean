@@ -67,7 +67,7 @@ private theorem linear_channels (increasing : Bool)
   have hpriorNorm : (∫ _ : ℝ in Set.Icc (0 : ℝ) 2, (1 / 2 : ℝ)) = 1 := by
     norm_num [integral_const, Measure.real, Real.volume_Icc]
   obtain ⟨hfinite, heq, _, hscalar⟩ := positionalInformation_eq_densityIntegral
-    1 (by norm_num) 2 (fun _ => 1 / 2) pCond μ measurable_const hpCond
+    1 (by norm_num) 2 (by norm_num) (fun _ => 1 / 2) pCond μ measurable_const hpCond
     (by intros; norm_num) hnonneg hpriorInt hpriorNorm hConditional hJoint hPrior hMarginal
     hAC hLLR hInformation hInner
   have hprob : IsProbabilityMeasure (productMarginals 1 μ) := by
