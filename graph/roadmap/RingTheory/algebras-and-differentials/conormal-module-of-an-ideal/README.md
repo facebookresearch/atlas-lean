@@ -1,5 +1,4 @@
 # Conormal module of an ideal
-- [Conormal modules under a surjective ring map](conormal-modules-under-a-surjective-ring-map/README.md)
 
 For an ideal $I$ the conormal module is $I/I^2$. An algebra map carrying $I$ into $J$ induces a map from $I/I^2$ to $J/J^2$.
 
@@ -10,6 +9,7 @@ For an ideal $I$ the conormal module is $I/I^2$. An algebra map carrying $I$ int
 ## Maps of rings and ideals
 
 - [A map of algebras preserving ideals induces a map of conormal modules](map-induced-on-conormal-modules.md)
+- [Conormal modules under a surjective ring map](conormal-modules-under-a-surjective-ring-map/README.md)
 
 ## Cotangent spaces and dual numbers
 

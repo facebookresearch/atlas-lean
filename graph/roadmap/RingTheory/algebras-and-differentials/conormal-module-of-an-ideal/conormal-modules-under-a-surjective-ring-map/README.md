@@ -1,12 +1,16 @@
 # Conormal modules under a surjective ring map
 
-When an ideal is carried onto another by a ring homomorphism onto its target, one can ask which conormal classes lift and which classes become zero. The kernel is measured in the source conormal module, not in the source ring.
+Let $\pi:A\to B$ be a surjection of commutative rings with identity, with kernel $K$. Suppose $J\subseteq A$ and $I\subseteq B$ are ideals such that $\pi^{-1}(I)=K+J$. The induced $A$-linear map $J/J^2\to I/I^2$ sends the class of $x$ to the class of $\pi(x)$. Its kernel consists exactly of the classes of elements of $K\cap J$, namely the image of $K\cap J$ under $J\to J/J^2$.
 
-- [A surjective ring map induces a surjection on conormal modules of image ideals](surjectivity.md)
+## Idea
+
+Every target class has a representative coming from the source ideal. To describe the ambiguity in a lift one must pass to classes in the conormal module: elements of the intersection may already be zero modulo the square of the source ideal.
+
+## Statements
+
 - [The kernel on conormal modules is the image of the intersection of ideals](kernel.md)
+- [A surjective ring map induces a surjection on conormal modules of image ideals](surjectivity.md) — shows that every conormal class in the target lifts.
 
-## Related results
+## Sources
 
-- [The conormal module as an ideal modulo its square](https://github.com/facebookresearch/atlas-lean/blob/0e99eef1819689076f374bacf3f1c1d5b72aeaf7/graph/roadmap/RingTheory/algebras-and-differentials/conormal-module-of-an-ideal/ideal-modulo-its-square.md)
-- [A map of algebras preserving ideals induces a map of conormal modules](https://github.com/facebookresearch/atlas-lean/blob/0e99eef1819689076f374bacf3f1c1d5b72aeaf7/graph/roadmap/RingTheory/algebras-and-differentials/conormal-module-of-an-ideal/map-induced-on-conormal-modules.md)
-- [The kernel after quotienting by the square of a kernel](https://github.com/facebookresearch/atlas-lean/blob/0e99eef1819689076f374bacf3f1c1d5b72aeaf7/graph/roadmap/RingTheory/algebras-and-differentials/conormal-module-of-an-ideal/kernel-after-quotient-by-its-square.md)
+- Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, `Mathlib/RingTheory/Ideal/Cotangent.lean`, lines 408–411 and 418–421, for the induced linear map and its kernel.
