@@ -45,9 +45,10 @@ theorem freshFrom_write {h : Heap} {next : Nat} (fresh : FreshFrom h next) (c : 
   have ne : a ≠ next := by omega
   simp [write, ne, fresh a (by omega)]
 
-/-- Sufficient fuel and an unbounded fresh destination guarantee successful
-copying. Allocations are bounded by unfolded tree size, not source DAG size.
-This theorem does not yet bound finite RAM, physical staging or the machine stack. -/
+/-- If `p` represents `v` in `src`, the destination is fresh from `next`,
+`mark ≤ next` and `v.depth < fuel`, copying succeeds with an allocation frontier
+between `next` and `next + v.cells` and leaves all higher addresses free.
+The destination is unbounded; nothing is claimed about finite memory or the call stack. -/
 theorem copy_complete {src : Heap} {p : Ptr} {v : Value} (hv : Represents src p v)
     {mark next fuel : Nat} {h : Heap} (fresh : FreshFrom h next) (hn : mark ≤ next)
     (hf : v.depth < fuel) :
@@ -88,10 +89,11 @@ theorem copy_complete {src : Heap} {p : Ptr} {v : Value} (hv : Represents src p 
           simp only [Value.cells]
           omega
 
-/-- Sufficient depth fuel and fresh unbounded space give a successful copying run that preserves
-both the represented tree and the destination frame. Old cells must only point to old objects,
-and the initial destination must agree with the source below `mark`. The allocation increase is
-at most the unfolded tree cell count. -/
+/-- If `p` represents `v` in `src`, old cells point only to old objects, the destination
+agrees with the source below `mark`, the destination is fresh from `next`, `mark ≤ next`
+and `v.depth < fuel`, copying succeeds and preserves the represented tree and destination
+frame. Its frontier lies between `next` and `next + v.cells`, and all higher addresses
+remain free. Every destination address below `mark` is unchanged. -/
 theorem copy_complete_preserves {src h : Heap} {p : Ptr} {v : Value}
     {mark next fuel : Nat} (hv : Represents src p v) (closed : OldClosed src mark)
     (agree : OldAgree src h mark) (fresh : FreshFrom h next) (hn : mark ≤ next)

@@ -32,7 +32,9 @@ structure CopyResult where
 
 /-- Executable, fuel-bounded recursive copying into a fresh destination region.
 Fuel bounds recursion depth, not the number of allocations; sharing is expanded.
-A zero-fuel, missing-cell or nonfresh-allocation execution returns `none`. -/
+With positive fuel, a cell below `mark` is returned unchanged without reading `src`.
+The run returns `none` when fuel runs out, when a cell at or above `mark` is missing
+from `src`, or when the allocation frontier is occupied or below `mark`. -/
 def copy (src : Heap) (mark : Nat) : Nat → Heap → Nat → Ptr → Option CopyResult
   | 0, _, _, _ => none
   | _fuel + 1, h, next, .atom s => some ⟨h, next, .atom s⟩
