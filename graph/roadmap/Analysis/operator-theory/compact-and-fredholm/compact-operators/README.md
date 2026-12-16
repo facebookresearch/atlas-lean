@@ -7,6 +7,4 @@
 - [Norm map LCompletion rank One](norm-map-lcompletion-rank-one.md)
 - [Is Compact Operator map LCompletion rank One](is-compact-operator-map-lcompletion-rank.md)
 
-## Resolvent differences
-
 - [Compact resolvent differences persist at every common resolvent point and under the continuous calculus vanishing at infinity](compact-resolvent-differences-and-the-calculus-at-infinity.md)
