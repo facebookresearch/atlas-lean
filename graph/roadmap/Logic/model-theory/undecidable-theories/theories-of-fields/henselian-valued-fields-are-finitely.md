@@ -37,7 +37,7 @@ Assuming Shelah's conjecture on NIP fields, every infinite NIP field is finitely
 - Prove that every infinite dp-finite field is algebraically closed, real closed, or admits a nontrivial definable henselian valuation (used without proof in Tyrrell, 2025, proof of Corollary 5.9, citing W. Johnson, "Dp-finite fields VI: the dp-finite Shelah conjecture", 2020, Corollary 4.16).
 - Prove that the complete theory of a dp-finite field in the language of rings is NIP (used without proof in Tyrrell, 2025, proof of Corollary 5.9, citing P. Simon, *A guide to NIP theories*, 2015, Observation 4.13).
 - Prove that algebraically closed fields and real closed fields are finitely undecidable (used without proof in Tyrrell, 2025, proof of Corollary 5.9, citing M. Ziegler, "Einige unentscheidbare Körpertheorien", 1982, Corollary, p. 270).
-- Prove that, assuming the NIP Fields Conjecture, every infinite NIP field is separably closed, real closed, or admits a nontrivial $\emptyset$-definable henselian valuation in the language of rings (Tyrrell, 2025, Theorem 3.11).
+- Prove that, assuming the NIP Fields Conjecture, every infinite NIP field is separably closed, real closed, or admits a nontrivial $\emptyset$-definable henselian valuation in the language of rings (used without proof in Tyrrell, 2025, Theorem 3.11, citing Y. Halevi, A. Hasson and F. Jahnke, "Definable V-topologies, henselianity and NIP", 2020, Proposition 6.2(2), and F. Jahnke and J. Koenigsmann, "Definable henselian valuations", 2015).
 
 ## Sources
 
