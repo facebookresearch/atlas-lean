@@ -95,7 +95,6 @@ lemma bc18_firstHit {S : Set V} {a b : V} (p : G.Walk a b) :
           · exact absurd hzS huS
           · exact hq z hz hzS
 
--- The instance binder is kept so that existing callers and the statement are unchanged.
 omit [DecidableEq V] in
 lemma bc18_firstHitPath {S : Set V} {a b : V} (p : G.Walk a b)
     (hmem : ∃ z ∈ p.support, z ∈ S) :
@@ -116,7 +115,6 @@ lemma bc18_subset_AReach (G : SimpleGraph V) (A S : Set V) : A ⊆ bc18_AReach G
   exact ⟨a, ha, Walk.nil, fun z hz _ => by
     rw [Walk.support_nil, List.mem_singleton] at hz; exact hz⟩
 
--- The instance binder is kept so that existing callers and the statement are unchanged.
 omit [DecidableEq V] in
 lemma bc18_mem_AReach_of_mem_support {A S : Set V} {a v : V}
     (ha : a ∈ A) {q : G.Walk a v} (hqpath : q.IsPath)
@@ -141,7 +139,6 @@ private lemma bc18_edges_mem_restr {T : Set V} {a b : V} (p : G.Walk a b)
   exact ⟨p.adj_of_mem_edges he,
     hp _ (p.fst_mem_support_of_mem_edges he), hp _ (p.snd_mem_support_of_mem_edges he)⟩
 
--- The instance binder is kept so that existing callers and the statement are unchanged.
 omit [DecidableEq V] in
 lemma bc18_AReach_separator_transfer {A B S C : Set V}
     (hS : bc16_IsSeparator G A B S)
@@ -286,7 +283,6 @@ lemma bc18_AReach_inter_subset {A B S : Set V} (hS : bc16_IsSeparator G A B S) :
   · rw [Walk.support_reverse, List.mem_reverse] at h
     exact hpbS cc h hccS
 
--- The instance binder is kept so that existing callers and the statement are unchanged.
 omit [DecidableEq V] in
 lemma bc18_mem_AReach_of_essential {A B S : Set V} {w : V}
     (hSsep : bc16_IsSeparator G A B S)
@@ -322,7 +318,6 @@ lemma bc18_appendPath_of_inter {a v b : V} {p : G.Walk a v} {q : G.Walk v b}
     rw [Walk.cons_tail_support]; exact hq.support_nodup
   exact (List.nodup_cons.mp hnd).1 hw
 
--- The instance binder is kept so that existing callers and the statement are unchanged.
 omit [DecidableEq V] in
 lemma bc18_aside_fan {A B S : Set V} {k : ℕ}
     (hmin : ∀ C, bc16_IsSeparator G A B C → k ≤ C.ncard)

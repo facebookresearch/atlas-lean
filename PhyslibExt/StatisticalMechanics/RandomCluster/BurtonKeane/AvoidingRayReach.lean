@@ -212,18 +212,18 @@ def ray34_KState {V : Type*} (G : SimpleGraph V) : Type _ :=
 
 /-- One König step: add the current site to `S` and move to a neighbour with infinite avoiding
 cluster. -/
-noncomputable def ray34_kstep {V : Type*} [DecidableEq V] (G : SimpleGraph V) [LocallyFinite G]
+noncomputable def ray34_kstep {V : Type*} (G : SimpleGraph V) [LocallyFinite G]
     (s : ray34_KState G) : ray34_KState G :=
   ⟨(insert s.1.2 s.1.1, (ray34_konig_step s.2.1 s.2.2).choose),
     ray34_notMem_of_avoidCluster_nonempty
       (ray34_konig_step s.2.1 s.2.2).choose_spec.2.2.2.nonempty,
     (ray34_konig_step s.2.1 s.2.2).choose_spec.2.2.2⟩
 
-lemma ray34_kstep_adj {V : Type*} [DecidableEq V] (G : SimpleGraph V) [LocallyFinite G]
+lemma ray34_kstep_adj {V : Type*} (G : SimpleGraph V) [LocallyFinite G]
     (s : ray34_KState G) : G.Adj s.1.2 (ray34_kstep G s).1.2 :=
   (ray34_konig_step s.2.1 s.2.2).choose_spec.1
 
-lemma ray34_kstep_fst {V : Type*} [DecidableEq V] (G : SimpleGraph V) [LocallyFinite G]
+lemma ray34_kstep_fst {V : Type*} (G : SimpleGraph V) [LocallyFinite G]
     (s : ray34_KState G) : (ray34_kstep G s).1.1 = insert s.1.2 s.1.1 := rfl
 
 /-- **König's lemma.** In a locally finite graph, if the sites reached from `v ∉ S` by walks
