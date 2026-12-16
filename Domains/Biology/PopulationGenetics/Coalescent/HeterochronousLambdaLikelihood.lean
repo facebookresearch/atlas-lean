@@ -761,15 +761,15 @@ end Probabilities
 (Zhang–Palacios 2025, §2, Eqs. (2.1)–(2.4), and §3, Eq. (3.1)).
 
 Let `Λ` be a finite measure on `[0, 1]`, with Pitman's merger rates `λ_{b,k}` and total rates
-`λ_b = ∑_{k=2}^b C(b, k) λ_{b,k}`. Samples are collected at the times `s ℓ ≥ 0` (`c ℓ` of them
-at `s ℓ`), and the effective population size `Ne` is measurable and positive on `(0, ∞)`, with
-`1 / Ne` integrable on every `[0, t]`. The heterochronous Λ-coalescent with effective population
-size `Ne` is the process that `HazardProcess` builds from the rates `labelledRate`: backwards in
-time from `0`, while `b` lineages are extant at time `u` (the samples collected before `u`,
-less the lineages removed by mergers), each set of `k` of them merges into one at rate
-`λ_{b,k} / Ne(u)`, one merger at a time. `A(u)` is the number of extant lineages
-(`lineageCount`). Under its law `HazardProcess.inputMeasure`, for every number `K` of events
-and every measurable set `B` of event times:
+`λ_b = ∑_{k=2}^b C(b, k) λ_{b,k}`. Samples are collected at any times `s ℓ ≥ 0` (`c ℓ` of them
+at `s ℓ`, generalising the source's `s₁ = 0 < s₂ < ⋯ < s_L`), and the effective population size
+`Ne` is measurable and positive on `(0, ∞)`, with `1 / Ne` integrable on every `[0, t]`. The
+heterochronous Λ-coalescent with effective population size `Ne` is the process that `HazardProcess`
+builds from the rates `labelledRate`: backwards in time from `0`, while `b` lineages are extant at
+time `u` (the samples collected before `u`, less the lineages removed by mergers), each set of `k`
+of them merges into one at rate `λ_{b,k} / Ne(u)`, one merger at a time. `A(u)` is the number of
+extant lineages (`lineageCount`). Under its law `HazardProcess.inputMeasure`, for every number `K`
+of events and every measurable set `B` of event times:
 
 1. the probability of exactly `K` coalescent events, the `k`-th merging the set `S k` of the
    extant lineages (by their positions `0, …, A - 1`), at times in `B`, is
@@ -791,8 +791,9 @@ and every measurable set `B` of event times:
    involves neither `Λ` nor `Ne`. This is the factorisation underlying the Fisher–Neyman
    sufficiency of the block sizes and times for `(Ne, Λ)` (the Fisher–Neyman criterion itself is
    not formalised here);
-7. **the Beta-coalescent** (Eq. (3.1)): for `Λ = Beta(2 - α, α)` with `0 < α < 2` and
-   `[IsFiniteMeasure (betaLambda α)]`, and block sizes `m k ≥ 2`,
+7. **the Beta-coalescent** (Eq. (3.1)): for `Λ = Beta(2 - α, α)` with `0 < α < 2`
+   (`[IsFiniteMeasure (betaLambda α)]` always holds for `0 < α < 2` by
+   `isProbabilityMeasure_betaLambda`), and block sizes `m k ≥ 2`,
    `blockSizeProb m t = ∏_k C(A_k, m_k) B(m_k - α, A_k - m_k + α) /
    ∑_{i=2}^{A_k} C(A_k, i) B(i - α, A_k - i + α)`, where `A_k = A(t_k)` and `B` is the Beta
    function: the pseudo-likelihood of `α`, which depends on the genealogy only through the

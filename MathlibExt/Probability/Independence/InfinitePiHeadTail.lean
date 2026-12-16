@@ -25,9 +25,10 @@ laws `μ` and the law of the whole sequence (`Measure.infinitePi_map_head_tail`)
 
 ## Implementation notes
 
-This adapts `MathlibExt.Biology.Epidemiology.StochasticSIR.infinitePi_map_head_tail` from
+This generalizes `MathlibExt.Biology.Epidemiology.StochasticSIR.infinitePi_map_head_tail` from
 `Domains/Biology/Epidemiology/StochasticSIRChain.lean` into `MathlibExt` (which cannot import
-`Domains`) so generic probability developments can reuse it.
+`Domains`); `StochasticSIRChain.lean` delegates its lemma directly to this theorem so there is a
+single proof.
 -/
 
 @[expose] public section
