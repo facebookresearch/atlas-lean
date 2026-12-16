@@ -18,12 +18,12 @@ public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
 
 namespace MathlibExt.Analysis.HarmonicPolynomialGrowthWanted
 
-/-- **Harmonic functions of polynomial growth on ℝⁿ are polynomials.**
-Let `n ≥ 1` and let `u : ℝⁿ → ℝ` be `C²` and harmonic everywhere. If `N : ℝ` is
-nonnegative and a fixed real constant `C` satisfies `|u x| ≤ C * (1 + ‖x‖ ^ N)`
-for every `x`, then `u` is represented everywhere by a real multivariate polynomial
-of total degree at most `N`. The power is the real power, and the natural total
-degree is compared with `N` in `ℝ`.
+/-- **Harmonic functions of polynomial growth on $\mathbb{R}^n$ are polynomials.**
+Let $n \ge 1$ and let $u : \mathbb{R}^n \to \mathbb{R}$ be $C^2$ and harmonic everywhere. If
+$N$ is a nonnegative real number and a fixed real constant $C$ satisfies
+$|u(x)| \le C\,(1 + \|x\|^N)$ for every $x$, then $u$ is represented everywhere by a real
+multivariate polynomial of total degree at most $N$. The power is the real power, and the
+natural-number total degree is compared with $N$ in $\mathbb{R}$.
 
 Source: B. K. Driver, *Analysis Tools with Applications*, University of California,
 San Diego lecture notes (2003), Corollary 43.17 (Liouville's theorem), §43.1,
