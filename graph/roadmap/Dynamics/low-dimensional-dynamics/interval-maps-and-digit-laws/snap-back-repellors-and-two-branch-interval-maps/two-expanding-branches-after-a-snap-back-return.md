@@ -24,8 +24,8 @@ Both branches are for the same iterate $f^n$.
 
 ## Expansion
 
-- Prove that the nontrivial nondegenerate snap-back return can be localized in a neighborhood $W\subseteq U$ of $p$ by backward iteration under the [contracting local inverse](contracting-local-inverse-at-a-repellor.md) $g$ (not covered in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
-- Define a uniform local expansion constant $\alpha>1$ by the condition $|f'(x)|\ge\alpha$ for every $x\in W$ (not covered in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that there are a nondegenerate return point $q\in W$ and an integer $l\ge1$ with $f^l(q)=p$, for the neighborhood $W\subseteq U$ of $p$ on which the [contracting local inverse](contracting-local-inverse-at-a-repellor.md) $g$ is defined (not covered in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
+- Prove that there is $\alpha>1$ with $|f'(x)|\ge\alpha$ for every $x\in W$ (not covered in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that for a localized nondegenerate return point $q\in W$ and a positive return time $l$ with $f^l(q)=p$, there are a compact interval $J\subseteq W$ containing $q$ and a number $\varepsilon>0$ such that $|(f^l)'(x)|\ge\varepsilon$ for every $x\in J$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that $J$ can be shrunk while retaining these conditions so that $f^l(J)\cap J=\varnothing$ (Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
 - Prove that a positive integer $m$ can be chosen with $g^m(J)\subseteq f^l(J)$ (stated without proof in Teschl, 2012, Section 11.7, p. 314, proof of Theorem 11.24).
