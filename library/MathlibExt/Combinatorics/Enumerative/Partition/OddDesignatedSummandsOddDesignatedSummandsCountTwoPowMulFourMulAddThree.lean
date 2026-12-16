@@ -34,16 +34,6 @@ local notation "G" => red (PowerSeries.mk oddDesignatedSummandsCount)
 local notation "E" => red (PowerSeries.mk (fun n => oddDesignatedSummandsCount (2 * n)))
 local notation "σ" => expand 2 two_ne_zero (R := ZMod 4)
 
-private theorem twice_euler_power (k m : ℕ) (hk : 0 < k) (hm : 0 < m) :
-    2 * F k ^ (2 * m) = 2 * F (2 * k) ^ m := by
-  ext n
-  simp only [← map_pow, coeff_ofNat_mul, coeff_map, Int.coe_castRingHom]
-  rw [← Int.cast_ofNat, ← Int.cast_mul, ← Int.cast_mul]
-  apply (ZMod.intCast_eq_intCast_iff _ _ 4).mpr
-  have h := qEulerProduct_iterated_primePower_congruence 2 1 k 1 m
-    Nat.prime_two hk (by decide) hm (by decide) n
-  simpa [mul_comm k] using (h.mul_left' (c := 2))
-
 @[expose] public section
 
 /-- **$\mathrm{PD}_2(2^\alpha (4n + 3))$ is divisible by 4.** Write $\mathrm{PD}_2(m)$ for the
