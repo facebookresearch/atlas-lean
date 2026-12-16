@@ -632,10 +632,6 @@ elicitable functionals' definitions. Then for every real $t$ the level set
 $\{ P \in \mathcal{P} : T(P) = t \}$ is convex: $T(P) = T(Q)$ implies
 $T(\alpha P + (1 - \alpha) Q) = T(P)$ for all $P, Q \in \mathcal{P}$ and $\alpha \in [0, 1]$.
 
-Indeed, if $S$ is a strictly consistent scoring function and $t^* = T(P) = T(Q)$, then $t^*$
-minimizes the expected score under $P$ and under $Q$, hence under the mixture, whose expected score
-is the corresponding convex combination; strict consistency makes $t^*$ the mixture's value.
-
 Source: I. Steinwart, C. Pasin, R. C. Williamson and S. Zhang, *Elicitation and identification of
 properties*, Proceedings of the 27th Conference on Learning Theory, PMLR 35 (2014), 482–526 (the
 PMLR version read), Theorem 2 (p. 3), with its proof in Appendix B (Theorem 13, p. 16, after
