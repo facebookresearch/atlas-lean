@@ -46,7 +46,14 @@ Consider a $d$-dimensional scalar ($N = 1$) elastic interface in random-bond or 
 
 ## Expansion
 
-Break into what the pages above leave: (1) the closed Riccati equation $y' = \varepsilon y + 3y^2$ for $y(\ell) = -\Delta_\ell''(0)$ along the flow with rescaling, and its blow-up scale $\ell_c = \frac1\varepsilon \log\bigl(1 + \frac{\varepsilon}{3c_0}\bigr)$, of item 2, from the flow with rescaling as the blow-up page does for the flow without it; (2) the non-perturbative definition of the renormalized force correlator $\Delta_m(u - u') = m^4 L^d \operatorname{Cov}(u_m(w), u_m(w'))$ through the parabolic-well effective action (Wiese 2022, §2.11), and its cusp beyond the Larkin scale in item 3; (3) existence and uniqueness of the cusped fixed points, random-field ($\zeta = \varepsilon/3$) and random-bond ($\zeta_{\mathrm{RB}} = 0.208298\varepsilon$, found numerically in Wiese 2022, §2.7); (4) the link between $-\Delta_m'(0^+)$ and the second moments of shocks and avalanches (Wiese 2022, §2.10).
+- Prove that the rescaled one-loop flow of the force correlator is $\partial_\ell\tilde\Delta(u)=(\varepsilon-2\zeta)\tilde\Delta(u)+\zeta u\tilde\Delta'(u)-\tfrac12\partial_u^2\bigl[\tilde\Delta(u)-\tilde\Delta(0)\bigr]^2$ (Wiese, 2022, §2.4, (69), p. 13).
+- Prove that the unrescaled flow gives $\partial_\ell\Delta''(0^+)=-3\Delta''(0^+)^2-4\Delta'(0^+)\Delta'''(0^+)$ (Wiese, 2022, §2.4, (71), p. 13).
+- Prove that along the rescaled flow, while $\tilde\Delta_\ell'(0^+)=0$, the quantity $y(\ell)=-\tilde\Delta_\ell''(0)$ satisfies $y'=\varepsilon y+3y^2$ (not covered in Wiese, 2022, §2.4, pp. 13–14).
+- Prove that the solution of $y'=\varepsilon y+3y^2$ with $y(0)=c_0>0$ blows up at $\ell_c=\frac1\varepsilon\log\bigl(1+\frac{\varepsilon}{3c_0}\bigr)$ (not covered in Wiese, 2022, §2.4, pp. 13–14).
+- Define, for an interface in the parabolic well $\frac{m^2}2\int_x[u(x)-w]^2$ added to its elastic and disorder energies, the center of mass $u_w=L^{-d}\int_xu^{\min}_w(x)$ of the minimum-energy configuration $u^{\min}_w$, and the renormalized force correlator $\Delta$ by $m^4L^d\,\overline{[w-u_w][w'-u_{w'}]}^{\,c}=\Delta(w-w')$ (Wiese, 2022, §2.11, (105)–(111), pp. 17–18).
+- Prove that a fixed point of the rescaled flow whose correlator $\tilde\Delta$ has nonzero integral has roughness exponent $\zeta=\varepsilon/3$ (Wiese, 2022, §2.6, (83), p. 15).
+- Prove that the rescaled flow has a fixed point with one zero crossing of $\tilde\Delta$ and $\zeta_{\mathrm{RB}}=0.208298\,\varepsilon$ (stated without proof in Wiese, 2022, §2.7, (90), p. 15).
+- Prove that for a particle in a parabolic well whose effective force has shocks of density $\rho_{\mathrm{shock}}$ and jumps $\delta F=m^2S$, the force correlator satisfies $-\Delta'(0^+)=m^4\langle S^2\rangle/(2\langle S\rangle)$ (Wiese, 2022, §2.10, (98)–(104), p. 17).
 
 ## Sources
 
