@@ -40,7 +40,7 @@ function in dominant strategies, i.e. `uᵢ(θᵢ, o(θᵢ, θ₋ᵢ)) ≥ uᵢ(
 
 This is DETERMINISTIC-MECHANISM-DESIGN (Conitzer and Sandholm, Definition 5) with the dominant
 strategy solution concept (Definition 3) and `N = 2` agents. Theorem 1 proves it NP-complete
-"even with 2 agents and the social welfare function as the objective function"; its membership
+already when there are only two agents and the objective is the social welfare; its membership
 argument is the two-agent one (a mechanism is a table of `|Θ₁| × |Θ₂|` outcomes). Definition 5
 has no individual-rationality constraint, so none is stated here. For an unbounded number of
 agents the source notes that an outcome function needs exponential space; that version is not
