@@ -90,17 +90,18 @@ public theorem_wanted WuStructure.IsMetricWuPlane.exists_isSymmetricLine {Pt Ln 
 /-- **The real plane is an ordered origami plane.** The real plane $\Pi_\mathbb{R}$ (the
 plane over $\mathbb{R}$ with strict betweenness) is an ordered origami plane.
 
-The source does not state this for $\Pi_\mathbb{R}$ by name. Its Theorem 8 (i) states that the plane
-over a Vieta field, a Euclidean field in which every element is a cube, is an ordered Wu origami
-plane, with its own readings of (InfLines), as it prints it, and of (H*6), which the
-definition of ordered origami planes corrects.
+The source does not state this for $\Pi_\mathbb{R}$ by name. Its Definition 11 calls a Euclidean
+field a Vieta field when each of its elements has a cube root ($\mathbb{R}$ is one), and its
+Theorem 8 (i) shows that the coordinate plane over any Vieta field is an ordered Wu origami plane,
+with its own readings of (InfLines), as it prints it, and of (H*6), which the definition of
+ordered origami planes corrects.
 
 Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
 *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
 F. Yang), Outstanding Contributions to Logic, Springer, 2024, pp. 353–377,
 doi:10.1007/978-3-031-47921-2_12; read as arXiv:2012.03250v2,
-<https://arxiv.org/abs/2012.03250v2>: Section 9 ((H*5), (H*6), the relation Closer, Definitions 10
-and 12). -/
+<https://arxiv.org/abs/2012.03250v2>: Section 9 ((H*5), (H*6), the relation Closer, Definitions
+10–12 and Theorem 8 (i)). -/
 public theorem_wanted realPlane_isOrderedOrigamiPlane : realPlane.IsOrderedOrigamiPlane
 
 end WuPlane

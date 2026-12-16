@@ -395,12 +395,13 @@ symmetric-axis constructions). -/
 def IsSymmetricAxis (S : WuStructure Pt Ln) (ℓ ℓ₁ ℓ₂ : Ln) : Prop :=
   S.IsSymmetricLine ℓ₁ ℓ ℓ₂
 
-/-- **Metric Wu planes.** A $\tau_{wu}$-structure is a metric Wu plane if it satisfies the following
-axioms. A triangle $ABC$ is a triple of points that are not collinear (no line contains all three),
-and a line $XY$ through points $X \ne Y$ is any line $\ell$ with $X \in \ell$ and $Y \in \ell$.
+/-- **Metric Wu planes.** We call a $\tau_{wu}$-structure a metric Wu plane when all of the axioms
+below hold in it. A triangle $ABC$ is a triple of points that are not collinear (no line contains
+all three), and a line $XY$ through points $X \ne Y$ is any line $\ell$ with $X \in \ell$ and
+$Y \in \ell$.
 
 * (I-1): any two distinct points lie on a unique line.
-* (I-2): every line contains two distinct points.
+* (I-2): each line has at least two distinct points on it.
 * (I-3): there are three distinct points that are not collinear.
 * (ParAx): for every line $\ell$ and point $A \notin \ell$, exactly one line through $A$ has no
   point in common with $\ell$.
@@ -435,7 +436,7 @@ symmetric-axis constructions). -/
 structure IsMetricWuPlane (S : WuStructure Pt Ln) : Prop where
   /-- (I-1): any two distinct points lie on a unique line. -/
   exists_unique_line : ∀ A B : Pt, A ≠ B → ∃! ℓ : Ln, S.Inc A ℓ ∧ S.Inc B ℓ
-  /-- (I-2): every line contains two distinct points. -/
+  /-- (I-2): each line has at least two distinct points on it. -/
   exists_two_points : ∀ ℓ : Ln, ∃ A B : Pt, A ≠ B ∧ S.Inc A ℓ ∧ S.Inc B ℓ
   /-- (I-3): there are three distinct points that are not collinear. -/
   exists_noncollinear : ∃ A B C : Pt, A ≠ B ∧ A ≠ C ∧ B ≠ C ∧ ¬ S.Collinear A B C
@@ -631,10 +632,10 @@ namespace OrderedWuStructure
 
 variable {Pt Ln : Type*}
 
-/-- **Ordered metric Wu planes.** A $\tau_{o\text{-}wu}$-structure is an ordered metric Wu plane if
-its $\tau_{wu}$-reduct is a metric Wu plane, if $\mathit{Be}(A, B, C)$, which puts $B$ between $A$
-and $C$, holds only for three distinct collinear points $A$, $B$, $C$, and if the betweenness axioms
-hold:
+/-- **Ordered metric Wu planes.** We call a $\tau_{o\text{-}wu}$-structure an ordered metric Wu
+plane when its $\tau_{wu}$-reduct is a metric Wu plane, when $\mathit{Be}(A, B, C)$, which puts $B$
+between $A$ and $C$, holds only for three distinct collinear points $A$, $B$, $C$, and when the
+betweenness axioms hold:
 
 * (B-1): for distinct collinear $A$, $B$, $C$, if $\mathit{Be}(A, B, C)$ then
   $\mathit{Be}(C, B, A)$.
@@ -673,8 +674,9 @@ structure IsOrderedMetricWuPlane (S : OrderedWuStructure Pt Ln) : Prop
     ∃ D' : Pt, S.Inc D' ℓ ∧ (S.Be A D' C ∨ S.Be B D' C)
 
 /-- **Closer to a line than to a point.** In a $\tau_{o\text{-}wu}$-structure, the point $A$ is
-closer to the line $\ell$ than to the point $B$ if there are points $H \in \ell$ and $B'$ and a
-line $m \ni A$ with $\mathit{Sym}(H, m, B')$ and either $\mathit{Be}(A, B', B)$ or $B = B'$.
+closer to the line $\ell$ than to the point $B$ when some line $m$ through $A$ is the mirror
+between a point $H$ of $\ell$ and a point $B'$ ($\mathit{Sym}(H, m, B')$) where $B'$ is $B$ itself
+or lies between $A$ and $B$ ($\mathit{Be}(A, B', B)$).
 
 Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
 *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
@@ -698,8 +700,8 @@ and 12). -/
 def AxiomH5 (S : OrderedWuStructure Pt Ln) : Prop :=
   ∀ (P₁ P₂ : Pt) (ℓ₁ : Ln), S.Closer P₂ ℓ₁ P₁ → ∃ m : Ln, S.IsFoldOnto m P₁ ℓ₁ ∧ S.Inc P₂ m
 
-/-- **Euclidean ordered metric Wu planes.** A $\tau_{o\text{-}wu}$-structure is a Euclidean ordered
-metric Wu plane if it is an ordered metric Wu plane satisfying (H*5).
+/-- **Euclidean ordered metric Wu planes.** An ordered metric Wu plane is called Euclidean when the
+origami axiom (H*5) also holds in it.
 
 Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
 *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
@@ -712,11 +714,11 @@ structure IsEuclideanOrderedMetricWuPlane (S : OrderedWuStructure Pt Ln) : Prop
   /-- (H*5). -/
   axiomH5 : S.AxiomH5
 
-/-- **Ordered origami planes.** A $\tau_{o\text{-}wu}$-structure is an ordered origami plane if it
-is an ordered metric Wu plane satisfying (H*5) and (H*6), that is, a Euclidean ordered metric Wu
-plane satisfying (H*6). This is the source's ordered Wu origami plane, with the infinity schema
-corrected by the hypothesis $BC \parallel \ell$ and with (H*6) read with equal lines counted as
-parallel.
+/-- **Ordered origami planes.** We call a $\tau_{o\text{-}wu}$-structure an ordered origami plane
+when it is a Euclidean ordered metric Wu plane in which (H*6) holds as well; equivalently, an
+ordered metric Wu plane in which both origami axioms (H*5) and (H*6) hold. This is the source's
+ordered Wu origami plane, with the infinity schema corrected by the hypothesis $BC \parallel \ell$
+and with (H*6) read with equal lines counted as parallel.
 
 Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in
 *Dick de Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and
