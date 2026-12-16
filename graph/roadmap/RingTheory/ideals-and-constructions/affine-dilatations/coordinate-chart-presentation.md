@@ -28,8 +28,8 @@ The class of $Y_i$ goes to the chart element $t_i/t_1$. The parameters $t_i$ her
 
 ## Expansion
 
-- Prove that the map sending the class of $Y_i$ to $t_i/t_1$ is well defined (stated without proof in The Stacks Project, Commutative Algebra, Tag 0G8R)
-- Prove that the map sending the class of $Y_i$ to $t_i/t_1$ is injective (stated without proof in The Stacks Project, Commutative Algebra, Tag 0G8R)
+- Prove that the map sending the class of $Y_i$ to $t_i/t_1$ is well defined (stated without proof in The Stacks Project, Commutative Algebra, Tag 0G8R).
+- Prove that the map sending the class of $Y_i$ to $t_i/t_1$ is injective (stated without proof in The Stacks Project, Commutative Algebra, Tag 0G8R).
 
 ## Sources
 
