@@ -537,7 +537,7 @@ theorem pearsonRatio_sq_eq_upper_iff {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     · exact Or.inl ⟨k, h, hb⟩
 
 private lemma Model.canonical_sum {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    (M : Model n Ω μ) (hH : 0 < Var[M.aggregate; μ]) :
+    [IsProbabilityMeasure μ] (M : Model n Ω μ) (hH : 0 < Var[M.aggregate; μ]) :
     (∑ i, M.beta i * pearsonRatio μ (fun ω => M.phenotype ω i) M.aggregate) =
       (M.objectiveCov ⬝ᵥ M.regressionWeights) / Var[M.aggregate; μ] := by
   calc
