@@ -15,7 +15,11 @@ Let $V$ be a finite-dimensional irreducible complex representation of a finite g
 
 ## Expansion
 
-Prerequisites to attach: $G$-equivariant conjugate-linear involutions and their fixed real subspaces.
+- Define a *real structure* on a complex vector space $V$ as a conjugate-linear map $S\colon V\to V$ with $S^2=\mathrm{id}_V$, and call it $G$-equivariant when $S(gv)=gS(v)$ for all $g\in G$ and $v\in V$ (Robbin, Theorem 3(2), p. 2).
+- Prove that if $U$ is a real representation of $G$, then $z\otimes u\mapsto\bar z\otimes u$ is a $G$-equivariant real structure on $\mathbb C\otimes_{\mathbb R}U$ (Robbin, proof of Theorem 3, p. 2).
+- Prove that if $S$ is a $G$-equivariant real structure on a complex representation $V$, then $U=\{v\in V: S(v)=v\}$ is a real representation of $G$ and $z\otimes u\mapsto zu$ is an isomorphism $\mathbb C\otimes_{\mathbb R}U\to V$ of complex $G$-representations (Robbin, proof of Theorem 3, p. 2).
+- Prove that if a complex representation $V$ of $G$ has a $G$-equivariant real structure, then $V$ carries a nondegenerate $G$-invariant symmetric bilinear form (Robbin, proof of Theorem 3, p. 3).
+- Prove that if a complex representation $V$ of $G$ carries a nondegenerate $G$-invariant symmetric bilinear form, then $V$ has a $G$-equivariant real structure (Robbin, proof of Theorem 3, p. 3).
 
 ## Sources
 
