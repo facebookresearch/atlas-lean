@@ -41,5 +41,4 @@ $$
 
 ## Sources
 
-- Gareth A. Jones and David Singerman, *Complex Functions: An Algebraic and Geometric Viewpoint*, Cambridge University Press, 1987 (Möbius transformations and the automorphisms of the Riemann sphere).
-- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §8.3.
+- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §8.3 (not read; unverified).

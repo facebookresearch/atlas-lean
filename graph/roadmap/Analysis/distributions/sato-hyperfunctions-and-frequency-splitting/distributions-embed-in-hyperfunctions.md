@@ -41,7 +41,5 @@ $$
 
 ## Sources
 
-- Lars Hörmander, *The Analysis of Linear Partial Differential Operators I: Distribution Theory and Fourier Analysis*, 2nd ed., Classics in Mathematics, Springer, 2003, §9.1 (hyperfunctions in one variable).
-- Akira Kaneko, *Introduction to Hyperfunctions*, Mathematics and Its Applications (Japanese Series), Kluwer Academic Publishers, 1988.
-- Mitsuo Morimoto, *An Introduction to Sato's Hyperfunctions*, Translations of Mathematical Monographs 129, American Mathematical Society, 1993.
-- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §9.7.
+- Lars Hörmander, *The Analysis of Linear Partial Differential Operators I: Distribution Theory and Fourier Analysis*, 2nd ed., Classics in Mathematics, Springer, 2003, §9.1 (not read; unverified).
+- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §9.7 (not read; unverified).

@@ -40,7 +40,7 @@ from the self-adjoint operators on $H$ onto the strongly continuous one-paramete
 
 ## Sources
 
-- Marshall H. Stone, "On one-parameter unitary groups in Hilbert space", *Annals of Mathematics* 33 (1932), 643–648.
-- Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged ed., Academic Press, 1980, §VIII.4, Theorem VIII.8 (Stone's theorem), stated with the opposite sign convention $U(t)=e^{itA}$.
-- Gerald Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §5.1.
-- Brian C. Hall, *Quantum Theory for Mathematicians*, Graduate Texts in Mathematics 267, Springer, 2013, Chapter 10.
+- Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged ed., Academic Press, 1980, §VIII.4, Theorem VIII.8 (stated with the opposite sign convention $U(t)=e^{itA}$) (not read; unverified).
+- Gerald Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §5.1 (not read; unverified).
+- Brian C. Hall, *Quantum Theory for Mathematicians*, Graduate Texts in Mathematics 267, Springer, 2013, Chapter 10 (not read; unverified).
+- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §22.4 (not read; unverified).

@@ -49,6 +49,5 @@ the holomorphic functions attached to $f_+$ and $f_-$ are $\Phi$ on $\mathbb{D}$
 
 ## Sources
 
-- Walter Rudin, *Real and Complex Analysis*, 3rd ed., McGraw-Hill, 1987, Chapter 17 ($H^p$-spaces).
-- Peter L. Duren, *Theory of $H^p$ Spaces*, Pure and Applied Mathematics 38, Academic Press, 1970.
-- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §9.3.
+- Walter Rudin, *Real and Complex Analysis*, 3rd ed., McGraw-Hill, 1987, Chapter 17 (not read; unverified).
+- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §9.3 (not read; unverified).

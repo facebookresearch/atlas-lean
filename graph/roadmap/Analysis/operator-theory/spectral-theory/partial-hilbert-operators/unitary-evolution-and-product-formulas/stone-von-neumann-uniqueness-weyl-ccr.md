@@ -56,7 +56,5 @@ a nonzero orthogonal projection in every nonzero representation with $P\,W(a,b)\
 
 ## Sources
 
-- John von Neumann, "Die Eindeutigkeit der Schrödingerschen Operatoren", *Mathematische Annalen* 104 (1931), 570–578.
-- Marshall H. Stone, "Linear transformations in Hilbert space. III. Operational methods and group theory", *Proceedings of the National Academy of Sciences of the United States of America* 16 (1930), 172–175.
-- Brian C. Hall, *Quantum Theory for Mathematicians*, Graduate Texts in Mathematics 267, Springer, 2013, Chapter 14 (the Stone–von Neumann theorem).
-- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §22.4 and §26.3.
+- Brian C. Hall, *Quantum Theory for Mathematicians*, Graduate Texts in Mathematics 267, Springer, 2013, Chapter 14 (not read; unverified).
+- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §22.4 and §26.3 (not read; unverified).

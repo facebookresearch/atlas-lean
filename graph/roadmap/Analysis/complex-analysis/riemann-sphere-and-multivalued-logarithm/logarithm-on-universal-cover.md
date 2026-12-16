@@ -31,6 +31,4 @@ In particular, no logarithm branch exists on any connected open $U\subseteq\math
 
 ## Sources
 
-- Lars V. Ahlfors, *Complex Analysis*, 3rd ed., McGraw-Hill, 1979.
-- Otto Forster, *Lectures on Riemann Surfaces*, Graduate Texts in Mathematics 81, Springer, 1981 (covering spaces and the Riemann surface of the logarithm).
-- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §5.3 and §8.1.
+- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §5.3 and §8.1 (not read; unverified).

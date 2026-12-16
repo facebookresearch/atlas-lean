@@ -45,6 +45,5 @@ moreover $\int_{\mathbb{R}}|F(x+iy)|^2\,dx=\int_0^\infty|\hat f(\omega)|^2e^{-2\
 
 ## Sources
 
-- Raymond E. A. C. Paley and Norbert Wiener, *Fourier Transforms in the Complex Domain*, American Mathematical Society Colloquium Publications 19, American Mathematical Society, 1934.
-- Walter Rudin, *Real and Complex Analysis*, 3rd ed., McGraw-Hill, 1987, Chapter 19 (holomorphic Fourier transforms), Theorem 19.2.
-- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §9.5.
+- Walter Rudin, *Real and Complex Analysis*, 3rd ed., McGraw-Hill, 1987, Chapter 19, Theorem 19.2 (not read; unverified).
+- Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §9.5 (not read; unverified).
