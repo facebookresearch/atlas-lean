@@ -149,7 +149,7 @@ Here `f` is a `CuspForm.IsGamma0Newform` on `Γ₀(N)`, `aₙ` is `ModularFormCl
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160,
 doi:10.1007/BF01359701 (p. 135; (2.3) and Lemma 10, p. 139; Lemma 18, p. 145; (4.1) and Lemma 21,
-p. 146; Theorem 3, p. 147).
+p. 146; Theorem 3, p. 147) (not read; unverified).
 
 Source: W. Stein, *Newforms
 and Euler Products*, Math 252 lecture notes (11/10/2003), Theorem 11.1.10(2)(b), p. 96

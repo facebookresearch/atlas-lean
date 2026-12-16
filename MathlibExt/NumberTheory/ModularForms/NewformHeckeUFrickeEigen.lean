@@ -79,7 +79,7 @@ eigenform of weight `2` on `Γ₀(N)` (`CuspForm.IsNormalizedEigenform`), an eig
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160,
 doi:10.1007/BF01359701 (p. 135; (3.1), p. 141; Lemma 18, p. 145; (4.1) and Lemma 21, p. 146;
-Theorem 3 (i) and (ii), p. 147).
+Theorem 3 (i) and (ii), p. 147) (not read; unverified).
 
 Source: W. Stein, *Newforms and Euler Products*, Math 252 lecture
 notes (11/10/2003), Theorem 11.1.10(1), p. 96, for `U_p f = a_p f` at every level (statement
