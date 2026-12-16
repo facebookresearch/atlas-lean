@@ -23,7 +23,7 @@ require Hermitian matrices with at least two levels counted with multiplicity. T
 defaults do not enter either condition.
 
 The finite-size quantities `energyLevels`, `groundEnergy` and `spectralGap` are shared with
-`WantedExt.Physics.TranslationInvariantNearestNeighbourHamiltoniansWanted`. The ordered list
+`Domains.Physics.TranslationInvariantNearestNeighbourHamiltonians`. The ordered list
 distinguishes a repeated lowest eigenvalue from a simple one. In contrast, covering an interval
 only depends on the set of spectral values, not their multiplicities.
 
@@ -41,15 +41,18 @@ namespace WantedExt.Physics.LatticeHamiltonian
 
 /-- Real parts of characteristic roots sorted increasingly, retaining their multiplicities.
 For the Hermitian Hamiltonians below these are precisely the real eigenvalues. -/
+@[expose]
 def energyLevels {ι : Type*} [Fintype ι] [DecidableEq ι] (H : Matrix ι ι ℂ) : List ℝ :=
   (H.charpoly.roots.map Complex.re).sort (· ≤ ·)
 
 /-- The lowest eigenvalue; the default is unused for the permitted nonempty systems. -/
+@[expose]
 def groundEnergy {ι : Type*} [Fintype ι] [DecidableEq ι] (H : Matrix ι ι ℂ) : ℝ :=
   (energyLevels H).getD 0 0
 
 /-- Difference of the two lowest eigenvalues, counted with multiplicity.
 The defaults are unused when `d ≥ 2` and the size is permitted. -/
+@[expose]
 def spectralGap {ι : Type*} [Fintype ι] [DecidableEq ι] (H : Matrix ι ι ℂ) : ℝ :=
   (energyLevels H).getD 1 0 - groundEnergy H
 
