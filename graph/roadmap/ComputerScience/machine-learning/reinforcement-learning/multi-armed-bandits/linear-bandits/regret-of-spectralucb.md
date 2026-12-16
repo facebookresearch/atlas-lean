@@ -41,6 +41,6 @@ $$
 ## Sources
 
 - M. Valko, R. Munos, B. Kveton and T. Kocák, "Spectral bandits for smooth graph functions", in *Proceedings of the 31st International Conference on Machine Learning (ICML 2014)*, PMLR 32, 2014; the version read is hal-00986818v3, with the supplementary material, whose PDF pages are used here, <https://inria.hal.science/hal-00986818v3>: Section 2, the rewards, the noise and the regret $R_T$ (p. 3), Theorem 1 (p. 5), Lemmas 1–3 and 6 (p. 6), and the proof of Theorem 1 (p. 7).
-  - **The noise.** The source takes $\varepsilon_t$ to be $R$-sub-Gaussian (p. 3). Its proof rests on Lemma 1, Theorem 1 of Y. Abbasi-Yadkori, D. Pál and Cs. Szepesvári, "Improved Algorithms for Linear Stochastic Bandits", NIPS 2011, which needs the conditional form above; the page assumes it, as the proof does.
-  - **The confidence bound.** The proof applies Lemma 3, stated for a fixed $x$ and $t$, at $x_{v_t}$ for every $t$ on one event; the [confidence bound](confidence-bound-of-lambda-regularized-least-squares.md) states that uniform form, which the proof of Lemma 3 gives.
-  - **Ties.** The bound holds for every rule among tied arms, since the proof uses only that $v_t$ maximizes the index.
+  - **The noise.** The source takes $\varepsilon_t$ to be $R$-sub-Gaussian (p. 3). The page assumes the conditional form above, that of Lemma 1, Theorem 1 of Y. Abbasi-Yadkori, D. Pál and Cs. Szepesvári, "Improved Algorithms for Linear Stochastic Bandits", NIPS 2011.
+  - **The confidence bound.** The proof applies Lemma 3, stated for a fixed $x$ and $t$, at $x_{v_t}$ for every $t$ on one event; the [confidence bound](confidence-bound-of-lambda-regularized-least-squares.md) states that uniform form.
+  - **Ties.** The page allows any rule among tied arms.

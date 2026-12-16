@@ -8,8 +8,6 @@ $$
 (d - 1)\, \lambda_d \le \frac{T}{\log(1 + T/\lambda)}.
 $$
 
-It exists, since $d = 1$ satisfies the inequality.
-
 ## Depends on
 
 - [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
