@@ -27,6 +27,7 @@ The first condition is called **$\omega$-linearity**. The exponent $a$ in the cr
 
 - Prove that $\omega(I)\ge\max\{\deg f: f\in G(I)\}$ for every nonzero proper [monomial ideal](../monomial-ideal.md) $I$ of $R$ (Choi and Walker, 2019, Lemma 4.1, p. 214).
 - Prove that $\omega(J)\le\omega(I)$ whenever $I\subseteq J$ are primary ideals of $R$ with the same radical (Choi and Walker, 2019, Lemma 4.2, p. 215).
+- Prove that $Q^m$ is a primary monomial ideal with the same radical as $Q$ for every positive integer $m$ (stated without proof in Choi and Walker, 2019, Corollary 2.3, p. 208).
 - Prove that $\omega\bigl((x_{j_1}^{e_1},\ldots,x_{j_t}^{e_t})\bigr)=e_1+\cdots+e_t-t+1$ for all $t\ge1$, $1\le j_1<\cdots<j_t\le d$ and $e_1,\ldots,e_t\ge1$ (Choi and Walker, 2019, Lemma 2.4, p. 208).
 - Prove that if $G(Q)=\{x_{i_1}^{a_1},\ldots,x_{i_r}^{a_r}\}$, then $\omega(Q^m)=(m-1)a+\omega(Q)$ for every positive integer $m$, where $Q$ is the primary monomial ideal of the statement and $a=\max_{1\le j\le r}a_j$ (Choi and Walker, 2019, Lemma 4.7(1), p. 216).
 - Prove that $\omega(I^m)\le m\,\omega(I)$ for every primary monomial ideal $I$ of $R$ and every positive integer $m$ (Choi and Walker, 2019, Corollary 4.6, p. 216).
