@@ -16,7 +16,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 /-!
 # Graph shattering after a randomized pre-shattering phase
 
-The shattering lemma of M. Fischer and M. Ghaffari (DISC 2017, arXiv:1705.04840, Lemma 2.3), with
+The shattering lemma of M. Fischer and M. Ghaffari (DISC 2017, arXiv:1705.04840v2, Lemma 2.3), with
 (P1) stated for sets of vertices that are pairwise at distance at least $2c_2 + 1$ in $G$, and
 with $c_3 < c_1 - 4c_2 - 3 - \log_\Delta 4$.
 
@@ -59,7 +59,7 @@ real powers.
 
 Source:
 - M. Fischer, M. Ghaffari, "Sublogarithmic Distributed Algorithms for Lovász Local Lemma, and the
-  Complexity Hierarchy", DISC 2017, arXiv:1705.04840, Lemma 2.3 (The Shattering Lemma) and its
+  Complexity Hierarchy", DISC 2017, arXiv:1705.04840v2, Lemma 2.3 (The Shattering Lemma) and its
   proof in Appendix A.2. The lemma states (P1) for every connected component of $H[B]$, and the
   range $c_3 < c_1 - 4c_2 - 2$; the union bound of its proof, over the trees of $H$ whose
   vertices are pairwise at distance at least $2c_2 + 1$, gives (P1) and the range of $c_3$ as
@@ -69,7 +69,7 @@ Source:
   Breaking", Journal of the ACM 63(3) (2016); FOCS 2012; numbering of arXiv:1202.1983v3:
   Lemma 3.3.
 - M. Ghaffari, "An Improved Distributed Algorithm for Maximal Independent Set", SODA 2016,
-  arXiv:1506.05093, Lemmas 4.1 and 4.2. -/
+  arXiv:1506.05093v2, Lemmas 4.1 and 4.2. -/
 public theorem_wanted graph_shattering (c₁ : ℝ) (_hc₁ : 1 ≤ c₁) (c₂ : ℕ) (_hc₂ : 1 ≤ c₂) (c₃ : ℝ) :
     ∃ C : ℝ, 0 < C ∧
       ∀ (V : Type*) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj],
