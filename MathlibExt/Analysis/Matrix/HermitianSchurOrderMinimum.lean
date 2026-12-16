@@ -22,7 +22,8 @@ import Mathlib.Tactic.Ring
 # Hermitian Schur multipliers and the order minimum
 
 The norm on matrices below is the Euclidean operator norm. The norm of a diagonal vector,
-on the other hand, is its ordinary supremum norm.
+on the other hand, is its ordinary supremum norm. The Schur multiplier norm of a symbol need
+not equal the operator norm of the symbol itself.
 -/
 
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -33,12 +34,14 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **The Schur multiplier acts on matrices by entrywise multiplication.**
 
-Its operator norm on matrices equipped with the Euclidean operator norm is the Schur
-multiplier norm of the symbol $X$. It need not be the matrix operator norm of $X$ itself.
+For a complex $\iota\times\iota$ matrix $X$, this is the continuous linear map $Y\mapsto X\odot Y$
+on complex $\iota\times\iota$ matrices. Its operator norm, for matrices equipped with the
+Euclidean operator norm, is the Schur multiplier norm of the symbol $X$.
 
 Source: E. Christensen, *The Schur multiplier norm and its dual norm*, Linear Algebra Appl.
 743 (2026), 87–101, [DOI](https://doi.org/10.1016/j.laa.2026.04.022), read in
-[arXiv:2505.24670v1](https://arxiv.org/pdf/2505.24670v1#page=1), §1, p. 1. -/
+[arXiv:2505.24670v1](https://arxiv.org/pdf/2505.24670v1#page=1), §1, p. 1. Section and page
+numbers are those of arXiv v1. -/
 @[expose] public noncomputable def multiplier (X : Matrix ι ι ℂ) :
     Matrix ι ι ℂ →L[ℂ] Matrix ι ι ℂ :=
   LinearMap.toContinuousLinearMap
@@ -183,12 +186,13 @@ private lemma positive_norm (Q : M ι) (h : Q.PosSemidef) : sn Q = ‖Q.diag‖ 
 
 /-- **The Hermitian Schur multiplier norm is the attained minimum over order bounds.**
 
-For a Hermitian complex matrix $X$, consider all $P$ such that both $P+X$ and $P-X$ are
-positive semidefinite, equivalently $-P\le X\le P$. Such a $P$ is itself positive, so the
-supremum norm of its diagonal vector is its largest diagonal entry for nonempty matrices.
-Then
+For a Hermitian complex matrix $X$, write $\|X\|_{\rm S}$ for the norm of the Schur multiplier
+$Y\mapsto X\odot Y$ on matrices with the Euclidean operator norm. Over all $P$ such that $P+X$
+and $P-X$ are positive semidefinite, equivalently $-P\le X\le P$,
 
-$$\|X\|_{\rm S}=\min_{-P\le X\le P}\|\operatorname{diag} P\|_\infty.$$
+$$\|X\|_{\rm S}=\min_{-P\le X\le P}\|\operatorname{diag} P\|_\infty,$$
+
+where $\|\operatorname{diag} P\|_\infty$ is the supremum norm of the diagonal of $P$.
 
 The minimum is attained without any invertibility or nonzero-row requirement.
 
@@ -196,7 +200,8 @@ Source: E. Christensen, *The Schur multiplier norm and its dual norm*, Linear Al
 743 (2026), 87–101, [DOI](https://doi.org/10.1016/j.laa.2026.04.022), read in
 [arXiv:2505.24670v1](https://arxiv.org/pdf/2505.24670v1#page=1), abstract p. 1 and
 Theorem 1.6, p. 4, proof pp. 5–6. For attainment Christensen invokes Ando and Okubo [1,
-p. 183] (as attributed, not read); here the proof uses finite Schur multiplier factorization. -/
+p. 183] (as attributed, not read); here the proof uses finite Schur multiplier factorization.
+Theorem and page numbers are those of arXiv v1. -/
 public theorem isLeast_diag_norm (X : Matrix ι ι ℂ) (hx : X.IsHermitian) :
     IsLeast {r : ℝ | ∃ P : Matrix ι ι ℂ,
       (P + X).PosSemidef ∧ (P - X).PosSemidef ∧ ‖P.diag‖ = r} ‖multiplier X‖ := by
@@ -211,7 +216,8 @@ carry the Euclidean operator norm.
 Source: E. Christensen, *The Schur multiplier norm and its dual norm*, Linear Algebra Appl.
 743 (2026), 87–101, [DOI](https://doi.org/10.1016/j.laa.2026.04.022), read in
 [arXiv:2505.24670v1](https://arxiv.org/pdf/2505.24670v1#page=4), Corollary 1.7, p. 4,
-using Theorem 1.6, pp. 4–6, and Theorem 1.1, p. 1 (Schur [15, Satz V], as attributed, not read). -/
+using Theorem 1.6, pp. 4–6, and Theorem 1.1, p. 1 (Schur [15, Satz V], as attributed, not read).
+Theorem and page numbers are those of arXiv v1. -/
 public theorem contractive_iff_positive_difference (X : Matrix ι ι ℂ) (hx : X.IsHermitian) :
     ‖multiplier X‖ ≤ 1 ↔ ∃ A B : Matrix ι ι ℂ, A.PosSemidef ∧ B.PosSemidef ∧
       X = A - B ∧ ‖multiplier (A + B)‖ ≤ 1 := by
