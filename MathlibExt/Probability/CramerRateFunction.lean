@@ -57,7 +57,7 @@ noncomputable def extendedLogMGFVec {d : ℕ} (X : Ω → EuclideanSpace ℝ (Fi
 `Λ*(x) = sup_t (⟪t, x⟫ - log ∫ exp ⟪t, X⟫ dμ)` of the extended log moment generating function
 `extendedLogMGFVec X μ` (whose value is `⊤` at directions with infinite exponential moment),
 stored in `[0, ∞]`. Under a probability measure the direction `t = 0` contributes `0`, so the
-conversion to `[0, ∞]` loses nothing (`coe_cramerRateFunction`), and this is the rate function of
+conversion to `[0, ∞]` loses nothing, and this is the rate function of
 Cramér's theorem: S. R. S. Varadhan, *Large Deviations*, lecture notes, New York University,
 Spring 2010, Section 1, equation (1.3) (https://math.nyu.edu/~varadhan/LDP/1-2.pdf). The
 definition is stated for every measure, because the Fenchel–Young inequality, convexity and lower
@@ -139,13 +139,6 @@ theorem cramerRateFunction_eq_iSup {d : ℕ} (X : Ω → EuclideanSpace ℝ (Fin
   unfold cramerRateFunction
   rw [MathlibExt.Probability.LegendreTransform.legendreTransform_eq_iSup, toENNReal_iSup]
 
-/-- Extended Fenchel–Young, valid for every measure and every direction. -/
-theorem le_cramerRateFunction {d : ℕ} (X : Ω → EuclideanSpace ℝ (Fin d))
-    (μ : Measure Ω) (x t : EuclideanSpace ℝ (Fin d)) :
-    (((⟪t, x⟫_ℝ : ℝ) : EReal) - extendedLogMGFVec X μ t).toENNReal ≤
-      cramerRateFunction X μ x :=
-  EReal.toENNReal_le_toENNReal MathlibExt.Probability.LegendreTransform.le_legendreTransform
-
 /-- Under a probability measure, at a direction `t` with integrable exponential moment, the
 converted supporting term `(⟪t, x⟫ - extendedLogMGFVec X μ t).toENNReal` is
 `ENNReal.ofReal (⟪t, x⟫ - logMGFVec X μ t)`. -/
@@ -164,7 +157,7 @@ theorem le_cramerRateFunction_of_integrable {d : ℕ}
     ENNReal.ofReal (⟪t, x⟫_ℝ - MathlibExt.Probability.CramerUpperBound.logMGFVec X μ t) ≤
       cramerRateFunction X μ x := by
   rw [← toENNReal_sub_extendedLogMGFVec_of_integrable X x hInt]
-  exact le_cramerRateFunction X μ x t
+  exact EReal.toENNReal_le_toENNReal MathlibExt.Probability.LegendreTransform.le_legendreTransform
 
 /-- Probability makes the canonical conjugate nonnegative via the zero direction. -/
 theorem legendreTransform_extendedLogMGFVec_nonneg {d : ℕ}
@@ -174,13 +167,6 @@ theorem legendreTransform_extendedLogMGFVec_nonneg {d : ℕ}
   have h := MathlibExt.Probability.LegendreTransform.le_legendreTransform
     (Λ := extendedLogMGFVec X μ) (x := x) (l := 0)
   simpa [extendedLogMGFVec_zero] using h
-
-/-- Under probability the conversion preserves the entire nonnegative conjugate. -/
-theorem coe_cramerRateFunction {d : ℕ} (X : Ω → EuclideanSpace ℝ (Fin d))
-    [IsProbabilityMeasure μ] (x : EuclideanSpace ℝ (Fin d)) :
-    ((cramerRateFunction X μ x : ℝ≥0∞) : EReal) =
-      MathlibExt.Probability.LegendreTransform.legendreTransform (extendedLogMGFVec X μ) x :=
-  EReal.coe_toENNReal (legendreTransform_extendedLogMGFVec_nonneg X x)
 
 /-- Nonnegative conversion retains lower semicontinuity of a canonical conjugate. -/
 private theorem lowerSemicontinuous_conjugate_toENNReal {d : ℕ}

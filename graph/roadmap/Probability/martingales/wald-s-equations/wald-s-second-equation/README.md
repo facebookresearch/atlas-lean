@@ -31,7 +31,7 @@ inequality, so is its running maximum up to $T$.
 - [Square-integrability of the maximal stopped partial sum](integrable-maximal-stopped-partial-sum-s.md): square-integrability of the running maximum up to $T$, proved with the second equation
 - [Predictable filtration of a sequence](predictable-filtration.md): definition of the filtration used by the running-maximum statement
 - [Predictable filtration at time zero is trivial](predictable-filtration-zero.md): basic property of the predictable filtration
-- [Successor step of the predictable filtration](predictable-filtration-succ.md): basic property of the predictable filtration
+- [Splitting a supremum over $k < n + 1$ in a complete lattice](predictable-filtration-succ.md)
 
 ## Background
 

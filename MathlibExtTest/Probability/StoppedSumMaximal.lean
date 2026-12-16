@@ -105,13 +105,16 @@ theorem predictableFiltration_zero_test {Ω : Type*} {m0 : MeasurableSpace Ω}
 theorem predictableFiltration_one_identity :
     predictableFiltration (inferInstance : MeasurableSpace ℝ) (fun _ : ℕ => id)
       (fun _ => measurable_id) 1 = (inferInstance : MeasurableSpace ℝ) := by
-  simpa using predictableFiltration_succ (X := fun _ : ℕ => id) (fun _ => measurable_id) 0
+  simp [predictableFiltration]
 
 /-- The successor characterization supplies the adaptedness needed by the general API. -/
 theorem measurable_predictableFiltration_succ_test {Ω : Type*} {m0 : MeasurableSpace Ω}
     {X : ℕ → Ω → ℝ} (hX_meas : ∀ i, Measurable (X i)) (k : ℕ) :
     Measurable[predictableFiltration m0 X hX_meas (k + 1)] (X k) := by
-  rw [measurable_iff_comap_le, predictableFiltration_succ]
+  rw [measurable_iff_comap_le]
+  change MeasurableSpace.comap (X k) inferInstance ≤
+    ⨆ j < k + 1, MeasurableSpace.comap (X j) inferInstance
+  rw [Nat.iSup_lt_succ]
   exact le_sup_right
 
 /-- The zero process uses the canonical Wald independence orientation without

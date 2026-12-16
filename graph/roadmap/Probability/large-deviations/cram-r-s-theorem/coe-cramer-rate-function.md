@@ -1,11 +1,3 @@
-# Cramér rate function agrees with the extended conjugate
+# Truncating a nonnegative extended real to $[0, \infty]$ preserves its value
 
-Let $\mu$ be a probability measure on $\Omega$, let $X : \Omega \to \mathbb{R}^d$ and
-$x \in \mathbb{R}^d$. Then the [Cramér rate function](cramer-rate-function.md) $I(x) \in [0, \infty]$,
-viewed in $[-\infty, \infty]$, equals the Legendre transform of the [extended log moment
-generating function](extended-log-mgfvec.md) $\bar\Lambda$:
-
-$$I(x) = \bar\Lambda^*(x) = \sup_{t \in \mathbb{R}^d} \big(\langle t, x\rangle - \bar\Lambda(t)\big).$$
-
-Under a probability measure this supremum is nonnegative, so no value is lost in passing to
-$[0, \infty]$.
+For any $x \in [-\infty, \infty]$ with $0 \le x$, the coercion of $\max(x, 0) \in [0, \infty]$ back to $[-\infty, \infty]$ equals $x$.

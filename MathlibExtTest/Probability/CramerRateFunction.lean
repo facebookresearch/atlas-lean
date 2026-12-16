@@ -50,7 +50,7 @@ theorem le_cramerRateFunction_test {d : ℕ} (X : Ω → EuclideanSpace ℝ (Fin
     (μ : Measure Ω) (x t : EuclideanSpace ℝ (Fin d)) :
     (((⟪t, x⟫_ℝ : ℝ) : EReal) - extendedLogMGFVec X μ t).toENNReal ≤
       cramerRateFunction X μ x :=
-  le_cramerRateFunction X μ x t
+  EReal.toENNReal_le_toENNReal MathlibExt.Probability.LegendreTransform.le_legendreTransform
 
 /-- Finite-domain agreement retains the bounded-supremum formula for actual finite moments. -/
 theorem cramerRateFunction_eq_ofReal_iSup_test {d : ℕ}

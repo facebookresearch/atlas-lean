@@ -376,13 +376,6 @@ noncomputable def predictableFiltration
     predictableFiltration m0 X hX_meas 0 = ⊥ := by
   simp [predictableFiltration]
 
-/-- A successor step adds exactly the next observation to the predictable filtration. -/
-theorem predictableFiltration_succ {X : ℕ → Ω → ℝ}
-    (hX_meas : ∀ i, Measurable (X i)) (k : ℕ) :
-    predictableFiltration m0 X hX_meas (k + 1) =
-      predictableFiltration m0 X hX_meas k ⊔ MeasurableSpace.comap (X k) inferInstance :=
-  Nat.iSup_lt_succ (fun j => MeasurableSpace.comap (X j) inferInstance) k
-
 private theorem measurable_predictableFiltration_succ {X : ℕ → Ω → ℝ}
     (hX_meas : ∀ i, Measurable (X i)) (k : ℕ) :
     Measurable[predictableFiltration m0 X hX_meas (k + 1)] (X k) := by

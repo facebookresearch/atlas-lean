@@ -1,5 +1,3 @@
-# Successor step of the predictable filtration
+# Splitting a supremum over $k < n + 1$ in a complete lattice
 
-Let $X_0, X_1, \dots$ be measurable real random variables with [predictable
-filtration](predictable-filtration.md) $\mathcal{F}_k = \sigma(X_0, \dots, X_{k-1})$. Then for
-every $k$, $\mathcal{F}_{k+1} = \mathcal{F}_k \vee \sigma(X_k)$.
+Let $\alpha$ be a complete lattice, let $u : \mathbb{N} \to \alpha$, and let $n \in \mathbb{N}$. Then $\bigvee_{k < n + 1} u(k) = \left(\bigvee_{k < n} u(k)\right) \vee u(n)$.
