@@ -39,7 +39,7 @@ form of Fourier restriction estimates.
   `MathlibExt.Analysis.Fourier.fourierExtensionOfMeasure_eq_fourierIntegral` identifies the
   general definition with Mathlib's `VectorFourier.fourierIntegral` for the character
   `Real.fourierChar` and the bilinear form `-innerₗ`, the convention of the inverse Fourier
-  transform `𝓕⁻`. Neither has a docstring, so neither gets a page.
+  transform `𝓕⁻`.
 
 ## References
 
