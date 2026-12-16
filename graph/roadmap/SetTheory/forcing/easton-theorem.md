@@ -33,8 +33,8 @@ it says nothing about singular cardinals.
 - Prove that $P$ is isomorphic to $P_{>\lambda} \times P_{\le\lambda}$ (stated without proof in Koepke, 2013, proof of Theorem 110).
 - Prove that $G \subseteq P \times Q$ is $M$-generic if and only if $G = G_1 \times G_2$ with $G_1$ an [$M$-generic filter](generic-extensions/generic-filter.md) on $P$ and $G_2$ an $M[G_1]$-generic filter on $Q$ (Koepke, 2013, Theorem 102).
 - Prove that $M[G_1 \times G_2] = M[G_1][G_2]$ for such filters (Koepke, 2013, Theorem 102).
-- Define that a forcing has the $\theta$-chain condition if every antichain in it has fewer than $\theta$ elements (Koepke, 2013, Definition 90).
-- Define that a forcing is $\theta$-closed if every chain in it with fewer than $\theta$ elements has a lower bound (Koepke, 2013, Definition 94).
+- Define the $\theta$-chain condition of a forcing as the property that every antichain in it has fewer than $\theta$ elements (Koepke, 2013, Definition 90).
+- Define a forcing to be $\theta$-closed when every chain in it with fewer than $\theta$ elements has a lower bound (Koepke, 2013, Definition 94).
 - Prove that $P_{>\lambda}$ is $\lambda^+$-closed in $M$ (stated without proof in Koepke, 2013, Lemma 111).
 - Prove that for regular $\lambda$ the forcing $P_{\le\lambda}$ has the $\lambda^+$-chain condition in $M$ (Koepke, 2013, Lemma 113).
 - Prove that if $P'$ is $\lambda^+$-closed and $Q$ has the $\lambda^+$-chain condition in $M$, then every function from $\lambda$ to $M$ in $M[G \times H]$ lies in $M[H]$ (Koepke, 2013, Lemma 114).
