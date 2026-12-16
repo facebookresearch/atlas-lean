@@ -6,7 +6,6 @@
 - [Finite-time regret bound for Bernoulli Thompson sampling](finite-time-regret-bound-for-bernoulli-thompson-sampling.md)
 - [Pull-count bound for Bernoulli Thompson sampling](pull-count-bound-for-bernoulli-thompson-sampling.md)
 - [Pull counts of the optimal arm under Bernoulli Thompson sampling](pull-counts-of-the-optimal-arm-under-bernoulli-thompson-sampling.md)
-- [Distribution function of a beta law with integer parameters as a binomial tail](beta-distribution-function-as-a-binomial-tail.md)
 - [Success count of an arm](success-count.md)
 - [Successes are at most pulls](success-count-le-pull-count.md)
 - [Measurability of the success count](measurable-success-count.md)
