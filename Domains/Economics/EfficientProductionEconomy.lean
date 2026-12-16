@@ -7,9 +7,34 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.NNReal.Basic
 public import Mathlib.Order.Filter.Extr
+
+/-!
+# Efficient production economy with Hicks-neutral productivity
+
+An economy has goods indexed by `Fin N` and factors indexed by `Fin F`, fixed positive factor
+supplies, production functions and a household aggregator with constant returns to scale, a
+selection of competitive equilibria on the technology vectors that admit one, the aggregate output
+of the selection, and a steady-state technology vector. This file defines the type of all such
+economies whose selected allocations are efficient.
+
+## Main definitions
+
+* `efficientProductionEconomy N F`: the type of efficient production economies with `N` goods and
+  `F` factors, with the proof that it is the stated subtype.
+
+## Implementation notes
+
+The declarations keep the namespace `WantedExt.Economics` in which they were stated, so their full
+names are unchanged. The type is the stated subtype itself, so the defining equation holds by
+`rfl`.
+
+## References
+
+* [D. R. Baqaee and E. Farhi, *The Macroeconomic Impact of Microeconomic Shocks: Beyond Hulten's
+  Theorem* (§2, pp. 6–7)][baqaee2017hulten]: the framework, in the working paper of June 2017.
+-/
 
 set_option autoImplicit false
 
@@ -19,11 +44,18 @@ namespace WantedExt.Economics
 
 open scoped BigOperators NNReal
 
+-- The primitives: fixed factor supplies, production functions and the household aggregator.
+@[nolint docBlame]
 structure ProductionEconomyPrimitives (N F : ℕ) where
   supply : Fin F → ℝ≥0
   production : Fin N → (Fin F → ℝ≥0) → (Fin N → ℝ≥0) → ℝ≥0
   demand : (Fin N → ℝ≥0) → ℝ≥0
 
+attribute [nolint docBlame] ProductionEconomyPrimitives.supply
+  ProductionEconomyPrimitives.production ProductionEconomyPrimitives.demand
+
+-- An allocation with its prices, wages, profits, aggregate output and Domar weights.
+@[nolint docBlame]
 structure ProductionEconomyAllocation (N F : ℕ) where
   price : Fin N → ℝ
   wage : Fin F → ℝ
@@ -35,12 +67,22 @@ structure ProductionEconomyAllocation (N F : ℕ) where
   aggregateOutput : ℝ
   domarWeight : Fin N → ℝ
 
+attribute [nolint docBlame] ProductionEconomyAllocation.price ProductionEconomyAllocation.wage
+  ProductionEconomyAllocation.factor ProductionEconomyAllocation.intermediate
+  ProductionEconomyAllocation.grossOutput ProductionEconomyAllocation.consumption
+  ProductionEconomyAllocation.profit ProductionEconomyAllocation.aggregateOutput
+  ProductionEconomyAllocation.domarWeight
+
+-- The profit of producer `i` at prices `p`, wages `w` and technology `A`, for given inputs.
+@[nolint docBlame]
 def productionProfit {N F : ℕ} (e : ProductionEconomyPrimitives N F)
     (A p : Fin N → ℝ) (w : Fin F → ℝ) (i : Fin N)
     (inputs : (Fin F → ℝ≥0) × (Fin N → ℝ≥0)) : ℝ :=
   p i * (A i * (e.production i inputs.1 inputs.2 : ℝ)) -
     (∑ f, w f * (inputs.1 f : ℝ)) - ∑ j, p j * (inputs.2 j : ℝ)
 
+-- The conditions for an allocation to be a competitive equilibrium at technology `A`.
+@[nolint docBlame]
 structure CompetitiveProductionEquilibrium {N F : ℕ}
     (e : ProductionEconomyPrimitives N F) (A : Fin N → ℝ)
     (q : ProductionEconomyAllocation N F) : Prop where
@@ -66,15 +108,23 @@ structure CompetitiveProductionEquilibrium {N F : ℕ}
   domarWeight_eq : ∀ i, q.domarWeight i =
     q.price i * (q.grossOutput i : ℝ) / ∑ j, q.price j * (q.consumption j : ℝ)
 
+-- The technology vectors that admit a competitive equilibrium.
+@[nolint docBlame]
 def equilibriumTechnologies {N F : ℕ} (e : ProductionEconomyPrimitives N F) :
     Set (Fin N → ℝ) :=
   {A | ∃ q, CompetitiveProductionEquilibrium e A q}
 
+-- The data of an economy: primitives, equilibrium selection, output and steady state.
+@[nolint docBlame]
 structure EfficientProductionEconomyData (N F : ℕ) where
   primitives : ProductionEconomyPrimitives N F
   equilibrium : {A // A ∈ equilibriumTechnologies primitives} → ProductionEconomyAllocation N F
   output : {A // A ∈ equilibriumTechnologies primitives} → ℝ
   steadyState : Fin N → ℝ
+
+attribute [nolint docBlame] EfficientProductionEconomyData.primitives
+  EfficientProductionEconomyData.equilibrium EfficientProductionEconomyData.output
+  EfficientProductionEconomyData.steadyState
 
 /-- **Efficient production economy with Hicks-neutral productivity** is the type of all
 `E : EfficientProductionEconomyData N F` satisfying the following conditions; the wanted
@@ -106,7 +156,7 @@ Source: D. R. Baqaee and E. Farhi, "The macroeconomic impact of microeconomic sh
 beyond Hulten's theorem", Econometrica 87(4), 1155–1203 (2019), Section 2,
 https://doi.org/10.3982/ECTA15202. The page's locators are to the September 2018 revised
 working paper, pp. 6–7; published-version pagination is not specified here. -/
-def_wanted efficientProductionEconomy (N F : ℕ) :
+def efficientProductionEconomy (N F : ℕ) :
     {Economy : Type // Economy =
       {E : EfficientProductionEconomyData N F //
         (∀ f, 0 < E.primitives.supply f) ∧
@@ -124,6 +174,7 @@ def_wanted efficientProductionEconomy (N F : ℕ) :
             E.primitives.demand c ≤ E.primitives.demand (E.equilibrium A).consumption) ∧
         (∀ A, E.output A = (E.equilibrium A).aggregateOutput) ∧
         E.steadyState ∈ equilibriumTechnologies E.primitives ∧
-        E.steadyState = fun _ => 1}}
+        E.steadyState = fun _ => 1}} :=
+  ⟨_, rfl⟩
 
 end WantedExt.Economics
