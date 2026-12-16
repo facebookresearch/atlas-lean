@@ -18,7 +18,7 @@ Let $U$ be open in $\mathbb C$. Specify distinct points $c_k\in U$ with no limit
 
 ## Expansion
 
-Attach the split using distance to the complement and the entire product construction for the remaining zeros escaping to infinity (Theorems 8.2.4 and 8.2.7, pp. 201–202 and 205–206).
+Attach the split using distance to the complement and the entire product construction for the remaining zeros escaping to infinity (Theorems 8.2.4 and 8.2.7, p. 201 and pp. 205–206).
 
 ## Related topics
 

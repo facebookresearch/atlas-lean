@@ -6,6 +6,7 @@ Volterra and kernel integral operators, Cesàro and Hilbert operators, multiplic
 - [Diagonal operators](diagonal-operators/README.md)
 - [Integral operators with continuous kernels](integral-operators-with-continuous-kernels/README.md)
 - [Square-integrable kernels](square-integrable-kernels/README.md)
+- [The free Laplacian as a Fourier multiplier](free-laplacian/README.md)
 - [Multiplication operators on L²](multiplication-operators-on-l/README.md)
 - [Multiplication operators on spaces of continuous functions](multiplication-operators-on-spaces-of-continuous/README.md)
 - [Schur test](schur-test/README.md)

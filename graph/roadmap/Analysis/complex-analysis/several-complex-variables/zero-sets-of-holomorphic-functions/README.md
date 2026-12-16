@@ -2,6 +2,7 @@
 
 ## Density and connectedness of the complement of the zero set
 
+- [Local equations of pure codimension-one analytic germs](local-equations-of-hypersurface-germs/README.md)
 - [The complement of the zero set is dense](subset-closure-set-of-ne-zero.md)
 - [The complement of the zero set is connected](is-path-connected-set-of-ne-zero.md)
 - [Is Connected set Of ne zero](is-connected-set-of-ne-zero.md)
