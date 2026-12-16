@@ -65,7 +65,7 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 /-! ## A. Russo's formula and BK -/
 
 lemma pivotalProb_le_of_disjointOccurrence
-    {e : E} {p : ℝ≥0} (hp : p ≤ 1) {A B C : Set (ConfigSpace E)} (_hA : IsIncreasing A)
+    {e : E} {p : ℝ≥0} (hp : p ≤ 1) {A B C : Set (ConfigSpace E)}
     (hB : IsIncreasing B) (hC : IsIncreasing C)
     (hpiv : {ω | IsPivotal e A ω} ⊆ disjointOccurrence B C) :
     pivotalProb (p : ℝ) A e ≤ prob (p : ℝ) B * prob (p : ℝ) C := by
@@ -91,18 +91,17 @@ lemma deriv_prob_le_sum_bk
   rw [deriv_prob_eq_sum_pivotalProb A hA]
   apply Finset.sum_le_sum
   intro e _
-  exact pivotalProb_le_of_disjointOccurrence hp hA (hB e) (hC e) (hpiv e)
+  exact pivotalProb_le_of_disjointOccurrence hp (hB e) (hC e) (hpiv e)
 
 /-! ## B. Assembly of the inequalities -/
 
 lemma ab_hu_of_russo_bk {ι : Type*} (s : Finset ι)
     (dMdβ dMdh M J : ℝ) (Jcoef infl piv : ι → ℝ)
-    (hMnn : 0 ≤ M) (_hJnn : ∀ e ∈ s, 0 ≤ Jcoef e) (hinflnn : ∀ e ∈ s, 0 ≤ infl e)
+    (hMnn : 0 ≤ M) (hinflnn : ∀ e ∈ s, 0 ≤ infl e)
     (hrusso : dMdβ = ∑ e ∈ s, piv e)
     (hbk : ∀ e ∈ s, piv e ≤ Jcoef e * M * infl e)
-    (_hJsum : ∑ e ∈ s, Jcoef e = J)
     (hinfl_eq : ∑ e ∈ s, infl e = dMdh)
-    (hJle : ∀ e ∈ s, Jcoef e ≤ J) (_hJ0 : 0 ≤ J) (_hdMdh_nn : 0 ≤ dMdh) :
+    (hJle : ∀ e ∈ s, Jcoef e ≤ J) (_hJ0 : 0 ≤ J) :
     dMdβ ≤ J * (M * dMdh) := by
   rw [hrusso]
   calc ∑ e ∈ s, piv e
@@ -137,10 +136,10 @@ lemma aizenmanBarskyInequality_of_russo_bk (M : ℝ → ℝ → ℝ) (J : ℝ) (
       (∀ e ∈ s, Jcoef e ≤ J) ∧ (0 ≤ deriv (fun h => M β h) h)) :
     AizenmanBarskyInequality M J := by
   intro β h
-  obtain ⟨ι, s, Jcoef, infl, piv, hMnn, hJnn, hinflnn, hrusso, hbk, hJsum,
-    hinfl_eq, hJle, hdMdh_nn⟩ := hbuild β h
-  exact ab_hu_of_russo_bk s _ _ (M β h) J Jcoef infl piv hMnn hJnn hinflnn hrusso
-    hbk hJsum hinfl_eq hJle hJ0 hdMdh_nn
+  obtain ⟨ι, s, Jcoef, infl, piv, hMnn, _, hinflnn, hrusso, hbk, _,
+    hinfl_eq, hJle, _⟩ := hbuild β h
+  exact ab_hu_of_russo_bk s _ _ (M β h) J Jcoef infl piv hMnn hinflnn hrusso
+    hbk hinfl_eq hJle hJ0
 
 lemma eq6_of_russo_meanfield (M : ℝ → ℝ → ℝ) (βc : ℝ) (hβc : 0 < βc)
     (hbuild : ∀ h ∈ Ici (0 : ℝ), ∃ pivsum : ℝ,
