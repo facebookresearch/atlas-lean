@@ -114,7 +114,6 @@ lemma animalValue_subadditive (ω : ℤ → ℝ) (m n : ℕ) :
           have := animalValue_nonneg (shiftEnv^[m] ω) n; linarith
   · simp only [not_le] at hcase
     obtain ⟨k, rfl⟩ : ∃ k, a = m + k := ⟨a - m, by omega⟩
-    have hk : k ≤ n := by omega
     have hsplit : ∑ i ∈ range (m + k), ω (i : ℤ)
         = (∑ i ∈ range m, ω (i : ℤ)) + ∑ j ∈ range k, ω ((m : ℤ) + j) := by
       rw [Finset.sum_range_add (fun x => ω (x : ℤ)) m k]; simp only [Nat.cast_add]
