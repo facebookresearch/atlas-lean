@@ -21,7 +21,7 @@ be the empirical mean and the empirical variance of $X_1, \dots, X_t$. Then:
     \beta(x, t) = 3 \inf_{1 < \alpha \le 3} \Big(\frac{\log t}{\log \alpha} \wedge t\Big) e^{-x/\alpha},
     $$
 
-    where $u \wedge v$ is the minimum of $u$ and $v$, for every integer $t \ge 3$ and every $x > 0$, with probability at
+    where $u \wedge v = \min(u, v)$, for every integer $t \ge 3$ and every $x > 0$, with probability at
     least $1 - \beta(x, t)$ the inequality
 
     $$
