@@ -20,7 +20,9 @@ uniform prior on two states, the decision problem with payoff vectors `(1, 0)` a
 value `1 / 2` after the trivial signal and value `1` after the signal revealing the state.
 
 Every signal is sufficient for itself, Blackwell equivalent to itself and martingale dominates
-itself, and each of its realizations lies in a realization of its belief coarsening. The problem
+itself, and each of its realizations lies in a realization of its belief coarsening. The trivial
+signal is not sufficient for the signal revealing the state, as their join has the value `1` of
+the revealing signal in that problem and the trivial signal only `1 / 2`. The problem
 with payoff vectors `(1, 0)` and `(0, 1)` is in Lehmann's class for the usual order on two
 states, so that class is discriminating.
 -/
@@ -142,8 +144,9 @@ private theorem realization_value (s : Set (Fin 2 × ℝ))
     · simp only [Fin.sum_univ_two, uniform, Matrix.cons_val_zero, Matrix.cons_val_one]
       linarith
 
--- Under the uniform prior, the trivial signal gives `matchState` the value `1 / 2`.
-example : signalValue (Fin 2) uniform matchState (Signal.trivial (Fin 2)) = 1 / 2 := by
+/-- Under the uniform prior, the trivial signal gives `matchState` the value `1 / 2`. -/
+private theorem value_trivial :
+    signalValue (Fin 2) uniform matchState (Signal.trivial (Fin 2)) = 1 / 2 := by
   have hsec : ∀ ω : Fin 2,
       sectionProbability (Fin 2) (Set.univ ×ˢ Set.Icc (0 : ℝ) 1) ω = 1 := by
     intro ω
@@ -156,8 +159,9 @@ example : signalValue (Fin 2) uniform matchState (Signal.trivial (Fin 2)) = 1 / 
     ({Set.univ ×ˢ Set.Icc (0 : ℝ) 1} : Finset (Set (Fin 2 × ℝ))) from rfl, Finset.sum_singleton]
   exact realization_value _ (hsec 0).le (hsec 1).le (Or.inl (hsec 0))
 
--- Under the uniform prior, the signal revealing the state gives `matchState` the value `1`.
-example : signalValue (Fin 2) uniform matchState (revealing (Fin 2)) = 1 := by
+/-- Under the uniform prior, the signal revealing the state gives `matchState` the value `1`. -/
+private theorem value_revealing :
+    signalValue (Fin 2) uniform matchState (revealing (Fin 2)) = 1 := by
   have hsec : ∀ ω ω' : Fin 2,
       sectionProbability (Fin 2) (revealingEmb (Fin 2) ω) ω' = if ω' = ω then 1 else 0 := by
     intro ω ω'
@@ -310,3 +314,35 @@ example : IsDiscriminating (Fin 2) (lehmannClass (Fin 2) (· ≤ ·)) := by
     · have := m₂ _ hv₀
       norm_num at this
   · exact hne rfl
+
+/-- Joining the trivial signal with `π` keeps the realizations of `π`. -/
+private theorem trivial_join_realizations (Ω : Type) [Fintype Ω] [Nonempty Ω] (π : Signal Ω) :
+    (Signal.join Ω (Signal.trivial Ω) π).realizations = π.realizations := by
+  have key : ∀ s ∈ π.realizations, (Set.univ ×ˢ Set.Icc (0 : ℝ) 1) ∩ s = s :=
+    fun s hs => Set.inter_eq_right.mpr (π.mem_subset s hs)
+  ext u
+  constructor
+  · intro h
+    simp only [Signal.join, joinRealizations, Finset.mem_filter, Finset.mem_image] at h
+    obtain ⟨⟨⟨t, s⟩, hts, htsu⟩, -⟩ := h
+    obtain ⟨ht, hs⟩ := Finset.mem_product.mp hts
+    have ht' : t = Set.univ ×ˢ Set.Icc (0 : ℝ) 1 := Finset.mem_singleton.mp ht
+    subst htsu
+    rw [ht', key s hs]
+    exact hs
+  · intro hu
+    simp only [Signal.join, joinRealizations, Finset.mem_filter, Finset.mem_image]
+    exact ⟨⟨(Set.univ ×ˢ Set.Icc (0 : ℝ) 1, u),
+      Finset.mem_product.mpr ⟨Finset.mem_singleton_self _, hu⟩, key u hu⟩, π.mem_nonempty u hu⟩
+
+-- The trivial signal is not sufficient for the signal revealing the state: in `matchState`, their
+-- join has the value `1` of the revealing signal, and the trivial signal alone has `1 / 2`.
+example : ¬ sufficient (Fin 2) uniform (Signal.trivial (Fin 2)) (revealing (Fin 2)) := by
+  intro h
+  have h1 := h matchState
+  have hj : signalValue (Fin 2) uniform matchState
+      (Signal.join (Fin 2) (Signal.trivial (Fin 2)) (revealing (Fin 2))) =
+        signalValue (Fin 2) uniform matchState (revealing (Fin 2)) := by
+    simp only [signalValue, trivial_join_realizations]
+  rw [hj, value_revealing, value_trivial] at h1
+  norm_num at h1

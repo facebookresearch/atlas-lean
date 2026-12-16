@@ -21,11 +21,11 @@ open Domains.Economics.SignalStrengthening
 
 /-- **Strengthened sufficiency, martingale and Lehmann comparisons coincide.** On a nonempty
 finite state space, fix a full-support prior `μ`, with `μ ω > 0` and `∑ ω, μ ω = 1`, and use
-the signal model of `Domains.Economics.SignalStrengthening`: a signal is a finite partition of
-`Ω × [0, 1]`, `Pr(s | ω)` is the Lebesgue measure of the section of a realization `s` at `ω` and
-`Pr(s) = ∑ ω, μ ω * Pr(s | ω)`; a decision problem is a nonempty compact set of payoff vectors;
-`B` is value dominance in every decision problem and `V_𝒟` value dominance in every problem of a
-class `𝒟`; `O` is reveal-or-refine; and `P̄` is the strengthening of a relation `P`.
+the signal model of `Domains.Economics.SignalStrengthening`: a signal partitions `Ω × [0, 1]` into
+finitely many realizations, `Pr(s | ω)` is the Lebesgue measure of the section of a realization `s`
+at `ω` and `Pr(s) = ∑ ω, μ ω * Pr(s | ω)`; a decision problem is a nonempty compact set of payoff
+vectors; `B` is value dominance in every decision problem and `V_𝒟` value dominance in every problem
+of a class `𝒟`; `O` is reveal-or-refine; and `P̄` is the strengthening of a relation `P`.
 
 For a prior `ν`, the posterior after `s` is `ν ω * Pr(s | ω) / Pr(s)`, which is `0` when
 `Pr(s) = 0`. The experiment of a signal is the distribution of its posterior under `μ`, and two
@@ -49,14 +49,10 @@ never raises its payoff in that state. Then:
    Lehmann's class is discriminating, the strengthening of value dominance in that class is `O`;
 4. `π M π'` if and only if `C(π) S π'`.
 
-Source: B. Brooks, A. Frankel and E. Kamenica, *Comparisons of signals*,
-American Economic Review 114(9) (2024), 2981–3006,
-https://doi.org/10.1257/aer.20230430, read in the authors' copy of March 2024: Section 2
-(posteriors and Blackwell equivalence, p. 6), Section 4.1 (sufficiency and Remark 4.1, p. 11;
-Remark 4.3, p. 12), Section 4.2 (the martingale relation, Remarks 4.5 and 4.6, pp. 14–15, with
-Proposition 2 in Appendix A.2; Remark 4.7, p. 15), Section 4.3 (Lehmann's class and
-discriminating classes, p. 16) and Section 5 (Theorem 1′, Lemma 1, Theorem 2 and Corollary 1,
-pp. 17–18). -/
+Source: [B. Brooks, A. Frankel and E. Kamenica, *Comparisons of signals* (§2, p. 6; §3.2,
+Theorem 1, p. 9; §4.1, Remarks 4.1 and 4.3, pp. 11–12; §4.2, Remarks 4.5 to 4.7, pp. 14–15, with
+Appendix A.2, Proposition 2, p. 27; §4.3, p. 16; §5, Theorem 1′, Lemma 1, Theorem 2 and
+Corollary 1, pp. 17–18)][brooks2024comparisonsauthors]. -/
 theorem_wanted strengthenedComparisons_coincide
     (Ω : Type*) [Fintype Ω] [Nonempty Ω]
     (μ : Ω → ℝ) (hμ_pos : ∀ ω, 0 < μ ω) (hμ_sum : ∑ ω, μ ω = 1) :
