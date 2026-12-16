@@ -553,9 +553,6 @@ noncomputable def radialKernel (c : ℝ) (p : ℝ × ℝ) : ℝ :=
 theorem measurable_radialKernel (c : ℝ) : Measurable (radialKernel c) := by
   unfold radialKernel; fun_prop
 
-/-- `radialKernel c` is nonnegative. -/
-theorem radialKernel_nonneg (c : ℝ) (p : ℝ × ℝ) : 0 ≤ radialKernel c p := (Real.exp_pos _).le
-
 /-- For $c \ge 0$, `radialKernel c` is at most $1$. -/
 theorem radialKernel_le_one {c : ℝ} (hc : 0 ≤ c) (p : ℝ × ℝ) : radialKernel c p ≤ 1 := by
   unfold radialKernel
@@ -621,10 +618,11 @@ theorem BddDensity.hasSum_cos_mul_integral_radialKernel (h : BddDensity C R ν)
     exact (measurable_const.mul (measurable_radialKernel _)).aestronglyMeasurable
   · intro n
     refine Filter.Eventually.of_forall fun p => ?_
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (radialKernel_nonneg _ _), abs_div,
+    have hnn : 0 ≤ radialKernel (n + 1) p := Real.exp_nonneg _
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hnn, abs_div,
       abs_of_pos (by positivity : (0 : ℝ) < n + 1), div_mul_eq_mul_div]
     gcongr
-    exact mul_le_of_le_one_left (radialKernel_nonneg _ _) (Real.abs_cos_le_one _)
+    exact mul_le_of_le_one_left hnn (Real.abs_cos_le_one _)
   · filter_upwards [h.ae_prod_mem_Ioc_and_ne h'] with p hp
     have ht : 0 < |Real.log p.1 - Real.log p.2| := by
       refine abs_pos.mpr (sub_ne_zero.mpr fun he => hp.2.2 ?_)
@@ -700,7 +698,9 @@ private theorem BddDensity.integrable_neg_log_one_sub_radialKernel (h : BddDensi
     unfold radialKernel
     exact Real.exp_lt_one_iff.mpr (by linarith)
   have h3 : 0 < 1 - radialKernel 1 p := by linarith
-  have h4 : 1 - radialKernel m p ≤ 1 := by linarith [radialKernel_nonneg m p]
+  have h4 : 1 - radialKernel m p ≤ 1 := by
+    have hnn : 0 ≤ radialKernel m p := Real.exp_nonneg _
+    linarith
   rw [Real.norm_eq_abs, abs_of_nonneg (by
     have := Real.log_nonpos (by linarith) h4; linarith)]
   have := Real.log_le_log h3 (by linarith : 1 - radialKernel 1 p ≤ 1 - radialKernel m p)
@@ -738,7 +738,8 @@ theorem BddDensity.hasSum_integral_neg_log_one_sub_radialKernel (h : BddDensity 
   · intro l; exact ((measurable_radialKernel _).div_const _).aestronglyMeasurable
   · intro l
     refine Filter.Eventually.of_forall fun p => ?_
-    rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (radialKernel_nonneg _ _) (by positivity))]
+    have hnn : 0 ≤ radialKernel ((l + 1) * m) p := Real.exp_nonneg _
+    rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg hnn (by positivity))]
   · filter_upwards [hsum] with p hp using hp.summable
   · refine hint.congr ?_
     filter_upwards [hsum] with p hp using hp.tsum_eq.symm
