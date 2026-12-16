@@ -9,6 +9,7 @@
 - [Fibres of the complex exponential](fibres-of-the-complex-exponential.md)
 - [The complex exponential is holomorphic and equal to its own derivative](complex-exponential-derivative.md)
 - [Linear lower bound for the exponential](add-one-le-exp.md)
+- [Convexity of the real exponential](convex-on-exp.md)
 - [Complex sine](complex-sine.md)
 - [Complex cosine](complex-cosine.md)
 - [Zeros of the complex sine](zeros-of-the-complex-sine.md)
