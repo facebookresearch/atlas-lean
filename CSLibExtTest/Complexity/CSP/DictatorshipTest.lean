@@ -33,7 +33,7 @@ private theorem iidTuple_pure_toReal {α : Type*} [Fintype α] [DecidableEq α] 
     · simp [PMF.pure_apply, hi]
 
 /-! A test with one column distribution, the point mass at `(true, false)`, for the predicate
-"the two labels differ". -/
+that holds when the two labels differ. -/
 
 private noncomputable def pointTest : DictatorshipTest Bool 2 where
   size := 1
