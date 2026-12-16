@@ -9,6 +9,7 @@
 - [Order Of Conductor ne integral Closure](order-of-conductor-ne-integral-closure.md)
 - [The unit index of `ℤ + f𝒪_K` in an imaginary quadratic field](index-units-order-of-conductor.md)
 - [Cox's Theorem 7.24 for imaginary quadratic orders, with the unit index evaluated](nat-card-class-group-order-of-conductor-2.md)
+- [Different of a quadratic number field](different-ideal-quadratic.md)
 - [A quadratic field contains a square root of a squarefree integer other than 1](exists-sq-eq-squarefree.md)
 - [The ring of integers of a quadratic field](mem-integral-closure-iff-of-sq-eq.md)
 - [The discriminant of a quadratic field](discr-eq-of-sq-eq.md)

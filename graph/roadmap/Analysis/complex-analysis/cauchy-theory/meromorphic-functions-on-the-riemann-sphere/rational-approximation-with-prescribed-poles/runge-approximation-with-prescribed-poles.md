@@ -1,6 +1,6 @@
 # Runge’s theorem with prescribed pole locations
 
-Let $f:U\to\mathbb C$ be holomorphic on an open set $U$, and $K\subset U$ compact. Let $S\subseteq\widehat{\mathbb C}\setminus K$ meet every component of the complement of $K$ in the sphere. For every $\varepsilon>0$ there is a rational $R$ whose poles on the sphere all belong to $S$ and such that $|f(z)-R(z)|<\varepsilon$ for all $z\in K$. The poles need not exhaust $S$.
+Let $f:U\to\mathbb C$ be holomorphic on an open set $U\subseteq\mathbb C$, and $K\subset U$ compact. Let $S\subseteq\widehat{\mathbb C}\setminus K$ meet every component of the complement of $K$ in the sphere. For every $\varepsilon>0$ there is a rational $R$ whose poles on the sphere all belong to $S$ and such that $|f(z)-R(z)|<\varepsilon$ for all $z\in K$. The poles need not exhaust $S$.
 
 ## Depends on
 

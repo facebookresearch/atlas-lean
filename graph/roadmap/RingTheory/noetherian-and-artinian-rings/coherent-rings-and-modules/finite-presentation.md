@@ -23,7 +23,7 @@ The proof uses finite direct sums of copies of the regular module and the realiz
 
 ## Related results
 
-- [Finite presentation of a module](https://github.com/facebookresearch/atlas-lean/blob/6fc769f7f6cd18d72a7f8aa5ecf4b579ffc02d38/graph/roadmap/RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
+- [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
 
 ## Sources
 

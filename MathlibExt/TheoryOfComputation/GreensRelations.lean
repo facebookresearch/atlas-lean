@@ -30,7 +30,8 @@ Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 
 namespace MetaMathlibExt
 
-/-- Green's L-relation on a semigroup `S`: `s` and `t` are L-related when
+/-- **Green's relation $\mathcal{L}$.**
+Green's L-relation on a semigroup `S`: `s` and `t` are L-related when
 each is a left multiple of the other over `S¹` (here `WithOne S`, which
 induces the same relations as the classical `S¹`).
 Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
@@ -40,7 +41,8 @@ public def greensL (S : Type*) [Semigroup S] (s t : S) : Prop :=
   ∃ x y : WithOne S, (s : WithOne S) = x * (t : WithOne S) ∧
     (t : WithOne S) = y * (s : WithOne S)
 
-/-- Green's R-relation on a semigroup `S`: `s` and `t` are R-related when
+/-- **Green's relation $\mathcal{R}$.**
+Green's R-relation on a semigroup `S`: `s` and `t` are R-related when
 each is a right multiple of the other over `S¹` (here `WithOne S`).
 Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 (eds.), _Handbook of Formal Languages_, vol. 1, Springer, 1997, pp. 679–746,
@@ -49,7 +51,8 @@ public def greensR (S : Type*) [Semigroup S] (s t : S) : Prop :=
   ∃ x y : WithOne S, (s : WithOne S) = (t : WithOne S) * x ∧
     (t : WithOne S) = (s : WithOne S) * y
 
-/-- Green's H-relation on a semigroup `S`: `s` and `t` are H-related when
+/-- **Green's relation $\mathcal{H}$.**
+Green's H-relation on a semigroup `S`: `s` and `t` are H-related when
 they are both R-related and L-related.
 Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 (eds.), _Handbook of Formal Languages_, vol. 1, Springer, 1997, pp. 679–746,
@@ -57,7 +60,8 @@ Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 public def greensH (S : Type*) [Semigroup S] (s t : S) : Prop :=
   greensR S s t ∧ greensL S s t
 
-/-- The H-class of `e` in a semigroup `S`: the set of elements H-related
+/-- **$\mathcal{H}$-class of an element.**
+The H-class of `e` in a semigroup `S`: the set of elements H-related
 to `e`.
 Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 (eds.), _Handbook of Formal Languages_, vol. 1, Springer, 1997, pp. 679–746,
@@ -139,7 +143,8 @@ private theorem hclass_mul (S : Type*) [Semigroup S] (e a b : S)
       (b' * a') * (a * b) = b' * ((a' * a) * b) := by simp only [mul_assoc]
       _ = e := by rw [ha'a, heb, hb'b]
 
-/-- In a finite semigroup, the H-class of an idempotent `e` is a group with
+/-- **The $\mathcal{H}$-class of an idempotent of a finite semigroup is a group.**
+In a finite semigroup, the H-class of an idempotent `e` is a group with
 identity `e`: its subtype carries a `Group` structure whose identity element
 is `e` and whose multiplication agrees with the semigroup multiplication.
 Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa

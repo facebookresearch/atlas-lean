@@ -27,8 +27,7 @@ Needed are finite generation of an image, finite generation of relations for a s
 
 ## Related results
 
-- [Finite generation of the kernel of a map onto a finitely presented module](https://github.com/facebookresearch/atlas-lean/blob/7fcde7c1821a1ec7fff9c31749b392d644801751/graph/roadmap/Algebra/modules/finite-presentations-of-modules/relations-in-a-surjection-from-a-finite-module.md)
-- [Finite presentation of a module](https://github.com/facebookresearch/atlas-lean/blob/6fc769f7f6cd18d72a7f8aa5ecf4b579ffc02d38/graph/roadmap/RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
+- [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
 
 ## Sources
 
