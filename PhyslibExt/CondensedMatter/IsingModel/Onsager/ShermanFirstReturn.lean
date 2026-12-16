@@ -97,6 +97,7 @@ omit [Fintype E] [DecidableEq E] in
 lemma ons_firstReturn_avoids {e : E} {rev : E → E} {v : Fin n → E}
     (h : ons_isFirstReturn e rev v) (k : Fin n) : v k ≠ rev e := h.2.2 k
 
+omit [Fintype E] in
 lemma ons_firstReturn_visits_once {e : E} {rev : E → E}
     {v : Fin n → E} (h : ons_isFirstReturn e rev v) :
     (Finset.univ.filter (fun k : Fin n => v k = e)) = {0} := by
