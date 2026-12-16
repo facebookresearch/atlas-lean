@@ -74,8 +74,8 @@ open FirstOrder FirstOrder.Language
 $L$: the constant $0$; the unary symbols $S$ (successor), $|x|$ (length) and
 $\lfloor x/2\rfloor$ (halving); and the binary symbols $+$, $\cdot$ and $\#$ (smash).
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: the language $L$; numbering of the author's pre-review
 version deposited at White Rose Research Online,
 <https://eprints.whiterose.ac.uk/id/eprint/74440/>). -/
@@ -98,8 +98,8 @@ inductive BussFunctions : ℕ → Type
 /-- **Relation symbols of Buss's language $L$.** For each $n$, the $n$-ary relation symbols of
 $L$ other than equality: the only one is the binary symbol $\le$.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: the language $L$; numbering of the author's pre-review
 version deposited at White Rose Research Online,
 <https://eprints.whiterose.ac.uk/id/eprint/74440/>). -/
@@ -111,8 +111,8 @@ inductive BussRelations : ℕ → Type
 symbols $0$, $S$, $|x|$, $\lfloor x/2\rfloor$, $+$, $\cdot$ and $\#$ and the relation symbol
 $\le$, besides equality.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: the language $L$; numbering of the author's pre-review
 version deposited at White Rose Research Online,
 <https://eprints.whiterose.ac.uk/id/eprint/74440/>). -/
@@ -129,8 +129,8 @@ $\cdot$ and $\le$ as usual, $\lfloor x/2\rfloor$ as the integer half of $x$, $|x
 $\lceil\log_2(x+1)\rceil$, the length of the binary representation of $x$, and $x\#y$ as
 $2^{|x|\cdot|y|}$.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: the language $L$; numbering of the author's pre-review
 version deposited at White Rose Research Online,
 <https://eprints.whiterose.ac.uk/id/eprint/74440/>). -/
@@ -152,32 +152,46 @@ instance instOrderedStructureNat : BussLanguage.OrderedStructure ℕ where
 
 /-! ### Terms -/
 
-/-- **The term $0$.** The constant $0$ of $L$, as a term with variables in any type. -/
+/-- **The term $0$.** The constant $0$ of $L$, as a term with variables in any type.
+
+Source: derived here. -/
 def tZero {β : Type*} : BussLanguage.Term β :=
   Term.func BussFunctions.zero ![]
 
-/-- **The term $St$.** The successor symbol $S$ applied to a term $t$. -/
+/-- **The term $St$.** The successor symbol $S$ applied to a term $t$.
+
+Source: derived here. -/
 def tSucc {β : Type*} (t : BussLanguage.Term β) : BussLanguage.Term β :=
   Term.func BussFunctions.succ ![t]
 
-/-- **The term $|t|$.** The length symbol $|x|$ applied to a term $t$. -/
+/-- **The term $|t|$.** The length symbol $|x|$ applied to a term $t$.
+
+Source: derived here. -/
 def tLength {β : Type*} (t : BussLanguage.Term β) : BussLanguage.Term β :=
   Term.func BussFunctions.length ![t]
 
 /-- **The term $\lfloor t/2\rfloor$.** The halving symbol $\lfloor x/2\rfloor$ applied to a term
-$t$. -/
+$t$.
+
+Source: derived here. -/
 def tHalf {β : Type*} (t : BussLanguage.Term β) : BussLanguage.Term β :=
   Term.func BussFunctions.half ![t]
 
-/-- **The term $s+t$.** The addition symbol $+$ applied to terms $s$ and $t$. -/
+/-- **The term $s+t$.** The addition symbol $+$ applied to terms $s$ and $t$.
+
+Source: derived here. -/
 def tAdd {β : Type*} (s t : BussLanguage.Term β) : BussLanguage.Term β :=
   Term.func BussFunctions.add ![s, t]
 
-/-- **The term $s\cdot t$.** The multiplication symbol $\cdot$ applied to terms $s$ and $t$. -/
+/-- **The term $s\cdot t$.** The multiplication symbol $\cdot$ applied to terms $s$ and $t$.
+
+Source: derived here. -/
 def tMul {β : Type*} (s t : BussLanguage.Term β) : BussLanguage.Term β :=
   Term.func BussFunctions.mul ![s, t]
 
-/-- **The term $s\#t$.** The smash symbol $\#$ applied to terms $s$ and $t$. -/
+/-- **The term $s\#t$.** The smash symbol $\#$ applied to terms $s$ and $t$.
+
+Source: derived here. -/
 def tSmash {β : Type*} (s t : BussLanguage.Term β) : BussLanguage.Term β :=
   Term.func BussFunctions.smash ![s, t]
 
@@ -212,8 +226,8 @@ quantifiers are in scope and $x$ is the new variable $x_n$, the term $t$ uses, b
 variables, only $x_0,\dots,x_{n-1}$, and keeps its meaning inside the quantifier. The
 quantifier is sharply bounded when $t$ has the form $|s|$.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: bounded and sharply bounded quantifiers; numbering of
 the author's pre-review version deposited at White Rose Research Online,
 <https://eprints.whiterose.ac.uk/id/eprint/74440/>). -/
@@ -228,8 +242,8 @@ $x_0,\dots,x_{n-1}$ of enclosing quantifiers are in scope and $x$ is the new var
 term $t$ uses, besides free variables, only $x_0,\dots,x_{n-1}$, and keeps its meaning inside
 the quantifier. The quantifier is sharply bounded when $t$ has the form $|s|$.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: bounded and sharply bounded quantifiers; numbering of
 the author's pre-review version deposited at White Rose Research Online,
 <https://eprints.whiterose.ac.uk/id/eprint/74440/>). -/
@@ -243,12 +257,12 @@ quantifier-free formulas, contains $\varphi\to\psi$ whenever it contains $\varph
 and contains $(\forall x\le|s|)\,\varphi$ and $(\exists x\le|s|)\,\varphi$ whenever it contains
 $\varphi$, for every term $s$ not containing $x$.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: bounded and sharply bounded quantifiers, $\Sigma^b_i$
 and $\Pi^b_i$; numbering of the author's pre-review version deposited at White Rose Research
-Online, <https://eprints.whiterose.ac.uk/id/eprint/74440/>); Pavel Pudlák, "Incompleteness in
-the finite domain", *Bulletin of Symbolic Logic* 23(4):405–441, 2017, doi:10.1017/bsl.2017.32,
+Online, <https://eprints.whiterose.ac.uk/id/eprint/74440/>); Pavel Pudlák, *Incompleteness in
+the finite domain*, *Bulletin of Symbolic Logic* 23(4):405–441, 2017, doi:10.1017/bsl.2017.32,
 arXiv:1601.01487v2 (Section 2.3: the classes $\Sigma^b_n$, $\Pi^b_n$). -/
 inductive IsSharplyBounded {α : Type u} : {n : ℕ} → BussLanguage.BoundedFormula α n → Prop
   | of_isQF {n : ℕ} {φ : BussLanguage.BoundedFormula α n} (h : φ.IsQF) : IsSharplyBounded φ
@@ -272,12 +286,12 @@ $x$), and contains $\varphi\to\psi$ whenever $\varphi$ is in $\Pi^b_{i+1}$ and $
 $\Sigma^b_{i+1}$. These clauses count the alternations of bounded quantifiers, ignoring sharply
 bounded quantifiers.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: bounded and sharply bounded quantifiers, $\Sigma^b_i$
 and $\Pi^b_i$; numbering of the author's pre-review version deposited at White Rose Research
-Online, <https://eprints.whiterose.ac.uk/id/eprint/74440/>); Pavel Pudlák, "Incompleteness in
-the finite domain", *Bulletin of Symbolic Logic* 23(4):405–441, 2017, doi:10.1017/bsl.2017.32,
+Online, <https://eprints.whiterose.ac.uk/id/eprint/74440/>); Pavel Pudlák, *Incompleteness in
+the finite domain*, *Bulletin of Symbolic Logic* 23(4):405–441, 2017, doi:10.1017/bsl.2017.32,
 arXiv:1601.01487v2 (Section 2.3: the classes $\Sigma^b_n$, $\Pi^b_n$). The inductive clauses
 are those of Samuel R. Buss, *Bounded Arithmetic*, Bibliopolis, Naples, 1986, author's copy
 <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/BAthesis/> (Section 2.1, pp. 29–30). -/
@@ -304,12 +318,12 @@ $x$), and contains $\varphi\to\psi$ whenever $\varphi$ is in $\Sigma^b_{i+1}$ an
 $\Pi^b_{i+1}$. These clauses count the alternations of bounded quantifiers, ignoring sharply
 bounded quantifiers.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: bounded and sharply bounded quantifiers, $\Sigma^b_i$
 and $\Pi^b_i$; numbering of the author's pre-review version deposited at White Rose Research
-Online, <https://eprints.whiterose.ac.uk/id/eprint/74440/>); Pavel Pudlák, "Incompleteness in
-the finite domain", *Bulletin of Symbolic Logic* 23(4):405–441, 2017, doi:10.1017/bsl.2017.32,
+Online, <https://eprints.whiterose.ac.uk/id/eprint/74440/>); Pavel Pudlák, *Incompleteness in
+the finite domain*, *Bulletin of Symbolic Logic* 23(4):405–441, 2017, doi:10.1017/bsl.2017.32,
 arXiv:1601.01487v2 (Section 2.3: the classes $\Sigma^b_n$, $\Pi^b_n$). The inductive clauses
 are those of Samuel R. Buss, *Bounded Arithmetic*, Bibliopolis, Naples, 1986, author's copy
 <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/BAthesis/> (Section 2.1, pp. 29–30). -/
@@ -368,9 +382,9 @@ where $1$ is $S0$ and $2$ is $SS0$.
 31. $x\ne 0\to|x|=S|\lfloor x/2\rfloor|$
 32. $x=\lfloor y/2\rfloor\leftrightarrow(2\cdot x=y\vee S(2\cdot x)=y)$
 
-Source: Pavel Pudlák, "Incompleteness in the finite domain", *Bulletin of Symbolic Logic*
+Source: Pavel Pudlák, *Incompleteness in the finite domain*, *Bulletin of Symbolic Logic*
 23(4):405–441, 2017, doi:10.1017/bsl.2017.32, arXiv:1601.01487v2 (Section 2.2: the theories
-$S_2$ and $S^i_2$); Samuel R. Buss, "Bounded arithmetic and propositional proof complexity", in
+$S_2$ and $S^i_2$); Samuel R. Buss, *Bounded arithmetic and propositional proof complexity*, in
 *Logic of Computation* (H. Schwichtenberg, ed.), Springer, 1997, author's copy
 <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/marktoberdorf95/paper.pdf> (Section 2: the
 theories $S^i_2$ and $T^i_2$). These sources name BASIC without listing it; the list is that
@@ -475,8 +489,8 @@ $$
 
 where $x+1$ is the term $x+S0$.
 
-Source: Pavel Pudlák, "Some relations between subsystems of arithmetic and complexity of
-computations", in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
+Source: Pavel Pudlák, *Some relations between subsystems of arithmetic and complexity of
+computations*, in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
 Springer, 1992, pp. 499–519, doi:10.1007/978-1-4612-2822-6_19 (Section 2: IND and PIND). -/
 def indAxiom {k : ℕ} (φ : BussLanguage.BoundedFormula (Fin k) 1) : BussLanguage.Sentence :=
   ((instantiate tZero φ ⊓ (φ ⟹ substBoundFormula (tAdd (&0) (tSucc tZero)) φ).all ⟹
@@ -491,8 +505,8 @@ $$
 \varphi(x,\vec y))\to\forall x\,\varphi(x,\vec y)\bigr).
 $$
 
-Source: Pavel Pudlák, "Some relations between subsystems of arithmetic and complexity of
-computations", in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
+Source: Pavel Pudlák, *Some relations between subsystems of arithmetic and complexity of
+computations*, in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
 Springer, 1992, pp. 499–519, doi:10.1007/978-1-4612-2822-6_19 (Section 2: IND and PIND). -/
 def pindAxiom {k : ℕ} (φ : BussLanguage.BoundedFormula (Fin k) 1) : BussLanguage.Sentence :=
   ((instantiate tZero φ ⊓ (substBoundFormula (tHalf (&0)) φ ⟹ φ).all ⟹
@@ -509,12 +523,12 @@ $$
 
 where $x+1$ is the term $x+S0$.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: the axiomatizations of $S^1_2$ and $S^i_2$; numbering of
 the author's pre-review version deposited at White Rose Research Online,
-<https://eprints.whiterose.ac.uk/id/eprint/74440/>); Samuel R. Buss, "Bounded arithmetic and
-propositional proof complexity", in *Logic of Computation* (H. Schwichtenberg, ed.), Springer,
+<https://eprints.whiterose.ac.uk/id/eprint/74440/>); Samuel R. Buss, *Bounded arithmetic and
+propositional proof complexity*, in *Logic of Computation* (H. Schwichtenberg, ed.), Springer,
 1997, author's copy <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/marktoberdorf95/paper.pdf>
 (Section 2: the theories $S^i_2$ and $T^i_2$). -/
 def lindAxiom {k : ℕ} (φ : BussLanguage.BoundedFormula (Fin k) 1) : BussLanguage.Sentence :=
@@ -524,8 +538,8 @@ def lindAxiom {k : ℕ} (φ : BussLanguage.BoundedFormula (Fin k) 1) : BussLangu
 /-- **The induction scheme IND for a class $\Gamma$ of formulas.** The set of the IND axioms
 of the formulas $\varphi(x,\vec y)$ in $\Gamma$, for every number $k$ of parameters $\vec y$.
 
-Source: Pavel Pudlák, "Some relations between subsystems of arithmetic and complexity of
-computations", in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
+Source: Pavel Pudlák, *Some relations between subsystems of arithmetic and complexity of
+computations*, in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
 Springer, 1992, pp. 499–519, doi:10.1007/978-1-4612-2822-6_19 (Section 2: IND and PIND). -/
 def IND (Γ : ∀ {k : ℕ}, BussLanguage.BoundedFormula (Fin k) 1 → Prop) : BussLanguage.Theory :=
   {σ | ∃ (k : ℕ) (φ : BussLanguage.BoundedFormula (Fin k) 1), Γ φ ∧ indAxiom φ = σ}
@@ -534,8 +548,8 @@ def IND (Γ : ∀ {k : ℕ}, BussLanguage.BoundedFormula (Fin k) 1 → Prop) : B
 PIND axioms of the formulas $\varphi(x,\vec y)$ in $\Gamma$, for every number $k$ of parameters
 $\vec y$.
 
-Source: Pavel Pudlák, "Some relations between subsystems of arithmetic and complexity of
-computations", in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
+Source: Pavel Pudlák, *Some relations between subsystems of arithmetic and complexity of
+computations*, in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
 Springer, 1992, pp. 499–519, doi:10.1007/978-1-4612-2822-6_19 (Section 2: IND and PIND). -/
 def PIND (Γ : ∀ {k : ℕ}, BussLanguage.BoundedFormula (Fin k) 1 → Prop) : BussLanguage.Theory :=
   {σ | ∃ (k : ℕ) (φ : BussLanguage.BoundedFormula (Fin k) 1), Γ φ ∧ pindAxiom φ = σ}
@@ -544,12 +558,12 @@ def PIND (Γ : ∀ {k : ℕ}, BussLanguage.BoundedFormula (Fin k) 1 → Prop) : 
 axioms of the formulas $\varphi(x,\vec y)$ in $\Gamma$, for every number $k$ of parameters
 $\vec y$.
 
-Source: Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional
-proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009,
+Source: Olaf Beyersdorff, *On the correspondence between arithmetic theories and propositional
+proof systems – a survey*, *Mathematical Logic Quarterly* 55(2):116–137, 2009,
 doi:10.1002/malq.200710069 (Section 5: the axiomatizations of $S^1_2$ and $S^i_2$; numbering of
 the author's pre-review version deposited at White Rose Research Online,
-<https://eprints.whiterose.ac.uk/id/eprint/74440/>); Samuel R. Buss, "Bounded arithmetic and
-propositional proof complexity", in *Logic of Computation* (H. Schwichtenberg, ed.), Springer,
+<https://eprints.whiterose.ac.uk/id/eprint/74440/>); Samuel R. Buss, *Bounded arithmetic and
+propositional proof complexity*, in *Logic of Computation* (H. Schwichtenberg, ed.), Springer,
 1997, author's copy <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/marktoberdorf95/paper.pdf>
 (Section 2: the theories $S^i_2$ and $T^i_2$). -/
 def LIND (Γ : ∀ {k : ℕ}, BussLanguage.BoundedFormula (Fin k) 1 → Prop) : BussLanguage.Theory :=
@@ -561,11 +575,11 @@ def LIND (Γ : ∀ {k : ℕ}, BussLanguage.BoundedFormula (Fin k) 1 → Prop) : 
 the axioms of BASIC and the PIND axiom of every $\Sigma^b_i$-formula, with any number of
 parameters.
 
-Source: Pavel Pudlák, "Some relations between subsystems of arithmetic and complexity of
-computations", in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
+Source: Pavel Pudlák, *Some relations between subsystems of arithmetic and complexity of
+computations*, in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
 Springer, 1992, pp. 499–519, doi:10.1007/978-1-4612-2822-6_19 (Section 2: the fragments $S^i_2$
 and $T^i_2$, which for $i=0$ use his larger class $\Sigma^b_0$, defining all polynomial-time
-sets); Samuel R. Buss, "Bounded arithmetic and propositional proof complexity", in
+sets); Samuel R. Buss, *Bounded arithmetic and propositional proof complexity*, in
 *Logic of Computation* (H. Schwichtenberg, ed.), Springer, 1997, author's copy
 <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/marktoberdorf95/paper.pdf> (Section 2: the
 theories $S^i_2$ and $T^i_2$). -/
@@ -576,11 +590,11 @@ def S2i (i : ℕ) : BussLanguage.Theory :=
 the axioms of BASIC and the IND axiom of every $\Sigma^b_i$-formula, with any number of
 parameters.
 
-Source: Pavel Pudlák, "Some relations between subsystems of arithmetic and complexity of
-computations", in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
+Source: Pavel Pudlák, *Some relations between subsystems of arithmetic and complexity of
+computations*, in *Logic from Computer Science* (Y. N. Moschovakis, ed.), MSRI Publications 21,
 Springer, 1992, pp. 499–519, doi:10.1007/978-1-4612-2822-6_19 (Section 2: the fragments $S^i_2$
 and $T^i_2$, which for $i=0$ use his larger class $\Sigma^b_0$, defining all polynomial-time
-sets); Samuel R. Buss, "Bounded arithmetic and propositional proof complexity", in
+sets); Samuel R. Buss, *Bounded arithmetic and propositional proof complexity*, in
 *Logic of Computation* (H. Schwichtenberg, ed.), Springer, 1997, author's copy
 <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/marktoberdorf95/paper.pdf> (Section 2: the
 theories $S^i_2$ and $T^i_2$). -/
@@ -590,9 +604,9 @@ def T2i (i : ℕ) : BussLanguage.Theory :=
 /-- **The theory $S_2$.** The union $S_2=\bigcup_i S^i_2$ over all $i\ge 0$: BASIC together with
 the PIND axiom of every formula that is in $\Sigma^b_i$ for some $i$.
 
-Source: Pavel Pudlák, "Incompleteness in the finite domain", *Bulletin of Symbolic Logic*
+Source: Pavel Pudlák, *Incompleteness in the finite domain*, *Bulletin of Symbolic Logic*
 23(4):405–441, 2017, doi:10.1017/bsl.2017.32, arXiv:1601.01487v2 (Section 2.2: the theories
-$S_2$ and $S^i_2$); Samuel R. Buss, "Bounded arithmetic and propositional proof complexity", in
+$S_2$ and $S^i_2$); Samuel R. Buss, *Bounded arithmetic and propositional proof complexity*, in
 *Logic of Computation* (H. Schwichtenberg, ed.), Springer, 1997, author's copy
 <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/marktoberdorf95/paper.pdf> (Section 2: the
 theories $S^i_2$ and $T^i_2$). -/
@@ -602,7 +616,7 @@ def S2 : BussLanguage.Theory :=
 /-- **The theory $T_2$.** The union $T_2=\bigcup_i T^i_2$ over all $i\ge 0$: BASIC together with
 the IND axiom of every formula that is in $\Sigma^b_i$ for some $i$.
 
-Source: Samuel R. Buss, "Bounded arithmetic and propositional proof complexity", in *Logic of
+Source: Samuel R. Buss, *Bounded arithmetic and propositional proof complexity*, in *Logic of
 Computation* (H. Schwichtenberg, ed.), Springer, 1997, author's copy
 <https://mathweb.ucsd.edu/~sbuss/ResearchWeb/marktoberdorf95/paper.pdf> (Section 2: the
 theories $S^i_2$ and $T^i_2$). -/
