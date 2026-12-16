@@ -10,7 +10,7 @@ Let $(M, J, g)$ be a connected [Kähler manifold](../../../../../AlgebraicGeomet
 
 $$\rho = -i \, \partial \bar\partial \log \det (h_{j\bar k}),$$
 
-which does not depend on the coordinates, because a holomorphic change of coordinates multiplies $\det(h_{j\bar k})$ by $|\det J_f|^2$ for the holomorphic Jacobian determinant $\det J_f$, and $\partial \bar\partial \log |\det J_f|^2 = 0$. In particular $d\rho = 0$, and $g$ is Ricci-flat if and only if $\rho = 0$.
+which does not depend on the holomorphic coordinates. In particular $d\rho = 0$, and $g$ is Ricci-flat if and only if $\rho = 0$.
 
 **First Chern class.** Let $c_1(M) \in H^2_{\mathrm{dR}}(M; \mathbb{R})$ be the first Chern class, computed by Chern–Weil theory, of the holomorphic tangent bundle $T^{1,0} M$, a complex vector bundle of rank $n$. Then
 
@@ -24,7 +24,7 @@ so the class $[\rho]$ is the same for every Kähler metric on $(M, J)$. If $g'$ 
 - [Dolbeault complex and cohomology](../../../../../AlgebraicGeometry/hodge-theory/kahler-hodge-theory/dolbeault-complex-and-cohomology.md)
 - [Hodge decomposition on compact Kähler manifolds](../../../../../AlgebraicGeometry/hodge-theory/kahler-hodge-theory/hodge-decomposition-on-compact-kahler-manifolds.md)
 - [Ricci curvature](../../riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
-- [De Rham complex and de Rham cohomology](../../differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
+- [De Rham complex and de Rham cohomology](../../differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
 - [Chern classes via Chern–Weil theory](../../vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-via-chern-weil.md)
 
 ## Proof depends on
@@ -38,7 +38,6 @@ so the class $[\rho]$ is the same for every Kähler metric on $(M, J)$. If $g'$ 
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §12.9 (complex manifolds) and §31.14 (the Kähler and Ricci-flat geometry of Calabi–Yau spaces).
-- D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer, 2005, Chapters 3 and 4 (Kähler manifolds and Kähler classes, Chern connections, and the curvature of the canonical bundle).
-- A. Moroianu, *Lectures on Kähler Geometry*, London Mathematical Society Student Texts 69, Cambridge University Press, 2007 (the Ricci form, its local expression and its cohomology class).
-- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 2 (Kähler manifolds and the Ricci form).
+- D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer, 2005, Chapters 3 and 4 (not read; unverified).
+- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 2 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §12.9 and §31.14 (not read; unverified).

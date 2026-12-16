@@ -13,7 +13,7 @@ The metric $g$ is **locally conformally flat** if every point of $M$ has an open
 
 ## Remarks
 
-The same characterisation holds for smooth pseudo-Riemannian metrics of any signature $(p, q)$, with flat model $\sum_i \varepsilon_i (dx^i)^2$, $\varepsilon_i \in \{1, -1\}$ and exactly $q$ of them equal to $-1$; in general relativity it shows that a four-dimensional spacetime is locally conformally flat exactly when its Weyl tensor vanishes (Wald, *General Relativity*, Appendix D).
+The same characterisation holds for smooth pseudo-Riemannian metrics of any signature $(p, q)$, with flat model $\sum_i \varepsilon_i (dx^i)^2$, $\varepsilon_i \in \{1, -1\}$ and exactly $q$ of them equal to $-1$; in general relativity it shows that a four-dimensional spacetime is locally conformally flat exactly when its Weyl tensor vanishes (Wald, *General Relativity*, Appendix D; not read; unverified).
 
 ## Depends on
 
@@ -43,8 +43,6 @@ This node is to be broken down. A complete expansion needs the following prerequ
 
 ## Sources
 
-- H. Weyl, "Reine Infinitesimalgeometrie", *Mathematische Zeitschrift* 2 (1918), 384–411.
-- J. A. Schouten, "Über die konforme Abbildung $n$-dimensionaler Mannigfaltigkeiten mit quadratischer Maßbestimmung auf eine Mannigfaltigkeit mit euklidischer Maßbestimmung", *Mathematische Zeitschrift* 11 (1921), 58–88.
-- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 1 (the Weyl and Cotton tensors and conformally flat manifolds).
-- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Appendix D (conformal transformations and conformal flatness).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §19.7 (the Weyl conformal tensor as the part of the curvature that measures departure from conformal flatness).
+- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 1 (not read; unverified).
+- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Appendix D (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §19.7 (not read; unverified).

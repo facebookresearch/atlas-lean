@@ -21,17 +21,17 @@ $$(\mathcal{L}_X A)(Y_1, \dots, Y_l) = X\bigl(A(Y_1, \dots, Y_l)\bigr) - \sum_{i
 
 ## Depends on
 
-- [Smooth vector fields](../../symplectic-and-contact-geometry/weinstein-conjecture/smooth-vector-field.md)
-- [Maximal MFlow](../../integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
-- [Local flow](../../integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
-- [De Rham complex and de Rham cohomology](../../differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
+- [Smooth vector fields](../../../symplectic-and-contact-geometry/weinstein-conjecture/smooth-vector-field.md)
+- [Maximal MFlow](../../../integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
+- [Local flow](../../../integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
+- [De Rham complex and de Rham cohomology](../../../differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
 
 ## Proof depends on
 
-- [Smooth vector fields](../../symplectic-and-contact-geometry/weinstein-conjecture/smooth-vector-field.md)
-- [Maximal MFlow](../../integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
-- [Local flow](../../integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
-- [The flow domain is open](../../integral-curves/integral-curves-and-flows/is-open-maximal-mflow-domain.md)
+- [Smooth vector fields](../../../symplectic-and-contact-geometry/weinstein-conjecture/smooth-vector-field.md)
+- [Maximal MFlow](../../../integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
+- [Local flow](../../../integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
+- [The flow domain is open](../../../integral-curves/integral-curves-and-flows/is-open-maximal-mflow-domain.md)
 
 ## Expansion
 
@@ -43,6 +43,6 @@ This node is to be broken down. The definition needs the following prerequisite 
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.6 (the Lie derivative of tensors along a vector field).
-- J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218, Springer, 2013, Chapter 9 (flows and the Lie derivative of vector fields), Chapter 12 (Lie derivatives of tensor fields) and Chapter 14 (Lie derivatives of differential forms).
-- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapter I (Lie derivatives of tensor fields as derivations of the tensor algebra).
+- J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218, Springer, 2013, Chapters 9, 12 and 14 (not read; unverified).
+- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapter I (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.6 (not read; unverified).

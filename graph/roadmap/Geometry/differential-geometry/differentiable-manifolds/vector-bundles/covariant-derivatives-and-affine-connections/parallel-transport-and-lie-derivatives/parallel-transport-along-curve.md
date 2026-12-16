@@ -20,10 +20,10 @@ None.
 
 ## Proof depends on
 
-- [Global existence and uniqueness for homogeneous linear ODEs](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
+- [Global existence and uniqueness for homogeneous linear ODEs](../../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.2 (parallel transport on a manifold) and §15.7–15.8 (connections and parallel transport on bundles).
-- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapters II and III (parallel displacement for connections on principal and vector bundles).
-- J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176, Springer, 2018, Chapter 4 (connections in vector bundles, covariant derivatives along curves and parallel transport).
+- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapters II and III (not read; unverified).
+- J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176, Springer, 2018, Chapter 4 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.2 and §§15.7–15.8 (not read; unverified).

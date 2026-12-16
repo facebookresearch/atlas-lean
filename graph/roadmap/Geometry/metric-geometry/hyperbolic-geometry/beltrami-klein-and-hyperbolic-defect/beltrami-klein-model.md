@@ -33,8 +33,5 @@ None.
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §2.5 (Beltrami's projective representation of the hyperbolic plane, with straight-line geodesics) and §18.4 (the hyperboloid in Minkowski space).
-- E. Beltrami, "Saggio di interpretazione della geometria non-euclidea", *Giornale di Matematiche* 6 (1868), 284–312.
-- F. Klein, "Ueber die sogenannte Nicht-Euklidische Geometrie", *Mathematische Annalen* 4 (1871), 573–625.
-- R. Benedetti and C. Petronio, *Lectures on Hyperbolic Geometry*, Universitext, Springer, 1992, Chapter A (the hyperboloid, Klein, Poincaré disc and half-space models and the isometries between them).
-- J. W. Cannon, W. J. Floyd, R. Kenyon and W. R. Parry, "Hyperbolic geometry", in *Flavors of Geometry*, MSRI Publications 31, Cambridge University Press, 1997, 59–115 (the five models of hyperbolic space, including the Klein model).
+- R. Benedetti and C. Petronio, *Lectures on Hyperbolic Geometry*, Universitext, Springer, 1992, Chapter A (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §2.5 and §18.4 (not read; unverified).

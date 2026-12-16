@@ -21,7 +21,7 @@ For $n = 3$ the statement is trivial, since then $W_g = 0$ identically.
 
 ## Remarks
 
-The same conventions and both conclusions hold verbatim for a smooth pseudo-Riemannian metric $g$ of any signature, in particular for Lorentzian metrics in general relativity, with $|d\phi|_g^2 = g^{-1}(d\phi, d\phi)$, which may then be negative or zero (Wald, *General Relativity*, Appendix D). Stating that version needs the curvature of pseudo-Riemannian metrics, which the Riemannian pages linked here do not cover.
+The same conventions and both conclusions hold verbatim for a smooth pseudo-Riemannian metric $g$ of any signature, in particular for Lorentzian metrics in general relativity, with $|d\phi|_g^2 = g^{-1}(d\phi, d\phi)$, which may then be negative or zero (Wald, *General Relativity*, Appendix D; not read; unverified). Stating that version needs the curvature of pseudo-Riemannian metrics, which the Riemannian pages linked here do not cover.
 
 ## Depends on
 
@@ -47,7 +47,7 @@ The same conventions and both conclusions hold verbatim for a smooth pseudo-Riem
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §19.7 (the Weyl conformal curvature and its invariance under conformal rescaling of the metric).
-- J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176, Springer, 2018, Chapter 7 (the Schouten and Weyl tensors and their behaviour under conformal changes of metric).
-- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 1 (conformal changes of Riemannian metrics and the Weyl tensor).
-- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Appendix D (conformal transformations, including the invariance of the Weyl tensor with one index raised in any signature).
+- J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176, Springer, 2018, Chapter 7 (not read; unverified).
+- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 1 (not read; unverified).
+- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Appendix D (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §19.7 (not read; unverified).

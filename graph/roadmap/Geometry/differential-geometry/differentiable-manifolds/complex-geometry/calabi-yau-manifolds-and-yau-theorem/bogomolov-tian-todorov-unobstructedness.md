@@ -32,7 +32,5 @@ This node is to be broken down. A complete expansion needs the following prerequ
 
 ## Sources
 
-- F. A. Bogomolov, "Hamiltonian Kählerian manifolds", *Doklady Akademii Nauk SSSR* 243 (1978), 1101–1104; English translation in *Soviet Mathematics Doklady* 19 (1978), 1462–1465 (the case of compact Kähler manifolds with a holomorphic symplectic form).
-- G. Tian, "Smoothness of the universal deformation space of compact Calabi–Yau manifolds and its Petersson–Weil metric", in *Mathematical Aspects of String Theory* (S.-T. Yau, ed.), Advanced Series in Mathematical Physics 1, World Scientific, 1987, 629–646.
-- A. N. Todorov, "The Weil–Petersson geometry of the moduli space of SU(n ≥ 3) (Calabi–Yau) manifolds. I", *Communications in Mathematical Physics* 126 (1989), 325–346.
-- D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer, 2005, Chapter 6 (deformations of complex structures, the Maurer–Cartan equation and the Tian–Todorov theorem).
+- D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer, 2005, Chapter 6 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §31.14 (not read; unverified).

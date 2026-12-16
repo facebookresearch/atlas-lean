@@ -31,6 +31,5 @@ and let $\pi : \mathbb{P}^n \to \mathbb{H}^n$, $\pi(x) = \bigl( (1 + \|x\|^2) / 
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §2.5 (the conformal and projective representations of the hyperbolic plane and their relation) and §18.4 (hyperbolic geometry on the hyperboloid in Minkowski space).
-- R. Benedetti and C. Petronio, *Lectures on Hyperbolic Geometry*, Universitext, Springer, 1992, Chapter A (the hyperboloid, Klein, Poincaré disc and half-space models and the isometries between them).
-- J. W. Cannon, W. J. Floyd, R. Kenyon and W. R. Parry, "Hyperbolic geometry", in *Flavors of Geometry*, MSRI Publications 31, Cambridge University Press, 1997, 59–115 (the five models of hyperbolic space and the explicit maps between them).
+- R. Benedetti and C. Petronio, *Lectures on Hyperbolic Geometry*, Universitext, Springer, 1992, Chapter A (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §2.5 and §18.4 (not read; unverified).

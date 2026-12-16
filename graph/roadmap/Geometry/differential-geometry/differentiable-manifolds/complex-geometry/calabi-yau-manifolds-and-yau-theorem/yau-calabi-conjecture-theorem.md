@@ -42,7 +42,6 @@ This node is to be broken down. A complete expansion needs the following prerequ
 
 ## Sources
 
-- S.-T. Yau, "On the Ricci curvature of a compact Kähler manifold and the complex Monge–Ampère equation. I", *Communications on Pure and Applied Mathematics* 31 (1978), 339–411.
-- E. Calabi, "On Kähler manifolds with vanishing canonical class", in *Algebraic Geometry and Topology: A Symposium in Honor of S. Lefschetz*, Princeton University Press, 1957, 78–89.
-- D. D. Joyce, *Compact Manifolds with Special Holonomy*, Oxford Mathematical Monographs, Oxford University Press, 2000, Chapter 5 (the Calabi conjecture and its proof).
-- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 11 (Kähler–Einstein metrics and the Calabi conjecture).
+- D. D. Joyce, *Compact Manifolds with Special Holonomy*, Oxford Mathematical Monographs, Oxford University Press, 2000, Chapter 5 (not read; unverified).
+- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 11 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §31.14 (not read; unverified).

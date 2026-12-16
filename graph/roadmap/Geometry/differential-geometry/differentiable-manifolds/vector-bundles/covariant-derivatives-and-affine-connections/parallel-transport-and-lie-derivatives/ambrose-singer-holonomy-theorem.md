@@ -16,15 +16,15 @@ In particular, $\operatorname{Hol}^0_p(\nabla)$ is the trivial group if and only
 
 - [Holonomy group and restricted holonomy group of a connection](holonomy-group-and-restricted-holonomy.md)
 - [Parallel transport along a curve in a vector bundle](parallel-transport-along-curve.md)
-- [Curvature two-form and Bianchi identity of a bundle connection](../../vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/curvature-two-form-and-bianchi-identity.md)
+- [Curvature two-form and Bianchi identity of a bundle connection](../../local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/curvature-two-form-and-bianchi-identity.md)
 
 ## Proof depends on
 
 - [Holonomy group and restricted holonomy group of a connection](holonomy-group-and-restricted-holonomy.md)
 - [Parallel transport along a curve in a vector bundle](parallel-transport-along-curve.md)
-- [Curvature two-form and Bianchi identity of a bundle connection](../../vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/curvature-two-form-and-bianchi-identity.md)
-- [Principal G-bundle and connection one-form](../../vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
-- [Lie group](../../lie-groups/lie-group.md)
+- [Curvature two-form and Bianchi identity of a bundle connection](../../local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/curvature-two-form-and-bianchi-identity.md)
+- [Principal G-bundle and connection one-form](../../local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
+- [Lie group](../../../lie-theory/lie-groups/lie-group/lie-group.md)
 
 ## Expansion
 
@@ -39,7 +39,6 @@ This node is to be broken down. A complete expansion needs the following prerequ
 
 ## Sources
 
-- W. Ambrose and I. M. Singer, "A theorem on holonomy", *Transactions of the American Mathematical Society* 75 (1953), 428–443.
-- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapter II (the reduction theorem and the holonomy theorem of Ambrose and Singer) and Chapter III (the case of linear connections).
-- D. D. Joyce, *Compact Manifolds with Special Holonomy*, Oxford Mathematical Monographs, Oxford University Press, 2000, Chapter 2 (the Ambrose–Singer holonomy theorem for vector bundles).
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.2 and §15.8 (curvature as the infinitesimal failure of parallel transport around small loops).
+- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapters II and III (not read; unverified).
+- D. D. Joyce, *Compact Manifolds with Special Holonomy*, Oxford Mathematical Monographs, Oxford University Press, 2000, Chapter 2 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.2 and §15.8 (not read; unverified).

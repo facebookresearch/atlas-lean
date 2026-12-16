@@ -16,7 +16,7 @@ For a Riemannian manifold $(M, g)$, the holonomy group of $(M, g)$ is that of it
 
 ## Remarks
 
-By a separate theorem, $\operatorname{Hol}^0_p(\nabla)$ is a connected Lie subgroup of $\operatorname{GL}(E_p)$, $\operatorname{Hol}_p(\nabla)$ is a Lie subgroup with identity component $\operatorname{Hol}^0_p(\nabla)$, and $\pi_1(M, p)$ maps onto the countable quotient $\operatorname{Hol}_p(\nabla) / \operatorname{Hol}^0_p(\nabla)$ (Kobayashi and Nomizu, Vol. I, Chapter II). Its proof needs the theorem that an arcwise-connected subgroup of a Lie group is a Lie subgroup; it is a prerequisite of the [Ambrose–Singer holonomy theorem](ambrose-singer-holonomy-theorem.md), whose expansion lists it.
+By a separate theorem, $\operatorname{Hol}^0_p(\nabla)$ is a connected Lie subgroup of $\operatorname{GL}(E_p)$, $\operatorname{Hol}_p(\nabla)$ is a Lie subgroup with identity component $\operatorname{Hol}^0_p(\nabla)$, and $\pi_1(M, p)$ maps onto the countable quotient $\operatorname{Hol}_p(\nabla) / \operatorname{Hol}^0_p(\nabla)$ (Kobayashi and Nomizu, Vol. I, Chapter II; not read; unverified). Its proof needs the theorem that an arcwise-connected subgroup of a Lie group is a Lie subgroup; it is a prerequisite of the [Ambrose–Singer holonomy theorem](ambrose-singer-holonomy-theorem.md), whose expansion lists it.
 
 ## Depends on
 
@@ -28,7 +28,7 @@ By a separate theorem, $\operatorname{Hol}^0_p(\nabla)$ is a connected Lie subgr
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.2 and §15.7–15.8 (parallel transport around closed loops and its failure to return vectors to themselves).
-- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapter II (holonomy groups of connections in principal bundles, their Lie group structure and their dependence on the base point) and Chapter III (holonomy of linear connections).
-- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 10 (holonomy groups).
-- D. D. Joyce, *Compact Manifolds with Special Holonomy*, Oxford Mathematical Monographs, Oxford University Press, 2000, Chapter 2 (connections, curvature and holonomy groups).
+- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapters II and III (not read; unverified).
+- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 10 (not read; unverified).
+- D. D. Joyce, *Compact Manifolds with Special Holonomy*, Oxford Mathematical Monographs, Oxford University Press, 2000, Chapter 2 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.2 and §§15.7–15.8 (not read; unverified).

@@ -12,13 +12,13 @@ In particular $0 < \mu(\Delta) \le \pi$, $\alpha + \beta + \gamma < \pi$, and $\
 
 ## Remarks
 
-Since isometries preserve area and angles, the same formula holds for geodesic triangles in every model of the hyperbolic plane; for the Poincaré disc this uses the Cayley transform $z \mapsto (z - i)/(z + i)$, an isometry from $\mathbb{H}$ onto the disc (Katok, Chapter 1).
+Since isometries preserve area and angles, the same formula holds for geodesic triangles in every model of the hyperbolic plane; for the Poincaré disc this uses the Cayley transform $z \mapsto (z - i)/(z + i)$, an isometry from $\mathbb{H}$ onto the disc (Katok, Chapter 1; not read; unverified).
 
 ## Expansion
 
 This node is to be broken down. The proof reduces every triangle, by an isometry, to the configurations of the existing upper half-plane area pages, and needs the following prerequisites, each on its own page.
 
-1. **Möbius isometries.** $\operatorname{PSL}(2, \mathbb{R})$ acts on $\mathbb{H}$ by $z \mapsto (az + b)/(cz + d)$ through orientation-preserving isometries of the hyperbolic metric that preserve hyperbolic area, angles and the set of geodesic lines, and extend continuously to $\partial \mathbb{H} = \mathbb{R} \cup \{\infty\}$ (Katok, Chapter 1).
+1. **Möbius isometries.** $\operatorname{PSL}(2, \mathbb{R})$ acts on $\mathbb{H}$ by $z \mapsto (az + b)/(cz + d)$ through orientation-preserving isometries of the hyperbolic metric that preserve hyperbolic area, angles and the set of geodesic lines, and extend continuously to $\partial \mathbb{H} = \mathbb{R} \cup \{\infty\}$ (Katok, Chapter 1; not read; unverified).
 2. **Moving a vertex to $\infty$.** For every point of $\partial \mathbb{H}$ there is such an isometry sending it to $\infty$; for a finite vertex, one sends the ideal endpoint of an extended side to $\infty$ instead.
 3. **Decomposition.** A triangle with at most two ideal vertices is the difference of two triangles with a vertex at $\infty$, whose areas the existing pages compute; area is additive on such decompositions, and the angles of the pieces add up to those of the original triangle.
 4. **Nondegeneracy.** Three distinct points of $\overline{\mathbb{H}}$ not on one closed geodesic bound a region with nonempty interior, which gives $\mu(\Delta) > 0$.
@@ -36,7 +36,6 @@ None.
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §2.4 (the area of a hyperbolic triangle as its angle defect) and §18.4.
-- S. Katok, *Fuchsian Groups*, Chicago Lectures in Mathematics, University of Chicago Press, 1992, §1.4 (the Gauss–Bonnet formula for hyperbolic triangles, including triangles with vertices at infinity).
-- A. F. Beardon, *The Geometry of Discrete Groups*, Graduate Texts in Mathematics 91, Springer, 1983, Chapter 7 (hyperbolic triangles and their areas).
-- J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, 3rd ed., Graduate Texts in Mathematics 149, Springer, 2019 (area of hyperbolic triangles).
+- S. Katok, *Fuchsian Groups*, Chicago Lectures in Mathematics, University of Chicago Press, 1992, §1.4 (not read; unverified).
+- A. F. Beardon, *The Geometry of Discrete Groups*, Graduate Texts in Mathematics 91, Springer, 1983, Chapter 7 (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §2.4 and §18.4 (not read; unverified).

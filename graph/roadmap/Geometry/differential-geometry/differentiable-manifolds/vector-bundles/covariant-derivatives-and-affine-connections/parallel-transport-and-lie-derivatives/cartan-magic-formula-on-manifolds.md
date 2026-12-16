@@ -19,16 +19,16 @@ For $k = 0$ it reads $\mathcal{L}_X f = \iota_X (df) = X f$. Moreover:
 ## Depends on
 
 - [Lie derivative of tensor fields and differential forms](lie-derivative-of-tensors-and-forms.md)
-- [De Rham complex and de Rham cohomology](../../differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
-- [Smooth vector fields](../../symplectic-and-contact-geometry/weinstein-conjecture/smooth-vector-field.md)
+- [De Rham complex and de Rham cohomology](../../../differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
+- [Smooth vector fields](../../../symplectic-and-contact-geometry/weinstein-conjecture/smooth-vector-field.md)
 
 ## Proof depends on
 
 - [Lie derivative of tensor fields and differential forms](lie-derivative-of-tensors-and-forms.md)
-- [De Rham complex and de Rham cohomology](../../differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
+- [De Rham complex and de Rham cohomology](../../../differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-complex-and-cohomology.md)
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.6 (the Lie derivative of differential forms).
-- J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218, Springer, 2013, Chapter 14 (the invariant formula for $d$, interior multiplication, Cartan's magic formula and its corollary that $\mathcal{L}_X$ commutes with $d$).
-- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapter I (derivations of the algebra of differential forms and the relation $\mathcal{L}_X = d \circ \iota_X + \iota_X \circ d$).
+- J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218, Springer, 2013, Chapter 14 (not read; unverified).
+- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapter I (not read; unverified).
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.6 (not read; unverified).
