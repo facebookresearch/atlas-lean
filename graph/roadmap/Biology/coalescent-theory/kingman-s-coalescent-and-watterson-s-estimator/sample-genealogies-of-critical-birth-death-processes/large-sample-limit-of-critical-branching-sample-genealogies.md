@@ -28,8 +28,8 @@ So in the large-sample limit, the genealogy with prior $x^{-i}$ on the origin is
 - [Fixed-origin sample genealogy](coalescent-point-process-of-a-sample-from-a-critical-birth-death-tree.md)
 - [Node depths with an infinite time of origin](node-depth-law-with-infinite-time-of-origin.md)
 - [Posterior law of the time of origin](posterior-law-of-critical-branching-origin.md)
+- [Expected site frequency spectrum](fixed-origin-expected-site-frequency-spectrum.md)
 - [Mutation counts for a critical branching sample](mutation-counts-for-a-critical-branching-sample.md)
-- [Fixed-origin expected site frequency spectrum](fixed-origin-expected-site-frequency-spectrum.md)
 - [Uniform-origin expected site frequency spectrum](uniform-origin-expected-site-frequency-spectrum.md)
 - [Log-uniform-origin expected site frequency spectrum](log-uniform-origin-expected-site-frequency-spectrum.md)
 
@@ -37,8 +37,8 @@ So in the large-sample limit, the genealogy with prior $x^{-i}$ on the origin is
 
 - [Node depths with an infinite time of origin](node-depth-law-with-infinite-time-of-origin.md)
 - [Posterior law of the time of origin](posterior-law-of-critical-branching-origin.md)
+- [Expected site frequency spectrum](fixed-origin-expected-site-frequency-spectrum.md)
 - [Mutation counts for a critical branching sample](mutation-counts-for-a-critical-branching-sample.md)
-- [Fixed-origin expected site frequency spectrum](fixed-origin-expected-site-frequency-spectrum.md)
 - [Uniform-origin expected site frequency spectrum](uniform-origin-expected-site-frequency-spectrum.md)
 - [Log-uniform-origin expected site frequency spectrum](log-uniform-origin-expected-site-frequency-spectrum.md)
 
