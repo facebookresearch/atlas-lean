@@ -20,6 +20,7 @@ Let $R$ be an associative ring with identity. For every [cochain complex](../com
 - Define a morphism of complexes $f:X\to Y$ in an abelian category to be a quasi-isomorphism when the induced maps $H^n(X)\to H^n(Y)$ are isomorphisms for every $n$ (Spaltenstein, 1988, Introduction).
 - Prove that every bounded-below cochain complex in an abelian category with enough injectives admits a quasi-isomorphism into a bounded-below cochain complex of injective objects (used without proof in Spaltenstein, 1988, 3.6(1)).
 - Prove that every bounded-below cochain complex of injective objects in an abelian category is K-injective (used without proof in Spaltenstein, 1988, 3.6).
+- Prove that the category of left $R$-modules is a Grothendieck abelian category (not covered in Spaltenstein, 1988).
 
 ## Sources
 

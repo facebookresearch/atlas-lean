@@ -18,6 +18,8 @@ Let $\mathcal A$ be an abelian category in which direct limits exist and are exa
 - Define a morphism of complexes $f:X\to Y$ in an abelian category to be a quasi-isomorphism when the induced maps $H^n(X)\to H^n(Y)$ are isomorphisms for every $n$ (Spaltenstein, 1988, Introduction).
 - Prove that every bounded-above cochain complex in an abelian category with enough projectives admits a quasi-isomorphism from a bounded-above cochain complex of projective objects (used without proof in Spaltenstein, 1988, Example 3.2(a)).
 - Prove that every bounded-above cochain complex of projective objects in an abelian category with enough projectives is K-projective (used without proof in Spaltenstein, 1988, Example 3.2(a)).
+- Prove that if direct limits exist in $\mathcal A$ and are exact, and every bounded-above complex has a quasi-isomorphism from a complex in a class $\mathcal B$, then every complex in $\mathcal A$ has a quasi-isomorphism from the direct limit of a $\mathcal B$-special direct system (Spaltenstein, 1988, Lemma 3.3 and Theorem 3.4).
+- Prove that the class of K-projective complexes is closed under special direct limits (Spaltenstein, 1988, Corollary 2.8).
 - Define an abelian category as an additive category with kernels and cokernels in which every monomorphism is the kernel of a morphism and every epimorphism is the cokernel of a morphism (used without proof in Spaltenstein, 1988, Introduction).
 
 ## Sources
