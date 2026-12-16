@@ -9,13 +9,14 @@ The source first calls such a pair an $\epsilon$E-model, notes that the same pai
 
 ## Remarks
 
-The source defines: "**Definition 2.1.2.** Let $\mathcal L$ be a first order language of a countable signature, possibly containing equality, and let $\epsilon \in [0, 1]$. Then an $\epsilon$E-model for the language $\mathcal L$ consists of a classical first-order $\mathcal L$-model $\mathcal M$ together with a probability measure $\mathcal D$ over $M$ such that: 1. For all formulas $\phi = \phi(x_1, \ldots, x_n)$ and all $a_1, \ldots, a_{n-1} \in M$, the set $\{a_n \in M : (\mathcal M, \mathcal D) \models_\epsilon \phi(a_1, \ldots, a_n)\}$ is $\mathcal D$-measurable. 2. All relations of arity $n$ are $\mathcal D^n$-measurable (including equality, if it is in $\mathcal L$), and all functions of arity $n$ are measurable as functions from $(M^n, \mathcal D^n)$ to $(M, \mathcal D)$. In particular, constants are $\mathcal D$-measurable." (Section 2.1, p. 7), and later: "$(\mathcal M, \mathcal D)$ is an $\epsilon$E-model iff it's also an $\epsilon$F-model. Henceforward we will uniformly adopt the term $\epsilon$-model for this use case." (Section 2.2, p. 10).
+The source's claims beyond the statement above. In Section 2.2 (p. 10) the source defines $\epsilon$F-models by putting $\epsilon$F-truth in place of $\epsilon$E-truth in condition 1, observes that the set defined there through $\epsilon$F-truth is the complement of the set that the negated formula defines through $\epsilon$E-truth, concludes that a pair is an $\epsilon$E-model exactly when it is an $\epsilon$F-model, and from then on calls such pairs $\epsilon$-models.
 
 ## Depends on
 
 - [ε-truth in a structure with a probability measure](epsilon-truth.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
+- [Product σ-algebra from coordinate projections](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/product-sigma-algebras-and-sections/coordinate-product.md)
 - [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Sources
