@@ -1,6 +1,6 @@
 # Diophantine dense sets of constants in function fields of characteristic zero
 
-Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md) of characteristic zero, and let $K$ be a finitely generated regular extension of $k$.
+Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md) of [characteristic](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) zero, and let $K$ be a finitely generated regular extension of $k$, that is, a finitely generated field extension of $k$ such that $k$ is algebraically closed in $K$ and $K$ is separable over $k$.
 
 Let $\Sigma$ be a finite set of independent absolute values on $\mathbb{Q}$, and let $\mathbb{Q}_\Sigma = \prod_{v \in \Sigma} \mathbb{Q}_v$ be the $\Sigma$-completion of $\mathbb{Q}$, where $\mathbb{Q}_v$ is the completion of $\mathbb{Q}$ at $v$. Then there is a subset $\mathcal{C}$ of $K$, [Diophantine](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-diophantine-set.md) over $K$ with coefficients from $\mathbb{Q}$, such that $\mathcal{C} \subset k$ and $\mathcal{C} \cap \mathbb{Q}$ is dense in $\mathbb{Q}_\Sigma$.
 
@@ -16,8 +16,7 @@ Let $\Sigma$ be a finite set of independent absolute values on $\mathbb{Q}$, and
 
 ## Expansion
 
-- Define regular field extensions (used without definition in Moret-Bailly, Lemma 11.1).
-- Prove that for every elliptic curve $E$ over $\mathbb{Q}$ and every place $v$ of $\mathbb{Q}$, $E(\mathbb{Q}_v)$ has an open subgroup of finite index isomorphic to $\mathbb{Z}_p$ if $v$ is the $p$-adic place and to the circle group if $v$ is real (used without proof in Moret-Bailly, proof of Lemma 11.1).
+- Prove that for every elliptic curve $E$ over $\mathbb{Q}$ and every place $v$ of $\mathbb{Q}$, $E(\mathbb{Q}_v)$ has an open [subgroup](../../../GroupTheory/group-basics/subgroup.md) of finite index isomorphic to $\mathbb{Z}_p$ if $v$ is the $p$-adic place and to the circle group if $v$ is real (used without proof in Moret-Bailly, 2005, proof of Lemma 11.1).
 
 ## Sources
 

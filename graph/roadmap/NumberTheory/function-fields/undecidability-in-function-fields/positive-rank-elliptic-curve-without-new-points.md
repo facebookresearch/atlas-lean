@@ -1,6 +1,6 @@
 # Positive-rank elliptic curves over the rationals without new points in a regular extension
 
-Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md) of characteristic zero, and let $K$ be a finitely generated regular extension of $k$.
+Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md) of [characteristic](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) zero, and let $K$ be a finitely generated regular extension of $k$, that is, a finitely generated field extension of $k$ such that $k$ is algebraically closed in $K$ and $K$ is separable over $k$.
 
 There is an [elliptic curve](../../../AlgebraicGeometry/algebraic-curves/elliptic-curve-weierstrass.md) $E_1$ over $\mathbb{Q}$ with the following properties:
 
@@ -19,11 +19,10 @@ None.
 
 ## Expansion
 
-- Define regular field extensions (used without definition in Moret-Bailly, Lemma 11.1).
-- Prove that if $K$ is a finitely generated regular extension of a field $k$ of characteristic zero, of transcendence degree $n \ge 1$, then $K$ has a transcendence basis $(z_1, \dots, z_n)$ over $k$ such that $K$ is a regular extension of $k(z_1, \dots, z_{n-1})$ (Moret-Bailly, Section 2).
-- Prove that every rational map from the projective line to an elliptic curve is constant (used without proof in Moret-Bailly, proof of Lemma 11.1).
-- Prove that the elliptic curves over $k$ admitting a nonconstant $k$-morphism from a smooth projective geometrically connected curve $C$ over $k$ lie in finitely many isogeny classes over an algebraic closure of $k$ (used without proof in Moret-Bailly, proof of Lemma 11.1).
-- Prove that every elliptic curve $E_0$ over $\mathbb{Q}$ has a quadratic twist $E_1$ over $\mathbb{Q}$ with $E_1(\mathbb{Q})$ infinite (Moret-Bailly, Section 8).
+- Prove that if $K$ is a finitely generated regular extension of a field $k$ of characteristic zero, of transcendence degree $n \ge 1$, then $K$ has a [transcendence basis](../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/transcendence-basis.md) $(z_1, \dots, z_n)$ over $k$ such that $K$ is a regular extension of $k(z_1, \dots, z_{n-1})$ (Moret-Bailly, 2005, Section 2).
+- Prove that every rational map from the projective line to an elliptic curve is constant (used without proof in Moret-Bailly, 2005, proof of Lemma 11.1).
+- Prove that the elliptic curves over $k$ admitting a nonconstant $k$-morphism from a smooth projective geometrically connected curve $C$ over $k$ lie in finitely many isogeny classes over an algebraic closure of $k$ (used without proof in Moret-Bailly, 2005, proof of Lemma 11.1).
+- Prove that every elliptic curve $E_0$ over $\mathbb{Q}$ has a quadratic twist $E_1$ over $\mathbb{Q}$ with $E_1(\mathbb{Q})$ infinite (Moret-Bailly, 2005, Lemma 8.3.1).
 
 ## Sources
 
