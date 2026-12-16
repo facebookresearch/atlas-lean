@@ -195,6 +195,7 @@ private def delta : A →ₗ[R] (G → A) where
 omit [Fintype G] in
 private theorem delta_apply (a : A) (g : G) : delta (R := R) G a g = g • a - a := rfl
 
+omit [Fintype G] in
 private theorem delta_eq_zero_iff (a : A) : delta (R := R) G a = 0 ↔ ∀ g : G, g • a = a := by
   constructor
   · intro h g
@@ -558,7 +559,7 @@ end Points
 
 section Ev
 
-variable {X T : Scheme.{0}} [IsAffine T] (f : X ⟶ Spec (CommRingCat.of 𝒪)) (t : T ⟶ Spec (CommRingCat.of 𝒪))
+variable {X T : Scheme.{0}} (f : X ⟶ Spec (CommRingCat.of 𝒪)) (t : T ⟶ Spec (CommRingCat.of 𝒪))
   {ϖ : Γ(X, ⊤)} (d : ∀ n : ℕ, Γ(T, ⊤) →+* Γ(X, ⊤) ⧸ Ideal.span {ϖ ^ n})
 
 private noncomputable def evHom {B : Type} [CommRing B] (η : Γ(X, ⊤) →+* B) (N : ℕ)
@@ -580,7 +581,6 @@ variable (hdc : ∀ n : ℕ, (Ideal.Quotient.factor
     (Ideal.span_singleton_le_span_singleton.mpr (pow_dvd_pow ϖ (Nat.le_succ n)))).comp (d (n + 1)) = d n)
 
 include hdc in
-omit [IsAffine T] in
 private theorem evHom_add {B : Type} [CommRing B] (η : Γ(X, ⊤) →+* B) (N j : ℕ)
     (hN : ∀ a ∈ Ideal.span {ϖ ^ N}, η a = 0) (hNj : ∀ a ∈ Ideal.span {ϖ ^ (N + j)}, η a = 0) :
     evHom d η N hN = evHom d η (N + j) hNj := by
@@ -602,13 +602,11 @@ private theorem evHom_indep {B : Type} [CommRing B] (η : Γ(X, ⊤) →+* B) (N
   rintro m _ rfl h h'
   rfl
 
-omit [IsAffine T] in
 private theorem evHom_congr {B : Type} [CommRing B] {η η' : Γ(X, ⊤) →+* B} (e : η = η') (N : ℕ)
     (h : ∀ a ∈ Ideal.span {ϖ ^ N}, η a = 0) (h' : ∀ a ∈ Ideal.span {ϖ ^ N}, η' a = 0) :
     evHom d η N h = evHom d η' N h' := by
   subst e; rfl
 
-omit [IsAffine T] in
 private theorem comp_evHom {B B' : Type} [CommRing B] [CommRing B'] (φ : B →+* B') (η : Γ(X, ⊤) →+* B) (N : ℕ)
     (hN : ∀ a ∈ Ideal.span {ϖ ^ N}, η a = 0) (hN' : ∀ a ∈ Ideal.span {ϖ ^ N}, φ.comp η a = 0) :
     φ.comp (evHom d η N hN) = evHom d (φ.comp η) N hN' := by
@@ -619,7 +617,6 @@ private theorem comp_evHom {B B' : Type} [CommRing B] [CommRing B'] (φ : B →+
   intro r
   simp only [RingHom.comp_apply, Ideal.Quotient.lift_mk]
 
-omit [IsAffine T] in
 private theorem evHom_comp_baseHom (hdO : ∀ (n : ℕ) (o : 𝒪), d n (baseHom t o) = Ideal.Quotient.mk _ (baseHom f o))
     {B : Type} [CommRing B] [Algebra 𝒪 B] (η : Γ(X, ⊤) →+* B) (hη : η.comp (baseHom f) = algebraMap 𝒪 B)
     (N : ℕ) (hN : ∀ a ∈ Ideal.span {ϖ ^ N}, η a = 0) : (evHom d η N hN).comp (baseHom t) = algebraMap 𝒪 B := by
