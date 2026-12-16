@@ -33,8 +33,7 @@ In Mathlib, `f_W` is `WeierstrassCurve.Affine.polynomial`, `P_W` is
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>: Chapter II, Theorem 2.4, p. 52.
+* [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4, p. 52)][milne2021elliptic].
 -/
 
 @[expose] public section
@@ -84,10 +83,9 @@ Here `F[x', y']` is `F[X][Y]` with inner variable `x'` and outer variable `y'`, 
 `WeierstrassCurve.Affine.polynomial`, and the left side evaluates the polynomial of `W` mapped to
 `F[X][Y]` by constants at `u² x' + r` and `u³ y' + u² s x' + t`.
 
-Source: J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter II, Theorem 2.4(b), p. 52: the isomorphism
-`(x : y : z) ↦ (u² x + r z : u³ y + s u² x + t z : z)` between the curves of the two equations,
-with the coefficients of `W'`; the identity follows by expansion. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(b), p. 52)][milne2021elliptic]:
+the isomorphism `(x : y : z) ↦ (u² x + r z : u³ y + s u² x + t z : z)` between the curves of the
+two equations, with the coefficients of `W'`; the identity follows by expansion. -/
 theorem evalEval_polynomial_variableChange (W : WeierstrassCurve F) (C : VariableChange F) :
     (W.map (Polynomial.C.comp Polynomial.C)).toAffine.polynomial.evalEval
         (CC ((C.u : F) ^ 2) * Polynomial.C Polynomial.X + CC C.r)
@@ -118,9 +116,8 @@ Here `F[x', y']` is `F[X][Y]` with inner variable `x'` and outer variable `y'`, 
 `WeierstrassCurve.Affine.polynomialY`, `Q_W` is `-WeierstrassCurve.Affine.polynomialX`, and the
 left sides evaluate the polynomials of `W` mapped to `F[X][Y]` by constants at `x` and `y`.
 
-Source: J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter II, Theorem 2.4(b), p. 52, for the variable
-change and the coefficients of `W'`; the identities follow by expansion. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(b), p. 52)][milne2021elliptic],
+for the variable change and the coefficients of `W'`; the identities follow by expansion. -/
 theorem evalEval_partials_variableChange (W : WeierstrassCurve F) (C : VariableChange F) :
     (W.map (Polynomial.C.comp Polynomial.C)).toAffine.polynomialY.evalEval
         (CC ((C.u : F) ^ 2) * Polynomial.C Polynomial.X + CC C.r)
@@ -193,11 +190,10 @@ are `p, q ∈ A_W` with `p P_W + q Q_W = 1`.
 Here `A_W` is `WeierstrassCurve.Affine.CoordinateRing`, `P_W` is
 `WeierstrassCurve.Affine.polynomialY` and `Q_W` is `-WeierstrassCurve.Affine.polynomialX`.
 
-Source: J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter II, Theorem 2.4(a), p. 52: the curve of a
-Weierstrass equation is nonsingular if and only if `Δ ≠ 0`. The algebraic form is proved here: a
-maximal ideal containing both classes would give a singular point of `W` over its residue
-field. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(a), p. 52)][milne2021elliptic]:
+the curve of a Weierstrass equation is nonsingular if and only if `Δ ≠ 0`. The algebraic form is
+proved here: a maximal ideal containing both classes would give a singular point of `W` over its
+residue field. -/
 theorem exists_mul_add_mul_eq_one_of_Δ_ne_zero (W : WeierstrassCurve F) (hΔ : W.Δ ≠ 0) :
     ∃ p q : W.toAffine.CoordinateRing,
       p * AdjoinRoot.mk W.toAffine.polynomial W.toAffine.polynomialY +

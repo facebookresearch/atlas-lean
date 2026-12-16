@@ -27,8 +27,7 @@ point of `Spec R` is the projective curve of the reduced equation
 
 ## References
 
-* B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-  <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2.
+* [B. Conrad, *Minimal models for elliptic curves* (§2, p. 2)][conrad2015minimal].
 -/
 
 @[expose] public section
@@ -81,9 +80,8 @@ where `B_W` is free over `R` (the `Module.Free R W.CoordinateRingAtInfinity` ins
 (`WeierstrassCurve.flat_coordinateRingAtInfinity`). The source states this for `R` a discrete
 valuation ring, which is not used.
 
-Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2 ("the monicity of the
-leading terms in (2.1) implies that they are `R`-flat"). -/
+Source: [B. Conrad, *Minimal models for elliptic curves* (§2, p. 2)][conrad2015minimal]: the monic
+leading terms of the planar Weierstrass equation (2.1) make the planar model flat over `R`. -/
 instance flat_projectiveSchemeToSpec : Flat W.projectiveSchemeToSpec := by
   have := HasRingHomProperty.instIsZariskiLocalAtSource (P := @Flat) (Q := @RingHom.Flat)
   refine W.of_charts @Flat (fun f _ => inferInstance) ?_ ?_ <;>
@@ -96,8 +94,7 @@ finite presentation: `A_W` and `B_W` are finitely presented `R`-algebras. (It is
 quasi-compact, being proper (`WeierstrassCurve.isProper_projectiveSchemeToSpec`); this statement
 gives only the local property.)
 
-Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2. -/
+Source: [B. Conrad, *Minimal models for elliptic curves* (§2, p. 2)][conrad2015minimal]. -/
 instance locallyOfFinitePresentation_projectiveSchemeToSpec :
     LocallyOfFinitePresentation W.projectiveSchemeToSpec := by
   have := HasRingHomProperty.instIsZariskiLocalAtSource (P := @LocallyOfFinitePresentation)
@@ -111,8 +108,7 @@ commutative ring `R` and a prime `p` of `R`, the fibre of `Proj S_W ⟶ Spec R` 
 pullback along `Spec κ(p) ⟶ Spec R`, is isomorphic over `Spec κ(p)` to the projective curve of
 the image `W_{κ(p)}` of the equation (`WeierstrassCurve.baseChangeIso`).
 
-Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2. -/
+Source: [B. Conrad, *Minimal models for elliptic curves* (§2, p. 2)][conrad2015minimal]. -/
 noncomputable def fibreIso (p : Ideal R) [p.IsPrime] :
     pullback W.projectiveSchemeToSpec
         (Spec.map (CommRingCat.ofHom (algebraMap R p.ResidueField))) ≅

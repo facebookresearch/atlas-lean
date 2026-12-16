@@ -41,9 +41,8 @@ The source states flatness over a discrete valuation ring `R`; the argument here
 
 ## References
 
-* B. Conrad, *Minimal models for elliptic curves*, notes, 21 November 2015,
-  <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2: "the monicity of the
-  leading terms in (2.1) implies that they are `R`-flat".
+* [B. Conrad, *Minimal models for elliptic curves* (§2, p. 2)][conrad2015minimal]: the monic
+  leading terms of the planar Weierstrass equation (2.1) make the planar model flat over `R`.
 -/
 
 @[expose] public section
@@ -110,9 +109,8 @@ In particular `B_W` is a flat `R`-module (Mathlib's `Module.Flat.of_free`). The 
 flatness for `R` a discrete valuation ring, through `π` being a nonzerodivisor on `B_W`; this
 statement holds for every commutative ring `R`.
 
-Source: B. Conrad, *Minimal models for elliptic curves*, 2015,
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2 ("the monicity of the
-leading terms in (2.1) implies that they are `R`-flat"). -/
+Source: [B. Conrad, *Minimal models for elliptic curves* (§2, p. 2)][conrad2015minimal]: the monic
+leading terms of the planar Weierstrass equation (2.1) make the planar model flat over `R`. -/
 instance : Module.Free R W.CoordinateRingAtInfinity := by
   have : Module.Free (MvPolynomial (Fin 1) R) (AdjoinRoot W.monicPolynomialAtInfinity) :=
     .of_basis (AdjoinRoot.powerBasis' W.monic_monicPolynomialAtInfinity).basis
@@ -125,8 +123,7 @@ instance : Module.Free R W.CoordinateRingAtInfinity := by
 `h = w + a₁ z w + a₃ w² - z³ - a₂ z² w - a₄ z w² - a₆ w³`, is a flat `R`-module, being free.
 The source assumes `R` is a discrete valuation ring, which is not used.
 
-Source: B. Conrad, *Minimal models for elliptic curves*, 2015,
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2. -/
+Source: [B. Conrad, *Minimal models for elliptic curves* (§2, p. 2)][conrad2015minimal]. -/
 theorem flat_coordinateRingAtInfinity : Module.Flat R W.CoordinateRingAtInfinity :=
   inferInstance
 
@@ -135,8 +132,7 @@ commutative ring `R`. The coordinate ring at infinity `B_W = R[z, w] / (h)` is a
 presented `R`-algebra: a quotient of a polynomial ring in two variables by a principal ideal.
 The source assumes `R` is a discrete valuation ring, which is not used.
 
-Source: B. Conrad, *Minimal models for elliptic curves*, 2015,
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2. -/
+Source: [B. Conrad, *Minimal models for elliptic curves* (§2, p. 2)][conrad2015minimal]. -/
 instance : Algebra.FinitePresentation R W.CoordinateRingAtInfinity :=
   Algebra.FinitePresentation.quotient ⟨{W.polynomialAtInfinity}, by simp⟩
 
@@ -156,10 +152,9 @@ ring `R` and let `S` be a commutative `R`-algebra, for instance the residue fiel
 `W_S`, with `1 ⊗ z ↦ z` and `1 ⊗ w ↦ w` (`tensorCoordinateRingAtInfinityEquiv_tmul_zAtInfinity`,
 `tensorCoordinateRingAtInfinityEquiv_tmul_wAtInfinity`).
 
-Source: B. Conrad, *Minimal models for elliptic curves*, 2015,
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2 (the fibres of the
-projective Weierstrass curve are the plane cubics cut out by the reduced equation); stated here
-for the chart `Y ≠ 0`. -/
+Source: [B. Conrad, *Minimal models for elliptic curves* (§2, p. 2)][conrad2015minimal] (the
+fibres of the projective Weierstrass curve are the plane cubics cut out by the reduced equation);
+stated here for the chart `Y ≠ 0`. -/
 noncomputable def tensorCoordinateRingAtInfinityEquiv (S : Type*) [CommRing S] [Algebra R S] :
     S ⊗[R] W.CoordinateRingAtInfinity ≃ₐ[S] (W.baseChange S).CoordinateRingAtInfinity :=
   (Algebra.TensorProduct.tensorQuotientEquiv S _ S _).trans

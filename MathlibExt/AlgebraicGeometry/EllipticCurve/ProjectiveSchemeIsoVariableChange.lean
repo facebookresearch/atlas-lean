@@ -28,9 +28,8 @@ restriction is the affine variable change of `C` with `W' = C • W` is that var
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter II, Theorem 2.4(b), p. 52, and the proof of
-  Theorem 2.1(b), pp. 50–51.
+* [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(b), p. 52, and the proof of
+  Theorem 2.1(b), pp. 50–51)][milne2021elliptic].
 -/
 
 @[expose] public section
@@ -54,9 +53,9 @@ to the affine chart `Spec A_{C • W}` is `Spec` of the affine variable change
 the isomorphism `(x : y : z) ↦ (u² x + r z : u³ y + s u² x + t z : z)`
 (`WeierstrassCurve.projectiveSchemeVariableChangeIso`). The discriminant is not used.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter II, Theorem 2.4(b), p. 52 (the form of the
-isomorphism), and the proof of Theorem 2.1(b), pp. 50–51 (two maps agreeing on the affine part). -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(b), p. 52, and the proof of
+Theorem 2.1(b), pp. 50–51)][milne2021elliptic]: the form of the isomorphism (Theorem 2.4(b)), and
+two maps agreeing on the affine part (the proof of Theorem 2.1(b)). -/
 theorem eq_projectiveSchemeVariableChangeIso_hom (W : WeierstrassCurve F) (C : VariableChange F)
     (φ : (C • W).ProjectiveScheme ⟶ W.ProjectiveScheme)
     (hφ : φ ≫ W.projectiveSchemeToSpec = (C • W).projectiveSchemeToSpec)
@@ -74,9 +73,8 @@ isomorphism `A_W ≃ₐ[F] A_{C • W}`, `f ↦ f ∘ φ`, by which `φ` acts on
 (`WeierstrassCurve.affineChartAlgEquiv`) is the affine variable change of `C`, then `φ` is the
 isomorphism `(x : y : z) ↦ (u² x + r z : u³ y + s u² x + t z : z)`.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter II, Theorem 2.4(b), p. 52, and the proof of
-Theorem 2.1(b), pp. 50–51. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(b), p. 52, and the proof of
+Theorem 2.1(b), pp. 50–51)][milne2021elliptic]. -/
 theorem eq_projectiveSchemeVariableChangeIso_hom_of_affineChartAlgEquiv (W : WeierstrassCurve F)
     (C : VariableChange F) (φ : (C • W).ProjectiveScheme ⟶ W.ProjectiveScheme) [IsIso φ]
     (hO : (C • W).zeroSection ≫ φ = W.zeroSection)

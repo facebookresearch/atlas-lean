@@ -32,8 +32,8 @@ Hence the condition `v³ = v'²` does not depend on the choice of the local para
 
 ## References
 
-* B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-  <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>: proof of Corollary 2.9, p. 5.
+* [B. Conrad, *Minimal models for elliptic curves* (proof of Corollary 2.9,
+  p. 5)][conrad2015minimal].
 -/
 
 @[expose] public section
@@ -73,10 +73,10 @@ and three satisfy `ε^* a' = u² ε^* a` and `ε^* b' = u³ ε^* b`.
 The source takes `A` to be a local ring of the smooth locus along `ε` and these coefficients to be
 units; neither is needed here. That `A` is a domain comes from the normality of the model.
 
-Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, proof of Corollary 2.9, p. 5: "The
-pair `(v, v')` is well-defined up to the transformation `(v, v') ↦ (u² v, u³ v')` for
-`u ∈ R^×`, due to possible changes in the choice of `t`". -/
+Source: [B. Conrad, *Minimal models for elliptic curves* (proof of Corollary 2.9,
+p. 5)][conrad2015minimal]: changing the local parameter `t` changes the pair `(v, v')` of leading
+coefficients by `(v, v') ↦ (u² v, u³ v')` for a unit `u ∈ R^×`, and only to that extent is the
+pair determined. -/
 theorem exists_unit_restrictIdentity_eq_of_span_eq
     {t t' a b a' b' : M.𝒲.presheaf.stalk M.identityPoint}
     (ht : Ideal.span {t} = RingHom.ker M.restrictIdentity)
@@ -110,8 +110,8 @@ theorem exists_unit_restrictIdentity_eq_of_span_eq
 `exists_unit_restrictIdentity_eq_of_span_eq`, `(ε^* a')³ = (ε^* b')²` if and only if
 `(ε^* a)³ = (ε^* b)²`.
 
-Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, proof of Corollary 2.9, p. 5. -/
+Source: [B. Conrad, *Minimal models for elliptic curves* (proof of Corollary 2.9,
+p. 5)][conrad2015minimal]. -/
 theorem restrictIdentity_cube_eq_sq_iff_of_span_eq
     {t t' a b a' b' : M.𝒲.presheaf.stalk M.identityPoint}
     (ht : Ideal.span {t} = RingHom.ker M.restrictIdentity)
