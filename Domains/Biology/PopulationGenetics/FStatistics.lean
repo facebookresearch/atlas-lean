@@ -404,7 +404,7 @@ theorem rootSecondMoment_eq_mul_diagonal_mul_transpose [DecidableEq E] :
   refine Finset.sum_congr rfl fun e _ => ?_
   ring
 
-theorem posSemidef_rootSecondMoment [Finite P] : (Matrix.of M.rootSecondMoment).PosSemidef := by
+theorem posSemidef_rootSecondMoment : (Matrix.of M.rootSecondMoment).PosSemidef := by
   classical
   rw [rootSecondMoment_eq_mul_diagonal_mul_transpose]
   have hd : (Matrix.diagonal M.len).PosSemidef :=

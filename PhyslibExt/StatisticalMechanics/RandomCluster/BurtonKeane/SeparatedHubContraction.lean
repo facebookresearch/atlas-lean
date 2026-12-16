@@ -327,7 +327,7 @@ lemma bc112_leaf_isolated_in_cut (hd : 1 ≤ d) {ω : ConfigSpace (Sym2 (Site d)
 
 lemma bc112_leaves_not_reachable_in_cut (hd : 1 ≤ d) {ω : ConfigSpace (Sym2 (Site d))} {L R : ℕ}
     (hL : 3 ≤ L) {y : Site d} (hy : y ∈ bc112_hubs ω L R) {k₁ k₂ : ℤ}
-    (hk₁ : k₁ ∈ bc112_shifts) (hk₂ : k₂ ∈ bc112_shifts)
+    (hk₁ : k₁ ∈ bc112_shifts)
     (hub lv₁ lv₂ : ↑(bc112_carrier hd ω L R)) (hhub : (hub : Site d) = y)
     (hlv₁ : (lv₁ : Site d) = bc112_leaf hd y k₁) (hlv₂ : (lv₂ : Site d) = bc112_leaf hd y k₂)
     (hne : lv₁ ≠ lv₂) :
@@ -403,9 +403,9 @@ lemma bc112_separatedArmGraph_holds (hd : 1 ≤ d)
       · exact bc112_starGraph_hub_adj_leaf hd hzhub h1 (ιU z) v₁ hιUz hv₁s
       · exact bc112_starGraph_hub_adj_leaf hd hzhub h2 (ιU z) v₂ hιUz hv₂s
       · exact bc112_starGraph_hub_adj_leaf hd hzhub h3 (ιU z) v₃ hιUz hv₃s
-      · exact bc112_leaves_not_reachable_in_cut hd hL hzhub h1 h2 (ιU z) v₁ v₂ hιUz hv₁s hv₂s hv₁₂
-      · exact bc112_leaves_not_reachable_in_cut hd hL hzhub h1 h3 (ιU z) v₁ v₃ hιUz hv₁s hv₃s hv₁₃
-      · exact bc112_leaves_not_reachable_in_cut hd hL hzhub h2 h3 (ιU z) v₂ v₃ hιUz hv₂s hv₃s hv₂₃
+      · exact bc112_leaves_not_reachable_in_cut hd hL hzhub h1 (ιU z) v₁ v₂ hιUz hv₁s hv₂s hv₁₂
+      · exact bc112_leaves_not_reachable_in_cut hd hL hzhub h1 (ιU z) v₁ v₃ hιUz hv₁s hv₃s hv₁₃
+      · exact bc112_leaves_not_reachable_in_cut hd hL hzhub h2 (ιU z) v₂ v₃ hιUz hv₂s hv₃s hv₂₃
     · intro z hzbox hztri z' hz'box hz'tri hUeq
       have hzhub : z ∈ bc112_hubs ω L R := bc112_mem_hubs.mpr ⟨hzbox, hztri⟩
       have hz'hub : z' ∈ bc112_hubs ω L R := bc112_mem_hubs.mpr ⟨hz'box, hz'tri⟩

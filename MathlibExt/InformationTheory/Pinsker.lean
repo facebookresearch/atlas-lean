@@ -40,7 +40,7 @@ to the shared `Real.sum_mul_log_sum_div_sum_le_sum_mul_log_div` in
 `MathlibExt/InformationTheory/LogSum.lean`: filter `t` to the indices where
 `y a ≠ 0`, where the shared theorem's strict-positivity hypothesis holds, and
 the removed indices contribute `0` to every sum by `hac`. -/
-private lemma log_sum_le {α : Type*} [Fintype α] (x y : α → ℝ) (t : Finset α)
+private lemma log_sum_le {α : Type*} (x y : α → ℝ) (t : Finset α)
     (hx : ∀ a ∈ t, 0 ≤ x a) (hy : ∀ a ∈ t, 0 ≤ y a)
     (hac : ∀ a ∈ t, y a = 0 → x a = 0) :
     (∑ a ∈ t, x a) * Real.log ((∑ a ∈ t, x a) / (∑ a ∈ t, y a))
