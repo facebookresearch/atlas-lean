@@ -39,8 +39,8 @@ definition. The path measure is `markovChainMeasure` of
 
 ## References
 
-* S. P. Meyn and R. L. Tweedie, *Markov Chains and Stochastic Stability*, Springer, 1993,
-  authors' September 2005 online edition, <http://probability.ca/MT>.
+* [S. P. Meyn and R. L. Tweedie, *Markov Chains and Stochastic Stability* (§4.2.1, p. 89; §5.4,
+  p. 121; Theorem 15.0.1, p. 358)][meyn2005markov]
 -/
 
 public section
@@ -54,9 +54,9 @@ namespace MarkovChain
 /-- **Drift functions.** For a measurable space $X$, a drift function is a measurable function
 $V : X \to [1, \infty]$.
 
-Source: introduced here, as the domain of the drift of a Markov kernel; S. P. Meyn and
-R. L. Tweedie, *Markov Chains and Stochastic Stability*, use such functions $V \ge 1$ in their
-drift conditions. -/
+Source: introduced here, as the domain of the drift of a Markov kernel. The geometric drift
+condition of [S. P. Meyn and R. L. Tweedie, *Markov Chains and Stochastic Stability*
+(Theorem 15.0.1 (iii), (15.3), p. 358)][meyn2005markov] takes such a function $V \ge 1$. -/
 abbrev DriftFunction (X : Type*) [MeasurableSpace X] :=
   {V : X → ℝ≥0∞ // Measurable V ∧ ∀ x, 1 ≤ V x}
 
@@ -68,8 +68,11 @@ measure; predicates for small and petite sets and for cycles $(D_0, \dots, D_{d-
 $d$; a period predicate; a drift, an optional extended real, for each drift function and state; and
 a return time in $\mathbb{N} \cup \{\infty\}$ for each measurable set and path.
 
-Source: introduced here, to carry the notions of S. P. Meyn and R. L. Tweedie, *Markov Chains and
-Stochastic Stability*; the bundle of a Markov kernel fixes the formula of each field. -/
+Source: introduced here, to carry notions of [S. P. Meyn and R. L. Tweedie, *Markov Chains and
+Stochastic Stability* (§4.2.1, p. 89; §5.4, p. 121; Theorem 15.0.1, p. 358)][meyn2005markov]:
+$\varphi$-irreducibility through $L(x, A)$ (p. 89), cycles and the period (p. 121), and the petite
+sets, positive sets, invariant probabilities, return times and drift that the geometric ergodic
+theorem uses (p. 358). The bundle of a Markov kernel fixes the formula of each field. -/
 structure IrreducibilityPetiteSetsAperiodicity (X : Type*) [MeasurableSpace X] where
   /-- The hitting probability $L(x, A)$. -/
   hittingProbability : X → Set X → ℝ≥0∞
