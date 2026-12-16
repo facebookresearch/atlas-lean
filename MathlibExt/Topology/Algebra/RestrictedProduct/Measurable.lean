@@ -51,6 +51,7 @@ private theorem le_principal_compl (T : Finset ι) :
     (cofinite : Filter ι) ≤ 𝓟 ((↑T : Set ι)ᶜ) :=
   le_principal_iff.mpr T.finite_toSet.compl_mem_cofinite
 
+omit [∀ i, TopologicalSpace (R i)] in
 private theorem piece_eq_range (T : Finset ι) :
     piece (R := R) (A := A) T =
       Set.range (inclusion R A (le_principal_compl T)) := by
@@ -59,6 +60,7 @@ private theorem piece_eq_range (T : Finset ι) :
   simp only [piece, Set.mem_ofPred_eq, eventually_principal, Set.mem_compl_iff,
     Finset.mem_coe]
 
+omit [∀ i, TopologicalSpace (R i)] in
 private theorem iUnion_piece :
     (⋃ T : Finset ι, piece (R := R) (A := A) T) = Set.univ := by
   refine Set.eq_univ_of_forall fun y => ?_

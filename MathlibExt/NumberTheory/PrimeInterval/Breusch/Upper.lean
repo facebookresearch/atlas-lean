@@ -673,12 +673,13 @@ lemma U9_bridge (n : ℕ) (hn : 1 ≤ n) :
   unfold nu9
   rw [Int.cast_sum, Finset.sum_mul]
 
-/-- **Logarithms of primes are nonnegative.** For every prime $p$, $\log p \ge 0$. -/
-lemma U9_logp_nonneg {p : ℕ} (hp : p.Prime) : 0 ≤ Real.log ((p : ℕ) : ℝ) := by
-  have h1 : (1 : ℝ) ≤ ((p : ℕ) : ℝ) := by
-    have h2 : (2 : ℝ) ≤ ((p : ℕ) : ℝ) := by exact_mod_cast hp.two_le
-    linarith
-  exact Real.log_nonneg h1
+/-- **Logarithms of primes are nonnegative.** For every prime $p$, $\log p \ge 0$.
+
+Primality is not needed (the bound holds for every natural number); the hypothesis is kept only to
+preserve the original signature. -/
+@[deprecated "Use `Real.log_natCast_nonneg`." (since := "2026-12-15")]
+lemma U9_logp_nonneg {p : ℕ} (_hp : p.Prime) : 0 ≤ Real.log ((p : ℕ) : ℝ) :=
+  Real.log_natCast_nonneg p
 
 /-- **$G$ is at most its positive part.** For real $y$ let
 $G(y) = \sum_{m \mid 210} \mu(m) (\lfloor 2100y/m \rfloor_+ - \lfloor 1890y/m \rfloor_+ -
@@ -897,8 +898,8 @@ lemma U9_Bi_le (n : ℕ) (_hn : 1 ≤ n) (B : Finset ℕ)
       ≤ ∑ p ∈ Nat.primesBelow (⌊18900 * (n : ℝ) / jm⌋₊ + 1),
           Real.log ((p : ℕ) : ℝ) :=
         Finset.sum_le_sum_of_subset_of_nonneg hsub (by
-          intro p hp _
-          exact U9_logp_nonneg (Nat.mem_primesBelow.mp hp).2)
+          intro p _ _
+          exact Real.log_natCast_nonneg p)
     _ ≤ 18900 * (n : ℝ) / jm * Real.log 3.4 := U9_theta_le _ hYnn
 
 /-- **Contribution of primes with $p^2 > 2100n$.** Write $v_p(m)$ for the exponent of $p$ in $m$
@@ -941,9 +942,8 @@ lemma U9_B_le (n : ℕ) (hn : 1 ≤ n) :
       ((G9r ((n : ℝ) / ((p : ℕ) : ℝ)) : ℤ) : ℝ) * Real.log ((p : ℕ) : ℝ)
       ≤ ((((G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat : ℕ)) : ℝ)
         * Real.log ((p : ℕ) : ℝ) := by
-    intro p hp
-    obtain ⟨hpp, -⟩ := hBmem p hp
-    exact mul_le_mul_of_nonneg_right (U9_G_toNat _) (U9_logp_nonneg hpp)
+    intro p _
+    exact mul_le_mul_of_nonneg_right (U9_G_toNat _) (Real.log_natCast_nonneg p)
   have hM3 : ∀ p ∈ B, (G9r ((n : ℝ) / ((p : ℕ) : ℝ))).toNat ≤ 3 := by
     intro p hp
     apply U9_toNat_le3
@@ -1077,7 +1077,7 @@ lemma U9_Cterm_le (n p : ℕ) (hn : 1 ≤ n) (hp : p.Prime)
   have hnuR : ((nu9 p n : ℤ) : ℝ)
       ≤ ((Nat.log p (2100 * n) : ℕ) : ℝ) * 3 := by
     exact_mod_cast hnu_le
-  have hlogp := U9_logp_nonneg hp
+  have hlogp := Real.log_natCast_nonneg p
   calc ((nu9 p n : ℤ) : ℝ) * Real.log ((p : ℕ) : ℝ)
       ≤ ((((Nat.log p (2100 * n) : ℕ) : ℝ)) * 3) * Real.log ((p : ℕ) : ℝ) :=
         mul_le_mul_of_nonneg_right hnuR hlogp
