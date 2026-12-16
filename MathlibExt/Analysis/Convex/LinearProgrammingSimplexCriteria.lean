@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Order.Filter.Extr
 import Mathlib.LinearAlgebra.Matrix.DotProduct
@@ -55,7 +54,8 @@ solution of `A *ᵥ x = b` that vanishes off its columns.
 * D. Bertsimas, lecture slides for *Introduction to Mathematical Programming* (MIT
   15.081J/6.251J), MIT OpenCourseWare, Fall 2009,
   https://ocw.mit.edu/courses/6-251j-introduction-to-mathematical-programming-fall-2009/:
-  Lectures 4, 5, 6 and 8 (stated for minimization).
+  Lectures 3, 4, 5, 6 and 8 (stated for minimization, with a constraint matrix whose rows are
+  linearly independent).
 -/
 
 public section
@@ -115,7 +115,7 @@ private theorem dotProduct_le_of_feasible {A : Matrix (Fin m) (Fin n) ℝ} {b : 
   linarith
 
 /-- **Simplex optimality, unboundedness, and improvement criteria.** Let $A$ be a real
-$m\times n$ matrix of rank $m$, let $b\in\mathbb{R}^m$ and $c\in\mathbb{R}^n$, let
+$m\times n$ matrix, let $b\in\mathbb{R}^m$ and $c\in\mathbb{R}^n$, let
 $P=\{x\in\mathbb{R}^n : Ax=b,\ x\ge 0\}$ be the feasible set of the program of maximizing
 $c^\top x$ over $P$, and let $D=\{u\in\mathbb{R}^m : A^\top u\ge c\}$, with $u$ of any sign, be
 the feasible set of its dual program of minimizing $b^\top u$ over $D$; inequalities between
@@ -145,20 +145,19 @@ $j$ let $d=A_B^{-1}A_j$, where $A_j$ is column $j$ of $A$. Then:
    $c^\top x^B<c^\top x^{B'}$ if $\theta>0$, and also if $B$ is nondegenerate: $\bar b_r>0$ for
    every position $r$.
 
-The hypothesis that $A$ has rank $m$ is not used in the proof: it follows from the invertibility
-of $A_B$.
-
 Source: D. Bertsimas, lecture slides for *Introduction to Mathematical Programming* (MIT
-15.081J/6.251J), MIT OpenCourseWare, Fall 2009, the version read: Lecture 4, Slides 9–10 (basic
-directions, reduced costs and the optimality criterion), Lecture 5, Slides 5–8 (the change
-$\theta\,\bar c_j$ of the objective along a basic direction, unboundedness when the direction stays
-nonnegative, and the ratio test), Lecture 6, Slides 2–3 (one iteration: the new basis and its
-basic solution) and Lecture 8, Slides 7–9 (weak duality, and $c_B^\top A_B^{-1}$ as an optimal
-dual solution of equal cost). The slides minimize $c^\top x$, so their reduced costs and
-directions have the opposite signs; this theorem is the maximization form, obtained by replacing
-$c$ with $-c$ (derived here). -/
+15.081J/6.251J), MIT OpenCourseWare, Fall 2009, the version read: Lecture 3, Slide 2 (standard
+form and basic solutions), Lecture 4, Slides 9–10 (basic directions, reduced costs and the
+optimality criterion), Lecture 5, Slides 5–8 (the change $\theta\,\bar c_j$ of the objective
+along a basic direction, unboundedness when the direction stays nonnegative, and the ratio test),
+Lecture 6, Slides 2–3 (one iteration: the new basis and its basic solution) and Lecture 8,
+Slides 7–9 (weak duality, and $c_B^\top A_B^{-1}$ as an optimal dual solution of equal cost). The
+slides minimize $c^\top x$, so their reduced costs and directions have the opposite signs; this
+theorem is the maximization form, obtained by replacing $c$ with $-c$ (derived here). The slides
+also assume that the rows of $A$ are linearly independent (Lecture 3, Slide 2); this theorem does
+not, and the statement without that assumption is derived here. -/
 theorem simplex_optimality_unboundedness_improvement_criteria
-    (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ) (_hfull : A.rank = m)
+    (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ)
     (B : Fin m ↪ Fin n) (hB : IsUnit (A.submatrix id B).det)
     (hfeas : 0 ≤ (A.submatrix id B)⁻¹ *ᵥ b) :
     let P : Set (Fin n → ℝ) := {x | A *ᵥ x = b ∧ 0 ≤ x}
