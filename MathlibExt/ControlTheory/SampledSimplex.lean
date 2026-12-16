@@ -40,8 +40,8 @@ is in effect records the switching.
 
 * [K. L. Hobbs, M. L. Mote, M. C. L. Abate, S. D. Coogan and E. M. Feron, *Run time assurance for
   safety-critical systems: an introduction to safety filtering approaches for complex control
-  systems* (the section introducing the simplex architecture, pp. 27–28; latched implementations,
-  pp. 20–21; the implicit simplex filter, pp. 34–35)][hobbs2022runtime]
+  systems*, arXiv:2110.03506v2 (the section introducing the simplex architecture, pp. 27–28;
+  latched implementations, pp. 20–21; the implicit simplex filter, pp. 34–35)][hobbs2022runtime]
 -/
 
 public section
@@ -50,39 +50,45 @@ open Filter Set
 
 namespace ControlTheory
 
-/-- **Safety of a sampled simplex architecture with latency.** Let `X` be a type of states with a
-distance function `dist` (on `ℝⁿ` with a norm, `dist u v = ‖u - v‖`) and `x : ℝ → X` the state of
-a plant that evolves in continuous time under a primary or a backup controller. For `a b : ℝ` and
-`y : ℝ → X`, `primary a b y` (resp. `backup a b y`) means that on the time interval `[a, b]`, `y`
-is a trajectory of the plant under the primary (resp. backup) controller and some admissible
-disturbance; no property of these two predicates is assumed. The backup controller is in effect
-at the times in `B : Set ℝ` and the primary controller at the other times. From the first
-decision time `t 0` on, `x` follows the controller in effect: for `t 0 ≤ a ≤ b`, `primary a b x`
-if no time in the open interval `(a, b)` is in `B`, and `backup a b x` if every time in `(a, b)`
-is in `B` (so both hold when `a = b`). At the decision time `t k` the monitor has an estimate
-`xhat k` and a set `Q k`, and it either keeps the primary controller (`keep k`) or decides a switch
-to the backup controller (`¬ keep k`). Let `R ⊆ Safe` be sets of states, and assume:
+/-- **Safety of a sampled simplex architecture with latency.** Let $X$ be a set of states with a
+function $d : X \times X \to \mathbb{R}$, the distance, of which no property is assumed (on
+$\mathbb{R}^n$ with a norm, $d(u, v) = \|u - v\|$), and let $x : \mathbb{R} \to X$ be the state of
+a plant that evolves in continuous time under a primary or a backup controller. For reals $a, b$
+and a path $y : \mathbb{R} \to X$, two given predicates $\mathrm{Prim}(a, b, y)$ and
+$\mathrm{Back}(a, b, y)$ say that on the time interval $[a, b]$, $y$ is a trajectory of the plant
+under the primary, respectively the backup, controller and some admissible disturbance; no
+property of these two predicates is assumed. The backup controller is in effect at the times in a
+set $B \subseteq \mathbb{R}$ and the primary controller at the other times. From the first decision
+time $t_0$ on, $x$ follows the controller in effect: for $t_0 \le a \le b$, $\mathrm{Prim}(a, b, x)$
+holds if no time in the open interval $(a, b)$ is in $B$, and $\mathrm{Back}(a, b, x)$ holds if
+every time in $(a, b)$ is in $B$ (so both hold when $a = b$). At the decision time $t_k$ the
+monitor has an estimate $\hat x_k \in X$ and a set $Q_k \subseteq X$, and it either keeps the
+primary controller (the decision $K_k$ holds) or decides a switch to the backup controller ($K_k$
+fails). Let $R \subseteq \mathrm{Safe} \subseteq X$, let $\varepsilon$, $\delta$, $h_{\max}$ and
+$\ell_{\max}$ be reals, and assume:
 
-1. robust backup invariance: if `y a ∈ R` and `backup a b y` for every `b ≥ a`, then `y s ∈ R`
-   for every `s ≥ a`;
-2. sound lookahead: `dist (x (t k)) (xhat k) ≤ ε` for every `k`, and `Q k` contains `y (t k + τ)`
-   whenever `0 ≤ τ ≤ δ`, `primary (t k) (t k + τ) y` and `dist (y (t k)) (xhat k) ≤ ε`;
-3. timing: `t` is strictly increasing with `t k → ∞` as `k → ∞`, `t (k + 1) - t k ≤ hmax` for
-   every `k`, the latency bound `ℓmax` is nonnegative, a switch decided at `t k` takes effect
-   within `ℓmax` (some time in `[t k, t k + ℓmax]` is in `B`), and `hmax + ℓmax ≤ δ`;
-4. decision rule: `keep k` implies `Q k ⊆ R`, and switching is latched: if `a ∈ B` and
-   `t 0 ≤ a`, then every time `s ≥ a` is in `B`.
+1. robust backup invariance: for every time $a$ and every path $y$ with $y(a) \in R$ and
+   $\mathrm{Back}(a, b, y)$ for every $b \ge a$, $y(s) \in R$ for every $s \ge a$;
+2. sound lookahead: $d(x(t_k), \hat x_k) \le \varepsilon$ for every $k$, and $y(t_k + \tau) \in Q_k$
+   for every path $y$ and every $\tau$ with $0 \le \tau \le \delta$,
+   $\mathrm{Prim}(t_k, t_k + \tau, y)$ and $d(y(t_k), \hat x_k) \le \varepsilon$;
+3. timing: $t_0 < t_1 < \cdots$ with $t_k \to \infty$ as $k \to \infty$,
+   $t_{k+1} - t_k \le h_{\max}$ for every $k$, the latency bound satisfies $\ell_{\max} \ge 0$, a
+   switch decided at $t_k$ takes effect within $\ell_{\max}$ (some time in
+   $[t_k, t_k + \ell_{\max}]$ is in $B$), and $h_{\max} + \ell_{\max} \le \delta$;
+4. decision rule: $K_k$ implies $Q_k \subseteq R$, and switching is latched: if $a \in B$ and
+   $a \ge t_0$, then every time $s \ge a$ is in $B$.
 
-Nothing else relates `keep` and `B`; in particular the backup controller may take effect without
-a decided switch. If `keep 0`, or `t 0 ∈ B` and `x (t 0) ∈ R`, then `x s ∈ Safe` for every
-`s ≥ t 0`.
+Nothing else relates the decisions $K_k$ and the set $B$; in particular the backup controller may
+take effect without a decided switch. If $K_0$ holds, or $t_0 \in B$ and $x(t_0) \in R$, then
+$x(s) \in \mathrm{Safe}$ for every $s \ge t_0$.
 
 Source: [K. L. Hobbs, M. L. Mote, M. C. L. Abate, S. D. Coogan and E. M. Feron, *Run time
 assurance for safety-critical systems: an introduction to safety filtering approaches for complex
-control systems* (the section introducing the simplex architecture, with its plant, primary
-controller, backup controller, boundary monitor and decision logic, pp. 27–28; latched
-implementations, pp. 20–21; the implicit simplex filter, which uses an overapproximation of the
-reachable set and a robustly forward invariant backup set in the nondeterministic case,
+control systems*, arXiv:2110.03506v2 (the section introducing the simplex architecture, with its
+plant, primary controller, backup controller, boundary monitor and decision logic, pp. 27–28;
+latched implementations, pp. 20–21; the implicit simplex filter, which uses an overapproximation
+of the reachable set and a robustly forward invariant backup set in the nondeterministic case,
 pp. 34–35)][hobbs2022runtime]. The continuous-time composition with sampling and latency is
 derived here. -/
 theorem sampled_simplex_safety {X : Type*} [Dist X]
