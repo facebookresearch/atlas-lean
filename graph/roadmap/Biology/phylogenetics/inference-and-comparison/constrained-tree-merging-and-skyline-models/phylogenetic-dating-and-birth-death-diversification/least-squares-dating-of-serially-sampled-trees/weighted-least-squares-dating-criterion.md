@@ -8,7 +8,7 @@ A quotient with denominator $0$, and the inverse of $0$, are read as $0$. So for
 
 ## Remarks
 
-The source's claims beyond the statement above. To et al. (2016, “Preliminaries and Notation” and “Probabilistic Model and Objective Function”, Eqs. (1)–(4)) number the internal nodes of a rooted binary tree from $1$ to $n-1$ and the tips from $n$ to $2n-1$. With the tip dates known, they estimate the internal dates and a positive clock rate $\omega$. Their branch-length model is $b_i=\omega(t_i-t_{a(i)})+\varepsilon_i$, with independent centred Gaussian errors of variance $\omega(t_i-t_{a(i)})/s$. They fit the model using the weights based on the smoothed variances $\hat\sigma_i^2$ above.
+The source's claims beyond the statement above. To et al. (2016, “Preliminaries and Notation”) number the nodes of a rooted binary tree with $n$ tips: the internal nodes from $1$ to $n-1$, with the root as node $1$, and the tips from $n$ to $2n-1$. With the tip dates known, they estimate the internal dates and the clock rate $\omega$, which is positive (“Outline of the Approach”). Their branch-length model (“Probabilistic Model and Objective Function”, Eqs. (1)–(4)) is $b_i=\omega(t_i-t_{a(i)})+\varepsilon_i$, with independent centred Gaussian errors of variance $\omega(t_i-t_{a(i)})/s$. They fit the model using the weights based on the smoothed variances $\hat\sigma_i^2$ above.
 
 Results about the criterion are stated on pages of their own:
 
@@ -20,4 +20,4 @@ Results about the criterion are stated on pages of their own:
 
 ## Sources
 
-- T.-H. To, M. Jung, S. Lycett, O. Gascuel, "Fast dating using least-squares criteria and algorithms", *Systematic Biology* 65(1) (2016) 82–97, “Preliminaries and Notation”, “Probabilistic Model and Objective Function”, and “Outline of the Approach”, Eqs. (1)–(4) and (2b), <https://doi.org/10.1093/sysbio/syv068> (PMC4678253).
+- T.-H. To, M. Jung, S. Lycett, O. Gascuel, "Fast dating using least-squares criteria and algorithms", *Systematic Biology* 65(1) (2016) 82–97, “Preliminaries and Notation”, “Probabilistic Model and Objective Function”, and “Outline of the Approach”, Eqs. (1)–(4), <https://doi.org/10.1093/sysbio/syv068> (PMC4678253).
