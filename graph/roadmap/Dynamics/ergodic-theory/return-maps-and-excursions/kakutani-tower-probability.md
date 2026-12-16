@@ -36,10 +36,10 @@ where $1_D$ is the indicator of $D$. In particular, $Q_h(Y\times\{0\})=1/c$.
 - Prove that $M(B\times\{0\})=P(B)$ for every measurable $B\subseteq Y$ (Paulin, 2026–27, correction of Exercise E.18(2), p. 77).
 - Prove that $M(S_h(B\times\{j\}))=M(B\times\{j\})$ for finite $k\ge1$, measurable $B\subseteq\{h=k\}$, and $0\le j<k-1$ (Paulin, 2026–27, correction of Exercise E.18(2), p. 77).
 - Prove that $M(S_h(B\times\{k-1\}))=M(B\times\{k-1\})$ for finite $k\ge1$ and measurable $B\subseteq\{h=k\}$ (Paulin, 2026–27, correction of Exercise E.18(2), p. 77).
-- Prove that every $S_h$-invariant probability $R$ with conditional level-zero law $P$ satisfies $R(B\times\{j\})=R(Y\times\{0\})P(B)$ for finite $k\ge1$, measurable $B\subseteq\{h=k\}$, and $0\le j<k$ (Paulin, 2026–27, correction of Exercise E.18(2), p. 77).
+- Prove that every $S_h$-invariant probability $R$ with conditional level-zero law $P$ satisfies $R(B\times\{j\})=R(Y\times\{0\})P(B)$ for finite $k\ge1$, measurable $B\subseteq\{h=k\}$, and $0\le j<k$ (stated without proof in Paulin, 2026–27, correction of Exercise E.18(2), p. 77).
 - Prove that such a probability $R$ gives zero mass to $\{h=\infty\}\times\mathbb N$ (not covered in Paulin, 2026–27, correction of Exercise E.18(2), p. 77).
 - Prove that such an invariant probability $R$ satisfies $cR(Y\times\{0\})=1$ (not covered in Paulin, 2026–27, correction of Exercise E.18(2), p. 77).
-- Prove that two finite measures vanishing on $\{h=\infty\}\times\mathbb N$ agree if they agree on every measurable subset of every finite-height cell $\{h=k\}\times\{j\}$ (Paulin, 2026–27, correction of Exercise E.18(2), p. 77).
+- Prove that two finite measures vanishing on $\{h=\infty\}\times\mathbb N$ agree if they agree on every measurable subset of every finite-height cell $\{h=k\}\times\{j\}$ (not covered in Paulin, 2026–27, correction of Exercise E.18(2), p. 77).
 
 ## Depends on
 
