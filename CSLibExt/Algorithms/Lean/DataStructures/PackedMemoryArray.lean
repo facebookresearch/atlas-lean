@@ -41,10 +41,10 @@ Where this description leaves a choice open, the choices of Michael A. Bender, E
 Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section
 2.3, are made:
 
-* the implicit tree is perfect: the number of segments is a power of $2$, here $2^h$ (that source
-  asks for segments of $\Theta(\log P)$ slots each, $P$ the size of the array, without saying that
-  they all have the same size; that every segment has the same number $s$ of slots is this
-  module's choice);
+* the implicit tree is perfect, over $2^h$ segments (that source wants a power of two of them,
+  each with $\Theta(\log P)$ slots for $P$ the length of the whole array, and does not require
+  them to be equally long; giving every segment the same number $s$ of slots is this module's
+  choice);
 * the thresholds satisfy that source's
   $0 < \rho_{\mathrm{leaf}} < \rho_{\mathrm{root}} < \tau_{\mathrm{root}} < \tau_{\mathrm{leaf}}$
   with $\tau_{\mathrm{leaf}} = 1$, the upper threshold at the leaves;
@@ -63,10 +63,10 @@ placing it.
 
 When the segment exceeds its upper threshold and no ancestor window is within its thresholds, a
 case this description leaves open, that segment gives no result. That source rebuilds the
-structure in a new array whenever the number of elements changes by a constant factor; that
-rebuilding is not modelled, and the array is never resized. Neither this description nor that
-source covers a tree of height $0$: its single segment, both root and leaf, takes the root's
-thresholds.
+structure in a new array each time the number of elements has been multiplied or divided by a
+constant; that rebuilding is not modelled, and the array is never resized. Neither this
+description nor that source covers a tree of height $0$: its single segment, both root and leaf,
+takes the root's thresholds.
 -/
 
 @[expose] public section
@@ -168,9 +168,7 @@ noncomputable def density (s h d c : ℕ) : ℝ := (c : ℝ) / capacity s h d
 $\rho_{\mathrm{leaf}}$, $\rho_{\mathrm{root}}$ and $\tau_{\mathrm{root}}$, the lower thresholds at
 the leaves and at the root and the upper threshold at the root, with
 $0 < \rho_{\mathrm{leaf}} < \rho_{\mathrm{root}} < \tau_{\mathrm{root}} < 1$. The upper threshold
-at the leaves is $1$. These are the conditions
-$0 < \rho_d < \rho_0 < \tau_0 < \tau_d = 1$ of the source, whose $\rho_d$ and $\tau_d$ are the
-thresholds at the leaves, of depth $d$, and $\rho_0$ and $\tau_0$ those at the root.
+at the leaves is $1$.
 
 Source claims: The source presents the lower thresholds as what chiefly sets its structure apart
 from that of Itai, Konheim and Rodeh (Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
@@ -178,8 +176,9 @@ from that of Itai, Konheim and Rodeh (Michael A. Bender, Erik D. Demaine, Martí
 its authors post).
 
 Source: Michael A. Bender, Erik D. Demaine, Martín Farach-Colton, *Cache-Oblivious B-Trees*, SIAM
-Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post; that
-section bases its structure and analysis on Itai, Konheim and Rodeh, *A Sparse Table
+Journal on Computing 35(2) (2005), Section 2.3, pages 8–9 of the copy its authors post, whose
+conditions $0 < \rho_d < \rho_0 < \tau_0 < \tau_d = 1$, with $d$ the depth of the leaves, are these;
+that section bases its structure and analysis on Itai, Konheim and Rodeh, *A Sparse Table
 Implementation of Priority Queues* (ICALP 1981). -/
 structure Thresholds where
   /-- The lower density threshold $\rho_{\mathrm{leaf}}$ at the leaves. -/
@@ -327,7 +326,7 @@ inserting $x$ into $A$ when the stored elements of $A'$ are a permutation of $x$
 stored elements of $A$, and there are a segment $j$ of $x$ in $A$ and a depth $d$ such that:
 
 * placing $x$ in segment $j$ rebalances the ancestor of depth $d$ of segment $j$, in the sense
-  defined above for the depth an insertion rebalances: segment $j$ itself if, holding $x$, it
+  of the depth an insertion rebalances: segment $j$ itself if, holding $x$, it
   does not exceed its upper threshold, and otherwise the nearest ancestor that, holding $x$, is
   within its thresholds;
 * every slot outside the window $v$ of that ancestor has the same content in $A'$ as in $A$;
@@ -342,8 +341,8 @@ thresholds, no array results from inserting $x$ into $A$.
 Source claims: When the segment receiving the new element has no free slot, the source first goes up
 the tree to the nearest ancestor within its thresholds, spreads the elements of that ancestor evenly
 over its window, and then spreads the new element and the elements of the segment evenly over the
-segment. The source also rebuilds the structure in a new array each time the number of elements
-grows or shrinks by a constant factor (Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
+segment. The source also rebuilds the structure in a new array each time the number of elements has
+been multiplied or divided by a constant (Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
 *Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section 2.3, page 9 of the copy
 its authors post).
 
@@ -370,8 +369,8 @@ $N_i$ are bounded always qualifies, since an $N_0$ above them leaves no index to
 
 Source: derived here, after Michael A. Bender, Erik D. Demaine, Martín Farach-Colton,
 *Cache-Oblivious B-Trees*, SIAM Journal on Computing 35(2) (2005), Section 2.3, page 8 of the copy
-its authors post, which takes an array of size $P = cN$ for a constant $c$ and segments of
-$\Theta(\log P)$ slots. -/
+its authors post, which takes $P = cN$ slots for a constant $c$ and segments of $\Theta(\log P)$
+slots. -/
 def IsThetaSized {ι : Type*} {s h : ι → ℕ} (A : (i : ι) → PackedMemoryArray α (s i) (h i)) :
     Prop :=
   (fun i => ((s i * 2 ^ h i : ℕ) : ℝ))
