@@ -119,7 +119,7 @@ private theorem poch_nat_le (m k : ℕ) (hm : 1 ≤ m) :
             mul_le_mul_of_nonneg_left ih' hk1pos.le
         _ = ((k : ℝ) + 1) ^ ((p : ℝ) - 1) * ((k : ℝ) + 1) := by ring
 
-private theorem poch_ratio_rpow_bound (A C c : ℝ) (hA : A = C - c) (hC : 0 < C) (_hc : 0 < c) :
+private theorem poch_ratio_rpow_bound (A C c : ℝ) (hA : A = C - c) (hC : 0 < C) :
     ∃ M : ℝ, 0 < M ∧ ∀ᶠ k : ℕ in atTop,
       |(ascPochhammer ℝ (k + 1)).eval A / (ascPochhammer ℝ (k + 1)).eval C|
         ≤ M * (k : ℝ) ^ (-c) := by
@@ -250,10 +250,10 @@ private theorem rpow_succ_le (k : ℕ) (hk : 1 ≤ k) (p : ℝ) (hp : 0 ≤ p) :
 
 -- k-form eventual bound for tterm (β ≥ 1)
 private theorem tterm_event_bound (A C c : ℝ) (hA : A = C - c) (hC : 0 < C) (hc : 0 < c)
-    (n β : ℕ) (_hβn : β ≤ n) (_hnc : (n : ℝ) < c) (hβ1 : 1 ≤ β) :
+    (β : ℕ) (hβ1 : 1 ≤ β) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ k : ℕ in atTop,
       ‖tterm A C (β : ℝ) k‖ ≤ K * (k : ℝ) ^ ((β : ℝ) - 1 - c) := by
-  obtain ⟨M, hMpos, hevM⟩ := poch_ratio_rpow_bound A C c hA hC hc
+  obtain ⟨M, hMpos, hevM⟩ := poch_ratio_rpow_bound A C c hA hC
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hevM
   have hKnn : (0 : ℝ) ≤ M * 2 ^ c * 2 ^ ((β : ℝ) - 1) :=
     mul_nonneg (mul_nonneg hMpos.le (Real.rpow_nonneg (by norm_num) _))
@@ -332,7 +332,7 @@ private theorem summable_tterm (A C c : ℝ) (hA : A = C - c) (hC : 0 < C) (hc :
     have hH := hasSum_single (0 : ℕ) h0
     exact hH.summable
   · have hβ1 : 1 ≤ β := by omega
-    obtain ⟨K, _, hevK⟩ := tterm_event_bound A C c hA hC hc n β hβn hnc hβ1
+    obtain ⟨K, _, hevK⟩ := tterm_event_bound A C c hA hC hc β hβ1
     have hexp : (β : ℝ) - 1 - c < -1 := by
       have hβnR : (β : ℝ) ≤ (n : ℝ) := by exact_mod_cast hβn
       linarith
@@ -348,7 +348,7 @@ private theorem AC_event_bound (A C c : ℝ) (hA : A = C - c) (hC : 0 < C) (hc :
     ∃ KAC : ℝ, 0 ≤ KAC ∧ ∀ᶠ k : ℕ in atTop,
       |(ascPochhammer ℝ k).eval A / (ascPochhammer ℝ k).eval C|
         ≤ KAC * (k : ℝ) ^ (-c) := by
-  obtain ⟨M, hMpos, hevM⟩ := poch_ratio_rpow_bound A C c hA hC hc
+  obtain ⟨M, hMpos, hevM⟩ := poch_ratio_rpow_bound A C c hA hC
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hevM
   have hKnn : (0 : ℝ) ≤ M * 2 ^ c :=
     mul_nonneg hMpos.le (Real.rpow_nonneg (by norm_num) _)
@@ -377,7 +377,7 @@ private theorem vterm_succ (A C β : ℝ) (k : ℕ) : vterm A C β (k + 1) =
 private theorem tendsto_vterm (A C c : ℝ) (hA : A = C - c) (hC : 0 < C) (hc : 0 < c)
     (n β : ℕ) (hβn : β + 1 ≤ n) (hnc : (n : ℝ) < c) :
     Tendsto (vterm A C (β : ℝ)) atTop (𝓝 0) := by
-  obtain ⟨Kt, hKtnn, hevT⟩ := tterm_event_bound A C c hA hC hc n (β + 1) hβn hnc
+  obtain ⟨Kt, hKtnn, hevT⟩ := tterm_event_bound A C c hA hC hc (β + 1)
     (Nat.succ_le_succ (Nat.zero_le β))
   have hexp2 : ((((β + 1 : ℕ))) : ℝ) - 1 - c = (β : ℝ) - c := by push_cast; ring
   rw [hexp2] at hevT

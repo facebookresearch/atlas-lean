@@ -374,8 +374,8 @@ private lemma etaPair_norm_le_aux_zero (n : ℕ) (δ M : ℝ)
   exact div_nonneg hM hpos.le
 
 private lemma etaPair_deriv_bound (n : ℕ) (s : ℂ) (δ M : ℝ) (t : ℝ)
-    (hδpos : 0 < δ) (hδ : δ ≤ s.re) (hM : ‖s‖ ≤ M) (hs0 : s ≠ 0)
-    (ht1 : 2 * (n : ℝ) + 1 ≤ t) (_ht2 : t ≤ 2 * (n : ℝ) + 2) :
+    (hδpos : 0 < δ) (hδ : δ ≤ s.re) (hM : ‖s‖ ≤ M)
+    (ht1 : 2 * (n : ℝ) + 1 ≤ t) :
     ‖deriv (fun y : ℝ => (y : ℂ) ^ (-s)) t‖
       ≤ M / ((((n + 1 : ℕ) : ℝ)) ^ (δ + 1)) := by
   have hn_nonneg : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
@@ -454,7 +454,7 @@ private lemma etaPair_norm_le (n : ℕ) (s : ℂ) (δ M : ℝ)
       have hx2 : x ≤ b := (Set.mem_Icc.mp hx).2
       simp only [ha, hb] at hx1 hx2
       simp only [hf, hC]
-      exact etaPair_deriv_bound n s δ M x hδpos hδ hM hs0 hx1 hx2
+      exact etaPair_deriv_bound n s δ M x hδpos hδ hM hx1
     have hmvt : ‖f b - f a‖ ≤ C * ‖b - a‖ :=
       hconvex.norm_image_sub_le_of_norm_deriv_le hf_diff hbound hxs hys
     have hba : ‖b - a‖ = 1 := by
