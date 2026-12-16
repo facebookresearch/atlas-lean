@@ -155,7 +155,7 @@ private lemma relIndex_mul_card' {G : Type*} [Group G] (H K : Subgroup G) :
   rw [Subgroup.relIndex_bot_left, bot_inf_eq, Subgroup.relIndex_bot_left] at this
   rw [mul_comm, this]
 
-private lemma card_fiber_mul_card_range {K M : Type*} [Group K] [Group M] [Finite K]
+private lemma card_fiber_mul_card_range {K M : Type*} [Group K] [Group M]
     (f : K →* M) {z : M} (hz : z ∈ f.range) :
     Nat.card {l // f l = z} * Nat.card f.range = Nat.card K := by
   obtain ⟨l0, rfl⟩ := hz

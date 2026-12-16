@@ -669,7 +669,7 @@ lemma weightedThresholdLogRatio_isCobounded
     (Real.log_le_log hc hsig))
 
 lemma weightedThresholdSet_mem_of_selectedPhaseSum_pos
-    (d : Nat) {P : Type*} [Fintype P] [Nonempty P]
+    (d : Nat) {P : Type*} [Fintype P]
     (phaseJ : P -> Sym2 (Site d) -> Real)
     (hJ : forall a e, 0 < phaseJ a e)
     (Jmin Jmax q beta0 beta : Real) (hJmin : 0 < Jmin)
@@ -700,7 +700,7 @@ lemma weightedThresholdSet_mem_of_selectedPhaseSum_pos
   rw [hratio.limsup_eq]
 
 lemma weightedThresholdSet_nonempty_of_selectedPhaseSum_pos
-    (d : Nat) {P : Type*} [Fintype P] [Nonempty P]
+    (d : Nat) {P : Type*} [Fintype P]
     (phaseJ : P -> Sym2 (Site d) -> Real)
     (hJ : forall a e, 0 < phaseJ a e)
     (Jmin Jmax q beta0 beta : Real) (hJmin : 0 < Jmin)
@@ -723,7 +723,7 @@ def weightedSelectedPhaseHighBetaWitness
     0 < weightedSelectedPhaseSum d phaseJ hJ q hq betaStar
 
 lemma weightedHighBetaWitness_threshold_member
-    (d : Nat) {P : Type*} [Fintype P] [Nonempty P]
+    (d : Nat) {P : Type*} [Fintype P]
     (phaseJ : P -> Sym2 (Site d) -> Real)
     (hJ : forall a e, 0 < phaseJ a e)
     (Jmin Jmax q beta0 : Real) (hJmin : 0 < Jmin) (hq : 1 <= q)
@@ -739,7 +739,7 @@ lemma weightedHighBetaWitness_threshold_member
         hJmin hq hbetaStar hTheta⟩
 
 lemma weightedHighBetaWitness_threshold_nonempty
-    (d : Nat) {P : Type*} [Fintype P] [Nonempty P]
+    (d : Nat) {P : Type*} [Fintype P]
     (phaseJ : P -> Sym2 (Site d) -> Real)
     (hJ : forall a e, 0 < phaseJ a e)
     (Jmin Jmax q beta0 : Real) (hJmin : 0 < Jmin) (hq : 1 <= q)

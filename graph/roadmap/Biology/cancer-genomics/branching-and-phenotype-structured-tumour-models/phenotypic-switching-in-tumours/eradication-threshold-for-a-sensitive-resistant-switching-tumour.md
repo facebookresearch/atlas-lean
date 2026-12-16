@@ -13,7 +13,7 @@ If $w_{RS} < w_{RS}^*$, the matrix of the system has a positive eigenvalue, so $
 ## Proof depends on
 
 - [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md): applied to $J + cI$ for the positive eigenvector.
-- [Positive left Perron vector of an irreducible matrix](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/positive-left-perron-vector.md): for convergence of the composition from arbitrary nonzero nonnegative data.
+- [Positive left Perron vector of an irreducible matrix](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/left-perron-vector-of-an-irreducible-matrix.md): for convergence of the composition from arbitrary nonzero nonnegative data.
 
 ## Expansion
 

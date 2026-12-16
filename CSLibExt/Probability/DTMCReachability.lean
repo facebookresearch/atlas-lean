@@ -106,7 +106,7 @@ private theorem fin_one_eq_zero (k : Fin (0 + 1)) : k = 0 := by
     omega
   exact Fin.ext (by omega)
 
-theorem firstHit_zero_iff {S : Type*} [Fintype S]
+theorem firstHit_zero_iff {S : Type*}
     (A B : Finset S) (p : Fin (0 + 1) → S) :
     FirstHit A B p ↔ p 0 ∈ B := by
   constructor
@@ -162,7 +162,7 @@ theorem pathWeight_cons {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC S) (n 
     simp only [Fin.cons_succ]
   rw [h0, htail]
 
-theorem firstHit_cons_of_mem {S : Type*} [Fintype S]
+theorem firstHit_cons_of_mem {S : Type*}
     (A B : Finset S) (n : ℕ) (s0 : S) (tail : Fin (n + 1) → S)
     (hs : s0 ∈ B) :
     FirstHit A B (Fin.cons (n := n + 1) (α := fun _ : Fin (n + 1 + 1) => S)
@@ -174,7 +174,7 @@ theorem firstHit_cons_of_mem {S : Type*} [Fintype S]
     have hz : ((0 : Fin (n + 1 + 1)) : ℕ) = 0 := Fin.val_zero _
     omega
 
-theorem firstHit_cons_iff {S : Type*} [Fintype S]
+theorem firstHit_cons_iff {S : Type*}
     (A B : Finset S) (n : ℕ) (s0 : S) (tail : Fin (n + 1) → S)
     (hs : s0 ∉ B) :
     FirstHit A B (Fin.cons (n := n + 1) (α := fun _ : Fin (n + 1 + 1) => S)

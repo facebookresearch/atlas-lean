@@ -20,7 +20,7 @@ $$\frac1n\sum_{i=1}^n W_{ik}^2 = \frac1J\sum_{j=1}^J \alpha_{kj}^2 = \frac{(R_\S
 
 ## Remarks
 
-The source's claims beyond the statement above. "In particular, from Lemma 1, we easily deduce the following characterization of the penalty on *W* and *α*, which shows that the entries in the matrices *W* and *α* have similar standard deviation after optimization" (D. Risso et al., Nature Communications 9 (2018) 284, Methods, sentence introducing Corollary 1).
+The source's claims beyond the statement above. D. Risso et al. (Nature Communications 9 (2018) 284, Methods, sentence introducing Corollary 1) obtain from Lemma 1 a characterization of how the penalty acts on *W* and *α*, and say that it shows that after optimization the entries of *W* and of *α* have comparable standard deviations.
 
 ## Sources
 

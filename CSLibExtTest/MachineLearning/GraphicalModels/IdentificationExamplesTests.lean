@@ -397,9 +397,9 @@ private theorem idex_h_sum_observedLaw {α : Type*} [Fintype α] [Nonempty α] {
     have h2 := @BayesNet.marginal_qFactor_of_ancestral α inferInstance (Classical.decEq α)
       inferInstance _ c L (univ : Finset {i : Fin n // i ∉ L}) _
       (Finset.empty_subset _) (fun _ _ _ _ hw => absurd hw (Finset.notMem_empty _)) v
-    have huniv := @BayesNet.qFactor_univ α inferInstance (Classical.decEq α)
+    have huniv := @BayesNet.qFactor_univ α inferInstance
       inferInstance _ c L
-    have hempty := @BayesNet.qFactor_empty α inferInstance (Classical.decEq α)
+    have hempty := @BayesNet.qFactor_empty α inferInstance
       inferInstance _ c L v
     rw [huniv, hset, hempty] at h2
     exact h2

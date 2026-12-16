@@ -4,7 +4,7 @@ Let $G$ be a finite group and let $A$, $B$ be chain complexes of free $\mathbb{F
 
 ## Depends on
 
-- [Binary chain complexes of length two and their homology](binary-chain-complexes-of-length-two.md)
+- [Binary chain complex of length two](binary-short-complex.md)
 
 ## Sources
 

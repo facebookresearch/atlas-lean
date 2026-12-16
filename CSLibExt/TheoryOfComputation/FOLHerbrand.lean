@@ -168,7 +168,7 @@ private theorem finite_language {L : Language}
 private theorem ground_witness {L : Language.{0, 0}} {φ : L.BoundedFormula Empty 1}
     (hqf : φ.IsQF) (hground : Nonempty (L.Term Empty))
     (hvalid : ∀ (M : Type) [L.Structure M] [Nonempty M], M ⊨ φ.ex)
-    (M : Type) [L.Structure M] [Nonempty M] :
+    (M : Type) [L.Structure M] :
     ∃ t : L.Term Empty, M ⊨ instantiate t φ := by
   classical
   let S := Substructure.closure L (∅ : Set M)
