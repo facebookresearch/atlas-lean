@@ -64,8 +64,9 @@ resistances may be any real numbers.
 
 Source: derived here from the branch equations. The two readings are those of
 [T. R. Kuphaldt, *Lessons in Electric Circuits*, vol. I (ch. 8, "Kelvin (4-wire) Resistance
-Measurement")][kuphaldt2015lessons], where the sense leads carry very little current; here they
-carry none. -/
+Measurement")][kuphaldt2015lessons], for the resistances of real wires and a component, with sense
+leads that carry very little current; here the resistances may be any real numbers and the sense
+leads carry none. -/
 public theorem twoWireFourWire_readings
     (I Rx r₁ r₂ s₁ s₂ : ℝ)
     (hI : I ≠ 0)
