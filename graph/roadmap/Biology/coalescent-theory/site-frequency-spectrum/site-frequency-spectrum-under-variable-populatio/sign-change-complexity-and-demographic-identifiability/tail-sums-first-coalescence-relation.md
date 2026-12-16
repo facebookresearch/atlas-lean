@@ -36,9 +36,9 @@ None.
 
 ## Expansion
 
-- Prove that $\psi_{n,k}=\sum_{m=k}^{n}a_{km}c_m$ for $2\le k\le n$ (used without proof in Bhaskar and Song, 2014, §2.2, eq. (8), citing A. Polanski, A. Bobrowski and M. Kimmel, “A note on distributions of times to coalescence, under time-dependent population size”, 2003).
+- Prove that $\psi_{n,k}=\sum_{m=k}^{n}a_{km}c_m$ for $2\le k\le n$ (used without proof in Bhaskar and Song, 2014, §3, proof of Lemma 1, eq. (8), citing A. Polanski, A. Bobrowski and M. Kimmel, “A note on distributions of times to coalescence, under time-dependent population size”, 2003).
 
 ## Sources
 
-- A. Bhaskar and Y. S. Song, *Descartes' rule of signs and the identifiability of population demographic models from genomic variation data*, The Annals of Statistics 42(6) (2014), 2469–2493, doi:10.1214/14-AOS1264. §2.1, eq. (3); §2.2, proof of Lemma 1, eq. (8) and the invertibility of $A$.
+- A. Bhaskar and Y. S. Song, *Descartes' rule of signs and the identifiability of population demographic models from genomic variation data*, The Annals of Statistics 42(6) (2014), 2469–2493, doi:10.1214/14-AOS1264. §2.1, eq. (3); §3, proof of Lemma 1, eq. (8) and the invertibility of $A$.
 - Original result: A. Polanski, A. Bobrowski and M. Kimmel, *A note on distributions of times to coalescence, under time-dependent population size*, Theor. Popul. Biol. 63 (2003), 33–40, doi:10.1016/s0040-5809(02)00010-2.

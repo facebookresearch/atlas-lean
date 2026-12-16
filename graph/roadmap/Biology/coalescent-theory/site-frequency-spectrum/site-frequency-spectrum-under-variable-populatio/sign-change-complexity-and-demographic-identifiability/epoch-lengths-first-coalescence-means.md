@@ -24,10 +24,10 @@ Under a coalescent with variable population size, for a sample of $n \ge 2$ line
 
 ## Expansion
 
-- Prove that, if mutations occur at a known rate $\theta/2>0$ per unit of the coalescent time scale in which $T_{m,m}$ and $c_m$ are measured, the absolute expected counts $(\theta/2)\gamma_{n,b}$ of segregating sites subtending $b$ leaves determine $(c_2,\ldots,c_n)$ (Bhaskar and Song, 2014, §2.2, proof of Lemma 1).
+- Prove that, if mutations occur at a known rate $\theta/2>0$ per unit of the coalescent time scale in which $T_{m,m}$ and $c_m$ are measured, the absolute expected counts $(\theta/2)\gamma_{n,b}$ of segregating sites subtending $b$ leaves determine $(c_2,\ldots,c_n)$ (Bhaskar and Song, 2014, §3, proof of Lemma 1).
 - Prove that the normalized spectrum $(\xi_{n,1},\ldots,\xi_{n,n-1})$ does not determine the common positive multiplicative constant of $(c_2,\ldots,c_n)$, even when $\theta$ is known (not covered in Bhaskar and Song, 2014, §2.2).
 - Define the infinite-sites model of mutation on the coalescent genealogy, under which every mutation occurs at a site that has never mutated before, so that every polymorphic site of the sample is dimorphic, carrying one mutant and one ancestral allele (Bhaskar and Song, 2014, §2.1).
-- Prove that $\xi_{n,b}=\gamma_{n,b}/\sum_{j=1}^{n-1}\gamma_{n,j}$ (Bhaskar and Song, 2014, §2.2, proof of Lemma 1).
+- Prove that $\xi_{n,b}=\gamma_{n,b}/\sum_{j=1}^{n-1}\gamma_{n,j}$ (stated without proof in Bhaskar and Song, 2014, §3, proof of Lemma 1).
 
 ## Sources
 
