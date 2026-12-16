@@ -115493,6 +115493,7 @@
 "MathlibExt.Combinatorics.LacunaryAvoidingBoundedGapSumsetErdosProblem1112Wanted.HasLacunaryThreshold": "3aa3996e7de68c71",
 "MathlibExt.Combinatorics.LacunaryAvoidingBoundedGapSumsetErdosProblem1112Wanted.lacunaryThresholdGapsTwoThreeThreeFold": "fac15c4ac93dd882",
 "MathlibExt.Combinatorics.LacunaryAvoidingBoundedGapSumsetErdosProblem1112Wanted.lacunaryThresholdGapsTwoThreeThreeFold_refuted": "7e43446f7378e87e",
+"MathlibExt.Combinatorics.LeakyUniqueWitnessThreeBanks.recover": "ab5106cef8135360",
 "MathlibExt.Combinatorics.LineCompatibleSequencesErdosProblem733Wanted.lineCompatibleCount": "756cf0ac0381bad5",
 "MathlibExt.Combinatorics.LineCompatibleSequencesErdosProblem733Wanted.lineCompatibleCountSubexponential": "52e40872ffbc82be",
 "MathlibExt.Combinatorics.LineCompatibleSequencesErdosProblem733Wanted.lineCompatibleCountSubexponential_holds": "f8e13e290fd0b6fd",
