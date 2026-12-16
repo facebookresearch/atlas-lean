@@ -13,7 +13,7 @@ The [tiling problem with a fixed origin and an eventually constant left column](
 
 ## Expansion
 
-- Prove that the set of Turing machines that halt on the blank tape is $\Sigma^0_1$-hard (used without proof in Rybakov, Corollary 10.3).
+- Prove that the set of Turing machines that halt on the blank tape is $\Sigma^0_1$-hard (used without proof in Rybakov, 2026, Corollary 10.3).
 
 ## Sources
 
