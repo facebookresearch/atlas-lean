@@ -73,10 +73,11 @@ open WantedExt.Economics.RandomFullMatchingIndependentInTypesWanted
 $\Omega$ a set of sample points, each with a σ-algebra, let $\lambda$ be a measure on $I$ and $P$ a
 measure on $\Omega$, let $\mathcal W$ be a σ-algebra on $I \times \Omega$, let $K$ be a natural
 number, and let $\alpha$ map each agent to a type in $\{1, \dots, K\}$, with $p$ the image of
-$\lambda$ under $\alpha$. A full matching is a bijection $\varphi$ of $I$ with $\varphi(i) \ne i$
-and $\varphi(\varphi(i)) = i$ for every agent $i$. A map $\pi$ from $I \times \Omega$ to $I$ is a
-random full matching independent in types when the following hold, where
-$g(i, \omega) = \alpha(\pi(i, \omega))$ is the type of the partner of agent $i$ at $\omega$:
+$\lambda$ under $\alpha$, read as the Dirac measure at one fixed type when $\alpha$ is not
+$\lambda$-almost everywhere measurable. A full matching is a bijection $\varphi$ of $I$ with
+$\varphi(i) \ne i$ and $\varphi(\varphi(i)) = i$ for every agent $i$. A map $\pi$ from
+$I \times \Omega$ to $I$ is a random full matching independent in types when the following hold,
+where $g(i, \omega) = \alpha(\pi(i, \omega))$ is the type of the partner of agent $i$ at $\omega$:
 
 - for every $\omega \in \Omega$, the map $i \mapsto \pi(i, \omega)$ is a full matching;
 - $g$ is measurable for $\mathcal W$;
