@@ -14,4 +14,5 @@ Let $F=\mathbb{F}_q$ be a finite field of odd order and $G=\mathrm{GL}_2(F)$. Th
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.2, conclusion after Proposition 5.25.1, p. 138.
+- P. Etingof et al., *Introduction to representation theory*, §5.25.2, conclusion after Proposition 5.25.1, p. 138.
+- E. Kowalski, [*Representation theory*](https://people.math.ethz.ch/~kowalski/representation-theory.pdf), version of 17 February 2017, §4.6.4, p. 175 (abelianization by the determinant and its characters); Remark 4.6.12(2), p. 181, extends the calculation to finite fields of odd order, as assumed here.

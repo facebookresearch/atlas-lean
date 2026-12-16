@@ -18,3 +18,4 @@ How the radius of convergence, the positions of poles, and the support of a coef
 - [Supercritical sequence generating function](supercritical-sequence.md)
 - [Location and order of the first poles of a supercritical sequence](supercritical-sequence-poles.md)
 - [Coefficients of a strongly aperiodic supercritical sequence](supercritical-sequence-coefficients.md)
+- [Asymptotic number of representations by coprime generators](coprime-generator-representation-count.md)

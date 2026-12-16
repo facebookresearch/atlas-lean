@@ -20,11 +20,11 @@ depend on $n$, on the tie-breaking rule or on the choice of the points. If $d = 
 
 ## Remarks
 
-*The source.* Bubeck, Munos, Stoltz and Szepesvári state: "Consider HOO tuned with parameters such that Assumptions A1
-and A2 hold for some dissimilarity $\ell$. Let $d$ be the $4\nu_1/\nu_2$–near-optimality dimension of the mean-payoff
-function $f$ w.r.t. $\ell$. Then, for all $d' > d$, there exists a constant $\gamma$ such that for all $n \ge 1$,
-$\mathbb E\big[R_n\big] \le \gamma n^{(d'+1)/(d'+2)} \big(\ln n\big)^{1/(d'+2)}$" (Theorem 6, Section 4.2,
-p. 1670), with their Assumptions A1 and A2 of Section 4.1 (pp. 1665–1666).
+*The source.* Bubeck, Munos, Stoltz and Szepesvári's Theorem 6 (Section 4.2, p. 1670) runs HOO with parameters for
+which A1 and A2 hold for some dissimilarity $\ell$, and writes $d$ for the $4\nu_1/\nu_2$–near-optimality dimension of
+the mean-payoff function $f$ relative to $\ell$; for each $d' > d$ it then finds a constant $\gamma$ with
+$\mathbb E\big[R_n\big] \le \gamma n^{(d'+1)/(d'+2)} \big(\ln n\big)^{1/(d'+2)}$ for all $n \ge 1$. Their Assumptions
+A1 and A2 are those of Section 4.1 (pp. 1665–1666).
 
 *A modified statement.* The statement is modified for $n = 1$: there the source's right side is $0$, while
 $\mathbb E[R_1] = f^* - \mathbb E[f(X_1)]$ can be positive, so the bound is stated for $n \ge 2$.
