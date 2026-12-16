@@ -17,8 +17,7 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.TailSelMPR
 * `tsc_tailSelMP_at_s_eq_t` for the FK mass on the complete graph `K₂` at `p = 1/2`, `q = 2`,
   an arbitrary observable and `t = s = 1`;
 * `tsc_restrictedSum_at_s_eq_t`: the restricted-sum identity at `s = t`, same instance;
-* `tsc_stopValC_stable` applied to two configurations agreeing on the prefix;
-* `tsc_stopValC_determinesC`: the observable is determined at its stopping step.
+* `tsc_stopValC_stable` applied to two configurations agreeing on the prefix.
 -/
 
 @[expose] public section
@@ -52,6 +51,6 @@ example {n : ℕ} (σ : Fin n ≃ Sym2 (Fin 2)) (f : ConfigSpace (Sym2 (Fin 2)) 
 example {n : ℕ} (σ : Fin n ≃ Sym2 (Fin 2)) (f : ConfigSpace (Sym2 (Fin 2)) → ℝ)
     (X : ConfigSpace (Sym2 (Fin 2))) :
     detAtC (σ : Fin n → Sym2 (Fin 2)) f X (stopValC σ f X) :=
-  tsc_stopValC_determinesC σ f X
+  Nat.find_spec (⟨n, detAtC_card σ f X⟩ : ∃ t, detAtC (σ : Fin n → Sym2 (Fin 2)) f X t)
 
 end PhyslibExtTest.StatisticalMechanics.RandomCluster.Sharpness.TailSelMPRecovery
