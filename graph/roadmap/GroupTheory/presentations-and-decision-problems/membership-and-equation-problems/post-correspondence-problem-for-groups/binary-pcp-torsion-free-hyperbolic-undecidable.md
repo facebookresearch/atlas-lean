@@ -20,7 +20,7 @@ Neither of the maps $g, h$ used in the proof is injective. By contrast, the clas
 
 ## Expansion
 
-- Define a [hyperbolic group](../../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md) to be non-elementary if it is neither finite nor virtually cyclic (used without definition in Ciobanu, Levine and Logan, 2024, Section 3).
+- Define a [hyperbolic group](../../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md) to be non-elementary if it is neither finite nor virtually cyclic (used without proof in Ciobanu, Levine and Logan, 2024, Section 2, paragraph "The verbal PCP", and Section 6, paragraph "Hyperbolic groups").
 - Prove that the group of [the seed-group lemma](two-generated-torsion-free-hyperbolic-perfect-group.md) is non-elementary (not covered in Ciobanu, Levine and Logan, 2024, proof of Theorem 3.3).
 - Prove that for every finitely presented group $Q$ and non-elementary hyperbolic group $H$ there exists a short exact sequence $1 \to N \to \Gamma \to Q \to 1$ such that $\Gamma$ is hyperbolic and $N$ is a homomorphic image of $H$ (used without proof in Ciobanu, Levine and Logan, 2024, Theorem 3.1, citing Belegradek and Osin, Rips construction and Kazhdan property (T), 2008).
 - Prove that for every torsion-free non-elementary hyperbolic group $H$ and torsion-free finitely presented group $Q$, the group $\Gamma$ of that construction can be taken torsion-free (used without proof in Ciobanu, Levine and Logan, 2024, proof of Theorem 3.3, citing Belegradek and Osin, Rips construction and Kazhdan property (T), 2008, Theorem 1.1.d).
