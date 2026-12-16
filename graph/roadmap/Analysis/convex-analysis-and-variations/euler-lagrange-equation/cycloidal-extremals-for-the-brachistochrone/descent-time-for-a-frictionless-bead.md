@@ -1,23 +1,18 @@
 # Descent time for a frictionless bead
 
-Take the downward vertical coordinate to be positive and let $g>0$ be constant gravitational acceleration. A bead starts from rest at $(0,0)$ and moves without friction along a graph $y=u(x)$ to $(a,b)$ with $a,b>0$. For the graph in this bead problem the travel-time functional is
+Take the downward vertical coordinate to be positive and let $g>0$ be constant gravitational acceleration. A bead starts from rest at $(0,0)$ and moves without friction along a graph $y=u(x)$ to $(a,b)$ with $a,b>0$. For $u$ continuous on $[0,a]$, continuously differentiable and strictly positive on $(0,a]$, the travel-time functional is
 
 $$
 \mathcal T[u]=\int_0^a\sqrt{\frac{1+u'(x)^2}{2g\,u(x)}}\,dx,\qquad u(0)=0,\quad u(a)=b.
 $$
 
-The problem is to minimize the travel time between the prescribed endpoints.
+The integral is the limit from $[\varepsilon,a]$ as $\varepsilon\downarrow0$; its value may be $+\infty$. The problem is to minimize the travel time between the prescribed endpoints.
 
 ## Depends on
 
 - [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-
-## Proof depends on
-
-- [Conservation of the energy function of a time-independent Lagrangian](../../../../Physics/classical-mechanics/particles-and-oscillations/noether-symmetries-and-conservation/energy-function-conservation.md): kinetic energy per unit mass is $v^2/2$ and potential energy per unit mass is $-gy$ in the downward coordinate.
-- [Length of a $C^1$ curve](../../../real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md): the interior graph element is $\sqrt{1+(u')^2}\,dx$, and travel time is arclength divided by speed.
 
 ## Sources
 

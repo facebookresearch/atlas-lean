@@ -1,6 +1,6 @@
 # First integral for a stationary descent
 
-For a positive $C^2$ solution $u$ of the brachistochrone Euler–Lagrange equation on a connected interior interval, there is a constant $c$ such that
+For a positive $C^2$ solution $u$ of the brachistochrone Euler–Lagrange equation on a connected interior interval, namely $-\frac{d}{dx}\bigl(u^{\prime}/\sqrt{2gu(1+(u^{\prime})^2)}\bigr)-\tfrac12\sqrt{(1+(u^{\prime})^2)/(2gu^3)}=0$, there is a constant $c$ such that
 
 $$
 \frac{(u')^2}{\sqrt{2g\,u[1+(u')^2]}}-\sqrt{\frac{1+(u')^2}{2g\,u}}=c.

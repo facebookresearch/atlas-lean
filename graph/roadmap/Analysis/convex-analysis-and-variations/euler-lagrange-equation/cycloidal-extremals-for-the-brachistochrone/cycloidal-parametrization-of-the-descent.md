@@ -1,6 +1,6 @@
 # Cycloidal parametrization of the descent
 
-The extremal obtained from the brachistochrone first integral through $(0,0)$ is a cycloidal arc with parametrization
+Let $u\in C([0,a])$ be positive and $C^2$ in $(0,a)$, solve the stationary descent equation there, and have $u(0)=0$, $u(a)=b$. Its graph is a cycloidal arc with parametrization
 
 $$
 x(t)=k(t-\sin t),\qquad y(t)=k(1-\cos t),\qquad 0\le t\le T.
@@ -10,6 +10,7 @@ Here $t$ is the curve parameter, and $k=1/(4gc^2)>0$, where $c$ is the constant 
 
 ## Depends on
 
+- [Stationary equation for descent time](stationary-equation-for-descent-time.md)
 - [Descent time for a frictionless bead](descent-time-for-a-frictionless-bead.md)
 - [Partial derivative of the Lagrangian in velocity](../lagrangian-partial-v.md)
 
