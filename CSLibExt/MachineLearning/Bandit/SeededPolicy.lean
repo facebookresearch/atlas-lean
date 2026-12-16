@@ -192,9 +192,9 @@ $t$ rounds. Then $\pi$ is $0$-replicable at every horizon $n$ on every stochasti
 $k$ arms: two executions that share the seed pull the same sequence of arms almost surely.
 
 Source: [H. Esfandiari, A. Kalavasis, A. Karbasi, A. Krause, V. Mirrokni and G. Velegkas,
-*Replicable Bandits* (Section 1, p. 2)][esfandiari2023replicable], which remarks that an algorithm
-that always pulls the same arm, or plays the arms in a sequence determined by the shared random
-seed, is replicable. -/
+*Replicable Bandits* (Section 1, p. 2)][esfandiari2023replicable], which observes that
+replicability by itself is easy to obtain: a policy that never changes its arm, or whose arms
+follow a schedule fixed in advance by the seed, has it. -/
 theorem isReplicable_zero_of_arm_eq
     (hπ : ∀ (r : Ω) (t : ℕ) (h h' : History k t), π.arm r t h = π.arm r t h')
     (ν : StochasticBandit k) (n : ℕ) : π.IsReplicable ν n 0 := by

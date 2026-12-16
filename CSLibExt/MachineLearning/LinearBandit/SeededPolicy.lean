@@ -204,8 +204,8 @@ zero measure otherwise.
 
 Source: [H. Esfandiari, A. Kalavasis, A. Karbasi, A. Krause, V. Mirrokni and G. Velegkas,
 *Replicable Bandits* (Definition 1, p. 2, and Section 5, p. 7)][esfandiari2023replicable]:
-Definition 1 for stochastic multi-armed bandits, with the noise of Section 5, a random variable
-independent of any other source of randomness, in place of the reward laws. -/
+Definition 1 for stochastic multi-armed bandits, with the noise of Section 5 (drawn independently
+of all other randomness in the interaction) in place of the reward laws. -/
 def IsReplicable (θ : Fin d → ℝ) (N : ℕ → Measure ℝ) (n : ℕ) (ρ : ℝ) : Prop :=
   ENNReal.ofReal (1 - ρ) ≤ ∫⁻ r, ((Measure.infinitePi N).prod (Measure.infinitePi N))
     {p | ∀ t, (run (π.action r) θ p.1 n t).1 = (run (π.action r) θ p.2 n t).1} ∂π.seedLaw
@@ -256,9 +256,9 @@ $0$-replicable on the linear bandit with parameter $\theta$ and noise laws $N_t$
 that share the seed play the same actions, whatever the noise.
 
 Source: [H. Esfandiari, A. Kalavasis, A. Karbasi, A. Krause, V. Mirrokni and G. Velegkas,
-*Replicable Bandits* (Section 1, p. 2)][esfandiari2023replicable], which remarks, for multi-armed
-bandits, that an algorithm that always pulls the same arm, or plays the arms in a sequence
-determined by the shared random seed, is replicable. -/
+*Replicable Bandits* (Section 1, p. 2)][esfandiari2023replicable], which observes, for
+multi-armed bandits, that replicability by itself is easy to obtain: a policy that never changes
+its arm, or whose arms follow a schedule fixed in advance by the seed, has it. -/
 theorem isReplicable_zero_of_action_eq
     (hπ : ∀ (r : Ω) (t : ℕ) (h h' : History d t), π.action r t h = π.action r t h')
     (θ : Fin d → ℝ) (N : ℕ → Measure ℝ) [∀ t, IsProbabilityMeasure (N t)] (n : ℕ) :
