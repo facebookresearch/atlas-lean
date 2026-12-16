@@ -8,7 +8,7 @@ with $\tau_c^* = 0$ when $h_g^2 = 0$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Gazal et al. (2017), Online Methods: $\tau_c^*$ is "defined as the additive change in per-SNP heritability associated to a 1 standard deviation increase in the value of the annotation, divided by the average per-SNP heritability over all SNPs for the trait", where "$\mathrm{sd}_c$ is the standard deviation of the annotation $a_c$"; Results: "we note that $\tau^*$ can be compared across annotations and across traits".
+The source's claims beyond the statement above. Gazal et al. (2017), Online Methods: $\tau_c^*$ is the amount by which per-SNP heritability changes, additively, when the annotation's value rises by one standard deviation, as a fraction of the trait's per-SNP heritability averaged over all SNPs, with $\mathrm{sd}_c$ denoting the annotation $a_c$'s standard deviation; Results: $\tau^*$ can be compared from one annotation to another and from one trait to another.
 
 ## Sources
 

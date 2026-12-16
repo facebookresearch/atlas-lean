@@ -541,7 +541,7 @@ private lemma sum_splitMap {u v : ℕ} [NeZero u] [NeZero v] (f : ZMod (u * v) �
     ∑ b, f b = ∑ x : ZMod v, ∑ c : ZMod u, f (splitMap u v (x, c)) := by
   rw [← (splitMap_bijective u v).sum_comp, Fintype.sum_prod_type]
 
-private lemma redV_splitMap {u v : ℕ} [NeZero u] [NeZero v] (x : ZMod v) (c : ZMod u) :
+private lemma redV_splitMap {u v : ℕ} [NeZero v] (x : ZMod v) (c : ZMod u) :
     redV u v (splitMap u v (x, c)) = x := by
   rw [splitMap, redV, map_natCast, Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, zero_mul,
     add_zero, ZMod.natCast_zmod_val]
@@ -618,7 +618,7 @@ private lemma sum_redV_mul_expVal {u v : ℕ} [NeZero u] [NeZero v] (φ : Dirich
   · rw [mul_zero]
 
 /-- The coefficient `weierstrassTorsionCoeff N w r`, `r ≠ 0`, in terms of `expVal`. -/
-private lemma coeff_eq_expVal (N : ℕ) [NeZero N] (w : Fin 2 → ZMod N) {r : ℕ} (hr : r ≠ 0) :
+private lemma coeff_eq_expVal (N : ℕ) (w : Fin 2 → ZMod N) {r : ℕ} (hr : r ≠ 0) :
     weierstrassTorsionCoeff N w r = ∑ d ∈ r.divisors, ((r / d : ℕ) : ℂ) *
       ((if ((d : ℤ) : ZMod N) = w 0 then expVal N (w 1).val ((r / d : ℕ) : ℤ) else 0) +
        (if ((-(d : ℤ) : ℤ) : ZMod N) = w 0 then expVal N (w 1).val (-((r / d : ℕ) : ℤ))
@@ -1046,7 +1046,7 @@ private lemma charNorm_ne_zero {u v : ℕ} [NeZero u] [NeZero v] {φ : Dirichlet
   exact mul_ne_zero (mul_ne_zero two_ne_zero
     (pow_ne_zero 2 (Nat.cast_ne_zero.mpr (NeZero.ne u)))) hg
 
-private lemma charWeight_zero {u v : ℕ} [NeZero u] [NeZero v] (ψ : DirichletCharacter ℂ u)
+private lemma charWeight_zero {u v : ℕ} (ψ : DirichletCharacter ℂ u)
     (φ : DirichletCharacter ℂ v) (hnt : ¬ (u = 1 ∧ v = 1)) : charWeight ψ φ 0 = 0 := by
   rw [charWeight, ite_eq_left (by simp)]
   simp only [Pi.zero_apply, map_zero]

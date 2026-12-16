@@ -120,7 +120,7 @@ noncomputable def mountainPassLevel (f : E → ℝ) (a b : E) : ℝ :=
   ⨅ γ : Path a b, ⨆ t : I, f (γ t)
 
 private theorem path_max_lower_bound
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {F : Type*} [NormedAddCommGroup F]
     {f : F → ℝ} (hf : Continuous f) {a b : F} {ε r : ℝ}
     (hmr : MountainRange f a b ε r) (γ : Path a b) : ε ≤ ⨆ t : I, f (γ t) := by
   have hcont : Continuous fun t : I => ‖γ t - a‖ :=
