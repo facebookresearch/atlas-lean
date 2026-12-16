@@ -21,8 +21,22 @@ $$
 
 ## Proof depends on
 
-- [Distribution function of a beta law with integer parameters as a binomial tail](beta-distribution-function-as-a-binomial-tail.md)
+None.
+
+## Expansion
+
+A good expansion links pages for the results that the proof (Section 3.3, pp. 8–11) uses:
+
+- the source's Lemma 3, on the samples of the optimal arm (p. 9), proved in Section 3.4 (pp. 11–12);
+- Lemma 4, which the source adapts from Lemma 2 of S. Agrawal and N. Goyal, "Analysis of Thompson sampling for the
+  multi-armed bandit problem", COLT 2012 (p. 9);
+- the expression of the distribution function of a beta law with integer parameters through a binomial tail, which the
+  source recalls from that paper and from E. Kaufmann, A. Garivier and O. Cappé, "On Bayesian
+  upper confidence bounds for bandit problems", AISTATS 2012 (Section 2, p. 3), and uses in the proof of
+  Lemma 3;
+- the median of a binomial law with $j$ trials and parameter $y$, which is $\lfloor jy \rfloor$ or $\lceil jy \rceil$,
+  used in the proof of Lemma 3 (p. 12).
 
 ## Sources
 
-- E. Kaufmann, N. Korda and R. Munos, "Thompson Sampling: An Asymptotically Optimal Finite-Time Analysis", in *Algorithmic Learning Theory (ALT 2012)*, Lecture Notes in Computer Science 7568, Springer, 2012, 199–213; the version read is arXiv:1205.4217v2, whose numbering and pages are used here, <https://arxiv.org/abs/1205.4217v2>: Section 2, the numbering of the arms and the uniform priors (p. 3), and Section 3.1, Proposition 1 (p. 4), proved in Section 3.3 (pp. 8–11).
+- E. Kaufmann, N. Korda and R. Munos, "Thompson Sampling: An Asymptotically Optimal Finite-Time Analysis", in *Algorithmic Learning Theory (ALT 2012)*, Lecture Notes in Computer Science 7568, Springer, 2012, 199–213; the version read is arXiv:1205.4217v2, whose numbering and pages are used here, <https://arxiv.org/abs/1205.4217v2>: Section 2, the numbering of the arms and the uniform priors (p. 3), and Section 3.1, Proposition 1 (p. 4), proved in Section 3.3 (pp. 8–11) with Lemmas 3 and 4 (p. 9) and Section 3.4 (pp. 11–12).
