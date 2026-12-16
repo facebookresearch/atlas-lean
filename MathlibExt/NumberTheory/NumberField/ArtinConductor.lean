@@ -84,23 +84,19 @@ noncomputable def primeAbove (K : Type u) (M : Type v) [Field K] [NumberField K]
     Ideal (𝓞 M) :=
   (exists_prime_over (K := K) (M := M) v).choose
 
-omit [IsGalois K M] in
 /-- The chosen prime above `v` is maximal. -/
 theorem primeAbove_isMaximal (v : HeightOneSpectrum (𝓞 K)) :
     (primeAbove K M v).IsMaximal :=
   (exists_prime_over (K := K) (M := M) v).choose_spec.1
 
-omit [IsGalois K M] in
 instance (v : HeightOneSpectrum (𝓞 K)) : (primeAbove K M v).IsMaximal :=
   primeAbove_isMaximal v
 
-omit [IsGalois K M] in
 /-- The chosen prime above `v` lies over `v`. -/
 theorem under_primeAbove (v : HeightOneSpectrum (𝓞 K)) :
     (primeAbove K M v).under (𝓞 K) = v.asIdeal :=
   (exists_prime_over (K := K) (M := M) v).choose_spec.2
 
-omit [IsGalois K M] in
 /-- The chosen prime above `v` is nonzero. -/
 theorem primeAbove_ne_bot (v : HeightOneSpectrum (𝓞 K)) :
     primeAbove K M v ≠ ⊥ := by
