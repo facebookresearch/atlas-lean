@@ -920,9 +920,14 @@ public theorem contains_eq_true_iff [LinearOrder α] {x : α} {tree : Tree α}
   rw [contains_eq_bstContains]
   exact BinarySearchTree.contains_eq_true_iff hTree
 
-/-- A valid AVL tree: strictly ordered, with correct cached heights, and
-balanced. With `CacheCorrect`, the cached-height condition `Balanced` is the
-AVL balance invariant on true heights. -/
+/-- **Valid AVL tree.**
+Let $\alpha$ be a type with a relation $<$. A binary tree with cached heights over $\alpha$ is a
+valid AVL tree when it is ordered (the binary tree obtained by erasing the cached heights is a
+binary search tree for $<$: at every node each key of the left subtree is less than the node's key
+and the node's key is less than each key of the right subtree), has correct cached heights (every
+node stores one more than the larger cached height of its two subtrees, the empty tree having height
+$0$), and is balanced (at every node the cached heights of the two subtrees differ by at most one).
+-/
 public def Valid [LT α] (tree : Tree α) : Prop :=
   Ordered tree ∧ CacheCorrect tree ∧ Balanced tree
 
@@ -930,7 +935,14 @@ public def Valid [LT α] (tree : Tree α) : Prop :=
 public theorem valid_empty [LT α] : Valid (.empty : Tree α) :=
   ⟨trivial, trivial, trivial⟩
 
-/-- Insertion preserves validity. -/
+/-- **AVL insertion preserves validity.**
+Let $\alpha$ be a linearly ordered type and let $t$ be a valid AVL tree over $\alpha$: it is ordered
+(the binary tree obtained by erasing the cached heights is a binary search tree for $<$: at every
+node each key of the left subtree is less than the node's key and the node's key is less than each
+key of the right subtree), has correct cached heights (every node stores one more than the larger
+cached height of its two subtrees, the empty tree having height $0$), and is balanced (at every node
+the cached heights of the two subtrees differ by at most one). Then for every $x \in \alpha$, the
+AVL insertion of $x$ into $t$ is again a valid AVL tree. -/
 public theorem valid_insert [LinearOrder α] {x : α} {tree : Tree α}
     (h : Valid tree) : Valid (insert x tree) :=
   ⟨ordered_insert h.1, cacheCorrect_insert h.2.1, balanced_insert h.2.1 h.2.2⟩
@@ -970,7 +982,10 @@ public theorem mem_fromList [LinearOrder α] {x : α} {xs : List α} :
   | nil => simp [fromList]
   | cons y ys ih => simp [fromList, mem_insert, ih]
 
-/-- Building a tree by insertion always produces a valid tree. -/
+/-- **AVL trees built from a list are valid.**
+Let $\alpha$ be a linearly ordered type. For every list $xs$ over $\alpha$, the tree obtained from
+the empty tree by AVL insertion of the entries of $xs$ one at a time, from the last entry to the
+first, is a valid AVL tree: it is ordered, has correct cached heights and is balanced. -/
 public theorem valid_fromList [LinearOrder α] {xs : List α} :
     Valid (fromList xs) :=
   ⟨ordered_fromList, cacheCorrect_fromList, balanced_fromList⟩
