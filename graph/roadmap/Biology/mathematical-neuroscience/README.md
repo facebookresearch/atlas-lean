@@ -11,6 +11,6 @@ The subfields run in course order: membranes and single neurons, then stochastic
 - [Spiking neurons, coding, learning and control](spiking-neurons-coding-learning-and-control/README.md): threshold neurons, spike-train statistics, grid and place cell coding, learning rules and neural control.
 - [Oscillators, neural populations and mean-field models](oscillators-populations-and-mean-field-models/README.md): coupled oscillators and synchrony, Wilson–Cowan populations, neural-field bumps and fronts, and mean-field limits.
 - [Neural fields, rate networks and oscillators](neural-fields-rate-networks-and-oscillators/README.md): continuum neural fields, threshold-linear and balanced networks, and delayed oscillator networks.
-- [Synaptic plasticity, learning and memory](synaptic-plasticity-learning-and-memory/README.md): Oja’s rule, Hopfield and Cohen–Grossberg networks, synaptic sampling and biologically plausible learning.
+- [Synaptic plasticity, learning and memory](synaptic-plasticity-learning-and-memory/README.md): Oja's rule, Hopfield and Cohen–Grossberg networks, synaptic sampling and biologically plausible learning.
 - [Neural coding, information and decision making](neural-coding-information-and-decisions/README.md): encoding models, population codes, information measures, psychometric functions and decision making.
 - [Brain networks, connectivity and control](brain-networks-connectivity-and-control/README.md): connectivity inference, network statistics, brain wiring and the control of neural ensembles.
