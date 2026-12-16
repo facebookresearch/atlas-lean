@@ -55,8 +55,8 @@ $$
 
 ## Expansion
 
-- Prove that the capital-requirement duality results of Frittelli and Scandolo, Propositions 3.9 and 3.11, apply to the convex cone $\mathcal{C}$ on $M^\Phi$ (used without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, proof of Proposition 3.1, citing Frittelli and Scandolo, 2006, Propositions 3.9 and 3.11)
-- Prove that the continuous dual of the Orlicz heart $M^\Phi$ is the Orlicz space $L^{\Phi^*}$ (used without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, proof of Proposition 3.1)
+- Prove that the capital-requirement duality results of Frittelli and Scandolo, Propositions 3.9 and 3.11, apply to the convex cone $\mathcal{C}$ on $M^\Phi$ (used without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, proof of Proposition 3.1, citing Frittelli and Scandolo, 2006, Propositions 3.9 and 3.11).
+- Prove that the continuous dual of the Orlicz heart $M^\Phi$ is the Orlicz space $L^{\Phi^*}$ (used without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, proof of Proposition 3.1).
 
 ## Sources
 

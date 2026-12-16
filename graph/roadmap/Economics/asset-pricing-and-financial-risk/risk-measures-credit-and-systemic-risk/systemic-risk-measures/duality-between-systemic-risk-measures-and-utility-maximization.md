@@ -18,7 +18,7 @@ $$
 
 ## Proof depends on
 
-None.
+- [Regularity and uniqueness of systemic risk measures](regularity-and-uniqueness-of-systemic-risk-measures.md)
 
 
 ## Sources

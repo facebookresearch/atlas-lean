@@ -22,7 +22,7 @@ If an allocation $Y_X\in\mathcal{C}_0\cap M^\Phi$ attains the infimum defining $
 
 ## Expansion
 
-- Prove that the Orlicz heart $M^\Phi$ is a Banach space (used without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.1, proof of Proposition 2.4)
+- Prove that the Orlicz heart $M^\Phi$ is a Banach space (used without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.1, proof of Proposition 2.4).
 
 ## Sources
 

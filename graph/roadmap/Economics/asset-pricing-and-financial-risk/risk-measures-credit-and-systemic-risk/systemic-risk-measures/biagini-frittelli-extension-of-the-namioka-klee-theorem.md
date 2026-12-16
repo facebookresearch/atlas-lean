@@ -21,8 +21,8 @@ None.
 
 ## Expansion
 
-- Define Fréchet lattices (used without definition in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.2, Theorem A.2)
-- Prove that a convex, monotone decreasing function on a Fréchet lattice has the continuity, subdifferentiability and positive-functional maximum representation above on the interior of its domain (stated without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.2, Theorem A.2)
+- Define Fréchet lattices (used without definition in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.2, Theorem A.2).
+- Prove that a convex, monotone decreasing function on a Fréchet lattice has the continuity, subdifferentiability and positive-functional maximum representation above on the interior of its domain (stated without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.2, Theorem A.2).
 
 ## Sources
 
