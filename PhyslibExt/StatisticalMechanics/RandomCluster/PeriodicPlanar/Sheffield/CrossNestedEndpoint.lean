@@ -3225,7 +3225,6 @@ lemma PairedAdjacentCrossNestedOutwardData.local_limits
     {E : PeriodicPlaneEmbedding P} {Edual : PeriodicPlaneEmbedding Pdual}
     {mu : Measure (ConfigSpace (Sym2 V))} [IsProbabilityMeasure mu]
     {muDual : Measure (ConfigSpace (Sym2 W))}
-      [IsProbabilityMeasure muDual]
     {step : Nat -> Int}
     {scheduleData : PairedAdjacentBoundaryBandScheduleData
       E Edual mu muDual step}
@@ -4320,7 +4319,6 @@ lemma PairedAdjacentCrossNestedOutwardArrayData.even_odd_local_limits
     {E : PeriodicPlaneEmbedding P} {Edual : PeriodicPlaneEmbedding Pdual}
     {mu : Measure (ConfigSpace (Sym2 V))} [IsProbabilityMeasure mu]
     {muDual : Measure (ConfigSpace (Sym2 W))}
-      [IsProbabilityMeasure muDual]
     {step : Nat -> Int}
     {scheduleData : PairedAdjacentBoundaryBandScheduleData
       E Edual mu muDual step}
