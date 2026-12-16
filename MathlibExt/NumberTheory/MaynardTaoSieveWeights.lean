@@ -41,7 +41,7 @@ simplex.
 ## References
 
 * [J. Maynard, *Small gaps between primes* (arXiv version 3, Section 2, (2.4); Section 4, (4.1)
-  and Proposition 4.1; Section 5, first paragraph)][maynard2013small].
+  and Proposition 4.1; Section 5, second paragraph)][maynard2013small].
 -/
 
 @[expose] public section
@@ -83,7 +83,7 @@ $d_i \mid n + h_i$ for every $i$; for every other $n$, $w_n = 0$. The pair $(\la
 defined for all such data.
 
 Source: introduced here, for the weights of [J. Maynard, *Small gaps between primes* (arXiv
-version 3, Section 2, (2.4); Section 4, (4.1) and Proposition 4.1; Section 5, first
+version 3, Section 2, (2.4); Section 4, (4.1) and Proposition 4.1; Section 5, second
 paragraph)][maynard2013small], stated there for an admissible set of $k$ distinct shifts, large
 $N$, $R = N^{\theta/2 - \delta}$ and a smooth $F$ supported on
 $\{x \in [0, 1]^k : \sum_i x_i \le 1\}$, with sums over all positive $r_i$ and $d_i$. -/
