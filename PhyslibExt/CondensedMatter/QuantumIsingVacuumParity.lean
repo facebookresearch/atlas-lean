@@ -16,6 +16,8 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 /-!
 # Original spin parity and Fourier occupation states
 
+Computational spin parity and its transformation through finite Ising fermion modes.
+
 ## i. Overview
 
 The original spin parity P = ∏_j Z_j is fixed by its action on the computational
@@ -40,6 +42,7 @@ Both spin-parity momentum sectors and every positive length are included.
 
 * A. Computational-basis number and parity matrices.
 * B. Fourier occupation states on the original spin space.
+* C. Paired canonical occupations and their parity.
 
 ## iv. References
 
@@ -232,5 +235,195 @@ lemma parity_fourierVacuum (odd : Bool) :
     parity N * occupationProjector 0 1 odd Finset.univ (fun _ => false) =
       occupationProjector 0 1 odd Finset.univ (fun _ => false) := by
   simpa using parity_occupationProjector_free (N := N) odd (fun _ => false)
+
+/-! ## C. Paired canonical occupations and their parity -/
+
+/-- For N ≥ 1, real J,h and either momentum sector, the difference of canonical
+occupations at k and p(k) equals the difference of Fourier occupations on the original
+spin space. This includes fixed partner labels, zero energy and the negative-axis chart.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (55)–(64), p. 15)][mbeng2024quantumIsing].
+The source supplies the paired canonical operators for even lengths and its nonsingular
+chart. The matrix occupation-difference identity, every positive length, arbitrary real
+J,h and all charts are derived here. -/
+lemma number_sub_partner (J h : ℝ) (odd : Bool) (k : ZMod N) :
+    number J h odd k - number J h odd (partner odd k) =
+      fourierCreation (boundaryTwist N odd) k *
+        fourierAnnihilation (boundaryTwist N odd) k -
+      fourierCreation (boundaryTwist N odd) (partner odd k) *
+        fourierAnnihilation (boundaryTwist N odd) (partner odd k) := by
+  let u : ℂ := mixingCos J h odd k
+  let v : ℂ := mixingSin J h odd k
+  let q := boundaryTwist N odd
+  let p := partner odd k
+  have hn : u ^ 2 + v ^ 2 = 1 := by
+    dsimp only [u, v]
+    exact_mod_cast mixing_normalization J h odd k
+  have hkk : fourierAnnihilation q k * fourierCreation q k =
+      (1 : Operator N) - fourierCreation q k * fourierAnnihilation q k := by
+    apply eq_sub_of_add_eq
+    simpa only [ite_true] using fourier_annihilation_creation_car q k k
+  have hpp : fourierAnnihilation q p * fourierCreation q p =
+      (1 : Operator N) - fourierCreation q p * fourierAnnihilation q p := by
+    apply eq_sub_of_add_eq
+    simpa only [ite_true] using fourier_annihilation_creation_car q p p
+  have hcc : fourierCreation q p * fourierCreation q k =
+      -(fourierCreation q k * fourierCreation q p) :=
+    eq_neg_of_add_eq_zero_left (fourier_creation_car q p k)
+  have haa : fourierAnnihilation q k * fourierAnnihilation q p =
+      -(fourierAnnihilation q p * fourierAnnihilation q k) :=
+    eq_neg_of_add_eq_zero_left (fourier_annihilation_car q k p)
+  have hv : (Complex.I * v) * (Complex.I * v) = -(v ^ 2) := by
+    calc
+      _ = (Complex.I * Complex.I) * (v * v) := by ring
+      _ = _ := by rw [Complex.I_mul_I]; ring
+  rw [number, number, ← bogoliubov_partner_occupation J h odd k,
+    bogoliubov_adjoint, bogoliubov_partner_adjoint,
+    bogoliubovAnnihilation, bogoliubovPartner]
+  simp only [sub_mul, mul_sub, add_mul, mul_add, Matrix.smul_mul,
+    Matrix.mul_smul, smul_smul]
+  change _ = fourierCreation q k * fourierAnnihilation q k -
+    fourierCreation q p * fourierAnnihilation q p
+  calc
+    _ = (u ^ 2 + v ^ 2) •
+        (fourierCreation q k * fourierAnnihilation q k -
+          fourierCreation q p * fourierAnnihilation q p) := by
+      dsimp only [u, v, q, p] at hv hkk hpp hcc haa ⊢
+      simp only [hv, hkk, hpp, hcc, haa]
+      module
+    _ = _ := by rw [hn, one_smul]
+
+/-- The parity of one canonical Ising mode on the original N-qubit spin space:
+I−2n_k, with n_k = γ_k†γ_k. -/
+noncomputable def modeParity (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
+  1 - (2 : ℂ) • number J h odd k
+
+/-- Canonical mode-parity matrices commute, including fixed partner labels. -/
+lemma modeParity_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) :
+    Commute (modeParity J h odd k) (modeParity J h odd l) := by
+  change (1 - (2 : ℂ) • number J h odd k) * (1 - (2 : ℂ) • number J h odd l) =
+    (1 - (2 : ℂ) • number J h odd l) * (1 - (2 : ℂ) • number J h odd k)
+  simp only [mul_sub, sub_mul, one_mul, mul_one, Matrix.smul_mul,
+    Matrix.mul_smul, smul_smul]
+  rw [(number_commute J h odd k l).eq]
+  module
+
+/-- The product of two canonical mode parities is determined by the squared difference
+of their commuting occupation projections. The labels may coincide. -/
+lemma modeParity_pair (J h : ℝ) (odd : Bool) (k l : ZMod N) :
+    modeParity J h odd k * modeParity J h odd l =
+      1 - (2 : ℂ) • (number J h odd k - number J h odd l) ^ 2 := by
+  simp only [modeParity, pow_two, mul_sub, sub_mul, one_mul, mul_one,
+    Matrix.smul_mul, Matrix.mul_smul, smul_smul, number_idempotent,
+    (number_commute J h odd k l).eq]
+  module
+
+/-- A canonical mode-parity matrix is an involution on the original spin space. -/
+lemma modeParity_involution (J h : ℝ) (odd : Bool) (k : ZMod N) :
+    modeParity J h odd k * modeParity J h odd k = 1 := by
+  rw [modeParity_pair]
+  simp
+
+/-- For N ≥ 1, real J,h and either sector, the two-mode parity at k,p(k) equals
+the Fourier two-mode parity on the original spin space. Both particle-hole flips
+in a negative-axis pair leave this product unchanged.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (55)–(64), p. 15; (287), p. 67)][mbeng2024quantumIsing].
+The source supplies the paired canonical operators for even lengths and its nonsingular
+chart. This matrix pair-parity identity for every positive length, arbitrary real J,h,
+zero energy and the negative-axis chart is derived here. -/
+lemma modeParity_pair_free (J h : ℝ) (odd : Bool) (k : ZMod N) :
+    modeParity J h odd k * modeParity J h odd (partner odd k) =
+      modeParity 0 1 odd k * modeParity 0 1 odd (partner odd k) := by
+  rw [modeParity_pair, modeParity_pair, number_sub_partner, number_free, number_free]
+
+/-- On a joint canonical occupation projection, each mode parity reads its occupation bit:
+it acts by −1 on an occupied mode and +1 on an empty mode. -/
+lemma modeParity_occupationProjector (J h : ℝ) (odd : Bool) (k : ZMod N)
+    (config : ZMod N → Bool) :
+    modeParity J h odd k * occupationProjector J h odd Finset.univ config =
+      (-1 : ℂ) ^ (if config k then 1 else 0 : ℕ) •
+        occupationProjector J h odd Finset.univ config := by
+  simp only [modeParity, sub_mul, one_mul, Matrix.smul_mul,
+    number_occupationProjector J h odd Finset.univ k (Finset.mem_univ k) config]
+  cases config k <;> simp
+  module
+
+/-- The band vector is real at a fixed partner label, for arbitrary real J,h. -/
+lemma bandVector_fixed_im (J h : ℝ) (odd : Bool) (k : ZMod N)
+    (hk : partner odd k = k) : (bandVector J h odd k).im = 0 := by
+  have hw := bandVector_partner J h odd k
+  rw [hk] at hw
+  have hi := congrArg Complex.im hw
+  simp only [Complex.conj_im] at hi
+  linarith
+
+/-- At a fixed partner label with nonnegative real band vector, the canonical annihilator
+is the Fourier annihilator. The zero-energy case uses arg(0)=0 and is included. -/
+lemma bogoliubovAnnihilation_fixed_nonneg (J h : ℝ) (odd : Bool) (k : ZMod N)
+    (hk : partner odd k = k) (hw : 0 ≤ (bandVector J h odd k).re) :
+    bogoliubovAnnihilation J h odd k =
+      fourierAnnihilation (boundaryTwist N odd) k := by
+  have ha : (bandVector J h odd k).arg = 0 :=
+    Complex.arg_eq_zero_iff.mpr ⟨hw, bandVector_fixed_im J h odd k hk⟩
+  simp [bogoliubovAnnihilation, mixingCos, mixingSin, ha]
+
+/-- At a fixed partner label with negative real band vector, the canonical annihilator
+is −i times the Fourier creator, in the prescribed arg=π chart. -/
+lemma bogoliubovAnnihilation_fixed_neg (J h : ℝ) (odd : Bool) (k : ZMod N)
+    (hk : partner odd k = k) (hw : (bandVector J h odd k).re < 0) :
+    bogoliubovAnnihilation J h odd k =
+      (-Complex.I) • fourierCreation (boundaryTwist N odd) k := by
+  have ha : (bandVector J h odd k).arg = Real.pi :=
+    Complex.arg_eq_pi_iff.mpr ⟨hw, bandVector_fixed_im J h odd k hk⟩
+  simp [bogoliubovAnnihilation, mixingCos, mixingSin, ha, hk,
+    Real.cos_pi_div_two, Real.sin_pi_div_two]
+
+/-- A nonnegative fixed band vector leaves its Fourier occupation unchanged. -/
+lemma number_fixed_nonneg (J h : ℝ) (odd : Bool) (k : ZMod N)
+    (hk : partner odd k = k) (hw : 0 ≤ (bandVector J h odd k).re) :
+    number J h odd k = number 0 1 odd k := by
+  rw [number, bogoliubovAnnihilation_fixed_nonneg J h odd k hk hw, number_free]
+  rfl
+
+/-- A negative fixed band vector exchanges Fourier occupancy and vacancy. -/
+lemma number_fixed_neg (J h : ℝ) (odd : Bool) (k : ZMod N)
+    (hk : partner odd k = k) (hw : (bandVector J h odd k).re < 0) :
+    number J h odd k = 1 - number 0 1 odd k := by
+  calc
+    _ = fourierAnnihilation (boundaryTwist N odd) k *
+        fourierCreation (boundaryTwist N odd) k := by
+      rw [number, bogoliubovAnnihilation_fixed_neg J h odd k hk hw]
+      simp [Matrix.conjTranspose_smul, smul_smul, fourierCreation, Complex.I_mul_I]
+    _ = _ := by
+      rw [number_free]
+      apply eq_sub_of_add_eq
+      simpa only [ite_true] using
+        fourier_annihilation_creation_car (boundaryTwist N odd) k k
+
+/-- For N ≥ 1, real J,h and a fixed partner label, the canonical mode parity equals
+the Fourier mode parity, with a minus sign precisely when the real band vector is negative.
+This sign is determined on the original spin space, independently of a physical-sector choice.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (55)–(64), p. 15; (287), p. 67)][mbeng2024quantumIsing].
+The fixed-mode sign in this prescribed chart, including zero energy, odd lengths and
+arbitrary real J,h, is derived here from the actual Fourier and canonical matrices. -/
+lemma modeParity_fixed (J h : ℝ) (odd : Bool) (k : ZMod N)
+    (hk : partner odd k = k) :
+    modeParity J h odd k =
+      if (bandVector J h odd k).re < 0 then -modeParity 0 1 odd k
+      else modeParity 0 1 odd k := by
+  by_cases hw : (bandVector J h odd k).re < 0
+  · rw [ite_eq_left hw]
+    dsimp only [modeParity]
+    rw [number_fixed_neg J h odd k hk hw]
+    simp only [smul_sub]
+    module
+  · rw [ite_eq_right hw]
+    dsimp only [modeParity]
+    rw [number_fixed_nonneg J h odd k hk (le_of_not_gt hw)]
 
 end PhyslibExt.CondensedMatter.QuantumIsingVacuumParity
