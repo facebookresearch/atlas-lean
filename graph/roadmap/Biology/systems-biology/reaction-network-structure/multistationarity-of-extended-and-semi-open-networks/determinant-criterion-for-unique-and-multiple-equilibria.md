@@ -21,9 +21,9 @@ $P_c^+ \ne \emptyset$ contains exactly one positive equilibrium, and it is
 
 ## Remarks
 
-The source states the result as Corollary 1 (Unique equilibria) of Conradi, Feliu, Mincheva and Wiuf (2017): "Assume that the assumptions of Theorem 1 hold and that … for all …. Then there is exactly one positive equilibrium in each stoichiometric compatibility class. Further, this equilibrium is non-degenerate." (formulas elided; they are $\operatorname{sign}(\det(M(x))) = (-1)^s$ and $x \in \mathbb{R}^n_{>0}$). Its Theorem 1 begins "Assume the reaction rate functions fulfil Eq (2)", and its Eq (2) (display elided) is $v_j(x)=0 \Leftrightarrow x_i=0$ for some $i$ such that $\alpha_{ij}>0$.
+The source states the result as Corollary 1 (Unique equilibria) of Conradi, Feliu, Mincheva and Wiuf (2017): if Theorem 1's assumptions hold and $\operatorname{sign}(\det(M(x))) = (-1)^s$ for all $x \in \mathbb{R}^n_{>0}$, then each stoichiometric compatibility class contains one and only one positive equilibrium, and that equilibrium is non-degenerate. Its Theorem 1 opens by assuming that the reaction rate functions satisfy Eq (2), which is $v_j(x)=0 \Leftrightarrow x_i=0$ for some $i$ such that $\alpha_{ij}>0$.
 
-The source's claims beyond the statement above. Conradi, Feliu, Mincheva and Wiuf (2017), section "Theory", after Theorem 1: "In particular, this is the case for injective networks, where … for all … [13]" (formulas elided; they are $\operatorname{sign}(\det(M(x))) = (-1)^s$ and $x \in \mathbb{R}^n_{>0}$; italics not reproduced).
+The source's claims beyond the statement above. Conradi, Feliu, Mincheva and Wiuf (2017), section "Theory", after Theorem 1: this holds in particular for injective networks, in which $\operatorname{sign}(\det(M(x))) = (-1)^s$ for all $x \in \mathbb{R}^n_{>0}$ [13].
 
 ## Sources
 

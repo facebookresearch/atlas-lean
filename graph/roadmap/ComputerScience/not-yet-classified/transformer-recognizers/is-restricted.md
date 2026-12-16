@@ -14,8 +14,8 @@ generalized transformer with activation values in $\mathbb{Q}^d$ such that
   to the label $1$.
 
 The source states the last condition as a feedforward ReLU network followed by a softmax layer,
-with $g(y) = 1$ "if and only if the output of the network on input $y$ is greater than or equal to
-$1/2$"; the two outputs of the network are read here as the scores of the labels $0$ and $1$. The
+and sets $g(y) = 1$ exactly when the network's output at $y$ is at least
+$1/2$; the two outputs of the network are read here as the scores of the labels $0$ and $1$. The
 pooling functions allowed are those of Definition 12 (`IsUHAT`).
 
 ## Sources

@@ -4,6 +4,7 @@ Galois theory relates a field extension to its group of automorphisms, covering 
 
 - [Absolute Galois Group Map](absolute-galois-group-map/README.md)
 - [Additive Hilbert's theorem 90](additive-hilbert-s-theorem-90/README.md)
+- [Cyclotomic and Kummer extensions](cyclotomic-and-kummer-extensions/README.md)
 - [Essential dimension of symmetric groups](essential-dimension-of-symmetric-groups/README.md)
 - [Finite-Galois self-tensor decomposition](finite-galois-self-tensor-decomposition/README.md)
 - [Galois correspondence and fixed fields](galois-correspondence-and-fixed-fields/README.md)

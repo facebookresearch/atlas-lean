@@ -17,7 +17,7 @@ so the raw residuals have zero sample correlation with $X_g$.
 
 ## Remarks
 
-The source's claims beyond the statement above. "Here, we have set ρ = 0.1% MAF in the combined ESP6500 population." (Petrovski et al. 2013, Results, "Deriving the Residual Variation Intolerance Score".) "Although multiple population genetic forces could influence the RVIS value of a gene, negative scores are likely to often reflect purifying selection, whereas positive scores are likely to reflect either the absence of purifying selection, the presence of some form of balanced or positive selection, or both." (Same section.)
+The source's claims beyond the statement above. The source sets ρ = 0.1% MAF, in the pooled ESP6500 population (Petrovski et al. 2013, Results, "Deriving the Residual Variation Intolerance Score"). Several forces of population genetics could affect a gene's RVIS value, but a negative score will probably, in many cases, be a sign of purifying selection, and a positive score probably reflects that purifying selection is absent, that selection of a balancing or positive kind is at work, or both (same section).
 
 ## Expansion
 
