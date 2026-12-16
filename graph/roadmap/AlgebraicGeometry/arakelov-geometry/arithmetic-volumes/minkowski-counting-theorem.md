@@ -37,9 +37,10 @@ $$
 
 ## Expansion
 
-- Prove that $\#(\Gamma\cap B)\ge \operatorname{vol}(B)/(2^r\operatorname{covol}(\Gamma))$ for a full lattice $\Gamma$ in an $r$-dimensional real [normed vector space](../../../Analysis/banach-spaces/normed-spaces/normed-space.md) with open unit ball $B$, where $\operatorname{covol}(\Gamma)$ is the volume of a fundamental domain measured using the same Haar measure as $\operatorname{vol}(B)$ (used without proof in Yuan, 2008, proof of Proposition 2.6 (1))
+- Prove that $\#(\Gamma\cap B)\ge \operatorname{vol}(B)/(2^r\operatorname{covol}(\Gamma))$ for a full lattice $\Gamma$ in an $r$-dimensional real [normed vector space](../../../Analysis/banach-spaces/normed-spaces/normed-space.md) with open unit ball $B$, where $\operatorname{covol}(\Gamma)$ is the volume of a fundamental domain measured using the same Haar measure as $\operatorname{vol}(B)$ (used without proof in Yuan, 2012, arXiv:math/0612424v2, proof of Proposition 2.6 (1))
 
 ## Sources
 
 X. Yuan, Big line bundles over arithmetic varieties, Invent. Math. 173, 603–649, 2008, [arXiv:math/0612424v2](https://arxiv.org/abs/math/0612424v2): §2, normed modules and Proposition 2.6 (1), arXiv p. 13.
+- Yuan, arXiv:math/0612424v2 (2012), read; published as the work cited above.
 
