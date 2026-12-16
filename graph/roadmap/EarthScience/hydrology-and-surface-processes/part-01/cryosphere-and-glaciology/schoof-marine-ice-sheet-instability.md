@@ -20,9 +20,9 @@ The theorem states three things.
 
 3. Since
 
-$$q_g'(x)=\frac{m+n+3}{m+1}\,\frac{\rho_w}{\rho_i}\,\frac{q_g(x)}{h_f(x)}\,b'(x),$$
+    $$q_g'(x)=\frac{m+n+3}{m+1}\,\frac{\rho_w}{\rho_i}\,\frac{q_g(x)}{h_f(x)}\,b'(x),$$
 
-a steady grounding line with $b'(x_g)<0$ (a retrograde bed whose depth increases inland) and $a(x_g)\geq0$ is unstable. Hence, with nonnegative accumulation, stable steady grounding lines can lie only where the bed does not deepen inland.
+    a steady grounding line with $b'(x_g)<0$ (a retrograde bed whose depth increases inland) and $a(x_g)\geq0$ is unstable. Hence, with nonnegative accumulation, stable steady grounding lines can lie only where the bed does not deepen inland.
 
 ## Depends on
 
@@ -34,6 +34,4 @@ a steady grounding line with $b'(x_g)<0$ (a retrograde bed whose depth increases
 
 ## Sources
 
-- C. Schoof, Ice sheet grounding line dynamics: Steady states, stability, and hysteresis, Journal of Geophysical Research 112, F03S28 (2007), [DOI:10.1029/2006jf000664](https://doi.org/10.1029/2006jf000664).
-- K. M. Cuffey and W. S. B. Paterson, The Physics of Glaciers, 4th ed., Academic Press (2010).
-- R. Greve and H. Blatter, Dynamics of Ice Sheets and Glaciers, Springer (2009), [DOI:10.1007/978-3-642-03415-2](https://doi.org/10.1007/978-3-642-03415-2).
+- C. Schoof, Ice sheet grounding line dynamics: Steady states, stability, and hysteresis, *Journal of Geophysical Research: Earth Surface* 112 (2007), no. F3, F03S28, [DOI:10.1029/2006jf000664](https://doi.org/10.1029/2006jf000664), at the boundary-layer analysis that gives the grounding-line flux $q_g$ as a function of the flotation thickness, for the model and the flux formula, and the sections on steady grounding-line positions and their linear stability, including the instability of steady grounding lines on retrograde beds, for items 1-3 (not read; unverified).

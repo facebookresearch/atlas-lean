@@ -7,7 +7,7 @@ Let a system of $c\geq1$ components contain phases $1,\dots,c+2$ of fixed compos
 - (N1) every $c$ of the vectors $\mathbf{x}_k$ are linearly independent;
 - (N2) the linear map $\boldsymbol{\nu}\mapsto\left(\sum_k\nu_kV_k,\sum_k\nu_kS_k\right)$, evaluated at $(P_0,T_0)$, is injective on the reaction space
 
-$$\mathcal{R}=\left\{\boldsymbol{\nu}\in\mathbb{R}^{c+2}:\sum_k\nu_k\mathbf{x}_k=\mathbf{0}\right\}.$$
+    $$\mathcal{R}=\left\{\boldsymbol{\nu}\in\mathbb{R}^{c+2}:\sum_k\nu_k\mathbf{x}_k=\mathbf{0}\right\}.$$
 
 Then $\dim\mathcal{R}=2$. For each $i$ there is, up to scaling, a unique reaction $\boldsymbol{\nu}^{(i)}\in\mathcal{R}$ with $\nu^{(i)}_i=0$, and all its other coefficients are nonzero. In a neighborhood of $(P_0,T_0)$ the following hold.
 
@@ -31,6 +31,5 @@ Then $\dim\mathcal{R}=2$. For each $i$ there is, up to scaling, a unique reactio
 
 ## Sources
 
-- F. A. H. Schreinemakers, In-, mono- and divariant equilibria, Proceedings of the Koninklijke Akademie van Wetenschappen te Amsterdam (1915–1925).
-- E-an Zen, Construction of Pressure-Temperature Diagrams for Multicomponent Systems After the Method of Schreinemakers: A Geometric Approach, U.S. Geological Survey Bulletin 1225 (1966), [DOI:10.3133/b1225](https://doi.org/10.3133/b1225).
-- F. S. Spear, Metamorphic Phase Equilibria and Pressure-Temperature-Time Paths, Mineralogical Society of America (1993).
+- F. A. H. Schreinemakers, In-, mono- and divariant equilibria. I, *Proceedings of the Section of Sciences, Koninklijke Akademie van Wetenschappen te Amsterdam* 18 (1915), the paper beginning on p. 116, the first of the series (1915-1925), for the arrangement of the univariant curves and divariant fields about an invariant point of $c+2$ phases in items 1-3 (not read; unverified).
+- E-an Zen, Construction of Pressure-Temperature Diagrams for Multicomponent Systems After the Method of Schreinemakers: A Geometric Approach, U.S. Geological Survey Bulletin 1225 (1966), [DOI:10.3133/b1225](https://doi.org/10.3133/b1225), at the statement of Schreinemakers's rules and of the Morey–Schreinemakers rule that no divariant field about an invariant point spans more than $180^\circ$, for items 1-3 (not read; unverified).

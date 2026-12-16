@@ -6,7 +6,7 @@ Let a channel of cross-sectional area $S>0$ carry water discharge $Q>0$ under hy
 
 $$\frac{dS}{dt}=\frac{Q\Psi}{\rho_iL}-2A\left(\frac{N}{n}\right)^nS.$$
 
-Turbulent flow obeys a resistance law with constants $k>0$ and $\alpha>1$; Manning friction gives $\alpha=4/3$ and Darcy–Weisbach friction gives $\alpha=5/4$:
+Turbulent flow obeys a resistance law with constants $k>0$ and $\alpha>1$; the Manning friction law used by Röthlisberger gives $\alpha=4/3$:
 
 $$Q=kS^{\alpha}\Psi^{1/2}.$$
 
@@ -14,7 +14,7 @@ Then for every $Q>0$ and $\Psi>0$ there is exactly one steady state, given by
 
 $$S_*=\left(\frac{Q}{k\Psi^{1/2}}\right)^{1/\alpha},\qquad N_*=\left(\frac{n^nk^{1/\alpha}}{2A\rho_iL}\right)^{1/n}Q^{\frac{\alpha-1}{n\alpha}}\Psi^{\frac{2\alpha+1}{2n\alpha}}.$$
 
-In particular $\partial N_*/\partial Q>0$. A larger channel in equilibrium carries water at lower pressure, so neighboring channels drain into the larger one and an equilibrium drainage system is arborescent. For fixed $Q$, $\Psi$ and $N=N_*$, the area relaxes to $S_*$, because the right-hand side of the evolution law is then strictly decreasing in $S$. If instead $\Psi$ and $N$ are fixed and $Q=kS^{\alpha}\Psi^{1/2}$ follows the channel, the right-hand side becomes $\frac{k\Psi^{3/2}}{\rho_iL}S^{\alpha}-2A\left(\frac{N}{n}\right)^nS$, whose derivative at $S_*$ is $(\alpha-1)\,2A\left(\frac{N}{n}\right)^n>0$, so the equilibrium is unstable.
+In particular $\partial N_*/\partial Q>0$: in equilibrium, the effective pressure increases with discharge.
 
 ## Depends on
 
@@ -26,6 +26,5 @@ None.
 
 ## Sources
 
-- H. Röthlisberger, Water pressure in intra- and subglacial channels, Journal of Glaciology 11 (1972), pp. 177-203, [DOI:10.3189/s0022143000022188](https://doi.org/10.3189/s0022143000022188).
-- J. F. Nye, The flow law of ice from measurements in glacier tunnels, laboratory experiments and the Jungfraufirn borehole experiment, Proceedings of the Royal Society A 219 (1953).
-- K. M. Cuffey and W. S. B. Paterson, The Physics of Glaciers, 4th ed., Academic Press (2010).
+- H. Röthlisberger, Water pressure in intra- and subglacial channels, *Journal of Glaciology* 11 (1972), no. 62, pp. 177-203, [DOI:10.3189/s0022143000022188](https://doi.org/10.3189/s0022143000022188), at the derivation of the steady channel balance between wall melting by dissipated heat and creep closure, with Manning friction, and of the resulting relation between water pressure and discharge, for the evolution law, the steady state and the monotonicity of $N_*$ (not read; unverified).
+- J. F. Nye, The flow law of ice from measurements in glacier tunnels, laboratory experiments and the Jungfraufirn borehole experiment, *Proceedings of the Royal Society A* 219 (1953), no. 1139, pp. 477-489, [DOI:10.1098/rspa.1953.0161](https://doi.org/10.1098/rspa.1953.0161), at the analysis of the closure of a cylindrical tunnel in ice obeying a power flow law, for the creep-closure term $2A(N/n)^nS$ (not read; unverified).
