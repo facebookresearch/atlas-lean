@@ -4,6 +4,9 @@ Write $U^*=\{\bar w:w\in U\}$, with conjugation in each coordinate. For $z\in U$
 
 ## Depends on
 
+- [Riesz representation theorem for Hilbert spaces](../../../hilbert-spaces/riesz-representation-hilbert.md)
+- [The Bergman space is a closed Hilbert subspace of the volume L² space](closed-hilbert-subspace.md)
+- [The Bergman norm controls the supremum on every compact subset](compact-evaluation-bound.md)
 - [The volume Bergman space of a domain in several variables](square-integrable-holomorphic-functions.md)
 - [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 
