@@ -13,14 +13,14 @@ The infimum ranges over all nonnegative measurable $L^p$ controls for which $|u(
 ## Depends on
 
 - [The infimum norm of two-point controls](the-infimum-norm-of-two-point-controls.md)
-- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
-- [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/sobolev-norm.md): on the whole space at order one this page uses the sum of the component $L^p$ norms. It is equivalent, by the finite-dimensional norm comparison, to the $p$-sum displayed here.
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../sobolev-embedding-theorem/mem-sobolev-wk.md)
+- [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../sobolev-classes-on-space-time-cylinders/sobolev-norm.md): on the whole space at order one this page uses the sum of the component $L^p$ norms. It is equivalent, by the finite-dimensional norm comparison, to the $p$-sum displayed here.
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
 
-- [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md): for each fixed displacement, translating the null set of a control preserves nullity and translating the control preserves its Lebesgue norm.
-- [Triangle inequality for the $L^p$ seminorm](../../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md): bound the norm of the translated difference of the function by the displacement length times the sum of the two control norms; the difference-quotient criterion then bounds the Sobolev norm for every admissible control.
+- [Haar measure](../../../MeasureTheory/haar-measure/is-haar-measure.md): for each fixed displacement, translating the null set of a control preserves nullity and translating the control preserves its Lebesgue norm.
+- [Triangle inequality for the $L^p$ seminorm](../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md): bound the norm of the translated difference of the function by the displacement length times the sum of the two control norms; the difference-quotient criterion then bounds the Sobolev norm for every admissible control.
 
 ## Expansion
 
