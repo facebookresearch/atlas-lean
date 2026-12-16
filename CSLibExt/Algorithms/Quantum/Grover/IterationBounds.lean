@@ -41,10 +41,6 @@ theorem groverAngle_pos {α : Type*} [Fintype α]
   rw [groverAngle, Real.arcsin_pos]
   exact Real.sqrt_pos.2 (div_pos hmpos hnpos)
 
-theorem groverAngle_le_pi_div_two {α : Type*} [Fintype α]
-    (marked : Finset α) : groverAngle marked ≤ Real.pi / 2 := by
-  exact Real.arcsin_le_pi_div_two _
-
 theorem sin_sq_groverAngle {α : Type*} [Fintype α]
     (marked : Finset α) (hMarked : marked.Nonempty) :
     Real.sin (groverAngle marked) ^ 2 =
@@ -155,7 +151,7 @@ theorem floorIterations_failure_probability_le {α : Type*} [Fintype α]
   let θ := groverAngle marked
   let phase := groverPhase marked (floorIterations marked)
   have hθpos : 0 < θ := groverAngle_pos marked hMarked
-  have hθle : θ ≤ Real.pi / 2 := groverAngle_le_pi_div_two marked
+  have hθle : θ ≤ Real.pi / 2 := Real.arcsin_le_pi_div_two _
   have hdist : |phase - Real.pi / 2| ≤ θ :=
     floorIterations_phase_distance marked hMarked
   have hbounds := abs_le.mp hdist
