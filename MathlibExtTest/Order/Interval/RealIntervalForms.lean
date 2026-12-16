@@ -42,6 +42,11 @@ example : ∃ l r : ℕ → ℝ, ∀ n, l n < 0 ∧ 1 < r n := by
   have h₁ : (1 : ℝ) ∈ ⋂ n, Ioo (l n) (r n) := by rw [← h]; simp
   exact ⟨l, r, fun n ↦ ⟨(mem_iInter.mp h₀ n).1, (mem_iInter.mp h₁ n).2⟩⟩
 
+-- Equal endpoints still give an intersection of nonempty open intervals.
+example (a : ℝ) : ∃ l r : ℕ → ℝ, (∀ n, l n < r n) ∧
+    ({a} : Set ℝ) = ⋂ n, Ioo (l n) (r n) := by
+  simpa only [Icc_self] using Real.Icc_eq_countable_inter_nonempty_Ioo_of_le (le_refl a)
+
 -- A middle point lies in one of the closed intervals, but the left endpoint lies in none.
 example : ∃ l r : ℕ → ℝ, (∀ n, l n < r n) ∧
     (∃ n, (1 / 2 : ℝ) ∈ Icc (l n) (r n)) ∧ ∀ n, (0 : ℝ) ∉ Icc (l n) (r n) := by
