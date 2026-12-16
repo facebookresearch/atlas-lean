@@ -40,12 +40,13 @@ divergence array (`divergence`) records where adjacent rows in that order start 
 maximality conditions are read from the divergence array (`IsAvailableBlock`), and all blocks
 are found site by site with a stack (`findBlocks`).
 
-Sites, ranks and divergence values are numbered from `0` here: site `q` is the source's site
-`q + 1`, rank `r` is its rank `r + 1`, and a block `(K, i, j)` here is its block
-`(K, i + 1, j + 1)`. The source's arrays `a_l`, `a_l⁻¹` and `d_l` of column `l` are
-`pbwtOrder S l`, `pbwtRank S l` and `divergence S l` here, for the prefixes of length `l` (those
-ending at site `l - 1`), and each entry of `divergence S l` is the source's entry minus one. The
-source sorts the prefixes with `≤` and leaves the order of rows with equal prefixes open (it
+Rows, sites, ranks and divergence values are numbered from `0` here: row `u` is the source's row
+`u + 1`, site `q` is its site `q + 1`, rank `r` is its rank `r + 1`, and a block `(K, i, j)`
+here is its block `(K', i + 1, j + 1)` with `K' = {u + 1 | u ∈ K}`. Under this shift, the
+source's arrays `a_l`, `a_l⁻¹` and `d_l` of column `l` correspond to `pbwtOrder S l`,
+`pbwtRank S l` and `divergence S l` here, for the prefixes of length `l` (those ending at site
+`l - 1`), with each entry of `divergence S l` equal to the source's entry minus one. The source
+sorts the prefixes with `≤` and leaves the order of rows with equal prefixes open (it
 assumes the rows distinct for simplicity of presentation); here they are ordered by index, as
 Durbin's stable update orders them, and no distinctness assumption is needed.
 
@@ -184,8 +185,9 @@ def divOf (S : Fin k → Fin n → Fin σ) (m : ℕ) : List (Fin k) → List ℕ
 otherwise its entry at rank `0` is `m` and its entry at each rank `r` with `1 ≤ r < k` is
 `lcsStart S m a[r - 1] a[r]`, for `a = pbwtOrder S m`: one more than the last site below `m` at
 which the rows of ranks `r - 1` and `r` differ, or `0` if they agree below `m`. For `1 ≤ m ≤ n`
-each entry is the entry of the divergence array `d_m` of Alanko et al. and Durbin for this order,
-whose sites are numbered from `1`, minus one. -/
+each entry is the entry of the divergence array `d_m` of Alanko et al. for this order (whose
+sites are numbered from `1`), minus one; at each rank `r` with `1 ≤ r < k` it equals Durbin's
+`d_m[r]` (whose sites are numbered from `0`). -/
 def divergence (S : Fin k → Fin n → Fin σ) (m : ℕ) : List ℕ := divOf S m (pbwtOrder S m)
 
 /-- **Rows of a range of ranks.** The set of the rows `A[x], A[x + 1], …, A[y]` of a list `A`:
