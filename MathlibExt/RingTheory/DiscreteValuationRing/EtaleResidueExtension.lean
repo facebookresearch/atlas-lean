@@ -282,11 +282,9 @@ variable (W : Type u) [CommRing W] [IsDomain W] [IsDiscreteValuationRing W]
 
 noncomputable def α : k := (Field.exists_primitive_element (ResidueField W) k).choose
 
-omit [IsAdicComplete (maximalIdeal W) W] in
 theorem adjoin_α_eq_top : IntermediateField.adjoin (ResidueField W) {α W k} = ⊤ :=
   (Field.exists_primitive_element (ResidueField W) k).choose_spec
 
-omit [IsAdicComplete (maximalIdeal W) W] in
 theorem isIntegral_α : IsIntegral (ResidueField W) (α W k) := .of_finite _ _
 
 noncomputable def fbar : (ResidueField W)[X] := minpoly (ResidueField W) (α W k)
@@ -295,7 +293,6 @@ theorem fbar_monic : (fbar W k).Monic := minpoly.monic (isIntegral_α W k)
 
 theorem fbar_irreducible : Irreducible (fbar W k) := minpoly.irreducible (isIntegral_α W k)
 
-omit [IsAdicComplete (maximalIdeal W) W] in
 theorem fbar_separable : (fbar W k).Separable := Algebra.IsSeparable.isSeparable _ (α W k)
 
 theorem natDegree_fbar : (fbar W k).natDegree = Module.finrank (ResidueField W) k := by
