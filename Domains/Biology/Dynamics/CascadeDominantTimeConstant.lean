@@ -45,7 +45,8 @@ with $|\varepsilon(t)| < \delta$.
 Source: [S. Nikonov, N. Engheta and E. N. Pugh Jr., *Kinetics of recovery of the dark-adapted
 salamander rod photoresponse* (Theorem 2 and Appendix I, Eqs. A2.1 to A2.4)][nikonov1998kinetics],
 where such a sum of exponentials is the impulse response of a cascade of first-order stages with
-rates $a_i = 1/\tau_i$; the statement as a limit is derived here. -/
+rates $a_i = 1/\tau_i$, the convolution of the impulse responses of the stages; the statement as a
+limit is derived here. -/
 public theorem tendsto_cascadeResponse_div {n : ℕ} (a : Fin (n + 1) → ℝ) (ha : StrictAnti a)
     (C : ℝ) (hC : C ≠ 0) :
     Tendsto (fun t : ℝ =>
