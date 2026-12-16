@@ -80,7 +80,7 @@ example (B : Finset (Profile 2)) : extensionCount B (Fin.elim0 : Fin 0 → Profi
 
 -- The two-candidate joint-tail theorem itself at unequal probabilities. The right side is
 -- not 3/8 unless the core is certain; no positivity of the core is needed for this version.
-example (ν : Measure (Core 2)) [IsProbabilityMeasure ν] (c : Core 2) (B : Finset (Profile 2))
+example (ν : Measure (Core 2)) (c : Core 2) (B : Finset (Profile 2))
     (ρ : Fin 2 → Measure (Profile 2)) [∀ j, IsProbabilityMeasure (ρ j)]
     (h₀ : (ρ 0).real (B : Set _) = 1 / 2) (h₁ : (ρ 1).real (B : Set _) = 3 / 4) :
     (ν.prod (Measure.pi ρ)).real {z | z.1 = c ∧ 2 ≤ extensionCount B z.2} =
