@@ -37,7 +37,7 @@ example : ∃ S : Set Line, IsCompact S ∧ mid ∈ interior S ∧
   let U : Set Line := (fun p : Line => p 0) ⁻¹' Ioo (0 : ℝ) 1
   have ho : IsOpen U := isOpen_Ioo.preimage (continuous_apply 0)
   have hm : mid ∈ U := by change 0 < 1/2 ∧ (1 : ℝ)/2 < 1; norm_num
-  obtain ⟨S, hS, hi, hSU, hb, hn⟩ := exists_compact_jordan_neighborhood (K := {mid})
+  obtain ⟨S, hS, hi, hSU, ⟨hb, hn⟩⟩ := exists_compact_jordan_neighborhood (K := {mid})
     isCompact_singleton ho (singleton_subset_iff.mpr hm)
   exact ⟨S, hS, hi (mem_singleton mid), fun _ hp => hSU hp, hb, hn⟩
 
@@ -51,5 +51,5 @@ example : ∃ S : Set Line, IsCompact S ∧ volume (frontier S) = 0 ∧
   have hne' : (-1 : Line) ≠ 0 := neg_ne_zero.mpr hne
   obtain ⟨i, hi⟩ := mem_iUnion.mp (hcov.symm ▸ (show (-1 : Line) ∈ ({0} : Set Line)ᶜ from hne'))
   obtain ⟨j, hj⟩ := mem_iUnion.mp (hcov.symm ▸ (show (1 : Line) ∈ ({0} : Set Line)ᶜ from hne))
-  exact ⟨S (max i j), (hS _).1, (hS _).2.1, hm (le_max_left ..) hi, hm (le_max_right ..) hj,
+  exact ⟨S (max i j), (hS _).1, (hS _).2.1.2, hm (le_max_left ..) hi, hm (le_max_right ..) hj,
     fun hz => (hS _).2.2 hz rfl⟩
