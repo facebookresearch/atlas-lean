@@ -16,10 +16,11 @@ Let $V_4=C_2\times C_2$, where $C_2$ denotes the cyclic group of order two. Then
 - [Number of permutations of a finite type](../../../../Combinatorics/permutations/card-perm.md), for the order of $S_4$
 - [Order of the general linear group over a finite field](../../../linear-groups/card-general-linear-group-finite-field.md), for the size of the linear factor
 - [A group action is a homomorphism to the symmetric group](../../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md), for the permutation representation on the four vectors
+- [A faithful action sends different group elements to different permutations](../../../permutation-groups/group-actions/faithful-action-gives-injective-map-to-symmetric-group.md)
 
 ## Expansion
 
-Prerequisite still to attach: the action of the affine semidirect product on its four vectors by translations and linear maps is faithful (Cameron, solution to Exercise 3.7(a–b), p. 99).
+- Prove that the action of $\mathrm{AGL}(2,2)$ on $\mathbb F_2^2$, in which $\mathbb F_2^2$ acts by translations and $\mathrm{GL}_2(\mathbb F_2)$ by its [linear maps](../../../../Algebra/modules/linear-map.md), is [faithful](../../../permutation-groups/group-actions/faithful-action.md): only the identity fixes all four vectors (used without proof in Cameron, solution to Exercise 3.7(b), p. 99).
 
 ## Sources
 
