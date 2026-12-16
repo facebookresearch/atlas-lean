@@ -21,9 +21,14 @@ The solutions need not be independent.
 - [Continuous differentiability on a set](../continuous-differentiability-on-a-set.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
 
+## Proof depends on
+
+- [Liouville's formula for the Wronski determinant of a linear system](liouville-formula-for-the-wronski-determinant.md)
+
 ## Expansion
 
-Attach Lemma 3.11 for an arbitrary solution matrix on the interval, applied to the first-order system (3.104) whose trace is $-q_{n-1}$, §§3.4–3.5, pp. 83, 87–88.
+- Prove that for each $j$ the vector $\bigl(u_j(t), u_j'(t), \ldots, u_j^{(n-1)}(t)\bigr)$ solves $x'(t) = A(t)\,x(t)$ on $I$, where $A(t)$ is the $n \times n$ matrix with entries $A_{i,i+1}(t) = 1$ for $0 \le i < n-1$, last row $\bigl(-q_0(t), \ldots, -q_{n-1}(t)\bigr)$ and all other entries $0$ (stated without proof in Teschl, §3.5, p. 87).
+- Prove that $\det(B^{\mathsf T}) = \det B$ for every real $n \times n$ matrix $B$ (not covered in Teschl, §3.5, p. 88).
 
 ## Sources
 
