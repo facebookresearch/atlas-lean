@@ -25,7 +25,9 @@ follows by induction and gives the formula for $M$.
 
 ## Expansion
 
-Prove that when $\operatorname{depth}(R)$ and $\operatorname{depth}(M)$ are positive there is a common nonzerodivisor $x\in\mathfrak m$ on $R$ and $M$, reduce a minimal resolution modulo $x$ via the snake lemma, and identify the depths of $R/xR$ and $M/xM$ over $R$ with their depths over $R/xR$.
+- Prove that when $\operatorname{depth} M > 0$ there is $x \in \mathfrak m$ that is a nonzerodivisor on both $R$ and $M$ (The Stacks Project, Proposition 10.111.1, proof).
+- Prove that for such $x$, reducing a minimal finite free resolution of $M$ modulo $x$ gives a minimal finite free resolution of $M/xM$ over $R/xR$ (The Stacks Project, Proposition 10.111.1, proof).
+- Prove that for such $x$, the depth of $M/xM$ over $R$ equals its depth over $R/xR$, and likewise for $R/xR$ (stated without proof in The Stacks Project, Proposition 10.111.1, proof).
 
 ## Depends on
 
