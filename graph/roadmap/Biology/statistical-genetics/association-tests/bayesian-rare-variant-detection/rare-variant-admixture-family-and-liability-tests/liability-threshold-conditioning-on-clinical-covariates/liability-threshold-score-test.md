@@ -14,7 +14,7 @@ the genotype-weighted sum of posterior mean residual liabilities. Under $H_0: \g
 
 ## Remarks
 
-The source's claims beyond the statement above. The Score statistic "has the correct null distribution" (Methods, "Association test using posterior mean value of underlying quantitative trait"), and "All statistics are" $\chi^2$ "(1 dof)" (Table 2 caption).
+The source's claims beyond the statement above. The Score statistic has the right distribution under the null (Methods, "Association test using posterior mean value of underlying quantitative trait"), and every statistic is $\chi^2$ with one degree of freedom (Table 2 caption).
 
 ## Sources
 
