@@ -4,6 +4,10 @@ Let $G$ be a group. A *subnormal series* of $G$ is a chain of subgroups $G = G_0
 
 Then any two subnormal series of $G$ have refinements that are equivalent to each other. The same holds with normal series, in which every term is normal in $G$, and normal refinements.
 
+## Remarks
+
+The source's claims beyond the statement above. The source obtains the [Jordan–Hölder theorem](jordan-holder-theorem.md) from this theorem (R. Gardner, *Modern Algebra*, Section II.8, Theorem II.8.11).
+
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Chapter 6, "Subnormal Series", p. 87 (subnormal and normal series, their factors and refinements).
