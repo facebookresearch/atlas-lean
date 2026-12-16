@@ -12,7 +12,7 @@ where $L_0 = \operatorname{diag}(l_1,\dots,l_p)$ with $l_i > 0$, $S(x) = (S(\sig
 1. $\Sigma_{\mathrm{ess}}(\mathcal A) = \Sigma(-L_0) = \{-l_1,\dots,-l_p\}$.
 2. $\Sigma(\mathcal A)$ is at most countable and equals $\Sigma(-L_0)$ together with the characteristic values; each characteristic value outside $\Sigma(-L_0)$ is an isolated eigenvalue with finite-dimensional generalized eigenspace.
 3. For every $\varepsilon > 0$, only finitely many characteristic values satisfy $\Re\lambda \ge -\min_i l_i + \varepsilon$.
-4. $(T(t))$ is norm continuous for $t > \tau_m$, and $0$ is asymptotically stable for the linearized equation if and only if $\max\Re\,\Sigma_p(\mathcal A) < 0$; in that case the persistent state $V_f$ is asymptotically stable for the nonlinear equation.
+4. $(T(t))$ is norm continuous for $t > \tau_m$, and $0$ is asymptotically stable for the linearized equation if and only if every characteristic value has negative real part; in that case the persistent state $V_f$ is asymptotically stable for the nonlinear equation.
 
 ## Proof depends on
 
@@ -24,8 +24,8 @@ The spectrum of $\mathcal A$ is linked to that of the family $L_\lambda = -L_0 +
 
 ## Remarks
 
-The source states part 3 for the open half-plane itself (Veltz and Faugeras, Section 3.1.1, Corollary 3.5): "Card Σ(A) ∩ {λ ∈ ℂ, ℜλ > −l} < ∞ where l = min_i l_i." Its proof ends: "This relationship states that the CVs λ satisfying ℜλ > −l are located in a bounded set of the right part of ℂ; given that the CV are isolated, there is a finite number of them." This claim does not hold for the open half-plane; see the description. In Section 3.1.2, before Corollary 3.7, it adds: "Notice that because of corollary 3.5, the supremum in (5) is in fact a max."
+The source's claims beyond the statement above. Corollary 3.5 claims finiteness in the entire open half-plane to the right of $-\min_i l_i$, without the positive margin used in part 3. In Section 3.1.2, just before Corollary 3.7, the authors discuss attainment of the full spectral bound in Eq. (5). Corollaries 3.7 and 3.8 state the criterion using a maximum over the point spectrum. That maximum is undefined when there are no characteristic values, which part 4 allows.
 
 ## Sources
 
-- R. Veltz, O. Faugeras, "Stability of the stationary solutions of neural field equations with propagation delays", Journal of Mathematical Neuroscience 1 (2011) 1, Section 2 (model, Eq (1)), Definition 3.2, Lemma 3.3, Proposition 3.4, Corollaries 3.5, 3.7 and 3.8 and Lemma 3.6, <https://doi.org/10.1186/2190-8567-1-1>, PMCID PMC3280889.
+- R. Veltz, O. Faugeras, "Stability of the stationary solutions of neural field equations with propagation delays", Journal of Mathematical Neuroscience 1 (2011) 1, Section 2 (model, Eq (1)), Definition 3.2, Lemma 3.3, Proposition 3.4, Corollaries 3.5, 3.7 and 3.8, Lemma 3.6 and Eq. (5) (Section 3.1), <https://doi.org/10.1186/2190-8567-1-1>, PMCID PMC3280889.
