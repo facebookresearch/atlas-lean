@@ -24,6 +24,10 @@ $\omega_A^\bullet$ is $\omega_A = H^{-\dim A}(\omega_A^\bullet)$.
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md)
 
+## Proof depends on
+
+None.
+
 ## Remarks
 
 - A normalized dualizing complex is unique up to isomorphism, and every dualizing complex of a Noetherian local
