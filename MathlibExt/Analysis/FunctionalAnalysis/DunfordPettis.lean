@@ -1084,7 +1084,7 @@ private theorem dpc_tendsto_eLpNorm_restrict_of_weakly_null
 
 /-- Reverse direction. -/
 private theorem dpc_uniformIntegrable_of_isCompact_closure_Lp
-    {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsFiniteMeasure μ]
+    {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {ι : Type*} {u : ι → Lp ℝ 1 μ}
     (hK : IsCompact (closure (toWeakSpace ℝ (Lp ℝ 1 μ) '' Set.range u))) :
     UniformIntegrable (fun i ↦ ⇑(u i)) 1 μ := by

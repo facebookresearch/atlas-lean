@@ -137,7 +137,7 @@ private theorem lintegral_ofReal_exp_shift_eq_one {Ω : Type*} [MeasurableSpace 
 
 /-- The case law is a probability measure. -/
 private theorem isProbabilityMeasure_caseLaw {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (T : Ω → ℝ) (μ : ℝ) (v : ℝ≥0)
+    (P : Measure Ω) (T : Ω → ℝ) (μ : ℝ) (v : ℝ≥0)
     (hint : Integrable (fun ω => Real.exp (T ω)) P)
     (hmean : P[fun ω => Real.exp (T ω)] = Real.exp (μ + (v : ℝ) / 2)) :
     IsProbabilityMeasure
@@ -182,7 +182,7 @@ private theorem caseLaw_real_eq {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The true score under the case law is Gaussian with mean shifted by the variance. -/
 private theorem hasLaw_caseLaw {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (T : Ω → ℝ) (μ : ℝ) (v : ℝ≥0)
+    (P : Measure Ω) (T : Ω → ℝ) (μ : ℝ) (v : ℝ≥0)
     (hT : Measurable T) (hTlaw : HasLaw T (gaussianReal μ v) P) :
     HasLaw T (gaussianReal (μ + (v : ℝ)) v)
       (P.withDensity fun ω => ENNReal.ofReal (Real.exp (T ω - μ - (v : ℝ) / 2))) := by
