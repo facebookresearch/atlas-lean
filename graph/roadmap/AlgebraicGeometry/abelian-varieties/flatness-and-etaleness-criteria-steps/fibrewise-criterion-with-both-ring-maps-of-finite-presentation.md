@@ -8,8 +8,9 @@ over $R$ and $M$ is flat over $S$.
 
 ## Expansion
 
-- Define ring maps essentially of finite type and essentially of finite presentation (Stacks, Tag 00QM).
-- Define a flat module (Stacks, Tag 00HB).
+- Define a ring map $R\to S$ to be essentially of finite type when $S$ is a localization of a finitely generated $R$-algebra (The Stacks Project, Tag 00QM).
+- Define a ring map $R\to S$ to be essentially of finite presentation when $S$ is a localization of a finitely presented $R$-algebra (The Stacks Project, Tag 00QM).
+- Define an $R$-module $M$ to be flat when for every exact sequence $N_1\to N_2\to N_3$ of $R$-modules the sequence $N_1\otimes_RM\to N_2\otimes_RM\to N_3\otimes_RM$ is exact (The Stacks Project, Tag 00HB).
 
 ## Depends on
 
