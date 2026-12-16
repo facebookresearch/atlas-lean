@@ -13,6 +13,8 @@ By contrast, a hardness magnification theorem implicit in McKay, Murray and Will
 
 ## Expansion
 
+A pseudorandom generator whose outputs are truth tables of circuit size at most $s(n)$ and which fools a class $\mathcal{C}$ shows that $\mathrm{MCSP}[s]\notin\mathcal{C}$, since MCSP would accept every output and reject most uniform strings. Local generators of Viola, and generators for combinatorial rectangles and read-once branching programs of Forbes and Kelley, fool time-bounded one-tape machines (Lemma 20 and Theorem 21; Lemma 22 folds short oracle queries and fixed coins into the states of a deterministic machine) and have each output bit computable from a short part of the seed, which bounds the circuit size of their outputs.
+
 - Prove that, for every function $s$ with $s(n)=o(2^n/n)$, a uniformly random truth table $x\in\{0,1\}^{2^n}$ has circuit complexity at most $s(n)$ with probability $o(1)$ (used without proof in Cheraghchi et al., 2022, Proposition 7, citing C. E. Shannon, *The synthesis of two-terminal switching circuits*, 1949).
 - Prove that, for every $q$-state time-$t$ deterministic one-tape Turing machine $M$ with a one-way input tape on $n$-bit inputs, there is a family $\{P_\alpha\}_{\alpha\in A}$ of $n$-input read-once branching programs of width $\exp(O(\sqrt t\cdot\log(tq)))$ with $M(x)=\sum_{\alpha\in A}P_\alpha(x)$ for every $x$ and $|A|\le(tq)^{O(\sqrt t)}$ (used without proof in Cheraghchi et al., 2022, Lemma 19, citing E. Viola, *Pseudorandom bits and lower bounds for randomized Turing machines*, 2019).
 - Prove that there is a local pseudorandom generator with seed length $\tilde O((\sqrt t+\log(1/\varepsilon))\cdot\log q)$ that $\varepsilon$-fools $q$-state time-$t$ $n$-input deterministic one-tape Turing machines for every $t\ge n$ (Cheraghchi et al., 2022, Theorem 20 and Corollary 39).
@@ -20,7 +22,6 @@ By contrast, a hardness magnification theorem implicit in McKay, Murray and Will
 - Prove that there is a local pseudorandom generator with seed length $\tilde O((\sqrt t+\log(1/\varepsilon))\cdot\log(q\cdot2^\ell\cdot t))$ that $\varepsilon$-fools $q$-state time-$t$ $n$-input oracle randomized one-tape Turing machines whose queries have length at most $\ell$, for every $t\ge n$ (Cheraghchi et al., 2022, Corollary 22).
 - Prove that, for functions $s,t$ with $s(n)=o(2^n/n)$ and $N=2^n$, if a family of local pseudorandom generators $G_n:\{0,1\}^{s(n)}\to\{0,1\}^N$ each $(1/6)$-fools time-$t(N)$ randomized one-tape Turing machines, then $\mathrm{MCSP}[s(n)]\notin\mathrm{BPTIME}_1[t(N)]$ (Cheraghchi et al., 2022, Lemma 14).
 - Prove that, for constants $1/2<\mu'<\mu<1$, $t(N)=N^{2(\mu'-o(1))}$, $s(n)=2^{\mu n}$ and $\ell(n)=2^{o(n)}$, the seed length $\tilde O(\sqrt{t(N)}\cdot(\log q+\ell(n)))$ of the generator above with $\varepsilon=1/6$ is at most $s(n)$ (Cheraghchi et al., 2022, proof of Theorem 15).
-- Prove that the case of an empty oracle and $\mu'$ with $2\mu'>1.99$ gives a constant $0<\mu<1$ with $\mathrm{MCSP}[2^{\mu n}]\notin\mathrm{BPTIME}_1[N^{1.99}]$ (stated without proof in Cheraghchi et al., 2022, Section 1).
 
 ## Depends on
 
@@ -34,3 +35,4 @@ By contrast, a hardness magnification theorem implicit in McKay, Murray and Will
 ## Sources
 
 - Mahdi Cheraghchi, Shuichi Hirahara, Dimitrios Myrisiotis, Yuichi Yoshida, "One-Tape Turing Machine and Branching Program Lower Bounds for MCSP", *Theory of Computing Systems*, 2022, https://doi.org/10.1007/s00224-022-10113-9; theorem numbers from the conference version, *Symposium on Theoretical Aspects of Computer Science (STACS)*, 2021, https://doi.org/10.4230/LIPIcs.STACS.2021.23 (Theorems 1 to 3 and 16, Lemmas 14 and 15).
+- Mahdi Cheraghchi, Shuichi Hirahara, Dimitrios Myrisiotis, Yuichi Yoshida, "One-Tape Turing Machine and Branching Program Lower Bounds for MCSP", ECCC TR20-103, revision 1 (15 July 2020), https://eccc.weizmann.ac.il/report/2020/103/, the authors' full version whose numbering the steps use.
