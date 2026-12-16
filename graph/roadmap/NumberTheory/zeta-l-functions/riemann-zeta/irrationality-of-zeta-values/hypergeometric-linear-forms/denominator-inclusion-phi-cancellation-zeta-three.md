@@ -78,8 +78,8 @@ $2\mathbb{Z}\zeta(3)+\mathbb{Z} = \{2u\zeta(3)+v:u,v\in\mathbb{Z}\}$.
 
 ## Expansion
 
-- Prove that $D_{m_1(\mathbf{c}')n}^2 D_{m_2(\mathbf{c}')n} H(\mathbf{c}'n) \in 2\mathbb{Z}\zeta(3)+\mathbb{Z}$ for every $\mathbf{c}'\in\mathcal{M}$ (Zudilin, Lemma 4).
-- Prove that for every prime $p$ with $\sqrt{m_0n}<p\le m_3n$ and every $\mathbf{c}'\in\mathcal{M}$, $\operatorname{ord}_p(D_{m_1(\mathbf{c}')n}^2D_{m_2(\mathbf{c}')n}) \le 3 = \operatorname{ord}_p(D_{m_1n}^2D_{m_2n})$ (Zudilin, Section 5, proof of Lemma 10).
+- Prove that $D_{m_1(\mathbf{c}')n}^2 D_{m_2(\mathbf{c}')n} H(\mathbf{c}'n) \in 2\mathbb{Z}\zeta(3)+\mathbb{Z}$ for every $\mathbf{c}'\in\mathcal{M}$ (Zudilin, 2004, Lemma 4).
+- Prove that for every prime $p$ with $\sqrt{m_0n}<p\le m_3n$ and every $\mathbf{c}'\in\mathcal{M}$, $\operatorname{ord}_p(D_{m_1(\mathbf{c}')n}^2D_{m_2(\mathbf{c}')n}) \le 3 = \operatorname{ord}_p(D_{m_1n}^2D_{m_2n})$ (Zudilin, 2004, Section 5, proof of Lemma 10).
 
 ## Sources
 
