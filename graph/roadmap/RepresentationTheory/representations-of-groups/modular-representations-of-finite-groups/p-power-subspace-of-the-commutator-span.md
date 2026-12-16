@@ -13,4 +13,4 @@ None.
 
 ## Sources
 
-- Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §9.3, Lemma 9.3.1 and proof, pp. 145–146.
+- Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §9.3, Lemma 9.3.1 and proof, p. 145.

@@ -21,9 +21,9 @@ Let $G$ be a finite group and let $k$ be a splitting field for $G$ of characteri
 
 ## Expansion
 
-- Define $S$, for a finite-dimensional algebra $A$ over a field, as the linear span of all commutators $ab - ba$ with $a, b \in A$ (Webb, 2016, §9.3).
+- Define $S$, for a finite-dimensional algebra $A$ over a field, as the linear span of all commutators $ab - ba$ with $a, b \in A$ (Webb, 2016, §9.3, p. 145).
 
-- Define $T$, for such an algebra $A$ over a field of characteristic $p$, as the set of $r \in A$ with $r^{p^n} \in S$ for some integer $n > 0$ (Webb, 2016, §9.3).
+- Define $T$, for such an algebra $A$ over a field of characteristic $p$, as the set of $r \in A$ with $r^{p^n} \in S$ for some integer $n > 0$ (Webb, 2016, §9.3, p. 145).
 
 - Prove that for $G$ finite and $k$ a field of characteristic $p$, the images in $k[G]/T$ of representatives of the $p$-regular conjugacy classes of $G$ form a basis of $k[G]/T$, with $S$ and $T$ as in the Define steps (Webb, 2016, proof of Theorem 9.3.6, p. 147).
 
