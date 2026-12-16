@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
 public import Mathlib.NumberTheory.NumberField.Completion.InfinitePlace
 public import Mathlib.RepresentationTheory.Homological.ContCohomology.Sha
@@ -18,7 +20,9 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.PointGaloisAction
 
 A statement-only request for Cassels' theorem: the Shafarevich–Tate group of an elliptic curve
 over a number field carries an alternating pairing to $\mathbb{Q}/\mathbb{Z}$ that is
-nondegenerate modulo the maximal divisible subgroup.
+nondegenerate modulo the maximal divisible subgroup. It also requests, with the same definition
+of the group, its finiteness for an elliptic curve over $\mathbb{Q}$ whose $L$-function vanishes
+to order at most one at $s=1$.
 
 The Shafarevich–Tate group is Mathlib's `ContinuousCohomology.tateShafarevich` in degree one,
 for the Galois module $E(\bar K)$ of nonsingular points of $E$ over an algebraic closure $\bar K$
@@ -103,6 +107,23 @@ noncomputable def ellipticTateShafarevich [NumberField K] (E : WeierstrassCurve 
       (fun v : HeightOneSpectrum (𝓞 K) => v.adicCompletion K) (ellipticPointsTopRep E) 1 ⊓
     ContinuousCohomology.tateShafarevich (fun w : InfinitePlace K => w.Completion)
       (ellipticPointsTopRep E) 1
+
+/-- **Finiteness of the Shafarevich–Tate group in analytic rank at most one.** Let
+$E/\mathbb{Q}$ be an elliptic curve, and let $F$ be an entire function agreeing with the
+$L$-series of $E$ on the half-plane of absolute convergence $\operatorname{Re}(s)>3/2$, so that
+$F$ is the entire continuation of the Hasse–Weil $L$-function of $E$. If $F(1)\ne 0$ or
+$F'(1)\ne 0$, that is, if this $L$-function vanishes to order at most one at $s=1$, then the
+Shafarevich–Tate group $\text{Ш}(E/\mathbb{Q})$, as `ellipticTateShafarevich` defines it, is
+finite.
+
+Source: Robert L. Miller, *Proving the Birch and Swinnerton-Dyer conjecture for specific
+elliptic curves of analytic rank zero and one*, LMS J. Comput. Math. 14 (2011), 327–350,
+[Theorem 4.4, pp. 336–337](https://doi.org/10.1112/S1461157011000180). -/
+theorem_wanted finite_ellipticTateShafarevich_of_lSeries (E : WeierstrassCurve ℚ)
+    [E.IsElliptic] (F : ℂ → ℂ) (hF : Differentiable ℂ F)
+    (hL : ∀ s : ℂ, 3 / 2 < s.re → F s = E.LSeries s)
+    (h : F 1 ≠ 0 ∨ deriv F 1 ≠ 0) :
+    Finite (ellipticTateShafarevich E)
 
 /-- **Cassels' pairing on the Shafarevich–Tate group of an elliptic curve.** Let $E$ be an
 elliptic curve over a number field $K$, and let $\text{Ш}(E)$ be its Shafarevich–Tate group.
