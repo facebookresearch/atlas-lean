@@ -99,7 +99,7 @@ private lemma natCast_le_moduleCat_depth {P Q : ModuleCat.{w} T} {n : ℕ}
   have hdepth := (ModuleCat.depth_eq_iff P Q m).mp hm.symm
   exact (not_nontrivial_iff_subsingleton.mpr (h m hmn)) hdepth.1
 
-omit [Module.Finite T M] in
+omit [IsNoetherianRing T] [Module.Finite T M] in
 private lemma natCast_le_depth_quotSMulTop {x : T} (hreg : IsSMulRegular M x)
     {n : ℕ} (hn : ((n + 1 : ℕ) : ℕ∞) ≤ IsLocalRing.depth (ModuleCat.of T M)) :
     (n : ℕ∞) ≤ IsLocalRing.depth (ModuleCat.of T (QuotSMulTop x M)) := by
