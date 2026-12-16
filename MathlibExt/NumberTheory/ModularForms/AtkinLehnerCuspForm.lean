@@ -35,9 +35,8 @@ two).
 ## References
 
 * C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
-  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, p. 112 (the Atkin–Lehner operator
-  `W_Q` for `Q ∣ N` with `gcd(Q, N/Q) = 1`) and p. 114 (its matrix `!![Q x, y; N z, Q w]` of
-  determinant `Q`).
+  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124 (§2, p. 112; p. 114) (not read;
+  unverified).
 -/
 
 @[expose] public section
@@ -167,15 +166,11 @@ Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 
 (p. 138; Lemma 8, p. 138) (not read; unverified).
 
 Source: C. Delaunay, *Critical and ramification points of the modular parametrization of an
-elliptic curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124, §2, p. 112, for the Atkin–Lehner
-operator `W_Q`, `Q ∣ N`, `gcd(Q, N/Q) = 1`, and p. 114, for its matrix `!![Q x, y; N z, Q w]` of
-determinant `Q`, of which `W.mat` is the case `x = a`, `y = b`, `z = w = 1`.
+elliptic curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124 (§2, p. 112; p. 114) (not read;
+unverified).
 
 Source: J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., CUP, 1997, online
-edition, §2.4, p. 19, for a prime power `Q = q^α` exactly dividing `N`: the matrix
-`W_q = !![q^α x, y; N z, q^α w]`, with `q^α x w - (N/q^α) y z = 1`, has determinant `q^α`,
-normalizes `Γ₀(N)` modulo scalar matrices, and acts on `S₂(Γ₀(N))` by the weight-two slash of
-p. 18. -/
+edition (§2.4, pp. 18–19) (not read; unverified). -/
 noncomputable def atkinLehner (W : AtkinLehnerDatum N Q) (k : ℤ) :
     CuspForm (Gamma0 N) k →ₗ[ℂ] CuspForm (Gamma0 N) k where
   toFun f := CuspForm.mcast rfl (CuspForm.translate f W.alGL) W.toConjAct_alGL_inv_smul.symm

@@ -35,14 +35,11 @@ Let `f = ∑ aₙ qⁿ` be a normalized newform of weight `2` on `Γ₀(N)` (`Cu
 
 ## References
 
-* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003),
-  Theorem 11.1.10(2)(b), p. 96 (statement only, printed for level `MN` and a character `ε` mod
-  `MN/q`: `a_q = 0` if `q² ∣ MN`, and `a_q² = ε(q) q^{k-2}` if `q² ∤ MN`). The case here is `k = 2`
-  with `ε` trivial.
+* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003)
+  (Theorem 11.1.10(2)(b), p. 96) (not read; unverified).
 * S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
-  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §3.3.1(1), p. 6: for a new
-  eigenform of level `Nℓ` with `ℓ ∤ N`, `w_ℓ f = ε(f) f` with `ε(f) = ±1` and
-  `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`.
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018) (§3.3.1(1), p. 6) (not read;
+  unverified).
 -/
 
 @[expose] public section
@@ -151,17 +148,12 @@ Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 
 doi:10.1007/BF01359701 (p. 135; (2.3) and Lemma 10, p. 139; Lemma 18, p. 145; (4.1) and Lemma 21,
 p. 146; Theorem 3, p. 147) (not read; unverified).
 
-Source: W. Stein, *Newforms
-and Euler Products*, Math 252 lecture notes (11/10/2003), Theorem 11.1.10(2)(b), p. 96
-(statement only; here `k = 2` and the character is trivial), for `a_p = 0` if `p² ∣ N` and
-`a_p² = 1` if `p ∥ N`.
+Source: W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003)
+(Theorem 11.1.10(2)(b), p. 96) (not read; unverified).
 
 Source: S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with
-applications to Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §3.3.1(1), p. 6,
-for `w_ℓ f = ε(f) f` with `ε(f) = ±1` and `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`, that is `a_ℓ = -w_ℓ` in
-weight `2`, for a new eigenform `f` of level `Mℓ` with `ℓ ∤ M` and the matrices
-`!![ℓ, a; Mℓ, ℓ b]`, `ℓ b - a M = 1`, stated there for forms with coefficients in the `p'`-adic
-integers, `p'` an odd prime. -/
+applications to Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018) (§3.3.1(1), p. 6)
+(not read; unverified). -/
 theorem qCoeff_of_prime_dvd (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) :
     (p ^ 2 ∣ N → qCoeff ⇑f p = 0) ∧
       (¬ p ^ 2 ∣ N → (qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1) ∧

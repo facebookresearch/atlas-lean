@@ -41,19 +41,15 @@ For `N ≥ 1` and the Fricke operator `W_N` (`CuspForm.fricke`), this file shows
   (5.2), p. 149) (not read; unverified).
 * J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press,
   1997; online edition (https://johncremona.github.io/book/fulltext/chapter2.pdf), by the page
-  numbers printed there: Chapter II, §2.4, pp. 18–19: on `S₂(Γ₀(N))`, the weight-two slash, the
-  `T_p` for primes `p ∤ N`, and the involutions `W_q` indexed by the prime divisors of `N`, whose
-  product is `W_N`; these operators commute and are Petersson-self-adjoint.
+  numbers printed there (Chapter II, §2.4, pp. 18–19) (not read; unverified).
 * H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
   Mathematics 101, American Mathematical Society, 2004; author's version
   (https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf), by the page
-  numbers printed there: (2.6), p. 14, p. 15, §2.3 and Corollary 2.9, p. 17 (the Hecke
-  operators, the new subspace `S₂^new(N)` and the action of the Hecke algebra on it), and
-  (2.12), pp. 17–18 (the involution `w_N` of `S₂^new(N)`).
-* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003), §11.1,
-  pp. 95–96: the stability of the old and new subspaces under the `T_p`, `p ∤ N` (after
-  Definitions 11.1.2 and 11.1.6).
-* M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 2.6, p. 3 (for `Γ₁(N)`).
+  numbers printed there ((2.6), p. 14; p. 15; §2.3 and Corollary 2.9, p. 17; (2.12), pp. 17–18)
+  (not read; unverified).
+* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003) (§11.1,
+  pp. 95–96; after Definitions 11.1.2 and 11.1.6) (not read; unverified).
+* M. Corato Zanarella, *Atkin-Lehner Theory* (2018) (Corollary 2.6, p. 3) (not read; unverified).
 
 The composition over the `W_q` into the commutation for `W_N` and into the stability of the old
 subspace under `W_N`, the passage from Atkin–Lehner's stroke to Mathlib's weight-`2k` slash,
@@ -183,11 +179,11 @@ operator (`CuspForm.fricke`) and `T_ℓ f = Σ_{j < ℓ} f ∣ₖ !![1, j; 0, �
 Hecke operator (`CuspForm.heckeTLin`), for Mathlib's weight-`k` slash action. This holds in every
 weight `k`; in weight two this is `CuspForm.fricke_heckeTLin`.
 
-Source: For weight two, J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed.
-(1997), online edition, §2.4, pp. 18–19.
+Source: J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed. (1997), online edition
+(§2.4, pp. 18–19) (not read; unverified).
 
-Source: H. Darmon, *Rational points on modular elliptic curves*
-(2004), author's version, (2.12), pp. 17–18, for the new subspace.
+Source: H. Darmon, *Rational points on modular elliptic curves* (2004), author's version
+((2.12), pp. 17–18) (not read; unverified).
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160
 (p. 135; (2.3), Lemmas 9 and 11, p. 139; p. 141) (not read; unverified). The composition of
@@ -239,9 +235,9 @@ private lemma exists_frickeGL_mul_eq' [NeZero N] {δ : SL(2, ℤ)} (hδ : δ ∈
 pairing (`CuspForm.petersson`), where `W_N f = f ∣₂ !![0, -1; N, 0]` is the Fricke operator
 (`CuspForm.fricke`).
 
-Source: For the weight-two Fricke operator see J. E. Cremona, *Algorithms for Modular Elliptic
-Curves*, 2nd ed. (1997), online edition, §2.4, pp. 18–19. The pairing identity above is derived
-here. No source cited here states this step. -/
+Source: J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed. (1997), online edition
+(§2.4, pp. 18–19) (not read; unverified). The pairing identity above is derived here. No source
+cited here states this step. -/
 theorem petersson_fricke_fricke [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
     petersson (fricke N 2 f) (fricke N 2 g) = petersson f g := by
   have hW : (0 : ℝ) < (GeneralLinearGroup.det (frickeGL N) : ℝ) := by
@@ -324,8 +320,7 @@ theorem fricke_mem_oldSubmoduleGamma0 [NeZero N] {k : ℤ} {f : CuspForm (Gamma0
 `W_N f = f ∣₂ !![0, -1; N, 0]` (`CuspForm.fricke`).
 
 Source: H. Darmon, *Rational points on modular elliptic curves*, CBMS 101, AMS, 2004, author's
-version, the sentence containing (2.12), pp. 17–18, which defines the involution `w_N` on
-`S₂^new(N)`, the orthogonal complement of the oldforms for the Petersson product (p. 17). -/
+version (p. 17; (2.12), pp. 17–18) (not read; unverified). -/
 theorem fricke_mem_newSubmoduleGamma0 [NeZero N] {f : CuspForm (Gamma0 N) 2}
     (hf : f ∈ newSubmoduleGamma0 N 2) : fricke N 2 f ∈ newSubmoduleGamma0 N 2 := fun h hh => by
   rw [← petersson_fricke_left]
@@ -337,15 +332,14 @@ subspace of `S₂(Γ₀(N))` (`CuspForm.newSubmoduleGamma0`: the forms Petersson
 form), then so does `T_ℓ f`, where `T_ℓ f = Σ_{j < ℓ} f ∣₂ !![1, j; 0, ℓ] + f ∣₂ diag(ℓ, 1)` is the
 Hecke operator (`CuspForm.heckeTLin`).
 
-Source: For preservation by `T_ℓ` away from the level see H. Darmon, *Rational points on modular
-elliptic curves* (2004), author's version, §2.3, Corollary 2.9, p. 17.
+Source: H. Darmon, *Rational points on modular elliptic curves* (2004), author's version
+(§2.3, Corollary 2.9, p. 17) (not read; unverified).
 
-Source: W. Stein, *Newforms
-and Euler Products* (2003), §11.1, after Definition 11.1.6, p. 96, at trivial character and
-weight two.
+Source: W. Stein, *Newforms and Euler Products* (2003) (§11.1, after Definition 11.1.6, p. 96)
+(not read; unverified).
 
-Source: M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 2.6, p. 3, for the `Γ₁(N)`
-version.
+Source: M. Corato Zanarella, *Atkin-Lehner Theory* (2018) (Corollary 2.6, p. 3) (not read;
+unverified).
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160
 (p. 145) (not read; unverified). -/

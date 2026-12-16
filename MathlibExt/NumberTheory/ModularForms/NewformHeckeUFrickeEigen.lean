@@ -31,11 +31,10 @@ For every prime `ℓ ∤ N` it satisfies `T_ℓ (U_p f) = a_ℓ (U_p f)`, by
 
 ## References
 
-* M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 3.7 and its proof, p. 4: the
-  `Γ₁(N)` analogue (a newform that is an eigenfunction of the Hecke operators prime to `N` is an
-  eigenform of the whole Hecke algebra).
-* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003), Theorem 11.1.10(1),
-  p. 96 (statement only).
+* M. Corato Zanarella, *Atkin-Lehner Theory* (2018) (Corollary 3.7 and its proof, p. 4) (not
+  read; unverified).
+* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003) (Theorem 11.1.10(1),
+  p. 96) (not read; unverified).
 -/
 
 @[expose] public section
@@ -81,12 +80,11 @@ Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 
 doi:10.1007/BF01359701 (p. 135; (3.1), p. 141; Lemma 18, p. 145; (4.1) and Lemma 21, p. 146;
 Theorem 3 (i) and (ii), p. 147) (not read; unverified).
 
-Source: W. Stein, *Newforms and Euler Products*, Math 252 lecture
-notes (11/10/2003), Theorem 11.1.10(1), p. 96, for `U_p f = a_p f` at every level (statement
-only; trivial character, `k = 2`).
+Source: W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003)
+(Theorem 11.1.10(1), p. 96) (not read; unverified).
 
-Source: M. Corato Zanarella, *Atkin-Lehner Theory* (2018),
-Corollary 3.7 and its proof, p. 4, for the argument, for `Γ₁(N)`. -/
+Source: M. Corato Zanarella, *Atkin-Lehner Theory* (2018) (Corollary 3.7 and its proof, p. 4)
+(not read; unverified). -/
 theorem IsGamma0Newform.heckeULin_eigen (hf : IsGamma0Newform f) :
     (∀ (p : ℕ) (_ : p.Prime) (hpN : p ∣ N), heckeULin 2 hpN f = qCoeff ⇑f p • f) ∧
       f.IsNormalizedEigenform :=

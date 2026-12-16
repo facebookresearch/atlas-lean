@@ -31,13 +31,11 @@ level `M` and `⟨f, G⟩` at level `N`. The second is `0` because `G`, seen at 
 
 ## References
 
-* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003), Remark 11.1.7, p. 96:
-  the new subspace as an intersection of kernels of trace maps (statement, attributed there to
-  Li).
+* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003) (Remark 11.1.7, p. 96)
+  (not read; unverified).
 * S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
-  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), Proposition 6.3, pp. 11–12: the
-  `ℓ`-new forms of level `Nℓ`, `ℓ ∤ N`, are the forms in the kernels of `Tr_ℓ` and `Tr_ℓ W_ℓ`
-  (statement, attributed there to Serre).
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018) (Proposition 6.3, pp. 11–12) (not
+  read; unverified).
 -/
 
 @[expose] public section

@@ -33,12 +33,11 @@ For `ω_f = 2πi f(z) dz` and `w_N(z) = -1/(Nz)`, the pointwise form is the coef
   (2.3) and Lemma 9, p. 139; Lemma 18, p. 145; (4.1) and Lemma 21, p. 146; Theorem 3 (iii),
   p. 147; p. 149) (not read; unverified).
 * C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
-  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, p. 112, `f ∣ W_Q = ±f` for the
-  normalized weight-two newform `f` on `Γ₀(N)` of p. 110 and every `Q ∣ N` with
-  `gcd(Q, N/Q) = 1`; the case `Q = N` is the eigenvalue statement here.
+  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124 (§2, p. 112; p. 110) (not read;
+  unverified).
 * H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
-  Mathematics 101, American Mathematical Society, 2004; author's version, (2.12) and (2.13),
-  pp. 17–18: `w_N(f) = εf` with `ε = ±1` for every newform `f` of level `N`.
+  Mathematics 101, American Mathematical Society, 2004; author's version ((2.12) and (2.13),
+  pp. 17–18) (not read; unverified).
 -/
 
 @[expose] public section
@@ -60,17 +59,15 @@ product, `a₁(f) = 1`, and `f` is an eigenvector of the Hecke operators `T_ℓ`
 `z` in the upper half-plane, where `W_N • z = -1/(Nz)` (`UpperHalfPlane.coe_frickeGL_smul`).
 
 Source: H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference
-Series in Mathematics 101, AMS, 2004, author's version (p. 17; (2.12) and (2.13), pp. 17–18).
+Series in Mathematics 101, AMS, 2004, author's version (p. 17; (2.12) and (2.13), pp. 17–18) (not
+read; unverified).
 
 Source: C. Delaunay,
 *Critical and ramification points of the modular parametrization of an elliptic curve*,
-J. Théor. Nombres Bordeaux 17 (2005), 109–124, §2, p. 112, for `f ∣ W_Q = ±f`, whose case
-`Q = N` is `f ∣₂ W_N = ±f`, there for the newform `f` attached to an elliptic curve over `ℚ` of
-conductor `N` (p. 110).
+J. Théor. Nombres Bordeaux 17 (2005), 109–124 (§2, p. 112; p. 110) (not read; unverified).
 
 Source: J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., CUP,
-1997, online edition, §2.4, p. 18, for the weight-two slash
-`(f ∣ M)(z) = (ad - bc) (cz + d)⁻² f((az + b)/(cz + d))`, which gives the pointwise form.
+1997, online edition (§2.4, p. 18) (not read; unverified).
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160,
 doi:10.1007/BF01359701 (p. 135; (2.3) and Lemma 9, p. 139; Lemma 18, p. 145; (4.1) and Lemma 21,
