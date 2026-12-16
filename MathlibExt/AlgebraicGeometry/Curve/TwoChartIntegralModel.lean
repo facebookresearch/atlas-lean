@@ -71,14 +71,6 @@ public theorem chartAlg_mono {S S' : Set F} (h : S ⊆ S') : chartAlg R F S ≤ 
 public abbrev chartIncl {S S' : Set F} (h : S ⊆ S') : chartAlg R F S →ₐ[R] chartAlg R F S' :=
   Subalgebra.inclusion (chartAlg_mono R F h)
 
-public theorem coe_chartIncl {S S' : Set F} (h : S ⊆ S') (x : chartAlg R F S) :
-    (chartIncl R F h x : F) = x :=
-  Subalgebra.coe_inclusion _ x
-
-public theorem chartIncl_injective {S S' : Set F} (h : S ⊆ S') :
-    Function.Injective (chartIncl R F h) :=
-  Subalgebra.inclusion_injective _
-
 variable {R F j}
 
 public theorem exists_pow_mul_mem_adjoin {S : Set F} {s : F} (hs : s ∈ S) (hs0 : s ≠ 0) {x : F}
@@ -168,12 +160,12 @@ public abbrev inclInf : chartAlgInf R F j →ₐ[R] chartAlgMid R F j := chartIn
 
 public theorem isUnit_inclFin_jChartFin : IsUnit (inclFin R F j (jChartFin R F j)) := by
   refine .of_mul_eq_one ⟨j⁻¹, subset_chartAlg R F _ (by simp)⟩ (Subtype.ext ?_)
-  rw [Subalgebra.coe_mul, Subalgebra.coe_one, coe_chartIncl, coe_jChartFin]
+  rw [Subalgebra.coe_mul, Subalgebra.coe_one, Subalgebra.coe_inclusion, coe_jChartFin]
   exact mul_inv_cancel₀ (j_ne_zero j)
 
 public theorem isUnit_inclInf_jInvChartInf : IsUnit (inclInf R F j (jInvChartInf R F j)) := by
   refine .of_mul_eq_one ⟨j, subset_chartAlg R F _ (by simp)⟩ (Subtype.ext ?_)
-  rw [Subalgebra.coe_mul, Subalgebra.coe_one, coe_chartIncl, coe_jInvChartInf]
+  rw [Subalgebra.coe_mul, Subalgebra.coe_one, Subalgebra.coe_inclusion, coe_jInvChartInf]
   exact inv_mul_cancel₀ (j_ne_zero j)
 
 public theorem isLocalization_away_inclFin :
@@ -344,15 +336,13 @@ section CoefficientExtension
 
 variable (R' : Type u) [CommRing R'] [Algebra R R'] [Algebra R' F] [IsScalarTower R R' F]
 
-public theorem adjoin_le_adjoin_restrictScalars (S : Set F) :
-    Algebra.adjoin R S ≤ (Algebra.adjoin R' S).restrictScalars R :=
-  Algebra.adjoin_le Algebra.subset_adjoin
-
 public theorem chartAlg_le_chartAlg (S : Set F) :
     (chartAlg R F S).toSubring ≤ (chartAlg R' F S).toSubring := by
   intro x hx
   exact RingHom.IsIntegralElem.of_comp
-    (f := (Subalgebra.inclusion (adjoin_le_adjoin_restrictScalars R F R' S)).toRingHom)
+    (f := (Subalgebra.inclusion
+      (Algebra.adjoin_le Algebra.subset_adjoin :
+        Algebra.adjoin R S ≤ (Algebra.adjoin R' S).restrictScalars R)).toRingHom)
     (g := algebraMap ((Algebra.adjoin R' S).restrictScalars R) F) hx
 
 public theorem chartAlg_le_restrictScalars (S : Set F) :

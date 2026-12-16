@@ -23,7 +23,7 @@ distinct and have adjacent representatives in one order or the other. -/
 private theorem exactSource {R : Type} [CommRing R] {K : Type} [Field K] [Algebra R K]
     [IsFractionRing R K] (x y : Vertex R K) :
     (tree R K).Adj x y ↔ x ≠ y ∧ (VertRel R K x y ∨ VertRel R K y x) :=
-  tree_adj_iff x y
+  SimpleGraph.fromRel_adj _ _ _
 
 /-- Higher-universe consumer: `GL₂(K)` and `PGL₂(K)` act on the tree by graph automorphisms. -/
 example {R : Type (u + 1)} [CommRing R] {K : Type (u + 1)} [Field K] [Algebra R K]
@@ -42,7 +42,7 @@ private theorem adj_stdVertex_diagSnd {R : Type u} [CommRing R] {K : Type u} [Fi
     [Algebra R K] [IsFractionRing R K] {ϖ : R} (hϖ : Irreducible ϖ) :
     (tree R K).Adj (stdVertex R K)
       (diagSnd (unitOfNeZero (K := K) hϖ.ne_zero) • stdVertex R K) := by
-  rw [tree_adj_iff]
+  rw [tree, SimpleGraph.fromRel_adj]
   refine ⟨(stdVertex_ne_act_diagSnd hϖ).symm, Or.inl ?_⟩
   exact ⟨stdLattice R K, _, isFullLattice_stdLattice, IsFullLattice.map isFullLattice_stdLattice _,
     rfl, rfl, adjacentLattice_stdLattice_diagSnd hϖ⟩

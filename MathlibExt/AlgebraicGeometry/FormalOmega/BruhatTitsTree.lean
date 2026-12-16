@@ -122,10 +122,6 @@ representative lattices. When `R` is moreover a discrete valuation ring, it is t
 of `PGL₂(K)` (Serre, *Trees*, Chapter II, §1). -/
 def tree : SimpleGraph (Vertex R K) := SimpleGraph.fromRel (VertRel R K)
 
-theorem tree_adj_iff (x y : Vertex R K) :
-    (tree R K).Adj x y ↔ x ≠ y ∧ (VertRel R K x y ∨ VertRel R K y x) :=
-  SimpleGraph.fromRel_adj _ _ _
-
 theorem VertRel.gl_smul (g : GL (Fin 2) K) {x y : Vertex R K} (h : VertRel R K x y) :
     VertRel R K (g • x) (g • y) := by
   obtain ⟨L, L', hL, hL', rfl, rfl, hLL'⟩ := h
@@ -135,7 +131,7 @@ theorem VertRel.gl_smul (g : GL (Fin 2) K) {x y : Vertex R K} (h : VertRel R K x
 /-- `GL₂(K)` acts on the graph `tree R K` by graph automorphisms. -/
 instance instGraphActionGLTree : GraphAction (GL (Fin 2) K) (tree R K) where
   smul_adj g {x y} h := by
-    rw [tree_adj_iff] at h ⊢
+    rw [tree, SimpleGraph.fromRel_adj] at h ⊢
     refine ⟨fun hxy => h.1 (MulAction.injective g hxy), ?_⟩
     exact h.2.imp (VertRel.gl_smul g) (VertRel.gl_smul g)
 
