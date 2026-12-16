@@ -43,7 +43,7 @@ them):
 | build | `ci.yml` | compiles every library, so every proof; no `sorry` or `native_decide`; only the three standard axioms; all modules load together | hours from scratch, much less from the cache |
 | check the graph | `ci.yml` | `autoform check`: pages and links agree with the Lean; the card move ledger | minutes, no Lean build |
 | source-diagnostics | `source-diagnostics.yml` | reports definitions that share a short name across files and the statements marked as wanted; fails only on its own errors | minutes |
-| guard | `bump-guard.yml` | the toolchain pins ([Version bumps](version-bumps.md)) and the CLA | minutes; runs again on every label change |
+| guard | `bump-guard.yml` | the toolchain pins ([Version bumps](version-bumps.md)) and the CLA | minutes; runs again on every label change of an open pull request |
 
 ## When each workflow runs
 
@@ -51,8 +51,8 @@ them):
 | --- | --- | --- | --- | --- |
 | `ci.yml` | skipped (counts as passed) | yes, everything, on the 16-core runner | yes | by hand |
 | `source-diagnostics.yml` | skipped (counts as passed) | yes | yes | by hand |
-| `bump-guard.yml` | yes, and on label changes | no | yes | no |
-| `public-references.yml` (leak check, advisory) | yes | no | yes | no |
+| `bump-guard.yml` | yes, and on label changes; nothing once closed | no | yes | no |
+| `public-references.yml` (leak check, advisory) | on a new head or a title or body edit; nothing once closed | no | yes | no |
 | `actionlint.yml` (workflow lint, advisory) | when `.github/` changes | no | no | by hand |
 | `website.yml` | no | no | no | by hand: publishes `web/` from a data bundle |
 | `bump-pinned-release.yml` | no | no | no | weekly: opens a bump pull request once every pinned library has tagged one final release |
