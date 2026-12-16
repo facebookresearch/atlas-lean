@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/homogeneous-dynamics/unipotent-flows/horocycle-orbit-is-closed-or-dense.md"}], "id": "af_48bb85ea7017342f120b9bf4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.UnipotentFlowsWanted.horocycle_orbit_isClosed_or_dense"}}]}

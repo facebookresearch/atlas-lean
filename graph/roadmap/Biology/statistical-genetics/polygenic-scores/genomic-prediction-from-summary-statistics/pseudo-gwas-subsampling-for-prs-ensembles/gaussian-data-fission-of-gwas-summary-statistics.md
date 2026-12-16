@@ -27,7 +27,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Covariances of linear functionals of a Gaussian vector](../../../../../Probability/distributions/continuous/gaussian-conditioning/covariance-inner-of-map-eq.md)
+- [Covariances of linear functionals of a Gaussian vector](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/covariance-inner-of-map-eq.md)
 
 ## Sources
 

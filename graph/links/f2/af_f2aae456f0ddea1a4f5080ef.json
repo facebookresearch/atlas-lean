@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/is-ramanujan.md"}], "id": "af_f2aae456f0ddea1a4f5080ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsRamanujan"}}]}

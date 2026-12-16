@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/coaugmented-reflection/unit-hom-equiv-right-triangle.md"}], "id": "af_c39914f124c7dd29e895c3df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.CoaugmentedReflection.unitHomEquiv_right_triangle"}}]}

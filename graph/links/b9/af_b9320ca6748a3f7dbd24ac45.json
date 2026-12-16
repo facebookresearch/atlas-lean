@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/set-partitions-of-a-given-type/card-disjoint-families-of-type-mul.md"}], "id": "af_b9320ca6748a3f7dbd24ac45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.card_disjointFamiliesOfType_mul"}}]}

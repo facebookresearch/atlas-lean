@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/relative-projectivity-transport/is-relative-projective-whisker-left-iff.md"}], "id": "af_9b87dcc814ce282bf8c80c4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.isRelativeProjective_whiskerLeft_iff"}}]}

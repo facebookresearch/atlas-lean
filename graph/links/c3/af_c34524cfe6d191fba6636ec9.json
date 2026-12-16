@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/classical-stationary-splittings/sor-one.md"}], "id": "af_c34524cfe6d191fba6636ec9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.Splitting.sor_one"}}]}

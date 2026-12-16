@@ -24,6 +24,7 @@ of two generators is a generator.
 - [Small singular chains for a cover](small-singular-chains.md): use excision for the relative cochains and the open sets specifying their supports.
 - [The cohomology long exact sequence of a pair](cohomology-long-exact-sequence-pair.md): the groups of the punctured pairs reduce to the cohomology of spheres.
 - [The Eilenberg–Zilber theorem](eilenberg-zilber-theorem.md): the relative cross product is induced by the chain comparison for products.
+- [Relative cohomology Künneth isomorphism for CW pairs](part-01/relative-cohomology-kunneth-cw-pairs.md)
 
 ## Expansion
 

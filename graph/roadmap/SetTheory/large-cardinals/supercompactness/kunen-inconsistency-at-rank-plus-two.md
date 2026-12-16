@@ -9,11 +9,17 @@ In ZFC, for every ordinal $\lambda$, every elementary embedding of the set struc
 
 ## Proof depends on
 
+- [No large set of fixed points for an embedding of models of height λ+2](no-large-set-of-fixed-points-at-height-lambda-plus-two.md), for the obstruction at height $\lambda+2$
+
+## Remarks
+
 The rank-segment argument uses the Erdős–Hajnal theorem on $\omega$-Jónsson functions; the cited Lemma 36 explains how it obstructs an embedding at height $\lambda+2$. This is not a consequence of simply substituting a set for $V$ in the class theorem.
+
+See also [Kunen inconsistency](kunen-inconsistency.md).
 
 ## Expansion
 
-Supply the precise $\omega$-Jónsson-function input and its application to the moved critical point before treating the rank-segment proof as a task.
+Supply the reduction of a nontrivial elementary embedding of $(V_{\lambda+2},\in)$ into itself to the setting of [the fixed-point obstruction](no-large-set-of-fixed-points-at-height-lambda-plus-two.md); the source states the ZFC theorem in §1, footnote 1, citing Kanamori, *The Higher Infinite* (not read), before treating the rank-segment proof as a task.
 
 ## Sources
 

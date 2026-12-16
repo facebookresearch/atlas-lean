@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bounded-generators/representative-target-hom-inv.md"}], "id": "af_c0188222a215da94c23397f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.BoundedGeneratorData.representative_target_hom_inv"}}]}

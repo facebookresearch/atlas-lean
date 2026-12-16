@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/erdos-problem1026/lower-bound-sqrt-two-holds.md"}], "id": "af_6238c2a8270dfdd461c5ae6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem1026Wanted.lowerBoundSqrtTwo_holds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/cut-elimination-for-classical-linear-logic/source-cut-elimination-for-the-locked-cll-calcul/cut-step.md"}], "id": "af_5569b0def36e786aec24c9b5", "object": [{"location": {"declaration": "Cslib.Logic.CLL.Proof.cutStep"}}]}

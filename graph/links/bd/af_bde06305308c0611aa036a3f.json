@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/polygonal-drawing/is-simple.md"}], "id": "af_bde06305308c0611aa036a3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.PolygonalDrawing.PolygonalLine.IsSimple"}}]}

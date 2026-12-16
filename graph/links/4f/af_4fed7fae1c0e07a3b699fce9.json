@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/is-exact-potential-iff-forall-eq-off.md"}], "id": "af_4fed7fae1c0e07a3b699fce9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.isExactPotential_iff_forall_eq_off"}}]}

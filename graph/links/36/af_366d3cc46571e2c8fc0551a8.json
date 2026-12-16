@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/top-level-cut-elimination/is-cut.md"}], "id": "af_366d3cc46571e2c8fc0551a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ClassicalProcesses.Proc.IsCut"}}]}

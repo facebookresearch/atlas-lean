@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/fermat-numbers/tail-of-le.md"}], "id": "af_53953bfc8738f297e144cc6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Function.Periodic.tail_of_le"}}]}

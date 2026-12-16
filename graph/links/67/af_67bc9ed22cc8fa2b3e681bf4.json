@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/mutational-signatures-and-bayesian-nmf/is-mutation-catalogue-fit-iff.md"}], "id": "af_67bc9ed22cc8fa2b3e681bf4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MutationCatalogueFit.isMutationCatalogueFit_iff"}}]}

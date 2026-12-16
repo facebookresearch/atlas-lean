@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/finite-automata/well-formed-3-3.md"}], "id": "af_de77c16dd2b18339ee95a4b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ReductionOfIncompletelySpecifiedAutomata.WellFormed"}}]}

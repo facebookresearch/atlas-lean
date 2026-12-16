@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/multi-strain-models/multi-strain-co-colonization-sis-model/neutral-modes.md"}], "id": "af_161a41c054cd183c5c88ebd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.CoColonizationSIS.IsSolution.neutral_modes"}}]}

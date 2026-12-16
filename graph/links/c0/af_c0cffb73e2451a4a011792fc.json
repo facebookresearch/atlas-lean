@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/right-filtered-weight-modules/graded-weight.md"}], "id": "af_c0cffb73e2451a4a011792fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RightFilteredWeightModules.gradedWeight"}}]}

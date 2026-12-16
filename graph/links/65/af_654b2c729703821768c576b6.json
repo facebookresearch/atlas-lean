@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/free/free-evaluation-adjunction-hom-equiv-sym.md"}], "id": "af_654b2c729703821768c576b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSpectrum.freeEvaluationAdjunction_homEquiv_symm_apply"}}]}

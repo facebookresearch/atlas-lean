@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/feller-branching-diffusion/has-pointwise-generator-exp-neg-mul.md"}], "id": "af_dabd8b4e587d079206f6cb0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FellerBranchingDiffusion.hasPointwiseGenerator_exp_neg_mul"}}]}

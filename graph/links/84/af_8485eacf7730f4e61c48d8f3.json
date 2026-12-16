@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/feedback-plans-and-navigation-functions/edge.md"}], "id": "af_8485eacf7730f4e61c48d8f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Navigation.Edge"}}]}

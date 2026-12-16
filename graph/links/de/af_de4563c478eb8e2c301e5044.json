@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/primes-in-progressions/discrepancy-of-sequences-in-residue-classes/convolution-single-zero-left.md"}], "id": "af_de4563c478eb8e2c301e5044", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PrimeDistribution.convolution_single_zero_left"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/cameron-martin/translation-density.md"}], "id": "af_92572cb05484d8fcf518eeb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsCameronMartinDirection.translation_density"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules/is-strictly-proper-iff-is-proper-and-str.md"}], "id": "af_bc9a9b134d3f3b57e336838e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.isStrictlyProper_iff_isProper_and_strictConvexOn"}}]}

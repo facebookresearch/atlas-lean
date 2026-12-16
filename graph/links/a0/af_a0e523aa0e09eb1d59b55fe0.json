@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle/is-colimit-shuffle-cofan-2.md"}], "id": "af_a0e523aa0e09eb1d59b55fe0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.DayFunctor.isColimitShuffleCofan"}}]}
