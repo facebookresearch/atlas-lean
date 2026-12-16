@@ -30,8 +30,8 @@ strong absolute equilibrium bias of a selection.
 ## Implementation notes
 
 The declarations use the namespace
-`WantedExt.Economics.TechnologyChoiceByNetProductionFunctionWanted`, so their full names are
-unchanged. The auxiliary declarations have no docstrings: the docstring of
+`WantedExt.Economics.TechnologyChoiceByNetProductionFunctionWanted`, so their full names match the
+wanted statement's page. The auxiliary declarations have no docstrings: the docstring of
 `technologyChoiceByNetProductionFunction` describes them. That definition keeps the four
 hypotheses of its statement, the source's assumptions on the feasible sets and on the net
 production function. Its construction, `TechnologyChoiceData.ofNetProductionFunction`, does not
@@ -82,7 +82,10 @@ numbers, let $\mathcal Z \subseteq \mathbb R$, $\mathcal L \subseteq \mathbb R^N
 $\Theta \subseteq \mathbb R^K$ be sets of supplies of a factor $Z$, of supplies of $N$ other
 factors and of technologies, and let $F(Z, L, \theta)$ be a real function on
 $\mathbb R \times \mathbb R^N \times \mathbb R^K$. These are the following notions, where every
-derivative is an ordinary derivative of $F$ or of a selection on the whole space.
+derivative is an ordinary derivative of $F$ or of a selection on the whole space, and a derivative
+that does not exist is taken to be $0$. So the price of $Z$ is $0$ where $F$ is not differentiable
+in $Z$, and an increase in $\theta_j$ counts as absolutely biased toward $Z$ at a feasible point
+where $\partial w_Z/\partial\theta_j$ does not exist.
 
 - An equilibrium technology at $(Z, L)$ is a $\theta \in \Theta$, with $Z \in \mathcal Z$ and
   $L \in \mathcal L$, that maximizes $F(Z, L, \cdot)$ over $\Theta$. An equilibrium selection is a
@@ -105,8 +108,9 @@ No condition is imposed on the sets or on $F$.
 
 Source: introduced here, for the technology choice of [D. Acemoglu, *Equilibrium bias of
 technology* (§2.1, pp. 1376–1377; §4, p. 1393; §5, p. 1399)][acemoglu2007bias], which is stated
-there for nonnegative factor supplies, a convex set of technologies and a net production function
-that is twice continuously differentiable in $(Z, \theta)$. -/
+there for nonnegative factor supplies, a convex compact set of technologies in $\mathbb R^K$ with
+$K \ge 1$, and a net production function that is twice continuously differentiable in
+$(Z, \theta)$. -/
 noncomputable def TechnologyChoiceData.ofNetProductionFunction {N K : ℕ} (Zset : Set ℝ)
     (Lset : Set (Fin N → ℝ)) (Theta : Set (Fin K → ℝ))
     (F : ℝ → (Fin N → ℝ) → (Fin K → ℝ) → ℝ) : TechnologyChoiceData N K where
