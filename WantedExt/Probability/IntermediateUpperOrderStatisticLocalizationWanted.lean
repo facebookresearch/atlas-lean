@@ -68,8 +68,10 @@ $$P\left(\left|\frac{Y_{(n - k_n)}}{U(n / k_n)} - 1\right| < \varepsilon\right) 
 Source: [N. Gnecco, N. Meinshausen, J. Peters and S. Engelke, *Causal discovery in heavy-tailed
 models* (arXiv:1908.05097v3, Appendix B.3, (17)–(19), p. 25, with the assumptions (A1) and (9) of
 Theorem 2 and the generalised inverse and the order statistics of §2.3, p. 7)][gnecco2020causal].
-The source assumes that the density $f = F'$ exists (assumption (A1)); it does not prove the case
-in which $F' = f$ is known only at all sufficiently large $x$. -/
+In Appendix B.3 (p. 25), the source states the asymptotic normality (18) of the intermediate order
+statistic under the von Mises condition (9), citing de Haan and Ferreira, Theorem 2.2.1, for it,
+and deduces from (18) the convergence in probability stated here. Its Theorem 2 (p. 7) assumes in
+(A1) that the density $f = F'$ exists. -/
 public theorem_wanted tendsto_measure_abs_orderStatistic_div_cdfQuantile_sub_one_lt
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {μ : Measure ℝ} [IsProbabilityMeasure μ] {Y : ℕ → Ω → ℝ}
