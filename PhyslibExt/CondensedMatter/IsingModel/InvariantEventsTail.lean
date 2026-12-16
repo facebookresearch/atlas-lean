@@ -213,7 +213,7 @@ lemma aetc_isTailEvent_liminf (A : ℕ → Set (ConfigSpace (Site d)))
   refine MeasurableSet.iUnion fun N => MeasurableSet.iInter fun i => ?_
   exact aetc_outsideSigma_box_antitone (by omega) _ (hA (i + (N + j)))
 
-lemma aetc_aeTail_of_approxFarOut {μ : Measure (ConfigSpace (Site d))} [IsFiniteMeasure μ]
+lemma aetc_aeTail_of_approxFarOut {μ : Measure (ConfigSpace (Site d))}
     {s : Set (ConfigSpace (Site d))} (happ : AeApproxFarOut μ s) :
     ∃ s' : Set (ConfigSpace (Site d)), IsTailEvent (d := d) s' ∧ s =ᵐ[μ] s' := by
   have hpos : ∀ n : ℕ, (0 : ℝ≥0∞) < ((2 : ℝ≥0∞)⁻¹) ^ n := fun n =>
