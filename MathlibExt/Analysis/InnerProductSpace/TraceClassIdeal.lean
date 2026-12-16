@@ -17,6 +17,10 @@ import MathlibExt.Analysis.InnerProductSpace.DouglasLemma
 We use absolutely convergent sums of rank-one operators. Douglas' lemma lets us pass
 between an operator and its modulus; expanding the square root of the modulus in a Hilbert
 basis then identifies finite trace mass with the existence of such a sum.
+
+## References
+
+- [J. Peterson, *Notes on von Neumann algebras* (§2.1 and Theorem 2.3.1)][peterson2013vonneumann].
 -/
 
 open scoped ENNReal InnerProductSpace
