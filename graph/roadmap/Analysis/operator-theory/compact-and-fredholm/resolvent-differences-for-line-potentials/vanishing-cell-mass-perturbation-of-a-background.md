@@ -6,15 +6,18 @@ $$\sigma_{\rm ess}(H_{q_1+q_2})=\sigma_{\rm ess}(H_{q_1}).$$
 
 The comparison is with the background operator $H_{q_1}$, not necessarily with the free one.
 
+Here the essential spectrum omits isolated eigenvalues of finite multiplicity.
+
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Whole-line potential form from unit-interval masses](whole-line-potential-form-from-unit-interval-masses.md): specifies the form realization.
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Whole-line potential form from unit-interval masses](whole-line-potential-form-from-unit-interval-masses.md)
 - [Vanishing cell masses preserve the free essential spectrum](vanishing-cell-masses-preserve-the-free-essential-spectrum.md): the truncation argument controls the form operator of a distant tail in norm; equality of essential spectra alone does not imply relative form compactness.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): on a unit-length cell the squared-mass bound implies the absolute-mass bound by (9.122).
 

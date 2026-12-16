@@ -4,13 +4,14 @@ Let $q\in L^1(\mathbb R)$ be real. Let $H_q$ be the form sum of $-d^2/dx^2$ and 
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Whole-line potential form from unit-interval masses](whole-line-potential-form-from-unit-interval-masses.md): specifies the form realization.
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Trace-class operators on an arbitrary Hilbert space](../../spectral-theory/trace-class-operators.md)
 
 ## Proof depends on
 
-- [Whole-line potential form from unit-interval masses](whole-line-potential-form-from-unit-interval-masses.md)
 - [Operators determined by square-integrable kernels](../../integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md)
 - [The trace-class ideal and its basis-independent cyclic trace](../../spectral-theory/trace-class-ideal-and-cyclic-trace.md): multiplying a trace-class difference on the left and right by bounded factors preserves trace class.
 
