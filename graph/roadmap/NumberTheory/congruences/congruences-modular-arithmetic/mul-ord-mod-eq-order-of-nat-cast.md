@@ -1,5 +1,4 @@
-# Order of a coprime residue
+# Order of a residue
 
-If the natural numbers `a` and `r` are coprime, then
-`mulOrdMod r a` equals the order of the residue of `a` in the multiplicative monoid
-`ZMod r`.
+For natural numbers `a` and `r`, `mulOrdMod r a` equals the order of the residue of `a` in the
+multiplicative monoid `ZMod r`. Both orders are zero when the residue is not a unit.
