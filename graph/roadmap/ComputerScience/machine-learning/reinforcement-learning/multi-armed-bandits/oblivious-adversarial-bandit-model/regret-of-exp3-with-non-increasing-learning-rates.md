@@ -27,6 +27,7 @@ to adapt its losses to the past plays; the statement takes a reward table fixed 
 
 - [Oblivious adversarial bandits](../oblivious-adversarial-bandits.md)
 - [Exp3 with time-varying learning rates](exp3-with-time-varying-learning-rates.md)
+- [Regret of Exp3 for adversarial bandits](../regret-of-exp3-for-adversarial-bandits.md)
 - [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
