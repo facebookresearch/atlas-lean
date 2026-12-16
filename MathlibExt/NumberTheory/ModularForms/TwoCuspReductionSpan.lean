@@ -217,6 +217,7 @@ private theorem mul_inv_mem_gammaH_of_gamma0Units_eq {H : Subgroup (ZMod M)ˣ}
   rw [e1, map_mul, map_inv, h, mul_inv_cancel]
   exact one_mem H
 
+omit [NeZero M] in
 private theorem slash_mapGL_eq_of_gamma0Units_eq (k : ℤ) {f : ℍ → ℂ}
     (hf : ∀ γ ∈ (CongruenceSubgroup.GammaH M H : Subgroup (GL (Fin 2) ℝ)),
       f ∣[k] γ = f)

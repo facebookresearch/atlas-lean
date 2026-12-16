@@ -372,7 +372,7 @@ private lemma intDegree_cubic_paperX_le_zero (W : WeierstrassCurve F)
   exact intDegree_add_le_of_le (m := 0) (by norm_num) h₂ (by simp)
 
 private lemma intDegree_cubicRat_mul_paperY_le_one
-    (W : WeierstrassCurve F) [W.IsCharNeTwoNF] [W.IsElliptic]
+    (W : WeierstrassCurve F)
     {x y : RatFunc F} (hxy : (twist W).toAffine.Nonsingular x y)
     (hx : (paperX W x).intDegree ≤ 0) :
     (cubicRat W * paperY W y).intDegree ≤ 1 := by
@@ -431,7 +431,7 @@ private lemma paperX_addX_Q_eq (W : WeierstrassCurve F)
   ring
 
 private lemma paperX_addX_Q_canceled (W : WeierstrassCurve F)
-    [W.IsCharNeTwoNF] [W.IsElliptic] {x y : RatFunc F}
+    {x y : RatFunc F}
     (hxy : (twist W).toAffine.Nonsingular x y)
     (hx : x ≠ cubicRat W * RatFunc.X) :
     paperX W
@@ -547,7 +547,7 @@ private lemma intDegree_canceled_expression_le_zero
   omega
 
 private lemma intDegree_paperX_addX_Q_le_zero
-    (W : WeierstrassCurve F) [W.IsCharNeTwoNF] [W.IsElliptic]
+    (W : WeierstrassCurve F)
     {x y : RatFunc F} (hxy : (twist W).toAffine.Nonsingular x y)
     (hx : x ≠ cubicRat W * RatFunc.X)
     (hdegree : (paperX W x).intDegree ≤ 0) :
@@ -1303,7 +1303,7 @@ private lemma count_roots_minusOneGCD [Finite F]
       rw [Polynomial.count_roots, hroot,
         squareFiber_natCard_eq_zero W x hsquare]
 
-private lemma squareFiber_natCard_le_two [Finite F]
+private lemma squareFiber_natCard_le_two
     (hchar : ringChar F ≠ 2) (W : WeierstrassCurve F) (x : F) :
     Nat.card (squareFiber W x) ≤ 2 := by
   by_cases hzero : (cubic W).eval x = 0
@@ -1748,7 +1748,7 @@ private lemma paperY_negY (W : WeierstrassCurve F)
   ring
 
 private lemma paperX_addX_Q_common (W : WeierstrassCurve F)
-    [W.IsCharNeTwoNF] [W.IsElliptic] {x y : RatFunc F}
+    {x y : RatFunc F}
     (hxy : (twist W).toAffine.Nonsingular x y)
     (hx : x ≠ cubicRat W * RatFunc.X) :
     paperX W
@@ -1762,7 +1762,7 @@ private lemma paperX_addX_Q_common (W : WeierstrassCurve F)
   rfl
 
 private lemma paperX_neg_addX_Q_common (W : WeierstrassCurve F)
-    [W.IsCharNeTwoNF] [W.IsElliptic] {x y : RatFunc F}
+    {x y : RatFunc F}
     (hxy : (twist W).toAffine.Nonsingular x y)
     (hx : x ≠ cubicRat W * RatFunc.X) :
     paperX W
@@ -1852,8 +1852,8 @@ private lemma Q_y_ne_negY (hchar : ringChar F ≠ 2)
   · exact htwo htwoZero
   · exact cubicRat_ne_zero W (sq_eq_zero_iff.mp hcubicZero)
 
-private lemma paperX_doubleQ [Finite F] (hchar : ringChar F ≠ 2)
-    (W : WeierstrassCurve F) [W.IsCharNeTwoNF] [W.IsElliptic] :
+private lemma paperX_doubleQ (hchar : ringChar F ≠ 2)
+    (W : WeierstrassCurve F) :
     paperX W
         ((twist W).toAffine.addX (cubicRat W * RatFunc.X)
           (cubicRat W * RatFunc.X)
