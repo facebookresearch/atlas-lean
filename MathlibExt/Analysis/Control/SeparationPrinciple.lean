@@ -151,48 +151,57 @@ private theorem convergent_decay {ι : Type*} [Fintype ι] [DecidableEq ι] {M :
   refine ⟨⟨κ, r, hκ, hr0, hr1, fun k w => (linfty_opNorm_mulVec _ _).trans
     (mul_le_mul_of_nonneg_right (hpow k) (norm_nonneg w))⟩, h₃.1 (h₂.1 ⟨κ, r, hκ, hr0, hr1, hpow⟩)⟩
 
-/-- **Observer-based stabilization: the separation principle.** Let `n`, `m` and `p` be finite
-index types (the coordinates of the state, the input and the output; `Fin k` gives `ℝᵏ`, and any
-of them may be empty), let `A ∈ ℝ^{n×n}`, `B ∈ ℝ^{n×m}` and `C ∈ ℝ^{p×n}`, and let
-`F ∈ ℝ^{m×n}` and `L ∈ ℝ^{n×p}` be arbitrary gains: no reachability, observability or pole
-placement is assumed. Close the loop of the plant `ẋ = A x + B u`, `y = C x` with the
-observer-based controller `ż = (A + L C + B F) z - L y`, `u = F z` (in discrete time, the next
-value replaces each derivative). Write `(x, z)` for the vector `Sum.elim x z` indexed by `n ⊕ n`,
-and let `M = [[A, B F], [-L C, A + L C + B F]]` and `T = [[I, 0], [-I, I]]` be the block matrices
-(`Matrix.fromBlocks`) on `n ⊕ n`. Then:
-1. For all `x, z ∈ ℝⁿ`, `M (x, z) = (A x + B (F z), (A + L C + B F) z - L (C x))`, which is the
-   right-hand side of the closed loop with `u = F z` and `y = C x`: the closed loop is the linear
-   system on `(x, z)` with matrix `M`. Moreover `T (x, z) = (x, e)` with `e = z - x`, `T` is
-   invertible, and `T M T⁻¹ = [[A + B F, B F], [0, A + L C]]`.
-2. The characteristic polynomial `det(sI - M)` of `M` (`Matrix.charpoly`) is
-   `det(sI - A - B F) · det(sI - A - L C)`. The complex eigenvalues of `M` (the spectrum of `M`
-   viewed as a complex matrix) are those of `A + B F` together with those of `A + L C`: as sets,
-   the spectrum of `M` is the union of theirs, and with algebraic multiplicities, the multiset of
-   complex roots of the characteristic polynomial of `M` is the sum of theirs.
-3. `M` is Hurwitz (`Matrix.IsHurwitz`: every complex eigenvalue has negative real part) if and
-   only if `A + B F` and `A + L C` both are; and `M` is convergent (every complex eigenvalue has
-   modulus less than `1`) if and only if `A + B F` and `A + L C` both are.
-   If `A + B F` and `A + L C` are both Hurwitz, the origin is exponentially stable: there are
-   `κ > 0` and `α > 0` with `‖e^{t M} w‖ ≤ κ e^{-α t} ‖w‖` for every `t ≥ 0` and every
-   `w ∈ ℝ^{n ⊕ n}`, where `e^{t M}` is the matrix exponential `NormedSpace.exp (t • M)`; and every
-   closed-loop solution tends to `0`: if `x, z : ℝ → ℝⁿ` satisfy `ẋ(t) = A x(t) + B (F z(t))` and
-   `ż(t) = (A + L C + B F) z(t) - L (C x(t))` at every `t > 0` (nothing is assumed at `t ≤ 0`),
-   then `x(t) → 0` and `z(t) → 0` as `t → ∞`.
-   If `A + B F` and `A + L C` are both convergent, the origin is exponentially stable: there are
-   `κ > 0` and `0 ≤ r < 1` with `‖M^k w‖ ≤ κ r^k ‖w‖` for every `k ∈ ℕ` and every `w`; and if
-   `x, z : ℕ → ℝⁿ` satisfy `x(k + 1) = A x(k) + B (F z(k))` and
-   `z(k + 1) = (A + L C + B F) z(k) - L (C x(k))` for every `k`, then `x(k) → 0` and `z(k) → 0`
-   as `k → ∞`.
+/-- **Observer-based stabilization: the separation principle.** Let $n$, $m$ and $p$ be finite
+sets indexing the coordinates of the state, the input and the output (any of them may be empty),
+so that states lie in $\mathbb{R}^n$, inputs in $\mathbb{R}^m$ and outputs in $\mathbb{R}^p$.
+Let $A \in \mathbb{R}^{n \times n}$, $B \in \mathbb{R}^{n \times m}$ and
+$C \in \mathbb{R}^{p \times n}$, and let $F \in \mathbb{R}^{m \times n}$ and
+$L \in \mathbb{R}^{n \times p}$ be arbitrary gains: no reachability, observability or pole
+placement is assumed. Close the loop of the plant $\dot x = A x + B u$, $y = C x$ with the
+observer-based controller $\dot z = (A + L C + B F) z - L y$, $u = F z$ (in discrete time, the
+next value replaces each derivative). Write $(x, z) \in \mathbb{R}^{n \sqcup n}$ for the vector
+whose first block of coordinates is $x$ and whose second is $z$, and let
 
-Vectors carry the sup norm. For the controller `u = -K z` with an observer gain written `-L`,
-apply this with `F = -K` and with `-L` in place of `L`: the diagonal blocks `A + B F` and
-`A + L C` then read `A - B K` and `A - L C`.
+$$M = \begin{pmatrix} A & B F \\ -L C & A + L C + B F \end{pmatrix}, \qquad
+T = \begin{pmatrix} I & 0 \\ -I & I \end{pmatrix}$$
 
-The source writes `M` and `M = T⁻¹ [[A + B F, B F], [0, A + L C]] T`, in continuous and in
-discrete time, and concludes that the closed loop is asymptotically stable when `A + B F` and
-`A + L C` are both Hurwitz (resp. both convergent). The rest is derived here: the action of `T` on
-`(x, z)`, the characteristic polynomial and the eigenvalues, the two equivalences and the
-exponential bounds.
+be the block matrices on $\mathbb{R}^{n \sqcup n}$. Then:
+1. For all $x, z \in \mathbb{R}^n$, $M (x, z) = (A x + B F z,\ (A + L C + B F) z - L C x)$,
+   which is the right-hand side of the closed loop with $u = F z$ and $y = C x$: the closed loop
+   is the linear system on $(x, z)$ with matrix $M$. Moreover $T (x, z) = (x, e)$ with
+   $e = z - x$, $T$ is invertible, and
+   $T M T^{-1} = \begin{pmatrix} A + B F & B F \\ 0 & A + L C \end{pmatrix}$.
+2. The characteristic polynomial of $M$ is
+   $\det(sI - M) = \det(sI - A - B F) \cdot \det(sI - A - L C)$. The complex eigenvalues of $M$
+   (the spectrum of $M$ viewed as a complex matrix) are those of $A + B F$ together with those
+   of $A + L C$: as sets, the spectrum of $M$ is the union of theirs, and with algebraic
+   multiplicities, the multiset of complex roots of the characteristic polynomial of $M$ is the
+   sum of theirs.
+3. $M$ is Hurwitz (every complex eigenvalue has negative real part) if and only if $A + B F$ and
+   $A + L C$ both are; and $M$ is convergent (every complex eigenvalue has modulus less than $1$)
+   if and only if $A + B F$ and $A + L C$ both are.
+   If $A + B F$ and $A + L C$ are both Hurwitz, the origin is exponentially stable: there are
+   $\kappa > 0$ and $\alpha > 0$ with $\|e^{t M} w\| \le \kappa e^{-\alpha t} \|w\|$ for every
+   $t \ge 0$ and every $w \in \mathbb{R}^{n \sqcup n}$, where $e^{t M}$ is the matrix
+   exponential; and every closed-loop solution tends to $0$: if $x, z : \mathbb{R} \to \mathbb{R}^n$
+   satisfy $\dot x(t) = A x(t) + B F z(t)$ and $\dot z(t) = (A + L C + B F) z(t) - L C x(t)$ at
+   every $t > 0$ (nothing is assumed at $t \le 0$), then $x(t) \to 0$ and $z(t) \to 0$ as
+   $t \to \infty$.
+   If $A + B F$ and $A + L C$ are both convergent, the origin is exponentially stable: there are
+   $\kappa > 0$ and $0 \le r < 1$ with $\|M^k w\| \le \kappa r^k \|w\|$ for every $k \in \mathbb{N}$
+   and every $w$; and if $x, z : \mathbb{N} \to \mathbb{R}^n$ satisfy
+   $x(k + 1) = A x(k) + B F z(k)$ and $z(k + 1) = (A + L C + B F) z(k) - L C x(k)$ for every
+   $k$, then $x(k) \to 0$ and $z(k) \to 0$ as $k \to \infty$.
+
+Vectors carry the sup norm. For the controller $u = -K z$ with an observer gain written $-L$,
+apply this with $F = -K$ and with $-L$ in place of $L$: the diagonal blocks $A + B F$ and
+$A + L C$ then read $A - B K$ and $A - L C$.
+
+The source writes $M$ and $M = T^{-1} \begin{pmatrix} A + B F & B F \\ 0 & A + L C \end{pmatrix} T$,
+in continuous and in discrete time, and concludes that the closed loop is asymptotically stable
+when $A + B F$ and $A + L C$ are both Hurwitz (resp. both convergent). The rest is derived here:
+the action of $T$ on $(x, z)$, the characteristic polynomial and the eigenvalues, the two
+equivalences and the exponential bounds.
 
 Source: [E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
 2nd ed., Texts in Applied Mathematics 6, Springer, 1998 (Section 7.2, proof that Property 3
