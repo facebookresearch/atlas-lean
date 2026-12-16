@@ -1,6 +1,6 @@
 # Generic small points on a Cartesian power of a curve
 
-Let $K$ be a number field, let $\overline K$ be an algebraic closure of $K$, and let $X/K$ be a smooth projective geometrically connected curve of genus $g\ge 2$. Let $O_K$ be the [ring of integers](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md) of $K$, and fix a semistable minimal regular arithmetic model $\mathcal X\to\operatorname{Spec}(O_K)$ of $X$. Write $\omega_a$ for its dualizing sheaf with [Zhang's canonical admissible adelic metric](zhang-admissible-pairing-and-positivity-of-omega.md), $(\omega_a,\omega_a)_a$ for its admissible self-intersection $\omega_a^2$, and $h_{\omega_a}$ for the associated admissible height. Assume $(\omega_a,\omega_a)_a=0$.
+Let $K$ be a [number field](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md), let $\overline K$ be an algebraic closure of $K$, and let $X/K$ be a smooth projective geometrically connected curve of genus $g\ge 2$. Let $O_K$ be the [ring of integers](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md) of $K$, and fix a semistable minimal regular arithmetic model $\mathcal X\to\operatorname{Spec}(O_K)$ of $X$. Write $\omega_a$ for its dualizing sheaf with Zhang's admissible metrics on the relative dualizing sheaf at every place of $K$, which at the infinite places are Arakelov's canonical metrics, $(\omega_a,\omega_a)_a$ for its self-intersection in Zhang's admissible intersection theory, and $h_{\omega_a}$ for the admissible height on $X(\overline K)$, the height of $\omega_a$: $h_{\omega_a}(x)=\widehat{\deg}(\omega_a|_{D_x})/[K(x):K]$, where $D_x$ is the Zariski closure of $x$ in $\mathcal X$ and $K(x)$ its field of definition. Assume $(\omega_a,\omega_a)_a=0$.
 
 Let $J$ be the Jacobian of $X$, and choose a degree-one divisor class $D_0=\Omega_X^1/(2g-2)$, meaning $(2g-2)D_0=[\Omega_X^1]$, where $\Omega_X^1$ is the canonical sheaf of differentials on $X$. After a suitable finite extension of $K$, assume $D_0$ is rational over $K$. Let $j\colon X\hookrightarrow J$ be the Abel–Jacobi embedding $j(P)=[P-D_0]$. Write $h_{NT}$ for the Néron–Tate height on $J$.
 
@@ -15,8 +15,8 @@ Suppose there is a [generic](generic-sequence-of-small-points.md) sequence $(t_k
 ## Depends on
 
 - [Integral closure of ℤ in a field and the ring of integers of a number field](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
-- [Zhang's admissible pairing and positivity of the dualizing sheaf](zhang-admissible-pairing-and-positivity-of-omega.md)
 - [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
+- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-variety.md)
 
 ## Proof depends on
 
@@ -24,19 +24,11 @@ Suppose there is a [generic](generic-sequence-of-small-points.md) sequence $(t_k
 
 ## Expansion
 
-Define a number field: a finite field extension of $\mathbb Q$ (as used in Ullmo, §1).
-
-- Define the admissible height $h_{\omega_a}$ attached to $\omega_a$ (Zhang, Invent. Math. 112 (1993)).
-
-Prove that $h_{NT}(j(P))=\frac{g}{2g-2}h_{\omega_a}(P)$ for every $P\in X(\overline K)$ (Ullmo, Lemma 2.2, from Zhang, Invent. Math. 112 (1993), proof of Theorem 5.6).
-
-Prove that $h_{\omega_a}$ is the uniform limit on $X(\overline K)$ of the heights $h_{\overline{\mathcal L}_n}$ of hermitian line bundles $\overline{\mathcal L}_n$ on the minimal regular models of $X$ over finite extensions $K_n$ of $K$ (Ullmo, the approximation lemma invoked in §3 and in the proof of Lemma 4.1).
-
-Prove that $s$ is surjective (used without proof in Ullmo, §3, proof of Proposition 3.1).
-
-Prove that $s(P_1,\ldots,P_g)=s(Q_1,\ldots,Q_g)$ exactly when the divisors $P_1+\cdots+P_g$ and $Q_1+\cdots+Q_g$ are linearly equivalent (Milne, *Jacobian varieties*, Chapter 5, cited in Ullmo, §3).
-
-Prove that $\dim H^0(X_{\mathbb C},\mathcal O(P_1+\cdots+P_g))=1$ for all $(P_1,\ldots,P_g)$ outside a proper Zariski-closed subset of $X^g$ (Milne, *Jacobian varieties*, Lemma 5.2, cited in Ullmo, §3).
+- Prove that $h_{NT}(j(P))=\frac{g}{2g-2}h_{\omega_a}(P)$ for every $P\in X(\overline K)$ (used without proof in Ullmo, 1998, Lemma 2.2, citing S.-W. Zhang, *Admissible pairing on a curve*, 1993, proof of Theorem 5.6).
+- Prove that $h_{\omega_a}$ is the uniform limit on $X(\overline K)$ of the heights $h_{\overline{\mathcal L}_n}$ of [hermitian line bundles](../../../arakelov-geometry/arithmetic-variety.md) $\overline{\mathcal L}_n$ on the minimal regular models of $X$ over finite extensions $K_n$ of $K$ (used without proof in Ullmo, 1998, Lemma 2.1, citing S.-W. Zhang, *Admissible pairing on a curve*, 1993, Theorem 2.4).
+- Prove that $s$ is surjective (used without proof in Ullmo, 1998, §3, proof of Proposition 3.1).
+- Prove that $s(P_1,\ldots,P_g)=s(Q_1,\ldots,Q_g)$ exactly when the divisors $P_1+\cdots+P_g$ and $Q_1+\cdots+Q_g$ are linearly equivalent (used without proof in Ullmo, 1998, §3, citing J. S. Milne, *Jacobian varieties*, 1986, Chapter 5).
+- Prove that $\dim H^0(X_{\mathbb C},\mathcal O(P_1+\cdots+P_g))=1$ for all $(P_1,\ldots,P_g)$ outside a proper Zariski-closed subset of $X^g$ (used without proof in Ullmo, 1998, §3, citing J. S. Milne, *Jacobian varieties*, 1986, Lemma 5.2).
 
 ## Sources
 
