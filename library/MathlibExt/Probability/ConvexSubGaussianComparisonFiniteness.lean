@@ -47,8 +47,9 @@ mean `0` and `P(|X| > t) ≤ 2 exp (-t ^ 2 / 2)` for all `t ≥ 0` is dominated 
 
 The theorem keeps the full name it had in the `WantedExt` module
 `ConvexSubGaussianComparisonWanted`, whose remaining requests concern the sharp constant, so its
-namespace is `MathlibExt.Probability.ConvexSubGaussianComparisonWanted`. All auxiliary
-declarations are private.
+namespace is `MathlibExt.Probability.ConvexSubGaussianComparisonWanted`. The hinge criterion
+`convexDominated_of_hinge` is public, as the proof of the Davis–Power upper bound uses it too; all
+other auxiliary declarations are private.
 
 ## References
 
@@ -412,9 +413,21 @@ private lemma tendsto_integral_approx {Ω : Type*} [MeasurableSpace Ω] {μ : Me
     (Eventually.of_forall fun ω => approx_tendsto hf (Z ω))
   exact ((integrable_const _).add (hZ.abs.const_mul _)).add hfZ.abs
 
-/-- Convex domination from hinge comparisons: equal means and `E (X - t)₊ ≤ E (Y - t)₊`,
-`E (-X - t)₊ ≤ E (-Y - t)₊` for all `t ≥ 0` give `X ≤ Y` in the convex order. -/
-private theorem convexDominated_of_hinge {ΩX ΩY : Type*} [MeasurableSpace ΩX]
+/-- **Convex domination from hinge comparisons.** Let $\mu_X$ and $\mu_Y$ be probability measures
+on measurable spaces $\Omega_X$ and $\Omega_Y$, and let $X : \Omega_X \to \mathbb{R}$ and
+$Y : \Omega_Y \to \mathbb{R}$ be integrable with equal means,
+$\int X \, d\mu_X = \int Y \, d\mu_Y$. Suppose that for every real $t \ge 0$,
+$\int (X - t)_+ \, d\mu_X \le \int (Y - t)_+ \, d\mu_Y$ and
+$\int (-X - t)_+ \, d\mu_X \le \int (-Y - t)_+ \, d\mu_Y$, where $x_+ = \max\{x, 0\}$. Then $X$
+(under $\mu_X$) is convexly dominated by $Y$ (under $\mu_Y$): every convex function
+$f : \mathbb{R} \to \mathbb{R}$ for which $f \circ X$ is $\mu_X$-integrable and $f \circ Y$ is
+$\mu_Y$-integrable satisfies $\int f(X) \, d\mu_X \le \int f(Y) \, d\mu_Y$.
+
+Source: [D. Davis and S. Power, *The sharp one-dimensional convex sub-Gaussian comparison
+constant* (Proposition 4 and the proof of Proposition 11)][davis2026sharp]. The proof of
+Proposition 11 reduces to thresholds $t \ge 0$ for variables with mean $0$; for equal means this
+reduction is derived here. -/
+theorem convexDominated_of_hinge {ΩX ΩY : Type*} [MeasurableSpace ΩX]
     [MeasurableSpace ΩY] {μX : Measure ΩX} {μY : Measure ΩY} [IsProbabilityMeasure μX]
     [IsProbabilityMeasure μY] {X : ΩX → ℝ} {Y : ΩY → ℝ} (hX : Integrable X μX)
     (hY : Integrable Y μY) (hmean : ∫ ω, X ω ∂μX = ∫ ω, Y ω ∂μY)
