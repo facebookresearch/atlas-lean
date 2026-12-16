@@ -50,33 +50,40 @@ namespace MathlibExt.Combinatorics.SunZeroSum
 
 open Finset
 
-/-- A sequence `v` of `N` vectors of `ℤ^r` *has an `n`-term zero-sum of the new type* if some `n`
-of its terms (distinct indices) sum to zero modulo `n` but not modulo `n²`. -/
+/-- **Zero-sum of the new type.** A sequence $v_0, \dots, v_{N-1}$ of vectors in $\mathbb{Z}^r$
+has an $n$-term zero-sum of the new type if there is a set $S$ of exactly $n$ indices such that
+every coordinate of $\sum_{j \in S} v_j$ is divisible by $n$ and some coordinate is not
+divisible by $n^2$.
+
+Source: Z.-W. Sun, *On zero-sum problems of new types*, arXiv:2606.18234v5, Definition 1.3(i),
+p. 3. -/
 def HasNewZeroSum {r N : ℕ} (n : ℕ) (v : Fin N → Fin r → ℤ) : Prop :=
   ∃ S : Finset (Fin N), S.card = n ∧ (∀ i, (n : ℤ) ∣ ∑ j ∈ S, v j i) ∧
     ¬ ∀ i, (n : ℤ) ^ 2 ∣ ∑ j ∈ S, v j i
 
-/-- Sun's rank-two conjecture states that for every `n > 2`, `4n + 1` is the least `N` such that
-any sequence of `N` vectors of `ℤ²`, each nonzero modulo `n`, contains `n` terms whose sum is
-zero modulo `n` and nonzero modulo `n²`.
+/-- **Sun's conjecture $s_2(n) = 4n + 1$.** For every integer $n \ge 3$, $4n + 1$ is the least
+$N$ with this property: among any $N$ vectors in $\mathbb{Z}^2$, none congruent to $0$ modulo
+$n$, some $n$ (at distinct indices) have a sum whose coordinates are all divisible by $n$ and
+not all divisible by $n^2$.
 
-Source: Z.-W. Sun, *On zero-sum problems of new types*, arXiv:2606.18234v5, Conjecture 1.2. -/
+Source: Z.-W. Sun, *On zero-sum problems of new types*, arXiv:2606.18234v5, Conjecture 1.2,
+p. 4 (the part on $s_2(n)$), with $s_2(n)$ as in Definition 1.3(i), p. 3. -/
 def SunConjecture : Prop :=
   ∀ n : ℕ, 3 ≤ n →
     IsLeast {N : ℕ | ∀ v : Fin N → Fin 2 → ℤ, (∀ j, ∃ i, ¬ (n : ℤ) ∣ v j i) → HasNewZeroSum n v}
       (4 * n + 1)
 
 /-- The six vectors `(1,0), (-1,0), (0,1), (0,-1), (1,1), (-1,-1)`, indexed by `t < 6`. -/
-def hexVec (t : ℕ) : Fin 2 → ℤ :=
+private def hexVec (t : ℕ) : Fin 2 → ℤ :=
   if t = 0 then ![1, 0] else if t = 1 then ![-1, 0] else if t = 2 then ![0, 1]
     else if t = 3 then ![0, -1] else if t = 4 then ![1, 1] else ![-1, -1]
 
 /-- The first `N` terms of the sequence with `n - 1` copies of each of the six vectors `hexVec t`
 (block `t` is the index range `[t (n - 1), (t + 1) (n - 1))`). -/
-def hexSeq (n N : ℕ) : Fin N → Fin 2 → ℤ := fun j => hexVec (j.1 / (n - 1))
+private def hexSeq (n N : ℕ) : Fin N → Fin 2 → ℤ := fun j => hexVec (j.1 / (n - 1))
 
 /-- The terms of `hexSeq` are nonzero modulo `n` when `n ≥ 2` and `N ≤ 6 (n - 1)`. -/
-theorem hexSeq_nonzero {n N : ℕ} (hn : 2 ≤ n) (hN : N ≤ 6 * (n - 1)) (j : Fin N) :
+private theorem hexSeq_nonzero {n N : ℕ} (hn : 2 ≤ n) (hN : N ≤ 6 * (n - 1)) (j : Fin N) :
     ∃ i, ¬ (n : ℤ) ∣ hexSeq n N j i := by
   have hn' : (2 : ℤ) ≤ n := by exact_mod_cast hn
   have hnd : ¬ (n : ℤ) ∣ 1 := by
@@ -97,7 +104,7 @@ theorem hexSeq_nonzero {n N : ℕ} (hn : 2 ≤ n) (hN : N ≤ 6 * (n - 1)) (j : 
 /-- For `n ≥ 2`, let `c₀, …, c₅ ≤ n - 1` be counts with sum `n`.
 If the coordinate sums `c₀ - c₁ + c₄ - c₅` and `c₂ - c₃ + c₄ - c₅` are multiples of
 `n`, both sums equal zero. -/
-theorem coord_sums_zero (n c0 c1 c2 c3 c4 c5 : ℕ) (hn : 2 ≤ n) (b0 : c0 ≤ n - 1)
+private theorem coord_sums_zero (n c0 c1 c2 c3 c4 c5 : ℕ) (hn : 2 ≤ n) (b0 : c0 ≤ n - 1)
     (b1 : c1 ≤ n - 1) (b2 : c2 ≤ n - 1) (b3 : c3 ≤ n - 1) (b4 : c4 ≤ n - 1) (b5 : c5 ≤ n - 1)
     (htot : c0 + c1 + c2 + c3 + c4 + c5 = n)
     (ha : (n : ℤ) ∣ (c0 : ℤ) - c1 + c4 - c5) (hb : (n : ℤ) ∣ (c2 : ℤ) - c3 + c4 - c5) :
@@ -127,7 +134,7 @@ theorem coord_sums_zero (n c0 c1 c2 c3 c4 c5 : ℕ) (hn : 2 ≤ n) (b0 : c0 ≤ 
 (`j / (n - 1) < 6`), the sum of the hexagon sequence over `S` equals the sum over `t < 6`
 of `c t` times `hexVec t` in the given coordinate, where `c t` counts the indices of
 `S` in block `t`. -/
-theorem sum_hexSeq {n N : ℕ} (S : Finset (Fin N)) (i : Fin 2) (c : ℕ → ℕ)
+private theorem sum_hexSeq {n N : ℕ} (S : Finset (Fin N)) (i : Fin 2) (c : ℕ → ℕ)
     (hc : ∀ t, c t = (S.filter (fun j : Fin N => j.1 / (n - 1) = t)).card)
     (hmaps : ∀ j ∈ S, j.1 / (n - 1) ∈ range 6) :
     ∑ j ∈ S, hexSeq n N j i = ∑ t ∈ range 6, (c t : ℤ) * hexVec t i := by
@@ -139,7 +146,7 @@ theorem sum_hexSeq {n N : ℕ} (S : Finset (Fin N)) (i : Fin 2) (c : ℕ → ℕ
 
 /-- For `n ≥ 2`, the block `t` of a set `S` of indices
 (the indices `j ∈ S` with `j / (n - 1) = t`) has at most `n - 1` elements. -/
-theorem block_card_le {n N : ℕ} (hn : 2 ≤ n) (S : Finset (Fin N)) (t : ℕ) :
+private theorem block_card_le {n N : ℕ} (hn : 2 ≤ n) (S : Finset (Fin N)) (t : ℕ) :
     (S.filter (fun j : Fin N => j.1 / (n - 1) = t)).card ≤ n - 1 := by
   calc (S.filter (fun j : Fin N => j.1 / (n - 1) = t)).card
       ≤ (Finset.Ico (t * (n - 1)) ((t + 1) * (n - 1))).card := by
@@ -163,7 +170,7 @@ theorem block_card_le {n N : ℕ} (hn : 2 ≤ n) (S : Finset (Fin N)) (t : ℕ) 
 
 /-- The hexagon sequence of length `N ≤ 6 (n - 1)` has no `n` terms whose sum is zero modulo `n`
 but not modulo `n²`. -/
-theorem not_hasNewZeroSum_hexSeq {n N : ℕ} (hn : 2 ≤ n) (hN : N ≤ 6 * (n - 1)) :
+private theorem not_hasNewZeroSum_hexSeq {n N : ℕ} (hn : 2 ≤ n) (hN : N ≤ 6 * (n - 1)) :
     ¬ HasNewZeroSum n (hexSeq n N) := by
   rintro ⟨S, hcard, hdvd, hnot⟩
   have hmaps : ∀ j ∈ S, j.1 / (n - 1) ∈ range 6 := by
@@ -191,14 +198,19 @@ theorem not_hasNewZeroSum_hexSeq {n N : ℕ} (hn : 2 ≤ n) (hN : N ≤ 6 * (n -
   rw [Fin.forall_fin_two]
   exact ⟨by rw [e0, z0]; exact dvd_zero _, by rw [e1, z1]; exact dvd_zero _⟩
 
-/-- For every `n ≥ 2` there is a sequence of `6 (n - 1)` vectors of `ℤ²`, each nonzero modulo `n`,
-with no `n`-term zero-sum of the new type. -/
+/-- **A sequence of $6(n-1)$ vectors with no zero-sum of the new type.** For every integer
+$n \ge 2$ there are $6(n-1)$ vectors in $\mathbb{Z}^2$, none congruent to $0$ modulo $n$, such
+that no $n$ of them (at distinct indices) have a sum whose coordinates are all divisible by
+$n$ and not all divisible by $n^2$.
+
+Source: Y. Li, S. Ling, Z. Sun and S. Zhu, *Proofs and disproofs of some conjectures on
+zero-sum problems of new types*, arXiv:2610.19965v1, Theorem 1.1, p. 3, at $r = 2$. -/
 theorem exists_free_sequence {n : ℕ} (hn : 2 ≤ n) :
     ∃ v : Fin (6 * (n - 1)) → Fin 2 → ℤ, (∀ j, ∃ i, ¬ (n : ℤ) ∣ v j i) ∧ ¬ HasNewZeroSum n v :=
   ⟨hexSeq n (6 * (n - 1)), hexSeq_nonzero hn le_rfl, not_hasNewZeroSum_hexSeq hn le_rfl⟩
 
-/-- For `n ≥ 4`, the prefix of length `4 n + 1` of the hexagon sequence has all terms nonzero
-modulo `n` and has no `n`-term zero-sum of the new type. Thus `4 n + 1` cannot be the least
+/-- For $n \ge 4$, the prefix of length $4n + 1$ of the hexagon sequence has all terms nonzero
+modulo $n$ and has no $n$-term zero-sum of the new type. Thus $4n + 1$ cannot be the least
 length with the zero-sum property. -/
 theorem not_isLeast_four_mul_add_one {n : ℕ} (hn : 4 ≤ n) :
     ¬ IsLeast {N : ℕ | ∀ v : Fin N → Fin 2 → ℤ, (∀ j, ∃ i, ¬ (n : ℤ) ∣ v j i) →
@@ -207,7 +219,7 @@ theorem not_isLeast_four_mul_add_one {n : ℕ} (hn : 4 ≤ n) :
   exact not_hasNewZeroSum_hexSeq (n := n) (N := 4 * n + 1) (by omega) (by omega)
     (hmem (hexSeq n (4 * n + 1)) (hexSeq_nonzero (by omega) (by omega)))
 
-/-- **Refutation of Sun's conjecture `s₂(n) = 4n + 1`.** The equality fails at `n = 4`.
+/-- **Refutation of Sun's conjecture $s_2(n) = 4n + 1$.** The equality fails at $n = 4$.
 
 Source: Y. Li, S. Ling, Z. Sun and S. Zhu, *Proofs and disproofs of some conjectures on zero-sum
 problems of new types*, arXiv:2610.19965v1, Remark 1.1. -/
