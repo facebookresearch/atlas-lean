@@ -90,9 +90,11 @@ elsewhere.
 Integrals are Lebesgue integrals over the real line, and an integral of a function that is not
 integrable is zero.
 
-Source: [G. M. Donovan, *Generalized distribution-moment approximation for kinetic theories of
-muscular contraction* (Section 2.2.3, pp. 3–4)][donovan2020generalized], for the uniform density
-and the closed system; the positivity conditions are those of the page "Uniform
+Source: introduced here, for the uniform density and the closed system of [G. M. Donovan,
+*Generalized distribution-moment approximation for kinetic theories of muscular contraction*
+(Section 2.2.3, pp. 3–4)][donovan2020generalized], which are stated there for binding and
+unbinding rates that are typically piecewise linear, with piecewise polynomial rates as a simple
+generalization (Section 2.1, p. 2); the positivity conditions are those of the page "Uniform
 distribution-moment approximation", whose assumptions on the data are dropped here. -/
 def uniformMomentApproximation (I : Set ℝ) (v f g : ℝ → ℝ) :
     (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → Prop :=
