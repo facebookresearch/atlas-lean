@@ -34,5 +34,5 @@ with traction $T_i(u,n)=c_{ijkl}n_j\partial_lu_k$. Assume $u$ and $f$ are suffic
 
 ## Sources
 
-- R. Burridge and L. Knopoff, Body force equivalents for seismic dislocations, *Bulletin of the Seismological Society of America* 54(6A) (1964), pp. 1875–1888, [DOI:10.1785/bssa05406a1875](https://doi.org/10.1785/bssa05406a1875), for items 2 and 3 (not read; unverified).
+- R. Burridge and L. Knopoff, Body force equivalents for seismic dislocations, *Bulletin of the Seismological Society of America* 54(6A) (1964), pp. 1875–1888, [DOI:10.1785/bssa05406a1875](https://doi.org/10.1785/bssa05406a1875), credited for items 2 and 3, as presented in K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §3.1, pp. 38–42, and §3.3, pp. 49–53 (not read; unverified).
 - K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §§2.3–2.5, pp. 24–30, for item 1, and §3.1, pp. 38–42, and §3.3, pp. 49–53, for items 2 and 3 (not read; unverified).

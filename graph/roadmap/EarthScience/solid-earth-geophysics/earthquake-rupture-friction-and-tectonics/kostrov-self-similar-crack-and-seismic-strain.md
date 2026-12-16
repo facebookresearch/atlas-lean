@@ -33,6 +33,6 @@ Let a homogeneous isotropic elastic whole space have shear modulus $\mu>0$ and S
 
 ## Sources
 
-- B. V. Kostrov, Selfsimilar problems of propagation of shear cracks, *Journal of Applied Mathematics and Mechanics* 28 (1964), pp. 1077–1087, [DOI:10.1016/0021-8928(64)90010-3](https://doi.org/10.1016/0021-8928(64)90010-3), for item 1 (not read; unverified).
-- B. V. Kostrov, Seismic moment and energy of earthquakes, and seismic flow of rock, *Izvestiya, Academy of Sciences, USSR, Physics of the Solid Earth* 1 (1974), pp. 13–21, for item 2 (not read; unverified).
+- B. V. Kostrov, Selfsimilar problems of propagation of shear cracks, *Journal of Applied Mathematics and Mechanics* 28 (1964), pp. 1077–1087, [DOI:10.1016/0021-8928(64)90010-3](https://doi.org/10.1016/0021-8928(64)90010-3), credited for the self-similar circular shear crack solution in item 1, as presented in K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §11.1, pp. 539–565 (not read; unverified).
+- B. V. Kostrov, Seismic moment and energy of earthquakes, and seismic flow of rock, *Izvestiya, Academy of Sciences, USSR, Physics of the Solid Earth* 1 (1974), pp. 13–21, the section on average seismic strain of a rock volume deriving the volume-averaged moment-tensor summation formula (item 2) (not read; unverified).
 - K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002), §11.1, pp. 539–565, for item 1 (not read; unverified).
