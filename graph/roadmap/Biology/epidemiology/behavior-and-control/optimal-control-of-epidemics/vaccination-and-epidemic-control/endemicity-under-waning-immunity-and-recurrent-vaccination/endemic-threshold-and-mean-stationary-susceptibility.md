@@ -31,7 +31,7 @@ Thus, under the hypotheses of item 3 ($\sigma$ deterministic or of SIRS type), r
 
 ## Remarks
 
-Foutel-Rodier, Charpentier and Guérin write that "the function $m \mapsto \mathbb{E}[\Phi(mT_V)]/\mathbb{E}[mT_V]$ is increasing" (Section 4.2), while they call the susceptibility curves "non-decreasing" (Section 2) and prove that $F_e$ "is increasing" from $F_e'(x) > 0$ (proof of Proposition 4). It is not increasing for every susceptibility law; see the Expansion.
+Foutel-Rodier, Charpentier and Guérin write that $m \mapsto \mathbb{E}[\Phi(mT_V)]/\mathbb{E}[mT_V]$ is an increasing function (Section 4.2), while they call the susceptibility curves "non-decreasing" (Section 2) and prove that $F_e$ "is increasing" from $F_e'(x) > 0$ (proof of Proposition 4). It is not increasing for every susceptibility law; see the Expansion.
 
 ## Expansion
 
