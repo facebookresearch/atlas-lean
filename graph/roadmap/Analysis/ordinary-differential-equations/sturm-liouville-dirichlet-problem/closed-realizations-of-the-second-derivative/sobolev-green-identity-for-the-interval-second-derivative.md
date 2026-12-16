@@ -10,6 +10,7 @@ The bracket means the value at one minus the value at zero, with all endpoint en
 
 ## Depends on
 
+- [Sobolev trace theorem on bounded C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): endpoint values of the functions and first derivatives.
 - [Sobolev class `W^{k,p}(U)`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Weak derivative of order `m` on a set](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
