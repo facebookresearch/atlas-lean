@@ -8,6 +8,8 @@ Here $a$ ranges near zero in the corresponding reference spectral subspace at pa
 
 ## Depends on
 
+- [Return time to a transversal hypersurface](../../period-functions-and-limit-cycles-of-planar-syst/melnikov-integrals-for-periodic-orbits/return-time-to-a-transversal-hypersurface.md)
+- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 - [Fixed-phase and whole-orbit exponential tracking sets](exponential-tracking-at-a-fixed-phase.md)
 - [Hyperbolic linear map](../is-hyperbolic-linear.md)
 - [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
@@ -28,4 +30,4 @@ Attach the parameter-dependent graph construction (compare Theorem 9.6) for the 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=331), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §12.3, Theorem 12.10 and (12.26), p. 321. Compare the periodic-point continuation in Lemma 12.7, p. 319, and the fixed-point parameter argument of Theorem 9.6, p. 260.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=332), author-hosted preliminary version, AMS Graduate Studies in Mathematics 140, §12.3, Theorem 12.10 and (12.26), p. 321. Compare the periodic-point continuation in Lemma 12.7, p. 319, and the fixed-point parameter argument of Theorem 9.6, p. 260.
