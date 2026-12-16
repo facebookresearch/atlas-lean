@@ -9,7 +9,4 @@ An element of the completion is a compatible family of residues. A representativ
 - [The linear map from adic Cauchy representatives to the completion](sequence-to-residue-family.md)
 - [Every element of the adic completion has a Cauchy representative of prescribed precision](every-compatible-family-has-a-representative.md)
 
-## Quotient maps and separation
-
-
 For the inverse-limit definition, see [The adic completion of a module as compatible residues](../functoriality-of-adic-completions/completed-module-as-compatible-residues.md). For when the original module already realizes all compatible families, see [Adically complete modules](../adically-complete-module.md).
