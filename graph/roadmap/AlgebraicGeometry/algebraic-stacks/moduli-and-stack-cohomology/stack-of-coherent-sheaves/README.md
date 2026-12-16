@@ -7,6 +7,7 @@
 - [Rim–Schlessinger pushout equivalence for the coherent-sheaf category](rim-schlessinger-pushout-equivalence.md)
 - [Finite-dimensional tangent and infinitesimal automorphism spaces for coherent sheaves](finite-dimensional-tangent-and-automorphism-spaces.md)
 - [Effectiveness of formal objects in the coherent-sheaf category](effectiveness-of-formal-objects.md)
+- [Quasi-coherent modules on an algebraic space](quasi-coherent-modules-on-an-algebraic-space.md)
 
 ## Sources
 
