@@ -45,8 +45,9 @@ theorem mem_available (rows : List (Finset (Fin n))) (T x) :
 
 -- The guarantee uses the table built for these rows and depth equal to the remaining cardinality.
 /-- **Follow positive counts to construct one original-column order.** `trace rows B 0 T = some []`;
-at depth `k + 1`, `trace` takes the first column `x` of `available rows B T`, if any, and prepends
-it to `trace rows B k (T.erase x)`.
+at depth `k + 1`, `trace` takes the first column `x` of `available rows B T` and prepends it to
+`trace rows B k (T.erase x)`, returning `none` when `available rows B T` is empty or the recursive
+call returns `none`.
 
 Source: positive-count traceback through the subset table. -/
 def trace (rows : List (Finset (Fin n))) (B : Table n) : ℕ → Finset (Fin n) → Option (List (Fin n))

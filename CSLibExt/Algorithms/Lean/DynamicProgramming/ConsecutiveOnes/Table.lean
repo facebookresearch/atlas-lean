@@ -53,8 +53,8 @@ column subset and a count.
 Source: defined here (subset table representation). -/
 abbrev Table (n : ℕ) := List (List (Finset (Fin n) × ℕ))
 
-/-- **Lookup the completion count.** `count B T` is the count paired with `T` in layer `T.card` of
-`B`, or `0` if there is none.
+/-- **Lookup the completion count.** `count B T` is the count in the first pair with `T` in layer
+`T.card` (counting from `0`) of `B`, or `0` if there is none.
 
 Source: lookup for the materialized subset layers here. -/
 @[expose] def count (B : Table n) (T : Finset (Fin n)) := ((B[T.card]?.getD []).lookup T).getD 0

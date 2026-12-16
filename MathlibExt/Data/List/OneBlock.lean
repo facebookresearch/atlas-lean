@@ -29,13 +29,13 @@ variable {α : Type*}
 with the first earlier in `l`, if the later one satisfies `P` then so does the earlier one; this
 allows no marks or all marks.
 
-Source: pairwise order characterization of a prefix, used here. -/
+Source: defined here (pairwise order characterization of a prefix). -/
 def Initial (P : α → Prop) (l : List α) := l.Pairwise (fun x y => P y → P x)
 
 /-- **The marked entries form a single block.** `Block P []` holds, and `Block P (x :: xs)` holds
 when `Block P xs` holds and, if `P x`, the marks of `xs` form an initial segment of `xs`.
 
-Source: derived here (list interval characterization). -/
+Source: defined here (list interval characterization). -/
 def Block (P : α → Prop) : List α → Prop
   | [] => True
   | x::xs => Block P xs ∧ (P x → Initial P xs)
@@ -43,7 +43,7 @@ def Block (P : α → Prop) : List α → Prop
 /-- **Residual row condition after a prefix.** `Residual seen P l` holds when the marks of `l` form
 one block and, if `seen`, an initial segment of `l`.
 
-Source: residual form of the contiguous-block condition, developed here. -/
+Source: defined here (residual form of the contiguous-block condition). -/
 def Residual (seen : Prop) (P : α → Prop) (l : List α) := Block P l ∧ (seen → Initial P l)
 
 /-- **When a row straddles the current boundary the next entry must be marked.**

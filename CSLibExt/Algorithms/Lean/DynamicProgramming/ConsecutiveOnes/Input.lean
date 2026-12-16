@@ -70,11 +70,11 @@ Source: exact positional recognition after checking rectangular input. -/
   | none => .ok (solve (cells n rows))
 
 open Classical in
-/-- **Every well-formed raw input yields the exact count and a verifiable witness.**
-`solveRows n rows` returns `error i` exactly when `ragged n rows = some i`, the index of the first
-row whose length is not `n`. When every row has length `n`, it returns `ok (s, o)` where `s` is the
-number of permutations `σ` with `Accepts (cells n rows) σ`, `o` is an order exactly when such a `σ`
-exists, and any returned order passes `verify`.
+/-- **Every well-formed raw input yields the exact count, and a verifiable witness when one
+exists.** `solveRows n rows` returns `error i` exactly when `ragged n rows = some i`, the index of
+the first row whose length is not `n`. When every row has length `n`, it returns `ok (s, o)` where
+`s` is the number of permutations `σ` with `Accepts (cells n rows) σ`, `o` is an order exactly when
+such a `σ` exists, and any returned order passes `verify`.
 
 Source: positional recognition, exact permutation count and direct verifier proved here. -/
 theorem solveRows_spec (n : ℕ) (rows : List (List Bool)) :
