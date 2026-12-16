@@ -9,7 +9,7 @@ Let $S$ be a rooted phylogenetic tree with leaf set $L$ and no unary node and $T
 
 ## Remarks
 
-The source's claims beyond the statement above. Bansal et al. state Lemmas 1 and 2 for an input tree $S$ and a fully binary supertree $T$ on the same leaves, without explicitly ruling out unary nodes in $S$ (section "Structural Properties", Definition 6 and Lemmas 1 and 2). The cluster formulation above has no unary nodes. For a profile $\mathcal P=(T_1,\dots,T_k)$ with leaf sets $L_i$, the source takes a supertree $T^*$ to be fully binary on $\bigcup_i L_i$. It adds the distances from each $T_i$ to the subtree of $T^*$ induced by $L_i$, and seeks a supertree with the smallest sum (section "The RF Supertree Problem", Definition 1 and Problem 1). The paragraph and remark after Lemma 2 describe an $O(n)$ distance calculation using the LCA mapping for a common leaf set labelled $1,\dots,n$; this count-based argument uses the no-unary setting above.
+The source's claims beyond the statement above. Bansal et al. state Lemmas 1 and 2 for an input tree $S$ and a fully binary supertree $T$ on the same leaves, where a tree is any rooted tree, so unary nodes in $S$ are not explicitly ruled out (preliminaries section; Definition 6 and Lemmas 1 and 2). For a profile $\mathcal P=(T_1,\dots,T_k)$ with leaf sets $L_i$, the source takes a supertree $T^*$ to be fully binary on $\bigcup_i L_i$. It adds the distances from each $T_i$ to the subtree of $T^*$ induced by $L_i$, and seeks a supertree with the smallest sum (Definition 1 and Problem 1). The paragraph and remark after Lemma 2 describe an $O(n)$ distance calculation using the LCA mapping for a common leaf set labelled $1,\dots,n$.
 
 ## Sources
 
