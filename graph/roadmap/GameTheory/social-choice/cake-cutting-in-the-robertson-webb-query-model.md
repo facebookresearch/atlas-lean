@@ -20,11 +20,17 @@ complexity of a protocol is the worst-case number of queries.
 ## Proof depends on
 
 - [Least cut point for a piecewise constant density](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut-2.md)
+- [Piecewise Constant Density](cake-cutting-and-the-robertson-webb-model/piecewise-constant-density.md)
 
 ## Expansion
 
 - Define a protocol in the Robertson–Webb query model: a cake-cutting algorithm that obtains information about the valuations only through the queries $\mathrm{eval}_i$ and $\mathrm{cut}_i$, with its complexity measured by the number of queries it makes (Procaccia, 2016, Section 13.4).
 - Prove that for a [piecewise constant density](cake-cutting-and-the-robertson-webb-model/piecewise-constant-density.md) whose interval endpoints and heights are rational, an evaluation query with rational endpoints and a cut query with rational start and rational target have rational answers (not covered in Procaccia, 2016, Section 13.5.1).
+- Statement prerequisite: valuations with piecewise-constant densities given by rational breakpoints and rational
+  nonnegative densities, as a finite representation on which queries with rational arguments are answered exactly: an
+  evaluation with rational endpoints is a finite sum of products of rational lengths and densities, and a cut with rational
+  start $x$ and rational target $\alpha$ returns the least point reaching $\alpha$, which is rational (for $\alpha = 0$ it is
+  $x$; across a zero-density stretch it is the left end of that stretch).
 
 ## Sources
 
