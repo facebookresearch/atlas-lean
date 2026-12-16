@@ -7,10 +7,10 @@ $$
 \operatorname{Res}_{z=-i} f=\frac{e^{-i}}{2i}.
 $$
 
-For the meaning of $e^w$, see [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
 
 ## Depends on
 
+- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): specifies the exponential and its expansion at the origin.
 - [Residue of a function at a point](../../residue-theorem/residue.md): the residue at the indicated point.
 
 ## Proof depends on

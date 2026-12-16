@@ -52,6 +52,28 @@ private theorem watson_aux_value (m : ℝ) (hm : 0 < m) (n : ℕ) :
   rw [hRHS] at h
   exact h
 
+/-- For `0 < m`, the function `s ↦ (∑_{k < N} c (k + 1) * s ^ (k + 1)) * exp (-m * s)` is
+integrable on `(0, ∞)`, and its integral there is `∑_{k < N} (k + 1)! * c (k + 1) / m ^ (k + 2)`. -/
+private theorem watson_poly_exp_integrable_and_integral_eq
+    (c : ℕ → ℝ) (N : ℕ) (m : ℝ) (hm : 0 < m) :
+    MeasureTheory.IntegrableOn
+      (fun s : ℝ => (∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))
+      (Set.Ioi 0) ∧
+    (∫ s in Set.Ioi 0, (∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))
+      = ∑ k ∈ Finset.range N, ((Nat.factorial (k + 1) : ℕ) : ℝ) * c (k + 1) / m ^ (k + 2) := by
+  have hfun : (fun s : ℝ => (∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))
+      = (fun s : ℝ => ∑ k ∈ Finset.range N, c (k + 1) * (s ^ (k + 1) * Real.exp (-m * s))) := by
+    funext s
+    rw [Finset.sum_mul]
+    exact Finset.sum_congr rfl (fun k _ => mul_assoc _ _ _)
+  have hterm : ∀ k ∈ Finset.range N, MeasureTheory.IntegrableOn
+      (fun s : ℝ => c (k + 1) * (s ^ (k + 1) * Real.exp (-m * s))) (Set.Ioi 0) :=
+    fun k _ => MeasureTheory.Integrable.const_mul (watson_aux_integrable m hm (k + 1)) (c (k + 1))
+  rw [hfun, MeasureTheory.integral_finsetSum _ hterm]
+  refine ⟨MeasureTheory.integrable_finsetSum _ hterm, Finset.sum_congr rfl (fun k _ => ?_)⟩
+  rw [MeasureTheory.integral_const_mul, watson_aux_value m hm (k + 1)]
+  ring
+
 /-- **Watson's lemma for Laplace integrals.** Let $g : \mathbb{R} \to \mathbb{R}$ and let
 $(c_k)_{k \ge 1}$ be real numbers such that for every $N \ge 0$,
 $g(s) - \sum_{k=1}^{N} c_k s^k = O(s^{N+1})$ as $s \to 0^+$. Suppose there is $m_0 \in \mathbb{R}$
@@ -152,62 +174,10 @@ theorem watson_laplace_integral_asymptotic
       filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with s hs
       exact hf0 s (Set.Ioi_subset_Ioi hδpos.le hs)
     linarith
-  have hPint : ∀ m : ℝ, 0 < m → MeasureTheory.IntegrableOn
-      (fun s : ℝ => (∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))
-      (Set.Ioi 0) := by
-    intro m hm
-    have hterm : ∀ k ∈ Finset.range N, MeasureTheory.IntegrableOn
-        (fun s : ℝ => (c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s)) (Set.Ioi 0) := by
-      intro k _
-      have h2 : (fun s : ℝ => (c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))
-          = fun s : ℝ => c (k + 1) * (s ^ (k + 1) * Real.exp (-m * s)) := by
-        ext s
-        ring
-      rw [h2]
-      exact MeasureTheory.Integrable.const_mul
-        (watson_aux_integrable m hm (k + 1)) (c (k + 1))
-    have hfun : (fun s : ℝ => (∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))
-        = (fun s : ℝ => ∑ k ∈ Finset.range N, ((c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))) := by
-      funext s
-      rw [Finset.sum_mul]
-    rw [hfun]
-    exact MeasureTheory.integrable_finsetSum _ (fun k hk => hterm k hk)
-  have hPval : ∀ m : ℝ, 0 < m →
-      (∫ s in Set.Ioi 0, (∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))
-      = ∑ k ∈ Finset.range N, ((Nat.factorial (k + 1) : ℕ) : ℝ) * c (k + 1) / m ^ (k + 2) := by
-    intro m hm
-    have hterm : ∀ k ∈ Finset.range N, MeasureTheory.IntegrableOn
-        (fun s : ℝ => (c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s)) (Set.Ioi 0) := by
-      intro k _
-      have h2 : (fun s : ℝ => (c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))
-          = fun s : ℝ => c (k + 1) * (s ^ (k + 1) * Real.exp (-m * s)) := by
-        ext s
-        ring
-      rw [h2]
-      exact MeasureTheory.Integrable.const_mul
-        (watson_aux_integrable m hm (k + 1)) (c (k + 1))
-    have hfun : (fun s : ℝ => (∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))
-        = (fun s : ℝ => ∑ k ∈ Finset.range N, ((c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))) := by
-      funext s
-      rw [Finset.sum_mul]
-    rw [hfun, MeasureTheory.integral_finsetSum _ (fun k hk => hterm k hk)]
-    refine Finset.sum_congr rfl (fun k hk => ?_)
-    have hcm : (∫ s in Set.Ioi 0, (c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))
-        = c (k + 1) * (∫ s in Set.Ioi 0, s ^ (k + 1) * Real.exp (-m * s)) := by
-      have h2 : (fun s : ℝ => (c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))
-          = fun s : ℝ => c (k + 1) * (s ^ (k + 1) * Real.exp (-m * s)) := by
-        ext s
-        ring
-      rw [h2]
-      exact MeasureTheory.integral_const_mul _ _
-    have hval := watson_aux_value m hm (k + 1)
-    calc (∫ s in Set.Ioi 0, (c (k + 1) * s ^ (k + 1)) * Real.exp (-m * s))
-        = c (k + 1) * (∫ s in Set.Ioi 0, s ^ (k + 1) * Real.exp (-m * s)) := hcm
-      _ = c (k + 1) * (((k + 1).factorial : ℝ) / m ^ (k + 1 + 1)) := by rw [hval]
-      _ = ((Nat.factorial (k + 1) : ℕ) : ℝ) * c (k + 1) / m ^ (k + 2) := by
-          have hexp : k + 1 + 1 = k + 2 := by omega
-          rw [hexp]
-          ring
+  have hPint := fun (m : ℝ) (hm : 0 < m) =>
+    (watson_poly_exp_integrable_and_integral_eq c N m hm).1
+  have hPval := fun (m : ℝ) (hm : 0 < m) =>
+    (watson_poly_exp_integrable_and_integral_eq c N m hm).2
   have hRint : ∀ m : ℝ, M ≤ m → MeasureTheory.IntegrableOn
       (fun s : ℝ => (g s - (∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1))) * Real.exp (-m * s))
       (Set.Ioi 0) := by
@@ -240,64 +210,31 @@ theorem watson_laplace_integral_asymptotic
       exact sub_mul _ _ _
     have hsub_eq := MeasureTheory.integral_sub hg hp
     rw [hRcongr, hsub_eq, sub_add_cancel]
-  have hK1eq : (fun s : ℝ => ‖g s‖ * Real.exp (-M * (s - δ / 2)))
-      = (fun s : ℝ => Real.exp (M * δ / 2) * ‖g s * Real.exp (-M * s)‖) := by
-    funext s
-    have hexp0 : ‖Real.exp (-M * s)‖ = Real.exp (-M * s) := by
-      rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    have he : Real.exp (-M * (s - δ / 2)) = Real.exp (M * δ / 2) * Real.exp (-M * s) := by
-      rw [← Real.exp_add]
-      congr 1
+  have hshift : ∀ f : ℝ → ℝ,
+      MeasureTheory.IntegrableOn (fun s : ℝ => f s * Real.exp (-M * s)) (Set.Ioi 0) →
+      MeasureTheory.IntegrableOn (fun s : ℝ => ‖f s‖ * Real.exp (-M * (s - δ / 2))) (Set.Ioi δ) ∧
+      (∫ s in Set.Ioi δ, ‖f s‖ * Real.exp (-M * (s - δ / 2)))
+        = Real.exp (M * δ / 2) * ∫ s in Set.Ioi δ, ‖f s * Real.exp (-M * s)‖ := by
+    intro f hf
+    have hfeq : (fun s : ℝ => ‖f s‖ * Real.exp (-M * (s - δ / 2)))
+        = (fun s : ℝ => Real.exp (M * δ / 2) * ‖f s * Real.exp (-M * s)‖) := by
+      funext s
+      have hexp0 : ‖Real.exp (-M * s)‖ = Real.exp (-M * s) := by
+        rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+      have he : Real.exp (-M * (s - δ / 2)) = Real.exp (M * δ / 2) * Real.exp (-M * s) := by
+        rw [← Real.exp_add]
+        congr 1
+        ring
+      rw [norm_mul, hexp0, he]
       ring
-    rw [norm_mul, hexp0, he]
-    ring
-  have hK1int : MeasureTheory.IntegrableOn
-      (fun s : ℝ => ‖g s‖ * Real.exp (-M * (s - δ / 2))) (Set.Ioi δ) := by
-    rw [hK1eq]
-    exact MeasureTheory.IntegrableOn.mono_set
-      (MeasureTheory.Integrable.const_mul (MeasureTheory.Integrable.norm (hconv M hm₀le))
+    rw [hfeq, MeasureTheory.integral_const_mul]
+    exact ⟨MeasureTheory.IntegrableOn.mono_set
+      (MeasureTheory.Integrable.const_mul (MeasureTheory.Integrable.norm hf)
           (Real.exp (M * δ / 2)))
-      (Set.Ioi_subset_Ioi hδpos.le)
-  have hK2eq : (fun s : ℝ => ‖(∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1))‖ *
-      Real.exp (-M * (s - δ / 2)))
-      = (fun s : ℝ => Real.exp (M * δ / 2) * ‖(∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1)) *
-          Real.exp (-M * s)‖) := by
-    funext s
-    have hexp0 : ‖Real.exp (-M * s)‖ = Real.exp (-M * s) := by
-      rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    have he : Real.exp (-M * (s - δ / 2)) = Real.exp (M * δ / 2) * Real.exp (-M * s) := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    rw [norm_mul, hexp0, he]
-    ring
-  have hK2int : MeasureTheory.IntegrableOn
-      (fun s : ℝ => ‖(∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1))‖ * Real.exp (-M * (s - δ / 2)))
-      (Set.Ioi δ) := by
-    rw [hK2eq]
-    exact MeasureTheory.IntegrableOn.mono_set
-      (MeasureTheory.Integrable.const_mul (MeasureTheory.Integrable.norm (hPint M hMpos))
-          (Real.exp (M * δ / 2)))
-      (Set.Ioi_subset_Ioi hδpos.le)
-  have hJG : (∫ s in Set.Ioi δ, ‖g s‖ * Real.exp (-M * (s - δ / 2))) = K₁ := by
-    rw [hK1eq, MeasureTheory.integral_const_mul, hK₁]
-  have hJP : (∫ s in Set.Ioi δ, ‖(∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1))‖ *
-      Real.exp (-M * (s - δ / 2))) = K₂ := by
-    rw [hK2eq, MeasureTheory.integral_const_mul, hK₂]
-  have hK₁nn : 0 ≤ K₁ := by
-    rw [hK₁]
-    refine mul_nonneg (Real.exp_pos _).le ?_
-    apply MeasureTheory.integral_nonneg_of_ae
-    apply Filter.Eventually.of_forall
-    intro s
-    exact norm_nonneg _
-  have hK₂nn : 0 ≤ K₂ := by
-    rw [hK₂]
-    refine mul_nonneg (Real.exp_pos _).le ?_
-    apply MeasureTheory.integral_nonneg_of_ae
-    apply Filter.Eventually.of_forall
-    intro s
-    exact norm_nonneg _
+      (Set.Ioi_subset_Ioi hδpos.le), rfl⟩
+  obtain ⟨hK1int, hJG⟩ := hshift g (hconv M hm₀le)
+  obtain ⟨hK2int, hJP⟩ := hshift (fun s : ℝ => ∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1))
+    (hPint M hMpos)
   have hNN : (0 : ℝ) < (N : ℝ) + 2 := by positivity
   have hKne : (2 : ℝ) * ((N : ℝ) + 2) ≠ 0 := ne_of_gt (by positivity)
   have hexp : ∀ m : ℝ, M ≤ m → Real.exp (-m * δ / 2) ≤ Cexp / m ^ (N + 2) := by
@@ -484,7 +421,9 @@ theorem watson_laplace_integral_asymptotic
             exact MeasureTheory.integral_add hK1e hK2e
         _ = Real.exp (-m * δ / 2) * (K₁ + K₂) := by rw [hJG, hJP]
     have hE := hexp m hm
-    have hKnn : (0 : ℝ) ≤ K₁ + K₂ := add_nonneg hK₁nn hK₂nn
+    have hKnn : (0 : ℝ) ≤ K₁ + K₂ := by
+      rw [hK₁, hK₂]
+      positivity
     calc ‖∫ s in Set.Ioi δ, (g s - (∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1))) *
         Real.exp (-m * s)‖
         ≤ ∫ s in Set.Ioi δ, ‖(g s - (∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1))) *

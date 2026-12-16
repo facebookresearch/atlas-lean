@@ -2,10 +2,10 @@
 
 For $f(z)=e^z/[z^2(z^2+1)]$, the residue at the origin is $1$.
 
-For the meaning of $e^w$, see [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
 
 ## Depends on
 
+- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): specifies the exponential and its expansion at the origin.
 - [Residue of a function at a point](../../residue-theorem/residue.md): the residue at the indicated point.
 
 ## Proof depends on

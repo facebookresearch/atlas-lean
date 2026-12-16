@@ -145,14 +145,9 @@ private theorem ls_key_inv (p q : ℕ) (hp : 1 ≤ p) (hq : 1 ≤ q) (s : ℝ) (
     intro h
     have hzero : (((s : ℂ))⁻¹ - 2 * Complex.I * (q : ℂ) / (p : ℂ)) = 0 := by
       rw [ha_eq, h]; simp
-    have hre : (((s : ℂ))⁻¹ - 2 * Complex.I * (q : ℂ) / (p : ℂ)).re = s⁻¹ := by
-      simp [Complex.mul_re, Complex.mul_im, Complex.div_re,
-        Complex.I_re, Complex.I_im, Complex.natCast_im, Complex.natCast_re,
-        Complex.ofReal_re, Complex.inv_re]
-    have hre0 : (((s : ℂ))⁻¹ - 2 * Complex.I * (q : ℂ) / (p : ℂ)).re = 0 := by
-      rw [hzero]; simp
-    rw [hre] at hre0
-    exact (inv_ne_zero (ne_of_gt hs)) hre0
+    have hpos := inv_pos.mpr hs
+    rw [← ls_a_re p q s, hzero] at hpos
+    simp at hpos
   rw [ha_eq, hw_eq]
   have hI : Complex.I ≠ 0 := Complex.I_ne_zero
   have h2q : (2 : ℂ) * (q : ℂ) ≠ 0 := mul_ne_zero two_ne_zero hq0
@@ -170,6 +165,13 @@ private theorem ls_inv_re1 (p : ℕ) (hp : 1 ≤ p) (s : ℝ) (hs : 0 < s) :
     Complex.natCast_re, Complex.ofReal_re]
   field_simp
 
+/-- For a positive natural number `P`, the complex number `P ^ 2 * t` has positive real part
+if and only if `t` does. -/
+private theorem ls_sq_mul_re_pos_iff (P : ℕ) (hP : 0 < P) (t : ℂ) :
+    0 < ((P : ℂ) ^ 2 * t).re ↔ 0 < t.re := by
+  rw [← Complex.ofReal_natCast P, ← Complex.ofReal_pow, Complex.re_ofReal_mul]
+  exact mul_pos_iff_of_pos_left (by positivity)
+
 private theorem ls_residue_poisson (P : ℕ) (hP : 0 < P) (r : ℤ) (t : ℂ) (ht : 0 < t.re) :
     ((P : ℂ)^2 * t) ^ ((1/2 : ℂ)) * ∑' (m : ℤ), Complex.exp
         (-(Real.pi : ℂ) * t * (((m : ℂ) * (P : ℂ) + (r : ℂ))^2))
@@ -180,12 +182,7 @@ private theorem ls_residue_poisson (P : ℕ) (hP : 0 < P) (r : ℤ) (t : ℂ) (h
   have ht0 : t ≠ 0 := by
     intro h; rw [h] at ht; simp at ht
   have hA0 : ((P : ℂ)^2 * t) ≠ 0 := mul_ne_zero hP2 ht0
-  have hAre : 0 < (((P : ℂ)^2 * t)).re := by
-    have hcast : (((P : ℂ)^2 * t)).re = ((P : ℝ)^2) * t.re := by
-      simp [pow_two, Complex.mul_re, Complex.natCast_re, Complex.mul_im]
-    rw [hcast]
-    apply mul_pos _ ht
-    positivity
+  have hAre : 0 < (((P : ℂ)^2 * t)).re := (ls_sq_mul_re_pos_iff P hP t).mpr ht
   have hPoisson := Complex.tsum_exp_neg_quadratic (a := ((P:ℂ)^2 * t)) hAre (-((P:ℂ) * t * (r:ℂ)))
   have hsplit : (fun m : ℤ => Complex.exp (-(Real.pi : ℂ) * t * (((m : ℂ) * (P : ℂ) + (r : ℂ))^2)))
       = (fun m : ℤ => Complex.exp (-(Real.pi : ℂ) * ((P:ℂ)^2 * t) * (m:ℂ)^2 + 2 * (Real.pi:ℂ) *
@@ -305,33 +302,21 @@ private theorem ls_cusp_limit {α : Type*} {l : Filter α} (W : α → ℂ)
     simp
   simpa [hsum1] using hlim
 
+/-- A complex number `w` has positive real part if and only if `1 / w` does. -/
+private theorem ls_one_div_re_pos_iff (w : ℂ) : 0 < (1 / w).re ↔ 0 < w.re := by
+  rw [one_div, Complex.inv_re]
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp
+  · exact div_pos_iff_of_pos_right (Complex.normSq_pos.mpr hw)
+
 private theorem ls_normalized_residue {α : Type*} {l : Filter α} (P : ℕ) (hP : 0 < P) (r : ℤ)
     (t : α → ℂ)
     (ht : Filter.Tendsto (fun x => (1 / (((P : ℂ) ^ 2 * t x))).re) l Filter.atTop) :
     Filter.Tendsto (fun x => (((P : ℂ)^2 * t x) ^ ((1/2 : ℂ))) * ∑' (m : ℤ), Complex.exp
         (-(Real.pi : ℂ) * t x * (((m : ℂ) * (P : ℂ) + (r : ℂ))^2))) l (nhds 1) := by
-  have hev0 := ht.eventually_gt_atTop 0
   have hret : ∀ᶠ x in l, 0 < (t x).re := by
-    filter_upwards [hev0] with x hx
-    set Y : ℂ := (P:ℂ)^2 * t x with hY
-    have h1Y : (1 / Y) ≠ 0 := by
-      intro h
-      rw [h] at hx
-      simp at hx
-    have hY0 : Y ≠ 0 := by
-      intro h
-      rw [h] at h1Y
-      simp at h1Y
-    have hYre : 0 < Y.re := by
-      have hinv : (1 / Y).re = Y.re / Complex.normSq Y := by
-        rw [one_div, Complex.inv_re]
-      have hns : 0 < Complex.normSq Y := Complex.normSq_pos.mpr hY0
-      have hpos := mul_pos hx hns
-      rwa [hinv, div_mul_cancel₀ _ (ne_of_gt hns)] at hpos
-    have hYre2 : Y.re = ((P:ℝ)^2) * (t x).re := by
-      simp [hY, pow_two, Complex.mul_re, Complex.natCast_re, Complex.mul_im]
-    rw [hYre2] at hYre
-    exact (pos_of_mul_pos_right hYre (sq_nonneg _))
+    filter_upwards [ht.eventually_gt_atTop 0] with x hx
+    exact (ls_sq_mul_re_pos_iff P hP (t x)).mp ((ls_one_div_re_pos_iff _).mp hx)
   have hg1 : ∀ k : ℤ, ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (k : ℂ) * (r : ℂ) / (P : ℂ))‖ ≤
       1 := by
     intro k
@@ -355,28 +340,9 @@ private theorem ls_normalized_periodic {α : Type*} {l : Filter α} (P : ℕ) (h
     (ht : Filter.Tendsto (fun x => (1 / (((P : ℂ) ^ 2 * t x))).re) l Filter.atTop) :
     Filter.Tendsto (fun x => (((P : ℂ)^2 * t x) ^ ((1/2 : ℂ))) * ∑' (n : ℤ), c n * Complex.exp
         (-(Real.pi : ℂ) * t x * (n : ℂ)^2)) l (nhds (∑ r ∈ Finset.range P, c ((r : ℤ)))) := by
-  have hev0 := ht.eventually_gt_atTop 0
   have hret : ∀ᶠ x in l, 0 < (t x).re := by
-    filter_upwards [hev0] with x hx
-    set Y : ℂ := (P:ℂ)^2 * t x with hY
-    have h1Y : (1 / Y) ≠ 0 := by
-      intro h
-      rw [h] at hx
-      simp at hx
-    have hY0 : Y ≠ 0 := by
-      intro h
-      rw [h] at h1Y
-      simp at h1Y
-    have hYre : 0 < Y.re := by
-      have hinv : (1 / Y).re = Y.re / Complex.normSq Y := by
-        rw [one_div, Complex.inv_re]
-      have hns : 0 < Complex.normSq Y := Complex.normSq_pos.mpr hY0
-      have hpos := mul_pos hx hns
-      rwa [hinv, div_mul_cancel₀ _ (ne_of_gt hns)] at hpos
-    have hYre2 : Y.re = ((P:ℝ)^2) * (t x).re := by
-      simp [hY, pow_two, Complex.mul_re, Complex.natCast_re, Complex.mul_im]
-    rw [hYre2] at hYre
-    exact (pos_of_mul_pos_right hYre (sq_nonneg _))
+    filter_upwards [ht.eventually_gt_atTop 0] with x hx
+    exact (ls_sq_mul_re_pos_iff P hP (t x)).mp ((ls_one_div_re_pos_iff _).mp hx)
   have hcr : ∀ (r m : ℤ), c (m * (P:ℤ) + r) = c r := by
     intro r m
     have h := (hper.int_mul m) r
@@ -433,50 +399,22 @@ private theorem ls_normalized_periodic {α : Type*} {l : Filter α} (P : ℕ) (h
 
 private theorem ls_a_ne (p q : ℕ) (s : ℝ) (hs : 0 < s) :
     ((((s : ℂ))⁻¹ - 2 * Complex.I * (q : ℂ) / (p : ℂ)) : ℂ) ≠ 0 := by
-  have hre : ((((s : ℂ))⁻¹ - 2 * Complex.I * (q : ℂ) / (p : ℂ)) : ℂ).re = s⁻¹ := by
-    simp [Complex.mul_re, Complex.mul_im, Complex.div_re,
-      Complex.I_re, Complex.I_im, Complex.natCast_im, Complex.natCast_re,
-      Complex.ofReal_re, Complex.inv_re]
-  intro h
-  have h0 : ((((s : ℂ))⁻¹ - 2 * Complex.I * (q : ℂ) / (p : ℂ)) : ℂ).re = 0 := by
-    rw [h]; simp
-  rw [hre] at h0
-  exact (inv_ne_zero (ne_of_gt hs)) h0
+  apply Complex.ne_zero_of_re_pos
+  rw [ls_a_re p q s]
+  exact inv_pos.mpr hs
 
 private theorem ls_w_ne (p q : ℕ) (hp : 1 ≤ p) (hq : 1 ≤ q) (s : ℝ) (hs : 0 < s) :
     ((4 * (q : ℂ) ^ 2 * (s : ℂ) / (p : ℂ) ^ 2 + 2 * Complex.I * (q : ℂ) / (p : ℂ)) : ℂ) ≠ 0 := by
-  have hre : ((4 * (q : ℂ) ^ 2 * (s : ℂ) / (p : ℂ) ^ 2 + 2 * Complex.I * (q : ℂ) / (p : ℂ)) : ℂ).re
-      = 4 * (q : ℝ) ^ 2 * s / (p : ℝ) ^ 2 := by
-    have hpR : (p : ℝ) ≠ 0 := by exact_mod_cast (by omega : p ≠ 0)
-    simp [pow_two, Complex.mul_re, Complex.mul_im, Complex.div_re,
-      Complex.add_re, Complex.I_re, Complex.I_im,
-      Complex.natCast_re, Complex.ofReal_re]
-    field_simp
-  have hpos : (0:ℝ) < 4 * (q : ℝ) ^ 2 * s / (p : ℝ) ^ 2 := by
-    have hqR : (q:ℝ) ≠ 0 := by exact_mod_cast (by omega : q ≠ 0)
-    have hpR : (p:ℝ) ≠ 0 := by exact_mod_cast (by omega : p ≠ 0)
-    positivity
-  intro h
-  have h0 : ((4 * (q : ℂ) ^ 2 * (s : ℂ) / (p : ℂ) ^ 2 + 2 * Complex.I * (q : ℂ) / (p : ℂ)) : ℂ).re =
-      0 := by
-    rw [h]; simp
-  rw [hre] at h0
-  linarith
+  apply Complex.ne_zero_of_re_pos
+  rw [ls_w_re p q hp s]
+  have hqR : (q:ℝ) ≠ 0 := by exact_mod_cast (by omega : q ≠ 0)
+  have hpR : (p:ℝ) ≠ 0 := by exact_mod_cast (by omega : p ≠ 0)
+  positivity
 
 private theorem ls_inv_w_re (p q : ℕ) (hp : 1 ≤ p) (hq : 1 ≤ q) (s : ℝ) (hs : 0 < s) :
     (0:ℝ) < (1 / (4 * (q : ℂ) ^ 2 * (s : ℂ) / (p : ℂ) ^ 2 + 2 * Complex.I * (q : ℂ) /
         (p : ℂ))).re := by
-  have hw := ls_w_ne p q hp hq s hs
-  have hre : ((4 * (q : ℂ) ^ 2 * (s : ℂ) / (p : ℂ) ^ 2 + 2 * Complex.I * (q : ℂ) / (p : ℂ)) : ℂ).re
-      = 4 * (q : ℝ) ^ 2 * s / (p : ℝ) ^ 2 := by
-    have hpR : (p : ℝ) ≠ 0 := by exact_mod_cast (by omega : p ≠ 0)
-    simp [pow_two, Complex.mul_re, Complex.mul_im, Complex.div_re,
-      Complex.add_re, Complex.I_re, Complex.I_im,
-      Complex.natCast_re, Complex.ofReal_re]
-    field_simp
-  rw [one_div, Complex.inv_re]
-  apply div_pos _ (Complex.normSq_pos.mpr hw)
-  rw [hre]
+  rw [ls_one_div_re_pos_iff, ls_w_re p q hp s]
   have hqR : (q:ℝ) ≠ 0 := by exact_mod_cast (by omega : q ≠ 0)
   have hpR : (p:ℝ) ≠ 0 := by exact_mod_cast (by omega : p ≠ 0)
   positivity

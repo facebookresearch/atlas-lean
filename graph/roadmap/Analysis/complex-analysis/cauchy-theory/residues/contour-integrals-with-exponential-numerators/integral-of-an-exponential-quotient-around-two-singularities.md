@@ -6,10 +6,11 @@ $$
 \oint_C \frac{e^z}{z^2(z^2+1)}\,dz=-2\pi i\sin(1).
 $$
 
-For the meaning of $e^w$, see [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
 
 ## Depends on
 
+- [Complex sine](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-sine.md)
+- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): specifies the exponential and its expansion at the origin.
 - [Jordan curves in the plane](../../../../../Dynamics/complex-dynamics/parameter-space-of-cubic-polynomials/is-jordan-curve.md): the trace is a simple closed curve.
 - [The inside of a set](../../../../../Topology/general-topology/bounded-components-of-the-complement/inside.md): the specified bounded component fixes which singularities are enclosed.
 - [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): direction of traversal.

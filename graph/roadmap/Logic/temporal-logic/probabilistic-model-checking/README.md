@@ -5,6 +5,7 @@ Model checking of discrete-time Markov chains and Markov decision processes: rea
 - [Discrete-time Markov chains](discrete-time-markov-chains.md)
 - [MDP](mdp.md)
 - [Weight](weight.md)
+- [Reward structures](reward-structure.md)
 - [Legal](legal.md)
 - [History](history.md)
 - [Adversary](adversary.md)

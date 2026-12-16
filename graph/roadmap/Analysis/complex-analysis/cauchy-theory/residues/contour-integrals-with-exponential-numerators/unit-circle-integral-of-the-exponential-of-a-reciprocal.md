@@ -6,11 +6,11 @@ $$
 \oint_C e^{1/z}\,dz=2\pi i.
 $$
 
-For the meaning of $e^w$, see [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
 
 ## Depends on
 
-- [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/plane-circle.md): the center is the origin and the radius is one.
+- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): specifies the exponential and its expansion at the origin.
+- [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md): the center is the origin and the radius is one.
 - [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): on each smooth piece, integrate the integrand times the velocity over the oriented parameter interval.
 
 ## Proof depends on
