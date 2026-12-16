@@ -1,12 +1,11 @@
 # Orbits below the positive fixed point reach $[1/r,p]$
 
-Let $2<r\le 3$, $f_r(x)=rx(1-x)$ on $[0,1]$, and $p=1-1/r$. Starting at any $x_0\in(0,p)$ and iterating $x_{n+1}=f_r(x_n)$, the iterates stay in $[0,p)$ until some iterate enters $[1/r,p]$.
+Let $2<r\le 3$, let $f_r(x)=rx(1-x)$ be the [logistic map](logistic-map.md) on $[0,1]$, and let $p=1-1/r$. Starting at any $x_0\in(0,p)$ and following its [forward orbit](../../topological-symbolic-dynamics/preperiodic-points-and-grand-orbits/forward-orbit.md) $x_{n+1}=f_r(x_n)$, the iterates stay in $[0,p)$ until some iterate enters $[1/r,p]$.
 
 ## Depends on
 
 - [Logistic Map](logistic-map.md)
 - [Forward orbit](../../topological-symbolic-dynamics/preperiodic-points-and-grand-orbits/forward-orbit.md)
-- [Fixed points and multipliers of the logistic map](fixed-points.md)
 
 ## Proof depends on
 
@@ -14,7 +13,7 @@ Let $2<r\le 3$, $f_r(x)=rx(1-x)$ on $[0,1]$, and $p=1-1/r$. Starting at any $x_0
 
 ## Expansion
 
-- Prove that if $x_0\in(0,1/r)$ and $x_n<x_{n+1}<1/r$ for all $n\ge0$, then $\lim_{n\to\infty}x_n$ is a [fixed point](../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point.md) of $f_r$ (not covered in Teschl, Section 11.1, p. 293).
+- Prove that if $x_0\in(0,1/r)$ and $x_n<x_{n+1}<1/r$ for all $n\ge0$, then $\lim_{n\to\infty}x_n$ is a fixed point of $f_r$ (not covered in Teschl, 2012, Section 11.1, p. 293).
 
 ## Sources
 

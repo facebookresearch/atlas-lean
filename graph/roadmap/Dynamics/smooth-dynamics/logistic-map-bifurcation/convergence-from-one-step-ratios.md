@@ -1,13 +1,11 @@
 # Convergence of logistic iterates with one-step ratios in $(-1,1)$
 
-Let $1<r\le 3$ and start at $x_0\in(0,1)$, iterating $x_{n+1}=rx_n(1-x_n)$. If $|1-rx_n|<1$ for every $n\ge 0$, then $\lim_{n\to\infty}x_n=p$, where $p=1-1/r$ is the positive [fixed point](../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point.md). In particular, for $1<r\le 2$, every starting point $x_0\in(0,1)$ converges to $p$.
+Let $1<r\le 3$ and start at $x_0\in(0,1)$, following the [forward orbit](../../topological-symbolic-dynamics/preperiodic-points-and-grand-orbits/forward-orbit.md) of the [logistic map](logistic-map.md), $x_{n+1}=rx_n(1-x_n)$. If $|1-rx_n|<1$ for every $n\ge 0$, then $\lim_{n\to\infty}x_n=p$, where $p=1-1/r$ is the positive fixed point. In particular, for $1<r\le 2$, every starting point $x_0\in(0,1)$ converges to $p$.
 
 ## Depends on
 
 - [Logistic Map](logistic-map.md)
 - [Forward orbit](../../topological-symbolic-dynamics/preperiodic-points-and-grand-orbits/forward-orbit.md)
-- [Fixed points and multipliers of the logistic map](fixed-points.md)
-- [The fixed point of a contracting map](../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point.md)
 
 ## Proof depends on
 
@@ -15,7 +13,7 @@ Let $1<r\le 3$ and start at $x_0\in(0,1)$, iterating $x_{n+1}=rx_n(1-x_n)$. If $
 
 ## Expansion
 
-- Prove that $|1-rx_n|$ is bounded above by a constant strictly below $1$, uniformly in $n$ (not covered in Teschl, Section 11.1, p. 293).
+- Prove that $|1-rx_n|$ is bounded above by a constant strictly below $1$, uniformly in $n$ (not covered in Teschl, 2012, Section 11.1, p. 293).
 
 ## Sources
 

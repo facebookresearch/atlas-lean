@@ -1,12 +1,11 @@
 # Convergence of logistic iterates starting in $(1/r,p)$
 
-Let $2<r\le 3$ and $p=1-1/r$. Starting at any $x_0\in(1/r,p)$ and iterating $x_{n+1}=rx_n(1-x_n)$, the iterates satisfy $\lim_{n\to\infty}x_n=p$.
+Let $2<r\le 3$ and $p=1-1/r$. Starting at any $x_0\in(1/r,p)$ and following the [forward orbit](../../topological-symbolic-dynamics/preperiodic-points-and-grand-orbits/forward-orbit.md) of the [logistic map](logistic-map.md), $x_{n+1}=rx_n(1-x_n)$, the iterates satisfy $\lim_{n\to\infty}x_n=p$.
 
 ## Depends on
 
 - [Logistic Map](logistic-map.md)
 - [Forward orbit](../../topological-symbolic-dynamics/preperiodic-points-and-grand-orbits/forward-orbit.md)
-- [Fixed points and multipliers of the logistic map](fixed-points.md)
 
 ## Proof depends on
 
@@ -14,7 +13,7 @@ Let $2<r\le 3$ and $p=1-1/r$. Starting at any $x_0\in(1/r,p)$ and iterating $x_{
 
 ## Expansion
 
-- Prove that the even iterates $x_{2n}$ converge to $p$ (not covered in Teschl, Section 11.1, p. 293).
+- Prove that the even iterates $x_{2n}$ converge to $p$ (not covered in Teschl, 2012, Section 11.1, p. 293).
 
 ## Sources
 
