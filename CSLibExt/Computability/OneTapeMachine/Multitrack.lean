@@ -19,7 +19,7 @@ The source stores the tracks separately, indexed first by track and then by posi
 is the existing `CSLibExt.Computability.OneTapeMachine.Machine`. Its tape is indexed only by
 position; a symbol is a finite code for the entire column. Both machines use integer positions,
 allow stationary moves, and fix accepting and rejecting configurations. In particular, neither
-machine crashes on moving left from zero. `iterate_step_encode` concerns these two-sided machines,
+machine crashes on moving left from zero. The simulation concerns these two-sided machines,
 not a change of tape boundary convention.
 -/
 
@@ -190,20 +190,5 @@ theorem step_encode (δ : Rule q Γ) (c : Config q Γ) :
     congr 1
     funext z
     by_cases hz : z = c.head <;> simp [Function.update, hz]
-
-/-- **Exact simulation of any finite number of shared-head steps.** From any configuration of $k$
-tracks with finite pointed alphabets, the ordinary single-tape configuration after $n$ steps is
-the encoding of the separate-track configuration after exactly $n$ steps, for every $n\ge 0$.
-State and absolute head position agree, and each target cell encodes the entire column there.
-Both machines use two-sided tapes and leave accepting and rejecting configurations fixed.
-
-Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 6, §6.6, “Multiple
-Tracks”, p. 10, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
-lecture describes representing a fixed number of shared tracks by a product alphabet on a
-semi-infinite tape. Exact agreement after every finite number of steps, including for
-unrestricted initial contents on the two-sided tape, is proved here. -/
-theorem iterate_step_encode (δ : Rule q Γ) (c : Config q Γ) (n : ℕ) :
-    (OneTapeMachine.step (compile δ))^[n] (encode δ c) = encode δ ((step δ)^[n] c) :=
-  (Function.Semiconj.iterate_right (fun x ↦ (step_encode δ x).symm) n c).symm
 
 end CSLibExt.Computability.OneTapeMachine.Multitrack

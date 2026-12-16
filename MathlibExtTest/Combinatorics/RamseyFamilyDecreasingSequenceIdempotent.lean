@@ -30,8 +30,10 @@ example : ∃ p : Ultrafilter ℕ, p * p = p ∧ Set.Ici (2 : ℕ) ∈ p := by
     have hx' : 1 ≤ x := le_trans (by omega : 1 ≤ n + 2) hx
     change n + 2 ≤ x * y
     exact le_trans hy (by simpa only [one_mul] using Nat.mul_le_mul_right y hx')
+  have hbeta : betaFamily {A : Set ℕ | A.Nonempty} = Set.univ :=
+    Set.eq_univ_of_forall fun _ _ hA => Ultrafilter.nonempty_of_mem hA
   obtain ⟨p, _, hpp, hpA⟩ := exists_idempotent_mem_of_decreasing_sequence hF
-    (by simp [betaFamily_nonempty_sets]) (A := Set.Ici 2) C
+    (by simp [hbeta]) (A := Set.Ici 2) C
     (fun _ _ hij _ hy => (Nat.add_le_add_right hij 2).trans hy)
     (fun n _ hy => (Nat.le_add_left 2 n).trans hy) hshift (fun n => ⟨n + 2, Set.mem_Ici.mpr le_rfl⟩)
   exact ⟨p, hpp, hpA⟩

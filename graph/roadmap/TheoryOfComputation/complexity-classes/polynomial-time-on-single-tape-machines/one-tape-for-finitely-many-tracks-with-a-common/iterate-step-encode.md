@@ -1,11 +1,6 @@
-# Exact simulation of any finite number of shared-head steps
+# Semiconjugation commutes with iteration
 
-From any configuration of $k$
-tracks with finite pointed alphabets, the ordinary single-tape configuration after $n$ steps is
-the encoding of the separate-track configuration after exactly $n$ steps, for every $n\ge 0$.
-State and absolute head position agree, and each target cell encodes the entire column there.
-Both machines use two-sided tapes and leave accepting and rejecting configurations fixed.
-
-## Sources
-
-- J. Erickson, *Models of Computation* (28 December 2018), Lecture 6, §6.6, “Multiple Tracks”, p. 10, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture describes representing a fixed number of shared tracks by a product alphabet on a semi-infinite tape. Exact agreement after every finite number of steps, including for unrestricted initial contents on the two-sided tape, is proved here.
+Let $f \colon \alpha \to \beta$, $g_a \colon \alpha \to \alpha$, and $g_b \colon \beta \to \beta$
+be functions such that $f \circ g_a = g_b \circ f$, and let $n \in \mathbb{N}$. Then $f$
+semiconjugates the $n$-th iterate $g_a^n$ to the $n$-th iterate $g_b^n$, i.e.,
+$f(g_a^n(x)) = g_b^n(f(x))$ for every $x \in \alpha$.

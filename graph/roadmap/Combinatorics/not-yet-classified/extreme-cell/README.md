@@ -13,4 +13,4 @@
 - [Extreme Base](extreme-base.md)
 - [Extreme Cell orbit one le left Corner Count](extreme-cell-orbit-one-le-left-corner-co.md)
 - [Extreme Cell orbit right Corner Count lt period](extreme-cell-orbit-right-corner-count-lt.md)
-- [Remove Extreme Cell ncard lt](remove-extreme-cell-ncard-lt.md)
+- [Removing an element from a finite set strictly decreases its cardinality](remove-extreme-cell-ncard-lt.md)

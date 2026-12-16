@@ -213,11 +213,6 @@ noncomputable def productMass (θ : ∀ i, Fin (n i + 1)) : ℝ := ∏ i, (P i).
 noncomputable def othersMass (i : Fin N) (θ : ∀ j, Fin (n j + 1)) : ℝ :=
   ∏ j ∈ univ.erase i, (P j).mass (θ j)
 
-/-- The product prior is one bidder's mass times the others'. -/
-theorem productMass_eq (i : Fin N) (θ : ∀ j, Fin (n j + 1)) :
-    productMass P θ = (P i).mass (θ i) * othersMass P i θ :=
-  (Finset.mul_prod_erase univ (fun j ↦ (P j).mass (θ j)) (mem_univ i)).symm
-
 /-- The others' mass does not depend on bidder `i`'s own index. -/
 theorem othersMass_update (i : Fin N) (θ : ∀ j, Fin (n j + 1)) (k : Fin (n i + 1)) :
     othersMass P i (Function.update θ i k) = othersMass P i θ :=
@@ -287,7 +282,8 @@ theorem interimUtility_update (f : (∀ j, Fin (n j + 1)) → (Fin N → ℝ) ×
           othersMass P i θ * (f (Function.update θ i k')).2 i) := by
     intro θ hθ
     rw [mem_filter] at hθ
-    rw [productMass_eq P i θ, hθ.2]
+    rw [productMass, ← Finset.mul_prod_erase univ (fun j ↦ (P j).mass (θ j)) (mem_univ i),
+      ← othersMass, hθ.2]
     unfold bidderUtility
     ring
   have h1 := sum_filter_update P i k k' (fun θ ↦ (f θ).1 i)
@@ -336,7 +332,8 @@ private theorem sum_productMass_mul_sum (y : (∀ j, Fin (n j + 1)) → Fin N �
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   refine Finset.sum_congr rfl fun θ hθ ↦ ?_
   rw [mem_filter] at hθ
-  rw [productMass_eq P i θ, hθ.2]
+  rw [productMass, ← Finset.mul_prod_erase univ (fun j ↦ (P j).mass (θ j)) (mem_univ i),
+    ← othersMass, hθ.2]
   ring
 
 /-- Expected revenue is the sum over bidders of mass-weighted interim payments. -/

@@ -11,4 +11,4 @@
 - [Initial single-tape contents for separate words](encode-of-words-tape.md)
 - [Faithfulness of the column representation](encode-injective.md)
 - [One step commutes with column encoding](step-encode.md)
-- [Exact simulation of any finite number of shared-head steps](iterate-step-encode.md)
+- [Semiconjugation commutes with iteration](iterate-step-encode.md)

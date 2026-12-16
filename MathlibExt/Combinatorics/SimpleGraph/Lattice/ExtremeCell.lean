@@ -207,11 +207,6 @@ theorem extremeCell_orbit_rightCornerCount_lt_period (K : Set (Site 2)) (hK : K.
     unfold straightStepCount; positivity
   linarith
 
-/-- Removing an extreme cell from a finite set lowers its cardinality. -/
-theorem removeExtremeCell_ncard_lt (K : Set (Site 2)) (hK : K.Finite) (c : Site 2)
-    (hc : IsExtremeCell K c) : (K \ {c}).ncard < K.ncard :=
-  Set.ncard_sdiff_singleton_lt_of_mem hc.mem hK
-
 end Lattice
 
 end StatMech

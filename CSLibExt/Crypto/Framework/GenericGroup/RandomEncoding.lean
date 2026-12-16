@@ -34,10 +34,6 @@ open scoped ENNReal
 /-- Assign a distinct `n`-bit word to each group element; unused words are allowed. -/
 abbrev Encoding (N n : ℕ) := ZMod N ↪ (Fin n → Bool)
 
-/-- With enough words, all injections form a nonempty sample space. -/
-theorem encoding_nonempty {N n : ℕ} [NeZero N] (hcap : N ≤ 2 ^ n) : Nonempty (Encoding N n) :=
-  Function.Embedding.nonempty_of_card_le (by simpa [Fintype.card_fun, ZMod.card] using hcap)
-
 /-- One black-box call when `k` identifiers have been obtained. Indices name occurrences:
 there need not be `k` distinct labels. -/
 inductive Call (k : ℕ) where
@@ -91,7 +87,8 @@ secret is independently uniform over the whole group of exponents. -/
 noncomputable def experiment {N n q : ℕ} (hN : 1 < N) (hcap : N ≤ 2 ^ n) {R : Type*}
     (coins : PMF R) (a : R → Strategy N n q) : PMF (ZMod N × ZMod N) := by
   haveI : NeZero N := ⟨by omega⟩
-  haveI := encoding_nonempty hcap
+  haveI : Nonempty (Encoding N n) :=
+    Function.Embedding.nonempty_of_card_le (by simpa [Fintype.card_fun, ZMod.card] using hcap)
   exact coins.bind fun r => (uniformOfFintype (Encoding N n)).bind fun enc =>
     (uniformOfFintype (ZMod N)).map fun x => (x, observedOutput (a r) enc x)
 

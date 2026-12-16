@@ -23,9 +23,11 @@ example : ∃ C : ℕ → Set ℕ, Antitone C ∧ (∀ n, C n ⊆ {1, 2}) ∧
   have hF : IsRamseyFamily F :=
     ⟨⟨{1}, Set.singleton_nonempty 1⟩, Set.not_nonempty_empty,
       fun _ _ h hsub => h.mono hsub, fun _ _ => Set.union_nonempty.mp⟩
+  have hbeta : betaFamily F = Set.univ :=
+    Set.eq_univ_of_forall fun _ _ hA => Ultrafilter.nonempty_of_mem hA
   have hsub : ∀ p ∈ betaFamily F, ∀ q ∈ betaFamily F, p * q ∈ betaFamily F := by
-    simp [F, betaFamily_nonempty_sets]
-  have hp : (pure 1 : Ultrafilter ℕ) ∈ betaFamily F := by simp [F, betaFamily_nonempty_sets]
+    simp [hbeta]
+  have hp : (pure 1 : Ultrafilter ℕ) ∈ betaFamily F := by simp [hbeta]
   have hid : (pure 1 : Ultrafilter ℕ) * pure 1 = pure 1 := by
     apply Ultrafilter.ext
     intro E

@@ -81,16 +81,6 @@ theorem mem_betaFamily {F : Set (Set S)} {p : Ultrafilter S} :
     p ∈ betaFamily F ↔ ∀ A ∈ p, A ∈ F :=
   Iff.rfl
 
-/-- **β of the nonempty sets is all of βS.** For every set $S$, every ultrafilter on $S$ lies in
-$\beta(\mathcal F)$, where $\mathcal F$ is the family of all nonempty subsets of $S$; that is,
-$\beta(\mathcal F) = \beta S$, the set of all ultrafilters on $S$.
-
-Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
-25 (2025), Article A4, Section 2 (definition of `β(F)`). -/
-theorem betaFamily_nonempty_sets :
-    betaFamily {A : Set S | A.Nonempty} = Set.univ :=
-  Set.eq_univ_of_forall fun _ _ hA => Ultrafilter.nonempty_of_mem hA
-
 /-- **Ultrafilters inside a Ramsey family form a closed set.** Let $F$ be a family of subsets of a
 set $S$ with the Ramsey property. Then the set $\beta(F)$ of ultrafilters on $S$ all of whose
 members lie in $F$ is closed in the space $\beta S$ of all ultrafilters on $S$.

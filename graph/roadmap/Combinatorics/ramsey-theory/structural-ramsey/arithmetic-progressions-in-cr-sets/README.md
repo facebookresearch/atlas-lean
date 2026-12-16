@@ -17,7 +17,7 @@
 - [A union criterion for the Ramsey property](is-ramsey-family-iff-univ-empty-union.md)
 - [The set β(F) of ultrafilters inside a family](beta-family.md)
 - [Membership in β(F)](mem-beta-family.md)
-- [β of the nonempty sets is all of βS](beta-family-nonempty-sets.md)
+- [A set containing every element equals the universal set](beta-family-nonempty-sets.md)
 - [Ultrafilters inside a Ramsey family form a closed set](is-closed-beta-family.md)
 - [A Ramsey family is the union of its ultrafilters](mem-iff-exists-mem-beta-family.md)
 - [Nonempty closed sets of ultrafilters come from Ramsey families](is-ramsey-family-and-beta-family-eq-of-i.md)

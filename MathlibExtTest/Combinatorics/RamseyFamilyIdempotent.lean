@@ -20,7 +20,9 @@ example {S : Type*} [Semigroup S] [Nonempty S] : ∃ p : Ultrafilter S, p * p = 
     refine ⟨⟨Set.univ, Set.univ_nonempty⟩, Set.not_nonempty_empty, ?_, ?_⟩
     · exact fun _ _ hA hAB => hA.mono hAB
     · exact fun _ _ hAB => Set.union_nonempty.mp hAB
-  obtain ⟨p, _, hp⟩ := exists_idempotent_mem_betaFamily hF (by simp [betaFamily_nonempty_sets])
+  have hbeta : betaFamily {A : Set S | A.Nonempty} = Set.univ :=
+    Set.eq_univ_of_forall fun _ _ hA => Ultrafilter.nonempty_of_mem hA
+  obtain ⟨p, _, hp⟩ := exists_idempotent_mem_betaFamily hF (by simp [hbeta])
   exact ⟨p, hp⟩
 
 local instance : Semigroup Bool where

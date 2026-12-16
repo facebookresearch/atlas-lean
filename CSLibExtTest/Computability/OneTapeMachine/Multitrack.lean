@@ -51,7 +51,7 @@ example :
     c.state = 1 ∧ c.head = 0 ∧ c.tape 0 = columnCode (column false 2) ∧
       c.tape 1 = columnCode (column true 0) ∧ c.tape 2 = columnCode (column true 0) := by
   dsimp only
-  rw [iterate_step_encode]
+  rw [(Function.Semiconj.iterate_right (fun x ↦ (step_encode rule x).symm) 2 start).symm]
   refine ⟨by decide, by decide, ?_, ?_, ?_⟩ <;> apply congrArg (columnCode (Γ := Alphabet)) <;>
     funext i <;> fin_cases i <;> rfl
 
@@ -69,7 +69,7 @@ example :
     let c := (CSLibExt.Computability.OneTapeMachine.step (compile goLeft))^[4] (encode goLeft start)
     c.state = 2 ∧ c.head = -1 ∧ c.tape 0 = columnCode (column true 1) := by
   dsimp only
-  rw [iterate_step_encode]
+  rw [(Function.Semiconj.iterate_right (fun x ↦ (step_encode goLeft x).symm) 4 start).symm]
   exact ⟨by decide, by decide, rfl⟩
 
 -- The empty product has just its blank column, despite the three target symbols.

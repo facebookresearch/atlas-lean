@@ -90,7 +90,7 @@
 - [Pooled block average](ironed-slope-eq-of-block.md)
 - [Product Mass](product-mass.md)
 - [Others Mass](others-mass.md)
-- [Product Mass eq](product-mass-eq.md)
+- [Extracting one factor from a finite product](product-mass-eq.md)
 - [Others Mass update](others-mass-update.md)
 - [Product Mass nonneg](product-mass-nonneg.md)
 - [Sum product Mass](sum-product-mass.md)
