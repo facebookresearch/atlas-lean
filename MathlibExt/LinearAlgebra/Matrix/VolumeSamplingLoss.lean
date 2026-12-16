@@ -95,9 +95,9 @@ open SamplingLoss in
 /-- **Expected full-data loss bound for size-$d$ volume-sampled interpolation**
 Let $A$ have $d$ linearly independent columns, let $L(x)=\|b-Ax\|_2^2$, and let
 $w=A^\dagger b$. Weight each $d$-row subset $S$ by $D_S=\det(A_S)^2$, and set
-$Z=\sum_S D_S$. The normalized sum of $D_S L(A_S^{-1}b_S)$ is at most $(d+1)L(w)$.
-If every $A_S$ is nonsingular, equality holds. Singular subsystems have zero weight;
-full support is a sufficient condition for equality, not a necessary one for a fixed $b$.
+$Z=\sum_S D_S$. The normalized sum of $D_S L(A_S^{-1}b_S)$ is at most $(d+1)L(w)$; for a
+singular $A_S$ the inverse is taken to be zero, and that term has zero weight. If every $A_S$ is
+nonsingular, equality holds. The converse is not asserted.
 
 Source: M. Dereziński and M. K. Warmuth, *Unbiased estimates for linear regression via volume
 sampling*, Advances in Neural Information Processing Systems 30 (2017), 3084–3093, §4,
