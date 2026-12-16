@@ -95,7 +95,7 @@ theorem tpl_chiSq_bound {p a b : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (ha : 0 < a) (
   linarith [h1, h2]
 
 /-- `p(1-p)(x + y)² ≤ (1-p)x² + p y²`; holds for every real `p`. -/
-theorem tpl_cauchy_schwarz {p x y : ℝ} (_hp0 : 0 < p) (_hp1 : p < 1) :
+theorem tpl_cauchy_schwarz {p x y : ℝ} :
     p * (1 - p) * (x + y) ^ 2 ≤ (1 - p) * x ^ 2 + p * y ^ 2 := by
   nlinarith [sq_nonneg ((1 - p) * x - p * y)]
 
@@ -117,7 +117,7 @@ theorem tpl_var_div_mean_le {p g0 g1 : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
         = (g0 - g1) ^ 2 * (p * (1 - p) * (g0 + g1) ^ 2) from by ring]
   apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
   rw [hmdef]
-  exact tpl_cauchy_schwarz hp0 hp1
+  exact tpl_cauchy_schwarz
 
 /-- The log-Sobolev bound for positive `g₀`, `g₁`. -/
 theorem tpl_lsi_pos {p g0 g1 : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 < g0) (h1 : 0 < g1) :
@@ -129,7 +129,7 @@ theorem tpl_lsi_pos {p g0 g1 : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 < g0) (h
   linarith [hchi, hcs]
 
 /-- `-(1-p) log(1-p) ≤ p` for `p < 1`. -/
-theorem tpl_boundary_scalar {p : ℝ} (_hp0 : 0 < p) (hp1 : p < 1) :
+theorem tpl_boundary_scalar {p : ℝ} (hp1 : p < 1) :
     -((1 - p) * Real.log (1 - p)) ≤ p := by
   have h1p : 0 < 1 - p := by linarith
   have hlog := Real.log_le_sub_one_of_pos (show 0 < 1 / (1 - p) by positivity)
@@ -156,7 +156,7 @@ theorem tpl_lsi_b_zero {p g0 : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ g0) 
       simp only [mul_zero, Real.log_zero, add_zero]
       ring
     rw [hent, show (g0 - 0) ^ 2 = g0 ^ 2 by ring]
-    have hsc := tpl_boundary_scalar hp0 hp1
+    have hsc := tpl_boundary_scalar hp1
     calc -((1 - p) * Real.log (1 - p)) * g0 ^ 2 ≤ p * g0 ^ 2 :=
           mul_le_mul_of_nonneg_right hsc (sq_nonneg g0)
       _ ≤ 1 * g0 ^ 2 := mul_le_mul_of_nonneg_right (le_of_lt hp1) (sq_nonneg g0)
@@ -259,7 +259,7 @@ theorem tpl_chiSq {p a b : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (ha : 0 ≤ a) (hb :
         ring
       rw [hent, hmval]
       rw [show p * (1 - p) * (a - 0) ^ 2 / ((1 - p) * a) = p * a from by field_simp; ring]
-      have hsc := tpl_boundary_scalar hp0 hp1
+      have hsc := tpl_boundary_scalar hp1
       nlinarith [mul_le_mul_of_nonneg_right hsc hapos.le, hapos.le]
     · exact tpl_chiSq_bound hp0 hp1 hapos hbpos
 
