@@ -18,4 +18,4 @@ so the load becomes $(1 + F)\,st/(s + t)$ and complete inbreeding doubles it.
 ## Sources
 
 - J. Felsenstein, *Theoretical Evolutionary Genetics* (GENOME 562 course text, University of Washington, version of December 2019), <https://felsenst.github.io/pgbook/pgbook.pdf>, Section II.8 "Selection and Fitness", subsection "Segregational load", equation (II-119), p. 99; Chapter II, Exercise 14,
-  p. 135 (the bound $1/2$); Section V.14, equation (V-48), p. 244 (mean fitness under inbreeding).
+  p. 135 (the bound $1/2$); Section V.14, equation (V-48), p. 244 (mean fitness under inbreeding). The value of $\bar w(F)$ at $p_e$ follows from (V-48) and (II-119) and is derived here.

@@ -22,11 +22,19 @@ namespace DomainsTest.Biology.PopulationGenetics.SegregationalLoad
 
 open Domains.Biology.PopulationGenetics.SegregationalLoad
 
-example : (1 : ℝ) * 1 / (1 + 1) = 1 / 2 := by norm_num
+/-- Item 1 at `s = t = 1`: the mean viability at `p_e = 1/2` is `1 - 1/2`. -/
+example : (1 : ℝ) - 1 * (1 / (1 + 1)) ^ 2 - 1 * (1 - 1 / (1 + 1)) ^ 2 = 1 - 1 * 1 / (1 + 1) :=
+  (segregationalLoad 1 1 one_pos le_rfl one_pos le_rfl).1
 
 example : (1 : ℝ) * 1 / (1 + 1) ≤ 1 / 2 :=
   (segregationalLoad 1 1 one_pos le_rfl one_pos le_rfl).2.2.1
 
-example : (1 : ℝ) - (1 + 1) * (1 * 1 / (1 + 1)) = 0 := by norm_num
+/-- Item 3 at `s = t = 1` and `F = 1`: complete inbreeding doubles the load. -/
+example :
+    ((1 / (1 + 1) : ℝ) ^ 2 + 1 * (1 / (1 + 1)) * (1 - 1 / (1 + 1))) * (1 - 1) +
+        2 * (1 / (1 + 1)) * (1 - 1 / (1 + 1)) * (1 - 1) * 1 +
+        ((1 - 1 / (1 + 1)) ^ 2 + 1 * (1 / (1 + 1)) * (1 - 1 / (1 + 1))) * (1 - 1) =
+      1 - (1 + 1) * (1 * 1 / (1 + 1)) :=
+  (segregationalLoad 1 1 one_pos le_rfl one_pos le_rfl).2.2.2 1
 
 end DomainsTest.Biology.PopulationGenetics.SegregationalLoad

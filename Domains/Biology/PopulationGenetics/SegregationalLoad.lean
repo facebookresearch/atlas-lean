@@ -21,9 +21,8 @@ With viabilities `1 - s`, `1`, `1 - t` and the overdominant equilibrium frequenc
 `s t / (s + t)` is at most `1/2`, and inbreeding at coefficient `F` multiplies the load by `1 + F`
 (`segregationalLoad`).
 
-Source: J. Felsenstein, "Theoretical Evolutionary Genetics" (GENOME 562 course text, University
-of Washington, version of December 2019), https://felsenst.github.io/pgbook/pgbook.pdf,
-Section II.8, equation (II-119); Chapter II, Exercise 14; Section V.14, equation (V-48).
+Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (Section II.8, equation (II-119);
+Chapter II, Exercise 14; Section V.14, equation (V-48))][felsenstein2019teg].
 -/
 
 @[expose] public section
@@ -31,8 +30,7 @@ Section II.8, equation (II-119); Chapter II, Exercise 14; Section V.14, equation
 namespace Domains.Biology.PopulationGenetics.SegregationalLoad
 
 /-- **Segregational load at an overdominant equilibrium.** Let the genotypes `AA`, `Aa`, `aa`
-have viabilities `1 - s`, `1`, `1 - t` with `0 < s, t ≤ 1`, and let `p_e = t / (s + t)` be the
-interior equilibrium frequency of `A` under random mating. Then:
+have viabilities `1 - s`, `1`, `1 - t` with `0 < s, t ≤ 1`, and let `p_e = t / (s + t)`. Then:
 
 1. the mean viability at `p_e` is
    `1 - s p_e² - t (1 - p_e)² = 1 - s t / (s + t)`, so the segregational load, the reduction
@@ -42,10 +40,10 @@ interior equilibrium frequency of `A` under random mating. Then:
    inbreeding coefficient `F` (`q_e = 1 - p_e`), the mean viability is
    `1 - (1 + F) s t / (s + t)`; in particular complete inbreeding (`F = 1`) doubles the load.
 
-Source: J. Felsenstein, "Theoretical Evolutionary Genetics" (GENOME 562 course text, University
-of Washington, version of December 2019), https://felsenst.github.io/pgbook/pgbook.pdf,
-Section II.8 "Selection and Fitness", subsection "Segregational load", equation (II-119);
-Chapter II, Exercise 14 (the bound `1/2`); Section V.14, equation (V-48). -/
+Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (Section II.8, subsection
+"Segregational load", equation (II-119), p. 99; Chapter II, Exercise 14, p. 135, for the bound
+$1/2$; Section V.14, equation (V-48), p. 244)][felsenstein2019teg]; item 3's value at $p_e$ follows
+from (V-48) and (II-119) and is derived here. -/
 public theorem segregationalLoad (s t : ℝ) (hs : 0 < s) (hs1 : s ≤ 1) (ht : 0 < t)
     (ht1 : t ≤ 1) :
     let pe := t / (s + t)
