@@ -110,15 +110,6 @@ private theorem setVersionSpace_range_eq_empty {X : Type*} {k : ℕ} {H : Concep
   obtain ⟨hhH, hhagree⟩ := hh
   exact hS ⟨h, hhH, fun i => (hhagree (S i) (Set.mem_range_self i)).symm⟩
 
-/-- The range of an injective `k`-sample has extended cardinality `k`. -/
-private theorem encard_range_of_injective {X : Type*} {k : ℕ} {S : LabeledSample X Bool k}
-    (hS : Function.Injective S) : (Set.range S).encard = k := by
-  classical
-  have himg : (↑(Finset.univ.image S) : Set (X × Bool)) = Set.range S := by
-    rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]
-  rw [← himg, Set.encard_coe_eq_coe_finsetCard,
-    Finset.card_image_of_injOn hS.injOn, Finset.card_univ, Fintype.card_fin]
-
 /-- Every inconsistent subset of a hollow star's range has size at least the
 star's length: a smaller subset misses some point, hence is realized by the
 corresponding one-bit-flip witness. -/
@@ -128,8 +119,8 @@ private theorem le_encard_of_hollowStar_subset {X : Type*} {k : ℕ} {H : Concep
     (k : ℕ∞) ≤ W.encard := by
   by_contra hlt
   rw [not_le] at hlt
-  have hrange : (Set.range S).encard = (k : ℕ∞) :=
-    encard_range_of_injective (hollowStar_injective hS)
+  have hrange : (Set.range S).encard = (k : ℕ∞) := by
+    simpa using (hollowStar_injective hS).encard_range
   have hne : W ≠ Set.range S := by
     rintro rfl
     rw [hrange] at hlt

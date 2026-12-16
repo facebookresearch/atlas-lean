@@ -18,7 +18,7 @@ For a smooth contact motion write $E=T_{x(t)}M$, $F=T_{y(t)}S$ and $A=A(t)$, so 
 ## Proof depends on
 
 - [Existence and uniqueness for a globally Lipschitz ODE](../../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md): the parallel-basis test uses a unique field through each initial vector **in the chosen bundle**. In a smooth local frame the tangent equation, or separately the normal equation, is linear. On compact time subintervals in the frame its coefficient is bounded and can be extended constantly beyond each end; uniqueness patches the solutions along the path.
-- [Skewness of the spatial angular velocity](../../../../euclidean-geometry/rotations/angular-velocity-skew.md)
+- [Skewness of the spatial angular velocity](../../../../euclidean-geometry/isometries-and-symmetry/differentiating-rotations/angular-velocity-skew.md)
 - [Dimension of an orthogonal complement](../../../../../Analysis/hilbert-spaces/orthogonal-complement-dimension.md)
 
 ## Sources

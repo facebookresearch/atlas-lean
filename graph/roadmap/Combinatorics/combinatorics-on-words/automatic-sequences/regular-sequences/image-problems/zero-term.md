@@ -15,8 +15,8 @@ Fix an integer $k\ge 2$. Given a finite representation of a $k$-regular sequence
 
 ## Remarks
 
-At the start of §4, Krenn and Shallit cite Allouche and Shallit, Theorem 5.2, for undecidability of a zero term. They do not give a new proof there. The question is about the existence of one zero, not whether the entire sequence is zero.
+At the start of §4, Krenn and Shallit cite Allouche and Shallit, Theorem 5.2, for undecidability of a zero term (not read; unverified). They do not give a new proof there. The question is about the existence of one zero, not whether the entire sequence is zero.
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §4, opening paragraph, citing J.-P. Allouche and J. Shallit, “The ring of $k$-regular sequences,” *Theoretical Computer Science* 98 (1992), 163–197, Theorem 5.2. For the polynomial construction, see Krenn and Shallit, §1.3, Remark 1.1 and §4.2, proof of Theorem J.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §4, opening paragraph, citing J.-P. Allouche and J. Shallit, “The ring of $k$-regular sequences,” *Theoretical Computer Science* 98 (1992), 163–197, Theorem 5.2. For the polynomial construction, see Krenn and Shallit, §1.3, Remark 1.1 and §4.2, proof of Theorem J. (not read; unverified)
