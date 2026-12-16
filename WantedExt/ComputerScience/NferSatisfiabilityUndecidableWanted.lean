@@ -26,9 +26,11 @@ agrees with satisfiability on every well-formed specification.
 ## References
 
 * Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free Nfer*,
-  Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-  pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-  nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4.
+  arXiv:2407.03155v4 (2026), the version read: Section 2 and Tables 1 and 2 (syntax and
+  semantics), the opening of Section 3 (the satisfiability problem) and Theorem 1 in Section 3.1
+  (undecidability). It revises and extends their paper in Runtime Verification (RV 2024), Lecture
+  Notes in Computer Science 15191, Springer, 2024, pp. 174–191,
+  https://doi.org/10.1007/978-3-031-74234-7_11.
 -/
 
 namespace Cslib.Nfer
@@ -48,9 +50,9 @@ identifiers in $\Sigma'$ and whose evaluation by $D$, along every evaluation ord
 contains an interval with identifier $\eta_T$.
 
 Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, Runtime Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024,
-pp. 174–191, https://doi.org/10.1007/978-3-031-74234-7_11; the syntax and semantics of data-free
-nfer, the satisfiability problem and the undecidability theorem, read in arXiv:2407.03155v4. -/
+Nfer*, arXiv:2407.03155v4 (2026), Theorem 1 in Section 3.1, p. 6, for the satisfiability problem
+defined at the opening of Section 3, p. 5. That version revises and extends their paper in Runtime
+Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024, pp. 174–191. -/
 public theorem_wanted not_tm2Decidable_satisfiable :
     ¬∃ p : Specification × List ℕ × ℕ → Prop, TM2Decidable p ∧
       ∀ (D : Specification) (inputs : List ℕ) (target : ℕ), D.WellFormed →
