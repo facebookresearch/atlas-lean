@@ -33,16 +33,16 @@ private noncomputable def paDegreeFrac {m t : ℕ} (s : PASnapshot m (t + 1)) (k
   ((Finset.univ.filter (fun v => paDegree s v = k)).card : ℝ) / ((t : ℝ) + 1)
 
 /-- **Power-law degree tail of preferential attachment.** In the
-Bollobás–Riordan–Spencer–Tusnády preferential attachment process `G_m⁽ᵗ⁺¹⁾` with fixed
-`m ≥ 1`, for every `ε > 0` the probability that every degree `k` with
-`m ≤ k ≤ m + (t + 1) ^ (1/15)` simultaneously satisfies
-`(1 - ε) * p_k ≤ N_k(t + 1) / (t + 1) ≤ (1 + ε) * p_k` tends to `1` as `t → ∞`, where
-`p_k = 2m(m+1) / (k(k+1)(k+2))`. In particular, for each fixed `k ≥ m` the fraction of
-vertices of degree `k` converges in probability to `p_k`, and `k ^ 3 * p_k → 2m(m+1)`
-as `k → ∞`, i.e. the tail is `2m(m+1)k⁻³`. Lean's index `t` gives graphs with `t + 1`
-vertices, so `t → ∞` is the page's limit; both the empirical fractions and the degree
-window use the vertex count `t + 1`. Degrees count endpoint incidences via `paDegree`;
-the law is `barabasiAlbert`.
+Bollobás–Riordan–Spencer–Tusnády preferential attachment process $G_m^{(t+1)}$ with fixed
+$m \ge 1$, for every $\varepsilon > 0$ the probability that every degree $k$ with
+$m \le k \le m + (t + 1)^{1/15}$ simultaneously satisfies
+$(1 - \varepsilon)\,p_k \le N_k(t + 1)/(t + 1) \le (1 + \varepsilon)\,p_k$ tends to $1$ as
+$t \to \infty$, where $N_k(t + 1)$ is the number of vertices of degree $k$ and
+$p_k = 2m(m+1)/(k(k+1)(k+2))$. In particular, for each fixed $k \ge m$ the fraction of
+vertices of degree $k$ converges in probability to $p_k$, and $k^3 p_k \to 2m(m+1)$ as
+$k \to \infty$, i.e. the tail is $2m(m+1)k^{-3}$. The index $t$ gives graphs with $t + 1$
+vertices, so $t \to \infty$ is the page's limit; both the empirical fractions and the degree
+window use the vertex count $t + 1$. Degrees count endpoint incidences.
 
 Sources: B. Bollobás, O. Riordan, J. Spencer, and G. Tusnády, "The degree sequence of a
 scale-free random graph process", _Random Structures & Algorithms_ 18 (2001), no. 3,
