@@ -25,7 +25,7 @@ open scoped Nat
 
 namespace Complex
 
-/-- **The normalized complex sinc function.**
+/-- **The complex sinc function.**
 For $z\ne 0$, $\operatorname{sinc}(z)=\sin(z)/z$; its value at $z=0$ is one.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.4,
@@ -80,7 +80,8 @@ private theorem sinc_derivative_shift (n : ℕ) :
   linear_combination he
 
 /-- **Even and odd derivatives of complex sinc at zero.**
-The derivative of order $2n$ at zero is $(-1)^n/(2n+1)$, and every derivative of odd order is zero.
+The derivative of order $2n$ at zero is $(-1)^n/(2n+1)$, and every derivative of odd order vanishes
+at zero.
 
 Source: Computing the power series is posed as an exercise in Jiří Lebl,
 [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.4, Exercise 11.4.8,
