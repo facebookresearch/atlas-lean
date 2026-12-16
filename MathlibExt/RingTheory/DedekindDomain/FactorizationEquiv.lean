@@ -56,11 +56,6 @@ noncomputable def unitsSupportFinset (u : (FractionalIdeal R⁰ K)ˣ) :
     Finset (HeightOneSpectrum R) :=
   (Filter.eventually_cofinite.mp (finite_factors (u : FractionalIdeal R⁰ K))).toFinset
 
-theorem mem_unitsSupportFinset (u : (FractionalIdeal R⁰ K)ˣ) (v : HeightOneSpectrum R) :
-    v ∈ unitsSupportFinset K u ↔ count K v (u : FractionalIdeal R⁰ K) ≠ 0 := by
-  unfold unitsSupportFinset
-  exact Set.Finite.mem_toFinset _
-
 /-- **Prime exponents of an invertible fractional ideal.** Let $R$ be a Dedekind domain with
 fraction field $K$, and let $I$ be a unit of the monoid of fractional ideals of $R$ in $K$.
 The prime exponents of $I$ form the finitely supported function from the height-one primes of
@@ -70,7 +65,7 @@ set of $v$ with $\operatorname{ord}_v(I) \neq 0$. -/
 noncomputable def unitsToFinsupp (u : (FractionalIdeal R⁰ K)ˣ) :
     HeightOneSpectrum R →₀ ℤ :=
   Finsupp.onFinset (unitsSupportFinset K u) (fun v => count K v (u : FractionalIdeal R⁰ K))
-    (fun v hv => (mem_unitsSupportFinset K u v).mpr hv)
+    (fun _ hv => (Set.Finite.mem_toFinset _).mpr hv)
 
 @[simp]
 theorem unitsToFinsupp_apply (u : (FractionalIdeal R⁰ K)ˣ) (v : HeightOneSpectrum R) :
@@ -124,7 +119,7 @@ theorem toUnits_left_inv (u : (FractionalIdeal R⁰ K)ˣ) :
     intro v hv
     have hcount : count K v (u : FractionalIdeal R⁰ K) = 0 := by
       by_contra hne
-      exact hv ((mem_unitsSupportFinset K u v).mpr hne)
+      exact hv ((Set.Finite.mem_toFinset _).mpr hne)
     rw [hcount, zpow_zero]
   have hsup : Function.mulSupport
       (fun v => (v.asIdeal : FractionalIdeal R⁰ K) ^ count K v (u : FractionalIdeal R⁰ K)) ⊆
