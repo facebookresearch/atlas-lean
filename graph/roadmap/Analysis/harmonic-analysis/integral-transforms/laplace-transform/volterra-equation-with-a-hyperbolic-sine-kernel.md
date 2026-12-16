@@ -6,7 +6,7 @@ $$
 x(t)=e^{-t}+\int_0^t \sinh(t-u)x(u)\,du
 $$
 
-has the solution
+is satisfied for all $t\ge0$ by the function
 
 $$
 x(t)=\cosh(\sqrt{2}\,t)-\frac{1}{\sqrt{2}}\sinh(\sqrt{2}\,t).
@@ -16,18 +16,21 @@ Here $\cosh z=(e^z+e^{-z})/2$ and $\sinh z=(e^z-e^{-z})/2$ for real $z$.
 
 ## Depends on
 
+- [Complex hyperbolic cosine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md)
 - [Volterra integral equation with a convolution kernel](volterra-equation-with-a-convolution-kernel.md)
-- [Real Exp Solution](../../../ordinary-differential-equations/stability-of-linear-systems/instability-of-linear-delay-equations/real-exp-solution.md): the real exponential functions in the forcing and the hyperbolic functions.
+- [Complex hyperbolic sine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-sine.md)
 - [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Proof depends on
 
+- [Inverse one-sided Laplace transform on continuous functions](../uniqueness-of-laplace-and-mellin-transforms/inverse-one-sided-laplace-transform.md)
+- [Uniqueness from a one-sided Laplace transform on a real ray](../uniqueness-of-laplace-and-mellin-transforms/uniqueness-on-a-real-laplace-ray.md)
 - [Laplace transform of a Volterra convolution equation](laplace-transform-of-a-volterra-equation.md)
 - [Exponential transform in closed form](../../../../Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/exp-delay-transform-eq.md): the unit-rate case gives the transform of the forcing $e^{-t}$.
 
 ## Expansion
 
-Attach the hyperbolic transform pairs (Lebl, Table 6.1, p. 295) and the one-sided uniqueness theorem for continuous functions of exponential order (Theorem 6.1.3, p. 297) used to invert the transform in Example 6.3.5 (p. 311).
+Attach the hyperbolic transform pairs (Lebl, Table 6.1, p. 295).
 
 ## Sources
 
