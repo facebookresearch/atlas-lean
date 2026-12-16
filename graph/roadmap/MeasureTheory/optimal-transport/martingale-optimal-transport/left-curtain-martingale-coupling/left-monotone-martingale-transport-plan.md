@@ -6,13 +6,11 @@ A martingale transport plan $\pi$ is *left-monotone* if there is a Borel set $\G
 
 $$x < x' \quad\text{and}\quad y^- < y' < y^+ .$$
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Martingale transport plans](../../../../Probability/correlation-inequalities/convex-order-and-martingale-couplings/martingale-transport-plans.md)
 
-Proof prerequisites:
+## Proof depends on
 
 This page gives a definition; there is no proof.
 

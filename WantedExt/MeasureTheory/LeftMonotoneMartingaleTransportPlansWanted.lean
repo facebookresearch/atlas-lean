@@ -18,11 +18,11 @@ open WantedExt.Probability.MartingaleTransportPlans (martingaleTransportPlans)
 
 namespace WantedExt.MeasureTheory.LeftMonotoneMartingaleTransportPlansWanted
 
-/-- **Left-monotone martingale transport plans.** For Borel probability measures `μ, ν` on
-`ℝ` with finite first moments, the set consists exactly of the plans
-`π ∈ (martingaleTransportPlans μ ν hμ hν).val` admitting a Borel set `Γ ⊆ ℝ × ℝ` with
-`π Γ = 1` and no three points `(x, y⁻), (x, y⁺), (x', y') ∈ Γ` satisfying
-`x < x'` and `y⁻ < y' < y⁺`.
+/-- **Left-monotone martingale transport plans.** For Borel probability measures $\mu, \nu$ on
+$\mathbb{R}$ with finite first moments, the set consists exactly of the martingale transport
+plans $\pi$ from $\mu$ to $\nu$ admitting a Borel set $\Gamma \subseteq \mathbb{R} \times \mathbb{R}$
+with $\pi(\Gamma) = 1$ and no three points $(x, y^-), (x, y^+), (x', y') \in \Gamma$ satisfying
+$x < x'$ and $y^- < y' < y^+$.
 
 Source: M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
 martingale constraints*, The Annals of Probability 44(1):42–106 (2016), Definition 1.4,
