@@ -11,12 +11,12 @@ This bound is obtained from the order-$120$ permutation group $\mathfrak{G}$ act
 ## Depends on
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
-- [Irrationality Exponent](../../../../not-yet-classified/irrationality-exponent/irrationality-exponent.md)
+- [Irrationality Exponent](../../../../diophantine-approximation/transcendence-irrationality/liouville-numbers-and-transcendental-approximati/irrationality-exponent.md)
 
 ## Proof depends on
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
-- [Irrationality Exponent](../../../../not-yet-classified/irrationality-exponent/irrationality-exponent.md)
+- [Irrationality Exponent](../../../../diophantine-approximation/transcendence-irrationality/liouville-numbers-and-transcendental-approximati/irrationality-exponent.md)
 - [Rhin–Viola permutation group for $\zeta(2)$](rhin-viola-zeta-two-permutation-group.md)
 - [Prime-number-theorem asymptotic for the cancellation factor $\Phi_n$](arithmetic-cancellation-pnt-asymptotic.md)
 - [Prime-number-theorem asymptotic for $\operatorname{lcm}(1, \dots, n)$](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/log-lcm-upto-asymptotic.md)

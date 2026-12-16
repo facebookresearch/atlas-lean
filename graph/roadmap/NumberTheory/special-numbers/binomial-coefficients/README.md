@@ -23,3 +23,4 @@ Divisibility and valuations of binomial coefficients, Lucas-type theorems, facto
 - [Products of factorials and binomial coefficients](products-of-factorials-and-binomial-coefficients/README.md)
 - [Small prime factors of binomial coefficients](small-prime-factors-of-binomial-coefficients/README.md)
 - [Squarefree binomial coefficients](squarefree-binomial-coefficients/README.md)
+- [Choose Dvd Classification](choose-sub-one-dvd-mul-iff.md)

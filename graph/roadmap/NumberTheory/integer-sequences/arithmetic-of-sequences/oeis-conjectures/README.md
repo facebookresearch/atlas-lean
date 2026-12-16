@@ -16,3 +16,6 @@
 - [Median of $(16, 1, 9, 4)$](list-median-even-example.md)
 - [Median absolute deviation of the squares](tendsto-median-abs-dev-squares.md)
 - [Greedy sequence with power-of-two averages](greedy-pow-two-average.md)
+- [Oeis A114831](oeis-a114831/README.md)
+- [Oeis A70823](oeis-a70823/README.md)
+- [Oeis A78590](oeis-a78590/README.md)

@@ -15,3 +15,4 @@
 - [Maximal Pierce length](max-length.md)
 - [Each Pierce length is at most the maximal Pierce length](length-le-max-length.md)
 - [A uniform bound on Pierce lengths bounds the maximal Pierce length](max-length-le-of-forall.md)
+- [Pierce Engel Length Lower Bound](pierce-engel-length-lower-bound/README.md)

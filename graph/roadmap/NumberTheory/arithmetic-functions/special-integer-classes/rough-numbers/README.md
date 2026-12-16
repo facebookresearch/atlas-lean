@@ -14,3 +14,4 @@
 - [Roughness is antitone in the bound](of-le.md)
 - [Only $1$ is rough and smooth at the same bound](eq-one-of-mem-smooth-numbers.md)
 - [$k$-rough numbers other than $1$ are not $(k+1)$-smooth](mem-rough-numbers-up-to.md)
+- [Prime Factor Bounds](pow-card-factors-le-of-le-prime-dvd.md)

@@ -9,3 +9,5 @@
 - [Prime Flag eq](prime-flag-eq.md)
 - [Prime Counting eq count P prime Flag](prime-counting-eq-count-p-prime-flag.md)
 - [Prime Counting 4096](prime-counting-4096.md)
+- [Psi Sub Theta Explicit](psi-sub-theta-le-sqrt-add-cbrt.md)
+- [Exponential Bound](lcm-upto-le-mul-pow-three.md)

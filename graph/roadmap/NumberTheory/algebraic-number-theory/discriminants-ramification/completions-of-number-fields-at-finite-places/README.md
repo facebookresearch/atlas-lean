@@ -15,3 +15,4 @@
 - [The local degree is the product of ramification index and inertia degree](finrank-adic-completion-eq-ramification.md)
 - [The completed integer map is compatible with the rings of integers](adic-completion-integers-map-algebra-map.md)
 - [Unique extension of a place when the completed tensor product is a field](exists-unique-extension-alg-equiv-adic-c.md)
+- [Higher Units](higher-units-at.md)

@@ -44,7 +44,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Geometric Differential Operators](geometric-differential-operators/README.md)
 - [Graded Cartier Module Data](graded-cartier-module-data/README.md)
 - [Graded Cartier NModule](graded-cartier-nmodule/README.md)
-- [Hecke Localization](hecke-localization/README.md)
 - [Hilbert Function](hilbert-function/README.md)
 - [Hochschild Cochains](hochschild-cochains/README.md)
 - [Hochschild Presentation](hochschild-presentation/README.md)

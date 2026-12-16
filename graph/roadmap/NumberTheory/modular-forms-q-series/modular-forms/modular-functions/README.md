@@ -23,3 +23,5 @@
 - [Coeff Map jq Int](coeff-map-jq-int.md)
 - [The Kronecker congruence on `q`-expansions](map-eval-jq-int-zmod.md)
 - [Kronecker congruence for the modular polynomial](map-zmod-eq.md)
+- [Level NAlgebra](level-nalgebra/README.md)
+- [Level NStructure](level-nstructure/README.md)

@@ -13,3 +13,4 @@
 - [Π](untitled.md)
 - [Hecke Local Ideal](hecke-local-ideal.md)
 - [Residue pi](residue-pi.md)
+- [Hecke Localization](hecke-localization/README.md)

@@ -47,3 +47,4 @@
 - [Even or odd non-squarefree numbers up to a bound](even-or-odd-non-squarefree.md)
 - [Erdős Problem 844](conjecture.md)
 - [Erdős Problem 844, as a statement](conjecture-holds.md)
+- [Squarefree Shifted Primes](infinite-set-of-pred-prime-and-squarefre.md)

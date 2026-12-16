@@ -21,3 +21,5 @@ Congruences for factorials, quotients and power sums (Wilson, Wolstenholme, Ferm
 - [Order of a coprime residue](mul-ord-mod-eq-order-of-nat-cast.md)
 - [Power sums vanish modulo a prime](power-sum-vanishing-mod-prime.md)
 - [Supercongruences](supercongruences/README.md)
+- [Linear Congruence Count](card-filter-sum-mul-eq-mul-val.md)
+- [Sizes of unions of residue classes](sizes-of-unions-of-residue-classes/README.md)

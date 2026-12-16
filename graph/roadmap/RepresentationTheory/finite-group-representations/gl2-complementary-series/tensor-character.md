@@ -11,8 +11,8 @@ Let $F=\mathbb F_q$ have odd order and let $G=\mathrm{GL}_2(F)$. Fix a character
 
 ## Depends on
 
-- [Borel subgroup of `GL(2)`](../../../NumberTheory/not-yet-classified/induced-section/borel-subgroup.md)
-- [First diagonal character of the Borel subgroup](../../../NumberTheory/not-yet-classified/induced-section/borel-diag-fst.md)
+- [Borel subgroup of `GL(2)`](../../../NumberTheory/modular-forms-q-series/modular-forms/automorphic-forms-on-adelic-gl/induced-section/borel-subgroup.md)
+- [First diagonal character of the Borel subgroup](../../../NumberTheory/modular-forms-q-series/modular-forms/automorphic-forms-on-adelic-gl/induced-section/borel-diag-fst.md)
 - [Coinduced (induced) representation](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md)
 - [The one-dimensional representation of a character](../../../GroupTheory/group-rings/torsion-endotrivial-modules/character-rep.md)
 - [Character of a representation](../characters-of-representations/representation-character.md)

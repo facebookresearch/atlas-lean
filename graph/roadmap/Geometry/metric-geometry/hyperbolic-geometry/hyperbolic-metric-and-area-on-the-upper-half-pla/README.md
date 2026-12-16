@@ -18,7 +18,7 @@ For the translation, a horizontal circle at Euclidean height $y$ has length $1/y
 
 For the dilation, the imaginary axis projects to the core geodesic of the tube. Its length is the generator's minimum displacement, and it is a shortest loop in the generator's free homotopy class. Compare [minimum displacement on an axis](../../nonpositive-curvature/cat-0-spaces/displacement-and-axes-of-an-isometry.md).
 
-For comparison, the modular group has elliptic stabilisers in its effective action. Milne's quotient coordinates at the images of $i$ and $e^{2\pi i/3}$ use the second and third powers, respectively, of local disk coordinates. See also the [area of the modular fundamental domain](../../../../NumberTheory/not-yet-classified/fundamental-domain-exact-volume/volume-fd-eq.md).
+For comparison, the modular group has elliptic stabilisers in its effective action. Milne's quotient coordinates at the images of $i$ and $e^{2\pi i/3}$ use the second and third powers, respectively, of local disk coordinates. See also the [area of the modular fundamental domain](../../../../NumberTheory/modular-forms-q-series/modular-forms/fundamental-domains-for-subgroups-of-the-modular/fundamental-domain-exact-volume/volume-fd-eq.md).
 
 ## Sources
 

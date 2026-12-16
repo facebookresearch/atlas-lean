@@ -8,3 +8,4 @@
 - [Lindelöf bound for the Riemann zeta function](lindelof-bound.md)
 - [Statement of Curran's bound for shifted moments of the zeta function](shifted-moment-bound.md)
 - [A bound for shifted moments of the zeta function under the Riemann hypothesis, as a statement](shifted-moment-bound-holds.md)
+- [Lindelof Hypothesis](lindelof-hypothesis/README.md)
