@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.CategoryTheory.Subobject.Lattice
+public import Mathlib.CategoryTheory.Subobject.Limits
 public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
@@ -103,16 +103,6 @@ theorem PreservesRelation.trans {K : InternalGraph C}
 
 variable [HasEqualizers C]
 
-private theorem factors_equalizer_iff (e : G.vertices ≅ G.vertices)
-    (x : ⊤_ C ⟶ G.vertices) :
-    (Subobject.mk (equalizer.ι e.hom (𝟙 G.vertices))).Factors x ↔ x ≫ e.hom = x := by
-  change (∃ k, k ≫ equalizer.ι e.hom (𝟙 G.vertices) = x) ↔ _
-  constructor
-  · rintro ⟨k, rfl⟩
-    simp only [Category.assoc, equalizer.condition, Category.comp_id]
-  · intro hx
-    exact ⟨equalizer.lift x (by simpa using hx), equalizer.lift_ι _ _⟩
-
 /-- Every automorphism of an internally well-founded extensional graph has identity vertex map.
 Internal induction is applied to the equalizer subobject of the vertex map and the identity.
 
@@ -120,20 +110,23 @@ Source: [M. Shulman, *Comparing material and structural set theories*
 (§8, Lemma 8.15)][shulman2018materialStructural]. -/
 theorem hom_eq_id (hwell : G.IsWellFounded) (hext : G.IsExtensional)
     (e : G.vertices ≅ G.vertices) (he : PreservesRelation e) : e.hom = 𝟙 G.vertices := by
-  have hfixed : G.IsInductive (Subobject.mk (equalizer.ι e.hom (𝟙 G.vertices))) := by
+  have hfixed : G.IsInductive (equalizerSubobject e.hom (𝟙 G.vertices)) := by
     intro x hx
-    apply (factors_equalizer_iff e x).mpr
+    apply (equalizerSubobject_factors_iff e.hom (𝟙 G.vertices) x).mpr
+    simp only [Category.comp_id]
     apply hext
     intro z
     constructor
     · intro hz
       have hz' : G.Rel (z ≫ e.inv) x := by
         simpa using (he (z ≫ e.inv) x).mp (by simpa using hz)
-      have hfix := (factors_equalizer_iff e (z ≫ e.inv)).mp (hx _ hz')
+      have hfix := (equalizerSubobject_factors_iff e.hom (𝟙 G.vertices) _).mp (hx _ hz')
+      simp only [Category.comp_id] at hfix
       have hzfix : z = z ≫ e.inv := by simpa using hfix
       simpa only [← hzfix] using hz'
     · intro hz
-      have hfix := (factors_equalizer_iff e z).mp (hx z hz)
+      have hfix := (equalizerSubobject_factors_iff e.hom (𝟙 G.vertices) z).mp (hx z hz)
+      simp only [Category.comp_id] at hfix
       simpa only [hfix] using (he z x).mpr hz
   have htop := hwell _ hfixed
   have : IsIso (equalizer.ι e.hom (𝟙 G.vertices)) :=
