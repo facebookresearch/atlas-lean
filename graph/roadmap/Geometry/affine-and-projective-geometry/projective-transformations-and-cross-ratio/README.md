@@ -6,6 +6,9 @@ The articles introduce projectivities, frames and the projective linear group. T
 - [Projectivity and projective linear group](projectivity-and-projective-linear-group.md)
 - [Projective frame and general position](projective-frame-and-general-position.md)
 - [Existence and uniqueness of a projectivity on projective frames](fundamental-theorem-of-projective-frames.md)
+- [Perspectivity between two hyperplanes](perspectivity-between-hyperplanes.md)
+- [The linear projection inducing a perspectivity](linear-projection-inducing-a-perspectivity.md)
+- [Fixed-intersection criterion for a perspectivity](fixed-intersection-criterion-for-a-perspectivity.md)
 - [Collineations and semilinear isomorphisms](collineation-and-semilinear-map.md)
 - [Fundamental theorem of projective geometry](fundamental-theorem-of-projective-geometry.md)
 
