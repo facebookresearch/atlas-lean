@@ -11,12 +11,9 @@ $$\|M_q u\|_2\le a\|Au\|_2+b\|u\|_2\qquad (u\in D(A)).$$
 
 ## Proof depends on
 
+- [Exact Hilbert–Schmidt norm of a weighted interval Dirichlet inverse](../square-integrable-kernels/hilbert-schmidt-norm-of-a-weighted-dirichlet-inverse.md): $x(1-x)q$ is square integrable when $q$ is, so the weighted bound applies.
 - [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../numerical-analysis/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md): for $d=1$, each real or imaginary part of an $H^2$ function has a bounded continuous representative.
 - [An essentially bounded multiple of an $L^2$ function is in $L^2$](../multiplication-operators-on-l/mem-lp-mul-of-mem-lp-top.md): use the bounded representative of $u$ as the multiplier of $q\in L^2$.
-
-## Expansion
-
-Attach the domain-inclusion criterion for relative boundedness of a closable operator with respect to a closed operator with nonempty resolvent, Lemma 6.2(i)–(ii), p. 158.
 
 ## Sources
 
