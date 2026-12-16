@@ -90,6 +90,11 @@ private theorem covered_card [DecidableEq V] (h₂ : ∀ e, (ends e).card = 2) {
   rw [covered, card_biUnion hm]
   simp [h₂]
 
+/-- If every `ends e` has two elements, then `ends e = {a, b}` for distinct `a, b ∈ ends e`. -/
+private theorem ends_eq_pair [DecidableEq V] (h₂ : ∀ e, (ends e).card = 2) {e : E} {a b : V}
+    (hab : a ≠ b) (ha : a ∈ ends e) (hb : b ∈ ends e) : ends e = {a, b} :=
+  eq_of_superset_of_card_ge (insert_subset ha (singleton_subset_iff.mpr hb)) (by simp [h₂, hab])
+
 -- A largest set containing the starting vertex and at least |S| − 1 internal edges is closed
 -- under both edge sets. Adding the other endpoint of a crossing edge preserves the count.
 private theorem exists_closed_set [Finite V] [DecidableEq V]
@@ -109,9 +114,6 @@ private theorem exists_closed_set [Finite V] [DecidableEq V]
     intro e he u hue hu z hz
     by_contra hzs
     have huz : u ≠ z := fun h => hzs (h ▸ hu)
-    have hpair : ends e = {u, z} :=
-      (Finset.eq_of_subset_of_card_le (by simpa [insert_subset_iff] using And.intro hue hz :
-        ({u, z} : Finset V) ⊆ ends e) (by simp [h₂, huz])).symm
     let s := insert z S
     have hin (F : Finset E) : inside ends F S ⊆ inside ends F s :=
       fun i hi => mem_filter.mpr ⟨(mem_filter.mp hi).1,
@@ -120,7 +122,7 @@ private theorem exists_closed_set [Finite V] [DecidableEq V]
       apply card_lt_card
       refine Finset.ssubset_iff_subset_ne.mpr ⟨hin M, fun heq => hzs ?_⟩
       have him : e ∈ inside ends M s :=
-        mem_filter.mpr ⟨he, by simp [s, hpair, hu, insert_subset_iff]⟩
+        mem_filter.mpr ⟨he, by simp [s, ends_eq_pair ends h₂ huz hue hz, hu, insert_subset_iff]⟩
       have := (mem_filter.mp (heq.symm ▸ him : e ∈ inside ends M S)).2
       exact this hz
     have hns := card_le_card (hin N)
@@ -285,11 +287,8 @@ private theorem tight_row [Finite V] [DecidableEq V]
     apply mem_filter.mpr ⟨mem_univ _, ?_⟩
     by_cases hab : a = b
     · exact hab ▸ (mem_filter.mp hau).2
-    have hpair : ends f = {a, b} := (eq_of_subset_of_card_le (by
-      simpa [insert_subset_iff] using And.intro ha hb : {a, b} ⊆ ends f)
-        (by simp [h₂, hab])).symm
     exact related_trans ends h₂ hex (mem_filter.mp hau).2
-      (related_endpoints ends hpos (hm.1 hf) hpair)
+      (related_endpoints ends hpos (hm.1 hf) (ends_eq_pair ends h₂ hab ha hb))
   have hmiss {M} (hm : best ends pos w M) : (U \ covered ends M).card ≤ 1 := by
     apply card_le_one.mpr
     intro a ha b hb
@@ -567,6 +566,12 @@ private theorem feasible_convex : Convex ℝ (feasible G) := by
     fun v => sum_le _ _ (hx.2.1 v) (hy.2.1 v),
     fun U hU => sum_le _ _ (hx.2.2 U hU) (hy.2.2 U hU)⟩
 
+omit [Fintype V] [DecidableRel G.Adj] in
+/-- The edges of `M` with both endpoints in `U` are those of `M` whose pair lies in `U.sym2`. -/
+private theorem inside_toFinset (M : Finset G.edgeSet) (U : Finset V) :
+    WeightProof.inside (fun e : G.edgeSet => e.val.toFinset) M U = M.filter (·.val ∈ U.sym2) :=
+  filter_congr fun e _ => by simp [Finset.subset_iff, mem_sym2_iff]
+
 private theorem matching_subset : matchingPolytope G ⊆ feasible G := by
   classical
   apply convexHull_min _ (feasible_convex G)
@@ -593,14 +598,10 @@ private theorem matching_subset : matchingPolytope G ⊆ feasible G := by
       WeightProof.incident_card ends hm v :
       (edges.filter (fun e => v ∈ e.val)).card ≤ 1)
   · intro U _
-    rw [sum_on]
-    have he (e : G.edgeSet) : ends e ⊆ U ↔ e.val ∈ U.sym2 := by
-      simp only [ends, Finset.subset_iff, Sym2.mem_toFinset, mem_sym2_iff]
+    rw [sum_on, ← inside_toFinset]
     have h₂ (e : G.edgeSet) : (ends e).card = 2 :=
       Sym2.card_toFinset_of_not_isDiag _ (G.not_isDiag_of_mem_edgeSet e.property)
-    exact_mod_cast (by simpa only [WeightProof.inside, he] using
-      WeightProof.internal_card ends h₂ hm U :
-      (edges.filter (fun e => e.val ∈ U.sym2)).card ≤ U.card / 2)
+    exact_mod_cast WeightProof.internal_card ends h₂ hm U
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 private theorem matching_closed [Finite V] : IsClosed (matchingPolytope G) := by
@@ -665,9 +666,7 @@ theorem matchingPolytope_eq :
     simpa only [ends, Sym2.mem_toFinset] using hx.2.1 v
   have ho (U : Finset V) (hU : Odd U.card) :
       ∑ e ∈ WeightProof.inside ends univ U, x e ≤ (U.card / 2 : ℕ) := by
-    have he (e : G.edgeSet) : ends e ⊆ U ↔ e.val ∈ U.sym2 := by
-      simp only [ends, Finset.subset_iff, Sym2.mem_toFinset, mem_sym2_iff]
-    simpa only [WeightProof.inside, he] using hx.2.2 U hU
+    simpa only [ends, inside_toFinset] using hx.2.2 U hU
   exact WeightProof.mem_of_polar ends x hx.1
     (fun _ hw => WeightProof.polar_bound ends h₂ x hx.1 hd ho hw)
     (matchingPolytope G) (convex_convexHull ℝ _) (matching_closed G) (fun _ => indicator_mem G)
