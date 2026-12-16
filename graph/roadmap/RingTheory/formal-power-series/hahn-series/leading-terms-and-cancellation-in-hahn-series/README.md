@@ -6,7 +6,7 @@ The extended order $v(x)$ belongs to $\Gamma\cup\{\infty\}$, with $\infty$ a new
 
 ## Idea
 
-The order records the least exponent in the support and has a separate value for the zero series. A leading coefficient supplements the order when determining the first nonzero term of a sum or a product.
+For a nonzero Hahn series the order selects a minimal exponent from the support. In a linear order it is the least exponent; the zero series has a separate order value. A leading coefficient supplements the order when determining the first nonzero term of a sum or a product.
 
 ## Statements
 
