@@ -28,9 +28,11 @@ Restriction leaves the underlying additive groups and maps unchanged and makes $
 
 ## Expansion
 
-The third condition uses the [restriction-of-scalars functor on modules](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Category/ModuleCat/ChangeOfRings.lean#L85 "ModuleCat.restrictScalars") and [full faithfulness](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/FullyFaithful.lean#L128 "CategoryTheory.Functor.FullyFaithful"), as in Stacks Lemma 10.107.14(3).
-
-The proof of Stacks Lemma 10.107.14 uses the universal property of the module tensor product and its two scalar actions. A complete expansion needs the bilinear factorization used there and the comparison of the left and right actions for the converse.
+- Prove that the [restriction-of-scalars functor on modules](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Category/ModuleCat/ChangeOfRings.lean#L85 "ModuleCat.restrictScalars") along $f$ is [fully faithful](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/FullyFaithful.lean#L128 "CategoryTheory.Functor.FullyFaithful") if and only if every $R$-linear map between $S$-modules is $S$-linear (The Stacks Project, Lemma 10.107.14, Tag 08YS, proof).
+- Prove that, for $S$-modules $M,N$, an $R$-linear map $\varphi:M\to N$ and $x\in M$, the rule $g\otimes g'\mapsto g\,\varphi(g'x)$ defines an additive map $S\otimes_R S\to N$ (used without proof in The Stacks Project, Lemma 10.107.14, Tag 08YS, proof).
+- Prove that if $f$ is an epimorphism, then every $R$-linear map between $S$-modules is $S$-linear (The Stacks Project, Lemma 10.107.14, Tag 08YS, proof).
+- Prove that if every $R$-linear map between $S$-modules is $S$-linear, then the left and right $S$-module structures on $S\otimes_R S$ coincide (The Stacks Project, Lemma 10.107.14, Tag 08YS, proof).
+- Prove that if the left and right $S$-module structures on $S\otimes_R S$ coincide, then $s\otimes 1=1\otimes s$ in $S\otimes_R S$ for every $s\in S$ (not covered in The Stacks Project, Lemma 10.107.14, Tag 08YS).
 
 ## Related reading
 
