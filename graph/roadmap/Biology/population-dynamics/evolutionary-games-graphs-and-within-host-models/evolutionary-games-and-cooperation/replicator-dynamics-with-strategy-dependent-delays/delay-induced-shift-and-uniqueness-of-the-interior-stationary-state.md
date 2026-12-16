@@ -25,8 +25,10 @@ with $U_C=ax+b(1-x)$, $U_D=cx+d(1-x)$; under the stated orderings every brackete
 
 ## Proof depends on
 
-- [The Lambert equation for `W₀`](../../../../../Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/lambert-w-mul-exp.md)
+- [The Lambert equation for $W_0$](../../../../../Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/lambert-w-mul-exp.md)
 - [Interior stationary frequencies are the zeros of the stationary-state function](../is-stationary-frequency-iff.md)
+- [Intermediate value theorem](../../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
 
 ## Sources
 
