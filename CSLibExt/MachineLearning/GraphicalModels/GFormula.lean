@@ -249,7 +249,7 @@ theorem sum_filter_mul_eq_sum [Fintype Ω] [Fintype 𝓛] {p : Ω → ℝ} (hp :
     unfold cmean
     rw [mul_div_assoc', mul_div_cancel_left₀ _ h0]
 
-private theorem gf_aux_histT_iff {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintype Ω] (M : POModel Ω 𝓛 𝓐 K)
+private theorem gf_aux_histT_iff {Ω 𝓛 𝓐 : Type*} {K : ℕ} (M : POModel Ω 𝓛 𝓐 K)
     (a : Fin (K + 1) → 𝓐) (k : Fin (K + 1)) (l : Fin (K + 1) → 𝓛) (ω : Ω) :
     M.HistT k l a ω ↔ M.Hist k l a ω ∧ M.A k ω = a k := by
   constructor
@@ -264,7 +264,7 @@ private theorem gf_aux_histT_iff {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintype Ω] (
       rw [hjk]
       exact hAk
 
-private theorem gf_aux_histT_conj {Ω 𝓛 𝓐 : Type*} {K : ℕ} [Fintype Ω] (M : POModel Ω 𝓛 𝓐 K)
+private theorem gf_aux_histT_conj {Ω 𝓛 𝓐 : Type*} {K : ℕ} (M : POModel Ω 𝓛 𝓐 K)
     (a : Fin (K + 1) → 𝓐) (k : Fin (K + 1)) (l : Fin (K + 1) → 𝓛) (y : ℝ) (ω : Ω) :
     (M.HistT k l a ω ∧ M.Ycf a ω = y) ↔
       (M.Hist k l a ω ∧ M.Ycf a ω = y ∧ M.A k ω = a k) := by
@@ -356,7 +356,7 @@ theorem POModel.SeqExch.meanSeqExch [Fintype Ω] {M : POModel Ω 𝓛 𝓐 K} {a
   rw [eQT, ePT] at hcell
   linear_combination j.val * hcell
 
-private theorem gf_aux_hist0_K1 {Ω 𝓛 𝓐 : Type*} [Fintype Ω] (M : POModel Ω 𝓛 𝓐 1)
+private theorem gf_aux_hist0_K1 {Ω 𝓛 𝓐 : Type*} (M : POModel Ω 𝓛 𝓐 1)
     (l : Fin (1 + 1) → 𝓛) (a : Fin (1 + 1) → 𝓐) (ω : Ω) :
     M.Hist 0 l a ω ↔ M.L 0 ω = l 0 := by
   simp only [M.hist_iff]
@@ -374,7 +374,7 @@ private theorem gf_aux_hist0_K1 {Ω 𝓛 𝓐 : Type*} [Fintype Ω] (M : POModel
     · intro j hj
       exact absurd hj (by omega)
 
-private theorem gf_aux_histT0_K1 {Ω 𝓛 𝓐 : Type*} [Fintype Ω] (M : POModel Ω 𝓛 𝓐 1)
+private theorem gf_aux_histT0_K1 {Ω 𝓛 𝓐 : Type*} (M : POModel Ω 𝓛 𝓐 1)
     (l : Fin (1 + 1) → 𝓛) (a : Fin (1 + 1) → 𝓐) (ω : Ω) :
     M.HistT 0 l a ω ↔ M.L 0 ω = l 0 ∧ M.A 0 ω = a 0 := by
   simp only [M.histT_iff]
@@ -396,7 +396,7 @@ private theorem gf_aux_histT0_K1 {Ω 𝓛 𝓐 : Type*} [Fintype Ω] (M : POMode
       rw [hjk]
       exact hA0
 
-private theorem gf_aux_hist1_K1 {Ω 𝓛 𝓐 : Type*} [Fintype Ω] (M : POModel Ω 𝓛 𝓐 1)
+private theorem gf_aux_hist1_K1 {Ω 𝓛 𝓐 : Type*} (M : POModel Ω 𝓛 𝓐 1)
     (l : Fin (1 + 1) → 𝓛) (a : Fin (1 + 1) → 𝓐) (ω : Ω) :
     M.Hist 1 l a ω ↔ M.L 0 ω = l 0 ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l 1 := by
   simp only [M.hist_iff]
@@ -426,7 +426,7 @@ private theorem gf_aux_hist1_K1 {Ω 𝓛 𝓐 : Type*} [Fintype Ω] (M : POModel
       rw [hjk]
       exact hA0
 
-private theorem gf_aux_histT1_K1 {Ω 𝓛 𝓐 : Type*} [Fintype Ω] (M : POModel Ω 𝓛 𝓐 1)
+private theorem gf_aux_histT1_K1 {Ω 𝓛 𝓐 : Type*} (M : POModel Ω 𝓛 𝓐 1)
     (l : Fin (1 + 1) → 𝓛) (a : Fin (1 + 1) → 𝓐) (ω : Ω) :
     M.HistT 1 l a ω ↔
       M.L 0 ω = l 0 ∧ M.A 0 ω = a 0 ∧ M.L 1 ω = l 1 ∧ M.A 1 ω = a 1 := by
@@ -2497,7 +2497,7 @@ private noncomputable def gf_aux_valEquiv {α : Type*} (K : ℕ) :
       rw [hjnode]
       exact gf_aux_val_yNode K _ _ _
 
-private theorem gf_aux_mut_eq_zero {α : Type*} [Fintype α] [Nonempty α] [DecidableEq α] (K : ℕ)
+private theorem gf_aux_mut_eq_zero {α : Type*} [Nonempty α] [DecidableEq α] (K : ℕ)
     (b : BayesNet α (2 * K + 3)) (f : α → ℝ) (l a' a : Fin (K + 1) → α) (y : α)
     (hne : a' ≠ a) :
     (b.mutilateSet (treatNodes K) (planVec K a)).joint
@@ -2557,7 +2557,7 @@ private theorem gf_aux_filter_compl (K : ℕ) :
     · exact gf_aux_lNode_not_mem K k
     · exact gf_aux_yNode_not_mem K
 
-private theorem gf_aux_mut_eq {α : Type*} [Fintype α] [Nonempty α] [DecidableEq α] (K : ℕ)
+private theorem gf_aux_mut_eq {α : Type*} [Nonempty α] [DecidableEq α] (K : ℕ)
     (b : BayesNet α (2 * K + 3)) (l a : Fin (K + 1) → α) (y : α) :
     (b.mutilateSet (treatNodes K) (planVec K a)).joint (gf_aux_val K l a y) =
       (∏ k : Fin (K + 1), (b.cpt (lNode K k)
