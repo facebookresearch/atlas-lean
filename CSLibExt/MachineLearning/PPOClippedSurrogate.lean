@@ -190,9 +190,6 @@ $$L^{\mathrm{CLIP}}(\theta) = \hat{\mathbb{E}}_t\Bigl[\min\bigl(r_t(\theta)\, \h
 where $\mathrm{clip}(u, a, b) = \min(\max(u, a), b)$ and $\hat{\mathbb{E}}_t$ is the average over
 the batch. A quotient by $0$ is $0$, and the average over an empty batch is $0$.
 
-In Lean $\pi_\theta(a \mid s)$ is `π θ s a`, for `π : Θ → S → A → ℝ`, and the average is
-`Finset.expect`.
-
 Source claims: Schulman and coauthors set
 $r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)}$, so that
 $r_t(\theta_{\mathrm{old}}) = 1$, and suggest $\epsilon = 0.2$ as a value of this hyperparameter

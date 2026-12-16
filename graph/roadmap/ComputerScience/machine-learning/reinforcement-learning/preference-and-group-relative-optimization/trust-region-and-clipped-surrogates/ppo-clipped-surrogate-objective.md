@@ -14,9 +14,6 @@ $$L^{\mathrm{CLIP}}(\theta) = \hat{\mathbb{E}}_t\Bigl[\min\bigl(r_t(\theta)\, \h
 where $\mathrm{clip}(u, a, b) = \min(\max(u, a), b)$ and $\hat{\mathbb{E}}_t$ is the average over
 the batch. A quotient by $0$ is $0$, and the average over an empty batch is $0$.
 
-In Lean $\pi_\theta(a \mid s)$ is `π θ s a`, for `π : Θ → S → A → ℝ`, and the average is
-`Finset.expect`.
-
 ## Remarks
 
 The source's claims beyond the statement above. Schulman and coauthors set
