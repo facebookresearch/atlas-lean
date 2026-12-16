@@ -12,6 +12,7 @@ As $y\downarrow0$, its limit is one for $s<w<t$, one half for $w=s$ or $w=t$, an
 
 ## Proof depends on
 
+- [Arctangent integral](../../../cauchy-theory/contour-integrals-over-rectangles/integral-div-add-sq.md)
 - [Change of variables in the Lebesgue integral on the line](../../../../real-functions/integration/change-of-variables-on-an-interval.md)
 - [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 

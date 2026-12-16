@@ -7,4 +7,3 @@ These pages cover recovery of a real-line representing measure from the imaginar
 - [Boundary height test for a point mass](boundary-height-test-for-a-point-mass.md)
 - [Interval inversion and unique representing data](interval-inversion-and-unique-representing-data.md)
 - [Continuous tests on a finite interval with endpoint atoms](continuous-tests-on-a-finite-interval-with-endpoint-atoms.md)
-- [Vague inversion with weighted and bounded tests](vague-inversion-with-weighted-and-bounded-tests.md)
