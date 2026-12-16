@@ -224,8 +224,9 @@ Sources:
   for the highest-degree allowed neighborhood.
 - P. L. Erdős et al., *Constructing, sampling and counting graphical realizations of restricted
   degree sequences*, [§2, (2.1), p. 3](https://arxiv.org/pdf/1301.7523v3#page=3), for the two-edge
-  switch. The fixed-neighbor and exact step-count statement is not stated there
-  and is proved here. -/
+  switch, and [§3, Lemma 3.1, p. 8](https://arxiv.org/pdf/1301.7523v3#page=8), for the exchange
+  of one neighbor by one switch. The fixed-neighbor and exact step-count statement is not
+  stated there and is proved here. -/
 public theorem switches_to_highest_neighbors {d : V → ℕ} (R : Realization d) (x : V)
     (F A T : Finset V) (tx : x ∉ T) (size : T.card = d x) (fixed : F ⊆ T) (allowed : T ⊆ A)
     (rank : ∀ a ∈ A, a ≠ x → a ∉ T → ∀ b ∈ T, b ∉ F → d a ≤ d b)
@@ -338,14 +339,16 @@ public theorem star_constrained_havel_hakimi {d : V → ℕ} (pos : ∀ v, 0 < d
   simpa [pos] using h
 
 open Classical in
-/-- **A numerical test for star-constrained degree realizations.** Fix required neighbors $F$,
-allowed neighbors $A$, and a highest-degree completion $T$ of $F$ among vertices other
-than $x$, of size $d(x)$.
-Isolate $x$ and decrement the degrees in $T$ to obtain $r$. A constrained realization exists
-exactly when all decremented degrees were positive, $\sum r$ is even and every vertex subset
-$S$ satisfies $\sum_{v\in S}r(v)\le |S|(|S|-1)+\sum_{v\notin S}\min(r(v),|S|)$.
+/-- **A numerical test for star-constrained degree realizations.** Let $F\subseteq T\subseteq A$
+with $x\notin T$ and $|T|=d(x)$, and suppose every vertex of $T\setminus F$ has degree at least
+that of each vertex of $A\setminus T$ other than $x$. Let $r$ be $d$ with $r(x)=0$ and with each
+degree in $T$ lowered by one. Then a realization of $d$ in which the neighbors of $x$ contain
+$F$ and lie in $A$ exists exactly when every vertex of $T$ has positive degree, $\sum r$ is even,
+and every vertex subset $S$ satisfies
+$\sum_{v\in S}r(v)\le |S|(|S|-1)+\sum_{v\notin S}\min(r(v),|S|)$.
 
-Source: H. Kim et al., *Degree-based graph construction*, [§2, Theorem 2, p. 4 and §4, p. 8](https://arxiv.org/pdf/0905.4892v2#page=8),
+Source: H. Kim et al., *Degree-based graph construction*, [§2, Theorem 2, p. 4](https://arxiv.org/pdf/0905.4892v2#page=4)
+and [§4, p. 8](https://arxiv.org/pdf/0905.4892v2#page=8),
 for testing the star-reduced sequence by the Erdős–Gallai inequalities. The all-subsets form
 with required neighbors and zero degrees is not stated there and is proved here. -/
 public theorem prescribed_star_iff_inequalities {d : V → ℕ} (x : V) (F A T : Finset V)
