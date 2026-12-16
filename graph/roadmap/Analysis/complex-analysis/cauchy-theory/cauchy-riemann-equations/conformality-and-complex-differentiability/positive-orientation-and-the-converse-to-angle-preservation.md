@@ -5,13 +5,13 @@ Let $f=u+iv$ be a plane map that is continuously differentiable in the two real 
 ## Depends on
 
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): use the complex scalar field for complex derivatives and the real field for derivatives of parametrized curves.
-- [Dot product on the plane](../../../../../Biology/epidemiology/stochastic-epidemic-models/diffusion-approximation-of-the-stochastic-sir-ep/dot.md): the coordinate formula for the dot product; here the norm is its Euclidean norm.
 - [Determinant of a linear map](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md): orientation preservation is positivity of the real determinant.
 - [Jacobian matrix](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md): the derivative in real coordinates.
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): continuous differentiability in the real coordinates.
 
 ## Proof depends on
 
+- [Continuous partial derivatives satisfying the Cauchy–Riemann equations give complex differentiability](../cauchy-riemann-sufficient-condition.md)
 - [Orientation-preserving conformal matrices in the plane](orientation-preserving-conformal-matrices-in-the-plane.md): the real differential has the orientation-preserving conformal matrix form.
 - [The Jacobian matrix computes the derivative](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-mul-vec-eq-fderiv.md): the Jacobian acts on a tangent vector by the real differential.
 - [The Wirtinger derivative with respect to z̄](../../../several-complex-variables/hartogs-extension-theorem/bar-deriv.md): the resulting coordinate identities make the Wirtinger derivative with respect to the conjugate coordinate vanish.

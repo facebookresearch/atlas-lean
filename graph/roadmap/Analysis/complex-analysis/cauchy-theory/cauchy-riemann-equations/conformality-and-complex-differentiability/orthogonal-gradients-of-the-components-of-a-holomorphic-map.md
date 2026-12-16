@@ -8,13 +8,12 @@ $$
 
 ## Depends on
 
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): use the complex scalar field for complex derivatives and the real field for derivatives of parametrized curves.
-- [Dot product on the plane](../../../../../Biology/epidemiology/stochastic-epidemic-models/diffusion-approximation-of-the-stochastic-sir-ep/dot.md): the coordinate formula for the dot product; here the norm is its Euclidean norm.
-- [Tri Hex Plane Coordinates](../../../../../StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/tri-hex/plane-positions-of-the-triangular-and-hexagonal/tri-hex-plane-coordinates.md): identify a complex number with its real and imaginary coordinates.
+- [Holomorphic function](../holomorphic-function.md)
 - [Gradient of a function on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md): the components of the gradient are the real coordinate partial derivatives.
 
 ## Proof depends on
 
+- [Complex differentiability implies the Cauchy–Riemann equations](../cauchy-riemann-equations-at-a-point.md)
 - [Vanishing of the Wirtinger derivative at points of complex differentiability](../../../several-complex-variables/hartogs-extension-theorem/bar-deriv-eq-zero-of-differentiable-at.md): the Wirtinger derivative with respect to the conjugate coordinate vanishes.
 - [The Wirtinger derivative with respect to z̄](../../../several-complex-variables/hartogs-extension-theorem/bar-deriv.md): in real components this gives $u_x=v_y$ and $u_y=-v_x$.
 

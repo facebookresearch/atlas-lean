@@ -17,14 +17,11 @@ For a real $2\times2$ matrix $A$, the following are equivalent.
 
 ## Depends on
 
-- [Dot product on the plane](../../../../../Biology/epidemiology/stochastic-epidemic-models/diffusion-approximation-of-the-stochastic-sir-ep/dot.md): the coordinate formula for the dot product; here the norm is its Euclidean norm.
 - [Determinant of a linear map](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md): orientation preservation is positivity of the real determinant.
-- [Plane rotation matrix for stress transformation](../../../../../Physics/elasticity-and-structures/linear-elastostatics/cauchy-stress-small-strain-and-mohr-s-circle/rotation-matrix2.md): the rotation displayed here uses the negative of the angle in the passive coordinate-axis convention.
 
 ## Proof depends on
 
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md): in dimension two the determinant distinguishes the two possible orientations of perpendicular columns of equal length.
-- [The plane rotation matrix is orthogonal (left form)](../../../../../Physics/elasticity-and-structures/linear-elastostatics/cauchy-stress-small-strain-and-mohr-s-circle/rotation-matrix2-transpose-mul.md): a rotation preserves the Euclidean dot product.
 
 ## Expansion
 
