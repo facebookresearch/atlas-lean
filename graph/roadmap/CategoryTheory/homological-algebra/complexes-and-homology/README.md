@@ -25,6 +25,7 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Chain complexes](chain-complex.md)
 - [Subcomplex of a chain complex of modules](chain-subcomplex.md)
 - [Cochain complexes](cochain-complex.md)
+- [Homomorphisms induced on homology by chain maps are functorial](chain-map-induced-homology-functorial.md)
 - [Bar complexes and the homology of categories](bar-complexes-and-homology-of-categories/README.md)
 - [Complexes concentrated at one differential](complexes-concentrated-at-one-differential/README.md)
 - [Complexes supported in one degree](complexes-supported-in-one-degree/README.md)
