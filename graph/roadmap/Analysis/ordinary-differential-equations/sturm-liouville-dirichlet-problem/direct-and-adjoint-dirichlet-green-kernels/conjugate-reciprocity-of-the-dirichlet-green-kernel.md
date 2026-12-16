@@ -6,13 +6,13 @@ $$
 Au=au''+bu'+cu,\qquad A^*v=(av)''-(\overline b v)'+\overline c v.
 $$
 
-Impose zero values at both endpoints on each unknown. Assume the homogeneous direct Dirichlet problem has only the zero solution. Let $g(x,y)$ and $g^*(x,y)$ be the continuous Green kernels for the direct and adjoint problems, respectively: integrating either kernel in its second variable against continuous forcing gives the solution at $x$ for the corresponding problem. Then for all $x,y\in I$,
+Impose zero values at both endpoints on each unknown. Assume $Au=0$ has no nonzero $C^2(I;\mathbb C)$ solution with these boundary values. Let $g(x,y)$ and $g^*(x,y)$ be the continuous Green kernels for the direct and adjoint problems, respectively: for every pair of continuous complex forcings $f,h$, the functions $u(x)=\int_0^1g(x,y)f(y)\,dy$ and $v(x)=\int_0^1g^*(x,y)h(y)\,dy$ are $C^2$ on $I$, vanish at each endpoint and solve $Au=f$, $A^*v=h$, respectively. Then for all $x,y\in I$,
 
 $$
 g^*(x,y)=\overline{g(y,x)}.
 $$
 
-If the direct problem equals its adjoint, its kernel is Hermitian: $g(x,y)=\overline{g(y,x)}$.
+If $A^*w=Aw$ for every $C^2(I;\mathbb C)$ test with the endpoint conditions, its kernel is Hermitian: $g(x,y)=\overline{g(y,x)}$.
 
 ## Depends on
 
