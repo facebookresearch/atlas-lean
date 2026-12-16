@@ -28,7 +28,7 @@ source set `T.holderSourceSet ν E` is the image under `(T† ∘L T) ^ ν` of t
 ## References
 
 * H. W. Engl, M. Hanke and A. Neubauer, *Regularization of Inverse Problems*, Kluwer Academic
-  Publishers, 1996, Sections 2.3 (pp. 42–48) and 3.2 (pp. 55–62),
+  Publishers, 1996, Sections 2.3 (pp. 42–48) and 3.2 (pp. 55–62) (not read; unverified),
   <https://doi.org/10.1007/978-94-009-1740-8>.
 -/
 
@@ -49,15 +49,15 @@ $$\mathcal{X}_{\nu, E} = \{ x \in H_1 : x = (T^* T)^\nu w \text{ for some }
 w \in (\ker T)^\perp \text{ with } \|w\| \le E \},$$
 
 where $(T^* T)^\nu$ is the operator that the continuous functional calculus of the positive
-operator $T^* T$ assigns to $t \mapsto t^\nu$ on $[0, \infty)$. The source takes $\nu > 0$ and
-$E > 0$. The definition allows every real $\nu$ and $E$: for $E < 0$ the set is empty; for
-$\nu = 0$ the power is the identity; for $\nu < 0$ it is the operator that the continuous
-functional calculus assigns to the function equal to $t^\nu$ for $t > 0$ and to $0$ at $t = 0$
-when that function is continuous on the spectrum of $T^* T$, and the zero operator otherwise.
+operator $T^* T$ assigns to $t \mapsto t^\nu$ on $[0, \infty)$. The definition allows every real
+$\nu$ and $E$: for $E < 0$ the set is empty; for $\nu = 0$ the power is the identity; for
+$\nu < 0$ it is the operator that the continuous functional calculus assigns to the function
+equal to $t^\nu$ for $t > 0$ and to $0$ at $t = 0$ when that function is continuous on the
+spectrum of $T^* T$, and the zero operator otherwise.
 
 Source: H. W. Engl, M. Hanke and A. Neubauer,
 [*Regularization of Inverse Problems*](https://doi.org/10.1007/978-94-009-1740-8), Kluwer
-Academic Publishers, 1996, Sections 2.3 (pp. 42–48) and 3.2 (pp. 55–62). -/
+Academic Publishers, 1996, Sections 2.3 (pp. 42–48) and 3.2 (pp. 55–62) (not read; unverified). -/
 noncomputable def holderSourceSet (T : H₁ →L[ℂ] H₂) (ν E : ℝ) : Set H₁ :=
   ((T† ∘L T) ^ ν) '' ((T.kerᗮ : Set H₁) ∩ Metric.closedBall 0 E)
 
