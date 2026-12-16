@@ -8,7 +8,7 @@ Applied to a [value distribution](../return-distributions-and-policy-evaluation/
 
 ## Remarks
 
-*The source.* Dabney, Rowland, Bellemare and Munos write: "we take uniform weights, so that $q_i = 1/N$ for each $i = 1, \dots, N$. Effectively, our new approximation aims to estimate quantiles of the target distribution. Accordingly, we will call it a quantile distribution, and let $\mathcal{Z}_Q$ be the space of quantile distributions for fixed $N$." (p. 2894), with "$\tau_i = \frac{i}{N}$ for $i = 1, \dots, N$" and "We will also write $\tau_0 = 0$ to simplify notation." (p. 2894). A quantile distribution "maps each state-action pair $(x, a)$ to a uniform probability distribution supported on $\{\theta_i(x, a)\}$. That is, $Z_\theta(x, a) := \frac1N \sum_{i=1}^N \delta_{\theta_i(x, a)}$, (7)" (p. 2894). They define the projection as an arg min, "$\Pi_{W_1} Z := \arg\min_{Z_\theta \in \mathcal{Z}_Q} W_1(Z, Z_\theta)$" (p. 2895), and write: "Let $Y$ be a distribution with bounded first moment and $U$ a uniform distribution over $N$ Diracs as in (7), with support $\{\theta_1, \dots, \theta_N\}$." (p. 2895). They write "These quantile midpoints will be denoted by $\hat\tau_i = \frac{\tau_{i-1} + \tau_i}{2}$ for $1 \le i \le N$." and take, by their Lemma 2, "$\theta_i = F_Y^{-1}(\hat\tau_i)$" (p. 2895). Their inverse c.d.f. is "$F_Y^{-1}(\omega) := \inf\{y \in \mathbb{R} : \omega \le F_Y(y)\}$, (5)" (p. 2893).
+*The source.* Dabney, Rowland, Bellemare and Munos (p. 2894). They define the projection as an arg min (p. 2895). Their Lemma 2 (p. 2895). Their inverse c.d.f. (p. 2893).
 
 ## Depends on
 
