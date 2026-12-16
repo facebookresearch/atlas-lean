@@ -268,7 +268,11 @@ E \bigl\lvert E(X_\alpha - p_\alpha \mid \sigma(X_\beta : \beta \notin B_\alpha)
 a number in $[0, \infty]$. Here every mean and every expectation is a lower Lebesgue integral with
 values in $[0, \infty]$; the conditional expectation is taken under $P$, with $p_\alpha$ read as a
 real number ($0$ when $p_\alpha = \infty$), and is $0$ when $X_\alpha - p_\alpha$ is not
-integrable. Summed over $\alpha$, these numbers give $2 b_1 + 2 b_2 + b_3$. -/
+integrable. Summed over $\alpha \in I$, the three terms give $2 b_1$, $2 b_2$ and $b_3$, the
+Chen–Stein coefficients $b_1$, $b_2$ and $b_3$ being the sums over $\alpha \in I$ of
+$\sum_{\beta \in B_\alpha} p_\alpha p_\beta$, of
+$\sum_{\beta \in B_\alpha \setminus \{\alpha\}} E(X_\alpha X_\beta)$ and of
+$E \lvert E(X_\alpha - p_\alpha \mid \sigma(X_\beta : \beta \notin B_\alpha)) \rvert$. -/
 noncomputable def indexCost {Ω I : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : I → Ω → ℕ)
     (B : I → Set I) (a : I) : ℝ≥0∞ :=
   2 * ∑' b : B a, pr P X a * pr P X b +
