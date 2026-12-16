@@ -2399,7 +2399,6 @@ theorem test_startPairsAt_slant_four_empty :
   simp at hbmem
   rcases hbmem with rfl | rfl | rfl <;> norm_num at hlt
 
-#print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
 #print axioms exists_finset_frontier_slice

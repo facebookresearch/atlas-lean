@@ -3,7 +3,7 @@
 ## Sequent
 
 - [Check that every proposition in a list is a why-not proposition](all-quest.md)
-- [Why-not check agrees on a list and its multiset](all-quest-coe.md)
+- [Folding a list-backed multiset equals right-folding the list](all-quest-coe.md)
 - [Empty sequent consists of question-mark propositions](all-quest-zero.md)
 - [A cons sequent is all question marks iff its head and tail are](all-quest-cons-iff.md)
 - [A question-mark head does not change the all-question-mark property](all-quest-quest-cons.md)

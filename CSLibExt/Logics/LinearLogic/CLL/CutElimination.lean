@@ -278,8 +278,7 @@ def Proof.cutStep [DecidableEq Atom]
         have hGm : Sequent.allQuest (Γ : Sequent Atom) := by
           rw [hG]
           exact hS
-        have hGl : Γ.allQuest := by
-          simpa only [Sequent.allQuest_coe] using hGm
+        have hGl : Γ.allQuest := (Multiset.coe_fold_r Bool.and true _).symm.trans hGm
         let s' : CF⇓(c ::ₘ Γ) :=
           CF.Proof.rwConclusion (p := (⟨s, hs⟩ : CF⇓(c ::ₘ Θ))) (by rw [← hG])
         exact .inl (.bang hGl s')

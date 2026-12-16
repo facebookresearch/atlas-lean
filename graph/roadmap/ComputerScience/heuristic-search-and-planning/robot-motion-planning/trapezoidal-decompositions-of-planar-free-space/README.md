@@ -38,7 +38,7 @@
 - [Points just right of a wall lie in the trapezoid on its right](eventually-mem-trap-of-has-on-left.md)
 - [Slice](slice.md)
 - [Mem slice](mem-slice.md)
-- [Is Open slice](is-open-slice.md)
+- [Preimage of an open set under a continuous map is open](is-open-slice.md)
 - [Edge Y](edge-y.md)
 - [Edge Y eq](edge-y-eq.md)
 - [Mem segment iff edge Y](mem-segment-iff-edge-y.md)

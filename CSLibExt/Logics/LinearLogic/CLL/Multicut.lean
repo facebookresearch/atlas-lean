@@ -94,7 +94,10 @@ def Proof.questMulticutAx [DecidableEq Atom] {a : Proposition Atom}
   -- with `(Δ' : Sequent Atom) = {!a}`.
   let questMulticutBang : ∀ {Δ' : List (Proposition Atom)},
       (Δ' : Sequent Atom) = ({!a} : Sequent Atom) → CF⇓((Γ : Sequent Atom) + Δ') :=
-    fun hΔ' => (CF.Proof.bang (by simpa using hΓ) p).rwConclusion (by
+    fun hΔ' =>
+      (CF.Proof.bang
+        (show Sequent.allQuest (Γ : Sequent Atom) from
+          (Multiset.coe_fold_r Bool.and true _).trans hΓ) p).rwConclusion (by
       rw [hΔ', Multiset.add_comm]
       exact (Multiset.singleton_add _ _).symm)
   have hs : Multiset.replicate n (ʔ(a⫠)) + Δ = c ::ₘ ([c⫠] : List (Proposition Atom)) := by
@@ -141,7 +144,8 @@ produce `CF⇓((Γ : Sequent) + Δ)`. -/
 def Proof.questMulticut [DecidableEq Atom] (cutSmaller : CutAdmissibleBelow Atom (sizeOf (!a)))
     {Γ Δ : List (Proposition Atom)} (hΓ : Γ.allQuest) (p : CF⇓(a ::ₘ Γ)) {n : ℕ}
     (q : CF⇓(Multiset.replicate n (ʔ(a⫠)) + Δ)) : CF⇓((Γ : Sequent Atom) + Δ) :=
-  let hΓm : Sequent.allQuest (Γ : Sequent Atom) := by simpa using hΓ
+  let hΓm : Sequent.allQuest (Γ : Sequent Atom) :=
+    (Multiset.coe_fold_r Bool.and true _).trans hΓ
   let haSmall : sizeOf a < sizeOf (!a) := by simp
   -- `splitHeadResidual`: if `b ::ₘ Θ = Multiset.replicate n (ʔ(a⫠)) + Δ` and `b ≠ ʔ(a⫠)`,
   -- then `b` lies in the residual list: there is a list `Δ'` with

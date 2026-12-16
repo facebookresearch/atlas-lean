@@ -1,4 +1,5 @@
-# Why-not check agrees on a list and its multiset
+# Folding a list-backed multiset equals right-folding the list
 
-A list of propositions consists of why-not propositions `ʔb` if and only if the multiset of its
-entries does.
+Let $\alpha$ be a type with a commutative and associative binary operation $\circ$, $b \in \alpha$
+an initial value, and $l$ a list over $\alpha$. Then folding the multiset associated to $l$
+under $\circ$ starting from $b$ equals right-folding $l$ under $\circ$ starting from $b$.

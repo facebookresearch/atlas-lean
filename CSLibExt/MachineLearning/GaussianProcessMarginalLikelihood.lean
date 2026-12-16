@@ -29,7 +29,6 @@ of Rasmussen and Ghahramani, *Occam's razor* (NIPS 13, 2001).
 
 Main results:
 
-* `posDef_kernelMatrix_add`: `K + σ² I` is positive definite for a covariance kernel and `σ² > 0`.
 * `map_targets_eq`: **the marginal law of the targets**, `f + ε ~ N(0, K + σ² I)` (Equation 2.28).
 * `map_targets_eq_withDensity`: that law has the density `N(y | 0, K + σ² I)`.
 * `log_marginalLikelihood`: **the log marginal likelihood** (Equation 2.30).
@@ -45,15 +44,6 @@ open MeasureTheory ProbabilityTheory Matrix WithLp MetaMathlibExt
 open scoped MatrixOrder
 
 variable {X : Type*} {ν : Type*} [Fintype ν] [DecidableEq ν]
-
-omit [Fintype ν] in
-/-- **Regularized kernel matrices are positive definite.** For a positive semidefinite kernel
-matrix `K` on the training inputs and a noise variance `σ² > 0`, `K + σ² I` is positive definite
-(Rasmussen and Williams 2006, Section 2.2). -/
-theorem posDef_kernelMatrix_add (k : X → X → ℝ) (xs : ν → X)
-    (hK : (kernelMatrix k xs xs).PosSemidef) {σ2 : ℝ} (hσ : 0 < σ2) :
-    (kernelMatrix k xs xs + σ2 • 1).PosDef :=
-  PosDef.posSemidef_add hK (PosDef.one.smul hσ)
 
 /-- **Log marginal likelihood of Gaussian-process regression.** For a kernel `k`, a noise
 variance `σ²`, training inputs `x` and targets `y`,
@@ -93,7 +83,7 @@ theorem map_targets_eq_withDensity (k : X → X → ℝ) (xs : ν → X) {σ2 : 
     P.map (fun ω => f ω + ε ω) = volume.withDensity fun y =>
       ENNReal.ofReal (multivariateGaussianPDFReal 0 (kernelMatrix k xs xs + σ2 • 1) y) := by
   rw [map_targets_eq k xs hσ.le hK hf hε hind hfl hεl,
-    multivariateGaussian_eq_withDensity _ (posDef_kernelMatrix_add k xs hK hσ)]
+    multivariateGaussian_eq_withDensity _ (PosDef.posSemidef_add hK (PosDef.one.smul hσ))]
 
 /-- **The log marginal likelihood of Gaussian-process regression** (Rasmussen and Williams 2006,
 Equation 2.30). For a positive semidefinite kernel matrix `K = K(x, x)` and `σ² > 0`, the
@@ -103,7 +93,7 @@ theorem log_marginalLikelihood (k : X → X → ℝ) (xs : ν → X) {σ2 : ℝ}
     (hK : (kernelMatrix k xs xs).PosSemidef) (y : EuclideanSpace ℝ ν) :
     Real.log (multivariateGaussianPDFReal 0 (kernelMatrix k xs xs + σ2 • 1) y) =
       logMarginalLikelihood k σ2 xs y := by
-  rw [log_multivariateGaussianPDFReal _ (posDef_kernelMatrix_add k xs hK hσ), sub_zero,
+  rw [log_multivariateGaussianPDFReal _ (PosDef.posSemidef_add hK (PosDef.one.smul hσ)), sub_zero,
     logMarginalLikelihood]
   ring
 

@@ -1,4 +1,4 @@
-# The ideal over $k$ reverses inclusions
+# Pulling back ideals along a ring homomorphism is monotone
 
-Let $k$ be a field with algebraic closure
-$\bar k$. If $Z_1 \subseteq Z_2 \subseteq \bar k^n$, then $I_k(Z_2) \subseteq I_k(Z_1)$.
+Let $R$ and $S$ be semirings, $f \colon R \to S$ a ring homomorphism, and $K, L$ ideals of $S$
+with $K \le L$. Then the preimage ideal $f^{-1}(K)$ is contained in $f^{-1}(L)$.
