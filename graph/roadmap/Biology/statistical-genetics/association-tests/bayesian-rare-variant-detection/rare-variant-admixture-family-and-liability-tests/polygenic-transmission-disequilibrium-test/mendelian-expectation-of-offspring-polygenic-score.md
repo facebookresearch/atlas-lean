@@ -20,7 +20,7 @@ where $H^{\mathrm m}_j = \mathbf 1[g^{\mathrm m}_j = 1]$ and $H^{\mathrm f}_j = 
 
 ## Remarks
 
-The source's claims beyond the statement above. Weiner et al. derive the expectation from the fact that a heterozygous parent passes on each of its two alleles with probability one half, and note that it fails for children chosen because their phenotype differs from their parents', such as affected children of unaffected parents (Introduction).
+The source's claims beyond the statement above. Weiner et al. derive the expectation from the fact that a heterozygous parent passes on each of its two alleles with probability one half (Introduction). The expectation can fail when children are selected for a phenotype associated with the alleles in the score (Weiner et al., Introduction).
 
 ## Sources
 
