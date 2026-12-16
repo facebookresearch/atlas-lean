@@ -13,3 +13,8 @@ These questions draw on the [covering and cut-time sections of the Riemannian ge
 - [Injectivity Radius](injectivity-radius.md)
 - [Injectivity Domain](injectivity-domain.md)
 - [Zero mem injectivity Domain](zero-mem-injectivity-domain.md)
+
+Near the origin, the exponential gives normal coordinates, and its radii minimise length in a normal ball:
+
+- [Normal coordinates at a point](normal-coordinates/README.md)
+- [Radial minimisation in a normal ball](radial-minimisation/README.md)

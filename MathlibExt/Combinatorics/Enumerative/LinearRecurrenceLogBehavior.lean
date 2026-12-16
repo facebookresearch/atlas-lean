@@ -181,6 +181,19 @@ public theorem a005773Recurrence_ratio_bounds (A : ℕ → ℝ) (h0 : A 0 = 1) (
     rw [hφ, div_div_div_eq, div_le_div_iff₀ (by positivity) (by positivity)]
     linarith
 
+/-- If `(k + 4) z (k + 3) z (k + 5) ≤ (k + 5) z (k + 4) ^ 2`, then `z m / m!` satisfies the
+log-concavity inequality at `m = k + 4`:
+`z (k + 3) / (k + 3)! * (z (k + 5) / (k + 5)!) ≤ (z (k + 4) / (k + 4)!) ^ 2`. -/
+private lemma factorial_div_logConcave_of_weighted (z : ℕ → ℝ) (k : ℕ)
+    (h : ((k : ℝ) + 4) * (z (k + 3) * z (k + 5)) ≤ ((k : ℝ) + 5) * z (k + 4) ^ 2) :
+    z (k + 3) / (k + 3).factorial * (z (k + 5) / (k + 5).factorial) ≤
+      (z (k + 4) / (k + 4).factorial) ^ 2 := by
+  have hf : (0 : ℝ) < (k + 3).factorial := by exact_mod_cast Nat.factorial_pos _
+  rw [Nat.factorial_succ (k + 4), Nat.factorial_succ (k + 3)]
+  push_cast
+  field_simp
+  linarith only [h]
+
 /-- **The third differences of A005773 are log-convex and log-balanced.**
 Let $(A_n)_{n \ge 0}$ be a sequence of real numbers with $A_0 = A_1 = 1$ and
 $(n+1) A_{n+1} = 2(n+1) A_n + 3(n-1) A_{n-1}$ for every $n \ge 1$, and write
@@ -224,13 +237,7 @@ public theorem a005773Recurrence_thirdDiff_logConvex_logBalanced (A : ℕ → �
       exact (bounds k).1
   · intro n hn
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
-    change z (k + 3) / (k + 3).factorial * (z (k + 5) / (k + 5).factorial) ≤
-      (z (k + 4) / (k + 4).factorial) ^ 2
-    have hf : (0 : ℝ) < (k + 3).factorial := by exact_mod_cast Nat.factorial_pos _
-    rw [Nat.factorial_succ (k + 4), Nat.factorial_succ (k + 3)]
-    push_cast
-    field_simp
-    linarith only [(bounds k).2]
+    exact factorial_div_logConcave_of_weighted z k (bounds k).2
 
 /-- **Log-concave weighted sequences built from A005773.**
 Let $(A_n)_{n \ge 0}$ be a sequence of real numbers with $A_0 = A_1 = 1$ and
@@ -301,20 +308,8 @@ public theorem a005773Recurrence_diff_logBalanced (A : ℕ → ℝ) (h0 : A 0 = 
     push_cast
     refine ⟨?_, ?_, ?_, ?_⟩ <;> apply sub_nonneg.mp <;> field_simp <;> ring_nf <;> positivity
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
-  have hf : (0 : ℝ) < (k + 3).factorial := by exact_mod_cast Nat.factorial_pos _
-  refine ⟨⟨(bounds k).1, ?_⟩, (bounds k).2.2.1, ?_⟩
-  · change D₁ (k + 3) / (k + 3).factorial * (D₁ (k + 5) / (k + 5).factorial) ≤
-      (D₁ (k + 4) / (k + 4).factorial) ^ 2
-    rw [Nat.factorial_succ (k + 4), Nat.factorial_succ (k + 3)]
-    push_cast
-    field_simp
-    linarith only [(bounds k).2.1]
-  · change D₂ (k + 3) / (k + 3).factorial * (D₂ (k + 5) / (k + 5).factorial) ≤
-      (D₂ (k + 4) / (k + 4).factorial) ^ 2
-    rw [Nat.factorial_succ (k + 4), Nat.factorial_succ (k + 3)]
-    push_cast
-    field_simp
-    linarith only [(bounds k).2.2.2]
+  exact ⟨⟨(bounds k).1, factorial_div_logConcave_of_weighted D₁ k (bounds k).2.1⟩,
+    (bounds k).2.2.1, factorial_div_logConcave_of_weighted D₂ k (bounds k).2.2.2⟩
 
 /-- **Log-convexity of $(n A_n)^n$ for A005773.**
 Let $(A_n)_{n \ge 0}$ be a sequence of real numbers with $A_0 = A_1 = 1$ and

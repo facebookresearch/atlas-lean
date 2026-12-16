@@ -1,6 +1,6 @@
 # Green boundary form for a second-order expression on an interval
 
-Let $Au=au''+bu'+cu$ on $[0,1]$, with $a\in C^2$, $b\in C^1$ and $c\in C$; the functions acted upon are complex-valued. Use $\langle v,u\rangle=\int_0^1\overline{v(x)}u(x)\,dx$, where the bar denotes complex conjugation. Let $A^\sharp v=(\overline a\,v)''-(\overline b\,v)'+\overline c\,v$. For all $u,v\in C^2([0,1];\mathbb C)$,
+Let $Au=au''+bu'+cu$ on $[0,1]$, with $a\in C^2([0,1];\mathbb C)$, $b\in C^1([0,1];\mathbb C)$ and $c\in C([0,1];\mathbb C)$; the functions acted upon are complex-valued. Use $\langle v,u\rangle=\int_0^1\overline{v(x)}u(x)\,dx$, where the bar denotes complex conjugation. Let $A^\sharp v=(\overline a\,v)''-(\overline b\,v)'+\overline c\,v$. For all $u,v\in C^2([0,1];\mathbb C)$,
 
 $$
  \langle v,Au\rangle-\langle A^\sharp v,u\rangle
@@ -14,8 +14,6 @@ The bracket is the value at one minus the value at zero; derivatives at those en
 - [Formal adjoint of a second-order expression on an interval](formal-adjoint-of-a-second-order-interval-expression.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
-- [Right derivative of the pressure](../../../../StatisticalMechanics/random-cluster-model/convexity-of-the-free-energy-and-edge-densities/pressure-right-deriv.md): take the right-hand derivative at zero.
-- [Left derivative of the pressure](../../../../StatisticalMechanics/random-cluster-model/convexity-of-the-free-energy-and-edge-densities/pressure-left-deriv.md): take the left-hand derivative at one.
 
 ## Proof depends on
 

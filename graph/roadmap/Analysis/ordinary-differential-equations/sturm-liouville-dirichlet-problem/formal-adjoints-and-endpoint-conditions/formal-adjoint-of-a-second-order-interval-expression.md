@@ -1,6 +1,6 @@
 # Formal adjoint of a second-order expression on an interval
 
-Let $Au=au''+bu'+cu$ on $[0,1]$, with $a\in C^2$, $b\in C^1$ and $c\in C$; the functions acted upon are complex-valued. Use $\langle v,u\rangle=\int_0^1\overline{v(x)}u(x)\,dx$, where the bar denotes complex conjugation. Its formal adjoint is the differential expression
+Let $Au=au''+bu'+cu$ on $[0,1]$, with $a\in C^2([0,1];\mathbb C)$, $b\in C^1([0,1];\mathbb C)$ and $c\in C([0,1];\mathbb C)$; the functions acted upon are complex-valued. Use $\langle v,u\rangle=\int_0^1\overline{v(x)}u(x)\,dx$, where the bar denotes complex conjugation. Its formal adjoint is the differential expression
 
 $$
  A^\sharp v=(\overline a\,v)''-(\overline b\,v)'+\overline c\,v.
