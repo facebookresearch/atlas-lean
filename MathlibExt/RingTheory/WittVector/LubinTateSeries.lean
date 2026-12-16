@@ -155,7 +155,6 @@ private theorem two_le_card : 2 ≤ Fintype.card k := Fintype.one_lt_card
 private theorem card_ne_zero : Fintype.card k ≠ 0 := by
   have := two_le_card (k := k); omega
 
-omit [Fintype k] in
 private theorem constantCoeff_natCast_p : WittVector.constantCoeff (p : WittVector p k) = 0 := by
   rw [WittVector.constantCoeff_apply, WittVector.coeff_p_zero]
 
@@ -202,7 +201,6 @@ section Family
 
 variable {τ : Type*}
 
-omit [CharP k p] in
 private theorem constantCoeff_fvec (s : τ) : constantCoeff (fvec p k τ s) = 0 := by
   simp only [fvec, map_add, map_mul, constantCoeff_C, constantCoeff_X, mul_zero, map_pow,
     zero_pow (card_ne_zero (k := k)), add_zero]
@@ -210,7 +208,6 @@ private theorem constantCoeff_fvec (s : τ) : constantCoeff (fvec p k τ s) = 0 
 private theorem hasSubst_fvec [Finite τ] : HasSubst (fvec p k τ) :=
   hasSubst_of_constantCoeff_zero constantCoeff_fvec
 
-omit [Fintype k] [CharP k p] in
 private theorem constantCoeff_C_mul_X (s : τ) :
     constantCoeff (C (p : WittVector p k) * (X s : MvPowerSeries τ (WittVector p k))) = 0 := by
   rw [map_mul, constantCoeff_X, mul_zero]
@@ -221,7 +218,6 @@ section Leading
 
 variable {τ : Type*} [Fintype τ] [DecidableEq τ]
 
-omit [Fintype k] [CharP k p] [Fintype τ] [DecidableEq τ] in
 private theorem finsuppProd_C_mul_X_pow (m : τ →₀ ℕ) :
     (m.prod fun s e => (C (p : WittVector p k) * (X s : MvPowerSeries τ (WittVector p k))) ^ e)
       = C ((p : WittVector p k) ^ m.degree) * monomial m 1 := by
@@ -378,7 +374,6 @@ private def corr (θ : MvPowerSeries τ (WittVector p k)) (n : ℕ) : MvPowerSer
     -(((isUnit_one_sub_pow (p := p) (k := k) n).unit⁻¹ : (WittVector p k)ˣ) : WittVector p k)
       * pdiv (coeff d (defect p k θ)) else 0
 
-omit [Fintype τ] [DecidableEq τ] in
 private theorem coeff_corr (θ : MvPowerSeries τ (WittVector p k)) (n : ℕ) (d : τ →₀ ℕ) :
     coeff d (corr θ n) = if d.degree = n + 2 then
       -(((isUnit_one_sub_pow (p := p) (k := k) n).unit⁻¹ : (WittVector p k)ˣ) : WittVector p k)
