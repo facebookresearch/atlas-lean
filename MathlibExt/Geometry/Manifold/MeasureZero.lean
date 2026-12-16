@@ -128,7 +128,7 @@ theorem MeasureZero.biUnion {ι : Type*} {T : Set ι} (hT : T.Countable) {s : ι
 
 /-- If every point of `s` lies in the source of a chart of the `C¹` maximal atlas sending `s` to a
 `μ`-null set, then every chart of the maximal atlas sends `s` to a `μ`-null set. -/
-private theorem extend_image_eq_zero_of_forall [IsManifold I 1 M] (μ : Measure E)
+private theorem extend_image_eq_zero_of_forall (μ : Measure E)
     [μ.IsAddHaarMeasure] {s : Set M}
     (h : ∀ x ∈ s, ∃ e ∈ IsManifold.maximalAtlas I 1 M, x ∈ e.source ∧
       μ (e.extend I '' (s ∩ e.source)) = 0)
@@ -233,7 +233,7 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 point `p` of `M`, `F` read in the charts at `p` and `F p` sends the chart image of `s` (near `p`)
 to a null set, then `F '' s` has measure zero. -/
 private theorem measureZero_image_of_forall_chart [SecondCountableTopology M]
-    [IsManifold I 1 M] [IsManifold I' 1 N] {F : M → N} (hF : ContMDiff I I' 1 F) {s : Set M}
+    [IsManifold I' 1 N] {F : M → N} (hF : ContMDiff I I' 1 F) {s : Set M}
     (h : ∀ p : M, (addHaar : Measure E')
       ((extChartAt I' (F p) ∘ F ∘ (extChartAt I p).symm) ''
         (extChartAt I p '' (s ∩ (chartAt H p).source ∩ F ⁻¹' (chartAt H' (F p)).source))) = 0) :
