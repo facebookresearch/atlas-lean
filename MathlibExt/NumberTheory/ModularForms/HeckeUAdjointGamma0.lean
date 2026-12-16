@@ -17,7 +17,8 @@ the fundamental set of the normal subgroup `H = ±Γ(p²N)`,
 `∫_{D_H} ⟨f ∣ !![1, j; 0, p], g⟩ = ∫_{D_H} ⟨f, g ∣ diag(p, 1)⟩`
 (`CuspForm.setIntegral_petersson_heckeUpperMatrix`), the input to the adjoint of `U_p`.
 
-For an integral `A` of determinant `p`, `A Γ(pM) A⁻¹ ⊆ Γ(M)` and `Γ(p²M) ⊆ A Γ(pM) A⁻¹`
+For `M : ℕ` and an integral `A` of determinant `p ≠ 0`, the part of `A ±Γ(pM) A⁻¹` in
+`SL(2, ℤ)` lies in `±Γ(M)` and contains `±Γ(p²M)`
 (`CongruenceSubgroup.conjGL_inv_adjoinNegOne_Gamma_le`,
 `CongruenceSubgroup.le_conjGL_inv_adjoinNegOne_Gamma`); with `H' = ±Γ(pN)`,
 `CuspForm.setIntegral_petersson_slash_eq_adjugate_of_le` moves `A` across the pairing as its
