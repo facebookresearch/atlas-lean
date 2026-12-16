@@ -31,9 +31,7 @@ be the empirical mean and the empirical variance of $X_1, \dots, X_t$. Then:
     holds simultaneously for $s \in \{1, 2, \dots, t\}$.
 
 The source states both parts for every $t \in \mathbb{N}$, where $\mathbb{N}$ contains $0$. This page states the
-first part for $t \ge 1$ and the second for $t \ge 3$, the range its proof covers (Section A.3, pp. 36–37): at $t = 0$
-the empirical mean and variance divide by zero, and at $t = 1$, $\beta(x, 1) = 0$, so the second part would assert
-$|X_1 - \mu| \le 3 b x$ almost surely.
+first part for $t \ge 1$ and the second for $t \ge 3$ (Section A.3, pp. 36–37).
 
 ## Depends on
 
@@ -45,7 +43,7 @@ $|X_1 - \mu| \le 3 b x$ almost surely.
 
 ## Proof depends on
 
-None.
+- [Freedman's maximal inequality for adaptive supermartingales](../adaptive-martingale-tail-bounds/freedman-maximal-inequality.md)
 
 ## Sources
 
