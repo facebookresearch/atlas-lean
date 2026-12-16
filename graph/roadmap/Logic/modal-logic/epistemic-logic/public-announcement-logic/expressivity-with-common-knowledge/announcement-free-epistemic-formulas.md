@@ -6,9 +6,7 @@ The page assumes that the source's language $\mathcal L_1$ of multi-agent modal 
 
 ## Remarks
 
-The source states: "Recall that $\mathcal L_1$ in this paper is multi-agent modal logic together with the common-knowledge operators $\Box^*_{\mathcal B}$ for sets of agents." (p. 139). Its Figure 1 lists the sentences "$\mathsf{true}$", "$p_i$", "$\neg\varphi$", "$\varphi \wedge \psi$", "$\Box_A\varphi$", "$\Box^*_{\mathcal B}\varphi$" and "$[\pi]\varphi$" of the language $\mathcal L(\Sigma)$, with the note "For $\mathcal L_1(\Sigma)$, we drop the $\pi^*$ construct." (p. 110), and the text gives the abbreviations "$\mathsf{false} = \neg\mathsf{true}$" and "$\varphi \to \psi = \neg(\varphi \wedge \neg\psi)$" (p. 110).
-
-The source writes $\mathcal L_1$ in the connectives $\mathsf{true}$, $\neg$, $\wedge$, $\Box_A$ and $\Box^*_{\mathcal B}$; the page adds the reading of $\mathcal L_1$ as the announcement-free epistemic formulas.
+The source's claims beyond the statement above. The source writes $\mathcal L_1$ in the connectives $\mathsf{true}$, $\neg$, $\wedge$, $\Box_A$ and $\Box^*_{\mathcal B}$, with $\mathsf{false}$ and $\to$ as abbreviations (Section 3.1, Figure 1 and the text after it, p. 110; Section 6.2, p. 139); the page adds the reading of $\mathcal L_1$ as the announcement-free epistemic formulas.
 
 ## Depends on
 

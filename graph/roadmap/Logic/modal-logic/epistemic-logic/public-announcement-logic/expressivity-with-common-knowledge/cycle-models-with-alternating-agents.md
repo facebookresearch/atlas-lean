@@ -10,11 +10,7 @@ The atom $p$ is true at every world except $a_1$ and $a_{2n+1}$, and the atom $q
 
 ## Remarks
 
-The source states: "In our following examples, we will more specifically fix our set $\mathsf{AtSen}$ of atomic sentences to be a two-element set $\{p, q\}$, and fix the set $\mathcal A$ of agents to be the two-element set $\{A, B\}$. As a first example, we consider a family of state models $C_n$, one for each even positive numbers $n$. $C_n$ is a cycle of $5n$ points $a_1, \dots, a_{5n}$ arranged as follows:" (p. 111), followed by a figure that links $a_1$ and $a_2$ by an arrow in both directions labelled $A$, $a_2$ and $a_3$ by one labelled $B$, and $a_{5n-1}$ and $a_{5n}$ by $A$ and $a_{5n}$ and $a_1$ by $B$ (p. 111), and then "Since $n$ is even, for $1 \le i \le 5$, the connection is $a_{in-1} \overset{A}{\longleftrightarrow} a_{in} \overset{B}{\longleftrightarrow} a_{in+1}$ (We are taking subscripts modulo $5n$ here.) We also specify that $p$ is true at all points except $a_1$ and $a_{2n+1}$, and $q$ is true *only* at $a_{4n+1}$." (p. 112).
-
-The source's claims beyond the statement above. "Note that $C_n$ does have the property that $\xrightarrow{A}$ and $\xrightarrow{B}$ are equivalence relations. In addition, $(\xrightarrow{A})^*$ is the same relation as $\xrightarrow{A}$." and "Finally, $(\xrightarrow{A} \cup \xrightarrow{B})^*$ is the universal relation." (p. 141).
-
-The source's figure shows no arrow from a point to itself; the page adds that $R_A$ and $R_B$ relate each world to itself.
+The source's claims beyond the statement above. The source notes that in $C_n$ the relations $\xrightarrow{A}$ and $\xrightarrow{B}$ are equivalence relations, that $(\xrightarrow{A})^*$ coincides with $\xrightarrow{A}$, and that $(\xrightarrow{A} \cup \xrightarrow{B})^*$ relates every pair of points (p. 141). The source's figure draws no arrow from a point to itself (p. 111); the page adds that $R_A$ and $R_B$ relate each world to itself.
 
 ## Depends on
 

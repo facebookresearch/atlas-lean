@@ -6,11 +6,7 @@ The page assumes that the source's public announcement $[\mathit{Pub}\ p]$ is th
 
 ## Remarks
 
-The source states: "We will look at the sentence $\langle \mathit{Pub}\ p\rangle\Diamond^*_{A,B}q$, belonging to the language $\mathcal L_1(\Sigma_{\mathrm{pub}})$, and aim to evaluate in each of the models $C_n$. (Without abbreviations, this sentence would be $\neg[\mathit{Pub}\ p]\Box^*_{A,B}\neg q$.)" (p. 112), then "To save on notation, let us write $D_n$ for the model $C_n \otimes (\Sigma_{\mathrm{pub}}, \mathit{Pub}, \boldsymbol p)$." and "It now follows that $[\![\langle \mathit{Pub}\ p\rangle\Diamond^*_{A,B}q]\!]_{C_n} = \{a_i : (a_i, \mathit{Pub}) \in D_n\ \&\ (a_i, \mathit{Pub}) \in [\![\Diamond^*_{A,B}q]\!]_{D_n}\} = \{a_i : 2n + 2 \le i \le 5n\}$" and "The analysis above shows that $a_{n+1}$ does not belong to $[\![\langle \mathit{Pub}\ p\rangle\Diamond^*_{A,B}q]\!]_{C_n}$, but $a_{3n+1}$ does belong to it." (p. 112).
-
-The source's claims beyond the statement above. "The intuition is that after we relativize the original cycle to $p$ by deleting $a_1$ and $a_{2n+1}$, there is no path from $a_{n+1}$ to $a_{4n+1}$. But even after we make the deletion, there is a path from $a_{3n+1}$ to $a_{4n+1}$, and this is why $a_{3n+1}$ satisfies the sentence $\langle \mathit{Pub}\ p\rangle\Diamond^*_{A,B}q$." (p. 112).
-
-The source evaluates the sentence through the update product with the action signature of public announcements; the page adds the reading of $[\mathit{Pub}\ p]$ as $[p!]$ and of $\Box^*_{A,B}$ as $C_{\{A,B\}}$.
+The source's claims beyond the statement above. The source writes the formula in the diamond form $\langle \mathit{Pub}\ p\rangle\Diamond^*_{A,B}q$, gives its unabbreviated form, and evaluates it in each $C_n$ through the update product $D_n$ of $C_n$ with the action signature of public announcements (p. 112). It explains the result by paths: once $a_1$ and $a_{2n+1}$, the worlds where $p$ fails, are deleted, no path leads from $a_{n+1}$ to $a_{4n+1}$, while one still leads from $a_{3n+1}$ to $a_{4n+1}$ (p. 112). The page adds the reading of $[\mathit{Pub}\ p]$ as $[p!]$ and of $\Box^*_{A,B}$ as $C_{\{A,B\}}$.
 
 ## Depends on
 

@@ -1,10 +1,10 @@
-# A winning strategy for II in the n-round game preserves announcement-free formulas of rank at most n
+# Winning strategies of II in the n-round game preserve announcement-free formulas of rank at most n
 
-Let $M$ and $N$ be [epistemic models](../../model.md) over the same atoms and the same agents, let $w$ be a world of $M$, $v$ a world of $N$ and $n$ a natural number. If $(M, w) \sim_n (N, v)$, that is, if II has a winning strategy in the [$n$-round game](n-round-game-on-pointed-epistemic-models.md) $\mathcal G_n((M, w), (N, v))$, then for every [announcement-free formula](announcement-free-epistemic-formulas.md) $\varphi$ of [rank](rank-of-announcement-free-formulas.md) $|\varphi| \le n$, $M, w \models \varphi$ if $N, v \models \varphi$, under [satisfaction](../../sat.md) of epistemic formulas.
+Let $M$ and $N$ be [epistemic models](../../model.md) over the same atoms and the same agents, let $w$ be a world of $M$, $v$ a world of $N$ and $n$ a natural number. If $(M, w) \sim_n (N, v)$, that is, if some strategy of II wins every play of the [$n$-round game](n-round-game-on-pointed-epistemic-models.md) $\mathcal G_n((M, w), (N, v))$, then for every [announcement-free formula](announcement-free-epistemic-formulas.md) $\varphi$ of [rank](rank-of-announcement-free-formulas.md) $|\varphi| \le n$, $M, w \models \varphi$ if $N, v \models \varphi$, under [satisfaction](../../sat.md) of epistemic formulas.
 
 ## Remarks
 
-The source states: "**Proposition 6.3.** If $(\mathbf S, s) \sim_n (\mathbf T, t)$, then for all $\varphi$ with $|\varphi| \le n$, $(\mathbf S, s) \models \varphi$ if $(\mathbf T, t) \models \varphi$." (p. 140), and gives as its proof "The proof is standard, except perhaps for the easy extra step for $\Diamond^*$ moves." (p. 140).
+The source's claims beyond the statement above. The source's proof is a single sentence: it calls the proof standard, apart from an easy additional step for $\Diamond^*$-moves (p. 140).
 
 ## Depends on
 
