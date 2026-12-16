@@ -105,7 +105,7 @@ open scoped WeierstrassCurve.Affine
 variable {F K : Type*} [Field F] [Field K] [Algebra F K] [DecidableEq K]
 variable (W : WeierstrassCurve F)
 
-private theorem smul_formula_or_zero {n : ℕ} {x₀ y₀ : K}
+private theorem smul_formula_or_zero [W.IsElliptic] {n : ℕ} (_hn : 0 < n) {x₀ y₀ : K}
     (h : (W.baseChange K).toAffine.Nonsingular x₀ y₀) :
     (((W.baseChange K).ΨSq n).eval x₀ ≠ 0 →
       ∃ (x' y' : K) (h' : (W.baseChange K).toAffine.Nonsingular x' y'),
@@ -172,13 +172,13 @@ private theorem smul_x_eq [W.IsElliptic] {n : ℕ} (hn : 0 < n) {x₀ y₀ : K}
     ∃ (x' y' : K) (h' : (W.baseChange K).toAffine.Nonsingular x' y'),
       n • (Point.some x₀ y₀ h : W.toAffine⟮K⟯) = Point.some x' y' h' ∧
         x' * ((W.baseChange K).ΨSq n).eval x₀ = ((W.baseChange K).Φ n).eval x₀ :=
-  (smul_formula_or_zero W h).1 hns
+  (smul_formula_or_zero W hn h).1 hns
 
 private theorem smul_eq_zero_of_ΨSq_eval_eq_zero [W.IsElliptic] {n : ℕ} (hn : 0 < n)
     {x₀ y₀ : K} (h : (W.baseChange K).toAffine.Nonsingular x₀ y₀)
     (hz : ((W.baseChange K).ΨSq n).eval x₀ = 0) :
     n • (Point.some x₀ y₀ h : W.toAffine⟮K⟯) = 0 :=
-  (smul_formula_or_zero W h).2 hz
+  (smul_formula_or_zero W hn h).2 hz
 
 omit [DecidableEq K] in
 
@@ -256,7 +256,7 @@ private theorem separable_of_splits_of_squarefree {L : Type*} [Field L] {p : L[X
 
 omit [DecidableEq K] in
 
-private theorem wronskian_Φ_ΨSq_ne_zero {n : ℕ} (hn : (n : K) ≠ 0) :
+private theorem wronskian_Φ_ΨSq_ne_zero [W.IsElliptic] {n : ℕ} (hn : (n : K) ≠ 0) :
     derivative ((W.baseChange K).Φ n) * (W.baseChange K).ΨSq n -
       (W.baseChange K).Φ n * derivative ((W.baseChange K).ΨSq n) ≠ 0 := by
   have hn0 : n ≠ 0 := by rintro rfl; simp at hn

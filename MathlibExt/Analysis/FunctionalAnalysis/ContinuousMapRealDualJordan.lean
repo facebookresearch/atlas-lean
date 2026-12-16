@@ -87,7 +87,7 @@ private theorem cm_smul_le_smul {f g : C(X, ℝ)} {c : ℝ} (hc : 0 ≤ c) (hfg 
   intro x
   exact mul_le_mul_of_nonneg_left (ContinuousMap.le_def.mp hfg x) hc
 
-private theorem coneImage_bddAbove (F : StrongDual ℝ C(X, ℝ)) {f : C(X, ℝ)} :
+private theorem coneImage_bddAbove (F : StrongDual ℝ C(X, ℝ)) {f : C(X, ℝ)} (_hf : 0 ≤ f) :
     BddAbove (coneImage F f) := by
   refine ⟨‖F‖ * ‖f‖, ?_⟩
   rintro y ⟨g, hg, rfl⟩
@@ -103,7 +103,7 @@ private noncomputable def positiveAux (F : StrongDual ℝ C(X, ℝ)) (f : C(X, �
 private theorem apply_le_positiveAux (F : StrongDual ℝ C(X, ℝ)) {f g : C(X, ℝ)}
     (hf : 0 ≤ f) (hg : g ∈ Set.Icc (0 : C(X, ℝ)) f) :
     F g ≤ positiveAux F f := by
-  exact le_csSup (coneImage_bddAbove F) ⟨g, hg, rfl⟩
+  exact le_csSup (coneImage_bddAbove F hf) ⟨g, hg, rfl⟩
 
 omit [CompactSpace X] in
 private theorem positiveAux_le (F : StrongDual ℝ C(X, ℝ)) {f : C(X, ℝ)}

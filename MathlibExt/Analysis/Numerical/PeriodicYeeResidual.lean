@@ -254,7 +254,7 @@ private theorem weightedNorm_single_le {N : ℕ} {h : ℝ} (hh : 0 ≤ h)
   rw [← heq]
   exact hsqrt
 
-private theorem sampledV_periodicSucc {N : ℕ} {L h : ℝ}
+private theorem sampledV_periodicSucc {N : ℕ} (_hN : 0 < N) {L h : ℝ}
     (hL : L = (N : ℝ) * h) (v : ℝ → ℝ → ℝ)
     (hper : ∀ t x : ℝ, v t (x + L) = v t x) (dt : ℝ) (m : ℕ) (j : Fin N) :
     sampledV v dt h m (periodicSucc j) =
@@ -417,7 +417,7 @@ theorem uUpdateResidual_weightedNorm_le {N : ℕ} (hN : 0 < N)
   set tmid : ℝ := (n : ℝ) * dt + dt / 2 with htmid
   have hsSucc : sampledV v dt h (n + 1) (periodicSucc j) =
       v tmid (xj + h / 2) := by
-    have h1 := sampledV_periodicSucc hL v hper.2 dt (n + 1) j
+    have h1 := sampledV_periodicSucc hN hL v hper.2 dt (n + 1) j
     have htime : ((n + 1 : ℕ) : ℝ) * dt - dt / 2 = tmid := by
       rw [htmid]; push_cast; ring
     rw [htime] at h1
