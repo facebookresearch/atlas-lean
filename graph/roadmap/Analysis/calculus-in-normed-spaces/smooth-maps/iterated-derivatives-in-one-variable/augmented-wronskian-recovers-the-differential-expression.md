@@ -19,10 +19,12 @@ The numerator takes $x$ as its last function. With the leading coefficient fixed
 ## Proof depends on
 
 - [Testing independence of solutions at one point](independence-of-solutions-from-one-wronskian.md)
+- [Expansion of a determinant along a row](determinant-expansion-along-a-row.md)
+- [A matrix with two equal rows has determinant zero](determinant-of-a-matrix-with-two-equal-rows.md)
 
 ## Expansion
 
-Attach the last-column expansion and repeated-column cancellation of the augmented determinant, together with the uniqueness of the equation coefficients from an invertible solution matrix used after (3.111), §§3.4–3.5, pp. 83, 88.
+- Prove that if two equations $x^{(n)}+\sum_{j=0}^{n-1}p_jx^{(j)}=0$ and $x^{(n)}+\sum_{j=0}^{n-1}\tilde p_jx^{(j)}=0$ with real coefficient functions on $I$ have the same $n$ linearly independent solutions $u_1,\ldots,u_n\in C^n(I;\mathbb R)$, then $\tilde p_j=p_j$ on $I$ for every $j$ (Teschl, §3.5, p. 88).
 
 ## Sources
 
