@@ -23,4 +23,4 @@ None.
 ## Sources
 
 - E. Börger, E. Grädel and Y. Gurevich, *The Classical Decision Problem*, Perspectives in Mathematical Logic, Springer, 1997, doi:[10.1007/978-3-642-59207-2](https://doi.org/10.1007/978-3-642-59207-2); read in the [authors' copy](https://web.eecs.umich.edu/~gurevich/Books/00.pdf): Section 3.1.1, Definition 3.1.2 (p. 89) and Definition 3.1.5 (p. 90).
-- Y. Kazakov, *Saturation-based decision procedures for extensions of the guarded fragment*, doctoral thesis, Universität des Saarlandes, 2006; read in the [author's copy](https://www.cs.ox.ac.uk/people/yevgeny.kazakov/publications/thesis/Kazakov06phd.pdf): Section 3.4, Definition 3.4.1 (p. 76) and the periodic tiling problem (p. 77).
+- Y. Kazakov, *Saturation-based decision procedures for extensions of the guarded fragment*, doctoral thesis, Universität des Saarlandes, 2006; read in the [author's copy](https://www.cs.ox.ac.uk/people/yevgeny.kazakov/publications/theses/Kazakov06Phd.pdf): Section 3.4, Definition 3.4.1 (p. 76) and the periodic tiling problem (p. 77).

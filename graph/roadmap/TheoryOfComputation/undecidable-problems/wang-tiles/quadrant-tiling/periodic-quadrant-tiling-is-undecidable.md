@@ -6,7 +6,9 @@ The page assumes that tile types are natural numbers, so that an instance is a t
 
 ## Remarks
 
-Kazakov states the same for domino systems, together with the stronger fact that the domino systems admitting a periodic tiling and those admitting no tiling are recursively inseparable: no decidable set of domino systems contains the first and is disjoint from the second (§3.4, p. 77). The source fixes no supply of tile types and no coding of instances; the page adds both.
+Kazakov states the same for domino systems (§3.4, p. 77). The source fixes no supply of tile types and no coding of instances; the page adds both.
+
+The source's claims beyond the statement above. Kazakov also states the [recursive inseparability of the instances with a periodic tiling from those with no tiling](periodic-and-untileable-instances-are-inseparable.md) (§3.4, p. 77).
 
 ## Depends on
 
@@ -20,5 +22,5 @@ Kazakov states the same for domino systems, together with the stronger fact that
 
 ## Sources
 
-- Y. Kazakov, *Saturation-based decision procedures for extensions of the guarded fragment*, doctoral thesis, Universität des Saarlandes, 2006; read in the [author's copy](https://www.cs.ox.ac.uk/people/yevgeny.kazakov/publications/thesis/Kazakov06phd.pdf): Section 3.4 (p. 77).
+- Y. Kazakov, *Saturation-based decision procedures for extensions of the guarded fragment*, doctoral thesis, Universität des Saarlandes, 2006; read in the [author's copy](https://www.cs.ox.ac.uk/people/yevgeny.kazakov/publications/theses/Kazakov06Phd.pdf): Section 3.4 (p. 77).
 - E. Börger, E. Grädel and Y. Gurevich, *The Classical Decision Problem*, Perspectives in Mathematical Logic, Springer, 1997, doi:[10.1007/978-3-642-59207-2](https://doi.org/10.1007/978-3-642-59207-2); read in the [authors' copy](https://web.eecs.umich.edu/~gurevich/Books/00.pdf): Section 3.1.1, Theorem 3.1.7 (p. 90).
