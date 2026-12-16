@@ -177,9 +177,10 @@ $v_j = x$, or $2\pi(t, x) + 1$ if there is no such $j$. The copied atoms are not
 even those named $r$.
 
 Source: derived here. Replacing the head variables of the view by the arguments of the atom,
-position by position, and renaming the other variables of each copy apart follow S. Abiteboul,
+position by position, and renaming the other variables of each copy apart follow [S. Abiteboul,
 R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995 (§4.3, Example 4.3.1,
-p. 49); the encoding of variables by even and odd numbers is this formalization's. -/
+p. 49)][abiteboul1995foundations]; the encoding of variables by even and odd numbers is this
+formalization's. -/
 def inlineView (pair : (ℕ × ℕ) ≃ ℕ) (r : ℕ) (view outer : CQ) : CQ :=
   ⟨outer.head.map outerVar, inlineBody pair r view 0 outer.body⟩
 
@@ -194,9 +195,9 @@ and $(\rho(v_1), \dots, \rho(v_k)) = (\sigma(u_1), \dots, \sigma(u_m))$, which f
 The body of $V$ is read in $D$ for every relation name, $r$ included.
 
 Source: derived here, after the value that a conjunctive query program gives to a relation it
-defines, in S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
-(§4.3, p. 49). Reading $r$ in $D$ inside $V$, when $r$ is also a relation name of $D$, is this
-formalization's convention. -/
+defines, in [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(§4.3, p. 49)][abiteboul1995foundations]. Reading $r$ in $D$ inside $V$, when $r$ is also a relation
+name of $D$, is this formalization's convention. -/
 def SatisfiesWithView (D : DB) (r : ℕ) (view outer : CQ) (σ : Assign) : Prop :=
   ∀ a ∈ outer.body,
     if a.1 = r then ∃ ρ : Assign, Satisfies D view ρ ∧ view.head.map ρ = a.2.map σ
@@ -384,9 +385,9 @@ arguments. Then the following are equivalent:
    (counted from $0$ over all atoms of the body) replaced by a copy of the body of $V$ in which
    each $v_j$ becomes $2u_j$ and every other variable $x$ becomes $2\pi(t, x) + 1$.
 
-Source: derived here. The unfolding follows S. Abiteboul, R. Hull and V. Vianu, *Foundations of
-Databases*, Addison-Wesley, 1995 (§4.3, Example 4.3.1, p. 49); reading $r$ in $D$ inside $V$ is
-this formalization's convention. -/
+Source: derived here. The unfolding follows [S. Abiteboul, R. Hull and V. Vianu, *Foundations of
+Databases*, Addison-Wesley, 1995 (§4.3, Example 4.3.1, p. 49)][abiteboul1995foundations]; reading
+$r$ in $D$ inside $V$ is this formalization's convention. -/
 theorem satisfiesWithView_iff_exists_satisfies_inlineView (pair : (ℕ × ℕ) ≃ ℕ)
     (D : DB) (r : ℕ) (view outer : CQ) (σ : Assign) (hnd : view.head.Nodup)
     (hArity : ∀ a ∈ outer.body, a.1 = r → a.2.length = view.head.length) :
