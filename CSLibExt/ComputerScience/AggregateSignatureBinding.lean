@@ -220,9 +220,9 @@ adversarially chosen remaining keys. Efficiency is represented by explicit admis
 as in the framework: `hbind` and `hstrip` require the collision extraction and digest-stripping
 reductions to preserve admissibility, including independent hash-key generation. Query bounds
 alone do not express polynomial time. The message, public-key, and binding-coin types are
-nonempty (the forger coin type may be empty); hash evaluation and the scheme algorithms are abstract, as in `HashFamily` and
-`SigScheme`. For the computational interpretation, the classes are the intended efficient
-algorithms, and hash evaluation and key generation are efficient.
+nonempty (the forger coin type may be empty); hash evaluation and the scheme algorithms are
+abstract, as in `HashFamily` and `SigScheme`. For the computational interpretation, the classes
+are the intended efficient algorithms, and hash evaluation and key generation are efficient.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, draft textbook,
 version 0.6, 2023, aggregate-signature binding transform. -/
