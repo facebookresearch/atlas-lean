@@ -23,8 +23,8 @@ The lemma's page and the pages on the model, LinUCB, its regret and the confiden
 ## Adversarial linear bandits
 
 In an adversarial linear bandit the learner plays, in each round, a point of a finite set $\mathcal K \subset \mathbb R^d$,
-an adversary chooses a loss vector, and the learner sees only the loss of the point it played, the inner product of the
-two. Exp2 runs exponential weights over $\mathcal K$ on unbiased estimates of the loss vectors; mixing in an exploration
+an adversary picks a vector of losses, and the learner observes nothing but the inner product of that vector with the
+point it played. Exp2 runs exponential weights over $\mathcal K$ on unbiased estimates of the loss vectors; mixing in an exploration
 distribution carried by the points where $\mathcal K$ touches the minimal-volume ellipsoid enclosing its convex hull
 gives regret of order $\sqrt{n d \ln N}$ over $n$ rounds for $N$ points (Bubeck and Cesa-Bianchi, 2012, Section 5.1).
 
