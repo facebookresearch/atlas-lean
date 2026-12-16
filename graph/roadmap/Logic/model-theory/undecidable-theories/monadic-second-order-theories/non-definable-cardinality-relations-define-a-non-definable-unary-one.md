@@ -12,13 +12,13 @@ None.
 
 ## Expansion
 
-- Define the sections of a relation $R \subseteq \mathcal F^n$ (Bès, Section 1).
-- Define the set $\mathcal I(R) = \{(|X_1|, \dots, |X_n|) : (X_1, \dots, X_n) \in R\}$ of a cardinality relation $R$ (Bès, Section 2).
-- Define strongly ultimately periodic subsets of $\mathbb N^n$ (Bès, Definition 2.2).
-- Prove that a cardinality relation $R$ is definable in $(\mathbb N, <)$ if and only if every section of $\mathcal I(R)$ gives a cardinality relation definable in $(\mathbb N, <)$ and $\mathcal I(R)$ is strongly ultimately periodic (Bès, Theorem 2.5).
-- Prove that if some section $R_{i, C}$ of $R$ is not definable in $(\mathbb N, <)$, then the $(n - 1)$-ary cardinality relation $\exists X_i\,(|X_i| = C \wedge R(X_1, \dots, X_n))$ is definable in $(\mathbb N, <, R)$ and not in $(\mathbb N, <)$ (Bès, proof of Theorem 3.4).
-- Prove that if $\mathcal I(R)$ is not strongly ultimately periodic, then $|X| = |Y|$ holds exactly when $\forall Z_1 \dots \forall Z_n \bigwedge_{i=1}^{n} \bigl(Z_i \cap (X \cup Y) = \emptyset \to (R(Z_1, \dots, Z_i \cup X, \dots, Z_n) \leftrightarrow R(Z_1, \dots, Z_i \cup Y, \dots, Z_n))\bigr)$, so the relation $|X| = |Y|$ is definable in $(\mathbb N, <, R)$ (Bès, proof of Theorem 3.4).
-- Prove that the unary relation "$|X|$ is a square" is a cardinality relation definable in $(\mathbb N, <, \mathrm{EqCard})$, where $\mathrm{EqCard}(X, Y)$ is $|X| = |Y|$, and not definable in $(\mathbb N, <)$ (Bès, proof of Proposition 3.3).
+- Define, for a relation $R \subseteq S^n$ on a set $S$, an index $i \in [1, n]$ and an element $C \in S$, the section $R_{i, C} = \{(x_1, \dots, x_{i-1}, x_{i+1}, \dots, x_n) : (x_1, \dots, x_{i-1}, C, x_{i+1}, \dots, x_n) \in R\}$ of $R$ (Bès, 2013, Section 1).
+- Define the set $\mathcal I(R) = \{(|X_1|, \dots, |X_n|) : (X_1, \dots, X_n) \in R\}$ of a cardinality relation $R$ (Bès, 2013, Section 2).
+- Define $S \subseteq \mathbb N^n$ to be strongly ultimately periodic if there are $m \in \mathbb N$ and $p_1, \dots, p_n \ge 1$ such that for every $(x_1, \dots, x_n) \in \mathbb N^n$ with $x_i \ge m$ for all $i$, and every $j \in [1, n]$, $(x_1, \dots, x_n) \in S$ if and only if $(x_1, \dots, x_{j-1}, x_j + p_j, x_{j+1}, \dots, x_n) \in S$ (Bès, 2013, Definition 2.2).
+- Prove that a cardinality relation $R$ is definable in $(\mathbb N, <)$ if and only if every section of $\mathcal I(R)$ gives a cardinality relation definable in $(\mathbb N, <)$ and $\mathcal I(R)$ is strongly ultimately periodic (Bès, 2013, Theorem 2.5).
+- Prove that if some section $R_{i, C}$ of $R$ is not definable in $(\mathbb N, <)$, then the $(n - 1)$-ary cardinality relation $\exists X_i\,(|X_i| = C \wedge R(X_1, \dots, X_n))$ is definable in $(\mathbb N, <, R)$ and not in $(\mathbb N, <)$ (Bès, 2013, proof of Theorem 3.4).
+- Prove that if $\mathcal I(R)$ is not strongly ultimately periodic, then $|X| = |Y|$ holds exactly when $\forall Z_1 \dots \forall Z_n \bigwedge_{i=1}^{n} \bigl(Z_i \cap (X \cup Y) = \emptyset \to (R(Z_1, \dots, Z_i \cup X, \dots, Z_n) \leftrightarrow R(Z_1, \dots, Z_i \cup Y, \dots, Z_n))\bigr)$ (Bès, 2013, proof of Theorem 3.4).
+- Prove that the unary relation "$|X|$ is a square" is a cardinality relation definable in $(\mathbb N, <, \mathrm{EqCard})$, where $\mathrm{EqCard}(X, Y)$ is $|X| = |Y|$, and not definable in $(\mathbb N, <)$ (Bès, 2013, proof of Proposition 3.3).
 
 ## Sources
 

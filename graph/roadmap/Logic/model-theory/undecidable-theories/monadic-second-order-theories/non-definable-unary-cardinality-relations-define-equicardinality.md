@@ -12,10 +12,10 @@ None.
 
 ## Expansion
 
-- Define the set $\mathcal I(R) = \{|X| : X \in R\}$ of a unary cardinality relation $R$ (Bès, Section 2).
-- Prove that a unary cardinality relation $R$ is definable in $(\mathbb N, <)$ if and only if $\mathcal I(R)$ is [ultimately periodic](../../../../NumberTheory/digits-numeration/numeration-automatic/cobham-s-theorems-on-recognizable-sets/is-ultimately-periodic-set.md) (Bès, Theorem 2.5).
-- Prove that if $x < y$ and $z + x \in \mathcal I(R) \leftrightarrow z + y \in \mathcal I(R)$ for all $z \in \mathbb N$, then $\mathcal I(R)$ is ultimately periodic with period $y - x$ (Bès, proof of Proposition 3.2).
-- Prove that the formula $\forall Z\, \bigl(Z \cap (X \cup Y) = \emptyset \to (R(X \cup Z) \leftrightarrow R(Y \cup Z))\bigr)$ holds exactly when $z + |X| \in \mathcal I(R) \leftrightarrow z + |Y| \in \mathcal I(R)$ for all $z \in \mathbb N$ (stated without proof in Bès, proof of Proposition 3.2).
+- Define the set $\mathcal I(R) = \{|X| : X \in R\}$ of a unary cardinality relation $R$ (Bès, 2013, Section 2).
+- Prove that a unary cardinality relation $R$ is definable in $(\mathbb N, <)$ if and only if $\mathcal I(R)$ is [ultimately periodic](../../../../NumberTheory/digits-numeration/numeration-automatic/cobham-s-theorems-on-recognizable-sets/is-ultimately-periodic-set.md) (Bès, 2013, Theorem 2.5).
+- Prove that if $x < y$ and $z + x \in \mathcal I(R) \leftrightarrow z + y \in \mathcal I(R)$ for all $z \in \mathbb N$, then $\mathcal I(R)$ is ultimately periodic with period $y - x$ (Bès, 2013, proof of Proposition 3.2).
+- Prove that the formula $\forall Z\, \bigl(Z \cap (X \cup Y) = \emptyset \to (R(X \cup Z) \leftrightarrow R(Y \cup Z))\bigr)$ holds exactly when $z + |X| \in \mathcal I(R) \leftrightarrow z + |Y| \in \mathcal I(R)$ for all $z \in \mathbb N$ (stated without proof in Bès, 2013, proof of Proposition 3.2).
 
 ## Sources
 
