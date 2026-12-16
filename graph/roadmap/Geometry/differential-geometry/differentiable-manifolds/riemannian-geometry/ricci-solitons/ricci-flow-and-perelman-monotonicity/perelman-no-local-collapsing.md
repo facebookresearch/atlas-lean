@@ -14,13 +14,16 @@ This rules out finite-time collapsed singularity models and provides the injecti
 
 ## Depends on
 
-- [Riemann curvature endomorphism](../../curvature-of-riemannian-manifolds/riemann-curvature.md)
 - [Hamilton's Ricci flow equation](ricci-flow-equation.md)
-- [Kappa-noncollapsing on a scale](kappa-noncollapsing.md)
+- [Perelman's F- and W-entropy functionals and monotonicity formulas](perelman-f-and-w-entropy-monotonicity.md)
 - [Riemannian volume](../../riemannian-volume/riemannian-volume.md)
+- [Riemann curvature endomorphism](../../curvature-of-riemannian-manifolds/riemann-curvature.md)
+- [Kappa-noncollapsing on a scale](kappa-noncollapsing.md)
 
 ## Proof depends on
 
+- [Perelman's F- and W-entropy functionals and monotonicity formulas](perelman-f-and-w-entropy-monotonicity.md)
+- [Bishop–Gromov relative volume comparison theorem](../../riemannian-volume/volume-comparison/bishop-gromov-volume-comparison.md)
 - [Perelman's infimal entropy](perelman-infimal-entropy.md)
 - [Perelman's no local collapsing theorem in sequence form](perelman-no-local-collapsing-sequence.md)
 - [Existence of a smooth minimizer for Perelman's infimal entropy](perelman-infimal-entropy-minimizer.md)
