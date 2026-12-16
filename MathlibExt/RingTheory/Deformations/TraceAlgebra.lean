@@ -115,12 +115,6 @@ def traceSubalgebra {A : ProartinianCat 𝓞} (ρ : G →ₜ* GL n A) : Subalgeb
   (Algebra.adjoin 𝓞 (traceSet 𝓞 ρ)).topologicalClosure
 
 omit [IsLocalRing 𝓞] in
-@[deprecated "Use `Subalgebra.isClosed_topologicalClosure`." (since := "2026-12-15")]
-theorem isClosed_traceSubalgebra {A : ProartinianCat 𝓞} (ρ : G →ₜ* GL n A) :
-    IsClosed ((traceSubalgebra 𝓞 ρ : Subalgebra 𝓞 A.carrier) : Set A.carrier) :=
-  Subalgebra.isClosed_topologicalClosure _
-
-omit [IsLocalRing 𝓞] in
 theorem trace_mem_traceSubalgebra {A : ProartinianCat 𝓞} (ρ : G →ₜ* GL n A) (g : G) :
     Matrix.trace ((ρ g : GL n A.carrier) : Matrix n n A.carrier) ∈ traceSubalgebra 𝓞 ρ :=
   (Algebra.adjoin 𝓞 (traceSet 𝓞 ρ)).le_topologicalClosure
