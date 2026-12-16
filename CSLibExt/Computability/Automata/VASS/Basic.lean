@@ -145,7 +145,9 @@ def toLTS (A : VASS Symbol State k) : LTS (Config State k) (Transition Symbol St
   Tr c t c' := t ∈ A.transitions ∧ c.1 = t.source ∧ c'.1 = t.target ∧
     ∀ i : Fin k, (c'.2 i : ℤ) = c.2 i + t.effect i
 
-/-- A configuration and a transition determine the configuration that the step leads to. -/
+/-- A configuration and a transition determine the configuration that the step leads to.
+
+Source: derived here. -/
 instance instDeterministicToLTS (A : VASS Symbol State k) : A.toLTS.Deterministic where
   deterministic _ _ _ _ h₁ h₂ :=
     Prod.ext (h₁.2.2.1.trans h₂.2.2.1.symm)
@@ -217,7 +219,9 @@ def language (A : VASS Symbol State k) (sem : Semantics) : Language Symbol :=
 of a VASS $\mathcal{A}$ runs from $c$ to $c'$ reading $a_1, \dots, a_n$ exactly when there are
 transitions $t_1, \dots, t_n$ of $\mathcal{A}$ with
 $c \xrightarrow{t_1} \cdots \xrightarrow{t_n} c'$, a sequence of steps of $\mathcal{A}$, and $t_i$
-labelled $a_i$ for each $i$. -/
+labelled $a_i$ for each $i$.
+
+Source: derived here. -/
 theorem mTr_toεNA_iff {A : VASS Symbol State k} {sem : Semantics} {c c' : Config State k}
     {μs : List (Option Symbol)} :
     (A.toεNA sem).MTr c μs c' ↔

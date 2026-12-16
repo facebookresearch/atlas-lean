@@ -210,8 +210,9 @@ theorem run_eq_none_iff {r : A.Resolver} {c₀ : Config State k} {w : List Symbo
 end Resolver
 
 open Classical in
-/-- Every VASS has a resolver: on a run and a letter, return some transition labelled by that
-letter that can be taken from the last configuration, if there is one. -/
+/-- Every VASS has a resolver.
+
+Source: derived here. -/
 instance instNonemptyResolver (A : VASS Symbol State k) : Nonempty A.Resolver :=
   ⟨{ next := fun c₀ ts a =>
         if h : ∃ (t : Transition Symbol State k) (c : Config State k),
