@@ -22,7 +22,12 @@ At each $u_j$ the two values are equal if and only if the two corresponding conc
 
 ## Expansion
 
-Use a single disjunct of (3) for both variables at each world, then the arithmetic of the concatenations and the monoid power identities. For the equality test, isolate stabilization of powers and the growth of the encoded prefixes along this path, and use the strict drop required at the root by the failure of $\varphi_P$.
+- Prove that at $u_1$, which has no successors, the disjunction in $\Gamma_P$ and the linearity of $A$ give a single index $i_1$ with $e(u_1,x)=a^{x_{i_1}}$ and $e(u_1,y)=a^{y_{i_1}}$ (Vidal, 2022, proof of Lemma 3.9).
+- Prove that if $1 \le r < k$, $e(u_r,x)=a^{X}$ and $e(u_r,y)=a^{Y}$, then the disjunction in $\Gamma_P$ at $u_{r+1}$, whose only successor is $u_r$, gives an index $i$ with $e(u_{r+1},x)=(a^{X})^{s^{m}}\,a^{x_{i}}$ and $e(u_{r+1},y)=(a^{Y})^{s^{m'}}\,a^{y_{i}}$, where $m$ and $m'$ are the numbers of base-$s$ digits of $x_i$ and $y_i$ (Vidal, 2022, proof of Lemma 3.9).
+- Prove that $(a^{X})^{s^{m}}\,a^{w}=a^{X\mathbin{\smallfrown}w}$ when $w$ has $m$ base-$s$ digits (Vidal, 2022, proof of Lemma 3.9).
+- Prove that in $A$, if $a^{X}=a^{Y}$ for natural numbers $X<Y$, then $a^{n}=a^{X}$ for every $n\ge X$ (Vidal, 2022, proof of Lemma 3.9).
+- Prove that if at some $u_j$ the two concatenations differ but $e(u_j,x)=e(u_j,y)$, then $e(u_k,x)\,a=e(u_k,x)$ (Vidal, 2022, proof of Lemma 3.9).
+- Prove that $e(u_k,\varphi_P)<1$ forces $e(u_k,x)\,a<e(u_k,x)$ (Vidal, 2022, proof of Lemma 3.9).
 
 ## Sources
 
