@@ -1,6 +1,6 @@
 # Alon–Roichman trace-method reduction
 
-Let $G$ be a finite [group](../../group-basics/group.md) of order $n\ge 2$. Fix any probability distribution on undirected Cayley graphs of $G$ of positive degree, multiple edges allowed, and let $A$ be the normalized adjacency matrix of the random graph. For a graph of positive degree $d$ and adjacency matrix $A_X$, this normalization is $A=A_X/d$.
+Let $G$ be a finite [group](../../group-basics/group.md) of order $n\ge 2$. Fix any [probability distribution](../../../Probability/foundations/probability-measures/is-probability-measure.md) on undirected Cayley graphs of $G$ of positive degree, multiple edges allowed, and let $A$ be the normalized adjacency matrix of the random graph. For a graph of positive degree $d$ and adjacency matrix $A_X$, this normalization is $A=A_X/d$.
 
 Let $|\mu_1^*|$ be the largest absolute value of an [eigenvalue](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md) of $A$ on $\mathbf{1}^{\perp}$, where $\mathbf{1}$ is the constant vector. For a positive integer $m$, let $P_{2m}$ be the probability, conditional on the chosen graph, that a random walk of length $2m$ returns to its starting vertex. Then the [expected value](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md) $E(|\mu_1^*|)$ over the random graph satisfies the following bound in terms of the trace $\operatorname{Tr}(A^{2m})$:
 
@@ -20,6 +20,7 @@ $$
 - [Group](../../group-basics/group.md)
 - [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 - [Expected value of a random variable](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
