@@ -14,7 +14,6 @@ In particular $|\nabla\phi_j(x)|\to0$ as $|x|\to\infty$. The limit holds over al
 
 ## Proof depends on
 
-- [Square partition localizing a distant electron](square-partition-localizing-a-distant-electron.md)
 - [Chain rule for Jacobian matrices](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md): the unit sphere in this finite-dimensional Euclidean space is compact.
 - [Extreme value theorem](../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the continuous gradient norm is bounded on the unit sphere.
