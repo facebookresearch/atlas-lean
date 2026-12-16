@@ -33,7 +33,8 @@ Take the representative $h$ of $M(\beta)$ of degree below $\deg(f)$ (allowing $h
 - Prove that when $p>2$, exactly $(q-1)/2$ elements $a\in F\setminus\{0\}$ satisfy $a^{(q-1)/2}=1$ (Shoup, 2008, Section 20.4.2, p. 536).
 - Prove that if $f=\prod_{i=1}^r f_i$ with distinct monic irreducible polynomials $f_i$ and $(b_1,\ldots,b_r)\in F^r$ are the [Chinese remainder coordinates](chinese-remainder-coordinates.md) of $\beta$, then $\gcd(h,f)=\prod_{i:\,M(b_i)=0}f_i$, with an empty product equal to $1$ (used without proof in Shoup, 2008, Section 20.5, Stage 2, p. 541).
 - Prove that when $p=2$ and $r\ge2$, for mutually independent elements $b_1,\ldots,b_r$ each [uniformly distributed](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md) over $F$, the probability that the $M(b_i)$ are all $0$ or all $1$ is at most $1/2$ (stated without proof in Shoup, 2008, Section 20.4.2, pp. 532–533).
-- Prove that when $p>2$ and $r\ge2$, for mutually independent elements $b_1,\ldots,b_r$ each [uniformly distributed](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md) over $F$, the probability that the $M(b_i)$ are all zero or all nonzero is at most $5/9$ (Shoup, 2008, Section 20.4.2, p. 536).
+- Prove that when $p>2$ and $r=2$, for mutually independent elements $b_1,b_2$ each [uniformly distributed](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md) over $F$, the probability that $M(b_1)$ and $M(b_2)$ are both zero or both nonzero is at most $5/9$ (Shoup, 2008, Section 20.4.2, p. 536).
+- Prove that when $p>2$, for every $r\ge2$ and mutually independent elements $b_1,\ldots,b_r$ each uniformly distributed over $F$, the probability that the $M(b_i)$ are all zero or all nonzero is at most its value for $r=2$ (stated without proof in Shoup, 2008, Section 20.4.2, p. 536).
 
 ## Sources
 
