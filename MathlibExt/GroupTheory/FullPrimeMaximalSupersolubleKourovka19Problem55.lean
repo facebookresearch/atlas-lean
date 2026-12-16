@@ -231,7 +231,7 @@ private lemma nilpotent_le_ker [Fact (Nat.Prime p)]
   exact ⟨orderOf_dvd_iff_pow_eq_one.mpr hpow, orderOf_dvd_natCard _⟩
 
 -- The first term after the identity maps to the identity, so the projected series is shorter.
-private lemma fittingHeight_of_extension [Finite G] [Fact (Nat.Prime p)]
+private lemma fittingHeight_of_extension [Fact (Nat.Prime p)]
     [IsSimpleModule (ZMod p)[G] V] (hp : ¬ p ∣ Nat.card G)
     (hfaith : Function.Injective (algebraAction p G V)) {h : ℕ}
     (hs : FittingHeightLE E (h + 1)) : FittingHeightLE G h := by
