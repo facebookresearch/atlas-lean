@@ -31,7 +31,7 @@ Its statement uses only the notions recalled above.
 ## Proof depends on
 
 - [Fourier inversion formula](fourier-inv-fourier-eq.md), for the recovery of $\psi$ from the values of $\Psi$ on the imaginary subspace $i\mathfrak{a}^*$, after the identification of $\mathfrak{a}$ with a Euclidean space and the rescaling by $2\pi$ described above, and, by reflection, for the inversion in the converse direction
-- [Cauchy–Goursat theorem for rectangles](../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md), for the contour shifts from $i\mathfrak{a}^*$ to $\Lambda + i\mathfrak{a}^*$, one complex variable at a time, between which the growth estimate makes the horizontal sides vanish
+- [Cauchy–Goursat theorem for rectangles](../../complex-analysis/cauchy-theory/complex-integration-and-cauchy-s-theorem/contour-integrals-over-rectangles/boundary-integral-eq-zero.md), for the contour shifts from $i\mathfrak{a}^*$ to $\Lambda + i\mathfrak{a}^*$, one complex variable at a time, between which the growth estimate makes the horizontal sides vanish
 
 ## Sources
 

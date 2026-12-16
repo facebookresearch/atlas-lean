@@ -16,7 +16,7 @@ None.
 
 ## Proof depends on
 
-- [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
+- [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/rouch-s-theorem/rouche-closed-ball.md)
 - [Meromorphic coefficient expansion on a disc](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/meromorphic-disc-coefficients.md)
 
 ## Sources

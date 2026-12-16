@@ -23,7 +23,7 @@ uniformly for $u\in R$ as $\|r\|_1\to\infty$. The product $\Delta(\sigma H)$ use
 - [Stationarity of the implicit logarithmic phase](stationarity-of-the-implicit-log-phase.md)
 - [Residue localisation at a strictly minimal pole](strictly-minimal-torus-surgery.md)
 - [Gaussian expansion at a complex stationary saddle](complex-stationary-saddle-expansion.md)
-- [Circle integrals of functions with simple poles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/circle-integral-eq-sum-residue-of-simple.md)
+- [Circle integrals of functions with simple poles](../../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/residue-theorem/circle-integral-eq-sum-residue-of-simple.md)
 
 ## Sources
 

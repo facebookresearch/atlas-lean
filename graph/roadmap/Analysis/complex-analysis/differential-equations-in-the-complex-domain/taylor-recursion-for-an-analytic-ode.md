@@ -13,7 +13,7 @@ Put $d_0=b$ and $d_j=F_j(a,d_0,\ldots,d_{j-1})$ for $j\ge1$. Then $d_j=w^{(j)}(a
 
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [The divided differences at the base point are the Taylor coefficients](../cauchy-theory/isolated-singularities/iterate-dslope-self.md)
+- [The divided differences at the base point are the Taylor coefficients](../cauchy-theory/zeros-isolated-singularities-and-laurent-series/isolated-singularities/iterate-dslope-self.md)
 
 ## Proof depends on
 

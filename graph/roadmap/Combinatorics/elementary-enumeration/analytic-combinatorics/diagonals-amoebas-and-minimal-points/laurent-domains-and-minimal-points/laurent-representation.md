@@ -16,7 +16,7 @@ First prove the iterated Cauchy formula on a product of annuli whose closure lie
 ## Proof depends on
 
 - [Laurent coefficients from a log-modulus fibre](laurent-coefficients-on-a-fibre.md)
-- [Laurent expansion on an annulus](../../../../../Analysis/complex-analysis/cauchy-theory/laurent-expansion.md)
+- [Laurent expansion on an annulus](../../../../../Analysis/complex-analysis/cauchy-theory/zeros-isolated-singularities-and-laurent-series/laurent-expansion.md)
 - [Logarithmic convexity of Laurent convergence](log-convex-laurent-convergence.md)
 
 ## Sources

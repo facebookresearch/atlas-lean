@@ -16,7 +16,7 @@ There is an $A\ge1$ with $N_1(t,t+1)\le A\log(|t|+3)$ for every real $t$. These 
 ## Proof depends on
 
 - [Zeros of the xi derivative lie in the open critical strip](zeros-of-the-xi-derivative-in-the-open-critical-strip.md)
-- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
 
 ## Expansion
 

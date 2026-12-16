@@ -18,8 +18,8 @@ form a basis of solutions on the slit disc $0<|z-a|<r$, $-\pi<\arg(z-a)<\pi$.
 ## Proof depends on
 
 - [Fundamental matrix at an isolated singularity](fundamental-matrix-at-an-isolated-singularity.md)
-- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../cauchy-theory/isolated-singularities/riemann-removable-singularity.md)
-- [Laurent expansion on an annulus](../cauchy-theory/laurent-expansion.md)
+- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../cauchy-theory/zeros-isolated-singularities-and-laurent-series/isolated-singularities/riemann-removable-singularity.md)
+- [Laurent expansion on an annulus](../cauchy-theory/zeros-isolated-singularities-and-laurent-series/laurent-expansion.md)
 
 ## Expansion
 

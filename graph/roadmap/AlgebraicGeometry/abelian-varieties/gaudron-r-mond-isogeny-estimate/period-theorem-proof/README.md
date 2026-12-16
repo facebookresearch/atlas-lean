@@ -38,7 +38,7 @@ estimate](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mo
 [Comparison of the constants of the polarized matrix
 lemma](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/polarized-matrix-lemma-constant-le.md),
 [Hermite's interpolation formula on
-circles](../../../../Analysis/complex-analysis/cauchy-theory/hermite-interpolation-formula-circles.md),
+circles](../../../../Analysis/complex-analysis/cauchy-theory/complex-integration-and-cauchy-s-theorem/hermite-interpolation-formula-circles.md),
 [Numerical estimates for the interpolation
 lemma](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/interpolation-numerics.md),
 [An elementary bound for a quadratic

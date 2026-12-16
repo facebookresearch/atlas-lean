@@ -13,7 +13,7 @@ the [homotopy invariance of the Fredholm index](operator-theory/compact-and-fred
 and the [Courant–Fischer min–max theorem](operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/README.md).
 
 [Complex analysis](complex-analysis/README.md) runs from [Cauchy theory](complex-analysis/cauchy-theory/README.md) and
-the [great Picard theorem](complex-analysis/cauchy-theory/great-picard-theorem/README.md) through the
+the [great Picard theorem](complex-analysis/cauchy-theory/zeros-isolated-singularities-and-laurent-series/great-picard-theorem/README.md) through the
 [Riemann mapping theorem](complex-analysis/geometric-function-theory/riemann-mapping-theorem/README.md) to the Hardy,
 Bergman, Dirichlet and Fock [spaces of analytic functions](complex-analysis/analytic-function-spaces/README.md).
 [Harmonic analysis](harmonic-analysis/README.md) covers [Fourier series](harmonic-analysis/fourier-series/README.md),

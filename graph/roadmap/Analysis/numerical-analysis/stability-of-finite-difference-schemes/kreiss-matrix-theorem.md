@@ -14,7 +14,7 @@ Let $A$ be a complex square matrix indexed by a finite type with $N$ elements, l
 
 ## Proof depends on
 
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): applied to $w \mapsto (I - wA)^{-1}$, whose power-series coefficients $A^n$ are given by Cauchy integrals.
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../complex-analysis/cauchy-theory/complex-integration-and-cauchy-s-theorem/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): applied to $w \mapsto (I - wA)^{-1}$, whose power-series coefficients $A^n$ are given by Cauchy integrals.
 
 ## Sources
 

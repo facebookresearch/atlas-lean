@@ -16,7 +16,7 @@ A good expansion of this node links each prerequisite of its proof: the holomorp
 
 ## Proof depends on
 
-- [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../cauchy-theory/maximum-modulus-principle.md)
+- [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../cauchy-theory/maximum-modulus-and-three-circles-theorems/maximum-modulus-principle.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 
 ## Sources

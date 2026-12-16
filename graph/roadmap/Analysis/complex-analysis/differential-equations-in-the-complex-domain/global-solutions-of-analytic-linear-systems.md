@@ -12,7 +12,7 @@ Its Taylor series about $a$ converges to $w$ throughout the largest open disc ce
 
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)
 - [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../cauchy-theory/complex-integration-and-cauchy-s-theorem/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 
 ## Expansion
 

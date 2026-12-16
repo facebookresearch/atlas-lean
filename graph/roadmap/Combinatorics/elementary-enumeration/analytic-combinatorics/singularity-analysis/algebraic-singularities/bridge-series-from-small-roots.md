@@ -10,7 +10,7 @@ For weighted finite-jump walks the bridge series is given for sufficiently small
 ## Proof depends on
 
 - [Bridge series from a constant term](constant-term-bridge-series.md)
-- [Circle integrals of functions with simple poles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/circle-integral-eq-sum-residue-of-simple.md)
+- [Circle integrals of functions with simple poles](../../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/residue-theorem/circle-integral-eq-sum-residue-of-simple.md)
 
 ## Sources
 

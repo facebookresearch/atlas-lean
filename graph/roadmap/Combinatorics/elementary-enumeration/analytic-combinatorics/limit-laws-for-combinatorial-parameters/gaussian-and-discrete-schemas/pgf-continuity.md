@@ -13,8 +13,8 @@ Both of the latter limits are uniform in $k$.
 ## Proof depends on
 
 - [Series form of the probability generating function](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf-eq-tsum.md)
-- [Vitali's convergence theorem](../../../../../Analysis/complex-analysis/cauchy-theory/normal-families/vitali.md)
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [Vitali's convergence theorem](../../../../../Analysis/complex-analysis/cauchy-theory/sequences-and-normal-families/normal-families/vitali.md)
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/complex-integration-and-cauchy-s-theorem/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Convergence of laws on the nonnegative integers](discrete-law-convergence.md)
 
 ## Sources

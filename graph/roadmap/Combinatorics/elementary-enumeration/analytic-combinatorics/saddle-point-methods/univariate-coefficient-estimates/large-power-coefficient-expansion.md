@@ -16,7 +16,7 @@ The factor $1+o(1)$ has an asymptotic expansion in integer powers of $1/n$: for 
 
 ## Proof depends on
 
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/complex-integration-and-cauchy-s-theorem/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Angular Taylor expansion of the logarithm](logarithm-on-coefficient-circle.md)
 - [Mean and variance of the Boltzmann size](boltzmann-size-moments.md)
 - [Gaussian integral](../../../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)

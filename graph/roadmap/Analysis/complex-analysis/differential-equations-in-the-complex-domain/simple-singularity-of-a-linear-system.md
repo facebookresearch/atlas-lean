@@ -6,8 +6,8 @@ Let $A$ be a complex square matrix of functions holomorphic on a punctured disc 
 
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability.
-- [Classification of isolated singularities](../cauchy-theory/isolated-singularity-trichotomy.md)
-- [Laurent expansion on an annulus](../cauchy-theory/laurent-expansion.md)
+- [Classification of isolated singularities](../cauchy-theory/zeros-isolated-singularities-and-laurent-series/isolated-singularity-trichotomy.md)
+- [Laurent expansion on an annulus](../cauchy-theory/zeros-isolated-singularities-and-laurent-series/laurent-expansion.md)
 
 ## Sources
 

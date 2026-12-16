@@ -13,7 +13,7 @@ A holomorphic triple $P$ on a disc supplies three harmonic functions by taking r
 ## Depends on
 
 - [Harmonic position in conformal parameters](harmonic-position.md)
-- [Integration of a derivative along a complex path](../../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md)
+- [Integration of a derivative along a complex path](../../../../../../Analysis/complex-analysis/cauchy-theory/complex-integration-and-cauchy-s-theorem/contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md)
 
 ## Proof depends on
 

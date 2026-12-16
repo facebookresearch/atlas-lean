@@ -23,8 +23,8 @@ $$
 - [Analytic factor of a fundamental matrix at a simple singularity](analytic-factor-at-a-simple-singularity.md)
 - [Power of a complex variable with a matrix exponent](power-of-a-complex-variable-with-matrix-exponent.md)
 - [Matrix of an endomorphism on a Jordan chain](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/to-matrix-eq-jordan-block.md)
-- [Laurent expansion on an annulus](../cauchy-theory/laurent-expansion.md)
-- [Residue of a function at a point](../cauchy-theory/residue-theorem/residue.md)
+- [Laurent expansion on an annulus](../cauchy-theory/zeros-isolated-singularities-and-laurent-series/laurent-expansion.md)
+- [Residue of a function at a point](../cauchy-theory/residues-and-the-argument-principle/residue-theorem/residue.md)
 - [Eigenvector of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
 
 ## Proof depends on

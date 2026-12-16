@@ -59,7 +59,7 @@ It also writes out these steps of its own proof:
 ## Proof depends on
 
 - [Smooth vectors and K-finite vectors of continuous representations](../../lie-and-topological-representations/smooth-and-k-finite-vectors.md), for the continuous isotypic projections in the lowest $K$-type argument
-- [Locally uniform limits of holomorphic functions are holomorphic](../../../Analysis/complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md), for the Weierstrass theorem in one variable, for the Fréchet topology
+- [Locally uniform limits of holomorphic functions are holomorphic](../../../Analysis/complex-analysis/cauchy-theory/sequences-and-normal-families/locally-uniform-limit-of-holomorphic.md), for the Weierstrass theorem in one variable, for the Fréchet topology
 
 ## Sources
 

@@ -15,7 +15,7 @@ On the inverse image of a sufficiently small disc centred at $0$ in this coordin
 
 ## Proof depends on
 
-- [Local normal form](../../../../../Analysis/complex-analysis/cauchy-theory/local-normal-form-of-holomorphic-functions/exists-eq-add-pow-of-analytic-order-at-e.md)
+- [Local normal form](../../../../../Analysis/complex-analysis/cauchy-theory/zeros-isolated-singularities-and-laurent-series/local-normal-form-of-holomorphic-functions/exists-eq-add-pow-of-analytic-order-at-e.md)
 
 ## Sources
 

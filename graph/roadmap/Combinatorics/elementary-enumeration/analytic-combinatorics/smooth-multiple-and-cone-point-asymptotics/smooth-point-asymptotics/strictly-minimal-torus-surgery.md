@@ -9,7 +9,7 @@ Let $F=P/Q$ be reduced in $d\ge2$ variables, and let $a_r$ be the coefficients o
 - [Minimal points of a Laurent expansion](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/minimal-point-of-a-laurent-expansion.md)
 - [Contributing smooth minimal points](contributing-smooth-minimal-points.md)
 - [Nondegeneracy of a smooth critical point](nondegeneracy-of-a-smooth-critical-point.md)
-- [Residue of a function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/residue.md)
+- [Residue of a function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/residue-theorem/residue.md)
 
 ## Proof depends on
 
@@ -19,7 +19,7 @@ Let $F=P/Q$ be reduced in $d\ge2$ variables, and let $a_r$ be the coefficients o
 - [Convergence-boundary fibres meet the singular locus](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/boundary-fibres-meet-the-singular-locus.md)
 - [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
 - [Logarithmic equations for a smooth critical point](logarithmic-critical-equations.md)
-- [Residue theorem for a curve winding once around its inside](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu.md)
+- [Residue theorem for a curve winding once around its inside](../../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu.md)
 
 ## Sources
 

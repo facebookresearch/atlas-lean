@@ -30,7 +30,7 @@ A deck transformation of a connected cover is determined by the image of one poi
 
 ## Proof depends on
 
-- [Rouché's theorem on a disc](../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
+- [Rouché's theorem on a disc](../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/rouch-s-theorem/rouche-closed-ball.md)
 - [Based fundamental group under homotopy equivalence](../../not-yet-classified/fundamental-group-iso/mul-equiv-of-homotopy-equiv-at.md)
 
 ## Sources

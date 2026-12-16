@@ -9,7 +9,7 @@ Let $C$ be a hyperbolicity cone of a homogeneous polynomial $A$. At a real zero 
 ## Proof depends on
 
 - [Geometry of a hyperbolicity cone](open-hyperbolicity-cone.md)
-- [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
+- [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/rouch-s-theorem/rouche-closed-ball.md)
 - [Tube criterion for directional hyperbolicity](tube-criterion-for-hyperbolicity.md)
 
 ## Sources

@@ -17,7 +17,7 @@ where $\Lambda$ is the von Mangoldt function and $\psi=\Gamma'/\Gamma$. In parti
 
 ## Proof depends on
 
-- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
 - [Local primitive L-function zero count](primitive-dirichlet-dyadic-zero-count.md)
 
 ## Expansion

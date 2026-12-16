@@ -15,8 +15,8 @@ there is exactly one analytic solution of $w'(z)=f(z,w(z))$ with $w(a)=b$.
 
 ## Proof depends on
 
-- [Cauchy's theorem for a curve minus small circles](../cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
-- [Locally uniform limits of holomorphic functions are holomorphic](../cauchy-theory/locally-uniform-limit-of-holomorphic.md)
+- [Cauchy's theorem for a curve minus small circles](../cauchy-theory/residues-and-the-argument-principle/residue-theorem/curve-integral-eq-sum-circle-integral.md)
+- [Locally uniform limits of holomorphic functions are holomorphic](../cauchy-theory/sequences-and-normal-families/locally-uniform-limit-of-holomorphic.md)
 
 ## Expansion
 

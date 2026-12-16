@@ -14,12 +14,12 @@ On a small circle about $\alpha$ avoiding $0$, the residue integral is the Cauch
 
 ## Depends on
 
-- [Residue of a function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/residue.md)
+- [Residue of a function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/residue-theorem/residue.md)
 
 ## Proof depends on
 
-- [The residue as a circle integral](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/residue-eq-circle-integral.md)
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [The residue as a circle integral](../../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/residue-theorem/residue-eq-circle-integral.md)
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/complex-integration-and-cauchy-s-theorem/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 
 ## Sources
 

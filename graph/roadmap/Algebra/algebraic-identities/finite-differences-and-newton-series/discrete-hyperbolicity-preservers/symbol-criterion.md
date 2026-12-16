@@ -24,7 +24,7 @@ There is no sign restriction on the roots of the input $p$.
 
 - Brändén–Krasikov–Shapiro, §1, Theorem 2, p. 2, and §2, p. 6: the first-order shift result for each positive symbol root, together with translations for zero roots, gives the sufficiency direction by composition.
 - [Generalized falling factorial](../../../../Combinatorics/stirling-bell-eulerian/generalized-stirling-numbers/hsu-shiue-generalized-stirling-numbers/generalized-falling-factorial.md), with unit increment, for the test polynomials in the necessity proof (§2, p. 6).
-- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md), for persistence of zeros near an isolated root of the limit polynomial. The authors use Hurwitz's theorem on continuity of zeros with equation (5) in §2, p. 6, to obtain real-rootedness of the symbol and to exclude a negative symbol root using the mesh condition.
+- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/rouch-s-theorem/rouche-closed-ball.md), for persistence of zeros near an isolated root of the limit polynomial. The authors use Hurwitz's theorem on continuity of zeros with equation (5) in §2, p. 6, to obtain real-rootedness of the symbol and to exclude a negative symbol root using the mesh condition.
 
 ## Expansion
 

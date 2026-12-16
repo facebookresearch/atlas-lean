@@ -14,7 +14,7 @@ On a possibly unbounded polydisc $\Delta\subseteq\mathbb C^n$, let $\eta$ be a s
 - [Existence of smooth partitions of unity](../../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 - [Cauchy estimates on a polydisc, along complex lines](../../holomorphic-functions-of-several-variables-are-a/norm-iterated-fderiv-apply-diag-le-of-po.md)
 - [Iterated Deriv comp line](../../holomorphic-functions-of-several-variables-are-a/iterated-deriv-comp-line.md)
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../cauchy-theory/complex-integration-and-cauchy-s-theorem/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Tail of a geometric series](../../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md)
 - [Weierstrass convergence theorem in several variables](../../locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md)
 

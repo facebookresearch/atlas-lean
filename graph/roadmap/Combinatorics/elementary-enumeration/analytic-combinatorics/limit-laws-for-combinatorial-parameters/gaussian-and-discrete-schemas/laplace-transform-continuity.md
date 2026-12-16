@@ -12,7 +12,7 @@ Missing: the common holomorphic strip and identification of the limit there for 
 
 ## Proof depends on
 
-- [Vitali's convergence theorem](../../../../../Analysis/complex-analysis/cauchy-theory/normal-families/vitali.md)
+- [Vitali's convergence theorem](../../../../../Analysis/complex-analysis/cauchy-theory/sequences-and-normal-families/normal-families/vitali.md)
 - [Lévy's continuity theorem](../../../../../Probability/characteristic-functions/levy-continuity-theorem/levy-continuity-of-char-fun.md)
 
 ## Sources

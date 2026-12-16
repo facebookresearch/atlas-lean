@@ -16,7 +16,7 @@ For some $A\ge1$ depending on the fixed modulus and character, $N_\chi(t,t+1)\le
 
 ## Proof depends on
 
-- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
 
 ## Expansion
 

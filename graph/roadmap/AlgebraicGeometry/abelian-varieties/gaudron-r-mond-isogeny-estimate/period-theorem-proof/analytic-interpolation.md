@@ -22,7 +22,7 @@ theorem](key-theorem.md).
 
 Their proof (pp. 15–16): for $S = 1$ the statement is a tautology, so let $S \ge 2$, $P =
 \prod_{j = 1 - S}^{S - 1} (X - j)$ and $Q = P^T$. Apply [Hermite's interpolation
-formula](../../../../Analysis/complex-analysis/cauchy-theory/hermite-interpolation-formula-circles.md) at the points $z$ with $\min(\lvert z \rvert, 2 \lvert 1 -
+formula](../../../../Analysis/complex-analysis/cauchy-theory/complex-integration-and-cauchy-s-theorem/hermite-interpolation-formula-circles.md) at the points $z$ with $\min(\lvert z \rvert, 2 \lvert 1 -
 z \rvert, 2 \lvert 1 + z \rvert) = 1$, which lie at distance at least $\varepsilon$ from the small
 circles $\Gamma_j$. On $\Gamma = \{ \lvert \zeta \rvert = S \}$, $\lvert \zeta - z \rvert \ge S -
 3/2 \ge S/4$ and $\lvert Q(\zeta) \rvert \ge (2S - 1)!^T$, so the integral over $\Gamma$ is at most
@@ -39,7 +39,7 @@ $\varepsilon = 1/12$ and the [numerical estimates](../../../../Analysis/inequali
 ## Proof depends on
 
 - [Bounds for the interpolation polynomial](interpolation-polynomial.md) (Lemme 5.2)
-- [Hermite's interpolation formula on circles](../../../../Analysis/complex-analysis/cauchy-theory/hermite-interpolation-formula-circles.md)
+- [Hermite's interpolation formula on circles](../../../../Analysis/complex-analysis/cauchy-theory/complex-integration-and-cauchy-s-theorem/hermite-interpolation-formula-circles.md)
 - [Numerical estimates for the interpolation lemma](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/interpolation-numerics.md)
 
 ## Sources

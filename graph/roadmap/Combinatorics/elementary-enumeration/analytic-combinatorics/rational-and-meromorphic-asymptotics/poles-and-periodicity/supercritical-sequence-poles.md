@@ -22,7 +22,7 @@ Prerequisites still to attach: the [local analytic zero factorisation](https://g
 - [The period of a support is the gcd of its gaps](support-period-gcd.md)
 - [Factorisation on a single residue class](span-factorisation.md)
 - [Equality in the radial bound for a nonnegative series](radial-equality-nonnegative-series.md)
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/complex-integration-and-cauchy-s-theorem/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 
 ## Sources
 

@@ -16,7 +16,7 @@ and $N(t,t+1)\le A\log(|t|+3)$ for **all** real $t$ and some $A\ge1$. In the fir
 
 ## Proof depends on
 
-- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/residues-and-the-argument-principle/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
 
 ## Expansion
 

@@ -5,8 +5,8 @@ Consider the equation $y''+p(z)y'+q(z)y=0$ at an isolated singular point, taken 
 ## Depends on
 
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability.
-- [Classification of isolated singularities](../cauchy-theory/isolated-singularity-trichotomy.md)
-- [Laurent expansion on an annulus](../cauchy-theory/laurent-expansion.md)
+- [Classification of isolated singularities](../cauchy-theory/zeros-isolated-singularities-and-laurent-series/isolated-singularity-trichotomy.md)
+- [Laurent expansion on an annulus](../cauchy-theory/zeros-isolated-singularities-and-laurent-series/laurent-expansion.md)
 
 ## Sources
 
