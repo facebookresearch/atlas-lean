@@ -9,7 +9,7 @@ All labels are initially white. For a finite sample, its transitions are:
 - Each active block becomes dormant at rate $c$, preserving every individual's colour.
 - Each dormant block becomes active at rate $cK$, colouring all its individuals blue.
 
-The process on $\mathbb N$ is obtained from the consistent finite-sample laws by projective extension.
+The process on $\mathbb N$ is the Markov process whose law is the projective limit of these finite-sample laws.
 Let $\underline N_t$ and $\underline M_t$ count active and dormant blocks, respectively, that contain
 at least one white individual.
 
