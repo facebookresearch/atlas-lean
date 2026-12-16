@@ -17,7 +17,9 @@ public import Mathlib.Data.Fintype.Basic
 
 With one tile and every pair allowed, the instance is solvable; with no allowed horizontal pair,
 or with no tiles at all, it is not. With two tiles and only unequal neighbours allowed, the
-checkerboard colouring by the parity of $i + j$ is a solution.
+checkerboard colouring by the parity of $i + j$ is a solution. The general solvability takes an
+infinite type of tiles too: on the natural numbers with strictly increasing neighbours, the tiling
+$(i, j) \mapsto i + j$ is a solution.
 -/
 
 @[expose] public section
@@ -47,5 +49,11 @@ example : (quadrant_tiling_problem_wanted Bool {p | p.1 ≠ p.2} {p | p.1 ≠ p.
     ⟨fun p => decide (Even (p.1 + p.2)), fun i j => ⟨?_, ?_⟩⟩
   · simp [Nat.add_right_comm i 1 j, Nat.even_add_one]
   · simp [← Nat.add_assoc, Nat.even_add_one]
+
+-- Infinitely many tiles, outside the hypotheses of `quadrant_tiling_problem_wanted`: the natural
+-- numbers with strictly increasing neighbours are tiled by `(i, j) ↦ i + j`.
+example : HasQuadrantTiling ℕ {p | p.1 < p.2} {p | p.1 < p.2} :=
+  ⟨fun p => p.1 + p.2, fun i j =>
+    ⟨show i + j < i + 1 + j by omega, show i + j < i + (j + 1) by omega⟩⟩
 
 end CSLibExtTest.Computability.Decidability.QuadrantTiling
