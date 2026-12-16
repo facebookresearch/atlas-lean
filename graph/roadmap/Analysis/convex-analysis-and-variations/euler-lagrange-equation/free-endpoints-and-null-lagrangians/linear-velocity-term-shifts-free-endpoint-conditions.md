@@ -6,7 +6,7 @@ $$
  I_\alpha(u)=\int_0^1\left(\tfrac12(u')^2+\alpha u'-fu\right)\,dx,
 $$
 
-a $C^2$ stationary curve with free endpoints satisfies $-u''-f=0$ on $(0,1)$ and $u'(0)+\alpha=u'(1)+\alpha=0$. The two endpoint derivatives are taken from inside $[0,1]$. The integrand $N(x,y,v)=v$ is null: its velocity derivative is one and its position derivative is zero.
+if $u\in C^2([0,1])$ and $\left.\frac{d}{d\varepsilon}I_\alpha(u+\varepsilon h)\right|_{0}=0$ for every $h\in C^1([0,1])$, then $-u''-f=0$ on $(0,1)$ and $u'(0)+\alpha=u'(1)+\alpha=0$. The two endpoint derivatives are taken from inside $[0,1]$. The integrand $N(x,y,v)=v$ is null: its velocity derivative is one and its position derivative is zero.
 
 ## Depends on
 
