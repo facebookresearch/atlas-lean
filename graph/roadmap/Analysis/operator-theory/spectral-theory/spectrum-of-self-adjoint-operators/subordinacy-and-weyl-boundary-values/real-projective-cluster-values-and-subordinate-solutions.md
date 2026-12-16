@@ -10,7 +10,7 @@ A zero denominator means the projective point at infinity. This is a subsequence
 
 - [Endpoint normalization of the Weyl solution](endpoint-normalization-of-the-weyl-solution.md)
 - [Truncated norms and sequential subordinacy](truncated-norms-and-sequential-subordinacy.md)
-- [The projective line is the one-point compactification](../../../../../Geometry/affine-and-projective-geometry/the-projective-line-as-a-line-with-a-point-at-in/homeomorph-projectivization.md): for real directions the real boundary together with the single point at infinity is the real projective line.
+- [The projective line is the one-point compactification](../../../../../Geometry/affine-and-projective-geometry/projective-line/one-point-compactification/homeomorph-projectivization.md): for real directions the real boundary together with the single point at infinity is the real projective line.
 
 ## Proof depends on
 
