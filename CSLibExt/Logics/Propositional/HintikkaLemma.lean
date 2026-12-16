@@ -17,9 +17,8 @@ Every Hintikka set of propositional formulas is satisfiable: the valuation makin
 variables of the set true satisfies every formula of the set. By induction on the formula, a
 formula of the set is true and a formula whose negation is in the set is false.
 
-Source: U. Waldmann, *Automated Reasoning*, lecture notes, Max Planck Institute for
-Informatics, winter semester 2019/20, Section 3.18, Lemma 3.54 (Hintikka's lemma) with its
-proof, p. 98.
+Source: [U. Waldmann, *Automated Reasoning I* (Section 3.18, Lemma 3.54, with its proof,
+p. 98)][waldmann2019ar1].
 -/
 
 @[expose] public section
@@ -31,8 +30,8 @@ variable {Atom : Type*}
 /-- **Hintikka's lemma.** Every Hintikka set $H$ of propositional formulas is satisfiable: some
 valuation makes every formula of $H$ true.
 
-Source: U. Waldmann, *Automated Reasoning*, lecture notes, Max Planck Institute for
-Informatics, winter semester 2019/20, Section 3.18, Lemma 3.54 (Hintikka's lemma), p. 98. -/
+Source: [U. Waldmann, *Automated Reasoning I* (Section 3.18, Lemma 3.54,
+p. 98)][waldmann2019ar1]. -/
 theorem IsHintikkaSet.satisfiable {H : Set (Formula Atom)} (hH : IsHintikkaSet H) :
     ∃ v : Atom → Bool, ∀ F ∈ H, F.evalBool v = true := by
   classical
