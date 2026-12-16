@@ -249,7 +249,7 @@ lemma psdlr_bind_eq (β h : ℝ) (hcons : FVConsistency d β h) (n : ℕ) :
   measurableSet_iUnion f hf ω ω' h := by
     simp only [Set.mem_iUnion]; exact exists_congr (fun i => hf i ω ω' h)
 
-lemma outsideSigma_le_invariant {E : Type*} [Countable E] (Λ : Set E) :
+lemma outsideSigma_le_invariant {E : Type*} (Λ : Set E) :
     outsideSigma Λ ≤ outsideInvariantMS Λ := by
   refine iSup₂_le (fun e he => ?_)
   rintro s ⟨t, _, rfl⟩ ω ω' hagree

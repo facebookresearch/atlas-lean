@@ -36,6 +36,6 @@ $\mathfrak p$ viewed as a fractional ideal in $K$. -/
 theorem smul_asIdeal_coe (g : G) (p : PrimeSpectrum R) :
     FractionalIdeal.coeIdeal (S := R⁰) (P := K) (g • p).asIdeal =
       g • FractionalIdeal.coeIdeal (S := R⁰) (P := K) p.asIdeal := by
-  rw [smul_asIdeal, FractionalIdeal.smul_coeIdeal]
+  rw [PrimeSpectrum.asIdeal_smul, FractionalIdeal.smul_coeIdeal]
 
 end PrimeSpectrum
