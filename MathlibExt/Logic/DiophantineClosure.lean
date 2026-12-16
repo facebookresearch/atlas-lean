@@ -263,7 +263,7 @@ defined by a universal formula.
 The proof: if $y \in J$ exactly when $P(y, z) = 0$ for some $z$, then $x$ has an inverse in $J$
 exactly when $P(y, z) = 0$ and $x y - 1 = 0$ for some $y, z$.
 
-Source: [J. Koenigsmann, *Defining $\mathbb{Z}$ in $\mathbb{Q}$* (preprint arXiv:1011.3424v2, p. 15,
+Source: [J. Koenigsmann, *Defining ℤ in ℚ* (preprint arXiv:1011.3424v2, p. 15,
 Lemma 17(a) and its proof)][koenigsmann2016defining]. -/
 theorem isDiophantineSet_compl_setOf_not_exists_mul_eq_one (φ : A →+* R) {J : Set R}
     (hJ : IsDiophantineSet φ J) :

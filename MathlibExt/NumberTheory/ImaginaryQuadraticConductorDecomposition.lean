@@ -43,7 +43,7 @@ imaginary quadratic discriminant $D_K$ with $D = f^2 D_K$.
 Fowler takes $D_K$ to be the discriminant of $K = \mathbb{Q}(\sqrt{D})$.
 
 Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
-$\mathbb{C}^n$* (proof of Proposition 2.7, p. 615)][fowler2026andreoort]. -/
+ℂⁿ* (proof of Proposition 2.7, p. 615)][fowler2026andreoort]. -/
 public theorem exists_conductor_decomposition {D : ℤ}
     (hD : IsImaginaryQuadraticDiscriminant D) :
     Nonempty (ImaginaryQuadraticDiscriminantDecomposition D) := by
