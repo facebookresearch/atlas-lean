@@ -100,10 +100,9 @@ open Cslib.LTL Filter
 universe u v w
 
 /-- **Architectures.** An architecture $(P, env, V, I, O)$ with $k$ system processes has the
-processes $P = \{env, 1, \dots, k\}$, represented by `Option (Fin k)` (`none` is $env$ and
-`some i` is the system process $i + 1$), a type $V$ of Boolean variables, an input set
-$I_i \subseteq V$ for each system process $i$ (`inputs i`) and an output set $O_p \subseteq V$
-for each process $p \in P$ (`outputs p`), such that the $O_p$ partition $V$: every variable
+processes $P = \{env, 1, \dots, k\}$, the environment and the system processes, a type $V$ of
+Boolean variables, an input set $I_i \subseteq V$ for each system process $i$ and an output set
+$O_p \subseteq V$ for each process $p \in P$, such that the $O_p$ partition $V$: every variable
 lies in exactly one $O_p$ (the sets are pairwise disjoint and cover $V$; some may be empty).
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
@@ -118,13 +117,12 @@ structure Architecture (k : ℕ) (V : Type u) where
   /-- Every variable is an output of exactly one process. -/
   existsUnique_mem_outputs : ∀ v : V, ∃! p : Option (Fin k), v ∈ outputs p
 
-/-- **Implementations.** An implementation of a process with input set $I$ (the type `In`) and
-output set $O$ (the type `Out`) is a labeled transition system $(T, t, \delta, o)$: a set $T$ of
-states (the type `State`), an initial state $t \in T$ (`start`), a transition function
-$\delta : T \times 2^{I} \to T$ (`step`) and a labeling $o : T \to 2^{O}$ (`out`); that is, a
-Moore machine (`Cslib.Automata.MooreMachine`) with input alphabet $2^I$ and output alphabet
-$2^O$. The implementation of the system process $i$ of an architecture has `In = I_i` and
-`Out = O_i`.
+/-- **Implementations.** An implementation of a process with input set $I$ and output set $O$
+is a labeled transition system $(T, t, \delta, o)$: a set $T$ of states, an initial state
+$t \in T$, a transition function $\delta : T \times 2^{I} \to T$ and a labeling
+$o : T \to 2^{O}$; that is, a Moore machine with input alphabet $2^I$ and output alphabet $2^O$.
+The implementation of the system process $i$ of an architecture has the input set $I_i$ and the
+output set $O_i$.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -275,10 +273,10 @@ def AsyncArchitecture.IsAsynchronous {k : ℕ} {V : Type u} (A : AsyncArchitectu
 
 /-- **Token rings.** A token ring with $k$ system processes is an asynchronous architecture
 with an output $\mathit{send}_i \in O_i \cap I_{i+1}$ for each system process $i$, indices
-taken modulo $k$ (`finRotate k i` is $i + 1$), such that the only communication between
-system processes is the token: if $i \ne j$ and a variable $v \in O_i$ is an input of $j$, then
-$j = i + 1$ and $v = \mathit{send}_i$. The token-passing discipline of the runs is
-`TokenRing.IsRun`.
+taken modulo $k$, such that the only communication between system processes is the token: if
+$i \ne j$ and a variable $v \in O_i$ is an input of $j$, then $j = i + 1$ and
+$v = \mathit{send}_i$. The token-passing discipline is part of the runs of a token ring, defined
+below.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -318,7 +316,7 @@ def deliveredLabel {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Typ
 /-- **Transition of a token ring.** For implementations $M_i$ of the system processes of a
 token ring, a global state $x$, a token holder $h$ and an environment output $e$, every process
 moves by its own transition function on its inputs, reading the delivered outputs $d(x, h)$
-(`deliveredLabel`): the successor state has the components
+defined above: the successor state has the components
 $\delta_i(x_i, (d(x, h) \cup e) \cap I_i)$.
 
 This makes the composition of the source's Section 2.1 precise for token rings, with the
@@ -378,9 +376,9 @@ def Admissible {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Type v}
 /-- **Runs of a token ring.** A run of implementations $M_i$ of the system processes of a token
 ring consists of global states $(x_t)_t$, token holders $(h_t)_t$ and environment outputs
 $(e_t)_t$ with: $x_0 = (t_i)_i$ the initial states; $h_0$ the process $1$ (index $0$);
-$e_t \subseteq O_{env}$ admissible at $(x_t, h_t)$ (`Admissible`); $x_{t+1}$ the transition
-of $x_t$ with holder $h_t$ under $e_t$ (`step`); and $h_{t+1} = h_t + 1$ if the step passes the
-token (`PassesToken`), $h_{t+1} = h_t$ otherwise.
+$e_t \subseteq O_{env}$ admissible at $(x_t, h_t)$, as defined above; $x_{t+1}$ the
+transition of $x_t$ with holder $h_t$ under $e_t$; and $h_{t+1} = h_t + 1$ if the step passes
+the token, $h_{t+1} = h_t$ otherwise.
 
 This makes the token rings of the source's Section 2.1 precise: the token is part of the run,
 not of the states of the processes. That it starts at process $1$ is the source's assumption,
@@ -410,7 +408,7 @@ structure IsRun {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Type v
 
 /-- **Satisfaction of an LTL formula by a token ring.** Implementations $M_i$ of the system
 processes of a token ring satisfy an LTL formula $\varphi$ over $V$ when the word
-$t \mapsto o(x_t) \cup e_t$ of every run (`IsRun`) satisfies $\varphi$.
+$t \mapsto o(x_t) \cup e_t$ of every run satisfies $\varphi$.
 
 The word records only the variables, not the token holders $h_t$, so a formula over $V$ cannot
 mention the token; the source's encoding in Section 4.2 instead has a token variable
@@ -427,8 +425,8 @@ def Satisfies {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → Type v}
     Word.Satisfies (fun σ v => v ∈ σ) (R.toArchitecture.trace M x e) φ
 
 /-- **Fair token passing.** Implementations $M_i$ of the system processes of a token ring have
-fair token passing when in every run (`IsRun`) in which every scheduling variable $s_j$ is true
-infinitely often, infinitely many steps pass the token (`PassesToken`).
+fair token passing when in every run in which every scheduling variable $s_j$ is true
+infinitely often, infinitely many steps pass the token.
 
 The source uses fair token passing in Theorem 3.2 without defining it, and the definition is
 chosen here. The source's Section 5.1 glosses it, for token-passing networks, as every process
@@ -452,8 +450,8 @@ def FairTokenPassing {k : ℕ} {V : Type u} (R : TokenRing k V) {T : Fin k → T
 
 end TokenRing
 
-/-- **Isomorphic processes.** Isomorphic copies of an input set $I$ (the type `In`) and an
-output set $O$ (the type `Out`) at the system processes of an architecture are, for each system
+/-- **Isomorphic processes.** Isomorphic copies of an input set $I$ and an output set $O$ at
+the system processes of an architecture are, for each system
 process $i$, injections $I \to V$ and $O \to V$ with ranges $I_i$ and $O_i$.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
@@ -496,10 +494,13 @@ def copy {k : ℕ} {V : Type u} {A : Architecture k V} {In Out : Type u} (C : Is
 $I$ and an output set $O$ at its system processes, an LTL formula $\varphi$ over $V$ is
 isomorphically realizable when one implementation $\mathcal{T}$ with input set $I$ and output
 set $O$ exists such that the composition $(\mathcal{T}, \dots, \mathcal{T})$, the copy of
-$\mathcal{T}$ at every system process, satisfies $\varphi$ (`Architecture.Satisfies`).
+$\mathcal{T}$ at every system process, satisfies $\varphi$: every run of the synchronous
+composition, under every sequence of environment outputs, produces a word that satisfies
+$\varphi$.
 
-This uses the synchronous composition, with neither the token discipline nor asynchrony; for the
-token rings $\Pi(n)$, isomorphic realizability is `ParamTokenRing.IsomorphicallyRealizableAt`.
+This uses the synchronous composition, with neither the token discipline nor asynchrony;
+isomorphic realizability in the token rings $\Pi(n)$ of a parameterized token ring is defined
+separately.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -511,8 +512,8 @@ def IsomorphicallyRealizable {k : ℕ} {V : Type u} {A : Architecture k V} {In O
 
 end IsoCopies
 
-/-- **Quantifiers of indexed LTL.** The universal quantifier $\forall$ (`all`) and the
-existential quantifier $\exists$ (`ex`) over indices.
+/-- **Quantifiers of indexed LTL.** The universal quantifier $\forall$ and the existential
+quantifier $\exists$ over indices.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -524,8 +525,8 @@ inductive Quantifier
   deriving DecidableEq
 
 /-- **Index terms.** An index term over the index variables $x_0, \dots, x_{m-1}$ is
-$x + c$ for an index variable $x$ (`var`) and an integer offset $c$ (`offset`), read modulo
-the size of the ring.
+$x + c$ for an index variable $x$ and an integer offset $c$, read modulo the size of the
+ring.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -540,7 +541,7 @@ structure IndexTerm (m : ℕ) where
 /-- **Value of an index term.** In a ring of size $n$, under an assignment
 $\nu : \{x_0, \dots, x_{m-1}\} \to \{0, \dots, n - 1\}$, the term $x + c$ has the value
 $\nu(x) + c$ modulo $n$: the image of $\nu(x)$ under the $c$-th power of the rotation
-$i \mapsto i + 1$ (`finRotate n`).
+$i \mapsto i + 1$ of $\{0, \dots, n - 1\}$.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -549,9 +550,9 @@ parameterized synthesis). -/
 def IndexTerm.eval {m n : ℕ} (t : IndexTerm m) (ν : Fin m → Fin n) : Fin n :=
   (finRotate n ^ t.offset) (ν t.var)
 
-/-- **Atoms of indexed LTL.** An atom over the template variables `Name` and the index
-variables $x_0, \dots, x_{m-1}$ is an indexed variable $a_t$ for $a \in$ `Name` and an index
-term $t$ (`var a t`), or an equality $t = t'$ of index terms (`eq t t'`).
+/-- **Atoms of indexed LTL.** An atom over a set $N$ of template variables and the index
+variables $x_0, \dots, x_{m-1}$ is an indexed variable $a_t$ for $a \in N$ and an index term
+$t$, or an equality $t = t'$ of index terms.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -591,8 +592,8 @@ def Quantifier.PrefixHolds {n : ℕ} :
   | .all :: qs, P => ∀ i : Fin n, PrefixHolds qs fun ν => P (Fin.cons i ν)
   | .ex :: qs, P => ∃ i : Fin n, PrefixHolds qs fun ν => P (Fin.cons i ν)
 
-/-- **Parameterized specifications.** A parameterized specification over the template variables
-`Name` is a prenex indexed LTL sentence $Q_0 x_0 \dots Q_{m-1} x_{m-1}.\ \psi$: a list of
+/-- **Parameterized specifications.** A parameterized specification over a set $N$ of template
+variables is a prenex indexed LTL sentence $Q_0 x_0 \dots Q_{m-1} x_{m-1}.\ \psi$: a list of
 quantifiers $Q_l \in \{\forall, \exists\}$, the $l$-th binding the index variable $x_l$, and an
 LTL formula $\psi$ (the matrix) whose atoms are indexed atoms over $x_0, \dots, x_{m-1}$.
 
@@ -679,11 +680,11 @@ def forallSuccNe {Name : Type u} (φ : Formula (Name × Fin 3)) : ParamSpec Name
 
 end ParamSpec
 
-/-- **Parameterized token rings.** A parameterized token ring is given by a type `E` of names
-of environment outputs, a type `O` of names of system outputs with the token output
-$\mathit{send} \in O$, the set `envIn` $\subseteq E$ of environment outputs that a process
-reads, indexed by its own index, and the scheduling variable $s \in$ `envIn`. Its ring
-$\Pi(n)$ (`ring n`) has the system processes $1, \dots, n$ and the variables $a_i = (a, i)$ for
+/-- **Parameterized token rings.** A parameterized token ring is given by a set $E$ of names
+of environment outputs, a set $O$ of names of system outputs with the token output
+$\mathit{send} \in O$, the set $\mathit{envIn} \subseteq E$ of environment outputs that a
+process reads, indexed by its own index, and the scheduling variable $s \in \mathit{envIn}$.
+Its ring $\Pi(n)$ has the system processes $1, \dots, n$ and the variables $a_i = (a, i)$ for
 $a \in E \sqcup O$ and $i < n$: every environment output is indexed with all values, process
 $i$ has the outputs $O_i = \{o_i \mid o \in O\}$ and the inputs
 $I_i = \{\mathit{send}_{i-1}\} \cup \{e_i \mid e \in \mathit{envIn}\}$, so all processes have
@@ -710,8 +711,7 @@ structure ParamTokenRing (E O : Type u) where
 namespace ParamTokenRing
 
 /-- **The scheduling input of the template.** The input $s$ of the template input set
-$\{\mathit{rcv}\} \sqcup \mathit{envIn}$ (`Option envIn`, where `none` is the token-passing input
-$\mathit{rcv}$).
+$\{\mathit{rcv}\} \sqcup \mathit{envIn}$, where $\mathit{rcv}$ is the token-passing input.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -721,8 +721,8 @@ def schedIn {E O : Type u} (P : ParamTokenRing E O) : Option P.envIn :=
   some ⟨P.sched, P.sched_mem_envIn⟩
 
 /-- **Inputs of a process of $\Pi(n)$.** The copy at process $i$ of the template input set
-`Option envIn`: the token-passing input `none` becomes $\mathit{send}_{i-1}$ and the input
-$e \in \mathit{envIn}$ becomes $e_i$.
+$\{\mathit{rcv}\} \sqcup \mathit{envIn}$: the token-passing input $\mathit{rcv}$ becomes
+$\mathit{send}_{i-1}$ and the input $e \in \mathit{envIn}$ becomes $e_i$.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -796,7 +796,8 @@ def ring {E O : Type u} (P : ParamTokenRing E O) (n : ℕ) : TokenRing n ((E ⊕
     · simp [inCopy, outCopy] at ha
 
 /-- **The isomorphic processes of $\Pi(n)$.** The copies at the process $i$ of the template
-input set `Option envIn` (`inCopy`) and of the template output set $O$ (`outCopy`).
+input set $\{\mathit{rcv}\} \sqcup \mathit{envIn}$ and of the template output set $O$, as
+defined above.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -823,14 +824,15 @@ def copies {E O : Type u} (P : ParamTokenRing E O) (n : ℕ) :
   range_outCopy _ := rfl
 
 /-- **Satisfaction of a parameterized specification in $\Pi(n)$.** An implementation
-$\mathcal{T}$ with the template input set `Option envIn` and the template output set $O$
-satisfies a parameterized specification $\Phi$ in $\Pi(n)$ when, with the copy of
-$\mathcal{T}$ at every process, the word $t \mapsto o(x_t) \cup e_t$ of every run of the token
-ring $\Pi(n)$ (`TokenRing.IsRun`) satisfies $\Phi$ (`ParamSpec.Satisfies`).
+$\mathcal{T}$ with the template input set $\{\mathit{rcv}\} \sqcup \mathit{envIn}$ and the
+template output set $O$ satisfies a parameterized specification $\Phi$ in $\Pi(n)$ when, with
+the copy of $\mathcal{T}$ at every process, the word $t \mapsto o(x_t) \cup e_t$ of every run of
+the token ring $\Pi(n)$ satisfies $\Phi$, its quantifiers ranging over the processes of
+$\Pi(n)$.
 
 All copies start in the initial state of $\mathcal{T}$, so at time $0$ every process raises its
-token output if the initial holder does, although only the holder's is delivered
-(`TokenRing.deliveredLabel`).
+token output if the initial holder does, although only the holder's is delivered to its
+successor.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -844,12 +846,12 @@ def SatisfiesAt {E O : Type u} (P : ParamTokenRing E O) (n : ℕ) {S : Type u}
 
 /-- **Fair token passing in a parameterized token ring.** An implementation $\mathcal{T}$ with
 the template input and output sets has fair token passing when, for every $n$, the copies of
-$\mathcal{T}$ at the processes of $\Pi(n)$ have fair token passing
-(`TokenRing.FairTokenPassing`): in every run in which every process is scheduled infinitely
-often, the token is passed infinitely often.
+$\mathcal{T}$ at the processes of $\Pi(n)$ have fair token passing in the token ring
+$\Pi(n)$: in every run in which every process is scheduled infinitely often, the token is passed
+infinitely often.
 
-As for `TokenRing.FairTokenPassing`, the source uses this notion in Theorem 3.2 without defining
-it, and the definition is chosen here.
+As for fair token passing in a token ring, the source uses this notion in Theorem 3.2 without
+defining it, and the definition is chosen here.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -862,9 +864,9 @@ def FairTokenPassing {E O : Type u} (P : ParamTokenRing E O) {S : Type u}
 /-- **Isomorphic realizability in $\Pi(n)$.** An LTL formula $\varphi$ over the variables of
 $\Pi(n)$ is isomorphically realizable in $\Pi(n)$ when one implementation $\mathcal{T}$ with the
 template input and output sets exists that keeps its state when its scheduling input $s$ is
-false (`Implementation.KeepsState`) and such that $(\mathcal{T}, \dots, \mathcal{T})$, the copy
-of $\mathcal{T}$ at every process, satisfies $\varphi$ in the token ring $\Pi(n)$
-(`TokenRing.Satisfies`).
+false and such that $(\mathcal{T}, \dots, \mathcal{T})$, the copy of $\mathcal{T}$ at every
+process, satisfies $\varphi$ in the token ring $\Pi(n)$: the word of every run satisfies
+$\varphi$.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version
@@ -878,8 +880,7 @@ def IsomorphicallyRealizableAt {E O : Type u} (P : ParamTokenRing E O) (n : ℕ)
 /-- **Parameterized realizability.** A parameterized specification $\Phi$ is parameterized
 realizable in the parameterized token ring $\Pi$ when one implementation $\mathcal{T}$ with the
 template input and output sets exists that keeps its state when its scheduling input $s$ is
-false (`Implementation.KeepsState`) and satisfies $\Phi$ in $\Pi(n)$ with $\mathcal{T}$ at
-every process, for every $n$ (`SatisfiesAt`).
+false and satisfies $\Phi$ in $\Pi(n)$ with $\mathcal{T}$ at every process, for every $n$.
 
 Source: S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer
 Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version

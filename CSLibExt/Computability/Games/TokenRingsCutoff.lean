@@ -463,25 +463,24 @@ end Small
 /-- **The cutoff $2$ for $\forall i.\ \varphi(i)$ can fail when $\varphi$ reads the scheduling
 variable.** There are a parameterized token ring $\Pi$, with one environment name, the
 scheduling variable $s$, and two system outputs, and an LTL$\setminus$X formula $\varphi$
-(`Word.NextFree`) over its template variables $s$, $\mathit{send}$ and a second output, such
-that:
+(one without the next-time operator) over its template variables $s$, $\mathit{send}$ and a
+second output, such that:
 * some implementation $\mathcal{T}$ with the template input and output sets that keeps its state
   when its scheduling input is false and has fair token passing satisfies
   $\forall i.\ \varphi(i)$ in $\Pi(n)$, with $\mathcal{T}$ at every process, for every
   $n \le 2$;
 * no implementation with the template input and output sets satisfies
   $\forall i.\ \varphi(i)$ in $\Pi(3)$;
-* in particular, $\forall i.\ \varphi(i)$ is not parameterized realizable in $\Pi$
-  (`ParamTokenRing.ParameterizedRealizable`).
+* in particular, $\forall i.\ \varphi(i)$ is not parameterized realizable in $\Pi$.
 
 So for $\Pi$ and $\forall i.\ \varphi(i)$, isomorphic realizability in the rings of size at most
 $2$ by an implementation with fair token passing does not imply parameterized realizability.
-This holds in the token-ring semantics of `TokenRing.IsRun`, where a token-passing step schedules
-both processes involved, as Section 2.1 of the source requires (an unscheduled process keeps its
-state, and both processes of a token-passing step change their state), and where every step
-schedules a system process, as in the source's encoding in Section 4.2 (Section 2.1 also admits
-steps that schedule none); it does not cover that encoding, which schedules only the receiver in
-a token-passing step.
+This holds in the token-ring semantics of the runs of a token ring defined here, where a
+token-passing step schedules both processes involved, as Section 2.1 of the source requires
+(an unscheduled process keeps its state, and both processes of a token-passing step change their
+state), and where every step schedules a system process, as in the source's encoding in
+Section 4.2 (Section 2.1 also admits steps that schedule none); it does not cover that encoding,
+which schedules only the receiver in a token-passing step.
 Derived here; it refutes, for bodies that read the scheduling variable and in this semantics,
 the reduction that the source states for specifications of the form $\forall i.\ \varphi(i)$.
 
