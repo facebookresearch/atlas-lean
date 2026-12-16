@@ -1,6 +1,6 @@
 # Satisfiability of the Turing-machine atomic LTL formulas reduces to atomic CTL* model checking
 
-Let $\mathbb A$ be the equality atoms or the ordered atoms, let $M$ be a Turing machine with finite state set $Q$ and finite tape alphabet $\Gamma$, and let $\varphi_M$ be the [atomic LTL](atomic-ltl.md) formula of $M$ over the basic predicates $\$$, $\mathit{atom}_a$ ($a \in \mathbb A$), $\mathit{tape}_\gamma$ ($\gamma \in \Gamma$) and $\mathit{head}_q$ ($q \in Q$). Let $\mathcal K_M$ be the [atomic Kripke model](atomic-kripke-models.md) with states $(\mathbb A \times \Gamma \times (Q \cup \{\mathit{nohead}\})) \cup \{\$\}$, where $(a, \gamma, q)$ satisfies exactly $\mathit{atom}_a$, $\mathit{tape}_\gamma$ and, if $q \in Q$, $\mathit{head}_q$, the state $\$$ satisfies exactly $\$$, and every two distinct states are joined by transitions in both directions; $\mathcal K_M$ is orbit-finite and equivariant. Then the [atomic CTL*](atomic-ctl-star.md) state formula $\exists \varphi_M$ holds at $\$$ if and only if $\varphi_M$ is satisfiable, whether path quantifiers range over all paths or over finitely supported paths.
+Let $\mathbb A$ be the equality atoms or the ordered atoms, let $M$ be a Turing machine with finite state set $Q$ and finite tape alphabet $\Gamma$, and let $\varphi$ be an [atomic LTL](atomic-ltl.md) formula over the basic predicates $\$$, $\mathit{atom}_a$ ($a \in \mathbb A$), $\mathit{tape}_\gamma$ ($\gamma \in \Gamma$) and $\mathit{head}_q$ ($q \in Q$) such that every model of $\varphi$ is finitely supported, its first position satisfies exactly $\$$, and each of its positions satisfies either exactly $\$$ or exactly one $\mathit{atom}_a$, exactly one $\mathit{tape}_\gamma$, at most one $\mathit{head}_q$ and no other basic predicate. Let $\mathcal K_M$ be the [atomic Kripke model](atomic-kripke-models.md) with states $(\mathbb A \times \Gamma \times (Q \cup \{\mathit{nohead}\})) \cup \{\$\}$, where $(a, \gamma, q)$ satisfies exactly $\mathit{atom}_a$, $\mathit{tape}_\gamma$ and, if $q \in Q$, $\mathit{head}_q$, the state $\$$ satisfies exactly $\$$, and there is a transition from every state to every state; $\mathcal K_M$ is orbit-finite and equivariant. Then the [atomic CTL*](atomic-ctl-star.md) state formula $\exists \varphi$ holds at $\$$ if and only if $\varphi$ is satisfiable, whether path quantifiers range over all paths or over finitely supported paths.
 
 ## Depends on
 
@@ -14,10 +14,8 @@ None.
 
 ## Expansion
 
-- Define the atomic LTL formula $\varphi_M$ of a Turing machine $M$ (Klin and Łełyk, proof of Theorem 9.1).
-- Prove that every model of $\varphi_M$ is finitely supported (stated without proof in Klin and Łełyk, proof of Theorem 9.3).
-- Prove that every finitely supported word model of $\varphi_M$ is labelled like a path of $\mathcal K_M$ that starts at $\$$ (not covered in Klin and Łełyk).
-- Prove that $\mathcal K_M$ is orbit-finite and equivariant (stated without proof in Klin and Łełyk, proof of Theorem 9.3).
+- Prove that every model of $\varphi$ is labelled like a path of $\mathcal K_M$ that starts at $\$$ (not covered in Klin and Łełyk, 2019).
+- Prove that $\mathcal K_M$ is orbit-finite and equivariant (stated without proof in Klin and Łełyk, 2019, proof of Theorem 9.3).
 
 ## Sources
 

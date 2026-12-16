@@ -18,8 +18,9 @@ Since model checking the vectorial atomic μ-calculus over orbit-finite models i
 
 ## Expansion
 
-- Prove that the atomic LTL formula $\varphi_M$ of a Turing machine $M$ is satisfiable if and only if $M$ accepts the empty word (Klin and Łełyk, proof of Theorem 9.1).
-- Prove that the orbit-finite presentation of the model $\mathcal K_M$, its state $\$$ and the formula $\exists \varphi_M$ are computable from $M$ (not covered in Klin and Łełyk).
+- Prove that from every Turing machine $M$, with finite state set $Q$ and finite tape alphabet $\Gamma$, one can compute an [atomic LTL](atomic-ltl.md) formula $\varphi_M$ over the basic predicates $\$$, $\mathit{atom}_a$ ($a \in \mathbb A$), $\mathit{tape}_\gamma$ ($\gamma \in \Gamma$) and $\mathit{head}_q$ ($q \in Q$) that is satisfiable if and only if $M$ accepts the empty word, and in every model of which the first position satisfies exactly $\$$ and each position satisfies either exactly $\$$ or exactly one $\mathit{atom}_a$, exactly one $\mathit{tape}_\gamma$, at most one $\mathit{head}_q$ and no other basic predicate (stated without proof in Klin and Łełyk, 2019, proof of Theorem 9.1).
+- Prove that every model of that formula $\varphi_M$ is finitely supported (stated without proof in Klin and Łełyk, 2019, proof of Theorem 9.3).
+- Prove that the orbit-finite presentation of the model $\mathcal K_M$, its state $\$$ and the formula $\exists \varphi_M$ are computable from $M$ (not covered in Klin and Łełyk, 2019).
 
 ## Sources
 
