@@ -351,11 +351,6 @@ median distribution at `x` is the `⌈H/2⌉`-th smallest input CDF value at `x`
   rw [Clustering.cdf, medianClustering, Finsupp.sum_indicator_index _ (by simp), ← sum_filter,
     sum_increment_cut, pooledMass_empty, sub_zero, pooledMass_cut]
 
-/-- For `H ≥ 1` finite probability distributions `Cᵢ` on `ℝ`, the positive-mass atoms of the
-median distribution `M` satisfy `supp(M) ⊆ ⋃ᵢ supp(Cᵢ)`. -/
-theorem support_medianClustering_subset {n : ℕ} (C : Fin (n + 1) → Clustering) :
-    (medianClustering C).weights.support ⊆ pooledLocations C := Finsupp.support_indicator_subset _ _
-
 /-- For `H ≥ 1` finite probability distributions `Cᵢ` on `ℝ`, let `M` have the pointwise
 lower-median CDF (rank `⌈H/2⌉`). For every finite probability distribution `G` on `ℝ`,
 `∑ᵢ EMD(Cᵢ, M) ≤ ∑ᵢ EMD(Cᵢ, G)`, without any bound on the number of atoms. -/
@@ -390,7 +385,7 @@ theorem medianClustering_spec {n : ℕ} (C : Fin (n + 1) → Clustering) :
       orderStatistic (fun i => (C i).cdf x) ⟨n / 2, by omega⟩) ∧
     (medianClustering C).weights.support ⊆ pooledLocations C ∧
     ∀ G : Clustering, (∑ i, emd (C i) (medianClustering C)) ≤ ∑ i, emd (C i) G :=
-  ⟨cdf_medianClustering C, support_medianClustering_subset C,
+  ⟨cdf_medianClustering C, Finsupp.support_indicator_subset _ _,
     medianClustering_minimizes_total_emd C⟩
 
 end

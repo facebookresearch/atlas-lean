@@ -72,7 +72,7 @@ example {n : ℕ} (M : Machine n) (t : ℕ) : onesAt M t ≤ t :=
 /-- The first undecidable size bounds any undecidable size from below. -/
 example (T : FormalTheory) {n : ℕ} (h : ¬ DecidesHalting T n) :
     firstUndecidable T ≤ n :=
-  firstUndecidable_le_of_not_decides h
+  Nat.sInf_le h
 
 /-- Catalogue lower-bound shape: decidability through five states
 pushes the first undecidable size to at least six. -/
