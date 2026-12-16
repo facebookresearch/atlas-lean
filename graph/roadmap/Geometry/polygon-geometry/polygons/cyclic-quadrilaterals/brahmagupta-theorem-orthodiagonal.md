@@ -4,7 +4,7 @@ Let $A,B,C,D,M$ be points of a real inner-product affine space. Suppose that $A,
 
 ## Remarks
 
-The source's claims beyond the statement above. “In a cyclic quadrilateral whose diagonals are perpendicular to each other, the line through the point of intersection of the diagonals which is perpendicular to one side bisects the opposite side.” — M. N. Murthy, *Brahmagupta's theorem*, At Right Angles, November 2019, p. 27, Theorem.
+The source's claims beyond the statement above. M. N. Murthy, *Brahmagupta's theorem*, At Right Angles, November 2019, p. 27, Theorem: when a cyclic quadrilateral has perpendicular diagonals, the perpendicular to any side drawn through the point where the diagonals cross halves the side opposite it.
 
 ## Sources
 
