@@ -45,6 +45,14 @@ example (K : Subgroup G) [Fintype K] (χ : K →* ℂˣ) (g : G) (hg : g ∉ K) 
 /-- On the left ideal, `g` acts by left multiplication by its basis vector. -/
 example (e a : MonoidAlgebra ℂ G) (g : G) :
     ((leftIdealRep e g ⟨a * e, a, rfl⟩ : leftIdeal e) : MonoidAlgebra ℂ G) =
-      single g (1 : ℂ) * (a * e) := rfl
+      single g (1 : ℂ) * (a * e) :=
+  leftIdealRep_apply_coe e g _
+
+/-- The left-ideal API needs only a monoid: here the multiplicative monoid `ℕ`, which is not a
+group. -/
+example (e : MonoidAlgebra ℂ ℕ) (x : leftIdeal e) :
+    ((leftIdealRep e 2 x : leftIdeal e) : MonoidAlgebra ℂ ℕ) =
+      single (2 : ℕ) (1 : ℂ) * (x : MonoidAlgebra ℂ ℕ) :=
+  leftIdealRep_apply_coe e 2 x
 
 end MathlibExtTest.RepresentationTheory.LinearCharacterIdeal

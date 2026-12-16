@@ -38,9 +38,9 @@ $f \colon G \to \mathbb{C}_\chi$ with $f(sx) = \chi(s) f(x)$ for $s \in K$ and $
 $g \in G$ acts by $(g f)(x) = f(xg)$, is isomorphic as a representation of $G$ to the left ideal
 $\mathbb{C}[G] e_\chi$, with $G$ acting by left multiplication.
 
-Source: [P. Etingof et al., Introduction to representation theory][etingof2011introduction],
-§5.8, Exercise 5.8.5, p. 108, with the induced representation of Definition 5.8.1, p. 108. The
-source poses it as an exercise and does not prove it. -/
+Source: [P. Etingof et al., *Introduction to Representation Theory* (§5.8, Exercise 5.8.5 and
+Definition 5.8.1, p. 108)][etingof2011introduction]. The source poses it as an exercise and does
+not prove it. -/
 theorem_wanted nonempty_equiv_leftIdealRep {G : Type} [Group G] [Finite G] (K : Subgroup G)
     [Fintype K] (χ : K →* ℂˣ) :
     Nonempty ((Representation.coind K.subtype (characterRep χ).ρ).Equiv
