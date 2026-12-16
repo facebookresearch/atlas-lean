@@ -32,9 +32,10 @@ namespace Matrix.PalindromicShift
 
 variable {n : ℕ}
 
-/-- **A finite nilpotent shift has its weights on the first superdiagonal.**
-
-With $n$ weights the matrix has $n+1$ rows. The last row is zero.
+/-- **Finite nilpotent weighted shift.** For complex numbers $w_0,\ldots,w_{n-1}$, the shift
+with weights $w$ is the $(n+1)\times(n+1)$ complex matrix, with rows and columns indexed by
+$0,\ldots,n$, whose $(i,i+1)$ entry is $w_i$ for $i<n$ and whose other entries are $0$. In
+particular its last row is zero.
 
 Source: S. R. Garcia and W. R. Wogen, *Some new classes of complex symmetric operators*,
 Transactions of the American Mathematical Society 362 (2010), no. 11, 6065–6077,
@@ -253,7 +254,8 @@ private lemma suffices_palindrome (w : Fin n → ℂ) (nz : ∀ i, w i ≠ 0)
 
 /-- **A shift with nonzero weights has a complex symmetric basis iff its moduli form a palindrome.**
 
-Let $S$ be the finite nilpotent shift with nonzero complex weights $w_0,\ldots,w_{n-1}$.
+Let $S$ be the finite nilpotent shift with nonzero complex weights $w_0,\ldots,w_{n-1}$, the
+$(n+1)\times(n+1)$ matrix whose $(i,i+1)$ entry is $w_i$ and whose other entries are $0$.
 There is an orthonormal basis in which the matrix of $S$ equals its ordinary transpose if
 and only if $|w_i|=|w_{n-1-i}|$ for every $i$. The phases of the weights need not match.
 
@@ -269,15 +271,17 @@ public theorem exists_symmetric_basis_iff (w : Fin n → ℂ) (nz : ∀ i, w i �
 
 /-- **A three-dimensional shift has a symmetric basis iff a weight vanishes or their moduli agree.**
 
-The weights $a,b$ may be any complex numbers. The three-dimensional shift in (8) has an
-orthonormal basis in which it is symmetric exactly when $ab=0$ or $|a|=|b|$.
+The weights $a,b$ may be any complex numbers. The shift with weights $a,b$, the matrix
+$\begin{pmatrix}0&a&0\\0&0&b\\0&0&0\end{pmatrix}$, has an orthonormal basis in which it is
+symmetric exactly when $ab=0$ or $|a|=|b|$.
 
 Source: S. R. Garcia and W. R. Wogen, *Some new classes of complex symmetric operators*,
 Transactions of the American Mathematical Society 362 (2010), no. 11, 6065–6077,
 [DOI](https://doi.org/10.1090/S0002-9947-2010-05068-8), read in
 [arXiv:0907.3761v1](https://arxiv.org/pdf/0907.3761v1#page=4), Example 1, (8), pp. 4–5.
-They use Corollary 1 for a vanishing weight and cite Garcia–Putinar [7, Example 4] or Garcia
-[9, §2.2] for the Jordan block in the equal nonzero modulus case (as attributed, not read). -/
+They use Corollary 1 for a vanishing weight and cite Garcia–Putinar [7, Example 4]
+(not read; unverified) or Garcia [9, §2.2] (not read; unverified) for the Jordan block in the
+equal nonzero modulus case. -/
 public theorem two_weights_iff (a b : ℂ) :
     (∃ U : unitaryGroup (Fin 3) ℂ, (U.valᴴ * shift ![a, b] * U.val).IsSymm) ↔
       a * b = 0 ∨ ‖a‖ = ‖b‖ := by
