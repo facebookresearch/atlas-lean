@@ -27,8 +27,10 @@ namespace SimpleGraph.WheelCritical
 open Matrix Finset MetaMathlibExt
 open scoped Fin.CommRing
 
-/-- **Wheel with the hub distinguished.** `none` is the hub; `some i` is the vertex `i`
-of the rim cycle. Thus an `n`-wheel here has `n+1` vertices, with `n ≥ 3` in the theorem.
+/-- **Wheel with the hub distinguished.** `none` is the hub, adjacent to every rim vertex;
+`some i` is rim vertex `i`, and two rim vertices are adjacent exactly when they are adjacent in
+Mathlib's `cycleGraph n` (a single edge for `n = 2`, no edges for `n ≤ 1`). Thus an `n`-wheel
+here has `n+1` vertices, with `n ≥ 3` in the theorem.
 
 Source: Cho, Dochtermann, Inagaki, Oh, Snustad and Zacovic, [*Chip-firing and critical groups of signed graphs*, Definition 4.10, p. 24](https://arxiv.org/pdf/2306.09315v2#page=24). -/
 @[expose] public def wheel (n : ℕ) : SimpleGraph (Option (Fin n)) where
@@ -60,7 +62,9 @@ Source: Cho et al., [§4.3, pp. 24–25](https://arxiv.org/pdf/2306.09315v2#page
 /-- **Wheel critical group as an integral cokernel.** Integer rim configurations differing
 by an integer combination of actual reduced-Laplacian columns give the same element.
 
-Source: Cho et al., [§4.3, Theorem 4.13, pp. 24–25](https://arxiv.org/pdf/2306.09315v2#page=25), the unsigned critical group. -/
+Source: Cho et al., [Definition 2.7, p. 9](https://arxiv.org/pdf/2306.09315v2#page=9), for
+the cokernel, and [§4.3, Theorem 4.13, pp. 24–25](https://arxiv.org/pdf/2306.09315v2#page=25),
+the unsigned critical group of the wheel. -/
 public abbrev Critical (n : ℕ) := (Fin n → ℤ) ⧸ (reduced n).mulVecLin.range.toAddSubgroup
 
 private abbrev unit {n : ℕ} (i : Fin n) : Fin n → ℤ := Pi.single i 1
@@ -86,9 +90,11 @@ private lemma rim_degree {n : ℕ} [NeZero n] (hn : 3 ≤ n) (i : Fin n) : (whee
     | some j => simp [wheel, rim hn]
   rw [← card_neighborFinset_eq_degree, eq]; simp [separate hn i]
 
-/-- **One rim firing.** With at least three rim vertices the two cyclic neighbors are
-distinct. A reduced column has coefficient three at the fired rim vertex and minus one
-at each rim neighbor; the third incident edge leads to the deleted hub.
+-- With at least three rim vertices the two cyclic neighbors are distinct, and the third
+-- incident edge leads to the deleted hub.
+/-- **One rim firing.** For `n ≥ 3` and a rim vertex `i`, the column of `reduced n` at `i` is
+`3 eᵢ − eᵢ₋₁ − eᵢ₊₁`: coefficient three at the fired rim vertex and minus one at each rim
+neighbor.
 
 Source: Cho et al., [Definition 4.10 and Theorem 4.13, pp. 24–25](https://arxiv.org/pdf/2306.09315v2#page=24); reduced-Laplacian column calculation. -/
 public theorem column_eq {n : ℕ} [NeZero n] (hn : 3 ≤ n) (i : Fin n) : (reduced n).col i =
@@ -187,9 +193,9 @@ of `2n` applications of the Fibonacci step `(x,y) ↦ (x+y,x)`.
 Source: transfer calculation for Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public def delta (n : ℕ) : (ℤ × ℤ) →+ (ℤ × ℤ) := run (n + n) - AddMonoidHom.id Plane
 
+-- Two Fibonacci steps advance by one rim vertex, and after `n` such advances the indices close.
 /-- **Two-generator closing presentation of the wheel.** On integer pairs put
-`Q(x,y)=(x+y,x)`. The subgroup of relations consists of `Q^(2n) x - x`: two Fibonacci
-steps advance by one rim vertex, and after `n` such advances the indices close.
+`Q(x,y)=(x+y,x)`. `Closing n` is the quotient of `ℤ × ℤ` by the subgroup of all `Q^(2n) x - x`.
 
 Source: transfer presentation derived for Biggs's theorem as stated by Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public abbrev Closing (n : ℕ) := (ℤ × ℤ) ⧸ (delta n).range
@@ -289,10 +295,11 @@ private noncomputable def elimination {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
         _ <;> rw [read_word hn, out_chip, label_cast]
     exact DFunLike.congr_fun eq x
 
-/-- **Elimination to two generators retains both closing relations.** The rim generator
-at `i` corresponds to `Q^(2i)(1,0)`. Conversely the two coordinate generators are the
-first rim chip and the second rim chip minus twice the first. These give inverse additive
-maps, rather than just equality of determinant or of order.
+-- The two maps are inverse additive maps, rather than just equality of determinant or order.
+/-- **Elimination to two generators retains both closing relations.** For `n ≥ 3` rim
+vertices, an additive equivalence from `Critical n` to `Closing n` sending the rim generator at
+`i` to the class of `Q^(2i)(1,0)`. Conversely the two coordinate generators correspond to the
+first rim chip and the second rim chip minus twice the first.
 
 Source: two-coordinate derivation of the unsigned formula in Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public noncomputable def presentation {n : ℕ} (hn : 3 ≤ n) : Critical n ≃+ Closing n :=
@@ -386,9 +393,12 @@ private lemma even_kernel {n : ℕ} (par : Even n) : (delta n).range = ((residue
     · dsimp; rw [ha]; ring
     · dsimp; rw [ha] at hb; linear_combination hb
 
-/-- **Odd wheels have two equal Lucas factors.** For an odd rim length `n ≥ 3`, the
-critical group is a product of two cyclic groups of order `Lₙ`. This is an additive
-equivalence from the quotient by the integer reduced Laplacian, not only an order formula.
+-- This is an additive equivalence from the quotient by the integer reduced Laplacian, not only
+-- an order formula.
+/-- **Odd wheels have two equal Lucas factors.** For an odd rim length `n ≥ 3`, an additive
+equivalence between the critical group and a product of two cyclic groups of order `Lₙ`. It
+sends the class of a configuration to its two `coordinates` reduced modulo `Lₙ`
+(`oddEquiv_apply`).
 
 Source: Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25), recalling Biggs, §9. -/
 public noncomputable def oddEquiv {n : ℕ} (hn : 3 ≤ n) (par : Odd n) : Critical n ≃+ ZMod
@@ -396,9 +406,12 @@ public noncomputable def oddEquiv {n : ℕ} (hn : 3 ≤ n) (par : Odd n) : Criti
   (presentation hn).trans ((QuotientAddGroup.quotientAddEquivOfEq (odd_kernel par)).trans
     (QuotientAddGroup.quotientKerEquivOfSurjective _ (onto _ _)))
 
-/-- **Even wheels have Fibonacci factors with ratio five.** For even `n ≥ 3` the critical
-group has invariant factors `Fₙ` and `5 Fₙ`. In two rim coordinates the unimodular change
-`(x,y) ↦ (x,2x−y)` accounts for the second modulus.
+-- In two rim coordinates the unimodular change `(x,y) ↦ (x,2x−y)` accounts for the second
+-- modulus.
+/-- **Even wheels have Fibonacci factors with ratio five.** For even `n ≥ 3`, an additive
+equivalence between the critical group and `ZMod Fₙ × ZMod (5 Fₙ)`. It sends the class of a
+configuration with `coordinates` `(a,b)` to `a` modulo `Fₙ` and `2a−b` modulo `5Fₙ`
+(`evenEquiv_apply`).
 
 Source: Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25), recalling Biggs, §9. -/
 public noncomputable def evenEquiv {n : ℕ} (hn : 3 ≤ n) (par : Even n) : Critical n ≃+ ZMod
@@ -429,9 +442,9 @@ private lemma word_fib (i : ℕ) : word i = ((Nat.fib (2 * i + 1) : ℤ), (Nat.f
 private lemma coordinates_eq {n : ℕ} (x : Fin n → ℤ) : coordinates x = ∑ i, x i • word i.val := by
   simp only [coordinates, word_fib]
 
-/-- **Reading the two-generator presentation on a configuration.** The elimination map
-sends the quotient class of an integer configuration to its Fibonacci coordinate pair,
-modulo the closing relations.
+/-- **Reading the two-generator presentation on a configuration.** For `n ≥ 3`, the elimination map
+sends the quotient class of an integer configuration to its Fibonacci coordinate pair, modulo the
+closing relations.
 
 Source: explicit transfer calculation for Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public theorem presentation_apply {n : ℕ} (hn : 3 ≤ n) (x : Fin n → ℤ) : presentation hn
@@ -441,8 +454,8 @@ public theorem presentation_apply {n : ℕ} (hn : 3 ≤ n) (x : Fin n → ℤ) :
   rw [coordinates_eq, map_sum]; conv_lhs => rw [← expand x]; simp only [map_sum, map_zsmul]
   apply sum_congr rfl; intro i _; rw [map_zsmul]; congr 1; exact out_chip hn i
 
-/-- **The odd invariant factors on a configuration.** Reduce both Fibonacci coordinates
-modulo `Lₙ`. The resulting pair determines the class completely.
+/-- **The odd invariant factors on a configuration.** For odd `n ≥ 3`, `oddEquiv` sends the
+class of a configuration `x` to both Fibonacci coordinates of `x` reduced modulo `Lₙ`.
 
 Source: coordinates for the odd case of Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public theorem oddEquiv_apply {n : ℕ} (hn : 3 ≤ n) (par : Odd n) (x : Fin n → ℤ) :
@@ -450,9 +463,9 @@ public theorem oddEquiv_apply {n : ℕ} (hn : 3 ≤ n) (par : Odd n) (x : Fin n 
       ((coordinates x).2 : ZMod (lucasNumber n))) := by
   unfold oddEquiv; rw [AddEquiv.trans_apply, presentation_apply]; rfl
 
-/-- **The even invariant factors on a configuration.** For coordinates `(a,b)` reduce
-`a` modulo `Fₙ` and `2a−b` modulo `5Fₙ`. The shear is essential: reducing `b` directly
-would not necessarily kill a firing vector.
+-- The shear is essential: reducing `b` directly would not necessarily kill a firing vector.
+/-- **The even invariant factors on a configuration.** For even `n ≥ 3`, `evenEquiv` sends the
+class of a configuration with coordinates `(a,b)` to `a` modulo `Fₙ` and `2a−b` modulo `5Fₙ`.
 
 Source: coordinates for the even case of Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public theorem evenEquiv_apply {n : ℕ} (hn : 3 ≤ n) (par : Even n) (x : Fin n → ℤ) :
@@ -460,9 +473,10 @@ public theorem evenEquiv_apply {n : ℕ} (hn : 3 ≤ n) (par : Even n) (x : Fin 
       (coordinates x).1 - (coordinates x).2 : ℤ) : ZMod (5 * Nat.fib n))) := by
   unfold evenEquiv; rw [AddEquiv.trans_apply, presentation_apply]; rfl
 
-/-- **Compute the two wheel residues.** For at least three rim vertices, equality of the
-residue pairs decides firing equivalence without searching over integer scripts. The
-function is defined at smaller rim lengths too, but the criterion need not hold there.
+/-- **Compute the two wheel residues.** For integer rim configurations `x` and `y`, let
+`(a, b) = coordinates x` and `(c, d) = coordinates y`. For even `n`, `equivalent x y` is whether
+`a ≡ c (mod Fₙ)` and `2a − b ≡ 2c − d (mod 5Fₙ)`; for odd `n`, whether `a ≡ c` and
+`b ≡ d (mod Lₙ)`. This is defined for every `n`.
 
 Source: decision procedure derived from Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 @[expose] public def equivalent {n : ℕ} (x y : Fin n → ℤ) : Bool :=
@@ -493,9 +507,9 @@ private lemma lucas_pos (n : ℕ) : 0 < lucasNumber n := by
     rw [lucasNumber_add_one_eq_fib_add_fib]
     have := Nat.fib_pos.mpr (by omega : 0 < n + 2); omega
 
+-- This follows from the group equivalences rather than replacing them with determinant counts.
 /-- **Order of the wheel critical group.** For `n ≥ 3` rim vertices the group has `Lₙ²`
-elements if `n` is odd and `5 Fₙ²` if `n` is even. This follows from the group equivalences rather
-than replacing them with determinant counts.
+elements if `n` is odd and `5 Fₙ²` if `n` is even.
 
 Source: order consequence of Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public theorem cardinality {n : ℕ} (hn : 3 ≤ n) : Nat.card (Critical n) = if Even n then 5 *
@@ -511,8 +525,8 @@ public theorem cardinality {n : ℕ} (hn : 3 ≤ n) : Nat.card (Critical n) = if
 private lemma coords_unit {n : ℕ} (i : Fin n) : coordinates (unit i) = word i.val := by
   rw [coordinates_eq]; simp [unit, Pi.single_apply, ite_smul]
 
-/-- **Natural generators for an odd wheel.** A chip on rim vertex zero and the difference
-between a chip on vertex one and two chips on zero map to the standard generators of the
+/-- **Natural generators for an odd wheel.** For odd `n ≥ 3`, a chip on rim vertex zero and the
+difference between a chip on vertex one and two chips on zero map to the standard generators of the
 two Lucas factors.
 
 Source: explicit representatives for Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
@@ -526,9 +540,10 @@ public theorem odd_generators {n : ℕ} [NeZero n] (hn : 3 ≤ n) (o : Odd n) : 
   · rw [img]; simp [word, run]
   · rw [map_sub, map_zsmul, img, img]; ext <;> simp [word, run, step, Nat.mod_eq_of_lt small]
 
-/-- **Natural generators for an even wheel.** Two chips at rim vertex one minus three at
-zero give the first standard generator. Two at zero minus one at vertex one give the second.
-Their independent orders are therefore `Fₙ` and `5Fₙ`, not two equal Fibonacci moduli.
+-- Their independent orders are therefore `Fₙ` and `5Fₙ`, not two equal Fibonacci moduli.
+/-- **Natural generators for an even wheel.** For even `n ≥ 3`, two chips at rim vertex one
+minus three at zero map under `evenEquiv` to the first standard generator `(1, 0)`, and two at
+zero minus one at vertex one map to the second, `(0, 1)`.
 
 Source: explicit representatives for Cho et al., [Theorem 4.13, p. 25](https://arxiv.org/pdf/2306.09315v2#page=25). -/
 public theorem even_generators {n : ℕ} [NeZero n] (hn : 3 ≤ n) (e : Even n) : evenEquiv hn e
