@@ -29,7 +29,9 @@ open Finset Module
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 
 /-- **Injection distance between subspaces.** It is the larger of the two dimensions minus
-the dimension of the intersection.
+the dimension of the intersection. Dimensions are `Module.finrank`, which is $0$ for an
+infinite-dimensional subspace, and the difference is truncated at $0$; for finite-dimensional
+subspaces this is the injection distance.
 
 Source: M. Gadouleau and Z. Yan, *Packing and Covering Properties of Subspace Codes for Error
 Control in Random Linear Network Coding*, IEEE Trans. Inf. Theory 56 (2010), no. 5, 2097–2108,
@@ -39,8 +41,10 @@ Section II, p. 2, attribute the injection metric to Silva and Kschischang [4, De
 @[expose] public noncomputable def injectionDistance (P Q : Submodule K V) : ℕ :=
   max (finrank K P) (finrank K Q) - finrank K ↥(P ⊓ Q : Submodule K V)
 
-/-- **Subspace spread.** A family of $d$-dimensional subspaces is a spread if its members meet
-pairwise only at zero and every nonzero vector belongs to a member. -/
+/-- **Subspace spread.** A finite family of subspaces is a $d$-spread if every member has
+dimension $d$, its members meet pairwise only at zero and every nonzero vector belongs to a
+member. Dimension is `Module.finrank`, so for $d=0$ infinite-dimensional members also
+qualify. -/
 @[expose] public def IsFullSpread (d : ℕ) (S : Finset (Submodule K V)) : Prop :=
   (∀ P ∈ S, finrank K P = d) ∧ (S : Set (Submodule K V)).Pairwise Disjoint ∧
     ∀ x : V, x ≠ 0 → ∃ P ∈ S, x ∈ P
@@ -319,7 +323,7 @@ open scoped Classical in
 $2d$ over a field of order $q$, with $d\ge1$. If the injection distance between distinct members
 of a family $C$ is at least $d$, then $|C|\le q^d+3$. Equality holds exactly when $C$ consists
 of $0$, $V$, and a spread of $d$-dimensional subspaces: their nonzero vectors partition
-$V\setminus\{0\}$. In particular even the exceptional dimensions in an extremizer are forced.
+$V\setminus\{0\}$.
 
 Source: M. Gadouleau and Z. Yan, *Packing and Covering Properties of Subspace Codes for Error
 Control in Random Linear Network Coding*, IEEE Trans. Inf. Theory 56 (2010), no. 5, 2097–2108,
