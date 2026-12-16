@@ -23,7 +23,7 @@ If the vaccination propensity is bounded below, $\mathcal P(m(I))\ge k>0$, then 
 
 The source writes $I(t)=\int_0^tJ-R(t)-D(t)$, bounds $\int_0^\infty(1-\rho)I$ by $\frac{1-\rho_0}{k}\int_0^\infty J$ (Section 3.2, the bound before (22)), and concludes $\frac{\ln(S_0/S_f)}{S_0-S_f}\le\frac{\beta(1-\rho_0)}{k}$ (22), which it writes, with $x=S_f/S_0$ and $\Lambda$, as $\ln x/(x-1)\le\Lambda$ (23), so that $x^*$ bounds the surviving fraction $x$ from below; this fails, see the Expansion. arXiv v1 prints this inequality as $\ln x/(x-1)\ge\Lambda$, its (4.13), a misprint; the refereed version prints $\le$.
 
-The source states the threshold as "Suppose that $\Lambda > 1$. Then there exists a unique value $x^* \in (0, 1)$ such that" $\mathcal G(x^*)=\Lambda$ (Section 3.2, after (23)); its (22) divides by $S_0-S_f$, which presupposes $S_f<S_0$ and which it leaves implicit.
+The source states the threshold thus: if $\Lambda > 1$, exactly one $x^* \in (0, 1)$ satisfies $\mathcal G(x^*)=\Lambda$ (Section 3.2, after (23)); its (22) divides by $S_0-S_f$, which presupposes $S_f<S_0$ and which it leaves implicit.
 
 ## Proof sketch
 

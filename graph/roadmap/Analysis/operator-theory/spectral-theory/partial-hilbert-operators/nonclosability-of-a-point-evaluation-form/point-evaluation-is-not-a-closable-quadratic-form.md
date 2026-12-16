@@ -20,7 +20,7 @@ Attach the operator-form implication from (2.47)–(2.49), p. 77: a sequence Cau
 
 ## Related topics
 
-- [Closable symmetric form](../../../../../Probability/markov-chains/dirichlet-forms/is-closable.md): the restriction to real functions already supplies the same witness for the real symmetric-form criterion.
+- [Closable symmetric form](../../../../../Probability/markov-chains/dirichlet-forms/is-closable.md)
 
 ## Sources
 
