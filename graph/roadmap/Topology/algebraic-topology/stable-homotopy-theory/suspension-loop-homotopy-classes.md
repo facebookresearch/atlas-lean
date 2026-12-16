@@ -12,10 +12,6 @@ Let $X$ and $K$ be [based spaces](based-space.md) that are [CW complexes](../hom
 
 None.
 
-## Expansion
-
-- Prove that a [weak homotopy equivalence](../homotopy-theory/higher-homotopy-groups/weak-homotopy-equivalence.md) $K\to K'$ of based spaces induces a bijection $\langle X,K\rangle\to\langle X,K'\rangle$ for every based CW complex $X$ (Hatcher, Proposition 4.22).
-
 ## Sources
 
 - Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press (2002), Section 4.3, pp. 396-397, for $\langle\Sigma X,K\rangle=\langle X,\Omega K\rangle$.

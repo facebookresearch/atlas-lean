@@ -38,7 +38,7 @@ wedge are specified independently on each summand.
 
 ## Expansion
 
-- Prove that the suspension–loop identification and the exactness of the Puppe sequence give the long exact sequence of the theory, with induced maps compatible with the identifications between levels, using the bijection on homotopy classes induced by a [weak homotopy equivalence](../homotopy-theory/higher-homotopy-groups/weak-homotopy-equivalence.md) (Hatcher, §4.3, proof of Theorem 4.58, p. 397, with Proposition 4.22).
+- Prove that the identifications $[\Sigma^mX,E_{m+q}]_*\cong[\Sigma^{m+1}X,E_{m+q+1}]_*$ given by the adjoint structure maps commute with the maps induced by based maps of $X$ and with the maps of the Puppe sequence (not covered in Hatcher, 2002, §4.3, pp. 396–398).
 
 ## Sources
 
