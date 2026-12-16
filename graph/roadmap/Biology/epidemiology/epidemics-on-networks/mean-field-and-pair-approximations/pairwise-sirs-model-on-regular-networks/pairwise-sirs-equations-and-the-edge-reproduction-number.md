@@ -13,7 +13,14 @@ $$\begin{aligned}
 [II]' &= 2\beta[SI] - 2\gamma[II] + 2\beta\tfrac{n-1}{n}\tfrac{[SI]^2}{[S]} .
 \end{aligned}$$
 
-It is well posed on the forward-invariant convex set $\{([S],[I],[SS],[SI],[II]) \in \mathbb{R}^5_{\ge 0} :\ 0 \le [S] + [I] \le 1,\ 0 \le [SS] + [SI] \le n[S],\ 0 \le [SI] + [II] \le n[I]\}$.
+At $[S]=0$, take each product divided by $[S]$ in the closed system to be zero, its continuous extension on the set below. The resulting system is well posed and leaves this convex set forward invariant:
+
+$$\begin{aligned}
+\{([S],[I],[SS],[SI],[II]) \in \mathbb{R}^5_{\ge 0} :\ & 0 \le [S] + [I] \le 1,\ 0 \le [SS] + [SI] \le n[S],\ 0 \le [SI] + [II] \le n[I],\\
+& n[S] - [SS] - [SI] + n[I] - [SI] - [II] \le n(1 - [S] - [I])\} .
+\end{aligned}$$
+
+With $[R] = 1 - [S] - [I]$, the last constraint reads $[SR] + [IR] \le n[R]$, that is, $[RR] \ge 0$. This constraint follows from the recovered-node degree identity in equation (7c). The boundary derivatives follow from equation (6). Lemma 2, equation (13), omits the recovered-edge constraint, and its larger set is not forward invariant.
 
 **Thresholds.** For $\epsilon \to 0$, the pairwise SIR threshold is $\mathcal{R}_0 = \beta(n-2)/\gamma$, equivalently
 
@@ -37,4 +44,4 @@ $\mathcal{R}_1$ counts $SI$ edges produced by one $SI$ edge in a susceptible net
 
 ## Sources
 
-- H. Jardón-Kojakhmetov, C. Kuehn, A. Pugliese, M. Sensi, "A geometric analysis of the SIRS epidemiological model on a homogeneous network", Journal of Mathematical Biology (2021), equations (1)–(10), Lemma 1, Proposition 1 with equations (11)–(12), Remark 2, Lemma 2 and Proposition 4 with equation (31), <https://doi.org/10.1007/s00285-021-01664-5>.
+- H. Jardón-Kojakhmetov, C. Kuehn, A. Pugliese, M. Sensi, "A geometric analysis of the SIRS epidemiological model on a homogeneous network", Journal of Mathematical Biology (2021), equations (1)–(10), Lemma 1, Proposition 1 with equations (11)–(12), Remark 2, Lemma 2 with equation (13) and Proposition 4 with equation (31), <https://doi.org/10.1007/s00285-021-01664-5>.
