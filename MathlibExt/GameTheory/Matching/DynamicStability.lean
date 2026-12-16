@@ -425,10 +425,11 @@ private theorem dynCondD2_congr {T : ℕ} {D₁ D₂ : DynFamily A B} {E : DynEc
   rw [h]
 
 /-- **Dynamically stable matchings for any discount factors.**
-Let $A$ and $B$ be the agents of the two sides of a market. Each $a \in A$ has a discount factor
-$\delta_a \in \mathbb R$ and a utility $u(a, b) \in \mathbb R$ for each $b \in B$, each $b \in B$
-has a discount factor $\delta_b \in \mathbb R$ and a utility $v(a, b) \in \mathbb R$ for each
-$a \in A$, and an agent who ends single gets $0$. An economy $E^T$ of length $T$ lists, for each
+Let $A$ and $B$ be the agents of the two sides of a market, each side a type with decidable
+equality. Each $a \in A$ has a discount factor $\delta_a \in \mathbb R$ and a utility
+$u(a, b) \in \mathbb R$ for each $b \in B$, each $b \in B$ has a discount factor
+$\delta_b \in \mathbb R$ and a utility $v(a, b) \in \mathbb R$ for each $a \in A$, and an agent
+who ends single gets $0$. An economy $E^T$ of length $T$ lists, for each
 period $t = 1, \dots, T$, finite sets $A_t \subseteq A$ and $B_t \subseteq B$ of arriving agents;
 $\mathbf A_t$ and $\mathbf B_t$ are the agents of each side who have arrived by period $t$.
 
@@ -473,12 +474,12 @@ The construction gives a family $D$ such that, for every economy:
 It is built by recursion on the length; every matching of an economy of length $0$ is in $D_0$.
 
 Source: [L. Doval, *Dynamically stable matching* (§2, pp. 691–692, with Definition 4, and §3,
-equation (1) and Definitions 5 and 6, pp. 696–697)][doval2022dynamically], stated there for
-finitely many agents with discount factors in $[0, 1]$ and economies whose arrivals in different
-periods are disjoint; any agents and discount factors, economies with overlapping arrivals,
-period matchings defined on all agents, irreversibility on both sides, blocking pairs drawn from
-the agents of each side who can match, stability among those who match stated with the payoffs,
-and the family's value at length $0$ are derived here. -/
+equation (1) with footnote 3, and Definitions 5 and 6, pp. 696–697)][doval2022dynamically], stated
+there for finitely many agents with discount factors in $[0, 1]$ and economies whose arrivals in
+different periods are disjoint; any agents and discount factors, economies with overlapping
+arrivals, period matchings defined on all agents, irreversibility on both sides, blocking pairs
+drawn from the agents of each side who can match, stability among those who match stated with the
+payoffs, and the family's value at length $0$ are derived here. -/
 def dynamicStability (δA : A → ℝ) (δB : B → ℝ) (u v : A → B → ℝ) :
     { D : DynFamily A B //
       (∀ (E : DynEcon A B 1) (m : DynMatching E),
