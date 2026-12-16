@@ -500,7 +500,7 @@ $\{k(-1-a)\}$, where $k$ is the residue mod $n$ of the integer $(n+1)/2$.
 
 Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
         Journal of Integer Sequences 27 (2024), Article 24.6.1, Lemma 25. -/
-public theorem reflection_shift_solutions_odd (n : ℕ)
+public theorem reflection_shift_solutions_odd (n : ℕ) [NeZero n]
     (a : ZMod n) (hn : Odd n) :
     {x : ZMod n | x = -1 - x - a} =
       {(((n + 1) / 2 : ℕ) : ZMod n) * (-1 - a)} := by
