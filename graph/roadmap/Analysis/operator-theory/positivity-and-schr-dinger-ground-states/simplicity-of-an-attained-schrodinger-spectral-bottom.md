@@ -4,10 +4,11 @@ Let $H=-\Delta+V$ on complex $L^2(\mathbb R^n)$, with $V$ a real multiplication 
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Preserving and improving positivity in $L^2$](preserving-and-improving-positivity-in-l2.md)
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
-- [Strongly continuous contraction semigroups, generators and cores](../strongly-continuous-contraction-semigroups.md)
+- [Essentially self-adjoint operator and core](../symmetric-and-closed-unbounded-operators/essentially-self-adjoint-operator-and-core.md)
 
 ## Proof depends on
 

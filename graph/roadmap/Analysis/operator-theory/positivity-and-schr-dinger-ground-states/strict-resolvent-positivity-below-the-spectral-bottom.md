@@ -4,13 +4,14 @@ On $L^2(\mathbb R^n)$ let $H=-\Delta+V$ with real multiplication potential $V$. 
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Preserving and improving positivity in $L^2$](preserving-and-improving-positivity-in-l2.md)
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Strongly continuous contraction semigroups, generators and cores](../strongly-continuous-contraction-semigroups.md)
-- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Essentially self-adjoint operator and core](../symmetric-and-closed-unbounded-operators/essentially-self-adjoint-operator-and-core.md)
 
 ## Proof depends on
 
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the Laplace formula integrates the heat operators.
 - [Testing positivity by pairings](testing-positivity-by-pairings.md)
 - [Strict positivity for the free heat and resolvent operators](strict-positivity-for-the-free-heat-and-resolvent-operators.md): the free heat operator improves positivity in the invariant cone step.
 - [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md)
