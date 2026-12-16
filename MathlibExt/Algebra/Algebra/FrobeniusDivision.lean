@@ -257,7 +257,7 @@ private lemma equiv_complex_of_finrank_two {A : Type*} [DivisionRing A] [Algebra
 
 -- Helper 10: with a copy of `ℂ` inside, the real dimension is even.
 private lemma finrank_complex_tower {A : Type*} [DivisionRing A] [Algebra ℝ A]
-    [FiniteDimensional ℝ A] (f : ℂ →ₐ[ℝ] A) :
+    (f : ℂ →ₐ[ℝ] A) :
     ∃ m : ℕ, Module.finrank ℝ A = 2 * m := by
   -- Name the structures explicitly: the `ℂ`-action via `f`, and the original
   -- `ℝ`-action (so restriction of scalars along `ℝ → ℂ` cannot shadow it).
@@ -655,7 +655,7 @@ private lemma comm_of_anticomm_anticomm {A : Type*} [DivisionRing A]
 
 -- Helper 22: a non-`ℝ` element exists unless the dimension is one.
 private lemma exists_nonreal {A : Type*} [DivisionRing A] [Algebra ℝ A]
-    [FiniteDimensional ℝ A] (h1 : Module.finrank ℝ A ≠ 1) :
+    (h1 : Module.finrank ℝ A ≠ 1) :
     ∃ x : A, ∀ r : ℝ, algebraMap ℝ A r ≠ x := by
   by_contra hcon
   have hall : ∀ z : A, ∃ r : ℝ, algebraMap ℝ A r = z := by

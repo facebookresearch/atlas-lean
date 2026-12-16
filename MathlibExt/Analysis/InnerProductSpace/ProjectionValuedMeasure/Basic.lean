@@ -18,7 +18,7 @@ public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 public import Mathlib.MeasureTheory.VectorMeasure.Basic
 
-import MathlibExt.Algebra.Star.StarProjection.FiniteSum
+import Mathlib.Algebra.Star.Orthogonal
 
 /-!
 # Projection-valued measures on complex Hilbert spaces
@@ -305,8 +305,8 @@ private theorem projectionPartialSum_isStarProjection
     (horth : Pairwise fun i j ↦ P i * P j = 0) (u : Finset ℕ) :
     IsStarProjection (projectionPartialSum P u) := by
   change IsStarProjection (∑ i ∈ u, P i)
-  exact IsStarProjection.finset_sum_of_pairwise_mul_eq_zero u P
-    (fun i _ => hP i) (fun i _ j _ hij => horth hij)
+  exact IsStarProjection.sum (fun i _ => hP i) fun i _ j _ hij =>
+    ((hP i).isSelfAdjoint.isStarOrtho_iff_mul_eq_zero (hP j).isSelfAdjoint).mpr (horth hij)
 
 private theorem projectionPartialSum_mul_of_subset
     (P : ℕ → H →L[ℂ] H) (hP : ∀ i, IsStarProjection (P i))
