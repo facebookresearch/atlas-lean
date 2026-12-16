@@ -15,6 +15,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.MinimumErrorCorrectionWanted
 public import Domains.Biology.ComputationalBiology.HaplotypeCompassGraph
+public import Domains.Biology.ComputationalBiology.HaplotypeCompassGraphDecision
 
 /-!
 # Minimum weighted edge and vertex removal on compass graphs are NP-complete
@@ -25,7 +26,7 @@ shared tracts*, Bioinformatics 29 (2013), i352–i360,
 PMCID PMC3694639, Section 3.1: Theorem 1 (MWVR is NP-hard), Theorem 2 (MWER is NP-hard) and
 membership of both problems in NP.
 
-An SNP–fragment matrix is encoded as in `MinimumErrorCorrectionWanted`: the number `m` of SNPs,
+An SNP–fragment matrix is encoded as in `SNPFragmentEncoding`: the number `m` of SNPs,
 the rows (fragments) with entries `0`, `1` and `2` for `-`, and a bound `K`. The matrix
 `matrixOf i` reads entry `0` as `some false`, `1` as `some true` and every other value as `none`.
 
@@ -49,37 +50,6 @@ namespace WantedExt.Biology.ComputationalBiology.HaplotypeCompassGraphWanted
 open MetaMathlibExt.Complexity.NPComplete.MinimumErrorCorrection
   (MinimumErrorCorrectionInstance)
 open Domains.Biology.ComputationalBiology.HaplotypeCompassGraph
-
-/-- **Allele of a matrix entry.** The code `0` is `some false` (allele `0`), `1` is `some true`
-(allele `1`), and every other natural number is `none` (the entry `-`).
-
-Source: D. Aguiar and S. Istrail, Haplotype assembly in polyploid genomes and identical by descent
-shared tracts, Bioinformatics 29 (2013), i352–i360, Section 2 (SNP–fragment matrix). -/
-def entryOfCode : ℕ → Option Bool
-  | 0 => some false
-  | 1 => some true
-  | _ => none
-
-/-- **SNP–fragment matrix of an instance.** For an instance `(m, rows, K)`, fragment `r` reads
-`entryOfCode` of entry `k` of row `r` at SNP `k < m`, with a missing entry read as `2`.
-
-Source: D. Aguiar and S. Istrail, Haplotype assembly in polyploid genomes and identical by descent
-shared tracts, Bioinformatics 29 (2013), i352–i360, Section 2 (SNP–fragment matrix). -/
-def matrixOf (i : MinimumErrorCorrectionInstance) : Fin i.2.1.length → Fin i.1 → Option Bool :=
-  fun r k => entryOfCode ((i.2.1.get r).getD k 2)
-
-open Classical in
-/-- **MWER as a decision problem.** A bitstring is accepted exactly when it decodes to an instance
-`(m, rows, K)` that is well formed (every row has length `m` and entries at most `2`) and such
-that `IsMWERFeasible (matrixOf i) K` holds.
-
-Source: D. Aguiar and S. Istrail, Haplotype assembly in polyploid genomes and identical by descent
-shared tracts, Bioinformatics 29 (2013), i352–i360, Section 3.1 (MWER). -/
-noncomputable def mwerDec : MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := MinimumErrorCorrectionInstance) x with
-  | some i => decide (MetaMathlibExt.Complexity.NPComplete.MinimumErrorCorrection.WellFormed i ∧
-      IsMWERFeasible (matrixOf i) i.2.2)
-  | none => false
 
 /-- **MWVR instances.** A pair of an SNP–fragment matrix instance `(m, rows, K)` and a list of
 SNP weights; SNP `k` has weight `ws.getD k 0`.
@@ -107,15 +77,6 @@ polynomial time.
 Source: D. Aguiar and S. Istrail, Haplotype assembly in polyploid genomes and identical by descent
 shared tracts, Bioinformatics 29 (2013), i352–i360, Section 3.1 (membership in NP). -/
 public theorem_wanted mwer_mem_NP : mwerDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MWER.** The reduction is polynomial-time and preserves the decision on every
-bitstring.
-
-Source: D. Aguiar and S. Istrail, Haplotype assembly in polyploid genomes and identical by descent
-shared tracts, Bioinformatics 29 (2013), i352–i360, Section 3.1, Theorem 2 (reduction from
-removing the fewest edges of a graph to make it bipartite). -/
-public theorem_wanted satDec_polyManyOneRed_mwer :
-    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec mwerDec
 
 /-- **MWVR belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
 polynomial time.
