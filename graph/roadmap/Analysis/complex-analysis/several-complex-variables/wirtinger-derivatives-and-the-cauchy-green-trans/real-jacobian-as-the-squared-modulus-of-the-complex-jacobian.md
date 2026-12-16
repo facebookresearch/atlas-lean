@@ -4,7 +4,6 @@ Let $U\subseteq\mathbb C^n$ be open, let $f:U\to\mathbb C^n$ be holomorphic, and
 
 $$\det_{\mathbb R} B=\left|\det_{\mathbb C} A\right|^2.$$
 
-In particular the real Jacobian is positive at a point where the complex derivative is invertible, so the map preserves the real orientation there. At a singular derivative both determinants vanish. No injectivity hypothesis is needed.
 
 ## Depends on
 
@@ -20,7 +19,12 @@ In particular the real Jacobian is positive at a point where the complex derivat
 
 ## Related topics
 
+- [Complex Real Block](../../../../LinearAlgebra/not-yet-classified/norm-sq-det-add-i-smul-eq-det-from-block.md): the real blocks are formed from the real and imaginary parts of the complex derivative.
 - [Complex Block Det](../../../../LinearAlgebra/not-yet-classified/det-from-blocks-neg-eq-det-add-i-smul-mu.md): the algebraic block identity gives the same product in grouped real and imaginary coordinates: take its two inputs to be $\operatorname{Re} A$ and $-\operatorname{Im} A$. It is a matrix identity, not a differentiability statement.
+
+## Remarks
+
+The source's claims beyond the statement above. Lebl, following Proposition 1.3.7, p. 31, interprets the nonnegative real Jacobian as preservation of complex orientation at regular points.
 
 ## Sources
 
