@@ -40,8 +40,8 @@ transformation of each method's confidences leaves it unchanged.
 ## References
 
 * D. Marbach, J. C. Costello, R. Küffner et al., "Wisdom of crowds for robust gene network
-  inference", *Nature Methods* 9 (2012), 796–804, Results, "Community networks outperform
-  individual inference methods", and Supplementary Notes 6.1 and 6.2.
+  inference", *Nature Methods* 9 (2012), 796–804, Results, the subsection comparing community
+  networks with the individual inference methods, and Supplementary Notes 6.1 and 6.2.
   https://doi.org/10.1038/nmeth.2016
 -/
 
