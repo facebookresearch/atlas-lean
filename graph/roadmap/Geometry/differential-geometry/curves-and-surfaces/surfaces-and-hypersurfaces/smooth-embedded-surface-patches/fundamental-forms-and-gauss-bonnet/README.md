@@ -1,6 +1,6 @@
 # Fundamental forms, Theorema Egregium, and Gauss–Bonnet
 
-First and second fundamental forms of embedded surfaces in Euclidean three-space, the Gauss–Codazzi–Mainardi compatibility equations, Gauss's Theorema Egregium, Bonnet's fundamental theorem, local and global Gauss–Bonnet theorems, Poincaré–Hopf index theory, and classical global rigidity results.
+The articles connect the fundamental forms of an embedded surface with the Gauss and Codazzi–Mainardi equations. They also cover local and global versions of Gauss–Bonnet, indices of vector fields on surfaces, and rigidity and immersion questions.
 
 - [First fundamental form of an embedded surface](first-fundamental-form-of-a-surface.md)
 - [Second fundamental form, shape operator, and curvatures of a surface](second-fundamental-form-and-gauss-map.md)
@@ -8,8 +8,8 @@ First and second fundamental forms of embedded surfaces in Euclidean three-space
 - [Gauss's Theorema Egregium](theorema-egregium.md)
 - [Bonnet's fundamental theorem of surfaces](bonnet-fundamental-theorem-of-surfaces.md)
 - [Local Gauss–Bonnet theorem](local-gauss-bonnet-theorem.md)
-- [Global Gauss–Bonnet theorem for closed surfaces](global-gauss-bonnet-theorem.md)
 - [Gauss–Bonnet theorem for compact surfaces with boundary](gauss-bonnet-with-boundary.md)
+- [Global Gauss–Bonnet theorem for closed surfaces](global-gauss-bonnet-theorem.md)
 - [Poincaré–Hopf index theorem on closed surfaces](poincare-hopf-index-theorem-on-surfaces.md)
 - [Liebmann's rigidity theorem for constant positive curvature spheres](liebmann-rigidity-of-spheres.md)
 - [Hilbert's theorem on non-immersibility of the hyperbolic plane](hilbert-non-immersibility-of-hyperbolic-plane.md)

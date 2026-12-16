@@ -59,6 +59,7 @@ open scoped Matrix ComplexOrder Kronecker
 variable {dIn dOut dM : Type*} [Fintype dIn] [DecidableEq dIn] [Fintype dOut]
   [DecidableEq dOut] [Fintype dM] [DecidableEq dM]
 
+omit [DecidableEq dOut] in
 /-- The Choi image of the channel space: positive semidefinite matrices
 with left partial trace `1`. -/
 lemma range_choi :
@@ -73,6 +74,7 @@ lemma range_choi :
   · rintro ⟨hPSD, hTr⟩
     exact ⟨CPTPMap.CPTP_of_choi_PSD_Tr (M := C) hPSD hTr, CPTPMap.choi_of_CPTP_of_choi C⟩
 
+omit [DecidableEq dOut] in
 /-- The Choi image is closed. -/
 lemma isClosed_range_choi :
     IsClosed (Set.range (CPTPMap.choi (dIn := dIn) (dOut := dOut))) := by
@@ -120,12 +122,14 @@ instance instCompactSpaceCPTPMap : CompactSpace (CPTPMap dIn dOut) := by
   rw [Set.image_univ] at hmem
   exact hmem.mpr isCompact_range_choi
 
+omit [DecidableEq dOut] in
 /-- The `(b, b')` entry of a channel applied to a matrix unit is a Choi
 entry, hence continuous in the channel. -/
 lemma continuous_map_single (a a' : dIn) (b b' : dOut) :
     Continuous fun Λ : CPTPMap dIn dOut => Λ.map (Matrix.single a a' 1) b b' := by
   exact CPTPMap.choi_IsEmbedding.continuous.matrix_elem (b, a) (b', a')
 
+omit [DecidableEq dOut] in
 /-- Applying a channel's underlying linear map is jointly continuous in
 the channel and the matrix. -/
 lemma continuous_map_apply :
@@ -153,6 +157,7 @@ lemma continuous_channel_apply :
   have hM : Continuous fun ρ : MState dIn => ρ.m := MState.Continuous_Matrix
   exact continuous_map_apply.comp (continuous_fst.prodMk (hM.comp continuous_snd))
 
+omit [DecidableEq dOut] in
 /-- Composition of channels is jointly continuous. -/
 lemma continuous_compose :
     Continuous fun p : CPTPMap dM dOut × CPTPMap dIn dM => p.1 ∘ₘ p.2 := by
@@ -172,8 +177,7 @@ lemma continuous_compose :
 
 /-- The tensor product of channels is jointly continuous. -/
 lemma continuous_tensor {dI₁ dI₂ dO₁ dO₂ : Type*} [Fintype dI₁] [Fintype dI₂]
-    [Fintype dO₁] [Fintype dO₂] [DecidableEq dI₁] [DecidableEq dI₂]
-    [DecidableEq dO₁] [DecidableEq dO₂] :
+    [Fintype dO₁] [Fintype dO₂] [DecidableEq dI₁] [DecidableEq dI₂] :
     Continuous fun p : CPTPMap dI₁ dO₁ × CPTPMap dI₂ dO₂ => p.1 ⊗ᶜᵖ p.2 := by
   rw [CPTPMap.choi_IsEmbedding.isInducing.continuous_iff]
   refine continuous_matrix fun ij₁ ij₂ => ?_

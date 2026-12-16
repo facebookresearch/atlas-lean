@@ -36,6 +36,27 @@ noncomputable def flagFaces {n : ℕ} (G : SimpleGraph (Fin n)) : Finset (Finset
     (fun s : Finset (Fin n) => G.IsClique (s : Set (Fin n)))).image
       (fun s => s.map Fin.valEmbedding)
 
+theorem mem_flagFaces_map_val_iff {n : ℕ} (G : SimpleGraph (Fin n)) (s : Finset (Fin n)) :
+    s.map Fin.valEmbedding ∈ flagFaces G ↔ G.IsClique (s : Set (Fin n)) := by
+  classical
+  constructor
+  · intro hs
+    obtain ⟨t, ht, eqn⟩ := Finset.mem_image.mp hs
+    obtain rfl : t = s := Finset.map_injective _ eqn
+    exact (Finset.mem_filter.mp ht).2
+  · intro h
+    exact Finset.mem_image.mpr ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩, rfl⟩
+
+theorem exists_lt_of_flagEdge {n : ℕ} {G : SimpleGraph (Fin n)} (e : facesOfCard (flagFaces G) 2) :
+    ∃ i j : Fin n, i < j ∧ e.val = ({i, j} : Finset (Fin n)).map Fin.valEmbedding := by
+  obtain ⟨hm, hc⟩ := Finset.mem_filter.mp e.2
+  obtain ⟨s, _, hs⟩ := Finset.mem_image.mp hm
+  rw [← hs, Finset.card_map] at hc
+  obtain ⟨i, j, hij, rfl⟩ := Finset.card_eq_two.mp hc
+  rcases hij.lt_or_gt with h | h
+  · exact ⟨i, j, h, hs.symm⟩
+  · exact ⟨j, i, h, by rw [Finset.pair_comm]; exact hs.symm⟩
+
 /-- Downward closure: if `σ ∈ flagFaces G` and `τ ⊆ σ`, then `τ ∈ flagFaces G`,
 including when `τ` is empty. -/
 theorem flagFaces_isSimplicialComplex {n : ℕ} (G : SimpleGraph (Fin n)) :
