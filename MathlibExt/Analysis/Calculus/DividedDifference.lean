@@ -24,6 +24,14 @@ The proof subtracts from $f$ its Lagrange interpolation polynomial $p$ at the no
 (`Lagrange.interpolate`), whose $k$-th derivative is the constant $k!$ times the right-hand sum,
 and applies the iterated Rolle theorem `exists_iteratedDeriv_eq_zero_of_strictMono` to $f - p$,
 which vanishes at the nodes.
+
+## Related results
+
+* `MathlibExt/Analysis/Calculus/IteratedDeriv/Rolle.lean` proves the iterated Rolle theorem for
+  smooth functions; `exists_iteratedDeriv_eq_zero_of_strictMono` here assumes only $C^n$.
+* `MathlibExt/Analysis/Polynomial/InterpolationError.lean` proves the error formula of polynomial
+  interpolation at a point, and `MathlibExt/Analysis/Polynomial/DividedDifferencesExplicit.lean`
+  writes Mathlib's divided differences as the sum $\sum_i f(y_i) / \prod_{j \ne i} (y_i - y_j)$.
 -/
 
 @[expose] public section

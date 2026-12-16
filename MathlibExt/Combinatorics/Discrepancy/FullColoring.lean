@@ -51,8 +51,9 @@ private theorem sqrt_log_mul_le {w w' : ℝ} (h0 : 0 < w') (h1 : w' ≤ w) :
   rw [sub_mul, div_mul_cancel₀ _ h0.ne', one_mul] at h2
   linarith
 
-/-- **Full coloring lemma.** Let $|u_{j,i}| \le M_j$ with $M_j > 0$, and let $c_j \ge 0$ satisfy
-$\sum_j e^{-c_j^2/4096} \le |S|/96$. Then some $x$ with $x_i = \pm 1$ on `S` has
+/-- **Full coloring lemma.** Let $S$ be a finite set, and for finitely many indices $j$ let
+$u_{j,i}$ be reals with $|u_{j,i}| \le M_j$ for all $i$, where $M_j > 0$. Let $c_j \ge 0$ satisfy
+$\sum_j e^{-c_j^2/4096} \le |S|/96$. Then some real $x$ with $x_i = \pm 1$ for $i \in S$ has
 $|\sum_{i \in S} x_i u_{j,i}| \le (c_j + 2112)\sqrt{|S|} M_j$ for every $j$. -/
 theorem full_coloring {β ι : Type*} [Fintype ι] (u : ι → β → ℝ)
     (M : ι → ℝ) (hM : ∀ j, 0 < M j) (hu : ∀ j i, |u j i| ≤ M j) (S : Finset β) (c : ι → ℝ)
@@ -165,10 +166,11 @@ theorem full_coloring {β ι : Type*} [Fintype ι] (u : ι → β → ℝ)
   have key2 := mul_le_mul_of_nonneg_right key (hM j).le
   nlinarith
 
-/-- **Hereditary full coloring lemma.** Let $|u_{j,i}| \le M_j$ with $M_j > 0$, let
-$N \ge |S|$, and let $c_j \ge 0$ satisfy $\sum_j e^{-c_j^2/4096} \le N/96$. Then some $x$ with
-$x_i = \pm 1$ on `S` has $|\sum_{i \in S} x_i u_{j,i}| \le (c_j + 2176)\sqrt N M_j$ for every
-$j$. -/
+/-- **Hereditary full coloring lemma.** Let $S$ be a finite set, and for finitely many indices
+$j$ let $u_{j,i}$ be reals with $|u_{j,i}| \le M_j$ for all $i$, where $M_j > 0$. Let $N$ be a real
+number with $N \ge |S|$, and let $c_j \ge 0$ satisfy $\sum_j e^{-c_j^2/4096} \le N/96$. Then some
+real $x$ with $x_i = \pm 1$ for $i \in S$ has
+$|\sum_{i \in S} x_i u_{j,i}| \le (c_j + 2176)\sqrt N M_j$ for every $j$. -/
 theorem hereditary_coloring {β ι : Type*} [Fintype ι] (u : ι → β → ℝ)
     (M : ι → ℝ) (hM : ∀ j, 0 < M j) (hu : ∀ j i, |u j i| ≤ M j) (S : Finset β) {N : ℝ}
     (hSN : (#S : ℝ) ≤ N) (c : ι → ℝ) (hc : ∀ j, 0 ≤ c j)

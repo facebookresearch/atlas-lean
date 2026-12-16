@@ -36,8 +36,8 @@ namespace MathlibExt.Analysis.FlatLittlewood
 
 open Real Finset
 
-/-- **Sums over odd frequencies.** $\sum_{k \in \mathrm{oddRange}(n)} f(k)
-= \sum_{j < n} f(2j + 1)$. -/
+/-- **Sums over odd frequencies.** For every function $f$ from the natural numbers to an additive
+commutative monoid, $\sum_{k \text{ odd},\, k < 2n} f(k) = \sum_{j < n} f(2j + 1)$. -/
 theorem sum_oddRange {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℕ → M) :
     ∑ k ∈ oddRange n, f k = ∑ j ∈ range n, f (2 * j + 1) := by
   have himg : oddRange n = (range n).image (fun j => 2 * j + 1) := by
@@ -53,14 +53,18 @@ theorem sum_oddRange {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℕ → M) :
   simp only at h
   omega
 
-/-- **Odd Dirichlet kernel.** $D_n(\varphi) = \sum_{k \in \mathrm{oddRange}(n)} 2\cos(k\varphi)
-= 2\sum_{j<n} \cos((2j+1)\varphi)$. -/
+/-- **Odd Dirichlet kernel.**
+$D_n(\varphi) = \sum_{k \text{ odd},\, k < 2n} 2\cos(k\varphi) = 2\sum_{j<n} \cos((2j+1)\varphi)$.
+
+Source: a form of the kernel $\sin(2n\varphi)/\sin\varphi$ of Balister et al., *Flat Littlewood
+polynomials exist*, Ann. of Math. 192 (2020), Observation 5.7 and the proof of Lemma 5.6, which
+equals $D_n(\varphi)$ wherever $\sin\varphi \ne 0$. -/
 noncomputable def oddKernel (n : ℕ) (φ : ℝ) : ℝ := ∑ k ∈ oddRange n, 2 * cos (k * φ)
 
 /-- **Product of odd sines (a form of Balister et al., Observation 5.7, written with the kernel
 $D_n$).**
 $4\sum_{k} \sin(k\theta_0)\sin(k\theta) = D_n(\theta - \theta_0) - D_n(\theta + \theta_0)$, the sum
-over the odd $k < 2n$. -/
+over the odd $k < 2n$, where $D_n(\varphi) = 2\sum_{j < n} \cos((2j+1)\varphi)$. -/
 theorem four_sum_sin_mul_sin (n : ℕ) (θ θ₀ : ℝ) :
     4 * ∑ k ∈ oddRange n, sin (k * θ₀) * sin (k * θ) =
       oddKernel n (θ - θ₀) - oddKernel n (θ + θ₀) := by
@@ -88,7 +92,8 @@ private theorem oddKernel_zero (n : ℕ) : oddKernel n 0 = 2 * n := by
   rw [oddKernel, sum_oddRange]
   simp [mul_comm]
 
-/-- **Continuity of the odd kernel.** -/
+/-- **Continuity of the odd kernel.** The function $D_n$ is continuous on $\mathbb{R}$,
+where $D_n(\varphi) = 2\sum_{j < n} \cos((2j+1)\varphi)$. -/
 theorem continuous_oddKernel (n : ℕ) : Continuous (oddKernel n) := by
   unfold oddKernel
   fun_prop
@@ -126,7 +131,9 @@ private theorem abs_inv_sin_sub_inv_le {φ : ℝ} (hφ : |φ| ≤ π / 2) :
 
 /-- **Odd kernel against the sine integral kernel (cf. Claim 2 in the proof of Balister et al.,
 Lemma 5.6; this pointwise bound is derived here).** For $|\varphi| \le \pi/2$,
-$|D_n(\varphi) - 2n\,\mathrm{sinc}(2n\varphi)| \le 1$. -/
+$|D_n(\varphi) - 2n\,\mathrm{sinc}(2n\varphi)| \le 1$, where
+$D_n(\varphi) = 2\sum_{j < n} \cos((2j+1)\varphi)$ and $\mathrm{sinc}\,x = \sin x / x$ for
+$x \ne 0$, $\mathrm{sinc}\,0 = 1$. -/
 theorem abs_oddKernel_sub_sinc (n : ℕ) {φ : ℝ} (hφ : |φ| ≤ π / 2) :
     |oddKernel n φ - 2 * n * sinc (2 * n * φ)| ≤ 1 := by
   rcases eq_or_ne φ 0 with rfl | hφ0
@@ -160,7 +167,8 @@ private theorem abs_inv_sin_sub_inv_sub_le {ψ : ℝ} (h0 : 0 < ψ) (h1 : ψ ≤
 
 /-- **Odd kernel against its two poles (cf. Claim 1 in the proof of Balister et al., Lemma 5.6; this
 pointwise bound is derived here).** For $0 < \psi < \pi$,
-$|D_n(\psi) - (\psi^{-1} + (\pi - \psi)^{-1})\sin(2n\psi)| \le 1$. -/
+$|D_n(\psi) - (\psi^{-1} + (\pi - \psi)^{-1})\sin(2n\psi)| \le 1$, where
+$D_n(\varphi) = 2\sum_{j < n} \cos((2j+1)\varphi)$. -/
 theorem abs_oddKernel_sub_inv (n : ℕ) {ψ : ℝ} (h0 : 0 < ψ) (h1 : ψ < π) :
     |oddKernel n ψ - (ψ⁻¹ + (π - ψ)⁻¹) * sin (2 * n * ψ)| ≤ 1 := by
   have hs : 0 < sin ψ := sin_pos_of_pos_of_lt_pi h0 h1
@@ -194,8 +202,9 @@ private theorem hasDerivAt_neg_cos_div (n : ℕ) (c x : ℝ) (hn : 0 < n) :
   rw [neg_mul, neg_neg, mul_div_assoc, div_self (mul_ne_zero two_ne_zero hn'), mul_one]
 
 /-- **Integration by parts against a fast sine (a form of Balister et al., Lemma 5.9, for a
-continuously differentiable antitone $h$ and a phase $c$, derived here).** If $h$ has a continuous
-derivative $h' \le 0$ on $[p, q]$ with $q = p + m\pi/n$, then
+continuously differentiable antitone $h$ and a phase $c$, derived here).** Let $n > 0$ and $m$ be
+natural numbers, $c$ and $p$ real, and $q = p + m\pi/n$. If $h$ has a continuous derivative
+$h' \le 0$ on $[p, q]$, then
 $\left|\int_p^q h(x)\sin(2nx + c)\,dx\right| \le (h(p) - h(q))/n$. -/
 theorem abs_integral_mul_sin_le {h h' : ℝ → ℝ} {p c : ℝ} {n m : ℕ} (hn : 0 < n)
     (hd : ∀ x ∈ Set.uIcc p (p + m * π / n), HasDerivAt h (h' x) x)
@@ -269,8 +278,9 @@ theorem abs_integral_mul_sin_le {h h' : ℝ → ℝ} {p c : ℝ} {n m : ℕ} (hn
         field_simp
         ring
 
-/-- **Integration by parts against a fast sine, increasing case.** If $h$ has a continuous
-derivative $h' \ge 0$ on $[p, q]$ with $q = p + m\pi/n$, then
+/-- **Integration by parts against a fast sine, increasing case.** Let $n > 0$ and $m$ be natural
+numbers, $c$ and $p$ real, and $q = p + m\pi/n$. If $h$ has a continuous derivative $h' \ge 0$ on
+$[p, q]$, then
 $\left|\int_p^q h(x)\sin(2nx + c)\,dx\right| \le (h(q) - h(p))/n$. -/
 theorem abs_integral_mul_sin_le' {h h' : ℝ → ℝ} {p c : ℝ} {n m : ℕ} (hn : 0 < n)
     (hd : ∀ x ∈ Set.uIcc p (p + m * π / n), HasDerivAt h (h' x) x)
@@ -414,7 +424,8 @@ private theorem integral_sinc_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ ∫ x in (
 
 /-- **Sine integral over a long window (cf. Balister et al., Lemma 5.8(a); the weaker lower bound
 $3/4$ is derived here).** If $u, v \ge 0$ and $u + v \ge 2\pi$, then
-$\int_{-v}^{u} \mathrm{sinc}\,x\,dx \ge 3/4$. -/
+$\int_{-v}^{u} \mathrm{sinc}\,x\,dx \ge 3/4$, where $\mathrm{sinc}\,x = \sin x / x$ for
+$x \ne 0$ and $\mathrm{sinc}\,0 = 1$. -/
 theorem integral_sinc_ge {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (huv : 2 * π ≤ u + v) :
     3 / 4 ≤ ∫ x in -v..u, sinc x := by
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0)

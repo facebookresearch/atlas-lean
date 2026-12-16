@@ -45,17 +45,18 @@ open MathlibExt.Analysis.Calculus.DividedDifference
 /-- **Block offset.** $T = 2^{t+10}$. -/
 def rsShift (t : ℕ) : ℕ := 2 ^ (t + 10)
 
-/-- **Normalization.** $\sigma_t = \sqrt{2^{t+1}}$, the common size of $P_t$ and $Q_t$ on the
-unit circle. -/
+/-- **Normalization.** $\sigma_t = \sqrt{2^{t+1}}$, the bound on $|P_t|$ and $|Q_t|$ on the unit
+circle, where $P_t$ and $Q_t$ are the Rudin–Shapiro polynomials, given by $P_0 = Q_0 = 1$,
+$P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and $Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
 noncomputable def rsNorm (t : ℕ) : ℝ := √(2 ^ (t + 1))
 
-/-- **Positivity of $T$.** $0 < T$. -/
+/-- **Positivity of $T$.** $0 < T$ for $T = 2^{t+10}$. -/
 theorem rsShift_pos (t : ℕ) : 0 < (rsShift t : ℝ) := by unfold rsShift; positivity
 
-/-- **Positivity of $\sigma_t$.** $0 < \sigma_t$. -/
+/-- **Positivity of $\sigma_t$.** $0 < \sigma_t$ for $\sigma_t = \sqrt{2^{t+1}}$. -/
 theorem rsNorm_pos (t : ℕ) : 0 < rsNorm t := by unfold rsNorm; positivity
 
-/-- **Square of $\sigma_t$.** $\sigma_t^2 = 2^{t+1}$. -/
+/-- **Square of $\sigma_t$.** $\sigma_t^2 = 2^{t+1}$ for $\sigma_t = \sqrt{2^{t+1}}$. -/
 theorem rsNorm_sq (t : ℕ) : rsNorm t ^ 2 = 2 ^ (t + 1) := Real.sq_sqrt (by positivity)
 
 /-- **Point of the unit circle.** $w = e^{ix/T}$. -/
@@ -64,8 +65,8 @@ private noncomputable def wPt (t : ℕ) (x : ℝ) : ℂ := Complex.exp (((x / rs
 /-- **$w$ is on the unit circle.** $|e^{ix/T}| = 1$. -/
 private theorem norm_wPt (t : ℕ) (x : ℝ) : ‖wPt t x‖ = 1 := Complex.norm_exp_ofReal_mul_I _
 
-/-- **Exponential term.** $c\,(i\omega)^m e^{i\omega x}$, the $m$-th derivative of
-$x \mapsto c\,e^{i\omega x}$. -/
+/-- **Exponential term.** For complex $c$, real $\omega$ and $x$, and a natural number $m$, the
+value $c\,(i\omega)^m e^{i\omega x}$, the $m$-th derivative of $x \mapsto c\,e^{i\omega x}$. -/
 noncomputable def trigTerm (c : ℂ) (ω : ℝ) (m : ℕ) (x : ℝ) : ℂ :=
   c * ((ω : ℂ) * I) ^ m * Complex.exp ((ω : ℂ) * x * I)
 
@@ -80,9 +81,15 @@ private theorem hasDerivAt_trigTerm (c : ℂ) (ω : ℝ) (m : ℕ) (x : ℝ) :
     h1.cexp.const_mul (c * ((ω : ℂ) * I) ^ m)
   exact h2.congr_deriv (by simp only [trigTerm, pow_succ]; ring)
 
-/-- **Derivatives of $H$.** $H^{(m)}(x) = \sigma^{-1} \sum_{k < 2^t} \big(p_t(k)\,(i\omega_k)^m
-e^{i\omega_k x} + q_t(k)\,(i\omega'_k)^m e^{i\omega'_k x}\big)$ with $\omega_k = 1 + k/T$ and
-$\omega'_k = 2 + k/T$; for $m = 0$ this is $H$. -/
+/-- **Derivatives of $H$.** For natural numbers $t$ and $m$ and real $x$,
+
+$$H^{(m)}(x) = \sigma_t^{-1} \sum_{k < 2^t} \big(p_t(k)\,(i\omega_k)^m e^{i\omega_k x}
++ q_t(k)\,(i\omega'_k)^m e^{i\omega'_k x}\big)$$
+
+with $\omega_k = 1 + k/T$, $\omega'_k = 2 + k/T$, $T = 2^{t+10}$ and $\sigma_t = \sqrt{2^{t+1}}$;
+here $p_t(k)$ and $q_t(k)$ are the coefficients of $z^k$ in the Rudin–Shapiro polynomials $P_t$ and
+$Q_t$, given by $P_0 = Q_0 = 1$, $P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and
+$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. For $m = 0$ this is the function $H$. -/
 noncomputable def hFun (t m : ℕ) (x : ℝ) : ℂ :=
   ((rsNorm t : ℂ))⁻¹ * ∑ k ∈ range (2 ^ t),
     (trigTerm (rsP t k) (1 + (k : ℝ) / (rsShift t : ℝ)) m x +
@@ -99,7 +106,15 @@ private theorem hasDerivAt_hFun (t m : ℕ) (x : ℝ) : HasDerivAt (hFun t m) (h
     HasDerivAt.fun_sum fun k _ => (hasDerivAt_trigTerm _ _ _ x).add (hasDerivAt_trigTerm _ _ _ x)
   exact h.const_mul _
 
-/-- **Real part of $H^{(m)}$.** -/
+/-- **Real part of $H^{(m)}$.** The real part $\operatorname{Re} H^{(m)}(x)$, where
+
+$$H^{(m)}(x) = \sigma_t^{-1} \sum_{k < 2^t} \big(p_t(k)\,(i\omega_k)^m e^{i\omega_k x}
++ q_t(k)\,(i\omega'_k)^m e^{i\omega'_k x}\big)$$
+
+with $\omega_k = 1 + k/T$, $\omega'_k = 2 + k/T$, $T = 2^{t+10}$ and $\sigma_t = \sqrt{2^{t+1}}$;
+here $p_t(k)$ and $q_t(k)$ are the coefficients of $z^k$ in the Rudin–Shapiro polynomials $P_t$ and
+$Q_t$, given by $P_0 = Q_0 = 1$, $P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and
+$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
 noncomputable def fRe (t m : ℕ) (x : ℝ) : ℝ := (hFun t m x).re
 
 /-- **Derivative of $\operatorname{Re} H^{(m)}$.** The derivative of `fRe t m` is
@@ -145,9 +160,8 @@ private theorem trigTerm_expand (c : ℂ) (a : ℝ) (k : ℕ) {Tr : ℝ} (hT : T
   simp only [div_eq_mul_inv, mul_pow, inv_pow]
   ring
 
-/-- **Expansion of $H^{(m)}$ (Leibniz rule).** $H^{(m)}(x) = \sigma^{-1} \sum_{l \le m}
-\binom{m}{l} T^{-l} \big(i^{m-l} e^{ix} D^l P_t(w) + (2i)^{m-l} e^{2ix} D^l Q_t(w)\big)$ with
-$w = e^{ix/T}$. -/
+/-- **Expansion of $H^{(m)}$ (Leibniz rule).** $H^{(m)}(x) = \sigma^{-1} \sum_{l \le m} \binom{m}{l}
+T^{-l} \big(i^{m-l} e^{ix} D^l P_t(w) + (2i)^{m-l} e^{2ix} D^l Q_t(w)\big)$ with $w = e^{ix/T}$. -/
 private theorem hFun_eq (t m : ℕ) (x : ℝ) : hFun t m x = ((rsNorm t : ℂ))⁻¹ *
     ∑ l ∈ range (m + 1), (m.choose l : ℂ) * ((rsShift t : ℂ) ^ l)⁻¹ *
       (I ^ (m - l) * Complex.exp (x * I) * rsDP t l (wPt t x) +
@@ -244,7 +258,16 @@ private theorem norm_beta_le (t : ℕ) (x : ℝ) : ‖((rsNorm t : ℂ))⁻¹ * 
   exact norm_rsDQ_le t (norm_wPt t x)
 
 /-- **Upper bound for $H^{(m)}$ (Balister et al., Lemma 3.7, second bound).**
-$|H^{(m)}(x)| \le 2^m + 2$ for $m \le 4$. -/
+$|H^{(m)}(x)| \le 2^m + 2$ for every natural number $t$, natural number $m \le 4$ and real $x$,
+where
+
+$$H^{(m)}(x) = \sigma_t^{-1} \sum_{k < 2^t} \big(p_t(k)\,(i\omega_k)^m e^{i\omega_k x}
++ q_t(k)\,(i\omega'_k)^m e^{i\omega'_k x}\big)$$
+
+with $\omega_k = 1 + k/T$, $\omega'_k = 2 + k/T$, $T = 2^{t+10}$ and $\sigma_t = \sqrt{2^{t+1}}$;
+here $p_t(k)$ and $q_t(k)$ are the coefficients of $z^k$ in the Rudin–Shapiro polynomials $P_t$ and
+$Q_t$, given by $P_0 = Q_0 = 1$, $P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and
+$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
 theorem norm_hFun_le (t m : ℕ) (x : ℝ) (hm : m ≤ 4) : ‖hFun t m x‖ ≤ 2 ^ m + 2 := by
   have h1 := norm_hFun_sub_main t m x hm
   have h2 : ‖mainTerm t m x‖ ≤ 1 + 2 ^ m := by
@@ -262,8 +285,8 @@ theorem norm_hFun_le (t m : ℕ) (x : ℝ) (hm : m ≤ 4) : ‖hFun t m x‖ ≤
     _ ≤ ‖hFun t m x - mainTerm t m x‖ + ‖mainTerm t m x‖ := norm_add_le _ _
     _ ≤ 2 ^ m + 2 := by linarith
 
-/-- **Lipschitz bound.** For $m \le 3$, $|\operatorname{Re} H^{(m)}(y) - \operatorname{Re}
-H^{(m)}(x)| \le (2^{m+1} + 2)|y - x|$. -/
+/-- **Lipschitz bound.** For $m \le 3$,
+$|\operatorname{Re} H^{(m)}(y) - \operatorname{Re} H^{(m)}(x)| \le (2^{m+1} + 2)|y - x|$. -/
 private theorem abs_fRe_sub_le (t m : ℕ) (hm : m ≤ 3) (x y : ℝ) :
     |fRe t m y - fRe t m x| ≤ (2 ^ (m + 1) + 2) * |y - x| := by
   have := Convex.norm_image_sub_le_of_norm_deriv_le (f := fRe t m) (s := Set.univ)
@@ -329,10 +352,16 @@ private theorem exists_large_deriv (t : ℕ) (x : ℝ) : ∃ m ≤ 3, 1 / 4 ≤ 
   rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply] at hnorm
   nlinarith
 
-/-- **Good cells (Balister et al., Lemma 3.4).** Let $0 < \eta < 2^{-11}$. Among the seven cells
-$[a + i\eta, a + (i+1)\eta]$, $i \le 6$, some cell has $|\operatorname{Re} H| \ge \eta^3/2^7$
-throughout. The proof uses the divided-difference mean value theorem and the mean value
-theorem in place of Lagrange interpolation. -/
+/-- **Good cells (Balister et al., Lemma 3.4).** Let $t$ be a natural number, $a$ real and
+$0 < \eta < 2^{-11}$. Among the seven cells $[a + i\eta, a + (i+1)\eta]$, $i \le 6$, some cell has
+$|\operatorname{Re} H| \ge \eta^3/2^7$ throughout, where
+
+$$H(x) = \sigma_t^{-1} \sum_{k < 2^t}
+\big(p_t(k)\, e^{i(1 + k/T)x} + q_t(k)\, e^{i(2 + k/T)x}\big),$$
+
+with $T = 2^{t+10}$ and $\sigma_t = \sqrt{2^{t+1}}$; here $p_t(k)$ and $q_t(k)$ are the coefficients
+of $z^k$ in the Rudin–Shapiro polynomials $P_t$ and $Q_t$, given by $P_0 = Q_0 = 1$,
+$P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and $Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
 theorem exists_good_cell (t : ℕ) {η : ℝ} (hη0 : 0 < η) (hη : η < 1 / 2048) (a : ℝ) :
     ∃ i : ℕ, i ≤ 6 ∧ ∀ x, a + i * η ≤ x → x ≤ a + (i + 1) * η → η ^ 3 / 128 ≤ |fRe t 0 x| := by
   by_contra hcon
@@ -483,7 +512,14 @@ private theorem fRe_zero_at_Tpi {t : ℕ} (ht : Odd t) : fRe t 0 (rsShift t * Re
   simp [h2u]
 
 /-- **$\operatorname{Re} H$ near $0$ (Balister et al., Lemma 3.9).** For odd $t$ and
-$|x| \le 1/8$, $\operatorname{Re} H(x) \ge 1/2$. -/
+$|x| \le 1/8$, $\operatorname{Re} H(x) \ge 1/2$, where
+
+$$H(x) = \sigma_t^{-1} \sum_{k < 2^t}
+\big(p_t(k)\, e^{i(1 + k/T)x} + q_t(k)\, e^{i(2 + k/T)x}\big),$$
+
+with $T = 2^{t+10}$ and $\sigma_t = \sqrt{2^{t+1}}$; here $p_t(k)$ and $q_t(k)$ are the coefficients
+of $z^k$ in the Rudin–Shapiro polynomials $P_t$ and $Q_t$, given by $P_0 = Q_0 = 1$,
+$P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and $Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
 theorem fRe_ge_half_near_zero {t : ℕ} (ht : Odd t) {x : ℝ} (hx : |x| ≤ 1 / 8) :
     1 / 2 ≤ fRe t 0 x := by
   have h := abs_fRe_sub_le t 0 (by norm_num) 0 x
@@ -493,7 +529,14 @@ theorem fRe_ge_half_near_zero {t : ℕ} (ht : Odd t) {x : ℝ} (hx : |x| ≤ 1 /
   linarith
 
 /-- **$\operatorname{Re} H$ near $T\pi$ (Balister et al., Lemma 3.9).** For odd $t$ and
-$|x - T\pi| \le 1/8$, $\operatorname{Re} H(x) \ge 1/2$. -/
+$|x - T\pi| \le 1/8$, $\operatorname{Re} H(x) \ge 1/2$, where
+
+$$H(x) = \sigma_t^{-1} \sum_{k < 2^t}
+\big(p_t(k)\, e^{i(1 + k/T)x} + q_t(k)\, e^{i(2 + k/T)x}\big),$$
+
+with $T = 2^{t+10}$ and $\sigma_t = \sqrt{2^{t+1}}$; here $p_t(k)$ and $q_t(k)$ are the coefficients
+of $z^k$ in the Rudin–Shapiro polynomials $P_t$ and $Q_t$, given by $P_0 = Q_0 = 1$,
+$P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and $Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
 theorem fRe_ge_half_near_Tpi {t : ℕ} (ht : Odd t) {x : ℝ}
     (hx : |x - rsShift t * Real.pi| ≤ 1 / 8) :
     1 / 2 ≤ fRe t 0 x := by

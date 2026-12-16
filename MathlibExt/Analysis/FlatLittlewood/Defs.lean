@@ -39,7 +39,11 @@ def oddRange (n : ℕ) : Finset ℕ := (Finset.range (2 * n)).filter Odd
 /-- **Bad interval family.** A family of $N$ closed intervals $[a_i\pi/n, b_i\pi/n]$ in
 $[0, \pi/2]$ with natural-number endpoints $a_i < b_i \le a_i + 6$, listed in increasing order
 with gaps $a_j \ge b_i + 1$ for $i < j$, and with $100 \le a_i$ and $2 b_i + 200 \le n$, so that
-every interval stays at distance at least $100\pi/n$ from $0$ and from $\pi/2$. -/
+every interval stays at distance at least $100\pi/n$ from $0$ and from $\pi/2$.
+
+Source: a form of Balister et al., *Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020),
+Definition 2.2: the intervals in $[0, \pi/2]$ of a suitable well-separated collection, without the
+bound on their number. -/
 structure BadFamily (n : ℕ) where
   /-- The number of intervals. -/
   N : ℕ
@@ -53,7 +57,9 @@ structure BadFamily (n : ℕ) where
   hundred_le : ∀ i, 100 ≤ a i
   le_half : ∀ i, 2 * b i + 200 ≤ n
 
-/-- **Membership in a bad family.** $\theta$ lies in $[a_i\pi/n, b_i\pi/n]$ for some $i$. -/
+/-- **Membership in a bad family.** For a bad family of intervals $[a_i\pi/n, b_i\pi/n]$, $i < N$
+(natural numbers $100 \le a_i < b_i \le a_i + 6$ with $2b_i + 200 \le n$ and $b_i + 1 \le a_j$ for
+$i < j$), the real number $\theta$ lies in $[a_i\pi/n, b_i\pi/n]$ for some $i$. -/
 def BadFamily.Mem {n : ℕ} (F : BadFamily n) (θ : ℝ) : Prop :=
   ∃ i, (F.a i : ℝ) * π / n ≤ θ ∧ θ ≤ (F.b i : ℝ) * π / n
 

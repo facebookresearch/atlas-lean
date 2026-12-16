@@ -517,11 +517,12 @@ private theorem cosine_data {G n t : ℕ} (hG : 40 ≤ G)
 /-- **Cosine part (a form of Balister et al., Theorem 2.3, with Lemma 3.3; the parameter $G$ is
 derived here).** For every $G \ge 40$ there are $n_0$ and $\delta > 0$ such that for every
 $n \ge n_0$ there are a set $C$ of even frequencies in $[1, 2n]$, signs $e_k = \pm 1$ on all even
-$k \in [1, 2n]$ and a bad family of at most $2^{-G} n$ intervals such that the cosine polynomial
-$c(\theta) = \sum_{k \in C} e_k \cos k\theta$ satisfies $|c| \le \sqrt n$ everywhere and
-$|c(\theta)| \ge \delta\sqrt n$ on $[0, \pi/2]$ off the family, and the even sine polynomial
-$\sum_{k \notin C} e_k \sin k\theta$ over the other even frequencies is at most $6\sqrt n$ in
-absolute value everywhere. -/
+$k \in [1, 2n]$ and a bad family (intervals $[a_i\pi/n, b_i\pi/n]$, $i < N$, with natural numbers
+$100 \le a_i < b_i \le a_i + 6$, $2b_i + 200 \le n$ and $b_i + 1 \le a_j$ for $i < j$) of at most
+$2^{-G} n$ intervals such that the cosine polynomial $c(\theta) = \sum_{k \in C} e_k \cos k\theta$
+satisfies $|c| \le \sqrt n$ everywhere and $|c(\theta)| \ge \delta\sqrt n$ on $[0, \pi/2]$ off the
+family, and the even sine polynomial $\sum_{k \notin C} e_k \sin k\theta$ over the other even
+frequencies is at most $6\sqrt n$ in absolute value everywhere. -/
 theorem exists_cosine_part (G : ℕ) (hG : 40 ≤ G) :
     ∃ n₀ : ℕ, ∃ δ : ℝ, 0 < δ ∧ ∀ n ≥ n₀,
       ∃ (C : Finset ℕ) (e : ℕ → ℤ) (F : BadFamily n),

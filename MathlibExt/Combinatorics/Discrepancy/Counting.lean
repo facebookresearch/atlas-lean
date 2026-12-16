@@ -38,12 +38,13 @@ open scoped symmDiff
 
 variable {β : Type*} [DecidableEq β]
 
-/-- **Signed sum.** For the coloring of `S` that is $+1$ on `T` and $-1$ on `S \ T`, the signed
-sum $\sum_{i \in S} \pm u_i$. -/
+/-- **Signed sum.** For finite sets $T$ and $S$ and real numbers $u_i$, the sum
+$\sum_{i \in S \cap T} u_i - \sum_{i \in S \setminus T} u_i$, that is $\sum_{i \in S} \pm u_i$
+for the coloring of $S$ that is $+1$ on $T$ and $-1$ on $S \setminus T$. -/
 def signSum (S T : Finset β) (u : β → ℝ) : ℝ :=
   ∑ i ∈ S, if i ∈ T then u i else -u i
 
-/-- **Moment generating function of a signed sum.** Summed over all colorings of `S`,
+/-- **Moment generating function of a signed sum.** Summed over all colorings of $S$,
 $\sum_{T \subseteq S} e^{t \sum_{i \in S} \pm u_i} = \prod_{i \in S} (e^{t u_i} + e^{-t u_i})$. -/
 private theorem sum_exp_signSum (S : Finset β) (u : β → ℝ) (t : ℝ) :
     ∑ T ∈ S.powerset, exp (t * signSum S T u) =
@@ -59,7 +60,7 @@ private theorem sum_exp_signSum (S : Finset β) (u : β → ℝ) (t : ℝ) :
   rw [prod_congr rfl h1, prod_ite, filter_mem_eq_inter, inter_eq_right.mpr hT,
     filter_notMem_eq_sdiff]
 
-/-- **Chernoff bound on the cube.** If $|u_i| \le M$ on `S`, then
+/-- **Chernoff bound on the cube.** If $|u_i| \le M$ on $S$, then
 $\sum_{T \subseteq S} e^{t \sum_{i \in S} \pm u_i} \le 2^{|S|} e^{|S| t^2 M^2 / 2}$. -/
 private theorem sum_exp_signSum_le (S : Finset β) (u : β → ℝ) (t M : ℝ) (hu : ∀ i ∈ S, |u i| ≤ M) :
     ∑ T ∈ S.powerset, exp (t * signSum S T u) ≤ 2 ^ #S * exp (#S * (t ^ 2 * M ^ 2 / 2)) := by
@@ -78,16 +79,17 @@ private theorem sum_exp_signSum_le (S : Finset β) (u : β → ℝ) (t M : ℝ) 
   rw [← sq_abs]
   exact pow_le_pow_left₀ (abs_nonneg _) (hu i hi) 2
 
-/-- **Two-sided Chernoff bound on the cube.** If $|u_i| \le M$ on `S` and $t \ge 0$, then
-$\sum_{T \subseteq S} e^{t |\sum_{i \in S} \pm u_i|} \le 2 \cdot 2^{|S|} e^{|S| t^2 M^2/2}$. -/
-theorem sum_exp_abs_signSum_le (S : Finset β) (u : β → ℝ) {t : ℝ} (ht : 0 ≤ t) (M : ℝ)
+/-- **Two-sided Chernoff bound on the cube.** Let $S$ be a finite set, let $|u_i| \le M$ for
+$i \in S$ and let $t$ be real. Then
+$\sum_{T \subseteq S} e^{t |\sum_{i \in S} \pm u_i|} \le 2 \cdot 2^{|S|} e^{|S| t^2 M^2/2}$,
+where the sign of $u_i$ is $+$ for $i \in T$ and $-$ for $i \in S \setminus T$. -/
+theorem sum_exp_abs_signSum_le (S : Finset β) (u : β → ℝ) (t M : ℝ)
     (hu : ∀ i ∈ S, |u i| ≤ M) :
     ∑ T ∈ S.powerset, exp (t * |signSum S T u|) ≤
       2 * (2 ^ #S * exp (#S * (t ^ 2 * M ^ 2 / 2))) := by
   have h1 := sum_exp_signSum_le S u t M hu
   have h2 := sum_exp_signSum_le S u (-t) M hu
   rw [neg_sq] at h2
-  have _ := ht
   calc ∑ T ∈ S.powerset, exp (t * |signSum S T u|)
       ≤ ∑ T ∈ S.powerset, (exp (t * signSum S T u) + exp (-t * signSum S T u)) := by
         refine sum_le_sum fun T _ => ?_
@@ -119,7 +121,8 @@ private theorem hasSum_half_pow_natAbs : HasSum (fun k : ℤ => ((1 : ℝ) / 2) 
   rw [show (2 : ℝ) + 1 = 3 by norm_num] at h
   exact h
 
-/-- **Positivity of the integer weights.** If $0 < \rho \le 1$ then $q_\rho(k) > 0$. -/
+/-- **Positivity of the integer weights.** If $0 < \rho \le 1$ then $q_\rho(k) > 0$ for every
+integer $k$, where $q_\rho(k) = (1 - \rho)[k = 0] + \frac{\rho}{3} 2^{-|k|}$. -/
 theorem intWeight_pos {ρ : ℝ} (h0 : 0 < ρ) (h1 : ρ ≤ 1) (k : ℤ) : 0 < intWeight ρ k := by
   have ha : 0 ≤ (if k = 0 then 1 - ρ else 0) := by split_ifs <;> linarith
   have hb : 0 < ρ / 3 * ((1 : ℝ) / 2) ^ k.natAbs := by positivity
@@ -127,7 +130,8 @@ theorem intWeight_pos {ρ : ℝ} (h0 : 0 < ρ) (h1 : ρ ≤ 1) (k : ℤ) : 0 < i
   linarith
 
 /-- **Finite sums of the integer weights.** If $0 \le \rho \le 1$ then
-$\sum_{k \in K} q_\rho(k) \le 1$ for every finite set $K$ of integers. -/
+$\sum_{k \in K} q_\rho(k) \le 1$ for every finite set $K$ of integers, where
+$q_\rho(k) = (1 - \rho)[k = 0] + \frac{\rho}{3} 2^{-|k|}$. -/
 theorem sum_intWeight_le_one {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) (K : Finset ℤ) :
     ∑ k ∈ K, intWeight ρ k ≤ 1 := by
   simp only [intWeight, sum_add_distrib, ← mul_sum]
@@ -138,8 +142,9 @@ theorem sum_intWeight_le_one {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) (K : Fin
     sum_le_hasSum K (fun _ _ => by positivity) hasSum_half_pow_natAbs
   nlinarith [mul_le_mul_of_nonneg_left hB h0]
 
-/-- **Finite sums of product weights.** If every $q_j \ge 0$ has all finite sums at most `1`,
-then $\sum_{k \in K} \prod_j q_j(k_j) \le 1$ for every finite set $K$ of integer vectors. -/
+/-- **Finite sums of product weights.** Let finitely many functions $q_j$ from the integers to
+the nonnegative reals each have all finite sums at most $1$. Then
+$\sum_{k \in K} \prod_j q_j(k_j) \le 1$ for every finite set $K$ of integer vectors $k$. -/
 theorem sum_prod_le_one {ι : Type*} [Fintype ι] (q : ι → ℤ → ℝ) (hq0 : ∀ j k, 0 ≤ q j k)
     (hq1 : ∀ j (K : Finset ℤ), ∑ k ∈ K, q j k ≤ 1) (K : Finset (ι → ℤ)) :
     ∑ k ∈ K, ∏ j, q j (k j) ≤ 1 := by
@@ -153,10 +158,10 @@ theorem sum_prod_le_one {ι : Type*} [Fintype ι] (q : ι → ℤ → ℝ) (hq0 
     _ = ∏ j, ∑ t ∈ K.image (fun k => k j), q j t := (prod_univ_sum _ _).symm
     _ ≤ 1 := prod_le_one₀ (fun j _ => sum_nonneg fun _ _ => hq0 j _) fun j _ => hq1 j _
 
-/-- **Large fiber from an average of logarithms.** Let `f` map a nonempty finite set `Ω` to a set
-carrying weights `q > 0` whose sum over the image of `f` is at most `1`. Then some fiber of `f`
-has at least $|\Omega| \exp\big(\frac{1}{|\Omega|}\sum_{a \in \Omega} \log q(f(a))\big)$
-elements. -/
+/-- **Large fiber from an average of logarithms.** Let $f$ map a nonempty finite set $\Omega$ to a
+set carrying real weights $q$, with $q(f(a)) > 0$ for $a \in \Omega$ and with sum at most $1$ over
+the image of $f$. Then some $a_0 \in \Omega$ has $|\{a \in \Omega : f(a) = f(a_0)\}| \ge |\Omega|
+\exp\big(\frac{1}{|\Omega|}\sum_{a \in \Omega} \log q(f(a))\big)$. -/
 theorem exists_large_fiber {α γ : Type*} [DecidableEq γ] (Ω : Finset α) (hΩ : Ω.Nonempty)
     (f : α → γ) (q : γ → ℝ) (hq0 : ∀ a ∈ Ω, 0 < q (f a)) (hq1 : ∑ b ∈ Ω.image f, q b ≤ 1) :
     ∃ a₀ ∈ Ω, (#Ω : ℝ) * exp ((∑ a ∈ Ω, log (q (f a))) / #Ω) ≤ #{a ∈ Ω | f a = f a₀} := by
@@ -198,7 +203,7 @@ theorem exists_large_fiber {α γ : Type*} [DecidableEq γ] (Ω : Finset α) (h�
   rw [exp_log (by positivity), le_div_iff₀ hN] at h4
   linarith
 
-/-- **Hamming balls.** For $T_0 \subseteq S$ and real `r`, at most $2^r (3/2)^{|S|}$ subsets
+/-- **Hamming balls.** For finite $T_0 \subseteq S$ and real $r$, at most $2^r (3/2)^{|S|}$ subsets
 $T \subseteq S$ have $|T \mathbin{\Delta} T_0| < r$. -/
 theorem card_symmDiff_lt_le (S T₀ : Finset β) (hT₀ : T₀ ⊆ S) (r : ℝ) :
     (#{T ∈ S.powerset | (#(T ∆ T₀) : ℝ) < r} : ℝ) ≤ exp (log 2 * r) * (3 / 2) ^ #S := by

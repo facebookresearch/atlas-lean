@@ -172,7 +172,7 @@ private theorem sum_neg_log_intWeight_le [DecidableEq β] (S : Finset β) (hS : 
     _ ≤ 2 ^ #S * (2 * exp (-r ^ 2 / 2)) + (log 6 + r ^ 2 / 2) * exp (-r ^ 2) *
           (2 * (2 ^ #S * exp (#S * ((r / (√(#S : ℝ) * M)) ^ 2 * M ^ 2 / 2)))) := by
         gcongr
-        exact sum_exp_abs_signSum_le S u (by positivity) M hu
+        exact sum_exp_abs_signSum_le S u _ M hu
     _ = 2 ^ #S * (2 * exp (-r ^ 2 / 2) * (1 + (log 6 + r ^ 2 / 2))) := by
         rw [hmid]
         linear_combination (2 * (log 6 + r ^ 2 / 2) * 2 ^ #S) * key
@@ -188,9 +188,10 @@ private theorem sum_neg_log_intWeight_le [DecidableEq β] (S : Finset β) (hS : 
         rw [← hsplit]
         linarith
 
-/-- **Partial coloring lemma.** Let $u_j$ be vectors with $|u_{j,i}| \le M_j$ for $i \in S$,
-where $M_j > 0$, and let $r_j \ge 2$ satisfy $\sum_j e^{-r_j^2/4} \le |S|/96$. Then some
-$y \in \{-1, 0, 1\}^\beta$ has at least $|S|/16$ nonzero entries in `S` and
+/-- **Partial coloring lemma.** Let $S$ be a finite set, and for finitely many indices $j$ let
+$u_j$ be real vectors with $|u_{j,i}| \le M_j$ for $i \in S$, where $M_j > 0$. Let $r_j \ge 2$
+satisfy $\sum_j e^{-r_j^2/4} \le |S|/96$. Then some vector $y$ with all entries in
+$\{-1, 0, 1\}$ has at least $|S|/16$ nonzero entries in $S$ and
 $|\sum_{i \in S} y_i u_{j,i}| \le r_j \sqrt{|S|} M_j$ for every $j$. -/
 theorem partial_coloring {ι : Type*} [Fintype ι] (S : Finset β) (u : ι → β → ℝ)
     (M r : ι → ℝ) (hM : ∀ j, 0 < M j) (hu : ∀ j, ∀ i ∈ S, |u j i| ≤ M j)
