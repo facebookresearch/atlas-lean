@@ -4,7 +4,7 @@ A layered self-gravitating fluid planet that is spherical at rest admits, for ev
 
 Let a non-rotating self-gravitating incompressible fluid body consist of $N$ concentric spherical layers $R_{k-1}\lt{r}\lt{R_k}$, $k=1,\dots,N$, with $0=R_0\lt{R_1}\lt\dots\lt{R_N}$, of constant densities $\rho_1\gt\rho_2\gt\dots\gt\rho_N\gt0$. Then there is $\Omega_*\gt0$ such that for every $\Omega$ with $|\Omega|\lt\Omega_*$ there exist functions $h_1,\dots,h_N$ on $[0,\pi]$ with the following properties:
 
-1. the surfaces $r=R_k\left(1+h_k(\theta)\right)$, $\theta$ the co-latitude, are axially symmetric, symmetric about the equatorial plane, real-analytic, and enclose the same layer volumes as the spheres $r=R_k$;
+1. the surfaces $r=R_k\left(1+h_k(\theta)\right)$, $\theta$ the co-latitude, are axially symmetric, real-analytic, and enclose the same layer volumes as the spheres $r=R_k$;
 
 2. the body with these interfaces and the given layer densities, rotating rigidly with angular velocity $\Omega$, is in hydrostatic equilibrium: each interface, and the outer surface, is a level surface of
 
@@ -20,11 +20,10 @@ Let a non-rotating self-gravitating incompressible fluid body consist of $N$ con
 
 ## Expansion
 
-The statement needs to be checked against the original memoir and monograph: the exact function spaces (Hölder or analytic classes) in which existence and local uniqueness hold, whether continuously stratified densities are covered directly or only as limits of layered ones, and the precise normalization (fixed layer volumes or fixed layer masses). A modern account of the slowly rotating case, and of its extension to compressible barotropic stars, should be consulted to fix these hypotheses before the page is marked ready. Proof dependencies on the first-order Clairaut theory and on Newtonian potential estimates should then be added.
+Following Lichtenstein (1933, Ch. 4): pose the problem of a new equilibrium figure near a given non-homogeneous one, here the non-rotating layered sphere (§15); reduce the equilibrium conditions to the fundamental integro-differential equation for the deformations $h_k$ (§16); construct the nearby rotating figures (§18); and identify the first-order term with Clairaut's theory of the figure of the Earth (§19).
 
 ## Depends on
 
-- [Maclaurin spheroid and Jacobi triaxial ellipsoid bifurcation theorem](maclaurin-spheroid-jacobi-ellipsoid-bifurcation.md)
 - [Clairaut's differential equation and the Radau–Darwin moment-of-inertia theorem](clairaut-ode-and-radau-darwin-inertia.md)
 
 ## Proof depends on
@@ -33,6 +32,5 @@ The statement needs to be checked against the original memoir and monograph: the
 
 ## Sources
 
-- L. Lichtenstein, Untersuchungen über die Gleichgewichtsfiguren rotierender Flüssigkeiten, deren Teilchen einander nach dem Newtonschen Gesetze anziehen, *Mathematische Zeitschrift* 1 (1918), pp. 172-174, [DOI:10.1007/bf01292604](https://doi.org/10.1007/bf01292604).
-- L. Lichtenstein, *Gleichgewichtsfiguren rotierender Flüssigkeiten*, Springer, Berlin, 1933, pp. 10-28, [DOI:10.1007/978-3-642-94542-7_2](https://doi.org/10.1007/978-3-642-94542-7_2).
-- U. Heilig, On Lichtenstein's analysis of rotating Newtonian stars, *Annales de l'Institut Henri Poincaré, Physique Théorique* 60 (1994).
+- L. Lichtenstein, *Gleichgewichtsfiguren rotierender Flüssigkeiten*, Springer, Berlin, 1933, Ch. 4 ("Neue nichthomogene Gleichgewichtsfiguren in der Nachbarschaft einer gegebenen, nicht notwendig homogenen Gleichgewichtsfigur"), §§15-19, pp. 91-125, [DOI:10.1007/978-3-642-94542-7_4](https://doi.org/10.1007/978-3-642-94542-7_4) (not read; unverified).
+- U. Heilig, On Lichtenstein's analysis of rotating Newtonian stars, *Annales de l'Institut Henri Poincaré, Physique Théorique* 60 (1994), pp. 457-487, Sec. 5, Proposition 5.1, pp. 469-470 (not read; unverified).

@@ -22,11 +22,11 @@ The external gravity potential of a rotating planet is determined by an equipote
     S(\psi) = \frac{1}{\sin(\psi/2)} - 6\sin\frac{\psi}{2} + 1 - 5\cos\psi - 3\cos\psi\,\ln\left(\sin\frac{\psi}{2} + \sin^2\frac{\psi}{2}\right) = \sum_{n=2}^\infty\frac{2n+1}{n-1}P_n(\cos\psi).
     $$
 
-By Bruns's formula the geoid undulation is $N=T/\gamma$, so
+    With the geoid undulation given by Bruns's formula $N=T/\gamma$,
 
-$$
-N(\boldsymbol{\xi}) = \frac{R}{4\pi\gamma}\int_{S^2}S(\psi)\,\Delta g(\boldsymbol{\eta})\,d\sigma(\boldsymbol{\eta}).
-$$
+    $$
+    N(\boldsymbol{\xi}) = \frac{R}{4\pi\gamma}\int_{S^2}S(\psi)\,\Delta g(\boldsymbol{\eta})\,d\sigma(\boldsymbol{\eta}).
+    $$
 
 ## Depends on
 
@@ -39,6 +39,5 @@ $$
 
 ## Sources
 
-- G. G. Stokes, On the variation of gravity at the surface of the Earth, *Transactions of the Cambridge Philosophical Society* 8 (1849), pp. 131-171, [DOI:10.1017/cbo9780511702259.010](https://doi.org/10.1017/cbo9780511702259.010).
-- W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967, pp. 491-492, [DOI:10.1007/bf02525647](https://doi.org/10.1007/bf02525647).
-- B. Hofmann-Wellenhof and H. Moritz, *Physical Geodesy*, 2nd edition, Springer, Vienna, 2006.
+- G. G. Stokes, On the variation of gravity at the surface of the Earth, *Transactions of the Cambridge Philosophical Society* 8 (1849), credited through W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967, Sec. 2-16 ("Stokes' Formula"), eqs. (2-163a), (2-163b) and (2-164), pp. 92-94 (not read; unverified).
+- W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967, Sec. 1-7, p. 17, and Sec. 2-7, p. 64 (Stokes's theorem), Sec. 2-13, eqs. (2-144) and (2-148), pp. 84-86 (Bruns's formula and the fundamental equation of physical geodesy), and Sec. 2-17, from p. 95 (expansion of Stokes's function) (not read; unverified).

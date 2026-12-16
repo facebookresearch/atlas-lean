@@ -52,13 +52,13 @@ where $\theta$ is the co-latitude and $\varepsilon(s)$ is the flattening of that
     \frac{C}{MR^2} = \frac{2}{3}\left[1 - \frac{2}{5\bar\psi}\sqrt{1+\eta_R}\right], \qquad \bar\psi = \frac{\int_0^R\bar\rho(s)s^4\psi(\eta(s))\,ds}{\int_0^R\bar\rho(s)s^4\,ds}, \qquad \eta_R = \frac{5m}{2f} - 2.
     $$
 
-If $0\le\eta(s)\le3/5$ on $(0,R]$, then $|\bar\psi-1|\lt10^{-3}$, and replacing $\bar\psi$ by $1$ gives the Darwin–Radau formula
+    If $0\le\eta(s)\le3/5$ on $(0,R]$, then $|\bar\psi-1|\lt10^{-3}$, and replacing $\bar\psi$ by $1$ gives the Darwin–Radau formula
 
-$$
-\frac{C}{MR^2} \approx \frac{2}{3}\left[1 - \frac{2}{5}\sqrt{\frac{5m}{2f} - 1}\right].
-$$
+    $$
+    \frac{C}{MR^2} \approx \frac{2}{3}\left[1 - \frac{2}{5}\sqrt{\frac{5m}{2f} - 1}\right].
+    $$
 
-For a homogeneous planet, $\eta\equiv0$, so $f=5m/4$ and $C/(MR^2)=2/5$.
+    For a homogeneous planet, $\eta\equiv0$, so $f=5m/4$ and $C/(MR^2)=2/5$.
 
 ## Depends on
 
@@ -72,8 +72,6 @@ For a homogeneous planet, $\eta\equiv0$, so $f=5m/4$ and $C/(MR^2)=2/5$.
 
 ## Sources
 
-- A. C. Clairaut, *Théorie de la figure de la terre, tirée des principes de l'hydrostatique*, Durand, Paris, 1743.
-- R. Radau, Sur la loi des densités à l'intérieur de la Terre, *Comptes Rendus de l'Académie des Sciences de Paris* 100 (1885).
-- G. H. Darwin, The theory of the figure of the earth carried to the second order of small quantities, *Monthly Notices of the Royal Astronomical Society* 60 (1899), pp. 82-124, [DOI:10.1093/mnras/60.2.82](https://doi.org/10.1093/mnras/60.2.82).
-- H. Jeffreys, *The Earth: Its Origin, History and Physical Constitution*, 6th edition, Cambridge University Press, 1976.
-- H. Moritz, *The Figure of the Earth: Theoretical Geodesy and the Earth's Interior*, Wichmann, Karlsruhe, 1990, [DOI:10.1007/springerreference_225658](https://doi.org/10.1007/springerreference_225658).
+- A. C. Clairaut, *Théorie de la figure de la terre, tirée des principes de l'hydrostatique*, Durand, Paris, 1743, credited through H. Moritz, *The Figure of the Earth: Theoretical Geodesy and the Earth's Interior*, Wichmann, Karlsruhe, 1990, Ch. 2, eq. (2-114), and W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967, Sec. 9-4, eq. (9-15), p. 340 (not read; unverified).
+- R. Radau, Sur la loi des densités à l'intérieur de la Terre, *Comptes Rendus de l'Académie des Sciences de Paris* 100 (1885), credited through H. Moritz, *The Figure of the Earth: Theoretical Geodesy and the Earth's Interior*, Wichmann, Karlsruhe, 1990, Sec. 2.6 ("Radau's Transformation"), eqs. (2-121) to (2-136) and Table 2.1, pp. 46-48 (not read; unverified).
+- G. H. Darwin, The theory of the figure of the earth carried to the second order of small quantities, *Monthly Notices of the Royal Astronomical Society* 60 (1899), pp. 82-124, [DOI:10.1093/mnras/60.2.82](https://doi.org/10.1093/mnras/60.2.82), credited through H. Moritz, *The Figure of the Earth: Theoretical Geodesy and the Earth's Interior*, Wichmann, Karlsruhe, 1990, Sec. 2.7 ("Moments of Inertia"), eqs. (2-137) to (2-154), pp. 49-51 (not read; unverified).

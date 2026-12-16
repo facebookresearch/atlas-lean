@@ -31,6 +31,5 @@ $$
 
 ## Sources
 
-- J. MacCullagh, *The Collected Works of James MacCullagh*, edited by J. H. Jellett and S. Haughton, Hodges, Figgis, Dublin, 1880, [DOI:10.5962/bhl.title.33025](https://doi.org/10.5962/bhl.title.33025).
-- W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967, pp. 491-492, [DOI:10.1007/bf02525647](https://doi.org/10.1007/bf02525647).
-- H. Jeffreys, *The Earth: Its Origin, History and Physical Constitution*, 6th edition, Cambridge University Press, 1976.
+- J. MacCullagh, *The Collected Works of James MacCullagh*, edited by J. H. Jellett and S. Haughton, Hodges, Figgis, Dublin, 1880, [DOI:10.5962/bhl.title.33025](https://doi.org/10.5962/bhl.title.33025), credited through W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967, Sec. 2-6, eqs. (2-47) to (2-49), pp. 61-63 (not read; unverified).
+- H. Moritz, *The Figure of the Earth: Theoretical Geodesy and the Earth's Interior*, Wichmann, Karlsruhe, 1990, Sec. 2.7, eq. (2-151), p. 51 (not read; unverified).

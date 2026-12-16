@@ -38,8 +38,6 @@ $$
 f + \beta = \frac{5}{2}m + O(f^2).
 $$
 
-The hypotheses involve only the surface $S$, the mass $M$ and the angular velocity $\omega$; no assumption on the internal density distribution is needed.
-
 ## Depends on
 
 - [Shell theorem](../../../Physics/classical-mechanics/gravitation-and-orbits/newtonian-potential-of-a-point-mass/shell-theorem.md)
@@ -52,7 +50,5 @@ The hypotheses involve only the surface $S$, the mass $M$ and the angular veloci
 
 ## Sources
 
-- A. C. Clairaut, *Théorie de la figure de la terre, tirée des principes de l'hydrostatique*, Durand, Paris, 1743.
-- W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967, pp. 491-492, [DOI:10.1007/bf02525647](https://doi.org/10.1007/bf02525647).
-- B. Hofmann-Wellenhof and H. Moritz, *Physical Geodesy*, 2nd edition, Springer, Vienna, 2006.
-- H. Jeffreys, *The Earth: Its Origin, History and Physical Constitution*, 6th edition, Cambridge University Press, 1976.
+- A. C. Clairaut, *Théorie de la figure de la terre, tirée des principes de l'hydrostatique*, Durand, Paris, 1743, credited through W. A. Heiskanen and H. Moritz, *Physical Geodesy*, W. H. Freeman, San Francisco, 1967, Sec. 2-8, eq. (2-75), p. 69, and Sec. 2-10, eqs. (2-97) to (2-100), pp. 74-75 (not read; unverified).
+- H. Moritz, *The Figure of the Earth: Theoretical Geodesy and the Earth's Interior*, Wichmann, Karlsruhe, 1990, Sec. 2.7, eq. (2-151), p. 51 (not read; unverified).

@@ -38,6 +38,4 @@ None.
 
 ## Sources
 
-- H. Poincaré, *Figures d'équilibre d'une masse fluide*, Naud, Paris, 1902.
-- R. Wavre, *Figures planétaires et géodésie*, Gauthier-Villars, Paris, 1932.
-- J.-L. Tassoul, *Theory of Rotating Stars*, Princeton University Press, 1978.
+- R. Wavre, *Figures planétaires et géodésie*, Gauthier-Villars, Paris, 1932, Ch. II, §19 (equivalence of propositions 1° to 4°), pp. 29-31, and §20 ("Les rotations permanentes"), pp. 31-33 (not read; unverified).
