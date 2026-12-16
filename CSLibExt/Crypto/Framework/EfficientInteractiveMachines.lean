@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.Asymptotic
 public import Cslib.Computability.Machines.Turing.MultiTape.Configuration
 public import Mathlib.Data.PNat.Basic
@@ -20,6 +19,20 @@ Finite-control probabilistic multi-tape machines communicate through fixed-width
 A transition reads the current message, tape-head symbols and one fresh fair bit, performs one
 `Turing.Action`, and may return a message. The security parameter is supplied in unary on the
 read-only input tape. Work tapes, head positions and control state persist between invocations.
+
+## Main definitions
+
+* `Machine`: a finite-control interactive machine, and `Machine.run`, its executions in an
+  environment.
+* `Machine.haltingProbability` and `Machine.overrunProbability`: the probability that it halts, and
+  the probability that its own steps exceed a deadline.
+* `efficientInteractiveMachine`: efficiency, a polynomial deadline exceeded with at most negligible
+  probability in every environment.
+
+## References
+
+* [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.4 (§2.4.3,
+  Definition 2.11 and footnote 3, pp. 32–33)][boneh2017graduate]
 -/
 
 @[expose] public section
@@ -45,6 +58,8 @@ structure Machine (tapes states width : ℕ) where
   haltReplies : ∀ q a b m r, (transition q a b m r).1.state = none →
     (transition q a b m r).2.isSome = true
 
+attribute [nolint docBlame] Machine.initialState Machine.transition Machine.haltReplies
+
 /-- An execution keeps the persistent machine configuration, current incoming message,
 completed transcript, invocation status, and cumulative number of machine steps. -/
 structure Execution (tapes states width : ℕ) (κ : ℕ+) where
@@ -53,6 +68,9 @@ structure Execution (tapes states width : ℕ) (κ : ℕ+) where
   transcript : List (Message width × Message width)
   awaiting : Bool
   steps : ℕ
+
+attribute [nolint docBlame] Execution.configuration Execution.incoming Execution.transcript
+  Execution.awaiting Execution.steps
 
 /-- Initial execution before the first incoming message is delivered. -/
 def Machine.initial {tapes states width : ℕ} (M : Machine tapes states width) (κ : ℕ+) :
@@ -118,12 +136,17 @@ probabilistic lifetime bound, with almost-sure halting supplied independently.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.4,
 September 2017, §2.4.3, pp. 32–33, Definition 2.11 and footnote 3, https://toc.cryptobook.us/. -/
-def_wanted efficientInteractiveMachine (tapes states width : ℕ) :
+def efficientInteractiveMachine (tapes states width : ℕ) :
     {Efficient : {M : Machine tapes states width // M.AlmostSurelyHalts} → Prop //
       ∀ M, Efficient M ↔
         ∃ p : Polynomial ℕ, ∃ ε : ℕ → ℝ,
           (∀ n, 0 ≤ ε n) ∧ NegligibleAdv ε ∧
           ∀ (κ : ℕ+) (E : Environment width),
-            M.val.overrunProbability κ E (p.eval κ.val) ≤ ε κ.val}
+            M.val.overrunProbability κ E (p.eval κ.val) ≤ ε κ.val} :=
+  ⟨fun M => ∃ p : Polynomial ℕ, ∃ ε : ℕ → ℝ,
+      (∀ n, 0 ≤ ε n) ∧ NegligibleAdv ε ∧
+      ∀ (κ : ℕ+) (E : Environment width),
+        M.val.overrunProbability κ E (p.eval κ.val) ≤ ε κ.val,
+    fun _ => Iff.rfl⟩
 
 end Cslib.Crypto.Framework.Interactive
