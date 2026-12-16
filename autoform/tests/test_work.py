@@ -12,7 +12,7 @@ import pytest
 from autoform_cli import __main__ as cli, work as work_module
 from autoform_cli.annotations import article_revision
 from autoform_cli.runtime import load_runtime_graph
-from autoform_cli.work import WORK_SCHEMA, WorkError, list_ready_work, work_context
+from autoform_cli.work import WORK_SCHEMA, WorkError, is_repository_target, list_ready_work, work_context
 from tests.unexaminable import unexaminable
 from tests.work_fixture import _article, _edit, _project
 
@@ -380,9 +380,26 @@ def test_work_cli_context_reports_lean_targets_and_sources(tmp_path: Path, capsy
     assert "Sources: https://example.invalid/paper" in context
 
 
+def test_only_repository_paths_are_repository_targets() -> None:
+    for target in (
+        "https://example.com/paper",
+        "HTTPS://example.com",
+        "//example.com/x",
+        "www.example.com/x",
+        "WWW.example.com/x",
+        "mailto:someone@example.com",
+        "ftp://example.com/x",
+        "ftp:example.com/x",
+        "notes/x://example.com",
+    ):
+        assert not is_repository_target(target), target
+    for target in ("../../sources/paper.md", "notes.md", "../sources/paper.md#part-2", "sources/www-notes.md"):
+        assert is_repository_target(target), target
+
+
 def test_the_work_list_carries_no_web_link_and_keeps_repository_sources(tmp_path: Path, capsys) -> None:
-    # The job list built from the work list is published: of a page's `## Sources`, it keeps only the targets inside
-    # the repository, whatever their credit says. The runtime and `work context` still read every source.
+    # The job list built from the work list is published: of a page's `## Sources`, it keeps only the paths in the
+    # repository, whatever their credit says. The runtime and `work context` still read every source they read.
     project = _project(tmp_path)
     (project / "blueprint/sources").mkdir(parents=True)
     (project / "blueprint/sources/paper.md").write_text("# Paper\n", encoding="utf-8")
@@ -393,12 +410,16 @@ def test_the_work_list_carries_no_web_link_and_keeps_repository_sources(tmp_path
         "HTTPS://example.com/book",
         "../../sources/paper.md",
     ]
+    # The runtime reads none of the last line's targets: two name another scheme, one a host, and www.example.com/x,
+    # read as a path, names no file. is_repository_target refuses them all too.
     article.write_text(
         article.read_text(encoding="utf-8")
         + "\n## Sources\n\n"
         + "- [paper](https://example.com/paper), Theorem 1.\n"
         + "- [notes](http://example.com/notes#p2) (not read; unverified).\n"
-        + "- [book](HTTPS://example.com/book) and its [source note](../../sources/paper.md).\n",
+        + "- [book](HTTPS://example.com/book) and its [source note](../../sources/paper.md).\n"
+        + "- [mirror](www.example.com/x), [host](//example.com/x), [mail](mailto:someone@example.com) and\n"
+        + "  [archive](ftp://example.com/x).\n",
         encoding="utf-8",
     )
     node = next(node for node in load_runtime_graph(project).nodes if node.id == "chapter/prove")
