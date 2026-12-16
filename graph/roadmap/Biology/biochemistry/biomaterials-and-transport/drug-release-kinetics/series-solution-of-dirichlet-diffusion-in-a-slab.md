@@ -20,8 +20,9 @@ $$
 
 ## Expansion
 
-- Prove that the series and its $x$- and $t$-derivatives converge uniformly on $[0,2\ell]\times[t_0,\infty)$ for every $t_0>0$ (Mircioiu et al., 2019, Appendix A, Eqs. (A15)–(A18)).
-- Prove that the sum of the series is the solution $c$ (not covered in Mircioiu et al., 2019, Appendix A).
+- Prove that the series and its $x$- and $t$-derivatives converge uniformly on $[0,2\ell]\times[t_0,\infty)$ for every $t_0>0$ (not covered in Mircioiu et al., 2019, Appendix A).
+- Prove that $c_0+(c_1-c_0)S$, where $S$ is the sum of the series, is a solution of the problem in the sense of the statement (stated without proof in Mircioiu et al., 2019, Appendix A, Eq. (A15)).
+- Prove that the problem has at most one solution in the sense of the statement (not covered in Mircioiu et al., 2019, Appendix A).
 
 ## Sources
 
