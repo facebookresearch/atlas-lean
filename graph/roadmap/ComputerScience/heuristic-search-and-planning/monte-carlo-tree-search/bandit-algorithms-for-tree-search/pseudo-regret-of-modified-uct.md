@@ -17,16 +17,8 @@ $$
 ## Proof depends on
 
 - [Conditional Hoeffding lemma](../../../../Probability/concentration-inequalities/azuma-s-inequality/has-cond-subgaussian-mgf-of-mem-icc-of-c.md)
-- [Partial sums of conditionally sub-Gaussian increments are sub-Gaussian](../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/has-subgaussian-mgf-sum-range-add-one-of.md)
-- [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
+- [Azuma–Hoeffding inequality for conditionally sub-Gaussian increments](../../../../Probability/concentration-inequalities/sub-gaussian-random-variables-and-tail-bounds/measure-sum-ge-le-of-has-cond-subgaussian-mgf.md)
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-
-The report proves the bound by induction from the leaves up. For a node $i$, the rewards of the rounds through $i$
-minus the values of the leaves those rounds reach form a sum of martingale increments, to which it applies Azuma's
-inequality, and it does the same for the difference between the weighted deviations of the two children of $i$. On the
-event that all these deviations are small, the pseudo-regret of the rounds through a node of depth $d$ visited $m$
-times is at most $k_d \sqrt{m \log(1/\beta_m)/2} + k'_d$, with $k_d$, $k'_d$ and $\beta_m$ as for modified UCT
-(RR, Section 3, pp. 8–10).
 
 ## Sources
 

@@ -24,7 +24,7 @@ ends at a leaf of largest bound: Flat UCB runs a UCB algorithm on the leaves.
 
 ## Proof depends on
 
-None. This page is a definition.
+None.
 
 ## Sources
 

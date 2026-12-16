@@ -31,16 +31,8 @@ $N_i$ times in the first $n$ rounds.
 ## Proof depends on
 
 - [Conditional Hoeffding lemma](../../../../Probability/concentration-inequalities/azuma-s-inequality/has-cond-subgaussian-mgf-of-mem-icc-of-c.md)
-- [Partial sums of conditionally sub-Gaussian increments are sub-Gaussian](../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/has-subgaussian-mgf-sum-range-add-one-of.md)
-- [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
+- [Azuma–Hoeffding inequality for conditionally sub-Gaussian increments](../../../../Probability/concentration-inequalities/sub-gaussian-random-variables-and-tail-bounds/measure-sum-ge-le-of-has-cond-subgaussian-mgf.md)
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-
-The source works on the event that, for every node $i$ and every $s \ge 1$, the mean of the rewards of the first $s$
-rounds through $i$ is within $c_s$ of the average value of the leaves those rounds reach, which Azuma's
-inequality and a sum over the nodes and counts put at probability at least $1 - \beta$. On that event the bounds of
-the nodes $o_d$ are at least $\mu^*$. A node that is chosen after $m \ge 1$ visits then has a bound at least $\mu^*$,
-which bounds the count of a leaf as for Flat UCB, and, through the second term of the bound, the count of a node of
-$I$; induction from the leaves up gives the rest (Section 5, Theorem 3 and its proof, pp. 6–7).
 
 ## Remarks
 
@@ -48,8 +40,9 @@ The source's claims beyond the statement above. Coquelin and Munos state the cou
 $N_i = \frac{6}{\Delta_i^2} \log\frac{4N}{\beta \Delta_i^2}$ for a leaf and
 $\frac{6}{(\Delta_i - \delta_{d_i})^2} \log\frac{4N}{\beta (\Delta_i - \delta_{d_i})^2}$ in place of
 $n_0(\Delta_i - \delta_{d_i})$ (Theorem 3, p. 6), passing to these forms through an upper bound on $n_0$ that they give
-without proof (p. 6). The source states this without proof. They expect a node $i$ of $I$ to be visited at most of order
-$1/(\Delta_i - \delta_{d_i})^2$ times, up to logarithmic factors, whatever the number of leaves below it (p. 7).
+without proof (p. 6), and that fails for some parameters when $D = 1$. The source states this without proof. They
+expect a node $i$ of $I$ to be visited at most of order $1/(\Delta_i - \delta_{d_i})^2$ times, up to logarithmic
+factors, whatever the number of leaves below it (p. 7).
 
 ## Sources
 

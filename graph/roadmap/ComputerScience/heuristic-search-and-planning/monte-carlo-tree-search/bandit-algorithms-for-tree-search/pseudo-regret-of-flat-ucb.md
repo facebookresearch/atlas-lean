@@ -27,20 +27,14 @@ where $S$ denotes the sub-optimal leaves.
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
 
-The source works on the event that, for every leaf $j$ and every $s \ge 1$, the mean of the first $s$ rewards of leaf
-$j$ is within $\sqrt{\log(1/\beta_s)/(2s)}$ of $\mu_j$; Hoeffding's inequality for each leaf and each count, summed,
-puts its probability at least $1 - \beta$. On that event, a sub-optimal leaf that is chosen after $m \ge 1$ visits
-has $\Delta_i \le 2\sqrt{\log(1/\beta_m)/(2m)}$, so it is no longer chosen once its count reaches $n_0(\Delta_i)$
-(Section 4, the proof of Theorem 2, pp. 5–6).
-
 ## Remarks
 
 The source's claims beyond the statement above. Coquelin and Munos state Theorem 2 in the closed form
 $\bar R_n \le 6 \sum_{i \in S} \frac{1}{\Delta_i} \log\frac{2^{D+2}}{\Delta_i^2 \beta} \le 6\, \frac{2^D}{\Delta} \log\frac{2^{D+2}}{\Delta^2 \beta}$,
 with $\Delta$ the smallest gap of a sub-optimal leaf (p. 5), which they deduce from the bound above through an upper
-bound on $n_0(\Delta_i)$ that they give without proof (p. 6). The source states this without proof. They note that the
-bounds of Flat UCB are true upper bounds of the leaf values with high probability, and that its regret still grows
-exponentially with $D$ (p. 6).
+bound on $n_0(\Delta_i)$ that they give without proof (p. 6), and that fails for some parameters when $D = 1$. The
+source states this without proof. They note that the bounds of Flat UCB are true upper bounds of the leaf values with
+high probability, and that its regret still grows exponentially with $D$ (p. 6).
 
 ## Sources
 
