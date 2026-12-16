@@ -89,8 +89,15 @@ attribute [nolint docBlame] IsFacet IsPolyEdge vertexAverage IsOutwardNormal IsC
 /-- **Partition of the edge–face incidences into compensating pairs.** Let $P \subset \mathbb{R}^3$
 be a convex polytope, not necessarily full-dimensional. An edge–face incidence of $P$ is a pair
 $(e, f)$ of a facet $f$ of $P$ (a face whose affine dimension is one less than that of $P$) and an
-edge $e$ of $P$ contained in $f$, together with the unit tangent $v(e, f)$ of $e$ along the
-clockwise traversal of the boundary of $f$ seen from outside $P$. Two distinct incidences
+edge $e$ of $P$ (a face of affine dimension $1$) contained in $f$, together with a unit vector
+$v(e, f)$ parallel to $e$ such that $(v(e, f) \times (c - m)) \cdot n < 0$ for every outward unit
+normal $n$ of $f$. Here $c$ and $m$ are the averages of the vertices of $P$ lying in $f$ and in
+$e$, and an outward unit normal of $f$ is a unit vector $n$ orthogonal to $f$ with
+$(x - y) \cdot n \le 0$ for all $x \in P$ and $y \in f$. For full-dimensional $P$ this condition
+picks the tangent of $e$ along the clockwise traversal of the boundary of $f$ seen from outside
+$P$. A polytope that is not full-dimensional has no incidences: in dimension $2$ the facets are
+the edges, so $e = f$ and $c = m$, while a unit normal of the plane of $P$ is an outward unit
+normal of $f$; in lower dimensions no edge lies in a facet. Two distinct incidences
 $(e, f)$ and $(e', f')$ compensate when $e$ and $e'$ are parallel, $f$ and $f'$ are equal or have
 parallel planes, and $v(e, f) = -v(e', f')$. A set $S$ of sets of incidences partitions the
 incidences into compensating pairs when every member of $S$ consists of two distinct incidences
