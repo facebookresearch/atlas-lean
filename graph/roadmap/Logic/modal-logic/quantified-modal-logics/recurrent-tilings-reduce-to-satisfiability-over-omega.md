@@ -1,6 +1,6 @@
 # Recurrent tilings reduce to satisfiability over omega
 
-Let $T = \{t_0, \dots, t_s\}$ with $s \geq 0$ be a finite set of tile types with designated type $t_0$ as in the [recurrent tiling problem](recurrent-tiling-problem.md), and let $A$ be the two-variable modal formula built from $T$ and $t_0$. Then a recurrent tiling $f: \mathbb N \times \mathbb N \to T$ satisfying ($T_1$) through ($T_3$) exists if and only if $A$ is satisfiable in a model over $\langle \mathbb N, \leq \rangle$ in the sense of [first-order modal logics of single Kripke frames](first-order-modal-logics-of-linear-frames.md).
+Let $T = \{t_0, \dots, t_s\}$ with $s \geq 0$ be a finite set of tile types with designated type $t_0$ as in the [recurrent tiling problem](recurrent-tiling-problem.md). Then there is a formula $A$ of first-order modal logic with two individual variables, computable from $T$ and $t_0$, such that a recurrent tiling $f: \mathbb N \times \mathbb N \to T$ satisfying ($T_1$) through ($T_3$) exists if and only if $A$ is satisfiable in a model over $\langle \mathbb N, \leq \rangle$ in the sense of [first-order modal logics of single Kripke frames](first-order-modal-logics-of-linear-frames.md).
 
 ## Depends on
 
@@ -10,10 +10,6 @@ Let $T = \{t_0, \dots, t_s\}$ with $s \geq 0$ be a finite set of tile types with
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Define the two-variable modal formula $A$ built from $T$ and $t_0$ (Rybakov and Shkatov, Section 3.1).
 
 ## Sources
 
