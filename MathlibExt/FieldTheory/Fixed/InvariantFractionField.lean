@@ -474,12 +474,6 @@ theorem mem_map_conj_iff (g : G) (Δ : Subgroup G) (d : G) :
     d ∈ Δ.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * d * g ∈ Δ := by
   rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
-@[deprecated "Use `Subgroup.mem_normalizer_iff''`." (since := "2026-12-15")]
-theorem mem_iff_of_mem_normalizer (Δ : Subgroup G) {g : G}
-    (hg : g ∈ Subgroup.normalizer (Δ : Set G)) (d : G) :
-    d ∈ Δ ↔ g⁻¹ * d * g ∈ Δ :=
-  Subgroup.mem_normalizer_iff''.1 hg d
-
 /-- **Normalizer action.** The action of the normalizer of `Δ` on the `Δ`-fixed field, as
 `K`-algebra equivalences. -/
 def normalizerAct [IsDomain M] (Δ : Subgroup G) :

@@ -86,12 +86,6 @@ public theorem fourierIntegral_add (ψ : AddChar A ℂ) (μ : Measure A) {f g : 
   simp only [fourierIntegral, Pi.add_apply, mul_add]
   exact integral_add hf hg
 
-@[deprecated "Use `MeasureTheory.norm_integral_le_integral_norm`." (since := "2026-12-15")]
-public theorem norm_fourierIntegral_le_integral_norm (ψ : AddChar A ℂ)
-    (μ : Measure A) (f : A → ℂ)
-    (w : A) : ‖fourierIntegral ψ μ f w‖ ≤ ∫ v, ‖ψ (-(v * w)) * f v‖ ∂μ :=
-  norm_integral_le_integral_norm _
-
 public theorem fourierIntegral_comp_add_right [MeasurableAdd A] (ψ : AddChar A ℂ)
     (μ : Measure A)
     [μ.IsAddRightInvariant] (f : A → ℂ) (v₀ : A) :

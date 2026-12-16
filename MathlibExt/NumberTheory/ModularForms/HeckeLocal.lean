@@ -143,10 +143,6 @@ theorem latticeActionHom_injective (hint : HasIntegralStructure N 2) :
     Function.Injective (latticeActionHom N S) :=
   (injective_iff_map_eq_zero _).mpr fun t ht => latticeRestrict_injective N S hint t ht
 
-@[deprecated "Use `AlgHom.rangeRestrict_surjective`." (since := "2026-12-15")]
-theorem latticeRestrictHom_surjective : Function.Surjective (latticeRestrictHom N S) :=
-  AlgHom.rangeRestrict_surjective _
-
 theorem latticeRestrictHom_bijective (hint : HasIntegralStructure N 2) :
     Function.Bijective (latticeRestrictHom N S) :=
   ⟨fun _ _ h => latticeActionHom_injective N S hint (congrArg Subtype.val h),
