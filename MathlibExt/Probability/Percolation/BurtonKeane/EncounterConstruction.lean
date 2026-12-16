@@ -107,7 +107,7 @@ theorem infinite_count_subset_iUnion_threeMeetBox :
     hcl12, hcl13, hcl23⟩
 
 theorem exists_threeMeetBox_pos
-    (μ : Measure (ConfigSpace (Sym2 (Site d))))
+    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
     (hpos : 0 < μ {ω | numInfiniteClusters d ω = ⊤}) :
     ∃ n : ℕ, 0 < μ (threeMeetBox d n) :=
   exists_measure_pos_of_not_measure_iUnion_null fun h =>
@@ -124,7 +124,7 @@ open scoped ENNReal BigOperators
 variable {d : ℕ}
 
 theorem exists_pos_of_cover {ι : Type*} [Countable ι]
-    (μ : Measure (ConfigSpace (Sym2 (Site d))))
+    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
     {A : Set (ConfigSpace (Sym2 (Site d)))} {B : ι → Set (ConfigSpace (Sym2 (Site d)))}
     (hsub : A ⊆ ⋃ i, B i) (hApos : 0 < μ A) : ∃ i, 0 < μ (B i) :=
   exists_measure_pos_of_not_measure_iUnion_null fun h => hApos.ne' (measure_mono_null hsub h)

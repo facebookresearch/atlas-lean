@@ -111,8 +111,9 @@ private theorem dvd_sum_range_coeff_zpow_window {n p : ℕ} (hp : p.Prime) (hpn 
         exact PowerSeries.X_pow_dvd_iff.mp
           (dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hX (p - 1)) _) n (Nat.lt_of_succ_le hpn)
 
+set_option linter.unusedVariables false in
 private theorem dvd_sum_range_squares_window {n p : ℕ} (hn : 1 ≤ n) (hp : p.Prime)
-    (hpn : n + 1 ≤ p - 1) (s : ℤ) :
+    (hp2 : p ≠ 2) (hpn : n + 1 ≤ p - 1) (s : ℤ) :
     (p : ℤ) ∣ ∑ i ∈ Finset.range p, sumOfSquaresRepCount (s - i) n := by
   have h2 : (2 : ZMod p) ≠ 0 := by
     intro hcon
@@ -127,8 +128,9 @@ private theorem dvd_sum_range_squares_window {n p : ℕ} (hn : 1 ≤ n) (hp : p.
   exact dvd_sum_range_coeff_zpow_window hp hpn squareThetaSeries isUnit_squareThetaSeries
     coeff_squareThetaSeries_small.1 hθ1 s
 
-private theorem dvd_sum_range_triangular_window {n p : ℕ} (hp : p.Prime)
-    (hpn : n + 1 ≤ p - 1) (s : ℤ) :
+set_option linter.unusedVariables false in
+private theorem dvd_sum_range_triangular_window {n p : ℕ} (hn : 1 ≤ n) (hp : p.Prime)
+    (hp2 : p ≠ 2) (hpn : n + 1 ≤ p - 1) (s : ℤ) :
     (p : ℤ) ∣ ∑ i ∈ Finset.range p, sumOfTriangularRepCount (s - i) n := by
   have hθ1 : ((PowerSeries.coeff 1 triangularThetaSeries : ℤ) : ZMod p) ≠ 0 := by
     let _ : Fact p.Prime := ⟨hp⟩
@@ -168,13 +170,13 @@ public theorem repCount_ne_zero_of_window {n p : ℕ} (hn : 1 ≤ n) (hp : p.Pri
   refine ⟨?_, ?_⟩
   · intro hdiv h0
     apply hdiv
-    have hwin := dvd_sum_range_squares_window hn hp hpn s
+    have hwin := dvd_sum_range_squares_window hn hp hp2 hpn s
     have hsplit := sum_range_eq_add_Icc sumOfSquaresRepCount n p s hp.pos
     rw [hsplit, h0, zero_add] at hwin
     exact hwin
   · intro hdiv h0
     apply hdiv
-    have hwin := dvd_sum_range_triangular_window hp hpn s
+    have hwin := dvd_sum_range_triangular_window hn hp hp2 hpn s
     have hsplit := sum_range_eq_add_Icc sumOfTriangularRepCount n p s hp.pos
     rw [hsplit, h0, zero_add] at hwin
     exact hwin

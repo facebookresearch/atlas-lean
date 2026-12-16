@@ -107,7 +107,7 @@ private theorem tsum_measure_gt_ne_top
 /-- Real-valued layer-cake identity: if `T : Ω → ℕ` is measurable and integrable,
 then `E T = ∑'_n P(T > n)`. -/
 private theorem integral_nat_eq_tsum_prob
-    {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
+    {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {T : Ω → ℕ} (hT_meas : Measurable T)
     (hT_int : Integrable (fun ω => (T ω : ℝ)) μ) :
     ∫ ω, (T ω : ℝ) ∂μ = ∑' n, (μ {ω | n < T ω}).toReal := by
@@ -163,7 +163,7 @@ private theorem indepFun_indicator_of_indep {Ω : Type*} {m : MeasurableSpace Ω
 identically distributed `X` with each `X k` independent of the filtration at time `k`,
 `E[X_n · 1_{T > n}] = E[X_n] · P(T > n)`. -/
 private theorem indep_factor
-    {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
+    {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {X : ℕ → Ω → ℝ}
     (hX_int : Integrable (X 0) μ)
     (hX_iid : ∀ i j, IdentDistrib (X i) (X j) μ μ)
