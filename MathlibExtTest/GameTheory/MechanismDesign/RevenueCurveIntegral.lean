@@ -141,9 +141,11 @@ private lemma shiftedTri_revenue_zero {p : ℝ} (hp : 2 ≤ p) :
       unfold shiftedTri tri
       linarith [min_le_left (2 * u) (2 * (1 - u) / 3)]
     exact (not_le_of_gt ((div_lt_iff₀ hu0).2 hval)) (hp.trans huv)
-  rw [measureReal_def, valueLaw, Measure.map_apply_of_aemeasurable
-    (aemeasurable_price shiftedTri_continuous) measurableSet_Ici, quantileLaw,
-    Measure.restrict_apply' measurableSet_Ioc, hset]
+  have hae : AEMeasurable (fun u => shiftedTri u / u) quantileLaw :=
+    ContinuousOn.aemeasurable ((shiftedTri_continuous.mono Ioc_subset_Icc_self).div
+      continuousOn_id (fun _ hu => hu.1.ne')) measurableSet_Ioc
+  rw [measureReal_def, valueLaw, Measure.map_apply_of_aemeasurable hae measurableSet_Ici,
+    quantileLaw, Measure.restrict_apply' measurableSet_Ioc, hset]
   simp
 
 /-- The shifted triangle has endpoint `-1/4` and maximum `1/4`. Its positive virtual tail

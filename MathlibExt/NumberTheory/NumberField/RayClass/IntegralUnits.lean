@@ -93,15 +93,6 @@ $\mathcal{O}_K^\times \to K^\times$. -/
       integralUnitsToFieldUnits u :=
   rfl
 
-/-- **Integral units embed injectively into the ray elements.** Let $K$ be a number field with
-ring of integers $\mathcal{O}_K$ and let $\mathfrak{m}$ be a modulus of $K$. The homomorphism
-from $\mathcal{O}_K^\times$ to the group of ray elements for $\mathfrak{m}$ that sends a unit to
-its image in $K^\times$ is injective. -/
-theorem integralUnitsToRayElements_injective (m : Modulus K) :
-    Function.Injective (integralUnitsToRayElements m) :=
-  (MonoidHom.injective_codRestrict _ _ _).mpr
-    integralUnitsToFieldUnits_injective
-
 /-- **Ray-one integral units.** Let $K$ be a number field with ring of integers $\mathcal{O}_K$,
 let $\mathfrak{m}$ be a modulus of $K$ with finite part $\mathfrak{m}_0$, and send each unit of
 $\mathcal{O}_K$ to its image in the group of ray elements for $\mathfrak{m}$. For a nonzero prime

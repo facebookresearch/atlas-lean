@@ -37,12 +37,6 @@ variable {C : Type u} [Category.{v} C] {J : Type w}
   [LinearOrder J] [SuccOrder J] {gamma : J} (hgamma : ¬IsMax gamma)
   (D : Set.Iic gamma ⥤ C) {X : C} (t : D.obj ⟨gamma, le_rfl⟩ ⟶ X)
 
-/-- The whole old prefix of a successor extension is exactly the supplied original prefix. -/
-theorem extendToSucc_restrict_eq :
-    SmallObject.restrictionLE (extendToSucc hgamma D t) (Order.le_succ gamma) = D :=
-  Functor.ext_of_iso (extendToSuccRestrictionLEIso hgamma D t)
-    (fun i => extendToSucc_obj_eq hgamma D t i.1 i.2) (by intro i; rfl)
-
 /-- Functorial projection retains the actual successor point and its complete supplied map. -/
 theorem extendToSucc_comp {E : Type u'} [Category.{v'} E] (H : C ⥤ E) :
     extendToSucc hgamma D t ⋙ H = extendToSucc hgamma (D ⋙ H) (H.map t) := by
@@ -180,7 +174,9 @@ theorem successorDiagram_source :
 theorem successorDiagram_restrict :
     SmallObject.restrictionLE (successorDiagram P F gamma S hgamma k R)
       (Order.le_succ gamma) = S.D :=
-  extendToSucc_restrict_eq hgamma S.D (nextMap P F gamma S k R)
+  Functor.ext_of_iso (extendToSuccRestrictionLEIso hgamma S.D (nextMap P F gamma S k R))
+    (fun i => extendToSucc_obj_eq hgamma S.D (nextMap P F gamma S k R) i.1 i.2)
+    (by intro i; rfl)
 
 /-- The original bottom remains the exact identity splitting. -/
 theorem successorDiagram_bottom :
