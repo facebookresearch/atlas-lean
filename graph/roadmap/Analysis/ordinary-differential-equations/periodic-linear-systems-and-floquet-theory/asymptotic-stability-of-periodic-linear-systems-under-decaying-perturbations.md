@@ -24,10 +24,14 @@ $$
 - [Floquet's theorem](floquet-s-theorem.md): the principal matrix solution is a periodic factor times $\exp((t - t_0) Q(t_0))$.
 - [Variation of constants for time-varying linear systems](../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): the perturbation $B(t) x(t)$ treated as a forcing term.
 - [Gronwall inequality in integral form](../gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Exponential decay bound for a Hurwitz matrix exponential](exponential-decay-bound-for-hurwitz-matrix-exponential.md)
+- [Exponential decay of linear systems under small bounded perturbations](exponential-decay-under-small-bounded-perturbations.md)
 
 ## Expansion
 
-Attach Teschl's constant-coefficient exponential decay estimate (3.44) and the perturbation estimate of Theorem 3.20 used for Corollary 3.22.
+- Prove that in Floquet's factorization $\Pi(t, s) = P(t, t_0) \exp((t - s) Q(t_0)) P(s, t_0)^{-1}$, both $P(\cdot, t_0)$ and $P(\cdot, t_0)^{-1}$ are bounded on $\mathbb R$ (used without proof in Teschl, 2012, Section 3.7, before Corollary 3.22, p. 99).
+- Prove that for every $\alpha < \min_{1 \le j \le m} (-\operatorname{Re} \gamma_j)$, there exists $C_1 > 0$ such that $\|\Pi(t, s)\| \le C_1 e^{-\alpha (t - s)}$ for all $t \ge s$ (not covered in Teschl, 2012, Section 3.7, Corollary 3.22, p. 99).
+- Prove that for any $\gamma < \alpha < \min_{1 \le j \le m} (-\operatorname{Re} \gamma_j)$, there exists $t_0 \ge 0$ such that $\|B(t)\| \le (\alpha - \gamma) / C_1$ for every $t \ge t_0$ (not covered in Teschl, 2012, Section 3.7, Corollary 3.22, p. 99).
 
 ## Sources
 

@@ -1,0 +1,24 @@
+# Exponential decay bound for a Hurwitz matrix exponential
+
+Let $A \in \mathbb C^{n \times n}$ ($n \ge 1$) have eigenvalues $\alpha_1, \dots, \alpha_m$ satisfying $\operatorname{Re} \alpha_j < 0$ for every $j$, and let $\|\cdot\|$ be the induced Euclidean operator norm on $\mathbb C^{n \times n}$. Then for every $\alpha < \min_{1 \le j \le m} (-\operatorname{Re} \alpha_j)$, there exists a constant $C = C(\alpha) > 0$ such that
+
+$$\|\exp(t A)\| \le C e^{-\alpha t} \qquad \text{for every } t \ge 0.$$
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md)
+- [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norm-submultiplicative.md)
+
+## Expansion
+
+- Prove that for an invertible matrix $U$ putting $A = U J U^{-1}$ in Jordan canonical form, $\|\exp(t A)\| \le \|U\|\, \|\exp(t J)\|\, \|U^{-1}\|$ for every $t \ge 0$ (Teschl, 2012, Section 3.2, proof of Corollary 3.6, p. 71).
+- Prove that for every $\alpha \in \mathbb R$ and $t \ge 0$, $\|\exp(t A)\| = e^{-\alpha t} \|\exp(t(A + \alpha I))\|$ (Teschl, 2012, Section 3.2, proof of Corollary 3.6, p. 71).
+- Prove that when $\operatorname{Re}(\alpha_j + \alpha) < 0$ for every eigenvalue $\alpha_j$ of $A$, every entry of $\exp(t(J + \alpha I))$ is bounded on $[0, \infty)$ (Teschl, 2012, Section 3.2, proof of Corollary 3.6, Equation (3.44), p. 71).
+
+## Sources
+
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, AMS, 2012, Section 3.2, Corollary 3.6, Equation (3.44), p. 71.
