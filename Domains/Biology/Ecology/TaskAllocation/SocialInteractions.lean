@@ -18,14 +18,14 @@ import Mathlib.Tactic.Positivity
 /-!
 # The effect of social interactions on task allocation
 
-For two task groups, the inside task `0` with mortality `μ₁` and the outside task `1` with
-mortality `μ₂ > μ₁`, `s = 2` and `f(N_c(μ₂), μ₂) < 0`, Kang and Theraulaz compare the inside
-allocation of their model with the one of the model without social switching, in which workers
-change tasks only through recruitment and mortality. With `D̂ i = γ i / (θ i α i)` and
-`κ = μ₁ D̂₂ / (μ₂ D̂₁)`, the equilibria with workers of the model without social switching have
-the inside allocation `x₁ᴺˢ = 1 / (1 + √κ)`. When `μ₁ / μ₂ ≠ D̂₂ / D̂₁`, the inside allocation of
-the full model lies strictly between `x₁ᴺˢ` and `x₁ˢᴵ = 1 / (1 + D̂₂ / D̂₁)`, the zero in
-`(0, 1)` of the contribution of social switching to the allocation equation.
+For two task groups, the inside task `0` with mortality `μ₁` and the outside task `1` with mortality
+`μ₂ > μ₁`, `s = 2` and `f(N_c(μ₂), μ₂) < 0`, Kang and Theraulaz compare the inside allocation of
+their model with the one of the model without social switching (not read; unverified), in which
+workers change tasks only through recruitment and mortality. With `D̂ i = γ i / (θ i α i)` and
+`κ = μ₁ D̂₂ / (μ₂ D̂₁)`, the equilibria with workers of the model without social switching have the
+inside allocation `x₁ᴺˢ = 1 / (1 + √κ)`. When `μ₁ / μ₂ ≠ D̂₂ / D̂₁`, the inside allocation of the
+full model lies strictly between `x₁ᴺˢ` and `x₁ˢᴵ = 1 / (1 + D̂₂ / D̂₁)`, the zero in `(0, 1)` of
+the contribution of social switching to the allocation equation.
 
 ## Main results
 
@@ -55,7 +55,7 @@ the statement, with `stateSpace`, `ResponseThresholdColony.Positive`,
 
 * Y. Kang and G. Theraulaz, *Dynamical models of task organization in social insect colonies*,
   Bull. Math. Biol. 78 (2016) 879–915, <https://doi.org/10.1007/s11538-016-0165-1>; numbering of
-  arXiv:1511.04769v1 (the version read): Section 3, Model (8), Lemma 3.3 and Theorem 3.3.
+  arXiv:1511.04769v1: Section 3, Model (8), Lemma 3.3 and Theorem 3.3 (not read; unverified).
 -/
 
 @[expose] public section
@@ -302,26 +302,25 @@ $$
    $x_1^{NS} < x_1^R < x_1^{SI}$, and if $\mu_1 / \mu_2 < \hat D_2 / \hat D_1$ then
    $x_1^{SI} < x_1^R < x_1^{NS}$.
 
-Here the tasks $1$ and $2$ are the indices `0` and `1`. The full model is `colonyField`, and the
-model without social switching is `noSocialField`, the same field without the term
-$x_i \bigl(D_i / \theta_i - \sum_j x_j D_j / \theta_j\bigr) / \Sigma$ of $x_i'$. An equilibrium
-with workers is a point `w` of `stateSpace` with `w.1 ≠ 0` at which the field vanishes, and its
-inside allocation is `w.2.1 0`. The condition $f(N_c(\mu_2), \mu_2) < 0$ is
-`alleeGap (μ 1) (criticalSize (μ 1)) < 0`.
+Here the tasks $1$ and $2$ are the first and second task groups. The full model is the colony's
+vector field, and the model without social switching is the same field without the term
+$x_i \bigl(D_i / \theta_i - \sum_j x_j D_j / \theta_j\bigr) / \Sigma$ of $x_i'$. An equilibrium with
+workers is a point of the state space with a nonzero colony size at which the field vanishes, and
+its inside allocation is its share $x_1$.
 
-Source's version: Kang and Theraulaz state Lemma 3.3 for their Model (8), the model without
-social switching, whose equation for the allocation writes the recruitment as
-$r N^{s-1} / (1 + a N^s)$; here it is $r N^{s-1} / (b + N^s)$, as in their Model (2) and in the
-equation for $N$ of Model (8). They state the zero and the signs of $SI$ after their
-equation (13), and Theorem 3.3 for the inside allocations of the two models. Their condition
-**H** also asks that $N(0) > N_m^-$, a condition on initial values that statements about
-equilibria do not use. The existence of an equilibrium with workers of the model without social
-switching is derived here.
+Source claims: Kang and Theraulaz state Lemma 3.3 for their Model (8), the model without social
+switching, whose equation for the allocation writes the recruitment as $r N^{s-1} / (1 + a N^s)$
+(not read; unverified); here it is $r N^{s-1} / (b + N^s)$, as in their Model (2) and in the
+equation for $N$ of Model (8) (not read; unverified). They state the zero and the signs of $SI$
+after their equation (13), and Theorem 3.3 for the inside allocations of the two models (not read;
+unverified). Their condition **H** also asks that $N(0) > N_m^-$ (not read; unverified), a condition
+on initial values that statements about equilibria do not use.
 
 Source: Y. Kang and G. Theraulaz, *Dynamical models of task organization in social insect
-colonies*, Bull. Math. Biol. 78 (2016) 879–915; numbering of arXiv:1511.04769v1 (the version
-read): Section 3, Model (8) (p. 8), and Section 3.3, Lemma 3.3 and equation (13) (p. 12) and
-Theorem 3.3 (p. 13). -/
+colonies*, Bull. Math. Biol. 78 (2016) 879–915; numbering of arXiv:1511.04769v1: Section 3,
+Model (8) (p. 8), and Section 3.3, Lemma 3.3 and equation (13) (p. 12) and Theorem 3.3 (p. 13)
+(not read; unverified). The existence of an equilibrium with workers of the model without social
+switching is derived here. -/
 theorem social_interactions_effect (hP : P.Positive) (hs : P.s = 2) (hμ : P.μ 0 < P.μ 1)
     (hH : P.alleeGap (P.μ 1) (P.criticalSize (P.μ 1)) < 0) :
     let D₁ := P.relativeDemand 0
