@@ -551,7 +551,7 @@ coordinate, taken modulo `p`. -/
 private def kval (p m : ℕ) (q : ℤ × ℤ) : ZMod p := ((sgn m q * q.1 : ℤ) : ZMod p)
 
 /-- The vertical partner negates the signed coordinate. -/
-private theorem kval_vertPartner (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m) (h2m : 2 * m < p)
+private theorem kval_vertPartner (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
     (q : ℤ × ℤ) (hq : bdry p m q) :
     kval p m (vertPartner p m q) = -kval p m q := by
   change ((sgn m (vertPartner p m q) * (vertPartner p m q).1 : ℤ) : ZMod p) =
@@ -576,7 +576,7 @@ private theorem kval_horizPartner (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m) (h2
 private theorem kval_twoStep (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m) (h2m : 2 * m < p)
     (q : ℤ × ℤ) (hq : bdry p m q) :
     kval p m (vertPartner p m (horizPartner p m q)) = kval p m q + 2 * (m : ZMod p) := by
-  rw [kval_vertPartner p m hp4 hm h2m _ (horizPartner_bdry p m q hq),
+  rw [kval_vertPartner p m hp4 hm _ (horizPartner_bdry p m q hq),
     kval_horizPartner p m hp4 hm h2m q hq]
   ring
 
@@ -646,7 +646,7 @@ private theorem kval_billiardPath_odd (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
         billiardPath p m (2 * j + 1) := by
       rw [h2, vertPartner_involutive]
     exact h3.symm
-  rw [h1, kval_vertPartner p m hp4 hm h2m _ (billiardPath_bdry p m hm h2m (2 * (j + 1))),
+  rw [h1, kval_vertPartner p m hp4 hm _ (billiardPath_bdry p m hm h2m (2 * (j + 1))),
     kval_billiardPath_even p m hp4 hm h2m (j + 1)]
   push_cast
   ring
@@ -1015,7 +1015,7 @@ private theorem eq_of_kval_eq (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1) (hm :
     · exfalso
       have hkv : kval p m r = -kval p m q := by
         rw [h']
-        exact kval_vertPartner p m hp4 hm h2m q ⟨hq1, hq2, hq3, hq4, hq5⟩
+        exact kval_vertPartner p m hp4 hm q ⟨hq1, hq2, hq3, hq4, hq5⟩
       have h2ne : (2 : ZMod p) ≠ 0 := by
         have hp2 : 2 < p := by
           rcases hp.eq_two_or_odd with hh | hh
