@@ -94,7 +94,7 @@ example : termValue 2 1 (3 / 4) = (∑ k ∈ range 1, (3 / 4 : ℝ) ^ (k + 1) *
   have h₀ : law.real {(_ : Unit) | (0 : ℝ≥0) < 2} = 1 := by
     simpa only [survival, Nat.cast_zero] using (show survival 2 0 = 1 by norm_num [survival_eq])
   obtain ⟨hA, hB, _, h⟩ :=
-    endowment_annuityDue_identity law (T := fun _ ↦ 2) measurable_const 1 (3 / 4) (by norm_num) h₀
+    endowment_annuityDue_identity law (T := fun _ ↦ 2) measurable_const 1 (3 / 4) h₀
   exact ⟨hA, hB, h⟩
 
 private noncomputable def half : unitInterval := ⟨1 / 2, by constructor <;> norm_num⟩
@@ -156,6 +156,6 @@ example :
   have h₀ : mixedLaw.real {ω | (0 : ℝ≥0) < mixedLifetime ω} = 1 := by
     simpa only [mixedSurvival, Nat.cast_zero] using mixedSurvival_values.1
   obtain ⟨hA, hB, ha, h⟩ := endowment_annuityDue_identity mixedLaw (T := mixedLifetime)
-    Measurable.of_discrete 2 discount (by norm_num) h₀
+    Measurable.of_discrete 2 discount h₀
   obtain ⟨hA', hB', ha'⟩ := mixedValues
   exact ⟨hA.symm.trans hA', hB.symm.trans hB', ha.symm.trans ha', h.trans mixedIdentityValues.2⟩
