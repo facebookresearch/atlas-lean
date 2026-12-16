@@ -8,12 +8,6 @@ In Euclidean three-space, let $c$ be a point, let $D>0$, and let $S$ be the sphe
 - every edge of $P$ has length $a$, where an edge is a pair of distinct vertices $x,y$ whose segment $[x,y]$ is a one-dimensional exposed face of $P$;
 - $D^2=2a^2$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Regular convex polytope](is-regular.md)
-
 ## Sources
 
 - Euclid, *Elements*, in D. E. Joyce's online edition (Clark University), [Book XIII, Proposition 14](https://mathcs.clarku.edu/~djoyce/elements/bookXIII/propXIII14.html).
