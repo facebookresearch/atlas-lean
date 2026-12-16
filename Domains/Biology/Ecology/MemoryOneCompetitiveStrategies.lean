@@ -45,24 +45,43 @@ open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 open Domains.Biology.Ecology.IteratedGameMeanDistribution
 open Domains.Biology.Ecology.MemoryOnePartnerStrategies (allD_dist dist_facts)
 
-/-- **Competitive strategy in the iterated prisoner's dilemma.** For stage payoffs `R, S, T, P` and
-a real `δ`, a strategy `σ` of player I is competitive when, for every strategy `τ` of player II,
-`π_II ≤ π_I`. Here `π_I = v · g_I` and `π_II = v · g_II`, with `v = discountedDist σ τ δ`,
-`g_I = (R, S, T, P)` (`payoffX`) and `g_II = (R, T, S, P)` (`payoffY`).
+/-- **Competitive strategy in the iterated prisoner's dilemma.** Let $R, S, T, P$ be real stage
+payoffs and $\delta$ a real number. In each round both players cooperate ($C$) or defect ($D$)
+independently, and a behaviour strategy gives, for every round $t \ge 0$ and every history of the
+outcomes of the earlier rounds, the probability of cooperating in round $t$; the outcomes
+$CC, CD, DC, DD$ list the player's own action first. When player I uses the strategy $\sigma$ and
+player II the strategy $\tau$, let $v_o(t)$ be the probability that round $t$ has outcome $o$, seen
+from player I's side, and let $v$ be the discounted mean distribution of the outcomes,
+$v_o = (1 - \delta) \sum_{t \ge 0} \delta^t v_o(t)$, where a series that does not converge
+absolutely, which can happen only when $|\delta| \ge 1$, is read as $0$. Player I's payoff is
+$\pi_{\mathrm I} = v \cdot g_{\mathrm I}$ with $g_{\mathrm I} = (R, S, T, P)$, and player II's is
+$\pi_{\mathrm{II}} = v \cdot g_{\mathrm{II}}$ with $g_{\mathrm{II}} = (R, T, S, P)$, both over the
+outcomes $CC, CD, DC, DD$. The strategy $\sigma$ of player I is competitive when
+$\pi_{\mathrm{II}} \le \pi_{\mathrm I}$ for every strategy $\tau$ of player II.
 
-Source: C. Hilbe, A. Traulsen and K. Sigmund, Games and Economic Behavior 92 (2015), 41–52,
-Definition 3 (ii). -/
+Source: C. Hilbe, A. Traulsen and K. Sigmund, *Partners or rivals? Strategies for the iterated
+prisoner's dilemma*, Games and Economic Behavior 92 (2015), 41–52, Definition 3 (ii). -/
 def IsCompetitive (R S T P δ : ℝ) (σ : Strategy) : Prop :=
   ∀ τ : Strategy,
     discountedDist σ τ δ ⬝ᵥ payoffY R S T P ≤ discountedDist σ τ δ ⬝ᵥ payoffX R S T P
 
-/-- **Submissive strategy in the iterated prisoner's dilemma.** For stage payoffs `R, S, T, P` and
-a real `δ`, a strategy `σ` of player I is submissive when, for every strategy `τ` of player II,
-`π_I ≤ π_II`. Here `π_I = v · g_I` and `π_II = v · g_II`, with `v = discountedDist σ τ δ`,
-`g_I = (R, S, T, P)` (`payoffX`) and `g_II = (R, T, S, P)` (`payoffY`).
+/-- **Submissive strategy in the iterated prisoner's dilemma.** Let $R, S, T, P$ be real stage
+payoffs and $\delta$ a real number. In each round both players cooperate ($C$) or defect ($D$)
+independently, and a behaviour strategy gives, for every round $t \ge 0$ and every history of the
+outcomes of the earlier rounds, the probability of cooperating in round $t$; the outcomes
+$CC, CD, DC, DD$ list the player's own action first. When player I uses the strategy $\sigma$ and
+player II the strategy $\tau$, let $v_o(t)$ be the probability that round $t$ has outcome $o$, seen
+from player I's side, and let $v$ be the discounted mean distribution of the outcomes,
+$v_o = (1 - \delta) \sum_{t \ge 0} \delta^t v_o(t)$, where a series that does not converge
+absolutely, which can happen only when $|\delta| \ge 1$, is read as $0$. Player I's payoff is
+$\pi_{\mathrm I} = v \cdot g_{\mathrm I}$ with $g_{\mathrm I} = (R, S, T, P)$, and player II's is
+$\pi_{\mathrm{II}} = v \cdot g_{\mathrm{II}}$ with $g_{\mathrm{II}} = (R, T, S, P)$, both over the
+outcomes $CC, CD, DC, DD$. The strategy $\sigma$ of player I is submissive when
+$\pi_{\mathrm I} \le \pi_{\mathrm{II}}$ for every strategy $\tau$ of player II.
 
-Source: C. Hilbe, A. Traulsen and K. Sigmund, Games and Economic Behavior 92 (2015), 41–52,
-Section 3, the definition after Proposition 2. -/
+Source: C. Hilbe, A. Traulsen and K. Sigmund, *Partners or rivals? Strategies for the iterated
+prisoner's dilemma*, Games and Economic Behavior 92 (2015), 41–52, Section 3, the definition after
+Proposition 2. -/
 def IsSubmissive (R S T P δ : ℝ) (σ : Strategy) : Prop :=
   ∀ τ : Strategy,
     discountedDist σ τ δ ⬝ᵥ payoffX R S T P ≤ discountedDist σ τ δ ⬝ᵥ payoffY R S T P
@@ -348,36 +367,47 @@ end MemoryOne
 
 /-! ### The page's statement -/
 
-/-- **Characterization of competitive and submissive memory-one strategies.** Let `T > R > P > S`
-and `0 < δ < 1`.
-When player I uses the strategy `σ` and player II the strategy `τ`, both behaviour strategies of
-arbitrary memory (`Strategy`), let `v = discountedDist σ τ δ` be the discounted mean distribution
-of the outcomes `CC, CD, DC, DD`; player I's payoff is `π_I = v · g_I` with `g_I = (R, S, T, P)`
-and player II's is `π_II = v · g_II` with `g_II = (R, T, S, P)`, so that
-`π_I - π_II = (T - S) (v_DC - v_CD)`. A strategy of player I is competitive (`IsCompetitive`) if
-`π_I ≥ π_II`, and submissive (`IsSubmissive`) if `π_I ≤ π_II`, whatever player II does. The
-memory-one strategy `(p; p₀) = (p_CC, p_CD, p_DC, p_DD; p₀)` is `memoryOne p p₀`.
+/-- **Characterization of competitive and submissive memory-one strategies.** Let the real stage
+payoffs satisfy $T > R > P > S$, and let $0 < \delta < 1$. In each round both players cooperate
+($C$) or defect ($D$) independently, and a behaviour strategy gives, for every round $t \ge 0$ and
+every history of the outcomes of the earlier rounds, the probability of cooperating in round $t$;
+the outcomes $CC, CD, DC, DD$ list the player's own action first. When player I uses the strategy
+$\sigma$ and player II the strategy $\tau$, let $v_o(t)$ be the probability that round $t$ has
+outcome $o$, seen from player I's side, and let $v$ be the discounted mean distribution of the
+outcomes, $v_o = (1 - \delta) \sum_{t \ge 0} \delta^t v_o(t)$. Player I's payoff is
+$\pi_{\mathrm I} = v \cdot g_{\mathrm I}$ with $g_{\mathrm I} = (R, S, T, P)$, and player II's is
+$\pi_{\mathrm{II}} = v \cdot g_{\mathrm{II}}$ with $g_{\mathrm{II}} = (R, T, S, P)$. A strategy of
+player I is competitive if $\pi_{\mathrm I} \ge \pi_{\mathrm{II}}$, and submissive if
+$\pi_{\mathrm I} \le \pi_{\mathrm{II}}$, whatever strategy player II uses. The memory-one strategy
+$(p_{CC}, p_{CD}, p_{DC}, p_{DD}; p_0)$, with all five entries in $[0, 1]$, cooperates in round $0$
+with probability $p_0$ and in round $t + 1$ with probability $p_o$, where $o$ is the outcome of
+round $t$ seen from its own side.
 
-0. For all strategies, `π_I - π_II = (T - S) (v_DC - v_CD)`.
-1. (Competitive.) For a memory-one strategy `(p; p₀)` the following are equivalent: it is
-   competitive; `π_I ≥ π_II` against AllD `= (0, 0, 0, 0; 0)` and against `(0, 0, 0, 1; 0)`, as
-   player II's strategies; `p₀ = p_DD = 0` and `δ (p_CD + p_DC) ≤ 1`.
-2. (Submissive.) For a memory-one strategy `(p; p₀)` the following are equivalent: it is
-   submissive; `π_I ≤ π_II` against AllC `= (1, 1, 1, 1; 1)` and against `(0, 1, 1, 1; 1)`, as
-   player II's strategies; `p₀ = p_CC = 1` and `δ (1 - p_CD) + δ (1 - p_DC) ≤ 1`.
+0. For all strategies $\sigma$ and $\tau$,
+   $\pi_{\mathrm I} - \pi_{\mathrm{II}} = (T - S)(v_{DC} - v_{CD})$.
+1. (Competitive.) For a memory-one strategy $(p_{CC}, p_{CD}, p_{DC}, p_{DD}; p_0)$ of player I, the
+   following are equivalent: it is competitive; $\pi_{\mathrm I} \ge \pi_{\mathrm{II}}$ both when
+   player II uses AllD $= (0, 0, 0, 0; 0)$ and when player II uses $(0, 0, 0, 1; 0)$; and
+   $p_0 = p_{DD} = 0$ and $\delta (p_{CD} + p_{DC}) \le 1$.
+2. (Submissive.) For a memory-one strategy $(p_{CC}, p_{CD}, p_{DC}, p_{DD}; p_0)$ of player I, the
+   following are equivalent: it is submissive; $\pi_{\mathrm I} \le \pi_{\mathrm{II}}$ both when
+   player II uses AllC $= (1, 1, 1, 1; 1)$ and when player II uses $(0, 1, 1, 1; 1)$; and
+   $p_0 = p_{CC} = 1$ and $\delta (1 - p_{CD}) + \delta (1 - p_{DC}) \le 1$.
 3. In particular, a competitive memory-one strategy is cautious, never the first to cooperate:
-   `p₀ = p_DD = 0`; and a submissive memory-one strategy is nice (`IsNice`).
-4. AllD and Tit-for-Tat with `p₀ = 0`, `(1, 0, 1, 0; 0)`, are competitive.
+   $p_0 = p_{DD} = 0$. A submissive memory-one strategy is nice, never the first to defect: after
+   every history in which both players cooperated in every round, the empty history included, it
+   cooperates with probability $1$.
+4. AllD and Tit-for-Tat with $p_0 = 0$, the strategy $(1, 0, 1, 0; 0)$, are competitive.
 
-Source: C. Hilbe, A. Traulsen and K. Sigmund, "Partners or rivals? Strategies for the iterated
-prisoner's dilemma", Games and Economic Behavior 92 (2015), 41–52: Section 2, Eqs. (3)–(5) (the
+Source: C. Hilbe, A. Traulsen and K. Sigmund, *Partners or rivals? Strategies for the iterated
+prisoner's dilemma*, Games and Economic Behavior 92 (2015), 41–52: Section 2, Eqs. (3)–(5) (the
 setting) and Lemma 1 (the memory-one identity, used in the proofs); Section 3: Definition 2 (nice
 and cautious strategies), Definition 3 (ii) (competitive strategies) and the remark after it that
-for `δ < 1` a competitive strategy is cautious (item 3, here for memory-one strategies),
+for $\delta < 1$ a competitive strategy is cautious (item 3, here for memory-one strategies),
 Proposition 2 with its proof (item 1), the definition after it (submissive strategies) and
 Proposition 3, which the paper states without proof (item 2). Propositions 2 and 3 are stated there
-for a discount factor `δ < 1`; here `0 < δ < 1`. The proof of item 2 here is the mirror image of
-that of Proposition 2, and items 3 and 4 follow from items 1 and 2. -/
+for a discount factor $\delta < 1$; here $0 < \delta < 1$. The proof of item 2 here is the mirror
+image of that of Proposition 2, and items 3 and 4 follow from items 1 and 2. -/
 theorem memoryOne_competitive_submissive {R S T P δ : ℝ} (hTR : R < T) (hRP : P < R)
     (hPS : S < P) (hδ₀ : 0 < δ) (hδ₁ : δ < 1) :
     (∀ σ τ : Strategy, discountedDist σ τ δ ⬝ᵥ payoffX R S T P -
