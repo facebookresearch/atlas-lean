@@ -138,25 +138,12 @@ theorem apply_mul (ρ : StronglyContinuousUnitaryRepresentation G H)
   rw [ρ.toMonoidHom.map_mul]
   rfl
 
-@[deprecated "Use `Unitary.norm_map`." (since := "2026-12-15")]
-theorem norm_apply (ρ : StronglyContinuousUnitaryRepresentation G H)
-    (g : G) (x : H) :
-    ‖((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) x‖ = ‖x‖ :=
-  Unitary.norm_map (ρ g) x
-
 theorem dist_apply (ρ : StronglyContinuousUnitaryRepresentation G H)
     (g : G) (x y : H) :
     dist (((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) x)
         (((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) y) =
       dist x y := by
   simpa only [dist_eq_norm, map_sub] using Unitary.norm_map (ρ g) (x - y)
-
-@[deprecated "Use `Unitary.inner_map_map`." (since := "2026-12-15")]
-theorem inner_apply_apply (ρ : StronglyContinuousUnitaryRepresentation G H)
-    (g : G) (x y : H) :
-    ⟪((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) x,
-        ((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) y⟫_ℂ = ⟪x, y⟫_ℂ :=
-  Unitary.inner_map_map (ρ g) x y
 
 /-- Let `G` be a group equipped with a topology and let `H` be a complete complex inner-product
 space. Let `X` be a topological parameter space. The group or monoid parameter and the

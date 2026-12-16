@@ -81,11 +81,6 @@ number. -/
 def IsTotallyPositive (α : ℂ) : Prop :=
   IsIntegral ℤ α ∧ ∀ β ∈ conjugates α, β.im = 0 ∧ 0 < β.re
 
-@[deprecated "Use `IsIntegral.isAlgebraic`." (since := "2026-12-15")]
-theorem isAlgebraic_rat_of_isIntegral_int {α : ℂ} (h : IsIntegral ℤ α) :
-    IsAlgebraic ℚ α :=
-  (show IsIntegral ℚ α from h.tower_top).isAlgebraic
-
 theorem degree_pos_of_isIntegral_int {α : ℂ} (h : IsIntegral ℤ α) :
     0 < degree α := by
   have hQ : IsIntegral ℚ α := h.tower_top
