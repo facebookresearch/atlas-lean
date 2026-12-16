@@ -42,6 +42,12 @@ is orthogonal to every character, hence zero, and $v = 0$. In the finite-dimensi
 real representations of compact groups gives complex invariant complements through the invariant Hermitian inner
 product obtained by averaging.
 
+Three of the statement pages above now exist, for compact groups whose topology is Hausdorff with a countable
+basis: Irreducible unitary representations of a compact group are finite dimensional, Schur orthogonality on a
+compact group, and Isotypic decomposition of a unitary representation of a compact group. The definition pages
+for unitary and regular representations and the statement page for the compact abelian case without countability
+remain.
+
 ## Depends on
 
 - [Topological group](../../Topology/topological-groups/topological-group.md), for the setting
@@ -56,6 +62,12 @@ product obtained by averaging.
   the matrix coefficients, and by the characters in the abelian case, in $C(K)$
 - [Representations of compact groups are semisimple](representations-of-compact-groups/compact-group-semisimple.md), for the finite-dimensional case, where it
   is a statement about real representations and the complex case uses invariant Hermitian complements
+- [Irreducible unitary representations of a compact group are finite dimensional](representations-of-compact-groups/finite-dimensionality-of-irreducible-unitary-representations.md),
+  for the finite dimensionality and the characters of the irreducible representations of a compact group with a countable basis
+- [Schur orthogonality on a compact group](representations-of-compact-groups/schur-orthogonality-on-a-compact-group.md),
+  for the orthogonality relations and the orthonormal basis of characters, with a countable basis
+- [Isotypic decomposition of a unitary representation of a compact group](representations-of-compact-groups/isotypic-decomposition-of-unitary-representations.md),
+  for the isotypic decomposition, with a countable basis
 
 ## Sources
 
