@@ -102,15 +102,6 @@ def levelNAlgebra (N : ℕ) [NeZero N] : Subalgebra ℂ (ℍ → ℂ) :=
   Algebra.adjoin ℂ
     (insert jFunction {g : ℍ → ℂ | ∃ v ∈ nonzeroTorsionLabels N, g = frickeFunction N v})
 
-theorem jFunction_mem_levelNAlgebra (N : ℕ) [NeZero N] :
-    jFunction ∈ levelNAlgebra N :=
-  Algebra.subset_adjoin (Or.inl rfl)
-
-theorem frickeFunction_mem_levelNAlgebra (N : ℕ) [NeZero N]
-    {v : Fin 2 → ZMod N} (hv : v ≠ 0) :
-    frickeFunction N v ∈ levelNAlgebra N :=
-  Algebra.subset_adjoin (Or.inr ⟨v, hv, rfl⟩)
-
 end WLight
 
 end
