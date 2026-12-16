@@ -4,7 +4,7 @@ The [powerset-union frame](../algebraic-semantics-of-associative-modal-logics/po
 
 ## Remarks
 
-The source states, in the proof of Theorem 3.6: "Since the join of a Boolean algebra is associative, and powersets are Boolean algebras, we have $\mathsf A \supseteq \mathsf{BA}_\vee \ni (\mathcal P(\mathbb N), \cup)$, where, we recall, $\mathsf A$ is the class of associative frames." (p. 8), and later lets "$\mathsf{Pow}_\cup$ denote the class of associative frames of the form $(\mathcal P(X), \cup)$" (Section 5, p. 23). It reads a frame given by a function through "When $\cdot : X^2 \to \mathcal P(X)$ is functional (in that $y \cdot z$ is always a singleton), we may treat it as a map $\cdot : X^2 \to X$ and write $x = y \cdot z$ instead of $x \in y \cdot z$." (Remark 2.7, p. 5).
+The source's claims beyond the statement above. In the proof of Theorem 3.6 (p. 8) the source places $(\mathcal P(\mathbb N), \cup)$ in the class $\mathsf A$ of associative frames because joins in a Boolean algebra are associative and every powerset is a Boolean algebra, and Section 5 (p. 23) writes $\mathsf{Pow}_\cup$ for the class of associative frames $(\mathcal P(X), \cup)$. Remark 2.7 (p. 5) lets a frame whose operation $\cdot : X^2 \to \mathcal P(X)$ always yields a singleton be treated as a map $X^2 \to X$, with $x = y \cdot z$ written for $x \in y \cdot z$.
 
 ## Depends on
 

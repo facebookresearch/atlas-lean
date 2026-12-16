@@ -4,7 +4,7 @@ Let $(X, R)$ be an [associative frame](../is-associative.md): a set $X$ with a t
 
 ## Remarks
 
-The source defines: "write $Sxy$, or $xSy$, if there are $a, b$ such that • $Rxay$; or • $Rxya$; or • $Rx(ay)b$." (Remark 4.2, p. 14), with the footnote "Recall Definition 2.4: $Rx(ay)b$ is short for $\exists z \in X\,(Rxzb$ and $Rzay)$." (p. 14), for a model $\mathbb M = (X, R, V)$, whose frame is associative by "A model is a triple $\mathbb M = (X, R, V)$ where $(X, R)$ is an associative frame" (Definition 2.4, p. 4).
+The source's claims beyond the statement above. Remark 4.2 (p. 14) introduces $S$ for a model $\mathbb M = (X, R, V)$, and by Definition 2.4 (p. 4) the frame $(X, R)$ of every model is associative; footnote 8 (p. 14) recalls the abbreviation $Rx(ay)b$ from Definition 2.4.
 
 ## Depends on
 

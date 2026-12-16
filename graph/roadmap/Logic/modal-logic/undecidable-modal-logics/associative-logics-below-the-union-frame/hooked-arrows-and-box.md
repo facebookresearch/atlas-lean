@@ -12,7 +12,7 @@ $$
 
 ## Remarks
 
-The source states: "We abbreviate $\varphi \hookrightarrow \psi := \neg(\varphi \circ \neg\psi)$, and $\psi \hookleftarrow \varphi := \neg(\neg\psi \circ \varphi)$." and "Additionally, we define a unary operator '$\Box$' as $\Box\varphi := (\top \hookrightarrow \varphi) \wedge (\varphi \hookleftarrow \top) \wedge ([\top \hookrightarrow \varphi] \hookleftarrow \top)$" (Remark 4.2, p. 14), in a language where "The connectives $\wedge, \to, \leftrightarrow$ and the constants $\bot, \top$ are defined as usual." (Definition 2.1, p. 3). The page adds the readings of $\top$ and $\wedge$ above and the bracketing of the conjunction in $\Box\varphi$.
+The source's claims beyond the statement above. Definition 2.1 (p. 3) leaves $\top$ and $\wedge$ to their usual definitions, and Remark 4.2 (p. 14) writes $\Box\varphi$ as a conjunction of three formulas without fixing its bracketing. The page adds the readings of $\top$ and $\wedge$ above and the bracketing of the conjunction in $\Box\varphi$.
 
 ## Depends on
 
