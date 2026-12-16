@@ -79,6 +79,7 @@ noncomputable def negMDP (M : MDP S A ℝ) : MDP S A ℝ where
   reward s a := -(M.reward s a)
   prob := M.prob
 
+omit [DecidableEq S] [DecidableEq A] in
 /-- **The sign dual preserves stochasticity.**
 If the original kernel is stochastic then the sign-dual kernel is
 stochastic, since its transition probabilities are unchanged. -/
@@ -86,6 +87,7 @@ theorem negMDP_stochastic {M : MDP S A ℝ} (hM : M.Stochastic) :
     (negMDP M).Stochastic :=
   hM
 
+omit [DecidableEq A] in
 /-- **Finite history laws agree under reward negation.**
 For the same policy, initial state, and finite time, the complete
 finite-history probability law under `negMDP` equals that under the
@@ -126,6 +128,7 @@ theorem history_law_reward_indep {M : MDP S A ℝ} (hM : M.Stochastic)
     _ = ENNReal.ofReal (HistoryPolicy.law M hM π s₀ t h).toReal := by rw [hTR]
     _ = HistoryPolicy.law M hM π s₀ t h := h2.symm
 
+omit [DecidableEq A] in
 /-- **Expected stage reward changes sign under the dual.**
 For the same randomized history policy, initial state, and time `t`, the
 expected stage reward under `negMDP` is minus the expected stage reward
@@ -145,6 +148,7 @@ theorem expectedReward_neg {M : MDP S A ℝ} (hM : M.Stochastic)
     simp only [negMDP, mul_neg]
   simp only [HistoryPolicy.expectedReward, hterm, Finset.sum_neg_distrib]
 
+omit [DecidableEq A] in
 /-- **Expected finite-horizon means are uniformly bounded.**
 For each stochastic `M`, policy `π`, and initial `s₀`, the set of real
 expected finite-horizon means over all horizons `N` is bounded. -/
@@ -236,6 +240,7 @@ is the raw real transition weight from `s` under `a` to `s'`; when
 def IsGreedySelector (M : MDP S A ℝ) (v : S → ℝ) (σ : S → A) : Prop :=
   ∀ s : S, qValue M (1 : ℝ) v s (σ s) = bellman M (1 : ℝ) v s
 
+omit [DecidableEq A] in
 /-- **Average-reward optimality from a Bellman solution.**
 Assume nonempty finite states and actions, with all actions available
 in every state. Rewards may be arbitrary real numbers. Transition

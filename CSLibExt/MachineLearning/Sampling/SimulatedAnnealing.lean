@@ -90,6 +90,7 @@ noncomputable def annealLaw (T : ℕ → ℝ) (x₀ : S) : ℕ → PMF S
   | 0 => PMF.pure x₀
   | k + 1 => (annealLaw T x₀ k).bind (annealStep R V (T (k + 1)))
 
+omit [DecidableEq S] in
 /-- For positive `T` the acceptance probability is Hajek's `exp` form. -/
 theorem accept_eq_of_pos {T : ℝ} (hT : 0 < T) (x y : S) :
     accept V T x y = ENNReal.ofReal (Real.exp (-(max (V y - V x) 0) / T)) := by
@@ -98,6 +99,7 @@ theorem accept_eq_of_pos {T : ℝ} (hT : 0 < T) (x y : S) :
   rw [ENNReal.ofReal_le_one, Real.exp_le_one_iff]
   exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (le_max_right _ _)) hT.le
 
+omit [DecidableEq S] in
 /-- The annealing step is the Metropolis–Hastings step for the Gibbs law
 when the proposal is symmetric. -/
 theorem annealStep_eq_mhStep [Nonempty S] (hR : ∀ x y, R x y = R y x) {T : ℝ}
@@ -149,6 +151,7 @@ theorem annealStep_eq_mhStep [Nonempty S] (hR : ∀ x y, R x y = R y x) {T : ℝ
   · rw [hy, zero_mul, zero_mul]
   · simp only [key x y hy]
 
+omit [DecidableEq S] in
 /-- Detailed balance of the annealing step for the Gibbs law. -/
 theorem gibbs_detailedBalance [Nonempty S] (hR : ∀ x y, R x y = R y x) {T : ℝ}
     (hT : 0 < T) (x y : S) :
@@ -157,6 +160,7 @@ theorem gibbs_detailedBalance [Nonempty S] (hR : ∀ x y, R x y = R y x) {T : �
   rw [h]
   exact mh_detailedBalance _ _ x y
 
+omit [DecidableEq S] in
 /-- The Gibbs law is stationary for the annealing step. -/
 theorem bind_annealStep [Nonempty S] (hR : ∀ x y, R x y = R y x) {T : ℝ}
     (hT : 0 < T) :
@@ -178,6 +182,7 @@ private lemma exists_pos_le_of_pos {ι : Type*} [Finite ι] (f : ι → ℝ) (p 
   · exact ⟨1, one_pos,
       fun i hi => absurd ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩ hne⟩
 
+omit [DecidableEq S] in
 /-- As `T → 0+`, the Gibbs law concentrates on the global minima. -/
 theorem tendsto_gibbs_globalMinSet [Nonempty S] :
     Tendsto (fun T => (gibbs V T).toOuterMeasure (globalMinSet V)) (𝓝[>] 0) (𝓝 1) := by
@@ -314,6 +319,7 @@ theorem tendsto_gibbs_globalMinSet [Nonempty S] :
   · filter_upwards with T
     exact hle1 T
 
+omit [DecidableEq S] in
 /-- Global minima have infinite depth. -/
 theorem depth_eq_top_of_globalMin {s : S} (hs : s ∈ globalMinSet V) :
     depth R V s = ⊤ := by
@@ -336,6 +342,7 @@ private theorem ReachableAt.mono {E E' : ℝ} {j i : S} (h : ∀ b, V b ≤ E �
     (hr : ReachableAt R V E j i) : ReachableAt R V E' j i :=
   ⟨h j hr.1, Relation.ReflTransGen.mono (fun _ b hab => ⟨hab.1, h b hab.2⟩) _ _ hr.2⟩
 
+omit [DecidableEq S] in
 /-- Non-global local minima have positive depth. -/
 theorem depth_pos_of_localMin {s : S} (hs : IsHajekLocalMin R V s)
     (hg : s ∉ globalMinSet V) :
@@ -365,6 +372,7 @@ theorem depth_pos_of_localMin {s : S} (hs : IsHajekLocalMin R V s)
     ENNReal.ofReal_pos.mpr hgap_pos
   exact lt_of_lt_of_le hpos hle
 
+omit [DecidableEq S] in
 /-- Under SI, local minima have finite depth. -/
 theorem depth_lt_top_of_localMin (hSI : StronglyIrreducible R V) {s : S}
     (hs : IsHajekLocalMin R V s) (hg : s ∉ globalMinSet V) :
@@ -394,6 +402,7 @@ theorem depth_lt_top_of_localMin (hSI : StronglyIrreducible R V) {s : S}
       _ ≤ ENNReal.ofReal E' := iInf_le _ hP
   exact lt_of_le_of_lt hle ENNReal.ofReal_lt_top
 
+omit [DecidableEq S] in
 /-- Under SI, `d*` is finite. -/
 theorem dStar_lt_top (hSI : StronglyIrreducible R V) : dStar R V < ⊤ := by
   have hall : ∀ s : S, (⨆ _ : IsHajekLocalMin R V s ∧ s ∉ globalMinSet V,
