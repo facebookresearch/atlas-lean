@@ -25,13 +25,14 @@ $$
 
 ## Proof depends on
 
+- [Bernstein's inequality](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/bernstein-inequality.md)
 - [Empirical Bernstein bound for bounded variables](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/empirical-bernstein-bound-for-bounded-variables.md)
 - [Regret decomposition for stochastic bandits](../regret-decomposition-for-stochastic-bandits.md)
 
 The equality of the expected pseudo-regret and the regret is the regret decomposition (the source's Eq. (5)). The
 source proves the bound from its Theorem 3, which bounds the expected pull counts of the suboptimal arms through
-its Theorem 2, its Lemma 1 and the uniform deviation bound (9) of its Theorem 1, the empirical Bernstein bound (Theorem 3 and its proof,
-pp. 11–13, and the proof of Theorem 4, pp. 13–14).
+its Theorem 2, its Lemma 1, through Bernstein's inequality, and the uniform deviation bound (9) of its Theorem 1,
+the empirical Bernstein bound (Theorem 3 and its proof, pp. 11–13, and the proof of Theorem 4, pp. 13–14).
 
 ## Sources
 
