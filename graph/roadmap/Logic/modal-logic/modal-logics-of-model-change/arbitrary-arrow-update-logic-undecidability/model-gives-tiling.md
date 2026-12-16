@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source states: "**Lemma 5.** If $\chi_{\mathit{types}}$ is satisfiable, then $\mathit{types}$ can tile $\mathbb Z \times \mathbb Z$." (Section 3.2, accepted manuscript p. 14), with tilings as in its Definition 4 (Section 3.1, accepted manuscript p. 6). Its proof begins "Let $\mathcal M, s_0$ be any pointed model such that $\mathcal M, s_0 \models \chi_{\mathit{types}}$. Then, in particular, $\mathcal M, s_0 \models \psi_{\mathit{grid}} \wedge [U_{\mathit{grid}}]\psi_{\mathit{grid}}$ and therefore all elements of $[s_0]_{\mathcal M}$ satisfy $\psi_{\mathit{grid}}$ and are modally indistinguishable from each other." (accepted manuscript p. 14).
+The source's claims beyond the statement above. The source's proof of Lemma 5 starts from a pointed model $\mathcal M, s_0$ of $\chi_{\mathit{types}}$, which in particular satisfies $\psi_{\mathit{grid}} \wedge [U_{\mathit{grid}}]\psi_{\mathit{grid}}$, and infers that every element of $[s_0]_{\mathcal M}$ satisfies $\psi_{\mathit{grid}}$ and that these elements are pairwise modally indistinguishable (accepted manuscript p. 14).
 
 ## Depends on
 

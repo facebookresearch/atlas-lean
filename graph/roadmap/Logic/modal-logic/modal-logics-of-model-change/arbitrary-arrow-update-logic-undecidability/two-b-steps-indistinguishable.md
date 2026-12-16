@@ -6,7 +6,7 @@ The page assumes that modal indistinguishability means agreement on all formulas
 
 ## Remarks
 
-The source states: "**Lemma 2.** Suppose $\mathcal M, s_0 \models \psi_{\mathit{grid}}$, and let $s$ be any $b$-$b$-successor of $s_0$. Then $s_0$ and $s$ are modally indistinguishable." (Section 3.2, accepted manuscript p. 12). It does not define modal indistinguishability. Its proof supposes "that there is a modal formula $\delta$ such that $\mathcal M, s_0 \models \delta$ and $\mathcal M, s \not\models \delta$" and continues "Consider the update $U = (\delta, a, \top), (\top, b, \top)$." (accepted manuscript p. 12), an update over which $[\updownarrow]$ quantifies only when $\delta$ is a formula of AUL: "$\mathcal M, w \models [\updownarrow]\varphi$ iff $\mathcal M, w \models [U]\varphi$ for each $U \in \mathcal L_{AUL}$" (Definition 3, accepted manuscript p. 4). The page adds the reading of modal indistinguishability as agreement on the formulas of AUL.
+The source's claims beyond the statement above. The source leaves modal indistinguishability undefined. Its proof of Lemma 2 assumes, for a contradiction, a modal formula $\delta$ that is true at $s_0$ and false at $s$, and then considers the update $U = (\delta, a, \top), (\top, b, \top)$ (accepted manuscript p. 12). The operator $[\updownarrow]$ ranges over this update only if $\delta$ is a formula of AUL, since by Definition 3 a state satisfies $[\updownarrow]\varphi$ when it satisfies $[U]\varphi$ for every $U$ in $\mathcal L_{AUL}$ (accepted manuscript p. 4). The page adds the reading of modal indistinguishability as agreement on the formulas of AUL.
 
 ## Depends on
 
