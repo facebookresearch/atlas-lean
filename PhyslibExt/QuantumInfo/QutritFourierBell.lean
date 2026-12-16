@@ -103,16 +103,20 @@ private def comb {T : Type*} [AddGroup T] (f : Bool → Bool → Q → T) : T :=
 private def score (p : Bool → Bool → Q → Q → ℝ) : ℝ :=
   comb fun x y s ↦ ∑ v, p x y (v + s) v
 
-/-- **CGLMP score for three outcomes.** For each pair of settings let $D_{xy}(s)$ be the
-probability that Alice's outcome minus Bob's is $s$ modulo three. The score is
+/-- **CGLMP score for three outcomes.** For a real table $p_{xy}(u,v)$, indexed by Alice's
+setting $x$ and Bob's setting $y$ (`false` and `true` standing for settings 1 and 2) and by
+Alice's outcome $u$ and Bob's outcome $v$ in $\{0,1,2\}$, let $D_{xy}(s)=\sum_v p_{xy}(v+s,v)$,
+with indices modulo three. The score is
 $D_{11}(0)-D_{11}(-1)+D_{21}(-1)-D_{21}(0)+D_{22}(0)-D_{22}(-1)+D_{12}(0)-D_{12}(1)$.
-The input is the table of joint outcome probabilities conditional on the two settings.
+For a table of joint outcome probabilities conditional on the settings, $D_{xy}(s)$ is the
+probability that Alice's outcome minus Bob's is $s$ modulo three.
 
 Source: A. Acín, T. Durt, N. Gisin and J. I. Latorre, Phys. Rev. A 65 (2002), 052325,
 [DOI](https://doi.org/10.1103/PhysRevA.65.052325), read in *Quantum non-locality in two
 three-level systems*, [arXiv:quant-ph/0111143v2](https://arxiv.org/pdf/quant-ph/0111143v2#page=2),
 (2), p. 2.
-The inequality is due to CGLMP [1] and Kaszlikowski et al. [2], as attributed (not read). -/
+The inequality is due to CGLMP [1] (not read; unverified) and Kaszlikowski et al. [2]
+(not read; unverified). -/
 def cglmp (p : Bool → Bool → Fin 3 → Fin 3 → ℝ) : ℝ :=
   let d := fun x y (s : Fin 3) ↦ ∑ v, p x y (v + s) v
   (d false false 0 - d false false 2) + (d true false 2 - d true false 0) +
@@ -445,7 +449,8 @@ private lemma normalization (ρ : MState R) (x y : Bool) :
 
 /-- **Joint measurement effect.** For outcomes $u,v$ and fixed settings $x,y$, conjugate
 the computational projector $|uv\rangle\langle uv|$ by the tensor product of the two local
-Fourier analyzers. The result is the corresponding projector on the input space.
+Fourier analyzers: the result is $V^\dagger|uv\rangle\langle uv|V$, where $V$ is the Kronecker
+product of Alice's and Bob's gates.
 
 Source: A. Acín, T. Durt, N. Gisin and J. I. Latorre, Phys. Rev. A 65 (2002), 052325,
 [DOI](https://doi.org/10.1103/PhysRevA.65.052325), read in *Quantum non-locality in two
@@ -456,8 +461,8 @@ def jointEffect (x y : Bool) (u v : Fin 3) : Matrix (Fin 3 × Fin 3) (Fin 3 × F
   Vᴴ * Matrix.single (u, v) (u, v) 1 * V
 
 /-- **Joint Born probabilities.** For a two-qutrit density matrix $\rho$, the probability
-of outcomes $u,v$ at the specified settings is the trace of their joint effect against $\rho$.
-Equivalently this is the $uv$ population after applying the local Fourier analyzers.
+of outcomes $u,v$ at the specified settings is the real part of the trace of their joint
+effect against $\rho$.
 
 Source: A. Acín, T. Durt, N. Gisin and J. I. Latorre, Phys. Rev. A 65 (2002), 052325,
 [DOI](https://doi.org/10.1103/PhysRevA.65.052325), read in *Quantum non-locality in two
@@ -466,7 +471,7 @@ three-level systems*, [arXiv:quant-ph/0111143v2](https://arxiv.org/pdf/quant-ph/
 def bornTable (ρ : MState (Fin 3 × Fin 3)) (x y : Bool) (u v : Fin 3) : ℝ :=
   ((jointEffect x y u v * ρ.m).trace).re
 
-/-- **Bell operator of the fixed settings.** For each setting pair, sum the joint projectors
+/-- **Bell operator of the fixed settings.** For each setting pair, sum the joint effects
 whose two outcomes differ by a specified offset modulo three. Combine the resulting effects
 with the same signs and offsets as the CGLMP score.
 
@@ -599,9 +604,8 @@ private lemma offChar (t : ℂ) : (t • (1 : M Q) - offBlock).det = t * (t ^ 2 
   rw [Matrix.det_fin_three]; norm_num [offBlock, Matrix.one_apply, C]; ring_nf
   norm_num [← Complex.ofReal_pow, Real.sq_sqrt]; ring
 
-/-- **Computational basis order for the invariant sectors.** Order the three sectors by
-$00,11,22$; $01,12,20$; and $10,21,02$. In both off-diagonal sectors this order puts the
-two coupled labels first and the isolated label last.
+/-- **Computational basis order for the difference sectors.** Order the three sectors by
+$00,11,22$; $01,12,20$; and $10,21,02$.
 
 Source: A. Acín, T. Durt, N. Gisin and J. I. Latorre, Phys. Rev. A 65 (2002), 052325,
 [DOI](https://doi.org/10.1103/PhysRevA.65.052325), read in *Quantum non-locality in two
@@ -613,7 +617,8 @@ def sectorLabel (r i : Fin 3) : Fin 3 × Fin 3 :=
 
 /-- **Exact block decomposition.** In the three difference sectors of the two-qutrit
 basis the fixed-setting Bell operator has no cross-sector entries. With $c=2/\sqrt3$, its
-diagonal-sector block has off-diagonal entries $c,2,c$ at $01,02,12$ respectively. Each
+diagonal-sector block is symmetric, with off-diagonal entries $c,2,c$ at $01,02,12$
+respectively and the same values at $10,20,21$. Each
 other block has entries $c$ at $01$ and $10$ and is otherwise zero. All diagonals vanish.
 
 Source: A. Acín, T. Durt, N. Gisin and J. I. Latorre, Phys. Rev. A 65 (2002), 052325,
