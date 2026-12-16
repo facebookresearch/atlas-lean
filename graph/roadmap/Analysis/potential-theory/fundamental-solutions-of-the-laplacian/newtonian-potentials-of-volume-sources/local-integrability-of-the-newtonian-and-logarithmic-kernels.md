@@ -9,7 +9,7 @@ $$
 \end{cases}
 $$
 
-The kernel is integrable near the origin. More precisely, write $I(r)=\int_{B(0,r)}|\Phi(z)|\,dz$, where $B(0,r)$ is the open ball of radius $r$. For $0<r<1/2$ its size depends on the dimension:
+The kernel is integrable near the origin. More precisely, write $I(r)=\int_{B(0,r)}|\Phi(z)|\,dz$, where $B(0,r)$ is the open ball of radius $r$. There is a constant $C$ in dimension two and, for each $n\ge3$, a constant $C_n$ depending only on $n$, such that for all $0<r<1/2$:
 
 $$
 I(r)\le C r^2 |\log r|\quad(n=2),\qquad I(r)=C_n r^2\quad(n\ge 3),
@@ -19,6 +19,7 @@ where $C$ is a constant and $C_n$ depends only on $n$.
 
 ## Depends on
 
+- [Free-space fundamental solution of the negative Laplacian](../../green-s-identities-and-green-s-functions/free-space-fundamental-solution.md): fixes the normalization of the free-space kernel.
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Volume of the unit ball](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md)

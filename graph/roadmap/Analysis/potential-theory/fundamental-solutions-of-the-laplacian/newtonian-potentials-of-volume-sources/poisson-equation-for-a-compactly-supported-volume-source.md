@@ -18,6 +18,7 @@ $$
 
 ## Depends on
 
+- [Free-space fundamental solution of the negative Laplacian](../../green-s-identities-and-green-s-functions/free-space-fundamental-solution.md): fixes the normalization of the free-space kernel.
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Volume of the unit ball](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md)
 - [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
@@ -31,6 +32,7 @@ $$
 
 ## Proof depends on
 
+- [Testing the free-space fundamental solution against a Laplacian](../../green-s-identities-and-green-s-functions/fundamental-solution-tested-against-a-laplacian.md): test the kernel against the translate and reflection of the smooth source.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the difference quotients of the source.
 - [Local integrability of the Newtonian and logarithmic kernels](local-integrability-of-the-newtonian-and-logarithmic-kernels.md): for the integral over the small ball.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): for the normal derivative estimate.
@@ -40,7 +42,7 @@ $$
 
 ## Expansion
 
-Attach Green’s first identity on the punctured integration region and the shrinking-sphere boundary calculations, including the convergence of the spherical average of $f$, from Steps 4–6 of Kinnunen’s proof of Theorem 4.19 (pp. 113–115).
+Attach differentiation under the integral for the two derivatives of the compactly supported smooth source against the locally integrable kernel (Kinnunen, Theorem 4.19, Step 1).
 
 ## Sources
 
