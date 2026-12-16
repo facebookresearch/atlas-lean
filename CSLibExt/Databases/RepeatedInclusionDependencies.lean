@@ -54,22 +54,32 @@ universe w
 
 variable {S : RelationalSchema} {V : Type*}
 
-/-- **Projection onto a sequence of attributes.**
-Read each row at the positions of a sequence of $k$ attributes, in order; the sequence may
-repeat attributes. The result is a set of functions on the $k$ positions. Compare Abiteboul,
-Hull and Vianu, *Foundations of Databases*, p. 192. -/
+/-- **Projection onto a sequence of attributes.** Let $A$ be a set of attributes, $V$ a set of
+values, $k \in \mathbb N$ and $c_1, \dots, c_k \in A$ attributes, repeats allowed. The projection of
+a set $r$ of rows $t : A \to V$ onto the sequence $(c_1, \dots, c_k)$ is the set of the tuples
+$(t(c_1), \dots, t(c_k))$ for $t \in r$.
+
+Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
+p. 192. -/
 def sequenceProjection {A : Type*} {k : ℕ} (cols : Fin k → A) (r : Set (A → V)) :
     Set (Fin k → V) := (fun t => t ∘ cols) '' r
 
-/-- The ordered projection onto distinct attributes is the sequence projection onto the
-underlying sequence. -/
+/-- **Ordered projection is a sequence projection.** For distinct attributes $c_1, \dots, c_k$ of a
+set $A$ and a set $r$ of rows $t : A \to V$, the ordered projection of $r$ onto $(c_1, \dots, c_k)$
+equals its projection onto the sequence $(c_1, \dots, c_k)$: both are the set of the tuples
+$(t(c_1), \dots, t(c_k))$ for $t \in r$.
+
+Source: derived here. -/
 theorem orderedProjection_eq_sequenceProjection {A : Type*} {k : ℕ} (cols : Fin k ↪ A)
     (r : Set (A → V)) : orderedProjection cols r = sequenceProjection cols r := rfl
 
-/-- **Repeats-permitted inclusion dependency (rind).**
-A rind on a schema consists of relation names $R, S$ (possibly equal), a common arity $k$,
-and two sequences of $k$ attributes, one of $R$ and one of $S$. Unlike `IND`, either sequence
-may repeat attributes. Compare Abiteboul, Hull and Vianu, *Foundations of Databases*,
+/-- **Repeats-permitted inclusion dependency (rind).** A rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$ on a relational schema consists of relation names
+$R$ and $T$ (possibly equal), a common length $k \in \mathbb N$, a sequence $A_1, \dots, A_k$ of
+attributes of $R$ and a sequence $B_1, \dots, B_k$ of attributes of $T$. Unlike in an inclusion
+dependency, either sequence may repeat attributes.
+
+Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
 Exercise 9.4, p. 212. -/
 structure RIND (S : RelationalSchema) where
   /-- Relation from which projected rows must be matched. -/
@@ -83,17 +93,22 @@ structure RIND (S : RelationalSchema) where
   /-- Target attributes, repeats allowed. -/
   rhs : Fin arity → S.Attr target
 
-/-- **Satisfaction of a rind.**
-An instance satisfies $R[A_1,\ldots,A_k] \subseteq S[B_1,\ldots,B_k]$ when the projection of
-the extent of $R$ on the sequence $A_1,\ldots,A_k$ is a subset of the projection of the extent
-of $S$ on $B_1,\ldots,B_k$. Compare Abiteboul, Hull and Vianu, *Foundations of Databases*,
+/-- **Satisfaction of a rind.** An instance $I$ over a set $V$ of values assigns to each relation
+name $R$ a set $I(R)$ of rows, finite or infinite. It satisfies the rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$ when the projection of $I(R)$ onto the sequence
+$(A_1, \dots, A_k)$ is contained in the projection of $I(T)$ onto the sequence $(B_1, \dots, B_k)$.
+
+Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
 Exercise 9.4, p. 212. -/
 def RIND.HoldsIn (σ : RIND S) (I : S.Instance V) : Prop :=
   sequenceProjection σ.lhs (I σ.source) ⊆ sequenceProjection σ.rhs (I σ.target)
 
-/-- **A witness row for each source row.**
-A rind holds exactly when every source row has one target row agreeing with it at all
-corresponding positions. -/
+/-- **A witness row for each source row.** An instance $I$ satisfies the rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$ if and only if for every row $t \in I(R)$ some row
+$s \in I(T)$ has $t(A_i) = s(B_i)$ for every $i \in \{1, \dots, k\}$.
+
+Source: derived here, from the definition of rinds in S. Abiteboul, R. Hull and V. Vianu,
+*Foundations of Databases*, Addison-Wesley, 1995, Exercise 9.4, p. 212. -/
 theorem RIND.holdsIn_iff_exists_row (σ : RIND S) (I : S.Instance V) :
     σ.HoldsIn I ↔ ∀ t ∈ I σ.source, ∃ s ∈ I σ.target, ∀ i, t (σ.lhs i) = s (σ.rhs i) := by
   constructor
@@ -104,35 +119,54 @@ theorem RIND.holdsIn_iff_exists_row (σ : RIND S) (I : S.Instance V) :
     obtain ⟨s, hs, he⟩ := h t ht
     exact ⟨s, hs, funext fun i => (he i).symm⟩
 
-/-- **An inclusion dependency as a rind.** Forget that the two attribute sequences are
-without repetition. -/
+/-- **An inclusion dependency as a rind.** The inclusion dependency
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$, whose two sequences repeat no attribute, read as
+the rind with the same relation names and the same two sequences.
+
+Source: derived here; inclusion dependencies are Definition 9.1.1 (p. 193) and rinds are defined in
+Exercise 9.4 (p. 212) of S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*,
+Addison-Wesley, 1995. -/
 def IND.toRIND (d : IND S) : RIND S := ⟨d.source, d.target, d.arity, d.lhs, d.rhs⟩
 
-/-- An inclusion dependency and its rind hold in the same instances. -/
+/-- **An inclusion dependency and its rind hold in the same instances.** For every inclusion
+dependency $d$ and every instance $I$, the instance $I$ satisfies $d$ read as a rind if and only if
+it satisfies $d$.
+
+Source: derived here. -/
 @[simp] theorem IND.toRIND_holdsIn_iff (d : IND S) (I : S.Instance V) :
     d.toRIND.HoldsIn I ↔ d.HoldsIn I := Iff.rfl
 
-/-- **Implication of a rind by inclusion dependencies.**
-Over a fixed value type $V$, a set $F$ of inclusion dependencies implies a rind when every
-instance over $V$ satisfying every member of $F$ satisfies the rind. Extents may be infinite. -/
+/-- **Implication of a rind by inclusion dependencies.** Let $V$ be a set of values, $F$ a set of
+inclusion dependencies and $\sigma$ a rind. Then $F$ implies $\sigma$ over $V$ when every instance
+over $V$, finite or infinite, that satisfies every member of $F$ also satisfies $\sigma$.
+
+Source: derived here; compare the implication in Exercise 9.4(a) (p. 212) of S. Abiteboul, R. Hull
+and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995. -/
 def RIND.ImpliedBy (V : Type*) (F : Set (IND S)) (σ : RIND S) : Prop :=
   ∀ I : S.Instance V, (∀ d ∈ F, d.HoldsIn I) → σ.HoldsIn I
 
-/-- **Same repetition pattern.**
-Two positions carry equal attributes on the left exactly when they carry equal attributes on
-the right. -/
+/-- **Same repetition pattern.** The rind $R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$ has the
+same repetition pattern on both sides when, for all $i, j \in \{1, \dots, k\}$, $A_i = A_j$ if and
+only if $B_i = B_j$.
+
+Source: derived here. -/
 def RIND.SamePattern (σ : RIND S) : Prop :=
   ∀ i j, σ.lhs i = σ.lhs j ↔ σ.rhs i = σ.rhs j
 
-/-- An inclusion dependency repeats no attribute on either side, so its rind has the same
-pattern on both sides. -/
+/-- **An inclusion dependency has the same pattern on both sides.** For every inclusion dependency
+$d$, the rind $d$ has the same repetition pattern on both sides, since neither of its two sequences
+repeats an attribute.
+
+Source: derived here. -/
 theorem IND.toRIND_samePattern (d : IND S) : d.toRIND.SamePattern := fun i j => by
   change d.lhs i = d.lhs j ↔ d.rhs i = d.rhs j
   exact d.lhs.injective.eq_iff.trans d.rhs.injective.eq_iff.symm
 
-/-- **All injective rows.**
-The instance whose every relation holds all rows that take distinct values at distinct
-attributes. -/
+/-- **All injective rows.** For a relational schema and a set $V$ of values, the instance of all
+injective rows assigns to each relation name $R$ the set of all rows $t$ from the attributes of $R$
+to $V$ with $t(a) \ne t(b)$ for all distinct attributes $a \ne b$ of $R$.
+
+Source: derived here. -/
 def RelationalSchema.injectiveRows (S : RelationalSchema) (V : Type*) : S.Instance V :=
   fun _ => {t | Function.Injective t}
 
@@ -145,9 +179,11 @@ private theorem exists_injective_avoid {A : Type*} [Finite A] [Infinite V] {F : 
     eA.toEmbedding.trans (Fin.valEmbedding.trans (Infinite.natEmbedding _))
   exact ⟨fun a => (g a : V), Subtype.val_injective.comp g.injective, fun a => (g a).property⟩
 
-/-- **All injective rows satisfy every inclusion dependency.**
-Over an infinite value type, the instance of all injective rows satisfies every inclusion
-dependency. -/
+/-- **All injective rows satisfy every inclusion dependency.** Let $V$ be an infinite set of values.
+Then the instance of all injective rows over $V$ satisfies every inclusion dependency of the schema,
+each of whose relations has finitely many attributes.
+
+Source: derived here. -/
 theorem IND.holdsIn_injectiveRows [Infinite V] (d : IND S) :
     d.HoldsIn (S.injectiveRows V) := by
   rw [d.holdsIn_iff_exists_row]
@@ -173,10 +209,14 @@ theorem IND.holdsIn_injectiveRows [Infinite V] (d : IND S) :
   · rw [hout _ h₁, hout _ h₂] at hb
     exact he hb
 
-/-- **An implied rind repeats at the same positions on both sides.**
-Over an infinite value type, if a set of inclusion dependencies implies a rind, then two
-positions carry equal attributes on the left exactly when they carry equal attributes on the
-right. -/
+/-- **An implied rind repeats at the same positions on both sides.** Let $V$ be an infinite set of
+values, $F$ a set of inclusion dependencies and $\sigma$ the rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$. If $F$ implies $\sigma$ over $V$, then $\sigma$
+has the same repetition pattern on both sides: for all $i, j \in \{1, \dots, k\}$, $A_i = A_j$ if
+and only if $B_i = B_j$.
+
+Source: derived here, for Exercise 9.4(a) (p. 212) of S. Abiteboul, R. Hull and V. Vianu,
+*Foundations of Databases*, Addison-Wesley, 1995. -/
 theorem RIND.samePattern_of_impliedBy [Infinite V] {F : Set (IND S)} {σ : RIND S}
     (h : σ.ImpliedBy V F) : σ.SamePattern := by
   have hrow := (σ.holdsIn_iff_exists_row _).1
@@ -193,19 +233,29 @@ theorem RIND.samePattern_of_impliedBy [Infinite V] {F : Set (IND S)} {σ : RIND 
     rw [hes, hes, hij]
 
 open scoped Classical in
-/-- **First positions of the left attributes.**
-The positions $i$ such that no earlier position carries the same left attribute as $i$. -/
+/-- **First positions of the left attributes.** For the rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$, the first positions are the
+$i \in \{1, \dots, k\}$ such that $i \le j$ for every $j$ with $A_j = A_i$.
+
+Source: derived here. -/
 noncomputable def RIND.firstPositions (σ : RIND S) : Finset (Fin σ.arity) :=
   Finset.univ.filter fun i => ∀ j, σ.lhs j = σ.lhs i → i ≤ j
 
-/-- A position is a first position exactly when every position with the same left attribute
-comes no earlier. -/
+/-- **Membership in the first positions.** For the rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$, a position $i \in \{1, \dots, k\}$ is a first
+position if and only if $i \le j$ for every position $j$ with $A_j = A_i$.
+
+Source: derived here. -/
 theorem RIND.mem_firstPositions {σ : RIND S} {i : Fin σ.arity} :
     i ∈ σ.firstPositions ↔ ∀ j, σ.lhs j = σ.lhs i → i ≤ j := by
   classical
   simp [firstPositions]
 
-/-- Every position carries the same left attribute as some first position. -/
+/-- **Every position shares its left attribute with a first position.** For the rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$ and every $i \in \{1, \dots, k\}$, some first
+position $i_0$ has $A_{i_0} = A_i$.
+
+Source: derived here. -/
 theorem RIND.exists_mem_firstPositions (σ : RIND S) (i : Fin σ.arity) :
     ∃ i₀ ∈ σ.firstPositions, σ.lhs i₀ = σ.lhs i := by
   classical
@@ -216,24 +266,38 @@ theorem RIND.exists_mem_firstPositions (σ : RIND S) (i : Fin σ.arity) :
   refine ⟨C.min' hC, mem_firstPositions.2 fun j hj => C.min'_le j ?_, hmin⟩
   simpa [C, hmin] using hj
 
-/-- Two first positions with the same left attribute are equal. -/
+/-- **First positions carry distinct left attributes.** For the rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$, if $i$ and $j$ are first positions with
+$A_i = A_j$, then $i = j$.
+
+Source: derived here. -/
 theorem RIND.eq_of_mem_firstPositions {σ : RIND S} {i j : Fin σ.arity}
     (hi : i ∈ σ.firstPositions) (hj : j ∈ σ.firstPositions) (h : σ.lhs i = σ.lhs j) : i = j :=
   le_antisymm (mem_firstPositions.1 hi j h.symm) (mem_firstPositions.1 hj i h)
 
-/-- The first positions in increasing order. -/
+/-- **The first positions in increasing order.** For a rind whose first positions are
+$p_1 < \dots < p_m$, the map $\ell \mapsto p_\ell$ from $\{1, \dots, m\}$ to the positions
+$\{1, \dots, k\}$.
+
+Source: derived here. -/
 noncomputable def RIND.firstPositionsEmb (σ : RIND S) : Fin σ.firstPositions.card ↪ Fin σ.arity :=
   (σ.firstPositions.orderEmbOfFin rfl).toEmbedding
 
-/-- Each position listed by `firstPositionsEmb` is a first position. -/
+/-- **The listed positions are first positions.** For a rind whose first positions in increasing
+order are $p_1 < \dots < p_m$, each $p_\ell$ is a first position.
+
+Source: derived here. -/
 theorem RIND.firstPositionsEmb_mem (σ : RIND S) (p : Fin σ.firstPositions.card) :
     σ.firstPositionsEmb p ∈ σ.firstPositions :=
   σ.firstPositions.orderEmbOfFin_mem rfl p
 
-/-- **The inclusion dependency of a rind.**
-For a rind whose two sides repeat at the same positions, keep only the first position of each
-left attribute, in increasing order, on both sides. Both kept sequences are then without
-repetition. -/
+/-- **The inclusion dependency of a rind.** Let $\sigma$ be the rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$, with the same repetition pattern on both sides,
+and let $p_1 < \dots < p_m$ be its first positions. The inclusion dependency of $\sigma$ is
+$R[A_{p_1}, \dots, A_{p_m}] \subseteq T[B_{p_1}, \dots, B_{p_m}]$; neither of its two sequences
+repeats an attribute.
+
+Source: derived here. -/
 noncomputable def RIND.toIND (σ : RIND S) (h : σ.SamePattern) : IND S where
   source := σ.source
   target := σ.target
@@ -246,16 +310,28 @@ noncomputable def RIND.toIND (σ : RIND S) (h : σ.SamePattern) : IND S where
       eq_of_mem_firstPositions (σ.firstPositionsEmb_mem p) (σ.firstPositionsEmb_mem q)
         ((h _ _).2 hpq)⟩
 
-/-- The inclusion dependency of a rind reads from the rind's source relation. -/
+/-- **The inclusion dependency of a rind reads from its source.** For a rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$ with the same repetition pattern on both sides,
+the left relation of its inclusion dependency is $R$.
+
+Source: derived here. -/
 @[simp] theorem RIND.toIND_source (σ : RIND S) (h : σ.SamePattern) :
     (σ.toIND h).source = σ.source := rfl
 
-/-- The inclusion dependency of a rind reads into the rind's target relation. -/
+/-- **The inclusion dependency of a rind reads into its target.** For a rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$ with the same repetition pattern on both sides,
+the right relation of its inclusion dependency is $T$.
+
+Source: derived here. -/
 @[simp] theorem RIND.toIND_target (σ : RIND S) (h : σ.SamePattern) :
     (σ.toIND h).target = σ.target := rfl
 
-/-- **A rind with the same pattern on both sides is equivalent to its inclusion dependency.**
-Over any value type, an instance satisfies the rind exactly when it satisfies `σ.toIND h`. -/
+/-- **A rind with the same pattern on both sides is equivalent to its inclusion dependency.** Let
+$\sigma$ be a rind with the same repetition pattern on both sides. Then for every set $W$ of values
+and every instance $I$ over $W$, the instance $I$ satisfies the inclusion dependency of $\sigma$
+defined above if and only if it satisfies $\sigma$.
+
+Source: derived here. -/
 theorem RIND.toIND_holdsIn_iff (σ : RIND S) (h : σ.SamePattern) {W : Type*}
     (I : S.Instance W) : (σ.toIND h).HoldsIn I ↔ σ.HoldsIn I := by
   rw [IND.holdsIn_iff_exists_row, σ.holdsIn_iff_exists_row]
@@ -275,13 +351,16 @@ theorem RIND.toIND_holdsIn_iff (σ : RIND S) (h : σ.SamePattern) {W : Type*}
     obtain ⟨s, hs, he⟩ := hσ t ht
     exact ⟨s, hs, fun p => he (σ.firstPositionsEmb p)⟩
 
-/-- **An implied rind is equivalent to an inclusion dependency.**
-Let $V$ be an infinite value type. If a set $F$ of inclusion dependencies implies a rind
-$\sigma$ over $V$ on all instances, finite or infinite, then some inclusion dependency between
-the same two relations holds in exactly the same instances as $\sigma$, over every value type
-in `Type w`. Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 9.4(a),
-p. 212; the formulation with implication over all instances, finite or infinite, over an
-arbitrary infinite value type, with equivalence over every value type in `Type w`, is derived
+/-- **An implied rind is equivalent to an inclusion dependency.** Let $V$ be an infinite set of
+values, $F$ a set of inclusion dependencies and $\sigma$ the rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$. If $F$ implies $\sigma$ over $V$, on all
+instances, finite or infinite, then some inclusion dependency from $R$ to $T$ is satisfied by
+exactly the instances that satisfy $\sigma$, over every set $W$ of values (the sets $W$ range over
+one universe of types, of any level).
+
+Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
+Exercise 9.4(a), p. 212; the formulation with implication over all instances, finite or infinite,
+over an arbitrary infinite set of values, with equivalence over every set of values, is derived
 here. -/
 theorem RIND.exists_ind_equiv_of_impliedBy [Infinite V] {F : Set (IND S)} {σ : RIND S}
     (h : σ.ImpliedBy V F) :
@@ -290,13 +369,16 @@ theorem RIND.exists_ind_equiv_of_impliedBy [Infinite V] {F : Set (IND S)} {σ : 
   have hp := samePattern_of_impliedBy h
   ⟨σ.toIND hp, rfl, rfl, fun _ I => σ.toIND_holdsIn_iff hp I⟩
 
-/-- **An implied rind is equivalent to an inclusion dependency, over every value type.**
-If a set $F$ of inclusion dependencies implies a rind $\sigma$ over every value type in
-`Type`, on all instances, finite or infinite, then some inclusion dependency between the same
-two relations holds in exactly the same instances as $\sigma$, over every value type in
-`Type w`. Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 9.4(a),
-p. 212; the formulation with implication over all instances, finite or infinite, over every
-value type in `Type`, with equivalence over every value type in `Type w`, is derived here. -/
+/-- **An implied rind is equivalent to an inclusion dependency, over every set of values.** Let $F$
+be a set of inclusion dependencies and $\sigma$ the rind
+$R[A_1, \dots, A_k] \subseteq T[B_1, \dots, B_k]$. If $F$ implies $\sigma$ over every set $V$ of
+values of the lowest universe of types, on all instances, finite or infinite, then some inclusion
+dependency from $R$ to $T$ is satisfied by exactly the instances that satisfy $\sigma$, over every
+set $W$ of values (the sets $W$ range over one universe of types, of any level).
+
+Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
+Exercise 9.4(a), p. 212; the formulation with implication over all instances, finite or infinite,
+over every set of values, with equivalence over every set of values, is derived here. -/
 theorem RIND.exists_ind_equiv_of_forall_impliedBy {F : Set (IND S)} {σ : RIND S}
     (h : ∀ V : Type, σ.ImpliedBy V F) :
     ∃ d : IND S, d.source = σ.source ∧ d.target = σ.target ∧
