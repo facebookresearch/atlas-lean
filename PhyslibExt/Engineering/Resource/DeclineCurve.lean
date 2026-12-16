@@ -122,20 +122,18 @@ lemma expCumulative_nonneg {qi D t : ℝ} (hqi : 0 < qi) (hD : 0 < D)
     linarith
   linarith
 
-set_option linter.unusedVariables false in
 /-- The mathematical asymptote bounds cumulative production. This is a
 property of the stipulated law, not a reserves estimate. -/
-lemma expCumulative_le_asymptote {qi D t : ℝ} (hqi : 0 < qi) (hD : 0 < D)
-    (ht : 0 ≤ t) : expCumulative qi D t ≤ qi / D := by
+lemma expCumulative_le_asymptote {qi D t : ℝ} (hqi : 0 < qi) (hD : 0 < D) :
+    expCumulative qi D t ≤ qi / D := by
   unfold expCumulative expRate
   rw [div_le_div_iff_of_pos_right hD]
   have hpos : 0 < qi * Real.exp (-D * t) := mul_pos hqi (Real.exp_pos _)
   linarith
 
-set_option linter.unusedVariables false in
-/-- Cumulative production is monotone in time in the physical regime. -/
+/-- Cumulative production is monotone in time. -/
 lemma expCumulative_mono {qi D s t : ℝ} (hqi : 0 ≤ qi) (hD : 0 < D)
-    (hs : 0 ≤ s) (hst : s ≤ t) :
+    (hst : s ≤ t) :
     expCumulative qi D s ≤ expCumulative qi D t := by
   unfold expCumulative expRate
   rw [div_le_div_iff_of_pos_right hD]

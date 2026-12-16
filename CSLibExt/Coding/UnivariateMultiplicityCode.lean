@@ -140,11 +140,11 @@ theorem rate_encode {α : Fin n → ZMod p} (hα : Function.Injective α)
     (degreeLTEquiv (ZMod p) k).finrank_eq, Module.finrank_fin_fun]
 
 /-- **Relative block-distance bound for univariate multiplicity codes.** Over a prime field
-of size $p$, if the $n$ points are distinct, $n,s>0$, $k\le p$ and $k\le sn$, any two distinct
+of size $p$, if the $n$ points are distinct, $n,s>0$, and $k\le p$, any two distinct
 polynomials of degree less than $k$ give codewords whose fraction of differing blocks is at
 least $1-k/(sn)$. A block counts once regardless of how many of its entries differ. -/
 theorem le_relative_hammingDist_encode {α : Fin n → ZMod p} (hα : Function.Injective α)
-    (hkp : k ≤ p) (_hk : k ≤ s * n) (hs : 0 < s) (hn : 0 < n)
+    (hkp : k ≤ p) (hs : 0 < s) (hn : 0 < n)
     {f g : degreeLT (ZMod p) k} (hfg : f ≠ g) :
     1 - (k : ℝ) / ((s : ℝ) * n) ≤
       (hammingDist (encode α k s f) (encode α k s g) : ℝ) / n := by
