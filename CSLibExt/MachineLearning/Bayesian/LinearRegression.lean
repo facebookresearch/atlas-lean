@@ -71,13 +71,10 @@ the denominator is $0$. -/
 noncomputable def linRegPostMean (m₀ : ℝ) (s₀ σ2 : ℝ≥0) (x y : Fin n → ℝ) : ℝ :=
   (σ2 * m₀ + s₀ * ∑ i, x i * y i) / (σ2 + s₀ * ∑ i, x i ^ 2)
 
-theorem coe_toNNReal_sum_sq (x : Fin n → ℝ) : ((∑ i, x i ^ 2).toNNReal : ℝ) = ∑ i, x i ^ 2 :=
-  Real.coe_toNNReal _ (sum_nonneg fun i _ ↦ sq_nonneg (x i))
-
 theorem coe_linRegPostVar (s₀ σ2 : ℝ≥0) (x : Fin n → ℝ) :
     (linRegPostVar s₀ σ2 x : ℝ) = s₀ * σ2 / (σ2 + s₀ * ∑ i, x i ^ 2) := by
   rw [linRegPostVar, NNReal.coe_div, NNReal.coe_mul, NNReal.coe_add, NNReal.coe_mul,
-    coe_toNNReal_sum_sq]
+    Real.coe_toNNReal _ (sum_nonneg fun i _ ↦ sq_nonneg (x i))]
 
 theorem linRegPostVar_ne_zero {s₀ σ2 : ℝ≥0} (h₀ : s₀ ≠ 0) (h : σ2 ≠ 0) (x : Fin n → ℝ) :
     linRegPostVar s₀ σ2 x ≠ 0 := by

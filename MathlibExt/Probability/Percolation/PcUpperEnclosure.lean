@@ -273,11 +273,6 @@ def PcAnchoredEnclosure : Prop :=
     ∃ (u : Site 2) (c : (faceBoundaryGraph (cluster 2 ω (origin 2))).Walk u u),
       c.IsCycle ∧ u ∈ anchorFinset c.length
 
-theorem mapLe_length (S : Set (Site 2)) {u : Site 2}
-    (c : (faceBoundaryGraph S).Walk u u) :
-    (c.mapLe (faceBoundaryGraph_le S)).length = c.length :=
-  Walk.length_map (Hom.ofLE (faceBoundaryGraph_le S)) c
-
 theorem mapLe_edges (S : Set (Site 2)) {u : Site 2}
     (c : (faceBoundaryGraph S).Walk u u) :
     (c.mapLe (faceBoundaryGraph_le S)).edges = c.edges := by
@@ -313,7 +308,8 @@ theorem percolationEventCompl_subset (henc : PcAnchoredEnclosure) :
     c.mapLe (faceBoundaryGraph_le (cluster 2 ω (origin 2))) with hc'
   have hc'cyc : c'.IsCycle :=
     Walk.IsCycle.mapLe (faceBoundaryGraph_le (cluster 2 ω (origin 2))) hcyc
-  have hc'len : c'.length = c.length := mapLe_length (cluster 2 ω (origin 2)) c
+  have hc'len : c'.length = c.length :=
+    Walk.length_map (Hom.ofLE (faceBoundaryGraph_le (cluster 2 ω (origin 2)))) c
   have hmem : ω ∈ closedCircuitEvent c' := by
     intro D hD
     have hadj : (faceBoundaryGraph (cluster 2 ω (origin 2))).Adj D.fst D.snd :=
