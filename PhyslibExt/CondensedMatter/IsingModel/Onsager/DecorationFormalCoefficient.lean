@@ -329,7 +329,7 @@ lemma ons_decFormalLogCoeff_antidiag_component
     (L : ℕ) [Fact (2 < L)] (a b : Fin 2)
     (S : Finset (ons_DecEdge L))
     (hS : S ∈ evenSubgraphs (ons_decGraph L))
-    {I : Type*} [Fintype I] [DecidableEq I]
+    {I : Type*} [Fintype I]
     (base : I → ons_Dart L)
     (p : (i : I) → (ons_decGraph L).Walk (base i) (base i))
     (hp : ∀ i, (p i).IsCycle)

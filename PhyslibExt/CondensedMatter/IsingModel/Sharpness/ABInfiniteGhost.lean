@@ -547,7 +547,7 @@ lemma abigWindow_openSub_adj [DecidableEq V]
     simp [openSub, withGhost, abigWindowGraph, hcoord]
 
 lemma abigWindow_connWithin [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V)
+    (G : SimpleGraph V) (S : Finset V)
     (eta : ConfigSpace (abigInternalEdges (abigGhostWindow S)))
     (a b : Option S) :
     ConnWithin (withGhost (abigWindowGraph G S))
@@ -592,7 +592,7 @@ lemma abigWindow_connWithin [DecidableEq V]
     exact hm
 
 lemma abigWindow_preimage_connEvent [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (o : S) :
+    (G : SimpleGraph V) (S : Finset V) (o : S) :
     (cfgEquiv (abigWindowEdgeEquiv S)) ⁻¹'
         connEvent (withGhost (abigWindowGraph G S)) Set.univ
           (some o) {none} =
@@ -1019,6 +1019,7 @@ lemma abig_window_aizenmanBarsky [DecidableEq V]
 
 /-! ## F. Limits and regularity -/
 
+omit [Countable V] in
 lemma abig_tendsto_mag_exhaustion [DecidableEq V]
     (G : SimpleGraph V) (J : Sym2 V -> Real) (o : V) (beta h : Real)
     (T : Nat -> Finset (Option V)) (hmono : Monotone T)
