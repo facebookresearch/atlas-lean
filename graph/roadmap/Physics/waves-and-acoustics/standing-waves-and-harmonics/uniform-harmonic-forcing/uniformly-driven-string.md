@@ -1,6 +1,6 @@
 # Fixed string under a spatially uniform cosine force
 
-Let $L>0$ be the string length, $a>0$ its wave speed, and $y(x,t)$ its transverse displacement. A uniform harmonic drive of angular frequency $\omega>0$ applies the same force per unit mass $F_0\cos(\omega t)$ at every position. The forced fixed-end equation is
+Let $L>0$ be the string length, $a>0$ its wave speed, and $y(x,t)$ its transverse displacement. A uniform harmonic drive of angular frequency $\omega>0$ applies the same force per unit mass $F_0\cos(\omega t)$ at every position. Take $y$ continuous up to the endpoints in $[0,L]\times(0,\infty)$ and twice continuously differentiable in the interior. The forced fixed-end equation is
 
 $$y_{tt}=a^2y_{xx}+F_0\cos(\omega t)\quad(0<x<L,\ t>0),\qquad y(0,t)=y(L,t)=0.$$
 

@@ -1,10 +1,10 @@
 # Cosine response profile of a uniformly driven string
 
-For the fixed string of length $L>0$ and wave speed $a>0$ under the uniform drive $F_0\cos(\omega t)$, let $k=\omega/a$ with $\omega>0$. A response $y_p(x,t)=X(x)\cos(\omega t)$ satisfies the spatial boundary-value problem
+For the fixed string of length $L>0$ and wave speed $a>0$ under the uniform drive $F_0\cos(\omega t)$, let $k=\omega/a$ with $\omega>0$. For a profile continuous on $[0,L]$ and twice differentiable on $(0,L)$, a response $y_p(x,t)=X(x)\cos(\omega t)$ satisfies the spatial boundary-value problem
 
 $$a^2X''+\omega^2X=-F_0,\qquad X(0)=X(L)=0.$$
 
-The spatial equation and left endpoint give the profile
+The spatial equation and left endpoint give, for a real constant $B$, the profile
 
 $$X(x)=\frac{F_0}{\omega^2}\bigl(\cos(kx)-1\bigr)+B\sin(kx).$$
 
