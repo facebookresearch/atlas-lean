@@ -43,6 +43,5 @@ $$
 
 ## Sources
 
-- K. A. Emanuel, An air–sea interaction theory for tropical cyclones. Part I: Steady-state maintenance, *Journal of the Atmospheric Sciences* 43 (1986), pp. 585-605, [DOI:10.1175/1520-0469(1986)043<0585:aasitf>2.0.co;2](https://doi.org/10.1175/1520-0469(1986)043<0585:aasitf>2.0.co;2).
-- M. Bister and K. A. Emanuel, Dissipative heating and hurricane intensity, *Meteorology and Atmospheric Physics* 65 (1998).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
+- K. A. Emanuel, An air–sea interaction theory for tropical cyclones. Part I: Steady-state maintenance, *Journal of the Atmospheric Sciences* 43 (1986), no. 6, pp. 585-605, [DOI:10.1175/1520-0469(1986)043<0585:aasitf>2.0.co;2](https://doi.org/10.1175/1520-0469(1986)043<0585:aasitf>2.0.co;2), at the section that derives the maximum wind of the steady model from the boundary-layer and free-tropospheric balances, for assumptions 1-3 and the first formula for $V_{\max}^2$ (not read; unverified).
+- M. Bister and K. A. Emanuel, Dissipative heating and hurricane intensity, *Meteorology and Atmospheric Physics* 65 (1998), no. 3-4, pp. 233-240, [DOI:10.1007/bf01030791](https://doi.org/10.1007/bf01030791), at the section that adds dissipative heating to the potential-intensity derivation, for the second formula for $V_{\max}^2$ (not read; unverified).

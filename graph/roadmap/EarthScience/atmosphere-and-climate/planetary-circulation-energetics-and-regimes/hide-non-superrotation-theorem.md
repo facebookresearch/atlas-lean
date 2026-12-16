@@ -14,7 +14,7 @@ $$
 \mathbf{v}_m\cdot\nabla M=\nu\Big(\frac{\partial^2M}{\partial s^2}-\frac{1}{s}\frac{\partial M}{\partial s}+\frac{\partial^2M}{\partial z^2}\Big)+\mathcal{S}.
 $$
 
-Here the viscous term is the exact axisymmetric Navier–Stokes torque $s^2\nabla\cdot\big(\nu s^2\nabla(M/s^2)\big)/s^2$, which vanishes for solid-body rotation. $\mathcal{S}$ is the torque per unit mass from non-axisymmetric eddies; $\mathcal{S}\equiv0$ for an axisymmetric flow. Pressure gradients and radial gravity exert no zonal torque.
+Here the viscous term is the exact axisymmetric Navier–Stokes torque $\nabla\cdot\big(\nu s^2\nabla(M/s^2)\big)$, which vanishes for solid-body rotation. $\mathcal{S}$ is the torque per unit mass from non-axisymmetric eddies; $\mathcal{S}\equiv0$ for an axisymmetric flow. Pressure gradients and radial gravity exert no zonal torque.
 
 1. (Maximum principle.) If $\mathcal{S}\equiv0$, then $M$ has no strict local maximum in $D$. If $M$ attains a local maximum at an interior point, then $M$ is constant on a neighborhood of that point. On every bounded subdomain, the maximum of $M$ over the closure is attained on the boundary.
 
@@ -38,5 +38,4 @@ Here the viscous term is the exact axisymmetric Navier–Stokes torque $s^2\nabl
 
 ## Sources
 
-- R. Hide, Dynamics of the atmospheres of the major planets with an appendix on the viscous boundary layer at the rigid bounding surface of an electrically-conducting rotating fluid in the presence of a magnetic field, *Journal of the Atmospheric Sciences* 26 (1969).
-- G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press, 2017, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).
+- R. Hide, Dynamics of the atmospheres of the major planets with an appendix on the viscous boundary layer at the rigid bounding surface of an electrically-conducting rotating fluid in the presence of a magnetic field, *Journal of the Atmospheric Sciences* 26 (1969), no. 5, pp. 841-853, [DOI:10.1175/1520-0469(1969)026<0841:dotaot>2.0.co;2](https://doi.org/10.1175/1520-0469(1969)026<0841:dotaot>2.0.co;2), at the section of the main text (not the appendix) on the angular-momentum theorem for axisymmetric viscous flow, for items 1-3 (not read; unverified).
