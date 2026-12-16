@@ -12,6 +12,11 @@ Let $S = R[x_1, \ldots, x_n]/(f_1, \ldots, f_c) = R[x_1, \ldots, x_n]/I$ be a [s
 
 None.
 
+## Expansion
+
+- Prove that for a ring map $R\to S$ and a surjection $S\to S'$ of $R$-algebras with kernel $I$ there is an exact sequence $I/I^2\to\Omega_{S/R}\otimes_SS'\to\Omega_{S'/R}\to0$ sending $f\in I$ to $\mathrm df\otimes1$ (Stacks, Tag 00RU).
+- Prove that $\Omega_{R[x_1,\ldots,x_n]/R}$ is a free $R[x_1,\ldots,x_n]$-module with basis $\mathrm dx_1,\ldots,\mathrm dx_n$ (Stacks, Tag 00RX).
+
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 10.137, Lemma 10.137.6, <https://stacks.math.columbia.edu/tag/00T7>.
