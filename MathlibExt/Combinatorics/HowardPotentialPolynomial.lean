@@ -1523,13 +1523,13 @@ private theorem natDegree_C_mul_mul_le {R : Type*} [Semiring R]
         Nat.add_le_add_right (Polynomial.natDegree_C_mul_le _ _) _
     _ ≤ m1 + m2 := Nat.add_le_add hp hq
 
-private theorem asc_mul_C_degree (i : ℕ) {K : Type*} [Field K] [CharZero K] (c : K) :
+private theorem asc_mul_C_degree (i : ℕ) {K : Type*} [Field K] (c : K) :
     ((ascPochhammer K i) * Polynomial.C c : Polynomial K).natDegree ≤ i := by
   calc ((ascPochhammer K i) * Polynomial.C c : Polynomial K).natDegree
       ≤ (ascPochhammer K i).natDegree := Polynomial.natDegree_mul_C_le _ _
     _ = i := ascPochhammer_natDegree K i
 
-private theorem desc_comp_mul_C_mul_C_degree (n i : ℕ) {K : Type*} [Field K] [CharZero K]
+private theorem desc_comp_mul_C_mul_C_degree (n i : ℕ) {K : Type*} [Field K]
     (c3 c4 : K) :
     ((((descPochhammer K (n - i)).comp (Polynomial.X + Polynomial.C (n : K)))
       * Polynomial.C c3 * Polynomial.C c4) : Polynomial K).natDegree ≤ n - i := by
@@ -1547,12 +1547,12 @@ private theorem desc_comp_mul_C_mul_C_degree (n i : ℕ) {K : Type*} [Field K] [
         Polynomial.natDegree_mul_C_le _ _
     _ = n - i := h2
 
-private theorem asc_at_neg (i j : ℕ) {K : Type*} [Field K] [CharZero K] :
+private theorem asc_at_neg (i j : ℕ) {K : Type*} [Field K] :
     Polynomial.eval (-(j : K)) (ascPochhammer K i)
     = (-1 : K) ^ i * ((j.descFactorial i : ℕ) : K) := by
   rw [ascPochhammer_eval_neg_eq_descPochhammer, descPochhammer_eval_eq_descFactorial]
 
-private theorem desc_comp_at_neg (n i j : ℕ) {K : Type*} [Field K] [CharZero K]
+private theorem desc_comp_at_neg (n i j : ℕ) {K : Type*} [Field K]
     (hj : j ≤ n) :
     Polynomial.eval (-(j : K))
       ((descPochhammer K (n - i)).comp (Polynomial.X + Polynomial.C (n : K)))
@@ -1646,7 +1646,7 @@ private noncomputable def howardQGen (n : ℕ) {K : Type*} [Field K] (d : ℕ �
     Polynomial.C (d j) * (((descPochhammer K j).comp
       (Polynomial.X + Polynomial.C (n : K))) * Polynomial.C (((j.factorial : K))⁻¹))
 
-private theorem howardQ_degree (n : ℕ) {K : Type*} [Field K] [CharZero K] (d : ℕ → K) :
+private theorem howardQ_degree (n : ℕ) {K : Type*} [Field K] (d : ℕ → K) :
     (howardQGen n d).natDegree ≤ n := by
   unfold howardQGen
   have hsum : (∑ j ∈ Finset.range (n + 1),
