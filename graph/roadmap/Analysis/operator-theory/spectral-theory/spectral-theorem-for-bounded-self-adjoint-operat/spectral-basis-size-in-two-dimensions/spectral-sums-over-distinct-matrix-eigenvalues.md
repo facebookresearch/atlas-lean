@@ -1,10 +1,10 @@
 # Spectral sums over distinct matrix eigenvalues
 
-Let $A=A^*$ be a complex $n\times n$ matrix, with distinct eigenvalues $\lambda_1,\ldots,\lambda_m$ and orthogonal projections $E_j$ onto the corresponding eigenspaces. For a Borel set $B\subseteq\mathbb R$ and a complex-valued Borel function $g$, its spectral measure and integral are
+Let $A=A^*$ be a complex $n\times n$ matrix, with distinct eigenvalues $\lambda_1,\ldots,\lambda_m$ and orthogonal projections $E_j$ onto the corresponding eigenspaces. For a Borel set $B\subseteq\mathbb R$ and a complex-valued Borel function $g$, the map $B\mapsto P_A(B)$ below is a projection-valued measure on $\mathbb C^n$, with spectral integral
 
 $$P_A(B)=\sum_{\lambda_j\in B}E_j,\qquad g(P_A)=\sum_{j=1}^m g(\lambda_j)E_j.$$
 
-For a vector $v\in\mathbb C^n$, the scalar mass of $B$ is $\mu_v(B)=\sum_{\lambda_j\in B}\|E_jv\|^2$. Each summand refers to an entire eigenspace, not to a particular choice of eigenvectors within it.
+In particular the integral of the identity function is $A$. For a vector $v\in\mathbb C^n$, the scalar mass of $B$ is $\mu_v(B)=\sum_{\lambda_j\in B}\|E_jv\|^2$. Each summand refers to an entire eigenspace, not to a particular choice of eigenvectors within it.
 
 ## Depends on
 

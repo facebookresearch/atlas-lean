@@ -4,13 +4,13 @@ For $A=I$ on $\mathbb C^2$, there is no cyclic vector for $P_A$. Indeed $g(P_A)v
 
 ## Depends on
 
-- [Spectral basis of a projection-valued measure](spectral-bases-and-minimal-generator-count.md)
+- [Spectral sums over distinct matrix eigenvalues](spectral-sums-over-distinct-matrix-eigenvalues.md): fixes the finite-dimensional spectral projections.
+- [Spectral basis of a projection-valued measure](spectral-basis.md)
 - [Spectral multiplicity of a projection-valued measure](spectral-multiplicity.md)
 - [Basis of a vector space](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
 
 ## Proof depends on
 
-- [Spectral sums over distinct matrix eigenvalues](spectral-sums-over-distinct-matrix-eigenvalues.md)
 - [Point-mass projection-valued measure](../../../../not-yet-classified/basic/dirac.md): there is just the point mass at $1$, with projection equal to the identity there.
 
 ## Sources

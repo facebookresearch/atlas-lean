@@ -4,13 +4,13 @@ On $\mathbb C^2$ let $A=\operatorname{diag}(0,1)$. The two coordinate unit vecto
 
 ## Depends on
 
-- [Spectral basis of a projection-valued measure](spectral-bases-and-minimal-generator-count.md)
+- [Spectral sums over distinct matrix eigenvalues](spectral-sums-over-distinct-matrix-eigenvalues.md): fixes the finite-dimensional spectral projections.
+- [Spectral basis of a projection-valued measure](spectral-basis.md)
 - [Spectral multiplicity of a projection-valued measure](spectral-multiplicity.md)
 - [Bounded diagonal operator on a Hilbert basis](../../../integral-and-multiplication/diagonal-operators/diagonal-operator.md)
 
 ## Proof depends on
 
-- [Spectral sums over distinct matrix eigenvalues](spectral-sums-over-distinct-matrix-eigenvalues.md): choosing $g$ independently at $0$ and $1$ sends $(1,1)$ to $(g(0),g(1))$.
 
 ## Sources
 
