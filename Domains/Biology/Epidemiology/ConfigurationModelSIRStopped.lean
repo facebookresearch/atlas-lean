@@ -43,7 +43,10 @@ def freeInf (s : AnnState d) : ℕ := (s.2.filter fun h => s.1 h.1 = 1).card
 /-- **The stopping rule.** For `Fmin ∈ ℕ`, an annealed state `(x, F)` is stopped when `|F| ≤ Fmin`
 or no half-edge in `F` lies at an infective vertex (`freeInf (x, F) = 0`).
 
-Source: introduced here, for the proof of the small-outbreak theorem. -/
+Source: the second clause is the stopping rule of [S. Janson, M. Luczak and P. Windridge, *Law of
+large numbers for the SIR epidemic on a random graph with given degrees* (Section 2,
+p. 5)][janson2014sir], which stops the epidemic when no free infective half-edge is left; the first,
+`|F| ≤ Fmin`, is introduced here, for the proof of the small-outbreak theorem. -/
 def IsStopped (Fmin : ℕ) (s : AnnState d) : Prop := s.2.card ≤ Fmin ∨ freeInf s = 0
 
 instance instDecidableIsStopped (Fmin : ℕ) (s : AnnState d) : Decidable (IsStopped Fmin s) := by
