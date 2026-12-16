@@ -2,7 +2,7 @@
 
 Isogenies of elliptic curves and their torsion subgroups: isogenies with their degrees, kernels, Frobenius factorization, duals and Vélu's formulas, Tate's isogeny theorem over finite fields and the modular polynomial, maps of points given by rational functions and their endomorphism rings, pullback of functions along translations and multiplication by n and the degree n^2 of multiplication by n, division polynomials and the multiplication formulas, the structure of prime-power torsion and its subgroups and cyclic subgroups of prime-power order, the Galois action on points and torsion points (rational points as Galois invariants, open stabilizers, the points as a discrete Galois representation, the mod p representation and the rank of the Tate module), Drinfeld level structures, Rubin–Silverberg families, the principal polarization, and isogeny chains, supersingular isogeny graphs and isogeny volcanoes. Reduction of torsion and of Tate modules, the Néron–Ogg–Shafarevich criterion, and tame inertia on p-torsion at a prime of supersingular reduction are under elliptic curves over local fields.
 
-- [Galois action on torsion points](galois-action-on-torsion-points/README.md)
+- [Galois action on points and torsion points](galois-action-on-torsion-points/README.md)
 - [Isogeny volcanoes](isogeny-volcanoes/README.md)
 - [Multiplication formula predicates for division polynomials](multiplication-formula-predicates-for-division-p/README.md)
 - [Rationally represented point maps](rationally-represented-point-maps/README.md)

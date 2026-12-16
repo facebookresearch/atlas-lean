@@ -1,4 +1,4 @@
-# Galois action on torsion points
+# Galois action on points and torsion points
 
 - [Galois elements as automorphisms of $\overline{\mathbb{Q}}$](gal-alg-equiv.md)
 - [Galois action on the points of a Weierstrass curve](gal-point-hom.md)
