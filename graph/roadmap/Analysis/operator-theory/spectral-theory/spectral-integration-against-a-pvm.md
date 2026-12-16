@@ -26,7 +26,7 @@ The square-integrability condition makes these approximants Cauchy. This is the 
 ## Proof depends on
 
 - [Cauchy–Schwarz](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-- [Bounded Hilbert adjoints](../bounded-operators/hilbert-adjoint-operator.md)
+- [Bounded Hilbert adjoints](../bounded-operators/operators-on-hilbert-space/adjoints-of-bounded-operators/hilbert-adjoint-operator.md)
 
 ## Sources
 

@@ -8,17 +8,17 @@ Let $(T_n)_{n\in\mathbb N}$ be a sequence of bounded linear operators on a separ
 
 ## Depends on
 
-- [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
-- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../bounded-linear-operator.md)
-- [Strong operator convergence characterized by weak operator convergence](../tendsto-apply-iff-tendsto-inner-and-tend.md): the pointwise and inner-product tests for the two topologies.
-- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md): the metric Cauchy condition for the vector and scalar sequences.
-- [A set is dense iff it meets every nonempty basis element](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
+- [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-linear-operator.md)
+- [Strong operator convergence characterized by weak operator convergence](../../tendsto-apply-iff-tendsto-inner-and-tend.md): the pointwise and inner-product tests for the two topologies.
+- [Complete uniform space](../../../../../Topology/uniform-spaces/complete-space.md): the metric Cauchy condition for the vector and scalar sequences.
+- [A set is dense iff it meets every nonempty basis element](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
 
 ## Proof depends on
 
 - [Uniform boundedness principle (Banach–Steinhaus theorem)](uniform-boundedness-principle.md)
-- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality in the dense-set estimate.
+- [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality in the dense-set estimate.
 
 ## Expansion
 

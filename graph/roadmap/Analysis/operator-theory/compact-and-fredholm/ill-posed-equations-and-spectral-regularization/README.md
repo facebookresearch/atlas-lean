@@ -41,5 +41,5 @@ Linear ill-posed operator equations in Hilbert and Banach spaces: Hadamard ill-p
 
 - [Regularization of ill-posed linear equations](../regularization-of-ill-posed-linear-equations/README.md): singular value expansion of a compact operator, the Picard criterion, and Landweber iteration stopped by the discrepancy principle.
 - [Tikhonov regularization](../../../convex-analysis-and-variations/tikhonov-regularization/README.md): variational existence, uniqueness, and normal equations for Tikhonov regularization.
-- [Uniform boundedness principle](../../bounded-operators/uniform-boundedness-principle/README.md): the Banach–Steinhaus foundation behind Schock's slow-convergence theorem.
+- [Uniform boundedness principle](../../bounded-operators/uniform-boundedness-and-open-mapping/uniform-boundedness-principle/README.md): the Banach–Steinhaus foundation behind Schock's slow-convergence theorem.
 - [Bayesian inverse problems](../../../../Probability/bayesian-statistics/bayesian-inverse-problems/README.md): probabilistic well-posedness and posterior stability for noisy forward models.

@@ -9,7 +9,7 @@ This is a Banach space. In particular, every sequence Cauchy in $\|\cdot\|_p$ ha
 ## Depends on
 
 - [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): the class consists of endomorphisms of the given complete inner product space.
-- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/hilbert-adjoint-operator.md): the singular values are formed using the Hilbert adjoint, even when the compact operator is not self-adjoint.
+- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/operators-on-hilbert-space/adjoints-of-bounded-operators/hilbert-adjoint-operator.md): the singular values are formed using the Hilbert adjoint, even when the compact operator is not self-adjoint.
 
 ## Proof depends on
 

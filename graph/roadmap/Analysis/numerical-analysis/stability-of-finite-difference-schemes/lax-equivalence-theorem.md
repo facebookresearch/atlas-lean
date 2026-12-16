@@ -13,7 +13,7 @@ For stability implies convergence, write $S_k^n u_0 - E(nk)u_0 = \sum_{m=0}^{n-1
 
 ## Proof depends on
 
-- [Uniform boundedness principle](../../operator-theory/bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md)
+- [Uniform boundedness principle](../../operator-theory/bounded-operators/uniform-boundedness-and-open-mapping/uniform-boundedness-principle/uniform-boundedness-principle.md)
 
 ## Related topics
 

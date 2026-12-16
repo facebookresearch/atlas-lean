@@ -16,8 +16,8 @@ For $x,y\in H$, the associated finite scalar measure is $\mu_{x,y}(E)=\langle x,
 
 ## Depends on
 
-- [Bounded Hilbert adjoints](../bounded-operators/hilbert-adjoint-operator.md)
-- [Positive bounded operators](../bounded-operators/positive-operator-hilbert.md)
+- [Bounded Hilbert adjoints](../bounded-operators/operators-on-hilbert-space/adjoints-of-bounded-operators/hilbert-adjoint-operator.md)
+- [Positive bounded operators](../bounded-operators/operators-on-hilbert-space/positive-operators-on-hilbert-spaces/positive-operator-hilbert.md)
 
 ## Sources
 

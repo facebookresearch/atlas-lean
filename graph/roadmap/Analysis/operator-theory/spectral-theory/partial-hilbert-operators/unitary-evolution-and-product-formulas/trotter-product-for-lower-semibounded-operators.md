@@ -18,7 +18,7 @@ $$
 ## Proof depends on
 
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
-- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md)
+- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/uniform-boundedness-and-open-mapping/uniform-boundedness-principle/uniform-boundedness-principle.md)
 - [On a compact space an equicontinuous family converges uniformly if and only if it converges pointwise](../../../../../Topology/uniform-spaces/pointwise-and-uniform-convergence-of-equicontinuous-families/equicontinuous-family-converges-uniformly-iff-pointwise.md)
 
 ## Expansion

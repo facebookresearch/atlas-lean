@@ -8,7 +8,7 @@ This bounded-normal representation applies to the resolvent $R=(A+iI)^{-1}$ of a
 
 - [Multiplication operator on $L^2$](../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Bounded Hilbert adjoints](../bounded-operators/hilbert-adjoint-operator.md)
+- [Bounded Hilbert adjoints](../bounded-operators/operators-on-hilbert-space/adjoints-of-bounded-operators/hilbert-adjoint-operator.md)
 
 ## Proof depends on
 

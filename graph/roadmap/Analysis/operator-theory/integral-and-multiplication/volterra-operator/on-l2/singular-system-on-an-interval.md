@@ -19,8 +19,8 @@ Integration with *two moving limits* is a different example: on $L^2([-1,1])$, $
 
 - [The $L^p$ space of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Eigenspaces of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
-- [The Hilbert-space adjoint](../../../bounded-operators/hilbert-adjoint-operator.md)
-- [Positivity of a Hilbert-space operator](../../../bounded-operators/positive-operator-hilbert.md)
+- [The Hilbert-space adjoint](../../../bounded-operators/operators-on-hilbert-space/adjoints-of-bounded-operators/hilbert-adjoint-operator.md)
+- [Positivity of a Hilbert-space operator](../../../bounded-operators/operators-on-hilbert-space/positive-operators-on-hilbert-spaces/positive-operator-hilbert.md)
 
 ## Proof depends on
 

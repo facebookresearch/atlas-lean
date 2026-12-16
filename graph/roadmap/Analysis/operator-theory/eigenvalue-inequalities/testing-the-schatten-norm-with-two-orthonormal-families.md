@@ -9,7 +9,7 @@ The two orthonormal families have the same index set but may be chosen independe
 ## Depends on
 
 - [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): orthonormality means each family has Gram matrix equal to the identity; there is no orthogonality requirement between one family and the other.
-- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/hilbert-adjoint-operator.md): the adjoint in the definition of the singular values is taken with the Hilbert inner product.
+- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/operators-on-hilbert-space/adjoints-of-bounded-operators/hilbert-adjoint-operator.md): the adjoint in the definition of the singular values is taken with the Hilbert inner product.
 
 ## Proof depends on
 

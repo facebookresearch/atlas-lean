@@ -26,7 +26,7 @@ $$
 - [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the matrix exponential is the sum of the series with terms $X^k/k!$.
 - [Characteristic polynomial of an operator](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md): algebraic multiplicity counts a root of this polynomial.
 - [Geometric multiplicities of matrix products AB and BA agree](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/finrank-eigenspace-mul-eq-3.md): geometric multiplicity as an eigenspace dimension.
-- [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norm-submultiplicative.md): the induced operator norm in the perturbation hypothesis.
+- [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norm-of-a-bounded-linear-map/operator-norm-submultiplicative.md): the induced operator norm in the perturbation hypothesis.
 
 ## Proof depends on
 

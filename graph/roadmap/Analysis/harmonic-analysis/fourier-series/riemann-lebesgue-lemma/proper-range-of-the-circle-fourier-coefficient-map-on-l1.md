@@ -24,7 +24,7 @@ The map $\mathcal F:L^1(\mathbb T,m)\to c_0(\mathbb Z,\mathbb C)$ is bounded, co
 - [A Fourier coefficient is bounded by the L¹ norm](norm-fourier-coeff-le-integral-norm.md)
 - [Stone–Weierstrass theorem for star subalgebras](../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-- [Bounded inverse theorem](../../../operator-theory/bounded-operators/bounded-inverse-theorem.md)
+- [Bounded inverse theorem](../../../operator-theory/bounded-operators/uniform-boundedness-and-open-mapping/bounded-inverse-theorem.md)
 - [The Dirichlet kernels have divergent $L^1$ norms and bounded Fourier coefficients](dirichlet-kernels-test-the-circle-coefficient-norm.md)
 
 ## Expansion

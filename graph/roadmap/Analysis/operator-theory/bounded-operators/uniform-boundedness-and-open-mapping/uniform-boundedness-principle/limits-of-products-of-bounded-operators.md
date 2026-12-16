@@ -10,18 +10,18 @@ Here strong convergence means norm convergence after applying the operators to e
 
 ## Depends on
 
-- [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
-- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../bounded-linear-operator.md)
-- [The operator norm is submultiplicative](../operator-norm-submultiplicative.md): composition of bounded operators.
-- [Strong operator convergence characterized by weak operator convergence](../tendsto-apply-iff-tendsto-inner-and-tend.md): the two modes of operator convergence.
+- [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-linear-operator.md)
+- [The operator norm is submultiplicative](../../operator-norm-of-a-bounded-linear-map/operator-norm-submultiplicative.md): composition of bounded operators.
+- [Strong operator convergence characterized by weak operator convergence](../../tendsto-apply-iff-tendsto-inner-and-tend.md): the two modes of operator convergence.
 
 ## Proof depends on
 
 - [Norm bounds and dense-set tests for strong and weak operator convergence](strong-and-weak-limits-of-bounded-operators.md): the common bound for the operator norms.
-- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality in the product estimate.
-- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): bounds the scalar coefficient of the error term in the weak limits.
-- [Adjoint of a bounded operator between Hilbert spaces](../hilbert-adjoint-operator.md): in the third limit the fixed left factor can be transferred to the test vector.
+- [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality in the product estimate.
+- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): bounds the scalar coefficient of the error term in the weak limits.
+- [Adjoint of a bounded operator between Hilbert spaces](../../operators-on-hilbert-space/adjoints-of-bounded-operators/hilbert-adjoint-operator.md): in the third limit the fixed left factor can be transferred to the test vector.
 
 ## Sources
 

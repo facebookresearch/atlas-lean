@@ -12,7 +12,7 @@ The closure in this conclusion matters. To remove it, fix $r>0$ and put $U_j=B_E
 
 ## Inverses and closed graphs
 
-A continuous linear bijection between Fréchet spaces therefore has continuous inverse. For two complete norms on one vector space, apply this to the identity: a bound $\|x\|_2\le C\|x\|_1$ implies a bound in the reverse direction. This is the [Banach-space special case](../../../operator-theory/bounded-operators/open-mapping-theorem-banach.md).
+A continuous linear bijection between Fréchet spaces therefore has continuous inverse. For two complete norms on one vector space, apply this to the identity: a bound $\|x\|_2\le C\|x\|_1$ implies a bound in the reverse direction. This is the [Banach-space special case](../../../operator-theory/bounded-operators/uniform-boundedness-and-open-mapping/open-mapping-theorem-banach.md).
 
 For an everywhere-defined linear map $S:E\to F$, continuity is equivalent to its graph being closed in $E\times F$. The forward implication needs only continuity and a Hausdorff target. Conversely, a closed graph is a closed linear subspace of a Fréchet product, hence Fréchet. Its first projection is a continuous linear bijection onto $E$; composing the inverse with the second projection gives $S$. Since the product is metrizable, translating differences gives the equivalent test: whenever $x_n\to0$ and $Sx_n\to y$, one has $y=0$.
 

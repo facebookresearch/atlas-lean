@@ -12,8 +12,8 @@ Let $n\ge 1$ and let $T(t)=e^{it\Delta}$ be the free Schrödinger evolution on $
 ## Proof depends on
 
 - [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](free-schrodinger-propagator-dispersive-decay.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md): the adjoint of the unitary evolution on $L^2$ is the reverse-time evolution.
-- [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norm-submultiplicative.md): precomposition by a bounded operator is bounded on continuous linear functionals.
+- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/operators-on-hilbert-space/adjoints-of-bounded-operators/hilbert-adjoint-operator.md): the adjoint of the unitary evolution on $L^2$ is the reverse-time evolution.
+- [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norm-of-a-bounded-linear-map/operator-norm-submultiplicative.md): precomposition by a bounded operator is bounded on continuous linear functionals.
 - [The integral representation of the dual of $L^p$ for $1<p<\infty$](../../../MeasureTheory/lp-spaces/duality-of-lp-spaces/dual-lp-interior.md)
 - [The dual of $L^1$ is $L^\infty$ for a σ-finite measure](../../../MeasureTheory/lp-spaces/duality-of-lp-spaces/dual-of-l1/l1-dual-sigma-finite.md)
 

@@ -4,7 +4,7 @@ A direct sum acts separately on each coordinate: $(T\oplus S)(x,y)=(Tx,Sy)$. The
 
 On a countable orthogonal sum, the inverses of the blocks must fit together to give a bounded operator. Let $T_n$ be a bounded linear operator on a nonzero complex Hilbert space $H_n$ for each $n$, with $\sup_n\|T_n\|<\infty$. A number $z\in\mathbb C$ lies in the resolvent set of $\bigoplus_n T_n$ exactly when every $zI-T_n$ has a bounded inverse and the norms of those inverses have a common finite bound. If the blocks are self-adjoint, the norm of each inverse, where it exists, is the reciprocal of the distance from $z$ to that block’s spectrum. The spectrum of the sum is then the **closure** of the union of the block spectra.
 
-For example, let the $n$th block be multiplication by $1/n$ on $\mathbb C$, for $n\geq 1$. Every block is invertible, but its inverse has norm $n$. Thus zero belongs to the spectrum of the [resulting diagonal operator](../../integral-and-multiplication/diagonal-operators/spectrum-diagonal-clm.md), though it belongs to none of the block spectra.
+For example, let the $n$th block be multiplication by $1/n$ on $\mathbb C$, for $n\geq 1$. Every block is invertible, but its inverse has norm $n$. Thus zero belongs to the spectrum of the [resulting diagonal operator](../../../integral-and-multiplication/diagonal-operators/spectrum-diagonal-clm.md), though it belongs to none of the block spectra.
 
 - [Composition of direct sum operators is componentwise](prod-map-comp.md)
 - [Direct sum of identity operators is the identity](prod-map-one.md)
@@ -19,6 +19,7 @@ For example, let the $n$th block be multiplication by $1/n$ on $\mathbb C$, for 
 - [Compactness of a direct sum operator](is-compact-operator-prod-map-iff.md)
 - [Fredholmness of a direct sum operator](is-fredholm-prod-map-iff.md)
 - [Fredholm index of a direct sum is additive](index-prod-map.md)
+- [Orthogonal Sum](orthogonal-sum/README.md)
 
 ## Sources
 
