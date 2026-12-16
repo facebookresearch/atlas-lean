@@ -22,15 +22,6 @@ $$
 
 shows that $y^2$ divides $D = 4A^3 + 27B^2$.
 
-## Depends on
-
-- [Nagell–Lutz integrality](../../../diophantine-equations/higher-degree-equations/generalized-fruit-equation/short-weierstrass-torsion-integral.md), for the integral short Weierstrass curve and integrality clause
-
-## Proof depends on
-
-- [Nagell–Lutz integrality](../../../diophantine-equations/higher-degree-equations/generalized-fruit-equation/short-weierstrass-torsion-integral.md), applied to both $P$ and $2P$ when $2P \ne O$
-- [Torsion points whose order is a unit of a valuation subring are integral](../../../../AlgebraicGeometry/elliptic-curves/x-mem-valuation-subring-of-nsmul-eq-zero.md), for local valuation control of torsion coordinates
-
 ## Sources
 
 - Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter VIII, §7, Theorem VIII.7.1 (p. 240) and Corollary VIII.7.2 (pp. 240–241).
