@@ -48,8 +48,10 @@ def kernelWitness (p : ℤ) (r : ℕ) (n : ℤ) [Mono (laterInclusion F p r n)] 
     nearCycles F p r n ⟶ (F.obj (op (p + (r : ℤ)))).X (n + 1) :=
   Abelian.monoLift (laterInclusion F p r n)
     (CochainComplex.DecreasingDiagram.ι F p r n ≫ differential F p n) (by
-      simpa only [nearCycleTest, Category.assoc] using
-        kernel.condition (nearCycleTest F p r n))
+      dsimp only [CochainComplex.DecreasingDiagram.ι, nearCycles, nearCycleTest,
+        quotient, inclusion, differential, laterInclusion]
+      rw [Category.assoc]
+      exact kernel.condition _)
 
 @[reassoc (attr := simp)]
 theorem kernelWitness_comp (p : ℤ) (r : ℕ) (n : ℤ)
