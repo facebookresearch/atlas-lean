@@ -1,6 +1,6 @@
 # Exponential decay under a locally linearly bounded nonlinear perturbation
 
-Consider $x'=A(t)x+g(t,x)$ in $\mathbb R^n$, starting at $x(0)=x_0$. Here $A:[0,\infty)\to\mathbb R^{n\times n}$ is continuous. Assume $g$ is continuous on the forward region $t\ge0$, $|x|<\delta$, where $0<\delta\le\infty$. Assume local forward existence and the compact-set continuation property there: a solution extends past a finite terminal time if its time–state graph stays in a compact subset of the field’s domain. Write $\Phi(t,s)$ for the principal matrix of $y'=A(t)y$, normalized by $\Phi(s,s)=I$. Suppose there are $C,\alpha>0$ and $b_0\ge0$ with
+Consider $x'=A(t)x+g(t,x)$ in $\mathbb R^n$, starting at $x(0)=x_0$. Here $|\cdot|$ is Euclidean length and $\|\cdot\|$ is its induced matrix norm. Here $A:[0,\infty)\to\mathbb R^{n\times n}$ is continuous. Assume $g$ is continuous on the forward region $t\ge0$, $|x|<\delta$, where $0<\delta\le\infty$. Assume local forward existence and the compact-set continuation property there: a solution extends past a finite terminal time if its time–state graph stays in a compact subset of the field’s domain. Write $\Phi(t,s)$ for the principal matrix of $y'=A(t)y$, normalized by $\Phi(s,s)=I$. Suppose there are $C,\alpha>0$ and $b_0\ge0$ with
 
 $$\|\Phi(t,s)\|\le Ce^{-\alpha(t-s)}\quad(t\ge s\ge0),\qquad |g(t,x)|\le b_0|x|\quad(t\ge0,\ |x|<\delta).$$
 
