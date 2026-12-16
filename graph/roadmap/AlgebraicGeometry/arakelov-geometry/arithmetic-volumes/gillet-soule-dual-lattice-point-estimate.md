@@ -28,8 +28,7 @@ None.
 
 ## Expansion
 
-- Prove that $M(K^\ast)V(K)\le 6^nM(K)$ for a convex centrally symmetric bounded and absorbing set $K\subset\mathbb{R}^n$ (used without proof in Moriwaki, 2009, proof of Proposition 2.1, inequality (2.1.2), citing H. Gillet and C. Soulé, On the number of lattice points in convex symmetric bodies and their duals)
-- Prove that $M(K)V(K^\ast)\le 6^nM(K^\ast)$ for a convex centrally symmetric bounded and absorbing set $K\subset\mathbb{R}^n$ (used without proof in Moriwaki, 2009, proof of Proposition 2.1, inequality (2.1.2), citing H. Gillet and C. Soulé, On the number of lattice points in convex symmetric bodies and their duals)
+- Prove that $M(K)V(K^\ast)\le 6^nM(K^\ast)$ for a convex centrally symmetric bounded and absorbing set $K\subset\mathbb{R}^n$ (used without proof in Moriwaki, 2009, proof of Proposition 2.1, inequality (2.1.2), citing H. Gillet and C. Soulé, *On the number of lattice points in convex symmetric bodies and their duals*, 1991)
 
 ## Sources
 

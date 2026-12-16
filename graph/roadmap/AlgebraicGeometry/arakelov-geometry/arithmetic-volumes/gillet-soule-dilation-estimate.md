@@ -28,8 +28,8 @@ None.
 
 ## Expansion
 
-- Prove that $\#(K^\ast\cap\mathbb{Z}^n)V(K)\le 6^nM(K)$ for a convex centrally symmetric bounded and absorbing set $K\subset\mathbb{R}^n$ (used without proof in Moriwaki, 2009, proof of Proposition 2.1, inequality (2.1.2), citing H. Gillet and C. Soulé, On the number of lattice points in convex symmetric bodies and their duals)
-- Prove that $M(aK)V((aK)^\ast)\le 6^n\#((aK)^\ast\cap\mathbb{Z}^n)$ for $a>1$, where $(aK)^\ast=\{x\in\mathbb{R}^n:|\langle x,z\rangle|\le 1\text{ for all }z\in aK\}$ and $V((aK)^\ast)$ is its volume (used without proof in Moriwaki, 2009, proof of Proposition 2.1, inequality (2.1.2), citing H. Gillet and C. Soulé, On the number of lattice points in convex symmetric bodies and their duals)
+- Prove that $\#(K^\ast\cap\mathbb{Z}^n)V(K)\le 6^nM(K)$ for a convex centrally symmetric bounded and absorbing set $K\subset\mathbb{R}^n$ (used without proof in Moriwaki, 2009, proof of Proposition 2.1, inequality (2.1.2), citing H. Gillet and C. Soulé, *On the number of lattice points in convex symmetric bodies and their duals*, 1991)
+- Prove that $M(aK)V((aK)^\ast)\le 6^n\#((aK)^\ast\cap\mathbb{Z}^n)$ for $a>1$, where $(aK)^\ast=\{x\in\mathbb{R}^n:|\langle x,z\rangle|\le 1\text{ for all }z\in aK\}$ and $V((aK)^\ast)$ is its volume (used without proof in Moriwaki, 2009, proof of Proposition 2.1, inequality (2.1.2), citing H. Gillet and C. Soulé, *On the number of lattice points in convex symmetric bodies and their duals*, 1991)
 
 ## Sources
 
