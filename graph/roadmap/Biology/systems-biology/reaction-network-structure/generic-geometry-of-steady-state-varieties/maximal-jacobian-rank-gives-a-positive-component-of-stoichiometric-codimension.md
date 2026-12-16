@@ -8,7 +8,7 @@ $$
 
 Equip $\mathbb R^n$ with the Zariski topology, whose [closed sets](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md) are common zero loci of real polynomials, and $Z_{\kappa^\ast}$ with the induced topology. Define an irreducible component of $Z_{\kappa^\ast}$ to be a maximal nonempty irreducible closed subset of $Z_{\kappa^\ast}$ under inclusion. Here irreducible means that the subset cannot be expressed as the union of two proper subsets closed in its relative topology.
 
-For a component $C$, define its vanishing ideal by $I(C)=\lbrace f\in\mathbb R[X_1,\ldots,X_n]:f(x)=0\text{ for all }x\in C\rbrace$ and its dimension as the [Krull dimension](../../../../RingTheory/local-rings/krull-dimension/krull-dimension.md) of the coordinate ring $\mathbb R[X_1,\ldots,X_n]/I(C)$.
+For a component $C$, define its vanishing [ideal](../../../../RingTheory/commutative-rings/ideal.md) by $I(C)=\lbrace f\in\mathbb R[X_1,\ldots,X_n]:f(x)=0\text{ for all }x\in C\rbrace$ and its dimension as the [Krull dimension](../../../../RingTheory/local-rings/krull-dimension/krull-dimension.md) of the coordinate ring $\mathbb R[X_1,\ldots,X_n]/I(C)$.
 
 Some irreducible component of $Z_{\kappa^\ast}$ has dimension $s^\ast$ and intersects $\mathbb R^n_{>0}$.
 
@@ -18,6 +18,7 @@ Some irreducible component of $Z_{\kappa^\ast}$ has dimension $s^\ast$ and inter
 - [Stoichiometric subspace](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
 - [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 - [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
+- [Ideal](../../../../RingTheory/commutative-rings/ideal.md)
 
 ## Proof depends on
 
