@@ -206,14 +206,11 @@ theorem one_lt_dartOrbitPeriod (K : Set (Site 2)) (hK : K.Finite)
       Function.minimalPeriod_eq_one_iff_isFixedPt.mp heq
     exact dartNextSub_ne_self K a hfix
 
-theorem dartOrbitPeriod_iterate (K : Set (Site 2)) (a : {e : Dart // IsBoundaryDart K e}) :
-    (dartNextSub K)^[dartOrbitPeriod K a] a = a :=
-  Function.iterate_minimalPeriod
-
 /-- The closed walk in `dartSuccGraph K` that runs once around the orbit of `a`. -/
 noncomputable def dartOrbitWalk (K : Set (Site 2)) (a : {e : Dart // IsBoundaryDart K e}) :
     (dartSuccGraph K).Walk a a :=
-  (orbitWalkAux K a (dartOrbitPeriod K a)).copy rfl (dartOrbitPeriod_iterate K a)
+  (orbitWalkAux K a (dartOrbitPeriod K a)).copy rfl
+    (show (dartNextSub K)^[dartOrbitPeriod K a] a = a from Function.iterate_minimalPeriod)
 
 theorem dartOrbitWalk_length (K : Set (Site 2)) (a : {e : Dart // IsBoundaryDart K e}) :
     (dartOrbitWalk K a).length = dartOrbitPeriod K a := by

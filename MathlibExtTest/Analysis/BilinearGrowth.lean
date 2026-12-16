@@ -59,7 +59,8 @@ example : (0 : ℝ) ∈ mixing.entries 2 ∧ (1 : ℝ) ∈ mixing.entries 2 := b
 -- At one leaf the maximum selects the larger seed coordinate, not the smaller one.
 example : mixing.largestEntry 0 = 1 := by
   apply le_antisymm
-  · obtain ⟨t, ht, i, hi⟩ := mixing.mem_entries_iff.mp (mixing.largestEntry_mem 0)
+  · obtain ⟨t, ht, i, hi⟩ := mixing.mem_entries_iff.mp
+      (show mixing.largestEntry 0 ∈ mixing.entries 0 from Finset.max'_mem _ _)
     cases t with
     | nil =>
       rw [← hi]
@@ -67,7 +68,7 @@ example : mixing.largestEntry 0 = 1 := by
     | node _ l r =>
       simp only [BinaryTree.numLeaves_eq_numNodes_succ, BinaryTree.numNodes] at ht
       omega
-  · exact mixing.le_largestEntry (mixing.mem_entries_iff.mpr ⟨.nil, rfl, false, rfl⟩)
+  · exact Finset.le_max' _ _ (mixing.mem_entries_iff.mpr ⟨.nil, rfl, false, rfl⟩)
 
 -- At two leaves the nonzero entry comes from the other coordinate.
 example : (1 : ℝ) ∈ mixing.entries 1 := by
@@ -101,7 +102,8 @@ private theorem scalar_eval (t : BinaryTree Unit) : scalar.eval t () = (2 : ℝ)
     rw [mul_one, hl, hr, BinaryTree.numLeaves, pow_add]
 
 private theorem scalar_max (n : ℕ) : scalar.largestEntry n = (2 : ℝ) ^ (n + 1) := by
-  obtain ⟨t, ht, ⟨⟩, h⟩ := scalar.mem_entries_iff.mp (scalar.largestEntry_mem n)
+  obtain ⟨t, ht, ⟨⟩, h⟩ := scalar.mem_entries_iff.mp
+    (show scalar.largestEntry n ∈ scalar.entries n from Finset.max'_mem _ _)
   rw [← h, scalar_eval, ht]
 
 example : scalar.largestEntry 1 = 4 := by norm_num [scalar_max]
@@ -159,7 +161,8 @@ private theorem halving_eval (t : BinaryTree Unit) : halving.eval t () = 2 := by
     norm_num
 
 private theorem halving_max (n : ℕ) : halving.largestEntry n = 2 := by
-  obtain ⟨t, -, ⟨⟩, h⟩ := halving.mem_entries_iff.mp (halving.largestEntry_mem n)
+  obtain ⟨t, -, ⟨⟩, h⟩ := halving.mem_entries_iff.mp
+    (show halving.largestEntry n ∈ halving.entries n from Finset.max'_mem _ _)
   rw [← h, halving_eval]
 
 -- The roots `2 ^ (1 / (n + 1))` decrease to `1`: the growth rate is `1`, although the first
@@ -229,7 +232,7 @@ example : 2 ≤ cyclic.growthRate := by
   refine Filter.frequently_atTop.mpr fun N => ⟨3 * N, by omega, ?_⟩
   have hmem : (2 : ℝ) ^ (3 * N + 1) ∈ cyclic.entries (3 * N) :=
     cyclic.mem_entries_iff.mpr ⟨comb N, comb_numLeaves N, false, (cyclic_comb N).1⟩
-  have hle := cyclic.le_largestEntry hmem
+  have hle : (2 : ℝ) ^ (3 * N + 1) ≤ cyclic.largestEntry (3 * N) := Finset.le_max' _ _ hmem
   unfold System.rootEntry
   calc (2 : ℝ) = ((2 : ℝ) ^ (3 * N + 1)) ^ ((↑(3 * N + 1) : ℝ)⁻¹) := by
         rw [← Real.rpow_natCast_mul (by norm_num),

@@ -181,7 +181,7 @@ theorem rayElement_count_spanSingleton_eq_zero
     (hv : finiteSupported m v) :
     FractionalIdeal.count K v
       (FractionalIdeal.spanSingleton (𝓞 K)⁰ (x : K)) = 0 := by
-  have h := (mem_rayElements_iff m x).mp hx
+  have h : toPrincipalIdeal (𝓞 K) K x ∈ coprimeFractionalIdeals m := Subgroup.mem_comap.mp hx
   rw [mem_coprimeFractionalIdeals_iff] at h
   have h0 := h v hv
   rwa [coe_toPrincipalIdeal] at h0
@@ -218,7 +218,7 @@ theorem mem_rayElements_of_valuation_eq_one
     (h : ∀ v : IsDedekindDomain.HeightOneSpectrum (𝓞 K),
       finiteSupported m v → v.valuation K ((a : K)) = 1) :
     a ∈ rayElements m := by
-  rw [mem_rayElements_iff, mem_coprimeFractionalIdeals_iff]
+  rw [rayElements, Subgroup.mem_comap, mem_coprimeFractionalIdeals_iff]
   intro v hv
   rw [coe_toPrincipalIdeal]
   have hne : (a : K) ≠ 0 := Units.ne_zero a
