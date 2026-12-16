@@ -56,8 +56,8 @@ namespace ClusterTaskPlacement
 /-- **Placement problem for one pending task.** A placement problem lists the machines of a cell,
 without repetition, and gives: which hard constraints each machine satisfies; the demand of the
 pending task for each resource; the free capacity of each machine for each resource; the tasks
-resident on each machine, without repetition; a priority for each resident task and for the
-pending task, larger values meaning higher priority; the usage of each task for each resource;
+resident on each machine, without repetition; a priority for each task and one for the pending
+task, larger values meaning higher priority; the usage of each task for each resource;
 and, for each machine and task, whether the task may be evicted from the machine. Demands,
 capacities and usages lie in $[0, \infty)$, and priorities in $\mathbb{N}$.
 
