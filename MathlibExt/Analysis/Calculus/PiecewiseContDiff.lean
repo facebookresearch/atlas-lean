@@ -58,13 +58,8 @@ private theorem piecewise_deriv {a b c : ℝ} (hab : a < b) (hbc : b < c)
     rcases lt_trichotomy x b with hxb | hxb | hbx
     · have hxl : x ∈ Icc a b := ⟨hx.1, hxb.le⟩
       rw [ql hxl]
-      apply ((hf x hxl).hasDerivWithinAt.congr_of_mem pl hxl).mono_of_mem_nhdsWithin
-      change ∀ᶠ t in 𝓝[Icc a c] x, t ∈ Icc a b
-      filter_upwards [eventually_mem_nhdsWithin,
-        eventually_nhdsWithin_of_eventually_nhds
-          (show ∀ᶠ t in 𝓝 x, t ∈ Iio b from Iio_mem_nhds hxb)]
-        with t ht htlt
-      exact ⟨ht.1, htlt.le⟩
+      exact ((hf x hxl).hasDerivWithinAt.congr_of_mem pl hxl).mono_of_mem_nhdsWithin
+        (mem_nhdsWithin.2 ⟨Iio b, isOpen_Iio, hxb, fun t ht ↦ ⟨ht.2.1, ht.1.le⟩⟩)
     · subst x
       have hbl : b ∈ Icc a b := ⟨hab.le, le_rfl⟩
       have hbr : b ∈ Icc b c := ⟨le_rfl, hbc.le⟩
@@ -73,13 +68,8 @@ private theorem piecewise_deriv {a b c : ℝ} (hab : a < b) (hbc : b < c)
         (((hg b hbr).hasDerivWithinAt.congr_of_mem pr hbr).congr_deriv hderiv.symm)
     · have hxr : x ∈ Icc b c := ⟨hbx.le, hx.2⟩
       rw [qr hxr]
-      apply ((hg x hxr).hasDerivWithinAt.congr_of_mem pr hxr).mono_of_mem_nhdsWithin
-      change ∀ᶠ t in 𝓝[Icc a c] x, t ∈ Icc b c
-      filter_upwards [eventually_mem_nhdsWithin,
-        eventually_nhdsWithin_of_eventually_nhds
-          (show ∀ᶠ t in 𝓝 x, t ∈ Ioi b from Ioi_mem_nhds hbx)]
-        with t ht htgt
-      exact ⟨htgt.le, ht.2⟩
+      exact ((hg x hxr).hasDerivWithinAt.congr_of_mem pr hxr).mono_of_mem_nhdsWithin
+        (mem_nhdsWithin.2 ⟨Ioi b, isOpen_Ioi, hbx, fun t ht ↦ ⟨ht.1.le, ht.2.2⟩⟩)
   exact ⟨fun x hx ↦ (hp x hx).differentiableWithinAt,
     fun x hx ↦ (hp x hx).derivWithin (uniqueDiffOn_Icc (hab.trans hbc) x hx)⟩
 

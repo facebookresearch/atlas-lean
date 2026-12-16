@@ -163,17 +163,10 @@ private theorem chain_pairwise (R : Finset ι) :
 of the other. -/
 private theorem chain_total {R S T : Finset ι} (hS : S ∈ chain g pick R)
     (hT : T ∈ chain g pick R) : S = T ∨ S ⊂ T ∨ T ⊂ S := by
-  induction R using Finset.strongInduction generalizing S T with
-  | H R ih =>
-    by_cases hR : R.Nonempty
-    · rw [chain_of_nonempty g pick hR, List.mem_cons] at hS hT
-      rcases hS with rfl | hS <;> rcases hT with rfl | hT
-      · exact Or.inl rfl
-      · exact Or.inr (Or.inr (ssubset_of_mem_chain_tail hR hT))
-      · exact Or.inr (Or.inl (ssubset_of_mem_chain_tail hR hS))
-      · exact ih _ (erase_ssubset (pick R hR).2) hS hT
-    · rw [chain_of_not_nonempty g pick hR, List.mem_singleton] at hS hT
-      exact Or.inl (hS.trans hT.symm)
+  by_cases hST : S = T
+  · exact Or.inl hST
+  · have : Std.Symm fun A B : Finset ι => B ⊂ A ∨ A ⊂ B := ⟨fun _ _ => Or.symm⟩
+    exact Or.inr (((chain_pairwise R).imp Or.inl).forall hS hT hST).symm
 
 /-- The SIS returned by `findSIS`, if any, is a member of the chain with `τ ≤ g S`, and every
 strictly smaller member of the chain is insufficient. -/
@@ -249,40 +242,48 @@ noncomputable def sisCollection (g : Finset ι → ℝ) (pick : (R : Finset ι) 
 termination_by R.card
 decreasing_by assumption
 
+/-- Unfolding `sisCollection`: either it is empty, which happens only if `τ ≤ g R` implies
+`τ ≤ g ∅`, or it starts with a nonempty subset `S ⊆ R` with `τ ≤ g S`, followed by the
+SIS-collection of `R \ S`. -/
+private theorem sisCollection_eq_nil_or_cons (g : Finset ι → ℝ)
+    (pick : (R : Finset ι) → R.Nonempty → R) (τ : ℝ) (R : Finset ι) :
+    (sisCollection g pick τ R = [] ∧ (τ ≤ g R → τ ≤ g ∅)) ∨
+      ∃ S, S.Nonempty ∧ S ⊆ R ∧ τ ≤ g S ∧
+        sisCollection g pick τ R = S :: sisCollection g pick τ (R \ S) := by
+  rw [sisCollection]
+  split_ifs with hR
+  · split
+    next S hS =>
+      obtain ⟨hSR, hτ⟩ := findSIS_sufficient hS
+      split_ifs with hne
+      · exact Or.inr ⟨S, hne, hSR, hτ, rfl⟩
+      · rw [not_nonempty_iff_eq_empty] at hne
+        exact Or.inl ⟨rfl, fun _ => hne ▸ hτ⟩
+    next hS => exact absurd (findSIS_isSome (pick := pick) hR) (by simp [hS])
+  · exact Or.inl ⟨rfl, fun h => absurd h hR⟩
+
 /-- Every set of the SIS-collection is a nonempty sufficient subset of the starting features. -/
 theorem sisCollection_sufficient {R S : Finset ι} (h : S ∈ sisCollection g pick τ R) :
     S.Nonempty ∧ S ⊆ R ∧ τ ≤ g S := by
   induction R using Finset.strongInduction with
   | H R ih =>
-    rw [sisCollection] at h
-    split_ifs at h with hR
-    · split at h
-      next S' hS' =>
-        split_ifs at h with hne
-        · rcases List.mem_cons.1 h with rfl | h
-          · exact ⟨hne, findSIS_sufficient hS'⟩
-          · obtain ⟨h1, h2, h3⟩ := ih _ (sdiff_ssubset (findSIS_sufficient hS').1 hne) h
-            exact ⟨h1, h2.trans sdiff_subset, h3⟩
-        · simp at h
-      next => simp at h
-    · simp at h
+    rcases sisCollection_eq_nil_or_cons g pick τ R with ⟨hnil, -⟩ | ⟨S', hne, hSR, hτ, hcons⟩
+    · simp [hnil] at h
+    · rcases List.mem_cons.1 (hcons ▸ h) with rfl | h
+      · exact ⟨hne, hSR, hτ⟩
+      · obtain ⟨h1, h2, h3⟩ := ih _ (sdiff_ssubset hSR hne) h
+        exact ⟨h1, h2.trans sdiff_subset, h3⟩
 
 /-- The sets of the SIS-collection are pairwise disjoint. -/
 theorem sisCollection_pairwiseDisjoint (R : Finset ι) :
     (sisCollection g pick τ R).Pairwise Disjoint := by
   induction R using Finset.strongInduction with
   | H R ih =>
-    rw [sisCollection]
-    split_ifs with hR
-    · split
-      next S' hS' =>
-        split_ifs with hne
-        · rw [List.pairwise_cons]
-          exact ⟨fun T hT => disjoint_sdiff.mono_right (sisCollection_sufficient hT).2.1,
-            ih _ (sdiff_ssubset (findSIS_sufficient hS').1 hne)⟩
-        · exact List.Pairwise.nil
-      next => exact List.Pairwise.nil
-    · exact List.Pairwise.nil
+    rcases sisCollection_eq_nil_or_cons g pick τ R with ⟨hnil, -⟩ | ⟨S, hne, hSR, -, hcons⟩
+    · rw [hnil]; exact List.Pairwise.nil
+    · rw [hcons, List.pairwise_cons]
+      exact ⟨fun T hT => disjoint_sdiff.mono_right (sisCollection_sufficient hT).2.1,
+        ih _ (sdiff_ssubset hSR hne)⟩
 
 /-- **Proposition 2** of Carter et al.: if the fully masked input is below the threshold,
 masking every set of the SIS-collection leaves the prediction below the threshold. -/
@@ -290,22 +291,10 @@ theorem sisCollection_remaining_lt (hempty : g ∅ < τ) (R : Finset ι) :
     g (R \ (sisCollection g pick τ R).foldr (fun A B => A ∪ B) ∅) < τ := by
   induction R using Finset.strongInduction with
   | H R ih =>
-    rw [sisCollection]
-    split_ifs with hR
-    · split
-      next S' hS' =>
-        have hne : S'.Nonempty := by
-          rw [Finset.nonempty_iff_ne_empty]
-          rintro rfl
-          exact absurd (findSIS_sufficient hS').2 (not_le.2 hempty)
-        simp only [hne, ↓reduceDIte, List.foldr_cons]
-        rw [show ∀ A B C : Finset ι, A \ (B ∪ C) = (A \ B) \ C from fun A B C => by
-          ext; simp only [mem_sdiff, mem_union]; tauto]
-        exact ih _ (sdiff_ssubset (findSIS_sufficient hS').1 hne)
-      next hS' =>
-        have := findSIS_isSome (g := g) (pick := pick) hR
-        rw [hS'] at this
-        exact absurd this (by simp)
-    · simpa using not_le.1 hR
+    rcases sisCollection_eq_nil_or_cons g pick τ R with ⟨hnil, hR⟩ | ⟨S, hne, hSR, -, hcons⟩
+    · rw [hnil, List.foldr_nil, sdiff_empty]
+      exact not_le.1 fun h => absurd (hR h) (not_le.2 hempty)
+    · rw [hcons, List.foldr_cons, ← sdiff_sdiff]
+      exact ih _ (sdiff_ssubset hSR hne)
 
 end Cslib.MachineLearning.SufficientInputSubsets

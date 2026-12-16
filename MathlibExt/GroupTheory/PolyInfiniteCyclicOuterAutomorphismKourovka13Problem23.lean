@@ -42,7 +42,7 @@ outer automorphism?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 13.23 (F. de Giovanni). UnsolvedMath record
-UM-00700941 (`KOU-13.23`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700941 (`KOU-13.23`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A finite normal series consists of subgroups `1 = H₀ ≤ ⋯ ≤ Hₙ = G`, each normal in `G`, here with
 infinite cyclic factors. `G` is required to be nontrivial: the trivial group has such a series (`n =
@@ -331,6 +331,13 @@ private theorem eq_sum_smul_node (a : V) : (∑ i, a i • node i) = a := by
   funext j
   simp [Finset.sum_apply, node, Pi.single_apply]
 
+private def centralHom : Multiplicative ℤ →* N :=
+  Umap.comp (MonoidHom.inr (Multiplicative V) (Multiplicative ℤ))
+
+/-- The `k`-th power of the central element `central l` is `central (k * l)`. -/
+private theorem central_zpow (l k : ℤ) : central l ^ k = central (k * l) :=
+  (centralHom.map_zpow (Multiplicative.ofAdd l) k).symm
+
 private theorem hom_kills_u {H : Type*} [CommGroup H] (f : N →* H) (b : V) (k : ℤ) :
     f ⟨0, b, k⟩ = 1 := by
   have fC : f (central 1) = 1 := by
@@ -342,9 +349,7 @@ private theorem hom_kills_u {H : Type*} [CommGroup H] (f : N →* H) (b : V) (k 
     apply mul_right_cancel (b := f (Z 0) * f (X 1))
     simpa only [map_mul, one_mul, mul_comm (f (X 1)) (f (Z 0))] using (congrArg f h).symm
   have fc (k : ℤ) : f (central k) = 1 := by
-    have eq : central k = central 1 ^ k := by
-      simpa [Umap, central] using Umap.map_zpow (1, Multiplicative.ofAdd 1) k
-    rw [eq, map_zpow, fC, one_zpow]
+    rw [← mul_one k, ← central_zpow 1 k, map_zpow, fC, one_zpow]
   have fz (i : Fin 5) : f (Z i) = 1 := by
     have h : X (src i) * X (dst i) =
         Z i * (central (weight i + 1) * (X (dst i) * X (src i))) := by
@@ -467,19 +472,13 @@ private theorem map_central (β : MulAut N) (k : ℤ) :
   obtain ⟨b, rfl⟩ := β.surjective a
   simp only [← map_mul, c_mul, mul_c, add_comm]
 
-private def centralHom : Multiplicative ℤ →* N :=
-  Umap.comp (MonoidHom.inr (Multiplicative V) (Multiplicative ℤ))
-
 private theorem map_central_eq (β : MulAut N) (k : ℤ) :
     β (central k) = central (k * (β (central 1)).c) := by
   obtain ⟨hx, hz⟩ := map_central β 1
   have e : β (central 1) = central (β (central 1)).c := by
     apply N.ext
     exacts [hx, hz, rfl]
-  have h (l : ℤ) : central l ^ k = central (k * l) :=
-    (centralHom.map_zpow (Multiplicative.ofAdd l) k).symm
-  have h1 : central k = central 1 ^ k := by rw [h, mul_one]
-  conv_lhs => rw [h1, map_zpow, e, h]
+  conv_lhs => rw [← mul_one k, ← central_zpow 1 k, map_zpow, e, central_zpow]
 
 private theorem central_sign (β : MulAut N) :
     (β (central 1)).c = 1 ∨ (β (central 1)).c = -1 := by
@@ -1194,11 +1193,7 @@ private theorem conj_s_pow_t (j : ℤ) :
       _ = c⁻¹ * s := by rw [← s_commute_t]; simp [mul_assoc]
   have hp : c ^ j = embedN (central j) := by
     dsimp only [c]
-    rw [← map_zpow]
-    congr 1
-    have he := centralHom.map_zpow (Multiplicative.ofAdd 1) j
-    rw [int_zpow, mul_one] at he
-    exact he.symm
+    rw [← map_zpow, central_zpow, mul_one]
   have e : t * s ^ j = (c ^ j)⁻¹ * s ^ j * t := by
     apply (mul_inv_eq_iff_eq_mul).mp
     change MulAut.conj t (s ^ j) = _
@@ -1404,83 +1399,78 @@ private theorem cyclic_factor {L K : Subgroup G} (h : L ≤ K) (f : K →* Multi
   rw [← ker]
   exact ⟨inferInstance, e.isCyclic.mpr inferInstance, Infinite.of_injective e.symm e.symm.injective⟩
 
+/-- If `L ≤ K` are subgroups of `N` and `f : K →* Multiplicative ℤ` is surjective with kernel
+`L.subgroupOf K`, then `liftSubgroup L ≤ liftSubgroup K` is an `InfiniteCyclicFactor` step. -/
+private theorem lift_factor {L K : Subgroup N} (h : L ≤ K) (f : K →* Multiplicative ℤ)
+    (surj : Function.Surjective f) (ker : f.ker = L.subgroupOf K) :
+    InfiniteCyclicFactor (liftSubgroup L) (liftSubgroup K) := by
+  let g := f.comp ((liftedLeft K).codRestrict K fun a => ((lift_mem K a.val).mp a.property).1)
+  refine cyclic_factor (Subgroup.map_mono h) g (fun j => ?_) ?_
+  · obtain ⟨n, hn⟩ := surj j
+    exact ⟨⟨embedN n, n, n.property, rfl⟩, hn⟩
+  · ext a
+    obtain ⟨hl, hr⟩ := (lift_mem K a.val).mp a.property
+    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, lift_mem]
+    change f ⟨a.val.left, hl⟩ = 1 ↔ _
+    rw [← MonoidHom.mem_ker, ker, Subgroup.mem_subgroupOf]
+    simp [hr]
+
 private theorem bottom_factor :
     InfiniteCyclicFactor ⊥ (E 0) := by
-  let f : E 0 →* Multiplicative ℤ :=
-    { toFun := fun g => Multiplicative.ofAdd (g.val.left.c)
+  let f : edgesBelow 0 →* Multiplicative ℤ :=
+    { toFun := fun n => Multiplicative.ofAdd n.val.c
       map_one' := rfl
       map_mul' := fun a b => by
-        change ((a.val * b.val).left).c = a.val.left.c + b.val.left.c
-        have h := congrArg N.c ((liftedLeft (edgesBelow 0)).map_mul a b)
-        change ((a.val * b.val).left).c = (a.val.left * b.val.left).c at h
-        rw [h]
-        have xzero : b.val.left.x = 0 := ((lift_mem _ _).mp b.property).1.1
-        simp [xzero] }
-  refine cyclic_factor bot_le f (fun a => ⟨⟨embedN (central a.toAdd), ?_⟩, rfl⟩) ?_
-  · exact ⟨central a.toAdd, ⟨rfl, fun _ _ => rfl⟩, rfl⟩
-  · ext g
-    change (f g = 1) ↔ (g.val = 1)
-    constructor
-    · intro h
-      have hc : g.val.left.c = 0 := congrArg Multiplicative.toAdd h
-      obtain ⟨⟨hx, hz⟩, hr⟩ := (lift_mem _ _).mp g.property
-      apply SemidirectProduct.ext
-      · apply N.ext
-        exacts [hx, funext (fun i => hz i (Nat.zero_le _)), hc]
-      · exact hr
-    · intro h
-      change g.val.left.c = 0
-      rw [h]
-      rfl
+        change (a.val * b.val).c = a.val.c + b.val.c
+        simp [b.property.1] }
+  rw [← Subgroup.map_bot embedN]
+  refine lift_factor bot_le f (fun j => ⟨⟨central j.toAdd, rfl, fun _ _ => rfl⟩, rfl⟩) ?_
+  ext n
+  obtain ⟨hx, hz⟩ := n.property
+  rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_bot]
+  change n.val.c = 0 ↔ n.val = 1
+  constructor
+  · intro hc
+    apply N.ext
+    exacts [hx, funext (fun i => hz i (Nat.zero_le _)), hc]
+  · intro h
+    rw [h]
+    rfl
 
 private theorem edge_factor (i : Fin 5) :
     InfiniteCyclicFactor (E i.val) (E (i.val + 1)) := by
-  let f : E (i.val + 1) →* Multiplicative ℤ :=
-    { toFun := fun g => Multiplicative.ofAdd (g.val.left.z i)
+  let f : edgesBelow (i.val + 1) →* Multiplicative ℤ :=
+    { toFun := fun n => Multiplicative.ofAdd (n.val.z i)
       map_one' := rfl
       map_mul' := fun a b => by
-        change ((a.val * b.val).left).z i = a.val.left.z i + b.val.left.z i
-        have h := congrArg (fun x : N => x.z i) ((liftedLeft (edgesBelow _)).map_mul a b)
-        change ((a.val * b.val).left).z i = (a.val.left * b.val.left).z i at h
-        rw [h]
-        have xzero : b.val.left.x = 0 := ((lift_mem _ _).mp b.property).1.1
-        simp [xzero] }
-  refine cyclic_factor ?_ f ?_ ?_
-  · apply Subgroup.map_mono
-    exact fun a ha => ⟨ha.1, fun j hj => ha.2 j (by omega)⟩
+        change (a.val * b.val).z i = a.val.z i + b.val.z i
+        simp [b.property.1] }
+  refine lift_factor (fun a ha => ⟨ha.1, fun j hj => ha.2 j (by omega)⟩) f ?_ ?_
   · intro j
-    refine ⟨⟨embedN (liftZ (j.toAdd • node i)), ⟨_, ⟨rfl, tailZero_node i _⟩, rfl⟩⟩, ?_⟩
+    refine ⟨⟨liftZ (j.toAdd • node i), rfl, tailZero_node i _⟩, ?_⟩
     change (j.toAdd • node i) i = j.toAdd
     simp [node]
-  · ext g
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, lift_mem]
-    obtain ⟨⟨hx, hz⟩, hr⟩ := (lift_mem _ _).mp g.property
-    change g.val.left.z i = 0 ↔ (g.val.left.x = 0 ∧ tailZero i.val g.val.left.z) ∧ g.val.right = 1
-    simp only [hx, hr, true_and, and_true]
+  · ext n
+    obtain ⟨hx, hz⟩ := n.property
+    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
+    change n.val.z i = 0 ↔ n.val.x = 0 ∧ tailZero i.val n.val.z
+    simp only [hx, true_and]
     exact tailZero_succ i _ hz
 
 private theorem vertex_factor (i : Fin 5) :
     InfiniteCyclicFactor (V' i.val) (V' (i.val + 1)) := by
-  let f : V' (i.val + 1) →* Multiplicative ℤ :=
-    { toFun := fun g => Multiplicative.ofAdd (g.val.left.x i)
+  let f : verticesBelow (i.val + 1) →* Multiplicative ℤ :=
+    { toFun := fun n => Multiplicative.ofAdd (n.val.x i)
       map_one' := rfl
-      map_mul' := fun a b => by
-        change ((a.val * b.val).left).x i = a.val.left.x i + b.val.left.x i
-        have h := congrArg (fun x : N => x.x i) ((liftedLeft (verticesBelow _)).map_mul a b)
-        exact h }
-  refine cyclic_factor ?_ f ?_ ?_
-  · apply Subgroup.map_mono
-    exact fun a ha j hj => ha j (by omega)
+      map_mul' := fun _ _ => rfl }
+  refine lift_factor (fun a ha j hj => ha j (by omega)) f ?_ ?_
   · intro j
-    refine ⟨⟨embedN (liftX (j.toAdd • node i)), ⟨_, tailZero_node i _, rfl⟩⟩, ?_⟩
+    refine ⟨⟨liftX (j.toAdd • node i), tailZero_node i _⟩, ?_⟩
     change (j.toAdd • node i) i = j.toAdd
     simp [node]
-  · ext g
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, lift_mem]
-    obtain ⟨hx, hr⟩ := (lift_mem _ _).mp g.property
-    change g.val.left.x i = 0 ↔ tailZero i.val g.val.left.x ∧ g.val.right = 1
-    simp only [hr, and_true]
-    exact tailZero_succ i _ hx
+  · ext n
+    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
+    exact tailZero_succ i _ n.property
 
 private theorem top_factor :
     InfiniteCyclicFactor (V' 5) ⊤ := by
@@ -1544,7 +1534,7 @@ def polyInfiniteCyclicHasOuterAutomorphism : Prop :=
     ∃ φ : MulAut G, ∀ g : G, φ ≠ MulAut.conj g
 
 /--
-**Only inner automorphisms despite an infinite cyclic normal series (Kourovka 13.23 refuted).**
+**Negation of Kourovka 13.23 on automorphisms of poly-infinite-cyclic groups, as a statement.**
 There is a nontrivial group $G$ with a normal series with infinite cyclic factors such that every
 automorphism of $G$ is inner. So the conjecture of Kourovka Problem 13.23 is false.
 

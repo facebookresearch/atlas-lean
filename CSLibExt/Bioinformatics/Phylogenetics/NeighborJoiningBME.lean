@@ -113,6 +113,53 @@ private theorem sum_split {α : Type*} [DecidableEq α] {S : Finset α} {a b : �
     (Finset.mem_erase.mpr ⟨Ne.symm hab, hb⟩)]
   ring
 
+/-- The decomposition of `cherryLength` along `S = {a, b} ∪ T` with `T = (S.erase a).erase b`,
+for distinct `a, b ∈ S` and any `D`: twice the length is `(D a b + D b a) / 2`, plus
+`1/(2(|S| - 2))` times the sum of the rows and columns of `a` and `b` over `T`, plus
+`1/(|S| - 2)` times the sum of `D` over the ordered pairs of distinct members of `T`. -/
+private theorem two_mul_cherryLength_eq (S : Finset (Finset X)) (D : Finset X → Finset X → ℝ)
+    {a b : Finset X} (ha : a ∈ S) (hb : b ∈ S) (hab : a ≠ b) :
+    2 * cherryLength S D a b = (D a b + D b a) / 2 +
+      1 / (2 * ((S.card : ℝ) - 2)) *
+        ∑ v ∈ (S.erase a).erase b, (D a v + D b v + D v a + D v b) +
+      1 / ((S.card : ℝ) - 2) *
+        ∑ u ∈ (S.erase a).erase b, ∑ v ∈ (S.erase a).erase b, if u = v then 0 else D u v := by
+  set T := (S.erase a).erase b with hTdef
+  have hT : ∀ v ∈ T, v ≠ a ∧ v ≠ b := by
+    intro v hv
+    simp only [hTdef, Finset.mem_erase] at hv
+    exact ⟨hv.2.1, hv.1⟩
+  -- the summand, extended by `0` on the diagonal
+  set g : Finset X → Finset X → ℝ :=
+    fun u v => cherryCoeff S a b u v * if u = v then 0 else D u v with hg
+  have erow : ∀ v ∈ T, g a v + g b v + g v a + g v b =
+      1 / (2 * ((S.card : ℝ) - 2)) * (D a v + D b v + D v a + D v b) := by
+    intro v hv
+    obtain ⟨hva, hvb⟩ := hT v hv
+    simp [hg, cherryCoeff, hab, hva, hvb, Ne.symm hva, Ne.symm hvb]
+    ring
+  have einner : ∀ u ∈ T, ∑ v ∈ T, g u v =
+      1 / ((S.card : ℝ) - 2) * ∑ v ∈ T, if u = v then 0 else D u v := by
+    intro u hu
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun v hv => ?_
+    obtain ⟨hua, hub⟩ := hT u hu
+    obtain ⟨hva, hvb⟩ := hT v hv
+    simp [hg, cherryCoeff, hua, hub, hva, hvb]
+  have gab : g a b = D a b / 2 := by simp [hg, cherryCoeff, hab]; ring
+  have gba : g b a = D b a / 2 := by simp [hg, cherryCoeff, Ne.symm hab]; ring
+  have gaa : g a a = 0 := by simp [hg]
+  have gbb : g b b = 0 := by simp [hg]
+  unfold cherryLength
+  rw [mul_div_cancel₀ _ two_ne_zero, Finset.sum_congr rfl (g := fun p => g p.1 p.2) (fun p hp => by
+      simp [hg, (Finset.mem_offDiag.mp hp).2.2]),
+    sum_offDiag_eq g (fun u _ => by simp [hg]), Finset.mul_sum, Finset.mul_sum,
+    ← Finset.sum_congr rfl erow,
+    ← Finset.sum_congr rfl einner]
+  simp only [sum_split ha hb hab, Finset.sum_add_distrib]
+  rw [← hTdef, gab, gba, gaa, gbb]
+  ring
+
 /-- **The BME length of a join in terms of the Q-criterion.** For `D` symmetric and zero on the
 diagonal of `S`, `|S| ≥ 3` and distinct `a, b ∈ S`:
 `cherryLength S D a b = (∑_{u ≠ v ∈ S} D u v + Q(a, b)) / (2 (|S| - 2))`. -/
@@ -125,55 +172,24 @@ theorem cherryLength_eq (S : Finset (Finset X)) (D : Finset X → Finset X → �
     have : (3 : ℝ) ≤ S.card := by exact_mod_cast hS
     linarith
   set T := (S.erase a).erase b with hTdef
-  have hT : ∀ v ∈ T, v ≠ a ∧ v ≠ b ∧ v ∈ S := by
-    intro v hv
-    simp only [hTdef, Finset.mem_erase] at hv
-    exact ⟨hv.2.1, hv.1, hv.2.2⟩
-  unfold cherryLength qCriterion
-  rw [sum_offDiag_eq (fun u v => cherryCoeff S a b u v * D u v)
-      (fun u hu => by simp [hdiag u hu]),
-    sum_offDiag_eq D hdiag]
-  simp only [sum_split ha hb hab, Finset.sum_add_distrib]
-  have e1 : ∑ v ∈ T, cherryCoeff S a b a v * D a v =
-      1 / (2 * ((S.card : ℝ) - 2)) * ∑ v ∈ T, D a v := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v hv => ?_
-    obtain ⟨hva, hvb, -⟩ := hT v hv
-    simp [cherryCoeff, hab, hvb]
-  have e2 : ∑ v ∈ T, cherryCoeff S a b b v * D b v =
-      1 / (2 * ((S.card : ℝ) - 2)) * ∑ v ∈ T, D b v := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v hv => ?_
-    obtain ⟨hva, hvb, -⟩ := hT v hv
-    simp [cherryCoeff, hab.symm, hva]
-  have e3 : ∑ u ∈ T, cherryCoeff S a b u a * D u a =
-      1 / (2 * ((S.card : ℝ) - 2)) * ∑ v ∈ T, D a v := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v hv => ?_
-    obtain ⟨hva, hvb, hvS⟩ := hT v hv
-    simp [cherryCoeff, hva, hvb, hsymm v hvS a ha]
-  have e4 : ∑ u ∈ T, cherryCoeff S a b u b * D u b =
-      1 / (2 * ((S.card : ℝ) - 2)) * ∑ v ∈ T, D b v := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v hv => ?_
-    obtain ⟨hva, hvb, hvS⟩ := hT v hv
-    simp [cherryCoeff, hva, hvb, hsymm v hvS b hb]
-  have e5 : ∑ u ∈ T, ∑ v ∈ T, cherryCoeff S a b u v * D u v =
-      1 / ((S.card : ℝ) - 2) * ∑ u ∈ T, ∑ v ∈ T, D u v := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun u hu => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v hv => ?_
-    obtain ⟨hua, hub, -⟩ := hT u hu
-    obtain ⟨hva, hvb, -⟩ := hT v hv
-    simp [cherryCoeff, hua, hub, hva, hvb]
+  have hTS : ∀ v ∈ T, v ∈ S := fun v hv => Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hv)
   have e6 : ∑ u ∈ T, D u a = ∑ v ∈ T, D a v :=
-    Finset.sum_congr rfl fun v hv => hsymm v (hT v hv).2.2 a ha
+    Finset.sum_congr rfl fun v hv => hsymm v (hTS v hv) a ha
   have e7 : ∑ u ∈ T, D u b = ∑ v ∈ T, D b v :=
-    Finset.sum_congr rfl fun v hv => hsymm v (hT v hv).2.2 b hb
-  have cab : cherryCoeff S a b a b = 1 / 2 := by simp [cherryCoeff]
-  have cba : cherryCoeff S a b b a = 1 / 2 := by simp [cherryCoeff]
-  rw [← hTdef, e1, e2, e3, e4, e5, e6, e7, cab, cba, hdiag a ha, hdiag b hb, hsymm b hb a ha]
+    Finset.sum_congr rfl fun v hv => hsymm v (hTS v hv) b hb
+  have e5 : ∑ u ∈ T, ∑ v ∈ T, (if u = v then 0 else D u v) = ∑ u ∈ T, ∑ v ∈ T, D u v :=
+    Finset.sum_congr rfl fun u hu => Finset.sum_congr rfl fun v _ => by
+      rw [ite_eq_right_iff]
+      rintro rfl
+      exact (hdiag u (hTS u hu)).symm
+  have hL := two_mul_cherryLength_eq S D ha hb hab
+  rw [← hTdef, Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib, e6, e7, e5,
+    hsymm b hb a ha] at hL
+  rw [← mul_div_cancel_left₀ (cherryLength S D a b) (two_ne_zero' ℝ), hL]
+  unfold qCriterion
+  rw [sum_offDiag_eq D hdiag]
+  simp only [sum_split ha hb hab, Finset.sum_add_distrib]
+  rw [← hTdef, e6, e7, hdiag a ha, hdiag b hb, hsymm b hb a ha]
   field_simp
   ring
 
@@ -263,74 +279,41 @@ theorem cherryLength_eq_length (S : Finset (Finset X)) (hS : 3 ≤ S.card) {a b 
     have : 2 ≤ S.card := by omega
     rw [Nat.sub_sub, Nat.cast_sub (by omega)]
     norm_num
-  -- the summand, extended by `0` on the diagonal
-  set g : Finset X → Finset X → ℝ :=
-    fun u v => if u = v then 0 else cherryCoeff S a b u v * D u v with hg
-  unfold cherryLength
-  rw [Finset.sum_congr rfl (g := fun p => g p.1 p.2) (fun p hp => by
-      obtain ⟨-, -, hne⟩ := Finset.mem_offDiag.mp hp
-      simp [hg, hne]),
-    sum_offDiag_eq g (fun u _ => by simp [hg])]
-  simp only [sum_split ha hb hab, Finset.sum_add_distrib]
-  have gab : g a b = 1 / 2 * (ℓ a + ℓ b) := by
-    simp [hg, hab, cherryCoeff, hD a ha b hb hab]
-  have gba : g b a = 1 / 2 * (ℓ b + ℓ a) := by
-    simp [hg, Ne.symm hab, cherryCoeff, hD b hb a ha (Ne.symm hab)]
-  have gaa : g a a = 0 := by simp [hg]
-  have gbb : g b b = 0 := by simp [hg]
-  have e1 : ∑ v ∈ T, g a v = 1 / (2 * ((S.card : ℝ) - 2)) *
-      (T.card * (ℓ a + m) + ∑ v ∈ T, ℓ v) := by
-    rw [← nsmul_eq_mul, ← Finset.sum_const, ← Finset.sum_add_distrib, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v hv => ?_
-    obtain ⟨hva, hvb, hvS⟩ := hT v hv
-    simp [hg, cherryCoeff, hab, hvb, Ne.symm hva, hD a ha v hvS (Ne.symm hva), hva]
-  have e2 : ∑ v ∈ T, g b v = 1 / (2 * ((S.card : ℝ) - 2)) *
-      (T.card * (ℓ b + m) + ∑ v ∈ T, ℓ v) := by
-    rw [← nsmul_eq_mul, ← Finset.sum_const, ← Finset.sum_add_distrib, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v hv => ?_
-    obtain ⟨hva, hvb, hvS⟩ := hT v hv
-    simp [hg, cherryCoeff, Ne.symm hab, hva, Ne.symm hvb, hD b hb v hvS (Ne.symm hvb), hvb]
-  have e3 : ∑ u ∈ T, g u a = 1 / (2 * ((S.card : ℝ) - 2)) *
-      (T.card * (ℓ a + m) + ∑ v ∈ T, ℓ v) := by
-    rw [← nsmul_eq_mul, ← Finset.sum_const, ← Finset.sum_add_distrib, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v hv => ?_
-    obtain ⟨hva, hvb, hvS⟩ := hT v hv
-    have hc : cherryCoeff S a b v a = 1 / (2 * ((S.card : ℝ) - 2)) := by
-      simp [cherryCoeff, hva, hvb]
-    have hd : D v a = ℓ v + m + ℓ a := by simp [hD v hvS a ha hva, hva, hvb]
-    simp only [hg, hva, ↓reduceIte, hc, hd]
+  have dab : D a b + D b a = 2 * (ℓ a + ℓ b) := by
+    simp [hD a ha b hb hab, hD b hb a ha (Ne.symm hab)]
     ring
-  have e4 : ∑ u ∈ T, g u b = 1 / (2 * ((S.card : ℝ) - 2)) *
-      (T.card * (ℓ b + m) + ∑ v ∈ T, ℓ v) := by
-    rw [← nsmul_eq_mul, ← Finset.sum_const, ← Finset.sum_add_distrib, Finset.mul_sum]
+  have hrow : ∑ v ∈ T, (D a v + D b v + D v a + D v b) =
+      T.card * (2 * (ℓ a + ℓ b) + 4 * m) + 4 * ∑ v ∈ T, ℓ v := by
+    rw [← nsmul_eq_mul, ← Finset.sum_const, Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun v hv => ?_
     obtain ⟨hva, hvb, hvS⟩ := hT v hv
-    have hc : cherryCoeff S a b v b = 1 / (2 * ((S.card : ℝ) - 2)) := by
-      simp [cherryCoeff, hva, hvb]
-    have hd : D v b = ℓ v + m + ℓ b := by simp [hD v hvS b hb hvb, hva, hvb]
-    simp only [hg, hvb, ↓reduceIte, hc, hd]
+    simp [hD a ha v hvS (Ne.symm hva), hD b hb v hvS (Ne.symm hvb), hD v hvS a ha hva,
+      hD v hvS b hb hvb, hva, hvb]
     ring
-  have e5 : ∑ u ∈ T, ∑ v ∈ T, g u v =
-      1 / ((S.card : ℝ) - 2) * (2 * ((T.card : ℝ) - 1) * ∑ v ∈ T, ℓ v) := by
-    have inner : ∀ u ∈ T, ∑ v ∈ T, g u v =
-        1 / ((S.card : ℝ) - 2) * ((T.card : ℝ) * ℓ u + ∑ v ∈ T, ℓ v - 2 * ℓ u) := by
+  have e5 : ∑ u ∈ T, ∑ v ∈ T, (if u = v then 0 else D u v) =
+      2 * ((T.card : ℝ) - 1) * ∑ v ∈ T, ℓ v := by
+    have inner : ∀ u ∈ T, ∑ v ∈ T, (if u = v then 0 else D u v) =
+        (T.card : ℝ) * ℓ u + ∑ v ∈ T, ℓ v - 2 * ℓ u := by
       intro u hu
       obtain ⟨hua, hub, huS⟩ := hT u hu
-      have : ∀ v ∈ T, g u v = 1 / ((S.card : ℝ) - 2) * (ℓ u + ℓ v) -
-          if u = v then 1 / ((S.card : ℝ) - 2) * (ℓ u + ℓ v) else 0 := by
+      have : ∀ v ∈ T, (if u = v then 0 else D u v) =
+          (ℓ u + ℓ v) - if u = v then ℓ u + ℓ v else 0 := by
         intro v hv
         obtain ⟨hva, hvb, hvS⟩ := hT v hv
         by_cases huv : u = v
-        · simp [hg, huv]
-        · simp [hg, huv, cherryCoeff, hua, hub, hva, hvb, hD u huS v hvS huv]
+        · simp [huv]
+        · simp [huv, hua, hub, hva, hvb, hD u huS v hvS huv]
       rw [Finset.sum_congr rfl this, Finset.sum_sub_distrib, Finset.sum_ite_eq]
       simp only [hu, ↓reduceIte]
-      rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
+      rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
       ring
-    rw [Finset.sum_congr rfl inner, ← Finset.mul_sum, Finset.sum_sub_distrib,
-      Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum]
+    rw [Finset.sum_congr rfl inner, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+      ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum]
     ring
-  rw [← hTdef, gab, gba, gaa, gbb, e1, e2, e3, e4, e5, hcard]
+  have hL := two_mul_cherryLength_eq S D ha hb hab
+  rw [← hTdef, dab, hrow, e5] at hL
+  rw [← mul_div_cancel_left₀ (cherryLength S D a b) (two_ne_zero' ℝ), hL, sum_split ha hb hab,
+    ← hTdef, hcard]
   field_simp
   ring
 

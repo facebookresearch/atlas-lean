@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Comonad/BarResolution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "015c7d661cce322578bac429f1e8d7e2e7ab142daa4c66ba22d61e47622b0c48", "rationale": "Atlas mathematical documentation specifies the cotriple resolution G^(n+1)A, its outer-indexed counit faces and comultiplication degeneracies, the counit augmentation, and maps natural in A. The counit is described correctly as coequalizing the two degree-one faces. All noncomment Lean tokens, category hypotheses, operator positions and independent universes are unchanged from the recorded upstream body; original source-origin fields and legal credits are retained.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "5d58481e21f072b4023e0b8a130ba3f8393dad891c2aa1310a955b6c37b28c3c"}
-  ]
-}

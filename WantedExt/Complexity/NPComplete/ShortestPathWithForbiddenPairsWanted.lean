@@ -26,8 +26,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ShortestPathWithForbiddenPairsDefs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -68,48 +68,26 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP` (`shortestPathWithForbiddenPairs_mem_NP`) and a polynomial-time many-one
+reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_shortestPathWithForbiddenPairs`. `Cslib.Complexity.NPHard.of_polyManyOneRed`,
+applied to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
-/-- An instance: vertex count `n`, edge list, the list of pairs `C`, the initial vertex `s`, the
-final vertex `f`, and the bound `K`. -/
-abbrev ShortestPathWithForbiddenPairsInstance := ℕ × List (ℕ × ℕ) × List (ℕ × ℕ) × ℕ × ℕ × ℕ
+/-- **SHORTEST PATH WITH FORBIDDEN PAIRS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted shortestPathWithForbiddenPairs_mem_NP :
+    shortestPathWithForbiddenPairsDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: the edge list is a simple graph on `0, …, n - 1`, the
-pairs, `s` and `f` use vertices below `n`, and `0 < K`. -/
-def WellFormed (i : ShortestPathWithForbiddenPairsInstance) : Prop :=
-  i.2.1.Nodup ∧ (∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (∀ c ∈ i.2.2.1, c.1 < i.1 ∧ c.2 < i.1) ∧ i.2.2.2.1 < i.1 ∧ i.2.2.2.2.1 < i.1 ∧
-      0 < i.2.2.2.2.2
+/-- **SAT reduces to SHORTEST PATH WITH FORBIDDEN PAIRS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- A simple path from `s` to `f` with at most `K` edges containing at most one vertex from
-each pair. -/
-def ShortestPathWithForbiddenPairsFeasible (i : ShortestPathWithForbiddenPairsInstance) :
-    Prop :=
-  ∃ p : List ℕ, p.head? = some i.2.2.2.1 ∧ p.getLast? = some i.2.2.2.2.1 ∧ p.Nodup ∧
-    p.IsChain (fun u v => (u, v) ∈ i.2.1 ∨ (v, u) ∈ i.2.1) ∧
-      (∀ c ∈ i.2.2.1, c.1 ∈ p → c.2 ∈ p → c.1 = c.2) ∧ p.length ≤ i.2.2.2.2.2 + 1
-
-open Classical in
-/-- SHORTEST PATH WITH FORBIDDEN PAIRS as a decision problem over bitstrings. -/
-noncomputable def shortestPathWithForbiddenPairsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ShortestPathWithForbiddenPairsInstance) x with
-  | some i => decide (WellFormed i ∧ ShortestPathWithForbiddenPairsFeasible i)
-  | none => false
-
-/-- **SHORTEST PATH WITH FORBIDDEN PAIRS is NP-complete.** Source: Crescenzi and Kann, SHORTEST
-PATH WITH FORBIDDEN PAIRS; Kann (1994); Gabow, Maheshwari and Osterweil (1976); Garey and Johnson
-(1979), [GT54]. -/
-public theorem_wanted shortestPathWithForbiddenPairs_npComplete :
-    shortestPathWithForbiddenPairsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L shortestPathWithForbiddenPairsDec
+For the underlying NP-hardness result: Crescenzi and Kann, SHORTEST PATH WITH FORBIDDEN PAIRS;
+Kann (1994); Gabow, Maheshwari and Osterweil (1976); Garey and Johnson (1979), [GT54]. -/
+public theorem_wanted satDec_polyManyOneRed_shortestPathWithForbiddenPairs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec shortestPathWithForbiddenPairsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ShortestPathWithForbiddenPairs

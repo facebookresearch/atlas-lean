@@ -18,7 +18,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -212,27 +212,31 @@ private theorem pi_mem_smul_top (π : R) (m : ℕ) (f : G → A)
   rw [Ideal.span_singleton_pow, Submodule.ideal_span_singleton_smul, Submodule.mem_smul_pointwise_iff_exists]
   exact ⟨b, Submodule.mem_top, funext fun g => by rw [Pi.smul_apply, hb g]⟩
 
+/-- Let `R` be a Noetherian commutative ring, `I` an ideal of `R`, and `M` and `P`
+additive commutative groups with `R`-module structures. If `P` is finite over `R`
+and `f : M →ₗ[R] P` is linear, there is a natural number `k` such that, for every
+`N : ℕ`, each element of `range f` in `I ^ (N + k) • ⊤` is the image under `f`
+of an element of `I ^ N • ⊤`. -/
+private theorem exists_pow_smul_preimage {M P : Type} [AddCommGroup M] [Module R M] [AddCommGroup P]
+    [Module R P] [IsNoetherianRing R] [Module.Finite R P] (I : Ideal R) (f : M →ₗ[R] P) :
+    ∃ k : ℕ, ∀ (N : ℕ) (y : P), y ∈ (I ^ (N + k) • ⊤ : Submodule R P) → y ∈ LinearMap.range f →
+      ∃ m ∈ (I ^ N • ⊤ : Submodule R M), f m = y := by
+  obtain ⟨k, hk⟩ := Ideal.exists_pow_inf_eq_pow_smul I (LinearMap.range f)
+  refine ⟨k, fun N y hy hyf => ?_⟩
+  have hmem : y ∈ (I ^ (N + k) • ⊤ ⊓ LinearMap.range f : Submodule R P) := ⟨hy, hyf⟩
+  rw [hk (N + k) (Nat.le_add_left k N), Nat.add_sub_cancel] at hmem
+  exact mem_pow_smul_map_iff I N f y (Submodule.smul_mono le_rfl inf_le_right hmem)
+
 private theorem exists_shift_invariant [IsNoetherianRing R] [Module.Finite R A]
     (hinv : ∀ a : A, (∀ g : G, g • a = a) → a ∈ Set.range (algebraMap R A)) (π : R) :
     ∃ k : ℕ, ∀ (N : ℕ) (a : A), (∀ g : G, g • a - a ∈ Ideal.span {algebraMap R A π ^ (N + k)}) →
       ∃ r : R, a - algebraMap R A r ∈ Ideal.span {algebraMap R A π ^ N} := by
   classical
-  obtain ⟨k, hk⟩ := Ideal.exists_pow_inf_eq_pow_smul (Ideal.span {π})
-    (LinearMap.range (delta (R := R) G) : Submodule R (G → A))
+  obtain ⟨k, hk⟩ := exists_pow_smul_preimage (M := A) (Ideal.span {π}) (delta (R := R) G)
   refine ⟨k, fun N a ha => ?_⟩
   have hδ : delta (R := R) G a ∈ ((Ideal.span {π}) ^ (N + k) • ⊤ : Submodule R (G → A)) :=
     pi_mem_smul_top G π (N + k) _ (fun g => (mem_span_pow_iff π (N + k) _).mp (by rw [delta_apply]; exact ha g))
-  have hmem : delta (R := R) G a ∈
-      ((Ideal.span {π}) ^ (N + k) • ⊤ ⊓ LinearMap.range (delta (R := R) G) : Submodule R (G → A)) :=
-    ⟨hδ, LinearMap.mem_range_self _ a⟩
-  have hk' := hk (N + k) (Nat.le_add_left k N)
-  rw [Nat.add_sub_cancel] at hk'
-  rw [hk'] at hmem
-  have hmem' : delta (R := R) G a ∈ ((Ideal.span {π}) ^ N • LinearMap.range (delta (R := R) G) : Submodule R (G → A)) :=
-    Submodule.smul_mono le_rfl inf_le_right hmem
-  obtain ⟨a', ha', hfa'⟩ :
-      ∃ m ∈ ((Ideal.span {π}) ^ N • ⊤ : Submodule R A), delta (R := R) G m = delta (R := R) G a :=
-    mem_pow_smul_map_iff (M := A) (P := G → A) (Ideal.span {π}) N (delta (R := R) G) (delta (R := R) G a) hmem'
+  obtain ⟨a', ha', hfa'⟩ := hk N (delta (R := R) G a) hδ (LinearMap.mem_range_self _ a)
   have hinv' : ∀ g : G, g • (a - a') = a - a' := by
     rw [← delta_eq_zero_iff (R := R) G, map_sub, hfa', sub_self]
   obtain ⟨r, hr⟩ := hinv _ hinv'
@@ -243,18 +247,10 @@ private theorem exists_shift_invariant [IsNoetherianRing R] [Module.Finite R A]
 private theorem exists_shift_base [IsNoetherianRing R] [Module.Finite R A] (hinj : Function.Injective (algebraMap R A)) (π : R) :
     ∃ k : ℕ, ∀ (N : ℕ) (r : R), algebraMap R A r ∈ Ideal.span {algebraMap R A π ^ (N + k)} → r ∈ Ideal.span {π ^ N} := by
   classical
-  obtain ⟨k, hk⟩ := Ideal.exists_pow_inf_eq_pow_smul (Ideal.span {π})
-    (LinearMap.range (Algebra.linearMap R A) : Submodule R A)
+  obtain ⟨k, hk⟩ := exists_pow_smul_preimage (Ideal.span {π}) (Algebra.linearMap R A)
   refine ⟨k, fun N r hr => ?_⟩
-  have hmem : algebraMap R A r ∈
-      ((Ideal.span {π}) ^ (N + k) • ⊤ ⊓ LinearMap.range (Algebra.linearMap R A) : Submodule R A) :=
-    ⟨(mem_span_pow_iff π (N + k) _).mp hr, LinearMap.mem_range_self (Algebra.linearMap R A) r⟩
-  have hk' := hk (N + k) (Nat.le_add_left k N)
-  rw [Nat.add_sub_cancel] at hk'
-  rw [hk'] at hmem
-  have hmem' : algebraMap R A r ∈ ((Ideal.span {π}) ^ N • LinearMap.range (Algebra.linearMap R A) : Submodule R A) :=
-    Submodule.smul_mono le_rfl inf_le_right hmem
-  obtain ⟨r', hr', hfr'⟩ := mem_pow_smul_map_iff (Ideal.span {π}) N (Algebra.linearMap R A) _ hmem'
+  obtain ⟨r', hr', hfr'⟩ := hk N (algebraMap R A r) ((mem_span_pow_iff π (N + k) _).mp hr)
+    (LinearMap.mem_range_self (Algebra.linearMap R A) r)
   have : r' = r := hinj hfr'
   subst this
   exact (mem_span_pow_iff_self π N r').mpr hr'

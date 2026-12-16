@@ -131,6 +131,16 @@ theorem obsLaw_Ioi_prod_univ (y : ℝ) :
     simp only [obsMap, Set.mem_preimage, Set.mem_prod, mem_Ioi, mem_univ, and_true, lt_min_iff]
   rw [this, Measure.prod_prod]
 
+/-- For measures `μ`, `ν` on `ℝ`, a measurable `A` and a relation `P`, integrating the
+`ν`-mass of `{t | c ∈ A ∧ P c t}` against `μ` is integrating the `ν`-mass of `{t | P c t}` over
+`A`. -/
+private lemma lintegral_measure_mem_and_eq_setLIntegral {μ ν : Measure ℝ} {A : Set ℝ}
+    (hA : MeasurableSet A) (P : ℝ → ℝ → Prop) :
+    ∫⁻ c, ν {t | c ∈ A ∧ P c t} ∂μ = ∫⁻ c in A, ν {t | P c t} ∂μ := by
+  rw [← lintegral_indicator hA]
+  refine lintegral_congr fun c => ?_
+  by_cases hc : c ∈ A <;> simp [hc]
+
 /-- **Censored observations**: for s-finite `μT`, `μC` and measurable `A`, the mass of
 `A × {false}` under the observed-data measure is `∫_A μT (c, ∞) dμC(c)` in `[0, ∞]`, the mass of
 `log T` above the censoring time integrated against `μC`. For independent probability laws this is
@@ -141,19 +151,12 @@ theorem obsLaw_prod_false {A : Set ℝ} (hA : MeasurableSet A) :
     ext ω
     simp only [obsMap, Set.mem_preimage, Set.mem_prod, mem_singleton_iff, decide_eq_false_iff_not,
       not_le]
-    change _ ↔ _ ∧ _
-    constructor
-    · rintro ⟨h1, h2⟩; rw [min_eq_right h2.le] at h1; exact ⟨h1, h2⟩
-    · rintro ⟨h1, h2⟩; rw [min_eq_right h2.le]; exact ⟨h1, h2⟩
+    exact and_congr_left fun h => by rw [min_eq_right h.le]
   have hm : MeasurableSet {ω : ℝ × ℝ | ω.2 ∈ A ∧ ω.2 < ω.1} :=
     (measurable_snd hA).inter (measurableSet_lt measurable_snd measurable_fst)
   rw [obsLaw, Measure.map_apply measurable_obsMap (hA.prod (measurableSet_singleton _)), hs,
-    Measure.prod_apply_symm hm, ← lintegral_indicator hA]
-  refine lintegral_congr fun c => ?_
-  by_cases hc : c ∈ A
-  · simp only [indicator_of_mem hc]
-    congr 1; ext t; simp [hc]
-  · simp [hc]
+    Measure.prod_apply_symm hm]
+  exact lintegral_measure_mem_and_eq_setLIntegral hA (fun c t => c < t)
 
 omit [SFinite μT] in
 /-- **Observed failures**: for any measure `μT`, an s-finite `μC` and measurable `A`, the mass of
@@ -165,19 +168,12 @@ theorem obsLaw_prod_true {A : Set ℝ} (hA : MeasurableSet A) :
   have hs : obsMap ⁻¹' (A ×ˢ {true}) = {ω | ω.1 ∈ A ∧ ω.1 ≤ ω.2} := by
     ext ω
     simp only [obsMap, Set.mem_preimage, Set.mem_prod, mem_singleton_iff, decide_eq_true_eq]
-    change _ ↔ _ ∧ _
-    constructor
-    · rintro ⟨h1, h2⟩; rw [min_eq_left h2] at h1; exact ⟨h1, h2⟩
-    · rintro ⟨h1, h2⟩; rw [min_eq_left h2]; exact ⟨h1, h2⟩
+    exact and_congr_left fun h => by rw [min_eq_left h]
   have hm : MeasurableSet {ω : ℝ × ℝ | ω.1 ∈ A ∧ ω.1 ≤ ω.2} :=
     (measurable_fst hA).inter (measurableSet_le measurable_fst measurable_snd)
   rw [obsLaw, Measure.map_apply measurable_obsMap (hA.prod (measurableSet_singleton _)), hs,
-    Measure.prod_apply hm, ← lintegral_indicator hA]
-  refine lintegral_congr fun t => ?_
-  by_cases ht : t ∈ A
-  · simp only [indicator_of_mem ht]
-    congr 1; ext c; simp [ht]
-  · simp [ht]
+    Measure.prod_apply hm]
+  exact lintegral_measure_mem_and_eq_setLIntegral hA (fun t c => t ≤ c)
 
 end ObservedLaw
 
@@ -298,10 +294,7 @@ private lemma hasFDerivAt_logLikContrib {f₀ f₀' S₀ : ℝ → ℝ} (σ y : 
     convert this using 1
     funext b; rw [div_eq_inv_mul]
   have hc := (hasDerivAt_logContribZ h).comp_hasFDerivAt β hu
-  have he : (fun β => logLikContrib f₀ S₀ σ (β ⬝ᵥ x) y δ) =
-      fun β => logContribZ f₀ S₀ δ ((y - β ⬝ᵥ x) / σ) - if δ then log σ else 0 := by
-    funext b; exact logLikContrib_eq f₀ S₀ σ _ y δ
-  rw [he]
+  simp only [logLikContrib_eq]
   refine (hc.sub_const (if δ then log σ else 0)).congr_fderiv ?_
   ext v
   simp only [Real.dotL_apply, dotProduct_smul, smul_eq_mul, FunLike.coe_smul,
@@ -353,10 +346,7 @@ private lemma hasDerivAt_logLikContrib_scale {f₀ f₀' S₀ : ℝ → ℝ} {σ
     convert this using 1
     funext s; rw [div_eq_mul_inv]
   have hc := (hasDerivAt_logContribZ h).comp σ hu
-  have he : (fun s => logLikContrib f₀ S₀ s η y δ) =
-      fun s => logContribZ f₀ S₀ δ ((y - η) / s) - if δ then log s else 0 := by
-    funext s; exact logLikContrib_eq f₀ S₀ s η y δ
-  rw [he]
+  simp only [logLikContrib_eq]
   cases δ
   · simp only [Bool.false_eq_true, ite_false, sub_zero]
     exact hc.congr_deriv (by field_simp)

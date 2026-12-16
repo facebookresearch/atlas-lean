@@ -116,6 +116,28 @@ theorem isSteadyState_cable (hm : 0 < rm) (hi : 0 < ri) (s : Set ℝ) (V₀ I₀
     field_simp
     ring
 
+/-- For a steady state on `[0, L]` with `ri > 0`, a length `l > 0` with `ri l² = rm` and a sign
+`c` with `c * c = 1`, the combination `(V + c ri l I) e^{c x / l}` is constant on `[0, L]`: for
+`x ∈ [0, L]`, `V x + c ri l I x = (V 0 + c ri l I 0) e^{-c x / l}`. -/
+private theorem IsSteadyState.add_mul_current_eq {L l c : ℝ} {V I : ℝ → ℝ}
+    (h : IsSteadyState rm ri (Icc 0 L) V I) (hi : 0 < ri) (hl : 0 < l) (hrm : ri * l ^ 2 = rm)
+    (hc : c * c = 1) {x : ℝ} (hx : x ∈ Icc 0 L) :
+    V x + c * (ri * l) * I x = (V 0 + c * (ri * l) * I 0) * exp (-(c * (x / l))) := by
+  have hdiv : ∀ y, HasDerivAt (fun y ↦ c * (y / l)) (c * (1 / l)) y := fun y ↦
+    ((hasDerivAt_id y).div_const l).const_mul c
+  have hw : ∀ y ∈ Icc 0 L, HasDerivWithinAt
+      (fun y ↦ (V y + c * (ri * l) * I y) * exp (c * (y / l))) 0 (Icc 0 L) y := by
+    intro y hy
+    have := ((h.hasDerivWithinAt_voltage y hy).add
+      ((h.hasDerivWithinAt_current y hy).const_mul (c * (ri * l)))).mul
+      ((hdiv y).exp.hasDerivWithinAt)
+    convert this using 1
+    simp only [Pi.add_apply]
+    rw [← hrm]; field_simp; linear_combination -(exp (c * y / l) * ri * I y * l) * hc
+  have hw' := eq_of_hasDerivWithinAt_zero hw x hx
+  simp only [zero_div, mul_zero, exp_zero, mul_one] at hw'
+  rw [← hw', mul_assoc _ (exp _), ← exp_add, add_neg_cancel, exp_zero, mul_one]
+
 /-- **Uniqueness on a finite cable.** A steady state on `[0, L]` is the transfer-form solution
 determined by its voltage `V 0` and axial current `I 0` at `x = 0`. -/
 theorem IsSteadyState.eq_cable_Icc {L : ℝ} {V I : ℝ → ℝ} (h : IsSteadyState rm ri (Icc 0 L) V I)
@@ -125,35 +147,10 @@ theorem IsSteadyState.eq_cable_Icc {L : ℝ} {V I : ℝ → ℝ} (h : IsSteadySt
   have hrm := mul_lengthConstant_sq hm hi
   have hr := charResistance_eq hm hi
   set l := lengthConstant rm ri with hl_def
-  have hdiv : ∀ y, HasDerivAt (fun y ↦ y / l) (1 / l) y := fun y ↦ (hasDerivAt_id y).div_const l
-  have h0 : (0 : ℝ) ∈ Icc 0 L := ⟨le_rfl, hx.1.trans hx.2⟩
-  -- `(V - ri λ I) e^{-x/λ}` and `(V + ri λ I) e^{x/λ}` are constant.
-  have hu : ∀ y ∈ Icc 0 L, HasDerivWithinAt (fun y ↦ (V y - ri * l * I y) * exp (-(y / l))) 0
-      (Icc 0 L) y := by
-    intro y hy
-    have := ((h.hasDerivWithinAt_voltage y hy).sub
-      ((h.hasDerivWithinAt_current y hy).const_mul (ri * l))).mul
-      ((hdiv y).neg.exp.hasDerivWithinAt)
-    convert this using 1
-    simp only [Pi.sub_apply]
-    rw [← hrm]; field_simp; ring
-  have hw : ∀ y ∈ Icc 0 L, HasDerivWithinAt (fun y ↦ (V y + ri * l * I y) * exp (y / l)) 0
-      (Icc 0 L) y := by
-    intro y hy
-    have := ((h.hasDerivWithinAt_voltage y hy).add
-      ((h.hasDerivWithinAt_current y hy).const_mul (ri * l))).mul
-      ((hdiv y).exp.hasDerivWithinAt)
-    convert this using 1
-    simp only [Pi.add_apply]
-    rw [← hrm]; field_simp; ring
-  have hu' := eq_of_hasDerivWithinAt_zero hu x hx
-  have hw' := eq_of_hasDerivWithinAt_zero hw x hx
-  simp only [zero_div, neg_zero, exp_zero, mul_one] at hu' hw'
-  have hE : exp (x / l) * exp (-(x / l)) = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
-  have hu'' : V x - ri * l * I x = (V 0 - ri * l * I 0) * exp (x / l) := by
-    linear_combination exp (x / l) * hu' - (V x - ri * l * I x) * hE
-  have hw'' : V x + ri * l * I x = (V 0 + ri * l * I 0) * exp (-(x / l)) := by
-    linear_combination exp (-(x / l)) * hw' - (V x + ri * l * I x) * hE
+  -- `V - ri λ I = (V 0 - ri λ I 0) e^{x/λ}` and `V + ri λ I = (V 0 + ri λ I 0) e^{-x/λ}`.
+  have hu'' := h.add_mul_current_eq hi hl hrm (c := -1) (by norm_num) hx
+  have hw'' := h.add_mul_current_eq hi hl hrm (c := 1) (by norm_num) hx
+  simp only [neg_mul, one_mul, neg_neg] at hu'' hw''
   simp only [cableVoltage, cableCurrent, cosh_eq, sinh_eq, hr, ← hl_def]
   have hril : ri * l ≠ 0 := mul_ne_zero hi.ne' hl.ne'
   constructor

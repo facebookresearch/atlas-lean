@@ -1,0 +1,9 @@
+# Ordered and unordered intersections agree without crossings
+
+For lists `u` and `v` such
+that `u` has no repeated entry and the set `matchPairs u v` of all index pairs of equal entries is
+colinear, `colinearMatchSize u v = |u.toFinset ∩ v.toFinset|`.
+
+## Sources
+
+- H. Išerić, C. Alkan, F. Hach and I. Numanagić, *Fast characterization of segmental duplication structure in multiple genome assemblies*, Algorithms Mol. Biol. 17 (2022), article 4, Methods, "Putative SD detection", proof of Lemma 1.

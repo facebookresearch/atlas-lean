@@ -20,7 +20,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Normed.Group.AddTorsor
 public import Mathlib.Analysis.Normed.Ring.Basic
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
-public import WantedExt.Geometry.SegmentVisibilityShared
+public import MathlibExt.Geometry.SegmentVisibilityShared
 
 @[expose] public section
 
@@ -29,7 +29,7 @@ namespace MathlibExt.Geometry.SegmentVisibilityHamiltonianCycleAMR131Problem0012
 /-!
 Source: S. K. Ghosh and P. P. Goswami, Unsolved problems in visibility graphs of points, segments
 and polygons, ACM Comput. Surv. 46 (2013), arXiv:1012.5187, Conjecture 14 (A. Mirzaian).
-UnsolvedMath record UM-00800543 (`AMR-131-0012`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00800543 (`AMR-131-0012`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Segments are given by an endpoint family `e : Fin (2m) → ℝ × ℝ`, segment `k` joining `e (2k)` and `e
 (2k + 1)`; they are nondegenerate and pairwise disjoint (closed segments). Two endpoints are

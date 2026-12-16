@@ -24,7 +24,7 @@ always exist a finite `p`-group `H` such that `Φ(H) ≅ [G, G]`?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.11 (Ya. G. Berkovich). UnsolvedMath
-record UM-00701203 (`KOU-16.11`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701203 (`KOU-16.11`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Φ(H)` is Mathlib's `frattini H` (the intersection of the maximal subgroups) and `[G, G]` is
 `commutator G`. The prime is universally quantified and `H` must be a `p`-group for the same prime,
@@ -185,7 +185,7 @@ private theorem square_mem_frattini {H : Type*} [Group H] [Finite H]
   rw [map_pow, ← hc]
   exact pow_card_eq_one'
 
-private theorem frattini_le_of_squares {H : Type*} [Group H] [Finite H]
+private theorem frattini_le_of_squares {H : Type*} [Group H]
     (K : Subgroup H) (hK : ∀ g : H, g ^ 2 ∈ K) : frattini H ≤ K := by
   -- A subgroup containing every square is normal and has an elementary abelian quotient.
   have hconj (a b : H) (hb : b ∈ K) : a * b * a⁻¹ ∈ K := by
@@ -465,10 +465,10 @@ private theorem frattini_not_equiv {H : Type*} [Group H] [Finite H] (hH : IsPGro
   exact (by decide : z.k ≠ false) hv
 
 /--
-**Derived subgroups of p-groups need not be Frattini subgroups of p-groups.** There exist a prime
-$p$ and a finite $p$-group $G$ such that for every finite $p$-group $H$, the Frattini subgroup
-$\Phi(H)$ of $H$ is not isomorphic to the derived subgroup $[G, G]$ of $G$. That is, the conjecture
-of Kourovka Problem 16.11 is false.
+**Negation of Berkovich's Frattini-subgroup conjecture (Kourovka 16.11), as a statement.**
+There exist a prime $p$ and a finite $p$-group $G$ such that for every finite $p$-group $H$, the
+Frattini subgroup $\Phi(H)$ of $H$ is not isomorphic to the derived subgroup $[G, G]$ of $G$. That
+is, the conjecture of Kourovka Problem 16.11 is false.
 
 Ionin and Semidetnov take $p = 2$ and $G$ the group SmallGroup(256, 511), whose derived subgroup
 is the Hall-Senior group 32/40 (a GAP computation); by a theorem of van der Waall and de Nijs, that

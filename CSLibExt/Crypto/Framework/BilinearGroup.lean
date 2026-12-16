@@ -108,14 +108,8 @@ theorem one_ne_zero (B : BilinearGroupData) : (1 : ZMod B.q) ≠ 0 := by
 
 /-- The target generator is nontrivial. -/
 theorem gT_ne_one (B : BilinearGroupData) : B.gT ≠ 1 := by
-  intro h
-  have h' : B.expT (Multiplicative.ofAdd (1 : ZMod B.q)) = 1 := h
-  have h2 : B.expT (Multiplicative.ofAdd (1 : ZMod B.q)) =
-      B.expT (Multiplicative.ofAdd (0 : ZMod B.q)) := by
-    rw [h', ofAdd_zero, map_one]
-  have h3 := B.expT.injective h2
-  have h4 : (1 : ZMod B.q) = 0 := by simpa using congrArg Multiplicative.toAdd h3
-  exact B.one_ne_zero h4
+  rw [gT, Ne, MulEquiv.map_eq_one_iff, ofAdd_eq_one]
+  exact B.one_ne_zero
 
 /-- The pairing of the generators is the target generator. -/
 theorem e_g1_g2 (B : BilinearGroupData) : B.e B.g1 B.g2 = B.gT := by
@@ -137,19 +131,8 @@ theorem map_mul_left (B : BilinearGroupData) (x₁ x₂ : B.G1) (y : B.G2) :
   obtain ⟨a₂, rfl⟩ := B.exp1.surjective x₂
   obtain ⟨b, rfl⟩ := B.exp2.surjective y
   rw [← ofAdd_toAdd a₁, ← ofAdd_toAdd a₂, ← ofAdd_toAdd b]
-  have hmul : B.exp1 (Multiplicative.ofAdd a₁.toAdd) *
-      B.exp1 (Multiplicative.ofAdd a₂.toAdd) =
-      B.exp1 (Multiplicative.ofAdd a₁.toAdd * Multiplicative.ofAdd a₂.toAdd) :=
-    (map_mul _ _ _).symm
-  rw [hmul, ← ofAdd_add, B.compat, B.compat, B.compat]
-  have hmulT : B.expT (Multiplicative.ofAdd (a₁.toAdd * b.toAdd)) *
-      B.expT (Multiplicative.ofAdd (a₂.toAdd * b.toAdd)) =
-      B.expT (Multiplicative.ofAdd (a₁.toAdd * b.toAdd) *
-        Multiplicative.ofAdd (a₂.toAdd * b.toAdd)) := (map_mul _ _ _).symm
-  rw [hmulT, ← ofAdd_add]
-  have hring : (a₁.toAdd + a₂.toAdd) * b.toAdd =
-      a₁.toAdd * b.toAdd + a₂.toAdd * b.toAdd := add_mul _ _ _
-  rw [hring]
+  rw [← map_mul B.exp1, ← ofAdd_add, B.compat, B.compat, B.compat, add_mul,
+    ofAdd_add, map_mul]
 
 /-- The pairing is multiplicative in its second argument. -/
 theorem map_mul_right (B : BilinearGroupData) (x : B.G1) (y₁ y₂ : B.G2) :
@@ -158,19 +141,8 @@ theorem map_mul_right (B : BilinearGroupData) (x : B.G1) (y₁ y₂ : B.G2) :
   obtain ⟨b₁, rfl⟩ := B.exp2.surjective y₁
   obtain ⟨b₂, rfl⟩ := B.exp2.surjective y₂
   rw [← ofAdd_toAdd a, ← ofAdd_toAdd b₁, ← ofAdd_toAdd b₂]
-  have hmul : B.exp2 (Multiplicative.ofAdd b₁.toAdd) *
-      B.exp2 (Multiplicative.ofAdd b₂.toAdd) =
-      B.exp2 (Multiplicative.ofAdd b₁.toAdd * Multiplicative.ofAdd b₂.toAdd) :=
-    (map_mul _ _ _).symm
-  rw [hmul, ← ofAdd_add, B.compat, B.compat, B.compat]
-  have hmulT : B.expT (Multiplicative.ofAdd (a.toAdd * b₁.toAdd)) *
-      B.expT (Multiplicative.ofAdd (a.toAdd * b₂.toAdd)) =
-      B.expT (Multiplicative.ofAdd (a.toAdd * b₁.toAdd) *
-        Multiplicative.ofAdd (a.toAdd * b₂.toAdd)) := (map_mul _ _ _).symm
-  rw [hmulT, ← ofAdd_add]
-  have hring : a.toAdd * (b₁.toAdd + b₂.toAdd) =
-      a.toAdd * b₁.toAdd + a.toAdd * b₂.toAdd := mul_add _ _ _
-  rw [hring]
+  rw [← map_mul B.exp2, ← ofAdd_add, B.compat, B.compat, B.compat, mul_add,
+    ofAdd_add, map_mul]
 
 /-- The pairing kills the identity on the left. -/
 theorem e_one_left (B : BilinearGroupData) (y : B.G2) : B.e 1 y = 1 := by
@@ -194,13 +166,8 @@ theorem eq_one_of_forall_e_eq_one_left (B : BilinearGroupData) (x : B.G1)
   obtain ⟨a, rfl⟩ := B.exp1.surjective x
   rw [← ofAdd_toAdd a] at h ⊢
   have h2 := h (B.exp2 (Multiplicative.ofAdd (1 : ZMod B.q)))
-  rw [B.compat, mul_one] at h2
-  have h3 : B.expT (Multiplicative.ofAdd a.toAdd) =
-      B.expT (Multiplicative.ofAdd (0 : ZMod B.q)) := by
-    rw [h2, ofAdd_zero, map_one]
-  have h4 := B.expT.injective h3
-  have h5 : a.toAdd = 0 := by simpa using congrArg Multiplicative.toAdd h4
-  rw [h5, ofAdd_zero, map_one]
+  rw [B.compat, mul_one, MulEquiv.map_eq_one_iff, ofAdd_eq_one] at h2
+  rw [h2, ofAdd_zero, map_one]
 
 /-- The right kernel of the pairing is trivial. -/
 theorem eq_one_of_forall_e_eq_one_right (B : BilinearGroupData) (y : B.G2)
@@ -208,13 +175,8 @@ theorem eq_one_of_forall_e_eq_one_right (B : BilinearGroupData) (y : B.G2)
   obtain ⟨b, rfl⟩ := B.exp2.surjective y
   rw [← ofAdd_toAdd b] at h ⊢
   have h2 := h (B.exp1 (Multiplicative.ofAdd (1 : ZMod B.q)))
-  rw [B.compat, one_mul] at h2
-  have h3 : B.expT (Multiplicative.ofAdd b.toAdd) =
-      B.expT (Multiplicative.ofAdd (0 : ZMod B.q)) := by
-    rw [h2, ofAdd_zero, map_one]
-  have h4 := B.expT.injective h3
-  have h5 : b.toAdd = 0 := by simpa using congrArg Multiplicative.toAdd h4
-  rw [h5, ofAdd_zero, map_one]
+  rw [B.compat, one_mul, MulEquiv.map_eq_one_iff, ofAdd_eq_one] at h2
+  rw [h2, ofAdd_zero, map_one]
 
 /-- Power law for the pairing. -/
 theorem e_pow (B : BilinearGroupData) (x : B.G1) (y : B.G2) (m n : ℕ) :
@@ -417,26 +379,9 @@ theorem sdhCheck_iff (B : BilinearGroupData) (x c : ZMod B.q)
     B.e h (B.exp2 (Multiplicative.ofAdd (x + c))) = B.e B.g1 B.g2 ↔
       h = B.exp1 (Multiplicative.ofAdd ((x + c)⁻¹)) := by
   obtain ⟨a, rfl⟩ := B.exp1.surjective h
-  rw [← ofAdd_toAdd a, B.compat, B.e_g1_g2]
-  have hT : B.expT (Multiplicative.ofAdd (a.toAdd * (x + c))) = B.gT ↔
-      a.toAdd * (x + c) = 1 := by
-    have hgT : B.gT = B.expT (Multiplicative.ofAdd (1 : ZMod B.q)) := rfl
-    rw [hgT]
-    constructor
-    · intro heq
-      have hinj := B.expT.injective heq
-      simpa using congrArg Multiplicative.toAdd hinj
-    · intro heq
-      rw [heq]
-  have h1 : B.exp1 (Multiplicative.ofAdd a.toAdd) =
-      B.exp1 (Multiplicative.ofAdd ((x + c)⁻¹)) ↔ a.toAdd = (x + c)⁻¹ := by
-    constructor
-    · intro heq
-      have hinj := B.exp1.injective heq
-      simpa using congrArg Multiplicative.toAdd hinj
-    · intro heq
-      rw [heq]
-  rw [hT, h1]
+  rw [← ofAdd_toAdd a, B.compat, B.e_g1_g2, gT]
+  -- Strip the injective maps `expT`, `exp1` and `ofAdd` from both equations.
+  simp only [EmbeddingLike.apply_eq_iff_eq]
   have hsinv : (x + c)⁻¹ * (x + c) = 1 := ZMod.inv_mul_of_unit _ hu
   constructor
   · intro hmul

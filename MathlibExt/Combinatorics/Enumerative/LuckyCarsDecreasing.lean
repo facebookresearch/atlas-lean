@@ -163,24 +163,20 @@ private lemma column_cut_unique {a b c d : List DyckStep} (h : a ++ c = b ++ d)
   have noShort {a b c d : List DyckStep} (h : a ++ c = b ++ d)
       (hc : a.count D = b.count D) (hb : AtColumn b) : ¬ a.length < b.length := by
     intro hlt
-    have he := congrArg (List.take a.length) h
-    rw [List.take_left, List.take_append_of_le_length hlt.le] at he
-    let e := b.drop a.length
-    have hbe : a ++ e = b := by rw [he]; exact List.take_append_drop ..
-    have he' : e ≠ [] := by simp [e, Nat.not_le.mpr hlt]
+    obtain ⟨e, rfl⟩ := List.prefix_of_prefix_length_le (h ▸ List.prefix_append a c)
+      (List.prefix_append b d) hlt.le
+    have he' : e ≠ [] := by rintro rfl; simp at hlt
     have hzero : e.count D = 0 := by
-      rw [← hbe, List.count_append] at hc
+      rw [List.count_append] at hc
       omega
-    have hlast := hb.resolve_left (by intro heq; simp [heq] at hlt)
-    rw [← hbe, List.getLast?_append_of_ne_nil _ he'] at hlast
+    have hlast := hb.resolve_left (List.append_ne_nil_of_right_ne_nil a he')
+    rw [List.getLast?_append_of_ne_nil _ he'] at hlast
     obtain ⟨r, hr⟩ := List.getLast?_eq_some_iff.mp hlast
     rw [hr] at hzero
     simp at hzero
   have hl := not_lt.mp (noShort h hc hb)
   have hr := not_lt.mp (noShort h.symm hc.symm ha)
-  have he := congrArg (List.take a.length) h
-  rw [List.take_left, hr.antisymm hl, List.take_left] at he
-  exact he
+  exact (List.append_inj h (hr.antisymm hl)).1
 
 -- Prefixes of the spliced list are prefixes of the outer list with a (possibly empty)
 -- prefix of the inserted word added. The displayed index skips the inserted steps.
@@ -244,15 +240,14 @@ private lemma nested_cut_unique {b b' : DyckWord} {c c' : List DyckStep}
     have hp := DyckWord.IsNested.nest (p := v)
     have hs : 0 < u.nest.toList.length := by simp [DyckWord.nest]
     have hn := hp.2 hs hlt
-    have ht := congrArg (List.take u.nest.toList.length) h
-    rw [List.take_left, List.take_append_of_le_length hlt.le] at ht
-    rw [← ht, u.nest.count_U_eq_count_D] at hn
+    obtain ⟨e, he⟩ := List.prefix_of_prefix_length_le (h ▸ List.prefix_append u.nest.toList s)
+      (List.prefix_append v.nest.toList t) hlt.le
+    rw [← he, List.take_left, u.nest.count_U_eq_count_D] at hn
     exact (lt_irrefl _) hn
   have hl := (not_lt.mp (noShort h.symm)).antisymm (not_lt.mp (noShort h))
-  have he := congrArg (List.take b.nest.toList.length) h
-  rw [List.take_left, hl, List.take_left] at he
+  obtain ⟨he, hc⟩ := List.append_inj h hl
   have hb : b.nest = b'.nest := DyckWord.ext he
-  refine ⟨?_, List.append_cancel_left (he ▸ h)⟩
+  refine ⟨?_, hc⟩
   simpa using congrArg DyckWord.insidePart hb
 
 private abbrev ColumnDyck (n j : ℕ) :=

@@ -118,40 +118,16 @@ lemma bc43_farWitness_rank_not_injective (ω : ConfigSpace (Sym2 (Site d))) (n :
   refine hinj x₀ hx0box htri0 z₀ hz0box htriz0 hx0z0 hconnxz ?_
   simp only [ite_eq_right hne, ite_eq_right hz0y0]
 
-set_option linter.unusedVariables false in
 lemma bc43_rootWardRootParent_no_farParent_trap
     (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ y₀ z₀ : Site d} (hx0box : x₀ ∈ box d n) (htri0 : IsTrifurcation d ω x₀)
     (hz0box : z₀ ∈ box d n) (htriz0 : IsTrifurcation d ω z₀)
-    (hne : x₀ ≠ y₀) (hz0y0 : z₀ ≠ y₀) (hx0z0 : x₀ ≠ z₀) (hconnxz : Connected d ω x₀ z₀)
-    (hfar : ¬ Connected d (removeSite y₀ ω) x₀ z₀) :
+    (hne : x₀ ≠ y₀) (hz0y0 : z₀ ≠ y₀) (hx0z0 : x₀ ≠ z₀) (hconnxz : Connected d ω x₀ z₀) :
     bc43_RootWardRootParent ω n
       (fun w => toLex (if w = y₀ then (1 : ℕ) else 0, (0 : ℕ))) (fun _ => z₀) := by
   intro hinj
   exact absurd hinj
     (bc43_farWitness_rank_not_injective ω n hx0box htri0 hz0box htriz0 hne hz0y0 hx0z0 hconnxz)
-
-lemma bc43_rootWardRootParent_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (rank : Site d → ℕ ×ₗ ℕ) (par : Site d → Site d)
-    (hno : ∀ x, x ∈ box d n → ¬ IsTrifurcation d ω x) :
-    bc43_RootWardRootParent ω n rank par := by
-  intro _hinj x hxbox htri; exact absurd htri (hno x hxbox)
-
-set_option linter.unusedVariables false in
-lemma bc43_rootWardRootParent_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    {x₀ y₀ : Site d}
-    (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀)
-    (hx0y0 : x₀ ≠ y₀) :
-    ∀ (rank : Site d → ℕ ×ₗ ℕ), bc43_RootWardRootParent ω n rank (fun _ => x₀) := by
-  intro rank _hinj x hxbox htri y hybox htriy hxy hconn hlt hxpar _hpbox _hptri hadj _hprank
-  simp only at hxpar hadj
-  rcases htwo x hxbox htri with hx | hx
-  · exact absurd hx hxpar
-  · rcases htwo y hybox htriy with hy | hy
-    · rw [hy] at hadj
-      exact absurd hadj (bc37_armAdjacent_irrefl ω n x₀)
-    · rw [hx, hy] at hxy
-      exact absurd rfl hxy
 
 set_option linter.unusedVariables false in
 lemma bc43_rootWardRootParent_of_twoTrif_allPar (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
@@ -176,6 +152,19 @@ lemma bc43_rootWardRootParent_of_twoTrif_allPar (ω : ConfigSpace (Sym2 (Site d)
   · rw [hx, hp]
   · exact absurd (hx.trans hy.symm) hxy
   · exact absurd (hx.trans hy.symm) hxy
+
+lemma bc43_rootWardRootParent_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    (rank : Site d → ℕ ×ₗ ℕ) (par : Site d → Site d)
+    (hno : ∀ x, x ∈ box d n → ¬ IsTrifurcation d ω x) :
+    bc43_RootWardRootParent ω n rank par := by
+  intro _hinj x hxbox htri; exact absurd htri (hno x hxbox)
+
+lemma bc43_rootWardRootParent_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    {x₀ y₀ : Site d}
+    (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀)
+    (hx0y0 : x₀ ≠ y₀) :
+    ∀ (rank : Site d → ℕ ×ₗ ℕ), bc43_RootWardRootParent ω n rank (fun _ => x₀) :=
+  fun rank => bc43_rootWardRootParent_of_twoTrif_allPar ω n htwo hx0y0 rank (fun _ => x₀)
 
 lemma bc43_exists_rootedArmForest_mem (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) :
     ∃ (rank : Site d → ℕ ×ₗ ℕ) (par : Site d → Site d),

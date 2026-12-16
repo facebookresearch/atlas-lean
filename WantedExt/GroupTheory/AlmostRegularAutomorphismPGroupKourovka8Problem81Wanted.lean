@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.AlmostRegularAutomorphismPGroupKourovka8Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.81 (B.
-Hartley). UnsolvedMath record UM-00700529 (`KOU-8.81`), dataset ulamai/UnsolvedMath v1.8.0.
+Hartley). UnsolvedMath record UM-00700529 (`KOU-8.81`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Groups are finite types; `α : MulAut G` has order `q` (`orderOf α`), and `C_G(α)` is the set of
 fixed points. "Nilpotent of class at most `c`" is `Subgroup.upperCentralSeries H c = ⊤`. A bound "by

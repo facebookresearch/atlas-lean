@@ -30,6 +30,9 @@ times are `E n / q (Y n)` and the jump times are their partial sums.
 
 ## Main results
 
+* `JumpHold.map_inputMeasure_step`, `JumpHold.ae_step_mem_support`: the `k`-th step moves each
+  state `x` according to the jump law `P x`, so almost surely every step sends every state into
+  the support of its jump law (on a countable state space with measurable singletons).
 * `JumpHold.jumpTime_succ_eq`: first-step decomposition of the jump times.
 * `JumpHold.path_eq_ctmcJumpChain`: with positive rates and nonnegative clocks, the path at a
   time `s` with `T k ≤ s < T (k + 1)` is the jump chain `Y k`.
@@ -77,6 +80,42 @@ noncomputable def inputMeasure (P : S → PMF S) : Measure (ℕ → (S → S) ×
 instance (P : S → PMF S) : IsProbabilityMeasure (inputMeasure P) := by
   unfold inputMeasure
   infer_instance
+
+/-- **The steps of the jump–hold chain move along the jump kernel.** Under the input law
+`inputMeasure P`, the image `ξ_k x` of a state `x` by the `k`-th step has law `P x`.
+
+Source: derived here, from the jump chain / holding time construction (J. R. Norris, *Markov
+Chains*, 1997, §2.6). -/
+theorem map_inputMeasure_step (P : S → PMF S) (k : ℕ) (x : S) :
+    (inputMeasure P).map (fun ω => (ω k).1 x) = (P x).toMeasure := by
+  have hprob : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
+  have h1 : (fun ω : ℕ → (S → S) × ℝ => (ω k).1 x) =
+      (fun ξ : S → S => ξ x) ∘ Prod.fst ∘ fun ω => ω k := rfl
+  rw [h1, ← Measure.map_map (measurable_pi_apply x) (measurable_fst.comp (measurable_pi_apply k)),
+    ← Measure.map_map measurable_fst (measurable_pi_apply k), inputMeasure,
+    Measure.infinitePi_map_eval, stepMeasure, Measure.map_fst_prod, measure_univ, one_smul,
+    Measure.infinitePi_map_eval]
+
+/-- **The steps of the jump–hold chain follow the support of the jump kernel.** On a countable
+state space with measurable singletons, almost surely under `inputMeasure P` every step sends every
+state `x` into the support of its jump law `P x`.
+
+Source: derived here, from the jump chain / holding time construction (J. R. Norris, *Markov
+Chains*, 1997, §2.6). -/
+theorem ae_step_mem_support [Countable S] [MeasurableSingletonClass S] (P : S → PMF S) :
+    ∀ᵐ ω ∂inputMeasure P, ∀ k x, (ω k).1 x ∈ (P x).support := by
+  rw [ae_all_iff]
+  intro k
+  rw [ae_all_iff]
+  intro x
+  have hF : Measurable fun ω : ℕ → (S → S) × ℝ => (ω k).1 x :=
+    (measurable_pi_apply x).comp (measurable_pi_apply k).fst
+  rw [ae_iff]
+  have hset : {ω : ℕ → (S → S) × ℝ | ¬ (ω k).1 x ∈ (P x).support} =
+      (fun ω => (ω k).1 x) ⁻¹' (P x).supportᶜ := by ext; simp
+  rw [hset, ← Measure.map_apply hF (MeasurableSet.of_discrete).compl, map_inputMeasure_step,
+    PMF.toMeasure_apply_eq_zero_iff _ (MeasurableSet.of_discrete).compl]
+  exact disjoint_compl_right
 
 end Measure
 

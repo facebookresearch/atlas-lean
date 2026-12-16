@@ -14,6 +14,7 @@ public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Topology.Instances.Matrix
 
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
@@ -21,7 +22,9 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 `Matrix.deriv_det_eq_trace_adjugate_mul` is Jacobi's formula. `Matrix.hasDerivAt_det_one_add_smul`
 is its first-order term at the identity, over any nontrivially normed field: the derivative of
-`s ↦ det (1 + s • M)` at `0` is `tr M`. -/
+`s ↦ det (1 + s • M)` at `0` is `tr M`. `DifferentiableAt.matrix_det`, the differentiable
+counterpart of Mathlib's `Continuous.matrix_det`, says that the determinant of a matrix whose
+entries are differentiable at a point is differentiable there. -/
 
 @[expose] public section
 
@@ -68,3 +71,17 @@ theorem Matrix.hasDerivAt_det_one_add_smul {𝕜 n : Type*} [NontriviallyNormedF
   filter_upwards with s
   dsimp [p]
   simp [eval_det, ← Matrix.smul_eq_mul_diagonal]
+
+/-- **The determinant of a matrix with differentiable entries is differentiable.** Let `𝕜` be a
+nontrivially normed field and `A : 𝕜 → Matrix n n 𝕜` a square matrix whose entries
+`t ↦ A t i j` are all differentiable at `t₀`. Then `t ↦ det (A t)` is differentiable at `t₀`.
+
+Source: derived here from the permutation expansion of the determinant (`Matrix.det_apply`), a
+finite sum of products of entries; the counterpart of Mathlib's `Continuous.matrix_det`. -/
+theorem DifferentiableAt.matrix_det {𝕜 n : Type*} [NontriviallyNormedField 𝕜] [Fintype n]
+    [DecidableEq n] {A : 𝕜 → Matrix n n 𝕜} {t₀ : 𝕜}
+    (hA : ∀ i j, DifferentiableAt 𝕜 (fun t => A t i j) t₀) :
+    DifferentiableAt 𝕜 (fun t => (A t).det) t₀ := by
+  simp only [Matrix.det_apply, Units.smul_def, zsmul_eq_mul]
+  exact DifferentiableAt.fun_sum fun σ _ =>
+    (DifferentiableAt.fun_finsetProd fun i _ => hA (σ i) i).const_mul _

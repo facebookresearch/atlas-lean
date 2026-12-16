@@ -569,9 +569,7 @@ private theorem subst_polylogRev_tildeData (D : LandenData)
       (tildeData D).polylogRev β γ l := by
   have hφ := hasSubst_neg_X_mul (mk fun m => (D.c₀ - D.d₀) ^ m)
   induction l using LandenData.polylogRev.induct with
-  | case1 =>
-    rw [LandenData.polylogRev, LandenData.polylogRev, ← coe_substAlgHom hφ, map_zero]
-  | case2 tail =>
+  | case1 | case2 =>
     rw [LandenData.polylogRev, LandenData.polylogRev, ← coe_substAlgHom hφ, map_zero]
   | case3 =>
     rw [LandenData.polylogRev, LandenData.polylogRev, subst_integralDivX,
@@ -582,11 +580,7 @@ private theorem subst_polylogRev_tildeData (D : LandenData)
     · rw [landenFormSeries, map_sub, ← coeff_zero_eq_constantCoeff_apply,
         ← coeff_zero_eq_constantCoeff_apply]
       simp [linearFractionalPoleSeries]
-  | case4 r rs ih =>
-    rw [LandenData.polylogRev, LandenData.polylogRev, subst_integralDivX, subst_mul hφ, ih,
-      ← mul_assoc, mul_subst_formSeries D hD]
-    rw [map_mul, constantCoeff_polylogRev, mul_zero]
-  | case5 n rs ih =>
+  | case4 r rs ih | case5 n rs ih =>
     rw [LandenData.polylogRev, LandenData.polylogRev, subst_integralDivX, subst_mul hφ, ih,
       ← mul_assoc, mul_subst_formSeries D hD]
     rw [map_mul, constantCoeff_polylogRev, mul_zero]
@@ -784,17 +778,13 @@ private theorem polylogRev_tilde (β₁ β₂ γ₁ γ₂ : ℝ) (l : List ℕ) 
     (tildeData classicalData).polylogRev ![β₁, β₂] ![γ₁, γ₂] l =
       -classicalData.polylogRev ![β₁, β₁ - β₂] ![γ₁, γ₁ - γ₂] l := by
   induction l using LandenData.polylogRev.induct with
-  | case1 => simp only [LandenData.polylogRev.eq_1, neg_zero]
-  | case2 tail => simp only [LandenData.polylogRev.eq_2, neg_zero]
+  | case1 | case2 => simp only [LandenData.polylogRev, neg_zero]
   | case3 =>
     rw [LandenData.polylogRev.eq_3, LandenData.polylogRev.eq_3, ← integralDivX_neg]
     norm_num [classicalData, tildeData, landenFormSeries,
       linearFractionalPoleSeries_zero_right, pole_neg_one_neg_one]
-  | case4 r rs ih =>
-    rw [LandenData.polylogRev.eq_4, LandenData.polylogRev.eq_4, formSeries_tilde, ih, mul_neg,
-      integralDivX_neg]
-  | case5 n rs ih =>
-    rw [LandenData.polylogRev.eq_5, LandenData.polylogRev.eq_5, formSeries_tilde, ih, mul_neg,
+  | case4 r rs ih | case5 n rs ih =>
+    rw [LandenData.polylogRev, LandenData.polylogRev, formSeries_tilde, ih, mul_neg,
       integralDivX_neg]
 
 end generalizedMultiplePolylog_landen_connection_classical

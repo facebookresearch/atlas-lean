@@ -138,21 +138,11 @@ private theorem satisfies_congr_literals {first second : Nat → Bool} {formula 
     (hagrees : ∀ clause ∈ formula, ∀ literal ∈ clause,
       first literal.1 = second literal.1) :
     formula.Satisfies first ↔ formula.Satisfies second := by
-  constructor
-  · intro hsatisfies clause hclause
-    obtain ⟨literal, hliteral, heq⟩ := hsatisfies clause hclause
-    refine ⟨literal, hliteral, ?_⟩
-    change second literal.1 = literal.2
-    change first literal.1 = literal.2 at heq
-    rw [← hagrees clause hclause literal hliteral]
-    exact heq
-  · intro hsatisfies clause hclause
-    obtain ⟨literal, hliteral, heq⟩ := hsatisfies clause hclause
-    refine ⟨literal, hliteral, ?_⟩
-    change first literal.1 = literal.2
-    change second literal.1 = literal.2 at heq
-    rw [hagrees clause hclause literal hliteral]
-    exact heq
+  have hvars : ∀ x ∈ formula.vars, first x = second x := by
+    intro x hx
+    obtain ⟨clause, hclause, polarity, hliteral⟩ := CNF.mem_vars.mp hx
+    exact hagrees clause hclause (x, polarity) hliteral
+  exact ⟨CNF.satisfies_congr hvars, CNF.satisfies_congr fun x hx => (hvars x hx).symm⟩
 
 private theorem splitClause_vars :
     ∀ (fresh : List Nat) (clause : CNFClause),

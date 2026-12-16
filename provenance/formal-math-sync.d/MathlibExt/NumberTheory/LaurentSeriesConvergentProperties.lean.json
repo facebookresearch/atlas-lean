@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/LaurentSeriesConvergentProperties.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6d71f436a41d8a1cb4e626132ad6a1e1d9d1e31e09cd3bc34e50ceaaec5df434", "rationale": "Moved from WantedExt/NumberTheory/LaurentSeriesBoundedPartialQuotientsWanted.lean when the basic properties of convergents were proved, preserving the theorem name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/LaurentSeriesBoundedPartialQuotientsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Rename the helper namespace to `LaurentConvergent`, expose `denominator_step` and `residual_order`, and add polynomial witnesses for convergent numerators and denominators."}
-  ]
-}

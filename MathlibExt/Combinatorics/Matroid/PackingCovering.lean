@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `lean/ComparatorChallenges/InfiniteMatroid.lean` (OpenAI, `openai/math` at `3344da59`):
-Copyright (c) OpenAI.
+The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: OpenAI (no individual authors are named in the source).
 Adapted portion: `Matroid.HasPackingCovering`.

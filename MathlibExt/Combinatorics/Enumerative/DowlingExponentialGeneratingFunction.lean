@@ -128,6 +128,15 @@ private theorem hasSum_dobinski (n : ℕ) :
   refine sum_congr rfl fun k _ => ?_
   ring
 
+/-- `e^{(2j + 1)z} / (2^j j!) = e^z (e^{2z} / 2)^j / j!` for complex `z` and `j : ℕ`. -/
+private theorem exp_two_mul_add_one_div (z : ℂ) (j : ℕ) :
+    1 / (2 ^ j * (j.factorial : ℂ)) * Complex.exp ((2 * j + 1) * z) =
+      Complex.exp z * ((Complex.exp (2 * z) / 2) ^ j / j.factorial) := by
+  rw [show (2 * (j : ℂ) + 1) * z = j * (2 * z) + z by ring, Complex.exp_add,
+    Complex.exp_nat_mul, div_pow]
+  have : ((j.factorial : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
+  field_simp
+
 -- The double series of norms `∑_{j, n} ((2j + 1)‖x‖)^n / (2^j j! n!)` converges.
 private theorem summable_norm_double (x : ℂ) :
     Summable (fun p : ℕ × ℕ =>
@@ -138,16 +147,12 @@ private theorem summable_norm_double (x : ℂ) :
     fun j => (hasSum_rexp _).mul_left _
   refine (summable_prod_of_nonneg fun p => by positivity).mpr
     ⟨fun j => (hGj j).summable, ?_⟩
-  have h : ∀ j : ℕ, ∑' n : ℕ,
-      1 / (2 ^ j * (j.factorial : ℝ)) * (((2 * j + 1) * ‖x‖) ^ n / n.factorial) =
-      Real.exp ‖x‖ * ((Real.exp (2 * ‖x‖) / 2) ^ j / j.factorial) := by
-    intro j
-    rw [(hGj j).tsum_eq, show (2 * (j : ℝ) + 1) * ‖x‖ = j * (2 * ‖x‖) + ‖x‖ by ring,
-      Real.exp_add, Real.exp_nat_mul, div_pow]
-    have : ((j.factorial : ℕ) : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
-    field_simp
-  simp only [h]
-  exact ((hasSum_rexp _).mul_left _).summable
+  refine ((hasSum_rexp (Real.exp (2 * ‖x‖) / 2)).mul_left (Real.exp ‖x‖)).summable.congr
+    fun j => ?_
+  rw [(hGj j).tsum_eq]
+  apply Complex.ofReal_injective
+  push_cast
+  exact (exp_two_mul_add_one_div (‖x‖ : ℂ) j).symm
 
 -- The double series `∑_{j, n} (2j + 1)^n x^n / (2^j j! n!)` converges absolutely.
 private theorem summable_double (x : ℂ) :
@@ -169,13 +174,7 @@ private theorem hasSum_double_fst (x : ℂ) (j : ℕ) :
       (2 * (j : ℂ) + 1) ^ n / (2 ^ j * j.factorial) * (x ^ n / n.factorial))
       (Complex.exp x * ((Complex.exp (2 * x) / 2) ^ j / j.factorial)) := by
   have h := (hasSum_cexp ((2 * (j : ℂ) + 1) * x)).mul_left (1 / (2 ^ j * (j.factorial : ℂ)))
-  have hval : 1 / (2 ^ j * (j.factorial : ℂ)) * Complex.exp ((2 * j + 1) * x) =
-      Complex.exp x * ((Complex.exp (2 * x) / 2) ^ j / j.factorial) := by
-    rw [show (2 * (j : ℂ) + 1) * x = j * (2 * x) + x by ring, Complex.exp_add,
-      Complex.exp_nat_mul, div_pow]
-    have : ((j.factorial : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
-    field_simp
-  rw [hval] at h
+  rw [exp_two_mul_add_one_div x j] at h
   refine h.congr_fun fun n => ?_
   rw [mul_pow]
   ring

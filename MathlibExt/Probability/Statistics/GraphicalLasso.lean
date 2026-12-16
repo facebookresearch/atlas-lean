@@ -45,6 +45,12 @@ matrix `Matrix.of fun _ _ => ρ` is the original problem.
   `existsUnique_isGraphicalLassoEstimate` allows nonnegative penalties `Pᵢⱼ` with positive
   diagonal, and `IsGraphicalLassoEstimate.unique` gives uniqueness alone for any nonnegative
   penalties and any `S`.
+* `existsUnique_isGraphicalLassoEstimate_of_offDiag_pos`: **unpenalized diagonal**: for positive
+  semidefinite `S` with positive diagonal and penalties `Pᵢⱼ ≥ 0` that are positive off the
+  diagonal, the estimate exists and is unique, even when `S` is singular and `Pᵢᵢ = 0`.
+  `exists_isGraphicalLassoEstimate_iff`: for symmetric `S` and symmetric nonnegative `P`, an
+  estimate exists iff some positive definite `W` has `|Wᵢⱼ - Sᵢⱼ| ≤ Pᵢⱼ` for all `i, j`
+  (`existsUnique_isGraphicalLassoEstimate_of_abs_sub_le` is the sufficiency, with uniqueness).
 * `isGraphicalLassoEstimate_const_iff`: **optimality conditions**: for `ρ ≥ 0`, symmetric `S` and
   positive definite `Θ`, `Θ` is the estimate iff `Θ⁻¹ - S - ρ Γ = 0` for some `Γ` with
   `Γᵢⱼ = sign Θᵢⱼ` where `Θᵢⱼ ≠ 0` and `Γᵢⱼ ∈ [-1, 1]` where `Θᵢⱼ = 0`.
@@ -60,10 +66,13 @@ matrix `Matrix.of fun _ _ => ρ` is the original problem.
 For entrywise nonnegative `P` the objective is strictly concave on positive definite matrices: for
 positive definite `A ≠ B`, `log det B < log det A + tr (A⁻¹ (B - A))`
 (`Matrix.PosDef.log_det_mul_le_trace` and its equality case), which gives uniqueness, and with the
-subgradient inequality of `|·|` the sufficiency of the optimality conditions. For existence, with
-`Pᵢⱼ ≥ 0`, `Pᵢᵢ > 0` and positive semidefinite `S`, a positive definite `Θ` at least as good as `1`
-has `tr (S Θ) ≥ 0`, so `log det Θ` is bounded below, while `log det Θ ≤ ∑ᵢ Pᵢᵢ Θᵢᵢ / 2 + c` bounds
-its diagonal and hence, by `|Θᵢⱼ| ≤ (Θᵢᵢ + Θⱼⱼ) / 2`, all its entries: such matrices form a compact
+subgradient inequality of `|·|` the sufficiency of the optimality conditions. For existence, let
+`W` be positive definite with `|Wᵢⱼ - Sᵢⱼ| ≤ Pᵢⱼ` (`W = S + diag (Pᵢᵢ)` for `Pᵢᵢ > 0` and positive
+semidefinite `S`, `W = (1 - t) S + t diag (Sᵢᵢ)` for an unpenalized diagonal). Then
+`tr (S Θ) + ∑ᵢⱼ Pᵢⱼ |Θᵢⱼ| ≥ tr (W Θ) ≥ 0` for positive definite `Θ`, so a positive definite `Θ` at
+least as good as `1` has `log det Θ` bounded below, while `log det Θ ≤ tr (W Θ) / 2 + c` bounds
+`tr (W Θ)`, hence (as `W ≥ μ I` for some `μ > 0`) the diagonal of `Θ` and, by
+`|Θᵢⱼ| ≤ (Θᵢᵢ + Θⱼⱼ) / 2`, all its entries: such matrices form a compact
 set on which the objective is continuous. For necessity, and for the diagonal identities, the
 objective is differentiated at the estimate along the symmetric directions `Eₖₗ + Eₗₖ` and `Eₖₖ`,
 using `d/dt log det (Θ + t H) = tr (Θ⁻¹ H)` at `t = 0` (`Matrix.hasDerivAt_det_one_add_smul`).
@@ -220,62 +229,73 @@ private theorem abs_apply_le [Finite ι] {Θ : Matrix ι ι ℝ} (hΘ : Θ.PosSe
   rw [abs_le]
   constructor <;> nlinarith
 
-/-- For a penalty matrix with `Pᵢⱼ ≥ 0` and `Pᵢᵢ > 0` and a positive semidefinite `S`, a positive
-definite `Θ` whose objective is at least `c` has `exp c ≤ det Θ` and entries bounded by a constant
-depending only on `c`, `P` and the dimension. -/
-private theorem bound_of_le_obj {P S : Matrix ι ι ℝ} (hP : ∀ i j, 0 ≤ P i j) (hPd : ∀ i, 0 < P i i)
-    (hS : S.PosSemidef) (c : ℝ) :
+omit [DecidableEq ι] in
+/-- For a symmetric `Θ` and matrices with `|Wᵢⱼ - Sᵢⱼ| ≤ Pᵢⱼ`,
+`tr (W Θ) ≤ tr (S Θ) + ∑ᵢⱼ Pᵢⱼ |Θᵢⱼ|`. -/
+private theorem trace_mul_le_add {P S W Θ : Matrix ι ι ℝ} (hWS : ∀ i j, |W i j - S i j| ≤ P i j)
+    (hΘ : Θ.IsHermitian) : (W * Θ).trace ≤ (S * Θ).trace + ∑ i, ∑ j, P i j * |Θ i j| := by
+  have hΘs : ∀ i j, Θ j i = Θ i j := fun i j => by simpa using hΘ.apply i j
+  have h : (W * Θ).trace - (S * Θ).trace = ∑ i, ∑ j, (W i j - S i j) * Θ i j := by
+    simp only [trace, diag_apply, Matrix.mul_apply, ← sum_sub_distrib]
+    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by rw [hΘs]; ring
+  have hle : ∑ i, ∑ j, (W i j - S i j) * Θ i j ≤ ∑ i, ∑ j, P i j * |Θ i j| :=
+    sum_le_sum fun i _ => sum_le_sum fun j _ => (le_abs_self _).trans <| by
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_right (hWS i j) (abs_nonneg _)
+  linarith
+
+open scoped MatrixOrder in
+/-- For a positive definite `W` with `|Wᵢⱼ - Sᵢⱼ| ≤ Pᵢⱼ`, a positive definite `Θ` whose objective
+is at least `c` has `exp c ≤ det Θ` and entries bounded by a constant depending only on `c`, `W`
+and the dimension. -/
+private theorem bound_of_le_obj {P S W : Matrix ι ι ℝ} (hW : W.PosDef)
+    (hWS : ∀ i j, |W i j - S i j| ≤ P i j) (c : ℝ) :
     ∃ R : ℝ, 1 ≤ R ∧ ∀ Θ : Matrix ι ι ℝ, Θ.PosDef → c ≤ obj P S Θ →
       exp c ≤ Θ.det ∧ ∀ i j, |Θ i j| ≤ R := by
-  set C : ℝ := -c - Fintype.card ι - ∑ i, log (P i i / 2)
-  refine ⟨1 + ∑ k, |2 * C / P k k|, le_add_of_nonneg_right (sum_nonneg fun _ _ => abs_nonneg _),
-    fun Θ hΘ hc => ?_⟩
-  have htr := trace_mul_nonneg hS hΘ.posSemidef
-  have hdiag : ∀ i, 0 ≤ Θ i i := fun i => hΘ.diag_pos.le
-  have hpen : ∑ i, P i i * Θ i i ≤ ∑ i, ∑ j, P i j * |Θ i j| := by
-    refine sum_le_sum fun i _ => ?_
-    rw [← abs_of_nonneg (hdiag i)]
-    exact single_le_sum (f := fun j => P i j * |Θ i j|) (fun j _ => mul_nonneg (hP i j)
-      (abs_nonneg _)) (mem_univ i)
-  have hlog : c + ∑ i, P i i * Θ i i ≤ log Θ.det := by
+  have hlog : ∀ Θ : Matrix ι ι ℝ, Θ.PosDef → c ≤ obj P S Θ →
+      c + (W * Θ).trace ≤ log Θ.det := fun Θ hΘ hc => by
+    have := trace_mul_le_add hWS hΘ.1
     unfold obj gaussLogLik at hc
     linarith
-  refine ⟨?_, ?_⟩
-  · rw [← exp_log hΘ.det_pos]
-    refine exp_le_exp.2 ?_
-    have : 0 ≤ ∑ i, P i i * Θ i i := sum_nonneg fun i _ => mul_nonneg (hP i i) (hdiag i)
-    linarith
-  -- upper bound on `log det Θ` from the log-determinant trace inequality
-  have hD : (diagonal fun i => P i i / 2).PosDef :=
-    posDef_diagonal_iff.2 fun i => by linarith [hPd i]
-  have hup := hΘ.log_det_mul_le_trace hD
-  rw [det_diagonal, log_mul hΘ.det_pos.ne' (prod_ne_zero_iff.2 fun i _ => by linarith [hPd i]),
-    log_prod fun i _ => by linarith [hPd i]] at hup
-  have htrD : (Θ * diagonal fun i => P i i / 2).trace = (∑ i, P i i * Θ i i) / 2 := by
-    simp only [trace, diag_apply, mul_diagonal, sum_div]
-    exact sum_congr rfl fun i _ => by ring
-  rw [htrD] at hup
-  have hsum : ∑ i, P i i * Θ i i ≤ 2 * C := by
+  have hdet : ∀ Θ : Matrix ι ι ℝ, Θ.PosDef → c ≤ obj P S Θ → exp c ≤ Θ.det := fun Θ hΘ hc => by
+    rw [← exp_log hΘ.det_pos]
+    exact exp_le_exp.2 (by linarith [hlog Θ hΘ hc, trace_mul_nonneg hW.posSemidef hΘ.posSemidef])
+  rcases isEmpty_or_nonempty ι with hι | hι
+  · exact ⟨1, le_rfl, fun Θ hΘ hc => ⟨hdet Θ hΘ hc, fun i => isEmptyElim i⟩⟩
+  -- `W ≥ μ I` for some `μ > 0`
+  obtain ⟨μ, hμ, hμW⟩ := (CFC.exists_pos_algebraMap_le_iff W
+    (isHermitian_iff_isSelfAdjoint.1 hW.1)).2 fun x hx => hW.isStrictlyPositive.spectrum_pos hx
+  rw [Algebra.algebraMap_eq_smul_one, le_iff] at hμW
+  set C : ℝ := -c - Fintype.card ι - log ((1 / 2 : ℝ) • W).det
+  refine ⟨1 + 2 * |C| / μ, le_add_of_nonneg_right (div_nonneg (by positivity) hμ.le),
+    fun Θ hΘ hc => ⟨hdet Θ hΘ hc, fun i j => ?_⟩⟩
+  -- `log det Θ ≤ tr (W Θ) / 2 + c'` bounds `tr (W Θ)`, hence the trace of `Θ`
+  have hW2 : ((1 / 2 : ℝ) • W).PosDef := hW.smul (by norm_num)
+  have hup := hΘ.log_det_mul_le_trace hW2
+  rw [log_mul hΘ.det_pos.ne' hW2.det_pos.ne', Matrix.mul_smul, trace_smul, smul_eq_mul,
+    trace_mul_comm] at hup
+  have htrW : (W * Θ).trace ≤ 2 * C := by
+    have := hlog Θ hΘ hc
     simp only [C]
     linarith
-  have hkk : ∀ k, Θ k k ≤ ∑ k, |2 * C / P k k| := fun k => by
-    have hk : P k k * Θ k k ≤ 2 * C :=
-      (single_le_sum (f := fun i => P i i * Θ i i) (fun i _ => mul_nonneg (hP i i) (hdiag i))
-        (mem_univ k)).trans hsum
-    calc Θ k k ≤ 2 * C / P k k := by
-          rw [le_div_iff₀ (hPd k)]
-          linarith
-      _ ≤ |2 * C / P k k| := le_abs_self _
-      _ ≤ _ := single_le_sum (f := fun k => |2 * C / P k k|) (fun _ _ => abs_nonneg _)
-          (mem_univ k)
-  intro i j
+  have htr : μ * Θ.trace ≤ (W * Θ).trace := by
+    have h0 := trace_mul_nonneg hμW hΘ.posSemidef
+    rw [Matrix.sub_mul, trace_sub, Matrix.smul_mul, Matrix.one_mul, trace_smul,
+      smul_eq_mul] at h0
+    linarith
+  have hkk : ∀ k, Θ k k ≤ 2 * |C| / μ := fun k => by
+    have hk : Θ k k ≤ Θ.trace :=
+      single_le_sum (f := fun i => Θ i i) (fun i _ => hΘ.diag_pos.le) (mem_univ k)
+    have := mul_le_mul_of_nonneg_left hk hμ.le
+    rw [le_div_iff₀ hμ]
+    linarith [le_abs_self C]
   have := abs_apply_le hΘ.posSemidef i j
   linarith [hkk i, hkk j]
 
-private theorem exists_isGraphicalLassoEstimate {P S : Matrix ι ι ℝ} (hP : ∀ i j, 0 ≤ P i j)
-    (hPd : ∀ i, 0 < P i i) (hS : S.PosSemidef) : ∃ Θ, IsGraphicalLassoEstimate P S Θ := by
+private theorem exists_isGraphicalLassoEstimate {P S W : Matrix ι ι ℝ} (hW : W.PosDef)
+    (hWS : ∀ i j, |W i j - S i j| ≤ P i j) : ∃ Θ, IsGraphicalLassoEstimate P S Θ := by
   set c := obj P S 1
-  obtain ⟨R, hR1, hR⟩ := bound_of_le_obj hP hPd hS c
+  obtain ⟨R, hR1, hR⟩ := bound_of_le_obj hW hWS c
   set K : Set (Matrix ι ι ℝ) := {Θ | Θ.PosSemidef ∧ exp c ≤ Θ.det ∧ ∀ i j, |Θ i j| ≤ R}
   have hKclosed : IsClosed K := by
     simp only [K, Set.ofPred_and, Set.ofPred_forall]
@@ -288,10 +308,9 @@ private theorem exists_isGraphicalLassoEstimate {P S : Matrix ι ι ℝ} (hP : �
     (isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc).of_isClosed_subset
       hKclosed hKbox
   have hc0 : c ≤ 0 := by
-    have hpen : 0 ≤ ∑ i, ∑ j, P i j * |(1 : Matrix ι ι ℝ) i j| :=
-      sum_nonneg fun i _ => sum_nonneg fun j _ => mul_nonneg (hP i j) (abs_nonneg _)
-    simp only [c, obj, gaussLogLik, det_one, log_one, Matrix.mul_one]
-    linarith [hS.trace_nonneg]
+    have := trace_mul_le_add hWS (isHermitian_one (n := ι) (α := ℝ))
+    simp only [c, obj, gaussLogLik, det_one, log_one, Matrix.mul_one] at this ⊢
+    linarith [hW.posSemidef.trace_nonneg]
   have h1K : (1 : Matrix ι ι ℝ) ∈ K := by
     refine ⟨PosSemidef.one, by rw [det_one]; exact exp_le_one_iff.2 hc0, fun i j => ?_⟩
     rw [Matrix.one_apply]
@@ -628,8 +647,26 @@ matrices. This extends Theorem 1 of Banerjee, El Ghaoui and d'Aspremont, the cas
 penalty (`existsUnique_isGraphicalLassoEstimate_const`). -/
 theorem existsUnique_isGraphicalLassoEstimate {P S : Matrix ι ι ℝ} (hP : ∀ i j, 0 ≤ P i j)
     (hPd : ∀ i, 0 < P i i) (hS : S.PosSemidef) : ∃! Θ, IsGraphicalLassoEstimate P S Θ := by
-  obtain ⟨Θ, hΘ⟩ := exists_isGraphicalLassoEstimate hP hPd hS
+  have hW : (S + diagonal fun i => P i i).PosDef :=
+    PosDef.posSemidef_add hS (posDef_diagonal_iff.2 hPd)
+  obtain ⟨Θ, hΘ⟩ := exists_isGraphicalLassoEstimate hW fun i j => by
+    rw [Matrix.add_apply, add_sub_cancel_left]
+    by_cases h : i = j
+    · subst h
+      rw [diagonal_apply_eq, abs_of_pos (hPd i)]
+    · rw [diagonal_apply_ne _ h, abs_zero]
+      exact hP i j
   exact ⟨Θ, hΘ, fun Θ' hΘ' => hΘ'.unique hP hΘ⟩
+
+/-- **Existence of the weighted graphical lasso estimate from a positive definite matrix near
+`S`**: if some positive definite `W` satisfies `|Wᵢⱼ - Sᵢⱼ| ≤ Pᵢⱼ` for all `i, j` (which forces
+`Pᵢⱼ ≥ 0`), the estimate exists and is unique. Neither `S` nor `P` needs to be symmetric, and `S`
+need not be positive semidefinite. -/
+theorem existsUnique_isGraphicalLassoEstimate_of_abs_sub_le {P S W : Matrix ι ι ℝ}
+    (hW : W.PosDef) (hWS : ∀ i j, |W i j - S i j| ≤ P i j) :
+    ∃! Θ, IsGraphicalLassoEstimate P S Θ := by
+  obtain ⟨Θ, hΘ⟩ := exists_isGraphicalLassoEstimate hW hWS
+  exact ⟨Θ, hΘ, fun Θ' hΘ' => hΘ'.unique (fun i j => (abs_nonneg _).trans (hWS i j)) hΘ⟩
 
 /-- **Optimality conditions for the weighted graphical lasso** (Friedman, Hastie and Tibshirani,
 equation (2.6) and Remark 2.1): let the penalty matrix `P` be symmetric with nonnegative entries
@@ -642,6 +679,65 @@ theorem isGraphicalLassoEstimate_iff {P S Θ : Matrix ι ι ℝ} (hP0 : ∀ i j,
       (∀ i j, Θ i j ≠ 0 → Γ i j = Real.sign (Θ i j)) ∧
       (∀ i j, Θ i j = 0 → Γ i j ∈ Set.Icc (-1) 1) ∧ Θ⁻¹ - S - P ⊙ Γ = 0 :=
   ⟨exists_subgradient hP0 hP hS, fun ⟨_, h₁, h₂, h₃⟩ => of_subgradient hP0 hΘ h₁ h₂ h₃⟩
+
+/-- **Existence criterion for the weighted graphical lasso**: for a symmetric penalty matrix `P`
+with nonnegative entries and a symmetric `S`, an estimate exists iff some positive definite `W`
+satisfies `|Wᵢⱼ - Sᵢⱼ| ≤ Pᵢⱼ` for all `i, j`. At an estimate `Θ`, the optimality conditions make
+`W = Θ⁻¹` such a matrix. -/
+theorem exists_isGraphicalLassoEstimate_iff {P S : Matrix ι ι ℝ} (hP0 : ∀ i j, 0 ≤ P i j)
+    (hP : P.IsSymm) (hS : S.IsSymm) :
+    (∃ Θ, IsGraphicalLassoEstimate P S Θ) ↔
+      ∃ W : Matrix ι ι ℝ, W.PosDef ∧ ∀ i j, |W i j - S i j| ≤ P i j := by
+  refine ⟨fun ⟨Θ, hΘ⟩ => ⟨Θ⁻¹, hΘ.1.inv, fun i j => ?_⟩, fun ⟨W, hW, hWS⟩ =>
+    (existsUnique_isGraphicalLassoEstimate_of_abs_sub_le hW hWS).exists⟩
+  obtain ⟨Γ, hsign, hbox, hkkt⟩ := (isGraphicalLassoEstimate_iff hP0 hP hS hΘ.1).1 hΘ
+  have h := congrFun (congrFun hkkt i) j
+  simp only [Matrix.sub_apply, hadamard_apply, Matrix.zero_apply] at h
+  have hΓ : |Γ i j| ≤ 1 := by
+    by_cases h0 : Θ i j = 0
+    · exact abs_le.2 (hbox i j h0)
+    · rw [hsign i j h0]
+      rcases lt_or_gt_of_ne h0 with h' | h'
+      · simp [Real.sign_of_neg h']
+      · simp [Real.sign_of_pos h']
+  rw [show Θ⁻¹ i j - S i j = P i j * Γ i j by linarith, abs_mul, abs_of_nonneg (hP0 i j)]
+  exact mul_le_of_le_one_right (hP0 i j) hΓ
+
+/-- **Existence with an unpenalized diagonal**: for a positive semidefinite `S` with positive
+diagonal and a penalty matrix with `Pᵢⱼ ≥ 0` and `Pᵢⱼ > 0` for `i ≠ j`, the estimate exists and is
+unique, whatever the diagonal penalties (`Pᵢᵢ = 0` included) and even when `S` is singular:
+`W = (1 - t) S + t diag (Sᵢᵢ)` is positive definite and satisfies `|Wᵢⱼ - Sᵢⱼ| ≤ Pᵢⱼ` for small
+`t > 0`. -/
+theorem existsUnique_isGraphicalLassoEstimate_of_offDiag_pos {P S : Matrix ι ι ℝ}
+    (hP : ∀ i j, 0 ≤ P i j) (hPo : ∀ i j, i ≠ j → 0 < P i j) (hS : S.PosSemidef)
+    (hSd : ∀ i, 0 < S i i) : ∃! Θ, IsGraphicalLassoEstimate P S Θ := by
+  set M : ℝ := ∑ i, ∑ j, |S i j| / P i j
+  have hterm : ∀ i j, 0 ≤ |S i j| / P i j := fun i j => div_nonneg (abs_nonneg _) (hP i j)
+  have hM : 0 ≤ M := sum_nonneg fun i _ => sum_nonneg fun j _ => hterm i j
+  set t : ℝ := 1 / (1 + M)
+  have ht0 : 0 < t := div_pos one_pos (by linarith)
+  have ht1 : t ≤ 1 := by
+    rw [div_le_one (by linarith)]
+    linarith
+  refine existsUnique_isGraphicalLassoEstimate_of_abs_sub_le
+    (W := (1 - t) • S + t • diagonal fun i => S i i)
+    (PosDef.posSemidef_add (hS.smul (by linarith)) ((posDef_diagonal_iff.2 hSd).smul ht0))
+    fun i j => ?_
+  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+  by_cases h : i = j
+  · subst h
+    rw [diagonal_apply_eq, show (1 - t) * S i i + t * S i i - S i i = 0 by ring, abs_zero]
+    exact hP i i
+  · rw [diagonal_apply_ne _ h, mul_zero, add_zero,
+      show (1 - t) * S i j - S i j = -(t * S i j) by ring, abs_neg, abs_mul, abs_of_pos ht0]
+    have hPij := hPo i j h
+    have hle : |S i j| / P i j ≤ M :=
+      (single_le_sum (f := fun j => |S i j| / P i j) (fun j _ => hterm i j) (mem_univ j)).trans
+        (single_le_sum (f := fun i => ∑ j, |S i j| / P i j)
+          (fun i _ => sum_nonneg fun j _ => hterm i j) (mem_univ i))
+    rw [div_le_iff₀ hPij] at hle
+    rw [show t * |S i j| = |S i j| / (1 + M) by simp only [t]; ring, div_le_iff₀ (by linarith)]
+    linarith
 
 /-- **The diagonal of the weighted graphical lasso covariance estimate**: the estimate `Θ` has
 `(Θ⁻¹)ᵢᵢ = Sᵢᵢ + Pᵢᵢ` for every `i`, since `Θᵢᵢ > 0`. In particular `(Θ⁻¹)ᵢᵢ = Sᵢᵢ` when the

@@ -433,25 +433,29 @@ private theorem cyclicTotalDifferentialAux_single_self (m : ℕ)
       Pi.single_eq_of_ne (by omega), map_zero, add_zero,
       cyclicBicomplexVertical_of_even Even.zero]
 
+/-- A cochain `ψ` in row `m` is cyclic if and only if the total differential of `ψ`, placed in
+column zero of row `m`, vanishes in row `m`. -/
+private theorem cyclicTotalDifferentialAux_single_apply_self_eq_zero_iff {m : ℕ}
+    {ψ : MultilinearMap (RingHom.id R) (fun _ : Fin (m + 1) ↦ A) M} :
+    cyclicTotalDifferentialAux R A M m (Pi.single m ψ) m = 0 ↔ ψ ∈ cyclicCochains R A M m := by
+  rw [(cyclicTotalDifferentialAux_single_self m ψ).1, ← LinearMap.mem_ker,
+    ker_one_sub_cyclicOperator]
+
 /-- The inclusion into column zero commutes with the differentials: the total differential of a
 cyclic cochain `φ` is `(1 - λ) φ = 0` in column one plus `b φ` in column zero. -/
 @[simp]
 theorem cyclicTotalDifferential_cyclicCochainsToTotal {m : ℕ} (φ : cyclicCochains R A M m) :
     cyclicTotalDifferential R A M m (cyclicCochainsToTotal R A M m φ) =
       cyclicCochainsToTotal R A M (m + 1) (cyclicHochschildCoboundary R A M m φ) := by
-  obtain ⟨hcyc, hb⟩ := cyclicTotalDifferentialAux_single_self m φ.1
-  have hφ : (1 - cyclicOperator R A M m) φ.1 = 0 := by
-    rw [← LinearMap.mem_ker, ker_one_sub_cyclicOperator]
-    exact φ.2
   apply Subtype.ext
   rw [coe_cyclicTotalDifferential, coe_cyclicCochainsToTotal_apply, coe_cyclicCochainsToTotal_apply,
     coe_cyclicHochschildCoboundary_apply,
     eq_single_of_forall_lt
       (cyclicTotalDifferentialAux_mem (single_mem_cyclicTotalCochains le_rfl _))
-      fun q hq ↦ ?_, hb]
+      fun q hq ↦ ?_, (cyclicTotalDifferentialAux_single_self m φ.1).2]
   rcases Nat.lt_succ_iff_lt_or_eq.1 hq with hq | rfl
   · exact cyclicTotalDifferentialAux_single_apply_of_lt m hq φ.1
-  · rw [hcyc, hφ]
+  · exact cyclicTotalDifferentialAux_single_apply_self_eq_zero_iff.2 φ.2
 
 omit [IsScalarTower R A A] [SMulCommClass R A A] in
 /-- In row `q + 1` of a total cochain `x` of degree `m`, the horizontal differential out of the
@@ -616,10 +620,9 @@ private theorem exists_hochschildCoboundary_eq_of_cyclicTotalDifferentialAux_eq_
           rw [hyφ, Pi.single_eq_of_ne (by omega)]
       refine ⟨ψ, ?_⟩
       rwa [map_add, cyclicTotalDifferentialAux_cyclicTotalDifferentialAux hu, add_zero] at hyφ
-  obtain ⟨hcyc, hb⟩ := cyclicTotalDifferentialAux_single_self m ψ
-  rw [hψ, Pi.single_eq_of_ne (Nat.lt_succ_self m).ne] at hcyc
-  rw [hψ, Pi.single_eq_same] at hb
-  exact ⟨ψ, by rw [← ker_one_sub_cyclicOperator]; exact hcyc.symm, hb.symm⟩
+  refine ⟨ψ, cyclicTotalDifferentialAux_single_apply_self_eq_zero_iff.1 ?_, ?_⟩
+  · rw [hψ, Pi.single_eq_of_ne (Nat.lt_succ_self m).ne]
+  · rw [← (cyclicTotalDifferentialAux_single_self m ψ).2, hψ, Pi.single_eq_same]
 
 end Reduction
 
@@ -679,11 +682,8 @@ private theorem exists_cyclicCochainsToTotal_eq_of_zero (x : cyclicTotalCochains
     (hx : cyclicTotalDifferential R A M 0 x = 0) :
     ∃ φ, cyclicCochainsToTotal R A M 0 φ = x := by
   have hx0 := eq_single_of_forall_lt x.2 fun q hq ↦ absurd hq (Nat.not_lt_zero q)
-  have h := (cyclicTotalDifferentialAux_single_self 0 (x.1 0)).1
-  rw [← hx0, ← coe_cyclicTotalDifferential, hx, Submodule.coe_zero, Pi.zero_apply] at h
-  refine ⟨⟨x.1 0, ?_⟩, Subtype.ext ?_⟩
-  · rw [← ker_one_sub_cyclicOperator]
-    exact h.symm
+  refine ⟨⟨x.1 0, cyclicTotalDifferentialAux_single_apply_self_eq_zero_iff.1 ?_⟩, Subtype.ext ?_⟩
+  · rw [← hx0, ← coe_cyclicTotalDifferential, hx, Submodule.coe_zero, Pi.zero_apply]
   · rw [coe_cyclicCochainsToTotal_apply]
     exact hx0.symm
 
@@ -698,12 +698,10 @@ private theorem exists_cyclicCochainsToTotal_add_cyclicTotalDifferential_eq {m :
     rw [← coe_cyclicTotalDifferential, hx, Submodule.coe_zero]
   obtain ⟨y, hy, w, hw⟩ := exists_eq_single_add_cyclicTotalDifferentialAux hR x.2
     fun q _ ↦ by rw [hx', Pi.zero_apply]
-  have h := (cyclicTotalDifferentialAux_single_self (m + 1) w).1
-  rw [eq_sub_of_add_eq hw.symm, map_sub, hx',
-    cyclicTotalDifferentialAux_cyclicTotalDifferentialAux hy, sub_zero, Pi.zero_apply] at h
-  refine ⟨⟨w, ?_⟩, ⟨y, hy⟩, Subtype.ext ?_⟩
-  · rw [← ker_one_sub_cyclicOperator]
-    exact h.symm
+  refine ⟨⟨w, cyclicTotalDifferentialAux_single_apply_self_eq_zero_iff.1 ?_⟩, ⟨y, hy⟩,
+    Subtype.ext ?_⟩
+  · rw [eq_sub_of_add_eq hw.symm, map_sub, hx',
+      cyclicTotalDifferentialAux_cyclicTotalDifferentialAux hy, sub_zero, Pi.zero_apply]
   · rw [Submodule.coe_add, coe_cyclicCochainsToTotal_apply, coe_cyclicTotalDifferential]
     exact hw.symm
 

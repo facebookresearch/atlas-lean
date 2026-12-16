@@ -190,26 +190,24 @@ private theorem hasDerivAt_one_sub_exp_mul (y s : ℝ) :
     HasDerivAt (fun s => 1 - exp (-2 * s * y)) (-(exp (-2 * s * y) * (-2 * 1 * y))) s :=
   ((((hasDerivAt_id' s).const_mul (-2)).mul_const y).exp).const_sub 1
 
-private theorem dslope_one_sub_exp_ne_zero (σ : ℝ) :
-    dslope (fun s => 1 - exp (-2 * s * 1)) 0 σ ≠ 0 := by
+/-- `kimuraSlope σ = 2 / dslope (s ↦ 1 - exp (-2 s)) 0 σ` for every real `σ`. -/
+private theorem kimuraSlope_eq_two_div_dslope :
+    kimuraSlope = fun σ => 2 / dslope (fun s => 1 - exp (-2 * s * 1)) 0 σ := by
+  funext σ
   rcases eq_or_ne σ 0 with rfl | hσ
   · rw [dslope_same, (hasDerivAt_one_sub_exp_mul 1 0).deriv]
-    simp
-  · rw [dslope_of_ne _ hσ, slope_def_field]
+    simp [kimuraSlope]
+  · rw [dslope_of_ne _ hσ, slope_def_field, kimuraSlope, ite_eq_right hσ]
+    have hn := one_sub_exp_ne_zero hσ
     simp only [mul_zero, exp_zero, sub_self, sub_zero, mul_one]
-    exact div_ne_zero (one_sub_exp_ne_zero hσ) hσ
+    field_simp
+
+private theorem dslope_one_sub_exp_ne_zero (σ : ℝ) :
+    dslope (fun s => 1 - exp (-2 * s * 1)) 0 σ ≠ 0 := fun h =>
+  (kimuraSlope_pos σ).ne' (by simp only [kimuraSlope_eq_two_div_dslope, h, div_zero])
 
 private theorem continuousAt_kimuraSlope_zero : ContinuousAt kimuraSlope 0 := by
-  have h : kimuraSlope = fun σ => 2 / dslope (fun s => 1 - exp (-2 * s * 1)) 0 σ := by
-    funext σ
-    rcases eq_or_ne σ 0 with rfl | hσ
-    · rw [dslope_same, (hasDerivAt_one_sub_exp_mul 1 0).deriv]
-      simp [kimuraSlope]
-    · rw [dslope_of_ne _ hσ, slope_def_field, kimuraSlope, ite_eq_right hσ]
-      have hn := one_sub_exp_ne_zero hσ
-      simp only [mul_zero, exp_zero, sub_self, sub_zero, mul_one]
-      field_simp
-  rw [h]
+  rw [kimuraSlope_eq_two_div_dslope]
   exact continuousAt_const.div
     (continuousAt_dslope_same.2 (hasDerivAt_one_sub_exp_mul 1 0).differentiableAt)
     (dslope_one_sub_exp_ne_zero 0)
