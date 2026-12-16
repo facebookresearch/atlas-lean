@@ -179,11 +179,7 @@ private lemma deriv_eq_zero_of_forall_norm_le_exp {F : ℂ → ℂ} (hF : Differ
           rw [div_le_iff₀ hR]
           have := le_abs_self K
           nlinarith
-    · have hwc : ‖w‖ ≤ ‖c‖ + R := by
-        have hd := mem_sphere_iff_norm.mp hw
-        calc ‖w‖ = ‖(w - c) + c‖ := by ring_nf
-          _ ≤ ‖w - c‖ + ‖c‖ := norm_add_le _ _
-          _ = ‖c‖ + R := by rw [hd]; ring
+    · have hwc : ‖w‖ ≤ ‖c‖ + R := norm_le_of_mem_closedBall (sphere_subset_closedBall hw)
       calc ‖h w‖ ≤ K + ε / 2 * ‖w‖ := hK w
         _ ≤ K + ε / 2 * (‖c‖ + R) := by gcongr
   have hdh : deriv h c = deriv F c / F c := ((hH' c).sub_const (H 0)).deriv
@@ -281,6 +277,14 @@ private lemma logDeriv_prodFn {a : ℕ → ℂ} (ha : Summable (fun n => ‖a n�
   simp only [logDeriv_one_sub_mul] at h
   exact h
 
+/-- If `‖a n‖` is summable, then so is `‖a' n‖`, where `a'` is `a` with the term `a m` set to
+zero. -/
+private lemma summable_norm_update_zero {a : ℕ → ℂ} (ha : Summable (fun n => ‖a n‖)) (m : ℕ) :
+    Summable (fun n => ‖Function.update a m 0 n‖) := by
+  change Summable ((fun x : ℂ => ‖x‖) ∘ Function.update a m 0)
+  rw [Function.comp_update, norm_zero]
+  exact ha.update m 0
+
 /-- Removing one factor from the canonical product. -/
 private lemma prodFn_eq_mul_prodFn_update {a : ℕ → ℂ} (ha : Summable (fun n => ‖a n‖)) (m : ℕ)
     (z : ℂ) : prodFn a z = (1 - z * a m) * prodFn (Function.update a m 0) z := by
@@ -291,11 +295,7 @@ private lemma prodFn_eq_mul_prodFn_update {a : ℕ → ℂ} (ha : Summable (fun 
     rcases eq_or_ne n m with rfl | hn
     · simp
     · simp [Function.update_of_ne hn]
-  have ha' : Summable (fun n => ‖Function.update a m 0 n‖) := by
-    refine ha.of_nonneg_of_le (fun _ => norm_nonneg _) fun n => ?_
-    rcases eq_or_ne n m with rfl | hn
-    · simp
-    · simp [Function.update_of_ne hn]
+  have ha' := summable_norm_update_zero ha m
   have hmult : Multipliable (Function.update (fun n => 1 - z * a n) m 1) := by
     rw [hupd]
     exact multipliable_one_sub_of_summable (summable_norm_mul ha' z)
@@ -384,11 +384,7 @@ private lemma norm_deriv_prodFn_le {a : ℕ → ℂ} (ha : Summable (fun n => �
     (differentiable_prodFn ha).diffContOnCl (C := C * Real.exp ε * Real.exp (ε * ‖z‖))
     (fun w hw => ?_)
   · simpa using hCauchy
-  · have hwz : ‖w‖ ≤ ‖z‖ + 1 := by
-      have hd := mem_sphere_iff_norm.mp hw
-      calc ‖w‖ = ‖(w - z) + z‖ := by ring_nf
-        _ ≤ ‖w - z‖ + ‖z‖ := norm_add_le _ _
-        _ = ‖z‖ + 1 := by rw [hd]; ring
+  · have hwz : ‖w‖ ≤ ‖z‖ + 1 := norm_le_of_mem_closedBall (sphere_subset_closedBall hw)
     calc ‖prodFn a w‖ ≤ C * Real.exp (ε * ‖w‖) := hC w
       _ ≤ C * Real.exp (ε * (‖z‖ + 1)) := by gcongr
       _ = C * Real.exp ε * Real.exp (ε * ‖z‖) := by
@@ -434,11 +430,7 @@ theorem conjecture_refuted : ¬ conjecture := by
     by_cases hz : ∃ m, z = c m
     · obtain ⟨m, rfl⟩ := hz
       set a' := Function.update a m 0
-      have ha' : Summable (fun n => ‖a' n‖) := by
-        refine ha.of_nonneg_of_le (fun _ => norm_nonneg _) fun n => ?_
-        rcases eq_or_ne n m with rfl | hn
-        · simp [a']
-        · simp [a', Function.update_of_ne hn]
+      have ha' : Summable (fun n => ‖a' n‖) := summable_norm_update_zero ha m
       have hsplit : P = fun z => (1 - z * a m) * prodFn a' z :=
         funext fun z => prodFn_eq_mul_prodFn_update ha m z
       have hQ : prodFn a' (c m) ≠ 0 := by

@@ -15,13 +15,14 @@ The smooth real remainder and all of its derivatives of orders one and two vanis
 
 ## Proof depends on
 
+- [Two holomorphic corrections to the normal coordinate of a hypersurface](../../regularity-of-holomorphic-functions-of-several-v/two-holomorphic-corrections-to-the-normal-coordinate-of-a-hypersurface.md)
 - [Implicit function theorem](../../../../real-functions/multivariable-calculus/implicit-function-theorem.md): after translating and aligning the real normal with the imaginary normal coordinate, solve the defining equation as a graph with zero linear part. Reapply the implicit function theorem after correcting the normal coordinate.
-- [Taylor's theorem with little-o remainder in several variables](../../../../real-functions/multivariable-calculus/taylor-is-little-o-multivariable.md): expand this smooth graph to second order. Holomorphic changes in the normal coordinate remove the terms involving its real part to this order, and a holomorphic quadratic correction removes the pure holomorphic terms and their conjugates.
+- [Taylor's theorem with little-o remainder in several variables](../../../../real-functions/multivariable-calculus/taylor-is-little-o-multivariable.md): supplies the second-order Taylor expansion of the smooth graph.
 - [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): a unitary tangential change diagonalizes the remaining Hermitian matrix. Its diagonal is real; rescaling each nonzero eigendirection gives coefficients $+1$ and $-1$ according to sign, while kernel directions retain coefficient zero.
 
 ## Expansion
 
-Attach the real quadratic coefficient decomposition of Exercise 2.3.14 on p. 75 and the corresponding holomorphic coordinate corrections in (2.2)–(2.3), pp. 73–74.
+Attach the initial graph representation (Proposition 2.3.3, pp. 65–66) and invariance of the Levi inertia under a local biholomorphism (Theorem 2.3.8, p. 72).
 
 ## Sources
 

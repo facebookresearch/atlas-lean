@@ -1,6 +1,6 @@
 # A negative Levi direction forces holomorphic extension across a boundary point
 
-Suppose $U\subseteq\mathbb C^n$ is open with smooth boundary and the Levi form at $p\in\partial U$, for the sign of a defining function negative on $U$, has a negative eigenvalue. There is a neighborhood $W$ of $p$, chosen independently of $f$, such that every holomorphic $f:U\to\mathbb C$ agrees on $W\cap U$ with a holomorphic function on $W$. Thus, if $U$ is a domain, the same pair of open sets $W\cap U,W$ gives a common extension across the boundary, which rules out a domain of holomorphy. No continuous boundary values of $f$ are assumed.
+Suppose $U\subseteq\mathbb C^n$ is open with smooth boundary and the Levi form at $p\in\partial U$, for the sign of a defining function negative on $U$, has a negative eigenvalue. There are a connected open neighborhood $W$ of $p$ and a nonempty open subset $V\subset W\cap U$, independent of $f$, such that every holomorphic $f$ on $U$ agrees on $V$ with a holomorphic function on $W$. In particular, a connected $U$ with this boundary behavior is not a domain of holomorphy.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ Attach the extension from the specific Hartogs figure contained in the negative 
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.3, Theorem 2.3.11 (tomato can principle), pp. 75–76 and Figure 2.9, p. 77, which states that every holomorphic function on $U$ extends to a neighborhood of $p$, through the hull of a Hartogs figure $H\subset U$ fixed in the proof; §2.1, Theorem 2.1.4, pp. 49–50. The choice of $W$ independent of $f$ (from the fixed $H$) and agreement on all of $W\cap U$ rather than on $H$ are derived here.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.3, Theorem 2.3.11 (tomato can principle), pp. 75–76 and Figure 2.9, p. 77, which states that every holomorphic function on $U$ extends to a neighborhood of $p$, through the hull of a Hartogs figure $H\subset U$ fixed in the proof; §2.1, Theorem 2.1.4, pp. 49–50. The choice of $W$ independent of $f$ (from the fixed $H$) and agreement on all of $W\cap U$ rather than on $H$ are derived here. The domain-of-holomorphy convention is Definition 2.1.1, p. 47.

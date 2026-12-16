@@ -14,7 +14,7 @@ then in every $(N, n, k)$-multipool strategy the probability that a positive res
 
 ## Remarks
 
-The source's claims beyond the statement above. "The number of tests required in a multipool strategy is $Nk/n$, an improvement compared to individual testing by a factor $n/k$" (Täufer 2020, Section 3, after Theorem 1). Taking "$n$ proportional to the inverse of $\rho$, i.e. $n\rho \approx C$", "$k$ grows only logarithmically with the pool size $n$" (Täufer 2020, Section 3, Eq. (3.12) and the text around it).
+The source's claims beyond the statement above. A multipool strategy needs $Nk/n$ tests, a factor $n/k$ fewer than testing every sample on its own (Täufer 2020, Section 3, after Theorem 1). With $n$ taken proportional to $1/\rho$, that is $n\rho \approx C$, $k$ grows only like the logarithm of the pool size $n$ (Täufer 2020, Section 3, Eq. (3.12) and the text around it).
 
 ## Sources
 
