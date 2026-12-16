@@ -67,7 +67,7 @@ with `Matrix.transvection i j c` $= 1 + c\, e_{ij}$: four transvection matrices,
 elementary transvections after omitting identity factors (for $a = 1$ the first and third factors
 are the identity).
 
-Source: [K. Conrad, *Simplicity of $\mathrm{PSL}_n(F)$* (§3, proof of Theorem 3.3,
+Source: [K. Conrad, *Simplicity of PSLₙ(F)* (§3, proof of Theorem 3.3,
 p. 4)][conrad2024simplicity], the factorization of
 $\begin{pmatrix} a & 0 \\ 0 & 1/a \end{pmatrix}$, here on the coordinates $p, q$. -/
 theorem diagonal_pair_eq_transvection_mul {p q : n} (hpq : p ≠ q) {a : F} (ha : a ≠ 0) :
@@ -125,7 +125,7 @@ $j \neq i_0$ of the diagonal matrices with $d_j$ in position $j$ and $d_j^{-1}$ 
 each a product of four transvection matrices, hence of at most four elementary transvections after
 omitting identity factors.
 
-Source: [K. Conrad, *Simplicity of $\mathrm{PSL}_n(F)$* (§3, proof of Theorem 3.3,
+Source: [K. Conrad, *Simplicity of PSLₙ(F)* (§3, proof of Theorem 3.3,
 p. 4)][conrad2024simplicity], the factorization of
 $\begin{pmatrix} a & 0 \\ 0 & 1/a \end{pmatrix}$ into at most four elementary matrices. -/
 theorem diagonal_mem_closure_transvections {D : n → F} (hD : ∏ i, D i = 1) (g : GL n F)
@@ -184,7 +184,7 @@ elementary transvections. The proof writes a matrix as transvections times a dia
 transvections (`Matrix.diagonal_transvection_induction`) and uses
 `diagonal_mem_closure_transvections` for the diagonal factor.
 
-Source: [K. Conrad, *Simplicity of $\mathrm{PSL}_n(F)$* (§4, Theorem 4.5,
+Source: [K. Conrad, *Simplicity of PSLₙ(F)* (§4, Theorem 4.5,
 p. 8)][conrad2024simplicity], where the elementary matrices $I_n + \lambda E_{ij}$ with $i \neq j$
 and $\lambda \in F^\times$ are shown to generate $\mathrm{SL}_n(F)$, stated there for $n \geq 2$;
 the Lean statement also covers index sets with at most one element, where both subgroups are
