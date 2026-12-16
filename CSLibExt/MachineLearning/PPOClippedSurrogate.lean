@@ -193,23 +193,22 @@ the batch. A quotient by $0$ is $0$, and the average over an empty batch is $0$.
 In Lean $\pi_\theta(a \mid s)$ is `π θ s a`, for `π : Θ → S → A → ℝ`, and the average is
 `Finset.expect`.
 
-Source claims: Schulman and coauthors define the probability ratio
-$r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)}$, which
-equals $1$ at $\theta_{\mathrm{old}}$, and treat $\epsilon$ as a hyperparameter, for example
-$\epsilon = 0.2$ (Section 3, p. 3). They explain that the minimum of the clipped and unclipped terms
-makes the objective a lower, pessimistic bound on the unclipped one, which ignores a change of the
-ratio when it would improve the objective and counts it when it makes the objective worse, and they
-state that $L^{CLIP}$ and the unclipped objective $L^{CPI}$ of equation (6) agree to first order
-around $\theta_{\mathrm{old}}$, where $r = 1$, and differ as $\theta$ moves away from it
-(Section 3, p. 3). They read $\hat{\mathbb{E}}_t$ as the empirical average over a finite batch of
-samples, in an algorithm that alternates sampling and optimization (Section 2.1, p. 2); in their
-algorithm, each of $N$ parallel actors collects $T$ timesteps per iteration, and the surrogate on
-these $NT$ timesteps is then optimized for $K$ epochs with minibatch SGD or Adam (Section 5,
-p. 5). The source is an unrefereed preprint.
+Source claims: Schulman and coauthors set
+$r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)}$, so that
+$r_t(\theta_{\mathrm{old}}) = 1$, and suggest $\epsilon = 0.2$ as a value of this hyperparameter
+(Section 3, p. 3). By their account, $L^{\mathrm{CLIP}}$ never exceeds the objective $L^{CPI}$ of
+equation (6) without clipping: moves of $r_t$ that would raise the objective past the clipping
+range are not rewarded, while moves that lower it are fully counted; and $L^{\mathrm{CLIP}}$ and
+$L^{CPI}$ coincide to first order at $\theta = \theta_{\mathrm{old}}$ (where $r = 1$) and separate
+farther from it (Section 3, p. 3). In their setting $\hat{\mathbb{E}}_t$ averages over a finite
+set of timesteps collected before each optimization phase, sampling and optimization taking turns
+(Section 2.1, p. 2); each iteration of their algorithm gathers $T$ timesteps from each of $N$
+actors running in parallel and then runs $K$ epochs of minibatch SGD or Adam on the surrogate built
+from these $NT$ timesteps (Section 5, p. 5). The source is an unrefereed preprint.
 
 Source: J. Schulman, F. Wolski, P. Dhariwal, A. Radford and O. Klimov, *Proximal Policy
-Optimization Algorithms*, preprint, arXiv:1707.06347v2, 2017, Section 2.1 (the empirical average
-$\hat{\mathbb{E}}_t$ over a finite batch), Section 3 (the ratio $r_t$ and equation (7)) and
+Optimization Algorithms*, preprint, arXiv:1707.06347v2, 2017, Section 2.1 (the batch average
+$\hat{\mathbb{E}}_t$), Section 3 (the ratio $r_t$ and equation (7)) and
 Section 5. The source takes $\pi_\theta$ to be the probability mass or density of a policy and
 $\epsilon$ a hyperparameter, and gives no value to a quotient by $0$ or to an average over an empty
 batch; here $\pi_\theta(a \mid s)$ and $\epsilon$ are any real numbers. -/
