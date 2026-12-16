@@ -14,7 +14,11 @@ Let $V$ be a finite-dimensional irreducible complex representation of a finite g
 
 ## Expansion
 
-Attach the comparison between a nondegenerate invariant bilinear form and an invariant positive definite Hermitian form in Ganev, §3, p. 5.
+- Prove that for each $v\in V$ there is a unique $Jv\in V$ with $B(v,w)=h(Jv,w)$ for all $w\in V$ (Ganev, §3, p. 5).
+- Prove that $J(gv)=gJ(v)$ for all $g\in G$ and $v\in V$ (Ganev, §3, p. 5).
+- Prove that $J^2$ is a complex-linear $G$-equivariant endomorphism of $V$ (Ganev, §3, p. 5).
+- Prove that if $B(w,v)=\varepsilon B(v,w)$ for all $v,w$ with $\varepsilon=\pm1$, then $h(Jv,Jv)=\varepsilon\,h(J^2v,v)$ for every $v\in V$ (Ganev, §3, p. 5).
+- Prove that replacing $h$ by $c\,h$ for a real $c>0$ replaces $J$ by $c^{-1}J$ (Ganev, §3, p. 5).
 
 ## Sources
 
