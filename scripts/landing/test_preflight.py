@@ -39,7 +39,6 @@ REQUIRED = ("repository integrity", "build", "source-diagnostics", "guard")
 WORKFLOW_OF = {"repository integrity": ".github/workflows/ci.yml", "check the graph": ".github/workflows/ci.yml",
                "build": ".github/workflows/ci.yml", "guard": ".github/workflows/bump-guard.yml",
                "source-diagnostics": ".github/workflows/source-diagnostics.yml",
-               "graph sync": ".github/workflows/graph-sync.yml",
                "public-references": ".github/workflows/public-references.yml"}
 WORKFLOWS = {".github/workflows/ci.yml": "on: pull_request\njobs:\n  preflight:\n    name: repository integrity\n"
                                          "  graph:\n    name: check the graph\n  build:\n    runs-on: x\n",

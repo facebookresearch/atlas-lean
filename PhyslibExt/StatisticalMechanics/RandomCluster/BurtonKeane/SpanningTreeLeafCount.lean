@@ -296,7 +296,7 @@ lemma flc2_spanningTreeLeafCount_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n
 
 open Classical in
 lemma flc2_spanningTreeLeafCount_star (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    {r : Site d} (_hrbox : r ∈ box d n) (_htri_r : IsTrifurcation d ω r)
+    {r : Site d}
     (z : Fin 3 → Site d) (hzb : ∀ i, z i ∈ vertexBoundary d n) (hzinj : Function.Injective z)
     (hsingle : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = r) :
     flc2_SpanningTreeLeafCount ω n := by
