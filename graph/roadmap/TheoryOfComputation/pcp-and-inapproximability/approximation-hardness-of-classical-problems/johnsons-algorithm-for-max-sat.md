@@ -11,13 +11,6 @@ For every encoded instance whose variable indices are all below $|u|$:
 - if every clause has at most three literals, then for every assignment $a$ no longer than the input, the MAX-3SAT objective of $a$ equals the number of clauses satisfied when variable $i$ takes the value $a_i$, read as false when $i$ is at least the length of $a$;
 - if every clause has exactly three distinct literals, the MAX-3SAT value of the output is at least $7/8$ times the number of clauses, and at least $7/8$ times the value of any assignment no longer than the input.
 
-## Expansion
-
-Statement prerequisites:
-
-- [The MAX-3SAT objective](../approximability-of-max-3sat/max3-satval.md)
-- [Polynomial time on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
-
 ## Sources
 
 - D. S. Johnson, "Approximation Algorithms for Combinatorial Problems", Journal of Computer and System Sciences 9(3), 1974.
