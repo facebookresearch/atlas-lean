@@ -6,12 +6,6 @@ Let $B$ be the adversary built from $A$ for the one-time semantic-security game:
 
 $$\Pr[A \text{ wins the parity experiment}] \le \tfrac12 + \bigl|\Pr[\text{experiment } 0 \text{ outputs } 1] - \Pr[\text{experiment } 1 \text{ outputs } 1]\bigr|.$$
 
-## Expansion
-
-Statement prerequisites:
-
-- [Semantic security with error $\varepsilon$](../../security-games/semantic-security-and-indistinguishability/semantically-secure.md)
-
 ## Sources
 
 - D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography", draft textbook, version 0.6, 2023.
