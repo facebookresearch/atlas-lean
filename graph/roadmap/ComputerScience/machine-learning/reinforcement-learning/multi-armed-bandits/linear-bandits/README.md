@@ -19,6 +19,11 @@ The lemma's page and the pages on the model, LinUCB, its regret and the confiden
 - [The LinUCB policy](linucb.md)
 - [Regret of LinUCB when the confidence sets contain the parameter](regret-of-linucb-on-the-confidence-event.md)
 - [Confidence ellipsoid of regularized least squares](confidence-ellipsoid-of-regularized-least-squares.md)
+- [Effective dimension of a diagonal regularizer](effective-dimension.md)
+- [Log-determinant bound by the effective dimension](log-determinant-bound-by-the-effective-dimension.md)
+- [Confidence bound of Λ-regularized least squares](confidence-bound-of-lambda-regularized-least-squares.md)
+- [SpectralUCB](spectralucb.md)
+- [Regret of SpectralUCB](regret-of-spectralucb.md)
 
 ## Related topics
 
