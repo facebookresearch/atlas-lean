@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Keep the ATLAS wiki's committed pages and the Lean in step.
 
-    python scripts/graph/sync_wiki.py import TITLES.jsonl DEPENDENCIES.json   seed graph/ once from the Lean docstrings
     python scripts/graph/sync_wiki.py lean-facts DEPENDENCIES.json [--registry REGISTRY.json]
                                                                         the Lean's facts, at build; never committed
     python scripts/graph/sync_wiki.py mathlib-names OUTPUT.txt                the Mathlib declarations pages credit, for the dump
@@ -134,7 +133,7 @@ declaration in that file under that name, whose docstring opens with "opening",
 takes the title. DEPENDENCIES.json is the dependency dump the pages were last
 ordered by, so every page keeps its path.
 
-Run it with a Python that has Autoform installed (see blueprint-pages.yml).
+Run it with a Python that has Autoform installed, as CI's `check the graph` does.
 """
 
 from __future__ import annotations
@@ -184,8 +183,7 @@ DEFAULTS = {"object": {"type": "lean", "uri": "../.."}}
 # The repository an annotation's Lean link names when the page credits a Mathlib declaration (Autoform's links format).
 MATHLIB = "https://github.com/leanprover-community/mathlib4"
 STATE = wiki.ROOT / "scripts" / "wiki-sync.json"
-# The site's Markdown extensions, which a folder page is rendered with to check an edit: the graph's own copy of
-# website/mkdocs.yml's list (see that file).
+# The site's Markdown extensions, which a folder page is rendered with to check an edit (see that file).
 SITE_PATH = "scripts/graph/site_markdown.yml"
 SITE = wiki.ROOT / SITE_PATH
 LEAN_SECTIONS = ("Depends on", "Proof depends on")
@@ -368,9 +366,9 @@ def template_of(data: bytes) -> dict | None:
 
 
 def links_template() -> dict | None:
-    """The template of LINKS (folder_template of its `_defaults.json`, which import writes as DEFAULTS): {} when it
-    has none, and None when Autoform cannot use it, as when it is not a regular file; Autoform then reads no row of
-    the folder."""
+    """The template of LINKS (folder_template of its `_defaults.json`, committed as DEFAULTS): {} when it has none,
+    and None when Autoform cannot use it, as when it is not a regular file; Autoform then reads no row of the
+    folder."""
     path = os.path.join(LINKS, reader()._DEFAULTS)
     try:
         found = os.lstat(path)
@@ -1091,60 +1089,6 @@ def read_annotations() -> dict[Path, list[dict]]:
 def write_annotations(files: dict[Path, list[dict]]) -> None:
     for path, rows in files.items():
         path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
-
-
-def load_titles(path: Path) -> dict[tuple[str, str], list[tuple[str, str]]]:
-    titles: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
-    for line in path.read_text().splitlines():
-        row = json.loads(line)
-        titles[(row["file"], row["name"])].append((row["title"], " ".join(row["opening"].split())))
-    return titles
-
-
-def seed(titles: dict, dependency_file: Path) -> tuple[dict[Path, str], dict[Path, list[dict]]]:
-    """The committed pages and annotations, from generate_wiki's pages of the current Lean."""
-    targets: list[wiki.Target] = []
-    files = wiki.generate(titles, dependency_file, targets)
-    by_path = {target.path: target for target in targets}
-    pages: dict[Path, str] = {}
-    annotations: dict[Path, list[dict]] = defaultdict(list)
-    for path, text in sorted(files.items()):
-        if path == wiki.PAGE_MAP:
-            continue
-        if not path.is_relative_to(wiki.ROADMAP):
-            pages[path] = text
-            continue
-        fields, body = split_frontmatter(text)
-        target = by_path.get(path)
-        if "declaration" in fields and target is None:
-            raise SystemExit(f"{path}: generate_wiki rendered an article it did not hand back")
-        pages[path] = without_sections(body, LEAN_SECTIONS) if target else body
-        annotation: dict = {"subject": [{"type": "generic", "uri": "../" + path.relative_to(wiki.VAULT).as_posix()}]}
-        if "lean" in fields:
-            annotation["object"] = [{"location": {"declaration": fields["lean"]}}]
-        if "article_id" in fields:
-            annotation["id"] = fields["article_id"]
-        extensions = {}
-        ours = {key: fields[key] for key in ("origin", "navigation", "area") if key in fields}
-        if ours:
-            extensions[NAMESPACE] = ours
-        if extensions:
-            annotation["extensions"] = extensions
-        annotations[links_file(path)].append(annotation)
-    return pages, annotations
-
-
-def run_import(titles_path: Path, dependency_file: Path) -> int:
-    pages, annotations = seed(load_titles(titles_path), dependency_file)
-    for path, text in pages.items():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
-    LINKS.mkdir(exist_ok=True)
-    (LINKS / "_defaults.json").write_text(json.dumps(DEFAULTS) + "\n")
-    write_annotations(annotations)
-    wiki.PAGE_MAP.unlink(missing_ok=True)  # paths are committed now, and ids live in the annotations
-    print(f"{len(pages)} pages, {sum(map(len, annotations.values()))} annotations in {len(annotations)} files")
-    return 0
 
 
 def lean_facts_for(name: str | None, own: dict | None, index, sorry) -> tuple[str | None, str | None]:
@@ -4457,8 +4401,6 @@ def run_ids() -> int:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 3 and argv[0] == "import":
-        return run_import(Path(argv[1]), Path(argv[2]))
     # The commands that read the wiki, its pages or only its annotations: a checkout with no roadmap, an empty one,
     # both folders, or its files in one folder and its commit in the other, stops them here, never reads as "in step"
     # or as a wiki with no row (graph_folder.consistent).

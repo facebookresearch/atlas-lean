@@ -2,8 +2,7 @@
 math delimiters in it that did not pair. graph_batch reads a page this way (math_findings) to say what the site
 would show of its math.
 
-A copy of the part of scripts/website/check_blueprint_site.py that does this, so that the graph's tools need no code
-of the site; while that file exists, test_page_markup holds each of these definitions to its own there."""
+It began as a copy of the part of the old site's check that did this."""
 
 from __future__ import annotations
 

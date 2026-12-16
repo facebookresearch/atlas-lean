@@ -11,7 +11,7 @@ On a possibly unbounded polydisc $\Delta\subseteq\mathbb C^n$, let $\eta$ be a s
 ## Proof depends on
 
 - [A closed form of positive barred degree is exact on a smaller polydisc](closed-forms-on-a-smaller-polydisc.md)
-- [Existence of smooth partitions of unity](../../../../../Geometry/differential-geometry/differentiable-manifolds/partition-of-unity-existence.md)
+- [Existence of smooth partitions of unity](../../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 - [Cauchy estimates on a polydisc, along complex lines](../../holomorphic-functions-of-several-variables-are-a/norm-iterated-fderiv-apply-diag-le-of-po.md)
 - [Iterated Deriv comp line](../../holomorphic-functions-of-several-variables-are-a/iterated-deriv-comp-line.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
