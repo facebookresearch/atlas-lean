@@ -199,21 +199,22 @@ theorem ext {a b : ActionFundamentalGroup G x} (h : a.1 = b.1)
   rw [Path.Homotopic.Quotient.cast_rfl_rfl] at h'
   rw [h']
 
+/-- Let `c` be a path homotopy class from `a` to `b` and `d` one from `b` to `e` in a topological
+space `X`. Transporting the right endpoint of the second factor of `c.trans d` along
+`he : e' = e` is the same as transporting the right endpoint of `c.trans d` along `he`. -/
+private theorem trans_cast_right {a b e e' : X} (c : Path.Homotopic.Quotient a b)
+    (d : Path.Homotopic.Quotient b e) (he : e' = e) :
+    c.trans (d.cast rfl he) = (c.trans d).cast rfl he := by
+  simpa only [Path.Homotopic.Quotient.cast_rfl_rfl] using (cast_trans c d rfl rfl he)
+
 protected theorem mul_one (a : ActionFundamentalGroup G x) : a * 1 = a := by
   obtain ⟨g, A⟩ := a
   refine ext (mul_one g) ?_
   change ((A.trans (translate g
       ((Path.Homotopic.Quotient.refl x).cast rfl (one_smul G x)))).cast rfl
         (mul_smul g 1 x)).cast rfl (congrArg (fun k : G => k • x) (mul_one g).symm) = A
-  rw [translate_cast, translate_refl]
-  have step : A.trans ((Path.Homotopic.Quotient.refl (g • x)).cast rfl
-        (congrArg (fun y => g • y) (one_smul G x))) =
-      (A.trans (Path.Homotopic.Quotient.refl (g • x))).cast rfl
-        (congrArg (fun y => g • y) (one_smul G x)) := by
-    have h := cast_trans A (Path.Homotopic.Quotient.refl (g • x)) rfl rfl
-      (congrArg (fun y => g • y) (one_smul G x))
-    rwa [Path.Homotopic.Quotient.cast_rfl_rfl] at h
-  rw [step, Path.Homotopic.Quotient.trans_refl, Path.Homotopic.Quotient.cast_cast,
+  rw [translate_cast, translate_refl, trans_cast_right A (Path.Homotopic.Quotient.refl (g • x)),
+    Path.Homotopic.Quotient.trans_refl, Path.Homotopic.Quotient.cast_cast,
     Path.Homotopic.Quotient.cast_cast]
   exact Path.Homotopic.Quotient.cast_rfl_rfl A
 
@@ -223,14 +224,17 @@ protected theorem one_mul (a : ActionFundamentalGroup G x) : 1 * a = a := by
   change ((((Path.Homotopic.Quotient.refl x).cast rfl (one_smul G x)).trans
       (translate 1 A)).cast rfl (mul_smul 1 g x)).cast rfl
         (congrArg (fun k : G => k • x) (one_mul g).symm) = A
-  rw [translate_one]
-  have step : ((Path.Homotopic.Quotient.refl x).cast rfl (one_smul G x)).trans
-        (A.cast (one_smul G x) (one_smul G (g • x))) =
-      ((Path.Homotopic.Quotient.refl x).trans A).cast rfl (one_smul G (g • x)) :=
-    cast_trans _ _ _ _ _
-  rw [step, Path.Homotopic.Quotient.refl_trans, Path.Homotopic.Quotient.cast_cast,
-    Path.Homotopic.Quotient.cast_cast]
+  rw [translate_one, cast_trans, Path.Homotopic.Quotient.refl_trans,
+    Path.Homotopic.Quotient.cast_cast, Path.Homotopic.Quotient.cast_cast]
   exact Path.Homotopic.Quotient.cast_rfl_rfl A
+
+/-- Let `c` be a path homotopy class from `a` to `b` and `d` one from `b` to `e` in a topological
+space `X`. Transporting the left endpoint of the first factor of `c.trans d` along
+`ha : a' = a` is the same as transporting the left endpoint of `c.trans d` along `ha`. -/
+private theorem trans_cast_left {a b e a' : X} (c : Path.Homotopic.Quotient a b)
+    (d : Path.Homotopic.Quotient b e) (ha : a' = a) :
+    (c.cast ha rfl).trans d = (c.trans d).cast ha rfl := by
+  simpa only [Path.Homotopic.Quotient.cast_rfl_rfl] using (cast_trans c d ha rfl rfl)
 
 protected theorem inv_mul_cancel (a : ActionFundamentalGroup G x) : a⁻¹ * a = 1 := by
   obtain ⟨g, A⟩ := a
@@ -240,17 +244,9 @@ protected theorem inv_mul_cancel (a : ActionFundamentalGroup G x) : a⁻¹ * a =
         (congrArg (fun k : G => k • x) (inv_mul_cancel g).symm) =
       (Path.Homotopic.Quotient.refl x).cast rfl (one_smul G x)
   rw [show translate g⁻¹ A = (translate g⁻¹ A.symm).symm by
-    induction A using Path.Homotopic.Quotient.ind with
-    | mk p =>
-      simp [translate, ← Path.Homotopic.Quotient.mk_map, ← Path.Homotopic.Quotient.mk_symm]]
-  have step : ((translate g⁻¹ A.symm).cast (inv_smul_smul g x).symm rfl).trans
-      (translate g⁻¹ A.symm).symm =
-      ((translate g⁻¹ A.symm).trans (translate g⁻¹ A.symm).symm).cast
-        (inv_smul_smul g x).symm rfl := by
-    have h := cast_trans (translate g⁻¹ A.symm) (translate g⁻¹ A.symm).symm
-      (inv_smul_smul g x).symm rfl rfl
-    rwa [Path.Homotopic.Quotient.cast_rfl_rfl] at h
-  rw [step, Path.Homotopic.Quotient.trans_symm, Path.Homotopic.Quotient.cast_cast,
+      rw [translate_symm, quotient_symm_symm],
+    trans_cast_left (translate g⁻¹ A.symm) (translate g⁻¹ A.symm).symm,
+    Path.Homotopic.Quotient.trans_symm, Path.Homotopic.Quotient.cast_cast,
     Path.Homotopic.Quotient.cast_cast, ← cast_refl (inv_smul_smul g x) (inv_smul_smul g x),
     Path.Homotopic.Quotient.cast_cast]
 

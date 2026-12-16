@@ -1,6 +1,6 @@
 # Coefficient identities for formal self-adjointness
 
-For the expression $Au=au''+bu'+cu$ on $[0,1]$, take $a\in C^2$, $b\in C^1$ and $c\in C$. Formal self-adjointness means equality of $A$ with its formal adjoint in the complex $L^2$ pairing, before imposing endpoint conditions. It is equivalent to the three pointwise equalities
+For the expression $Au=au''+bu'+cu$ on $[0,1]$, take $a\in C^2([0,1];\mathbb C)$, $b\in C^1([0,1];\mathbb C)$ and $c\in C([0,1];\mathbb C)$. Formal self-adjointness means equality of $A$ with its formal adjoint in the complex $L^2$ pairing, before imposing endpoint conditions. It is equivalent to the three pointwise equalities
 
 $$
  a=\overline a,\qquad b=2\overline a'-\overline b,\qquad c=\overline a''-\overline b'+\overline c.
@@ -16,7 +16,7 @@ For real coefficients this gives the form $Au=-(p u')'+qu$, with $p=-a$ and $q=c
 
 ## Proof depends on
 
-- [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): expand the two differentiated products and compare the coefficients of $u''$, $u'$ and $u$.
+- [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): use the real product rule componentwise on real and imaginary parts.
 
 ## Sources
 
