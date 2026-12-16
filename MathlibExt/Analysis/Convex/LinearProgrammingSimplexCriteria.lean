@@ -52,11 +52,10 @@ solution of `A *ᵥ x = b` that vanishes off its columns.
 
 ## References
 
-* A. Schrijver, *Theory of Linear and Integer Programming*, Wiley, 1986 (paperback 1998),
-  Ch. 11 (§11.1).
-* V. Chvátal, *Linear Programming*, W. H. Freeman, 1983, Ch. 3.
-* D. Bertsimas and J. N. Tsitsiklis, *Introduction to Linear Optimization*, Athena Scientific,
-  1997, Ch. 3 (§3.1–3.3).
+* D. Bertsimas, lecture slides for *Introduction to Mathematical Programming* (MIT
+  15.081J/6.251J), MIT OpenCourseWare, Fall 2009,
+  https://ocw.mit.edu/courses/6-251j-introduction-to-mathematical-programming-fall-2009/:
+  Lectures 4, 5, 6 and 8 (stated for minimization).
 -/
 
 public section
@@ -149,12 +148,15 @@ $j$ let $d=A_B^{-1}A_j$, where $A_j$ is column $j$ of $A$. Then:
 The hypothesis that $A$ has rank $m$ is not used in the proof: it follows from the invertibility
 of $A_B$.
 
-Source: A. Schrijver, *Theory of Linear and Integer Programming*, Wiley, 1986 (paperback 1998),
-Ch. 11 (§11.1),
-<https://www.wiley.com/en-us/Theory+of+Linear+and+Integer+Programming-p-9780471982326>;
-V. Chvátal, *Linear Programming*, W. H. Freeman, 1983, Ch. 3, ISBN 978-0-7167-1587-0;
-D. Bertsimas and J. N. Tsitsiklis, *Introduction to Linear Optimization*, Athena Scientific,
-1997, Ch. 3 (§3.1–3.3), <http://athenasc.com/linoptbook.html>. -/
+Source: D. Bertsimas, lecture slides for *Introduction to Mathematical Programming* (MIT
+15.081J/6.251J), MIT OpenCourseWare, Fall 2009, the version read: Lecture 4, Slides 9–10 (basic
+directions, reduced costs and the optimality criterion), Lecture 5, Slides 5–8 (the change
+$\theta\,\bar c_j$ of the objective along a basic direction, unboundedness when the direction stays
+nonnegative, and the ratio test), Lecture 6, Slides 2–3 (one iteration: the new basis and its
+basic solution) and Lecture 8, Slides 7–9 (weak duality, and $c_B^\top A_B^{-1}$ as an optimal
+dual solution of equal cost). The slides minimize $c^\top x$, so their reduced costs and
+directions have the opposite signs; this theorem is the maximization form, obtained by replacing
+$c$ with $-c$ (derived here). -/
 theorem simplex_optimality_unboundedness_improvement_criteria
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fin n → ℝ) (_hfull : A.rank = m)
     (B : Fin m ↪ Fin n) (hB : IsUnit (A.submatrix id B).det)
