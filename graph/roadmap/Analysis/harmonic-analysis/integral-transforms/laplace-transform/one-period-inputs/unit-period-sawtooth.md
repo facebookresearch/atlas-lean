@@ -8,9 +8,7 @@ This is the ramp which resets to zero at each positive integer, not the ramp $t$
 
 ## Depends on
 
-- [Piecewise Continuous On Nonneg](../../../../control-theory/optimal-robust-and-adaptive-control/adaptive-control/piecewise-continuous-on-nonneg.md)
 - [Laplace transform with a given value](../has-laplace.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
 
 ## Proof depends on
 
