@@ -19,8 +19,12 @@ Here $u_B=|B|^{-1}\int_B u$, $|\nabla u|$ is the Euclidean length of the weak gr
 
 ## Proof depends on
 
-- [Poincaré–Wirtinger inequality on bounded connected C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md): use $p=1$ on the unit ball and rescale by $z\mapsto x+rz$. The resulting ball-mean inequality has factor $C(n)r$ in every dimension $n\ge1$; multiplication by $r^{\alpha-1}$ and the supremum over the same radii give (5.52).
+- [Poincaré–Wirtinger inequality on bounded connected C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md): rescale the ball estimate in dimensions greater than one.
+
+## Expansion
+
+Attach the interval estimate in dimension one, using an absolutely continuous representative of an interval Sobolev function and its fundamental theorem of calculus.
 
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§5.5, estimate (5.52) and its preceding ball inequality, p. 150](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=153). The text points to Theorem 5.28 (p. 138) for the ball estimate; for $n>1$ its normalized $L^{n/(n-1)}$ estimate implies the displayed $L^1$ oscillation bound. The unit-ball proof input also covers an interval when $n=1$.
+- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§5.5, estimate (5.52) and its preceding ball inequality, p. 150](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=153). The text points to Theorem 5.28 (p. 138) for the ball estimate; for $n>1$ its normalized $L^{n/(n-1)}$ estimate implies the displayed $L^1$ oscillation bound.
