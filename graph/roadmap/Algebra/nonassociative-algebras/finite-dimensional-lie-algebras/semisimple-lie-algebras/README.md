@@ -8,6 +8,7 @@ Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic
 - [Polynomial interpolation of conjugate eigenvalues](polynomial-interpolation-of-conjugate-eigenvalues.md)
 - [A zero trace form forces the derived algebra to act nilpotently](zero-trace-form-nilpotent-derived-action.md)
 - [Cartan's trace criterion for a Lie algebra of endomorphisms](trace-criterion-for-linear-lie-algebras.md)
+- [Trace criterion for solvability of a Lie algebra of endomorphisms](linear-trace-criterion-for-solvability.md)
 - [Cartan's criterion for solvability](cartan-criterion-for-solvability.md)
 - [The trace form of a faithful representation of a semisimple Lie algebra is nondegenerate](faithful-trace-form-nondegenerate.md)
 - [The Killing form of an ideal is the restriction of the Killing form](killing-form-of-an-ideal.md)
