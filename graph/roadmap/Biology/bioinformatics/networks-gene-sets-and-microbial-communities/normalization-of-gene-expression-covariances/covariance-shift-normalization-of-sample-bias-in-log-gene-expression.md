@@ -12,7 +12,7 @@ and $\mathcal{M} - v^*\mathbf{1}\mathbf{1}^{\mathsf T}$ is singular.
 
 **C-SHIFT estimator.** For $\alpha \in \mathbb{R}^M$ with $A_\alpha = \tilde C + \alpha\mathbf{1}^{\mathsf T} + \mathbf{1}\alpha^{\mathsf T} \succ 0$, set $v(\alpha) = 1/(\mathbf{1}^{\mathsf T}A_\alpha^{-1}\mathbf{1})$ and $C_\alpha = A_\alpha - v(\alpha)\mathbf{1}\mathbf{1}^{\mathsf T}$, the largest rank-one shift keeping the matrix positive semidefinite (so $\det C_\alpha = 0$). The normalised covariance is $C_{\alpha^*}$ with $\alpha^*$ minimising $\|C_\alpha\|_F^2$.
 
-**Theorem.** If $\tilde C$ has full rank, $\alpha \mapsto \|C_\alpha\|_F^2$ is convex on its domain, with gradient
+**Theorem.** If $\tilde C$ has full rank, then $A_0 = \tilde C$ is positive definite, so the domain $\{\alpha : A_\alpha \succ 0\}$ is not empty, and $\alpha \mapsto \|C_\alpha\|_F^2$ is convex on this domain, with gradient
 
 $$\tfrac14\nabla\|C_\alpha\|_F^2 = M\alpha + \tilde C\mathbf{1} + [a - Mv(\alpha)]\mathbf{1} + [M^2v(\alpha)^2 - c\,v(\alpha) - 2Ma\,v(\alpha)]A_\alpha^{-1}\mathbf{1},$$
 
