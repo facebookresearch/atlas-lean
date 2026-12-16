@@ -36,6 +36,7 @@ In Aumann's partition model of differential information, a finite set of states 
 - [Averaging cell sums](sum-eq-sum-inv-card-mul-sum-cell.md)
 - [Summing over the cells (equality)](sum-eq-zero-of-forall-sum-cell-eq-zero.md)
 - [Summing over the cells (inequality)](sum-nonpos-of-forall-sum-cell-nonpos.md)
+- [Epistemic and global game theorems](epistemic-and-global-game-theorems/README.md)
 
 ## Related topics
 

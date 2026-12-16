@@ -1,0 +1,25 @@
+# Repeated, stochastic and differential games
+
+Flagship mathematical results and companion definitions in repeated, stochastic and differential games.
+
+- [Stochastic game](stochastic-game.md)
+- [Repeated game with incomplete information](repeated-game-incomplete-information.md)
+- [Uniform value](uniform-value.md)
+- [Aumann-Maschler cav u theorem](aumann-maschler-cav-u.md)
+- [Zamir's 1/sqrt(n) error bound for finitely repeated games](zamir-cav-u-error-bound.md)
+- [Mertens-Zamir limit value with lack of information on both sides](mertens-zamir-cav-vex-limit.md)
+- [Fudenberg-Maskin perfect folk theorem](fudenberg-maskin-perfect-folk.md)
+- [Benoit-Krishna finitely repeated folk theorem](benoit-krishna-finite-folk.md)
+- [Abreu's optimal penal codes](abreu-optimal-penal-codes.md)
+- [Shapley's value of discounted stochastic games](shapley-discounted-stochastic-value.md)
+- [Bewley-Kohlberg asymptotic value of stochastic games](bewley-kohlberg-puiseux.md)
+- [Mertens-Neyman existence of the uniform value](mertens-neyman-uniform-value.md)
+- [Blackwell-Ferguson value of the Big Match](blackwell-ferguson-big-match.md)
+- [Fink-Takahashi stationary equilibria of discounted stochastic games](fink-stationary-equilibrium.md)
+- [Vieille's equilibrium payoffs in two-player stochastic games](vieille-two-player-stochastic-equilibrium.md)
+- [Solan's equilibria in three-player absorbing games](solan-three-player-absorbing.md)
+- [Dynkin's value of zero-sum optimal stopping games](dynkin-stopping-game-value.md)
+- [Fleming-Souganidis values of stochastic differential games](fleming-souganidis-stochastic-differential.md)
+- [Kreps-Milgrom-Roberts-Wilson rational cooperation](kmrw-finitely-repeated-cooperation.md)
+- [Fudenberg-Levine reputation payoff bound](fudenberg-levine-reputation-bound.md)
+- [Cripps-Mailath-Samuelson impermanent reputations](cripps-mailath-samuelson-impermanence.md)

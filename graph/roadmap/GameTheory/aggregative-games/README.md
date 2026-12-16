@@ -10,3 +10,4 @@ Aggregative games are games in which each player's payoff depends on the other p
 - [Backward reply correspondence](backward-reply.md)
 - [Aggregate backward reply correspondence](aggregate-backward-reply.md)
 - [Game with strategic substitutes](has-strategic-substitutes.md)
+- [Strategic, large and aggregative game theorems](strategic-and-large-game-theorems/README.md)
