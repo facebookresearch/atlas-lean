@@ -225,7 +225,7 @@ private theorem rawExpectedPayoff_update_eq {ι : Type*} [Fintype ι] [Decidable
 /-- Nash's theorem, derived from Brouwer's theorem on the set of mixed profiles: every finite
 game in which every player has at least one action has a mixed Nash equilibrium. -/
 private theorem exists_isRawMixedNash_of_brouwer {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A : ι → Type*} [∀ i, Fintype (A i)]
+    {A : ι → Type*} [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)]
     (hB : ∀ g : (∀ i, A i → ℝ) → (∀ i, A i → ℝ), ContinuousOn g (mixedProfileSet A) →
       Set.MapsTo g (mixedProfileSet A) (mixedProfileSet A) → ∃ σ ∈ mixedProfileSet A, g σ = σ)
     (u : ι → (∀ i, A i) → ℝ) :
