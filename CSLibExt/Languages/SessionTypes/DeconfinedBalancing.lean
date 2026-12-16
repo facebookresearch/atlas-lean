@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.PFunctor.Univariate.M
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Set.Finite.Basic
@@ -32,7 +31,13 @@ formalizes:
 3. the inductive readability judgment `G ⊢read M`.
 
 The (weak) balancing judgment `⊢ G ∥ M`, the largest relation closed under the balancing rules,
-is the deferred definition `balancing` below.
+is `balancing` below.
+
+## Implementation notes
+
+`balancing` is the union of the relations `R` with `R ⊆ BalancingStep checksReads R`. Since a
+step's premises occur only positively, `BalancingStep checksReads` is monotone in the relation
+(`BalancingStep.mono`), so the union is itself such a relation and contains all the others.
 
 ## References
 
@@ -184,6 +189,20 @@ def BalancingStep (checksReads : Bool) (R : GlobalType P L → List (Message P L
       QueueEquiv M (⟨c.sender, j, c.receiver⟩ :: M') ∧ R (k j) M' ∧
         ∀ i : c.labels, checksReads = true → Reads (k i) M'
 
+-- `BalancingStep` is monotone in the relation: its premises occur only positively.
+theorem BalancingStep.mono {checksReads : Bool}
+    {R S : GlobalType P L → List (Message P L) → Prop} (hRS : ∀ G M, R G M → S G M)
+    {G : GlobalType P L} {M : List (Message P L)} (h : BalancingStep checksReads R G M) :
+    BalancingStep checksReads S G M := by
+  revert h
+  unfold BalancingStep
+  generalize G.dest = d
+  rcases d with ⟨_ | c | c, k⟩
+  · exact id
+  · exact fun h i => ⟨hRS _ _ (h i).1, (h i).2⟩
+  · rintro ⟨j, M', hM, hR, hr⟩
+    exact ⟨j, M', hM, hRS _ _ hR, hr⟩
+
 /-- **Balancing of type configurations** (Dagnino, Giannini and Dezani-Ciancaglini, *Deconfined
 Global Types for Asynchronous Sessions*, LMCS 2023, Section 4.2, Figures 9 and 11). The
 balancing judgment `⊢ G ∥ M` on type configurations, a regular deconfined global type `G` with
@@ -198,10 +217,14 @@ that is, the coinductive interpretation of these rules: a relation `B` with `B �
 contains every relation `R` with `R ⊆ step R`. With `checksReads = true` this is balancing;
 with `checksReads = false` the readability side conditions are dropped and this is weak
 balancing. A configuration `G ∥ M` is (weakly) balanced if `(balancing checksReads).1 G M`. -/
-def_wanted balancing (checksReads : Bool) :
+def balancing (checksReads : Bool) :
     {B : GlobalType P L → List (Message P L) → Prop //
       (∀ G M, B G M → BalancingStep checksReads B G M) ∧
       ∀ R : GlobalType P L → List (Message P L) → Prop,
-        (∀ G M, R G M → BalancingStep checksReads R G M) → ∀ G M, R G M → B G M}
+        (∀ G M, R G M → BalancingStep checksReads R G M) → ∀ G M, R G M → B G M} :=
+  ⟨fun G M => ∃ R : GlobalType P L → List (Message P L) → Prop,
+      (∀ G M, R G M → BalancingStep checksReads R G M) ∧ R G M,
+    fun G M ⟨R, hR, hGM⟩ => (hR G M hGM).mono fun _ _ h => ⟨R, hR, h⟩,
+    fun R hR _ _ h => ⟨R, hR, h⟩⟩
 
 end Cslib.SessionTypes.Deconfined
