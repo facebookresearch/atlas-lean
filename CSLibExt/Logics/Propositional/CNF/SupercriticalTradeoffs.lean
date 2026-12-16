@@ -34,7 +34,7 @@ and Weisfeiler-Leman*, STOC (2025), https://arxiv.org/abs/2411.14267.
 ## Implementation notes
 
 `decisionTreeRefutation` builds the refutation by following a decision tree that queries the
-variables of the formula in increasing order. Along a branch, the literals fixed so far form a
+variables of the formula one at a time, each once. Along a branch, the literals fixed so far form a
 partial assignment, and each subtree derives a clause every literal of which that partial
 assignment falsifies. At a leaf every variable is fixed, so unsatisfiability provides a clause
 of the formula that the assignment falsifies. At a node querying `x`, a child whose clause does
