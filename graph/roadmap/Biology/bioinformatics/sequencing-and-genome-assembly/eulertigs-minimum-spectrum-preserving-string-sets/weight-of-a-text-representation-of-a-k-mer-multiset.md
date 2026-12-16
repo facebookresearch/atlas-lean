@@ -1,22 +1,16 @@
 # Weight of a text representation of a k-mer multiset and the minimum-word criterion
 
-**Definitions.** Fix a positive integer $k$. For a word $w=w_1\cdots w_\ell$ with $\ell\ge k$, its $k$-mer multiset $\mathrm{km}(w)$ consists of the $\ell-k+1$ windows $w_i\cdots w_{i+k-1}$; for a set of words $\mathbb W$, $\mathrm{km}(\mathbb W)$ is the multiset union. A *text representation* of a $k$-mer multiset $\mathbb M$ is a set of words $\mathbb W$ with $\mathrm{km}(\mathbb W)=\mathbb M$ (frequencies included). Its *weight*, the total length with one separator between consecutive words, is
+**Weight of a text representation of a $k$-mer multiset** (Chen, Kitaev, Lang, Pyatkin and Tang 2025, Theorem 2.2 with equations (2.5) and (2.6) in its proof). Fix an integer $k > 0$, an alphabet (any type) and a finite multiset $\mathbb M$ of words over it, and write $|\mathbb M|$ for its size, multiplicities included. The [$k$-mers](../de-bruijn-graph-genome-assembly/kmers.md) of a word $w$ of length $|w| \ge k$ are its $|w| - k + 1$ windows of length $k$. A [text representation](../de-bruijn-graph-genome-assembly/is-text-representation.md) of $\mathbb M$ is a finite set $\mathbb W$ of words, each of length at least $k$, whose $k$-mer multisets have multiset union exactly $\mathbb M$, frequencies included; a multiset that has one therefore consists of $k$-mers. The [weight](../de-bruijn-graph-genome-assembly/weight.md) of a finite set of words is the integer
 
 $$\omega(\mathbb W) = \sum_{w\in\mathbb W}|w| + |\mathbb W| - 1,$$
 
-and storing $\mathbb M$ as a plain list of $k$-mers has weight $\omega(\mathbb M) = (k+1)|\mathbb M| - 1$. $\mathbb W$ is a *compressed* text representation if $\omega(\mathbb W)<\omega(\mathbb M)$, with compression ratio $\mathrm{cr}_{\mathbb M}(\mathbb W)=\omega(\mathbb M)/\omega(\mathbb W)$.
+so the empty set has weight $-1$, and the plain list of the $k$-mers of $\mathbb M$ has weight $\omega(\mathbb M) = (k+1)|\mathbb M| - 1$. Then:
 
-**Theorem.** For every text representation $\mathbb W$ of $\mathbb M$,
+1. every text representation $\mathbb W$ of $\mathbb M$ has weight $\omega(\mathbb W) = |\mathbb M| + k\,|\mathbb W| - 1$;
+2. a text representation of $\mathbb M$ has the least weight among the text representations of $\mathbb M$ if and only if it has the fewest words among them;
+3. every text representation $\mathbb W$ of $\mathbb M$ with $\omega(\mathbb W) < \omega(\mathbb M)$ satisfies, in the real numbers,
 
-$$\omega(\mathbb W) = |\mathbb M| + k\,|\mathbb W| - 1.$$
-
-Hence the weight-optimal representations are exactly those with the fewest words,
-
-$$\arg\min_{\mathrm{km}(\mathbb W)=\mathbb M}\omega(\mathbb W) = \arg\min_{\mathrm{km}(\mathbb W)=\mathbb M}|\mathbb W|,$$
-
-and every compressed representation satisfies
-
-$$\mathrm{cr}_{\mathbb M}(\mathbb W) \le k+1-\frac{k^2}{|\mathbb M|+k-1} < k+1.$$
+    $$\frac{\omega(\mathbb M)}{\omega(\mathbb W)} \le k+1-\frac{k^2}{|\mathbb M|+k-1} < k+1.$$
 
 ## Remarks
 
@@ -24,20 +18,12 @@ The source fixes no range for $k$: it calls a word of length $k$ a $k$-word or $
 takes the $k$-mer multiset of a word $w_1 w_2 \ldots w_\ell$, $\ell \ge k$, to be made of its patterns
 of length $k$, the words $w_i w_{i+1} \ldots w_{i+k-1}$ with $1 \le i \le \ell-k+1$ (Section 2.4).
 Its Theorem 2.2 says that a compressed text representation $\mathbb{W}$ of a $k$-mer set
-$\mathbb{M}$ has $\mathrm{cr}_{\mathbb{M}}(\mathbb{W})<k+1$, and that the optimal compressed
+$\mathbb{M}$ has compression ratio $\omega(\mathbb{M})/\omega(\mathbb{W})<k+1$, and that the optimal compressed
 representation is the one with the fewest words (Section 2.5), with the identity
 $\omega(\mathbb{W}) = |\mathbb{M}| + k|\mathbb{W}| - 1$ (2.5) and the bound
 $k+1-\frac{k^{2}}{|\mathbb{M}|+k-1}$ (2.6) in its proof. The page assumes $k \ge 1$. The source works
 with the $(k-1)$-prefixes and suffixes of its $k$-mers: for a $k$-mer of length $k$, its prefix and suffix
 mean its $(k-1)$-prefix and $(k-1)$-suffix (Section 2.4).
-
-## Depends on
-
-- [The k-mers of a string](../de-bruijn-graph-genome-assembly/kmers.md)
-
-## Expansion
-
-Each word $w$ contributes $|w|-k+1$ $k$-mers, so $|\mathbb M| = \sum_w|w| - (k-1)|\mathbb W|$; substituting into the weight gives the identity. The weight is therefore an increasing affine function of the number of words, and the best possible case is a single word, $\omega=|\mathbb M|+k-1$, which yields the ratio bound. In de Bruijn graph terms, each word spells a trail and the words of $\mathbb W$ form an edge-disjoint trail cover of the de Bruijn multigraph of $\mathbb M$, so minimizing weight is the same as finding an Eulerian cover with the fewest trails (see minimum Eulerian covers).
 
 ## Sources
 
