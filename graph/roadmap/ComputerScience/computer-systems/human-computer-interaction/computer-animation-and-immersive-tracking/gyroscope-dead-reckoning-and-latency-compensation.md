@@ -28,7 +28,7 @@ which equals the identity quaternion when $\hat{q}(t) = q(t)$ and satisfies $q(t
 
 ## Depends on
 
-- [Unit quaternions represent rotations](../../../computational-geometry/geometric-modeling-and-rendering/unit-quaternions-represent-rotations.md)
+- [Unit quaternions represent rotations](../../../computational-geometry/geometric-modeling-and-rendering/unit-quaternion-conjugation-is-onto-so-3.md)
 - [Rodrigues' formula and exponential coordinates of rotations](../../../../Physics/classical-mechanics/robot-kinematics/rodrigues-formula-and-exponential-coordinates-of-rotations.md)
 
 ## Proof depends on
