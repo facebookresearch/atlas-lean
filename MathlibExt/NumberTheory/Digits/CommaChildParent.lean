@@ -62,8 +62,7 @@ Call $n$ a comma-child of $k$ if $n = k + b\,(k \bmod b) + y$ for some comma can
 of $k$ in base $b$. Let $f$ be the most significant base-$b$ digit of $n$ and let
 $x = (n - f) \bmod b$. If $n$ is a comma-child of a positive integer $k$, then
 $k = n - x b - f$; and if the integer $n - x b - f$ is negative, then $n$ is not a comma-child
-of any positive integer. The base bound is kept to match the source; the proof uses the
-arbitrary-base companion `commaChild_parent_eq_any_base`.
+of any positive integer.
 
 Source: Éric Angelini, Michael S. Branicky, Giovanni Resta, N. J. A. Sloane, and
 David W. Wilson, *The Comma Sequence: A Simple Sequence with Bizarre Properties*, The Fibonacci
