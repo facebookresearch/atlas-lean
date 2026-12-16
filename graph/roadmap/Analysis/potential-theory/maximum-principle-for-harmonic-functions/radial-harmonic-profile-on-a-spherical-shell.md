@@ -11,12 +11,12 @@ Then $u(x)=T(|x|)$ is harmonic on $\Omega$, extends continuously to $\overline\O
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Radial functions on $\mathbb{R}^n$](../../function-spaces/radial-sobolev-embedding/is-radial.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 
 ## Proof depends on
 
+- [The Newtonian kernel is harmonic away from the origin](../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-one-div-norm-pow-sub-two.md): in three dimensions this is the reciprocal-radius harmonic function away from zero.
 - [The function 1/|x| is harmonic on ℝ³ away from the origin](../fundamental-solutions-of-the-laplacian/laplacian-inv-norm-eq-zero.md)
 
 ## Sources
