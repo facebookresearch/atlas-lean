@@ -203,7 +203,7 @@ lemma hrHD_threeMeetBox_subset_iUnion_routePre {n : ℕ} (hrt : hrHD_DisjointRou
   exact Set.mem_iUnion.mpr ⟨(G, a₁, a₂, a₃), hpre⟩
 
 lemma hrHD_route_step
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ) (n : ℕ) (hrt : hrHD_DisjointRouting d n)
     (hpos : 0 < μ (threeMeetBox d n)) :
     ∃ a₁ a₂ a₃ : Site d, 0 < μ (NeighborTrifPrecursor d a₁ a₂ a₃) := by
@@ -234,7 +234,7 @@ lemma hrHD_route_step
   exact absurd (le_antisymm hle bot_le) (ne_of_gt hpos)
 
 lemma hrHD_route_of_routing
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ)
     (hrt : ∀ n : ℕ, hrHD_DisjointRouting d n) :
     ∀ n : ℕ, 0 < μ (threeMeetBox d n) →
