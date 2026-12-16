@@ -19,14 +19,29 @@ The conditional product condition is represented by counts within each condition
 For a nonempty fiber, dividing by the square of its size gives the conditional product
 identity under the uniform law. For an empty fiber all four counts vanish. No distribution
 object is constructed. The full exchange property allows overlapping attribute sets.
+
+With $Z$ the complement of $Y$, `FullExchange` follows the same row-exchange pattern as
+`MVD.holdsIn_iff_exchange`; no equivalence with that predicate is proved here.
+
+## References
+
+* [B. Kenig and D. Suciu, *Integrity Constraints Revisited: From Exact to Approximate
+  Implication*, Logical Methods in Computer Science 18(1) (2022)
+  (Section 2.1 and Lemma 2.2, p. 5:5)][kenig2022integrity]
 -/
 
 @[expose] public section
 
 namespace Cslib.Databases.EmpiricalDependencies
 
-/-- In each joint cell of a finite fiber, the fiber size times the joint count equals the
-product of the two marginal counts. This also holds vacuously on an empty fiber. -/
+/-- **Product counts.** Let $s$ be a finite set of elements of a type $R$, and let
+$y \colon R \to B$ and $z \colon R \to C$ be maps into types with decidable equality. Then $s$
+has product counts for $y$ and $z$ when
+$\lvert s\rvert \cdot \lvert\{t \in s : y(t) = b,\ z(t) = c\}\rvert
+= \lvert\{t \in s : y(t) = b\}\rvert \cdot \lvert\{t \in s : z(t) = c\}\rvert$
+for all $b \in B$ and $c \in C$. The identity holds when $s$ is empty.
+
+Source: derived here. -/
 def ProductCounts {R B C : Type*} [DecidableEq B] [DecidableEq C]
     (s : Finset R) (y : R → B) (z : R → C) : Prop :=
   ∀ b c, s.card * (s.filter fun t => y t = b ∧ z t = c).card =
@@ -113,27 +128,50 @@ private theorem restrict_eq_iff (X : Finset A) (t u : Tuple A D) :
     · simp only [Tuple.restrict_apply, ha, ↓reduceIte, h a ha]
     · simp only [Tuple.restrict_apply, ha, ↓reduceIte]
 
-/-- The exchange property for the projections on `X ∪ Y` and `X ∪ Z`: rows agreeing on `X`
-admit a row combining the two projections. The sets may overlap. This uses the same
-row-exchange pattern as `MVD.holdsIn_iff_exchange`, but no equivalence with that library
-predicate is proved here. -/
+/-- **Full exchange.** Let $A$ be a type of attributes with decidable equality and $D$ a type of
+values, and call a tuple a partial map from $A$ to $D$. A finite set $r$ of tuples has the full
+exchange property for finite sets $X, Y, Z \subseteq A$ of attributes when, for any two tuples
+$t, u \in r$ that agree on every attribute of $X$ (both undefined there, or both defined with the
+same value), some tuple $w \in r$ agrees with $t$ on every attribute of $X \cup Y$ and with $u$ on
+every attribute of $X \cup Z$. The sets $X$, $Y$ and $Z$ may overlap.
+
+Source: [B. Kenig and D. Suciu, *Integrity Constraints Revisited: From Exact to Approximate
+Implication*, Logical Methods in Computer Science 18(1) (2022) (Section 2.1,
+p. 5:5)][kenig2022integrity], the embedded multivalued dependency $X \twoheadrightarrow Y \mid Z$, a
+multivalued dependency when $X \cup Y \cup Z$ is the whole schema; $X$, $Y$ and $Z$ need not be
+disjoint there either. Its form for partial maps is derived here. -/
 def FullExchange (r : Finset (Tuple A D)) (X Y Z : Finset A) : Prop :=
   ∀ t ∈ r, ∀ u ∈ r, (∀ a ∈ X, t a = u a) →
     ∃ w ∈ r, (∀ a ∈ X ∪ Y, w a = t a) ∧ ∀ a ∈ X ∪ Z, w a = u a
 
 variable [Fintype A] [DecidableEq D]
 
-/-- For every value on `X`, all `Y` projections of rows in its `X` fiber are equal. -/
+/-- **Fibers with one projection.** Let $A$ be a finite type of attributes with decidable
+equality and $D$ a type of values with decidable equality, and call a tuple a partial map from $A$
+to $D$; for a finite set $S \subseteq A$, the restriction $t|_S$ of a tuple $t$ agrees with $t$ on
+$S$ and is undefined outside $S$. A finite set $r$ of tuples has fibers with one projection for
+finite sets $X, Y \subseteq A$ when, for every tuple $x$, all the restrictions $t|_Y$ of the tuples
+$t \in r$ with $t|_X = x$ are equal.
+
+Source: derived here. -/
 def UniformFD (r : Finset (Tuple A D)) (X Y : Finset A) : Prop :=
   ∀ x y z : Tuple A D,
     y ∈ (r.filter fun t => t.restrict X = x).image (Tuple.restrict Y) →
     z ∈ (r.filter fun t => t.restrict X = x).image (Tuple.restrict Y) → y = z
 
-/-- A functional dependency on a nonempty finite relation holds exactly when each left-side
-fiber has at most one observed right-side value.
-Compare Kenig and Suciu, *Integrity Constraints Revisited: From Exact to Approximate
-Implication*, LMCS 18(1) (2022), Lemma 2.2, p. 5:5 (attributed there to Lee).
-The statement in terms of projected fiber membership is derived here. -/
+/-- **Functional dependencies as fibers with one projection.** Let $A$ be a finite type of
+attributes with decidable equality, $D$ a type of values with decidable equality, and $r$ a
+nonempty finite set of tuples, partial maps from $A$ to $D$. For finite sets $X, Y \subseteq A$,
+the functional dependency $X \to Y$ holds in $r$ (any two tuples of $r$ that agree on every
+attribute of $X$ agree on every attribute of $Y$) if and only if, for every tuple $x$, all the
+restrictions $t|_Y$ of the tuples $t \in r$ with $t|_X = x$ are equal. Here $t|_S$ agrees with $t$
+on $S$ and is undefined outside $S$. Nonemptiness is the source's setting, where the empirical
+distribution needs a row; the proof does not use it.
+
+Source: [B. Kenig and D. Suciu, *Integrity Constraints Revisited: From Exact to Approximate
+Implication*, Logical Methods in Computer Science 18(1) (2022) (Lemma 2.2,
+p. 5:5)][kenig2022integrity], which attributes it to Lee (1987); stating it with the fibers of the
+rows in place of the empirical distribution is derived here. -/
 theorem fd_iff_uniformFD (r : Finset (Tuple A D)) (_hr : r.Nonempty) (X Y : Finset A) :
     (⟨X, Y⟩ : FD A).HoldsIn (r : Set (Tuple A D)) ↔ UniformFD r X Y := by
   constructor
@@ -152,15 +190,26 @@ theorem fd_iff_uniformFD (r : Finset (Tuple A D)) (_hr : r.Nonempty) (X Y : Fins
       (Finset.mem_image.mpr ⟨t, Finset.mem_filter.mpr ⟨ht, rfl⟩, rfl⟩)
       (Finset.mem_image.mpr ⟨u, Finset.mem_filter.mpr ⟨hu, hXu⟩, rfl⟩)
 
-/-- For a nonempty finite relation over `U` with `X ∪ Y ∪ Z = U`, full multivalued exchange
-holds exactly when the following count identity holds for every choice of values on `X`,
-`Y` and `Z`: the number of rows matching the `X` value times the number matching all three
-values equals the number matching the `X` and `Y` values times the number matching the `X`
-and `Z` values. The sets may overlap.
-Compare Kenig and Suciu, *Integrity Constraints Revisited: From Exact to Approximate
-Implication*, LMCS 18(1) (2022), Lemma 2.2, p. 5:5 (attributed there to Lee).
-The uniform-distribution condition is stated as an equivalent count identity; this counting
-form is derived here. Empty conditioning fibers satisfy the identity with zero counts. -/
+/-- **Full exchange through product counts.** Let $A$ be a finite type of attributes with
+decidable equality, $D$ a type of values with decidable equality, $U \subseteq A$ a finite set,
+and $r$ a nonempty finite set of tuples, each a partial map from $A$ to $D$ defined exactly on the
+attributes of $U$. Let $X, Y, Z \subseteq A$ be finite sets with $X \cup Y \cup Z = U$; they may
+overlap. For a finite set $S \subseteq A$, the restriction $t|_S$ of a tuple $t$ agrees with $t$
+on $S$ and is undefined outside $S$; for a tuple $x$, write $r_x$ for the set of tuples $t \in r$
+with $t|_X = x$. The following are equivalent:
+- for any two tuples $t, u \in r$ that agree on every attribute of $X$, some tuple $w \in r$
+  agrees with $t$ on every attribute of $X \cup Y$ and with $u$ on every attribute of $X \cup Z$;
+- for all tuples $x$, $b$ and $c$,
+  $\lvert r_x\rvert \cdot \lvert\{t \in r_x : t|_Y = b,\ t|_Z = c\}\rvert
+  = \lvert\{t \in r_x : t|_Y = b\}\rvert \cdot \lvert\{t \in r_x : t|_Z = c\}\rvert$.
+
+Nonemptiness is the source's setting, where the empirical distribution needs a row; the proof does
+not use it.
+
+Source: [B. Kenig and D. Suciu, *Integrity Constraints Revisited: From Exact to Approximate
+Implication*, Logical Methods in Computer Science 18(1) (2022) (Lemma 2.2,
+p. 5:5)][kenig2022integrity], which attributes it to Lee (1987); stating it with row counts in place
+of conditional independence under the empirical distribution is derived here. -/
 theorem fullExchange_iff_uniformCounts (r : Finset (Tuple A D)) (_hne : r.Nonempty)
     (U X Y Z : Finset A) (hr : IsOver U r) (hcover : X ∪ Y ∪ Z = U) :
     FullExchange r X Y Z ↔ ∀ x : Tuple A D,
