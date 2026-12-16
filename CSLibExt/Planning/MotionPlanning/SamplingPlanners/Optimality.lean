@@ -406,27 +406,39 @@ theorem graphBestCost_anti {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   refine le_iInf fun v => le_iInf fun hvV => le_iInf fun hvT => ?_
   exact iInf_le_of_le v (iInf_le_of_le hvV (iInf_le_of_le (h hvT) le_rfl))
 
+/-- The graph cost is at most the cost of the realization of any walk `p` from `start` to a
+vertex `v` with `v ∈ V` and `v ∈ T`. -/
+private theorem graphBestCost_le_of_walk {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (c : ∀ {x y : E}, Path x y → ℝ≥0∞) {V : List E} {edges : List (E × E)} {start : E}
+    {T : Set E} {v : E} (hvV : v ∈ V) (hvT : v ∈ T) {k : ℕ} (p : PPath edges start v k) :
+    graphBestCost c V edges start T ≤ c p.realize :=
+  iInf_le_of_le v (iInf_le_of_le hvV (iInf_le_of_le hvT (iInf_le_of_le k
+    (iInf_le_of_le p le_rfl))))
+
+/-- The graph cost is finite exactly when the realization of some walk from `start` to a
+vertex `v` with `v ∈ V` and `v ∈ T` has finite cost. -/
+private theorem graphBestCost_lt_top_iff_exists {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (c : ∀ {x y : E}, Path x y → ℝ≥0∞) (V : List E) (edges : List (E × E)) (start : E)
+    (T : Set E) :
+    graphBestCost c V edges start T < ⊤ ↔
+      ∃ v ∈ V, v ∈ T ∧ ∃ (k : ℕ) (p : PPath edges start v k), c p.realize < ⊤ := by
+  constructor
+  · intro hlt
+    simpa only [graphBestCost, iInf_lt_top, exists_prop] using hlt
+  · rintro ⟨v, hvV, hvT, k, p, hp⟩
+    exact lt_of_le_of_lt (graphBestCost_le_of_walk c hvV hvT p) hp
+
 /-- For a finite-valued cost, the graph cost is finite exactly on graph success. -/
 theorem graphBestCost_coe_lt_top_iff {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (c : ∀ {x y : E}, Path x y → ℝ≥0) (V : List E) (edges : List (E × E)) (start : E)
     (T : Set E) :
     graphBestCost (fun σ => (c σ : ℝ≥0∞)) V edges start T < ⊤ ↔ GoalReached V edges start T := by
+  rw [graphBestCost_lt_top_iff_exists]
   constructor
-  · intro hlt
-    unfold graphBestCost at hlt
-    obtain ⟨v, hv⟩ := iInf_lt_top.mp hlt
-    obtain ⟨hvV, hv2⟩ := iInf_lt_top.mp hv
-    obtain ⟨hvT, hv3⟩ := iInf_lt_top.mp hv2
-    obtain ⟨k, hv4⟩ := iInf_lt_top.mp hv3
-    obtain ⟨p, _⟩ := iInf_lt_top.mp hv4
+  · rintro ⟨v, hvV, hvT, k, p, -⟩
     exact ⟨v, hvV, hvT, k, ⟨p⟩⟩
   · rintro ⟨v, hvV, hvT, k, ⟨p⟩⟩
-    unfold graphBestCost
-    have hle : (⨅ (v : E) (_ : v ∈ V) (_ : v ∈ T) (k : ℕ) (p : PPath edges start v k),
-        ((c p.realize : ℝ≥0) : ℝ≥0∞)) ≤ ((c p.realize : ℝ≥0) : ℝ≥0∞) :=
-      iInf_le_of_le v (iInf_le_of_le hvV (iInf_le_of_le hvT (iInf_le_of_le k
-        (iInf_le_of_le p le_rfl))))
-    exact lt_of_le_of_lt hle ENNReal.coe_lt_top
+    exact ⟨v, hvV, hvT, k, p, ENNReal.coe_lt_top⟩
 
 /-- The geometric length cost is finite exactly on graph success. -/
 theorem graphBestCost_pathLength_lt_top_iff {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -441,25 +453,14 @@ theorem graphBestCost_pathLength_lt_top_iff {E : Type} [NormedAddCommGroup E] [N
     | case3 a b rest ih =>
       simp only [polyLength]
       exact ENNReal.add_lt_top.mpr ⟨edist_lt_top a b, ih⟩
+  rw [graphBestCost_lt_top_iff_exists]
   constructor
-  · intro hlt
-    unfold graphBestCost at hlt
-    obtain ⟨v, hv⟩ := iInf_lt_top.mp hlt
-    obtain ⟨hvV, hv2⟩ := iInf_lt_top.mp hv
-    obtain ⟨hvT, hv3⟩ := iInf_lt_top.mp hv2
-    obtain ⟨k, hv4⟩ := iInf_lt_top.mp hv3
-    obtain ⟨p, _⟩ := iInf_lt_top.mp hv4
+  · rintro ⟨v, hvV, hvT, k, p, -⟩
     exact ⟨v, hvV, hvT, k, ⟨p⟩⟩
   · rintro ⟨v, hvV, hvT, k, ⟨p⟩⟩
-    unfold graphBestCost
-    have hplt : pathLength p.realize < ⊤ := by
-      rw [PPath.pathLength_realize p]
-      exact hfin p.verts
-    have hle : (⨅ (v : E) (_ : v ∈ V) (_ : v ∈ T) (k : ℕ) (p : PPath edges start v k),
-        pathLength p.realize) ≤ pathLength p.realize :=
-      iInf_le_of_le v (iInf_le_of_le hvV (iInf_le_of_le hvT (iInf_le_of_le k
-        (iInf_le_of_le p le_rfl))))
-    exact lt_of_le_of_lt hle hplt
+    refine ⟨v, hvV, hvT, k, p, ?_⟩
+    rw [PPath.pathLength_realize p]
+    exact hfin p.verts
 
 /-- Appending a vertex does not decrease `polyLength`. -/
 private theorem polyLength_le_append_singleton {C : Type*} [PseudoEMetricSpace C]
@@ -650,10 +651,8 @@ theorem exists_pathLength_realize_eq_graphBestCost {E : Type} [NormedAddCommGrou
       exact hcost'
     exact le_trans hle1 hle2
   have hLe2 : graphBestCost (fun σ => pathLength σ) V edges start T ≤ (x₀.val : ℝ≥0∞) := by
-    rw [hxStar]
-    unfold graphBestCost
-    exact iInf_le_of_le vStar (iInf_le_of_le hvVStar (iInf_le_of_le hvTStar (iInf_le_of_le kStar
-      (iInf_le_of_le pStar le_rfl))))
+    have hle := graphBestCost_le_of_walk (fun σ => pathLength σ) hvVStar hvTStar pStar
+    exact hle.trans_eq hxStar.symm
   have hEq : (x₀.val : ℝ≥0∞) = graphBestCost (fun σ => pathLength σ) V edges start T :=
     le_antisymm hLe1 hLe2
   exact ⟨vStar, hvVStar, hvTStar, kStar, pStar, hNodupStar, hxStar.symm.trans hEq⟩
@@ -708,9 +707,7 @@ theorem GraphSourceAgreement.iInf_eq {E : Type} [NormedAddCommGroup E] [NormedSp
     exact iInf_le_of_le ⟨v, p.realize⟩ (iInf_le_of_le hmem le_rfl)
   · refine le_iInf fun s => le_iInf fun hs => ?_
     obtain ⟨v, hvV, hvT, k, p, hle⟩ := h.exists_le s hs
-    unfold graphBestCost
-    exact le_trans (iInf_le_of_le v (iInf_le_of_le hvV (iInf_le_of_le hvT
-      (iInf_le_of_le k (iInf_le_of_le p le_rfl))))) hle
+    exact le_trans (graphBestCost_le_of_walk c hvV hvT p) hle
 
 /-- Under the agreement interface, on graph success the source minimum is attained by a
 realized walk whose cost is the graph cost. -/
@@ -1095,15 +1092,7 @@ private theorem exists_walk_idx_of_ppath {C : Type} {Es : List (C × C)} {start 
         else (Es.getD (L.getD (t - 1) 0) (start, start)).2)
         = p.verts[t]'(by rw [PPath.verts_length p]; omega) := by
       intro t ht
-      have h1 : t < (List.ofFn fun s : Fin (kk + 1) => (if s.val = 0 then start
-          else (Es.getD (L.getD (s.val - 1) 0) (start, start)).2)).length := by
-        rw [List.length_ofFn]; omega
-      have e1 := List.getElem_ofFn (f := (fun s : Fin (kk + 1) => (if s.val = 0 then start
-        else (Es.getD (L.getD (s.val - 1) 0) (start, start)).2))) (i := t) h1
-      have e2 : (List.ofFn fun s : Fin (kk + 1) => (if s.val = 0 then start
-          else (Es.getD (L.getD (s.val - 1) 0) (start, start)).2))[t]'h1
-          = p.verts[t]'(by rw [PPath.verts_length p]; omega) := by simp only [hverts]
-      exact e1.symm.trans e2
+      simp only [← hverts, List.getElem_ofFn]
     have hChain' : ∀ s₁ s₂ : Fin (kk + 1), s₁.val + 1 = s₂.val →
         (Es.getD (L'.getD s₁.val 0) (start, start)).2
           = (Es.getD (L'.getD s₂.val 0) (start, start)).1 := by
@@ -1183,15 +1172,8 @@ private theorem exists_idx_of_ppath {C : Type} {Es : List (C × C)} {start : C}
   obtain ⟨L, hLen, hHead, hChain, hverts⟩ := exists_walk_idx_of_ppath p
   have hWk : (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2)
       = v := by
-    have e1 : (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
-        else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2))[k]'(by
-        rw [List.length_ofFn]; omega)
-        = p.verts[k]'(by rw [PPath.verts_length p]; omega) := by simp only [hverts]
-    have e2 := List.getElem_ofFn (f := (fun t : Fin (k + 1) => (if t.val = 0 then start
-      else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2))) (i := k)
-      (by rw [List.length_ofFn]; omega)
-    have e3 := verts_get_last p (by rw [PPath.verts_length p]; omega)
-    exact e2.symm.trans (e1.trans e3)
+    rw [← verts_get_last p (by rw [PPath.verts_length p]; omega)]
+    simp only [← hverts, List.getElem_ofFn]
   refine ⟨L, hLen, hHead, hChain, ?_, ?_, hverts⟩
   · rw [hWk]
     exact hvV
@@ -1212,82 +1194,20 @@ private theorem graphBestCost_eq_iInf {E : Type} [NormedAddCommGroup E]
         polyLength (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
           else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)) := by
   refine le_antisymm ?_ ?_
-  · simp only [graphBestCost]
-    refine le_iInf fun k => le_iInf fun L => ?_
-    by_cases hValid : (∀ s : Fin k, L.getD s.val 0 < Es.length)
-        ∧ (∀ s : Fin k, s.val = 0 → (Es.getD (L.getD s.val 0) (start, start)).1 = start)
-        ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-          (Es.getD (L.getD s₁.val 0) (start, start)).2
-            = (Es.getD (L.getD s₂.val 0) (start, start)).1)
-        ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ V
-        ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ T
-    · obtain ⟨hLen, hHead, hChain, hEndV, hEndT⟩ := hValid
-      obtain ⟨p, hpverts⟩ := exists_ppath_of_walk Es start k L hLen hHead hChain
-      have hbr : (⨅ _ : ((∀ s : Fin k, L.getD s.val 0 < Es.length)
-          ∧ (∀ s : Fin k, s.val = 0 →
-            (Es.getD (L.getD s.val 0) (start, start)).1 = start)
-          ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-            (Es.getD (L.getD s₁.val 0) (start, start)).2
-              = (Es.getD (L.getD s₂.val 0) (start, start)).1)
-          ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ V
-          ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ T),
-          polyLength (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
-            else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)))
-          = polyLength (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
-            else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)) :=
-        @iInf_const _ _ _ _ _ ⟨hLen, hHead, hChain, hEndV, hEndT⟩
-      rw [hbr]
-      have heq : pathLength p.realize
-          = polyLength (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
-            else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)) := by
-        simp only [PPath.pathLength_realize, hpverts]
-      exact iInf_le_of_le _ (iInf_le_of_le hEndV (iInf_le_of_le hEndT
-        (iInf_le_of_le k (iInf_le_of_le p (le_of_eq heq)))))
-    · have htop : (⨅ _ : ((∀ s : Fin k, L.getD s.val 0 < Es.length)
-          ∧ (∀ s : Fin k, s.val = 0 →
-            (Es.getD (L.getD s.val 0) (start, start)).1 = start)
-          ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-            (Es.getD (L.getD s₁.val 0) (start, start)).2
-              = (Es.getD (L.getD s₂.val 0) (start, start)).1)
-          ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ V
-          ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ T),
-          polyLength (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
-            else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2))) = ⊤ :=
-        le_antisymm le_top (le_iInf fun h => absurd h hValid)
-      rw [htop]
-      exact le_top
+  · refine le_iInf fun k => le_iInf fun L => le_iInf fun hValid => ?_
+    obtain ⟨hLen, hHead, hChain, hEndV, hEndT⟩ := hValid
+    obtain ⟨p, hpverts⟩ := exists_ppath_of_walk Es start k L hLen hHead hChain
+    have hle := graphBestCost_le_of_walk (fun σ => pathLength σ) hEndV hEndT p
+    rw [PPath.pathLength_realize p, hpverts] at hle
+    exact hle
   · simp only [graphBestCost]
     refine le_iInf fun v => le_iInf fun hvV => le_iInf fun hvT => le_iInf fun k =>
       le_iInf fun p => ?_
     rw [PPath.pathLength_realize]
     obtain ⟨L, hLen, hHead, hChain, hEndV, hEndT, hverts⟩ :=
       exists_idx_of_ppath p hvV hvT
-    have h1 : (⨅ _ : ((∀ s : Fin k, L.getD s.val 0 < Es.length)
-        ∧ (∀ s : Fin k, s.val = 0 →
-          (Es.getD (L.getD s.val 0) (start, start)).1 = start)
-        ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-          (Es.getD (L.getD s₁.val 0) (start, start)).2
-            = (Es.getD (L.getD s₂.val 0) (start, start)).1)
-        ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ V
-        ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ T),
-        polyLength (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
-          else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)))
-        = polyLength p.verts := by
-      have hbr : (⨅ _ : ((∀ s : Fin k, L.getD s.val 0 < Es.length)
-          ∧ (∀ s : Fin k, s.val = 0 →
-            (Es.getD (L.getD s.val 0) (start, start)).1 = start)
-          ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-            (Es.getD (L.getD s₁.val 0) (start, start)).2
-              = (Es.getD (L.getD s₂.val 0) (start, start)).1)
-          ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ V
-          ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ T),
-          polyLength (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
-            else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)))
-          = polyLength (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
-            else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)) :=
-        @iInf_const _ _ _ _ _ ⟨hLen, hHead, hChain, hEndV, hEndT⟩
-      rw [hbr, hverts]
-    exact iInf_le_of_le k (iInf_le_of_le L (le_of_eq h1))
+    refine iInf_le_of_le k (iInf_le_of_le L ?_)
+    rw [iInf_pos ⟨hLen, hHead, hChain, hEndV, hEndT⟩, hverts]
 
 /-- The shared measurability result, in a Borel second-countable
 standard-Borel space: the geometric length cost of measurable random
@@ -1324,46 +1244,7 @@ theorem measurable_graphBestCost_pathLength {E : Type} [NormedAddCommGroup E]
       (if t.val = 0 then start else ((Es ω).getD (L.getD (t.val - 1) 0) (start, start)).2)) := by
     simp only [List.ofFn_succ]
     exact measurable_polyLength_cons (hcoord 0) (fun i => hcoord i.succ)
-  have heq : (fun ω => ⨅ _ : ((∀ s : Fin k, L.getD s.val 0 < (Es ω).length)
-        ∧ (∀ s : Fin k, s.val = 0 →
-          ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start)
-        ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-          ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-            = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1)
-        ∧ (if k = 0 then start
-            else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω
-        ∧ (if k = 0 then start
-            else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T),
-        polyLength (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
-          else ((Es ω).getD (L.getD (t.val - 1) 0) (start, start)).2)))
-      = fun ω => if (∀ s : Fin k, L.getD s.val 0 < (Es ω).length)
-        ∧ (∀ s : Fin k, s.val = 0 →
-          ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start)
-        ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-          ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-            = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1)
-        ∧ (if k = 0 then start
-            else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω
-        ∧ (if k = 0 then start
-            else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T
-        then polyLength (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
-          else ((Es ω).getD (L.getD (t.val - 1) 0) (start, start)).2)) else ⊤ := by
-    funext ω
-    by_cases h : (∀ s : Fin k, L.getD s.val 0 < (Es ω).length)
-        ∧ (∀ s : Fin k, s.val = 0 →
-          ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start)
-        ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-          ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-            = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1)
-        ∧ (if k = 0 then start
-            else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω
-        ∧ (if k = 0 then start
-            else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T
-    · rw [ite_eq_left h]
-      exact @iInf_const _ _ _ _ _ ⟨h⟩
-    · rw [ite_eq_right h]
-      exact le_antisymm le_top (le_iInf fun h' => absurd h' h)
-  rw [heq]
+  simp only [iInf_eq_if]
   exact Measurable.ite hset hcost measurable_const
 
 /-- In a Borel, second-countable, standard Borel space, with
