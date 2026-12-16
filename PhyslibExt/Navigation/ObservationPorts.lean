@@ -251,7 +251,7 @@ lemma innovation_isUnit_of_posDef {C R : Matrix (Fin 4) (Fin 4) ℝ} (hC : C.Pos
 /-- Correlated process and sensor noise is outside the theorem: sensor noise equal to a Gaussian
 process noise `w ~ N(0, Q)` with a nonzero variance `Q i i` is never independent of `(X0, w)`, so
 the second independence premise fails. -/
-lemma not_indepFun_of_shared_noise {P : Measure Ω} [IsProbabilityMeasure P]
+lemma not_indepFun_of_shared_noise {P : Measure Ω}
     {X0 w : Ω → EuclideanSpace ℝ (Fin 4)} (hw : Measurable w) {Q : Matrix (Fin 4) (Fin 4) ℝ}
     (hQ : Q.PosSemidef) (hwl : P.map w = multivariateGaussian 0 Q) {i : Fin 4}
     (hQi : Q i i ≠ 0) :

@@ -4,6 +4,7 @@ Topics added since this subject's fields were last revised, listed here until an
 
 - [Arithmetic Samples](arithmetic-samples/README.md)
 - [Compact Approximation](compact-approximation/README.md)
+- [Compact Null Cover](compact-null-cover/README.md)
 - [Cumulative Increments](cumulative-increments/README.md)
 - [Dense Inverse Root Peaks](dense-inverse-root-peaks/README.md)
 - [Generated Sign Conditions](generated-sign-conditions/README.md)
@@ -16,6 +17,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Luzin Real Line](luzin-real-line/README.md)
 - [Monotone Class Theorem](monotone-class-theorem/README.md)
 - [Open Cube Cover Count](open-cube-cover-count/README.md)
+- [Positivity Of Scalar Measures](positivity-of-scalar-measures/README.md)
 - [Real Line Differentiation](real-line-differentiation/README.md)
 - [Signed Measure Fourier Uniqueness](signed-measure-fourier-uniqueness/README.md)
 - [Coercive Sector Bound](abs-im-integral-inner-le-of-coercive.md)
