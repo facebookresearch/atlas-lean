@@ -12,10 +12,10 @@ None.
 
 ## Expansion
 
-- Define the base alphabet $A_{\mathrm{base}}$ of tape letters, letters marked by an incoming or outgoing transition, head letters $[q.a]$ and the separator $\#$ (Kuperberg, Section 6.3).
-- Define configuration words of $M$, the words over $A_{\mathrm{base}}$ that encode a configuration with its incoming and outgoing transitions consistently (Kuperberg, Section 6.3).
-- Define the alphabet $A_{\mathrm{amb}}$ of unordered pairs of base letters that can replace each other between two successive configurations of the same length (Kuperberg, Section 6.4).
-- Define the order $\le_A$ on $A$, in which a base letter lies below each pair that contains it (Kuperberg, Section 6.4).
+- Define the base alphabet as $A_{\mathrm{base}}=\Gamma\cup(\Delta\times\Gamma)\cup(\Gamma\times\Delta)\cup(\Delta\times\Gamma\times\Delta)\cup(Q\times\Gamma)\cup\{\#\}$ for the tape alphabet $\Gamma$, transitions $\Delta$ and states $Q$ of $M$: the letters $a^\delta$, $a^{\delta'}$ and $a^{\delta\delta'}$ mark a tape cell the head just left by $\delta$, is about to enter by $\delta'$, or both, $[q.a]$ marks the head in state $q$ reading $a$, and $\#$ separates configurations (Kuperberg, 2023, Section 6.3).
+- Define a configuration word of $M$ as a word over $A_{\mathrm{base}}$ with no $\#$, exactly one letter of $Q\times\Gamma$, and either one letter $a^\delta$ and one letter $b^{\delta'}$ on the two sides of it or one letter $a^{\delta\delta'}$ adjacent to it, with $\delta$ and $\delta'$ coherent with the tape content (Kuperberg, 2023, Section 6.3).
+- Define $A_{\mathrm{amb}}$ as the set of unordered pairs of distinct base letters $\{a,b\}$ such that $a$ can be replaced by $b$ in the encodings of two successive configurations of $M$ of the same length, namely the pairs $\{a^\delta,a\}$, $\{a,a^{\delta'}\}$, $\{a^{\delta'},[q.a]\}$, $\{a^{\delta\delta'},[q.a]\}$, $\{[p.a],b^\delta\}$ and $\{[p.a],b^{\delta\delta'}\}$ for the transitions listed in the source (Kuperberg, 2023, Section 6.4).
+- Define the order $\le_A$ on $A=A_{\mathrm{base}}\cup A_{\mathrm{amb}}$ as the reflexive closure of the relation $a<_Ab$ for $a\in A_{\mathrm{base}}$, $b\in A_{\mathrm{amb}}$ and $a\in b$ (Kuperberg, 2023, Section 6.4).
 
 ## Sources
 
