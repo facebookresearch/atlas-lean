@@ -279,6 +279,7 @@ noncomputable def BayesNet.toKernelCBN (b : BayesNet α n) :
     show IsProbabilityMeasure (stdSimplexMeasure (b.cpt k z))
     infer_instance
 
+omit [Nonempty α] in
 /-- A finite distribution as a measure, evaluated on a singleton. -/
 theorem stdSimplexMeasure_singleton (w : StdSimplex ℝ α) (b : α) :
     stdSimplexMeasure w {b} = ENNReal.ofReal (w.weights b) := by
@@ -357,6 +358,7 @@ theorem BayesNet.toKernelCBN_joint_eq_withDensity (b : BayesNet α n) :
     Measure.restrict_singleton, lintegral_smul_measure, lintegral_dirac, smul_eq_mul,
     Measure.count_singleton, one_mul]
 
+omit [Nonempty α] in
 /-- The measure of a point mass is the Dirac measure. -/
 theorem stdSimplexMeasure_single (a : α) :
     stdSimplexMeasure (StdSimplex.single a) = Measure.dirac a := by
