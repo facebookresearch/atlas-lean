@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Physics.DegenerateRayleighSchrodingerComplete
+import MathlibExt.Analysis.InnerProductSpace.DegenerateRayleighSchrodinger
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
