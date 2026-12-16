@@ -35,17 +35,25 @@ namespace Cslib.Databases
 
 variable {A D : Type*}
 
-/-- **Relational division.** For finite sets of attributes `S` and `T` and finite sets of tuples
-`r` and `s`, the division of `r` by `s` is the set of tuples `t` of the projection of `r` onto
-`S \ T` such that the natural join of `{t}` with `s` is contained in `r`. This is the division
-of Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 5.8, p. 99, which is defined
-there for `r` over `S` and `s` over `T` with `T ⊆ S`; here `S`, `T`, `r` and `s` are arbitrary. -/
+/-- **Relational division.** Assume the set $A$ of attributes is finite. For finite sets $S$ and
+$T$ of attributes and finite sets $r$ and $s$ of tuples, the division of $r$ by $s$ is the set of
+the tuples $t \in \pi_{S \setminus T}(r)$ such that $\{t\} \bowtie s \subseteq r$, where
+$\pi_{S \setminus T}$ is projection onto $S \setminus T$ and $\bowtie$ is the natural join.
+
+Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995
+(Exercise 5.8, p. 99), where division is defined for $r$ over $S$ and $s$ over $T$ with
+$T \subseteq S$; allowing arbitrary $S$, $T$, $r$ and $s$ is a modelling choice made here. -/
 def divide [DecidableEq A] [DecidableEq D] [Fintype A] (S T : Finset A)
     (r s : Finset (Tuple A D)) : Finset (Tuple A D) :=
   (project (S \ T) r).filter fun t => join {t} s ⊆ r
 
-/-- A tuple `t` is in the division of `r` by `s` exactly when `t` is in the projection of `r`
-onto `S \ T` and the natural join of `{t}` with `s` is contained in `r`. -/
+/-- **Membership in the relational division.** Assume the set $A$ of attributes is finite. For
+finite sets $S$ and $T$ of attributes and finite sets $r$ and $s$ of tuples, a tuple $t$ lies in
+the division of $r$ by $s$ if and only if $t \in \pi_{S \setminus T}(r)$ and
+$\{t\} \bowtie s \subseteq r$.
+
+Source: derived here, from the definition of division in S. Abiteboul, R. Hull and V. Vianu,
+*Foundations of Databases*, Addison-Wesley, 1995 (Exercise 5.8, p. 99). -/
 theorem mem_divide [DecidableEq A] [DecidableEq D] [Fintype A] {S T : Finset A}
     {r s : Finset (Tuple A D)} {t : Tuple A D} :
     t ∈ divide S T r s ↔ t ∈ project (S \ T) r ∧ join {t} s ⊆ r := by
@@ -64,12 +72,15 @@ private theorem mem_join_singleton [DecidableEq D] [Fintype A] {t w : Tuple A D}
   · rintro ⟨v, hv, hc, rfl⟩
     exact ⟨t, Finset.mem_singleton_self t, v, hv, hc, rfl⟩
 
-/-- **Division in the named algebra.** Let `r` be a relation over `S`, that is, every tuple of
-`r` is defined exactly on `S`, and write `X = S \ T`. Then for every finite set of tuples `s`,
-the division of `r` by `s` is `π_X(r) \ π_X((π_X(r) ⋈ s) \ r)`, an expression in projection,
-natural join and difference; no hypothesis on `s` or `T` is needed. Abiteboul, Hull and Vianu,
-*Foundations of Databases*, Exercise 5.8, p. 99, asks how the named algebra can simulate
-division; this expression is derived here. -/
+/-- **Division in the named algebra.** Assume the set $A$ of attributes is finite. Let $S$ and $T$
+be finite sets of attributes, write $X = S \setminus T$, and let $r$ be a relation over $S$, that
+is, a finite set of tuples each defined exactly on $S$. Then for every finite set $s$ of tuples,
+the division of $r$ by $s$ is $\pi_X(r) \setminus \pi_X((\pi_X(r) \bowtie s) \setminus r)$, an
+expression in projection, natural join and difference.
+
+Source: derived here, for Exercise 5.8 (p. 99) of S. Abiteboul, R. Hull and V. Vianu,
+*Foundations of Databases*, Addison-Wesley, 1995, which asks for division to be expressed in the
+named algebra. -/
 theorem divide_eq_sdiff [DecidableEq A] [DecidableEq D] [Fintype A] {S T : Finset A}
     {r : Finset (Tuple A D)} (s : Finset (Tuple A D)) (hr : IsOver S r) :
     divide S T r s =
@@ -94,10 +105,12 @@ theorem divide_eq_sdiff [DecidableEq A] [DecidableEq D] [Fintype A] {S T : Finse
       Finset.mem_sdiff.mpr ⟨mem_join.mpr ⟨t, ht, v, hv, htv, rfl⟩, hwr⟩,
       Tuple.restrict_merge_left (hP t ht)⟩)
 
-/-- **Division is monotone in the dividend.** For all `S`, `T` and `s`, if `r ⊆ r'`, then the
-division of `r` by `s` is contained in the division of `r'` by `s`. Abiteboul, Hull and Vianu,
-*Foundations of Databases*, Exercise 5.8, p. 99, asks whether division is monotonic; this answer
-is derived here. -/
+/-- **Division is monotone in the dividend.** Assume the set $A$ of attributes is finite. For all
+finite sets $S$ and $T$ of attributes and all finite sets $r$, $r'$ and $s$ of tuples, if
+$r \subseteq r'$, then the division of $r$ by $s$ is contained in the division of $r'$ by $s$.
+
+Source: derived here, for Exercise 5.8 (p. 99) of S. Abiteboul, R. Hull and V. Vianu,
+*Foundations of Databases*, Addison-Wesley, 1995, which asks whether division is monotone. -/
 theorem divide_mono_left [DecidableEq A] [DecidableEq D] [Fintype A] {S T : Finset A}
     {r r' s : Finset (Tuple A D)} (h : r ⊆ r') : divide S T r s ⊆ divide S T r' s := by
   intro t ht
@@ -105,10 +118,12 @@ theorem divide_mono_left [DecidableEq A] [DecidableEq D] [Fintype A] {S T : Fins
   obtain ⟨htr, hsub⟩ := ht
   exact ⟨Finset.image_subset_image h htr, hsub.trans h⟩
 
-/-- **Division is antitone in the divisor.** For all `S`, `T` and `r`, if `s ⊆ s'`, then the
-division of `r` by `s'` is contained in the division of `r` by `s`. Abiteboul, Hull and Vianu,
-*Foundations of Databases*, Exercise 5.8, p. 99, asks whether division is monotonic; this answer
-is derived here. -/
+/-- **Division is antitone in the divisor.** Assume the set $A$ of attributes is finite. For all
+finite sets $S$ and $T$ of attributes and all finite sets $r$, $s$ and $s'$ of tuples, if
+$s \subseteq s'$, then the division of $r$ by $s'$ is contained in the division of $r$ by $s$.
+
+Source: derived here, for Exercise 5.8 (p. 99) of S. Abiteboul, R. Hull and V. Vianu,
+*Foundations of Databases*, Addison-Wesley, 1995, which asks whether division is monotone. -/
 theorem divide_anti_right [DecidableEq A] [DecidableEq D] [Fintype A] {S T : Finset A}
     {r s s' : Finset (Tuple A D)} (h : s ⊆ s') : divide S T r s' ⊆ divide S T r s := by
   intro t ht
