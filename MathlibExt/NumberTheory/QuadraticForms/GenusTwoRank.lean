@@ -157,10 +157,10 @@ $\Delta$. The elements $x$ with $x^2 = 1$ of the form class group of positive de
 discriminant $\Delta$ number $2^{\omega(\Delta)}$ if $\Delta \equiv 0 \pmod{32}$,
 $2^{\omega(\Delta) - 2}$ if $\Delta \equiv 4 \pmod{16}$, and $2^{\omega(\Delta) - 1}$ otherwise.
 
-Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
-ℂⁿ* (preprint arXiv:2405.06456v2, proof of Proposition 7.6,
-p. 21)][fowler2026andreoort]. The count is `BinaryQuadraticForm.ncard_ambiguous_reduced_forms` with
-$d = |\Delta|$. -/
+Source: Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in*
+$\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, read in the preprint
+arXiv:2405.06456v2, proof of Proposition 7.6, p. 21. The count is
+`BinaryQuadraticForm.ncard_ambiguous_reduced_forms` with $d = |\Delta|$. -/
 theorem nat_card_twoTorsion {D : ℤ} [Fact (¬ IsSquare D)] [Fact (D % 4 = 0 ∨ D % 4 = 1)]
     (hD : D < 0) :
     (D % 32 = 0 → Nat.card (twoTorsion hD) = 2 ^ D.natAbs.primeFactors.card) ∧
@@ -197,9 +197,9 @@ $2^{\omega(D) - 1}$ elements (`MetaMathlibExt.nat_card_twoTorsion`, as
 $D \not\equiv 0 \pmod{32}$ and $D \not\equiv 4 \pmod{16}$ for a fundamental $D$), and Lagrange's
 theorem gives the divisibility.
 
-Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
-ℂⁿ* (preprint arXiv:2405.06456v2, proof of Proposition 2.6,
-p. 8)][fowler2026andreoort]. -/
+Source: Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in*
+$\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, read in the preprint
+arXiv:2405.06456v2, proof of Proposition 2.6, p. 8. -/
 theorem two_pow_dvd_gaussClassNumber {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D) :
     2 ^ (D.natAbs.primeFactors.card - 1) ∣ gaussClassNumber D := by
@@ -214,9 +214,9 @@ fundamental discriminant $D < 0$, $\omega(D) - 1 \le v_2(h(D))$, where $\omega(D
 distinct primes dividing $D$, $h(D)$ is the Gauss class number and $v_2(h(D))$ is the largest
 integer $k$ with $2^k \mid h(D)$.
 
-Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
-ℂⁿ* (preprint arXiv:2405.06456v2, proof of Proposition 2.6,
-p. 8)][fowler2026andreoort]. -/
+Source: Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in*
+$\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, read in the preprint
+arXiv:2405.06456v2, proof of Proposition 2.6, p. 8. -/
 theorem card_primeFactors_sub_one_le_padicValNat_gaussClassNumber {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D) :
     D.natAbs.primeFactors.card - 1 ≤ padicValNat 2 (gaussClassNumber D) := by
