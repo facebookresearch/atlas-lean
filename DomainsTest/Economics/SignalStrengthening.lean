@@ -18,6 +18,11 @@ Joining a signal with the trivial signal keeps its realizations, and the strengt
 relation, applied to the trivial signal, gives the relation on the joins with it. Under the
 uniform prior on two states, the decision problem with payoff vectors `(1, 0)` and `(0, 1)` has
 value `1 / 2` after the trivial signal and value `1` after the signal revealing the state.
+
+Every signal is sufficient for itself, Blackwell equivalent to itself and martingale dominates
+itself, and each of its realizations lies in a realization of its belief coarsening. The problem
+with payoff vectors `(1, 0)` and `(0, 1)` is in Lehmann's class for the usual order on two
+states, so that class is discriminating.
 -/
 
 open Domains.Economics.SignalStrengthening
@@ -178,3 +183,130 @@ example : signalValue (Fin 2) uniform matchState (revealing (Fin 2)) = 1 := by
   rw [signalValue, show (revealing (Fin 2)).realizations =
     Finset.univ.map (revealingEmb (Fin 2)) from rfl, Finset.sum_map, Fin.sum_univ_two, hv0, hv1]
   norm_num
+
+/-- A signal joined with itself has the same realizations. -/
+private theorem join_self_realizations (Ω : Type) [Fintype Ω] [Nonempty Ω] (π : Signal Ω) :
+    (Signal.join Ω π π).realizations = π.realizations := by
+  ext u
+  constructor
+  · intro h
+    simp only [Signal.join, joinRealizations, Finset.mem_filter, Finset.mem_image] at h
+    obtain ⟨⟨⟨s, t⟩, hst, hstu⟩, hne⟩ := h
+    obtain ⟨hs, ht⟩ := Finset.mem_product.mp hst
+    subst hstu
+    by_cases heq : s = t
+    · subst heq
+      simpa using hs
+    · exact absurd hne (Set.not_nonempty_iff_eq_empty.mpr
+        (Set.disjoint_iff_inter_eq_empty.mp (π.pairwise_disjoint s hs t ht heq)))
+  · intro hu
+    simp only [Signal.join, joinRealizations, Finset.mem_filter, Finset.mem_image]
+    exact ⟨⟨(u, u), Finset.mem_product.mpr ⟨hu, hu⟩, Set.inter_self u⟩,
+      by simpa using π.mem_nonempty u hu⟩
+
+-- Every signal is sufficient for itself.
+example (Ω : Type) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ) (π : Signal Ω) :
+    sufficient Ω μ π π := by
+  intro D
+  simp only [signalValue, join_self_realizations]
+
+-- Blackwell equivalence is reflexive.
+example (Ω : Type) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ) (π : Signal Ω) :
+    blackwellEquivalent Ω μ π π :=
+  rfl
+
+-- Every signal martingale dominates itself: given a realization `s'`, the other realizations
+-- meet it in probability zero.
+example (Ω : Type) [Fintype Ω] [Nonempty Ω] (π : Signal Ω) : martingaleDominates Ω π π := by
+  intro ν _ _ s' hs' hpos
+  rw [Finset.sum_eq_single s']
+  · rw [Set.inter_self, div_self hpos.ne', one_smul]
+  · intro s hs hne
+    have hempty : s ∩ s' = ∅ :=
+      Set.disjoint_iff_inter_eq_empty.mp (π.pairwise_disjoint s hs s' hs' hne)
+    simp [hempty, eventProbability, sectionProbability]
+  · intro h
+    exact absurd hs' h
+
+-- Each realization of a signal lies in a realization of its belief coarsening.
+example (Ω : Type) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ) (π : Signal Ω) :
+    ∀ s ∈ π.realizations, ∃ c ∈ (Signal.beliefCoarsening Ω μ π).realizations, s ⊆ c := by
+  classical
+  intro s hs
+  refine ⟨beliefPool Ω μ π s, Finset.mem_image.mpr ⟨s, hs, rfl⟩, fun x hx => ?_⟩
+  simp only [beliefPool, Set.mem_iUnion, Finset.mem_filter, exists_prop]
+  exact ⟨s, ⟨hs, rfl⟩, hx⟩
+
+/-- The payoff vectors of `matchState`, ordered with `(1, 0)` below `(0, 1)`: the reverse of the
+lexicographic order. -/
+private def revLex (a b : Fin 2 → ℝ) : Prop :=
+  toLex b ≤ toLex a
+
+private instance : IsLinearOrder (Fin 2 → ℝ) revLex where
+  refl a := le_rfl (a := toLex a)
+  trans _ _ _ hab hbc := le_trans hbc hab
+  antisymm _ _ hab hba := toLex_inj.mp (le_antisymm hba hab)
+  total a b := le_total (toLex b) (toLex a)
+
+/-- In the lexicographic order, `(0, 1)` lies below `(1, 0)`. -/
+private theorem toLex_lt : toLex (![0, 1] : Fin 2 → ℝ) < toLex ![1, 0] :=
+  ⟨0, fun j hj => absurd hj (Fin.not_lt_zero j), by simp⟩
+
+/-- The payoff vectors of `matchState`. -/
+private theorem mem_matchState {a : Fin 2 → ℝ} (ha : a ∈ matchState.val) :
+    a = ![1, 0] ∨ a = ![0, 1] := by
+  simpa [matchState] using ha
+
+/-- The decision problem with payoff vectors `(1, 0)` and `(0, 1)` is monotone for the usual
+order on two states. -/
+private theorem matchState_mem_lehmannClass :
+    matchState ∈ lehmannClass (Fin 2) (· ≤ ·) := by
+  have hnot : ¬ revLex ![0, 1] ![1, 0] := not_le.mpr toLex_lt
+  have hlt : revLex ![1, 0] ![0, 1] := toLex_lt.le
+  refine ⟨revLex, inferInstance, ![![1, 0], ![0, 1]], ?_, ?_, ?_, ?_⟩
+  · intro ω
+    fin_cases ω
+    · refine ⟨by simp [matchState], fun a ha hne => ?_⟩
+      rcases mem_matchState ha with rfl | rfl
+      · exact absurd rfl hne
+      · simp
+    · refine ⟨by simp [matchState], fun a ha hne => ?_⟩
+      rcases mem_matchState ha with rfl | rfl
+      · simp
+      · exact absurd rfl hne
+  · intro ω ω' h
+    fin_cases ω <;> fin_cases ω'
+    · exact le_rfl (a := toLex _)
+    · exact hlt
+    · exact absurd h (by decide)
+    · exact le_rfl (a := toLex _)
+  · intro ω a ha a' ha' h₁ h₂
+    fin_cases ω <;> rcases mem_matchState ha with rfl | rfl <;>
+      rcases mem_matchState ha' with rfl | rfl <;> simp_all
+  · intro ω a ha a' ha' h₁ h₂
+    fin_cases ω <;> rcases mem_matchState ha with rfl | rfl <;>
+      rcases mem_matchState ha' with rfl | rfl <;> simp_all
+
+-- Lehmann's class for the usual order on two states is discriminating: no action of
+-- `matchState` is optimal in both states.
+example : IsDiscriminating (Fin 2) (lehmannClass (Fin 2) (· ≤ ·)) := by
+  intro ω₁ ω₂ hne
+  refine ⟨matchState, matchState_mem_lehmannClass, ?_⟩
+  rintro ⟨a, ha, h₁, h₂⟩
+  have hv₀ : (![1, 0] : Fin 2 → ℝ) ∈ matchState.val := by simp [matchState]
+  have hv₁ : (![0, 1] : Fin 2 → ℝ) ∈ matchState.val := by simp [matchState]
+  have m₁ := isMaxOn_iff.mp h₁
+  have m₂ := isMaxOn_iff.mp h₂
+  fin_cases ω₁ <;> fin_cases ω₂
+  · exact hne rfl
+  · rcases mem_matchState ha with rfl | rfl
+    · have := m₂ _ hv₁
+      norm_num at this
+    · have := m₁ _ hv₀
+      norm_num at this
+  · rcases mem_matchState ha with rfl | rfl
+    · have := m₁ _ hv₁
+      norm_num at this
+    · have := m₂ _ hv₀
+      norm_num at this
+  · exact hne rfl

@@ -248,28 +248,33 @@ def revealOrRefine (Ω : Type*) [Fintype Ω] [Nonempty Ω]
 
 -- The posterior belief after the realization `s` under the prior `μ`, by Bayes' rule. When `s`
 -- has probability zero, every coordinate is `0`.
+@[nolint docBlame]
 noncomputable def posterior (Ω : Type*) [Fintype Ω] (μ : Ω → ℝ) (s : Set (Ω × ℝ)) : Ω → ℝ :=
   fun ω => μ ω * sectionProbability Ω s ω / eventProbability Ω μ s
 
 -- The experiment induced by `π` under the prior `μ`: the distribution of the posterior, as the
 -- weight that each belief receives, summed over the realizations of `π` that induce it.
+@[nolint docBlame]
 noncomputable def experiment (Ω : Type*) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ)
     (π : Signal Ω) : (Ω → ℝ) →₀ ℝ :=
   ∑ s ∈ π.realizations, Finsupp.single (posterior Ω μ s) (eventProbability Ω μ s)
 
 -- Two signals are Blackwell equivalent when they induce the same experiment.
+@[nolint docBlame]
 def blackwellEquivalent (Ω : Type*) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ)
     (π π' : Signal Ω) : Prop :=
   experiment Ω μ π = experiment Ω μ π'
 
 -- `π` is sufficient for `π'` when the join `π ∨ π'` has the value of `π` in every decision
 -- problem.
+@[nolint docBlame]
 def sufficient (Ω : Type*) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ) (π π' : Signal Ω) : Prop :=
   ∀ D : DecisionProblem Ω, signalValue Ω μ D (Signal.join Ω π π') = signalValue Ω μ D π
 
 -- `π` martingale dominates `π'` when, for every interior prior, the expected posterior of `π`
 -- conditional on each positive-probability realization `s'` of `π'` is the posterior after
 -- `s'`; the conditional probability of `s` given `s'` is `Pr(s ∩ s') / Pr(s')`.
+@[nolint docBlame]
 def martingaleDominates (Ω : Type*) [Fintype Ω] [Nonempty Ω] (π π' : Signal Ω) : Prop :=
   ∀ μ : Ω → ℝ, (∀ ω, 0 < μ ω) → ∑ ω, μ ω = 1 →
     ∀ s' ∈ π'.realizations, 0 < eventProbability Ω μ s' →
@@ -278,6 +283,7 @@ def martingaleDominates (Ω : Type*) [Fintype Ω] [Nonempty Ω] (π π' : Signal
         posterior Ω μ s'
 
 -- The pool of `s`: the union of the realizations of `π` with the same posterior as `s`.
+@[nolint docBlame]
 noncomputable def beliefPool (Ω : Type*) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ)
     (π : Signal Ω) (s : Set (Ω × ℝ)) : Set (Ω × ℝ) := by
   classical
@@ -292,6 +298,7 @@ private theorem mem_beliefPool (Ω : Type*) [Fintype Ω] [Nonempty Ω] (μ : Ω 
 
 -- The belief coarsening of `π` under the prior `μ`: it pools the realizations of `π` that
 -- induce the same posterior. All realizations of probability zero form one pool.
+@[nolint docBlame]
 noncomputable def Signal.beliefCoarsening (Ω : Type*) [Fintype Ω] [Nonempty Ω] (μ : Ω → ℝ)
     (π : Signal Ω) : Signal Ω where
   realizations := by
@@ -364,6 +371,7 @@ noncomputable def Signal.beliefCoarsening (Ω : Type*) [Fintype Ω] [Nonempty Ω
 -- state has a unique optimal action, the optimal action is nondecreasing in the state, and
 -- moving an action farther from the optimal action of a state, in either direction, never
 -- raises its payoff in that state.
+@[nolint docBlame]
 def lehmannClass (Ω : Type*) (le : Ω → Ω → Prop) : Set (DecisionProblem Ω) :=
   {D | ∃ r : (Ω → ℝ) → (Ω → ℝ) → Prop, IsLinearOrder (Ω → ℝ) r ∧
     ∃ best : Ω → (Ω → ℝ),

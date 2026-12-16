@@ -32,9 +32,9 @@ For a prior `ν`, the posterior after `s` is `ν ω * Pr(s | ω) / Pr(s)`, which
 signals are Blackwell equivalent, `π ∼ π'`, when their experiments are equal. The signal `π` is
 sufficient for `π'`, written `π S π'`, when `π ∨ π'` has the value of `π` in every decision
 problem. It martingale dominates `π'`, written `π M π'`, when for every prior `ν` with
-`ν ω > 0` and `∑ ω, ν ω = 1`, and every realization `s'` of `π'` with `Pr(s') > 0` under `ν`,
-the sum over the realizations `s` of `π` of `Pr(s ∩ s') / Pr(s')` times the posterior after `s`
-is the posterior after `s'`. The belief coarsening `C(π)` replaces each realization of `π` by the
+`ν ω > 0` and `∑ ω, ν ω = 1`, and every realization `s'` of `π'` with `Pr(s') > 0`, the sum over
+the realizations `s` of `π` of `Pr(s ∩ s') / Pr(s')` times the posterior after `s` is the
+posterior after `s'`, with probabilities and posteriors taken under `ν`. The belief coarsening `C(π)` replaces each realization of `π` by the
 union of the realizations of `π` with the same posterior under `μ`, so that the realizations of
 probability zero form one realization. For a linear order on `Ω`, Lehmann's class consists of the
 decision problems that, for some linear order on their payoff vectors, have a unique optimal
