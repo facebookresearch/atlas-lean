@@ -6,9 +6,7 @@ The page assumes the encoding of formulas, and reads co-r.e.-hardness as hardnes
 
 ## Remarks
 
-The source states: "**Theorem 1.** The satisfiability problem of AAUL is co-RE hard." (Section 3.2, accepted manuscript p. 18), and proves it so: "The tiling problem is known to be co-RE complete [5], therefore the satisfiability problem of AAUL is co-RE hard." (accepted manuscript p. 19), where [5] is R. Berger, "The undecidability of the domino problem", *Memoirs of the American Mathematical Society* 66, 1966. It fixes the setting with "Let $P$ be a countable set of propositional variables and $A$ a finite set of agents. We assume that $|A| \ge 6$." (Section 2, accepted manuscript p. 4), and fixes no encoding of formulas or kind of reduction; the page adds the encoding, that $P$ is infinite and the reading of co-r.e.-hardness.
-
-The source's claims beyond the statement above. "Whether AAUL’s satisfiability problem is co-RE is not currently known." (Section 3.1, accepted manuscript p. 6). "It is not currently known whether the satisfiability problems of AAUL, APAL and GAL are co-RE." (Section 4, accepted manuscript p. 19).
+The source's claims beyond the statement above. The source derives its Theorem 1 from the co-r.e.-completeness of the tiling problem, which it credits to its reference [5], R. Berger, *The undecidability of the domino problem*, Memoirs of the American Mathematical Society 66, 1966 (accepted manuscript p. 19). Its propositional variables form a countable set $P$ and its agents a finite set $A$ with at least six elements (Section 2, accepted manuscript p. 4), and fixes no encoding of formulas or kind of reduction; the page adds the encoding, that $P$ is infinite and the reading of co-r.e.-hardness. The source leaves open whether satisfiability in AAUL is co-r.e. (Section 3.1, accepted manuscript p. 6) and, in its conclusion, whether satisfiability in any of AAUL, APAL and GAL is co-r.e. (Section 4, accepted manuscript p. 19).
 
 ## Depends on
 

@@ -9,7 +9,7 @@ The page assumes, as the source does for all its machines, that the start state 
 
 ## Remarks
 
-The source states: "**Theorem 1.** The formula $\varphi_T \to C\neg s_{\mathit{end}}$ is valid if and only if $T$ is non-halting. Furthermore, $\varphi_T \to \neg C\neg s_{\mathit{end}}$ is valid if and ony if $T$ is halting." (Section 4, p. 380). The source assumes for all its machines: "We assume, without loss of generality, that the state $s_0$ doesn’t re-occur." (Section 3, p. 376); the page reads this as a condition on the run.
+The source's claims beyond the statement above. The source assumes for all its machines, calling this no loss of generality, that they never return to the state $s_0$ (Section 3, p. 376); the page reads this as a condition on the run.
 
 ## Depends on
 

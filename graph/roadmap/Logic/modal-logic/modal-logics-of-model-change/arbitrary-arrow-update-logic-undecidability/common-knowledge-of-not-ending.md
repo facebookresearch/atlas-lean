@@ -6,7 +6,7 @@ The page assumes, as the source does for all its machines, that the start state 
 
 ## Remarks
 
-The source states: "**Lemma 2.** If $\mathcal M, w_0 \models \varphi_T$, then $\mathcal M, w_0 \models C\neg s_{\mathit{end}}$ if and only if $T$ is non-halting." (Section 4, p. 379). The source assumes for all its machines: "We assume, without loss of generality, that the state $s_0$ doesn’t re-occur." (Section 3, p. 376); the page reads this as a condition on the run.
+The source's claims beyond the statement above. The source assumes for all its machines, calling this no loss of generality, that they never return to the state $s_0$ (Section 3, p. 376); the page reads this as a condition on the run.
 
 ## Depends on
 

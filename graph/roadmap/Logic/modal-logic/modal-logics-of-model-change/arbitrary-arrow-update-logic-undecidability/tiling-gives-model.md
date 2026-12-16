@@ -12,7 +12,7 @@ The page assumes that $P$ is infinite.
 
 ## Remarks
 
-The source states: "**Lemma 1.** Suppose $\mathit{types}$ can tile $\mathbb Z \times \mathbb Z$. Then $\chi_{\mathit{types}}$ is satisfiable." (Section 3.2, accepted manuscript p. 8), with tilings as in Definition 4: "A solution to an instance of the tiling problem is a function $\mathit{tiling} : \mathbb Z \times \mathbb Z \to \mathit{types}$ such that, for every $(z_1, z_2) \in \mathbb Z \times \mathbb Z$, $\mathit{tiling}(z_1, z_2)(\mathit{north}) = \mathit{tiling}(z_1, z_2 + 1)(\mathit{south})$ $\mathit{tiling}(z_1, z_2)(\mathit{east}) = \mathit{tiling}(z_1 + 1, z_2)(\mathit{west})$." (Section 3.1, accepted manuscript p. 6). The source takes "$P$ a countable set of propositional variables" (Section 2, accepted manuscript p. 4), and its proof begins "Let $\mathit{tiling}$ be the tiling, let $p_{n,m} \in P$ for every $n, m \in \mathbb Z$" (accepted manuscript p. 8), which needs infinitely many variables besides those of $\chi_{\mathit{types}}$; the page adds that $P$ is infinite.
+The source's claims beyond the statement above. The source takes $P$ to be a countable set of propositional variables (Section 2, accepted manuscript p. 4), and its proof of Lemma 1 starts from a variable $p_{n,m} \in P$ for every $n, m \in \mathbb Z$ (accepted manuscript p. 8), so it needs infinitely many variables besides those of $\chi_{\mathit{types}}$; the page adds that $P$ is infinite.
 
 ## Depends on
 

@@ -6,11 +6,7 @@ $$
 \Delta : \Lambda \times S \to \Lambda \times S \times \{\mathit{left}, \mathit{remain}, \mathit{right}\}
 $$
 
-is a function, the transition function, defined at every pair. Its components are written $\Delta_1$, $\Delta_2$ and $\Delta_3$: when the symbol under the read/write head is $\alpha$ and the state is $s$, the machine writes $\Delta_1(\alpha, s)$, goes to the state $\Delta_2(\alpha, s)$ and moves the head in the direction $\Delta_3(\alpha, s)$. Since $\Delta$ is defined at every pair, the machine does not stop at $s_{\mathit{end}}$.
-
-## Remarks
-
-The source defines: "**Definition 5.** A Turing machine $T$ is a tuple $T = (\Lambda, S, \Delta)$, where $\Lambda$ is a finite alphabet such that $\alpha_0 \in \Lambda$, $S$ is a finite set of states such that $s_0, s_{\mathit{end}} \in S$ and $\Delta : \Lambda \times S \to \Lambda \times S \times \{\mathit{left}, \mathit{remain}, \mathit{right}\}$ is a transition function." and continues "We write $\Delta_1$, $\Delta_2$ and $\Delta_3$ for the projections of $\Delta$ to its first, second and third components. So if $\alpha$ is the symbol currently under the read/write head and $s$ is the current state, then the machine will write the symbol $\Delta_1(\alpha, s)$, go to the state $\Delta_2(\alpha, s)$ and move the read/write head in direction $\Delta_3(\alpha, s)$." and "So the machine $T$ continues after reaching $s_{\mathit{end}}$." (Section 3, p. 376).
+is a function, the transition function, defined at every pair. Its components are written $\Delta_1$, $\Delta_2$ and $\Delta_3$: in state $s$, reading $\alpha$ at the head, the machine replaces $\alpha$ by $\Delta_1(\alpha, s)$, enters the state $\Delta_2(\alpha, s)$ and shifts the head as $\Delta_3(\alpha, s)$ indicates. Since $\Delta$ is defined at every pair, the machine does not stop at $s_{\mathit{end}}$.
 
 ## Depends on
 

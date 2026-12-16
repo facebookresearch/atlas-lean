@@ -8,10 +8,6 @@ $$
 
 Then $M, s \models \psi_{\mathit{grid}}$ for every state $s$ reached from $s_0$ by $2k$ steps of $R(b)$ for some $k \ge 0$, that is, for every state of the set $[s_0]_M$ of [states reached by double $b$-steps](b-b-closure-indistinguishable.md).
 
-## Remarks
-
-The source states: "**Lemma 4.** If $\mathcal M, s_0 \models \psi_{\mathit{grid}} \wedge [U_{\mathit{grid}}]\psi_{\mathit{grid}}$, then all elements of $[s_0]_{\mathcal M}$ satisfy $\psi_{\mathit{grid}}$." (Section 3.2, accepted manuscript p. 13), with $[s_0]_{\mathcal M}$ as in its Definition 6 (accepted manuscript p. 12).
-
 ## Depends on
 
 - [The arbitrary arrow update formula of a tiling instance](tiling-formula.md)

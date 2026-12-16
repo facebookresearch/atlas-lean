@@ -6,7 +6,7 @@ The page assumes that modal indistinguishability means agreement on all formulas
 
 ## Remarks
 
-The source defines: "**Definition 6.** Fix a state $s_0$, and let $\mathcal M = (S, R, V)$ be any model that has $s_0$ as one of its states. The set $[s_0]_{\mathcal M}$ is the smallest set of states of $\mathcal M$ such that • $s_0 \in [s_0]_{\mathcal M}$ and • if $s \in [s_0]_{\mathcal M}$ and $(s, s') \in R_b \circ R_b$ then $s' \in [s_0]_{\mathcal M}$." and states "**Lemma 3.** If $\mathcal M, s_0 \models \psi_{\mathit{grid}}$, then all elements of $[s_0]_{\mathcal M}$ are modally indistinguishable from $s_0$." (Section 3.2, accepted manuscript pp. 12–13). It does not define modal indistinguishability; its proof uses the formula $\Box_b\Box_b\delta$ for a "modal formula $\delta$" (accepted manuscript p. 13) and rests on Lemma 2, whose proof uses such a $\delta$ in an update of AUL. The page adds the reading of modal indistinguishability as agreement on the formulas of AUL.
+The source's claims beyond the statement above. The source leaves modal indistinguishability undefined. Its proof of Lemma 3 applies $\Box_b\Box_b$ to a modal formula $\delta$ (accepted manuscript p. 13) and rests on Lemma 2, whose proof puts such a $\delta$ into an update of AUL. The page adds the reading of modal indistinguishability as agreement on the formulas of AUL.
 
 ## Depends on
 
