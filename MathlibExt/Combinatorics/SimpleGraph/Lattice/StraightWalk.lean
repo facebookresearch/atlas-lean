@@ -300,19 +300,13 @@ noncomputable def sw_lshape (x0 y0 x1 y1 : ℤ) :
     (hypercubicLattice 2).Walk ![x0, y0] ![x1, y1] :=
   (sw_horizSeg y0 x0 x1).append (sw_vertSeg x1 y0 y1)
 
-theorem sw_lshape_mem_support (x0 y0 x1 y1 : ℤ) (z : Site 2) :
-    z ∈ (sw_lshape x0 y0 x1 y1).support
-      ↔ z ∈ (sw_horizSeg y0 x0 x1).support ∨ z ∈ (sw_vertSeg x1 y0 y1).support := by
-  unfold sw_lshape
-  exact Walk.mem_support_append_iff _ _
-
 /-- The support of the L-shaped walk is the horizontal segment `[x0, x1] × {y0}` together with
 the vertical segment `{x1} × [y0, y1]`. -/
 theorem sw_lshape_support_eq (x0 y0 x1 y1 : ℤ) (z : Site 2) :
     z ∈ (sw_lshape x0 y0 x1 y1).support
       ↔ (∃ t : ℤ, t ∈ Set.uIcc x0 x1 ∧ z = ![t, y0])
         ∨ (∃ t : ℤ, t ∈ Set.uIcc y0 y1 ∧ z = ![x1, t]) := by
-  rw [sw_lshape_mem_support, sw_horizSeg_mem_support, sw_vertSeg_mem_support]
+  rw [sw_lshape, Walk.mem_support_append_iff, sw_horizSeg_mem_support, sw_vertSeg_mem_support]
 
 end Lattice
 
