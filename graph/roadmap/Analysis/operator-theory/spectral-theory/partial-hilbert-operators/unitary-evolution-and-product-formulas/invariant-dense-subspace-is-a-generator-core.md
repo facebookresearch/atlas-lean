@@ -19,6 +19,7 @@ Let $U$ be a weakly continuous one-parameter unitary group on a separable comple
 ## Expansion
 
 - Prove that a [symmetric operator](../../../symmetric-and-closed-unbounded-operators/symmetric-operator.md) $T$ on $H$ is essentially self-adjoint when $\operatorname{Ker}(T^*-z)=\operatorname{Ker}(T^*-\bar z)=\{0\}$ for one $z\in\mathbb C\setminus\mathbb R$ (Teschl, 2014, §2.2, Corollary 2.8, p. 75).
+- Prove that for $z\in\mathbb C\setminus\mathbb R$ every $\varphi\in\operatorname{Ker}((A|_M)^*-\bar z)$ is orthogonal to $M$, so that $\operatorname{Ker}((A|_M)^*-\bar z)=\{0\}$ (Teschl, 2014, §5.1, proof of Theorem 5.3, p. 147, and Corollary 5.4, p. 148).
 
 ## Sources
 
