@@ -28,8 +28,8 @@ otherwise (`CuspForm.qCoeff_rescaleLin`). Comparing these coefficients gives the
 
 ## References
 
-* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003), §11.1: the operators
-  `U^N_d`, `B_d` and `T_p = U^N_p + ε(p) p^(k-1) B_p` on `q`-expansions.
+* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003) (§11.1) (not read;
+  unverified).
 -/
 
 @[expose] public section
@@ -108,9 +108,8 @@ private lemma heckeULin_rescaleLin_add [NeZero N] {R d p : ℕ} [NeZero R] (hp :
 any weight. The operator `U_p f = Σ_{j < p} f ∣ₖ !![1, j; 0, p]` (`CuspForm.heckeULin`) maps the
 old subspace of `S_k(Γ₀(N))` (`CuspForm.oldSubmoduleGamma0`) into itself.
 
-Source: W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003), §11.1, for
-the operator `U_p` (`U^N_d` with `N = 1`, `d = p`, p. 94) and the old subspace (Definition 11.1.2,
-p. 95), on `S_k(Γ₀(M)) = S_k(M, 1, ε)` with `ε` trivial; that `U_p` maps the old subspace of
+Source: W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003) (§11.1;
+p. 94; Definition 11.1.2, p. 95) (not read; unverified). That `U_p` maps the old subspace of
 `S_k(Γ₀(N))` into itself is derived here. No source cited here states this step. -/
 theorem heckeULin_mem_oldSubmoduleGamma0 [NeZero N] {p : ℕ} (hp : p.Prime) (hpN : p ∣ N)
     {f : CuspForm (Gamma0 N) k} (hf : f ∈ oldSubmoduleGamma0 N k) :

@@ -33,30 +33,25 @@ coefficient cases and, for squarefree `N`, the product formula for the same `ε`
 ## References
 
 * J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
-  vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §2.1, pp. 312–313: for a
-  normalized newform `f` of weight `2` and level `N`, `f(-1/(Nτ)) = -ε N τ² f(τ)` with
-  `ε ∈ {-1, 1}`, and `ε = -∏_{p ∣ N} (-a_p)` for squarefree `N`.
+  vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323 (§2.1, pp. 312–313) (not read;
+  unverified).
 * E. M. Baruch and S. Purkait, *Hecke algebras, new vectors and new forms on Γ₀(m)*,
-  arXiv:1503.02767v1, §5.1, p. 19: for squarefree `N`, the operator `W_p` given by a matrix
-  `!![p β, 1; N γ, p]` with `p² β - N γ = p`; and, in the proof of Lemma 5.1, on a primitive form
-  `W_p f = λ(p) f` with `λ(p) = ±1` and `U_p f = -λ(p) p^{k-1} f`, in weight `2k`.
+  arXiv:1503.02767v1 (§5.1, p. 19; the proof of Lemma 5.1) (not read; unverified).
 * S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
-  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §3.3.1(1), p. 6: the statement
-  `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`.
-* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003), §11.1, p. 96: the
-  definition of the Atkin–Lehner operators `W^M_q`; Theorem 11.1.10(1) and (2)(b), p. 96
-  (statement only).
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018) (§3.3.1(1), p. 6) (not read;
+  unverified).
+* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003) (§11.1, p. 96;
+  Theorem 11.1.10(1) and (2)(b), p. 96) (not read; unverified).
 * J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press,
   1997; online edition (https://johncremona.github.io/book/fulltext/chapter2.pdf), by the page
-  numbers printed there: Chapter II, §2.4, p. 19.
+  numbers printed there (Chapter II, §2.4, p. 19) (not read; unverified).
 * H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
   Mathematics 101, American Mathematical Society, 2004; author's version
   (https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf), by the page
-  numbers printed there: (2.12), p. 17; (2.13), p. 18.
+  numbers printed there ((2.12), p. 17; (2.13), p. 18) (not read; unverified).
 
-Oesterlé states the product formula for the sign; Cremona states that `W_N` is the product of the
-`W_q`, `q ∣ N`; none of these states how the data at the partial products `∏_{p ∈ S} p` act on
-`f`.
+How the data at the partial products `∏_{p ∈ S} p` act on `f` is derived here. No source cited
+here states this step.
 -/
 
 @[expose] public section
@@ -148,22 +143,18 @@ involution `fricke N 2`, $a_p$ is `qCoeff ⇑f p`, and the primes dividing $N$ a
 not used: $W_Nf=\varepsilon f$ and $a_1=1$ determine $\varepsilon$.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
-vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323 (§2.1, p. 313). His `ε` is the
-negative of the `ε` here.
+vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323 (§2.1, p. 313) (not read;
+unverified).
 
 Source: E. M. Baruch and S. Purkait, *Hecke algebras, new vectors and new forms on Γ₀(m)*,
-arXiv:1503.02767v1, §5.1, p. 19, for squarefree `N`: the operator `W_p` given by a matrix
-`!![p β, 1; N γ, p]` with `p² β - N γ = p`, and, in the proof of Lemma 5.1, `W_p f = λ(p) f` with
-`λ(p) = ±1` and `U_p f = -λ(p) p^{k-1} f` for a primitive form `f` of weight `2k` (here `k = 1`,
-so `a_p = -λ(p)`).
+arXiv:1503.02767v1 (§5.1, p. 19; the proof of Lemma 5.1) (not read; unverified).
 
-Source: S. V. Deo and A. Medvedovsky, arXiv:1808.04588v2, §3.3.1(1), p. 6, for
-`w_ℓ f = ε(f) f` and `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`.
+Source: S. V. Deo and A. Medvedovsky, arXiv:1808.04588v2 (§3.3.1(1), p. 6) (not read;
+unverified).
 
-Source: J. E. Cremona, *Algorithms for Modular
-Elliptic Curves*, 2nd ed., CUP, 1997, online edition, §2.4, p. 19, for `W_N` on `S₂(Γ₀(N))` as
-the product of the `W_q`, `q ∣ N`. Oesterlé states the formula. The proof by induction over the
-primes dividing `N` is derived here. No source cited here states this step. -/
+Source: J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., CUP, 1997, online
+edition (§2.4, p. 19) (not read; unverified). The proof by induction over the primes dividing `N`
+is derived here. No source cited here states this step. -/
 theorem fricke_eigenvalue_of_squarefree (hf : IsGamma0Newform f) (hN : Squarefree N)
     (ε : ℂ) (_hε : ε = 1 ∨ ε = -1) (hW : fricke N 2 f = ε • f) :
     ε = ∏ p ∈ N.primeFactors, -qCoeff ⇑f p :=
@@ -189,25 +180,22 @@ Oesterlé uses the opposite sign. The hypothesis $\varepsilon \in \{-1, 1\}$ is 
 $W_N f = \varepsilon f$ and $a_1 = 1$ determine $\varepsilon$.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
-vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323 (§2.1, pp. 312–313), for items 2
-and 3. His `ε` is the negative of the `ε` here.
+vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323 (§2.1, pp. 312–313) (not read;
+unverified).
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on Γ₀(m)*, Math. Ann. 185 (1970), 134–160,
 doi:10.1007/BF01359701 (p. 135; (3.1), p. 141; Lemma 18, p. 145; (4.1) and Lemma 21, p. 146;
-Theorem 3, p. 147) (not read; unverified), for items 1 and 2.
+Theorem 3, p. 147) (not read; unverified).
 
-Source: W. Stein, *Newforms and Euler
-Products*, Math 252 lecture notes (11/10/2003), Theorem 11.1.10, p. 96 (statement only; here
-`k = 2` and the character is trivial): part 1, `f ∣ U_q = a_q f` for primes `q` dividing the
-level, for item 1, and part 2(b) for item 2.
+Source: W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003)
+(Theorem 11.1.10(1) and (2)(b), p. 96) (not read; unverified).
 
-Source: For item 3, E. M. Baruch and S. Purkait, arXiv:1503.02767v1, §5.1 and the proof of
-Lemma 5.1, p. 19, for `W_p f = λ(p) f` and `U_p f = -λ(p) f` in weight `2` for squarefree `N`.
+Source: E. M. Baruch and S. Purkait, arXiv:1503.02767v1 (§5.1 and the proof of Lemma 5.1, p. 19)
+(not read; unverified).
 
-Source: J. E. Cremona,
-*Algorithms for Modular Elliptic Curves*, 2nd ed., CUP, 1997, online edition, §2.4, p. 19, for
-`W_N` as the product of the `W_q`, `q ∣ N`. Oesterlé states the formula of item 3. Its proof by
-induction over the primes dividing `N` is derived here. No source cited here states this step. -/
+Source: J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., CUP, 1997, online
+edition (§2.4, p. 19) (not read; unverified). The proof of item 3 by induction over the primes
+dividing `N` is derived here. No source cited here states this step. -/
 theorem atkinLehner_properties_of_fricke_eigenvalue (hf : IsGamma0Newform f)
     (ε : ℂ) (_hε : ε = 1 ∨ ε = -1) (hW : fricke N 2 f = ε • f) :
     ((∀ p, p.Prime → ∀ hpN : p ∣ N, heckeULin 2 hpN f = qCoeff ⇑f p • f) ∧

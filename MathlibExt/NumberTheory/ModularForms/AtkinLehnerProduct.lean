@@ -29,16 +29,13 @@ multiple of `N`.
 
 ## References
 
-* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003), p. 96: the
-  definition of the Atkin–Lehner operator `W^M_q` for a prime `q`, by the matrix
-  `!![q^α x, y; M z, q^α]` with `q^{2α} x - y M z = q^α`.
+* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003) (p. 96) (not
+  read; unverified).
 * S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
-  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §3.1, items (2)–(4), p. 6: for
-  `ℓ ∤ N`, two choices of the matrix `γ_ℓ` differ by an element of `Γ₀(Nℓ)`, `w_ℓ` is an
-  involution, and for `N = 1` it is the Fricke involution.
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018) (§3.1, items (2)–(4), p. 6) (not
+  read; unverified).
 * E. M. Baruch and S. Purkait, *Hecke algebras, new vectors and new forms on Γ₀(m)*,
-  arXiv:1503.02767v1, §5.1, p. 19: for squarefree `N` and `p ∣ N`, the operator `W_p` given by the
-  matrix `!![p β, 1; N γ, p]` with `p² β - N γ = p`.
+  arXiv:1503.02767v1 (§5.1, p. 19) (not read; unverified).
 -/
 
 @[expose] public section
