@@ -804,22 +804,8 @@ private theorem sum_filter_counterfactual_fiber {α : Type*} {n : ℕ} {U : Fin 
         noiseWeight μ u =
       ∑ x with F x, ∑ u ∈ Fintype.piFinset (fun j => (μ j).weights.support) with
         M.counterfactual k a u = x, noiseWeight μ u := by
-  have hmaps : ∀ u ∈ (Fintype.piFinset (fun j => (μ j).weights.support)).filter
-      (fun u => F (M.counterfactual k a u)), M.counterfactual k a u ∈ Finset.univ.filter F := by
-    intro u hu
-    rw [Finset.mem_filter] at hu ⊢
-    exact ⟨Finset.mem_univ _, hu.2⟩
-  have hfib := Finset.sum_fiberwise_of_maps_to
-    (s := (Fintype.piFinset (fun j => (μ j).weights.support)).filter
-      (fun u => F (M.counterfactual k a u)))
-    (t := Finset.univ.filter F) (g := fun u => M.counterfactual k a u) hmaps
-    (f := fun u => noiseWeight μ u)
-  rw [← hfib]
-  refine Finset.sum_congr rfl fun x hx => ?_
-  have hFx : F x := (Finset.mem_filter.1 hx).2
-  rw [Finset.filter_filter]
-  refine Finset.sum_congr ?_ fun u _ => rfl
-  exact Finset.filter_congr fun u _ => ⟨fun h => h.2, fun h => ⟨by rwa [h], h⟩⟩
+  rw [Finset.sum_fiberwise_eq_sum_filter]
+  simp
 
 /-- The posterior weights given evidence of positive probability form a probability
 distribution on the noise values in the product of the supports of the noise laws. -/
@@ -1185,103 +1171,43 @@ private theorem real_coord_inter {n : ℕ} {U : Fin n → Type*} [∀ k, Fintype
           = ∑ v ∈ Finset.univ, ∑ u ∈ G.filter
             (fun u : (k : Fin n) → U k => u t = v), f u :=
       fun G f => (Finset.sum_fiberwise_of_maps_to (fun u _ => Finset.mem_univ _) f).symm
+    have hFiberWeightFactorization : ∀ v, ∑ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
+          (fun u : (k : Fin n) → U k => u t = v), noiseWeight μ u
+        = (μ t).weights v * ∑ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
+          (fun u : (k : Fin n) → U k => u t = v₀), restWeight μ t u := by
+      intro v
+      rw [← fiber_sum_update_congr μ t hE v v₀, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun u hu => ?_
+      rw [noiseWeight_split μ t u, (Finset.mem_filter.1 hu).2]
     have hEeq : (noiseMeasure μ).real E
         = ∑ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
           (fun u : (k : Fin n) → U k => u t = v₀), restWeight μ t u := by
-      rw [noiseMeasure_real_eq]
-      have hsplit : ∀ u ∈ Finset.univ.filter (fun u => u ∈ E),
-          noiseWeight μ u = (μ t).weights (u t) * restWeight μ t u :=
-        fun u _ => noiseWeight_split μ t u
-      rw [Finset.sum_congr rfl hsplit, hfibw]
-      have hinner : ∀ v ∈ Finset.univ,
-          ∑ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
-              (fun u : (k : Fin n) → U k => u t = v),
-            (μ t).weights (u t) * restWeight μ t u
-            = (μ t).weights v * ∑ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
-              (fun u : (k : Fin n) → U k => u t = v₀), restWeight μ t u := by
-        intro v _
-        have h1 : ∀ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
-            (fun u : (k : Fin n) → U k => u t = v),
-            (μ t).weights (u t) * restWeight μ t u
-              = (μ t).weights v * restWeight μ t u := by
-          intro u hu
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu
-          obtain ⟨-, huv⟩ := hu
-          rw [huv]
-        rw [Finset.sum_congr rfl h1, ← Finset.mul_sum]
-        congr 1
-        exact fiber_sum_update_congr μ t hE v v₀
-      rw [Finset.sum_congr rfl hinner, ← Finset.sum_mul]
+      rw [noiseMeasure_real_eq, hfibw,
+        Finset.sum_congr rfl fun v _ => hFiberWeightFactorization v, ← Finset.sum_mul]
       simp
     have hAE : (noiseMeasure μ).real ({u | P (u t)} ∩ E)
         = (∑ v ∈ Finset.univ.filter P, (μ t).weights v)
           * ∑ u ∈ (Finset.univ.filter (fun u => u ∈ E)).filter
             (fun u : (k : Fin n) → U k => u t = v₀), restWeight μ t u := by
-      rw [noiseMeasure_real_eq]
-      have hsplit : ∀ u ∈ Finset.univ.filter (fun u => u ∈ {u | P (u t)} ∩ E),
-          noiseWeight μ u = (μ t).weights (u t) * restWeight μ t u :=
-        fun u _ => noiseWeight_split μ t u
-      rw [Finset.sum_congr rfl hsplit, hfibw]
+      rw [noiseMeasure_real_eq, hfibw]
       have hinner : ∀ v ∈ Finset.univ,
           ∑ u ∈ (Finset.univ.filter (fun u => u ∈ {u | P (u t)} ∩ E)).filter
-              (fun u : (k : Fin n) → U k => u t = v),
-            (μ t).weights (u t) * restWeight μ t u
+              (fun u : (k : Fin n) → U k => u t = v), noiseWeight μ u
             = (if P v then (μ t).weights v * ∑ u ∈ (Finset.univ.filter
               (fun u => u ∈ E)).filter
               (fun u : (k : Fin n) → U k => u t = v₀), restWeight μ t u else 0) := by
         intro v _
         by_cases hPv : P v
-        · rw [ite_eq_left hPv]
-          have h1 : ∀ u ∈ (Finset.univ.filter (fun u => u ∈ {u | P (u t)} ∩ E)).filter
-              (fun u : (k : Fin n) → U k => u t = v),
-              (μ t).weights (u t) * restWeight μ t u
-                = (μ t).weights v * restWeight μ t u := by
-            intro u hu
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-              Set.mem_inter_iff] at hu
-            obtain ⟨⟨-, -⟩, huv⟩ := hu
-            rw [huv]
-          rw [Finset.sum_congr rfl h1, ← Finset.mul_sum]
-          congr 1
-          refine Finset.sum_bij (fun u _ => Function.update u t v₀) ?_ ?_ ?_ ?_
-          · intro u hu
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-              Set.mem_inter_iff] at hu ⊢
-            obtain ⟨⟨-, huE⟩, huv⟩ := hu
-            refine ⟨?_, Function.update_self t v₀ u⟩
-            exact (hE u v₀).mpr huE
-          · intro u₁ hu₁ u₂ hu₂ heq
-            have heq' : Function.update u₁ t v₀ = Function.update u₂ t v₀ := heq
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-              Set.mem_inter_iff] at hu₁ hu₂
-            obtain ⟨⟨-, -⟩, huv₁⟩ := hu₁
-            obtain ⟨⟨-, -⟩, huv₂⟩ := hu₂
-            have e1 : u₁ = Function.update (Function.update u₁ t v₀) t v := by
-              rw [Function.update_idem, ← huv₁, Function.update_eq_self]
-            have e2 : u₂ = Function.update (Function.update u₂ t v₀) t v := by
-              rw [Function.update_idem, ← huv₂, Function.update_eq_self]
-            rw [e1, e2, heq']
-          · intro u' hu'
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu'
-            obtain ⟨hu'E, hu'v₀⟩ := hu'
-            refine ⟨Function.update u' t v, ?_, ?_⟩
-            · simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-                Set.mem_inter_iff]
-              have hPA : Function.update u' t v ∈ {u | P (u t)} := by
-                show P (Function.update u' t v t)
-                rw [Function.update_self]
-                exact hPv
-              refine ⟨⟨hPA, (hE u' v).mpr hu'E⟩, Function.update_self t v u'⟩
-            · show Function.update (Function.update u' t v) t v₀ = u'
-              rw [Function.update_idem, ← hu'v₀, Function.update_eq_self]
-          · intro u hu
-            show restWeight μ t u
-              = restWeight μ t ((fun u _ => Function.update u t v₀) u hu)
-            unfold restWeight
-            refine Finset.prod_congr rfl fun k hk => ?_
-            have hkne : k ≠ t := Finset.ne_of_mem_erase hk
-            show (μ k).weights (u k) = (μ k).weights (Function.update u t v₀ k)
-            rw [Function.update_of_ne hkne v₀ u]
+        · rw [ite_eq_left hPv, ← hFiberWeightFactorization v]
+          have hfilt : (Finset.univ.filter (fun u => u ∈ {u | P (u t)} ∩ E)).filter
+              (fun u : (k : Fin n) → U k => u t = v)
+              = (Finset.univ.filter (fun u => u ∈ E)).filter
+                (fun u : (k : Fin n) → U k => u t = v) := by
+            ext u
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and, Set.mem_inter_iff]
+            exact ⟨fun h => ⟨h.1.2, h.2⟩,
+              fun h => ⟨⟨show P (u t) by rw [h.2]; exact hPv, h.1⟩, h.2⟩⟩
+          rw [hfilt]
         · rw [ite_eq_right hPv]
           have hempty : (Finset.univ.filter (fun u => u ∈ {u | P (u t)} ∩ E)).filter
               (fun u : (k : Fin n) → U k => u t = v) = ∅ := by
@@ -1577,21 +1503,8 @@ private theorem sum_filter_fiber_eq {Ω' 𝒳 : Type*} [Fintype Ω'] [Fintype �
     (g : Ω' → 𝒳) (w : Ω' → ℝ) (P : Ω' → Prop) [DecidablePred P] (Q : 𝒳 → Prop)
     [DecidablePred Q] :
     ∑ u with P u ∧ Q (g u), w u = ∑ c with Q c, ∑ u with P u ∧ g u = c, w u := by
-  have hmaps : ∀ u ∈ Finset.univ.filter (fun u => P u ∧ Q (g u)),
-      g u ∈ Finset.univ.filter Q := by
-    intro u hu
-    rw [Finset.mem_filter] at hu ⊢
-    exact ⟨Finset.mem_univ _, hu.2.2⟩
-  have hfib := Finset.sum_fiberwise_of_maps_to
-    (s := Finset.univ.filter (fun u => P u ∧ Q (g u)))
-    (t := Finset.univ.filter Q) (g := g) hmaps (f := w)
-  rw [← hfib]
-  refine Finset.sum_congr rfl fun c hc => ?_
-  have hQc : Q c := (Finset.mem_filter.1 hc).2
-  rw [Finset.filter_filter]
-  refine Finset.sum_congr ?_ fun u _ => rfl
-  exact Finset.filter_congr fun u _ =>
-    ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, by rwa [h.2]⟩, h.2⟩⟩
+  have hfib := Finset.sum_fiberwise_eq_sum_filter (Finset.univ.filter P) (Finset.univ.filter Q) g w
+  simpa [Finset.filter_filter] using hfib.symm
 
 /-- For finite noise types, a filtered sum of the noise weights over all noise values equals the
 same sum over the product of the supports of the noise laws: the weight vanishes off it. -/
@@ -2154,24 +2067,8 @@ theorem condIndepDiscrete_of_backdoor {α : Type*} [Fintype α] [Nonempty α] {n
               ((cutModel M t a).inducedBayesNet μ).joint x := by
         intro v x' hx't hx'y hx'w
         rw [marginal_coe]
-        have hiff : ∀ x : Fin n → α, ((∀ i ∈ (({t} ∪ {y} ∪ Z : Finset (Fin n))), x i = x' i)
-            ↔ ((x t = a₁ ∧ (fun i : Z => x i) = w) ∧ x y = v)) := by
-          intro x
-          constructor
-          · intro h
-            refine ⟨⟨?_, ?_⟩, ?_⟩
-            · rw [← hx't]; exact h t (by simp)
-            · rw [← hx'w]; exact funext fun i => h ↑i (by simp [i.property])
-            · rw [← hx'y]; exact h y (by simp)
-          · intro h i hi
-            simp only [Finset.mem_union, Finset.mem_singleton] at hi
-            rcases hi with (hit | hiy) | hiz
-            · rw [hit, hx't]; exact h.1.1
-            · rw [hiy, hx'y]; exact h.2
-            · have hthis : x i = w ⟨i, hiz⟩ := congrFun h.1.2 ⟨i, hiz⟩
-              have hxw : x' i = w ⟨i, hiz⟩ := congrFun hx'w ⟨i, hiz⟩
-              exact hthis.trans hxw.symm
-        simp only [hiff]
+        subst hx'w hx't hx'y
+        simp [funext_iff, or_imp, forall_and, and_left_comm, and_comm]
       have hmZ : ∀ x' : Fin n → α, (fun i : Z => x' i) = w →
           MetaMathlibExt.FiniteWeight.marginal ((cutModel M t a).inducedBayesNet μ).joint
               ↑Z x'
@@ -2179,18 +2076,8 @@ theorem condIndepDiscrete_of_backdoor {α : Type*} [Fintype α] [Nonempty α] {n
               ((cutModel M t a).inducedBayesNet μ).joint x := by
         intro x' hx'w
         rw [marginal_coe]
-        have hiff : ∀ x : Fin n → α, ((∀ i ∈ Z, x i = x' i)
-            ↔ ((fun i : Z => x i) = w)) := by
-          intro x
-          constructor
-          · intro h
-            rw [← hx'w]
-            exact funext fun i => h ↑i i.property
-          · intro h i hi
-            have hthis : x i = w ⟨i, hi⟩ := congrFun h ⟨i, hi⟩
-            have hxw : x' i = w ⟨i, hi⟩ := congrFun hx'w ⟨i, hi⟩
-            exact hthis.trans hxw.symm
-        simp only [hiff]
+        subst hx'w
+        simp [funext_iff]
       have hmT : ∀ x' : Fin n → α, x' t = a₁ → (fun i : Z => x' i) = w →
           MetaMathlibExt.FiniteWeight.marginal ((cutModel M t a).inducedBayesNet μ).joint
               ↑(({t} ∪ Z : Finset (Fin n))) x'
@@ -2198,22 +2085,8 @@ theorem condIndepDiscrete_of_backdoor {α : Type*} [Fintype α] [Nonempty α] {n
               ((cutModel M t a).inducedBayesNet μ).joint x := by
         intro x' hx't hx'w
         rw [marginal_coe]
-        have hiff : ∀ x : Fin n → α, ((∀ i ∈ (({t} ∪ Z : Finset (Fin n))), x i = x' i)
-            ↔ (x t = a₁ ∧ (fun i : Z => x i) = w)) := by
-          intro x
-          constructor
-          · intro h
-            refine ⟨?_, ?_⟩
-            · rw [← hx't]; exact h t (by simp)
-            · rw [← hx'w]; exact funext fun i => h ↑i (by simp [i.property])
-          · intro h i hi
-            simp only [Finset.mem_union, Finset.mem_singleton] at hi
-            rcases hi with rfl | hiz
-            · rw [hx't]; exact h.1
-            · have hthis : x i = w ⟨i, hiz⟩ := congrFun h.2 ⟨i, hiz⟩
-              have hxw : x' i = w ⟨i, hiz⟩ := congrFun hx'w ⟨i, hiz⟩
-              exact hthis.trans hxw.symm
-        simp only [hiff]
+        subst hx'w hx't
+        simp [funext_iff, or_imp, forall_and]
       have hmY : ∀ v : α, ∀ x' : Fin n → α, x' y = v → (fun i : Z => x' i) = w →
           MetaMathlibExt.FiniteWeight.marginal ((cutModel M t a).inducedBayesNet μ).joint
               ↑(({y} ∪ Z : Finset (Fin n))) x'
@@ -2221,22 +2094,8 @@ theorem condIndepDiscrete_of_backdoor {α : Type*} [Fintype α] [Nonempty α] {n
               ((cutModel M t a).inducedBayesNet μ).joint x := by
         intro v x' hx'y hx'w
         rw [marginal_coe]
-        have hiff : ∀ x : Fin n → α, ((∀ i ∈ (({y} ∪ Z : Finset (Fin n))), x i = x' i)
-            ↔ ((fun i : Z => x i) = w ∧ x y = v)) := by
-          intro x
-          constructor
-          · intro h
-            refine ⟨?_, ?_⟩
-            · rw [← hx'w]; exact funext fun i => h ↑i (by simp [i.property])
-            · rw [← hx'y]; exact h y (by simp)
-          · intro h i hi
-            simp only [Finset.mem_union, Finset.mem_singleton] at hi
-            rcases hi with rfl | hiz
-            · rw [hx'y]; exact h.2
-            · have hthis : x i = w ⟨i, hiz⟩ := congrFun h.1 ⟨i, hiz⟩
-              have hxw : x' i = w ⟨i, hiz⟩ := congrFun hx'w ⟨i, hiz⟩
-              exact hthis.trans hxw.symm
-        simp only [hiff]
+        subst hx'w hx'y
+        simp [funext_iff, or_imp, forall_and, and_comm]
       have hexv : ∀ v : α, ∃ x' : Fin n → α,
           x' t = a₁ ∧ x' y = v ∧ (fun i : Z => x' i) = w := by
         intro v

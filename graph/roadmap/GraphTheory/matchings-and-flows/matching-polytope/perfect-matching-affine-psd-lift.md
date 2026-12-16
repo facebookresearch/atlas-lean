@@ -21,6 +21,6 @@ Match the canonical edge coordinates and prove the exact lift-to-slack implicati
 
 ## Sources
 
-- [Comparator statement: `OAI.PerfectMatchingPSD.affine_lift_lower_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatchingAffineLift.lean#L27-L32)
+- [Claimed statement: `OAI.PerfectMatchingPSD.affine_lift_lower_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatchingAffineLift.lean#L27-L32)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/126.md)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/MatchingPSD/AffineLift.lean)

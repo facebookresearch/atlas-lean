@@ -18,7 +18,7 @@ No separability or finiteness hypotheses beyond those in the question are assume
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
 - [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
-- [Thompson's group F](../../../../../GroupTheory/geometric-group-theory/branch-and-thompson-groups/thompson-s-group-f/thompson-f.md)
+- [Thompson's group F](../../../../../Geometry/geometric-group-theory/branch-and-thompson-groups/thompson-s-group-f/thompson-f.md)
 
 ## Proof depends on
 

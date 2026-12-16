@@ -577,6 +577,18 @@ private def leviHomVanishing
     have hfw := hf (⟨⁅x, w.1⁆, W.lie_mem w.2⟩ : W)
     simpa using hfw
 
+/-- Let `K` be a commutative ring, `L` a Lie algebra over `K`, `M` an `L`-module over `K`
+and `W` a Lie submodule of `M`. If a linear map `f : M →ₗ[K] W` acts on `W` as
+multiplication by a scalar `a`, then `⁅x, f⁆` vanishes on `W` for every `x : L`. -/
+private theorem levi_lie_mem_HomVanishing_of_scalar
+    {K L M : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
+    [AddCommGroup M] [Module K M] [LieRingModule L M] [LieModule K L M]
+    (W : LieSubmodule K L M) {f : M →ₗ[K] W} {a : K} (hf : ∀ w : W, f w = a • w)
+    (x : L) : ⁅x, f⁆ ∈ leviHomVanishing W := by
+  intro w
+  change ⁅x, f w⁆ - f (↑(⁅x, w⁆) : M) = 0
+  rw [hf w, hf (⁅x, w⁆), lie_smul, sub_self]
+
 private def leviHomScalarMaps
     {K L M : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
     [AddCommGroup M] [Module K M] [LieRingModule L M] [LieModule K L M]
@@ -594,12 +606,8 @@ private def leviHomScalarMaps
   lie_mem := by
     intro x f hf
     obtain ⟨a, ha⟩ := hf
-    refine ⟨0, fun w ↦ ?_⟩
-    rw [LieHom.lie_apply, ha, lie_smul]
-    have haw := ha (⟨⁅x, w.1⁆, W.lie_mem w.2⟩ : W)
-    rw [haw]
-    have hxw : ⁅x, w⁆ = (⟨⁅x, w.1⁆, W.lie_mem w.2⟩ : W) := rfl
-    rw [hxw, sub_self, zero_smul]
+    exact ⟨0, fun w ↦ by
+      simpa only [zero_smul] using levi_lie_mem_HomVanishing_of_scalar W ha x w⟩
 
 private theorem levi_scalar_unique
     {K L M : Type*} [Field K] [LieRing L] [LieAlgebra K L]
@@ -719,12 +727,7 @@ private theorem levi_lie_mem_HomVanishing_of_mem_scalarMaps
     (W : LieSubmodule K L M) (f : leviHomScalarMaps W) (x : L) :
     ⁅x, (f.1 : M →ₗ[K] W)⁆ ∈ leviHomVanishing W := by
   obtain ⟨a, ha⟩ := f.2
-  intro w
-  rw [LieHom.lie_apply, ha, lie_smul]
-  have haw := ha (⟨⁅x, w.1⁆, W.lie_mem w.2⟩ : W)
-  rw [haw]
-  have hxw : ⁅x, w⁆ = (⟨⁅x, w.1⁆, W.lie_mem w.2⟩ : W) := rfl
-  rw [hxw, sub_self]
+  exact levi_lie_mem_HomVanishing_of_scalar W ha x
 
 /-- Weyl's complete reducibility theorem for finite-dimensional modules over a
 semisimple Lie algebra in characteristic zero. -/
@@ -742,15 +745,7 @@ public theorem _root_.LieModule.exists_isCompl_of_isSemisimple
   have hfin : Module.finrank K (V ⧸ Z) = 1 :=
     leviHomScalarMaps_quotient_finrank W hW
   obtain ⟨T, hT⟩ := levi_codim_one_complement Z hfin
-  obtain ⟨Q, hQ⟩ := W.toSubmodule.exists_isCompl
-  let p : M →ₗ[K] W := W.toSubmodule.projectionOnto Q hQ
-  have hp (w : W) : p w = w := Submodule.projectionOnto_apply_left hQ w
-  let pv : V := ⟨p, 1, fun w ↦ by rw [hp, one_smul]⟩
-  have hpvScalar : leviHomScalar W hW pv = 1 := by
-    apply levi_scalar_unique W hW
-    intro w
-    rw [one_smul]
-    exact (leviHomScalar_apply W hW pv w).symm.trans (hp w)
+  obtain ⟨pv, hpvScalar⟩ := leviHomScalar_surjective W hW 1
   have hpvMem : pv ∈ Z ⊔ T := by
     rw [hT.sup_eq_top]
     trivial
@@ -1302,6 +1297,19 @@ private def leviStabilizer
     rw [lie_lie, hx, hy]
     simp
 
+/-- Over a field of characteristic zero, if `T` is a semisimple Lie subalgebra of a Lie subalgebra
+`H` of a finite-dimensional Lie algebra `L`, then its image `T.map H.incl` in `L` is semisimple. -/
+private theorem levi_isSemisimple_map_incl
+    {K L : Type*} [Field K] [CharZero K] [LieRing L] [LieAlgebra K L]
+    [Module.Finite K L] {H : LieSubalgebra K L} (T : LieSubalgebra K H)
+    (hT : LieAlgebra.IsSemisimple K T) :
+    LieAlgebra.IsSemisimple K (T.map H.incl) := by
+  have hHincl : Function.Injective H.incl := Subtype.val_injective
+  let eTS : T ≃ₗ⁅K⁆ T.map H.incl := LieSubalgebra.equivMapOfInjective H.incl T hHincl
+  let _ : LieAlgebra.IsKilling K T := inferInstance
+  let _ : LieAlgebra.IsKilling K (T.map H.incl) := LieAlgebra.isKilling_of_equiv eTS
+  infer_instance
+
 private theorem levi_exists_of_abelian_radical
     {K L : Type*} [Field K] [CharZero K] [LieRing L] [LieAlgebra K L]
     [Module.Finite K L] (hR : IsLieAbelian (LieAlgebra.radical K L)) :
@@ -1374,14 +1382,7 @@ private theorem levi_exists_of_abelian_radical
   obtain ⟨T, hTsemi, hTsum, hTinf⟩ :=
     levi_split_central_kernel qH hqH hcentral
   let S := T.map H.incl
-  have hHincl : Function.Injective H.incl := by
-    intro x y h
-    exact Subtype.ext h
-  let eTS : T ≃ₗ⁅K⁆ S := LieSubalgebra.equivMapOfInjective H.incl T hHincl
-  let _ : LieAlgebra.IsKilling K T := inferInstance
-  let _ : LieAlgebra.IsKilling K S := LieAlgebra.isKilling_of_equiv eTS
-  let _ : LieAlgebra.IsSemisimple K S := inferInstance
-  refine ⟨S, inferInstance, ?_, ?_⟩
+  refine ⟨S, levi_isSemisimple_map_incl T hTsemi, ?_, ?_⟩
   · rw [eq_top_iff]
     intro x _
     have hxTop : x ∈ (R : Submodule K L) + (H : Submodule K L) := by
@@ -1600,18 +1601,9 @@ private theorem levi_decomposition_aux
           _ ≤ n := hRle
       obtain ⟨S₁, hS₁semi, hS₁sum, hS₁inf⟩ := ih hFinRad₁
       let S := S₁.map L₁.incl
-      have hL₁incl : Function.Injective L₁.incl := by
-        intro x y h
-        exact Subtype.ext h
-      let eS : S₁ ≃ₗ⁅K⁆ S :=
-        LieSubalgebra.equivMapOfInjective L₁.incl S₁ hL₁incl
-      let _ : LieAlgebra.IsSemisimple K S₁ := hS₁semi
-      let _ : LieAlgebra.IsKilling K S₁ := inferInstance
-      let _ : LieAlgebra.IsKilling K S := LieAlgebra.isKilling_of_equiv eS
-      let _ : LieAlgebra.IsSemisimple K S := inferInstance
       have hRadQ : R.map q = LieAlgebra.radical K (L ⧸ D) :=
         levi_radical_quotient D hDle
-      refine ⟨S, inferInstance, ?_, ?_⟩
+      refine ⟨S, levi_isSemisimple_map_incl S₁ hS₁semi, ?_, ?_⟩
       · rw [eq_top_iff]
         intro x _
         have hxQ : q x ∈

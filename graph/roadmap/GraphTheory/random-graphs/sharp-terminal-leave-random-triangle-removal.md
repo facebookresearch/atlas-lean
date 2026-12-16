@@ -16,5 +16,5 @@ Prove the deterministic stopping horizon before using the terminal law. Split th
 
 ## Sources
 
-- [Comparator statement: `OAI.SharpTerminalLeave.sharp_terminal_leave`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TriangleRemoval.lean#L55-L64)
+- [Claimed statement: `OAI.SharpTerminalLeave.sharp_terminal_leave`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TriangleRemoval.lean#L55-L64)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/188.md)

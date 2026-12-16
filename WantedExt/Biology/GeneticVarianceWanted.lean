@@ -9,7 +9,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Classical.GeneticVariance
-public import WantedExt.Biology.StationaryCumulantsWanted
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Domains.Biology.PopulationGenetics.Classical.StationaryCumulants
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.Independence.Integration

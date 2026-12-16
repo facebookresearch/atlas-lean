@@ -293,44 +293,35 @@ lemma orderedDifferential_eq_zero_of_not_nodup (ws : List (W K A))
       rw [hp, mul_zero]
 
 
-lemma tupleDifferential_add_update (n : ℕ) (v : Fin n → W K A) (i : Fin n) (x y : W K A) :
-    tupleDifferential K A n (Function.update v i (x + y)) =
-      tupleDifferential K A n (Function.update v i x) +
-        tupleDifferential K A n (Function.update v i y) := by
+/-- Updating slot `i` of a tuple `v : Fin n → W K A` changes a single entry of
+`List.ofFn v`: there are lists `before` and `suffix`, independent of the new value `z`,
+with `List.ofFn (Function.update v i z) = before ++ z :: suffix` for every `z`. -/
+private lemma ofFn_update_eq_append (n : ℕ) (v : Fin n → W K A) (i : Fin n) :
+    ∃ before suffix : List (W K A), ∀ z : W K A,
+      List.ofFn (Function.update v i z) = before ++ z :: suffix := by
   induction n with
   | zero => exact i.elim0
   | succ n ih =>
     induction i using Fin.cases with
     | zero =>
-      unfold tupleDifferential
-      simp only [List.ofFn_succ]
-      have hu (z : W K A) :
-          List.ofFn (fun j : Fin n => Function.update v 0 z j.succ) =
-            List.ofFn (fun j : Fin n => v j.succ) := by
-        congr 1
-      simp only [Function.update_self, hu, orderedDifferential_cons, map_add, add_mul]
-      abel
+      refine ⟨[], List.ofFn (v ∘ Fin.succ), fun z => ?_⟩
+      rw [List.ofFn_succ, ← Function.comp_def (Function.update v 0 z) Fin.succ,
+        Function.update_comp_eq_of_forall_ne v _ Fin.succ_ne_zero, Function.update_self,
+        List.nil_append]
     | succ i =>
-      unfold tupleDifferential
-      simp only [List.ofFn_succ]
-      have hu (z : W K A) :
-          List.ofFn (fun j : Fin n => Function.update v i.succ z j.succ) =
-            List.ofFn (Function.update (v ∘ Fin.succ) i z) := by
-        congr 1
-        funext j
-        simp [Function.update_apply]
-      simp only [hu, Function.update_of_ne (Fin.succ_ne_zero i).symm,
-        orderedDifferential_cons]
-      have hd := ih (v ∘ Fin.succ) i
-      unfold tupleDifferential at hd
-      rw [hd]
-      have hp : orderedProduct K A (List.ofFn (Function.update (v ∘ Fin.succ) i (x + y))) =
-          orderedProduct K A (List.ofFn (Function.update (v ∘ Fin.succ) i x)) +
-            orderedProduct K A (List.ofFn (Function.update (v ∘ Fin.succ) i y)) := by
-        simp only [orderedProduct_ofFn]
-        exact (ExteriorAlgebra.ιMulti A n).map_update_add (v ∘ Fin.succ) i x y
-      rw [hp, mul_add, mul_add]
-      abel
+      obtain ⟨before, suffix, h⟩ := ih (v ∘ Fin.succ) i
+      refine ⟨v 0 :: before, suffix, fun z => ?_⟩
+      rw [List.ofFn_succ, ← Function.comp_def (Function.update v i.succ z) Fin.succ,
+        Function.update_comp_eq_of_injective v (Fin.succ_injective n),
+        Function.update_of_ne (Fin.succ_ne_zero i).symm, h, List.cons_append]
+
+lemma tupleDifferential_add_update (n : ℕ) (v : Fin n → W K A) (i : Fin n) (x y : W K A) :
+    tupleDifferential K A n (Function.update v i (x + y)) =
+      tupleDifferential K A n (Function.update v i x) +
+        tupleDifferential K A n (Function.update v i y) := by
+  obtain ⟨before, suffix, h⟩ := ofFn_update_eq_append K A n v i
+  simp only [tupleDifferential, h]
+  exact orderedDifferential_add_slot K A before suffix x y
 
 lemma tupleDifferential_eq_zero_of_eq (n : ℕ) (v : Fin n → W K A)
     (i j : Fin n) (hv : v i = v j) (hij : i ≠ j) : tupleDifferential K A n v = 0 := by
@@ -345,58 +336,10 @@ lemma tupleDifferential_smul_update (n : ℕ) (v : Fin n → W K A) (i : Fin n)
     tupleDifferential K A n (Function.update v i (a • x)) =
       ExteriorAlgebra.ι A (D K A a) * ExteriorAlgebra.ιMulti A n (Function.update v i x) +
         a • tupleDifferential K A n (Function.update v i x) := by
-  induction n with
-  | zero => exact i.elim0
-  | succ n ih =>
-    induction i using Fin.cases with
-    | zero =>
-      unfold tupleDifferential
-      simp only [List.ofFn_succ]
-      have hu (z : W K A) :
-          List.ofFn (fun j : Fin n => Function.update v 0 z j.succ) =
-            List.ofFn (fun j : Fin n => v j.succ) := by
-        congr 1
-      simp only [Function.update_self, hu, orderedDifferential_cons,
-        differentialOneToExterior_smul, map_smul, add_mul, smul_mul_assoc, smul_sub]
-      have hp : ExteriorAlgebra.ιMulti A (n + 1) (Function.update v 0 x) =
-          ExteriorAlgebra.ι A x * orderedProduct K A (List.ofFn (v ∘ Fin.succ)) := by
-        rw [← orderedProduct_ofFn, List.ofFn_succ]
-        simp [Function.comp_def]
-      rw [hp, mul_assoc]
-      simp only [Function.comp_def]
-      abel
-    | succ i =>
-      unfold tupleDifferential
-      simp only [List.ofFn_succ]
-      have hu (z : W K A) :
-          List.ofFn (fun j : Fin n => Function.update v i.succ z j.succ) =
-            List.ofFn (Function.update (v ∘ Fin.succ) i z) := by
-        congr 1
-        funext j
-        simp [Function.update_apply]
-      simp only [hu, Function.update_of_ne (Fin.succ_ne_zero i).symm,
-        orderedDifferential_cons]
-      have hd := ih (v ∘ Fin.succ) i
-      unfold tupleDifferential at hd
-      rw [hd, mul_add, mul_smul_comm]
-      have hp : orderedProduct K A (List.ofFn (Function.update (v ∘ Fin.succ) i (a • x))) =
-          a • orderedProduct K A (List.ofFn (Function.update (v ∘ Fin.succ) i x)) := by
-        rw [orderedProduct_ofFn, orderedProduct_ofFn]
-        exact (ExteriorAlgebra.ιMulti A n).map_update_smul (v ∘ Fin.succ) i a x
-      rw [hp, mul_smul_comm]
-      have hfull : ExteriorAlgebra.ιMulti A (n + 1) (Function.update v i.succ x) =
-          ExteriorAlgebra.ι A (v 0) *
-            orderedProduct K A (List.ofFn (Function.update (v ∘ Fin.succ) i x)) := by
-        rw [← orderedProduct_ofFn, List.ofFn_succ]
-        simp [hu, Function.update_of_ne (Fin.succ_ne_zero i).symm]
-      rw [hfull]
-      have hs : ExteriorAlgebra.ι A (v 0) * ExteriorAlgebra.ι A (D K A a) =
-          -(ExteriorAlgebra.ι A (D K A a) * ExteriorAlgebra.ι A (v 0)) :=
-        eq_neg_of_add_eq_zero_left (ExteriorAlgebra.ι_add_mul_swap (v 0) (D K A a))
-      rw [← mul_assoc (ExteriorAlgebra.ι A (v 0)) (ExteriorAlgebra.ι A (D K A a)),
-        hs, neg_mul, mul_assoc, smul_sub]
-      rw [orderedProduct_ofFn]
-      abel
+  obtain ⟨before, suffix, h⟩ := ofFn_update_eq_append K A n v i
+  rw [← orderedProduct_ofFn]
+  simp only [tupleDifferential, h]
+  exact orderedDifferential_smul_slot K A before suffix a x
 
 /-- The original degree-`n` exterior power of the Kähler module. -/
 abbrev Forms (n : ℕ) := ExteriorAlgebra.exteriorPower A n (W K A)
@@ -506,31 +449,13 @@ private def exteriorRelationQuotientAlternating (n : ℕ) :
   map_update_add' v i x y := by
     have h := exteriorRelationsSpan_mkQ_relation K A n (.add v i x y)
     simp only [exteriorRelation, exteriorPower.presentation.relations_relation] at h
-    have he (z : W K A) :
-        @Function.update (Fin n) (fun _ => W K A) (instDecidableEqFin n) v i z =
-          Function.update v i z := by
-      funext j
-      by_cases hj : j = i
-      · subst j
-        simp
-      · simp only [Function.update_apply, ite_eq_right hj]
-    rw [he x, he y, he (x + y)] at h
     rw [map_sub, map_add, sub_eq_zero] at h
-    exact h.symm
+    convert h.symm
   map_update_smul' v i a x := by
     have h := exteriorRelationsSpan_mkQ_relation K A n (.smul v i a x)
     simp only [exteriorRelation, exteriorPower.presentation.relations_relation] at h
-    have he (z : W K A) :
-        @Function.update (Fin n) (fun _ => W K A) (instDecidableEqFin n) v i z =
-          Function.update v i z := by
-      funext j
-      by_cases hj : j = i
-      · subst j
-        simp
-      · simp only [Function.update_apply, ite_eq_right hj]
-    rw [he (a • x), he x] at h
     rw [map_sub, map_smul, sub_eq_zero] at h
-    exact h
+    convert h
   map_eq_zero_of_eq' v i j hv hij :=
     exteriorRelationsSpan_mkQ_relation K A n (.alt v i j hv hij)
 
