@@ -18,7 +18,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, address laws and collisions, pp. 64–67. Vadhan studies hashing and collisions. The
-unknown sensor weights, latent anchors and reconstruction are proved here.
+efficiencies and pure rows are assumed. Recognition of the pure rows and reconstruction are
+proved here.
 -/
 
 @[expose] public section

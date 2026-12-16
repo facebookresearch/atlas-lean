@@ -63,7 +63,6 @@ private theorem makespanOf_le_of_forall_load_le {Machine Task : Type*} [Fintype 
 private theorem branch_false {c : ℝ} (hc : c < 2) {N : ℕ}
     (hN : 1 ≤ N) (hNc : c < (N : ℝ) * (2 - c))
     (A : (Fin 2 → Fin (2 * N) → ℝ) → Fin (2 * N) → Fin 2)
-    (_P : (Fin 2 → Fin (2 * N) → ℝ) → Fin 2 → ℝ)
     (hW : IsWeaklyMonotone A) (hAp : IsApproximate c A)
     (i j : Fin 2) (hij : j ≠ i)
     (hle : (Finset.univ.filter (fun t => A (fun _ _ => (1 : ℝ)) t = i)).card ≤
@@ -417,9 +416,9 @@ theorem exists_taskCount_not_isApproximate_of_isTruthful_of_lt_two
   have hW := isWeaklyMonotone_of_isTruthful hTruth
   by_cases hle : (Finset.univ.filter (fun t => A (fun _ _ => (1:ℝ)) t = 0)).card ≤
       (Finset.univ.filter (fun t => A (fun _ _ => (1:ℝ)) t = 1)).card
-  · exact branch_false hc hN hNc A P hW hAp 0 1 (by decide) hle
+  · exact branch_false hc hN hNc A hW hAp 0 1 (by decide) hle
   · simp only [not_le] at hle
-    exact branch_false hc hN hNc A P hW hAp 1 0 (by decide) (le_of_lt hle)
+    exact branch_false hc hN hNc A hW hAp 1 0 (by decide) (le_of_lt hle)
 
 end
 

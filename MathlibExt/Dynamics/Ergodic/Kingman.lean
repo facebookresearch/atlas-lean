@@ -34,7 +34,7 @@ The nonnegative integrable cocycle form.
 
 /-- N5a: subadditive cocycle bounded by Birkhoff sums of `f 1` (everywhere version). -/
 private theorem le_birkhoffSum_one
-    {α : Type*} [MeasurableSpace α]
+    {α : Type*}
     {T : α → α} (f : ℕ → α → ℝ)
     (hf_zero : ∀ x, f 0 x = 0)
     (hf_subadd : ∀ m n x, f (m + n) x ≤ f m x + f n ((T^[m]) x)) :
@@ -216,7 +216,7 @@ private theorem ae_comp_eq_of_le_comp
 
 /-- N4: reduce a.e. hypotheses to everywhere hypotheses via an invariant full-measure set. -/
 private theorem kingman_reduce_everywhere
-    {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
+    {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {T : α → α} (hT : MeasurePreserving T μ μ)
     (f : ℕ → α → ℝ)
     (hf_meas : ∀ n, Measurable (f n))
@@ -719,7 +719,7 @@ private theorem kingmanLiminf_ae_comp_eq
 
 /-- N8f: the liminf rate is constant along orbits a.e. -/
 private theorem kingmanLiminf_ae_iterate_eq
-    {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
+    {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {T : α → α} (hT : MeasurePreserving T μ μ)
     (f : ℕ → α → ℝ)
     (he : ∀ᵐ x ∂μ, kingmanLiminf f (T x) = kingmanLiminf f x) :
@@ -822,7 +822,7 @@ private theorem kingman_pointwise_bound
 
 /-- N11: the bad sets shrink and their `f 1`-integrals tend to zero. -/
 private theorem tendsto_setIntegral_kingmanBad
-    {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
+    {α : Type*} [MeasurableSpace α] {μ : Measure α}
     (f : ℕ → α → ℝ)
     (hf_meas : ∀ n, Measurable (f n))
     (hf_int : ∀ n, Integrable (f n) μ)
