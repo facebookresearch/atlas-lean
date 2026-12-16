@@ -156,9 +156,7 @@ lemma bc114_isInternal_of_mem_support (F : SimpleGraph V) {s t : V} (p : F.Walk 
       have : i = p.length := by omega
       rw [← hvi, this, p.getVert_length]
 
--- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
-set_option linter.unusedFintypeInType false in
+omit [Fintype V] [DecidableEq V] in
 lemma bc114_internal_of_reachable_boundary (F : SimpleGraph V) {a z : V} (hr : F.Reachable a z)
     {v : V} (hva : v ≠ a) (hvz : v ≠ z)
     (hmem : ∃ p : F.Walk a z, p.IsPath ∧ v ∈ p.support) :

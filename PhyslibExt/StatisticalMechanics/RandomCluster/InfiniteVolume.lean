@@ -81,7 +81,6 @@ clusters after wiring all boundary vertices together. -/
 noncomputable def wiredFkWeight (p q : ℝ) (ω : ConfigSpace (Sym2 V)) : ℝ :=
   edgeProduct G p ω * q ^ numClustersWired G bdry ω
 
-omit [DecidablePred bdry] in
 lemma wiredFkWeight_pos {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     (ω : ConfigSpace (Sym2 V)) : 0 < wiredFkWeight G bdry p q ω :=
   mul_pos (edgeProduct_pos G hp hp1 ω) (pow_pos hq _)

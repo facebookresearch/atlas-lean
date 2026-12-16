@@ -86,6 +86,7 @@ noncomputable def ivTwoPointInf (μ : ℕ → ProbabilityMeasure (ConfigSpace E)
     (A : Set (ConfigSpace E)) : NNReal :=
   ⨅ n, (μ n) A
 
+omit [Countable E] in
 lemma le_ivTwoPointSup (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
     (A : Set (ConfigSpace E)) (n : ℕ) : (μ n) A ≤ ivTwoPointSup μ A :=
   le_ciSup (bddAbove_range_apply μ A) n
