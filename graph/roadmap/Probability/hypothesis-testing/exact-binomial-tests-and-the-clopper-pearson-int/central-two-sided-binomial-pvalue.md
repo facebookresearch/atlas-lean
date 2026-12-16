@@ -24,4 +24,4 @@ The source's claims beyond the statement above. Fay notes that Hirji (2006) call
 
 ## Sources
 
-- M. P. Fay, "Two-sided exact tests and matching confidence intervals for discrete data", *The R Journal* 2(1) (2010), 53–58, doi:10.32614/RJ-2010-008, <https://journal.r-project.org/archive/2010/RJ-2010-008/>: section "Overview of two-sided exact tests", p. 53 (the one-sided p-values $F_{\theta_0}(t)$ and $\bar F_{\theta_0}(t)$, the rule of rejecting when the p-value is at most $\alpha$, and the central p-value $p_c$), and section "Binomial: one-sample", p. 54.
+- M. P. Fay, "Two-sided exact tests and matching confidence intervals for discrete data", *The R Journal* 2(1) (2010), 53–58, doi:10.32614/RJ-2010-008, <https://journal.r-project.org/archive/2010/RJ-2010-008/>: section *Overview of two-sided exact tests*, p. 53 (the one-sided p-values $F_{\theta_0}(t)$ and $\bar F_{\theta_0}(t)$, the rule of rejecting when the p-value is at most $\alpha$, and the central p-value $p_c$), and section *Binomial: one-sample*, p. 54.
