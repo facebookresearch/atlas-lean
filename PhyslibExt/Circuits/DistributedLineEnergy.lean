@@ -262,7 +262,7 @@ private theorem continuousOn_fderivSpaceSlice (U : Set (ℝ × ℝ)) (f : ℝ �
 
 /-- Space slices of the dissipation density are continuous on segments in `U`. -/
 private theorem continuousOn_dissSpaceSlice (R G ℓ s : ℝ) (U : Set (ℝ × ℝ))
-    (v i : ℝ → ℝ → ℝ) (hU : IsOpen U) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
+    (v i : ℝ → ℝ → ℝ) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
     (hi : ContDiffOn ℝ 1 (Function.uncurry i) U)
     (hmem : ∀ x ∈ Set.Icc 0 ℓ, (x, s) ∈ U) :
     ContinuousOn (fun x => dissipationDensity R G v i x s) (Set.Icc 0 ℓ) := by
@@ -276,7 +276,7 @@ private theorem continuousOn_dissSpaceSlice (R G ℓ s : ℝ) (U : Set (ℝ × �
 
 /-- Space slices of the energy density are continuous on segments in `U`. -/
 private theorem continuousOn_energySpaceSlice (L C ℓ s : ℝ) (U : Set (ℝ × ℝ))
-    (v i : ℝ → ℝ → ℝ) (hU : IsOpen U) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
+    (v i : ℝ → ℝ → ℝ) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
     (hi : ContDiffOn ℝ 1 (Function.uncurry i) U)
     (hmem : ∀ x ∈ Set.Icc 0 ℓ, (x, s) ∈ U) :
     ContinuousOn (fun x => energyDensity L C v i x s) (Set.Icc 0 ℓ) := by
@@ -526,7 +526,7 @@ lemma hasDerivAt_lineEnergy (R L G C ℓ t : ℝ) (U : Set (ℝ × ℝ)) (v i : 
     intervalIntegral.integral_eq_sub_of_hasDerivAt hGderiv hGint
   have hdiss_int : IntervalIntegrable (fun x => dissipationDensity R G v i x t)
       MeasureTheory.volume 0 ℓ := by
-    have h := continuousOn_dissSpaceSlice R G ℓ t U v i hU hv hi hmem_t
+    have h := continuousOn_dissSpaceSlice R G ℓ t U v i hv hi hmem_t
     rw [← Set.uIcc_of_le hℓ.le] at h
     exact h.intervalIntegrable
   have hval : (∫ x in (0 : ℝ)..ℓ, -((fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
