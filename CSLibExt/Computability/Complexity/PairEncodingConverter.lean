@@ -71,7 +71,7 @@ $a$, followed by the canonical code of $l$. The self-delimiting form of a list o
 of its bits $c$, in order, as the two bits true, $c$, and then appends a single false.
 
 Source: derived here. -/
-theorem bitEncode_cons {α : Type} [BitstringEncoding α] (a : α) (l : List α) :
+theorem bitEncode_cons {α : Type*} [BitstringEncoding α] (a : α) (l : List α) :
     BitstringEncoding.bitEncode (a :: l) =
       BitstringEncoding.delimit (BitstringEncoding.bitEncode a) ++
         BitstringEncoding.bitEncode l :=
@@ -84,7 +84,7 @@ self-delimiting forms of the codes of the $a_i$. The self-delimiting form of a l
 each of its bits $c$, in order, as the two bits true, $c$, and then appends a single false.
 
 Source: derived here. -/
-theorem bitEncode_eq_flatMap {α : Type} [BitstringEncoding α] (l : List α) :
+theorem bitEncode_eq_flatMap {α : Type*} [BitstringEncoding α] (l : List α) :
     BitstringEncoding.bitEncode l =
       l.flatMap fun a => BitstringEncoding.delimit (BitstringEncoding.bitEncode a) := by
   change ((l.map BitstringEncoding.bitEncode).map BitstringEncoding.delimit).flatten = _
