@@ -17,7 +17,7 @@ A [group](../../group-basics/group.md) $G$ has a non-trivial finite [quotient](.
 
 ## Expansion
 
-- Prove that for a non-trivial finite group $Q$, the [kernel](../../group-basics/group-homomorphism-kernel.md) of a homomorphism $Q*Q*Q\to Q$ that restricts to an isomorphism on each free factor is a non-abelian [free](../../free-groups/free-group.md) subgroup of finite [index](../../group-basics/cosets-index-and-normality/subgroup-index.md) (stated without proof in Bridson–Wilton, Section 7, proof of Lemma 7.7).
+- Prove that for a non-trivial finite group $Q$, the [kernel](../../group-basics/group-homomorphism-kernel.md) of a homomorphism $Q*Q*Q\to Q$ that restricts to an isomorphism on each free factor is a non-abelian [free](../../free-groups/free-group.md) subgroup of finite [index](../../group-basics/cosets-index-and-normality/subgroup-index.md) (stated without proof in Bridson and Wilton, 2015, Section 7, proof of Lemma 7.7).
 
 ## Sources
 
