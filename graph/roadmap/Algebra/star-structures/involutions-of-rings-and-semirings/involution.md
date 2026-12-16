@@ -2,7 +2,7 @@
 
 Let $R$ be a unital semiring, not necessarily commutative. Its opposite semiring $R^{\mathrm{op}}$ has the same addition, zero and one, but the product of $x$ and $y$ in $R^{\mathrm{op}}$ is $yx$ in $R$.
 
-An **involution** of $R$ is a semiring isomorphism $R\to R^{\mathrm{op}}$ whose underlying function $x\mapsto x^*$ satisfies $(x^*)^*=x$ for every $x\in R$. Thus the function is additive, preserves zero and one, and satisfies $(xy)^*=y^*x^*$, with the product on the right taken in $R$. Applying the function twice uses the identification of the underlying sets of $R$ and $R^{\mathrm{op}}$. The definition allows the identity; the order need not be exactly two.
+An **involution** of $R$ is a semiring isomorphism $R\to R^{\mathrm{op}}$ whose underlying function $x\mapsto x^*$ satisfies $(x^*)^*=x$ for every $x\in R$. Thus the function is additive, preserves zero and one, and satisfies $(xy)^*=y^*x^*$, with the product on the right taken in $R$. Applying the function twice uses the identification of the underlying sets of $R$ and $R^{\mathrm{op}}$. For a commutative semiring the identity reverses products as required. Thus an involution need not have order exactly two.
 
 ## Sources
 
