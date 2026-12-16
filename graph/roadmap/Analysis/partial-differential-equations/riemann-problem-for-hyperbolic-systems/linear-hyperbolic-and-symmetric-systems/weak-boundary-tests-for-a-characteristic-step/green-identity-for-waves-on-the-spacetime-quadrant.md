@@ -1,6 +1,6 @@
 # Green identity for waves on the space-time quadrant
 
-Set $Q=\{(x,t):x>0,\ t>0\}$ and $L=\partial_t^2-\partial_x^2$. Let $u,v$ be smooth up to the two faces, with $v$ zero outside a bounded set of the closed quadrant. Then
+Set $Q=\{(x,t):x>0,\ t>0\}$ and $L=\partial_t^2-\partial_x^2$. Let $u,v$ be smooth up to the faces and their common corner, with $v$ zero outside a bounded set of the closed quadrant. Then
 
 $$\begin{aligned}\int_Q(Lu)v\,dx\,dt={}&\int_Q u(Lv)\,dx\,dt\\&+\int_0^\infty(-u_t v+u v_t)(x,0)\,dx\\&+\int_0^\infty(u_x v-u v_x)(0,t)\,dt.\end{aligned}$$
 

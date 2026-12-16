@@ -93,14 +93,19 @@ lemma growth_zero : P.growth 0 = 1 := by
   rw [P.wordLength_eq_zero_iff.mp (Nat.le_zero.mp a.2),
     P.wordLength_eq_zero_iff.mp (Nat.le_zero.mp b.2)]
 
-/-- **The growth function of a finite group is positive.** For every generating family $P$ of a
-finite group $G$ and every natural number $n$, the growth function of $P$ is positive at $n$: the
-ball of radius $n$ contains the identity. -/
-lemma growth_pos [Finite G] (n : ℕ) : 0 < P.growth n := by
+lemma growth_pos_of_finite (hfin : ∀ n, Finite {g : G // P.wordLength g ≤ n}) (n : ℕ) :
+    0 < P.growth n := by
+  haveI := hfin n
   show 0 < Nat.card {g : G // P.wordLength g ≤ n}
   have : Nonempty {g : G // P.wordLength g ≤ n} :=
     ⟨⟨1, by rw [P.wordLength_one]; exact Nat.zero_le n⟩⟩
   exact Nat.card_pos
+
+/-- **The growth function of a finite group is positive.** For every generating family $P$ of a
+finite group $G$ and every natural number $n$, the growth function of $P$ is positive at $n$: the
+ball of radius $n$ contains the identity. -/
+lemma growth_pos [Finite G] (n : ℕ) : 0 < P.growth n :=
+  P.growth_pos_of_finite (fun _ => inferInstance) n
 
 /-- **The growth function is bounded by the order of the group.** For every generating family $P$
 of a finite group $G$ and every natural number $n$, the value of the growth function of $P$ at $n$
@@ -115,14 +120,6 @@ degree $0$. -/
 theorem hasPolynomialGrowth_of_finite [Finite G] : P.HasPolynomialGrowth := by
   refine ⟨fun _ => inferInstance, Nat.card G, 0, fun n => ?_⟩
   simpa using P.growth_le_card n
-
-lemma growth_pos_of_finite (hfin : ∀ n, Finite {g : G // P.wordLength g ≤ n}) (n : ℕ) :
-    0 < P.growth n := by
-  haveI := hfin n
-  show 0 < Nat.card {g : G // P.wordLength g ≤ n}
-  have : Nonempty {g : G // P.wordLength g ≤ n} :=
-    ⟨⟨1, by rw [P.wordLength_one]; exact Nat.zero_le n⟩⟩
-  exact Nat.card_pos
 
 /-- **Polynomial growth makes the growth function positive.** If a generating family $P$ of a
 group $G$ has polynomial growth, then the growth function of $P$ is positive at every natural

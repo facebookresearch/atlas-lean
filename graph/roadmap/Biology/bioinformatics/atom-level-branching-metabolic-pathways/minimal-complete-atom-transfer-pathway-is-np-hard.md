@@ -12,7 +12,7 @@ the fraction of target atoms derivable from source atoms; $P$ is **complete** if
 
 ## Remarks
 
-The source's claims beyond the statement above. Pitkänen, Jouhten and Rousu state: "Corollary 1. Find-Branching-Pathways is NP-hard" (Computational Problems, after Lemma 1).
+The source's claims beyond the statement above. Pitkänen, Jouhten and Rousu state as their Corollary 1 that Find-Branching-Pathways is NP-hard (Computational Problems, after Lemma 1).
 
 ## Sources
 
