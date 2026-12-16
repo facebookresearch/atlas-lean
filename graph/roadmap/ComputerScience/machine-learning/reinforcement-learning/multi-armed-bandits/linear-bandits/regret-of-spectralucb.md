@@ -25,7 +25,8 @@ $$
 
 - [SpectralUCB](spectralucb.md)
 - [Effective dimension of a diagonal regularizer](effective-dimension.md)
-- [Stochastic linear bandit](stochastic-linear-bandit.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 - [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
@@ -35,17 +36,12 @@ $$
 - [Confidence bound of Λ-regularized least squares](confidence-bound-of-lambda-regularized-least-squares.md)
 - [Log-determinant bound by the effective dimension](log-determinant-bound-by-the-effective-dimension.md)
 - [Elliptical potential lemma](elliptical-potential-lemma.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 On the event of the confidence bound, the choice of $v_t$ and the bound give
 $r^*_t = \max_v \langle x_v, \alpha^* \rangle - \langle x_{v_t}, \alpha^* \rangle \le 2 c_t \lVert x_{v_t} \rVert_{V_t^{-1}}$, and $r^*_t \le 2$. With
 $c_t \le c_T$, the Cauchy–Schwarz inequality over the rounds, the elliptical potential lemma (the source's Lemma 2) and the log-determinant bound (its Lemma 6), the source obtains
 $R_T \le 4(c_T + 1) \sqrt{d T \log(1 + T/\lambda)}$, which is the bound (p. 7).
-
-The confidence bound enters with its radius at round $t$, which the source replaces by $c_t$ (its step (3), p. 7). For
-this it suffices that $\log(\det V_t / \det \Lambda) \le 4d \log(1 + t/\lambda)$ for $t \le T$. For $t = 1$ the left
-side is $0$. For $2 \le t \le T$, the log-determinant bound at the horizon $t - 1$ gives at most
-$2d' \log(1 + (t - 1)/\lambda)$, where $d'$ is the effective dimension for $t - 1$, and $d' \le d$ because
-$u \mapsto u / \log(1 + u/\lambda)$ is nondecreasing on $u > 0$. The source does not write this step.
 
 ## Sources
 
