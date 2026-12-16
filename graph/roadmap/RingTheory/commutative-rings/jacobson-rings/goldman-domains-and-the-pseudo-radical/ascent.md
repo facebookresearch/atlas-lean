@@ -16,13 +16,10 @@ In particular, $P^*(D)\ne(0)$ implies $P^*(E)\ne(0)$.
 
 ## Proof depends on
 
+- [The preimage of a prime ideal under a ring homomorphism is prime](../../prime-ideals-and-radicals/preimage-of-prime-ideal.md)
 - [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
 - [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [Pseudo-radical of a commutative ring](pseudo-radical.md)
-
-## Expansion
-
-The remaining input is that the inverse image of a prime ideal under a unital ring map is prime; the hypothesis then ensures that the contracted ideal is nonzero.
 
 ## Sources
 
