@@ -52,3 +52,22 @@ example : ∃ B : {S // (pathGraph 3).IsBlockSet S},
 
 example : (pathGraph 3).blockCutGraph.IsTree :=
   (connected_pathGraph_add_one 2).isTree_blockCutGraph
+
+-- By the walk criterion: every walk from `0` to `2` on the three-vertex path takes the edge to
+-- `1` first, so `1` is a cut vertex.
+example : (pathGraph 3).IsCutVertex 1 := by
+  refine isCutVertex_iff_exists_forall_mem_support.mpr
+    ⟨0, 2, by decide, by decide, by decide, preconnected_pathGraph 3 0 2, fun p => ?_⟩
+  have hadj := pathGraph_adj.mp (p.adj_snd (Walk.not_nil_of_ne (by decide)))
+  have h1 : p.snd = 1 := Fin.ext (by simp at hadj; omega)
+  exact h1 ▸ p.getVert_mem_support 1
+
+-- In the triangle two vertices other than `a` are joined by an edge, a walk that avoids `a`, so
+-- no vertex is a cut vertex.
+example (a : Fin 3) : ¬ (⊤ : SimpleGraph (Fin 3)).IsCutVertex a := by
+  rw [isCutVertex_iff_exists_forall_mem_support]
+  rintro ⟨v, w, hvw, hva, hwa, -, hall⟩
+  have h := hall ((top_adj v w).mpr hvw).toWalk
+  simp only [Adj.toWalk, Walk.support_cons, Walk.support_nil, List.mem_cons, List.not_mem_nil,
+    or_false] at h
+  exact h.elim (fun h => hva h.symm) (fun h => hwa h.symm)
