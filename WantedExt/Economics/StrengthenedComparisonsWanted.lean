@@ -34,12 +34,13 @@ sufficient for `π'`, written `π S π'`, when `π ∨ π'` has the value of `π
 problem. It martingale dominates `π'`, written `π M π'`, when for every prior `ν` with
 `ν ω > 0` and `∑ ω, ν ω = 1`, and every realization `s'` of `π'` with `Pr(s') > 0`, the sum over
 the realizations `s` of `π` of `Pr(s ∩ s') / Pr(s')` times the posterior after `s` is the
-posterior after `s'`, with probabilities and posteriors taken under `ν`. The belief coarsening `C(π)` replaces each realization of `π` by the
-union of the realizations of `π` with the same posterior under `μ`, so that the realizations of
-probability zero form one realization. For a linear order on `Ω`, Lehmann's class consists of the
-decision problems that, for some linear order on their payoff vectors, have a unique optimal
-action in each state, nondecreasing in the state, such that moving an action farther from the
-optimal action of a state, on either side, never raises its payoff in that state. Then:
+posterior after `s'`, with probabilities and posteriors taken under `ν`. The belief coarsening
+`C(π)` replaces each realization of `π` by the union of the realizations of `π` with the same
+posterior under `μ`, so that the realizations of probability zero form one realization. For a
+linear order on `Ω`, Lehmann's class consists of the decision problems that, for some linear
+order on their payoff vectors, have a unique optimal action in each state, nondecreasing in the
+state, such that moving an action farther from the optimal action of a state, on either side,
+never raises its payoff in that state. Then:
 
 1. `π S π'` if and only if `π ∨ π' ∼ π`;
 2. `O ⊆ B̄ ⊆ S ⊆ M ⊆ B`;
