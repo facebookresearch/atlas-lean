@@ -98,7 +98,7 @@ private theorem inverse_mk_X_sub_C {a : K} (ha : g.eval a ≠ 0) :
 
 /-- For `l < deg g`, the coefficient of degree `deg g - 1` of the remainder modulo `g` of
 `X ^ l / (X - a)` is `-a ^ l / g(a)`. -/
-private theorem coeff_modByMonicHom_X_pow_mul_inverse (hg : g.Monic) (ht : 1 ≤ g.natDegree)
+private theorem coeff_modByMonicHom_X_pow_mul_inverse (hg : g.Monic)
     {a : K} (ha : g.eval a ≠ 0) {l : ℕ} (hl : l < g.natDegree) :
     (modByMonicHom hg (mk g (X ^ l) * Ring.inverse (mk g (X - C a)))).coeff
       (g.natDegree - 1) = -(a ^ l * (g.eval a)⁻¹) := by
@@ -121,7 +121,7 @@ private theorem coeff_modByMonicHom_X_pow_mul_inverse (hg : g.Monic) (ht : 1 ≤
     rw [hq_def, leadingCoeff_divByMonic_of_monic (monic_X_sub_C a)]
     · exact hg
     · rw [degree_X_sub_C, degree_eq_natDegree hg.ne_zero]
-      exact_mod_cast ht
+      exact_mod_cast (show 1 ≤ g.natDegree by omega)
   have hqhigh : ∀ k, g.natDegree ≤ k → q.coeff k = 0 := fun k hk =>
     coeff_eq_zero_of_natDegree_lt (by omega)
   have hu : IsUnit (mk g (X - C a)) := IsUnit.of_mul_eq_one _ (mk_X_sub_C_mul_eq_one ha)
@@ -143,7 +143,7 @@ private theorem coeff_modByMonicHom_X_pow_mul_inverse (hg : g.Monic) (ht : 1 ≤
 
 /-- An element of `K[X] ⧸ (g)` whose remainders of `X ^ l` times it have zero coefficient of
 degree `deg g - 1`, for every `l < deg g`, is zero. -/
-private theorem eq_zero_of_forall_coeff (hg : g.Monic) (ht : 1 ≤ g.natDegree) (z : AdjoinRoot g)
+private theorem eq_zero_of_forall_coeff (hg : g.Monic) (z : AdjoinRoot g)
     (h : ∀ l < g.natDegree, (modByMonicHom hg (mk g (X ^ l) * z)).coeff (g.natDegree - 1) = 0) :
     z = 0 := by
   induction z using AdjoinRoot.induction_on with
@@ -171,7 +171,7 @@ private theorem eq_zero_of_forall_coeff (hg : g.Monic) (ht : 1 ≤ g.natDegree) 
 
 /-- The rational syndrome `∑ i, w i / (X - L i)` vanishes modulo `g` exactly when
 `∑ i, w i * L i ^ l / g(L i) = 0` for every `l < deg g`. -/
-private theorem sum_mul_inverse_eq_zero_iff (hg : g.Monic) (ht : 1 ≤ g.natDegree) {n : ℕ}
+private theorem sum_mul_inverse_eq_zero_iff (hg : g.Monic) {n : ℕ}
     (L : Fin n → K) (hroot : ∀ i, g.eval (L i) ≠ 0) (w : Fin n → K) :
     ∑ i, of g (w i) * Ring.inverse (mk g (X - C (L i))) = 0 ↔
       ∀ l : Fin g.natDegree, ∑ i, w i * ((L i) ^ (l : ℕ) * (g.eval (L i))⁻¹) = 0 := by
@@ -183,7 +183,7 @@ private theorem sum_mul_inverse_eq_zero_iff (hg : g.Monic) (ht : 1 ≤ g.natDegr
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [mul_left_comm, ← AdjoinRoot.algebraMap_eq, ← Algebra.smul_def, LinearMap.map_smul,
       AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul,
-      coeff_modByMonicHom_X_pow_mul_inverse hg ht (hroot i) hl]
+      coeff_modByMonicHom_X_pow_mul_inverse hg (hroot i) hl]
     ring
   constructor
   · intro h l
@@ -191,7 +191,7 @@ private theorem sum_mul_inverse_eq_zero_iff (hg : g.Monic) (ht : 1 ≤ g.natDegr
     rw [h, mul_zero, map_zero, coeff_zero] at hl
     exact neg_eq_zero.mp hl.symm
   · intro h
-    refine eq_zero_of_forall_coeff hg ht _ fun l hl => ?_
+    refine eq_zero_of_forall_coeff hg _ fun l hl => ?_
     rw [hφ l hl, h ⟨l, hl⟩, neg_zero]
 
 /-- A word passes the binary parity checks of a basis `b` exactly when
@@ -255,7 +255,9 @@ noncomputable def binaryGoppaCode (m t n : ℕ) (K : Type*) [Field K] [Fintype K
           (fun (p : Fin t × Fin m) (i : Fin n) =>
             b.repr ((L i) ^ (p.1 : ℕ) * (g.eval (L i))⁻¹) p.2)) ∧
       n - m * t ≤ Module.finrank (ZMod 2) code} :=
+  -- The wanted statement fixes these binders; the construction does not need them.
   have _ := hm
+  have _ := ht
   have _ := hn
   have _ := hnm
   have _ := hL
@@ -273,7 +275,7 @@ noncomputable def binaryGoppaCode (m t n : ℕ) (K : Type*) [Field K] [Fintype K
           ∀ l : Fin g.natDegree, ∑ i, algebraMap (ZMod 2) K (c i) *
             ((L i) ^ (l : ℕ) * (g.eval (L i))⁻¹) = 0 := fun c => by
       rw [LinearMap.mem_ker, hsyn]
-      exact BinaryGoppaCode.sum_mul_inverse_eq_zero_iff hmonic ht L hroot _
+      exact BinaryGoppaCode.sum_mul_inverse_eq_zero_iff hmonic L hroot _
     have hpc : ∀ b : Module.Basis (Fin m) (ZMod 2) K,
         LinearMap.ker (Fintype.linearCombination (ZMod 2)
           fun i => Ring.inverse (AdjoinRoot.mk g (X - C (L i)))) =
