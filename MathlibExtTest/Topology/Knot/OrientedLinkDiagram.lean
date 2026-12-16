@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.Topology.Knot.OrientedLinkDiagram
+import all MathlibExt.Topology.Knot.OrientedLinkDiagram
 import Mathlib.Tactic.NormNum
 
 open MathlibExt.Topology.Knot MathlibExt.Topology.Knot.RegularProjection
@@ -104,5 +104,32 @@ example : trefoilOrientation.reverse.writhe = 3 := by
   decide
 
 example : trefoilOrientation.switch.writhe = -3 := by decide
+
+example : trefoilOrientation.positiveCount = 3 ∧ trefoilOrientation.negativeCount = 0 := by
+  decide
+
+example : trefoilOrientation.switch.positiveCount = 0 ∧
+    trefoilOrientation.switch.negativeCount = 3 := by
+  obtain ⟨hp, hn⟩ := trefoilOrientation.counts_switch
+  rw [hp, hn]
+  decide
+
+example : trefoilOrientation.reverse.positiveCount = 3 ∧
+    trefoilOrientation.reverse.negativeCount = 0 := by
+  obtain ⟨hp, hn⟩ := trefoilOrientation.counts_reverse
+  rw [hp, hn]
+  decide
+
+private noncomputable def mixedFrames (i : Fin 3) : CrossingFrame :=
+  if i = 0 then negative else positive
+
+private theorem mixedFrames_negative : CrossingFrame.countSign mixedFrames (-1) = 1 := by
+  simp only [CrossingFrame.countSign, Finset.card_filter, Fin.sum_univ_succ]
+  norm_num [mixedFrames, CrossingFrame.sign, positive, negative, cross2,
+    rising, leftRising, rightFalling]
+
+example : CrossingFrame.countSign (fun i => (mixedFrames i).switch) 1 = 1 := by
+  rw [CrossingFrame.countSign_switch]
+  exact mixedFrames_negative
 
 end MathlibExtTest.Topology.Knot.OrientedLinkDiagram

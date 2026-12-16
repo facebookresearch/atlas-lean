@@ -22,7 +22,10 @@ import Mathlib.Tactic.Ring
 The crossing set and the over/under preimages come from the regular projection of an actual
 parametrized smooth link. The signed local data also make sense on their own: switching over
 and under exchanges the tangents, and changing a strand's orientation negates its tangent.
-The finite-family results use these operations on crossing data, not an ambient-isotopy claim.
+Smooth diagrams use their projected crossing frames for the sign counts and writhe. For dart
+diagrams, a local reference frame represents the cyclic order at each crossing and gives the
+same invariants as the computable dart formulas. It does not give a planar realization.
+These operations concern crossing data, not ambient isotopy.
 
 ## References
 
@@ -215,6 +218,39 @@ theorem countSign_switch [Fintype ι] (X : ι → CrossingFrame) (s : ℤ) :
   unfold countSign
   simp only [sign_switch, neg_eq_iff_eq_neg]
 
+private theorem countSign_add_countSign_neg_one [Fintype ι] (X : ι → CrossingFrame) :
+    countSign X 1 + countSign X (-1) = Fintype.card ι := by
+  classical
+  have h (i : ι) : (¬ (X i).sign = 1) ↔ (X i).sign = -1 := by
+    rcases (X i).sign_cases with hp | hn
+    · simp [hp]
+    · simp [hn]
+  simpa only [countSign, h, Finset.card_univ] using
+    (Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun i : ι => (X i).sign = 1))
+
+private theorem writhe_eq_counts [Fintype ι] (X : ι → CrossingFrame) :
+    writhe X = (countSign X 1 : ℤ) - (countSign X (-1) : ℤ) := by
+  classical
+  let pos : ι → Prop := fun i => (X i).sign = 1
+  have hn (i : ι) : ¬ pos i ↔ (X i).sign = -1 := by
+    change (¬ (X i).sign = 1) ↔ (X i).sign = -1
+    rcases (X i).sign_cases with hp | hn
+    · simp [hp]
+    · simp [hn]
+  have hpSum : (∑ i ∈ Finset.univ.filter pos, (X i).sign) = countSign X 1 := by
+    calc
+      _ = ∑ _i ∈ Finset.univ.filter pos, (1 : ℤ) :=
+        Finset.sum_congr rfl fun _ hi => (Finset.mem_filter.mp hi).2
+      _ = _ := by simp [countSign, pos]
+  have hnSum : (∑ i ∈ Finset.univ.filter (fun i => ¬ pos i), (X i).sign) =
+      -(countSign X (-1) : ℤ) := by
+    calc
+      _ = ∑ _i ∈ Finset.univ.filter (fun i => ¬ pos i), (-1 : ℤ) :=
+        Finset.sum_congr rfl fun i hi => (hn i).mp (Finset.mem_filter.mp hi).2
+      _ = _ := by simp [countSign, hn]
+  rw [writhe, ← Finset.sum_filter_add_sum_filter_not (s := Finset.univ) pos,
+    hpSum, hnSum, sub_eq_add_neg]
+
 end CrossingFrame
 
 /-- **Oriented link diagram.** An oriented labeled smooth link with $n$ components and regular
@@ -263,27 +299,19 @@ theorem crossingSign_cases (D : OrientedLinkDiagram n) (v : D.link.Crossing) :
     D.crossingSign v = 1 ∨ D.crossingSign v = -1 :=
   (D.frame v).sign_cases
 
-private noncomputable def crossingFinset (D : OrientedLinkDiagram n) : Finset D.link.Crossing :=
-  @Finset.univ _ D.regular.finiteDouble.fintype
-
-private lemma card_crossingFinset (D : OrientedLinkDiagram n) :
-    (crossingFinset D).card = D.link.crossingCount D.regular := by
-  let _ := D.regular.finiteDouble.fintype
-  exact (Nat.card_eq_fintype_card (α := D.link.Crossing)).symm
-
 /-- **Positive crossing count.** Count the double points whose crossing sign is $+1$.
 
 Source: derived here. -/
-noncomputable def positiveCount (D : OrientedLinkDiagram n) : ℕ := by
-  classical
-  exact ((crossingFinset D).filter fun v => D.crossingSign v = 1).card
+noncomputable def positiveCount (D : OrientedLinkDiagram n) : ℕ :=
+  let _ := D.regular.finiteDouble.fintype
+  CrossingFrame.countSign D.frame 1
 
 /-- **Negative crossing count.** Count the double points whose crossing sign is $-1$.
 
 Source: derived here. -/
-noncomputable def negativeCount (D : OrientedLinkDiagram n) : ℕ := by
-  classical
-  exact ((crossingFinset D).filter fun v => D.crossingSign v = -1).card
+noncomputable def negativeCount (D : OrientedLinkDiagram n) : ℕ :=
+  let _ := D.regular.finiteDouble.fintype
+  CrossingFrame.countSign D.frame (-1)
 
 /-- **Writhe of an oriented link diagram.** Sum the crossing signs at the double points of its
 regular projection. This is a diagram quantity, not an ambient-isotopy invariant of links.
@@ -291,7 +319,8 @@ regular projection. This is a diagram quantity, not an ambient-isotopy invariant
 Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399)]
 [kauffman1987statemodels]. -/
 noncomputable def writhe (D : OrientedLinkDiagram n) : ℤ :=
-  ∑ v ∈ crossingFinset D, D.crossingSign v
+  let _ := D.regular.finiteDouble.fintype
+  CrossingFrame.writhe D.frame
 
 /-- **Crossing signs partition the double points.** The number of positive crossings plus the
 number of negative crossings is the crossing count of the regular projection.
@@ -299,14 +328,9 @@ number of negative crossings is the crossing count of the regular projection.
 Source: derived here. -/
 theorem positiveCount_add_negativeCount (D : OrientedLinkDiagram n) :
     D.positiveCount + D.negativeCount = D.link.crossingCount D.regular := by
-  classical
-  have h (v : D.link.Crossing) : (¬ D.crossingSign v = 1) ↔ D.crossingSign v = -1 := by
-    rcases D.crossingSign_cases v with hp | hn
-    · simp [hp]
-    · simp [hn]
-  rw [positiveCount, negativeCount, ← card_crossingFinset]
-  simpa only [h] using
-    (Finset.card_filter_add_card_filter_not (s := crossingFinset D) (fun v => D.crossingSign v = 1))
+  let _ := D.regular.finiteDouble.fintype
+  exact (CrossingFrame.countSign_add_countSign_neg_one D.frame).trans
+    (Nat.card_eq_fintype_card (α := D.link.Crossing)).symm
 
 /-- **Writhe as a signed crossing count.** Writhe is the number of positive crossings minus
 the number of negative crossings, as an integer.
@@ -314,28 +338,8 @@ the number of negative crossings, as an integer.
 Source: derived here. -/
 theorem writhe_eq_counts (D : OrientedLinkDiagram n) :
     D.writhe = (D.positiveCount : ℤ) - (D.negativeCount : ℤ) := by
-  classical
-  let pos := fun v => D.crossingSign v = 1
-  have hn (v : D.link.Crossing) : ¬ pos v ↔ D.crossingSign v = -1 := by
-    change (¬ D.crossingSign v = 1) ↔ D.crossingSign v = -1
-    rcases D.crossingSign_cases v with hp | hn
-    · simp [hp]
-    · simp [hn]
-  have hpSum : (∑ v ∈ (crossingFinset D).filter pos, D.crossingSign v) = D.positiveCount := by
-    rw [positiveCount]
-    calc
-      _ = ∑ _v ∈ (crossingFinset D).filter pos, (1 : ℤ) :=
-        Finset.sum_congr rfl fun v hv => (Finset.mem_filter.mp hv).2
-      _ = _ := by simp [pos]
-  have hnSum : (∑ v ∈ (crossingFinset D).filter (fun v => ¬ pos v), D.crossingSign v) =
-      -(D.negativeCount : ℤ) := by
-    rw [negativeCount]
-    calc
-      _ = ∑ _v ∈ (crossingFinset D).filter (fun v => ¬ pos v), (-1 : ℤ) :=
-        Finset.sum_congr rfl fun v hv => (hn v).mp (Finset.mem_filter.mp hv).2
-      _ = _ := by simp [hn]
-  rw [writhe, ← Finset.sum_filter_add_sum_filter_not (s := crossingFinset D) pos,
-    hpSum, hnSum, sub_eq_add_neg]
+  let _ := D.regular.finiteDouble.fintype
+  exact CrossingFrame.writhe_eq_counts D.frame
 
 /-- **Crossingless link diagrams.** If a diagram has no projected double points, its positive
 and negative crossing counts and its writhe are all zero.
@@ -395,6 +399,26 @@ theorem crossingSign_eq_frame_sign (O : DartOrientation D) (v : D.Vertex)
   cases ho : O.outgoing (v, 0) <;> cases hu : O.outgoing (v, 1) <;>
     simp [crossingSign, ho, hu, h]
 
+-- Use a fixed positively oriented basis at each crossing. This is a representative of
+-- the local sign, rather than a tangent frame extracted from a planar drawing.
+private noncomputable def positiveFrame : CrossingFrame :=
+  ⟨WithLp.toLp 2 ![(1 : ℝ), 0], WithLp.toLp 2 ![(0 : ℝ), 1], by norm_num [cross2]⟩
+
+private theorem sign_positiveFrame : positiveFrame.sign = 1 := by
+  norm_num [CrossingFrame.sign, positiveFrame, cross2]
+
+private noncomputable def frame (O : DartOrientation D) (v : D.Vertex) : CrossingFrame :=
+  if O.crossingSign v = 1 then positiveFrame else positiveFrame.switch
+
+private theorem crossingSign_cases (O : DartOrientation D) (v : D.Vertex) :
+    O.crossingSign v = 1 ∨ O.crossingSign v = -1 := by
+  unfold crossingSign
+  split <;> simp
+
+private theorem frame_sign (O : DartOrientation D) (v : D.Vertex) :
+    (O.frame v).sign = O.crossingSign v := by
+  rcases O.crossingSign_cases v with h | h <;> simp [frame, h, sign_positiveFrame]
+
 /-- **Reverse an entire dart orientation.** Exchange incoming and outgoing at all darts. The
 underlying crossing and edge-pairing data do not change.
 
@@ -413,6 +437,59 @@ Source: derived here. -/
   cases ho : O.outgoing (v, 0) <;> cases hu : O.outgoing (v, 1) <;>
     simp [crossingSign, reverse, ho, hu]
 
+private theorem frame_reverse (O : DartOrientation D) (v : D.Vertex) :
+    O.reverse.frame v = O.frame v := by
+  simp [frame]
+
+/-- **Count crossings of one sign in an oriented dart diagram.** Count the crossing vertices
+with the given sign, computed from the incoming and outgoing dart markings.
+
+Source: introduced here. -/
+@[expose] def countSign (O : DartOrientation D) (s : ℤ) : ℕ :=
+  let _ := D.vertexFintype
+  (Finset.univ.filter fun v : D.Vertex => O.crossingSign v = s).card
+
+private theorem countSign_eq_frames (O : DartOrientation D) (s : ℤ) :
+    let _ := D.vertexFintype
+    O.countSign s = CrossingFrame.countSign O.frame s := by
+  classical
+  let _ := D.vertexFintype
+  simp only [countSign, CrossingFrame.countSign, frame_sign]
+
+/-- **Positive crossing count of an oriented dart diagram.** Count the vertices where the
+first over dart and first under dart are both incoming or both outgoing.
+
+Source: introduced here. -/
+@[expose] def positiveCount (O : DartOrientation D) : ℕ := O.countSign 1
+
+/-- **Negative crossing count of an oriented dart diagram.** Count the vertices where exactly
+one of the first over and first under darts is outgoing.
+
+Source: introduced here. -/
+@[expose] def negativeCount (O : DartOrientation D) : ℕ := O.countSign (-1)
+
+/-- **Dart crossing counts partition the vertices.** The positive and negative crossing counts
+sum to the number of crossing vertices; isolated components add no crossings.
+
+Source: derived here. -/
+theorem positiveCount_add_negativeCount (O : DartOrientation D) :
+    O.positiveCount + O.negativeCount = D.crossingCount := by
+  let _ := D.vertexFintype
+  rw [positiveCount, negativeCount, O.countSign_eq_frames, O.countSign_eq_frames]
+  exact CrossingFrame.countSign_add_countSign_neg_one O.frame
+
+/-- **Dart crossing counts after reversing all orientations.** Reversing every incoming and
+outgoing marking preserves both sign counts.
+
+Source: derived here. -/
+theorem counts_reverse (O : DartOrientation D) :
+    O.reverse.positiveCount = O.positiveCount ∧ O.reverse.negativeCount = O.negativeCount := by
+  let _ := D.vertexFintype
+  have h (s : ℤ) : O.reverse.countSign s = O.countSign s := by
+    rw [O.reverse.countSign_eq_frames, O.countSign_eq_frames]
+    rw [show O.reverse.frame = O.frame from funext O.frame_reverse]
+  exact ⟨h 1, h (-1)⟩
+
 /-- **Writhe of an oriented dart diagram.** Sum the signs of the finitely many crossings.
 
 Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399)]
@@ -420,6 +497,23 @@ Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399)]
 @[expose] def writhe (O : DartOrientation D) : ℤ :=
   let := D.vertexFintype
   ∑ v : D.Vertex, O.crossingSign v
+
+private theorem writhe_eq_frames (O : DartOrientation D) :
+    let _ := D.vertexFintype
+    O.writhe = CrossingFrame.writhe O.frame := by
+  let _ := D.vertexFintype
+  simp only [writhe, CrossingFrame.writhe, frame_sign]
+
+/-- **Dart writhe as the difference of the crossing counts.** Subtract the negative crossing
+count from the positive crossing count, using integer subtraction.
+
+Source: derived here. -/
+theorem writhe_eq_counts (O : DartOrientation D) :
+    O.writhe = (O.positiveCount : ℤ) - (O.negativeCount : ℤ) := by
+  let _ := D.vertexFintype
+  rw [O.writhe_eq_frames, positiveCount, negativeCount, O.countSign_eq_frames,
+    O.countSign_eq_frames]
+  exact CrossingFrame.writhe_eq_counts O.frame
 
 /-- **Dart writhe after reversing all orientations.** Reversing the orientation of all
 strands preserves the total writhe of the dart diagram.
@@ -480,14 +574,42 @@ Source: derived here. -/
   rw [h]
   cases O.outgoing (v, 0) <;> cases O.outgoing (v, 1) <;> decide
 
+private theorem frame_switch (O : DartOrientation D) (v : D.Vertex) :
+    O.switch.frame v = (O.frame v).switch := by
+  have hss : positiveFrame.switch.switch = positiveFrame := by
+    cases positiveFrame
+    rfl
+  rcases O.crossingSign_cases v with h | h <;>
+    simp [frame, crossingSign_switch (D := D) O, h, hss]
+
+private theorem countSign_switch (O : DartOrientation D) (s : ℤ) :
+    O.switch.countSign s = O.countSign (-s) := by
+  let _ := D.vertexFintype
+  rw [O.switch.countSign_eq_frames, O.countSign_eq_frames]
+  change CrossingFrame.countSign (fun v : D.Vertex => O.switch.frame v) s = _
+  rw [show (fun v : D.Vertex => O.switch.frame v) = (fun v => (O.frame v).switch) from
+    funext O.frame_switch]
+  exact CrossingFrame.countSign_switch O.frame s
+
+/-- **Mirror crossing counts of an oriented dart diagram.** Switching all over/under markings
+exchanges the positive and negative crossing counts.
+
+Source: derived here. -/
+theorem counts_switch (O : DartOrientation D) :
+    O.switch.positiveCount = O.negativeCount ∧ O.switch.negativeCount = O.positiveCount :=
+  ⟨O.countSign_switch 1, by simpa [positiveCount, negativeCount] using O.countSign_switch (-1)⟩
+
 /-- **Writhe of the mirror dart diagram.** Switching all crossings negates the writhe.
 
 Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399,
 proof of Proposition 2.7)][kauffman1987statemodels]. -/
 @[simp] theorem writhe_switch (O : DartOrientation D) : O.switch.writhe = -O.writhe := by
   let _ := D.vertexFintype
-  change (∑ v : D.Vertex, O.switch.crossingSign v) = -∑ v : D.Vertex, O.crossingSign v
-  simp only [crossingSign_switch (D := D) O, Finset.sum_neg_distrib]
+  rw [O.switch.writhe_eq_frames, O.writhe_eq_frames]
+  change CrossingFrame.writhe (fun v : D.Vertex => O.switch.frame v) = _
+  rw [show (fun v : D.Vertex => O.switch.frame v) = (fun v => (O.frame v).switch) from
+    funext O.frame_switch]
+  exact CrossingFrame.writhe_switch O.frame
 
 end DartOrientation
 
