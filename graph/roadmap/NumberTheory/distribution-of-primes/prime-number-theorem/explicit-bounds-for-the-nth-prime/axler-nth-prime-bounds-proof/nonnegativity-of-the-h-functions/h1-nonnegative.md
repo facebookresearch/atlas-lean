@@ -27,13 +27,6 @@ All terminology is defined in the statement.
 - [$\log n \ge 0.87 \log p_n$ for large $n$](../log-ge-eighty-seven-hundredths-log-nth-prime.md),
   to bound $H_1(n)$ below by a function of $w$ alone
 
-## Remarks
-
-Axler reduces the claim to the nonnegativity of an explicit function $f_1$ of $w$ for
-$w \ge \log\log M_0$, through its fourth derivative. Two of the inequalities on that path, a
-lower bound for an auxiliary function and the final conclusion $f_1 \ge 0$, he states without
-details.
-
 ## Sources
 
 - Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Proposition `prop701` with its proof, lines 1115–1128, with $H_1$ and $B_1$ from lines 733–746 and 908–913 of the published LaTeX source on the journal's site, https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.

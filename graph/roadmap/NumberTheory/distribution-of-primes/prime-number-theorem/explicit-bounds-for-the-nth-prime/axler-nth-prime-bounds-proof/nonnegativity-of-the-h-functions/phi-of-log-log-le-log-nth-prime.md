@@ -23,8 +23,8 @@ A good expansion states Dusart's bound.
 
 ## Remarks
 
-The source states this for $n \ge 3$; $\Phi$ is defined for $x \ge 1$, and this page states the
-lemma for the integers $n$ with $\log\log n \ge 1$, that is $n \ge 16$.
+The source's claims beyond the statement above. Axler states the inequality
+$\Phi(\log\log n) \le \log p_n$ for every integer $n \ge 3$ (Lemma `lem704`, line 1161).
 
 ## Sources
 

@@ -20,13 +20,6 @@ All terminology is defined in the statement.
 - [A lower bound for $\Phi$](phi-lower-bound.md)
 - [$\Phi(\log\log n)$ is at most $\log p_n$](phi-of-log-log-le-log-nth-prime.md)
 
-## Remarks
-
-The coefficient $6.571$ is Axler's $12.85 - B_1 - B_2 - B_3 - B_4 - B_5$ for the constants
-$B_1, \ldots, B_5$ of the preceding steps. His proof checks an auxiliary function of $w$ on the
-range $3.6 \le w \le 4.2$ with a computer, on 600 subintervals, and uses a derivative bound for
-$w \ge 4.2$.
-
 ## Sources
 
 - Christian Axler, "New Estimates for the nth Prime Number," Journal of Integer Sequences 22 (2019), Article 19.4.2, Proposition `prop709` with its proof, lines 1216–1235, with $H_6$ and $B_6$ from lines 744–751 and 908–913 of the published LaTeX source on the journal's site, https://cs.uwaterloo.ca/journals/JIS/VOL22/Axler/axler17.tex.
