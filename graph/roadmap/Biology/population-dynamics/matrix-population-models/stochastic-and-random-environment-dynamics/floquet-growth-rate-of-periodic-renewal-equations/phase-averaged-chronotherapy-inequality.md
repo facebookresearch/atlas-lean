@@ -10,7 +10,11 @@ with $T$-periodic (for example circadian) coefficients and dominant Floquet eige
 
 $$\lambda_u\ \le\ \frac1T\int_0^T\lambda(\varphi)\,d\varphi .$$
 
-Consequently there is always a delivery phase $\varphi$ with $\lambda(\varphi)\ge\lambda_u$. A periodic schedule can be chosen to be no more toxic to healthy tissue than constant infusion, measured by the growth rate of the healthy population. Also, if some phase gives $\lambda(\varphi)<\lambda_u$ (more toxic), then some other phase gives $\lambda(\varphi)>\lambda_u$ (less toxic).
+Consequently there is always a delivery phase $\varphi$ with $\lambda(\varphi)\ge\lambda_u$. A periodic schedule can be chosen to be no more toxic to healthy tissue than constant infusion, measured by the growth rate of the healthy population.
+
+## Remarks
+
+The source's claims beyond the statement above. Clairambault, Gaubert and Lepoutre (arXiv:1006.3459, Section 3.4, p. 11) assert that if one phase gives $\lambda(\varphi)<\lambda_u$, another gives $\lambda(\varphi)>\lambda_u$. The average inequality alone does not establish this pointwise claim.
 
 ## Expansion
 
