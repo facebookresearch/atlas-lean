@@ -16,7 +16,7 @@ public import Mathlib.LinearAlgebra.Eigenspace.Matrix
 
 The state space, admissible states and vector field of a finite consumer-resource model, the
 resident system obtained by omitting one strain, and the stability notions used to state the
-rare-strain invasion criterion (`WantedExt.Biology.RareStrainInvasionWanted`). -/
+rare-strain invasion criterion (`Domains.Biology.Ecology.RareStrainInvasionCriterion`). -/
 
 @[expose] public section
 
