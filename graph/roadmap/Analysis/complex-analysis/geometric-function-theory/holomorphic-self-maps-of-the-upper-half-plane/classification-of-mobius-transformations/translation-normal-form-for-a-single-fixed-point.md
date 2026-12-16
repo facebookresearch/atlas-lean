@@ -14,6 +14,7 @@ on the finite plane, with the conjugated map fixing $\infty$. Here a Möbius tra
 
 ## Proof depends on
 
+- [Map of projective spaces induced by a semilinear map](../../../../../Geometry/affine-and-projective-geometry/projective-transformations-and-cross-ratio/map-of-projective-spaces-induced-by-a-semilinear-map.md): fixing $[1:0]$ forces the lower-left matrix entry to vanish.
 - [Existence and uniqueness of a projectivity on projective frames](../../../../../Geometry/affine-and-projective-geometry/projective-transformations-and-cross-ratio/fundamental-theorem-of-projective-frames.md): a projective change of coordinate can send the unique fixed point to infinity.
 - [Finite fixed points of a Möbius transformation](finite-fixed-points-of-a-mobius-transformation.md): for an affine map fixing infinity the finite fixed-point equation detects any additional fixed point.
 
