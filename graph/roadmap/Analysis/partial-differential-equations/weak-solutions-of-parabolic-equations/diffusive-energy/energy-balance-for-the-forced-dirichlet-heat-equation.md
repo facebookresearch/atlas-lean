@@ -30,10 +30,7 @@ $$
 
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
-
-## Expansion
-
-Attach the spatial integration-by-parts identity with zero boundary term for $u\Delta_xu$, as used in Hunter §6.1, p. 178 (Theorem 2.23, (2.10), p. 32). (not read; unverified)
+- [Green's first identity](../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): with $u=v=u(\cdot,t)$, whose boundary term vanishes because $u=0$ on $\partial\Omega$.
 
 ## Sources
 
