@@ -698,6 +698,64 @@ lemma huckel_cycle_cosMode_ne_zero {n : ℕ} (k : ℕ) :
     Real.cos_zero] at h0
   exact one_ne_zero h0
 
+/-- On the cycle with `N = n + 3` vertices, the adjacency matrix adds up the two neighbours:
+`(Adj *ᵥ w) j = w (j - 1) + w (j + 1)`, where `j ± 1` is computed in `Fin N`, i.e. mod `N`. -/
+private lemma cycle_adjMatrix_mulVec_apply {n : ℕ} (w : Fin (n + 3) → ℝ) (j : Fin (n + 3)) :
+    ((SimpleGraph.cycleGraph (n + 3)).adjMatrix ℝ *ᵥ w) j = w (j - 1) + w (j + 1) := by
+  have hpair_ne : (j - 1 : Fin (n + 3)) ≠ j + 1 := by
+    simp only [ne_eq, sub_eq_iff_eq_add, add_assoc j, left_eq_add]
+    exact ne_of_beq_false rfl
+  rw [SimpleGraph.adjMatrix_mulVec_apply, SimpleGraph.cycleGraph_neighborFinset,
+    Finset.sum_pair hpair_ne]
+
+/-- Cycle modes of a function `g : ℝ → ℝ` with `g (x - y) + g (x + y) = 2 * g x * cos y` for all
+`x y` and `g (x + k * (2 * π)) = g x` for all `x`: on the cycle with `N = n + 3` vertices, the
+Hückel matrix multiplies `j ↦ g (2 * π * k * j / N)` by `α + 2 * β * cos (2 * π * k / N)`. -/
+private lemma huckel_cycle_mode_mulVec {n : ℕ} (α β : ℝ) (k : ℕ) (g : ℝ → ℝ)
+    (hg : ∀ x y, g (x - y) + g (x + y) = 2 * g x * Real.cos y)
+    (hper : ∀ x, g (x + k * (2 * Real.pi)) = g x) :
+    huckelMatrix α β (SimpleGraph.cycleGraph (n + 3)) *ᵥ
+      (fun j : Fin (n + 3) => g (2 * Real.pi * k * j.val / (n + 3))) =
+      (α + 2 * β * Real.cos (2 * Real.pi * k / (n + 3))) •
+      (fun j : Fin (n + 3) => g (2 * Real.pi * k * j.val / (n + 3))) := by
+  have hN3 : ((n : ℝ) + 3) ≠ 0 := by positivity
+  set θ := 2 * Real.pi * k / (n + 3) with hθ
+  have hx : ∀ m : ℕ, 2 * Real.pi * k * m / (n + 3) = m * θ := by
+    intro m
+    rw [hθ]
+    ring
+  have hNθ : ((n : ℝ) + 3) * θ = k * (2 * Real.pi) := by
+    rw [hθ]
+    field_simp
+  funext j
+  simp only [huckelMatrix, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
+    Pi.add_apply, Pi.smul_apply, smul_eq_mul, cycle_adjMatrix_mulVec_apply, hx]
+  -- the left neighbour sits at angle `j θ - θ`, wrapping around at `j = 0`
+  have hm1 : g ((j - 1 : Fin (n + 3)).val * θ) = g (j.val * θ - θ) := by
+    rw [Fin.coe_sub_one]
+    split_ifs with hj
+    · rw [hj, Fin.val_zero, Nat.cast_zero, zero_mul, zero_sub, ← hper (-θ)]
+      congr 1
+      push_cast
+      linear_combination hNθ
+    · rw [Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr (Fin.val_ne_zero_iff.mpr hj))]
+      congr 1
+      push_cast
+      ring
+  -- the right neighbour sits at angle `j θ + θ`, wrapping around at `j = N - 1`
+  have hp1 : g ((j + 1 : Fin (n + 3)).val * θ) = g (j.val * θ + θ) := by
+    rw [Fin.val_add_one]
+    split_ifs with hj
+    · rw [hj, Fin.val_last, ← hper (((0 : ℕ) : ℝ) * θ)]
+      congr 1
+      push_cast
+      linear_combination -hNθ
+    · congr 1
+      push_cast
+      ring
+  rw [hm1, hp1]
+  linear_combination β * hg (j.val * θ) θ
+
 /-- Hückel cycle eigenvector (cosine family): on the cycle with `N = n + 3` vertices, the cosine
 mode with wavenumber `k` has eigenvalue `α + 2 * β * cos (2 * π * k / N)`; it is nonzero by
 `huckel_cycle_cosMode_ne_zero`. -/
@@ -706,131 +764,8 @@ theorem huckel_cycle_eigenvector_cos {n : ℕ} (α β : ℝ) (k : ℕ) :
       (fun j : Fin (n + 3) => Real.cos (2 * Real.pi * k * j.val / (n + 3))) =
       (α + 2 * β * Real.cos (2 * Real.pi * k / (n + 3))) •
       (fun j : Fin (n + 3) => Real.cos (2 * Real.pi * k * j.val / (n + 3))) := by
-  set v : Fin (n + 3) → ℝ :=
-    fun j => Real.cos (2 * Real.pi * k * j.val / (n + 3)) with hv
-  have hvj : ∀ j : Fin (n + 3),
-      v j = Real.cos (2 * Real.pi * k * j.val / (n + 3)) := fun j => rfl
-  haveI : NeZero (n + 3) := ⟨by omega⟩
-  have h1val : ((1 : Fin (n + 3))).val = 1 := by
-    rw [Fin.val_one']
-    exact Nat.mod_eq_of_lt (by omega)
-  have hN3 : ((n : ℝ) + 3) ≠ 0 := by
-    have hpos : (0 : ℝ) < (n : ℝ) + 3 := by positivity
-    exact ne_of_gt hpos
-  have h10ne : (1 : Fin (n + 3)) ≠ 0 := by
-    intro hcon
-    have hcc := congrArg Fin.val hcon
-    rw [h1val, Fin.val_zero] at hcc
-    exact one_ne_zero hcc
-  funext j
-  have hLHS := huckelMatrix_mulVec_apply α β (SimpleGraph.cycleGraph (n + 3)) v j
-  rw [hLHS]
-  simp only [Pi.smul_apply, smul_eq_mul]
-  have hne : Finset.univ.filter
-      (fun w => (SimpleGraph.cycleGraph (n + 3)).Adj j w) = {j - 1, j + 1} := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton]
-    have hadj : (SimpleGraph.cycleGraph (n + 3)).Adj j i ↔
-        j - i = 1 ∨ i - j = 1 :=
-      SimpleGraph.cycleGraph_adj (n := n + 1) (u := j) (v := i)
-    rw [hadj, sub_eq_iff_eq_add', sub_eq_iff_eq_add', eq_sub_iff_add_eq, eq_comm]
-  have hpair_ne : (j - 1 : Fin (n + 3)) ≠ j + 1 := by
-    simp only [ne_eq, sub_eq_iff_eq_add, add_assoc j, left_eq_add]
-    exact ne_of_beq_false rfl
-  rw [hne, Finset.sum_pair hpair_ne]
-  have hjN : j.val < n + 3 := j.isLt
-  by_cases hj0 : j.val = 0
-  · have huv : j.val + (1 : Fin (n + 3)).val < n + 3 := by rw [h1val, hj0]; omega
-    have hplusval : (j + 1).val = 1 := by
-      rw [Fin.val_add_eq_of_add_lt huv, h1val, hj0]
-    have hjfin : j = 0 := Fin.ext hj0
-    have hsubval : (j - 1).val = n + 2 := by
-      rw [hjfin, zero_sub, Fin.val_neg, ite_eq_right h10ne, h1val]
-      omega
-    have hA0 : (2 * Real.pi * k * j.val / (n + 3)) = (0 : ℝ) := by
-      rw [hj0]
-      push_cast
-      ring
-    have hB : v (j + 1) = Real.cos (2 * Real.pi * k / (n + 3)) := by
-      rw [hvj (j + 1), hplusval]
-      congr 1
-      push_cast
-      ring
-    have hC : v (j - 1) = Real.cos (2 * Real.pi * k / (n + 3)) := by
-      rw [hvj (j - 1), hsubval]
-      push_cast
-      have harg : (2 * Real.pi * k * (n + 2) / (n + 3)) =
-          ((k : ℝ) * (2 * Real.pi) - (2 * Real.pi * k / (n + 3))) := by
-        push_cast
-        field_simp [hN3]
-        ring
-      rw [harg, Real.cos_nat_mul_two_pi_sub]
-    rw [hvj j, hA0, hB, hC, Real.cos_zero]
-    ring
-  · have hj0' : 0 < j.val := Nat.pos_of_ne_zero hj0
-    have h1le : (1 : Fin (n + 3)) ≤ j := Fin.le_def.mpr (by rw [h1val]; omega)
-    have h1le' : 1 ≤ j.val := hj0'
-    have hsubval : (j - 1).val = j.val - 1 := by
-      rw [Fin.sub_val_of_le h1le, h1val]
-    by_cases hjlast : j.val + 1 = n + 3
-    · have hplusval : (j + 1).val = 0 := by
-        rw [Fin.val_add, h1val, hjlast, Nat.mod_self]
-      have hm1 : v (j - 1) =
-          2 * Real.cos (2 * Real.pi * k * j.val / (n + 3)) *
-            Real.cos (2 * Real.pi * k / (n + 3)) - 1 := by
-        have hA : (2 * Real.pi * k * (j.val - 1) / (n + 3)) =
-            (2 * Real.pi * k * j.val / (n + 3)) - (2 * Real.pi * k / (n + 3)) := by
-          ring
-        have h0 : Real.cos ((2 * Real.pi * k * j.val / (n + 3)) +
-            (2 * Real.pi * k / (n + 3))) = 1 := by
-          have harg : ((2 * Real.pi * k * j.val / (n + 3)) +
-              (2 * Real.pi * k / (n + 3))) = ((k : ℝ) * (2 * Real.pi)) := by
-            rw [← add_div, div_eq_iff hN3]
-            have hjlastR : (j.val : ℝ) + 1 = (n : ℝ) + 3 := by
-              exact_mod_cast hjlast
-            linear_combination (2 * Real.pi * (k : ℝ)) * hjlastR
-          rw [harg, Real.cos_nat_mul_two_pi]
-        have hadd : Real.cos ((2 * Real.pi * k * j.val / (n + 3)) -
-            (2 * Real.pi * k / (n + 3))) +
-            Real.cos ((2 * Real.pi * k * j.val / (n + 3)) +
-            (2 * Real.pi * k / (n + 3))) =
-            2 * Real.cos (2 * Real.pi * k * j.val / (n + 3)) *
-              Real.cos (2 * Real.pi * k / (n + 3)) := by
-          rw [Real.cos_sub, Real.cos_add]
-          ring
-        rw [hvj (j - 1), hsubval, Nat.cast_sub h1le', Nat.cast_one, hA]
-        linear_combination hadd - h0
-      have hp1 : v (j + 1) = 1 := by
-        rw [hvj (j + 1), hplusval]
-        have harg0 : (2 * Real.pi * k * ((0 : ℕ) : ℝ) / (n + 3)) = (0 : ℝ) := by
-          push_cast
-          ring
-        rw [harg0, Real.cos_zero]
-      rw [hvj j, hm1, hp1]
-      ring
-    · have hjlt : j.val + 1 < n + 3 := by omega
-      have hplusval : (j + 1).val = j.val + 1 := by
-        have huv : j.val + (1 : Fin (n + 3)).val < n + 3 := by rw [h1val]; omega
-        rw [Fin.val_add_eq_of_add_lt huv, h1val]
-      have hm1 : v (j - 1) =
-          Real.cos ((2 * Real.pi * k * j.val / (n + 3)) -
-            (2 * Real.pi * k / (n + 3))) := by
-        rw [hvj (j - 1), hsubval]
-        congr 1
-        push_cast
-        rw [Nat.cast_sub h1le']
-        push_cast
-        ring
-      have hp1 : v (j + 1) =
-          Real.cos ((2 * Real.pi * k * j.val / (n + 3)) +
-            (2 * Real.pi * k / (n + 3))) := by
-        rw [hvj (j + 1), hplusval]
-        congr 1
-        push_cast
-        ring
-      rw [hvj j, hm1, hp1, Real.cos_sub, Real.cos_add]
-      ring
+  exact huckel_cycle_mode_mulVec α β k Real.cos (fun x y => (Real.two_mul_cos_mul_cos x y).symm)
+    (fun x => Real.cos_add_nat_mul_two_pi x k)
 
 /-- Action of the cycle Hückel matrix on the sine mode with wavenumber `k`: it is multiplied by
 `α + 2 * β * cos (2 * π * k / N)`. This is an action identity, not an eigenvector statement: the
@@ -840,138 +775,8 @@ lemma huckel_cycle_sinMode_mulVec {n : ℕ} (α β : ℝ) (k : ℕ) :
       (fun j : Fin (n + 3) => Real.sin (2 * Real.pi * k * j.val / (n + 3))) =
       (α + 2 * β * Real.cos (2 * Real.pi * k / (n + 3))) •
       (fun j : Fin (n + 3) => Real.sin (2 * Real.pi * k * j.val / (n + 3))) := by
-  set v : Fin (n + 3) → ℝ :=
-    fun j => Real.sin (2 * Real.pi * k * j.val / (n + 3)) with hv
-  have hvj : ∀ j : Fin (n + 3),
-      v j = Real.sin (2 * Real.pi * k * j.val / (n + 3)) := fun j => rfl
-  haveI : NeZero (n + 3) := ⟨by omega⟩
-  have h1val : ((1 : Fin (n + 3))).val = 1 := by
-    rw [Fin.val_one']
-    exact Nat.mod_eq_of_lt (by omega)
-  have hN3 : ((n : ℝ) + 3) ≠ 0 := by
-    have hpos : (0 : ℝ) < (n : ℝ) + 3 := by positivity
-    exact ne_of_gt hpos
-  have h10ne : (1 : Fin (n + 3)) ≠ 0 := by
-    intro hcon
-    have hcc := congrArg Fin.val hcon
-    rw [h1val, Fin.val_zero] at hcc
-    exact one_ne_zero hcc
-  funext j
-  have hLHS := huckelMatrix_mulVec_apply α β (SimpleGraph.cycleGraph (n + 3)) v j
-  rw [hLHS]
-  simp only [Pi.smul_apply, smul_eq_mul]
-  have hne : Finset.univ.filter
-      (fun w => (SimpleGraph.cycleGraph (n + 3)).Adj j w) = {j - 1, j + 1} := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton]
-    have hadj : (SimpleGraph.cycleGraph (n + 3)).Adj j i ↔
-        j - i = 1 ∨ i - j = 1 :=
-      SimpleGraph.cycleGraph_adj (n := n + 1) (u := j) (v := i)
-    rw [hadj, sub_eq_iff_eq_add', sub_eq_iff_eq_add', eq_sub_iff_add_eq, eq_comm]
-  have hpair_ne : (j - 1 : Fin (n + 3)) ≠ j + 1 := by
-    simp only [ne_eq, sub_eq_iff_eq_add, add_assoc j, left_eq_add]
-    exact ne_of_beq_false rfl
-  rw [hne, Finset.sum_pair hpair_ne]
-  have hjN : j.val < n + 3 := j.isLt
-  by_cases hj0 : j.val = 0
-  · have huv : j.val + (1 : Fin (n + 3)).val < n + 3 := by rw [h1val, hj0]; omega
-    have hplusval : (j + 1).val = 1 := by
-      rw [Fin.val_add_eq_of_add_lt huv, h1val, hj0]
-    have hjfin : j = 0 := Fin.ext hj0
-    have hsubval : (j - 1).val = n + 2 := by
-      rw [hjfin, zero_sub, Fin.val_neg, ite_eq_right h10ne, h1val]
-      omega
-    have hA0 : (2 * Real.pi * k * j.val / (n + 3)) = (0 : ℝ) := by
-      rw [hj0]
-      push_cast
-      ring
-    have hB : v (j + 1) = Real.sin (2 * Real.pi * k / (n + 3)) := by
-      rw [hvj (j + 1), hplusval]
-      congr 1
-      push_cast
-      ring
-    have hC : v (j - 1) = -Real.sin (2 * Real.pi * k / (n + 3)) := by
-      rw [hvj (j - 1), hsubval]
-      push_cast
-      have harg : (2 * Real.pi * k * (n + 2) / (n + 3)) =
-          ((k : ℝ) * (2 * Real.pi) - (2 * Real.pi * k / (n + 3))) := by
-        push_cast
-        field_simp [hN3]
-        ring
-      rw [harg]
-      have hneg : ((k : ℝ) * (2 * Real.pi) - (2 * Real.pi * k / (n + 3))) =
-          -((2 * Real.pi * k / (n + 3)) - (k : ℝ) * (2 * Real.pi)) := by ring
-      rw [hneg, Real.sin_neg, Real.sin_sub_nat_mul_two_pi]
-    rw [hvj j, hA0, hB, hC, Real.sin_zero]
-    ring
-  · have hj0' : 0 < j.val := Nat.pos_of_ne_zero hj0
-    have h1le : (1 : Fin (n + 3)) ≤ j := Fin.le_def.mpr (by rw [h1val]; omega)
-    have h1le' : 1 ≤ j.val := hj0'
-    have hsubval : (j - 1).val = j.val - 1 := by
-      rw [Fin.sub_val_of_le h1le, h1val]
-    by_cases hjlast : j.val + 1 = n + 3
-    · have hplusval : (j + 1).val = 0 := by
-        rw [Fin.val_add, h1val, hjlast, Nat.mod_self]
-      have hm1 : v (j - 1) =
-          2 * Real.sin (2 * Real.pi * k * j.val / (n + 3)) *
-            Real.cos (2 * Real.pi * k / (n + 3)) := by
-        have hA : (2 * Real.pi * k * (j.val - 1) / (n + 3)) =
-            (2 * Real.pi * k * j.val / (n + 3)) - (2 * Real.pi * k / (n + 3)) := by
-          ring
-        have h0 : Real.sin ((2 * Real.pi * k * j.val / (n + 3)) +
-            (2 * Real.pi * k / (n + 3))) = 0 := by
-          have harg : ((2 * Real.pi * k * j.val / (n + 3)) +
-              (2 * Real.pi * k / (n + 3))) = ((k : ℝ) * (2 * Real.pi)) := by
-            rw [← add_div, div_eq_iff hN3]
-            have hjlastR : (j.val : ℝ) + 1 = (n : ℝ) + 3 := by
-              exact_mod_cast hjlast
-            linear_combination (2 * Real.pi * (k : ℝ)) * hjlastR
-          rw [harg]
-          have h2k : ((k : ℝ) * (2 * Real.pi)) = (((2 * k : ℕ)) : ℝ) * Real.pi := by
-            push_cast
-            ring
-          rw [h2k, Real.sin_nat_mul_pi]
-        have hadd : Real.sin ((2 * Real.pi * k * j.val / (n + 3)) -
-            (2 * Real.pi * k / (n + 3))) +
-            Real.sin ((2 * Real.pi * k * j.val / (n + 3)) +
-            (2 * Real.pi * k / (n + 3))) =
-            2 * Real.sin (2 * Real.pi * k * j.val / (n + 3)) *
-              Real.cos (2 * Real.pi * k / (n + 3)) := by
-          rw [Real.sin_sub, Real.sin_add]
-          ring
-        rw [hvj (j - 1), hsubval, Nat.cast_sub h1le', Nat.cast_one, hA]
-        linear_combination hadd - h0
-      have hp1 : v (j + 1) = 0 := by
-        rw [hvj (j + 1), hplusval]
-        have harg0 : (2 * Real.pi * k * ((0 : ℕ) : ℝ) / (n + 3)) = (0 : ℝ) := by
-          push_cast
-          ring
-        rw [harg0, Real.sin_zero]
-      rw [hvj j, hm1, hp1]
-      ring
-    · have hjlt : j.val + 1 < n + 3 := by omega
-      have hplusval : (j + 1).val = j.val + 1 := by
-        have huv : j.val + (1 : Fin (n + 3)).val < n + 3 := by rw [h1val]; omega
-        rw [Fin.val_add_eq_of_add_lt huv, h1val]
-      have hm1 : v (j - 1) =
-          Real.sin ((2 * Real.pi * k * j.val / (n + 3)) -
-            (2 * Real.pi * k / (n + 3))) := by
-        rw [hvj (j - 1), hsubval]
-        congr 1
-        push_cast
-        rw [Nat.cast_sub h1le']
-        push_cast
-        ring
-      have hp1 : v (j + 1) =
-          Real.sin ((2 * Real.pi * k * j.val / (n + 3)) +
-            (2 * Real.pi * k / (n + 3))) := by
-        rw [hvj (j + 1), hplusval]
-        congr 1
-        push_cast
-        ring
-      rw [hvj j, hm1, hp1, Real.sin_sub, Real.sin_add]
-      ring
+  exact huckel_cycle_mode_mulVec α β k Real.sin (fun x y => (Real.two_mul_sin_mul_cos x y).symm)
+    (fun x => Real.sin_add_nat_mul_two_pi x k)
 
 /-! ## E. Pairing on even cycles -/
 
@@ -991,86 +796,23 @@ alternating-sign flip. -/
 lemma cycleAdjacency_flip {n : ℕ} (hN : Even (n + 3)) (v : Fin (n + 3) → ℝ) :
     (SimpleGraph.cycleGraph (n + 3)).adjMatrix ℝ *ᵥ alternatingFlip v =
       -alternatingFlip ((SimpleGraph.cycleGraph (n + 3)).adjMatrix ℝ *ᵥ v) := by
-  haveI : NeZero (n + 3) := ⟨by omega⟩
-  have h1val : ((1 : Fin (n + 3))).val = 1 := by
-    rw [Fin.val_one']
-    exact Nat.mod_eq_of_lt (by omega)
-  have h10ne : (1 : Fin (n + 3)) ≠ 0 := by
-    intro hcon
-    have hcc := congrArg Fin.val hcon
-    rw [h1val, Fin.val_zero] at hcc
-    exact one_ne_zero hcc
+  have hodd : Odd (n + 2) := by
+    obtain ⟨t, ht⟩ := hN
+    exact ⟨t - 1, by omega⟩
   funext j
-  have hsum : ∀ w : Fin (n + 3) → ℝ,
-      (((SimpleGraph.cycleGraph (n + 3)).adjMatrix ℝ) *ᵥ w) j =
-        w (j - 1) + w (j + 1) := by
-    intro w
-    have hadj : (((SimpleGraph.cycleGraph (n + 3)).adjMatrix ℝ) *ᵥ w) j =
-        ∑ u ∈ Finset.univ.filter
-          (fun i => (SimpleGraph.cycleGraph (n + 3)).Adj j i), w u := by
-      have h1 : (((SimpleGraph.cycleGraph (n + 3)).adjMatrix ℝ) *ᵥ w) j =
-          ∑ i, (((SimpleGraph.cycleGraph (n + 3)).adjMatrix ℝ) j i) * w i := rfl
-      rw [h1, Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [SimpleGraph.adjMatrix_apply]
-      by_cases h : (SimpleGraph.cycleGraph (n + 3)).Adj j i <;> simp [h]
-    have hne : Finset.univ.filter
-        (fun i => (SimpleGraph.cycleGraph (n + 3)).Adj j i) = {j - 1, j + 1} := by
-      ext i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-        Finset.mem_singleton]
-      have hadj' : (SimpleGraph.cycleGraph (n + 3)).Adj j i ↔
-          j - i = 1 ∨ i - j = 1 :=
-        SimpleGraph.cycleGraph_adj (n := n + 1) (u := j) (v := i)
-      rw [hadj', sub_eq_iff_eq_add', sub_eq_iff_eq_add', eq_sub_iff_add_eq, eq_comm]
-    have hpair_ne : (j - 1 : Fin (n + 3)) ≠ j + 1 := by
-      simp only [ne_eq, sub_eq_iff_eq_add, add_assoc j, left_eq_add]
-      exact ne_of_beq_false rfl
-    rw [hadj, hne, Finset.sum_pair hpair_ne]
-  have hLHS : (((SimpleGraph.cycleGraph (n + 3)).adjMatrix ℝ) *ᵥ alternatingFlip v) j =
-      alternatingFlip v (j - 1) + alternatingFlip v (j + 1) := hsum _
-  have hRHS : (-alternatingFlip
-      (((SimpleGraph.cycleGraph (n + 3)).adjMatrix ℝ) *ᵥ v)) j =
-      -((-1 : ℝ) ^ (j.val) * (v (j - 1) + v (j + 1))) := by
-    have h1 : (((SimpleGraph.cycleGraph (n + 3)).adjMatrix ℝ) *ᵥ v) j =
-        v (j - 1) + v (j + 1) := hsum v
-    simp only [Pi.neg_apply, alternatingFlip]
-    rw [h1]
-  rw [hLHS, hRHS]
-  simp only [alternatingFlip]
+  simp only [cycle_adjMatrix_mulVec_apply, Pi.neg_apply, alternatingFlip]
   have hp1 : (-1 : ℝ) ^ ((j + 1).val) = -(-1 : ℝ) ^ (j.val) := by
-    by_cases hjlast : j.val + 1 = n + 3
-    · have hplusval : (j + 1).val = 0 := by
-        rw [Fin.val_add, h1val, hjlast, Nat.mod_self]
-      rw [hplusval, pow_zero]
-      have hodd : Odd j.val := by
-        obtain ⟨t, ht⟩ := hN
-        exact ⟨t - 1, by omega⟩
-      rw [hodd.neg_one_pow]
+    rw [Fin.val_add_one]
+    split_ifs with hjlast
+    · rw [hjlast, Fin.val_last, pow_zero, hodd.neg_one_pow]
       norm_num
-    · have hjlt : j.val + 1 < n + 3 := by omega
-      have hplusval : (j + 1).val = j.val + 1 := by
-        have huv : j.val + (1 : Fin (n + 3)).val < n + 3 := by rw [h1val]; omega
-        rw [Fin.val_add_eq_of_add_lt huv, h1val]
-      rw [hplusval, pow_succ]
+    · rw [pow_succ]
       ring
   have hm1 : (-1 : ℝ) ^ ((j - 1).val) = -(-1 : ℝ) ^ (j.val) := by
-    by_cases hj0 : j.val = 0
-    · have hjfin : j = 0 := Fin.ext hj0
-      have hsubval : (j - 1).val = n + 2 := by
-        rw [hjfin, zero_sub, Fin.val_neg, ite_eq_right h10ne, h1val]
-        omega
-      rw [hsubval, hj0, pow_zero]
-      have hodd : Odd (n + 2) := by
-        obtain ⟨t, ht⟩ := hN
-        exact ⟨t - 1, by omega⟩
-      rw [hodd.neg_one_pow]
-    · have hj0' : 0 < j.val := Nat.pos_of_ne_zero hj0
-      have h1le : (1 : Fin (n + 3)) ≤ j := Fin.le_def.mpr (by rw [h1val]; omega)
-      have hsubval : (j - 1).val = j.val - 1 := by
-        rw [Fin.sub_val_of_le h1le, h1val]
-      rw [hsubval]
+    rw [Fin.coe_sub_one]
+    split_ifs with hj0
+    · rw [hj0, Fin.val_zero, pow_zero, hodd.neg_one_pow]
+    · have hj0' : j.val ≠ 0 := Fin.val_ne_zero_iff.mpr hj0
       rcases Nat.even_or_odd j.val with hev | hodd
       · have hodd' : Odd (j.val - 1) := by
           obtain ⟨s, hs⟩ := hev

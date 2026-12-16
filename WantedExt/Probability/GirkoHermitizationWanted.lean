@@ -16,7 +16,7 @@ public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.MeasureTheory.Measure.Map
-public import WantedExt.Analysis.WignerSemicircleWanted
+public import MathlibExt.Analysis.WignerSemicircle
 public import WantedExt.Probability.LogarithmicPotentialWanted
 
 open MeasureTheory

@@ -17,7 +17,7 @@ This is the coefficient of first order at $\varepsilon=0$, not an identity betwe
 ## Proof depends on
 
 - [Bounded first-order variation on the stable and unstable tails](bounded-first-variations-on-the-homoclinic-tails.md): write $v^{\pm}$ for the two branch variations. The stable variation is controlled at positive time and the unstable one at negative time; do not impose zero initial data on either.
-- [Planar determinant for Hippocrates' lunes](../../../../Geometry/euclidean-geometry/circles-and-conics/lune-of-hippocrates/det2.md): use the determinant convention $y^\pm=\det(f(\gamma),v^\pm)$. Teschl states the resulting scalar differential equation in (13.17), p. 336. The underlying general matrix identity is posed as an exercise in Problem 13.1, p. 337; it is not a conclusion of the linked determinant definition.
+- [Planar determinant for Hippocrates' lunes](../../../../Geometry/euclidean-geometry/area-and-volume/lune-of-hippocrates/det2.md): use the determinant convention $y^\pm=\det(f(\gamma),v^\pm)$. Teschl states the resulting scalar differential equation in (13.17), p. 336. The underlying general matrix identity is posed as an exercise in Problem 13.1, p. 337; it is not a conclusion of the linked determinant definition.
 - [Variation of constants for time-varying linear systems](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): apply the scalar identity first on a finite interval. At observation time zero the boundary term at $T$ is $\exp(-\int_0^T\operatorname{div} f(\gamma(r))\,dr)y^\pm(T)$; it is this weighted term that must vanish to pass to the stable or unstable infinite tail.
 
 ## Expansion
