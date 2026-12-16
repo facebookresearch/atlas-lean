@@ -2,7 +2,7 @@
 
 Let $R$ be a [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 that is a [local ring](../../local-rings-and-residue-fields/local-ring.md), and let $I \subset R$
-be an ideal of definition. Let
+be an [ideal of definition](hilbert-samuel-function.md). Let
 
 $$
 0 \to M' \to M \to M'' \to 0
@@ -36,10 +36,6 @@ $$
 
 - [Artin–Rees lemma for modules over a commutative Noetherian ring](../../artin-rees-lemma.md)
 - [Length of a module](module-length.md)
-
-## Expansion
-
-- Define an ideal of definition of a Noetherian local ring (The Stacks Project, Section 10.59).
 
 ## Sources
 
