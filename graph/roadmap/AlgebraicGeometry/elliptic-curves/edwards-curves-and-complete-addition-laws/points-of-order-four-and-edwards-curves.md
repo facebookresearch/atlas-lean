@@ -17,7 +17,7 @@ are inverse birational equivalences between $E$ and $E_{1,d}$.
 ## Proof depends on
 
 - [The Edwards addition law is the group law of an elliptic curve](edwards-addition-agrees-with-the-weierstrass-group-law.md)
-- [Variable changes give additive equivalences of points](../weierstrass-curves/variable-change-add-equiv.md)
+- [Variable changes give additive equivalences of points](../weierstrass-curves/variable-changes-on-affine-weierstrass-points/variable-change-add-equiv.md)
 
 ## Expansion
 

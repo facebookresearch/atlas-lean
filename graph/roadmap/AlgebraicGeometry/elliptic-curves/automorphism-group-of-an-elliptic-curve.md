@@ -18,7 +18,7 @@ In characteristic $2$ and $3$ the values $0$ and $1728$ of the $j$-invariant coi
 
 ## Proof depends on
 
-- [Variable changes give additive equivalences of points](weierstrass-curves/variable-change-add-equiv.md)
+- [Variable changes give additive equivalences of points](weierstrass-curves/variable-changes-on-affine-weierstrass-points/variable-change-add-equiv.md)
 
 ## Expansion
 
