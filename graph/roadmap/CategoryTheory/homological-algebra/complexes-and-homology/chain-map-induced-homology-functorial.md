@@ -1,6 +1,6 @@
 # Homomorphisms induced on homology by chain maps are functorial
 
-Let $f\colon C \to D$ and $g\colon D \to E$ be chain maps between chain complexes of [abelian groups](../../../GroupTheory/group-basics/abelian-group.md). Then $(g \circ f)_* = g_* \circ f_*$ as homomorphisms $H_n(C) \to H_n(E)$ of [homology groups](../classes-of-concrete-module-cycles/homology-of-chain-complex.md) in every degree $n$, and the identity chain map $\mathrm{id}_C\colon C \to C$ induces the identity homomorphism $(\mathrm{id}_C)_* = \mathrm{id}_{H_n(C)}$ in every degree $n$.
+Let $C$, $D$ and $E$ be chain complexes of [abelian groups](../../../GroupTheory/group-basics/abelian-group.md): sequences of abelian groups $C_n$ with homomorphisms $\partial_n\colon C_n\to C_{n-1}$ such that $\partial_{n}\circ\partial_{n+1}=0$. A chain map $f\colon C\to D$ is a family of homomorphisms $f_n\colon C_n\to D_n$ with $\partial_n\circ f_n=f_{n-1}\circ\partial_n$; it induces $f_*\colon H_n(C)\to H_n(D)$, $f_*[a]=[f_n(a)]$, on the [homology groups](../classes-of-concrete-module-cycles/homology-of-chain-complex.md). For chain maps $f\colon C \to D$ and $g\colon D \to E$, $(g \circ f)_* = g_* \circ f_*$ in every degree $n$, and the identity chain map $\mathrm{id}_C$ induces $(\mathrm{id}_C)_* = \mathrm{id}_{H_n(C)}$ in every degree $n$.
 
 ## Depends on
 
@@ -13,10 +13,8 @@ None.
 
 ## Expansion
 
-- Define chain complexes of abelian groups (Hatcher, §2.1, p. 106).
-- Define chain maps between chain complexes (Hatcher, §2.1, p. 111).
-- Define the homomorphism $f_*\colon H_n(C) \to H_n(D)$ induced by a chain map $f$ (Hatcher, §2.1, Proposition 2.9, p. 111).
+- Prove that $(g\circ f)_*=g_*\circ f_*$ and $(\mathrm{id}_C)_*=\mathrm{id}_{H_n(C)}$ for chain maps of chain complexes of abelian groups (not covered in Hatcher, 2002, §2.1, p. 111).
 
 ## Sources
 
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002, Section 2.1, p. 111 (properties (i)–(ii) after Proposition 2.9).
+- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002, Section 2.1, p. 111.
