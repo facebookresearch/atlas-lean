@@ -1,6 +1,6 @@
 # Periods and polarizations of a split torus
 
-Let $A$ be an excellent [Noetherian](../../../RingTheory/noetherian-and-artinian-rings/noetherian-ring.md) [normal domain](../../../RingTheory/integral-extensions/krull-cohen-seidenberg-theory/normal-domain.md) with fraction field $K$, and let $I \subset A$ be an [ideal](../../../RingTheory/commutative-rings/ideal.md) with $\sqrt I = I$ such that $A$ is complete for the $I$-adic topology; put $S = \operatorname{Spec} A$ and $S_0 = \operatorname{Spec}(A/I)$. Let $\tilde G = \operatorname{Spec} A[\mathcal X^\alpha : \alpha \in X]/(\mathcal X^\alpha \mathcal X^\beta - \mathcal X^{\alpha+\beta},\ \mathcal X^0 - 1)$ be the split torus over $S$ with character group $X$, a free abelian group of rank $r$, whose characters are the elements $\mathcal X^\alpha$ of its coordinate ring, so that every character $\mathcal X^\alpha$ takes a value $\mathcal X^\alpha(y) \in K^*$ at each $y \in \tilde G(K) \cong (K^*)^r$. A *set of periods* is a subgroup $Y \subset \tilde G(K)$ isomorphic to $\mathbb Z^r$. A *polarization* of $Y$ is a homomorphism $\phi \colon Y \to X$ such that $\mathcal X^{\phi(y)}(z) = \mathcal X^{\phi(z)}(y)$ for all $y, z \in Y$ and $\mathcal X^{\phi(y)}(y) \in I$ for every $y \in Y \setminus \{0\}$.
+Here a Noetherian ring is *excellent* if it is universally catenary, the formal fibres of its local rings are geometrically regular, and every finitely generated algebra over it has an open regular locus (used without definition in Mumford, 1972, Introduction). Let $A$ be an excellent [Noetherian](../../../RingTheory/noetherian-and-artinian-rings/noetherian-ring.md) [normal domain](../../../RingTheory/integral-extensions/krull-cohen-seidenberg-theory/normal-domain.md) with fraction field $K$, and let $I \subset A$ be an [ideal](../../../RingTheory/commutative-rings/ideal.md) with $\sqrt I = I$ such that $A$ is complete for the $I$-adic topology; put $S = \operatorname{Spec} A$ and $S_0 = \operatorname{Spec}(A/I)$. Let $\tilde G = \operatorname{Spec} A[\mathcal X^\alpha : \alpha \in X]/(\mathcal X^\alpha \mathcal X^\beta - \mathcal X^{\alpha+\beta},\ \mathcal X^0 - 1)$ be the split torus over $S$ with character group $X$, a free abelian group of rank $r$, whose characters are the elements $\mathcal X^\alpha$ of its coordinate ring, so that every character $\mathcal X^\alpha$ takes a value $\mathcal X^\alpha(y) \in K^*$ at each $y \in \tilde G(K) \cong (K^*)^r$. A *set of periods* is a subgroup $Y \subset \tilde G(K)$ isomorphic to $\mathbb Z^r$. A *polarization* of $Y$ is a homomorphism $\phi \colon Y \to X$ such that $\mathcal X^{\phi(y)}(z) = \mathcal X^{\phi(z)}(y)$ for all $y, z \in Y$ and $\mathcal X^{\phi(y)}(y) \in I$ for every $y \in Y \setminus \{0\}$.
 
 ## Depends on
 
@@ -13,8 +13,6 @@ Let $A$ be an excellent [Noetherian](../../../RingTheory/noetherian-and-artinian
 None.
 
 ## Expansion
-
-- Define excellent rings (used without definition in Mumford, Introduction).
 
 ## Sources
 

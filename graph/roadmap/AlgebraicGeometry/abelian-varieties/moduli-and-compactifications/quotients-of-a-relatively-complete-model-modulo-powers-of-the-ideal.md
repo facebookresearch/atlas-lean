@@ -15,12 +15,12 @@ None.
 
 ## Expansion
 
-- Prove that a morphism locally of finite type from an irreducible scheme that satisfies the valuative criterion for properness for all valuations is proper (Mumford, Lemma 3.4).
-- Prove that every irreducible component of $\tilde P \times_A A/I$ is proper over $A/I$ (Mumford, Proposition 3.3).
-- Prove that the closure $\bar U_0$ of $U \times_A A/I$ in $\tilde P \times_A A/I$ is proper over $S_0$, for $U$ as in the definition of a relatively complete model (Mumford, Corollary 3.5).
-- Prove that there is a finite subset $F \subset Y$ such that $S_y(\bar U_0) \cap S_z(\bar U_0) \neq \emptyset$ implies $y - z \in F$ (Mumford, Proposition 3.6).
-- Prove that an invertible sheaf on a scheme proper over a [Noetherian ring](../../../RingTheory/noetherian-and-artinian-rings/noetherian-ring.md) is ample if its pull-back along a finite surjective morphism is ample (used without proof in Mumford, proof of Theorem 3.10, citing Kleiman).
-- Prove that a finite group acting freely on a projective scheme and on an ample invertible sheaf on it has a projective quotient to which the sheaf descends as an ample sheaf (stated without proof in Mumford, proof of Theorem 3.10).
+- Prove that a morphism locally of finite type from an irreducible scheme that satisfies the valuative criterion for properness for all valuations is proper (Mumford, 1972, Lemma 3.4).
+- Prove that every irreducible component of $\tilde P \times_A A/I$ is proper over $A/I$ (Mumford, 1972, Proposition 3.3).
+- Prove that the closure $\bar U_0$ of $U \times_A A/I$ in $\tilde P \times_A A/I$ is proper over $S_0$, for $U$ as in the definition of a relatively complete model (Mumford, 1972, Corollary 3.5).
+- Prove that there is a finite subset $F \subset Y$ such that $S_y(\bar U_0) \cap S_z(\bar U_0) \neq \emptyset$ implies $y - z \in F$ (Mumford, 1972, Proposition 3.6).
+- Prove that an invertible sheaf on a scheme proper over a [Noetherian ring](../../../RingTheory/noetherian-and-artinian-rings/noetherian-ring.md) is ample if its pull-back along a finite surjective morphism is ample (used without proof in Mumford, 1972, proof of Theorem 3.10, citing S. L. Kleiman, "A note on the Nakai-Moishezon test for ampleness of a divisor", 1965).
+- Prove that a finite group acting freely on a projective scheme and on an ample invertible sheaf on it has a projective quotient to which the sheaf descends as an ample sheaf (stated without proof in Mumford, 1972, proof of Theorem 3.10).
 
 ## Sources
 

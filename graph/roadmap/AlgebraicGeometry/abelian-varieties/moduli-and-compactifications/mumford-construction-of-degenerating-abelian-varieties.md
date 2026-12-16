@@ -71,7 +71,7 @@ theorem.
 
 ## Expansion
 
-- Prove that for a polarization $\phi$ of $Y$ and every point $s \in S$, the set $Y_1 = \{y \in Y : \mathcal X^{\phi(y)}(y) \notin \mathfrak m_s\}$ is a direct summand of $Y$ and the torsion of the fibre $G_s$ fits into an exact sequence $0 \to (\text{torsion of } \tilde G_s) \to (\text{torsion of } G_s) \to Y_1 \otimes \mathbb Q/\mathbb Z \to 0$ (Mumford, Corollary 4.11).
+- Prove that for a polarization $\phi$ of $Y$ and every point $s \in S$, the set $Y_1 = \{y \in Y : \mathcal X^{\phi(y)}(y) \notin \mathfrak m_s\}$ is a direct summand of $Y$ and the torsion of the fibre $G_s$ fits into an exact sequence $0 \to (\text{torsion of } \tilde G_s) \to (\text{torsion of } G_s) \to Y_1 \otimes \mathbb Q/\mathbb Z \to 0$ (Mumford, 1972, Corollary 4.11).
 
 ## Sources
 
