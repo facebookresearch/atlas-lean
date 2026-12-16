@@ -38,10 +38,19 @@ parameters `ε` and `δ`. Logarithms are natural.
 * `exists_correlatedSample_isReplicable_of_differentiallyPrivate`: correlated sampling against
   the output law of a differentially private algorithm with finite output space and suitable
   parameters gives a replicable algorithm with the same output law on every dataset.
-* `exists_isReplicable_and_differentiallyPrivate_of_differentiallyPrivate`: for one constant `c`,
-  from a `(1 / 10, c / n ^ 3)`-differentially private algorithm with finite output space, a
-  `c`-replicable algorithm on `K * n ^ 2` samples and, for failure probabilities `0 < β ≤ 1 / 2`,
-  `(ε, δ)`-differentially private algorithms for all `ε > 0` and `0 < δ ≤ 1`.
+* `exists_isReplicable_and_differentiallyPrivate_of_differentiallyPrivate`: the source's claim
+  that, for one constant `c`, a `(1 / 10, c / n ^ 3)`-differentially private algorithm with finite
+  output space yields a `c`-replicable algorithm on `K * n ^ 2` samples and, for failure
+  probabilities `0 < β ≤ 1 / 2`, `(ε, δ)`-differentially private algorithms for all `ε > 0` and
+  `0 < δ ≤ 1`. The source's proofs do not establish it: they apply Corollary 3.18 to a subsampled
+  algorithm whose second privacy parameter lies outside that corollary's range for large `n`.
+
+The first and third statements take `β ≤ 1 / 2`, though the source states its results for every
+`β > 0`. For `β > exp (-1 / C)` the failure bound `C * β * log (1 / β)` is below `β`. Take `nR = 0`
+(so the bound on `N` forces `N = 0`), `k` outputs, `k` laws with exactly one good output each, all
+different, and `A` a uniform guess from its seed: `A` is replicable with failure probability
+`β = 1 - 1 / k`, and every algorithm without samples fails on some law with probability at least
+`β`.
 
 The source's computational separation between differential privacy and replicability is not
 stated in this file.
@@ -84,9 +93,12 @@ a seed, then an output at that seed and $S$) satisfies
 $P_S(E) \le e^{\varepsilon} P_{S'}(E) + \delta$ for every measurable $E \subseteq Y$ and all
 datasets $S$ and $S'$ that differ in at most one entry.
 
+Source claims: the source states Theorem 3.1 (p. 17) for every $\beta > 0$. For $\beta$ near $1$
+the failure bound $C \beta \log(1/\beta)$ fails; the statement above takes $0 < \beta \le 1/2$.
+
 Source: M. Bun, M. Gaboardi, M. Hopkins, R. Impagliazzo, R. Lei, T. Pitassi, S. Sivakumar,
 J. Sorrell, "Stability is Stable: Connections between Replicability, Privacy, and Adaptive
-Generalization", STOC (2023), arXiv:2303.12921v2, Theorem 3.1 and Algorithm 1. -/
+Generalization", STOC (2023), arXiv:2303.12921v2, Theorem 3.1 and Algorithm 1 (pp. 17–18). -/
 public theorem_wanted exists_differentiallyPrivate_of_isReplicable :
     ∃ C : ℝ, 0 < C ∧
       ∀ {X : Type*} {Ω : Type u} {Y : Type*} [MeasurableSpace X] [MeasurableSpace Ω]
@@ -143,8 +155,9 @@ public theorem_wanted exists_correlatedSample_isReplicable_of_differentiallyPriv
           ∀ S : Fin m → X, B.outputKernel.sectL S ∘ₘ (B.seedLaw : Measure (ℕ → Y × I)) =
             A.outputKernel.sectL S ∘ₘ (A.seedLaw : Measure Ω)
 
-/-- **Constant replicability and amplification of δ from weak differential privacy.** There is a
-constant $c > 0$ with the two properties below. In them, $X$, $\Omega$ and $Y$ are measurable spaces
+/-- **Constant replicability and amplification of δ from weak differential privacy.** The source
+states (Theorems 6.1 and 6.2 and their proofs, pp. 67–68) that there is a constant $c > 0$ with the
+two properties below. In them, $X$, $\Omega$ and $Y$ are measurable spaces
 with $Y$ finite and with measurable singletons, a statistical task is given by a set $\mathcal{D}$
 of probability measures on $X$ and sets $\mathrm{good}(D) \subseteq Y$, and $A$ is an $n$-sample
 algorithm with seed space $\Omega$, for some $n \in \mathbb{N}$, that is
@@ -170,8 +183,11 @@ universe of $\Omega$.
    logarithm, and an $N$-sample algorithm that is $(\varepsilon, \delta)$-differentially private, in
    the sense above, and solves the task with failure probability at most $C \beta \log(1/\beta)$.
 
-The source does not prove parts 1 and 2: for large $n$, its proof applies Corollary 3.18 outside
-that corollary's range of the second privacy parameter.
+The source's proofs of both properties apply Corollary 3.18 (p. 25) to the algorithm that runs $A$
+on $n$ of $m = K n^2$ given points, drawn without replacement, whose second privacy parameter is
+$c K / m^2$ (Lemma 2.9, p. 14). For a replicability parameter $\rho$, that corollary allows a second
+privacy parameter of at most $\rho^7 / (m^2 \sqrt{8 m \log(1/\rho)})$, which is below $c K / m^2$
+for all large $m$, so the source does not prove these two properties.
 
 Source: M. Bun, M. Gaboardi, M. Hopkins, R. Impagliazzo, R. Lei, T. Pitassi, S. Sivakumar,
 J. Sorrell, "Stability is Stable: Connections between Replicability, Privacy, and Adaptive
