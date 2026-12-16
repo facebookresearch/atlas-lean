@@ -1,0 +1,15 @@
+# Hayman Problem421 Source Formulation
+
+- [Is Sign Sequence](is-sign-sequence.md)
+- [Autocorrelation](autocorrelation.md)
+- [Autocorrelation Energy](autocorrelation-energy.md)
+- [Sign Polynomial](sign-polynomial.md)
+- [Autocorrelation Lower Bound](autocorrelation-lower-bound.md)
+- [Uniform Autocorrelation Gap](uniform-autocorrelation-gap.md)
+- [Aperiodic Merit Factor](aperiodic-merit-factor.md)
+- [Uniform Merit Factor Bound](uniform-merit-factor-bound.md)
+- [Boundary Energy Identity](boundary-energy-identity.md)
+- [Normalized Fourth Moment](normalized-fourth-moment.md)
+- [Uniform Fourth Moment Bound](uniform-fourth-moment-bound.md)
+- [Statement](statement.md)
+- [Statement refuted](statement-refuted.md)

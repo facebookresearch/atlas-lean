@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.MonochromaticTrianglePackingErdosProblem76Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #76, https://www.erdosproblems.com/76 (status PROVED).
-UnsolvedMath record UM-30006713 (`EP-76`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30006713 (`EP-76`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A `2`-colouring of `K_n` is a red graph `R` on `Fin n` with blue graph `Rᶜ`. Edge-disjoint triangles
 are `3`-sets any two of which share at most one vertex. `(1 + o(1)) n² / 12` as a lower bound is:

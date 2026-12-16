@@ -136,6 +136,17 @@ noncomputable def rightFlux (g : ℝ) (numFlux : ℝ × ℝ → ℝ × ℝ → �
 
 /-! ## B. Wet lake-at-rest balance -/
 
+/-- At a strictly wet lake at rest, with free surface `η = hL + zL = hR + zR`
+and `max zL zR < η`, both cell depths `hL` and `hR` are positive. -/
+private lemma depth_pos_of_lake_at_rest {η hL hR zL zR : ℝ}
+    (hηL : hL + zL = η) (hηR : hR + zR = η) (hwet : max zL zR < η) :
+    0 < hL ∧ 0 < hR := by
+  have hzL : zL < η := lt_of_le_of_lt (le_max_left _ _) hwet
+  have hzR : zR < η := lt_of_le_of_lt (le_max_right _ _) hwet
+  have hLpos : 0 < hL := by rw [eq_sub_of_add_eq hηL]; exact sub_pos.mpr hzL
+  have hRpos : 0 < hR := by rw [eq_sub_of_add_eq hηR]; exact sub_pos.mpr hzR
+  exact ⟨hLpos, hRpos⟩
+
 /-- **Reconstruction at a wet lake at rest.** If the free surface
 `η = hL + zL = hR + zR` lies strictly above both bed elevations and
 both cells carry zero discharge, then both reconstructed states at the
@@ -156,22 +167,9 @@ lemma faceState_eq_of_lake_at_rest {η hL uL hR uR zL zR : ℝ}
     show max 0 (hR + zR - max zL zR) = η - max zL zR
     rw [hηR]
     exact max_eq_right (le_of_lt hpos)
-  have hzL : zL < η := lt_of_le_of_lt (le_max_left _ _) hwet
-  have hzR : zR < η := lt_of_le_of_lt (le_max_right _ _) hwet
-  have hL_eq : hL = η - zL := by rw [← hηL, add_sub_cancel_right]
-  have hR_eq : hR = η - zR := by rw [← hηR, add_sub_cancel_right]
-  have hLpos : 0 < hL := by rw [hL_eq]; exact sub_pos.mpr hzL
-  have hRpos : 0 < hR := by rw [hR_eq]; exact sub_pos.mpr hzR
-  have huL : uL = 0 := by
-    rw [mul_eq_zero] at hqL
-    cases hqL with
-    | inl h => exact absurd h (ne_of_gt hLpos)
-    | inr h => exact h
-  have huR : uR = 0 := by
-    rw [mul_eq_zero] at hqR
-    cases hqR with
-    | inl h => exact absurd h (ne_of_gt hRpos)
-    | inr h => exact h
+  obtain ⟨hLpos, hRpos⟩ := depth_pos_of_lake_at_rest hηL hηR hwet
+  have huL : uL = 0 := (mul_eq_zero_iff_left (ne_of_gt hLpos)).mp hqL
+  have huR : uR = 0 := (mul_eq_zero_iff_left (ne_of_gt hRpos)).mp hqR
   have hleft : faceState hL uL zL (max zL zR) = (η - max zL zR, 0) := by
     show (faceDepth hL zL (max zL zR), faceDepth hL zL (max zL zR) * uL) = _
     rw [hdepthL, huL, mul_zero]
@@ -179,6 +177,22 @@ lemma faceState_eq_of_lake_at_rest {η hL uL hR uR zL zR : ℝ}
     show (faceDepth hR zR (max zL zR), faceDepth hR zR (max zL zR) * uR) = _
     rw [hdepthR, huR, mul_zero]
   exact ⟨hleft, hright⟩
+
+/-- At a strictly wet lake at rest (free surface `η = hL + zL = hR + zR`,
+`max zL zR < η`, zero discharge `hL * uL = hR * uR = 0`), for any numerical
+flux consistent on wet states, the interface flux is the physical flux
+`(0, g * (η - max zL zR) ^ 2 / 2)` of the wet rest state. -/
+private lemma interfaceFlux_eq_of_lake_at_rest {g η hL uL hR uR zL zR : ℝ}
+    (numFlux : ℝ × ℝ → ℝ × ℝ → ℝ × ℝ)
+    (hcons : ∀ h u : ℝ, 0 < h →
+      numFlux (h, h * u) (h, h * u) = (h * u, h * u ^ 2 + g * h ^ 2 / 2))
+    (hηL : hL + zL = η) (hηR : hR + zR = η) (hwet : max zL zR < η)
+    (hqL : hL * uL = 0) (hqR : hR * uR = 0) :
+    interfaceFlux numFlux hL uL hR uR zL zR = (0, g * (η - max zL zR) ^ 2 / 2) := by
+  have hface := faceState_eq_of_lake_at_rest hηL hηR hwet hqL hqR
+  show numFlux (faceState hL uL zL (max zL zR)) (faceState hR uR zR (max zL zR)) = _
+  rw [hface.1, hface.2]
+  simpa using hcons (η - max zL zR) 0 (sub_pos.mpr hwet)
 
 /-- **Wet-bed reconstructed face balance.** At a face between two wet
 cells of a lake at rest (free surface `η` strictly above both beds, zero
@@ -198,31 +212,22 @@ theorem hydrostatic_face_balance {g η hL uL hR uR zL zR : ℝ}
     (leftFlux g numFlux hL uL hR uR zL zR).2 = g * hL ^ 2 / 2 ∧
       (rightFlux g numFlux hL uL hR uR zL zR).2 = g * hR ^ 2 / 2 := by
   have hface := faceState_eq_of_lake_at_rest hηL hηR hwet hqL hqR
-  have hpos : 0 < η - max zL zR := sub_pos.mpr hwet
-  have hinter : interfaceFlux numFlux hL uL hR uR zL zR
-      = ((η - max zL zR) * 0, (η - max zL zR) * 0 ^ 2 + g * (η - max zL zR) ^ 2 / 2) := by
-    show numFlux (faceState hL uL zL (max zL zR)) (faceState hR uR zR (max zL zR)) = _
-    rw [hface.1, hface.2]
-    have hc := hcons (η - max zL zR) 0 hpos
-    simp only [mul_zero] at hc ⊢
-    exact hc
-  have hsnd : (interfaceFlux numFlux hL uL hR uR zL zR).2
-      = (η - max zL zR) * 0 ^ 2 + g * (η - max zL zR) ^ 2 / 2 :=
-    congrArg Prod.snd hinter
+  have hsnd : (interfaceFlux numFlux hL uL hR uR zL zR).2 = g * (η - max zL zR) ^ 2 / 2 :=
+    congrArg Prod.snd
+      (interfaceFlux_eq_of_lake_at_rest numFlux hcons hηL hηR hwet hqL hqR)
   have hdepthL : faceDepth hL zL (max zL zR) = η - max zL zR :=
     congrArg Prod.fst hface.1
   have hdepthR : faceDepth hR zR (max zL zR) = η - max zL zR :=
     congrArg Prod.fst hface.2
-  have hA : (η - max zL zR) * 0 ^ 2 = 0 := by simp only [pow_two, mul_zero]
   have hleft : (leftFlux g numFlux hL uL hR uR zL zR).2 = g * hL ^ 2 / 2 := by
     show (interfaceFlux numFlux hL uL hR uR zL zR).2
       + (g * hL ^ 2 / 2 - g * faceDepth hL zL (max zL zR) ^ 2 / 2) = _
-    rw [hsnd, hdepthL, hA, zero_add]
+    rw [hsnd, hdepthL]
     exact add_sub_cancel _ _
   have hright : (rightFlux g numFlux hL uL hR uR zL zR).2 = g * hR ^ 2 / 2 := by
     show (interfaceFlux numFlux hL uL hR uR zL zR).2
       + (g * hR ^ 2 / 2 - g * faceDepth hR zR (max zL zR) ^ 2 / 2) = _
-    rw [hsnd, hdepthR, hA, zero_add]
+    rw [hsnd, hdepthR]
     exact add_sub_cancel _ _
   exact ⟨hleft, hright⟩
 
@@ -245,28 +250,12 @@ lemma interfaceFlux_snd_of_step {g η hL uL hR uR zL zR : ℝ}
     (interfaceFlux numFlux hL uL hR uR zL zR).2 < g * hL ^ 2 / 2 ∧
       (interfaceFlux numFlux hL uL hR uR zL zR).2 = g * hR ^ 2 / 2 := by
   have hmax : max zL zR = zR := max_eq_right (le_of_lt hstep)
-  have hface := faceState_eq_of_lake_at_rest hηL hηR hwet hqL hqR
-  have hpos : 0 < η - max zL zR := sub_pos.mpr hwet
-  have hinter : interfaceFlux numFlux hL uL hR uR zL zR
-      = ((η - max zL zR) * 0, (η - max zL zR) * 0 ^ 2 + g * (η - max zL zR) ^ 2 / 2) := by
-    show numFlux (faceState hL uL zL (max zL zR)) (faceState hR uR zR (max zL zR)) = _
-    rw [hface.1, hface.2]
-    have hc := hcons (η - max zL zR) 0 hpos
-    simp only [mul_zero] at hc ⊢
-    exact hc
-  have hif2 : (interfaceFlux numFlux hL uL hR uR zL zR).2
-      = (η - max zL zR) * 0 ^ 2 + g * (η - max zL zR) ^ 2 / 2 :=
-    congrArg Prod.snd hinter
-  have hR_eq : hR = η - zR := by rw [← hηR, add_sub_cancel_right]
-  have hL_eq : hL = η - zL := by rw [← hηL, add_sub_cancel_right]
+  have hR_eq : hR = η - zR := eq_sub_of_add_eq hηR
+  have hL_eq : hL = η - zL := eq_sub_of_add_eq hηL
   have hheq : η - max zL zR = hR := by rw [hmax]; exact hR_eq.symm
-  have hA : hR * 0 ^ 2 = 0 := by simp only [pow_two, mul_zero]
   have heq : (interfaceFlux numFlux hL uL hR uR zL zR).2 = g * hR ^ 2 / 2 := by
-    rw [hif2, hheq, hA, zero_add]
-  have hzL : zL < η := lt_of_le_of_lt (le_max_left _ _) hwet
-  have hzR : zR < η := lt_of_le_of_lt (le_max_right _ _) hwet
-  have hLpos : 0 < hL := by rw [hL_eq]; exact sub_pos.mpr hzL
-  have hRpos : 0 < hR := by rw [hR_eq]; exact sub_pos.mpr hzR
+    rw [interfaceFlux_eq_of_lake_at_rest numFlux hcons hηL hηR hwet hqL hqR, hheq]
+  obtain ⟨hLpos, hRpos⟩ := depth_pos_of_lake_at_rest hηL hηR hwet
   have hlt : hR < hL := by
     rw [hR_eq, hL_eq]
     exact sub_lt_sub_left hstep η

@@ -97,13 +97,16 @@ public def Mem {α : Type u} (x : α) (tree : Tree α) : Prop :=
 public instance {α : Type u} : Membership α (Tree α) :=
   ⟨fun tree x => Mem x tree⟩
 
-/-- Nothing is a member of the empty tree. -/
+/-- **Mem empty.**
+Nothing is a member of the empty red-black tree. -/
 @[simp] theorem mem_empty {α : Type u} {x : α} :
     x ∈ (Tree.empty : Tree α) ↔ False :=
   Iff.rfl
 
-/-- A member of a node is a member of its left subtree, its key, or a member of its right
-subtree. -/
+/-- **Mem node.**
+For a red-black tree node of either color with key $k$ and subtrees $L$ and $R$, an element $x$ is a
+member of the node if and only if $x \in L$, $x = k$ or $x \in R$. No ordering hypothesis is needed.
+-/
 @[simp] theorem mem_node {α : Type u} {x key : α} {color : Color}
     {left right : Tree α} :
     x ∈ Tree.node color left key right ↔ x ∈ left ∨ x = key ∨ x ∈ right :=
@@ -328,7 +331,9 @@ public theorem ordered_inorder {α : Type u} [LinearOrder α] {tree : Tree α}
     (h : Ordered tree) : List.Pairwise (· < ·) (inorder tree) :=
   BinarySearchTree.ordered_inorder h
 
-/-- A tree whose in-order traversal is strictly increasing is ordered. -/
+/-- **Ordered of pairwise inorder.**
+For keys in a linearly ordered type, a red-black tree whose in-order traversal is pairwise strictly
+increasing (every earlier key is less than every later key) is ordered. -/
 theorem ordered_of_pairwise_inorder {α : Type u} [LinearOrder α]
     {tree : Tree α} (h : List.Pairwise (· < ·) (inorder tree)) : Ordered tree := by
   induction tree with
@@ -350,35 +355,7 @@ private theorem inorder_balance {α : Type u} (color : Color) (left : Tree α)
     (key : α) (right : Tree α) :
     inorder (balance color left key right) =
       inorder (Tree.node color left key right) := by
-  cases color with
-  | red => simp [balance_red]
-  | black =>
-    cases left with
-    | empty =>
-      cases right with
-      | empty => simp [balance]
-      | node cr a yy b =>
-        cases cr <;> cases a <;> cases b <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          simp [balance, List.append_assoc]
-    | node cl a yy b =>
-      cases cl with
-      | black =>
-        cases right with
-        | empty => simp [balance]
-        | node cr e z f =>
-          cases cr <;> cases e <;> cases f <;>
-            (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp [balance, List.append_assoc]
-      | red =>
-        cases a <;> cases b <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          cases right with
-          | empty => simp [balance, List.append_assoc]
-          | node cr e z f =>
-            cases cr <;> cases e <;> cases f <;>
-              (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-              simp [balance, List.append_assoc]
+  fun_cases balance color left key right <;> simp [List.append_assoc]
 
 private theorem mem_balance {α : Type u} {y : α} (color : Color) (left : Tree α)
     (key : α) (right : Tree α) :
@@ -395,131 +372,47 @@ private theorem blackHeight_balance {α : Type u} (color : Color) (left : Tree �
     (key : α) (right : Tree α) :
     blackHeight (balance color left key right) =
       blackHeight (Tree.node color left key right) := by
-  cases color with
-  | red => simp [balance_red]
-  | black =>
-    cases left with
-    | empty =>
-      cases right with
-      | empty => simp [balance]
-      | node cr a yy b =>
-        cases cr <;> cases a <;> cases b <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          simp [balance, blackHeight]
-    | node cl a yy b =>
-      cases cl with
-      | black =>
-        cases right with
-        | empty => simp [balance]
-        | node cr e z f =>
-          cases cr <;> cases e <;> cases f <;>
-            (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp [balance, blackHeight]
-      | red =>
-        cases a <;> cases b <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          cases right with
-          | empty => simp [balance, blackHeight]
-          | node cr e z f =>
-            cases cr <;> cases e <;> cases f <;>
-              (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-              simp [balance, blackHeight]
+  fun_cases balance color left key right <;> simp [blackHeight]
 
 private theorem balanced_balance {α : Type u} {color : Color} {left right : Tree α}
     {key : α} (hLeft : Balanced left) (hRight : Balanced right)
     (hEq : blackHeight left = blackHeight right) :
     Balanced (balance color left key right) := by
-  cases color with
-  | red =>
-    rw [balance_red]
-    exact ⟨hLeft, hRight, hEq⟩
-  | black =>
-    cases left with
-    | empty =>
-      cases right with
-      | empty => simp [balance, Balanced]
-      | node cr a yy b =>
-        cases cr <;> cases a <;> cases b <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          simp_all [balance, Balanced, blackHeight] <;> omega
-    | node cl a yy b =>
-      cases cl with
-      | black =>
-        cases right with
-        | empty => simp_all [balance, Balanced, blackHeight]
-        | node cr e z f =>
-          cases cr <;> cases e <;> cases f <;>
-            (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp_all [balance, Balanced, blackHeight] <;> omega
-      | red =>
-        cases a <;> cases b <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          cases right with
-          | empty => simp_all [balance, Balanced, blackHeight] <;> omega
-          | node cr e z f =>
-            cases cr <;> cases e <;> cases f <;>
-              (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-              simp_all [balance, Balanced, blackHeight] <;> omega
+  fun_cases balance color left key right <;> grind [Balanced, blackHeight]
 
 private theorem redOk_balance_black_left {α : Type u} {left right : Tree α} {key : α}
     (hLeft : AlmostRedOk left) (hRight : RedOk right) :
     RedOk (balance .black left key right) := by
-  cases left with
-  | empty =>
-    cases right with
-    | empty => simp [balance, RedOk]
-    | node cr a yy b =>
-      cases cr <;> cases a <;> cases b <;>
-        (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-        simp_all [balance, RedOk, AlmostRedOk, colorOf]
-  | node cl a yy b =>
-    cases cl with
-    | black =>
-      cases right with
-      | empty => simp_all [balance, RedOk, AlmostRedOk]
-      | node cr e z f =>
-        cases cr <;> cases e <;> cases f <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          simp_all [balance, RedOk, AlmostRedOk, colorOf]
-    | red =>
-      cases a <;> cases b <;>
-        (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-        cases right with
-        | empty => simp_all [balance, RedOk, AlmostRedOk, colorOf]
-        | node cr e z f =>
-          cases cr <;> cases e <;> cases f <;>
-            (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp_all [balance, RedOk, AlmostRedOk, colorOf]
+  generalize hColor : Color.black = color
+  fun_cases balance color left key right
+  case case5 =>
+    -- no rotation applies, so `left` has no red-red redex and is `RedOk`
+    subst hColor
+    cases left with
+    | empty => grind [RedOk, AlmostRedOk, colorOf]
+    | node rootColor leftChild rootKey rightChild =>
+      cases rootColor <;>
+        rcases leftChild with _ | ⟨_ | _, _, _, _⟩ <;>
+        rcases rightChild with _ | ⟨_ | _, _, _, _⟩ <;>
+        grind [RedOk, AlmostRedOk, colorOf]
+  all_goals simp_all [RedOk, AlmostRedOk, colorOf]
 
 private theorem redOk_balance_black_right {α : Type u} {left right : Tree α} {key : α}
     (hLeft : RedOk left) (hRight : AlmostRedOk right) :
     RedOk (balance .black left key right) := by
-  cases left with
-  | empty =>
+  generalize hColor : Color.black = color
+  fun_cases balance color left key right
+  case case5 =>
+    -- no rotation applies, so `right` has no red-red redex and is `RedOk`
+    subst hColor
     cases right with
-    | empty => simp [balance, RedOk]
-    | node cr a yy b =>
-      cases cr <;> cases a <;> cases b <;>
-        (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-        simp_all [balance, RedOk, AlmostRedOk, colorOf]
-  | node cl a yy b =>
-    cases cl with
-    | black =>
-      cases right with
-      | empty => simp_all [balance, RedOk, AlmostRedOk]
-      | node cr e z f =>
-        cases cr <;> cases e <;> cases f <;>
-          (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-          simp_all [balance, RedOk, AlmostRedOk, colorOf]
-    | red =>
-      cases a <;> cases b <;>
-        (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-        cases right with
-        | empty => simp_all [balance, RedOk, AlmostRedOk, colorOf]
-        | node cr e z f =>
-          cases cr <;> cases e <;> cases f <;>
-            (try cases ‹Color›) <;> (try cases ‹Color›) <;>
-            simp_all [balance, RedOk, AlmostRedOk, colorOf]
+    | empty => grind [RedOk, AlmostRedOk, colorOf]
+    | node rootColor leftChild rootKey rightChild =>
+      cases rootColor <;>
+        rcases leftChild with _ | ⟨_ | _, _, _, _⟩ <;>
+        rcases rightChild with _ | ⟨_ | _, _, _, _⟩ <;>
+        grind [RedOk, AlmostRedOk, colorOf]
+  all_goals simp_all [RedOk, AlmostRedOk, colorOf]
 
 private theorem all_mono {α : Type u} {p q : α → Prop} (h : ∀ y, p y → q y)
     {tree : Tree α} (hAll : All p tree) : All q tree :=
@@ -805,7 +698,8 @@ public theorem one_le_blackHeight {α : Type u} : ∀ tree : Tree α, 1 ≤ blac
   | .node .red left _ _ => by simpa [blackHeight] using one_le_blackHeight left
   | .node .black _ _ _ => by simp [blackHeight]
 
-/-- A balanced tree of black height `b` has at least `2 ^ (b - 1) - 1` nodes. -/
+/-- **Two pow black Height le.**
+A balanced red-black tree of black height $b$ has at least $2^{b-1} - 1$ nodes. -/
 public theorem two_pow_blackHeight_le {α : Type u} :
     ∀ tree : Tree α, Balanced tree →
       2 ^ (blackHeight tree - 1) ≤ (erase tree).numNodes + 1
@@ -825,8 +719,14 @@ public theorem two_pow_blackHeight_le {α : Type u} :
       simp only [blackHeight, erase_node, BinaryTree.numNodes]
       omega
 
-/-- A tree with the red and black-height invariants has height at most twice
-its black height, not counting the leaf; a red root adds one more level. -/
+/-- **Height of a red-black tree is at most twice its black height.**
+Let $t$ be a red-black tree in which no red node has a red child and every root-to-leaf path
+contains the same number of black nodes, and let $b$ be its black height, counting the empty
+leaf as one black node. Then the height $h$ of $t$ as a binary tree satisfies
+
+$$h + 2 \le 2b + \varepsilon,$$
+
+where $\varepsilon = 1$ if the root of $t$ is red and $\varepsilon = 0$ otherwise. -/
 public theorem height_le_blackHeight {α : Type u} :
     ∀ tree : Tree α, RedOk tree → Balanced tree →
       (erase tree).height + 2 ≤
@@ -853,7 +753,9 @@ public theorem height_le_blackHeight {α : Type u} :
       simp
       omega
 
-/-- A valid red-black tree with `n` nodes has height at most `2 * log2 (n + 1)`. -/
+/-- **Height le of valid.**
+A valid red-black tree with $n$ nodes has height at most $2 \lfloor \log_2 (n + 1) \rfloor$; the
+logarithm is rounded down before the multiplication by $2$. -/
 public theorem height_le_of_valid {α : Type u} [LT α] {tree : Tree α} (h : Valid tree) :
     (erase tree).height ≤ 2 * Nat.log2 ((erase tree).numNodes + 1) := by
   obtain ⟨_, hR, hB, hc⟩ := h

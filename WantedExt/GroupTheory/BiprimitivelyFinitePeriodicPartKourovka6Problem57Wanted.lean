@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.BiprimitivelyFinitePeriodicPartKourovka6Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.57 (V. P.
-Shunkov). UnsolvedMath record UM-00700399 (`KOU-6.57`), dataset ulamai/UnsolvedMath v1.8.0.
+Shunkov). UnsolvedMath record UM-00700399 (`KOU-6.57`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Biprimitively finite is `IsBiprimitivelyFinite`, copied from the OpenConjectures entry for Kourovka
 6.59 (WantedExt cannot import OpenConjectures): for every finite subgroup `H`, any two elements of

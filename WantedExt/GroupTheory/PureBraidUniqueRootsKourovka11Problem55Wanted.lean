@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.PureBraidUniqueRootsKourovka11Problem55Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.55 (G. S.
-Makanin). UnsolvedMath record UM-00700747 (`KOU-11.55`), dataset ulamai/UnsolvedMath v1.8.0.
+Makanin). UnsolvedMath record UM-00700747 (`KOU-11.55`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The coloured (pure) braid group on `n + 1` strands is the normal closure of the squares `σᵢ²` of the
 standard generators of the braid group `B_{n+1}`, which is MathlibExt's Artin group of the Coxeter

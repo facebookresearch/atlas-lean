@@ -123,13 +123,9 @@ private theorem point_release_hasDerivAt_t_explicit (M D k U t x : ℝ) (hD : 0 
         (M * Real.exp (-k * t) * Real.exp (-(x - U * t) ^ 2 / (4 * D * t))) *
           ((4 * Real.pi * D) / (2 * Real.sqrt (4 * Real.pi * D * t)))) /
         Real.sqrt (4 * Real.pi * D * t) ^ 2) t := by
-  have hdt : (0:ℝ) < 4 * D * t := by positivity
-  have hdt' : (4:ℝ) * D * t ≠ 0 := ne_of_gt hdt
-  have hV : (0:ℝ) < 4 * Real.pi * D * t := by positivity
-  have hV' : (4:ℝ) * Real.pi * D * t ≠ 0 := ne_of_gt hV
-  have hS : Real.sqrt (4 * Real.pi * D * t) ≠ 0 := by
-    rw [Real.sqrt_ne_zero']
-    positivity
+  have hdt' : (4:ℝ) * D * t ≠ 0 := by positivity
+  have hV' : (4:ℝ) * Real.pi * D * t ≠ 0 := by positivity
+  have hS : Real.sqrt (4 * Real.pi * D * t) ≠ 0 := by positivity
   have hu : HasDerivAt (fun z : ℝ => x - U * z) (-U) t := by
     have h := HasDerivAt.const_sub x ((hasDerivAt_id' t).const_mul U)
     convert h using 1
@@ -194,26 +190,14 @@ theorem point_release_solves_adr (M D k U t x : ℝ) (hD : 0 < D) (ht : 0 < t) :
         Real.sqrt (4 * Real.pi * D * t)) x) x -
       k * (M * Real.exp (-k * t) * Real.exp (-(x - U * t) ^ 2 / (4 * D * t)) /
         Real.sqrt (4 * Real.pi * D * t)) := by
-  have hdt : (0:ℝ) < 4 * D * t := by positivity
-  have hdt' : (4:ℝ) * D * t ≠ 0 := ne_of_gt hdt
   have hV : (0:ℝ) < 4 * Real.pi * D * t := by positivity
-  have hV' : (4:ℝ) * Real.pi * D * t ≠ 0 := ne_of_gt hV
-  have hS : Real.sqrt (4 * Real.pi * D * t) ≠ 0 := by
-    rw [Real.sqrt_ne_zero']
-    positivity
+  have hS : Real.sqrt (4 * Real.pi * D * t) ≠ 0 := by positivity
   have hS2 : Real.sqrt (4 * Real.pi * D * t) ^ 2 = 4 * Real.pi * D * t :=
     Real.sq_sqrt (le_of_lt hV)
-  have hfun : (fun x => deriv (fun x' => M * Real.exp (-k * t) *
-        Real.exp (-(x' - U * t) ^ 2 / (4 * D * t)) /
-        Real.sqrt (4 * Real.pi * D * t)) x)
-      = (fun x => ((M * Real.exp (-k * t)) *
-        (Real.exp (-(x - U * t) ^ 2 / (4 * D * t)) * (-(2 * (x - U * t)) / (4 * D * t)))) /
-        Real.sqrt (4 * Real.pi * D * t)) :=
-    funext (fun y => (point_release_hasDerivAt_x_explicit M D k U t y).deriv)
   have ex := (point_release_hasDerivAt_x_explicit M D k U t x).deriv
   have exx := (point_release_hasDerivAt_xx_explicit M D k U t x).deriv
   have et := (point_release_hasDerivAt_t_explicit M D k U t x hD ht).deriv
-  rw [hfun, et, ex, exx]
+  rw [et, ex, deriv_eq (point_release_hasDerivAt_x_explicit M D k U t), exx]
   generalize hgen : Real.sqrt (4 * Real.pi * D * t) = S
   have hSS : S ≠ 0 := by rw [← hgen]; exact hS
   have hS2S : S ^ 2 = 4 * Real.pi * D * t := by rw [← hgen]; exact hS2
@@ -250,14 +234,7 @@ theorem point_release_hasDerivAt_xx (M D k U t x : ℝ) :
       (deriv (fun x => deriv (fun x' => M * Real.exp (-k * t) *
         Real.exp (-(x' - U * t) ^ 2 / (4 * D * t)) /
         Real.sqrt (4 * Real.pi * D * t)) x) x) x := by
-  have hfun : (fun x => deriv (fun x' => M * Real.exp (-k * t) *
-        Real.exp (-(x' - U * t) ^ 2 / (4 * D * t)) /
-        Real.sqrt (4 * Real.pi * D * t)) x)
-      = (fun y => ((M * Real.exp (-k * t)) *
-        (Real.exp (-(y - U * t) ^ 2 / (4 * D * t)) * (-(2 * (y - U * t)) / (4 * D * t)))) /
-        Real.sqrt (4 * Real.pi * D * t)) :=
-    funext (fun y => (point_release_hasDerivAt_x_explicit M D k U t y).deriv)
-  rw [hfun]
+  rw [deriv_eq (point_release_hasDerivAt_x_explicit M D k U t)]
   exact (point_release_hasDerivAt_xx_explicit M D k U t x).differentiableAt.hasDerivAt
 
 /-- The total inventory of the point-release kernel is
@@ -267,11 +244,7 @@ theorem point_release_hasDerivAt_xx (M D k U t x : ℝ) :
 theorem point_release_integral (M D k U t : ℝ) (hD : 0 < D) (ht : 0 < t) :
     ∫ x : ℝ, M * Real.exp (-k * t) * Real.exp (-(x - U * t) ^ 2 / (4 * D * t)) /
       Real.sqrt (4 * Real.pi * D * t) = M * Real.exp (-k * t) := by
-  have hdt : (0:ℝ) < 4 * D * t := by positivity
-  have hdt' : (4:ℝ) * D * t ≠ 0 := ne_of_gt hdt
-  have hS : Real.sqrt (4 * Real.pi * D * t) ≠ 0 := by
-    rw [Real.sqrt_ne_zero']
-    positivity
+  have hS : Real.sqrt (4 * Real.pi * D * t) ≠ 0 := by positivity
   have hfactor : (fun x : ℝ => M * Real.exp (-k * t) * Real.exp (-(x - U * t) ^ 2 / (4 * D * t)) /
         Real.sqrt (4 * Real.pi * D * t))
       = (fun x : ℝ => (M * Real.exp (-k * t) / Real.sqrt (4 * Real.pi * D * t)) *

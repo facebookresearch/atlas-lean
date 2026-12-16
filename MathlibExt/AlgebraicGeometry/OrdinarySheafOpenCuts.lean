@@ -51,6 +51,12 @@ theorem restrictSection_comp (F : OrdinarySheaf k X) {U V W : Opens X}
   rw [← F.presheaf.map_comp]
   rfl
 
+/-- If a section restricts to zero on `V ≤ U`, it also restricts to zero on any `W ≤ V`. -/
+private theorem restrictSection_eq_zero_of_le (F : OrdinarySheaf k X) {U V W : Opens X}
+    {h : V ≤ U} (j : W ≤ V) {s : F.presheaf.obj (op U)} (hs : restrictSection k X F h s = 0) :
+    restrictSection k X F (j.trans h) s = 0 := by
+  rw [← restrictSection_comp k X F h j, hs, map_zero]
+
 /-- Local vanishing outside the actual chosen open, on original coefficient sections. -/
 def CutSection (F : OrdinarySheaf k X) (U V : Opens X) (s : F.presheaf.obj (op V)) : Prop :=
   ∀ (x : X), x ∈ V → x ∉ U →
@@ -71,13 +77,8 @@ def cutSections (F : OrdinarySheaf k X) (U V : Opens X) :
     obtain ⟨S, hS, hxS, hzS⟩ := hs x hx hxu
     obtain ⟨T, hT, hxT, hzT⟩ := ht x hx hxu
     refine ⟨S ⊓ T, inf_le_left.trans hS, ⟨hxS, hxT⟩, ?_⟩
-    rw [LinearMap.map_add]
-    have hs0 : restrictSection k X F ((inf_le_left : S ⊓ T ≤ S).trans hS) s = 0 := by
-      rw [← restrictSection_comp k X F hS (inf_le_left : S ⊓ T ≤ S), hzS, map_zero]
-    have ht0 : restrictSection k X F ((inf_le_left : S ⊓ T ≤ S).trans hS) t = 0 := by
-      change restrictSection k X F ((inf_le_right : S ⊓ T ≤ T).trans hT) t = 0
-      rw [← restrictSection_comp k X F hT (inf_le_right : S ⊓ T ≤ T), hzT, map_zero]
-    rw [hs0, ht0, zero_add]
+    rw [LinearMap.map_add, restrictSection_eq_zero_of_le k X F inf_le_left hzS,
+      restrictSection_eq_zero_of_le k X F inf_le_right hzT, zero_add]
   smul_mem' := by
     intro a s hs
     show CutSection k X F U V (a • s)
@@ -93,9 +94,7 @@ theorem cutSection_restrict (F : OrdinarySheaf k X) (U : Opens X) {V W : Opens X
   intro x hx hxu
   obtain ⟨T, hT, hxT, hzT⟩ := hs x (h hx) hxu
   refine ⟨W ⊓ T, inf_le_left, ⟨hx, hxT⟩, ?_⟩
-  rw [restrictSection_comp]
-  change restrictSection k X F (inf_le_right.trans hT) s = 0
-  rw [← restrictSection_comp k X F hT inf_le_right, hzT, map_zero]
+  rw [restrictSection_comp, restrictSection_eq_zero_of_le k X F inf_le_right hzT]
 
 /-- The original sheaf cut, as an actual coefficient presheaf. -/
 def cutPresheaf (F : OrdinarySheaf k X) (U : Opens X) : (Opens X)ᵒᵖ ⥤ ModuleCat.{0} k where

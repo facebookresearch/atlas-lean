@@ -127,12 +127,7 @@ theorem sigma_apply (w : StdSimplex R X)
   · have hinj : Function.Injective (Sigma.mk x : Y' x → Sigma Y') := by
       intro y1 y2 h
       simpa using h
-    have hmain : (((f x).map (Sigma.mk x)).weights) (⟨x, y⟩ : Sigma Y')
-        = (f x).weights y := by
-      rw [weights_map]
-      have h := Finsupp.mapDomain_apply_of_injective hinj (f x).weights y
-      simpa using h
-    rw [hmain]
+    rw [weights_map, Finsupp.mapDomain_apply_of_injective hinj]
   · intro x' _ hx'
     have hmem : (⟨x, y⟩ : Sigma Y') ∉ Set.range (Sigma.mk x' : Y' x' → Sigma Y') := by
       rintro ⟨y', h⟩
@@ -198,6 +193,19 @@ theorem map_injective {f : X → Y} (hf : Function.Injective f) :
   have hweights : a.weights = b.weights := Finsupp.mapDomain_injective hf h
   exact weights_inj.mp hweights
 
+/-- If `q` is strictly positive and `j` lies in the range of `f`, then `q.map f`
+has positive weight at `j`. -/
+private theorem weights_map_pos_of_mem_range {f : X → Y}
+    {q : StdSimplex R X} (hq : ∀ i, 0 < q.weights i) {j : Y} (hj : j ∈ Set.range f) :
+    0 < (q.map f).weights j := by
+  classical
+  obtain ⟨i, hi⟩ := hj
+  have hj_mem : j ∈ (q.map f).weights.support := by
+    rw [weights_map, Finsupp.support_mapDomain_of_nonneg q.nonneg f]
+    exact Finset.mem_image.mpr ⟨i, Finsupp.mem_support_iff.mpr (ne_of_gt (hq i)), hi⟩
+  exact lt_of_le_of_ne (weights_nonneg (w := q.map f) j)
+    (Ne.symm (Finsupp.mem_support_iff.mp hj_mem))
+
 /-- Surjective coordinate maps preserve strict positivity: the image of a
 strictly positive point is strictly positive at every output coordinate. -/
 theorem map_surjective_pos {k n : ℕ} {f : Fin k → Fin (n + 1)}
@@ -206,12 +214,7 @@ theorem map_surjective_pos {k n : ℕ} {f : Fin k → Fin (n + 1)}
     (j : Fin (n + 1)) :
     0 < (q.map f).weights j := by
   classical
-  rw [weights_map_apply]
-  apply Finset.sum_pos
-  · intro x _
-    exact hq x
-  · obtain ⟨x₀, hx₀⟩ := hf j
-    exact ⟨x₀, Finset.mem_filter.mpr ⟨Finset.mem_univ x₀, hx₀⟩⟩
+  exact weights_map_pos_of_mem_range hq (hf j)
 
 /-- Every point of `StdSimplex ℝ (Fin (n + 1))` factors through its support by a
 strictly positive point. `k` is the support cardinality and `f` enumerates
@@ -274,13 +277,8 @@ theorem exists_strictly_positive_preimage {n : ℕ}
     intro hzero
     have hfi_mem : f i ∈ s := (e i).property
     have hfi_ne : p.weights (f i) ≠ 0 := (hs_mem (f i)).mp hfi_mem
-    have hmap_eq : (q.map f).weights (f i) = q.weights i := by
-      rw [weights_map]
-      exact Finsupp.mapDomain_apply_of_injective hf (q.weights) i
     have hp_eq : p.weights (f i) = q.weights i := by
-      have hcongr : (q.map f).weights = p.weights := by rw [hq]
-      rw [hcongr] at hmap_eq
-      exact hmap_eq.symm ▸ rfl
+      rw [← hq, weights_map, Finsupp.mapDomain_apply_of_injective hf]
     rw [hzero] at hp_eq
     exact hfi_ne hp_eq
   exact lt_of_le_of_ne hq_nonneg (Ne.symm hne)
@@ -304,23 +302,12 @@ theorem range_eq_support_of_strictly_positive {n k : ℕ}
   ext y
   constructor
   · rintro ⟨i, rfl⟩
-    have hqi : q.weights i ≠ 0 := ne_of_gt (hq_pos i)
-    have hmap_eq : (q.map f).weights (f i) = q.weights i := by
-      rw [weights_map]
-      exact Finsupp.mapDomain_apply_of_injective hf _ _
-    have hp_eq : p.weights (f i) = q.weights i := by
-      have hcongr : (q.map f).weights = p.weights := by rw [hmap]
-      rw [hcongr] at hmap_eq
-      exact hmap_eq.symm ▸ rfl
     change p.weights (f i) ≠ 0
-    rw [hp_eq]
-    exact hqi
+    rw [← hmap, weights_map, Finsupp.mapDomain_apply_of_injective hf]
+    exact ne_of_gt (hq_pos i)
   · intro hy
-    have hy_ne : p.weights y ≠ 0 := hy
     by_contra hy_not
-    have hmem : p ∈ Set.range (map f) := ⟨q, hmap⟩
-    have hzero : p.weights y = 0 := (mem_range_map_iff f p).mp hmem y hy_not
-    exact hy_ne hzero
+    exact hy ((mem_range_map_iff f p).mp ⟨q, hmap⟩ y hy_not)
 
 /-- Support of a general mapped strictly positive point is the coordinate
 range: for arbitrary finite `f` and strictly positive `q`, the nonzero
@@ -332,21 +319,11 @@ theorem range_eq_support_of_map_strictly_positive {n k : ℕ}
   classical
   ext y
   constructor
-  · rintro ⟨i, rfl⟩
-    change (q.map f).weights (f i) ≠ 0
-    rw [weights_map_apply]
-    apply ne_of_gt
-    apply Finset.sum_pos
-    · intro x _
-      exact hq_pos x
-    · exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, rfl⟩⟩
   · intro hy
-    have hy_ne : (q.map f).weights y ≠ 0 := hy
+    exact ne_of_gt (weights_map_pos_of_mem_range hq_pos hy)
+  · intro hy
     by_contra hy_not
-    have hmem : q.map f ∈ Set.range (map f) := ⟨q, rfl⟩
-    have hzero : (q.map f).weights y = 0 :=
-      (mem_range_map_iff f _).mp hmem y hy_not
-    exact hy_ne hzero
+    exact hy ((mem_range_map_iff f (q.map f)).mp ⟨q, rfl⟩ y hy_not)
 
 /-- Base case: the unique point of the 0-simplex is strictly positive. -/
 theorem fin1_pos (p : StdSimplex ℝ (Fin 1)) (j : Fin 1) :

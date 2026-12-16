@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/KBoxLongAscentMoments.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bde52f4ef512621ffd2eff81dec0cce543b0601089977e9f1e859eed5a429754", "rationale": "Move the long-ascent moment statement and its docstring from KBoxPathsWanted; prove both counts from the marked functional equations and give the page of the published lemma."}
-  ]
-}

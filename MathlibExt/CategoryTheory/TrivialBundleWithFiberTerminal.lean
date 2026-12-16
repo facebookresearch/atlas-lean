@@ -18,7 +18,9 @@ module
 -- `78cb073b61a059e5450d7763216c398c12d8c89f`, path
 -- `Mathlib/CategoryTheory/MorphismProperty/TrivialBundles.lean`,
 -- blob `3a9698748c747784c77b34a8d306c6f68bf0a9bd`.
--- See `BACKPORTS.md` for the extracted surface, local adaptations, and removal condition.
+-- It retains the fixed-fiber terminal-base and pullback constructions as data, rather than a
+-- mere triviality predicate; the factorization and the supplied `IsPullback` witness are
+-- unchanged. See [BACKPORTS.md](../BACKPORTS.md) for the removal condition.
 
 public import MathlibExt.CategoryTheory.TrivialBundleWithFiber
 

@@ -21,11 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MinimumMaximalMatchingWanted
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import CSLibExt.Complexity.NPComplete.MinimumMaximalMatchingBipartiteDegreeThreeDefs
 
 @[expose] public section
 
@@ -39,10 +35,11 @@ positive integer `K ≤ |E|`. QUESTION: is there a maximal matching `E'` with `|
 
 This is the restriction of `WantedExt.Complexity.NPComplete.MinimumMaximalMatchingWanted` to
 bipartite graphs of maximum degree at most 3. The instance type, the graph, the parent
-well-formedness condition and the question are that module's
+well-formedness condition and the question are those of
+`CSLibExt.Complexity.NPComplete.MinimumMaximalMatchingDefs`
 (`MinimumMaximalMatching.MinimumMaximalMatchingInstance`, `MinimumMaximalMatching.Graph`,
-`MinimumMaximalMatching.WellFormed`, `MinimumMaximalMatching.MinimumMaximalMatchingFeasible`);
-the restriction is added to `WellFormed`. Bipartiteness is Mathlib's `SimpleGraph.IsBipartite`
+`MinimumMaximalMatching.WellFormed`, `MinimumMaximalMatching.MinimumMaximalMatchingFeasible`); the
+restriction is added to `WellFormed`. Bipartiteness is Mathlib's `SimpleGraph.IsBipartite`
 (2-colorability), and degrees are Mathlib's `SimpleGraph.degree`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
@@ -53,24 +50,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-open Classical in
-/-- Well-formedness of an instance: it is a well-formed MINIMUM MAXIMAL MATCHING instance
-(simple edge list, `0 < K ≤ |E|`), and its graph is bipartite with every vertex of degree at
-most 3. -/
-def WellFormed (i : MinimumMaximalMatching.MinimumMaximalMatchingInstance) : Prop :=
-  MinimumMaximalMatching.WellFormed i ∧ (MinimumMaximalMatching.Graph i).IsBipartite ∧
-    ∀ v, (MinimumMaximalMatching.Graph i).degree v ≤ 3
-
-open Classical in
-/-- MINIMUM MAXIMAL MATCHING on bipartite graphs of maximum degree 3 as a decision problem over
-bitstrings. -/
-noncomputable def minimumMaximalMatchingBipartiteDegreeThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumMaximalMatching.MinimumMaximalMatchingInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumMaximalMatching.MinimumMaximalMatchingFeasible i)
-  | none => false
 
 /-- **MINIMUM MAXIMAL MATCHING belongs to NP on bipartite graphs of maximum degree 3.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

@@ -58,6 +58,9 @@ private def checkMatches (as : List ℕ) (t : ℕ) : Bool :=
 #guard decodeSS (encodeSS [0, 2, 0] 0) = some ([0, 2, 0], 0)
 #guard decodeSS (encodeSS [] 7) = some ([], 7)
 #guard decodeSS (encodeSS [255, 1] 256) = some ([255, 1], 256)
+
+-- Four powers of two with target 15: the target frame and the four item frames occupy 33 bits.
+example : (encodeSS [1, 2, 4, 8] 15).length = 33 := by decide +kernel
 -- Non-canonical blocks (non-empty, ending in `false`) and malformed inputs do not parse.
 #guard decodeSS (delimit [false] ++ delimit [true]) = none
 #guard decodeSS (delimit [true] ++ delimit [true, false]) = none
@@ -107,5 +110,54 @@ private def checkMatches (as : List ℕ) (t : ℕ) : Bool :=
 #guard agrees (delimit [true] ++ [true, true, true]) [true]
 #guard agrees (delimit [true] ++ [true]) [false]
 #guard agrees (delimit [true] ++ [true, true, true]) [false]
+
+-- One copy of `3` cannot be used twice: every mask, of every length, is rejected.
+example : ∀ w : List Bool, ssCheck (encodeSS [3] 6) w = false := by
+  intro w
+  rw [Bool.eq_false_iff, ne_eq, ssCheck_encode]
+  rcases w with _ | ⟨b, w⟩
+  · decide
+  · cases b <;> simp [pick]
+
+-- The numbers of an instance are never more than the bits of its word, so a mask as long as the
+-- word can address every number.
+example (as : List ℕ) (t : ℕ) : as.length ≤ (encodeSS as t).length := by
+  rw [encodeSS, List.length_append]
+  exact le_add_left (length_le_flatMap as)
+
+-- A word that does not decode is a no-instance, whatever the mask.
+example {x : List Bool} (h : decodeSS x = none) : subsetSumDec x = false := by
+  rw [Bool.eq_false_iff, ne_eq, subsetSumDec_iff]
+  rintro ⟨w, -, hw⟩
+  simp [ssCheck, h] at hw
+
+-- An accepted mask of any length certifies a yes-instance: bits past the last number are
+-- ignored, so the mask's prefix as long as the word is accepted too, which is the bounded
+-- certificate `subsetSumDec_iff` asks for.
+example (x w : List Bool) (h : ssCheck x w = true) : subsetSumDec x = true := by
+  rw [subsetSumDec_iff]
+  refine ⟨w.take x.length, by simp, ?_⟩
+  unfold ssCheck at h ⊢
+  split at h
+  · rename_i as t hd
+    have hx := decodeSS_eq_some.1 hd
+    have hlen : as.length ≤ x.length := by
+      rw [← hx, encodeSS, List.length_append]
+      exact le_add_left (length_le_flatMap as)
+    have key : ∀ (as : List ℕ) (w : List Bool) (n : ℕ), as.length ≤ n →
+        pick as (w.take n) = pick as w := by
+      intro as
+      induction as with
+      | nil => intro w n _; rfl
+      | cons a as ih =>
+        intro w n hn
+        obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by simp at hn; omega⟩
+        cases w with
+        | nil => simp [pick]
+        | cons b w =>
+          have hw := ih w n (by simp at hn; omega)
+          cases b <;> simp [pick, List.take_succ_cons, hw]
+    simpa [key as w x.length hlen] using h
+  · exact absurd h (by simp)
 
 end Cslib.Complexity.Karp.SSVerify.Tests

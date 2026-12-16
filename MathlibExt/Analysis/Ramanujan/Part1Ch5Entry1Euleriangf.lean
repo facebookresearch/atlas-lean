@@ -747,13 +747,6 @@ private theorem existence_part :
   case monomial n a =>
     exact monomial_case a h n
 
-private theorem eval_finset_sum (s : Finset ℕ) (f : ℕ → ℝ[X]) (x : ℝ) :
-    Polynomial.eval x (∑ n ∈ s, f n) = ∑ n ∈ s, Polynomial.eval x (f n) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert n s hn ih =>
-    rw [Finset.sum_insert hn, Finset.sum_insert hn, Polynomial.eval_add, ih]
-
 private theorem key_recurrence (a : ℕ → ℝ)
     (hP : ∀ (phi : ℝ[X]) (h : ℝ),
       chapter5PolynomialShift h (chapter5DerivativeExpansion a h phi) +
@@ -774,7 +767,7 @@ private theorem key_recurrence (a : ℕ → ℝ)
   rw [hshift] at h0
   have hE0 : Polynomial.eval 0 (chapter5DerivativeExpansion a 1 (Polynomial.X^m : ℝ[X]))
       = a m * (((m.factorial:ℕ)):ℝ) := by
-    rw [hEformX, eval_finset_sum]
+    rw [hEformX, Polynomial.eval_finsetSum]
     have hterm : ∀ n ∈ Finset.range (m+1),
         Polynomial.eval 0 (Polynomial.C (a n * 1^n) *
           (Polynomial.derivative^[n]) (Polynomial.X^m : ℝ[X]))
@@ -793,7 +786,7 @@ private theorem key_recurrence (a : ℕ → ℝ)
       ite_eq_left (Finset.mem_range.mpr (Nat.lt_succ_self m))]
   have hE1 : Polynomial.eval 1 (chapter5DerivativeExpansion a 1 (Polynomial.X^m : ℝ[X]))
       = ∑ n ∈ Finset.range (m+1), a n * (((m.descFactorial n : ℕ)):ℝ) := by
-    rw [hEformX, eval_finset_sum]
+    rw [hEformX, Polynomial.eval_finsetSum]
     apply Finset.sum_congr rfl
     intro n hn
     have hnm : n ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hn)

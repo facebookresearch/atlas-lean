@@ -20,7 +20,8 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Complement
 public import Mathlib.GroupTheory.Sylow
-public import WantedExt.GroupTheory.CentralizerDimensionSocleQuotientKourovka19Problem101Wanted
+public import Mathlib.GroupTheory.Solvable
+public import MathlibExt.GroupTheory.MinimalNormal
 
 @[expose] public section
 
@@ -29,7 +30,8 @@ namespace MathlibExt.GroupTheory.InsolubleMinimalNormalComplementKourovka3Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.59 (L. A.
-Shemetkov). UnsolvedMath record UM-00700207 (`KOU-3.59`), dataset ulamai/UnsolvedMath v1.8.0.
+Shemetkov). UnsolvedMath record UM-00700207 (`KOU-3.59`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Groups are finite types; `H` is minimal normal (non-trivial, containing no normal subgroup of `G`
 other than `⊥` and `H`; `IsMinimalNormal` of the Kourovka 19.101 entry, reused here) and not soluble

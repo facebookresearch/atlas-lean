@@ -30,7 +30,7 @@ namespace MathlibExt.GroupTheory.NonlinearLocallyFiniteSimpleKourovka4Problem37W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.37 (O. H.
-Kegel). UnsolvedMath record UM-00700245 (`KOU-4.37`), dataset ulamai/UnsolvedMath v1.8.0.
+Kegel). UnsolvedMath record UM-00700245 (`KOU-4.37`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Representable by matrices means a faithful homomorphism into `GL_n(K)` for some field `K` and some
 `n`. Both alternatives are read uniformly over the `p`-subgroups: a common bound `d` on the derived

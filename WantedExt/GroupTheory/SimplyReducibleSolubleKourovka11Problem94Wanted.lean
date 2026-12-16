@@ -30,7 +30,8 @@ namespace MathlibExt.GroupTheory.SimplyReducibleSolubleKourovka11Problem94Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.94 (S. P.
-Strunkov). UnsolvedMath record UM-00700786 (`KOU-11.94`), dataset ulamai/UnsolvedMath v1.8.0.
+Strunkov). UnsolvedMath record UM-00700786 (`KOU-11.94`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Representations are finite-dimensional complex representations (`FDRep ℂ G`), irreducible ones are
 the simple objects. All characters are real iff all irreducible characters are. The multiplicity of

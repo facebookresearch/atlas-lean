@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 `P2M/Sol/S_Algebra_IsUnramifiedAt_isEtaleAt_of_ringKrullDim_le.lean`
 in https://github.com/anthropics/fermats-last-theorem
 at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The source is machine-generated proof code built around a proof-extraction
 framework; the statement and proof are reused here with that machinery
@@ -155,8 +155,10 @@ private theorem height_le_height_of_isUnramifiedAt [IsNoetherianRing R] [IsNoeth
 end Algebra.IsUnramifiedAt.DimensionAux
 
 open Algebra.IsUnramifiedAt.DimensionAux in
-/-- If `S` is an algebra of finite type over a normal Noetherian domain `R`, unramified over `R`
-at a prime `q`, and `dim R_{q ∩ R} ≤ dim S_q`, then `S` is étale at `q` and `S_q` is `R`-flat. -/
+/-- **Étaleness of unramified finite-type algebras over normal Noetherian domains by dimension.**
+Let `R` be a Noetherian integrally closed domain, `S` an `R`-algebra of finite type, and `q` a prime
+ideal of `S` at which `S` is unramified over `R`. If `dim R_{q ∩ R} ≤ dim S_q`, then `S` is étale
+over `R` at `q` and `S_q` is flat over `R`. -/
 public theorem Algebra.IsUnramifiedAt.isEtaleAt_of_ringKrullDim_le
     (R : Type u) [CommRing R] [IsDomain R] [IsNoetherianRing R] [IsIntegrallyClosed R]
     (S : Type v) [CommRing S] [Algebra R S] [Algebra.FiniteType R S]

@@ -231,6 +231,28 @@ private lemma norm_sum_disjoint {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal) [Fact
   intro i hi
   rw [hpt i hi]
 
+/-- Let `𝕜` be an `RCLike` field and `1 ≤ q < ⊤`. For a finite set `S`, suppose each `v k`
+with `k ∈ S` is in `ℓ^q(ℕ, 𝕜)`, has norm at most `1`, and has support contained in a finite
+set `t k`. If the sets `t k` are pairwise disjoint on `S`, then the norm of the sum over `S` is
+at most `(card S)^(1 / q.toReal)`. -/
+private lemma norm_sum_disjoint_le_card_rpow {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal)
+    [Fact (1 ≤ q)] (hq : q ≠ ⊤) {ι : Type*} (S : Finset ι) (t : ι → Finset ℕ)
+    (hdisj : (↑S : Set ι).PairwiseDisjoint t)
+    (v : ι → lp (fun _ : ℕ => 𝕜) q)
+    (hsupp : ∀ k ∈ S, ∀ i, ((v k : ∀ _ : ℕ, 𝕜) i) ≠ 0 → i ∈ t k)
+    (hunit : ∀ k ∈ S, ‖v k‖ ≤ 1) :
+    ‖∑ k ∈ S, v k‖ ≤ (S.card : ℝ) ^ (1 / q.toReal) := by
+  have hr : 0 < q.toReal := toReal_pos_of_one_le hq
+  rw [one_div, Real.le_rpow_inv_iff_of_pos (norm_nonneg _) (Nat.cast_nonneg _) hr,
+    norm_sum_disjoint (𝕜 := 𝕜) q hq S t hdisj v hsupp]
+  calc ∑ k ∈ S, ‖v k‖ ^ q.toReal ≤ ∑ _k ∈ S, (1 : ℝ) := by
+        apply Finset.sum_le_sum
+        intro k hk
+        calc ‖v k‖ ^ q.toReal ≤ (1 : ℝ) ^ q.toReal :=
+              Real.rpow_le_rpow (norm_nonneg _) (hunit k hk) hr.le
+          _ = 1 := Real.one_rpow _
+    _ = S.card := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+
 /-- Unimodular scalar rotating `c` onto its norm. -/
 private lemma unimodular_rot {𝕜 : Type*} [RCLike 𝕜] (c : 𝕜) (hc : c ≠ 0) :
     ∃ σ : 𝕜, ‖σ‖ = 1 ∧ σ * c = ((‖c‖ : ℝ) : 𝕜) := by
@@ -255,7 +277,6 @@ private lemma card_rpow_le_of_bad_blocks {𝕜 : Type*} [RCLike 𝕜] (p : ENNRe
     (hbad : ∀ k ∈ S, η < ‖φ (u k)‖)
     (hunit : ∀ k ∈ S, ‖u k‖ ≤ 1) :
     (S.card : ℝ) ^ (1 - 1 / p.toReal) ≤ ‖φ‖ / η := by
-  have hr : 0 < p.toReal := toReal_pos_of_one_le hp
   have hKpos : (0 : ℝ) < S.card := by exact_mod_cast Finset.card_pos.mpr hS
   have hσ : ∀ k, ∃ σ : 𝕜, (k ∈ S → ‖σ‖ = 1) ∧
       (k ∈ S → σ * φ (u k) = ((‖φ (u k)‖ : ℝ) : 𝕜)) := by
@@ -278,20 +299,11 @@ private lemma card_rpow_le_of_bad_blocks {𝕜 : Type*} [RCLike 𝕜] (p : ENNRe
     by_contra hx0
     apply hi
     rw [hx0, smul_zero]
-  have hWnorm : ‖∑ k ∈ S, σ k • u k‖ ^ p.toReal ≤ (S.card : ℝ) := by
-    rw [norm_sum_disjoint (𝕜 := 𝕜) p hp S t hdisj _ hsupp_s]
-    calc ∑ k ∈ S, ‖σ k • u k‖ ^ p.toReal
-        = ∑ k ∈ S, ‖u k‖ ^ p.toReal := by
-          apply Finset.sum_congr rfl
-          intro k hk
-          rw [norm_smul, hσn k hk, one_mul]
-      _ ≤ ∑ _k ∈ S, (1 : ℝ) := by
-          apply Finset.sum_le_sum
-          intro k hk
-          calc ‖u k‖ ^ p.toReal ≤ (1 : ℝ) ^ p.toReal :=
-                Real.rpow_le_rpow (norm_nonneg _) (hunit k hk) hr.le
-            _ = 1 := Real.one_rpow _
-      _ = S.card := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+  have hWle : ‖∑ k ∈ S, σ k • u k‖ ≤ (S.card : ℝ) ^ (1 / p.toReal) := by
+    apply norm_sum_disjoint_le_card_rpow (𝕜 := 𝕜) p hp S t hdisj _ hsupp_s
+    intro k hk
+    rw [norm_smul, hσn k hk, one_mul]
+    exact hunit k hk
   have hφW : φ (∑ k ∈ S, σ k • u k) = ((∑ k ∈ S, ‖φ (u k)‖ : ℝ) : 𝕜) := by
     rw [map_sum, RCLike.ofReal_sum]
     apply Finset.sum_congr rfl
@@ -308,13 +320,6 @@ private lemma card_rpow_le_of_bad_blocks {𝕜 : Type*} [RCLike 𝕜] (p : ENNRe
     apply Finset.sum_lt_sum (fun k hk => (hbad k hk).le)
     obtain ⟨k, hk⟩ := hS
     exact ⟨k, hk, hbad k hk⟩
-  have hKr : ((S.card : ℝ) ^ (1 / p.toReal)) ^ p.toReal = S.card := by
-    rw [one_div]
-    exact Real.rpow_inv_rpow hKpos.le (ne_of_gt hr)
-  have hWle : ‖∑ k ∈ S, σ k • u k‖ ≤ (S.card : ℝ) ^ (1 / p.toReal) := by
-    have h := (Real.rpow_le_rpow_iff (norm_nonneg _)
-      (Real.rpow_nonneg hKpos.le _) hr).mp (by rw [hKr]; exact hWnorm)
-    exact h
   have hlt : (S.card : ℝ) * η < ‖φ‖ * (S.card : ℝ) ^ (1 / p.toReal) :=
     lt_of_lt_of_le hlow
       (le_trans (φ.le_opNorm _)
@@ -326,6 +331,14 @@ private lemma card_rpow_le_of_bad_blocks {𝕜 : Type*} [RCLike 𝕜] (p : ENNRe
     rw [Real.rpow_sub hKpos, Real.rpow_one]
   rw [hrw, div_le_iff₀ hKrpos, div_mul_eq_mul_div, le_div_iff₀ hη]
   exact hlt.le
+
+/-- For `0 ≤ η`, the sum of `n` copies of `η / (n + 1)` is at most `η`. -/
+private lemma sum_range_const_div_succ_le {η : ℝ} (hη : 0 ≤ η) (n : ℕ) :
+    ∑ _i ∈ Finset.range n, η / ((n : ℝ) + 1) ≤ η := by
+  have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← mul_div_assoc, div_le_iff₀ hn1]
+  calc (n : ℝ) * η ≤ (n : ℝ) * η + η := le_add_of_nonneg_right hη
+    _ = η * ((n : ℝ) + 1) := by ring
 
 /-- Range-side estimate (Step 2): tails of `T` over a fixed head `P_M` are eventually
 uniformly small on the unit ball. -/
@@ -437,13 +450,7 @@ private lemma eventually_tail_on_range {𝕜 : Type*} [RCLike 𝕜] (p q : ENNRe
               mul_le_mul (le_trans (lp.norm_apply_le_norm hp0 x i) hx) (ha i hi)
                 (norm_nonneg _) zero_le_one
           _ = η / ((M : ℝ) + 1) := one_mul _
-    _ ≤ η := by
-        have hsum : ∑ _i ∈ Finset.range M, (η / ((M : ℝ) + 1))
-            = (M : ℝ) * (η / ((M : ℝ) + 1)) := by
-          rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-        rw [hsum, ← mul_div_assoc, div_le_iff₀ hM1]
-        calc (M : ℝ) * η ≤ (M : ℝ) * η + η := le_add_of_nonneg_right hη.le
-          _ = η * ((M : ℝ) + 1) := by ring
+    _ ≤ η := sum_range_const_div_succ_le hη.le M
 
 /-- Coordinates of a head truncation. -/
 private lemma truncCLM_coord {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal) [Fact (1 ≤ q)]
@@ -784,13 +791,7 @@ private lemma head_on_tail {𝕜 : Type*} [RCLike 𝕜] (p q : ENNReal)
         exact lp.norm_single (E := fun _ : ℕ => 𝕜) hq0 i _
     _ ≤ ∑ _i ∈ Finset.range c, (η / ((c : ℝ) + 1)) :=
         Finset.sum_le_sum (fun i hi => hM i hi x hx)
-    _ ≤ η := by
-        have hsum : ∑ _i ∈ Finset.range c, (η / ((c : ℝ) + 1))
-            = (c : ℝ) * (η / ((c : ℝ) + 1)) := by
-          rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-        rw [hsum, ← mul_div_assoc, div_le_iff₀ hM1]
-        calc (c : ℝ) * η ≤ (c : ℝ) * η + η := le_add_of_nonneg_right hη.le
-          _ = η * ((c : ℝ) + 1) := by ring
+    _ ≤ η := sum_range_const_div_succ_le hη.le c
 
 /-- Values of a continuous linear map along a convergent sequence are eventually close to the
 limit value from below in norm. -/
@@ -998,7 +999,6 @@ private lemma gliding_hump {𝕜 : Type*} [RCLike 𝕜] (p q : ENNReal)
     (hθ8 : ε / 8 ≤ θ) (hθ0 : 0 < θ) (h2Kη : 2 * (K : ℝ) * η = ε / 16) :
     False := by
   have hs : 0 < q.toReal := toReal_pos_of_one_le hq_ne
-  have hrpos : 0 < p.toReal := toReal_pos_of_one_le hp_top
   have hs1 : 1 ≤ q.toReal := one_le_toReal_of_one_le hq_ne
   have hr : 1 < p.toReal := lt_of_le_of_lt hs1 hsr
   have hK0 : (0 : ℝ) < K := by exact_mod_cast lt_of_lt_of_le zero_lt_one hK1
@@ -1200,24 +1200,10 @@ private lemma gliding_hump {𝕜 : Type*} [RCLike 𝕜] (p q : ENNReal)
       exact (Disjoint.mono hsub subset_rfl
         (hW1 a (Finset.mem_range.mpr ha)).symm).symm
   set v : lp (fun _ : ℕ => 𝕜) p := ∑ k ∈ Finset.range K, u k with hvdef
-  have hVnorm : ‖v‖ ^ p.toReal ≤ (K : ℝ) := by
-    rw [hvdef, norm_sum_disjoint (𝕜 := 𝕜) p hp_top _ _ hdisjD _ hsuppD]
-    calc ∑ k ∈ Finset.range K, ‖u k‖ ^ p.toReal
-        ≤ ∑ _k ∈ Finset.range K, (1 : ℝ) := by
-          apply Finset.sum_le_sum
-          intro k hk
-          calc ‖u k‖ ^ p.toReal ≤ (1 : ℝ) ^ p.toReal :=
-                Real.rpow_le_rpow (norm_nonneg _) (hunitD k hk) hrpos.le
-            _ = 1 := Real.one_rpow _
-      _ = (K : ℝ) := by
-          rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
   have hVle : ‖v‖ ≤ (K : ℝ) ^ (1 / p.toReal) := by
-    have hKr : (((K : ℝ) ^ (1 / p.toReal)) ^ p.toReal) = K := by
-      rw [one_div]
-      exact Real.rpow_inv_rpow hK0.le (ne_of_gt hrpos)
-    have h := (Real.rpow_le_rpow_iff (norm_nonneg _)
-      (Real.rpow_nonneg hK0.le _) hrpos).mp (by rw [hKr]; exact hVnorm)
-    exact h
+    have h := norm_sum_disjoint_le_card_rpow (𝕜 := 𝕜) p hp_top (Finset.range K) t hdisjD u
+      hsuppD hunitD
+    rwa [Finset.card_range] at h
   have hUpper : ‖T v‖ ≤ ‖T‖ * (K : ℝ) ^ (1 / p.toReal) :=
     le_trans (T.le_opNorm v) (mul_le_mul_of_nonneg_left hVle (norm_nonneg _))
   set W : Finset ℕ := (Finset.range K).biUnion w with hWdef

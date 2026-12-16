@@ -26,7 +26,7 @@ namespace MathlibExt.Probability.RandomWalkFavouriteSitesErdosProblem1166Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1166, https://www.erdosproblems.com/1166 (status
-PROVED). UnsolvedMath record UM-30007207 (`EP-1166`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007207 (`EP-1166`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The walk is given by independent steps `X i`, each uniform on the four unit vectors, on an arbitrary
 probability space (the statement quantifies over all such spaces), and `s_k = X 0 + ⋯ + X (k - 1)`.

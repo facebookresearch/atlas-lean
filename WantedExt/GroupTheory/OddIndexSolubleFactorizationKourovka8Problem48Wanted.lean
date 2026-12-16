@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.OddIndexSolubleFactorizationKourovka8Problem48W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.48 (V. S.
-Monakhov). UnsolvedMath record UM-00700498 (`KOU-8.48`), dataset ulamai/UnsolvedMath v1.8.0.
+Monakhov). UnsolvedMath record UM-00700498 (`KOU-8.48`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G = AB` means every element is `ab` with `a ∈ A`, `b ∈ B`; indices are `Subgroup.index`.
 -/

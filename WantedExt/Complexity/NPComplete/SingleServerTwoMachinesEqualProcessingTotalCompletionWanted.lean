@@ -23,17 +23,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespanWanted
+public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualProcessingTotalCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualProcessingTotalCompletion
-
-open MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespan
-  (IsSingleServerSchedule)
 
 /-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, total completion time, is
@@ -66,32 +60,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance `(p, s, K)`: the common processing time `p`, the setup times `s_i` of the jobs
-`0, …, n - 1`, one per entry (`n` is the length of the list), and the bound `K`. -/
-abbrev SingleServerTwoMachinesEqualProcessingTotalCompletionInstance := ℕ × List ℕ × ℕ
-
-/-- Well-formedness of an instance: the common processing time `p` is positive. -/
-def WellFormed (i : SingleServerTwoMachinesEqualProcessingTotalCompletionInstance) : Prop :=
-  0 < i.1
-
-/-- Some single-server schedule on two machines, with setup times `s_j` and processing time `p`
-for every job, has total completion time `Σ_j (t j + s_j + p)` at most `K`. -/
-def SingleServerTwoMachinesEqualProcessingTotalCompletionFeasible
-    (i : SingleServerTwoMachinesEqualProcessingTotalCompletionInstance) : Prop :=
-  ∃ μ : Fin i.2.1.length → Fin 2, ∃ t : Fin i.2.1.length → ℕ,
-    IsSingleServerSchedule i.2.1.get (fun _ => i.1) μ t ∧
-      (∑ j, (t j + i.2.1.get j + i.1)) ≤ i.2.2
-
-open Classical in
-/-- `P2;S1|p_i=p|ΣC_i` as a decision problem over bitstrings. -/
-noncomputable def singleServerTwoMachinesEqualProcessingTotalCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SingleServerTwoMachinesEqualProcessingTotalCompletionInstance) x with
-  | some i =>
-    decide (WellFormed i ∧ SingleServerTwoMachinesEqualProcessingTotalCompletionFeasible i)
-  | none => false
 
 /-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, total completion time
 (`P2;S1|p_i=p|ΣC_i`) belongs to NP.** A yes-instance has a polynomially bounded certificate

@@ -146,6 +146,26 @@ private lemma aux_zero_miss {α : Type u} [AddCommMonoid α] [LinearOrder α]
   apply TimeM.ext <;> simp [hcache, TimeM.tick]
 
 
+private lemma scan_first_transport {α : Type u} [Add α] [LinearOrder α]
+    {n : Nat} (prices : Vector α n) (j : Nat) (hjn : j ≤ n)
+    (solve : (k : Nat) → k < j → Vector (Option α) (n + 1) →
+      TimeM Nat (α × Vector (Option α) (n + 1)))
+    (P : Vector (Option α) (n + 1) → Prop)
+    (hsolve : ∀ (k : Nat) (hk : k < j) (saved : Vector (Option α) (n + 1)),
+      P saved → P (solve k hk saved).ret.2)
+    (count : Nat) (hcount : count < j) (cache : Vector (Option α) (n + 1))
+    (hfirst : P (solve (j - 1) (by omega) cache).ret.2) :
+    P (scanCandidates prices j hjn solve count hcount cache).ret.2 := by
+  induction count generalizing cache with
+  | zero =>
+      simp only [scanCandidates, TimeM.ret_bind, TimeM.ret_pure]
+      exact hfirst
+  | succ count ih =>
+      simp only [scanCandidates, TimeM.ret_bind, TimeM.ret_pure]
+      exact hsolve (j - (count + 2)) (by omega)
+        (scanCandidates prices j hjn solve count (by omega) cache).ret.2
+        (ih (by omega) cache hfirst)
+
 private lemma scan_transport {α : Type u} [Add α] [LinearOrder α]
     {n : Nat} (prices : Vector α n) (j : Nat) (hjn : j ≤ n)
     (solve : (k : Nat) → k < j → Vector (Option α) (n + 1) →
@@ -154,16 +174,9 @@ private lemma scan_transport {α : Type u} [Add α] [LinearOrder α]
     (hsolve : ∀ (k : Nat) (hk : k < j) (saved : Vector (Option α) (n + 1)),
       P saved → P (solve k hk saved).ret.2)
     (count : Nat) (hcount : count < j) (cache : Vector (Option α) (n + 1))
-    (hcache : P cache) : P (scanCandidates prices j hjn solve count hcount cache).ret.2 := by
-  induction count generalizing cache with
-  | zero =>
-      simp only [scanCandidates, TimeM.ret_bind, TimeM.ret_pure]
-      exact hsolve (j - 1) (by omega) cache hcache
-  | succ count ih =>
-      simp only [scanCandidates, TimeM.ret_bind, TimeM.ret_pure]
-      exact hsolve (j - (count + 2)) (by omega)
-        (scanCandidates prices j hjn solve count (by omega) cache).ret.2
-        (ih (by omega) cache hcache)
+    (hcache : P cache) : P (scanCandidates prices j hjn solve count hcount cache).ret.2 :=
+  scan_first_transport prices j hjn solve P hsolve count hcount cache
+    (hsolve (j - 1) (by omega) cache hcache)
 
 
 private lemma aux_protected {α : Type u} [AddCommMonoid α] [LinearOrder α]
@@ -545,26 +558,6 @@ private lemma aux_potential {α : Type u} [AddCommMonoid α] [LinearOrder α]
                     (some (scanCandidates prices (j + 1) hjn solve j (by omega) cache).ret.1)
                     (by omega)) = 1 + pendingPotential cache
               omega
-
-private lemma scan_first_transport {α : Type u} [Add α] [LinearOrder α]
-    {n : Nat} (prices : Vector α n) (j : Nat) (hjn : j ≤ n)
-    (solve : (k : Nat) → k < j → Vector (Option α) (n + 1) →
-      TimeM Nat (α × Vector (Option α) (n + 1)))
-    (P : Vector (Option α) (n + 1) → Prop)
-    (hsolve : ∀ (k : Nat) (hk : k < j) (saved : Vector (Option α) (n + 1)),
-      P saved → P (solve k hk saved).ret.2)
-    (count : Nat) (hcount : count < j) (cache : Vector (Option α) (n + 1))
-    (hfirst : P (solve (j - 1) (by omega) cache).ret.2) :
-    P (scanCandidates prices j hjn solve count hcount cache).ret.2 := by
-  induction count generalizing cache with
-  | zero =>
-      simp only [scanCandidates, TimeM.ret_bind, TimeM.ret_pure]
-      exact hfirst
-  | succ count ih =>
-      simp only [scanCandidates, TimeM.ret_bind, TimeM.ret_pure]
-      exact hsolve (j - (count + 2)) (by omega)
-        (scanCandidates prices j hjn solve count (by omega) cache).ret.2
-        (ih (by omega) cache hfirst)
 
 private lemma aux_prefix {α : Type u} [AddCommMonoid α] [LinearOrder α]
     {n : Nat} (prices : Vector α n) (j : Nat) (hjn : j ≤ n) :
