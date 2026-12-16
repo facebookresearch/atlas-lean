@@ -113,7 +113,8 @@ private lemma collision [NeZero d] (A : Fin m → U d) (hA : PairwiseUnbiased A)
   linarith [ρ.purity.coe_le_one]
 
 /-- **Mutual predictability.** For a bipartite state and a labelled basis on each side,
-this is the sum of the Born probabilities of matching joint outcomes $(i,i)$.
+this is the sum of the Born probabilities of matching joint outcomes $(i,i)$. The bases are
+the columns of $u$ (first factor) and of $v$ (second factor).
 
 Source: C. Spengler, M. Huber, S. Brierley, T. Adaktylos and B. C. Hiesmayr,
 *Entanglement detection via mutually unbiased bases*, Phys. Rev. A 86 (2012), no. 2, 022311,
@@ -158,8 +159,7 @@ private lemma sep_bound [NeZero d] (A B : Fin m → U d) (ha : PairwiseUnbiased 
 /-- **Sharp separability bound for paired mutually unbiased bases.** Choose $m\ge1$
 labelled bases on each side of a bipartite $d$-level system. Each local family is pairwise
 mutually unbiased, but Alice's bases need not agree with Bob's. The largest sum of
-matching-outcome probabilities over separable states is $1+(m-1)/d$. A product of matching
-columns from one setting attains it.
+matching-outcome probabilities over separable states is $1+(m-1)/d$.
 
 Source: Spengler, Huber, Brierley, Adaktylos and Hiesmayr, Phys. Rev. A 86 (2012), no. 2, 022311,
 [DOI](https://doi.org/10.1103/PhysRevA.86.022311), read in
@@ -227,12 +227,13 @@ private lemma uniform_coincidence [NeZero d] (u v : U d) :
   rw [coincidence]; simp only [unit, real_inner_smul_left, one_inner, MState.tr, mul_one,
     sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]; dsimp [c]; field_simp
 
-/-- **Conjugate-basis score of an isotropic state.** Mix the maximally entangled state with
-weight $\alpha$ and the maximally mixed state with weight $1-\alpha$. Pair each of Alice's
-bases with its entrywise complex conjugate for Bob. The coincidence sum is
-$m(\alpha+(1-\alpha)/d)$; in dimension at least two it exceeds the separable bound exactly
-when $\alpha>1/m$. A violation certifies entanglement; no converse is asserted for an
-incomplete set of bases.
+/-- **Conjugate-basis score of an isotropic state.** Let $d\ge2$ and let Alice's $m\ge1$
+bases of $\mathbb C^d$ be pairwise mutually unbiased. Mix the maximally entangled state
+$\frac1{\sqrt d}\sum_i|i\rangle|i\rangle$ with weight $\alpha$ and the maximally mixed state
+with weight $1-\alpha$. Give Bob the entrywise complex conjugate, in the basis $|i\rangle$,
+of each of Alice's bases. Then the coincidence sum is $m(\alpha+(1-\alpha)/d)$. It exceeds
+the separable bound $1+(m-1)/d$ exactly when $\alpha>1/m$, and for $\alpha>1/m$ the state
+is not separable. No converse is asserted.
 
 Source: C. Spengler, M. Huber, S. Brierley, T. Adaktylos and B. C. Hiesmayr,
 *Entanglement detection via mutually unbiased bases*, Phys. Rev. A 86 (2012), no. 2, 022311,
