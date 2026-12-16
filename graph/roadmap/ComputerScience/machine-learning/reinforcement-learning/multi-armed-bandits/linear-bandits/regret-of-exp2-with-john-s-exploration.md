@@ -28,6 +28,7 @@ where $\sqrt{\cdot}$ is the
 ## Depends on
 
 - [Exp2 with John's exploration](exp2-with-john-s-exploration.md)
+- [Ellipsoid with centre $a$ and matrix $A$](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid.md)
 - [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
