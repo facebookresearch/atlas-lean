@@ -60,6 +60,9 @@ under a probability measure `μ`.
 * `ae_tendsto_linearLimit`, `tendsto_integral_abs_sub_linearLimit`: for `0 < v ≤ 1` the
   normalized process `process (fun _ ↦ v) U z₀ n / (1 + v) ^ n` converges to
   `linearLimit v U z₀` almost surely and in `L¹`.
+* `integral_linearLimit`: for `0 < v ≤ 1` the limit `linearLimit v U z₀` has mean `z₀`.
+* `integral_pow_process`: for `0 ≤ v ≤ 1` and every complex `s`,
+  `∫ s ^ process (fun _ ↦ v) U z₀ n dμ = (f^[n] s) ^ z₀` with `f y = (1 - v) y + v y ^ 2`.
 
 ## References
 
@@ -1207,6 +1210,17 @@ theorem memLp_linearLimit [IsProbabilityMeasure μ] (hU : IsUniformArray U μ) {
     (hv : 0 < v) (hv₁ : v ≤ 1) (z₀ : ℕ) : MemLp (linearLimit v U z₀) 2 μ :=
   (linearLimit_facts hU hv hv₁ z₀).1
 
+/-- **Mean of the normalized limit.** Let `U` be an array of independent variables uniform on
+`[0, 1]` under a probability measure `μ`, and let `0 < v ≤ 1`. Then
+`∫ linearLimit v U z₀ dμ = z₀`.
+
+Source: [P. Chigansky, P. Jagers and F. C. Klebaner, *What can be observed in real time PCR and
+when does it show?* (§2, Eq. (4))][chigansky2018pcr] gives the mean `1` from one individual; the
+mean `z₀` from `z₀` individuals is derived here. -/
+theorem integral_linearLimit [IsProbabilityMeasure μ] (hU : IsUniformArray U μ) {v : ℝ}
+    (hv : 0 < v) (hv₁ : v ≤ 1) (z₀ : ℕ) : ∫ ω, linearLimit v U z₀ ω ∂μ = z₀ :=
+  (linearLimit_facts hU hv hv₁ z₀).2.1
+
 /-- **Almost sure convergence of the normalized constant-probability process.** Let `U` be an
 array of independent variables uniform on `[0, 1]` under a probability measure `μ`, and let
 `0 < v ≤ 1`. Then almost surely `process (fun _ ↦ v) U z₀ n / (1 + v) ^ n` converges to
@@ -1401,6 +1415,19 @@ private lemma count_integral_pow [IsProbabilityMeasure μ] (hU : IsUniformArray 
   induction n generalizing s with
   | zero => simp [process, integral_const, probReal_univ]
   | succ n ih => rw [count_integral_pow_succ hU hv, ih, Function.iterate_succ_apply]
+
+/-- **Generating function of the constant-probability splitting process.** Let `U` be an array of
+independent variables uniform on `[0, 1]` under a probability measure `μ`, let `0 ≤ v ≤ 1` and let
+`f y = (1 - v) y + v y ^ 2`. Then for every initial number `z₀`, every cycle `n` and every complex
+`s`, `∫ s ^ process (fun _ ↦ v) U z₀ n dμ = (f^[n] s) ^ z₀`, where `f^[n]` is the `n`-th iterate
+of `f`.
+
+Source: derived here. -/
+theorem integral_pow_process [IsProbabilityMeasure μ] (hU : IsUniformArray U μ) {v : ℝ}
+    (hv : v ∈ Icc (0 : ℝ) 1) (z₀ n : ℕ) (s : ℂ) :
+    ∫ ω, s ^ process (fun _ => v) U z₀ n ω ∂μ =
+      ((fun y : ℂ => (1 - v) * y + v * y ^ 2)^[n] s) ^ z₀ :=
+  count_integral_pow hU hv z₀ n s
 
 private noncomputable def countCharBase (v : ℝ) (n : ℕ) (t : ℝ) : ℂ :=
   Complex.exp ((↑(t / (1 + v) ^ n) : ℂ) * Complex.I)
