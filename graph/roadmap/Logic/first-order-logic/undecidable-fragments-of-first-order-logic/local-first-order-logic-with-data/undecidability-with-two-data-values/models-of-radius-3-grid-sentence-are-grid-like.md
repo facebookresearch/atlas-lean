@@ -4,7 +4,7 @@ Let $\mathfrak A = (A, (P_\sigma)_{\sigma \in \Sigma_{\mathrm{grid}}}, f_1, f_2)
 
 ## Remarks
 
-The source states: "Moreover, for all $\mathfrak A = (A, (P_\sigma), f_1, f_2)$ in $\mathrm{Data}[2, \Sigma_{grid}]$, if $\mathfrak A \models \varphi^{3\text{-}loc}_{grid}$, then $(A, [\![\varphi_H]\!]_{\mathfrak A}, [\![\varphi_V]\!]_{\mathfrak A})$ is grid-like." (Lemma 3.24, p. 1:25), and its proof begins: "By Lemma 3.21, we just have to prove that $(A, [\![\varphi_H]\!]_{\mathfrak A}, [\![\varphi_V]\!]_{\mathfrak A})$ satisfies $\varphi_{complete}$ and $\varphi_{progress}$." (p. 1:26).
+The page states the second claim of the source's Lemma 3.24 (p. 1:25). Its proof reduces the claim, by Lemma 3.21, to showing that this bi-binary structure satisfies $\varphi_{complete}$ and $\varphi_{progress}$ (p. 1:26).
 
 ## Depends on
 

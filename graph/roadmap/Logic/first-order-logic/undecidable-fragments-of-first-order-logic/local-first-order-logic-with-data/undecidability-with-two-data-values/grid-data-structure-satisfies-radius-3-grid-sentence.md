@@ -4,7 +4,7 @@ For every $m \ge 1$, the [grid data structure](grid-data-structure.md) $\mathfra
 
 ## Remarks
 
-The source states: "Lemma 3.24. We have $\mathfrak A_{2m} \models \varphi^{3\text{-}loc}_{grid}$. Moreover, …" (p. 1:25); its proof reads: "In the proof, we assume that $m \ge 3$. The cases $m = 1$ or $2$ are treated in the same way." (p. 1:25). The second claim of the lemma is the page [Models of the radius-3 grid sentence are grid-like](models-of-radius-3-grid-sentence-are-grid-like.md).
+The page states the first claim of the source's Lemma 3.24 (p. 1:25), whose proof treats $m \ge 3$ and says that the cases $m = 1$ and $m = 2$ go the same way (p. 1:25). The second claim of the lemma is the page [Models of the radius-3 grid sentence are grid-like](models-of-radius-3-grid-sentence-are-grid-like.md).
 
 ## Depends on
 

@@ -14,7 +14,7 @@ where $\varphi_H$ and $\varphi_V$ are the [grid formulas](horizontal-and-vertica
 
 ## Remarks
 
-The source introduces "a formula $\varphi_{\mathcal D}$ from the logic $3\text{-}\mathrm{Loc}\text{-}\mathrm{dFO}[2, D, \{{}_1{\sim}_1, {}_2{\sim}_2\}]$ that guarantees that, if a data structure corresponding to a grid satisfies $\varphi_{\mathcal D}$, then it can be embedded into $\mathcal D$" (p. 1:27), and uses it as a formula of "$3\text{-}\mathrm{Loc}\text{-}\mathrm{dFO}[2, \Sigma_{grid} \uplus D, \{{}_1{\sim}_1, {}_2{\sim}_2\}]$" in Proposition 3.25 (p. 1:27). The page takes the set of unary predicates to be $\Sigma_{\mathrm{grid}} \uplus D$, since $\varphi_H$ and $\varphi_V$ use the predicates of $\Sigma_{\mathrm{grid}}$.
+The source introduces $\varphi_{\mathcal D}$ as a formula of $3\text{-}\mathrm{Loc}\text{-}\mathrm{dFO}[2, D, \{{}_1{\sim}_1, {}_2{\sim}_2\}]$ whose purpose is that every grid-shaped data structure satisfying it embeds into $\mathcal D$ (p. 1:27), and Proposition 3.25 uses it as a formula over $\Sigma_{\mathrm{grid}} \uplus D$ (p. 1:27). The page takes the set of unary predicates to be $\Sigma_{\mathrm{grid}} \uplus D$, since $\varphi_H$ and $\varphi_V$ use the predicates of $\Sigma_{\mathrm{grid}}$.
 
 ## Depends on
 

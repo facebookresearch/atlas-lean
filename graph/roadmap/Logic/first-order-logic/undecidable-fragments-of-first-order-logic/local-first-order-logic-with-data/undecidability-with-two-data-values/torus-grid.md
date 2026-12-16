@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source defines: "Let $\mathcal G_m$ denote the standard grid on an $m \times m$ torus" and "A bi-binary structure is a triple $(A, R_1, R_2)$ where $A$ is a finite set and $R_1, R_2$ are subsets of $A \times A$." (p. 1:23). It prints the vertical relation as "$V_m = \{((i, j), (i, j')) \mid i' - i \equiv 1 \bmod m\}$" (p. 1:23); the page uses $j' - j$, as Otto does: "$V = \{((p, q), (p, q')) \mid q' - q \equiv 1 \bmod m\}$" (Section 2.2, p. 8 of the copy).
+The source prints the vertical relation as $V_m = \{((i, j), (i, j')) \mid i' - i \equiv 1 \bmod m\}$ (p. 1:23); the page uses $j' - j$, as Otto does, whose vertical relation of $\mathcal G_m$ relates $(p, q)$ to $(p, q')$ when $q' - q \equiv 1 \bmod m$ (Section 2.2, p. 8 of the copy).
 
 ## Depends on
 

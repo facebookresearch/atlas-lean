@@ -25,7 +25,7 @@ For a $2$-data structure $\mathfrak A$ with universe $A$ over a finite set $\Sig
 
 ## Remarks
 
-The source introduces these formulas as "quantifier free formulas $\varphi_H(x, y)$ and $\varphi_V(x, y)$ from the logic $\mathrm{dFO}[2, \Sigma_{\mathrm{grid}}, \{{}_1{\sim}_1, {}_2{\sim}_2\}]$ with two free variables" (p. 1:23) and defines "the binary relation $[\![\varphi]\!]_{\mathfrak A} = \{(a, b) \in A \times A \mid \mathfrak A \models_{I[x/a][y/b]} \varphi(x, y)$ for some interpretation function $I\}$" (p. 1:23). The page defines $[\![\varphi]\!]^{\mathfrak A}$ for every finite $\Sigma \supseteq \Sigma_{\mathrm{grid}}$, since the proof of Proposition 3.25 applies it over $\Sigma_{\mathrm{grid}} \uplus D$ (p. 1:27).
+The source defines the relation $[\![\varphi]\!]_{\mathfrak A}$ for a $2$-data structure $\mathfrak A$ over a set $\Sigma$ and a formula $\varphi(x, y)$ over the same $\Sigma$, as the set of pairs that satisfy $\varphi$ under some interpretation function (p. 1:23), and gives $\varphi_H$ and $\varphi_V$ as formulas over $\Sigma_{\mathrm{grid}}$ (pp. 1:23–1:24). The page defines $[\![\varphi]\!]^{\mathfrak A}$ for every finite $\Sigma \supseteq \Sigma_{\mathrm{grid}}$, since the proof of Proposition 3.25 applies it over $\Sigma_{\mathrm{grid}} \uplus D$ (p. 1:27).
 
 ## Depends on
 

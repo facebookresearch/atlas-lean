@@ -6,10 +6,6 @@ Let $m \ge 1$ and $\Sigma_{\mathrm{grid}} = \{X_0, X_1, Y_0, Y_1\}$. The *grid d
 - for $i, j \in \{0, \ldots, 2m - 1\}$, $f_1(i, j) = (\lfloor i/2 \rfloor \bmod m) + m \cdot (\lfloor j/2 \rfloor \bmod m)$;
 - for $i, j \in \{1, \ldots, 2m\}$, $f_2(i \bmod 2m, j \bmod 2m) = f_1(i - 1, j - 1)$.
 
-## Remarks
-
-The source defines: "For $k \in \{0, 1\}$, we have $P_{X_k} = \{(i, j) \in G_{2m} \mid i \equiv k \bmod 2\}$ and $P_{Y_k} = \{(i, j) \in G_{2m} \mid j \equiv k \bmod 2\}$. For all $i, j \in \{0, \ldots, 2m - 1\}$, we set $f_1(i, j) = ((i/2) \bmod m) + m * ((j/2) \bmod m)$ (where $/$ stands for the Euclidian division). Finally, for all $i, j \in \{1, \ldots, 2m\}$, set $f_2(i \bmod (2m), j \bmod (2m)) = f_1(i - 1, j - 1)$." (p. 1:23).
-
 ## Depends on
 
 - [Local first-order logic with data](../local-first-order-logic-with-data.md)

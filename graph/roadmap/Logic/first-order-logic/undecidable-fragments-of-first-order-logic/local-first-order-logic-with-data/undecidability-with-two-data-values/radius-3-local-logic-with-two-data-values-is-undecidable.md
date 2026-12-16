@@ -6,7 +6,7 @@ The page assumes that unary predicates and variables are drawn from fixed counta
 
 ## Remarks
 
-The source states: "As a corollary of the proposition, we obtain the main result of this section. Theorem 3.26. $\mathrm{DataSat}(3\text{-}\mathrm{Loc}\text{-}\mathrm{dFO}, 2, \{{}_1{\sim}_1, {}_2{\sim}_2\})$ is undecidable." (p. 1:27), and, of the problem it reduces: "The problem Tiles (or periodic tiling problem), which is well known to be undecidable [BGG97b], is defined as follows: Given a domino system $\mathcal D$, does $\mathcal D$ admit a periodic tiling?" (p. 1:23). The source fixes no coding of inputs; the page adds the coding.
+The source derives Theorem 3.26 as a corollary of Proposition 3.25 (p. 1:27). The problem it reduces from is Tiles, the periodic tiling problem, which asks whether a given domino system admits a periodic tiling; the source calls it well known to be undecidable, with a reference to the book of Börger, Grädel and Gurevich [BGG97b] (p. 1:23). The source fixes no coding of inputs; the page adds the coding.
 
 ## Depends on
 

@@ -4,7 +4,7 @@ Let $\mathcal G = (G, H, V)$ and $\mathcal G' = (G', H', V')$ be [bi-binary stru
 
 ## Remarks
 
-The source defines: "For two bi-binary structures $\mathcal G = (G, H, V)$ and $\mathcal G' = (G', H', V')$, we say that $\mathcal G$ is homomorphically embeddable into $\mathcal G'$ if there is a morphism $\pi : G \to G'$, i.e., a mapping $\pi$ such that, for all $a, a' \in G$, $(a, a') \in H \Rightarrow (\pi(a), \pi(a')) \in H'$ and $(a, a') \in V \Rightarrow (\pi(a), \pi(a')) \in V'$. For instance, $\mathcal G_{k \cdot m}$ is homomorphically embeddable into $\mathcal G_m$ through reduction mod $m$." and "A bi-binary structure $\mathcal G = (A, H, V)$ is said to be grid-like if some $\mathcal G_m$ is homomorphically embeddable into $\mathcal G$." (p. 1:23).
+The source's claims beyond the statement above. Reducing both coordinates modulo $m$ gives a homomorphic embedding of $\mathcal G_{k \cdot m}$ into $\mathcal G_m$ (Section 3.2.1, p. 1:23).
 
 ## Depends on
 

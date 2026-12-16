@@ -14,7 +14,7 @@ Each local modality $\langle\!\langle \psi \rangle\!\rangle^3_x$ evaluates $\psi
 
 ## Remarks
 
-The source defines "the formula $\varphi^{3\text{-}loc}_{grid} \in 3\text{-}\mathrm{Loc}\text{-}\mathrm{dFO}[2, \Sigma_{grid}, \{{}_1{\sim}_1, {}_2{\sim}_2\}]$ to check that a data structure corresponds to a grid ($\oplus$ stands for exclusive or)" (p. 1:25) by the three displayed formulas, printing the first as "$\varphi^{3\text{-}loc}_{complete} = \forall x.\langle\!\langle \forall y.\forall x'.\forall y'.\varphi_H(x, y) \wedge \varphi_V(x, x') \wedge \varphi_V(y, y') \to \varphi_H(x', y') \rangle\!\rangle^3_x$" (p. 1:25); the page brackets the premise of the implication.
+The source introduces $\varphi^{3\text{-}loc}_{grid}$ through the three displayed formulas as the sentence that tests whether a data structure has the shape of a grid, writing $\oplus$ for exclusive or (p. 1:25). It prints the first formula as $\varphi^{3\text{-}loc}_{complete} = \forall x.\langle\!\langle \forall y.\forall x'.\forall y'.\varphi_H(x, y) \wedge \varphi_V(x, x') \wedge \varphi_V(y, y') \to \varphi_H(x', y') \rangle\!\rangle^3_x$ (p. 1:25); the page brackets the premise of the implication.
 
 ## Depends on
 

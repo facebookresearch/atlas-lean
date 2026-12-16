@@ -5,10 +5,6 @@ Let $\mathcal D = (D, H_D, V_D)$ be a [domino system](../../../../modal-logic/un
 1. $\mathcal D$ admits a periodic tiling: for some $m \ge 1$ there is a [tiling](../../../../modal-logic/undecidable-modal-logics/elementary-modal-logics/square-torus-domino-tiling.md) of $\mathbb Z_m \times \mathbb Z_m$ by $\mathcal D$;
 2. the sentence $\varphi^{3\text{-}\mathrm{loc}}_{\mathrm{grid}} \wedge \varphi_{\mathcal D}$ of $3\text{-}\mathrm{Loc}\text{-}\mathrm{dFO}[2, \Sigma_{\mathrm{grid}} \uplus D, \{{}_1{\sim}_1, {}_2{\sim}_2\}]$, the conjunction of the [radius-$3$ grid sentence](radius-3-grid-sentence.md) and the [radius-$3$ sentence of $\mathcal D$](radius-3-domino-sentence.md), is satisfied by some [$2$-data structure](../local-first-order-logic-with-data.md) over $\Sigma_{\mathrm{grid}} \uplus D$.
 
-## Remarks
-
-The source states: "Proposition 3.25. Given $\mathcal D = (D, H_D, V_D)$ a domino system, $\mathcal D$ admits a periodic tiling iff the $3\text{-}\mathrm{Loc}\text{-}\mathrm{dFO}[2, \Sigma_{grid} \uplus D, \{{}_1{\sim}_1, {}_2{\sim}_2\}]$ formula $\varphi^{3\text{-}loc}_{grid} \wedge \varphi_{\mathcal D}$ is satisfiable." (p. 1:27), where "For a domino system $\mathcal D$, a periodic tiling is a morphism $\tau : \mathcal G_m \to \mathcal D$ for some $m$ and we say that $\mathcal D$ admits a periodic tiling if there exists a periodic tiling of $\mathcal D$." (p. 1:23).
-
 ## Depends on
 
 - [Domino systems on square tori](../../../../modal-logic/undecidable-modal-logics/elementary-modal-logics/square-torus-domino-tiling.md)

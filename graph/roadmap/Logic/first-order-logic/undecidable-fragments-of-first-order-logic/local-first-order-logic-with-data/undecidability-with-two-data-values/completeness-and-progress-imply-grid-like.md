@@ -16,9 +16,9 @@ Then $\mathcal G$ is [grid-like](grid-like-bi-binary-structures.md): for some $m
 
 ## Remarks
 
-The source states: "Lemma 3.21 [Ott01]. Let $\mathcal G = (A, H, V)$ be a bi-binary structure. If $\mathcal G$ satisfies $\varphi_{\mathrm{complete}}$ and $\varphi_{\mathrm{progress}}$, then $\mathcal G$ is grid-like." (p. 1:23), with "the two following FO formulas over bi-binary structures: $\varphi_{\mathrm{complete}} = \forall x.\forall y.\forall x'.\forall y'.((Hxy \wedge Vxx' \wedge Vyy') \to Hx'y')$ and $\varphi_{\mathrm{progress}} = \forall x.(\exists y.Hxy \wedge \exists y.Vxy)$" (p. 1:23). It gives no proof. Otto states: "Lemma 2.4 Assume that $\mathcal G = (G, H, V)$ satisfies the $\mathrm{FO}^2$-axiom $\forall x(\exists y Hxy \wedge \exists y Vxy)$. If $H$ is complete over $V$, then $\mathcal G$ is grid-like." (Section 2.2, p. 9 of the copy), and proves it there.
+The source cites the lemma to Otto as its Lemma 3.21 and gives no proof (Section 3.2.1, p. 1:23). Otto's Lemma 2.4 states that a structure $\mathcal G = (G, H, V)$ in which every element has an $H$-successor and a $V$-successor, and in which $H$ is complete over $V$, is grid-like (Section 2.2, p. 9 of the copy), and he proves it there.
 
-The source's claims beyond the statement above. Otto's lemma also covers infinite structures, with "An infinite structure $\mathcal G = (G, H, V)$ is called grid-like if $\mathcal G_{\mathbb N}$ is homomorphically embeddable into $\mathcal G$; a finite $\mathcal G$ is grid-like if some $\mathcal G_m$ is homomorphically embeddable into $\mathcal G$." (Definition 2.2(a), p. 8 of the copy), where $\mathcal G_{\mathbb N}$ is the grid on $\mathbb N \times \mathbb N$.
+The source's claims beyond the statement above. Otto's lemma also covers infinite structures: by his Definition 2.2(a), an infinite structure is grid-like when the grid $\mathcal G_{\mathbb N}$ on $\mathbb N \times \mathbb N$ is homomorphically embeddable into it, and a finite one when some $\mathcal G_m$ is (p. 8 of the copy).
 
 ## Depends on
 

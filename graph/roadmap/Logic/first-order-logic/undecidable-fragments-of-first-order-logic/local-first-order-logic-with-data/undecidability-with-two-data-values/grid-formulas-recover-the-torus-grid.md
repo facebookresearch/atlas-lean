@@ -8,10 +8,6 @@ $$
 
 that is, $(G_{2m}, [\![\varphi_H]\!]^{\mathfrak A_{2m}}, [\![\varphi_V]\!]^{\mathfrak A_{2m}}) = \mathcal G_{2m}$.
 
-## Remarks
-
-The source states: "Lemma 3.23. If $\mathcal G$ is the bi-binary structure $(G_{2m}, [\![\varphi_H]\!]_{\mathfrak A_{2m}}, [\![\varphi_V]\!]_{\mathfrak A_{2m}})$, then $\mathcal G_{2m} = \mathcal G$." (p. 1:25).
-
 ## Depends on
 
 - [The torus grid](torus-grid.md)
