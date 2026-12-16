@@ -777,7 +777,7 @@ private theorem vosper_mpr_of_ap {p : ℕ} [Fact (Nat.Prime p)]
   omega
 
 private theorem vosper_mp_of_card_eq_pred {p : ℕ} [Fact (Nat.Prime p)]
-    (A B : Finset (ZMod p)) (hA : A.Nonempty) (_hB : B.Nonempty)
+    (A B : Finset (ZMod p)) (hA : A.Nonempty)
     (hcrit : (A + B).card = A.card + B.card - 1)
     (hABp : (A + B).card = p - 1) :
     ∃ c : ZMod p, Finset.filter (fun x => x ∉ (A + B)) Finset.univ = {c} ∧
@@ -861,7 +861,7 @@ theorem vosper_eq_iff {p : ℕ} [Fact (Nat.Prime p)]
     · have hA2 : 2 ≤ A.card := by omega
       have hB2 : 2 ≤ B.card := by omega
       by_cases hABp : (A + B).card = p - 1
-      · obtain ⟨c, hc1, hc2⟩ := vosper_mp_of_card_eq_pred A B hA hB h hABp
+      · obtain ⟨c, hc1, hc2⟩ := vosper_mp_of_card_eq_pred A B hA h hABp
         exact Or.inr (Or.inl ⟨hABp, c, hc1, hc2⟩)
       · have hle : (A + B).card ≤ p - 2 := by omega
         obtain ⟨d, b, hbB⟩ := zmod_vosper_ap_of_witness B hB2 ⟨A, hA2, h, hle⟩
