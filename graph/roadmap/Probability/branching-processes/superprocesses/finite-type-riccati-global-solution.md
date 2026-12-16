@@ -12,18 +12,6 @@ $$
 0\le u_t(i)\le (P_t f)(i)\le \|f\|_\infty .
 $$
 
-## Expansion
-
-Statement prerequisites:
-
-- [Finite-state rate matrices](../../markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
-- [The finite-chain transition semigroup](../../markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
-
-Proof prerequisites:
-
-- [The transition matrix is stochastic](../../markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition-mem-row-stochastic.md)
-- [Maximal solutions of locally Lipschitz ODEs leave compact sets](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
-
 ## Sources
 
 - K. Fleischmann and J. M. Swart, [*Trimmed trees and embedded particle systems*](https://arxiv.org/pdf/math/0410113), *Annals of Probability* 32 (2004), §2.3.1, especially (2.43) and Lemmas 25–26. Here their $G=A$, $\alpha=\gamma/2$ and $\beta=0$; on a finite space every vector belongs to the generator domain.
