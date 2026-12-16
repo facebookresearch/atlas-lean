@@ -773,8 +773,9 @@ private lemma joint_mul_joint (θ : V → ℝ) (Θ : Matrix V V ℝ) (h : Summab
     (y z : V → ℕ) :
     joint θ Θ h y * joint θ Θ h z =
       ENNReal.ofReal (Real.exp (energy θ Θ y + energy θ Θ z) / (∑' x, weight θ Θ x) ^ 2) := by
-  rw [joint_apply, joint_apply, ← ENNReal.ofReal_mul (div_nonneg (show 0 ≤ weight θ Θ y from (Real.exp_pos _).le)
-    (tsum_weight_pos θ Θ h).le), weight_eq, weight_eq, Real.exp_add]
+  rw [joint_apply, joint_apply, ← ENNReal.ofReal_mul
+    (div_nonneg (show 0 ≤ weight θ Θ y from (Real.exp_pos _).le) (tsum_weight_pos θ Θ h).le),
+    weight_eq, weight_eq, Real.exp_add]
   congr 1
   ring
 
