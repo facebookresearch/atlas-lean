@@ -132,9 +132,6 @@ def tuplesInEquiv (S : Finset Atom) : tuplesIn k S ≃ (Fin k ↪ S) where
 instance (S : Finset Atom) : Finite (tuplesIn k S) :=
   Finite.of_equiv _ (tuplesInEquiv S).symm
 
-theorem tuplesIn_finite (S : Finset Atom) : (tuplesIn k S).Finite :=
-  Set.toFinite _
-
 /-- `S^(k)` has `k!` elements when `|S| = k`. -/
 theorem ncard_tuplesIn {S : Finset Atom} (hS : S.card = k) :
     (tuplesIn k S).ncard = k.factorial := by
@@ -268,7 +265,7 @@ theorem not_hasAtMostOrbits_family_one (hk : 1 ≤ k) :
       Set.mem_singleton_iff] at hn
     rcases hn with rfl | rfl
     · refine ⟨outside k (entries (baseTuple Atom k)), Or.inr ⟨_, card_entries _, rfl⟩, ?_⟩
-      exact ((tuplesIn_finite _).infinite_compl).ncard
+      exact ((Set.toFinite _).infinite_compl).ncard
     · exact ⟨{baseTuple Atom k}, Or.inl ⟨_, rfl⟩, Set.ncard_singleton _⟩
 
 /-! ### Splits of `ℱ` -/
@@ -282,8 +279,8 @@ is derived here. -/
 theorem isSplit_of_subset_tuplesIn {S : Finset Atom} (hS : S.card = k)
     {K : Set (Fin k ↪ Atom)} (hK : K ⊆ tuplesIn k S) : IsSplit (family Atom k) K Kᶜ := by
   classical
-  have hKfin : K.Finite := (tuplesIn_finite S).subset hK
-  let T := (tuplesIn_finite (k := k) S).toFinset
+  have hKfin : K.Finite := (Set.toFinite _).subset hK
+  let T := (Set.toFinite (tuplesIn k S)).toFinset
   let KF := hKfin.toFinset
   refine ⟨Set.union_compl_self _, disjoint_compl_right, ⟨KF.image fun v => {v}, ?_, ?_⟩,
     ⟨insert (outside k S) ((T \ KF).image fun v => {v}), ?_, ?_⟩⟩
@@ -311,7 +308,7 @@ theorem isSplit_of_subset_tuplesIn {S : Finset Atom} (hS : S.card = k)
     · intro hxK
       by_cases hxT : x ∈ tuplesIn k S
       · refine Set.mem_iUnion₂.mpr ⟨{x}, Finset.mem_insert_of_mem (Finset.mem_image.mpr
-          ⟨x, Finset.mem_sdiff.mpr ⟨(tuplesIn_finite S).mem_toFinset.mpr hxT, fun h =>
+          ⟨x, Finset.mem_sdiff.mpr ⟨(Set.toFinite _).mem_toFinset.mpr hxT, fun h =>
             hxK (hKfin.mem_toFinset.mp h)⟩, rfl⟩), rfl⟩
       · exact Set.mem_iUnion₂.mpr ⟨outside k S, Finset.mem_insert_self _ _, hxT⟩
 
@@ -426,11 +423,11 @@ theorem two_pow_factorial_le_factorial_mul {l : ℕ}
   obtain ⟨reps, hcard, -, hcov⟩ := h
   set S₀ : Finset Atom := entries (baseTuple Atom k) with hS₀def
   have hS₀ : S₀.card = k := card_entries _
-  set T : Finset (Fin k ↪ Atom) := (tuplesIn_finite (k := k) S₀).toFinset with hTdef
+  set T : Finset (Fin k ↪ Atom) := (Set.toFinite (tuplesIn k S₀)).toFinset with hTdef
   have hT : T.card = k.factorial := by
-    rw [hTdef, ← Set.ncard_eq_toFinset_card _ (tuplesIn_finite S₀), ncard_tuplesIn hS₀]
+    rw [hTdef, ← Set.ncard_eq_toFinset_card _ (Set.toFinite _), ncard_tuplesIn hS₀]
   have hsub : ∀ K ∈ T.powerset, (↑K : Set (Fin k ↪ Atom)) ⊆ tuplesIn k S₀ := fun K hK x hx =>
-    (tuplesIn_finite S₀).mem_toFinset.mp (Finset.mem_powerset.mp hK (Finset.mem_coe.mp hx))
+    (Set.toFinite _).mem_toFinset.mp (Finset.mem_powerset.mp hK (Finset.mem_coe.mp hx))
   let split : Finset (Fin k ↪ Atom) → Set (Fin k ↪ Atom) × Set (Fin k ↪ Atom) :=
     fun K => (↑K, (↑K)ᶜ)
   have hc : ∀ K ∈ T.powerset, ∃ r ∈ reps, split K ∈ MulAction.orbit (Equiv.Perm Atom) r :=
