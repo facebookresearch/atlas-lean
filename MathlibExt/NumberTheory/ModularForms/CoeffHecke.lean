@@ -724,6 +724,7 @@ omit [NeZero ℓ] [NeZero ℓ'] [NeZero m] in
 @[scoped simp] theorem coe_toLeft (hm : m = ℓ * ℓ') (w : ↥(heckeUpper N m)) :
     ((toLeft N ℓ ℓ' m hm w : ↥(heckeUpper N ℓ)) : Gamma0 N) = w := rfl
 
+omit [NeZero ℓ'] [NeZero m] in
 theorem conj_toLeft_mem (hm : m = ℓ * ℓ') (w : ↥(heckeUpper N m)) :
     heckeConj N ℓ (toLeft N ℓ ℓ' m hm w) ∈ heckeUpper N ℓ' :=
   (mem_heckeUpper_mul_iff N ℓ ℓ' m hm _).mp w.2
@@ -876,6 +877,7 @@ theorem exists_mul_mem_dvd (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) (γ : Gamma
     rw [he_def, Int.cast_add, Int.cast_mul, Int.cast_mul]
   linear_combination hX - (((N : ℤ) : ZMod ℓ) * Y) * he'
 
+omit [NeZero ℓ'] in
 theorem exists_conj_mul_eq (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) (hℓℓ' : ¬ ℓ ∣ ℓ') (γ : Gamma0 N) :
     ∃ (u : ↥(heckeUpper N ℓ)) (u' : ↥(heckeUpper N ℓ')),
       (heckeConj N ℓ u : Gamma0 N) * u' = γ := by
@@ -939,6 +941,7 @@ def tP (h : Gamma0 N) (q' : Gamma0 N ⧸ heckeUpper N ℓ') : ↥(heckeUpper N �
     change h • q' = h • ((sP σ q' : Gamma0 N) : Gamma0 N ⧸ heckeUpper N ℓ')
     rw [sP_coe σ hσ]⟩
 
+omit [NeZero ℓ'] in
 @[scoped simp] theorem coe_tP (h : Gamma0 N) (q' : Gamma0 N ⧸ heckeUpper N ℓ') :
     ((tP σ hσ h q' : ↥(heckeUpper N ℓ')) : Gamma0 N) = (sP σ (h • q'))⁻¹ * (h * sP σ q') := rfl
 
@@ -963,6 +966,7 @@ noncomputable def PsiFun (x : (Gamma0 N ⧸ heckeUpper N ℓ) × (Gamma0 N ⧸ h
 
 variable (hm : m = ℓ * ℓ')
 
+omit [NeZero ℓ'] [NeZero m] in
 include hσ hm in
 theorem PsiFun_injective : Function.Injective (PsiFun (m := m) σ) := by
   rintro ⟨q₁, q₁'⟩ ⟨q₂, q₂'⟩ h
@@ -994,6 +998,7 @@ theorem PsiFun_injective : Function.Injective (PsiFun (m := m) σ) := by
   rw [sP_coe σ hσ, sP_coe σ hσ] at hq'
   rw [hq']
 
+omit [NeZero ℓ'] [NeZero m] in
 include hσ hm in
 theorem PsiFun_surjective : Function.Surjective (PsiFun (m := m) σ) := by
   intro Q
@@ -1043,6 +1048,7 @@ theorem heckeConj_wU (g : Gamma0 N) (q : Gamma0 N ⧸ heckeUpper N ℓ)
   rw [wU, map_mul, map_mul, map_inv, coe_tP, mul_assoc]
   rfl
 
+omit [NeZero m] in
 include hσ hm in
 theorem wU_mem (g : Gamma0 N) (q : Gamma0 N ⧸ heckeUpper N ℓ) (q' : Gamma0 N ⧸ heckeUpper N ℓ') :
     ((wU σ g q q' : ↥(heckeUpper N ℓ)) : Gamma0 N) ∈ heckeUpper N m := by

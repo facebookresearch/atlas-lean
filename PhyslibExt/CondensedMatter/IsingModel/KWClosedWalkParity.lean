@@ -151,8 +151,7 @@ def DualWalkHasSideColouring (Gp Gd : SimpleGraph V) [DecidableRel Gp.Adj]
     ∀ {u v : V}, Gp.Adj u v →
       (s(u, v) ∈ (W.edges.toFinset).image ψ.symm ↔ c u ≠ c v)
 
-omit [DecidableRel Gd.Adj] in
-
+omit [Fintype V] [DecidableRel Gd.Adj] in
 lemma closedDualWalkParity_of_sideColouring
     (ψ : Sym2 V ≃ Sym2 V) (hside : DualWalkHasSideColouring Gp Gd ψ) :
     ClosedDualWalkParity Gp Gd ψ := by
@@ -659,7 +658,7 @@ lemma latticeRegionBoundary_evenOnLoop (S : Set (Site 2)) {x : Site 2}
   (crossCount_even_iff_latticeSide S w).mpr rfl
 
 lemma latticeSide_isRegion_of_pullback_eq_bdEdge
-    {Gd : SimpleGraph (Site 2)} (ψ : Sym2 (Site 2) ≃ Sym2 (Site 2))
+    {Gd : SimpleGraph (Site 2)} [DecidableRel Gd.Adj] (ψ : Sym2 (Site 2) ≃ Sym2 (Site 2))
     (S : Set (Site 2)) {w : Site 2} (W : Gd.Walk w w)
     (hpull : ∀ {u v : Site 2}, (hypercubicLattice 2).Adj u v →
       (s(u, v) ∈ (W.edges.toFinset).image ψ.symm ↔ bdEdge S s(u, v))) :
