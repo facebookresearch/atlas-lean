@@ -14,3 +14,4 @@
 - [Ld le 2ld](ld-le-2ld.md)
 - [Ld ld less2](ld-ld-less2.md)
 - [Plus log le 2log plus](plus-log-le-2log-plus.md)
+- [Sum Ceil Logb Bound](sum-range-ceil-logb-two-lt.md)

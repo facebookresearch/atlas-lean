@@ -24,7 +24,7 @@ For the flat envelope, $\kappa(\lambda)=1/\lambda+\lambda/3$. For the Montgomery
 
 - [Weil explicit formula](weil-explicit-formula-for-primitive-characters.md)
 - [Dyadic zero count and local estimate](primitive-dirichlet-dyadic-zero-count.md)
-- [Montgomery–Vaughan weighted Hilbert inequality](../../../../Analysis/inequalities/hilbert-s-inequality/montgomery-vaughan-weighted-hilbert-inequality.md)
+- [Montgomery–Vaughan weighted Hilbert inequality](../../../../Analysis/inequalities/hilbert-s-inequality-and-its-analogues/hilbert-s-inequality/montgomery-vaughan-weighted-hilbert-inequality.md)
 
 ## Expansion
 

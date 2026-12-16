@@ -308,7 +308,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Weighted Cauchy Schwarz Equality](sq-sum-abs-le-sum-sq-div-and-eq-iff.md)
 - [Weighted Abs Inner Bound](sq-sum-abs-weighted-inner-le.md)
 - [Inverse Difference Squares](sum-sq-mul-sum-inv-sub-sq.md)
-- [Sq Div Sqrt Cumsum](sum-sum-sq-div-sqrt-cumsum-le.md)
 - [Triple Cauchy Schwarz](sum-sum-sum-mul-mul-sq-le.md)
 - [Idempotent Zero](map-eq-zero-of-leibniz.md)
 - [Two Engel Nilpotent](lie-lie-eq-zero-of-two-engel.md)
@@ -329,5 +328,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Sylvester Power Identity](neg-pow-mul-add-sum-eq-mul-pow.md)
 - [Interchange Idempotent](op-eq-op-of-interchange-of-idempotent.md)
 - [Chebyshev Second Kind Binet](sub-mul-eq-pow-succ-sub-pow-succ-of-recu.md)
-- [Sum Inv Erase Inequality](sum-div-sum-erase-le-sum-one-div.md)
 - [Hermite's signature theorem](hermite-trace-form-signature.md)

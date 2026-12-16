@@ -18,7 +18,7 @@ where $f'$ is the derivative of $f$, defined except at finitely many points in e
 
 The page assumes $f$ is continuous.
 
-The form for functions vanishing at both ends of $[0,\pi]$ is [Wirtinger's inequality](../../../../../Analysis/inequalities/wirtinger-inequality.md).
+The form for functions vanishing at both ends of $[0,\pi]$ is [Wirtinger's inequality](../../../../../Analysis/inequalities/inequalities-involving-derivatives/wirtinger-inequality.md).
 
 Source: A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, §6, Theorem (Wirtinger's inequality), pp. 11–12 (not read; unverified).
 

@@ -322,7 +322,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Parabolic Minimum Principle](nonneg-of-parabolic-inequality.md)
 - [Sin Product](sin-nat-mul-eq-half-mul-prod.md)
 - [Data Processing](sum-mul-log-div-le-sum-mul-log-div-of-st.md)
-- [Sum Ceil Logb Bound](sum-range-ceil-logb-two-lt.md)
 - [Log Sum Exp Limits](tendsto-neg-one-div-mul-log-mean-exp.md)
 - [Prod One Sub Tendsto Exp](tendsto-prod-one-sub-of-tendsto-i-sup-of.md)
 - [Strict Convex Cyclic Minimizer](apply-eq-of-is-min-on-of-cyclic.md)
