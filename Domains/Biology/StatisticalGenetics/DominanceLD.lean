@@ -234,7 +234,7 @@ private theorem integral_centered
   simp
 
 private theorem integral_add_sq
-    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (G : RandomUnion P) {f : ℝ × ℝ → ℝ} (hf : Measurable f)
     (hf1 : MemLp (fun ω => f (G.x1 ω, G.y1 ω)) 2 P)
     (hf2 : MemLp (fun ω => f (G.x2 ω, G.y2 ω)) 2 P)
