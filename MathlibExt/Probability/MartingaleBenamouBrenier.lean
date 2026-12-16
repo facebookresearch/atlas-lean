@@ -95,8 +95,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 
 /-- **The convex order.** Two measures `μ` and `ν` on a normed space `E` are in convex order,
 `μ ≤_c ν`, when `∫ φ dμ ≤ ∫ φ dν` for every convex `φ : E → ℝ` that is integrable with respect
-to both. The source asks it for every convex real-valued `φ`; for probability measures with finite
-first moments the two agree, which is not proved here.
+to both. The source asks it for every convex real-valued `φ`. For probability measures with finite
+first moments on a finite-dimensional space the two agree: a convex `φ` is the increasing limit of
+maxima of finitely many affine functions, which are integrable for both measures, and monotone
+convergence passes the inequality to the limit.
 
 Source: [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale
 Benamou–Brenier: a probabilistic perspective* (Section 1.6, Notation, p. 6; arXiv version

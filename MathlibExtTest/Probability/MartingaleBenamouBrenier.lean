@@ -468,7 +468,7 @@ private theorem martingale_brownian {Ω : Type*} {mΩ : MeasurableSpace Ω} {P :
   simp only [h1, e2, h3, e4, add_zero]
 
 
-private theorem bass_isStandard :
+example :
     ∃ (P : Measure (ℝ≥0 → ℝ)) (F : Filtration ℝ≥0 (inferInstance : MeasurableSpace (ℝ≥0 → ℝ)))
       (M : ℝ≥0 → (ℝ≥0 → ℝ) → EuclideanSpace ℝ (Fin 1)),
       IsStandardStretchedBrownianMotion (Measure.dirac 0)

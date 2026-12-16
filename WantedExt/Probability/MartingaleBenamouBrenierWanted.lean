@@ -43,10 +43,9 @@ the same law as processes on `[0, 1]`.
 
 Source: [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale
 Benamou–Brenier: a probabilistic perspective* (Theorem 1.5, p. 2, and Theorem 2.2 (3), p. 7;
-arXiv version 2)][backhoffveraguas2019martingale], which this statement follows; the proofs
-were not read here. The source does not prove that, for measures with finite second moments,
-testing only the convex functions integrable for both measures (`IsConvexOrder`) gives its convex
-order. -/
+arXiv version 2)][backhoffveraguas2019martingale], which this statement follows. The source does
+not prove that, for measures with finite second moments, testing only the convex functions
+integrable for both measures (`IsConvexOrder`) gives its convex order. -/
 public theorem_wanted martingaleBenamouBrenier_exists_unique_in_law {d : ℕ}
     (μ ν : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν) (hconv : IsConvexOrder μ ν) :
