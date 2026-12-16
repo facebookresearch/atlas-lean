@@ -17,8 +17,13 @@ Given a finite tower of radical adjunctions over a field $F$, the same terminal 
 
 ## Expansion
 
+- Prove that for every natural number $n\ne0$ the product of the list of prime factors of $n$, counted with multiplicity, is $n$ (The mathlib Community, 2026, `Nat.prod_primeFactorsList`).
+- Prove that every member of the list of prime factors of a natural number is prime (The mathlib Community, 2026, `Nat.prime_of_mem_primeFactorsList`).
+- Prove that $a^{mn}=(a^m)^n$ for every element $a$ of a monoid and all natural numbers $m,n$ (The mathlib Community, 2026, `pow_mul`).
+
 Wilkins’s refinement (§4.21, p. 39) uses a factorization of each positive exponent into primes, with the empty product for exponent one. The product and primality properties of the list of prime factors are [Nat.prod_primeFactorsList](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Factors.lean#L70 "Nat.prod_primeFactorsList") and [Nat.prime_of_mem_primeFactorsList](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Factors.lean#L55 "Nat.prime_of_mem_primeFactorsList").
 
 ## Sources
 
 - David R. Wilkins, *Introduction to Galois Theory*, Course 311, Part IV, Hilary Term 2006, <https://www.maths.tcd.ie/~dwilkins/Courses/311/311Galois.pdf>, §4.21, p. 39, explanation of the reduction from arbitrary positive exponents to prime exponents using powers of the same root.
+- The mathlib Community, *Mathlib*, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`Nat.prod_primeFactorsList`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Factors.lean#L70) and [`Nat.prime_of_mem_primeFactorsList`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Factors.lean#L55) in `Mathlib/Data/Nat/Factors.lean`, and [`pow_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L454) in `Mathlib/Algebra/Group/Monoid.lean`.
