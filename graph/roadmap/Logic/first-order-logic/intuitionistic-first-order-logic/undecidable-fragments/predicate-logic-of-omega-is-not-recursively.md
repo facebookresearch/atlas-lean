@@ -22,7 +22,8 @@ is both $\Sigma^0_1$-hard and $\Pi^0_1$-hard (Theorem 7.3), and so is its positi
 
 ## Proof depends on
 
-- [The two-variable fragment of the predicate logic of linear frames is Σ⁰₁-complete](two-variable-fragment-of-qlc-is-sigma-1.md)
+- [Superintuitionistic predicate logics between QLC and the logic of ⟨ℕ, ≤⟩ with constant domain ℕ are Σ⁰₁-hard with two variables, one binary letter and unary letters](two-variable-qlc/logics-between-qlc-and-omega-are-sigma-1-hard.md)
+- [Positive fragments of superintuitionistic predicate logics between QLC and the logic of ⟨ℕ, ≤⟩ with constant domain ℕ are Σ⁰₁-hard with two variables, one binary letter and unary letters](two-variable-qlc/positive-logics-between-qlc-and-omega-are-hard.md)
 
 ## Expansion
 

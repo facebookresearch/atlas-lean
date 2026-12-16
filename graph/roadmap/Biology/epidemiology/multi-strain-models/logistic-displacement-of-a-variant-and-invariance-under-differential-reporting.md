@@ -18,7 +18,7 @@ This is a ratio of expectations. Constant differential reporting shifts only the
 
 ## Remarks
 
-The source's claims beyond the statement above. Davies et al. (2021), Materials and methods, "Competitive advantage and increased growth rate of VOC-202012/01": "we fitted a set of multinomial and binomial generalized linear mixed models (GLMMs), in which we estimated the rate by which the VOC displaces other resident SARS-CoV-2 variants across different regions in the UK, based on both the COG-UK sequence data and the S gene target failure data." Davies et al. (2021), Table 1, model 1a (separate-slopes multinomial spline model, VOC 202012/01 versus B.1.177, sequence data, regions of UK): additive increase in growth rate ∆r "0.104 [0.100, 0.108]".
+The source's claims beyond the statement above. Davies et al. (2021), Materials and methods, "Competitive advantage and increased growth rate of VOC-202012/01": they fit multinomial and binomial generalized linear mixed models (GLMMs) that estimate how fast the VOC replaces the other SARS-CoV-2 variants already present in the UK's regions, using the COG-UK sequences as well as the S gene target failure data. Davies et al. (2021), Table 1, model 1a (separate-slopes multinomial spline model, VOC 202012/01 versus B.1.177, sequence data, regions of UK): additive increase in growth rate ∆r = 0.104 [0.100, 0.108].
 
 ## Expansion
 

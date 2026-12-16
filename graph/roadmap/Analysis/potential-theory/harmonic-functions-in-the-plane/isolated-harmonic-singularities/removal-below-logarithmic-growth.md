@@ -4,7 +4,7 @@ Let $U\subseteq\mathbb C$ be open, $p\in U$, and $f:U\setminus\{p\}\to\mathbb R$
 
 $$\lim_{\substack{z\to p\\z\ne p}}\frac{f(z)}{\log|z-p|}=0,$$
 
-then there exists a harmonic function on $U$ agreeing with $f$ on $U\setminus\{p\}$. The logarithmic scale matters: $z\mapsto\log|z-p|$ itself is harmonic away from $p$ and does not have a removable singularity there.
+then there exists a harmonic function on $U$ agreeing with $f$ on $U\setminus\{p\}$.
 
 ## Depends on
 

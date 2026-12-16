@@ -64,6 +64,26 @@ Kripke models of knowledge for several agents and their formulas, common knowled
 
 - [Basic formulas of the announcement language](is-basic.md)
 
+## Iterated public announcements simulate counter machines
+
+- [The PPAL* formula of a counter machine](machine-formula.md)
+
+## Parameterized public announcement logic over regular Kripke structures
+
+- [Parameterized Kripke structure](param-kripke.md)
+- [Regular Kripke structure](is-regular.md)
+- [Formulas of parameterized public announcement logic](formula-2-2.md)
+- [Formulas of PPAL](is-ppal.md)
+- [Closed formula](is-closed.md)
+- [Satisfaction of PPAL* formulas](sat-in.md)
+- [Satisfaction set](sat-set.md)
+- [The complete structure on sets of propositions](complete.md)
+
+## Iterated Announcements Undecidable
+
+- [Encoding of PPAL* formulas](encode-f.md)
+- [Decoding of PPAL* formulas](decode-f.md)
+
 ## Related topics
 
 - [Common knowledge and the agreement theorem](../../../GameTheory/noncooperative-games/common-knowledge-and-the-agreement-theorem/README.md): the semantic, event-based model of knowledge with information partitions, common knowledge as the meet of the partitions, and Aumann's agreement theorem.

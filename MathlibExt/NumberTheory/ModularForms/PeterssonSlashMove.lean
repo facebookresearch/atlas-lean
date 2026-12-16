@@ -25,9 +25,13 @@ the Hecke operators `T_p` that moves one coset representative across the pairing
 `H = Γ₀(N) ⊓ ±Γ(p²) ≤ H' = Γ₀(N) ⊓ ±Γ(p)` of
 `CuspForm.setIntegral_petersson_slash_eq_adjugate_of_le`.
 
-`CuspForm.setIntegral_petersson_slash_eq_adjugate` is the `Γ₀(N)`, weight-2 form of
-`⟨f ∣ α, g⟩ = ⟨f, g ∣ α⁻¹⟩` for `α ∈ GL₂(ℝ)⁺`: in weight `2` the scalar `det A` acts trivially, so
-the slash by `adj A = (det A) A⁻¹` is the slash by `A⁻¹`.
+For the integral matrix $A$ above, the weight-two slash actions of its adjugate and inverse agree:
+$\operatorname{adj}(A)=(\det A)A^{-1}$, and scalar matrices act trivially.
+
+Source: J. S. Milne, *Modular Functions and Modular Forms*, v1.31 (2017), Lemma 5.22 and the
+remark following it, pp. 76–77, for moving a slash across the level-one Petersson pairing
+using a common finite-index subgroup. The positive-determinant rational matrices used here have
+such a subgroup. The weight-two adjugate identity for $\Gamma_0(N)$ is derived here.
 
 `CuspForm.map_intMatrixToGL_mul`, `CuspForm.map_intMatrixToGL_coe_eq_mapGL`,
 `CuspForm.det_map_intMatrixToGL` and `CuspForm.map_intMatrixToGL_mul_mapGL` describe the images in
