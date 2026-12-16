@@ -26,8 +26,10 @@ namespace Cslib.Algorithms.Lean.MinimumFill
 open Finset
 variable {n : ℕ}
 
-/-- **Positional later-neighbor clique property**, restricted to the vertices actually
-listed so it also works on suffixes that are not full permutations.
+/-- **Positional later-neighbor clique property**, restricted to the vertices that occur in the list
+so it also works on suffixes that are not full permutations. `Positional H l` holds when, for all
+`v`, `a`, `b` in `l` with `a ≠ b`, if `l.idxOf v` (the first occurrence) is less than both
+`l.idxOf a` and `l.idxOf b`, and `H v a` and `H v b` hold, then `H a b` holds.
 
 Source: positional criterion of `MinimumFillIn.MinimumFillInFeasible`. -/
 @[expose] def Positional (H : Fin n → Fin n → Prop) (l : List (Fin n)) :=

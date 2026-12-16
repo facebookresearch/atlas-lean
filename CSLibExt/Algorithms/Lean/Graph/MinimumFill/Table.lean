@@ -91,7 +91,9 @@ theorem update_best (E : Edges n) (sym : ∀ a b, (a, b) ∈ E → (b, a) ∈ E)
     have least : win.1 ≤ (f a).1 := List.apply_minOn_le_of_mem (f := Prod.fst) (mem ma)
     rw [count_cons sym fresh,e]; exact least.trans (Nat.add_le_add_left ((ih _ ma).2.2 q tail) _)
 
-/-- **Exactly the size-`k` candidate subsets as keys for one layer.**
+/-- **Exactly the size-`k` candidate subsets as keys for one layer.** `keys n k` lists the sets of
+entries of the length-`k` sublists of `List.finRange n`, in the order that `List.sublistsLen k`
+gives.
 
 Source: `List.sublistsLen` over the increasing original IDs. -/
 @[expose] def keys (n k : ℕ) := ((List.finRange n).sublistsLen k).map List.toFinset
