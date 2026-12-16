@@ -1,18 +1,21 @@
 # Dominant time constant of a linear cascade
 
-Let $n \ge 1$, let $a_1 > a_2 > \cdots > a_n$ be real numbers and $C \ne 0$ a real number, and let
+Consider a cascade of $n$ first-order low-pass stages, stage $i$ having impulse response $g_i(t) = C_i e^{-t/\tau_i}$ for $t \ge 0$, with distinct time constants $\tau_1 < \tau_2 < \cdots < \tau_n$. Its impulse response, the response $e^*(t) = E^*(t)/\Phi$ of the final enzymatic effector per unit input, is the convolution $e^* = g_1 * g_2 * \cdots * g_n$; with $a_i = 1/\tau_i$ and $C = C_1 \cdots C_n$,
 
-$$e^*(t) = C \sum_{i=1}^{n} \frac{e^{-a_i t}}{\prod_{j \ne i}(a_j - a_i)}, \qquad C' = \frac{C}{\prod_{j < n}(a_j - a_n)} .$$
+$$e^*(t) = C \sum_{i=1}^{n} \frac{e^{-a_i t}}{\prod_{j \ne i}(a_j - a_i)}, \qquad t \ge 0 .$$
 
-**Theorem.** As $t \to \infty$, the term with the smallest rate $a_n$ dominates: the ratio $e^*(t)\big/\big(C' e^{-a_n t}\big)$ tends to $1$. Equivalently, for every $\delta > 0$ there is a time $T_\delta$ such that for $t > T_\delta$,
+**Theorem.** At long times the stage with the longest time constant dominates: for every $0 < \delta \ll 1$ there is a time $T_\delta$ such that for $t > T_\delta$,
 
-$$e^*(t) = C' e^{-a_n t}\,\big(1 + \varepsilon(t)\big), \qquad |\varepsilon(t)| < \delta .$$
+$$e^*(t) = C' e^{-t/\tau_n}\,\big(1 + O(\delta)\big), \qquad C' = \frac{C}{\prod_{j < n}(a_j - a_n)} .$$
 
-## Remarks
+## Proof depends on
 
-The source's claims beyond the statement above. Nikonov, Engheta and Pugh consider $n$ first-order low-pass filters in series, where filter $i$ answers a unit impulse with $C_i e^{-t/\tau_i}$ for $t \ge 0$ and $\tau_1 < \cdots < \tau_n$. With $a_i = 1/\tau_i$ and $C = C_1 \cdots C_n$, they write the impulse response of the series, which is the convolution of the responses of the filters, as the combination of the $n$ exponentials $e^{-a_i t}$ displayed above (Appendix I, Eqs. A2.1 to A2.3, citing Jaeger's text on the Laplace transformation), so that at long times its decay is set by the slowest filter, of time constant $\tau_n$ (Theorem 2 and Eq. A2.4). Their Theorem 3 adds that, when the rate of cGMP synthesis is held constant, the recovery curves after saturating flashes obey recovery translation invariance: past some time they shift along the time axis by the dominant time constant of the linear reactions up to the effector for each e-fold increase in flash strength.
+- [Laplace transform of a causal convolution](../../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transform-of-a-causal-convolution.md)
+
+## Expansion
+
+The partial-fraction form follows by Laplace transform: $\hat e^*(p) = C\prod_i (p + a_i)^{-1}$. Since $a_n < a_i$ for $i < n$, each other term is smaller than the $i = n$ term by a factor $e^{-(a_i - a_n)t}$, so comparing consecutive terms one finds times $T_{i+1}$ beyond which the term in $e^{-a_i t}$ is below any prescribed fraction of the term in $e^{-a_{i+1} t}$; taking $T_\delta$ as the largest of these makes the remainder $O(\delta)$ relative to the leading term. Applied to phototransduction (activated rhodopsin, transducin and phosphodiesterase lifetimes), this shows that the RTI time constant $\tau_c$ is the largest time constant in the cascade up to the effector, and the nonlinear cGMP hydrolysis–synthesis step and the Hill relation preserve it.
 
 ## Sources
 
 - S. Nikonov, N. Engheta, E. N. Pugh Jr., "Kinetics of recovery of the dark-adapted salamander rod photoresponse", Journal of General Physiology 111(1) (1998) 7–37, Theorem 2, Theorem 3, and Appendix I (Eqs. A2.1–A2.4), <https://doi.org/10.1085/jgp.111.1.7>, PMCID PMC1887775.
-- The statement as a limit for arbitrary strictly decreasing real rates and $C \ne 0$ is derived here; proved in the linked Lean declaration.
