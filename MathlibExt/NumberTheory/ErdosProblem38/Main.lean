@@ -699,10 +699,10 @@ noncomputable section
 /-! ## Part 1: Von Neumann Bridge -/
 
 set_option linter.flexible false in
-lemma vn_bridge (m : ℕ) (_hm : 0 < m) (L : ℕ) (hL : 0 < L)
+lemma vn_bridge (m : ℕ) (L : ℕ) (hL : 0 < L)
     (ω : Fin L → ℕ) (hω : ∀ j, ω j ∈ Icc 1 (2 ^ m))
-    (N : ℕ) (_hN : N ≤ 2 ^ m) (_hN0 : 0 < N)
-    (E C : Finset ℕ) (hE : E ⊆ Icc 1 N) (hC : C ⊆ Icc 1 N) (_hEC : Disjoint E C)
+    (N : ℕ) (_hN : N ≤ 2 ^ m)
+    (E C : Finset ℕ) (hE : E ⊆ Icc 1 N) (hC : C ⊆ Icc 1 N)
     (h_poly : maxPolyOnGrid
       (fun s => if s ∈ Icc 1 (2 ^ m) then
         ((univ.filter (fun j : Fin L => ω j = s)).card : ℝ) / L - 1 / 2 ^ m
@@ -1477,9 +1477,9 @@ theorem per_m_good_shifts_hard (m : ℕ) (hm : 20 ≤ m) :
         Finset.mem_image_of_mem _ (Finset.mem_univ _), ?_⟩
       simp [hitCount]
     · obtain ⟨j, hj⟩ :=
-        vn_bridge m hmpos (shiftL m) hLpos
-          (fun j => (ω j : ℕ) + 1) hωrange N hN (Nat.pos_of_ne_zero hNzero)
-          E C hE hC hEC hωpoly
+        vn_bridge m (shiftL m) hLpos
+          (fun j => (ω j : ℕ) + 1) hωrange N hN
+          E C hE hC hωpoly
       exact ⟨(ω j : ℕ) + 1,
         Finset.mem_image_of_mem _ (Finset.mem_univ _), hj⟩
 
