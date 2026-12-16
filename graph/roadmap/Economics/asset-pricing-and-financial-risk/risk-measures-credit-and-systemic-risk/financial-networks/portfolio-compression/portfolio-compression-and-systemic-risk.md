@@ -21,7 +21,6 @@ Consider [portfolio compression in a payment network](portfolio-compression-in-a
 - [Portfolio compression in a payment network](portfolio-compression-in-a-payment-network.md): compression cycles, payment systems, re-evaluated equity and default.
 - [Eisenberg–Noe clearing vectors](../eisenberg-noe-clearing-vectors.md): the clearing model that the re-evaluated equity extends.
 - [Greatest re-evaluated equity](greatest-re-evaluated-equity.md): existence of $E^*$ and $E^{\mathcal{C}, \mu; \gamma; *}$, and the comparison of greatest fixed points of dominated maps on a common interval.
-
 - [Special valuation functions](special-valuation-functions.md)
 
 ## Proof depends on
@@ -30,15 +29,11 @@ Consider [portfolio compression in a payment network](portfolio-compression-in-a
 - [Compression raises initial equities, and fundamental defaults default](compression-raises-initial-equities-and-fundamental-defaults-default.md): compression raises initial equities, and fundamental defaults default (part 2).
 - [Iteration from the initial equity converges to the greatest re-evaluated equity](iteration-from-the-initial-equity-converges-to-the-greatest-re-evaluated-equity.md): the iterations of both systems from their initial equities decrease to $E^*$ and $E^{\mathcal{C},\mu;\gamma;*}$, so comparing the iterates compares the greatest re-evaluated equities.
 - The proof uses the prerequisites listed under Expansion.
-
 - [Compression risk orbit and unaffected equities](compression-risk-orbit-and-unaffected-equities.md)
 - [Compression cannot create fundamental defaults](compression-cannot-create-fundamental-defaults.md)
 - [Sufficient conditions for compression to reduce systemic risk](sufficient-conditions-for-compression-to-reduce-systemic-risk.md)
 - [Necessary conditions for compression to be harmful](necessary-conditions-for-compression-to-be-harmful.md)
 
-## Expansion
-
-None.
 
 ## Sources
 

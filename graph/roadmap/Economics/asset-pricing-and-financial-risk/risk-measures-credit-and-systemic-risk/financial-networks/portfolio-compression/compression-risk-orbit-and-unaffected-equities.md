@@ -1,6 +1,6 @@
 # Compression risk orbit and unaffected equities
 
-Let $N$ be the node set of a [payment network with portfolio compression](portfolio-compression-in-a-payment-network.md). Use the setting of Assumption 3.9: a liabilities matrix $X$ with zero diagonal, a conservative compression cycle $\mathcal C$ with node set $\mathcal C_{\mathrm{nodes}}$, maximal capacity $\mu_{\max}$ and $0<\mu\le\mu_{\max}$, payment obligations $L=VX$, initial margins $JX$, liquidity buffers $b$, $\gamma\in[0,1]$, and a valuation function $\mathbb V$ with parameter $k$. Write $\bar L$ and $\bar L^{\mathcal C,\mu}$ for the total obligations before and after compression, and $E^*$ and $E^{\mathcal C,\mu;\gamma;*}$ for the respective [greatest re-evaluated equities](greatest-re-evaluated-equity.md).
+Let $N$ be the node set of a [payment network with portfolio compression](portfolio-compression-in-a-payment-network.md), with a liabilities matrix $X$ with zero diagonal, a conservative compression cycle $\mathcal C$ with node set $\mathcal C_{\mathrm{nodes}}$, maximal capacity $\mu_{\max}$ and $0<\mu\le\mu_{\max}$, payment obligations $L=VX$, initial margins $JX$, liquidity buffers $b$, $\gamma\in[0,1]$, and a valuation function $\mathbb V$ with parameter $k$. Write $\bar L$ and $\bar L^{\mathcal C,\mu}$ for the total obligations before and after compression, and $E^*$ and $E^{\mathcal C,\mu;\gamma;*}$ for the respective [greatest re-evaluated equities](greatest-re-evaluated-equity.md).
 
 Let $\widehat G$ be the directed graph on $N$ with an edge from $i$ to $j$ exactly when $L_{ij}>0$. Define the compression risk orbit by
 
@@ -24,8 +24,8 @@ $$
 ## Proof depends on
 
 - [Nodes whose obligations compression removes](nodes-whose-obligations-compression-removes.md)
-- [Greatest re-evaluated equity](greatest-re-evaluated-equity.md)
+- [The greatest fixed point of a monotone map on a complete lattice](../../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-greatest-gfp.md)
 
 ## Sources
 
-L. A. M. Veraart, When does portfolio compression reduce systemic risk?, Mathematical Finance 32(3), 2022, <https://doi.org/10.1111/mafi.12346>: Section 4.1, Definition 4.1, Equation (24), Proposition 4.2; Appendix B, proof of Proposition 4.2, Equations (B.12)–(B.13).
+- L. A. M. Veraart, “When does portfolio compression reduce systemic risk?”, *Mathematical Finance* 32(3) (2022), 727–778, <https://doi.org/10.1111/mafi.12346>; published open-access version in the LSE repository: <https://researchonline.lse.ac.uk/id/eprint/113638/3/Mathematical_Finance_2022_Veraart_When_does_portfolio_compression_reduce_systemic_risk.pdf>: Section 4.1, Definition 4.1, Equation (24), Proposition 4.2; Appendix B, proof of Proposition 4.2, Equations (B.12)–(B.13).
