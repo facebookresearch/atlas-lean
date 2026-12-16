@@ -12,8 +12,8 @@ then $G\curvearrowright(X,\mu)$ factors onto the [Bernoulli shift](bernoulli-shi
 
 ## Expansion
 
-- Define a probability-measure-preserving action $G\curvearrowright(X,\mu)$ of a countable group $G$ as a Borel action of $G$ on a standard probability space $(X,\mu)$ with $\mu(g\cdot A)=\mu(A)$ for every $g\in G$ and every Borel set $A\subseteq X$ (used without definition in Seward, 2019, §2).
-- Define a probability-measure-preserving action $G\curvearrowright(X,\mu)$ to be free when $\mathrm{Stab}(x)=\{g\in G:g\cdot x=x\}$ is trivial for $\mu$-almost every $x$ (used without definition in Seward, 2019, §2).
+- Define a probability-measure-preserving action $G\curvearrowright(X,\mu)$ of a countable group $G$ as a Borel action of $G$ on a standard probability space $(X,\mu)$ with $\mu(g\cdot A)=\mu(A)$ for every $g\in G$ and every Borel set $A\subseteq X$ (used without proof in Seward, 2019, §2).
+- Define a probability-measure-preserving action $G\curvearrowright(X,\mu)$ to be free when $\mathrm{Stab}(x)=\{g\in G:g\cdot x=x\}$ is trivial for $\mu$-almost every $x$ (used without proof in Seward, 2019, §2).
 - Define a probability-measure-preserving action $G\curvearrowright(X,\mu)$ to be ergodic when every $G$-invariant Borel set is $\mu$-null or $\mu$-conull (Seward, 2019, §2).
 - Define a factor map from $G\curvearrowright(X,\mu)$ to a probability-measure-preserving action $G\curvearrowright(Y,\nu)$ as a $G$-equivariant Borel map $\varphi:X\to Y$, defined $\mu$-almost everywhere, with $\varphi_*\mu=\nu$ (Seward, 2019, §2).
 - Define the Rokhlin entropy of an ergodic probability-measure-preserving action $G\curvearrowright(X,\mu)$ as $h_G(X,\mu)=\inf\{\mathrm H(\alpha):\alpha$ a countable Borel partition of $X$ with $\mathcal B(X)\subseteq\sigma\text{-alg}_G(\alpha)\}$, where $\sigma\text{-alg}_G(\alpha)$ is the smallest $G$-invariant $\sigma$-algebra containing $\alpha$ and $\mathrm H(\alpha)=\sum_{A\in\alpha}-\mu(A)\log\mu(A)$ (Seward, 2019, Introduction).
