@@ -13,11 +13,11 @@ Let $K$ be a field, let $n\ge1$ and let $G$ be a finitely generated subgroup of 
 
 - [Ping-pong lemma for free groups](ping-pong-lemma-for-free-groups.md)
 
-Further prerequisites to separate are described under Expansion.
-
 ## Expansion
 
-Separate the mutual exclusivity (a virtually solvable group contains no free subgroup of rank $2$); the recognition of free subgroups by ping-pong; and the eigenvalue analysis (proximal elements, the choice of a suitable local field and representation) that sets up ping-pong, which Löh sketches and refers to Druţu and Kapovich for in full.
+- Prove that no group containing a solvable subgroup of finite index contains a free subgroup of rank $2$ (stated without proof in Löh, 2022, Section 3.4.3).
+- Prove that if a group $G$ acts on a set $X$, $(a_i)_{i\in I}$ are elements of $G$ indexed by a set $I$ with at least two elements, and there are subsets $X_i,Y_i\subseteq X$ with every $X_i$ non-empty, the $X_i$ pairwise disjoint, the $Y_i$ pairwise disjoint, $X_i\cap Y_j=\emptyset$ for all $i,j\in I$, $a_i\cdot(X\setminus Y_i)\subseteq X_i$ and $a_i^{-1}\cdot(X\setminus X_i)\subseteq Y_i$, then the $a_i$ freely generate a free subgroup of $G$ ([Ping-pong lemma for free groups](ping-pong-lemma-for-free-groups.md)).
+- Prove that if a finitely generated subgroup $G$ of $\mathrm{GL}(n,K)$ contains no solvable subgroup of finite index, then there are a locally compact field $k'$, a finite-dimensional linear representation of $G$ over $k'$ and two elements of $G$ whose actions on the projective space of that representation satisfy, for suitable subsets, the hypotheses of the ping-pong lemma (used without proof in Löh, 2022, Section 3.4.3, citing Druţu and Kapovich, 2017).
 
 ## Sources
 
