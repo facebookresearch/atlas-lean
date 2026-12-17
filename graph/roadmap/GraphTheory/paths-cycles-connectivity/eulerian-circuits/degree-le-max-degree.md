@@ -1,5 +1,4 @@
-# Degrees are bounded by the maximum degree
+# Every element of a finite set lies below the supremum over that set
 
-Let $M$ be an edge-indexed multigraph with
-finitely many vertices and finitely many edges. Then every vertex of $M$ has degree at most the
-maximum degree of $M$.
+Let $\alpha$ be a join-semilattice with bottom element, let $\beta$ be a type, let $s \subseteq \beta$ be a finite set, and let $f : \beta \to \alpha$. For every $b \in s$,
+$$f(b) \le \sup_{x \in s} f(x).$$
