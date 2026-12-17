@@ -11,6 +11,8 @@ module
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Functional dependencies
@@ -43,6 +45,8 @@ superkey).
   dropping each one whose removal leaves a superkey; `findKey_isCandidateKey`: when `l` lists all
   attributes it returns a candidate key. `exists_isCandidateKey_subset`: every superkey contains
   a candidate key.
+* `armstrong_iff_intersections_of_agreement_sets`: characterizes Armstrong relations using
+  finite intersections of pairwise agreement sets.
 
 ## References
 
@@ -483,5 +487,97 @@ theorem exists_isCandidateKey_subset {F : Finset (FD A)} {K : Finset A} (hK : Is
     ∃ K' ⊆ K, IsCandidateKey F K' := by
   obtain ⟨hR, hRsub, hRmin⟩ := shrinkKey_spec F Finset.univ.toList K hK
   exact ⟨_, hRsub, isCandidateKey_iff.mpr ⟨hR, fun a ha => hRmin a (by simp) ha⟩⟩
+
+/-! ### Agreement sets of Armstrong relations -/
+
+/-- **Recognizing an Armstrong relation from agreement sets.** A finite relation satisfies
+exactly the functional dependencies entailed by `F` if and only if the fixed points of
+attribute closure under `F` are exactly the finite intersections of attribute sets on which
+pairs of its rows agree. The empty intersection is the full attribute set. Compare Abiteboul,
+Hull and Vianu, *Foundations of Databases*, Exercise 8.13(b), p. 188. -/
+theorem armstrong_iff_intersections_of_agreement_sets {V : Type*}
+    (F : Finset (FD A)) (r : Finset (A → V)) :
+    (∀ f : FD A, f.HoldsIn (↑r : Set (A → V)) ↔ Entails F f) ↔
+      ∀ X : Finset A, attrClosure F X = X ↔
+        ∃ G : Finset (Finset A),
+          (∀ Y ∈ G, ∃ u ∈ r, ∃ v ∈ r, ∀ a, a ∈ Y ↔ u a = v a) ∧
+          (∀ a, a ∈ X ↔ ∀ Y ∈ G, a ∈ Y) := by
+  classical
+  let agreement (u v : A → V) := (Finset.univ : Finset A).filter fun a => u a = v a
+  have mem_agreement (u v : A → V) (a : A) : a ∈ agreement u v ↔ u a = v a := by
+    simp [agreement]
+  have hclosed (X : Finset A) : attrClosure F (attrClosure F X) = attrClosure F X := by
+    change closureLoop F (Fintype.card A) (attrClosure F X) = attrClosure F X
+    generalize Fintype.card A = n
+    cases n with
+    | zero => rfl
+    | succ n => simp [closureLoop, closureStep_attrClosure]
+  constructor
+  · intro harm X
+    constructor
+    · intro hX
+      let G := (Finset.univ : Finset A).powerset.filter fun Y =>
+        X ⊆ Y ∧ ∃ u ∈ r, ∃ v ∈ r, ∀ a, a ∈ Y ↔ u a = v a
+      refine ⟨G, fun Y hY => (Finset.mem_filter.mp hY).2.2, ?_⟩
+      intro a
+      refine ⟨fun ha Y hY => (Finset.mem_filter.mp hY).2.1 ha, ?_⟩
+      intro hall
+      by_contra ha
+      have hnot : ¬ Entails F ⟨X, {a}⟩ := by
+        intro he
+        have hmem : a ∈ attrClosure F X := mem_attrClosure.mpr (derives_iff_entails.mpr he)
+        exact ha (hX ▸ hmem)
+      have hbad : ¬ (⟨X, {a}⟩ : FD A).HoldsIn (↑r : Set (A → V)) :=
+        fun hr => hnot ((harm _).mp hr)
+      rw [FD.holdsIn_iff_not_exists_violation] at hbad
+      obtain ⟨u, hu, v, hv, c, hc, hagree, hne⟩ := not_not.mp hbad
+      have hca : c = a := Finset.mem_singleton.mp hc
+      subst c
+      have hG : agreement u v ∈ G := by
+        exact Finset.mem_filter.mpr
+          ⟨Finset.mem_powerset.mpr (Finset.subset_univ _),
+           fun b hb => (mem_agreement u v b).mpr (hagree b hb),
+           u, Finset.mem_coe.mp hu, v, Finset.mem_coe.mp hv, mem_agreement u v⟩
+      exact hne ((mem_agreement u v a).mp (hall _ hG))
+    · rintro ⟨G, hG, hX⟩
+      refine Finset.Subset.antisymm ?_ (subset_attrClosure F X)
+      intro a ha
+      apply (hX a).mpr
+      intro Y hY
+      obtain ⟨u, hu, v, hv, hagr⟩ := hG Y hY
+      have hEnt : Entails F ⟨X, attrClosure F X⟩ :=
+        derives_iff_entails.mp (derives_attrClosure F X)
+      exact (hagr a).mpr ((harm _).mpr hEnt u (Finset.mem_coe.mpr hu) v
+        (Finset.mem_coe.mpr hv) (fun b hb => (hagr b).mp ((hX b).mp hb Y hY)) a ha)
+  · intro hchar f
+    constructor
+    · intro hfd
+      apply derives_iff_entails.mp
+      apply derives_iff_subset_attrClosure.mpr
+      intro a ha
+      let X := attrClosure F f.lhs
+      obtain ⟨G, hG, hX⟩ := (hchar X).mp (hclosed f.lhs)
+      apply (hX a).mpr
+      intro Y hY
+      obtain ⟨u, hu, v, hv, hagr⟩ := hG Y hY
+      exact (hagr a).mpr (hfd u (Finset.mem_coe.mpr hu) v (Finset.mem_coe.mpr hv)
+        (fun b hb => (hagr b).mp ((hX b).mp (subset_attrClosure F f.lhs hb) Y hY)) a ha)
+    · intro hf t ht u hu hag a ha
+      let Y := agreement t u
+      have hY : attrClosure F Y = Y := by
+        apply (hchar Y).mpr
+        refine ⟨{Y}, ?_, ?_⟩
+        · intro Z hz
+          have hZY : Z = Y := Finset.mem_singleton.mp hz
+          subst Z
+          exact ⟨t, Finset.mem_coe.mp ht, u, Finset.mem_coe.mp hu, mem_agreement t u⟩
+        · intro b
+          simp
+      have hsub : f.lhs ⊆ Y := fun b hb => (mem_agreement t u b).mpr (hag b hb)
+      have hder : Derives F ⟨Y, f.rhs⟩ :=
+        Derives.trans (Derives.refl hsub) (derives_iff_entails.mpr hf)
+      have hrhs : f.rhs ⊆ attrClosure F Y := derives_iff_subset_attrClosure.mp hder
+      rw [hY] at hrhs
+      exact (mem_agreement t u a).mp (hrhs ha)
 
 end Cslib.Databases
