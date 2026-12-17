@@ -66,17 +66,17 @@ theorem trivial_evenPart : (trivial A).evenPart = ⊤ := by
   rw [(trivial A).mem_evenPart_iff_generator]
   simp
 
+/-- An element `a` of a nonunital complex C*-algebra `A` with `a = -a` is zero. -/
+private theorem eq_zero_of_eq_neg_self {a : A} (h : a = -a) : a = 0 := by
+  let : HasUniqueDiv A := HasUniqueDiv.of_isTorsionFree ℂ A
+  exact self_eq_neg.mp h
+
 @[simp]
 theorem trivial_oddPart : (trivial A).oddPart = ⊥ := by
   ext a
   rw [(trivial A).mem_oddPart_iff_generator, Submodule.mem_bot]
   constructor
-  · intro h
-    have htwo : (2 : ℂ) • a = 0 := by
-      rw [two_smul]
-      exact add_eq_zero_iff_eq_neg.mpr h
-    have hinv := congrArg (fun x : A ↦ (2 : ℂ)⁻¹ • x) htwo
-    simpa [smul_smul] using hinv
+  · exact eq_zero_of_eq_neg_self
   · rintro rfl
     simp
 
@@ -718,14 +718,8 @@ theorem mem_standardEvenMatrix_evenPart_iff
     have h01 := congrArg (fun N : CStarMatrix (Fin 2) (Fin 2) A ↦ N 0 1) h
     have h10 := congrArg (fun N : CStarMatrix (Fin 2) (Fin 2) A ↦ N 1 0) h
     constructor
-    · have h01' : -M 0 1 = M 0 1 := by simpa using h01
-      apply (smul_eq_zero.mp ?_).resolve_left (by norm_num : (2 : ℂ) ≠ 0)
-      rw [two_smul]
-      exact add_eq_zero_iff_eq_neg.mpr h01'.symm
-    · have h10' : -M 1 0 = M 1 0 := by simpa using h10
-      apply (smul_eq_zero.mp ?_).resolve_left (by norm_num : (2 : ℂ) ≠ 0)
-      rw [two_smul]
-      exact add_eq_zero_iff_eq_neg.mpr h10'.symm
+    · exact eq_zero_of_eq_neg_self (by simpa using h01.symm)
+    · exact eq_zero_of_eq_neg_self (by simpa using h10.symm)
   · rintro ⟨h01, h10⟩
     ext i j
     fin_cases i <;> fin_cases j <;>
@@ -741,14 +735,8 @@ theorem mem_standardEvenMatrix_oddPart_iff
     have h00 := congrArg (fun N : CStarMatrix (Fin 2) (Fin 2) A ↦ N 0 0) h
     have h11 := congrArg (fun N : CStarMatrix (Fin 2) (Fin 2) A ↦ N 1 1) h
     constructor
-    · have h00' : M 0 0 = -M 0 0 := by simpa using h00
-      apply (smul_eq_zero.mp ?_).resolve_left (by norm_num : (2 : ℂ) ≠ 0)
-      rw [two_smul]
-      exact add_eq_zero_iff_eq_neg.mpr h00'
-    · have h11' : M 1 1 = -M 1 1 := by simpa using h11
-      apply (smul_eq_zero.mp ?_).resolve_left (by norm_num : (2 : ℂ) ≠ 0)
-      rw [two_smul]
-      exact add_eq_zero_iff_eq_neg.mpr h11'
+    · exact eq_zero_of_eq_neg_self (by simpa using h00)
+    · exact eq_zero_of_eq_neg_self (by simpa using h11)
   · rintro ⟨h00, h11⟩
     ext i j
     fin_cases i <;> fin_cases j <;>

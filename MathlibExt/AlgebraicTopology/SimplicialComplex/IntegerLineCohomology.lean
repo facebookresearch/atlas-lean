@@ -161,7 +161,8 @@ theorem isZero_cohomology_zero : IsZero ((cochains G).homology 0) := by
   have hf : S.f = 0 := C.shape 0 0 (by simp [ComplexShape.up])
   have hg : Mono S.g := by
     change Mono ((twoTermComplex (AddCommGrpCat.ofHom (coboundary G))).d 0 1)
-    rw [twoTermComplex_d_zero]
+    rw [show (twoTermComplex (AddCommGrpCat.ofHom (coboundary G))).d 0 1 =
+        AddCommGrpCat.ofHom (coboundary G) by dsimp [twoTermComplex]; apply CochainComplex.of_d]
     exact (AddCommGrpCat.mono_iff_injective _).mpr (coboundary_injective G)
   exact (S.exact_iff_isZero_homology.mp ((S.exact_iff_mono hf).mpr hg)).of_iso
     (C.homologyIsoSc' 0 0 1 (by simp) (by simp))
@@ -169,7 +170,9 @@ theorem isZero_cohomology_zero : IsZero ((cochains G).homology 0) := by
 private def oneData : ((cochains G).sc' 0 1 2).LeftHomologyData := by
   let S := (cochains G).sc' 0 1 2
   have hg : S.g = 0 := (Limits.isZero_zero _).eq_of_tgt _ _
-  have hf : S.f = AddCommGrpCat.ofHom (coboundary G) := twoTermComplex_d_zero _
+  have hf : S.f = AddCommGrpCat.ofHom (coboundary G) := by
+    dsimp [S, cochains, twoTermComplex]
+    apply CochainComplex.of_d
   let g := AddCommGrpCat.ofHom (Finsupp.degree (σ := ℤ) (R := G))
   have w : S.f ≫ g = 0 := hf ▸ coboundary_comp_edgeSum G
   refine ShortComplex.LeftHomologyData.ofIsColimitCokernelCofork S hg (CokernelCofork.ofπ g w) ?_
