@@ -12,18 +12,22 @@ that $F \vdash D \leftrightarrow A(\ulcorner D \urcorner)$.
 
 ## Expansion
 
-A sound expansion fixes the language of arithmetic, the axioms of $\mathsf{Q}$, one coding of terms,
-formulas and derivations, and a substitution function, and has separate pages for: strong and weak
-representability; representability in $\mathsf{Q}$ of the computable relations needed (substitution,
-the proof relation of a recursively axiomatized $F$); the diagonalization lemma; and the
-instantiation of abstract incompleteness schemas through this coding. Hypotheses stated for $\mathsf{Q}$
-must not be replaced by stronger ones (for example a theory with $\Sigma_1$ induction) without a
-separate statement.
+Choose a single effective numbering of terms, formulas, and derivations and define the corresponding substitution operation on codes. Prove in Robinson arithmetic $\mathsf{Q}$ the representability needed for numeral substitution, including the numeralwise uniqueness used in the fixed-point argument, and strong representability of the coded proof relation for a recursively axiomatized system $F$. Decidability of proof checking supplies an external algorithm, not the latter representability proof. Give the diagonalization lemma with its proof for the chosen coding, then instantiate the abstract incompleteness schemas using that coding. Retain $\mathsf{Q}$ wherever it suffices; state any result that requires stronger arithmetic, such as $\Sigma_1$ induction, separately.
 
 ## Background
 
 - [Gödel's incompleteness theorems](g-del-s-incompleteness-theorems/README.md): the abstract forms of
   the theorems that this coding instantiates.
+
+## Depends on
+
+- [Robinson arithmetic](robinson-arithmetic.md)
+- [Strong representability of a numerical relation](strong-representability.md)
+
+## Proof depends on
+
+- [Weak representability of a numerical relation](weak-representability.md)
+- [Decidability of the coded proof relation](decidable-coded-proof-relation.md)
 
 ## Sources
 
