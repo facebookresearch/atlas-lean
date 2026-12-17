@@ -15,9 +15,15 @@ Widely varying weights therefore force ill-conditioned interpolation.
 
 ## Expansion
 
-This page becomes ready once:
+The remaining proof prerequisite is a separate page for Markov’s inequality on an interval: for real $a<b$ and an integer $n\ge 1$, every real polynomial $p$ of degree at most $n$ satisfies
 
-- Proof prerequisite: Markov's inequality for polynomial derivatives, as a page of its own: a real polynomial $p$ of degree at most $n$ satisfies $\max_{[a,b]} |p'| \le \frac{2n^2}{b - a} \max_{[a,b]} |p|$. The proof applies it to the Lagrange basis polynomials, using $|w_i / w_j| = |x_j - x_i|\,|\ell_i'(x_j)|$ for $i \ne j$.
+$$\max_{x\in[a,b]}|p'(x)|\le \frac{2n^2}{b-a}\max_{x\in[a,b]}|p(x)|.$$
+
+Apply this bound to the Lagrange basis polynomials. For $i\ne j$, the [off-diagonal derivative formula](off-diagonal-lagrange-basis-derivative.md) gives $|w_i/w_j|=|x_j-x_i|\,|\ell_i'(x_j)|$.
+
+## Proof depends on
+
+- [Derivative of a Lagrange basis polynomial at another node](off-diagonal-lagrange-basis-derivative.md)
 
 ## Sources
 
