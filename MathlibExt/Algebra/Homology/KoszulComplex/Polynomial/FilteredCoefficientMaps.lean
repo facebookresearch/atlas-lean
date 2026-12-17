@@ -37,8 +37,8 @@ universe u v w t
 variable {R : Type u} [CommRing R] {S : Type w} [CommRing S]
 variable {T : Type t} [CommRing T] {I : Type v}
 
-local notation "C" A n => Set.powersetCard I n →₀ MvPolynomial I A
-local notation "F" A n p => polynomialCoefficientFiltration (I := I) A n p
+local notation:max "C" A:max n:max => Set.powersetCard I n →₀ MvPolynomial I A
+local notation:max "F" A:max n:max p:max => polynomialCoefficientFiltration (I := I) A n p
 
 private theorem polynomial_mem_restrictTotalDegree_iff (d : ℕ) (a : MvPolynomial I R) :
     a ∈ MvPolynomial.restrictTotalDegree I R d ↔ a.totalDegree ≤ d := by
@@ -96,7 +96,7 @@ theorem polynomialCoefficientQuotientMap_comp (f : R →+* S) (g : S →+* T) (n
   intro c
   simp only [LinearMap.comp_apply, polynomialCoefficientQuotientMap_mk]
   exact congrArg (F T n p).mkQ
-    (AddMonoidHom.congr_fun (polynomialCoefficientBaseMap_comp f g n) c)
+    (congrArg (fun h => h c) (polynomialCoefficientBaseMap_comp f g n))
 
 section Differential
 

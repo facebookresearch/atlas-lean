@@ -34,9 +34,9 @@ universe u v w t
 variable {R : Type u} [CommRing R] {S : Type w} [CommRing S]
 variable {T : Type t} [CommRing T] {I : Type v} [LinearOrder I]
 
-local notation "P" A => MvPolynomial I A
-local notation "V" A => I →₀ P A
-local notation "K" A n => ⋀[P A]^n (V A)
+local notation:max "P" A:max => MvPolynomial I A
+local notation:max "V" A:max => I →₀ P A
+local notation:max "K" A:max n:max => ⋀[P A]^n (V A)
 
 /-- Transport the actual coefficient map through the original ordered exterior coordinates. -/
 def polynomialExteriorBaseMap (f : R →+* S) (n : ℕ) : K R n →+ K S n :=
@@ -96,7 +96,8 @@ theorem polynomialExteriorBaseMap_comp (f : R →+* S) (g : S →+* T) (n : ℕ)
   intro z
   apply (polynomialExteriorBasis T n).repr.injective
   simp only [AddMonoidHom.comp_apply, polynomialExteriorBaseMap_repr]
-  exact AddMonoidHom.congr_fun (polynomialCoefficientBaseMap_comp f g n) _
+  exact congrArg (fun h => h ((polynomialExteriorBasis R n).repr z))
+    (polynomialCoefficientBaseMap_comp f g n)
 
 /-- Coefficient change commutes with the literal differential of the original Koszul complex. -/
 theorem polynomialExteriorBaseMap_differential (f : R →+* S) (n : ℕ) (z : K R (n + 1)) :
@@ -181,7 +182,7 @@ theorem polynomialExteriorBaseMap_intLinear_mul (f g : R →+* R) (n : ℕ) :
   intro z
   change polynomialExteriorBaseMap (f.comp g) n z =
     polynomialExteriorBaseMap f n (polynomialExteriorBaseMap g n z)
-  exact (AddMonoidHom.congr_fun (polynomialExteriorBaseMap_comp g f n) z).symm
+  exact (congrArg (fun h => h z) (polynomialExteriorBaseMap_comp g f n)).symm
 
 /-- The actual original exterior differential intertwines native underlying module maps. -/
 theorem polynomialExteriorBaseMap_intLinear_differential (f : R →+* S) (n : ℕ) :
