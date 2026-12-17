@@ -960,7 +960,7 @@ $K$ be a nonempty compact subset of a real normed space $E$, let $h_K(l) = \sup_
 be its support function on the continuous dual $E^*$, and write $h_K'(u; v)$ for the
 directional derivative of $h_K$ at $u$ in direction $v$. If $u \in E^*$ and $z \in K$ satisfy
 $u(z) = h_K(u)$, then $v(z) \le h_K'(u; v)$ for every $v \in E^*$. -/
-theorem maximizer_dirDeriv_ge {K : Set E} (hK : IsCompact K) (hKne : K.Nonempty)
+theorem maximizer_dirDeriv_ge {K : Set E} (hK : IsCompact K)
     {u : StrongDual ℝ E} {z : E} (hzK : z ∈ K) (hmax : u z = suppFunc K u)
     (v : StrongDual ℝ E) : v z ≤ dirDeriv (suppFunc K) u v := by
   unfold dirDeriv
@@ -985,23 +985,23 @@ omit [FiniteDimensional ℝ E] in
 nonempty compact subset of a real normed space $E$, and let $h_K(l) = \sup_{y \in K} l(y)$ be its
 support function on the continuous dual $E^*$. If $l \in E^*$ is a Gateaux point of $h_K$ and
 $z_1, z_2 \in K$ satisfy $l(z_1) = h_K(l)$ and $l(z_2) = h_K(l)$, then $z_1 = z_2$. -/
-theorem gateaux_unique_maximizer {K : Set E} (hK : IsCompact K) (hKne : K.Nonempty)
+theorem gateaux_unique_maximizer {K : Set E} (hK : IsCompact K)
     {l : StrongDual ℝ E} (hG : GateauxPt (suppFunc K) l)
     {z₁ z₂ : E} (h₁ : z₁ ∈ K) (h₂ : z₂ ∈ K)
     (e₁ : l z₁ = suppFunc K l) (e₂ : l z₂ = suppFunc K l) : z₁ = z₂ := by
   have hD : ∀ v : StrongDual ℝ E, dirDeriv (suppFunc K) l v = v z₁ := by
     intro v
     apply le_antisymm
-    · have h1v := maximizer_dirDeriv_ge hK hKne h₁ e₁ v
-      have h2v := maximizer_dirDeriv_ge hK hKne h₁ e₁ (-v)
+    · have h1v := maximizer_dirDeriv_ge hK h₁ e₁ v
+      have h2v := maximizer_dirDeriv_ge hK h₁ e₁ (-v)
       have hGv := hG v
       have hsm : (-v) z₁ = -(v z₁) := by simp
       rw [hsm] at h2v
       linarith
-    · exact maximizer_dirDeriv_ge hK hKne h₁ e₁ v
+    · exact maximizer_dirDeriv_ge hK h₁ e₁ v
   by_contra hne
   obtain ⟨f, hf⟩ := geometric_hahn_banach_point_point hne
-  have h1f := maximizer_dirDeriv_ge hK hKne h₂ e₂ f
+  have h1f := maximizer_dirDeriv_ge hK h₂ e₂ f
   rw [hD f] at h1f
   linarith
 
@@ -1085,7 +1085,7 @@ theorem straszewicz_theorem {A : Set E} (hA_compact : IsCompact A)
   have hl'G' : GateauxPt (suppFunc A) l' := hl'G
   obtain ⟨z', hz'K, hz'max⟩ := suppFunc_attain hA_compact hAne l'
   have huniq : ∀ y ∈ A, l' y = suppFunc A l' → y = z' :=
-    fun y hy he => gateaux_unique_maximizer hA_compact hAne hl'G' hy hz'K he hz'max
+    fun y hy he => gateaux_unique_maximizer hA_compact hl'G' hy hz'K he hz'max
   refine ⟨z', unique_maximizer_exposed hA_compact hAne hz'K hz'max huniq, ?_⟩
   by_contra hz'ball
   have hz'B : z' ∈ B := ⟨hz'K, fun h => hz'ball (Metric.mem_ball'.mp h)⟩
