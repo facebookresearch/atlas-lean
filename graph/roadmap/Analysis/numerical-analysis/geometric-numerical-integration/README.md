@@ -10,6 +10,10 @@ One-step methods that reproduce a structural property of the exact flow: time re
 - [Symplectic Runge–Kutta methods](symplectic-runge-kutta-methods.md)
 - [Long-time energy conservation of the Störmer–Verlet method](long-time-energy-conservation-of-the-stormer-verlet-method.md)
 - [Structure-preserving phase-field integrators](structure-preserving-phase-field-integrators/README.md)
+- [Truncated modified equation of a one-step method](truncated-modified-equation.md)
+- [Hamiltonian structure of truncated modified equations](hamiltonian-modified-equation.md)
+- [One-step defect of the truncated modified Hamiltonian](modified-energy-one-step-defect.md)
+- [Energy error from telescoping one-step defects](telescoping-modified-energy.md)
 
 ## Related topics
 
