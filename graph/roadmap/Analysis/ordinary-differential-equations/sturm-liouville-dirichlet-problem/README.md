@@ -12,3 +12,4 @@
 - [Green functions for second-order Dirichlet problems](green-functions-for-dirichlet-problems/README.md)
 - [Two-solution Green kernels on the line](two-solution-green-kernels-on-the-line/README.md)
 - [Spectral theory of regular Sturm–Liouville problems](regular-sturm-liouville-spectral-theory/README.md)
+- [Minimal and maximal Sturm–Liouville domains](minimal-and-maximal-sturm-liouville-domains/README.md)
