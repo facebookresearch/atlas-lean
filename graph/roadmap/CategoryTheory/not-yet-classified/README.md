@@ -194,7 +194,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Module Forget Monoidal](module-forget-monoidal/README.md)
 - [Mon](mon/README.md)
 - [Mono Factorization](mono-factorization/README.md)
-- [Monodromy Filtration](monodromy-filtration/README.md)
 - [Monoidal Functor](monoidal-functor/README.md)
 - [Monoidal Preadditive](monoidal-preadditive/README.md)
 - [Monoidal Tensor Word Models](monoidal-tensor-word-models/README.md)

@@ -12,3 +12,7 @@ Algebraic curves and their invariants, including divisors, the genus, coherent c
 - [Theta functions on the Drinfeld upper half plane](theta-functions-on-the-drinfeld-upper-half-plane/README.md)
 - [Elliptic curve in Weierstrass form over a field of characteristic not 2 or 3: the projective curve y^2 = x^3 + ax + b with 4a^3 + 27b^2 ≠ 0, with its point at infinity](elliptic-curve-weierstrass.md)
 - [Moduli spaces of curves, cohomological field theories, Hurwitz numbers, and integrable hierarchies](moduli-of-curves/README.md)
+- [Cohomology of curves and Riemann–Roch](cohomology-of-curves-and-riemann-roch/README.md)
+- [Compactified Jacobians and autoduality](compactified-jacobians-and-autoduality/README.md)
+- [Line bundles and vector bundles on curves](line-bundles-and-vector-bundles-on-curves/README.md)
+- [Existence of linear series with nonnegative Brill–Noether number](brill-noether-nonempty.md)

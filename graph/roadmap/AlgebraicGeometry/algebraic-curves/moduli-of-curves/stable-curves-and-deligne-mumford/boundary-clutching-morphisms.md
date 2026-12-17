@@ -22,17 +22,17 @@ $$\xi_\Gamma \colon \overline{\mathcal{M}}_\Gamma := \prod_{x \in V(\Gamma)} \ov
 ## Depends on
 
 - [Deligne–Mumford–Knudsen compactification $\overline{\mathcal{M}}_{g,n}$](deligne-mumford-stack-of-stable-curves.md)
-- [Stable Graph](../../../not-yet-classified/universal-curve-stability/stable-graph.md)
+- [Stable Graph](../../compactified-jacobians-and-autoduality/universal-curve-stability/stable-graph.md)
 - [Curve Gluing](../../../not-yet-classified/stable-graph-curve-gluing/curve-gluing.md)
-- [Graph Clutching Data](../../../not-yet-classified/graph-clutching-models/graph-clutching-data.md)
+- [Graph Clutching Data](../graph-clutching-models/graph-clutching-data.md)
 
 ## Proof depends on
 
 - [Deligne–Mumford–Knudsen compactification $\overline{\mathcal{M}}_{g,n}$](deligne-mumford-stack-of-stable-curves.md)
 - [Dual graph assignment and finiteness of stable graphs of type $(g, n)$](dual-graph-finiteness-and-bounds.md)
-- [Stable Graph](../../../not-yet-classified/universal-curve-stability/stable-graph.md)
+- [Stable Graph](../../compactified-jacobians-and-autoduality/universal-curve-stability/stable-graph.md)
 - [Curve Gluing](../../../not-yet-classified/stable-graph-curve-gluing/curve-gluing.md)
-- [Graph Clutching Data](../../../not-yet-classified/graph-clutching-models/graph-clutching-data.md)
+- [Graph Clutching Data](../graph-clutching-models/graph-clutching-data.md)
 
 ## Sources
 

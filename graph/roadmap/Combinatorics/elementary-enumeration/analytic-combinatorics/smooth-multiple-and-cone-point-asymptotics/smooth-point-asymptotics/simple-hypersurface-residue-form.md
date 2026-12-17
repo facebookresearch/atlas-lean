@@ -6,7 +6,7 @@ In an open subset $U\subset(\mathbb C^*)^d$, let $Q$ and $A$ be holomorphic and 
 
 Statement prerequisites:
 
-- [Holomorphic Forms](../../../../../AlgebraicGeometry/not-yet-classified/holomorphic-de-rham/holomorphic-forms.md)
+- [Holomorphic Forms](../../../../../AlgebraicGeometry/hodge-theory/algebraic-and-holomorphic-de-rham-cohomology/holomorphic-de-rham/holomorphic-forms.md)
 
 ## Sources
 
