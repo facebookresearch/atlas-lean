@@ -32,10 +32,9 @@ the instance `S[t].1`. The same map serves every round and every sequence.
   with probability `p_t`; its expected number of mistakes is `∑_t |p_t - y_t|`.
   `integral_mistakes_eq_expectedMistakes`: if the predictions are independent, `ŷ_t` following
   the Bernoulli distribution of parameter `p_t`, the expected number of mistakes is
-  `expectedMistakes A S`. `expectedMistakes_le` and `expectedMistakes_lt`: it is at most the
-  number `∑_t 1[p_t ≠ y_t]` of rounds with `p_t ≠ y_t`, and smaller as soon as some `p_t` lies
-  strictly between `0` and `1`. `expectedMistakes_ofBool`: for a deterministic learner it is the
-  number of mistakes.
+  `expectedMistakes A S`. `expectedMistakes_lt`: it is strictly smaller than the number
+  `∑_t 1[p_t ≠ y_t]` of rounds with `p_t ≠ y_t` as soon as some `p_t` lies strictly between `0`
+  and `1`. `expectedMistakes_ofBool`: for a deterministic learner it is the number of mistakes.
 * `regret A H S`: `∑_t |p_t - y_t| - min_{h ∈ H} ∑_t |h(x_t) - y_t|`. The minimum is attained when
   `H` is nonempty, and is replaced by `0` for the empty class, a separate convention. For a nonempty
   class it is the largest of the differences
@@ -223,12 +222,6 @@ theorem abs_sub_toNat_lt_one (p : I) (y : Bool) (hp : (p : ℝ) ∈ Set.Ioo 0 1)
   rw [abs_lt]
   cases y <;> simp only [Bool.toNat_false, Bool.toNat_true, Nat.cast_zero, Nat.cast_one] <;>
     constructor <;> linarith
-
-/- The expected number of mistakes is at most the number of rounds with `p_t ≠ y_t`. -/
-theorem expectedMistakes_le (A : List (X × Bool) → X → I) (S : List (X × Bool)) :
-    expectedMistakes A S ≤
-      ∑ t : Fin S.length, if (A (S.take t) S[t].1 : ℝ) = S[t].2.toNat then 0 else 1 :=
-  Finset.sum_le_sum fun _ _ => abs_sub_toNat_le _ _
 
 /- The expected number of mistakes is less than the number of rounds with `p_t ≠ y_t` as soon as
 some `p_t` lies strictly between `0` and `1`: the latter is not the expected number of
