@@ -26,7 +26,9 @@ generating-function clauses reach the extraction in
 garbled form and are not stated), and the first clause of
 Proposition 8 (positions `1` and `2` of the entry `1` in
 the `(321, 3412)` class). All were verified by brute force
-for `n ≤ 7`.
+for `n ≤ 7`. The theorems `card_avoid_321_3412` and
+`card_avoid_321_3412_pos_zero_le` are proved in
+`MathlibExt.Combinatorics.Enumerative.Avoid3213412`.
 
 With the journal text (revisit): Propositions 4, 5, 6 for
 the vincular pattern `2143` (`HasVincular2143`; the
@@ -64,48 +66,13 @@ public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Algebra.Polynomial.Basic
 public import MathlibExt.Combinatorics.Enumerative.Avoid3214123PositionZero
 public import MathlibExt.Combinatorics.Enumerative.OddFibonacciIndecomposableNcnnEquivAvoid3213412
+public import MathlibExt.Combinatorics.Enumerative.Avoid3213412
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted
-
-/-- **$(321, 3412)$-avoiding permutations are counted by odd-indexed Fibonacci numbers.** For
-every $n \ge 1$, the number of permutations of $\{0, 1, \dots, n-1\}$ that avoid both patterns
-$321$ and $3412$, that is, contain neither of them, is the Fibonacci number $F_{2n-1}$, where
-$F_0 = 0$ and $F_1 = 1$.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", Proposition 7. -/
-theorem_wanted card_avoid_321_3412 (n : ℕ) (hn : 1 ≤ n) :
-    Nat.card {σ : Equiv.Perm (Fin n) //
-      ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412} =
-      Nat.fib (2 * n - 1)
-
-/-- **Smallest entry in the first two positions of $(321, 3412)$-avoiding permutations.** Let
-$n \ge 2$. Among the permutations $\sigma$ of $\{0, 1, \dots, n-1\}$ that avoid both patterns
-$321$ and $3412$, that is, contain neither of them, the number with $\sigma(0) = 0$ and the
-number with $\sigma(1) = 0$ are both equal to the Fibonacci number $F_{2n-3}$, where $F_0 = 0$
-and $F_1 = 1$.
-
-In the source's indexing from $1$, these are the permutations with $\sigma(1) = 1$ and with
-$\sigma(2) = 1$.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", Proposition 8. -/
-theorem_wanted card_avoid_321_3412_pos_zero_le (n : ℕ)
-    (hn : 2 ≤ n) :
-    Nat.card {σ : Equiv.Perm (Fin n) //
-      ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412 ∧
-        σ ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩ = ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩} =
-      Nat.fib (2 * n - 3) ∧
-    Nat.card {σ : Equiv.Perm (Fin n) //
-      ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412 ∧
-        σ ⟨1, hn⟩ = ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩} =
-      Nat.fib (2 * n - 3)
 
 /-! ### Revisit with the journal text: vincular `2143`,
 bijection partner classes -/
