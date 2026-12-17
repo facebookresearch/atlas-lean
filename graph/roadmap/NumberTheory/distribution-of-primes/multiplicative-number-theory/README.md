@@ -23,3 +23,7 @@ Erdős primitive-set sums, Behrend's logarithmic-density bound, Lichtman's odd-p
 - [Gamma-function upper bound for the Dickman function](dickman-gamma-bound.md)
 - [Entire Laplace transform of the Dickman function](dickman-entire-laplace-transform.md)
 - [Existence and uniqueness of the positive Dickman saddle point](dickman-positive-saddle-point.md)
+- [Lichtman’s set of rough multiples](lichtman-rough-multiples.md)
+- [Intersecting rough-multiple sets are nested](rough-multiples-intersection.md)
+- [Disjointness of shifted rough-multiple sets](lichtman-shifted-multiples-disjoint.md)
+- [Relative rough-multiple density for large largest prime factors](lichtman-rough-multiple-density-bound.md)
