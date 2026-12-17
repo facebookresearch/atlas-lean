@@ -49,7 +49,7 @@ Statement prerequisites:
 Proof prerequisites:
 
 - [Oriented cross product in Euclidean three-space](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
-- [An orthogonal map transforms cross products with its determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
+- [An orthogonal map transforms cross products with its determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/minors-and-cofactors/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
 - [Orthogonality of the cross product](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/inner-self-cross.md)
 - [The vector triple-product identity](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross-cross-eq-smul-sub-smul.md)
 - [The scalar triple product equals a determinant](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/inner-cross-eq-det.md): each orthonormal frame completed by its oriented cross product has determinant one.

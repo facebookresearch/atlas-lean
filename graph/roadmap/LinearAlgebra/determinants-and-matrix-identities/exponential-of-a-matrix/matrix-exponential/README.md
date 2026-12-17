@@ -18,4 +18,4 @@ If $A$ is diagonal with entries $\lambda_i$, then $e^A$ is diagonal with entries
 
 ## Related topics
 
-- [Eigenvalues and spectral norm of Hermitian matrices](../../eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/README.md)
+- [Eigenvalues and spectral norm of Hermitian matrices](../../../eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/README.md)

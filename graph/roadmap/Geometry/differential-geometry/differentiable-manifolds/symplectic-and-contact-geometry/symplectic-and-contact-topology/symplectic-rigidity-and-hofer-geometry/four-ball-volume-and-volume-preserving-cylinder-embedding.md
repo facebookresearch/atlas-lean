@@ -46,13 +46,13 @@ On $\mathbb R^4$ with coordinates $(x_1, y_1, x_2, y_2)$ and standard symplectic
 
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md)
 - [Standard Symplectic Form](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/standard-symplectic-form.md)
-- [Symplectic matrices have determinant one](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinant-of-symplectic-matrices/symplectic-matrix-det.md)
+- [Symplectic matrices have determinant one](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-special-matrices/determinant-of-symplectic-matrices/symplectic-matrix-det.md)
 
 ## Proof depends on
 
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md)
 - [Standard Symplectic Form](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/standard-symplectic-form.md)
-- [Symplectic matrices have determinant one](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinant-of-symplectic-matrices/symplectic-matrix-det.md)
+- [Symplectic matrices have determinant one](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-special-matrices/determinant-of-symplectic-matrices/symplectic-matrix-det.md)
 
 ## Sources
 

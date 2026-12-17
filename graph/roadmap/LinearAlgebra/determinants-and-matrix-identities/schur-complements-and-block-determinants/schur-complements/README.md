@@ -5,3 +5,4 @@
 - [A nonzero interior source changes the Schur energy](dot-product-from-blocks-mul-vec-ne-schur.md)
 - [Schur energy identity with a source term (reconstruction form)](dot-product-from-blocks-mul-vec-eq-schur.md)
 - [Schur energy identity with a source term](dot-product-from-blocks-mul-vec-eq-schur-2.md)
+- [Cauchy's bordered determinant formula](det-eq-corner-mul-det-sub-sum-adjugate.md)

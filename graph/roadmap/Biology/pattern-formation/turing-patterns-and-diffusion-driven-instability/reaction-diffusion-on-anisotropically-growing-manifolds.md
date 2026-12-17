@@ -54,7 +54,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Jacobi's formula](../../../LinearAlgebra/determinants-and-matrix-identities/jacobi-s-formula/jacobi-det-derivative.md)
+- [Jacobi's formula](../../../LinearAlgebra/determinants-and-matrix-identities/derivatives-of-determinants-and-inverses/jacobi-s-formula/jacobi-det-derivative.md)
 
 ## Sources
 

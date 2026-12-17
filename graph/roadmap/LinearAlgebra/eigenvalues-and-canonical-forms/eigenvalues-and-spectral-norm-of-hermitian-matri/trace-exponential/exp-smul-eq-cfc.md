@@ -8,7 +8,7 @@ where $f_\theta(A)$ is the standard matrix function given by the continuous func
 
 ## Background
 
-- [Determinant of the matrix exponential](../../../determinants-and-matrix-identities/matrix-exponential/matrix-det-exp-eq-exp-trace.md): background, the companion identity $\det e^A = e^{\operatorname{tr} A}$ for the same power-series exponential.
+- [Determinant of the matrix exponential](../../../determinants-and-matrix-identities/exponential-of-a-matrix/matrix-exponential/matrix-det-exp-eq-exp-trace.md): background, the companion identity $\det e^A = e^{\operatorname{tr} A}$ for the same power-series exponential.
 
 ## Sources
 

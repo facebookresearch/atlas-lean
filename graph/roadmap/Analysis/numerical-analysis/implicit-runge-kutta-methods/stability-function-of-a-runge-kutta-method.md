@@ -20,7 +20,7 @@ For part 1, the stage equations read $g = y_0 e + h\lambda A g$, so $g = y_0 (I 
 
 ## Proof depends on
 
-- [Multiplicative matrix determinant lemma for invertible matrices](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-determinant-lemma/det-add-vec-mul-vec-of-is-unit-det.md)
+- [Multiplicative matrix determinant lemma for invertible matrices](../../../LinearAlgebra/determinants-and-matrix-identities/schur-complements-and-block-determinants/matrix-determinant-lemma/det-add-vec-mul-vec-of-is-unit-det.md)
 
 ## Related topics
 

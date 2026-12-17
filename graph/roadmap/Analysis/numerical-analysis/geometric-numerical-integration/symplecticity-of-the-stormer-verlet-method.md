@@ -17,7 +17,7 @@ The method is the composition of the half kick $(p, q) \mapsto (p - \tfrac h2 \n
 ## Related topics
 
 - [Symplectic Runge–Kutta methods](symplectic-runge-kutta-methods.md)
-- [Symplectic matrices have determinant one](../../../LinearAlgebra/determinants-and-matrix-identities/determinant-of-symplectic-matrices/README.md): so the numerical flow preserves volume.
+- [Symplectic matrices have determinant one](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-special-matrices/determinant-of-symplectic-matrices/README.md): so the numerical flow preserves volume.
 
 ## Sources
 
