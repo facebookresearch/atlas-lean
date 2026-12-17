@@ -54,9 +54,9 @@ return $m$ on $m\mathbf{G} + \mathrm{trunc}(e')$, where $x$ and $y$ are drawn un
 words of weight $w$, $r_1$ and $r_2$ among those of weight $w_r$, and $e$ among those of weight
 $w_e$, all independently.
 
-The source's condition ([P. Gaborit et al., *Hamming Quasi-Cyclic (HQC)*, version 5.1 (§3.6,
-p. 40)][gaborit2026hqc]) is that the untruncated error $e'$ has Hamming weight at most $\Delta$;
-since $\mathrm{trunc}(e')$ has weight at most that of $e'$, it implies the condition here.
+The source's version (Gaborit et al., §3.6, p. 40) asks that the untruncated error $e'$ have
+Hamming weight at most $\Delta$; since $\mathrm{trunc}(e')$ has weight at most that of $e'$, it
+implies the condition here.
 
 Source: [P. Gaborit et al., *Hamming Quasi-Cyclic (HQC)*, version 5.1 (§3.6, the correctness
 paragraph, p. 40; §6.2.2, Definition 6.2.1 and the discussion after it, p. 64)][gaborit2026hqc]. -/
