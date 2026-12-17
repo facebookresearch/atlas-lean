@@ -8,3 +8,6 @@ These pages cover the tangential Fourier modes of the upper half-plane Robin pro
 - [Zero-frequency condition for inward Neumann data](zero-frequency-condition-for-inward-neumann-data.md)
 - [Logarithmic potential for inward Neumann data](logarithmic-potential-for-inward-neumann-data.md)
 - [Total inward flux and horizontal logarithmic growth](total-inward-flux-and-horizontal-logarithmic-growth.md)
+- [Fourier transform of a first tangential derivative](tangential-fourier-first-derivative.md)
+- [Fourier transform of a second tangential derivative](tangential-fourier-second-derivative.md)
+- [Exponential basis for the height equation at nonzero frequency](height-equation-exponential-basis.md)
