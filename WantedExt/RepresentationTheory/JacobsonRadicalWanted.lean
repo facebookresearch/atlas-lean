@@ -19,10 +19,9 @@ universe u v
 namespace WantedExt.RepresentationTheory.JacobsonRadical
 
 /-- **The radical consists of the elements annihilating every simple module.**
-Let `A` be a ring with identity and `a : A`. Then `a` belongs to every maximal left
-ideal of `A` if and only if `a • x = 0` for every simple left `A`-module `S` and
-every `x : S`.
-The module carriers range over `Type (max u v)`, where `A : Type u` and `v` is arbitrary.
+Let $A$ be a ring with identity and $a \in A$. Then $a$ belongs to every maximal left
+ideal of $A$ if and only if $a x = 0$ for every simple left $A$-module $S$ and every
+$x \in S$. The modules $S$ range over every universe at least as large as that of $A$.
 
 Source: Peter Webb, *A Course in Finite Group Representation Theory*, author's
 prepublication version of 23 February 2016, §6.3, Proposition 6.3.2(1), p. 91,
