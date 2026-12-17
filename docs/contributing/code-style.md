@@ -78,15 +78,15 @@ original source it names.
 
 CI checks every tracked Lean file outside `autoform/` with
 `scripts/check_copyright.py --all`; `scripts/check_copyright.py --fix FILE...`
-adds the Meta header.
-
-The Lean files under `autoform/` are AutoformBot's data, not library code:
-probe templates whose leading imports the engine reads back, and test fixture
-projects whose bytes its tests pin. A header would break both, so they carry
-none.
+adds the Meta header. The Lean files under `autoform/` are AutoformBot's probe
+templates and test fixtures, whose bytes its tools read back, so they carry no
+header.
 
 ## Keep the repository clean
 
 Add or change Markdown only when the task needs it. Never commit memories,
 notes, plans, reports, logs or other agent working files. Documentation an
 agent wrote that nobody needs is removed.
+
+A diagram uses the names of the page it illustrates and holds no timing or
+limit, which would go stale.

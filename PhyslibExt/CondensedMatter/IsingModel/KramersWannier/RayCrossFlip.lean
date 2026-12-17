@@ -140,6 +140,23 @@ lemma rpc_rayEdge_horizontalStep (u v : Site 2) (h0 : v 0 = u 0 + 1) (h1 : v 1 =
           · rw [hq]; simp only [Matrix.cons_val_one, Matrix.cons_val_fin_one]; omega
           · rw [hp]; simp only [Matrix.cons_val_one, Matrix.cons_val_fin_one]; omega
 
+/-- If `¬ P e` and, on every element `x` of `l`, `Q x ↔ P x ∨ x = e`, then the number of elements
+of `l` satisfying `Q` is the number satisfying `P` plus the number of occurrences of `e`. -/
+private lemma rpc_countP_split {α : Type*} [DecidableEq α] (P Q : α → Prop) [DecidablePred P]
+    [DecidablePred Q] (e : α) (hP : ¬ P e) (l : List α) (h : ∀ x ∈ l, Q x ↔ (P x ∨ x = e)) :
+    l.countP (fun x => decide (Q x)) = l.countP (fun x => decide (P x)) + l.count e := by
+  rw [List.countP_eq_countP_filter_add l (fun x => decide (Q x)) (fun x => decide (P x)),
+    List.countP_filter, List.countP_filter, List.count_eq_countP]
+  congr 1
+  · refine List.countP_congr fun x hx => ?_
+    have hne : P x → x ≠ e := fun hPx hxe => hP (hxe ▸ hPx)
+    simp [h x hx]
+    tauto
+  · refine List.countP_congr fun x hx => ?_
+    by_cases hxe : x = e
+    · subst hxe; simp [hP, (h x hx).mpr (Or.inr rfl)]
+    · simp [h x hx, hxe]
+
 open Classical in
 /-- Ray counts of `v = u + (1, 0)` and `u` on a list of lattice edges differ by the count of
 `rpc_hCrossEdge u`. -/
@@ -148,31 +165,10 @@ lemma rpc_rayCount_edges_split (u v : Site 2) (h0 : v 0 = u 0 + 1) (h1 : v 1 = u
     l.countP (fun e => decide (jec_rayEdge v e)) =
       l.countP (fun e => decide (jec_rayEdge u e)) + l.count (rpc_hCrossEdge u) := by
   classical
-  induction l with
-  | nil => simp
-  | cons a t ih =>
-    have ih' := ih (fun e he => hl e (List.mem_cons_of_mem a he))
-    obtain ⟨p, q, rfl, hadj⟩ := hl a (List.mem_cons_self ..)
-    rw [List.countP_cons, List.countP_cons, List.count_cons]
-    have hdich := rpc_rayEdge_horizontalStep u v h0 h1 hadj
-    have hexcl : ¬ (jec_rayEdge u s(p, q) ∧ s(p, q) = rpc_hCrossEdge u) := by
-      rintro ⟨hru, heq⟩
-      exact rpc_hCrossEdge_isRayEdge_left u (heq ▸ hru)
-    by_cases hru : jec_rayEdge u s(p, q)
-    · have hrv : jec_rayEdge v s(p, q) := hdich.mpr (Or.inl hru)
-      have hne : s(p, q) ≠ rpc_hCrossEdge u := fun h => hexcl ⟨hru, h⟩
-      rw [ite_eq_left (by simp [hrv]), ite_eq_left (by simp [hru])]
-      rw [ih']; simp only [beq_iff_eq, hne, ite_false]; omega
-    · by_cases hcross : s(p, q) = rpc_hCrossEdge u
-      · have hrv : jec_rayEdge v s(p, q) := hdich.mpr (Or.inr hcross)
-        rw [ite_eq_left (by simp [hrv]), ite_eq_right (by simp [hru])]
-        rw [ih']; simp only [beq_iff_eq, hcross, ite_eq_left]; omega
-      · have hrv : ¬ jec_rayEdge v s(p, q) := by
-          intro h; rcases hdich.mp h with h' | h'
-          · exact hru h'
-          · exact hcross h'
-        rw [ite_eq_right (by simp [hrv]), ite_eq_right (by simp [hru])]
-        rw [ih']; simp only [beq_iff_eq, hcross, ite_false]; omega
+  exact rpc_countP_split (jec_rayEdge u) (jec_rayEdge v) (rpc_hCrossEdge u)
+    (rpc_hCrossEdge_isRayEdge_left u) l (fun e he => by
+      obtain ⟨p, q, rfl, hadj⟩ := hl e he
+      exact rpc_rayEdge_horizontalStep u v h0 h1 hadj)
 
 /-- The ray count of `u + (1, 0)` exceeds that of `u` by the number of traversals of
 `rpc_hCrossEdge u`. -/
@@ -261,31 +257,10 @@ lemma rpc_wallCount_edges_split (u v : Site 2) (h0 : v 0 = u 0) (h1 : v 1 = u 1 
     l.countP (fun e => decide (jec_wallEdge v e)) =
       l.countP (fun e => decide (jec_wallEdge u e)) + l.count (rpc_vCrossEdge u) := by
   classical
-  induction l with
-  | nil => simp
-  | cons a t ih =>
-    have ih' := ih (fun e he => hl e (List.mem_cons_of_mem a he))
-    obtain ⟨p, q, rfl, hadj⟩ := hl a (List.mem_cons_self ..)
-    rw [List.countP_cons, List.countP_cons, List.count_cons]
-    have hdich := rpc_wallEdge_verticalStep u v h0 h1 hadj
-    have hexcl : ¬ (jec_wallEdge u s(p, q) ∧ s(p, q) = rpc_vCrossEdge u) := by
-      rintro ⟨hwu, heq⟩
-      exact rpc_vCrossEdge_isWallEdge_left u (heq ▸ hwu)
-    by_cases hwu : jec_wallEdge u s(p, q)
-    · have hwv : jec_wallEdge v s(p, q) := hdich.mpr (Or.inl hwu)
-      have hne : s(p, q) ≠ rpc_vCrossEdge u := fun h => hexcl ⟨hwu, h⟩
-      rw [ite_eq_left (by simp [hwv]), ite_eq_left (by simp [hwu])]
-      rw [ih']; simp only [beq_iff_eq, hne, ite_false]; omega
-    · by_cases hcross : s(p, q) = rpc_vCrossEdge u
-      · have hwv : jec_wallEdge v s(p, q) := hdich.mpr (Or.inr hcross)
-        rw [ite_eq_left (by simp [hwv]), ite_eq_right (by simp [hwu])]
-        rw [ih']; simp only [beq_iff_eq, hcross, ite_true]; omega
-      · have hwv : ¬ jec_wallEdge v s(p, q) := by
-          intro h; rcases hdich.mp h with h' | h'
-          · exact hwu h'
-          · exact hcross h'
-        rw [ite_eq_right (by simp [hwv]), ite_eq_right (by simp [hwu])]
-        rw [ih']; simp only [beq_iff_eq, hcross, ite_false]; omega
+  exact rpc_countP_split (jec_wallEdge u) (jec_wallEdge v) (rpc_vCrossEdge u)
+    (rpc_vCrossEdge_isWallEdge_left u) l (fun e he => by
+      obtain ⟨p, q, rfl, hadj⟩ := hl e he
+      exact rpc_wallEdge_verticalStep u v h0 h1 hadj)
 
 /-- The wall count of `u + (0, 1)` exceeds that of `u` by the number of traversals of
 `rpc_vCrossEdge u`. -/

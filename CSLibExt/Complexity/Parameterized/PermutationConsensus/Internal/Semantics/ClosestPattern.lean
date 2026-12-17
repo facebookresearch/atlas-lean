@@ -24,13 +24,6 @@ variable {α β : Type*} [DecidableEq α]
 abbrev swapImage (e : β ↪ α) (i : β) (z : α) : β ↪ α :=
   e.trans (swap (e i) z).toEmbedding
 
-lemma swapImage_self (e : β ↪ α) (i : β) (z : α) : swapImage e i z i = z :=
-  swap_apply_left _ _
-
-lemma swapImage_other (e : β ↪ α) (i j : β) (z : α)
-    (hji : j ≠ i) (hz : z ∉ Set.range e) : swapImage e i z j = e j := by
-  exact swap_apply_of_ne_of_ne (fun h => hji (e.injective h)) (fun h => hz ⟨j,h⟩)
-
 -- Realization of a fixed permutation pattern respects replacement of one
 -- slot label by a previously unused label.
 lemma viaEmbedding_swapImage (p : Perm β) (e : β ↪ α) (i : β) (z : α) :

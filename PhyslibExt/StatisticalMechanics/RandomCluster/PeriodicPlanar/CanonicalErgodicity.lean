@@ -73,6 +73,7 @@ noncomputable def PeriodicGraph.bufferedEdgeWindow (P : PeriodicGraph V) (N : �
     Set (Sym2 V) :=
   Set.range (P.edgeIncl (P.bufferedRadius N))
 
+omit [Countable V] in
 lemma PeriodicGraph.bufferedEdgeWindow_mono (P : PeriodicGraph V) :
     Monotone P.bufferedEdgeWindow := by
   intro N M hNM e he
@@ -115,6 +116,7 @@ lemma PeriodicGraph.edgeIncl_range_mono (P : PeriodicGraph V)
       let yM : P.BufferedVertex M := P.bufferedVertexInclLE hNM y
       exact ⟨s(xM, yM), rfl⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.isClopen_eq_bufferedCylinder
     (P : PeriodicGraph V) (A : Set (ConfigSpace (Sym2 V))) (hA : IsClopen A) :
     ∃ (N : ℕ) (S : Set (ConfigSpace (Sym2 (P.BufferedVertex N)))),
@@ -490,6 +492,7 @@ lemma PeriodicGraph.mem_edgeVertexFinset_of_mem
   rw [PeriodicGraph.edgeVertexFinset, Finset.mem_biUnion]
   exact ⟨e, he, by simpa using hx⟩
 
+omit [Countable V] [DecidableEq V] in
 private lemma exists_finset_abs_bound
     (S : Finset V) (f : V → ℝ) :
     ∃ R : ℝ, 0 ≤ R ∧ ∀ x ∈ S, |f x| ≤ R := by
@@ -498,6 +501,7 @@ private lemma exists_finset_abs_bound
   intro x hx
   exact Finset.single_le_sum (fun y _ => abs_nonneg (f y)) hx
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.bufferedEdgeWindow_escape
     {P : PeriodicGraph V} (E : PeriodicPlaneEmbedding P)
     (F : Finset (Sym2 V)) (k : ℕ) :

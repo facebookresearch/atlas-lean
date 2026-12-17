@@ -84,7 +84,7 @@ theorem pkc_kkl_logGain_largeInfl {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     have hLog : 4 * (p * (1 - p)) * Real.log (1 / r) ≤ 2 := le_of_eq hr0bal
     exact pen_logGain_assembly (V := V) (D := D) (T := T) (δ := δ)
       (L := Real.log (1 / r)) (pp := p * (1 - p)) (M := M)
-      hVpos hDpos hTnn hδnn (by nlinarith [hp0, hp1] : (0:ℝ) ≤ p * (1 - p)) hMeq
+      hVpos hDpos hTnn hδnn hMeq
       hextVDM hDampV hLog
 
 /-- The threshold location is at most `exp(-2)` away from `1/2` in the
@@ -129,7 +129,7 @@ theorem pkc_kklHC_of_hard {q : ℝ} (H : esa_DampingHard q)
 
 theorem pkc_sharpThreshold_of_hard {q : ℝ} (hq1 : q ≤ 1) (H : esa_DampingHard q)
     {E : Type} [Fintype E] [DecidableEq E] [Nonempty E]
-    (A : Set (ConfigSpace E)) [DecidablePred (· ∈ A)] (hA : IsIncreasing A)
+    (A : Set (ConfigSpace E)) (hA : IsIncreasing A)
     {v₀ L : ℝ} (hq : (1 : ℝ) / 2 ≤ q) (hv0 : 0 ≤ v₀) (hL : 0 ≤ L)
     (hhalf : StatMech.prob (1 / 2) A = 1 / 2)
     (hvar : ∀ p ∈ interior (Set.Icc (1 / 2 : ℝ) q),

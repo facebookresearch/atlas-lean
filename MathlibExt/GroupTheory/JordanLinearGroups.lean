@@ -964,7 +964,7 @@ private theorem jl_near_one_closure_comm (n : ℕ)
 
 /-- The near-identity closure is normalized by `G`. -/
 private theorem jl_near_one_closure_normal (n : ℕ)
-    (G : Subgroup (Matrix.GeneralLinearGroup (Fin n) ℂ)) [Finite ↥G]
+    (G : Subgroup (Matrix.GeneralLinearGroup (Fin n) ℂ))
     (hall : ∀ g : ↥G, ((((g : Matrix.GeneralLinearGroup (Fin n) ℂ))) :
       Matrix (Fin n) (Fin n) ℂ) ∈ unitary (Matrix (Fin n) (Fin n) ℂ))
     (g : Matrix.GeneralLinearGroup (Fin n) ℂ) (hg : g ∈ G)
@@ -1075,7 +1075,7 @@ private theorem jl_cover_unitary (n : ℕ) :
 
 /-- Index bound by the cover cardinality. -/
 private theorem jl_relIndex_le (n : ℕ)
-    (G : Subgroup (Matrix.GeneralLinearGroup (Fin n) ℂ)) [Finite ↥G]
+    (G : Subgroup (Matrix.GeneralLinearGroup (Fin n) ℂ))
     (hall : ∀ g : ↥G, ((((g : Matrix.GeneralLinearGroup (Fin n) ℂ))) :
       Matrix (Fin n) (Fin n) ℂ) ∈ unitary (Matrix (Fin n) (Fin n) ℂ))
     (N : Finset (Matrix (Fin n) (Fin n) ℂ))

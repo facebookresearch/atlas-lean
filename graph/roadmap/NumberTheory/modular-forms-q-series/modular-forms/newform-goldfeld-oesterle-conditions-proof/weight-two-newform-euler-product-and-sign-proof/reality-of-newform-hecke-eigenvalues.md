@@ -8,7 +8,7 @@ Then $a_p$ is a real number for every prime $p \nmid N$.
 
 The source's claims beyond the statement above.
 
-- Oesterlé, §2.1 (pp. 312–313), for a normalised newform $f = \sum a_n q^n$ of weight $2$ and level $N$ on $\Gamma_0(N)$: "Lorsque $p^2$ divise $N$, $a_p$ est nul ; lorsque $N$ est multiple de $p$ mais pas de $p^2$, $a_p$ est égal à $1$ ou à $-1$."
+- Oesterlé, §2.1 (pp. 312–313), for a normalised newform $f = \sum a_n q^n$ of weight $2$ and level $N$ on $\Gamma_0(N)$: $a_p$ vanishes when $p^2$ divides $N$, and $a_p$ is $1$ or $-1$ when $p$ divides $N$ but $p^2$ does not.
 
 ## Sources
 
