@@ -17,13 +17,13 @@ For $t\ge\tau/2$, a streamline has exited by $t$ exactly when $r^2/R^2\le1-\tau/
 Statement prerequisites:
 
 - [Exit-age distribution of a steady flow](exit-age-distribution.md)
-- [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-velocity.md)
-- [Mean pipe velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-mean-velocity-eq.md)
+- [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/pipe-and-channel-flow/laminar-flow-ports/pipe-poiseuille-velocity.md)
+- [Mean pipe velocity](../../../Physics/fluid-mechanics/pipe-and-channel-flow/laminar-flow-ports/pipe-mean-velocity-eq.md)
 
 Proof prerequisites:
 
 - [Exit-age distribution of a steady flow](exit-age-distribution.md), for flux rather than area weighting.
-- [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-velocity.md) and [mean pipe velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-mean-velocity-eq.md), for the normalized profile.
+- [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/pipe-and-channel-flow/laminar-flow-ports/pipe-poiseuille-velocity.md) and [mean pipe velocity](../../../Physics/fluid-mechanics/pipe-and-channel-flow/laminar-flow-ports/pipe-mean-velocity-eq.md), for the normalized profile.
 
 ## Sources
 
