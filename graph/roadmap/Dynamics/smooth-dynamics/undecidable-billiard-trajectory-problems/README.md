@@ -16,3 +16,5 @@ Planar billiard tables whose trajectories simulate Turing machines, so that peri
 - [Rational Approximation](rational-approximation.md)
 - [Is Computable Point](is-computable-point.md)
 - [Is Computable Direction](is-computable-direction.md)
+- [Cantor encoding of a binary tape and its head position](cantor-tape-and-head-encoding.md)
+- [Cantor cylinders select a prescribed output window](cantor-blocks-for-output-patterns.md)
