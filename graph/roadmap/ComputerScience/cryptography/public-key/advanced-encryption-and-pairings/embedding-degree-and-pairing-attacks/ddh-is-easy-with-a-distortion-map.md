@@ -16,11 +16,14 @@ Consequently the test $D$ that, given $([a]P,[b]P,[c]P)$, outputs whether the tw
 
 ## Proof depends on
 
-None.
+
+- [A nontrivial prime-order pairing decides Diffie–Hellman triples](prime-order-pairing-ddh.md)
 
 ## Expansion
 
-Let $\zeta=e(P,\psi(P))$, of order $r$. Since $\psi$ is a homomorphism, $\psi([b]P)=[b]\psi(P)$, and bilinearity gives $e([a]P,[b]\psi(P))=\zeta^{ab}$ and $e(P,[c]\psi(P))=\zeta^c$, which agree iff $ab\equiv c\pmod r$ because $\zeta$ has order $r$. Calculation of the advantage: in the DDH experiment of the [DDH advantage](../../elgamal-encryption/ddh-advantage.md), where the third exponent of a random triple is uniform in $\mathbb{Z}/r\mathbb{Z}$ and independent of $a,b$, the test accepts a real triple with probability $1$ and a random triple with probability exactly $1/r$ (for each $a,b$ just one residue $c$ is accepted), so its DDH advantage in $\langle P\rangle$ is $1-1/r$. This value is specific to that experiment: drawing the third exponent only among invalid residues would give random-side acceptance $0$.
+Apply the [prime-order pairing comparison](prime-order-pairing-ddh.md) to $B(U,V)=e(U,\psi(V))$ on $G=\langle P\rangle$, with values in $\mu_r$. The homomorphism identity $\psi([n]V)=[n]\psi(V)$ for integers $n$ and the bilinearity of $e$ give $B([m]U,[n]V)=B(U,V)^{mn}$. The distortion condition gives $B(P,P)\ne 1$, so $B$ is not identically $1$. In the comparison, the diagonal value $\zeta=B(P,P)$ has order $r$, and the two pairing values are $\zeta^{ab}$ and $\zeta^c$. Their equality is equivalent to $r$ dividing $ab-c$.
+
+For the [DDH advantage](../../elgamal-encryption/ddh-advantage.md) on $G$, sample $a,b$ independently and uniformly from $\mathbb Z/r\mathbb Z$. Set $c=ab$ for a real triple, and sample $c$ independently and uniformly from all $r$ residues for a random triple. The test accepts a real triple with probability $1$ and a random triple with probability $1/r$, since for each $a,b$ exactly one residue $c$ is accepted. The absolute difference of these probabilities is $1-1/r$. If the random sampler instead draws $c$ only from residues other than $ab$, the random-side acceptance probability is $0$.
 
 ## Sources
 
