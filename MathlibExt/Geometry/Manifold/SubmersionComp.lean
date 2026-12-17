@@ -191,7 +191,7 @@ private lemma submersionCompDomChart_mem_maximalAtlas [I.Boundaryless] [J.Bounda
   · rw [submersionCompDomChart, ← OpenPartialHomeomorph.trans_assoc]
     exact (contDiffGroupoid n I).trans hcompat.2 hL
 
-private lemma submersionCompEquiv_fst_eq [I.Boundaryless]
+private lemma submersionCompEquiv_fst_eq
     {F : Type u} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     {f : M → N} {x y : M} (hf : IsSubmersionAtOfComplement F I J n f x)
     (hy : y ∈ hf.domChart.source) :

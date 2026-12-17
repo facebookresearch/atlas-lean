@@ -12,7 +12,7 @@ The zero algebra is residually finite-dimensional vacuously: it has no nonzero e
 
 ## Remarks
 
-**The source's version.** Fritz, Proposition 2.13: "The Connes Embedding Problem has a positive answer if and only if the free hypergraph C*-algebra associated to Figure 2 is residually finite-dimensional." (italics not reproduced).
+**The source's version.** Fritz, Proposition 2.13: residual finite-dimensionality of the free hypergraph C*-algebra attached to Figure 2 is equivalent to a positive solution of the Connes Embedding Problem.
 
 ## Depends on
 

@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Unsigned discrepancies on two-label tests
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, statistical difference measured by events, p. 169. Vadhan defines statistical difference using event probabilities. The inverse with observations restricted to pairs and the exceptional size are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](
+https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §6.1.1, statistical difference measured by events, p. 169.
+Vadhan defines statistical difference using event probabilities. This test evaluates the
+absolute gap on two distinct Boolean labels. -/
 
 open MathlibExt.Probability.UnsignedPairEventDiscrepancy
 namespace UnsignedPairEventDiscrepancyTest

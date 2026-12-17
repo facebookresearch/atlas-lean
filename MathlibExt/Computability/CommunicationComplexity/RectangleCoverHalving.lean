@@ -23,7 +23,7 @@ meets the column sides of at most half the family. Intersections are counted by 
 rectangles within $\mathcal B$ need not be distinct or disjoint.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644) (not read; unverified).
 The statement and proof here are this formalization’s own. -/
 theorem rectangle_halving_choice {X Y ι : Type*} [Fintype ι] (f : X → Y → Bool)
     (R : Rectangle X Y) (B : ι → Rectangle X Y) {x : X} {y : Y} (hxy : (x, y) ∈ R.points)

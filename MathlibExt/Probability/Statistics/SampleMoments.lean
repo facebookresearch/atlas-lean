@@ -51,6 +51,13 @@ open scoped BigOperators ENNReal
 
 namespace MathlibExt.Probability
 
+/-- A finite sum of `L²` real functions, divided by a constant `c`, is in `L²`. -/
+private lemma memLp_sum_div {Ω ι : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    (s : Finset ι) (f : ι → Ω → ℝ) (hf : ∀ i ∈ s, MemLp (f i) 2 μ) (c : ℝ) :
+    MemLp (fun ω => (∑ i ∈ s, f i ω) / c) 2 μ := by
+  simp only [div_eq_inv_mul]
+  exact (memLp_finsetSum s hf).const_mul _
+
 /-- **The sample variance of a finite pairwise-independent i.i.d. family is integrable
 and unbiased.** For `n ≥ 2` pairwise independent, identically distributed, square-integrable
 real observations `X i`, `i : Fin n`, with common law that of `X i0`, the sample variance
@@ -79,9 +86,8 @@ theorem integral_sampleVariance_of_pairwise_iid_fin
   have hsq : ∀ i, Integrable (fun ω => X i ω ^ 2) μ := fun i => (hMemLp' i).integrable_sq
   have hSumSq : Integrable (fun ω => ∑ i, X i ω ^ 2) μ :=
     integrable_finsetSum _ (fun i _ => hsq i)
-  have hMean : MemLp (fun ω => (∑ j, X j ω) / (n : ℝ)) 2 μ := by
-    simp only [div_eq_inv_mul]
-    exact (memLp_finsetSum _ (fun i _ => hMemLp' i)).const_mul _
+  have hMean : MemLp (fun ω => (∑ j, X j ω) / (n : ℝ)) 2 μ :=
+    memLp_sum_div Finset.univ X (fun i _ => hMemLp' i) n
   have hMeanSq : Integrable (fun ω => ((∑ j, X j ω) / (n : ℝ)) ^ 2) μ :=
     hMean.integrable_sq
   have hVarMean : variance (fun ω => (∑ j, X j ω) / (n : ℝ)) μ = variance (X i0) μ / n := by
@@ -209,26 +215,16 @@ theorem isUnbiased_sampleMean_of_common_mean
       (fun ω => FiniteProbability.sampleMean (fun i : Fin n => X i ω))
       (fun _ : Unit => (⟨μ, inferInstance⟩ : ProbabilityMeasure Ω))
       (fun _ => mu) := by
-  have hSM : (fun ω => FiniteProbability.sampleMean (fun i : Fin n => X i ω))
-      = (fun ω => (∑ i ∈ Finset.range n, X i ω) / (n : ℝ)) := by
-    funext ω
-    rw [FiniteProbability.sampleMean_eq_sum_div, Fintype.card_fin,
-      Fin.sum_univ_eq_sum_range (fun i => X i ω) n]
-  rw [hSM]
   have _ : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-  have hXb : Integrable (fun ω => (∑ i ∈ Finset.range n, X i ω) / (n : ℝ)) μ :=
-    (integrable_finsetSum _ (fun i _ => hInt i)).div_const _
-  have hmean : ∫ ω, (∑ i ∈ Finset.range n, X i ω) / (n : ℝ) ∂μ = mu := by
-    have hgen := integral_sample_mean (ι := Fin n) (X := fun i : Fin n => X i.val)
-      (mu := mu) (fun i => hInt i.val) (fun i => hMean i.val)
-    rw [Fintype.card_fin] at hgen
-    have hfun : (fun ω => (∑ i ∈ Finset.range n, X i ω) / (n : ℝ))
-        = fun ω => (∑ i : Fin n, X i.val ω) / (n : ℝ) := by
-      funext ω
-      congr 1
-      exact (Fin.sum_univ_eq_sum_range (fun i => X i ω) n).symm
-    rw [hfun]
-    exact hgen
+  have hSM : (fun ω => FiniteProbability.sampleMean (fun i : Fin n => X i ω))
+      = fun ω => (∑ i : Fin n, X i ω) / (Fintype.card (Fin n) : ℝ) :=
+    funext fun ω => FiniteProbability.sampleMean_eq_sum_div _
+  rw [hSM]
+  have hXb : Integrable
+      (fun ω => (∑ i : Fin n, X i ω) / (Fintype.card (Fin n) : ℝ)) μ :=
+    (integrable_finsetSum Finset.univ (fun (i : Fin n) _ => hInt i)).div_const _
+  have hmean : ∫ ω, (∑ i : Fin n, X i ω) / (Fintype.card (Fin n) : ℝ) ∂μ = mu :=
+    integral_sample_mean (fun (i : Fin n) => hInt i) (fun i => hMean i)
   exact fun _ => ⟨hXb, hmean⟩
 
 /-- **Sample mean family unbiasedness.** For square-integrable identically
@@ -276,19 +272,8 @@ theorem familyMeanSquaredError_sampleMean_of_iid
     rw [FiniteProbability.sampleMean_eq_sum_div, Fintype.card_fin,
       Fin.sum_univ_eq_sum_range (fun i => X i ω) n]
   have hMem : ∀ i, MemLp (X i) 2 μ := fun i => (hIdent i).memLp_iff.mpr hMemLp
-  have hsum : MemLp (fun ω => ∑ i ∈ Finset.range n, X i ω) 2 μ :=
-    memLp_finsetSum (Finset.range n) (fun i _ => hMem i)
-  have hfunsmul : (fun ω => (∑ i ∈ Finset.range n, X i ω) / (n : ℝ))
-      = (n : ℝ)⁻¹ • (fun ω => ∑ i ∈ Finset.range n, X i ω) := by
-    funext ω
-    simp only [Pi.smul_apply, smul_eq_mul]
-    rw [div_eq_mul_inv, mul_comm]
-  have hXb : MemLp (fun ω => (∑ i ∈ Finset.range n, X i ω) / (n : ℝ)) 2 μ := by
-    rw [hfunsmul]
-    exact hsum.const_smul _
-  have hXbsub : MemLp (fun x => (∑ i ∈ Finset.range n, X i x) / (n : ℝ)
-      - ∫ ω, X 0 ω ∂μ) 2 μ :=
-    hXb.sub (memLp_const (∫ ω, X 0 ω ∂μ))
+  have hXb : MemLp (fun ω => (∑ i ∈ Finset.range n, X i ω) / (n : ℝ)) 2 μ :=
+    memLp_sum_div (Finset.range n) X (fun i _ => hMem i) n
   have hunb := isUnbiased_sampleMean_family X hIdent hMemLp n hn
   have hXbc := hXb
   rw [← hSM] at hXbc
