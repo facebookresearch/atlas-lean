@@ -15,6 +15,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -136,3 +137,121 @@ example : (∀ t ≥ 0, 0 < decayPath t ()) ∧ ∃ M, ∀ t ≥ 0, decayPath t 
   obtain ⟨hpos, M, hM⟩ := pos_and_bounded a b d C hstd hbdry decayPath
     (fun t _ => decay_solution t) (fun _ => Real.exp_pos _)
   exact ⟨fun t ht => hpos t ht (), M, fun t ht => hM t ht ()⟩
+
+open WantedExt.Biology.Neuroscience.CohenGrossbergWanted (tendsto_equilibrium)
+
+-- A decaying neuron crosses its positive threshold at t = 1 and tends to the
+-- boundary equilibrium. Its signal is smooth, zero below threshold and active above.
+private noncomputable def gatedSignal (r : ℝ) : ℝ := expNegInvGlue (r - 1 / 2)
+
+private lemma gatedSignal_deriv_pos {r : ℝ} (hr : 1 / 2 < r) : 0 < deriv gatedSignal r := by
+  have h : HasDerivAt expNegInvGlue ((r - 1 / 2)⁻¹ ^ 2 * expNegInvGlue (r - 1 / 2))
+      (r - 1 / 2) := by
+    simpa using expNegInvGlue.hasDerivAt_polynomial_eval_inv_mul 1 (r - 1 / 2)
+  have hd := h.comp r ((hasDerivAt_id' r).sub_const (1 / 2))
+  change 0 < deriv (expNegInvGlue ∘ (fun x => x - 1 / 2)) r
+  rw [hd.deriv, mul_one]
+  exact mul_pos (sq_pos_of_pos (inv_pos.2 (sub_pos.2 hr))) (expNegInvGlue.pos_of_pos (sub_pos.2 hr))
+
+private noncomputable def rationalPath (t : ℝ) : Unit → ℝ := fun _ => (1 + t)⁻¹
+
+example : 0 < gatedSignal (rationalPath 0 ()) ∧ gatedSignal (rationalPath 1 ()) = 0 := by
+  constructor
+  · apply expNegInvGlue.pos_of_pos
+    norm_num [rationalPath]
+  · apply expNegInvGlue.zero_of_nonpos
+    norm_num [rationalPath]
+
+example : Tendsto rationalPath atTop (𝓝 0) := by
+  let a : Unit → ℝ → ℝ := fun _ => id
+  let b : Unit → ℝ → ℝ := fun _ r => -r
+  let d : Unit → ℝ → ℝ := fun _ => gatedSignal
+  let C : Matrix Unit Unit ℝ := 0
+  have hstd : StandingHypotheses a b d C :=
+    ⟨by simp [C], by simp [C], fun _ => continuous_id.continuousOn, fun _ _ h => h,
+      fun _ => continuous_neg.continuousOn, fun _ _ _ => expNegInvGlue.nonneg _,
+      fun _ => ((expNegInvGlue.contDiff (n := 1)).differentiable one_ne_zero |>.comp
+        (differentiable_id.sub_const (1 / 2))).differentiableOn,
+      fun _ _ _ _ _ h => expNegInvGlue.monotone (sub_le_sub_right h _)⟩
+  have hbdry : BoundaryHypotheses a b d C := by
+    refine ⟨fun _ => ⟨-1, by norm_num, ?_⟩, fun _ => Or.inr ⟨⟨0, ?_⟩, 1, zero_lt_one,
+      lintegral_one_div_Ioc⟩⟩
+    · filter_upwards [eventually_ge_atTop (1 : ℝ)] with r hr
+      simpa [b, C] using neg_le_neg hr
+    · simpa [b] using (continuous_neg.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
+  have hx (t : ℝ) (ht : 0 ≤ t) : HasDerivWithinAt rationalPath
+      (field a b d C (rationalPath t)) (Set.Ici 0) t := by
+    rw [hasDerivWithinAt_pi]
+    intro i
+    have h := (((hasDerivAt_id' t).const_add (1 : ℝ)).inv (by linarith : 1 + t ≠ 0))
+    convert h.hasDerivWithinAt using 1
+    · rfl
+    simp [field, a, b, C, rationalPath, div_eq_mul_inv, sq]
+  obtain ⟨e, _, he, hlim⟩ := tendsto_equilibrium
+    a b d C hstd hbdry (fun _ => 1 / 2) (fun _ => by norm_num)
+    (fun _ _ _ h => expNegInvGlue.zero_of_nonpos (sub_nonpos.2 h))
+    (fun _ _ h => gatedSignal_deriv_pos h)
+    (fun _ c u v _ huv => by
+      obtain ⟨r, hr, hne⟩ := (Set.Ioo_infinite huv).exists_notMem_finite (Set.finite_singleton (-c))
+      exact ⟨r, hr, fun he => hne (neg_eq_iff_eq_neg.mp he)⟩)
+    (fun U => (Set.countable_singleton (0 : Unit → ℝ)).mono fun y hy => by
+      funext i
+      by_cases hi : i ∈ U
+      · have h := (hy.1 i hi).2
+        simpa [a, b, C] using h
+      · exact hy.2 i hi) rationalPath hx (by norm_num [rationalPath])
+  suffices e = 0 by rwa [this] at hlim
+  funext i
+  simpa [field, a, b, C] using congrFun he i
+
+-- With self-inhibition 2 and input 1 + 1/r, the input diverges at zero and
+-- the only nonnegative equilibrium is 1. Check the active-subsystem branch.
+private def selfInhibition : Matrix Unit Unit ℝ := fun _ _ => 2
+
+private lemma active_root {r : ℝ} (hr : 0 ≤ r) (he : 1 + r⁻¹ - 2 * r = 0) : r = 1 := by
+  rcases hr.eq_or_lt with heq | hp
+  · simp [← heq] at he
+  · have h := congrArg (· * r) he
+    rw [sub_mul, add_mul, inv_mul_cancel₀ hp.ne', one_mul, zero_mul] at h
+    have hz : (r - 1) * (2 * r + 1) = 0 := by nlinarith only [h]
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right (by positivity))
+
+example (x : ℝ → Unit → ℝ)
+    (hx : ∀ t ≥ 0, HasDerivWithinAt x
+      (field (fun _ _ => 1) (fun _ r => 1 + r⁻¹) (fun _ => id) selfInhibition (x t))
+      (Set.Ici 0) t) (hx0 : 0 < x 0 ()) : Tendsto x atTop (𝓝 (fun _ => 1)) := by
+  let a : Unit → ℝ → ℝ := fun _ _ => 1
+  let b : Unit → ℝ → ℝ := fun _ r => 1 + r⁻¹
+  let d : Unit → ℝ → ℝ := fun _ => id
+  have hstd : StandingHypotheses a b d selfInhibition := ⟨fun _ _ => rfl,
+    by norm_num [selfInhibition], fun _ => continuous_const.continuousOn, fun _ _ _ => zero_lt_one,
+    fun _ => continuousOn_const.add (continuousOn_id.inv₀ (fun _ (hr : 0 < _) => hr.ne')),
+    fun _ _ h => h, fun _ => differentiable_id.differentiableOn,
+    fun _ => monotone_id.monotoneOn _⟩
+  have hbdry : BoundaryHypotheses a b d selfInhibition := by
+    refine ⟨fun _ => ⟨-1, by norm_num, ?_⟩, fun _ => Or.inl
+      (tendsto_atTop_add_const_left _ 1 tendsto_inv_nhdsGT_zero)⟩
+    filter_upwards [eventually_ge_atTop (2 : ℝ)] with r hr
+    change 1 + r⁻¹ - 2 * r ≤ -1
+    have h : r⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
+    linarith
+  obtain ⟨e, he0, he, hlim⟩ := tendsto_equilibrium
+    a b d selfInhibition hstd hbdry (fun _ => 0) (fun _ => le_rfl)
+    (fun _ _ h₁ h₂ => le_antisymm h₂ h₁) (fun _ _ _ => by simp [d])
+    (fun _ c u v _ huv => by
+      obtain ⟨r, hr, hne⟩ := (Set.Ioo_infinite huv).exists_notMem_finite
+        (Set.finite_singleton ((c - 1)⁻¹))
+      refine ⟨r, hr, fun (he : 1 + r⁻¹ = c) => hne ?_⟩
+      simp [← he])
+    (fun U => (Set.countable_singleton (fun k : Unit => if k ∈ U then (1 : ℝ) else 0)).mono
+      fun y hy => by
+        funext i
+        by_cases hi : i ∈ U
+        · have hall : U = Finset.univ :=
+            Finset.eq_univ_of_forall fun k => Subsingleton.elim i k ▸ hi
+          simpa [hi] using active_root (hy.1 i hi).1.le (by
+            simpa [a, b, d, selfInhibition, hall] using (hy.1 i hi).2)
+        · simpa [hi] using hy.2 i hi) x hx (fun _ => hx0)
+  have heq : e = fun _ => 1 := funext fun i => active_root (he0 i) (by
+    simpa [field, a, b, d, selfInhibition] using congrFun he i)
+  rwa [heq] at hlim
