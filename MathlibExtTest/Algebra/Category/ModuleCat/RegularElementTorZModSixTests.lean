@@ -67,7 +67,7 @@ theorem X_epsilon_zero : (Polynomial.X : R) • epsilon = 0 := by
   change evaluation Polynomial.X * epsilon = 0
   change (Polynomial.aeval epsilon) Polynomial.X * epsilon = 0
   rw [Polynomial.aeval_X]
-  exact TrivSqZeroExt.inr_mul_inr (1 : k) (1 : k)
+  exact TrivSqZeroExt.inr_mul_inr (R := k) (M := k) (1 : k) (1 : k)
 
 theorem n_ne_zero : n ≠ 0 := by
   intro h
@@ -112,7 +112,8 @@ theorem torClass_read :
   principalRightTorOneClass_read.{0, 1} R N Polynomial.X X_leftRegular n X_n_zero
 
 theorem torClass_connecting_read :
-    (LDdelta (rightTensorGroup.{0, 1} R N) 0 (sequence.{0, 1} R Polynomial.X)
+    (LDdelta (rightTensorGroup.{0, 1} R N) 0
+        (ModuleCat.RegularElement.sequence.{0, 1} R Polynomial.X)
         (sequence_shortExact.{0, 1} R Polynomial.X X_leftRegular) ≫
       (rightTensorGroup.{0, 1} R N).fromLeftDerivedZero.app (rightRegular.{0, 1} R) ≫
         (regularRightTensorUnitIso.{0, 1} R N).hom).hom torClass = n := by
@@ -126,23 +127,41 @@ def threeN : N := (3 : ℤ) • n
 
 theorem twoN_ne_zero : twoN ≠ 0 := by
   intro h
+  have hLift := h
+  change (2 : ℤ) • (ULift.up epsilon : ULift.{1} S) = 0 at hLift
+  let e : ULift.{1} S ≃ₗ[R] S := ULift.moduleEquiv (R := R) (M := S)
   have hd : (2 : ℤ) • epsilon = (0 : S) := by
-    simpa only [twoN, n, ULift.smul_down] using congrArg ULift.down h
-  have hs : (2 : k) = 0 := by
-    simpa only [epsilon, TrivSqZeroExt.snd_smul, TrivSqZeroExt.snd_inr,
-      TrivSqZeroExt.snd_zero, zsmul_eq_mul, mul_one] using
-      congrArg (TrivSqZeroExt.snd : S → k) hd
-  exact (by decide : (2 : k) ≠ 0) hs
+    calc
+      _ = e ((2 : ℤ) • (ULift.up epsilon : ULift.{1} S)) :=
+        (e.map_zsmul (ULift.up epsilon) (2 : ℤ)).symm
+      _ = e 0 := congrArg e hLift
+      _ = 0 := e.map_zero
+  let q : S →ₗ[k] k := TrivSqZeroExt.sndHom k k
+  have hs : (2 : ℤ) • (1 : k) = 0 := by
+    calc
+      _ = q ((2 : ℤ) • epsilon) := (q.map_zsmul epsilon (2 : ℤ)).symm
+      _ = q 0 := congrArg q hd
+      _ = 0 := q.map_zero
+  exact (by decide : (2 : ℤ) • (1 : k) ≠ 0) hs
 
 theorem threeN_ne_zero : threeN ≠ 0 := by
   intro h
+  have hLift := h
+  change (3 : ℤ) • (ULift.up epsilon : ULift.{1} S) = 0 at hLift
+  let e : ULift.{1} S ≃ₗ[R] S := ULift.moduleEquiv (R := R) (M := S)
   have hd : (3 : ℤ) • epsilon = (0 : S) := by
-    simpa only [threeN, n, ULift.smul_down] using congrArg ULift.down h
-  have hs : (3 : k) = 0 := by
-    simpa only [epsilon, TrivSqZeroExt.snd_smul, TrivSqZeroExt.snd_inr,
-      TrivSqZeroExt.snd_zero, zsmul_eq_mul, mul_one] using
-      congrArg (TrivSqZeroExt.snd : S → k) hd
-  exact (by decide : (3 : k) ≠ 0) hs
+    calc
+      _ = e ((3 : ℤ) • (ULift.up epsilon : ULift.{1} S)) :=
+        (e.map_zsmul (ULift.up epsilon) (3 : ℤ)).symm
+      _ = e 0 := congrArg e hLift
+      _ = 0 := e.map_zero
+  let q : S →ₗ[k] k := TrivSqZeroExt.sndHom k k
+  have hs : (3 : ℤ) • (1 : k) = 0 := by
+    calc
+      _ = q ((3 : ℤ) • epsilon) := (q.map_zsmul epsilon (3 : ℤ)).symm
+      _ = q 0 := congrArg q hd
+      _ = 0 := q.map_zero
+  exact (by decide : (3 : ℤ) • (1 : k) ≠ 0) hs
 
 theorem X_twoN_zero : (Polynomial.X : R) • twoN = 0 := by
   dsimp only [twoN]
@@ -194,7 +213,7 @@ theorem coefficientTwo_threeN_zero : coefficientTwo.hom threeN = 0 := by
     · change (6 : ℤ) • (0 : k) = 0
       exact smul_zero _
     · change (6 : ℤ) • (1 : k) = 0
-      simpa only [zsmul_eq_mul, mul_one] using (show (6 : k) = 0 by decide)
+      decide
   simpa only [coefficientTwo, ModuleCat.hom_zsmul, LinearMap.smul_apply,
     ModuleCat.hom_id, LinearMap.id_apply, threeN] using hz
 
