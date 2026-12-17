@@ -20,3 +20,7 @@ Semiclassical symbol classes and Weyl quantization, Moyal commutator calculus, s
 - [Meromorphic continuation of the cutoff resolvent](meromorphic-continuation-of-cutoff-resolvent.md)
 - [Scattering resonances and resonance multiplicity](scattering-resonances-and-multiplicity.md)
 - [Semiclassical resonance-free regions and fractal Weyl laws](resonance-free-strips-and-fractal-weyl-laws.md)
+- [Quantum partition of unity](quantum-partition-of-unity.md)
+- [Schrödinger refinement preserves a quantum partition of unity](schrodinger-quantum-partition-refinement.md)
+- [Weighted entropic uncertainty for operator matrices](weighted-entropic-uncertainty.md)
+- [Ball mass of an adjacency eigenfunction on a Hecke tree](hecke-tree-eigenfunction-ball-mass.md)
