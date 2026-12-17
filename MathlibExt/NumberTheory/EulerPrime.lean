@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.ModEq
-public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.Divisors
 import Mathlib.Algebra.BigOperators.Associated
+import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic.NormNum
 
@@ -42,8 +42,8 @@ The statement is conditional and does not assert that an odd perfect number exis
 
 /-! Auxiliary parity facts for the Euler-form proof below. These are local helpers
 only; the public API of this module consists of `EulerianForm`, `IsEulerPrime`,
-their projections, `euler_odd_perfect_form`, and the divisor facts
-`succ_dvd_sigma_prime_pow` and `two_minFac_le_succ_of_euler` at the end of the file.
+their projections, `euler_odd_perfect_form`, and the divisor fact
+`two_minFac_le_succ_of_euler` at the end of the file.
 Elementary parity steps reuse Mathlib (`Odd.mul`, `Odd.pow`, `Even.add_odd`,
 `Odd.add_odd`, `Even.add_one`, `Odd.add_one`, `Nat.not_even_iff_odd`, `odd_one`); only
 the facts below need local proofs. -/
@@ -486,7 +486,7 @@ private theorem sum_range_two_mul (f : ℕ → ℕ) (T : ℕ) :
 
 /-- For a prime `q` and an odd exponent `a`, `q + 1` divides `σ(q ^ a) = 1 + q + ⋯ + q ^ a`: the
 terms pair up as `q ^ (2 * i) + q ^ (2 * i + 1) = (q + 1) * q ^ (2 * i)`. -/
-public theorem succ_dvd_sigma_prime_pow (q a : ℕ) (hq : q.Prime) (ha : Odd a) :
+private theorem succ_dvd_sigma_prime_pow (q a : ℕ) (hq : q.Prime) (ha : Odd a) :
     q + 1 ∣ (ArithmeticFunction.sigma 1) (q ^ a) := by
   obtain ⟨t, ht⟩ := ha
   rw [ArithmeticFunction.sigma_one_apply_prime_pow hq]
