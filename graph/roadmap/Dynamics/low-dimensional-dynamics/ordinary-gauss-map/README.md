@@ -9,6 +9,10 @@ The first continued-fraction digit selects an interval on which the Gauss map re
 - [The absolute Jacobian of a Gauss inverse word](gauss-word-jacobian.md)
 - [The Gauss map preserves the Gauss probability](gauss-measure-invariance.md)
 - [Rényi bounds for Gauss cylinders at a fixed depth](gauss-cylinder-renyi-bounds.md)
+- [The real weighted Gauss transfer series](weighted-gauss-transfer.md)
+- [The log-Hölder cone](log-holder-cone.md)
+- [Projective diameter in a wider log-Hölder cone](log-holder-cone-diameter.md)
+- [A positive transfer series narrows the log-Hölder cone](transfer-narrows-log-holder-cone.md)
 
 ## Related topics
 
