@@ -24,3 +24,5 @@ Decision procedures for Petri nets in their foundations: the monotonicity of fir
 - [Reaching a marking empty on a set of places reduces to reachability](emptying-a-set-of-places-reduces-to-reachability.md)
 - [Deadlock-freedom of Petri nets is decidable](deadlock-freedom-is-decidable.md)
 - [Decision problems for Petri nets and vector addition systems](decision-problems-for-nets-and-vass/README.md)
+- [The intersection of two finitely generated integer vector monoids is finitely generated](intersection-of-period-monoids.md)
+- [Intersecting two monoid translates yields finitely many translates of their common monoid](intersection-of-monoid-translates.md)
