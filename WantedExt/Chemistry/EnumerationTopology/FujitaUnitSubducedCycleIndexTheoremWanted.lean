@@ -31,13 +31,13 @@ Source: derived here. -/
 def IsConjugateTo {G : Type} [Group G] (P : G → Prop) (K : Subgroup G) : Prop :=
   ∃ g : G, ∀ x : G, P x ↔ g * x * g⁻¹ ∈ K
 
-/-- **Fujita's unit-subduced-cycle-index theorem.** Let a finite group $G$ act on a finite set
-$X$ of sites, let $L$ be a finite set of ligand types, and let $K_0, \dots, K_s$ be subgroups of
-$G$ such that every subgroup of $G$ is conjugate to exactly one $K_j$, with
-$|K_0| \le \dots \le |K_s|$, $K_0 = \{e\}$ and $K_s = G$. Let every orbit $\alpha$ of $G$ on $X$
-contain a point whose stabilizer is $K_{j(\alpha)}$. Let $M$ be the $(s+1) \times (s+1)$ matrix
-over $\mathbb{Q}$ whose entry $M_{ij}$ is the number of cosets in $G/K_j$ fixed by every element
-of $K_i$. Then
+/-- **Fujita's unit-subduced-cycle-index theorem.** As stated by S. Fujita and by W. Hässelbarth and
+A. Kerber (below), the target statement to prove here: let a finite group $G$ act on a finite set
+$X$ of sites, let $L$ be a finite set of ligand types, and let $K_0, \dots, K_s$ be subgroups of $G$
+such that every subgroup of $G$ is conjugate to exactly one $K_j$, with $|K_0| \le \dots \le |K_s|$,
+$K_0 = \{e\}$ and $K_s = G$. Let every orbit $\alpha$ of $G$ on $X$ contain a point whose stabilizer
+is $K_{j(\alpha)}$. Let $M$ be the $(s+1) \times (s+1)$ matrix over $\mathbb{Q}$ whose entry
+$M_{ij}$ is the number of cosets in $G/K_j$ fixed by every element of $K_i$. Then
 
 1. $M_{ij} = 0$ for $i > j$, $M_{ii} > 0$ for every $i$, and $\det M$ is invertible;
 2. for every content $\theta : L \to \mathbb{N}$, let $F_i(\theta)$ be the number of maps
@@ -55,12 +55,24 @@ of $K_i$. Then
 Here an infinite set counts as having $0$ elements, and products are over finite index sets.
 
 Source: W. Hässelbarth and A. Kerber, *Chirality and permutational isomers*, MATCH Commun. Math.
-Comput. Chem. 61 (2009), 149–216 (§9, pp. 203–205: the relation between the numbers of fixed points
-and the numbers of orbits of each stabilizer type through the table of marks, its triangularity with
-nonzero diagonal, 9.2 and 9.3), which orders the subgroups by decreasing order. S. Fujita,
-*Subduction of coset representations. An application to enumeration of chemical structures with
-achiral and chiral ligands*, J. Math. Chem. 5 (1990), 121–156, for the unit-subduced-cycle-index
-form of $F_i(\theta)$ in (2), theorem and page not determined (not read; unverified). -/
+Comput. Chem. 61 (2009), 149–216 (§9, pp. 201–204: the numbers of invariant elements through the
+table of marks and the numbers of orbits of each stabilizer class, p. 202; the table of marks
+triangular with nonzero diagonal entries for the classes ordered by decreasing subgroup size, p.
+203; Burnside's lemma 9.2 and Corollary 9.3, p. 204). S. Fujita, *Standard mark table and standard
+USCI-CF table of the point group $D_{6h}$. Unification of candidates derived from different
+$D_{6h}$-skeletons*, MATCH Commun. Math. Comput. Chem. 87 (2022), 481–525 (§5, pp. 498–499: the
+subduced cycle index of a skeleton as the product, over its orbits, of the unit subduced cycle
+indices of their coset representations; §6, p. 500: the fixed-point-matrix method, which obtains
+the numbers of derivatives of each symmetry from subduced cycle indices and the mark table), and
+*Restricted enumerations by the unit-subduced-cycle-index (USCI) approach. III. The
+restricted-partial-cycle-index (RPCI) method for treating interactions between two or more orbits*,
+MATCH Commun. Math. Comput. Chem. 69 (2013), 311–332 (§2.1, pp. 312–313: the numbers of fixed
+points, read off subduced cycle indices, multiplied by the inverse mark table to give the numbers
+of derivatives of each subgroup; §2.2, p. 314: the form without chirality fittingness), both
+crediting S. Fujita, *Subduction of coset representations. An application to enumeration of
+chemical structures with achiral and chiral ligands*, J. Math. Chem. 5 (1990), 121–156. The cited
+sources do not state the coefficient form of $F_i(\theta)$ with the power sums $p_d$ or the count
+$\sum_j A_j(\theta)$ of all isomers; they are part of the target statement to prove here. -/
 public theorem_wanted fujita_usci :
     ∀ (G : Type) [Group G] [Finite G] (X : Type) [MulAction G X] [Finite X]
       (L : Type) [Fintype L] (s : ℕ) (K : Fin (s + 1) → Subgroup G),

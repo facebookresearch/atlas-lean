@@ -43,15 +43,14 @@ $G = -\frac12 JDJ$. Then
    then $D_{ij} = \|y_i - y_j\|^2$ for all $i, j$ and $\sum_i y_i = 0$, and if moreover
    $r = \operatorname{rank} G$, every family of points $x_0, \dots, x_{n-1}$ of $\mathbb{R}^r$
    with $D_{ij} = \|x_i - x_j\|^2$ is the image of $y_0, \dots, y_{n-1}$ under an isometry of
-   $\mathbb{R}^r$;
-4. $D$ is a Euclidean distance matrix in some dimension exactly when $u^{\mathsf T} D u \le 0$ for
-   every real vector $u$ with $\sum_i u_i = 0$.
+   $\mathbb{R}^r$.
 
 Source: I. Dokmanić, R. Parhizkar, J. Ranieri and M. Vetterli, *Euclidean distance matrices: a short
 walk through theory, algorithms and applications*, arXiv:1502.07541v1 (2015) (Theorem 2, p. 5,
-crediting J. C. Gower, for (1); §II.A–B, pp. 3–5, for the realization by the rows of a factor of $G$
-and its uniqueness up to rigid motions in (3); §III, p. 9, for (4)). The source does not state (2).
--/
+crediting J. C. Gower, for (1); §III.C, equation (28), p. 9, for the least embedding dimension
+$\operatorname{rank} G$ in (2); §II.A–B, pp. 3–5, for the realization by the rows of a factor of $G$
+and its uniqueness up to rigid motions in (3)). The cited source does not state the bound
+$\operatorname{rank} G \le n - 1$ in (2); it is part of the target statement to prove here. -/
 public theorem_wanted schoenberg_euclidean_distance_matrix :
     ∀ (n : ℕ) (D : Matrix (Fin n) (Fin n) ℝ), 1 ≤ n → D.IsSymm → (∀ i, D i i = 0) →
       let G : Matrix (Fin n) (Fin n) ℝ :=
@@ -64,8 +63,6 @@ public theorem_wanted schoenberg_euclidean_distance_matrix :
         (r = G.rank → ∀ x : Fin n → EuclideanSpace ℝ (Fin r),
           (∀ i j, D i j = ‖x i - x j‖ ^ 2) →
           ∃ φ : EuclideanSpace ℝ (Fin r) ≃ᵢ EuclideanSpace ℝ (Fin r),
-            ∀ i, x i = φ ((EuclideanSpace.equiv (Fin r) ℝ).symm (Y i)))) ∧
-      ((∃ r, IsEDMInDim D r) ↔
-        ∀ u : Fin n → ℝ, ∑ i, u i = 0 → dotProduct u (D.mulVec u) ≤ 0)
+            ∀ i, x i = φ ((EuclideanSpace.equiv (Fin r) ℝ).symm (Y i))))
 
 end WantedExt.Geometry.DistanceGeometry

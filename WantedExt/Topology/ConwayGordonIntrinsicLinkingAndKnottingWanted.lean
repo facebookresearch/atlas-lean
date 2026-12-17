@@ -113,8 +113,8 @@ it, p. 2), crediting J. H. Conway and C. McA. Gordon, *Knots and links in spatia
 Theory 7 (1983), 445–453, for the odd sum of linking numbers in (1), the odd sum of the second
 Conway coefficients over the Hamiltonian knots in (3), and the knotted Hamiltonian cycle; E. Flapan,
 *Symmetries of Möbius ladders*, Math. Ann. 283 (1989), 271–283 (proof of Theorem 1, pp. 273–274),
-for (1). The sources do not prove (2), which characterizes the second Conway coefficient by the
-conditions above. -/
+for (1). The cited sources do not state (2), the characterization of the second Conway coefficient
+by the conditions above; it is part of the target statement to prove here. -/
 public theorem_wanted conway_gordon_intrinsic_linking_and_knotting :
     let P : List (List (Fin 6) × List (Fin 6)) :=
       [([0, 1, 2], [3, 4, 5]), ([0, 1, 3], [2, 4, 5]), ([0, 1, 4], [2, 3, 5]),

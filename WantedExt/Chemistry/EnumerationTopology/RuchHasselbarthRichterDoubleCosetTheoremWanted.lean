@@ -46,7 +46,7 @@ permutations $\pi$ and $\pi'$ lie in the same double coset $G\pi S_\lambda$ if
 $\pi' = g\pi s$ for some $g \in G$ and some $s$ in the Young subgroup of $f_0$.
 
 Source: W. Hässelbarth and A. Kerber, *Chirality and permutational isomers*, MATCH Commun. Math.
-Comput. Chem. 61 (2009), 149–216 (Theorem 4.2, p. 163). -/
+Comput. Chem. 61 (2009), 149–216 (Theorem 4.2, p. 162). -/
 def doubleCosetRel {n m : ℕ} (G : Subgroup (Equiv.Perm (Fin n))) (f₀ : Fin n → Fin m)
     (π π' : Equiv.Perm (Fin n)) : Prop :=
   ∃ g ∈ G, ∃ s, InYoung f₀ s ∧ π' = g * π * s
@@ -76,13 +76,17 @@ Moreover, for the alternating group $A_4$ of the four sites $\{0, 1, 2, 3\}$ and
 identity map, four distinct ligands, there are $2$ double cosets.
 
 Source: W. Hässelbarth and A. Kerber, *Chirality and permutational isomers*, MATCH Commun. Math.
-Comput. Chem. 61 (2009), 149–216 (Theorem 4.2, p. 163, for the bijection with double cosets in (2);
-9.2, p. 205, for Burnside's counting in (4)). G. Pólya, *Kombinatorische Anzahlbestimmungen für
+Comput. Chem. 61 (2009), 149–216 (Theorem 4.2, p. 162, for the bijection with double cosets in (2);
+9.2, p. 204, for Burnside's counting in (4)). G. Pólya, *Kombinatorische Anzahlbestimmungen für
 Gruppen, Graphen und chemische Verbindungen*, Acta Math. 68 (1937), 145–254 (Nr. 57, pp. 215–216),
-for counting isomers by substituting power sums into the cycle index in (4). E. Ruch, W. Hässelbarth
-and B. Richter, *Doppelnebenklassen als Klassenbegriff und Nomenklaturprinzip für Isomere und ihre
-Abzählung*, Theor. Chim. Acta 19 (1970), 288–300, for the double coset theorem, theorem and page not
-determined (not read; unverified). The sources read do not state (1), (3) or the case of $A_4$. -/
+for counting isomers by substituting power sums into the cycle index in (4). S. Fujita,
+*Combinatorial enumeration of cubane derivatives as three-dimensional entities. V. Gross
+enumeration by the double coset representation method*, MATCH Commun. Math. Comput. Chem. 67
+(2012), 687–712 (§1, p. 688), crediting E. Ruch, W. Hässelbarth and B. Richter, *Doppelnebenklassen
+als Klassenbegriff und Nomenklaturprinzip für Isomere und ihre Abzählung*, Theor. Chim. Acta 19
+(1970), 288–300, among the works that use double cosets in place of Pólya's theorem. The cited
+sources do not state (1), (3) or the case of $A_4$; they are part of the target statement to prove
+here. -/
 public theorem_wanted ruch_hasselbarth_richter_double_coset :
     (∀ (n m : ℕ) (lam : Fin m → ℕ) (G : Subgroup (Equiv.Perm (Fin n))) (f₀ : Fin n → Fin m),
       1 ≤ n → (∀ j, 0 < lam j) → ∑ j, lam j = n → f₀ ∈ contentMaps (Fin n) (Fin m) lam →

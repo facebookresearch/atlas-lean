@@ -25,10 +25,10 @@ keep each atom's element.
 
 ## References
 
-J. Dugundji and I. Ugi, *An algebraic model of constitutional chemistry as a basis for chemical
-computer programs*, Fortschr. Chem. Forsch. 39 (1973), 19–64, the model of be- and r-matrices
-and the chemical distance, theorem and page not determined (not read; unverified),
-https://doi.org/10.1007/bfb0051317.
+M. Wochner, J. Brandt, A. von Scholley and I. Ugi, *Chemical similarity, chemical distance, and
+its exact determination*, Chimia 42 (1988), 217–225 (§4, p. 221), crediting J. Dugundji and I.
+Ugi, *An algebraic model of constitutional chemistry as a basis for chemical computer programs*,
+Fortschr. Chem. Forsch. 39 (1973), 19–64, https://doi.org/10.1007/bfb0051317.
 -/
 
 @[expose] public section
@@ -41,18 +41,23 @@ $\sum_{i,j} b_{ij} = N$: an off-diagonal entry $b_{ij}$ is the order of the bond
 $i$ and $j$, a diagonal entry $b_{ii}$ the number of free valence electrons of atom $i$, and $N$
 the total number of valence electrons involved.
 
-Source: J. Dugundji and I. Ugi, *An algebraic model of constitutional chemistry as a basis for
-chemical computer programs*, Fortschr. Chem. Forsch. 39 (1973), 19–64, the model of be- and
-r-matrices and the chemical distance, theorem and page not determined (not read; unverified). -/
+Source: M. Wochner, J. Brandt, A. von Scholley and I. Ugi, *Chemical similarity, chemical distance,
+and its exact determination*, Chimia 42 (1988), 217–225 (§4, p. 221), crediting J. Dugundji and I.
+Ugi, *An algebraic model of constitutional chemistry as a basis for chemical computer programs*,
+Fortschr. Chem. Forsch. 39 (1973), 19–64, where the BE-matrix of an ensemble of $n$ atoms is a
+symmetric $n \times n$ matrix of bond orders and lone valence electrons; the entry sum $N$ fixed
+here is a convention of this definition. -/
 def beMatrices (n N : ℕ) : Set (Matrix (Fin n) (Fin n) ℕ) :=
   {B | B.IsSymm ∧ ∑ i, ∑ j, B i j = N}
 
 /-- **Reaction matrix.** An $n \times n$ matrix $R$ with integer entries is a reaction matrix if
 it is symmetric and its entries sum to $0$.
 
-Source: J. Dugundji and I. Ugi, *An algebraic model of constitutional chemistry as a basis for
-chemical computer programs*, Fortschr. Chem. Forsch. 39 (1973), 19–64, the model of be- and
-r-matrices and the chemical distance, theorem and page not determined (not read; unverified). -/
+Source: M. Wochner, J. Brandt, A. von Scholley and I. Ugi, *Chemical similarity, chemical distance,
+and its exact determination*, Chimia 42 (1988), 217–225 (§4, p. 221), crediting J. Dugundji and I.
+Ugi, *An algebraic model of constitutional chemistry as a basis for chemical computer programs*,
+Fortschr. Chem. Forsch. 39 (1973), 19–64, where the reaction matrix is a symmetric integer matrix
+with entry sum $0$. -/
 def IsReactionMatrix {n : ℕ} (R : Matrix (Fin n) (Fin n) ℤ) : Prop :=
   R.IsSymm ∧ ∑ i, ∑ j, R i j = 0
 
@@ -60,9 +65,11 @@ def IsReactionMatrix {n : ℕ} (R : Matrix (Fin n) (Fin n) ℤ) : Prop :=
 entries in $\mathbb{N}$, the number $d(B, E) = \sum_{i,j} |e_{ij} - b_{ij}|$, the difference
 taken in $\mathbb{Z}$.
 
-Source: J. Dugundji and I. Ugi, *An algebraic model of constitutional chemistry as a basis for
-chemical computer programs*, Fortschr. Chem. Forsch. 39 (1973), 19–64, the model of be- and
-r-matrices and the chemical distance, theorem and page not determined (not read; unverified). -/
+Source: M. Wochner, J. Brandt, A. von Scholley and I. Ugi, *Chemical similarity, chemical distance,
+and its exact determination*, Chimia 42 (1988), 217–225 (§4, p. 221), crediting J. Dugundji and I.
+Ugi, *An algebraic model of constitutional chemistry as a basis for chemical computer programs*,
+Fortschr. Chem. Forsch. 39 (1973), 19–64, where $d(B, E) = \sum_{i,j} |b_{ij} - e_{ij}|$ is the
+chemical distance. -/
 def chemDist {n : ℕ} (B E : Matrix (Fin n) (Fin n) ℕ) : ℕ :=
   ∑ i, ∑ j, ((E i j : ℤ) - (B i j : ℤ)).natAbs
 
@@ -72,9 +79,12 @@ over the permutations $p$ of the atoms with $\mathrm{el} \circ p = \mathrm{el}$,
 $(p \cdot B)_{ij} = b_{p^{-1}(i)\,p^{-1}(j)}$ and $d$ is the chemical distance. The identity is
 such a permutation, so the least value is taken over a nonempty finite set.
 
-Source: J. Dugundji and I. Ugi, *An algebraic model of constitutional chemistry as a basis for
-chemical computer programs*, Fortschr. Chem. Forsch. 39 (1973), 19–64, the model of be- and
-r-matrices and the chemical distance, theorem and page not determined (not read; unverified). -/
+Source: M. Wochner, J. Brandt, A. von Scholley and I. Ugi, *Chemical similarity, chemical distance,
+and its exact determination*, Chimia 42 (1988), 217–225 (§4, p. 221), crediting J. Dugundji and I.
+Ugi, *An algebraic model of constitutional chemistry as a basis for chemical computer programs*,
+Fortschr. Chem. Forsch. 39 (1973), 19–64, where the chemical distance is minimized over the
+renumberings $PBP^{-1}$ of the atoms; keeping each atom's element is a convention of this
+definition. -/
 noncomputable def minChemDist {n : ℕ} {Elt : Type*} (el : Fin n → Elt)
     (B E : Matrix (Fin n) (Fin n) ℕ) : ℕ :=
   ⨅ p : {p : Equiv.Perm (Fin n) // el ∘ ⇑p = el}, chemDist (Matrix.reindex p.1 p.1 B) E

@@ -44,8 +44,9 @@ Source: G. Pólya, *Kombinatorische Anzahlbestimmungen für Gruppen, Graphen und
 Verbindungen*, Acta Math. 68 (1937), 145–254 (p. 150, equation (4)), for (1); P. Flajolet and R.
 Sedgewick, *Analytic Combinatorics*, Cambridge University Press, 2009 (Example VII.15, p. 478), for
 (1) and the values of $c_1, \dots, c_{10}$ in (4), and (p. 479), which obtains the alkane counts by
-adapting Otter's dissimilarity formula (Note VII.26 and equation (57), p. 481). The sources read do
-not state (2), the formula in (3) or the values of $a_0, \dots, a_7$ in (4). -/
+adapting Otter's dissimilarity formula (Note VII.26 and equation (57), p. 481). The cited sources do
+not state the uniqueness in (2), the dissymmetry formula in (3) or the values of $a_0, \dots, a_7$
+in (4); they are part of the target statement to prove here. -/
 public theorem_wanted cayley_polya_alkane_functional_equation :
     let A : PowerSeries ℚ := PowerSeries.mk fun n => (alkylRadicalCount n : ℚ)
     let A₂ : PowerSeries ℚ := PowerSeries.expand 2 two_ne_zero A

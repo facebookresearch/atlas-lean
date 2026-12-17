@@ -39,7 +39,8 @@ $\rho^{-n} n^{-5/2}$ of $c_n$. G. Pólya, *Kombinatorische Anzahlbestimmungen f�
 und chemische Verbindungen*, Acta Math. 68 (1937), 145–254 (Nr. 5, p. 153, equation (16), and p.
 154, equation (17); Nr. 76, p. 241, formula (4, 39)), which states that $a_n$ and the number of
 paraffins $\mathrm{C}_n\mathrm{H}_{2n+2}$ are asymptotically proportional to $\rho^{-n} n^{-3/2}$
-and $\rho^{-n} n^{-5/2}$. -/
+and $\rho^{-n} n^{-5/2}$. The cited sources do not state the bounds $2.81546 \le \beta < 2.81547$
+beyond the value $2.81546$ of $\rho^{-1}$; they are part of the target statement to prove here. -/
 public theorem_wanted otter_asymptotic_alkane_enumeration :
     ∃ β b₄ c₄ : ℝ, 2.81546 ≤ β ∧ β < 2.81547 ∧ 0 < b₄ ∧ 0 < c₄ ∧
       (FormalMultilinearSeries.ofScalars ℝ fun n => (alkylRadicalCount n : ℝ)).radius =

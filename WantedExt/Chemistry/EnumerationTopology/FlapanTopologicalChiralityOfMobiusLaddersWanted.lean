@@ -47,9 +47,10 @@ $v_i v_{i+n}$, indices modulo $2n$. Then
 Source: E. Flapan, *Symmetries of Möbius ladders*, Math. Ann. 283 (1989), 271–283
 (Introduction, p. 272, for (1); Theorem 2, p. 274, for (2); §2, p. 275, for (3), with the loop
 in a plane and the homeomorphism a reflection in that plane followed by a quarter turn). The
-source states (2) for orientation-reversing diffeomorphisms of the three-sphere and any embedding;
-it does not prove the form for homeomorphisms of $\mathbb{R}^3$ isotopic to a reflection, nor that
-the embedding in (3) can be taken polygonal. -/
+source states (2) for orientation-reversing diffeomorphisms of the three-sphere and any embedding.
+The cited source does not state the form of (2) for homeomorphisms of $\mathbb{R}^3$ isotopic to a
+reflection, or that the embedding in (3) can be taken polygonal; they are part of the target
+statement to prove here. -/
 public theorem_wanted flapan_mobius_ladder_chirality :
     Nonempty (SimpleGraph.Iso (mobiusLadder 3) (completeBipartiteGraph (Fin 3) (Fin 3))) ∧
     (∀ n : ℕ, 3 ≤ n → Odd n → ∀ f : SpatialGraph (mobiusLadder n),
