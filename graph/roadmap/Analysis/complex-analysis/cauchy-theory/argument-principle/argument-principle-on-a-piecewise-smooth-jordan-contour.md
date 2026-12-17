@@ -10,10 +10,11 @@ and this number is the winding number about $0$ of the closed curve $f \circ \Ga
 
 The proof combines Cauchy's theorem on the Jordan domain $D$ with the residue of $f'/f$ at a zero or pole of order $m$, which is $m$ or $-m$. Beyond the [argument principle on a closed disc](argument-principle-closed-ball-general.md), the general Jordan-domain version needs the Jordan curve theorem for piecewise-smooth curves and Cauchy's theorem for their interiors, or, for the Nyquist contour in particular, a decomposition of the half-disc with indentations into finitely many convex pieces.
 
+- Prove that a positively oriented piecewise continuously differentiable Jordan curve winds once around every point of its bounded complementary component (not covered in Åström and Murray, 2021, §10.2).
 - Prove that $\frac{1}{2\pi i}\oint_\Gamma\frac{f'(z)}{f(z)}\,dz=Z-P$ ([Argument principle for a simple closed curve](argument-principle.md)).
-- Prove that for a closed piecewise continuously differentiable curve $\Gamma$ on which $f$ has no zeros or poles, $\frac{1}{2\pi i}\oint_\Gamma\frac{f'(z)}{f(z)}\,dz$ equals the winding number about $0$ of $f\circ\Gamma$ (Åström and Murray, 2021, §10.2, proof of Theorem 10.3, p. 10-13).
-- Prove that the winding number about $0$ of a closed curve avoiding $0$ is $\frac{1}{2\pi}$ times the net change of a continuous argument along it (used without proof in Åström and Murray, 2021, §10.2, Theorem 10.3, p. 10-12).
-- Prove that reversing the orientation of $\Gamma$ changes the sign of $\oint_\Gamma f'(z)/f(z)\,dz$ (used without proof in Åström and Murray, 2021, §10.2, p. 10-14).
+- Prove that if $a$ is a zero of order $m$ of $f$, respectively a pole of order $m$, then $f'/f$ has a simple pole at $a$ with residue $m$, respectively $-m$ (Åström and Murray, 2021, §10.2, proof of Theorem 10.3, p. 10-13).
+- Prove that for a closed piecewise continuously differentiable curve $\Gamma$ avoiding the zeros and poles of $f$ and a continuous logarithm $L$ of $f\circ\Gamma$ along it, $\oint_\Gamma f'(z)/f(z)\,dz$ equals the change of $L$ along $\Gamma$ (Åström and Murray, 2021, §10.2, proof of Theorem 10.3, p. 10-13).
+- Prove that the real part of that change, the change of $\log\lvert f\rvert$ along $\Gamma$, is $0$ (Åström and Murray, 2021, §10.2, proof of Theorem 10.3, p. 10-13).
 
 ## Depends on
 
