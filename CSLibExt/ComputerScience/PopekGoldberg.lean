@@ -788,10 +788,8 @@ private theorem pgb_direct_gap_injective (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   obtain ⟨s2, h2⟩ := t2
   have hWNe : cWin ≠ cFlag := Ne.symm hDistinct.2.2.2.2.1
   have hUpdNe : ∀ (f : Fin q → Fin w) (u l : Fin q) (v : Fin w),
-      l ≠ u → Function.update f u v l = f l := by
-    intro f u l v h
-    unfold Function.update
-    rw [dite_eq_right h]
+      l ≠ u → Function.update f u v l = f l :=
+    fun f u l v h => Function.update_of_ne h v f
   have hMkStore : ∀ (s : MachineState q w) (h : WindowSupported q w hw 1 s),
       (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩).store =
         Function.update (Function.update (Function.update (fun _ => ⟨0, hw⟩)
@@ -1023,10 +1021,8 @@ private theorem pgb_comm_gap_vis1 (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   have h1W : (⟨1, by omega⟩ : Fin q) ≠ cWin :=
     Fin.ne_of_val_ne (Ne.symm hDistinct.2.2.2.1)
   have hUpdNe : ∀ (f : Fin q → Fin w) (u l : Fin q) (v : Fin w),
-      l ≠ u → Function.update f u v l = f l := by
-    intro f u l v hh
-    unfold Function.update
-    rw [dite_eq_right hh]
+      l ≠ u → Function.update f u v l = f l :=
+    fun f u l v h => Function.update_of_ne h v f
   have hVisGen : ∀ (g : MachineState q w) (hg : WindowSupported q w hw 1 g),
       VisibleMem q w hw
         (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨g, hg⟩) =
@@ -1468,10 +1464,8 @@ private theorem pgb_trap_gap_dispatch (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     have hv := congrArg Fin.val he
     simp at hv
   have hUpdNe : ∀ (f : Fin q → Fin w) (u l : Fin q) (v : Fin w),
-      l ≠ u → Function.update f u v l = f l := by
-    intro f u l v hh
-    unfold Function.update
-    rw [dite_eq_right hh]
+      l ≠ u → Function.update f u v l = f l :=
+    fun f u l v h => Function.update_of_ne h v f
   set t0 : MachineState q w :=
     mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩
   set s1 : MachineState q w := step i t0
@@ -2380,10 +2374,8 @@ private theorem pgb_sens4_gap_commute (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   have h1R : (⟨1, by omega⟩ : Fin q) ≠ cR :=
     Fin.ne_of_val_ne (Ne.symm hcR1)
   have hUpdNe : ∀ (f : Fin q → Fin w) (u l : Fin q) (v : Fin w),
-      l ≠ u → Function.update f u v l = f l := by
-    intro f u l v hh
-    unfold Function.update
-    rw [dite_eq_right hh]
+      l ≠ u → Function.update f u v l = f l :=
+    fun f u l v h => Function.update_of_ne h v f
   set t0 : MachineState q w :=
     mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩
   set s1 : MachineState q w := step i t0
