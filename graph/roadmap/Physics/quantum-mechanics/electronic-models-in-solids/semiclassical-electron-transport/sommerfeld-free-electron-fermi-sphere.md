@@ -28,14 +28,6 @@ and the ground-state kinetic energy per unit volume is $u_0 = \int_0^{E_F} E\,g(
 
 Zero-temperature baseline of the Sommerfeld free-electron model of simple metals, providing the density of states $g(E_F)$ entering electronic heat capacity, Pauli paramagnetism, and Thomas–Fermi screening.
 
-## Depends on
-
-- [Fermi–Dirac occupation of independent modes](../../../quantum-theory-and-statistics/fermi-statistics-and-beta-spectra/fermi-dirac-occupation-of-independent-modes.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Integrating $2\,(2\pi)^{-3}\,4\pi k^2\,dk$ over $[0, k_F]$ gives $k_F^3/(3\pi^2) = n$. Substituting $k = \sqrt{2mE}/\hbar$ and $dk/dE = m/(\hbar^2 k)$ yields
