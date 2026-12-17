@@ -45,7 +45,8 @@ The paper states (after Equation 2) that `|E(α₁³ α₂)| ≥ |E(α₁ α₂�
 `κ_π > 0` (`abs_moment_le_iff_of_kurtosis_pos`); for `κ_π < 0` it is reversed
 (`abs_moment_le_iff_of_kurtosis_neg`). The comparison of the centred moments
 `E(α₁³ α₂) - 3 ρ_g` and `E(α₁ α₂³) - 3 ρ_g`, which is what the paper's estimator uses (Methods,
-the quantities `κ_k = E(α_k² α₁ α₂) - 3 ρ_g`), orders `q₁²` and `q₂²` whenever `κ_π ρ_g ≠ 0` (both `κ_π ≠ 0` and `ρ_g = q₁ q₂ ≠ 0` are needed)
+the quantities `κ_k = E(α_k² α₁ α₂) - 3 ρ_g`), orders `q₁²` and `q₂²` whenever `κ_π ρ_g ≠ 0`
+(both `κ_π ≠ 0` and `ρ_g = q₁ q₂ ≠ 0` are needed)
 (`abs_centredMoment_le_iff`).
 
 ## Main results
@@ -150,7 +151,7 @@ private theorem integral_odd_right
   integral_eq_zero_of_identDistrib_odd D.symm_right hf fun ω => hodd (D.g1 ω, D.g2 ω)
 
 private theorem integral_factor
-    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (D : Model P) {f : ℝ → ℝ} {g : ℝ × ℝ → ℝ}
     (hf : Measurable f) (hg : Measurable g) :
     ∫ ω, f (D.pi ω) * g (D.g1 ω, D.g2 ω) ∂P =
@@ -169,7 +170,7 @@ private theorem integrable_two
     (hg.mono_exponent (by norm_num : (2 : ENNReal) ≤ 4))
 
 private theorem integrable_four
-    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {f g h k : Ω → ℝ} (hf : MemLp f 4 P) (hg : MemLp g 4 P)
     (hh : MemLp h 4 P) (hk : MemLp k 4 P) :
     Integrable (fun ω => (f ω * g ω) * (h ω * k ω)) P := by

@@ -8,13 +8,13 @@ $$
 
 The relation is immediate successor, not its transitive closure.
 
-## Depends on
+For each type $W$ of worlds and type $A$ of atoms, encode this class as the set of Kripke models on $W$ over $A$ whose underlying frames satisfy this condition; valuations are unrestricted. Here $k=0$ is allowed, giving a singleton frame.
+
+## Expansion
+
+Statement prerequisites:
 
 - [Kripke model](../../kripke-semantics/kripke-model.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

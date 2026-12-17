@@ -66,7 +66,7 @@ private lemma neighbor_clique {V : Type*} [DecidableEq V] {K : FaceSet V} {s : F
 
 set_option linter.unusedFintypeInType false in
 private lemma banner_link {V : Type*} [Fintype V] [DecidableEq V] {K : FaceSet V} {r : ℕ} {x : V}
-    (hK : IsComplex K) (_hp : IsPure K r) (hb : Banner K r)
+    (hK : IsComplex K) (hb : Banner K r)
     (hr : 3 ≤ r) (hx : {x} ∈ K) : Banner (link K {x}) (r - 1) := by
   have hlK := link_complex hK hx
   constructor
@@ -128,7 +128,7 @@ private lemma banner_link {V : Type*} [Fintype V] [DecidableEq V] {K : FaceSet V
 
 private lemma banner_ridge_nonedge {V : Type*} [Fintype V] [DecidableEq V] {K : FaceSet V}
     {r : ℕ} {s : Finset V} {x y : V} (hK : NormalPseudomanifold K r) (hb : Banner K r)
-    (_hs : s ∈ K) (hc : s.card + 1 = r) (hx : x ∉ s) (hw : y ∉ s)
+    (hc : s.card + 1 = r) (hx : x ∉ s) (hw : y ∉ s)
     (hxy : x ≠ y) (hxs : insert x s ∈ K) (hys : insert y s ∈ K) :
     {x, y} ∉ K := by
   intro hxyK
@@ -183,7 +183,7 @@ private lemma banner_neighbor_outside {V : Type*} [Fintype V] [DecidableEq V] {K
   refine ⟨w, face_vertices hK.1 hwK (mem_insert_self _ _), hwx, hwy, ?_, ?_⟩
   · exact hK.1.2 hwK (insert_subset_iff.mpr
       ⟨mem_insert_of_mem hyE, singleton_subset_iff.mpr (mem_insert_self _ _)⟩)
-  · exact banner_ridge_nonedge hK hb hs hc (notMem_erase _ _) hw hwx.symm
+  · exact banner_ridge_nonedge hK hb hc (notMem_erase _ _) hw hwx.symm
       (by simpa [hxF] using hF.1) hwK
 
 private def deleteVertex {V : Type*} (K : FaceSet V) (x : V) : FaceSet V := {s | s ∈ K ∧ x ∉ s}
@@ -466,7 +466,7 @@ private lemma banner_connected {V : Type*} [Fintype V] [DecidableEq V] {K : Face
         VertexConnected (link K {x}) (2 * (r : ℤ) - 4) := by
       intro x hx
       have hl := normal_link hK (mem_vertices.mp hx)
-      have hlb := banner_link hK.1 hK.2.1 hb hr3 (mem_vertices.mp hx)
+      have hlb := banner_link hK.1 hb hr3 (mem_vertices.mp hx)
       have hh := ih (r - 1) (by omega) (by simpa using hl) (by omega) hlb
       have he : 2 * ((r - 1 : ℕ) : ℤ) - 2 = 2 * (r : ℤ) - 4 := by omega
       simpa [he] using hh
@@ -521,7 +521,7 @@ private lemma banner_connected {V : Type*} [Fintype V] [DecidableEq V] {K : Face
         (reach_edge (hOS hwO) hb' (by simpa [pair_comm] using hbw)))
 
 private lemma banner_number_link {V : Type*} [DecidableEq V] {K : FaceSet V} {r : ℕ} {x : V}
-    (hp : IsPure K r) (_hx : {x} ∈ K) (hb : 0 < bannerNumber K r) :
+    (hp : IsPure K r) (hb : 0 < bannerNumber K r) :
     bannerNumber (link K {x}) (r - 1) ≤ bannerNumber K r - 1 := by
   apply banner_number_le
   intro t ht hc
@@ -570,7 +570,7 @@ private lemma connectivity_interpolation {V : Type*} [Fintype V] [DecidableEq V]
         := by
       intro x hx
       have hl := normal_link hK (mem_vertices.mp hx)
-      have hbl := banner_number_link hK.2.1 (mem_vertices.mp hx) hbpos
+      have hbl := banner_number_link hK.2.1 (x := x) hbpos
       have hh := ih (r - 1) (by omega) (by simpa using hl) (by omega)
       apply connected_mono hh
       dsimp [k]

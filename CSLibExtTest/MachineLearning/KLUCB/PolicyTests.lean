@@ -62,10 +62,12 @@ theorem binaryRelativeEntropy_zero_threeQuarters :
 
 theorem log_two_lt_log_four : Real.log 2 < Real.log 4 := Real.log_lt_log (by norm_num) (by norm_num)
 
-/-- `le_klIndex_of`: a tie at the threshold is included. With mean `0`, one sample and budget
-`log 2`, the point `1/2`, where `d(0, 1/2) = log 2`, is at most the index. -/
+/-- A tie at the threshold is included. With mean `0`, one sample and budget `log 2`,
+the point `1/2`, where `d(0, 1/2) = log 2`, is at most the index. -/
 example : pHalf ≤ klIndex 0 1 (Real.log 2) :=
-  le_klIndex_of (by rw [binaryRelativeEntropy_zero_half, Nat.cast_one, one_mul])
+  le_sSup (by
+    change ((1 : ℕ) : ℝ≥0∞) * binaryRelativeEntropy 0 pHalf ≤ ENNReal.ofReal (Real.log 2)
+    rw [binaryRelativeEntropy_zero_half, Nat.cast_one, one_mul])
 
 /-- `le_klIndex_iff`, both directions: `3/4` is at most the index for the budget `log 4`, and not
 for the budget `log 2`. -/

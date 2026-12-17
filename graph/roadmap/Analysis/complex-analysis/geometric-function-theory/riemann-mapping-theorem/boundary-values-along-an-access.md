@@ -1,0 +1,25 @@
+# Boundary values of a Riemann map along an access
+
+Let $f:\Omega\to\mathbb D$ be a conformal bijection from a bounded simply connected plane domain. An access to $b\in\partial\Omega$ is a class of continuous curves ending at $b$ that otherwise stay in $\Omega$: two such curves represent the same access if for every sufficiently small disc about $b$ their tails lie in the same component of its intersection with $\Omega$. For each access there is a point $\omega\in\partial\mathbb D$ such that $f(\gamma(t))\to\omega$ as $t\uparrow1$ along every representative $\gamma$ of that access. The limit is attached to the access; this does not assert one unrestricted limit at the Euclidean endpoint of a slit.
+
+## Depends on
+
+- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Open unit disc](unit-disk.md)
+- [Biholomorphic maps between open sets of the plane](is-biholomorphic-on.md)
+- [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
+- [Connected components of a planar set](../../zeros-of-polynomials/lemniscates-of-polynomials/convexity-of-lemniscate-components-erdos-problem/components-in.md)
+
+## Proof depends on
+
+- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md): apply continuity of the inverse map to a compact subset of the disc: its preimage under the conformal map is compact in the source domain, giving the boundary behavior of Proposition 2.6.1.
+
+## Expansion
+
+Attach the arc-uniqueness result (Lemma 2.6.4) applied to the translated inverse map to give both the limit and its independence of the approach curve within one access.
+
+## Sources
+
+- D. Beliaev, [*Conformal Maps and Geometry*](https://people.maths.ox.ac.uk/belyaev/TCC/lecture_notes.pdf#page=18), June 8, 2015, §2.6, Definition 2.6.2, pp. 18–19; first assertion of Theorem 2.6.3, p. 19, proof pp. 21–22 (Lemma 2.6.4, pp. 20–21).

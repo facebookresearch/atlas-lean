@@ -16,13 +16,13 @@ With a single player (pushdown systems) the source solves these problems in poly
 ## Depends on
 
 - [Classical quantitative objectives](../classical-quantitative-objectives.md)
-- [Pushdown automaton](../../../context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md)
+- [Pushdown automaton](../../../automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/pda.md)
 - [Arenas, strategies and memory structures](../../muller-rabin-and-streett-games/arenas-strategies-and-memory-structures.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Universality of min-plus weighted automata over the integers is undecidable](../../../regular-languages/automata-and-expressions/weighted-automata-and-rational-series/tropical-automata-and-matrices/universality-of-min-plus-integer-automata.md)
+- [Universality of min-plus weighted automata over the integers is undecidable](../../../automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/tropical-automata-and-matrices/universality-of-min-plus-integer-automata.md)
 
 ## Expansion
 
