@@ -25,15 +25,17 @@ $W = X \oplus Y$ and a non-trivial character $\psi$ of $F$.
 
 ## Expansion
 
-A good expansion has pages for smooth and compact induction of representations of $\ell$-groups with the
-correct adjunctions, for the irreducibility and the decomposition of the representation induced from a
-polarization, and for the unitary Stone–von Neumann–Mackey theorem, each with a precise statement and the
-sources below; it should not add a second statement of the classification in the Stone–von Neumann
-theorem.
+The definition of [unnormalized smooth induction](smooth-induction-from-closed-subgroups.md) supplies the function model without a support restriction. The remaining steps are:
+
+- Define compact induction by imposing compact support modulo the inducing subgroup. State smooth induction as right adjoint to restriction for closed subgroups and compact induction as left adjoint to restriction for open subgroups, including the failure of the latter adjunction for $\{0\}\subset\mathbb{Q}_p$.
+- For the induced Heisenberg representation, specify the character $\psi_Y$ and show that the central character forces compact support modulo $H(Y)$. Use the decomposition $W=X\oplus Y$ to identify the induced model with Schwartz–Bruhat functions on $X$ and describe the action there. Establish smoothness, irreducibility, and admissibility. Isolate the construction of a nonzero $H(Y)$-equivariant functional to $\psi_Y$ for a smooth irreducible representation with central character $\psi$, and explain how Frobenius reciprocity uses it, without restating the smooth Stone–von Neumann classification.
+- State the unitary Stone–von Neumann–Mackey theorem for the Heisenberg group of a locally compact abelian group $L$: the canonical action on $L^2(L)$ is irreducible, and every strongly continuous unitary representation with tautological circle action is an orthogonal sum of copies of it. Account for the compact-open character-space decomposition, the real-vector-space case, and the passage to general $L$. For the comparison with $H(W)$, identify $Y$ with the Pontryagin dual of $X$ through $\psi$ and the symplectic pairing, and describe the pushout of the center along $\psi$.
 
 ## Depends on
 
+
 - [Smooth and admissible representations of p-adic groups](../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md), for smooth representations of $\ell$-groups
+- [Unnormalized smooth induction from a closed subgroup](smooth-induction-from-closed-subgroups.md)
 
 ## Proof depends on
 
