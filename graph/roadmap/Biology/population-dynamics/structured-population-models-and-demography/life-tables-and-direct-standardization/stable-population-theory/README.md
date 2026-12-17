@@ -12,6 +12,8 @@
 - [Keyfitz's life-table entropy and proportional changes in mortality](keyfitz-entropy-d-e0-d-h-e0-for-proportional-mortality-change.md)
 - [Exponential tilting of a half-line renewal equation](exponential-tilt-of-renewal-equation.md)
 - [Cumulative renewal function](cumulative-renewal-function.md)
+- [Implicit differentiation of the Euler–Lotka root](euler-lotka-implicit-derivative.md)
+- [Leslie growth-factor sensitivity to an age-specific survival probability](leslie-survival-growth-sensitivity.md)
 
 ## Cole's paradox
 
