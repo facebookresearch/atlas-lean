@@ -132,20 +132,8 @@ private lemma col_pos {n e : ℕ} (c : Fin n → ℕ) (hc : Antitone c)
     intro j hj
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
     exact h2 j (not_lt.mp hj)
-  have hcard : (Finset.univ.filter (fun j : Fin n => j.val < j₀)).card ≤ j₀ := by
-    have hsub : (Finset.univ.filter (fun j : Fin n => j.val < j₀)).image Fin.val
-        ⊆ Finset.range j₀ := by
-      intro x hx
-      simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
-        true_and] at hx
-      obtain ⟨j, hj, rfl⟩ := hx
-      exact Finset.mem_range.mpr hj
-    calc (Finset.univ.filter (fun j : Fin n => j.val < j₀)).card
-        = ((Finset.univ.filter (fun j : Fin n => j.val < j₀)).image
-          Fin.val).card := by
-          rw [Finset.card_image_of_injective _ Fin.val_injective]
-      _ ≤ (Finset.range j₀).card := Finset.card_le_card hsub
-      _ = j₀ := Finset.card_range j₀
+  have hcard : (Finset.univ.filter (fun j : Fin n => j.val < j₀)).card ≤ j₀ :=
+    (card_filter_val_lt hjn.le).le
   have hsum : ∑ j : Fin n, min 1 (c j)
       = ∑ j ∈ Finset.univ.filter (fun j : Fin n => j.val < j₀), min 1 (c j) := by
     rw [← hsplit, hnot, add_zero]
@@ -157,6 +145,20 @@ private lemma col_pos {n e : ℕ} (c : Fin n → ℕ) (hc : Antitone c)
       _ = (Finset.univ.filter (fun j : Fin n => j.val < j₀)).card := by simp
       _ ≤ j₀ := hcard
   omega
+
+/-- If every column with index below `e` has sum at least `1`, then decrementing
+the first `e` columns and adding `1` back to each of them recovers `c`. -/
+private lemma decCol_add_ite {n e : ℕ} (c : Fin n → ℕ)
+    (hpos : ∀ (j₀ : ℕ) (hjn : j₀ < n), j₀ < e → 1 ≤ c ⟨j₀, hjn⟩) (j : Fin n) :
+    decCol c e j + (if j.val < e then 1 else 0) = c j := by
+  change (if j.val < e then c j - 1 else c j)
+    + (if j.val < e then 1 else 0) = c j
+  by_cases h : j.val < e
+  · have hc1 : 1 ≤ c j := by simpa using hpos j.val j.2 h
+    simp only [h, ite_true]
+    omega
+  · simp only [h, ite_false]
+    omega
 
 /-- Splitting the conjugate sum at the decremented columns:
 the `(k+1)`-conjugate of `c` equals the `k`-conjugate of `decCol c e`
@@ -171,13 +173,11 @@ private lemma min_sum_identity {n e k : ℕ} (c : Fin n → ℕ) (he : e ≤ n)
       = min k (decCol c e j)
         + (if j.val < e then 1 else if k + 1 ≤ c j then 1 else 0) := by
     intro j
-    change min (k + 1) (c j)
-      = min k (if j.val < e then c j - 1 else c j) + _
+    have hdec := decCol_add_ite c hpos j
     by_cases h : j.val < e
-    · have hc1 : 1 ≤ c j := by simpa using hpos j.val j.2 h
-      simp only [h, ite_true]
+    · simp only [h, ite_true] at hdec ⊢
       omega
-    · simp only [h, ite_false]
+    · simp only [h, ite_false] at hdec ⊢
       split_ifs with h2 <;> omega
   have hsum : ∑ j : Fin n, min (k + 1) (c j)
       = (∑ j : Fin n, min k (decCol c e j))
@@ -395,17 +395,6 @@ private lemma sufficiency (n : ℕ) : ∀ (m : ℕ) (r : Fin m → ℕ) (c : Fin
         exact Finset.sum_congr rfl (fun i _ => rfl)
       have hcolsum : (∑ j : Fin n, decCol c e j) + e
           = ∑ j : Fin n, c j := by
-        have per : ∀ j : Fin n,
-            decCol c e j + (if j.val < e then 1 else 0) = c j := by
-          intro j
-          change (if j.val < e then c j - 1 else c j)
-            + (if j.val < e then 1 else 0) = c j
-          by_cases h : j.val < e
-          · have hc1 : 1 ≤ c j := by simpa using hpos j.val j.2 h
-            simp only [h, ite_true]
-            omega
-          · simp only [h, ite_false]
-            omega
         have hδ : ∑ j : Fin n, (if j.val < e then 1 else 0) = e := by
           rw [Finset.sum_boole, Nat.cast_id]
           exact card_filter_val_lt hen
@@ -416,7 +405,7 @@ private lemma sufficiency (n : ℕ) : ∀ (m : ℕ) (r : Fin m → ℕ) (c : Fin
               + (if j.val < e then 1 else 0)) :=
               (Finset.sum_add_distrib).symm
           _ = ∑ j : Fin n, c j :=
-              Finset.sum_congr rfl (fun j _ => per j)
+              Finset.sum_congr rfl (fun j _ => decCol_add_ite c hpos j)
       have hperm : ∑ j : Fin n, (decCol c e ∘ ⇑σ) j
           = ∑ j : Fin n, decCol c e j :=
         Equiv.sum_comp σ (decCol c e)
@@ -485,18 +474,8 @@ private lemma sufficiency (n : ℕ) : ∀ (m : ℕ) (r : Fin m → ℕ) (c : Fin
             _ = (if j.val < e then 1 else 0)
                 + (decCol c e ∘ ⇑σ) (σ.symm j) := by rw [hYcol]
             _ = c j := by
-              have hσσ : ⇑σ (⇑σ.symm j) = j := Equiv.apply_symm_apply σ j
-              change (if j.val < e then 1 else 0)
-                + decCol c e (⇑σ (⇑σ.symm j)) = c j
-              rw [hσσ]
-              change (if j.val < e then 1 else 0)
-                + (if j.val < e then c j - 1 else c j) = c j
-              by_cases h : j.val < e
-              · have hc1 : 1 ≤ c j := by simpa using hpos j.val j.2 h
-                simp only [h, ite_true]
-                omega
-              · simp only [h, ite_false]
-                omega
+              rw [Function.comp_apply, Equiv.apply_symm_apply σ j, add_comm]
+              exact decCol_add_ite c hpos j
 
 /--
 **Gale–Ryser theorem.** Let $r = (r_0, \dots, r_{m-1})$ and $c = (c_0, \dots, c_{n-1})$ be

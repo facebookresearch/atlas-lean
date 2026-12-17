@@ -161,6 +161,15 @@ private theorem circumcenter_inner_unitEdge (t : Triangle ℝ P) {i j : Fin 3} (
   rw [unitEdge, real_inner_smul_right, h, dist_eq_norm_vsub' V]
   field_simp [hn]
 
+/-- For pairwise distinct indices `i`, `j`, `k` of a triangle, the incircle is tangent to the
+line through vertices `i` and `j` at the touchpoint opposite vertex `k`. -/
+private theorem isTangentAt_insphere_touchpoint_line (t : Triangle ℝ P) {i j k : Fin 3}
+    (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
+    t.insphere.IsTangentAt (t.touchpoint ∅ k) line[ℝ, t.points i, t.points j] := by
+  have hcs : ({k}ᶜ : Set (Fin 3)) = {i, j} := by grind
+  simpa only [Simplex.range_faceOpposite_points, hcs, Set.image_pair] using
+    t.isTangentAt_insphere_touchpoint k
+
 /-- **Mixtilinear touch-chord midpoint.** Let `t` be a nondegenerate Euclidean triangle. A
 circle in its plane is internally tangent to the circumcircle and touches the sides `01` and
 `02` at `X` and `Y` on the closed sides. If `X` is not vertex `0`, then the midpoint of `XY`
@@ -250,20 +259,8 @@ public theorem incenter_eq_midpoint_mixtilinear_touchpoints (t : Triangle ℝ P)
     exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left hl.ne')
   let X₀ := t.touchpoint ∅ 2
   let Y₀ := t.touchpoint ∅ 1
-  have hcs₂ : ({(2 : Fin 3)}ᶜ : Set (Fin 3)) = {0, 1} := by
-    ext i
-    fin_cases i <;> decide
-  have hcs₁ : ({(1 : Fin 3)}ᶜ : Set (Fin 3)) = {0, 2} := by
-    ext i
-    fin_cases i <;> decide
-  have hX₀ : t.insphere.IsTangentAt X₀ line[ℝ, A, B] := by
-    have h := t.isTangentAt_insphere_touchpoint 2
-    rw [Simplex.range_faceOpposite_points, hcs₂, Set.image_pair] at h
-    exact h
-  have hY₀ : t.insphere.IsTangentAt Y₀ line[ℝ, A, C] := by
-    have h := t.isTangentAt_insphere_touchpoint 1
-    rw [Simplex.range_faceOpposite_points, hcs₁, Set.image_pair] at h
-    exact h
+  have hX₀ := isTangentAt_insphere_touchpoint_line t h01 h02 h12
+  have hY₀ := isTangentAt_insphere_touchpoint_line t h02 h01 h12.symm
   have hIspan : t.insphere.center ∈ affineSpan ℝ (Set.range t.points) := by
     simpa only [Simplex.insphere_center] using t.incenter_mem_affineSpan_range
   obtain ⟨k, hI, hIcoeff, -, -⟩ := center_coordinates t t.insphere X₀ Y₀ hIspan
