@@ -13,7 +13,6 @@ Let $T$ be a bounded self-adjoint operator on a nonzero complex Hilbert space $H
 
 ## Expansion
 
-- Prove that $T$ and multiplication by $t$ on $L^2(\mathbb R,\mu_v)$ have the same spectrum, as $U_v$ is unitary with $U_vT=M_tU_v$ (Teschl, 2009, §3.1, after (3.30), p. 92).
 - Prove that multiplication by $t$ on $L^2(\mathbb R,\mu_v)$ has spectrum $\sigma(\mu_v)$, the closed support of $\mu_v$ (Teschl, 2009, §3.2, (3.62)–(3.63), p. 100, using Theorem 3.8, p. 97).
 
 ## Sources
