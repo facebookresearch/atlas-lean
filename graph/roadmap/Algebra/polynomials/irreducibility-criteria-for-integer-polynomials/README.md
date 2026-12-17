@@ -2,4 +2,5 @@
 
 - [Cohn's irreducibility criterion](cohn-criterion.md)
 - [An irreducibility test from two integer values and an Apollonius circle](two-value-apollonius-criterion.md)
+- [Density of shifted Eisenstein polynomials](density-of-shifted-eisenstein-polynomials/README.md)
 - [Dumas irreducibility criterion](irreducible-of-dumas-padic-criterion.md)
