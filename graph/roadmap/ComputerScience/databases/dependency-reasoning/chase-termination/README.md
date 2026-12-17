@@ -33,3 +33,7 @@ Termination of the oblivious, semi-oblivious and restricted chase for existentia
 - [The chase grid initialization rule fires exactly once](chase-grid-seed-fires-once.md)
 - [The observer rule for a designated machine transition](chase-transition-observer-rule.md)
 - [Tape-copy rules for the chase computation grid](chase-grid-tape-copy-rules.md)
+- [One critical instance suffices for oblivious chase termination](oblivious-chase-critical-instance.md)
+- [Deterministic three-counter machines with an unread step counter](three-counter-machine-model.md)
+- [The third counter is bounded exactly when the machine halts](third-counter-halting-criterion.md)
+- [Residue-class multipliers encode three-counter machine steps](three-counter-conway-encoding.md)
