@@ -156,27 +156,18 @@ theorem integral_modularCharacter_smul_inv_of_hasCompactSupport
     (Measure.modularCharacter s : ℝ) • (ψ x • F (x * s⁻¹))
   have hδ : Continuous (fun s : G => (Measure.modularCharacter s : ℝ)) :=
     continuous_subtype_val.comp Measure.continuous_modularCharacter
-  have hLcont : Continuous L.uncurry :=
-    (hδ.comp continuous_fst).smul
-      ((ψ.continuous.comp continuous_snd).smul
-        (hFcont.comp (continuous_snd.mul continuous_fst.inv)))
+  let invSnd := (Homeomorph.refl G).prodCongr (Homeomorph.inv G)
+  let e := (invSnd.trans (Homeomorph.shearMulRight G)).trans invSnd
+  have hLJ : L.uncurry =
+      (fun p : G × G => (Measure.modularCharacter p.1 : ℝ)) • (J.uncurry ∘ e) := by
+    funext ⟨s, x⟩
+    simp [L, J, e, invSnd, mul_inv_rev, mul_assoc]
+  have hLcont : Continuous L.uncurry := by
+    rw [hLJ]
+    exact (hδ.comp continuous_fst).smul (hJcont.comp e.continuous)
   have hLcomp : HasCompactSupport L.uncurry := by
-    refine HasCompactSupport.intro (hR.prod hψcomp) ?_
-    rintro ⟨s, x⟩ hsx
-    change (Measure.modularCharacter s : ℝ) • (ψ x • F (x * s⁻¹)) = 0
-    by_cases hx : x ∈ tsupport (ψ : G → ℝ)
-    · have hFzero : F (x * s⁻¹) = 0 := by
-        by_contra hne
-        apply hsx
-        refine ⟨?_, hx⟩
-        refine ⟨(x * s⁻¹, x), ⟨subset_closure hne, hx⟩, ?_⟩
-        change (x * s⁻¹)⁻¹ * x = s
-        rw [mul_inv_rev, inv_inv, mul_assoc, inv_mul_cancel, mul_one]
-      rw [hFzero, smul_zero, smul_zero]
-    · have hψzero : ψ x = 0 := by
-        by_contra hne
-        exact hx (subset_closure hne)
-      rw [hψzero, zero_smul, smul_zero]
+    rw [hLJ]
+    exact (hJcomp.comp_homeomorph e).smul_left
   have hJL : (∫ s, (∫ t, J s t ∂μ) ∂μ) = ∫ s, (∫ x, L s x ∂μ) ∂μ := by
     apply integral_congr_ae
     filter_upwards [] with s
