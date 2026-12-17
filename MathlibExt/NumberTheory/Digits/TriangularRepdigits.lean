@@ -15,7 +15,6 @@ import Mathlib.Data.Int.Sqrt
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.Diophantine.GeneralPellDescent
 
 /-!
