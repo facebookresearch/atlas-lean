@@ -4,9 +4,9 @@ Let $T$ preserve a probability $\mu$ and let $A$ have measure $a>0$. Write $S(x)
 
 ## Expansion
 
-- Suppose $T$ is an automorphism of a Lebesgue probability space and $A$ sweeps the space. At a visit record the time **since the preceding visit**. The event with recorded value $j$ is $S(\{x\in A:r(x)=j\})$ modulo null sets. These events, together with $A^c$, form a countable partition of finite entropy. Indeed $S$ preserves $\mu_A$, so the recorded gap has the same law as $r$ on $A$; its mean is $1/a$ by Kac's identity. Comparison with the geometric weights $2^{-j}$ bounds its entropy in nats by $(\ln 2)/a$.
-- In this invertible setting, let $P$ be a countable measurable partition with finite entropy, constant off $A$ (one atom $A^c$, if nonnull), whose restriction $P|_A$ distinguishes all the recorded gap classes. Then $h_\mu(T,P)=a\,h_{\mu_A}(S,P|_A)$. In the future $P$-name, nonblank labels locate visits; the gap recorded at each arrival tells how many steps elapsed since the preceding visit. On $A$ this identifies the information in future ambient labels with that in future induced labels. The present label costs nothing off $A$ once the future is known, and its conditional entropy on $A$ is integrated with weight $a$. This is a restricted-partition identity, not one for arbitrary observations on an excursion.
-- On a Lebesgue probability space, if $\bigcup_{n\ge0}T^{-n}A$ is conull, then $a\,h_{\mu_A}(S)=h_\mu(T)$, also for noninvertible $T$ and infinite entropy. For an ergodic probability system every positive-measure section sweeps. In the invertible proof the admissible observations can refine any finite observation on $A$ while recording the preceding gap; their translates generate the ambient σ-algebra modulo null sets because $A$ sweeps. Sarig passes to the natural extension for the endomorphism case.
+- For an automorphism of a Lebesgue probability space and a sweeping section $A$, identify the event that the preceding gap equals $j$ with $S(\{x\in A:r(x)=j\})$ modulo null sets, for each integer $j\ge 1$. Show that these events together with $A^c$ give a countable partition of finite entropy. Preservation of $\mu_A$ gives the preceding gap the same law as $r$ under $\mu_A$. Kac’s mean-return page gives mean $1/a$ in the invertible ergodic case; the mean identity for an invertible sweeping section without ergodicity remains a separate step. With that mean, comparison with the probabilities $2^{-j}$ gives an entropy bound of $(\ln 2)/a$ for the gap law under $\mu_A$.
+- For the invertible system, establish $h_\mu(T,P)=a\,h_{\mu_A}(S,P|_A)$ when $P$ is countable with finite entropy, has $A^c$ as a single atom when nonnull, and distinguishes the preceding-gap classes on $A$. In the full future ambient name, nonblank labels locate visits and the gap at each arrival gives the time since the previous visit. Show that on $A$ the ambient and induced future names determine the same information, and that the future makes the present label deterministic off $A$. The conditional entropy on $A$ then enters with weight $a$. This step uses the future-conditioning formula for countable finite-entropy partitions and does not apply to arbitrary observations along excursions.
+- Establish $a\,h_{\mu_A}(S)=h_\mu(T)$ for a Lebesgue probability space when $\bigcup_{n\ge0}T^{-n}A$ is conull, with no finiteness assumption on system entropy. The ergodic sweep page gives this conullness for every positive-measure section in an ergodic system. For the invertible entropy argument, show that the admissible gap-recording partitions can refine any finite partition of $A$ and that their translates generate the ambient sigma-algebra modulo null sets. For a noninvertible map, justify the passage through the natural extension.
 
 ## Passing from finite to countable observations
 
@@ -30,6 +30,7 @@ This calculation uses the entropy integral for an ergodic decomposition, not con
 
 ## Proof depends on
 
+
 - [Information from future observations and exhaustion by partitions](information-in-orbit-names.md)
 - [Entropy of a finite label given a σ-algebra](../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/quantized-conditional-entropy.md)
 - [Convergence of conditional atom probabilities under increasing information](../../../Probability/martingales/levy-s-upward-theorem/levy-upward-theorem.md)
@@ -38,6 +39,8 @@ This calculation uses the entropy integral for an ergodic decomposition, not con
 - [Conditional laws on standard Borel spaces](../../../Probability/foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
 - [Invariant mixtures](powers-products-and-mixtures.md)
 - [Two-sided generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-generato.md)
+- [Positive-measure sets sweep an ergodic system](ergodic-sections-sweep.md)
+- [Mean return time in an invertible ergodic system](kac-mean-return-invertible-ergodic.md)
 
 ## Sources
 
