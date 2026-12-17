@@ -10,6 +10,7 @@ Twin primes and Brun's constant, Hardy–Littlewood tuples, Goldbach/Lemoine-typ
 - [Prime values of polynomials](prime-values-of-polynomials/README.md)
 - [Primes of the form n − 2x²](primes-of-the-form-n-2x/README.md)
 - [Ulam's three-prime closure process](ulam-s-three-prime-closure-process/README.md)
-- [Clement's criterion for twin primes](clement-twin-prime-criterion.md)
 - [Friedlander–Iwaniec theorem](friedlander-iwaniec.md)
 - [Lemoine's conjecture up to $10^{13}$](lemoine-of-le-ten-pow-thirteen.md)
+- [Twin primes](twin-primes/README.md)
+- [Primes equidistant from powers of two](primes-equidistant-from-powers-of-two/README.md)

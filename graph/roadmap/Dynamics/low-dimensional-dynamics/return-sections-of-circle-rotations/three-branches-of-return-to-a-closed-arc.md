@@ -8,7 +8,7 @@ On the circle $\mathbb R/\mathbb Z$ let $R(x)=x+\theta$ where $0<\theta<1$ is ir
 
 ## Proof depends on
 
-- [Weyl's criterion](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-criterion.md) gives density of both the positive and negative orbits. For each nonzero integer $h$, the character average at $x+n\theta$ is a geometric sum divided by its length, with ratio $e^{2\pi i h\theta}\ne1$; the same holds for $-\theta$.
+- [Weyl's criterion](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-s-equidistribution-criterion/weyl-criterion.md) gives density of both the positive and negative orbits. For each nonzero integer $h$, the character average at $x+n\theta$ is a geometric sum divided by its length, with ratio $e^{2\pi i h\theta}\ne1$; the same holds for $-\theta$.
 - [Translation invariance of length](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/translation-invariance-of-lebesgue-measure/lebesgue-translation-invariance.md) applies on each translated piece, splitting at the circle cut when necessary.
 - [Additivity of a measure on disjoint sets](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md) combines the lengths of the return pieces, including pieces with the same return time.
 - [What a return time measures](../../ergodic-theory/return-maps-and-excursions/return-clock-and-section-law.md) identifies the integral of the first positive return time with the measure of the positive sweep.

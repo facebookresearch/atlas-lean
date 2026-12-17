@@ -11,3 +11,7 @@
 - [Distinct rational places have inequivalent absolute values](absolute-value-not-is-equiv.md)
 - [Weak approximation for the rationals](exists-forall-norm-sub-lt.md)
 - [The rationals are dense in a finite product of their completions](dense-range-embedding-pi.md)
+
+## Local Global Pow
+
+- [Local Global Pow](local-global-pow/README.md)

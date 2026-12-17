@@ -35,3 +35,5 @@
 - [Theorem 4.6 (Sierpiński and Riesel repstring coverings correspond)](sierpinski-covering-data-repstring-iff-r.md)
 - [Narayana numbers that are Riesel numbers](is-riesel-number-narayana-cows-sequence.md)
 - [Infinitely many Narayana numbers are Sierpiński numbers](infinite-set-of-is-sierpinski-number-nar.md)
+- [Oeis A108129](oeis-a108129/README.md)
+- [Oeis A119591](oeis-a119591/README.md)

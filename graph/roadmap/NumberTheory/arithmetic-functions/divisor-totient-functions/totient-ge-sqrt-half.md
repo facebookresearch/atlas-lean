@@ -9,7 +9,7 @@ $\varphi(n) \ge \sqrt{n}/2$.
 
 ## Depends on
 
-- [Euler's totient function](euler-totient.md)
+- [Euler's totient function](euler-s-totient-function/euler-totient.md)
 
 ## Sources
 

@@ -21,3 +21,4 @@
 - [Prime divisors of Fermat numbers and the period of Fermat residues](exists-prime-dvd-fermat-number-iff-perio.md)
 - [The power of $2$ dividing the order of $2$ modulo a prime](order-of-two-two-adic-of-mod-eight.md)
 - [Every preperiod of Fermat residues occurs for a prime $p \equiv 1 \pmod 8$](exists-prime-one-mod-eight-fermat-preper.md)
+- [Fermat Numbers Composite Beyond Four](fermat-numbers-composite-beyond-four/README.md)

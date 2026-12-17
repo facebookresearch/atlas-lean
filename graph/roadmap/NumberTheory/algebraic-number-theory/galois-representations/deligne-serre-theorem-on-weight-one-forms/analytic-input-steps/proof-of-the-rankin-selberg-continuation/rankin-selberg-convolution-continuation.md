@@ -69,7 +69,7 @@ $s = k$ as its only pole (Démonstration 5.2).
 - [Petersson pairing of cusp forms for Γ₀(N)](../../../../../modular-forms-q-series/modular-forms/petersson-inner-product/petersson.md), for $\langle f, g \rangle$, the pairing of $g$ and $f$ there
 - [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-binary-functional-equation.md), for $Z(w, s)$ and $\Lambda(w, s)$
 - [Möbius function](../../../../../arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md), for $\mu$ in the identity
-- [Euler's totient function](../../../../../arithmetic-functions/divisor-totient-functions/euler-totient.md), for $\varphi(N)$ in the residue
+- [Euler's totient function](../../../../../arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md), for $\varphi(N)$ in the residue
 
 ## Proof depends on
 

@@ -7,3 +7,4 @@
 - [Schmidt's bound on the zeros of a linear recurrence](zero-set-card-le-exp-exp-exp.md)
 - [Few small values of a nondegenerate integer linear recurrence](card-abs-le-dominant-root-pow-le-sqrt.md)
 - [Euler's function and the sum of divisors along a linear recurrence](card-totient-sigma-inequality-fails-le-d.md)
+- [Mersenne Divisor Sum Doubling Ratio](mersenne-divisor-sum-doubling-ratio/README.md)

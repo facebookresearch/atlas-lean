@@ -11,3 +11,5 @@ Equations with unknown exponents: Pillai, Catalan, Størmer, Nagell–Ljunggren,
 - [Terai's conjecture](terai-s-conjecture/README.md)
 - [The equation x^x y^y = z^z](the-equation-x-x-y-y-z-z/README.md)
 - [Størmer's theorem](stormer-theorem.md)
+- [Erdős–Moser equation](erd-s-moser-equation/README.md)
+- [Prime powers differing by two](prime-powers-differing-by-two/README.md)

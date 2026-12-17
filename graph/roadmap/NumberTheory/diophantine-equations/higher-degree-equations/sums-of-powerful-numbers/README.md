@@ -14,3 +14,4 @@
 - [Sums of two squarefull numbers are not counted by c x / (log x)^(1/2)](sum-two-squarefull-asymptotic-refuted.md)
 - [Erdős Problem 941 (sums of at most three powerful numbers)](sum-of-at-most-three-powerful.md)
 - [Large integers are sums of three powerful numbers](sum-of-at-most-three-powerful-holds.md)
+- [Erdos Problem1107](erdos-problem1107/README.md)

@@ -10,7 +10,7 @@ Invariance under tripling alone permits infinite proper closed sets: the image i
 
 ## Proof depends on
 
-- [Weyl’s criterion](../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-criterion.md), for density of irrational rotations in the logarithmic gap argument.
+- [Weyl’s criterion](../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-s-equidistribution-criterion/weyl-criterion.md), for density of irrational rotations in the logarithmic gap argument.
 
 ## Sources
 

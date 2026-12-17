@@ -14,3 +14,5 @@ Two-, three- and four-square theorems, Jacobi-type counts, Gaussian and Hurwitz 
 - [Landau–Ramanujan theorem](landau-ramanujan-asymptotic.md)
 - [Positive integers that are differences of two squares](nat-eq-sq-sub-sq-iff-not-eq-four-mul-add.md)
 - [Sums of two coprime squares](sum-two-coprime-squares-characterization.md)
+- [Restricted sums of four squares](restricted-sums-of-four-squares/README.md)
+- [Sums of two squares and two Catalan numbers](sums-of-two-squares-and-two-catalan-numbers/README.md)

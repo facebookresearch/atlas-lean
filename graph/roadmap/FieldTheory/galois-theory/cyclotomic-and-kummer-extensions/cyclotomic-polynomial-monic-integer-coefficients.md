@@ -1,13 +1,13 @@
 # The cyclotomic polynomial $\Phi_n$ is monic of degree $\varphi(n)$ with integer coefficients
 
 For every integer $n \ge 1$, the $n$-th cyclotomic polynomial $\Phi_n$ is monic of
-degree $\varphi(n)$, where $\varphi$ is [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md),
+degree $\varphi(n)$, where $\varphi$ is [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md),
 and all of its coefficients are integers: $\Phi_n \in \mathbb{Z}[X]$.
 
 ## Depends on
 
 - [Modified cyclotomic polynomial over an integral domain](cyclotomic-polynomial.md)
-- [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
+- [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
 
 ## Proof depends on
 
