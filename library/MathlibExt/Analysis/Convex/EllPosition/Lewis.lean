@@ -143,7 +143,10 @@ integrand is not integrable. It equals $\sqrt{2\pi}$ times the $\ell$-norm
 $\bigl(\int_E \lVert Ax\rVert_K^2 \, e^{-\pi\lVert x\rVert^2} \, dx\bigr)^{1/2}$ (proved in a later
 file).
 
-Source: defined here. -/
+Source: G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University
+Press, 1989, Chapter 3, the $\ell$-norm of an operator from a Euclidean space into a
+normed space, of which this is the case of the normed space $(E, \lVert\cdot\rVert_K)$ (not read;
+unverified). -/
 noncomputable def ellGauss (K : Set E) (A : E →L[ℝ] E) : ℝ :=
   √(∫ x, gauge K (A x) ^ 2 ∂(stdGaussian E))
 
@@ -358,7 +361,10 @@ $x \in K$ and with the origin in its interior. For a linear map $A : E \to E$ wr
 $\ell(A) = \bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2}$, where
 $\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$. There is a continuous linear map
 $A$ with $\det A = 1$ such that $\ell(A) \le \ell(B)$ for every continuous linear map $B$ with
-$\det B = 1$. -/
+$\det B = 1$.
+
+Source: D. R. Lewis, *Ellipsoids defined by Banach ideal norms*, Mathematika 26 (1979) (not read;
+unverified). -/
 theorem exists_det_eq_one_isMin :
     ∃ A : E →L[ℝ] E, A.det = 1 ∧ ∀ B : E →L[ℝ] E, B.det = 1 → ellGauss K A ≤ ellGauss K B := by
   obtain ⟨C, hC, hle⟩ := hK.exists_le_ellGauss
@@ -433,7 +439,10 @@ $\ell(A) = \bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2}$, where
 $\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$. Let $A$ be a continuous linear
 map with $\det A = 1$ and $\ell(A) \le \ell(B)$ for every continuous linear map $B$ with
 $\det B = 1$. Then $\operatorname{tr}(S) \, \ell(A) \le n \, \ell(AS)$ for every continuous linear
-map $S : E \to E$. -/
+map $S : E \to E$.
+
+Source: this first-order condition is known as Lewis's lemma; D. R. Lewis, *Ellipsoids defined by
+Banach ideal norms*, Mathematika 26 (1979) (not read; unverified). -/
 theorem trace_mul_ellGauss_le (hn : 1 ≤ finrank ℝ E) {A : E →L[ℝ] E} (hA : A.det = 1)
     (hmin : ∀ B : E →L[ℝ] E, B.det = 1 → ellGauss K A ≤ ellGauss K B) (S : E →L[ℝ] E) :
     LinearMap.trace ℝ E S * ellGauss K A ≤ finrank ℝ E * ellGauss K (A ∘L S) := by

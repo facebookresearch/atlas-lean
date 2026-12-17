@@ -235,7 +235,10 @@ integrable). Then for all square-integrable $\psi, F : E \to E$, $\sum_{i,k} c_{
 c_{ik}(F) \le \frac{d^{(4/\pi) \arctan r}}{r} \bigl(\int_E H(\psi(x))^2 \, d\gamma(x)\bigr)^{1/2}
 \bigl(\int_E N(F(x))^2 \, d\gamma(x)\bigr)^{1/2}$. The left-hand side equals
 $\int_E \langle \psi(x), P_F(x)\rangle \, d\gamma(x)$, where
-$P_F(x) = \sum_{i,k} c_{ik}(F) \langle e_i, x\rangle e_k$ is the Gaussian projection of $F$. -/
+$P_F(x) = \sum_{i,k} c_{ik}(F) \langle e_i, x\rangle e_k$ is the Gaussian projection of $F$.
+
+Source: a bound of the kind proved by G. Pisier, *Holomorphic semigroups and the geometry of Banach
+spaces*, Ann. of Math. 115 (1982) (not read; unverified). -/
 theorem gaussPair_le (S : E ≃L[ℝ] E) {d : ℝ} (hd : 1 ≤ d)
     (hS1 : ∀ x, D.N x ≤ ‖S x‖) (hS2 : ∀ x, ‖S x‖ ≤ d * D.N x) {r : ℝ} (hr0 : 0 < r)
     (hr1 : r ≤ 1) {ψ F : E → E} (hψ : MemLp ψ 2 (stdGaussian E))
