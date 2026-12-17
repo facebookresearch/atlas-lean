@@ -200,13 +200,13 @@ private theorem eq_zero_of_forall_pow_dvd {p : ℕ} [Fact p.Prime] {R : Type u} 
   rw [hy, mul_comm, WittVector.mul_pow_charP_coeff_zero y (Nat.lt_succ_self i),
     WittVector.zero_coeff]
 
-private theorem sub_coeff_zero {p : ℕ} [Fact p.Prime] {R : Type u} [CommRing R] [CharP R p]
+private theorem sub_coeff_zero {p : ℕ} [Fact p.Prime] {R : Type u} [CommRing R]
     (x y : WittVector p R) : (x - y).coeff 0 = x.coeff 0 - y.coeff 0 := by
   have h := WittVector.add_coeff_zero (x - y) y
   rw [sub_add_cancel] at h
   rw [h, add_sub_cancel_right]
 
-private theorem pow_coeff_zero {p : ℕ} [Fact p.Prime] {R : Type u} [CommRing R] [CharP R p]
+private theorem pow_coeff_zero {p : ℕ} [Fact p.Prime] {R : Type u} [CommRing R]
     (x : WittVector p R) (n : ℕ) : (x ^ n).coeff 0 = x.coeff 0 ^ n := by
   induction n with
   | zero => rw [pow_zero, pow_zero, WittVector.one_coeff_zero]
@@ -335,7 +335,7 @@ variable {S : Type u} [CommRing S] (p : ℕ) [Fact p.Prime]
 
 omit [Fact p.Prime] in
 private theorem mem_of_pow_mem (_hred : IsReduced (S ⧸ Ideal.span {(p : S)})) {a : S} {k : ℕ}
-    (_hk : k ≠ 0) (ha : a ^ k ∈ Ideal.span {(p : S)}) : a ∈ Ideal.span {(p : S)} := by
+    (ha : a ^ k ∈ Ideal.span {(p : S)}) : a ∈ Ideal.span {(p : S)} := by
   have ha' : (Ideal.Quotient.mk (Ideal.span {(p : S)}) a) ^ k = 0 := by
     rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]; exact ha
   exact (Ideal.Quotient.eq_zero_iff_mem).mp (IsReduced.eq_zero _ ⟨k, ha'⟩)
@@ -367,7 +367,7 @@ private theorem main (hp : (p : S) ∈ nonZeroDivisors S)
       rw [add_sub_cancel_left, pow_zero, one_mul] at hthis
       by_cases hN : p ^ (N + 1 - 1 - 0) = 0
       · exact absurd hN (pow_ne_zero _ (Nat.Prime.ne_zero Fact.out))
-      · exact mem_of_pow_mem p hred hN hthis
+      · exact mem_of_pow_mem p hred hthis
     rcases Nat.eq_zero_or_pos j with rfl | hjpos
     · exact h0
     obtain ⟨t, ht⟩ := Ideal.mem_span_singleton'.1 h0

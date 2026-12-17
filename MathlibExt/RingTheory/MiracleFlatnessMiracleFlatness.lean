@@ -227,7 +227,7 @@ private theorem tor_smul_top_free_rTensor_inj
     (J : Ideal S)
     (htor : Function.Injective
       (TensorProduct.lift ((LinearMap.lsmul S N).comp J.subtype)))
-    {Q : Type w} [AddCommGroup Q] [Module S Q] :
+    {Q : Type w} :
     Function.Injective
       (LinearMap.rTensor N (J • (⊤ : Submodule S (Q →₀ S))).subtype) := by
   classical

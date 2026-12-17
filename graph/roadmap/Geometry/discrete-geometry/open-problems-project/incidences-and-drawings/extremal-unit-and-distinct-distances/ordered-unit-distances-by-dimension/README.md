@@ -3,6 +3,8 @@
 [TOPP 39](https://topp.openproblem.net/p39) asks how large the ordered unit-distance count can be in $\mathbb R^d$, especially for $d=2$ and $d=3$. This is the maximization part of the problem. The [minimum number of distinct distances](../minimum-distinct-distances-bounds/minimum-number-of-distinct-distances.md) is a separate problem: it counts distance values, not pairs at one specified distance.
 
 - [Maximum number of ordered unit-distance pairs](maximum-ordered-unit-distance-pairs.md)
+- [Leading term for ordered unit-distance pairs in four or more dimensions](leading-term-in-four-or-more-dimensions.md)
+- [Exact maximum of ordered unit-distance pairs in four dimensions](exact-ordered-unit-distance-maximum-in-four-dimensions.md)
 - [Zahl's upper bound for unit distances in three dimensions](zahl-three-dimensional-unit-distance-bound.md)
 
 ## Counting and the dimension parameter
@@ -17,4 +19,4 @@ The same TOPP entry records the historical three-dimensional estimates $O(n^{5/3
 
 ## A quadratic construction in dimension four
 
-The [two-circle construction](../unit-distance-pairs-from-two-orthogonal-circles.md) places $\lfloor n/2\rfloor$ and $\lceil n/2\rceil$ points on two circles of radius $1/\sqrt{2}$ in orthogonal coordinate planes with a common center. The squared distance across the circles is $1/2+1/2=1$. The complete bipartite set of cross pairs supplies $2\lfloor n/2\rfloor\lceil n/2\rceil$ ordered pairs; no claim about pairs within either circle is needed. This example in $\mathbb R^4$ also embeds into every $\mathbb R^d$ with $d\ge4$. Together with the trivial ordered upper bound $n(n-1)$, it gives quadratic order of growth in those dimensions, not the exact maximum.
+The [two-circle construction](../unit-distance-pairs-from-two-orthogonal-circles.md) places $\lfloor n/2\rfloor$ and $\lceil n/2\rceil$ points on two circles of radius $1/\sqrt{2}$ in orthogonal coordinate planes with a common center. The squared distance across the circles is $1/2+1/2=1$. The complete bipartite set of cross pairs supplies $2\lfloor n/2\rfloor\lceil n/2\rceil$ ordered pairs; no claim about pairs within either circle is needed. This example in $\mathbb R^4$ also embeds into every $\mathbb R^d$ with $d\ge4$. Together with the trivial ordered upper bound $n(n-1)$, it gives quadratic order of growth in those dimensions, not the exact maximum. See separately the [leading term for each fixed dimension $d\ge4$](leading-term-in-four-or-more-dimensions.md) and the [exact four-dimensional maximum](exact-ordered-unit-distance-maximum-in-four-dimensions.md).

@@ -26,13 +26,12 @@ $\int T_i(n) \, d\mathbb{P}_{\nu,\pi}$ of the [pull count](canonical-bandit-mode
 In the formal statement, arms and rounds are counted from $0$: the arm $i$ is stored as $i - 1$, and the coordinate
 $t$ of a history holds round $t + 1$.
 
-*The textbook statement.* Lattimore and Szepesvári open Chapter 15 (p. 198) with "In what follows, we fix the horizon
-$n > 0$ and the number of actions $k > 1$." In that setting, their Lemma 15.1 (p. 198) states: "Let
-$\nu = (P_1, \dots, P_k)$ be the reward distributions associated with one $k$-armed bandit, and let
-$\nu' = (P'_1, \dots, P'_k)$ be the reward distributions associated with another $k$-armed bandit. Fix some policy
-$\pi$ and let $\mathbb{P}_\nu = \mathbb{P}_{\nu\pi}$ and $\mathbb{P}_{\nu'} = \mathbb{P}_{\nu'\pi}$ be the
-probability measures on the canonical bandit model (Section 4.6) induced by the $n$-round interconnection of $\pi$ and
-$\nu$ (respectively, $\pi$ and $\nu'$). Then," followed by its display (15.1):
+*The textbook statement.* At the start of Chapter 15 (p. 198), Lattimore and Szepesvári fix a horizon $n > 0$ and a
+number of actions $k > 1$ for what follows. Under these standing assumptions, their Lemma 15.1 (p. 198) compares two
+$k$-armed bandits with reward distributions $\nu = (P_1, \dots, P_k)$ and $\nu' = (P'_1, \dots, P'_k)$: for a fixed
+policy $\pi$, with $\mathbb{P}_\nu = \mathbb{P}_{\nu\pi}$ and $\mathbb{P}_{\nu'} = \mathbb{P}_{\nu'\pi}$ the measures
+that the $n$-round interaction of $\pi$ with $\nu$, and with $\nu'$, induces on the canonical bandit model (Section
+4.6), it asserts their display (15.1):
 
 $$
 D(\mathbb{P}_\nu, \mathbb{P}_{\nu'}) = \sum_{i=1}^{k} \mathbb{E}_\nu[T_i(n)] \, D(P_i, P'_i) . \qquad (15.1)
