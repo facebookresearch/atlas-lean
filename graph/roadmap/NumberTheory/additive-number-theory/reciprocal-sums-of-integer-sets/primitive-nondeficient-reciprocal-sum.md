@@ -20,18 +20,15 @@ perfect numbers, including any odd perfect numbers, also converges.
 
 ## Proof depends on
 
+
 The counting and summation prerequisites are specified under Expansion.
+- [Exponent-one part of a positive integer](prime-exponent-one-part.md)
+- [Quadratic part of a positive integer](quadratic-part-of-integer.md)
+- [A counting bound for integers with many distinct prime divisors](many-distinct-prime-factors-count.md)
 
 ## Expansion
 
-Extract Erdős's upper bound for the number of primitive nondeficient
-integers up to $x$, with its constants and eventual range, and prove that
-the resulting bound divided by $x^2$ is integrable. Add the partial-summation
-bridge to convergence. For the perfect-number consequence, show that every
-proper divisor of a perfect number is deficient, then use subset comparison.
-Link these prerequisites before exposing the final convergence theorem as a
-proof task. Mere primitiveness under divisibility would not suffice: the
-set of all primes is primitive and has divergent reciprocal sum.
+Use the exponent-one and quadratic parts in Erdős’s counting argument and the reciprocal-divisor inequality in the many-prime case. Complete the estimates for the exceptions and for the primitive nondeficient integers that satisfy both restrictions. State the resulting upper bound for the number of primitive nondeficient integers up to $x$, including its constants and eventual range. Prove that the bound divided by $x^2$ is integrable on that range, then use partial summation to deduce convergence of the reciprocal sum. For the perfect-number consequence, prove that every positive proper divisor of a perfect number is deficient, then use subset comparison. Link these prerequisites before treating the final convergence statement as a proof task. Divisibility-primitiveness alone does not suffice: no prime divides a different prime, yet the reciprocal sum over all primes diverges.
 
 ## Sources
 
