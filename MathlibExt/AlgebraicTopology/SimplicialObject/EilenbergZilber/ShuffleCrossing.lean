@@ -178,7 +178,7 @@ theorem shuffleSignZ_eq_neg_one_pow_crossingNumber (s : Shuffle p q) :
 /-! ### Counting crossings -/
 
 /-- Inserting a position with `Fin.succAbove` preserves the number of crossings: the pairs
-`(i, j) ∈ l ×ˢ r` with `j < i` correspond to those of the images. -/
+`(i, j) ∈ l ×ˢ rset` with `j < i` correspond to those of the images. -/
 theorem card_crossings_map_succAbove {n : ℕ} (r : Fin (n + 1))
     (l rset : Finset (Fin n)) :
     (((Finset.map r.succAboveEmb l) ×ˢ
