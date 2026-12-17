@@ -126,8 +126,10 @@ Sources:
   solution, *Journal of the Atmospheric Sciences* 29 (1972), no. 1, pp. 11-37,
   https://doi.org/10.1175/1520-0469(1972)029<0011:afmmfa>2.0.co;2, at the abstract and the section
   on the horizontal deformation-field model of a Boussinesq, uniform-potential-vorticity fluid,
-  which gives the geostrophic coordinates, the exact solution and the finite-time surface
-  discontinuity, for items 1-4 (not read; unverified). -/
+  which gives the geostrophic coordinates and the exact solution of the Neumann problem, for
+  item 1, the Jacobian of the map back to physical space, for item 2, and the finite-time surface
+  discontinuity, for item 3. The source does not prove the uniqueness up to a constant in item 1
+  (not read; unverified). -/
 public theorem_wanted hoskins_bretherton_semigeostrophic_frontogenesis
     (f H α q0 βp βm : ℝ) (β0 βH : ℝ → ℝ)
     (hf : 0 < f) (hH : 0 < H) (hα : 0 < α) (hq0 : 0 < q0)
@@ -324,12 +326,15 @@ Sources:
   (1966), no. 4, pp. 390-400, https://doi.org/10.1175/1520-0469(1966)023<0390:ongbs>2.0.co;2, at the
   abstract (baroclinic modes dominate for $\mathrm{Ri}>0.95$, symmetric modes for
   $1/4<\mathrm{Ri}<0.95$, Kelvin–Helmholtz modes for $\mathrm{Ri}<1/4$) and the section on symmetric
-  perturbations of the non-geostrophic Eady model, for the dispersion relation and items 2 and 3
-  (not read; unverified).
+  perturbations of the non-geostrophic Eady model, for the growth rate $\sigma^2(l, m)$ and
+  item 2, the instability criterion $\mathrm{Ri}<1$ of the uniform-shear case, for item 5, and
+  the growth rate of the symmetric modes in that case, for item 6 (not read; unverified).
 - B. J. Hoskins, The role of potential vorticity in symmetric stability and instability, *Quarterly
   Journal of the Royal Meteorological Society* 100 (1974), no. 425, pp. 480-482,
   https://doi.org/10.1002/qj.49710042520, at pp. 480-481, the statement of the symmetric instability
-  criterion as $fq<0$, for the definition of $q$ and item 1 (not read; unverified). -/
+  criterion as $fq<0$, for the definition of $q$ and items 1 and 3. Neither source proves item 4,
+  the maximal growth rate as the smaller eigenvalue of $\mathsf{M}$ with its eigenvector
+  condition (not read; unverified). -/
 public theorem_wanted stone_hoskins_symmetric_instability
     (f Uy Uz N2 : ℝ) (hf : f ≠ 0) (hN2 : 0 < N2) :
     f * siErtelPV f Uy Uz N2 = siF2 f Uy * N2 - siS2 f Uz ^ 2 ∧
