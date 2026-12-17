@@ -67,54 +67,37 @@ theorem birthDeath_endpoints (N : ℕ) (alpha : ℝ) (f : ℕ → ℝ) :
   exact ⟨mul_zero alpha, by rw [sub_self, zero_mul]⟩
 
 
+/-- For a decidable predicate `p` on a finite type and a real number `c`, the sum of
+`if p j then c else 0` equals `c` if `p` has at most one witness and `c = 0` whenever
+`p` has no witness. -/
+private lemma sum_ite_eq_of_unique_witness {ι : Type*} [Fintype ι] (p : ι → Prop)
+    [DecidablePred p] (c : ℝ) (huniq : ∀ a b, p a → p b → a = b)
+    (hnone : (¬ ∃ j, p j) → c = 0) :
+    ∑ j, (if p j then c else 0) = c := by
+  rw [Fintype.sum_ite_eq_ite_exists p huniq c]
+  by_cases hex : ∃ j, p j
+  · simp [hex]
+  · simp [hex, hnone hex]
+
 private lemma birthDeath_birth_sum (N : ℕ) (f : ℕ → ℝ) (i : Fin (N + 1)) :
     ∑ j : Fin (N + 1), (if (j : ℕ) = (i : ℕ) + 1 then (((N : ℝ) - i) * f i : ℝ) else 0)
       = (((N : ℝ) - i) * f i : ℝ) := by
-  have huniq : ∀ j1 j2 : Fin (N + 1), (j1 : ℕ) = (i : ℕ) + 1 → (j2 : ℕ) = (i : ℕ) + 1 → j1 = j2 := by
-    intro j1 j2 h1 h2
-    have hval : (j1 : ℕ) = (j2 : ℕ) := by rw [h1, h2]
-    exact Fin.ext hval
-  have hsum := Fintype.sum_ite_eq_ite_exists (fun j : Fin (N + 1) => (j : ℕ) = (i : ℕ) + 1) huniq ((((N : ℝ) - i) * f i : ℝ))
-  rw [hsum]
-  by_cases hex : ∃ j : Fin (N + 1), (j : ℕ) = (i : ℕ) + 1
-  · simp [hex]
-  · simp only [hex, ite_false]
-    have hi_le : (i : ℕ) ≤ N := Nat.le_of_lt_succ i.2
-    have hi_eq : (i : ℕ) = N := by
-      by_contra hne
-      have hlt : (i : ℕ) < N := Nat.lt_of_le_of_ne hi_le hne
-      have h1lt : (i : ℕ) + 1 < N + 1 := Nat.succ_lt_succ hlt
-      exact hex ⟨⟨(i : ℕ) + 1, h1lt⟩, rfl⟩
-    have hcast : ((i : Fin (N + 1)) : ℝ) = (N : ℝ) := by
-      have h1 : ((i : ℕ) : ℝ) = (N : ℝ) := by rw [hi_eq]
-      exact h1
-    rw [hcast]
-    ring
+  refine sum_ite_eq_of_unique_witness (fun j : Fin (N + 1) => (j : ℕ) = (i : ℕ) + 1)
+    (((N : ℝ) - i) * f i) (fun j1 j2 h1 h2 => Fin.ext (by omega)) (fun hex => ?_)
+  have hi_eq : (i : ℕ) = N := by
+    by_contra hne
+    exact hex ⟨⟨(i : ℕ) + 1, by omega⟩, rfl⟩
+  simp [hi_eq]
 
 private lemma birthDeath_death_sum (N : ℕ) (alpha : ℝ) (i : Fin (N + 1)) :
     ∑ j : Fin (N + 1), (if (j : ℕ) + 1 = (i : ℕ) then (alpha * (i : ℝ) : ℝ) else 0)
       = (alpha * (i : ℝ) : ℝ) := by
-  have huniq : ∀ j1 j2 : Fin (N + 1), (j1 : ℕ) + 1 = (i : ℕ) → (j2 : ℕ) + 1 = (i : ℕ) → j1 = j2 := by
-    intro j1 j2 h1 h2
-    have heq : (j1 : ℕ) + 1 = (j2 : ℕ) + 1 := h1.trans h2.symm
-    have hval : (j1 : ℕ) = (j2 : ℕ) := Nat.add_right_cancel heq
-    exact Fin.ext hval
-  have hsum := Fintype.sum_ite_eq_ite_exists (fun j : Fin (N + 1) => (j : ℕ) + 1 = (i : ℕ)) huniq ((alpha * (i : ℝ) : ℝ))
-  rw [hsum]
-  by_cases hex : ∃ j : Fin (N + 1), (j : ℕ) + 1 = (i : ℕ)
-  · simp [hex]
-  · simp only [hex, ite_false]
-    have hi_eq : (i : ℕ) = 0 := by
-      by_contra hne
-      have hpos : 0 < (i : ℕ) := Nat.pos_of_ne_zero hne
-      have hmem : (i : ℕ) - 1 < N + 1 := Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.2
-      have hwit : ((⟨(i : ℕ) - 1, hmem⟩ : Fin (N + 1)) : ℕ) + 1 = (i : ℕ) := Nat.sub_add_cancel hpos
-      exact hex ⟨⟨(i : ℕ) - 1, hmem⟩, hwit⟩
-    have hcast : ((i : Fin (N + 1)) : ℝ) = 0 := by
-      have h1 : ((i : ℕ) : ℝ) = 0 := by rw [hi_eq]; simp
-      exact h1
-    rw [hcast]
-    ring
+  refine sum_ite_eq_of_unique_witness (fun j : Fin (N + 1) => (j : ℕ) + 1 = (i : ℕ))
+    (alpha * (i : ℝ)) (fun j1 j2 h1 h2 => Fin.ext (by omega)) (fun hex => ?_)
+  have hi_eq : (i : ℕ) = 0 := by
+    by_contra hne
+    exact hex ⟨⟨(i : ℕ) - 1, by omega⟩, Nat.sub_add_cancel (by omega)⟩
+  simp [hi_eq]
 
 theorem birthDeath_decomp (N : ℕ) (alpha : ℝ) (f : ℕ → ℝ) (i j : Fin (N + 1)) :
     birthDeathGenerator N alpha f i j =
@@ -150,25 +133,7 @@ nonnegative and every row sums to zero. -/
 theorem birthDeath_isRateMatrix (N : ℕ) (alpha : ℝ) (f : ℕ → ℝ)
     (halpha : 0 ≤ alpha) (hf : ∀ i : Fin (N + 1), 0 ≤ f (i : ℕ)) :
     ProbabilityTheory.IsRateMatrix (birthDeathGenerator N alpha f) := by
-  constructor
-  · intro i j hij
-    unfold birthDeathGenerator
-    by_cases h1 : (j : ℕ) = (i : ℕ) + 1
-    · simp [h1]
-      apply mul_nonneg
-      · have hi : (i : ℕ) ≤ N := Nat.le_of_lt_succ i.2
-        have hcast : ((i : ℕ) : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr hi
-        exact sub_nonneg.mpr hcast
-      · exact hf _
-    · simp [h1]
-      by_cases h2 : (j : ℕ) + 1 = (i : ℕ)
-      · simp [h2]
-        exact mul_nonneg halpha (Nat.cast_nonneg _)
-      · simp [h2]
-        by_cases h3 : j = i
-        · subst h3
-          exact absurd rfl hij
-        · simp [h3]
+  refine ⟨fun i j hij => birthDeath_offDiag_nonneg N alpha f halpha hf hij, ?_⟩
   · intro i
     have hpoint : ∀ j : Fin (N + 1), birthDeathGenerator N alpha f i j =
         (if (j : ℕ) = (i : ℕ) + 1 then (((N : ℝ) - i) * f i : ℝ) else 0) +

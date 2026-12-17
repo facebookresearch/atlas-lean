@@ -172,23 +172,26 @@ noncomputable def omegaUpdate (n : Matrix ι ι ℝ) (τ : ι → ℝ) (R : Matr
     (π : ι → ℝ) : ℝ :=
   totalCount n / ∑ b, exitWeight τ R b * π b
 
+/-- For `c > 0`, `x > 0` and `q > 0`: `c * (log x - log q) ≤ c * (x / q - 1)`, and the
+inequality is strict when `x ≠ q`; from `log t ≤ t - 1`, strict for `t ≠ 1`, at `t = x / q`. -/
+private theorem mul_log_sub_log_bounds {c x q : ℝ} (hc : 0 < c) (hx : 0 < x) (hq : 0 < q) :
+    c * (log x - log q) ≤ c * (x / q - 1) ∧
+      (x ≠ q → c * (log x - log q) < c * (x / q - 1)) := by
+  rw [← log_div hx.ne' hq.ne']
+  have ht : 0 < x / q := div_pos hx hq
+  refine ⟨mul_le_mul_of_nonneg_left (log_le_sub_one_of_pos ht) hc.le, fun hne => ?_⟩
+  exact mul_lt_mul_of_pos_left
+    (log_lt_sub_one_of_pos ht (by rwa [Ne, div_eq_one_iff_eq hq.ne'])) hc
+
 private theorem omega_part_le {N D ω : ℝ} (hN : 0 < N) (hD : 0 < D) (hω : 0 < ω) :
     N * log ω - ω * D ≤ N * log (N / D) - N / D * D := by
-  have hω' : 0 < N / D := div_pos hN hD
-  have hlog := log_le_sub_one_of_pos (div_pos hω hω')
-  rw [log_div hω.ne' hω'.ne'] at hlog
-  have : N * (log ω - log (N / D)) ≤ N * (ω / (N / D) - 1) :=
-    mul_le_mul_of_nonneg_left hlog hN.le
+  have := (mul_log_sub_log_bounds hN hω (div_pos hN hD)).1
   have e : N * (ω / (N / D) - 1) = ω * D - N / D * D := by field_simp
   linarith
 
 private theorem omega_part_lt {N D ω : ℝ} (hN : 0 < N) (hD : 0 < D) (hω : 0 < ω)
     (hne : ω ≠ N / D) : N * log ω - ω * D < N * log (N / D) - N / D * D := by
-  have hω' : 0 < N / D := div_pos hN hD
-  have hlog := log_lt_sub_one_of_pos (div_pos hω hω') (by
-    rwa [Ne, div_eq_one_iff_eq hω'.ne'])
-  rw [log_div hω.ne' hω'.ne'] at hlog
-  have : N * (log ω - log (N / D)) < N * (ω / (N / D) - 1) := mul_lt_mul_of_pos_left hlog hN
+  have := (mul_log_sub_log_bounds hN hω (div_pos hN hD)).2 hne
   have e : N * (ω / (N / D) - 1) = ω * D - N / D * D := by field_simp
   linarith
 
@@ -308,21 +311,11 @@ theorem piObjective_lt {c d : ι → ℝ} {γ : ℝ} (hc : ∀ b, 0 < c b) (hγ 
   have hle : ∀ b, c b * log (π b) - d b * π b ≤
       (c b * log (q b) - d b * q b) + γ * (π b - q b) := by
     intro b
-    have h := mul_le_mul_of_nonneg_left
-      (log_le_sub_one_of_pos (div_pos (hπ b) (hq b))) (hc b).le
-    rw [log_div (ne_of_gt (hπ b)) (ne_of_gt (hq b)), halg b] at h
-    nlinarith
+    nlinarith [(mul_log_sub_log_bounds (hc b) (hπ b) (hq b)).1, halg b]
   obtain ⟨b₀, hb₀⟩ := Function.ne_iff.mp hne
-  have hratio : π b₀ / q b₀ ≠ 1 := by
-    intro h
-    apply hb₀
-    exact (div_eq_one_iff_eq (ne_of_gt (hq b₀))).mp h
   have hlt : c b₀ * log (π b₀) - d b₀ * π b₀ <
       (c b₀ * log (q b₀) - d b₀ * q b₀) + γ * (π b₀ - q b₀) := by
-    have h := mul_lt_mul_of_pos_left
-      (log_lt_sub_one_of_pos (div_pos (hπ b₀) (hq b₀)) hratio) (hc b₀)
-    rw [log_div (ne_of_gt (hπ b₀)) (ne_of_gt (hq b₀)), halg b₀] at h
-    nlinarith
+    nlinarith [(mul_log_sub_log_bounds (hc b₀) (hπ b₀) (hq b₀)).2 hb₀, halg b₀]
   have hstrict := sum_lt_sum (fun b _ => hle b) ⟨b₀, mem_univ b₀, hlt⟩
   have hqsum : ∑ b, q b = 1 := hsum
   have hdiff : (∑ b, (π b - q b)) = 0 := by

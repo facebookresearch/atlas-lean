@@ -200,16 +200,23 @@ private lemma emission_false {A : Type*} [Fintype A] [DecidableEq A]
     simp only [ENNReal.toReal_mul]
     ring
 
+/-- For $\rho < 1$, the reflected point `unitInterval.symm ρ` $= 1 - \rho$ is nonzero. -/
+private lemma symm_ne_zero_of_lt_one (ρ : unitInterval) (hρ : (ρ : ℝ) < 1) :
+    unitInterval.symm ρ ≠ 0 :=
+  unitInterval.symm_eq_zero.not.mpr (unitInterval.coe_ne_one.mp hρ.ne)
+
+/-- For $\rho < 1$, the geometric law with parameter $1 - \rho$ gives the point $k$ the real
+mass $\rho^k (1 - \rho)$. -/
+private lemma geometric_symm_singleton (ρ : unitInterval) (hρ : (ρ : ℝ) < 1) (k : ℕ) :
+    (geometricMeasure (unitInterval.symm ρ) {k}).toReal = (ρ : ℝ) ^ k * (1 - (ρ : ℝ)) := by
+  change (geometricMeasure (unitInterval.symm ρ)).real {k} = _
+  rw [geometricMeasure_real_singleton (symm_ne_zero_of_lt_one ρ hρ)]
+  simp [unitInterval.coe_symm_eq]
+
 private lemma segment_count_spec (ρ : unitInterval) (hρ₁ : (ρ : ℝ) < 1) :
     IsProbabilityMeasure (segmentCount ρ) ∧ segmentCount ρ {0} = 0 ∧
       ∀ k : ℕ, segmentCount ρ {k + 1} =
         ENNReal.ofReal ((ρ : ℝ) ^ k * (1 - (ρ : ℝ))) := by
-  have hp : unitInterval.symm ρ ≠ 0 := by
-    intro h
-    have hh := congrArg (fun z : unitInterval => (z : ℝ)) h
-    simp only [unitInterval.coe_symm_eq] at hh
-    change 1 - (ρ : ℝ) = 0 at hh
-    linarith
   refine ⟨?_, ?_, ?_⟩
   · unfold segmentCount
     infer_instance
@@ -223,8 +230,7 @@ private lemma segment_count_spec (ρ : unitInterval) (hρ₁ : (ρ : ℝ) < 1) :
     have pre : Nat.succ ⁻¹' ({k + 1} : Set ℕ) = {k} := by
       ext j
       simp
-    rw [pre, geometricMeasure_singleton hp]
-    simp [unitInterval.coe_symm_eq]
+    rw [pre, ← ENNReal.ofReal_toReal (measure_ne_top _ {k}), geometric_symm_singleton ρ hρ₁ k]
 
 private lemma sum_snoc {B : Type*} [Fintype B] (n : ℕ)
     (f : (Fin (n + 1) → B) → ℝ) :
@@ -404,12 +410,7 @@ private lemma exponential_spec (R : ℝ) (hR : 0 < R) :
 private theorem tract_probability (R : ℝ) (hR : 0 < R) (ρ : unitInterval)
     (hρ : (ρ : ℝ) < 1) : IsProbabilityMeasure (tractLaw R ρ) := by
   let _ := isProbabilityMeasure_expMeasure hR
-  have hp : unitInterval.symm ρ ≠ 0 := by
-    intro h
-    have hh := congrArg (fun z : unitInterval => (z : ℝ)) h
-    rw [unitInterval.coe_symm_eq] at hh
-    change 1 - (ρ : ℝ) = 0 at hh
-    linarith
+  have hp := symm_ne_zero_of_lt_one ρ hρ
   constructor
   rw [tractLaw, Measure.sum_apply _ MeasurableSet.univ]
   simp only [smul_apply, smul_eq_mul, measure_univ, mul_one]
@@ -455,12 +456,6 @@ private theorem transform_tract (R : ℝ) (hR : 0 < R) (ρ : unitInterval)
         (1 - (ρ : ℂ) * charFun (expMeasure R) t) := by
   let _ := isProbabilityMeasure_expMeasure hR
   let _ := tract_probability R hR ρ hρ
-  have hp : unitInterval.symm ρ ≠ 0 := by
-    intro h
-    have hh := congrArg (fun z : unitInterval => (z : ℝ)) h
-    rw [unitInterval.coe_symm_eq] at hh
-    change 1 - (ρ : ℝ) = 0 at hh
-    linarith
   let c := charFun (expMeasure R) t
   have hc : ‖(ρ : ℂ) * c‖ < 1 := by
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ρ.property.1]
@@ -478,13 +473,8 @@ private theorem transform_tract (R : ℝ) (hR : 0 < R) (ρ : unitInterval)
         simp [Complex.norm_exp, Complex.mul_re, Complex.mul_im])
   rw [charFun_apply_real, tractLaw, integral_sum_measure hi]
   simp_rw [integral_smul_measure, ← charFun_apply_real, hprod]
-  have weight : ∀ k : ℕ, (geometricMeasure (unitInterval.symm ρ) {k}).toReal =
-      (ρ : ℝ) ^ k * (1 - (ρ : ℝ)) := by
-    intro k
-    change (geometricMeasure (unitInterval.symm ρ)).real {k} = _
-    rw [geometricMeasure_real_singleton hp]
-    simp [unitInterval.coe_symm_eq]
-  simp_rw [weight, Complex.real_smul, Complex.ofReal_mul, Complex.ofReal_pow]
+  simp_rw [geometric_symm_singleton ρ hρ, Complex.real_smul, Complex.ofReal_mul,
+    Complex.ofReal_pow]
   calc
     _ = ∑' k : ℕ, (((1 - (ρ : ℝ) : ℝ) : ℂ) * c) * ((ρ : ℂ) * c) ^ k := by
       apply tsum_congr

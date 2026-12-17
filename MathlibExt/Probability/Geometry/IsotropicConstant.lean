@@ -248,10 +248,6 @@ subspace are not included here. -/
 noncomputable def fullDimensionalLawSupremum : ℝ≥0∞ :=
   ⨆ n : ℕ, ⨆ (_ : 0 < n), dimensionLawSupremum n
 
-theorem bodyIsotropicConstant_le_dimensionSupremum {n : ℕ} (K : FullDimensionalBody n) :
-    ENNReal.ofReal (bodyIsotropicConstant K) ≤ dimensionBodySupremum n :=
-  le_iSup (fun K : FullDimensionalBody n => ENNReal.ofReal (bodyIsotropicConstant K)) K
-
 theorem lawIsotropicConstant_le_dimensionSupremum {n : ℕ} (μ : LogConcaveLaw n) :
     ENNReal.ofReal (lawIsotropicConstant μ) ≤ dimensionLawSupremum n :=
   le_iSup (fun μ : LogConcaveLaw n => ENNReal.ofReal (lawIsotropicConstant μ)) μ

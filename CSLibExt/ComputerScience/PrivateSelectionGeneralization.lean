@@ -274,6 +274,19 @@ private theorem measurable_queryAt {𝒳 Q : Type*} [MeasurableSpace 𝒳] [Meas
     Measurable (fun p : (Fin n → 𝒳) × Q ↦ φ p.2 (p.1 i)) :=
   hφ.comp (measurable_snd.prodMk ((measurable_pi_apply i).comp measurable_fst))
 
+/-- Under a probability measure `ν`, if integrable `f` and `g` satisfy `f ≤ k * g + c`
+pointwise, then `∫ f ∂ν ≤ k * ∫ g ∂ν + c`. -/
+private theorem integral_le_mul_integral_add {α : Type*} [MeasurableSpace α] {ν : Measure α}
+    [IsProbabilityMeasure ν] {f g : α → ℝ} (hf : Integrable f ν) (hg : Integrable g ν)
+    {k c : ℝ} (hpt : ∀ a, f a ≤ k * g a + c) :
+    ∫ a, f a ∂ν ≤ k * ∫ a, g a ∂ν + c := by
+  calc ∫ a, f a ∂ν ≤ ∫ a, (k * g a + c) ∂ν :=
+        integral_mono_ae hf ((hg.const_mul k).add (integrable_const c))
+          (Filter.Eventually.of_forall hpt)
+    _ = k * ∫ a, g a ∂ν + c := by
+        rw [integral_add (hg.const_mul k) (integrable_const c), integral_const_mul]
+        simp [integral_const, probReal_univ]
+
 /-- **Generalization in expectation of differentially private selection.** Let `P` be a
 probability distribution on `𝒳`, let the data set `S` consist of `n > 0` independent samples
 from `P`, and let the analyst's algorithm `A`, a Markov kernel from data sets to a space `Q`
@@ -313,33 +326,20 @@ public theorem differentiallyPrivate_selection_generalizes_in_expectation
     have hgi : StronglyMeasurable (fun p : (Fin n → 𝒳) × Q ↦ ∫ z, φ p.2 z ∂P) :=
       stronglyMeasurable_popMean (P := P) φ hφ
     have hgiM : Measurable (fun p : (Fin n → 𝒳) × Q ↦ ∫ z, φ p.2 z ∂P) := hgi.measurable
-    have hgi01 : ∀ p : (Fin n → 𝒳) × Q, (∫ z, φ p.2 z ∂P) ∈ Set.Icc (0 : ℝ) 1 := by
-      intro p
-      have hmap : Measurable (fun z : 𝒳 ↦ (p.2, z)) :=
-        measurable_const.prodMk measurable_id
-      exact integral_mem_Icc01 (μ := P) (hφ.comp hmap) (fun z ↦ hφ01 p.2 z)
-    have hJ01 : ∀ p : (Fin n → 𝒳) × 𝒳,
-        (∫ q, φ q p.2 ∂(A p.1)) ∈ Set.Icc (0 : ℝ) 1 := by
-      intro p
-      have hmap : Measurable (fun q : Q ↦ (q, p.2)) :=
-        measurable_id.prodMk measurable_const
-      exact integral_mem_Icc01 (μ := A p.1) (hφ.comp hmap) (fun q ↦ hφ01 q p.2)
-    have hJ'01 : ∀ p : (Fin n → 𝒳) × 𝒳,
-        (∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2))) ∈ Set.Icc (0 : ℝ) 1 := by
-      intro p
-      have hmap : Measurable (fun q : Q ↦ (q, p.2)) :=
-        measurable_id.prodMk measurable_const
-      exact integral_mem_Icc01 (μ := A (Function.update p.1 i p.2)) (hφ.comp hmap)
-        (fun q ↦ hφ01 q p.2)
+    have hgi01 : ∀ p : (Fin n → 𝒳) × Q, (∫ z, φ p.2 z ∂P) ∈ Set.Icc (0 : ℝ) 1 :=
+      fun p ↦ integral_mem_Icc01 (μ := P) hφ.of_uncurry_left (fun z ↦ hφ01 p.2 z)
+    have hK01 : ∀ (D : Fin n → 𝒳) (z : 𝒳), (∫ q, φ q z ∂(A D)) ∈ Set.Icc (0 : ℝ) 1 :=
+      fun D z ↦ integral_mem_Icc01 (μ := A D) hφ.of_uncurry_right (fun q ↦ hφ01 q z)
     have hJInt : Integrable (fun p : (Fin n → 𝒳) × 𝒳 ↦ ∫ q, φ q p.2 ∂(A p.1))
         ((Measure.pi fun _ : Fin n ↦ P).prod P) :=
       integrable_of_mem_Icc01 (μ := (Measure.pi fun _ : Fin n ↦ P).prod P)
-        (stronglyMeasurable_kernelMean A φ hφ).measurable hJ01
+        (stronglyMeasurable_kernelMean A φ hφ).measurable (fun p ↦ hK01 p.1 p.2)
     have hJ'Int : Integrable
         (fun p : (Fin n → 𝒳) × 𝒳 ↦ ∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2)))
         ((Measure.pi fun _ : Fin n ↦ P).prod P) :=
       integrable_of_mem_Icc01 (μ := (Measure.pi fun _ : Fin n ↦ P).prod P)
-        (stronglyMeasurable_kernelMean_update A φ hφ i).measurable hJ'01
+        (stronglyMeasurable_kernelMean_update A φ hφ i).measurable
+        (fun p ↦ hK01 (Function.update p.1 i p.2) p.2)
     have hLHS : (∫ p, φ p.2 (p.1 i) ∂((Measure.pi fun _ : Fin n ↦ P) ⊗ₘ A))
         = ∫ S', (∫ q, φ q (S' i) ∂(A S')) ∂(Measure.pi fun _ : Fin n ↦ P) := by
       have hfiInt : Integrable (fun p : (Fin n → 𝒳) × Q ↦ φ p.2 (p.1 i))
@@ -407,105 +407,24 @@ public theorem differentiallyPrivate_selection_generalizes_in_expectation
     have hPOP01 : (∫ p, (∫ z, φ p.2 z ∂P) ∂((Measure.pi fun _ : Fin n ↦ P) ⊗ₘ A))
         ∈ Set.Icc (0 : ℝ) 1 :=
       integral_mem_Icc01 (μ := (Measure.pi fun _ : Fin n ↦ P) ⊗ₘ A) hgiM hgi01
+    have hdp : ∀ x y : Fin n → 𝒳, hammingAdj x y → ∀ z : 𝒳,
+        ∫ q, φ q z ∂(A x) ≤ Real.exp ε * ∫ q, φ q z ∂(A y) + δ.toReal :=
+      fun x y hxy z ↦ dp_integral_le hA hxy hφ.of_uncurry_right (fun q ↦ (hφ01 q z).1)
+        (fun q ↦ (hφ01 q z).2) hδ
     have hbound1 : (∫ p, φ p.2 (p.1 i) ∂((Measure.pi fun _ : Fin n ↦ P) ⊗ₘ A))
         ≤ Real.exp ε * (∫ p, (∫ z, φ p.2 z ∂P) ∂((Measure.pi fun _ : Fin n ↦ P) ⊗ₘ A))
           + δ.toReal := by
       rw [hLHS, hCoup, hPOPeq]
-      have hpt : ∀ p : (Fin n → 𝒳) × 𝒳,
-          (∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2)))
-            ≤ Real.exp ε * (∫ q, φ q p.2 ∂(A p.1)) + δ.toReal := by
-        intro p
-        have hmap : Measurable (fun q : Q ↦ (q, p.2)) :=
-          measurable_id.prodMk measurable_const
-        refine dp_integral_le (x := Function.update p.1 i p.2) (y := p.1) hA ?_ (hφ.comp hmap)
-          (fun q ↦ (Set.mem_Icc.mp (hφ01 q p.2)).1)
-          (fun q ↦ (Set.mem_Icc.mp (hφ01 q p.2)).2) hδ
-        exact Or.inr ⟨i, fun j hj ↦ Function.update_of_ne hj p.2 p.1⟩
-      have hIntRHS : Integrable
-          (fun p : (Fin n → 𝒳) × 𝒳 ↦ Real.exp ε * (∫ q, φ q p.2 ∂(A p.1)) + δ.toReal)
-          ((Measure.pi fun _ : Fin n ↦ P).prod P) :=
-        (hJInt.const_mul (Real.exp ε)).add (integrable_const δ.toReal)
-      have hptAe : (fun p : (Fin n → 𝒳) × 𝒳 ↦
-            ∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2)))
-          ≤ᵐ[(Measure.pi fun _ : Fin n ↦ P).prod P]
-          (fun p : (Fin n → 𝒳) × 𝒳 ↦ Real.exp ε * (∫ q, φ q p.2 ∂(A p.1)) + δ.toReal) :=
-        Filter.Eventually.of_forall hpt
-      calc (∫ p : (Fin n → 𝒳) × 𝒳, (∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2)))
-              ∂((Measure.pi fun _ : Fin n ↦ P).prod P))
-          ≤ ∫ p : (Fin n → 𝒳) × 𝒳,
-            (Real.exp ε * (∫ q, φ q p.2 ∂(A p.1)) + δ.toReal)
-            ∂((Measure.pi fun _ : Fin n ↦ P).prod P) :=
-            integral_mono_ae hJ'Int hIntRHS hptAe
-        _ = Real.exp ε * (∫ p : (Fin n → 𝒳) × 𝒳, (∫ q, φ q p.2 ∂(A p.1))
-              ∂((Measure.pi fun _ : Fin n ↦ P).prod P)) + δ.toReal := by
-            have e1 : (∫ p : (Fin n → 𝒳) × 𝒳,
-                  (Real.exp ε * (∫ q, φ q p.2 ∂(A p.1)) + δ.toReal)
-                  ∂((Measure.pi fun _ : Fin n ↦ P).prod P))
-                = (∫ p : (Fin n → 𝒳) × 𝒳, Real.exp ε * (∫ q, φ q p.2 ∂(A p.1))
-                  ∂((Measure.pi fun _ : Fin n ↦ P).prod P))
-                  + ∫ p : (Fin n → 𝒳) × 𝒳, δ.toReal ∂((Measure.pi fun _ : Fin n ↦ P).prod P) :=
-              integral_add (hJInt.const_mul (Real.exp ε)) (integrable_const δ.toReal)
-            have e2 : (∫ p : (Fin n → 𝒳) × 𝒳, Real.exp ε * (∫ q, φ q p.2 ∂(A p.1))
-                  ∂((Measure.pi fun _ : Fin n ↦ P).prod P))
-                = Real.exp ε * (∫ p : (Fin n → 𝒳) × 𝒳, (∫ q, φ q p.2 ∂(A p.1))
-                  ∂((Measure.pi fun _ : Fin n ↦ P).prod P)) :=
-              integral_const_mul (Real.exp ε) _
-            have e3 : (∫ p : (Fin n → 𝒳) × 𝒳, δ.toReal
-                ∂((Measure.pi fun _ : Fin n ↦ P).prod P)) = δ.toReal := by
-              simp [integral_const, probReal_univ]
-            rw [e1, e2, e3]
+      exact integral_le_mul_integral_add hJ'Int hJInt fun p ↦
+        hdp (Function.update p.1 i p.2) p.1
+          (Or.inr ⟨i, fun j hj ↦ Function.update_of_ne hj p.2 p.1⟩) p.2
     have hbound2 : (∫ p, (∫ z, φ p.2 z ∂P) ∂((Measure.pi fun _ : Fin n ↦ P) ⊗ₘ A))
         ≤ Real.exp ε * (∫ p, φ p.2 (p.1 i) ∂((Measure.pi fun _ : Fin n ↦ P) ⊗ₘ A))
           + δ.toReal := by
       rw [hPOPeq, hLHS, hCoup]
-      have hpt : ∀ p : (Fin n → 𝒳) × 𝒳,
-          (∫ q, φ q p.2 ∂(A p.1))
-            ≤ Real.exp ε * (∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2))) + δ.toReal := by
-        intro p
-        have hmap : Measurable (fun q : Q ↦ (q, p.2)) :=
-          measurable_id.prodMk measurable_const
-        refine dp_integral_le (x := p.1) (y := Function.update p.1 i p.2) hA ?_
-          (hφ.comp hmap) (fun q ↦ (Set.mem_Icc.mp (hφ01 q p.2)).1)
-          (fun q ↦ (Set.mem_Icc.mp (hφ01 q p.2)).2) hδ
-        exact Or.inr ⟨i, fun j hj ↦ (Function.update_of_ne hj p.2 p.1).symm⟩
-      have hIntRHS : Integrable
-          (fun p : (Fin n → 𝒳) × 𝒳 ↦
-            Real.exp ε * (∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2))) + δ.toReal)
-          ((Measure.pi fun _ : Fin n ↦ P).prod P) :=
-        (hJ'Int.const_mul (Real.exp ε)).add (integrable_const δ.toReal)
-      have hptAe : (fun p : (Fin n → 𝒳) × 𝒳 ↦ ∫ q, φ q p.2 ∂(A p.1))
-          ≤ᵐ[(Measure.pi fun _ : Fin n ↦ P).prod P]
-          (fun p : (Fin n → 𝒳) × 𝒳 ↦
-            Real.exp ε * (∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2))) + δ.toReal) :=
-        Filter.Eventually.of_forall hpt
-      calc (∫ p : (Fin n → 𝒳) × 𝒳, (∫ q, φ q p.2 ∂(A p.1))
-              ∂((Measure.pi fun _ : Fin n ↦ P).prod P))
-          ≤ ∫ p : (Fin n → 𝒳) × 𝒳,
-            (Real.exp ε * (∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2))) + δ.toReal)
-            ∂((Measure.pi fun _ : Fin n ↦ P).prod P) :=
-            integral_mono_ae hJInt hIntRHS hptAe
-        _ = Real.exp ε * (∫ p : (Fin n → 𝒳) × 𝒳,
-              (∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2)))
-              ∂((Measure.pi fun _ : Fin n ↦ P).prod P)) + δ.toReal := by
-            have e1 : (∫ p : (Fin n → 𝒳) × 𝒳,
-                  (Real.exp ε * (∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2))) + δ.toReal)
-                  ∂((Measure.pi fun _ : Fin n ↦ P).prod P))
-                = (∫ p : (Fin n → 𝒳) × 𝒳,
-                  Real.exp ε * (∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2)))
-                  ∂((Measure.pi fun _ : Fin n ↦ P).prod P))
-                  + ∫ p : (Fin n → 𝒳) × 𝒳, δ.toReal ∂((Measure.pi fun _ : Fin n ↦ P).prod P) :=
-              integral_add (hJ'Int.const_mul (Real.exp ε)) (integrable_const δ.toReal)
-            have e2 : (∫ p : (Fin n → 𝒳) × 𝒳,
-                  Real.exp ε * (∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2)))
-                  ∂((Measure.pi fun _ : Fin n ↦ P).prod P))
-                = Real.exp ε * (∫ p : (Fin n → 𝒳) × 𝒳,
-                  (∫ q, φ q p.2 ∂(A (Function.update p.1 i p.2)))
-                  ∂((Measure.pi fun _ : Fin n ↦ P).prod P)) :=
-              integral_const_mul (Real.exp ε) _
-            have e3 : (∫ p : (Fin n → 𝒳) × 𝒳, δ.toReal
-                ∂((Measure.pi fun _ : Fin n ↦ P).prod P)) = δ.toReal := by
-              simp [integral_const, probReal_univ]
-            rw [e1, e2, e3]
+      exact integral_le_mul_integral_add hJInt hJ'Int fun p ↦
+        hdp p.1 (Function.update p.1 i p.2)
+          (Or.inr ⟨i, fun j hj ↦ (Function.update_of_ne hj p.2 p.1).symm⟩) p.2
     have he1 : (1 : ℝ) ≤ Real.exp ε := Real.one_le_exp hε
     refine abs_sub_le_iff.mpr ⟨?_, ?_⟩
     · have hPOPle : (∫ p, (∫ z, φ p.2 z ∂P) ∂((Measure.pi fun _ : Fin n ↦ P) ⊗ₘ A))

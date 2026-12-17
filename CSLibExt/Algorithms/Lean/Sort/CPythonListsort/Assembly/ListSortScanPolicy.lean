@@ -17,6 +17,33 @@ namespace CPythonListsort
 universe u v
 variable {κ : Type u} {ν : Type v}
 
+/-- When `remaining ≠ 0` and the run count of the `remaining` slots starting at
+`lo` returns `counted`, a strong replay split for the continuation
+`listSortAfterCountTraced?` on `counted`, whose recursive callback is
+`fun nextState nextLo nextRemaining =>
+listSortScanTraced? fuel nextState nextLo nextRemaining reverse inputSize`,
+gives the strong scan postcondition at fuel `fuel + 1`. -/
+private theorem listSortScanStrongPost_succ_of_afterCount (input : RunSpan)
+    (forest : List SpannedMergeTree) (fuel : Nat) (state : MergeState κ ν)
+    (lo remaining : Nat) (reverse : Bool) (inputSize : Nat)
+    (counted : CountRunResult κ ν) (hRemaining : remaining ≠ 0)
+    (hCount : (countRunTraced? state state.data (Int.ofNat lo) remaining).result =
+      some counted)
+    (hAfter : StrongPolicyTraceReplaySplit input forest reverse inputSize
+      (listSortAfterCountTraced?
+        (fun nextState nextLo nextRemaining =>
+          listSortScanTraced? fuel nextState nextLo nextRemaining reverse inputSize)
+        state lo remaining reverse inputSize counted)) :
+    ListSortScanStrongPost input forest (fuel + 1) state lo remaining reverse
+      inputSize := by
+  unfold ListSortScanStrongPost
+  simp only [listSortScanTraced?, hRemaining, ↓reduceIte]
+  apply hAfter.of_policyEvents_eq_and_reached
+  · simp only [TraceResult.policyEvents_bind, hCount,
+      countRunTraced_policyEvents_eq_nil, List.nil_append]
+  · intro openState collapsed hReached
+    exact ListSortScanReachedCollapse.through_bind _ _ counted hCount hReached
+
 theorem listSortScan_policyReplay_core :
     ∀ (fuel : Nat) (state : MergeState κ ν) (lo scanned remaining : Nat)
       (reverse : Bool) (inputSize : Nat) (lt : BoolComparator κ)
@@ -48,6 +75,43 @@ theorem listSortScan_policyReplay_core :
           lo scanned reverse inputSize lt hasKeyfunc hInputLength hmatch
           hpowerInv hInv
       · have hRemainingPositive : 0 < remaining := Nat.pos_of_ne_zero hRemaining
+        have hRecurse : ∀ (runLength : Nat) (found : FoundNewRunResult κ ν)
+            (middleForest : List SpannedMergeTree),
+            let newRun : PendingRun :=
+              { base := lo, len := BitVec.ofNat 64 runLength, power := none }
+            0 < runLength →
+            ListSortScanInvariant lt hasKeyfunc inputSize
+              (pushPendingRun found.state newRun) (lo + runLength)
+              (scanned + runLength) (remaining - runLength) →
+            PolicyForestMatches middleForest found.state →
+            ScanPowerForestInv input
+              (middleForest ++ [SpannedMergeTree.leaf (RunSpan.ofPendingRun newRun)])
+              (pushPendingRun found.state newRun) →
+            ListSortScanStrongPost input
+              (middleForest ++ [SpannedMergeTree.leaf (RunSpan.ofPendingRun newRun)])
+              fuel (pushPendingRun found.state newRun) (lo + runLength)
+              (remaining - runLength) reverse inputSize := by
+          intro runLength found middleForest newRun hRunPositive hNextInv
+            hMiddleMatch hPushedPower
+          have hPushedMatch : PolicyForestMatches
+              (middleForest ++
+                [SpannedMergeTree.leaf (RunSpan.ofPendingRun newRun)])
+              (pushPendingRun found.state newRun) := by
+            unfold PolicyForestMatches at hMiddleMatch ⊢
+            simp only [pushPendingRun, Array.toList_push,
+              List.map_append, List.map_singleton,
+              SpannedMergeTree.leaf]
+            rw [hMiddleMatch]
+          exact ih
+            (state := pushPendingRun found.state newRun)
+            (lo := lo + runLength) (scanned := scanned + runLength)
+            (remaining := remaining - runLength) (reverse := reverse)
+            (inputSize := inputSize) (lt := lt)
+            (hasKeyfunc := hasKeyfunc) (input := input)
+            (forest := middleForest ++
+              [SpannedMergeTree.leaf (RunSpan.ofPendingRun newRun)])
+            hNextInv (by omega) hInputBase hInputLength hPushedMatch
+            hPushedPower
         have hLo : lo = scanned := by
           have hCursor := hInv.cursor
           rw [hInv.basekeys] at hCursor
@@ -171,6 +235,13 @@ theorem listSortScan_policyReplay_core :
         have hSignedCompare := pySSize_slt_eq_nat_lt
           (BitVec.ofNat 64 counted.length : PySSize) nextMinrun.result
           hRunWordNonnegative hTargetNonnegative
+        have hCountedValid :
+            ¬(counted.length = 0 ∨ remaining < counted.length) := by
+          rintro (hzero | htooLong)
+          · have hpositive := hCounted.lengthBounds.1
+            rw [hzero] at hpositive
+            omega
+          · exact (Nat.not_lt_of_ge hCounted.lengthBounds.2) htooLong
         by_cases hExtend :
             (BitVec.ofNat 64 counted.length : PySSize).slt nextMinrun.result =
               true
@@ -292,8 +363,6 @@ theorem listSortScan_policyReplay_core :
               intro found middleForest
               dsimp only
               intro hFound hMiddleMatch hPushedPower
-              let newRun : PendingRun :=
-                { base := lo, len := BitVec.ofNat 64 force, power := none }
               have hNextInv := listSortScanInvariant_after_push lt hasKeyfunc
                 inputSize extended lo scanned remaining force found
                 hInv.inputSizeLower hInv.inputSizeMax
@@ -313,63 +382,14 @@ theorem listSortScan_policyReplay_core :
                 (by simpa [extended, installed, countedState,
                     installMinrunState] using hInv.comparator)
                 hAdaptiveAfter hFound
-              have hPushedMatch : PolicyForestMatches
-                  (middleForest ++
-                    [SpannedMergeTree.leaf (RunSpan.ofPendingRun newRun)])
-                  (pushPendingRun found.state newRun) := by
-                unfold PolicyForestMatches at hMiddleMatch ⊢
-                simp only [pushPendingRun, Array.toList_push,
-                  List.map_append, List.map_singleton,
-                  SpannedMergeTree.leaf]
-                rw [hMiddleMatch]
-              exact ih
-                (state := pushPendingRun found.state newRun)
-                (lo := lo + force) (scanned := scanned + force)
-                (remaining := remaining - force) (reverse := reverse)
-                (inputSize := inputSize) (lt := lt)
-                (hasKeyfunc := hasKeyfunc) (input := input)
-                (forest := middleForest ++
-                  [SpannedMergeTree.leaf (RunSpan.ofPendingRun newRun)])
-                hNextInv (by omega) hInputBase hInputLength
-                (by simpa [newRun] using hPushedMatch)
-                (by simpa [newRun] using hPushedPower))
-          have hCountedValid :
-              ¬(counted.length = 0 ∨ remaining < counted.length) := by
-            rintro (hzero | htooLong)
-            · have hpositive := hCounted.lengthBounds.1
-              rw [hzero] at hpositive
-              omega
-            · exact (Nat.not_lt_of_ge hCounted.lengthBounds.2) htooLong
+              exact hRecurse force found middleForest hForcePositive hNextInv
+                hMiddleMatch hPushedPower)
+          apply listSortScanStrongPost_succ_of_afterCount input forest fuel state
+            lo remaining reverse inputSize counted hRemaining hCounted.resultEq
           apply hAfter.of_policyEvents_eq_and_reached
-          · have hCountNil := countRunTraced_policyEvents_eq_nil state
-              state.data (Int.ofNat lo) remaining
-            have hBinaryNil := binarysortTraced_policyEvents_eq_nil installed
+          · have hBinaryNil := binarysortTraced_policyEvents_eq_nil installed
               installed.data (Int.ofNat lo) force counted.length
             symm
-            rw [listSortScanTraced?, if_neg hRemaining,
-              TraceResult.policyEvents_bind, hCounted.resultEq]
-            change
-              (countRunTraced? state state.data (Int.ofNat lo)
-                  remaining).trace.policyEvents ++
-                (listSortAfterCountTraced?
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScanTraced? fuel nextState nextLo nextRemaining
-                      reverse inputSize)
-                  state lo remaining reverse inputSize counted).trace.policyEvents =
-                _
-            rw [hCountNil, List.nil_append]
-            change
-              (listSortAfterCountTraced?
-                (fun nextState nextLo nextRemaining =>
-                  listSortScanTraced? fuel nextState nextLo nextRemaining
-                    reverse inputSize)
-                state lo remaining reverse inputSize counted).trace.policyEvents =
-              (listSortAfterExtensionTraced?
-                (fun nextState nextLo nextRemaining =>
-                  listSortScanTraced? fuel nextState nextLo nextRemaining
-                    reverse inputSize)
-                lo remaining reverse inputSize counted.length target
-                (extended, force, false)).trace.policyEvents
             simp only [listSortAfterCountTraced?, hCounted.resultFuel,
               Bool.false_eq_true, if_false]
             rw [if_neg hCountedValid]
@@ -391,28 +411,10 @@ theorem listSortScan_policyReplay_core :
                     nextSorted.fuelExhausted))
               sorted hSorted.resultEq (by
                 simpa [extended, hSorted.resultFuel] using hReached)
-            have hAfterCountReached :
-                ListSortScanReachedCollapse reverse inputSize openState
-                  collapsed
-                  (listSortAfterCountTraced?
-                    (fun nextState nextLo nextRemaining =>
-                      listSortScanTraced? fuel nextState nextLo nextRemaining
-                        reverse inputSize)
-                    state lo remaining reverse inputSize counted) := by
-              simpa only [listSortAfterCountTraced?, hCounted.resultFuel,
-                Bool.false_eq_true, if_false, if_neg hCountedValid,
-                countedState, nextMinrun, installed, target, force, hExtend,
-                if_true] using hBinaryReached
-            have hCountReached := ListSortScanReachedCollapse.through_bind
-              (countRunTraced? state state.data (Int.ofNat lo) remaining)
-              (fun nextCounted =>
-                listSortAfterCountTraced?
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScanTraced? fuel nextState nextLo nextRemaining
-                      reverse inputSize)
-                  state lo remaining reverse inputSize nextCounted)
-              counted hCounted.resultEq hAfterCountReached
-            simpa [listSortScanTraced?, hRemaining] using hCountReached
+            simpa only [listSortAfterCountTraced?, hCounted.resultFuel,
+              Bool.false_eq_true, if_false, if_neg hCountedValid,
+              countedState, nextMinrun, installed, target, force, hExtend,
+              if_true] using hBinaryReached
         · have hRunNotLtTarget : ¬ counted.length < target := by
             intro hlt
             apply hExtend
@@ -476,10 +478,6 @@ theorem listSortScan_policyReplay_core :
               intro found middleForest
               dsimp only
               intro hFound hMiddleMatch hPushedPower
-              let newRun : PendingRun :=
-                { base := lo
-                  len := BitVec.ofNat 64 counted.length
-                  power := none }
               have hNextInv := listSortScanInvariant_after_push lt hasKeyfunc
                 inputSize installed lo scanned remaining counted.length found
                 hInv.inputSizeLower hInv.inputSizeMax
@@ -496,89 +494,21 @@ theorem listSortScan_policyReplay_core :
                 (by simpa [installed, countedState, installMinrunState]
                   using hInv.comparator)
                 hAdaptiveAfter hFound
-              have hPushedMatch : PolicyForestMatches
-                  (middleForest ++
-                    [SpannedMergeTree.leaf (RunSpan.ofPendingRun newRun)])
-                  (pushPendingRun found.state newRun) := by
-                unfold PolicyForestMatches at hMiddleMatch ⊢
-                simp only [pushPendingRun, Array.toList_push,
-                  List.map_append, List.map_singleton,
-                  SpannedMergeTree.leaf]
-                rw [hMiddleMatch]
-              exact ih
-                (state := pushPendingRun found.state newRun)
-                (lo := lo + counted.length)
-                (scanned := scanned + counted.length)
-                (remaining := remaining - counted.length)
-                (reverse := reverse) (inputSize := inputSize) (lt := lt)
-                (hasKeyfunc := hasKeyfunc) (input := input)
-                (forest := middleForest ++
-                  [SpannedMergeTree.leaf (RunSpan.ofPendingRun newRun)])
-                hNextInv (by omega) hInputBase hInputLength
-                (by simpa [newRun] using hPushedMatch)
-                (by simpa [newRun] using hPushedPower))
-          have hCountedValid :
-              ¬(counted.length = 0 ∨ remaining < counted.length) := by
-            rintro (hzero | htooLong)
-            · have hpositive := hCounted.lengthBounds.1
-              rw [hzero] at hpositive
-              omega
-            · exact (Nat.not_lt_of_ge hCounted.lengthBounds.2) htooLong
+              exact hRecurse counted.length found middleForest
+                hCounted.lengthBounds.1 hNextInv hMiddleMatch hPushedPower)
+          apply listSortScanStrongPost_succ_of_afterCount input forest fuel state
+            lo remaining reverse inputSize counted hRemaining hCounted.resultEq
           apply hAfter.of_policyEvents_eq_and_reached
-          · have hCountNil := countRunTraced_policyEvents_eq_nil state
-              state.data (Int.ofNat lo) remaining
-            symm
-            rw [listSortScanTraced?, if_neg hRemaining,
-              TraceResult.policyEvents_bind, hCounted.resultEq]
-            change
-              (countRunTraced? state state.data (Int.ofNat lo)
-                  remaining).trace.policyEvents ++
-                (listSortAfterCountTraced?
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScanTraced? fuel nextState nextLo nextRemaining
-                      reverse inputSize)
-                  state lo remaining reverse inputSize counted).trace.policyEvents =
-                _
-            rw [hCountNil, List.nil_append]
-            change
-              (listSortAfterCountTraced?
-                (fun nextState nextLo nextRemaining =>
-                  listSortScanTraced? fuel nextState nextLo nextRemaining
-                    reverse inputSize)
-                state lo remaining reverse inputSize counted).trace.policyEvents =
-              (listSortAfterExtensionTraced?
-                (fun nextState nextLo nextRemaining =>
-                  listSortScanTraced? fuel nextState nextLo nextRemaining
-                    reverse inputSize)
-                lo remaining reverse inputSize counted.length target
-                (installed, counted.length, false)).trace.policyEvents
+          · symm
             simp only [listSortAfterCountTraced?, hCounted.resultFuel,
               Bool.false_eq_true, if_false]
             rw [if_neg hCountedValid]
             simp only [countedState, nextMinrun, installed, target,
               hExtend, Bool.false_eq_true, if_false]
           · intro openState collapsed hReached
-            have hAfterCountReached :
-                ListSortScanReachedCollapse reverse inputSize openState
-                  collapsed
-                  (listSortAfterCountTraced?
-                    (fun nextState nextLo nextRemaining =>
-                      listSortScanTraced? fuel nextState nextLo nextRemaining
-                        reverse inputSize)
-                    state lo remaining reverse inputSize counted) := by
-              simpa only [listSortAfterCountTraced?, hCounted.resultFuel,
-                Bool.false_eq_true, if_false, if_neg hCountedValid,
-                countedState, nextMinrun, installed, target, hExtend] using
-                hReached
-            have hCountReached := ListSortScanReachedCollapse.through_bind
-              (countRunTraced? state state.data (Int.ofNat lo) remaining)
-              (fun nextCounted =>
-                listSortAfterCountTraced?
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScanTraced? fuel nextState nextLo nextRemaining
-                      reverse inputSize)
-                  state lo remaining reverse inputSize nextCounted)
-              counted hCounted.resultEq hAfterCountReached
-            simpa [listSortScanTraced?, hRemaining] using hCountReached
+            simpa only [listSortAfterCountTraced?, hCounted.resultFuel,
+              Bool.false_eq_true, if_false, if_neg hCountedValid,
+              countedState, nextMinrun, installed, target, hExtend] using
+              hReached
 
 end CPythonListsort
