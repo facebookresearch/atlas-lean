@@ -14,3 +14,5 @@ Brauer group of a homogeneous space with a point.
 - [The Albanese–Albanese definition of the Cassels–Tate pairing](albanese-albanese-definition-of-the-cassels-tate-pairing.md)
 - [The Albanese–Albanese and Albanese–Picard definitions agree](albanese-albanese-and-albanese-picard-definitions-agree.md)
 - [The Albanese–Albanese and Weil pairing definitions agree](albanese-albanese-and-weil-pairing-definitions-agree.md)
+- [The global Albanese–Picard cochain is a 3-cocycle](albanese-picard-global-cocycle.md)
+- [The corrected local Albanese–Picard cochain is a 2-cocycle](albanese-picard-local-cocycle.md)
