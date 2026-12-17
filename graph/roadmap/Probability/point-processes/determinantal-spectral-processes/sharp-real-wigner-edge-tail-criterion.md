@@ -19,11 +19,15 @@ This is convergence in distribution, not an almost-sure assertion about a coupli
 
 ## Proof depends on
 
+
 The sharp-tail comparison for sufficiency and the necessity argument for large entries are separate proof steps. An entry law that meets only the fourth-power tail condition need not satisfy the subexponential hypothesis of the Gaussian comparison theorem.
+- [Upper-edge outliers when the fourth-power tail condition fails](wigner-heavy-tail-edge-outliers.md)
+- [Tail mass and removed mean at the Wigner cutoff](wigner-cutoff-tail-bounds.md)
+- [Sparse support with disjoint index sets at the Wigner cutoff](wigner-cutoff-sparse-support.md)
 
 ## Expansion
 
-Separate the sharp-tail comparison to the Gaussian edge law from the converse. Keep the diagonal convention and the fixed entry law explicit in both directions.
+For the converse, the positive limsup probability of an eigenvalue at least 3 rules out tightness of the centered and scaled largest eigenvalue. Treat sufficiency separately, keeping the same fixed entry law on and off the diagonal. The cutoff estimates and disjoint support control the locations of the removed entries. The remaining steps are to construct the centered, variance-normalized truncated ensemble and verify its moment bounds; obtain its comparison with the Gaussian orthogonal ensemble via bounded-support rigidity and Green function estimates; and transfer the comparison back by controlling the centering shift, capping the sparse correction without changing it with probability tending to one, and proving that reinserting it shifts the largest eigenvalue by $o(N^{-2/3})$ in probability. The Gaussian upper-edge limit identifies the resulting law as $F_1$. A comparison requiring subexponential tails on the original entries does not supply the sharp-tail step.
 
 ## Sources
 
