@@ -61,16 +61,14 @@ theorem bundle_transfer_owner {ι γ : Type*} [Fintype γ] [DecidableEq γ]
   · have hx : Function.update A g i x = A x := Function.update_of_ne h _ _
     simp [h]
 
-/-- The single-good exchange inequality at a maximum Nash welfare allocation with nonnegative
-single-good values: if `g` belongs to `j ≠ i`, `i` has positive value and `j` keeps positive
-value without `g`, then moving `g` from `j` to `i` cannot increase the product of the two
-bundle values. -/
-theorem exchange_le {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq γ]
-    [DecidableEq ι] {v : ι → γ → ℝ} {A : γ → ι} (hA : IsMaxNashWelfare v A)
-    (hv : ∀ i g, 0 ≤ v i g)
-    {i j : ι} {g : γ} (hg : g ∈ bundle A j) (hij : i ≠ j)
-    (hi : 0 < value v A i) (hj : 0 < value v A j - v j g) :
-    (value v A i + v i g) * (value v A j - v j g) ≤ value v A i * value v A j := by
+/-- Moving a good `g` of agent `j` to an agent `i ≠ j` adds `v i g` to the value of `i`,
+removes `v j g` from the value of `j`, and leaves the value of every other agent unchanged. -/
+private theorem value_transfer {ι γ : Type*} [Fintype γ] [DecidableEq γ] [DecidableEq ι]
+    {v : ι → γ → ℝ} {A : γ → ι} {i j : ι} {g : γ} (hg : g ∈ bundle A j)
+    (hij : i ≠ j) :
+    value v (transfer A g i) i = value v A i + v i g ∧
+      value v (transfer A g i) j = value v A j - v j g ∧
+      ∀ k, k ≠ i → k ≠ j → value v (transfer A g i) k = value v A k := by
   have hAg : A g = j := by
     have h := hg
     unfold bundle at h
@@ -103,7 +101,6 @@ theorem exchange_le {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq γ]
       Finset.insert_erase hg
     rw [h2] at h1
     rw [h1, add_sub_cancel_left]
-  have hjA : 0 < value v A j := lt_of_le_of_lt (hv j g) (sub_pos.mp hj)
   have hbundle_other : ∀ k, k ≠ i → k ≠ j →
       bundle (transfer A g i) k = bundle A k := by
     intro k hki hkj
@@ -120,6 +117,20 @@ theorem exchange_le {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq γ]
     intro k hki hkj
     unfold value bundleValue
     rw [hbundle_other k hki hkj]
+  exact ⟨hvalBi, hvalBj, hval_other⟩
+
+/-- The single-good exchange inequality at a maximum Nash welfare allocation with nonnegative
+single-good values: if `g` belongs to `j ≠ i`, `i` has positive value and `j` keeps positive
+value without `g`, then moving `g` from `j` to `i` cannot increase the product of the two
+bundle values. -/
+theorem exchange_le {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq γ]
+    [DecidableEq ι] {v : ι → γ → ℝ} {A : γ → ι} (hA : IsMaxNashWelfare v A)
+    (hv : ∀ i g, 0 ≤ v i g)
+    {i j : ι} {g : γ} (hg : g ∈ bundle A j) (hij : i ≠ j)
+    (hi : 0 < value v A i) (hj : 0 < value v A j - v j g) :
+    (value v A i + v i g) * (value v A j - v j g) ≤ value v A i * value v A j := by
+  obtain ⟨hvalBi, hvalBj, hval_other⟩ := value_transfer (v := v) hg hij
+  have hjA : 0 < value v A j := lt_of_le_of_lt (hv j g) (sub_pos.mp hj)
   have hpos : positiveAgents v (transfer A g i) = positiveAgents v A := by
     ext k
     simp only [positiveAgents, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -320,54 +331,7 @@ theorem isEF1_of_isMaxNashWelfare {ι γ : Type*} [Fintype ι] [Fintype γ]
           have hh0 := hall0 h hhmem
           linarith [hx0, hh0]
         exact lt_of_lt_of_le hhpos (hgtie h hhM)
-    have hAg : A g = j := by
-      have h := hgmem
-      unfold bundle at h
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h
-      exact h
-    have hgi : A g ≠ i := by
-      rw [hAg]
-      exact Ne.symm hij
-    have hgAi : g ∉ bundle A i := by
-      intro h
-      unfold bundle at h
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h
-      exact hgi h
-    have hvalBi : value v (transfer A g i) i = value v A i + v i g := by
-      unfold value bundleValue
-      rw [bundle_transfer_self A hgi, Finset.sum_insert hgAi]
-      exact add_comm _ _
-    have hBj : bundle (transfer A g i) j = (bundle A j).erase g := by
-      have h := bundle_transfer_owner A hgi
-      rwa [hAg] at h
-    have hvalBj : value v (transfer A g i) j = value v A j - v j g := by
-      unfold value bundleValue
-      rw [hBj]
-      have hmem : g ∉ (bundle A j).erase g :=
-        fun h => (Finset.mem_erase.mp h).1 rfl
-      have h1 : ∑ x ∈ insert g ((bundle A j).erase g), v j x
-          = v j g + ∑ x ∈ (bundle A j).erase g, v j x :=
-        Finset.sum_insert hmem
-      have h2 : insert g ((bundle A j).erase g) = bundle A j :=
-        Finset.insert_erase hgmem
-      rw [h2] at h1
-      rw [h1, add_sub_cancel_left]
-    have hbundle_other : ∀ k, k ≠ i → k ≠ j →
-        bundle (transfer A g i) k = bundle A k := by
-      intro k hki hkj
-      unfold bundle transfer
-      ext x
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      by_cases h : x = g
-      · rw [h, Function.update_self, hAg]
-        exact ⟨fun hh => (hki hh.symm).elim, fun hh => (hkj hh.symm).elim⟩
-      · have hx : Function.update A g i x = A x := Function.update_of_ne h _ _
-        rw [hx]
-    have hval_other : ∀ k, k ≠ i → k ≠ j →
-        value v (transfer A g i) k = value v A k := by
-      intro k hki hkj
-      unfold value bundleValue
-      rw [hbundle_other k hki hkj]
+    obtain ⟨hvalBi, hvalBj, hval_other⟩ := value_transfer (v := v) hgmem hij
     have hcontra : ∀ h ∈ bundle A j,
         value v A i + v i h < bundleValue v i (bundle A j) := by
       intro h hh
