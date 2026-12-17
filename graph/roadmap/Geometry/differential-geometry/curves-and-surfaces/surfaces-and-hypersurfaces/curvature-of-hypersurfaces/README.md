@@ -14,3 +14,7 @@ The articles treat curvature through local defining functions, the shape operato
 - [The Gauss map and total curvature](gauss-map-and-total-curvature/README.md)
 - [Minimal surfaces in Euclidean three-space](minimal-surfaces/README.md)
 - [Mean curvature flow and variational hypersurface theory](geometric-flows-and-variational-hypersurfaces/README.md)
+- [Normal curvature in a unit tangent direction](directional-normal-curvature.md)
+- [The normal component of a surface curve’s acceleration](normal-acceleration-projection.md)
+- [Euler’s formula for normal curvature](euler-normal-curvature.md)
+- [Meusnier’s relation between space and normal curvature](meusnier-curvature-relation.md)
