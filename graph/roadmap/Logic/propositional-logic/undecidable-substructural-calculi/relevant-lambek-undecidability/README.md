@@ -9,6 +9,10 @@ Kanovich, Kuznetsov and Scedrov prove that derivability in the [Lambek calculus 
 - [Formulas coding Buszkowski rules](buszkowski-rule-codes.md)
 - [Internalizing Buszkowski rules with a relevant modality](internalizing-buszkowski-rules.md)
 - [The Lambek calculus with a relevant modality is undecidable](undecidability.md)
+- [Marked-code simulation of the first Buszkowski rule](simulate-first-buszkowski-rule.md)
+- [Marked-code simulation of the second Buszkowski rule](simulate-second-buszkowski-rule.md)
+- [Right-division calculus with a set of marked antecedent formulas](right-division-marked-set-calculus.md)
+- [Normal form for right-division derivations with marked rule codes](normalize-marked-rule-code-derivations.md)
 
 ## Remarks
 
