@@ -8,3 +8,5 @@ Word problems for semigroups finitely presented inside a variety, and the unifor
 - [Zimin-word criterion for local finiteness of nil-semigroups](zimin-word-criterion-for-local-finiteness-of-nil-semigroups.md)
 - [Effective enumeration of finite semigroups in the periodic case](effective-enumeration-in-the-periodic-case.md)
 - [Finite-quotient test for semigroup quasi-identities](finite-quotient-test-for-semigroup-quasi-identities.md)
+- [Equivalence of two-counter machine configurations](two-counter-configuration-equivalence.md)
+- [Residual finiteness gives a decidable word problem for a finite relative presentation](residual-finiteness-decides-word-problem.md)
