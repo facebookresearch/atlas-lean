@@ -49,6 +49,17 @@ namespace Complex
 def SatisfiesGradientBound (F : ℂ → ℂ) (C : ℝ) (α : ℝ) : Prop :=
   ∀ z : ℂ, ‖z‖ < 1 → ‖fderiv ℝ F z‖ ≤ C * (1 - ‖z‖) ^ (-1 + α)
 
+/-- If `F` satisfies `SatisfiesGradientBound F C₀ α`, with `0 ≤ C₀` and `α ≤ 1`, then for
+`0 < m` and `‖z‖ ≤ 1 - m` we have `‖fderiv ℝ F z‖ ≤ C₀ * m ^ (-1 + α)`. -/
+private lemma norm_fderiv_le_of_norm_le_one_sub {F : ℂ → ℂ} {C₀ α m : ℝ} {z : ℂ}
+    (hC₀ : 0 ≤ C₀) (hα_le : α ≤ 1) (hm : 0 < m) (hz : ‖z‖ ≤ 1 - m)
+    (hgrad : SatisfiesGradientBound F C₀ α) : ‖fderiv ℝ F z‖ ≤ C₀ * m ^ (-1 + α) := by
+  calc ‖fderiv ℝ F z‖
+      ≤ C₀ * (1 - ‖z‖) ^ (-1 + α) := hgrad z (by linarith)
+    _ ≤ C₀ * m ^ (-1 + α) := by
+        apply mul_le_mul_of_nonneg_left _ hC₀
+        exact Real.rpow_le_rpow_of_nonpos hm (by linarith) (by linarith)
+
 theorem arc_segment_bound
     (F : ℂ → ℂ) (C₀ : ℝ) (α : ℝ) (ρ : ℝ) (t₁ t₂ : ℝ)
     (hC₀ : 0 ≤ C₀) (_hα_pos : 0 < α) (hα_le : α ≤ 1)
@@ -67,17 +78,8 @@ theorem arc_segment_bound
     intro z hz
     exact hdiff.differentiableAt (Metric.isOpen_ball.mem_nhds (hcb_sub_b hz))
   have hgrad_bound : ∀ z ∈ Metric.closedBall (0 : ℂ) (1 - ρ),
-      ‖fderiv ℝ F z‖ ≤ C₀ * ρ ^ (-1 + α) := by
-    intro z hz
-    have hz_in_ball : ‖z‖ < 1 := by
-      have := hcb_sub_b hz; simp only [Metric.mem_ball, dist_zero_right] at this; exact this
-    have hz_norm_le : ‖z‖ ≤ 1 - ρ := by
-      simp only [Metric.mem_closedBall, dist_zero_right] at hz; exact hz
-    calc ‖fderiv ℝ F z‖
-        ≤ C₀ * (1 - ‖z‖) ^ (-1 + α) := hgrad z hz_in_ball
-      _ ≤ C₀ * ρ ^ (-1 + α) := by
-          apply mul_le_mul_of_nonneg_left _ hC₀
-          exact Real.rpow_le_rpow_of_nonpos hρ_pos (by linarith) (by linarith)
+      ‖fderiv ℝ F z‖ ≤ C₀ * ρ ^ (-1 + α) := fun z hz =>
+    norm_fderiv_le_of_norm_le_one_sub hC₀ hα_le hρ_pos (mem_closedBall_zero_iff.1 hz) hgrad
   have hmvt := Convex.norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ)
     hdiffAt hgrad_bound (convex_closedBall 0 (1 - ρ))
     (circleMap_mem_closedBall 0 h1mρ_nn t₂)
@@ -126,32 +128,28 @@ theorem radial_segment_bound
   have hg0 : g 0 = F (circleMap 0 1 t) := by simp [g, sub_zero]
   have hgρ : g ρ = F (circleMap 0 (1 - ρ) t) := rfl
   rw [← hg0, ← hgρ]
+  have hnorm : ∀ s : ℝ, s ≤ 1 → ‖circleMap 0 (1 - s) t‖ = 1 - s := fun s hs1 => by
+    rw [norm_circleMap_zero, abs_of_nonneg (by linarith)]
   have hg_cont : ContinuousOn g (Icc 0 1) := by
     apply hcont.comp (Continuous.continuousOn (by simp_rw [circleMap_zero]; fun_prop))
     intro s hs; simp only [mem_Icc] at hs
-    simp only [Metric.mem_closedBall, dist_zero_right, norm_circleMap_zero,
-      abs_of_nonneg (show (0 : ℝ) ≤ 1 - s by linarith)]
+    rw [mem_closedBall_zero_iff, hnorm s hs.2]
     linarith
   have hg_hasDerivAt : ∀ x : ℝ, 0 < x → x ≤ 1 →
       HasDerivAt g (fderiv ℝ F (circleMap 0 (1 - x) t) (-circleMap 0 1 t)) x := by
     intro x hx hx1
     have h_in : circleMap 0 (1 - x) t ∈ Metric.ball (0 : ℂ) 1 := by
-      simp only [Metric.mem_ball, dist_zero_right, norm_circleMap_zero,
-        abs_of_nonneg (show (0 : ℝ) ≤ 1 - x by linarith)]
+      rw [mem_ball_zero_iff, hnorm x hx1]
       linarith
     exact (hdiff.differentiableAt (Metric.isOpen_ball.mem_nhds h_in)).hasFDerivAt.comp_hasDerivAt
       x (hasDerivAt_circleMap_sub t x)
-  have hg_deriv_bound : ∀ s : ℝ, 0 < s → s ≤ 1 →
-      ‖fderiv ℝ F (circleMap 0 (1 - s) t) (-circleMap 0 1 t)‖ ≤ C₀ * s ^ (-1 + α) := by
-    intro s hs hs1
-    have h_in : ‖circleMap 0 (1 - s) t‖ < 1 := by
-      rw [norm_circleMap_zero, abs_of_nonneg (show (0 : ℝ) ≤ 1 - s by linarith)]; linarith
+  have hg_deriv_bound : ∀ s m : ℝ, 0 < m → m ≤ s → s ≤ 1 →
+      ‖fderiv ℝ F (circleMap 0 (1 - s) t) (-circleMap 0 1 t)‖ ≤ C₀ * m ^ (-1 + α) := by
+    intro s m hm hms hs1
     have h_op := (fderiv ℝ F (circleMap 0 (1 - s) t)).le_opNorm (-circleMap 0 1 t)
     rw [norm_neg, norm_circleMap_zero, abs_one, mul_one] at h_op
-    have h_grad := hgrad _ h_in
-    rw [norm_circleMap_zero, abs_of_nonneg (show (0 : ℝ) ≤ 1 - s by linarith),
-      show 1 - (1 - s) = s from by ring] at h_grad
-    exact le_trans h_op h_grad
+    exact le_trans h_op (norm_fderiv_le_of_norm_le_one_sub hC₀ hα_le hm
+      (by rw [hnorm s hs1]; linarith) hgrad)
   apply le_of_forall_pos_le_add
   intro δ hδ
   have hg_cwa : ContinuousWithinAt g (Icc 0 1) 0 :=
@@ -179,11 +177,7 @@ theorem radial_segment_bound
     have hbd : ∀ s ∈ Ioc ε ρ, ‖deriv g s‖ ≤ C₀ * ε ^ (-1 + α) := by
       intro s hs; simp only [mem_Ioc] at hs
       rw [(hg_hasDerivAt s (by linarith) (by linarith)).deriv]
-      calc ‖fderiv ℝ F (circleMap 0 (1 - s) t) (-circleMap 0 1 t)‖
-          ≤ C₀ * s ^ (-1 + α) := hg_deriv_bound s (by linarith) (by linarith)
-        _ ≤ C₀ * ε ^ (-1 + α) := by
-            apply mul_le_mul_of_nonneg_left _ hC₀
-            exact Real.rpow_le_rpow_of_nonpos hε_pos (le_of_lt hs.1) (by linarith)
+      exact hg_deriv_bound s ε hε_pos (le_of_lt hs.1) (by linarith)
     have hint : IntervalIntegrable (deriv g) volume ε ρ := by
       rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hε_le_ρ]
       exact Measure.integrableOn_of_bounded (M := C₀ * ε ^ (-1 + α))
@@ -203,7 +197,7 @@ theorem radial_segment_bound
               (by linarith : (-1 : ℝ) < -1 + α)).const_mul C₀
           · intro s hs; simp only [mem_Icc] at hs
             rw [(hg_hasDerivAt s (by linarith) (by linarith)).deriv]
-            exact hg_deriv_bound s (by linarith) (by linarith)
+            exact hg_deriv_bound s s (by linarith) le_rfl (by linarith)
       _ = C₀ * (ρ ^ α - ε ^ α) / α := by
           rw [intervalIntegral.integral_const_mul,
             integral_rpow (Or.inl (by linarith : (-1 : ℝ) < -1 + α))]

@@ -35,6 +35,15 @@ universe u
 
 variable {A : Type u}
 
+/-- In a semigroup, if `p = x * y` and `q = y * x` with `q * q = q`, then
+`(y * p) * (x * q) = q`. -/
+private lemma mul_mul_mul_eq_idempotent_of_opposite_factorizations
+    {M : Type*} [Semigroup M] {p q x y : M} (hp : p = x * y) (hq : q = y * x) (hqq : q * q = q) :
+    (y * p) * (x * q) = q :=
+  calc
+    (y * p) * (x * q) = (y * x) * (y * x) * q := by rw [hp]; simp only [mul_assoc]
+    _ = q := by rw [← hq, hqq, hqq]
+
 /-- **Murray-von Neumann equivalence from opposite factorizations.** For a nonunital complex C*-algebra
 `A`, self-adjoint idempotents `p,q ∈ A`, and elements `x,y ∈ A`, if `p = x y` and `q = y x`, then
 `p` and `q` are Murray-von Neumann equivalent. -/
@@ -51,11 +60,6 @@ theorem murrayVonNeumannEquivalent_of_mul_eq_mul
   have hqEq : (q : A) * q = q := q.property.isIdempotentElem.eq
   have hpSelf : Star.star (p : A) = p := p.property.isSelfAdjoint.star_eq
   have hqSelf : Star.star (q : A) = q := q.property.isSelfAdjoint.star_eq
-  have hpx : (p : A) * x = x * q := by
-    calc
-      (p : A) * x = (x * y) * x := by rw [hp]
-      _ = x * (y * x) := by rw [mul_assoc]
-      _ = x * q := by rw [← hq]
   have hqy : (q : A) * y = y * p := by
     calc
       (q : A) * y = (y * x) * y := by rw [hq]
@@ -67,24 +71,8 @@ theorem murrayVonNeumannEquivalent_of_mul_eq_mul
       (q : A) * (y * p) = ((q : A) * y) * p := by rw [mul_assoc]
       _ = (y * p) * p := by rw [hqy]
       _ = y * p := by rw [mul_assoc, hpEq]
-  have hab : a * b = (q : A) := by
-    calc
-      a * b = (y * p) * (x * q) := rfl
-      _ = y * (((p : A) * x) * q) := by simp only [mul_assoc]
-      _ = y * ((x * q) * q) := by rw [hpx]
-      _ = y * (x * q) := by rw [mul_assoc, hqEq]
-      _ = (y * x) * q := by rw [mul_assoc]
-      _ = (q : A) * q := by rw [hq]
-      _ = q := hqEq
-  have hba : b * a = (p : A) := by
-    calc
-      b * a = (x * q) * (y * p) := rfl
-      _ = x * (((q : A) * y) * p) := by simp only [mul_assoc]
-      _ = x * ((y * p) * p) := by rw [hqy]
-      _ = x * (y * p) := by rw [mul_assoc, hpEq]
-      _ = (x * y) * p := by rw [mul_assoc]
-      _ = (p : A) * p := by rw [hp]
-      _ = p := hpEq
+  have hab : a * b = (q : A) := mul_mul_mul_eq_idempotent_of_opposite_factorizations hp hq hqEq
+  have hba : b * a = (p : A) := mul_mul_mul_eq_idempotent_of_opposite_factorizations hq hp hpEq
   have hstarBA : Star.star b * Star.star a = (q : A) := by
     have h := congrArg Star.star hab
     simpa only [star_mul, hqSelf] using h
