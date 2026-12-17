@@ -28,7 +28,8 @@ almost surely and in $L^1$ as $n$ tends to infinity through the positive integer
 
 ## Expansion
 
-- Add a page, with its source, for Kesten's positivity criterion: for independent identically distributed nonnegative edge passage times on $\mathbb Z^2$ with law $F$, $\mu(e_1)>0$ if and only if $F(\{0\})<p_c(2)$ (Auffinger, Damron and Hanson, 2017, Theorem 2.5, p. 11, citing Kesten, 1986, Theorem 6.1).
+- Add pages, each with its source, for the inputs of the proof that no page states:
+  - Kesten's positivity criterion $\mu(e_1)>0$ if and only if $F(0)<p_c(d)$ (the survey's Theorem 2.5, which is Theorem 6.1 of Kesten's *Aspects of first-passage percolation*, p. 11), with the passage from $\mu(e_1)>0$ to $\mu(x)>0$ for every nonzero $x$ (Theorem 2.6) and the continuous extension of the limit from rational directions to a norm on $\mathbb R^2$ (properties 1–4, p. 11).
 
 ## Sources
 
