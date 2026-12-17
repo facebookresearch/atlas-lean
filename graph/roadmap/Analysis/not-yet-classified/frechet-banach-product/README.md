@@ -18,4 +18,3 @@
 - [Norm bound for a connecting map](norm-link-le.md)
 - [Compatible tuples in the diagonal range](mem-range-iff-compatible.md)
 - [Coordinate seminorms on a product subspace](with-seminorms-submodule.md)
-- [Fréchet space representation](frechet-iff-closed-subspace-banach-produ.md)
