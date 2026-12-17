@@ -24,6 +24,9 @@ These two cases are exactly the cases in which $\Gamma$ is not virtually free (T
 - [Fundamental group of a graph of groups](../bass-serre-theory/fundamental-group-of-graph-of-groups.md)
 - [Vertex-transitive graph](../../../GraphTheory/algebraic-graph-theory/part-02/is-vertex-transitive.md)
 - [Vertex-accessible graph](vertex-accessible-graph.md)
+- [Finitely generated group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
+- [Finitely presented group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md)
+- [Free group](../../../GroupTheory/free-groups/free-group.md)
 
 ## Expansion
 

@@ -9,6 +9,8 @@ Every locally finite quasi-transitive graph that does not contain the countable 
 ## Proof depends on
 
 None.
+- [Ends of a graph](ends-of-a-graph.md)
+- [A vertex set separates two ends](vertex-set-separates-ends.md)
 
 ## Expansion
 
