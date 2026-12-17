@@ -54,7 +54,7 @@ open MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
 open scoped Nat Real BigOperators Interval
 open Filter Finset Complex Topology MeasureTheory
 
-open MathlibExt.Analysis.Ramanujan.SinSinc (sin_cos_mem_Ioo norm_ne_of_mem_Ioo
+open MathlibExt.Analysis.Ramanujan.SinSinc (sin_cos_mem_Ioo norm_lt_one_and_ne_zero_of_mem_Ioo
   mem_pi_div_two_of_pi_div_four arcsin_cos_of_mem sin_eq_mul_sinc)
 
 noncomputable section
@@ -387,7 +387,7 @@ private lemma e22_Ssin_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4))
     HasDerivAt (fun x : ℝ => e22S (Real.sin x))
       ((Real.arcsin (Real.sin x) ^ 2 / (2 * Real.sin x)) * Real.cos x) x := by
   have hmem := mem_pi_div_two_of_pi_div_four hx
-  have hnorm := norm_ne_of_mem_Ioo hmem.1
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.1
   have houter := e22S_hasDerivAt_arcsin_sq hnorm.1 hnorm.2.2.1
   exact houter.comp x (Real.hasDerivAt_sin x)
 
@@ -395,7 +395,7 @@ private lemma e22_Scos_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4))
     HasDerivAt (fun x : ℝ => e22S (Real.cos x))
       ((Real.arcsin (Real.cos x) ^ 2 / (2 * Real.cos x)) * (-Real.sin x)) x := by
   have hmem := mem_pi_div_two_of_pi_div_four hx
-  have hnorm := norm_ne_of_mem_Ioo hmem.1
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.1
   have houter := e22S_hasDerivAt_arcsin_sq hnorm.2.1 hnorm.2.2.2
   exact houter.comp x (Real.hasDerivAt_cos x)
 
@@ -403,7 +403,7 @@ private lemma e22_Fcos_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4))
     HasDerivAt (fun x : ℝ => arcsinIntegralSeries (Real.cos x))
       ((Real.arcsin (Real.cos x) / Real.cos x) * (-Real.sin x)) x := by
   have hmem := mem_pi_div_two_of_pi_div_four hx
-  have hnorm := norm_ne_of_mem_Ioo hmem.1
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.1
   have houter := hasDerivAt_arcsinIntegralSeries hnorm.2.1 hnorm.2.2.2
   exact houter.comp x (Real.hasDerivAt_cos x)
 
@@ -412,7 +412,7 @@ private lemma e22_Ssin2_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)
       ((Real.arcsin (Real.sin (2 * x)) ^ 2 / (2 * Real.sin (2 * x))) *
         (Real.cos (2 * x) * 2)) x := by
   have hmem := mem_pi_div_two_of_pi_div_four hx
-  have hnorm := norm_ne_of_mem_Ioo hmem.2
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.2
   have houter := e22S_hasDerivAt_arcsin_sq hnorm.1 hnorm.2.2.1
   exact houter.comp x (e22_sin_two_mul_hasDerivAt x)
 
@@ -430,8 +430,8 @@ private lemma e22_log_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) 
 private lemma e22H_hasDerivAt_zero {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt e22H 0 x := by
   have hmem := mem_pi_div_two_of_pi_div_four hx
-  have hnorm := norm_ne_of_mem_Ioo hmem.1
-  have hnorm2 := norm_ne_of_mem_Ioo hmem.2
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.1
+  have hnorm2 := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.2
   have hsin_ne : Real.sin x ≠ 0 := hnorm.2.2.1
   have hcos_ne : Real.cos x ≠ 0 := hnorm.2.2.2
   have hsin2_ne : Real.sin (2 * x) ≠ 0 := hnorm2.2.2.1
@@ -590,7 +590,7 @@ private lemma e22Q_continuousOn :
 
 private lemma e22P_hasDerivAt {u : ℝ} (hu : u ∈ Set.Ioo 0 (Real.pi / 2)) :
     HasDerivAt (fun u : ℝ => e22S (Real.sin u)) (e22Q u) u := by
-  have hnorm := norm_ne_of_mem_Ioo hu
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hu
   have houter := e22S_hasDerivAt_arcsin_sq hnorm.1 hnorm.2.2.1
   have hcomp : HasDerivAt (fun u : ℝ => e22S (Real.sin u))
       ((Real.arcsin (Real.sin u) ^ 2 / (2 * Real.sin u)) * Real.cos u) u :=
@@ -647,7 +647,7 @@ private lemma e22K_hasDerivAt {u : ℝ} (hu : u ∈ Set.Ioo 0 (Real.pi / 2)) :
     HasDerivAt e22K
       ((u * Real.log (Real.sin u)) + e22Q u) u := by
   have hne : u ≠ 0 := ne_of_gt (Set.mem_Ioo.mp hu).1
-  have hnorm := norm_ne_of_mem_Ioo hu
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hu
   have hsin_ne : Real.sin u ≠ 0 := hnorm.2.2.1
   have hsq : HasDerivAt (fun u : ℝ => u ^ 2 / 2) u u := by
     have h := (hasDerivAt_pow 2 u).div_const (2 : ℝ)
@@ -1460,7 +1460,7 @@ private def e22M (u : ℝ) : ℝ :=
 
 private lemma e22M_hasDerivAt {u : ℝ} (hu : u ∈ Set.Ioo 0 (Real.pi / 2)) :
     HasDerivAt e22M (-Real.log (Real.sin u)) u := by
-  have hnorm := norm_ne_of_mem_Ioo hu
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hu
   have hF := (hasDerivAt_arcsinIntegralSeries hnorm.1 hnorm.2.2.1).comp u
     (Real.hasDerivAt_sin u)
   rw [Real.arcsin_sin (by linarith [hu.1, Real.pi_pos]) hu.2.le] at hF

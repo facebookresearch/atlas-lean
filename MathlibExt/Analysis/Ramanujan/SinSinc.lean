@@ -55,7 +55,7 @@ lemma sin_cos_mem_Ioo {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
 
 /-- For `θ ∈ (0, π / 2)`, the norms of `sin θ` and `cos θ` are less than `1` and both are
 nonzero. -/
-lemma norm_ne_of_mem_Ioo {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
+lemma norm_lt_one_and_ne_zero_of_mem_Ioo {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
     ‖Real.sin θ‖ < 1 ∧ ‖Real.cos θ‖ < 1 ∧ Real.sin θ ≠ 0 ∧ Real.cos θ ≠ 0 := by
   have hmem := sin_cos_mem_Ioo hθ
   simp only [Set.mem_Ioo] at hmem
@@ -104,7 +104,7 @@ lemma sin_eq_mul_sinc (θ : ℝ) :
 def cosDivSinc (θ : ℝ) : ℝ := Real.cos θ / Real.sinc θ
 
 /-- `cosDivSinc` is continuous on `[0, π / 2]`. -/
-lemma cosDivSinc_continuousOn :
+lemma continuousOn_cosDivSinc :
     ContinuousOn cosDivSinc (Set.Icc 0 (Real.pi / 2)) := by
   unfold cosDivSinc
   exact Real.continuous_cos.continuousOn.div Real.continuous_sinc.continuousOn
@@ -129,10 +129,10 @@ def mulLogSin (θ : ℝ) : ℝ := θ * Real.log (Real.sin θ)
 
 /-- For `θ ∈ (0, π / 2)`, the derivative of `mulLogSin` at `θ` is
 `log (sin θ) + cosDivSinc θ`. -/
-lemma mulLogSin_hasDerivAt {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
+lemma hasDerivAt_mulLogSin {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
     HasDerivAt mulLogSin (Real.log (Real.sin θ) + cosDivSinc θ) θ := by
   have hsin_ne : Real.sin θ ≠ 0 :=
-    (norm_ne_of_mem_Ioo hθ).2.2.1
+    (norm_lt_one_and_ne_zero_of_mem_Ioo hθ).2.2.1
   have hlogsin : HasDerivAt (fun θ : ℝ => Real.log (Real.sin θ))
       ((Real.sin θ)⁻¹ * Real.cos θ) θ :=
     (Real.hasDerivAt_log hsin_ne).comp θ (Real.hasDerivAt_sin θ)
@@ -148,7 +148,7 @@ lemma mulLogSin_hasDerivAt {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
   exact hprod
 
 /-- `mulLogSin` is continuous on `[0, π / 2]`. -/
-lemma mulLogSin_continuousOn :
+lemma continuousOn_mulLogSin :
     ContinuousOn mulLogSin (Set.Icc 0 (Real.pi / 2)) := by
   have hB : ContinuousOn (fun θ : ℝ => θ * Real.log θ)
       (Set.Icc 0 (Real.pi / 2)) :=

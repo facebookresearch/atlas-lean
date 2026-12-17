@@ -48,9 +48,9 @@ open MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
 
 open scoped BigOperators
 
-open MathlibExt.Analysis.Ramanujan.SinSinc (sin_cos_mem_Ioo norm_ne_of_mem_Ioo
-  mem_pi_div_two_of_pi_div_four arcsin_cos_of_mem cosDivSinc cosDivSinc_continuousOn
-  cosDivSinc_eq_mul_div mulLogSin mulLogSin_hasDerivAt mulLogSin_continuousOn)
+open MathlibExt.Analysis.Ramanujan.SinSinc (sin_cos_mem_Ioo norm_lt_one_and_ne_zero_of_mem_Ioo
+  mem_pi_div_two_of_pi_div_four arcsin_cos_of_mem cosDivSinc continuousOn_cosDivSinc
+  cosDivSinc_eq_mul_div mulLogSin hasDerivAt_mulLogSin continuousOn_mulLogSin)
 
 noncomputable section
 
@@ -187,7 +187,7 @@ private lemma chap9_Fcos_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4
     HasDerivAt (fun x : ℝ => arcsinIntegralSeries (Real.cos x))
       ((Real.arcsin (Real.cos x) / Real.cos x) * (-Real.sin x)) x := by
   have hmem := mem_pi_div_two_of_pi_div_four hx
-  have hnorm := norm_ne_of_mem_Ioo hmem.1
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.1
   have houter := hasDerivAt_arcsinIntegralSeries hnorm.2.1 hnorm.2.2.2
   exact houter.comp x (Real.hasDerivAt_cos x)
 
@@ -197,7 +197,7 @@ at $\theta$. -/
 private lemma chap9_Fsin_hasDerivAt_of_mem {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
     HasDerivAt (fun y : ℝ => arcsinIntegralSeries (Real.sin y))
       ((Real.arcsin (Real.sin θ) / Real.sin θ) * Real.cos θ) θ := by
-  have hnorm := norm_ne_of_mem_Ioo hθ
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hθ
   have houter := hasDerivAt_arcsinIntegralSeries hnorm.1 hnorm.2.2.1
   exact houter.comp θ (Real.hasDerivAt_sin θ)
 
@@ -211,7 +211,7 @@ private lemma chap9_Fsin2_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 
       ((Real.arcsin (Real.sin (2 * x)) / Real.sin (2 * x)) *
         (Real.cos (2 * x) * 2)) x := by
   have hmem := mem_pi_div_two_of_pi_div_four hx
-  have hnorm := norm_ne_of_mem_Ioo hmem.2
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.2
   have houter := hasDerivAt_arcsinIntegralSeries hnorm.1 hnorm.2.2.1
   exact houter.comp x (chap9_sin_two_mul_hasDerivAt x)
 
@@ -229,7 +229,7 @@ private lemma chap9_log_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)
 private lemma chap9H_hasDerivAt_zero {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt chap9H 0 x := by
   have hmem := mem_pi_div_two_of_pi_div_four hx
-  have hnorm := norm_ne_of_mem_Ioo hmem.1
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.1
   have hsin_ne : Real.sin x ≠ 0 := hnorm.2.2.1
   have hcos_ne : Real.cos x ≠ 0 := hnorm.2.2.2
   have harcsin_sin := Real.arcsin_sin (by linarith [hmem.1.1, Real.pi_pos]) hmem.1.2.le
@@ -297,7 +297,7 @@ private lemma chap9Phi_integral_eq :
       HasDerivAt chap9Phi (cosDivSinc θ) θ :=
     fun θ hθ => chap9Phi_hasDerivAt hθ
   have hint : IntervalIntegrable cosDivSinc MeasureTheory.volume 0 (Real.pi / 2) :=
-    cosDivSinc_continuousOn.intervalIntegrable_of_Icc hle
+    continuousOn_cosDivSinc.intervalIntegrable_of_Icc hle
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hle hcont
     hderiv hint
   have hsin_pi2 : Real.sin (Real.pi / 2) = 1 := Real.sin_pi_div_two
@@ -315,15 +315,15 @@ private lemma chap9A_integral_eq :
       (Real.log (Real.sin θ) + cosDivSinc θ)) = 0 := by
   have hpi := Real.pi_pos
   have hle : (0 : ℝ) ≤ Real.pi / 2 := by linarith
-  have hcont := mulLogSin_continuousOn
+  have hcont := continuousOn_mulLogSin
   have hderiv : ∀ θ ∈ Set.Ioo 0 (Real.pi / 2),
       HasDerivAt mulLogSin (Real.log (Real.sin θ) + cosDivSinc θ) θ :=
-    fun θ hθ => mulLogSin_hasDerivAt hθ
+    fun θ hθ => hasDerivAt_mulLogSin hθ
   have hlog_int : IntervalIntegrable (fun θ : ℝ => Real.log (Real.sin θ))
       MeasureTheory.volume 0 (Real.pi / 2) :=
     intervalIntegrable_log_sin
   have hD_int : IntervalIntegrable cosDivSinc MeasureTheory.volume 0 (Real.pi / 2) :=
-    cosDivSinc_continuousOn.intervalIntegrable_of_Icc hle
+    continuousOn_cosDivSinc.intervalIntegrable_of_Icc hle
   have hint : IntervalIntegrable
       (fun θ : ℝ => Real.log (Real.sin θ) + cosDivSinc θ)
       MeasureTheory.volume 0 (Real.pi / 2) :=
@@ -346,7 +346,7 @@ private lemma chap9F_one_eq : arcsinIntegralSeries 1 = (Real.pi / 2) * Real.log 
       MeasureTheory.volume 0 (Real.pi / 2) :=
     intervalIntegrable_log_sin
   have hD_int : IntervalIntegrable cosDivSinc MeasureTheory.volume 0 (Real.pi / 2) :=
-    cosDivSinc_continuousOn.intervalIntegrable_of_Icc hle
+    continuousOn_cosDivSinc.intervalIntegrable_of_Icc hle
   have hadd := intervalIntegral.integral_add hlog_int hD_int
   have hA0 := chap9A_integral_eq
   have hPhi := chap9Phi_integral_eq
