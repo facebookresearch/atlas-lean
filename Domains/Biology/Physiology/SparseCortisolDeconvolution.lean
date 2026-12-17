@@ -5,13 +5,44 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Order.Filter.Extr
 public import Mathlib.Probability.Distributions.Gaussian.Basic
+
+/-!
+# Sparse deconvolution of pulsatile cortisol
+
+The sparse deconvolution model of a sampled 24-hour serum cortisol series: a two-compartment model
+driven by nonnegative impulse amounts on a 1440-minute grid and observed every 10 minutes, 144
+times, with additive Gaussian noise; its least-squares problem with 15 to 22 secretory events;
+the power-norm relaxation; the ideal coordinate-descent steps; the admissible outputs of the
+reweighted-norm input update with a support cap; and the selection of the regularization weight.
+
+`sparse_deconvolution` constructs `DeconvolutionSpecification noiseLaw`: each field is the
+right-hand side of its defining equation (derived here).
+
+The declarations keep the names, statements and docstrings with which they were stated in
+`WantedExt`. The Gaussian hypothesis `hGaussian` of `sparse_deconvolution`, the source's noise
+model, stays in its signature as the wanted states it and is intentionally unused: every
+defining equation holds for every noise law. The unused-variable linter is turned off for that
+one declaration only.
+
+## References
+
+* [R. T. Faghih, M. A. Dahleh, G. K. Adler, E. B. Klerman and E. N. Brown, *Deconvolution of
+  Serum Cortisol Levels by Using Compressed Sensing* (Methods, "Model Formulation", Eqs. (1)–(5),
+  p. 3; "Estimation", problem (6), pp. 3 and 5, relaxation (7) and coordinate-descent steps
+  (8)–(9), p. 5, the FOCUSS+ update with at most 22 nonzero entries, p. 5, and generalized
+  cross-validation, Eqs. (10)–(11), p. 7)][faghih2014deconvolution]: the input–output model with
+  Gaussian measurement noise, the sparse problem under `15 ≤ ‖u‖₀ ≤ 22`, `u ≥ 0`, `4 θ₂ ≤ θ₁`
+  and `θ ≥ 0`, its relaxation and the estimation steps. The strict inequality `θ₂ < θ₁`, under
+  which the impulse kernel's denominator `θ₁ - θ₂` is nonzero, is this formalization's
+  restriction, not the source's.
+-/
 
 @[expose] public section
 
@@ -136,6 +167,7 @@ structure DeconvolutionSpecification (noiseLaw : Measure Observations) where
     gcvChoices fit gcvScore = {lam | lam ∈ sparsityWeights fit ∧
       IsMinOn gcvScore (sparsityWeights fit) lam}
 
+set_option linter.unusedVariables false in
 /-- Sparse deconvolution of pulsatile cortisol on a 1440-minute, 24-hour input grid, with
 144 observations at minutes 10,20,...,1440 and Gaussian measurement noise. The observation law
 is `y = Aθ*y₀ + Bθ*u + v`, with the exponential initial response and the two-compartment impulse
@@ -160,7 +192,25 @@ Source: R. T. Faghih, M. A. Dahleh, G. K. Adler, E. B. Klerman and E. N. Brown,
 e85204, Methods, "Model formulation", Equations (1)–(5), and "Estimation", problems (6)–(7),
 coordinate steps (8)–(9), the FOCUSS variant and regularization selection,
 https://doi.org/10.1371/journal.pone.0085204. -/
-public def_wanted sparse_deconvolution (noiseLaw : Measure Observations)
-    (hGaussian : IsGaussian noiseLaw) : DeconvolutionSpecification noiseLaw
+noncomputable def sparse_deconvolution (noiseLaw : Measure Observations)
+    (hGaussian : IsGaussian noiseLaw) : DeconvolutionSpecification noiseLaw where
+  -- Each field is the right-hand side of its defining equation.
+  observationLaw θ y₀ u := noiseLaw.map (fun v => meanSeries θ y₀ u + v)
+  observationLaw_eq _ _ _ _ _ _ := rfl
+  sparseInfimum y y₀ :=
+    sInf ((fun x : Rates × Input => squaredResidual y y₀ x.1 x.2) '' sparseDomain)
+  sparseInfimum_eq _ _ := rfl
+  relaxedSolutions y y₀ lam p := {x | x ∈ relaxedDomain ∧
+    IsMinOn (fun z : Rates × Input => objective y y₀ lam p z.1 z.2) relaxedDomain x}
+  relaxedSolutions_eq _ _ _ _ _ _ _ := rfl
+  coordinateIterations y y₀ lam p := {x | idealIterates y y₀ lam p x.1 x.2}
+  coordinateIterations_eq _ _ _ _ _ _ _ := rfl
+  cappedInputOutputs cap := {u | u ∈ nonnegativeInputs ∧ supportCount u ≤ cap}
+  cappedInputOutputs_eq _ := rfl
+  selectableWeights fit := sparsityWeights fit
+  selectableWeights_eq _ := rfl
+  gcvChoices fit gcvScore := {lam | lam ∈ sparsityWeights fit ∧
+    IsMinOn gcvScore (sparsityWeights fit) lam}
+  gcvChoices_eq _ _ := rfl
 
 end WantedExt.Biology.SparseCortisolDeconvolutionWanted
