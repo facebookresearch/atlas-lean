@@ -201,10 +201,6 @@ theorem hasDerivAt_expMoment [IsFiniteMeasure ρ] (h : ρ (Icc M.um M.uM)ᶜ = 0
     (mem_interior_integrableExpSet h t) k
   exact this
 
-theorem continuous_expMoment [IsFiniteMeasure ρ] (h : ρ (Icc M.um M.uM)ᶜ = 0) (k : ℕ) :
-    Continuous (expMoment ρ k) :=
-  continuous_iff_continuousAt.2 fun t => (hasDerivAt_expMoment h k t).continuousAt
-
 private theorem contDiff_one_expMoment [IsFiniteMeasure ρ] (h : ρ (Icc M.um M.uM)ᶜ = 0) (k : ℕ) :
     ContDiff ℝ 1 (expMoment ρ k) := by
   rw [contDiff_one_iff_deriv]
@@ -212,7 +208,7 @@ private theorem contDiff_one_expMoment [IsFiniteMeasure ρ] (h : ρ (Icc M.um M.
   have : deriv (expMoment ρ k) = expMoment ρ (k + 1) :=
     funext fun t => (hasDerivAt_expMoment h k t).deriv
   rw [this]
-  exact continuous_expMoment h (k + 1)
+  exact continuous_iff_continuousAt.2 fun t => (hasDerivAt_expMoment h (k + 1) t).continuousAt
 
 private theorem expMoment_nonneg_of_even (h : ρ (Icc M.um M.uM)ᶜ = 0) {k : ℕ} (t : ℝ) :
     0 ≤ expMoment ρ k t := by

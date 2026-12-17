@@ -393,7 +393,7 @@ private theorem vertPartner_involutive (p m : ℕ) (q : ℤ × ℤ) :
     rw [e3]; omega
 
 /-- The horizontal partner differs from the point, except at `(m, 0)`. -/
-private theorem horizPartner_ne (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m) (_h2m : 2 * m < p)
+private theorem horizPartner_ne (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
     (q : ℤ × ℤ) (hq : bdry p m q) (hne : q ≠ ((m : ℤ), 0)) :
     horizPartner p m q ≠ q := by
   intro hEq
@@ -405,7 +405,7 @@ private theorem horizPartner_ne (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m) (_h2m
   exact hne hqeq
 
 /-- The vertical partner differs from the point, except at `(0, m)`. -/
-private theorem vertPartner_ne (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m) (_h2m : 2 * m < p)
+private theorem vertPartner_ne (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
     (q : ℤ × ℤ) (hq : bdry p m q) (hne : q ≠ ((0 : ℤ), (m : ℤ))) :
     vertPartner p m q ≠ q := by
   intro hEq
@@ -444,7 +444,7 @@ private theorem sgn_eq_one {m : ℕ} {r : ℤ × ℤ}
   simp [sgn, h]
 
 /-- The vertical partner flips the signed coordinate: `sgn * x` changes sign. -/
-private theorem sgn_vertPartner (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m) (_h2m : 2 * m < p)
+private theorem sgn_vertPartner (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
     (q : ℤ × ℤ) (hq : bdry p m q) :
     sgn m (vertPartner p m q) * (vertPartner p m q).1 = -(sgn m q * q.1) := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := hq
@@ -551,12 +551,12 @@ coordinate, taken modulo `p`. -/
 private def kval (p m : ℕ) (q : ℤ × ℤ) : ZMod p := ((sgn m q * q.1 : ℤ) : ZMod p)
 
 /-- The vertical partner negates the signed coordinate. -/
-private theorem kval_vertPartner (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m) (h2m : 2 * m < p)
+private theorem kval_vertPartner (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
     (q : ℤ × ℤ) (hq : bdry p m q) :
     kval p m (vertPartner p m q) = -kval p m q := by
   change ((sgn m (vertPartner p m q) * (vertPartner p m q).1 : ℤ) : ZMod p) =
     -((sgn m q * q.1 : ℤ) : ZMod p)
-  rw [sgn_vertPartner p m hp4 hm h2m q hq]
+  rw [sgn_vertPartner p m hp4 hm q hq]
   simp
 
 /-- The horizontal partner shifts the signed coordinate by `-2m` modulo `p`. -/
@@ -576,7 +576,7 @@ private theorem kval_horizPartner (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m) (h2
 private theorem kval_twoStep (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m) (h2m : 2 * m < p)
     (q : ℤ × ℤ) (hq : bdry p m q) :
     kval p m (vertPartner p m (horizPartner p m q)) = kval p m q + 2 * (m : ZMod p) := by
-  rw [kval_vertPartner p m hp4 hm h2m _ (horizPartner_bdry p m q hq),
+  rw [kval_vertPartner p m hp4 hm _ (horizPartner_bdry p m q hq),
     kval_horizPartner p m hp4 hm h2m q hq]
   ring
 
@@ -646,7 +646,7 @@ private theorem kval_billiardPath_odd (p m : ℕ) (hp4 : p % 4 = 1) (hm : 0 < m)
         billiardPath p m (2 * j + 1) := by
       rw [h2, vertPartner_involutive]
     exact h3.symm
-  rw [h1, kval_vertPartner p m hp4 hm h2m _ (billiardPath_bdry p m hm h2m (2 * (j + 1))),
+  rw [h1, kval_vertPartner p m hp4 hm _ (billiardPath_bdry p m hm h2m (2 * (j + 1))),
     kval_billiardPath_even p m hp4 hm h2m (j + 1)]
   push_cast
   ring
@@ -736,7 +736,7 @@ private theorem horizPartner_self_final (p m : ℕ) (hm : 0 < m) (h2m : 2 * m < 
   · rfl
 
 /-- A natural number below a prime is nonzero in `ZMod p`. -/
-private theorem cast_ne_zero_of_lt (p : ℕ) (_hp : p.Prime) (a : ℕ) (ha0 : 0 < a) (hap : a < p) :
+private theorem cast_ne_zero_of_lt (p : ℕ) (a : ℕ) (ha0 : 0 < a) (hap : a < p) :
     (a : ZMod p) ≠ 0 := by
   rw [Ne, ZMod.natCast_eq_zero_iff]
   exact fun h => absurd (Nat.le_of_dvd ha0 h) (by omega)
@@ -751,8 +751,8 @@ private theorem two_mul_cast_ne_zero (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1
     · have h1 := hp.one_lt
       omega
   apply mul_ne_zero
-  · simpa using cast_ne_zero_of_lt p hp 2 (by omega) hp2
-  · exact cast_ne_zero_of_lt p hp m hm (by omega)
+  · simpa using cast_ne_zero_of_lt p 2 (by omega) hp2
+  · exact cast_ne_zero_of_lt p m hm (by omega)
 
 /-- The horizontal partner of the final point is itself, via the vertical
 involution applied to the final step. -/
@@ -770,7 +770,7 @@ private theorem billiardPath_ne_final_even (p m : ℕ) (hp : p.Prime) (hp4 : p %
   · rw [ZMod.natCast_eq_zero_iff] at h'
     have hle := Nat.le_of_dvd (by omega : 0 < 2 * j + 1) h'
     omega
-  · exact cast_ne_zero_of_lt p hp m hm (by omega) h'
+  · exact cast_ne_zero_of_lt p m hm (by omega) h'
 
 /-- No point of the billiard path before the last is the final point. -/
 private theorem billiardPath_ne_final (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
@@ -924,10 +924,10 @@ private theorem billiardPath_symm (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1)
         rw [billiardPath_succ]
         by_cases hEv : Even (p - 2 - n)
         · rw [ite_eq_left hEv]
-          exact horizPartner_ne p m hp4 hm h2m _ hbd
+          exact horizPartner_ne p m hp4 hm _ hbd
             (billiardPath_ne_final p m hp hp4 hm h2m (p - 2 - n) (by omega))
         · rw [ite_eq_right hEv]
-          exact vertPartner_ne p m hp4 hm h2m _ hbd
+          exact vertPartner_ne p m hp4 hm _ hbd
             (billiardPath_ne_start p m hp hp4 hm h2m (p - 2 - n)
               (by
                 have h0 : p - 2 - n ≠ 0 := by
@@ -1015,14 +1015,14 @@ private theorem eq_of_kval_eq (p m : ℕ) (hp : p.Prime) (hp4 : p % 4 = 1) (hm :
     · exfalso
       have hkv : kval p m r = -kval p m q := by
         rw [h']
-        exact kval_vertPartner p m hp4 hm h2m q ⟨hq1, hq2, hq3, hq4, hq5⟩
+        exact kval_vertPartner p m hp4 hm q ⟨hq1, hq2, hq3, hq4, hq5⟩
       have h2ne : (2 : ZMod p) ≠ 0 := by
         have hp2 : 2 < p := by
           rcases hp.eq_two_or_odd with hh | hh
           · omega
           · have h1 := hp.one_lt
             omega
-        simpa using cast_ne_zero_of_lt p hp 2 (by omega) hp2
+        simpa using cast_ne_zero_of_lt p 2 (by omega) hp2
       have h2 : (2 : ZMod p) * kval p m q = 0 := by linear_combination hk + hkv
       rcases mul_eq_zero.mp h2 with h2' | h2'
       · exact absurd h2' h2ne
@@ -1236,11 +1236,11 @@ public theorem arithmetic_billiards_rotated_rectangle (p l : ℕ) (hp : p.Prime)
     · rw [ArithmeticBilliardsRotatedRectangle.billiardPath_succ]
       by_cases hEv : Even i
       · rw [ite_eq_left hEv]
-        exact ArithmeticBilliardsRotatedRectangle.horizPartner_ne p m hp4 hm0 h2m _
+        exact ArithmeticBilliardsRotatedRectangle.horizPartner_ne p m hp4 hm0 _
           (ArithmeticBilliardsRotatedRectangle.billiardPath_bdry p m hm0 h2m i)
           (ArithmeticBilliardsRotatedRectangle.billiardPath_ne_final p m hp hp4 hm0 h2m i hi)
       · rw [ite_eq_right hEv]
-        exact ArithmeticBilliardsRotatedRectangle.vertPartner_ne p m hp4 hm0 h2m _
+        exact ArithmeticBilliardsRotatedRectangle.vertPartner_ne p m hp4 hm0 _
           (ArithmeticBilliardsRotatedRectangle.billiardPath_bdry p m hm0 h2m i)
           (ArithmeticBilliardsRotatedRectangle.billiardPath_ne_start p m hp hp4 hm0 h2m i
             (by

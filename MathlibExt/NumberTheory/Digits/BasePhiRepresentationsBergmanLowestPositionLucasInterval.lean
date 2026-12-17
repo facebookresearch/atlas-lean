@@ -81,14 +81,14 @@ private theorem conj_factor_lt {S : Finset ℤ} {R : ℤ} (hmin : ∀ i ∈ S, R
   -- Reindex the even offsets by `t = (i - R).toNat / 2`.
   let f : ℤ → ℕ := fun i => (i - R).toNat / 2
   let A : Finset ℕ := E.image f
+  have hcast : ∀ i ∈ E, ((i - R).toNat : ℤ) = i - R := fun i hi =>
+    Int.toNat_of_nonneg (by have := hmin i (Finset.mem_filter.mp hi).1; omega)
   have hjnat : ∀ i ∈ E, (i - R).toNat = 2 * f i := by
     intro i hi
     have hev : Even (i - R) := (Finset.mem_filter.mp hi).2
-    have hcast : ((i - R).toNat : ℤ) = i - R :=
-      Int.toNat_of_nonneg (by have := hmin i (Finset.mem_filter.mp hi).1; omega)
     have hevNat : Even (i - R).toNat := by
       have h := hev
-      rw [← hcast] at h
+      rw [← hcast i hi] at h
       exact (Int.even_natCast _).mp h
     obtain ⟨k, hk⟩ := hevNat
     have hf : f i = (i - R).toNat / 2 := rfl
@@ -97,20 +97,17 @@ private theorem conj_factor_lt {S : Finset ℤ} {R : ℤ} (hmin : ∀ i ∈ S, R
     intro i hi j hj hij
     have h1 := hjnat i hi
     have h2 := hjnat j hj
-    have hcast1 : ((i - R).toNat : ℤ) = i - R :=
-      Int.toNat_of_nonneg (by have := hmin i (Finset.mem_filter.mp hi).1; omega)
-    have hcast2 : ((j - R).toNat : ℤ) = j - R :=
-      Int.toNat_of_nonneg (by have := hmin j (Finset.mem_filter.mp hj).1; omega)
+    have hcast1 := hcast i hi
+    have hcast2 := hcast j hj
     omega
   have hAeq : (∑ t ∈ A, (r ^ 2) ^ t) = ∑ i ∈ E, r ^ (i - R) := by
     rw [Finset.sum_image hinj]
     apply Finset.sum_congr rfl
     intro i hi
     have h1 := hjnat i hi
-    have hcast : ((i - R).toNat : ℤ) = i - R :=
-      Int.toNat_of_nonneg (by have := hmin i (Finset.mem_filter.mp hi).1; omega)
     have h2 : i - R = 2 * (f i : ℤ) := by
       have h1c : ((i - R).toNat : ℤ) = 2 * (f i : ℤ) := by exact_mod_cast h1
+      have hcasti := hcast i hi
       omega
     have h3 : (2 : ℤ) * (f i : ℤ) = ((2 * f i : ℕ) : ℤ) := by push_cast; ring
     rw [h2, h3, zpow_natCast, pow_mul]
@@ -151,21 +148,25 @@ private theorem conj_factor_lt {S : Finset ℤ} {R : ℤ} (hmin : ∀ i ∈ S, R
     _ ≤ ∑ t ∈ Finset.range M, (r ^ 2) ^ t := hAle
     _ < φ := hSlt
 
+/-- **Conjugate sum factored through a position.** If a finite set $S$ of integers has base phi
+value equal to a natural number $N$, then $N = \psi^R \sum_{i \in S} \psi^{i - R}$ for every
+integer $R$, where $\psi$ is the conjugate of the golden ratio. -/
+private theorem conj_sum_factor {S : Finset ℤ} {N : ℕ} (hSN : basePhiValue S = N) (R : ℤ) :
+    (N : ℝ) = ψ ^ R * ∑ i ∈ S, ψ ^ (i - R) := by
+  rw [← conj_sum_eq hSN, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← zpow_add₀ Real.goldenConj_ne_zero]
+  congr 1
+  omega
+
 private theorem even_min_of_bergman {S : Finset ℤ} (hS : IsBergmanExpansion S)
     {R : ℤ} (hmem : R ∈ S) (hmin : ∀ i ∈ S, R ≤ i) {N : ℕ}
     (hSN : basePhiValue S = N) : Even R := by
-  have hfactor : ∑ i ∈ S, ψ ^ i = ψ ^ R * ∑ i ∈ S, ψ ^ (i - R) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [← zpow_add₀ Real.goldenConj_ne_zero]
-    congr 1
-    omega
   have hC := conj_factor_gt hS hmem hmin
   have hCpos : (0 : ℝ) < ∑ i ∈ S, ψ ^ (i - R) := by
     have hψpos : (0 : ℝ) < -ψ := by linarith [Real.goldenConj_neg]
     linarith
-  have hconj := conj_sum_eq hSN
   have hnotOdd : ¬ Odd R := by
     intro hodd
     have hneg : ψ ^ R < 0 := by
@@ -178,7 +179,7 @@ private theorem even_min_of_bergman {S : Finset ℤ} (hS : IsBergmanExpansion S)
       exact mul_neg_of_pos_of_neg hpow Real.goldenConj_neg
     have hlt : ψ ^ R * ∑ i ∈ S, ψ ^ (i - R) < 0 :=
       mul_neg_of_neg_of_pos hneg hCpos
-    rw [← hfactor, hconj] at hlt
+    rw [← conj_sum_factor hSN R] at hlt
     have hkge : (0 : ℝ) ≤ (N : ℝ) := by positivity
     linarith
   rcases Int.even_or_odd R with h | h
@@ -191,19 +192,11 @@ private theorem phi_pow_bounds {S : Finset ℤ} (hS : IsBergmanExpansion S)
     Even (-R) ∧ φ ^ (-R - 1) < (N : ℝ) ∧ (N : ℝ) < φ ^ (-R + 1) := by
   have hevR := even_min_of_bergman hS hmem hmin hSN
   have hevu : Even (-R) := even_neg.mpr hevR
-  have hfactor : ∑ i ∈ S, ψ ^ i = ψ ^ R * ∑ i ∈ S, ψ ^ (i - R) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [← zpow_add₀ Real.goldenConj_ne_zero]
-    congr 1
-    omega
-  have hconj := conj_sum_eq hSN
   have hClow := conj_factor_gt hS hmem hmin
   have hChigh := conj_factor_lt hmin
   have hψR : ψ ^ R = φ ^ (-R) := even_pow_eq hevR
   have hN : (N : ℝ) = φ ^ (-R) * ∑ i ∈ S, ψ ^ (i - R) := by
-    rw [← hconj, hfactor, hψR]
+    rw [conj_sum_factor hSN R, hψR]
   have hφu : (0 : ℝ) < φ ^ (-R) := zpow_pos Real.goldenRatio_pos _
   have hinv : φ⁻¹ = -ψ := Real.inv_goldenRatio
   refine ⟨hevu, ?_, ?_⟩

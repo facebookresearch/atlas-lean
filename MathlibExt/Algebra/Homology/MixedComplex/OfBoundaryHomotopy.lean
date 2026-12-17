@@ -233,14 +233,10 @@ theorem ofBoundaryHomotopyConnesIso_hom_f_f (p q : ℕ) :
 @[simp]
 theorem ofBoundaryHomotopyConnesIso_inv_f_f (p q : ℕ) :
     (((ofBoundaryHomotopyConnesIso K H hH).inv).f p).f q = 𝟙 _ := by
-  change ((eqToHom (ofBoundaryHomotopy_connesBicomplex K H hH).symm).f p).f q = _
-  simp only [HomologicalComplex.eqToHom_f]
-  let T : C := (ChainComplex.mixedColumn K p).X q
-  have hCell : T = T := congrArg
-    (fun B : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ) => (B.X p).X q)
-    (ofBoundaryHomotopy_connesBicomplex K H hH).symm
-  change eqToHom hCell = 𝟙 T
-  exact eqToHom_refl T hCell
+  have h := congrArg (fun φ => (φ.f p).f q) (ofBoundaryHomotopyConnesIso K H hH).hom_inv_id
+  simp only [HomologicalComplex.comp_f, ofBoundaryHomotopyConnesIso_hom_f_f,
+    HomologicalComplex.id_f] at h
+  exact (Category.id_comp _).symm.trans h
 
 end Bicomplex
 

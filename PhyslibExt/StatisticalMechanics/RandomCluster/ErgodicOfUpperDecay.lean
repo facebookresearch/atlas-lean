@@ -391,7 +391,7 @@ lemma fmu_dirac_mem (g : G) (T T' : Finset E) :
   · intro e he; rfl
   · intro e he; rfl
 
-lemma fmu_pairMixing_dirac [Countable E] [MeasurableSingletonClass (ConfigSpace E)] :
+lemma fmu_pairMixing_dirac [Countable E] :
     fmu_PairMixing (G := G) (Measure.dirac (fun _ : E => true)) := by
   intro P δ hδ
   refine ⟨1, ?_⟩
@@ -434,6 +434,7 @@ def fmu_GenMixing (μ : Measure (ConfigSpace E)) : Prop :=
       |μ.real (A ∩ (shift g : ConfigSpace E → ConfigSpace E) ⁻¹' B)
         - μ.real A * μ.real B| < δ
 
+omit [IsProbabilityMeasure μ] in
 lemma fmu_pairMixing_of_genMixing (h : fmu_GenMixing (G := G) μ) :
     fmu_PairMixing (G := G) μ := by
   classical
@@ -456,7 +457,7 @@ def fmu_UpperDecay (μ : Measure (ConfigSpace E)) : Prop :=
           (shift g : ConfigSpace E → ConfigSpace E) ⁻¹' fmu_multiOpen T')
         ≤ μ.real (fmu_multiOpen T) * μ.real (fmu_multiOpen T') + δ
 
-lemma fmu_pair_fkg_lower [Countable E] {μ : Measure (ConfigSpace E)} [IsProbabilityMeasure μ]
+lemma fmu_pair_fkg_lower [Countable E] {μ : Measure (ConfigSpace E)}
     (hμ : IsTranslationInvariant (G := G) μ)
     (hPA : ∀ {A B : Set (ConfigSpace E)}, IsIncreasing A → IsIncreasing B →
       MeasurableSet A → MeasurableSet B → μ.real A * μ.real B ≤ μ.real (A ∩ B))
@@ -474,7 +475,6 @@ lemma fmu_pair_fkg_lower [Countable E] {μ : Measure (ConfigSpace E)} [IsProbabi
   rwa [fmc_real_preimage_shift hμ g (fmu_multiOpen_measurable T')] at hfkg
 
 lemma fmu_pairMixing_of_upperDecay [Countable E] {μ : Measure (ConfigSpace E)}
-    [IsProbabilityMeasure μ]
     (hμ : IsTranslationInvariant (G := G) μ)
     (hPA : ∀ {A B : Set (ConfigSpace E)}, IsIncreasing A → IsIncreasing B →
       MeasurableSet A → MeasurableSet B → μ.real A * μ.real B ≤ μ.real (A ∩ B))
@@ -489,7 +489,7 @@ lemma fmu_pairMixing_of_upperDecay [Countable E] {μ : Measure (ConfigSpace E)}
   rw [abs_of_nonneg (by linarith)]
   linarith
 
-lemma fmu_upperDecay_dirac [Countable E] [MeasurableSingletonClass (ConfigSpace E)] :
+lemma fmu_upperDecay_dirac [Countable E] :
     fmu_UpperDecay (G := G) (Measure.dirac (fun _ : E => true)) := by
   intro P δ hδ
   obtain ⟨g, hg⟩ := fmu_pairMixing_dirac (G := G) (E := E) P δ hδ

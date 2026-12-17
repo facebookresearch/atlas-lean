@@ -77,7 +77,7 @@ set_option autoImplicit false
 /-- **Kraus completeness relation.** If the Kraus map of `K` is trace
 preserving, then `∑ k, (K k)ᴴ * K k = 1`. -/
 lemma kraus_sum_eq_one_of_isTracePreserving {dIn dOut : Type*}
-    [Fintype dIn] [Fintype dOut] [DecidableEq dIn] [DecidableEq dOut]
+    [Fintype dIn] [Fintype dOut] [DecidableEq dIn]
     {κ : Type*} [Fintype κ] (K : κ → Matrix dOut dIn ℂ)
     (hTP : (MatrixMap.of_kraus K K).IsTracePreserving) :
     ∑ k, (K k).conjTranspose * (K k) = 1 := by
@@ -107,7 +107,7 @@ lemma kraus_sum_eq_one_of_isTracePreserving {dIn dOut : Type*}
 /-- **Kraus operators of a channel.** Every `CPTPMap` is the Kraus map of a
 family of operators satisfying the completeness relation. -/
 lemma exists_kraus_of_cptpMap {dIn dOut : Type*} [Fintype dIn] [Fintype dOut]
-    [DecidableEq dIn] [DecidableEq dOut] (Λ : CPTPMap dIn dOut) :
+    [DecidableEq dIn] (Λ : CPTPMap dIn dOut) :
     ∃ K : (dOut × dIn) → Matrix dOut dIn ℂ,
       Λ.map = MatrixMap.of_kraus K K ∧ ∑ k, (K k).conjTranspose * (K k) = 1 := by
   obtain ⟨K, hKeq⟩ := MatrixMap.IsCompletelyPositive.exists_kraus Λ.map Λ.cp
@@ -137,7 +137,6 @@ linear map underlies a `CPTPMap` exactly when it is the Kraus map of a
 family satisfying the completeness relation. -/
 lemma exists_cptpMap_iff_kraus {dIn dOut : Type*} [Fintype dIn]
     [Fintype dOut] [DecidableEq dIn] [DecidableEq dOut]
-    [Nonempty dIn] [Nonempty dOut]
     (Φ : MatrixMap dIn dOut ℂ) :
     (∃ Λ : CPTPMap dIn dOut, Λ.map = Φ) ↔
       ∃ K : (dOut × dIn) → Matrix dOut dIn ℂ,
@@ -155,8 +154,7 @@ lemma exists_cptpMap_iff_kraus {dIn dOut : Type*} [Fintype dIn]
 map underlies a `CPTPMap` exactly when its Choi matrix is positive
 semidefinite and its partial trace over the output factor is the identity. -/
 lemma exists_cptpMap_iff_choi {dIn dOut : Type*} [Fintype dIn]
-    [Fintype dOut] [DecidableEq dIn] [DecidableEq dOut]
-    [Nonempty dIn] [Nonempty dOut]
+    [Fintype dOut] [DecidableEq dIn]
     (Φ : MatrixMap dIn dOut ℂ) :
     (∃ Λ : CPTPMap dIn dOut, Λ.map = Φ) ↔
       Φ.choi_matrix.PosSemidef ∧ Φ.choi_matrix.traceLeft = 1 := by
@@ -184,7 +182,7 @@ def transposeMap (d : Type*) [Fintype d] : MatrixMap d d ℂ where
 
 /-- Transposition is positive: it sends positive semidefinite matrices to
 positive semidefinite matrices. -/
-lemma transposeMap_isPositive {d : Type*} [Fintype d] [DecidableEq d] :
+lemma transposeMap_isPositive {d : Type*} [Fintype d] :
     (transposeMap d).IsPositive := by
   intro M hM
   simpa [transposeMap] using hM.transpose
