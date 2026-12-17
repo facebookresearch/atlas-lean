@@ -42,6 +42,7 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasInjectiveResolutions C]
     (whiskerRight (NatTrans.rightDerived β n) U₁ ≫
       whiskerLeft (F₂.rightDerived n) σ) = 0)
 
+include w in
 /-- The original zero composite is retained by the mixed derived maps. -/
 theorem rightDerivedMixedRow_zero :
     NatTrans.rightDerived (whiskerRight α U₀ ≫ whiskerLeft F₁ τ) n ≫

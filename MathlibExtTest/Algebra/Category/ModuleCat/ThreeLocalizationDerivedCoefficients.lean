@@ -29,7 +29,7 @@ isomorphism. This distinguishes localized cohomology from the original objects.
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
 
 namespace MathlibExtTest.ThreeLocalizationDerivedCoefficients
 
@@ -66,15 +66,16 @@ theorem three_isUnit : IsUnit (3 : A) := by
 theorem scalar_three_isIso (M : ModuleCat.{0} A) : IsIso ((3 : ℕ) • (𝟙 M)) := by
   rw [ConcreteCategory.isIso_iff_bijective]
   change Function.Bijective (fun x : M => (3 : ℕ) • x)
-  simpa only [Nat.cast_smul_eq_nsmul] using
-    (three_isUnit.smul_bijective : Function.Bijective (fun x : M => (3 : A) • x))
+  have h : Function.Bijective (fun x : M => ((3 : ℕ) : A) • x) :=
+    three_isUnit.smul_bijective
+  simpa only [Nat.cast_smul_eq_nsmul] using h
 
 /-- The mapped original scalar transformation is the scalar transformation on
 the native localized coefficient functor. -/
 theorem mapped_three_eq : whiskerRight α G = whiskerLeft F τ := by
   ext M
   change G.map ((3 : ℕ) • (𝟙 M)) = (3 : ℕ) • (𝟙 (G.obj M))
-  rw [Functor.map_nsmul, Functor.map_id]
+  rw [Functor.map_nsmul, CategoryTheory.Functor.map_id]
 
 /-- The original derived scalar-three map becomes invertible after exact
 localization in every degree, by the canonical coefficient comparison. -/
@@ -91,19 +92,21 @@ theorem torsion_not_flat : ¬ Module.Flat ℤ (ZMod 3) := by
   letI := h
   have hr : IsSMulRegular (ZMod 3) (3 : ℤ) :=
     Module.Flat.isSMulRegular_of_isRegular (.of_ne_zero (by decide : (3 : ℤ) ≠ 0))
-  exact (by decide : (1 : ZMod 3) ≠ 0) (hr (by norm_num))
+  exact (by decide : (1 : ZMod 3) ≠ 0) (hr (by decide))
 
 /-- The original scalar-three endomorphism of the three-torsion input is zero. -/
 theorem torsion_scalar_three_zero : α.app torsion = 0 := by
   ext x
   change (3 : ℕ) • x = 0
-  simp [nsmul_eq_mul]
+  rw [nsmul_eq_mul]
+  change (3 : ZMod 3) * x = 0
+  rw [show (3 : ZMod 3) = 0 by decide, zero_mul]
 
 /-- The nonflat three-torsion input becomes a zero module after localization. -/
 theorem localized_torsion_isZero : IsZero (G.obj torsion) := by
   letI : IsIso (G.map (α.app torsion)) := by
     change IsIso (G.map ((3 : ℕ) • (𝟙 torsion)))
-    rw [Functor.map_nsmul, Functor.map_id]
+    rw [Functor.map_nsmul, CategoryTheory.Functor.map_id]
     exact scalar_three_isIso (G.obj torsion)
   have hz : G.map (α.app torsion) = 0 := by
     rw [torsion_scalar_three_zero, Functor.map_zero]
@@ -113,7 +116,7 @@ theorem localized_torsion_isZero : IsZero (G.obj torsion) := by
 theorem original_cohomology_not_isZero : ¬ IsZero ((F.rightDerived 0).obj torsion) := by
   intro h
   have ht : IsZero (F.obj torsion) := (F.rightDerivedZeroIsoSelf.app torsion).isZero_iff.mp h
-  have hs := (ModuleCat.isZero_iff_subsingleton (F.obj torsion)).mp ht
+  have hs := (ModuleCat.isZero_iff_subsingleton).mp ht
   exact (by decide : (1 : ZMod 3) ≠ 0) (hs.elim _ _)
 
 /-- The original derived scalar-three map on this nonzero degree-zero object

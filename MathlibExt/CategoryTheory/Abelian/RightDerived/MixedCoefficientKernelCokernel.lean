@@ -48,8 +48,8 @@ def rightDerivedMixedCoefficientArrowIso :
 
 /-- Native kernels of the two mixed maps are naturally isomorphic. -/
 def rightDerivedMixedCoefficientKernelIso :
-    kernel (NatTrans.rightDerived (whiskerRight α U ≫ whiskerLeft F' τ) n) ≅
-      kernel (whiskerRight (NatTrans.rightDerived α n) U ≫
+    Limits.kernel (NatTrans.rightDerived (whiskerRight α U ≫ whiskerLeft F' τ) n) ≅
+      Limits.kernel (whiskerRight (NatTrans.rightDerived α n) U ≫
         whiskerLeft (F'.rightDerived n) τ) :=
   kernel.mapIso _ _ (F.rightDerivedCompIso U n) (F'.rightDerivedCompIso V n)
     (rightDerivedCompIso_hom_naturality_mixed F F' U V α τ n)
