@@ -21,11 +21,17 @@ Conventions: clause 2 follows from clause 1 by a criterion of Denef in the form 
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [The quadratic reciprocity symbol for polynomials over a p-adic field](polynomial-quadratic-reciprocity-symbol.md)
+- [Odd order at t obstructs simultaneous isotropy](odd-order-obstructs-simultaneous-isotropy.md)
+- [The constant field is Diophantine in a p-adic rational function field](constants-diophantine-in-p-adic-kt.md)
 
 ## Expansion
 
-The proof works with quadratic forms over $K(t)$. Fix a uniformizer $\pi$ of $K$ and $\gamma \in K^{\times}$ such that the form $\langle 1, \pi \rangle \langle 1, -\gamma \rangle$ is anisotropic over $K$. Using a quadratic reciprocity symbol for polynomials over $K$ defined in the source, the authors prove isotropy over $K(t)$ for a class of quadratic forms, and show that when $v_t(f)$ is odd one of the two forms $\langle 1, \pi \rangle \langle 1, -\gamma, -t, -f \rangle$ and $\langle 1, \pi \rangle \langle 1, -\gamma, -t, -\gamma f \rangle$ is anisotropic over $K(t)$, while the isotropy theorem handles the case of even valuation. This gives an existential definition of "$v_t(x)$ is even" and from it of $v_t(x) \ge 0$; $K$ itself is Diophantine in $K(t)$, which takes care of the parameters. Denef's criterion then reduces Hilbert's tenth problem over $\mathbb{Z}$ to the existential theory of $K(t)$. A good expansion links pages for the Pheidas–Zahidi criterion (Theorem 1.1 of the source), for the isotropy and anisotropy results on the quadratic forms (Theorems 5.1 and 5.2), and for the existential definition of $v_t(x) \ge 0$ (Theorem 5.3 and Corollary 5.5).
+The odd-order obstruction (Theorem 5.1) assumes a uniformizer $\pi$ and a constant $\gamma\ne 0$ for which $\langle 1,\pi\rangle\otimes\langle 1,-\gamma\rangle$ is anisotropic over $K$; the existence of such a $\gamma$ is a separate local quadratic-form input cited at the start of Section 5. The symbol is defined, but its reciprocity law (Theorem 3.6) and the Newton-polygon isotropy argument (Theorem 4.2 and Corollary 4.3) are separate steps. Theorem 5.2 uses that argument to obtain simultaneous isotropy after adding $ct^2$ to a rational function $h$ of order zero at $t$ and order at least $-2$ at infinity. This is a restricted isotropy result, not a converse to Theorem 5.1 for arbitrary functions of even order.
+
+The parity and integrality steps remain to be linked. In Theorem 5.3 the substitution followed by the addition of $ct^2$ gives order zero for integral inputs and order one for poles; it is this distinction that allows Theorems 5.1 and 5.2 to test integrality. The use of parity in that test must be distinguished from an existential definition of even order on all nonzero rational functions. Proposition 5.4 supplies the Diophantine restriction $c\in K$, but the valuation-ring definition of Corollary 5.5 still requires the isotropy test and its translation into existential equations. Applying the undecidability criterion also requires accounting for the fixed coefficients $\pi$ and $\gamma$ in the language with the named constant $t$. The reduction from Hilbert's tenth problem over $\mathbb Z$ uses the Denef criterion as stated by Pheidas and Zahidi, quoted as Theorem 1.1: the existential predicate must include every element of the prime-subfield rational function field that is integral at $t$ and exclude every pole in $K(t)$.
 
 ## Sources
 
