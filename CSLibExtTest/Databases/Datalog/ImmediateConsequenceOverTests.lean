@@ -94,7 +94,7 @@ example : ((2 : ℕ), [6]) ∉ Program.immConseqOver [rH] {(0, [5])} ∅ := by
   subst hR
   have h := hσ 0 (Or.inl (List.mem_singleton_self _))
   have h5 : σ 0 = 5 := by
-    simpa [Program.adom, Program.consts, rH, Query.consts, Term.consts] using h
+    simpa [Program.adom, Program.constants, rH, Query.consts, Term.consts] using h
   simp [rH, Term.eval, h5] at hf
 
 /-- The rule `H() ←`, without variables. -/

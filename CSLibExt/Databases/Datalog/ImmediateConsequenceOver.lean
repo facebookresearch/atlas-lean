@@ -22,7 +22,7 @@ and so every IDB instance over `adom(P, I)`, to an IDB instance over `adom(P, I)
 
 ## Main definitions
 
-* `Cslib.Databases.Datalog.Program.consts`: the constants of a program.
+* `Cslib.Databases.Datalog.Program.constants`: the constants of a program.
 * `Cslib.Databases.Datalog.Program.adom`: the active domain of a program and a finite instance.
 * `Cslib.Databases.Datalog.Program.IsIDBInstanceOver`: IDB instances over a set of constants.
 * `Cslib.Databases.Datalog.Program.immConseqOver`: the immediate consequence operator over the
@@ -60,7 +60,7 @@ $P$.
 
 Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases* (Section 12.1, after
 Definition 12.1.1, p. 276)][abiteboul1995foundations]. -/
-def Program.consts (P : Program) : Finset ℕ :=
+def Program.constants (P : Program) : Finset ℕ :=
   (P.flatMap fun R => R.query.consts).toFinset
 
 /-- **Active domain of a program and an instance.** For a Datalog program $P$ and a finite set
@@ -70,7 +70,7 @@ together with the entries of the tuples of the facts of $I$.
 Source: [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases* (Section 12.1, after
 Definition 12.1.1, p. 276)][abiteboul1995foundations]. -/
 def Program.adom (P : Program) (I : Finset Fact) : Finset ℕ :=
-  P.consts ∪ I.biUnion fun f => f.2.toFinset
+  P.constants ∪ I.biUnion fun f => f.2.toFinset
 
 /-- **IDB instances over a set of constants.** For a Datalog program $P$ and a finite set $U$, a
 set of facts $J$ is an IDB instance over $U$ when each of its facts is over an intensional
@@ -102,9 +102,9 @@ def Program.immConseqOver (P : Program) (I : Finset Fact) (J : Set Fact) : Set F
     BodyHolds (↑I ∪ J) R.query σ ∧ (R.rel, R.query.head.map (Term.eval σ)) = f}
 
 /-- A constant of the head tuple of a rule of $P$ is a constant of $P$. -/
-private theorem mem_consts_of_head {P : Program} {R : Rule} (hR : R ∈ P) {c : ℕ}
-    (hc : Term.const c ∈ R.query.head) : c ∈ P.consts := by
-  simp only [Program.consts, List.mem_toFinset, List.mem_flatMap]
+private theorem mem_constants_of_head {P : Program} {R : Rule} (hR : R ∈ P) {c : ℕ}
+    (hc : Term.const c ∈ R.query.head) : c ∈ P.constants := by
+  simp only [Program.constants, List.mem_toFinset, List.mem_flatMap]
   exact ⟨R, hR, List.mem_append_left _ (List.mem_flatMap.2 ⟨_, hc, List.mem_singleton_self c⟩)⟩
 
 /-- **The operator takes its values in the IDB instances over the active domain.** For a Datalog
@@ -118,6 +118,6 @@ theorem Program.isIDBInstanceOver_immConseqOver (P : Program) (I : Finset Fact)
   obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hc
   cases t with
   | var v => exact hσ v (Or.inl ht)
-  | const c => exact Finset.mem_union_left _ (mem_consts_of_head hR ht)
+  | const c => exact Finset.mem_union_left _ (mem_constants_of_head hR ht)
 
 end Cslib.Databases.Datalog
