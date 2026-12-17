@@ -419,8 +419,12 @@ public theorem threeSilent_terms (x y z : ℤ → ℤ)
     rw [neg_smul]
     exact eq_neg_of_add_eq_zero_left r
 
--- Reflect the order to turn the right-end recurrence into a left-end recurrence.
-private theorem silentTerms_table_five_mod_six.leftRecurrence (x : ℤ → ℤ) (a b : ℤ) :
+/-- **Recurrence at the left end of the extended continuant.** For a sequence `x : ℤ → ℤ`
+and integers `a`, `b`, `extendedContinuant x a b` is
+`x b * extendedContinuant x (a - 1) (b + 1) + extendedContinuant x (a - 2) (b + 2)`; it
+follows from `extendedContinuant_recurrence` by reversing the order with
+`extendedContinuant_neg_order`. -/
+public theorem extendedContinuant_recurrence_left (x : ℤ → ℤ) (a b : ℤ) :
     extendedContinuant x a b =
       x b * extendedContinuant x (a - 1) (b + 1) + extendedContinuant x (a - 2) (b + 2) := by
   have reflect (j : ℤ) :
@@ -469,8 +473,8 @@ public theorem silentTerms_table_five_mod_six (x : ℤ → ℤ) (σ : ℤ) (hσ 
   let F (m : ℤ) := extendedContinuant x (m - 2) (-m) + z * extendedContinuant x (m - 1) (-m)
   have step (m : ℤ) : F m = x (-m) * F (m - 1) + F (m - 2) := by
     dsimp only [F]
-    rw [silentTerms_table_five_mod_six.leftRecurrence x (m - 2) (-m),
-      silentTerms_table_five_mod_six.leftRecurrence x (m - 1) (-m)]
+    rw [extendedContinuant_recurrence_left x (m - 2) (-m),
+      extendedContinuant_recurrence_left x (m - 1) (-m)]
     ring_nf
   have f₀ : F 0 = z := by
     simp [F, extendedContinuant_neg_two, extendedContinuant_neg_one]
