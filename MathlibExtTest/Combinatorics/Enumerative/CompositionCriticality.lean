@@ -24,6 +24,8 @@ import Mathlib.Topology.Order.Monotone
 * With $g(z) = 1/(1 - z)$, of radius $1$, and $h(z) = z$: the schema is supercritical.
 * With $g(z) = z$ and $h(z) = \sum_{n \ge 1} z^n / n^2$, of radius $1$, $\tau_h$ is finite: the
   schema is subcritical.
+* With $h(z) = \sum_n n!\, z^n$, of radius $0$, $\tau_h = 0$, so with $g(z) = 1/(1 - z)$ the schema
+  counts as subcritical.
 -/
 
 open MathlibExt.Combinatorics.Enumerative.CompositionCriticality FormalMultilinearSeries Filter
@@ -33,23 +35,23 @@ open scoped ENNReal NNReal
 namespace MathlibExtTest.Combinatorics.Enumerative.CompositionCriticality
 
 /-- The criticality is less exactly when $\tau_h < \rho_g$. -/
-theorem compositionCriticality_eq_lt_iff (g h : ℕ → ℝ≥0) :
+theorem compositionCriticality_eq_lt_iff (g : ℕ → ℝ) (h : ℕ → ℝ≥0) :
     compositionCriticality g h = .lt ↔
       (⨆ x : ℝ≥0∞, ⨆ _ : x < (ofScalars ℝ fun n ↦ (h n : ℝ)).radius,
-          ∑' n, (h n : ℝ≥0∞) * x ^ n) < (ofScalars ℝ fun n ↦ (g n : ℝ)).radius :=
+          ∑' n, (h n : ℝ≥0∞) * x ^ n) < (ofScalars ℝ g).radius :=
   compare_lt_iff_lt
 
 /-- The criticality is equal exactly when $\tau_h = \rho_g$. -/
-theorem compositionCriticality_eq_eq_iff (g h : ℕ → ℝ≥0) :
+theorem compositionCriticality_eq_eq_iff (g : ℕ → ℝ) (h : ℕ → ℝ≥0) :
     compositionCriticality g h = .eq ↔
       (⨆ x : ℝ≥0∞, ⨆ _ : x < (ofScalars ℝ fun n ↦ (h n : ℝ)).radius,
-          ∑' n, (h n : ℝ≥0∞) * x ^ n) = (ofScalars ℝ fun n ↦ (g n : ℝ)).radius :=
+          ∑' n, (h n : ℝ≥0∞) * x ^ n) = (ofScalars ℝ g).radius :=
   compare_eq_iff_eq
 
 /-- The criticality is greater exactly when $\tau_h > \rho_g$. -/
-theorem compositionCriticality_eq_gt_iff (g h : ℕ → ℝ≥0) :
+theorem compositionCriticality_eq_gt_iff (g : ℕ → ℝ) (h : ℕ → ℝ≥0) :
     compositionCriticality g h = .gt ↔
-      (ofScalars ℝ fun n ↦ (g n : ℝ)).radius < ⨆ x : ℝ≥0∞,
+      (ofScalars ℝ g).radius < ⨆ x : ℝ≥0∞,
         ⨆ _ : x < (ofScalars ℝ fun n ↦ (h n : ℝ)).radius, ∑' n, (h n : ℝ≥0∞) * x ^ n :=
   compare_gt_iff_gt
 
@@ -63,7 +65,12 @@ theorem tendsto_tau (h : ℕ → ℝ≥0) :
     tsum_le_tsum fun n ↦ by gcongr
   simpa [sSup_image] using hmono.tendsto_nhdsLT (ofScalars ℝ fun n ↦ (h n : ℝ)).radius
 
-/-- The series $z$ has infinite radius of convergence. -/
+/-- The series $z$, with real coefficients, has infinite radius of convergence. -/
+theorem radius_X_real : (ofScalars ℝ fun n ↦ (if n = 1 then 1 else 0 : ℝ)).radius = ∞ :=
+  radius_eq_top_of_forall_image_add_eq_zero _ 2 fun m ↦
+    ofScalars_eq_zero_of_scalar_zero _ (by simp)
+
+/-- The series $z$, with nonnegative coefficients, has infinite radius of convergence. -/
 theorem radius_X :
     (ofScalars ℝ fun n ↦ ((if n = 1 then 1 else 0 : ℝ≥0) : ℝ)).radius = ∞ :=
   radius_eq_top_of_forall_image_add_eq_zero _ 2 fun m ↦
@@ -83,10 +90,10 @@ theorem tau_X :
 theorem compositionCriticality_X_X :
     compositionCriticality (fun n ↦ if n = 1 then 1 else 0) (fun n ↦ if n = 1 then 1 else 0) =
       .eq :=
-  (compositionCriticality_eq_eq_iff _ _).2 (by rw [tau_X, radius_X])
+  (compositionCriticality_eq_eq_iff _ _).2 (by rw [tau_X, radius_X_real])
 
 /-- The geometric series $1/(1 - z)$ has radius of convergence $1$. -/
-theorem radius_geometric : (ofScalars ℝ fun _ ↦ ((1 : ℝ≥0) : ℝ)).radius = 1 := by
+theorem radius_geometric : (ofScalars ℝ fun _ ↦ (1 : ℝ)).radius = 1 := by
   rw [ofScalars_radius_eq_inv_of_tendsto ℝ _ one_ne_zero (by simp)]
   simp
 
@@ -119,7 +126,7 @@ theorem compositionCriticality_X_dilog :
     compositionCriticality (fun n ↦ if n = 1 then 1 else 0)
       (fun n ↦ if n = 0 then 0 else 1 / (n : ℝ≥0) ^ 2) = .lt := by
   refine (compositionCriticality_eq_lt_iff _ _).2 ?_
-  rw [radius_X, radius_dilog]
+  rw [radius_X_real, radius_dilog]
   have hsum : Summable fun n : ℕ ↦ (if n = 0 then 0 else 1 / (n : ℝ≥0) ^ 2 : ℝ≥0) := by
     rw [← NNReal.summable_coe]
     refine (Real.summable_one_div_nat_pow.2 one_lt_two).congr fun n ↦ ?_
@@ -129,5 +136,30 @@ theorem compositionCriticality_X_dilog :
   refine lt_of_le_of_lt (iSup₂_le fun x hx ↦ tsum_le_tsum fun n ↦ ?_)
     (lt_top_iff_ne_top.2 (ENNReal.tsum_coe_ne_top_iff_summable.2 hsum))
   exact mul_le_of_le_one_right' (pow_le_one₀ zero_le hx.le)
+
+/-- The series $\sum_n n!\, z^n$ has radius of convergence $0$. -/
+theorem radius_factorial :
+    (ofScalars ℝ fun n ↦ ((n.factorial : ℝ≥0) : ℝ)).radius = 0 := by
+  refine ofScalars_radius_eq_zero_of_tendsto ℝ _ ?_
+  have hlim : Tendsto (fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
+  refine hlim.congr fun n ↦ ?_
+  have hn : (n.factorial : ℝ) ≠ 0 := by positivity
+  simp only [Nat.factorial_succ, Nat.cast_mul, NNReal.coe_mul, NNReal.coe_natCast, norm_mul,
+    Real.norm_natCast]
+  rw [mul_div_cancel_right₀ _ hn]
+
+/-- At radius $0$ the supremum in the definition is empty, so $\tau_h = 0$. -/
+theorem tau_factorial :
+    (⨆ x : ℝ≥0∞, ⨆ _ : x < (ofScalars ℝ fun n ↦ ((n.factorial : ℝ≥0) : ℝ)).radius,
+      ∑' n, ((n.factorial : ℝ≥0) : ℝ≥0∞) * x ^ n) = 0 := by
+  rw [radius_factorial]
+  simp
+
+/-- With $g(z) = 1/(1 - z)$ and $h(z) = \sum_n n!\, z^n$, of radius $0$, the schema counts as
+subcritical: $\tau_h = 0 < 1 = \rho_g$. -/
+theorem compositionCriticality_geometric_factorial :
+    compositionCriticality (fun _ ↦ 1) (fun n ↦ n.factorial) = .lt :=
+  (compositionCriticality_eq_lt_iff _ _).2 (by rw [tau_factorial, radius_geometric]; simp)
 
 end MathlibExtTest.Combinatorics.Enumerative.CompositionCriticality
