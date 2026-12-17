@@ -105,7 +105,7 @@ theorem rls_energy_add_half_sum_le_log {Ω : Type*} {m₀ : MeasurableSpace Ω}
   have hR k ω : (R k ω).PosDef := posDef_rlsInformation hP₀ _ _
   have hP k ω : (state k ω).2 = (R k ω)⁻¹ := rls_snd_eq_inv hP₀ _ _ _ _
   have hq₀ k ω : 0 ≤ q k ω := by
-    simpa only [q, hP, star_trivial] using (hR k ω).inv.posSemidef.dotProduct_mulVec_nonneg (φ k ω)
+    simpa only [q, hP] using dotProduct_inv_mulVec_nonneg (hR k ω) (φ k ω)
   have hden k ω : 0 < 1 + q k ω := by have := hq₀ k ω; positivity
   have ha₀ k ω : 0 ≤ a k ω := div_nonneg (sq_nonneg _) (hden k ω).le
   have hg₀ k ω : 0 ≤ g k ω := div_nonneg (hq₀ k ω) (hden k ω).le

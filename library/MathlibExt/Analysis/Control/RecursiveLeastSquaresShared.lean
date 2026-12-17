@@ -18,7 +18,7 @@ Licensed under the license in this repository's LICENSE file.
 module
 
 import Mathlib.Algebra.BigOperators.Module
-import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.Analysis.Matrix.MeasurableSpace
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
@@ -38,6 +38,12 @@ import MathlibExt.Probability.MartingaleOrthogonality
 identity and the log-determinant bound. For the noise terms, `ae_tendsto_normalized_sum`
 gives convergence after division by a predictable clock. `eventually_abs_sum_le_clock`
 then bounds the original partial sums without requiring the clock to diverge.
+
+In all, the module holds the estimates shared by the energy and regret bounds: the one-step
+energy identity, the log-determinant bound on the information matrix, the clock of a sequence of
+nonnegative increments with Abel summation against it, almost sure convergence of martingales
+with bounded first or second moments and of normalized noise sums with summable moments, and the
+measurability of one step of recursive least squares.
 -/
 
 public section
@@ -46,6 +52,16 @@ open Matrix MeasureTheory Filter
 open scoped Topology ProbabilityTheory
 namespace MathlibExt.Analysis.Control.RecursiveLeastSquares.Internal
 
+/-- For a positive definite real matrix `R`, the quadratic form `φᵀ R⁻¹ φ` is nonnegative. -/
+theorem dotProduct_inv_mulVec_nonneg {d : ℕ} {R : Matrix (Fin d) (Fin d) ℝ}
+    (hR : R.PosDef) (φ : Fin d → ℝ) : 0 ≤ φ ⬝ᵥ (R⁻¹ *ᵥ φ) := by
+  simpa only [star_trivial] using hR.inv.posSemidef.dotProduct_mulVec_nonneg φ
+
+/-- One step of recursive least squares on the information-weighted error. For a positive
+definite `R` with `R * P = 1`, a regressor `φ`, an error `e` and a noise value `w`, write
+`q = φ ⬝ᵥ (P *ᵥ φ)`, `u = φ ⬝ᵥ e` and `e' = e + ((w - u) / (1 + q)) • (P *ᵥ φ)`. Then
+`e' ⬝ᵥ ((R + vecMulVec φ φ) *ᵥ e') = e ⬝ᵥ (R *ᵥ e) - u ^ 2 / (1 + q) + 2 * (u / (1 + q)) * w
++ q / (1 + q) * w ^ 2`. -/
 theorem energy_step {d : ℕ} {R P : Matrix (Fin d) (Fin d) ℝ}
     (hR : R.PosDef) (hRP : R * P = 1) (φ e : Fin d → ℝ) (w : ℝ) :
     let q := φ ⬝ᵥ (P *ᵥ φ)
@@ -62,8 +78,7 @@ theorem energy_step {d : ℕ} {R P : Matrix (Fin d) (Fin d) ℝ}
     simpa only [star_trivial, hx, dotProduct_comm e φ, ← hu_def] using
       hR.isHermitian.star_dotProduct_mulVec_comm x e
   have hq : 0 ≤ q := by
-    simpa only [hq_def, hx_def, ← inv_eq_right_inv hRP, star_trivial] using
-      hR.inv.posSemidef.dotProduct_mulVec_nonneg φ
+    simpa only [hq_def, hx_def, ← inv_eq_right_inv hRP] using dotProduct_inv_mulVec_nonneg hR φ
   have hden : 1 + q ≠ 0 := by positivity
   simp only [add_mulVec, mulVec_add, mulVec_smul, vecMulVec_mulVec, op_smul_eq_smul,
     dotProduct_add, add_dotProduct, dotProduct_smul, smul_dotProduct, smul_eq_mul, hx, he,
@@ -71,6 +86,9 @@ theorem energy_step {d : ℕ} {R P : Matrix (Fin d) (Fin d) ℝ}
   field_simp
   ring
 
+/-- For a positive definite `P₀` there is a constant `D` such that, for every regressor
+sequence `φ` and every `t`, the logarithm of the determinant of `rlsInformation P₀ φ t` is at
+most `D + d * log (1 + ∑ k ∈ Finset.range t, φ k ⬝ᵥ φ k)`. -/
 theorem log_det_rlsInformation_le {d : ℕ} {P₀ : Matrix (Fin d) (Fin d) ℝ}
     (hP₀ : P₀.PosDef) : ∃ D : ℝ, ∀ (φ : ℕ → Fin d → ℝ) (t : ℕ),
     Real.log (rlsInformation P₀ φ t).det ≤
@@ -110,18 +128,22 @@ theorem log_det_rlsInformation_le {d : ℕ} {P₀ : Matrix (Fin d) (Fin d) ℝ}
   refine (Real.log_le_log (posDef_rlsInformation hP₀ φ t).det_pos hdet).trans_eq ?_
   rw [Real.log_mul (by have := Nat.factorial_pos d; positivity) (by positivity), Real.log_pow]
 
+/-- The clock of the increments `a`: `clock a n = 1 + ∑ k ∈ Finset.range n, a k`. -/
 def clock (a : ℕ → ℝ) (n : ℕ) : ℝ := 1 + ∑ k ∈ Finset.range n, a k
 
+/-- `clock a (k + 1) = clock a k + a k`. -/
 private theorem clock_succ (a : ℕ → ℝ) (k : ℕ) : clock a (k + 1) = clock a k + a k := by
   simp [clock, Finset.sum_range_succ, add_assoc]
 
+/-- The clock of nonnegative increments is at least `1`. -/
 private theorem clock_one_le {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) (n : ℕ) : 1 ≤ clock a n :=
   le_add_of_nonneg_right (Finset.sum_nonneg fun k _ => ha k)
 
+/-- The clock of nonnegative increments is monotone. -/
 private theorem clock_mono {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) : Monotone (clock a) :=
   monotone_nat_of_le_succ fun k => by rw [clock_succ]; exact le_add_of_nonneg_right (ha k)
 
-/- The right-endpoint sums of `x⁻ᵖ` on the intervals of the clock are bounded by its
+/-- The right-endpoint sums of `x⁻ᵖ` on the intervals of the clock are bounded by its
 integral on `[1, ∞)`. Intervals of zero length cause no problem. -/
 private theorem clock_moment_budget {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) {p : ℝ} (hp : 1 < p)
     (n : ℕ) : ∑ k ∈ Finset.range n, a k / clock a (k + 1) ^ p ≤ (p - 1)⁻¹ := by
@@ -152,7 +174,7 @@ private theorem clock_moment_budget {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) {p
       exact div_le_div_of_nonneg_right
         (sub_le_self _ (Real.rpow_nonneg (hclock n).le _)) (by linarith)
 
-/- Abel summation: convergent normalized sums give an arbitrarily small coefficient of the
+/-- Abel summation: convergent normalized sums give an arbitrarily small coefficient of the
 increasing normalizer, plus a constant that accounts for the initial segment. -/
 private theorem eventually_abs_sum_le_of_tendsto {f x : ℕ → ℝ} (hf : Monotone f)
     (hfn : ∀ k, 0 ≤ f k) {L : ℝ}
@@ -206,6 +228,8 @@ section
 variable {Ω : Type*} {m₀ : MeasurableSpace Ω} {μ : Measure Ω} [hμ : IsProbabilityMeasure μ]
   {ℱ : Filtration ℕ m₀}
 
+/-- If each `X k` is integrable and measurable for `ℱ (k + 1)`, with conditional expectation
+`0` given `ℱ k`, then the partial sums of `X` form a martingale for `ℱ`. -/
 private theorem martingale_sum {X : ℕ → Ω → ℝ}
     (hX : ∀ k, Measurable[ℱ (k + 1)] (X k)) (hi : ∀ k, Integrable (X k) μ)
     (hc : ∀ k, μ[X k | ℱ k] =ᵐ[μ] 0) :
@@ -227,6 +251,8 @@ private theorem martingale_sum {X : ℕ → Ω → ℝ}
     ext ω
     simp [Finset.sum_range_succ]
 
+/-- If the partial sums of `X` form a martingale whose integrals of absolute values are
+bounded, then they converge almost surely. -/
 private theorem ae_tendsto_sum_of_integral_norm_le {X : ℕ → Ω → ℝ}
     (hm : Martingale (fun n ω => ∑ k ∈ Finset.range n, X k ω) ℱ μ) {B : ℝ}
     (hB : ∀ n, (∫ ω, |∑ k ∈ Finset.range n, X k ω| ∂μ) ≤ B) :
@@ -239,6 +265,9 @@ private theorem ae_tendsto_sum_of_integral_norm_le {X : ℕ → Ω → ℝ}
     ((iSup_le hnorm).trans_lt ENNReal.ofReal_lt_top)] with ω hω
   exact ⟨_, hω⟩
 
+/-- If each `X k` is in `L²` and measurable for `ℱ (k + 1)`, with conditional expectation `0`
+given `ℱ k`, and the partial sums of the second moments of `X` are bounded, then the
+partial sums of `X` converge almost surely. -/
 private theorem ae_tendsto_sum_of_integral_sq_le {X : ℕ → Ω → ℝ}
     (hX : ∀ k, Measurable[ℱ (k + 1)] (X k)) (hi : ∀ k, MemLp (X k) 2 μ)
     (hc : ∀ k, μ[X k | ℱ k] =ᵐ[μ] 0) {B : ℝ}
@@ -266,7 +295,7 @@ private theorem ae_tendsto_sum_of_integral_sq_le {X : ℕ → Ω → ℝ}
       rw [integral_add (integrable_const _) ((hSi n).integrable_sq), heq]
       simpa using hB n
 
-/- Convergence of the centered increments when the integrated moments of order `p` are summable.
+/-- Convergence of the centered increments when the integrated moments of order `p` are summable.
 Clip at one: the clipped terms have summable second moments, and the discarded terms have
 summable first moments. -/
 private theorem ae_tendsto_sum_centered {X : ℕ → Ω → ℝ}
@@ -367,7 +396,13 @@ end
 
 set_option maxHeartbeats 600000 in
 -- The budget proof elaborates several integrability and conditional-expectation arguments.
-/- Localize at a deterministic bound on the conditional moments. The cutoff is at time `k`,
+/-- **Almost sure convergence of normalized centered sums.** Let `a` and `v` be adapted, let
+`U k` be measurable for `ℱ (k + 1)`, and let `1 < p ≤ 2` with `|v k| ^ p ≤ a k`. If `U k` and
+`|U k| ^ p` are integrable and the conditional moments `μ[|U k| ^ p | ℱ k]` are bounded by one
+random variable, then almost surely the sums
+`∑ k < n, v k * (U k - μ[U k | ℱ k]) / clock a (k + 1)` converge.
+
+Localize at a deterministic bound on the conditional moments. The cutoff is at time `k`,
 so predictability and conditional centering are preserved. For almost every path some integer
 cutoff is inactive at every time. -/
 theorem ae_tendsto_normalized_sum {Ω : Type*} {m₀ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -481,6 +516,21 @@ theorem ae_tendsto_normalized_sum {Ω : Type*} {m₀ : MeasurableSpace Ω} {μ :
   simp only [X, D, ite_eq_left hcut, T]
   ring
 
+/-- The dot product of two measurable vector-valued functions is measurable. -/
+theorem measurable_dot {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
+    {f g : Ω → Fin d → ℝ} (hf : Measurable f) (hg : Measurable g) :
+    Measurable (fun ω => f ω ⬝ᵥ g ω) :=
+  (continuous_fst.dotProduct continuous_snd).measurable.comp (hf.prodMk hg)
+
+/-- The product of a measurable matrix-valued function and a measurable vector-valued
+function is measurable. -/
+theorem measurable_mulVec {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
+    {P : Ω → Matrix (Fin d) (Fin d) ℝ} {f : Ω → Fin d → ℝ}
+    (hP : Measurable P) (hf : Measurable f) : Measurable (fun ω => P ω *ᵥ f ω) :=
+  (continuous_fst.matrix_mulVec continuous_snd).measurable.comp (hP.prodMk hf)
+
+/-- One step `rlsStep` of recursive least squares is measurable as a function of the
+regressor, the observation and the state. -/
 private theorem measurable_rlsStep {d : ℕ} :
     Measurable (fun x : (Fin d → ℝ) × ℝ × ((Fin d → ℝ) × Matrix (Fin d) (Fin d) ℝ) =>
       rlsStep x.1 x.2.1 x.2.2) := by
@@ -525,11 +575,12 @@ theorem adapted_rls_leverage_and_error {Ω : Type*} {m₀ : MeasurableSpace Ω}
         exact ((continuous_id.dotProduct continuous_const).measurable.comp hp).add (hw (k + 1))
       exact measurable_rlsStep.comp (hp.prodMk (ho.prodMk hs))
   refine ⟨fun k => ?_, fun k => ?_⟩
-  · exact (continuous_fst.dotProduct (continuous_snd.matrix_mulVec continuous_fst)).measurable.comp
-      ((hφ k).prodMk (hstate k).snd)
-  · exact (continuous_fst.dotProduct continuous_snd).measurable.comp
-      ((hφ k).prodMk ((hstate k).fst.sub measurable_const))
+  · let : MeasurableSpace Ω := ℱ k
+    exact measurable_dot (hφ k) (measurable_mulVec (hstate k).snd (hφ k))
+  · let : MeasurableSpace Ω := ℱ k
+    exact measurable_dot (hφ k) ((hstate k).fst.sub measurable_const)
 
+/-- For `0 ≤ s ≤ β`, `|x| ^ s ≤ 1 + |x| ^ β`. -/
 theorem abs_rpow_le_one_add {s β : ℝ} (hs : 0 ≤ s) (hsβ : s ≤ β) (x : ℝ) :
     |x| ^ s ≤ 1 + |x| ^ β := by
   by_cases h : |x| ≤ 1
@@ -537,7 +588,7 @@ theorem abs_rpow_le_one_add {s β : ℝ} (hs : 0 ≤ s) (hsβ : s ≤ β) (x : �
   · exact (Real.rpow_le_rpow_of_exponent_le (not_le.mp h).le hsβ).trans
       (le_add_of_nonneg_left zero_le_one)
 
-/- Abel summation against the clock of nonnegative increments `a`: if the sums of
+/-- Abel summation against the clock of nonnegative increments `a`: if the sums of
 `x k / clock a (k + 1)` converge, then for every `ε > 0` there is a constant `K` such that
 eventually `|∑_{k ≤ t} x k| ≤ K + ε * (1 + ∑_{k ≤ t} a k)`. -/
 theorem eventually_abs_sum_le_clock {a x : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k)
