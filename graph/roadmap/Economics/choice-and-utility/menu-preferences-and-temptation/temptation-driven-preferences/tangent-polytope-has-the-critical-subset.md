@@ -18,4 +18,5 @@ A set $x' \subseteq \operatorname{conv}(z)$ is _critical_ for a set $z$ if $y \s
 
 ## Sources
 
-- E. Dekel, B. L. Lipman and A. Rustichini, "Temptation-driven preferences", *Review of Economic Studies* 76 (2009), 937–971, <https://doi.org/10.1111/j.1467-937X.2009.00560.x>, Appendix B, pp. 958–960: the construction of $S_K$, $x^*$, $x_c$ and $g$; equation (B1); Lemma 3 with Claim 1 and their proofs.
+- E. Dekel, B. L. Lipman and A. Rustichini, "Temptation-driven preferences", *Review of Economic Studies* 76 (2009), 937–971, <https://doi.org/10.1111/j.1467-937X.2009.00560.x>, Appendix B, pp. 958–960: the construction of $S_K$, $\sigma$, $x^*$, $x_c$, $g$ and $S^*$; equation (B1); Lemma 3 with Claim 1 and their proofs. The source says $x_c \subset x$ and that $x_c$ may be taken on the boundary of $x^*$ (p. 958); the page assumes the latter.
+    - The page takes $x^*$, the source's "sphere in the interior of $\Delta(B)$", to be a closed Euclidean ball of radius $\rho > 0$ relative to the affine hull of $\Delta(B)$.
