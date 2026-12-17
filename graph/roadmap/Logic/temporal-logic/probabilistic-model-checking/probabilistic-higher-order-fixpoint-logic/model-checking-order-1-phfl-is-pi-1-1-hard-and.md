@@ -6,16 +6,27 @@ With fixpoint alternation, model checking finite Markov chains against order-1 P
 
 ## Depends on
 
+
 - [Probabilistic higher-order fixpoint logic](probabilistic-higher-order-fixpoint-logic.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Order](order.md)
+- [Problem](problem.md)
 
 ## Proof depends on
 
-None.
+
+- [Four-state Markov chain for the PHFL arithmetic encoding](phfl-arithmetic-chain.md)
+- [The initial-state atom encodes zero](phfl-arithmetic-zero.md)
+- [The PHFL successor formula preserves the number encoding](phfl-arithmetic-successor.md)
+- [The PHFL comparison formula tests natural-number order](phfl-arithmetic-comparison.md)
 
 ## Expansion
 
-The proof translates the order-1 fragment of higher-order fixpoint arithmetic, which extends Lubarsky's $\mu$-arithmetic (first-order arithmetic over $0$, successor and $\le$ with least and greatest fixpoints of predicates on natural numbers) by $\lambda$-abstraction, into order-1 PHFL. A fixed Markov chain $M$ with four states is used, on which natural numbers and the arithmetic operations are represented by quantitative propositions, and every arithmetic formula $\varphi$ of type $\Omega$ is mapped to a PHFL formula $\mathrm{tr}(\varphi)$ of the same order with $\varphi$ true iff $M \models \mathrm{tr}(\varphi)$ (Theorem 4.8, Corollary 4.9). Validity of first-order fixpoint arithmetic is $\Pi^1_1$-hard and $\Sigma^1_1$-hard (Theorem 4.5 of the source), which the source describes as probably folklore and derives from the $\Pi^1_1$-completeness of fair termination of programs (Harel) and the reduction of fair termination to validity of fixpoint arithmetic formulas. As an upper bound, $\mu$-arithmetic-definable predicates lie in $\Delta^1_2$ (Lubarsky). A good expansion links pages for the analytical hierarchy, its levels $\Pi^1_1$ and $\Sigma^1_1$ and the reductions that define hardness for them, which the statement uses.
+The [four-state chain](phfl-arithmetic-chain.md) is independent of the input formula. On it, the two distinguished coordinates encode a natural number $n$ as $(2^{-n},1-2^{-n})$, with separate calculations for [zero](phfl-arithmetic-zero.md), [successor](phfl-arithmetic-successor.md), and [comparison](phfl-arithmetic-comparison.md).
+
+The reduction also requires the syntax, typing, order, semantics, and validity problem of higher-order fixpoint arithmetic. Its first-order basis is Lubarsky’s $\mu$-arithmetic, with zero, successor, comparison, and least and greatest fixpoints of predicates on natural numbers; the higher-order language has typed $\lambda$-abstraction and application. The remaining translation steps are the full recursive definition of $\mathrm{tr}$ and its typing lemma (Lemma 4.7), the typed relation comparing arithmetic and PHFL denotations, and the proof that this relation is preserved, including the fixpoint cases (Theorem 4.8 and Appendix A.1). Corollary 4.9 then gives the effective, order-preserving reduction on closed formulas $\varphi$ of type $\Omega$: $\varphi$ is true exactly when $M_*\models\mathrm{tr}(\varphi)$.
+
+Theorem 4.5 supplies the separate $\Pi^1_1$- and $\Sigma^1_1$-hardness claims for first-order fixpoint arithmetic validity. Its justification invokes Harel’s $\Pi^1_1$-completeness theorem for fair termination of programs and the reduction of fair termination to first-order fixpoint arithmetic validity; neither result is established by the encoding pages. The analytical hierarchy, the classes $\Pi^1_1$ and $\Sigma^1_1$, and the computable reductions defining their hardness remain prerequisites for the target statement. Lubarsky’s $\Delta^1_2$ upper bound for $\mu$-arithmetic-definable predicates on natural numbers (Remark 4.6) is a separate result and does not give an upper bound for PHFL model checking.
 
 ## Sources
 
