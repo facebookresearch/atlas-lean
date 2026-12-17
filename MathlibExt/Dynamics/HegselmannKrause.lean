@@ -8,13 +8,33 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Networks.DeGroot
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Matrix.Basic
 
-set_option autoImplicit false
+/-!
+# Synchronous Hegselmann–Krause bounded-confidence opinion dynamics
+
+The opinion trajectory of the synchronous Hegselmann–Krause model: at each step every agent
+moves to the uniform average of the current opinions within a fixed Euclidean distance of its
+own, written as one DeGroot step with a state-dependent weight matrix.
+
+## Main definitions
+
+- `WantedExt.Dynamics.HegselmannKrause.hegselmann_krause_opinion` : the trajectory from a given
+  initial profile.
+
+The declarations keep the full names under which they were stated with the wanted definition, so
+their pages stay linked.
+
+## References
+
+- R. Hegselmann and U. Krause, *Opinion dynamics and bounded confidence: models, analysis and
+  simulation* (2002).
+- V. D. Blondel, J. M. Hendrickx and J. N. Tsitsiklis, *On Krause's multi-agent consensus model
+  with state-dependent connectivity* (2009), Section II.
+-/
 
 @[expose] public section
 
@@ -53,11 +73,17 @@ no. 3, paper 2, https://www.jasss.org/5/3/2.html; V. D. Blondel, J. M. Hendrickx
 J. N. Tsitsiklis, "On Krause's multi-agent consensus model with state-dependent
 connectivity", IEEE Transactions on Automatic Control 54 (2009), no. 11, 2586–2597,
 Section II, https://doi.org/10.1109/TAC.2009.2024564. -/
-public def_wanted hegselmann_krause_opinion {n d : ℕ} [NeZero n] [NeZero d]
+@[nolint unusedArguments defsWithUnderscore]
+public noncomputable def hegselmann_krause_opinion {n d : ℕ} [NeZero n] [NeZero d]
     (ε : ℝ) (hε : 0 < ε) (x₀ : Fin n → EuclideanSpace ℝ (Fin d)) :
     {x : ℕ → Fin n → EuclideanSpace ℝ (Fin d) //
       x 0 = x₀ ∧
       ∀ (t : ℕ) (i : Fin n) (k : Fin d), x (t + 1) i k =
-        degrootOpinion (confidenceWeights ε (x t)) (fun j => x t j k) 1 i}
+        degrootOpinion (confidenceWeights ε (x t)) (fun j => x t j k) 1 i} :=
+  let step := fun (y : Fin n → EuclideanSpace ℝ (Fin d)) (i : Fin n) =>
+    (WithLp.toLp 2 (fun k : Fin d =>
+      degrootOpinion (confidenceWeights ε y) (fun j => y j k) 1 i) :
+        EuclideanSpace ℝ (Fin d))
+  ⟨fun t => Nat.rec x₀ (fun _ y => step y) t, rfl, fun _ _ _ => rfl⟩
 
 end WantedExt.Dynamics.HegselmannKrause
