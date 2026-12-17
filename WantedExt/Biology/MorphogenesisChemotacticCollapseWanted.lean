@@ -23,62 +23,72 @@ public import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import Mathlib.Topology.Algebra.Support
+public import WantedExt.Biology.CellECMViscoelasticWanted
 
 /-!
 # Morphogenesis and chemotactic collapse
 
-Formal target statements for five theorems of biological pattern formation:
+Target statements for five results of biological pattern formation:
 
-1. **Herrero–Velázquez chemotactic collapse (1996, 1997):** the two-dimensional
-   parabolic–elliptic Patlak–Keller–Segel system has radial solutions that blow up in finite time
-   `T`, concentrating the quantized mass `8π` at the origin on top of an integrable background, with
-   core profile the stationary soliton `U(y) = 8 / (1 + ‖y‖²)²` at the logarithmically corrected
-   collapse scale `C √(T - t) exp(-√(|ln (T - t)| / 2))`.
-2. **Atela–Golé–Hotton / Douady–Couder Fibonacci phyllotaxis (1996, 2002):** along the Fibonacci
-   branch of the van Iterson diagram, helical lattices are rhombic with opposed parastichy pair
-   `(F_k, F_{k+1})`, are fixed points of Hofmeister's max–min placement rule, switch to
-   `(F_{k+1}, F_{k+2})` at hexagonal lattices as the rise decreases, and have divergence converging
-   to `1 / φ²` turns (the golden angle `2π / φ²`).
-3. **Ben Amar–Goriely morphoelastic surface instability (2005):** for an incompressible
-   neo-Hookean half-space growing laterally under lateral constraint, `F = A G` produces a
-   compressive residual stress, and the incremental equilibrium problem has a nontrivial
-   surface mode exactly at the critical growth factor `γc`, the positive root of
-   `γ⁶ - 3γ⁴ - γ² - 1 = 0` (Biot's condition in growth form).
-4. **Wei–Winter / Ward–Wei Gierer–Meinhardt spikes:** the explicit homoclinic ground state
-   `w(y) = (3/2) sech²(y/2)` of `w'' - w + w² = 0` and Wei's nonlocal eigenvalue theorem, the
-   spectral criterion behind the competition and Hopf thresholds of spike patterns.
-5. **Oster–Murray–Harris mechanochemical morphogenesis (1983):** the dispersion relation of the
-   one-dimensional linearized mechanical model and the critical traction `τc` above which a finite
-   band of wavenumbers is unstable.
+1. **Herrero–Velázquez chemotactic collapse.** The two-dimensional parabolic–elliptic
+   Patlak–Keller–Segel system has radial solutions that blow up in finite time $T$,
+   concentrating the quantized mass $8\pi$ at the origin on top of an integrable background, with
+   core profile the stationary soliton $U(y) = 8/(1 + |y|^2)^2$ at the logarithmically corrected
+   collapse scale $C\sqrt{T - t}\,\exp(-\sqrt{|\ln(T - t)|/2})$.
+2. **Fibonacci phyllotaxis.** Along the Fibonacci branch of the van Iterson diagram, helical
+   lattices are rhombic with opposed parastichy pair $(F_k, F_{k+1})$, are fixed points of
+   Hofmeister's placement rule, switch to $(F_{k+1}, F_{k+2})$ at hexagonal lattices as the rise
+   decreases, and have divergence converging to $\varphi^{-2}$ turns, the golden angle
+   $2\pi/\varphi^2$.
+3. **Morphoelastic surface instability.** For an incompressible neo-Hookean half-space growing
+   laterally under lateral constraint, the decomposition $F = AG$ produces a compressive residual
+   stress, and the incremental equilibrium problem has a nontrivial surface mode exactly at the
+   critical growth factor $\gamma_c$, the positive root of $\gamma^6 - 3\gamma^4 - \gamma^2 - 1 = 0$
+   (Biot's condition in growth form).
+4. **Gierer–Meinhardt spikes.** The explicit homoclinic ground state
+   $w(y) = \tfrac32\operatorname{sech}^2(y/2)$ of $w'' - w + w^2 = 0$, and Wei's nonlocal
+   eigenvalue theorem, the spectral criterion behind the competition and Hopf thresholds of spike
+   patterns.
+5. **Oster–Murray–Harris mechanochemical morphogenesis.** The dispersion relation of the
+   one-dimensional linearized mechanical model, and the critical traction $\tau_c$ above which a
+   finite band of wavenumbers is unstable.
 
-Sources:
+The time and space derivatives of the linearized Oster–Murray–Harris model are those of the
+cell–ECM viscoelastic model. Every other function and matrix of the statements is written out
+inside the statement that uses it.
+
+## References
+
 - M. A. Herrero and J. J. L. Velázquez, *Singularity patterns in a chemotaxis model*,
-  Math. Ann. 306 (1996), 583–623.
+  Math. Ann. 306 (1996), 583–623 (not read; unverified).
 - M. A. Herrero and J. J. L. Velázquez, *A blow-up mechanism for a chemotaxis model*,
-  Ann. Sc. Norm. Super. Pisa Cl. Sci. (4) 24 (1997), 633–683.
+  Ann. Sc. Norm. Super. Pisa Cl. Sci. (4) 24 (1997), 633–683 (not read; unverified).
 - P. Raphaël and R. Schweyer, *On the stability of critical chemotactic aggregation*,
-  Math. Ann. 359 (2014), 267–377.
+  Math. Ann. 359 (2014), 267–377 (not read; unverified).
 - C. Collot, T. Ghoul, N. Masmoudi and V. T. Nguyen, *Refined description and stability for
-  singular solutions of the 2D Keller–Segel system*, Comm. Pure Appl. Math. 75 (2022).
-- P. Atela, C. Golé and S. Hotton, *A dynamical system for plant pattern formation: a rigorous
-  analysis*, J. Nonlinear Sci. 12 (2002), 641–676.
+  singular solutions of the 2D Keller–Segel system*, Comm. Pure Appl. Math. 75 (2022)
+  (not read; unverified).
 - S. Douady and Y. Couder, *Phyllotaxis as a dynamical self organizing process I–III*,
-  J. Theor. Biol. 178 (1996), 255–312.
+  J. Theor. Biol. 178 (1996), 255–312 (not read; unverified).
+- P. Atela, C. Golé and S. Hotton, *A dynamical system for plant pattern formation: a rigorous
+  analysis*, J. Nonlinear Sci. 12 (2002), 641–676 (not read; unverified).
 - M. A. Biot, *Surface instability of rubber in compression*, Appl. Sci. Res. A 12 (1963),
-  168–182.
+  168–182 (not read; unverified).
 - M. Ben Amar and A. Goriely, *Growth and instability in elastic tissues*, J. Mech. Phys. Solids
-  53 (2005), 2284–2319.
-- A. Goriely, *The Mathematics and Mechanics of Biological Growth*, Springer, 2017.
+  53 (2005), 2284–2319 (not read; unverified).
+- A. Goriely, *The Mathematics and Mechanics of Biological Growth*, Springer, 2017
+  (not read; unverified).
 - J. Wei, *On single interior spike solutions of the Gierer–Meinhardt system: uniqueness and
-  spectrum estimates*, European J. Appl. Math. 10 (1999), 353–378.
-- J. Wei and M. Winter, *Spikes for the two-dimensional Gierer–Meinhardt system: the weak coupling
-  case*, J. Nonlinear Sci. 11 (2001), 415–458.
+  spectrum estimates*, European J. Appl. Math. 10 (1999), 353–378 (not read; unverified).
+- J. Wei and M. Winter, *Spikes for the two-dimensional Gierer–Meinhardt system: the weak
+  coupling case*, J. Nonlinear Sci. 11 (2001), 415–458 (not read; unverified).
 - M. J. Ward and J. Wei, *Hopf bifurcations and oscillatory instabilities of spike solutions for
-  the one-dimensional Gierer–Meinhardt model*, J. Nonlinear Sci. 13 (2003), 209–264.
+  the one-dimensional Gierer–Meinhardt model*, J. Nonlinear Sci. 13 (2003), 209–264
+  (not read; unverified).
 - G. F. Oster, J. D. Murray and A. K. Harris, *Mechanical aspects of mesenchymal morphogenesis*,
-  J. Embryol. Exp. Morphol. 78 (1983), 83–125.
+  J. Embryol. Exp. Morphol. 78 (1983), 83–125 (not read; unverified).
 - J. D. Murray, *Mathematical Biology II: Spatial Models and Biomedical Applications*, 3rd ed.,
-  Springer, 2003, Chapter 6.
+  Springer, 2003, https://doi.org/10.1007/b98869, Chapter 6 (not read; unverified).
 -/
 
 @[expose] public section
@@ -88,38 +98,56 @@ open scoped ContDiff Matrix
 
 namespace WantedExt.Biology.MorphogenesisChemotacticCollapseWanted
 
-open WantedExt.Biology.TwoDimensionalPatlakKellerSegelWanted
+open WantedExt.Biology.TwoDimensionalPatlakKellerSegelWanted (Plane mass IsPKSSolution)
+open WantedExt.Biology.CellECMViscoelasticWanted (timeDeriv spaceDeriv)
 
 /-! ## Herrero–Velázquez chemotactic collapse -/
 
-/-- The stationary Keller–Segel soliton `U(y) = 8 / (1 + ‖y‖ ^ 2) ^ 2` on the plane. With
-`V(y) = -2 log (1 + ‖y‖ ^ 2)` it solves `-ΔV = U` and `∇U - U ∇V = 0`, and its mass is `8π`. -/
-noncomputable def kellerSegelSoliton (y : Plane) : ℝ :=
-  8 / (1 + ‖y‖ ^ 2) ^ 2
+/-- **Herrero–Velázquez chemotactic collapse with quantized $8\pi$ concentration, as a statement
+to prove.** Write $|y|$ for the Euclidean norm on $\mathbb R^2$, let
+$U(y) = 8/(1 + |y|^2)^2$ be the stationary Keller–Segel soliton, and for a prefactor $C$ and
+times $t < T$ let
+$R_C(t) = C\sqrt{T - t}\,\exp(-\sqrt{|\ln(T - t)|/2})$
+be the logarithmically corrected collapse scale. Then $\int_{\mathbb R^2} U = 8\pi$, and there
+are a time $T > 0$, initial data $u_0 : \mathbb R^2 \to \mathbb R$ and functions
+$u, v : \mathbb R^2 \times \mathbb R \to \mathbb R$ such that:
 
-/-- The Herrero–Velázquez collapse scale `C * √(T - t) * exp (-√(|log (T - t)| / 2))` at time
-`t < T` with prefactor `C`. -/
-noncomputable def collapseScale (C T t : ℝ) : ℝ :=
-  C * Real.sqrt (T - t) * Real.exp (-Real.sqrt (|Real.log (T - t)| / 2))
+1. $u_0$ is smooth ($C^\infty$), nonnegative, integrable and radial ($u_0(x) = u_0(y)$ whenever
+   $|x| = |y|$), with supercritical mass $\int_{\mathbb R^2} u_0 > 8\pi$;
+2. $(u, v)$ is a classical solution on $\mathbb R^2 \times (0, T)$ of the parabolic–elliptic
+   Patlak–Keller–Segel system with chemotactic sensitivity $1$ and initial data $u_0$, in the
+   following sense: $u(x, 0) = u_0(x)$ for every $x$, and
+   $\int_{\mathbb R^2} |u(x, t) - u_0(x)|\,dx \to 0$ as $t \to 0^+$; and for every
+   $x \in \mathbb R^2$ and every $t \in (0, T)$, $u(x, t) \ge 0$, the slice $u(\cdot, t)$ is
+   integrable, $u(\cdot, t)$ and $v(\cdot, t)$ are $C^2$ on a neighborhood of $x$, $u(x, \cdot)$
+   is differentiable at $t$, the function $y \mapsto \ln|x - y|\,u(y, t)$ is integrable, $v$ is
+   the Newtonian potential
+   $v(x, t) = -\frac{1}{2\pi}\int_{\mathbb R^2} \ln|x - y|\,u(y, t)\,dy$,
+   and the Poisson equation $-\Delta v = u$ and the parabolic equation
+   $\partial_t u = \Delta u - \nabla \cdot (u\nabla v)$ hold at $(x, t)$, where $\Delta$,
+   $\nabla$ and $\nabla \cdot$ are the coordinate Laplacian, gradient and divergence in $x$;
+3. every time slice $u(\cdot, t)$ with $0 < t < T$ is radial;
+4. (quantized concentration) there is an integrable function $f \ge 0$ on $\mathbb R^2$ such that
+   $u(\cdot, t) \to 8\pi\delta_0 + f$ as $t \to T^-$ against every continuous compactly supported
+   test function $\varphi$, that is,
+   $\int \varphi(x)\,u(x, t)\,dx \to 8\pi\varphi(0) + \int \varphi(x) f(x)\,dx$;
+5. (collapse profile) there is a prefactor $C > 0$ such that
+   $R_C(t)^2\,u(R_C(t)\,y, t) \to U(y)$ as $t \to T^-$, for every $y \in \mathbb R^2$.
 
-/-- **Herrero–Velázquez chemotactic collapse with quantized `8π` concentration** (Herrero and
-Velázquez 1996, 1997; on the whole plane Raphaël and Schweyer 2014 and Collot, Ghoul, Masmoudi and
-Nguyen 2022). The soliton `kellerSegelSoliton` has mass `∫ U = 8π`, and there are `T > 0`,
-initial data `u₀` and a classical solution `(u, v)` with:
-
-1. `u₀` smooth, nonnegative, integrable, radial (`u₀ x = u₀ y` when `‖x‖ = ‖y‖`), with
-   supercritical mass `8π < mass u₀`;
-2. `IsPKSSolution 1 u₀ T u v`: a classical solution on `ℝ² × (0, T)` of the whole-plane
-   parabolic–elliptic Patlak–Keller–Segel system `∂ₜu = Δu - ∇ · (u ∇v)`, `-Δv = u`, with
-   `v` the Newtonian potential of `u`;
-3. every time slice `u(·, t)`, `0 < t < T`, radial;
-4. (quantized concentration) an integrable `f ≥ 0` such that `u(·, t) → 8π δ₀ + f` as `t → T⁻`
-   against every continuous compactly supported test function `φ`:
-   `∫ φ u(·, t) → 8π φ 0 + ∫ φ f`;
-5. (collapse profile) a prefactor `C > 0` such that with `R(t) = collapseScale C T t`, for every
-   `y`, `R(t) ^ 2 * u (R(t) • y) t → U y` as `t → T⁻`. -/
+Source: M. A. Herrero and J. J. L. Velázquez, *Singularity patterns in a chemotaxis model*,
+Math. Ann. 306 (1996), 583–623 (not read; unverified); M. A. Herrero and J. J. L. Velázquez,
+*A blow-up mechanism for a chemotaxis model*, Ann. Sc. Norm. Super. Pisa Cl. Sci. (4) 24 (1997),
+633–683 (not read; unverified); P. Raphaël and R. Schweyer, *On the stability of critical
+chemotactic aggregation*, Math. Ann. 359 (2014), 267–377, Theorem 1.1 (not read; unverified);
+C. Collot, T. Ghoul, N. Masmoudi and V. T. Nguyen, *Refined description and stability for
+singular solutions of the 2D Keller–Segel system*, Comm. Pure Appl. Math. 75 (2022),
+Theorem 1.1 (not read; unverified). The precise classical-solution conditions of item 2 are
+formulated here; the sources do not state them in this form. -/
 theorem_wanted chemotactic_collapse_blowup_profile :
-    (∫ y, kellerSegelSoliton y) = 8 * Real.pi ∧
+    let U : Plane → ℝ := fun y => 8 / (1 + ‖y‖ ^ 2) ^ 2
+    let R : ℝ → ℝ → ℝ → ℝ := fun C T t =>
+      C * Real.sqrt (T - t) * Real.exp (-Real.sqrt (|Real.log (T - t)| / 2))
+    (∫ y, U y) = 8 * Real.pi ∧
     ∃ T : ℝ, 0 < T ∧ ∃ u₀ : Plane → ℝ, ∃ u v : Plane → ℝ → ℝ,
       ContDiff ℝ ∞ u₀ ∧ (∀ x, 0 ≤ u₀ x) ∧ Integrable u₀ ∧
       (∀ x y : Plane, ‖x‖ = ‖y‖ → u₀ x = u₀ y) ∧
@@ -131,49 +159,79 @@ theorem_wanted chemotactic_collapse_blowup_profile :
           Tendsto (fun t => ∫ x, φ x * u x t) (𝓝[<] T)
             (𝓝 (8 * Real.pi * φ 0 + ∫ x, φ x * f x))) ∧
       ∃ C : ℝ, 0 < C ∧ ∀ y : Plane,
-        Tendsto (fun t => collapseScale C T t ^ 2 * u (collapseScale C T t • y) t) (𝓝[<] T)
-          (𝓝 (kellerSegelSoliton y))
+        Tendsto (fun t => R C T t ^ 2 * u (R C T t • y) t) (𝓝[<] T) (𝓝 (U y))
 
 /-! ## Fibonacci phyllotaxis -/
 
-/-- The signed angular offset `θ - round θ ∈ [-1/2, 1/2)` of an angle `θ` measured in turns, so
-that `|angularOffset θ|` is the distance from `θ` to `0` on a circle of circumference `1`. -/
-noncomputable def angularOffset (θ : ℝ) : ℝ :=
-  θ - round θ
+/-- **Opposed rhombic helical lattice.** Measure angles in turns. For a real $\theta$ let
+$\langle\theta\rangle = \theta - \lfloor\theta + 1/2\rfloor$, which lies in $[-1/2, 1/2)$, be
+its signed offset from the nearest integer (halves round up), so that $|\langle\theta\rangle|$ is
+the distance from $\theta$ to $0$ on a circle of circumference $1$. In the helical lattice with
+divergence $d$ and rise $h$, the $j$-th previous primordium sits at angle $jd$ and height $jh$,
+and its squared cylindrical distance from the rim point at angle $\theta$ is
+$\delta_\theta(j) = \langle\theta - jd\rangle^2 + (jh)^2$.
+For natural numbers $m$ and $n$, the lattice is rhombic with opposed parastichy pair $(m, n)$
+when $1 \le m < n$, $\delta_0(m) = \delta_0(n)$, $\delta_0(m) \le \delta_0(j)$ for every
+natural number $j \ge 1$, and $\langle md\rangle\,\langle nd\rangle < 0$: the primordia $m$ and
+$n$ are equally far from the rim point $0$, no previous primordium is closer, and they lie on
+opposite sides of $0$.
 
-/-- Squared cylindrical distance between a new primordium at angle `θ` (in turns) on the rim and
-the `j`-th previous primordium of the helical lattice with divergence `d` and rise `h`, which
-sits at angle `j * d` and height `j * h`: `angularOffset (θ - j * d) ^ 2 + (j * h) ^ 2`. -/
-noncomputable def primordiumSqDist (d h θ : ℝ) (j : ℕ) : ℝ :=
-  angularOffset (θ - (j : ℝ) * d) ^ 2 + ((j : ℝ) * h) ^ 2
-
-/-- The helical lattice with divergence `d` and rise `h` is rhombic with opposed parastichy pair
-`(m, n)`: `1 ≤ m < n`, the primordia `m` and `n` are equally far from the rim point `0` and at
-least as close as every previous primordium `j ≥ 1`, and they lie on opposite sides of `0`
-(their angular offsets have opposite signs). -/
+Source: defined here, as the parastichy condition of the Fibonacci-branch statement. The
+helical-lattice setting follows S. Douady and Y. Couder, *Phyllotaxis as a dynamical self
+organizing process I–III*, J. Theor. Biol. 178 (1996), 255–312 (not read; unverified), and
+P. Atela, C. Golé and S. Hotton, *A dynamical system for plant pattern formation: a rigorous
+analysis*, J. Nonlinear Sci. 12 (2002), 641–676 (not read; unverified). -/
 def IsOpposedRhombic (d h : ℝ) (m n : ℕ) : Prop :=
-  1 ≤ m ∧ m < n ∧ primordiumSqDist d h 0 m = primordiumSqDist d h 0 n ∧
-    (∀ j : ℕ, 1 ≤ j → primordiumSqDist d h 0 m ≤ primordiumSqDist d h 0 j) ∧
-    angularOffset ((m : ℝ) * d) * angularOffset ((n : ℝ) * d) < 0
+  let offset : ℝ → ℝ := fun θ => θ - round θ
+  let sqDist : ℝ → ℕ → ℝ := fun θ j =>
+    offset (θ - (j : ℝ) * d) ^ 2 + ((j : ℝ) * h) ^ 2
+  1 ≤ m ∧ m < n ∧ sqDist 0 m = sqDist 0 n ∧
+    (∀ j : ℕ, 1 ≤ j → sqDist 0 m ≤ sqDist 0 j) ∧
+    offset ((m : ℝ) * d) * offset ((n : ℝ) * d) < 0
 
-/-- **Fibonacci branch of phyllotactic fixed points** (Douady and Couder 1996; Atela, Golé and
-Hotton 2002). There are transition rises `hk : ℕ → ℝ` and a divergence function `D` such that:
+/-- **Fibonacci branch of phyllotactic fixed points, as a statement to prove.** Measure angles
+in turns. Write $F_0 = 0$, $F_1 = 1$, $F_{k+2} = F_{k+1} + F_k$ for the Fibonacci numbers and
+$\varphi = (1 + \sqrt 5)/2$ for the golden ratio. For a real $\theta$ let
+$\langle\theta\rangle = \theta - \lfloor\theta + 1/2\rfloor$, which lies in $[-1/2, 1/2)$, be
+its signed offset from the nearest integer. In the helical lattice with divergence $d$ and rise
+$h$, the $j$-th previous primordium sits at angle $jd$ and height $jh$; let
+$\delta^{d,h}_\theta(j) = \langle\theta - jd\rangle^2 + (jh)^2$
+be its squared cylindrical distance from the rim point at angle $\theta$. There are transition
+rises $h_k$, for natural numbers $k$, and a divergence function $D : \mathbb R \to \mathbb R$
+such that:
 
-1. `hk 3 = √3 / 14` and `D (hk 3) = 5 / 14` (the hexagonal lattice with parastichies `(1, 2, 3)`);
-2. `0 < hk (k + 1) < hk k` for every `k ≥ 3`, and `hk k → 0`;
-3. `D` is continuous on `(0, hk 3]`;
-4. for every `k ≥ 3` and every rise `η ∈ [hk (k + 1), hk k]`, the helical lattice with divergence
-   `D η` and rise `η` is rhombic with opposed parastichy pair `(Nat.fib k, Nat.fib (k + 1))`, and
-   it is a fixed point of Hofmeister's rule with a unique new site: every rim angle `θ` with
-   `angularOffset θ ≠ 0` has some previous primordium `j ≥ 1` strictly closer than the nearest
-   distance `primordiumSqDist (D η) η 0 (Nat.fib k)` from the lattice site `0`;
-5. `D η → Real.goldenRatio⁻¹ ^ 2` turns as `η → 0⁺` (the golden angle `2π / φ²`).
+1. $h_3 = \sqrt 3/14$ and $D(h_3) = 5/14$ (the hexagonal lattice with parastichies $1$, $2$,
+   $3$);
+2. $0 < h_{k+1} < h_k$ for every $k \ge 3$, and $h_k \to 0$ as $k \to \infty$;
+3. $D$ is continuous on $(0, h_3]$;
+4. for every $k \ge 3$ and every rise $\eta \in [h_{k+1}, h_k]$, writing $d = D(\eta)$ and
+   $\delta = \delta^{d,\eta}$:
+   - the lattice with divergence $d$ and rise $\eta$ is rhombic with opposed parastichy pair
+     $(F_k, F_{k+1})$, that is, $1 \le F_k < F_{k+1}$, $\delta_0(F_k) = \delta_0(F_{k+1})$,
+     $\delta_0(F_k) \le \delta_0(j)$ for every natural number $j \ge 1$, and
+     $\langle F_k d\rangle\,\langle F_{k+1} d\rangle < 0$ (the two primordia lie on opposite
+     sides of the rim point $0$);
+   - it is a fixed point of Hofmeister's rule with a unique new site: every rim angle $\theta$
+     with $\langle\theta\rangle \ne 0$ has a previous primordium $j \ge 1$ with
+     $\delta_\theta(j) < \delta_0(F_k)$, the nearest squared distance from the lattice site $0$;
+5. $D(\eta) \to \varphi^{-2}$ as $\eta \to 0^+$, a divergence of $\varphi^{-2}$ turns (the
+   golden angle $2\pi/\varphi^2$).
 
-Consecutive intervals share the endpoint `hk (k + 1)`, where the lattice is rhombic for both
-`(F_k, F_{k+1})` and `(F_{k+1}, F_{k+2})`; this is the hexagonal transition
-`(F_k, F_{k+1}) ↦ (F_{k+1}, F_{k+2})`. The statement concerns the fixed points of Hofmeister's
-rule; their stability under the placement dynamics is not asserted. -/
+Consecutive intervals share the endpoint $h_{k+1}$, where the lattice is rhombic for both
+$(F_k, F_{k+1})$ and $(F_{k+1}, F_{k+2})$: this is the hexagonal transition
+$(F_k, F_{k+1}) \mapsto (F_{k+1}, F_{k+2})$. Only the fixed points of Hofmeister's rule are
+asserted, not their stability under the placement dynamics.
+
+Source: S. Douady and Y. Couder, *Phyllotaxis as a dynamical self organizing process I–III*,
+J. Theor. Biol. 178 (1996), 255–312 (not read; unverified); P. Atela, C. Golé and S. Hotton,
+*A dynamical system for plant pattern formation: a rigorous analysis*, J. Nonlinear Sci. 12
+(2002), 641–676 (not read; unverified). The sources do not state or prove the explicit values
+$h_3 = \sqrt{3}/14$ and $D(h_3) = 5/14$ in this form, and the normalization of the lattice (unit
+circumference, distances measured from the rim point $0$) is chosen here. -/
 theorem_wanted fibonacci_phyllotaxis_branch :
+    let offset : ℝ → ℝ := fun θ => θ - round θ
+    let sqDist : ℝ → ℝ → ℝ → ℕ → ℝ := fun d h θ j =>
+      offset (θ - (j : ℝ) * d) ^ 2 + ((j : ℝ) * h) ^ 2
     ∃ hk : ℕ → ℝ, ∃ D : ℝ → ℝ,
       hk 3 = Real.sqrt 3 / 14 ∧ D (hk 3) = 5 / 14 ∧
       (∀ k : ℕ, 3 ≤ k → 0 < hk (k + 1) ∧ hk (k + 1) < hk k) ∧
@@ -181,41 +239,32 @@ theorem_wanted fibonacci_phyllotaxis_branch :
       ContinuousOn D (Set.Ioc 0 (hk 3)) ∧
       (∀ k : ℕ, 3 ≤ k → ∀ η ∈ Set.Icc (hk (k + 1)) (hk k),
         IsOpposedRhombic (D η) η (Nat.fib k) (Nat.fib (k + 1)) ∧
-        ∀ θ : ℝ, angularOffset θ ≠ 0 → ∃ j : ℕ, 1 ≤ j ∧
-          primordiumSqDist (D η) η θ j < primordiumSqDist (D η) η 0 (Nat.fib k)) ∧
+        ∀ θ : ℝ, offset θ ≠ 0 → ∃ j : ℕ, 1 ≤ j ∧
+          sqDist (D η) η θ j < sqDist (D η) η 0 (Nat.fib k)) ∧
       Tendsto D (𝓝[>] 0) (𝓝 (Real.goldenRatio⁻¹ ^ 2))
 
 /-! ## Morphoelastic surface instability -/
 
-/-- The lateral growth tensor `G = diag(γ, 1)` of a half-space growing by the factor `γ` along
-its surface, in plane strain. -/
-def growthTensor (γ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  !![γ, 0; 0, 1]
+/-- **Incremental surface mode of a prestretched neo-Hookean half-space.** Let $\mu$ be a shear
+modulus, $k$ a wavenumber, and $\ell_1, \ell_2$ the stretches of a plane-strain prestretch
+$\operatorname{diag}(\ell_1, \ell_2)$ of an incompressible neo-Hookean half-space $x_2 < 0$,
+held traction-free on $x_2 = 0$ by the base pressure $\mu\ell_2^2$. Real functions
+$U_1, U_2, P$ on $\mathbb R$ form an incremental surface mode, with incremental displacement
+$(U_1(x_2)\sin(kx_1), U_2(x_2)\cos(kx_1))$ and incremental pressure $P(x_2)\cos(kx_1)$, when:
 
-/-- The total deformation gradient `F = diag(1, γ)` of the laterally constrained grown half-space:
-no lateral displacement, thickening by `γ` normal to the surface. -/
-def grownDeformation (γ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  !![1, 0; 0, γ]
+- $U_1$ and $U_2$ are of class $C^2$ and $P$ is of class $C^1$ on $\mathbb R$;
+- for every $y < 0$, the incremental equilibrium equations
+  $\mu(\ell_2^2 U_1''(y) - \ell_1^2 k^2 U_1(y)) = -kP(y)$ and
+  $\mu(\ell_2^2 U_2''(y) - \ell_1^2 k^2 U_2(y)) = P'(y)$
+  and the incompressibility condition $kU_1(y) + U_2'(y) = 0$ hold;
+- at the surface, the incremental traction-free conditions $U_1'(0) - kU_2(0) = 0$ (shear) and
+  $2\mu\ell_2^2 U_2'(0) - P(0) = 0$ (normal) hold;
+- $U_1(y)$, $U_2(y)$ and $P(y)$ tend to $0$ as $y \to -\infty$.
 
-/-- The elastic accommodation tensor `A = diag(γ⁻¹, γ)` of the laterally constrained grown
-half-space. -/
-noncomputable def elasticTensor (γ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  !![γ⁻¹, 0; 0, γ]
-
-/-- The Cauchy stress `σ = μ A Aᵀ - p I` of an incompressible neo-Hookean material with shear
-modulus `μ`, elastic deformation `A` and Lagrange-multiplier pressure `p`. -/
-noncomputable def neoHookeanCauchyStress (μ p : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) :
-    Matrix (Fin 2) (Fin 2) ℝ :=
-  μ • (A * Aᵀ) - p • (1 : Matrix (Fin 2) (Fin 2) ℝ)
-
-/-- Plane-strain incremental surface mode with wavenumber `k` of an incompressible neo-Hookean
-half-space `x₂ < 0` with shear modulus `μ`, prestretched by `diag(l₁, l₂)` and held traction-free
-on `x₂ = 0` by the base pressure `μ * l₂ ^ 2`. The incremental displacement
-`(U₁ x₂ sin (k x₁), U₂ x₂ cos (k x₁))` and incremental pressure `P x₂ cos (k x₁)` satisfy:
-smoothness (`U₁, U₂` are `C²`, `P` is `C¹`); for `x₂ < 0` the incremental equilibrium equations
-`μ (l₂² U₁'' - l₁² k² U₁) = -k P` and `μ (l₂² U₂'' - l₁² k² U₂) = P'` and incompressibility
-`k U₁ + U₂' = 0`; at `x₂ = 0` the incremental traction-free conditions `U₁' - k U₂ = 0` (shear)
-and `2 μ l₂² U₂' - P = 0` (normal); and decay of `U₁`, `U₂`, `P` as `x₂ → -∞`. -/
+Source: defined here, as the incremental problem of the growing half-space statement. The
+setting follows M. A. Biot, *Surface instability of rubber in compression*, Appl. Sci. Res. A 12
+(1963), 168–182 (not read; unverified), and M. Ben Amar and A. Goriely, *Growth and instability
+in elastic tissues*, J. Mech. Phys. Solids 53 (2005), 2284–2319 (not read; unverified). -/
 def IsIncrementalSurfaceMode (μ l₁ l₂ k : ℝ) (U₁ U₂ P : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 U₁ ∧ ContDiff ℝ 2 U₂ ∧ ContDiff ℝ 1 P ∧
     (∀ y : ℝ, y < 0 →
@@ -226,29 +275,54 @@ def IsIncrementalSurfaceMode (μ l₁ l₂ k : ℝ) (U₁ U₂ P : ℝ → ℝ) 
     2 * μ * l₂ ^ 2 * deriv U₂ 0 - P 0 = 0 ∧
     Tendsto U₁ atBot (𝓝 0) ∧ Tendsto U₂ atBot (𝓝 0) ∧ Tendsto P atBot (𝓝 0)
 
-/-- **Growth-induced surface instability of a constrained growing half-space** (Biot 1963; Ben
-Amar and Goriely 2005; Goriely 2017). Let `μ > 0` be the shear modulus. For every growth factor
-`γ > 0`:
+/-- **Growth-induced surface instability of a laterally constrained growing half-space, as a
+statement to prove.** Let $\mu > 0$ be a shear modulus. For a growth factor $\gamma$, in plane
+strain with indices $1, 2$, let $G = \operatorname{diag}(\gamma, 1)$ be the lateral growth
+tensor, $F = \operatorname{diag}(1, \gamma)$ the total deformation gradient of the laterally
+constrained grown half-space (no lateral displacement, thickening by $\gamma$ normal to the
+surface), $A = \operatorname{diag}(\gamma^{-1}, \gamma)$ the elastic tensor, and
+$\sigma = \mu AA^{\mathsf T} - \mu\gamma^2 I$
+the Cauchy stress of an incompressible neo-Hookean material with elastic deformation $A$ and
+base pressure $\mu\gamma^2$. Then:
 
-1. (multiplicative decomposition) `A G = F` with `A = elasticTensor γ`, `G = growthTensor γ`,
-   `F = grownDeformation γ`, and `det A = 1`;
-2. (residually stressed base state) with base pressure `p = μ γ²`, the Cauchy stress
-   `σ = neoHookeanCauchyStress μ (μ * γ ^ 2) A` has `σ₂₂ = 0` and `σ₁₂ = 0` (traction-free
-   surface) and lateral stress `σ₁₁ = μ (γ⁻² - γ²)`;
-3. (bifurcation condition) for every wavenumber `k > 0`, the incremental problem
-   `IsIncrementalSurfaceMode μ γ⁻¹ γ k` has a solution with `U₁` or `U₂` nonzero somewhere on
-   `x₂ ≤ 0` if and only if `γ ^ 6 - 3 * γ ^ 4 - γ ^ 2 - 1 = 0`.
+1. for every $\gamma > 0$:
+   - (multiplicative decomposition) $AG = F$ and $\det A = 1$;
+   - (residually stressed base state) $\sigma_{22} = 0$ and $\sigma_{12} = 0$ (traction-free
+     surface), and the lateral stress is $\sigma_{11} = \mu(\gamma^{-2} - \gamma^2)$;
+   - (bifurcation condition) for every wavenumber $k > 0$, the incremental problem below has a
+     solution $(U_1, U_2, P)$ with $U_1(y) \ne 0$ or $U_2(y) \ne 0$ at some $y \le 0$ if and
+     only if $\gamma^6 - 3\gamma^4 - \gamma^2 - 1 = 0$;
+2. this polynomial has exactly one positive root $\gamma_c$;
+3. every positive root $\gamma_c$ satisfies Biot's condition $\xi^3 + \xi^2 + 3\xi - 1 = 0$ for
+   the stretch ratio $\xi = \gamma_c^{-2}$, and $1.839 < \gamma_c < 1.8393$.
 
-Moreover the polynomial has a unique positive root `γc`; it satisfies Biot's condition
-`ξ ^ 3 + ξ ^ 2 + 3 * ξ - 1 = 0` for the stretch ratio `ξ = γc⁻¹ ^ 2`, and
-`1.839 < γc < 1.8393`. The spherical- and cylindrical-shell thresholds `γc(n)` that the 2005
-paper computes numerically are not asserted. -/
+The incremental problem is the plane-strain incremental surface mode with wavenumber $k$ of the
+incompressible neo-Hookean half-space $x_2 < 0$ with shear modulus $\mu$, prestretched by
+$\operatorname{diag}(\gamma^{-1}, \gamma)$ and held traction-free on $x_2 = 0$ by the base
+pressure $\mu\gamma^2$, with incremental displacement $(U_1(x_2)\sin(kx_1), U_2(x_2)\cos(kx_1))$
+and incremental pressure $P(x_2)\cos(kx_1)$. Its solutions are the real functions
+$U_1, U_2, P$ on $\mathbb R$, with $U_1$ and $U_2$ of class $C^2$ and $P$ of class $C^1$, such
+that for every $y < 0$
+$\mu(\gamma^2 U_1''(y) - \gamma^{-2} k^2 U_1(y)) = -kP(y)$,
+$\mu(\gamma^2 U_2''(y) - \gamma^{-2} k^2 U_2(y)) = P'(y)$ and
+$kU_1(y) + U_2'(y) = 0$; at the surface $U_1'(0) - kU_2(0) = 0$ and
+$2\mu\gamma^2 U_2'(0) - P(0) = 0$; and $U_1(y)$, $U_2(y)$ and $P(y)$ tend to $0$ as
+$y \to -\infty$. Thresholds for growing spherical or cylindrical shells are not asserted.
+
+Source: M. A. Biot, *Surface instability of rubber in compression*, Appl. Sci. Res. A 12 (1963),
+168–182 (not read; unverified); M. Ben Amar and A. Goriely, *Growth and instability in elastic
+tissues*, J. Mech. Phys. Solids 53 (2005), 2284–2319 (not read; unverified); A. Goriely, *The
+Mathematics and Mechanics of Biological Growth*, Springer, 2017 (not read; unverified). The
+sources do not state or prove the explicit bracket $1.839 < \gamma_c < 1.8393$ in this form. -/
 theorem_wanted growing_half_space_surface_instability (μ : ℝ) (hμ : 0 < μ) :
+    let G : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun γ => !![γ, 0; 0, 1]
+    let F : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun γ => !![1, 0; 0, γ]
+    let A : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun γ => !![γ⁻¹, 0; 0, γ]
+    let stress : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun γ =>
+      μ • (A γ * (A γ)ᵀ) - (μ * γ ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
     (∀ γ : ℝ, 0 < γ →
-      elasticTensor γ * growthTensor γ = grownDeformation γ ∧ (elasticTensor γ).det = 1 ∧
-      neoHookeanCauchyStress μ (μ * γ ^ 2) (elasticTensor γ) 1 1 = 0 ∧
-      neoHookeanCauchyStress μ (μ * γ ^ 2) (elasticTensor γ) 0 1 = 0 ∧
-      neoHookeanCauchyStress μ (μ * γ ^ 2) (elasticTensor γ) 0 0 = μ * (γ⁻¹ ^ 2 - γ ^ 2) ∧
+      A γ * G γ = F γ ∧ (A γ).det = 1 ∧
+      stress γ 1 1 = 0 ∧ stress γ 0 1 = 0 ∧ stress γ 0 0 = μ * (γ⁻¹ ^ 2 - γ ^ 2) ∧
       ∀ k : ℝ, 0 < k →
         ((∃ U₁ U₂ P : ℝ → ℝ, IsIncrementalSurfaceMode μ γ⁻¹ γ k U₁ U₂ P ∧
             ∃ y : ℝ, y ≤ 0 ∧ (U₁ y ≠ 0 ∨ U₂ y ≠ 0)) ↔
@@ -260,104 +334,135 @@ theorem_wanted growing_half_space_surface_instability (μ : ℝ) (hμ : 0 < μ) 
 
 /-! ## Gierer–Meinhardt spikes -/
 
-/-- The Gierer–Meinhardt activator ground state `w(y) = (3 / 2) * sech (y / 2) ^ 2` for the
-exponent `p = 2`. -/
-noncomputable def gmGroundState (y : ℝ) : ℝ :=
-  3 / 2 * (Real.cosh (y / 2))⁻¹ ^ 2
+/-- **Homoclinic ground state of the Gierer–Meinhardt spike, as a statement to prove.** Let
+$w(y) = \tfrac32\operatorname{sech}^2(y/2)$ and
+$w'(y) = -\tfrac32\tanh(y/2)\operatorname{sech}^2(y/2)$ for real $y$, the activator ground
+state for the exponent $p = 2$ and its claimed derivative. Then:
 
-/-- The derivative `w'(y) = -(3 / 2) * tanh (y / 2) * sech (y / 2) ^ 2` of `gmGroundState`. -/
-noncomputable def gmGroundStateDeriv (y : ℝ) : ℝ :=
-  -(3 / 2) * Real.tanh (y / 2) * (Real.cosh (y / 2))⁻¹ ^ 2
+1. for every $y$, $w$ has derivative $w'(y)$ at $y$, and $w'$ has derivative $w(y) - w(y)^2$
+   at $y$, so that $w'' - w + w^2 = 0$;
+2. $w$ is positive and even, and $w(y) \to 0$ as $y \to \pm\infty$;
+3. $\int_{\mathbb R} w = 6$ and $\int_{\mathbb R} w^2 = 6$;
+4. (uniqueness) every function $v : \mathbb R \to \mathbb R$ of class $C^2$ with
+   $v'' = v - v^2$ on $\mathbb R$, $v > 0$, and $v(y) \to 0$ as $y \to \pm\infty$ is a
+   translate of $w$: there is a real $c$ with $v(y) = w(y - c)$ for every $y$.
 
-/-- **Homoclinic ground state of the Gierer–Meinhardt spike** (Wei 1999; Wei and Winter 2001).
-With `w = gmGroundState` and `w' = gmGroundStateDeriv`:
-
-1. for every `y`, `w` has derivative `w' y` at `y` and `w'` has derivative `w y - w y ^ 2`, so
-   `w'' - w + w ^ 2 = 0`;
-2. `w` is positive and even, and `w y → 0` as `y → ±∞`;
-3. `∫ w = 6` and `∫ w ^ 2 = 6`;
-4. (uniqueness) every `C²` function `v` with `v'' = v - v ^ 2`, `v > 0` and `v y → 0` as
-   `y → ±∞` is a translate `v y = w (y - c)`. -/
+Source: J. Wei, *On single interior spike solutions of the Gierer–Meinhardt system: uniqueness
+and spectrum estimates*, European J. Appl. Math. 10 (1999), 353–378 (not read; unverified);
+J. Wei and M. Winter, *Spikes for the two-dimensional Gierer–Meinhardt system: the weak coupling
+case*, J. Nonlinear Sci. 11 (2001), 415–458 (not read; unverified). The sources do not state or
+prove the exact integral normalization $\int w = \int w^2 = 6$ in this form. -/
 theorem_wanted gierer_meinhardt_ground_state :
-    (∀ y : ℝ, HasDerivAt gmGroundState (gmGroundStateDeriv y) y ∧
-      HasDerivAt gmGroundStateDeriv (gmGroundState y - gmGroundState y ^ 2) y) ∧
-    (∀ y : ℝ, 0 < gmGroundState y) ∧ (∀ y : ℝ, gmGroundState (-y) = gmGroundState y) ∧
-    Tendsto gmGroundState atTop (𝓝 0) ∧ Tendsto gmGroundState atBot (𝓝 0) ∧
-    (∫ y, gmGroundState y) = 6 ∧ (∫ y, gmGroundState y ^ 2) = 6 ∧
+    let w : ℝ → ℝ := fun y => 3 / 2 * (Real.cosh (y / 2))⁻¹ ^ 2
+    let w' : ℝ → ℝ := fun y => -(3 / 2) * Real.tanh (y / 2) * (Real.cosh (y / 2))⁻¹ ^ 2
+    (∀ y : ℝ, HasDerivAt w (w' y) y ∧ HasDerivAt w' (w y - w y ^ 2) y) ∧
+    (∀ y : ℝ, 0 < w y) ∧ (∀ y : ℝ, w (-y) = w y) ∧
+    Tendsto w atTop (𝓝 0) ∧ Tendsto w atBot (𝓝 0) ∧
+    (∫ y, w y) = 6 ∧ (∫ y, w y ^ 2) = 6 ∧
     ∀ v : ℝ → ℝ, ContDiff ℝ 2 v → (∀ y, deriv (deriv v) y = v y - v y ^ 2) →
       (∀ y, 0 < v y) → Tendsto v atTop (𝓝 0) → Tendsto v atBot (𝓝 0) →
-      ∃ c : ℝ, ∀ y, v y = gmGroundState (y - c)
+      ∃ c : ℝ, ∀ y, v y = w (y - c)
 
-/-- The Gierer–Meinhardt nonlocal eigenvalue operator with coupling `γ` for the exponents
-`p = r = 2`:
-`L φ = φ'' - φ + 2 w φ - γ * ((∫ w φ) / (∫ w ^ 2)) * w ^ 2`, with `w = gmGroundState`. -/
-noncomputable def gmNonlocalOperator (γ : ℝ) (φ : ℝ → ℂ) (y : ℝ) : ℂ :=
-  deriv (deriv φ) y - φ y + 2 * (gmGroundState y : ℂ) * φ y -
-    (γ : ℂ) * ((∫ z, (gmGroundState z : ℂ) * φ z) / ((∫ z, gmGroundState z ^ 2 : ℝ) : ℂ)) *
-      ((gmGroundState y ^ 2 : ℝ) : ℂ)
+/-- **Wei's nonlocal eigenvalue theorem for Gierer–Meinhardt spikes, as a statement to prove.**
+Let $w(y) = \tfrac32\operatorname{sech}^2(y/2)$ be the activator ground state, with derivative
+$w'(y) = -\tfrac32\tanh(y/2)\operatorname{sech}^2(y/2)$. For a real coupling $\gamma$, the
+nonlocal eigenvalue operator for the exponents $p = r = 2$ sends a function
+$\phi : \mathbb R \to \mathbb C$ to
+$L\phi = \phi'' - \phi + 2w\phi - \gamma\,(\int_{\mathbb R} w\phi / \int_{\mathbb R} w^2)\,w^2$.
+Consider eigenpairs $L\phi = \nu\phi$, holding at every point of $\mathbb R$, with
+$\nu \in \mathbb C$ and $\phi$ not identically zero, of class $C^2$, with $\phi$, $\phi'$ and
+$\phi''$ square-integrable.
 
-/-- **Wei's nonlocal eigenvalue theorem for Gierer–Meinhardt spikes** (Wei 1999; Ward and Wei
-2003). Consider eigenpairs `L φ = ν φ` of `L = gmNonlocalOperator γ` with `ν ∈ ℂ` and `φ : ℝ → ℂ`
-nonzero, `C²`, and with `φ`, `φ'`, `φ''` in `L²`.
+1. (stability) If $\gamma > 1$, every such eigenvalue has $\operatorname{Re}\nu < 0$, or
+   $\nu = 0$ and $\phi = cw'$ for a complex constant $c$.
+2. (instability) If $\gamma < 1$, there is such an eigenpair with a real eigenvalue $\nu > 0$.
 
-1. (stability) If `γ > 1`, every such eigenvalue has `Re ν < 0`, or `ν = 0` with `φ` a complex
-   multiple of the translation mode `gmGroundStateDeriv`.
-2. (instability) If `γ < 1`, there is an eigenpair with a real eigenvalue `ν > 0`.
+Multi-spike steady states, explicit competition and Hopf thresholds, and Gray–Scott
+pulse-splitting thresholds are not asserted.
 
-Multi-spike steady-state construction, explicit competition (`D_K`) and Hopf (`τ_H`) thresholds,
-and Gray–Scott pulse-splitting thresholds are not asserted here. -/
+Source: J. Wei, *On single interior spike solutions of the Gierer–Meinhardt system: uniqueness
+and spectrum estimates*, European J. Appl. Math. 10 (1999), 353–378 (not read; unverified);
+M. J. Ward and J. Wei, *Hopf bifurcations and oscillatory instabilities of spike solutions for
+the one-dimensional Gierer–Meinhardt model*, J. Nonlinear Sci. 13 (2003), 209–264
+(not read; unverified). The regularity and square-integrability conditions on the
+eigenfunctions are formulated here; the sources do not state them in this form. -/
 theorem_wanted gierer_meinhardt_nonlocal_eigenvalue (γ : ℝ) :
+    let w : ℝ → ℝ := fun y => 3 / 2 * (Real.cosh (y / 2))⁻¹ ^ 2
+    let w' : ℝ → ℝ := fun y => -(3 / 2) * Real.tanh (y / 2) * (Real.cosh (y / 2))⁻¹ ^ 2
+    let L : (ℝ → ℂ) → ℝ → ℂ := fun φ y =>
+      deriv (deriv φ) y - φ y + 2 * (w y : ℂ) * φ y -
+        (γ : ℂ) * ((∫ z, (w z : ℂ) * φ z) / ((∫ z, w z ^ 2 : ℝ) : ℂ)) * ((w y ^ 2 : ℝ) : ℂ)
     (1 < γ → ∀ (ν : ℂ) (φ : ℝ → ℂ), ContDiff ℝ 2 φ → MemLp φ 2 → MemLp (deriv φ) 2 →
       MemLp (deriv (deriv φ)) 2 → (∃ y, φ y ≠ 0) →
-      (∀ y, gmNonlocalOperator γ φ y = ν * φ y) →
-      ν.re < 0 ∨ (ν = 0 ∧ ∃ c : ℂ, ∀ y, φ y = c * (gmGroundStateDeriv y : ℂ))) ∧
+      (∀ y, L φ y = ν * φ y) →
+      ν.re < 0 ∨ (ν = 0 ∧ ∃ c : ℂ, ∀ y, φ y = c * (w' y : ℂ))) ∧
     (γ < 1 → ∃ ν : ℝ, 0 < ν ∧ ∃ φ : ℝ → ℂ, ContDiff ℝ 2 φ ∧ MemLp φ 2 ∧
       MemLp (deriv φ) 2 ∧ MemLp (deriv (deriv φ)) 2 ∧ (∃ y, φ y ≠ 0) ∧
-      ∀ y, gmNonlocalOperator γ φ y = (ν : ℂ) * φ y)
+      ∀ y, L φ y = (ν : ℂ) * φ y)
 
 /-! ## Oster–Murray–Harris mechanochemical morphogenesis -/
 
-/-- The cell traction stress `τ n ρ / (1 + lam n ^ 2)` exerted by cells of density `n` on
-extracellular matrix of density `ρ`, with traction strength `τ` and saturation `lam`. -/
-noncomputable def cellTraction (τ lam n ρ : ℝ) : ℝ :=
-  τ * n * ρ / (1 + lam * n ^ 2)
+/-- **Linearized Oster–Murray–Harris model.** The one-dimensional Oster–Murray–Harris
+mechanochemical model linearized at the uniform state $(n_0, \rho_0, 0)$, with cell
+diffusivity $D$, haptotactic coefficient $\alpha$, viscosity $\mu$, elastic modulus $E$,
+long-range elasticity $\beta$, tethering coefficient $s$, and traction derivatives $T_n$ and
+$T_\rho$ at the uniform state. Real functions $n(t, x)$, $\rho(t, x)$ and $u(t, x)$, the
+perturbations of cell density, matrix density and matrix displacement, solve it when for all
+real $t$ and $x$:
 
-/-- Time derivative `∂ₜf (t, x)`. -/
-noncomputable def timeD (f : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
-  deriv (fun s => f s x) t
+- $\partial_t n = D\partial_x^2 n - \alpha n_0\partial_x^2\rho - n_0\partial_x\partial_t u$
+  (diffusion, haptotaxis, and advection by the matrix);
+- $\partial_t\rho + \rho_0\partial_x\partial_t u = 0$ (matrix conservation);
+- $\partial_x S = s\rho_0 u$ with
+  $S = \mu\partial_x\partial_t u + E\partial_x u - E\beta\partial_x^3 u + T_n n + T_\rho\rho$
+  (Kelvin–Voigt force balance with cell traction and tethering).
 
-/-- Space derivative `∂ₓf (t, x)`. -/
-noncomputable def spaceD (f : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
-  deriv (fun z => f t z) x
+Each $\partial_t$ is the derivative in $t$ with $x$ fixed and each $\partial_x$ the derivative
+in $x$ with $t$ fixed, applied in the order written ($\partial_x\partial_t u$ differentiates
+$\partial_t u$ in $x$). No smoothness is assumed: a derivative that does not exist is taken as
+$0$.
 
-/-- The one-dimensional Oster–Murray–Harris model linearized at the uniform state
-`(n₀, ρ₀, 0)`, for perturbations `n, ρ, u` of cell density, matrix density and displacement, with
-cell diffusivity `D`, haptotaxis `α`, viscosity `μ`, elastic modulus `E`, long-range elasticity
-`β`, tethering `s` and traction derivatives `Tn = ∂T/∂n`, `Tρ = ∂T/∂ρ` at the uniform state:
-`∂ₜn = D ∂ₓ²n - α n₀ ∂ₓ²ρ - n₀ ∂ₓ∂ₜu` (diffusion, haptotaxis, advection by the matrix),
-`∂ₜρ + ρ₀ ∂ₓ∂ₜu = 0` (matrix conservation) and
-`∂ₓ(μ ∂ₓ∂ₜu + E ∂ₓu - E β ∂ₓ³u + Tn n + Tρ ρ) = s ρ₀ u` (Kelvin–Voigt force balance with
-traction and tethering). -/
+Source: defined here, as the linearized model of the dispersion-relation statement. The model
+follows G. F. Oster, J. D. Murray and A. K. Harris, *Mechanical aspects of mesenchymal
+morphogenesis*, J. Embryol. Exp. Morphol. 78 (1983), 83–125 (not read; unverified), and J. D.
+Murray, *Mathematical Biology II: Spatial Models and Biomedical Applications*, 3rd ed.,
+Springer, 2003, https://doi.org/10.1007/b98869, Chapter 6, Sections 6.2–6.3
+(not read; unverified). -/
 def IsLinearizedOMHSolution (D α μ E β s n₀ ρ₀ Tn Tρ : ℝ) (n ρ u : ℝ → ℝ → ℝ) : Prop :=
   ∀ t x : ℝ,
-    timeD n t x = D * spaceD (spaceD n) t x - α * n₀ * spaceD (spaceD ρ) t x -
-      n₀ * spaceD (timeD u) t x ∧
-    timeD ρ t x + ρ₀ * spaceD (timeD u) t x = 0 ∧
-    spaceD (fun t' x' => μ * spaceD (timeD u) t' x' + E * spaceD u t' x' -
-        E * β * spaceD (spaceD (spaceD u)) t' x' + Tn * n t' x' + Tρ * ρ t' x') t x =
+    timeDeriv n t x =
+      D * spaceDeriv (spaceDeriv n) t x - α * n₀ * spaceDeriv (spaceDeriv ρ) t x -
+        n₀ * spaceDeriv (timeDeriv u) t x ∧
+    timeDeriv ρ t x + ρ₀ * spaceDeriv (timeDeriv u) t x = 0 ∧
+    spaceDeriv (fun t' x' => μ * spaceDeriv (timeDeriv u) t' x' + E * spaceDeriv u t' x' -
+        E * β * spaceDeriv (spaceDeriv (spaceDeriv u)) t' x' + Tn * n t' x' + Tρ * ρ t' x') t x =
       s * ρ₀ * u t x
 
-/-- The Oster–Murray–Harris dispersion function at wavenumber `k` and growth rate `σ`:
-`(μ k² σ + E k² + E β k⁴ + s ρ₀ - ρ₀ Tρ k²) (σ + D k²) - n₀ Tn k² (σ + α ρ₀ k²)`. -/
-def omhDispersion (D α μ E β s n₀ ρ₀ Tn Tρ k σ : ℝ) : ℝ :=
-  (μ * k ^ 2 * σ + E * k ^ 2 + E * β * k ^ 4 + s * ρ₀ - ρ₀ * Tρ * k ^ 2) * (σ + D * k ^ 2) -
-    n₀ * Tn * k ^ 2 * (σ + α * ρ₀ * k ^ 2)
+/-- **Oster–Murray–Harris dispersion relation, as a statement to prove.** Let
+$D, \alpha, \mu, E, \beta, s, n_0, \rho_0, T_n, T_\rho$ be real parameters, $k > 0$ a wavenumber
+and $\sigma$ a growth rate with $\sigma \ne 0$ and $\sigma + Dk^2 \ne 0$. Consider the
+one-dimensional Oster–Murray–Harris model linearized at the uniform state $(n_0, \rho_0, 0)$,
+for perturbations $n, \rho, u$ of cell density, matrix density and displacement: for all real
+$t$ and $x$,
 
-/-- **Oster–Murray–Harris dispersion relation** (Oster, Murray and Harris 1983; Murray 2003,
-Ch. 6). For every wavenumber `k > 0` and growth rate `σ ≠ 0` with `σ + D k² ≠ 0`, the linearized
-model `IsLinearizedOMHSolution` has a normal-mode solution
-`n = N e^{σt} cos (k x)`, `ρ = R e^{σt} cos (k x)`, `u = U e^{σt} sin (k x)` with
-`(N, R, U) ≠ 0` if and only if `omhDispersion D α μ E β s n₀ ρ₀ Tn Tρ k σ = 0`. -/
+- $\partial_t n = D\partial_x^2 n - \alpha n_0\partial_x^2\rho - n_0\partial_x\partial_t u$,
+- $\partial_t\rho + \rho_0\partial_x\partial_t u = 0$, and
+- $\partial_x S = s\rho_0 u$ with
+  $S = \mu\partial_x\partial_t u + E\partial_x u - E\beta\partial_x^3 u + T_n n + T_\rho\rho$,
+
+where each $\partial_t$ is the derivative in $t$ with $x$ fixed, each $\partial_x$ the
+derivative in $x$ with $t$ fixed, and a derivative that does not exist is taken as $0$. This
+model has a normal-mode solution $n = Ne^{\sigma t}\cos(kx)$, $\rho = Re^{\sigma t}\cos(kx)$,
+$u = Ue^{\sigma t}\sin(kx)$ with real amplitudes $(N, R, U) \ne (0, 0, 0)$ if and only if
+$A(\sigma + Dk^2) - n_0T_nk^2(\sigma + \alpha\rho_0k^2) = 0$, where
+$A = \mu k^2\sigma + Ek^2 + E\beta k^4 + s\rho_0 - \rho_0T_\rho k^2$.
+
+Source: G. F. Oster, J. D. Murray and A. K. Harris, *Mechanical aspects of mesenchymal
+morphogenesis*, J. Embryol. Exp. Morphol. 78 (1983), 83–125 (not read; unverified); J. D.
+Murray, *Mathematical Biology II: Spatial Models and Biomedical Applications*, 3rd ed.,
+Springer, 2003, https://doi.org/10.1007/b98869, Chapter 6, Section 6.3 (not read; unverified).
+The nondegeneracy hypotheses $\sigma \ne 0$ and $\sigma + Dk^2 \ne 0$ are added here; the
+sources do not state them in this form. -/
 theorem_wanted omh_dispersion_relation (D α μ E β s n₀ ρ₀ Tn Tρ k σ : ℝ) (hk : 0 < k)
     (hσ : σ ≠ 0) (hσD : σ + D * k ^ 2 ≠ 0) :
     (∃ N R U : ℝ, (N ≠ 0 ∨ R ≠ 0 ∨ U ≠ 0) ∧
@@ -365,37 +470,52 @@ theorem_wanted omh_dispersion_relation (D α μ E β s n₀ ρ₀ Tn Tρ k σ : 
         (fun t x => N * Real.exp (σ * t) * Real.cos (k * x))
         (fun t x => R * Real.exp (σ * t) * Real.cos (k * x))
         (fun t x => U * Real.exp (σ * t) * Real.sin (k * x))) ↔
-      omhDispersion D α μ E β s n₀ ρ₀ Tn Tρ k σ = 0
+      (μ * k ^ 2 * σ + E * k ^ 2 + E * β * k ^ 4 + s * ρ₀ - ρ₀ * Tρ * k ^ 2) *
+          (σ + D * k ^ 2) -
+        n₀ * Tn * k ^ 2 * (σ + α * ρ₀ * k ^ 2) = 0
 
-/-- The critical traction
-`τc = (1 + lam n₀²)² (E + 2 √(E β s ρ₀)) / (2 n₀ ρ₀)` of the mechanical Oster–Murray–Harris
-model. -/
-noncomputable def omhCriticalTraction (lam E β s n₀ ρ₀ : ℝ) : ℝ :=
-  (1 + lam * n₀ ^ 2) ^ 2 * (E + 2 * Real.sqrt (E * β * s * ρ₀)) / (2 * n₀ * ρ₀)
+/-- **Oster–Murray–Harris mechanical aggregation threshold, as a statement to prove.** Let
+$\mu, E, \beta, s, n_0, \rho_0 > 0$, $\lambda \ge 0$, and let $\tau$ be a real traction
+strength. Let $T(n, \rho) = \tau n\rho/(1 + \lambda n^2)$ be the cell traction stress exerted by
+cells of density $n$ on extracellular matrix of density $\rho$, and set
+$T_n = \tau\rho_0(1 - \lambda n_0^2)/(1 + \lambda n_0^2)^2$ and
+$T_\rho = \tau n_0/(1 + \lambda n_0^2)$,
+the critical traction
+$\tau_c = (1 + \lambda n_0^2)^2(E + 2\sqrt{E\beta s\rho_0})/(2n_0\rho_0)$,
+and the Oster–Murray–Harris dispersion function without cell motility and haptotaxis
+$P(k, \sigma) = A(k, \sigma)\,\sigma - n_0T_nk^2\sigma$, where
+$A(k, \sigma) = \mu k^2\sigma + Ek^2 + E\beta k^4 + s\rho_0 - \rho_0T_\rho k^2$. Then:
 
-/-- **Oster–Murray–Harris mechanical aggregation threshold** (Oster, Murray and Harris 1983;
-Murray 2003, Ch. 6). Let `μ, E, β, s, n₀, ρ₀ > 0`, `lam ≥ 0` and traction strength `τ`, and use
-the traction derivatives `Tn = τ ρ₀ (1 - lam n₀²) / (1 + lam n₀²)²` and
-`Tρ = τ n₀ / (1 + lam n₀²)` of `cellTraction τ lam` at `(n₀, ρ₀)`. Then:
+1. $T_n$ is the derivative of $n \mapsto T(n, \rho_0)$ at $n_0$, $T_\rho$ is the derivative of
+   $\rho \mapsto T(n_0, \rho)$ at $\rho_0$, and
+   $n_0T_n + \rho_0T_\rho = 2\tau n_0\rho_0/(1 + \lambda n_0^2)^2$;
+2. some wavenumber $k > 0$ has a growth rate $\sigma > 0$ with $P(k, \sigma) = 0$ if and only
+   if $\tau > \tau_c$;
+3. if $\tau > \tau_c$, then with $\tau' = n_0T_n + \rho_0T_\rho$,
+   $\Delta = (\tau' - E)^2 - 4E\beta s\rho_0$ and
+   $k_\pm = \sqrt{((\tau' - E) \pm \sqrt{\Delta})/(2E\beta)}$,
+   we have $\Delta > 0$ and $0 < k_- < k_+$, and the wavenumbers $k > 0$ having a growth rate
+   $\sigma > 0$ with $P(k, \sigma) = 0$ are exactly those with $k_- < k < k_+$.
 
-1. `Tn` and `Tρ` are the partial derivatives (`HasDerivAt`) of `cellTraction τ lam` in `n` and in
-   `ρ` at `(n₀, ρ₀)`, and `n₀ Tn + ρ₀ Tρ = 2 τ n₀ ρ₀ / (1 + lam n₀²)²`;
-2. without cell motility and haptotaxis (`D = α = 0`), some wavenumber `k > 0` has a growth rate
-   `σ > 0` solving `omhDispersion 0 0 μ E β s n₀ ρ₀ Tn Tρ k σ = 0` if and only if
-   `τ > τc = omhCriticalTraction lam E β s n₀ ρ₀`;
-3. if `τ > τc`, writing `τ' = n₀ Tn + ρ₀ Tρ` and `Δ = (τ' - E)² - 4 E β s ρ₀ > 0`, the
-   wavenumbers `k > 0` with such a `σ > 0` are exactly those with `k₋ < k < k₊`, where
-   `k±² = ((τ' - E) ± √Δ) / (2 E β)` and `0 < k₋ < k₊`. -/
+Source: G. F. Oster, J. D. Murray and A. K. Harris, *Mechanical aspects of mesenchymal
+morphogenesis*, J. Embryol. Exp. Morphol. 78 (1983), 83–125 (not read; unverified); J. D.
+Murray, *Mathematical Biology II: Spatial Models and Biomedical Applications*, 3rd ed.,
+Springer, 2003, https://doi.org/10.1007/b98869, Chapter 6, Sections 6.3–6.4
+(not read; unverified). The derivative identities of item 1 and the closed form of the band
+edges $k_\pm$ are computed here; the sources do not state them in this form. -/
 theorem_wanted omh_mechanical_traction_threshold (μ E β s n₀ ρ₀ lam τ : ℝ) (hμ : 0 < μ)
     (hE : 0 < E) (hβ : 0 < β) (hs : 0 < s) (hn₀ : 0 < n₀) (hρ₀ : 0 < ρ₀) (hlam : 0 ≤ lam) :
+    let traction : ℝ → ℝ → ℝ := fun n ρ => τ * n * ρ / (1 + lam * n ^ 2)
     let Tn := τ * ρ₀ * (1 - lam * n₀ ^ 2) / (1 + lam * n₀ ^ 2) ^ 2
     let Tρ := τ * n₀ / (1 + lam * n₀ ^ 2)
-    let τc := omhCriticalTraction lam E β s n₀ ρ₀
-    HasDerivAt (fun n => cellTraction τ lam n ρ₀) Tn n₀ ∧
-    HasDerivAt (fun ρ => cellTraction τ lam n₀ ρ) Tρ ρ₀ ∧
+    let τc := (1 + lam * n₀ ^ 2) ^ 2 * (E + 2 * Real.sqrt (E * β * s * ρ₀)) / (2 * n₀ * ρ₀)
+    let P : ℝ → ℝ → ℝ := fun k σ =>
+      (μ * k ^ 2 * σ + E * k ^ 2 + E * β * k ^ 4 + s * ρ₀ - ρ₀ * Tρ * k ^ 2) * σ -
+        n₀ * Tn * k ^ 2 * σ
+    HasDerivAt (fun n => traction n ρ₀) Tn n₀ ∧
+    HasDerivAt (fun ρ => traction n₀ ρ) Tρ ρ₀ ∧
     n₀ * Tn + ρ₀ * Tρ = 2 * τ * n₀ * ρ₀ / (1 + lam * n₀ ^ 2) ^ 2 ∧
-    ((∃ k : ℝ, 0 < k ∧ ∃ σ : ℝ, 0 < σ ∧ omhDispersion 0 0 μ E β s n₀ ρ₀ Tn Tρ k σ = 0) ↔
-      τc < τ) ∧
+    ((∃ k : ℝ, 0 < k ∧ ∃ σ : ℝ, 0 < σ ∧ P k σ = 0) ↔ τc < τ) ∧
     (τc < τ →
       let τ' := n₀ * Tn + ρ₀ * Tρ
       let Δ := (τ' - E) ^ 2 - 4 * E * β * s * ρ₀
@@ -403,7 +523,6 @@ theorem_wanted omh_mechanical_traction_threshold (μ E β s n₀ ρ₀ lam τ : 
       let kPlus := Real.sqrt (((τ' - E) + Real.sqrt Δ) / (2 * E * β))
       0 < Δ ∧ 0 < kMinus ∧ kMinus < kPlus ∧
       ∀ k : ℝ, 0 < k →
-        ((∃ σ : ℝ, 0 < σ ∧ omhDispersion 0 0 μ E β s n₀ ρ₀ Tn Tρ k σ = 0) ↔
-          kMinus < k ∧ k < kPlus))
+        ((∃ σ : ℝ, 0 < σ ∧ P k σ = 0) ↔ kMinus < k ∧ k < kPlus))
 
 end WantedExt.Biology.MorphogenesisChemotacticCollapseWanted
