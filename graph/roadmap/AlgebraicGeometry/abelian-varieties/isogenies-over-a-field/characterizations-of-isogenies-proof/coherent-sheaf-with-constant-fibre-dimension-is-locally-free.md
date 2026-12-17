@@ -1,26 +1,12 @@
 # A coherent sheaf with constant fibre dimension is locally free
 
-Let $V$ be a variety over a field $k$ and $\mathcal{M}$ a coherent $\mathcal{O}_V$-module. For a closed
+Let $k$ be a field and $V$ a variety over $k$, that is, a scheme with a morphism $V \to \operatorname{Spec} k$ that is separated, of finite type and geometrically reduced, and $M$ a coherent $\mathcal{O}_V$-module. For a closed
 point $v$ of $V$, with maximal ideal $\mathfrak{m}_v$ of $\mathcal{O}_{V,v}$ and residue field
-$\kappa(v)$, let $\mathcal{M}(v) = \mathcal{M}_v / \mathfrak{m}_v \mathcal{M}_v$, a finite-dimensional
-$\kappa(v)$-vector space. If $\dim_{\kappa(v)} \mathcal{M}(v) = n$ for every closed point $v$ of $V$,
-then $\mathcal{M}$ is locally free of rank $n$.
-
-Milne's proof: the question is local, so let $V = \operatorname{Spm} A$ be affine, $\mathcal{M}$ the
-sheaf of a finitely generated $A$-module $M$, and $\mathfrak{m}$ a maximal ideal of $A$. Elements
-$x_1, \ldots, x_n$ of $M$ whose images form a basis of $M / \mathfrak{m} M$ define $A^n \to M$, which
-is surjective after inverting some $f \notin \mathfrak{m}$, by Nakayama's lemma. Then $(A/\mathfrak{n})^n
-\to M / \mathfrak{n} M$ is surjective, hence bijective, for every maximal ideal $\mathfrak{n}$, so the
-kernel of $A^n \to M$ lies in $\mathfrak{n} A^n$ for every $\mathfrak{n}$, and it is $0$ as the maximal
-ideals of an affine $k$-algebra meet in $0$.
+$\kappa(v)$, let $M(v) = M_v / \mathfrak{m}_v M_v$, a finite-dimensional
+$\kappa(v)$-vector space. If $\dim_{\kappa(v)} M(v) = n$ for every closed point $v$ of $V$,
+then $M$ is locally free of rank $n$.
 
 Compare [the ring-theoretic statement with constant fibre rank at all primes](../../../../RingTheory/modules/free-locus-and-rank-of-a-module/projective-of-is-reduced-of-finrank-fibe.md).
-
-## Expansion
-
-Statement prerequisites:
-
-- [Geometrically reduced variety over a field](../../../schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over $k$
 
 ## Sources
 
