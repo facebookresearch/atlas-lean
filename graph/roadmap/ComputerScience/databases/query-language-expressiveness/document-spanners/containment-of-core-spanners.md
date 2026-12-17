@@ -13,12 +13,26 @@ No algorithm semi-decides whether one core spanner representation defines a span
 
 ## Proof depends on
 
-None.
+
+- [Language recognized by a document spanner](spanner-recognized-language.md)
+- [Erasing pattern languages admit polynomial-time spanner encodings](patterns-to-equality-spanners.md)
+- [Containment after Boolean projection is language inclusion](boolean-projection-containment.md)
 
 ## Expansion
 
-The proof reduces the inclusion problem for pattern languages: given patterns $\alpha, \beta \in (\Sigma \cup X)^+$, is $L(\alpha) \subseteq L(\beta)$? It is undecidable for unbounded alphabets (Jiang, Salomaa, Salomaa and Yu) and for every fixed alphabet with at least two letters (Freydenberger and Reidenbach), also with boundedly many variables (Bremer and Freydenberger). A pattern converts into a representation $\rho_\alpha \in \mathrm{RGX}^{\{\zeta^{=}\}}$ with $L(\rho_\alpha) = L(\alpha)$; the Boolean spanners $\pi_\emptyset \rho_\alpha$ and $\pi_\emptyset \rho_\beta$ satisfy containment iff $L(\alpha) \subseteq L(\beta)$. With the bounded-variable result, the proof of Theorem 4.7 notes that containment stays not semi-decidable for $\mathrm{RGX}^{\{\pi, \zeta^{=}\}}$ representations with a bounded number of variables. Decidability of equivalence of pattern languages is open; undecidability there would make equivalence of $\mathrm{RGX}^{\{\pi, \zeta^{=}\}}$ representations undecidable.
+The lower bound starts from inclusion of erasing pattern languages, $L(\alpha)\subseteq L(\beta)$. Distinguish the varying-alphabet undecidability result of Jiang, Salomaa, Salomaa and Yu, the undecidability result of Freydenberger and Reidenbach for each fixed finite alphabet with at least two letters, and the bounded-variable result of Bremer and Freydenberger, whose hard instances bound even the total number of variable occurrences. The varying-alphabet result alone does not supply the fixed-alphabet premise. The fixed-alphabet and bounded-occurrence undecidability results remain separate prerequisites.
+
+Pattern-language inclusion is co-semi-decidable: enumerate the terminal words $w$ and test both memberships until a word in $L(\alpha)\setminus L(\beta)$ appears. Section 4.1 cites decidability of pattern membership via its NP-completeness. Directly, for a given $w$ it suffices to try assignments of terminal words of length at most $|w|$ to the finitely many variables that occur in the pattern, since any longer replacement would make the resulting word longer than $w$. The same search works under the occurrence bound. For each restriction with an undecidability theorem, this co-semi-decision procedure rules out semi-decidability: running both recognizers in parallel would decide inclusion.
+
+[The pattern encoding](patterns-to-equality-spanners.md) translates each pattern to a functional regex formula with string-equality selections that recognizes the same language. Every successful match gives a substitution because captures for occurrences of the same variable have equal contents; conversely, a substitution supplies a match by splitting the word at the pattern positions. [The Boolean projection criterion](boolean-projection-containment.md) then gives containment of $\pi_{\varnothing}\rho_\alpha$ in $\pi_{\varnothing}\rho_\beta$ exactly when $L(\alpha)\subseteq L(\beta)$. This computable reduction transfers non-semi-decidability. With the bounded-occurrence premise, one capture per occurrence gives a uniform bound on the number of distinct span variables appearing in each representation, not merely on the output schema after projection. This is the restricted lower bound discussed after Theorem 47.
+
+For the co-semi-decidability clause of spanner containment, enumerate all words over the fixed alphabet. On each word, enumerate the finite candidate span tuples for each representation's output variables and test membership using decidable core-spanner evaluation (ICDT 2016, Theorem 42). Compare the two resulting finite relations and halt exactly when a tuple occurs in the first but not the second.
+
+The discussion after Theorem 47 identifies decidability of erasing pattern-language equivalence as open. The Boolean encoding preserves equality as well as inclusion: applying the criterion in both directions shows that undecidability of pattern-language equivalence would imply undecidability of equivalence for $\mathrm{RGX}^{\{\pi,\zeta^{=}\}}$ representations.
 
 ## Sources
 
+
 - Dominik D. Freydenberger and Mario Holldack, "Document spanners: from expressive power to decision problems", *Theory of Computing Systems* 62(4), 854–898, 2018, <https://doi.org/10.1007/s00224-017-9770-0>; read as the open-access publisher version, <https://link.springer.com/content/pdf/10.1007/s00224-017-9770-0.pdf>: Theorem 4.7 and its proof, using Theorem 3.3 (patterns as core spanners).
+- Dominik D. Freydenberger and Mario Holldack, "Document Spanners: From Expressive Power to Decision Problems", 19th International Conference on Database Theory (ICDT 2016), LIPIcs 48, article 17, doi:10.4230/LIPIcs.ICDT.2016.17, Section 4.1, p. 17:13 (pattern membership and Theorem 42), and Section 4.2, p. 17:14 (Theorem 47 and the bounded-variable and equivalence remarks).
+
