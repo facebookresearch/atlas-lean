@@ -50,23 +50,23 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 def bitR {α : Type*} (ω : α → Bool) (i : α) : ℝ :=
   if ω i then 1 else 0
 
-/-- **Polynomial in coins.** Let $\alpha$ be a set of coins and $\omega$ an outcome, assigning true
-or false to every coin; write $t_i(\omega) = 1$ if coin $i$ is true and $t_i(\omega) = 0$ otherwise.
-For a finite index set $J$ and, for each $j \in J$, a finite set $s_j$ of coins and a real weight
-$w_j$, the polynomial takes the value $Y(\omega) = \sum_{j \in J} w_j \prod_{i \in s_j}
-t_i(\omega)$. -/
+-- **Polynomial in coins.** Let $\alpha$ be a set of coins and $\omega$ an outcome, assigning true
+-- or false to every coin; write $t_i(\omega) = 1$ if coin $i$ is true and $t_i(\omega) = 0$
+-- otherwise. For a finite index set $J$ and, for each $j \in J$, a finite set $s_j$ of coins and a
+-- real weight $w_j$, the polynomial takes the value $Y(\omega) = \sum_{j \in J} w_j \prod_{i \in
+-- s_j} t_i(\omega)$.
 noncomputable def ipoly {α ι : Type*} (J : Finset ι) (s : ι → Finset α) (w : ι → ℝ)
     (ω : α → Bool) : ℝ :=
   ∑ j ∈ J, w j * ∏ i ∈ s j, bitR ω i
 
-/-- **Expected partial derivative.** Let $p_i \in [0, 1]$ be probabilities of coins $i \in \alpha$,
-let $J$ be a finite index set and, for $j \in J$, let $s_j$ be a finite set of coins and $w_j$ a
-real weight, as for the polynomial in coins $Y = \sum_{j \in J} w_j \prod_{i \in s_j} t_i$. For a
-finite set $A$ of coins,
-$$E_A = \sum_{j \in J,\ A \subseteq s_j} w_j \prod_{i \in s_j \setminus A} p_i,$$
-the expectation of the partial derivative of $Y$ with respect to the variables in $A$ when coin $i$
-shows $1$ with probability $p_i$, independently. For $A = \emptyset$ this is
-$\sum_{j \in J} w_j \prod_{i \in s_j} p_i$, the mean of $Y$. -/
+-- **Expected partial derivative.** Let $p_i \in [0, 1]$ be probabilities of coins $i \in \alpha$,
+-- let $J$ be a finite index set and, for $j \in J$, let $s_j$ be a finite set of coins and $w_j$ a
+-- real weight, as for the polynomial in coins $Y = \sum_{j \in J} w_j \prod_{i \in s_j} t_i$. For a
+-- finite set $A$ of coins,
+-- $$E_A = \sum_{j \in J,\ A \subseteq s_j} w_j \prod_{i \in s_j \setminus A} p_i,$$
+-- the expectation of the partial derivative of $Y$ with respect to the variables in $A$ when coin
+-- $i$ shows $1$ with probability $p_i$, independently. For $A = \emptyset$ this is $\sum_{j \in J}
+-- w_j \prod_{i \in s_j} p_i$, the mean of $Y$.
 noncomputable def ieffect {α ι : Type*} [DecidableEq α] (p : α → I) (J : Finset ι)
     (s : ι → Finset α) (w : ι → ℝ) (A : Finset α) : ℝ :=
   ∑ j ∈ J with A ⊆ s j, w j * ∏ i ∈ s j \ A, (p i : ℝ)
@@ -125,10 +125,12 @@ $$\mathbb P\bigl(|Y - \mathbb E Y| > 128 \sqrt{\max(B_0, B_1)\, B_1}\, \lambda^2
 \exp(-\lambda + \log |\alpha|),$$
 with the convention $\log 0 = 0$ when $\alpha$ is empty.
 
-This form is derived here from the Kim–Vu inequality (J. H. Kim and V. H. Vu, *Combinatorica* 20
-(2000), Section 1.2, Main Theorem with $k = 2$ (not read; unverified)), using
+This form is derived here from the Kim–Vu inequality for polynomials of degree $k = 2$, using
 $8^2 \sqrt{2!} \le 128$ and the upper bounds $B_0, B_1$ in place of the largest expected partial
-derivatives. -/
+derivatives.
+
+Source: [J. H. Kim and V. H. Vu, *Concentration of multivariate polynomials and its applications*
+(Section 1.2, Main Theorem)][kim2000concentration] (not read; unverified). -/
 theorem kimVu_two :
     ∃ C : ℝ, 0 < C ∧ ∀ (α : Type) [Fintype α] [DecidableEq α] (p : α → I) (ι : Type)
       (J : Finset ι) (s : ι → Finset α) (w : ι → ℝ), (∀ j ∈ J, 0 < w j) →

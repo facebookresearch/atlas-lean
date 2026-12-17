@@ -50,9 +50,9 @@ theorem setWeight_eq_sum_degree {V : Type} [DecidableEq V] (H : Finset (Finset V
   simp_rw [h1, h2]
   exact sum_comm
 
-/-- **Few edges in a linear hypergraph.** Let $H$ be a linear hypergraph (two distinct edges share
-at most one vertex) on a finite vertex set $V$ with $n = |V|$, every edge of which has at least $2$
-vertices. Then $H$ has at most $n^2$ edges. -/
+-- **Few edges in a linear hypergraph.** Fix a linear hypergraph $H$ (two distinct edges share at
+-- most one vertex) on a finite vertex set $V$ with $n = |V|$, every edge of which has at least $2$
+-- vertices. Then $H$ has at most $n^2$ edges.
 theorem card_le_sq_of_isLinear {V : Type} [Fintype V] [DecidableEq V] {H : Finset (Finset V)}
     (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card) : H.card ≤ Fintype.card V ^ 2 := by
   have h := hH.sum_choose_two_le

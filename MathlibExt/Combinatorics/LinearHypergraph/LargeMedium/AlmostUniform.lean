@@ -57,9 +57,9 @@ instance (H : Finset (Finset V)) : DecidableRel (hyperLineGraph H).Adj := fun a 
 
 /-- **Corollary 6.5 with constants $c$ and $k$.** For real $c$ and $k \in \mathbb N$: for every
 $\zeta \in (0, 1)$, every sufficiently small $\alpha > 0$, and all pairs $(n, r)$ of sufficiently
-large integers with $r \le (1 - \zeta)\sqrt n$, every linear hypergraph $H$ on $n$ vertices (any
+large integers with $r \le (1 - \zeta)\sqrt n$, every linear hypergraph $H$ with $n$ vertices (any
 two distinct edges share at most one vertex) all of whose edges have between $r$ and
-$(1 + \alpha) r$ vertices has a proper edge colouring (distinct intersecting edges get distinct
+$(1 + \alpha) r$ vertices admits a proper edge colouring (distinct intersecting edges get distinct
 colours) with colours in $\{0, \dots, m - 1\}$, where $m = \lfloor (1 - c\zeta^k) n \rfloor$.
 The paper states the case $c = 1/500$, $k = 1$, in the form $\chi'(H) \le (1 - \zeta/500) n$.
 
@@ -298,7 +298,7 @@ $G$ with maximum degree at most $\Delta$ in which the neighbourhood of every ver
 $(1 - \zeta)\binom{\Delta}{2}$ edges has a proper vertex colouring with
 $\lfloor (1 - c\zeta^k)\Delta \rfloor$ colours. Then for every $\zeta \in (0, 1)$, every
 sufficiently small $\alpha > 0$, and all pairs $(n, r)$ of sufficiently large integers with
-$r \le (1 - \zeta)\sqrt n$, every linear hypergraph $H$ on $n$ vertices (any two distinct edges
+$r \le (1 - \zeta)\sqrt n$, every linear hypergraph $H$ with $n$ vertices (any two distinct edges
 share at most one vertex) all of whose edges have between $r$ and $(1 + \alpha) r$ vertices has
 a proper edge colouring (distinct intersecting edges get distinct colours) with
 $\lfloor (1 - c'\zeta^k) n \rfloor$ colours, where $c' = c (5/6)^k/2$.

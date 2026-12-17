@@ -107,27 +107,27 @@ Kang, Kelly, Kühn, Methuku and Osthus for this $r$ and $n$.
   every integer $D' \ge n^{1/2}$ with $d_H(v) \le D'$ for every vertex $v$, where $d_H(v)$ is
   the number of edges containing $v$, every finite set $C'$ of colours with
   $|C'| \ge \tfrac32 D'$ and all sets $C'(e) \subseteq C'$ with $|C'(e)| \le D'/4$ for
-  $e \in H$, there is a proper edge
-  colouring $\varphi$ of $H$ with colours in $C'$ (intersecting distinct edges get distinct
-  colours) such that $\varphi(e) \notin C'(e)$ for every edge $e$.
+  $e \in H$, some proper edge colouring $\varphi$ of $H$ (intersecting distinct edges get
+  distinct colours) takes its colours from $C'$ and gives each edge $e$ a colour
+  $\varphi(e) \notin C'(e)$.
 * Lemma 7.11 with constants $\rho, \varepsilon, \gamma, \xi$: for every linear hypergraph $H$
   on a set $V$ of $n$ vertices, with $G$ the graph of its two-vertex edges and $U$ the set of
-  vertices of degree at least $(1 - \varepsilon) n$ in $G$, every $R \subseteq E(G)$, every
+  vertices whose $G$-degree is at least $(1 - \varepsilon) n$, every $R \subseteq E(G)$, every
   $S \subseteq U$ with $|S| > (\gamma + \varepsilon) n$ if $|U| > (1 - 10\varepsilon) n$, every
   integer $k \le \gamma n$ and pairwise edge-disjoint matchings $N_1, \dots, N_k$ in $H$ such
   that each $(H, N_i, R, S)$ is $(\rho, \varepsilon, \gamma, \xi)$-absorbable by smallness, or
   absorbable by typicality with $N_i$ not difficult (Definitions 7.5 and 7.10 of the paper),
   there are pairwise edge-disjoint matchings $N'_i \supseteq N_i$ in $H$ with
   $N'_i \setminus N_i \subseteq R$ having perfect coverage of $U$ if
-  $|U| \le (1 - 10\varepsilon) n$ and nearly-perfect coverage of $U$ with defects in $S$
+  $|U| \le (1 - 10\varepsilon) n$ and nearly-perfect coverage of $U$ (defects in $S$)
   otherwise.
 
-Let $H$ be a linear hypergraph on a set $V$ of $n$ vertices, $G$ the graph of its two-vertex
-edges and $U$ the set of vertices of degree at least $(1 - \varepsilon) n$ in $G$. Let $C$ be a
-finite set of colours with $\gamma D/2 \le |C| \le \gamma D$, and $(M_c)_{c \in C}$ pairwise
-edge-disjoint matchings in $H$ with $|V(M_c)| \le \gamma n/2$, where $V(M)$ is the union of
-the edges of $M$. Let $R \subseteq E(G) \setminus \bigcup_c M_c$ be a
-$(\rho, 10\gamma, \xi, \varepsilon)$-absorber for $\{V, U\}$ (Definition 7.2 of the paper).
+Fix a linear hypergraph $H$ on a set $V$ of $n$ vertices; let $G$ be the graph of its
+two-vertex edges and $U$ the set of vertices whose $G$-degree is at least $(1 - \varepsilon) n$.
+Let $C$ be a finite colour set with $\gamma D/2 \le |C| \le \gamma D$, and
+$(M_c)_{c \in C}$ matchings of $H$, pairwise edge-disjoint, with $|V(M_c)| \le \gamma n/2$,
+where $V(M)$ is the union of the edges of $M$. Let $R \subseteq E(G) \setminus \bigcup_c M_c$ be a
+$(\rho, 10\gamma, \xi, \varepsilon)$-absorber relative to $\{V, U\}$ (Definition 7.2 of the paper).
 Let $H_{\mathrm{rem}} \subseteq H \setminus (R \cup \bigcup_c M_c)$ have every vertex degree
 at most $\gamma^2 D/20$ and every edge of at most $r$ vertices, each edge meeting $V(M_c)$ for
 at most $\gamma^2 D/100$ colours $c$. Let $S \subseteq U$ with $|S| > (\gamma + \varepsilon) n$
@@ -136,8 +136,8 @@ $(N_c)_{c \in C}$ in $H$ with $M_c \subseteq N_c$ and
 $$H_{\mathrm{rem}} \subseteq \bigcup_{c \in C} (N_c \setminus M_c) \subseteq
 H_{\mathrm{rem}} \cup R,$$
 having perfect coverage of $U$ (every $N_c$ covers $U$) if $|U| \le (1 - 10\varepsilon) n$, and
-otherwise nearly-perfect coverage of $U$ with defects in $S$: every vertex of $U$ is missed by
-at most one $N_c$, and every $N_c$ misses at most one vertex of $U$, which lies in $S$.
+otherwise nearly-perfect coverage of $U$, defects in $S$: no vertex of $U$ is missed by two of
+the $N_c$, and each $N_c$ misses no vertex of $U$ outside $S$ and at most one inside it.
 
 This deterministic core of Lemma 8.3 is derived here; the proof colours $H_{\mathrm{rem}}$ by
 Theorem 4.6′ and then extends the colour classes by Lemma 7.11.
@@ -548,23 +548,23 @@ $\varphi$ into $C$ with $\varphi(e) \notin C(e)$) and Lemma 7.11 (in the form: f
 \varepsilon$ small, then $\gamma$ small, then $\xi$ small and $n$ large, pairwise edge-disjoint
 matchings $N_1, \dots, N_k$, $k \le \gamma n$, of a linear hypergraph on $n$ vertices, each
 absorbable by smallness or absorbable by typicality and not difficult, extend by edges of $R$ to
-matchings with perfect or nearly-perfect coverage of $U$ as below). Then Lemma 8.3 holds in the
+matchings with perfect or nearly-perfect coverage of $U$, see below). Then Lemma 8.3 holds in the
 following form.
 
 There are $\rho_0, \varepsilon_0 > 0$ such that for all $\rho \in (0, \rho_0)$ and
 $\varepsilon \in (0, \varepsilon_0)$ there is $\gamma_0 > 0$ such that for all
 $\gamma \in (0, \gamma_0)$ there are $r_0$ and $\xi_0 > 0$ such that for all integers
 $r \ge r_0$ and all $\xi \in (0, \xi_0)$ there is $n_0$ such that for all $n \ge n_0$ and every
-integer $D$ with $n^{2/3} \le D \le n$ the following holds. Let $H$ be a linear hypergraph (any
-two distinct edges share at most one vertex) on a set $V$ of $n$ vertices, $G$ the graph of its
-two-vertex edges and $U$ the set of vertices of degree at least $(1 - \varepsilon) n$ in $G$.
+integer $D$ with $n^{2/3} \le D \le n$ the following holds. Fix a linear hypergraph $H$ (any
+two distinct edges share at most one vertex) on a set $V$ of $n$ vertices; $G$ is the graph of
+its two-vertex edges and $U$ the set of vertices whose $G$-degree is at least $(1 - \varepsilon) n$.
 Suppose that
 
-* (L1) $C$ is a finite set of colours with $\gamma D/2 \le |C| \le \gamma D$;
-* (L2) $(M_c)_{c \in C}$ are pairwise edge-disjoint matchings in $H$ with
+* (L1) $C$ is a finite colour set with $\gamma D/2 \le |C| \le \gamma D$;
+* (L2) $(M_c)_{c \in C}$ are matchings of $H$, pairwise edge-disjoint, with
   $|V(M_c)| \le \gamma n/2$, where $V(M)$ is the union of the edges of $M$;
 * (L3) $R \subseteq E(G) \setminus \bigcup_c M_c$ is a $(\rho, 10\gamma, \xi, \varepsilon)$-absorber
-  for $\{V, U\}$ (Definition 7.2 of the paper);
+  relative to $\{V, U\}$ (Definition 7.2 of the paper);
 * (L4) $H_{\mathrm{rem}} \subseteq H \setminus (R \cup \bigcup_c M_c)$ has every vertex degree at
   most $\gamma^2 D/20$ and every edge of at most $r$ vertices, and each edge of
   $H_{\mathrm{rem}}$ meets $V(M_c)$ for at most $\gamma^2 D/100$ colours $c$;
@@ -575,8 +575,8 @@ and
 $$H_{\mathrm{rem}} \subseteq \bigcup_{c \in C} (N_c \setminus M_c) \subseteq
 H_{\mathrm{rem}} \cup R,$$
 having perfect coverage of $U$ (every $N_c$ covers $U$) if $|U| \le (1 - 10\varepsilon) n$, and
-otherwise nearly-perfect coverage of $U$ with defects in $S$: every vertex of $U$ is missed by
-at most one $N_c$, and every $N_c$ misses at most one vertex of $U$, which lies in $S$.
+otherwise nearly-perfect coverage of $U$, defects in $S$: no vertex of $U$ is missed by two of
+the $N_c$, and each $N_c$ misses no vertex of $U$ outside $S$ and at most one inside it.
 
 Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
 conjecture* (Lemma 8.3)][kang2023efl]. -/

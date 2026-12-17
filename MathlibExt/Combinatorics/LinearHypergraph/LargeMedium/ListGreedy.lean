@@ -202,7 +202,7 @@ private lemma extend_goodOn [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H
         linarith
       · exact hcB i
 
-/-- **Greedy bounded colouring from lists, explicit form.** Let $H$ be a linear hypergraph on a
+/-- **Greedy bounded colouring from lists, explicit form.** Fix a linear hypergraph $H$ on a
 finite set of $n$ vertices all of whose edges have at least $r \ge 2$ vertices, let
 $\mathrm{rk}$ be a rank function on edges injective on $H$ (an order $\preceq$ of the edges), let
 $\alpha > 0$, and let $B$ be the set of edges of $H$ with more than $\alpha n/2$ vertices. If
@@ -213,9 +213,8 @@ proper edge colouring $c$ with $c(e) \in L(e)$ for every edge $e$.
 Here $H$ is linear if any two distinct edges share at most one vertex; for a rank function
 $\mathrm{rk}$ on edges, $d^{\preceq}(e)$ is the number of edges $f \ne e$ of $H$ with
 $f \cap e \ne \emptyset$ and $\mathrm{rk}(f) < \mathrm{rk}(e)$; an edge colouring is proper if
-distinct intersecting edges get distinct colours, and $\alpha$-bounded if every colour is
-assigned to at most one edge of $H$ or the edges of $H$ of that colour together cover at most
-$\alpha n$ vertices.
+distinct intersecting edges get distinct colours, and $\alpha$-bounded if each colour is used on at
+most one edge of $H$ or the edges of $H$ of that colour together cover at most $\alpha n$ vertices.
 
 This explicit form is derived here; Proposition 6.9 follows from it.
 
@@ -253,7 +252,7 @@ theorem exists_isBoundedColoring_of_lists [Fintype V] {H : Finset (Finset V)} (h
   exact ⟨c, hc⟩
 
 /-- **Proposition 6.9 for a nonempty colour set.** Let $\alpha_1, \alpha_2 \in (0, 1)$. For every
-sufficiently large $r$ and then every sufficiently large $n$: let $H$ be a linear hypergraph on a
+sufficiently large $r$ and then every sufficiently large $n$: fix a linear hypergraph $H$ on a
 finite set of $n$ vertices all of whose edges have at least $r$ vertices, let $\preceq$ be a linear
 order of its edges, given by a rank function $\mathrm{rk}$ injective on $H$, and let every edge $e$
 have a finite list $C(e)$ of colours from a nonempty colour set with $|C(e)| \ge d^{\preceq}(e) +
@@ -263,10 +262,10 @@ C(e)$ for every edge $e$ (hierarchy $0 < 1/n_0 \ll 1/r \ll \alpha_1, \alpha_2 < 
 Here $H$ is linear if any two distinct edges share at most one vertex; for a rank function
 $\mathrm{rk}$ on edges, $d^{\preceq}(e)$ is the number of edges $f \ne e$ of $H$ with
 $f \cap e \ne \emptyset$ and $\mathrm{rk}(f) < \mathrm{rk}(e)$; an edge colouring is proper if
-distinct intersecting edges get distinct colours, and $\alpha$-bounded if every colour is
-assigned to at most one edge of $H$ or the edges of $H$ of that colour together cover at most
-$\alpha n$ vertices. The colour set is assumed nonempty, as a colouring is a map into it: for an
-empty colour set the statement fails even for the empty hypergraph.
+distinct intersecting edges get distinct colours, and $\alpha$-bounded if each colour is used on at
+most one edge of $H$ or the edges of $H$ of that colour together cover at most $\alpha n$ vertices.
+The colour set is assumed nonempty, as a colouring is a map into it: for an empty colour set the
+statement fails even for the empty hypergraph.
 
 Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
 conjecture* (Proposition 6.9)][kang2023efl]. -/
@@ -326,7 +325,7 @@ theorem prop_6_9_of_nonempty :
     linarith
 
 /-- **Proposition 6.9 (greedy colouring from lists).** Let $\alpha_1, \alpha_2 \in (0, 1)$. For
-every sufficiently large $r$ and then every sufficiently large $n$: let $H$ be a linear hypergraph
+every sufficiently large $r$ and then every sufficiently large $n$: fix a linear hypergraph $H$
 on a finite set of $n$ vertices all of whose edges have at least $r$ vertices, let $\preceq$ be a
 linear order of its edges, given by a rank function $\mathrm{rk}$ injective on $H$, and let every
 edge $e$ have a finite list $C(e)$ of colours from a nonempty colour set with $|C(e)| \ge
@@ -337,10 +336,10 @@ with $\varphi(e) \in C(e)$ for every edge $e$ (hierarchy $0 < 1/n_0 \ll 1/r \ll 
 Here $H$ is linear if any two distinct edges share at most one vertex; for a rank function
 $\mathrm{rk}$ on edges, $d^{\preceq}(e)$ is the number of edges $f \ne e$ of $H$ with
 $f \cap e \ne \emptyset$ and $\mathrm{rk}(f) < \mathrm{rk}(e)$; an edge colouring is proper if
-distinct intersecting edges get distinct colours, and $\alpha$-bounded if every colour is
-assigned to at most one edge of $H$ or the edges of $H$ of that colour together cover at most
-$\alpha n$ vertices. The colour set is assumed nonempty, as a colouring is a map into it: for an
-empty colour set the statement fails even for the empty hypergraph.
+distinct intersecting edges get distinct colours, and $\alpha$-bounded if each colour is used on at
+most one edge of $H$ or the edges of $H$ of that colour together cover at most $\alpha n$ vertices.
+The colour set is assumed nonempty, as a colouring is a map into it: for an empty colour set the
+statement fails even for the empty hypergraph.
 
 Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
 conjecture* (Proposition 6.9)][kang2023efl]. -/

@@ -40,8 +40,8 @@ variable {V : Type} [Fintype V] [DecidableEq V] {H : Finset (Finset V)} {r : ℕ
   {ε D lam C : ℝ}
 
 /-- **One round of the nibble.** Let $C$ be a constant for which the Kim–Vu bound holds (the Kim–Vu
-inequality for polynomials of degree at most $2$ in independent coins, with constant $C$). Let
-$r \ge 2$ be an integer and $H$ an $r$-uniform linear hypergraph (every edge has exactly $r$
+inequality for polynomials of degree at most $2$ in independent coins, with constant $C$). Fix an
+integer $r \ge 2$ and an $r$-uniform linear hypergraph $H$ (every edge has exactly $r$
 vertices, and two distinct edges share at most one vertex) on a finite vertex set $V$. Let $D \ge 1$
 with $d_H(v) \le D$ for every vertex $v$, where $d_H(v)$ is the number of edges containing $v$, let
 $0 < \varepsilon \le 1/2$ and let $\lambda > 1$ with $1024 r^2 \lambda^2 / \varepsilon^2 \le \sqrt

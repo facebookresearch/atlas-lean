@@ -40,7 +40,9 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
 /-- **Weierstrass product inequality.** For a finite index set $A$ and real numbers $q_c \in [0, 1]$
 ($c \in A$),
-$$1 - \sum_{c \in A} q_c \le \prod_{c \in A} (1 - q_c).$$ -/
+$$1 - \sum_{c \in A} q_c \le \prod_{c \in A} (1 - q_c).$$
+
+This classical inequality is derived here, by induction on $A$. -/
 theorem one_sub_sum_le_prod {ι : Type*} (A : Finset ι) (q : ι → ℝ)
     (hq : ∀ c ∈ A, 0 ≤ q c ∧ q c ≤ 1) : 1 - ∑ c ∈ A, q c ≤ ∏ c ∈ A, (1 - q c) := by
   classical
@@ -230,8 +232,8 @@ theorem disjoint_inl_inr_map {A : Finset {e // e ∈ H}} {B : Finset V} :
 
 /-- **Total probability of the coins meeting part of an edge.** For a linear hypergraph with all
 degrees at most `D`, an edge `e`, `s ⊆ e` and $0 \le p \le 1$,
-$\sum_{c \in \mathrm{meetCoins}(e, s)} P(c) = \sum_{u \in s} \bigl(p (d_H(u) - 1)
-+ \mathrm{eqProb}(p, D - d_H(u))\bigr)$. -/
+$\sum_{c \in \mathrm{meetCoins}(e, s)} P(c) = \sum_{u \in s} \bigl(p (d_H(u) - 1) +
+\mathrm{eqProb}(p, D - d_H(u))\bigr)$. -/
 private theorem sum_meetCoins_prob (hH : IsLinear H) {e s : Finset V} (he : e ∈ H) (hs : s ⊆ e)
     {p D : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (hD : ∀ v, (degree H v : ℝ) ≤ D) :
     ∑ c ∈ meetCoins H e s, (coinProb H p D c : ℝ) =

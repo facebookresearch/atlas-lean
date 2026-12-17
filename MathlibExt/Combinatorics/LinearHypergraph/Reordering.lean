@@ -845,7 +845,7 @@ private theorem reorder_core {τ s K : ℝ} (hs0 : 0 < s) (hs1 : s < 1) (hτ : �
 
 /-- **Reordering lemma.** Let $\tau, K$ be real numbers with $0 < \tau < 1$, $K \ge 1$ and
 $1 - \tau - 7\tau^{1/4}/K > 0$, and write $B = 1 + 3\tau^{1/4}K^4$. For every sufficiently
-large integer $r_1$ the following holds. Let $H$ be a linear hypergraph (any two distinct edges
+large integer $r_1$ the following holds. Fix a linear hypergraph $H$ (any two distinct edges
 share at most one vertex) on a finite set of $n$ vertices, all of whose edges have at least $r_1$
 vertices. Then there is a linear order $\preceq$ of the edges of $H$, given by a map from vertex
 sets to $\mathbb N$ that is injective on $H$, such that one of the following holds, where the

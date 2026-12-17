@@ -41,10 +41,10 @@ open Finset Filter Topology
 
 /-- **Proposition 6.10 from Theorem 4.6′ (colouring medium edges).** Assume Theorem 4.6′ in
 the following form: for every $\alpha \in (0, 1)$, every integer $r \ge 2$ and every
-sufficiently large $n$, if $H$ is a linear hypergraph on $n$ vertices whose edges have at most
-$r$ vertices, $D \ge \sqrt n$ is an integer with $d_H(v) \le D$ for every vertex $v$, $C$ is a
+sufficiently large $n$, if a linear hypergraph $H$ has $n$ vertices and edges of at most
+$r$ vertices each, $D \ge \sqrt n$ is an integer with $d_H(v) \le D$ for every vertex $v$, $C$ is a
 finite set of at least $(1 + \alpha) D$ colours, and every edge $e$ has a set
-$C(e) \subseteq C$ of at most $\alpha D/2$ forbidden colours, then $H$ has a proper edge
+$C(e) \subseteq C$ of at most $\alpha D/2$ forbidden colours, then $H$ admits a proper edge
 colouring $\varphi$ with colours in $C$ and $\varphi(e) \notin C(e)$ for every edge $e$.
 
 Then for every $\gamma \in (0, 1)$, every sufficiently large integer $r_1$, then every
@@ -55,7 +55,7 @@ edge colouring with natural-number colours that uses at most $\gamma n$ colours 
 
 Here $H$ is linear if any two distinct edges share at most one vertex, $d_H(v)$ is the number
 of edges containing $v$, an edge colouring is proper if distinct intersecting edges get
-distinct colours, and $\gamma$-bounded if every colour is assigned to at most one edge of $H$
+distinct colours, and $\gamma$-bounded if each colour is used on at most one edge of $H$
 or the edges of $H$ of that colour together cover at most $\gamma n$ vertices.
 
 Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász

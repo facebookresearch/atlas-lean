@@ -106,13 +106,13 @@ def hitSet (Sel : Finset (Finset V)) (Q : Finset V) : Finset V :=
 def conflicts (Sel : Finset (Finset V)) (Q : Finset V) (e : Finset V) : ℕ :=
   (Sel.filter fun f => f ≠ e ∧ ¬ Disjoint f e).card + (Q ∩ e).card
 
-/-- **Matching of a round.** For a finite set $\mathrm{Sel}$ of finite subsets of a vertex set $V$
-and a finite set $Q \subseteq V$, the round matching is the set of $e \in \mathrm{Sel}$ that meet no
-other member of $\mathrm{Sel}$ and no vertex of $Q$:
-$$\{e \in \mathrm{Sel} : e \cap f = \emptyset \text{ for all } f \in \mathrm{Sel} \text{ with } f
-\ne e, \text{ and } e \cap Q = \emptyset\}.$$
-In a round of the nibble, $\mathrm{Sel}$ is the set of selected edges and $Q$ the set of fired
-vertices. -/
+-- **Matching of a round.** For a finite set $\mathrm{Sel}$ of finite subsets of a vertex set $V$
+-- and a finite set $Q \subseteq V$, the round matching is the set of $e \in \mathrm{Sel}$ that meet
+-- no other member of $\mathrm{Sel}$ and no vertex of $Q$:
+-- $$\{e \in \mathrm{Sel} : e \cap f = \emptyset \text{ for all } f \in \mathrm{Sel} \text{ with } f
+-- \ne e, \text{ and } e \cap Q = \emptyset\}.$$
+-- In a round of the nibble, $\mathrm{Sel}$ is the set of selected edges and $Q$ the set of fired
+-- vertices.
 def roundMatching (Sel : Finset (Finset V)) (Q : Finset V) : Finset (Finset V) :=
   Sel.filter fun e => conflicts Sel Q e = 0
 
@@ -126,12 +126,12 @@ def hits (Sel : Finset (Finset V)) (Q : Finset V) (e : Finset V) : ℕ :=
 def hitsOff (Sel : Finset (Finset V)) (Q : Finset V) (v : V) (e : Finset V) : ℕ :=
   (Sel.filter fun f => v ∉ f ∧ f ≠ e ∧ ¬ Disjoint f e).card + ((Q ∩ e).erase v).card
 
-/-- **Surviving edges of a round.** For finite sets $H$ and $\mathrm{Sel}$ of finite subsets of a
-vertex set $V$ and a finite set $Q \subseteq V$, the surviving edges are the edges of $H$ that
-contain no vertex of $Q$ and no vertex of any member of $\mathrm{Sel}$:
-$$\Bigl\{e \in H : e \cap \Bigl(Q \cup \bigcup_{f \in \mathrm{Sel}} f\Bigr) = \emptyset\Bigr\}.$$
-In a round of the nibble, $\mathrm{Sel}$ is the set of selected edges and $Q$ the set of fired
-vertices. -/
+-- **Surviving edges of a round.** For finite sets $H$ and $\mathrm{Sel}$ of finite subsets of a
+-- vertex set $V$ and a finite set $Q \subseteq V$, the surviving edges are the edges of $H$ that
+-- contain no vertex of $Q$ and no vertex of any member of $\mathrm{Sel}$:
+-- $$\Bigl\{e \in H : e \cap \Bigl(Q \cup \bigcup_{f \in \mathrm{Sel}} f\Bigr) = \emptyset\Bigr\}.$$
+-- In a round of the nibble, $\mathrm{Sel}$ is the set of selected edges and $Q$ the set of fired
+-- vertices.
 def survivors (H Sel : Finset (Finset V)) (Q : Finset V) : Finset (Finset V) :=
   H.filter fun e => Disjoint e (hitSet Sel Q)
 

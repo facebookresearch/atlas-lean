@@ -45,7 +45,8 @@ variable {α : Type*}
 random subset that contains each $a \in \alpha$ independently with probability $p_a \in [0, 1]$. If
 $A, B \subseteq \alpha$ are disjoint, then
 $$\mathbb P(A \subseteq R,\ B \cap R = \emptyset) = \prod_{a \in A} p_a \prod_{b \in B} (1 - p_b).$$
--/
+
+This standard consequence of independence is derived here. -/
 theorem randomSubsetLaw_real_containsEvent_inter_avoidEvent [Fintype α] (p : α → I)
     {A B : Finset α} (hAB : Disjoint A B) :
     (randomSubsetLaw p).real (containsEvent A ∩ avoidEvent B) =
@@ -86,7 +87,9 @@ theorem randomSubsetLaw_real_containsEvent_inter_avoidEvent [Fintype α] (p : α
 /-- **Union bound, existence form.** Let $\mu$ be a probability measure on a measurable space
 $\Omega$, let $s$ be a finite index set and let $B_i \subseteq \Omega$ for $i \in s$, where
 $\mu(B_i)$ is the outer measure when $B_i$ is not measurable. If $\sum_{i \in s} \mu(B_i) < 1$, then
-some $\omega \in \Omega$ lies in no $B_i$ with $i \in s$. -/
+some $\omega \in \Omega$ lies in no $B_i$ with $i \in s$.
+
+Derived here from the union bound. -/
 theorem exists_forall_notMem_of_sum_lt_one {Ω ι : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (s : Finset ι) (B : ι → Set Ω)
     (h : ∑ i ∈ s, μ.real (B i) < 1) : ∃ ω, ∀ i ∈ s, ω ∉ B i := by

@@ -50,9 +50,11 @@ finite set of finite subsets of $V$), let $\kappa$ be a nonempty set of colours,
 finite set $e \subseteq V$ a finite list $L(e) \subseteq \kappa$. Suppose that every edge
 $e \in H$ meets fewer other edges than its list has colours:
 $|\{f \in H : f \ne e,\ e \cap f \ne \emptyset\}| < |L(e)|$. Then there is a map $\varphi$
-from the finite subsets of $V$ to $\kappa$ that is a proper edge colouring of $H$ (distinct
+from the finite subsets of $V$ to $\kappa$ that colours the edges of $H$ properly (distinct
 edges of $H$ that share a vertex get distinct colours) with $\varphi(e) \in L(e)$ for every
-$e \in H$. -/
+$e \in H$.
+
+The greedy argument, colouring the edges one at a time, is derived here. -/
 theorem exists_listEdgeColoring {κ : Type*} [Nonempty κ]
     (H : Finset (Finset V)) (L : Finset V → Finset κ)
     (hroom : ∀ e ∈ H, #(H.filter fun f => f ≠ e ∧ (e ∩ f).Nonempty) < #(L e)) :
@@ -96,9 +98,9 @@ theorem exists_listEdgeColoring {κ : Type*} [Nonempty κ]
       · rw [hval e he]
         exact hL e he
 
-/-- **The complete graph is linear.** Let $\alpha$ be a finite type. The hypergraph whose edges
-are all two-element subsets of $\alpha$ (the complete graph on $\alpha$) is linear: two distinct
-two-element subsets of $\alpha$ share at most one element. -/
+-- **The complete graph is linear.** Let $\alpha$ be a finite type. The hypergraph whose edges
+-- are all two-element subsets of $\alpha$ (the complete graph on $\alpha$) is linear: two distinct
+-- two-element subsets of $\alpha$ share at most one element.
 theorem isLinear_powersetCard_two (α : Type*) [Fintype α] [DecidableEq α] :
     IsLinear ((univ : Finset α).powersetCard 2) := by
   intro e he f hf hef
@@ -109,9 +111,9 @@ theorem isLinear_powersetCard_two (α : Type*) [Fintype α] [DecidableEq α] :
   have h2 : e ∩ f = f := eq_of_subset_of_card_le inter_subset_right (by omega)
   exact hef (h1.symm.trans h2)
 
-/-- **Degrees in the complete graph.** Let $\alpha$ be a finite type. Every $x \in \alpha$ lies
-in exactly $|\alpha| - 1$ two-element subsets of $\alpha$; that is, every vertex of the complete
-graph on $\alpha$ has degree $|\alpha| - 1$. -/
+-- **Degrees in the complete graph.** Let $\alpha$ be a finite type. Every $x \in \alpha$ lies
+-- in exactly $|\alpha| - 1$ two-element subsets of $\alpha$; that is, every vertex of the complete
+-- graph on $\alpha$ has degree $|\alpha| - 1$.
 theorem degree_powersetCard_two {α : Type*} [Fintype α] [DecidableEq α] (x : α) :
     degree ((univ : Finset α).powersetCard 2) x = Fintype.card α - 1 := by
   have hfilt : ((univ : Finset α).powersetCard 2).filter (fun e => x ∈ e) =
@@ -140,10 +142,10 @@ theorem degree_powersetCard_two {α : Type*} [Fintype α] [DecidableEq α] (x : 
   · exact absurd h hyx
   · exact mem_singleton.1 h
 
-/-- **Number of edges of a hypergraph of bounded degree.** Let $V$ be a finite set, let
-$D \in \mathbb N$, and let $H$ be a finite hypergraph on $V$ in which every vertex $v$ has
-degree $d_H(v) \le D$, that is, lies in at most $D$ edges of $H$. Then $|H| \le 1 + |V| D$; the
-$1$ accounts for a possible empty edge. -/
+-- **Number of edges of a hypergraph of bounded degree.** Let $V$ be a finite set, let
+-- $D \in \mathbb N$, and let $H$ be a finite hypergraph on $V$ in which every vertex $v$ has
+-- degree $d_H(v) \le D$, that is, lies in at most $D$ edges of $H$. Then $|H| \le 1 + |V| D$; the
+-- $1$ accounts for a possible empty edge.
 theorem card_le_one_add_card_mul [Fintype V] (H : Finset (Finset V)) (D : ℕ)
     (hdeg : ∀ v, degree H v ≤ D) : #H ≤ 1 + Fintype.card V * D := by
   have hsub : H ⊆ insert ∅ (univ.biUnion fun v => H.filter fun e => v ∈ e) := by

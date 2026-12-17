@@ -40,9 +40,9 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
 variable {V : Type} [DecidableEq V] {H : Finset (Finset V)}
 
-/-- **Weight of a vertex set.** For a finite hypergraph $H$ on a vertex set $V$ and a finite set
-$S \subseteq V$, the weight of $S$ is the real number $\Phi_H(S) = \sum_{e \in H} |S \cap e|$, the
-number of pairs $(v, e)$ with $e \in H$ and $v \in S \cap e$. -/
+-- **Weight of a vertex set.** For a finite hypergraph $H$ on a vertex set $V$ and a finite set $S
+-- \subseteq V$, the weight of $S$ is the real number $\Phi_H(S) = \sum_{e \in H} |S \cap e|$, the
+-- number of pairs $(v, e)$ with $e \in H$ and $v \in S \cap e$.
 noncomputable def setWeight (H : Finset (Finset V)) (S : Finset V) : ℝ :=
   ∑ e ∈ H, ((S ∩ e).card : ℝ)
 

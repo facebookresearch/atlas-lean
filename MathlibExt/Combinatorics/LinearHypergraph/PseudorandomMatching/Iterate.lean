@@ -45,8 +45,8 @@ noncomputable def weightFactor (r : ℕ) (ε : ℝ) : ℝ :=
 
 /-- **The degree cap shrinks by at most `capFactor`.** For `r ≥ 2`,
 $0 < \varepsilon \le 1/(2r)$ and $D \ge 1/\varepsilon^2$,
-$(1 - \varepsilon/D)^{(r-1)(D-1)} + r^2 \varepsilon^2 \le 1 - (r-1)\varepsilon
-+ 2 r^2 \varepsilon^2$. -/
+$(1 - \varepsilon/D)^{(r-1)(D-1)} + r^2 \varepsilon^2 \le 1 - (r-1)\varepsilon +
+2 r^2 \varepsilon^2$. -/
 private theorem rpow_add_le_capFactor {r : ℕ} (hr2 : 2 ≤ r) {ε D : ℝ} (hε : 0 < ε)
     (hεr : ε ≤ 1 / (2 * r)) (hD : 1 / ε ^ 2 ≤ D) :
     (1 - ε / D) ^ (((r : ℝ) - 1) * (D - 1)) + r ^ 2 * ε ^ 2 ≤ capFactor r ε := by

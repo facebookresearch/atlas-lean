@@ -465,7 +465,7 @@ end Aux
 
 /-! ### Lemma 8.1 -/
 
-/-- **The nibble lemma for fixed constants.** Let $r \ge 2$ be an integer and $\kappa, \gamma,
+/-- **The nibble lemma for fixed constants.** Fix an integer $r \ge 2$ and $\kappa, \gamma,
 \beta$ reals with $0 < \gamma < 1$, $\beta > 0$, $18\beta \le \kappa$ and $\beta \le 1/18$. Let
 $N_0$ and $n$ be integers such that the following instance of Corollary 4.3 holds: for every
 $n' \ge N_0$, every set $X$ (with decidable equality), every finite $Y \subseteq X$ with
@@ -1022,7 +1022,7 @@ such that every edge $E_e$, $e \in s'$, meets $V(M_i)$ for at most $\beta D$ ind
 there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$ such that
 
 * (8.1.1) $M_i \subseteq N_i$ and $N_i \setminus M_i \subseteq s'$;
-* (8.1.2) each $N_i$ is $(\gamma, \kappa)$-pseudorandom with respect to $\mathcal F_V$:
+* (8.1.2) each $N_i$ is $(\gamma, \kappa)$-pseudorandom for $\mathcal F_V$:
   $\bigl||F \setminus V(N_i)| - \gamma |F|\bigr| \le \kappa n$ for every $F \in \mathcal F_V$;
 * (8.1.3) $\bigl|F \setminus \bigcup_j N_j\bigr| \le \gamma |F| + \kappa \max(|F|, D)$ for every
   $F \in \mathcal F_E$.

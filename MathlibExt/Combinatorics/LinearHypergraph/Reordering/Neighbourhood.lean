@@ -48,11 +48,11 @@ private theorem IsLinear.card_inter_eq_one_of_mem_nbrs (hH : IsLinear H) {e f : 
   have h2 := hf.2.2.card_pos
   omega
 
-/-- **Pairs leaving an edge.** Let $H$ be a linear hypergraph (any two distinct edges share at
-most one vertex) on a finite set of $n$ vertices, let $e \in H$, and let $S$ be a set of
-neighbours of $e$, that is, of edges $f \in H$ with $f \ne e$ and $f \cap e \ne \emptyset$. Then
-$\sum_{f \in S} (|f| - 1) \le |e|(n - |e|)$; both differences are nonnegative, since every
-$f \in S$ is nonempty and $|e| \le n$. -/
+-- **Pairs leaving an edge.** Fix a linear hypergraph $H$ (any two distinct edges share at
+-- most one vertex) on a finite set of $n$ vertices, let $e \in H$, and let $S$ be a set of
+-- neighbours of $e$, that is, of edges $f \in H$ with $f \ne e$ and $f \cap e \ne \emptyset$. Then
+-- $\sum_{f \in S} (|f| - 1) \le |e|(n - |e|)$; both differences are nonnegative, since every
+-- $f \in S$ is nonempty and $|e| \le n$.
 theorem IsLinear.sum_card_sub_one_le_of_subset_nbrs [Fintype V] (hH : IsLinear H) {e : Finset V}
     (he : e ∈ H) {S : Finset (Finset V)} (hS : S ⊆ nbrs H e) :
     ∑ f ∈ S, (#f - 1) ≤ #e * (Fintype.card V - #e) := by
@@ -87,11 +87,11 @@ theorem IsLinear.sum_card_sub_one_le_of_subset_nbrs [Fintype V] (hH : IsLinear H
     _ = #e * (Fintype.card V - #e) := by
         rw [card_product, card_univ_sdiff, mul_comm]
 
-/-- **Common neighbours through distinct vertices.** Let $H$ be a linear hypergraph (any two
-distinct edges share at most one vertex) and let $e, f$ be finite sets of vertices, not
-necessarily edges of $H$. Let $T$ be a set of edges $g \in H$ each of which is a neighbour of
-both $e$ and $f$ ($g \ne e$, $g \ne f$, and $g$ meets both $e$ and $f$) such that $u \ne w$
-whenever $u \in g \cap e$ and $w \in g \cap f$. Then $|T| \le |e||f|$. -/
+-- **Common neighbours through distinct vertices.** Fix a linear hypergraph $H$ (any two
+-- distinct edges share at most one vertex) and let $e, f$ be finite sets of vertices, not
+-- necessarily edges of $H$. Let $T$ be a set of edges $g \in H$ each of which is a neighbour of
+-- both $e$ and $f$ ($g \ne e$, $g \ne f$, and $g$ meets both $e$ and $f$) such that $u \ne w$
+-- whenever $u \in g \cap e$ and $w \in g \cap f$. Then $|T| \le |e||f|$.
 theorem IsLinear.card_le_mul_of_subset_nbrs_inter (hH : IsLinear H) {e f : Finset V}
     {T : Finset (Finset V)} (hT : T ⊆ nbrs H e ∩ nbrs H f)
     (hdist : ∀ g ∈ T, ∀ u ∈ g ∩ e, ∀ w ∈ g ∩ f, u ≠ w) : #T ≤ #e * #f := by
@@ -186,7 +186,7 @@ private lemma prop63_real {n r α₁ α₂ τ A B S₁ S₂ : ℝ} (hα₁ : 0 �
     mul_nonneg (mul_nonneg hw0 (sq_nonneg α₂)) hr0.le]
 
 /-- **Counting large neighbours of an edge.** Let $\alpha_1, \alpha_2 \ge 0$ and $\tau$ be
-real numbers, let $H$ be a linear hypergraph (any two distinct edges share at most one vertex) on
+real numbers, fix a linear hypergraph $H$ (any two distinct edges share at most one vertex) on
 a finite set of $n$ vertices, and let $e \in H$ with $r = |e| > 1 + \alpha_2$. Write $N(e)$ for
 the set of neighbours of $e$, the edges $f \in H$ with $f \ne e$ and $f \cap e \ne \emptyset$,
 and let $m_1 = |\{f \in N(e) : |f| \ge (1 + \alpha_1) r\}|$ and
@@ -252,7 +252,7 @@ theorem _root_.MathlibExt.Combinatorics.LinearHypergraph.IsLinear.card_large_nbr
     (Nat.cast_nonneg _) hS1 hS2 hcast
 
 /-- **Neighbours of an edge by size.** Let $\alpha_1, \alpha_2, \tau \ge 0$ be real numbers,
-let $H$ be a linear hypergraph (any two distinct edges share at most one vertex) on a finite set
+fix a linear hypergraph $H$ (any two distinct edges share at most one vertex) on a finite set
 of $n$ vertices all of whose edges have at least $1 + \alpha_2$ vertices, and let $e \in H$ with
 $r = |e| > 1 + \alpha_2$. Write $N(e)$ for the set of neighbours of $e$, the edges $f \in H$ with
 $f \ne e$ and $f \cap e \ne \emptyset$, and let

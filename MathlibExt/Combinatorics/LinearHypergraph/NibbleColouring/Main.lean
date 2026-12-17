@@ -675,8 +675,8 @@ $V(M)$ as below.
   $\sqrt\beta$ in place of $\beta$ and $D'$ in place of $D$), there are pairwise disjoint
   matchings $N_1, \dots, N_{D'} \subseteq s$ with $M_i \subseteq N_i$,
   $N_i \setminus M_i \subseteq s'$, $\bigl||F \setminus V(N_i)| - \tfrac{\gamma}{4}|F|\bigr| \le
-  \kappa n$ for $F \in \mathcal F_V$, and $|F \setminus \bigcup_j N_j| \le \tfrac{\gamma}{4}|F|
-  + \kappa \max(|F|, D')$ for $F \in \mathcal F_E$.
+  \kappa n$ for $F \in \mathcal F_V$, and $|F \setminus \bigcup_j N_j| \le \tfrac{\gamma}{4}|F| +
+  \kappa \max(|F|, D')$ for $F \in \mathcal F_E$.
 * Lemma 7.6 with constants $\rho, \varepsilon, \gamma/4, \kappa, \xi$: for every linear
   multi-hypergraph on a set of $n$ vertices, every $R \subseteq E(G)$, every integer
   $k \le \kappa n$ and pairwise disjoint matchings $N_1, \dots, N_k$ each with
@@ -686,13 +686,13 @@ $V(M)$ as below.
 * Lemma 7.7 with the same constants: as for Lemma 7.6, but for $S \subseteq U$ with
   $|S| \ge \gamma n/4$ if $|U| > (1 - 2\varepsilon) n$, each $(H, N_i, R, S)$ absorbable by
   pseudorandomness and $|U| \ge n/100$, giving perfect coverage of $U$ if
-  $|U| \le (1 - 2\varepsilon) n$ and nearly-perfect coverage of $U$ with defects in $S$
+  $|U| \le (1 - 2\varepsilon) n$ and nearly-perfect coverage of $U$ (defects in $S$)
   otherwise.
 
 Let $H = (E_i)_{i \in s}$ be a linear multi-hypergraph on a set $V$ of $n$ vertices: a family
 of subsets of $V$ indexed by a finite set $s$ with $|E_i \cap E_j| \le 1$ for distinct
 $i, j \in s$. Write $G$ for the graph of the two-vertex edges of $H$, $U$ for the set of vertices
-of degree at least $(1 - \varepsilon) n$ in $G$, $d_{s'}(w)$ for the number of $i \in s'$ with
+with $G$-degree at least $(1 - \varepsilon) n$, $d_{s'}(w)$ for the number of $i \in s'$ with
 $w \in E_i$, and $V(M) = \bigcup_{j \in M} E_j$ for a set $M$ of indices. Matchings are sets of
 indices whose edges are pairwise disjoint, and an edge $E_j$ is in $R$ when its vertex set is an
 edge of the graph $R$. Suppose that
@@ -714,8 +714,8 @@ Then there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$ such th
   $R$ and $w \in E_j$, and at most $\gamma D$ indices $j \in s' \setminus \bigcup_k N_k$ have
   $w \in E_j$;
 * (8.2.3) if $|U| \le (1 - 2\varepsilon) n$, every $N_i$ covers $U$ (perfect coverage);
-  otherwise every vertex of $U$ is missed by at most one $N_i$, and every $N_i$ misses at most
-  one vertex of $U$, which lies in $S$ (nearly-perfect coverage with defects in $S$).
+  otherwise no vertex of $U$ is missed by two of the $N_i$, and each $N_i$ misses no vertex of
+  $U$ outside $S$ and at most one inside it (nearly-perfect coverage, defects in $S$).
 
 This deterministic core of Lemma 8.2 is derived here; it does not need $D \ge n^{2/3}$.
 
@@ -927,7 +927,7 @@ every integer $D$ with $n^{2/3} \le D \le n$ the following holds.
 Let $H = (E_i)_{i \in s}$ be a linear multi-hypergraph on a set $V$ of $n$ vertices: a family
 of subsets of $V$ indexed by a finite set $s$ with $|E_i \cap E_j| \le 1$ for distinct
 $i, j \in s$. Write $G$ for the graph of the two-vertex edges of $H$, $U$ for the set of vertices
-of degree at least $(1 - \varepsilon) n$ in $G$, $d_{s'}(w)$ for the number of $i \in s'$ with
+with $G$-degree at least $(1 - \varepsilon) n$, $d_{s'}(w)$ for the number of $i \in s'$ with
 $w \in E_i$, and $V(M) = \bigcup_{j \in M} E_j$ for a set $M$ of indices. Matchings are sets of
 indices whose edges are pairwise disjoint, and an edge $E_j$ is in $R$ when its vertex set is an
 edge of the graph $R$. Suppose that
@@ -949,8 +949,8 @@ Then there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$ such th
   $R$ and $w \in E_j$, and at most $\gamma D$ indices $j \in s' \setminus \bigcup_k N_k$ have
   $w \in E_j$;
 * (8.2.3) if $|U| \le (1 - 2\varepsilon) n$, every $N_i$ covers $U$ (perfect coverage);
-  otherwise every vertex of $U$ is missed by at most one $N_i$, and every $N_i$ misses at most
-  one vertex of $U$, which lies in $S$ (nearly-perfect coverage with defects in $S$).
+  otherwise no vertex of $U$ is missed by two of the $N_i$, and each $N_i$ misses no vertex of
+  $U$ outside $S$ and at most one inside it (nearly-perfect coverage, defects in $S$).
 
 Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
 conjecture* (Lemma 8.2)][kang2023efl]. -/
@@ -1089,7 +1089,7 @@ every integer $D$ with $n^{2/3} \le D \le n$ the following holds.
 Let $H = (E_i)_{i \in s}$ be a linear multi-hypergraph on a set $V$ of $n$ vertices: a family
 of subsets of $V$ indexed by a finite set $s$ with $|E_i \cap E_j| \le 1$ for distinct
 $i, j \in s$. Write $G$ for the graph of the two-vertex edges of $H$, $U$ for the set of vertices
-of degree at least $(1 - \varepsilon) n$ in $G$, $d_{s'}(w)$ for the number of $i \in s'$ with
+with $G$-degree at least $(1 - \varepsilon) n$, $d_{s'}(w)$ for the number of $i \in s'$ with
 $w \in E_i$, and $V(M) = \bigcup_{j \in M} E_j$ for a set $M$ of indices. Matchings are sets of
 indices whose edges are pairwise disjoint, and an edge $E_j$ is in $R$ when its vertex set is an
 edge of the graph $R$. Suppose that
@@ -1111,8 +1111,8 @@ Then there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$ such th
   $R$ and $w \in E_j$, and at most $\gamma D$ indices $j \in s' \setminus \bigcup_k N_k$ have
   $w \in E_j$;
 * (8.2.3) if $|U| \le (1 - 2\varepsilon) n$, every $N_i$ covers $U$ (perfect coverage);
-  otherwise every vertex of $U$ is missed by at most one $N_i$, and every $N_i$ misses at most
-  one vertex of $U$, which lies in $S$ (nearly-perfect coverage with defects in $S$).
+  otherwise no vertex of $U$ is missed by two of the $N_i$, and each $N_i$ misses no vertex of
+  $U$ outside $S$ and at most one inside it (nearly-perfect coverage, defects in $S$).
 
 Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
 conjecture* (Lemma 8.2)][kang2023efl]. -/

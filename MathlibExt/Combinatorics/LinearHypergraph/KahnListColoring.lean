@@ -88,7 +88,7 @@ private theorem eventually_exists_pseudorandomSubset (h43 : Cor43Statement) {κ 
 
 /-- **Partial list edge colouring from a pseudorandom matching** (Kang–Kelly–Kühn–Methuku–Osthus,
 proof of Theorem 4.6′). Assume Corollary 4.3, let $r \ge 2$ and $\kappa, \gamma \in (0, 1)$. For
-every sufficiently large $n$ the following holds. Let $H$ be a linear hypergraph on $n$ vertices
+every sufficiently large $n$ the following holds. Fix a linear hypergraph $H$ on $n$ vertices
 with edges of at most $r$ vertices and $\Delta(H) \le D$, where $20 (r + 2)^3 \le D$ and
 $n \le D^2$. Let $C$ be a nonempty set of at most $3D$ colours, and give every edge $e$ a list
 $L(e) \subseteq C$ of exactly $D$ colours. Then there are $H_c \subseteq H$ and a proper edge
@@ -281,12 +281,12 @@ $n^{2 \log n}$ sets of vertices there is a matching $M \subseteq H$ (pairwise di
 with $\bigl||S \setminus V(M)| - \gamma |S|\bigr| \le 4 \kappa |S|$ for every $S \in \mathcal F$
 with $|S| \ge D^{1/20}$, where $V(M)$ is the set of vertices covered by $M$. Then the following
 holds (Theorem 4.6′). Let $\alpha \in (0, 1)$ and let $r \ge 2$ be an integer. For every
-sufficiently large $n$: let $H$ be a linear hypergraph (any two distinct edges share at most one
+sufficiently large $n$: fix a linear hypergraph $H$ (any two distinct edges share at most one
 vertex) on a set of $n$ vertices whose edges have at most $r$ vertices each, and let $D$ be an
 integer with $\sqrt n \le D$ and $d_H(v) \le D$ for every vertex $v$, where $d_H(v)$ is the
 number of edges containing $v$. Let $C$ be a finite set of colours with $|C| \ge (1 + \alpha) D$,
 and give every edge $e$ a set $C(e) \subseteq C$ of forbidden colours with
-$|C(e)| \le \alpha D / 2$. Then $H$ has a proper edge colouring $\varphi$ into $C$ (distinct
+$|C(e)| \le \alpha D / 2$. Then $H$ admits a proper edge colouring $\varphi$ into $C$ (distinct
 edges that share a vertex get distinct colours) with $\varphi(e) \notin C(e)$ for every edge $e$.
 
 This is weaker than the paper's Theorem 4.6, which asks only that $D$ be sufficiently large in

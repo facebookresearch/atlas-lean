@@ -30,7 +30,7 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Theorem 6.1, Case 2.1.** Let $H$ be a linear hypergraph on a finite set of $n$
+/-- **Theorem 6.1, Case 2.1.** Fix a linear hypergraph $H$ on a finite set of $n$
 vertices, let $r_1, r_0, m_1, M$ be integers and $\beta, \gamma_1, \sigma, \gamma_2, \tau_3,
 K_3, v_2$ reals with $\beta > 0$, $\sigma > 0$, $r_0 \ge 1$, $3\sigma \le 1$,
 $\gamma_2/3 \le 1 - 3\sigma$, $\gamma_1 \le \sigma/2$, $r_0 \le \gamma_1 n$ and
@@ -49,7 +49,7 @@ rank than every edge of $G_1$ and $d^{\mathrm{rk}_1}_{H \setminus H_{\mathrm{hug
 injective on $G_2$ such that every edge of $L_2$ has smaller rank than every edge of $G_2$ and
 $d^{\mathrm{rk}_2}_{L_1}(e) \le (1 - 3\sigma) n$ for every $e \in G_2$.
 
-(d) $W_2 \subseteq L_2$ has a proper edge colouring with $m_1$ colours, and
+(d) $W_2 \subseteq L_2$ admits a proper edge colouring with $m_1$ colours, and
 $\mathrm{vol}(W_2) \ge v_2$.
 
 (e) The set $F = (L_2 \setminus W_2) \cup H_{\mathrm{huge}}$ satisfies the conclusion of the
@@ -75,14 +75,14 @@ Notation: $H$ is linear if any two distinct edges share at most one vertex; $H_{
 function $\mathrm{rk}$ on edges and a set $F$ of edges, $d^{\mathrm{rk}}_F(e)$ is the number of
 edges $f \ne e$ of $F$ with $f \cap e \ne \emptyset$ and $\mathrm{rk}(f) < \mathrm{rk}(e)$; and
 $N_\beta = |\{e \in H : |e| > \beta n/10\}|$. An edge colouring is proper if distinct intersecting
-edges get distinct colours, and $\gamma_1$-bounded on a set $F$ of edges if every colour is assigned
-to at most one edge of $F$ or the edges of $F$ of that colour cover at most $\gamma_1 n$ vertices. A
+edges get distinct colours, and $\gamma_1$-bounded on a set $F$ of edges if each colour is used on
+at most one edge of $F$ or the edges of $F$ of that colour cover at most $\gamma_1 n$ vertices. A
 colour covers the vertices of the edges of $H$ that have it. A Type A colouring is a proper edge
-colouring $\varphi$ of $H$ with colours in $\{0, \dots, n - 1\}$ that uses at most $(1 - \sigma) n$
-colours on $H$, such that no other edge of $H$ has the colour of a huge edge, and for some set
-$C_{\mathrm{med}}$ of at most $\gamma_1 n$ colours, every medium edge has a colour in
-$C_{\mathrm{med}}$, every colour in $C_{\mathrm{med}}$ covers at most $\gamma_1 n$ vertices, and
-every colour outside $C_{\mathrm{med}}$ that no huge edge has covers at most $\beta n$ vertices.
+colouring $\varphi : H \to \{0, \dots, n - 1\}$ that uses at most $(1 - \sigma) n$ colours on $H$,
+such that no other edge of $H$ has the colour of a huge edge, and for some set $C_{\mathrm{med}}$ of
+at most $\gamma_1 n$ colours, every medium edge has a colour in $C_{\mathrm{med}}$, every colour in
+$C_{\mathrm{med}}$ covers at most $\gamma_1 n$ vertices, and every colour outside $C_{\mathrm{med}}$
+that no huge edge has covers at most $\beta n$ vertices.
 
 In the paper this case is a step of the proof of Theorem 6.1; here the setting that the
 proof builds before the case split is taken as hypotheses.

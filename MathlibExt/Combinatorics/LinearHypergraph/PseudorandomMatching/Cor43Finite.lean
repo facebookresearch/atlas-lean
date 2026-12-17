@@ -97,8 +97,8 @@ variable {C : ℝ}
 /-- **Nibble part of Corollary 4.3, finite form.** Let $C \ge 0$ be a constant for which the Kim–Vu
 bound holds (the Kim–Vu inequality for polynomials of degree at most $2$ in independent coins, with
 constant $C$). Let $r \ge 2$ be an integer, $0 < \kappa < 1$, $\varepsilon = \kappa/(100 r^2)$, $T$
-a natural number with $T \ge 10/(\kappa \varepsilon)$ and $\lambda > 1$. Let $H$ be an $r$-uniform
-linear hypergraph (every edge has exactly $r$ vertices, and two distinct edges share at most one
+a natural number with $T \ge 10/(\kappa \varepsilon)$ and $\lambda > 1$. Fix an $r$-uniform
+linear hypergraph $H$ (every edge has exactly $r$ vertices, and two distinct edges share at most one
 vertex) on a finite vertex set $V$, let $D$ be a real number with $|d_H(v) - D| \le \kappa D$ for
 every vertex $v$, where $d_H(v)$ is the number of edges containing $v$, and let $\mathcal F$ be a
 finite family of subsets of $V$. Suppose that
@@ -202,7 +202,7 @@ theorem cor43_nibble (hC : KimVuBound C) (hC0 : 0 ≤ C) {r : ℕ} (hr2 : 2 ≤ 
 (the Kim–Vu inequality for polynomials of degree at most $2$ in independent coins, with constant
 $C$). Let $r \ge 2$ be an integer, $0 < \kappa < 1$, $0 < \gamma < 1$,
 $\varepsilon = \kappa/(100 r^2)$, $T$ a natural number with $T \ge 10/(\kappa \varepsilon)$ and
-$\lambda > 1$. Let $H$ be an $r$-uniform linear hypergraph (every edge has exactly $r$ vertices, and
+$\lambda > 1$. Fix an $r$-uniform linear hypergraph $H$ (every edge has exactly $r$ vertices, and
 two distinct edges share at most one vertex) on a finite vertex set $V$, let $D$ be a real number
 with $|d_H(v) - D| \le \kappa D$ for every vertex $v$, where $d_H(v)$ is the number of edges
 containing $v$, and let $\mathcal F$ be a finite family of subsets of $V$. Suppose that

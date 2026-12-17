@@ -43,10 +43,10 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Coins of a round of the nibble.** For a hypergraph $H$ on a vertex set $V$, the coins of a
-round are indexed by the disjoint union of $H$ and $V$: one coin for each edge $e \in H$ and one
-equalising coin for each vertex $v \in V$. An outcome of the round assigns true or false to every
-coin. -/
+-- **Coins of a round of the nibble.** For a hypergraph $H$ on a vertex set $V$, the coins of a
+-- round are indexed by the disjoint union of $H$ and $V$: one coin for each edge $e \in H$ and one
+-- equalising coin for each vertex $v \in V$. An outcome of the round assigns true or false to every
+-- coin.
 abbrev Coin (H : Finset (Finset V)) : Type _ := {e // e ∈ H} ⊕ V
 
 -- **Coin probabilities of a round.** Edge coins have probability `p`, and the equalising coin of
@@ -67,14 +67,14 @@ instance [Fintype V] (H : Finset (Finset V)) (p D : ℝ) :
   unfold roundLaw
   infer_instance
 
-/-- **Selected edges of an outcome.** For a hypergraph $H$ and an outcome $\omega$ of the coins of a
-round, the selected edges are the edges $e \in H$ whose coin is true under $\omega$. -/
+-- **Selected edges of an outcome.** For a hypergraph $H$ and an outcome $\omega$ of the coins of a
+-- round, the selected edges are the edges $e \in H$ whose coin is true under $\omega$.
 def selOf (H : Finset (Finset V)) (ω : Coin H → Bool) : Finset (Finset V) :=
   H.filter fun f => ∃ h : f ∈ H, ω (Sum.inl ⟨f, h⟩) = true
 
-/-- **Fired vertices of an outcome.** For a hypergraph $H$ on a finite vertex set $V$ and an outcome
-$\omega$ of the coins of a round, the fired vertices are the vertices $v \in V$ whose equalising
-coin is true under $\omega$. -/
+-- **Fired vertices of an outcome.** For a hypergraph $H$ on a finite vertex set $V$ and an outcome
+-- $\omega$ of the coins of a round, the fired vertices are the vertices $v \in V$ whose equalising
+-- coin is true under $\omega$.
 def firedOf [Fintype V] (H : Finset (Finset V)) (ω : Coin H → Bool) : Finset V :=
   univ.filter fun v => ω (Sum.inr v) = true
 

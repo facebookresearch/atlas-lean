@@ -56,8 +56,8 @@ theorem pairwiseDisjoint_colorClass {α : Type*} [DecidableEq α] (H : Finset (F
   exact disjoint_left.2 fun e hi hj =>
     hij ((mem_colorClass.1 hi).2.symm.trans (mem_colorClass.1 hj).2)
 
-/-- **Few large edge-disjoint matchings.** Let $\alpha > 0$, let $r \ge 1$ be an integer, and let
-$H$ be a linear hypergraph (any two distinct edges share at most one vertex) on a finite set of $n
+/-- **Few large edge-disjoint matchings.** Let $\alpha > 0$, fix an integer $r \ge 1$ and a linear
+hypergraph $H$ (any two distinct edges share at most one vertex) on a finite set of $n
 \ge 1$ vertices all of whose edges have at least $r + 1$ vertices. Let $S$ be a finite index set
 and, for $i \in S$, let $M_i \subseteq H$ be a matching (a set of pairwise disjoint edges), such
 that $M_i \cap M_j = \emptyset$ for distinct $i, j \in S$ and each $M_i$ covers at least $\alpha n$
@@ -198,14 +198,14 @@ private lemma nat_lex_eq {a b i j B : ℕ} (hi : i < B) (hj : j < B) (h : a * B 
     have : (b + 1) * B ≤ a * B := Nat.mul_le_mul_right _ hab
     nlinarith
 
-/-- **Bounded colouring from an edge colouring.** Let $\alpha > 0$, let $r \ge 1$ be an integer, and
-let $H$ be a linear hypergraph (any two distinct edges share at most one vertex) on a finite set of
-$n$ vertices all of whose edges have at least $r + 1$ vertices. If $H$ has a proper edge colouring
+/-- **Bounded colouring from an edge colouring.** Let $\alpha > 0$, fix an integer $r \ge 1$ and a
+linear hypergraph $H$ (any two distinct edges share at most one vertex) on a finite set of $n$
+vertices all of whose edges have at least $r + 1$ vertices. If $H$ admits a proper edge colouring
 with $k$ colours, then $H$ has an $\alpha$-bounded proper edge colouring $c$ with natural-number
 colours that uses at most $k + 2n/(\alpha^2 r)$ colours on $H$.
 
 Here an edge colouring $c$ is proper if distinct intersecting edges get distinct colours,
-and $\alpha$-bounded if every colour is assigned to at most one edge of $H$ or the edges of $H$
+and $\alpha$-bounded if each colour is used on at most one edge of $H$ or the edges of $H$
 of that colour together cover at most $\alpha n$ vertices.
 
 This is part (ii) of Proposition 6.8 of Kang, Kelly, Kühn, Methuku and Osthus, which states it
@@ -365,20 +365,20 @@ theorem exists_isBoundedColoring_of_edgeColorable [Fintype V] {H : Finset (Finse
             field_simp
     nlinarith
 
-/-- **Proposition 6.8 for a nonempty vertex set.** Let $\alpha > 0$, let $r \ge 1$ be an integer,
-and let $H$ be a linear hypergraph (any two distinct edges share at most one vertex) on a finite set
+/-- **Proposition 6.8 for a nonempty vertex set.** Let $\alpha > 0$, take an integer $r \ge 1$,
+and fix a linear hypergraph $H$ (any two distinct edges share at most one vertex) on a finite set
 of $n \ge 1$ vertices all of whose edges have at least $r + 1$ vertices.
 
-(i) If $M_1, \dots, M_t$ are matchings of $H$ (sets of pairwise disjoint edges of $H$) that are
-pairwise edge-disjoint ($M_i \cap M_j = \emptyset$ for $i \ne j$) and each cover at least
-$\alpha n$ vertices, then $t \le n/(\alpha r)$.
+(i) If $M_1, \dots, M_t$ are matchings of $H$ (sets of edges of $H$, no two of which meet) that are
+pairwise edge-disjoint ($M_i \cap M_j = \emptyset$ for $i \ne j$) and each cover $\alpha n$ or more
+vertices, then $t \le n/(\alpha r)$.
 
-(ii) If $\alpha < 1$ and $H$ has a proper edge colouring with $k$ colours, then $H$ has an
+(ii) If $\alpha < 1$ and $H$ admits a proper edge colouring with $k$ colours, then $H$ has an
 $\alpha$-bounded proper edge colouring $c$ with natural-number colours that uses at most
 $k + 2n/(\alpha^2 r)$ colours on $H$.
 
 Here an edge colouring $c$ is proper if distinct intersecting edges get distinct colours, and
-$\alpha$-bounded if every colour is assigned to at most one edge of $H$ or the edges of $H$ of that
+$\alpha$-bounded if each colour is used on at most one edge of $H$ or the edges of $H$ of that
 colour together cover at most $\alpha n$ vertices. The paper states (ii) with $k = \chi'(H)$. The
 hypothesis $n \ge 1$ is needed: for $n = 0$, part (i) fails with $t = 1$ and $M_1 = \emptyset$.
 
@@ -402,20 +402,20 @@ theorem prop_6_8_of_pos : ∀ α : ℝ, 0 < α → ∀ r : ℕ, 1 ≤ r →
     (fun i _ => hM i) (fun i _ j _ hij => hdisj hij) (fun i _ => hcov i)
   rwa [card_univ, Fintype.card_fin] at this
 
-/-- **Proposition 6.8 (bounded colourings).** Let $\alpha > 0$, let $r \ge 1$ be an integer, and let
-$H$ be a linear hypergraph (any two distinct edges share at most one vertex) on a finite set of $n
-\ge 1$ vertices all of whose edges have at least $r + 1$ vertices.
+/-- **Proposition 6.8 (bounded colourings).** Let $\alpha > 0$, fix an integer $r \ge 1$ and a
+linear hypergraph $H$ (any two distinct edges share at most one vertex) on a finite set of $n \ge 1$
+vertices all of whose edges have at least $r + 1$ vertices.
 
-(i) If $M_1, \dots, M_t$ are matchings of $H$ (sets of pairwise disjoint edges of $H$) that are
-pairwise edge-disjoint ($M_i \cap M_j = \emptyset$ for $i \ne j$) and each cover at least
-$\alpha n$ vertices, then $t \le n/(\alpha r)$.
+(i) If $M_1, \dots, M_t$ are matchings of $H$ (sets of edges of $H$, no two of which meet) that are
+pairwise edge-disjoint ($M_i \cap M_j = \emptyset$ for $i \ne j$) and each cover $\alpha n$ or more
+vertices, then $t \le n/(\alpha r)$.
 
-(ii) If $\alpha < 1$ and $H$ has a proper edge colouring with $k$ colours, then $H$ has an
+(ii) If $\alpha < 1$ and $H$ admits a proper edge colouring with $k$ colours, then $H$ has an
 $\alpha$-bounded proper edge colouring $c$ with natural-number colours that uses at most
 $k + 2n/(\alpha^2 r)$ colours on $H$.
 
 Here an edge colouring $c$ is proper if distinct intersecting edges get distinct colours, and
-$\alpha$-bounded if every colour is assigned to at most one edge of $H$ or the edges of $H$ of that
+$\alpha$-bounded if each colour is used on at most one edge of $H$ or the edges of $H$ of that
 colour together cover at most $\alpha n$ vertices. The paper states (ii) with $k = \chi'(H)$. The
 hypothesis $n \ge 1$ is needed: for $n = 0$, part (i) fails with $t = 1$ and $M_1 = \emptyset$.
 

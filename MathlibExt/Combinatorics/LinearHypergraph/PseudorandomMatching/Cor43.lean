@@ -130,15 +130,14 @@ private theorem count_lt_one {n h f : ℕ} {C lam : ℝ} (hn : 1 ≤ n) (hh : h 
         ring
     _ < 1 := hfin
 
-/-- **Corollary 4.3 (sparsified pseudorandom matching).** Let $r \ge 2$ be an integer and let
-$\kappa, \gamma \in (0, 1)$. There is $n_0$ such that the following holds for every $n \ge n_0$. Let
-$H$ be an $r$-uniform linear hypergraph on an $n$-element vertex set $V$: every edge has exactly $r$
-vertices, and two distinct edges share at most one vertex. Let $D$ be a real number with
-$D \ge n^{1/100}$ such that every vertex $v$ has degree $d_H(v)$ (the number of edges containing
-$v$) with $|d_H(v) - D| \le \kappa D$. Let $\mathcal F$ be a family of subsets of $V$ with
-$|\mathcal F| \le n^{2 \log n}$, where $\log$ is the natural logarithm. Then $H$ has a matching $M$,
-a set of pairwise disjoint edges, such that every $S \in \mathcal F$ with $|S| \ge D^{1/20}$
-satisfies
+/-- **Corollary 4.3 (sparsified pseudorandom matching).** Fix an integer $r \ge 2$ and let
+$\kappa, \gamma \in (0, 1)$. There is $n_0$ such that, for every $n \ge n_0$, the following is true.
+Fix an $r$-uniform linear hypergraph $H$ on an $n$-element vertex set $V$: every edge has exactly
+$r$ vertices, and two distinct edges share at most one vertex. Let $D$ be a real number with $D \ge
+n^{1/100}$ such that every vertex $v$ has degree $d_H(v)$ (the number of edges containing $v$) with
+$|d_H(v) - D| \le \kappa D$. Let $\mathcal F$ be a family of subsets of $V$ with $|\mathcal F| \le
+n^{2 \log n}$, where $\log$ is the natural logarithm. Then $H$ has a matching $M$, a set of pairwise
+disjoint edges, such that every $S \in \mathcal F$ with $|S| \ge D^{1/20}$ satisfies
 $$\bigl| |S \setminus V(M)| - \gamma |S| \bigr| \le 4 \kappa |S|,$$
 where $V(M)$ is the set of vertices covered by $M$.
 

@@ -45,7 +45,10 @@ $A \subseteq \alpha$. Then for every $\lambda > 1$
 $$\mathbb P\bigl(|Y - \mathbb E Y| > 128 \sqrt{\max(B_0, B_1)\, B_1}\, \lambda^2\bigr) \le C
 \exp(-\lambda + \log |\alpha|),$$
 with the convention $\log 0 = 0$ when $\alpha$ is empty. The Kim–Vu inequality for quadratic
-polynomials in coins gives such a $C > 0$. -/
+polynomials in coins gives such a $C > 0$.
+
+Source: [J. H. Kim and V. H. Vu, *Concentration of multivariate polynomials and its applications*
+(Section 1.2, Main Theorem)][kim2000concentration] (not read; unverified). -/
 def KimVuBound (C : ℝ) : Prop :=
   ∀ (α : Type) [Fintype α] [DecidableEq α] (p : α → I) (ι : Type)
     (J : Finset ι) (s : ι → Finset α) (w : ι → ℝ), (∀ j ∈ J, 0 < w j) →
