@@ -14,3 +14,5 @@ A surface swept out by straight segments need not be flat: its tangent plane can
 - [A curve-length-preserving map does not stretch chords](length-preserving-chord-bound.md)
 - [A whole straight axis fixes the height](whole-axis-height-preservation.md)
 - [Vertical fibers map onto whole vertical lines](vertical-fibers-are-whole-lines.md)
+- [Reciprocal curvature is affine along a rank-one ruling](affine-reciprocal-curvature.md)
+- [Geodesic completeness of closed embedded surfaces](closed-surface-geodesic-completeness.md)
