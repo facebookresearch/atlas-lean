@@ -6,3 +6,4 @@ These pages cover the local coordinates built by flowing from a transverse coord
 - [Jacobian of the flow parameter map at the base point](jacobian-of-the-flow-parameter-map.md)
 - [Time direction of the flow parameter map](time-direction-of-the-flow-parameter-map.md)
 - [Local straightening at a nonzero vector](local-straightening-at-a-nonzero-vector.md)
+- [Affine normalization at a point](affine-normalization-at-a-point.md)
