@@ -145,9 +145,9 @@ $$\int_\Omega (u_1 + u_3)(t, x)\, dx = M_{13}, \qquad
   \int_\Omega (u_2 + u_4)(t, x)\, dx = M_{24} .$$
 
 The source states the three conservation laws in §5.1 and, in Theorem 5.1, exponential
-convergence in $L^\infty(\Omega)$ of its unique classical solution to the constant equilibrium
-with these masses, which gives the uniform bound; it does not state the uniform bound in this
-form, or for the class of solutions defined here.
+convergence in $L^\infty(\Omega)$ of its unique classical solution to the constant equilibrium with
+these masses; it does not state the uniform bound in this form, or for the class of solutions
+defined here.
 
 Source: K. Fellner, J. Morgan and B. Q. Tang, *Global classical solutions to quadratic systems
 with mass control in arbitrary dimensions*, arXiv:1808.01315v2 (2019), §5.1, system (50) and

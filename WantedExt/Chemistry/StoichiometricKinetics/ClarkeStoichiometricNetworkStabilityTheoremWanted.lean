@@ -44,8 +44,15 @@ positive rate constants with a positive steady state that is not linearly asympt
 within its stoichiometric compatibility class: the Jacobian, restricted to the complexified
 stoichiometric subspace $\operatorname{im} N$, has an eigenvalue with nonnegative real part.
 
-Source: B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics 43
-(1980), 1–215 (not read; unverified).
+Source: C. Conradi, E. Feliu and M. Mincheva, *On the existence of Hopf bifurcations in the
+sequential and distributive double phosphorylation cycle*, arXiv:1905.08129v2 (2019), §3.2, (5)–(8),
+Definition 2 and Proposition 2; E. Feliu and N. Kaihnsa, *Network reduction and absence of Hopf
+bifurcations in dual phosphorylation networks with three intermediates*, arXiv:2405.16179v1 (2024),
+§2.2, (3)–(5); and O. Hadač, F. Muzika, V. Nevoral, M. Přibyl and I. Schreiber, *Minimal oscillating
+subnetwork in the Huang–Ferrell model of the MAPK cascade*, PLOS ONE 12 (2017), e0178457, Methods,
+(2)–(4) and the paragraph after (4). These works credit the convex parametrization and the
+principal-minor instability criterion to B. L. Clarke, *Stability of complex reaction networks*,
+Advances in Chemical Physics 43 (1980), 1–215 (not read; unverified).
 -/
 
 @[expose] public section
@@ -74,8 +81,10 @@ Write $V(j) = -N \operatorname{diag}(E j)\, Y^{\mathsf T}$ for $j \in \mathbb R^
    $v^*_j > 0$, the rate constants $\kappa_j = v^*_j\, h^{y_j}$ and the point
    $x^*_i = 1 / h_i$ are positive, $F(x^*) = 0$ for these rate constants, and $v(x^*) = v^*$.
 
-Source: B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics 43
-(1980), 1–215 (not read; unverified). -/
+Source: C. Conradi, E. Feliu and M. Mincheva, *On the existence of Hopf bifurcations in the
+sequential and distributive double phosphorylation cycle*, arXiv:1905.08129v2 (2019), §3.2, (5)–(8),
+Definition 2 and Proposition 2, which credit the parametrization to B. L. Clarke, *Stability of
+complex reaction networks*, Advances in Chemical Physics 43 (1980), 1–215 (not read; unverified). -/
 public theorem_wanted clarke_convex_parametrization {n r p : ℕ} (N : Matrix (Fin n) (Fin r) ℤ)
     (Y : Matrix (Fin n) (Fin r) ℕ) (E : Matrix (Fin r) (Fin p) ℝ) :
     let Nr : Matrix (Fin n) (Fin r) ℝ := N.map (Int.cast : ℤ → ℝ)
@@ -125,8 +134,16 @@ Moreover, for every $S \subseteq \{1, \dots, n\}$ the minor $V(j)[S]$ is, as a f
 $j \in \mathbb R^p$, given by a homogeneous polynomial of degree $\lvert S \rvert$ in $j$ with
 real coefficients.
 
-Source: B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics 43
-(1980), 1–215 (not read; unverified). -/
+Source: E. Feliu and N. Kaihnsa, *Network reduction and absence of Hopf bifurcations in dual
+phosphorylation networks with three intermediates*, arXiv:2405.16179v1 (2024), §2.2, (5), for the
+factor $\lambda^{n - s}$ and the reduced characteristic polynomial, and §5, Step 3, for its
+coefficients as sums of principal minors; and C. Conradi, E. Feliu and M. Mincheva, *On the
+existence of Hopf bifurcations in the sequential and distributive double phosphorylation cycle*,
+arXiv:1905.08129v2 (2019), Remark 3, for coefficients that are homogeneous polynomials in the convex
+parameters. Both credit the convex parameters to B. L. Clarke, *Stability of complex reaction
+networks*, Advances in Chemical Physics 43 (1980), 1–215 (not read; unverified). The sources do not
+state the expansion through the minors of $V(j)$, the vanishing of $a_m(j, h)$ for $m > s$, the
+eigenvalue clause or the homogeneity of each minor in this form. -/
 public theorem_wanted clarke_charpoly_principal_minors {n r p : ℕ}
     (N : Matrix (Fin n) (Fin r) ℤ) (Y : Matrix (Fin n) (Fin r) ℕ)
     (E : Matrix (Fin r) (Fin p) ℝ) :
@@ -171,8 +188,14 @@ convex parametrization, and the flux cone $\mathcal C = \{ v \in [0, \infty)^r :
    $j \in [0, \infty)^p$, then $a_m(j, h) \ge 0$ for all $j \in [0, \infty)^p$,
    $h \in (0, \infty)^n$ and $m \le s$.
 
-Source: B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics 43
-(1980), 1–215 (not read; unverified). -/
+Source: O. Hadač, F. Muzika, V. Nevoral, M. Přibyl and I. Schreiber, *Minimal oscillating subnetwork
+in the Huang–Ferrell model of the MAPK cascade*, PLOS ONE 12 (2017), e0178457, Methods, (2)–(4) and
+the paragraph after (4), which write the Jacobian at a steady state as $-V(j)\operatorname{diag}(h)$
+and credit to B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics
+43 (1980), 1–215 (not read; unverified), the criterion behind clause 2: a negative principal minor
+of $V(j)$ on a set $S$ of species gives the Jacobian an eigenvalue with positive real part once the
+$h_i$ with $i \in S$ are large enough. The source does not state clauses 1 and 3, or clause 2 in
+this form. -/
 public theorem_wanted clarke_extreme_current_instability {n r p : ℕ}
     (N : Matrix (Fin n) (Fin r) ℤ) (Y : Matrix (Fin n) (Fin r) ℕ)
     (E : Matrix (Fin r) (Fin p) ℝ) :

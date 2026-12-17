@@ -32,8 +32,13 @@ satisfies detailed balance, $k_{ij} c^*_j = k_{ji} c^*_i$ for all $i \ne j$. The
 $K$ has entries $K_{ij} = k_{ij}$ for $i \ne j$ and $K_{jj} = -\sum_{l \ne j} k_{lj}$, so each
 of its columns sums to $0$.
 
-Source: J. Wei and C. D. Prater, *The structure and analysis of complex reaction systems*,
-Advances in Catalysis 13 (1962), 203–392 (not read; unverified).
+Source: N. Manz, Y. Holovatch and J. Tyson, *Julian Hirniak, an early proponent of periodic chemical
+reactions*, Reaction Kinetics, Mechanisms and Catalysis 137 (2024), 2507–2538, pp. 2520–2521,
+(26)–(30), which describe the symmetrization $D^{-1/2} K D^{1/2}$ and the quadratic-form argument of
+J. Wei and C. D. Prater, *The structure and analysis of complex reaction systems*, Advances in
+Catalysis 13 (1962), 203–392, pp. 364–371 (not read; unverified); and A. N. Gorban and I. V. Karlin,
+*Method of invariant manifold for chemical kinetics*, arXiv:cond-mat/0207231v1 (2002), §2.6, which
+credits the spectral decomposition of linear kinetic equations to Wei and Prater.
 -/
 
 @[expose] public section
@@ -56,8 +61,12 @@ $x \in \mathbb R^N$
 $$x^{\mathsf T} S x = -\frac12 \sum_{i \ne j} k_{ij}\, c^*_j
   \Bigl(\frac{x_i}{\sqrt{c^*_i}} - \frac{x_j}{\sqrt{c^*_j}}\Bigr)^2 .$$
 
-Source: J. Wei and C. D. Prater, *The structure and analysis of complex reaction systems*,
-Advances in Catalysis 13 (1962), 203–392 (not read; unverified). -/
+Source: N. Manz, Y. Holovatch and J. Tyson, *Julian Hirniak, an early proponent of periodic chemical
+reactions*, Reaction Kinetics, Mechanisms and Catalysis 137 (2024), 2507–2538, pp. 2520–2521,
+(26)–(30), crediting J. Wei and C. D. Prater, *The structure and analysis of complex reaction
+systems*, Advances in Catalysis 13 (1962), 203–392, pp. 364–371 (not read; unverified). The source
+works the quadratic form out for three species; it does not state the general identity or the kernel
+in this form. -/
 public theorem_wanted weiPrater_symmetrized_negSemidef {n : ℕ}
     (k : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (cstar : Fin (n + 1) → ℝ) :
     let K : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
@@ -102,8 +111,14 @@ properties, where $c_\infty = \bigl(\sum_i c_i(0) / \sum_i c^*_i\bigr)\, c^*$:
 
 For a single species ($n = 0$) there are no modes $v_m$.
 
-Source: J. Wei and C. D. Prater, *The structure and analysis of complex reaction systems*,
-Advances in Catalysis 13 (1962), 203–392 (not read; unverified). -/
+Source: N. Manz, Y. Holovatch and J. Tyson, *Julian Hirniak, an early proponent of periodic chemical
+reactions*, Reaction Kinetics, Mechanisms and Catalysis 137 (2024), 2507–2538, pp. 2520–2521,
+(26)–(30), crediting J. Wei and C. D. Prater, *The structure and analysis of complex reaction
+systems*, Advances in Catalysis 13 (1962), 203–392, pp. 364–371 (not read; unverified), for real,
+nonpositive eigenvalues; and A. N. Gorban and I. V. Karlin, *Method of invariant manifold for
+chemical kinetics*, arXiv:cond-mat/0207231v1 (2002), §2.6, crediting Wei and Prater with the
+spectral decomposition of linear kinetic equations. The sources do not state the expansion of
+solutions, the straight-line paths or the monotone relaxation in this form. -/
 public theorem_wanted weiPrater_spectral_decomposition_and_relaxation {n : ℕ}
     (k : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) (cstar : Fin (n + 1) → ℝ) :
     let K : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
