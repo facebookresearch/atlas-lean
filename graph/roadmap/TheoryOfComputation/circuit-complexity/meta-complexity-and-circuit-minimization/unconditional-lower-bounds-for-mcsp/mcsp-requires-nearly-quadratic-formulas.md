@@ -10,22 +10,27 @@ Let $L(f)$ denote the minimum leaf size of a De Morgan formula computing $f$, an
 
 ## Expansion
 
-Impagliazzo, Meka and Zuckerman showed that compositions of $r$ $q$-regular $\ell$-wise independent restrictions shrink formulas like truly random ones: $\mathbb{E}[L(f|_{\rho})]\le c^r p^{\Gamma}L(f)$ with shrinkage exponent $\Gamma=2$. Such restrictions use few random bits, so as truth tables they have circuit size $s$ much smaller than the expected number $pn$ of free variables. The key lemma says MCSP does not shrink under them: setting all free variables to $0$ yields a yes-instance, and if $f|_{\rho}$ ignored a set $V_0$ of free variables, all $2^{|V_0|}$ settings of $V_0$ would be yes-instances, while only $s^{O(s)}$ truth tables have circuits of size $s$. Comparing $pn/8\le c^rp^{\Gamma}L(f)$ with $p=2^{\sqrt{\log n}}/n$ and $r=\Theta(\sqrt{\log n})$ gives the bound.
+The restricted-MCSP lemma gives the lower bound for each restriction with a sufficiently small circuit. Filling all stars with zero gives an accepted truth table. If the restricted predicate ignores $V_0$ among its free coordinates, varying those coordinates gives $2^{|V_0|}$ distinct accepted tables. The counting input is that, for $m\le s$ and $s\ge 2$, at most $2^{O(s\log s)}$ truth tables on $m$ address bits are computed by circuits with at most $s$ wires.
 
+The upper bound on expected restricted formula size requires the Impagliazzo–Meka–Zuckerman shrinkage estimate in Hirahara–Santhanam, Theorem 28: for $r$ independent rounds of $q$-regular $\ell$-wise random restrictions, the estimate is $\mathbb E[L(f|_\rho)]\le c^r p^2L(f)$, with $p=q^r$ and independence order $\ell$ on the scale of $q^{-2}$. The proof must justify the use of the shrinkage estimate in the relevant size range: Lemma 27 assumes a lower bound on formula size, and the induction as written does not check it for each intermediate restricted function.
 
-Known unstated proof prerequisites needed before this node is ready for formalization:
+The argument also requires the sampler cited in the proof of Theorem 26 (Alon–Babai–Itai, Journal of Algorithms, 1986): $O(\ell\log n\log(1/q))$ random bits for the restriction parameters used, with each coordinate computable in time polynomial in the seed length. One must justify the choice of an exactly sampleable $q$ and integral $\ell$ and $r$, and show that hardwiring the seeds and evaluating the rounds gives a restriction circuit of size $\operatorname{poly}(r,\ell,\log n,\log(1/q))$ within the MCSP threshold.
 
-- Impagliazzo–Meka–Zuckerman formula shrinkage (Hirahara–Santhanam Theorem 28)
-- $q$-regular $\ell$-wise independent restrictions of $n$ variables can be sampled from $O(\ell \log n \log(1/q))$ random bits, each coordinate computable in time polynomial in the number of random bits (Alon–Babai–Itai, *J. Algorithms* 7(4), 1986; Hirahara–Santhanam, proof of Theorem 26)
+For the final comparison, the composition must retain pairwise independence of the free-coordinate indicators and have survival probability $p$ on the scale $2^{\sqrt{\log_2 n}}/n$, with $r=\Theta(\sqrt{\log_2 n})$. The linked concentration lemma gives at least $pn/2$ free coordinates with probability at least $1/2$ when $pn\ge 8$. With $s=\lfloor 2^{\sqrt{\log_2 n}/2}\rfloor$ and $n=2^m$, the parameter check must ensure $m\le s$ and that the $O(s\log s)$ loss is at most $pn/4$. This yields the lower estimate $pn/8$ for the expectation. Combining it with the shrinkage upper bound in its justified size range gives $L(f)\ge n^{2-O(1/\sqrt{\log_2 n})}$.
 
 ## Depends on
 
+
 - [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
 - [Circuit complexity of a Boolean function and truth tables](../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
+- [Regular random restrictions](regular-random-restrictions.md)
 
 ## Proof depends on
 
+
 - [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Pairwise independence preserves many free coordinates](free-coordinates-chebyshev-bound.md)
+- [Formula leaf lower bound for restricted MCSP](restricted-mcsp-formula-size.md)
 
 ## Sources
 
