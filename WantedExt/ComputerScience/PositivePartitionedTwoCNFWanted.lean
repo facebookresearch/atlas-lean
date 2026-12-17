@@ -10,31 +10,11 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Classes
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Databases.UnaryPartitionedCNF
 
 @[expose] public section
 
 namespace Cslib.Complexity.Classes
-
-/-- **Satisfying-assignment count for positive partitioned 2-CNF.**
-Return the number of satisfying assignments of the encoded formula. The input is
-`n₁` true bits, a false bit, `n₂` true bits, a false bit, and exactly `n₁ * n₂` adjacency
-bits in row-major order. Entry `(i, j)` is true precisely when the clause `Xᵢ ∨ Yⱼ` occurs.
-Assignments include all `n₁ + n₂` variables, including isolated vertices. Malformed inputs
-have count zero. -/
-noncomputable def positivePartitionedTwoCNFCount (input : List Bool) : ℕ :=
-  match Cslib.CookLevin.readUnaryLength input with
-  | none => 0
-  | some (n₁, rest) =>
-    match Cslib.CookLevin.readUnaryLength rest with
-    | none => 0
-    | some (n₂, edges) =>
-      if edges.length = n₁ * n₂ then
-        Set.ncard {a : (Fin n₁ → Bool) × (Fin n₂ → Bool) |
-          ∀ (i : Fin n₁) (j : Fin n₂),
-            edges.getD (i.val * n₂ + j.val) false = true →
-              a.1 i = true ∨ a.2 j = true}
-      else 0
 
 /-- **Counting satisfying assignments of positive partitioned 2-CNF formulas is #P-complete.**
 For disjoint finite Boolean variable sets `X₁, …, Xₙ₁` and `Y₁, …, Yₙ₂` and a bipartite
