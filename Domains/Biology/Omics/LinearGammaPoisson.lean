@@ -178,11 +178,6 @@ instance (W : Matrix G D ℝ) (θ : G → Shape) (a : ℝ) (b : ℝ≥0)
   unfold model
   infer_instance
 
-theorem model_prior (W : Matrix G D ℝ) (θ : G → Shape) (a : ℝ) (b : ℝ≥0)
-    (Z : ProbabilityMeasure (D → ℝ)) :
-    (model W θ a b Z).fst = (Z : Measure (D → ℝ)).prod (logNormalMeasure a b) :=
-  Measure.fst_compProd ..
-
 /-- For finite factors and a nonempty finite output set, adding the same real vector to every
 loading row leaves the entire joint law of scores, depth, intensities and counts unchanged.
 The score prior is any probability law, the Gamma shapes are positive, and the lognormal

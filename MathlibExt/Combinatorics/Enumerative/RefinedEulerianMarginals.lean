@@ -245,42 +245,22 @@ private lemma card_even_range (m : ℕ) : ((Finset.range m).filter Even).card = 
       omega
 
 private lemma card_odd_range (m : ℕ) : ((Finset.range m).filter Odd).card = m / 2 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.range_add_one]
-    by_cases hm : Odd m
-    · have hfil : (insert m (Finset.range m)).filter Odd
-          = insert m ((Finset.range m).filter Odd) := by
-        simp [Finset.filter_insert, hm]
-      rw [hfil, Finset.card_insert_of_notMem (by simp), ih]
-      obtain ⟨k, rfl⟩ := hm
-      omega
-    · have hfil : (insert m (Finset.range m)).filter Odd
-          = (Finset.range m).filter Odd := by
-        simp [Finset.filter_insert, hm]
-      rw [hfil, ih]
-      have he : Even m := Nat.not_odd_iff_even.mp hm
-      obtain ⟨k, rfl⟩ := he
-      omega
+  have hcompl := Finset.card_filter_add_card_filter_not (s := Finset.range m) Even
+  rw [Finset.filter_congr (q := Odd) (fun k _ => Nat.not_even_iff_odd), Finset.card_range,
+    card_even_range] at hcompl
+  omega
+
+/-- For a decidable predicate `P` on `ℕ`, counting the elements `i : Fin n` whose value satisfies
+`P` is the same as counting the numbers `k < n` that satisfy `P`. -/
+private lemma card_filter_fin_val (n : ℕ) (P : ℕ → Prop) [DecidablePred P] :
+    (Finset.univ.filter (fun i : Fin n => P i.val)).card = ((Finset.range n).filter P).card := by
+  rw [Finset.card_filter, Finset.card_filter,
+    Fin.sum_univ_eq_sum_range (fun k => if P k then 1 else 0)]
 
 private lemma card_odd_positions (n : ℕ) :
     (Finset.univ.filter (fun i : Fin (n - 1) => Odd (i.val + 1))).card
       = n / 2 := by
-  have hbij : (Finset.univ.filter (fun i : Fin (n - 1) => Odd (i.val + 1))).card
-      = ((Finset.range (n - 1)).filter (fun k => Odd (k + 1))).card := by
-    apply Finset.card_bij (fun a _ => a.val)
-    · intro a ha
-      have ha' := Finset.mem_filter.mp ha
-      exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr a.isLt, ha'.2⟩
-    · intro a₁ _ a₂ _ h
-      exact Fin.ext h
-    · intro b hb
-      have hb' := Finset.mem_filter.mp hb
-      have hblt : b < n - 1 := Finset.mem_range.mp hb'.1
-      refine ⟨⟨b, hblt⟩, ?_, rfl⟩
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb'.2⟩
-  rw [hbij]
+  rw [card_filter_fin_val (n - 1) (fun k => Odd (k + 1))]
   have hiff : ∀ k ∈ Finset.range (n - 1), Odd (k + 1) ↔ Even k := by
     intro k _
     constructor
@@ -296,20 +276,7 @@ private lemma card_odd_positions (n : ℕ) :
 private lemma card_even_positions (n : ℕ) :
     (Finset.univ.filter (fun i : Fin (n - 1) => Even (i.val + 1))).card
       = (n - 1) / 2 := by
-  have hbij : (Finset.univ.filter (fun i : Fin (n - 1) => Even (i.val + 1))).card
-      = ((Finset.range (n - 1)).filter (fun k => Even (k + 1))).card := by
-    apply Finset.card_bij (fun a _ => a.val)
-    · intro a ha
-      have ha' := Finset.mem_filter.mp ha
-      exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr a.isLt, ha'.2⟩
-    · intro a₁ _ a₂ _ h
-      exact Fin.ext h
-    · intro b hb
-      have hb' := Finset.mem_filter.mp hb
-      have hblt : b < n - 1 := Finset.mem_range.mp hb'.1
-      refine ⟨⟨b, hblt⟩, ?_, rfl⟩
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb'.2⟩
-  rw [hbij]
+  rw [card_filter_fin_val (n - 1) (fun k => Even (k + 1))]
   have hiff : ∀ k ∈ Finset.range (n - 1), Even (k + 1) ↔ Odd k := by
     intro k _
     constructor
@@ -327,6 +294,35 @@ private lemma pow_card_eq_prod (n : ℕ) (p : ℝ) (O : Finset (Fin (n - 1)))
       = ∏ i ∈ O, (if des n σ i then p else (1:ℝ)) := by
   rw [← Finset.prod_filter]
   exact (Finset.prod_const p).symm
+
+/-- Let `P` be a decidable predicate on `ℕ` that never holds at two consecutive numbers, and let
+`m` be the number of all positions `i + 1 ∈ {1, …, n - 1}` with `P (i + 1)`, whether or not they
+are descents. Summing, over all permutations `σ` of `Fin n`, `p` raised to the number of
+descents of `σ` at those positions gives `n! / 2 ^ m * (1 + p) ^ m`. -/
+private lemma sum_pow_card_filter_des (n : ℕ) (p : ℝ) (P : ℕ → Prop) [DecidablePred P]
+    (hP : ∀ k, P k → ¬ P (k + 1)) :
+    ∑ σ : Equiv.Perm (Fin n),
+        p ^ (Finset.univ.filter (fun i : Fin (n - 1) => P (i.val + 1) ∧ des n σ i)).card
+      = (Nat.factorial n : ℝ) /
+          2 ^ (Finset.univ.filter (fun i : Fin (n - 1) => P (i.val + 1))).card *
+        (1 + p) ^ (Finset.univ.filter (fun i : Fin (n - 1) => P (i.val + 1))).card := by
+  have hsep : ∀ i ∈ Finset.univ.filter (fun i : Fin (n - 1) => P (i.val + 1)),
+      ∀ j ∈ Finset.univ.filter (fun i : Fin (n - 1) => P (i.val + 1)),
+      i ≠ j → i.val + 1 ≠ j.val ∧ j.val + 1 ≠ i.val := by
+    intro i hi j hj _
+    have hPi : P (i.val + 1) := (Finset.mem_filter.mp hi).2
+    have hPj : P (j.val + 1) := (Finset.mem_filter.mp hj).2
+    constructor
+    · intro hcon
+      rw [← hcon] at hPj
+      exact hP _ hPi hPj
+    · intro hcon
+      rw [← hcon] at hPi
+      exact hP _ hPj hPi
+  rw [← key n p _ hsep]
+  apply Finset.sum_congr rfl
+  intro σ _
+  rw [← pow_card_eq_prod n p _ σ, Finset.filter_filter]
 
 /-! # Refined Eulerian odd/even descent marginals -/
 
@@ -364,90 +360,10 @@ theorem sun_refined_eulerian_marginals (n : ℕ) (hn : 0 < n) (p q : ℝ) :
       genA 1 q = (Nat.factorial n : ℝ) / 2 ^ ((n - 1) / 2) * (1 + q) ^ ((n - 1) / 2) := by
   refine ⟨?_, ?_⟩
   · simp only [one_pow, mul_one]
-    have hsepO : ∀ i ∈ Finset.univ.filter (fun i : Fin (n - 1) => Odd (i.val + 1)),
-        ∀ j ∈ Finset.univ.filter (fun i : Fin (n - 1) => Odd (i.val + 1)),
-        i ≠ j → i.val + 1 ≠ j.val ∧ j.val + 1 ≠ i.val := by
-      intro i hi j hj hne
-      have hoi : Odd (i.val + 1) := (Finset.mem_filter.mp hi).2
-      have hoj : Odd (j.val + 1) := (Finset.mem_filter.mp hj).2
-      constructor
-      · intro hcon
-        obtain ⟨r, hr⟩ := hoi
-        obtain ⟨t, ht⟩ := hoj
-        omega
-      · intro hcon
-        obtain ⟨r, hr⟩ := hoi
-        obtain ⟨t, ht⟩ := hoj
-        omega
-    have hfilO : ∀ σ : Equiv.Perm (Fin n),
-        (Finset.univ.filter (fun i : Fin (n - 1) => Odd (i.val + 1))).filter (des n σ)
-          = Finset.univ.filter (fun i : Fin (n - 1) =>
-            Odd (i.val + 1) ∧ (σ ⟨i.val, by have := i.isLt; omega⟩).val >
-              (σ ⟨i.val + 1, by have := i.isLt; omega⟩).val) := by
-      intro σ
-      rw [Finset.filter_filter]
-      apply Finset.filter_congr
-      intro i _
-      rfl
-    have h1 : ∀ σ : Equiv.Perm (Fin n),
-        p ^ (Finset.univ.filter (fun i : Fin (n - 1) =>
-          Odd (i.val + 1) ∧ (σ ⟨i.val, by have := i.isLt; omega⟩).val >
-            (σ ⟨i.val + 1, by have := i.isLt; omega⟩).val)).card
-        = ∏ i ∈ Finset.univ.filter (fun i : Fin (n - 1) => Odd (i.val + 1)),
-          (if des n σ i then p else (1:ℝ)) := by
-      intro σ
-      rw [← pow_card_eq_prod n p _ σ, hfilO σ]
-    have hsum : (∑ σ : Equiv.Perm (Fin n),
-          p ^ (Finset.univ.filter (fun i : Fin (n - 1) =>
-            Odd (i.val + 1) ∧ (σ ⟨i.val, by have := i.isLt; omega⟩).val >
-              (σ ⟨i.val + 1, by have := i.isLt; omega⟩).val)).card)
-        = ∑ σ : Equiv.Perm (Fin n),
-          ∏ i ∈ Finset.univ.filter (fun i : Fin (n - 1) => Odd (i.val + 1)),
-            (if des n σ i then p else (1:ℝ)) :=
-      Finset.sum_congr rfl (fun σ _ => h1 σ)
-    rw [hsum, key n p _ hsepO, card_odd_positions]
+    rw [← card_odd_positions n]
+    exact sum_pow_card_filter_des n p Odd (fun _ hk hk1 => Nat.odd_add_one.mp hk1 hk)
   · simp only [one_pow, one_mul]
-    have hsepE : ∀ i ∈ Finset.univ.filter (fun i : Fin (n - 1) => Even (i.val + 1)),
-        ∀ j ∈ Finset.univ.filter (fun i : Fin (n - 1) => Even (i.val + 1)),
-        i ≠ j → i.val + 1 ≠ j.val ∧ j.val + 1 ≠ i.val := by
-      intro i hi j hj hne
-      have hei : Even (i.val + 1) := (Finset.mem_filter.mp hi).2
-      have hej : Even (j.val + 1) := (Finset.mem_filter.mp hj).2
-      constructor
-      · intro hcon
-        obtain ⟨r, hr⟩ := hei
-        obtain ⟨t, ht⟩ := hej
-        omega
-      · intro hcon
-        obtain ⟨r, hr⟩ := hei
-        obtain ⟨t, ht⟩ := hej
-        omega
-    have hfilE : ∀ σ : Equiv.Perm (Fin n),
-        (Finset.univ.filter (fun i : Fin (n - 1) => Even (i.val + 1))).filter (des n σ)
-          = Finset.univ.filter (fun i : Fin (n - 1) =>
-            Even (i.val + 1) ∧ (σ ⟨i.val, by have := i.isLt; omega⟩).val >
-              (σ ⟨i.val + 1, by have := i.isLt; omega⟩).val) := by
-      intro σ
-      rw [Finset.filter_filter]
-      apply Finset.filter_congr
-      intro i _
-      rfl
-    have h1 : ∀ σ : Equiv.Perm (Fin n),
-        q ^ (Finset.univ.filter (fun i : Fin (n - 1) =>
-          Even (i.val + 1) ∧ (σ ⟨i.val, by have := i.isLt; omega⟩).val >
-            (σ ⟨i.val + 1, by have := i.isLt; omega⟩).val)).card
-        = ∏ i ∈ Finset.univ.filter (fun i : Fin (n - 1) => Even (i.val + 1)),
-          (if des n σ i then q else (1:ℝ)) := by
-      intro σ
-      rw [← pow_card_eq_prod n q _ σ, hfilE σ]
-    have hsum : (∑ σ : Equiv.Perm (Fin n),
-          q ^ (Finset.univ.filter (fun i : Fin (n - 1) =>
-            Even (i.val + 1) ∧ (σ ⟨i.val, by have := i.isLt; omega⟩).val >
-              (σ ⟨i.val + 1, by have := i.isLt; omega⟩).val)).card)
-        = ∑ σ : Equiv.Perm (Fin n),
-          ∏ i ∈ Finset.univ.filter (fun i : Fin (n - 1) => Even (i.val + 1)),
-            (if des n σ i then q else (1:ℝ)) :=
-      Finset.sum_congr rfl (fun σ _ => h1 σ)
-    rw [hsum, key n q _ hsepE, card_even_positions]
+    rw [← card_even_positions n]
+    exact sum_pow_card_filter_des n q Even (fun _ hk hk1 => Nat.even_add_one.mp hk1 hk)
 
 end MetaMathlibExt

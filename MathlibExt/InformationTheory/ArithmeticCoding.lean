@@ -114,17 +114,21 @@ private theorem cum_nonneg (hqpos : ∀ i, 0 < q i) (i : ι) : 0 ≤ cum q i := 
   apply Finset.sum_nonneg
   intro k _
   exact le_of_lt (hqpos k)
+/-- For positive `q`, `cum q i + q i` is at most the mass of any finset containing
+`i` and every symbol before `i`. -/
+private theorem cum_add_le_sum_of_subset (hqpos : ∀ i, 0 < q i) (i : ι) {s : Finset ι}
+    (hs : Insert.insert i (Finset.univ.filter (· < i : ι → Prop)) ⊆ s) :
+    cum q i + q i ≤ ∑ k ∈ s, q k := by
+  have hi : i ∉ Finset.univ.filter (· < i : ι → Prop) := by simp
+  have hsum := Finset.sum_le_sum_of_subset_of_nonneg (f := q) hs (fun k _ _ => le_of_lt (hqpos k))
+  rw [Finset.sum_insert hi] at hsum
+  simp only [cum]
+  linarith
 private theorem cum_add_le_one (hqpos : ∀ i, 0 < q i) (hqsum : ∑ i, q i = 1) (i : ι) :
     cum q i + q i ≤ 1 := by
-  have hi : i ∉ Finset.univ.filter (· < i : ι → Prop) := by simp
-  have hsub : Insert.insert i (Finset.univ.filter (· < i : ι → Prop)) ⊆ Finset.univ := by
-    intro k _
-    exact Finset.mem_univ k
-  have hsum := Finset.sum_le_sum_of_subset_of_nonneg (f := q) hsub (fun k _ _ => le_of_lt (hqpos k))
-  rw [Finset.sum_insert hi] at hsum
-  simp only [cum] at hsum ⊢
+  have hsum := cum_add_le_sum_of_subset q hqpos i (Finset.subset_univ _)
   rw [hqsum] at hsum
-  linarith
+  exact hsum
 private theorem fracVal_append (l₁ l₂ : List Bool) :
     fracVal (l₁ ++ l₂) = fracVal l₁ + fracVal l₂ / 2 ^ l₁.length := by
   induction l₁ with
@@ -165,30 +169,27 @@ theorem arithCode_length (i : ι) :
     (arithCode q i).length = codeLen q i := by
   simp only [arithCode, Nat.length_toBitsBE]
 
+/-- For positive `q` summing to one, the codeword's dyadic interval ends no later
+than the symbol's interval: `codeInt q i + 1 ≤ (cum q i + q i) * 2 ^ codeLen q i`. -/
+private theorem codeInt_add_one_le (hqpos : ∀ i, 0 < q i) (hqsum : ∑ i, q i = 1) (i : ι) :
+    ((codeInt q i : ℕ) : ℚ) + 1 ≤ (cum q i + q i) * 2 ^ codeLen q i := by
+  have hqi_ge := qi_mul_two_pow_ge_two q hqpos hqsum i
+  have hx_nn : (0:ℚ) ≤ cum q i * 2 ^ codeLen q i :=
+    mul_nonneg (cum_nonneg q hqpos i) (by positivity)
+  have hceil_lt : ((codeInt q i : ℕ) : ℚ) < cum q i * 2 ^ codeLen q i + 1 :=
+    Nat.ceil_lt_add_one hx_nn
+  rw [add_mul]
+  linarith
+
 /-- The dyadic numerator fits in `codeLen q i` bits. -/
 theorem codeInt_lt_two_pow (hqpos : ∀ i, 0 < q i) (hqsum : ∑ i, q i = 1)
     (i : ι) :
     codeInt q i < 2 ^ codeLen q i := by
-  have hcum_nn := cum_nonneg q hqpos i
-  have hcum_le := cum_add_le_one q hqpos hqsum i
-  have hqi_ge := qi_mul_two_pow_ge_two q hqpos hqsum i
-  have hpos2 : (0:ℚ) < 2 ^ codeLen q i := by positivity
-  have hx_nn : (0:ℚ) ≤ cum q i * 2 ^ codeLen q i := mul_nonneg hcum_nn (le_of_lt hpos2)
-  have hceil_lt : ((⌈cum q i * 2 ^ codeLen q i⌉₊ : ℕ) : ℚ) < cum q i * 2 ^ codeLen q i + 1 :=
-    Nat.ceil_lt_add_one hx_nn
-  have hle : cum q i * 2 ^ codeLen q i + 1 ≤ ((2 ^ codeLen q i : ℕ) : ℚ) := by
-    have h1 : cum q i ≤ 1 - q i := by linarith
-    have h2 : cum q i * 2 ^ codeLen q i ≤ (1 - q i) * 2 ^ codeLen q i := by
-      apply mul_le_mul_of_nonneg_right h1 (le_of_lt hpos2)
-    have h3 : (1 - q i) * 2 ^ codeLen q i = 2 ^ codeLen q i - q i * 2 ^ codeLen q i := by ring
-    rw [h3] at h2
-    have h4 : ((2 ^ codeLen q i : ℕ) : ℚ) = 2 ^ codeLen q i := by norm_cast
-    rw [h4]
-    linarith
-  have hlt : ((⌈cum q i * 2 ^ codeLen q i⌉₊ : ℕ) : ℚ) < ((2 ^ codeLen q i : ℕ) : ℚ) :=
-    lt_of_lt_of_le hceil_lt hle
-  have hlt_nat : ⌈cum q i * 2 ^ codeLen q i⌉₊ < 2 ^ codeLen q i := by exact_mod_cast hlt
-  simpa [codeInt] using hlt_nat
+  have hle := codeInt_add_one_le q hqpos hqsum i
+  have hcum_le : (cum q i + q i) * 2 ^ codeLen q i ≤ 2 ^ codeLen q i :=
+    mul_le_of_le_one_left (by positivity) (cum_add_le_one q hqpos hqsum i)
+  have hlt : ((codeInt q i : ℕ) : ℚ) < 2 ^ codeLen q i := by linarith
+  exact_mod_cast hlt
 
 /-- The codeword's binary-fraction value is its dyadic numerator over
 `2 ^ codeLen q i`. -/
@@ -209,40 +210,22 @@ theorem arithCode_interval_subset (hqpos : ∀ i, 0 < q i)
   have hfrac := fracVal_arithCode q hqpos hqsum i
   rw [hfrac]
   have hpos : (0:ℚ) < 2 ^ codeLen q i := by positivity
-  have hcum_nn := cum_nonneg q hqpos i
-  have hx_nn : (0:ℚ) ≤ cum q i * 2 ^ codeLen q i := mul_nonneg hcum_nn (le_of_lt hpos)
-  have hqi_ge := qi_mul_two_pow_ge_two q hqpos hqsum i
-  have hcum_le := cum_add_le_one q hqpos hqsum i
   constructor
   · have hle : cum q i * 2 ^ codeLen q i ≤ ((codeInt q i : ℕ) : ℚ) := by
       have h := Nat.le_ceil (cum q i * 2 ^ codeLen q i)
       simpa [codeInt] using h
     rw [le_div_iff₀ hpos]
     simpa using hle
-  · have hceil_lt : ((codeInt q i : ℕ) : ℚ) < cum q i * 2 ^ codeLen q i + 1 := by
-      have h := Nat.ceil_lt_add_one hx_nn
-      simpa [codeInt] using h
-    have hle2 : ((codeInt q i : ℕ) : ℚ) + 1 ≤ (cum q i + q i) * 2 ^ codeLen q i := by
-      have h1 : cum q i ≤ 1 - q i := by linarith
-      have h2 : cum q i * 2 ^ codeLen q i ≤ (1 - q i) * 2 ^ codeLen q i := by
-        apply mul_le_mul_of_nonneg_right h1 (le_of_lt hpos)
-      have h3 : (1 - q i) * 2 ^ codeLen q i = 2 ^ codeLen q i - q i * 2 ^ codeLen q i := by ring
-      rw [h3] at h2
-      have heq : (cum q i + q i) * 2 ^ codeLen q i = cum q i * 2 ^ codeLen q i + q i * 2 ^ codeLen q i := by ring
-      rw [heq]
-      linarith
-    have hadd : ((codeInt q i : ℕ) : ℚ) / 2 ^ codeLen q i + 1 / 2 ^ codeLen q i =
+  · have hadd : ((codeInt q i : ℕ) : ℚ) / 2 ^ codeLen q i + 1 / 2 ^ codeLen q i =
         (((codeInt q i : ℕ) : ℚ) + 1) / 2 ^ codeLen q i :=
       (add_div _ _ _).symm
     rw [hadd, div_le_iff₀ hpos]
-    exact hle2
+    exact codeInt_add_one_le q hqpos hqsum i
 
 /-- Cumulative intervals of distinct symbols are disjoint in order: for
 `i < j`, `cum q i + q i ≤ cum q j`. -/
 theorem cum_add_le_cum_of_lt (hqpos : ∀ i, 0 < q i) (i j : ι) (hij : i < j) :
     cum q i + q i ≤ cum q j := by
-  have hi : i ∉ Finset.univ.filter (· < i : ι → Prop) := by
-    simp
   have hsub : Insert.insert i (Finset.univ.filter (· < i : ι → Prop)) ⊆
       Finset.univ.filter (· < j : ι → Prop) := by
     intro k hk
@@ -250,12 +233,7 @@ theorem cum_add_le_cum_of_lt (hqpos : ∀ i, 0 < q i) (i j : ι) (hij : i < j) :
     rcases hk with rfl | hki
     · exact hij
     · exact lt_trans hki hij
-  have hsum := Finset.sum_le_sum_of_subset_of_nonneg (s := Insert.insert i (Finset.univ.filter (· < i : ι → Prop)))
-    (t := Finset.univ.filter (· < j : ι → Prop)) (f := q) hsub
-    (fun k _ _ => le_of_lt (hqpos k))
-  rw [Finset.sum_insert hi] at hsum
-  simp only [cum] at hsum ⊢
-  linarith
+  exact cum_add_le_sum_of_subset q hqpos i hsub
 
 /-- The value of any extension of a codeword prefix stays in the prefix's
 dyadic interval. -/

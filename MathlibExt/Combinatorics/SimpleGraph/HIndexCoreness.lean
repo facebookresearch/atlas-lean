@@ -81,12 +81,9 @@ theorem hIndex_eq_iff : s.hIndex x = y ↔
   rw [← le_hIndex_iff, ← not_le, ← le_hIndex_iff]
   omega
 
-theorem hIndex_le_card : s.hIndex x ≤ #s :=
-  Nat.findGreatest_le _
-
 @[simp]
 theorem hIndex_empty : (∅ : Finset ι).hIndex x = 0 :=
-  Nat.le_zero.1 hIndex_le_card
+  Nat.le_zero.1 (Nat.findGreatest_le _)
 
 -- On natural-number values, `𝓗` is computed with natural-number comparisons.
 theorem hIndex_natCast (s : Finset ι) (f : ι → ℕ) :
@@ -265,7 +262,7 @@ theorem iteratedHIndex_succ (n : ℕ) (i : V) :
 theorem iteratedHIndex_succ_le (n : ℕ) (i : V) :
     G.iteratedHIndex (n + 1) i ≤ G.iteratedHIndex n i := by
   induction n generalizing i with
-  | zero => exact hIndex_le_card
+  | zero => exact Nat.findGreatest_le _
   | succ n ih => exact hIndex_mono fun j _ => by exact_mod_cast ih j
 
 theorem antitone_iteratedHIndex (i : V) : Antitone (G.iteratedHIndex · i) :=

@@ -62,6 +62,13 @@ noncomputable def toBitVec (s : Nat) (p : Polynomial (ZMod 2)) : BitVec s :=
   (BitVec.ofBoolListLE (List.ofFn fun i : Fin s => decide (p.coeff i.val = 1))).cast
     List.length_ofFn
 
+/-- Below the width `s`, the `i`-th bit of `p.toBitVec s` records whether the coefficient of
+`X ^ i` in `p` is `1`. -/
+private theorem getLsbD_toBitVec (p : Polynomial (ZMod 2)) {s i : Nat} (hi : i < s) :
+    (p.toBitVec s).getLsbD i = decide (p.coeff i = 1) := by
+  rw [toBitVec, BitVec.getLsbD_cast, BitVec.getLsbD_ofBoolListLE,
+    List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_ofFn]
+
 end Polynomial
 
 namespace BitVec
@@ -75,13 +82,8 @@ noncomputable def toPolynomial {s : Nat} (w : BitVec s) : Polynomial (ZMod 2) :=
 indices outside the fixed width have coefficient zero. -/
 theorem coeff_toPolynomial {s : Nat} (w : BitVec s) (i : Nat) :
     w.toPolynomial.coeff i = if w.getLsbD i then 1 else 0 := by
-  rw [toPolynomial, Polynomial.coeff_ofCoeffList]
-  by_cases hi : i < s
-  · rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map,
-      BitVec.getElem_toBoolListLE]
-  · rw [List.getD_eq_default _ _ (by simpa using Nat.le_of_not_gt hi),
-      BitVec.getLsbD_of_ge w i (Nat.le_of_not_gt hi)]
-    rfl
+  rw [toPolynomial, Polynomial.coeff_ofCoeffList, ← getD_toBoolListLE]
+  exact List.getD_map (n := i) w.toBoolListLE false (fun b => if b then (1 : ZMod 2) else 0)
 
 /-- The zero bit vector gives the zero polynomial. -/
 theorem toPolynomial_zero (s : Nat) : (0#s).toPolynomial = 0 := by
@@ -99,8 +101,7 @@ theorem toPolynomial_one {s : Nat} (hs : 0 < s) : (1#s).toPolynomial = 1 := by
     w.toPolynomial.toBitVec s = w := by
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
-  rw [Polynomial.toBitVec, BitVec.getLsbD_cast, BitVec.getLsbD_ofBoolListLE,
-    List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_ofFn, coeff_toPolynomial]
+  rw [Polynomial.getLsbD_toBitVec w.toPolynomial hi, coeff_toPolynomial]
   generalize w.getLsbD i = b
   cases b <;> decide
 
@@ -120,13 +121,9 @@ extraction and fixed-width encoding. -/
   ext i
   rw [BitVec.coeff_toPolynomial]
   by_cases hi : i < s
-  · rw [toBitVec, BitVec.getLsbD_cast, BitVec.getLsbD_ofBoolListLE,
-      List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_ofFn,
-      if_decide_eq_one_zmod_two]
-  · rw [BitVec.getLsbD_of_ge _ _ (Nat.le_of_not_gt hi)]
-    simp only [Bool.false_eq_true, ↓reduceIte]
-    rw [degree_lt_iff_coeff_zero] at h
-    exact (h i (Nat.le_of_not_gt hi)).symm
+  · rw [getLsbD_toBitVec p hi, if_decide_eq_one_zmod_two]
+  · have hsi := Nat.le_of_not_gt hi
+    simp [BitVec.getLsbD_of_ge (p.toBitVec s) i hsi, (degree_lt_iff_coeff_zero p s).mp h i hsi]
 
 end Polynomial
 
@@ -147,20 +144,21 @@ coefficients. -/
 noncomputable def monicModulus {s : Nat} (g : BitVec s) : Polynomial (ZMod 2) :=
   Polynomial.X ^ s + g.toPolynomial
 
-/-- The binary modulus associated to a fixed-width word is monic, including at width zero. -/
-theorem monicModulus_monic {s : Nat} (g : BitVec s) : g.monicModulus.Monic := by
-  apply Polynomial.monic_X_pow_add
+/-- The polynomial encoding of a word of width `s` has degree strictly less than `s`. -/
+private theorem degree_toPolynomial_lt {s : Nat} (w : BitVec s) :
+    w.toPolynomial.degree < (s : WithBot Nat) := by
   simpa [toPolynomial] using Polynomial.degree_ofCoeffList_lt
-    (g.toBoolListLE.map fun b => if b then (1 : ZMod 2) else 0)
+    (w.toBoolListLE.map fun b => if b then (1 : ZMod 2) else 0)
+
+/-- The binary modulus associated to a fixed-width word is monic, including at width zero. -/
+theorem monicModulus_monic {s : Nat} (g : BitVec s) : g.monicModulus.Monic :=
+  Polynomial.monic_X_pow_add (degree_toPolynomial_lt g)
 
 /-- The natural degree of the binary modulus is exactly the width of its lower coefficients. -/
 theorem monicModulus_natDegree {s : Nat} (g : BitVec s) : g.monicModulus.natDegree = s := by
-  rw [monicModulus, add_comm]
-  exact (Polynomial.natDegree_add_eq_right_of_degree_lt (by
-    rw [Polynomial.degree_X_pow]
-    simpa [toPolynomial] using Polynomial.degree_ofCoeffList_lt
-      (g.toBoolListLE.map fun b => if b then (1 : ZMod 2) else 0))).trans
-    (Polynomial.natDegree_X_pow s)
+  rw [monicModulus, Polynomial.natDegree_add_eq_left_of_degree_lt
+    (by rw [Polynomial.degree_X_pow]; exact degree_toPolynomial_lt g),
+    Polynomial.natDegree_X_pow]
 
 /-- The taps word of a monic binary polynomial recovers it as the canonical
 modulus `X^s + taps`: `(f.toBitVec s).monicModulus = f` whenever `f.Monic` and
@@ -172,9 +170,7 @@ theorem monicModulus_toBitVec {s : Nat} (f : Polynomial (ZMod 2))
   rw [BitVec.monicModulus, Polynomial.coeff_add, Polynomial.coeff_X_pow,
     BitVec.coeff_toPolynomial]
   by_cases hn : n < s
-  · rw [ite_eq_right hn.ne, zero_add, Polynomial.toBitVec,
-      BitVec.getLsbD_cast, BitVec.getLsbD_ofBoolListLE,
-      List.getD_eq_getElem _ _ (by simpa using hn), List.getElem_ofFn,
+  · rw [ite_eq_right hn.ne, zero_add, Polynomial.getLsbD_toBitVec f hn,
       Polynomial.if_decide_eq_one_zmod_two]
   · by_cases heq : n = s
     · subst n

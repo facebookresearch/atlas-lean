@@ -101,7 +101,7 @@ theorem ofMatrix_D_apply {𝕜 : Type*} [NontriviallyNormedField 𝕜] [Complete
   simp [ofMatrix]
 
 private theorem toMatrix'_mulVecLin {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {a b : Type*} [Fintype a] [Fintype b] [DecidableEq b]
+    {a b : Type*} [Fintype b] [DecidableEq b]
     (M : Matrix a b 𝕜) : LinearMap.toMatrix' (Matrix.mulVecLin M) = M := by
   have h : Matrix.mulVecLin M = Matrix.toLin' M := by
     ext v
