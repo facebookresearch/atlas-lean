@@ -8,3 +8,7 @@ A partition records what an observer can distinguish at one time. Its orbit reco
 - [Counting information between successive visits](entropy-at-successive-visits.md)
 - [Stationary laws on finite Markov paths](stationary-laws-on-markov-paths.md)
 - [Entropy-maximising transitions on allowed paths](entropy-maximising-transition-laws.md)
+- [Conditional information of finite partitions](conditional-information-of-partitions.md)
+- [Finer conditioning lowers partition entropy](conditioning-on-a-finer-partition.md)
+- [Rokhlin’s entropy-rate inequality](rokhlin-entropy-rate-inequality.md)
+- [Entropy rate from finite future windows](entropy-rate-from-future-windows.md)
