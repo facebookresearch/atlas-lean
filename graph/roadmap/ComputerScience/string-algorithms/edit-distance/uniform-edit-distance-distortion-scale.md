@@ -19,5 +19,5 @@ Separate the uniform upper embedding from transfer of the binary lower witness b
 
 ## Sources
 
-- [Comparator statement: `OAI.edit_distance_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EditDistance.lean#L67-L69)
+- [Claimed statement: `OAI.edit_distance_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EditDistance.lean#L67-L69)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/099.md)

@@ -1,8 +1,8 @@
-# The theta function `ϑ_τ`
+# The theta function $\vartheta_\tau$
 
-**The theta function `ϑ_τ`** `ϑ_τ(z) = F_τ(z) exp(π/2 ᵗz y⁻¹ z - iπ ᵗp τ p)`, with
-`y = Im τ` and `p = Siegel.coordP τ z`; for `τ ∈ 𝔖_g`, `z = τ p + q` with `q = Siegel.coordQ τ z`.
-The formula is defined for every matrix `τ`.
+$\vartheta_\tau(z) = F_\tau(z) \exp(\pi/2 {}^t z y^{-1} z - i\pi {}^t p \tau p)$, with
+$y = \operatorname{Im} \tau$ and `p = Siegel.coordP τ z`; for $\tau \in \mathfrak S_g$,
+$z = \tau p + q$ with `q = Siegel.coordQ τ z`. The formula is defined for every matrix $\tau$.
 
 ## Sources
 

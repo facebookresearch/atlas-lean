@@ -20,16 +20,16 @@ $$\mathrm{cr}_{\mathbb M}(\mathbb W) \le k+1-\frac{k^2}{|\mathbb M|+k-1} < k+1.$
 
 ## Remarks
 
-The source fixes no range for $k$: "A word of length $k$ is known as a $k$-word or $k$-mer", and
-the $k$-mer multiset of a word $w_1 w_2 \ldots w_\ell$, $\ell \ge k$, "consists of all its patterns
-of length $k$, i.e., $w_i w_{i+1} \ldots w_{i+k-1}$ where $1 \le i \le \ell-k+1$" (Section 2.4).
-Its Theorem 2.2 reads: "If $\mathbb{W}$ is a compressed text representation of a $k$-mer set
-$\mathbb{M}$, then $\mathrm{cr}_{\mathbb{M}}(\mathbb{W})<k+1$ and the optimal compressed
-representation consists of the minimum number of words" (Section 2.5), with the identity
+The source fixes no range for $k$: it calls a word of length $k$ a $k$-word or $k$-mer, and
+takes the $k$-mer multiset of a word $w_1 w_2 \ldots w_\ell$, $\ell \ge k$, to consist of all its length-$k$
+substrings, the words $w_i w_{i+1} \ldots w_{i+k-1}$ with $1 \le i \le \ell-k+1$ (Section 2.4).
+Its Theorem 2.2 says that a compressed text representation $\mathbb{W}$ of a $k$-mer set
+$\mathbb{M}$ has $\mathrm{cr}_{\mathbb{M}}(\mathbb{W})<k+1$, and that among compressed representations the optimal
+one is the one with the fewest words (Section 2.5), with the identity
 $\omega(\mathbb{W}) = |\mathbb{M}| + k|\mathbb{W}| - 1$ (2.5) and the bound
 $k+1-\frac{k^{2}}{|\mathbb{M}|+k-1}$ (2.6) in its proof. The page assumes $k \ge 1$. The source works
-with the $(k-1)$-prefixes and suffixes of its $k$-mers: "the prefix and suffix of a $k$-mer of length $k$
-refer to its $(k-1)$-prefix and $(k-1)$-suffix, respectively" (Section 2.4).
+with the $(k-1)$-prefixes and suffixes of its $k$-mers: for a $k$-mer of length $k$, its prefix and suffix
+mean its $(k-1)$-prefix and $(k-1)$-suffix (Section 2.4).
 
 ## Depends on
 

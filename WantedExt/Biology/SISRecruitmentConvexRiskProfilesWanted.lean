@@ -9,10 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.Epidemiology.SISRecruitmentFreeBoundaryWanted
+public import Domains.Biology.Epidemiology.SISRecruitmentFreeBoundary
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import MathlibExt.Analysis.FunctionSpaces.SobolevInterval1D
 
 /-!
 # Explicit infection profiles for the SIS model with recruitment
@@ -29,9 +30,9 @@ open MeasureTheory Filter Topology
 open WantedExt.Biology.Epidemiology.SISRecruitmentFreeBoundaryWanted
 open scoped ContDiff ENNReal
 
-/-- `μ` has the infection density `ρ x = (Λ - h x + dS * h'' x) / η x` on the open
-interval `(a, b)`: `ρ` is nonnegative and integrable on `(a, b)`, and
-`μ B = ENNReal.ofReal (∫ x in B, ρ x)` for every measurable `B ⊆ (a, b)`. -/
+/-- $\mu$ has the infection density $\rho(x) = (\Lambda - h(x) + d_S\, h''(x)) / \eta(x)$ on the
+open interval $(a, b)$: $\rho$ is nonnegative and integrable on $(a, b)$, and $\mu(B)$ is
+`ENNReal.ofReal` of $\int_B \rho(x)\, dx$ for every measurable $B \subseteq (a, b)$. -/
 def HasInfectionDensity (a b Λ dS : ℝ) (h η : ℝ → ℝ) (μ : Measure ℝ) : Prop :=
   let ρ := fun x => (Λ - h x + dS * deriv (deriv h) x) / η x
   (∀ x ∈ Set.Ioo a b, 0 ≤ ρ x) ∧
@@ -39,32 +40,32 @@ def HasInfectionDensity (a b Λ dS : ℝ) (h η : ℝ → ℝ) (μ : Measure ℝ
     ∀ B : Set ℝ, MeasurableSet B → B ⊆ Set.Ioo a b →
       μ B = ENNReal.ofReal (∫ x in B, ρ x)
 
-/-- `u` is `C²` on `[a, b]` and satisfies `-dS * u'' x = Λ - u x` for every
-`x ∈ (a, b)`. -/
+/-- $u$ is $C^2$ on $[a, b]$ and satisfies $-d_S\, u''(x) = \Lambda - u(x)$ for every
+$x \in (a, b)$. -/
 def IsSusceptibleProfile (a b Λ dS : ℝ) (u : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 u (Set.Icc a b) ∧
     ∀ x ∈ Set.Ioo a b, -dS * deriv (deriv u) x = Λ - u x
 
 /-- The left contact boundary equation
-`tanh (a / √dS) = -(√dS * h' a) / (Λ - h a)`, where `h'` is the derivative of
-`h` within `[0, L]`, one-sided at the endpoints. -/
+$\tanh(a / \sqrt{d_S}) = -\sqrt{d_S}\, h'(a) / (\Lambda - h(a))$, where $h'$ is the derivative
+of $h$ within $[0, L]$, one-sided at the endpoints. -/
 def LeftBoundaryEquation (L Λ dS a : ℝ) (h : ℝ → ℝ) : Prop :=
   Real.tanh (a / Real.sqrt dS) =
     -(Real.sqrt dS * derivWithin h (Set.Icc (0 : ℝ) L) a) / (Λ - h a)
 
 /-- The right contact boundary equation
-`tanh ((b - L) / √dS) = -(√dS * h' b) / (Λ - h b)`, where `h'` is the derivative
-of `h` within `[0, L]`, one-sided at the endpoints. -/
+$\tanh((b - L) / \sqrt{d_S}) = -\sqrt{d_S}\, h'(b) / (\Lambda - h(b))$, where $h'$ is the
+derivative of $h$ within $[0, L]$, one-sided at the endpoints. -/
 def RightBoundaryEquation (L Λ dS b : ℝ) (h : ℝ → ℝ) : Prop :=
   Real.tanh ((b - L) / Real.sqrt dS) =
     -(Real.sqrt dS * derivWithin h (Set.Icc (0 : ℝ) L) b) / (Λ - h b)
 
-/-- A contact-interval profile: `Ŝ = h` on `[a, b]`; `μ` has the infection density
-`(Λ - h + dS * h'') / η` on `(a, b)` (`HasInfectionDensity`); on `[0, a) ∪ (b, L]`,
-`Ŝ < h` and `μ` vanishes. If `0 < a`, then `Ŝ` is `C²` on `[0, a]` with
-`-dS * Ŝ'' = Λ - Ŝ` on `(0, a)` and `Ŝ' 0 = 0`; if `b < L`, then `Ŝ` is `C²` on
-`[b, L]` with `-dS * Ŝ'' = Λ - Ŝ` on `(b, L)` and `Ŝ' L = 0`. Endpoint derivatives
-are taken within `[0, L]`. -/
+/-- A contact-interval profile: $\hat S = h$ on $[a, b]$; $\mu$ has the infection density
+$(\Lambda - h + d_S\, h'') / \eta$ on $(a, b)$ (`HasInfectionDensity`); on $[0, a) \cup (b, L]$,
+$\hat S < h$ and $\mu$ vanishes. If $0 < a$, then $\hat S$ is $C^2$ on $[0, a]$ with
+$-d_S\, \hat S'' = \Lambda - \hat S$ on $(0, a)$ and $\hat S'(0) = 0$; if $b < L$, then $\hat S$ is
+$C^2$ on $[b, L]$ with $-d_S\, \hat S'' = \Lambda - \hat S$ on $(b, L)$ and $\hat S'(L) = 0$.
+Endpoint derivatives are taken within $[0, L]$. -/
 def HasContactIntervalProfile (L Λ dS a b : ℝ) (h η Ŝ : ℝ → ℝ)
     (μ : Measure ℝ) : Prop :=
   Set.EqOn Ŝ h (Set.Icc a b) ∧
@@ -76,9 +77,9 @@ def HasContactIntervalProfile (L Λ dS a b : ℝ) (h η Ŝ : ℝ → ℝ)
     (b < L → IsSusceptibleProfile b L Λ dS Ŝ ∧
       derivWithin Ŝ (Set.Icc (0 : ℝ) L) L = 0)
 
-/-- `u` is `C²` on `[0, L]`, satisfies `-dS * u'' x = Λ - u x` on `(0, L)`, is
-positive on `[0, L]`, has `u' n = 0` at the Neumann endpoint `n` (derivative within
-`[0, L]`), and touches `h` at the contact endpoint: `u e = h e`. -/
+/-- $u$ is $C^2$ on $[0, L]$, satisfies $-d_S\, u''(x) = \Lambda - u(x)$ on $(0, L)$, is
+positive on $[0, L]$, has $u'(n) = 0$ at the Neumann endpoint $n$ (derivative within
+$[0, L]$), and touches $h$ at the contact endpoint: $u(e) = h(e)$. -/
 def IsBoundaryProfile (L Λ dS e n : ℝ) (h u : ℝ → ℝ) : Prop :=
   IsSusceptibleProfile 0 L Λ dS u ∧
     (∀ x ∈ Set.Icc (0 : ℝ) L, 0 < u x) ∧
@@ -132,8 +133,7 @@ https://doi.org/10.1007/s00285-023-02013-4; preprint arXiv:2301.01012v1, under t
 Mass Action Infection Mechanism and Small Movement Rate for the Infected Individuals".
 Journal version: Theorem 2.3 (i)-(iii), equations (2.9)-(2.21) (equations (2.15)-(2.27) in the
 arXiv preprint). The interior singleton notation in the source is interpreted as a density
-according to the weak formulation of Theorem 2.2. The source does not prove that the boundary
-masses are positive. -/
+according to the weak formulation of Theorem 2.2. -/
 theorem_wanted explicit_infection_profiles
     (L Λ dS : ℝ) (hL : 0 < L) (hΛ : 0 < Λ) (hdS : 0 < dS)
     (β γ η : ℝ → ℝ)

@@ -17,7 +17,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
-public import WantedExt.GroupTheory.PrimeOrderAutomorphismRankNilpotentKourovka13Problem58Wanted
+public import Mathlib.GroupTheory.PGroup
+public import MathlibExt.GroupTheory.BoundedRank
 
 @[expose] public section
 

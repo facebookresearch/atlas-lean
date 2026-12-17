@@ -12,7 +12,9 @@ With the [bond thresholds and operator norm](labelled-independent-bond-law.md), 
 
 ## Proof depends on
 
-- [Critical two-point boundedness and a coupled nonuniqueness interval, as a statement](operator-threshold-and-simultaneous-nonuniqueness.md)
+- [Critical two-point norm on labelled bond graphs](critical-two-point-norm-on-labelled-bond-graphs.md)
+- [Operator threshold gap on labelled bond graphs](operator-threshold-gap-on-labelled-bond-graphs.md)
+- [Coupled nonuniqueness interval on labelled bond graphs](coupled-nonuniqueness-on-labelled-bond-graphs.md)
 
 Also use the equivalence from nonamenability to positive vertex expansion for the chosen generating set and the infinite-cluster number trichotomy in the transitive Bernoulli law.
 
@@ -22,6 +24,6 @@ Show the Cayley graph has the requisite connectivity, degree and expansion prope
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BenjaminiSchramm.lean#L228-L237)
+- [Claimed statement: `BenjaminiSchramm.lean`, lines 228–237](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BenjaminiSchramm.lean#L228-L237)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/214.md)
 - [Accompanying manuscript: Nonuniqueness of percolation on nonamenable quasi-transitive graphs](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Nonuniqueness-of-percolation-on-nonamenable-quasi-transitive-graphs-September-24-2026/paper.pdf)

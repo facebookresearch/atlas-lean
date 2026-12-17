@@ -8,8 +8,6 @@ There are $n \ge 2$ countries. Country $i$ emits $x_i$ and gets benefit $B_i(x_i
 2. *(Nash equilibrium.)* Country $i$'s net benefit, given the others' emissions $X_{-i}$, is maximized exactly at $B_i'(\hat x_i) = \alpha_i$, whatever $X_{-i}$ is. So the unique Nash equilibrium has every country internalizing its DSCC: $\hat x_i = x_i(\alpha_i)$.
 3. *(Over-emission.)* $\hat x_i > x_i^\ast$ for every $i$, and hence $\hat X > X^\ast$.
 
-**Proof.** Aggregate surplus is strictly concave in $x = (x_1, \dots, x_n)$, with partial derivatives $B_i'(x_i) - A$. So the interior maximum is characterized by their vanishing, which proves part 1. Country $i$'s own objective $B_i(x_i) - \alpha_i(x_i + X_{-i})$ is strictly concave in $x_i$, with derivative $B_i'(x_i) - \alpha_i$, independent of $X_{-i}$; this proves part 2. Since $A > \alpha_i$ and $x_i$ is strictly decreasing, $x_i(A) < x_i(\alpha_i)$, which is part 3.
-
 These are the source's equations (1)–(4). Part 2's independence from the others' emissions comes from linear damages, as the source notes in its footnote 7.
 
 ## Depends on

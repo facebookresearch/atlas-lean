@@ -112,7 +112,7 @@
 - [Images semialgebraic](images-semialgebraic.md)
 - [Normalized dimension](normalized-dimension.md)
 - [Coal Set strict growth](coal-set-strict-growth.md)
-- [Finite epoch saturation](finite-epoch-saturation.md)
+- [Least saturating epoch count for finite-epoch spectra](finite-epoch-saturation.md)
 - [Spectrum nonconvex before saturation](spectrum-nonconvex-before-saturation.md)
 - [General spectrum realization](general-spectrum-realization.md)
 - [Coal zariski closure](coal-zariski-closure.md)
