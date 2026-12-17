@@ -52,10 +52,9 @@ field and $\mu_\infty(K)$ the group of roots of unity in $K$, here `CommGroup.to
 torsion free, and every group homomorphism from a finite group to $K^\times / \mu_\infty(K)$ is
 trivial.
 
-Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
-<https://doi.org/10.24033/bsmf.2623>, the proof of Proposition 5.1, p. 39 (arXiv:0907.1458v2,
-p. 17), where $x \mapsto [\lambda_x]$ is a morphism from the finite abelian group $A_{r^2}(K)$ to
-the torsion-free group $K^\star / \mu_\infty(K)$. -/
+Source: [F. Pazuki, *Theta height and Faltings height* (the proof of Proposition 5.1, p. 39;
+arXiv:0907.1458v2, p. 17)][pazuki2012theta], where $x \mapsto [\lambda_x]$ is a morphism from the
+finite abelian group $A_{r^2}(K)$ to the torsion-free group $K^\star / \mu_\infty(K)$. -/
 theorem units_quotient_torsion_isMulTorsionFree_and_eq_one (K : Type*) [Field K] :
     IsMulTorsionFree (Kˣ ⧸ CommGroup.torsion Kˣ) ∧
       ∀ (G : Type*) [Group G] [Finite G] (f : G →* Kˣ ⧸ CommGroup.torsion Kˣ), f = 1 :=
@@ -64,9 +63,8 @@ theorem units_quotient_torsion_isMulTorsionFree_and_eq_one (K : Type*) [Field K]
 /-- Every group homomorphism from a finite group to $K^\times / \mu_\infty(K)$, for a field $K$,
 is trivial.
 
-Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
-<https://doi.org/10.24033/bsmf.2623>, the proof of Proposition 5.1, p. 39 (arXiv:0907.1458v2,
-p. 17). -/
+Source: [F. Pazuki, *Theta height and Faltings height* (the proof of Proposition 5.1, p. 39;
+arXiv:0907.1458v2, p. 17)][pazuki2012theta]. -/
 theorem MonoidHom.eq_one_of_finite_to_units_quotient_torsion {K : Type*} [Field K] {G : Type*}
     [Group G] [Finite G] (f : G →* Kˣ ⧸ CommGroup.torsion Kˣ) : f = 1 :=
   f.eq_one_of_finite_of_isMulTorsionFree
