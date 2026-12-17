@@ -15,3 +15,5 @@ How much does the direction of travel turn along a plane curve? Signed curvature
 - [Tangent turning number of an immersed loop](tangent-turning-number.md)
 - [Hopf's Umlaufsatz](hopf-umlaufsatz.md)
 - [Signed turn of a simple plane boundary with corners](turn-of-a-jordan-boundary.md)
+- [Angle form on the punctured plane](punctured-plane-angle-form.md)
+- [Angle lift along a nonvanishing planar path](angle-lift-along-nonvanishing-path.md)
