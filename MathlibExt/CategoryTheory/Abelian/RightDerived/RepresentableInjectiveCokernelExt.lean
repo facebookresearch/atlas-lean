@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.InjectiveEmbeddingComparison
+public import MathlibExt.CategoryTheory.Abelian.Ext.DerivedCoyoneda
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
 public import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
 
@@ -23,8 +24,10 @@ of the same original map $\operatorname{Hom}(T,I)\to\operatorname{Hom}(T,Y)$.
 
 The first chart is the exported original right-derived comparison. The second
 is obtained from native Ext exactness and the vanishing of positive Ext into
-the actual injective middle object. Their composite is a derived/Ext comparison,
-with no supplied model or comparison isomorphism premise.
+the actual injective middle object. Their composite has the specified original
+connecting-boundary normalization proved below. The final degree-one names
+reuse the canonical all-degree derived-Coyoneda comparison. Neither construction
+has a supplied model or comparison-isomorphism premise.
 
 Source: derived here.
 -/
@@ -164,28 +167,58 @@ def representableExtOneCokernelIso (T : C) (S : ShortComplex C)
   letI := representableExtOneCokernelComparison_isIso T S hS
   exact asIso (representableExtOneCokernelComparison T S hS)
 
-/-- **The original first derived representable computes native Ext one.**
-For an actual short exact $S$ with injective middle,
-$R^1H_T(S_1)\cong\operatorname{Ext}^1(T,S_1)$ is the composite of the
-two earned charts of the same original cokernel.
+/-- **The original short-exact boundary has its specified two-chart comparison.**
+For injective $S_2$, the composite of the two earned cokernel charts gives
+$R^1H_T(S_1)\cong\operatorname{Ext}^1(T,S_1)$ with the original
+connecting-boundary normalization below.
 
 Source: derived here. -/
-def rightDerivedOneRepresentableExtIso (T : C) (S : ShortComplex C)
+def rightDerivedOneRepresentableBoundaryIso (T : C) (S : ShortComplex C)
     (hS : S.ShortExact) [Injective S.X₂] :
     ((originalRepresentable T).rightDerived 1).obj S.X₁ ≅
       AddCommGrpCat.of (Ext.{v} T S.X₁ 1) :=
   ((originalRepresentable T).nativeInjectiveCokernelIso S hS).symm ≪≫
     representableExtOneCokernelIso T S hS
 
-/-- **A native chosen injective embedding supplies the actual comparison.**
-For $i_X:X\to\operatorname{Injective.under}(X)$,
-$R^1H_T(X)\cong\operatorname{Ext}^1(T,X)$ uses its original cokernel sequence.
+/-- **The original two-chart comparison computes the specified Ext boundary.**
+For injective $S_2$, one has
+$\delta_{H_T};\kappa_{S,\partial}=d_S$, where $d_S(f)=\operatorname{Ext.mk}_0(f);[S]$.
+This law concerns the original short-exact boundary chart.
+
+Source: derived here. -/
+@[reassoc]
+lemma rightDerivedOneRepresentableBoundaryIso_connecting
+    (T : C) (S : ShortComplex C) (hS : S.ShortExact) [Injective S.X₂] :
+    (originalRepresentable T).nativeRightDerivedZeroConnecting S hS ≫
+        (rightDerivedOneRepresentableBoundaryIso T S hS).hom =
+      representableExtOneConnecting T S hS := by
+  rw [rightDerivedOneRepresentableBoundaryIso, Iso.trans_hom, Iso.symm_hom,
+    ← Category.assoc,
+    (originalRepresentable T).nativeInjectiveCokernelIso_connecting_inv S hS]
+  change cokernel.π ((originalRepresentable T).map S.g) ≫
+    representableExtOneCokernelComparison T S hS = representableExtOneConnecting T S hS
+  exact representableExtOneCokernelComparison_projection T S hS
+
+/-- **The degree-one name reuses the canonical all-degree Coyoneda comparison.**
+For the given $T,S$, this is the canonical natural isomorphism
+$R^1H_T(S_1)\cong\operatorname{Ext}^1(T,S_1)$ evaluated at $S_1$.
+The sequence arguments retain the existing caller interface.
+
+Source: derived here. -/
+def rightDerivedOneRepresentableExtIso (T : C) (S : ShortComplex C)
+    (hS : S.ShortExact) [Injective S.X₂] :
+    ((originalRepresentable T).rightDerived 1).obj S.X₁ ≅
+      AddCommGrpCat.of (Ext.{v} T S.X₁ 1) :=
+  (Abelian.rightDerivedCoyonedaIsoExtFunctorObj T 1).app S.X₁
+
+/-- **The original object caller uses the canonical degree-one comparison.**
+$R^1H_T(X)\cong\operatorname{Ext}^1(T,X)$ is the existing canonical
+all-degree natural isomorphism evaluated at degree one and $X$.
 
 Source: derived here. -/
 def rightDerivedOneRepresentableExtIsoChosen (T X : C) :
     ((originalRepresentable T).rightDerived 1).obj X ≅
       AddCommGrpCat.of (Ext.{v} T X 1) :=
-  rightDerivedOneRepresentableExtIso T (ShortComplex.cokernelSequence (Injective.ι X))
-    (monoCokernelSequenceShortExact (Injective.ι X))
+  (Abelian.rightDerivedCoyonedaIsoExtFunctorObj T 1).app X
 
 end CategoryTheory

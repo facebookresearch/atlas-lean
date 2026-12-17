@@ -294,11 +294,13 @@ lemma rightDerivedOne_not_isZero : ¬ IsZero ((H.rightDerived 1).obj Z) := by
     f boundary) hi
   exact boundary_ne_zero (by simpa using hz)
 
-/-- **The original native Ext-one class is the earned chart image.**
-$e=\kappa(b)\in\operatorname{Ext}^1(T,Z)$ uses the actual chosen injective embedding.
+/-- **The original native Ext-one class is the canonical chart image.**
+$e=\kappa(b)\in\operatorname{Ext}^1(T,Z)$ is the image of the same actual connecting
+class under the canonical all-degree Coyoneda comparison at degree one.
 
 Source: derived here. -/
-def extClass : Ext T Z 1 := (rightDerivedOneRepresentableExtIsoChosen T Z).hom boundary
+def extClass : Ext T Z 1 :=
+  ((Abelian.rightDerivedCoyonedaIsoExtFunctorObj T 1).app Z).hom boundary
 
 /-- **The same actual native Ext-one class is nonzero.** The earned comparison
 is injective and retains the nonzero original connecting class.
@@ -306,7 +308,7 @@ is injective and retains the nonzero original connecting class.
 Source: derived here. -/
 lemma extClass_ne_zero : extClass ≠ 0 := by
   intro h
-  let e := rightDerivedOneRepresentableExtIsoChosen T Z
+  let e := (Abelian.rightDerivedCoyonedaIsoExtFunctorObj T 1).app Z
   have he := (AddCommGrpCat.mono_iff_injective e.hom).1 inferInstance
   exact boundary_ne_zero (he (h.trans (map_zero e.hom).symm))
 
