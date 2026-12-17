@@ -10,3 +10,5 @@ A homeomorphism of the circle preserves or reverses cyclic order. For one that p
 - [Approximation in measure by a generating algebra](generating-algebra-measure-approximation.md)
 - [Conditional entropy vanishes along refining generating partitions](refining-partitions-conditional-entropy.md)
 - [Rokhlin’s inequality for partition entropy rates](rokhlin-partition-rate-inequality.md)
+- [Fourier coefficients determine a circle probability](circle-probabilities-by-fourier.md)
+- [Haar probability is the unique invariant law of an irrational rotation](irrational-rotation-haar-uniqueness.md)

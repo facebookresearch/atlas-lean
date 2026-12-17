@@ -4,10 +4,10 @@ Let $f$ be an orientation-preserving circle homeomorphism of irrational rotation
 
 ## Expansion
 
-- Let $Z$ consist of the rotation values with a nondegenerate fibre. For any $f$-invariant Borel probability $\mu$, the image $h_*\mu$ is normalised Haar measure $m$: it is invariant under the irrational rotation, whose only invariant probability is $m$. The countable invariant set $Z$ has $m$-mass zero, so $h^{-1}(Z)$, **including the endpoints**, has $\mu$-mass zero.
-- There is exactly one invariant Borel probability for $f$. Existence follows by compactness and continuity. On $\mathbb T\setminus Z$ the inverse fibre map $s$ selects the sole point above each value; it is continuous in the relative topologies (compactness forces all subsequential limits into that singleton fibre). Every candidate law is therefore $s_*(m|_{\mathbb T\setminus Z})$. On the two invariant conull complements, $h$ and $s$ are inverse and intertwine the maps.
-- This law has no atoms and its support is exactly $K$. Any point mass would give a point mass in the image. The complement of $K$ lies in $h^{-1}(Z)$; the support is a nonempty closed invariant subset of $K$, so minimality gives equality. Gap endpoints belong to the support without carrying any mass themselves.
-- The unique law is also the unique measure of maximal entropy: both its metric entropy and the topological entropy of $f$ are zero. Uniqueness here uses the irrational rotation number, not just the vanishing of entropy.
+- Let $Z$ be the set of values $y$ for which $h^{-1}(\{y\})$ contains more than one point. Show that $h_*\mu$ is $R_a$-invariant for every $f$-invariant Borel probability $\mu$, and hence equals normalized Haar measure $m$ by uniqueness for the rotation. Use countability and rotation invariance of $Z$ to identify the invariant null sets downstairs and upstairs: $m(Z)=0$ and $\mu(h^{-1}(Z))=0$. The latter removes the entire nondegenerate fibres, including their endpoints.
+- Obtain existence of an invariant probability from compactness and continuity. On $\mathbb T\setminus Z$, let $s(y)$ be the unique point above $y$. Prove continuity in the relative topologies: compactness gives convergent subsequences, and continuity of $h$ forces each subsequential limit into the prescribed singleton fibre. Deduce that every invariant probability equals $s_*(m|_{\mathbb T\setminus Z})$ and that $h$ and $s$ are inverse measure-preserving maps intertwining the dynamics on the invariant conull complements.
+- Show that the invariant law is atomless, since a positive point mass would give a positive point mass in its Haar pushforward. Use $\mathbb T\setminus K\subseteq h^{-1}(Z)$ to put the support inside $K$. The support is nonempty, closed and invariant, so minimality gives equality with $K$. In particular, gap endpoints belong to the support but each has zero mass.
+- Transfer zero metric entropy from the rotation using the isomorphism modulo null sets, and derive zero topological entropy for $f$ using the circle-cut itinerary bound. Conclude that the invariant probability is the unique measure of maximal entropy: vanishing entropy gives maximality, while uniqueness comes from the irrational rotation number.
 
 ## Depends on
 
@@ -18,7 +18,10 @@ Let $f$ be an orientation-preserving circle homeomorphism of irrational rotation
 
 ## Proof depends on
 
+
 - [Existence of an invariant probability on a compact metric space](../../ergodic-theory/krylov-bogolyubov.md)
+- [Haar probability is the unique invariant law of an irrational rotation](irrational-rotation-haar-uniqueness.md)
+- [The irrational rotation has entropy zero](../../ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-add-circle-rotation-eq-zero.md)
 
 ## Sources
 
