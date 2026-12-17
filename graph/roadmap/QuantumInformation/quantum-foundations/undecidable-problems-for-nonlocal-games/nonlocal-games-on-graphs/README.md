@@ -13,3 +13,6 @@ Nonlocal games built from graphs and hypergraphs: undecidable decision problems 
 - [A tracial edge-loss bound for color-symmetric strategies](color-symmetric-edge-loss-bound.md)
 - [A tracial bound for compressed losing-answer products](compressed-losing-answer-bound.md)
 - [A lower bound on synchronous game value from the 3-coloring value](synchronous-value-transfer.md)
+- [Graph pair of a binary linear constraint system](binary-constraint-graph-pair.md)
+- [Independence number of a homogeneous constraint graph](homogeneous-constraint-independence.md)
+- [Tracial packing of a finite graph](tracial-packing-of-a-graph.md)
