@@ -22,7 +22,15 @@ This library's maintainers checked the cited formal development independently on
 
 ## Expansion
 
-Build the common strategy and game API, verify normalization for collective POVMs, and separate the threshold conditioning, one-coordinate extraction and quantitative estimate. Pass from each strategy to the supremum without a compactness or attainment assumption over dimensions.
+Complete the common strategy and game API using [finite entangled games and threshold repetition values](finite-entangled-threshold-value.md), and verify that the full joint answer-vector law is normalized for every pair of collective measurement inputs. The [checked-answer measurement construction](checked-answer-coarse-grained-povm.md) gives normalization after local averaging and grouping, rather than a separate verification of the full law.
+
+Derive a conditioning estimate starting from the probability of meeting the target threshold. The [shared branch state](checked-answer-branch-state.md) and [conditional answer law](conditioned-coordinate-answer-law.md) give a local measurement representation of the answer statistics at a selected coordinate for fixed checked data. To obtain a legal one-round strategy, show how the players can sample the needed conditioning data and approximate the branch using only their own questions and preshared resources, with error bounds for both the question law and the resulting answer law.
+
+Derive the stated exponential estimate with a universal constant, the thirteenth power of the threshold excess, and the stated answer-alphabet dependence. Establish it uniformly for each finite-dimensional strategy, then pass to the supremum over all such strategies without assuming compactness or attainment.
+
+## Proof depends on
+
+- [Local measurements recover the conditioned coordinate answer law](conditioned-coordinate-answer-law.md)
 
 ## Sources
 
