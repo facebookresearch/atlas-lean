@@ -70,7 +70,7 @@ predicates and the ten wanted statements.
 - M. E. Gurtin and R. C. MacCamy, *Non-linear age-dependent population dynamics*, Arch. Rational
   Mech. Anal. 54 (1974), 281–300 (not read; unverified).
 - M. El-doma, *Stability analysis for the Gurtin-MacCamy's age-structured population dynamics
-  model*, Appl. Appl. Math. 2 (2007), 144–151, Sections 1–2, pp. 145–146.
+  model*, Appl. Appl. Math. 2 (2007), 144–151, Sections 1–2, pp. 144–146.
 - G. F. Webb, *Theory of Nonlinear Age-Dependent Population Dynamics*, Marcel Dekker, New York,
   1985 (not read; unverified).
 - G. F. Webb, *An operator-theoretic formulation of asynchronous exponential growth*, Trans.
@@ -88,7 +88,7 @@ predicates and the ten wanted statements.
   solution for Wright's equation*, SIAM J. Appl. Dyn. Syst. 13 (2014), 537–563
   (not read; unverified).
 - J. B. van den Berg and J. Jaquette, *A proof of Wright's conjecture*, arXiv:1704.00029v1
-  (2017), Theorem 1.5, p. 3.
+  (2017), equation (1.1), p. 1, and Theorem 1.5, p. 3.
 - J. B. van den Berg and J. Jaquette, *A proof of Wright's conjecture*, J. Differential
   Equations 264 (2018), 7412–7462 (not read; unverified).
 - C. W. Clark, *Profit maximization and the extinction of animal species*, J. Political Economy
@@ -135,7 +135,9 @@ problem with these data if the following hold.
 
 The birth law is not imposed at $t = 0$.
 
-Source: Defined here. The Gurtin–MacCamy problem is from M. E. Gurtin and R. C. MacCamy,
+Source: Defined here. The Gurtin–MacCamy problem is problem (1) of M. El-doma, *Stability
+analysis for the Gurtin-MacCamy's age-structured population dynamics model*, Appl. Appl. Math. 2
+(2007), 144–151, Section 1, pp. 144–145, which takes it from M. E. Gurtin and R. C. MacCamy,
 *Non-linear age-dependent population dynamics*, Arch. Rational Mech. Anal. 54 (1974), 281–300
 (not read; unverified); the solution notion along characteristics and the convention at $t = 0$
 are chosen here. -/
@@ -371,9 +373,10 @@ Wright's equation $y'(t) = -\alpha\,y(t - 1)\,(1 + y(t))$ for $t \ge 0$ if $y$ i
 $[-1, \infty)$ and, at every $t \ge 0$, $y$ has right derivative
 $-\alpha\,y(t - 1)\,(1 + y(t))$. The values of $y$ on $[-1, 0]$ are its history.
 
-Source: Defined here. Wright's equation is from E. M. Wright, *A non-linear
-difference-differential equation*, J. Reine Angew. Math. 194 (1955), 66–87
-(not read; unverified); the solution notion with right derivatives is chosen here. -/
+Source: Defined here. Wright's equation is equation (1.1), p. 1, of J. B. van den Berg and
+J. Jaquette, *A proof of Wright's conjecture*, arXiv:1704.00029v1 (2017), which refers on p. 2 to
+E. M. Wright, *A non-linear difference-differential equation*, J. Reine Angew. Math. 194 (1955),
+66–87 (not read; unverified); the solution notion with right derivatives is chosen here. -/
 structure IsWrightEquationSolution (α : ℝ) (y : ℝ → ℝ) : Prop where
   continuousOn : ContinuousOn y (Set.Ici (-1))
   hasDerivWithinAt : ∀ t, 0 ≤ t →
@@ -431,8 +434,10 @@ structure IsAdmissibleHarvest (F : ℝ → ℝ) (hmax x₀ : ℝ) (h x : ℝ →
   stock_nonneg : ∀ t, 0 ≤ t → 0 ≤ x t
   stock_eq : ∀ t, 0 ≤ t → x t = x₀ + ∫ s in (0 : ℝ)..t, (F (x s) - h s)
 
-/-- **Clark's fundamental equation (necessity), as a statement to prove.** Let the net growth $F$
-be concave on $[0, \infty)$ with $F(0) = F(K) = 0$, let the unit harvest cost $c$ be continuous
+/-- **Clark's fundamental equation (necessity), as a statement to prove.** Clark's fundamental
+equation (necessity), as C. W. Clark states it in *Mathematical Bioeconomics*, 2nd ed., Wiley,
+1990, Chapter 2 (not read; unverified), in the form to prove here: let the net growth $F$ be
+concave on $[0, \infty)$ with $F(0) = F(K) = 0$, let the unit harvest cost $c$ be continuous
 on $[0, K]$, let $p$ be the price, $\delta > 0$ the discount rate and $h_{\max}$ the harvest
 capacity. The payoff of a harvest rate $h$ along a stock path $x$ is the discounted net revenue
 $J(h, x) = \int_0^\infty e^{-\delta t}\,\bigl(p - c(x(t))\bigr)\,h(t)\,dt$. A pair $(h, x)$ is
@@ -458,8 +463,10 @@ theorem_wanted clark_fundamental_equation (F c : ℝ → ℝ) (K p δ hmax xs dF
         harvestPayoff h x ≤ harvestPayoff (fun _ => F xs) (fun _ => xs)) →
       dF - dc * F xs / (p - c xs) = δ
 
-/-- **Clark's fundamental equation (sufficiency), as a statement to prove.** Let the net growth
-$F$ be concave on $[0, \infty)$ with $F(0) = F(K) = 0$, let the unit harvest cost $c$ be
+/-- **Clark's fundamental equation (sufficiency), as a statement to prove.** Clark's fundamental
+equation (sufficiency), as C. W. Clark states it in *Mathematical Bioeconomics*, 2nd ed., Wiley,
+1990, Chapter 2 (not read; unverified), in the form to prove here: let the net growth $F$ be
+concave on $[0, \infty)$ with $F(0) = F(K) = 0$, let the unit harvest cost $c$ be
 continuous on $[0, K]$ with $c(x) < p$ there, where $p$ is the price, let
 $\delta > 0$ be the discount rate, and let $F$ and $c$ be differentiable at every
 $x \in (0, K)$ with derivatives $F'(x)$ and $c'(x)$. The payoff of a harvest rate $h$ along a
@@ -491,8 +498,10 @@ theorem_wanted clark_stationary_optimal_of_fundamental_equation (F c dF dc : ℝ
     ∀ h x, IsAdmissibleHarvest F hmax xs h x →
       harvestPayoff h x ≤ harvestPayoff (fun _ => F xs) (fun _ => xs)
 
-/-- **Clark's bioeconomic extinction theorem, as a statement to prove.** Let the net growth $F$
-be concave on $[0, \infty)$ with $F(0) = F(K) = 0$ and right derivative $r$ at $0$, let the unit
+/-- **Clark's bioeconomic extinction theorem, as a statement to prove.** Clark's extinction
+result, as C. W. Clark states it in *Mathematical Bioeconomics*, 2nd ed., Wiley, 1990, Chapter 2
+(not read; unverified), in the form to prove here: let the net growth $F$ be concave on
+$[0, \infty)$ with $F(0) = F(K) = 0$ and right derivative $r$ at $0$, let the unit
 harvest cost be a constant $c_0$ below the price $p$, let the discount rate satisfy $\delta > r$,
 let the harvest capacity $h_{\max}$ exceed $F(x)$ for every $x \in [0, K]$, and let
 $x_0 \in [0, K]$. The payoff of a harvest rate $h$ is the discounted net revenue
