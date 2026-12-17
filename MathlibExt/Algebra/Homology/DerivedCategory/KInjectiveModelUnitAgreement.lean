@@ -46,8 +46,7 @@ private theorem unitIsIsoAtActualKInjective (I : CochainComplex C ℤ) [I.IsKInj
   let M : HomotopyCategory.KInjectiveResolution.Model C :=
     ⟨(HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I,
       CochainComplex.IsKInjective.rightOrthogonal I⟩
-  exact (HomotopyCategory.KInjectiveResolution.derives C F)
-    .isIso_of_isRightDerivedFunctor η M
+  exact (HomotopyCategory.KInjectiveResolution.derives C F).isIso_of_isRightDerivedFunctor η M
 
 /-- Instantiate the total-right-derived functor using the
 K-injective factory. This does not define a new derivation engine. -/
@@ -108,9 +107,12 @@ theorem rightDerivedKInjectiveModelIso_localized_unit
         RF.map (L.map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map u)) =
       η.app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I) := by
   let e := localizedModelIso L u
+  simp only [rightDerivedKInjectiveModelIso, Iso.trans_hom, Iso.symm_hom,
+    Functor.mapIso_inv, asIso_hom]
+  rw [Category.assoc, ← RF.map_comp]
   change η.app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I) ≫
-    RF.map e.inv ≫ RF.map e.hom = _
-  rw [← RF.map_comp, e.inv_hom_id, RF.map_id, Category.comp_id]
+    RF.map (e.inv ≫ e.hom) = _
+  rw [e.inv_hom_id, RF.map_id, Category.comp_id]
 
 /-- The supplied model augmentation retains the original universal unit. -/
 @[reassoc]
@@ -120,8 +122,9 @@ theorem rightDerivedKInjectiveModelIso_unit
         (rightDerivedKInjectiveModelIso F L RF η u).hom =
       η.app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj A) := by
   let e := RF.mapIso (localizedModelIso L u)
+  have he : e.hom = RF.map (L.map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map u)) := rfl
   apply (cancel_mono e.hom).1
-  rw [Category.assoc, rightDerivedKInjectiveModelIso_localized_unit]
+  rw [he, Category.assoc, rightDerivedKInjectiveModelIso_localized_unit]
   exact η.naturality ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map u)
 
 /-- Agreement is natural for the maps between two supplied models
@@ -142,16 +145,26 @@ theorem rightDerivedKInjectiveModelIso_naturality
   have hL : L.map (q.map uA) ≫ L.map (q.map t) =
       L.map (q.map f) ≫ L.map (q.map uB) := by
     rw [← L.map_comp, ← L.map_comp, hq]
+  have heB : eB.hom = RF.map (L.map (q.map uB)) := rfl
   apply (cancel_mono eB.hom).1
+  rw [heB]
   calc
-    (F.map (q.map t) ≫ (rightDerivedKInjectiveModelIso F L RF η uB).hom) ≫ eB.hom =
-      F.map (q.map t) ≫ η.app (q.obj J) := by
-        rw [Category.assoc, rightDerivedKInjectiveModelIso_localized_unit]
+    (F.map (q.map t) ≫ (rightDerivedKInjectiveModelIso F L RF η uB).hom) ≫
+        RF.map (L.map (q.map uB)) = F.map (q.map t) ≫ η.app (q.obj J) := by
+      rw [Category.assoc, rightDerivedKInjectiveModelIso_localized_unit]
     _ = η.app (q.obj I) ≫ RF.map (L.map (q.map t)) := η.naturality (q.map t)
     _ = ((rightDerivedKInjectiveModelIso F L RF η uA).hom ≫
-        RF.map (L.map (q.map f))) ≫ eB.hom := by
-      rw [Category.assoc, ← RF.map_comp, ← hL, RF.map_comp,
-        ← Category.assoc, rightDerivedKInjectiveModelIso_localized_unit]
+        RF.map (L.map (q.map uA))) ≫ RF.map (L.map (q.map t)) := by
+      rw [rightDerivedKInjectiveModelIso_localized_unit]
+    _ = (rightDerivedKInjectiveModelIso F L RF η uA).hom ≫
+        (RF.map (L.map (q.map uA)) ≫ RF.map (L.map (q.map t))) := Category.assoc _ _ _
+    _ = (rightDerivedKInjectiveModelIso F L RF η uA).hom ≫
+        RF.map (L.map (q.map uA) ≫ L.map (q.map t)) := by rw [RF.map_comp]
+    _ = (rightDerivedKInjectiveModelIso F L RF η uA).hom ≫
+        RF.map (L.map (q.map f) ≫ L.map (q.map uB)) := by rw [hL]
+    _ = ((rightDerivedKInjectiveModelIso F L RF η uA).hom ≫
+        RF.map (L.map (q.map f))) ≫ RF.map (L.map (q.map uB)) := by
+      rw [RF.map_comp, Category.assoc]
 
 /-- Canonical model agreement instantiates the total-right
 derived functor and its unit using the factory. -/
