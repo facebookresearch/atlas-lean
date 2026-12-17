@@ -18,17 +18,23 @@ where $\gamma$ is the Euler–Mascheroni constant and $\xi'(u) = \frac{\xi}{u\xi
 
 ## Depends on
 
+
 - [Dickman–de Bruijn functions](../../../Analysis/special-functions/elementary-transcendental-functions/dickman-de-bruijn-function/is-dickman-de-bruijn.md)
+- [Existence and uniqueness of the positive Dickman saddle point](dickman-positive-saddle-point.md)
 
 ## Proof depends on
+
 
 - [Dickman–de Bruijn functions](../../../Analysis/special-functions/elementary-transcendental-functions/dickman-de-bruijn-function/is-dickman-de-bruijn.md)
 - [Delay differential equation of the Dickman–de Bruijn function](../../../Analysis/special-functions/elementary-transcendental-functions/dickman-de-bruijn-function/delay-eq.md)
 - [Existence and uniqueness of the Dickman–de Bruijn function](../../../Analysis/special-functions/elementary-transcendental-functions/dickman-de-bruijn-function/exists-unique-is-dickman-de-bruijn.md)
+- [Entire Laplace transform of the Dickman function](dickman-entire-laplace-transform.md)
 
 ## Expansion
 
-Break the proof into: (1) computing the Laplace transform of $\rho(u)$ from the delay differential equation $u\rho'(u) + \rho(u - 1) = 0$ as $\hat{\rho}(s) = \int_0^\infty \rho(u) e^{-su}\,du = \exp\bigl(\gamma + \int_0^s \frac{e^{-t} - 1}{t}\,dt\bigr)$ (valid as an entire function of $s \in \mathbb{C}$); (2) proving the existence, uniqueness, and asymptotic expansion $\xi(u) = \log u + \log\log u + \frac{\log\log u}{\log u} + O\bigl(\frac{(\log\log u)^2}{(\log u)^2}\bigr)$ of the saddle point $e^\xi - 1 = u\xi$ for $u > 1$; (3) shifting the Laplace inversion contour $\rho(u) = \frac{1}{2\pi i} \int_{c - i\infty}^{c + i\infty} \hat{\rho}(s) e^{su}\,ds$ to the vertical line $\operatorname{Re}(s) = -\xi(u)$ and evaluating the saddle-point Gaussian integral near $s = -\xi(u)$ while bounding the tail $| \operatorname{Im}(s) | \ge \delta$; and (4) substituting the asymptotic expansion of $\xi(u)$ into $\exp(-u\xi + \int_0^\xi \frac{e^t - 1}{t}\,dt)$ to obtain the explicit elementary form.
+1. Derive the refined expansion $\xi(u)=L+\ell+\ell/L+O((\ell/L)^2)$ as $u\to\infty$, where $L=\log u$ and $\ell=\log L$ and all logarithms are natural.
+2. Justify evaluating the inverse Laplace integral on the line $\operatorname{Re}(s)=-\xi(u)$, either directly by inversion on that line or by a justified contour shift. For a suitable cutoff $\delta>0$ that may depend on $u$, evaluate the local Gaussian contribution for $|\operatorname{Im}(s)|<\delta$, identify the prefactor in terms of $\xi'(u)$, and bound the complementary integral for $|\operatorname{Im}(s)|\ge\delta$ to obtain the relative $O(1/u)$ error.
+3. Substitute the refined expansion into $-u\xi(u)+\int_0^{\xi(u)}(e^t-1)/t\,dt$, with the integrand extended by continuity at zero. Control the integral and the logarithm of the prefactor to obtain the elementary exponent $-u\bigl(L+\ell-1+(\ell-1)/L+O((\ell/L)^2)\bigr)$.
 
 ## Sources
 
