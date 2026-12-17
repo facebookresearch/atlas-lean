@@ -67,10 +67,10 @@ private theorem isIso_shift_map_mor₁_of_isZero {D : Type u'} {A : Type u} [Cat
     [F.ShiftSequence ℤ] (T : Triangle D) (hT : T ∈ distTriang D) (i : ℤ)
     (h₁ : IsZero ((F.shift (i - 1)).obj T.obj₃)) (h₂ : IsZero ((F.shift i).obj T.obj₃)) :
     IsIso ((F.shift i).map T.mor₁) := by
-  have : Epi ((F.shift i).map T.mor₁) := by
+  letI : Epi ((F.shift i).map T.mor₁) := by
     rw [F.homologySequence_epi_shift_map_mor₁_iff T hT i]
     exact h₂.eq_of_tgt _ _
-  have : Mono ((F.shift i).map T.mor₁) := by
+  letI : Mono ((F.shift i).map T.mor₁) := by
     rw [F.homologySequence_mono_shift_map_mor₁_iff T hT (i - 1) i (by omega)]
     exact h₁.eq_of_src _ _
   exact isIso_of_mono_of_epi _
@@ -83,10 +83,10 @@ private theorem isIso_shift_map_mor₂_of_isZero {D : Type u'} {A : Type u} [Cat
     [F.ShiftSequence ℤ] (T : Triangle D) (hT : T ∈ distTriang D) (i : ℤ)
     (h₁ : IsZero ((F.shift i).obj T.obj₁)) (h₂ : IsZero ((F.shift (i + 1)).obj T.obj₁)) :
     IsIso ((F.shift i).map T.mor₂) := by
-  have : Epi ((F.shift i).map T.mor₂) := by
+  letI : Epi ((F.shift i).map T.mor₂) := by
     rw [F.homologySequence_epi_shift_map_mor₂_iff T hT i (i + 1) rfl]
     exact h₂.eq_of_tgt _ _
-  have : Mono ((F.shift i).map T.mor₂) := by
+  letI : Mono ((F.shift i).map T.mor₂) := by
     rw [F.homologySequence_mono_shift_map_mor₂_iff T hT i]
     exact h₁.eq_of_src _ _
   exact isIso_of_mono_of_epi _
@@ -117,9 +117,9 @@ lemma isIso_homologyMap_truncGEπ_app (c i : ℤ) (hi : c ≤ i) (X : DerivedCat
 natural isomorphism `τ^{<c} ⋙ H^i ≅ H^i` for `i < c`. -/
 def truncLTCompHomologyFunctorIso (c i : ℤ) (hi : i < c) :
     TStructure.t.truncLT c ⋙ homologyFunctor C i ≅ homologyFunctor C i :=
-  have : ∀ X : DerivedCategory C, IsIso ((Functor.whiskerRight (TStructure.t.truncLTι c)
+  letI : ∀ X : DerivedCategory C, IsIso ((Functor.whiskerRight (TStructure.t.truncLTι c)
       (homologyFunctor C i)).app X) := isIso_homologyMap_truncLTι_app c i hi
-  have := NatIso.isIso_of_isIso_app
+  letI := NatIso.isIso_of_isIso_app
     (Functor.whiskerRight (TStructure.t.truncLTι c) (homologyFunctor C i))
   asIso (Functor.whiskerRight (TStructure.t.truncLTι c) (homologyFunctor C i)) ≪≫
     (homologyFunctor C i).leftUnitor
@@ -128,9 +128,9 @@ def truncLTCompHomologyFunctorIso (c i : ℤ) (hi : i < c) :
 natural isomorphism `H^i ≅ τ^{≥c} ⋙ H^i` for `c ≤ i`. -/
 def truncGECompHomologyFunctorIso (c i : ℤ) (hi : c ≤ i) :
     homologyFunctor C i ≅ TStructure.t.truncGE c ⋙ homologyFunctor C i :=
-  have : ∀ X : DerivedCategory C, IsIso ((Functor.whiskerRight (TStructure.t.truncGEπ c)
+  letI : ∀ X : DerivedCategory C, IsIso ((Functor.whiskerRight (TStructure.t.truncGEπ c)
       (homologyFunctor C i)).app X) := isIso_homologyMap_truncGEπ_app c i hi
-  have := NatIso.isIso_of_isIso_app
+  letI := NatIso.isIso_of_isIso_app
     (Functor.whiskerRight (TStructure.t.truncGEπ c) (homologyFunctor C i))
   (homologyFunctor C i).leftUnitor.symm ≪≫
     asIso (Functor.whiskerRight (TStructure.t.truncGEπ c) (homologyFunctor C i))
@@ -154,8 +154,8 @@ def truncGELTIsoHomologyFunctorCompSingleFunctor (q : ℤ) :
   have hG : ∀ X : DerivedCategory C,
       (singleFunctor C q).essImage ((TStructure.t.truncGELT q (q + 1)).obj X) := by
     intro X
-    have : ((TStructure.t.truncGELT q (q + 1)).obj X).IsLE q := by
-      have h : TStructure.t.IsLE ((TStructure.t.truncGELT q (q + 1)).obj X) (q + 1 - 1) :=
+    letI : ((TStructure.t.truncGELT q (q + 1)).obj X).IsLE q := by
+      letI h : TStructure.t.IsLE ((TStructure.t.truncGELT q (q + 1)).obj X) (q + 1 - 1) :=
         inferInstance
       simpa using h
     obtain ⟨Y, ⟨e⟩⟩ := exists_iso_singleFunctor_obj_of_isGE_of_isLE
@@ -178,14 +178,14 @@ namespace Plus
 composing it with the fully faithful inclusion `D⁺(C) ⥤ D(C)` is the single functor into
 `D(C)`. -/
 instance (q : ℤ) : (singleFunctor C q).Faithful :=
-  have : (singleFunctor C q ⋙ Plus.ι).Faithful :=
+  letI : (singleFunctor C q ⋙ Plus.ι).Faithful :=
     inferInstanceAs (DerivedCategory.singleFunctor C q).Faithful
   Functor.Faithful.of_comp _ Plus.ι
 
 /-- **The single functor into the bounded below derived category is full**, because composing it
 with the fully faithful inclusion `D⁺(C) ⥤ D(C)` is the single functor into `D(C)`. -/
 instance (q : ℤ) : (singleFunctor C q).Full :=
-  have : (singleFunctor C q ⋙ Plus.ι).Full :=
+  letI : (singleFunctor C q ⋙ Plus.ι).Full :=
     inferInstanceAs (DerivedCategory.singleFunctor C q).Full
   Functor.Full.of_comp_faithful _ Plus.ι
 
@@ -217,9 +217,9 @@ lemma isIso_homologyMap_truncGEπ_app (c i : ℤ) (hi : c ≤ i) (X : Plus C) :
 bounded below derived category. -/
 def truncLTCompHomologyFunctorIso (c i : ℤ) (hi : i < c) :
     TStructure.t.truncLT c ⋙ homologyFunctor C i ≅ homologyFunctor C i :=
-  have : ∀ X : Plus C, IsIso ((Functor.whiskerRight (TStructure.t.truncLTι c)
+  letI : ∀ X : Plus C, IsIso ((Functor.whiskerRight (TStructure.t.truncLTι c)
       (homologyFunctor C i)).app X) := isIso_homologyMap_truncLTι_app c i hi
-  have := NatIso.isIso_of_isIso_app
+  letI := NatIso.isIso_of_isIso_app
     (Functor.whiskerRight (TStructure.t.truncLTι c) (homologyFunctor C i))
   asIso (Functor.whiskerRight (TStructure.t.truncLTι c) (homologyFunctor C i)) ≪≫
     (homologyFunctor C i).leftUnitor
@@ -228,9 +228,9 @@ def truncLTCompHomologyFunctorIso (c i : ℤ) (hi : i < c) :
 the bounded below derived category. -/
 def truncGECompHomologyFunctorIso (c i : ℤ) (hi : c ≤ i) :
     homologyFunctor C i ≅ TStructure.t.truncGE c ⋙ homologyFunctor C i :=
-  have : ∀ X : Plus C, IsIso ((Functor.whiskerRight (TStructure.t.truncGEπ c)
+  letI : ∀ X : Plus C, IsIso ((Functor.whiskerRight (TStructure.t.truncGEπ c)
       (homologyFunctor C i)).app X) := isIso_homologyMap_truncGEπ_app c i hi
-  have := NatIso.isIso_of_isIso_app
+  letI := NatIso.isIso_of_isIso_app
     (Functor.whiskerRight (TStructure.t.truncGEπ c) (homologyFunctor C i))
   (homologyFunctor C i).leftUnitor.symm ≪≫
     asIso (Functor.whiskerRight (TStructure.t.truncGEπ c) (homologyFunctor C i))
@@ -256,8 +256,8 @@ def truncGELTIsoHomologyFunctorCompSingleFunctor (q : ℤ) :
   have hG : ∀ X : Plus C,
       (singleFunctor C q).essImage ((TStructure.t.truncGELT q (q + 1)).obj X) := by
     intro X
-    have : ((TStructure.t.truncGELT q (q + 1)).obj X).IsLE q := by
-      have h : TStructure.t.IsLE ((TStructure.t.truncGELT q (q + 1)).obj X) (q + 1 - 1) :=
+    letI : ((TStructure.t.truncGELT q (q + 1)).obj X).IsLE q := by
+      letI h : TStructure.t.IsLE ((TStructure.t.truncGELT q (q + 1)).obj X) (q + 1 - 1) :=
         inferInstance
       simpa using h
     obtain ⟨Y, ⟨e⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE

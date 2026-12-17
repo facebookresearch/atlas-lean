@@ -101,7 +101,7 @@ theorem isActionDistribution_deviate (hμ : M.IsActionDistribution μ) [IsProbab
   · rw [deviate_of_ne hk]
     exact hμ k
 
-theorem integral_deviate_self [IsFiniteMeasure (μ j)] [IsFiniteMeasure ν] {f : ℝ → ℝ}
+theorem integral_deviate_self {f : ℝ → ℝ}
     (hf : Integrable f (μ j)) (hfν : Integrable f ν) {ε : ℝ} (hε : ε ∈ Icc 0 (M.n j)) :
     ∫ u, f u ∂M.deviate μ j ν ε j = (1 - ε / M.n j) * ∫ u, f u ∂μ j + ε * ∫ u, f u ∂ν := by
   have hn := M.n_pos j

@@ -48,7 +48,7 @@ private lemma binomial (b q j e : ℕ) : (b * q + j) ^ e = b ^ e * q ^ e +
   simp only [Nat.sub_self, pow_zero, mul_one, choose_self, Nat.cast_id, mul_pow]
   rw [add_comm]; congr 1; apply sum_congr rfl; intro l _; ring
 
-private lemma masked_binomial (b N j e : ℕ) [NeZero b] (r : ZMod b) :
+private lemma masked_binomial (b N j e : ℕ) (r : ZMod b) :
     (∑ q ∈ range N, if ((b.digits q).sum : ZMod b) = r then (b * q + j) ^ e else 0) =
       b ^ e * weight b N e r +
         ∑ l ∈ range e, (b ^ l * j ^ (e - l) * e.choose l) * weight b N l r := by
