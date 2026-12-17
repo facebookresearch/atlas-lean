@@ -131,9 +131,16 @@ example : HomogeneousLocalization.val
   simp [chartValue, MvPolynomial.support_X_pow, MvPolynomial.coeff_X_pow, monomialWeight,
     default_eq, x₀]
 
+omit [IsAlgClosed K] [CharZero K] in
+/-- `x₀` has character `1`, its weight. -/
+theorem x₀_mem :
+    (MvPolynomial.X x₀ : cyclicPolynomialRing K 1 1) ∈ characterSpace K 1 ![1, 2] 1 1 := by
+  intro a
+  rw [diagonalHom_X]
+  simp [x₀]
+
 /-- On the character-`1` polynomials, the comparison sends `x₀` to `x₀`. -/
-example (h : (MvPolynomial.X x₀ : cyclicPolynomialRing K 1 1) ∈ characterSpace K 1 ![1, 2] 1 1) :
-    ((weighted_chart_comparison K 1 ![1, 2] weights_pos 1).twistingIso 1 ⟨_, h⟩ :
+example : ((weighted_chart_comparison K 1 ![1, 2] weights_pos 1).twistingIso 1 ⟨_, x₀_mem K⟩ :
       ordinaryChart K 1 1) =
       algebraMap (MvPolynomial (Fin 2) K) (ordinaryChart K 1 1) (MvPolynomial.X 0) := by
   rw [(weighted_chart_comparison K 1 ![1, 2] weights_pos 1).twisting_normalization]
