@@ -28,36 +28,18 @@ gives $\delta_{\bar\sigma} = \delta_\sigma$ and $\xi_{\bar\sigma} = \xi_\sigma$.
 
 ## Expansion
 
-This node is still to be broken down. The proof is a transcendence argument in the periodic case of
-linear forms in logarithms, after the method of Gel'fond and Baker in the variant of Philippon and
-Waldschmidt that extrapolates on derivations, with an auxiliary section in place of an auxiliary
-function (§4.4, p. 14). A good expansion states and links, following Gaudron and Rémond:
+The first reductions (§4.3, pp. 13–14) are the [elliptic normalization](elliptic-period-normalization.md), followed by the [matrix lemma](matrix-lemma-for-polarized-abelian-varieties.md) for $g=1$, and [invariance under finite extension](period-data-under-base-change.md). The [algebraic jet definition](algebraic-section-jet.md) and the [finite-place jet bound](finite-place-jet-integrality.md) give the local integrality step in §§6.6–6.7.
 
-- the first reductions (§4.3, pp. 13–14): the case $g = 1$, which follows from the [matrix lemma for
-  polarized abelian varieties](matrix-lemma-for-polarized-abelian-varieties.md), and the
-  invariance of the statement under finite extensions of $k$;
-- §6.1 (pp. 16–17): cubist metrics on $L_\sigma$, Moret-Bailly models of $(A, L)$, the adelic hermitian bundles
-  $\overline{H_n}$ of global sections of $L^{\otimes n}$ and Bost's formula for their slope,
-  and the relation between the cubist norm of a section and its theta
-  function;
-- §6.2 (p. 17): the parameters $n$, $T$, $\theta = (\log 2)/\pi$, $\varepsilon_\sigma = (6 \sqrt2 -
-  8) g^{-g} \xi_\sigma$, $T_\sigma$, and Proposition 6.1, from Nakamaye's multiplicity estimate;
-- §6.3 (pp. 18–19): the twisted adelic bundle $\overline{H_{n,\alpha}}$ (Définition 6.2), the Cauchy
-  inequality of Lemme 6.3, Gromov's lemma and the lower bound of
-  Proposition 6.4 for its slope;
-- §6.4 (pp. 19–20): the rank estimate of Proposition 6.5;
-- §6.5 (p. 20): the Siegel lemma of Bombieri and Vaaler and the auxiliary section of Proposition
-  6.6;
-- §6.6 (pp. 20–21): analytic extrapolation through the [analytic interpolation
-  lemma](analytic-interpolation.md), the algebraic jets of sections, and Proposition 6.7, which uses
-  the [lower bound for an avoidance minimum](avoidance-minimum-lower-bound.md);
-- §6.7 (p. 22): the height of the first nonzero jet, with the integrality of jets at the finite
-  places;
-- §6.8 (pp. 22–24): Bost's bound for the maximal slope of symmetric powers, the main
-  inequality (14), the [elementary bound for a quadratic inequality](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-of-sub-mul-sqrt-le.md), and
-  Proposition 6.8, which bounds $\aleph_1$ with the [maximal slope of the cotangent
-  space](maximal-slope-of-the-cotangent-space.md) and the matrix lemma, followed by the numerical
-  estimates for $x \le 1/2141$ and for $x \le 1/\sqrt{2}$.
+The remaining proof follows the periodic case of linear forms in logarithms (§4.4, p. 14): the Philippon–Waldschmidt variant of Gel'fond–Baker extrapolates derivatives, here of an auxiliary section rather than an auxiliary function. The remaining steps are:
+
+- §6.1 (pp. 16–17): the cubist metrics on $L_\sigma$, Moret-Bailly models, the adelic hermitian bundles $\overline{H_n}$ of global sections, Bost's formula for their slopes, and the cubist norm formula in terms of theta functions.
+- §6.2 (p. 17): the parameters $n$, $T$, $\theta=(\log 2)/\pi$, $\varepsilon_\sigma=(6\sqrt{2}-8)g^{-g}\xi_\sigma$, and $T_\sigma$, and the multiplicity argument from Nakamaye giving Proposition 6.1.
+- §6.3 (pp. 18–19): the twisted adelic bundle $\overline{H_{n,\alpha}}$ of Definition 6.2, the Cauchy inequality of Lemma 6.3, Gromov's norm comparison, and the slope lower bound in Proposition 6.4.
+- §6.4 (pp. 19–20): the rank estimate in Proposition 6.5.
+- §6.5 (p. 20): the Bombieri–Vaaler Siegel lemma and the auxiliary section in Proposition 6.6.
+- §6.6 (pp. 20–21): apply the [analytic interpolation lemma](analytic-interpolation.md) to extrapolate the derivatives, and use the [avoidance-minimum lower bound](avoidance-minimum-lower-bound.md) to obtain the archimedean jet estimate in Proposition 6.7.
+- §6.7 (p. 22): bound the jet at the remaining archimedean places and combine those bounds, Proposition 6.7, and the finite-place estimate into the upper bound (11) for the height of the first nonzero jet.
+- §6.8 (pp. 22–24): use Bost's maximal-slope bound for symmetric powers to obtain the main inequality (14), apply the [elementary quadratic bound](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-of-sub-mul-sqrt-le.md), and bound $\aleph_1$ in Proposition 6.8 using the [maximal cotangent slope](maximal-slope-of-the-cotangent-space.md) and the matrix lemma. The concluding numerical estimates treat $x\le 1/2141$ and the general range $x\le 1/\sqrt{2}$ for $g\ge 2$.
 
 ## Depends on
 
@@ -72,6 +54,7 @@ function (§4.4, p. 14). A good expansion states and links, following Gaudron an
 
 ## Proof depends on
 
+
 - [Matrix lemma for polarized abelian varieties](matrix-lemma-for-polarized-abelian-varieties.md),
   for the case $g = 1$ and in Proposition 6.8
 - [Maximal slope of the cotangent space of a polarized abelian variety](maximal-slope-of-the-cotangent-space.md),
@@ -81,6 +64,10 @@ function (§4.4, p. 14). A good expansion states and links, following Gaudron an
 - [An elementary bound for a quadratic inequality](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-of-sub-mul-sqrt-le.md), in §6.8
 - [The stable Faltings height is invariant under finite extension](../../stable-faltings-height/faltings-height-field-base-change.md),
   for the reduction to a finite extension of $k$
+- [Elliptic avoidance minima in the principal polarization](elliptic-period-normalization.md)
+- [Finite-extension invariance of the period bound data](period-data-under-base-change.md)
+- [Algebraic jet of a section along a smooth closed section](algebraic-section-jet.md)
+- [Finite-place norm bound for the first nonzero jet](finite-place-jet-integrality.md)
 
 ## Sources
 
