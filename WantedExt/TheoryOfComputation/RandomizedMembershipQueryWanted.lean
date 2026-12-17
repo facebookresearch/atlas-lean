@@ -47,12 +47,17 @@ def predictionTree {n : ℕ} : (t : DecisionTree (Input n)) → LeafLabels n t �
   | .leaf _, h, x => .leaf (h x)
   | .node y t u, h, x => .node y (predictionTree t h.1 x) (predictionTree u h.2 x)
 
-/-- Ordered queries, retaining repetitions. -/
+/-- The queries of a decision tree on a concept $f$: the input labels of the internal nodes on the
+path that, at a node labelled $x$, continues to the first subtree if $f(x)$ is true and to the
+second otherwise, in order and with repetitions (the empty list at a leaf). -/
 def queries {n : ℕ} : DecisionTree (Input n) → (Input n → Bool) → List (Input n)
   | .leaf _, _ => []
   | .node x t u, f => x :: (if f x then queries t f else queries u f)
 
-/-- Queries along a structural path selected by an arbitrary answer stream. -/
+/-- The path queries of a decision tree for an answer stream $a : \mathbb{N} \to \{true, false\}$:
+the input labels of the internal nodes on the path that, at the $k$-th internal node met ($k = 0, 1,
+\dots$), continues to the first subtree exactly when $a(k)$ is true, in order (the empty list at a
+leaf). -/
 def pathQueries {n : ℕ} : DecisionTree (Input n) → (ℕ → Bool) → List (Input n)
   | .leaf _, _ => []
   | .node x t u, a => x :: (if a 0 then pathQueries t (fun i => a (i + 1))
@@ -70,8 +75,12 @@ noncomputable def cubeLaw (n : ℕ) : Measure (Input n) :=
 noncomputable def sampleLaw (n m : ℕ) : Measure (Fin m → Input n) :=
   Measure.pi (fun _ : Fin m => cubeLaw n)
 
-/-- Measurable randomized execution with strict uniform-error failure probability at most `δ`.
-The normalization condition makes `μ` a probability distribution. -/
+/-- A family $T$ of query trees indexed by seeds learns the concept class $C$ with error
+$\varepsilon$ and failure probability $\delta$ under the measure $\mu$ on seeds when $\mu$ is a
+probability measure and, for every $f \in C$, the map $\omega \mapsto T_\omega(f)$ sending a seed to
+the hypothesis output on $f$ is measurable and $\mu\{\omega : \mathrm{err}(f, T_\omega(f)) >
+\varepsilon\} \le \delta$, where $\mathrm{err}(f, h)$ is the probability, for $x$ uniform on
+$\{true, false\}^n$, that $h(x) \ne f(x)$. -/
 def LearnsQueries {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (T : Ω → QueryTree n) (C : ConceptClass (Input n) Bool) (ε δ : ℝ≥0) : Prop :=
   IsProbabilityMeasure μ ∧
