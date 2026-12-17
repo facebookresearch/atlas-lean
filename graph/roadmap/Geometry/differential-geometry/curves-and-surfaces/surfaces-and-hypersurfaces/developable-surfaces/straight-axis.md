@@ -4,11 +4,9 @@ Let $F$ be a smooth bijection of the entire Euclidean plane onto a smooth embedd
 
 ## Expansion
 
-- For any $p,q\in\mathbb R^2$, the space chord satisfies $|F(p)-F(q)|\le |p-q|$: the image of the planar segment furnishes a path of that length between its ends.
-- Write $F(u,v)=(w,z)$ with $w\in\mathbb R^2$. Comparing with both anchors $(0,\pm A)$ gives $|w|^2+(z\mp A)^2\le u^2+(v\mp A)^2$. After cancellation of $A^2$, the two inequalities as $A\to\infty$ force $z=v$.
-- For fixed $u$, compare the images of $(u,v_1)$ and $(u,v_2)$. Their height difference already exhausts the chord bound, so their horizontal components agree. Hence $F(u,v)=(c(u),v)$; since $v$ ranges over all reals each such image is a whole line. Merely prescribing a finite straight segment does not give the two distant anchors.
-- The transverse section $c$ is a smooth embedded unit-speed plane curve. Conversely any such $c$ on all of $\mathbb R$ gives an intrinsic isometry $(u,v)\mapsto(c(u),v)$ onto its image: its coordinate velocities are orthonormal, even when $c$ bends.
-- In particular, take $c$ to be a parabola parametrised by arclength on all of $\mathbb R$. Its cylinder is intrinsically a plane but not congruent to one: in the ruling direction its principal curvature is zero, whereas along the transverse section the bend at the vertex is nonzero. This is a bijective bending, not a periodic wrapping of the plane.
+- The height argument requires anchors arbitrarily far in both directions along the straight axis. A finite straight segment does not supply those anchors.
+- Show that the transverse section $c:\mathbb R\to\mathbb R^2$ is a smooth embedding (a smooth immersion that is a homeomorphism onto its image) with $\lVert c'(u)\rVert=1$ at every $u\in\mathbb R$. Conversely, for every such $c$, show that $(u,v)\mapsto(c(u),v)$ is a smooth bijection onto an embedded surface and preserves curve lengths because its two coordinate velocities are orthonormal.
+- Show that the entire parabola admits a bijective arclength parametrization on $\mathbb R$, so its cylinder gives a bijective bending rather than a periodic wrapping. Show that the cylinder is intrinsically isometric to the plane but not congruent to it: the ruling direction has zero principal curvature, while the transverse principal curvature is nonzero at the vertex of the parabolic section.
 
 ## Depends on
 
@@ -16,8 +14,12 @@ Let $F$ be a smooth bijection of the entire Euclidean plane onto a smooth embedd
 
 ## Proof depends on
 
+
 - [Straight segments and a test for flatness](ruled-patches.md)
 - [Metric in local coordinates](../../../differentiable-manifolds/riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
+- [A curve-length-preserving map does not stretch chords](length-preserving-chord-bound.md)
+- [A whole straight axis fixes the height](whole-axis-height-preservation.md)
+- [Vertical fibers map onto whole vertical lines](vertical-fibers-are-whole-lines.md)
 
 ## Sources
 
