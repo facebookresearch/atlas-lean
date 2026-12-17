@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.Ramanujan.Part1Ch2
 
 namespace Entry7Example5Alternating
 
-private lemma arctan_sub_of_nonneg {x y : ℝ} (_hx : 0 ≤ x) (hy : 0 ≤ y) (h : y ≤ x) :
+private lemma arctan_sub_of_nonneg {x y : ℝ} (hy : 0 ≤ y) (h : y ≤ x) :
     Real.arctan x - Real.arctan y = Real.arctan ((x - y) / (1 + x * y)) := by
   have htan : Real.tan (Real.arctan x - Real.arctan y) = (x - y) / (1 + x * y) := by
     rw [Real.tan_sub (Or.inl ⟨Real.arctan_ne_mul_pi_div_two, Real.arctan_ne_mul_pi_div_two⟩),
@@ -44,7 +44,7 @@ private lemma arctan_sub_of_nonneg {x y : ℝ} (_hx : 0 ≤ x) (hy : 0 ≤ y) (h
 private lemma arctan_key (n : ℕ) :
     Real.arctan (2 / (((n : ℝ) + 1) ^ 2)) = Real.arctan ((n : ℝ) + 2) - Real.arctan (n : ℝ) := by
   have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
-  have h := arctan_sub_of_nonneg (x := (n : ℝ) + 2) (y := (n : ℝ)) (by linarith) hn (by linarith)
+  have h := arctan_sub_of_nonneg (x := (n : ℝ) + 2) (y := (n : ℝ)) hn (by linarith)
   rw [h]
   congr 1
   have hne1 : (((n : ℝ) + 1) ^ 2) ≠ 0 := by positivity
@@ -103,7 +103,7 @@ private lemma err_tendsto : Filter.Tendsto
   · intro N
     have hu : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
     have hsub := arctan_sub_of_nonneg (x := (N : ℝ) + 1) (y := (N : ℝ))
-      (by linarith) hu (by linarith)
+      hu (by linarith)
     have harg : ((N : ℝ) + 1 - (N : ℝ)) / (1 + ((N : ℝ) + 1) * (N : ℝ))
         ≤ 1 / ((N : ℝ) + 1) := by
       have h1 : (0 : ℝ) < (N : ℝ) + 1 := by linarith

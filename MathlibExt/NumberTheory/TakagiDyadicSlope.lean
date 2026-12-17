@@ -68,6 +68,14 @@ private theorem prefixOnes_append (n b k : ℕ) (hb : b < 2) :
       prefixOnes (2 * n + b) k k + takagiBit (2 * n + b) ((k : ℤ) - k) from sum_range_succ ..,
     prefixOnes_append_of_le n b k k hb le_rfl, sub_self, takagiBit_append n b hb, ite_eq_left rfl]
 
+/-- For a bit `b < 2`, the binary digit sum of `2 * u + b` is that of `u` plus `b`. -/
+private theorem digits_two_sum_two_mul_add (u b : ℕ) (hb : b < 2) :
+    (Nat.digits 2 (2 * u + b)).sum = (Nat.digits 2 u).sum + b := by
+  by_cases h : b = 0 ∧ u = 0
+  · simp [h.1, h.2]
+  · rw [add_comm (2 * u) b, Nat.digits_add 2 one_lt_two b u hb (not_and_or.mp h), List.sum_cons,
+      add_comm b]
+
 private theorem prefixOnes_eq_digits (k n : ℕ) (hn : n < 2 ^ k) :
     prefixOnes n ((k : ℤ) - 1) k = (Nat.digits 2 n).sum := by
   induction k generalizing n with
@@ -82,16 +90,8 @@ private theorem prefixOnes_eq_digits (k n : ℕ) (hn : n < 2 ^ k) :
       rw [pow_succ] at hn
       omega
     have hn' : n = 2 * u + b := (Nat.div_add_mod n 2).symm
-    have hdigits : (Nat.digits 2 (2 * u + b)).sum = (Nat.digits 2 u).sum + b := by
-      have h := Nat.sum_digits_ofDigits_eq_sum (b := 2) one_lt_two
-        (L := b :: Nat.digits 2 u) (l := (b :: Nat.digits 2 u).length)
-        ⟨rfl, fun x hx => by
-          rcases List.mem_cons.mp hx with rfl | hx
-          · exact hb
-          · exact Nat.digits_lt_base one_lt_two hx⟩
-      simpa only [Nat.ofDigits_cons, Nat.ofDigits_digits, List.sum_cons, add_comm] using h
     rw [show ((k + 1 : ℕ) : ℤ) - 1 = k by omega, hn', prefixOnes_append u b k hb,
-      ih u hu, hdigits]
+      ih u hu, digits_two_sum_two_mul_add u b hb]
 
 -- Past position zero, all additional digits in the prefix are zero.
 private theorem prefixOnes_stable (n k i : ℕ) (hi : k + 1 ≤ i) :
@@ -190,20 +190,17 @@ private theorem scaled_takagi_sub (k r : ℕ) (hr : r < 2 ^ k) :
     have hu : u < 2 ^ k := by
       rw [pow_succ] at hr
       omega
-    have hw (b : ℕ) (hb : b < 2) :
-        (Nat.digits 2 (2 * u + b)).sum = (Nat.digits 2 u).sum + b := by
-      have hbound : 2 * u + b < 2 ^ (k + 1) := by rw [pow_succ]; omega
-      rw [← prefixOnes_eq_digits (k + 1) _ hbound, show ((k + 1 : ℕ) : ℤ) - 1 = k by omega,
-        prefixOnes_append u b k hb, prefixOnes_eq_digits k u hu]
     have hstep := (eq_div_iff (pow_ne_zero (k + 1) (by norm_num : (2 : ℝ) ≠ 0))).mp
       (takagiNewdef_odd_sub_even u k)
     rw [prefixOnes_eq_digits k u hu] at hstep
     rw [show ((k + 1 : ℕ) : ℤ) - 1 = k by omega, Nat.cast_succ]
     rcases Nat.mod_two_eq_zero_or_one r with h | h
-    · rw [show r = 2 * u by omega, ← Nat.add_zero (2 * u), hw 0 two_pos, add_zero]
+    · rw [show r = 2 * u by omega, ← Nat.add_zero (2 * u),
+        digits_two_sum_two_mul_add u 0 two_pos, add_zero]
       linear_combination -hstep
     · rw [show r = 2 * u + 1 by omega, show 2 * u + 1 + 1 = 2 * (u + 1) by omega,
-        takagiNewdef_even, hw 1 one_lt_two, Nat.cast_add, Nat.cast_one, pow_succ]
+        takagiNewdef_even, digits_two_sum_two_mul_add u 1 one_lt_two, Nat.cast_add, Nat.cast_one,
+        pow_succ]
       rw [takagiNewdef_even, pow_succ] at hstep
       linear_combination hstep + 2 * ih u hu
 

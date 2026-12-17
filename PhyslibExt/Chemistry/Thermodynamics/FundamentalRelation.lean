@@ -364,17 +364,8 @@ lemma euler_algebra {k : ℕ} (SU SV Sx U V T p : ℝ) (SN N mu : Fin k → ℝ)
     (hmu : ∀ i, mu i = -T * SN i)
     (he : SU * U + SV * V + ∑ i, SN i * N i = Sx) :
     U = T * Sx - p * V + ∑ i, mu i * N i := by
-  simp only [hT, hp, hmu]
-  have hsum : (∑ i, (-(1 / SU) * SN i) * N i) =
-      -(1 / SU) * (∑ i, SN i * N i) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl (fun i _ => by ring)
-  rw [hsum]
-  set c := 1 / SU with hc
-  have h1 : SU * c = 1 := by
-    rw [hc, one_div]
-    exact mul_inv_cancel₀ hSU
-  linear_combination c * he - U * h1
+  have h := firstLaw_algebra SU SV U V T p SN N mu hSU hT hp hmu
+  rwa [he] at h
 
 /-- First-law identity in total-differential-value form, at a state of the domain and for all
 increments `U'`, `V'`, `N'`: `U'` equals `T` times the total differential of `S` minus `p V'` plus
@@ -663,35 +654,28 @@ Physically meaningful on `thermoDomain 1`; elsewhere it inherits the junk values
 noncomputable def SidealGen (kB s0 : ℝ) : ThermoState 1 → ℝ :=
   fun x => Sideal kB s0 x.1 x.2.1 (x.2.2 0)
 
+/-- For `0 < x` and `0 < N`, the function `y ↦ c + a * log (y / N)` has derivative `a / x`
+at `x`. -/
+private lemma hasDerivAt_const_add_mul_log_div (c a N x : ℝ) (hx : 0 < x) (hN : 0 < N) :
+    HasDerivAt (fun y => c + a * Real.log (y / N)) (a / x) x := by
+  have hlog : HasDerivAt (fun y : ℝ => Real.log (y / N)) ((1 / N) / (x / N)) x :=
+    ((hasDerivAt_id' x).div_const N).log (div_ne_zero hx.ne' hN.ne')
+  convert (hlog.const_mul a).const_add c using 1
+  field_simp
+
 /-- `U`-slice derivative of the ideal-gas entropy. -/
 lemma sideal_dSdU_hasDerivAt (kB s0 U V N : ℝ) (hU : 0 < U) (hN : 0 < N) :
     HasDerivAt (fun u => Sideal kB s0 u V N) (3 * N * kB / (2 * U)) U := by
-  have hN0 : N ≠ 0 := ne_of_gt hN
-  have hU0 : U ≠ 0 := ne_of_gt hU
-  have hinner : HasDerivAt (fun u : ℝ => u / N) (1 / N) U :=
-    (hasDerivAt_id' U).div_const N
-  have hlog : HasDerivAt (fun u : ℝ => Real.log (u / N))
-      ((1 / N) / (U / N)) U :=
-    hinner.log (div_ne_zero hU0 hN0)
   have hfun : (fun u => Sideal kB s0 u V N) = (fun u =>
       N * kB * (Real.log (V / N) + s0) + (N * kB * (3 / 2)) *
         Real.log (u / N)) := by
     funext u
     simp only [Sideal]
     ring
-  have hbuilt : HasDerivAt (fun u =>
-      N * kB * (Real.log (V / N) + s0) + (N * kB * (3 / 2)) *
-        Real.log (u / N)) (0 + (N * kB * (3 / 2)) * ((1 / N) / (U / N)))
-      U :=
-    (hasDerivAt_const U (N * kB * (Real.log (V / N) + s0))).add
-      (hlog.const_mul (N * kB * (3 / 2)))
-  have hval : (0 + (N * kB * (3 / 2)) * ((1 / N) / (U / N))) =
-      3 * N * kB / (2 * U) := by
-    field_simp [hN0, hU0]
-    ring
   rw [hfun]
-  rw [hval] at hbuilt
-  exact hbuilt
+  convert hasDerivAt_const_add_mul_log_div (N * kB * (Real.log (V / N) + s0))
+    (N * kB * (3 / 2)) N U hU hN using 1
+  field_simp
 
 /-- The `∂S/∂U` slice partial of the ideal gas. -/
 lemma sideal_dSdU (kB s0 : ℝ) (x : ThermoState 1) (hU : 0 < x.1)
@@ -702,30 +686,15 @@ lemma sideal_dSdU (kB s0 : ℝ) (x : ThermoState 1) (hU : 0 < x.1)
 /-- `V`-slice derivative of the ideal-gas entropy. -/
 lemma sideal_dSdV_hasDerivAt (kB s0 U V N : ℝ) (hV : 0 < V) (hN : 0 < N) :
     HasDerivAt (fun v => Sideal kB s0 U v N) (N * kB / V) V := by
-  have hN0 : N ≠ 0 := ne_of_gt hN
-  have hV0 : V ≠ 0 := ne_of_gt hV
-  have hinner : HasDerivAt (fun v : ℝ => v / N) (1 / N) V :=
-    (hasDerivAt_id' V).div_const N
-  have hlog : HasDerivAt (fun v : ℝ => Real.log (v / N))
-      ((1 / N) / (V / N)) V :=
-    hinner.log (div_ne_zero hV0 hN0)
   have hfun : (fun v => Sideal kB s0 U v N) = (fun v =>
       N * kB * (3 / 2 * Real.log (U / N) + s0) + (N * kB) *
         Real.log (v / N)) := by
     funext v
     simp only [Sideal]
     ring
-  have hbuilt : HasDerivAt (fun v =>
-      N * kB * (3 / 2 * Real.log (U / N) + s0) + (N * kB) *
-        Real.log (v / N)) (0 + (N * kB) * ((1 / N) / (V / N))) V :=
-    (hasDerivAt_const V (N * kB * (3 / 2 * Real.log (U / N) + s0))).add
-      (hlog.const_mul (N * kB))
-  have hval : (0 + (N * kB) * ((1 / N) / (V / N))) = N * kB / V := by
-    field_simp [hN0, hV0]
-    ring
   rw [hfun]
-  rw [hval] at hbuilt
-  exact hbuilt
+  exact hasDerivAt_const_add_mul_log_div (N * kB * (3 / 2 * Real.log (U / N) + s0))
+    (N * kB) N V hV hN
 
 /-- The `∂S/∂V` slice partial of the ideal gas. -/
 lemma sideal_dSdV (kB s0 : ℝ) (x : ThermoState 1) (hV : 0 < x.2.1)

@@ -83,86 +83,6 @@ def chapter9Entry2SineTerm (r : ℕ) (a x : ℝ) (k : ℕ) : ℝ :=
     Real.sin (((((2 * k + 1 : ℕ) : ℝ) + a) * x)) /
       ((((2 * k + 1 : ℕ) : ℝ) + a) ^ r)
 
-private lemma summable_chapter9Entry2ConstantTerm (s : ℕ) (a : ℝ) (hs : 2 ≤ s) :
-    Summable (chapter9Entry2ConstantTerm s a) := by
-  obtain ⟨K, hK⟩ : ∃ K : ℕ, |a| < K := exists_nat_gt |a|
-  have hmajor : Summable (fun k : ℕ => (2 : ℝ) * ((((k : ℝ) + 1) ^ s)⁻¹)) := by
-    have hps : Summable (fun n : ℕ => ((((n : ℝ)) ^ s))⁻¹) :=
-      (Real.summable_nat_pow_inv (p := s)).mpr (by omega)
-    have hshift : Summable (fun n : ℕ => (((((n + 1 : ℕ)) : ℝ) ^ s))⁻¹) := by
-      have h := (summable_nat_add_iff 1).mpr hps
-      simpa using h
-    have hshift' : Summable (fun n : ℕ => (((((n : ℝ)) + 1) ^ s))⁻¹) := by
-      simpa using hshift
-    exact hshift'.mul_left 2
-  apply Summable.of_norm_bounded_eventually hmajor
-  have hev : ∀ᶠ k : ℕ in Filter.cofinite, K ≤ k := by
-    rw [Filter.eventually_cofinite]
-    have hset : {k : ℕ | ¬ K ≤ k} = Set.Iio K := by ext k; simp [Set.mem_Iio, not_le]
-    rw [hset]
-    exact Set.finite_Iio K
-  filter_upwards [hev] with k hk
-  set u : ℝ := (((2 * k + 1 : ℕ)) : ℝ) with hu_def
-  have hu_eq : u = 2 * (k : ℝ) + 1 := by rw [hu_def]; push_cast; ring
-  have hu_nonneg : (0 : ℝ) ≤ u := by rw [hu_eq]; positivity
-  have hka : |a| ≤ (k : ℝ) := le_trans (le_of_lt hK) (by exact_mod_cast hk)
-  have hbase : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-  have hlow : (k : ℝ) + 1 ≤ |u - a| := by
-    have h1 : u - |a| ≤ |u - a| := by
-      have h2 : |u| - |a| ≤ |u - a| :=
-        le_trans (le_abs_self _) (abs_abs_sub_abs_le_abs_sub u a)
-      rwa [abs_of_nonneg hu_nonneg] at h2
-    linarith
-  have hlow2 : (k : ℝ) + 1 ≤ |u + a| := by
-    have h1 : u - |a| ≤ |u + a| := by
-      have h2 : |u| - |-a| ≤ |u - -a| :=
-        le_trans (le_abs_self _) (abs_abs_sub_abs_le_abs_sub u (-a))
-      rw [abs_neg, abs_of_nonneg hu_nonneg] at h2
-      simpa using h2
-    linarith
-  have hp1 : ((k : ℝ) + 1) ^ s ≤ |u - a| ^ s := pow_le_pow_left₀ (le_of_lt hbase) hlow s
-  have hp2 : ((k : ℝ) + 1) ^ s ≤ |u + a| ^ s := pow_le_pow_left₀ (le_of_lt hbase) hlow2 s
-  have hunfold : chapter9Entry2ConstantTerm s a k
-      = 1 / (u - a) ^ s + 1 / (u + a) ^ s := by
-    unfold chapter9Entry2ConstantTerm
-    rw [hu_def]
-  have e1 : ‖(1 : ℝ) / (u - a) ^ s‖ = 1 / |u - a| ^ s := by
-    rw [norm_div, norm_one, norm_pow, Real.norm_eq_abs]
-  have e2 : ‖(1 : ℝ) / (u + a) ^ s‖ = 1 / |u + a| ^ s := by
-    rw [norm_div, norm_one, norm_pow, Real.norm_eq_abs]
-  rw [hunfold]
-  calc ‖(1 : ℝ) / (u - a) ^ s + 1 / (u + a) ^ s‖
-        ≤ ‖(1 : ℝ) / (u - a) ^ s‖ + ‖(1 : ℝ) / (u + a) ^ s‖ := norm_add_le _ _
-      _ = 1 / |u - a| ^ s + 1 / |u + a| ^ s := by rw [e1, e2]
-      _ ≤ 1 / ((k : ℝ) + 1) ^ s + 1 / ((k : ℝ) + 1) ^ s :=
-          add_le_add (one_div_le_one_div_of_le (by positivity) hp1)
-            (one_div_le_one_div_of_le (by positivity) hp2)
-      _ = 2 * ((((k : ℝ) + 1) ^ s)⁻¹) := by rw [one_div]; ring
-
-private lemma sub_ne_zero_of_ha (a : ℝ) (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ))
-    (k : ℕ) : (((2 * k + 1 : ℕ) : ℝ) - a) ≠ 0 := by
-  intro h
-  have ha0 : a = (((2 * k + 1 : ℕ) : ℝ)) := by linarith
-  have hcast : ((((2 * (k : ℤ) + 1 : ℤ)) : ℝ)) = (((2 * k + 1 : ℕ) : ℝ)) := by
-    push_cast
-    ring
-  have hEq : a = ((((2 * (k : ℤ) + 1 : ℤ)) : ℝ)) := by
-    rw [hcast]
-    exact ha0
-  exact ha (k : ℤ) hEq
-
-private lemma add_ne_zero_of_ha (a : ℝ) (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ))
-    (k : ℕ) : (((2 * k + 1 : ℕ) : ℝ) + a) ≠ 0 := by
-  intro h
-  have ha0 : a = -(((2 * k + 1 : ℕ) : ℝ)) := by linarith
-  have hcast : ((((2 * (-(k : ℤ) - 1) + 1 : ℤ)) : ℝ)) = -(((2 * k + 1 : ℕ) : ℝ)) := by
-    push_cast
-    ring
-  have hEq : a = ((((2 * (-(k : ℤ) - 1) + 1 : ℤ)) : ℝ)) := by
-    rw [hcast]
-    exact ha0
-  exact ha (-(k : ℤ) - 1) hEq
-
 private def chapter9Entry2AbsMajorant (s : ℕ) (a : ℝ) (k : ℕ) : ℝ :=
   1 / (|(((2 * k + 1 : ℕ) : ℝ) - a)| ^ s) +
     1 / (|(((2 * k + 1 : ℕ) : ℝ) + a)| ^ s)
@@ -220,68 +140,67 @@ private lemma summable_absMajorant (s : ℕ) (a : ℝ) (hs : 2 ≤ s) :
             (one_div_le_one_div_of_le (by positivity) hp2)
       _ = 2 * ((((k : ℝ) + 1) ^ s)⁻¹) := by rw [one_div]; ring
 
-private lemma norm_constantTerm_le_absMajorant (s : ℕ) (a : ℝ) (k : ℕ) :
-    ‖chapter9Entry2ConstantTerm s a k‖ ≤ chapter9Entry2AbsMajorant s a k := by
-  unfold chapter9Entry2ConstantTerm chapter9Entry2AbsMajorant
+/-- If `|f z| ≤ 1` for every real `z`, then for `p = (2k+1) - a` and `q = (2k+1) + a`
+the pair `f p / p ^ s + f q / q ^ s` has norm at most
+`chapter9Entry2AbsMajorant s a k = 1 / |p| ^ s + 1 / |q| ^ s`. -/
+private lemma norm_pair_le_absMajorant (f : ℝ → ℝ) (hf : ∀ z : ℝ, |f z| ≤ 1)
+    (s : ℕ) (a : ℝ) (k : ℕ) :
+    ‖f (((2 * k + 1 : ℕ) : ℝ) - a) / (((2 * k + 1 : ℕ) : ℝ) - a) ^ s +
+        f (((2 * k + 1 : ℕ) : ℝ) + a) / (((2 * k + 1 : ℕ) : ℝ) + a) ^ s‖
+      ≤ chapter9Entry2AbsMajorant s a k := by
+  unfold chapter9Entry2AbsMajorant
   set p : ℝ := (((2 * k + 1 : ℕ) : ℝ) - a) with hp_def
   set q : ℝ := (((2 * k + 1 : ℕ) : ℝ) + a) with hq_def
-  have e1 : ‖(1 : ℝ) / p ^ s‖ = 1 / |p| ^ s := by
-    rw [norm_div, norm_one, norm_pow, Real.norm_eq_abs]
-  have e2 : ‖(1 : ℝ) / q ^ s‖ = 1 / |q| ^ s := by
-    rw [norm_div, norm_one, norm_pow, Real.norm_eq_abs]
-  calc ‖(1 : ℝ) / p ^ s + 1 / q ^ s‖
-      ≤ ‖(1 : ℝ) / p ^ s‖ + ‖(1 : ℝ) / q ^ s‖ := norm_add_le _ _
-    _ = 1 / |p| ^ s + 1 / |q| ^ s := by rw [e1, e2]
+  have hquot : ∀ t : ℝ, ‖f t / t ^ s‖ ≤ 1 / |t| ^ s := by
+    intro t
+    rw [norm_div, norm_pow, Real.norm_eq_abs, Real.norm_eq_abs]
+    exact div_le_div_of_nonneg_right (hf t) (pow_nonneg (abs_nonneg t) s)
+  calc ‖f p / p ^ s + f q / q ^ s‖
+      ≤ ‖f p / p ^ s‖ + ‖f q / q ^ s‖ := norm_add_le _ _
+    _ ≤ 1 / |p| ^ s + 1 / |q| ^ s := add_le_add (hquot p) (hquot q)
+
+private lemma summable_chapter9Entry2ConstantTerm (s : ℕ) (a : ℝ) (hs : 2 ≤ s) :
+    Summable (chapter9Entry2ConstantTerm s a) :=
+  (summable_absMajorant s a hs).of_norm_bounded
+    (fun k => norm_pair_le_absMajorant (fun _ => 1) (fun _ => abs_one.le) s a k)
+
+private lemma sub_ne_zero_of_ha (a : ℝ) (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ))
+    (k : ℕ) : (((2 * k + 1 : ℕ) : ℝ) - a) ≠ 0 := by
+  intro h
+  have ha0 : a = (((2 * k + 1 : ℕ) : ℝ)) := by linarith
+  have hcast : ((((2 * (k : ℤ) + 1 : ℤ)) : ℝ)) = (((2 * k + 1 : ℕ) : ℝ)) := by
+    push_cast
+    ring
+  have hEq : a = ((((2 * (k : ℤ) + 1 : ℤ)) : ℝ)) := by
+    rw [hcast]
+    exact ha0
+  exact ha (k : ℤ) hEq
+
+private lemma add_ne_zero_of_ha (a : ℝ) (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ))
+    (k : ℕ) : (((2 * k + 1 : ℕ) : ℝ) + a) ≠ 0 := by
+  intro h
+  have ha0 : a = -(((2 * k + 1 : ℕ) : ℝ)) := by linarith
+  have hcast : ((((2 * (-(k : ℤ) - 1) + 1 : ℤ)) : ℝ)) = -(((2 * k + 1 : ℕ) : ℝ)) := by
+    push_cast
+    ring
+  have hEq : a = ((((2 * (-(k : ℤ) - 1) + 1 : ℤ)) : ℝ)) := by
+    rw [hcast]
+    exact ha0
+  exact ha (-(k : ℤ) - 1) hEq
+
+private lemma norm_constantTerm_le_absMajorant (s : ℕ) (a : ℝ) (k : ℕ) :
+    ‖chapter9Entry2ConstantTerm s a k‖ ≤ chapter9Entry2AbsMajorant s a k :=
+  norm_pair_le_absMajorant (fun _ => 1) (fun _ => abs_one.le) s a k
 
 private lemma norm_cosineTerm_le_absMajorant (s : ℕ) (a x : ℝ) (k : ℕ) :
-    ‖chapter9Entry2CosineTerm s a x k‖ ≤ chapter9Entry2AbsMajorant s a k := by
-  unfold chapter9Entry2CosineTerm chapter9Entry2AbsMajorant
-  set p : ℝ := (((2 * k + 1 : ℕ) : ℝ) - a) with hp_def
-  set q : ℝ := (((2 * k + 1 : ℕ) : ℝ) + a) with hq_def
-  have hcos1 : ‖Real.cos (p * x)‖ ≤ 1 := by
-    rw [Real.norm_eq_abs]
-    exact Real.abs_cos_le_one _
-  have hcos2 : ‖Real.cos (q * x)‖ ≤ 1 := by
-    rw [Real.norm_eq_abs]
-    exact Real.abs_cos_le_one _
-  have e1 : ‖Real.cos (p * x) / p ^ s‖ ≤ 1 / |p| ^ s := by
-    rw [norm_div, norm_pow, Real.norm_eq_abs]
-    have hle : ‖Real.cos (p * x)‖ / ‖p‖ ^ s ≤ 1 / ‖p‖ ^ s :=
-      div_le_div_of_nonneg_right hcos1 (pow_nonneg (norm_nonneg _) _)
-    simpa using hle
-  have e2 : ‖Real.cos (q * x) / q ^ s‖ ≤ 1 / |q| ^ s := by
-    rw [norm_div, norm_pow, Real.norm_eq_abs]
-    have hle : ‖Real.cos (q * x)‖ / ‖q‖ ^ s ≤ 1 / ‖q‖ ^ s :=
-      div_le_div_of_nonneg_right hcos2 (pow_nonneg (norm_nonneg _) _)
-    simpa using hle
-  calc ‖Real.cos (p * x) / p ^ s + Real.cos (q * x) / q ^ s‖
-      ≤ ‖Real.cos (p * x) / p ^ s‖ + ‖Real.cos (q * x) / q ^ s‖ := norm_add_le _ _
-    _ ≤ 1 / |p| ^ s + 1 / |q| ^ s := add_le_add e1 e2
+    ‖chapter9Entry2CosineTerm s a x k‖ ≤ chapter9Entry2AbsMajorant s a k :=
+  norm_pair_le_absMajorant (fun z => Real.cos (z * x))
+    (fun z => Real.abs_cos_le_one (z * x)) s a k
 
 private lemma norm_sineTerm_le_absMajorant (s : ℕ) (a x : ℝ) (k : ℕ) :
-    ‖chapter9Entry2SineTerm s a x k‖ ≤ chapter9Entry2AbsMajorant s a k := by
-  unfold chapter9Entry2SineTerm chapter9Entry2AbsMajorant
-  set p : ℝ := (((2 * k + 1 : ℕ) : ℝ) - a) with hp_def
-  set q : ℝ := (((2 * k + 1 : ℕ) : ℝ) + a) with hq_def
-  have hsin1 : ‖Real.sin (p * x)‖ ≤ 1 := by
-    rw [Real.norm_eq_abs]
-    exact Real.abs_sin_le_one _
-  have hsin2 : ‖Real.sin (q * x)‖ ≤ 1 := by
-    rw [Real.norm_eq_abs]
-    exact Real.abs_sin_le_one _
-  have e1 : ‖Real.sin (p * x) / p ^ s‖ ≤ 1 / |p| ^ s := by
-    rw [norm_div, norm_pow, Real.norm_eq_abs]
-    have hle : ‖Real.sin (p * x)‖ / ‖p‖ ^ s ≤ 1 / ‖p‖ ^ s :=
-      div_le_div_of_nonneg_right hsin1 (pow_nonneg (norm_nonneg _) _)
-    simpa using hle
-  have e2 : ‖Real.sin (q * x) / q ^ s‖ ≤ 1 / |q| ^ s := by
-    rw [norm_div, norm_pow, Real.norm_eq_abs]
-    have hle : ‖Real.sin (q * x)‖ / ‖q‖ ^ s ≤ 1 / ‖q‖ ^ s :=
-      div_le_div_of_nonneg_right hsin2 (pow_nonneg (norm_nonneg _) _)
-    simpa using hle
-  calc ‖Real.sin (p * x) / p ^ s + Real.sin (q * x) / q ^ s‖
-      ≤ ‖Real.sin (p * x) / p ^ s‖ + ‖Real.sin (q * x) / q ^ s‖ := norm_add_le _ _
-    _ ≤ 1 / |p| ^ s + 1 / |q| ^ s := add_le_add e1 e2
+    ‖chapter9Entry2SineTerm s a x k‖ ≤ chapter9Entry2AbsMajorant s a k :=
+  norm_pair_le_absMajorant (fun z => Real.sin (z * x))
+    (fun z => Real.abs_sin_le_one (z * x)) s a k
 
 private lemma summable_cosineTerm (s : ℕ) (a x : ℝ) (hs : 2 ≤ s) :
     Summable (chapter9Entry2CosineTerm s a x) :=
@@ -951,51 +870,38 @@ private lemma entry2Q_two (a : ℝ)
     obtain ⟨m, hm⟩ := ho
     omega
 
-private lemma hasDerivAt_cos_div (u : ℝ) (hu : u ≠ 0) (r : ℕ) (hr : 1 ≤ r)
+/-- If `g` has derivative `g' z` at every real `z`, `u ≠ 0` and `1 ≤ r`, then
+`y ↦ g (u * y) / u ^ r` has derivative `g' (u * x) / u ^ (r - 1)` at every `x`. -/
+private lemma hasDerivAt_comp_mul_div_pow {g g' : ℝ → ℝ}
+    (hg : ∀ z : ℝ, HasDerivAt g (g' z) z) (u : ℝ) (hu : u ≠ 0) (r : ℕ) (hr : 1 ≤ r)
     (x : ℝ) :
-    HasDerivAt (fun y : ℝ => Real.cos (u * y) / u ^ r)
-      (-(Real.sin (u * x) / u ^ (r - 1))) x := by
+    HasDerivAt (fun y : ℝ => g (u * y) / u ^ r) (g' (u * x) / u ^ (r - 1)) x := by
   have hlin : HasDerivAt (fun y : ℝ => u * y) u x := by
     simpa using (hasDerivAt_id' x).const_mul u
-  have hcos : HasDerivAt (fun y : ℝ => Real.cos (u * y))
-      (-Real.sin (u * x) * u) x :=
-    (Real.hasDerivAt_cos (u * x)).comp x hlin
-  have hdiv := hcos.div_const (u ^ r)
+  have hdiv := ((hg (u * x)).comp x hlin).div_const (u ^ r)
   have hrw : r = 1 + (r - 1) := by omega
   have hpow : u ^ r = u * u ^ (r - 1) := by
     conv_lhs => rw [hrw]
     rw [pow_add, pow_one]
-  have heq : (-Real.sin (u * x) * u) / u ^ r
-      = -(Real.sin (u * x) / u ^ (r - 1)) := by
+  have heq : g' (u * x) * u / u ^ r = g' (u * x) / u ^ (r - 1) := by
     rw [hpow]
     have h1 : u ^ (r - 1) ≠ 0 := pow_ne_zero _ hu
-    have hprod : u * u ^ (r - 1) ≠ 0 := mul_ne_zero hu h1
     field_simp
   rw [heq] at hdiv
   exact hdiv
 
+private lemma hasDerivAt_cos_div (u : ℝ) (hu : u ≠ 0) (r : ℕ) (hr : 1 ≤ r)
+    (x : ℝ) :
+    HasDerivAt (fun y : ℝ => Real.cos (u * y) / u ^ r)
+      (-(Real.sin (u * x) / u ^ (r - 1))) x := by
+  have h := hasDerivAt_comp_mul_div_pow Real.hasDerivAt_cos u hu r hr x
+  rwa [neg_div] at h
+
 private lemma hasDerivAt_sin_div (u : ℝ) (hu : u ≠ 0) (r : ℕ) (hr : 1 ≤ r)
     (x : ℝ) :
     HasDerivAt (fun y : ℝ => Real.sin (u * y) / u ^ r)
-      (Real.cos (u * x) / u ^ (r - 1)) x := by
-  have hlin : HasDerivAt (fun y : ℝ => u * y) u x := by
-    simpa using (hasDerivAt_id' x).const_mul u
-  have hsin : HasDerivAt (fun y : ℝ => Real.sin (u * y))
-      (Real.cos (u * x) * u) x :=
-    (Real.hasDerivAt_sin (u * x)).comp x hlin
-  have hdiv := hsin.div_const (u ^ r)
-  have hrw : r = 1 + (r - 1) := by omega
-  have hpow : u ^ r = u * u ^ (r - 1) := by
-    conv_lhs => rw [hrw]
-    rw [pow_add, pow_one]
-  have heq : (Real.cos (u * x) * u) / u ^ r
-      = Real.cos (u * x) / u ^ (r - 1) := by
-    rw [hpow]
-    have h1 : u ^ (r - 1) ≠ 0 := pow_ne_zero _ hu
-    have hprod : u * u ^ (r - 1) ≠ 0 := mul_ne_zero hu h1
-    field_simp
-  rw [heq] at hdiv
-  exact hdiv
+      (Real.cos (u * x) / u ^ (r - 1)) x :=
+  hasDerivAt_comp_mul_div_pow Real.hasDerivAt_sin u hu r hr x
 
 private lemma hasDerivAt_cosineTerm (r : ℕ) (a : ℝ)
     (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ)) (hr : 1 ≤ r) (k : ℕ) (x : ℝ) :
@@ -1325,51 +1231,25 @@ private lemma step_cosine (r : ℕ) (a : ℝ)
   have hP : ∀ y : ℝ, HasDerivAt (entry2Pcos r a)
       (-(entry2Psin (r - 1) a y)) y :=
     fun y => hasDerivAt_Pcos r a y hr2 he
-  have hD : ∀ y : ℝ, HasDerivAt
-      ((fun z : ℝ => ∑' k, chapter9Entry2CosineTerm r a z k) - entry2Pcos r a)
-      ((-(∑' k, chapter9Entry2SineTerm (r - 1) a y k))
-        - (-(entry2Psin (r - 1) a y))) y :=
-    fun y => (hS y).sub (hP y)
-  have hcont : ContinuousOn
-      ((fun z : ℝ => ∑' k, chapter9Entry2CosineTerm r a z k) - entry2Pcos r a)
-      (Set.Icc 0 x0) := by
-    have hC : Continuous
-        ((fun z : ℝ => ∑' k, chapter9Entry2CosineTerm r a z k) - entry2Pcos r a) :=
-      continuous_iff_continuousAt.mpr (fun y => (hD y).continuousAt)
-    exact hC.continuousOn
-  have hderiv : ∀ y ∈ Set.Ico 0 x0, HasDerivWithinAt
-      ((fun z : ℝ => ∑' k, chapter9Entry2CosineTerm r a z k) - entry2Pcos r a)
-      0 (Set.Ici y) y := by
+  -- On `[0, x0)` the induction hypothesis identifies the two derivatives.
+  have hP' : ∀ y ∈ Set.Ico 0 x0, HasDerivWithinAt (entry2Pcos r a)
+      (-(∑' k, chapter9Entry2SineTerm (r - 1) a y k)) (Set.Ici y) y := by
     intro y hy
     have hyIco : y ∈ Set.Ico (0 : ℝ) Real.pi := ⟨hy.1, lt_of_lt_of_le hy.2 hx0.2.le⟩
-    have hIH := IH y hyIco
-    have htsum : (∑' k, chapter9Entry2SineTerm (r - 1) a y k)
-        = entry2Psin (r - 1) a y := hIH.tsum_eq
-    have h0 : ((-(∑' k, chapter9Entry2SineTerm (r - 1) a y k))
-        - (-(entry2Psin (r - 1) a y))) = 0 := by
-      rw [htsum, sub_self]
-    have hDy := hD y
-    rw [h0] at hDy
-    exact hDy.hasDerivWithinAt
-  have hconst := constant_of_has_deriv_right_zero hcont hderiv
-  have hx0mem : x0 ∈ Set.Icc 0 x0 := ⟨hx0.1, le_rfl⟩
-  have hD0 : ((fun z : ℝ => ∑' k, chapter9Entry2CosineTerm r a z k)
-        - entry2Pcos r a) x0
-      = ((fun z : ℝ => ∑' k, chapter9Entry2CosineTerm r a z k)
-        - entry2Pcos r a) 0 :=
-    hconst x0 hx0mem
-  simp only [Pi.sub_apply] at hD0
-  have hS0 : (∑' k, chapter9Entry2CosineTerm r a 0 k)
-      = chapter9Entry2Constant r a := by
+    rw [(IH y hyIco).tsum_eq]
+    exact (hP y).hasDerivWithinAt
+  have hS0 : (∑' k, chapter9Entry2CosineTerm r a 0 k) = entry2Pcos r a 0 := by
+    rw [Pcos_zero r a hr2 he]
     unfold chapter9Entry2Constant
     apply tsum_congr
     intro k
     exact cosineTerm_zero_eq r a k
-  have hP0 : entry2Pcos r a 0 = chapter9Entry2Constant r a :=
-    Pcos_zero r a hr2 he
   have hSeq : (∑' k, chapter9Entry2CosineTerm r a x0 k)
-      = entry2Pcos r a x0 := by
-    linarith [hD0, hS0, hP0]
+      = entry2Pcos r a x0 :=
+    eq_of_has_deriv_right_eq (fun y _ => (hS y).hasDerivWithinAt) hP'
+      (continuous_iff_continuousAt.mpr (fun y => (hS y).continuousAt)).continuousOn
+      (continuous_iff_continuousAt.mpr (fun y => (hP y).continuousAt)).continuousOn
+      hS0 x0 ⟨hx0.1, le_rfl⟩
   have hsum := (summable_cosineTerm r a x0 hr2).hasSum
   rw [hSeq] at hsum
   exact hsum
@@ -1388,49 +1268,24 @@ private lemma step_sine (r : ℕ) (a : ℝ)
   have hP : ∀ y : ℝ, HasDerivAt (entry2Psin r a)
       (entry2Pcos (r - 1) a y) y :=
     fun y => hasDerivAt_Psin r a y hr2
-  have hD : ∀ y : ℝ, HasDerivAt
-      ((fun z : ℝ => ∑' k, chapter9Entry2SineTerm r a z k) - entry2Psin r a)
-      ((∑' k, chapter9Entry2CosineTerm (r - 1) a y k)
-        - entry2Pcos (r - 1) a y) y :=
-    fun y => (hS y).sub (hP y)
-  have hcont : ContinuousOn
-      ((fun z : ℝ => ∑' k, chapter9Entry2SineTerm r a z k) - entry2Psin r a)
-      (Set.Icc 0 x0) := by
-    have hC : Continuous
-        ((fun z : ℝ => ∑' k, chapter9Entry2SineTerm r a z k) - entry2Psin r a) :=
-      continuous_iff_continuousAt.mpr (fun y => (hD y).continuousAt)
-    exact hC.continuousOn
-  have hderiv : ∀ y ∈ Set.Ico 0 x0, HasDerivWithinAt
-      ((fun z : ℝ => ∑' k, chapter9Entry2SineTerm r a z k) - entry2Psin r a)
-      0 (Set.Ici y) y := by
+  -- On `[0, x0)` the induction hypothesis identifies the two derivatives.
+  have hP' : ∀ y ∈ Set.Ico 0 x0, HasDerivWithinAt (entry2Psin r a)
+      (∑' k, chapter9Entry2CosineTerm (r - 1) a y k) (Set.Ici y) y := by
     intro y hy
     have hyIco : y ∈ Set.Ico (0 : ℝ) Real.pi := ⟨hy.1, lt_of_lt_of_le hy.2 hx0.2.le⟩
-    have hIH := IH y hyIco
-    have htsum : (∑' k, chapter9Entry2CosineTerm (r - 1) a y k)
-        = entry2Pcos (r - 1) a y := hIH.tsum_eq
-    have h0 : ((∑' k, chapter9Entry2CosineTerm (r - 1) a y k)
-        - entry2Pcos (r - 1) a y) = 0 := by
-      rw [htsum, sub_self]
-    have hDy := hD y
-    rw [h0] at hDy
-    exact hDy.hasDerivWithinAt
-  have hconst := constant_of_has_deriv_right_zero hcont hderiv
-  have hx0mem : x0 ∈ Set.Icc 0 x0 := ⟨hx0.1, le_rfl⟩
-  have hD0 : ((fun z : ℝ => ∑' k, chapter9Entry2SineTerm r a z k)
-        - entry2Psin r a) x0
-      = ((fun z : ℝ => ∑' k, chapter9Entry2SineTerm r a z k)
-        - entry2Psin r a) 0 :=
-    hconst x0 hx0mem
-  simp only [Pi.sub_apply] at hD0
-  have hS0 : (∑' k, chapter9Entry2SineTerm r a 0 k) = 0 := by
+    rw [(IH y hyIco).tsum_eq]
+    exact (hP y).hasDerivWithinAt
+  have hS0 : (∑' k, chapter9Entry2SineTerm r a 0 k) = entry2Psin r a 0 := by
     have hfun : ∀ k, chapter9Entry2SineTerm r a 0 k = 0 :=
       fun k => sineTerm_zero_eq r a k
-    rw [tsum_congr hfun]
+    rw [Psin_zero r a hr2, tsum_congr hfun]
     exact tsum_zero
-  have hP0 : entry2Psin r a 0 = 0 := Psin_zero r a hr2
   have hSeq : (∑' k, chapter9Entry2SineTerm r a x0 k)
-      = entry2Psin r a x0 := by
-    linarith [hD0, hS0, hP0]
+      = entry2Psin r a x0 :=
+    eq_of_has_deriv_right_eq (fun y _ => (hS y).hasDerivWithinAt) hP'
+      (continuous_iff_continuousAt.mpr (fun y => (hS y).continuousAt)).continuousOn
+      (continuous_iff_continuousAt.mpr (fun y => (hP y).continuousAt)).continuousOn
+      hS0 x0 ⟨hx0.1, le_rfl⟩
   have hsum := (summable_sineTerm r a x0 hr2).hasSum
   rw [hSeq] at hsum
   exact hsum

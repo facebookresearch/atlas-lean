@@ -27,7 +27,7 @@ problem captures $m$ of its pairs, where $L m^k$ is at least the $k$th power of 
 size.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644) (not read; unverified).
 The statement and proof here are this formalization’s own. -/
 theorem large_monochromatic_projection {X Y I : Type*} [Fintype I] [Nonempty I] [DecidableEq X]
     [DecidableEq Y] {k : ℕ} (hk : 0 < k) (S : Finset (X × Y)) (f : X → Y → Bool)

@@ -58,16 +58,10 @@ private theorem kirszbraun_sum_mul_mul_norm_sub_sq_eq
         simp [Finset.sum_add_distrib, Finset.sum_sub_distrib]
     _ = 2 * ∑ i ∈ s, a i * ‖v i‖ ^ 2 - 2 * ‖∑ i ∈ s, a i • v i‖ ^ 2 := by
         have h1 : ∑ i ∈ s, ∑ j ∈ s, a i * a j * ‖v i‖ ^ 2 = ∑ i ∈ s, a i * ‖v i‖ ^ 2 := by
-          apply Finset.sum_congr rfl; intro i hi
-          have hmul : (∑ j ∈ s, a i * a j * ‖v i‖ ^ 2) = a i * ‖v i‖ ^ 2 * (∑ j ∈ s, a j) := by
-            rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro j hj; ring
-          rw [hmul, hsum, mul_one]
+          simp [← Finset.sum_mul, ← Finset.mul_sum, hsum]
         have h2 : ∑ i ∈ s, ∑ j ∈ s, a i * a j * ‖v j‖ ^ 2 = ∑ i ∈ s, a i * ‖v i‖ ^ 2 := by
           rw [Finset.sum_comm]
-          apply Finset.sum_congr rfl; intro j hj
-          have hmul : (∑ i ∈ s, a i * a j * ‖v j‖ ^ 2) = a j * ‖v j‖ ^ 2 * (∑ i ∈ s, a i) := by
-            rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro i hi; ring
-          rw [hmul, hsum, mul_one]
+          simp [← Finset.sum_mul, hsum]
         have hcross : ∑ i ∈ s, ∑ j ∈ s, a i * a j * (2 * ⟪v i, v j⟫_ℝ)
             = 2 * ‖∑ i ∈ s, a i • v i‖ ^ 2 := by
           have hinner : ∑ i ∈ s, ∑ j ∈ s, a i * a j * ⟪v i, v j⟫_ℝ
@@ -97,6 +91,18 @@ private noncomputable def kirszbraunPotential
     {ι : Type*} [Fintype ι] (K : ℝ) (x : E) (xs : ι → E) (ys : ι → F) (a : ι → ℝ) : ℝ :=
   ∑ j, a j * ‖ys j‖ ^ 2 - ‖∑ j, a j • ys j‖ ^ 2 - K ^ 2 * ∑ j, a j * ‖x - xs j‖ ^ 2
 
+/-- For a finite index type `ι` with decidable equality and `g : ι → M` with values in a
+real module `M`, summing `g` against the weights `(1 - t) * a j + t * Pi.single i 1 j` gives
+`(1 - t) • ∑ j, a j • g j + t • g i`. -/
+private theorem kirszbraun_sum_weights_single_smul
+    {M : Type*} [AddCommMonoid M] [Module ℝ M]
+    {ι : Type*} [Fintype ι] [DecidableEq ι] (a : ι → ℝ) (i : ι) (t : ℝ) (g : ι → M) :
+    ∑ j, ((1 - t) * a j + t * (Pi.single i 1 : ι → ℝ) j) • g j
+      = (1 - t) • ∑ j, a j • g j + t • g i := by
+  change Fintype.linearCombination ℝ g ((1 - t) • a + t • Pi.single i 1)
+    = (1 - t) • Fintype.linearCombination ℝ g a + t • g i
+  rw [map_add, map_smul, map_smul, Fintype.linearCombination_apply_single, one_smul]
+
 private theorem kirszbraunPotential_perturb
     {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F]
@@ -107,71 +113,21 @@ private theorem kirszbraunPotential_perturb
         + t * (‖ys i - ∑ j, a j • ys j‖ ^ 2 - K ^ 2 * ‖x - xs i‖ ^ 2
           - kirszbraunPotential K x xs ys a)
         - t ^ 2 * ‖ys i - ∑ j, a j • ys j‖ ^ 2 := by
-  set s : ι → ℝ := Pi.single i 1 with hs
-  have hsval : ∀ j, s j = ((Pi.single i 1 : ι → ℝ) j) := fun j => rfl
   set ybar : F := ∑ j, a j • ys j with hybar
   set S1 : ℝ := ∑ j, a j * ‖ys j‖ ^ 2 with hS1
   set S2 : ℝ := ∑ j, a j * ‖x - xs j‖ ^ 2 with hS2
   set nY : ℝ := ‖ybar‖ ^ 2 with hnY
-  have hssum1 : ∑ j, s j * ‖ys j‖ ^ 2 = ‖ys i‖ ^ 2 := by
-    have h : ∑ j, s j * ‖ys j‖ ^ 2 = s i * ‖ys i‖ ^ 2 := by
-      apply Finset.sum_eq_single i
-      · intro j _ hji
-        have : s j = 0 := by
-          simp [hs, hji]
-        rw [this, zero_mul]
-      · intro hi
-        simp [Finset.mem_univ] at hi
-    rw [h]
-    simp [hs]
-  have hssum2 : ∑ j, s j * ‖x - xs j‖ ^ 2 = ‖x - xs i‖ ^ 2 := by
-    have h : ∑ j, s j * ‖x - xs j‖ ^ 2 = s i * ‖x - xs i‖ ^ 2 := by
-      apply Finset.sum_eq_single i
-      · intro j _ hji
-        have : s j = 0 := by
-          simp [hs, hji]
-        rw [this, zero_mul]
-      · intro hi
-        simp [Finset.mem_univ] at hi
-    rw [h]
-    simp [hs]
-  have hssum3 : ∑ j, s j • ys j = ys i := by
-    have h : ∑ j, s j • ys j = s i • ys i := by
-      apply Finset.sum_eq_single i
-      · intro j _ hji
-        have : s j = 0 := by
-          simp [hs, hji]
-        rw [this, zero_smul]
-      · intro hi
-        simp [Finset.mem_univ] at hi
-    rw [h]
-    simp [hs]
-  have hP1 : ∑ j, ((1 - t) * a j + t * s j) * ‖ys j‖ ^ 2
+  have hP1 : ∑ j, ((1 - t) * a j + t * (Pi.single i 1 : ι → ℝ) j) * ‖ys j‖ ^ 2
       = (1 - t) * S1 + t * ‖ys i‖ ^ 2 := by
-    have step : ∑ j, ((1 - t) * a j + t * s j) * ‖ys j‖ ^ 2
-        = ∑ j, ((1 - t) * (a j * ‖ys j‖ ^ 2) + t * (s j * ‖ys j‖ ^ 2)) := by
-      apply Finset.sum_congr rfl; intro j _; ring
-    rw [step, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hssum1]
-  have hP3 : ∑ j, ((1 - t) * a j + t * s j) * ‖x - xs j‖ ^ 2
+    simpa only [smul_eq_mul] using
+      kirszbraun_sum_weights_single_smul a i t (fun j => ‖ys j‖ ^ 2)
+  have hP3 : ∑ j, ((1 - t) * a j + t * (Pi.single i 1 : ι → ℝ) j) * ‖x - xs j‖ ^ 2
       = (1 - t) * S2 + t * ‖x - xs i‖ ^ 2 := by
-    have step : ∑ j, ((1 - t) * a j + t * s j) * ‖x - xs j‖ ^ 2
-        = ∑ j, ((1 - t) * (a j * ‖x - xs j‖ ^ 2) + t * (s j * ‖x - xs j‖ ^ 2)) := by
-      apply Finset.sum_congr rfl; intro j _; ring
-    rw [step, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hssum2]
-  have hP2 : (∑ j, ((1 - t) * a j + t * s j) • ys j)
-      = (1 - t) • ybar + t • ys i := by
-    have step : ∑ j, ((1 - t) * a j + t * s j) • ys j
-        = ∑ j, ((1 - t) • (a j • ys j) + (t * s j) • ys j) := by
-      apply Finset.sum_congr rfl; intro j _
-      rw [add_smul, mul_smul]
-    rw [step, Finset.sum_add_distrib, ← Finset.smul_sum]
-    have hsecond : ∑ j, (t * s j) • ys j = t • ys i := by
-      have : ∑ j, (t * s j) • ys j = t • (∑ j, s j • ys j) := by
-        rw [Finset.smul_sum]
-        apply Finset.sum_congr rfl; intro j _
-        rw [mul_smul]
-      rw [this, hssum3]
-    rw [hsecond]
+    simpa only [smul_eq_mul] using
+      kirszbraun_sum_weights_single_smul a i t (fun j => ‖x - xs j‖ ^ 2)
+  have hP2 : (∑ j, ((1 - t) * a j + t * (Pi.single i 1 : ι → ℝ) j) • ys j)
+      = (1 - t) • ybar + t • ys i :=
+    kirszbraun_sum_weights_single_smul a i t ys
   have hNorm : ‖(1 - t) • ybar + t • ys i‖ ^ 2
       = (1 - t) ^ 2 * nY + 2 * ((1 - t) * t) * ⟪ybar, ys i⟫_ℝ + t ^ 2 * ‖ys i‖ ^ 2 := by
     have h := norm_add_sq_real ((1 - t) • ybar) (t • ys i)
@@ -395,14 +351,9 @@ private theorem kirszbraun_exists_forall_norm_sub_le_of_fintype
           · subst hji; rw [Pi.single_eq_same]; exact zero_le_one
           · rw [Pi.single_eq_of_ne hji]
       · -- sum = (1-t)*1 + t*1
-        have e1 : ∑ j, (1 - t) * astar j = (1 - t) := by
-          rw [← Finset.mul_sum, hstar_sum, mul_one]
-        have e2 : ∑ j, t * ((Pi.single i 1 : ι → ℝ) j) = t := by
-          rw [← Finset.mul_sum, Fintype.sum_pi_single' i 1, mul_one]
-        have : ∑ j, ((1 - t) * astar j + t * ((Pi.single i 1 : ι → ℝ) j))
-            = ∑ j, (1 - t) * astar j + ∑ j, t * ((Pi.single i 1 : ι → ℝ) j) := by
-          rw [Finset.sum_add_distrib]
-        rw [this, e1, e2]
+        have h := kirszbraun_sum_weights_single_smul astar i t (fun _ => (1 : ℝ))
+        simp only [smul_eq_mul, mul_one, hstar_sum] at h
+        rw [h]
         ring
     -- D ≤ t * c for t ∈ (0,1]
     set D : ℝ := ‖ys i - y‖ ^ 2 - K ^ 2 * ‖x - xs i‖ ^ 2 - kirszbraunPotential K x xs ys astar with

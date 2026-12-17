@@ -72,6 +72,27 @@ private theorem count_one_eq_zero_of_dvd {a : ℕ} {S : Multiset ℕ}
   have hdvd : a ∣ S.count 1 := (Nat.dvd_add_left hrest).mp hsum
   exact Nat.eq_zero_of_dvd_of_lt hdvd hlt
 
+/-- In a perfect partition `β`, a sub-multiset `T ≤ β` whose sum is a part `x ∈ β`
+must be the singleton `{x}`. -/
+private theorem eq_singleton_of_isPerfectPartition {n : ℕ} {β T : Multiset ℕ} {x : ℕ}
+    (hβ : IsPerfectPartition n β) (hx : x ∈ β) (hT : T ≤ β) (hTsum : T.sum = x) :
+    T = {x} := by
+  obtain ⟨hsum, huniq⟩ := isPerfectPartition_iff_existsUnique.mp hβ
+  have hxn : x ≤ n := by
+    rw [← hsum]
+    exact Multiset.le_sum_of_mem hx
+  obtain ⟨S, -, hSuniq⟩ := huniq x hxn
+  exact (hSuniq T ⟨hT, hTsum⟩).trans
+    (hSuniq {x} ⟨Multiset.singleton_le.mpr hx, Multiset.sum_singleton x⟩).symm
+
+/-- If `a` divides every element of `s`, then dividing every element of `s` by `a` and
+multiplying back by `a` gives `s` again. -/
+private theorem map_mul_map_div {a : ℕ} {s : Multiset ℕ} (h : ∀ y ∈ s, a ∣ y) :
+    (s.map (· / a)).map (a * ·) = s := by
+  rw [Multiset.map_map]
+  conv_rhs => rw [← Multiset.map_id' s]
+  exact Multiset.map_congr rfl fun y hy => Nat.mul_div_cancel' (h y hy)
+
 -- MacMahon's bijection, surjectivity direction: every perfect partition comes from
 -- an ordered factorization into factors at least two.
 private theorem exists_factorization_of_isPerfectPartition (n : ℕ) :
@@ -119,26 +140,12 @@ private theorem exists_factorization_of_isPerfectPartition (n : ℕ) :
         · right
           by_contra hlt
           push Not at hlt
-          have hxn : x ≤ n := by
-            rw [← hsum]
-            exact Multiset.le_sum_of_mem hx
-          obtain ⟨S, -, hSuniq⟩ := huniq x hxn
-          have hle_rep : Multiset.replicate x 1 ≤ β :=
-            Multiset.le_count_iff_replicate_le.mp (by omega)
-          have hmem2 :
-              Multiset.replicate x 1 ≤ β ∧ (Multiset.replicate x 1).sum = x := by
-            refine ⟨hle_rep, ?_⟩
-            rw [Multiset.sum_replicate, Nat.nsmul_eq_mul, mul_one]
-          have e1 :=
-            hSuniq {x} ⟨Multiset.singleton_le.mpr hx, Multiset.sum_singleton x⟩
-          have e2 := hSuniq (Multiset.replicate x 1) hmem2
-          have heq : ({x} : Multiset ℕ) = Multiset.replicate x 1 := e1.trans e2.symm
-          have hcount :
-              Multiset.count x {x} = Multiset.count x (Multiset.replicate x 1) :=
-            congrArg _ heq
-          rw [Multiset.count_singleton, ite_eq_left rfl, Multiset.count_replicate,
-            ite_eq_right (Ne.symm hx1)] at hcount
-          omega
+          have heq : Multiset.replicate x 1 = {x} :=
+            eq_singleton_of_isPerfectPartition hβ hx
+              (Multiset.le_count_iff_replicate_le.mp (by omega))
+              (by rw [Multiset.sum_replicate, Nat.nsmul_eq_mul, mul_one])
+          have hxrep : x ∈ Multiset.replicate x 1 := heq ▸ Multiset.mem_singleton_self x
+          exact hx1 (Multiset.eq_of_mem_replicate hxrep)
       -- Every part after the first is divisible by `a`.
       have key : ∀ x : ℕ, x ∈ β → 1 < x → a ∣ x := by
         intro x
@@ -201,16 +208,9 @@ private theorem exists_factorization_of_isPerfectPartition (n : ℕ) :
               rw [Multiset.sum_add, hSsum, Multiset.sum_replicate, Nat.nsmul_eq_mul,
                 mul_one]
               exact hxqt
-            obtain ⟨S₀, -, hS₀uniq⟩ := huniq x hxn
-            have e1 :=
-              hS₀uniq {x} ⟨Multiset.singleton_le.mpr hx, Multiset.sum_singleton x⟩
-            have e2 := hS₀uniq (S + Multiset.replicate t 1) ⟨hSub, hSsum2⟩
-            have heq : ({x} : Multiset ℕ) = S + Multiset.replicate t 1 :=
-              e1.trans e2.symm
-            have hcount :
-                Multiset.count 1 {x} =
-                  Multiset.count 1 (S + Multiset.replicate t 1) :=
-              congrArg _ heq
+            have heq : S + Multiset.replicate t 1 = {x} :=
+              eq_singleton_of_isPerfectPartition hβ hx hSub hSsum2
+            have hcount := congrArg (Multiset.count 1) heq
             rw [Multiset.count_singleton, ite_eq_right (by omega : ¬ (1 : ℕ) = x),
               Multiset.count_add, hScount0, Multiset.count_replicate_self,
               Nat.zero_add] at hcount
@@ -238,14 +238,7 @@ private theorem exists_factorization_of_isPerfectPartition (n : ℕ) :
           omega
         exact key y hyβ h1y
       set δ := β'.map (· / a) with hδdef
-      have hmap_up : δ.map (a * ·) = β' := by
-        have hcongr : δ.map (a * ·) = β'.map (fun x => x) := by
-          rw [hδdef, Multiset.map_map]
-          apply Multiset.map_congr rfl
-          intro y hy
-          change a * (y / a) = y
-          exact Nat.mul_div_cancel' (hdiv' y hy)
-        rwa [Multiset.map_id'] at hcongr
+      have hmap_up : δ.map (a * ·) = β' := map_mul_map_div hdiv'
       have hsum_map : β'.sum = a * δ.sum := by
         have h := congrArg Multiset.sum hmap_up
         rw [Multiset.sum_map_mul_left, Multiset.map_id'] at h
@@ -319,14 +312,8 @@ private theorem exists_factorization_of_isPerfectPartition (n : ℕ) :
             · rw [Multiset.count_replicate, ite_eq_right (Ne.symm hy1),
                 Nat.sub_zero]
               exact Multiset.count_le_of_le y hSle
-          have hmapS : (S.map (· / a)).map (a * ·) = S := by
-            have hcongr : (S.map (· / a)).map (a * ·) = S.map (fun x => x) := by
-              rw [Multiset.map_map]
-              apply Multiset.map_congr rfl
-              intro y hy
-              change a * (y / a) = y
-              exact Nat.mul_div_cancel' (hSmem y hy (hSne1 y hy))
-            rwa [Multiset.map_id'] at hcongr
+          have hmapS : (S.map (· / a)).map (a * ·) = S :=
+            map_mul_map_div fun y hy => hSmem y hy (hSne1 y hy)
           have hTsum : (S.map (· / a)).sum = k := by
             have h := congrArg Multiset.sum hmapS
             rw [Multiset.sum_map_mul_left, Multiset.map_id', hSsum] at h
@@ -390,36 +377,25 @@ public theorem typeADoublePerfect_forms (r N : ℕ) (hr : 1 ≤ r) (hN : 2 * (r 
     := by
   obtain ⟨β, hβ, hcase⟩ := (isTypeADoublePerfect_iff r N hr hN l).mp hl
   have hNr : N - r - 1 + 1 = N - r := by omega
+  obtain ⟨bs, hbs2, hbsprod, hbsP⟩ :=
+    exists_factorization_of_isPerfectPartition (N - r - 1) hβ
+  rw [hNr] at hbsprod
+  rcases bs with _ | ⟨b, bs'⟩
+  · simp [List.prod_nil] at hbsprod
+    omega
+  have hb2 : 2 ≤ b := hbs2 b (by simp)
+  have hcount := count_one_perfectPartitionOfFactorization b hb2 bs'
+  rw [hbsP] at hcount
   rcases hcase with ⟨hc, rfl⟩ | ⟨hcne, -, rfl⟩
-  · obtain ⟨bs, hbs2, hbsprod, hbsP⟩ :=
-      exists_factorization_of_isPerfectPartition (N - r - 1) hβ
-    rw [hNr] at hbsprod
-    rcases bs with _ | ⟨b, bs'⟩
-    · simp [List.prod_nil] at hbsprod
+  · have hb : b = r + 1 := by omega
+    subst hb
+    refine Or.inl ⟨bs', fun a ha => hbs2 a (by simp [ha]), ?_, ?_⟩
+    · rw [List.prod_cons] at hbsprod
+      exact hbsprod
+    · rw [← hbsP, add_comm]
+  · refine Or.inr ⟨b :: bs', hbs2, hbsprod, ?_, ?_⟩
+    · simp only [List.head?_cons, ne_eq, Option.some.injEq]
       omega
-    · have hb2 : 2 ≤ b := hbs2 b (by simp)
-      have hcount := count_one_perfectPartitionOfFactorization b hb2 bs'
-      rw [hbsP] at hcount
-      have hb : b = r + 1 := by omega
-      subst hb
-      refine Or.inl ⟨bs', fun a ha => hbs2 a (by simp [ha]), ?_, ?_⟩
-      · rw [List.prod_cons] at hbsprod
-        exact hbsprod
-      · rw [← hbsP, add_comm]
-  · obtain ⟨bs, hbs2, hbsprod, hbsP⟩ :=
-      exists_factorization_of_isPerfectPartition (N - r - 1) hβ
-    rw [hNr] at hbsprod
-    refine Or.inr ⟨bs, hbs2, hbsprod, ?_, ?_⟩
-    · cases bs with
-      | nil => simp
-      | cons b bs' =>
-        simp only [List.head?_cons]
-        intro hcon
-        have hb2 : 2 ≤ b := hbs2 b (by simp)
-        have hcount := count_one_perfectPartitionOfFactorization b hb2 bs'
-        rw [hbsP] at hcount
-        simp at hcon
-        omega
     · rw [← hbsP]
 
 end
