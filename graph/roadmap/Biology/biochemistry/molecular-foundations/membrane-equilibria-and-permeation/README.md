@@ -11,3 +11,4 @@ Equilibrium and transport across semipermeable membranes: osmotic pressure, the 
 - [Goldman–Hodgkin–Katz voltage equation](goldman-hodgkin-katz-voltage-equation.md)
 - [Solubility–diffusion permeation of small nonelectrolytes across lipid bilayers](solubility-diffusion-permeation-of-nonelectrolytes.md)
 - [Is Slab Solution](is-slab-solution.md)
+- [Goldman current at nonzero voltage](goldman-current-at-nonzero-voltage.md)
