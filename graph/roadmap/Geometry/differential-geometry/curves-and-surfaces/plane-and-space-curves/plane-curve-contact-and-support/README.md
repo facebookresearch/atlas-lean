@@ -25,3 +25,7 @@ The circle fitted to a smooth plane curve at a point measures its bending there,
 - [Two inner osculating contacts on a Jordan boundary](two-inner-osculating-contacts.md)
 - [Four global osculating contacts on a Jordan boundary](four-global-osculating-contacts.md)
 - [The focal point of a circle is its centre](circle-focal-point.md)
+- [Speed and length of the unit tangent track](unit-tangent-track-length.md)
+- [Velocity of a fixed normal offset](fixed-normal-offset-velocity.md)
+- [The circle or line with matching signed curvature](constant-curvature-contact-model.md)
+- [Velocity of the evolute](evolute-velocity.md)
