@@ -18,3 +18,7 @@ Simple Riemannian manifolds, solenoidal-potential decomposition of symmetric ten
 - [Guillemin–Kazhdan and Croke–Sharafutdinov deformational spectral rigidity](guillemin-kazhdan-spectral-rigidity-surfaces.md)
 - [Guillarmou–Lefeuvre local marked-length-spectrum rigidity for Anosov manifolds](guillarmou-lefeuvre-local-mls-rigidity.md)
 - [Otal–Croke global marked-length-spectrum rigidity for negatively curved surfaces](otal-croke-global-mls-rigidity-surfaces.md)
+- [Nonnegativity of the surface Pestov index form](pestov-index-form-nonnegativity.md)
+- [Pestov transport estimate without conjugate points](pestov-transport-bound-no-conjugate-points.md)
+- [Commutator of geodesic transport with the fiberwise Szegő projection](fiber-szego-transport-commutator.md)
+- [Microlocal products of Szegő-projected invariant distributions](szego-products-of-invariant-distributions.md)
