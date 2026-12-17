@@ -56,9 +56,6 @@ noncomputable def toPMF (p : StdSimplex ℝ X) : PMF X :=
 theorem toPMF_apply (p : StdSimplex ℝ X) (x : X) : p.toPMF x = ENNReal.ofReal (p.weights x) :=
   rfl
 
-theorem toReal_toPMF_apply (p : StdSimplex ℝ X) (x : X) : (p.toPMF x).toReal = p.weights x :=
-  ENNReal.toReal_ofReal (p.weights_nonneg x)
-
 variable [MeasurableSpace X]
 
 /-- The probability measure with the weights of the probability vector `p`. -/
