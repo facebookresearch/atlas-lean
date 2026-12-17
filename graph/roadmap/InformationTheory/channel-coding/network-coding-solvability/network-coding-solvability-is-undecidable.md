@@ -21,11 +21,16 @@ The source also proves that for every fixed $c \ge 2$ it is undecidable, given a
 
 ## Proof depends on
 
-None.
+
+- [The base-network constraints characterize the Fano–non-Fano condition](base-network-functional-constraints.md)
 
 ## Expansion
 
-The proof reduces the uniform word problem for finite groups, which is undecidable by a theorem of Slobodskoi. A network of Dougherty, Freiling and Zeger forces its signals to carry the structure of an abelian group, finite groups are embedded in the automorphism group of an abelian group through their left regular representation, and subnetworks enforce the action of each automorphism, so that the network is solvable exactly when the given relations fail to imply the given equation in some finite group. Corollary 30 follows from Theorem 22 by the observation of Rasala Lehman that a computable bound on the alphabet size would give a decision procedure by exhaustive search. A good expansion links pages for Slobodskoi's undecidability of the uniform word problem for finite groups and for the network constructions.
+The reduction starts with Slobodskoi’s undecidability theorem for the uniform word problem for finite groups and the passage to the product-relations presentation in (23). For a finite group $G$ and a finite field $F$, the left regular action $L_g$ on the space $F^G$ of functions $G\to F$ is given by $(L_gx)(h)=x(g^{-1}h)$. It embeds $G$ faithfully into the automorphism group of the additive group of $F^G$. Proposition 24 bounds the rank of $L_g-\mathrm{id}_{F^G}$ below by $|G|/2$ for each nonidentity $g$.
+
+The linked characterization describes the distinguished variables of the Dougherty–Freiling–Zeger base network and uses the criterion that reduces the Fano–non-Fano condition to the six triple tests and mutual independence of the three sources. The proof also needs the wiring in Figure 2 and the existence and converse realization of an abelian group labeling (Propositions 6 and 12). The subsequent construction represents endomorphisms by signals and uses subnetworks to enforce identity, invertibility, equality, and composition of the represented automorphisms. The final network uses these tests and a single edge with a smaller alphabet than the paired edges. Proposition 29 identifies solvability of that network with the existence of a finite-group assignment satisfying the given relations but violating the target equation, including when alphabet sizes are restricted to positive powers of a fixed integer base at least two.
+
+Corollary 30 uses Rasala Lehman’s exhaustive-search argument: a computable upper bound on the minimum alphabet size of solvable networks would make the search over alphabet sizes and local coding functions finite, yielding a decision procedure contrary to Theorem 22. An eventual computable bound suffices because the finitely many exceptional sizes can be covered by constants.
 
 ## Sources
 
