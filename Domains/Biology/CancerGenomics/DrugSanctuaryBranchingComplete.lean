@@ -130,31 +130,6 @@ private lemma prod_migrate {f : CellType → ℝ} {n : State} {k : CellType} :
       (∏ j ∈ Finset.univ.erase k, f j ^ n j) * f k ^ (n k - 1) * f (migrantType k) := by
   rw [prod_add_single (n - Pi.single k 1), prod_sub_single]
 
-/-- Finset product rule for `HasDerivWithinAt`. -/
-private lemma hasDerivWithinAt_finset_prod {ι : Type*} [DecidableEq ι] (s : Finset ι)
-    {g : ι → ℝ → ℝ} {g' : ι → ℝ} {S : Set ℝ} {u : ℝ}
-    (hg : ∀ i ∈ s, HasDerivWithinAt (g i) (g' i) S u) :
-    HasDerivWithinAt (fun t => ∏ i ∈ s, g i t)
-      (∑ i ∈ s, (∏ j ∈ s.erase i, g j u) * g' i) S u := by
-  induction s using Finset.induction_on with
-  | empty =>
-    simpa using hasDerivWithinAt_const u S (1 : ℝ)
-  | insert a s ha ih =>
-    have hga : HasDerivWithinAt (g a) (g' a) S u := hg a (Finset.mem_insert_self a s)
-    have hgs : HasDerivWithinAt (fun t => ∏ i ∈ s, g i t)
-        (∑ i ∈ s, (∏ j ∈ s.erase i, g j u) * g' i) S u :=
-      ih fun i hi => hg i (Finset.mem_insert_of_mem hi)
-    have hmul := hga.mul hgs
-    have hfun : (fun t => ∏ i ∈ insert a s, g i t) = fun t => g a t * ∏ i ∈ s, g i t := by
-      funext t; exact Finset.prod_insert ha
-    rw [hfun]
-    convert hmul using 1
-    rw [Finset.sum_insert ha, Finset.erase_insert ha, mul_comm (g' a), Finset.mul_sum]
-    congr 1
-    refine Finset.sum_congr rfl fun i hi => ?_
-    have hia : i ≠ a := fun h => ha (h ▸ hi)
-    rw [Finset.erase_insert_of_ne hia.symm, Finset.prod_insert (by simp [ha]), mul_assoc]
-
 /-- Derivative of `prodGF F n` on `Ici u` equals the generator applied to `prodGF F · u`. -/
 private lemma hasDerivWithinAt_prodGF {P : Params} {x : CellType → ℝ} {F : ℝ → CellType → ℝ}
     (hF : IsBackwardSolution P x F) (n : State) {u : ℝ} (hu : 0 ≤ u) :
@@ -177,8 +152,9 @@ private lemma hasDerivWithinAt_prodGF {P : Params} {x : CellType → ℝ} {F : �
   have hprod : HasDerivWithinAt (fun s => ∏ k : CellType, F s k ^ n k)
       (∑ k : CellType,
         (∏ j ∈ Finset.univ.erase k, F u j ^ n j) *
-          ((n k : ℝ) * F u k ^ (n k - 1) * backwardField P (F u) k)) (Ici u) u :=
-    hasDerivWithinAt_finset_prod Finset.univ fun k _ => hderiv_k k
+          ((n k : ℝ) * F u k ^ (n k - 1) * backwardField P (F u) k)) (Ici u) u := by
+    simpa only [smul_eq_mul] using
+      HasDerivWithinAt.fun_finsetProd (u := Finset.univ) fun k _ => hderiv_k k
   have hprod' := hprod.congr hEqOn (hEqOn (le_refl u))
   convert hprod' using 1
   rw [Fintype.sum_prod_type]
