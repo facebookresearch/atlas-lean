@@ -20,3 +20,7 @@ Sub-Gaussian mean and covariance estimation under minimal moment assumptions: fa
 - [Polynomial-time sub-Gaussian multivariate mean estimation via sum-of-squares SDP](hopkins-polynomial-time-sub-gaussian-mean.md)
 - [SDP-guided descent for sub-Gaussian multivariate mean estimation](fast-spectral-descent-sub-gaussian-mean.md)
 - [Robust covariance estimation under L4–L2 norm equivalence](mendelson-zhivotovskiy-robust-covariance-estimation.md)
+- [Factor-two covariance trace estimation by median of means](covariance-trace-median-of-means.md)
+- [Operator-norm bias of radially truncated outer products](covariance-truncation-operator-bias.md)
+- [Trace loss from radial truncation](covariance-truncation-trace-loss.md)
+- [Weak variance bound for truncated outer products](truncated-outer-product-weak-variance.md)

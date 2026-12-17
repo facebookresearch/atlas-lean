@@ -22,17 +22,20 @@ $$
 
 ## Proof depends on
 
+
 - [Covariance matrix of a random vector](../../../../Probability/moments/covariance-matrices/cov-matrix.md)
 - [Effective rank $r_k$](../../supervised-learning/effective-ranks-and-benign-overfitting/eff-rank.md)
 - [Sub-Gaussian optimality of the Lugosi–Mendelson median-of-means tournament](lugosi-mendelson-tournament-sub-gaussian-bound.md)
+- [Factor-two covariance trace estimation by median of means](covariance-trace-median-of-means.md)
+- [Operator-norm bias of radially truncated outer products](covariance-truncation-operator-bias.md)
+- [Trace loss from radial truncation](covariance-truncation-trace-loss.md)
+- [Weak variance bound for truncated outer products](truncated-outer-product-weak-variance.md)
 
 ## Expansion
 
-A complete expansion structures the three-stage proof of Mendelson and Zhivotovskiy (2020):
-
-1. **Trace and spectral-norm pre-estimation.** Use a median-of-means estimator $\hat{\phi}_1$ on $\|X_i\|_2^2$ to estimate $\operatorname{Tr}(\Sigma)$ within a factor of $2$, followed by a truncated empirical covariance on a second split at scale $\alpha \asymp \hat{\phi}_1$ to estimate $\|\Sigma\|_{\mathrm{op}}$ within a factor of $2$.
-2. **Truncated quadratic process control.** Bound the bias and variance of the thresholded outer products $\tilde{X}_i \tilde{X}_i^\top$ using the $L_4$–$L_2$ norm equivalence and dimension-free matrix concentration indexed by $r(\Sigma)$.
-3. **Boosting to arbitrary confidence $1 - \delta$.** Combine the calibrated truncation level with a median-of-means tournament over the operator-norm sphere to separate the $\sqrt{r(\Sigma)\log r(\Sigma)/N}$ term from the weak-variance confidence term $\frac{R_{\tilde{X}}}{\sqrt{N}}\sqrt{\log(1/\delta)}$.
+1. **Spectral-norm pilot.** The median-of-means trace pilot gives the factor-two trace estimate. On the independent second split, establish the factor-two spectral-norm estimate in Section 2, Stage 2, equation (20), by combining truncation bias with the stochastic bound for the block estimator in (18). The source uses a cutoff on the Euclidean norm proportional to the square root of the trace pilot and takes the norm of the resulting block estimate, rather than the norm of a plain empirical covariance.
+2. **Truncated quadratic process.** The population operator-norm bias, trace loss, and directional weak variance are bounded. For the stochastic term, establish the bounds on the norm and trace of the matrix second moment $B=\mathbb E[(ZZ^\top)^2]$, with $Z$ the truncated vector, and the comparison of its effective rank with $r(\Sigma)$. Apply the intrinsic-dimension matrix Bernstein bound to control the expected operator norm of the centered empirical process, and justify the Gaussian comparison used in Lemma 2.2(2).
+3. **Confidence boosting.** State the matrix block estimator (18) and the general-norm mean-estimation guarantee it uses. Show that the two pilot estimates calibrate the final cutoff on the independent third split, combine the stochastic estimate with the operator-norm bias, and allocate failure probabilities across the three stages. This must preserve the separation between the effective-rank term and the weak-variance confidence term. Treat the rank-one case separately: the displayed cutoff has a zero denominator when $r(\Sigma)=1$.
 
 ## Sources
 
