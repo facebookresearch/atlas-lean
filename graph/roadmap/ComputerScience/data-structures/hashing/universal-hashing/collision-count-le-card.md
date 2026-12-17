@@ -1,5 +1,3 @@
-# Collision count is at most the family size
+# Cardinality of a filtered finite set is at most the cardinality of the set
 
-For every finite family $H$ of functions
-from a set $\alpha$ to $\{0, 1, \dots, m - 1\}$ and all keys $x, y \in \alpha$, the number of
-functions $h \in H$ with $h(x) = h(y)$ is at most $|H|$.
+For every finite set $s$ of elements of a type $\alpha$ and every decidable predicate $p$ on $\alpha$, the cardinality of the filtered subset $\{x \in s : p(x)\}$ is at most $|s|$.

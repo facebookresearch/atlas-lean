@@ -47,7 +47,8 @@ example : crcwMax ![0, 3, 1] = ![0, 3, 1] 1 := by decide
 example : ∃ i, crcwMax ![0, 3, 1] = ![0, 3, 1] i := crcwMax_mem (by decide) _
 
 /-- Every write is at most the resolved value. -/
-example (i : Fin 3) : ![0, 3, 1] i ≤ crcwMax ![0, 3, 1] := le_crcwMax _ i
+example (i : Fin 3) : ![0, 3, 1] i ≤ crcwMax ![0, 3, 1] :=
+  Finset.le_sup (f := ![0, 3, 1]) (Finset.mem_univ i)
 
 /-- With no processors the maximum is `0`. -/
 example : crcwMax (![] : Fin 0 → ℕ) = 0 := by decide

@@ -105,13 +105,6 @@ public def IsUniversalOn {ι : Type v} (s : Finset ι) (h : ι → α → Fin m)
   0 < m ∧ s.Nonempty ∧
     ∀ x y : α, x ≠ y → (s.filter fun i => h i x = h i y).card * m ≤ s.card
 
-/-- **Collision count is at most the family size.** For every finite family $H$ of functions
-from a set $\alpha$ to $\{0, 1, \dots, m - 1\}$ and all keys $x, y \in \alpha$, the number of
-functions $h \in H$ with $h(x) = h(y)$ is at most $|H|$. -/
-public theorem collisionCount_le_card (H : Finset (α → Fin m)) (x y : α) :
-    collisionCount H x y ≤ H.card :=
-  Finset.card_filter_le _ _
-
 /-- **A key collides with itself under the whole family.** For every finite family $H$ of
 functions from a set $\alpha$ to $\{0, 1, \dots, m - 1\}$ and every key $x \in \alpha$, the
 collision count of $x$ with itself in $H$ equals $|H|$: $x$ collides with itself under every

@@ -1,7 +1,5 @@
-# Each written value is at most the maximum-rule value
+# Each value is at most the finite-set supremum
 
-For every $w : \mathrm{Fin}\,n \to \mathbb{N}$ and every processor $i \in \mathrm{Fin}\,n$,
+Let $\alpha$ be a join-semilattice with a least element $\bot$, let $s$ be a finite set of elements of a type $\beta$, and let $f : \beta \to \alpha$. For every $b \in s$,
 
-$$w_i \le \sup_{j \in \mathrm{Fin}\,n} w_j ,$$
-
-where the right side is the maximum-rule cell value.
+$$f(b) \le \sup_{x \in s} f(x).$$

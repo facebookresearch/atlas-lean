@@ -5,7 +5,7 @@
 - [Collision count](collision-count.md)
 - [Universal hash family](is-universal.md)
 - [Indexed universal hash family](is-universal-on.md)
-- [Collision count is at most the family size](collision-count-le-card.md)
+- [Cardinality of a filtered finite set is at most the cardinality of the set](collision-count-le-card.md)
 - [A key collides with itself under the whole family](collision-count-self.md)
 - [The empty hash family is not universal](not-is-universal-empty.md)
 - [The empty indexed family is not universal](not-is-universal-on-empty.md)

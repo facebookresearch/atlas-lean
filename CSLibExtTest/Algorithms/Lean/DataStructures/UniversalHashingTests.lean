@@ -55,7 +55,7 @@ example : collisionCount fam3 0 3 = 3 := by decide
 
 example : collisionCount fam3 2 2 = fam3.card := collisionCount_self fam3 2
 
-example : collisionCount fam3 0 1 ≤ fam3.card := collisionCount_le_card fam3 0 1
+example : collisionCount fam3 0 1 ≤ fam3.card := Finset.card_filter_le _ _
 
 /-- `fam3` is not universal: keys `0` and `1` collide under `2` of the `3`
 functions, and `2 * 3 > 3`. -/
