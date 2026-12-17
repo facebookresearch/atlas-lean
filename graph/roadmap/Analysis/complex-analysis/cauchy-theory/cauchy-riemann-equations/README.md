@@ -8,4 +8,5 @@
 - [Continuous partial derivatives satisfying the Cauchy–Riemann equations give complex differentiability](cauchy-riemann-sufficient-condition.md)
 - [A function with zero derivative on a region is constant](zero-derivative-on-region-is-constant.md)
 - [Complex conjugation is nowhere complex-differentiable](not-differentiable-at-conj.md)
+- [Conjugation is not a uniform limit of holomorphic polynomials on the closed disc](conjugation-is-not-a-uniform-limit-of-holomorphic-polynomials-on-the-closed-disc.md)
 - [A holomorphic function with holomorphic conjugate is constant](exists-eq-on-const-of-differentiable-on.md)
