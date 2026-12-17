@@ -8,3 +8,5 @@ Survival probabilities and persistence exponents for stationary and self-similar
 - [Random acceleration process (integrated Brownian motion)](random-acceleration-process-integrated-brownian-motion.md)
 - [Persistence exponent of the random acceleration process](sinai-persistence-exponent-random-acceleration.md)
 - [Persistence exponents for fractional Brownian motion and non-Markovian Gaussian fields](persistence-for-fractional-brownian-motion-and-diffusion-equation.md)
+- [Standard fractional Brownian motion](fractional-brownian-motion.md)
+- [First hitting-time scaling for fractional Brownian motion](fractional-brownian-hitting-time-scaling.md)

@@ -14,23 +14,25 @@ so the persistence exponent of $B^H$ is exactly $\theta(H) = 1 - H$ (recovering 
 
 ## Depends on
 
+
 - [Persistence probability and persistence exponent of Gaussian processes](stationary-gaussian-persistence-exponent.md)
 - [Slepian's comparison inequality and existence of the persistence exponent](slepian-comparison-inequality-for-gaussian-persistence.md)
 - [Lamperti's correspondence for self-similar processes](lamperti-transform-for-self-similar-processes.md)
+- [Standard fractional Brownian motion](fractional-brownian-motion.md)
 
 ## Proof depends on
 
+
 - [Slepian's comparison inequality and existence of the persistence exponent](slepian-comparison-inequality-for-gaussian-persistence.md)
 - [Lamperti's correspondence for self-similar processes](lamperti-transform-for-self-similar-processes.md)
+- [First hitting-time scaling for fractional Brownian motion](fractional-brownian-hitting-time-scaling.md)
 
 ## Expansion
 
-Decompose into separate nodes:
-
-1. Definition and existence of fractional Brownian motion $(B_t^H)_{t \ge 0}$ for $H \in (0, 1)$ via Kolmogorov continuity on the covariance $\frac{1}{2}(s^{2H} + t^{2H} - |t - s|^{2H})$.
-2. Molchan's upper and lower bounds for $\mathbb{P}(\sup_{0 \le t \le T} B_t^H < 1)$ using the time-reversal / self-similarity scaling identity and the expectation of the maximum on $[0, 1]$.
-3. Newell–Rosenblatt upper and lower persistence bounds for stationary Gaussian processes with $C(t) \ge 0$ and $\int_0^{\infty} C(t)\,dt < \infty$.
-4. Continuity of $\theta(C)$ with respect to correlation perturbations and explicit Slepian comparison bounds for the $d$-dimensional diffusion-equation persistence correlation $(\operatorname{sech}(T/2))^{d/2}$.
+1. Prove existence of standard fractional Brownian motion for $H\in(0,1)$: establish that the defining covariance kernel is positive semidefinite and use Gaussian increment moments and Kolmogorov continuity to obtain a continuous version.
+2. Establish Molchan’s upper and lower bounds for $\mathbb P(\sup_{0\le t\le T} B_t^H<1)$, including the time-reversal and self-similarity argument for the inverse exponential functional, its relation to the expected maximum on $[0,1]$, and the deduction of the two bounds. The hitting-time scaling law handles only the reduction from other positive levels to level one.
+3. Establish the Newell–Rosenblatt upper and lower persistence bounds for stationary Gaussian processes with $C(t)\ge 0$ and $\int_0^\infty C(t)\,dt<\infty$.
+4. State and prove continuity of $\theta(C)$ under correlation perturbations with the precise hypotheses, and derive explicit Slepian comparison bounds for the $d$-dimensional heat-equation correlation $C_d(t)=(\operatorname{sech}(t/2))^{d/2}$.
 
 ## Sources
 
