@@ -21,10 +21,6 @@ $$
 
 where $H_\chi(T) = 1$ if $\chi \ne 1$ and $H_1(T) = T$ if $\chi = 1$ (so $H_1(u^{1-s} - 1) = u^{1-s} - 1$ has a simple zero at $s = 1$; equivalently, under Washington's Theorem 7.10 variable $T' = u^s - 1$, $L_p(s, 1) = g_1(u^s - 1)/(1 - u/(1 + u^s - 1))$).
 
-## Proof sketch
-
-Via Mazur's $p$-adic Mellin transform on $\mathbb{Z}_p^\times$ (generalized to $\mathbb{Z}_p^\times \times \mathbb{Z}/f_0\mathbb{Z}$ for tame conductor $f_0$ prime to $p$), define for $c \in \mathbb{Z}_{> 1}$ with $\gcd(c, p f_0) = 1$ the regularized Mellin transform $(1 - \chi(c)\langle c \rangle^{1-s}) L_p(s, \chi) = -\int_{\mathbb{Z}_p^\times} \chi\omega^{-1}(x)\,\langle x \rangle^{-s}\,d\mu_{1,c}(x)$, where $\langle x \rangle = x / \omega(x) \in 1 + q\mathbb{Z}_p$. Evaluating at $s = 1 - k$ ($k \ge 1$) yields $\chi\omega^{-k}(x)\,x^{k-1}$ in the integrand, reproducing the exact Euler-modified generalized Bernoulli value by the moment formula of $\mu_{1, c}$. The Amice transform of the projected measure on $1 + q\mathbb{Z}_p \cong \mathbb{Z}_p$ gives the Iwasawa power series $f_\chi(T)$, and uniqueness follows from density of $\{1 - k : k \ge 1\}$ in $\mathbb{Z}_p$.
-
 ## Depends on
 
 - [Kummer's congruence](../../../special-numbers/bernoulli-numbers/kummer-congruence.md)

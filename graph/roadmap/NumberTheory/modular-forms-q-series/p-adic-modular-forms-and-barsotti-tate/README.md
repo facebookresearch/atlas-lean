@@ -8,7 +8,7 @@ A graduate-to-frontier roadmap for $p$-adic modular forms, Barsotti–Tate group
 - [Barsotti–Tate groups, Harder–Narasimhan filtrations, and canonical subgroups](barsotti-tate-and-harder-narasimhan/README.md)
 - [p-adic measures, Kubota–Leopoldt and Katz p-adic L-functions, and Iwasawa theory](p-adic-l-functions/README.md)
 
-## Related existing topics
+## Related topics
 
 - [Modular forms](../modular-forms/README.md)
 - [Hecke operators](../hecke-operators/README.md)

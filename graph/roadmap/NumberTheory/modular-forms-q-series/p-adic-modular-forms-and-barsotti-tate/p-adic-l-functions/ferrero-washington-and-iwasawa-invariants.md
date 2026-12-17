@@ -10,8 +10,12 @@ $$
 
 where $\mu(f) \in \mathbb{Z}_{\ge 0}$ is the **$\mu$-invariant**, $P(T) \in \mathcal{O}[T]$ is a distinguished monic polynomial of degree $\lambda(f) \in \mathbb{Z}_{\ge 0}$ (the **$\lambda$-invariant**, with all non-leading coefficients divisible by $\pi$), and $U(T) \in \mathcal{O}[[T]]^\times$ is a unit.
 
-1. (**Analytic $\mu = 0$**) For every even primitive Dirichlet character $\chi$ of the first kind ($p q \nmid f_\chi$), the Iwasawa power series $f_\chi(T)$ attached to the Kubota–Leopoldt $p$-adic $L$-function $L_p(s, \chi)$ has $\mu(f_\chi) = 0$ (i.e. $f_\chi(T)$ is not divisible by $\pi$). More generally, for an even primitive character $\chi = \theta\psi$ with first-kind part $\theta$ and second-kind part $\psi$, $L_p(s, \chi)$ is obtained by substituting $T \mapsto \zeta_\psi(1 + T) - 1$ into $f_\theta(T)/H_\theta(T)$ (Washington §7.2); the substitution is an automorphism of $\mathcal{O}[\zeta_\psi][[T]]$, so $f_\theta(\zeta_\psi(1 + T) - 1)$ still has $\mu = 0$.
+1. (**Analytic $\mu = 0$**) For every even primitive Dirichlet character $\chi$ of the first kind ($p q \nmid f_\chi$), the Iwasawa power series $f_\chi(T)$ attached to the Kubota–Leopoldt $p$-adic $L$-function $L_p(s, \chi)$ has $\mu(f_\chi) = 0$ (i.e. $f_\chi(T)$ is not divisible by $\pi$).
 2. (**Algebraic $\mu = 0$ for abelian number fields**) For every finite abelian extension $K/\mathbb{Q}$, the cyclotomic $\mathbb{Z}_p$-extension $K_\infty / K$ has Iwasawa class-group growth $|A_n| = p^{\mu p^n + \lambda n + \nu}$ ($n \gg 0$) with $\mu(K_\infty/K) = 0$.
+
+## Remarks
+
+The source's claims beyond the statement above. For a general even primitive Dirichlet character $\chi = \theta\psi$ decomposed into a character $\theta$ of the first kind and a character $\psi$ of the second kind, $L_p(s, \chi)$ is obtained from $f_\theta(T)/H_\theta(T)$ by the substitution $T \mapsto \zeta_\psi(1 + T) - 1$, where $\zeta_\psi$ is a $p$-power root of unity (Washington 1997, Chapter 7, §7.2, Theorem 7.10).
 
 ## Expansion
 
@@ -34,4 +38,4 @@ Ferrero and Washington proved $\mu = 0$ by showing normal distribution of $p$-ad
 
 - Bruce Ferrero and Lawrence C. Washington, *The Iwasawa invariant $\mu_p$ vanishes for abelian number fields*, Annals of Mathematics (2) 109 (1979), no. 2, 377–395, <https://doi.org/10.2307/1971116>.
 - Warren Sinnott, *On the $\mu$-invariant of the $\Gamma$-transform of a rational function*, Inventiones Mathematicae 75 (1984), no. 2, 273–282, <https://doi.org/10.1007/BF01388565>.
-- Lawrence C. Washington, *Introduction to Cyclotomic Fields*, 2nd ed., Graduate Texts in Mathematics 83, Springer, 1997, Chapter 7 (§7.5), <https://doi.org/10.1007/978-1-4612-1934-7>.
+- Lawrence C. Washington, *Introduction to Cyclotomic Fields*, 2nd ed., Graduate Texts in Mathematics 83, Springer, 1997, Chapter 7 (§7.2, Theorem 7.10, and §7.5), <https://doi.org/10.1007/978-1-4612-1934-7>.

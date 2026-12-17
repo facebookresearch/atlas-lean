@@ -1,28 +1,30 @@
 # Overconvergent p-adic modular forms and the U_p operator
 
-A $v$-overconvergent $p$-adic modular form of weight $k$ is a section of $\underline{\omega}^{\otimes k}$ over a strict rigid-analytic neighborhood $X(N)(v) = \{v_p(E_{p-1}) \le v\}$ ($0 < v < 1$) of the ordinary locus, on which the canonical-subgroup correspondence defines a completely continuous operator $U_p$.
+A $v$-overconvergent $p$-adic modular form of weight $k$ and tame level $\Gamma_1(N)$ is a section of $\underline{\omega}^{\otimes k}$ over a strict rigid-analytic neighborhood $X_1(N)(v) = \{v_p(E_{p-1}) \le v\}$ ($0 < v < 1$) of the ordinary locus, on which summing over the $p$ non-canonical subgroups of order $p$ defines the Atkin $U_p$-operator.
 
-**Definition (Overconvergent $p$-adic modular forms and $U_p$).** Let $p \ge 5$ be a prime (for $p = 2, 3$, replace $E_{p-1}$ by a lift of a suitable power of the Hasse invariant), let $N \ge 3$ with $p \nmid N$, and let $K/\mathbb{Q}_p$ be a complete valuation field with normalized valuation $v_p(p) = 1$. For any rational number $v \in (0, 1)$, let $X(N)(v)$ be the affinoid rigid-analytic subdomain of the rigid analytification $X(N)_K^{\mathrm{an}}$ defined by
-
-$$
-X(N)(v) := \Bigl\{ x \in X(N)_K^{\mathrm{an}} \;:\; v_p\bigl(E_{p-1}(x)\bigr) \le v \Bigr\},
-$$
-
-a strict neighborhood of the ordinary locus $X(N)(0)$.
-
-1. The $K$-Banach space of **$v$-overconvergent $p$-adic modular forms** of weight $k \in \mathbb{Z}$ and level $N$ is $M_k^{\dagger}(N, K; v) := H^0(X(N)(v), \underline{\omega}^{\otimes k})$, and the space of **overconvergent $p$-adic modular forms** is the inductive limit
+**Definition (Overconvergent $p$-adic modular forms and $U_p$).** Let $p \ge 5$ be a prime (for $p = 2, 3$, replace $E_{p-1}$ by a lift of a suitable power of the Hasse invariant), let $N \ge 5$ be an integer with $p \nmid N$, and let $K/\mathbb{Q}_p$ be a complete valuation field with normalized valuation $v_p(p) = 1$. For any rational number $v \in (0, 1)$, let $X_1(N)(v)$ be the affinoid rigid-analytic subdomain of the rigid analytification $X_1(N)_K^{\mathrm{an}}$ defined by
 
 $$
-M_k^{\dagger}(N, K) := \varinjlim_{v \to 0^+} H^0\bigl(X(N)(v),\, \underline{\omega}^{\otimes k}\bigr).
+X_1(N)(v) := \Bigl\{ x \in X_1(N)_K^{\mathrm{an}} \;:\; v_p\bigl(E_{p-1}(x)\bigr) \le v \Bigr\},
 $$
 
-2. For $0 < v < \frac{1}{p+1}$, every elliptic curve $E$ represented by $x \in X(N)(v)$ admits a canonical subgroup $C_1 \subset E[p]$ with $v_p(E/C_1) = p v_p(E) \le p v < \frac{p}{p+1}$; dividing by the $p$ non-canonical subgroups of order $p$ maps $X(N)(v)$ strictly inside $X(N)(v/p)$ (improving overconvergence), defining the **Atkin $U_p$-operator**
+a strict neighborhood of the ordinary locus $X_1(N)(0)$.
+
+1. The $K$-Banach space of **$v$-overconvergent $p$-adic modular forms** of weight $k \in \mathbb{Z}$ and tame level $\Gamma_1(N)$ is $M_k^{\dagger}(\Gamma_1(N), K; v) := H^0(X_1(N)(v), \underline{\omega}^{\otimes k})$, and the space of **overconvergent $p$-adic modular forms** is the inductive limit
 
 $$
-(U_p f)(E, \omega, \alpha_N) := \frac{1}{p} \sum_{\substack{H \subset E[p],\, |H| = p \\ H \ne C_1}} f\bigl(E/H,\, \check{\pi}_H^* \omega,\, \pi_H(\alpha_N)\bigr),
+M_k^{\dagger}(\Gamma_1(N), K) := \varinjlim_{v \to 0^+} H^0\bigl(X_1(N)(v),\, \underline{\omega}^{\otimes k}\bigr).
 $$
 
-which acts on $q$-expansions by $U_p\bigl(\sum_{n \ge 0} a_n q^n\bigr) = \sum_{n \ge 0} a_{pn} q^n$ and maps $M_k^{\dagger}(N, K; v)$ continuously into $M_k^{\dagger}(N, K; pv)$ (hence acts compactly on $M_k^{\dagger}(N, K; v)$ via the compact restriction $X(N)(pv) \supset X(N)(v)$).
+2. For $0 < v < \frac{1}{p+1}$, every elliptic curve $E$ represented by $x \in X_1(N)(v)$ (with $\Gamma_1(N)$-level structure $\alpha_N$) admits a unique canonical subgroup $C_1 \subset E[p]$. For each of the $p$ non-canonical order-$p$ subgroups $H \subset E[p]$ ($H \ne C_1$) with quotient projection $\pi_H \colon E \to E/H$, let $\omega'_H$ be the unique invariant differential on $E/H$ satisfying $\pi_H^* \omega'_H = \omega$ (equivalently $\omega'_H = p^{-1} \check{\pi}_H^* \omega$). The **Atkin $U_p$-operator** on $f \in M_k^{\dagger}(\Gamma_1(N), K; v)$ is defined by
+
+$$
+(U_p f)(E, \omega, \alpha_N) := \frac{1}{p} \sum_{\substack{H \subset E[p],\, |H| = p \\ H \ne C_1}} f\bigl(E/H,\, \omega'_H,\, \pi_H(\alpha_N)\bigr).
+$$
+
+## Remarks
+
+The source's claims beyond the statement above. For $0 < v < \frac{1}{p+1}$, dividing by a non-canonical subgroup $H \ne C_1$ maps $X_1(N)(v)$ inside $X_1(N)(v/p)$ (improving overconvergence), so $U_p$ maps $M_k^{\dagger}(\Gamma_1(N), K; v)$ continuously into $M_k^{\dagger}(\Gamma_1(N), K; pv)$ and acts compactly on $M_k^{\dagger}(\Gamma_1(N), K; v)$ via the compact restriction from $X_1(N)(pv)$ to $X_1(N)(v)$; on $q$-expansions it acts by $U_p(\sum_{n \ge 0} a_n q^n) = \sum_{n \ge 0} a_{pn} q^n$ (Katz 1973, Chapter 3, §3.11; Coleman 1996, §2–§3).
 
 ## Depends on
 

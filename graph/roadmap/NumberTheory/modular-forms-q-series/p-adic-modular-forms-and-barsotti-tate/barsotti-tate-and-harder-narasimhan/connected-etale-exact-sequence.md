@@ -20,10 +20,6 @@ $$
 
 where $\mathcal{G}^\circ$ is connected of dimension $d$ and height $h^\circ \ge d$, and $\mathcal{G}^{\mathrm{\acute{e}t}}$ is étale of dimension $0$ and height $h^{\mathrm{\acute{e}t}} = h - h^\circ$. Under Cartier duality, $(\mathcal{G}^\circ)^D = (\mathcal{G}^D)^{\mathrm{\acute{e}t}}$ when $\mathcal{G}^\circ$ is multiplicative (toric), and in general $\dim(\mathcal{G}) + \dim(\mathcal{G}^D) = h$.
 
-## Proof sketch
-
-Because $R$ is Henselian local and $A$ is a finite $R$-algebra, $A$ decomposes uniquely as a finite product of local $R$-algebras $A = A^\circ \times \prod_{i=1}^r A_i$, where $A^\circ$ is the unique factor through which the counit $\varepsilon \colon A \to R$ factors. Setting $G^\circ = \operatorname{Spec} A^\circ$ yields an open and closed subgroup scheme of $G$; the quotient $G^{\mathrm{\acute{e}t}} = G/G^\circ$ is finite locally free with reduced (hence étale) special fiber over $\bar{k}$, so $G^{\mathrm{\acute{e}t}}$ is étale over $R$. Applying this functorially to the levels $G_n$ of a $p$-divisible group preserves $G_{n+1}[p^n] = G_n$ and yields $0 \to \mathcal{G}^\circ \to \mathcal{G} \to \mathcal{G}^{\mathrm{\acute{e}t}} \to 0$.
-
 ## Depends on
 
 - [Finite locally free group schemes and Cartier duality](../../../../AlgebraicGeometry/abelian-varieties/deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md)

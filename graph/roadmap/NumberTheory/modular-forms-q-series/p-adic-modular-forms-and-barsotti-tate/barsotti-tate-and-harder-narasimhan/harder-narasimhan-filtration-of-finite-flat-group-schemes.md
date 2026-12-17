@@ -30,12 +30,12 @@ Fargues's theorem establishes a quasi-abelian category with a slope function on 
 ## Depends on
 
 - [Fargues's degree and slope of a finite flat group scheme](fargues-degree-and-slope-of-finite-flat-group-schemes.md)
-- [Tate's full-faithfulness theorem for p-divisible groups](tate-full-faithfulness-for-p-divisible-groups.md)
 
 ## Proof depends on
 
 - [Fargues's degree and slope of a finite flat group scheme](fargues-degree-and-slope-of-finite-flat-group-schemes.md)
 - [Connected–étale exact sequence for finite flat group schemes](connected-etale-exact-sequence.md)
+- [Tate's full-faithfulness theorem for p-divisible groups](tate-full-faithfulness-for-p-divisible-groups.md)
 
 ## Sources
 
