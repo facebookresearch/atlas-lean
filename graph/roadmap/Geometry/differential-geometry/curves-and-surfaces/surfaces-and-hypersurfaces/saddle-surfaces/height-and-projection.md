@@ -4,13 +4,11 @@ A smooth graph over the whole plane is complete for its induced distance: an int
 
 ## Expansion
 
-- A nonempty properly embedded smooth strictly saddle surface with boundary in a plane cannot stay within a fixed finite distance of a line in that plane. To reduce to the one-sided obstruction, choose a point off the boundary plane and cut towards it at a nearby regular parallel plane. The closed piece beyond the cut is proper, with boundary in the new plane, and still lies in a tube about the translated line.
-- For smooth $f:\mathbb R^2\to\mathbb R$ whose graph has $K<0$ everywhere, $|f|$ is unbounded. In fact the graph fits in no slab of finite width: a vertical slab misses points of its projection; for any other slab, subtracting an affine height makes the bounding planes horizontal. This shear leaves the height Hessian unchanged, so its determinant, and hence the sign of $K$, remains negative.
-- One-sided bounds are possible: $f(x,y)=\exp(x-y^2)$ is positive on the entire plane, while its Hessian has determinant $-2f^2<0$. If strict negativity is dropped, even two-sided bounds are possible: $z=\sin x$ has straight generators parallel to the $y$-axis and $K=0$ throughout.
-- A properly embedded noncompact strictly saddle surface without boundary can fit in a slab if it is not an entire height graph. For instance rotate the radius $r=(1-z^2)^{-1}$ for $-1<z<1$ about the vertical axis. The radius is strictly convex with positive second derivative and tends to infinity at both ends; the surface is strictly saddle, proper and confined to $|z|<1$.
-- Let a smooth strictly saddle sheet without boundary be homeomorphic to the plane. Suppose orthogonal projection to a fixed plane is proper and, above the complement of a closed disc in that plane, the sheet is the graph of one smooth function on the entire complement. Then the sheet is a smooth graph over the whole plane.
-
-For the last assertion, a vertical tangent plane would cut the sheet in four branches at the contact. In that plane all other points of the section are regular arcs or transverse crossings. Cut the section off over a sufficiently large concentric disc. Properness makes this a compact graph: crossings are isolated, and the only endpoints are the two transverse cuts in the graphical exterior. There is no cycle. A simple cycle would bound a compact disc in the sheet, on which signed height from the vertical plane vanishes on the boundary. A nonzero interior extremum is impossible, since every critical point of this height is a saddle; the disc cannot lie in the plane either. A finite forest with only two endpoints has no vertex of degree four. Thus projection has no critical point. A proper local diffeomorphism onto the plane is a covering (its nonempty image is both open and closed); the exterior has just one sheet, so the covering has one sheet everywhere.
+- For the tube obstruction without a one-sided hypothesis, take a nonempty smooth properly embedded strictly saddle surface with boundary in a plane $P$ and lying at uniformly bounded distance from a line $L\subset P$. Choose a point off $P$ and a regular parallel cut between $P$ and that point, close to $P$. The portion in the closed half-space beyond the cut is nonempty and proper, has boundary in the cutting plane, and lies at uniformly bounded distance from the translate of $L$ into that plane. Rigid coordinates put this portion in the region of the one-sided tube obstruction.
+- For a smooth entire graph with $K<0$, Bernstein’s theorem makes $|f|$ unbounded. To exclude an arbitrary slab of finite width, a slab bounded by vertical planes is incompatible with surjective horizontal projection. For any other slab, subtract an affine height to make its boundary planes horizontal. The height Hessian is unchanged, so its determinant and the sign of Gaussian curvature are unchanged.
+- A one-sided bound is possible: the entire height $f(x,y)=\exp(x-y^2)$ is positive and has Hessian determinant $-2f^2$. Without strict negativity, the graph $z=\sin x$ has a two-sided bound and zero Gaussian curvature, with straight generators parallel to the $y$-axis.
+- A slab can contain a properly embedded noncompact strictly saddle surface without boundary if the surface is not an entire height graph. Revolve the radius $r(z)=(1-z^2)^{-1}$ for $-1<z<1$ about the vertical axis. Its positive second derivative gives negative Gaussian curvature, and its divergence at both ends gives properness within the slab $|z|<1$.
+- Let a smooth embedded strictly saddle sheet without boundary be homeomorphic to the plane. If orthogonal projection to a fixed plane is proper and the sheet over the entire complement of a closed disc is a single smooth graph, then the sheet is a smooth graph over the whole plane. To rule out a vertical tangent plane, intersect the sheet with that plane and truncate the section over a sufficiently large concentric disc. Properness gives a compact finite graph with regular arcs, isolated transverse crossings of degree four, and exactly two endpoints at the transverse cuts in the graphical exterior. A simple cycle would bound a compact disc in the sheet. Signed height from the slicing plane vanishes on its boundary; it cannot have a nonzero interior extremum, since every interior critical point of that height is a saddle. Nor can the disc lie in the slicing plane. The section is therefore a forest, and a finite forest with only two endpoints has no vertex of degree four. Thus projection has no critical points. Its image is nonempty, open by local invertibility, and closed by properness, so it is the whole plane. The proper local diffeomorphism is a covering, and the single sheet in the exterior makes it one-sheeted everywhere.
 
 ## Depends on
 
@@ -19,11 +17,13 @@ For the last assertion, a vertical tangent plane would cut the sheet in four bra
 
 ## Proof depends on
 
+
 - [Regular heights and exceptional plane slices](../smooth-embedded-surface-patches/slicing-by-planes.md)
 - [First-order contact and differentiation along a sheet](../smooth-embedded-surface-patches/contact-and-velocity.md)
 
 - [Regular values for smooth height functions in charts](../../../differentiable-manifolds/differential-topology/sard-s-theorem/sard-euclidean-open.md)
 - [Local graphs at regular levels](../../../differentiable-manifolds/differential-topology/regular-level-sets/regular-level-set-local-graph.md)
+- [One-sided tube obstruction for strictly saddle surfaces](one-sided-saddle-tube-obstruction.md)
 
 ## Sources
 
