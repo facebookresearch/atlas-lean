@@ -15,6 +15,10 @@ import Domains.Biology.Dynamics.MinimalPhenotypePerturbation
 A one-gene network negates its own level. Repression enforces the initial phenotype,
 activation avoids it, and the unperturbed network satisfies neither goal. The theorem's
 minimum-or-none conclusion is exercised at budgets zero and one for both goals.
+
+A two-gene network has gene zero copy gene one, which retains its level. Tests check
+essential inputs, regulator tokens, allowed and blocked firing, and the theorem's
+marking invariants and reachability correspondences.
 -/
 
 namespace DomainsTest.Biology.Dynamics.MinimalPhenotypePerturbation
@@ -178,5 +182,164 @@ example : (Enforces toggle (fixed false) initial phenotype ↔
   have h := (hs 1 toggle successors (by intro a; simp [successors]) successors_correct
     initial phenotype).2.2.1
   exact ⟨(h (fixed false)).1 (by simp [initial, phenotype]), (h (fixed true)).2⟩
+
+private def pairState (x y : Bool) : State 2 := fun i => if i = 0 then x else y
+
+private def copying : Regulation 2 := fun _ a => a 1
+
+private noncomputable def copySuccessors (a : State 2) : List (State 2) := by
+  classical
+  exact [updateGene copying a 0, updateGene copying a 1].dedup
+
+private theorem copySuccessors_nodup (a : State 2) : (copySuccessors a).Nodup := by
+  classical
+  exact List.nodup_dedup _
+
+private theorem copySuccessors_correct (a b : State 2) :
+    b ∈ copySuccessors a ↔ (stateGraph copying).Adj a b := by
+  classical
+  simp only [copySuccessors, List.mem_dedup, List.mem_cons, List.not_mem_nil, or_false, stateGraph]
+  constructor
+  · rintro (rfl | rfl)
+    · exact ⟨0, rfl⟩
+    · exact ⟨1, rfl⟩
+  · rintro ⟨i, rfl⟩
+    have hi : i = 0 ∨ i = 1 := by omega
+    rcases hi with rfl | rfl <;> simp
+
+private theorem copying_regulators : regulators copying 0 = {1} := by
+  classical
+  ext j
+  by_cases hj : j = 1
+  · subst j
+    simp only [regulators, Finset.mem_filter, Finset.mem_univ, true_and,
+      Finset.mem_singleton, iff_true]
+    exact ⟨pairState false false, by simp [copying, pairState]⟩
+  · have hj0 : j = 0 := by omega
+    subst j
+    simp only [regulators, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+    constructor
+    · rintro ⟨a, ha⟩
+      exact (ha (by simp [copying])).elim
+    · intro h
+      exact (hj h).elim
+
+example : (1 : Fin 2) ∈ regulators copying 0 ∧ (0 : Fin 2) ∉ regulators copying 0 := by
+  rw [copying_regulators]
+  decide
+
+private def copyTransition : LocalTransition copying := ⟨0, fun _ => true, false⟩
+
+private theorem copyTransition_output : transitionOutput copying copyTransition = true := by
+  classical
+  simp [transitionOutput, copying, inputState, copyTransition, copying_regulators]
+
+private theorem copyTransition_valid : ValidTransition copying copyTransition := by
+  refine ⟨by rw [copyTransition_output]; decide, ?_⟩
+  simp [copyTransition, copying_regulators]
+
+example : preset copying copyTransition (0, false) = 1 ∧
+    preset copying copyTransition (0, true) = 0 ∧
+    preset copying copyTransition (1, true) = 1 ∧
+    preset copying copyTransition (1, false) = 0 ∧
+    postset copying copyTransition (0, true) = 1 ∧
+    postset copying copyTransition (0, false) = 0 ∧
+    postset copying copyTransition (1, true) = 1 ∧
+    postset copying copyTransition (1, false) = 0 := by
+  classical
+  simp only [preset, postset, copyTransition_output]
+  simp [copyTransition, copying_regulators]
+
+private def fixRegulator : Perturbation 2 := fun i => if i = 1 then some true else none
+
+private def fixCopied : Perturbation 2 := fun i => if i = 0 then some false else none
+
+private theorem copy_update : updateGene copying (pairState false true) 0 =
+    pairState true true := by
+  funext i
+  have hi : i = 0 ∨ i = 1 := by omega
+  rcases hi with rfl | rfl <;> simp [updateGene, copying, pairState]
+
+private theorem copy_fires : Fires copying fixRegulator copyTransition
+    (encode (pairState false true)) (encode (pairState true true)) := by
+  classical
+  refine ⟨copyTransition_valid, ?_, ?_, ?_⟩
+  · rintro ⟨i, c⟩ b hp hpost
+    have hi : i = 1 := by
+      by_contra hn
+      simp [fixRegulator, hn] at hp
+    subst i
+    have hb : b = true := by simpa [fixRegulator] using hp.symm
+    subst b
+    cases c <;> simp [postset, copyTransition, copying_regulators] at hpost ⊢
+  · rintro ⟨i, b⟩
+    have hi : i = 0 ∨ i = 1 := by omega
+    rcases hi with rfl | rfl <;> cases b <;>
+      simp [preset, copyTransition, copying_regulators, encode, pairState]
+  · funext p
+    obtain ⟨i, b⟩ := p
+    have hi : i = 0 ∨ i = 1 := by omega
+    simp only [preset, postset, copyTransition_output]
+    rcases hi with rfl | rfl <;> cases b <;>
+      simp [copyTransition, copying_regulators, encode, pairState]
+
+example : Fires copying fixRegulator copyTransition (encode (pairState false true))
+    (encode (updateGene copying (pairState false true) 0)) := by
+  rw [copy_update]
+  exact copy_fires
+
+private theorem copy_step : petriStep copying fixRegulator (encode (pairState false true))
+    (encode (pairState true true)) := ⟨copyTransition, copy_fires⟩
+
+example (m : Marking 2) : ¬ Fires copying fixCopied copyTransition
+    (encode (pairState false true)) m := by
+  intro h
+  have hb := h.2.1 (0, true) false (by simp [fixCopied])
+    (by simp only [postset, copyTransition_output]; simp [copyTransition])
+  cases hb
+
+private def copyInitial : Finset (State 2) := {pairState false true}
+
+private theorem copy_initial_mem : pairState false true ∈
+    perturbedInitial fixRegulator copyInitial := by
+  classical
+  have hw : overwrite fixRegulator (pairState false true) = pairState false true := by
+    funext i
+    have hi : i = 0 ∨ i = 1 := by omega
+    rcases hi with rfl | rfl <;> simp [overwrite, fixRegulator, pairState]
+  simp [perturbedInitial, copyInitial, hw]
+
+example : Complementary (encode (overwrite fixRegulator (pairState false false))) ∧
+    FixedMarking fixRegulator (encode (overwrite fixRegulator (pairState false false))) := by
+  obtain ⟨_, _, hs⟩ := minimalPerturbation_spec
+  exact (hs 2 copying copySuccessors copySuccessors_nodup copySuccessors_correct
+    copyInitial copyInitial).2.2.2.2.2.2.2.2.1 fixRegulator (pairState false false)
+
+example : Complementary (encode (pairState true true)) ∧
+    FixedMarking fixRegulator (encode (pairState true true)) := by
+  obtain ⟨_, _, hs⟩ := minimalPerturbation_spec
+  exact (hs 2 copying copySuccessors copySuccessors_nodup copySuccessors_correct
+    copyInitial copyInitial).2.2.2.2.2.2.2.2.2.1 fixRegulator (pairState false true)
+      (encode (pairState true true)) copy_initial_mem (.single copy_step)
+
+example : ∃ b, Relation.ReflTransGen (perturbedGraph copying fixRegulator).Adj
+    (pairState false true) b ∧ encode (pairState true true) = encode b := by
+  obtain ⟨_, _, hs⟩ := minimalPerturbation_spec
+  exact ((hs 2 copying copySuccessors copySuccessors_nodup copySuccessors_correct
+    copyInitial copyInitial).2.2.2.2.2.2.2.2.2.2.1 fixRegulator (pairState false true)
+      (encode (pairState true true)) copy_initial_mem).mp (.single copy_step)
+
+example (goal : Goal) : TargetReachable copying fixRegulator copyInitial
+    (targetStates copyInitial goal) := by
+  classical
+  obtain ⟨_, _, hs⟩ := minimalPerturbation_spec
+  apply ((hs 2 copying copySuccessors copySuccessors_nodup copySuccessors_correct
+    copyInitial copyInitial).2.2.2.2.2.2.2.2.2.2.2 fixRegulator goal).mpr
+  refine ⟨pairState false true, copy_initial_mem, ?_⟩
+  cases goal with
+  | enforce =>
+    exact ⟨pairState true true, by simp [targetStates, copyInitial, pairState, funext_iff],
+      .single copy_step⟩
+  | avoid => exact ⟨pairState false true, by simp [targetStates, copyInitial], .refl⟩
 
 end DomainsTest.Biology.Dynamics.MinimalPhenotypePerturbation

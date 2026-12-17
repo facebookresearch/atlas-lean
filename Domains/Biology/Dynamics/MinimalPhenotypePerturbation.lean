@@ -949,13 +949,20 @@ private theorem orderedCandidates_length (n k : ℕ) :
 
 private theorem geometric_bound (r k : ℕ) (hr : 2 ≤ r) :
     (∑ i ∈ Finset.range (k + 1), r ^ i) ≤ 2 * r ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Finset.sum_range_succ, Nat.pow_succ]
-    have h := Nat.mul_le_mul_right (r ^ k) hr
-    rw [Nat.mul_comm r] at h
-    omega
+  rw [Finset.sum_range_succ]
+  have hsum : (∑ i ∈ Finset.range k, r ^ i) ≤ r ^ k - 1 := by
+    calc
+      (∑ i ∈ Finset.range k, r ^ i) ≤
+          ∑ i ∈ Finset.range k, (r ^ (i + 1) - r ^ i) := by
+        apply Finset.sum_le_sum
+        intro i _
+        have h := Nat.mul_le_mul_right (r ^ i) hr
+        rw [Nat.pow_succ]
+        rw [Nat.mul_comm r] at h
+        omega
+      _ = r ^ k - 1 := by
+        simpa using Finset.sum_range_tsub ((fun _ _ h => Nat.pow_le_pow_right (by omega : 0 < r) h)) k
+  omega
 
 private theorem candidate_count_bound (n k r : ℕ) (hr : 1 ≤ r) (hn : n ≤ r) :
     (orderedCandidates n k).length ≤ 2 * 2 ^ k * r ^ k := by
