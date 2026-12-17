@@ -81,13 +81,8 @@ theorem rightDerivedCompIso_hom_connecting_app (n : ℕ)
       Functor.RightDerived.HorseshoeData.ofEndpoints_res₃] at h ⊢
     simpa only [← Category.assoc, Iso.inv_hom_id, Category.id_comp] using h.symm
   have hb : b₃.hom ≫ dG = δG ≫ b₁.hom := by
-    rw [hδG]
-    dsimp only [K₁, K₃, RightDerivedDelta.RDhorseshoeF,
-      Functor.RightDerived.HorseshoeData.mapped,
-      Functor.RightDerived.HorseshoeData.diagram]
-    simp only [Functor.RightDerived.HorseshoeData.ofEndpoints_res₁,
-      Functor.RightDerived.HorseshoeData.ofEndpoints_res₃]
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    apply (Iso.comp_inv_eq b₁).mp
+    simpa only [Category.assoc] using! hδG.symm
   have ha : G.map a₃.inv ≫ G.map δ = G.map d ≫ G.map a₁.inv := by
     have h : a₃.inv ≫ δ = d ≫ a₁.inv := by
       rw [hδ]

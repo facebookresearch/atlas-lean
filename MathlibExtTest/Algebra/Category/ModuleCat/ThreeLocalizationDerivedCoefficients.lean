@@ -73,7 +73,8 @@ theorem scalar_three_isIso (M : ModuleCat.{0} A) : IsIso ((3 : ℕ) • (𝟙 M)
 /-- The mapped original scalar transformation is the scalar transformation on
 the native localized coefficient functor. -/
 theorem mapped_three_eq : whiskerRight α G = whiskerLeft F τ := by
-  ext M
+  apply NatTrans.ext'
+  funext M
   change G.map ((3 : ℕ) • (𝟙 M)) = (3 : ℕ) • (𝟙 (G.obj M))
   rw [Functor.map_nsmul, CategoryTheory.Functor.map_id]
 
@@ -97,7 +98,7 @@ theorem torsion_not_flat : ¬ Module.Flat ℤ (ZMod 3) := by
 /-- The original scalar-three endomorphism of the three-torsion input is zero. -/
 theorem torsion_scalar_three_zero : α.app torsion = 0 := by
   ext x
-  change (3 : ℕ) • x = 0
+  change (3 : ℕ) • (x : ZMod 3) = (0 : ZMod 3)
   rw [nsmul_eq_mul]
   change (3 : ZMod 3) * x = 0
   rw [show (3 : ZMod 3) = 0 by decide, zero_mul]
