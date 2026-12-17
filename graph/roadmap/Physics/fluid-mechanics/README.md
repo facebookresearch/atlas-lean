@@ -4,12 +4,10 @@ Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, B
 
 - [Bernoulli's theorem along a streamline](bernoulli-s-theorem-along-a-streamline/README.md)
 - [Blade-element momentum theory](blade-element-momentum-theory/README.md)
-- [Buoyancy and flotation of a prism](buoyancy-and-flotation-of-a-prism/README.md)
-- [Hydrostatic pressure in a fluid column](hydrostatic-pressure-in-a-fluid-column/README.md)
+- [Hydrostatics](hydrostatics/README.md)
 - [Laminar boundary layers](laminar-boundary-layers/README.md)
 - [Oblique shock waves](oblique-shock-waves/README.md)
 - [Pipe-flow networks](pipe-flow-networks/README.md)
-- [Resultant of a linear pressure distribution](resultant-of-a-linear-pressure-distribution/README.md)
 - [Stokes settling velocity](stokes-settling-velocity/README.md)
 - [Filtration and sedimentation](filtration-and-sedimentation/README.md)
 - [Flow in porous media](flow-in-porous-media/README.md)
