@@ -24,9 +24,10 @@ Formal target statements for four results on the standard continuum models of gl
 ice-sheet flow:
 
 1. **Schoof's marine ice-sheet instability theorem** (Schoof 2007): steady grounding lines of
-   the leading-order boundary-layer model satisfy the flux balance `q_g(x_g) = 𝒜(x_g)`, their
-   linear stability is decided by the sign of `q_g'(x_g) - a(x_g)`, and a steady grounding line
-   on a retrograde bed with nonnegative accumulation is unstable.
+   the leading-order boundary-layer model satisfy the flux balance `q_g(x_g) = 𝒜(x_g)`; for a
+   strictly grounded steady state with a nondegenerate grounding line and positive accumulation
+   inland, linear stability is decided by the sign of `q_g'(x_g) - a(x_g)`, and such a steady
+   grounding line on a retrograde bed is unstable.
 2. **Vialov–Nye–Halfar shallow-ice profiles** (Nye 1952; Vialov 1958; Halfar 1981; Bueler et
    al. 2005): the explicit Vialov steady profile, the Nye perfectly plastic profile, and the
    Halfar self-similar spreading solution of the isothermal shallow-ice equation.
@@ -97,7 +98,8 @@ private def steadyFlux (M : MarineIceSheet) (h : ℝ → ℝ) (x : ℝ) : ℝ :=
   M.slidingFlux (h x) (deriv h x - deriv M.b x)
 
 -- Steady state with grounding line at $x_g > 0$: mass balance $q' = a$, divide condition
--- $q(0^+) = 0$, flotation $h(x_g) = h_f(x_g)$ and flux condition $q(x_g^-) = q_g(x_g)$.
+-- $q(0^+) = 0$, flotation $h(x_g) = h_f(x_g)$, strict grounding $h > h_f$ on $[0, x_g)$, a
+-- nondegenerate grounding line $h'(x_g^-) < h_f'(x_g)$ and flux condition $q(x_g^-) = q_g(x_g)$.
 private def IsSteadyState (M : MarineIceSheet) (xg : ℝ) (h : ℝ → ℝ) : Prop :=
   0 < xg ∧
   ContinuousOn h (Icc 0 xg) ∧
@@ -107,6 +109,8 @@ private def IsSteadyState (M : MarineIceSheet) (xg : ℝ) (h : ℝ → ℝ) : Pr
   (∀ x ∈ Ioo 0 xg, HasDerivAt (M.steadyFlux h) (M.a x) x) ∧
   Tendsto (M.steadyFlux h) (𝓝[>] 0) (𝓝 0) ∧
   h xg = M.flotationThickness xg ∧
+  (∀ x ∈ Ico 0 xg, M.flotationThickness x < h x) ∧
+  derivWithin h (Icc 0 xg) xg < deriv M.flotationThickness xg ∧
   Tendsto (M.steadyFlux h) (𝓝[<] xg) (𝓝 (M.groundingLineFlux xg))
 
 -- Thickness flux coefficient. $Q_h = \partial Q / \partial h$ at $(h(x), h'(x) - b'(x))$.
@@ -154,22 +158,24 @@ $Q(h, s) = -(\rho_i g h/C)^{1/m}\,h\,|s|^{1/m - 1} s$. A steady state with groun
 is a function $h$, continuous and positive on $[0, x_g]$, differentiable on $(0, x_g)$ and
 differentiable within $[0, x_g]$ at $x_g$, whose flux $q(x) = Q(h(x), h'(x) - b'(x))$ satisfies
 $q' = a$ on $(0, x_g)$, $q(x) \to 0$ as $x \to 0^+$, $q(x) \to q_g(x_g)$ as $x \to x_g^-$, and
-$h(x_g) = h_f(x_g)$. A normal mode of it is a triple $(\sigma, h_1, x_1)$ with
+$h(x_g) = h_f(x_g)$, which is strictly grounded, $h > h_f$ on $[0, x_g)$, and has a nondegenerate
+grounding line, $h'(x_g^-) < h_f'(x_g)$, where $h'(x_g^-)$ is the derivative of $h$ within
+$[0, x_g]$ at $x_g$. A normal mode of it is a triple $(\sigma, h_1, x_1)$ with
 $\sigma, x_1 \in \mathbb{C}$ and $h_1 : \mathbb{R} \to \mathbb{C}$ differentiable on $(0, x_g)$ such
 that $q_1 = Q_h h_1 + Q_s h_1'$, with $Q_h = \partial_h Q$ and $Q_s = \partial_s Q$ taken at
 $(h(x), h'(x) - b'(x))$, satisfies $q_1' = -\sigma h_1$ on $(0, x_g)$ and $q_1(x) \to 0$ as
-$x \to 0^+$; as $x \to x_g^-$, $h_1(x) \to (h_f'(x_g) - h'(x_g^-))\,x_1$, where $h'(x_g^-)$ is the
-derivative of $h$ within $[0, x_g]$, and $q_1(x) \to (q_g'(x_g) - a(x_g))\,x_1$; and $x_1 \ne 0$ or
-$h_1 \ne 0$ somewhere on $(0, x_g)$. The steady state is linearly stable if every normal mode has
-$\operatorname{Re}\sigma < 0$, and linearly unstable if some normal mode has
-$\operatorname{Re}\sigma > 0$. Then:
+$x \to 0^+$; as $x \to x_g^-$, $h_1(x) \to (h_f'(x_g) - h'(x_g^-))\,x_1$ and
+$q_1(x) \to (q_g'(x_g) - a(x_g))\,x_1$; and $x_1 \ne 0$ or $h_1 \ne 0$ somewhere on $(0, x_g)$. The
+steady state is linearly stable if every normal mode has $\operatorname{Re}\sigma < 0$, and
+linearly unstable if some normal mode has $\operatorname{Re}\sigma > 0$. Then:
 1. every steady state satisfies $q_g(x_g) = \mathcal{A}(x_g)$;
-2. a steady state with $a > 0$ on $(0, x_g)$ and $q_g'(x_g) > a(x_g)$ is linearly stable, and a
-   steady state with $q_g'(x_g) < a(x_g)$ is linearly unstable;
+2. a steady state with $a > 0$ on $(0, x_g)$ is linearly stable if $q_g'(x_g) > a(x_g)$, and
+   linearly unstable if $q_g'(x_g) < a(x_g)$;
 3. for $x > 0$,
    $q_g'(x) = \frac{m + n + 3}{m + 1}\,\frac{\rho_w}{\rho_i}\,\frac{q_g(x)}{h_f(x)}\,b'(x)$; a
-   steady state with $b'(x_g) < 0$ and $a(x_g) \ge 0$ is linearly unstable; and a linearly stable
-   steady state with $a(x_g) \ge 0$ has $b'(x_g) \ge 0$.
+   steady state with $a > 0$ on $(0, x_g)$, $b'(x_g) < 0$ and $a(x_g) \ge 0$ is linearly unstable;
+   and a linearly stable steady state with $a > 0$ on $(0, x_g)$ and $a(x_g) \ge 0$ has
+   $b'(x_g) \ge 0$.
 
 Sources:
 - C. Schoof, Ice sheet grounding line dynamics: Steady states, stability, and hysteresis,
@@ -182,18 +188,17 @@ Sources:
 public theorem_wanted schoof_marine_ice_sheet_instability (M : MarineIceSheet) :
     (∀ (xg : ℝ) (h : ℝ → ℝ), M.IsSteadyState xg h →
       M.groundingLineFlux xg = M.cumulativeAccumulation xg) ∧
-    (∀ (xg : ℝ) (h : ℝ → ℝ), M.IsSteadyState xg h →
-      ((∀ x ∈ Ioo 0 xg, 0 < M.a x) → M.a xg < deriv M.groundingLineFlux xg →
-        M.IsLinearlyStable xg h) ∧
+    (∀ (xg : ℝ) (h : ℝ → ℝ), M.IsSteadyState xg h → (∀ x ∈ Ioo 0 xg, 0 < M.a x) →
+      (M.a xg < deriv M.groundingLineFlux xg → M.IsLinearlyStable xg h) ∧
       (deriv M.groundingLineFlux xg < M.a xg → M.IsLinearlyUnstable xg h)) ∧
     (∀ x : ℝ, 0 < x →
       deriv M.groundingLineFlux x =
         (M.m + M.n + 3) / (M.m + 1) * (M.ρw / M.ρi) *
           (M.groundingLineFlux x / M.flotationThickness x) * deriv M.b x) ∧
-    (∀ (xg : ℝ) (h : ℝ → ℝ), M.IsSteadyState xg h → deriv M.b xg < 0 → 0 ≤ M.a xg →
-      M.IsLinearlyUnstable xg h) ∧
-    (∀ (xg : ℝ) (h : ℝ → ℝ), M.IsSteadyState xg h → M.IsLinearlyStable xg h →
-      0 ≤ M.a xg → 0 ≤ deriv M.b xg)
+    (∀ (xg : ℝ) (h : ℝ → ℝ), M.IsSteadyState xg h → (∀ x ∈ Ioo 0 xg, 0 < M.a x) →
+      deriv M.b xg < 0 → 0 ≤ M.a xg → M.IsLinearlyUnstable xg h) ∧
+    (∀ (xg : ℝ) (h : ℝ → ℝ), M.IsSteadyState xg h → (∀ x ∈ Ioo 0 xg, 0 < M.a x) →
+      M.IsLinearlyStable xg h → 0 ≤ M.a xg → 0 ≤ deriv M.b xg)
 
 /-! ## Vialov–Nye–Halfar shallow-ice profiles -/
 
