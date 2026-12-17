@@ -42,10 +42,10 @@ namespace Subring
 variable {S : Type*} [CommRing S]
 
 /-- **Minimal extension of commutative rings.** Let $S$ be a commutative ring and $R$ a subring of
-$S$. A subring contains the identity of $S$, so $R$ and $S$ have the same identity. The inclusion $R \subseteq S$ is a minimal ring extension when $R \ne S$ and the only
-subrings $T$ of $S$ with $R \subseteq T$ are $R$ and $S$: no subring of $S$ lies strictly between
-$R$ and $S$. The zero ring has no proper subring, so it is no minimal extension of any of its
-subrings.
+$S$. A subring contains the identity of $S$, so $R$ and $S$ have the same identity. The
+inclusion $R \subseteq S$ is a minimal ring extension when $R \ne S$ and the only subrings $T$ of
+$S$ with $R \subseteq T$ are $R$ and $S$: no subring of $S$ lies strictly between $R$ and $S$.
+The zero ring has no proper subring, so it is no minimal extension of any of its subrings.
 
 Source: M. Ben Nasr and N. Jarboui, *A simple proof of the Ferrand–Olivier classification of the
 minimal ring extensions of a field*, Palestine Journal of Mathematics 11(4) (2022), 31–32, §1,
