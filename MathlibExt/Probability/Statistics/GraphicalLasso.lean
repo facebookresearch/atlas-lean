@@ -230,14 +230,21 @@ private theorem abs_apply_le [Finite ι] {Θ : Matrix ι ι ℝ} (hΘ : Θ.PosSe
   constructor <;> nlinarith
 
 omit [DecidableEq ι] in
+/-- For real square matrices `M` and `Θ` indexed by a finite type, if `Θ` is symmetric, then
+`tr (M Θ) = ∑ᵢⱼ Mᵢⱼ Θᵢⱼ`. -/
+private theorem trace_mul_eq_sum_of_isHermitian (M : Matrix ι ι ℝ) {Θ : Matrix ι ι ℝ}
+    (hΘ : Θ.IsHermitian) : (M * Θ).trace = ∑ i, ∑ j, M i j * Θ i j :=
+  calc (M * Θ).trace = (M * Θᵀ).trace := by rw [hΘ.isSymm.eq]
+    _ = ∑ i, ∑ j, M i j * Θ i j := (sum_hadamard_eq M Θ).symm
+
+omit [DecidableEq ι] in
 /-- For a symmetric `Θ` and matrices with `|Wᵢⱼ - Sᵢⱼ| ≤ Pᵢⱼ`,
 `tr (W Θ) ≤ tr (S Θ) + ∑ᵢⱼ Pᵢⱼ |Θᵢⱼ|`. -/
 private theorem trace_mul_le_add {P S W Θ : Matrix ι ι ℝ} (hWS : ∀ i j, |W i j - S i j| ≤ P i j)
     (hΘ : Θ.IsHermitian) : (W * Θ).trace ≤ (S * Θ).trace + ∑ i, ∑ j, P i j * |Θ i j| := by
-  have hΘs : ∀ i j, Θ j i = Θ i j := fun i j => by simpa using hΘ.apply i j
   have h : (W * Θ).trace - (S * Θ).trace = ∑ i, ∑ j, (W i j - S i j) * Θ i j := by
-    simp only [trace, diag_apply, Matrix.mul_apply, ← sum_sub_distrib]
-    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by rw [hΘs]; ring
+    rw [← trace_sub, ← Matrix.sub_mul, trace_mul_eq_sum_of_isHermitian _ hΘ]
+    simp only [Matrix.sub_apply]
   have hle : ∑ i, ∑ j, (W i j - S i j) * Θ i j ≤ ∑ i, ∑ j, P i j * |Θ i j| :=
     sum_le_sum fun i _ => sum_le_sum fun j _ => (le_abs_self _).trans <| by
       rw [abs_mul]
@@ -522,22 +529,20 @@ private theorem mul_apply_le {P S Θ : Matrix ι ι ℝ} (hP : P.IsSymm) (hS : S
     simp only [H, conjTranspose_apply, of_apply, star_trivial, hsupp]
   have h := trace_sub_le hest hH
   set g := s * D k l - P k l * dirAbs (Θ k l) s
-  have hterm : ∀ i j, D i j * H j i - P i j * dirAbs (Θ i j) (H i j) =
+  have hterm : ∀ i j, D i j * H i j - P i j * dirAbs (Θ i j) (H i j) =
       if supp i j then g else 0 := fun i j => by
     by_cases hij : supp i j
-    · have hji : supp j i := (hsupp i j).2 hij
-      simp only [H, of_apply, hij, hji, ↓reduceIte, g]
+    · simp only [H, of_apply, hij, ↓reduceIte, g]
       rcases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · ring
       · rw [hD, hPs, hΘs]
         ring
-    · have hji : ¬ supp j i := fun h => hij ((hsupp i j).1 h)
-      simp only [H, of_apply, hij, hji, ↓reduceIte, dirAbs, abs_zero, mul_zero, ite_self,
+    · simp only [H, of_apply, hij, ↓reduceIte, dirAbs, abs_zero, mul_zero, ite_self,
         sub_zero]
   have hsum : (Θ⁻¹ * H).trace - (S * H).trace - ∑ i, ∑ j, P i j * dirAbs (Θ i j) (H i j) =
       ∑ i, ∑ j, if supp i j then g else 0 := by
-    rw [← trace_sub, ← Matrix.sub_mul]
-    simp only [trace, diag_apply, Matrix.mul_apply, ← sum_sub_distrib, ← hDdef]
+    rw [← trace_sub, ← Matrix.sub_mul, ← hDdef, trace_mul_eq_sum_of_isHermitian D hH]
+    simp only [← sum_sub_distrib]
     exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => hterm i j
   by_contra hlt
   have hg : 0 < g := by simp only [g]; linarith
@@ -590,6 +595,20 @@ private theorem exists_subgradient {P S Θ : Matrix ι ι ℝ} (hP0 : ∀ i j, 0
       simp only [h, ↓reduceIte]
       linarith
 
+omit [Fintype ι] [DecidableEq ι] in
+/-- If `Γᵢⱼ = sign Θᵢⱼ` where `Θᵢⱼ ≠ 0` and `Γᵢⱼ ∈ [-1, 1]` where `Θᵢⱼ = 0`, then every entry has
+`|Γᵢⱼ| ≤ 1` and `Γᵢⱼ Θᵢⱼ = |Θᵢⱼ|`. -/
+private theorem abs_le_one_and_mul_eq_abs {Θ Γ : Matrix ι ι ℝ}
+    (hsign : ∀ i j, Θ i j ≠ 0 → Γ i j = Real.sign (Θ i j))
+    (hbox : ∀ i j, Θ i j = 0 → Γ i j ∈ Set.Icc (-1) 1) (i j : ι) :
+    |Γ i j| ≤ 1 ∧ Γ i j * Θ i j = |Θ i j| := by
+  by_cases h : Θ i j = 0
+  · exact ⟨abs_le.2 (hbox i j h), by simp [h]⟩
+  · rw [hsign i j h]
+    rcases lt_or_gt_of_ne h with h' | h'
+    · simp [Real.sign_of_neg h', abs_of_neg h']
+    · simp [Real.sign_of_pos h', abs_of_pos h']
+
 /-- Sufficiency of the optimality conditions, for a penalty matrix `P` with nonnegative entries and
 a positive definite `Θ`. -/
 private theorem of_subgradient {P S Θ Γ : Matrix ι ι ℝ} (hP0 : ∀ i j, 0 ≤ P i j)
@@ -601,33 +620,15 @@ private theorem of_subgradient {P S Θ Γ : Matrix ι ι ℝ} (hP0 : ∀ i j, 0 
   have hW : Θ⁻¹ = S + P ⊙ Γ := by
     rw [← sub_eq_zero, ← hkkt]
     abel
-  have hΘs : ∀ i j, Θ j i = Θ i j := fun i j => by simpa using hΘ.1.apply i j
-  have hΘ's : ∀ i j, Θ' j i = Θ' i j := fun i j => by simpa using hΘ'.1.apply i j
   have htr : (Θ⁻¹ * (Θ' - Θ)).trace = (S * Θ').trace - (S * Θ).trace +
       (∑ i, ∑ j, P i j * (Γ i j * Θ' i j) - ∑ i, ∑ j, P i j * (Γ i j * Θ i j)) := by
-    rw [hW, Matrix.add_mul, trace_add, Matrix.mul_sub, trace_sub]
-    congr 1
-    simp only [trace, diag_apply, Matrix.mul_apply, hadamard_apply, Matrix.sub_apply, hΘs,
-      hΘ's, ← sum_sub_distrib]
-    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
-  have hΓ1 : ∀ i j, |Γ i j| ≤ 1 := fun i j => by
-    by_cases h : Θ i j = 0
-    · exact abs_le.2 (hbox i j h)
-    · rw [hsign i j h]
-      rcases lt_or_gt_of_ne h with h' | h'
-      · simp [Real.sign_of_neg h']
-      · simp [Real.sign_of_pos h']
-  have hΘpen : ∑ i, ∑ j, P i j * (Γ i j * Θ i j) = ∑ i, ∑ j, P i j * |Θ i j| := by
-    refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
-    congr 1
-    by_cases h : Θ i j = 0
-    · simp [h]
-    · rw [hsign i j h]
-      rcases lt_or_gt_of_ne h with h' | h'
-      · rw [Real.sign_of_neg h', abs_of_neg h']
-        ring
-      · rw [Real.sign_of_pos h', abs_of_pos h']
-        ring
+    rw [hW, Matrix.add_mul, trace_add, Matrix.mul_sub, Matrix.mul_sub, trace_sub, trace_sub,
+      trace_mul_eq_sum_of_isHermitian (P ⊙ Γ) hΘ'.1, trace_mul_eq_sum_of_isHermitian (P ⊙ Γ) hΘ.1]
+    simp only [hadamard_apply, mul_assoc]
+  have hΓ1 : ∀ i j, |Γ i j| ≤ 1 := fun i j => (abs_le_one_and_mul_eq_abs hsign hbox i j).1
+  have hΘpen : ∑ i, ∑ j, P i j * (Γ i j * Θ i j) = ∑ i, ∑ j, P i j * |Θ i j| :=
+    sum_congr rfl fun i _ => sum_congr rfl fun j _ => by
+      rw [(abs_le_one_and_mul_eq_abs hsign hbox i j).2]
   have hΘ'pen : ∑ i, ∑ j, P i j * (Γ i j * Θ' i j) ≤ ∑ i, ∑ j, P i j * |Θ' i j| := by
     refine sum_le_sum fun i _ => sum_le_sum fun j _ => ?_
     refine mul_le_mul_of_nonneg_left ?_ (hP0 i j)
@@ -693,13 +694,7 @@ theorem exists_isGraphicalLassoEstimate_iff {P S : Matrix ι ι ℝ} (hP0 : ∀ 
   obtain ⟨Γ, hsign, hbox, hkkt⟩ := (isGraphicalLassoEstimate_iff hP0 hP hS hΘ.1).1 hΘ
   have h := congrFun (congrFun hkkt i) j
   simp only [Matrix.sub_apply, hadamard_apply, Matrix.zero_apply] at h
-  have hΓ : |Γ i j| ≤ 1 := by
-    by_cases h0 : Θ i j = 0
-    · exact abs_le.2 (hbox i j h0)
-    · rw [hsign i j h0]
-      rcases lt_or_gt_of_ne h0 with h' | h'
-      · simp [Real.sign_of_neg h']
-      · simp [Real.sign_of_pos h']
+  have hΓ : |Γ i j| ≤ 1 := (abs_le_one_and_mul_eq_abs hsign hbox i j).1
   rw [show Θ⁻¹ i j - S i j = P i j * Γ i j by linarith, abs_mul, abs_of_nonneg (hP0 i j)]
   exact mul_le_of_le_one_right (hP0 i j) hΓ
 

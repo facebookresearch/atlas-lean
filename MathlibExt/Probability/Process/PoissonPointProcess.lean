@@ -167,6 +167,33 @@ private theorem countingMeasure_apply_nat {n : ℕ}
   rw [Measure.dirac_apply' _ hB]
   by_cases hi : x i ∈ B <;> simp [hi, Set.indicator]
 
+/-- Let `μ` be a finite measure on a measurable space `E`, and let `𝕜` be an `RCLike` field.
+Let `L` be a measurable functional on `Measure E` with `‖L η‖ ≤ 1` for all `η`, and let
+`g : E → 𝕜` satisfy `L (∑_{i < n} δ_{x_i}) = ∏_{i < n} g(x_i)` for every `n` and every tuple `x`.
+Then the mean of `L` under the Poisson point process is `e^{-μ(E)} • exp (∫ g dμ)`. -/
+private theorem integral_multiplicative {𝕜 : Type*} [RCLike 𝕜] {L : Measure E → 𝕜}
+    (hL : Measurable L) (hb : ∀ η, ‖L η‖ ≤ 1) (g : E → 𝕜)
+    (htuple : ∀ n (x : Fin n → E), L (countingMeasure x) = ∏ i, g (x i)) :
+    ∫ η, L η ∂poissonPointProcess μ =
+      Real.exp (-μ.real univ) • NormedSpace.exp (∫ x, g x ∂μ) := by
+  have hLi : Integrable L (poissonPointProcess μ) :=
+    Integrable.of_bound hL.aestronglyMeasurable 1 (Filter.Eventually.of_forall hb)
+  have hcomponent (n : ℕ) :
+      (∫ η, L η ∂(ENNReal.ofReal (Real.exp (-μ.real univ) / n !) •
+        (Measure.pi fun _ : Fin n => μ).map countingMeasure)) =
+          Real.exp (-μ.real univ) • ((∫ x, g x ∂μ) ^ n / n !) := by
+    rw [integral_smul_measure, ENNReal.toReal_ofReal (by positivity),
+      integral_map (measurable_countingMeasure n).aemeasurable hL.aestronglyMeasurable]
+    simp_rw [htuple]
+    rw [integral_fintype_prod_eq_pow g, Fintype.card_fin, RCLike.real_smul_eq_coe_mul,
+      RCLike.real_smul_eq_coe_mul]
+    push_cast
+    ring
+  rw [poissonPointProcess, integral_sum_measure hLi]
+  simp_rw [hcomponent]
+  exact ((NormedSpace.expSeries_div_hasSum_exp (∫ x, g x ∂μ)).const_smul
+    (Real.exp (-μ.real univ))).tsum_eq
+
 private theorem count_charFun {B : Set E} (hB : MeasurableSet B) (t : ℝ) :
     charFun (((poissonPointProcess μ).map (natCount B)).map (Nat.cast : ℕ → ℝ)) t =
       Complex.exp ((μ.real B : ℂ) * (Complex.exp ((t : ℂ) * Complex.I) - 1)) := by
@@ -177,9 +204,6 @@ private theorem count_charFun {B : Set E} (hB : MeasurableSet B) (t : ℝ) :
     Complex.exp ((t : ℂ) * (natCount B η : ℂ) * Complex.I)
   have hN := measurable_natCount hB
   have hL : Measurable L := by dsimp [L]; fun_prop
-  have hLi : Integrable L (poissonPointProcess μ) :=
-    (integrable_const (1 : ℝ)).mono' hL.aestronglyMeasurable <|
-      Filter.Eventually.of_forall fun η => by simp [L, Complex.norm_exp]
   have htuple (n : ℕ) (x : Fin n → E) : L (countingMeasure x) = ∏ i, g (x i) := by
     dsimp [L, natCount]
     rw [countingMeasure_apply_nat _ hB]
@@ -189,15 +213,6 @@ private theorem count_charFun {B : Set E} (hB : MeasurableSet B) (t : ℝ) :
     apply Finset.prod_congr rfl
     intro i _
     by_cases hi : x i ∈ B <;> simp [hi, g, z]
-  have hcomponent (n : ℕ) :
-      (∫ η, L η ∂(ENNReal.ofReal (Real.exp (-μ.real univ) / n !) •
-        (Measure.pi fun _ : Fin n => μ).map countingMeasure)) =
-          (Real.exp (-μ.real univ) / n !) • (∫ x, g x ∂μ) ^ n := by
-    rw [integral_smul_measure, ENNReal.toReal_ofReal (by positivity)]
-    rw [integral_map (measurable_countingMeasure n).aemeasurable hL.aestronglyMeasurable]
-    simp_rw [htuple]
-    rw [integral_fintype_prod_eq_prod (fun _ : Fin n => g)]
-    simp
   have hgint : (∫ x, g x ∂μ) = (μ.real B : ℂ) * z + (μ.real Bᶜ : ℂ) := by
     change (∫ x, B.piecewise (fun _ => z) (fun _ => 1) x ∂μ) = _
     rw [integral_piecewise hB (integrable_const z) (integrable_const (1 : ℂ))]
@@ -205,24 +220,25 @@ private theorem count_charFun {B : Set E} (hB : MeasurableSet B) (t : ℝ) :
   rw [charFun_apply_real,
     integral_map (by fun_prop) (by fun_prop), integral_map hN.aemeasurable (by fun_prop)]
   change ∫ η, L η ∂poissonPointProcess μ = _
-  rw [poissonPointProcess, integral_sum_measure hLi]
-  simp_rw [hcomponent]
-  have hseries :
-      (∑' n : ℕ, (Real.exp (-μ.real univ) / n !) • (∫ x, g x ∂μ) ^ n) =
-        (Real.exp (-μ.real univ) : ℂ) * Complex.exp (∫ x, g x ∂μ) := by
-    have h := (NormedSpace.expSeries_div_hasSum_exp (∫ x, g x ∂μ)).mul_left
-      (Real.exp (-μ.real univ) : ℂ)
-    convert h.tsum_eq using 1
-    · congr 1
-      ext n
-      simp only [Complex.real_smul, Complex.ofReal_div, Complex.ofReal_natCast]
-      ring
-    · rw [← Complex.exp_eq_exp_ℂ]
-  rw [hseries, Complex.ofReal_exp, ← Complex.exp_add, hgint,
+  rw [integral_multiplicative μ hL (fun η => by simp [L, Complex.norm_exp]) g htuple,
+    Complex.real_smul, ← Complex.exp_eq_exp_ℂ, Complex.ofReal_exp, ← Complex.exp_add, hgint,
     measureReal_compl hB, Complex.ofReal_sub, Complex.ofReal_neg]
   congr 1
   dsimp [z]
   ring
+
+/-- For a finite measure `μ` on a measurable space `E` and a measurable map `Φ : Measure E → β`
+into a measurable space `β`, the image of the Poisson point process is
+`∑_n e^{-μ(E)} / n! • (μ^{⊗n}).map (Φ ∘ countingMeasure)`. -/
+private theorem map_poissonPointProcess {β : Type*} [MeasurableSpace β] {Φ : Measure E → β}
+    (hΦ : Measurable Φ) :
+    (poissonPointProcess μ).map Φ = Measure.sum fun n : ℕ =>
+      ENNReal.ofReal (Real.exp (-μ.real univ) / n !) •
+        (Measure.pi fun _ : Fin n => μ).map (Φ ∘ countingMeasure) := by
+  rw [poissonPointProcess, Measure.map_sum hΦ.aemeasurable]
+  congr 1
+  funext n
+  rw [Measure.map_smul _ hΦ.aemeasurable, Measure.map_map hΦ (measurable_countingMeasure n)]
 
 /-- The number of points `η(B)` in a measurable set `B` has the Poisson law of mean `μ(B)`. -/
 theorem map_apply_eq_poissonMeasure {B : Set E} (hB : MeasurableSet B) :
@@ -240,17 +256,9 @@ theorem map_apply_eq_poissonMeasure {B : Set E} (hB : MeasurableSet B) :
   have hNC := hcast.comp hN
   have hmap : (poissonPointProcess μ).map (fun η => η B) =
       ((poissonPointProcess μ).map (natCount B)).map (Nat.cast : ℕ → ℝ≥0∞) := by
-    rw [Measure.map_map hcast hN]
-    simp only [poissonPointProcess, Measure.map_sum (Measure.measurable_coe hB).aemeasurable,
-      Measure.map_sum hNC.aemeasurable]
-    congr 1
-    ext n : 1
-    rw [Measure.map_smul _ (Measure.measurable_coe hB).aemeasurable,
-      Measure.map_smul _ hNC.aemeasurable]
-    congr 1
-    rw [Measure.map_map (Measure.measurable_coe hB) (measurable_countingMeasure n),
-      Measure.map_map hNC (measurable_countingMeasure n)]
-    congr 1
+    rw [Measure.map_map hcast hN, map_poissonPointProcess μ (Measure.measurable_coe hB),
+      map_poissonPointProcess μ hNC]
+    congr 1; funext n; congr 2
     ext x
     dsimp [Function.comp_def, natCount]
     rw [countingMeasure_apply_nat _ hB]
@@ -277,11 +285,9 @@ private theorem counts_charFun {ι : Type*} [Fintype ι] (A : ι → Set E)
     refine Complex.measurable_exp.comp (Measurable.mul_const ?_ _)
     exact Finset.measurable_sum _ fun i _ =>
       measurable_const.mul (measurable_from_nat.comp (hN i))
-  have hLi : Integrable L (poissonPointProcess μ) :=
-    (integrable_const (1 : ℝ)).mono' hL.aestronglyMeasurable <|
-      Filter.Eventually.of_forall fun η => by
-        simp only [L, Complex.norm_exp]
-        simp [Complex.mul_re]
+  have hb (η : Measure E) : ‖L η‖ ≤ 1 := by
+    simp only [L, Complex.norm_exp]
+    simp [Complex.mul_re]
   have htuple (n : ℕ) (x : Fin n → E) : L (countingMeasure x) = ∏ p, g (x p) := by
     simp only [L, g, natCount]
     simp_rw [countingMeasure_apply_nat _ (hA _), ENNReal.toReal_natCast, Nat.floor_natCast,
@@ -310,14 +316,6 @@ private theorem counts_charFun {ι : Type*} [Fintype ι] (A : ι → Set E)
       (integrable_const _).indicator (hA i)]
     simp_rw [integral_indicator_const _ (hA _)]
     simp [mul_comm]
-  have hcomponent (n : ℕ) :
-      (∫ η, L η ∂(ENNReal.ofReal (Real.exp (-μ.real univ) / n !) •
-        (Measure.pi fun _ : Fin n => μ).map countingMeasure)) =
-          (Real.exp (-μ.real univ) / n !) • (∫ x, g x ∂μ) ^ n := by
-    rw [integral_smul_measure, ENNReal.toReal_ofReal (by positivity),
-      integral_map (measurable_countingMeasure n).aemeasurable hL.aestronglyMeasurable]
-    simp_rw [htuple]
-    rw [integral_fintype_prod_eq_pow g, Fintype.card_fin]
   rw [charFun_apply, integral_map (by fun_prop) (by fun_prop),
     integral_map hvec.aemeasurable (by fun_prop)]
   have hinner : ∀ η : Measure E,
@@ -328,20 +326,8 @@ private theorem counts_charFun {ι : Type*} [Fintype ι] (A : ι → Set E)
     simp only [L, PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Complex.ofReal_sum,
       Complex.ofReal_mul, Complex.ofReal_natCast]
   simp_rw [hinner]
-  rw [poissonPointProcess, integral_sum_measure hLi]
-  simp_rw [hcomponent]
-  have hseries :
-      (∑' n : ℕ, (Real.exp (-μ.real univ) / n !) • (∫ x, g x ∂μ) ^ n) =
-        (Real.exp (-μ.real univ) : ℂ) * Complex.exp (∫ x, g x ∂μ) := by
-    have h := (NormedSpace.expSeries_div_hasSum_exp (∫ x, g x ∂μ)).mul_left
-      (Real.exp (-μ.real univ) : ℂ)
-    convert h.tsum_eq using 1
-    · congr 1
-      ext n
-      simp only [Complex.real_smul, Complex.ofReal_div, Complex.ofReal_natCast]
-      ring
-    · rw [← Complex.exp_eq_exp_ℂ]
-  rw [hseries, Complex.ofReal_exp, ← Complex.exp_add, hgint]
+  rw [integral_multiplicative μ hL hb g htuple, Complex.real_smul, ← Complex.exp_eq_exp_ℂ,
+    Complex.ofReal_exp, ← Complex.exp_add, hgint]
   simp_rw [charFun_map_cast_poissonMeasure]
   rw [← Complex.exp_sum]
   congr 1
@@ -373,15 +359,9 @@ theorem map_apply_pi {ι : Type*} [Fintype ι] (A : ι → Set E)
   have hmap : (poissonPointProcess μ).map (fun η i => η (A i)) =
       ((poissonPointProcess μ).map (fun η i => (natCount (A i) η : ℝ))).map
         (fun y i => ENNReal.ofReal (y i)) := by
-    rw [Measure.map_map hof hvec]
-    simp only [poissonPointProcess, Measure.map_sum hcount.aemeasurable,
-      Measure.map_sum (hof.comp hvec).aemeasurable]
-    congr 1
-    ext n : 1
-    rw [Measure.map_smul _ hcount.aemeasurable, Measure.map_smul _ (hof.comp hvec).aemeasurable,
-      Measure.map_map hcount (measurable_countingMeasure n),
-      Measure.map_map (hof.comp hvec) (measurable_countingMeasure n)]
-    congr 2
+    rw [Measure.map_map hof hvec, map_poissonPointProcess μ hcount,
+      map_poissonPointProcess μ (hof.comp hvec)]
+    congr 1; funext n; congr 2
     funext x i
     simp only [Function.comp_apply, natCount, countingMeasure_apply_nat _ (hA i),
       ENNReal.toReal_natCast, Nat.floor_natCast, ENNReal.ofReal_natCast]
@@ -497,8 +477,6 @@ theorem integral_exp_neg {f : E → ℝ≥0} (hf : Measurable f) :
   have hgb : ∀ η, ‖g η‖ ≤ 1 := fun η => by
     rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
     exact Real.exp_le_one_iff.2 (neg_nonpos.2 ENNReal.toReal_nonneg)
-  have hint : Integrable g (poissonPointProcess μ) :=
-    Integrable.of_bound hgm.aestronglyMeasurable 1 (Filter.Eventually.of_forall hgb)
   have hgx : ∀ n (x : Fin n → E), g (countingMeasure x) = ∏ i, Real.exp (-(f (x i) : ℝ)) := by
     intro n x
     rw [hg]; dsimp only
@@ -513,20 +491,9 @@ theorem integral_exp_neg {f : E → ℝ≥0} (hf : Measurable f) :
     exact Real.exp_le_one_iff.2 (neg_nonpos.2 (f x).coe_nonneg)
   have hrhs : ∫ x, (1 - Real.exp (-(f x : ℝ))) ∂μ = μ.real univ - a := by
     rw [integral_sub (integrable_const 1) hint1, integral_const, smul_eq_mul, mul_one]
-  rw [hrhs, poissonPointProcess, integral_sum_measure (by rwa [← poissonPointProcess])]
-  simp_rw [integral_smul_measure]
-  have key : ∀ n : ℕ, ∫ η, Real.exp (-(∫⁻ x, (f x : ℝ≥0∞) ∂η).toReal)
-      ∂((Measure.pi fun _ : Fin n => μ).map countingMeasure) = a ^ n := fun n => by
-    rw [integral_map (measurable_countingMeasure n).aemeasurable hgm.aestronglyMeasurable]
-    simp_rw [hgx]
-    rw [integral_fintype_prod_eq_pow (fun y => Real.exp (-(f y : ℝ))), Fintype.card_fin]
-  have hcoef : ∀ n : ℕ, (ENNReal.ofReal (Real.exp (-μ.real univ) / n !)).toReal =
-      Real.exp (-μ.real univ) / n ! := fun n => ENNReal.toReal_ofReal (by positivity)
-  simp_rw [key, smul_eq_mul, hcoef]
-  have hs := (NormedSpace.expSeries_div_hasSum_exp a).mul_left (Real.exp (-μ.real univ))
-  rw [← Real.exp_eq_exp_ℝ] at hs
-  rw [show -(μ.real univ - a) = -μ.real univ + a by ring, Real.exp_add, ← hs.tsum_eq]
-  exact tsum_congr fun n => by ring
+  rw [hrhs, integral_multiplicative μ hgm hgb (fun x => Real.exp (-(f x : ℝ))) hgx,
+    smul_eq_mul, ← Real.exp_eq_exp_ℝ, show -(μ.real univ - a) = -μ.real univ + a by ring,
+    Real.exp_add]
 
 private theorem countingMeasure_univ {n : ℕ}
     (x : Fin n → E) : countingMeasure x univ = n := by
@@ -668,10 +635,8 @@ theorem map_map {T : E → F} (hT : Measurable T) :
   have hmT : Measurable fun η : Measure E => η.map T := Measure.measurable_map T hT
   have hreal : (μ.map T).real univ = μ.real univ := by
     simp [measureReal_def, Measure.map_apply hT MeasurableSet.univ]
-  rw [poissonPointProcess, poissonPointProcess, Measure.map_sum hmT.aemeasurable, hreal]
+  rw [map_poissonPointProcess μ hmT, poissonPointProcess, hreal]
   congr 1; funext n
-  rw [Measure.map_smul, Measure.map_map hmT (measurable_countingMeasure n)]
-  on_goal 2 => exact hmT.aemeasurable
   congr 1
   have hcomp : (fun η : Measure E => η.map T) ∘ countingMeasure =
       countingMeasure ∘ (fun (x : Fin n → E) (i : Fin n) => T (x i)) := by

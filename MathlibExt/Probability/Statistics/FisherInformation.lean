@@ -285,6 +285,14 @@ private theorem integrable_lawOf_iff {Θ : Type*} {ν : Measure 𝓧} {p : Θ �
   refine integrable_congr (Eventually.of_forall fun x => ?_)
   simp only [ENNReal.toReal_ofReal (hp_nonneg x), smul_eq_mul]
 
+/-- Truncating below at `-2` a real number `a ≤ K` gives `‖max a (-2)‖ ≤ |K| + 2`. -/
+private theorem norm_max_neg_two_le {a K : ℝ} (h : a ≤ K) : ‖max a (-2)‖ ≤ |K| + 2 := by
+  have hub : max a (-2) ≤ |K| := max_le (h.trans (le_abs_self K)) (by linarith [abs_nonneg K])
+  rw [Real.norm_eq_abs]
+  refine (abs_le_max_abs_abs (le_max_right a (-2)) hub).trans ?_
+  simp only [abs_neg, abs_two, abs_abs]
+  exact max_le (by linarith [abs_nonneg K]) (by linarith)
+
 /-- For `p θ ≠ p θ₀` (not `ν`-a.e.), the expected log-likelihood ratio truncated below at `-2`
 is negative: `log t ≤ 2 (√t - 1)` bounds it by minus the squared Hellinger distance. -/
 private theorem integral_max_logRatio_neg {Θ : Type*} {ν : Measure 𝓧} {p : Θ → 𝓧 → ℝ} {θ₀ θ : Θ}
@@ -308,17 +316,7 @@ private theorem integral_max_logRatio_neg {Θ : Type*} {ν : Measure 𝓧} {p : 
     (((hp_meas θ).log).sub (hp_meas θ₀).log).max measurable_const
   have hf_int : Integrable f (lawOf ν p θ₀) := by
     refine Integrable.mono' (hK.abs.add (integrable_const 2)) hf_meas.aestronglyMeasurable
-      (Eventually.of_forall fun x => ?_)
-    have h1 := hK_bound θ x
-    change ‖f x‖ ≤ |K x| + 2
-    rw [Real.norm_eq_abs, abs_le]
-    constructor
-    · have : (-2 : ℝ) ≤ f x := le_max_right _ _
-      linarith [abs_nonneg (K x)]
-    · have : f x ≤ max (K x) (-2) := max_le_max h1 le_rfl
-      have : max (K x) (-2) ≤ |K x| + 2 := max_le (by linarith [le_abs_self (K x)])
-        (by linarith [abs_nonneg (K x)])
-      linarith
+      (Eventually.of_forall fun x => norm_max_neg_two_le (hK_bound θ x))
   have hpf_int := (integrable_lawOf_iff (fun x => (hp_pos θ₀ x).le) (hp_meas θ₀) f).1 hf_int
   set w : 𝓧 → ℝ := fun x => (u x - v x) ^ 2
   have hw_meas : Measurable w :=
@@ -401,16 +399,8 @@ private theorem exists_local_envelope {Θ : Type*} [MetricSpace Θ]
     exact Measurable.iSup fun d => hLm d
   set Z : ℝ → 𝓧 → ℝ := fun r x => max (S r x) (-2)
   have hZ_meas : ∀ r, Measurable (Z r) := fun r => (hS_meas r).max measurable_const
-  have hZ_bound : ∀ r, 0 < r → ∀ x, ‖Z r x‖ ≤ |K x| + 2 := fun r hr x => by
-    rw [Real.norm_eq_abs, abs_le]
-    have h1 := hS_le_K r hr x
-    constructor
-    · have : (-2 : ℝ) ≤ Z r x := le_max_right _ _
-      linarith [abs_nonneg (K x)]
-    · have : Z r x ≤ max (K x) (-2) := max_le_max h1 le_rfl
-      have : max (K x) (-2) ≤ |K x| + 2 := max_le (by linarith [le_abs_self (K x)])
-        (by linarith [abs_nonneg (K x)])
-      linarith
+  have hZ_bound : ∀ r, 0 < r → ∀ x, ‖Z r x‖ ≤ |K x| + 2 := fun r hr x =>
+    norm_max_neg_two_le (hS_le_K r hr x)
   have hB : Integrable (fun x => |K x| + 2) (lawOf ν p θ₀) := hK.abs.add (integrable_const 2)
   have hZ_int : ∀ r, 0 < r → Integrable (Z r) (lawOf ν p θ₀) := fun r hr =>
     Integrable.mono' hB (hZ_meas r).aestronglyMeasurable (Eventually.of_forall (hZ_bound r hr))

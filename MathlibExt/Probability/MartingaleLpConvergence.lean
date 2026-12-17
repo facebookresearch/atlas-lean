@@ -207,34 +207,35 @@ private noncomputable def truncAt (g : Ω → ℝ) (k : ℕ) : Ω → ℝ :=
   fun ω => if ‖g ω‖ ≤ (k : ℝ) then g ω else 0
 
 omit [IsProbabilityMeasure μ] in
+/-- If `g` is strongly measurable for a σ-algebra `m`, then so is its truncation
+`truncAt g k` at every level `k`. -/
+private lemma stronglyMeasurable_truncAt {m : MeasurableSpace Ω} {g : Ω → ℝ}
+    (hg : StronglyMeasurable[m] g) (k : ℕ) : StronglyMeasurable[m] (truncAt g k) := by
+  have hcutoff : MeasurableSet[m] {ω | ‖g ω‖ ≤ (k : ℝ)} :=
+    measurableSet_le hg.measurable.norm measurable_const
+  exact hg.ite hcutoff stronglyMeasurable_zero
+
+omit [IsProbabilityMeasure μ] in
+/-- At every point `ω`, `‖truncAt g k ω‖` is at most both `‖g ω‖` and the level `k`. -/
+private lemma norm_truncAt_le (g : Ω → ℝ) (k : ℕ) (ω : Ω) :
+    ‖truncAt g k ω‖ ≤ min ‖g ω‖ (k : ℝ) := by
+  simp only [truncAt]
+  split_ifs with h
+  · exact le_min le_rfl h
+  · simp
+
+omit [IsProbabilityMeasure μ] in
 /-- Truncation at level `k` converges to `g` in `L^p`, for `1 ≤ p < ∞`. -/
 private lemma tendsto_eLpNorm_trunc_sub_of_memLp [IsFiniteMeasure μ] {p : ℝ≥0∞} (hp : 1 ≤ p)
     (hp_top : p ≠ ⊤)
     {g : Ω → ℝ} (hg : MemLp g p μ) (hgmeas : StronglyMeasurable[⨆ n, ℱ n] g) :
     Tendsto (fun k : ℕ => eLpNorm (truncAt g k - g) p μ) atTop (𝓝 0) := by
-  have htrunc_meas : ∀ k, StronglyMeasurable[⨆ n, ℱ n] (truncAt g k) := by
-    intro k
-    have hmeas : StronglyMeasurable[⨆ n, ℱ n]
-        (fun ω => if ‖g ω‖ ≤ (k : ℝ) then g ω else 0) := by
-      refine hgmeas.ite ?_ stronglyMeasurable_zero
-      have hpre : MeasurableSet[⨆ n, ℱ n] (g ⁻¹' Metric.closedBall (0 : ℝ) (k : ℝ)) :=
-        hgmeas.measurable measurableSet_closedBall
-      have hset : g ⁻¹' Metric.closedBall (0 : ℝ) (k : ℝ) = {ω | ‖g ω‖ ≤ (k : ℝ)} := by
-        ext ω
-        simp [Metric.mem_closedBall, dist_zero_right]
-      rw [hset] at hpre
-      exact hpre
-    exact hmeas
+  have htrunc_meas : ∀ k, StronglyMeasurable[⨆ n, ℱ n] (truncAt g k) := fun k =>
+    stronglyMeasurable_truncAt hgmeas k
   have htrunc_ae : ∀ k, AEStronglyMeasurable (truncAt g k) μ := fun k =>
     ((htrunc_meas k).mono (iSup_le fun n => ℱ.le n)).aestronglyMeasurable
-  have htrunc_le : ∀ k ω, ‖truncAt g k ω‖ ≤ ‖g ω‖ := by
-    intro k ω
-    by_cases h : ‖g ω‖ ≤ (k : ℝ)
-    · have h1 : truncAt g k ω = g ω := by simp only [truncAt, ite_eq_left h]
-      rw [h1]
-    · have h0 : truncAt g k ω = 0 := by simp only [truncAt, ite_eq_right h]
-      rw [h0, norm_zero]
-      exact norm_nonneg _
+  have htrunc_le : ∀ k ω, ‖truncAt g k ω‖ ≤ ‖g ω‖ := fun k ω =>
+    (norm_truncAt_le g k ω).trans (min_le_left _ _)
   have hUI : UnifIntegrable (fun k => truncAt g k - g) p μ := by
     have hUI2 : UnifIntegrable (fun _ : ℕ => fun ω => 2 * g ω) p μ :=
       unifIntegrable_const hp hp_top (hg.const_mul 2)
@@ -278,31 +279,12 @@ private lemma tendsto_eLpNorm_condExp_of_memLp [IsFiniteMeasure μ] {p : ℝ≥0
     {g : Ω → ℝ} (hg : MemLp g p μ) (hgmeas : StronglyMeasurable[⨆ n, ℱ n] g) :
     Tendsto (fun n => eLpNorm (μ[g | ℱ n] - g) p μ) atTop (𝓝 0) := by
   have hg_int : Integrable g μ := hg.integrable hp
-  have htrunc_meas : ∀ k, StronglyMeasurable[⨆ n, ℱ n] (truncAt g k) := by
-    intro k
-    have hmeas : StronglyMeasurable[⨆ n, ℱ n]
-        (fun ω => if ‖g ω‖ ≤ (k : ℝ) then g ω else 0) := by
-      refine hgmeas.ite ?_ stronglyMeasurable_zero
-      have hpre : MeasurableSet[⨆ n, ℱ n] (g ⁻¹' Metric.closedBall (0 : ℝ) (k : ℝ)) :=
-        hgmeas.measurable measurableSet_closedBall
-      have hset : g ⁻¹' Metric.closedBall (0 : ℝ) (k : ℝ) = {ω | ‖g ω‖ ≤ (k : ℝ)} := by
-        ext ω
-        simp [Metric.mem_closedBall, dist_zero_right]
-      rw [hset] at hpre
-      exact hpre
-    exact hmeas
+  have htrunc_meas : ∀ k, StronglyMeasurable[⨆ n, ℱ n] (truncAt g k) := fun k =>
+    stronglyMeasurable_truncAt hgmeas k
   have htrunc_ae : ∀ k, AEStronglyMeasurable (truncAt g k) μ := fun k =>
     ((htrunc_meas k).mono (iSup_le fun n => ℱ.le n)).aestronglyMeasurable
-  have htrunc_bdd : ∀ k, ∀ᵐ ω ∂μ, ‖truncAt g k ω‖ ≤ (k : ℝ) := by
-    intro k
-    filter_upwards with ω
-    by_cases h : ‖g ω‖ ≤ (k : ℝ)
-    · have h1 : truncAt g k ω = g ω := by simp only [truncAt, ite_eq_left h]
-      rw [h1]
-      exact h
-    · have h0 : truncAt g k ω = 0 := by simp only [truncAt, ite_eq_right h]
-      rw [h0, norm_zero]
-      exact Nat.cast_nonneg k
+  have htrunc_bdd : ∀ k, ∀ᵐ ω ∂μ, ‖truncAt g k ω‖ ≤ (k : ℝ) := fun k =>
+    ae_of_all μ fun ω => (norm_truncAt_le g k ω).trans (min_le_right _ _)
   have htrunc_int : ∀ k, Integrable (truncAt g k) μ := fun k =>
     Integrable.of_bound (htrunc_ae k) (k : ℝ) (htrunc_bdd k)
   have htrunc : Tendsto (fun k => eLpNorm (truncAt g k - g) p μ) atTop (𝓝 0) :=
