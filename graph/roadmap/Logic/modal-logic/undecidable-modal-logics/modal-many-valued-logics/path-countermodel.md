@@ -19,6 +19,7 @@ $$
 
 - [Directed trees determine global consequence](rooted-tree-countermodel.md)
 - [The PCP parameter is constant on a rooted countermodel](constant-z.md)
+- [Safe many-valued Kripke model](safe-kripke-model.md)
 
 ## Expansion
 
