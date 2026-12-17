@@ -292,22 +292,23 @@ section MaximalSchreierFamily
 open Finset
 
 /-- **Maximal Schreier sets with an offset.** For natural numbers $p$, $q$, $t$ and $n$, the sets
-$F \subseteq \{1, \dots, n\}$ with $n \in F$ and $q \min F = p (|F| + t)$. The offset $t = 0$
-gives the maximal $(p, q)$-Schreier sets counted by `maximalSchreierCount`; other offsets track
-finite differences of that count. -/
+$F \subseteq \{1, \dots, n\}$ with $n \in F$ and $q \min F = p (|F| + t)$. For $q > 0$, the family
+with $t = 0$ has $|M^{p/q}_n|$ elements (`card_maximalSchreierFamily_zero`). -/
 def maximalSchreierFamily (p q t n : ℕ) : Finset (Finset ℕ) :=
   (Icc 1 n).powerset.filter fun F =>
     n ∈ F ∧ ∃ a ∈ F, F ⊆ Icc a n ∧ q * a = p * (F.card + t)
 
-/-- A set `F` lies in `maximalSchreierFamily p q t n` exactly when `n ∈ F` and some `a ∈ F` with
-`0 < a` satisfies `F ⊆ Icc a n` and `q * a = p * (F.card + t)`. -/
+/-- A finite set $F$ of natural numbers lies in `maximalSchreierFamily p q t n` exactly when
+$n \in F$ and some $a \in F$ with $a > 0$ satisfies $F \subseteq \{a, \dots, n\}$ and
+$q a = p (|F| + t)$. -/
 theorem mem_maximalSchreierFamily {p q t n : ℕ} {F : Finset ℕ} :
     F ∈ maximalSchreierFamily p q t n ↔
       n ∈ F ∧ ∃ a ∈ F, 0 < a ∧ F ⊆ Icc a n ∧ q * a = p * (F.card + t) := by
   simp only [maximalSchreierFamily, mem_filter, mem_powerset, subset_iff, mem_Icc]
   grind
 
-/-- For `0 < q`, the offset-`0` family has `maximalSchreierCount p q n` elements. -/
+/-- For natural numbers $p$, $q$ and $n$ with $q > 0$, the family `maximalSchreierFamily p q 0 n`
+has $|M^{p/q}_n|$ elements, the number of maximal $(p, q)$-Schreier sets with maximum $n$. -/
 theorem card_maximalSchreierFamily_zero {p q : ℕ} (hq : 0 < q) (n : ℕ) :
     (maximalSchreierFamily p q 0 n).card = maximalSchreierCount p q n := by
   unfold maximalSchreierCount
@@ -322,8 +323,10 @@ theorem card_maximalSchreierFamily_zero {p q : ℕ} (hq : 0 < q) (n : ℕ) :
     refine ⟨hn, a, ha, (hb ha).1, fun x hx => ⟨?_, (hb hx).2⟩, he⟩
     exact (Nat.le_of_mul_le_mul_left (he.symm ▸ hmin x hx) hq)
 
-/-- For `0 < p`, translating by `p` matches the offset-`0` family with maximum `m` with the
-offset-`q` family with maximum `m + p`, so the two have the same number of elements. -/
+-- Translating by `p` matches the two families.
+/-- For natural numbers $p$, $q$ and $m$ with $p > 0$, the families
+`maximalSchreierFamily p q 0 m` and `maximalSchreierFamily p q q (m + p)` have the same number of
+elements. -/
 theorem card_maximalSchreierFamily_zero_eq_card_add {p q : ℕ} (hp : 0 < p) (m : ℕ) :
     (maximalSchreierFamily p q 0 m).card = (maximalSchreierFamily p q q (m + p)).card := by
   let lift (F : Finset ℕ) := F.image (· + p)
