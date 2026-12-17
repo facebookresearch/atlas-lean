@@ -26,3 +26,4 @@ State the discrete Cauchy–Riemann equations on the finite dual, their boundary
 ## Sources
 
 - R. Kenyon, [*Conformal invariance of domino tiling*](https://doi.org/10.1214/aop/1019160260), Ann. Probab. 28 (2000), 759–795, [author version, arXiv:math-ph/9910002v1](https://arxiv.org/pdf/math-ph/9910002v1), §3.1, Eqs. (1)–(2), §4, Lemma 8, and §4.1, Lemma 9 and Fig. 5, pp. 7–8 and 10–11; §5.3 for the mesh convention.
+- arXiv:math-ph/9910002v1 (1999), read; published as R. Kenyon, *Annals of Probability* 28(2):759–795, 2000. The step locators follow this version.
