@@ -118,7 +118,7 @@ lemma bc49_classicalTrif_of_precursor_mem (ω : ConfigSpace (Sym2 (Site d)))
   bc49_precursor_subset_force_classicalTrif a₁ a₂ a₃ hω
 
 lemma bc49_classicalTrif_pos_of_precursor_pos
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ) (a₁ a₂ a₃ : Site d)
     (hpos : 0 < μ (NeighborTrifPrecursor d a₁ a₂ a₃)) :
     0 < μ {ω | IsEncounterPoint d ω 0} := by
@@ -144,7 +144,7 @@ lemma bc49_classicalTrif_pos_of_precursor_pos
 /-! ## B. The classical step -/
 
 lemma bc49_classical_htrif_of_route
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ)
     (hroute : ∀ n : ℕ, 0 < μ (threeMeetBox d n) →
       ∃ a₁ a₂ a₃ : Site d, 0 < μ (NeighborTrifPrecursor d a₁ a₂ a₃)) :
@@ -156,7 +156,7 @@ lemma bc49_classical_htrif_of_route
   exact bc49_classicalTrif_pos_of_precursor_pos μ hfe a₁ a₂ a₃ hpre
 
 lemma bc49_classical_htrif_of_routingCover
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ)
     (hrt : ∀ n : ℕ, hrHD_DisjointRouting d n) :
     0 < μ {ω | numInfiniteClusters d ω = ⊤} →

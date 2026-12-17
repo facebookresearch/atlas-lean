@@ -343,7 +343,7 @@ private theorem relatesInSteps_histPackingDB {n N m : ℕ} (c₀ c : Fin N) :
   chainFunc_to_relatesInSteps (fun (j : ℕ) (i : Fin n) => if (i : ℕ) + j < m then c else c₀)
     (fun j _ => replaceOne_hist_step c₀ c j)
 
-theorem histPackingDB_replaceOneChain {n N : ℕ} {m : ℕ} (hmn : m ≤ n) (c₀ c : Fin N) : ReplaceOneChain m (histPackingDB (n := n) m c₀ c) (histPackingDB (n := n) m c₀ c₀) := by
+theorem histPackingDB_replaceOneChain {n N : ℕ} {m : ℕ} (c₀ c : Fin N) : ReplaceOneChain m (histPackingDB (n := n) m c₀ c) (histPackingDB (n := n) m c₀ c₀) := by
   have hchain := relatesInSteps_histPackingDB (n := n) (N := N) (m := m) c₀ c
   have hz0 : (fun i : Fin n => if (i : ℕ) + 0 < m then c else c₀)
       = histPackingDB m c₀ c := by
@@ -460,7 +460,7 @@ theorem histogram_packing_lower_bound {n N : ℕ} (c₀ : Fin N) {M : (Fin n →
   have hbase := packing_lower_bound_pure (I := Fin N) hM (histPackingDB m c₀ c₀)
     (fun c => histPackingDB m c₀ c)
     (fun c => histAccurate α (histPackingDB (n := n) m c₀ c))
-    (fun c => ⟨m, le_rfl, histPackingDB_replaceOneChain hmn c₀ c⟩)
+    (fun c => ⟨m, le_rfl, histPackingDB_replaceOneChain c₀ c⟩)
     (histAccurate_pairwise_disjoint hmn hα c₀)
     (fun c => hprob _)
   rwa [Fintype.card_fin] at hbase

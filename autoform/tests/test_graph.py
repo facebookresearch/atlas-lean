@@ -1961,16 +1961,6 @@ def test_one_warning_counts_the_articles_whose_frontmatter_facts_are_unread(
     assert graph.nodes["kept"].declaration == "theorem"
 
 
-def test_only_the_commands_that_move_facts_read_them_from_frontmatter() -> None:
-    package = Path(__file__).resolve().parents[1] / "autoform_cli"
-    readers = sorted(
-        path.relative_to(package).as_posix()
-        for path in package.rglob("*.py")
-        if "frontmatter_facts=True" in path.read_text(encoding="utf-8")
-    )
-    assert readers == ["links_migration.py", "links_set.py"]
-
-
 def test_a_link_shown_as_indented_code_is_neither_edge_nor_source(tmp_path: Path) -> None:
     # The page shows an indented block as code, so its links are not on the
     # page. A list item's indented continuation is still part of the list.

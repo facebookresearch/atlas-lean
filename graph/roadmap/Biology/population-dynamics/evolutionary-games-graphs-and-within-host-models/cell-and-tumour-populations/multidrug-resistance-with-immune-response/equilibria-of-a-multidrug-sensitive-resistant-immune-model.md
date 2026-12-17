@@ -9,7 +9,7 @@ $$\begin{aligned}
 \dot a_i &= \mu_i (1 - a_i), \qquad i = 1,\dots,n,
 \end{aligned}$$
 
-where $\beta_R = (1-c)\beta_S$ with fitness cost $0 < c < 1$, $\eta$ is the immune killing rate, $\alpha_i$ the rate at which antibiotic $i$ induces resistance, $d_i$ its killing rate of sensitive bacteria, $k$ the immune recruitment rate and $\mu_i$ the drug uptake rate. The region $\Omega = \{0 \le s, r;\ 0 \le b \le s + r \le 1;\ 0 \le a_i \le 1\}$ is positively invariant.
+where $\beta_R = (1-c)\beta_S$ with fitness cost $0 < c < 1$, $\eta$ is the immune killing rate, $\alpha_i$ the rate at which antibiotic $i$ induces resistance, $d_i$ its killing rate of sensitive bacteria, $k$ the immune recruitment rate and $\mu_i$ the drug uptake rate. The source states that the region $\Omega = \{0 \le s, r;\ 0 \le b \le s + r \le 1;\ 0 \le a_i \le 1\}$ is positively invariant, but it is not: where $b = s + r$ the immune term makes $s + r$ decrease while $b$ does not.
 
 Set
 

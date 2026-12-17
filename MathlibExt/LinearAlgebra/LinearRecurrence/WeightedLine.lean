@@ -42,48 +42,13 @@ private theorem backward_sum (D : Polynomial ℂ) (K : ℕ)
     ∑ i ∈ Finset.range (D.natDegree + 1), D.coeff i * f i =
       D.coeff 0 * f 0 + ∑ i : Fin K, D.coeff (K - i) * f (K - i) := by
   classical
-  have hp : ∑ i ∈ Finset.range (D.natDegree + 1), D.coeff i * f i =
-      ∑ i ∈ Finset.range (K + 1), D.coeff i * f i := by
-    apply Finset.sum_subset (Finset.range_mono (by omega))
-    intro i _ hi
-    rw [coeff_eq_zero_of_natDegree_lt, zero_mul]
-    simp only [Finset.mem_range, not_lt] at hi
-    omega
-  rw [hp, ← Finset.sum_range_reflect, Finset.sum_range_succ]
+  rw [← sum_over_range D (f := fun i c => c * f i) (fun _ => zero_mul _),
+    sum_over_range' D (by simp) (K + 1) (by omega),
+    ← Finset.sum_range_reflect, Finset.sum_range_succ]
   simp only [Nat.add_sub_cancel, Nat.sub_self]
   rw [add_comm]
   congr 1
   exact Finset.sum_range _
-
-/-- An eventual backward recurrence gives an all-index solution on the
-explicit tail starting at `N + M`. The order-zero case is included. -/
-public theorem exists_isSolution_tail (x : ℤ → ℂ) (N : ℤ)
-    (D : Polynomial ℂ) (M : ℕ) (hD : D.eval 0 ≠ 0)
-    (hrec : ∀ m : ℕ, M ≤ m →
-      ∑ i ∈ Finset.range (D.natDegree + 1),
-        D.coeff i * x (N + (m : ℤ) - (i : ℤ)) = 0) :
-    ∃ E : LinearRecurrence ℂ, E.order = D.natDegree ∧
-      E.IsSolution (fun n => x (N + (M : ℤ) + (n : ℤ))) := by
-  classical
-  refine ⟨backwardRecurrence D D.natDegree, rfl, ?_⟩
-  intro n
-  change x (N + (M : ℤ) + ((n + D.natDegree : ℕ) : ℤ)) =
-    ∑ i : Fin D.natDegree, (-(D.coeff 0)⁻¹ *
-      D.coeff (D.natDegree - i)) * x (N + M + ((n + i : ℕ) : ℤ))
-  have h := hrec (M + n + D.natDegree) (by omega)
-  rw [backward_sum D D.natDegree le_rfl] at h
-  have hi (i : Fin D.natDegree) :
-      N + ((M + n + D.natDegree : ℕ) : ℤ) -
-        ((D.natDegree - i : ℕ) : ℤ) = N + M + ((n + i : ℕ) : ℤ) := by
-    push_cast [Nat.cast_sub i.isLt.le]
-    ring
-  simp_rw [hi] at h
-  simp only [Nat.cast_zero, sub_zero, Nat.cast_add, add_assoc] at h ⊢
-  have hD0 : D.coeff 0 ≠ 0 := by rwa [coeff_zero_eq_eval_zero]
-  rw [← mul_right_inj' hD0, Finset.mul_sum]
-  simp only [← mul_assoc, mul_neg, mul_inv_cancel₀ hD0, neg_one_mul]
-  simp only [neg_mul, Finset.sum_neg_distrib]
-  linear_combination h
 
 private theorem isSolution_iff_backward (D : Polynomial ℂ)
     (hD : D.eval 0 ≠ 0) (K : ℕ) (hK : D.natDegree ≤ K)
@@ -112,6 +77,37 @@ private theorem isSolution_iff_backward (D : Polynomial ℂ)
     exact (key n).mp (hs n)
   · intro hs n
     exact (key n).mpr (hs (n + K) (by omega))
+
+/-- If `D.eval 0 ≠ 0`, `D.natDegree ≤ K`, and
+`∑ i ∈ Finset.range (D.natDegree + 1), D.coeff i * x (N + (m : ℤ) - (i : ℤ)) = 0`
+for every natural `m ≥ K`, then `n ↦ x (N + n)` solves `backwardRecurrence D K`. -/
+private theorem isSolution_backward_of_rec (D : Polynomial ℂ)
+    (hD : D.eval 0 ≠ 0) (K : ℕ) (hK : D.natDegree ≤ K) (x : ℤ → ℂ) (N : ℤ)
+    (hrec : ∀ m : ℕ, K ≤ m → ∑ i ∈ Finset.range (D.natDegree + 1),
+      D.coeff i * x (N + (m : ℤ) - (i : ℤ)) = 0) :
+    (backwardRecurrence D K).IsSolution (fun n => x (N + (n : ℤ))) := by
+  apply (isSolution_iff_backward D hD K hK _).mpr
+  intro m hm
+  rw [← hrec m hm]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hi' : i ≤ m := le_trans
+    (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)) (le_trans hK hm)
+  congr 2
+  push_cast [Nat.cast_sub hi']
+  ring
+
+/-- An eventual backward recurrence gives an all-index solution on the
+explicit tail starting at `N + M`. The order-zero case is included. -/
+public theorem exists_isSolution_tail (x : ℤ → ℂ) (N : ℤ)
+    (D : Polynomial ℂ) (M : ℕ) (hD : D.eval 0 ≠ 0)
+    (hrec : ∀ m : ℕ, M ≤ m →
+      ∑ i ∈ Finset.range (D.natDegree + 1),
+        D.coeff i * x (N + (m : ℤ) - (i : ℤ)) = 0) :
+    ∃ E : LinearRecurrence ℂ, E.order = D.natDegree ∧
+      E.IsSolution (fun n => x (N + (M : ℤ) + (n : ℤ))) := by
+  refine ⟨backwardRecurrence D D.natDegree, rfl,
+    isSolution_backward_of_rec D hD D.natDegree le_rfl x (N + M) fun m _ => ?_⟩
+  simpa only [Nat.cast_add, add_assoc] using hrec (M + m) (by omega)
 
 private def sh (k : ℕ) : (ℕ → ℂ) →ₗ[ℂ] (ℕ → ℂ) where
   toFun f n := f (n + k)
@@ -211,16 +207,9 @@ private theorem sr_of_shiftFinite (x : ℤ → ℂ) (N : ℤ)
     exact one_ne_zero
   refine ⟨N, E, K + r, hE0, hN, fun m hm => ?_⟩
   have hdeg : E.natDegree ≤ r := reverse_natDegree_le p
-  have hsum : ∑ i ∈ Finset.range (E.natDegree + 1),
-      E.coeff i * x (N + (m : ℤ) - (i : ℤ)) =
-      ∑ i ∈ Finset.range (r + 1),
-        E.coeff i * x (N + (m : ℤ) - (i : ℤ)) := by
-    apply Finset.sum_subset (Finset.range_mono (by omega))
-    intro i _ hi
-    rw [coeff_eq_zero_of_natDegree_lt, zero_mul]
-    simp only [Finset.mem_range, not_lt] at hi
-    omega
-  rw [hsum]
+  rw [← sum_over_range E (f := fun i c => c * x (N + (m : ℤ) - (i : ℤ)))
+      (fun _ => zero_mul _),
+    sum_over_range' E (by simp) (r + 1) (by omega)]
   obtain ⟨k, rfl⟩ : ∃ k, m = k + r := ⟨m - r, by omega⟩
   have hk : K ≤ k := by omega
   have e1 : ∀ i ∈ Finset.range (r + 1),
@@ -772,18 +761,10 @@ public theorem exists_recurrence_weighted_line
   obtain ⟨σ, hσ, hcoord⟩ := exists_coord E
   have hrow : ∀ j : ℕ, E.IsSolution (fun l : ℕ => A (N₁ + j, N₁ + l)) := by
     intro j
-    apply (isSolution_iff_backward D₂ hD₂ K (le_max_right _ _) _).mpr
-    intro m hm
-    have h := row_rec A N₁ D₁ D₂ M hD₁ hsupp hrec (N₁ + j) m
-      (le_trans (le_max_left _ _) hm)
-    rw [← h]
-    refine Finset.sum_congr rfl fun l hl => ?_
-    have hl' : l ≤ m := le_trans
-      (Nat.lt_succ_iff.mp (Finset.mem_range.mp hl))
-      (le_trans (le_max_right _ _) hm)
-    congr 2
-    push_cast [Nat.cast_sub hl']
-    ring
+    exact isSolution_backward_of_rec D₂ hD₂ K (le_max_right _ _)
+      (fun z => A (N₁ + j, z)) N₁ fun m hm =>
+        row_rec A N₁ D₁ D₂ M hD₁ hsupp hrec (N₁ + j) m
+          (le_trans (le_max_left _ _) hm)
   have hdec : ∀ j l : ℕ, A (N₁ + j, N₁ + l) =
       ∑ k : Fin K, A (N₁ + j, N₁ + ((k : ℕ) : ℤ)) * σ k l := by
     intro j l
@@ -795,27 +776,22 @@ public theorem exists_recurrence_weighted_line
   have hσSF : ∀ k, ShiftFinite (σ k) :=
     fun k => shiftFinite_of_isSolution E _ (hσ k)
   have hbSF : ShiftFinite (seqAt b N₁) := shiftFinite_seqAt_any hbSR N₁
-  have hαSF : ShiftFinite (fun j : ℕ => α ^ (N₁ + (j : ℤ))) := by
-    have : (fun j : ℕ => α ^ (N₁ + (j : ℤ))) =
-        fun j => α ^ N₁ * α ^ j := by
+  have hzpowSF : ∀ γ : ℂ, γ ≠ 0 →
+      ShiftFinite (fun j : ℕ => γ ^ (N₁ + (j : ℤ))) := by
+    intro γ hγ
+    have : (fun j : ℕ => γ ^ (N₁ + (j : ℤ))) =
+        fun j => γ ^ N₁ * γ ^ j := by
       funext j
-      rw [zpow_add₀ hα, zpow_natCast]
+      rw [zpow_add₀ hγ, zpow_natCast]
     rw [this]
-    exact shiftFinite_geom _ _
-  have hβSF : ShiftFinite (fun l : ℕ => β ^ (N₁ + (l : ℤ))) := by
-    have : (fun l : ℕ => β ^ (N₁ + (l : ℤ))) =
-        fun l => β ^ N₁ * β ^ l := by
-      funext l
-      rw [zpow_add₀ hβ, zpow_natCast]
-    rw [this]
-    exact shiftFinite_geom _ _
+    exact shiftFinite_geom (γ ^ N₁) γ
   let p : Fin K → ℕ → ℂ := fun k j =>
     A (N₁ + (j : ℤ), N₁ + ((k : ℕ) : ℤ)) * b (N₁ + j) * α ^ (N₁ + (j : ℤ))
   let q : Fin K → ℕ → ℂ := fun k l => σ k l * β ^ (N₁ + (l : ℤ))
   have hpSF : ∀ k, ShiftFinite (p k) := fun k =>
-    shiftFinite_mul (shiftFinite_mul (hcolSF k) hbSF) hαSF
+    shiftFinite_mul (shiftFinite_mul (hcolSF k) hbSF) (hzpowSF α hα)
   have hqSF : ∀ k, ShiftFinite (q k) :=
-    fun k => shiftFinite_mul (hσSF k) hβSF
+    fun k => shiftFinite_mul (hσSF k) (hzpowSF β hβ)
   have hline : seqAt (fun t : ℤ => ∑ᶠ n : ℤ × ℤ,
       if (e₁ : ℤ) * n.1 + (e₂ : ℤ) * n.2 = t then
         A n * b n.1 * α ^ n.1 * β ^ n.2 else 0) N =

@@ -169,6 +169,12 @@ private theorem mem_part_label {α : Type*} (f : Fin n → α) (x y : Fin n) :
   rw [labelPartition, Finpartition.mem_part_ofSetoid_iff_rel]
   exact eq_comm
 
+/-- A point `i` is a singleton block of `labelPartition f` exactly when no other point has
+the label `f i`. -/
+private theorem part_label_eq_singleton_iff {α : Type*} (f : Fin n → α) (i : Fin n) :
+    (labelPartition f).part i = {i} ↔ ∀ x, f x = f i → x = i := by
+  simp [Finset.eq_singleton_iff_unique_mem, mem_part_label]
+
 private theorem part_eq_label {α : Type*} (f : Fin n → α) (x y : Fin n) :
     (labelPartition f).part x = (labelPartition f).part y ↔ f x = f y :=
   (part_eq_iff_mem ..).trans (mem_part_label ..)
@@ -187,8 +193,9 @@ private theorem part_appendLast_castSucc (P : SetPartition n) (y : Fin n) :
 
 private theorem part_appendLast_last (P : SetPartition n) :
     (appendLast P).part (Fin.last n) = {Fin.last n} := by
-  ext x
-  refine Fin.lastCases ?_ (fun x => ?_) x <;> simp [appendLast, mem_part_label]
+  rw [appendLast, part_label_eq_singleton_iff]
+  intro x
+  induction x using Fin.lastCases <;> simp
 
 -- A crossing cannot use the last point unless one of its block mates has at least
 -- one point between them. This covers both a singleton and a terminal adjacent pair.
@@ -289,9 +296,8 @@ private theorem firstTwo_marriageable (hn : 3 ≤ n) : IsMarriageableSingles (fi
   let i : Fin (n + 1) := ⟨0, by omega⟩
   let j : Fin (n + 1) := ⟨1, by omega⟩
   have singleton (x : Fin (n + 1)) (hx : x.val < 2) : (firstTwo n).val.part x = {x} := by
-    ext y
-    change y ∈ (labelPartition firstTwoLabel).part x ↔ y ∈ {x}
-    simp only [mem_part_label, firstTwoLabel, mem_singleton, Fin.ext_iff]
+    refine (part_label_eq_singleton_iff firstTwoLabel x).mpr (fun y hy => ?_)
+    simp only [firstTwoLabel, Fin.ext_iff] at hy ⊢
     omega
   have hi : (firstTwo n).val.part i = {i} := singleton i (by simp [i])
   have hj : (firstTwo n).val.part j = {j} := singleton j (by simp [j])
@@ -401,11 +407,9 @@ private def LabelMarriageable {α : Type*} [DecidableEq α] (f : Fin n → α) :
 
 private theorem labelMarriageable_iff {α : Type*} [DecidableEq α] (f : Fin n → α) :
     LabelMarriageable f ↔ IsMarriageableSingles (labelPartition f) := by
-  have hs (i : Fin n) : (∀ x, f x = f i → x = i) ↔ (labelPartition f).part i = {i} := by
-    simp only [Finset.ext_iff, mem_part_label, mem_singleton]
-    exact forall_congr' (fun x => ⟨fun h => ⟨h, by rintro rfl; rfl⟩, Iff.mp⟩)
-  simp only [LabelMarriageable, IsMarriageableSingles, hs, LabelCrossing, Function.comp_apply,
-    joinLabel_eq_iff, mergedHasCrossing, mergedSameBlock, part_eq_label, mem_part_label, Ne]
+  simp only [LabelMarriageable, IsMarriageableSingles, part_label_eq_singleton_iff, LabelCrossing,
+    Function.comp_apply, joinLabel_eq_iff, mergedHasCrossing, mergedSameBlock, part_eq_label,
+    mem_part_label, Ne]
 
 private abbrev keepOld (x : Fin n) : Fin (n + 2) := x.castSucc.castSucc
 private abbrev penultimate (n : ℕ) : Fin (n + 2) := (Fin.last n).castSucc
@@ -790,29 +794,19 @@ private theorem endLabels_has_shape (P : SetPartition n) (hn : 0 < n) (a b : Boo
     ((labelPartition f).part (penultimate n) = {penultimate n} ↔ a = true) ∧
       ((labelPartition f).part (ultimate n) = {ultimate n} ↔ b = true) := by
   have near (u v : BlockTag n) (h : ∀ x, blockTag P x ≠ u) (hv : v ≠ u) :
-      (labelPartition (endLabels (blockTag P) u v)).part (penultimate n) = {penultimate n} := by
-    ext x
-    simp only [mem_part_label, mem_singleton]
-    exact ⟨singleton_endLabels_penultimate h hv x, fun hx => hx ▸ rfl⟩
+      (labelPartition (endLabels (blockTag P) u v)).part (penultimate n) = {penultimate n} :=
+    (part_label_eq_singleton_iff _ _).mpr (singleton_endLabels_penultimate h hv)
   have far (u v : BlockTag n) (h : ∀ x, blockTag P x ≠ v) (hu : u ≠ v) :
-      (labelPartition (endLabels (blockTag P) u v)).part (ultimate n) = {ultimate n} := by
-    ext x
-    simp only [mem_part_label, mem_singleton]
-    exact ⟨singleton_endLabels_ultimate h hu x, fun hx => hx ▸ rfl⟩
+      (labelPartition (endLabels (blockTag P) u v)).part (ultimate n) = {ultimate n} :=
+    (part_label_eq_singleton_iff _ _).mpr (singleton_endLabels_ultimate h hu)
   have notNear (u v : BlockTag n) (x : Fin (n + 2)) (hx : x ≠ penultimate n)
       (h : endLabels (blockTag P) u v x = u) :
-      (labelPartition (endLabels (blockTag P) u v)).part (penultimate n) ≠ {penultimate n} := by
-    intro hh
-    have hx' : x ∈ (labelPartition (endLabels (blockTag P) u v)).part (penultimate n) := by
-      simpa only [mem_part_label, endLabels_penultimate] using h
-    exact hx (mem_singleton.mp (hh ▸ hx'))
+      (labelPartition (endLabels (blockTag P) u v)).part (penultimate n) ≠ {penultimate n} :=
+    fun hh => hx ((part_label_eq_singleton_iff _ _).mp hh x (by simpa using h))
   have notFar (u v : BlockTag n) (x : Fin (n + 2)) (hx : x ≠ ultimate n)
       (h : endLabels (blockTag P) u v x = v) :
-      (labelPartition (endLabels (blockTag P) u v)).part (ultimate n) ≠ {ultimate n} := by
-    intro hh
-    have hx' : x ∈ (labelPartition (endLabels (blockTag P) u v)).part (ultimate n) := by
-      simpa only [mem_part_label, endLabels_ultimate] using h
-    exact hx (mem_singleton.mp (hh ▸ hx'))
+      (labelPartition (endLabels (blockTag P) u v)).part (ultimate n) ≠ {ultimate n} :=
+    fun hh => hx ((part_label_eq_singleton_iff _ _).mp hh x (by simpa using h))
   cases a <;> cases b <;>
     simp only [nearTag, farTag, Bool.not_false, Bool.not_true, Bool.true_and, Bool.false_and,
       Bool.false_eq_true, ite_false, ite_true, iff_false, iff_true]

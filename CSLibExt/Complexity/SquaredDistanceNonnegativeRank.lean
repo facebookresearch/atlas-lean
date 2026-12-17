@@ -27,7 +27,7 @@ form the matrix of their pairwise squared differences. Its real rank is three, w
 nonnegative rank $r$ satisfies $2^r\ge n$.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644) (not read; unverified).
 The statement and proof here are this formalization’s own. -/
 theorem squared_distance_rank_gap {n : ℕ} (hn : 3 ≤ n) (x : Fin n ↪ ℝ) :
     let M : Matrix (Fin n) (Fin n) ℝ := fun i j => (x i - x j)^2

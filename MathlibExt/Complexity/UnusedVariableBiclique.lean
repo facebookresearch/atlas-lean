@@ -30,7 +30,7 @@ selected variable. Thus these blocks can all be simulated by a player missing pr
 those variables. No minimum size for either finite input type is assumed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644) (not read; unverified).
 The statement and proof here are this formalization’s own. -/
 theorem unused_variable_biclique {B V : Type*} [Fintype B] [Fintype V]
     (avoids : V → Finset B) (k r : ℕ) (hk : k ≤ Fintype.card B)

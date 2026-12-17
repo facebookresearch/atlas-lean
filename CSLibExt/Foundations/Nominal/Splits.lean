@@ -453,6 +453,20 @@ private theorem supports_empty_biUnion {C : Finset Atom} {𝒲 : Finset (FSSet A
   rw [hfix] at hmem
   exact hmem
 
+omit [Infinite Atom] [PermNominalSet Atom X] in
+/-- If `S` is a `FixingPerm Atom (C ∪ T)`-support of `A`, then `T ∪ S` is a
+`FixingPerm Atom C`-support of `A`. -/
+private theorem supports_fixingPerm_union {C T S : Finset Atom} {A : Set X}
+    (h : MulAction.Supports (FixingPerm Atom (C ∪ T)) (S : Set Atom) A) :
+    MulAction.Supports (FixingPerm Atom C) ((T ∪ S : Finset Atom) : Set Atom) A := by
+  intro π hπ
+  have hπCT : π.1 ∈ fixingSubgroup (Equiv.Perm Atom) ((C ∪ T : Finset Atom) : Set Atom) :=
+    mem_fixingPerm_iff.mpr fun c hc => by
+      rcases Finset.mem_union.mp hc with hcC | hcT
+      · exact fixingPerm_apply_of_mem π hcC
+      · exact hπ (Finset.mem_coe.mpr (Finset.mem_union_left _ hcT))
+  exact h ⟨π.1, hπCT⟩ fun {a} ha => hπ (Finset.mem_coe.mpr (Finset.mem_union_right _ ha))
+
 /-- **Lemma 3** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021): every split `(U, V)` of a
 `FixingPerm Atom C`-orbit-finite family `ℱ` (with at most `l` orbits and dimension at most `d`)
 witnessed by finite subfamilies `𝒰, 𝒱 ⊆ ℱ` with `dim_C(𝒰) + dim_C(𝒱) ≤ k` has a
@@ -608,23 +622,8 @@ theorem exists_support_of_isSplitOn :
           have hdimC' : maxSuppOver C' 𝒰' + maxSuppOver C' 𝒱ne ≤ k := by omega
           obtain ⟨T', hT'card, hT'U', hT'V'⟩ := ih hD'C' hℱ'invC' hℱ'sub hℱ'orbC' hℱ'dimC'
             hUV' hdisj' h𝒰'sub hU' h𝒱ne_sub h𝒱ne_union hdimC'
-          refine ⟨T ∪ T', (Finset.card_union_le T T').trans (Nat.add_le_add hTcard hT'card), ?_, ?_⟩
-          · intro π hπ
-            have hπC' : π.1 ∈ fixingSubgroup (Equiv.Perm Atom) (C' : Set Atom) :=
-              mem_fixingPerm_iff.mpr fun c hc => by
-                rcases Finset.mem_union.mp hc with hcC | hcT
-                · exact fixingPerm_apply_of_mem π hcC
-                · exact hπ (Finset.mem_coe.mpr (Finset.mem_union_left _ hcT))
-            exact hT'U' ⟨π.1, hπC'⟩ fun {a} ha =>
-              hπ (Finset.mem_coe.mpr (Finset.mem_union_right _ ha))
-          · intro π hπ
-            have hπC' : π.1 ∈ fixingSubgroup (Equiv.Perm Atom) (C' : Set Atom) :=
-              mem_fixingPerm_iff.mpr fun c hc => by
-                rcases Finset.mem_union.mp hc with hcC | hcT
-                · exact fixingPerm_apply_of_mem π hcC
-                · exact hπ (Finset.mem_coe.mpr (Finset.mem_union_left _ hcT))
-            exact hT'V' ⟨π.1, hπC'⟩ fun {a} ha =>
-              hπ (Finset.mem_coe.mpr (Finset.mem_union_right _ ha))
+          exact ⟨T ∪ T', (Finset.card_union_le T T').trans (Nat.add_le_add hTcard hT'card),
+            supports_fixingPerm_union hT'U', supports_fixingPerm_union hT'V'⟩
       intro D' ℱ' U' V' 𝒰' 𝒱' hD' hℱ'inv hℱ'sub hℱ'orb hℱ'dim hUV' hdisj'
         h𝒰'sub hU' h𝒱'sub hV' hdim' ⟨F₀, hF₀, hD'eq⟩
       rcases Finset.mem_union.mp hF₀ with hF₀𝒰' | hF₀𝒱'
@@ -671,31 +670,15 @@ theorem exists_support_of_isSplitOn :
       let 𝒰' : Finset (FSSet Atom X) := 𝒰.image restrictF
       let 𝒱' : Finset (FSSet Atom X) := 𝒱.image restrictF
       have h𝒰'sub : (↑𝒰' : Set (FSSet Atom X)) ⊆ ℱ' := by
-        intro G hG
-        obtain ⟨H, hH, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hG)
-        exact ⟨H, h𝒰sub hH, rfl⟩
+        simpa [𝒰'] using Set.image_mono (f := restrictF) h𝒰sub
       have h𝒱'sub : (↑𝒱' : Set (FSSet Atom X)) ⊆ ℱ' := by
-        intro G hG
-        obtain ⟨H, hH, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hG)
-        exact ⟨H, h𝒱sub hH, rfl⟩
+        simpa [𝒱'] using Set.image_mono (f := restrictF) h𝒱sub
       have hU' : (⋃ G ∈ 𝒰', G.carrier) = U ∩ D' := by
-        rw [← hU]
-        ext x
-        simp only [𝒰', Set.mem_iUnion, Finset.mem_image, Set.mem_inter_iff, exists_prop]
-        constructor
-        · rintro ⟨_, ⟨H, hH, rfl⟩, hxH, hxD'⟩
-          exact ⟨⟨H, hH, hxH⟩, hxD'⟩
-        · rintro ⟨⟨H, hH, hxH⟩, hxD'⟩
-          exact ⟨restrictF H, ⟨H, hH, rfl⟩, hxH, hxD'⟩
+        rw [← hU, Set.iUnion₂_inter]
+        exact Finset.set_biUnion_finset_image
       have hV' : (⋃ G ∈ 𝒱', G.carrier) = V ∩ D' := by
-        rw [← hV]
-        ext x
-        simp only [𝒱', Set.mem_iUnion, Finset.mem_image, Set.mem_inter_iff, exists_prop]
-        constructor
-        · rintro ⟨_, ⟨H, hH, rfl⟩, hxH, hxD'⟩
-          exact ⟨⟨H, hH, hxH⟩, hxD'⟩
-        · rintro ⟨⟨H, hH, hxH⟩, hxD'⟩
-          exact ⟨restrictF H, ⟨H, hH, rfl⟩, hxH, hxD'⟩
+        rw [← hV, Set.iUnion₂_inter]
+        exact Finset.set_biUnion_finset_image
       have hUV' : (U ∩ D') ∪ (V ∩ D') = D' := by
         rw [← Set.union_inter_distrib_right, hUV]
         have hF₀ℱ : F₀ ∈ ℱ := by
@@ -705,12 +688,9 @@ theorem exists_support_of_isSplitOn :
         exact Set.inter_eq_right.mpr (freshOrbit_subset hD (hℱsub F₀ hF₀ℱ))
       have hdisj' : Disjoint (U ∩ D') (V ∩ D') :=
         Disjoint.mono Set.inter_subset_left Set.inter_subset_left hdisj
-      have hdim𝒰' : maxSuppOver C 𝒰' ≤ maxSuppOver C 𝒰 := by
-        refine Finset.sup_le fun G hG => ?_
-        obtain ⟨H, hH, rfl⟩ := Finset.mem_image.mp hG
-        exact (Finset.card_le_card (FSSet.suppOver_interInvariant_subset C D' hD' H)).trans
-          (card_suppOver_le_maxSuppOver hH)
-      have hdim𝒱' : maxSuppOver C 𝒱' ≤ maxSuppOver C 𝒱 := by
+      have hdim_image : ∀ 𝒲 : Finset (FSSet Atom X),
+          maxSuppOver C (𝒲.image restrictF) ≤ maxSuppOver C 𝒲 := by
+        intro 𝒲
         refine Finset.sup_le fun G hG => ?_
         obtain ⟨H, hH, rfl⟩ := Finset.mem_image.mp hG
         exact (Finset.card_le_card (FSSet.suppOver_interInvariant_subset C D' hD' H)).trans
@@ -720,7 +700,8 @@ theorem exists_support_of_isSplitOn :
         · exact Finset.mem_union_left _ (Finset.mem_image_of_mem restrictF h)
         · exact Finset.mem_union_right _ (Finset.mem_image_of_mem restrictF h)
       obtain ⟨S, hScard, hSU', -⟩ := hspecial hD' hℱ'inv hℱ'sub hℱ'orb hℱ'dim
-        hUV' hdisj' h𝒰'sub hU' h𝒱'sub hV' (Nat.add_le_add hdim𝒰' hdim𝒱' |>.trans hdim)
+        hUV' hdisj' h𝒰'sub hU' h𝒱'sub hV'
+        (Nat.add_le_add (hdim_image 𝒰) (hdim_image 𝒱) |>.trans hdim)
         ⟨restrictF F₀, hmem', (freshOrbit_inter_self C F₀).symm⟩
       exact ⟨S, hScard, hSU'⟩
     choose SF hSFcard hSFsup using hper
@@ -783,6 +764,17 @@ theorem exists_support_of_isSplitOn :
       _ ≤ l * (d + splitSupportBound k (l * (d + 1) ^ d) d) :=
           Nat.mul_le_mul_right _ hreps_card
 
+omit [Infinite Atom] [PermNominalSet Atom X] in
+/-- A family with at most `l` orbits under `Equiv.Perm Atom` has at most `l` orbits under
+`FixingPerm Atom ∅`. -/
+private theorem hasAtMostOrbits_fixingPerm_empty {ℱ : Set (FSSet Atom X)} {l : ℕ}
+    (h : HasAtMostOrbits (Equiv.Perm Atom) ℱ l) :
+    HasAtMostOrbits (FixingPerm Atom (∅ : Finset Atom)) ℱ l := by
+  obtain ⟨reps, hcard, hsub, hcov⟩ := h
+  refine ⟨reps, hcard, hsub, fun F hF => ?_⟩
+  obtain ⟨r, hr, π, rfl⟩ := hcov F hF
+  exact ⟨r, hr, ⟨π, by simp⟩, rfl⟩
+
 /-- **Lemma 1 (support bound)** of Klin, Lasota, and Toruńczyk (FoSSaCS 2021): every split of an
 equivariant, orbit-finite family `ℱ` (with at most `l` orbits and dimension at most `d`) has a
 finite support of size at most `splitSupportBound (2 * d) l d`. -/
@@ -796,45 +788,11 @@ theorem splits_support_card_le {ℱ : Set (FSSet Atom X)} {l d : ℕ}
       MulAction.Supports (Equiv.Perm Atom) (S : Set Atom) V := by
   classical
   obtain ⟨hUV, hdisj, ⟨𝒰₀, h𝒰₀sub, h𝒰₀eq⟩, ⟨𝒱₀, h𝒱₀sub, h𝒱₀eq⟩⟩ := hsplit
-  have hliftU : ∀ G ∈ 𝒰₀, ∃ F ∈ ℱ, F.carrier = G := fun G hG => h𝒰₀sub hG
-  have hliftV : ∀ G ∈ 𝒱₀, ∃ F ∈ ℱ, F.carrier = G := fun G hG => h𝒱₀sub hG
-  choose liftU hliftU_mem hliftU_eq using hliftU
-  choose liftV hliftV_mem hliftV_eq using hliftV
-  let 𝒰 : Finset (FSSet Atom X) := 𝒰₀.attach.image fun G => liftU G.1 G.2
-  let 𝒱 : Finset (FSSet Atom X) := 𝒱₀.attach.image fun G => liftV G.1 G.2
-  have h𝒰sub : (↑𝒰 : Set (FSSet Atom X)) ⊆ ℱ := by
-    intro F hF
-    obtain ⟨⟨G, hG⟩, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hF)
-    exact hliftU_mem G hG
-  have h𝒱sub : (↑𝒱 : Set (FSSet Atom X)) ⊆ ℱ := by
-    intro F hF
-    obtain ⟨⟨G, hG⟩, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hF)
-    exact hliftV_mem G hG
-  have h𝒰eq : (⋃ F ∈ 𝒰, F.carrier) = U := by
-    rw [← h𝒰₀eq]
-    ext x
-    simp only [𝒰, Set.mem_iUnion, Finset.mem_image, Finset.mem_attach, true_and, exists_prop]
-    constructor
-    · rintro ⟨_, ⟨⟨G, hG⟩, rfl⟩, hx⟩
-      rw [hliftU_eq G hG] at hx
-      exact ⟨G, hG, hx⟩
-    · rintro ⟨G, hG, hx⟩
-      exact ⟨liftU G hG, ⟨⟨G, hG⟩, rfl⟩, (hliftU_eq G hG).symm ▸ hx⟩
-  have h𝒱eq : (⋃ F ∈ 𝒱, F.carrier) = V := by
-    rw [← h𝒱₀eq]
-    ext x
-    simp only [𝒱, Set.mem_iUnion, Finset.mem_image, Finset.mem_attach, true_and, exists_prop]
-    constructor
-    · rintro ⟨_, ⟨⟨G, hG⟩, rfl⟩, hx⟩
-      rw [hliftV_eq G hG] at hx
-      exact ⟨G, hG, hx⟩
-    · rintro ⟨G, hG, hx⟩
-      exact ⟨liftV G hG, ⟨⟨G, hG⟩, rfl⟩, (hliftV_eq G hG).symm ▸ hx⟩
-  have hℱorb0 : HasAtMostOrbits (FixingPerm Atom (∅ : Finset Atom)) ℱ l := by
-    obtain ⟨reps, hcard, hsub, hcov⟩ := hℱorb
-    refine ⟨reps, hcard, hsub, fun F hF => ?_⟩
-    obtain ⟨r, hr, π, rfl⟩ := hcov F hF
-    exact ⟨r, hr, ⟨π, by simp⟩, rfl⟩
+  -- Lift the carrier families `𝒰₀, 𝒱₀` to finite subfamilies `𝒰, 𝒱` of `ℱ`.
+  obtain ⟨𝒰, h𝒰sub, rfl⟩ := Finset.subset_set_image_iff.mp h𝒰₀sub
+  obtain ⟨𝒱, h𝒱sub, rfl⟩ := Finset.subset_set_image_iff.mp h𝒱₀sub
+  have h𝒰eq : (⋃ F ∈ 𝒰, F.carrier) = U := by rwa [Finset.set_biUnion_finset_image] at h𝒰₀eq
+  have h𝒱eq : (⋃ F ∈ 𝒱, F.carrier) = V := by rwa [Finset.set_biUnion_finset_image] at h𝒱₀eq
   have hℱdim0 : ∀ F ∈ ℱ, (suppOver (Atom := Atom) ∅ F).card ≤ d := fun F hF => by
     simpa using hℱdim F hF
   have hdim𝒰 : maxSuppOver (∅ : Finset Atom) 𝒰 ≤ d :=
@@ -843,7 +801,8 @@ theorem splits_support_card_le {ℱ : Set (FSSet Atom X)} {l d : ℕ}
     Finset.sup_le fun F hF => hℱdim0 F (h𝒱sub hF)
   obtain ⟨S, hScard, hSU, hSV⟩ := exists_support_of_isSplitOn (C := ∅) (D := Set.univ) (2 * d)
     (fun _ => Set.smul_set_univ) (fun π _ hF => hℱinv π.1 hF)
-    (fun _ _ => Set.subset_univ _) hℱorb0 hℱdim0 hUV hdisj h𝒰sub h𝒰eq h𝒱sub h𝒱eq (by omega)
+    (fun _ _ => Set.subset_univ _) (hasAtMostOrbits_fixingPerm_empty hℱorb) hℱdim0
+    hUV hdisj h𝒰sub h𝒰eq h𝒱sub h𝒱eq (by omega)
   refine ⟨S, hScard, ?_, ?_⟩
   · intro π hπ
     exact hSU ⟨π, by simp⟩ hπ
@@ -863,14 +822,10 @@ theorem hasAtMostOrbits_splits {ℱ : Set (FSSet Atom X)} {l d : ℕ}
   let N : ℕ := splitSupportBound (2 * d) l d
   obtain ⟨S₀, -, hS₀card⟩ := (Set.infinite_univ (α := Atom)).exists_subset_card_eq N
   -- Apply Lemma 2 to bound the `FixingPerm Atom S₀`-orbits of `ℱ`.
-  have hℱorb0 : HasAtMostOrbits (FixingPerm Atom (∅ : Finset Atom)) ℱ l := by
-    obtain ⟨reps, hcard, hsub, hcov⟩ := hℱorb
-    refine ⟨reps, hcard, hsub, fun F hF => ?_⟩
-    obtain ⟨r, hr, π, rfl⟩ := hcov F hF
-    exact ⟨r, hr, ⟨π, by simp⟩, rfl⟩
   have hℱorbS₀ : HasAtMostOrbits (FixingPerm Atom S₀) ℱ (l * (N + 1) ^ d) := by
     have h := hasAtMostOrbits_add_constants (C := (∅ : Finset Atom)) S₀
-      (fun π _ hF => hℱinv π.1 hF) hℱorb0 (fun F hF => by simpa using hℱdim F hF)
+      (fun π _ hF => hℱinv π.1 hF) (hasAtMostOrbits_fixingPerm_empty hℱorb)
+      (fun F hF => by simpa using hℱdim F hF)
     rw [Finset.empty_union, hS₀card] at h
     exact h
   obtain ⟨oreps, horeps_card, horeps_sub, horeps_cov⟩ := hℱorbS₀

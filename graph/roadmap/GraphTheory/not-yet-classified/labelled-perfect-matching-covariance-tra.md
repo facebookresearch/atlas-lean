@@ -8,4 +8,4 @@ trace $s-m$.
 
 ## Sources
 
-- OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope*, [Appendix B.3, Eq. (77), p. 41](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf#page=41), computes the trace for an entropy-maximizing law. The statement for an arbitrary law is proved here. Looplessness is retained to match the paper's graph convention; counting both endpoint incidences already excludes loops from a perfect matching.
+- OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope*, [Appendix B.3, Eq. (77), p. 41](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf#page=41) (not read; unverified), computes the trace for an entropy-maximizing law. The statement for an arbitrary law is proved here. Looplessness is retained to match the paper's graph convention; counting both endpoint incidences already excludes loops from a perfect matching.
