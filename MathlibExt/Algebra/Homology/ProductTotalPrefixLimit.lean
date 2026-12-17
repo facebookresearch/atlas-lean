@@ -33,7 +33,7 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   (M : HomologicalComplex₂ Cᵒᵖ (.down ℤ) (.down ℤ)) [M.HasTotal (.down ℤ)]
   (hneg : ∀ p q : ℤ, q < 0 → IsZero ((M.X p).X q))
 
-local instance productTotalPrefix_family_hasProduct (n : ℤ) :
+def productTotalPrefix_family_hasProduct (n : ℤ) :
     HasProduct (productTotalNatFamily M n) :=
   productTotalNatHasProduct M hneg n
 
@@ -47,16 +47,22 @@ local notation "h" => productTotalNatDifferential_rows M hneg
 /-- All finite prefixes are computed from the original chosen unop total. -/
 def productTotalNativePrefixFunctor :
     OrderDual ℤ ⥤ HomologicalComplex C (ComplexShape.down ℤ).symm :=
+  letI : ∀ i : ℤ, HasProduct (productTotalNatFamily M i) :=
+    fun i => productTotalPrefix_family_hasProduct M hneg i
   countableProductPrefixFunctor K X χ b a h
 
 local notation "F" => productTotalNativePrefixFunctor M hneg
 
 /-- The cone point is the actual original total and its legs are its cochain projections. -/
 def productTotalNativePrefixCone : Cone F :=
+  letI : ∀ i : ℤ, HasProduct (productTotalNatFamily M i) :=
+    fun i => productTotalPrefix_family_hasProduct M hneg i
   countableProductPrefixCone K X χ b a h
 
 /-- The original product total is the inverse limit of its computed finite prefixes. -/
 def productTotalNativePrefixConeIsLimit : IsLimit (productTotalNativePrefixCone M hneg) :=
+  letI : ∀ i : ℤ, HasProduct (productTotalNatFamily M i) :=
+    fun i => productTotalPrefix_family_hasProduct M hneg i
   countableProductPrefixConeIsLimit K X χ b a h
 
 /-- The actual product-total prefix tower has a limit. -/
@@ -71,8 +77,12 @@ def productTotalNativePrefixLimitIso : limit F ≅ K :=
 /-- The original total maps to the chosen limit by its actual finite-prefix projections. -/
 @[reassoc (attr := simp)]
 theorem productTotalNativePrefixLimitIso_inv_projection (z : OrderDual ℤ) :
+    letI : ∀ i : ℤ, HasProduct (productTotalNatFamily M i) :=
+      fun i => productTotalPrefix_family_hasProduct M hneg i
     (productTotalNativePrefixLimitIso M hneg).inv ≫ limit.π F z =
       countableProductPrefixProjection K X χ b a h (z : ℤ).toNat :=
+  letI : ∀ i : ℤ, HasProduct (productTotalNatFamily M i) :=
+    fun i => productTotalPrefix_family_hasProduct M hneg i
   IsLimit.conePointUniqueUpToIso_inv_comp _ _ z
 
 /-- Every finite-limit coordinate is the original native total projection. -/
@@ -81,6 +91,8 @@ theorem productTotalNativePrefixLimitIso_inv_coordinate (i : ℤ)
     (productTotalNativePrefixLimitIso M hneg).inv.f i ≫ (limit.π F z).f i ≫
         Pi.π (fun l : Fin (z : ℤ).toNat => productTotalNatFamily M i l.val) k =
       productTotalNatProjection M i k.val := by
+  letI : ∀ i : ℤ, HasProduct (productTotalNatFamily M i) :=
+    fun i => productTotalPrefix_family_hasProduct M hneg i
   have h₀ := congrArg (fun f => f.f i)
     (productTotalNativePrefixLimitIso_inv_projection M hneg z)
   have hπ := congrArg (fun f => f ≫
