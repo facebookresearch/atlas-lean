@@ -16,6 +16,7 @@ The case of a non-abelian free group $F$ of finite rank is Corollary 4.2, and fo
 
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../word-problem-for-groups/novikov-unsolvable.md)
 - [The hereditary word problem of a finitely generated group reduces in polynomial time to its generalized Post correspondence problem](hereditary-word-problem-reduces-to-gpcp.md)
+- [Finitely presented group](../../finite-generation-and-presentation/finitely-presented-group.md)
 
 ## Expansion
 
