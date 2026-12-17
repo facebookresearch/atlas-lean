@@ -85,6 +85,16 @@ private theorem trans_whiskerLeftIso_trans (l : a ⟶ a) {x y z t : a ⟶ a}
   apply Iso.ext
   simp only [Iso.trans_hom, whiskerLeftIso_hom, whiskerLeft_comp, Category.assoc]
 
+/-- Moving a step past a left-whiskered composite: if `i ≪≫ whiskerLeftIso l τ = σ ≪≫ i'`
+and `w ≪≫ E = τ ≪≫ w'`, then
+`(i ≪≫ whiskerLeftIso l w) ≪≫ whiskerLeftIso l E = σ ≪≫ i' ≪≫ whiskerLeftIso l w'`. -/
+private theorem trans_whiskerLeftIso_square (l : a ⟶ a) {x x' y y' z z' : a ⟶ a}
+    {i : x ≅ l ≫ y} {i' : x' ≅ l ≫ y'} {w : y ≅ z} {w' : y' ≅ z'} {E : z ≅ z'}
+    {σ : x ≅ x'} {τ : y ≅ y'}
+    (hmove : i ≪≫ whiskerLeftIso l τ = σ ≪≫ i') (ih : w ≪≫ E = τ ≪≫ w') :
+    (i ≪≫ whiskerLeftIso l w) ≪≫ whiskerLeftIso l E = σ ≪≫ i' ≪≫ whiskerLeftIso l w' := by
+  rw [trans_whiskerLeftIso_trans, ih, ← trans_whiskerLeftIso_trans, hmove, Iso.trans_assoc]
+
 /-- Each elementary cancellation commutes with the original suffix concatenation map. -/
 theorem cancelStepIso_appendRight (e : a ≌ a) {xs ys : List Bool}
     (t : CancelStep xs ys) (zs : List Bool) :
@@ -129,36 +139,17 @@ theorem cancelStepIso_appendRight (e : a ≌ a) {xs ys : List Bool}
     let letter := signedLetter e
     let l := letter s
     let k := loopWordValue e zs
-    let sourceAssoc := α_ l (loopWordValue e xs) k
-    let targetAssoc := α_ l (loopWordValue e ys) k
-    let sourceWord := wordComposition letter xs zs
-    let targetWord := wordComposition letter ys zs
     let step := cancelStepIso e t
-    let extendedStep := cancelStepIso e (t.appendRight zs)
-    let rightStep := whiskerRightIso step k
-    let outerStep := whiskerRightIso (whiskerLeftIso l step) k
-    change wordComposition letter (s :: xs) zs ≪≫ whiskerLeftIso l extendedStep =
-      outerStep ≪≫ wordComposition letter (s :: ys) zs
-    have opened : wordComposition letter (s :: xs) zs ≪≫ whiskerLeftIso l extendedStep =
-        sourceAssoc ≪≫ whiskerLeftIso l (sourceWord ≪≫ extendedStep) :=
-      Eq.trans (congrArg (fun i => i ≪≫ whiskerLeftIso l extendedStep) (wordComposition_cons letter s xs zs))
-        (trans_whiskerLeftIso_trans l sourceAssoc sourceWord extendedStep)
-    have reduced : sourceAssoc ≪≫ whiskerLeftIso l (sourceWord ≪≫ extendedStep) =
-        sourceAssoc ≪≫ whiskerLeftIso l (rightStep ≪≫ targetWord) :=
-      congrArg (fun i => sourceAssoc ≪≫ whiskerLeftIso l i) ih
-    have moved : sourceAssoc ≪≫ whiskerLeftIso l rightStep = outerStep ≪≫ targetAssoc := by
+    change wordComposition letter (s :: xs) zs ≪≫
+        whiskerLeftIso l (cancelStepIso e (t.appendRight zs)) =
+      whiskerRightIso (whiskerLeftIso l step) k ≪≫ wordComposition letter (s :: ys) zs
+    have moved : α_ l (loopWordValue e xs) k ≪≫ whiskerLeftIso l (whiskerRightIso step k) =
+        whiskerRightIso (whiskerLeftIso l step) k ≪≫ α_ l (loopWordValue e ys) k := by
       apply Iso.ext
       simp only [Iso.trans_hom, whiskerLeftIso_hom, whiskerRightIso_hom]
       exact (associator_naturality_middle l step.hom k).symm
-    have regrouped : sourceAssoc ≪≫ whiskerLeftIso l (rightStep ≪≫ targetWord) =
-        outerStep ≪≫ targetAssoc ≪≫ whiskerLeftIso l targetWord :=
-      Eq.trans (trans_whiskerLeftIso_trans l sourceAssoc rightStep targetWord).symm
-        (Eq.trans (congrArg (fun i => i ≪≫ whiskerLeftIso l targetWord) moved)
-          (Iso.trans_assoc outerStep targetAssoc (whiskerLeftIso l targetWord)))
-    have packed : outerStep ≪≫ targetAssoc ≪≫ whiskerLeftIso l targetWord =
-        outerStep ≪≫ wordComposition letter (s :: ys) zs :=
-      congrArg (fun i => outerStep ≪≫ i) (wordComposition_cons letter s ys zs).symm
-    exact Eq.trans opened (Eq.trans reduced (Eq.trans regrouped packed))
+    rw [wordComposition_cons letter s xs zs, wordComposition_cons letter s ys zs]
+    exact trans_whiskerLeftIso_square l moved ih
 
 /-- An arbitrary whole cancellation path commutes with suffix concatenation. -/
 theorem cancelPathIso_appendRight (e : a ≌ a) {xs ys : List Bool}
@@ -206,43 +197,18 @@ theorem cancelPathIso_prependWord (e : a ≌ a) (ss : List Bool) {xs ys : List B
     let letter := signedLetter e
     let l := letter s
     let h := loopWordValue e ss
-    let sourceAssoc := α_ l h (loopWordValue e xs)
-    let targetAssoc := α_ l h (loopWordValue e ys)
-    let sourceWord := wordComposition letter ss xs
-    let targetWord := wordComposition letter ss ys
     let step := cancelPathIso e p
     let path := p.prependWord ss
-    let extendedStep := cancelPathIso e path
-    let liftedStep := cancelPathIso e (path.prependLetter s)
-    let leftStep := whiskerLeftIso h step
-    let outerStep := whiskerLeftIso (l ≫ h) step
-    change wordComposition letter (s :: ss) xs ≪≫ liftedStep =
-      outerStep ≪≫ wordComposition letter (s :: ss) ys
-    have lifted : liftedStep = whiskerLeftIso l extendedStep := cancelPathIso_prependLetter e s path
-    have regrouping :
-        (sourceAssoc ≪≫ whiskerLeftIso l sourceWord) ≪≫ liftedStep =
-          sourceAssoc ≪≫ whiskerLeftIso l (sourceWord ≪≫ extendedStep) :=
-      Eq.trans (congrArg (fun i => (sourceAssoc ≪≫ whiskerLeftIso l sourceWord) ≪≫ i) lifted)
-        (trans_whiskerLeftIso_trans l sourceAssoc sourceWord extendedStep)
-    have opened : wordComposition letter (s :: ss) xs ≪≫ liftedStep =
-        sourceAssoc ≪≫ whiskerLeftIso l (sourceWord ≪≫ extendedStep) :=
-      Eq.trans (congrArg (fun i => i ≪≫ liftedStep) (wordComposition_cons letter s ss xs)) regrouping
-    have reduced : sourceAssoc ≪≫ whiskerLeftIso l (sourceWord ≪≫ extendedStep) =
-        sourceAssoc ≪≫ whiskerLeftIso l (leftStep ≪≫ targetWord) :=
-      congrArg (fun i => sourceAssoc ≪≫ whiskerLeftIso l i) ih
-    have moved : sourceAssoc ≪≫ whiskerLeftIso l leftStep = outerStep ≪≫ targetAssoc := by
+    change wordComposition letter (s :: ss) xs ≪≫ cancelPathIso e (path.prependLetter s) =
+      whiskerLeftIso (l ≫ h) step ≪≫ wordComposition letter (s :: ss) ys
+    have moved : α_ l h (loopWordValue e xs) ≪≫ whiskerLeftIso l (whiskerLeftIso h step) =
+        whiskerLeftIso (l ≫ h) step ≪≫ α_ l h (loopWordValue e ys) := by
       apply Iso.ext
       simp only [Iso.trans_hom, whiskerLeftIso_hom]
       exact (associator_naturality_right l h step.hom).symm
-    have regrouped : sourceAssoc ≪≫ whiskerLeftIso l (leftStep ≪≫ targetWord) =
-        outerStep ≪≫ targetAssoc ≪≫ whiskerLeftIso l targetWord :=
-      Eq.trans (trans_whiskerLeftIso_trans l sourceAssoc leftStep targetWord).symm
-        (Eq.trans (congrArg (fun i => i ≪≫ whiskerLeftIso l targetWord) moved)
-          (Iso.trans_assoc outerStep targetAssoc (whiskerLeftIso l targetWord)))
-    have packed : outerStep ≪≫ targetAssoc ≪≫ whiskerLeftIso l targetWord =
-        outerStep ≪≫ wordComposition letter (s :: ss) ys :=
-      congrArg (fun i => outerStep ≪≫ i) (wordComposition_cons letter s ss ys).symm
-    exact Eq.trans opened (Eq.trans reduced (Eq.trans regrouped packed))
+    rw [cancelPathIso_prependLetter e s path, wordComposition_cons letter s ss xs,
+      wordComposition_cons letter s ss ys]
+    exact trans_whiskerLeftIso_square l moved ih
 
 /-- The actual two-input cap route commutes with the whole original word comparison. -/
 theorem cancelPathIso_appendPair (e : a ≌ a) {xs xs' ys ys' : List Bool}

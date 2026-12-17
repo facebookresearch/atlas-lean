@@ -820,32 +820,36 @@ theorem diffusionGenerator_wrightFisher (σ : ℝ) (u : ℝ → ℝ) :
     diffusionGenerator (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) u = generator σ u := by
   rfl
 
+/-- If `b x = x (1 - x) r x` for all `x ∈ (0, 1)`, then `b x / (x (1 - x)) = r x` on `(0, 1)`. -/
+private theorem eqOn_div_mul_one_sub {b r : ℝ → ℝ}
+    (hb : ∀ x ∈ Ioo (0 : ℝ) 1, b x = x * (1 - x) * r x) :
+    EqOn (fun x => b x / (x * (1 - x))) r (Ioo 0 1) := fun x hx => by
+  change b x / (x * (1 - x)) = r x
+  rw [hb x hx, mul_div_cancel_left₀ _ (mul_pos hx.1 (sub_pos.2 hx.2)).ne']
+
+/-- A diffusion with variance `x (1 - x)` is regular if, for some continuous `r`, its drift is
+`b x = x (1 - x) r x` for all `x ∈ (0, 1)`. -/
+private theorem isRegularDiffusion_of_eq_mul {b r : ℝ → ℝ} (hr : Continuous r)
+    (hb : ∀ x ∈ Ioo (0 : ℝ) 1, b x = x * (1 - x) * r x) :
+    IsRegularDiffusion b (fun x => x * (1 - x)) where
+  pos x hx := mul_pos hx.1 (sub_pos.2 hx.2)
+  continuousOn := by fun_prop
+  continuousOn_div := hr.continuousOn.congr (eqOn_div_mul_one_sub hb)
+  intervalIntegrable_div :=
+    intervalIntegrable_of_eqOn_Ioo (hr.intervalIntegrable 0 1) (eqOn_div_mul_one_sub hb)
+
 /-- The Wright–Fisher diffusion with genic selection is regular. -/
 theorem isRegularDiffusion_wrightFisher (σ : ℝ) :
-    IsRegularDiffusion (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) := by
-  have hEq : EqOn (fun x => σ * x * (1 - x) / (x * (1 - x))) (fun _ => σ) (Ioo 0 1) := by
-    intro x hx
-    have hx0 : x ≠ 0 := hx.1.ne'
-    have hx1 : 1 - x ≠ 0 := (sub_pos.2 hx.2).ne'
-    simp only
-    field_simp
-  exact
-    { pos := fun x hx => mul_pos hx.1 (sub_pos.2 hx.2)
-      continuousOn := by fun_prop
-      continuousOn_div := continuousOn_const.congr hEq
-      intervalIntegrable_div := intervalIntegrable_of_eqOn_Ioo intervalIntegrable_const hEq }
+    IsRegularDiffusion (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) :=
+  isRegularDiffusion_of_eq_mul (r := fun _ => σ) continuous_const fun x _ => by ring
 
 /-- The scale density of the Wright–Fisher diffusion with genic selection is `e^{-2σy}` on
 `[0, 1]`. -/
 theorem scaleDensity_wrightFisher (σ : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     scaleDensity (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) y = exp (-2 * σ * y) := by
   have hEq : EqOn (fun z => 2 * (σ * z * (1 - z)) / (z * (1 - z))) (fun _ => 2 * σ)
-      (Ioo 0 1) := by
-    intro x hx
-    have hx0 : x ≠ 0 := hx.1.ne'
-    have hx1 : 1 - x ≠ 0 := (sub_pos.2 hx.2).ne'
-    simp only
-    field_simp
+      (Ioo 0 1) :=
+    eqOn_div_mul_one_sub fun x _ => by ring
   rw [scaleDensity, integral_congr_Ioo hy hEq, intervalIntegral.integral_const, smul_eq_mul]
   ring_nf
 
@@ -894,22 +898,11 @@ noncomputable def dominanceDrift (c h x : ℝ) : ℝ :=
 
 /-- The diffusion with dominance is regular. -/
 theorem isRegularDiffusion_dominance (c h : ℝ) :
-    IsRegularDiffusion (dominanceDrift c h) (fun x => x * (1 - x)) := by
-  have hEq : EqOn (fun x => dominanceDrift c h x / (x * (1 - x)))
-      (fun x => 2 * c * (h + (1 - 2 * h) * x)) (Ioo 0 1) := by
-    intro x hx
-    have hx0 : x ≠ 0 := hx.1.ne'
-    have hx1 : 1 - x ≠ 0 := (sub_pos.2 hx.2).ne'
-    simp only [dominanceDrift]
-    field_simp
-  exact
-    { pos := fun x hx => mul_pos hx.1 (sub_pos.2 hx.2)
-      continuousOn := by fun_prop
-      continuousOn_div := (by fun_prop : Continuous fun x : ℝ =>
-        2 * c * (h + (1 - 2 * h) * x)).continuousOn.congr hEq
-      intervalIntegrable_div := intervalIntegrable_of_eqOn_Ioo
-        ((by fun_prop : Continuous fun x : ℝ =>
-          2 * c * (h + (1 - 2 * h) * x)).intervalIntegrable 0 1) hEq }
+    IsRegularDiffusion (dominanceDrift c h) (fun x => x * (1 - x)) :=
+  isRegularDiffusion_of_eq_mul (r := fun x => 2 * c * (h + (1 - 2 * h) * x)) (by fun_prop)
+    fun x _ => by
+      simp only [dominanceDrift]
+      ring
 
 /-- **Kimura's scale-function ratio with dominance (Kimura 1962).** With `D = 2h - 1`, for
 `p ∈ [0, 1]`,
@@ -919,13 +912,10 @@ theorem fixationProb_dominance (c h : ℝ) {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1
       (∫ x in (0 : ℝ)..p, exp (-2 * c * (2 * h - 1) * x * (1 - x) - 2 * c * x)) /
         ∫ x in (0 : ℝ)..1, exp (-2 * c * (2 * h - 1) * x * (1 - x) - 2 * c * x) := by
   have hEq : EqOn (fun z => 2 * dominanceDrift c h z / (z * (1 - z)))
-      (fun z => 4 * c * (h + (1 - 2 * h) * z)) (Ioo 0 1) := by
-    intro x hx
-    have hx0 : x ≠ 0 := hx.1.ne'
-    have hx1 : 1 - x ≠ 0 := (sub_pos.2 hx.2).ne'
-    simp only [dominanceDrift]
-    field_simp
-    ring
+      (fun z => 4 * c * (h + (1 - 2 * h) * z)) (Ioo 0 1) :=
+    eqOn_div_mul_one_sub fun x _ => by
+      simp only [dominanceDrift]
+      ring
   have hψ : ∀ y ∈ Icc (0 : ℝ) 1, scaleDensity (dominanceDrift c h) (fun x => x * (1 - x)) y =
       exp (-2 * c * (2 * h - 1) * y * (1 - y) - 2 * c * y) := by
     intro y hy

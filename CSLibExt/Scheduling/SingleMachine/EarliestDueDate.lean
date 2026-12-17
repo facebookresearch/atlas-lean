@@ -96,7 +96,9 @@ theorem maxLateness_le_of_pairwise_dueDate_le [Fintype J] [AddCommGroup R] [Line
     rw [completionTime_eq_sum_toFinset p hτ.1, completionTime_eq_sum_toFinset p hσ.1]
     exact Finset.sum_le_sum_of_subset_of_nonneg hST fun i _ _ => hp i
   have hd : d k ≤ d j := dueDate_le_of_mem_take hedd (hτ.2 j) (List.mem_toFinset.1 hkS)
-  exact (WithBot.coe_le_coe.2 (sub_le_sub hC hd)).trans (le_maxLateness p d σ k)
+  exact (WithBot.coe_le_coe.2 (sub_le_sub hC hd)).trans
+    (Finset.le_sup (f := fun j => ((completionTime p σ j - d j : R) : WithBot R))
+      (Finset.mem_univ k))
 
 -- Some schedule lists the jobs by nondecreasing due date: for instance a merge sort of any
 -- schedule.

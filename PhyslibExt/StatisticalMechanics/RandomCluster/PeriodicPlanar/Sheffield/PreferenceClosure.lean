@@ -89,50 +89,25 @@ lemma exists_common_preference_grid_witness
   have hleftMem : (leftSite : Site 2) ∈ preferenceGridTrueSet horizontal := by
     have hi : leftPoint.val.1 = 0 := Fin.ext hleftCol
     have hp : leftPoint.val = (0, leftPoint.val.2) := Prod.ext hi rfl
-    refine ⟨leftPoint.val, ?_, rfl⟩
-    change horizontal leftPoint.val = true
-    rw [hp]
+    change preferenceGridSite leftPoint.val ∈ preferenceGridTrueSet horizontal
+    rw [preferenceGridTrueSet, preferenceGridSite_injective.mem_set_image, Set.mem_ofPred_eq, hp]
     exact hleft leftPoint.val.2
   have hrightNot : (rightSite : Site 2) ∉ preferenceGridTrueSet horizontal := by
     have hi : rightPoint.val.1 = Fin.last n := Fin.ext hrightCol
     have hp : rightPoint.val = (Fin.last n, rightPoint.val.2) := Prod.ext hi rfl
-    rintro ⟨z, hz, heq⟩
-    have hzr : z = rightPoint.val := preferenceGridSite_injective heq
-    subst z
-    change horizontal rightPoint.val = true at hz
-    rw [hp] at hz
-    exact Bool.noConfusion ((hright rightPoint.val.2).symm.trans hz)
+    change preferenceGridSite rightPoint.val ∉ preferenceGridTrueSet horizontal
+    rw [preferenceGridTrueSet, preferenceGridSite_injective.mem_set_image, Set.mem_ofPred_eq, hp]
+    simp [hright]
   have hwitness := exists_preference_witness_of_boundary_walk
     (preferenceGridRectangle n m) (preferenceGridTrueSet vertical)
     (preferenceGridTrueSet horizontal) p hleftMem hrightNot
-  obtain ⟨xSite, hxRect, hxVertical, hxHorizontal,
-      ⟨xVerticalSite, hxVerticalRect, hxVerticalAdj, hxVerticalNot⟩,
-      ⟨xHorizontalSite, hxHorizontalRect, hxHorizontalAdj,
+  obtain ⟨xSite, ⟨x, _hxuniv, rfl⟩, hxVertical, hxHorizontal,
+      ⟨xVerticalSite, ⟨xVertical, _hxVerticalUniv, rfl⟩, hxVerticalAdj, hxVerticalNot⟩,
+      ⟨xHorizontalSite, ⟨xHorizontal, _hxHorizontalUniv, rfl⟩, hxHorizontalAdj,
         hxHorizontalNot⟩⟩ := hwitness
-  obtain ⟨x, _hxuniv, hx⟩ := hxRect
-  have hxVtrue : vertical x = true := by
-    obtain ⟨z, hz, hzx⟩ := hxVertical
-    have hzx' : z = x := preferenceGridSite_injective (hzx.trans hx.symm)
-    simpa [hzx'] using hz
-  have hxHtrue : horizontal x = true := by
-    obtain ⟨z, hz, hzx⟩ := hxHorizontal
-    have hzx' : z = x := preferenceGridSite_injective (hzx.trans hx.symm)
-    simpa [hzx'] using hz
-  obtain ⟨xVertical, _hxVerticalUniv, hxVerticalEq⟩ := hxVerticalRect
-  have hxVerticalFalse : vertical xVertical = false := by
-    cases hcolor : vertical xVertical with
-    | false => rfl
-    | true =>
-        exact (hxVerticalNot ⟨xVertical, hcolor, hxVerticalEq⟩).elim
-  obtain ⟨xHorizontal, _hxHorizontalUniv, hxHorizontalEq⟩ := hxHorizontalRect
-  have hxHorizontalFalse : horizontal xHorizontal = false := by
-    cases hcolor : horizontal xHorizontal with
-    | false => rfl
-    | true =>
-        exact (hxHorizontalNot ⟨xHorizontal, hcolor, hxHorizontalEq⟩).elim
-  refine ⟨x, hxVtrue, hxHtrue, ⟨xVertical, ?_, hxVerticalFalse⟩,
-    ⟨xHorizontal, ?_, hxHorizontalFalse⟩⟩
-  · simpa only [hx, hxVerticalEq] using hxVerticalAdj
-  · simpa only [hx, hxHorizontalEq] using hxHorizontalAdj
+  simp only [preferenceGridTrueSet, preferenceGridSite_injective.mem_set_image, Set.mem_ofPred_eq,
+    Bool.not_eq_true] at hxVertical hxHorizontal hxVerticalNot hxHorizontalNot
+  exact ⟨x, hxVertical, hxHorizontal, ⟨xVertical, hxVerticalAdj, hxVerticalNot⟩,
+    ⟨xHorizontal, hxHorizontalAdj, hxHorizontalNot⟩⟩
 
 end StatMech.FK.PeriodicPlanar

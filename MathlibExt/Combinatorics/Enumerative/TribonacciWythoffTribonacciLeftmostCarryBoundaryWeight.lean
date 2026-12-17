@@ -94,30 +94,39 @@ private theorem scanWeight_formula (w r : List ℕ) :
         rw [scanWeight, ite_eq_right hd, ite_eq_right h0, hs]
         simpa [List.findIdx_cons, hd, List.reverse_cons, List.append_assoc] using ih (d :: r)
 
+/-- **Inverting leftmost carrying on $dw$.** If leftmost carrying on the word $dw$ gives $u$,
+then $w = abc\,r$ for some digits $a, b, c$ and word $r$, and either $a, b, c > 0$ and
+$u = (d+1)(a-1)(b-1)(c-1)r$, or not all of $a, b, c$ are positive, leftmost carrying on $w$
+gives some word $v$, and $u = dv$. -/
+private theorem carry_cons_eq_some {d : ℕ} {w u : List ℕ}
+    (hu : tribonacciLeftmostCarry (d :: w) = some u) :
+    ∃ a b c rest, w = a :: b :: c :: rest ∧
+      ((0 < a ∧ 0 < b ∧ 0 < c) ∧ u = (d + 1) :: (a - 1) :: (b - 1) :: (c - 1) :: rest ∨
+        ¬ (0 < a ∧ 0 < b ∧ 0 < c) ∧ ∃ v, tribonacciLeftmostCarry w = some v ∧ u = d :: v) := by
+  rcases w with _ | ⟨a, _ | ⟨b, _ | ⟨c, rest⟩⟩⟩
+  · simp [tribonacciLeftmostCarry] at hu
+  · simp [tribonacciLeftmostCarry] at hu
+  · simp [tribonacciLeftmostCarry] at hu
+  · refine ⟨a, b, c, rest, rfl, ?_⟩
+    rw [tribonacciLeftmostCarry] at hu
+    split at hu
+    · rename_i h
+      exact Or.inl ⟨h, (Option.some.inj hu).symm⟩
+    · rename_i h
+      obtain ⟨v, hv, rfl⟩ := Option.map_eq_some_iff.mp hu
+      exact Or.inr ⟨h, v, hv, rfl⟩
+
 private theorem carry_sum (w u : List ℕ) (hu : tribonacciLeftmostCarry w = some u) :
     u.sum + 2 = w.sum := by
   induction w generalizing u with
   | nil => simp [tribonacciLeftmostCarry] at hu
   | cons d w ih =>
-    rcases w with _ | ⟨a, _ | ⟨b, _ | ⟨c, rest⟩⟩⟩
-    · simp [tribonacciLeftmostCarry] at hu
-    · simp [tribonacciLeftmostCarry] at hu
-    · simp [tribonacciLeftmostCarry] at hu
-    · rw [tribonacciLeftmostCarry] at hu
-      split at hu
-      · rename_i h
-        have heq := Option.some.inj hu
-        subst u
-        simp only [List.sum_cons]
-        omega
-      · cases hc : tribonacciLeftmostCarry (a :: b :: c :: rest) with
-        | none => simp [hc] at hu
-        | some v =>
-          have heq : d :: v = u := by simpa [hc] using hu
-          subst u
-          have hs := ih v hc
-          simp only [List.sum_cons] at hs ⊢
-          omega
+    obtain ⟨a, b, c, rest, rfl, ⟨h, rfl⟩ | ⟨-, v, hc, rfl⟩⟩ := carry_cons_eq_some hu
+    · simp only [List.sum_cons]
+      omega
+    · have hs := ih v hc
+      simp only [List.sum_cons] at hs ⊢
+      omega
 
 private theorem local_boundary (a b c : ℕ) (rest : List ℕ) :
     (0 :: a :: b :: c :: rest).findIdx (fun d => 2 ≤ d) ≤
@@ -166,60 +175,46 @@ private theorem carry_scan (w u : List ℕ) (s : ℕ)
   induction w generalizing u s with
   | nil => simp [tribonacciLeftmostCarry] at hu
   | cons d w ih =>
-    rcases w with _ | ⟨a, _ | ⟨b, _ | ⟨c, rest⟩⟩⟩
-    · simp [tribonacciLeftmostCarry] at hu
-    · simp [tribonacciLeftmostCarry] at hu
-    · simp [tribonacciLeftmostCarry] at hu
-    · rw [tribonacciLeftmostCarry] at hu
-      split at hu
-      · rename_i h
-        have hd : d = 0 := by
-          by_contra hd
-          have ha : a ≠ 0 := by omega
-          have hb : b ≠ 0 := by omega
-          have hc : c ≠ 0 := by omega
-          simp [hd, ha, hb, hc] at hrun
+    obtain ⟨a, b, c, rest, rfl, ⟨h, rfl⟩ | ⟨h, v, hc, rfl⟩⟩ := carry_cons_eq_some hu
+    · have hd : d = 0 := by
+        by_contra hd
+        have ha : a ≠ 0 := by omega
+        have hb : b ≠ 0 := by omega
+        have hc : c ≠ 0 := by omega
+        simp [hd, ha, hb, hc] at hrun
+        omega
+      subst d
+      have hs : s ≤ 2 := by simpa using hrun
+      exact ⟨local_boundary a b c rest,
+        local_weight s a b c rest hs h.1 h.2.1 h.2.2⟩
+    · by_cases hd : 2 ≤ d
+      · have hs := carry_sum (a :: b :: c :: rest) v hc
+        constructor
+        · simp [List.findIdx_cons, hd]
+        · simp only [scanWeight, hd, ite_true, List.sum_cons] at hs ⊢
           omega
-        subst d
-        have heq := Option.some.inj hu
-        subst u
-        have hs : s ≤ 2 := by simpa using hrun
-        exact ⟨local_boundary a b c rest,
-          local_weight s a b c rest hs h.1 h.2.1 h.2.2⟩
-      · rename_i h
-        cases hc : tribonacciLeftmostCarry (a :: b :: c :: rest) with
-        | none => simp [hc] at hu
-        | some v =>
-          have heq : d :: v = u := by simpa [hc] using hu
-          subst u
-          by_cases hd : 2 ≤ d
-          · have hs := carry_sum (a :: b :: c :: rest) v hc
-            constructor
-            · simp [List.findIdx_cons, hd]
-            · simp only [scanWeight, hd, ite_true, List.sum_cons] at hs ⊢
-              omega
-          · have hr : (if d = 0 then 0 else s + d) +
-                ((a :: b :: c :: rest).takeWhile (fun d => d ≠ 0)).length ≤ 2 := by
-              by_cases h0 : d = 0
-              · simp only [h0, ite_true, zero_add]
-                have hz : a = 0 ∨ b = 0 ∨ c = 0 := by omega
-                rcases hz with hz | hz | hz
-                · simp [hz]
-                · by_cases ha : a = 0 <;> simp [hz, ha]
-                · by_cases ha : a = 0 <;> by_cases hb : b = 0 <;>
-                    simp [hz, ha, hb]
-              · have hd1 : d = 1 := by omega
-                simpa [hd1, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hrun
-            have hw' : ∃ e ∈ a :: b :: c :: rest, 2 ≤ e := by
-              rcases hw with ⟨e, he, h2⟩
-              exact ⟨e, (List.mem_cons.mp he).resolve_left (by omega), h2⟩
-            have hv : ∃ e ∈ v, 2 ≤ e := by
-              rcases hu' with ⟨e, he, h2⟩
-              exact ⟨e, (List.mem_cons.mp he).resolve_left (by omega), h2⟩
-            have hi := ih v (if d = 0 then 0 else s + d) hr hw' hc hv
-            constructor
-            · simpa [List.findIdx_cons, hd] using hi.1
-            · simpa [scanWeight, hd] using hi.2
+      · have hr : (if d = 0 then 0 else s + d) +
+            ((a :: b :: c :: rest).takeWhile (fun d => d ≠ 0)).length ≤ 2 := by
+          by_cases h0 : d = 0
+          · simp only [h0, ite_true, zero_add]
+            have hz : a = 0 ∨ b = 0 ∨ c = 0 := by omega
+            rcases hz with hz | hz | hz
+            · simp [hz]
+            · by_cases ha : a = 0 <;> simp [hz, ha]
+            · by_cases ha : a = 0 <;> by_cases hb : b = 0 <;>
+                simp [hz, ha, hb]
+          · have hd1 : d = 1 := by omega
+            simpa [hd1, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hrun
+        have hw' : ∃ e ∈ a :: b :: c :: rest, 2 ≤ e := by
+          rcases hw with ⟨e, he, h2⟩
+          exact ⟨e, (List.mem_cons.mp he).resolve_left (by omega), h2⟩
+        have hv : ∃ e ∈ v, 2 ≤ e := by
+          rcases hu' with ⟨e, he, h2⟩
+          exact ⟨e, (List.mem_cons.mp he).resolve_left (by omega), h2⟩
+        have hi := ih v (if d = 0 then 0 else s + d) hr hw' hc hv
+        constructor
+        · simpa [List.findIdx_cons, hd] using hi.1
+        · simpa [scanWeight, hd] using hi.2
 
 private theorem improperWeight_eq_scan (w : List ℕ) :
     tribonacciImproperWeight w = scanWeight 0 w := by

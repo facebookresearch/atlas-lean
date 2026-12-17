@@ -132,36 +132,31 @@ theorem f2_eq_centredCov (hp : ∀ X, MemLp (p X) 2 μ) (X Y : P) :
   rw [integral_sub i1 ((integrable_centred hp X Y).const_mul 2),
     integral_add (integrable_centred hp X X) (integrable_centred hp Y Y), integral_const_mul]
 
+/-- For a finite set of populations whose frequencies are all square-integrable with respect to
+`μ`, the sum of row `X` of the `f2` matrix is `n * K X X + ∑ Y, K Y Y`, where `n` is the number
+of populations and `K` is the centred leaf covariance. -/
+private theorem sum_f2_eq_centredCov (hp : ∀ X, MemLp (p X) 2 μ) (X : P) :
+    ∑ Y, f2 μ p X Y = Fintype.card P * centredCov μ p X X + ∑ Y, centredCov μ p Y Y := by
+  simp_rw [f2_eq_centredCov hp X, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+    ← Finset.mul_sum, sum_centredCov_eq_zero hp X, Finset.sum_const, Finset.card_univ,
+    nsmul_eq_mul]
+  ring
+
 /-- The centred leaf covariance from `f2`: `K` is half the double centring of the `f2` matrix,
 `K X Y = (f̄2 X· + f̄2 ·Y - f2 X Y - f̄2 ··) / 2`. -/
 theorem centredCov_eq_doubleCenter_f2 (hp : ∀ X, MemLp (p X) 2 μ) (X Y : P) :
     centredCov μ p X Y = doubleCenter (f2 μ p) X Y / 2 := by
   have : Nonempty P := ⟨X⟩
   have hn : (Fintype.card P : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-  have hrow : ∑ k, f2 μ p X k = Fintype.card P * centredCov μ p X X + ∑ k, centredCov μ p k k := by
-    simp_rw [f2_eq_centredCov hp X, Finset.sum_sub_distrib, Finset.sum_add_distrib,
-      ← Finset.mul_sum, sum_centredCov_eq_zero hp X, Finset.sum_const, Finset.card_univ,
-      nsmul_eq_mul]
-    ring
   have hcol : ∑ k, f2 μ p k Y = ∑ k, centredCov μ p k k + Fintype.card P * centredCov μ p Y Y := by
-    have : ∀ k, f2 μ p k Y =
-        centredCov μ p k k + centredCov μ p Y Y - 2 * centredCov μ p Y k := fun k => by
-      rw [f2_eq_centredCov hp k Y, centredCov_comm k Y]
-    simp_rw [this, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
-      sum_centredCov_eq_zero hp Y, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    ring
+    simp_rw [f2_comm _ Y]
+    rw [sum_f2_eq_centredCov hp Y, add_comm]
   have hall : ∑ k, ∑ l, f2 μ p k l = 2 * Fintype.card P * ∑ k, centredCov μ p k k := by
-    have : ∀ k, ∑ l, f2 μ p k l =
-        Fintype.card P * centredCov μ p k k + ∑ k, centredCov μ p k k := fun k => by
-      simp_rw [f2_eq_centredCov hp k, Finset.sum_sub_distrib, Finset.sum_add_distrib,
-        ← Finset.mul_sum, sum_centredCov_eq_zero hp k, Finset.sum_const, Finset.card_univ,
-        nsmul_eq_mul]
-      ring
-    simp_rw [this, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
+    simp_rw [sum_f2_eq_centredCov hp, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
       Finset.card_univ, nsmul_eq_mul]
     ring
   unfold doubleCenter
-  rw [hrow, hcol, hall, f2_eq_centredCov hp X Y]
+  rw [sum_f2_eq_centredCov hp X, hcol, hall, f2_eq_centredCov hp X Y]
   field_simp
   ring
 

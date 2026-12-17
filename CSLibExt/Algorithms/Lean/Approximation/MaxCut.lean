@@ -85,99 +85,33 @@ private lemma cutCount_eq_sum (G : SimpleGraph V) [DecidableRel G.Adj] (x : V �
 
 variable [DecidableEq V]
 
-private lemma sum_single_indicator (i : V) :
-    (∑ x : V → Bool, (if x i then (1:ℝ) else 0)) = 2 ^ (Fintype.card V - 1) := by
-  let f : V → Bool → ℝ := fun j b => if j = i then (if b then 1 else 0) else 1
-  have hterm : ∀ x : V → Bool, (if x i then (1:ℝ) else 0) = ∏ j, f j (x j) := by
+/-- For a finite type `V` with decidable equality and a finset `s : Finset V`, the sum over all
+assignments `x : V → Bool` of the product of the real-valued indicators of `x k` for `k ∈ s`
+equals `2 ^ (|V| - |s|)`, the number of assignments that are `true` on every element of `s`. -/
+private lemma sum_prod_indicator (s : Finset V) :
+    (∑ x : V → Bool, ∏ k ∈ s, (if x k then (1:ℝ) else 0)) = 2 ^ (Fintype.card V - s.card) := by
+  let f : V → Bool → ℝ := fun k b => if k ∈ s then (if b then 1 else 0) else 1
+  have hterm : ∀ x : V → Bool, ∏ k ∈ s, (if x k then (1:ℝ) else 0) = ∏ k, f k (x k) := by
     intro x
     simp only [f]
-    rw [Finset.prod_eq_single i]
-    · simp
-    · intro b _ hb
-      simp [hb]
-    · simp
+    rw [Fintype.prod_ite_mem]
   rw [Finset.sum_congr rfl (fun x _ => hterm x)]
   rw [← Fintype.prod_sum f]
-  have hinner : ∀ j : V, (∑ b : Bool, f j b) = (if j = i then 1 else 2) := by
-    intro j
+  have hinner : ∀ k : V, (∑ b : Bool, f k b) = (if k ∈ sᶜ then 2 else 1) := by
+    intro k
     simp only [f]
-    by_cases hj : j = i
-    · simp [hj]
-    · simp [hj]
-  rw [Finset.prod_congr rfl (fun j _ => hinner j)]
-  rw [Finset.prod_eq_mul_prod_sdiff_singleton i (fun j => (if j = i then (1:ℝ) else 2)) (by simp)]
-  simp only [ite_true, one_mul]
-  have hall2 : ∀ j ∈ Finset.univ \ {i}, (if j = i then (1:ℝ) else 2) = 2 := by
-    intro j hj
-    simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_singleton, true_and] at hj
-    simp [hj]
-  rw [Finset.prod_congr rfl hall2]
-  rw [Finset.prod_const]
-  have hcard : (Finset.univ \ {i}).card = Fintype.card V - 1 := by
-    rw [Finset.sdiff_singleton_eq_erase, Finset.card_erase_of_mem]
-    · rw [Finset.card_univ]
-    · simp
-  rw [hcard]
+    by_cases hk : k ∈ s <;> simp [hk]
+  rw [Finset.prod_congr rfl (fun k _ => hinner k)]
+  rw [Fintype.prod_ite_mem, Finset.prod_const, Finset.card_compl]
+
+private lemma sum_single_indicator (i : V) :
+    (∑ x : V → Bool, (if x i then (1:ℝ) else 0)) = 2 ^ (Fintype.card V - 1) := by
+  simpa [Finset.prod_singleton, Finset.card_singleton] using sum_prod_indicator {i}
 
 private lemma sum_pair_indicator (i j : V) (hij : i ≠ j) :
     (∑ x : V → Bool, (if x i then (1:ℝ) else 0) * (if x j then (1:ℝ) else 0))
       = 2 ^ (Fintype.card V - 2) := by
-  let f : V → Bool → ℝ := fun k b =>
-    if k = i then (if b then 1 else 0) else if k = j then (if b then 1 else 0) else 1
-  have hji : j ≠ i := fun h => hij h.symm
-  have hjmem : j ∈ (Finset.univ : Finset V) \ {i} := by simp [hji]
-  have hterm : ∀ x : V → Bool,
-      (if x i then (1:ℝ) else 0) * (if x j then (1:ℝ) else 0) = ∏ k, f k (x k) := by
-    intro x
-    simp only [f]
-    rw [Finset.prod_eq_mul_prod_sdiff_singleton i _ (by simp)]
-    simp only [ite_true]
-    rw [Finset.prod_eq_mul_prod_sdiff_singleton j _ (by intro h; exact absurd hjmem h)]
-    have h1 : (if j = i then (if x j then (1:ℝ) else 0)
-        else if j = j then (if x j then (1:ℝ) else 0) else 1) =
-        (if x j then (1:ℝ) else 0) := by
-      simp [hji]
-    rw [h1]
-    have hall1 : ∀ k ∈ (Finset.univ \ {i}) \ {j}, (if k = i then (if x k then (1:ℝ) else 0)
-        else if k = j then (if x k then (1:ℝ) else 0) else 1) = 1 := by
-      intro k hk
-      simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_singleton, true_and] at hk
-      simp [hk.1, hk.2]
-    rw [Finset.prod_congr rfl hall1]
-    simp
-  rw [Finset.sum_congr rfl (fun x _ => hterm x)]
-  rw [← Fintype.prod_sum f]
-  have hinner : ∀ k : V,
-      (∑ b : Bool, f k b) = (if k = i then 1 else if k = j then 1 else 2) := by
-    intro k
-    simp only [f]
-    by_cases hki : k = i
-    · simp [hki]
-    · by_cases hkj : k = j
-      · simp [hkj]
-      · simp [hki, hkj]
-  rw [Finset.prod_congr rfl (fun k _ => hinner k)]
-  rw [Finset.prod_eq_mul_prod_sdiff_singleton i _ (by simp)]
-  simp only [ite_true, one_mul]
-  rw [Finset.prod_eq_mul_prod_sdiff_singleton j _ (by intro h; exact absurd hjmem h)]
-  have h2 : (if j = i then (1:ℝ) else if j = j then 1 else 2) = 1 := by simp [hji]
-  rw [h2, one_mul]
-  have hall2 : ∀ k ∈ (Finset.univ \ {i}) \ {j},
-      (if k = i then (1:ℝ) else if k = j then 1 else 2) = 2 := by
-    intro k hk
-    simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_singleton, true_and] at hk
-    simp [hk.1, hk.2]
-  rw [Finset.prod_congr rfl hall2]
-  rw [Finset.prod_const]
-  have hcard : ((Finset.univ \ {i}) \ {j}).card = Fintype.card V - 2 := by
-    rw [Finset.sdiff_singleton_eq_erase, Finset.sdiff_singleton_eq_erase]
-    rw [Finset.card_erase_of_mem]
-    · rw [Finset.card_erase_of_mem]
-      · rw [Finset.card_univ]
-        omega
-      · simp
-    · simp [hji]
-  rw [hcard]
+  simpa [Finset.prod_pair hij, Finset.card_pair hij] using sum_prod_indicator {i, j}
 
 private lemma sum_cut_indicator (a b : V) (hab : a ≠ b) :
     (∑ x : V → Bool, (if x a ≠ x b then (1:ℝ) else 0)) = 2 ^ (Fintype.card V - 1) := by
