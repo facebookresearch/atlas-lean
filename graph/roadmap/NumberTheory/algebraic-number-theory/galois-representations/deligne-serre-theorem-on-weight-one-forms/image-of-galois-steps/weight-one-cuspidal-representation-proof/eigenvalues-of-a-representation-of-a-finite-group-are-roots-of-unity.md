@@ -11,10 +11,6 @@ number $A \ge n$, the polynomial $\det(1 - \rho(h) T)$ lies in the finite set $Y
 $(1 - \alpha T)(1 - \beta T)$ with $\alpha, \beta \in R$ roots of unity of order at most $A$ (the two orders need not be
 equal).
 
-Proof: $\rho(h)^n = 1$, so over an algebraic closure of the fraction field of $R$ every eigenvalue of $\rho(h)$ is a
-root of $X^n - 1$; these roots all lie in $R$, so the characteristic polynomial of $\rho(h)$ splits over $R$ with roots
-$n$-th roots of unity.
-
 ## Remarks
 
 The source's claims beyond the statement above. Deligne and Serre choose a bound $A$ on the orders of the finite
@@ -22,7 +18,7 @@ groups $G_\ell$ (Lemma 8.4, p. 525), enlarge the coefficient field so that it co
 every $m \le A$, and let $Y$ be the set of polynomials $(1 - \alpha T)(1 - \beta T)$ with $\alpha$, $\beta$ roots of
 unity of order at most $A$ (§8.5, p. 525). For a prime $p$ not dividing $N\ell$, the lifted Frobenius element has both
 eigenvalues of order at most $A$, because the image of the lift has order at most $A$. Its polynomial
-$\det(1 - F_{p,\rho} T)$ thus belongs to $Y$ (§8.6, p. 526).
+$\det(1 - F_{\rho,p} T)$ thus belongs to $Y$ (§8.6, p. 526).
 
 ## Sources
 
