@@ -23,6 +23,8 @@ import Mathlib.LinearAlgebra.Matrix.Notation
   groups contacting each other at rate `1` (an irreducible contact matrix), both with recovery
   rate `1`. In both, the trajectory `1/(t + 2)` (in every group) solves the system, and the theorem
   gives that it tends to `0`.
+* **Endemic attraction.** With two groups in contact only with each other and recovery rate `1/2`,
+  the solution from `(1, 0)` tends to `(1/2, 1/2)`. The all-zero solution does not.
 * **`R₀ ≤ 1` is needed.** One group with self-contact rate `2` and recovery rate `1`, so
   `R₀ = 2`: the constant state `1/2` is an equilibrium, so it does not tend to `0`.
 -/
@@ -160,5 +162,38 @@ example : LevinsNetwork.IsSolution C₃ (fun _ => 1) (fun _ _ => 1 / 2) ∧
     have h0 := tendsto_nhds_unique h tendsto_const_nhds
     have := congrFun h0 0
     norm_num at this
+
+/-! ### Endemic attraction above threshold, including a nonzero boundary state -/
+
+open WantedExt.Biology.Epidemiology.MultigroupSISThresholdWanted
+
+-- The matrix has rank two, so this is not proportionate mixing. Uniqueness identifies the
+-- abstract equilibrium with the explicit one, and attraction applies even though I₂(0) = 0.
+example : ∃ I : ℝ → Fin 2 → ℝ, I 0 = ![1, 0] ∧ LevinsNetwork.IsSolution C₂ (fun _ => 1 / 2) I ∧
+    Tendsto I atTop (𝓝 (fun _ => 1 / 2)) := by
+  have he (i : Fin 2) : (0 : ℝ) < 1 / 2 := by norm_num
+  have hR : 1 < LevinsNetwork.persistenceNumber C₂ (fun _ => 1 / 2) := by
+    rw [LevinsNetwork.persistenceNumber_of_rowSum (c := 1) C₂_nonneg
+      (fun i => by fin_cases i <;> norm_num [C₂, Fin.sum_univ_two]) (he 0)]
+    norm_num
+  obtain ⟨E, -, -, huniq, hlim⟩ := exists_endemic_of_one_lt_persistenceNumber
+    C₂ (fun _ => 1 / 2) isIrreducible_C₂ he hR
+  have hhalf : (fun _ : Fin 2 => (1 / 2 : ℝ)) = E := by
+    refine huniq _ (fun _ => by constructor <;> norm_num) ?_
+    funext i
+    fin_cases i <;> norm_num [LevinsNetwork.field, C₂, mulVec, dotProduct, Fin.sum_univ_two]
+  have hx (i : Fin 2) : (![1, 0] : Fin 2 → ℝ) i ∈ Icc 0 1 := by fin_cases i <;> norm_num
+  obtain ⟨I, hI0, hI, -, -⟩ := exists_unique_solution C₂ _ C₂_nonneg he ![1, 0] hx
+  refine ⟨I, hI0, hI, hhalf ▸ hlim I hI (hI0 ▸ hx) ?_⟩
+  intro hz
+  have := congrFun (hI0.symm.trans hz) 0
+  norm_num at this
+
+-- At the excluded initial state the same parameters instead give the constant zero solution.
+example : LevinsNetwork.IsSolution C₂ (fun _ => 1 / 2) (fun _ => 0) ∧
+    ¬ Tendsto (fun _ : ℝ => (0 : Fin 2 → ℝ)) atTop (𝓝 (fun _ => 1 / 2)) := by
+  refine ⟨⟨fun t _ => by simpa using hasDerivAt_const t (0 : Fin 2 → ℝ)⟩, fun h => ?_⟩
+  have := congrFun (tendsto_nhds_unique h tendsto_const_nhds) 0
+  norm_num at this
 
 end DomainsTest.Biology.Epidemiology.MultigroupSISThreshold
