@@ -16,3 +16,7 @@
 - [The Beta-coalescent on a finite sample](beta-2-alpha-alpha-coalescent-n-sample-chains-pa.md)
 - [Beta-coalescents, stable trees and frequency spectra of large samples](branching-tree-connections-and-mutation-asymptotics.md)
 - [Dust criterion for Λ-coalescents](dust-criterion-for-lambda-coalescents.md)
+- [Local finiteness of lookdown events on finitely many levels](local-finiteness-of-lookdown-events.md)
+- [The Galton–Watson process with the stable reduced-tree offspring law](stable-tree-galton-watson-process.md)
+- [Mutation family counts in the Galton–Watson tree](marked-galton-watson-family-count.md)
+- [Total branch length of a finite Beta-coalescent genealogy](total-beta-coalescent-branch-length.md)
