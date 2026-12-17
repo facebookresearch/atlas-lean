@@ -35,12 +35,12 @@ noncomputable def enumerator {α : Type*} (w : α → ℕ) : ℤ⟦X⟧ :=
   mk fun n ↦ (Nat.card {a // w a = n} : ℤ)
 
 /-- Every fiber `{a // w a = n}` of the weight map `w : α → ℕ` is finite. -/
-def finiteFibers {α : Type*} (w : α → ℕ) : Prop :=
+def FiniteFibers {α : Type*} (w : α → ℕ) : Prop :=
   ∀ n, Finite {a // w a = n}
 
 /-- The restriction of a weight map with finite fibers to a subtype has finite fibers. -/
-theorem finiteFibers_subtype {α : Type*} {w : α → ℕ} (hw : finiteFibers w)
-    (p : α → Prop) : finiteFibers (fun a : Subtype p ↦ w a.1) := by
+theorem finiteFibers_subtype {α : Type*} {w : α → ℕ} (hw : FiniteFibers w)
+    (p : α → Prop) : FiniteFibers (fun a : Subtype p ↦ w a.1) := by
   intro n
   let _ := hw n
   exact Finite.of_injective (fun a ↦ (⟨a.1.1, a.2⟩ : {x // w x = n}))
@@ -73,7 +73,7 @@ def sumFiberEquiv {α β : Type*} (u : α → ℕ) (v : β → ℕ) (n : ℕ) :
 /-- For weight maps with finite fibers, the weight enumerator of `(a, b) ↦ u a + v b` on
 `α × β` is the product of the weight enumerators of `u` and `v`. -/
 theorem enumerator_prod {α β : Type*} {u : α → ℕ} {v : β → ℕ}
-    (hu : finiteFibers u) (hv : finiteFibers v) :
+    (hu : FiniteFibers u) (hv : FiniteFibers v) :
     enumerator (fun z : α × β ↦ u z.1 + v z.2) = enumerator u * enumerator v := by
   ext n
   let _ (m : antidiagonal n) : Finite ({a // u a = m.1.1} × {b // v b = m.1.2}) :=
@@ -90,7 +90,7 @@ theorem enumerator_prod {α β : Type*} {u : α → ℕ} {v : β → ℕ}
 /-- For weight maps with finite fibers, the weight enumerator of `Sum.elim u v` on `α ⊕ β` is
 the sum of the weight enumerators of `u` and `v`. -/
 theorem enumerator_sum {α β : Type*} {u : α → ℕ} {v : β → ℕ}
-    (hu : finiteFibers u) (hv : finiteFibers v) :
+    (hu : FiniteFibers u) (hv : FiniteFibers v) :
     enumerator (Sum.elim u v) = enumerator u + enumerator v := by
   ext n
   let _ := hu n
@@ -109,7 +109,7 @@ theorem enumerator_sum {α β : Type*} {u : α → ℕ} {v : β → ℕ}
 
 /-- For a weight map with finite fibers and a predicate `p`, the weight enumerator is the sum
 of the weight enumerators of its restrictions to `p` and to `¬p`. -/
-theorem enumerator_split {α : Type*} {w : α → ℕ} (hw : finiteFibers w)
+theorem enumerator_split {α : Type*} {w : α → ℕ} (hw : FiniteFibers w)
     (p : α → Prop) :
     enumerator w = enumerator (fun a : Subtype p ↦ w a.1) +
       enumerator (fun a : {a // ¬p a} ↦ w a.1) := by

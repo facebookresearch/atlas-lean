@@ -111,13 +111,13 @@ public theorem maxRookPartitionCount_three_recurrence (n : ℕ) (hn : 14 < n) :
 namespace RookGenFunEngine
 
 open Finset Finset.HasAntidiagonal YoungDiagram PowerSeries
-open WeightEnumerator (enumerator finiteFibers enumerator_congr sumFiberEquiv enumerator_prod
+open WeightEnumerator (enumerator FiniteFibers enumerator_congr sumFiberEquiv enumerator_prod
   enumerator_split enumerator_shift enumerator_zero)
 
 /-! ### Weight enumerators on types with finite fibers -/
 
 private theorem enumerator_sigma {ι : Type*} [Fintype ι] {α : ι → Type*}
-    {w : ∀ i, α i → ℕ} (hw : ∀ i, finiteFibers (w i)) :
+    {w : ∀ i, α i → ℕ} (hw : ∀ i, FiniteFibers (w i)) :
     enumerator (fun z : Σ i, α i ↦ w z.1 z.2) = ∑ i : ι, enumerator (w i) := by
   ext n
   let _ (i : ι) : Finite {a : α i // w i a = n} := hw i n
@@ -137,7 +137,7 @@ private def ArmSeq (s : ℕ) :=
 
 private def armWeight {s : ℕ} (e : ArmSeq s) : ℕ := ∑ r : Fin s, e.1 r
 
-private theorem finiteFibers_armWeight (s : ℕ) : finiteFibers (armWeight (s := s)) := by
+private theorem finiteFibers_armWeight (s : ℕ) : FiniteFibers (armWeight (s := s)) := by
   intro n
   refine Finite.of_injective
     (fun x : {e : ArmSeq s // armWeight e = n} ↦
@@ -170,7 +170,7 @@ private def BoundAt (m top : ℕ) :=
 private def boundWeight {m top : ℕ} (f : BoundAt m top) : ℕ := ∑ r : Fin m, f.1 r
 
 private theorem finiteFibers_boundWeight (m top : ℕ) :
-    finiteFibers (boundWeight (m := m) (top := top)) := by
+    FiniteFibers (boundWeight (m := m) (top := top)) := by
   intro n
   refine Finite.of_injective
     (fun x : {f : BoundAt m top // boundWeight f = n} ↦
@@ -497,7 +497,7 @@ private theorem armGen_recurrence (s : ℕ) :
           intro n
           have hf1 := finiteFibers_armWeight i.1
           have hf2 := finiteFibers_boundWeight (s - 1 - i.1) 1
-          have hprod : finiteFibers (fun p : ArmSeq i.1 × BoundAt (s - 1 - i.1) 1 ↦
+          have hprod : FiniteFibers (fun p : ArmSeq i.1 × BoundAt (s - 1 - i.1) 1 ↦
               armWeight p.1 + boundWeight p.2) := by
             intro m
             let _ (a : antidiagonal m) :
@@ -985,7 +985,7 @@ private theorem maxRookPartitionCount_genFun_eq (k : ℕ) :
         intro n
         have hf1 := finiteFibers_armWeight i.1
         have hf2 := finiteFibers_armWeight (k - i.1)
-        have hprod : finiteFibers (fun p : ArmSeq i.1 × ArmSeq (k - i.1) ↦
+        have hprod : FiniteFibers (fun p : ArmSeq i.1 × ArmSeq (k - i.1) ↦
             armWeight p.1 + armWeight p.2) := by
           intro m
           let _ (a : antidiagonal m) :

@@ -233,7 +233,7 @@ end
 namespace maxRookPartitionCount_three_genFun
 
 open Finset Finset.HasAntidiagonal YoungDiagram PowerSeries
-open WeightEnumerator (enumerator finiteFibers finiteFibers_subtype enumerator_congr sumFiberEquiv
+open WeightEnumerator (enumerator FiniteFibers finiteFibers_subtype enumerator_congr sumFiberEquiv
   enumerator_prod enumerator_sum enumerator_split enumerator_shift enumerator_zero)
 
 private theorem staircase_three (μ : YoungDiagram) :
@@ -404,8 +404,8 @@ private theorem exists_threeRows {μ : YoungDiagram} (hcore : (2, 2) ∈ μ)
     omega
 
 private theorem finiteFibers_prod {α β : Type*} {u : α → ℕ} {v : β → ℕ}
-    (hu : finiteFibers u) (hv : finiteFibers v) :
-    finiteFibers (fun z : α × β ↦ u z.1 + v z.2) := by
+    (hu : FiniteFibers u) (hv : FiniteFibers v) :
+    FiniteFibers (fun z : α × β ↦ u z.1 + v z.2) := by
   intro n
   let _ (m : antidiagonal n) : Fintype ({a // u a = m.1.1} × {b // v b = m.1.2}) :=
     have := hu m.1.1
@@ -413,7 +413,7 @@ private theorem finiteFibers_prod {α β : Type*} {u : α → ℕ} {v : β → �
     Fintype.ofFinite _
   exact Finite.of_equiv _ (sumFiberEquiv u v n).symm
 
-private theorem enumerator_positive {α : Type*} {w : α → ℕ} (hw : finiteFibers w)
+private theorem enumerator_positive {α : Type*} {w : α → ℕ} (hw : FiniteFibers w)
     (a₀ : α) (h₀ : ∀ a, w a = 0 ↔ a = a₀) :
     enumerator (fun a : {a // 0 < w a} ↦ w a.1) = enumerator w - 1 := by
   have hsplit := enumerator_split hw (fun a ↦ w a = 0)
@@ -432,7 +432,7 @@ private theorem enumerator_positive {α : Type*} {w : α → ℕ} (hw : finiteFi
 private noncomputable def geom (k : ℕ) : ℤ⟦X⟧ := enumerator (fun a : ℕ ↦ k * a)
 
 private theorem finiteFibers_mul_nat {k : ℕ} (hk : 0 < k) :
-    finiteFibers (fun a : ℕ ↦ k * a) := by
+    FiniteFibers (fun a : ℕ ↦ k * a) := by
   intro n
   let _ : Subsingleton {a // k * a = n} :=
     ⟨fun a b ↦ Subtype.ext (Nat.eq_of_mul_eq_mul_left hk (a.2.trans b.2.symm))⟩
@@ -566,23 +566,23 @@ private noncomputable def threeCaseEquiv :
     · obtain ⟨z, hz⟩ := exists_threeRows hcore hdown
       exact ⟨Sum.inl z, Subtype.ext (Subtype.ext hz)⟩
 
-private theorem finiteFibers_weightTwo : finiteFibers weightTwo := by
+private theorem finiteFibers_weightTwo : FiniteFibers weightTwo := by
   have h := finiteFibers_prod (finiteFibers_mul_nat (k := 1) (by decide))
     (finiteFibers_mul_nat (k := 2) (by decide))
   unfold weightTwo
   simpa using h
 
-private theorem finiteFibers_weightThree : finiteFibers weightThree := by
+private theorem finiteFibers_weightThree : FiniteFibers weightThree := by
   have h := finiteFibers_prod (finiteFibers_mul_nat (k := 1) (by decide))
     (finiteFibers_prod (finiteFibers_mul_nat (k := 2) (by decide))
       (finiteFibers_mul_nat (k := 3) (by decide)))
   unfold weightThree
   simpa using h
 
-private theorem finiteFibers_armTwo : finiteFibers (fun z : ArmTwo ↦ weightTwo z.1) :=
+private theorem finiteFibers_armTwo : FiniteFibers (fun z : ArmTwo ↦ weightTwo z.1) :=
   finiteFibers_subtype finiteFibers_weightTwo _
 
-private theorem finiteFibers_armThree : finiteFibers (fun z : ArmThree ↦ weightThree z.1) :=
+private theorem finiteFibers_armThree : FiniteFibers (fun z : ArmThree ↦ weightThree z.1) :=
   finiteFibers_subtype finiteFibers_weightThree _
 
 private theorem enumerator_weightTwo : enumerator weightTwo = geom 1 * geom 2 := by
@@ -693,7 +693,7 @@ private theorem enumerator_rankThree :
     mk (fun n => (maxRookPartitionCount 3 n : ℤ)) =
       X ^ 4 * (1 - X ^ 4) * (geom 1 * geom 2 - 1) ^ 2 +
         X ^ 9 * (2 * (geom 1 * (geom 2 * geom 3)) - 1) := by
-  have hf : finiteFibers (fun μ : YoungDiagram ↦ μ.card) := by
+  have hf : FiniteFibers (fun μ : YoungDiagram ↦ μ.card) := by
     intro n
     exact Finite.of_equiv (Nat.Partition n) YoungDiagram.equivPartition.symm
   rw [rookEnumerator, enumerator_split (finiteFibers_subtype hf rankThree)
