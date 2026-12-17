@@ -32,7 +32,7 @@ example (b : A) : deRham R A (ι A (D R A b)) = 0 := deRham_ι_D b
 /-- The Leibniz rule carries a sign on one-forms. -/
 example (ω : Ω[A⁄R]) (x : ExteriorAlgebra A Ω[A⁄R]) :
     deRham R A (ι A ω * x) = deRham R A (ι A ω) * x - ι A ω * deRham R A x := by
-  rw [deRham_mul, involute_ι, neg_mul, sub_eq_add_neg]
+  rw [deRham_mul, CliffordAlgebra.involute_ι, neg_mul, sub_eq_add_neg]
 
 /-- In degree zero the Leibniz rule is the derivation rule. -/
 example (a b : A) :
