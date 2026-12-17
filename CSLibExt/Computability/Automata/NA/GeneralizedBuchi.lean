@@ -177,15 +177,8 @@ theorem countSeq_reach {g : GenBuchi State Symbol} {ss : ωSequence State}
   | succ d ih =>
     intro n j hd hle hjk
     have hlt : (g.countSeq ss n).val < g.k := by omega
-    obtain ⟨t, _htge, htmem⟩ :=
-      frequently_atTop.mp (hacc ⟨(g.countSeq ss n).val, hlt⟩) (n + 1)
-    have hex : ∃ t0, n < t0 ∧ ss t0 ∈ g.accept ⟨(g.countSeq ss n).val, hlt⟩ :=
-      ⟨t, by omega, htmem⟩
-    obtain ⟨t0, ht0gt, ht0mem, ht0min⟩ :
-        ∃ t0, n < t0 ∧ ss t0 ∈ g.accept ⟨(g.countSeq ss n).val, hlt⟩ ∧
-          ∀ m, m < t0 → ¬ (n < m ∧ ss m ∈ g.accept ⟨(g.countSeq ss n).val, hlt⟩) :=
-      ⟨Nat.find hex, Nat.find_spec hex |>.1, Nat.find_spec hex |>.2,
-        fun m hm => Nat.find_min hex hm⟩
+    obtain ⟨t0, ⟨ht0gt, ht0mem⟩, ht0min⟩ :=
+      Nat.findX (frequently_atTop'.mp (hacc ⟨(g.countSeq ss n).val, hlt⟩) n)
     obtain ⟨t1, ht1⟩ : ∃ t1, t0 = t1 + 1 := ⟨t0 - 1, by omega⟩
     subst ht1
     have hstaycount : g.countSeq ss t1 = g.countSeq ss n := by
@@ -291,14 +284,8 @@ theorem language_toBuchi (g : GenBuchi State Symbol) :
       obtain ⟨t1, _ht1ge, ht1acc⟩ := frequently_atTop.mp hacc (N + 1)
       have ht1val : (tt t1).2.val = g.k := ht1acc
       -- The next visit to counter `k` after `t1`.
-      have hex : ∃ t2, t1 < t2 ∧ (tt t2).2.val = g.k := by
-        obtain ⟨t2, ht2ge, ht2acc⟩ := frequently_atTop.mp hacc (t1 + 1)
-        exact ⟨t2, by omega, ht2acc⟩
-      obtain ⟨t2, _ht2gt, ht2val, ht2min⟩ :
-          ∃ t2, t1 < t2 ∧ (tt t2).2.val = g.k ∧
-            ∀ m, t1 < m → m < t2 → (tt m).2.val ≠ g.k :=
-        ⟨Nat.find hex, Nat.find_spec hex |>.1, Nat.find_spec hex |>.2,
-          fun m hm1 hm2 hval => Nat.find_min hex hm2 ⟨hm1, hval⟩⟩
+      obtain ⟨t2, ⟨_ht2gt, ht2val⟩, ht2min⟩ :=
+        Nat.findX ((frequently_atTop' (p := fun t => (tt t).2.val = g.k)).mp hacc t1)
       -- After a visit to `k`, the counter resets to `0`.
       have hreset : (tt (t1 + 1)).2.val = 0 := by
         have htr := (hrun.trans t1).2
@@ -307,7 +294,7 @@ theorem language_toBuchi (g : GenBuchi State Symbol) :
       obtain ⟨s, _hs1, _hs2, _hs3, _hs4, hs5⟩ :=
         counter_cross (g := g) (cc := fun n => (tt n).2) (ss := fun n => (tt n).1)
           (fun n => (hrun.trans n).2) (t2) (t1 + 1) g.k (by omega) hreset ht2val
-          (by omega) (fun s hs1 hs2 => ht2min s (by omega) hs2) j.val j.isLt
+          (by omega) (fun s hs1 hs2 hval => ht2min s hs2 ⟨by omega, hval⟩) j.val j.isLt
       exact ⟨s + 1, by omega, hs5⟩
   · rintro ⟨ss, hrun, hacc⟩
     -- Pair the run with its counter sequence.

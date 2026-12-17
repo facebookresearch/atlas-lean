@@ -13,7 +13,7 @@ public import Mathlib.ModelTheory.Semantics
 /-!
 # Term-generated models of ground instances
 
-A nonempty first-order structure in which every element is denoted by a ground term models
+A first-order structure (possibly empty) in which every element is denoted by a ground term models
 all ground instances of a set of formulas exactly when it models their universal closures.
 This extends the superposition result for clauses with equality to arbitrary first-order formulas.
 
@@ -30,7 +30,7 @@ namespace Cslib.Logic.FOL
 
 open FirstOrder FirstOrder.Language
 
-/-- **Term-generated models of ground instances.** Let $M$ be a nonempty structure for a
+/-- **Term-generated models of ground instances.** Let $M$ be a structure, possibly empty, for a
 first-order language $L$ in which every element is the value of a ground $L$-term. Let $N$ be
 any set of formulas, each with a finite context of free variables. Then $M$ models the theory
 of all sentences obtained by simultaneously substituting ground terms for the free variables
@@ -40,7 +40,7 @@ empty assignment of ground terms; the empty clause can be represented by the fal
 in that context.
 This generalizes Waldmann, *Automated Reasoning II*, §3.4, Lemma 3.10, p. 59, from clauses with
 equality to arbitrary formulas. -/
-theorem model_groundInstances_iff {L : Language} {M : Type*} [L.Structure M] [Nonempty M]
+theorem model_groundInstances_iff {L : Language} {M : Type*} [L.Structure M]
     (hgen : Function.Surjective (fun t : L.Term Empty ↦ t.realize (Empty.elim : Empty → M)))
     (N : Set (Σ n : ℕ, L.Formula (Fin n))) :
     (M ⊨ {ψ : L.Sentence | ∃ c ∈ N, ∃ σ : Fin c.1 → L.Term Empty, c.2.subst σ = ψ}) ↔
