@@ -9,3 +9,7 @@ The circle fitted to a smooth plane curve at a point measures its bending there,
 - [Tangent directions on a convex boundary](convex-boundary.md)
 - [Inscribed discs and curvature bounds in a Jordan region](inscribed-discs.md)
 - [Vertices and circles that support the whole boundary](vertices-and-support.md)
+- [Vertex of a plane curve](plane-curve-vertex.md)
+- [Local osculating support forces a vertex](local-osculating-support-vertex.md)
+- [Two inner osculating contacts on a Jordan boundary](two-inner-osculating-contacts.md)
+- [Four global osculating contacts on a Jordan boundary](four-global-osculating-contacts.md)

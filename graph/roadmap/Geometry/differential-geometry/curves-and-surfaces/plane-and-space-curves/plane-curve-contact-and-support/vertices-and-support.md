@@ -4,18 +4,25 @@ A vertex records stationary signed curvature. A supporting osculating circle rec
 
 ## Expansion
 
-- For a smooth regular plane curve in arclength $s$, a vertex is a parameter where $dk/ds=0$, with $k$ signed. It need not be a strict extremum. On a circle every parameter is a vertex.
-- If the osculating model locally supports a branch at an interior parameter, that parameter is a vertex. For $k\ne0$ the cubic term of squared distance to the curvature centre detects crossing when $k'\ne0$; for $k=0$ the normal height above the tangent line has cubic coefficient $k'/6$ in arclength displacement.
-- On a smooth regular Jordan curve one can choose four distinct contact points, two with inner and two with outer **global** osculating supports. Here smoothness is required on the parameter circle, including across any chosen cut. Inversion with pole in the Jordan interior exchanges the two complementary regions on the extended plane, taking inner supports of the inverted boundary to outer supports of the original one.
-- Hence any smooth regular embedded circle in the plane has at least four vertices. Counting global contacts counts points, not distinct circles or distinct curvature values. Regular immersed closed curves with a self-intersection can have just two vertices.
-- Counting intersections with a test circle irrespective of their order cannot improve the four-vertex bound: there are smooth regular Jordan curves with only four vertices and arbitrarily many intersections across the family.
-- A smooth regular Jordan boundary contained in a closed square of side two, whose closed Jordan region contains a square of diagonal two, attains $|k|=1$.
-- A simple smooth interval loop enclosing area $A>0$ attains $|k|=\sqrt{\pi/A}$; agreement of endpoint tangents is not needed for the area statement.
+- Give the explicit cubic crossing tests in arclength displacement about $s_0$. For $k(s_0)\ne 0$, use squared distance to the curvature centre; for $k(s_0)=0$, use height in the left normal direction above the tangent line, with cubic coefficient $k'(s_0)/6$.
+- Explain how inversion with pole in the bounded Jordan interior exchanges the complementary components on the extended plane and carries an inner supporting disc of the inverted boundary to an outer supporting side of the original boundary. Include the exterior-of-a-disc and half-plane cases.
+- Deduce that a smooth regular embedded plane circle has at least four vertices by applying local support at the four distinct global contact points. The count is of boundary points, not models or curvature values. Give a smooth regular immersed closed plane curve with a self-intersection and exactly two vertices.
+- Give a family of smooth regular Jordan curves with exactly four vertices and unbounded numbers of intersections with a test circle when no cyclic-order condition is imposed.
+- Show that a smooth regular Jordan boundary contained in a closed square of side two attains $|k|=1$ if its closed Jordan region contains a square of diagonal two.
+- Show that a simple smooth regular loop on a closed interval enclosing area $A>0$ attains $|k|=\sqrt{\pi/A}$, without requiring its endpoint tangents to agree.
 
 ## Depends on
 
+
 - [Inscribed discs and inner osculating contacts](inscribed-discs.md)
 - [Offsets and inversion of the circle of contact](offsets-and-centres.md)
+- [Vertex of a plane curve](plane-curve-vertex.md)
+- [Comparing two branches on one side of a tangent](side-of-contact.md)
+
+## Proof depends on
+
+- [Local osculating support forces a vertex](local-osculating-support-vertex.md)
+- [Four global osculating contacts on a Jordan boundary](four-global-osculating-contacts.md)
 
 ## Sources
 
