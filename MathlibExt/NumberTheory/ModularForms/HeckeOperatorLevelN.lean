@@ -34,8 +34,8 @@ need not be those of Shimura's sum. The double coset operators are those of
 
 ## References
 
-* G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
-  Japan 25 (1973), 523–544: §1, p. 525.
+* [G. Shimura, *On the factors of the jacobian variety of a modular function field* (§1,
+  p. 525)][shimura1973factors].
 -/
 
 @[expose] public section
@@ -155,11 +155,10 @@ operator of a representative, and does not depend on it (`heckeTq_apply_eq_sum`)
 $\Gamma \subseteq \Gamma_0(N)$, $\gcd(q, N) = 1$ and $k = 2$, this is Shimura's $T_q$; outside
 that range these double cosets need not be the indices of Shimura's sum.
 
-Source: G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math.
-Soc.
-Japan 25 (1973), 523–544, §1, p. 525 ("$T_q = \sum_\beta [\Gamma \beta \Gamma]_2$, where the
-sum is extended over all distinct $\Gamma \beta \Gamma$ with $\det(\beta) = q$,
-$\beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & q \end{pmatrix} \pmod N$"). -/
+Source: [G. Shimura, *On the factors of the jacobian variety of a modular function field* (§1,
+p. 525)][shimura1973factors], where $T_q = \sum_\beta [\Gamma \beta \Gamma]_2$, the sum taken over
+the distinct double cosets $\Gamma \beta \Gamma$ with $\det(\beta) = q$ and
+$\beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & q \end{pmatrix} \pmod N$. -/
 noncomputable def heckeTq (q : ℕ) (hq : q ≠ 0) :
     CuspForm (Γ.map (SpecialLinearGroup.mapGL ℝ)) k →ₗ[ℂ]
       CuspForm (Γ.map (SpecialLinearGroup.mapGL ℝ)) k :=
@@ -223,10 +222,9 @@ $T_m = [\Gamma \alpha \Gamma]_k$ with $\alpha = \begin{pmatrix} 1 & 0 \\ 0 & m \
 cusp forms of weight $k$ for $\Gamma$. When $\Gamma \subseteq \Gamma_0(N)$ (a group of level $N$),
 every prime factor of $m$ divides $N$ and $k = 2$, this is Shimura's $T_m$.
 
-Source: G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math.
-Soc.
-Japan 25 (1973), 523–544, §1, p. 525 ("$T_m = [\Gamma \alpha \Gamma]_2$ with
-$\alpha = \begin{pmatrix} 1 & 0 \\ 0 & m \end{pmatrix}$"). -/
+Source: [G. Shimura, *On the factors of the jacobian variety of a modular function field* (§1,
+p. 525)][shimura1973factors], where $T_m = [\Gamma \alpha \Gamma]_2$ with
+$\alpha = \begin{pmatrix} 1 & 0 \\ 0 & m \end{pmatrix}$. -/
 noncomputable def heckeTm (m : ℕ) (hm : m ≠ 0) :
     CuspForm (Γ.map (SpecialLinearGroup.mapGL ℝ)) k →ₗ[ℂ]
       CuspForm (Γ.map (SpecialLinearGroup.mapGL ℝ)) k :=
@@ -313,9 +311,8 @@ $\det \beta = q$, $\beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & q \end{pmatrix} \pm
 When moreover $\Gamma \subseteq \Gamma_0(N)$, for $k = 2$ these are Shimura's operators $T_n$
 on $S_2(\Gamma)$.
 
-Source: G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math.
-Soc.
-Japan 25 (1973), 523–544, §1, p. 525 (the definition of $T_n = T_m T_q$). -/
+Source: [G. Shimura, *On the factors of the jacobian variety of a modular function field* (§1,
+p. 525, the definition of $T_n = T_m T_q$)][shimura1973factors]. -/
 noncomputable def heckeT (n : ℕ) (hn : n ≠ 0) :
     CuspForm (Γ.map (SpecialLinearGroup.mapGL ℝ)) k →ₗ[ℂ]
       CuspForm (Γ.map (SpecialLinearGroup.mapGL ℝ)) k :=
