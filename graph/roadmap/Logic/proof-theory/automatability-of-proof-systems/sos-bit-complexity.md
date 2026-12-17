@@ -15,9 +15,15 @@ For $n\ge1$, let (K) consist of the equations $x_i^2=x_i$ and $2x_i y_i=y_i$ for
 
 ## Expansion
 
+**Derived here.** One can locate the bit obstruction in a particular entry of a rational Gram certificate. Write its free sum of squares as $v^{\mathsf T}Hv$ with $v=(1,x_1,\ldots,x_n,y_1,\ldots,y_n)$ and $H\succeq0$. Use rational constants for the equality multipliers and nonnegative rational constants for the box multipliers. Put $B_i=\sqrt{H_{y_i,y_i}}$; in a decomposition into affine squares, this is precisely the Euclidean norm of their $y_i$ coefficients.
+
+The coefficient inequalities give $1.4B_1\ge2$ and $1.4B_{i+1}\ge B_i^2-0.01$ for $1\le i<n$. Starting from $B_1\ge10/7>1.41$, the second inequality implies $B_{i+1}\ge B_i^2/1.41$ whenever $B_i\ge10/7$. Consequently $B_n\ge1.41((10/7)/1.41)^{2^{n-1}}$. Since $H_{y_n,y_n}=B_n^2$, writing this entry as a reduced fraction with positive denominator requires $\Omega(2^n)$ bits in its numerator. This is an encoding-specific consequence of the proof, not the wording of Theorem 1.
+
+At fixed $n$, add $(T y_n)^2$ to a certificate and subtract $T^2y_n^2$ through the last equality constraint. The represented polynomial is unchanged but the written proof can be arbitrarily long. This is why the theorem’s upper bound concerns minimum complexity.
+
 - Prove that $p_n$ equals $\sum_{i=1}^n (x_i - 2^{2^{i-1}} y_i)^2$ modulo the equations of (K) (O'Donnell, 2017, §2).
 - Prove that this representation, written with its coefficients in binary, has bit length $O(2^n)$ (stated without proof in O'Donnell, 2017, Theorem 1).
-- Prove that in any representation of $p_n + \epsilon$ as a sum of squares of [affine](../algebraic-and-semialgebraic-proof-systems/affine.md) forms plus nonnegative multiples of the box constraints modulo (K), replacing each square by the sum of the squares of its parts in $x_i$, $y_i$ and a constant for each single index $i$ gives a representation of the same polynomial (O'Donnell, 2017, §2).
+- Prove that in any representation of $p_n + \epsilon$ as a sum of squares of affine forms plus nonnegative multiples of the box constraints modulo (K), replacing each square by the sum of the squares of its parts in $x_i$, $y_i$ and a constant for each single index $i$ gives a representation of the same polynomial (O'Donnell, 2017, §2).
 - Define, for such a representation with squares $(a_{ij} x_i + b_{ij} y_i + c_{ij})^2$, the norms $A_i = (\sum_j a_{ij}^2)^{1/2}$, $B_i = (\sum_j b_{ij}^2)^{1/2}$ and $C_i = (\sum_j c_{ij}^2)^{1/2}$ (O'Donnell, 2017, §§2–2.1).
 - Define the inner products $M_i = \sum_j a_{ij} b_{ij}$, $U_i = \sum_j a_{ij} c_{ij}$ and $V_i = \sum_j b_{ij} c_{ij}$ (O'Donnell, 2017, §§2–2.1).
 - Prove the Cauchy–Schwarz bounds $|M_i| \le A_i B_i$, $|U_i| \le A_i C_i$ and $|V_i| \le B_i C_i$ (O'Donnell, 2017, §2.1).
