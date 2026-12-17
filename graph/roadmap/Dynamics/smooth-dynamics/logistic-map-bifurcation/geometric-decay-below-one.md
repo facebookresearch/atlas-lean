@@ -17,7 +17,7 @@ $$
 
 ## Expansion
 
-- Prove that for $0<r<1$ the map $f_r$ sends $[0,1]$ into $[0,1]$ (used without proof in Teschl, 2012, author-hosted preliminary version, §10.2, p. 283).
+- Prove that for $0<r<1$ the map $f_r$ sends $[0,1]$ into $[0,1]$ ([Fixed points and multipliers of the logistic map](fixed-points.md)).
 - Prove that for $0<r<1$, $0\le f_r(u)\le ru$ for every $u\in[0,1]$ (stated without proof in Teschl, 2012, author-hosted preliminary version, §10.2, p. 283).
 - Prove that for $0<r<1$ and $x\ge0$, a sequence $(a_n)$ with $0\le a_n\le r^nx$ for every $n$ tends to $0$ (used without proof in Teschl, 2012, author-hosted preliminary version, §10.2, p. 283).
 
