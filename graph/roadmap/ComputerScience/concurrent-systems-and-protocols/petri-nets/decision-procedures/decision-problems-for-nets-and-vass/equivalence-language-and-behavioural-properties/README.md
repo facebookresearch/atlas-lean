@@ -19,3 +19,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Regularity of labeled Petri net languages is undecidable](regularity-of-labeled-petri-net-languages.md)
 - [Weak approximate detectability of labeled Petri nets is undecidable](weak-approximate-detectability-of-labeled-petri.md)
 - [Weak detectability of labeled Petri nets is undecidable](weak-detectability-of-labeled-petri-nets-undecidable.md)
+- [Blindness for real-time Büchi one-counter automata](blindness-of-buchi-one-counter-automata.md)
+- [Alternating shuffle of ω-languages](shuffle-of-omega-languages.md)
+- [A one-blind-counter automaton for a union of two shuffles](one-blind-counter-shuffle-construction.md)
+- [The blind-counter shuffle is universal or analytic-complete](universal-or-analytic-complete-shuffle.md)
