@@ -56,16 +56,13 @@ on base change and on archimedean $L$-factors use.
 
 ## Expansion
 
-A good expansion has definition pages for the representations of the Weil groups of $p$-adic fields, for the Weil
-groups of the archimedean local fields and for unramified parameters, and statement pages for the unramified correspondence, for the archimedean local Langlands correspondence
-for $\mathrm{GL}_n$ and for Weil's archimedean $L$- and $\varepsilon$-factors, each citing the sources below with locators.
-Langlands's classification of real groups is by $L$-packets; that the packets of $\mathrm{GL}_n(k)$ are single
-representations, so that the correspondence is a bijection, is due to Knapp and Zuckerman with Knapp and Stein for
-$\mathrm{GL}_n(\mathbb{R})$ and to Želobenko and Naimark for $\mathrm{GL}_n(\mathbb{C})$, as Knapp reports (pp. 401, 405). Knapp's printed order
-condition (2.5) divides the exponents by the block sizes while his (2.2b) and (3.4) twist by $\lvert \det \rvert^t$; it holds with $t_j$
-read as the central exponent, and the order above is the one for determinant exponents.
+- **$p$-adic Weil representations and unramified parameters.** Separate the definition of a continuous finite-dimensional complex representation of $W_F$ from restriction and induction along $W_E\subset W_F$ for finite extensions $E/F$. Define unramified parameters by triviality on inertia and semisimplicity, and account for their determination by the conjugacy class of geometric Frobenius.
+- **Unramified correspondence.** Use the existing normalized induction and Satake pages for the spherical side. Account for Casselman’s spherical constituent and the identification of its Satake class with the geometric Frobenius class via $\mathrm{Art}_F$, normalized to send a uniformizer to geometric Frobenius in the abelianization. The identification is a normalization of the correspondence, not a consequence of determination by Frobenius.
+- **Archimedean correspondence.** With the two Weil groups and the parameter space specified, account for the real Weil group’s explicit abelianization, the irreducible Weil parameters, the character and twisted discrete-series assignments, and the construction by unique irreducible quotients of standard modules. The singleton-packet step that makes Langlands’s packet classification a bijection is due to Knapp–Zuckerman with Knapp–Stein over $\mathbb{R}$ and to Želobenko and Naimark over $\mathbb{C}$, as reported by Knapp on pp. 401 and 405. In Knapp’s (2.5), division by block size applies to the central exponent $a_i=n_i t_i$. With determinant twists $\lvert\det\rvert_k^{t_i}$ as in (2.2b) and (3.4), order the blocks by decreasing $\operatorname{Re}t_i$, not by $\operatorname{Re}t_i/n_i$. On positive scalars the normalized absolute value is $x$ over $\mathbb{R}$ and $x^2$ over $\mathbb{C}$.
+- **Archimedean factors.** Beyond the absolute-value-power example, specify the $L$-factors of the remaining irreducible parameters, including the two-dimensional real parameters, and the $\varepsilon$-factors with their additive-character normalization. Account for multiplicativity on direct sums and the definition of factors of pairs via tensor products under the correspondence. Distinguish the explicit archimedean formulas from Langlands’s general local existence theorem for $\varepsilon$-factors.
 
 ## Depends on
+
 
 - [Weil group of a p-adic field](../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/weil-group-of-a-p-adic-field.md), for the Weil group $W_F$ of a finite extension $F$ of $\mathbb{Q}_p$ with its
   topology, its inertia subgroup, its geometric Frobenius elements, the open subgroups $W_E$ of finite index and the
@@ -77,6 +74,10 @@ read as the central exponent, and the order above is the one for determinant exp
 - [Discrete series representations and formal degrees](representations-of-real-reductive-groups/discrete-series-and-formal-degrees.md), for the discrete series of $\mathrm{GL}_2(\mathbb{R})$ attached to the two-dimensional parameters
 - [Parabolic induction and Jacquet functors](representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md), for normalized parabolic induction of smooth representations of $\mathrm{GL}_n(F)$, in the unramified correspondence
 - [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md), for the Satake parameters of the unramified representations of $\mathrm{GL}_n(F)$
+- [The Weil group of the complex field](complex-weil-group.md)
+- [The Weil group of the real field](real-weil-group.md)
+- [Archimedean Langlands parameters for GLₙ](archimedean-gl-n-parameters.md)
+- [The archimedean L-factor of an absolute-value power](archimedean-absolute-power-l-factor.md)
 
 ## Proof depends on
 
