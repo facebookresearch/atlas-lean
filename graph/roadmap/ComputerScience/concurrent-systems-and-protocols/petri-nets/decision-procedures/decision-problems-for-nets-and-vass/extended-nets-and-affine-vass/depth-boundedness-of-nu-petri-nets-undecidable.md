@@ -15,11 +15,13 @@ In ν-Petri nets, whose tokens are names that transitions can match and freshly 
 
 ## Proof depends on
 
-None.
+
+- [Reachable reset-net markings are projections of reachable name-net markings](reset-net-simulation-by-nu-petri-nets.md)
+- [Reset-net boundedness reduces to depth-boundedness of name nets](reset-boundedness-to-nu-depth-boundedness.md)
 
 ## Expansion
 
-The proof reduces boundedness of reset nets, which Dufourd, Finkel and Schnoebelen proved undecidable. From a reset net $N$ one builds in polynomial time a ν-PN $N^*$ with a copy $\bar{p}$ of each place $p$: $\bar{p}$ holds a single name $a_p$, and the tokens of $p$ in $N$ are the occurrences of $a_p$ in $p$. Resetting $p$ is simulated by replacing $a_p$ with a freshly created name, which strands the old occurrences, so reachable markings of $N$ correspond to reachable markings of $N^*$ through the multiplicities $M^*(p)(a_p)$. Hence $N$ is bounded exactly when $N^*$ is depth-bounded. A good expansion links a page for the undecidability of boundedness of reset nets.
+The remaining proof dependency is the undecidability of boundedness for reset nets: no algorithm decides whether a finite reset net with a specified initial marking has finitely many reachable markings. The proof of Proposition 12 cites C. Dufourd, A. Finkel, and Ph. Schnoebelen, Reset nets between decidability and undecidability, ICALP 1998, LNCS 1443, pp. 103–115, for this result.
 
 ## Sources
 
