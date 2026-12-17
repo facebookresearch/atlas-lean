@@ -6,6 +6,10 @@ An integer matrix with nonzero determinant acts on the torus by multiplication m
 - [Mixing criterion for toral endomorphisms](mixing-criterion-for-toral-endomorphisms.md)
 - [Haar correlations and inverse-fibre averages](haar-correlations-and-inverse-fibres.md)
 - [Mixing for a sequence of toral endomorphisms](mixing-along-matrix-sequences.md)
+- [Mixing along a sequence on the two-torus](mixing-for-toral-sequences.md)
+- [Finite Fourier collisions characterize toral sequence mixing](finite-fourier-collisions.md)
+- [Integral shear form for a fixed frequency collision](fixed-frequency-shear-form.md)
+- [Repetition and rational affine rays obstruct toral mixing](nonmixing-affine-rays.md)
 
 ## Which invariant law has the most entropy?
 
