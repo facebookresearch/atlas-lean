@@ -18,6 +18,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import MathlibExt.Combinatorics.CanonicalLineInterlacing
 public import MathlibExt.Combinatorics.CanonicalLineModelRootAsymptotic
 public import MathlibExt.Combinatorics.CanonicalLineRealInterlacing
+public import MathlibExt.Combinatorics.LeibnizInterlacing
 public import MathlibExt.Combinatorics.Enumerative.OrdinaryEhrhartCount
 public import WantedExt.Combinatorics.WeightedProjectiveSimplexIDPWanted
 import Mathlib
@@ -62,45 +63,6 @@ public theorem pBasis_two_zero : pBasis 2 0 = 2 * (X ^ 2 + X + 1) := by
     ring
   rw [hC2]
   ring
-
-/-- **Alternating lists of equal length.** Let $r$ be a binary relation on a type $\alpha$ and
-let $n \ge 0$. A list $(a_1, \dots, a_n)$ alternates with a list $(b_1, \dots, b_n)$ with
-respect to $r$ when
-$a_1 \mathrel{r} b_1 \mathrel{r} a_2 \mathrel{r} \cdots \mathrel{r} a_n \mathrel{r} b_n$,
-that is, $a_k \mathrel{r} b_k$ for $1 \le k \le n$ and $b_k \mathrel{r} a_{k+1}$ for
-$1 \le k < n$. Two empty lists alternate, and lists of different lengths never alternate.
-
-This equal-length companion of interlacing is used only for the same-degree clauses in Fisk's
-Leibniz rule.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Proposition 2 (quoting Fisk, Lemma 1.26).
--/
-public def ListAlternates {α : Type*} (r : α → α → Prop) : List α → List α → Prop
-  | [], [] => True
-  | [a], [b] => r a b
-  | a :: a' :: as, b :: bs => r a b ∧ r b a' ∧ ListAlternates r (a' :: as) bs
-  | _, _ => False
-
-/-- **Alternating roots of equal-degree real polynomials.** Let $f$ and $g$ be real polynomials.
-Their roots alternate when $f$ and $g$ are nonzero of the same degree $n$, the real roots of $f$,
-listed with multiplicity, are exactly $a_1 \le \dots \le a_n$, those of $g$ are exactly
-$b_1 \le \dots \le b_n$ (so all roots of $f$ and $g$ are real), and either
-$a_1 \le b_1 \le a_2 \le b_2 \le \dots \le a_n \le b_n$ or
-$b_1 \le a_1 \le b_2 \le a_2 \le \dots \le b_n \le a_n$.
-
-This equal-degree notion is used for two clauses of Fisk's Leibniz rule.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Proposition 2 (quoting Fisk, Lemma 1.26).
--/
-public def RealAlternates (f g : Polynomial ℝ) : Prop :=
-  f ≠ 0 ∧ g ≠ 0 ∧ f.natDegree = g.natDegree ∧
-    ∃ as bs : List ℝ,
-      (as : Multiset ℝ) = f.roots ∧ (bs : Multiset ℝ) = g.roots ∧
-        as.length = f.natDegree ∧ bs.length = g.natDegree ∧
-        List.Pairwise (· ≤ ·) as ∧ List.Pairwise (· ≤ ·) bs ∧
-        (ListAlternates (· ≤ ·) as bs ∨ ListAlternates (· ≤ ·) bs as)
 
 /-- **Lattice points as real points.** A lattice point $x = (x_1, \dots, x_d) \in \mathbb{Z}^d$
 is regarded as the point of $\mathbb{R}^d$ with the same coordinates $x_1, \dots, x_d$.
@@ -174,36 +136,6 @@ INTEGERS 25 (2025), Article A68, definition of `Ω_d`.
 public def canonicalLineRootSet (d : ℕ) : Set ℂ :=
   {z | z ∈ canonicalLine ∧
     ∃ f : Polynomial ℂ, f.natDegree = d ∧ IsCL f ∧ HasDiamond f ∧ f.IsRoot z}
-
-/-- **Fisk's Leibniz rule for interlacing.** Let $f, f_1, g, g_1$ be real polynomials with
-positive leading coefficients, each having only real roots, such that $f$ and $g$ have no common
-real root, $f_1$ interlaces $f$, and $g_1$ interlaces $g$. Then $f_1 g_1$ interlaces
-$f g_1 + f_1 g$, the polynomial $f g_1 + f_1 g$ interlaces $f g$, the roots of $f g_1 + f_1 g$
-alternate with those of $f g_1$ and with those of $f_1 g$, and $f g_1 + f_1 g$ has only real
-roots.
-
-Here $p$ interlaces $q$ when $p$ and $q$ are nonzero, $\deg q = \deg p + 1$, and both have only
-real roots, whose sorted lists $a_1 \le \dots \le a_n$ and $b_1 \le \dots \le b_{n+1}$ (with
-multiplicity) satisfy $b_1 \le a_1 \le b_2 \le \dots \le a_n \le b_{n+1}$. The roots of $p$ and
-$q$ alternate when $p$ and $q$ are nonzero of the same degree $n$ and have only real roots, whose
-sorted lists satisfy $a_1 \le b_1 \le \dots \le a_n \le b_n$ or
-$b_1 \le a_1 \le \dots \le b_n \le a_n$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Proposition 2 (quoting Fisk, Lemma 1.26, “Leibnitz rule”).
--/
-public theorem_wanted leibniz_rule_interlacing (f f₁ g g₁ : Polynomial ℝ)
-    (hflead : 0 < f.leadingCoeff) (hf₁lead : 0 < f₁.leadingCoeff)
-    (hglead : 0 < g.leadingCoeff) (hg₁lead : 0 < g₁.leadingCoeff)
-    (hfroot : HasOnlyRealRoots f) (hf₁root : HasOnlyRealRoots f₁)
-    (hgroot : HasOnlyRealRoots g) (hg₁root : HasOnlyRealRoots g₁)
-    (hcoprime : ∀ x : ℝ, ¬(f.IsRoot x ∧ g.IsRoot x))
-    (hfint : RealInterlaces f₁ f) (hgint : RealInterlaces g₁ g) :
-    RealInterlaces (f₁ * g₁) (f * g₁ + f₁ * g) ∧
-      RealInterlaces (f * g₁ + f₁ * g) (f * g) ∧
-      RealAlternates (f * g₁ + f₁ * g) (f * g₁) ∧
-      RealAlternates (f * g₁ + f₁ * g) (f₁ * g) ∧
-      HasOnlyRealRoots (f * g₁ + f₁ * g)
 
 /-- **Classical bounds on Ehrhart roots.** Let $P \subseteq \mathbb{R}^d$ be a full-dimensional
 lattice polytope, the convex hull of a finite set of points of $\mathbb{Z}^d$, and let $E$ be a
