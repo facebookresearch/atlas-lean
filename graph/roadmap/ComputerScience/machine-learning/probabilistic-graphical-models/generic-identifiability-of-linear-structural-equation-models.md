@@ -14,6 +14,20 @@ Foygel, Draisma and Drton give the half-trek criterion, a graphical condition su
 
 This page records a research direction and asserts no theorem or present-status certification.
 
+## Depends on
+
+- [Covariance parametrization of a mixed-graph linear structural equation model](mixed-graph-sem-covariance.md)
+- [Generic identifiability for a mixed-graph covariance parametrization](generic-identifiability-of-mixed-graphs.md)
+
+## Proof depends on
+
+- [Local half-trek criterion at a vertex](local-half-trek-criterion.md)
+- [A generically invertible minor implies the local half-trek criterion](half-treks-from-invertible-minor.md)
+
+## Expansion
+
+Specify a family of mixed graphs and a graphical criterion on that family. Prove both directions of its equivalence to generic injectivity of the covariance parametrization on the specified real parameter domain, stating the proper algebraic exceptional set explicitly. Give a polynomial-time decision procedure for the same criterion and prove its correctness and running time. The local half-trek criterion and the invertible-minor implication provide a local test; neither establishes the required graph-wide equivalence.
+
 ## Sources
 
 - R. Foygel, J. Draisma and M. Drton, "Half-trek criterion for generic identifiability of linear structural equation models", Annals of Statistics 40 (2012), 1682–1713, abstract. <https://doi.org/10.1214/12-AOS1012>, preprint <https://arxiv.org/abs/1107.5552>
