@@ -17,12 +17,15 @@ There is no additional endpoint condition at infinity, nor one at zero for $\ell
 
 ## Proof depends on
 
+
 - [Unitary removal of the three-dimensional radial weight](unitary-removal-of-the-three-dimensional-radial-weight.md): in the free reduced equation at energy zero the two independent powers are $r^{\ell+1}$ and $r^{-\ell}$. They are both square integrable near zero only for $\ell=0$, and at infinity the growing one is never square integrable. In the exceptional channel the boundary vector $r$ has modified Wronskian $ru'-u$ with $u$, so its vanishing is exactly the displayed condition.
 - [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../Analysis/numerical-analysis/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md): apply the local embedding with order two and exponent two on a ball in three dimensions. The continuous representative of the physical field is bounded near the origin: for the free zero-energy solutions in the $\ell=0$ channel, $u=r$ gives bounded $R=u/r$ whereas $u=1$ gives $R=1/r$.
+- [Endpoint square integrability persists across spectral parameters](endpoint-square-integrability-in-energy.md)
+- [Equality of free and perturbed full-space operator domains](full-space-schrodinger-domain-equality.md)
 
 ## Expansion
 
-Attach the limit-point/limit-circle boundary-domain theorem (§9.2, Theorems 9.6 and 9.9, pp. 223, 227) as used on p. 266, and the equality of the perturbed and free full-space operator domains in Theorem 10.2, p. 258.
+Attach the remaining equivalence in the Weyl alternative (§9.2, Theorem 9.9, pp. 227–228): the endpoint Wronskian is nonzero for some pair of functions in the maximal domain exactly when every homogeneous solution is square integrable near that endpoint at one spectral parameter. Attach the separated self-adjoint boundary-domain theorem (§9.2, Theorem 9.6, p. 223), which imposes a vanishing Wronskian against a boundary vector at each limit-circle endpoint and no condition at a limit-point endpoint. In the free-channel application on p. 266, infinity is limit point for every $\ell$, zero is limit point for $\ell>0$, and the limit-circle condition at zero for $\ell=0$ uses a boundary vector equal to $r$ near zero.
 
 ## Sources
 
