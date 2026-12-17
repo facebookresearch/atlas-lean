@@ -27,9 +27,9 @@ temperature field that oscillates at the same frequency at every depth, stays bo
 and needs no initial temperature. In complex notation it is the real part of
 $X(x)\,e^{i\omega t}$ for a complex depth amplitude $X$ with $X(0) = A_0$.
 
-A field is a function of the points $(x, t)$ of $\mathbb{R}^2$, with coordinate $0$ the depth and
-coordinate $1$ the time, so that the partial derivatives along the coordinate axes give $u_t$ and
-$u_{xx}$.
+Fields are real functions on $\mathbb{R}^2$ whose coordinate $0$ is the depth and whose
+coordinate $1$ is the time, so that the partial derivatives along the coordinate axes give $u_t$
+and $u_{xx}$.
 
 ## ii. Key results
 
@@ -61,13 +61,13 @@ $\mathbb{R}^2$, where $x$ is the depth below the surface and $t$ the time. Then 
 steady periodic response of the half-line heat problem with thermal diffusivity $k$, frequency
 $\nu$ and surface amplitude $A_0$ when all of the following hold.
 
-* $k > 0$, $\nu > 0$ and $A_0 > 0$, so that $\omega > 0$ is the angular frequency of $\nu$.
+* $k > 0$, $\nu > 0$ and $A_0 > 0$; thus the angular frequency $\omega$ of $\nu$ is positive.
 * $u$ is twice continuously differentiable on the half-plane $x > 0$ and continuous on the closed
   half-plane $x \ge 0$.
 * $u$ solves the problem with the zero-mean surface temperature $A_0 \cos(\omega t)$:
   $$u_t = k\,u_{xx} \quad (x > 0), \qquad u(0, t) = A_0 \cos(\omega t) \quad (t \in \mathbb{R}),$$
-  where $u_t$ is the partial derivative of $u$ in $t$ and $u_{xx}$ the second partial derivative
-  of $u$ in $x$.
+  with $u_t$ the partial derivative of $u$ in $t$ and $u_{xx}$ its second partial derivative
+  in $x$.
 * There is a function $X : \mathbb{R} \to \mathbb{C}$ with $X(0) = A_0$, bounded as
   $x \to \infty$, such that for all $x \ge 0$ and all $t$
   $$u(x, t) = \operatorname{Re}\bigl(X(x)\,e^{i\omega t}\bigr)
