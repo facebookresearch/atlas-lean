@@ -108,8 +108,10 @@ dose is `u ≡ 0` (`isFisherKPPWeakSolution_const` and uniqueness of the state),
 every admissible dose is optimal.
 
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
-brain tumors*, arXiv:2409.17903v1 (2024), Definition 3.1, Theorems 3.1–3.4, Corollary 3.1,
-Remark 3.2, Section 4.2 and (2.4), (8.1)–(8.4), Theorems 8.1–8.3, Lemma 8.2, (8.13) and (8.14). -/
+brain tumors*, Studies in Applied Mathematics 155 (2025) e70074,
+<https://doi.org/10.1111/sapm.70074>; read as arXiv:2409.17903v1 (2024), whose numbering is used
+here: Definition 3.1, Theorems 3.1–3.4, Corollary 3.1, Remark 3.2, Section 4.2 and (2.4),
+(8.1)–(8.4), Theorems 8.1–8.3, Lemma 8.2, (8.13) and (8.14). -/
 public theorem_wanted fisherKPP_wellPosed_and_optimalRadiotherapy {d : ℕ} (hd₁ : 1 ≤ d)
     (hd₃ : d ≤ 3) {Ω : Set (E d)} (hΩ : IsSmoothBoundedDomain Ω) :
     -- 1. Local well-posedness, with the local log-entropy regularity; 2. local boundedness.
