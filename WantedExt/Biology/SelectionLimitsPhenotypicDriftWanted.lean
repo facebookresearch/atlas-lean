@@ -22,12 +22,14 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 
 Target statements for two theorems of quantitative genetics.
 
-1. **Robertson's selection limit theorem.** For an additive trait under truncation selection of
-   intensity $i$ in a population of effective size $N$, the expected total response until
-   fixation, computed from Kimura's fixation probabilities, is $R_\infty = 2 N R_1 + o(i)$ as
-   $i \to 0$, where $R_1 = i h^2 \sigma_P$ is the expected response in the first generation.
-   When $N$ is proportional to the selected proportion, $2 N R_1$ is strictly largest when half
-   of the population is selected.
+1. **Multi-locus truncation-selection limit and optimal proportion.** For an additive trait under
+   truncation selection of intensity $i$ in a population of effective size $N$, the expected
+   total response until fixation, computed from Kimura's fixation probabilities and summed over
+   loci, is $R_\infty = 2 N R_1 + o(i)$ as $i \to 0$, where $R_1 = i h^2 \sigma_P$ is the
+   expected response in the first generation. When $N$ is proportional to the selected
+   proportion, $2 N R_1$ is strictly largest when half of the population is selected. The
+   one-allele form of the first claim is stated on the page
+   *Robertson's limit of artificial selection*.
 2. **Lande's phenotypic drift and peak-shift theorem.** For the diffusion of the mean phenotype
    $\bar z$ with drift $G \, (\ln \bar W)'(\bar z)$ and infinitesimal variance $G / N_e$, where
    $G$ is the additive genetic variance, $\bar W$ the mean fitness and $N_e$ the effective
@@ -45,15 +47,13 @@ backward generator. The stochastic differential equation itself is not formalize
 ## References
 
 - A. Robertson, *A theory of limits in artificial selection*, Proc. R. Soc. Lond. B 153 (1960),
-  234–249 (not read; unverified).
-- D. S. Falconer and T. F. C. Mackay, *Introduction to Quantitative Genetics*, 4th ed., Longman,
-  Harlow, 1996, Chapter 12 (not read; unverified).
+  234–249.
 - M. Kimura, *On the probability of fixation of mutant genes in a population*, Genetics 47
-  (1962), 713–719 (not read; unverified).
+  (1962), 713–719.
 - R. Lande, *Natural selection and random genetic drift in phenotypic evolution*, Evolution 30
-  (1976), 314–334 (not read; unverified).
+  (1976), 314–334.
 - R. Lande, *Expected time for random genetic drift of a population between stable phenotypic
-  states*, Proc. Natl. Acad. Sci. USA 82 (1985), 7641–7645 (not read; unverified).
+  states*, Proc. Natl. Acad. Sci. USA 82 (1985), 7641–7645.
 -/
 
 @[expose] public section
@@ -64,9 +64,9 @@ open MathlibExt.Probability.Causality.MissingData (inverseMillsRatio)
 
 namespace WantedExt.Biology.SelectionLimitsPhenotypicDriftWanted
 
-/-! ## Robertson's selection limit theorem -/
+/-! ## Multi-locus truncation-selection limit and optimal proportion -/
 
-/-- **Robertson's selection limit theorem, as a statement to prove.**
+/-- **Multi-locus truncation-selection limit and optimal proportion, as a statement to prove.**
 
 Let $K$ be a finite set of loci. For each locus $k \in K$ let $a_k$ be a real number, the effect
 of the favored allele (half the difference between the two homozygotes), and let
@@ -87,22 +87,29 @@ let $\lambda(t) = \varphi(t) / \Phi(t)$ be the inverse Mills ratio. Then:
 
 1. $R_\infty(i) - 2 N R_1(i) = o(i)$ as $i \to 0$, that is, for every $c > 0$ the bound
    $|R_\infty(i) - 2 N R_1(i)| \le c \, |i|$ holds for all $i$ in some neighborhood of $0$;
-2. $\Phi(0) = 1 / 2$;
-3. for every real $x \neq 0$,
+2. for every real $x \neq 0$,
    $$2 M \Phi(-x) \, R_1(\lambda(-x)) < 2 M \Phi(0) \, R_1(\lambda(0)).$$
 
-In part 3, $\Phi(-x)$ is the proportion selected by truncating a standard normal score at $x$,
+In part 2, $\Phi(-x)$ is the proportion selected by truncating a standard normal score at $x$,
 $\lambda(-x)$ is the resulting selection intensity, and $M \Phi(-x)$ plays the role of an
-effective population size proportional to the selected proportion.
+effective population size proportional to the selected proportion. The one-allele form of
+part 1 is stated on the page *Robertson's limit of artificial selection*.
 
 Source: A. Robertson, *A theory of limits in artificial selection*, Proc. R. Soc. Lond. B 153
-(1960), 234–249 (not read; unverified); D. S. Falconer and T. F. C. Mackay, *Introduction to
-Quantitative Genetics*, 4th ed., Longman, Harlow, 1996, Chapter 12 (not read; unverified); for
-the formula for $u$, M. Kimura, *On the probability of fixation of mutant genes in a
-population*, Genetics 47 (1962), 713–719 (not read; unverified). The source does not prove the
-little-o statement of part 1, or the strict inequality of part 3 at every $x \neq 0$, in this
-exact form. -/
-theorem_wanted robertson_selection_limit {ι : Type*} [Fintype ι] (a p : ι → ℝ)
+(1960), 234–249. Under selection of intensity $i$ on a measured trait with phenotypic standard
+deviation $\sigma$, an allele whose two homozygotes differ by $a$ on the measured scale has
+selective advantage $i a / \sigma$, and with no interaction between loci the limit is the sum of
+the contributions of single loci (p. 243). For additive alleles and small $N i$, the total gain
+of the mean is about $2 N$ times its first-generation gain (pp. 243–244; summary item (3),
+p. 234). If a fixed number of individuals is measured and a proportion of them is kept
+as the $N$ parents, then $N i$ is that number times the standard normal density at the
+truncation point, which peaks when one half is kept, so the limit is then highest (pp. 246–247;
+summary item (7), p. 234). The formula for $u$ is the fixation probability under genic selection
+of M. Kimura, *On the probability of fixation of mutant genes in a population*, Genetics 47
+(1962), 713–719, p. 715, equations (7) to (10), with $S = 2 N s$ for a selective advantage $s$
+of each copy of the allele. The little-o form of part 1 and the strict inequality of part 2 at
+every $x \neq 0$ are this statement's own formulation of these first-order results. -/
+theorem_wanted multilocus_truncation_selection_limit {ι : Type*} [Fintype ι] (a p : ι → ℝ)
     (hp : ∀ k, p k ∈ Set.Ioo 0 1) (ha : ∃ k, a k ≠ 0) (σP N M : ℝ) (hσP : 0 < σP)
     (_hN : 0 < N) (hM : 0 < M) :
     let selectionLimit : ℝ → ℝ := fun i =>
@@ -111,7 +118,6 @@ theorem_wanted robertson_selection_limit {ι : Type*} [Fintype ι] (a p : ι →
       i * ((∑ k, 2 * p k * (1 - p k) * a k ^ 2) / σP ^ 2) * σP
     (fun i : ℝ => selectionLimit i - 2 * N * firstGenerationResponse i)
         =o[𝓝 0] (fun i : ℝ => i) ∧
-    cdf (gaussianReal 0 1) (-0) = 1 / 2 ∧
     ∀ x : ℝ, x ≠ 0 →
       2 * (M * cdf (gaussianReal 0 1) (-x)) *
           firstGenerationResponse (inverseMillsRatio (-x)) <
@@ -161,13 +167,24 @@ where $\int_x^\beta$ means $-\int_\beta^x$ when $x > \beta$. Then:
      \left( \dfrac{W(z_0)}{W(z_1)} \right)^{2 N_e}} \to 1.$$
 
 Source: R. Lande, *Natural selection and random genetic drift in phenotypic evolution*,
-Evolution 30 (1976), 314–334 (not read; unverified), for the stationary density of part 1;
-R. Lande, *Expected time for random genetic drift of a population between stable phenotypic
-states*, Proc. Natl. Acad. Sci. USA 82 (1985), 7641–7645 (not read; unverified), for the
-exponential rate $(W(z_0) / W(z_1))^{2 N_e}$ of part 3. The source does not prove the
-uniqueness clauses of parts 1 and 2, the regularity, integrability and boundary conditions used
-here, or the prefactor $2 \pi / (G \sqrt{-\ell''(z_0) \, \ell''(z_1)})$ of part 3, in this exact
-form. -/
+Evolution 30 (1976), 314–334. With the heritable variance $h^2 \sigma^2$ held constant, one
+generation of selection moves the mean phenotype by $h^2 \sigma^2$ times the derivative of the
+logarithm of mean fitness (equation (7), p. 316). In a population of effective size $N$, the
+diffusion approximation to the mean phenotype takes that change as its drift and
+$h^2 \sigma^2 / N$ as its infinitesimal variance (equation (21) and the paragraph after it,
+p. 324), and its equilibrium density is a constant multiple of mean fitness to the power $2 N$
+(equation (22), p. 324): this is the stationary density of part 1, with $G = h^2 \sigma^2$ and
+$N_e = N$. R. Lande, *Expected time for random genetic drift of a population between stable
+phenotypic states*, Proc. Natl. Acad. Sci. USA 82 (1985), 7641–7645, gives the same density
+normalized to integral $1$ (Eq. 2, p. 7642), the backward equation with the generator
+$L_{N_e}$ above for the expected time to hit either of two absorbing points, with its solution
+as a double integral (Eqs. 3a, 3b and 4, p. 7642), and in its abstract (p. 7641) the finding
+that, starting close to a local fitness maximum, the mean waiting time before a peak shift grows
+roughly exponentially with $N_e$. The uniqueness clauses of parts 1 and 2, the regularity and
+integrability hypotheses, the one-sided passage time of part 2 with its condition as
+$x \to -\infty$, and the exact asymptotic of part 3, with its rate $(W(z_0) / W(z_1))^{2 N_e}$,
+its prefactor $2 \pi / (G \sqrt{-\ell''(z_0) \, \ell''(z_1)})$ and its hypotheses, are this
+statement's own formulation. -/
 theorem_wanted lande_peak_shift_diffusion (G : ℝ) (hG : 0 < G) (W : ℝ → ℝ)
     (hW : ∀ z, 0 < W z) (hWc : ContDiff ℝ 2 W) :
     let landeDrift : ℝ → ℝ := fun z => G * deriv (fun y => Real.log (W y)) z
