@@ -92,3 +92,4 @@
 - [Mutation matrix of phase-variable genes](mutation-matrix.md)
 - [Pure mutation model](mutation-step.md)
 - [Mutation–selection model](selection-step.md)
+- [Asymptotic click rate of Muller's ratchet](asymptotic-click-rate-of-mullers-ratchet.md)

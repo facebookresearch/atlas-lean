@@ -5,3 +5,4 @@
 - [Diagonal stability and global stability of Lotka–Volterra equilibria](goh-volterra-lyapunov-diagonal-stability-implies-global-stability-of-t.md)
 - [Lotka–Volterra permanence and coexistence](permanence-and-coexistence/README.md)
 - [Random ecological webs and May's stability–complexity criterion](random-ecological-webs/README.md)
+- [Interior smoothness of carrying simplices of competitive maps](convexity-and-regularity-of-carrying-simplex.md)

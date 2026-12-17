@@ -7,3 +7,4 @@ Boolean models of gene regulatory networks under synchronous and asynchronous up
 - [Is Attractor](is-attractor.md)
 - [Is Transient](is-transient.md)
 - [Attractors via forward and backward reachability](attractors-via-forward-and-backward-reachability.md)
+- [Sharp fixed-point bounds for Boolean networks from signed interaction graphs](signed-graph-fixed-point-bounds-boolean-nets.md)
