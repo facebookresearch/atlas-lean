@@ -14,3 +14,4 @@ Automorphic forms and automorphic representations of a reductive group over a nu
 - [Eisenstein series and their meromorphic continuation](eisenstein-series.md)
 - [Automorphic representations as constituents of induced representations](automorphic-representations-as-constituents-of-induced-representations.md)
 - [Square-integrable K-finite and Z-finite functions are automorphic forms](square-integrable-automorphic-forms.md)
+- [Defining sum of an adelic Eisenstein series over the rationals](adelic-eisenstein-series-sum.md)

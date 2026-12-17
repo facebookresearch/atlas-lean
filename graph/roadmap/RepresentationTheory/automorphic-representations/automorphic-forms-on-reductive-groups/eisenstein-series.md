@@ -36,25 +36,16 @@ $\mathfrak{a}_P$ and $\mathfrak{a}_{P,\mathbb{C}}^*$ as usual.
 
 ## Expansion
 
-A good expansion has pages for the definition and absolute convergence of Eisenstein series and
-intertwining operators, for the constant term formula, for the meromorphic continuation and functional
-equations, for the automorphy of Eisenstein series, for the spectral decomposition, and for the vanishing
-lemma. The spectral decomposition should follow Langlands's route through wave packets: for a
-Paley–Wiener function $\Psi(\lambda)$ with values in a finite-dimensional subspace of the space of cuspidal data
-$\mathcal{H}^0_{P,\mathrm{cusp},\sigma}$ (which itself need not be finite-dimensional; Arthur, §12, pp. 65–66), the
-pseudo-Eisenstein series $E\psi$ of $\psi(x) = \int_{\Lambda + i\mathfrak{a}_P^*} e^{(\lambda + \rho_P)(H_P(x))} \Psi(\lambda, x)\, d\lambda$ is square integrable (Arthur's Lemma 12.2),
-the inner product formula (12.3) for two such series holds with $\Lambda$ in the cone of absolute convergence of the
-intertwining operators (Lemma 12.3), and $L^2(G(k) \backslash G(\mathbb{A}))$ is the orthogonal sum of the closed subspaces generated
-by the wave packets of the classes of cuspidal data (Lemma 12.4); the continuation and the decomposition of
-each summand then come from moving the contour in (12.3) to $i\mathfrak{a}_P^*$ and analysing the residues. These pages
-should cite Langlands's *On the functional equations satisfied by Eisenstein series* (Lecture Notes in
-Math. 544, Springer, 1976) and Mœglin–Waldspurger's *Spectral decomposition and Eisenstein series*
-(Cambridge, 1995) with locators, besides the sources below.
+Use the linked defining sum over $\mathbb Q$ via restriction of scalars from $k$ to $\mathbb Q$. Define the integrals for the standard intertwining operators and establish absolute convergence and holomorphic dependence of both the series and the intertwining integrals in the stated chamber for general discrete data. Derive the constant-term formula for cuspidal data along associated parabolics and along arbitrary parabolics, with the latter formula expressed in terms of Eisenstein series on the relevant Levi factor. Establish meromorphic continuation of the series and operators, the Eisenstein functional equation and the intertwining composition law, regularity on the imaginary axis and unitarity of the operators there, and automorphy of Eisenstein series of $K$-finite cuspidal data at regular parameters. Prove the vanishing criterion for an automorphic form whose constant terms, including its term along $G$, are orthogonal to cusp forms on the corresponding Levi factors for every translate.
+
+For the spectral decomposition, use Arthur's wave-packet construction in §12: integrate $e^{(\lambda+\rho_P)(H_P(x))}\Psi(\lambda,x)$ over $\Lambda+i\mathfrak a_P^*$ to obtain $\psi$, then form the pseudo-Eisenstein series $E\psi$. The Paley–Wiener function $\Psi$ takes values in a finite-dimensional subspace of $\mathcal H^0_{P,\mathrm{cusp},\sigma}$; the full space of cuspidal data for $\sigma$ need not be finite-dimensional. Establish square integrability (Arthur, Lemma 12.2), the inner product formula (12.3) with $\Lambda$ in the cone of absolute convergence of the intertwining operators (Lemma 12.3), and the orthogonal decomposition of Lemma 12.4 into the closed spans of packets indexed by associated classes of cuspidal data. Group the summands by the associated class of their parabolics to obtain the decomposition indexed by parabolic classes. Explain how moving the contour in (12.3) to $i\mathfrak a_P^*$ and analyzing the poles crossed gives the continuation and the decomposition within each summand, including the iterated residues that yield the residual spectrum. Give exact proof locators in Langlands’s On the Functional Equations Satisfied by Eisenstein Series (Lecture Notes in Mathematics 544, Springer, 1976) and Mœglin–Waldspurger’s Spectral Decomposition and Eisenstein Series (Cambridge University Press, 1995), alongside the existing references.
 
 ## Depends on
 
+
 - [Automorphic forms, cusp forms and automorphic representations](automorphic-forms-and-automorphic-representations.md), for automorphic forms, cusp forms and constant terms
 - [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for $H_P$, $\mathfrak{a}_P$ and the definition of Siegel sets
+- [Defining sum of an adelic Eisenstein series over the rationals](adelic-eisenstein-series-sum.md)
 
 ## Proof depends on
 
