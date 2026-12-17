@@ -16,6 +16,12 @@ The source proves (Theorem 3.1) that, for a prime $p$, submonoid membership is d
 ## Proof depends on
 
 - [A fixed rational subset of the two-dimensional lamplighter group with undecidable membership](rational-subset-membership-lamplighter-z-squared.md)
+- [Finitely generated group](../../finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
+- [Abelian group](../../../group-basics/abelian-group.md)
+- [Subgroup](../../../group-basics/subgroup.md)
+- [Index of a subgroup](../../../group-basics/cosets-index-and-normality/subgroup-index.md)
+- [Semidirect product of groups](../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 
 ## Expansion
 
