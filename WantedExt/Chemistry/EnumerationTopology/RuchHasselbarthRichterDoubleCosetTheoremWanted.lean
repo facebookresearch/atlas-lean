@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Chemistry.EnumerationTopology.LigandAssignments
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
-public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 public import Mathlib.Algebra.BigOperators.Finprod
 
 /-! # Ruch–Hässelbarth–Richter double coset theorem -/
@@ -20,68 +21,88 @@ public import Mathlib.Algebra.BigOperators.Finprod
 
 namespace WantedExt.Chemistry.EnumerationTopology
 
-/-- `Ω_λ`: ligand assignments `f : Fin n → Fin m` with `|f⁻¹(j)| = lam j` for every type `j`. -/
-def ligandAssignments (n m : ℕ) (lam : Fin m → ℕ) : Set (Fin n → Fin m) :=
-  {f | ∀ j, Nat.card {i // f i = j} = lam j}
+open Domains.Chemistry.EnumerationTopology
 
-/-- `σ` lies in the Young subgroup `S_λ = {σ | f₀ ∘ σ = f₀}` of `f₀`. -/
+/-- **Young subgroup.** For a map $f_0 : \{0, \dots, n-1\} \to \{0, \dots, m-1\}$, a permutation
+$\sigma$ of $\{0, \dots, n-1\}$ lies in the Young subgroup $S_\lambda$ of $f_0$ if
+$f_0 \circ \sigma = f_0$.
+
+Source: W. Hässelbarth and A. Kerber, *Chirality and permutational isomers*, MATCH Commun. Math.
+Comput. Chem. 61 (2009), 149–216 (§4, p. 162), where it is the stabilizer of a map of the given
+content. -/
 def InYoung {n m : ℕ} (f₀ : Fin n → Fin m) (σ : Equiv.Perm (Fin n)) : Prop := f₀ ∘ ⇑σ = f₀
 
-/-- Same isomer: `f' = f ∘ g⁻¹` for some `g ∈ G`. -/
-def rhrIsomerRel {n m : ℕ} (G : Subgroup (Equiv.Perm (Fin n))) (lam : Fin m → ℕ)
-    (f f' : ligandAssignments n m lam) : Prop :=
-  ∃ g ∈ G, (f' : Fin n → Fin m) = (f : Fin n → Fin m) ∘ ⇑g⁻¹
+/-- **Same left coset of the Young subgroup.** Permutations $\pi$ and $\pi'$ of
+$\{0, \dots, n-1\}$ lie in the same left coset of the Young subgroup of $f_0$ if
+$\pi^{-1}\pi'$ lies in it.
 
-/-- Same left coset of `S_λ`: `π⁻¹ π' ∈ S_λ`. -/
+Source: W. Hässelbarth and A. Kerber, *Chirality and permutational isomers*, MATCH Commun. Math.
+Comput. Chem. 61 (2009), 149–216 (§4, p. 162). -/
 def leftCosetRel {n m : ℕ} (f₀ : Fin n → Fin m) (π π' : Equiv.Perm (Fin n)) : Prop :=
   InYoung f₀ (π⁻¹ * π')
 
-/-- Same double coset `G π S_λ`: `π' = g π s` with `g ∈ G` and `s ∈ S_λ`. -/
+/-- **Same double coset.** For a subgroup $G$ of the permutations of $\{0, \dots, n-1\}$,
+permutations $\pi$ and $\pi'$ lie in the same double coset $G\pi S_\lambda$ if
+$\pi' = g\pi s$ for some $g \in G$ and some $s$ in the Young subgroup of $f_0$.
+
+Source: W. Hässelbarth and A. Kerber, *Chirality and permutational isomers*, MATCH Commun. Math.
+Comput. Chem. 61 (2009), 149–216 (Theorem 4.2, p. 163). -/
 def doubleCosetRel {n m : ℕ} (G : Subgroup (Equiv.Perm (Fin n))) (f₀ : Fin n → Fin m)
     (π π' : Equiv.Perm (Fin n)) : Prop :=
   ∃ g ∈ G, ∃ s, InYoung f₀ s ∧ π' = g * π * s
 
-/-- The power sum `x₁ᵏ + ⋯ + x_mᵏ`. -/
-noncomputable def rhrPowerSum (m k : ℕ) : MvPolynomial (Fin m) ℚ := ∑ j, MvPolynomial.X j ^ k
+/-- **Ruch–Hässelbarth–Richter double coset theorem.** Let $n \ge 1$, let
+$\lambda = (\lambda_0, \dots, \lambda_{m-1})$ be a composition of $n$ into $m$ positive parts,
+let $G$ be a subgroup of the permutation group $S_n$ of the sites $\{0, \dots, n-1\}$, and let
+$f_0$ be a ligand assignment of content $\lambda$, a map from the sites to
+$\{0, \dots, m-1\}$ taking each value $j$ exactly $\lambda_j$ times. Write $S_\lambda$ for the
+Young subgroup $\{\sigma : f_0 \circ \sigma = f_0\}$ and $\Omega_\lambda$ for the set of ligand
+assignments of content $\lambda$. There is a map $\varphi : S_n \to \Omega_\lambda$ with
+$\varphi(\pi) = f_0 \circ \pi^{-1}$ such that
 
-/-- `Z(G)` with `s_k = x₁ᵏ + ⋯ + x_mᵏ`: `|G|⁻¹ ∑_{g ∈ G} ∏ over the cycles of `g` (fixed points
-included) of the power sum of the cycle length. -/
-noncomputable def rhrCycleIndex {n : ℕ} (m : ℕ) (G : Subgroup (Equiv.Perm (Fin n))) :
-    MvPolynomial (Fin m) ℚ :=
-  (Nat.card G : ℚ)⁻¹ • ∑ᶠ g ∈ G, (g.partition.parts.map (rhrPowerSum m)).prod
+1. $\varphi(\sigma\pi) = \varphi(\pi) \circ \sigma^{-1}$;
+2. $\varphi$ induces a bijection from the left cosets $\pi S_\lambda$ onto $\Omega_\lambda$ and a
+   bijection from the double cosets $G\pi S_\lambda$ onto the isomers of content $\lambda$, the
+   orbits of $G$ on $\Omega_\lambda$ for the action $f \mapsto f \circ g^{-1}$;
+3. an element $g \in G$ fixes $\varphi(\pi)$ exactly when $\pi^{-1} g \pi \in S_\lambda$, and
+   $|G\pi S_\lambda| \cdot |G \cap \pi S_\lambda \pi^{-1}| = |G| \cdot |S_\lambda|$;
+4. the number of double cosets equals $|G|^{-1} \sum_{g \in G} N(g)$, where $N(g)$ is the number
+   of $f \in \Omega_\lambda$ with $f \circ g = f$, and equals the coefficient of
+   $x_0^{\lambda_0} \cdots x_{m-1}^{\lambda_{m-1}}$ in
+   $|G|^{-1} \sum_{g \in G} \prod_c p_{|c|}$, where $c$ runs over the cycles of $g$, fixed
+   points included, and $p_k = x_0^k + \dots + x_{m-1}^k$.
 
-/-- Ruch–Hässelbarth–Richter. For `n ≥ 1`, a composition `lam` of `n` into `m` positive parts,
-`G ≤ Sₙ` and `f₀ ∈ Ω_λ`: (1) `π ↦ f₀ ∘ π⁻¹` is `Sₙ`-equivariant and induces bijections
-`Sₙ/S_λ ≃ Ω_λ` and a bijection from
-the double cosets `G π S_λ` to the isomers (the `G`-orbits on `Ω_λ`);
-(2) the stabilizer in `G` of `f₀ ∘ π⁻¹` is
-`G ∩ π S_λ π⁻¹`, and `|G π S_λ| · |G ∩ π S_λ π⁻¹| = |G| |S_λ|`; (3) the number of isomers is the
-Burnside average and the coefficient of `x^λ` in `Z(G)` at power sums; for the tetrahedral
-rotation group `A₄` and four distinct ligands there are `2` isomers.
+Moreover, for the alternating group $A_4$ of the four sites $\{0, 1, 2, 3\}$ and $f_0$ the
+identity map, four distinct ligands, there are $2$ double cosets.
 
-Source: E. Ruch, W. Hässelbarth and B. Richter, *Doppelnebenklassen als Klassenbegriff und
-Nomenklaturprinzip für Isomere und ihre Abzählung*, Theor. Chim. Acta 19 (1970), 288–300,
-https://doi.org/10.1007/bf00532233. -/
+Source: W. Hässelbarth and A. Kerber, *Chirality and permutational isomers*, MATCH Commun. Math.
+Comput. Chem. 61 (2009), 149–216 (Theorem 4.2, p. 163, for the bijection with double cosets in (2);
+9.2, p. 205, for Burnside's counting in (4)). G. Pólya, *Kombinatorische Anzahlbestimmungen für
+Gruppen, Graphen und chemische Verbindungen*, Acta Math. 68 (1937), 145–254 (Nr. 57, pp. 215–216),
+for counting isomers by substituting power sums into the cycle index in (4). E. Ruch, W. Hässelbarth
+and B. Richter, *Doppelnebenklassen als Klassenbegriff und Nomenklaturprinzip für Isomere und ihre
+Abzählung*, Theor. Chim. Acta 19 (1970), 288–300, for the double coset theorem, theorem and page not
+determined (not read; unverified). The sources read do not state (1), (3) or the case of $A_4$. -/
 public theorem_wanted ruch_hasselbarth_richter_double_coset :
     (∀ (n m : ℕ) (lam : Fin m → ℕ) (G : Subgroup (Equiv.Perm (Fin n))) (f₀ : Fin n → Fin m),
-      1 ≤ n → (∀ j, 0 < lam j) → ∑ j, lam j = n → f₀ ∈ ligandAssignments n m lam →
-      ∃ φ : Equiv.Perm (Fin n) → ligandAssignments n m lam,
-        (∀ π, ((φ π : ligandAssignments n m lam) : Fin n → Fin m) = f₀ ∘ ⇑π⁻¹) ∧
-        (∀ σ π, ((φ (σ * π) : ligandAssignments n m lam) : Fin n → Fin m) =
-          ((φ π : ligandAssignments n m lam) : Fin n → Fin m) ∘ ⇑σ⁻¹) ∧
-        (∃ e : Quot (leftCosetRel f₀) ≃ ligandAssignments n m lam,
+      1 ≤ n → (∀ j, 0 < lam j) → ∑ j, lam j = n → f₀ ∈ contentMaps (Fin n) (Fin m) lam →
+      ∃ φ : Equiv.Perm (Fin n) → contentMaps (Fin n) (Fin m) lam,
+        (∀ π, (φ π : Fin n → Fin m) = f₀ ∘ ⇑π⁻¹) ∧
+        (∀ σ π, (φ (σ * π) : Fin n → Fin m) = (φ π : Fin n → Fin m) ∘ ⇑σ⁻¹) ∧
+        (∃ e : Quot (leftCosetRel f₀) ≃ contentMaps (Fin n) (Fin m) lam,
           ∀ π, e (Quot.mk _ π) = φ π) ∧
-        (∃ e : Quot (doubleCosetRel G f₀) ≃ Quot (rhrIsomerRel G lam),
+        (∃ e : Quot (doubleCosetRel G f₀) ≃ Isomers G (Fin n) (Fin m) lam,
           ∀ π, e (Quot.mk _ π) = Quot.mk _ (φ π)) ∧
-        (∀ π, ∀ g ∈ G, (((φ π : ligandAssignments n m lam) : Fin n → Fin m) ∘ ⇑g⁻¹ =
-          ((φ π : ligandAssignments n m lam) : Fin n → Fin m) ↔ InYoung f₀ (π⁻¹ * g * π))) ∧
+        (∀ π, ∀ g ∈ G, ((φ π : Fin n → Fin m) ∘ ⇑g⁻¹ = (φ π : Fin n → Fin m) ↔
+          InYoung f₀ (π⁻¹ * g * π))) ∧
         (∀ π, Nat.card {π' // doubleCosetRel G f₀ π π'} *
             Nat.card {g // g ∈ G ∧ InYoung f₀ (π⁻¹ * g * π)} =
           Nat.card G * Nat.card {σ // InYoung f₀ σ}) ∧
         (Nat.card (Quot (doubleCosetRel G f₀)) : ℚ) = (Nat.card G : ℚ)⁻¹ *
-          ∑ᶠ g ∈ G, (Nat.card {f // f ∈ ligandAssignments n m lam ∧ f ∘ ⇑g = f} : ℚ) ∧
+          ∑ᶠ g ∈ G, (Nat.card {f // f ∈ contentMaps (Fin n) (Fin m) lam ∧ f ∘ ⇑g = f} : ℚ) ∧
         (Nat.card (Quot (doubleCosetRel G f₀)) : ℚ) =
-          (rhrCycleIndex m G).coeff (Finsupp.equivFunOnFinite.symm lam)) ∧
+          ((Nat.card G : ℚ)⁻¹ • ∑ᶠ g ∈ G, MvPolynomial.psumPart (Fin m) ℚ g.partition).coeff
+            (Finsupp.equivFunOnFinite.symm lam)) ∧
     Nat.card (Quot (doubleCosetRel (alternatingGroup (Fin 4)) (id : Fin 4 → Fin 4))) = 2
 
 end WantedExt.Chemistry.EnumerationTopology
