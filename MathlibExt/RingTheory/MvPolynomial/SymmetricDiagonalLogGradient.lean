@@ -17,9 +17,9 @@ public import Mathlib.Algebra.MvPolynomial.PDeriv
 For a polynomial in $d \ge 1$ variables that is unchanged by every permutation of its variables,
 the partial derivatives in the different variables agree at each point of the diagonal. So at a
 diagonal point $(w, \dots, w)$ the logarithmic gradient $(w\,\partial_1 Q, \dots, w\,\partial_d Q)$
-is a multiple of the all-ones vector. The source states this at a root $w$ of the diagonal
-restriction $t \mapsto Q(t, \dots, t)$, and uses it to find critical points for the direction of
-the main diagonal.
+is a multiple of the all-ones vector. The source states this for complex polynomials at a root $w$
+of the diagonal restriction $t \mapsto Q(t, \dots, t)$, and uses it to find critical points for the
+direction of the main diagonal.
 
 ## Main results
 
@@ -68,8 +68,9 @@ In particular this holds when $w$ is a root of the diagonal restriction
 $\delta_Q(t) = Q(t, \dots, t)$. The multiple may be zero.
 
 Source: [R. Pemantle, M. C. Wilson and S. Melczer, *Analytic Combinatorics in Several Variables*
-(§13.7, p. 451)][pemantle2024acsv], which states it at a diagonal point whose common coordinate is a
-root of $\delta_Q$; the form without that condition, over any commutative ring, is derived here. -/
+(§13.7, p. 451)][pemantle2024acsv], which states it for complex polynomials at a diagonal point
+whose common coordinate is a root of $\delta_Q$; the form over any commutative ring and without the
+root condition is derived here. -/
 theorem diagonal_logGradient_eq_smul_one (hd : 0 < d) {Q : _root_.MvPolynomial (Fin d) R}
     (hQ : Q.IsSymmetric) (w : R) :
     (fun j => w * eval (fun _ => w) (pderiv j Q)) =
