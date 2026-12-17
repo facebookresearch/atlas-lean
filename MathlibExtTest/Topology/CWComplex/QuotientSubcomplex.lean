@@ -95,4 +95,50 @@ example {X Y : Type u} [TopologicalSpace X] [T2Space X] [TopologicalSpace Y]
   obtain ⟨K, e, _, _, hs⟩ := exists_quotientCWComplex A a q hq hk
   exact (hs n).2.1
 
+-- Use the actual quotient topology, without supplying any separation instance for the target.
+-- The class of vertices 0 and 1 can be separated from the class of the surviving vertex 2.
+example : let R := Setoid.ker collapse
+    let q := Quotient.mk R
+    q 0 = q 1 ∧ ∃ V W : Set (Quotient R), IsOpen V ∧ IsOpen W ∧ q 0 ∈ V ∧ q 2 ∈ W ∧
+      Disjoint V W := by
+  intro R q
+  let f : C(Fin 3, Quotient R) := ⟨q, continuous_quotient_mk'⟩
+  have hk : ∀ x z, f x = f z ↔ x = z ∨ x ∈ two ∧ z ∈ two := by
+    intro x z; change Quotient.mk R x = Quotient.mk R z ↔ _
+    rw [Quotient.eq]
+    change decide (x = 2) = decide (z = 2) ↔ x = z ∨ x ≠ 2 ∧ z ≠ 2
+    by_cases hx : x = 2 <;> by_cases hz : z = 2 <;> simp_all [eq_comm]
+  have := quotientT4Space two f isQuotientMap_quotient_mk' hk
+  have hne : q 0 ≠ q 2 := fun h ↦ by
+    have he := Quotient.exact h
+    change decide ((0 : Fin 3) = 2) = decide ((2 : Fin 3) = 2) at he
+    contradiction
+  exact ⟨Quotient.sound (show collapse 0 = collapse 1 by decide), t2_separation hne⟩
+
+-- Installing the named data gives access to the standard skeleton API, not just to open cells.
+-- This proves membership in the new skeleton using a representative in the old one.
+example {X Y : Type u} [TopologicalSpace X] [T2Space X] [TopologicalSpace Y]
+    [CWComplex (univ : Set X)] (A : Subcomplex (univ : Set X)) (a : A) (q : C(X, Y))
+    (hq : IsQuotientMap q) (hk : ∀ x z, q x = q z ↔ x = z ∨ x ∈ A ∧ z ∈ A) (n : ℕ) (y : Y) :
+    letI := quotientCWComplex A a q hq hk
+    letI := quotientT4Space A q hq hk
+    y ∈ skeleton (univ : Set Y) n ↔ ∃ x ∈ skeleton (univ : Set X) n, q x = y := by
+  let := quotientCWComplex A a q hq hk
+  let := quotientT4Space A q hq hk
+  change y ∈ (skeleton (univ : Set Y) n : Set Y) ↔ _
+  rw [quotientCWComplex_skeleton A a q hq hk n]; rfl
+
+-- The apex and the characteristic image of a surviving vertex compute without opening up the
+-- witness used to choose the quotient CW structure.
+example : let a : two := ⟨0, by change (0 : Fin 3) ≠ 2; decide⟩
+    ∀ (hq : IsQuotientMap collapse)
+      (hk : ∀ x z, collapse x = collapse z ↔ x = z ∨ x ∈ two ∧ z ∈ two)
+      (h : vertex 2 ∉ two.I 0), letI := quotientCWComplex two a collapse hq hk
+      map 0 (quotientCellEquiv two a collapse hq hk 0 .vertex) 0 ≠
+        map 0 (quotientCellEquiv two a collapse hq hk 0 (.kept (vertex 2) h)) 0 := by
+  intro a hq hk h
+  let := quotientCWComplex two a collapse hq hk
+  rw [quotientCellEquiv_vertex_map, quotientCellEquiv_kept_map]
+  decide
+
 end MathlibExtTest.QuotientSubcomplex
