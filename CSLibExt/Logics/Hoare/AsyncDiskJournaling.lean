@@ -13,9 +13,10 @@ public import CSLibExt.Logics.Hoare.AsyncDisk
 /-!
 # Write-ahead data journaling on the asynchronous disk model
 
-Journal records, transactions and their normal program, the journal scan that recovery uses, and
-a write-ahead data-journaling protocol on the asynchronous disk model whose normal program,
-recovery, and crash followed by recovery are given by the equations of `DataJournalingModel`.
+Journal records, transactions and their normal program, and the journal scan that recovery uses.
+`DataJournalingModel` specifies a data-journaling protocol on the asynchronous disk model by an
+equation or an equivalence for each operation, and `writeAheadDataJournaling` defines each
+operation as the right-hand side of its specification.
 -/
 
 @[expose] public section
