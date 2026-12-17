@@ -23,6 +23,8 @@ The independent-product extension plays on trees, not single paths. Its equivale
 - [One-step value equations for stochastic parity games](stochastic-parity-one-step-values.md)
 - [The fixed-point unfolding step for pLμ games](plmu-fixed-point-unfolding.md)
 - [Denotational and game semantics of pLμ coincide on all PLTSs](plmu-game-denotation-equivalence.md)
+- [Stochastic tree game arenas and branching plays](stochastic-tree-game-arena.md)
+- [Winning set of a stochastic meta-parity game](meta-parity-winning-set.md)
 - [Denotational and game semantics of pLμ⊙ under Martin's axiom](plmu-independent-product-equivalence.md)
 
 ## Sources
