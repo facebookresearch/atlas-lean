@@ -6,7 +6,7 @@ Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, B
 - [Blade-element momentum theory](blade-element-momentum-theory/README.md)
 - [Hydrostatics](hydrostatics/README.md)
 - [Laminar boundary layers](laminar-boundary-layers/README.md)
-- [Oblique shock waves](oblique-shock-waves/README.md)
+- [Compressible flow and shock waves](compressible-flow-and-shock-waves/README.md)
 - [Pipe and channel flow](pipe-and-channel-flow/README.md)
 - [Stokes settling velocity](stokes-settling-velocity/README.md)
 - [Filtration and sedimentation](filtration-and-sedimentation/README.md)
@@ -17,8 +17,6 @@ Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, B
 - [Two-phase flow in porous media](two-phase-flow-in-porous-media/README.md)
 
 - [Effective incompressible transport](effective-incompressible-transport/README.md)
-- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](perfect-gas-ports/README.md)
 - [Ensemble-averaged momentum: the exact mean momentum equation](ensemble-averaged-momentum-the-exact-mean-moment/README.md)
-- [Scalar shocks: jump relations for one-dimensional conservation laws](scalar-shocks-jump-relations-for-one-dimensional/README.md)
 - [Turbomachine rotors and actuator disks](rotor-ports/README.md)
 - [Rotational fluid motion](rotational-fluid-motion/README.md)

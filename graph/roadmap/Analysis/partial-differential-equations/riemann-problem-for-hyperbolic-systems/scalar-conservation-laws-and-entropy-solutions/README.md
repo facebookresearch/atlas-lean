@@ -24,7 +24,7 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 
 ## Related topics
 
-- [Scalar shocks: jump relations for one-dimensional conservation laws](../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/README.md)
+- [Scalar shocks: jump relations for one-dimensional conservation laws](../../../../Physics/fluid-mechanics/compressible-flow-and-shock-waves/scalar-shocks-jump-relations-for-one-dimensional/README.md)
 
 ## Sources
 

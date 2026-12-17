@@ -27,11 +27,11 @@ Isentropic supersonic counterpart to oblique shock waves, explicitly complementi
 ## Depends on
 
 - [Weak and strong branches of the attached oblique shock](weak-and-strong-oblique-shock-branches.md)
-- [Speed of sound in an ideal gas](../../waves-and-acoustics/sound-in-gases/speed-of-sound-in-an-ideal-gas.md)
+- [Speed of sound in an ideal gas](../../../waves-and-acoustics/sound-in-gases/speed-of-sound-in-an-ideal-gas.md)
 
 ## Proof depends on
 
-- [Speed of sound in an ideal gas](../../waves-and-acoustics/sound-in-gases/speed-of-sound-in-an-ideal-gas.md)
+- [Speed of sound in an ideal gas](../../../waves-and-acoustics/sound-in-gases/speed-of-sound-in-an-ideal-gas.md)
 
 ## Expansion
 

@@ -1133,7 +1133,8 @@
     {"slug": "elasticity-and-structures", "title": "Elasticity and structural mechanics", "description": "Linear elasticity and the mechanics of structures: Cauchy stress, small strain and Mohr's circle, isotropic elastic energy, Euler–Bernoulli beams and their vibration modes, the stiffness method for beams and frames, trusses and their load envelopes, plastic collapse of beams, rigid footings on elastic foundations, the compliance of an end-loaded bar and its design sensitivity, and fracture under linear elastic fracture mechanics. Fatigue crack growth, Palmgren–Miner damage, margins of safety, damage lifetimes and shaft sizing are under [fracture, fatigue damage and failure margins](../../Probability/nonparametric-survival/reliability-and-monitoring/fracture-fatigue-damage-and-failure-margins/README.md) in Nonparametric statistics and survival analysis.", "msc": ["74B05", "74A10", "74K10", "74H45", "74R10"], "subfields": []},
     {"slug": "fluid-mechanics", "title": "Fluid mechanics", "description": "Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, Bernoulli's theorem, Stokes settling, and continuum models of traffic flow with their shocks. Rotating and stratified flows of the ocean and atmosphere, water waves and open-channel hydraulics are under Earth Science.", "msc": ["76A02", "76D07", "76A30", "35L65"], "subfields": [
      {"slug": "hydrostatics", "title": "Hydrostatics", "description": "Fluids at rest under gravity: the pressure in a fluid column, the resultant force and center of pressure of a linear pressure distribution on a plane panel, and buoyancy and flotation."},
-     {"slug": "pipe-and-channel-flow", "title": "Pipe and channel flow", "description": "Steady viscous flow in pipes and between plates: plane Couette and Poiseuille flow, Hagen–Poiseuille flow in a circular pipe, the Darcy–Weisbach friction loss with its friction-factor correlations, and the flows and heads of networks of pipes."}
+     {"slug": "pipe-and-channel-flow", "title": "Pipe and channel flow", "description": "Steady viscous flow in pipes and between plates: plane Couette and Poiseuille flow, Hagen–Poiseuille flow in a circular pipe, the Darcy–Weisbach friction loss with its friction-factor correlations, and the flows and heads of networks of pipes."},
+     {"slug": "compressible-flow-and-shock-waves", "title": "Compressible flow and shock waves", "description": "Compressible flow of a perfect gas and the shocks of conservation laws: stagnation states, isentropic flow through nozzles, normal and oblique shocks, the Prandtl–Meyer expansion fan, the Rankine–Hugoniot conditions for systems of conservation laws, and the jump relations and entropy admissibility of shocks of one-dimensional scalar conservation laws such as Burgers' equation."}
     ]},
     {
       "slug": "free-boundary-water-waves",
@@ -2868,7 +2869,7 @@
   "WantedExt/Physics/QuadraticResponseHarmonicsWanted": {"to": "Physics/waves-and-acoustics", "title": "Standing waves and harmonics"},
   "WantedExt/Physics/RCWeightedIntegratedSquaredVoltageGainWanted": {"to": "Physics/quantities-and-measurement", "title": "Noise and phase-sensitive detection"},
   "WantedExt/Physics/RadialConductionResistanceWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Cylindrical insulation"},
-  "WantedExt/Physics/RankineHugoniotWanted": {"to": "Physics/fluid-mechanics", "title": "Oblique shock waves"},
+  "WantedExt/Physics/RankineHugoniotWanted": {"to": "Physics/fluid-mechanics/compressible-flow-and-shock-waves", "title": "Oblique shock waves"},
   "WantedExt/Physics/ReferencedConductorSystemWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/RefractiveIndexDiluteMediumWanted": {"to": "Physics/waves-and-acoustics", "title": "Radiation, scattering and refraction"},
   "WantedExt/Physics/RelaxationTimeDriftWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Kinetic theory, fluctuations and transport"},
@@ -25958,11 +25959,11 @@
   "PhyslibExt/FluidDynamics/Hydraulics/PoiseuilleSeries": {"to": "Physics/fluid-mechanics/pipe-and-channel-flow", "title": "Pipe-flow networks"},
   "PhyslibExt/FluidDynamics/LaminarFlowPorts": {"to": "Physics/fluid-mechanics/pipe-and-channel-flow", "title": "Bernoulli streamlines and Hagen–Poiseuille pipe flow"},
   "PhyslibExt/FluidDynamics/MolecularDimensions": {"to": "Physics/fluid-mechanics", "title": "Filtration and sedimentation"},
-  "PhyslibExt/FluidDynamics/PerfectGasPorts": {"to": "Physics/fluid-mechanics", "title": "Compressible flow of a perfect gas: stagnation, nozzles and normal shocks"},
+  "PhyslibExt/FluidDynamics/PerfectGasPorts": {"to": "Physics/fluid-mechanics/compressible-flow-and-shock-waves", "title": "Compressible flow of a perfect gas: stagnation, nozzles and normal shocks"},
   "PhyslibExt/FluidDynamics/PipeFrictionPorts": {"to": "Physics/fluid-mechanics/pipe-and-channel-flow", "title": "Guarded Darcy friction loss and its dissipated power"},
-  "PhyslibExt/FluidDynamics/PrandtlRankineHugoniot": {"to": "Physics/fluid-mechanics", "title": "Oblique shock waves"},
+  "PhyslibExt/FluidDynamics/PrandtlRankineHugoniot": {"to": "Physics/fluid-mechanics/compressible-flow-and-shock-waves", "title": "Oblique shock waves"},
   "PhyslibExt/FluidDynamics/RotorPorts": {"to": "Physics/fluid-mechanics", "title": "Turbomachine rotors and actuator disks"},
-  "PhyslibExt/FluidDynamics/ScalarShockPorts": {"to": "Physics/fluid-mechanics", "title": "Scalar shocks: jump relations for one-dimensional conservation laws"},
+  "PhyslibExt/FluidDynamics/ScalarShockPorts": {"to": "Physics/fluid-mechanics/compressible-flow-and-shock-waves", "title": "Scalar shocks: jump relations for one-dimensional conservation laws"},
   "PhyslibExt/HeatTransfer/CorrelationDomains": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Range-guarded empirical heat-transfer correlations"},
   "PhyslibExt/HeatTransfer/EnclosureRadiation": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Enclosure radiation"},
   "PhyslibExt/HeatTransfer/EnergySourceRemoval": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Energy source removal: steady slab, heated cylinder and coolant channel"},
