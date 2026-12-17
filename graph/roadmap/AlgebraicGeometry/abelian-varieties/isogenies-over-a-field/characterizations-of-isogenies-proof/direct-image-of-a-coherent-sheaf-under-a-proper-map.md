@@ -1,17 +1,8 @@
 # Direct image of a coherent sheaf under a proper map is coherent
 
-Let $\alpha \colon V \to T$ be a proper regular map of varieties over a field $k$. Then, for every
-coherent $\mathcal{O}_V$-module $\mathcal{M}$, the direct image $\alpha_* \mathcal{M}$ is a coherent
+Let $k$ be a field, let $V$ and $T$ be varieties over $k$ (schemes over $\operatorname{Spec} k$ whose structure morphisms are separated, of finite type and geometrically reduced), and let $\alpha \colon V \to T$ be a proper morphism over $k$. Then, for every
+coherent $\mathcal{O}_V$-module $M$, the direct image $\alpha_* M$ is a coherent
 $\mathcal{O}_T$-module.
-
-Source: Milne states this as established, with the projection $W \times T \to T$ for a complete
-variety $W$ as an example, and omits its proof.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Geometrically reduced variety over a field](../../../schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over $k$
 
 ## Sources
 
