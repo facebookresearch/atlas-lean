@@ -38,11 +38,33 @@ For a general covariance, Benton et al. (Appendix C, Theorem 2) add a discretiza
 
 ## Expansion
 
-A complete expansion formalizes the stochastic-localization argument of Benton et al. (2024):
-
-1. **Exact second-moment representation of the score difference.** Write $\nabla \log q_{T-t}(X_t)$ via Tweedie's formula as a conditional expectation of the clean sample $X_0$ along the reverse filtration.
-2. **Martingale covariance bound along the reverse OU path (Lemma 3).** Track the trace of the conditional covariance $\Sigma_t = \operatorname{Cov}(X_0 \mid \bar{X}_t)$ via Itô's formula, proving that $\int \operatorname{tr}(\Sigma_t)\, dt$ scales linearly with $d$ without any Lipschitz assumption on $\nabla \log q_t$.
-3. **Discretization error summation over the uniform-then-exponentially-shrinking grid.** Combine the per-step Girsanov error with the covariance integral to obtain the $O(d \log^2(1/\delta) / \varepsilon^2)$ iteration complexity.
+- Define the forward process $dX_t=-X_t\,dt+\sqrt2\,dB_t$ with $X_0\sim p_{\mathrm{data}}$ and marginals $q_t$, $\sigma_t^2=1-e^{-2t}$, the reverse process $Y_t=X_{T-t}$ solving $dY_t=\{Y_t+2\nabla\log q_{T-t}(Y_t)\}dt+\sqrt2\,dB_t'$, the approximate process $d\hat Y_t=\{\hat Y_t+2s_\theta(\hat Y_{t_k},T-t_k)\}dt+\sqrt2\,d\hat B_t$ on $[t_k,t_{k+1}]$ with $\hat Y_0\sim\pi_d$, step sizes $\gamma_k=t_{k+1}-t_k$ and marginals $p_t$, and the posterior mean $m_t(x_t)=\mathbb E[X_0\mid X_t=x_t]$ and covariance $\Sigma_t(x_t)=\operatorname{Cov}(X_0\mid X_t=x_t)$ (Benton et al., 2024, Section 1.1).
+- Define the stochastic localization process $U_s=s\xi+W_s$ with $\xi\sim p_{\mathrm{data}}$, $\mu_s=\operatorname{Law}(\xi\mid U_s)$, $a_s=\mathbb E[\xi\mid U_s]$, $A_s=\operatorname{Cov}(\mu_s)$ and $L_s=d\mu_s/dp_{\mathrm{data}}$ (Benton et al., 2024, Section 1.2).
+- Define the path measures $Q$, $P^{\pi_d}$ and $P^{q_T}$ under which $(Y_t)$ solves the reverse equation, the approximate equation started at $\pi_d$, and the approximate equation started at $q_T$, and $E_{s,t}=\mathbb E_Q\|\nabla\log q_{T-t}(Y_t)-\nabla\log q_{T-s}(Y_s)\|^2$ for $0\le s\le t<T$ (Benton et al., 2024, Section 3).
+- Prove that $(U_s)_{s\ge0}$ and $(se^{t(s)}X_{t(s)})_{s\ge0}$ with $t(s)=\frac12\log(1+s^{-1})$ have the same law (Benton et al., 2024, Appendix A).
+- Prove that $A_s(U_s)$ and $\Sigma_t(X_t)$ have the same law when $t=t(s)$ (Benton et al., 2024, Appendix A).
+- Prove that $dL_s(x)=L_s(x)(x-a_s)\cdot dW_s'$ for all $s\ge0$ (Benton et al., 2024, Appendix B, proof of Proposition 1).
+- Prove that $\frac{d}{ds}\mathbb E[A_s]=-\mathbb E[A_s^2]$ for all $s\ge0$ (Benton et al., 2024, Appendix B, proof of Proposition 2).
+- Prove that $\frac{\sigma_t^3}{2\dot\sigma_t}\frac{d}{dt}\mathbb E[\Sigma_t]=\mathbb E[\Sigma_t^2]$ for all $t>0$ (stated without proof in Benton et al., 2024, Section 1.2, Lemma 1).
+- Prove that $d(\nabla\log q_{T-t}(Y_t))=-\nabla\log q_{T-t}(Y_t)\,dt+\sqrt2\,\nabla^2\log q_{T-t}(Y_t)\cdot dB_t'$ for $t\in[0,T)$ (Benton et al., 2024, Appendix E, proof of Lemma 3).
+- Prove that $\frac{d}{dt}\mathbb E_Q\|e^t\nabla\log q_{T-t}(Y_t)-e^s\nabla\log q_{T-s}(Y_s)\|^2=2e^{2t}\mathbb E_Q\|\nabla^2\log q_{T-t}(Y_t)\|_F^2$ for $0\le s\le t<T$ (Benton et al., 2024, Section 3.1, eq. (8)).
+- Prove that $\frac{d}{dt}\mathbb E_Q[\nabla\log q_{T-s}(Y_s)\cdot\nabla\log q_{T-t}(Y_t)]=-\mathbb E_Q[\nabla\log q_{T-s}(Y_s)\cdot\nabla\log q_{T-t}(Y_t)]$ for $0\le s\le t<T$ (Benton et al., 2024, Section 3.1, eq. (9)).
+- Prove that $\frac{dE_{s,t}}{dt}=2\mathbb E_Q\|\nabla^2\log q_{T-t}(Y_t)\|_F^2-2E_{s,t}+2\mathbb E_Q[\{\nabla\log q_{T-s}(Y_s)-\nabla\log q_{T-t}(Y_t)\}\cdot\nabla\log q_{T-s}(Y_s)]$ for $0\le s\le t<T$ (Benton et al., 2024, Appendix E, proof of Lemma 4).
+- Prove that $\frac{dE_{s,t}}{dt}\le\mathbb E_Q\|\nabla\log q_{T-s}(Y_s)\|^2+2\mathbb E_Q\|\nabla^2\log q_{T-t}(Y_t)\|_F^2$ for $0\le s\le t<T$ (Benton et al., 2024, Section 3.1, eq. (11)).
+- Prove that $\nabla\log q_t(x_t)=-\sigma_t^{-2}x_t+e^{-t}\sigma_t^{-2}m_t$ for $t>0$ (Benton et al., 2024, Appendix E, proof of Lemma 5).
+- Prove that $\nabla^2\log q_t(x_t)=-\sigma_t^{-2}I+e^{-2t}\sigma_t^{-4}\Sigma_t$ for $t>0$ (Benton et al., 2024, Appendix E, proof of Lemma 5).
+- Prove that $\mathbb E_Q\|\nabla\log q_{T-s}(Y_s)\|^2\le d\sigma_{T-s}^{-2}$ for $s\in[0,T)$ (Benton et al., 2024, Appendix E, proof of Lemma 6).
+- Prove that $\mathbb E_Q\|\nabla^2\log q_{T-t}(Y_t)\|_F^2\le d\sigma_{T-t}^{-4}-\frac12\frac{d}{dr}\bigl(\sigma_{T-r}^{-4}\mathbb E[\operatorname{Tr}(\Sigma_{T-r})]\bigr)\big|_{r=t}$ for $t\in[0,T)$ (Benton et al., 2024, Appendix E, proof of Lemma 6).
+- Prove that, with $E^{(1)}_{s,t}=d\sigma_{T-s}^{-2}+2d\sigma_{T-t}^{-4}$, an index $M$ with $t_M=T-1$ and $\gamma_k\le\kappa\min\{1,T-t_{k+1}\}$ for all $k$, $\sum_{k=0}^{M-1}\int_{t_k}^{t_{k+1}}\int_{t_k}^tE^{(1)}_{t_k,s}\,ds\,dt\lesssim\kappa dT$ (Benton et al., 2024, Appendix E, proof of Lemma 7).
+- Prove that, under the same step condition, $\sum_{k=M}^{N-1}\int_{t_k}^{t_{k+1}}\int_{t_k}^tE^{(1)}_{t_k,s}\,ds\,dt\lesssim\kappa^2dN$ (Benton et al., 2024, Appendix E, proof of Lemma 7).
+- Prove that, with $E^{(2)}_{s,t}=-\frac{d}{dr}\bigl(\sigma_{T-r}^{-4}\mathbb E[\operatorname{Tr}(\Sigma_{T-r})]\bigr)\big|_{r=t}$ and the same step condition, $\sum_{k=0}^{N-1}\int_{t_k}^{t_{k+1}}\int_{t_k}^tE^{(2)}_{t_k,s}\,ds\,dt\lesssim\kappa d+\kappa^2dN$ (Benton et al., 2024, Appendix E, proof of Lemma 7).
+- Prove that, under the same step condition, $\sum_{k=0}^{N-1}\int_{t_k}^{t_{k+1}}\mathbb E_Q\|\nabla\log q_{T-t}(Y_t)-\nabla\log q_{T-t_k}(Y_{t_k})\|^2\,dt\lesssim\kappa^2dN+\kappa dT$ (Benton et al., 2024, Section 3.1, Lemma 2).
+- Prove that if $(b_t)_{t\in[0,T]}$ is adapted with $\mathbb E_Q\int_0^T\|b_s\|^2ds<\infty$, $L_t=\int_0^tb_s\,dB_s$ and $\mathbb E_Q[\mathcal E(L)_T]=1$, then $B_t-\int_0^tb_s\,ds$ is a Brownian motion under $\mathcal E(L)_TQ$ (used without proof in Benton et al., 2024, Appendix F, Proposition 6, citing Le Gall, 2016, Theorems 4.13 and 5.22).
+- Prove that if $\sum_{k=0}^{N-1}\int_{t_k}^{t_{k+1}}\mathbb E_Q\|\nabla\log q_{T-t}(Y_t)-s_\theta(Y_{t_k},T-t_k)\|^2dt<\infty$, then $\mathrm{KL}(Q\|P^{q_T})$ is at most that sum (Benton et al., 2024, Appendix F, proof of Proposition 3).
+- Prove that $\mathrm{KL}(Q\|P^{q_T})\lesssim\varepsilon_{\mathrm{score}}^2+\kappa^2dN+\kappa dT$ (Benton et al., 2024, Section 3.2, Lemma 8).
+- Prove that $\mathrm{KL}(Q\|P^{\pi_d})=\mathrm{KL}(Q\|P^{q_T})+\mathrm{KL}(q_T\|\pi_d)$ (Benton et al., 2024, Section 3.3, eq. (17)).
+- Prove that $\mathrm{KL}(q_T\|\pi_d)\lesssim de^{-2T}$ for $T\ge1$ (Benton et al., 2024, Appendix G, proof of Proposition 4).
+- Prove that $\mathrm{KL}(q_\delta\|p_{t_N})\le\mathrm{KL}(Q\|P^{\pi_d})$ (stated without proof in Benton et al., 2024, Section 3.3).
 
 ## Sources
 
