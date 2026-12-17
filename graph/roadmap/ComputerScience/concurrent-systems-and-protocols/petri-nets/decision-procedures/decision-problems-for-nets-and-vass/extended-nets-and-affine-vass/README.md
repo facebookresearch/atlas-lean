@@ -45,3 +45,5 @@ Source: Parosh Aziz Abdulla, Pritha Mahata and Richard Mayr, "Dense-Timed Petri 
 - [A large matrix entry yields powers with a doubling first entry](matrix-powers-double-first-entry.md)
 - [A four-case reduction for homogeneous 3-graphs](three-graph-four-case-reduction.md)
 - [Arbitrarily long induced paths yield an infinite path in a fixed color union](infinite-induced-path-in-color-union.md)
+- [Diagonal affine reachability reduces to coverability with twice as many counters](diagonal-reachability-to-coverability.md)
+- [Leading-one binary encoding distinguishes the words stored by two affine counters](leading-one-binary-counter-encoding.md)
