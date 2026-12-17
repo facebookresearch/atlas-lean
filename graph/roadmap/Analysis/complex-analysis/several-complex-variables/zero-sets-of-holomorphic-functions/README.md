@@ -22,3 +22,7 @@
 ## Ambient open sets
 
 - [Largest ambient open set for the graph of an exponential](largest-ambient-open-set-for-the-graph-of-an-exponential.md)
+
+## Local holomorphic graphs
+
+- [A holomorphic zero set as a graph in prescribed coordinates](a-holomorphic-zero-set-as-a-graph-in-prescribed-coordinates.md)
