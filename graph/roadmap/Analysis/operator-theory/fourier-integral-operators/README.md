@@ -18,3 +18,7 @@ Cotangent symplectic geometry, conic Lagrangian submanifolds, nondegenerate phas
 - [Duistermaat–Hörmander distinguished parametrices](duistermaat-hormander-distinguished-parametrices.md)
 - [Global principal symbol calculus, Maslov bundle, and clean FIO composition](global-fio-principal-symbol-and-maslov-bundle.md)
 - [Nirenberg–Treves condition ($\Psi$) and local solvability of principal-type operators](nirenberg-treves-condition-psi-local-solvability.md)
+- [Dencker’s truncated signed distance](dencker-signed-distance.md)
+- [Time monotonicity of Dencker’s signed distance](dencker-signed-distance-monotone.md)
+- [Dencker’s adapted metric scale](dencker-metric-scale.md)
+- [Dencker’s time weight at parameter one](dencker-temporal-weight.md)
