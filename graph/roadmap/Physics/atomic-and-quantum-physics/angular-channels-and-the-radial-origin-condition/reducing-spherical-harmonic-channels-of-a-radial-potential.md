@@ -11,8 +11,18 @@ Let $H=-\Delta+V(|x|)$ on $H^2(\mathbb R^3;\mathbb C)$. Suppose the real radial 
 
 ## Expansion
 
-Attach the polar-coordinate unitary and angular differential expression (10.17)–(10.19), the spherical-harmonic basis in Theorem 10.8, and the core reduction argument of Lemma 2.25 applied on p. 266 to the core from Theorem 10.2.
+Attach the full spherical-harmonic orthonormal basis theorem (Theorem 10.8), including the normalized angular eigenfunctions and the product-basis argument combining the fixed-order Legendre functions with the azimuthal Fourier modes. Attach the self-adjoint realization on $H^2(\mathbb R^3;\mathbb C)$ and its graph core $C_c^\infty(\mathbb R^3;\mathbb C)$ under the stated potential hypotheses (Theorem 10.2). To apply the direct-sum closure lemma as on p. 266, verify that every angular projection maps this core into itself, including smoothness at the origin, and commutes there with the Hamiltonian.
+
+## Proof depends on
+
+- [The polar-coordinate unitary in three dimensions](polar-coordinate-unitary.md)
+- [Radial and angular terms of the Laplacian](laplacian-in-polar-coordinates.md)
+- [Completeness of associated Legendre functions at fixed order](fixed-order-legendre-completeness.md)
+- [Closure over an orthogonal family of reducing subspaces](closure-of-reducing-direct-sums.md)
 
 ## Sources
 
+
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=277), 2nd ed., AMS Graduate Studies in Mathematics 157, §10.4, (10.44)–(10.48), pp. 265–266; spherical coordinates (10.16)–(10.19), p. 260, spherical-harmonic basis in Theorem 10.8, p. 263, and Theorem 10.2, p. 258.
+- Gerald Teschl, Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators, 2nd ed., American Mathematical Society, Graduate Studies in Mathematics 157 (2014), ISBN 978-1-4704-1704-8, §2.5, Lemma 2.25, p. 90.
+
