@@ -4,6 +4,7 @@ The structure theory of a finite field: its number of elements, the polynomial $
 
 - [The order of a finite field is a prime power](order-is-a-prime-power.md)
 - [Every element of a field with $q$ elements satisfies $a^q = a$](every-element-is-a-root-of-x-pow-q-sub-x.md)
+- [Realizable minimal value sets](realizable-minimal-value-sets/README.md)
 - [A field with $p^n$ elements is a splitting field of $X^{p^n} - X$ over $\mathbb{F}_p$](splitting-field-of-x-pow-q-sub-x.md)
 - [Every extension of finite fields is simple](extensions-are-simple.md)
 - [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](frobenius-is-an-automorphism.md)
