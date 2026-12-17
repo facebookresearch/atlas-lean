@@ -19,3 +19,7 @@ Undecidable, existentially undecidable and finitely undecidable theories of fiel
 - [Total residue defines the Hahn coefficient field](hahn-coefficient-field-definable.md)
 - [Polynomial from the nonpositive integer-indexed Hahn coefficients](hahn-negative-coefficient-polynomial.md)
 - [Total residue evaluates the polynomial encoded by a Hahn series](hahn-residue-polynomial-evaluation.md)
+- [Reduction modulo p in a totally ramified extension](totally-ramified-reduction-mod-p.md)
+- [Truncated addition and power-of-p divisibility](truncated-p-divisibility-structure.md)
+- [A polynomial test for bounded power-of-p divisibility](bounded-p-divisibility-polynomial-test.md)
+- [A residue-field guard for totally ramified extensions](residue-field-guard-for-total-ramification.md)

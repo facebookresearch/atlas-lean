@@ -18,11 +18,22 @@ By contrast, each finite extension of $\mathbb{Q}_p$, with a suitable cross-sect
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Reduction modulo p in a totally ramified extension](totally-ramified-reduction-mod-p.md)
+- [Truncated addition and power-of-p divisibility](truncated-p-divisibility-structure.md)
+- [A polynomial test for bounded power-of-p divisibility](bounded-p-divisibility-polynomial-test.md)
+- [A residue-field guard for totally ramified extensions](residue-field-guard-for-total-ramification.md)
 
 ## Expansion
 
-Highly ramified extensions approximate $\mathbb{F}_p((t))$ in the sense of Krasner, Kazhdan and Deligne: for $K/\mathbb{Q}_p$ totally ramified of degree $e$, $\mathcal{O}_K/(p) \cong \mathbb{F}_p[t]/(t^e)$. The proof (1) interprets the asymptotic existential theory of the truncated polynomial rings $\{\mathbb{F}_p[t]/(t^n) : n \in \mathbb{N}\}$, with a predicate for the powers of $t$, in the asymptotic $\exists\forall$-theory of the totally ramified extensions; (2) interprets truncations of $(\mathbb{N}; 0, 1, +, \mid_p)$, where $m \mid_p n$ iff $n = p^s m$ for some $s$, in those rings; and (3) shows that the asymptotic existential theory of the truncations is undecidable, using Pheidas' theorem that the Diophantine problem of $(\mathbb{N}; 0, 1, +, \mid_p)$ is undecidable, itself based on the negative solution of Hilbert's tenth problem. Finally, adding the hypothesis "the residue field is $\mathbb{F}_p$" reduces the totally ramified case to all finite extensions. This adapts Pheidas' proof that $\mathbb{F}_p((t))$ is undecidable in $L_{\mathrm{val},\times}$. Whether the theory of all finite extensions of $\mathbb{Q}_p$ is decidable in the language of rings remains open.
+The isomorphism modulo $p$ gives the truncated-ring comparison behind the Krasner–Kazhdan–Deligne approximation, and the residue-field guard transfers cofinite existential-universal truth from totally ramified extensions to all finite extensions.
+
+1. Establish the uniform translation from existential sentences of $R_N=\mathbb F_p[t]/(t^N)$, for $N\ge1$, with the named class of $t$ and the unary predicate $\{0\}\cup\{t^j:0\le j<N\}$, to existential-universal sentences of the totally ramified extensions. The translation must respect congruence modulo $p$, retain the quantifier bound for negated atoms, and pass from cofinite truth over degrees to cofinite truth over extensions using the finite, nonempty families in each degree.
+2. Establish the uniform interpretation of $I_N$ in the named-power rings. The bounded polynomial test covers ordered positive inputs below $N/3$; the full interpretation must also account for truncated addition, the named constants, and inputs excluded by the bound, including $0$ and $\infty$.
+3. Establish the reduction from the Diophantine problem for $(\mathbb N;0,1,+,\mid_p)$, where $m\mid_p n$ means $n=p^s m$ for some integer $s\ge0$, to the asymptotic existential theory of the $I_N$. This uses Pheidas’s undecidability theorem, which rests on the negative solution of Hilbert’s tenth problem, and requires bounds that prevent overflow in the truncations. Then transfer undecidability to the asymptotic existential theory of the named-power rings and apply the ring-to-field translation to the totally ramified family.
+
+The argument adapts Pheidas’s undecidability proof for $\mathbb F_p((t))$ with a cross-section. The decidability of the common theory of all finite extensions of $\mathbb Q_p$ in the pure language of rings is the separate open question recorded by Kartas.
 
 ## Sources
 
