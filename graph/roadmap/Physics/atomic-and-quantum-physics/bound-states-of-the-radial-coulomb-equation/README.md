@@ -9,3 +9,7 @@ This folder covers the reduced half-line Coulomb operator, its regular power ser
 - [Termination and square integrability at infinity](termination-and-square-integrability-at-infinity.md)
 - [Radial Coulomb eigenvalues at fixed orbital index](eigenvalues-at-fixed-orbital-index.md)
 - [Normalized Coulomb radial eigenfunctions](normalized-radial-coulomb-eigenfunctions.md)
+- [Coefficient comparison in the radial Kummer equation](kummer-series-coefficient-comparison.md)
+- [Finite product for the normalized Kummer recurrence](kummer-recurrence-finite-product.md)
+- [Square integrability of the regular Coulomb branch at zero](regular-coulomb-local-square-integrability.md)
+- [Origin boundary condition for the regular Coulomb branch at zero orbital index](regular-coulomb-origin-boundary.md)
