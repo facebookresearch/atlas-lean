@@ -26,21 +26,25 @@ for balloon rings, realizing arbitrary genus $g \ge 0$ via non-balanced stacky n
 
 ## Depends on
 
+
 - [Wrapped Fukaya categories of punctured surfaces via gentle algebras](wrapped-fukaya-category-of-punctured-surfaces-via-gentle-algebras.md)
 - [Punctured-torus holomorphic $4$-gon and $\mu^3$ non-formality witness](punctured-torus-four-gon-and-mu3-non-formality-witness.md)
+- [The Auslander order of a nodal balloon chain or ring](auslander-order-on-balloon-curves.md)
 
 ## Proof depends on
 
+
 - [Wrapped Fukaya categories of punctured surfaces via gentle algebras](wrapped-fukaya-category-of-punctured-surfaces-via-gentle-algebras.md)
 - [Punctured-torus holomorphic $4$-gon and $\mu^3$ non-formality witness](punctured-torus-four-gon-and-mu3-non-formality-witness.md)
+- [Compact circle generators for the exact Fukaya category of a punctured torus](compact-generators-for-punctured-torus.md)
+- [Arc generators for the wrapped Fukaya category of a punctured torus](wrapped-generators-for-punctured-torus.md)
+- [Cycle lengths of the commutator for the strip-gluing permutation](strip-gluing-commutator-cycles.md)
 
 ## Expansion
 
-An expansion of the Lekili–Polishchuk mirror theorems breaks into:
-
-- **Generating collections of curves and arcs on $T_d$:** identifying the $d$-gon of compact/non-compact generators of $\mathcal F(T_d)$ and $\mathcal W(T_d)$ and computing their endomorphism $A_\infty$-algebras over $\mathbb Z$ via gentle-algebra/Massey calculations;
-- **Auslander orders on nodal stacky curves (Burban–Drozd / Lekili–Polishchuk §1):** constructing the finite-global-dimension noncommutative order $\mathcal A = \operatorname{End}(\mathcal G)$ from a tilting generator on a chain or ring of weighted projective balloons;
-- **Strip-gluing matching of quiver presentations (Lekili–Polishchuk §2–3):** assembling arbitrary genus-$g$ surfaces from annuli and strips encoded by permutations $\sigma_i$, computing their HKK gentle quiver algebra, and verifying exact isomorphism with the Auslander order and its stop-removal localization.
+- **Generating collections on the punctured torus:** The compact-circle and wrapped-arc pages give the two generating collections. The integral endomorphism calculations for both collections remain: the graded algebra presentations and the higher $A_\infty$ products, including the gentle-algebra and Massey calculations needed to identify the mirror endomorphism algebras and verify compatibility with the compact-to-wrapped inclusion.
+- **Auslander orders on nodal stacky curves:** The matrix-sheaf definition gives the order on a balloon chain or ring. The finite-global-dimension argument and the construction of the full strong exceptional collection remain, together with its endomorphism-algebra presentation. This endomorphism algebra is distinct from the matrix-sheaf order itself. The treatment of chains with zero endpoint weights also requires the localization argument at the deleted ends.
+- **Strip gluing, quiver matching, and stop removal:** The commutator page gives the cycle count and lengths for the permutations dictated by the node weights. The annulus-and-strip construction for chains and rings remains, including the correspondence between cycles and marked boundary components, the genus formulas and arbitrary-genus realizations, and the graded Haiden–Katzarkov–Kontsevich quiver computation and exact identification with the endomorphism algebra of the Auslander-order generators. The localization proof must identify the objects at the stops with the corresponding Auslander-order modules, account for terminal stops when an endpoint weight is zero, and identify the quotient at the node-related stops with $D^b\operatorname{Coh}(C)$ while retaining the stops at the other terminal points.
 
 ## Sources
 
