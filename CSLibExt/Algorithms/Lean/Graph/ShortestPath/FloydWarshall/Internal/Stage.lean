@@ -45,7 +45,7 @@ lemma stageValue_realized {n : Nat} (weight : Fin n → Fin n → WithTop Int)
             simpa using hdiagonal.symm
           have hzero : distance = 0 := by simpa using hzeroCoe.symm
           subst distance
-          exact ⟨[source], weightedPath_singleton weight source,
+          exact ⟨[source], List.isChainFromTo_singleton,
             by simp [InternalVerticesBelow], by simp [pathWeight]⟩
         · simp [heq] at hdiagonal
           rw [hdiagonal] at hdistance
