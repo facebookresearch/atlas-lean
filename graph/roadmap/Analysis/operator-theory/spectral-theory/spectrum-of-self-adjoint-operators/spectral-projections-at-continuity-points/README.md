@@ -7,3 +7,6 @@ These pages cover strong resolvent limits, the bounded continuous functional cal
 - [Half-line projections at a continuity point](half-line-projections-at-a-continuity-point.md)
 - [Interval projections at two continuity points](interval-projections-at-two-continuity-points.md)
 - [Failure at an atom for diagonal matrices](failure-at-an-atom-for-diagonal-matrices.md)
+- [Uniform approximation by resolvent polynomials](uniform-resolvent-approximation.md)
+- [Strong limits for tests with a common limit at infinity](strong-limits-common-infinity-tests.md)
+- [Reduction of strong convergence to compactly supported cutoffs](strong-convergence-cutoff-reduction.md)
