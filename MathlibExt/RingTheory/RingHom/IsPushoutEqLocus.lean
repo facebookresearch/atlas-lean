@@ -919,11 +919,8 @@ private theorem L3_isIntegral_of_charpoly_invariant
     rw [map_zero, key, hP0]
   exact ⟨Q, hQm, h0⟩
 
-set_option linter.unusedVariables false in
-
 private theorem L3_isIntegral
     (hequiv : ∀ (T : Type u) [CommRing T], _root_.Equivalence (Rel s t T))
-    (hinj : Function.Injective (algebraMap C A))
     (hinv : ∀ a : A, s a = t a ↔ a ∈ Set.range (algebraMap C A))
     (hL2 : ∀ f : A, ∃ P : A[X], P.Monic ∧ (∀ i, s (P.coeff i) = t (P.coeff i)) ∧
       aeval (t f) (P.map s) = 0) :
@@ -2504,7 +2501,7 @@ private theorem local_world (C' : Type u) [CommRing C'] [Algebra C C'] [Module.F
 
   haveI : Algebra.IsIntegral C' (C' ⊗[C] A) := by
     refine L3_isIntegral (algebraMap (C' ⊗[C] A) (C' ⊗[C] B)) (t' t C' (t_comp_algebraMap hinv))
-      hequiv' hinj' hinv' fun f => ?_
+      hequiv' hinv' fun f => ?_
     refine ⟨charpoly (C' ⊗[C] A) (C' ⊗[C] B) r hr (t' t C' (t_comp_algebraMap hinv) f),
       L1_monic _ _ r hr _, coeff_charpoly_invariant (t := t' t C' (t_comp_algebraMap hinv))
         hgen' hequiv' r hr f, ?_⟩

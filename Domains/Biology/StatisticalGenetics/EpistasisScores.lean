@@ -298,6 +298,23 @@ private theorem cell_bound {O E : ℝ} (hO : 0 ≤ O) (hE : 0 ≤ E) (hpos : O �
       linarith
     · rw [heq, div_self h.ne', Real.log_one, mul_zero, sub_self]
 
+/-- For a natural number $O$ and a real $E \ge 0$ with $E > 0$ when $O \ne 0$, the deficit
+$O \ln(O/E) - (O - E)$ is nonnegative, and it is $0$ exactly when $E = O$. -/
+private theorem cell_deficit_bound {O : ℕ} {E : ℝ} (hE : 0 ≤ E) (hpos : O ≠ 0 → 0 < E) :
+    0 ≤ (O : ℝ) * Real.log (O / E) - ((O : ℝ) - E) ∧
+      ((O : ℝ) * Real.log (O / E) - ((O : ℝ) - E) = 0 ↔ E = O) := by
+  have hc := cell_bound (Nat.cast_nonneg O) hE fun h => hpos (by exact_mod_cast h)
+  exact ⟨sub_nonneg.mpr hc.1, sub_eq_zero.trans hc.2⟩
+
+/-- For natural counts $n_{ij}$ and real expected counts $E_{ij}$ indexed by finite sets, assume
+$\sum_{i,j} E_{ij} = \sum_{i,j} n_{ij}$. Then the G statistic is twice the sum of the cell
+deficits, $G = 2 \sum_{i,j} \bigl(n_{ij} \ln(n_{ij}/E_{ij}) - (n_{ij} - E_{ij})\bigr)$. -/
+private theorem gScore_eq_sum_deficit {n : ι → κ → ℕ} {E : ι → κ → ℝ}
+    (hsum : ∑ i, ∑ j, E i j = ∑ i, ∑ j, (n i j : ℝ)) :
+    gScore n E =
+      2 * ∑ i, ∑ j, ((n i j : ℝ) * Real.log (n i j / E i j) - ((n i j : ℝ) - E i j)) := by
+  simp only [gScore, Finset.sum_sub_distrib, hsum, sub_self, sub_zero]
+
 /-- **The G statistic is nonnegative.** Let $n_{ij}$ be natural numbers, the observed numbers of
 individuals with genotype combination $i$ and phenotype state $j$, for $i$ and $j$ in finite sets,
 and let $E_{ij}$ be real expected numbers with $E_{ij} \ge 0$, $E_{ij} > 0$ whenever $n_{ij} \ne 0$,
@@ -314,13 +331,9 @@ source calls a likelihood-ratio test. -/
 theorem gScore_nonneg {n : ι → κ → ℕ} {E : ι → κ → ℝ} (hE : ∀ i j, 0 ≤ E i j)
     (hpos : ∀ i j, n i j ≠ 0 → 0 < E i j)
     (hsum : ∑ i, ∑ j, E i j = ∑ i, ∑ j, (n i j : ℝ)) : 0 ≤ gScore n E := by
-  unfold gScore
-  have h2 : ∑ i, ∑ j, ((n i j : ℝ) - E i j) ≤ ∑ i, ∑ j, (n i j : ℝ) * Real.log (n i j / E i j) :=
-    Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
-      (cell_bound (Nat.cast_nonneg _) (hE i j) fun h => hpos i j (by exact_mod_cast h)).1
-  have h0 : ∑ i, ∑ j, ((n i j : ℝ) - E i j) = 0 := by
-    simp only [Finset.sum_sub_distrib, hsum, sub_self]
-  linarith
+  rw [gScore_eq_sum_deficit hsum]
+  exact mul_nonneg zero_le_two (Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ =>
+    (cell_deficit_bound (hE i j) (hpos i j)).1)
 
 /-- **The G statistic vanishes exactly at the expected numbers.** Let $n_{ij}$ be natural numbers,
 the observed numbers of individuals with genotype combination $i$ and phenotype state $j$, for $i$
@@ -336,28 +349,12 @@ theorem gScore_eq_zero_iff {n : ι → κ → ℕ} {E : ι → κ → ℝ} (hE :
     (hpos : ∀ i j, n i j ≠ 0 → 0 < E i j)
     (hsum : ∑ i, ∑ j, E i j = ∑ i, ∑ j, (n i j : ℝ)) :
     gScore n E = 0 ↔ ∀ i j, E i j = n i j := by
-  have hc := fun i j =>
-    cell_bound (Nat.cast_nonneg (n i j)) (hE i j) fun h => hpos i j (by exact_mod_cast h)
-  have h0 : ∑ i, ∑ j, ((n i j : ℝ) - E i j) = 0 := by
-    simp only [Finset.sum_sub_distrib, hsum, sub_self]
-  have hD : ∀ i j, 0 ≤ (n i j : ℝ) * Real.log (n i j / E i j) - ((n i j : ℝ) - E i j) :=
-    fun i j => sub_nonneg.mpr (hc i j).1
-  have hsplit : ∑ i, ∑ j, (n i j : ℝ) * Real.log (n i j / E i j) =
-      ∑ i, ∑ j, ((n i j : ℝ) * Real.log (n i j / E i j) - ((n i j : ℝ) - E i j)) := by
-    simp only [Finset.sum_sub_distrib] at h0 ⊢
-    linarith
-  unfold gScore
-  constructor
-  · intro h i j
-    have hz : ∑ i, ∑ j, ((n i j : ℝ) * Real.log (n i j / E i j) - ((n i j : ℝ) - E i j)) = 0 := by
-      linarith
-    have hi := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => Finset.sum_nonneg fun j _ =>
-      hD i j).1 hz i (Finset.mem_univ i)
-    have hij := (Finset.sum_eq_zero_iff_of_nonneg fun j _ => hD i j).1 hi j (Finset.mem_univ j)
-    exact (hc i j).2.1 (by linarith)
-  · intro h
-    rw [hsplit, Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ => by
-      rw [(hc i j).2.2 (h i j), sub_self], mul_zero]
+  have hc := fun i j => cell_deficit_bound (hE i j) (hpos i j)
+  rw [gScore_eq_sum_deficit hsum, mul_eq_zero, or_iff_right two_ne_zero,
+    Finset.sum_eq_zero_iff_of_nonneg fun i _ => Finset.sum_nonneg fun j _ => (hc i j).1]
+  refine forall_congr' fun i => ?_
+  rw [Finset.sum_eq_zero_iff_of_nonneg fun j _ => (hc i j).1]
+  simp only [Finset.mem_univ, forall_const, fun j => (hc i j).2]
 
 /-- The Dirichlet–multinomial marginal likelihood with all parameters $1$ on $m + 1$ categories
 is $m!/(n + m)! \prod_j c_j!$, for counts $c$ with total $n$. -/
@@ -420,16 +417,8 @@ theorem bdeuLocalScore_eq_prod_factorial {I m : ℕ} (n : Fin I → Fin (m + 1) 
     exact div_self (by positivity)
   rw [hq, hrq]
   refine Finset.prod_congr rfl fun i _ => ?_
-  have h1 : Real.Gamma ((m : ℝ) + 1) = m ! := Real.Gamma_nat_eq_factorial m
-  have h2 : Real.Gamma ((m : ℝ) + 1 + ((∑ j, n i j : ℕ) : ℝ)) = ((∑ j, n i j) + m)! := by
-    rw [← Real.Gamma_nat_eq_factorial]
-    congr 1
-    push_cast
-    ring
-  have h3 : ∀ j, Real.Gamma (1 + (n i j : ℝ)) / Real.Gamma 1 = (n i j)! := fun j => by
-    rw [Real.Gamma_one, div_one, add_comm, Real.Gamma_nat_eq_factorial]
-  rw [h1, h2]
-  simp only [h3]
+  rw [← dirichletMarginal_one, dirichletMarginal, Nat.cast_sum]
+  simp
 
 /-- **The K2 score is the marginal likelihood under uniform Dirichlet priors.** Let the genotype
 combinations $i$ range over a finite set and the phenotype states $j$ over $J = m + 1 \ge 1$

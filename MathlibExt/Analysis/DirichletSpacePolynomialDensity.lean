@@ -271,6 +271,30 @@ private lemma enorm_add_sq_le {E : Type*} [SeminormedAddCommGroup E] (a b : E) :
     _ ≤ 2 * (‖a‖ₑ ^ 2 + ‖b‖ₑ ^ 2) := by exact_mod_cast h2
     _ = 2 * ‖a‖ₑ ^ 2 + 2 * ‖b‖ₑ ^ 2 := mul_add _ _ _
 
+/-- If `G ≤ 2 A + 2 B` pointwise on the unit disc and `B` is a.e.-measurable on the disc, then
+`∫ G ≤ 2 ∫ A + 2 ∫ B`, all integrals taken over the disc. -/
+private lemma setLIntegral_le_two_add {G A B : ℂ → ℝ≥0∞}
+    (hB : AEMeasurable B (volume.restrict (ball (0 : ℂ) 1)))
+    (h : ∀ z ∈ ball (0 : ℂ) 1, G z ≤ 2 * A z + 2 * B z) :
+    ∫⁻ z in ball (0 : ℂ) 1, G z ≤
+      2 * (∫⁻ z in ball (0 : ℂ) 1, A z) + 2 * ∫⁻ z in ball (0 : ℂ) 1, B z := by
+  calc ∫⁻ z in ball (0 : ℂ) 1, G z ≤ ∫⁻ z in ball (0 : ℂ) 1, (2 * A z + 2 * B z) :=
+        setLIntegral_mono' measurableSet_ball h
+    _ = _ := by
+        rw [lintegral_add_right' _ (hB.const_mul 2), lintegral_const_mul' _ _ (by norm_num),
+          lintegral_const_mul' _ _ (by norm_num)]
+
+/-- If `G ≤ 2 A + 2 B` pointwise on the unit disc, `B` is a.e.-measurable on the disc, and `A`
+and `B` have finite integrals over the disc, then so does `G`. -/
+private lemma setLIntegral_lt_top_of_le_two_add {G A B : ℂ → ℝ≥0∞}
+    (hB : AEMeasurable B (volume.restrict (ball (0 : ℂ) 1)))
+    (h : ∀ z ∈ ball (0 : ℂ) 1, G z ≤ 2 * A z + 2 * B z)
+    (hA' : ∫⁻ z in ball (0 : ℂ) 1, A z < ∞) (hB' : ∫⁻ z in ball (0 : ℂ) 1, B z < ∞) :
+    ∫⁻ z in ball (0 : ℂ) 1, G z < ∞ := by
+  have h2 : (2 : ℝ≥0∞) < ∞ := by simp
+  exact (setLIntegral_le_two_add hB h).trans_lt
+    (ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top h2 hA', ENNReal.mul_lt_top h2 hB'⟩)
+
 /-- Functions in the Dirichlet space are square integrable on the disc. -/
 private lemma lintegral_norm_sq_lt_top {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1))
     (hf' : ∫⁻ z in ball (0 : ℂ) 1, ‖deriv f z‖ₑ ^ 2 < ∞) :
@@ -293,20 +317,10 @@ private lemma lintegral_norm_sq_lt_top {f : ℂ → ℂ} (hf : DifferentiableOn 
     gcongr
     rw [← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (hB _ hz')
-  calc ∫⁻ z in ball (0 : ℂ) 1, ‖f z‖ₑ ^ 2
-      ≤ ∫⁻ z in ball (0 : ℂ) 1,
-          (2 * ‖f z - f (((1 / 2 : ℝ) : ℂ) * z)‖ₑ ^ 2 + 2 * ENNReal.ofReal B ^ 2) :=
-        setLIntegral_mono' measurableSet_ball hpt
-    _ = 2 * (∫⁻ z in ball (0 : ℂ) 1, ‖f z - f (((1 / 2 : ℝ) : ℂ) * z)‖ₑ ^ 2) +
-          2 * ENNReal.ofReal B ^ 2 * volume (ball (0 : ℂ) 1) := by
-        rw [lintegral_add_right _ measurable_const, lintegral_const_mul' _ _ (by norm_num),
-          setLIntegral_const]
-    _ < ∞ := by
-        have h2 : (2 : ℝ≥0∞) < ∞ := by simp
-        refine ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top h2 ?_, ?_⟩
-        · exact hcrude.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf')
-        · exact ENNReal.mul_lt_top (ENNReal.mul_lt_top h2
-            (ENNReal.pow_lt_top ENNReal.ofReal_lt_top)) measure_ball_lt_top
+  refine setLIntegral_lt_top_of_le_two_add (aemeasurable_const (b := ENNReal.ofReal B ^ 2)) hpt
+    (hcrude.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf')) ?_
+  rw [setLIntegral_const]
+  exact ENNReal.mul_lt_top (ENNReal.pow_lt_top ENNReal.ofReal_lt_top) measure_ball_lt_top
 
 /-- A positive extended real `η` with `c * η ≤ ε`. -/
 private lemma exists_small (ε : ℝ≥0∞) (hε : 0 < ε) (c : ℝ≥0∞) (hc0 : c ≠ 0) (hc : c ≠ ∞) :
@@ -726,20 +740,11 @@ private lemma tendsto_dilate_mul {f ψ h : ℂ → ℂ} {M : ℝ}
         ← ENNReal.ofReal_pow (norm_nonneg _)]
       gcongr
       exact hM z hz
-    have hmh : Measurable fun z => ‖deriv h z‖ₑ ^ 2 := (measurable_deriv h).eNorm.pow_const 2
-    calc ∫⁻ z in ball (0 : ℂ) 1, ‖F z‖ₑ ^ 2
-        ≤ ∫⁻ z in ball (0 : ℂ) 1,
-            (2 * ‖deriv h z‖ₑ ^ 2 + 2 * (ENNReal.ofReal (M ^ 2) * ‖deriv f z‖ₑ ^ 2)) :=
-          setLIntegral_mono' measurableSet_ball hpt
-      _ = 2 * (∫⁻ z in ball (0 : ℂ) 1, ‖deriv h z‖ₑ ^ 2) +
-            2 * (ENNReal.ofReal (M ^ 2) * ∫⁻ z in ball (0 : ℂ) 1, ‖deriv f z‖ₑ ^ 2) := by
-          rw [lintegral_add_left (hmh.const_mul 2), lintegral_const_mul _ hmh,
-            lintegral_const_mul' _ _ (by norm_num),
-            lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-      _ < ∞ := by
-          have h2 : (2 : ℝ≥0∞) < ∞ := by simp
-          exact ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top h2 hh',
-            ENNReal.mul_lt_top h2 (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf')⟩
+    refine setLIntegral_lt_top_of_le_two_add
+      (((measurable_deriv f).eNorm.pow_const 2).const_mul (ENNReal.ofReal (M ^ 2))).aemeasurable
+      hpt hh' ?_
+    rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf'
   have hT3 := tendsto_lintegral_dilate hFm hFint
   have hA := tendsto_lintegral_dilate (measurable_deriv f) hf'
   -- first term: dominated convergence
@@ -1044,16 +1049,10 @@ private lemma enorm_sub_sq_le (x y w : ℂ) : ‖x - w‖ₑ ^ 2 ≤ 2 * ‖x - 
 private lemma lintegral_sub_sq_le (a b c : ℂ → ℂ) :
     ∫⁻ z in ball (0 : ℂ) 1, ‖deriv a z - deriv c z‖ₑ ^ 2 ≤
       2 * (∫⁻ z in ball (0 : ℂ) 1, ‖deriv a z - deriv b z‖ₑ ^ 2) +
-        2 * ∫⁻ z in ball (0 : ℂ) 1, ‖deriv b z - deriv c z‖ₑ ^ 2 := by
-  have hm : Measurable fun z => ‖deriv a z - deriv b z‖ₑ ^ 2 :=
-    ((measurable_deriv a).sub (measurable_deriv b)).eNorm.pow_const 2
-  calc ∫⁻ z in ball (0 : ℂ) 1, ‖deriv a z - deriv c z‖ₑ ^ 2
-      ≤ ∫⁻ z in ball (0 : ℂ) 1,
-          (2 * ‖deriv a z - deriv b z‖ₑ ^ 2 + 2 * ‖deriv b z - deriv c z‖ₑ ^ 2) :=
-        lintegral_mono fun z => enorm_sub_sq_le _ _ _
-    _ = _ := by
-        rw [lintegral_add_left (hm.const_mul 2), lintegral_const_mul' _ _ (by norm_num),
-          lintegral_const_mul' _ _ (by norm_num)]
+        2 * ∫⁻ z in ball (0 : ℂ) 1, ‖deriv b z - deriv c z‖ₑ ^ 2 :=
+  setLIntegral_le_two_add
+    (((measurable_deriv b).sub (measurable_deriv c)).eNorm.pow_const 2).aemeasurable
+    fun z _ => enorm_sub_sq_le (deriv a z) (deriv b z) (deriv c z)
 
 /-- The triangle inequality for the squared Dirichlet distance, with constant `2`. -/
 private lemma dist_sq_le (a b c : ℂ → ℂ) :
@@ -1074,21 +1073,10 @@ private lemma ofReal_dist_sq_eq {a b : ℂ → ℂ}
       ‖a 0 - b 0‖ₑ ^ 2 + ∫⁻ z in ball (0 : ℂ) 1, ‖deriv a z - deriv b z‖ₑ ^ 2 := by
   have hint : IntegrableOn (fun z => ‖deriv a z - deriv b z‖ ^ 2) (ball (0 : ℂ) 1) := by
     refine integrableOn_of_lintegral_lt_top ((measurable_deriv a).sub (measurable_deriv b)) ?_
-    have h1 := lintegral_lt_top_of_integrableOn ha
-    have h2 := lintegral_lt_top_of_integrableOn hb
-    have hm : Measurable fun z => ‖deriv a z‖ₑ ^ 2 := (measurable_deriv a).eNorm.pow_const 2
-    calc ∫⁻ z in ball (0 : ℂ) 1, ‖deriv a z - deriv b z‖ₑ ^ 2
-        ≤ ∫⁻ z in ball (0 : ℂ) 1, (2 * ‖deriv a z‖ₑ ^ 2 + 2 * ‖deriv b z‖ₑ ^ 2) := by
-          refine lintegral_mono fun z => ?_
-          have := enorm_sub_sq_le (deriv a z) 0 (deriv b z)
-          simpa using this
-      _ = 2 * (∫⁻ z in ball (0 : ℂ) 1, ‖deriv a z‖ₑ ^ 2) +
-            2 * ∫⁻ z in ball (0 : ℂ) 1, ‖deriv b z‖ₑ ^ 2 := by
-          rw [lintegral_add_left (hm.const_mul 2), lintegral_const_mul' _ _ (by norm_num),
-            lintegral_const_mul' _ _ (by norm_num)]
-      _ < ∞ := by
-          have h2' : (2 : ℝ≥0∞) < ∞ := by simp
-          exact ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top h2' h1, ENNReal.mul_lt_top h2' h2⟩
+    refine setLIntegral_lt_top_of_le_two_add
+      ((measurable_deriv b).eNorm.pow_const 2).aemeasurable (fun z _ => ?_)
+      (lintegral_lt_top_of_integrableOn ha) (lintegral_lt_top_of_integrableOn hb)
+    simpa using enorm_sub_sq_le (deriv a z) 0 (deriv b z)
   rw [ENNReal.ofReal_add (by positivity)
       (setIntegral_nonneg measurableSet_ball fun _ _ => by positivity),
     ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun _ => by positivity),
@@ -1164,18 +1152,12 @@ private lemma exists_poly_mul_approx {f ψ h : ℂ → ℂ} {M : ℝ}
     rw [this, eNorm_mul, mul_pow]
     gcongr
     exact hsq _ (hp 0 (mem_ball_self one_pos)).1
-  have hmf : AEMeasurable (fun z => 2 * (η'' * ‖f z‖ₑ ^ 2)) (volume.restrict (ball (0 : ℂ) 1)) :=
-    (((hf.continuousOn.aemeasurable measurableSet_ball).eNorm.pow_const 2).const_mul _).const_mul _
   have hI1 : ∫⁻ z in ball (0 : ℂ) 1, ‖deriv (fun w => p.eval w * f w) z -
       deriv (fun w => ψ (r * w) * f w) z‖ₑ ^ 2 ≤ 2 * η'' * I := by
-    calc _ ≤ ∫⁻ z in ball (0 : ℂ) 1,
-          (2 * (η'' * ‖f z‖ₑ ^ 2) + 2 * (η'' * ‖deriv f z‖ₑ ^ 2)) :=
-          setLIntegral_mono' measurableSet_ball hpt
-      _ = _ := by
-          rw [lintegral_add_left' hmf, lintegral_const_mul' (2 : ℝ≥0∞) _ (by norm_num),
-            lintegral_const_mul' (2 : ℝ≥0∞) _ (by norm_num), lintegral_const_mul' η'' _ hη''top,
-            lintegral_const_mul' η'' _ hη''top, hI]
-          ring
+    refine (setLIntegral_le_two_add
+      (((measurable_deriv f).eNorm.pow_const 2).const_mul η'').aemeasurable hpt).trans_eq ?_
+    rw [lintegral_const_mul' η'' _ hη''top, lintegral_const_mul' η'' _ hη''top, hI]
+    ring
   have hsplit := lintegral_sub_sq_le (fun w => p.eval w * f w) (fun w => ψ (r * w) * f w) h
   calc ‖p.eval 0 * f 0 - h 0‖ₑ ^ 2 +
         ∫⁻ z in ball (0 : ℂ) 1, ‖deriv (fun w => p.eval w * f w) z - deriv h z‖ₑ ^ 2

@@ -234,6 +234,15 @@ private def shiftSeq (E : ℕ → ℂ) : ℕ → ℂ
   | 0 => 0
   | j + 1 => E j
 
+/-- For complex sequences `u` and `E` and any `j : ℕ`, the sum of `u k * shiftSeq E (j - k)`
+over `k ∈ range (j + 1)` equals the sum of `u k * E (j - 1 - k)` over `k ∈ range j`. -/
+private theorem sum_mul_shiftSeq (u E : ℕ → ℂ) (j : ℕ) :
+    ∑ k ∈ range (j + 1), u k * shiftSeq E (j - k) = ∑ k ∈ range j, u k * E (j - 1 - k) := by
+  rw [Finset.sum_range_succ, Nat.sub_self, shiftSeq, mul_zero, add_zero]
+  refine Finset.sum_congr rfl fun k hk ↦ ?_
+  have hk' : j - k = (j - 1 - k) + 1 := by have := Finset.mem_range.1 hk; omega
+  rw [hk', shiftSeq]
+
 /-- If `m E m = ∑_{k=1}^m C k E (m - k)`, then `b m = E m - x E (m - 1)` (the coefficients of
 `(1 - x z) ∑ E m z^m`) satisfies `m b m = ∑_{k=1}^m (C k - x^k) b (m - k)`. -/
 private theorem shift_rec (C E : ℕ → ℂ) (x : ℂ)
@@ -247,16 +256,6 @@ private theorem shift_rec (C E : ℕ → ℂ) (x : ℂ)
     have h1 := hrec (j + 1)
     have h2 := hrec j
     simp only [Nat.add_sub_cancel] at h1
-    have hsh0 : shiftSeq E 0 = 0 := rfl
-    have hshift : ∀ k ∈ range j, shiftSeq E (j - k) = E (j - 1 - k) := by
-      intro k hk
-      have hk' : j - k = (j - 1 - k) + 1 := by have := Finset.mem_range.1 hk; omega
-      rw [hk']
-      rfl
-    have hS2 : ∑ k ∈ range (j + 1), C (k + 1) * shiftSeq E (j - k) =
-        ∑ k ∈ range j, C (k + 1) * E (j - 1 - k) := by
-      rw [Finset.sum_range_succ, Nat.sub_self, hsh0, mul_zero, add_zero]
-      exact Finset.sum_congr rfl fun k hk ↦ by rw [hshift k hk]
     have hS3 : ∑ k ∈ range (j + 1), x ^ (k + 1) * E (j - k) =
         ∑ k ∈ range j, x ^ (k + 2) * E (j - 1 - k) + x * E j := by
       rw [Finset.sum_range_succ']
@@ -264,10 +263,6 @@ private theorem shift_rec (C E : ℕ → ℂ) (x : ℂ)
       congr 1
       refine Finset.sum_congr rfl fun k _ ↦ ?_
       rw [show j - (k + 1) = j - 1 - k by omega]
-    have hS4 : ∑ k ∈ range (j + 1), x ^ (k + 1) * shiftSeq E (j - k) =
-        ∑ k ∈ range j, x ^ (k + 1) * E (j - 1 - k) := by
-      rw [Finset.sum_range_succ, Nat.sub_self, hsh0, mul_zero, add_zero]
-      exact Finset.sum_congr rfl fun k hk ↦ by rw [hshift k hk]
     have hS4' : ∑ k ∈ range j, x ^ (k + 2) * E (j - 1 - k) =
         x * ∑ k ∈ range j, x ^ (k + 1) * E (j - 1 - k) := by
       rw [Finset.mul_sum]
@@ -281,7 +276,8 @@ private theorem shift_rec (C E : ℕ → ℂ) (x : ℂ)
       simp only [Nat.add_sub_cancel, Finset.mul_sum, ← Finset.sum_sub_distrib,
         ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun k _ ↦ by ring
-    rw [hexp, hS2, hS3, hS4, ← h1, ← h2, hS4']
+    rw [hexp, sum_mul_shiftSeq (fun k ↦ C (k + 1)) E j, hS3,
+      sum_mul_shiftSeq (fun k ↦ x ^ (k + 1)) E j, ← h1, ← h2, hS4']
     simp only [shiftSeq]
     push_cast
     ring

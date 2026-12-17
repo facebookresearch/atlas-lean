@@ -362,21 +362,6 @@ theorem finValidWith_apply {C : Finset (Finset (Formula Atom)) →
   exact (satisfies_finModel_iff _ _ _ s phi).mpr
     (h _ hU (filtrationWorlds_nonempty M phi) R (Finset.mem_powerset.mpr hRsub) hC s.1 s.2)
 
-theorem lemmonRel_subset {World : Type v} (M : KripkeModel World Atom) (phi : Formula Atom) :
-    lemmonRel M phi ⊆ filtrationWorlds M phi ×ˢ filtrationWorlds M phi := by
-  classical
-  exact Finset.filter_subset _ _
-
-theorem s5Rel_subset {World : Type v} (M : KripkeModel World Atom) (phi : Formula Atom) :
-    s5Rel M phi ⊆ filtrationWorlds M phi ×ˢ filtrationWorlds M phi := by
-  classical
-  exact Finset.filter_subset _ _
-
-theorem filtrationRel_subset {World : Type v} (M : KripkeModel World Atom) (phi : Formula Atom) :
-    filtrationRel M phi ⊆ filtrationWorlds M phi ×ˢ filtrationWorlds M phi := by
-  classical
-  exact Finset.filter_subset _ _
-
 variable {phi : Formula Atom}
 
 /-- **T-provability via finite reflexive models.** A modal formula $\varphi$ is a theorem of T
@@ -394,7 +379,8 @@ theorem derivable_T_iff_finValidWith : Derivable Axioms.T phi ↔ FinValidWith F
     obtain ⟨W, M, w, hrefl, hw⟩ := exists_not_satisfies_of_not_derivable_T hd
     have hR := isFiltration_filtrationRel M phi
     exact not_valid_finModel_of_isFiltration M phi hR hw
-      (finValidWith_apply h M (filtrationRel_subset M phi) (finRefl_of_isFiltration M phi hR hrefl))
+      (finValidWith_apply h M (by classical exact Finset.filter_subset _ _)
+        (finRefl_of_isFiltration M phi hR hrefl))
 
 /-- **S4-provability via finite reflexive transitive models.** A modal formula $\varphi$ is a
 theorem of S4 if and only if, for every nonempty set $U$ of subsets of $\mathrm{sub}(\varphi)$,
@@ -413,7 +399,7 @@ theorem derivable_S4_iff_finValidWith :
     obtain ⟨W, M, w, ⟨hrefl, htrans⟩, hw⟩ := exists_not_satisfies_of_not_derivable_S4 hd
     have hR := isFiltration_lemmonRel M phi htrans
     exact not_valid_finModel_of_isFiltration M phi hR hw
-      (finValidWith_apply h M (lemmonRel_subset M phi)
+      (finValidWith_apply h M (by classical exact Finset.filter_subset _ _)
         ⟨finRefl_of_isFiltration M phi hR hrefl, finTrans_lemmonRel M phi⟩)
 
 /-- **S5-provability via finite equivalence models.** A modal formula $\varphi$ is a theorem of
@@ -434,7 +420,7 @@ theorem derivable_S5_iff_finValidWith :
     obtain ⟨W, M, w, hequiv, hw⟩ := exists_not_satisfies_of_not_derivable_S5 hd
     have hR := isFiltration_s5Rel M phi hequiv
     exact not_valid_finModel_of_isFiltration M phi hR hw
-      (finValidWith_apply h M (s5Rel_subset M phi)
+      (finValidWith_apply h M (by classical exact Finset.filter_subset _ _)
         ⟨finRefl_of_isFiltration M phi hR hequiv.refl, finSymm_s5Rel M phi, finTrans_s5Rel M phi⟩)
 
 /-- **Decidability of T.** -/

@@ -83,19 +83,11 @@ private theorem regionEquiv_sat {C : Type*} (c : C → ℕ)
   induction g with
   | tt => exact Iff.rfl
   | ff => exact Iff.rfl
-  | le x k =>
+  | le x k | lt x k =>
     obtain ⟨hk0, hkc⟩ := hb x k ⟨rfl, rfl⟩
-    have hk : (k.toNat : ℤ) = k := Int.toNat_of_nonneg hk0
-    have hkn : k.toNat ≤ c x := by omega
-    have he : (k.toNat : ℝ) = (k : ℝ) := by exact_mod_cast hk
-    simpa only [ClockConstraint.Sat, he] using (regionEquiv_cmp_nat x k.toNat h hkn).1
-  | lt x k =>
-    obtain ⟨hk0, hkc⟩ := hb x k ⟨rfl, rfl⟩
-    have hk : (k.toNat : ℤ) = k := Int.toNat_of_nonneg hk0
-    have hkn : k.toNat ≤ c x := by omega
-    have he : (k.toNat : ℝ) = (k : ℝ) := by exact_mod_cast hk
-    simpa only [ClockConstraint.Sat, he] using
-      (regionEquiv_cmp_nat x k.toNat h hkn).2.2.1
+    lift k to ℕ using hk0
+    have hcmp := regionEquiv_cmp_nat x k h (by omega)
+    simp [ClockConstraint.Sat, hcmp]
   | and g g' ih ih' =>
     exact and_congr (ih (fun x k hk => hb x k (Or.inl hk)))
       (ih' (fun x k hk => hb x k (Or.inr hk)))

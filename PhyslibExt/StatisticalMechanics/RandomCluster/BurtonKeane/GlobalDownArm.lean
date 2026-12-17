@@ -231,6 +231,15 @@ lemma bc31_removeSite_notConnected_self {x a : Site d} (ω : ConfigSpace (Sym2 (
   obtain ⟨w⟩ := h
   exact arc_walk_avoids_x hax w (by simp)
 
+/-- If every trifurcation of `B_n` satisfies `P`, then a site `z` with `¬ P z` is not in
+`tfc_trifFinset ω n`. -/
+private lemma bc31_not_mem_trifFinset_of_cover {ω : ConfigSpace (Sym2 (Site d))} {n : ℕ}
+    {P : Site d → Prop} (hcover : ∀ x, x ∈ box d n → IsTrifurcation d ω x → P x) {z : Site d}
+    (hz : ¬ P z) : z ∉ tfc_trifFinset ω n := by
+  intro hzT
+  rw [tfc_mem_trifFinset] at hzT
+  exact hz (hcover z hzT.1 hzT.2)
+
 lemma bc31_globalCutDownArmData_of_uniqueTrif_singleCut
     (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (rank : Site d → ℕ ×ₗ ℕ)
     {x₀ a : Site d} (hx0box : x₀ ∈ box d n) (htri0 : IsTrifurcation d ω x₀)
@@ -242,11 +251,8 @@ lemma bc31_globalCutDownArmData_of_uniqueTrif_singleCut
   refine ⟨fun _ => a, ?_, ?_⟩
   · intro x hxbox htri
     obtain rfl := huniq x hxbox htri
-    refine ⟨habox, haconn, hainf, ?_⟩
-    intro z hz hzT
-    rw [tfc_mem_trifFinset] at hzT
-    have hzx0 : z = x := huniq z hzT.1 hzT.2
-    rw [hzx0] at hz
+    refine ⟨habox, haconn, hainf, fun z hz => bc31_not_mem_trifFinset_of_cover huniq ?_⟩
+    rintro rfl
     exact bc31_removeSite_notConnected_self ω hax0 hz
   · intro x hxbox htri y hybox htriy hxy _ _
     have h1 := huniq x hxbox htri
@@ -303,13 +309,8 @@ lemma bc31_TfreeDownArmData_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n 
   refine ⟨b, ?_, ?_⟩
   · have hTfree : ∀ {a : Site d},
         (∀ z, Connected d (removeSite a ω) (b a) z → z ≠ x₀ ∧ z ≠ m ∧ z ≠ g) →
-        (∀ z, Connected d (removeSite a ω) (b a) z → z ∉ tfc_trifFinset ω n) := by
-      intro a hne z hz hzT
-      rw [tfc_mem_trifFinset] at hzT
-      rcases hthree z hzT.1 hzT.2 with rfl | rfl | rfl
-      · exact (hne z hz).1 rfl
-      · exact (hne z hz).2.1 rfl
-      · exact (hne z hz).2.2 rfl
+        (∀ z, Connected d (removeSite a ω) (b a) z → z ∉ tfc_trifFinset ω n) :=
+      fun hne z hz => bc31_not_mem_trifFinset_of_cover hthree (by simpa [not_or] using hne z hz)
     intro x hxbox htri
     rcases hthree x hxbox htri with rfl | rfl | rfl
     · exact ⟨hbx0.1, hbx0.2.1, hbx0.2.2.1, hTfree hbx0.2.2.2⟩
@@ -362,13 +363,8 @@ lemma bc31_TfreeDownArmData_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     simp only [hrank, ite_eq_right hne, dite_eq_left hex, hchoose]
   have hTfree : ∀ {a : Site d},
       (∀ z, Connected d (removeSite a ω) (b a) z → z ≠ x₀ ∧ ∀ i, z ≠ y i) →
-      (∀ z, Connected d (removeSite a ω) (b a) z → z ∉ tfc_trifFinset ω n) := by
-    intro a hne z hz hzT
-    rw [tfc_mem_trifFinset] at hzT
-    have hnez := hne z hz
-    rcases hsingle z hzT.1 hzT.2 with rfl | ⟨i, rfl⟩
-    · exact hnez.1 rfl
-    · exact hnez.2 i rfl
+      (∀ z, Connected d (removeSite a ω) (b a) z → z ∉ tfc_trifFinset ω n) :=
+    fun hne z hz => bc31_not_mem_trifFinset_of_cover hsingle (by simpa [not_or] using hne z hz)
   refine ⟨b, ?_, ?_⟩
   · intro x hxbox htri
     rcases hsingle x hxbox htri with rfl | ⟨i, rfl⟩

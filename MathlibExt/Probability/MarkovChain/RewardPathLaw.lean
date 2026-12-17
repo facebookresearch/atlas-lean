@@ -325,7 +325,7 @@ theorem lintegral_pathLaw_succ [∀ i j, IsFiniteMeasure (q i j)] (n : ℕ) (s :
 
 -- First-step formula for real integrands, when the integrand along each first transition is
 -- integrable.
-theorem integral_pathLaw_succ [∀ i j, IsFiniteMeasure (q i j)] (hP : ∀ i j, 0 ≤ P i j)
+theorem integral_pathLaw_succ (hP : ∀ i j, 0 ≤ P i j)
     (n : ℕ) (s : S) {F : (Fin (n + 2) → S) × (Fin (n + 1) → ℝ) → ℝ} (hF : Measurable F)
     (hint : ∀ s', Integrable (fun z => F (consStep s z)) ((q s' s).prod (pathLaw P q n s'))) :
     ∫ z, F z ∂pathLaw P q (n + 1) s =

@@ -13,6 +13,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Module.LinearMap.Basic
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Card
+import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -224,22 +225,6 @@ theorem mobiusCoeff_empty (v : CoopGame Player) : mobiusCoeff v ∅ = 0 := by
   simp [mobiusCoeff, Finset.powerset_empty, Finset.coe_empty, v.empty]
 
 omit [Fintype Player] in
-/-- Alternating sum over a powerset. -/
-private theorem sum_powerset_neg_one_pow_card (M : Finset Player) :
-    ∑ U ∈ M.powerset, (-1 : ℝ) ^ U.card = (if M = ∅ then 1 else 0) := by
-  by_cases hM : M = ∅
-  · subst hM
-    simp [Finset.powerset_empty]
-  · have h := Finset.prod_add (fun _ => (-1 : ℝ)) (fun _ => (1 : ℝ)) M
-    simp only [Finset.prod_const, mul_one, one_pow] at h
-    have hne : M.Nonempty := Finset.nonempty_iff_ne_empty.mpr hM
-    have hcard : M.card ≠ 0 := Finset.card_ne_zero.mpr hne
-    have hbase : (-1 : ℝ) + 1 = 0 := by ring
-    rw [hbase, zero_pow hcard] at h
-    rw [ite_eq_right hM]
-    exact h.symm
-
-omit [Fintype Player] in
 /-- Inner Möbius sum: summing the kernel over `T` with `R ⊆ T ⊆ S` picks out `R = S`. -/
 private theorem inner_mobius_sum (S R : Finset Player) (hR : R ∈ S.powerset) :
     ∑ T ∈ S.powerset.filter (fun T => R ⊆ T), (-1 : ℝ) ^ (T.card - R.card)
@@ -284,7 +269,10 @@ private theorem inner_mobius_sum (S R : Finset Player) (hR : R ∈ S.powerset) :
       rw [Finset.mem_filter] at hT
       show (-1 : ℝ) ^ (T.card - R.card) = (-1 : ℝ) ^ (T \ R).card
       rw [Finset.card_sdiff_of_subset hT.2]
-  rw [hsum, sum_powerset_neg_one_pow_card]
+  have hcard :
+      ∑ U ∈ (S \ R).powerset, (-1 : ℝ) ^ U.card = if S \ R = ∅ then 1 else 0 := by
+    exact_mod_cast Finset.sum_powerset_neg_one_pow_card (x := S \ R)
+  rw [hsum, hcard]
   have hiff : (S \ R = ∅) ↔ (R = S) := by
     constructor
     · intro h
