@@ -127,8 +127,8 @@ and its Applications 420 (2007), 441–448, https://doi.org/10.1016/j.laa.2006.0
 (not read; unverified), as cited in E. Bérczi-Kovács and A. Frank, *A network flow approach to a
 common generalization of Clar and Fries numbers*, Discrete Mathematics 347 (2024), 114145,
 https://doi.org/10.1016/j.disc.2024.114145, read as arXiv:2307.03285v2, §1, p. 2, which notes that
-the dual polyhedron is then integral as well; the min–max formula is derived here from the duality
-theorem of linear programming. -/
+the dual polyhedron is then integral as well. The cited sources do not state the min–max formula in
+this form; it is part of the statement to prove. -/
 public theorem_wanted clarFries_duality (B : BenzenoidSystem) (hK : 0 < kekuleCount B.graph) :
     IsLeast {a : ℝ | ∃ w : B.Vertex → ℝ,
       (∀ s : B.Hexagon,
@@ -138,24 +138,24 @@ public theorem_wanted clarFries_duality (B : BenzenoidSystem) (hK : 0 < kekuleCo
 /-- Clar–Fries, part 4: every benzenoid system $B$ with $K(B) > 0$ has
 $\mathrm{Cl}(B) \le \mathrm{Fr}(B)$.
 
-Source: derived here from the definitions in E. Bérczi-Kovács and A. Frank, *A network flow approach
-to a common generalization of Clar and Fries numbers*, Discrete Mathematics 347 (2024), 114145,
-https://doi.org/10.1016/j.disc.2024.114145, read as arXiv:2307.03285v2, §1, p. 2: every Clar set is
-a Fries set. -/
+Source: E. Bérczi-Kovács and A. Frank, *A network flow approach to a common generalization of Clar
+and Fries numbers*, Discrete Mathematics 347 (2024), 114145,
+https://doi.org/10.1016/j.disc.2024.114145, read as arXiv:2307.03285v2, §1, p. 2, for the
+definitions of Clar and Fries sets. The cited source does not state this inequality explicitly; it
+is part of the statement to prove. -/
 public theorem_wanted clarNumber_le_friesNumber (B : BenzenoidSystem)
     (hK : 0 < kekuleCount B.graph) : B.clarNumber ≤ B.friesNumber
 
 /-- For a benzenoid system $B$ with $K(B) = 0$, no vector $z$ with all entries $0$ or $1$
 satisfies $\mathbf A z = \mathbf 1$.
 
-Source: derived here: a solution with entries $0$ or $1$ selects disjoint hexagons and a perfect
-matching of the remaining vertices, which together with a perfect matching of each selected hexagon
-gives a perfect matching of $B$; the program is that of P. Hansen and M. Zheng, *The Clar number of
-a benzenoid hydrocarbon and linear programming*, Journal of Mathematical Chemistry 15 (1994),
-93–107, https://doi.org/10.1007/bf01277551 (not read; unverified), as cited in E. Bérczi-Kovács and
-A. Frank, *A network flow approach to a common generalization of Clar and Fries numbers*, Discrete
-Mathematics 347 (2024), 114145, https://doi.org/10.1016/j.disc.2024.114145, read as
-arXiv:2307.03285v2, §1, p. 2. -/
+Source: P. Hansen and M. Zheng, *The Clar number of a benzenoid hydrocarbon and linear programming*,
+Journal of Mathematical Chemistry 15 (1994), 93–107, https://doi.org/10.1007/bf01277551 (not read;
+unverified), as cited in E. Bérczi-Kovács and A. Frank, *A network flow approach to a common
+generalization of Clar and Fries numbers*, Discrete Mathematics 347 (2024), 114145,
+https://doi.org/10.1016/j.disc.2024.114145, read as arXiv:2307.03285v2, §1, p. 2, for the linear
+program. The cited sources do not state this infeasibility clause explicitly; it is part of the
+statement to prove. -/
 public theorem_wanted clarFries_infeasible (B : BenzenoidSystem) [DecidableRel B.graph.Adj]
     (hK : kekuleCount B.graph = 0) :
     ¬ ∃ z : B.Hexagon ⊕ B.graph.edgeSet → ℤ, (∀ c, z c = 0 ∨ z c = 1) ∧

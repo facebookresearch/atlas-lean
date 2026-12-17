@@ -63,7 +63,8 @@ Transactions 91 (1995), 4037, https://doi.org/10.1039/ft9959104037, read as arXi
 number of atoms by $3$; D. Ye, Z. Qi and H. Zhang, *On $k$-resonant fullerene graphs*, SIAM Journal
 on Discrete Mathematics 23 (2009), 1023–1044, https://doi.org/10.1137/080712763, read as
 arXiv:0801.1483v2, §3, p. 4, which notes that the leapfrog of a fullerene graph is a fullerene
-graph; the counts of pentagons and hexagons are derived here. -/
+graph. The cited sources do not state the counts of pentagons and hexagons explicitly; they are part
+of the statement to prove. -/
 public theorem_wanted leapfrog_isFullerene {V : Type*} (F : FullereneGraph V) :
     ∃ L : FullereneGraph (LeapfrogVertex F.toCubicPolyhedron),
       L.graph = leapfrogGraph F.toCubicPolyhedron ∧
@@ -84,8 +85,8 @@ Mathematics 23 (2009), 1023–1044, https://doi.org/10.1137/080712763, read as a
 pp. 4–5, which describes the perfect matching $M_0$ of the leapfrog formed by the edges crossing the
 edges of the original graph, proves in Lemma 3.1 that every face not lying inside a face of the
 original graph alternates for $M_0$, and describes a Fries structure as a perfect matching
-alternating on the largest possible number $n/3$ of hexagons; the other conditions on $M$ are
-derived here. -/
+alternating on the largest possible number $n/3$ of hexagons. The cited source does not state the
+remaining conditions on $M$ in this form; they are part of the statement to prove. -/
 public theorem_wanted leapfrog_kekule_fries {V : Type*} (F : FullereneGraph V)
     (L : FullereneGraph (LeapfrogVertex F.toCubicPolyhedron))
     (hL : L.graph = leapfrogGraph F.toCubicPolyhedron) :
@@ -122,10 +123,8 @@ public theorem_wanted leapfrog_closedShell {V : Type*} (P : CubicPolyhedron V)
 /-- For a cubic polyhedron with four vertices, fewer than $6$ eigenvalues of the adjacency matrix
 of its leapfrog graph, counted with multiplicity, are positive, and $0$ is an eigenvalue of it.
 
-Source: derived here: the graph of a cubic polyhedron with four vertices is the complete graph on
-four vertices, whose faces are its four triangles, and its leapfrog is the truncated tetrahedron,
-whose adjacency matrix, computed here, has the eigenvalues $3$, $2$, $0$, $-1$ and $-2$ with
-multiplicities $1$, $3$, $2$, $3$ and $3$. -/
+Source: the cited sources do not state this four-vertex example or its leapfrog spectrum; it is part
+of the statement to prove. -/
 public theorem_wanted leapfrog_tetrahedron {V : Type*} (P : CubicPolyhedron V)
     (hP : Nat.card V = 4) [Fintype (LeapfrogVertex P)] [DecidableEq (LeapfrogVertex P)]
     [DecidableRel (leapfrogGraph P).Adj] :
@@ -136,10 +135,10 @@ public theorem_wanted leapfrog_tetrahedron {V : Type*} (P : CubicPolyhedron V)
 /-- For a fullerene graph with $20$ vertices, exactly $30$ eigenvalues of the adjacency matrix of
 its leapfrog graph, counted with multiplicity, are positive and exactly $30$ are negative.
 
-Source: derived here: the dodecahedron is the fullerene graph with $20$ vertices (D. Ye, Z. Qi and
-H. Zhang, *On $k$-resonant fullerene graphs*, SIAM Journal on Discrete Mathematics 23 (2009),
-1023–1044, https://doi.org/10.1137/080712763, read as arXiv:0801.1483v2, §1, p. 1), and the
-adjacency matrix of its leapfrog, computed here, has $30$ positive and $30$ negative eigenvalues. -/
+Source: D. Ye, Z. Qi and H. Zhang, *On $k$-resonant fullerene graphs*, SIAM Journal on Discrete
+Mathematics 23 (2009), 1023–1044, https://doi.org/10.1137/080712763, read as arXiv:0801.1483v2, §1,
+p. 1, for the dodecahedron as the fullerene graph with $20$ vertices. The cited sources do not state
+the eigenvalue-sign counts of its leapfrog explicitly; they are part of the statement to prove. -/
 public theorem_wanted leapfrog_dodecahedron {V : Type*} (F : FullereneGraph V)
     (hF : Nat.card V = 20) [Fintype (LeapfrogVertex F.toCubicPolyhedron)]
     [DecidableEq (LeapfrogVertex F.toCubicPolyhedron)]

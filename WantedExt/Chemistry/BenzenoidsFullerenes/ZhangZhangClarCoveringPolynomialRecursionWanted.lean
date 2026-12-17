@@ -64,8 +64,8 @@ Computation of the Zhang–Zhang Polynomial of Benzenoids*, MATCH Communications
 in Computer Chemistry 68 (2012), 3–30,
 https://match.pmf.kg.ac.rs/electronic_versions/Match68/n1/match68n1_3-30.pdf, §3, pp. 10–11,
 Properties 5 and 7, the product over disjoint parts and the value $1$ for the empty graph, whose
-proofs it attributes to that work among others; the value $0$ for a graph with an isolated vertex is
-derived here. -/
+proofs it attributes to that work among others. The cited sources do not state the value $0$ for a
+graph with an isolated vertex; it is part of the statement to prove. -/
 public theorem_wanted clarCoveringPolynomial_basic (B : BenzenoidSystem) :
     clarCoveringPolynomial B ⊥ = 1 ∧
       (∀ G : B.graph.Subgraph, (∃ v ∈ G.verts, ∀ w, ¬ G.Adj v w) →
@@ -89,8 +89,8 @@ Computation of the Zhang–Zhang Polynomial of Benzenoids*, MATCH Communications
 in Computer Chemistry 68 (2012), 3–30,
 https://match.pmf.kg.ac.rs/electronic_versions/Match68/n1/match68n1_3-30.pdf, §3, pp. 9–10,
 Properties 1–4, which give the corresponding recursions for a bond and attribute their proofs to
-that work among others; the form for a vertex is derived here: a Clar cover covers $u$ by an edge
-$uw$ or by a hexagon through $u$. -/
+that work among others. The cited sources do not state the vertex form of the recursion; it is part
+of the statement to prove. -/
 public theorem_wanted clarCoveringPolynomial_recursion (B : BenzenoidSystem)
     (G : B.graph.Subgraph) (u : B.Vertex) (hu : u ∈ G.verts) :
     clarCoveringPolynomial B G =
@@ -108,8 +108,8 @@ unverified), as cited in C.-P. Chou and H. A. Witek, *An Algorithm and FORTRAN P
 Computation of the Zhang–Zhang Polynomial of Benzenoids*, MATCH Communications in Mathematical and
 in Computer Chemistry 68 (2012), 3–30,
 https://match.pmf.kg.ac.rs/electronic_versions/Match68/n1/match68n1_3-30.pdf, §3, pp. 9–10,
-Properties 2 and 4, from which this follows: Property 2 for the bond $uv$, which lies on the single
-hexagon $s$, and Property 4 for the bond $uw$ once $uv$ is deleted. -/
+Properties 2 and 4, for the bond recursions. The cited sources do not state this degree-two
+vertex recursion in this form; it is part of the statement to prove. -/
 public theorem_wanted clarCoveringPolynomial_degreeTwo (B : BenzenoidSystem)
     (G : B.graph.Subgraph) (u v w : B.Vertex) (s : ℤ × ℤ) (hvw : v ≠ w)
     (hN : ∀ x : B.Vertex, G.Adj u x ↔ x = v ∨ x = w) (hs : s ∈ hexagonsOf B G)
@@ -134,8 +134,8 @@ coefficient of $x^{\mathrm{Cl}(H)}$ is the number of Clar formulas; B.-H. He, J.
 R. Podeszwa and H. A. Witek, *Can the John–Sachs Theorem Be Extended to Clar Covers?*, MATCH
 Communications in Mathematical and in Computer Chemistry 86 (2021), 141–163,
 https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §1, p. 142, which
-lists the values at $0$ and $1$, the degree and the leading coefficient; the sum over Clar sets is
-derived here. -/
+lists the values at $0$ and $1$, the degree and the leading coefficient. The cited sources do not
+state the sum over Clar sets explicitly; it is part of the statement to prove. -/
 public theorem_wanted clarCoveringPolynomial_benzenoid (B : BenzenoidSystem) :
     (clarCoveringPolynomial B ⊤).eval 0 = kekuleCount B.graph ∧
       (clarCoveringPolynomial B ⊤).eval 1 = Nat.card (ClarCover B ⊤) ∧

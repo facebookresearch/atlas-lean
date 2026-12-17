@@ -175,8 +175,7 @@ Source: B.-H. He, J. Langner, R. Podeszwa and H. A. Witek, *Can the John–Sachs
 to Clar Covers?*, MATCH Communications in Mathematical and in Computer Chemistry 86 (2021), 141–163,
 https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §2, p. 143, where a
 peak is a vertex all of whose neighbours lie below it; S. J. Cyvin and I. Gutman, *Kekulé Structures
-in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 2, p. 10 (not read;
-unverified; page from the book's subject index), https://doi.org/10.1007/978-3-662-00892-8. -/
+in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 2, p. 10 (not read; unverified), page from the book's subject index, https://doi.org/10.1007/978-3-662-00892-8. -/
 def IsPeak (B : BenzenoidSystem) (v : B.Vertex) : Prop :=
   ∀ w : B.Vertex, B.graph.Adj v w → hexHeight w.1 < hexHeight v.1
 
@@ -188,7 +187,7 @@ to Clar Covers?*, MATCH Communications in Mathematical and in Computer Chemistry
 https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §2, p. 143, where a
 valley is a vertex all of whose neighbours lie above it; S. J. Cyvin and I. Gutman, *Kekulé
 Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 2, p. 10
-(not read; unverified; page from the book's subject index),
+(not read; unverified), page from the book's subject index,
 https://doi.org/10.1007/978-3-662-00892-8. -/
 def IsValley (B : BenzenoidSystem) (v : B.Vertex) : Prop :=
   ∀ w : B.Vertex, B.graph.Adj v w → hexHeight v.1 < hexHeight w.1
@@ -209,8 +208,7 @@ abbrev Valley (B : BenzenoidSystem) : Type :=
 vertical edges strictly decreases at every step.
 
 Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
-Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified; page from the book's subject
-index, entry for monotonic paths), https://doi.org/10.1007/978-3-662-00892-8; B.-H. He, J. Langner,
+Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified), page from the book's subject index, entry for monotonic paths, https://doi.org/10.1007/978-3-662-00892-8; B.-H. He, J. Langner,
 R. Podeszwa and H. A. Witek, *Can the John–Sachs Theorem Be Extended to Clar Covers?*, MATCH
 Communications in Mathematical and in Computer Chemistry 86 (2021), 141–163,
 https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §2, p. 143, for the
@@ -222,8 +220,7 @@ def IsMonotoneWalk (B : BenzenoidSystem) {u v : B.Vertex} (w : B.graph.Walk u v)
 were infinitely many.
 
 Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
-Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified; page from the book's subject
-index, entry for monotonic paths), https://doi.org/10.1007/978-3-662-00892-8. -/
+Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified), page from the book's subject index, entry for monotonic paths, https://doi.org/10.1007/978-3-662-00892-8. -/
 noncomputable def monotonePathCount (B : BenzenoidSystem) (u v : B.Vertex) : ℕ :=
   Nat.card {w : B.graph.Walk u v // B.IsMonotoneWalk w}
 
@@ -233,8 +230,7 @@ $i$, for a permutation $\sigma$ of $\{0, \dots, k - 1\}$, each family recorded t
 $\sigma$.
 
 Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
-Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified; page from the book's subject
-index, entry for independent monotonic paths), https://doi.org/10.1007/978-3-662-00892-8. -/
+Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified), page from the book's subject index, entry for independent monotonic paths, https://doi.org/10.1007/978-3-662-00892-8. -/
 def MonotonePathSystem (B : BenzenoidSystem) {k : ℕ} (P Q : Fin k → B.Vertex) : Type :=
   {F : (σ : Equiv.Perm (Fin k)) ×
       ((i : Fin k) → {w : B.graph.Walk (P i) (Q (σ i)) // B.IsMonotoneWalk w}) //
@@ -341,8 +337,8 @@ Computer Chemistry 86 (2021), 141–163,
 https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §2, p. 144, whose
 matrix has as entries the numbers of Kekulé structures of the regions between the peaks and the
 valleys; S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
-Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified; page from the book's subject
-index, entries for the John–Sachs theorem and for monotonic paths),
+Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified), page from the book's subject
+index, entries for the John–Sachs theorem and for monotonic paths,
 https://doi.org/10.1007/978-3-662-00892-8. -/
 noncomputable def peakValleyMatrix (B : BenzenoidSystem) {k : ℕ} (P Q : Fin k → B.Vertex) :
     Matrix (Fin k) (Fin k) ℤ :=

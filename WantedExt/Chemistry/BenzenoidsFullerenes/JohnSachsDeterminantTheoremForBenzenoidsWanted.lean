@@ -75,8 +75,8 @@ Computer Chemistry 86 (2021), 141–163,
 https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §2, p. 144,
 Eq. (2), with the entry for $P_i$ and $Q_j$ the number of Kekulé structures of the region between
 them; S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
-Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified; page from the book's subject
-index, entries for the John–Sachs theorem and for monotonic paths),
+Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified), page from the book's subject
+index, entries for the John–Sachs theorem and for monotonic paths,
 https://doi.org/10.1007/978-3-662-00892-8. -/
 public theorem_wanted johnSachs_kekuleCount_eq_det (B : BenzenoidSystem) (k : ℕ)
     (P : Fin k ≃ B.Peak) (Q : Fin k ≃ B.Valley)
@@ -97,8 +97,8 @@ Computer Chemistry 86 (2021), 141–163,
 https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §2, p. 144,
 Eq. (2), with the entry for $P_i$ and $Q_j$ the number of Kekulé structures of the region between
 them; S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
-Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified; page from the book's subject
-index, entries for the John–Sachs theorem and for monotonic paths),
+Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified), page from the book's subject
+index, entries for the John–Sachs theorem and for monotonic paths,
 https://doi.org/10.1007/978-3-662-00892-8. -/
 public theorem_wanted johnSachs_kekuleCount_eq_abs_det (B : BenzenoidSystem) (k : ℕ)
     (P : Fin k ≃ B.Peak) (Q : Fin k ≃ B.Valley) :
@@ -110,8 +110,8 @@ joining the peaks to the valleys, each family recorded with the permutation that
 to the valley its walk ends at.
 
 Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
-Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified; page from the book's subject
-index, entry for independent monotonic paths), and Ch. 14, pp. 245–272 (not read; unverified),
+Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified), page from the book's subject
+index, entry for independent monotonic paths, and Ch. 14, pp. 245–272 (not read; unverified),
 https://doi.org/10.1007/978-3-662-00892-8. -/
 public theorem_wanted johnSachs_perfectMatching_equiv_pathSystem (B : BenzenoidSystem) (k : ℕ)
     (P : Fin k ≃ B.Peak) (Q : Fin k ≃ B.Valley) :
@@ -120,22 +120,24 @@ public theorem_wanted johnSachs_perfectMatching_equiv_pathSystem (B : BenzenoidS
 
 /-- Every benzenoid system has at least one peak and at least one valley.
 
-Source: derived here: a vertex of greatest height is a peak and one of least height is a valley,
-with peaks and valleys as in B.-H. He, J. Langner, R. Podeszwa and H. A. Witek, *Can the John–Sachs
-Theorem Be Extended to Clar Covers?*, MATCH Communications in Mathematical and in Computer Chemistry
-86 (2021), 141–163, https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf,
-§2, p. 143. -/
+Source: B.-H. He, J. Langner, R. Podeszwa and H. A. Witek, *Can the John–Sachs Theorem Be Extended
+to Clar Covers?*, MATCH Communications in Mathematical and in Computer Chemistry 86 (2021),
+141–163, https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §2,
+p. 143, for the definitions of peaks and valleys. The cited source does not state the positivity of
+peak and valley counts explicitly; it is part of the statement to prove. -/
 public theorem_wanted johnSachs_peak_valley_pos (B : BenzenoidSystem) :
     0 < Nat.card B.Peak ∧ 0 < Nat.card B.Valley
 
 /-- Benzene: a benzenoid system $B$ with one hexagon has one peak and one valley, exactly two
 monotone walks from its peak to its valley, and $K(B) = 2$.
 
-Source: derived here; $K(B) = 2$ is also the value at $x = 0$ of $\mathrm{ZZ}(L(1), x) = 2 + x$ in
-C.-P. Chou and H. A. Witek, *An Algorithm and FORTRAN Program for Automatic Computation of the
-Zhang–Zhang Polynomial of Benzenoids*, MATCH Communications in Mathematical and in Computer
+Source: C.-P. Chou and H. A. Witek, *An Algorithm and FORTRAN Program for Automatic Computation of
+the Zhang–Zhang Polynomial of Benzenoids*, MATCH Communications in Mathematical and in Computer
 Chemistry 68 (2012), 3–30,
-https://match.pmf.kg.ac.rs/electronic_versions/Match68/n1/match68n1_3-30.pdf, §5, p. 16, Eq. (8). -/
+https://match.pmf.kg.ac.rs/electronic_versions/Match68/n1/match68n1_3-30.pdf, §5, p. 16, Eq. (8),
+for $\mathrm{ZZ}(L(1), x) = 2 + x$ (whose value at $x = 0$ is $2$). The cited sources do not state
+the single-peak, single-valley and peak–valley matrix values for benzene explicitly; they are part
+of the statement to prove. -/
 public theorem_wanted johnSachs_benzene (B : BenzenoidSystem) (h : B.hexagons.card = 1) :
     Nat.card B.Peak = 1 ∧ Nat.card B.Valley = 1 ∧
       (∀ (P : B.Peak) (Q : B.Valley), B.monotonePathCount P.1 Q.1 = 2) ∧
