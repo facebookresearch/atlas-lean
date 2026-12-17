@@ -31,6 +31,10 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [Computational ergodicity of triangulation moves](computational-ergodicity-of-moves.md)
 - [Computationally ergodic moves give a bounded triangulation list](bounded-triangulation-listing.md)
 - [Bounded triangulation lists reduce PL recognition to simplicial isomorphism](recognition-from-triangulation-lists.md)
+- [Mod-two homology cover of a closed orientable surface](mod-two-homology-cover.md)
+- [Squares of simple nonseparating curves normally generate the mod-two kernel](simple-squares-generate-mod-two-kernel.md)
+- [Intersecting conjugates gives a regular cover of the base surface](regular-core-of-mod-two-tower.md)
+- [An essential simple closed curve lifts to the mod-two homology cover](essential-curve-in-mod-two-cover.md)
 
 ## Counting triangulations
 
