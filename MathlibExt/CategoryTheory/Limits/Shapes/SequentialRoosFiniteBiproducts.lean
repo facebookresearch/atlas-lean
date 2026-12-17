@@ -82,7 +82,8 @@ theorem sequentialLimOne_biproduct_coefficient {B : J → ℕᵒᵖ ⥤ C}
   apply biproduct.hom_ext
   intro j
   simp only [Category.assoc, Functor.mapBiproduct_hom]
-  erw [biproduct.map_π, biproduct.lift_π, biproduct.lift_π_assoc]
+  erw [Category.assoc, Category.assoc, biproduct.map_π, biproduct.lift_π,
+    biproduct.lift_π_assoc]
   change sequentialLimOneMap (biproduct.map α) ≫ sequentialLimOneMap (biproduct.π B j) =
     sequentialLimOneMap (biproduct.π A j) ≫ sequentialLimOneMap (α j)
   rw [← sequentialLimOneMap_comp, biproduct.map_π, sequentialLimOneMap_comp]

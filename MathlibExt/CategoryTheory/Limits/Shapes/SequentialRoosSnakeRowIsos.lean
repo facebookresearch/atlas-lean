@@ -65,7 +65,10 @@ def sequentialRoosCokernelRowIso :
         erw [← sequentialRoosCokernelLeftIso_π S, Category.assoc,
           Iso.hom_inv_id, Category.comp_id]
       rw [hπ]
-      infer_instance
+      exact (epi_comp_iff_of_isIso (sequentialLimOneπ S.X₁)
+        (sequentialRoosCokernelLeftIso S).inv).2 (by
+          change Epi (cokernel.π (sequentialDifference S.X₁))
+          infer_instance)
     change (sequentialRoosCokernelLeftIso S).hom ≫ sequentialLimOneMap S.f =
       (cokernel (sequentialProductDifferenceMap S)).f ≫
         (sequentialRoosCokernelMiddleIso S).hom
@@ -73,13 +76,17 @@ def sequentialRoosCokernelRowIso :
     erw [← Category.assoc, sequentialRoosCokernelLeftIso_π, sequentialLimOneπ_comp_map,
       ← Category.assoc, (cokernel.π (sequentialProductDifferenceMap S)).comm₁₂,
       Category.assoc, sequentialRoosCokernelMiddleIso_π]
+    rfl
   · haveI : Epi (cokernel.π (sequentialProductDifferenceMap S)).τ₂ := by
       have hπ : (cokernel.π (sequentialProductDifferenceMap S)).τ₂ =
           sequentialLimOneπ S.X₂ ≫ (sequentialRoosCokernelMiddleIso S).inv := by
         erw [← sequentialRoosCokernelMiddleIso_π S, Category.assoc,
           Iso.hom_inv_id, Category.comp_id]
       rw [hπ]
-      infer_instance
+      exact (epi_comp_iff_of_isIso (sequentialLimOneπ S.X₂)
+        (sequentialRoosCokernelMiddleIso S).inv).2 (by
+          change Epi (cokernel.π (sequentialDifference S.X₂))
+          infer_instance)
     change (sequentialRoosCokernelMiddleIso S).hom ≫ sequentialLimOneMap S.g =
       (cokernel (sequentialProductDifferenceMap S)).g ≫
         (sequentialRoosCokernelRightIso S).hom
@@ -87,6 +94,7 @@ def sequentialRoosCokernelRowIso :
     erw [← Category.assoc, sequentialRoosCokernelMiddleIso_π, sequentialLimOneπ_comp_map,
       ← Category.assoc, (cokernel.π (sequentialProductDifferenceMap S)).comm₂₃,
       Category.assoc, sequentialRoosCokernelRightIso_π]
+    rfl
 
 @[simp]
 theorem sequentialRoosKernelRowIso_hom_τ₁ :

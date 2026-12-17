@@ -34,7 +34,7 @@ namespace CategoryTheory.Limits
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasCountableProducts C]
     {S : ℕᵒᵖ ⥤ C} {B : C} (h : S ⟶ (Functor.const ℕᵒᵖ).obj B)
 
-local notation "CB" => (Functor.const ℕᵒᵖ).obj B
+local notation "CB" => Functor.obj (Functor.const ℕᵒᵖ) B
 
 /-- Every original source Difference has zero augmented-product row class. -/
 theorem sequentialConstantRowObstruction_difference :

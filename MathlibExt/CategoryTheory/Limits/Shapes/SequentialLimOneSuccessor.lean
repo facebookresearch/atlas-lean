@@ -50,8 +50,8 @@ def sequentialLimOneSuccessorHom :
 theorem sequentialLimOneSuccessorHom_π :
     sequentialLimOneπ A ≫ sequentialLimOneSuccessorHom A =
       sequentialSuccessorDrop A ≫ sequentialLimOneπ (sequentialSuccessorTower A) := by
-  simp only [sequentialLimOneSuccessorHom, sequentialLimOneπ, cokernel.map,
-    cokernel.π_desc]
+  dsimp only [sequentialLimOneSuccessorHom, sequentialLimOneπ, cokernel.map]
+  exact cokernel.π_desc _ _ _
 
 /-- Prepending zero descends because the first-coordinate correction is killed. -/
 def sequentialLimOneSuccessorInv :
@@ -69,7 +69,8 @@ def sequentialLimOneSuccessorInv :
 theorem sequentialLimOneSuccessorInv_π :
     sequentialLimOneπ (sequentialSuccessorTower A) ≫ sequentialLimOneSuccessorInv A =
       sequentialSuccessorSection A ≫ sequentialLimOneπ A := by
-  simp only [sequentialLimOneSuccessorInv, sequentialLimOneπ, cokernel.π_desc]
+  dsimp only [sequentialLimOneSuccessorInv, sequentialLimOneπ]
+  exact cokernel.π_desc _ _ _
 
 /-- The omitted first coordinate does not change the original quotient class. -/
 theorem sequentialSuccessorDrop_section_limOneπ :

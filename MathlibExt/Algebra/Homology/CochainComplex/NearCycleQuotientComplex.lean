@@ -82,6 +82,7 @@ def cyclesMap (p : ℤ) (r : ℕ) (n : ℤ) :
         (F.obj (op p)).d n (n + 1) ≫
         cokernel.π ((inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1))) ≫
           (complexXIso F p r (n + 1)).inv := by
+      dsimp only [Q, π]
       simp only [projection_f, Category.assoc]
     _ = 0 := by rw [ι_d_π, zero_comp]
 
@@ -126,9 +127,11 @@ def fromPullback (p : ℤ) (r : ℕ) (n : ℤ) :
     x ≫ nearCycleTest F p r n =
         (x ≫ (F.obj (op p)).d n (n + 1) ≫ π.f (n + 1)) ≫
           (complexXIso F p r (n + 1)).hom := by
+      dsimp only [Q, π]
       simp only [nearCycleTest, ← projection_XIso, Category.assoc]
     _ = ((x ≫ π.f n) ≫ Q.d n (n + 1)) ≫ (complexXIso F p r (n + 1)).hom := by
-      simp only [Category.assoc, π.comm]
+      dsimp only [Q, π]
+      simp only [Category.assoc, (projection F p r).comm]
     _ = ((z ≫ Q.iCycles n) ≫ Q.d n (n + 1)) ≫ (complexXIso F p r (n + 1)).hom := by
       rw [pullback.condition]
     _ = 0 := by
