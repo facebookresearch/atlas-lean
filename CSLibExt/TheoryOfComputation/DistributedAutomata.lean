@@ -248,6 +248,7 @@ private noncomputable abbrev storeLabelsOf [Finite Symbol] (A : Automaton Symbol
       (p.2, fun _ => {q | ∃ a, (pairCode Symbol A.stateCount).symm (some (q, a)) ∈ S}), p.2))
   accepting := {s | ∃ p, pairCode Symbol A.stateCount s = some p ∧ p.1 ∈ A.machine.accept}
 
+/-- The run with stored labels codes, at every vertex and time, the run of `A` and the label. -/
 private theorem initializedRunOf_storeLabelsOf [Finite Symbol] (A : Automaton Symbol 1)
     (G : Graph Symbol 1) (t : ℕ) (v : Fin (G.nodeCount + 1)) :
     initializedRunOf (storeLabelsOf A) G t v =
@@ -274,6 +275,7 @@ private theorem initializedRunOf_storeLabelsOf [Finite Symbol] (A : Automaton Sy
     simp only [initializedRunOf, synchronousRun, ih, Equiv.apply_symm_apply, Option.map_some,
       hset, hk]
 
+/-- Storing labels preserves acceptance. -/
 private theorem initializedAcceptsAt_storeLabelsOf [Finite Symbol] (A : Automaton Symbol 1)
     (G : PointedGraphData Symbol 1) :
     InitializedAcceptsAt (storeLabelsOf A) G ↔ AcceptsAt A G := by
@@ -292,6 +294,7 @@ private abbrev uniformOf (A : InitializedAutomaton Symbol) : Automaton Symbol 1 
       start := 0
       accept := Fin.succ '' A.accepting }
 
+/-- With one start state, the run at time `t + 1` is the initialized run at time `t`. -/
 private theorem synchronousRun_uniformOf (A : InitializedAutomaton Symbol) (G : Graph Symbol 1)
     (t : ℕ) (v : Fin (G.nodeCount + 1)) :
     synchronousRun (uniformOf A) G (t + 1) v = (initializedRunOf A G t v).succ := by
@@ -312,6 +315,7 @@ private theorem synchronousRun_uniformOf (A : InitializedAutomaton Symbol) (G : 
     rw [hset]
     rfl
 
+/-- One start state preserves acceptance: at time `0` no vertex accepts. -/
 private theorem acceptsAt_uniformOf (A : InitializedAutomaton Symbol)
     (G : PointedGraphData Symbol 1) : AcceptsAt (uniformOf A) G ↔ InitializedAcceptsAt A G := by
   constructor
