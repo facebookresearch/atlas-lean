@@ -43,6 +43,7 @@ import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 import Mathlib.Logic.Equiv.Nat
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
+import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 import MathlibExt.Combinatorics.Enumerative.Partition.SlaterOrderEighteenThetaRamanujanThetaEtaQuotients
 
 /-!
@@ -56,7 +57,8 @@ for natural numbers `n ≥ 1`.
 
 The square recurrence for partitions with distinct even parts follows by multiplying their
 Euler quotient by the signed square theta series at `X²`. Gauss’s triangular series gives
-the resulting coefficients.
+the resulting coefficients. The triangular recurrence follows by multiplying the same Euler
+quotient by Gauss’s triangular series at `-X`, giving the triangular series at `X²`.
 
 ## References
 
@@ -64,7 +66,7 @@ the resulting coefficients.
   Journal of Integer Sequences **27** (2024), Article 24.1.6, Theorem 9, equation (21)
   (the overpartition product, written here as a quotient of Euler products).
 * Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd Parts*,
-  INTEGERS **26** (2026), Article A60, Theorem 2 (Merca’s square recurrence).
+  INTEGERS **26** (2026), Article A60, Theorems 1 and 2 (Merca’s triangular and square recurrences).
 * Liuquan Wang, *Another Proof of a Conjecture by Hirschhorn and Sellers on Overpartitions*,
   Journal of Integer Sequences **17** (2014), Article 14.9.8 (the congruence modulo `5`).
 -/
@@ -2723,6 +2725,114 @@ private theorem coeff_shifted_mul (F : ℤ⟦X⟧) (n : ℕ) :
         intro h
         exact hj (by simpa only [h] using Nat.le_of_lt_succ (Finset.mem_range.mp hi))
 
+private noncomputable abbrev eulerFour : ℤ⟦X⟧ := expand 4 (by decide) euler
+
+private theorem signed_euler_product :
+    (rescale (-1 : ℤ) euler * euler) * eulerFour = eulerTwo ^ 3 := by
+  simpa only [qEulerProduct_one, qEulerProduct_eq_expand 2 two_ne_zero,
+    qEulerProduct_eq_expand 4 (by decide)] using rescale_neg_one_qEulerProduct_identity
+
+private noncomputable abbrev signedTriangular : ℤ⟦X⟧ := rescale (-1 : ℤ) triangularSeries
+
+private theorem eulerTwo_ne : eulerTwo ≠ 0 := by
+  intro he
+  have h := constantCoeff_qEulerProduct (k := 2) (by decide)
+  rw [qEulerProduct_eq_expand 2 two_ne_zero] at h
+  change constantCoeff eulerTwo = 1 at h
+  rw [he, map_zero] at h
+  exact zero_ne_one h
+
+private theorem signedTriangular_mul_eulerTwo :
+    signedTriangular * eulerTwo = euler * eulerFour := by
+  have h := congrArg (rescale (-1 : ℤ)) triangular_mul_euler
+  rw [map_mul, map_pow, opc_rescale_expand_two] at h
+  change signedTriangular * rescale (-1 : ℤ) euler = eulerTwo ^ 2 at h
+  apply mul_right_cancel₀ (pow_ne_zero 2 eulerTwo_ne)
+  calc
+    (signedTriangular * eulerTwo) * eulerTwo ^ 2 =
+        signedTriangular * (eulerTwo ^ 3) := by ring
+    _ = (signedTriangular * rescale (-1 : ℤ) euler) * (euler * eulerFour) := by
+      rw [← signed_euler_product]
+      ac_rfl
+    _ = (euler * eulerFour) * eulerTwo ^ 2 := by rw [h, mul_comm]
+
+private theorem signedTriangular_mul_ped :
+    signedTriangular * pedSeries = expand 2 two_ne_zero triangularSeries := by
+  have h := congrArg (expand 2 two_ne_zero (R := ℤ)) triangular_mul_euler
+  have h' : (expand 2 two_ne_zero triangularSeries) * eulerTwo = eulerFour ^ 2 := by
+    simpa only [map_mul, map_pow, ← expand_mul] using h
+  apply mul_right_cancel₀ eulerTwo_ne
+  calc
+    (signedTriangular * pedSeries) * eulerTwo =
+        (signedTriangular * eulerTwo) * pedSeries := by ac_rfl
+    _ = (pedSeries * euler) * eulerFour := by rw [signedTriangular_mul_eulerTwo]; ac_rfl
+    _ = eulerFour ^ 2 := by rw [ped_mul_euler, pow_two]
+    _ = _ := h'.symm
+
+private theorem twice_triangular_nat (k : ℕ) : 2 * triangular k = k * (k + 1) :=
+  Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self k)
+
+private theorem triangular_sign (j : ℕ) :
+    (-1 : ℤ) ^ triangular j = (-1 : ℤ) ^ ((j + 1) / 2) := by
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' j
+  · have h : triangular (2 * k) = k * (2 * k + 1) := by
+      nlinarith [twice_triangular_nat (2 * k)]
+    have ho : Odd (2 * k + 1) := ⟨k, rfl⟩
+    rw [h, mul_comm k (2 * k + 1), pow_mul, ho.neg_one_pow,
+      show (2 * k + 1) / 2 = k by omega]
+  · have h : triangular (2 * k + 1) = (2 * k + 1) * (k + 1) := by
+      nlinarith [twice_triangular_nat (2 * k + 1)]
+    have ho : Odd (2 * k + 1) := ⟨k, rfl⟩
+    rw [h, pow_mul, ho.neg_one_pow, show (2 * k + 1 + 1) / 2 = k + 1 by omega]
+
+private theorem coeff_signedTriangular_mul (F : ℤ⟦X⟧) (n : ℕ) :
+    (signedTriangular * F).coeff n =
+      ∑ j ∈ (Finset.range (n + 1)).filter (fun j => triangular j ≤ n),
+        (-1 : ℤ) ^ ((j + 1) / 2) * F.coeff (n - triangular j) := by
+  classical
+  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  symm
+  refine Finset.sum_of_injOn triangular triangular_strictMono.injective.injOn
+    (fun j hj => Finset.mem_range_succ_iff.mpr (Finset.mem_filter.mp hj).2)
+    (fun i hi hm => ?_) (fun j _ => ?_)
+  · have hin := Finset.mem_range_succ_iff.mp hi
+    have h : i ∉ (Finset.range (i + 1)).image triangular := by
+      intro h
+      obtain ⟨j, hj, hji⟩ := Finset.mem_image.mp h
+      exact hm ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_range_succ_iff.mpr
+        ((Finset.mem_range_succ_iff.mp hj).trans hin), hji ▸ hin⟩, hji⟩
+    simp only [signedTriangular, coeff_rescale, coeff_triangularSeries, ite_eq_right h, mul_zero,
+      zero_mul]
+  · rw [coeff_rescale, coeff_triangularSeries_at, mul_one, triangular_sign]
+
+private theorem coeff_expanded_triangular (n : ℕ) :
+    (expand 2 two_ne_zero triangularSeries).coeff n =
+      if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1)) then 1 else 0 := by
+  rw [coeff_expand]
+  by_cases hn : 2 ∣ n
+  · have hd : 2 * (n / 2) = n := Nat.mul_div_cancel' hn
+    rw [ite_eq_left hn, coeff_triangularSeries]
+    have h : n / 2 ∈ (Finset.range (n / 2 + 1)).image triangular ↔
+        n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1)) := by
+      constructor
+      · intro h
+        obtain ⟨k, hk, hk'⟩ := Finset.mem_image.mp h
+        have hk'' := Finset.mem_range_succ_iff.mp hk
+        exact Finset.mem_image.mpr ⟨k, Finset.mem_range_succ_iff.mpr (by omega), by
+          rw [← twice_triangular_nat, hk', hd]⟩
+      · intro h
+        obtain ⟨k, _, hk'⟩ := Finset.mem_image.mp h
+        have ht := twice_triangular_nat k
+        have hk : triangular k = n / 2 := by omega
+        exact Finset.mem_image.mpr ⟨k, Finset.mem_range_succ_iff.mpr
+          (hk ▸ triangular_le k), hk⟩
+    simp only [h]
+  · have h : n ∉ (Finset.range (n + 1)).image (fun k => k * (k + 1)) := by
+      intro h
+      obtain ⟨k, _, hk'⟩ := Finset.mem_image.mp h
+      exact hn ⟨triangular k, hk'.symm.trans (twice_triangular_nat k).symm⟩
+    rw [ite_eq_right hn, ite_eq_right h]
+
 end distinctEvenPartsSquareAux
 
 open distinctEvenPartsSquareAux in
@@ -2748,5 +2858,25 @@ public theorem distinctEvenParts_square_recurrence (n : ℕ) :
     rw [← degree_cast, Int.toNat_natCast]
   have htri : triangular = (fun k : ℕ => k * (k + 1) / 2) := rfl
   simpa only [htri, hbound, hdegree] using h
+
+open distinctEvenPartsSquareAux in
+/-- **Merca's triangular recurrence for partitions with distinct even parts.** Let
+$\operatorname{ped}(m)$ be the number of partitions of $m$ in which no even part is repeated. For
+every $n \ge 0$, the sum $\sum_{j \ge 0} (-1)^{\lceil j/2 \rceil} \operatorname{ped}(n - j(j+1)/2)$
+over the $j$ with $j(j+1)/2 \le n$ equals $1$ if $n = k(k+1)$ for some integer $k \ge 0$, and $0$
+otherwise.
+
+Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
+Parts*, INTEGERS 26 (2026), Article A60, Theorem 1, citing M. Merca, *New relations for the number
+of partitions with distinct even parts*, Journal of Number Theory 176 (2017), 1–12
+(`integers-2026-A60-thm-1`). -/
+public theorem distinctEvenParts_triangular_recurrence (n : ℕ) :
+    ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (j + 1) / 2 ≤ n),
+        (-1 : ℤ) ^ ((j + 1) / 2) * (distinctEvenPartsCount (n - j * (j + 1) / 2) : ℤ)
+      = if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1)) then 1 else 0 := by
+  have h := congrArg (coeff n) signedTriangular_mul_ped
+  rw [coeff_signedTriangular_mul, coeff_expanded_triangular] at h
+  simp_rw [coeff_pedSeries] at h
+  simpa only [triangular] using! h
 
 end MetaMathlibExt
