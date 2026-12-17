@@ -10,3 +10,7 @@
 - [Joint periodic growth rate](joint-periodic-growth-rate.md)
 - [Whether finitely many automorphisms of a full shift generate a given infinite abelian group is undecidable](abelian-group-generated-by-automorphisms.md)
 - [Whether two automorphisms of a full shift generate a free group of rank two is undecidable](free-group-generated-by-two-automorphisms.md)
+- [The action of a cellular automaton on a conveyor belt](conveyor-belt-action.md)
+- [The actions on finite conveyor belts distinguish full-shift automorphisms](conveyor-belt-action-faithful.md)
+- [A cellular automaton’s radius bounds its action on a conveyor belt](conveyor-belt-locality.md)
+- [Two full-shift automorphism groups embed as a product on tagged conveyor belts](mixed-alphabet-product-embedding.md)
