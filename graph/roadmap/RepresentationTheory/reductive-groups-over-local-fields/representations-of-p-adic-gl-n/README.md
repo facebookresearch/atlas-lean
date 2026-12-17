@@ -14,3 +14,7 @@ Irreducible representations of GLₙ over non-archimedean local fields: derivati
 - [Construction of the local Langlands correspondence for GLₙ](construction-of-the-local-langlands-correspondence.md)
 - [Shintani's formula for spherical Whittaker functions of GLₙ](shintani-formula-for-spherical-whittaker-functions.md)
 - [Asymptotics of Whittaker functions of GLₙ over a non-archimedean field](asymptotics-of-whittaker-functions.md)
+- [Finite functions on the diagonal torus](finite-functions-on-diagonal-tori.md)
+- [Upper support bound for mirabolic Whittaker functions](mirabolic-whittaker-upper-support.md)
+- [Local finiteness for torus modules filtered by characters](character-filtered-torus-local-finiteness.md)
+- [Valuation-polynomial blocks for a one-dimensional torus](one-dimensional-torus-valuation-blocks.md)
