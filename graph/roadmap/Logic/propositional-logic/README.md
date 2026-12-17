@@ -32,3 +32,4 @@ Propositional logics: classical truth-table semantics, natural deduction and its
 - [Recognizing problems for propositional calculi](recognizing-problems-for-propositional-calculi/README.md)
 - [Many-valued propositional logics](many-valued-propositional-logics/README.md)
 - [Undecidable substructural calculi](undecidable-substructural-calculi/README.md)
+- [Propositional Horn form of a ground definite program](ground-definite-program-horn-form.md)
