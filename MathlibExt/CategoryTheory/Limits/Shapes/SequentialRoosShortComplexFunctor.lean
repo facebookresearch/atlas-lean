@@ -75,7 +75,7 @@ theorem sequentialLimitShortComplexMap_comp {A B E : ℕᵒᵖ ⥤ C}
 /-- All actual original Roos short complexes form a native functor of towers. -/
 def sequentialLimitShortComplexFunctor : (ℕᵒᵖ ⥤ C) ⥤ ShortComplex C where
   obj := sequentialLimitShortComplex
-  map := sequentialLimitShortComplexMap
+  map {A B} α := sequentialLimitShortComplexMap (C := C) α
   map_id := sequentialLimitShortComplexMap_id
   map_comp f g := sequentialLimitShortComplexMap_comp (C := C) f g
 

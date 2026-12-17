@@ -61,7 +61,11 @@ theorem productComparison_injective :
   have h := congrArg (fun x :
     (sequentialProduct (A ⋙ ModuleCat.restrictScalars.{v} f) : ModuleCat.{v} R) =>
     (Pi.π (fun m : ℕ => (A ⋙ (ModuleCat.restrictScalars.{v} f)).obj (op m)) m).hom x) hab
-  simpa only [productComparison_coordinate] using h
+  simp only [productComparison_coordinate] at h
+  change @Eq (A.obj (op m))
+    ((Pi.π (fun m : ℕ => A.obj (op m)) m).hom a)
+    ((Pi.π (fun m : ℕ => A.obj (op m)) m).hom b) at h
+  exact h
 
 /-- Native source/target product charts earn surjectivity without an assumed product Iso. -/
 theorem productComparison_surjective :
@@ -70,15 +74,32 @@ theorem productComparison_surjective :
   intro b
   let eS := ModuleCat.piIsoPi (fun m : ℕ => A.obj (op m))
   let eR := ModuleCat.piIsoPi (fun m : ℕ => (A ⋙ (ModuleCat.restrictScalars.{v} f)).obj (op m))
-  let a : (sequentialProduct A : ModuleCat.{v} S) := eS.inv.hom (eR.hom.hom b)
+  let c : (m : ℕ) → A.obj (op m) := fun m => eR.hom.hom b m
+  let a : (ModuleCat.restrictScalars.{v} f).obj (sequentialProduct A) := eS.inv.hom c
   refine ⟨a, ?_⟩
   apply moduleRoos_eq_of_coordinates (A ⋙ (ModuleCat.restrictScalars.{v} f))
   intro m
-  rw [productComparison_coordinate]
-  change (Pi.π (fun m : ℕ => A.obj (op m)) m).hom
-      (eS.inv.hom (eR.hom.hom b)) =
-    (Pi.π (fun m : ℕ => (A ⋙ (ModuleCat.restrictScalars.{v} f)).obj (op m)) m).hom b
-  rw [moduleRoos_product_inverse_coordinate, moduleRoos_product_coordinate]
+  change @Eq (A.obj (op m))
+    ((Pi.π (fun m : ℕ => (A ⋙ ModuleCat.restrictScalars.{v} f).obj (op m)) m).hom
+      ((SequentialRoos.productComparison (ModuleCat.restrictScalars.{v} f) A).hom a))
+    ((Pi.π (fun m : ℕ => (A ⋙ ModuleCat.restrictScalars.{v} f).obj (op m)) m).hom b)
+  have hc := productComparison_coordinate f A a m
+  change @Eq (A.obj (op m))
+    ((Pi.π (fun m : ℕ => (A ⋙ ModuleCat.restrictScalars.{v} f).obj (op m)) m).hom
+      ((SequentialRoos.productComparison (ModuleCat.restrictScalars.{v} f) A).hom a))
+    ((Pi.π (fun m : ℕ => A.obj (op m)) m).hom (eS.inv.hom c)) at hc
+  have hs := congrArg
+    (fun g : ModuleCat.of S ((m : ℕ) → A.obj (op m)) ⟶ A.obj (op m) => g.hom c)
+    (ModuleCat.piIsoPi_inv_kernel_ι (fun m : ℕ => A.obj (op m)) m)
+  change (Pi.π (fun m : ℕ => A.obj (op m)) m).hom (eS.inv.hom c) = c m at hs
+  have hr := congrArg
+    (fun g : sequentialProduct (A ⋙ ModuleCat.restrictScalars.{v} f) ⟶
+      (A ⋙ ModuleCat.restrictScalars.{v} f).obj (op m) => g.hom b)
+    (ModuleCat.piIsoPi_hom_ker_subtype
+      (fun m : ℕ => (A ⋙ ModuleCat.restrictScalars.{v} f).obj (op m)) m)
+  change @Eq (A.obj (op m)) (c m)
+    ((Pi.π (fun m : ℕ => (A ⋙ ModuleCat.restrictScalars.{v} f).obj (op m)) m).hom b) at hr
+  exact hc.trans (hs.trans hr)
 
 /-- The original product comparison is an Iso with independent scalar/module universes. -/
 theorem productComparison_isIso :
