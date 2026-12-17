@@ -21,10 +21,13 @@ The field is fixed; the points and open sets of the definition of Turing complet
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Global Cauchy–Kovalevskaya theorem for Beltrami fields with entire gradient data](global-cauchy-kovalevskaya-beltrami-fields.md)
+- [Weakly robust Turing complete smooth gradient field on the plane](weakly-robust-turing-complete-gradient-field.md)
 
 ## Expansion
 
-The proof constructs a smooth function $f$ on $\mathbb R^2$ whose gradient field is Turing complete in a robust way, approximates $f$ by an entire function $F$ so closely that $\nabla_{\mathbb R^2} F$ is still Turing complete, and then extends $\nabla_{\mathbb R^2} F$ to a Beltrami field $u$ on all of $\mathbb R^3$ with $u(x, y, 0) = \partial_x F\, \partial_x + \partial_y F\, \partial_y$, by a global Cauchy–Kovalevskaya theorem for the curl operator proved in the same paper for entire Cauchy data. The plane $\{z = 0\}$ is invariant under the flow of $u$, so $u$ inherits Turing completeness, and the undecidability of the halting problem gives the undecidable trajectories. Earlier Turing complete steady Euler flows in dimension $3$ used a metric adapted to the construction rather than the Euclidean one. A good expansion links pages for the global Cauchy–Kovalevskaya theorem for the curl operator with entire Cauchy data and for the robustly Turing complete gradient field on $\mathbb R^2$ (Sections 3 and 4 of the source).
+- Prove that for every smooth function $f \colon \mathbb{R}^2 \to \mathbb{R}$ and every continuous positive function $\varepsilon \colon \mathbb{R}^2 \to (0, \infty)$, there exists an entire function $F \colon \mathbb{R}^2 \to \mathbb{R}$ satisfying $|\nabla_{\mathbb{R}^2} F(x, y) - \nabla_{\mathbb{R}^2} f(x, y)| \le \varepsilon(x, y)$ for all $(x, y) \in \mathbb{R}^2$ (used without proof in Cardona, Miranda, and Peralta-Salas 2023, arXiv:2111.03559v3, Section 5, p. 24, citing Frih and Gauthier 1988).
+- Prove that if a smooth vector field $u$ on $\mathbb{R}^3$ has vanishing third component on $\{z = 0\}$ and its restriction to $\{z = 0\}$ is Turing complete, then $\{z = 0\}$ is invariant under the flow of $u$ and $u$ is Turing complete on $\mathbb{R}^3$ (stated without proof in Cardona, Miranda, and Peralta-Salas 2023, arXiv:2111.03559v3, Section 5, pp. 24–25).
 
 ## Sources
 
