@@ -10,3 +10,5 @@
 - [Valid psi-calculus parameters](valid-psi-calculus-parameters.md)
 - [Psi-calculus frames and their entailment](psi-calculus-frame.md)
 - [Syntax of psi-calculus agents](psi-calculus-agent-syntax.md)
+- [Transition syntax of the monadic π-calculus](pi-calculus-transition-syntax.md)
+- [Strong bisimilarity for a π-calculus transition relation](pi-calculus-strong-bisimilarity.md)
