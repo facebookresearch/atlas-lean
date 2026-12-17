@@ -37,8 +37,8 @@ nonzero challenges.
   challenge.
 * `sumcheck1_sound`: for a false claim, every prover message is accepted at no more than `d`
   of the `|F|` challenges, so with probability at most `d / |F|`.
-* `card_agree_le`: two distinct polynomials of degree at most `d` agree at no more than `d`
-  points, the root bound behind soundness.
+* `card_agree_le`: two distinct polynomials of degree at most `d` over a finite integral domain
+  agree at no more than `d` points, the root bound behind soundness.
 
 ## References
 
@@ -71,9 +71,10 @@ theorem sumcheck1_complete {d : ℕ} {p : F[X]} (hp : p.natDegree ≤ d) {H : F}
     (hH : p.eval 0 + p.eval 1 = H) (r : F) : accept1 d p p H r :=
   ⟨hp, hH, rfl⟩
 
-/-- Root bound: for polynomials `p ≠ q` over a finite field `F`, both of degree at most `d`,
-`q` agrees with `p` at no more than `d` points of `F`. -/
-theorem card_agree_le (p q : F[X]) (d : ℕ)
+/-- Root bound: for polynomials `p ≠ q` over a finite integral domain `R`, both of degree at most
+`d`, `q` agrees with `p` at no more than `d` points of `R`. -/
+theorem card_agree_le {R : Type*} [CommRing R] [IsDomain R] [Fintype R] [DecidableEq R]
+    (p q : R[X]) (d : ℕ)
     (hp : p.natDegree ≤ d) (hq : q.natDegree ≤ d) (hne : q ≠ p) :
     (Finset.univ.filter (fun r => q.eval r = p.eval r)).card
       ≤ d := by
