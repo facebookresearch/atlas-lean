@@ -23,10 +23,10 @@ State the horizontal half-plane reflection formulas for the signed coupling func
 
 - Prove that on the upper half-plane the coupling function with white source $v \in W_0$ is $C_H(v, w) = C_0(v, w) - C_0(\bar v, w)$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, §5.2, Eq. (4), p. 13).
 - Prove that for a white source $v \in W_1$ the half-plane coupling function is $C_H(v, w) = C_0(v, w) + C_0(\bar v, w)$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, §5.2, Eq. (5), p. 14).
-- Prove that for $v \in W_0$, $C_H(v, w) = \frac{v - \bar v}{\pi (w - v)(w - \bar v)} + O(|w - v|^{-2})$ (Kenyon, 1999, arXiv:math-ph/9910002v1, §5.2, p. 14).
-- Prove that for $v \in W_1$, $C_H(v, w) = \frac{2w - v - \bar v}{\pi (w - v)(w - \bar v)} + O(|w - v|^{-2})$ (Kenyon, 1999, arXiv:math-ph/9910002v1, §5.2, p. 14).
+- Prove that for $v \in W_0$ and $w \in B_k$, $C_H(v, w) = \mathcal P_{0k} \frac{v - \bar v}{\pi (w - v)(w - \bar v)} + O(|w - v|^{-2})$ (Kenyon, 1999, arXiv:math-ph/9910002v1, §5.2, p. 14).
+- Prove that for $v \in W_1$ and $w \in B_k$, $C_H(v, w) = \mathcal P_{1k} \frac{2w - v - \bar v}{\pi (w - v)(w - \bar v)} + O(|w - v|^{-2})$ (Kenyon, 1999, arXiv:math-ph/9910002v1, §5.2, p. 14).
 - Prove that for $v \in W_0$ within $O(\varepsilon)$ of a flat horizontal boundary point $z_1$, $\varepsilon^{-1} C_\varepsilon(v, w) = \varepsilon^{-1} C_H(v, w) + o(1)$ for the corresponding half-plane in $\varepsilon \mathbb Z^2$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, Theorem 14 and its proof, p. 17).
-- Prove that for $v \in W_1$ within $O(\varepsilon)$ of $z_1$, $\varepsilon^{-1} C_\varepsilon(v, w) = \varepsilon^{-1} C_H(v, w) + F_1^{**}(z_1, w) + o(1)$, where $F_1(z_1, z_2) = \frac{2}{\pi (z_2 - z_1)} + F_1^{**}(z_1, z_2)$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, Theorem 14 and its proof, p. 17).
+- Prove that for $v \in W_1$ within $O(\varepsilon)$ of $z_1$, $\varepsilon^{-1} C_\varepsilon(v, w) = \varepsilon^{-1} C_H(v, w) + \mathcal P_{1k} F_1^{**}(z_1, w) + o(1)$ for $w \in B_k$, where $F_1(z_1, z_2) = \frac{2}{\pi (z_2 - z_1)} + F_1^{**}(z_1, z_2)$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, Theorem 14 and its proof, p. 17).
 
 ## Sources
 
