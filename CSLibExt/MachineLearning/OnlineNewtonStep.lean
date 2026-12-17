@@ -65,8 +65,6 @@ open scoped Matrix
 namespace Cslib.MachineLearning.OnlineNewtonStep
 
 open LinearBandit
-open MathlibExt.Analysis.Convex.GeneralizedProjection (dot_mulVec_symm quadForm_add quadForm_nonneg
-  quadForm_smul quadForm_sub transpose_eq_of_posSemidef)
 open MathlibExt.Analysis.Convex.GeneralizedProjection
 
 variable {ι : Type*} [Fintype ι]
