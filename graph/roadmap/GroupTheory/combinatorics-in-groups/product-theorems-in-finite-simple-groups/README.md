@@ -21,6 +21,9 @@ Product growth, quasirandomness, and subvariety non-concentration in finite simp
 - [Larsen–Pink dimensional non-concentration inequality for symmetric subsets](larsen-pink-dimensional-inequality.md)
 - [Pyber–Szabó and Breuillard–Green–Tao product theorem for finite simple groups of Lie type](pyber-szabo-bgt-lie-type-product-theorem.md)
 - [Polylogarithmic diameter bound for finite simple groups of Lie type of bounded rank](lie-type-bounded-rank-babai-diameter.md)
+- [Centralizer coset counting in finite groups](centralizer-coset-counting.md)
+- [A generating approximate subgroup from small tripling](small-tripling-generating-hull.md)
+- [Density transfer under full-group control](full-group-control-density-transfer.md)
 
 ## Related topics
 
