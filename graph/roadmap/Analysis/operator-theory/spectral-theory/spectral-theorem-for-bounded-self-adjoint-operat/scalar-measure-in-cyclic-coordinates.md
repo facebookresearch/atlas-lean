@@ -20,7 +20,7 @@ None.
 
 ## Expansion
 
-- Prove that $U_v(E(B)w)=\mathbf 1_Bh$ in $L^2(\mathbb R,\mu_v)$, by $U_vE(B)=M_{\mathbf 1_B}U_v$ applied to $w$; as $U_v$ is unitary, $\|E(B)w\|^2=\|\mathbf 1_Bh\|^2_{L^2(\mu_v)}$.
+- Prove that $U_v(E(B)w)=\mathbf 1_Bh$ in $L^2(\mathbb R,\mu_v)$, by $U_vE(B)=M_{\mathbf 1_B}U_v$ applied to $w$.
 
 ## Sources
 

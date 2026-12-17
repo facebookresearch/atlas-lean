@@ -22,7 +22,7 @@ where $p$ stands for its $\mu_v$-almost-everywhere class. It satisfies $U_vv=1$,
 ## Expansion
 
 - Prove that $\|p(T)v\|^2=\int|p|^2\,d\mu_v$ for every complex polynomial $p$, so that $p(T)v\mapsto p$ is a well-defined isometry from the dense polynomial orbit of $v$ into $L^2(\mathbb R,\mu_v)$.
-- Prove that the polynomials are dense in $L^2(\mathbb R,\mu_v)$: the finite measure $\mu_v$ is carried by the compact interval $K=[-\|T\|,\|T\|]$; approximate a square-integrable function first by a smooth compactly supported function $g$, then $g$ uniformly on $K$ by polynomials, the $L^2(\mu_v)$ error of the second step being at most $\sqrt{\mu_v(K)}$ times the uniform error. The isometry therefore extends to a unitary, and its values on the dense orbit make it unique.
+- Prove that the polynomials are dense in $L^2(\mathbb R,\mu_v)$: the finite measure $\mu_v$ is carried by the compact interval $K=[-\|T\|,\|T\|]$; approximate a square-integrable function first by a smooth compactly supported function $g$, then $g$ uniformly on $K$ by polynomials, the $L^2(\mu_v)$ error of the second step being at most $\sqrt{\mu_v(K)}$ times the uniform error.
 - Prove that $\langle p(T)v,Tq(T)v\rangle=\int\overline p\,t\,q\,d\mu_v$ and $\langle p(T)v,E(B)q(T)v\rangle=\int_B\overline p\,q\,d\mu_v$ for all complex polynomials $p,q$ and Borel sets $B$, so that the bounded operators $U_vT$ and $M_tU_v$, and $U_vE(B)$ and $M_{\mathbf 1_B}U_v$, agree on the dense polynomial orbit.
 
 ## Sources
