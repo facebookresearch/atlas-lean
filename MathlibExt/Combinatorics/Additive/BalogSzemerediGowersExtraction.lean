@@ -15,7 +15,6 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -233,11 +232,17 @@ open MathlibExt.Combinatorics.Additive.BalogSzemerediGowersExtraction
 /-- **Balog–Szemerédi–Gowers extraction.** Let $H$ be a commutative group, let $A$ be a nonempty
 finite subset of $H$ and let $d > 0$ be a real number with $2 d |A|^3 \le E(A)$, where $E(A)$ is
 the multiplicative energy of $A$ with itself. Then $d \le 1$, and some $U \subseteq A$ has
-$|U| \ge d |A| / 2$ and $|U / U| \le 1024 |A| / d^9$. -/
+$|U| \ge d |A| / 2$ and $|U / U| \le 1024 |A| / d^9$.
+
+Source: T. Tao and V. H. Vu, *Additive Combinatorics*, Cambridge University Press (2006), §2.5,
+Theorem 2.29. -/
 @[to_additive /-- **Balog–Szemerédi–Gowers extraction.** Let $G$ be an additive commutative
 group, let $A$ be a nonempty finite subset of $G$ and let $d > 0$ be a real number with
 $2 d |A|^3 \le E(A)$, where $E(A)$ is the additive energy of $A$ with itself. Then $d \le 1$, and
-some $U \subseteq A$ has $|U| \ge d |A| / 2$ and $|U - U| \le 1024 |A| / d^9$. -/]
+some $U \subseteq A$ has $|U| \ge d |A| / 2$ and $|U - U| \le 1024 |A| / d^9$.
+
+Source: T. Tao and V. H. Vu, *Additive Combinatorics*, Cambridge University Press (2006), §2.5,
+Theorem 2.29. -/]
 public theorem exists_subset_card_div_le_of_le_mulEnergy {H : Type*} [CommGroup H]
     [DecidableEq H] {A : Finset H} {d : ℝ} (hd : 0 < d) (hA : A.Nonempty)
     (hE : 2 * d * (A.card : ℝ) ^ 3 ≤ A.mulEnergy A) :
