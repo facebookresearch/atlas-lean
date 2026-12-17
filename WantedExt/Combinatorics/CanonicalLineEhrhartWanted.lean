@@ -148,33 +148,6 @@ public def EhrhartCounts {d : ℕ} (vertices : Finset (Fin d → ℤ)) (E : Poly
     (ordinaryEhrhartCount d
       {x : Fin d → ℚ | (fun i => (x i : ℝ)) ∈ latticePolytope vertices} k : ℂ)
 
-/-- **Property (♢).** For a complex polynomial $f$ of degree $d$ and a natural number $i$, let
-$h^*_i(f)$ be the coefficient of $t^i$ in $(1 - t)^{d+1} \sum_{k \ge 0} f(k)\, t^k$. Then $f$ has
-property (♢) when $f \ne 0$ and its $h^*$-coefficients $h^*_0(f), \dots, h^*_d(f)$ are real,
-nonnegative and palindromic, that is, $h^*_i(f) = h^*_{d-i}(f)$ for $0 \le i \le d$.
-
-For CL-polynomials the paper notes that palindromicity is automatic; it is kept here as part of
-the property.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, definition of `(♢)`.
--/
-public def HasDiamond (f : Polynomial ℂ) : Prop :=
-  f ≠ 0 ∧
-    (∀ i ≤ f.natDegree, hStarCoeff f i = hStarCoeff f (f.natDegree - i)) ∧
-    ∀ i ≤ f.natDegree, 0 ≤ (hStarCoeff f i).re ∧ (hStarCoeff f i).im = 0
-
-/-- **The set $\Omega_d$ of attainable canonical-line roots.** For a natural number $d$,
-$\Omega_d$ is the set of complex numbers $z$ on the canonical line such that $z$ is a root of
-some CL-polynomial of degree $d$ satisfying $(\diamondsuit)$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, definition of `Ω_d`.
--/
-public def canonicalLineRootSet (d : ℕ) : Set ℂ :=
-  {z | z ∈ canonicalLine ∧
-    ∃ f : Polynomial ℂ, f.natDegree = d ∧ IsCL f ∧ HasDiamond f ∧ f.IsRoot z}
-
 /-- **Fisk's Leibniz rule for interlacing.** Let $f, f_1, g, g_1$ be real polynomials with
 positive leading coefficients, each having only real roots, such that $f$ and $g$ have no common
 real root, $f_1$ interlaces $f$, and $g_1$ interlaces $g$. Then $f_1 g_1$ interlaces
@@ -258,16 +231,6 @@ public theorem_wanted hibi_lower_bound {d : ℕ}
     (hcount : EhrhartCounts vertices E)
     (htop : hStarCoeff E d ≠ 0) :
     ∀ k, 1 ≤ k → k < d → (hStarCoeff E 1).re ≤ (hStarCoeff E k).re
-
-/-- **The set of attainable canonical-line roots is connected.** For every positive integer $d$,
-the set $\Omega_d$ of canonical-line roots of degree-$d$ CL-polynomials satisfying
-$(\diamondsuit)$ is a nonempty connected subset of $\mathbb{C}$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Theorem 6.
--/
-public theorem_wanted canonicalLineRootSet_isConnected (d : ℕ) (hd : 0 < d) :
-    IsConnected (canonicalLineRootSet d)
 
 /-- The zero polynomial has empty CL-span (its root multiset is empty).
 Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
