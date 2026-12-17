@@ -23,33 +23,33 @@ Statement prerequisites:
 ## Remarks
 
 This is Wentworth and Remick's assortative mating in the absence of dominance, whose matings they list as $AA$ by
-$AA$ with $AA$ progeny, $Aa$ by $Aa$ with $AA+2Aa+aa$ progeny and $aa$ by $aa$ with $aa$ progeny (p. 611). For the
-numbers of progeny they take each female to reproduce at a constant rate $m$, so that the breeding ratios of each
-type can be worked out from $m$ progeny per mother (p. 612). Then $r\,AA$ females in $G_1$ give $mr\,AA$ offspring in
+$AA$ with $AA$ progeny, $Aa$ by $Aa$ with $AA+2Aa+aa$ progeny and $aa$ by $aa$ with $aa$ progeny (p. 611). To count
+offspring they assume that every female reproduces at the same constant rate $m$, so that each type's breeding ratios
+follow from $m$ offspring per mother (p. 612). Then $r\,AA$ females in $G_1$ give $mr\,AA$ offspring in
 $G_2$, $s\,Aa$ females give $\frac{ms}{4}AA + \frac{2ms}{4}Aa + \frac{ms}{4}aa$ and $t\,aa$ females give $mt\,aa$, so
 that in total $G_2$ is $(G_2)\ \frac m4(4r+s)AA + \frac{2m}{4}s\,Aa + \frac m4(s+4t)aa$; as the constant $m$ does not
 change the ratio, they drop it and print $G_2$, $G_3$, $G_4$ and the general term (4) of the series $G_2$ to $G_n$
 (p. 612). They say that (4) holds for all values of $r$, $s$ and $t$ from 0 upwards (p. 612). In their numbering of
 generations, $n = 1$ marks the first generation of such mating (p. 615). Discussing assortative mating with
-dominance, they name as the main pitfall in finding this general expression keeping each group's number of progeny
-proportional to its number of parents (p. 611). They also note that, plainly, the homozygous groups grow from
-generation to generation at the heterozygous group's expense, and that their formula resembles the one Jennings
+dominance, they single out, as the chief difficulty in deriving such a general formula, keeping each group's
+offspring count in proportion to its parent count (p. 611). They also observe that the homozygotes plainly gain ground
+over the generations while the heterozygotes lose it, and that their formula resembles the one Jennings
 obtains in his section (28) for self-fertilization (p. 612).
 
-Wright states that when the dominant and recessive allelomorphs are equally numerous in the population, the
-percentages of heterozygosis in successive generations form the series $\frac12$, $\frac14$, $\frac18$,
-$\frac1{16}$, etc., without dominance (p. 144). For his general formulae he assumes, for the time being, no dominance
-(p. 146). For perfect assortative mating with one factor they give $p = \frac12 p'$, and he concludes that the
-percentage of heterozygosis is thus halved in each generation, as the direct analysis found (p. 152). Here $p$ is the
-percentage of heterozygosis among the progeny for one pair of factors (p. 148), and primes mark the generation before
-(p. 147). He adds that with perfect assortative mating, without dominance and with all variation genetic ($m = 1$),
-equilibrium comes only once heterozygosis has been eliminated entirely (p. 153).
+Wright states that, without dominance and with the two allelomorphs equally frequent in the population,
+heterozygosis falls over the generations through the percentages $\frac12$, $\frac14$, $\frac18$,
+$\frac1{16}$, etc. (p. 144). For his general formulae he assumes, for the time being, no dominance
+(p. 146). With one factor and perfect assortative mating his formulae reduce to $p = \frac12 p'$, from which he
+concludes that heterozygosis halves from each generation to the next, in agreement with the direct analysis (p. 152).
+Here $p$ denotes the heterozygote percentage among the offspring for one factor pair (p. 148), and a prime
+marks the previous generation (p. 147). He adds that, under perfect assortative mating with no dominance and
+purely genetic variation ($m = 1$), equilibrium is reached only when no heterozygosis remains (p. 153).
 
-Felsenstein distinguishes two main kinds of non-random mating, assortative mating, in which individuals of similar
-phenotype preferentially mate with each other, and inbreeding, and his chapter deals only with inbreeding (Section
-V.1, p. 217). Wentworth and Remick treat assortative mating with dominance separately,
-with another general formula (pp. 612–614), and Wright gives another series of percentages of heterozygosis for it
-(p. 144).
+Felsenstein distinguishes two principal non-random mating systems, assortative mating, where individuals of like
+phenotype tend to mate together, and inbreeding, and his chapter covers inbreeding alone (Section
+V.1, p. 217). Wentworth and Remick handle assortative mating with dominance on its own,
+through a different general formula (pp. 612–614), and Wright gives a different sequence of heterozygote percentages
+for that case (p. 144).
 
 ## Sources
 

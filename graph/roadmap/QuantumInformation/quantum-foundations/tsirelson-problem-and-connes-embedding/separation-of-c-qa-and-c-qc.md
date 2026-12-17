@@ -6,7 +6,7 @@ The first of these statements, $C_{qa}(\mathcal{X}, \mathcal{A}) \subsetneq C_{q
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Ji, Natarajan, Vidick, Wright and Yuen, arXiv:2001.04383v4 (dated 16 October 2026), abstract: "Using a known connection, undecidability of the entangled value implies a negative answer to Tsirelson's problem: we show, by providing an explicit example, that the closure $C_{qa}$ of the set of quantum tensor product correlations is strictly included in the set $C_{qc}$ of quantum commuting correlations." The arXiv listing states the paper was accepted to Annals of Mathematics (arXiv:2001.04383v4, listing read 8 December 2026).
+**The source's claims beyond the statement above.** Ji, Natarajan, Vidick, Wright and Yuen, arXiv:2001.04383v4 (dated 16 October 2026), abstract: through a known connection, the undecidability of the entangled value answers Tsirelson's problem negatively, and an explicit example shows that $C_{qa}$, the closure of the quantum tensor-product correlation set, is a proper subset of $C_{qc}$, the set of correlations that are quantum commuting. The arXiv listing states the paper was accepted to Annals of Mathematics (arXiv:2001.04383v4, listing read 8 December 2026).
 
 ## Depends on
 

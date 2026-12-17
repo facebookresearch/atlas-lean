@@ -24,7 +24,7 @@ No algorithm decides, for a digitized quantum control problem with finitely many
 
 ## Remarks
 
-The source also notes that with finitely many digitized controls exact optimality may be unattainable by every finite policy (Theorem 2 of the Methods), while for a finite-dimensional system there is a finite set of controls (a universally optimal Kraus map together with a universal gate set) such that, for every initial state, observable $\hat O$ and value $J_0$ between its extreme eigenvalues, some finite policy gives $\lvert J_{\hat O} - J_0\rvert < \epsilon$ (Theorem 3 of the Methods, "For an $n$-dimensional quantum system", through the Solovay–Kitaev theorem in $SU(n)$).
+The source also notes that with finitely many digitized controls exact optimality may be unattainable by every finite policy (Theorem 2 of the Methods), while for a finite-dimensional system there is a finite set of controls (a universally optimal Kraus map together with a universal gate set) such that, for every initial state, observable $\hat O$ and value $J_0$ between its extreme eigenvalues, some finite policy gives $\lvert J_{\hat O} - J_0\rvert < \epsilon$ (Theorem 3 of the Methods, for an $n$-dimensional quantum system, through the Solovay–Kitaev theorem in $SU(n)$).
 
 The source further asserts that preparing a target state is uncomputable as well, arguing that maximizing an expectation value is a special case of steering to the projector onto a top eigenvector of $\hat O$. It states no target-state decision problem with its instances and encoding, and for the bosonic family the top eigenspace of $\hat O$ is not one-dimensional (it contains the coherent state at every complex zero of $D$), so this assertion is reported here and not part of the theorem.
 

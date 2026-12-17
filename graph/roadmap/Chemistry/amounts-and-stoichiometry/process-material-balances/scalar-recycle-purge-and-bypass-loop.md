@@ -24,7 +24,7 @@ $$
 
 ## Remarks
 
-In “Common Units,” the BCcampus textbook *Foundations of Chemical and Biological Engineering I* says that a mixer “mixes these streams into one output stream” and a splitter produces “multiple streams with the same composition.” For a recycle loop, *Introduction to Chemical Engineering Processes* (Wikibooks, 10 November 2017) calls for “a mass balance on the recombination point and one on the splitting point” and notes that “it is common to know the ratio of splitting.”
+In “Common Units,” the BCcampus textbook *Foundations of Chemical and Biological Engineering I* says that a mixer combines its input streams into a single outlet stream and that a splitter yields several streams of identical composition. For a recycle loop, *Introduction to Chemical Engineering Processes* (Wikibooks, 10 November 2017) asks for one mass balance at the point where the streams recombine and another at the split, and notes that the splitting ratio is often known.
 
 Those passages describe the model assumptions. Neither states the recycle and purge closed forms, the full-recycle boundary, or the composition formula over positive-flow inlets. For recycle, collecting terms gives $(1-r)f=f_0$; for purge, substituting $P=a$ into $P=pf$ gives the loop flow and hence the return. For bypass, divide the componentwise sum by its positive total, omitting zero-total inlets before forming inlet compositions. The [formalization of the four clauses](https://github.com/facebookresearch/atlas-lean/blob/4fc6dfe52cdd3362b8df114c6b10dfcaf3a8e528/Domains/Chemistry/ProcessBalances/ScalarRecyclePurgeBypass.lean#L73-L122) records these deductions; it is not an independent source for the physical assumptions.
 

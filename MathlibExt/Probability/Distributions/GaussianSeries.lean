@@ -90,7 +90,7 @@ lemma eLpNorm_sq_eq_variance {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 /-- For independent `X k ~ 𝓝(0, v k)`, the block sum `∑_{n ≤ k < m} X k` has variance
 `∑_{n ≤ k < m} v k`. -/
 lemma variance_icoSum_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} {v : ℕ → ℝ≥0}
+    {X : ℕ → Ω → ℝ} {v : ℕ → ℝ≥0}
     (hindep : iIndepFun X P)
     (hgauss : ∀ k, HasLaw (X k) (gaussianReal 0 (v k)) P) (n m : ℕ) :
     variance (fun ω => ∑ k ∈ Ico n m, X k ω) P = ∑ k ∈ Ico n m, (v k : ℝ) := by
@@ -115,7 +115,7 @@ lemma sum_Ico_le_tsum_tail (v : ℕ → ℝ≥0) (hsum : Summable v) (n m : ℕ)
 `v k : ℝ≥0` for every `k : ℕ`, then for every `s : Finset ℕ` the sum `∑ k ∈ s, X k` has
 mean `0`. -/
 private lemma integral_finsetSum_eq_zero_of_hasLaw {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} {v : ℕ → ℝ≥0}
+    {P : Measure Ω} {X : ℕ → Ω → ℝ} {v : ℕ → ℝ≥0}
     (hgauss : ∀ k, HasLaw (X k) (gaussianReal 0 (v k)) P) (s : Finset ℕ) :
     ∫ ω, ∑ k ∈ s, X k ω ∂P = 0 := by
   rw [integral_finsetSum s (fun k _ => (hgauss k).hasGaussianLaw.integrable)]
@@ -191,7 +191,6 @@ theorem exists_L2_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 /-- A partial sum of independent Gaussian random variables has a Gaussian law. -/
 theorem hasGaussianLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P]
     (X : ℕ → Ω → ℝ) (v : ℕ → ℝ≥0)
     (hindep : iIndepFun X P)
     (hgauss : ∀ k, HasLaw (X k) (gaussianReal 0 (v k)) P)
@@ -215,7 +214,6 @@ $X_k$ be independent real random variables with laws $\mathcal N(0,v_k)$ for $v_
 For every natural number $n$, the sum of the first $n$ variables has law
 $\mathcal N(0,\sum_{k<n}v_k)$. -/
 public lemma hasLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P]
     (X : ℕ → Ω → ℝ) (v : ℕ → ℝ≥0)
     (hindep : iIndepFun X P)
     (hgauss : ∀ k, HasLaw (X k) (gaussianReal 0 (v k)) P)

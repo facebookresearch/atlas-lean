@@ -158,7 +158,7 @@ theorem armLabel_inj : ∀ f : Fin 4, Function.Injective (armLabel f) := by
   split_ifs at h <;> omega
 
 theorem armLabel_disjoint (f g : Fin 4) (x y : Fin 9)
-    (_hx : x.val ≠ 0) (hy : y.val ≠ 0) (h : armLabel f x = armLabel g y) : f = g := by
+    (hy : y.val ≠ 0) (h : armLabel f x = armLabel g y) : f = g := by
   have hf := f.isLt
   have hg := g.isLt
   have hxx := x.isLt
@@ -1132,7 +1132,6 @@ theorem clean_copy_contacts (C : SimpleGraph P) [DecidableRel C.Adj] (hle : C �
     have hv := congrArg (fun p : P ↦ p.1.val) h
     simp only [armEmbedding_val] at hv
     apply armLabel_disjoint f g a.1 b.1
-    · exact fun he ↦ ha (Fin.ext he)
     · exact fun he ↦ hb (Fin.ext he)
     · exact Fin.ext (by omega)
   have hinj : Function.Injective w := by
@@ -1682,7 +1681,7 @@ private theorem outer_contacts (C : SimpleGraph P) [DecidableRel C.Adj] (hle : C
       have hval := congrArg (fun pp : P × P ↦ pp.2.1.val) hab
       simp only [armEmbedding_val] at hval
       apply hne
-      exact armLabel_disjoint f g a.1 b.1 (fun h ↦ ha (Fin.ext h)) (fun h ↦ hb (Fin.ext h))
+      exact armLabel_disjoint f g a.1 b.1 (fun h ↦ hb (Fin.ext h))
         (Fin.ext (by omega))
   constructor
   · obtain ⟨p₁, q₁, p₂, q₂, hp₁, hp₂, hq₁, hq₂, h₁, h₂, hne⟩ :=

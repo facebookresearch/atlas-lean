@@ -1001,54 +1001,360 @@
    "title": "Theory of Computation",
    "description": "The mathematical study of what can be computed and at what cost: machine models, computability and undecidability, automata and formal languages, and computational complexity.",
    "fields": [
-    {"slug": "models-of-computation-and-computability", "title": "Models of computation and computability", "description": "Turing machines, register and counter machines, cellular automata and other models of computation, computability theory, degrees of unsolvability and hierarchies, and computable analysis.", "msc": ["03D10", "03D20", "03D25", "03D28", "03D30", "03D55", "68Q04"], "subfields": [
-     {"slug": "turing-machines", "title": "Turing machines", "description": "Single-tape, multi-tape and multi-stack Turing machines, composition, tape simulations and clocked universal Turing machines."},
-     {"slug": "ram-and-alternative-models", "title": "RAM, register and alternative models", "description": "Unlimited register machines, counter and random-access machines, cellular automata, tag systems, untyped lambda calculus and Church–Turing equivalences."},
-     {"slug": "computability-theory", "title": "Computability theory", "description": "Decidable and recursively enumerable predicates, the halting problem, Rice and Rice–Shapiro theorems, Kleene's recursion theorem, enumerators, Busy Beaver functions and index sets."},
-     {"slug": "degrees-and-hierarchies", "title": "Degrees of unsolvability and hierarchies", "description": "Many-one and Turing reducibility, Turing degrees and the jump, Friedberg–Muchnik, productive, creative, simple and immune sets, Myhill isomorphism, arithmetical and analytical hierarchies and Weihrauch reducibility."},
-     {"slug": "computable-analysis-and-real-computation", "title": "Computable analysis and real computation", "description": "Blum–Shub–Smale real machines, real halting problems, computable curves, computable distributions and computable winning strategies."}
-    ]},
-    {"slug": "undecidable-problems", "title": "Undecidable problems", "description": "Specific undecidable problems and the reductions proving them undecidable: the Post correspondence problem and its variants, string rewriting, undecidable questions about context-free grammars (ambiguity, intersection, universality, regularity), and emptiness of linear bounded automata.", "msc": ["03D35", "03D40", "68Q42"], "subfields": []},
-    {"slug": "decision-procedures", "title": "Decision procedures for automata, grammars and strings", "description": "Algorithms deciding questions about finite automata, regular expressions and context-free grammars given as data: emptiness, membership, universality, equivalence, and computable grammar reduction, together with the encodings of automata and grammars they operate on; and satisfiability of string constraints (word equations with regular membership and length bounds).", "msc": ["68Q45", "03D05"], "subfields": []},
-    {"slug": "automata-and-formal-languages", "title": "Automata and formal languages", "description": "Finite automata and regular languages, minimization and algebraic language theory, context-free and context-sensitive grammars and pushdown automata, automata on infinite words and infinite games, decision procedures for automata and word equations, and tree, weighted and data automata.", "msc": ["68Q45", "68Q42", "03D05", "20M35", "91A43"], "subfields": [
-     {"slug": "regular-languages-and-finite-automata", "title": "Regular languages and finite automata", "description": "Deterministic, nondeterministic, epsilon and two-way finite automata, transducers, regular expressions, Kleene's theorem, pumping, star height, closure properties, synchronizing automata and state complexity."},
-     {"slug": "automaton-minimization-and-algebraic-theory", "title": "Automaton minimization and algebraic language theory", "description": "Myhill–Nerode equivalence, minimal automata, minimization algorithms (Moore, Hopcroft, Brzozowski), separating words, syntactic and transition monoids, Green's relations, profinite distance and varieties of regular languages."},
-     {"slug": "context-free-grammars-and-parsing", "title": "Context-free grammars, parsing and pushdown automata", "description": "Context-free grammars, Chomsky and Greibach normal forms, ambiguity, parsing algorithms (CYK, Earley, LL, LR), pushdown automata, deterministic context-free languages and grammar–PDA equivalence."},
-     {"slug": "context-free-closure-pumping-and-extensions", "title": "Context-free closure, pumping and grammar extensions", "description": "Closure and non-closure properties of context-free languages, pumping and Ogden's lemmas, Parikh's theorem, Chomsky–Schützenberger, visibly pushdown languages, conjunctive, probabilistic, categorial and hypergrammars."},
-     {"slug": "context-sensitive-and-chomsky-hierarchy", "title": "Context-sensitive languages and the Chomsky hierarchy", "description": "Context-sensitive grammars, linear bounded automata, mildly context-sensitive grammars and the Chomsky hierarchy."},
-     {"slug": "tree-weighted-and-data-automata", "title": "Tree, weighted and data automata", "description": "Weighted automata and rational series, register automata on data words, forest algebras, polyregular functions, pomset automata, two-dimensional automata and logic over finite words."}
-    ]},
-    {"slug": "omega-automata-and-games", "title": "Automata on infinite words and infinite games", "description": "Büchi, generalized Büchi, parity, Rabin, Streett and Muller automata on infinite words, their emptiness and conversions, and parity games with attractors and traps.", "msc": ["68Q45", "03D05", "91A43"], "subfields": []},
-    {"slug": "complexity-classes", "title": "Complexity classes", "description": "Definitions of time and space complexity on machine models (P, NP, PSPACE, EXP, L, NL, the polynomial hierarchy, FPT and W[1]), polynomial-time encodings and reductions, simulation overheads, Blum measures, and inclusions and collapses among deterministic and nondeterministic classes (Savitch, Immerman–Szelepcsényi, Karp–Lipton, Ladner, Mahaney). Randomized, counting, circuit and quantum classes have their own fields.", "msc": ["68Q15", "03D15"], "subfields": []},
-    {"slug": "hierarchy-theorems-and-barriers", "title": "Hierarchy theorems and proof barriers", "description": "Time and space hierarchy theorems and diagonalization against time-bounded machines, separations such as P ≠ EXP, and barriers to separating classes: relativization (Baker–Gill–Solovay, oracle separations), natural proofs and algebrization.", "msc": ["68Q15", "03D15"], "subfields": []},
-    {"slug": "randomized-and-quantum-complexity", "title": "Randomized, interactive and quantum complexity", "description": "Probabilistic classes (RP, BPP), Arthur–Merlin and interactive proofs (AM, MA, IP = PSPACE, graph (non)isomorphism), BPP versus nonuniform and alternating classes, randomized reductions (Valiant–Vazirani), and quantum classes BQP and QMA.", "msc": ["68Q10", "68Q12", "68Q87"], "subfields": []},
-    {"slug": "counting-complexity", "title": "Counting complexity", "description": "#P and PP: #P-completeness (counting SAT, permanent), PP-completeness, Toda's theorem, threshold languages, and approximate counting algorithms and schemes (Stockmeyer, Karp–Luby, Jerrum–Sinclair–Vigoda).", "msc": ["68Q15", "68Q17"], "subfields": []},
-    {"slug": "pseudorandomness-and-one-way-functions", "title": "Pseudorandomness and one-way functions", "description": "Complexity-theoretic foundations of cryptography and derandomization: one-way functions, hardcore predicates (Goldreich–Levin), hardness amplification (Yao's XOR lemma), hardness-versus-randomness generators (Nisan–Wigderson), and Impagliazzo's five worlds.", "msc": ["68Q87", "94A60", "68Q15"], "subfields": []},
-    {"slug": "communication-complexity", "title": "Communication complexity", "description": "Yao's two-party model: deterministic protocols as trees, the rectangle lemma, fooling-set and rank lower bounds, the deterministic complexity of equality, the log-rank conjecture, and randomized protocols with public or private coins (Newman's theorem). Yao's minimax principle for randomized algorithms in general goes to Randomized, interactive and quantum complexity.", "msc": ["68Q11", "68Q17"], "subfields": []},
-    {"slug": "circuit-complexity", "title": "Boolean circuit complexity", "description": "Boolean circuits as a model of computation, including arithmetic circuits built from gates (adders, two's complement), parallel classes AC0, NC1 and NC, and circuit lower bounds (parity and majority not in AC0, Smolensky, Razborov's monotone bound, Shannon counting, Williams).", "msc": ["68Q06", "94C11"], "subfields": []},
-    {"slug": "algebraic-complexity", "title": "Algebraic complexity", "description": "Arithmetic circuits over a field and the complexity of algebraic problems: matrix multiplication exponents (square, rectangular, dual) and their bounds, tensor rank, and the bit complexity of integer multiplication.", "msc": ["68Q25", "68W30", "68Q06"], "subfields": []},
-    {"slug": "descriptive-complexity", "title": "Descriptive complexity", "description": "Logical characterizations of complexity classes on finite structures: Fagin's theorem, Immerman–Vardi (least fixed point and P), and transitive closure logic and NL.", "msc": ["68Q19", "03C13"], "subfields": []},
-    {"slug": "kolmogorov-complexity", "title": "Kolmogorov complexity", "description": "Algorithmic information content of individual strings: universal description methods, incompressible strings, non-computability and upper semicomputability of Kolmogorov complexity.", "msc": ["68Q30"], "subfields": []},
-    {"slug": "np-completeness", "title": "NP-completeness", "description": "The Cook–Levin theorem and NP-completeness of specific decision problems, by the problem's domain; includes both machine-level Karp reductions and stated NP-completeness results.", "msc": ["68Q17", "68Q25", "90C27"], "subfields": [
-     {"slug": "cook-levin", "title": "Cook–Levin theorem", "description": "The Cook–Levin theorem and its machinery: SAT verifiers, dense and binary CNF encodings and converters between them, tableau formulas and the generator machines that emit them."},
-     {"slug": "satisfiability", "title": "Satisfiability and constraint satisfaction", "description": "Variants of SAT and CSP: 3SAT and the SAT-to-3SAT reduction, bounded-occurrence, monotone, not-all-equal and 1-in-3 SAT, MAX-SAT, MAX-2SAT, MIN-ONES, circuit SAT, binary CSP and betweenness."},
-     {"slug": "graph-covering-and-domination", "title": "Cliques, covers and domination in graphs", "description": "Clique, independent set, vertex cover, domination variants, feedback vertex and arc sets, odd cycle transversal, bicliques, densest subgraph, induced matching and minimum fill-in."},
-     {"slug": "graph-coloring-and-partitioning", "title": "Graph coloring, cuts and layouts", "description": "Vertex, edge, list and precoloring-extension coloring, achromatic number, graph homomorphism, maximum and k-cuts, bisection, multiway cut, partition into triangles or paths, bandwidth, linear arrangement and linear ordering."},
-     {"slug": "paths-cycles-and-subgraphs", "title": "Paths, cycles, trees and subgraph problems", "description": "Hamiltonian paths and cycles, longest paths and cycles, disjoint paths and path covers, constrained spanning and Steiner trees, minimum equivalent digraph, traveling salesperson and vehicle routing, and (induced) subgraph isomorphism."},
-     {"slug": "network-design-and-routing", "title": "Network design, spanning trees and routing", "description": "Constrained spanning trees and forests (bounded diameter, bounded components, capacities, few branch vertices, shortest total path length), tree spanners, Steiner trees on restricted graph classes, single-sink edge installation, connectivity and diameter augmentation, superconcentrators, phylogenetic tree construction, and arc, rural and stacker-crane postman, bus and delivery routing. The classical spanning tree, Steiner tree, traveling salesperson and vehicle routing problems on general graphs are under Paths, cycles, trees and subgraph problems."},
-     {"slug": "code-generation", "title": "Code generation and register allocation", "description": "Optimal code generation: parallel assignments, address expressions, unfixed variable locations, and expression evaluation with unlimited registers, with and without commutativity."},
-     {"slug": "routing-and-shortest-paths", "title": "Shortest paths and two-layer routing", "description": "Shortest paths and circuits with negative lengths, shortest paths avoiding forbidden pairs of vertices, weight-constrained shortest paths, and two-layer channel and multiple-module wire routing."},
-     {"slug": "subgraphs-minors-and-embeddings", "title": "Subgraphs, minors and embeddings", "description": "Subgraph isomorphism for forests and outerplanar graphs, subgraphs with prescribed degree sequences, transitive and uniconnected subgraphs, tree minors, and unit-length tree embeddings in the grid."},
-     {"slug": "number-and-packing-problems", "title": "Number partitioning, knapsack and packing", "description": "Subset sum, subset product, partition, 3-partition, multiway partition, knapsack variants, bin and strip packing, numerical 3-dimensional matching and 0-1 integer programming."},
-     {"slug": "set-systems-and-location", "title": "Set systems, assignment and location", "description": "3-dimensional matching, exact cover, set cover, set packing, set splitting, maximum coverage, minimum test set, generalized and quadratic assignment, facility location, k-center and k-median."},
-     {"slug": "databases-and-concurrency", "title": "Databases, concurrency control and protection", "description": "Relational database design and querying (keys, prime attributes, normal forms, covers of functional dependencies, evaluation, containment and folding of conjunctive queries, index selection, anonymization), concurrency control (serializability of histories, locking policies, deadlock) and safety of protection systems."},
-     {"slug": "scheduling", "title": "Scheduling problems", "description": "Single-machine, parallel-machine, flow-shop, precedence-constrained and resource-constrained scheduling with deadlines, tardiness or weighted completion objectives."},
-     {"slug": "strings-and-puzzles", "title": "Strings, puzzles and Latin squares", "description": "String problems (closest string, longest common subsequence, shortest common supersequence) and puzzles (Sudoku, Nonogram, Akari, Minesweeper, Latin square completion)."}
-    ]},
-    {"slug": "pcp-and-inapproximability", "title": "Probabilistically checkable proofs and inapproximability", "description": "The PCP theorem and Dinur's gap amplification, optimization classes (NPO, APX, MAXSNP), and hardness of approximation results such as Håstad's MAX-3SAT bound and the absence of a PTAS for MAX-CUT.", "msc": ["68Q17", "68W25"], "subfields": []},
-    {"slug": "completeness-other-classes", "title": "Completeness for other complexity classes", "description": "Problems complete for classes other than NP: P (circuit value), NL (s-t connectivity), coNP (UNSAT), PSPACE (TQBF, Geography), levels of the polynomial hierarchy (QSAT_k), EXP, NEXP and EXPSPACE (succinct problems, regular expressions with squaring).", "msc": ["68Q17", "68Q15"], "subfields": []},
-    {"slug": "polynomial-time-problems", "title": "Problems solvable in polynomial time", "description": "Proofs or statements that specific problems lie in P or L: graph reachability (PATH) with its marking machine, undirected connectivity in L, 2-SAT, primality, matching, maximum flow, linear programming, integer programming in fixed dimension, and hypergraph matching and cut questions.", "msc": ["68Q25", "68Q17"], "subfields": []},
-    {"slug": "fine-grained-complexity", "title": "Fine-grained and exponential-time complexity", "description": "Exact running times of hard problems beyond the polynomial/non-polynomial divide: exponential, subexponential and quasipolynomial algorithms for NP-hard or NP-intermediate problems, such as the tensor-network 2^o(n)-time algorithm for 3-SAT and Babai's quasipolynomial-time graph isomorphism theorem, and the exponential time hypothesis.", "msc": ["68Q25", "68W40"], "subfields": []}
+    {
+     "slug": "models-of-computation-and-computability",
+     "title": "Models of computation and computability",
+     "description": "Turing machines, register and counter machines, cellular automata and other models of computation, computability theory, degrees of unsolvability and hierarchies, and computable analysis.",
+     "msc": [
+      "03D10",
+      "03D20",
+      "03D25",
+      "03D28",
+      "03D30",
+      "03D55",
+      "68Q04"
+     ],
+     "subfields": [
+      {
+       "slug": "turing-machines",
+       "title": "Turing machines",
+       "description": "Single-tape, multi-tape and multi-stack Turing machines, composition, tape simulations and clocked universal Turing machines."
+      },
+      {
+       "slug": "ram-and-alternative-models",
+       "title": "RAM, register and alternative models",
+       "description": "Unlimited register machines, counter and random-access machines, cellular automata, tag systems, untyped lambda calculus and Church–Turing equivalences."
+      },
+      {
+       "slug": "computability-theory",
+       "title": "Computability theory",
+       "description": "Decidable and recursively enumerable predicates, the halting problem, Rice and Rice–Shapiro theorems, Kleene's recursion theorem, enumerators, Busy Beaver functions and index sets."
+      },
+      {
+       "slug": "degrees-and-hierarchies",
+       "title": "Degrees of unsolvability and hierarchies",
+       "description": "Many-one and Turing reducibility, Turing degrees and the jump, Friedberg–Muchnik, productive, creative, simple and immune sets, Myhill isomorphism, arithmetical and analytical hierarchies and Weihrauch reducibility."
+      },
+      {
+       "slug": "computable-analysis-and-real-computation",
+       "title": "Computable analysis and real computation",
+       "description": "Blum–Shub–Smale real machines, real halting problems, computable curves, computable distributions and computable winning strategies."
+      }
+     ]
+    },
+    {
+     "slug": "undecidable-problems",
+     "title": "Undecidable problems",
+     "description": "Specific undecidable problems and the reductions proving them undecidable: the Post correspondence problem and its variants, string rewriting, undecidable questions about context-free grammars (ambiguity, intersection, universality, regularity), and emptiness of linear bounded automata.",
+     "msc": [
+      "03D35",
+      "03D40",
+      "68Q42"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "decision-procedures",
+     "title": "Decision procedures for automata, grammars and strings",
+     "description": "Algorithms deciding questions about finite automata, regular expressions and context-free grammars given as data: emptiness, membership, universality, equivalence, and computable grammar reduction, together with the encodings of automata and grammars they operate on; and satisfiability of string constraints (word equations with regular membership and length bounds).",
+     "msc": [
+      "68Q45",
+      "03D05"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "automata-and-formal-languages",
+     "title": "Automata and formal languages",
+     "description": "Finite automata and regular languages, minimization and algebraic language theory, context-free and context-sensitive grammars and pushdown automata, automata on infinite words and infinite games, decision procedures for automata and word equations, and tree, weighted and data automata.",
+     "msc": [
+      "68Q45",
+      "68Q42",
+      "03D05",
+      "20M35",
+      "91A43"
+     ],
+     "subfields": [
+      {
+       "slug": "regular-languages-and-finite-automata",
+       "title": "Regular languages and finite automata",
+       "description": "Deterministic, nondeterministic, epsilon and two-way finite automata, transducers, regular expressions, Kleene's theorem, pumping, star height, closure properties, synchronizing automata and state complexity."
+      },
+      {
+       "slug": "automaton-minimization-and-algebraic-theory",
+       "title": "Automaton minimization and algebraic language theory",
+       "description": "Myhill–Nerode equivalence, minimal automata, minimization algorithms (Moore, Hopcroft, Brzozowski), separating words, syntactic and transition monoids, Green's relations, profinite distance and varieties of regular languages."
+      },
+      {
+       "slug": "context-free-grammars-and-parsing",
+       "title": "Context-free grammars, parsing and pushdown automata",
+       "description": "Context-free grammars, Chomsky and Greibach normal forms, ambiguity, parsing algorithms (CYK, Earley, LL, LR), pushdown automata, deterministic context-free languages and grammar–PDA equivalence."
+      },
+      {
+       "slug": "context-free-closure-pumping-and-extensions",
+       "title": "Context-free closure, pumping and grammar extensions",
+       "description": "Closure and non-closure properties of context-free languages, pumping and Ogden's lemmas, Parikh's theorem, Chomsky–Schützenberger, visibly pushdown languages, conjunctive, probabilistic, categorial and hypergrammars."
+      },
+      {
+       "slug": "context-sensitive-and-chomsky-hierarchy",
+       "title": "Context-sensitive languages and the Chomsky hierarchy",
+       "description": "Context-sensitive grammars, linear bounded automata, mildly context-sensitive grammars and the Chomsky hierarchy."
+      },
+      {
+       "slug": "tree-weighted-and-data-automata",
+       "title": "Tree, weighted and data automata",
+       "description": "Weighted automata and rational series, register automata on data words, forest algebras, polyregular functions, pomset automata, two-dimensional automata and logic over finite words."
+      }
+     ]
+    },
+    {
+     "slug": "omega-automata-and-games",
+     "title": "Automata on infinite words and infinite games",
+     "description": "Büchi, generalized Büchi, parity, Rabin, Streett and Muller automata on infinite words, their emptiness and conversions, and parity games with attractors and traps.",
+     "msc": [
+      "68Q45",
+      "03D05",
+      "91A43"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "computational-complexity",
+     "title": "Computational complexity",
+     "description": "Computational resource bounds, complexity classes, reductions and completeness.",
+     "subfields": [
+      {
+       "slug": "reductions-and-completeness",
+       "title": "Reductions and completeness",
+       "description": "Reductions and complete problems for NP and other complexity classes.",
+       "subfields": []
+      }
+     ]
+    },
+    {
+     "slug": "complexity-classes",
+     "title": "Complexity classes",
+     "description": "Definitions of time and space complexity on machine models (P, NP, PSPACE, EXP, L, NL, the polynomial hierarchy, FPT and W[1]), polynomial-time encodings and reductions, simulation overheads, Blum measures, and inclusions and collapses among deterministic and nondeterministic classes (Savitch, Immerman–Szelepcsényi, Karp–Lipton, Ladner, Mahaney). Randomized, counting, circuit and quantum classes have their own fields.",
+     "msc": [
+      "68Q15",
+      "03D15"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "hierarchy-theorems-and-barriers",
+     "title": "Hierarchy theorems and proof barriers",
+     "description": "Time and space hierarchy theorems and diagonalization against time-bounded machines, separations such as P ≠ EXP, and barriers to separating classes: relativization (Baker–Gill–Solovay, oracle separations), natural proofs and algebrization.",
+     "msc": [
+      "68Q15",
+      "03D15"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "randomized-and-quantum-complexity",
+     "title": "Randomized, interactive and quantum complexity",
+     "description": "Probabilistic classes (RP, BPP), Arthur–Merlin and interactive proofs (AM, MA, IP = PSPACE, graph (non)isomorphism), BPP versus nonuniform and alternating classes, randomized reductions (Valiant–Vazirani), and quantum classes BQP and QMA.",
+     "msc": [
+      "68Q10",
+      "68Q12",
+      "68Q87"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "counting-complexity",
+     "title": "Counting complexity",
+     "description": "#P and PP: #P-completeness (counting SAT, permanent), PP-completeness, Toda's theorem, threshold languages, and approximate counting algorithms and schemes (Stockmeyer, Karp–Luby, Jerrum–Sinclair–Vigoda).",
+     "msc": [
+      "68Q15",
+      "68Q17"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "pseudorandomness-and-one-way-functions",
+     "title": "Pseudorandomness and one-way functions",
+     "description": "Complexity-theoretic foundations of cryptography and derandomization: one-way functions, hardcore predicates (Goldreich–Levin), hardness amplification (Yao's XOR lemma), hardness-versus-randomness generators (Nisan–Wigderson), and Impagliazzo's five worlds.",
+     "msc": [
+      "68Q87",
+      "94A60",
+      "68Q15"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "communication-complexity",
+     "title": "Communication complexity",
+     "description": "Yao's two-party model: deterministic protocols as trees, the rectangle lemma, fooling-set and rank lower bounds, the deterministic complexity of equality, the log-rank conjecture, and randomized protocols with public or private coins (Newman's theorem). Yao's minimax principle for randomized algorithms in general goes to Randomized, interactive and quantum complexity.",
+     "msc": [
+      "68Q11",
+      "68Q17"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "circuit-complexity",
+     "title": "Boolean circuit complexity",
+     "description": "Boolean circuits as a model of computation, including arithmetic circuits built from gates (adders, two's complement), parallel classes AC0, NC1 and NC, and circuit lower bounds (parity and majority not in AC0, Smolensky, Razborov's monotone bound, Shannon counting, Williams).",
+     "msc": [
+      "68Q06",
+      "94C11"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "algebraic-complexity",
+     "title": "Algebraic complexity",
+     "description": "Arithmetic circuits over a field and the complexity of algebraic problems: matrix multiplication exponents (square, rectangular, dual) and their bounds, tensor rank, and the bit complexity of integer multiplication.",
+     "msc": [
+      "68Q25",
+      "68W30",
+      "68Q06"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "descriptive-complexity",
+     "title": "Descriptive complexity",
+     "description": "Logical characterizations of complexity classes on finite structures: Fagin's theorem, Immerman–Vardi (least fixed point and P), and transitive closure logic and NL.",
+     "msc": [
+      "68Q19",
+      "03C13"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "kolmogorov-complexity",
+     "title": "Kolmogorov complexity",
+     "description": "Algorithmic information content of individual strings: universal description methods, incompressible strings, non-computability and upper semicomputability of Kolmogorov complexity.",
+     "msc": [
+      "68Q30"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "np-completeness",
+     "title": "NP-completeness",
+     "description": "The Cook–Levin theorem and NP-completeness of specific decision problems, by the problem's domain; includes both machine-level Karp reductions and stated NP-completeness results.",
+     "msc": [
+      "68Q17",
+      "68Q25",
+      "90C27"
+     ],
+     "subfields": [
+      {
+       "slug": "cook-levin",
+       "title": "Cook–Levin theorem",
+       "description": "The Cook–Levin theorem and its machinery: SAT verifiers, dense and binary CNF encodings and converters between them, tableau formulas and the generator machines that emit them."
+      },
+      {
+       "slug": "satisfiability",
+       "title": "Satisfiability and constraint satisfaction",
+       "description": "Variants of SAT and CSP: 3SAT and the SAT-to-3SAT reduction, bounded-occurrence, monotone, not-all-equal and 1-in-3 SAT, MAX-SAT, MAX-2SAT, MIN-ONES, circuit SAT, binary CSP and betweenness."
+      },
+      {
+       "slug": "graph-covering-and-domination",
+       "title": "Cliques, covers and domination in graphs",
+       "description": "Clique, independent set, vertex cover, domination variants, feedback vertex and arc sets, odd cycle transversal, bicliques, densest subgraph, induced matching and minimum fill-in."
+      },
+      {
+       "slug": "graph-coloring-and-partitioning",
+       "title": "Graph coloring, cuts and layouts",
+       "description": "Vertex, edge, list and precoloring-extension coloring, achromatic number, graph homomorphism, maximum and k-cuts, bisection, multiway cut, partition into triangles or paths, bandwidth, linear arrangement and linear ordering."
+      },
+      {
+       "slug": "paths-cycles-and-subgraphs",
+       "title": "Paths, cycles, trees and subgraph problems",
+       "description": "Hamiltonian paths and cycles, longest paths and cycles, disjoint paths and path covers, constrained spanning and Steiner trees, minimum equivalent digraph, traveling salesperson and vehicle routing, and (induced) subgraph isomorphism."
+      },
+      {
+       "slug": "network-design-and-routing",
+       "title": "Network design, spanning trees and routing",
+       "description": "Constrained spanning trees and forests (bounded diameter, bounded components, capacities, few branch vertices, shortest total path length), tree spanners, Steiner trees on restricted graph classes, single-sink edge installation, connectivity and diameter augmentation, superconcentrators, phylogenetic tree construction, and arc, rural and stacker-crane postman, bus and delivery routing. The classical spanning tree, Steiner tree, traveling salesperson and vehicle routing problems on general graphs are under Paths, cycles, trees and subgraph problems."
+      },
+      {
+       "slug": "code-generation",
+       "title": "Code generation and register allocation",
+       "description": "Optimal code generation: parallel assignments, address expressions, unfixed variable locations, and expression evaluation with unlimited registers, with and without commutativity."
+      },
+      {
+       "slug": "routing-and-shortest-paths",
+       "title": "Shortest paths and two-layer routing",
+       "description": "Shortest paths and circuits with negative lengths, shortest paths avoiding forbidden pairs of vertices, weight-constrained shortest paths, and two-layer channel and multiple-module wire routing."
+      },
+      {
+       "slug": "subgraphs-minors-and-embeddings",
+       "title": "Subgraphs, minors and embeddings",
+       "description": "Subgraph isomorphism for forests and outerplanar graphs, subgraphs with prescribed degree sequences, transitive and uniconnected subgraphs, tree minors, and unit-length tree embeddings in the grid."
+      },
+      {
+       "slug": "number-and-packing-problems",
+       "title": "Number partitioning, knapsack and packing",
+       "description": "Subset sum, subset product, partition, 3-partition, multiway partition, knapsack variants, bin and strip packing, numerical 3-dimensional matching and 0-1 integer programming."
+      },
+      {
+       "slug": "set-systems-and-location",
+       "title": "Set systems, assignment and location",
+       "description": "3-dimensional matching, exact cover, set cover, set packing, set splitting, maximum coverage, minimum test set, generalized and quadratic assignment, facility location, k-center and k-median."
+      },
+      {
+       "slug": "databases-and-concurrency",
+       "title": "Databases, concurrency control and protection",
+       "description": "Relational database design and querying (keys, prime attributes, normal forms, covers of functional dependencies, evaluation, containment and folding of conjunctive queries, index selection, anonymization), concurrency control (serializability of histories, locking policies, deadlock) and safety of protection systems."
+      },
+      {
+       "slug": "scheduling",
+       "title": "Scheduling problems",
+       "description": "Single-machine, parallel-machine, flow-shop, precedence-constrained and resource-constrained scheduling with deadlines, tardiness or weighted completion objectives."
+      },
+      {
+       "slug": "strings-and-puzzles",
+       "title": "Strings, puzzles and Latin squares",
+       "description": "String problems (closest string, longest common subsequence, shortest common supersequence) and puzzles (Sudoku, Nonogram, Akari, Minesweeper, Latin square completion)."
+      }
+     ]
+    },
+    {
+     "slug": "pcp-and-inapproximability",
+     "title": "Probabilistically checkable proofs and inapproximability",
+     "description": "The PCP theorem and Dinur's gap amplification, optimization classes (NPO, APX, MAXSNP), and hardness of approximation results such as Håstad's MAX-3SAT bound and the absence of a PTAS for MAX-CUT.",
+     "msc": [
+      "68Q17",
+      "68W25"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "completeness-other-classes",
+     "title": "Completeness for other complexity classes",
+     "description": "Problems complete for classes other than NP: P (circuit value), NL (s-t connectivity), coNP (UNSAT), PSPACE (TQBF, Geography), levels of the polynomial hierarchy (QSAT_k), EXP, NEXP and EXPSPACE (succinct problems, regular expressions with squaring).",
+     "msc": [
+      "68Q17",
+      "68Q15"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "polynomial-time-problems",
+     "title": "Problems solvable in polynomial time",
+     "description": "Proofs or statements that specific problems lie in P or L: graph reachability (PATH) with its marking machine, undirected connectivity in L, 2-SAT, primality, matching, maximum flow, linear programming, integer programming in fixed dimension, and hypergraph matching and cut questions.",
+     "msc": [
+      "68Q25",
+      "68Q17"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "fine-grained-complexity",
+     "title": "Fine-grained and exponential-time complexity",
+     "description": "Exact running times of hard problems beyond the polynomial/non-polynomial divide: exponential, subexponential and quasipolynomial algorithms for NP-hard or NP-intermediate problems, such as the tensor-network 2^o(n)-time algorithm for 3-SAT and Babai's quasipolynomial-time graph isomorphism theorem, and the exponential time hypothesis.",
+     "msc": [
+      "68Q25",
+      "68W40"
+     ],
+     "subfields": []
+    }
    ]
   },
   "Topology": {

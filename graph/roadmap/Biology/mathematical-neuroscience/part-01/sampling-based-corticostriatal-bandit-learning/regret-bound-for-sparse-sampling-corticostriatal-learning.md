@@ -75,8 +75,8 @@ Sampling a uniformly random weight thus adds to a shrunk empirical mean a random
 $L > 0$ is an optimism bonus of size up to $c / (n + 1)$ and plays the role of the posterior spread in Thompson
 sampling: rarely chosen arms keep wide value beliefs and are explored, often chosen ones concentrate and are exploited.
 
-**Optimality.** The source notes (p. 6), citing its reference 25, that it has been proved that no algorithm can do
-better than regret $\Theta(\sqrt{AT})$, so that its algorithm, off by a log factor only, is close to optimal in regret.
+**Optimality.** The source notes (p. 6), citing its reference 25, that a proved lower bound rules out any algorithm
+with regret below $\Theta(\sqrt{AT})$, so that its algorithm, off by a log factor only, is close to optimal in regret.
 For a fixed $D$, the bound $C \sqrt{A T \log(A T)}$ exceeds $\sqrt{A T}$ by a
 factor $C \sqrt{\log(A T)}$. It is not a uniform worst-case bound: its constant grows with $D$, and the initial weights
 use $\Delta$ and $D$.
