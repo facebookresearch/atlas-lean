@@ -41,8 +41,8 @@ the complete graph.
 ## Implementation notes
 
 Kearns defines graphical games for $n$ players with binary actions, calling the extension to more
-actions straightforward, and with payoffs in $[0, 1]$; his neighbourhood $N(i)$ of a player $i$
-contains $i$ itself by convention. Here the players and their strategies are arbitrary types,
+actions straightforward, and with payoffs in $[0, 1]$; the neighbourhood $N(i)$ in his definition
+contains the player $i$. Here the players and their strategies are arbitrary types,
 payoffs are real numbers, the graph is a `SimpleGraph` (undirected and without loops), and the
 closed neighbourhood $N[i] = \{i\} \cup N(i)$ of `i` in a graph `G` is `insert i (G.neighborSet i)`.
 A graphical game asks nothing of its strategy types; its strategic form is a `StrategicGame`,
@@ -67,8 +67,8 @@ $N[i] = \{i\} \cup N(i)$ of $i$, where $N(i)$ is the set of neighbours of $i$ in
 
 Source: introduced here, for the graphical games of [M. Kearns, *Graphical Games* (§7.2,
 Definition 7.1, p. 162)][kearns2007graphical], which are defined there for $n$ players with
-binary actions and payoffs in $[0, 1]$ (§7.2, p. 161), the neighbourhood of a player containing
-the player itself (p. 162). -/
+binary actions and payoffs in $[0, 1]$ (§7.2, p. 161), with a player's neighbourhood there
+containing the player (p. 162). -/
 structure GraphicalGame (ι : Type*) (S : ι → Type*) where
   /-- The undirected graph on the players. -/
   graph : SimpleGraph ι
