@@ -6,7 +6,7 @@ Replacing the first existential quantifier of a prenex sentence by a universal o
 
 $$\Phi = \forall x_1 \cdots \forall x_{i-1}\, \exists x_i\, \varphi(x_1, \dots, x_i)$$
 
-be a sentence over $\sigma$ in prenex normal form whose first existential quantifier is the one on $x_i$, where $\varphi = Q_{i+1} x_{i+1} \cdots Q_k x_k\, \Psi$ with $\Psi$ quantifier-free. Write $\bar x = (x_1, \dots, x_{i-1})$. Add to $\sigma$ a relation symbol $A$ of arity $i-1$ that does not occur in $\sigma$, with weights $w(A) = 1$ and $\bar w(A) = -1$, and keep the weights of the symbols of $\sigma$. Let
+be a sentence over $\sigma$ in prenex normal form, with distinct bound variables $x_1, \dots, x_k$, whose first existential quantifier is the one on $x_i$, where $\varphi = Q_{i+1} x_{i+1} \cdots Q_k x_k\, \Psi$ with $\Psi$ quantifier-free. Write $\bar x = (x_1, \dots, x_{i-1})$. Add to $\sigma$ a relation symbol $A$ of arity $i-1$ that does not occur in $\sigma$, with weights $w(A) = 1$ and $\bar w(A) = -1$, and keep the weights of the symbols of $\sigma$. Let
 
 $$\Phi' = \forall \bar x\, \big((\exists x_i\, \varphi(\bar x, x_i)) \Rightarrow A(\bar x)\big),$$
 
@@ -15,12 +15,6 @@ equivalently $\Phi' = \forall \bar x\, \forall x_i\, \big(\neg\varphi(\bar x, x_
 $$\mathrm{WFOMC}(\Phi, n, \mathbf w, \bar{\mathbf w}) = \mathrm{WFOMC}(\Phi', n, \mathbf w', \bar{\mathbf w}'),$$
 
 where $(\mathbf w', \bar{\mathbf w}')$ are the extended weights.
-
-**Proof.** Call a world over $[n]$ that satisfies $\Phi'$ good if it also satisfies $\Phi$, and bad otherwise.
-
-In a good world, $\exists x_i\, \varphi(\bar a, x_i)$ holds for every tuple $\bar a$, so $\Phi'$ makes every atom $A(\bar a)$ true. Since $w(A) = 1$, the world has the same weight as the $\sigma$-world obtained by deleting its $A$-atoms. Conversely, every model of $\Phi$ becomes a good world in exactly one way, by making all $A$-atoms true. So the good worlds contribute exactly $\mathrm{WFOMC}(\Phi, n, \mathbf w, \bar{\mathbf w})$.
-
-In a bad world there is a tuple $\bar a$ for which $\exists x_i\, \varphi(\bar a, x_i)$ fails. Take the first such $\bar a$ in a fixed order of the tuples, and change the truth value of $A(\bar a)$ alone. The new world still satisfies $\Phi'$, since nothing about $A(\bar a)$ is required, and it is still bad with the same first tuple $\bar a$. Its weight is the negative of the old one, because one factor $1$ becomes $-1$ or the reverse. This pairs the bad worlds, so their weights sum to $0$, which proves the equality.
 
 ## Depends on
 
