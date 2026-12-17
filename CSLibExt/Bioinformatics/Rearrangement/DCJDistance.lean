@@ -920,6 +920,17 @@ private theorem potIn_gain [DecidableEq V] {G H B : SimpleGraph V} {T : Finset V
       omega
 
 
+/-- If the component of `p` in `G ⊔ B` is the pair `{p, q}` of distinct vertices and this pair is
+not a cycle, the potential near `{p, q}` is `0`. -/
+private theorem potIn_pair_eq_zero [DecidableEq V] {G B : SimpleGraph V} {p q : V} (hpq : p ≠ q)
+    (hK : compSet (G ⊔ B) p = {p, q}) (hc : ¬ Cyc G B {p, q}) : potIn G B {p, q} = 0 := by
+  have := potIn_le (G := G) (B := B) (T := {p, q}) (R := {p})
+    (fun t ht => ⟨p, mem_singleton_self p, mem_compSet.1 (hK ▸ ht)⟩)
+  rw [sum_singleton, hK] at this
+  have hw : wt G B {p, q} = 0 := by
+    simp [wt, hc, card_pair hpq]
+  omega
+
 /-- Cutting an adjacency `pq` of `G` whose extremities are telomeres of `B` makes two shared
 telomeres. -/
 private theorem gain_cut {G B : SimpleGraph V} (hG : IsGenome G) {p q : V} (hpq : G.Adj p q)
@@ -942,20 +953,10 @@ private theorem gain_cut {G B : SimpleGraph V} (hG : IsGenome G) {p q : V} (hpq 
       rcases (SimpleGraph.sup_adj _ _ _ _).1 hy with hy | hy
       · exact genome_unique hG hpq.symm hy
       · exact absurd hy (hqB y)
-  have hG0 : potIn G B {p, q} ≤ 0 := by
-    have := potIn_le (G := G) (B := B) (T := {p, q}) (R := {p}) (by
-      intro t ht
-      simp only [mem_insert, mem_singleton] at ht
-      rcases ht with ht | ht <;> rw [ht]
-      · exact ⟨p, mem_singleton_self p, SimpleGraph.Reachable.refl p⟩
-      · exact ⟨p, mem_singleton_self p, reach_of_adj hpq⟩)
-    rw [sum_singleton, hK] at this
-    have hc : ¬ Cyc G B {p, q} := fun h => by
-      obtain ⟨w, hw⟩ := (h p (by simp)).2
-      exact hpB w hw
-    have hw : wt G B {p, q} = 0 := by
-      simp [wt, hc, card_pair hpq.ne]
-    omega
+  have hc : ¬ Cyc G B {p, q} := fun h => by
+    obtain ⟨w, hw⟩ := (h p (by simp)).2
+    exact hpB w hw
+  have hG0 := potIn_pair_eq_zero hpq.ne hK hc
   have hiso : ∀ v, v = p ∨ v = q → compSet (H ⊔ B) v = {v} := by
     intro v hv
     refine compSet_eq_singleton fun y hy => ?_
@@ -988,6 +989,27 @@ private theorem gain_cut {G B : SimpleGraph V} (hG : IsGenome G) {p q : V} (hpq 
     hone q (Or.inr rfl)] at this
   omega
 
+/-- If `p` and `q` are adjacent in the genome `B` and each is adjacent in `H` exactly to the
+other, the component of `p` in `H ⊔ B` is `{p, q}` and it is a cycle. -/
+private theorem compSet_cyc_pair [DecidableEq V] {H B : SimpleGraph V} (hB : IsGenome B)
+    {p q : V} (hpqB : B.Adj p q) (hHp : ∀ x, H.Adj p x ↔ x = q) (hHq : ∀ x, H.Adj q x ↔ x = p) :
+    compSet (H ⊔ B) p = {p, q} ∧ Cyc H B {p, q} := by
+  refine ⟨compSet_eq_pair ((SimpleGraph.sup_adj _ _ _ _).2 (Or.inr hpqB)) ?_ ?_, ?_⟩
+  · intro y hy
+    rcases (SimpleGraph.sup_adj _ _ _ _).1 hy with hy | hy
+    · exact (hHp y).1 hy
+    · exact genome_unique hB hpqB hy
+  · intro y hy
+    rcases (SimpleGraph.sup_adj _ _ _ _).1 hy with hy | hy
+    · exact (hHq y).1 hy
+    · exact genome_unique hB hpqB.symm hy
+  · intro v hv
+    rcases mem_insert.1 hv with rfl | hv
+    · exact ⟨⟨q, (hHp q).2 rfl⟩, ⟨q, hpqB⟩⟩
+    · rw [mem_singleton] at hv
+      subst hv
+      exact ⟨⟨p, (hHq p).2 rfl⟩, ⟨p, hpqB.symm⟩⟩
+
 /-- Joining two telomeres `p`, `q` of `G` that form an adjacency of `B` makes a `2`-cycle. -/
 private theorem gain_join {G B : SimpleGraph V} (hB : IsGenome B) {p q : V} (hpqB : B.Adj p q)
     (hp : ∀ x, ¬ G.Adj p x) (hq : ∀ x, ¬ G.Adj q x) :
@@ -1010,38 +1032,12 @@ private theorem gain_join {G B : SimpleGraph V} (hB : IsGenome B) {p q : V} (hpq
       rcases (SimpleGraph.sup_adj _ _ _ _).1 hy with hy | hy
       · exact absurd hy (hq y)
       · exact genome_unique hB hpqB.symm hy
-  have hG0 : potIn G B {p, q} ≤ 0 := by
-    have := potIn_le (G := G) (B := B) (T := {p, q}) (R := {p}) (by
-      intro t ht
-      simp only [mem_insert, mem_singleton] at ht
-      rcases ht with ht | ht <;> rw [ht]
-      · exact ⟨p, mem_singleton_self p, SimpleGraph.Reachable.refl p⟩
-      · exact ⟨p, mem_singleton_self p,
-          ((SimpleGraph.sup_adj _ _ _ _).2 (Or.inr hpqB)).reachable⟩)
-    rw [sum_singleton, hK] at this
-    have hc : ¬ Cyc G B {p, q} := fun h => by
-      obtain ⟨w, hw⟩ := (h p (by simp)).1
-      exact hp w hw
-    have hw : wt G B {p, q} = 0 := by
-      simp [wt, hc, card_pair hpq]
-    omega
-  have hP : compSet (H ⊔ B) p = {p, q} := by
-    refine compSet_eq_pair ((SimpleGraph.sup_adj _ _ _ _).2 (Or.inr hpqB)) ?_ ?_
-    · intro y hy
-      rcases (SimpleGraph.sup_adj _ _ _ _).1 hy with hy | hy
-      · exact (join_adj_left hp hpq).1 hy
-      · exact genome_unique hB hpqB hy
-    · intro y hy
-      rcases (SimpleGraph.sup_adj _ _ _ _).1 hy with hy | hy
-      · exact (join_adj_right hq hpq).1 hy
-      · exact genome_unique hB hpqB.symm hy
-  have hPc : Cyc H B {p, q} := by
-    intro v hv
-    rcases mem_insert.1 hv with rfl | hv
-    · exact ⟨⟨q, (join_adj_left hp hpq).2 rfl⟩, ⟨q, hpqB⟩⟩
-    · rw [mem_singleton] at hv
-      subst hv
-      exact ⟨⟨p, (join_adj_right hq hpq).2 rfl⟩, ⟨p, hpqB.symm⟩⟩
+  have hc : ¬ Cyc G B {p, q} := fun h => by
+    obtain ⟨w, hw⟩ := (h p (by simp)).1
+    exact hp w hw
+  have hG0 := potIn_pair_eq_zero hpq hK hc
+  obtain ⟨hP, hPc⟩ := compSet_cyc_pair hB hpqB (fun x => join_adj_left hp hpq)
+    (fun x => join_adj_right hq hpq)
   have := le_potIn (G := H) (B := B) (T := {p, q}) (F := {compSet (H ⊔ B) p})
     (fun S hS => by
       rw [mem_singleton] at hS
@@ -1068,23 +1064,7 @@ private theorem gain_rep {G B : SimpleGraph V} (hG : IsGenome G) (hB : IsGenome 
   have hHp : ∀ x, H.Adj p x ↔ x = q := fun x => rep_adj_p hG hpp' hq
   have hHq : ∀ x, H.Adj q x ↔ x = p := fun x => rep_adj_r hpp' hq
   have hHp' : ∀ x, ¬ H.Adj p' x := fun x => rep_adj_q hG hpp' hq
-  have hP : compSet (H ⊔ B) p = {p, q} := by
-    refine compSet_eq_pair ((SimpleGraph.sup_adj _ _ _ _).2 (Or.inr hpqB)) ?_ ?_
-    · intro y hy
-      rcases (SimpleGraph.sup_adj _ _ _ _).1 hy with hy | hy
-      · exact (hHp y).1 hy
-      · exact genome_unique hB hpqB hy
-    · intro y hy
-      rcases (SimpleGraph.sup_adj _ _ _ _).1 hy with hy | hy
-      · exact (hHq y).1 hy
-      · exact genome_unique hB hpqB.symm hy
-  have hPc : Cyc H B {p, q} := by
-    intro v hv
-    rcases mem_insert.1 hv with rfl | hv
-    · exact ⟨⟨q, (hHp q).2 rfl⟩, ⟨q, hpqB⟩⟩
-    · rw [mem_singleton] at hv
-      subst hv
-      exact ⟨⟨p, (hHq p).2 rfl⟩, ⟨p, hpqB.symm⟩⟩
+  obtain ⟨hP, hPc⟩ := compSet_cyc_pair hB hpqB hHp hHq
   have hp'P : p' ∉ ({p, q} : Finset V) := by
     simp only [mem_insert, mem_singleton, not_or]
     exact ⟨hpp'.ne.symm, hp'q⟩
@@ -1149,23 +1129,7 @@ private theorem gain_swap {G B : SimpleGraph V} (hG : IsGenome G) (hB : IsGenome
       · exact ⟨fun _ => ⟨p, (hHq p).2 rfl⟩, fun _ => ⟨q', hqq'⟩⟩
       · exact ⟨fun _ => ⟨p', (hHq' p').2 rfl⟩, fun _ => ⟨q, hqq'.symm⟩⟩
     · exact ⟨fun ⟨w, hw⟩ => ⟨w, (hGH v hv w).1 hw⟩, fun ⟨w, hw⟩ => ⟨w, (hGH v hv w).2 hw⟩⟩
-  have hP : compSet (H ⊔ B) p = {p, q} := by
-    refine compSet_eq_pair ((SimpleGraph.sup_adj _ _ _ _).2 (Or.inr hpqB)) ?_ ?_
-    · intro y hy
-      rcases (SimpleGraph.sup_adj _ _ _ _).1 hy with hy | hy
-      · exact (hHp y).1 hy
-      · exact genome_unique hB hpqB hy
-    · intro y hy
-      rcases (SimpleGraph.sup_adj _ _ _ _).1 hy with hy | hy
-      · exact (hHq y).1 hy
-      · exact genome_unique hB hpqB.symm hy
-  have hPc : Cyc H B {p, q} := by
-    intro v hv
-    rcases mem_insert.1 hv with rfl | hv
-    · exact ⟨⟨q, (hHp q).2 rfl⟩, ⟨q, hpqB⟩⟩
-    · rw [mem_singleton] at hv
-      subst hv
-      exact ⟨⟨p, (hHq p).2 rfl⟩, ⟨p, hpqB.symm⟩⟩
+  obtain ⟨hP, hPc⟩ := compSet_cyc_pair hB hpqB hHp hHq
   have hp'P : p' ∉ ({p, q} : Finset V) := by
     simp only [mem_insert, mem_singleton, not_or]
     exact ⟨hpp'.ne.symm, hp'q⟩
@@ -1253,16 +1217,9 @@ private theorem pot_self {B : SimpleGraph V} (hB : IsGenome B) : pot B B = Finty
   have hBB : ∀ x y, (B ⊔ B).Adj x y ↔ B.Adj x y := fun x y => by simp
   by_cases hv : ∃ w, B.Adj v w
   · obtain ⟨w, hw⟩ := hv
-    have hS : compSet (B ⊔ B) v = {v, w} := compSet_eq_pair ((hBB v w).2 hw)
-      (fun y hy => genome_unique hB hw ((hBB v y).1 hy))
-      (fun y hy => genome_unique hB hw.symm ((hBB w y).1 hy))
-    have hc : Cyc B B {v, w} := by
-      intro x hx
-      rcases mem_insert.1 hx with rfl | hx
-      · exact ⟨⟨w, hw⟩, ⟨w, hw⟩⟩
-      · rw [mem_singleton] at hx
-        subst hx
-        exact ⟨⟨v, hw.symm⟩, ⟨v, hw.symm⟩⟩
+    obtain ⟨hS, hc⟩ := compSet_cyc_pair hB hw
+      (fun x => ⟨genome_unique hB hw, fun h => h ▸ hw⟩)
+      (fun x => ⟨genome_unique hB hw.symm, fun h => h ▸ hw.symm⟩)
     rw [hS, wt_of_cyc hc, card_pair hw.ne]
   · push Not at hv
     have hS : compSet (B ⊔ B) v = {v} :=

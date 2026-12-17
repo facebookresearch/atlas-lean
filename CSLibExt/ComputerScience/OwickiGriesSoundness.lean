@@ -217,57 +217,40 @@ private theorem step_correct {State : Type u} (post : Set State)
       exact ⟨hcorrect.2, hcorrect.1.2.2.2 ⟨hcorrect.1.1 hstate, hguard⟩⟩
   | await _ _ _ _ _ hguard => exact ⟨hcorrect.2, hcorrect.1 ⟨hstate, hguard⟩⟩
 
+/-- If the head of a stack lies in the footprint of `source` together with the rest of the stack,
+then replacing that head by commands whose assertions and atomic actions are among the head's
+keeps the stack in the footprint. -/
+private theorem footprint_replace_head {State : Type u} {source head : Command State}
+    {children rest : List (Command State)} (hfootprint : Footprint source (head :: rest))
+    (hchildren : ∀ child ∈ children,
+      child.assertions ⊆ head.assertions ∧ child.atomics ⊆ head.atomics) :
+    Footprint source (children ++ rest) := by
+  intro command hcommand
+  rcases List.mem_append.mp hcommand with hchild | hrest
+  · have hhead := hfootprint head List.mem_cons_self
+    exact ⟨fun a ha => hhead.1 a ((hchildren command hchild).1 ha),
+      fun a ha => hhead.2 a ((hchildren command hchild).2 ha)⟩
+  · exact hfootprint command (List.mem_cons_of_mem _ hrest)
+
 private theorem step_footprint {State : Type u} (source : Command State)
     {stack nextStack : List (Command State)} {state nextState : State}
     (hstep : ComponentStep (stack, state) (nextStack, nextState))
     (hfootprint : Footprint source stack) : Footprint source nextStack := by
   cases hstep with
-  | basic =>
-      intro command hcommand
-      exact hfootprint command (List.mem_cons_of_mem _ hcommand)
-  | seq first second rest state =>
-      have hhead := hfootprint (.seq first second) (by simp)
-      intro command hcommand
-      rcases List.mem_cons.mp hcommand with rfl | hcommand
-      · exact ⟨fun a ha => hhead.1 a (by simp [Command.assertions, ha]),
-          fun a ha => hhead.2 a (by simp [Command.atomics, ha])⟩
-      · rcases List.mem_cons.mp hcommand with rfl | hcommand
-        · exact ⟨fun a ha => hhead.1 a (by simp [Command.assertions, ha]),
-            fun a ha => hhead.2 a (by simp [Command.atomics, ha])⟩
-        · exact hfootprint command (List.mem_cons_of_mem _ hcommand)
-  | iteTrue pre guard thenBranch elseBranch rest state hguard =>
-      have hhead := hfootprint (.ite pre guard thenBranch elseBranch) (by simp)
-      intro command hcommand
-      rcases List.mem_cons.mp hcommand with rfl | hcommand
-      · exact ⟨fun a ha => hhead.1 a (by simp [Command.assertions, ha]),
-          fun a ha => hhead.2 a (by simp [Command.atomics, ha])⟩
-      · exact hfootprint command (List.mem_cons_of_mem _ hcommand)
-  | iteFalse pre guard thenBranch elseBranch rest state hguard =>
-      have hhead := hfootprint (.ite pre guard thenBranch elseBranch) (by simp)
-      intro command hcommand
-      rcases List.mem_cons.mp hcommand with rfl | hcommand
-      · exact ⟨fun a ha => hhead.1 a (by simp [Command.assertions, ha]),
-          fun a ha => hhead.2 a (by simp [Command.atomics, ha])⟩
-      · exact hfootprint command (List.mem_cons_of_mem _ hcommand)
-  | loopTrue pre invariant guard body rest state hguard =>
-      have hhead := hfootprint (.loop pre invariant guard body) (by simp)
-      intro command hcommand
-      rcases List.mem_cons.mp hcommand with rfl | hcommand
-      · exact ⟨fun a ha => hhead.1 a (by simp [Command.assertions, ha]), hhead.2⟩
-      · rcases List.mem_cons.mp hcommand with rfl | hcommand
-        · refine ⟨?_, hhead.2⟩
-          intro a ha
-          simp only [Command.assertions, List.mem_cons] at ha
-          exact hhead.1 a (by
-            simp only [Command.assertions, List.mem_cons]
-            exact ha.elim (fun h => Or.inr (Or.inl h)) Or.inr)
-        · exact hfootprint command (List.mem_cons_of_mem _ hcommand)
-  | loopFalse =>
-      intro command hcommand
-      exact hfootprint command (List.mem_cons_of_mem _ hcommand)
-  | await =>
-      intro command hcommand
-      exact hfootprint command (List.mem_cons_of_mem _ hcommand)
+  | basic | loopFalse | await =>
+      exact footprint_replace_head (children := []) hfootprint (by simp)
+  | seq first second =>
+      exact footprint_replace_head (children := [first, second]) hfootprint
+        (by simp [Command.assertions, Command.atomics])
+  | iteTrue _ _ thenBranch =>
+      exact footprint_replace_head (children := [thenBranch]) hfootprint
+        (by simp [Command.assertions, Command.atomics])
+  | iteFalse _ _ _ elseBranch =>
+      exact footprint_replace_head (children := [elseBranch]) hfootprint
+        (by simp [Command.assertions, Command.atomics])
+  | loopTrue _ invariant guard body =>
+      exact footprint_replace_head (children := [body, .loop invariant invariant guard body])
+        hfootprint (by simp [Command.assertions, Command.atomics])
 
 private theorem current_mem {State : Type u} (source : Command State) (post : Set State)
     (stack : List (Command State)) (hfootprint : Footprint source stack) :

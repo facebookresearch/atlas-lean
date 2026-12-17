@@ -174,16 +174,6 @@ namespace Hom
 
 variable {X : CStarExtension A B} {Y : CStarExtension A' B'}
 
-@[simp]
-theorem inclusion_commutes_apply (f : CStarExtension.Hom X Y) (b : B) :
-    f.middleMap (X.inclusion b) = Y.inclusion (f.idealMap b) :=
-  DFunLike.congr_fun f.inclusion_commutes b
-
-@[simp]
-theorem quotient_commutes_apply (f : CStarExtension.Hom X Y) (e : X.Middle) :
-    Y.quotient (f.middleMap e) = f.quotientMap (X.quotient e) :=
-  DFunLike.congr_fun f.quotient_commutes e
-
 @[ext (iff := false)]
 theorem ext {f g : CStarExtension.Hom X Y}
     (hideal : f.idealMap = g.idealMap)
@@ -224,12 +214,22 @@ def comp (g : CStarExtension.Hom Y Z) (f : CStarExtension.Hom X Y) :
     apply NonUnitalStarAlgHom.ext
     intro b
     simp only [NonUnitalStarAlgHom.comp_apply]
-    rw [f.inclusion_commutes_apply, g.inclusion_commutes_apply]
+    have hf : f.middleMap (X.inclusion b) = Y.inclusion (f.idealMap b) :=
+      DFunLike.congr_fun f.inclusion_commutes b
+    have hg : g.middleMap (Y.inclusion (f.idealMap b)) =
+        Z.inclusion (g.idealMap (f.idealMap b)) :=
+      DFunLike.congr_fun g.inclusion_commutes (f.idealMap b)
+    rw [hf, hg]
   quotient_commutes := by
     apply NonUnitalStarAlgHom.ext
     intro e
     simp only [NonUnitalStarAlgHom.comp_apply]
-    rw [g.quotient_commutes_apply, f.quotient_commutes_apply]
+    have hg : Z.quotient (g.middleMap (f.middleMap e)) =
+        g.quotientMap (Y.quotient (f.middleMap e)) :=
+      DFunLike.congr_fun g.quotient_commutes (f.middleMap e)
+    have hf : Y.quotient (f.middleMap e) = f.quotientMap (X.quotient e) :=
+      DFunLike.congr_fun f.quotient_commutes e
+    rw [hg, hf]
 
 @[simp]
 theorem comp_idealMap_apply (g : CStarExtension.Hom Y Z)
@@ -289,16 +289,6 @@ namespace Equiv
 
 variable {X : CStarExtension A B} {Y : CStarExtension A' B'}
 
-@[simp]
-theorem inclusion_commutes_apply (f : CStarExtension.Equiv X Y) (b : B) :
-    f.middleEquiv (X.inclusion b) = Y.inclusion (f.idealEquiv b) :=
-  DFunLike.congr_fun f.inclusion_commutes b
-
-@[simp]
-theorem quotient_commutes_apply (f : CStarExtension.Equiv X Y) (e : X.Middle) :
-    Y.quotient (f.middleEquiv e) = f.quotientEquiv (X.quotient e) :=
-  DFunLike.congr_fun f.quotient_commutes e
-
 @[ext (iff := false)]
 theorem ext {f g : CStarExtension.Equiv X Y}
     (hideal : f.idealEquiv = g.idealEquiv)
@@ -349,8 +339,10 @@ def symm (f : CStarExtension.Equiv X Y) : CStarExtension.Equiv Y X where
     apply f.middleEquiv.injective
     change f.middleEquiv (f.middleEquiv.symm (Y.inclusion b)) =
       f.middleEquiv (X.inclusion (f.idealEquiv.symm b))
-    rw [f.middleEquiv.apply_symm_apply, f.inclusion_commutes_apply,
-      f.idealEquiv.apply_symm_apply]
+    have hf : f.middleEquiv (X.inclusion (f.idealEquiv.symm b)) =
+        Y.inclusion (f.idealEquiv (f.idealEquiv.symm b)) :=
+      DFunLike.congr_fun f.inclusion_commutes (f.idealEquiv.symm b)
+    rw [f.middleEquiv.apply_symm_apply, hf, f.idealEquiv.apply_symm_apply]
   quotient_commutes := by
     apply NonUnitalStarAlgHom.ext
     intro e
@@ -359,7 +351,7 @@ def symm (f : CStarExtension.Equiv X Y) : CStarExtension.Equiv Y X where
     change f.quotientEquiv (X.quotient (f.middleEquiv.symm e)) =
       f.quotientEquiv (f.quotientEquiv.symm (Y.quotient e))
     rw [f.quotientEquiv.apply_symm_apply]
-    simpa using (f.quotient_commutes_apply (f.middleEquiv.symm e)).symm
+    simpa using (DFunLike.congr_fun f.quotient_commutes (f.middleEquiv.symm e)).symm
 
 variable {A'' : Type uA''} {B'' : Type uB''}
 variable [NonUnitalCStarAlgebra A''] [NonUnitalCStarAlgebra B'']
@@ -379,13 +371,23 @@ def trans (f : CStarExtension.Equiv X Y) (g : CStarExtension.Equiv Y Z) :
     intro b
     simp only [StarAlgEquiv.toNonUnitalStarAlgHom_apply,
       NonUnitalStarAlgHom.comp_apply, StarAlgEquiv.trans_apply]
-    rw [f.inclusion_commutes_apply, g.inclusion_commutes_apply]
+    have hf : f.middleEquiv (X.inclusion b) = Y.inclusion (f.idealEquiv b) :=
+      DFunLike.congr_fun f.inclusion_commutes b
+    have hg : g.middleEquiv (Y.inclusion (f.idealEquiv b)) =
+        Z.inclusion (g.idealEquiv (f.idealEquiv b)) :=
+      DFunLike.congr_fun g.inclusion_commutes (f.idealEquiv b)
+    rw [hf, hg]
   quotient_commutes := by
     apply NonUnitalStarAlgHom.ext
     intro e
     simp only [StarAlgEquiv.toNonUnitalStarAlgHom_apply,
       NonUnitalStarAlgHom.comp_apply, StarAlgEquiv.trans_apply]
-    rw [g.quotient_commutes_apply, f.quotient_commutes_apply]
+    have hg : Z.quotient (g.middleEquiv (f.middleEquiv e)) =
+        g.quotientEquiv (Y.quotient (f.middleEquiv e)) :=
+      DFunLike.congr_fun g.quotient_commutes (f.middleEquiv e)
+    have hf : Y.quotient (f.middleEquiv e) = f.quotientEquiv (X.quotient e) :=
+      DFunLike.congr_fun f.quotient_commutes e
+    rw [hg, hf]
 
 @[simp]
 theorem toHom_refl (X : CStarExtension A B) : (refl X).toHom = Hom.id X :=
