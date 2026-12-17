@@ -14,3 +14,5 @@ three lemmas, which use local duality and the Poitou–Tate sequence, and the tw
 - [The Cassels–Tate pairing and the Poitou–Tate pairing](cassels-tate-and-poitou-tate-pairings.md)
 - [The left kernel of the Cassels–Tate pairing is the divisible subgroup](left-kernel-of-the-cassels-tate-pairing.md)
 - [The right kernel of the Cassels–Tate pairing is the divisible subgroup](right-kernel-of-the-cassels-tate-pairing.md)
+- [The real Kummer adjunction at level two](real-kummer-adjunction-at-two.md)
+- [The dual of the Selmer kernel sequence](dual-of-the-selmer-sequence.md)
