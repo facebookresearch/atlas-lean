@@ -29,7 +29,7 @@ $$
 
 ## Expansion
 
-- Prove that a self-adjoint operator $A$ with $\langle Av,v\rangle\le0$ for every $v\in D(A)$ is unitarily equivalent to multiplication by a measurable function $f:X\to(-\infty,0]$ on $L^2(X,\mu)$ for some $\sigma$-finite measure space $(X,\mu)$ (used without proof in Driver, 2003, Chapter 44, proof of Theorem 44.13, p. 939).
+- Prove that a self-adjoint operator $A$ with $\langle Av,v\rangle\le0$ for every $v\in D(A)$ is unitarily equivalent to multiplication by a measurable function $f:X\to(-\infty,0]$ on $L^2(X,\mu)$ for some measure space $(X,\mu)$ (used without proof in Driver, 2003, Chapter 44, proof of Theorem 44.13, p. 939).
 - Prove that for $t>0$ and every positive integer $k$, $\max_{x\le0}|x^ke^{tx}|=(k/t)^ke^{-k}$ (Driver, 2003, Chapter 44, proof of Theorem 44.13, p. 939).
 - Prove that for a measurable $f:X\to(-\infty,0]$, $t>0$ and every positive integer $k$, multiplication by $f^ke^{tf}$ is a bounded operator on $L^2(X,\mu)$ of norm at most $\sup_{x\le0}|x^ke^{tx}|$, and $e^{tf}g$ lies in the domain of multiplication by $f^k$ for every $g\in L^2(X,\mu)$ (Driver, 2003, Chapter 44, proof of Theorem 44.13, p. 939).
 
