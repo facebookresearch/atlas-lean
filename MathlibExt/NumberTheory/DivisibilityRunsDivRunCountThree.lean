@@ -122,7 +122,7 @@ private theorem card_filter_ne (B : ℕ) :
     ext a
     simp only [Finset.mem_filter, Finset.mem_erase]
     tauto
-  rw [heq, Finset.card_erase_of_mem h0, card_Icc_neg_self]
+  rw [heq, Finset.card_erase_of_mem h0, Int.card_Icc]
   omega
 
 private theorem neg_mem_Icc (B : ℕ) (x : ℤ)
