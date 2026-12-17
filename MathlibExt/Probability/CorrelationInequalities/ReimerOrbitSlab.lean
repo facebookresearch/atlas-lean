@@ -92,52 +92,38 @@ noncomputable def poc_slabImg (A B : Set (ConfigSpace α)) (k : ConfigSpace α �
   Finset.univ.filter (fun ω => ω ∈ A ∧ poc_keyFlip k ω ∈ B ∧
     orbitKey (ω, poc_keyFlip k ω) = k)
 
+open Classical in
+/-- For a finite coordinate type with decidable equality, the number of pairs of configurations
+with orbit key `k` satisfying `Q` equals the number of configurations `ω` for which
+`(ω, poc_keyFlip k ω)` has orbit key `k` and satisfies `Q`. -/
+private theorem poc_card_filter_orbitKey (Q : ConfigSpace α × ConfigSpace α → Prop)
+    (k : ConfigSpace α × ConfigSpace α) :
+    #(univ.filter fun p => Q p ∧ orbitKey p = k) =
+      #(univ.filter fun ω => Q (ω, poc_keyFlip k ω) ∧ orbitKey (ω, poc_keyFlip k ω) = k) := by
+  apply Finset.card_bij (fun p _ => p.1)
+  · intro p hp
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
+    rwa [show (p.1, poc_keyFlip k p.1) = p from Prod.ext rfl (poc_snd_eq p k hp.2).symm]
+  · intro p hp q hq hpq
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
+    exact Prod.ext hpq (by rw [poc_snd_eq p k hp.2, poc_snd_eq q k hq.2, hpq])
+  · intro ω hω
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hω
+    exact ⟨(ω, poc_keyFlip k ω), by simpa using hω, rfl⟩
+
 /-- `boxOrbit A B k` and its slab have the same cardinality. -/
 theorem poc_card_boxOrbit (A B : Set (ConfigSpace α)) (k : ConfigSpace α × ConfigSpace α) :
     #(boxOrbit A B k) = #(poc_slabBox A B k) := by
   classical
-  apply Finset.card_bij (fun p _ => p.1)
-  · intro p hp
-    simp only [boxOrbit, Finset.mem_filter, Finset.mem_univ, true_and] at hp
-    obtain ⟨hbox, hk⟩ := hp
-    have h2 := poc_snd_eq p k hk
-    simp only [poc_slabBox, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨hbox, ?_⟩
-    rw [show (p.1, poc_keyFlip k p.1) = p from Prod.ext rfl h2.symm]; exact hk
-  · intro p hp q hq hpq
-    simp only [boxOrbit, Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
-    have h2p := poc_snd_eq p k hp.2
-    have h2q := poc_snd_eq q k hq.2
-    exact Prod.ext hpq (by rw [h2p, h2q, hpq])
-  · intro ω hω
-    simp only [poc_slabBox, Finset.mem_filter, Finset.mem_univ, true_and] at hω
-    refine ⟨(ω, poc_keyFlip k ω), ?_, rfl⟩
-    simp only [boxOrbit, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨hω.1, hω.2⟩
+  unfold boxOrbit poc_slabBox
+  convert poc_card_filter_orbitKey (fun p => p.1 ∈ disjointOccurrence A B) k
 
 /-- `imgOrbit A B k` and its slab have the same cardinality. -/
 theorem poc_card_imgOrbit (A B : Set (ConfigSpace α)) (k : ConfigSpace α × ConfigSpace α) :
     #(imgOrbit A B k) = #(poc_slabImg A B k) := by
   classical
-  apply Finset.card_bij (fun p _ => p.1)
-  · intro p hp
-    simp only [imgOrbit, Finset.mem_filter, Finset.mem_univ, true_and] at hp
-    obtain ⟨hA, hB, hk⟩ := hp
-    have h2 := poc_snd_eq p k hk
-    simp only [poc_slabImg, Finset.mem_filter, Finset.mem_univ, true_and]
-    refine ⟨hA, ?_, ?_⟩
-    · rw [← h2]; exact hB
-    · rw [show (p.1, poc_keyFlip k p.1) = p from Prod.ext rfl h2.symm]; exact hk
-  · intro p hp q hq hpq
-    simp only [imgOrbit, Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
-    have h2p := poc_snd_eq p k hp.2.2
-    have h2q := poc_snd_eq q k hq.2.2
-    exact Prod.ext hpq (by rw [h2p, h2q, hpq])
-  · intro ω hω
-    simp only [poc_slabImg, Finset.mem_filter, Finset.mem_univ, true_and] at hω
-    refine ⟨(ω, poc_keyFlip k ω), ?_, rfl⟩
-    simp only [imgOrbit, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨hω.1, hω.2.1, hω.2.2⟩
+  unfold imgOrbit poc_slabImg
+  simpa only [and_assoc] using poc_card_filter_orbitKey (fun p => p.1 ∈ A ∧ p.2 ∈ B) k
 
 /-- Slab form of `PerOrbitCard`: `#(poc_slabBox A B k) ≤ #(poc_slabImg A B k)` for every key. -/
 def poc_SlabCard (A B : Set (ConfigSpace α)) : Prop :=
@@ -260,65 +246,31 @@ theorem poc_swapInjection_of_witnessInjection (A B : Set (ConfigSpace α))
 theorem poc_rbi_Bwit_FF (wL : Fin 2 → Bool)
     (hB : OccursOn rbi_B {a | wL a = true} (rbi_cfg false false)) : wL 0 = true := by
   by_contra h
-  have h0 : wL 0 = false := by cases hw : wL 0 with | false => rfl | true => exact absurd hw h
-  have hmem := hB (rbi_cfg true false) (by
-    intro a ha
-    simp only [Set.mem_ofPred_eq] at ha
-    fin_cases a
-    · rw [show ((0 : Fin 2) = (⟨0, by omega⟩ : Fin 2)) from rfl] at h0
-      exact absurd ha (by rw [h0]; simp)
-    · rfl)
-  simp only [rbi_B, Set.mem_ofPred_eq, rbi_cfg_zero, rbi_cfg_one] at hmem
-  exact hmem (by simp)
+  have hmem := hB (rbi_cfg true false) (by intro a ha; fin_cases a <;> simp_all)
+  simp [rbi_B] at hmem
 
 /-- A `B`-witness for `FT` avoiding coordinate `0` contains coordinate `1`. -/
 theorem poc_rbi_Bwit_FT (wL : Fin 2 → Bool)
     (hB : OccursOn rbi_B {a | wL a = true} (rbi_cfg false true)) (h0 : wL 0 = false) :
     wL 1 = true := by
   by_contra h
-  have h1 : wL 1 = false := by cases hw : wL 1 with | false => rfl | true => exact absurd hw h
-  have hmem := hB (rbi_cfg true false) (by
-    intro a ha
-    simp only [Set.mem_ofPred_eq] at ha
-    fin_cases a
-    · rw [show ((0 : Fin 2) = (⟨0, by omega⟩ : Fin 2)) from rfl] at h0
-      exact absurd ha (by rw [h0]; simp)
-    · rw [show ((1 : Fin 2) = (⟨1, by omega⟩ : Fin 2)) from rfl] at h1
-      exact absurd ha (by rw [h1]; simp))
-  simp only [rbi_B, Set.mem_ofPred_eq, rbi_cfg_zero, rbi_cfg_one] at hmem
-  exact hmem (by simp)
+  have hmem := hB (rbi_cfg true false) (by intro a ha; fin_cases a <;> simp_all)
+  simp [rbi_B] at hmem
 
 /-- An `A`-witness for `FF` avoiding coordinate `0` contains coordinate `1`. -/
 theorem poc_rbi_Awit_FF_one (wK : Fin 2 → Bool)
     (hA : OccursOn rbi_A {a | wK a = true} (rbi_cfg false false)) (h0 : wK 0 = false) :
     wK 1 = true := by
   by_contra h
-  have h1 : wK 1 = false := by cases hw : wK 1 with | false => rfl | true => exact absurd hw h
-  have hmem := hA (rbi_cfg true true) (by
-    intro a ha
-    simp only [Set.mem_ofPred_eq] at ha
-    fin_cases a
-    · rw [show ((0 : Fin 2) = (⟨0, by omega⟩ : Fin 2)) from rfl] at h0
-      exact absurd ha (by rw [h0]; simp)
-    · rw [show ((1 : Fin 2) = (⟨1, by omega⟩ : Fin 2)) from rfl] at h1
-      exact absurd ha (by rw [h1]; simp))
-  simp only [rbi_A, Set.mem_ofPred_eq, rbi_cfg_zero, rbi_cfg_one] at hmem
-  exact hmem (by simp)
+  have hmem := hA (rbi_cfg true true) (by intro a ha; fin_cases a <;> simp_all)
+  simp [rbi_A] at hmem
 
 /-- Every `A`-witness for `FT` contains coordinate `0`. -/
 theorem poc_rbi_Awit_FT_zero (wK : Fin 2 → Bool)
     (hA : OccursOn rbi_A {a | wK a = true} (rbi_cfg false true)) : wK 0 = true := by
   by_contra h
-  have h0 : wK 0 = false := by cases hw : wK 0 with | false => rfl | true => exact absurd hw h
-  have hmem := hA (rbi_cfg true true) (by
-    intro a ha
-    simp only [Set.mem_ofPred_eq] at ha
-    fin_cases a
-    · rw [show ((0 : Fin 2) = (⟨0, by omega⟩ : Fin 2)) from rfl] at h0
-      exact absurd ha (by rw [h0]; simp)
-    · rfl)
-  simp only [rbi_A, Set.mem_ofPred_eq, rbi_cfg_zero, rbi_cfg_one] at hmem
-  exact hmem (by simp)
+  have hmem := hA (rbi_cfg true true) (by intro a ha; fin_cases a <;> simp_all)
+  simp [rbi_A] at hmem
 
 /-- The witness swap selector is never injective for `rbi_A`, `rbi_B`. -/
 theorem poc_witnessInjection_rbi_false : ¬ poc_WitnessInjection rbi_A rbi_B := by
