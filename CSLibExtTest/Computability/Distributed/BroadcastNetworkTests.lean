@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Computability.Distributed.BroadcastProtocol
+import CSLibExt.Computability.Distributed.BroadcastNetwork
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 
@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 * A protocol that is Wait-Only, and one with a state that both broadcasts and receives.
 -/
 
-open Cslib.Distributed.Broadcast
+open Cslib.Distributed.BroadcastNetwork
 
 -- From state `0` a process broadcasts the message and moves to `1`; a process in state `0` can
 -- also receive the message and move to `2`.

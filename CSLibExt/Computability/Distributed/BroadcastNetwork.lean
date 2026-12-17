@@ -21,9 +21,10 @@ processes keep their states.
 
 ## Main definitions
 
-- `Cslib.Distributed.Broadcast.Op`: the broadcast `!!a` and the reception `?a` of a message `a`.
-- `Cslib.Distributed.Broadcast.Protocol`: a protocol, given by an initial state and transitions
-  labelled by operations.
+- `Cslib.Distributed.BroadcastNetwork.Op`: the broadcast `!!a` and the reception `?a` of a
+  message `a`.
+- `Cslib.Distributed.BroadcastNetwork.Protocol`: a protocol, given by an initial state and
+  transitions labelled by operations.
 - `Protocol.receivable`: the messages a state can receive.
 - `Protocol.IsWaitOnly`: no state has both an outgoing broadcast and an outgoing reception.
 - `Protocol.IsInitial`: the configurations with every process in the initial state.
@@ -46,7 +47,7 @@ at least one process.
 
 @[expose] public section
 
-namespace Cslib.Distributed.Broadcast
+namespace Cslib.Distributed.BroadcastNetwork
 
 /-- **Operations of broadcast protocols.** For a type $M$ of messages, an operation is either the
 broadcast $!!a$ or the reception $?a$ of a message $a \in M$.
@@ -159,4 +160,4 @@ def IsInfiniteExecution {n : ℕ} (ρ : ℕ → Fin n → Q) : Prop :=
 
 end Protocol
 
-end Cslib.Distributed.Broadcast
+end Cslib.Distributed.BroadcastNetwork
