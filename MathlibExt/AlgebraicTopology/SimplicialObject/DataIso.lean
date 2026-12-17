@@ -74,7 +74,6 @@ private theorem inv_w_δ_aux {X Y : Data C}
 
 private theorem inv_w_σ_aux {X Y : Data C}
     (e : ∀ n, X.obj n ≅ Y.obj n)
-    (_hδ : ∀ {n : ℕ} (i : Fin (n + 2)), (e (n + 1)).hom ≫ Y.δ i = X.δ i ≫ (e n).hom)
     (hσ : ∀ {n : ℕ} (i : Fin (n + 1)), (e n).hom ≫ Y.σ i = X.σ i ≫ (e (n + 1)).hom)
     {n : ℕ} (i : Fin (n + 1)) :
     (e n).inv ≫ X.σ i = Y.σ i ≫ (e (n + 1)).inv := by
@@ -105,7 +104,7 @@ def isoInvHom {X Y : Data C} (e : ∀ n, X.obj n ≅ Y.obj n)
     exact (inv_w_δ_aux e hδ i).symm
   w_σ := by
     intro n i
-    exact inv_w_σ_aux e hδ hσ i
+    exact inv_w_σ_aux e hσ i
 
 @[simp]
 theorem isoInvHom_app {X Y : Data C} (e : ∀ n, X.obj n ≅ Y.obj n)

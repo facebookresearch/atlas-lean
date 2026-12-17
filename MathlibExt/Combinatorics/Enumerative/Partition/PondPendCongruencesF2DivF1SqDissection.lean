@@ -87,17 +87,15 @@ private lemma triple_factor (z : ℂ) (hz : IsPrimitiveRoot z 3) (m : ℕ) :
   · simp only [hm, ↓reduceIte, (hz.pow_eq_one_iff_dvd m).mpr hm, map_one,
       one_pow, one_mul]
     ring
-  · have hr := hz.pow_of_coprime m
+  · have hzC := hz.map_of_injective (f := (C : ℂ →+* ℂ⟦X⟧)) PowerSeries.C_injective
+    have hr := hzC.pow_of_coprime m
       ((Nat.Prime.coprime_iff_not_dvd (by decide : Nat.Prime 3)).mpr hm).symm
-    have hs : 1 + C (z ^ m) + (C (z ^ m) : ℂ⟦X⟧) ^ 2 = 0 := by
-      have h := congrArg (C : ℂ →+* ℂ⟦X⟧) (hr.geom_sum_eq_zero (by decide))
-      simpa [Finset.sum_range_succ] using h
-    have h3 : (C (z ^ m) : ℂ⟦X⟧) ^ 3 = 1 := by
-      simpa using congrArg (C : ℂ →+* ℂ⟦X⟧) hr.pow_eq_one
-    simp only [hm, ↓reduceIte, C.map_pow] at hs h3 ⊢
+    have hs : 1 + (C z : ℂ⟦X⟧) ^ m + ((C z : ℂ⟦X⟧) ^ m) ^ 2 = 0 := by
+      simpa [Finset.sum_range_succ] using hr.geom_sum_eq_zero (by decide : 1 < 3)
+    simp only [hm, ↓reduceIte, C.map_pow]
     rw [show 3 * m = m * 3 by omega, pow_mul]
     linear_combination ((X ^ m) ^ 2 - X ^ m) * hs +
-      ((X ^ m) ^ 2 - (X ^ m) ^ 3) * h3
+      ((X ^ m) ^ 2 - (X ^ m) ^ 3) * hr.pow_eq_one
 
 private lemma triple_euler (z : ℂ) (hz : IsPrimitiveRoot z 3) (d : ℕ) (hd : d ≠ 0)
     (hc : ¬ 3 ∣ d) :
@@ -184,14 +182,13 @@ public theorem f2_div_f1_sq_dissection :
   let B := 2 * X * f 3 * f 18 ^ 3
   let D := f 6 * f 9 * f 18
   let S := A ^ 2 + A * B + B ^ 2
+  have hc : IsPrimitiveRoot c 3 :=
+    hz.map_of_injective (f := (C : ℂ →+* ℂ⟦X⟧)) PowerSeries.C_injective
   have hs : 1 + c + c ^ 2 = 0 := by
-    simpa [c, Finset.sum_range_succ] using
-      congrArg (C : ℂ →+* ℂ⟦X⟧) (hz.geom_sum_eq_zero (by decide))
-  have hc : c ^ 3 = 1 := by
-    simpa [c] using congrArg (C : ℂ →+* ℂ⟦X⟧) hz.pow_eq_one
+    simpa [Finset.sum_range_succ] using hc.geom_sum_eq_zero (by decide : 1 < 3)
   have hp : (A - c * B) * (A - c ^ 2 * B) = S := by
     dsimp only [S]
-    linear_combination -A * B * hs + B ^ 2 * hc
+    linear_combination -A * B * hs + B ^ 2 * hc.pow_eq_one
   have h1 : rescale z (f 1) ^ 2 * D = rescale z (f 2) * (A - c * B) := by
     simpa only [D, A, B, c, mul_assoc] using twisted_dissection z hz
   have h2 : rescale (z ^ 2) (f 1) ^ 2 * D =
