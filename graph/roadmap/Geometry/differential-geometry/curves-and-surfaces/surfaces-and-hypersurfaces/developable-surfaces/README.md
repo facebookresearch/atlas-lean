@@ -7,3 +7,5 @@ A surface swept out by straight segments need not be flat: its tangent plane can
 - [Straight coordinates on a rank-one patch](principal-rulings.md)
 - [Bending the plane with one axis kept straight](straight-axis.md)
 - [Complete parallel lines on a proper flat surface](complete-generators.md)
+- [Reciprocal curvature is affine along a rank-one ruling](affine-reciprocal-curvature.md)
+- [Geodesic completeness of closed embedded surfaces](closed-surface-geodesic-completeness.md)
