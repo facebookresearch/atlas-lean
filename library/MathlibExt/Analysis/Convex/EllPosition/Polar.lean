@@ -37,8 +37,8 @@ measurable approximate norming selections exist (`exists_measurable_selection`).
 
 ## References
 
-* G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University
-  Press, 1989.
+* G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University Press,
+  1989 (not read; unverified).
 -/
 
 @[expose] public section
@@ -61,7 +61,10 @@ include hK
 
 variable [FiniteDimensional ℝ E]
 
-/-- The polar of a symmetric convex body is a symmetric convex body. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $K \subseteq E$ a symmetric convex
+body, that is, a compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its
+interior. Then the polar body $K^\circ$, the set of all $y \in E$ with $\langle k, y\rangle \le 1$
+for every $k \in K$, is again a symmetric convex body. -/
 theorem isSymmBody_innerPolar : IsSymmBody (innerPolar K) := by
   obtain ⟨r, hr, hball⟩ := hK.exists_ball_subset
   obtain ⟨R, hR, hsub⟩ := hK.exists_subset_closedBall
@@ -71,7 +74,13 @@ theorem isSymmBody_innerPolar : IsSymmBody (innerPolar K) := by
   · exact mem_interior.2 ⟨ball 0 R⁻¹, ball_subset_innerPolar hR hsub, isOpen_ball,
       mem_ball_self (inv_pos.2 hR)⟩
 
-/-- If `gauge K k < s` and `gauge K° w < t`, then `⟪k, w⟫ ≤ s t`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $K \subseteq E$ a symmetric convex
+body, that is, a compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its
+interior. Let $K^\circ$ be the polar body of $K$, the set of all $y \in E$ with
+$\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L \subseteq E$,
+$\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes the gauge of $L$ ($0$ when no such $t$
+exists). If $k, w \in E$ and real numbers $s, t$ satisfy $\lVert k\rVert_K < s$ and
+$\lVert w\rVert_{K^\circ} < t$, then $\langle k, w\rangle \le s t$. -/
 theorem inner_le_of_gauge_lt (k w : E) {s t : ℝ} (hs : gauge K k < s)
     (ht : gauge (innerPolar K) w < t) : ⟪k, w⟫ ≤ s * t := by
   obtain ⟨s', hs'0, hs's, hk'⟩ := exists_lt_of_gauge_lt hK.absorbent hs
@@ -83,7 +92,13 @@ theorem inner_le_of_gauge_lt (k w : E) {s t : ℝ} (hs : gauge K k < s)
   calc s' * (t' * ⟪k0, w0⟫) ≤ s' * (t' * 1) := by gcongr
     _ ≤ s * t := by nlinarith
 
-/-- `⟪k, w⟫ ≤ gauge K k * gauge K° w`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $K \subseteq E$ a symmetric convex
+body, that is, a compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its
+interior. Let $K^\circ$ be the polar body of $K$, the set of all $y \in E$ with
+$\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L \subseteq E$,
+$\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes the gauge of $L$ ($0$ when no such $t$
+exists). Then $\langle k, w\rangle \le \lVert k\rVert_K \, \lVert w\rVert_{K^\circ}$ for all
+$k, w \in E$. -/
 theorem inner_le_gauge_mul_gauge (k w : E) :
     ⟪k, w⟫ ≤ gauge K k * gauge (innerPolar K) w := by
   set a := gauge K k
@@ -101,7 +116,12 @@ theorem inner_le_gauge_mul_gauge (k w : E) :
   nlinarith
 
 omit [FiniteDimensional ℝ E] in
-/-- The support function of `K` is attained and dominates the gauge of `K°`. -/
+/-- Let $E$ be a real inner product space and $K \subseteq E$ a symmetric convex body, that is, a
+compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its interior. Let
+$K^\circ$ be the polar body of $K$, the set of all $y \in E$ with $\langle k, y\rangle \le 1$ for
+every $k \in K$. For a set $L \subseteq E$, $\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes
+the gauge of $L$ ($0$ when no such $t$ exists). For every $w \in E$ there is $k \in K$ with
+$\lVert w\rVert_{K^\circ} \le \langle k, w\rangle$. -/
 theorem exists_mem_gauge_innerPolar_le (w : E) :
     ∃ k ∈ K, gauge (innerPolar K) w ≤ ⟪k, w⟫ := by
   obtain ⟨k₀, hk₀, hmax⟩ := hK.isCompact.exists_isMaxOn ⟨0, hK.zero_mem⟩
@@ -117,7 +137,13 @@ theorem exists_mem_gauge_innerPolar_le (w : E) :
       _ ≤ 1 := by rw [inv_mul_le_iff₀ hse]; linarith
   · rw [smul_smul, mul_inv_cancel₀ hse.ne', one_smul]
 
-/-- **Hahn–Banach**: for `t < gauge K x` there is `y ∈ K°` with `t < ⟪x, y⟫`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $K \subseteq E$ a symmetric convex
+body, that is, a compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its
+interior. Let $K^\circ$ be the polar body of $K$, the set of all $y \in E$ with
+$\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L \subseteq E$,
+$\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes the gauge of $L$ ($0$ when no such $t$
+exists). If $x \in E$ and $t$ is a real number with $t < \lVert x\rVert_K$, then there is
+$y \in K^\circ$ with $t < \langle x, y\rangle$. -/
 theorem exists_mem_innerPolar_lt (x : E) {t : ℝ} (ht : t < gauge K x) :
     ∃ y ∈ innerPolar K, t < ⟪x, y⟫ := by
   set g := gauge K x
@@ -154,8 +180,18 @@ theorem exists_mem_innerPolar_lt (x : E) {t : ℝ} (ht : t < gauge K x) :
       linarith
     nlinarith
 
-/-- The dual gauges of the position `A`: `N x = gauge K (A x)` and
-`H y = gauge K° ((A⁻¹)ᵀ y)`. -/
+/-- **The dual gauges of a position.** Let $E$ be a finite-dimensional real inner product space and
+$K \subseteq E$ a symmetric convex body, that is, a compact convex set with $-x \in K$ for every
+$x \in K$ and with the origin in its interior. Let $K^\circ$ be the polar body of $K$, the set of
+all $y \in E$ with $\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L \subseteq E$,
+$\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes the gauge of $L$ ($0$ when no such $t$
+exists). For an invertible continuous linear map $A : E \to E$, this is the pair of dual gauges
+$N(x) = \lVert Ax\rVert_K$ and $H(y) = \lVert (A^{-1})^T y\rVert_{K^\circ}$, where $(A^{-1})^T$ is
+the adjoint of $A^{-1}$ (its transpose in an orthonormal basis). They satisfy the axioms of a pair
+of dual gauges: both are nonnegative, continuous, even, subadditive and bounded by a constant
+multiple of the norm, $N$ is positively homogeneous, and $\langle x, y\rangle \le N(x) H(y)$.
+
+Source: defined here. -/
 noncomputable def posGauges (A : E ≃L[ℝ] E) : DualGauges E where
   N y := gauge K (A y)
   H y := gauge (innerPolar K) (ContinuousLinearMap.adjoint (A.symm : E →L[ℝ] E) y)
@@ -192,10 +228,13 @@ noncomputable def posGauges (A : E ≃L[ℝ] E) : DualGauges E where
 
 end IsSymmBody
 
-/-- **Measurable approximate norming selections.** Let `U ∋ 0`, `Φ ≥ 0` and `g` continuous,
-and suppose `Φ x = sup_{u ∈ U} ⟪u, g x⟫` in the weak sense that every `t < Φ x` is exceeded by
-some `⟪u, g x⟫`. Then for `δ > 0` there is a measurable `sel` with values in `U` and
-`(1 - δ) Φ x ≤ ⟪sel x, g x⟫`. -/
+/-- **Measurable almost-norming selections.** Let $E$ be a finite-dimensional real inner product
+space, with its Borel $\sigma$-algebra. Let $U \subseteq E$ contain $0$, let
+$\Phi : E \to \mathbb{R}$ be continuous and nonnegative and $g : E \to E$ continuous, and suppose
+that for every $x \in E$ and every real $t < \Phi(x)$ some $u \in U$ has
+$t < \langle u, g(x)\rangle$. Then for every $\delta > 0$ there is a measurable map
+$\sigma : E \to E$ with $\sigma(x) \in U$ and
+$(1 - \delta) \Phi(x) \le \langle \sigma(x), g(x)\rangle$ for every $x \in E$. -/
 theorem exists_measurable_selection [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {U : Set E} (hU0 : (0 : E) ∈ U) {Φ : E → ℝ} (hΦ : Continuous Φ) (hΦ0 : ∀ x, 0 ≤ Φ x)
     {g : E → E} (hg : Continuous g) (happrox : ∀ x, ∀ t < Φ x, ∃ u ∈ U, t < ⟪u, g x⟫)

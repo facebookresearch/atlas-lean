@@ -39,8 +39,15 @@ open scoped RealInnerProductSpace NNReal ENNReal
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- `exp (-π ‖x‖²) dx` is the image of the standard Gaussian measure under `z ↦ z / √(2π)`:
-`∫ f x exp (-π ‖x‖²) dx = ∫ f (z / √(2π)) dγ(z)` for every `f`. -/
+/-- **The weight $e^{-\pi\lVert x\rVert^2}$ as a rescaled Gaussian.** Let $E$ be a
+finite-dimensional real inner product space and $\gamma$ the standard Gaussian measure on $E$ (the
+probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with
+respect to the Lebesgue measure that gives the unit cube of an orthonormal basis volume $1$); $dx$
+denotes that Lebesgue measure. For every function $f : E \to \mathbb{R}$,
+$\int_E f(x)\, e^{-\pi\lVert x\rVert^2} \, dx = \int_E f\bigl(z/\sqrt{2\pi}\bigr) \, d\gamma(z)$.
+Both sides are Bochner integrals, which are $0$ for a non-integrable integrand, and the identity
+holds for every $f$, integrable or not: the measure $e^{-\pi\lVert x\rVert^2}\,dx$ is the image of
+$\gamma$ under $z \mapsto z/\sqrt{2\pi}$. -/
 theorem integral_mul_exp_neg_pi_eq (f : E → ℝ) :
     ∫ x, f x * Real.exp (-Real.pi * ‖x‖ ^ 2) =
       ∫ z, f ((√(2 * Real.pi))⁻¹ • z) ∂(stdGaussian E) := by
@@ -91,7 +98,17 @@ theorem integral_mul_exp_neg_pi_eq (f : E → ℝ) :
       ((stdGaussian E).map fun z ↦ c • z) := ⟨hmeas, rfl⟩
   exact (hmp.integral_comp (Homeomorph.smulOfNeZero c hc.ne').measurableEmbedding f).symm
 
-/-- `ellNorm L B = (∫ gauge L (B z)² dγ(z))^{1/2} / √(2π)`. -/
+/-- **The $\ell$-norm against the standard Gaussian.** Let $E$ be a finite-dimensional real inner
+product space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with
+density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue
+measure that gives the unit cube of an orthonormal basis volume $1$); $dx$ denotes that Lebesgue
+measure. For a set $L \subseteq E$ and a linear map $B : E \to E$, let
+$\ell_L(B) = \bigl(\int_E \lVert Bx\rVert_L^2 \, e^{-\pi\lVert x\rVert^2} \, dx\bigr)^{1/2}$ be the
+$\ell$-norm of $B$ with respect to $L$, where $\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ is the
+gauge of $L$ ($0$ when no such $t$ exists). Then
+$\ell_L(B) = (2\pi)^{-1/2} \bigl(\int_E \lVert Bz\rVert_L^2 \, d\gamma(z)\bigr)^{1/2}$. Both
+integrals are Bochner integrals, equal to $0$ when the integrand is not integrable, and the identity
+holds in that case too. -/
 theorem ellNorm_eq (L : Set E) (B : E →L[ℝ] E) :
     ellNorm L B = (√(2 * Real.pi))⁻¹ * √(∫ z, gauge L (B z) ^ 2 ∂(stdGaussian E)) := by
   have hc : 0 ≤ (√(2 * Real.pi))⁻¹ := inv_nonneg.2 (Real.sqrt_nonneg _)

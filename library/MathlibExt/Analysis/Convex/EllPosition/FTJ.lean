@@ -22,12 +22,12 @@ import Mathlib.Tactic.Ring
 For `F : E → E` with `‖y‖ ‖F y‖` integrable against the standard Gaussian measure `γ`,
 `tr (gaussProj F) = ∫ ⟪y, F y⟫ dγ(y)`, and for square-integrable `ψ`,
 `gaussPair ψ F = ∫ ⟪ψ x, gaussProj F x⟫ dγ(x)`. These are the two identities behind the
-Figiel–Tomczak-Jaegermann inequality.
+Figiel–Tomczak-Jaegermann inequality (not read; unverified).
 
 ## References
 
-* T. Figiel, N. Tomczak-Jaegermann, *Projections onto Hilbertian subspaces of Banach spaces*,
-  Israel J. Math. 33 (1979).
+* T. Figiel, N. Tomczak-Jaegermann, *Projections onto Hilbertian subspaces of Banach spaces*, Israel
+  J. Math. 33 (1979) (not read; unverified).
 -/
 
 @[expose] public section
@@ -42,7 +42,13 @@ open scoped RealInnerProductSpace
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- If `‖y‖ ‖f y‖` is integrable, then so is `y ↦ ⟪y, u⟫ ⟪v, f y⟫` for `‖u‖, ‖v‖ ≤ 1`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Let $f : E \to E$ be almost everywhere equal to a measurable function, with
+$y \mapsto \lVert y\rVert \, \lVert f(y)\rVert$ integrable with respect to $\gamma$. For all
+$u, v \in E$ with $\lVert u\rVert \le 1$ and $\lVert v\rVert \le 1$, the function
+$y \mapsto \langle y, u\rangle \, \langle v, f(y)\rangle$ is integrable with respect to $\gamma$. -/
 theorem integrable_inner_mul_inner_of_le {f : E → E} (hf : AEStronglyMeasurable f (stdGaussian E))
     (hfint : Integrable (fun y ↦ ‖y‖ * ‖f y‖) (stdGaussian E)) (u v : E) (hu : ‖u‖ ≤ 1)
     (hv : ‖v‖ ≤ 1) :
@@ -56,7 +62,17 @@ theorem integrable_inner_mul_inner_of_le {f : E → E} (hf : AEStronglyMeasurabl
     (by nlinarith [norm_nonneg v, norm_nonneg (f y)])
   exact mul_le_mul h1 h2 (abs_nonneg _) (norm_nonneg _)
 
-/-- **Trace of the Gaussian projection**: `tr (gaussProj F) = ∫ ⟪y, F y⟫ dγ(y)`. -/
+/-- **Trace of the Gaussian projection.** Let $E$ be a finite-dimensional real inner product space
+and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
+that gives the unit cube of an orthonormal basis volume $1$). Fix the orthonormal basis
+$e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and for $F : E \to E$ write
+$c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the coefficients
+of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not integrable).
+Let $F : E \to E$ be almost everywhere equal to a measurable function, with
+$y \mapsto \lVert y\rVert \, \lVert F(y)\rVert$ integrable with respect to $\gamma$. Then the
+Gaussian projection $P_F(x) = \sum_{i,k} c_{ik}(F) \langle e_i, x\rangle e_k$ has trace
+$\operatorname{tr} P_F = \int_E \langle y, F(y)\rangle \, d\gamma(y)$. -/
 theorem trace_gaussProj {F : E → E} (hF : AEStronglyMeasurable F (stdGaussian E))
     (hFint : Integrable (fun y ↦ ‖y‖ * ‖F y‖) (stdGaussian E)) :
     LinearMap.trace ℝ E (gaussProj F) = ∫ y, ⟪y, F y⟫ ∂(stdGaussian E) := by
@@ -79,8 +95,16 @@ theorem trace_gaussProj {F : E → E} (hF : AEStronglyMeasurable F (stdGaussian 
   refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
   exact (stdOrthonormalBasis ℝ E).sum_inner_mul_inner y (F y)
 
-/-- **Pairing with the Gaussian projection**: for square-integrable `ψ`,
-`gaussPair ψ F = ∫ ⟪ψ x, gaussProj F x⟫ dγ(x)`. -/
+/-- **Pairing with the Gaussian projection.** Let $E$ be a finite-dimensional real inner product
+space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
+that gives the unit cube of an orthonormal basis volume $1$). Fix the orthonormal basis
+$e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and for $F : E \to E$ write
+$c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the coefficients
+of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not integrable). If
+$\psi : E \to E$ is square-integrable with respect to $\gamma$, then for every $F : E \to E$,
+$\sum_{i,k} c_{ik}(\psi) \, c_{ik}(F) = \int_E \langle \psi(x), P_F(x)\rangle \, d\gamma(x)$, where
+$P_F(x) = \sum_{i,k} c_{ik}(F) \langle e_i, x\rangle e_k$ is the Gaussian projection of $F$. -/
 theorem gaussPair_eq_integral {ψ : E → E} (hψ : MemLp ψ 2 (stdGaussian E)) (F : E → E) :
     gaussPair ψ F = ∫ x, ⟪ψ x, gaussProj F x⟫ ∂(stdGaussian E) := by
   have hnb : ∀ i, ‖stdOrthonormalBasis ℝ E i‖ ≤ 1 := fun i ↦

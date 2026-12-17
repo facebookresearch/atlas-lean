@@ -28,7 +28,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The `ℓ ℓ*` theorem
 
-**Theorem 4.8 of Regev–Stephens-Davidowitz** (`exists_ellNorm_mul_ellNorm_innerPolar_le`): for a
+**Theorem 4.7 of Regev and Stephens-Davidowitz, arXiv:1611.05979v6**
+(`exists_ellNorm_mul_ellNorm_innerPolar_le`): for a
 symmetric convex body `K` in an `n`-dimensional real inner product space (`n ≥ 1`) there is a
 linear map `A` of determinant one with
 `ℓ_K(A) ℓ_{K°}((A⁻¹)ᵀ) ≤ n (log₂ n + 2) / π`,
@@ -54,15 +55,16 @@ the weight `exp (-π ‖x‖²)`; the two differ by the factor `√(2π)` (`ellN
 
 ## References
 
-* T. Figiel, N. Tomczak-Jaegermann, *Projections onto Hilbertian subspaces of Banach spaces*,
-  Israel J. Math. 33 (1979).
-* D. R. Lewis, *Ellipsoids defined by Banach ideal norms*, Mathematika 26 (1979).
-* G. Pisier, *Holomorphic semigroups and the geometry of Banach spaces*, Ann. of Math. 115
-  (1982).
-* G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University
-  Press, 1989.
-* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Ann. of Math. 199 (2024),
-  Theorem 4.8.
+* T. Figiel, N. Tomczak-Jaegermann, *Projections onto Hilbertian subspaces of Banach spaces*, Israel
+  J. Math. 33 (1979) (not read; unverified).
+* D. R. Lewis, *Ellipsoids defined by Banach ideal norms*, Mathematika 26 (1979) (not read;
+  unverified).
+* G. Pisier, *Holomorphic semigroups and the geometry of Banach spaces*, Ann. of Math. 115 (1982)
+  (not read; unverified).
+* G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University Press,
+  1989 (not read; unverified).
+* O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
+  (2024); arXiv:1611.05979v6, Theorem 4.7.
 -/
 
 @[expose] public section
@@ -102,10 +104,25 @@ namespace IsSymmBody
 variable {K : Set E} (hK : IsSymmBody K)
 include hK
 
-/-- **The `ℓ ℓ*` estimate in Gaussian normalization.** Suppose every norm `N` (with a norming
-dual function `H`) is at distance at most `d ≥ 1` from a Euclidean structure. Then for every
-`0 < r ≤ 1` there is `A` of determinant one with
-`(∫ gauge K (A x)² dγ)^{1/2} (∫ gauge K° ((A⁻¹)ᵀ x)² dγ)^{1/2} ≤ n · d^{(4/π) arctan r} / r`. -/
+/-- **The $\ell\ell^\ast$ estimate for a Euclidean structure at distance $d$, in Gaussian
+normalization.** Let $E$ be a real inner product space of finite dimension $n \ge 1$, $\gamma$ the
+standard Gaussian measure on $E$ (the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
+that gives the unit cube of an orthonormal basis volume $1$), $K \subseteq E$ a symmetric convex
+body, that is, a compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its
+interior, and let $K^\circ$ be the polar body of $K$, the set of all $y \in E$ with
+$\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L$,
+$\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes its gauge. Let $d \ge 1$, and suppose that for
+every pair of dual gauges $(N, H)$ on $E$ (nonnegative, continuous, even, subadditive functions,
+each bounded by a multiple of the norm, with $N$ positively homogeneous and
+$\langle x, y\rangle \le N(x) H(y)$) such that $N$ vanishes only at $0$, $N(x) \ge c \lVert x\rVert$
+for some $c > 0$, and $H$ norms $N$ (for every $x$ and every $t < N(x)$ some $z$ has $H(z) \le 1$
+and $t < \langle x, z\rangle$), there is an invertible continuous linear map $S$ with
+$N(x) \le \lVert S x\rVert \le d \, N(x)$ for every $x$. Then for every real $r$ with $0 < r \le 1$
+there is an invertible continuous linear map $A : E \to E$ with $\det A = 1$ and $\bigl(\int_E
+\lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2} \bigl(\int_E \lVert (A^{-1})^T x\rVert_{K^\circ}^2 \,
+d\gamma(x)\bigr)^{1/2} \le n \, d^{(4/\pi) \arctan r} / r$, where $(A^{-1})^T$ is the adjoint of
+$A^{-1}$. -/
 theorem exists_ellGauss_mul_le (hn : 1 ≤ finrank ℝ E) {d : ℝ} (hd : 1 ≤ d)
     (hSd : ∀ D : DualGauges E, (∀ x, D.N x = 0 → x = 0) →
       (∃ c > 0, ∀ x, c * ‖x‖ ≤ D.N x) → (∀ x, ∀ t < D.N x, ∃ z, D.H z ≤ 1 ∧ t < ⟪x, z⟫) →
@@ -361,8 +378,9 @@ theorem exists_ellGauss_mul_le (hn : 1 ≤ finrank ℝ E) {d : ℝ} (hd : 1 ≤ 
 
 end IsSymmBody
 
-/-- The constant in Pisier's estimate for a Euclidean structure at distance `√n`: for `n ≥ 1`
-there is `0 < r ≤ 1` with `(√n)^{(4/π) arctan r} / r ≤ 2 (log₂ n + 2)`. -/
+/-- **Choice of the radius.** For every natural number $n \ge 1$ there is a real number $r$ with
+$0 < r \le 1$ and $(\sqrt{n})^{(4/\pi) \arctan r} / r \le 2 (\log_2 n + 2)$, where the power is a
+real power of the positive number $\sqrt{n}$. -/
 theorem exists_pisier_radius_sqrt (n : ℕ) (hn : 1 ≤ n) :
     ∃ r : ℝ, 0 < r ∧ r ≤ 1 ∧
       (√(n : ℝ)) ^ (4 / Real.pi * Real.arctan r) / r ≤ 2 * (Real.logb 2 n + 2) := by
@@ -413,10 +431,32 @@ theorem exists_pisier_radius_sqrt (n : ℕ) (hn : 1 ≤ n) :
       exact Real.sqrt_le_sqrt hn16
     linarith
 
-/-- **The `ℓ ℓ*` theorem** (Figiel–Tomczak-Jaegermann, Lewis, Pisier; Theorem 4.8 of
-Regev–Stephens-Davidowitz): for a compact convex set `K` symmetric about the origin with `0` in
-its interior, in a real inner product space of dimension `n ≥ 1`, there is a linear map `A` of
-determinant one with `ellNorm K A * ellNorm K° ((A⁻¹)ᵀ) ≤ n (log₂ n + 2) / π`. -/
+/-- **The $\ell\ell^\ast$ theorem.** Let $E$ be a real inner product space of finite dimension
+$n \ge 1$, with Lebesgue measure $dx$ normalized so that the unit cube of an orthonormal basis has
+volume $1$. Let $K \subseteq E$ be a compact convex set with $-x \in K$ for every $x \in K$ and with
+the origin in its interior, and let $K^\circ$ be the polar body of $K$, the set of all $y \in E$
+with $\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L \subseteq E$ and a linear map
+$B : E \to E$, let
+$\ell_L(B) = \bigl(\int_E \lVert Bx\rVert_L^2 \, e^{-\pi\lVert x\rVert^2} \, dx\bigr)^{1/2}$ be the
+$\ell$-norm of $B$ with respect to $L$, where $\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ is the
+gauge of $L$ ($0$ when no such $t$ exists), and the integral is a Bochner integral (equal to $0$ if
+the integrand is not integrable; for the two sets used here it is integrable). Then there is an
+invertible linear map $A : E \to E$ with $\det A = 1$ and
+
+$$
+\ell_K(A) \, \ell_{K^\circ}\bigl((A^{-1})^T\bigr) \le \frac{n (\log_2 n + 2)}{\pi},
+$$
+
+where $(A^{-1})^T$ is the adjoint of $A^{-1}$ (its transpose in an orthonormal basis) and $\log_2$
+is the logarithm to base $2$. The proof here combines the existence of a minimizer of $\ell_K$ on
+maps of determinant one together with its first-order condition (Lewis's lemma), a bound on the
+Gaussian projection obtained from a two-constants argument in the unit disc, and John's theorem that
+every norm on $E$ is within a factor $\sqrt{n}$ of a Euclidean norm.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Theorem 4.7 in Section 4.1, which states this bound for symmetric
+convex bodies in $\mathbb{R}^n$ (with the $\ell$-norm and the polar body defined in the paragraph
+before it) and attributes it to earlier work without proving it. -/
 theorem exists_ellNorm_mul_ellNorm_innerPolar_le (K : Set E) (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K)
     (hn : 1 ≤ finrank ℝ E) :
