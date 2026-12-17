@@ -22,6 +22,7 @@ Conventions: membership refers to the fixed subgroup $P$ of the fixed group $\Ga
 - [The 1-2-3 Theorem](one-two-three-theorem.md)
 - [A centralizer criterion for an unsolvable conjugacy problem](centralizer-criterion-unsolvable-conjugacy.md)
 - [Centralizers of infinite-order elements in word-hyperbolic groups are virtually cyclic](../../../../Geometry/geometric-group-theory/hyperbolic-groups/centralizers-in-hyperbolic-groups.md)
+- [The membership problem for finitely generated subgroups of F₂ × F₂ is unsolvable](membership-problem-in-f2-times-f2-unsolvable.md): Mikhailova's construction, the model for the membership reduction.
 
 ## Expansion
 
