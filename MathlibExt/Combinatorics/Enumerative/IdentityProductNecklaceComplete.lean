@@ -356,7 +356,7 @@ public theorem card_traceZero_conjClasses_size_eq (n : ℕ)
     normalBasisMap_sum_eq_zero_iff_trace F K n hn β hβ' a
   have horbit (a : Fin n → F) :
       e '' tupleRotationOrbit a = Set.range (fun τ : K ≃ₐ[F] K => τ (e a)) :=
-    image_tupleRotationOrbit_eq_range F K n hn β hβ' a
+    normalBasisMap_image_tupleRotationOrbit F K n hn β hβ' a
   symm
   refine Set.BijOn.ncard_eq (f := Set.image (⇑e))
     ⟨?_, (Set.image_injective.mpr e.injective).injOn, ?_⟩
