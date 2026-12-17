@@ -89657,6 +89657,7 @@
 "InformationTheory.likelihood_ratio_sufficient": "c496805a292c7caa",
 "InformationTheory.likelihood_threshold_achievability": "4189aa9f7ffe88c6",
 "InformationTheory.lintegral_surprisal": "eac69842a1897f49",
+"InformationTheory.lipschitz_threshold_weights": "b7b0566bc1eaed02",
 "InformationTheory.macBlockAchievableRates": "9d3fe071aa3760ea",
 "InformationTheory.macBlockAchievableRates_downward": "cc16136b9ba5a9de",
 "InformationTheory.macCapacityRegion": "73990c84d98f1154",
