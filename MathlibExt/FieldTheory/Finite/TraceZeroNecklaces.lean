@@ -92,7 +92,7 @@ public theorem normalBasisMap_rotation_iff_conj (n : ℕ)
       minpoly F (e a) = minpoly F (e b) := by
     rw [eq_comm, Normal.minpoly_eq_iff_mem_orbit]
     rfl
-  rw [← hrange, ← image_tupleRotationOrbit_eq_range F K n hn β hβ a]
+  rw [← hrange, ← normalBasisMap_image_tupleRotationOrbit F K n hn β hβ a]
   exact ⟨Set.mem_image_of_mem e, fun ⟨c, hc, heq⟩ => hbij.injective heq ▸ hc⟩
 
 -- Keep the finite-field hypotheses of the wanted statement.
@@ -120,7 +120,7 @@ public theorem card_traceZero_conjClasses (n : ℕ) (hn : Module.finrank F K = n
     normalBasisMap_sum_eq_zero_iff_trace F K n hn β hβ' a
   have horbit (a : Fin n → F) :
       e '' tupleRotationOrbit a = Set.range (fun τ : K ≃ₐ[F] K => τ (e a)) :=
-    image_tupleRotationOrbit_eq_range F K n hn β hβ' a
+    normalBasisMap_image_tupleRotationOrbit F K n hn β hβ' a
   symm
   refine Set.BijOn.ncard_eq (f := Set.image (⇑e))
     ⟨?_, (Set.image_injective.mpr e.injective).injOn, ?_⟩
@@ -181,7 +181,7 @@ public theorem card_traceZero_size_eq (n : ℕ) (hn : Module.finrank F K = n) :
       (Algebra.trace F K (e a) = 0 ∧ (Set.range (fun σ : K ≃ₐ[F] K => σ (e a))).ncard = n) ↔
         (∑ i, a i) = 0 ∧ ∀ l, 0 < l → l < n → a ∘ ⇑(finRotate n ^ l) ≠ a := by
     have horbit : e '' tupleRotationOrbit a = Set.range (fun σ : K ≃ₐ[F] K => σ (e a)) :=
-      image_tupleRotationOrbit_eq_range F K n hn β hβ a
+      normalBasisMap_image_tupleRotationOrbit F K n hn β hβ a
     rw [← horbit, Set.ncard_image_of_injective _ hbij.injective]
     exact (normalBasisMap_sum_eq_zero_iff_trace F K n hn β hβ a).symm.and (hfull a)
   symm

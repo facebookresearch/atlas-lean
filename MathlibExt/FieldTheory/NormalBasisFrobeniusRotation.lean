@@ -81,11 +81,14 @@ public theorem normalBasisMap_bijective_frobenius (F K : Type*)
     a ((finRotate n).symm (finRotate n i)) • β ^ (q ^ (finRotate n i : ℕ))
   rw [Equiv.symm_apply_apply, hrotate]
 
-/-- **Normal basis coordinates turn tuple rotation orbits into Galois orbits.** In the setting of
-`normalBasisMap_bijective_frobenius`, the coordinate map $\Phi$ sends the rotation orbit of a
-tuple $a \in F^n$ onto the orbit of $\Phi(a)$ under the automorphisms of $K$ over $F$: rotating
-the coordinates forward is the inverse of Frobenius, which also generates the Galois group. -/
-public theorem image_tupleRotationOrbit_eq_range (F K : Type*) [Field F] [Fintype F] [Field K]
+/-- **Normal basis coordinates turn tuple rotation orbits into Galois orbits.** Let $K$ be a finite
+field that is an algebra over a finite field $F$, let $q = |F|$ and $n = [K : F]$, and let
+$\beta \in K$ be such that $\beta, \beta^q, \dots, \beta^{q^{n-1}}$ are linearly independent over
+$F$. Define $\Phi : F^n \to K$ by $\Phi(a_0, \dots, a_{n-1}) = \sum_{i=0}^{n-1} a_i \beta^{q^i}$.
+Then for every $a \in F^n$, $\Phi$ maps the rotation orbit of $a$ onto the orbit
+$\{\tau(\Phi(a)) : \tau \in \mathrm{Aut}_F(K)\}$: rotating the coordinates forward is the inverse
+of Frobenius, which also generates the Galois group. -/
+public theorem normalBasisMap_image_tupleRotationOrbit (F K : Type*) [Field F] [Fintype F] [Field K]
     [Algebra F K] [Finite K] (n : ℕ) (hn : Module.finrank F K = n)
     (β : K) (hβ : LinearIndependent F (fun i : Fin n => β ^ (Fintype.card F ^ (i : ℕ))))
     (a : Fin n → F) :
