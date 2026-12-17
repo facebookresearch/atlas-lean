@@ -6,17 +6,19 @@ Let $Y$ consist of the sites of $B_0$ outside $M$ adjacent to white sites of $M$
 
 ## Depends on
 
+
 - [Temperleyan polyominos and the marked boundary approximation](kenyon-temperleyan-polyomino-and-approximation.md)
 - [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
 - [Kasteleyn's Pfaffian and determinant theorem for planar dimer models](kasteleyn-pfaffian-and-determinant-theorem.md)
+- [Finite-dual discrete Cauchy–Riemann equations](kenyon-finite-dual-cr-equations.md)
 
 ## Proof depends on
 
+
 - [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
-
-## Expansion
-
-State the discrete Cauchy–Riemann equations on the finite dual, their boundary extensions on the two black sublattices, and the corresponding single-valued conjugacy statement with the two-site source.
+- [The source in the finite coupling-column equations](kenyon-finite-coupling-cr-source.md)
+- [The two-site coupling source on the augmented black graph](kenyon-augmented-black-dipole.md)
+- [Single-valued conjugate of the coupling dipole](kenyon-single-valued-dimer-conjugate.md)
 
 - Prove that with the signed weights a pair of real functions $f$ on the white-adjacent black class $B_0$ and $g$ on $B_1$ satisfies the discrete Cauchy–Riemann equations exactly when $K(f + ig) = 0$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, §3.3, p. 8).
 - Prove that for $v \in W_0$ the function $C(v, \cdot)$ satisfies $\Delta C(v, \cdot) = K^* K C(v, \cdot) = K^* \delta_v$ at every site of $B_0 \cap M$ other than the exposed sites (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Lemma 9, p. 11).
