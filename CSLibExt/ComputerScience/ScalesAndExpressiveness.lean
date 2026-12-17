@@ -106,12 +106,9 @@ private def intervalRecodings : Subgroup (Equiv.Perm ℝ) where
   inv_mem' {f} hf := by
     obtain ⟨a, b, ha, hfa⟩ := hf
     refine ⟨a⁻¹, -(a⁻¹ * b), inv_pos.mpr ha, fun x ↦ ?_⟩
-    have h : a * f⁻¹ x + b = x := by
-      rw [← hfa]
-      exact Equiv.apply_symm_apply f x
-    calc f⁻¹ x = a⁻¹ * (a * f⁻¹ x) := by rw [← mul_assoc, inv_mul_cancel₀ ha.ne', one_mul]
-      _ = a⁻¹ * (x - b) := by rw [eq_sub_of_add_eq h]
-      _ = a⁻¹ * x + -(a⁻¹ * b) := by ring
+    rw [← sub_eq_add_neg, ← mul_sub]
+    rw [eq_inv_mul_iff_mul_eq₀ ha.ne', eq_sub_iff_add_eq, ← hfa]
+    exact Equiv.apply_symm_apply f x
 
 -- The positive scalings of the reals.
 private def ratioRecodings : Subgroup (Equiv.Perm ℝ) where
@@ -124,11 +121,8 @@ private def ratioRecodings : Subgroup (Equiv.Perm ℝ) where
   inv_mem' {f} hf := by
     obtain ⟨a, ha, hfa⟩ := hf
     refine ⟨a⁻¹, inv_pos.mpr ha, fun x ↦ ?_⟩
-    have h : a * f⁻¹ x = x := by
-      rw [← hfa]
-      exact Equiv.apply_symm_apply f x
-    calc f⁻¹ x = a⁻¹ * (a * f⁻¹ x) := by rw [← mul_assoc, inv_mul_cancel₀ ha.ne', one_mul]
-      _ = a⁻¹ * x := by rw [h]
+    rw [eq_inv_mul_iff_mul_eq₀ ha.ne', ← hfa]
+    exact Equiv.apply_symm_apply f x
 
 -- The admissible recodings of each scale type.
 private def admissibleRecodings : ScaleType → Subgroup (Equiv.Perm ℝ)

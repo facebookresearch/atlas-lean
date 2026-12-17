@@ -170,7 +170,7 @@ theorem range_boundaryLinearMap :
       rw [boundaryLinearMap_tmul]
       simpa only [neg_sub] using
         (Hochschild.commutatorSubmodule k A M).neg_mem
-          (Hochschild.commutator_mem k A M a m)
+          (Submodule.subset_span ⟨(a, m), rfl⟩ : _ ∈ Hochschild.commutatorSubmodule k A M)
     | add x y hx hy =>
       rw [map_add]
       exact (Hochschild.commutatorSubmodule k A M).add_mem hx hy

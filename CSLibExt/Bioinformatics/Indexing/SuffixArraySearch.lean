@@ -221,7 +221,7 @@ private theorem rowKey_mono {β : Type*} [LinearOrder β] (sa : List ℕ) (s : L
 
 private theorem rowKey_lt_initial {β : Type*} [LinearOrder β] (sa : List ℕ) (s P : List β)
     (hsa : sa = suffixArray s)
-    (i j : ℕ) (_hi : 0 ≤ i) (hij : i ≤ j) (hj : j < s.length)
+    (i j : ℕ) (hij : i ≤ j) (hj : j < s.length)
     (hp : decide (rowKey sa s P.length j < P) = true) :
     decide (rowKey sa s P.length i < P) = true := by
   simp only [decide_eq_true_eq] at hp ⊢
@@ -229,7 +229,7 @@ private theorem rowKey_lt_initial {β : Type*} [LinearOrder β] (sa : List ℕ) 
 
 private theorem rowKey_le_initial {β : Type*} [LinearOrder β] (sa : List ℕ) (s P : List β)
     (hsa : sa = suffixArray s)
-    (i j : ℕ) (_hi : 0 ≤ i) (hij : i ≤ j) (hj : j < s.length)
+    (i j : ℕ) (hij : i ≤ j) (hj : j < s.length)
     (hp : decide (rowKey sa s P.length j ≤ P) = true) :
     decide (rowKey sa s P.length i ≤ P) = true := by
   simp only [decide_eq_true_eq] at hp ⊢
@@ -247,9 +247,9 @@ def saSearch (s P : List α) : ℕ × ℕ :=
 theorem saSearch_bounds (s P : List α) :
     (saSearch s P).1 ≤ (saSearch s P).2 ∧ (saSearch s P).2 ≤ s.length := by
   have hsp := lowerBound_spec (fun r => decide (rowKey (suffixArray s) s P.length r < P))
-    0 s.length (Nat.zero_le _) (rowKey_lt_initial (suffixArray s) s P rfl)
+    0 s.length (Nat.zero_le _) (fun i j _ => rowKey_lt_initial (suffixArray s) s P rfl i j)
   have hep := lowerBound_spec (fun r => decide (rowKey (suffixArray s) s P.length r ≤ P))
-    0 s.length (Nat.zero_le _) (rowKey_le_initial (suffixArray s) s P rfl)
+    0 s.length (Nat.zero_le _) (fun i j _ => rowKey_le_initial (suffixArray s) s P rfl i j)
   change _ ≤ _ ∧ _ ≤ s.length
   refine ⟨?_, hep.2.1⟩
   by_contra h
@@ -270,9 +270,9 @@ theorem saSearch_spec (s P : List α) (r : ℕ) (hr : r < s.length) :
     (saSearch s P).1 ≤ r ∧ r < (saSearch s P).2 ↔
       P <+: suffix s ((suffixArray s).getD r 0) := by
   have hsp := lowerBound_spec (fun r => decide (rowKey (suffixArray s) s P.length r < P))
-    0 s.length (Nat.zero_le _) (rowKey_lt_initial (suffixArray s) s P rfl)
+    0 s.length (Nat.zero_le _) (fun i j _ => rowKey_lt_initial (suffixArray s) s P rfl i j)
   have hep := lowerBound_spec (fun r => decide (rowKey (suffixArray s) s P.length r ≤ P))
-    0 s.length (Nat.zero_le _) (rowKey_le_initial (suffixArray s) s P rfl)
+    0 s.length (Nat.zero_le _) (fun i j _ => rowKey_le_initial (suffixArray s) s P rfl i j)
   rw [List.prefix_iff_eq_take]
   change _ ≤ r ∧ r < _ ↔ P = rowKey (suffixArray s) s P.length r
   constructor

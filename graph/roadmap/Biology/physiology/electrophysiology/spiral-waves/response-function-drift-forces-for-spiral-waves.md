@@ -37,11 +37,11 @@ Here $\vec F_1 = (\operatorname{Re}F_1, \operatorname{Im}F_1)^{\mathsf T}$. For 
 
 The source's claims beyond the statement above.
 
-Biktasheva et al., §II.A, Eqs. (7)–(8) (Goldstone modes): “$\mathcal L\mathbf V^{(n)}=\lambda_n\mathbf V^{(n)},\quad \lambda_n=in\omega,\quad n=0,\pm1$.” On the response functions near the core, §I: “The localization of RFs is the crucial assumption, which underpins the entire analysis.”
+Biktasheva et al., §II.A, Eqs. (7)–(8) (Goldstone modes): $\mathcal L\mathbf V^{(n)}=\lambda_n\mathbf V^{(n)},\quad \lambda_n=in\omega,\quad n=0,\pm1$. On the response functions near the core, §I: the localization of the RFs is the key assumption on which the whole analysis rests.
 
-Biktasheva et al., §II.A, Eq. (12), with terms of order $\epsilon^2$ omitted: “$\dot\Phi=\epsilon F_0(\vec R,\Phi),\quad \dot{\vec R}=\epsilon\vec F_1(\vec R,\Phi)$.” For $\mathbf h=\mathbf A\cos(\omega t)$ with constant $\mathbf A$, §II.B, Eqs. (15)–(17): “$\boldsymbol\alpha_0=0,\quad \boldsymbol\alpha_1=\tfrac12\mathbf A e^{i\Phi}$”; “$F_0=0,\quad F_1=\tfrac12e^{i\Phi}\langle\mathbf W^{(1)},\mathbf A\rangle$.”
+Biktasheva et al., §II.A, Eq. (12), with terms of order $\epsilon^2$ omitted: $\dot\Phi=\epsilon F_0(\vec R,\Phi),\quad \dot{\vec R}=\epsilon\vec F_1(\vec R,\Phi)$. For $\mathbf h=\mathbf A\cos(\omega t)$ with constant $\mathbf A$, §II.B, Eqs. (15)–(17): $\boldsymbol\alpha_0=0,\quad \boldsymbol\alpha_1=\tfrac12\mathbf A e^{i\Phi}$; $F_0=0,\quad F_1=\tfrac12e^{i\Phi}\langle\mathbf W^{(1)},\mathbf A\rangle$.
 
-Biktasheva et al., abstract (response-function predictions versus direct simulations in the FitzHugh–Nagumo and Barkley models for resonant, electrophoretic and inhomogeneity-induced drift): “In all cases good quantitative agreement is demonstrated.”
+Biktasheva et al., abstract (response-function predictions versus direct simulations in the FitzHugh–Nagumo and Barkley models for resonant, electrophoretic and inhomogeneity-induced drift): the agreement is quantitatively good in every case.
 
 ## Sources
 

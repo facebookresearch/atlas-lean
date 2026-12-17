@@ -580,11 +580,8 @@ private noncomputable def lprKerEquiv (d : ℕ) (M : Matrix (Fin d) (Fin d) ℤ)
       ↥(AddMonoidHom.ker (lprTorusMap d M)) := by
   classical
   set MQ : Matrix (Fin d) (Fin d) ℚ := M.map (Int.castRingHom ℚ) with hMQ
-  have hmap : M.map (Int.castRingHom ℚ) = (Int.castRingHom ℚ).mapMatrix M := by
-    ext i j
-    rfl
   have hQdet : MQ.det ≠ 0 := by
-    rw [hMQ, hmap, ← RingHom.map_det]
+    rw [hMQ, ← RingHom.mapMatrix_apply, ← RingHom.map_det]
     exact Int.cast_ne_zero.mpr hdet
   have hQunit : IsUnit MQ.det := isUnit_iff_ne_zero.mpr hQdet
   have hmul : MQ * MQ⁻¹ = 1 := Matrix.mul_nonsing_inv _ hQunit
@@ -689,11 +686,8 @@ private theorem lprRangeCard (d : ℕ) (M : Matrix (Fin d) (Fin d) ℤ)
     Nat.card ((Fin d → ℤ) ⧸ (LinearMap.range (Matrix.mulVecLin M)).toAddSubgroup) =
       M.det.natAbs := by
   classical
-  have hmap : M.map (Int.castRingHom ℚ) = (Int.castRingHom ℚ).mapMatrix M := by
-    ext i j
-    rfl
   have hQdet : (M.map (Int.castRingHom ℚ)).det ≠ 0 := by
-    rw [hmap, ← RingHom.map_det]
+    rw [← RingHom.mapMatrix_apply, ← RingHom.map_det]
     exact Int.cast_ne_zero.mpr hdet
   -- The integer matrix is injective, via injectivity over ℚ.
   have hQinj : Function.Injective (Matrix.mulVecLin (M.map (Int.castRingHom ℚ))) := by
@@ -893,6 +887,12 @@ private theorem lprBernParam (p : ℕ) (hp : Nat.Prime p) :
     · rw [em, hpm]
       exact Nat.mul_dvd_mul_iff_left two_pos
 
+/-- For `n > 0`, summing `m` times a point mass of weight `d` at `a` over the divisors `m`
+of `n` gives `a * d` when `a ∣ n` and `0` otherwise. -/
+private theorem lprDivisorSum_pointMass (n a d : ℕ) (hn : 0 < n) :
+    ∑ m ∈ Nat.divisors n, m * (if m = a then d else 0) = if a ∣ n then a * d else 0 := by
+  simp [mul_ite, Finset.sum_ite_eq', hn.ne']
+
 /-- Bernoulli denominators are locally realizable at every prime. -/
 private theorem lprBernoulliLocal (p : ℕ) (hp : Nat.Prime p) :
     IsRealizable (primePowerPart (fun n => (bernoulli (2 * n)).den) p) := by
@@ -905,28 +905,10 @@ private theorem lprBernoulliLocal (p : ℕ) (hp : Nat.Prime p) :
       primePowerPart (fun n => (bernoulli (2 * n)).den) p n := by
     intro n hn
     have hS1 : ∑ m ∈ Nat.divisors n, m * (if m = 1 then 1 else 0) = 1 := by
-      have e1 : ∀ m : ℕ, m * (if m = 1 then 1 else 0) = (if m = 1 then m else 0) := by
-        intro m
-        by_cases hm : m = 1 <;> simp [hm]
-      have hmem1 : (1 : ℕ) ∈ Nat.divisors n :=
-        Nat.mem_divisors.mpr ⟨one_dvd n, hn.ne'⟩
-      rw [Finset.sum_congr rfl (fun m _ => e1 m), Finset.sum_ite_eq',
-        ite_eq_left hmem1]
+      rw [lprDivisorSum_pointMass n 1 1 hn, ite_eq_left (one_dvd n), mul_one]
     have hS2 : ∑ m ∈ Nat.divisors n, m * (if m = k then (p - 1) / k else 0) =
         (if k ∣ n then p - 1 else 0) := by
-      have e2 : ∀ m : ℕ, m * (if m = k then (p - 1) / k else 0) =
-          (if m = k then m * ((p - 1) / k) else 0) := by
-        intro m
-        by_cases hm : m = k <;> simp [hm]
-      rw [Finset.sum_congr rfl (fun m _ => e2 m), Finset.sum_ite_eq']
-      by_cases hk : k ∈ Nat.divisors n
-      · rw [ite_eq_left hk]
-        have hkd : k ∣ n := (Nat.mem_divisors.mp hk).1
-        rw [ite_eq_left hkd]
-        exact Nat.mul_div_cancel' hkdvd
-      · rw [ite_eq_right hk]
-        have hkn : ¬ k ∣ n := fun hd => hk (Nat.mem_divisors.mpr ⟨hd, hn.ne'⟩)
-        rw [ite_eq_right hkn]
+      rw [lprDivisorSum_pointMass n k ((p - 1) / k) hn, Nat.mul_div_cancel' hkdvd]
     have hsplit : ∀ m ∈ Nat.divisors n, m * c m =
         (m * (if m = 1 then 1 else 0)) + (m * (if m = k then (p - 1) / k else 0)) := by
       intro m _
@@ -1246,28 +1228,10 @@ private theorem lprFibLocal (p : ℕ) (hp : Nat.Prime p)
       primePowerPart Nat.fib p n := by
     intro n hn
     have hS1 : ∑ m ∈ Nat.divisors n, m * (if m = 1 then 1 else 0) = 1 := by
-      have e1 : ∀ m : ℕ, m * (if m = 1 then 1 else 0) =
-          (if m = 1 then m else 0) := by
-        intro m
-        by_cases hm : m = 1 <;> simp [hm]
-      have hmem1 : (1 : ℕ) ∈ Nat.divisors n :=
-        Nat.mem_divisors.mpr ⟨one_dvd n, hn.ne'⟩
-      rw [Finset.sum_congr rfl (fun m _ => e1 m), Finset.sum_ite_eq',
-        ite_eq_left hmem1]
+      rw [lprDivisorSum_pointMass n 1 1 hn, ite_eq_left (one_dvd n), mul_one]
     have hS2 : ∑ m ∈ Nat.divisors n, m * (if m = r then D2 else 0) =
         (if r ∣ n then p ^ e - 1 else 0) := by
-      have e2 : ∀ m : ℕ, m * (if m = r then D2 else 0) =
-          (if m = r then m * D2 else 0) := by
-        intro m
-        by_cases hm : m = r <;> simp [hm]
-      rw [Finset.sum_congr rfl (fun m _ => e2 m), Finset.sum_ite_eq']
-      by_cases hrn : r ∣ n
-      · have hmem : r ∈ Nat.divisors n := Nat.mem_divisors.mpr ⟨hrn, hn.ne'⟩
-        rw [ite_eq_left hmem, ite_eq_left hrn]
-        exact hD2mul
-      · have hmem : r ∉ Nat.divisors n :=
-          fun h => hrn (Nat.mem_divisors.mp h).1
-        rw [ite_eq_right hmem, ite_eq_right hrn]
+      rw [lprDivisorSum_pointMass n r D2 hn, hD2mul]
     have hinj : ∀ a ∈ Finset.Icc 1 (padicValNat p n),
         ∀ b ∈ Finset.Icc 1 (padicValNat p n),
         r * p ^ a = r * p ^ b → a = b := by

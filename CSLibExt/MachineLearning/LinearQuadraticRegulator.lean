@@ -90,11 +90,6 @@ private theorem dotProduct_mulVec_symm {κ : Type*} [Fintype κ] {P : Matrix κ 
     (v w : κ → ℝ) : v ⬝ᵥ (P *ᵥ w) = w ⬝ᵥ (P *ᵥ v) := by
   rw [dotProduct_mulVec, ← mulVec_transpose, hP, dotProduct_comm]
 
-omit [DecidableEq ι] in
-private theorem dotProduct_transpose_mulVec {κ τ : Type*} [Fintype κ] [Fintype τ]
-    (C : Matrix κ τ ℝ) (v : τ → ℝ) (w : κ → ℝ) : v ⬝ᵥ (Cᵀ *ᵥ w) = (C *ᵥ v) ⬝ᵥ w := by
-  rw [mulVec_transpose, dotProduct_comm, ← dotProduct_mulVec, dotProduct_comm]
-
 /-- **Completion of squares in the control.** If `M` and `R` are symmetric and `S = R + Bᵀ M B`
 is invertible, then with `K = riccatiGain A B R M`, for every state `x` and control `u`,
 `bellmanCost x u = bellmanCost x (-K x) + (u + K x)ᵀ S (u + K x)`.
@@ -122,9 +117,9 @@ theorem bellmanCost_eq_add {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q : Ma
       x ⬝ᵥ (Q *ᵥ x) + (A *ᵥ x) ⬝ᵥ (M *ᵥ (A *ᵥ x)) + v ⬝ᵥ (S *ᵥ v) + 2 * (v ⬝ᵥ g) := by
     intro v
     have h1 : (B *ᵥ v) ⬝ᵥ (M *ᵥ (B *ᵥ v)) = v ⬝ᵥ ((Bᵀ * M * B) *ᵥ v) := by
-      rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_transpose_mulVec]
+      rw [← mulVec_mulVec, ← mulVec_mulVec, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
     have h2 : (B *ᵥ v) ⬝ᵥ (M *ᵥ (A *ᵥ x)) = v ⬝ᵥ g := by
-      rw [hg, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_transpose_mulVec]
+      rw [hg, ← mulVec_mulVec, ← mulVec_mulVec, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
     have h3 : (A *ᵥ x) ⬝ᵥ (M *ᵥ (B *ᵥ v)) = (B *ᵥ v) ⬝ᵥ (M *ᵥ (A *ᵥ x)) :=
       dotProduct_mulVec_symm hM _ _
     simp only [bellmanCost, mulVec_add, dotProduct_add, add_dotProduct, hSdef, add_mulVec]
@@ -166,10 +161,10 @@ theorem bellmanCost_neg_gain {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q : 
     have hsplit : ((Bᵀ * M * A)ᵀ * S⁻¹ * (Bᵀ * M * A)) *ᵥ x =
         (Bᵀ * M * A)ᵀ *ᵥ (S⁻¹ *ᵥ ((Bᵀ * M * A) *ᵥ x)) := by
       rw [mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc]
-    rw [hSk, hT, hsplit, dotProduct_transpose_mulVec, ← hkdef, dotProduct_comm]
+    rw [hSk, hT, hsplit, Matrix.dotProduct_transpose_mulVec, ← hkdef]
   rw [zero_add] at h
   have hAM : (A *ᵥ x) ⬝ᵥ (M *ᵥ (A *ᵥ x)) = x ⬝ᵥ ((Aᵀ * M * A) *ᵥ x) := by
-    rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_transpose_mulVec]
+    rw [← mulVec_mulVec, ← mulVec_mulVec, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
   rw [hS0, hkk, hAM] at h
   rw [riccatiMap, sub_mulVec, add_mulVec, dotProduct_sub, dotProduct_add]
   linarith

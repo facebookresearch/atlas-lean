@@ -16,10 +16,9 @@ import Mathlib.Tactic.Set
 
 open Manifold
 private lemma perCenterContMDiff
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
-    [T2Space M] [SecondCountableTopology M]
     (e0 : E ≃L[ℝ] EuclideanSpace ℝ (Fin (Module.finrank ℝ E)))
     (c x₀ : M) (hx₀ : x₀ ∈ (chartAt H c).source)
     (G : (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
@@ -173,10 +172,9 @@ each smooth on its chart source containing the corresponding `tsupport`, is smoo
 Placed before `open Bundle` so that Hom-bundle instance synthesis avoids the costly
 scoped `Bundle` instances. -/
 private lemma finsumSectionSmooth
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
-    [T2Space M] [SecondCountableTopology M]
     (ρ : SmoothPartitionOfUnity M I M (Set.univ : Set M))
     (G : (j : M) → (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
     (hG_on : ∀ (j : M), ContMDiffOn I

@@ -35,7 +35,7 @@ from typing import TYPE_CHECKING
 
 from .publishable import publishable_article
 
-# Render, check and dashboard load this module, so multiprocessing and the
+# Render and check load this module, so multiprocessing and the
 # process pool are imported only where a pool starts or runs.
 if TYPE_CHECKING:
     from concurrent.futures import ProcessPoolExecutor
