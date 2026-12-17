@@ -8,7 +8,7 @@ where $M_{\min}(J) = \frac{1}{c}\left(1 + \sqrt{(cJ - 1)/(c - 1)}\right)$ with $
 
 ## Remarks
 
-The source defines $S_{\min}(M) = \lfloor M^{-1} \rfloor M \log \frac{1}{M} + (1 - \lfloor M^{-1} \rfloor M) \log \big(\frac{1}{1 - \lfloor M^{-1} \rfloor M}\big)$ (Proposition 2; its Eq. (3) prints the closing floor bracket after the $M$ outside the last fraction), and says that it "is continuous at the interval boundaries $M = \frac{1}{2}, \frac{1}{3}, \dots, \frac{1}{I-1}$ (and at $M = \frac{1}{I}$)" (Section 2, before Theorem 3).
+The source defines $S_{\min}(M) = \lfloor M^{-1} \rfloor M \log \frac{1}{M} + (1 - \lfloor M^{-1} \rfloor M) \log \big(\frac{1}{1 - \lfloor M^{-1} \rfloor M}\big)$ (Proposition 2; its Eq. (3) prints the closing floor bracket after the $M$ outside the last fraction), and notes that this function stays continuous at the boundaries $M = \frac{1}{2}, \frac{1}{3}, \dots, \frac{1}{I-1}$ of its intervals (and at $M = \frac{1}{I}$) (Section 2, before Theorem 3).
 
 ## Expansion
 

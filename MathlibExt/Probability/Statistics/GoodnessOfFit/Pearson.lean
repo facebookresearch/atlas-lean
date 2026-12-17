@@ -166,7 +166,7 @@ private theorem norm_sq_sqrtVec {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) :
 /-- The orthogonal projection onto the complement of a unit vector `u` has squared norm
 `‖t‖² - ⟪u, t⟫²`. -/
 private theorem norm_sq_starProjection_orthogonal_unit {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [CompleteSpace E] {u : E} (hu : ‖u‖ = 1) (t : E) :
+    [InnerProductSpace ℝ E] {u : E} (hu : ‖u‖ = 1) (t : E) :
     ‖(ℝ ∙ u)ᗮ.starProjection t‖ ^ 2 = ‖t‖ ^ 2 - ⟪u, t⟫ ^ 2 := by
   rw [Submodule.starProjection_orthogonal_val, Submodule.starProjection_unit_singleton ℝ hu,
     norm_sub_sq_real, real_inner_smul_right, norm_smul, real_inner_comm, hu]
