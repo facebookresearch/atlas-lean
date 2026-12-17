@@ -16,3 +16,7 @@
 - [Existence of a perfect commuting-operator strategy for a linear system game is undecidable](perfect-commuting-operator-play-is-undecidable.md)
 - [Membership in fixed-size quantum-approximate and commuting-operator correlation sets is undecidable for all large enough sizes](membership-in-fixed-size-correlation-sets.md)
 - [Perfect play of linear system games in the quantum-approximate and finite-dimensional models is undecidable](perfect-play-in-c-qa-and-c-q-is-undecidable.md)
+- [Solution group of a binary linear system](solution-group-of-binary-linear-system.md)
+- [Approximate unitary representations of a finite presentation](approximate-unitary-representation.md)
+- [Winning-bias criterion for perfect quantum-approximate play](near-perfect-linear-system-bias.md)
+- [Approximate detection of the central generator implies perfect quantum-approximate play](approximate-solution-group-implies-cqa.md)
