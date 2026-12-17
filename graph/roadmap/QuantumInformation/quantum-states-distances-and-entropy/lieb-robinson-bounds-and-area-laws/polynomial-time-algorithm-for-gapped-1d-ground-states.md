@@ -14,10 +14,8 @@ that with probability at least $1 - 1/\operatorname{poly}(n)$ outputs a matrix p
 
 ## Expansion
 
-This is a landmark algorithmic frontier theorem. A complete expansion adds pages for:
-
-- **Viable-set dynamic programming sweep:** Maintain along sites $i = 1, \dots, n$ a small family $S_i$ of polynomial-bond-dimension MPS prefixes guaranteed to contain a state with inverse-polynomial overlap with the restriction of $|\Omega\rangle$ to $\{1, \dots, i\}$.
-- **AGSP amplification and randomized bond-dimension trimming:** Apply a Chebyshev AGSP across the boundary cut to amplify overlap with $|\Omega\rangle$ while controlling bond dimension via randomized projection (dimension reduction) and convex-programming energy minimization inside the span of $S_i$.
+- **Viable-set sweep.** Viability is a condition on a global witness: its prefix density operator is supported on the span of the current family, and its overlap with the full ground state is at least one minus the viability error. The viable-set definition and one-site extension give the invariant and the extension step. The gluing bound supplies the energy estimate used in cardinality reduction. The remaining sweep steps are initialization, construction of a low-rank witness at the cut and a boundary-contraction net, the guarantee for cardinality reduction by constrained convex energy minimization over the prefix span with an auxiliary bond space, and the iteration that maintains polynomial cardinality and bond dimension and inverse-polynomial witness error with high probability. The final extraction by energy minimization over the last span also remains to be justified.
+- **Overlap amplification and bond-dimension control.** The sampling-operator definition specifies the random operator used by LVV. The remaining guarantees are that the sampled operator approximates the ground-state filter, that its decomposition across the cut permits the viable-set update with polynomial growth in cardinality and bond dimension, and that the update restores inverse-polynomial error. The separate bond-trimming step still needs its overlap and rank bounds for deterministic Schmidt truncation. Convex energy minimization is part of cardinality reduction, not a randomized bond projection. The cited LVV proof does not establish a Chebyshev-filter or randomized bond-projection variant; either variant would require separate justification.
 
 ## Depends on
 
@@ -26,9 +24,14 @@ This is a landmark algorithmic frontier theorem. A complete expansion adds pages
 
 ## Proof depends on
 
+
 - [Hastings 1D area law for gapped local Hamiltonians](hastings-1d-area-law-for-gapped-hamiltonians.md)
 - [Approximate ground-state projector (AGSP) entanglement bound](approximate-ground-state-projector-and-entanglement-reduction.md)
 - [Rényi area law implies efficient matrix product state approximation](area-law-implies-efficient-mps-approximation.md)
+- [Viable prefix set for a quantum state](lvv-viable-prefix-set.md)
+- [One-site extension preserves viability error](lvv-viable-set-one-site-extension.md)
+- [Gluing energy bound from a boundary contraction](lvv-boundary-contraction-gluing.md)
+- [LVV sampling approximate ground-state projector](lvv-sampling-agsp.md)
 
 ## Sources
 
