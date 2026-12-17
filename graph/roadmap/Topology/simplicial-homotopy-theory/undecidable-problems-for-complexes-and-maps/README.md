@@ -12,3 +12,7 @@ Extendability of maps between finite simplicial complexes, the minimal genus of 
 - [Cellular cochains bounded on deck orbits compute ℓ∞-cohomology](cellular-l-infinity-cohomology.md)
 - [Torus products have nonzero ℓ∞-cohomology for infinite fundamental group](l-infinity-torus-product-nonvanishing.md)
 - [ℓ∞-cohomology is invariant under passage to finite-index subgroups](l-infinity-finite-index-invariance.md)
+- [Gordon’s presentation associated to a word](gordon-word-presentation.md)
+- [The generator a in Gordon’s presentation is a commutator](gordon-a-commutator.md)
+- [The generator b in Gordon’s presentation is a commutator](gordon-b-commutator.md)
+- [The surface attachment in the minimal-genus reduction](minimal-genus-reduction-complex.md)
