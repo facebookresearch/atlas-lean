@@ -15,3 +15,7 @@ Matrix product operators and projected entangled pair states, and the undecidabi
 - [Entries of a periodic diagonal matrix product density operator](periodic-diagonal-mpdo-apply.md)
 - [Positivity of a periodic diagonal matrix product density operator](periodic-diagonal-mpdo-pos-semidef-iff.md)
 - [Coefficients of a projected entangled pair state](repr-projected-entangled-pair-state.md)
+- [Symmetric-square encoding for the MPDO reduction](mpdo-symmetric-square-encoding.md)
+- [Trace of an encoded word without marker letters](mpdo-unmarked-word-trace.md)
+- [Trace of an encoded word with marker letters](mpdo-marked-word-trace.md)
+- [Reduction from corner zeros to the MPDO positivity promise](corner-zero-to-mpdo-positivity.md)
