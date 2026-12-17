@@ -14,11 +14,18 @@ By contrast, the source proves that in free groups and in free times free-abelia
 
 ## Proof depends on
 
+
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
+- [Unique p-roots in a group](unique-p-roots.md)
+- [Generators of the Mikhailova subgroup](mikhailova-subgroup-generators.md)
+- [Prime relative orders detect failure of unique roots](mikhailova-prime-spectrum.md)
+- [Pure subgroup](pure-subgroup.md)
 
 ## Expansion
 
-For a presentation $Q = \langle a_1, a_2, a_3 \mid r_1, \dots, r_m \rangle$ the Mihailova subgroup $M(Q) = \{(u, v) \in F_3 \times F_3 : u = v \text{ in } Q\}$ is finitely generated, and $p \in \mathrm{Ord}_{M(Q)}(F_3 \times F_3)$ exactly when $Q$ fails to have unique $p$-roots. The source shows, revisiting a proof of the Adian–Rabin theorem, that for each prime $p$ no algorithm decides whether a three-generator finite presentation has the $p$-root property, and uses pure embeddings of $F_3$ in $F_n$ to pass to every $n \ge 2$.
+Proposition 5.2 requires the undecidability of recognizing unique $p$-roots from a finite presentation on exactly three generator symbols, for each fixed prime $p$. Its proof applies Miller's two-generator Main Technical Lemma to $U*(\mathbb Z/p\mathbb Z)$, where $U$ has unsolvable word problem, and takes the free product of the resulting group with $\mathbb Z$ to obtain a three-generator presentation.
+
+The rank transfer in Proposition 5.1 requires a pure embedding $F_3\hookrightarrow F_n$ for every $n\ge 2$, meaning an injective homomorphism with pure image. The rank-two case uses a rank-three free factor of the commutator subgroup of $F_2$. Applying the embedding in both coordinates must preserve membership of $p$ in the relative spectrum when a finitely generated subgroup is replaced by its image. For each fixed $n$, the image generators are obtained by substituting the fixed basis images into their words.
 
 ## Sources
 
