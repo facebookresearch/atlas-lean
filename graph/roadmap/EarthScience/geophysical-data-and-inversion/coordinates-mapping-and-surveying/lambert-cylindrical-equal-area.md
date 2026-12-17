@@ -103,9 +103,7 @@ Proof prerequisites:
 
 **The source's claims beyond the statement above.**
 
-> If (λ − λ₀) lies outside the range ± 180°, 360° should be added or subtracted so that it will fall inside the range.
-
-— J. P. Snyder, *Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987), §10, p. 77, after (10-2b).
+J. P. Snyder, *Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987), §10, p. 77, after (10-2b): when (λ − λ₀) falls outside ± 180°, adding or subtracting 360° brings it back within that range.
 
 ## Sources
 
