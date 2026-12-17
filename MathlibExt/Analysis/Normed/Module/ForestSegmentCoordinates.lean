@@ -54,12 +54,6 @@ noncomputable def segmentCoordinateSpace (V : Type*) [PartialOrder V] :
 
 variable {V : Type*} [PartialOrder V]
 
-/-- **Closedness of the coordinate space.** The coordinate space of a partially ordered type
-is closed in the operator norm of the continuous dual of its segment-norm completion. -/
-theorem isClosed_segmentCoordinateSpace :
-    IsClosed (segmentCoordinateSpace V : Set (StrongDual ℝ (Completion (SegmentVector V)))) :=
-  Submodule.isClosed_topologicalClosure _
-
 /-- **Coordinate membership.** Each extended coordinate evaluation belongs to the coordinate
 space of the partial order. -/
 theorem coordinate_mem_segmentCoordinateSpace (v : V) :

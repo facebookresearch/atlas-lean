@@ -69,10 +69,6 @@ def restrictCoords {n : ℕ} (S : Finset (Fin n)) (x : Fin n → ℝ) : {i // i 
 theorem restrictCoords_mono {n : ℕ} (S : Finset (Fin n)) :
     Monotone (restrictCoords S) := fun _ _ h _ => h _
 
-theorem measurable_restrictCoords {n : ℕ} (S : Finset (Fin n)) :
-    Measurable (restrictCoords S) :=
-  Finset.measurable_restrict S
-
 /-- Harris–FKG on `[0, 1]ⁿ` with the uniform measure: for a set `S` of coordinates and
 measurable monotone functions `f₀`, `g₀` of the coordinates in `S`, bounded in absolute value by
 constants `Cf` and `Cg`, `E[f₀] E[g₀] ≤ E[f₀ g₀]`. -/
@@ -82,7 +78,7 @@ theorem fkg_of_subset_coords {n : ℕ} (S : Finset (Fin n))
     (hf₀ : Monotone f₀) (hg₀ : Monotone g₀) :
     (∫ x, f₀ (restrictCoords S x) ∂(cube n)) * (∫ x, g₀ (restrictCoords S x) ∂(cube n))
       ≤ ∫ x, f₀ (restrictCoords S x) * g₀ (restrictCoords S x) ∂(cube n) :=
-  fkg_of_factor n (restrictCoords S) (measurable_restrictCoords S)
+  fkg_of_factor n (restrictCoords S) (Finset.measurable_restrict (X := fun _ => ℝ) S)
     (restrictCoords_mono S) hf₀m hg₀m hf₀C hg₀C hf₀ hg₀
 
 /-- Harris–FKG in the second block of `[0, 1]ᵐ × [0, 1]ⁿ` for each fixed first block `U`, for

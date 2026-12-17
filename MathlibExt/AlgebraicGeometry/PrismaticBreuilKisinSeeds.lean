@@ -52,14 +52,10 @@ def periodIdeal : ℕ → Ideal P.ring
   | 0 => P.ideal.map (phiPower p P 1)
   | n + 1 => periodIdeal n * P.ideal.map (phiPower p P (n + 2))
 
-/-- Adjacent kernel products have their real inclusion. -/
-theorem periodIdeal_step_le (n : ℕ) : periodIdeal p P (n + 1) ≤ periodIdeal p P n :=
-  Ideal.mul_le_left
-
 /-- Native conormal inclusion, before the source's p division. -/
 def ordinaryTransition (n : ℕ) :
     (periodIdeal p P (n + 1)).Cotangent →ₗ[P.ring] (periodIdeal p P n).Cotangent :=
-  Ideal.mapCotangent _ _ (AlgHom.id P.ring P.ring) (periodIdeal_step_le p P n)
+  Ideal.mapCotangent _ _ (AlgHom.id P.ring P.ring) Ideal.mul_le_left
 
 /-- An actual p-divided conormal tower. Injectivity forces each displayed division uniquely. -/
 structure DividedConormalTower where

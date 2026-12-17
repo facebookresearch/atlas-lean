@@ -59,10 +59,6 @@ theorem ext [Mul A] [Star A] {p q : StarProjection A}
     (h : (p : A) = (q : A)) : p = q :=
   Subtype.ext h
 
-theorem coe_injective [Mul A] [Star A] :
-    Function.Injective (fun p : StarProjection A ↦ (p : A)) :=
-  Subtype.coe_injective
-
 /-- Let `A` be a possibly nonunital, nonassociative semiring with an additive star involution. Its zero
 element is a star projection.
 -/

@@ -120,16 +120,13 @@ structure IsBoundedUnitLaw (ν : Measure ℝ) (C : ℝ) : Prop where
 
 variable {ν : Measure ℝ} [IsProbabilityMeasure ν] {C : ℝ}
 
-theorem map_coord (s : ℕ) : (coordMeasure ν).map (fun ω => ω s) = ν :=
-  Measure.infinitePi_map_eval _ s
-
 /-- Almost surely every coordinate lies in `[-C, C]`. -/
 theorem ae_abs_coord_le (hν : IsBoundedUnitLaw ν C) :
     ∀ᵐ ω ∂coordMeasure ν, ∀ s, |ω s| ≤ C := by
   rw [ae_all_iff]
   intro s
   have h : ∀ᵐ x ∂(coordMeasure ν).map (fun ω => ω s), |x| ≤ C := by
-    rw [map_coord]
+    rw [Measure.infinitePi_map_eval]
     exact hν.ae_abs_le
   exact ae_of_ae_map (measurable_pi_apply s).aemeasurable h
 
@@ -142,7 +139,7 @@ theorem integral_coord (hν : IsBoundedUnitLaw ν C) (s : ℕ) :
     ∫ ω, ω s ∂coordMeasure ν = 0 := by
   have h := integral_map (μ := coordMeasure ν) (measurable_pi_apply s).aemeasurable
     (f := fun x : ℝ => x) aestronglyMeasurable_id
-  rw [map_coord] at h
+  rw [Measure.infinitePi_map_eval] at h
   rw [← h, hν.integral_id]
 
 /-- The coordinates are independent. -/
@@ -156,7 +153,7 @@ theorem integral_coord_mul (hν : IsBoundedUnitLaw ν C) (s t : ℕ) :
   · subst h
     have h := integral_map (μ := coordMeasure ν) (measurable_pi_apply s).aemeasurable
       (f := fun x : ℝ => x ^ 2) (by fun_prop)
-    rw [map_coord] at h
+    rw [Measure.infinitePi_map_eval] at h
     simp only [← sq]
     rw [← h, hν.integral_sq]
   · rw [(iIndepFun_coord.indepFun h).integral_fun_mul_eq_mul_integral

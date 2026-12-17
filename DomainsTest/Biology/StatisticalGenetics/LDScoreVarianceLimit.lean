@@ -57,7 +57,7 @@ theorem ae_abs_le_ν2 : ∀ᵐ x ∂ν2, |x| ≤ 2 := by
 theorem memLp_coord_four (s : ℕ) : MemLp (fun ω : ℕ → ℝ => ω s) 4 (coordMeasure ν2) := by
   refine MemLp.of_bound (measurable_pi_apply s).aestronglyMeasurable 2 ?_
   have h : ∀ᵐ x ∂(coordMeasure ν2).map (fun ω => ω s), |x| ≤ 2 := by
-    rw [map_coord]
+    rw [Measure.infinitePi_map_eval]
     exact ae_abs_le_ν2
   exact (ae_of_ae_map (measurable_pi_apply s).aemeasurable h).mono fun ω hω => by
     simpa [Real.norm_eq_abs] using hω
@@ -66,7 +66,7 @@ theorem integral_coord_pow (s p : ℕ) :
     ∫ ω, ω s ^ p ∂coordMeasure ν2 = ((0 : ℝ) ^ p + 2 ^ p) / 2 := by
   have h := integral_map (μ := coordMeasure ν2) (measurable_pi_apply s).aemeasurable
     (f := fun x : ℝ => x ^ p) (by fun_prop)
-  rw [map_coord] at h
+  rw [Measure.infinitePi_map_eval] at h
   rw [← h, integral_ν2]
 
 /-- `𝔼 z⁴ = 8`. -/
