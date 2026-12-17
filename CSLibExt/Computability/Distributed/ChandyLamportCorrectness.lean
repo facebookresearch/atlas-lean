@@ -173,10 +173,10 @@ Chandy–Lamport algorithm superimposed on it has three kinds of steps.
 
 * An event $e$ of a process $p$ of the system can occur when the state of $p$ is the state of $p$
   before $e$ and, if $e$ receives a message $m$ along the channel from a process $i$, that channel
-  has $m$ (not a marker) at its head. It changes the state of $p$ and that channel as in the
-  system. If $e$ receives $m$ from $i$ after $p$ has recorded its state and before $p$ has received
-  the marker from $i$, then $p$ also records $m$ for the channel from $i$, after the messages it has
-  recorded for it so far.
+  has $m$ (not a marker) at its head. It changes the state of $p$ and the channel it uses as an
+  event of the system does. If $e$ receives $m$ from $i$ after $p$ has recorded its state and
+  before $p$ has received the marker from $i$, then $p$ also records $m$ for the channel from $i$,
+  after the messages it has recorded for it so far.
 * A process $p$ that has not recorded its state can record it spontaneously: it records its
   current state and adds a marker at the tail of its channel to every process $j$ with an edge
   $p \to j$ of the network.
