@@ -13,17 +13,19 @@ The paper states that the proof adapts to weak balancing by deleting the readabi
 
 ## Proof depends on
 
-None.
+
+- [Queue machines](queue-machine.md)
+- [Encoding queue-machine configurations as deconfined global types with queues](queue-machine-global-type-encoding.md)
+- [Diverging queue-machine configurations encode to balanced configurations](divergent-queue-machines-balance.md)
+- [Queue-machine steps preserve balancing of the encoding](queue-steps-preserve-encoded-balance.md)
 
 ## Expansion
 
-A queue machine $M = \langle Q, \Sigma, \Gamma, \triangleleft, s, \delta \rangle$ has initial queue symbol $\triangleleft \in \Gamma \setminus \Sigma$ and a total transition function $\delta : Q \times \Gamma \to Q \times \Gamma^\ast$: in configuration $\langle q, a\alpha \rangle$ it pops $a$, enters $q'$ and appends $\beta$, where $\delta(q, a) = \langle q', \beta \rangle$; it halts exactly when the queue is empty, and accepts $\gamma \in \Sigma^\ast$ if it halts from $\langle s, \gamma\triangleleft \rangle$. Queue machines are Turing complete, so acceptance is undecidable. For each state $q$ the reduction defines, between two participants $\mathsf{p}$ (sender) and $\mathsf{q}$ (receiver) with the queue alphabet as labels,
+The [queue-machine definition](queue-machine.md) specifies the initial configuration and the deterministic pop-and-append step, which is defined exactly when the queue is nonempty. The [encoding](queue-machine-global-type-encoding.md) constructs one input branch per queue symbol and one output per appended symbol, with the same two distinct participants serving as sender and receiver throughout.
 
-$$
-\mathsf{G}_q = ?\{a;\ !b^a_1; \dots; !b^a_{n_a}; \mathsf{G}_{q'}\}_{a \in \Gamma} \quad \text{where } \delta(q, a) = \langle q', b^a_1 \cdots b^a_{n_a} \rangle,
-$$
+The starting decision problem is queue-machine acceptance: for a finite word $\gamma\in\Sigma^*$, does the run from $(s,\gamma\triangleleft)$ reach $(q,\varepsilon)$ for some $q\in Q$? This is the acceptance condition of Definition 5.2. A separate prerequisite is the undecidability of acceptance via Turing completeness of queue machines; Section 5 cites that fact rather than proving it. Non-acceptance is also undecidable, since a decider for it could be complemented to decide acceptance.
 
-so $\mathsf{G}_q$ reads one symbol and writes the symbols the machine appends. Theorem 5.3 of the arXiv version shows that $M$ does not accept $\gamma$ if and only if $\mathsf{G}_s \parallel \gamma\triangleleft$ is balanced: a diverging run yields an infinite balancing derivation, and a halting run reaches an input with an empty queue, which no rule can derive. Hence balancing decides non-acceptance. The global types built by the reduction have two participants, one only sending and the other only receiving. A good expansion links a page for the undecidability of acceptance for queue machines, the problem the reduction starts from.
+Theorem 5.3 establishes that $M$ does not accept $\gamma$ if and only if $\mathsf{G}_s\parallel\widehat{\gamma\triangleleft}$ is balanced. Non-acceptance gives an infinite run, and [Lemma 5.4](divergent-queue-machines-balance.md) gives balancing for its encoding. For the converse, the remaining successor assertion is Lemma 5.6: a balanced state encoding cannot have an empty queue, since its outer input needs a matching head message. Totality of the transition function then gives a machine step, and [Lemma 5.5](queue-steps-preserve-encoded-balance.md) gives balancing at its successor. Iterating these two facts yields an infinite run. This initial-configuration equivalence and the effective finite encoding give the reduction from non-acceptance in Corollary 5.7. The remark after that corollary adapts the argument to weak balancing by dropping the readability checks in the divergence and step-preservation proofs; the weak input rule still requires a matching head message.
 
 ## Sources
 
