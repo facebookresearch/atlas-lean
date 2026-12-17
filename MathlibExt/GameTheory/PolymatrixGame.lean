@@ -22,8 +22,8 @@ game against each other player and pays the sum of the costs. The game is symmet
 two players of every pair bear the same cost, `C i j a b = C j i b a`.
 
 A polymatrix game with two players is a bimatrix game: its two cost matrices are, up to sign and
-transposition, the payoff matrices of the two players, and its mixed Nash equilibria are the
-Nash equilibria of that bimatrix game.
+transposition, the payoff matrices of the two players, and, when the strategy sets are finite, its
+mixed Nash equilibria are the Nash equilibria of that bimatrix game.
 
 ## Main definitions and results
 
@@ -139,7 +139,7 @@ section TwoPlayers
 
 variable {S : Fin 2 → Type*}
 
-/-- **Two-player polymatrix games are bimatrix games.** For two players $0$ and $1$ with strategy
+/-- **Two-player polymatrix games as bimatrix games.** For two players $0$ and $1$ with strategy
 sets $S_0$ and $S_1$, a polymatrix game, given by cost matrices $C_{01}$ on $S_0 \times S_1$ and
 $C_{10}$ on $S_1 \times S_0$, corresponds to the pair $(A, B)$ of real matrices on
 $S_0 \times S_1$ with $A(a, b) = -C_{01}(a, b)$ and $B(a, b) = -C_{10}(b, a)$, the payoff
