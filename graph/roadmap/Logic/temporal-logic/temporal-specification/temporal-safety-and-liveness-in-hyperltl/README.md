@@ -8,3 +8,7 @@ Temporally safe and temporally live HyperLTL formulas and the arithmetical and a
 - [LTL and HyperLTL specifications](ltl-and-hyperltl-specifications.md)
 - [Temporal liveness HyperLTL formulas](temporal-liveness-hyperltl-formulas.md)
 - [Temporal safety HyperLTL formulas](temporal-safety-hyperltl-formulas.md)
+- [A last-marker eventuality is an LTL liveness property](last-marker-eventuality-is-live.md)
+- [Last-marker synchronization of HyperLTL witnesses](last-marker-witness-synchronization.md)
+- [Effective reduction of HyperLTL specifications to liveness](hyperltl-specification-liveness-reduction.md)
+- [Folding an LTL requirement into a universal trace block](fold-ltl-into-universal-trace-block.md)
