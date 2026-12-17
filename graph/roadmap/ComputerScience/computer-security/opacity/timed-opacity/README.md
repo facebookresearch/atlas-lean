@@ -10,3 +10,5 @@ Opacity of timed systems against an attacker who observes execution times, final
 - [Execution-time opacity control of timed automata](execution-time-opacity-control.md)
 - [Full execution-time opacity strategy emptiness is undecidable](full-et-opacity-strategy-emptiness-undecidable.md)
 - [Timed opacity of event-recording automata is undecidable](timed-opacity-of-event-recording-automata.md)
+- [Exact-time reachability emptiness is undecidable for parametric timed automata](exact-time-reachability-is-undecidable.md)
+- [The guarded public branch has exactly one completion time](public-branch-duration-is-one.md)
