@@ -64,45 +64,19 @@ private theorem duty_eq_sum (levels : List ℝ) (hgt : levels.SortedGT)
   obtain ⟨qa, hqa⟩ := List.mem_iff_get.mp ha
   obtain ⟨qb, hqb⟩ := List.mem_iff_get.mp hb
   have hlt : qb < qa := by
-    by_contra hcon
-    have hle : qa ≤ qb := le_of_not_gt hcon
-    have hle2 := hgt.strictAnti_get.antitone hle
-    rw [hqb, hqa] at hle2
-    exact absurd hle2 (not_le_of_gt hab)
+    rw [← hqa, ← hqb, List.get_eq_getElem, List.get_eq_getElem] at hab
+    exact hgt.getElem_lt_getElem_iff.mp hab
   have hqbqa : qb.val ≤ qa.val := le_of_lt hlt
   have hchar : ∀ i : Fin (levels.length - 1),
       (a ≤ levels.getD (i.val + 1) 0 ∧ levels.getD i.val 0 ≤ b)
         ↔ (qb.val ≤ i.val ∧ i.val + 1 ≤ qa.val) := by
     intro i
-    have hilt : i.val < levels.length - 1 := i.isLt
     have hi0 : i.val < levels.length := by omega
     have hi1 : i.val + 1 < levels.length := by omega
-    have e0 : levels.getD i.val 0 = levels.get ⟨i.val, hi0⟩ :=
-      List.getD_eq_get levels 0 ⟨i.val, hi0⟩
-    have e1 : levels.getD (i.val + 1) 0 = levels.get ⟨i.val + 1, hi1⟩ :=
-      List.getD_eq_get levels 0 ⟨i.val + 1, hi1⟩
-    rw [e0, e1]
-    constructor
-    · intro h
-      refine ⟨?_, ?_⟩
-      · by_contra hcon
-        have hlt2 : (⟨i.val, hi0⟩ : Fin levels.length) < qb := lt_of_not_ge hcon
-        have hlt3 := hgt.strictAnti_get hlt2
-        rw [hqb] at hlt3
-        exact absurd hlt3 (not_lt_of_ge h.2)
-      · by_contra hcon
-        have hlt2 : qa < (⟨i.val + 1, hi1⟩ : Fin levels.length) := lt_of_not_ge hcon
-        have hlt3 := hgt.strictAnti_get hlt2
-        rw [hqa] at hlt3
-        exact absurd hlt3 (not_lt_of_ge h.1)
-    · intro h
-      have hle1 : qb ≤ (⟨i.val, hi0⟩ : Fin levels.length) := h.1
-      have hle2 : (⟨i.val + 1, hi1⟩ : Fin levels.length) ≤ qa := h.2
-      have g1 := hgt.strictAnti_get.antitone hle1
-      have g2 := hgt.strictAnti_get.antitone hle2
-      rw [hqb] at g1
-      rw [hqa] at g2
-      exact ⟨g2, g1⟩
+    rw [← hqa, ← hqb, List.get_eq_getElem, List.get_eq_getElem,
+      List.getD_eq_getElem levels 0 hi0, List.getD_eq_getElem levels 0 hi1,
+      hgt.getElem_le_getElem_iff, hgt.getElem_le_getElem_iff]
+    exact and_comm
   have hfactor : (∑ i ∈ Finset.univ.filter
         (fun i : Fin (levels.length - 1) =>
           a ≤ levels.getD (i.val + 1) 0 ∧ levels.getD i.val 0 ≤ b),
@@ -223,58 +197,26 @@ public theorem heatStreams_temperatureIntervals
     have hi0 : i.val < levels.length := by omega
     have hi1 : i.val + 1 < levels.length := by omega
     have hlt : levels.getD (i.val + 1) 0 < levels.getD i.val 0 := by
-      have e0 : levels.getD i.val 0 = levels.get ⟨i.val, hi0⟩ :=
-        List.getD_eq_get levels 0 ⟨i.val, hi0⟩
-      have e1 : levels.getD (i.val + 1) 0 = levels.get ⟨i.val + 1, hi1⟩ :=
-        List.getD_eq_get levels 0 ⟨i.val + 1, hi1⟩
-      rw [e0, e1]
-      have hfin : (⟨i.val, hi0⟩ : Fin levels.length) < ⟨i.val + 1, hi1⟩ :=
-        Nat.lt_succ_self _
-      exact hgt.strictAnti_get hfin
+      rw [List.getD_eq_getElem levels 0 hi0, List.getD_eq_getElem levels 0 hi1]
+      exact hgt.getElem_lt_getElem_iff.mpr (Nat.lt_succ_self _)
     exact sub_pos.mpr hlt
+  have hduty : ∀ lo hi C d : ℝ, lo < hi → lo ∈ endpoints → hi ∈ endpoints → hi - lo = d →
+      C * d = ∑ i ∈ Finset.univ.filter (fun i : Fin n => lo ≤ lower i ∧ upper i ≤ hi),
+        width i * C := by
+    intro lo hi C d hab ha hb hd
+    rw [← hd]
+    exact duty_eq_sum levels hgt lo hi C hab ((Finset.mem_sort _).mpr ha)
+      ((Finset.mem_sort _).mpr hb)
   have hdutyH : ∀ j : Fin h, hotCapacity j * (hotSupply j - hotTarget j) =
-      ∑ i ∈ Finset.univ.filter (fun i => hotActive i j), width i * hotCapacity j := by
-    intro j
-    have hab : hotTarget j - ΔTmin / 2 < hotSupply j - ΔTmin / 2 :=
-      sub_lt_sub_right (hHotTemperatures j) _
-    have ha : hotTarget j - ΔTmin / 2 ∈ levels := by
-      rw [← List.mem_toFinset, hmem]
-      apply Finset.mem_union_left
-      apply Finset.mem_union_left
-      apply Finset.mem_union_right
-      exact Finset.mem_image_of_mem _ (Finset.mem_univ j)
-    have hb : hotSupply j - ΔTmin / 2 ∈ levels := by
-      rw [← List.mem_toFinset, hmem]
-      apply Finset.mem_union_left
-      apply Finset.mem_union_left
-      apply Finset.mem_union_left
-      exact Finset.mem_image_of_mem _ (Finset.mem_univ j)
-    have hduty := duty_eq_sum levels hgt (hotTarget j - ΔTmin / 2)
-      (hotSupply j - ΔTmin / 2) (hotCapacity j) hab ha hb
-    have hsub : (hotSupply j - ΔTmin / 2) - (hotTarget j - ΔTmin / 2)
-        = hotSupply j - hotTarget j := by ring
-    rw [hsub] at hduty
-    exact hduty
+      ∑ i ∈ Finset.univ.filter (fun i => hotActive i j), width i * hotCapacity j := fun j =>
+    hduty (hotTarget j - ΔTmin / 2) (hotSupply j - ΔTmin / 2) (hotCapacity j)
+      (hotSupply j - hotTarget j) (sub_lt_sub_right (hHotTemperatures j) _)
+      (by simp [endpoints]) (by simp [endpoints]) (by ring)
   have hdutyC : ∀ j : Fin c, coldCapacity j * (coldTarget j - coldSupply j) =
-      ∑ i ∈ Finset.univ.filter (fun i => coldActive i j), width i * coldCapacity j := by
-    intro j
-    have hab : coldSupply j + ΔTmin / 2 < coldTarget j + ΔTmin / 2 :=
-      add_lt_add_left (hColdTemperatures j) _
-    have ha : coldSupply j + ΔTmin / 2 ∈ levels := by
-      rw [← List.mem_toFinset, hmem]
-      apply Finset.mem_union_left
-      apply Finset.mem_union_right
-      exact Finset.mem_image_of_mem _ (Finset.mem_univ j)
-    have hb : coldTarget j + ΔTmin / 2 ∈ levels := by
-      rw [← List.mem_toFinset, hmem]
-      apply Finset.mem_union_right
-      exact Finset.mem_image_of_mem _ (Finset.mem_univ j)
-    have hduty := duty_eq_sum levels hgt (coldSupply j + ΔTmin / 2)
-      (coldTarget j + ΔTmin / 2) (coldCapacity j) hab ha hb
-    have hsub : (coldTarget j + ΔTmin / 2) - (coldSupply j + ΔTmin / 2)
-        = coldTarget j - coldSupply j := by ring
-    rw [hsub] at hduty
-    exact hduty
+      ∑ i ∈ Finset.univ.filter (fun i => coldActive i j), width i * coldCapacity j := fun j =>
+    hduty (coldSupply j + ΔTmin / 2) (coldTarget j + ΔTmin / 2) (coldCapacity j)
+      (coldTarget j - coldSupply j) (add_lt_add_left (hColdTemperatures j) _)
+      (by simp [endpoints]) (by simp [endpoints]) (by ring)
   have hhot_nonneg : ∀ i, 0 ≤ hotRate i :=
     fun i => Finset.sum_nonneg fun j _ => (hHotCapacity j).le
   have hcold_nonneg : ∀ i, 0 ≤ coldRate i :=

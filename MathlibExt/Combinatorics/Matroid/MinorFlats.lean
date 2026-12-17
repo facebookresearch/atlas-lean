@@ -307,11 +307,10 @@ theorem ground_eq_empty_of_eRank_eq_zero [M.Loopless] (h : M.eRank = 0) : M.E = 
 theorem not_isFlat_of_eRank_eq_one [M.Loopless] (h : M.eRank = 1) (hF : F.Nonempty)
     (hFE : F ≠ M.E) : ¬ M.IsFlat F := by
   intro hflat
-  have h1 := one_le_eRk_of_nonempty hF hflat.subset_ground
-  have h2 := hflat.eRk_add_one_le_eRk_of_ssubset (hflat.subset_ground.ssubset_of_ne hFE)
-    M.ground_isFlat.subset_ground
-  rw [eRk_ground, h] at h2
-  exact lt_irrefl _ ((ENat.add_one_le_iff ENat.one_ne_top).1 ((add_le_add h1 le_rfl).trans h2))
+  have h2 := add_two_le_eRank_of_strictMono (Subsingleton.strictMono (fun _ : Fin 1 ↦ F))
+    (fun _ ↦ hflat) (fun _ ↦ hF) (fun _ ↦ hFE)
+  rw [h] at h2
+  norm_num at h2
 
 end Matroid
 
