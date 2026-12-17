@@ -26,9 +26,9 @@ is coprime to six, and the resulting partition indices are 112 and 187.
 namespace MathlibExtTest.Combinatorics.Enumerative.KTupleRegularPartitionsTripleTwoModTwentyFour
 
 example : Nat.ModEq 24 (MetaMathlibExt.tripleRegularPartitionCount 2 112) 0 :=
-  MetaMathlibExt.tripleTwo_mod_twentyFour 5 1 33 (by decide) (by decide) (Or.inl rfl)
+  MetaMathlibExt.tripleTwo_mod_twentyFour 5 1 33 (by decide) (Or.inl rfl)
 
 example : Nat.ModEq 24 (MetaMathlibExt.tripleRegularPartitionCount 2 187) 0 :=
-  MetaMathlibExt.tripleTwo_mod_twentyFour 5 1 57 (by decide) (by decide) (Or.inr rfl)
+  MetaMathlibExt.tripleTwo_mod_twentyFour 5 1 57 (by decide) (Or.inr rfl)
 
 end MathlibExtTest.Combinatorics.Enumerative.KTupleRegularPartitionsTripleTwoModTwentyFour

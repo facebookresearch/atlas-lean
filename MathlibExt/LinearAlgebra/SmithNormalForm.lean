@@ -45,7 +45,7 @@ private theorem exists_sub_smul_mem_ker {R W : Type*} [CommRing R] [AddCommGroup
 This strengthens `generator_maximal_submoduleImage_dvd` (which only handles the
 witness element `y`) to all of `N`, by translating an arbitrary `x` to one with
 maximal coordinate value. -/
-private theorem aux_generator_dvd_all {R W : Type*} [CommRing R] [IsDomain R]
+private theorem aux_generator_dvd_all {R W : Type*} [CommRing R]
     [IsPrincipalIdealRing R] [AddCommGroup W] [Module R W]
     {M N : Submodule R W} (hNM : N ≤ M)
     {ϕ : ↥M →ₗ[R] R}

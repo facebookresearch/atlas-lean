@@ -339,6 +339,15 @@ theorem det_diag_ne_zero (hp : p.Prime) : (!![1, 0; 0, (p : ℤ)]).det ≠ 0 := 
   rw [Matrix.det_fin_two_of]
   simpa using hp.ne_zero
 
+/-- If $a \in \mathrm{GL}_2(\mathbb{R})$ has the integral matrix $r$, then for
+$\gamma \in \mathrm{SL}_2(\mathbb{Z})$ the matrix of $\gamma a$ is the integral matrix $\gamma r$. -/
+private theorem coe_mapGL_mul (γ : SL(2, ℤ)) (a : GL (Fin 2) ℝ) (r : Matrix (Fin 2) (Fin 2) ℤ)
+    (h : (a : Matrix (Fin 2) (Fin 2) ℝ) = r.map Int.cast) :
+    ((SpecialLinearGroup.mapGL ℝ γ * a : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) =
+      ((γ : Matrix (Fin 2) (Fin 2) ℤ) * r).map Int.cast := by
+  rw [Units.val_mul, coe_mapGL, h]
+  exact (Matrix.map_mul (f := Int.castRingHom ℝ)).symm
+
 /-- **The decomposition of $\Gamma_0(N) \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \Gamma_0(N)$
 into right cosets.** For a prime $p$ not dividing $N$, in $\mathrm{GL}_2(\mathbb{R})$,
 
@@ -365,8 +374,7 @@ theorem doubleCoset_diag_eq_iUnion [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N) 
     rw [Set.mul_singleton, Set.mem_image]
     refine ⟨SpecialLinearGroup.mapGL ℝ γ, Subgroup.mem_map.2 ⟨γ, hγ, rfl⟩, ?_⟩
     apply Units.ext
-    rw [Units.val_mul, coe_mapGL, har, hxy]
-    exact (Matrix.map_mul (f := Int.castRingHom ℝ)).symm
+    rw [coe_mapGL_mul γ a r har, hxy]
   · rintro ⟨a, ha, hx⟩
     rw [Set.mul_singleton, Set.mem_image] at hx
     obtain ⟨_, hg, rfl⟩ := hx
@@ -376,8 +384,7 @@ theorem doubleCoset_diag_eq_iUnion [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N) 
       mem_doubleCoset_diag_of_mem_reps hp hpN hr
     refine ⟨_, mem_intSet_mul_mul hγ h₁ h₂, ?_⟩
     have hrr' : (γ₁ : Matrix (Fin 2) (Fin 2) ℤ) * !![1, 0; 0, (p : ℤ)] * γ₂ = r := hrr
-    rw [Units.val_mul, coe_mapGL, har, hrr']
-    exact (Matrix.map_mul (f := Int.castRingHom ℝ)).symm
+    rw [coe_mapGL_mul γ a r har, hrr']
 
 /-- For a prime $p$, the right cosets $\Gamma_0(N) a$ indexed by distinct elements $a$ of
 `heckeCosetReps p` are disjoint: two of them that meet have the same representative. -/
@@ -397,17 +404,8 @@ theorem heckeCosetReps_disjoint (hp : p.Prime) {a a' : GL (Fin 2) ℝ}
   obtain ⟨γ', -, rfl⟩ := Subgroup.mem_map.1 hg'
   have hmat : (γ : Matrix (Fin 2) (Fin 2) ℤ) * r = γ' * r' := by
     apply Matrix.map_injective (f := (Int.cast : ℤ → ℝ)) Int.cast_injective
-    have hz0 : SpecialLinearGroup.mapGL ℝ γ * a = z := hz
-    have hz0' : SpecialLinearGroup.mapGL ℝ γ' * a' = z := hz'
-    have k1 : ((γ : Matrix (Fin 2) (Fin 2) ℤ) * r).map (Int.cast : ℤ → ℝ) =
-        (z : Matrix (Fin 2) (Fin 2) ℝ) := by
-      rw [← hz0, Units.val_mul, coe_mapGL, har]
-      exact Matrix.map_mul (f := Int.castRingHom ℝ)
-    have k2 : ((γ' : Matrix (Fin 2) (Fin 2) ℤ) * r').map (Int.cast : ℤ → ℝ) =
-        (z : Matrix (Fin 2) (Fin 2) ℝ) := by
-      rw [← hz0', Units.val_mul, coe_mapGL, har']
-      exact Matrix.map_mul (f := Int.castRingHom ℝ)
-    exact k1.trans k2.symm
+    beta_reduce
+    rw [← coe_mapGL_mul γ a r har, ← coe_mapGL_mul γ' a' r' har', hz, hz']
   have hinv : ((γ'⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) * γ' = 1 :=
     congrArg Subtype.val (inv_mul_cancel γ')
   have h2 : ((γ'⁻¹ * γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) * r = r' := by
@@ -479,6 +477,34 @@ theorem heckeTm_apply_of_eq_one (N : ℕ) [NeZero N] {Γ : Subgroup SL(2, ℤ)}
   have : Γ.FiniteIndex := Subgroup.finiteIndex_of_le hΓ
   rw [heckeTm, coe_doubleCosetOperator, intMatrixToGL_one, doubleCosetMap_one]
 
+/-- Let $N, q \ne 0$ and $\Gamma_1(N) \le \Gamma$ of finite index. If every integral $\beta$ with
+$\det \beta = q$ and $\beta \equiv \mathrm{diag}(1, q) \pmod N$ lies in
+$\Gamma \, \mathrm{diag}(1, q) \, \Gamma$, then for every cusp form $f$ of weight $k$ for $\Gamma$,
+`CuspForm.heckeTq` at $q$ sends $f$ to the image of $f$ under the double coset operator of
+$\mathrm{diag}(1, q)$. -/
+private theorem heckeTq_eq_doubleCosetMap_diag (N : ℕ) [NeZero N] {Γ : Subgroup SL(2, ℤ)}
+    (hΓ : Gamma1 N ≤ Γ) [Γ.FiniteIndex] (q : ℕ) (hq : q ≠ 0)
+    (hmem : ∀ β : Matrix (Fin 2) (Fin 2) ℤ, β.det = q →
+      β.map (Int.cast : ℤ → ZMod N) = !![1, 0; 0, (q : ZMod N)] →
+        β ∈ intSet Γ * {!![1, 0; 0, (q : ℤ)]} * intSet Γ)
+    (f : CuspForm (Γ.map (SpecialLinearGroup.mapGL ℝ)) k) :
+    heckeTq N hΓ q hq f =
+      doubleCosetMap (Γ.map (SpecialLinearGroup.mapGL ℝ))
+        (intMatrixToGL !![1, 0; 0, (q : ℤ)] (det_pos_of_eq hq (det_diag_one q)).ne') f := by
+  have hDN : (!![1, 0; 0, (q : ℤ)] : Matrix (Fin 2) (Fin 2) ℤ).map (Int.cast : ℤ → ZMod N) =
+      !![1, 0; 0, (q : ZMod N)] := by
+    ext i l
+    fin_cases i <;> fin_cases l <;> simp
+  rw [heckeTq_apply_eq_sum N hΓ q hq {!![1, 0; 0, (q : ℤ)]}
+    (fun b hb => (Finset.mem_singleton.1 hb) ▸ ⟨det_diag_one q, hDN⟩) ?_ ?_ f]
+  · rw [Finset.sum_eq_single_of_mem ⟨_, Finset.mem_singleton_self _⟩ (Finset.mem_attach _ _)]
+    intro b _ hb
+    exact absurd (Subtype.ext (Finset.mem_singleton.1 b.2)) hb
+  · intro β hβ hβN
+    exact ⟨_, Finset.mem_singleton_self _, (doubleCoset_eq_of_mem Γ (hmem β hβ hβN)).symm⟩
+  · intro b hb b' hb' _
+    rw [Finset.mem_singleton.1 hb, Finset.mem_singleton.1 hb']
+
 /-- For $\Gamma = \Gamma_0(N)$ and a prime $p$ not dividing $N$, the integral $\beta$ with
 $\det \beta = p$ and $\beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & p \end{pmatrix} \pmod N$ represent
 exactly one double coset: all of them lie in
@@ -491,26 +517,11 @@ theorem heckeTq_Gamma0_apply_of_eq [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N) 
       doubleCosetMap ((Gamma0 N).map (SpecialLinearGroup.mapGL ℝ))
         (intMatrixToGL _ (det_diag_ne_zero hp)) f := by
   subst h
-  have hD : (!![1, 0; 0, (q : ℤ)] : Matrix (Fin 2) (Fin 2) ℤ).det = q := by
-    simp [Matrix.det_fin_two_of]
-  have hDN : (!![1, 0; 0, (q : ℤ)] : Matrix (Fin 2) (Fin 2) ℤ).map (Int.cast : ℤ → ZMod N) =
-      !![1, 0; 0, (q : ZMod N)] := by
-    ext i l
-    fin_cases i <;> fin_cases l <;> simp
-  rw [heckeTq_apply_eq_sum N (Gamma1_in_Gamma0 N) q hq {!![1, 0; 0, (q : ℤ)]}
-    (fun b hb => (Finset.mem_singleton.1 hb) ▸ ⟨hD, hDN⟩) ?_ ?_ f]
-  · rw [Finset.sum_eq_single_of_mem ⟨_, Finset.mem_singleton_self _⟩ (Finset.mem_attach _ _)]
-    intro b _ hb
-    exact absurd (Subtype.ext (Finset.mem_singleton.1 b.2)) hb
-  · intro β hβ hβN
-    refine ⟨_, Finset.mem_singleton_self _, (doubleCoset_eq_of_mem _ ?_).symm⟩
-    refine (mem_doubleCoset_diag_iff hp hpN β).2 ⟨hβ, ?_⟩
-    have := congrFun (congrFun hβN 1) 0
-    simp only [Matrix.map_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_one,
-      Matrix.cons_val_zero, Matrix.empty_val', Matrix.cons_val_fin_one] at this
-    exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 this
-  · intro b hb b' hb' _
-    rw [Finset.mem_singleton.1 hb, Finset.mem_singleton.1 hb']
+  refine heckeTq_eq_doubleCosetMap_diag N (Gamma1_in_Gamma0 N) q hq (fun β hβ hβN => ?_) f
+  refine (mem_doubleCoset_diag_iff hp hpN β).2 ⟨hβ, ?_⟩
+  have := congrFun (congrFun hβN 1) 0
+  change ((β 1 0 : ℤ) : ZMod N) = 0 at this
+  exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 this
 
 /-- For a prime $p$ not dividing $N$, the part of $p$ supported on the primes dividing $N$ is $1$.
 -/
@@ -554,38 +565,22 @@ theorem heckeTq_apply_of_eq_one (N : ℕ) [NeZero N] {Γ : Subgroup SL(2, ℤ)}
     heckeTq N hΓ q hq f = f := by
   subst h
   have : Γ.FiniteIndex := Subgroup.finiteIndex_of_le hΓ
-  have hD : (!![1, 0; 0, ((1 : ℕ) : ℤ)] : Matrix (Fin 2) (Fin 2) ℤ).det = (1 : ℕ) := by
-    simp [Matrix.det_fin_two_of]
-  have hDN : (!![1, 0; 0, ((1 : ℕ) : ℤ)] : Matrix (Fin 2) (Fin 2) ℤ).map (Int.cast : ℤ → ZMod N) =
-      !![1, 0; 0, ((1 : ℕ) : ZMod N)] := by
-    ext i l
-    fin_cases i <;> fin_cases l <;> simp
-  rw [heckeTq_apply_eq_sum N hΓ 1 hq {!![1, 0; 0, ((1 : ℕ) : ℤ)]}
-    (fun b hb => (Finset.mem_singleton.1 hb) ▸ ⟨hD, hDN⟩) ?_ ?_ f]
-  · rw [Finset.sum_eq_single_of_mem ⟨_, Finset.mem_singleton_self _⟩ (Finset.mem_attach _ _)]
-    · rw [intMatrixToGL_one, doubleCosetMap_one]
-    · intro b _ hb
-      exact absurd (Subtype.ext (Finset.mem_singleton.1 b.2)) hb
-  · intro β hβ hβN
-    refine ⟨_, Finset.mem_singleton_self _, (doubleCoset_eq_of_mem _ ?_).symm⟩
-    let g : SL(2, ℤ) := ⟨β, by rw [hβ]; simp⟩
-    have hg : g ∈ Γ := by
-      apply hΓ
-      rw [Gamma1_mem]
-      have e : ∀ i l, ((β i l : ℤ) : ZMod N) =
-          (!![1, 0; 0, ((1 : ℕ) : ZMod N)] : Matrix (Fin 2) (Fin 2) (ZMod N)) i l :=
-        fun i l => congrFun (congrFun hβN i) l
-      refine ⟨?_, ?_, ?_⟩
-      · simpa using e 0 0
-      · simpa using e 1 1
-      · simpa using e 1 0
-    rw [mem_intSet_mul_iff]
-    refine ⟨g, hg, 1, Γ.one_mem, ?_⟩
-    rw [Nat.cast_one, ← Matrix.one_fin_two]
-    change β = β * 1 * 1
-    simp
-  · intro b hb b' hb' _
-    rw [Finset.mem_singleton.1 hb, Finset.mem_singleton.1 hb']
+  rw [heckeTq_eq_doubleCosetMap_diag N hΓ 1 hq ?_ f, intMatrixToGL_one, doubleCosetMap_one]
+  intro β hβ hβN
+  let g : SL(2, ℤ) := ⟨β, by rw [hβ]; simp⟩
+  have hg : g ∈ Γ := by
+    apply hΓ
+    rw [Gamma1_mem]
+    have e (i l : Fin 2) := congrFun (congrFun hβN i) l
+    refine ⟨?_, ?_, ?_⟩
+    · simpa using e 0 0
+    · simpa using e 1 1
+    · simpa using e 1 0
+  rw [mem_intSet_mul_iff]
+  refine ⟨g, hg, 1, Γ.one_mem, ?_⟩
+  rw [Nat.cast_one, ← Matrix.one_fin_two]
+  change β = β * 1 * 1
+  simp
 
 theorem levelPart_one (N : ℕ) : levelPart N 1 = 1 := by
   simp [levelPart]

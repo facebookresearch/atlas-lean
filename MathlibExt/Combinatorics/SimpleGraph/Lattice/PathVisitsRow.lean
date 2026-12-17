@@ -109,17 +109,6 @@ noncomputable def pvr_firstIdxAtCoord {a b : Site 2} (w : (hypercubicLattice 2).
     (k : Fin 2) (r : ℤ) (h : ∃ i, (w.getVert i) k = r) : ℕ :=
   Nat.find h
 
-theorem pvr_firstIdxAtCoord_spec {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
-    (k : Fin 2) (r : ℤ) (h : ∃ i, (w.getVert i) k = r) :
-    (w.getVert (pvr_firstIdxAtCoord w k r h)) k = r :=
-  Nat.find_spec h
-
-theorem pvr_firstIdxAtCoord_min {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
-    (k : Fin 2) (r : ℤ) (h : ∃ i, (w.getVert i) k = r) {j : ℕ}
-    (hj : j < pvr_firstIdxAtCoord w k r h) :
-    (w.getVert j) k ≠ r :=
-  Nat.find_min h hj
-
 theorem pvr_firstAtRow {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
     {c d : ℤ} (hac : a 1 = c) (hbd : b 1 = d)
     (r : ℤ) (hr1 : c ≤ r) (hr2 : r ≤ d) :
@@ -127,9 +116,9 @@ theorem pvr_firstAtRow {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
   have hex : ∃ i, (w.getVert i) 1 = r := by
     obtain ⟨i, _, hfi⟩ := pvr_exists_idx_at_coord w 1 hac hbd r hr1 hr2
     exact ⟨i, hfi⟩
-  refine ⟨pvr_firstIdxAtCoord w 1 r hex, pvr_firstIdxAtCoord_spec w 1 r hex, ?_⟩
+  refine ⟨pvr_firstIdxAtCoord w 1 r hex, Nat.find_spec hex, ?_⟩
   intro j hj
-  exact pvr_firstIdxAtCoord_min w 1 r hex hj
+  exact Nat.find_min hex hj
 
 end Lattice
 

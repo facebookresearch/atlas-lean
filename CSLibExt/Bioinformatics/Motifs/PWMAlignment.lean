@@ -182,8 +182,8 @@ private theorem reframe_mul {B : Background} (g h : DihedralGroup 0)
 
 private theorem mass_preimage (B : Background) (g : DihedralGroup 0)
     {s : Set (ℤ → Fin 4)} (hs : MeasurableSet s) :
-    B.sequence.real (frame g ⁻¹' s) = B.sequence.real s := by
-  rw [← map_measureReal_apply (frame_preserving B g).measurable hs, (frame_preserving B g).map_eq]
+    B.sequence.real (frame g ⁻¹' s) = B.sequence.real s :=
+  (frame_preserving B g).measureReal_preimage hs.nullMeasurableSet
 
 /-- Under a full-support, complement-symmetric i.i.d. law, shifts and reverse complements
 act by isometries of the fixed-alignment Jaccard metric on nonempty clopen events. -/
@@ -334,10 +334,7 @@ theorem wordMass_reverseComplement {w : ℕ} (p : PMF (Fin 4)) (hs : ∀ a, p a.
     ({u | score W u ∈ s} : Set (Fin w → Fin 4)).toFinite.measurableSet.preimage (by fun_prop)
   let μ := infinitePi fun _ : ℤ => p.toMeasure
   change μ.real _ = μ.real E
-  have hp := frame_preserving_law p hs h
-  have hh : μ.real (frame h ⁻¹' E) = μ.real E := by
-    rw [← map_measureReal_apply hp.measurable hm, hp.map_eq]
-  rw [← hh]
+  rw [← (frame_preserving_law p hs h).measureReal_preimage hm.nullMeasurableSet]
   congr 1
   ext x
   change score (reverseComplement W) (x ∘ origin w) ∈ s ↔ score W (frame h x ∘ origin w) ∈ s

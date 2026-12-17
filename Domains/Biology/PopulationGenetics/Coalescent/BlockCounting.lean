@@ -508,6 +508,18 @@ theorem exp_smul_blockCountingGenerator (n : ℕ) (t : ℝ) :
   simp only [← Real.exp_eq_exp_ℝ]
   rfl
 
+/-- The entry `(i, j)` of `exp (t • G)` as a sum over `k ∈ {0, …, n}`, from the spectral
+decomposition: `∑ k, vR i k * exp (-(k.choose 2) t) * wL k j`, where `vR` and `wL` are the
+entries of the right and left eigenvector matrices. -/
+private theorem exp_smul_blockCountingGenerator_apply_eq_sum (n : ℕ) (t : ℝ)
+    (i j : Fin (n + 1)) :
+    NormedSpace.exp (t • blockCountingGenerator n) i j =
+      ∑ k ∈ Finset.range (n + 1), vR i k * Real.exp (t * -((k.choose 2 : ℕ) : ℝ)) * wL k j := by
+  rw [exp_smul_blockCountingGenerator, Matrix.mul_apply]
+  simp only [Matrix.mul_diagonal, rightEigen_apply, leftEigen_apply, blockCountingEigenvalue]
+  exact Fin.sum_univ_eq_sum_range
+    (fun k => vR i k * Real.exp (t * -((k.choose 2 : ℕ) : ℝ)) * wL k j) (n + 1)
+
 /-- **Tavaré's formula.** The transition probabilities of Kingman's block-counting process
 from `i` to `j` lineages in time `t`, for `1 ≤ j ≤ i ≤ n`, are given by `tavareProb`.
 
@@ -515,14 +527,10 @@ Source: Tavaré (1984). Proves the deferred entry `exp_blockCountingGenerator_ap
 theorem exp_blockCountingGenerator_apply (n : ℕ) (t : ℝ) (i j : Fin (n + 1))
     (hj : 1 ≤ (j : ℕ)) (hji : j ≤ i) :
     NormedSpace.exp (t • blockCountingGenerator n) i j = tavareProb i j t := by
-  rw [exp_smul_blockCountingGenerator, Matrix.mul_apply]
-  simp only [Matrix.mul_diagonal, rightEigen_apply, leftEigen_apply, blockCountingEigenvalue]
+  rw [exp_smul_blockCountingGenerator_apply_eq_sum]
   have hi : (i : ℕ) ≤ n := Nat.lt_succ_iff.1 i.isLt
   have hji' : (j : ℕ) ≤ i := hji
-  calc _ = ∑ k ∈ Finset.range (n + 1),
-        vR i k * Real.exp (t * -((k.choose 2 : ℕ) : ℝ)) * wL k j :=
-        Fin.sum_univ_eq_sum_range
-          (fun k => vR i k * Real.exp (t * -((k.choose 2 : ℕ) : ℝ)) * wL k j) (n + 1)
+  calc
     _ = ∑ k ∈ Finset.Icc (j : ℕ) i,
         vR i k * Real.exp (t * -((k.choose 2 : ℕ) : ℝ)) * wL k j := by
       refine (Finset.sum_subset (fun k hk => ?_) fun k _ hk => ?_).symm
@@ -550,49 +558,23 @@ theorem exp_smul_blockCountingGenerator_castLE {n N : ℕ} (h : n ≤ N) (t : �
     NormedSpace.exp (t • blockCountingGenerator N) (Fin.castLE (by omega) i)
         (Fin.castLE (by omega) j) =
       NormedSpace.exp (t • blockCountingGenerator n) i j := by
-  classical
-  rw [exp_smul_blockCountingGenerator N t, exp_smul_blockCountingGenerator n t]
-  conv_lhs => rw [Matrix.mul_apply]
-  conv_rhs => rw [Matrix.mul_apply]
-  simp only [Matrix.mul_diagonal]
-  let f : ℕ → ℝ := fun k =>
-    ((i : ℕ).descFactorial k : ℝ) / ((i : ℕ).ascFactorial k : ℝ) *
-      Real.exp (t * -((k.choose 2 : ℕ) : ℝ)) *
-      (if k = 0 then (if (j : ℕ) = 0 then 1 else 0)
-      else if (j : ℕ) ≤ k then
-        (2 * (k : ℕ) - 1) * (-1) ^ (k - j) * ((j : ℕ).ascFactorial (k - 1) : ℝ) /
-          (((j : ℕ).factorial : ℝ) * ((k - j).factorial : ℝ))
-      else 0)
-  change (∑ k : Fin (N + 1), f k.val) = ∑ k : Fin (n + 1), f k.val
-  rw [Fin.sum_univ_eq_sum_range f, Fin.sum_univ_eq_sum_range f]
-  symm
-  apply Finset.sum_subset (Finset.range_mono (by omega))
-  intro k _ hkn
+  rw [exp_smul_blockCountingGenerator_apply_eq_sum, exp_smul_blockCountingGenerator_apply_eq_sum]
+  refine (Finset.sum_subset (Finset.range_mono (by omega)) fun k _ hkn => ?_).symm
   have hik : (i : ℕ) < k := by
     have hi := i.isLt
     simp only [Finset.mem_range] at hkn
     omega
-  simp [f, Nat.descFactorial_eq_zero_iff_lt.mpr hik]
+  rw [Fin.val_castLE, vR_eq_zero hik, zero_mul, zero_mul]
 
 /-- The block-counting process never gains lineages: `exp (t • G) i j = 0` for `i < j`. Holds
 for every real `t`. -/
 theorem exp_smul_blockCountingGenerator_of_lt {n : ℕ} (t : ℝ) {i j : Fin (n + 1)} (h : i < j) :
     NormedSpace.exp (t • blockCountingGenerator n) i j = 0 := by
-  classical
-  rw [exp_smul_blockCountingGenerator n t, Matrix.mul_apply]
-  simp only [Matrix.mul_diagonal]
-  apply Finset.sum_eq_zero
-  intro k _
-  by_cases hik : (i : ℕ) < k
-  · simp [blockCountingRightEigen, Nat.descFactorial_eq_zero_iff_lt.mpr hik]
-  · have hkj : ¬ (j : ℕ) ≤ k := by
-      have hij : (i : ℕ) < j := h
-      omega
-    have hj : (j : ℕ) ≠ 0 := by
-      have hij : (i : ℕ) < j := h
-      omega
-    have hleft : blockCountingLeftEigen n k j = 0 := by
-      simp only [blockCountingLeftEigen, Matrix.of_apply, hj, hkj, ite_false, ite_self]
-    rw [hleft, mul_zero]
+  have hij : (i : ℕ) < j := h
+  rw [exp_smul_blockCountingGenerator_apply_eq_sum]
+  refine Finset.sum_eq_zero fun k _ => ?_
+  rcases Nat.lt_or_ge (i : ℕ) k with hik | hki
+  · rw [vR_eq_zero hik, zero_mul, zero_mul]
+  · rw [wL_eq_zero (by omega : k < (j : ℕ)), mul_zero]
 
 end MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanBlockCounting

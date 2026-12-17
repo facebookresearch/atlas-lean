@@ -165,6 +165,22 @@ theorem sum_inner_le_of_adaptive_steps (x c : ℕ → E) (u : E) {γ ε D : ℝ}
           field_simp
           ring
 
+/-- `sum_inner_le_of_adaptive_steps` at `γ = D / √2`: if `0 < D`, `0 ≤ ε`, and for every `t`,
+`‖x t - u‖ ≤ D` and `x (t + 1)` is at least as close to `u` as `x t - (D / √2 / √S_t) • c t` with
+`S_t = ε + ∑_{s ≤ t} ‖c s‖²`, then for every `T`,
+`∑_{t < T} ⟪c t, x t - u⟫ ≤ √2 D √(ε + ∑_{t < T} ‖c t‖²) - (D / √2) √ε`. -/
+private theorem sum_inner_le_of_adaptive_steps_sqrt_two (x c : ℕ → E) (u : E) {ε D : ℝ}
+    (hD : 0 < D) (hε : 0 ≤ ε) (hxD : ∀ t, ‖x t - u‖ ≤ D)
+    (hstep : ∀ t, ‖x (t + 1) - u‖ ≤
+      ‖x t - (D / √2 / √(ε + ∑ s ∈ range (t + 1), ‖c s‖ ^ 2)) • c t - u‖) (T : ℕ) :
+    ∑ t ∈ range T, ⟪c t, x t - u⟫_ℝ ≤
+      √2 * D * √(ε + ∑ t ∈ range T, ‖c t‖ ^ 2) - D / √2 * √ε := by
+  have hcoef : D ^ 2 / (2 * (D / √2)) + D / √2 = √2 * D := by
+    field_simp
+    linarith [Real.sq_sqrt (zero_le_two (α := ℝ))]
+  have hsteps := sum_inner_le_of_adaptive_steps x c u (div_pos hD (by positivity)) hε hxD hstep T
+  rwa [hcoef] at hsteps
+
 end Steps
 
 /-! ### AdaGrad-Norm -/
@@ -259,41 +275,31 @@ theorem adagradNorm_regret_le {K : Set E} (hprojK : ∀ y, proj y ∈ K)
       ∀ G : ℝ, (∀ t, ∀ x ∈ K, ‖g t x‖ ≤ G) →
         ∑ t ∈ range T, (f t (adagradNormIter proj g (D / √2) 0 x0 t) - f t u) ≤
           √2 * G * D * √T := by
-  have h2 : (0 : ℝ) < √2 := by positivity
-  have h22 : √2 * √2 = 2 := Real.mul_self_sqrt (by norm_num)
+  have hK (ε' : ℝ) (t : ℕ) : adagradNormIter proj g (D / √2) ε' x0 t ∈ K := by
+    cases t with
+    | zero => exact hx0
+    | succ t => rw [adagradNormIter_succ]; exact hprojK _
   -- the bound for any offset `ε' ≥ 0`
   have main (ε' : ℝ) (hε' : 0 ≤ ε') :
       ∑ t ∈ range T, (f t (adagradNormIter proj g (D / √2) ε' x0 t) - f t u) ≤
         √2 * D * √(ε' + ∑ t ∈ range T, ‖g t (adagradNormIter proj g (D / √2) ε' x0 t)‖ ^ 2) -
           D / √2 * √ε' := by
     set x := adagradNormIter proj g (D / √2) ε' x0 with hx
-    have hK (t : ℕ) : x t ∈ K := by
-      cases t with
-      | zero => exact hx0
-      | succ t => rw [hx, adagradNormIter_succ]; exact hprojK _
     have hlin (t : ℕ) : f t (x t) - f t u ≤ ⟪g t (x t), x t - u⟫_ℝ := by
-      have h := hsub t (x t) (hK t) u hu
+      have h := hsub t (x t) (hK ε' t) u hu
       have hneg : ⟪g t (x t), u - x t⟫_ℝ = -⟪g t (x t), x t - u⟫_ℝ := by
         rw [← inner_neg_right, neg_sub]
       linarith
-    have hsteps := sum_inner_le_of_adaptive_steps x (fun t => g t (x t)) u
-      (div_pos hD h2) hε' (fun t => hdiam _ (hK t) u hu)
+    have hsteps := sum_inner_le_of_adaptive_steps_sqrt_two x (fun t => g t (x t)) u
+      hD hε' (fun t => hdiam _ (hK ε' t) u hu)
       (fun t => by rw [hx, adagradNormIter_succ]; exact hproj _ u hu) T
-    have hcoef : D ^ 2 / (2 * (D / √2)) + D / √2 = √2 * D := by
-      field_simp
-      nlinarith [h22]
-    rw [hcoef] at hsteps
     exact (sum_le_sum fun t _ => hlin t).trans hsteps
   refine ⟨main ε hε, fun G hG => ?_⟩
   have hG0 : 0 ≤ G := (norm_nonneg _).trans (hG 0 x0 hx0)
   set x := adagradNormIter proj g (D / √2) 0 x0 with hx
-  have hK (t : ℕ) : x t ∈ K := by
-    cases t with
-    | zero => exact hx0
-    | succ t => rw [hx, adagradNormIter_succ]; exact hprojK _
   have hsumG : ∑ t ∈ range T, ‖g t (x t)‖ ^ 2 ≤ T * G ^ 2 := by
     have := sum_le_sum fun t (_ : t ∈ range T) =>
-      pow_le_pow_left₀ (norm_nonneg _) (hG t (x t) (hK t)) 2
+      pow_le_pow_left₀ (norm_nonneg _) (hG t (x t) (hK 0 t)) 2
     simpa using this
   have hsqrt : √(0 + ∑ t ∈ range T, ‖g t (x t)‖ ^ 2) ≤ G * √T := by
     rw [zero_add]
@@ -416,12 +422,6 @@ theorem diagonalAdaGrad_regret_le [Fintype I] {f : ℕ → (I → ℝ) → ℝ}
       ∑ t ∈ range T, (f t (diagonalAdaGradIter l r g (D / √2) 0 x0 t) - f t u) ≤
         √2 * D * √(Fintype.card I *
           ∑ i, ∑ t ∈ range T, g t (diagonalAdaGradIter l r g (D / √2) 0 x0 t) i ^ 2) := by
-  have h2 : (0 : ℝ) < √2 := by positivity
-  have h22 : √2 * √2 = 2 := Real.mul_self_sqrt (by norm_num)
-  have hγ : 0 < D / √2 := div_pos hD h2
-  have hcoef : D ^ 2 / (2 * (D / √2)) + D / √2 = √2 * D := by
-    field_simp
-    nlinarith [h22]
   have hlu (i : I) : l i ≤ u i := hu.1 i
   have hur (i : I) : u i ≤ r i := hu.2 i
   -- the bound for any offset `ε' ≥ 0`
@@ -449,8 +449,8 @@ theorem diagonalAdaGrad_regret_le [Fintype I] {f : ℕ → (I → ℝ) → ℝ}
     -- the scalar bound in each coordinate
     have hcoord (i : I) : ∑ t ∈ range T, g t (x t) i * (x t i - u i) ≤
         √2 * D * √(ε' + ∑ t ∈ range T, g t (x t) i ^ 2) - D / √2 * √ε' := by
-      have hsteps := sum_inner_le_of_adaptive_steps (D := D) (fun t => x t i)
-        (fun t => g t (x t) i) (u i) hγ hε' (fun t => by
+      have hsteps := sum_inner_le_of_adaptive_steps_sqrt_two (fun t => x t i)
+        (fun t => g t (x t) i) (u i) hD hε' (fun t => by
           have hl := (hB t).1 i
           have hr := (hB t).2 i
           rw [Real.norm_eq_abs, abs_le]
@@ -460,17 +460,9 @@ theorem diagonalAdaGrad_regret_le [Fintype I] {f : ℕ → (I → ℝ) → ℝ}
             (ε := ε') (x0 := x0) t i
           rw [← hx] at hxs
           simp only [Real.norm_eq_abs, sq_abs, smul_eq_mul]
-          rw [hxs]
-          have hmul : D / √2 / √(ε' + ∑ s ∈ range (t + 1), g s (x s) i ^ 2) * g t (x t) i =
-              D / √2 * g t (x t) i / √(ε' + ∑ s ∈ range (t + 1), g s (x s) i ^ 2) := by ring
-          rw [hmul]
+          rw [div_mul_eq_mul_div₀ (D / √2), hxs]
           exact abs_clamp_sub_le (hlu i) (hur i) _) T
-      simp only [Real.norm_eq_abs, sq_abs, RCLike.inner_apply, conj_trivial] at hsteps
-      rw [hcoef] at hsteps
-      calc ∑ t ∈ range T, g t (x t) i * (x t i - u i)
-          = ∑ t ∈ range T, (x t i - u i) * g t (x t) i :=
-            sum_congr rfl fun t _ => mul_comm _ _
-        _ ≤ _ := hsteps
+      simpa only [Real.norm_eq_abs, sq_abs, Real.inner_apply] using hsteps
     calc ∑ t ∈ range T, (f t (x t) - f t u)
         ≤ ∑ t ∈ range T, ∑ i, g t (x t) i * (x t i - u i) := sum_le_sum fun t _ => hlin t
       _ = ∑ i, ∑ t ∈ range T, g t (x t) i * (x t i - u i) := sum_comm
