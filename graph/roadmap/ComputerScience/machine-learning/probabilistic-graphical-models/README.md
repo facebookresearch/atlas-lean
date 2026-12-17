@@ -29,3 +29,7 @@ Bayesian networks and their Markov properties, structure scores and Markov equiv
 - [Bucket elimination over a commutative semiring](bucket-elimination-over-a-commutative-semiring.md)
 - [Transportability via S-admissible sets](transportability-via-s-admissible-sets.md)
 - [Variable elimination computes BN marginals](variable-elimination-computes-bn-marginals.md)
+- [Covariance parametrization of a mixed-graph linear structural equation model](mixed-graph-sem-covariance.md)
+- [Generic identifiability for a mixed-graph covariance parametrization](generic-identifiability-of-mixed-graphs.md)
+- [Local half-trek criterion at a vertex](local-half-trek-criterion.md)
+- [A generically invertible minor implies the local half-trek criterion](half-treks-from-invertible-minor.md)
