@@ -1,31 +1,19 @@
 # Triangularly connected subgraphs of a symmetric best-hit graph
 
-Let $g$ genomes each contain at most $p$ genes (after collapsing lineage-specific in-paralogs into
-single vertices). The symmetric best-hit graph $G$ has the genes as vertices and an edge between
-genes of different genomes whenever each is the other's best match; $G$ is therefore $g$-partite.
-It has $n \le gp$ vertices, at most $\binom{g}{2}p^2 = O(g^2)$ edges and at most
-$\binom{g}{3}p^3 = O(g^3)$ triangles.
+**Setting.** Let $V$ be a finite set of genes, with lineage-specific in-paralogs already collapsed into single genes. A map assigns each gene to one of $g$ genomes, and each genome has at most $p$ genes. A score $s(u,w)$, valued in a linearly ordered set, rates gene $w$ against gene $u$. A gene $v$ is a *best match* of $u$ when $v$ lies in a different genome from $u$ and $s(u,w) \le s(u,v)$ for every gene $w$ of the genome of $v$; ties are not broken, so a gene can have several best matches in one genome. The *symmetric best-hit graph* $G$ is the simple graph on $V$ in which two genes are adjacent exactly when each is a best match of the other.
 
-A *triangle-path* is a sequence of triangles $T_1, \dots, T_k$ of $G$ such that $T_i$ and
-$T_{i+1}$ share exactly one edge for $1 \le i \le k-1$, and $T_i$ and $T_j$ share no edge for
-$j > i+1$. A connected subgraph $C$ of $G$ is *triangularly connected* if for any two distinct
-edges $e, e'$ of $C$ there is a triangle-path in $C$ whose first triangle contains $e$ and whose
-last triangle contains $e'$. A cluster of orthologous groups (COG) is a maximal triangularly
-connected subgraph of $G$ that is not a single edge. Distinct maximal triangularly connected
-subgraphs are edge-disjoint, hence triangle-disjoint, and every triangle of $G$ lies in exactly
-one COG.
+A *triangle* of a graph is a set of three pairwise adjacent vertices, and its edges are the three pairs of distinct members. A *triangle-path* in a graph $H$ is a sequence $T_1, \dots, T_k$ ($k \ge 1$) of triangles of $H$ such that $T_i$ and $T_{i+1}$ share exactly one edge for $1 \le i \le k-1$ and $T_i$ and $T_j$ share no edge for $j > i+1$. A subgraph $C$ of $G$ is *triangularly connected* when it is connected, so that it has at least one vertex, and for any two distinct edges $e, e'$ of $C$ there is a triangle-path in $C$ whose first triangle contains $e$ and whose last triangle contains $e'$. A *cluster of orthologous groups* (COG) is a subgraph of $G$ that is maximal, under inclusion of vertices and edges, among the triangularly connected subgraphs of $G$ and contains a triangle.
 
-## Expansion
+**Theorem.**
 
-The vertex bound holds because each genome contributes at most $p$ genes. An edge needs genes
-from two different genomes and a triangle genes from three, which gives the edge and triangle
-bounds; as $g$ grows with $p$ fixed, they are quadratic and cubic in $g$. Requiring triangles
-rather than single edges guards against spurious best hits: three genes from three genomes that
-are pairwise best matches are a robust signal of orthology, and a COG grows by adding triangles
-that share a side with it. If two maximal triangularly connected subgraphs shared an edge, their
-union would still be triangularly connected (paths through the shared edge join them), contradicting
-maximality; this gives edge-disjointness, and since a triangle is determined by its edges, triangle
-disjointness follows.
+1. $G$ has a proper colouring with $g$ colours, so it is $g$-partite: its vertices split into $g$ classes with no edge inside a class.
+2. $G$ has $n \le gp$ vertices, at most $\binom{g}{2}p^2$ edges and at most $\binom{g}{3}p^3$ triangles. For fixed $p$, the bounds $\binom{g}{2}p^2$ and $\binom{g}{3}p^3$ are $O(g^2)$ and $O(g^3)$ as $g \to \infty$.
+3. Two distinct subgraphs of $G$ that are each maximal among the triangularly connected subgraphs of $G$ have no edge and no triangle in common.
+4. Every triangle of $G$ is a triangle of exactly one COG.
+
+## Remarks
+
+The source's claims beyond the statement above. The source bounds the numbers of edges and triangles with a single factor $p$: for the number $m$ of edges it displays $m \le \binom{g}{2}p$, and for the number $t$ of triangles $t \le \binom{g}{3}p$ (Section 2.1, the displayed bounds after "the number of edges $m$ is:" and "the number of triangles $t$ grows with the cube of the number of genomes as:"), and concludes "O(m) = O(g^2)" and "O(t) = O(g^3)". The factors $p^2$ and $p^3$ above hold without assuming that best matches are unique. The source's EdgeSearch algorithm for finding the COGs is on [its own page](edgesearch-algorithm-for-maximal-triangularly-connected-subgraphs.md).
 
 ## Sources
 

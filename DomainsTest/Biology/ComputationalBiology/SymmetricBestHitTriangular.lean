@@ -123,4 +123,17 @@ example : (∑ C ∈ cogs tripartite, C.edgeSet.ncard) ≤ 12 := by
     (p := 2) (by decide)
   exact h.2.2.1.trans h.2.2.2.1
 
+-- The bundled theorem, applied to the bowtie: at most two genes per genome, and each of the two
+-- wing triangles lies in exactly one COG.
+example : (∃! C : bowtie.Subgraph, IsCOG bowtie C ∧ C.spanningCoe.IsNClique 3 leftWing) ∧
+    ∃! C : bowtie.Subgraph, IsCOG bowtie C ∧ C.spanningCoe.IsNClique 3 rightWing := by
+  have h := symBet_cogs_and_counts genome score (p := 2) (by decide)
+  exact ⟨h.2.2.2.2.2.2.2 leftWing (by decide), h.2.2.2.2.2.2.2 rightWing (by decide)⟩
+
+-- Its edge bound, for two genes in each of three genomes with all scores tied.
+example : (symBetGraph (Prod.fst : Fin 3 × Bool → Fin 3) fun _ _ => (0 : ℕ)).edgeFinset.card ≤
+    (Fintype.card (Fin 3)).choose 2 * 2 ^ 2 :=
+  (symBet_cogs_and_counts (Prod.fst : Fin 3 × Bool → Fin 3) (fun _ _ => (0 : ℕ)) (p := 2)
+    (by decide)).2.2.1
+
 end DomainsTest.Biology.ComputationalBiology.SymmetricBestHitTriangular
