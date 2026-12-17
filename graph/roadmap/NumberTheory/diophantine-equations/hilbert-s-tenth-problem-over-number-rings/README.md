@@ -16,3 +16,7 @@ Undecidability of deciding whether a polynomial equation has a solution in the r
 - [Hilbert's tenth problem is undecidable over every infinite finitely generated ring](h10-over-every-finitely-generated-ring.md)
 - [Every Turing degree contains a set of primes whose subring of the rationals has Hilbert's tenth problem as hard as its jump](htp-complete-subrings-of-the-rationals.md)
 - [Existence of rational points with height comparison conditions is undecidable](rational-points-with-height-conditions-undecidable.md)
+- [Denominators of elliptic x-coordinates away from a finite set of primes](elliptic-x-denominators-away-from-primes.md)
+- [Indices with a fixed divisor of the elliptic denominator form a subgroup](elliptic-denominator-divisibility-subgroup.md)
+- [Logarithms of elliptic denominators have quadratic growth](elliptic-denominator-quadratic-growth.md)
+- [An elliptic denominator at a prime product has a divisor absent at both factors](elliptic-denominator-prime-pair-divisor.md)
