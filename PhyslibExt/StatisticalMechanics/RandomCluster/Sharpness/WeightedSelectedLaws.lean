@@ -291,11 +291,11 @@ lemma weightedPhaseFiniteMeasure_singleOpen_bound
       liftCfg (boxActiveEdge d n) ⁻¹'
           (setOpen (boxActiveEdge d n e) ⁻¹' A) =
         setOpen e ⁻¹' (liftCfg (boxActiveEdge d n) ⁻¹' A) := by
-    ext omega
-    change setOpen (boxActiveEdge d n e)
-        (liftCfg (boxActiveEdge d n) omega) ∈ A ↔
-      liftCfg (boxActiveEdge d n) (setOpen e omega) ∈ A
-    rw [liftCfg_setOpen (boxActiveEdge d n) (boxActiveEdge_injective d n)]
+    simpa only [Set.preimage_comp] using
+      (Set.preimage_congr
+        (f := liftCfg (boxActiveEdge d n) ∘ setOpen e)
+        (g := setOpen (boxActiveEdge d n e) ∘ liftCfg (boxActiveEdge d n)) (s := A)
+        (liftCfg_setOpen (boxActiveEdge d n) (boxActiveEdge_injective d n) e)).symm
   rw [weightedPhaseFiniteMeasure_real_eq d n phaseJ a hJ q beta
       (zero_lt_one.trans_le hq) hbeta _
       (hA.preimage (measurable_setOpen (boxActiveEdge d n e))),
@@ -350,10 +350,10 @@ lemma weightedPhaseInfinite_singleOpen_cylinder_bound
           (boxRestrict d N ⁻¹' S) =
         boxRestrict d N ⁻¹' (setOpen eb ⁻¹' S) := by
     rw [hedge]
-    ext omega
-    change boxRestrict d N (setOpen (edgeIncl d N eb) omega) ∈ S ↔
-      setOpen eb (boxRestrict d N omega) ∈ S
-    rw [boxRestrict_setOpen]
+    simpa only [Set.preimage_comp] using
+      Set.preimage_congr
+        (f := boxRestrict d N ∘ setOpen (edgeIncl d N eb))
+        (g := setOpen eb ∘ boxRestrict d N) (s := S) (boxRestrict_setOpen N eb)
   have hbound := weightedPhaseFiniteMeasure_singleOpen_bound
     d (phi k) phaseJ a hJ q beta hq hbeta eR
     (boxRestrict d N ⁻¹' S) (measurableSet_boxRestrict_preimage N S)
@@ -400,15 +400,11 @@ lemma weightedPhaseInfinite_singleOpen_fullCylinder_bound
     cylinder_eq_boxRestrict_preimage_extend K s S hsrange
   have hpre : setOpen (boxActiveEdge d N eN) ⁻¹' cylinder s S =
       boxRestrict d K ⁻¹' (setOpen eK.1 ⁻¹' T) := by
-    ext omega
-    simp only [Set.mem_preimage]
-    rw [hCeq]
-    change boxRestrict d K (setOpen (boxActiveEdge d N eN) omega) ∈ T ↔
-      setOpen eK.1 (boxRestrict d K omega) ∈ T
-    rw [← hedge]
-    change boxRestrict d K (setOpen (edgeIncl d K eK.1) omega) ∈ T ↔
-      setOpen eK.1 (boxRestrict d K omega) ∈ T
-    rw [boxRestrict_setOpen]
+    rw [hCeq, ← hedge]
+    simpa only [Set.preimage_comp] using
+      Set.preimage_congr
+        (f := boxRestrict d K ∘ setOpen (boxActiveEdge d K eK))
+        (g := setOpen eK.1 ∘ boxRestrict d K) (s := T) (boxRestrict_setOpen K eK.1)
   rw [hpre, hCeq, ← hedge]
   exact weightedPhaseInfinite_singleOpen_cylinder_bound
     d K phaseJ a hJ q beta hq hbeta eK.1
@@ -432,15 +428,8 @@ lemma weightedPhaseInfinite_setOpen_absolutelyContinuous
       (zero_lt_one.trans_le hq) hbeta
   let c := FK.reducedDensity
     (betaParams (phaseJ a) beta (boxActiveEdge d N eN)) q
-  have hp : 0 < betaParams (phaseJ a) beta (boxActiveEdge d N eN) := by
-    unfold betaParams
-    have hprod := mul_pos hbeta (hJ (boxActiveEdge d N eN))
-    have hexp : Real.exp (-(beta * phaseJ a (boxActiveEdge d N eN))) < 1 :=
-      Real.exp_lt_one_iff.mpr (neg_neg_of_pos hprod)
-    linarith
-  have hp1 : betaParams (phaseJ a) beta (boxActiveEdge d N eN) < 1 := by
-    unfold betaParams
-    linarith [Real.exp_pos (-(beta * phaseJ a (boxActiveEdge d N eN)))]
+  have hp := betaParams_pos hJ hbeta (boxActiveEdge d N eN)
+  have hp1 := betaParams_lt_one (phaseJ a) beta (boxActiveEdge d N eN)
   have hc : 0 < c := weightedOpenTolerance_pos hp hp1 hq
   apply map_absolutelyContinuous_of_real_preimage_bound mu
     (setOpen (boxActiveEdge d N eN))

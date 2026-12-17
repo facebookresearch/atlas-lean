@@ -308,6 +308,15 @@ private theorem length_unmarked (k j : ℕ) : (unmarked k j).length = j * (k - 1
   | zero => simp [unmarked]
   | succ j ih => simp [unmarked, ih, Nat.succ_mul]
 
+/-- One simulation step on `a ++ x :: b` whose selected index `(s + k - 1) % (a ++ x :: b).length`
+is `a.length`: it records `x`, erases it, and continues from index `a.length` on `a ++ b`. -/
+private theorem auxStepAtPivot (k s fuel : ℕ) (a b : List ℕ) (x : ℕ)
+    (hidx : (s + k - 1) % (a ++ x :: b).length = a.length) :
+    josephusEliminationOrderAux k s (fuel + 1) (a ++ x :: b) =
+      x :: josephusEliminationOrderAux k a.length fuel (a ++ b) := by
+  rw [josephusEliminationOrderAux_succ _ _ _ _ (by simp), hidx]
+  simp [List.eraseIdx_append]
+
 -- After `j` removals in the first pass, the current index is the length of the kept prefix.
 private theorem firstPass (k n : ℕ) (hk : 2 ≤ k) (j : ℕ) (hj : k * j ≤ n) :
     josephusEliminationOrder k n = List.range' k j k ++
@@ -325,21 +334,13 @@ private theorem firstPass (k n : ℕ) (hk : 2 ≤ k) (j : ℕ) (hj : k * j ≤ n
       have hlabel : k * j + 1 + (k - 1) = k * j + k := by omega
       rw [hlabel, show n - k * j - (k - 1) - 1 = n - (k * j + k) by omega]
     have hjn : j + 1 ≤ n := (Nat.le_mul_of_pos_left _ (by omega)).trans hj
+    have hlen : (unmarked k j).length + k - 1 = (unmarked k (j + 1)).length := by
+      simp only [unmarked, List.length_append, List.length_range']
+      omega
     rw [ih hj', hsplit, ← List.append_assoc, ← unmarked,
       show n - j = (n - (j + 1)) + 1 by omega,
-      josephusEliminationOrderAux_succ _ _ _ _ (by simp)]
-    have hindex : ((unmarked k j).length + k - 1) %
-        (unmarked k (j + 1) ++ (k * (j + 1)) ::
-          List.range' (k * (j + 1) + 1) (n - k * (j + 1))).length =
-        (unmarked k (j + 1)).length := by
-      have hlen : (unmarked k j).length + k - 1 = (unmarked k (j + 1)).length := by
-        simp only [unmarked, List.length_append, List.length_range']
-        omega
-      rw [hlen, Nat.mod_eq_of_lt (by simp)]
-    rw [hindex, List.eraseIdx_append, ite_eq_right (Nat.lt_irrefl _), Nat.sub_self,
-      List.eraseIdx_cons_zero, ← List.getElem_eq_getD (h := by simp),
-      List.getElem_append_right le_rfl]
-    simp only [Nat.sub_self, List.getElem_cons_zero]
+      auxStepAtPivot k _ (n - (j + 1)) (unmarked k (j + 1)) _ (k * (j + 1))
+        (by rw [hlen, Nat.mod_eq_of_lt (by simp)])]
     have hmarkers : List.range' k (j + 1) k = List.range' k j k ++ [k * (j + 1)] := by
       rw [← List.range'_append (n := 1), List.range'_succ, List.range'_zero, Nat.mul_succ,
         Nat.add_comm k (k * j)]
@@ -452,13 +453,10 @@ private theorem firstRemoval (k n h : ℕ) (hk : 1 ≤ k) (hn : 0 < n)
     have h' : 1 + i = h := by omega
     rw [h', show n - i - 1 = n - h by omega]
   unfold josephusEliminationOrder
-  rw [show n = (n - 1) + 1 by omega, josephusEliminationOrderAux_succ _ _ _ _ (by simp)]
-  rw [show (n - 1) + 1 = n by omega, List.length_range', Nat.zero_add]
-  change (List.range' 1 n).getD i 0 :: josephusEliminationOrderAux k i (n - 1)
-    ((List.range' 1 n).eraseIdx i) = _
-  rw [rangeGetD _ _ _ hi, show 1 + i = h by omega, hr, List.eraseIdx_append,
-    List.length_range', ite_eq_right (Nat.lt_irrefl _), Nat.sub_self, List.eraseIdx_cons_zero,
-    auxRotate k hk]
+  rw [hr]
+  conv_lhs => arg 3; rw [show n = (n - 1) + 1 by omega]
+  rw [auxStepAtPivot k 0 (n - 1) (List.range' 1 i) (List.range' (h + 1) (n - h)) h
+    (by rw [← hr]; simp [i]), List.length_range', auxRotate k hk]
   have hrot : (List.range' 1 i ++ List.range' (h + 1) (n - h)).rotate i =
       List.range' (h + 1) (n - h) ++ List.range' 1 i := by
     simpa only [List.length_range'] using
@@ -496,6 +494,20 @@ private theorem grundyMultiple (k a : ℕ) (hk : 2 ≤ k) (ha : 0 < a) :
     maximumNimGrundy (· / k) (a * k) = a := by
   rw [maximumNimGrundy_div_eq_of_dvd k _ hk (Nat.mul_pos ha (by omega)) (Nat.dvd_mul_left k a),
     Nat.mul_div_cancel a (by omega)]
+
+/-- If the Josephus order with step `k` on `1, ..., n` is `front` followed by the run from index
+`0` with fuel `n'` on a circle `c` of length `n'`, and `m` is the entry of `c` at one-based
+position `p` with `1 ≤ p ≤ n'`, then as many entries follow `m` in the order on `1, ..., n` as
+follow `p` in the order on `1, ..., n'`. -/
+private theorem positionOfTail (k n n' m p : ℕ) (front c : List ℕ) (hc' : c.length = n')
+    (ho : josephusEliminationOrder k n = front ++ josephusEliminationOrderAux k 0 n' c)
+    (hp : 1 ≤ p) (hpc : p ≤ n') (hc : c.getD (p - 1) 0 = m) :
+    n - ((josephusEliminationOrder k n).idxOf m + 1) =
+      n' - ((josephusEliminationOrder k n').idxOf p + 1) := by
+  subst hc'
+  rw [tailTransport k n m p front c ho hp hpc hc, ← josephusEliminationOrder_length k n, ho,
+    List.length_append, (josephusEliminationOrderAux_length_perm k c.length 0 c le_rfl).1]
+  omega
 
 /-- **Josephus elimination positions as Maximum Nim Grundy numbers.** Let $k \ge 2$ and
 $1 \le m \le n$. Write $o_n(m)$ for the position, counting from $1$, at which $m$ appears in the
@@ -543,10 +555,6 @@ public theorem josephus_position_complement_eq_maximumNimGrundy (k n m : ℕ)
         grundyMultiple k _ hk (by omega)]
     let c := List.range' (k * t + 1) u ++ unmarked k t
     have hlen : c.length = n - t := length_afterPass k n t u hk hdecomp
-    have horder : josephusEliminationOrder k n =
-        List.range' k t k ++ josephusEliminationOrderAux k 0 c.length c := by
-      rw [hlen]
-      exact firstPassRotated k n t u hk hdecomp
     let p := if k * t < m then m - k * t else u + m - m / k
     have htransfer : 1 ≤ p ∧ p ≤ c.length ∧ c.getD (p - 1) 0 = m := by
       by_cases hmt : k * t < m
@@ -568,12 +576,9 @@ public theorem josephus_position_complement_eq_maximumNimGrundy (k n m : ℕ)
         rw [getDAppendRight _ _ _ (by rw [List.length_range']; omega), List.length_range',
           show p - 1 - u = m - m / k - 1 by omega, hget]
     obtain ⟨hp, hpc, hget⟩ := htransfer
-    have hidx := tailTransport k n m p _ c horder hp hpc hget
-    rw [List.length_range', hlen] at hidx
-    rw [hlen] at hpc
-    have hsmall := ih (n - t) (by omega) p hp hpc
-    rw [hidx, show n - (t + (josephusEliminationOrder k (n - t)).idxOf p + 1) =
-      n - t - ((josephusEliminationOrder k (n - t)).idxOf p + 1) by omega, hsmall]
+    rw [positionOfTail k n (n - t) m p (List.range' k t k) c hlen
+      (firstPassRotated k n t u hk hdecomp) hp (by omega) hget,
+      ih (n - t) (by omega) p hp (by omega)]
     by_cases hmt : k * t < m
     · have hp' : p = m - k * t := ite_eq_left hmt
       have : (n - t) * k - p = n * k - m := by
@@ -599,10 +604,7 @@ public theorem josephus_position_complement_eq_maximumNimGrundy (k n m : ℕ)
       omega
     let c := List.range' (h + 1) (n - h) ++ List.range' 1 (h - 1)
     have hlen : c.length = n - 1 := by simp [c]; omega
-    have horder : josephusEliminationOrder k n =
-        [h] ++ josephusEliminationOrderAux k 0 c.length c := by
-      rw [hlen]
-      exact firstRemoval k n h (by omega) (by omega) rfl
+    have horder := firstRemoval k n h (by omega) (by omega) rfl
     have hfloor := maximumNimGrundy_mul_sub_eq_iterate_F k n t h m ht hh hdecomp hhn hm hmn
     have hG := hfloor.1.trans hfloor.2
     by_cases he : m = h
@@ -625,12 +627,8 @@ public theorem josephus_position_complement_eq_maximumNimGrundy (k n m : ℕ)
           rangeGetD _ _ _ (by omega)]
         omega
     obtain ⟨hp, hpc, hget⟩ := htransfer
-    have hidx := tailTransport k n m p [h] c horder hp hpc hget
-    rw [List.length_singleton, hlen] at hidx
-    rw [hlen] at hpc
-    have hsmall := ih (n - 1) (by omega) p hp hpc
-    rw [hidx, show n - (1 + (josephusEliminationOrder k (n - 1)).idxOf p + 1) =
-      n - 1 - ((josephusEliminationOrder k (n - 1)).idxOf p + 1) by omega, hsmall]
+    rw [positionOfTail k n (n - 1) m p [h] c hlen horder hp (by omega) hget,
+      ih (n - 1) (by omega) p hp (by omega)]
     by_cases hhm : h < m
     · have hp' : p = m - h := ite_eq_left hhm
       rw [hG, hbalance, show (n - 1) * k + h - m = (n - 1) * k - p by omega]
