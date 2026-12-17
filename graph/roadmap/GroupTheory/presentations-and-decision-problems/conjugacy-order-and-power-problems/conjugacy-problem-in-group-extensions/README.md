@@ -16,3 +16,6 @@ For the identity automorphism twisted conjugacy is ordinary conjugacy, so a solu
 - [Embedding the square of a rank-two free group in the automorphism group of a rank-three free group](free-square-embedding-in-aut-f3.md)
 - [Membership in a fixed Mihailova subgroup and the word problem in its quotient](fixed-mihailova-subgroup-membership.md)
 - [Peiffer asphericity of a finite presentation](peiffer-aspherical-presentation.md)
+- [A trivial conjugacy stabilizer lets orbit queries decide membership](membership-from-orbit-decidability.md)
+- [A block-diagonal product with trivial vector stabilizer](block-diagonal-trivial-stabilizer.md)
+- [Conjugacy in an algorithmic extension is governed by orbit decidability](conjugacy-criterion-for-extensions.md)
