@@ -1,6 +1,6 @@
 # Charny Exact Dupuit Seepage Discharge
 
-For steady two-dimensional unconfined seepage through a rectangular aquifer between two reservoirs, the exact free-boundary solution carries exactly the Dupuit discharge, whether or not a seepage face is present.
+Charny (1951, as presented in Polubarinova-Kochina 1962, Ch. VII) states that, for steady two-dimensional unconfined seepage through a rectangular aquifer between two reservoirs, the exact free-boundary solution carries exactly the Dupuit discharge, whether or not a seepage face is present.
 
 Let $K>0$ be the hydraulic conductivity of a homogeneous isotropic aquifer on the impermeable base $z=0$, occupying $0<x<L$. The upstream reservoir has level $H_1$ at $x=0$, and the downstream reservoir has level $H_2$ at $x=L$, with $0\leq{H_2}<H_1$. Suppose the flow domain is
 
@@ -14,7 +14,7 @@ with the free surface $\eta$ continuous on $[0,L]$, piecewise $C^1$, and satisfy
 - $\partial_z\varphi=0$ on $z=0$;
 - $\varphi=z$ and zero normal flux on $z=\eta(x)$.
 
-Then the Darcy discharge per unit width is independent of $x$ and equals Dupuit's value exactly:
+Charny (1951, as presented in Polubarinova-Kochina 1962, Ch. VII) states that the Darcy discharge per unit width is then independent of $x$ and equals Dupuit's value exactly:
 
 $$q=-K\int_0^{\eta(x)}\partial_x\varphi(x,z)\,dz=\frac{K\left(H_1^2-H_2^2\right)}{2L}.$$
 

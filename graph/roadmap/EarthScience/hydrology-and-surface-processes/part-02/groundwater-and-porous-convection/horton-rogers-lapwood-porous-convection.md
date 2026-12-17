@@ -1,23 +1,23 @@
 # Horton–Rogers–Lapwood Porous Convection Threshold
 
-The conductive state of a horizontal saturated porous layer heated from below is stable to all infinitesimal disturbances exactly when the Rayleigh–Darcy number is at most $4\pi^2$, and the first unstable mode has dimensionless wavenumber $\pi$.
+Horton and Rogers (1945) and Lapwood (1948) state that the conductive state of a horizontal saturated porous layer heated from below is stable to all infinitesimal disturbances exactly when the Rayleigh–Darcy number is at most $4\pi^2$, and that the first unstable mode has dimensionless wavenumber $\pi$.
 
 Consider a saturated porous layer $0<z<D$ of infinite horizontal extent under the Darcy–Boussinesq equations. The parameters are the permeability $K>0$, the fluid viscosity $\mu$, the reference density $\rho_0$, the thermal expansion coefficient $\beta_T>0$, gravity $g$ acting in the $-z$ direction, and the effective thermal diffusivity $\kappa_m>0$, defined as the medium conductivity divided by the fluid heat capacity per unit volume. Both boundaries are impermeable and isothermal, at temperature $T_0+\Delta T$ on $z=0$ and $T_0$ on $z=D$, with $\Delta T>0$. Define
 
 $$\mathrm{Ra}_D=\frac{\rho_0g\beta_T\Delta T\,K\,D}{\mu\,\kappa_m}.$$
 
-Scale lengths by $D$, the temperature perturbation by $\Delta T$, velocity by $\kappa_m/D$ and time so that the heat-capacity ratio is $1$. Normal-mode perturbations of the conductive state proportional to $\sin(j\pi z)e^{i(kx+ly)+\sigma t}$, with $j\in\mathbb{Z}_{>0}$ and horizontal wavenumber $a=\sqrt{k^2+l^2}>0$, then have real growth rates
+Scale lengths by $D$, the temperature perturbation by $\Delta T$, velocity by $\kappa_m/D$ and time so that the heat-capacity ratio is $1$. Lapwood (1948) and Nield and Bejan (2017, §6.1) state that normal-mode perturbations of the conductive state proportional to $\sin(j\pi z)e^{i(kx+ly)+\sigma t}$, with $j\in\mathbb{Z}_{>0}$ and horizontal wavenumber $a=\sqrt{k^2+l^2}>0$, then have real growth rates
 
 $$\sigma=\frac{\mathrm{Ra}_D\,a^2}{j^2\pi^2+a^2}-\left(j^2\pi^2+a^2\right).$$
 
-Consequently the following hold.
+Horton and Rogers (1945) give the critical value $4\pi^2$, and Lapwood (1948) gives the neutral curve and the critical mode. Nield and Bejan (2017, §6.1) state that, consequently, the following hold.
 
 - The principle of exchange of stabilities holds.
 - The neutral curve is $\mathrm{Ra}_D=(j^2\pi^2+a^2)^2/a^2$.
 - The conductive state is linearly stable if and only if $\mathrm{Ra}_D\leq4\pi^2$.
 - At the critical value $\mathrm{Ra}_D=4\pi^2$ the marginal mode is $j=1$, $a=\pi$.
 
-Moreover, the energy method gives global nonlinear stability in the $L^2$ norm for $\mathrm{Ra}_D<4\pi^2$, so the linear and nonlinear thresholds coincide.
+Straughan (2004, §4.2.1, pp. 64-69) states that the energy method gives global nonlinear stability in the $L^2$ norm for $\mathrm{Ra}_D<4\pi^2$, so that the linear and nonlinear thresholds coincide.
 
 ## Depends on
 

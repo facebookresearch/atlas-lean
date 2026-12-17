@@ -1,4 +1,4 @@
-# Cryosphere and mathematical glaciology
+# Cryosphere and glaciology
 
 Exact and asymptotic results for ice-sheet geometry, grounding-line stability, basal sliding with cavitation and subglacial drainage. Each page states a theorem about the standard continuum models of glacier and ice-sheet flow.
 

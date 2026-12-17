@@ -1,6 +1,6 @@
 # Theis Confined-Aquifer Similarity Solution
 
-The drawdown around a well pumping at constant rate from an infinite confined aquifer is the exponential-integral similarity solution in the variable $r^2S/(4Tt)$.
+Theis (1935) states that the drawdown around a well pumping at constant rate from an infinite confined aquifer is the exponential-integral similarity solution in the variable $r^2S/(4Tt)$.
 
 Let a homogeneous isotropic confined aquifer of infinite horizontal extent have transmissivity $T>0$ and storativity $S>0$. A fully penetrating well of vanishing radius at $r=0$ pumps at constant rate $Q>0$ from time $t=0$. The drawdown $s(r,t)$ satisfies
 
@@ -10,17 +10,17 @@ $$s(r,0)=0,\qquad \lim_{r\to\infty}s(r,t)=0,\qquad \lim_{r\to0}2\pi Tr\,\partial
 
 The theorem has two parts.
 
-1. The function
+1. Theis (1935) states that the function
 
     $$s(r,t)=\frac{Q}{4\pi T}W(u),\qquad u=\frac{r^2S}{4Tt},\qquad W(u)=\int_u^{\infty}\frac{e^{-y}}{y}\,dy,$$
 
-    is $C^{\infty}$ on $r>0,t>0$ and satisfies the equation together with all three conditions. The initial and far-field conditions hold as limits as $t\to0^+$ for fixed $r>0$ and as $r\to\infty$ for fixed $t>0$.
+    is $C^{\infty}$ on $r>0,t>0$ and satisfies the equation together with all three conditions, the initial and far-field conditions holding as limits as $t\to0^+$ for fixed $r>0$ and as $r\to\infty$ for fixed $t>0$.
 
-2. The well function has the convergent expansion
+2. Theis (1935) states that the well function has the convergent expansion
 
     $$W(u)=-\gamma-\ln u-\sum_{k=1}^{\infty}\frac{(-u)^k}{k\,k!},$$
 
-    where $\gamma$ is the Euler–Mascheroni constant. Hence $s=\frac{Q}{4\pi T}\left(\ln\frac{4Tt}{r^2S}-\gamma\right)+O(u)$ as $u\to0$, which is the Cooper–Jacob approximation.
+    where $\gamma$ is the Euler–Mascheroni constant. Cooper and Jacob (1946) state that, hence, $s=\frac{Q}{4\pi T}\left(\ln\frac{4Tt}{r^2S}-\gamma\right)+O(u)$ as $u\to0$, which is the Cooper–Jacob approximation.
 
 ## Depends on
 

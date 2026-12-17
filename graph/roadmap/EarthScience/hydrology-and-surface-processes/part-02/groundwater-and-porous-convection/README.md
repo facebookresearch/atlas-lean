@@ -1,4 +1,4 @@
-# Groundwater free-boundary flow and porous convection
+# Groundwater and porous convection
 
 Exact results for unconfined seepage, transient flow to a pumped well, and the onset of thermal convection in a saturated porous layer. The pages build on Darcy's law and on radial well hydraulics.
 
