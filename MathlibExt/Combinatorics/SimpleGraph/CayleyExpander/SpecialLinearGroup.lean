@@ -25,8 +25,8 @@ import Mathlib.Tactic.NormNum
 in `SL₃(ZMod p)`. `hasBound_elementaryFamily`: for every prime `p` its adjacency operator
 satisfies `‖op f‖ ≤ (12 - elementarySpectralGap) ‖f‖` for every real `f` with `∑ g, f g = 0`,
 where `elementarySpectralGap > 0` does not depend on `p`. This is the finite form of Kazhdan's
-property (T) for `SL₃(ℤ)` that makes the Cayley graphs of `SL₃(ZMod p)` an expander family
-(G. A. Margulis, 1973).
+property (T) for `SL₃(ℤ)` that makes the Cayley graphs of `SL₃(ZMod p)` an expander family,
+after G. A. Margulis (1973) (not read; unverified).
 
 * Upper side: a mean-zero `f` is moved by at least `ε₀ ‖f‖`, `ε₀ = 1 / 1160000`, by some
   generator. Otherwise relative property (T) for the column subgroups `E_ik(x) E_jk(y)`
@@ -43,11 +43,11 @@ property (T) for `SL₃(ℤ)` that makes the Cayley graphs of `SL₃(ZMod p)` an
 ## References
 
 * G. A. Margulis, *Explicit constructions of concentrators*, Problems Inform. Transmission 9
-  (1973), 325–332.
+  (1973), 325–332 (not read; unverified).
 * Y. Shalom, *Bounded generation and Kazhdan's property (T)*, Publ. Math. IHÉS 90 (1999),
-  145–168.
+  145–168 (not read; unverified).
 * B. Bekka, P. de la Harpe and A. Valette, *Kazhdan's Property (T)*, Cambridge University Press
-  (2008), Section 4.2.
+  (2008), Section 4.2 (not read; unverified).
 -/
 
 namespace MathlibExt.Combinatorics.CayleyExpander
@@ -56,7 +56,9 @@ open Finset Matrix Matrix.SpecialLinearGroup MathlibExt.GroupTheory.PropertyT
 
 /-- **Labels of the elementary transvections.** The set of pairs $(b, (i, j))$ of a Boolean value
 $b \in \{\mathrm{true}, \mathrm{false}\}$ and an ordered pair $(i, j)$ of distinct indices in
-$\{0, 1, 2\}$. -/
+$\{0, 1, 2\}$.
+
+Source: defined here. -/
 abbrev ElementaryLabel : Type :=
   Bool × {x : Fin 3 × Fin 3 // x.1 ≠ x.2}
 
@@ -71,7 +73,9 @@ $(b, (i, j))$ of a Boolean value $b$ and an ordered pair of distinct indices
 $i, j \in \{0, 1, 2\}$, in which $(\mathrm{true}, (i, j))$ carries $E_{ij}(1)$ and
 $(\mathrm{false}, (i, j))$ carries $E_{ij}(-1)$, with involution
 $(b, (i, j)) \mapsto (\lnot b, (i, j))$. Here $E_{ij}(t)$ is the identity matrix with $t$ added
-in position $(i, j)$, and $\mathbb{Z}/0\mathbb{Z} = \mathbb{Z}$. -/
+in position $(i, j)$, and $\mathbb{Z}/0\mathbb{Z} = \mathbb{Z}$.
+
+Source: defined here. -/
 noncomputable def elementaryFamily :
     SymmFamily (SpecialLinearGroup (Fin 3) (ZMod p)) ElementaryLabel where
   gen x := transvection x.2.2 (if x.1 then 1 else -1)
@@ -303,7 +307,9 @@ private theorem exists_gen_antifar (f : SpecialLinearGroup (Fin 3) (ZMod p) → 
   have := norm_nonneg (WithLp.toLp 2 f)
   linarith
 
-/-- **A constant for the uniform spectral gap.** The real number $c = (1/1160000)^2 / 2$. -/
+/-- **A constant for the uniform spectral gap.** The real number $c = (1/1160000)^2 / 2$.
+
+Source: defined here. -/
 noncomputable def elementarySpectralGap : ℝ :=
   (1 / 1160000) ^ 2 / 2
 
@@ -323,10 +329,7 @@ $\sum_{g} f(g) = 0$,
 $$\Bigl\lVert g \mapsto \sum_{i \ne j} \bigl(f(E_{ij}(1)\, g) + f(E_{ij}(-1)\, g)\bigr)
 \Bigr\rVert \le (12 - c) \lVert f \rVert,$$
 
-where $\lVert \cdot \rVert$ is the Euclidean norm of functions on $\mathrm{SL}_3(\mathbb{F}_p)$.
-
-Source: after G. A. Margulis, *Explicit constructions of concentrators*, Problems Inform.
-Transmission 9 (1973), 325–332. -/
+where $\lVert \cdot \rVert$ is the Euclidean norm of functions on $\mathrm{SL}_3(\mathbb{F}_p)$. -/
 theorem hasBound_elementaryFamily :
     (elementaryFamily p).HasBound (12 - elementarySpectralGap) := by
   have hc := elementarySpectralGap_lt_twelve

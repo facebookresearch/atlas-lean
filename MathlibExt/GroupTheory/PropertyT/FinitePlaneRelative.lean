@@ -39,11 +39,12 @@ mass far from the origin small; and the ping-pong lemma
 
 ## References
 
-* M. Burger, *Kazhdan constants for SL(3, ℤ)*, J. reine angew. Math. 413 (1991), 36–67.
+* M. Burger, *Kazhdan constants for SL(3, ℤ)*, J. reine angew. Math. 413 (1991), 36–67
+  (not read; unverified).
 * Y. Shalom, *Bounded generation and Kazhdan's property (T)*, Publ. Math. IHÉS 90 (1999),
-  145–168.
+  145–168 (not read; unverified).
 * B. Bekka, P. de la Harpe and A. Valette, *Kazhdan's Property (T)*, Cambridge University Press
-  (2008), Section 4.2.
+  (2008), Section 4.2 (not read; unverified).
 -/
 
 namespace MathlibExt.GroupTheory.PropertyT
@@ -172,11 +173,7 @@ $\lVert F \rVert_2 = \bigl(\sum_{g \in G} \lvert F(g) \rvert^2\bigr)^{1/2}$. If
 $0 \le \varepsilon \le 1$ and $\lVert F_s - F \rVert_2 \le \varepsilon \lVert F \rVert_2$ for each
 of $s = \varphi(1, 0)$, $\varphi(0, 1)$, $t_1$ and $t_2$, then for every $w \in P$,
 
-$$\Vert F_{\varphi(w)} - F \Vert_2^2 \le 116\, \varepsilon\, \Vert F \Vert_2^2.$$
-
-Source: a finite, quantitative form, for the left-regular representation, of the relative
-property (T) of the pair $(\mathrm{SL}_2(\mathbb{Z}) \ltimes \mathbb{Z}^2, \mathbb{Z}^2)$, after
-M. Burger, *Kazhdan constants for SL(3, ℤ)*, J. reine angew. Math. 413 (1991), 36–67. -/
+$$\Vert F_{\varphi(w)} - F \Vert_2^2 \le 116\, \varepsilon\, \Vert F \Vert_2^2.$$ -/
 theorem sq_norm_toLp_leftTranslate_sub_le_of_almost_invariant (φ : ZMod p × ZMod p → G)
     (hφ : ∀ v w, φ (v + w) = φ v * φ w) (t₁ t₂ : G)
     (ht₁ : ∀ v, t₁ * φ v = φ (planeTransvecFst v) * t₁)
@@ -200,7 +197,7 @@ theorem sq_norm_toLp_leftTranslate_sub_le_of_almost_invariant (φ : ZMod p × ZM
         simp only [planeDot, planeTransvecFst, planeTransvecSnd, Equiv.coe_fn_mk,
           Equiv.coe_fn_symm_mk]
         ring) F
-    rw [planeTransvecSnd.sum_abs_comp_symm_sub b] at h
+    rw [sum_abs_comp_symm_sub planeTransvecSnd b] at h
     have : 2 * ‖WithLp.toLp 2 (leftTranslate t₁ F - F)‖ * ‖WithLp.toLp 2 F‖ ≤
         2 * (ε * ‖WithLp.toLp 2 F‖) * ‖WithLp.toLp 2 F‖ := by
       have := mul_le_mul_of_nonneg_right hs₁ hF0
@@ -213,7 +210,7 @@ theorem sq_norm_toLp_leftTranslate_sub_le_of_almost_invariant (φ : ZMod p × ZM
         simp only [planeDot, planeTransvecFst, planeTransvecSnd, Equiv.coe_fn_mk,
           Equiv.coe_fn_symm_mk]
         ring) F
-    rw [planeTransvecFst.sum_abs_comp_symm_sub b] at h
+    rw [sum_abs_comp_symm_sub planeTransvecFst b] at h
     have : 2 * ‖WithLp.toLp 2 (leftTranslate t₂ F - F)‖ * ‖WithLp.toLp 2 F‖ ≤
         2 * (ε * ‖WithLp.toLp 2 F‖) * ‖WithLp.toLp 2 F‖ := by
       have := mul_le_mul_of_nonneg_right hs₂ hF0

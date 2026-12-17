@@ -42,7 +42,7 @@ example : planeTransvecSnd ((1, 6) : ZMod 7 × ZMod 7) = (1, 0) := by
 under the transvection. -/
 example (b : ZMod 7 × ZMod 7 → ℝ) :
     ∑ ξ, |b (planeTransvecFst.symm ξ) - b ξ| = ∑ ξ, |b (planeTransvecFst ξ) - b ξ| :=
-  planeTransvecFst.sum_abs_comp_symm_sub b
+  sum_abs_comp_symm_sub planeTransvecFst b
 
 end MathlibExtTest.GroupTheory.PropertyT.FinitePlanePingPong
 

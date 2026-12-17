@@ -34,9 +34,9 @@ vectors of different root subgroups (as in Shalom's and Burger's proofs of prope
 ## References
 
 * Y. Shalom, *Bounded generation and Kazhdan's property (T)*, Publ. Math. IHÉS 90 (1999),
-  145–168.
+  145–168 (not read; unverified).
 * J. Milnor, *Introduction to algebraic K-theory*, Ann. of Math. Stud. 72, Princeton University
-  Press (1971), §5 (the relations defining the Steinberg group).
+  Press (1971), §5 (not read; unverified), the relations defining the Steinberg group.
 -/
 
 namespace Matrix.SpecialLinearGroup
@@ -66,7 +66,9 @@ theorem transvection_mul_transvection_comm_of_col (hik : i ≠ k) (hjk : j ≠ k
 index set, and for distinct $a, b \in \iota$ and $c \in R$ let $E_{ab}(c) = 1 + c\, e_{ab}$ be
 the elementary transvection in $\mathrm{SL}_\iota(R)$, where $e_{ab}$ is the matrix unit. For
 $i, j, k \in \iota$ with $i \ne k$ and $j \ne k$, the map $R^2 \to \mathrm{SL}_\iota(R)$,
-$(x, y) \mapsto E_{ik}(x) E_{jk}(y)$; the case $i = j$ is included. -/
+$(x, y) \mapsto E_{ik}(x) E_{jk}(y)$; the case $i = j$ is included.
+
+Source: defined here. -/
 def columnTransvection (hik : i ≠ k) (hjk : j ≠ k) (v : R × R) : SpecialLinearGroup ι R :=
   transvection hik v.1 * transvection hjk v.2
 
@@ -129,10 +131,7 @@ finite index set, and for distinct $a, b \in \iota$ and $c \in R$ let
 $E_{ab}(c) = 1 + c\, e_{ab}$ be the elementary transvection in $\mathrm{SL}_\iota(R)$, where
 $e_{ab}$ is the matrix unit. For pairwise distinct $i, j, k \in \iota$ and all $a, b \in R$,
 
-$$E_{ij}(a)\, E_{jk}(b)\, E_{ij}(-a)\, E_{jk}(-b) = E_{ik}(a b).$$
-
-Source: one of the relations defining the Steinberg group in §5 of J. Milnor, *Introduction to
-algebraic K-theory*, Ann. of Math. Stud. 72, Princeton University Press (1971). -/
+$$E_{ij}(a)\, E_{jk}(b)\, E_{ij}(-a)\, E_{jk}(-b) = E_{ik}(a b).$$ -/
 theorem transvection_commutator (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) (a b : R) :
     transvection hij a * transvection hjk b * transvection hij (-a) * transvection hjk (-b) =
       transvection hik (a * b) := by

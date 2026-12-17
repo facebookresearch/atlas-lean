@@ -48,7 +48,9 @@ open Finset MathlibExt.GroupTheory.PropertyT
 /-- **Symmetric family of group elements.** For a group $G$ and a set $I$ of labels, a family
 $(g_i)_{i \in I}$ of elements of $G$, together with an involution $\iota$ of $I$ without fixed
 points such that $g_{\iota(i)} = g_i^{-1}$ for every $i \in I$. Labels carrying the identity are
-allowed, repetitions among the $g_i$ are allowed, and the $g_i$ need not generate $G$. -/
+allowed, repetitions among the $g_i$ are allowed, and the $g_i$ need not generate $G$.
+
+Source: defined here. -/
 structure SymmFamily (G : Type*) [Group G] (ι : Type*) where
   /-- The element $g_i$ of $G$ carried by the label $i$. -/
   gen : ι → G
@@ -64,13 +66,17 @@ variable {G ι κ : Type*} [Group G] [Fintype ι] [Fintype κ] (S : SymmFamily G
 
 /-- **The label involution as a permutation.** For a group $G$ and a symmetric family
 $(g_i)_{i \in I}$ of elements of $G$ with involution $\iota$ of the labels, the map $\iota$ as a
-bijection of $I$ onto itself, with inverse $\iota$. -/
+bijection of $I$ onto itself, with inverse $\iota$.
+
+Source: defined here. -/
 def invEquiv : ι ≃ ι :=
   ⟨S.inv, S.inv, S.inv_inv, S.inv_inv⟩
 
 /-- **Adjacency operator.** For a group $G$ and a symmetric family $(g_i)_{i \in I}$ of elements of
 $G$ indexed by a finite set $I$, the operator $A$ on functions $f : G \to \mathbb{R}$ given by
-$(Af)(g) = \sum_{i \in I} f(g_i g)$ for $g \in G$. -/
+$(Af)(g) = \sum_{i \in I} f(g_i g)$ for $g \in G$.
+
+Source: defined here. -/
 def op (f : G → ℝ) : G → ℝ :=
   fun g => ∑ i, f (S.gen i * g)
 
@@ -79,7 +85,9 @@ theorem op_eq_sum_leftTranslate (f : G → ℝ) : S.op f = ∑ i, leftTranslate 
   simp [op, Finset.sum_apply]
 
 /-- **No identity label.** A symmetric family $(g_i)_{i \in I}$ of elements of a group $G$ has no
-identity label if $g_i \ne 1$ for every $i \in I$. -/
+identity label if $g_i \ne 1$ for every $i \in I$.
+
+Source: defined here. -/
 def NeOne : Prop :=
   ∀ i, S.gen i ≠ 1
 
@@ -120,7 +128,9 @@ theorem sum_op_mul (f h : G → ℝ) : ∑ g, S.op f g * h g = ∑ g, f g * S.op
 $(g_i)_{i \in I}$ of elements of $G$ indexed by a finite set $I$, with adjacency operator
 $(Af)(g) = \sum_{i \in I} f(g_i g)$, and $\mu \in \mathbb{R}$, the family has operator bound
 $\mu$ if $\lVert Af \rVert \le \mu \lVert f \rVert$ for every $f : G \to \mathbb{R}$ with
-$\sum_{g \in G} f(g) = 0$, where $\lVert f \rVert = \bigl(\sum_{g \in G} f(g)^2\bigr)^{1/2}$. -/
+$\sum_{g \in G} f(g) = 0$, where $\lVert f \rVert = \bigl(\sum_{g \in G} f(g)^2\bigr)^{1/2}$.
+
+Source: defined here. -/
 def HasBound (μ : ℝ) : Prop :=
   ∀ f : G → ℝ, ∑ g, f g = 0 → ‖WithLp.toLp 2 (S.op f)‖ ≤ μ * ‖WithLp.toLp 2 f‖
 
@@ -213,7 +223,9 @@ theorem hasBound_of_abs_inner_le {μ : ℝ} (hμ : 0 < μ)
 /-- **Family of triple products.** For a group $G$ and a symmetric family $(g_i)_{i \in I}$ of
 elements of $G$ with involution $\iota$ of the labels, the symmetric family indexed by $I^3$ in
 which the label $(a, b, c)$ carries $g_c g_b g_a$, with involution
-$(a, b, c) \mapsto (\iota(c), \iota(b), \iota(a))$. -/
+$(a, b, c) \mapsto (\iota(c), \iota(b), \iota(a))$.
+
+Source: defined here. -/
 def cube : SymmFamily G (ι × ι × ι) where
   gen x := S.gen x.2.2 * S.gen x.2.1 * S.gen x.1
   inv x := (S.inv x.2.2, S.inv x.2.1, S.inv x.1)
@@ -244,7 +256,9 @@ theorem HasBound.cube {S : SymmFamily G ι} {μ : ℝ} (h : S.HasBound μ) (hμ 
 /-- **Relabelling a family.** For a group $G$, a symmetric family $(g_i)_{i \in I}$ of elements of
 $G$ with involution $\iota$ of the labels and a bijection $e : I \to K$, the symmetric family
 indexed by $K$ in which the label $k$ carries $g_{e^{-1}(k)}$, with involution
-$e \circ \iota \circ e^{-1}$. -/
+$e \circ \iota \circ e^{-1}$.
+
+Source: defined here. -/
 def transfer (e : ι ≃ κ) : SymmFamily G κ where
   gen k := S.gen (e.symm k)
   inv k := e (S.inv (e.symm k))
@@ -269,7 +283,9 @@ theorem NeOne.transfer {S : SymmFamily G ι} (h : S.NeOne) (e : ι ≃ κ) : (S.
 
 /-- **Copies of a family.** For a group $G$, a symmetric family $(g_i)_{i \in I}$ of elements of $G$
 with involution $\iota$ of the labels and a set $K$, the symmetric family indexed by $K \times I$
-in which the label $(k, i)$ carries $g_i$, with involution $(k, i) \mapsto (k, \iota(i))$. -/
+in which the label $(k, i)$ carries $g_i$, with involution $(k, i) \mapsto (k, \iota(i))$.
+
+Source: defined here. -/
 def copies (κ : Type*) : SymmFamily G (κ × ι) where
   gen x := S.gen x.2
   inv x := (x.1, S.inv x.2)
@@ -302,7 +318,9 @@ theorem NeOne.copies {S : SymmFamily G ι} (h : S.NeOne) : (S.copies κ).NeOne :
 /-- **Union of two families.** For a group $G$ and symmetric families $(g_i)_{i \in I}$ and
 $(h_k)_{k \in K}$ of elements of $G$ with involutions $\iota$ of $I$ and $\kappa$ of $K$, the
 symmetric family indexed by the disjoint union $I \sqcup K$ in which $i \in I$ carries $g_i$ and
-$k \in K$ carries $h_k$, with involution $\iota$ on $I$ and $\kappa$ on $K$. -/
+$k \in K$ carries $h_k$, with involution $\iota$ on $I$ and $\kappa$ on $K$.
+
+Source: defined here. -/
 def sum (T : SymmFamily G κ) : SymmFamily G (ι ⊕ κ) where
   gen := Sum.elim S.gen T.gen
   inv := Sum.map S.inv T.inv
@@ -338,7 +356,9 @@ end SymmFamily
 $n \in \mathbb{N}$, the symmetric family indexed by
 $\{0, \dots, n - 1\} \times \{\mathrm{true}, \mathrm{false}\}$ in which $(j, \mathrm{true})$ carries
 $g_0$ and $(j, \mathrm{false})$ carries $g_0^{-1}$, with involution $(j, b) \mapsto (j, \lnot b)$.
-The case $g_0 = 1$ is allowed, and for $n = 0$ the family is empty. -/
+The case $g_0 = 1$ is allowed, and for $n = 0$ the family is empty.
+
+Source: defined here. -/
 def pairFamily {G : Type*} [Group G] (g₀ : G) (n : ℕ) : SymmFamily G (Fin n × Bool) where
   gen x := if x.2 then g₀ else g₀⁻¹
   inv x := (x.1, !x.2)
@@ -360,7 +380,9 @@ variable {G ι : Type*} [Group G] [Fintype ι] (S : SymmFamily G ι)
 
 open Classical in
 /-- **Number of identity labels.** For a group $G$ and a symmetric family $(g_i)_{i \in I}$ of
-elements of $G$ indexed by a finite set $I$, the number of labels $i \in I$ with $g_i = 1$. -/
+elements of $G$ indexed by a finite set $I$, the number of labels $i \in I$ with $g_i = 1$.
+
+Source: defined here. -/
 noncomputable def idCount : ℕ :=
   (univ.filter fun i => S.gen i = 1).card
 
@@ -434,7 +456,9 @@ open Classical in
 elements of $G$ with involution $\iota$ of the labels, a linear order on $I$ and $g_0 \in G$, the
 symmetric family with the same labels and the same involution in which a label $i$ with
 $g_i \ne 1$ carries $g_i$, and a label $i$ with $g_i = 1$ carries $g_0$ if $i < \iota(i)$ and
-$g_0^{-1}$ if $\iota(i) < i$. -/
+$g_0^{-1}$ if $\iota(i) < i$.
+
+Source: defined here. -/
 noncomputable def repair [LinearOrder ι] (g₀ : G) : SymmFamily G ι where
   gen i := if S.gen i = 1 then (if i < S.inv i then g₀ else g₀⁻¹) else S.gen i
   inv := S.inv
@@ -523,7 +547,9 @@ variable {G ι : Type*} [Group G] [Fintype ι] [Fintype G] [DecidableEq G] (S : 
 
 /-- **Adjacency matrix of the Cayley multigraph.** For a group $G$ and a symmetric family
 $(g_i)_{i \in I}$ of elements of $G$ indexed by a finite set $I$, the real matrix $M$ indexed by
-$G \times G$ whose entry $M_{g, h}$ is the number of labels $i$ with $g_i g = h$. -/
+$G \times G$ whose entry $M_{g, h}$ is the number of labels $i$ with $g_i g = h$.
+
+Source: defined here. -/
 noncomputable def cayleyMatrix : Matrix G G ℝ :=
   fun g h => (univ.filter fun i => S.gen i * g = h).card
 

@@ -47,9 +47,9 @@ families of `MathlibExt.Combinatorics.Coding.GoodLTC.Basic` and the symmetric fa
 * I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*,
   arXiv:2207.11929, Section 2.
 * G. A. Margulis, *Explicit constructions of concentrators*, Problems Inform. Transmission 9
-  (1973), 325–332.
+  (1973), 325–332 (not read; unverified).
 * Y. Shalom, *Bounded generation and Kazhdan's property (T)*, Publ. Math. IHÉS 90 (1999),
-  145–168.
+  145–168 (not read; unverified).
 -/
 
 namespace MathlibExt.Combinatorics.CayleyExpander.SymmFamily
@@ -61,7 +61,9 @@ variable {G : Type*} [Group G] {r : ℕ}
 /-- **Labelled symmetric generating family of a symmetric family.** For a group $G$,
 $r \in \mathbb{N}$ and a symmetric family $(g_i)_{i < r}$ of elements of $G$ indexed by
 $\{0, \dots, r - 1\}$ with no identity label, the labelled symmetric generating family with the
-same elements $g_i$ and the same involution of the labels. -/
+same elements $g_i$ and the same involution of the labels.
+
+Source: defined here. -/
 def toSymmGen (S : SymmFamily G (Fin r)) (hS : S.NeOne) : SymmGen G r :=
   ⟨S.gen, S.inv, S.inv_inv, S.inv_ne, S.gen_inv, hS⟩
 
@@ -87,7 +89,9 @@ open Finset CayleyExpander
 /-- **Symmetric family of a labelled symmetric generating family.** For a group $G$ and a labelled
 symmetric generating family $(g_i)_{i < r}$ of $G$ with involution $\iota$ of the labels, the
 symmetric family of elements of $G$ indexed by $\{0, \dots, r - 1\}$ with the same elements
-$g_i$ and the same involution $\iota$. -/
+$g_i$ and the same involution $\iota$.
+
+Source: defined here. -/
 def SymmGen.toSymmFamily {G : Type*} [Group G] {r : ℕ} (S : SymmGen G r) :
     SymmFamily G (Fin r) :=
   ⟨S.gen, S.invLabel, S.invLabel_invLabel, S.invLabel_ne, S.gen_invLabel⟩
@@ -194,9 +198,11 @@ $R_0 \in \mathbb{N}$ such that for every even $r \ge R_0$ and every $N \in \math
 a finite group $G$ with $|G| \ge N$ and a labelled symmetric generating family $(g_i)_{i < r}$
 of $G$ that is a $\lambda$-expander.
 
-Source: after the Cayley expander families of Theorem 2.17 and Proposition 2.18 of I. Dinur,
-S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1,
-without their explicitness. -/
+Source: derived here, by a route different from the source's. In the construction of I. Dinur,
+S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1
+(Section 4, proof of Theorem 4.1), this role is played by the explicit Cayley graphs of
+Theorem 2.17 and Proposition 2.18, which bound only the second largest eigenvalue and have degrees
+near $p + 1$ for primes $p \equiv 1 \pmod 4$. -/
 theorem exists_symmGen_isExpander :
     ∀ lam : ℝ, 0 < lam → ∃ R₀ : ℕ, ∀ r ≥ R₀, Even r → ∀ N : ℕ,
       ∃ (G : Type) (_ : Group G) (_ : Fintype G), N ≤ Fintype.card G ∧

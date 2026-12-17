@@ -39,7 +39,9 @@ namespace MathlibExt.GroupTheory.PropertyT
 variable {G E : Type*} [Group G]
 
 /-- **Left translate of a function on a group.** For a group $G$, a set $E$, $s \in G$ and
-$f : G \to E$, the function $G \to E$, $g \mapsto f(s g)$. -/
+$f : G \to E$, the function $G \to E$, $g \mapsto f(s g)$.
+
+Source: defined here. -/
 def leftTranslate (s : G) (f : G → E) : G → E :=
   fun g => f (s * g)
 

@@ -46,7 +46,9 @@ variable {p : ℕ}
 /-- **Dot product on the plane over $\mathbb{Z}/p\mathbb{Z}$.** For $p \in \mathbb{N}$, the map
 $(\mathbb{Z}/p\mathbb{Z})^2 \times (\mathbb{Z}/p\mathbb{Z})^2 \to \mathbb{Z}/p\mathbb{Z}$,
 $(\xi, v) \mapsto \xi \cdot v = \xi_1 v_1 + \xi_2 v_2$; for $p = 0$, $\mathbb{Z}/0\mathbb{Z}$ is
-$\mathbb{Z}$. -/
+$\mathbb{Z}$.
+
+Source: defined here. -/
 def planeDot (ξ v : ZMod p × ZMod p) : ZMod p :=
   ξ.1 * v.1 + ξ.2 * v.2
 
@@ -91,7 +93,9 @@ $F_\xi : G \to \mathbb{C}$ given by
 
 $$F_\xi(g) = p^{-2} \sum_{v \in (\mathbb{Z}/p\mathbb{Z})^2} e_p(-\xi \cdot v)\, F(\varphi(v)\, g),$$
 
-where $\xi \cdot v = \xi_1 v_1 + \xi_2 v_2$. -/
+where $\xi \cdot v = \xi_1 v_1 + \xi_2 v_2$.
+
+Source: defined here. -/
 noncomputable def planeComponent (φ : ZMod p × ZMod p → G) (ξ : ZMod p × ZMod p) (F : G → ℂ) :
     G → ℂ :=
   fun g => ((p : ℂ) ^ 2)⁻¹ * ∑ v, ZMod.stdAddChar (-planeDot ξ v) * F (φ v * g)

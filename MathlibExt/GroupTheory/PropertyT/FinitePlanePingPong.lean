@@ -33,25 +33,26 @@ that are not near the origin, then `∑_{ξ ≠ 0} b ξ ≤ 9 η + 10 δ`.
 
 ## References
 
-* M. Burger, *Kazhdan constants for SL(3, ℤ)*, J. reine angew. Math. 413 (1991), 36–67.
+* M. Burger, *Kazhdan constants for SL(3, ℤ)*, J. reine angew. Math. 413 (1991), 36–67
+  (not read; unverified).
 * B. Bekka, P. de la Harpe and A. Valette, *Kazhdan's Property (T)*, Cambridge University Press
-  (2008), Section 4.2, where the relative property (T) of `(SL₂(ℤ) ⋉ ℤ², ℤ²)` gives a Kazhdan
-  constant for `SLₙ(ℤ)`.
+  (2008), Section 4.2 (not read; unverified), where the relative property (T) of
+  `(SL₂(ℤ) ⋉ ℤ², ℤ²)` gives a Kazhdan constant for `SLₙ(ℤ)`.
 -/
+
+namespace MathlibExt.GroupTheory.PropertyT
+
+open Finset
 
 /-- **Displacement under the inverse bijection.** For a finite set $\alpha$, a bijection
 $T : \alpha \to \alpha$ and $b : \alpha \to \mathbb{R}$,
 
 $$\sum_{\xi \in \alpha} \lvert b(T^{-1} \xi) - b(\xi) \rvert
 = \sum_{\xi \in \alpha} \lvert b(T \xi) - b(\xi) \rvert.$$ -/
-theorem Equiv.sum_abs_comp_symm_sub {α : Type*} [Fintype α] (T : α ≃ α) (b : α → ℝ) :
+theorem sum_abs_comp_symm_sub {α : Type*} [Fintype α] (T : α ≃ α) (b : α → ℝ) :
     ∑ ξ, |b (T.symm ξ) - b ξ| = ∑ ξ, |b (T ξ) - b ξ| := by
   rw [← Equiv.sum_comp T]
   simp [abs_sub_comm]
-
-namespace MathlibExt.GroupTheory.PropertyT
-
-open Finset
 
 variable {p : ℕ} [NeZero p]
 
@@ -59,7 +60,9 @@ variable {p : ℕ} [NeZero p]
 integer and, for $a \in \mathbb{Z}/p\mathbb{Z}$, let $\tilde a$ be its centered representative,
 the integer congruent to $a$ modulo $p$ with $-p < 2 \tilde a \le p$. A point
 $\xi = (x, y) \in (\mathbb{Z}/p\mathbb{Z})^2$ is near the origin if $-p < 4 \tilde x < p$ and
-$-p < 4 \tilde y < p$. -/
+$-p < 4 \tilde y < p$.
+
+Source: defined here. -/
 def IsNearOrigin (ξ : ZMod p × ZMod p) : Prop :=
   (-(p : ℤ) < 4 * ξ.1.valMinAbs ∧ 4 * ξ.1.valMinAbs < p) ∧
     (-(p : ℤ) < 4 * ξ.2.valMinAbs ∧ 4 * ξ.2.valMinAbs < p)
@@ -68,7 +71,9 @@ instance : DecidablePred (IsNearOrigin (p := p)) := fun _ => by unfold IsNearOri
 
 /-- **Transvection of the plane fixing the first axis.** For a positive integer $p$, the bijection
 $(x, y) \mapsto (x + y, y)$ of $(\mathbb{Z}/p\mathbb{Z})^2$, with inverse
-$(x, y) \mapsto (x - y, y)$. -/
+$(x, y) \mapsto (x - y, y)$.
+
+Source: defined here. -/
 def planeTransvecFst : ZMod p × ZMod p ≃ ZMod p × ZMod p where
   toFun ξ := (ξ.1 + ξ.2, ξ.2)
   invFun ξ := (ξ.1 - ξ.2, ξ.2)
@@ -77,7 +82,9 @@ def planeTransvecFst : ZMod p × ZMod p ≃ ZMod p × ZMod p where
 
 /-- **Transvection of the plane fixing the second axis.** For a positive integer $p$, the bijection
 $(x, y) \mapsto (x, y + x)$ of $(\mathbb{Z}/p\mathbb{Z})^2$, with inverse
-$(x, y) \mapsto (x, y - x)$. -/
+$(x, y) \mapsto (x, y - x)$.
+
+Source: defined here. -/
 def planeTransvecSnd : ZMod p × ZMod p ≃ ZMod p × ZMod p where
   toFun ξ := (ξ.1, ξ.2 + ξ.1)
   invFun ξ := (ξ.1, ξ.2 - ξ.1)
@@ -125,11 +132,7 @@ $b : P \to \mathbb{R}$ with $b \ge 0$, and $\delta, \eta \in \mathbb{R}$ such th
 $\sum_{\xi \in P} \lvert b(T_l \xi) - b(\xi) \rvert \le \delta$ for $l = 1, 2$ and
 $\sum b(\xi) \le \eta$ over the $\xi \in P$ not near the origin. Then
 
-$$\sum_{\xi \in P,\ \xi \ne 0} b(\xi) \le 9 \eta + 10 \delta.$$
-
-Source: after the ping-pong argument of the proof of the relative property (T) of the pair
-$(\mathrm{SL}_2(\mathbb{Z}) \ltimes \mathbb{Z}^2, \mathbb{Z}^2)$ in M. Burger, *Kazhdan constants
-for SL(3, ℤ)*, J. reine angew. Math. 413 (1991), 36–67, transplanted to the finite plane. -/
+$$\sum_{\xi \in P,\ \xi \ne 0} b(\xi) \le 9 \eta + 10 \delta.$$ -/
 theorem sum_filter_ne_zero_le_of_almost_invariant (b : ZMod p × ZMod p → ℝ)
     (hb : ∀ ξ, 0 ≤ b ξ) {δ η : ℝ}
     (h₁ : ∑ ξ : ZMod p × ZMod p, |b (planeTransvecFst ξ) - b ξ| ≤ δ)
@@ -140,9 +143,9 @@ theorem sum_filter_ne_zero_le_of_almost_invariant (b : ZMod p × ZMod p → ℝ)
   set X : ZMod p × ZMod p → ℤ := fun ξ => ξ.1.valMinAbs
   set Y : ZMod p × ZMod p → ℤ := fun ξ => ξ.2.valMinAbs
   have h₁' : ∑ ξ, |b (planeTransvecFst.symm ξ) - b ξ| ≤ δ := by
-    rw [Equiv.sum_abs_comp_symm_sub]; exact h₁
+    rw [sum_abs_comp_symm_sub]; exact h₁
   have h₂' : ∑ ξ, |b (planeTransvecSnd.symm ξ) - b ξ| ≤ δ := by
-    rw [Equiv.sum_abs_comp_symm_sub]; exact h₂
+    rw [sum_abs_comp_symm_sub]; exact h₂
   -- the representatives of the images of a near point
   have hT₁ : ∀ ξ, IsNearOrigin ξ → X (planeTransvecFst ξ) = X ξ + Y ξ ∧
       Y (planeTransvecFst ξ) = Y ξ := fun ξ h =>
