@@ -48,7 +48,7 @@ private lemma pinj (t : ℝ) (h : 0 < t) : Function.Injective (periods t) := by
 private abbrev good (t s : ℝ) (z : ℂ) :=
   ∀ x ∈ lat t, z * x ∈ lat s
 
-private lemma classify {t s : ℝ} (_hs : 0 < s) (z : ℂ) :
+private lemma classify {t s : ℝ} (z : ℂ) :
     good t s z ↔
       ∃ a b c d : ℤ, z = ⟨a, s * b⟩ ∧ (c : ℝ) = -(s * t) * b ∧ (d : ℝ) * s = a * t := by
   constructor
@@ -67,11 +67,11 @@ private lemma classify {t s : ℝ} (_hs : 0 < s) (z : ℂ) :
     apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] <;>
       [linear_combination -(v : ℝ) * hc; linear_combination -(v : ℝ) * hd]
 
-private lemma existsM {t s : ℝ} (_ht : 0 < t) (hs : 0 < s) :
+private lemma existsM {t s : ℝ} (hs : 0 < s) :
     (∃ z : ℂ, z ≠ 0 ∧ good t s z) ↔
       (∃ q : ℚ, (q : ℝ) = t / s) ∨ ∃ q : ℚ, (q : ℝ) = t * s := by
   constructor
-  · rintro ⟨z, hz, ok⟩; obtain ⟨a, b, c, d, rfl, hc, hd⟩ := (classify hs _).mp ok
+  · rintro ⟨z, hz, ok⟩; obtain ⟨a, b, c, d, rfl, hc, hd⟩ := (classify _).mp ok
     by_cases ha : a = 0
     · right; have hb : b ≠ 0 := fun h => hz (by simp [ha, h]; rfl)
       refine ⟨-(c : ℚ) / b, ?_⟩; push_cast
@@ -84,7 +84,7 @@ private lemma existsM {t s : ℝ} (_ht : 0 < t) (hs : 0 < s) :
         have e := (div_eq_div_iff (by positivity : (q.den : ℝ) ≠ 0) hs.ne').mp h; linarith
       refine
         ⟨⟨q.den, 0⟩, fun e => ?_,
-          (classify hs _).mpr
+          (classify _).mpr
             ⟨q.den, 0, 0, q.num, by apply Complex.ext <;> simp, by simp, by
               exact_mod_cast eq⟩⟩
       have e' := congrArg Complex.re e; change (q.den : ℝ) = 0 at e'
@@ -94,7 +94,7 @@ private lemma existsM {t s : ℝ} (_ht : 0 < t) (hs : 0 < s) :
         exact (div_eq_iff (by positivity : (q.den : ℝ) ≠ 0)).mp h
       refine
         ⟨⟨0, s * q.den⟩, fun e => ?_,
-          (classify hs _).mpr
+          (classify _).mpr
             ⟨0, q.den, -q.num, 0, by apply Complex.ext <;> simp, by
               push_cast
               linear_combination -eq, by simp⟩⟩
@@ -196,7 +196,7 @@ public theorem rectangular_complex_tori_isogeny_criterion_and_degrees (t s : ℝ
                         Function.Surjective f ∧
                           (∀ x, f (T.mkQ x) = S.mkQ (z * x)) ∧
                             (Nat.card f.ker : ℝ) = (t / s) * a ^ 2 + t * s * b ^ 2 :=
-  ⟨lat t, lat s, coord t, coord s, existsM ht hs, classify hs, degree ht hs⟩
+  ⟨lat t, lat s, coord t, coord s, existsM hs, classify, degree ht hs⟩
 
 
 end PeriodPair

@@ -55,7 +55,7 @@ theorem roa_eps_pos {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) : 0 < roa_eps c := by
   exact div_pos (by linarith [Real.log_neg h1c h1c1]) h2
 
 /-- `1 - c = 2 ^ (-roa_eps c)`. -/
-theorem roa_one_sub_c_eq {c : ℝ} (_hc0 : 0 < c) (hc1 : c < 1) :
+theorem roa_one_sub_c_eq {c : ℝ} (hc1 : c < 1) :
     (1 - c) = (2 : ℝ) ^ (-(roa_eps c)) := by
   have h2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
   have h1c : (0 : ℝ) < 1 - c := by linarith
@@ -73,7 +73,7 @@ theorem roa_geometricLog_polynomial (a : ℕ → ℝ) {c : ℝ} (hc0 : 0 < c) (h
     ∀ n, 1 ≤ n → a n ≤ (2 : ℝ) ^ (roa_eps c) * (n : ℝ) ^ (-(roa_eps c)) := by
   set ε : ℝ := roa_eps c with hε
   have hεpos : 0 < ε := roa_eps_pos hc0 hc1
-  have hbase : (1 - c) = (2 : ℝ) ^ (-ε) := roa_one_sub_c_eq hc0 hc1
+  have hbase : (1 - c) = (2 : ℝ) ^ (-ε) := roa_one_sub_c_eq hc1
   intro n hn
   set m := Nat.log 2 n with hm
   have hstep1 : a n ≤ (1 - c) ^ m := hann n hn

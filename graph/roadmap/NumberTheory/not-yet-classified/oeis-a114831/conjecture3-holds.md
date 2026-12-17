@@ -10,7 +10,7 @@ $$\frac{a(n+1)}{a(n)} \to \sqrt 3 \quad (n \to \infty).$$
 
 ## Remarks
 
-**The source's question.** The On-Line Encyclopedia of Integer Sequences, A114831, "Each term is previous term plus floor of harmonic mean of two previous terms.", entry by Jonathan Vos Post (19 February 2006), asks in a comment: "What is this sequence, asymptotically?" (the second `%C` line, revision #21 of 16 February 2025). The entry starts the sequence with "a(1) = 1, a(2) = 2" (the `%F` line), with first terms 1, 2, 3, 5, 8, 14, 24, 41, 71, 122. The statement above answers that question for the ratio of consecutive terms.
+**The source's question.** The On-Line Encyclopedia of Integer Sequences, A114831, "Each term is previous term plus floor of harmonic mean of two previous terms.", entry by Jonathan Vos Post (19 February 2006), asks in a comment how the sequence behaves asymptotically (the second `%C` line, revision #21 of 16 February 2025). The entry starts the sequence with a(1) = 1, a(2) = 2 (the `%F` line), with first terms 1, 2, 3, 5, 8, 14, 24, 41, 71, 122. The statement above answers that question for the ratio of consecutive terms.
 
 ## Sources
 

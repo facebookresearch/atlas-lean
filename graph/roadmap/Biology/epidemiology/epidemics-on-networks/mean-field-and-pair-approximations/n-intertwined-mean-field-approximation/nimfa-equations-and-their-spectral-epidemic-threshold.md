@@ -10,7 +10,7 @@ whose solutions are defined for all $t \ge 0$. Let $\lambda_1$ be the spectral r
 
 ## Remarks
 
-The source's claims beyond the statement above. Prasse and Van Mieghem write: "For NIMFA (1), the basic reproduction number $R_0$ follows (Van den Driessche and Watmough 2002) as $R_0 = \rho(S^{-1}B)$, where $\rho(M)$ denotes the spectral radius of a square matrix $M$." and "Lajmanovich and Yorke (1976) showed that there is a phase transition at the epidemic threshold criterion $R_0 = 1$: If $R_0 \le 1$, then the only equilibrium of NIMFA (1) is the origin, which is globally asymptotically stable." (Section 1, p. 1301).
+The source's claims beyond the statement above. Prasse and Van Mieghem write that, following Van den Driessche and Watmough (2002), the basic reproduction number of NIMFA (1) is $R_0 = \rho(S^{-1}B)$, with $\rho(M)$ the spectral radius of a square matrix $M$, and recall that Lajmanovich and Yorke (1976) showed a phase transition at the threshold $R_0 = 1$: for $R_0 \le 1$ the origin is the only equilibrium of NIMFA (1), and it is globally asymptotically stable (Section 1, p. 1301).
 
 ## Sources
 

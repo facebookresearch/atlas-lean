@@ -249,7 +249,7 @@ private lemma adjacent_index_cases (i k : ℕ) :
     i < k ∨ i = k ∨ i = k + 1 ∨ i = k + 2 ∨ k + 2 < i := by
   omega
 
-private lemma far_index_cases (i k l : ℕ) (_h : k + 1 < l) :
+private lemma far_index_cases (i k l : ℕ) :
     i < k ∨ i = k ∨ i = k + 1 ∨ (k + 1 < i ∧ i < l) ∨
       i = l ∨ i = l + 1 ∨ l + 1 < i := by
   omega
@@ -288,8 +288,8 @@ private lemma generator_commute_coordinate {R : Type*} [CommRing R] (n : ℕ) (q
     generatorOperator n q t k (generatorOperator n q t l (lawrenceKrammerVector n i j)) =
       generatorOperator n q t l (generatorOperator n q t k (lawrenceKrammerVector n i j)) := by
   have he : l - k = (l - (k + 1)) + 1 := by omega
-  rcases far_index_cases i k l hkl with hi | hi | hi | hi | hi | hi | hi <;>
-    rcases far_index_cases j k l hkl with hj | hj | hj | hj | hj | hj | hj <;>
+  rcases far_index_cases i k l with hi | hi | hi | hi | hi | hi | hi <;>
+    rcases far_index_cases j k l with hj | hj | hj | hj | hj | hj | hj <;>
     try omega
   all_goals
     simp (disch := omega) only [hi, hj, generator_on_coordinate, lawrenceKrammerColumn,

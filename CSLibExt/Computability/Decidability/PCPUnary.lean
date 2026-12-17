@@ -113,9 +113,6 @@ private theorem primrec_list_any [Primcodable α] {p : Domino α → Bool} (hp :
 
 variable [Subsingleton α]
 
-theorem eq_of_length_eq {u v : List α} (h : u.length = v.length) : u = v :=
-  List.ext_getElem h fun _ _ _ ↦ Subsingleton.elim _ _
-
 /-- **The unary PCP criterion.** Let $\alpha$ be an alphabet with at most one letter, and write
 $|w|$ for the length of a word $w$. A finite list $P$ of dominoes over $\alpha$ has a PCP solution
 if and only if either some domino $(t, b)$ in $P$ has $|t| = |b|$, or some domino $(t, b)$ in $P$
@@ -150,7 +147,8 @@ theorem pcp_iff_of_subsingleton (P : List (Domino α)) :
       have := length_bottom_lt_length_top hne hall
       omega
   · rintro (⟨d, hd, hbal⟩ | ⟨⟨d, hd, hdlt⟩, ⟨e, he, helt⟩⟩)
-    · exact ⟨[d], List.cons_ne_nil _ _, by simpa using hd, eq_of_length_eq (by simpa using hbal)⟩
+    · exact ⟨[d], List.cons_ne_nil _ _, by simpa using hd,
+        List.ext_getElem (by simpa using hbal) fun _ _ _ ↦ Subsingleton.elim _ _⟩
     · refine ⟨List.replicate (e.1.length - e.2.length) d ++
         List.replicate (d.2.length - d.1.length) e, ?_, ?_, ?_⟩
       · simp only [ne_eq, List.append_eq_nil_iff, List.replicate_eq_nil_iff, not_and]
@@ -158,7 +156,7 @@ theorem pcp_iff_of_subsingleton (P : List (Domino α)) :
       · intro x hx
         rcases List.mem_append.mp hx with hx | hx <;>
           obtain ⟨-, rfl⟩ := List.mem_replicate.mp hx <;> assumption
-      · apply eq_of_length_eq
+      · refine List.ext_getElem ?_ fun _ _ _ ↦ Subsingleton.elim _ _
         rw [top_append, bottom_append, List.length_append, List.length_append, top_replicate,
           top_replicate, bottom_replicate, bottom_replicate]
         obtain ⟨a, ha⟩ := Nat.exists_eq_add_of_lt helt
