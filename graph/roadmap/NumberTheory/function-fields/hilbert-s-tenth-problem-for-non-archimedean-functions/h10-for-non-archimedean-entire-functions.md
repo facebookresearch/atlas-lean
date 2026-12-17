@@ -22,11 +22,20 @@ Conventions: with the trivial absolute value $\mathcal{A}_R = R[t]$, the polynom
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Analytic Laurent series of norm one under inversion](analytic-laurent-series-norm-one.md)
+- [Entire divisors of nonzero polynomials are polynomials](entire-divisors-of-polynomials.md)
 
 ## Expansion
 
-The key analytic input is that, for $\operatorname{char} R \neq 2$, the solutions in $\mathcal{A}_R$ of the Pell equation $X^2 - (t^2 - 1) Y^2 = 1$ are exactly its polynomial solutions $(\pm x_n, y_n)$ (in characteristic $2$ the source uses the equation $X^2 + tXY + Y^2 = 1$ instead; Theorem 4.1 of the source), which uses Newton polygons of non-Archimedean analytic functions. In characteristic zero this lets Denef's argument for polynomial rings run unchanged, recovering the integers as the values $y_n(1) = n$; this is the method of Lipshitz and Pheidas for $\mathbb{C}_p$. In characteristic $p > 0$ Denef's polynomial argument would need the same rigidity for $X^2 - (a^2 - 1) Y^2 = 1$ with arbitrary nonconstant $a$, which is not available, so the source instead gives a positive existential definition, uniform in $R$, of the set $\{t, t^2, t^3, \dots\}$, first through the set of powers $t^{p^k}$ and a solution of a Büchi-type problem for $p^r$-th powers, and then applies Pheidas' interpretation of $(\mathbb{N}; 0, 1, +, \cdot)$ from that set. Since the positive existential theory of $\mathbb{Z}$ is undecidable by the Davis–Putnam–Robinson–Matiyasevich theorem, so is that of $\mathcal{A}_R$. A good expansion links pages for the rigidity of the Pell equation in $\mathcal{A}_R$ (Theorem 4.1 of the source), for the steps of Denef's argument for [polynomial rings](../undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md) that the proof reuses, and, in positive characteristic, for the uniform definition of $\{t, t^2, t^3, \dots\}$ and Pheidas' interpretation of $(\mathbb{N}; 0, 1, +, \cdot)$ from it.
+The norm-one lemma for analytic Laurent series supplies an input to Theorem 4.1. Theorem 4.1 itself still needs the passage to a complete coefficient field, the analytic quotient and substitution arguments of §§3.3 and 4.2–4.3, and the resulting classifications by the polynomial pairs in (4.1) and (4.2). This includes both $X^2-(t^2-1)Y^2=1$ outside characteristic two and $X^2+tXY+Y^2=1$ in characteristic two.
+
+In characteristic zero, the steps of Denef’s polynomial-ring argument used in Theorem 5.1 still need pages: recovering the integers via $y_n(1)=n$ and obtaining the positive existential interpretation of integer arithmetic. This is also the route used by Lipshitz and Pheidas for $\mathbb C_p$.
+
+In positive characteristic, Denef’s polynomial argument would require rigidity for $X^2-(a^2-1)Y^2=1$ with arbitrary nonconstant polynomial $a$, which the source does not establish. The fixed-prime route in Theorem 5.2 instead needs the positive existential definitions of $\{t^{p^k}:k\ge0\}$ and $\{t^m:m\ge1\}$, uniform in the coefficient domain for each prime $p$. The first definition still needs the Pell identities and the translation argument for odd $p$, as well as the separate characteristic-two construction. The polynomial-divisor page supplies an input to the second definition, but not the definition itself. Pheidas’ interpretation of $(\mathbb N;0,1,+,\cdot)$ from the powers of $t$, and the passage to integer arithmetic, also remain to be expanded. The existing Davis–Putnam–Robinson–Matiyasevich dependency provides undecidability of integer arithmetic in the positive existential language; the reductions via these interpretations remain to be linked.
+
+The interpretation uniform across positive characteristics takes a separate route. It still needs the polynomial Büchi theorem and the positive existential description of the $p^r$-th power relation on polynomial inputs for $p\ge17$ (Theorems 6.1–6.2), the auxiliary arithmetic interpretation and recovery of multiplication (Lemmas 7.1–7.2 and §7.3), and the characteristic tests that combine this route with the fixed-prime interpretations for $p<17$ (§7.4). The Büchi argument is not an input to the fixed-prime definition of the powers of $t$.
 
 ## Sources
 
