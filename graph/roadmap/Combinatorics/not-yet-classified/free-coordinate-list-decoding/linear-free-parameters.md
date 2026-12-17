@@ -7,4 +7,4 @@ Its dimension exceeds that of $C$ by one.
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(2), p. 151. The exercise asks to preserve linearity; here the free-coordinate code is constructed over any field and its one-dimensional increase is proved.
+- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(2), p. 151.
