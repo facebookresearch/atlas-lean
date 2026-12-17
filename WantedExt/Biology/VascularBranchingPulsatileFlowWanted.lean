@@ -35,8 +35,8 @@ Formal target statements for two foundational theorems of cardiovascular fluid m
 
 The model quantities (the vascular power cost, the optimal radius, the cost per unit length, the
 Womersley number and phase factor, and the velocity and flow amplitudes) are written out inside
-the statements that use them. Each statement's Source paragraph names the clauses its source does
-not state.
+the statements that use them. Each statement's Source paragraph gives the exact place of each
+credit and names the clauses that its credits do not cover.
 
 ## References
 
@@ -45,7 +45,10 @@ not state.
 - C. D. Murray, *The physiological principle of minimum work applied to the angle of branching of
   arteries*, J. Gen. Physiol. 9 (1926), 835–841.
 - J. R. Womersley, *Method for the calculation of velocity, rate of flow and viscous drag in
-  arteries when the pressure gradient is known*, J. Physiol. 127 (1955), 553–563.
+  arteries when the pressure gradient is known*, J. Physiol. 127 (1955), 553–563 (not read;
+  unverified).
+- P. R. Painter, P. Edén and H.-U. Bengtsson, *Pulsatile blood flow, shear force, energy
+  dissipation and Murray's Law*, Theor. Biol. Med. Model. 3 (2006), 31.
 -/
 
 @[expose] public section
@@ -71,8 +74,12 @@ the nonnegative sixth root. Then:
    $r_i = r^*(Q_i)$ satisfy $r_0^3 = r_1^3 + r_2^3$.
 
 Source: C. D. Murray, *The physiological principle of minimum work. I. The vascular system and
-the cost of blood volume*, Proc. Natl. Acad. Sci. USA 12 (1926), 207–214 (not read;
-unverified). -/
+the cost of blood volume*, Proc. Natl. Acad. Sci. USA 12 (1926), 207–214, p. 210, eqs. (2)–(4),
+for 1 (the paper finds the minimizer by setting the derivative in $r$ to zero), and p. 212,
+eq. (7), for 2; in the paper's notation $f$, $\eta$, $l$ and $E$ stand for $Q$, $\mu$, $L$ and
+$P(r)$. For 3: C. D. Murray, *The physiological principle of minimum work applied to the angle
+of branching of arteries*, J. Gen. Physiol. 9 (1926), 835–841, p. 837, which derives
+$r_0^3 = r_1^3 + r_2^3$ from conservation of flow and $f = k' r^3$. -/
 theorem_wanted murray_optimal_radius_and_cube_law
     (μ b L Q : ℝ) (hμ : 0 < μ) (hb : 0 < b) (hL : 0 < L) (hQ : 0 < Q) :
     let vascularPower : ℝ → ℝ := fun r =>
@@ -104,8 +111,10 @@ $[0, \pi]$). Then:
    less than $1$.
 
 Source: C. D. Murray, *The physiological principle of minimum work applied to the angle of
-branching of arteries*, J. Gen. Physiol. 9 (1926), 835–841 (not read; unverified). The source
-does not state 3. -/
+branching of arteries*, J. Gen. Physiol. 9 (1926), 835–841, p. 837: 1 appears there as the
+three virtual-work equations (its inner products with $-e_0$, $e_1$ and $e_2$), and 2 as the
+three equations for $\cos x$, $\cos y$ and $\cos(x + y)$ just before eqs. (5)–(7), where $x$,
+$y$ and $x + y$ are $\theta_1$, $\theta_2$ and $\varphi$. This credit does not cover 3. -/
 theorem_wanted murray_optimal_branching_angles
     (b : ℝ) (hb : 0 < b) (r : Fin 3 → ℝ) (hr : ∀ i, 0 < r i)
     (hcube : r 0 ^ 3 = r 1 ^ 3 + r 2 ^ 3)
@@ -148,11 +157,16 @@ all depending on $\omega$, where a quotient by $0$ is $0$. Then:
 3. as $\omega \to 0^+$, $\hat u(r) \to \frac{A}{4\mu}(R^2 - r^2)$ for every $r \in [0, R]$, and
    $\hat Q \to \frac{\pi R^4 A}{8\mu}$.
 
-Source: J. R. Womersley, *Method for the calculation of velocity, rate of flow and viscous drag
-in arteries when the pressure gradient is known*, J. Physiol. 127 (1955), 553–563 (not read;
-unverified), for the axial velocity and volumetric flow amplitudes in a rigid circular artery of
-radius $R$ under the pressure gradient $-\partial_z p = A e^{i\omega t}$, for density $\rho$ and
-dynamic viscosity $\mu$. The source does not state 1 or the uniqueness clause of 2. -/
+Source: P. R. Painter, P. Edén and H.-U. Bengtsson, *Pulsatile blood flow, shear force, energy
+dissipation and Murray's Law*, Theor. Biol. Med. Model. 3 (2006), 31, section "The rigid tube
+model", for the axial velocity and volumetric flow amplitudes in a rigid tube of radius $R$
+under the pressure gradient $-\partial_z p = A e^{i\omega t}$, for density $\rho$ and dynamic
+viscosity $\mu$ (the paper's $\alpha$ is $\alpha/R$ in the notation here): the equation in 2 is
+the amplitude equation displayed after eq. (9), $\hat u$ is eq. (10) with its boundary condition
+at $r = R$, and the flow integral in 2 is the display just before eq. (11). The paper attributes
+eq. (10) to J. R. Womersley, *Method for the calculation of velocity, rate of flow and viscous
+drag in arteries when the pressure gradient is known*, J. Physiol. 127 (1955), 553–563 (not read;
+unverified). This credit does not cover 1, the uniqueness part of 2, or 3. -/
 theorem_wanted womersley_oscillatory_arterial_flow
     (R A ρ μ : ℝ) (hR : 0 < R) (hρ : 0 < ρ) (hμ : 0 < μ) :
     let womersleyNumber : ℝ → ℝ := fun ω => R * Real.sqrt (ω / (μ / ρ))
