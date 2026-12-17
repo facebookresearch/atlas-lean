@@ -28,9 +28,10 @@ The congruence for $p \equiv 5, 7 \pmod{8}$ follows by reducing the generating f
 $\psi(q) f_2^3 / f_{2p}$ modulo $p$. In the numerator, the exponents from Ramanujan's $\psi$
 and Jacobi's cube give a quadratic form whose only zero modulo $p$ is the trivial one.
 
-The Lean helpers `Represents` and `Represents.mul`, the coefficient cases in `represents_euler`,
-and the Euler expansion, uniqueness, and nonvanishing proofs are adapted from
-`OddDistinctsPentagonalRecurrence` in this directory.
+The transfer between functions on the unit disk and integer power series (`Represents`,
+`represents_euler`, `Represents.eq_of_eval'` and `eulerFunction_ne_zero`) comes from
+`QSeriesTransfer` in this directory. The Euler expansion `euler_eq_expand` is adapted from
+`OddDistinctsPentagonalRecurrence`.
 -/
 
 open PowerSeries
