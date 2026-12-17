@@ -51,14 +51,6 @@ namespace MetaMathlibExt
 
 namespace exists_small_secondOrderMValue_of_nonneg
 
-/-- A rational number whose square is an integer is an integer. -/
-private theorem exists_intCast_eq_of_sq_eq {x : ℚ} {n : ℤ} (h : x ^ 2 = n) :
-    ∃ z : ℤ, x = z := by
-  have hden : x.den = 1 := by
-    have := congrArg Rat.den h
-    rw [Rat.den_pow, Rat.den_intCast] at this
-    simpa using this
-  exact ⟨x.num, (Rat.intCast_num_of_den_eq_one hden).symm⟩
 
 
 /-- Let `μ` be an integer sequence with `μ (n - 1) + q μ n + μ (n + 1) = 0` and
@@ -121,7 +113,15 @@ private theorem exists_sq_le {q E : ℤ} (hq : 2 < q) (hE : 0 ≤ E) (μ : ℤ �
 
 end exists_small_secondOrderMValue_of_nonneg
 
-open exists_small_secondOrderMValue_of_nonneg in
+/-- A rational number whose square is an integer is an integer. -/
+public theorem _root_.Rat.exists_intCast_eq_of_sq_eq {x : ℚ} {n : ℤ} (h : x ^ 2 = n) :
+    ∃ z : ℤ, x = z := by
+  have hden : x.den = 1 := by
+    have := congrArg Rat.den h
+    rw [Rat.den_pow, Rat.den_intCast] at this
+    simpa using this
+  exact ⟨x.num, (Rat.intCast_num_of_den_eq_one hden).symm⟩
+
 /-- If the generating function takes an integer value `k` at `u / v`, then
 `M(u, v) ^ 2 = (k p + b - a p) ^ 2 - 4 k (a - k)`, so `M(u, v)` is an integer. -/
 public theorem exists_secondOrderMValue_eq_intCast {a b p u v : ℤ} (hv : v ≠ 0)
@@ -141,7 +141,7 @@ public theorem exists_secondOrderMValue_eq_intCast {a b p u v : ℤ} (hv : v ≠
     unfold secondOrderGenValue
     rw [div_eq_div_iff hδ hD]
     field_simp
-  apply exists_intCast_eq_of_sq_eq (n := (k * p + b - a * p) ^ 2 - 4 * k * (a - k))
+  apply Rat.exists_intCast_eq_of_sq_eq (n := (k * p + b - a * p) ^ 2 - 4 * k * (a - k))
   push_cast
   rw [← hk, hval]
   unfold secondOrderMValue
