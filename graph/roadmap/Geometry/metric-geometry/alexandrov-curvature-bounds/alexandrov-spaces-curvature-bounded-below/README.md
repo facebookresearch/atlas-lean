@@ -6,6 +6,10 @@ Complete locally compact length spaces of Alexandrov curvature bounded below, To
 - [Toponogov–Burago–Gromov–Perelman globalization theorem](toponogov-globalization-for-alexandrov-spaces.md)
 - [Space of directions and metric tangent cone of an Alexandrov space](space-of-directions-and-tangent-cone.md)
 - [Bishop–Gromov monotonicity and Perelman stability for Alexandrov spaces](alexandrov-bishop-gromov-and-stability.md)
+- [Admissible scalar functions on Alexandrov spaces](admissible-distance-function.md)
+- [Differential pairing for admissible scalar functions](admissible-differential-pairing.md)
+- [Upper semicontinuity of the admissible differential pairing](admissible-angle-pairing-upper-limit.md)
+- [Regular points of admissible maps](regular-admissible-distance-map.md)
 
 ## Sources
 
