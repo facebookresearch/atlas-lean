@@ -13,3 +13,7 @@ Extensions of HyperLTL that compare traces asynchronously, by trajectories, stut
 - [Complement Pred](complement-pred.md)
 - [Finite Model](finite-model.md)
 - [The fixpoint calculus H_μ for asynchronous hyperproperties](the-fixpoint-calculus-h-mu.md)
+- [Levels and completeness in the analytical hierarchy](analytical-hierarchy-levels.md)
+- [Alternating asynchronous parity automata with holes](aapa-with-holes.md)
+- [Equivalence of an AAPA and an H_μ formula over a Kripke structure](aapa-kripke-equivalence.md)
+- [A formula for one asynchronous transition into holes](local-aapa-transition-formula.md)

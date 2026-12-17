@@ -13,16 +13,25 @@ Both problems are therefore not arithmetical, and no approximation procedure tha
 
 ## Depends on
 
+
 - [The fixpoint calculus H_μ for asynchronous hyperproperties](the-fixpoint-calculus-h-mu.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Levels and completeness in the analytical hierarchy](analytical-hierarchy-levels.md)
 
 ## Proof depends on
 
-None.
+
+- [Alternating asynchronous parity automata with holes](aapa-with-holes.md)
+- [Equivalence of an AAPA and an H_μ formula over a Kripke structure](aapa-kripke-equivalence.md)
+- [A formula for one asynchronous transition into holes](local-aapa-transition-formula.md)
 
 ## Expansion
 
-The proof passes through *alternating asynchronous parity automata* (AAPA), alternating parity automata reading a tuple of infinite words in which each transition advances only one of the input words. For each AAPA one can effectively build an $H_\mu$ formula equivalent to it over a fixed path assignment, and conversely. AAPA are closed under union, intersection and complement, and they simulate two-tape Büchi automata; since the inclusion problem for two-tape Büchi automata is $\Pi^1_2$-complete (Finkel and Lecomte), the emptiness problem for AAPA is $\Sigma^1_2$-hard, by reducing non-inclusion $R(\mathcal T)\not\subseteq R(\mathcal T')$ to non-emptiness of an AAPA for $R(\mathcal T)\cap\overline{R(\mathcal T')}$. Model checking the corresponding formula against a Kripke structure generating all words over the alphabet, or checking its satisfiability, then decides AAPA emptiness. A good expansion links pages for the $\Pi^1_2$-completeness of inclusion of two-tape Büchi automata (Proposition A.1 as cited in the source) and for the equivalence between AAPA and $H_\mu$ (Theorem 5.2). A good expansion adds a page for the analytical hierarchy, its levels $\Sigma^1_n$ and $\Pi^1_n$ and completeness under many-one reductions, which this statement uses.
+The [analytical hierarchy](analytical-hierarchy-levels.md) supplies the levels and reduction conventions. The [AAPA definition](aapa-with-holes.md) supplies the run semantics in which each transition advances just one tape. The proof requires effective AAPA closure under union, intersection and complement, and an effective simulation of two-tape Büchi automata by AAPA.
+
+A two-tape Büchi automaton $\mathcal T$ has a finite state set, an initial state, a set of accepting states, two finite alphabets, and finitely many transitions labeled by pairs of finite words over the respective alphabets, possibly empty. Its relation $R(\mathcal T)$ consists of pairs obtained by concatenating the labels on each tape along an infinite run from the initial state that visits accepting states infinitely often. Both concatenations must be infinite. The hardness argument requires the $\Pi^1_2$-completeness of inclusion of these relations and the corresponding $\Sigma^1_2$-completeness of non-inclusion (Proposition A.1, citing Finkel and Lecomte). The reduction in Appendix A.1 constructs an AAPA for $R(\mathcal T)\cap\overline{R(\mathcal T')}$, with complement taken over pairs of infinite words on the two tapes. This maps non-inclusion to nonemptiness; with emptiness as the yes predicate, the same construction reverses the answer.
+
+The [fixed-structure equivalence](aapa-kripke-equivalence.md) specifies what both translations of Theorem 5.2 must preserve. The [local transition formula](local-aapa-transition-formula.md) supplies the one-step base case of the automaton-to-formula direction. The remaining proof steps are the full effective translations in both directions, including the correspondence between parity priorities and fixpoints, and the final reductions. These reductions must show that existentially closing the translated formula tests AAPA nonemptiness both by model checking on a finite Kripke structure representing all input words and by satisfiability over a nonempty set of traces (Theorems 5.3 and 5.4, respectively).
 
 ## Sources
 
