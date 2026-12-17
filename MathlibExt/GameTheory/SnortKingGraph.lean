@@ -15,14 +15,13 @@ import Mathlib.Data.Fin.VecNotation
 /-!
 # Peaceable Kings
 
-The first player wins Snort on the king's graph of an $n \times m$ board with $n, m \ge 1$. The
-king's graph is the strong product of two paths, strong grids are almost opposable, and the first
-player wins Snort on every almost opposable graph.
+The king's graph of an $n \times m$ board is the strong grid $P_n \boxtimes P_m$. For
+$n, m \ge 1$ that grid is almost opposable, which makes Snort on it a first-player win.
 
 ## Main results
 
-- `MetaMathlibExt.snortFirstPlayerWins_kingGraph`: the first player wins Snort on the king's graph
-  of every board with at least one row and one column.
+- `MetaMathlibExt.snortFirstPlayerWins_kingGraph`: Snort on the king's graph of a board with at
+  least one row and one column is a first-player win.
 
 ## Implementation notes
 
