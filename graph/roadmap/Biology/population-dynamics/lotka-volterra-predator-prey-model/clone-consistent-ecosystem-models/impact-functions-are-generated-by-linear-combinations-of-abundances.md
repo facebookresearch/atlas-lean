@@ -27,4 +27,4 @@ The source states the theorem with the coordinatewise sums $\Lambda=\bigcup_{k=1
 
 ## Sources
 
-- Ansmann G, Bollenbach T. Building clone-consistent ecosystem models. *PLoS Computational Biology* 17(2) (2021) e1008635. <https://doi.org/10.1371/journal.pcbi.1008635>. PMCID: PMC7895417. Eqs. (5)-(6), (34)-(37), Methods Theorem 1 with Lemmas 1-3.
+- Ansmann G, Bollenbach T. Building clone-consistent ecosystem models. *PLoS Computational Biology* 17(2) (2021) e1008635. <https://doi.org/10.1371/journal.pcbi.1008635>. PMCID: PMC7895417. Eqs. (5)-(6), (31)-(37), Methods Theorem 1 with Lemmas 1-3.
