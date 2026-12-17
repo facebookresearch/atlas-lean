@@ -7,3 +7,6 @@ Sign, zero, equality, integration and convergence questions for real functions b
 - [Equality of one-variable sine expressions with absolute value is undecidable](equality-of-sine-terms-with-absolute-value.md)
 - [Elementary integrability with absolute value is undecidable](elementary-integrability-with-absolute-value.md)
 - [Convergence of improper integrals of sine expressions is undecidable](convergence-of-improper-integrals-of-sine-terms.md)
+- [Clipped ramp defined by absolute values](absolute-value-clipped-ramp.md)
+- [Clipping the two sign cases of sine expressions](clipping-sine-sign-cases.md)
+- [Elementary meromorphic functions](elementary-meromorphic-function.md)
