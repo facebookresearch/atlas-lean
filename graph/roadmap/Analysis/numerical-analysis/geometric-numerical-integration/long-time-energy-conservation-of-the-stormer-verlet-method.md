@@ -8,7 +8,9 @@ Applying the bound with $N + 2$ in place of $N$ shows that, for every $N$, the e
 
 ## Expansion
 
-A good expansion has separate pages for: the modified differential equation of a one-step method (for a method with the expansion $\Phi_h(y) = y + hf(y) + h^2 d_2(y) + \dots$, the truncated vector field $f + h f_2 + \dots + h^{N-1} f_N$ whose time-$h$ flow agrees with $\Phi_h$ up to $O(h^{N+1})$); the fact that for a symplectic method applied to a Hamiltonian system each truncated modified equation is Hamiltonian, with modified Hamiltonian $\tilde H = H + O(h^2)$ for the second-order Störmer–Verlet method; the local estimate $\tilde H(\Phi_h(y)) - \tilde H(y) = O(h^{N+1})$ on $K$; and the telescoping sum that turns it into the bound above. The exponentially small version needs analytic estimates for an optimally truncated modified equation.
+For the smooth estimate, apply the Hamiltonian modified-equation theorem on $\mathbb R^{2d}$ using the symplecticity of the Störmer–Verlet step. In momentum and position coordinates $y=(p,q)$, expanding the two momentum half-steps and the position step gives the coefficient of $h^2$ as $\tfrac12(-\nabla^2 U(q)M^{-1}p,-M^{-1}\nabla U(q))$. This is the exact-flow coefficient $\tfrac12 DF(y)F(y)$ for $F(p,q)=(-\nabla U(q),M^{-1}p)$, so $H_2$ can be chosen to be zero. The one-step defect and telescoping bounds then give the smooth energy estimate.
+
+For the analytic case, justify a truncation order proportional to $1/h$ that gives a uniform one-step flow error of order $h e^{-c/h}$ on $K$. At that truncation order, establish both $O(h^2)$ closeness of the modified Hamiltonian to $H$ and uniform first-derivative bounds on a neighborhood of $K$. These estimates are needed to telescope the exponentially small energy defects and obtain $C h^2+C_0 e^{-c/h}t$ for $0\le t\le e^{c/h}$, and hence $O(h^2)$ for $0\le t\le e^{c/(2h)}$.
 
 ## Depends on
 
@@ -16,7 +18,12 @@ A good expansion has separate pages for: the modified differential equation of a
 
 ## Proof depends on
 
+
 - [Symplecticity of the Störmer–Verlet method](symplecticity-of-the-stormer-verlet-method.md)
+- [Truncated modified equation of a one-step method](truncated-modified-equation.md)
+- [Hamiltonian structure of truncated modified equations](hamiltonian-modified-equation.md)
+- [One-step defect of the truncated modified Hamiltonian](modified-energy-one-step-defect.md)
+- [Energy error from telescoping one-step defects](telescoping-modified-energy.md)
 
 ## Sources
 
