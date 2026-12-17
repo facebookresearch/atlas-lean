@@ -22,7 +22,7 @@ Fix $Q_h$ [given by the invariant-probability theorem](kakutani-tower-probabilit
 
 - Define $B_D=\bigcup_{k\ge1}\bigcup_{0\le j<k}\{y\in Y:h(y)=k,\ (y,j)\in D\}$ for a measurable set $D\subseteq Y_h$ invariant under $S_h$ (Paulin, 2026–27, correction of Exercise E.18(3), p. 77).
 - Prove that $P(B_D)>0$ whenever $Q_h(D)>0$ (Paulin, 2026–27, correction of Exercise E.18(3), p. 77).
-- Prove that $B_D$ is invariant under $S$ modulo a $P$-null set (Paulin, 2026–27, correction of Exercise E.18(3), p. 77).
+- Prove that $B_D$ is invariant under $S$ modulo a $P$-null set (stated without proof in Paulin, 2026–27, correction of Exercise E.18(3), p. 77).
 - Prove that $Q_h(D)=1$ whenever $P(B_D)=1$ (Paulin, 2026–27, correction of Exercise E.18(3), p. 77).
 
 ## Depends on
