@@ -255,7 +255,7 @@ Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; (62)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
 The finite matrix formulation and the displayed result are derived here. -/
-noncomputable instance physicalConfiguration_decidable (J h : ℝ) (odd : Bool)
+noncomputable instance instDecidablePhysicalConfiguration (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) : Decidable (physicalConfiguration J h odd config) :=
   inferInstanceAs (Decidable
     ((negativeFixedCount (N := N) J h odd + occupationCount config) % 2 =
