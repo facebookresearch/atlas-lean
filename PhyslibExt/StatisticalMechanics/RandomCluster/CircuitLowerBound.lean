@@ -140,6 +140,7 @@ lemma agreeWeightSum_empty (p q : ℝ) (ψ : ConfigSpace (Sym2 V)) :
     · intro h; funext e'; exact h e'
     · rintro rfl; intro e'; rfl
 
+omit [Fintype V] in
 /-- For `e ∉ γ`, projecting off `γ` commutes with setting the value at `e` to `b`. -/
 private lemma projOff_update_of_notMem {e : Sym2 V} {γ : Finset (Sym2 V)} (he : e ∉ γ)
     (ψ : ConfigSpace (Sym2 V)) (b : Bool) :
