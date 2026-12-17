@@ -1334,7 +1334,7 @@ and `0 < x.length + m + a`: the amplitude at `s` is `0` whenever the bit at
 private theorem applyCircuit_kfoldFanoutGates_append_kfoldCopyGates_eq_zero
     {x : List Bool} {m a k : ℕ} {gs : List QGate}
     (hgs : ∀ g ∈ gs, QGateWellFormed (x.length + m + a) g) (hN : 0 < x.length + m + a)
-    (Ψ : Fin (2 ^ (k * m)) → ℂ) {j : ℕ} (hj : j < k + 2)
+    (Ψ : Fin (2 ^ (k * m)) → ℂ) {j : ℕ}
     (s : Fin (2 ^ (x.length + k * m + kfoldAncilla k x.length a)))
     (hs : qBit (kfoldWorkBase k x.length m a + j) s.val = 1) :
     applyCircuit (x.length + k * m + kfoldAncilla k x.length a)
@@ -1422,10 +1422,6 @@ private theorem applyCircuit_kfoldFanoutGates_append_kfoldCopyGates_eq_zero
       have hsplit : kfoldWorkBase k x.length m a + j =
           (x.length + k * m) + (k * (x.length + a) + j) := by
         unfold kfoldWorkBase
-        omega
-      have hjAnc : k * (x.length + a) + j < kfoldAncilla k x.length a := by
-        have hj0 : j < k + 2 := hj
-        unfold kfoldAncilla
         omega
       have hpow : (2 : ℕ) ^ ((x.length + k * m) + (k * (x.length + a) + j)) =
           2 ^ (x.length + k * m) * 2 ^ (k * (x.length + a) + j) :=
@@ -1751,13 +1747,9 @@ theorem acceptProb_applyCircuit_kfoldGates {x : List Bool} {m a k T : ℕ} {gs :
     · rw [kfoldCounterLayout_last] at ht
       unfold kfoldTarget at ht
       exact applyCircuit_kfoldFanoutGates_append_kfoldCopyGates_eq_zero hgs hN Ψ
-        (j := k + 1) (by omega) s ht
+        (j := k + 1) s ht
     · rw [kfoldCounterLayout_natAdd] at hj
-      have hj2 : j.val < k + 2 := by
-        have hlt := j.isLt
-        simp only [QuantumGates.thresholdWork] at hlt
-        omega
-      exact applyCircuit_kfoldFanoutGates_append_kfoldCopyGates_eq_zero hgs hN Ψ hj2 s hj
+      exact applyCircuit_kfoldFanoutGates_append_kfoldCopyGates_eq_zero hgs hN Ψ s hj
   have hread :=
     acceptProb_applyCircuit_thresholdCounterGates_outputSwap (T := T)
       hL hLN htgt _ hφ
