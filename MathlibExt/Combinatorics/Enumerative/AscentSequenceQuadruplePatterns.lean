@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.Combinatorics.Enumerative.RascalWords
+import Mathlib.Data.List.Basic
 import Mathlib.Data.List.GetD
 
 /-!
@@ -62,6 +63,45 @@ Section 1. -/
 public def ContainsPattern (w p : List ℕ) : Prop :=
   ∃ s : List ℕ, s.Sublist w ∧ s.length = p.length ∧
     ∀ i < p.length, ∀ j < p.length, (s.getD i 0 < s.getD j 0 ↔ p.getD i 0 < p.getD j 0)
+
+section
+
+open List
+
+/-- A word contains a pattern `[x, y, z]` of length three if and only if it has a
+subsequence `[a, b, c]` whose entries compare pairwise as those of `[x, y, z]` do. -/
+theorem containsPattern_triple_iff {w : List ℕ} {x y z : ℕ} :
+    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
+      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧ (c < a ↔ z < x) ∧
+        (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
+  constructor
+  · rintro ⟨s, hs, hl, ho⟩
+    obtain ⟨a, b, c, rfl⟩ : ∃ a b c, s = [a, b, c] := by
+      exact List.length_eq_three.mp hl
+    refine ⟨a, b, c, hs, ?_⟩
+    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at ho
+    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
+  · rintro ⟨a, b, c, hs, ho⟩
+    refine ⟨[a, b, c], hs, rfl, ?_⟩
+    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
+    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
+
+/-- A subsequence `[a, b, c]` of `u ++ v` lies in `u`, takes `a, b` from `u` and `c` from `v`,
+takes `a` from `u` and `b, c` from `v`, or lies in `v`. -/
+theorem triple_sublist_append_iff {a b c : ℕ} {u v : List ℕ} :
+    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
+      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
+  rw [sublist_append_iff]
+  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm, or_assoc]
+
+/-- A subsequence `[a, b]` of `u ++ v` lies in `u`, takes `a` from `u` and `b` from `v`, or lies
+in `v`. -/
+theorem pair_sublist_append_iff {a b : ℕ} {u v : List ℕ} :
+    [a, b] <+ u ++ v ↔ [a, b] <+ u ∨ (a ∈ u ∧ b ∈ v) ∨ [a, b] <+ v := by
+  rw [sublist_append_iff]
+  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm]
+
+end
 
 /-- **The thirteen patterns of length three.** The set of patterns of length three consists of
 the thirteen words $000$, $001$, $010$, $011$, $012$, $021$, $100$, $101$, $102$, $110$, $120$,

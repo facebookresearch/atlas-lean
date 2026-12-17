@@ -259,12 +259,6 @@ private theorem noTriple_iff_count {w : List ℕ} : NoTriple w ↔ ∀ a, w.coun
     have := h a
     omega
 
-private theorem triple_append {a b c : ℕ} {u v : List ℕ} :
-    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
-      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm, or_assoc]
-
 private theorem avoid_q_of_form {t : List ℕ}
     (ht : (0 :: t).Pairwise (· ≤ ·)) (h0 : NoTriple ((0 :: t) ++ [0])) :
     Avoid .q ((0 :: t) ++ [0]) := by
@@ -272,7 +266,7 @@ private theorem avoid_q_of_form {t : List ℕ}
   have hn : ¬ (a = b ∧ b = c) := by
     rintro ⟨rfl, rfl⟩
     exact h0 hsub
-  rcases triple_append.mp hsub with h | ⟨_, hc⟩ | ⟨_, h⟩ | h
+  rcases triple_sublist_append_iff.mp hsub with h | ⟨_, hc⟩ | ⟨_, h⟩ | h
   · have hn0 : NoTriple (0 :: t) := by
       intro a ha
       exact h0 (ha.trans (sublist_append_left _ _))
@@ -339,7 +333,7 @@ private theorem avoid_pr_of_form {s : Variant} {k : ℕ} {t : List ℕ}
   have hn : ¬ (a = b ∧ b = c) := by
     rintro ⟨rfl, rfl⟩
     exact h0 hsub
-  rcases triple_append.mp hsub with hx | ⟨hx, hc⟩ | ⟨ha, hx⟩ | hx
+  rcases triple_sublist_append_iff.mp hsub with hx | ⟨hx, hc⟩ | ⟨ha, hx⟩ | hx
   · have ha := mem_descentPrefix_le_one (hx.subset (by simp : a ∈ [a, b, c]))
     have hb := mem_descentPrefix_le_one (hx.subset (by simp : b ∈ [a, b, c]))
     have hc := mem_descentPrefix_le_one (hx.subset (by simp : c ∈ [a, b, c]))
