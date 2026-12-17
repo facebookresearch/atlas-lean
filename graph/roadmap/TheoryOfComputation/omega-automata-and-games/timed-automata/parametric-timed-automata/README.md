@@ -19,3 +19,7 @@ Timed automata with parameters in place of constants: emptiness and universality
 - [TCTL emptiness is undecidable for bounded parametric timed automata with parameters only in upper-bound invariants](tctl-emptiness-is-undecidable-for-bounded-parame.md)
 - [Moving edge guards to intermediate location invariants](guard-to-invariant-transformation.md)
 - [Guard splitting preserves finite runs at original locations](guard-splitting-finite-run-correspondence.md)
+- [The increment gadget in the PTA EF-universality reduction](pta-universality-increment-gadget.md)
+- [An encodable increment completes with the updated counter values](pta-increment-normal-exit.md)
+- [The increment error edge has a non-strict threshold](pta-increment-error-exit.md)
+- [Direct error reachability at the initial location of the EF reduction](pta-universality-initial-error-edges.md)
