@@ -970,6 +970,21 @@ omit [Fintype E] in
   exact sharedEdges_fixedListOrder R.toList R.nodup_toList base
 
 omit [Fintype E] in
+/-- If `known` agrees with `base` off `R`, then setting `known` at `e` to `b = base e` gives
+a configuration that agrees with `base` off `R.erase e`. -/
+private lemma update_eq_off_erase {known base : ConfigSpace E} {R : Finset E} {e : E}
+    {b : Bool} (hknown : ∀ z, z ∉ R → known z = base z) (hb : base e = b) :
+    ∀ z, z ∉ R.erase e → Function.update known e b z = base z := by
+  intro z hz
+  by_cases hze : z = e
+  · subst z
+    simp [hb]
+  · rw [Function.update_of_ne hze]
+    apply hknown z
+    intro hzR
+    exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+
+omit [Fintype E] in
 lemma sharedEdges_extendDecisionTree (T : DecisionTree E) (known base : ConfigSpace E)
     (R : Finset E) (hknown : ∀ z, z ∉ R → known z = base z) :
     sharedEdges (extendDecisionTree T known R) base = T.queried base ∩ R := by
@@ -982,16 +997,7 @@ lemma sharedEdges_extendDecisionTree (T : DecisionTree E) (known base : ConfigSp
         by_cases hb : base e
         · simp only [sharedEdges, hb, ite_true, Bool.false_eq_true, ite_false,
             DecisionTree.queried]
-          have hk : ∀ z, z ∉ R.erase e →
-              Function.update known e true z = base z := by
-            intro z hz
-            by_cases hze : z = e
-            · subst z
-              simp [hb]
-            · rw [Function.update_of_ne hze]
-              apply hknown z
-              intro hzR
-              exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+          have hk := update_eq_off_erase hknown hb
           rw [iho (Function.update known e true) (R.erase e) hk]
           ext z
           simp only [Finset.mem_insert, Finset.mem_inter, Finset.mem_erase]
@@ -1007,16 +1013,7 @@ lemma sharedEdges_extendDecisionTree (T : DecisionTree E) (known base : ConfigSp
         · have hb' : base e = false := Bool.eq_false_of_not_eq_true hb
           simp only [sharedEdges, hb, Bool.false_eq_true, ite_false,
             DecisionTree.queried]
-          have hk : ∀ z, z ∉ R.erase e →
-              Function.update known e false z = base z := by
-            intro z hz
-            by_cases hze : z = e
-            · subst z
-              simp [hb']
-            · rw [Function.update_of_ne hze]
-              apply hknown z
-              intro hzR
-              exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+          have hk := update_eq_off_erase hknown hb'
           rw [ihc (Function.update known e false) (R.erase e) hk]
           ext z
           simp only [Finset.mem_insert, Finset.mem_inter, Finset.mem_erase]
@@ -1406,29 +1403,11 @@ lemma sharedEdges_extendDecisionTreeAt_eq_empty_of_card_le (t : ℕ)
           omega
         by_cases hb : base e
         · simp only [sharedEdges, hb, ite_true, ht, decide_true]
-          have hk : ∀ z, z ∉ R.erase e →
-              Function.update known e true z = base z := by
-            intro z hz
-            by_cases hze : z = e
-            · subst z
-              simp [hb]
-            · rw [Function.update_of_ne hze]
-              apply hknown z
-              intro hzR
-              exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+          have hk := update_eq_off_erase hknown hb
           exact iho (t - 1) (Function.update known e true) (R.erase e) hk hchild
         · have hb' : base e = false := Bool.eq_false_of_not_eq_true hb
           simp only [sharedEdges, hb, Bool.false_eq_true, ite_false, ht, decide_true]
-          have hk : ∀ z, z ∉ R.erase e →
-              Function.update known e false z = base z := by
-            intro z hz
-            by_cases hze : z = e
-            · subst z
-              simp [hb']
-            · rw [Function.update_of_ne hze]
-              apply hknown z
-              intro hzR
-              exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+          have hk := update_eq_off_erase hknown hb'
           exact ihc (t - 1) (Function.update known e false) (R.erase e) hk hchild
       · rw [dite_eq_right he]
         have hkb : known e = base e := hknown e he
@@ -1459,32 +1438,14 @@ lemma sharedEdges_extendDecisionTreeAt_succ_subset (t : ℕ)
       by_cases he : e ∈ R
       · simp only [he, dite_eq_left]
         by_cases hb : base e
-        · have hk : ∀ z, z ∉ R.erase e →
-              Function.update known e true z = base z := by
-            intro z hz
-            by_cases hze : z = e
-            · subst z
-              simp [hb]
-            · rw [Function.update_of_ne hze]
-              apply hknown z
-              intro hzR
-              exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+        · have hk := update_eq_off_erase hknown hb
           cases t with
           | zero => simp [sharedEdges, hb]
           | succ t =>
               simpa [sharedEdges, hb, Nat.add_assoc] using
                 iho t (Function.update known e true) (R.erase e) hk
         · have hb' : base e = false := Bool.eq_false_of_not_eq_true hb
-          have hk : ∀ z, z ∉ R.erase e →
-              Function.update known e false z = base z := by
-            intro z hz
-            by_cases hze : z = e
-            · subst z
-              simp [hb']
-            · rw [Function.update_of_ne hze]
-              apply hknown z
-              intro hzR
-              exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+          have hk := update_eq_off_erase hknown hb'
           cases t with
           | zero => simp [sharedEdges, hb]
           | succ t =>
@@ -4969,14 +4930,8 @@ lemma targetProb_eq_condMass_core (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0
     targetProb μ F base target S = condMass μ F target target := by
   induction S generalizing F base with
   | done =>
-      have hFu : F = Finset.univ := by
-        apply Finset.eq_univ_iff_forall.mpr
-        intro e
-        by_contra he
-        have : e ∈ (∅ : Finset E) := by
-          rw [hR]
-          exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ e, he⟩
-        simp at this
+      have hFu : F = Finset.univ :=
+        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
       subst F
       unfold targetProb condMass
       rw [ite_eq_left (agree_self Finset.univ target), condNorm_univ]
@@ -5132,14 +5087,8 @@ lemma pathProb_eq_condMass (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ �
     pathProb μ F driver target S = condMass μ F target target := by
   induction S generalizing F with
   | done =>
-      have hFu : F = Finset.univ := by
-        apply Finset.eq_univ_iff_forall.mpr
-        intro e
-        by_contra he
-        have : e ∈ (∅ : Finset E) := by
-          rw [hR]
-          exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ e, he⟩
-        simp at this
+      have hFu : F = Finset.univ :=
+        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
       subst F
       unfold pathProb condMass
       rw [ite_eq_left (agree_self Finset.univ target), condNorm_univ]
