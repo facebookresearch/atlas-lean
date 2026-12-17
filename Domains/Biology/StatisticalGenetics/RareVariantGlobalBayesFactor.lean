@@ -192,15 +192,30 @@ private lemma modelWeight_sum (p : ℕ) (r : Fin p → ℝ) :
   rw [hpow] at h
   simpa only [add_sub_cancel, Finset.prod_const_one, ← modelWeight_split] using h.symm
 
+/-- The logistic likelihood has norm at most one. -/
+private lemma likelihood_norm_le_one (p n k : ℕ) (x : Fin n → Fin p → Fin 3)
+    (z : Fin n → Fin k → ℝ) (y : Fin n → Bool) (γ : Finset (Fin p)) (θ : Parameters p k) :
+    ‖logisticLikelihood p n k x z y γ θ‖ ≤ 1 := by
+  rw [Real.norm_eq_abs, abs_of_pos (likelihood_pos p n k x z y γ θ)]
+  exact likelihood_le_one p n k x z y γ θ
+
 private lemma likelihood_integrable (p n k : ℕ) (x : Fin n → Fin p → Fin 3)
     (z : Fin n → Fin k → ℝ) (y : Fin n → Bool) (γ : Finset (Fin p))
     (ν : Measure (Parameters p k)) [IsFiniteMeasure ν] :
-    Integrable (logisticLikelihood p n k x z y γ) ν := by
-  refine (integrable_const (1 : ℝ)).mono'
-    (likelihood_continuous p n k x z y γ).measurable.aestronglyMeasurable ?_
-  filter_upwards with θ
-  rw [Real.norm_eq_abs, abs_of_pos (likelihood_pos p n k x z y γ θ)]
-  exact likelihood_le_one p n k x z y γ θ
+    Integrable (logisticLikelihood p n k x z y γ) ν :=
+  Integrable.of_bound (likelihood_continuous p n k x z y γ).measurable.aestronglyMeasurable 1
+    (ae_of_all _ fun θ => likelihood_norm_le_one p n k x z y γ θ)
+
+/-- The integral of an everywhere-positive integrable function against a probability measure
+is positive. -/
+private lemma integral_pos_of_forall_pos {α : Type*} [MeasurableSpace α] (ν : Measure α)
+    [IsProbabilityMeasure ν] (f : α → ℝ) (hf : ∀ a, 0 < f a) (hint : Integrable f ν) :
+    0 < ∫ a, f a ∂ν := by
+  rw [integral_pos_iff_support_of_nonneg (fun a => (hf a).le) hint]
+  have hs : Function.support f = Set.univ := by
+    ext a
+    simp [(hf a).ne']
+  simp [hs]
 
 private lemma modelEvidence_pos (p n k : ℕ) (x : Fin n → Fin p → Fin 3)
     (z : Fin n → Fin k → ℝ) (y : Fin n → Bool)
@@ -208,13 +223,8 @@ private lemma modelEvidence_pos (p n k : ℕ) (x : Fin n → Fin p → Fin 3)
     (hμ : ∀ γ, IsProbabilityMeasure (μ γ)) (γ : Finset (Fin p)) :
     0 < modelEvidence p n k x z y μ γ := by
   let := hμ γ
-  rw [modelEvidence, integral_pos_iff_support_of_nonneg
-    (fun θ => (likelihood_pos p n k x z y γ θ).le)
-    (likelihood_integrable p n k x z y γ (μ γ))]
-  have hs : Function.support (logisticLikelihood p n k x z y γ) = Set.univ := by
-    ext θ
-    simp [(likelihood_pos p n k x z y γ θ).ne']
-  simp [hs]
+  exact integral_pos_of_forall_pos (μ γ) (logisticLikelihood p n k x z y γ)
+    (likelihood_pos p n k x z y γ) (likelihood_integrable p n k x z y γ (μ γ))
 
 private lemma jointLikelihood_measurable (p n k : ℕ) (x : Fin n → Fin p → Fin 3)
     (z : Fin n → Fin k → ℝ) (y : Fin n → Bool) :
@@ -226,12 +236,9 @@ private lemma jointLikelihood_measurable (p n k : ℕ) (x : Fin n → Fin p → 
 private lemma jointLikelihood_integrable (p n k : ℕ) (x : Fin n → Fin p → Fin 3)
     (z : Fin n → Fin k → ℝ) (y : Fin n → Bool)
     (ν : Measure (Finset (Fin p) × Parameters p k)) [IsFiniteMeasure ν] :
-    Integrable (fun s => logisticLikelihood p n k x z y s.1 s.2) ν := by
-  refine (integrable_const (1 : ℝ)).mono'
-    (jointLikelihood_measurable p n k x z y).aestronglyMeasurable ?_
-  filter_upwards with s
-  rw [Real.norm_eq_abs, abs_of_pos (likelihood_pos p n k x z y s.1 s.2)]
-  exact likelihood_le_one p n k x z y s.1 s.2
+    Integrable (fun s => logisticLikelihood p n k x z y s.1 s.2) ν :=
+  Integrable.of_bound (jointLikelihood_measurable p n k x z y).aestronglyMeasurable 1
+    (ae_of_all _ fun s => likelihood_norm_le_one p n k x z y s.1 s.2)
 
 private lemma alternativeEvidence_eq_sum (p n k : ℕ) (x : Fin n → Fin p → Fin 3)
     (z : Fin n → Fin k → ℝ) (y : Fin n → Bool)
@@ -289,15 +296,10 @@ private lemma alternativeEvidence_pos (p n k : ℕ) (x : Fin n → Fin p → Fin
     (hw : ∀ γ, 0 ≤ w γ) (hwsum : ∑ γ, w γ = 1) :
     0 < alternativeEvidence p n k x z y w μ := by
   let := alternativePrior_probability p k μ hμ w hw hwsum
-  unfold alternativeEvidence
-  rw [integral_pos_iff_support_of_nonneg
-    (fun s : Finset (Fin p) × Parameters p k => (likelihood_pos p n k x z y s.1 s.2).le)
-    (jointLikelihood_integrable p n k x z y (alternativePrior p k w μ))]
-  have hs : Function.support (fun s : Finset (Fin p) × Parameters p k =>
-      logisticLikelihood p n k x z y s.1 s.2) = Set.univ := by
-    ext s
-    simp [(likelihood_pos p n k x z y s.1 s.2).ne']
-  simp [hs]
+  exact integral_pos_of_forall_pos (alternativePrior p k w μ)
+    (fun s => logisticLikelihood p n k x z y s.1 s.2)
+    (fun s => likelihood_pos p n k x z y s.1 s.2)
+    (jointLikelihood_integrable p n k x z y (alternativePrior p k w μ))
 
 private lemma denominator_pos (a b π₀ : ℝ) (ha : 0 < a) (hb : 0 < b)
     (hπ₀ : π₀ ∈ Set.Icc (0 : ℝ) 1) : 0 < π₀ * a + (1 - π₀) * b := by
@@ -309,12 +311,10 @@ private lemma denominator_pos (a b π₀ : ℝ) (ha : 0 < a) (hb : 0 < b)
 private lemma hypothesisLikelihood_integrable (p n k : ℕ)
     (x : Fin n → Fin p → Fin 3) (z : Fin n → Fin k → ℝ) (y : Fin n → Bool)
     (ν : Measure (Bool × (Finset (Fin p) × Parameters p k))) [IsFiniteMeasure ν] :
-    Integrable (fun s => logisticLikelihood p n k x z y s.2.1 s.2.2) ν := by
-  refine (integrable_const (1 : ℝ)).mono'
-    ((jointLikelihood_measurable p n k x z y).comp measurable_snd).aestronglyMeasurable ?_
-  filter_upwards with s
-  rw [Real.norm_eq_abs, abs_of_pos (likelihood_pos p n k x z y s.2.1 s.2.2)]
-  exact likelihood_le_one p n k x z y s.2.1 s.2.2
+    Integrable (fun s => logisticLikelihood p n k x z y s.2.1 s.2.2) ν :=
+  Integrable.of_bound
+    ((jointLikelihood_measurable p n k x z y).comp measurable_snd).aestronglyMeasurable 1
+    (ae_of_all _ fun s => likelihood_norm_le_one p n k x z y s.2.1 s.2.2)
 
 private lemma alternativeIndicator_integrable (p n k : ℕ)
     (x : Fin n → Fin p → Fin 3) (z : Fin n → Fin k → ℝ) (y : Fin n → Bool)
@@ -328,11 +328,9 @@ private lemma alternativeIndicator_integrable (p n k : ℕ)
     cases b
     · exact measurable_const
     · exact jointLikelihood_measurable p n k x z y
-  refine (integrable_const (1 : ℝ)).mono' hm.aestronglyMeasurable ?_
-  filter_upwards with s
+  refine Integrable.of_bound hm.aestronglyMeasurable 1 (ae_of_all _ fun s => ?_)
   split
-  · rw [Real.norm_eq_abs, abs_of_pos (likelihood_pos p n k x z y s.2.1 s.2.2)]
-    exact likelihood_le_one p n k x z y s.2.1 s.2.2
+  · exact likelihood_norm_le_one p n k x z y s.2.1 s.2.2
   · simp
 
 private lemma posterior_bayesFactor (p n k : ℕ) (x : Fin n → Fin p → Fin 3)
@@ -547,13 +545,7 @@ private lemma scalar_covariance_eigenvalue (p : ℕ) (γ : Finset (Fin p)) (σ2 
     (he : Matrix.mulVec (coefficientCovariance p γ σ2) v = eig • v) : eig = σ2 := by
   classical
   rw [coefficientCovariance_eq p γ σ2 hσ2, Matrix.smul_mulVec, Matrix.one_mulVec] at he
-  have hex : ∃ i, v i ≠ 0 := by
-    by_contra! h
-    exact hv (funext h)
-  obtain ⟨i, hi⟩ := hex
-  have h := congrFun he i
-  simp only [Pi.smul_apply, smul_eq_mul] at h
-  exact (mul_right_cancel₀ hi h).symm
+  exact (smul_left_injective ℝ hv he).symm
 
 private lemma variancePrior_properties (shape rate lower upper : ℝ)
     (hshape : 0 < shape) (hrate : 0 < rate) (hlower : 0 < lower)
@@ -935,13 +927,7 @@ public theorem globalBayesFactor_eq_mixture_and_posterior
   · intro γ eig v hv he
     rw [marginalCoefficientCovariance_eq p k shape rate lower upper
       hshape hrate hlower hinterval γ, Matrix.smul_mulVec, Matrix.one_mulVec] at he
-    have hex : ∃ i, v i ≠ 0 := by
-      by_contra! h
-      exact hv (funext h)
-    obtain ⟨i, hi⟩ := hex
-    have h := congrFun he i
-    simp only [Pi.smul_apply, smul_eq_mul] at h
-    have heig := (mul_right_cancel₀ hi h).symm
+    have heig := (smul_left_injective ℝ hv he).symm
     simpa [heig] using varianceMean_bounds shape rate lower upper
       hshape hrate hlower hinterval
   · exact fun q => modelWeight_sum q _

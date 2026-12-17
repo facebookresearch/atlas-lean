@@ -244,21 +244,20 @@ private theorem rot_run (n : ℕ) (w : W) (hd : w.degree = unary (n + 1)) (v : B
       ⟨some (.inv .init), u,
         st { w with rotation := table (finRotate (n + 1)) ++ w.rotation }⟩ := by
   obtain ⟨u, hr⟩ := Rotation.run_append n w.rotation v
-  refine ⟨u, ClosestValidityTools.embed_to embeds_rot hr ?_ ?_ ?_⟩
-  · intro k
+  have agreeRotationBoundary (x : List Bool) :
+      Agree rotEmb (Rotation.boundary (n + 1) x) (st { w with rotation := x }) := by
+    intro k
     cases k with
     | temp | output => simp [rotEmb, rekey, baseEmb, st, Rotation.boundary, Rotation.st]
     | identity j => cases j <;> simp [rotEmb, rekey, baseEmb, st, hd, Rotation.boundary,
         Rotation.st, PermutationIdentityTable.boundary, PermutationIdentityTable.st]
-  · intro k
-    cases k with
-    | temp | output => simp [rotEmb, rekey, baseEmb, st, Rotation.boundary, Rotation.st]
-    | identity j => cases j <;> simp [rotEmb, rekey, baseEmb, st, hd, Rotation.boundary,
-        Rotation.st, PermutationIdentityTable.boundary, PermutationIdentityTable.st]
-  · intro k hk
-    cases k <;> try rfl
-    · exact False.elim (hk .output rfl)
-    · rename_i j; cases j <;> rfl
+  refine ⟨u, ClosestValidityTools.embed_to embeds_rot hr
+    (agreeRotationBoundary w.rotation)
+    (agreeRotationBoundary (table (finRotate (n + 1)) ++ w.rotation)) ?_⟩
+  intro k hk
+  cases k <;> try rfl
+  · exact False.elim (hk .output rfl)
+  · rename_i j; cases j <;> rfl
 
 private theorem inv_run {m : ℕ} (p : Equiv.Perm (Fin m)) (w : W)
     (hd : w.degree = unary m) (hp : w.anchored = table p) (v : Bool) :
@@ -266,8 +265,9 @@ private theorem inv_run {m : ℕ} (p : Equiv.Perm (Fin m)) (w : W)
       ⟨some (.inv .init), v, st w⟩
       ⟨some (.comp false .copy), u, st { w with inverse := table p⁻¹ ++ w.inverse }⟩ := by
   obtain ⟨u, hr⟩ := PermutationTableInverse.run_append p w.inverse v
-  refine ⟨u, ClosestValidityTools.embed_to embeds_inv hr ?_ ?_ ?_⟩
-  · intro k
+  have agreeInverseBoundary (x : List Bool) :
+      Agree invEmb (PermutationTableInverse.boundary p x) (st { w with inverse := x }) := by
+    intro k
     cases k with
     | degree | clock | temp | accumulator | output =>
       simp [invEmb, rekey, baseEmb, st, hd, PermutationTableInverse.boundary,
@@ -280,23 +280,13 @@ private theorem inv_run {m : ℕ} (p : Equiv.Perm (Fin m)) (w : W)
         | word s | work s => cases s <;> rfl
       cases j <;> simp [invEmb, rekey, baseEmb, st, hp, PermutationTableInverse.boundary,
         PermutationTableInverse.st, PermutationTableInverse.FindPosition.st, h]
-  · intro k
-    cases k with
-    | degree | clock | temp | accumulator | output =>
-      simp [invEmb, rekey, baseEmb, st, hd, PermutationTableInverse.boundary,
-        PermutationTableInverse.st]
-    | find j =>
-      have h (t : DensestKSubgraph.Internal.KeepOrder.K) :
-          DensestKSubgraph.Internal.KeepOrder.st [] [] [] [] t = [] := by
-        cases t with
-        | temp => rfl
-        | word s | work s => cases s <;> rfl
-      cases j <;> simp [invEmb, rekey, baseEmb, st, hp, PermutationTableInverse.boundary,
-        PermutationTableInverse.st, PermutationTableInverse.FindPosition.st, h]
-  · intro k hk
-    cases k <;> try rfl
-    · exact False.elim (hk .output rfl)
-    · rename_i j; cases j <;> rfl
+  refine ⟨u, ClosestValidityTools.embed_to embeds_inv hr
+    (agreeInverseBoundary w.inverse)
+    (agreeInverseBoundary (table p⁻¹ ++ w.inverse)) ?_⟩
+  intro k hk
+  cases k <;> try rfl
+  · exact False.elim (hk .output rfl)
+  · rename_i j; cases j <;> rfl
 
 def dest (b : Bool) (w : W) : List Bool := if b then w.output else w.product
 
