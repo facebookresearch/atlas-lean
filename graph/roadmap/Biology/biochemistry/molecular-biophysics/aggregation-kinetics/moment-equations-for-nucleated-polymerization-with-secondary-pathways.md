@@ -20,13 +20,13 @@ After substituting $m = m_{\mathrm{tot}} - M$, the right-hand sides depend only 
 
 ## Remarks
 
-The source's claims beyond the statement above. Section II: "The basic nucleation-elongation-fragmentation kinetics of an ensemble of polymers is governed by the master equation for the time evolution of the concentrations $f(t, j)$ of chains of length $j$:"
+The source's claims beyond the statement above. Section II: for a polymer ensemble, the basic kinetics of nucleation, elongation and fragmentation follow a master equation giving the time course of $f(t, j)$, the concentration of length-$j$ chains:
 
 $$\partial_t f(t, j) = 2m(t)k_+f(t, j-1) - 2m(t)k_+f(t, j) + 2k_{\mathrm{off}}f(t, j+1) - 2k_{\mathrm{off}}f(t, j) - k_-(j-1)f(t, j) + 2k_-\sum_{i=j+1}^\infty f(t, i) + k_2m(t)^{n_2}\sum_{i=n_c}^\infty i f(t, i)\,\delta_{j,n_2} + k_nm(t)^{n_c}\delta_{j,n_c}$$
 
 $$\frac{dm(t)}{dt} = -\frac{d}{dt}\Bigl[\sum_{j=n_c}^\infty j\cdot f(t, j)\Bigr]$$
 
-(Eqs. (2) and (3)). Section II A: "The kinetic equations for the first two moments, the number and mass concentrations [Eqs. (4) and (5)] can be found by taking the sum over $j$ from $n_c$ to $\infty$ on both sides of Eq. (2)"; after Eq. (6): "where the contribution ~ $k_{\mathrm{off}} f(t, n_c)$ to the growth kinetics due to the destruction of fibrils through depolymerisation, $k_{\mathrm{off}}$, has been neglected in front of the creation of new seeds through primary and secondary nucleation"; and before Eq. (7): "The equation governing the dynamics of $M(t)$ can be found similarly".
+(Eqs. (2) and (3)). Section II A: summing each side of Eq. (2) over $j$ from $n_c$ to $\infty$ gives the kinetic equations of the two lowest moments (the number and the mass concentrations; Eqs. (4) and (5)); after Eq. (6), the contribution ~ $k_{\mathrm{off}} f(t, n_c)$ that fibrils destroyed by depolymerisation, $k_{\mathrm{off}}$, add to the kinetics of growth is neglected beside the formation of new seeds by nucleation, primary and secondary; and before Eq. (7), the equation for how $M(t)$ evolves is obtained in the same way.
 
 ## Sources
 

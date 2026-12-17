@@ -17,7 +17,7 @@ $$\Pr_{\mathrm{case}}(A) = \frac{\mathbb{E}[e^{T}\, \mathbf{1}_A]}{\mathbb{E}[e^
 
 The source's claims beyond the statement above.
 
-- Chatterjee, Shi and García-Closas (2016), Box 2: "Intuitively, the covariance term $c$ will increase as the $\mathrm{PRS}_E$ includes more ‘signal’ terms that contribute to true genetic risk ($\mathrm{PRS}_T$) irrespective of the inclusion of ‘noise’ terms that are unrelated to the $\mathrm{PRS}_T$. However, inclusion of more noise terms will increase the variance of $\mathrm{PRS}_E$ ($s^2$) and will thus dilute the discrimination of the distribution between cases and controls."
+- Chatterjee, Shi and García-Closas (2016), Box 2: one expects the covariance term $c$ to grow as $\mathrm{PRS}_E$ takes in more signal terms, those contributing to the true genetic risk ($\mathrm{PRS}_T$), whatever noise terms unrelated to $\mathrm{PRS}_T$ it also includes; but adding noise terms raises the variance of $\mathrm{PRS}_E$ ($s^2$) and so weakens how well its distribution discriminates cases from controls.
 
 ## Proof sketch
 

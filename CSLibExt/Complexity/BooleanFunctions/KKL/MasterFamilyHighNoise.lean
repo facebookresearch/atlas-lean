@@ -89,7 +89,7 @@ theorem mfp2_noiseGap_pos {p u : ℝ} (hp : 1 / 2 < p) (_hp1 : p < 1) (_hu0 : 0 
   have hne : (1 - 2 * p) ≠ 0 := by intro h; nlinarith [h]
   positivity
 
-theorem mfp2_summed_highNoise [Nonempty ι] {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+theorem mfp2_summed_highNoise {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (φ : ConfigSpace ι → Bool) {u : ℝ}
     (Hper : ∀ e : ι,
       (∑ S ∈ univ.filter (fun S : Finset ι => e ∈ S),
@@ -187,7 +187,7 @@ theorem mfp2_openResidue_of_perCoordHighNoise {q : ℝ} (H : mfp2_PerCoordHighNo
   have hp0 : 0 < p := by have := hp.1; linarith
   exact mfp2_master_of_perCoordHighNoise hp0 hp1 φ hu0 hu1 (fun e => H p hp hp1 φ u hu0 hu1 e)
 
-theorem mfp2_perCoordHighNoise_half [Nonempty ι] (φ : ConfigSpace ι → Bool)
+theorem mfp2_perCoordHighNoise_half (φ : ConfigSpace ι → Bool)
     {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) (e : ι) :
     (∑ S ∈ univ.filter (fun S : Finset ι => e ∈ S),
         (1 - u) ^ (S.erase e).card * (ptn_coeff (1 / 2 : ℝ) (fun ω => if φ ω then (1 : ℝ) else 0) S
