@@ -18,13 +18,19 @@ Without these fairness conditions, the same paper reduces both problems to games
 
 ## Proof depends on
 
-None.
+
+- [State reachability in a perfect channel system](perfect-channel-state-reachability.md)
+- [Channel-control gadgets for the update-fair TSO construction](tso-channel-control-gadgets.md)
+- [The normal message-rotation path in the TSO channel simulation](tso-channel-rotation-path.md)
+- [The guarded first process in the process-fair TSO construction](tso-receive-rotation-guard.md)
 
 ## Expansion
 
-Both proofs reduce from state reachability in perfect channel systems, finite-state machines with an unbounded reliable FIFO channel, which is undecidable. The buffer of one process stores the channel contents; a protocol between two processes rotates messages through the buffer and memory using memory fences and an auxiliary variable, so that each channel message is received once and only once. The fairness conditions are what forces the opponent to complete each rotation, so that the game simulates the channel system faithfully, and the winning condition is induced by the final states of the channel system.
+Both reductions start from state reachability in a perfect channel system. The linked page defines the problem and its reliable FIFO semantics; the undecidability proof remains a separate prerequisite, cited but not given in Section 2.
 
-A good expansion links pages for the undecidability of the channel-system problem the reduction starts from, and for the rotation protocol that lets one process buffer simulate the channel.
+The gadget pages specify how the first process enqueues channel messages, how the helper moves them through shared memory using an auxiliary flag and fences, and how the process-fair first process reads a transition identifier and guards against a rotation outside a matching receive. The remaining simulation argument must relate the initial channel and each simulated configuration to the first process’s FIFO buffer and the values temporarily in shared memory. It must account for the helper’s violation transitions and show that completed simulations preserve FIFO order, admit exactly one rotation per simulated receive, and neither discard nor duplicate a message.
+
+The two forcing arguments are distinct. In Section 7, identify the deadlocked process turns at which update fairness forces the update player to make progress. In Section 8, integrate the one-state transition writers on the shared variable $z$, the guarded first process, and the helper into the game, then show that process fairness lets the update player select channel edges and force the process player to complete their simulation. For each construction, establish the winning-strategy correspondence, including the outcomes for protocol deviations and how the designated channel state induces the reachability or safety objective.
 
 ## Sources
 
