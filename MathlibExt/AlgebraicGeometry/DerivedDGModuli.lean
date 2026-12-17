@@ -67,18 +67,9 @@ instance : Category (LargeDGCategory k) where
   Hom C D := EnrichedFunctor (Cochains k) C D
   id C := EnrichedFunctor.id (Cochains k) C
   comp f g := f.comp (Cochains k) g
-  id_comp f := by
-    apply EnrichedFunctor.ext (Cochains k) (fun _ => rfl)
-    intro X Y
-    simp [EnrichedFunctor.comp]
-  comp_id f := by
-    apply EnrichedFunctor.ext (Cochains k) (fun _ => rfl)
-    intro X Y
-    simp [EnrichedFunctor.comp]
-  assoc f g h := by
-    apply EnrichedFunctor.ext (Cochains k) (fun _ => rfl)
-    intro X Y
-    simp [EnrichedFunctor.comp]
+  id_comp f := EnrichedFunctor.id_comp f
+  comp_id f := EnrichedFunctor.comp_id f
+  assoc f g h := EnrichedFunctor.comp_assoc f g h
 
 /-- Literal Hom from every actual DG resolution term to the given enhanced category. -/
 def dgMapping {T : DGCat k} (R : DGFrame k T)
@@ -89,18 +80,14 @@ def dgMapping {T : DGCat k} (R : DGFrame k T)
     ext g
     change (R.diagram.map (𝟙 n).unop).comp (Cochains k) g = g
     rw [unop_id, CategoryTheory.Functor.map_id]
-    apply EnrichedFunctor.ext (Cochains k) (fun _ => rfl)
-    intro X Y
-    simp [EnrichedFunctor.comp]
+    exact EnrichedFunctor.id_comp g
   map_comp f g := by
     ext h
     change (R.diagram.map (f ≫ g).unop).comp (Cochains k) h =
       (R.diagram.map g.unop).comp (Cochains k)
         ((R.diagram.map f.unop).comp (Cochains k) h)
     rw [unop_comp, CategoryTheory.Functor.map_comp]
-    apply EnrichedFunctor.ext (Cochains k) (fun _ => rfl)
-    intro X Y
-    simp [EnrichedFunctor.comp]
+    exact EnrichedFunctor.comp_assoc (R.diagram.map g.unop) (R.diagram.map f.unop) h
 
 /-- Actual postcomposition on all cosimplicial-resolution mapping simplices. -/
 def dgMappingMap {T : DGCat k} (R : DGFrame k T)
@@ -111,9 +98,7 @@ def dgMappingMap {T : DGCat k} (R : DGFrame k T)
     ext g
     change ((R.diagram.map a.unop).comp (Cochains k) g).comp (Cochains k) f =
       (R.diagram.map a.unop).comp (Cochains k) (g.comp (Cochains k) f)
-    apply EnrichedFunctor.ext (Cochains k) (fun _ => rfl)
-    intro X Y
-    simp [EnrichedFunctor.comp]
+    exact EnrichedFunctor.comp_assoc (R.diagram.map a.unop) g f
 
 /-- The native full-subcategory inclusion into actual raw DG modules. -/
 def perfectToRaw (C : DGCat k) :
@@ -179,17 +164,13 @@ def moduliFunctor {T : DGCat k} (R : DGFrame k (oppositeCategory T))
     ext n g
     change g.comp (Cochains k) (P.functor.map (𝟙 A)) = g
     rw [CategoryTheory.Functor.map_id]
-    apply EnrichedFunctor.ext (Cochains k) (fun _ => rfl)
-    intro X Y
-    simp [EnrichedFunctor.comp]
+    exact EnrichedFunctor.comp_id g
   map_comp f g := by
     ext n h
     change h.comp (Cochains k) (P.functor.map (f ≫ g)) =
       (h.comp (Cochains k) (P.functor.map f)).comp (Cochains k) (P.functor.map g)
     rw [CategoryTheory.Functor.map_comp]
-    apply EnrichedFunctor.ext (Cochains k) (fun _ => rfl)
-    intro X Y
-    simp [EnrichedFunctor.comp]
+    exact (EnrichedFunctor.comp_assoc h (P.functor.map f) (P.functor.map g)).symm
 
 /-- The actual mapping-space comparison to the native enhanced perfect modules. -/
 def nativePerfComparison {T : DGCat k} (R : DGFrame k (oppositeCategory T))

@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -312,9 +312,7 @@ private theorem tsum_row_split (z l₀ : ℂ) :
 private theorem tsum_row_zero (z : ℂ) :
     ∑' d : ℤ, (1 / (z - d) ^ 2 - 1 / ((d : ℂ)) ^ 2) =
       ∑' d : ℤ, 1 / (z + d) ^ 2 - (π : ℂ) ^ 2 / 3 := by
-  rw [Summable.tsum_sub (summable_one_div_sub_int_sq z), tsum_one_div_sub_int_sq,
-    tsum_int_one_div_sq]
-  simpa [one_div] using EisensteinSeries.linear_right_summable (0 : ℂ) 1 (k := 2) le_rfl
+  simpa only [zero_add, sub_zero, tsum_int_one_div_sq] using tsum_row_split z 0
 
 private theorem lipschitz_two_of_im_neg' {w : ℂ} (hw : w.im < 0) :
     ∑' n : ℤ, 1 / (w + n) ^ 2 =
@@ -461,19 +459,8 @@ private theorem summable_weierstrassP_row (L : PeriodPair) (z : ℂ) :
 private theorem wpRow_periodPairOfTau_split (τ : ℍ) (z : ℂ) (c : ℤ) :
     ∑' d : ℤ, wpSummand (periodPairOfTau τ) z (c, d) =
       (∑' d : ℤ, 1 / ((z - c * (τ : ℂ)) + d) ^ 2) - ∑' d : ℤ, 1 / (c * (τ : ℂ) + d) ^ 2 := by
-  have hA : Summable fun d : ℤ ↦ (1 : ℂ) / ((z - c * (τ : ℂ)) - d) ^ 2 := by
-    have := summable_one_div_add_int_sq (z - c * (τ : ℂ))
-    refine ((Equiv.neg ℤ).summable_iff.mpr this).congr fun d ↦ ?_
-    simp [sub_eq_add_neg]
-  have hB : Summable fun d : ℤ ↦ (1 : ℂ) / (c * (τ : ℂ) + d) ^ 2 :=
-    summable_one_div_add_int_sq (c * (τ : ℂ))
-  have step : (∑' d : ℤ, wpSummand (periodPairOfTau τ) z (c, d)) =
-      (∑' d : ℤ, 1 / ((z - c * (τ : ℂ)) - d) ^ 2) - ∑' d : ℤ, 1 / (c * (τ : ℂ) + d) ^ 2 := by
-    rw [← hA.tsum_sub hB]
-    refine tsum_congr fun d ↦ ?_
-    simp only [wpSummand, periodPairOfTau_ω₁, periodPairOfTau_ω₂, mul_one]
-    ring
-  rw [step, tsum_one_div_sub_int_sq]
+  simpa [wpSummand, periodPairOfTau_ω₁, periodPairOfTau_ω₂, mul_one]
+    using tsum_row_split z (c * (τ : ℂ))
 
 private theorem weierstrassP_periodPairOfTau_eq_row_sum (τ : ℍ) (z : ℂ) :
     weierstrassP (periodPairOfTau τ) z =

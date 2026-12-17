@@ -141,6 +141,28 @@ private theorem continuous_sys_uncurry {Vext c : ℝ → ℝ} (hV : Continuous V
   exact ((hV.comp continuous_fst).mul (continuous_fst.comp continuous_snd)).sub
     (hc.comp continuous_fst)
 
+/-- For continuous `g`, the function `t ↦ a + ∫₀ᵗ g` is continuous and has
+derivative `g t` at every `t`. -/
+private theorem continuous_and_hasDerivAt_const_add_integral {g : ℝ → ℝ} (hg : Continuous g) (a : ℝ) :
+    Continuous (fun t => a + ∫ s in (0 : ℝ)..t, g s) ∧
+      ∀ t, HasDerivAt (fun t => a + ∫ s in (0 : ℝ)..t, g s) (g t) t := by
+  have hder : ∀ t, HasDerivAt (fun t => a + ∫ s in (0 : ℝ)..t, g s) (g t) t :=
+    fun t => (hg.integral_hasStrictDerivAt 0 t).hasDerivAt.const_add a
+  exact ⟨continuous_iff_continuousAt.mpr fun t => (hder t).continuousAt, hder⟩
+
+/-- If `u` has derivative `g t` at every `t ∈ [0, 1]` and `g` is `Cⁿ` on
+`[0, 1]` for a natural number `n`, then `u` is `Cⁿ⁺¹` on `[0, 1]`. -/
+private theorem contDiffOn_Icc_succ_of_hasDerivAt {n : ℕ} {u g : ℝ → ℝ}
+    (hu : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt u (g t) t)
+    (hg : ContDiffOn ℝ n g (Set.Icc 0 1)) :
+    ContDiffOn ℝ (n + 1) u (Set.Icc 0 1) := by
+  rw [contDiffOn_succ_iff_derivWithin uniqueDiffOn_Icc_zero_one]
+  refine ⟨?_, fun h => by simp at h, ?_⟩
+  · intro x hx
+    exact (hu x hx).hasDerivWithinAt.differentiableWithinAt
+  · exact hg.congr fun x hx =>
+      (hu x hx).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc_zero_one x hx)
+
 /-- Solutions of the first-order system, with their `C²` regularity and the
 second-order equation. The functions `u`, `p` are the two components of the
 first-order solution: `u` solves `-u'' + Vext·u = c` in the
@@ -173,16 +195,11 @@ private theorem exists_solution {Vext c : ℝ → ℝ} (hV : Continuous Vext) (h
     rw [hFTC, add_comm, sub_add_cancel]
   set u : ℝ → ℝ := fun t => y₀.1 + ∫ s in (0 : ℝ)..t, (Y s).2 with hu_def
   set p : ℝ → ℝ := fun t => y₀.2 + ∫ s in (0 : ℝ)..t, (Vext s * u s - c s) with hp_def
-  have hu_cont : Continuous u := by
-    rw [hu_def]
-    exact Continuous.add continuous_const
-      (intervalIntegral.continuous_primitive
-        (fun u' w' => (hYcont.snd).intervalIntegrable u' w') 0)
-  have hp_cont : Continuous p := by
-    rw [hp_def]
-    exact Continuous.add continuous_const
-      (intervalIntegral.continuous_primitive
-        (fun u' w' => ((hV.mul hu_cont).sub hc).intervalIntegrable u' w') 0)
+  obtain ⟨hu_cont, hu_der⟩ : Continuous u ∧ ∀ t, HasDerivAt u ((Y t).2) t :=
+    continuous_and_hasDerivAt_const_add_integral hYcont.snd y₀.1
+  have hg_cont : Continuous (fun t => Vext t * u t - c t) := (hV.mul hu_cont).sub hc
+  obtain ⟨hp_cont, hp_deriv⟩ : Continuous p ∧ ∀ t, HasDerivAt p (Vext t * u t - c t) t :=
+    continuous_and_hasDerivAt_const_add_integral hg_cont y₀.2
   have hYcomp1 : ∀ t ∈ Set.Icc (0 : ℝ) 1, u t = (Y t).1 := by
     intro t ht
     have hcomp : (∫ s in (0 : ℝ)..t, sys Vext c s (Y s)).1 =
@@ -218,27 +235,11 @@ private theorem exists_solution {Vext c : ℝ → ℝ} (hV : Continuous Vext) (h
   have hu_deriv : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt u (p t) t := by
     intro t ht
     rw [hYcomp2 t ht]
-    show HasDerivAt (fun t => y₀.1 + ∫ s in (0 : ℝ)..t, (Y s).2) ((Y t).2) t
-    exact (intervalIntegral.integral_hasDerivAt_right
-      ((hYcont.snd).intervalIntegrable 0 t)
-      ((hYcont.snd).stronglyMeasurableAtFilter volume (𝓝 t))
-      (hYcont.snd.continuousAt)).const_add y₀.1
-  have hp_deriv : ∀ t, HasDerivAt p (Vext t * u t - c t) t := by
-    intro t
-    show HasDerivAt (fun t => y₀.2 + ∫ s in (0 : ℝ)..t, (Vext s * u s - c s))
-      (Vext t * u t - c t) t
-    exact (intervalIntegral.integral_hasDerivAt_right
-      (((hV.mul hu_cont).sub hc).intervalIntegrable 0 t)
-      (((hV.mul hu_cont).sub hc).stronglyMeasurableAtFilter volume (𝓝 t))
-      (((hV.mul hu_cont).sub hc).continuousAt)).const_add y₀.2
+    exact hu_der t
   have hdew : ∀ x ∈ Set.Icc (0 : ℝ) 1,
       derivWithin u (Set.Icc (0 : ℝ) 1) x = p x := by
     intro x hx
     exact (hu_deriv x hx).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc_zero_one x hx)
-  have hdewP : ∀ x ∈ Set.Icc (0 : ℝ) 1,
-      derivWithin p (Set.Icc (0 : ℝ) 1) x = Vext x * u x - c x := by
-    intro x hx
-    exact (hp_deriv x).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc_zero_one x hx)
   have hiter : ∀ t ∈ Set.Icc (0 : ℝ) 1,
       iteratedDerivWithin 2 u (Set.Icc 0 1) t = Vext t * u t - c t := by
     intro t ht
@@ -248,22 +249,11 @@ private theorem exists_solution {Vext c : ℝ → ℝ} (hV : Continuous Vext) (h
       derivWithin_congr (fun x hx => hdew x hx) (hdew t ht)
     rw [hdew2]
     exact (hp_deriv t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc_zero_one t ht)
-  have hContDiffP : ContDiffOn ℝ 1 p (Set.Icc 0 1) := by
-    rw [show (1 : WithTop ℕ∞) = 0 + 1 from rfl,
-      contDiffOn_succ_iff_derivWithin uniqueDiffOn_Icc_zero_one]
-    refine ⟨?_, fun h => by simp at h, ?_⟩
-    · intro x hx
-      exact (hp_deriv x).hasDerivWithinAt.differentiableWithinAt
-    · rw [contDiffOn_zero]
-      exact (((hV.mul hu_cont).sub hc).continuousOn).congr
-        (fun x hx => hdewP x hx)
-  have hcontdiff : ContDiffOn ℝ 2 u (Set.Icc 0 1) := by
-    rw [show (2 : WithTop ℕ∞) = 1 + 1 from rfl,
-      contDiffOn_succ_iff_derivWithin uniqueDiffOn_Icc_zero_one]
-    refine ⟨?_, fun h => by simp at h, ?_⟩
-    · intro x hx
-      exact (hu_deriv x hx).hasDerivWithinAt.differentiableWithinAt
-    · exact hContDiffP.congr (fun x hx => hdew x hx)
+  have hContDiffP : ContDiffOn ℝ 1 p (Set.Icc 0 1) :=
+    contDiffOn_Icc_succ_of_hasDerivAt (n := 0) (fun t _ => hp_deriv t)
+      (contDiffOn_zero.mpr hg_cont.continuousOn)
+  have hcontdiff : ContDiffOn ℝ 2 u (Set.Icc 0 1) :=
+    contDiffOn_Icc_succ_of_hasDerivAt (n := 1) hu_deriv hContDiffP
   refine ⟨u, p, hu_cont, hp_cont, hu_deriv, hp_deriv, ?_, ?_, hiter, hcontdiff⟩
   · rw [hu_def]
     simp

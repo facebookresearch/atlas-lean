@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -621,7 +621,6 @@ private def PF (a b : ℤ) : Prop :=
     ∏ p ∈ s, sym p a b = sgnInf a b
 
 private theorem prod_indep (a b : ℤ) (s t : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
-    (_ht : ∀ p ∈ t, p.Prime)
     (htc : ∀ p : ℕ, p.Prime → (p : ℤ) ∣ 2 * a * b → p ∈ t) :
     ∏ p ∈ s ∩ t, sym p a b = ∏ p ∈ s, sym p a b := by
   apply Finset.prod_subset Finset.inter_subset_left
@@ -633,7 +632,7 @@ private theorem pf_of_one {a b : ℤ} (t : Finset ℕ) (ht : ∀ p ∈ t, p.Prim
     (htc : ∀ p : ℕ, p.Prime → (p : ℤ) ∣ 2 * a * b → p ∈ t)
     (hprod : ∏ p ∈ t, sym p a b = sgnInf a b) : PF a b := by
   intro s hs hsc
-  rw [← prod_indep a b s t hs ht htc, Finset.inter_comm, prod_indep a b t s ht hs hsc, hprod]
+  rw [← prod_indep a b s t hs htc, Finset.inter_comm, prod_indep a b t s ht hsc, hprod]
 
 private theorem pf_symm {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (h : PF a b) : PF b a := by
   intro s hs hsc

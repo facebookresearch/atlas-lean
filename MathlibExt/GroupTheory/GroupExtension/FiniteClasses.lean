@@ -280,7 +280,7 @@ private theorem cocycle_inl_mul (hS : S.conjAct = ρ.comp S.rightHom) (σ : S.Se
 
 /-- Every extension inducing `ρ` has a section whose cocycle, raised to the power `k`, is
 determined by the code of a given section. -/
-private theorem exists_section_cocycle_pow [IsMulTorsionFree N]
+private theorem exists_section_cocycle_pow
     (hS : S.conjAct = ρ.comp S.rightHom) (σ : S.Section) :
     ∃ τ : S.Section, ∀ g h, τ.cocycle g h ^ Fintype.card Q =
       ρ g (sectionCode σ h).out * (sectionCode σ g).out * ((sectionCode σ (g * h)).out)⁻¹ := by

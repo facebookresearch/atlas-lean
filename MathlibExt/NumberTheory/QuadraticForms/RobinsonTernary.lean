@@ -309,23 +309,19 @@ private theorem exists_sq_modEq_of_legendreSym_eq_one {r : ℕ} [Fact r.Prime] {
   rw [ZMod.natCast_zmod_val, hy]
   ring
 
-/-- Legendre's theorem for `A x ^ 2 + B y ^ 2 = r z ^ 2`, with `A, B` positive and `r` prime,
-in the form used below: the congruence conditions give a solution with `z ≠ 0`. -/
-private theorem exists_of_legendre {A B r : ℕ} (hA : 0 < A) (hB : 0 < B) (hr : r.Prime)
-    (hA' : Squarefree A) (hB' : Squarefree B) (hAB : A.Coprime B) (hAr : A.Coprime r)
-    (hBr : B.Coprime r) (h1 : ∃ x : ℤ, x ^ 2 ≡ -(A * B) [ZMOD r])
-    (h2 : ∃ x : ℤ, x ^ 2 ≡ A * r [ZMOD B]) (h3 : ∃ x : ℤ, x ^ 2 ≡ B * r [ZMOD A]) :
-    ∃ x y z : ℤ, z ≠ 0 ∧ A * x ^ 2 + B * y ^ 2 = r * z ^ 2 := by
-  have hr' : Squarefree (-(r : ℤ)) :=
-    (Int.prime_iff_natAbs_prime.mpr (by simpa using hr)).squarefree
-  have hAi : (A : ℤ) ≠ 0 := by exact_mod_cast hA.ne'
-  have hBi : (B : ℤ) ≠ 0 := by exact_mod_cast hB.ne'
-  have hri : -(r : ℤ) ≠ 0 := by simpa using hr.ne_zero
-  have hiff := Int.exists_ternary_eq_zero_iff hAi hBi hri (Int.squarefree_natCast.mpr hA')
-    (Int.squarefree_natCast.mpr hB') hr' (Nat.Coprime.isCoprime hAB)
-    (Nat.Coprime.isCoprime hBr).neg_right (Nat.Coprime.isCoprime hAr).neg_right
-    (fun h => by have h3 := h.2.2; have h4 : (0 : ℤ) < r := (by exact_mod_cast hr.pos); omega)
-    (fun h => by have := h.1; omega)
+/-- Legendre's theorem for `A x ^ 2 + B y ^ 2 = T z ^ 2` with `B, T > 0` and `A x ^ 2 + B y ^ 2`
+anisotropic: the congruence conditions give a solution with `z ≠ 0`. -/
+private theorem exists_of_legendre' {A B T : ℤ} (hA0 : A ≠ 0) (hB : 0 < B) (hT : 0 < T)
+    (hA : Squarefree A) (hB' : Squarefree B) (hT' : Squarefree T) (hAB : IsCoprime A B)
+    (hBT : IsCoprime B T) (hAT : IsCoprime A T)
+    (haniso : ∀ x y : ℤ, A * x ^ 2 + B * y ^ 2 = 0 → x = 0 ∧ y = 0)
+    (h1 : ∃ x : ℤ, x ^ 2 ≡ -(A * B) [ZMOD T]) (h2 : ∃ x : ℤ, x ^ 2 ≡ A * T [ZMOD B])
+    (h3 : ∃ x : ℤ, x ^ 2 ≡ B * T [ZMOD A]) :
+    ∃ x y z : ℤ, z ≠ 0 ∧ A * x ^ 2 + B * y ^ 2 = T * z ^ 2 := by
+  have hiff := Int.exists_ternary_eq_zero_iff hA0 hB.ne' (neg_ne_zero.mpr hT.ne') hA hB'
+    (by rw [← Int.squarefree_natAbs, Int.natAbs_neg, Int.squarefree_natAbs]; exact hT')
+    hAB hBT.neg_right hAT.neg_right (fun h => by have := h.2.2; omega)
+    (fun h => by have := h.2.1; omega)
   obtain ⟨x, y, z, hne, h⟩ := hiff.mpr ⟨by
       obtain ⟨x, hx⟩ := h1
       exact ⟨x, Int.modEq_neg.mpr hx⟩, by
@@ -335,12 +331,31 @@ private theorem exists_of_legendre {A B r : ℕ} (hA : 0 < A) (hB : 0 < B) (hr :
       exact ⟨x, by simpa using hx⟩⟩
   refine ⟨x, y, z, ?_, by linear_combination h⟩
   rintro rfl
-  have hA0 : (0 : ℤ) < A := by exact_mod_cast hA
-  have hB0 : (0 : ℤ) < B := by exact_mod_cast hB
+  obtain ⟨hx, hy⟩ := haniso x y (by linear_combination h)
+  exact hne ⟨hx, hy, rfl⟩
+
+/-- `A x ^ 2 + B y ^ 2` with `A, B > 0` is anisotropic over `ℤ`: it vanishes only at
+`x = y = 0`. -/
+private theorem aniso_of_pos {A B : ℤ} (hA : 0 < A) (hB : 0 < B) (x y : ℤ)
+    (h : A * x ^ 2 + B * y ^ 2 = 0) : x = 0 ∧ y = 0 := by
   have hx : x ^ 2 = 0 := by nlinarith [sq_nonneg x, sq_nonneg y]
   have hy : y ^ 2 = 0 := by nlinarith [sq_nonneg x, sq_nonneg y]
-  exact hne ⟨pow_eq_zero_iff (n := 2) two_ne_zero |>.mp hx,
-    pow_eq_zero_iff (n := 2) two_ne_zero |>.mp hy, rfl⟩
+  exact ⟨pow_eq_zero_iff (n := 2) two_ne_zero |>.mp hx,
+    pow_eq_zero_iff (n := 2) two_ne_zero |>.mp hy⟩
+
+/-- Legendre's theorem for `A x ^ 2 + B y ^ 2 = r z ^ 2`, with `A, B` positive and `r` prime,
+in the form used below: the congruence conditions give a solution with `z ≠ 0`. -/
+private theorem exists_of_legendre {A B r : ℕ} (hA : 0 < A) (hB : 0 < B) (hr : r.Prime)
+    (hA' : Squarefree A) (hB' : Squarefree B) (hAB : A.Coprime B) (hAr : A.Coprime r)
+    (hBr : B.Coprime r) (h1 : ∃ x : ℤ, x ^ 2 ≡ -(A * B) [ZMOD r])
+    (h2 : ∃ x : ℤ, x ^ 2 ≡ A * r [ZMOD B]) (h3 : ∃ x : ℤ, x ^ 2 ≡ B * r [ZMOD A]) :
+    ∃ x y z : ℤ, z ≠ 0 ∧ A * x ^ 2 + B * y ^ 2 = r * z ^ 2 := by
+  have hA0 : (0 : ℤ) < A := by exact_mod_cast hA
+  have hB0 : (0 : ℤ) < B := by exact_mod_cast hB
+  refine exists_of_legendre' hA0.ne' hB0 (by exact_mod_cast hr.pos)
+    (Int.squarefree_natCast.mpr hA') (Int.squarefree_natCast.mpr hB')
+    (Int.squarefree_natCast.mpr hr.squarefree) (Nat.Coprime.isCoprime hAB)
+    (Nat.Coprime.isCoprime hBr) (Nat.Coprime.isCoprime hAr) (aniso_of_pos hA0 hB0) h1 h2 h3
 
 /-- `p v ^ 2 = r w ^ 2` has no solution with `w ≠ 0` for distinct primes `p` and `r`: the
 exponent of `p` is odd on the left and even on the right. -/
@@ -880,31 +895,6 @@ private theorem eq_zero_of_mul_sq_eq_mul_sq {ℓ : ℕ} [hℓ : Fact ℓ.Prime] 
       padicValInt.eq_zero_of_not_dvd hc'] at this
     omega
 
-/-- Legendre's theorem for `A x ^ 2 + B y ^ 2 = T z ^ 2` with `B, T > 0` and `A x ^ 2 + B y ^ 2`
-anisotropic: the congruence conditions give a solution with `z ≠ 0`. -/
-private theorem exists_of_legendre' {A B T : ℤ} (hA0 : A ≠ 0) (hB : 0 < B) (hT : 0 < T)
-    (hA : Squarefree A) (hB' : Squarefree B) (hT' : Squarefree T) (hAB : IsCoprime A B)
-    (hBT : IsCoprime B T) (hAT : IsCoprime A T)
-    (haniso : ∀ x y : ℤ, A * x ^ 2 + B * y ^ 2 = 0 → x = 0 ∧ y = 0)
-    (h1 : ∃ x : ℤ, x ^ 2 ≡ -(A * B) [ZMOD T]) (h2 : ∃ x : ℤ, x ^ 2 ≡ A * T [ZMOD B])
-    (h3 : ∃ x : ℤ, x ^ 2 ≡ B * T [ZMOD A]) :
-    ∃ x y z : ℤ, z ≠ 0 ∧ A * x ^ 2 + B * y ^ 2 = T * z ^ 2 := by
-  have hiff := Int.exists_ternary_eq_zero_iff hA0 hB.ne' (neg_ne_zero.mpr hT.ne') hA hB'
-    (by rw [← Int.squarefree_natAbs, Int.natAbs_neg, Int.squarefree_natAbs]; exact hT')
-    hAB hBT.neg_right hAT.neg_right (fun h => by have := h.2.2; omega)
-    (fun h => by have := h.2.1; omega)
-  obtain ⟨x, y, z, hne, h⟩ := hiff.mpr ⟨by
-      obtain ⟨x, hx⟩ := h1
-      exact ⟨x, Int.modEq_neg.mpr hx⟩, by
-      obtain ⟨x, hx⟩ := h2
-      exact ⟨x, by simpa using hx⟩, by
-      obtain ⟨x, hx⟩ := h3
-      exact ⟨x, by simpa using hx⟩⟩
-  refine ⟨x, y, z, ?_, by linear_combination h⟩
-  rintro rfl
-  obtain ⟨hx, hy⟩ := haniso x y (by linear_combination h)
-  exact hne ⟨hx, hy, rfl⟩
-
 /-- A nonzero rational number is `m₀ S ^ 2` with `m₀` a squarefree integer. -/
 private theorem exists_squarefree_mul_sq {M : ℚ} (hM : M ≠ 0) :
     ∃ (m₀ : ℤ) (S : ℚ), Squarefree m₀ ∧ S ≠ 0 ∧ M = m₀ * S ^ 2 := by
@@ -1015,9 +1005,7 @@ private theorem exists_norm_one {r : ℕ} (hr : r.Prime) (hr4 : r % 4 = 1) :
   obtain ⟨x, y, z, hz, h⟩ := exists_of_legendre' (A := 1) (B := 1) (T := r) one_ne_zero one_pos
     (by exact_mod_cast hr.pos) squarefree_one squarefree_one
     (Int.squarefree_natCast.mpr hr.prime.squarefree) isCoprime_one_left isCoprime_one_left
-    isCoprime_one_left (fun x y h => by
-      constructor <;> nlinarith [sq_nonneg x, sq_nonneg y, sq_eq_zero_iff (a := x),
-        pow_eq_zero_iff (n := 2) (a := y) two_ne_zero])
+    isCoprime_one_left (aniso_of_pos one_pos one_pos)
     (exists_sq_modEq_of_legendreSym_eq_one (by
       rw [mul_one, legendreSym_neg_one_of_mod_four_eq_one hr4]))
     ⟨0, Int.modEq_one⟩ ⟨0, Int.modEq_one⟩
@@ -1038,9 +1026,7 @@ private theorem exists_norm_two {r : ℕ} (hr : r.Prime) (hr4 : r % 4 = 1) :
       hr.prime.squarefree⟩
   obtain ⟨x, y, z, hz, h⟩ := exists_of_legendre' (A := 1) (B := 1) (T := 2 * r) one_ne_zero
     one_pos (by have := hr.pos; omega) squarefree_one squarefree_one hsq isCoprime_one_left
-    isCoprime_one_left isCoprime_one_left (fun x y h => by
-      constructor <;> nlinarith [sq_nonneg x, sq_nonneg y, sq_eq_zero_iff (a := x),
-        pow_eq_zero_iff (n := 2) (a := y) two_ne_zero])
+    isCoprime_one_left isCoprime_one_left (aniso_of_pos one_pos one_pos)
     (exists_sq_modEq_mul hr2 (exists_sq_modEq_two _) (exists_sq_modEq_of_legendreSym_eq_one (by
       rw [mul_one, legendreSym_neg_one_of_mod_four_eq_one hr4])))
     ⟨0, Int.modEq_one⟩ ⟨0, Int.modEq_one⟩
@@ -1346,10 +1332,7 @@ private theorem aniso_one {m : ℤ} (hm : Squarefree m) (hm1 : m ≠ -1) (x y : 
       (not_dvd_unit (Or.inl rfl)) hc'ℓ (by linear_combination h + x ^ 2 * hc')
     exact ⟨hx, hy⟩
   · have hm0 : 0 < m := lt_of_le_of_ne hpos (Ne.symm hm.ne_zero)
-    have hx : x ^ 2 = 0 := by nlinarith [sq_nonneg x, sq_nonneg y]
-    have hy : y ^ 2 = 0 := by nlinarith [sq_nonneg x, sq_nonneg y]
-    exact ⟨pow_eq_zero_iff (n := 2) two_ne_zero |>.mp hx,
-      pow_eq_zero_iff (n := 2) two_ne_zero |>.mp hy⟩
+    exact aniso_of_pos hm0 one_pos x y h
 
 /-- Case `m₀ = p m'` with `m'` even or `m' ≡ 3 (mod 4)`: the auxiliary number is `p r`. -/
 private theorem lemma_one_if_B1 {p : ℕ} [hpf : Fact p.Prime] (hp : p % 4 = 3) {m' : ℤ}
