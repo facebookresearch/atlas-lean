@@ -7,3 +7,7 @@ A path can bend in space without turning within its surface. Projecting accelera
 - [Paths on graphs and in mirrors](graph-and-mirror-paths.md)
 - [How much a geodesic bends on a convex graph](bending-on-a-graph.md)
 - [Curvature from the lengths of distance circles](distance-circles.md)
+- [Tangent-projected differentiation along a curve](tangent-projected-derivative.md)
+- [The metric product rule for tangent-projected derivatives](projected-derivative-product-rule.md)
+- [Tangent projection gives Levi-Civita differentiation](projected-derivative-is-levi-civita.md)
+- [A geodesic has zero tangential acceleration](geodesic-normal-acceleration-test.md)
