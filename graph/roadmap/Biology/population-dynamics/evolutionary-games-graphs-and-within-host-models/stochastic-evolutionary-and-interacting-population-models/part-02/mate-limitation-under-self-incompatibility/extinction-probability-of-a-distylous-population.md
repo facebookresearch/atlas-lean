@@ -14,7 +14,7 @@ $$ p_{i,j} = \frac{d\,i}{(\bar r + d)(i+j)}\,p_{i-1,j} + \frac{d\,j}{(\bar r + d
 
 $$ \Big(\frac{d}{\bar r}\Big)^{i+j} \le p_{i,j} \le \Big(\frac{d}{\bar r}\Big)^{i} + \Big(\frac{d}{\bar r}\Big)^{j} - \Big(\frac{d}{\bar r}\Big)^{i+j}. $$
 
-4. In the *fecundity-selection model*, where an ovule is fertilized with probability equal to the frequency of compatible plants, extinction is almost sure iff $\bar r \le 2d$, and for $\bar r > 2d$ one has $(d/\bar r)^{i+j} \le p_{i,j} \le (2d/\bar r)^{\min(i,j)}$.
+4. In the *fecundity-selection model*, where an ovule is fertilized with probability equal to the frequency of compatible plants, extinction is almost sure iff $\bar r \le 2d$, and for $\bar r > 2d$ one has $(d/\bar r)^{i+j} \le p_{i,j}$; the source also states $p_{i,j} \le (2d/\bar r)^{\min(i,j)}$, which fails (for $\bar r = 18$, $d = 1$: $p_{1,1} \ge \tfrac1{10} + \tfrac9{10}\cdot\tfrac1{27} = \tfrac2{15} > \tfrac19$).
 
 In the large-population limit of Wright's model, the rescaled densities solve $\dot n = (\tfrac{\bar r}{2}J - dI)n$ with $J$ the all-ones $2\times2$ matrix, so both types grow like $e^{(\bar r - d)t}$ and approach equal frequencies; mate limitation thus shows up only through the boundary of the quadrant, i.e. in small populations.
 

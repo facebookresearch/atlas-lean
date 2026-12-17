@@ -24,11 +24,7 @@ Write $\mathbf Y_o=(\mathbf D_o-\mathbf U)\boldsymbol\beta+\mathbf r_t+\mathbf e
 
 **The source's claims beyond the statement above.**
 
-> We want to compute the expectation of this estimator conditional on the observed predictor variables $\mathbf{D}_{o}$.
->
-> Therefore we have that, $\operatorname{E}[\hat{\vec\beta}\mid\mathbf D_o]=\mathbf K\vec\beta$, (3.1) where the so–called reliability matrix $\mathbf{K}$ is given by (3.2) […]. The above is a general formula for any covariance matrices $\mathbf{V}_{o}$ and $\mathbf{V}_{u}$.
-
-— K. Bartoszek, licentiate thesis, arXiv:2412.09325, Section 3.1 (presentation of Paper I, Hansen and Bartoszek 2012), eqs. (3.1)–(3.2).
+K. Bartoszek, licentiate thesis, arXiv:2412.09325, Section 3.1 (presentation of Paper I, Hansen and Bartoszek 2012), eqs. (3.1)–(3.2): this estimator's expectation, given the predictors as observed, $\mathbf{D}_{o}$, is $\operatorname{E}[\hat{\vec\beta}\mid\mathbf D_o]=\mathbf K\vec\beta$, (3.1), $\mathbf{K}$ being the reliability matrix of (3.2); the formula holds whatever the covariance matrices $\mathbf{V}_{o}$ and $\mathbf{V}_{u}$.
 
 ## Sources
 

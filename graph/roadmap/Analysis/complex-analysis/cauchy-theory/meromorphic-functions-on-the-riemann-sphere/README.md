@@ -17,6 +17,7 @@
 
 ## Meromorphic functions on the Riemann sphere
 
+- [Complex limits in reciprocal coordinates](complex-limits-in-reciprocal-coordinates/README.md)
 - [Meromorphic functions on the Riemann sphere are rational](exists-polynomial-eventually-eq-div-of-n.md)
 - [Meromorphic functions on the Riemann sphere are rational](exists-polynomial-eventually-eq-div.md)
 - [Meromorphic functions on the Riemann sphere are rational](exists-polynomial-eventually-eq-codiscre.md)
@@ -25,3 +26,7 @@
 ## The sum of the orders
 
 - [The sum of the orders on the Riemann sphere is zero](finsum-meromorphic-order-at-add-meromorp.md)
+
+## Approximation on compact sets
+
+- [Rational approximation with prescribed poles](rational-approximation-with-prescribed-poles/README.md)

@@ -12,9 +12,9 @@ When this holds, every set of $s$–$t$ paths covering all vertices spells an ex
 
 ## Remarks
 
-The source states the Proposition as an equivalence: "The set of haplotypes completely consistent with a set of reads is an explaining set for these reads if, and only if, every vertex of the read graph lies on a directed path from the source to the sink" (Results, "Haplotype reconstruction"); this fails, see the Expansion.
+The source states the Proposition as an equivalence: the completely consistent haplotypes of given reads are an explaining set of those reads exactly when every read-graph vertex lies on a directed source-to-sink path (Results, "Haplotype reconstruction"); this fails, see the Expansion.
 
-The source adds: "The proposition implies that an explaining set of completely consistent haplotypes is precisely a set of paths in the read graph from the source to the sink, such that all vertices of the read graph are covered by at least one path" (same section); this fails, see the Expansion.
+The source adds that, by the proposition, an explaining set made of completely consistent haplotypes amounts exactly to a set of source-to-sink read-graph paths that together pass through every vertex of the read graph (same section); this fails, see the Expansion.
 
 ## Expansion
 

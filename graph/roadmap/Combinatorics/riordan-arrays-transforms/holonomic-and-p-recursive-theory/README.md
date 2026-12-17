@@ -13,6 +13,10 @@ Stanley's algebraic theory of D-finite formal power series and P-recursive seque
 - [Initial-value uniqueness and finite zero-testing for P-recursive sequences](precursive-initial-value-uniqueness.md)
 - [Lipshitz's diagonal theorem for multivariate D-finite power series](lipshitz-diagonal-theorem.md)
 - [Birkhoff–Trjitzinsky formal asymptotic basis for P-recursive sequences](birkhoff-trjitzinsky-asymptotic-transfer.md)
+- [Finite changes preserve a P-recursive order bound](is-precursive-of-order-of-forall-ge-eq.md)
+- [P-recursiveness in prime characteristic](is-precursive-of-order-zero-of-char-p.md)
+- [Increasing the order bound for a D-finite series](is-dfinite-of-order-of-le.md)
+- [D-finiteness in prime characteristic](is-dfinite-of-order-of-char-p.md)
 
 ## Related topics
 

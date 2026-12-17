@@ -138,7 +138,7 @@ lemma bbe_backbone_exists_toggle (G : SimpleGraph V) [DecidableRel G.Adj]
               = Sharpness.weight G β J n * Sharpness.weight G β J (fun e => m e - n e)) := by
   obtain ⟨P, hPsub, hPsrc, hPodd⟩ :=
     bbe_backbone_exists G.edgeFinset m hox hoy hxy hconnx hconny
-  have hPE : P ⊆ G.edgeFinset := hPsub.trans (oddEdges_subset G.edgeFinset m)
+  have hPE : P ⊆ G.edgeFinset := hPsub.trans (Finset.filter_subset _ _)
   refine ⟨P, hPsub, hPsrc, hPodd, ?_, ?_⟩
   · intro n hn
     have hsrc : Sharpness.sources G (reflect m P n)
