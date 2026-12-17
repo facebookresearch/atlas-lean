@@ -7,3 +7,7 @@ On a smooth saddle surface in Euclidean three-space the principal curvatures hav
 - [Detecting saddle surfaces by planar caps](planar-caps.md)
 - [Area and the missing rim of a pseudosphere](pseudospherical-end.md)
 - [Height and projection of entire strictly saddle graphs](height-and-projection.md)
+- [Asymptotic direction at a surface point](asymptotic-direction.md)
+- [Asymptotic curve on a surface](asymptotic-curve.md)
+- [Principal curvatures have opposite signs at negative Gaussian curvature](negative-curvature-principal-signs.md)
+- [A surface meets both sides of its tangent plane at negative Gaussian curvature](two-sided-tangent-plane-contact.md)
