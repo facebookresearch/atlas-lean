@@ -315,26 +315,9 @@ lemma ons_loopSum_spinPhase_symm
       ∑ d ∈ (Finset.univ.filter (fun d : Fin n → ons_Dart L =>
         (∃ i, d i = ons_dartRev L e) ∧ ¬ ∃ j, d j = e)),
         ons_loopWeight (ons_KWmatPhase L x omega
-          (ons_spinPhase L a) (ons_spinPhase L b)) d := by
-  refine Finset.sum_nbij' (ons_loopRev L) (ons_loopRev L) ?_ ?_ ?_ ?_ ?_
-  · intro d hd
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd ⊢
-    obtain ⟨⟨i, hie⟩, hne⟩ := hd
-    constructor
-    · rw [ons_visits_loopRev, ons_dartRev_involutive L e]
-      exact ⟨i, hie⟩
-    · rwa [ons_visits_loopRev]
-  · intro d hd
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd ⊢
-    obtain ⟨⟨i, hie⟩, hne⟩ := hd
-    constructor
-    · rw [ons_visits_loopRev]
-      exact ⟨i, hie⟩
-    · rwa [ons_visits_loopRev, ons_dartRev_involutive L e]
-  · exact fun d _ => ons_loopRev_involutive L n d
-  · exact fun d _ => ons_loopRev_involutive L n d
-  · intro d _
-    exact (ons_loopWeight_spinPhase_loopRev x omega homega a b d).symm
+          (ons_spinPhase L a) (ons_spinPhase L b)) d :=
+  ons_loopSum_filter_loopRev e _ _ fun d =>
+    (ons_loopWeight_spinPhase_loopRev x omega homega a b d).symm
 
 lemma ons_loopSum_spinPhase_mask_symm
     {L n : ℕ} [NeZero L] [NeZero n]
@@ -352,27 +335,9 @@ lemma ons_loopSum_spinPhase_mask_symm
         (∃ i, d i = ons_dartRev L e) ∧ ¬ ∃ j, d j = e)),
         ons_loopWeight
           (ons_maskMatrix forbidden (ons_KWmatPhase L x omega
-            (ons_spinPhase L a) (ons_spinPhase L b))) d := by
-  refine Finset.sum_nbij' (ons_loopRev L) (ons_loopRev L) ?_ ?_ ?_ ?_ ?_
-  · intro d hd
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd ⊢
-    obtain ⟨⟨i, hie⟩, hne⟩ := hd
-    constructor
-    · rw [ons_visits_loopRev, ons_dartRev_involutive L e]
-      exact ⟨i, hie⟩
-    · rwa [ons_visits_loopRev]
-  · intro d hd
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd ⊢
-    obtain ⟨⟨i, hie⟩, hne⟩ := hd
-    constructor
-    · rw [ons_visits_loopRev]
-      exact ⟨i, hie⟩
-    · rwa [ons_visits_loopRev, ons_dartRev_involutive L e]
-  · exact fun d _ => ons_loopRev_involutive L n d
-  · exact fun d _ => ons_loopRev_involutive L n d
-  · intro d _
-    exact (ons_loopWeight_spinPhase_mask_loopRev
-      x omega homega a b forbidden hforbidden d).symm
+            (ons_spinPhase L a) (ons_spinPhase L b))) d :=
+  ons_loopSum_filter_loopRev e _ _ fun d =>
+    (ons_loopWeight_spinPhase_mask_loopRev x omega homega a b forbidden hforbidden d).symm
 
 /-! ## D. Convergence -/
 
