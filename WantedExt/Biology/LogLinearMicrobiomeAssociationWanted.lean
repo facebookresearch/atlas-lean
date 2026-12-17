@@ -47,8 +47,9 @@ structure VarianceComponents (r : ℕ) where
   subjectCovariance : Matrix (Fin r) (Fin r) ℝ
   residualVariance : ℝ
 
-/-- Response covariance: a subject block plus independent residuals; without repeat samples,
-only residual covariance is retained. -/
+/-- The response covariance for variance components $(G, \sigma^2)$: entry $(s, t)$ is
+$z_s^\top G z_t$ if samples $s$ and $t$ share a subject and some subject has two samples (and $0$
+otherwise), plus $\sigma^2$ if $s = t$. -/
 noncomputable def responseCovariance (n j r : ℕ) (subject : Fin n → Fin j)
     (z : Fin n → Fin r → ℝ) (θ : VarianceComponents r) : Matrix (Fin n) (Fin n) ℝ := by
   classical
@@ -69,8 +70,11 @@ noncomputable def coefficientCovariance (n j q r : ℕ) (subject : Fin n → Fin
     (θ : VarianceComponents r) : Matrix (Option (Fin q)) (Option (Fin q)) ℝ :=
   ((fixedDesign n q x)ᵀ * (responseCovariance n j r subject z θ)⁻¹ * fixedDesign n q x)⁻¹
 
-/-- Twice the negative restricted Gaussian log likelihood, up to a constant independent of
-variance components. -/
+/-- The restricted deviance $\log \det V + \log \det (X^\top V^{-1} X) + e^\top V^{-1} e$, where $V$
+is the response covariance, $X$ the fixed-effect design and $e = y - X \hat\beta$ the GLS residual,
+with Lean's conventions $\log x = \log |x|$ (so $\log 0 = 0$) and $A^{-1} = 0$ for a singular
+matrix $A$. For positive definite $V$ and $X^\top V^{-1} X$ it is twice the negative restricted
+Gaussian log likelihood up to a constant independent of the variance components. -/
 noncomputable def restrictedDeviance (n j q r : ℕ) (subject : Fin n → Fin j)
     (x : Fin n → Fin q → ℝ) (z : Fin n → Fin r → ℝ)
     (y : Fin n → ℝ) (θ : VarianceComponents r) : ℝ :=
@@ -79,8 +83,10 @@ noncomputable def restrictedDeviance (n j q r : ℕ) (subject : Fin n → Fin j)
   let e := y - X *ᵥ fittedCoefficients n j q r subject x z θ y
   Real.log V.det + Real.log (Xᵀ * V⁻¹ * X).det + e ⬝ᵥ (V⁻¹ *ᵥ e)
 
-/-- An identifiable REML fit with positive residual variance. This predicate does not assert
-that an optimizer exists for every response. -/
+/-- A REML fit: variance components $(G, \sigma^2)$ with $G$ positive semidefinite, $\sigma^2 > 0$,
+and the response covariance $V$ and $X^\top V^{-1} X$ positive definite, that minimize the
+restricted deviance among all such components. This predicate does not assert that an optimizer
+exists for every response. -/
 noncomputable def IsREMLFit (n j q r : ℕ) (subject : Fin n → Fin j)
     (x : Fin n → Fin q → ℝ) (z : Fin n → Fin r → ℝ)
     (y : Fin n → ℝ) (θ : VarianceComponents r) : Prop :=
