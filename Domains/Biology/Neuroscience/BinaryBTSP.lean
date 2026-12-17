@@ -253,17 +253,17 @@ instance isProbabilityMeasure_sampleLaw {n d : ℕ} {p q w : I} :
   unfold sampleLaw; infer_instance
 
 private lemma conditional_of_joint {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsFiniteMeasure μ] (A E : Set Ω) (hA : MeasurableSet A) (hpos : 0 < μ.real A)
+    (A E : Set Ω) (hA : MeasurableSet A) (hpos : 0 < μ.real A)
     (t : ℝ) (hjoint : μ.real (A ∩ E) = μ.real A * t) : (cond μ A).real E = t := by
   rw [Measure.real_def, cond_apply hA, ENNReal.toReal_mul, ENNReal.toReal_inv,
     ← Measure.real_def, ← Measure.real_def, hjoint, ← mul_assoc, inv_mul_cancel₀ hpos.ne', one_mul]
 
-/-- Condition a product `μ.prod ν` of finite measures on finite discrete spaces on a cylinder
+/-- Condition a product `μ.prod ν` on finite discrete spaces on a cylinder
 `{a} ×ˢ C` of positive mass. If the fibre `{y | (a, y) ∈ E}` of `E` over `a` meets `C` in
 `ν`-mass `ν.real C * t`, then `E` has conditional probability `t`. -/
 private lemma cond_prod_cylinder {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     [Finite α] [Finite β] [MeasurableSingletonClass α] [MeasurableSingletonClass β]
-    (μ : Measure α) (ν : Measure β) [IsFiniteMeasure μ] [IsFiniteMeasure ν] (a : α) (C : Set β)
+    (μ : Measure α) (ν : Measure β) (a : α) (C : Set β)
     (E : Set (α × β)) (hpos : 0 < (μ.prod ν).real ({a} ×ˢ C)) (t : ℝ)
     (hfib : ν.real (C ∩ {y | (a, y) ∈ E}) = ν.real C * t) :
     (cond (μ.prod ν) ({a} ×ˢ C)).real E = t := by

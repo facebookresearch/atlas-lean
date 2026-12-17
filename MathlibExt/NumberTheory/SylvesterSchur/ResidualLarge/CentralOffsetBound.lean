@@ -26,7 +26,7 @@ namespace Nat.SylvesterSchur
 namespace Internal
 
 private lemma central_layers_le_four_pow_of_lt_three_mul {n N : ℕ}
-    (hn : 945 ≤ n) (_hNlo : 2 * n ≤ N) (hNlt : N < 3 * n) :
+    (hn : 945 ≤ n) (hNlt : N < 3 * n) :
     (∏ j ∈ Finset.range (Nat.log 2 N),
         if j = 0 then primorial (N / 3) else primorial (Nat.nthRoot (j + 1) N)) ≤
       4 ^ (N / 3 + n / 15 + n / 5) := by
@@ -70,7 +70,7 @@ lemma second_residual_large_central_offset_bound {n k : ℕ}
           if j = 0 then primorial (N / 3) else primorial (Nat.nthRoot (j + 1) N)) ≤
         4 ^ E := by
     dsimp [E]
-    exact central_layers_le_four_pow_of_lt_three_mul hn hNlo (by simpa [N] using hcentral)
+    exact central_layers_le_four_pow_of_lt_three_mul hn (by simpa [N] using hcentral)
   have hnfac : n ≤ 4 ^ D := by
     dsimp [D]
     exact self_le_four_pow_div_one_twenty_eight_add_one (by omega : 512 ≤ n)

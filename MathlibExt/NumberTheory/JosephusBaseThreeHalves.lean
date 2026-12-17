@@ -444,75 +444,19 @@ private theorem digits_step {n m d : ℕ} (hm : 0 < m) (hd : d < 3)
   have hquot : (2 * (k + 1) - d) / 3 = n := by omega
   rw [baseThreeHalvesDigits.eq_2, hrem, hquot]
 
+/-- The fixed-point recurrence in terms of the gap: $g_\ell = v_2(3 n_\ell + 2)$ and
+$2^{g_\ell + 1} n_{\ell+1} + 2^{g_\ell} = 3^{g_\ell} (3 n_\ell + 2)$. -/
+private theorem gap_recurrence (ℓ : ℕ) :
+    josephusThreeGap ℓ = padicValNat 2 (3 * josephusThreeFixedPoint ℓ + 2) ∧
+      2 ^ (josephusThreeGap ℓ + 1) * josephusThreeFixedPoint (ℓ + 1) + 2 ^ josephusThreeGap ℓ =
+        3 ^ josephusThreeGap ℓ * (3 * josephusThreeFixedPoint ℓ + 2) := by
+  obtain ⟨hcount, hrec⟩ := josephusThree_fixedPoint_recurrence ℓ
+  change josephusThreeGap ℓ = padicValNat 2 (3 * josephusThreeFixedPoint ℓ + 2) at hcount
+  refine ⟨hcount, ?_⟩
+  rw [hcount]
+  exact hrec
+
 end josephusThreeFixedPoint_digits_of_gap_one
-
-open josephusThreeFixedPoint_digits_of_gap_one in
-/-- **Base-3/2 digits of the next Josephus fixed point, gap zero.** Let $J_3$ be the Josephus
-function with elimination step $3$, let $n_\ell$ be the $\ell$-th positive fixed point of $J_3$
-in increasing order (counting from $\ell = 0$), and let $m_\ell$ be the number of integers $n$
-with $n_\ell < n < n_{\ell+1}$ and $J_3(n) + 1 = n$ (the pure high extremal points between
-them). For every $\ell$, if $m_\ell = 0$, then the base-$3/2$ digit list of $n_{\ell+1}$, least
-significant digit first, is the digit $1$ followed by the digit list of $n_\ell$.
-
-This is part (i) of the cited Theorem 1.
-
-Source: Yunier Bello-Cruz and Roy Quintero-Contreras, *Fixed Points of the Josephus Function via
-Fractional Base Expansions*, INTEGERS 26 (2026), Article A54, Theorem 1. -/
-public theorem josephusThreeFixedPoint_digits_of_gap_zero (ℓ : ℕ) :
-    let D := baseThreeHalvesDigits (josephusThreeFixedPoint ℓ)
-    let E := baseThreeHalvesDigits (josephusThreeFixedPoint (ℓ + 1))
-    let m := josephusThreeGap ℓ
-    m = 0 → E = 1 :: D := by
-  dsimp only
-  let a := josephusThreeFixedPoint ℓ
-  let b := josephusThreeFixedPoint (ℓ + 1)
-  change josephusThreeGap ℓ = 0 → baseThreeHalvesDigits b = 1 :: baseThreeHalvesDigits a
-  intro hgap
-  obtain ⟨hcount, hrec⟩ := josephusThree_fixedPoint_recurrence ℓ
-  change josephusThreeGap ℓ = padicValNat 2 (3 * a + 2) at hcount
-  change 2 ^ (padicValNat 2 (3 * a + 2) + 1) * b + 2 ^ padicValNat 2 (3 * a + 2) =
-    3 ^ padicValNat 2 (3 * a + 2) * (3 * a + 2) at hrec
-  rw [← hcount, hgap] at hrec
-  norm_num at hrec
-  have hb : 2 * b = 3 * a + 1 := by omega
-  exact digits_step (by omega) (by decide) hb
-
-open josephusThreeFixedPoint_digits_length josephusThreeFixedPoint_digits_of_gap_one in
-/-- **Base-3/2 digits of the next Josephus fixed point, gap one.** Let $J_3$ be the Josephus
-function with elimination step $3$, let $n_\ell$ be the $\ell$-th positive fixed point of $J_3$
-in increasing order (counting from $\ell = 0$), and let $m_\ell$ be the number of integers $n$
-with $n_\ell < n < n_{\ell+1}$ and $J_3(n) + 1 = n$ (the pure high extremal points between
-them). For every $\ell$, if $m_\ell = 1$, then the base-$3/2$ digit list of $n_{\ell+1}$, least
-significant digit first, is the digits $2, 0$ followed by the digit list of $n_\ell$.
-
-This is part (ii) of the cited Theorem 1.
-
-Source: Yunier Bello-Cruz and Roy Quintero-Contreras, *Fixed Points of the Josephus Function via
-Fractional Base Expansions*, INTEGERS 26 (2026), Article A54, Theorem 1. -/
-public theorem josephusThreeFixedPoint_digits_of_gap_one (ℓ : ℕ) :
-    let D := baseThreeHalvesDigits (josephusThreeFixedPoint ℓ)
-    let E := baseThreeHalvesDigits (josephusThreeFixedPoint (ℓ + 1))
-    let m := josephusThreeGap ℓ
-    m = 1 → E = [2, 0] ++ D := by
-  dsimp only
-  let a := josephusThreeFixedPoint ℓ
-  let b := josephusThreeFixedPoint (ℓ + 1)
-  change josephusThreeGap ℓ = 1 →
-    baseThreeHalvesDigits b = [2, 0] ++ baseThreeHalvesDigits a
-  intro hgap
-  obtain ⟨hcount, hrec⟩ := josephusThree_fixedPoint_recurrence ℓ
-  change josephusThreeGap ℓ = padicValNat 2 (3 * a + 2) at hcount
-  change 2 ^ (padicValNat 2 (3 * a + 2) + 1) * b + 2 ^ padicValNat 2 (3 * a + 2) =
-    3 ^ padicValNat 2 (3 * a + 2) * (3 * a + 2) at hrec
-  rw [← hcount, hgap] at hrec
-  norm_num at hrec
-  -- The first digit is 2, and twice the resulting quotient is 3 times the old fixed point.
-  let q := 2 * b / 3
-  have hb : 2 * b = 3 * q + 2 := by dsimp [q]; omega
-  have hq : 2 * q = 3 * a + 0 := by omega
-  have ha : 1 ≤ a := (Nat.nth_mem_of_infinite fixed_infinite ℓ).1
-  rw [digits_step (by omega) (by decide) hb, digits_step (by omega) (by decide) hq]
-  rfl
 
 namespace josephusThreeFixedPoint_digits_of_gap_at_least_two
 
@@ -559,43 +503,20 @@ private theorem digits_of_chain {a m t : ℕ} (ht : 1 ≤ t)
     rw [digits_step hpos (by decide) hstep, hY]
     simp only [List.replicate_succ, List.cons_append]
 
-end josephusThreeFixedPoint_digits_of_gap_at_least_two
-
-open josephusThreeFixedPoint_digits_length josephusThreeFixedPoint_digits_of_gap_one
-  josephusThreeFixedPoint_digits_of_gap_at_least_two in
-/-- **Base-3/2 digits of the next Josephus fixed point, gap at least two.** Let $J_3$ be the
-Josephus function with elimination step $3$, let $n_\ell$ be the $\ell$-th positive fixed point
-of $J_3$ in increasing order (counting from $\ell = 0$), and let $m_\ell$ be the number of
-integers $n$ with $n_\ell < n < n_{\ell+1}$ and $J_3(n) + 1 = n$ (the pure high extremal points
-between them). For every $\ell$, if $m_\ell \ge 2$, then the base-$3/2$ digit list of
-$n_{\ell+1}$, least significant digit first, is the digit $2$, then $m_\ell - 1$ digits equal to
-$1$, then the digit $0$, followed by the digit list of $n_\ell$.
-
-Written most significant digit first, this appends to the digits of $n_\ell$ a $0$, then
-$m_\ell - 1$ ones, then a $2$. This is part (iii) of the cited Theorem 1.
-
-Source: Yunier Bello-Cruz and Roy Quintero-Contreras, *Fixed Points of the Josephus Function via
-Fractional Base Expansions*, INTEGERS 26 (2026), Article A54, Theorem 1. -/
-public theorem josephusThreeFixedPoint_digits_of_gap_at_least_two (ℓ : ℕ) :
-    let D := baseThreeHalvesDigits (josephusThreeFixedPoint ℓ)
-    let E := baseThreeHalvesDigits (josephusThreeFixedPoint (ℓ + 1))
-    let m := josephusThreeGap ℓ
-    2 ≤ m → E = 2 :: List.replicate (m - 1) 1 ++ 0 :: D := by
-  dsimp only
-  let a := josephusThreeFixedPoint ℓ
-  let b := josephusThreeFixedPoint (ℓ + 1)
-  change 2 ≤ josephusThreeGap ℓ →
-    baseThreeHalvesDigits b = 2 :: List.replicate (josephusThreeGap ℓ - 1) 1 ++
-      0 :: baseThreeHalvesDigits a
-  intro hgap
-  obtain ⟨hcount, hrec⟩ := josephusThree_fixedPoint_recurrence ℓ
-  change josephusThreeGap ℓ = padicValNat 2 (3 * a + 2) at hcount
-  change 2 ^ (padicValNat 2 (3 * a + 2) + 1) * b + 2 ^ padicValNat 2 (3 * a + 2) =
-    3 ^ padicValNat 2 (3 * a + 2) * (3 * a + 2) at hrec
-  generalize hm : padicValNat 2 (3 * a + 2) = m at hcount hrec
-  rw [hcount] at hgap ⊢
+open josephusThreeFixedPoint_digits_length in
+/-- If the gap $g_\ell$ is at least $1$, then the base-$3/2$ digit list of $n_{\ell+1}$, least
+significant digit first, is the digit $2$, then $g_\ell - 1$ digits equal to $1$, then the
+digit $0$, followed by the digit list of $n_\ell$. -/
+private theorem digits_of_one_le_gap {ℓ : ℕ} (hgap : 1 ≤ josephusThreeGap ℓ) :
+    baseThreeHalvesDigits (josephusThreeFixedPoint (ℓ + 1)) =
+      2 :: List.replicate (josephusThreeGap ℓ - 1) 1 ++
+        0 :: baseThreeHalvesDigits (josephusThreeFixedPoint ℓ) := by
+  obtain ⟨hcount, hrec⟩ := gap_recurrence ℓ
+  set a := josephusThreeFixedPoint ℓ
+  set b := josephusThreeFixedPoint (ℓ + 1)
+  generalize josephusThreeGap ℓ = m at hcount hrec hgap ⊢
   have hs : 3 * a + 2 = Nat.divMaxPow (3 * a + 2) 2 * 2 ^ m := by
-    rw [← hm, Nat.divMaxPow_mul_pow_padicValNat]
+    rw [hcount, Nat.divMaxPow_mul_pow_padicValNat]
   generalize Nat.divMaxPow (3 * a + 2) 2 = t at hs
   have hb : 2 * b + 1 = t * 3 ^ m := by
     apply Nat.eq_of_mul_eq_mul_left (pow_pos (by decide : 0 < 2) m)
@@ -618,6 +539,81 @@ public theorem josephusThreeFixedPoint_digits_of_gap_at_least_two (ℓ : ℕ) :
   have hstep : 2 * b = 3 * (2 ^ 0 * 3 ^ (m - 1) * t - 1) + 2 := by omega
   rw [digits_step (by omega) (by decide) hstep, hq1]
   simp only [List.cons_append]
+
+end josephusThreeFixedPoint_digits_of_gap_at_least_two
+
+open josephusThreeFixedPoint_digits_of_gap_one in
+/-- **Base-3/2 digits of the next Josephus fixed point, gap zero.** Let $J_3$ be the Josephus
+function with elimination step $3$, let $n_\ell$ be the $\ell$-th positive fixed point of $J_3$
+in increasing order (counting from $\ell = 0$), and let $m_\ell$ be the number of integers $n$
+with $n_\ell < n < n_{\ell+1}$ and $J_3(n) + 1 = n$ (the pure high extremal points between
+them). For every $\ell$, if $m_\ell = 0$, then the base-$3/2$ digit list of $n_{\ell+1}$, least
+significant digit first, is the digit $1$ followed by the digit list of $n_\ell$.
+
+This is part (i) of the cited Theorem 1.
+
+Source: Yunier Bello-Cruz and Roy Quintero-Contreras, *Fixed Points of the Josephus Function via
+Fractional Base Expansions*, INTEGERS 26 (2026), Article A54, Theorem 1. -/
+public theorem josephusThreeFixedPoint_digits_of_gap_zero (ℓ : ℕ) :
+    let D := baseThreeHalvesDigits (josephusThreeFixedPoint ℓ)
+    let E := baseThreeHalvesDigits (josephusThreeFixedPoint (ℓ + 1))
+    let m := josephusThreeGap ℓ
+    m = 0 → E = 1 :: D := by
+  dsimp only
+  let a := josephusThreeFixedPoint ℓ
+  let b := josephusThreeFixedPoint (ℓ + 1)
+  change josephusThreeGap ℓ = 0 → baseThreeHalvesDigits b = 1 :: baseThreeHalvesDigits a
+  intro hgap
+  have hrec := (gap_recurrence ℓ).2
+  rw [hgap] at hrec
+  norm_num at hrec
+  have hb : 2 * b = 3 * a + 1 := by omega
+  exact digits_step (by omega) (by decide) hb
+
+open josephusThreeFixedPoint_digits_of_gap_at_least_two in
+/-- **Base-3/2 digits of the next Josephus fixed point, gap one.** Let $J_3$ be the Josephus
+function with elimination step $3$, let $n_\ell$ be the $\ell$-th positive fixed point of $J_3$
+in increasing order (counting from $\ell = 0$), and let $m_\ell$ be the number of integers $n$
+with $n_\ell < n < n_{\ell+1}$ and $J_3(n) + 1 = n$ (the pure high extremal points between
+them). For every $\ell$, if $m_\ell = 1$, then the base-$3/2$ digit list of $n_{\ell+1}$, least
+significant digit first, is the digits $2, 0$ followed by the digit list of $n_\ell$.
+
+This is part (ii) of the cited Theorem 1.
+
+Source: Yunier Bello-Cruz and Roy Quintero-Contreras, *Fixed Points of the Josephus Function via
+Fractional Base Expansions*, INTEGERS 26 (2026), Article A54, Theorem 1. -/
+public theorem josephusThreeFixedPoint_digits_of_gap_one (ℓ : ℕ) :
+    let D := baseThreeHalvesDigits (josephusThreeFixedPoint ℓ)
+    let E := baseThreeHalvesDigits (josephusThreeFixedPoint (ℓ + 1))
+    let m := josephusThreeGap ℓ
+    m = 1 → E = [2, 0] ++ D := by
+  dsimp only
+  intro hgap
+  rw [digits_of_one_le_gap hgap.ge, hgap]
+  rfl
+
+open josephusThreeFixedPoint_digits_of_gap_at_least_two in
+/-- **Base-3/2 digits of the next Josephus fixed point, gap at least two.** Let $J_3$ be the
+Josephus function with elimination step $3$, let $n_\ell$ be the $\ell$-th positive fixed point
+of $J_3$ in increasing order (counting from $\ell = 0$), and let $m_\ell$ be the number of
+integers $n$ with $n_\ell < n < n_{\ell+1}$ and $J_3(n) + 1 = n$ (the pure high extremal points
+between them). For every $\ell$, if $m_\ell \ge 2$, then the base-$3/2$ digit list of
+$n_{\ell+1}$, least significant digit first, is the digit $2$, then $m_\ell - 1$ digits equal to
+$1$, then the digit $0$, followed by the digit list of $n_\ell$.
+
+Written most significant digit first, this appends to the digits of $n_\ell$ a $0$, then
+$m_\ell - 1$ ones, then a $2$. This is part (iii) of the cited Theorem 1.
+
+Source: Yunier Bello-Cruz and Roy Quintero-Contreras, *Fixed Points of the Josephus Function via
+Fractional Base Expansions*, INTEGERS 26 (2026), Article A54, Theorem 1. -/
+public theorem josephusThreeFixedPoint_digits_of_gap_at_least_two (ℓ : ℕ) :
+    let D := baseThreeHalvesDigits (josephusThreeFixedPoint ℓ)
+    let E := baseThreeHalvesDigits (josephusThreeFixedPoint (ℓ + 1))
+    let m := josephusThreeGap ℓ
+    2 ≤ m → E = 2 :: List.replicate (m - 1) 1 ++ 0 :: D := by
+  dsimp only
+  intro hgap
+  exact digits_of_one_le_gap (by omega)
 
 end
 

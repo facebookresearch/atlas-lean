@@ -161,6 +161,11 @@ Additional source notices
     spells. Author: Kim Morrison.
   - `tauceti_tools/assets/scripts/pr_stats_graphs.py`: `percentile`. Authors:
     Kim Morrison and David Roe.
+- `scripts/redteam/upstream/`: the round instructions and audit reference are
+  copied and `scripts/redteam.py` is adapted from `CBirkbeck/mathlib-quality`
+  (https://github.com/CBirkbeck/mathlib-quality, revision
+  19f70887b0fdd0a7035aae793a08251fbafd8abd). The upstream MIT notice is in
+  `scripts/redteam/upstream/LICENSE`.
 
 Enriched categories, functors, and Reedy structures
 

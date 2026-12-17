@@ -2785,7 +2785,7 @@ private lemma hw_step_degree_bounds (k : ℕ) (hk : 3 ≤ k) :
       exact Nat.mul_pos (by omega) (pow_pos (by omega) _)
     omega
 
-private lemma hw_stepM_bounds (k c N : ℕ) (hk : 3 ≤ k) (_hN : 0 < N) :
+private lemma hw_stepM_bounds (k c N : ℕ) (hk : 3 ≤ k) :
     N ≤ hwStepM k c N ∧
       hwStepM k c N ≤ hwStepE k c * N ^ (k - 1) := by
   have hpow : N ≤ N ^ (k - 1) := Nat.le_pow (by omega)
@@ -2853,7 +2853,7 @@ private lemma hw_step_zero_count_bound (k c Cᵢ C₄ N : ℕ) (hk : 3 ≤ k)
     rw [hrel.2.2.2, ← hrel.1] at hi
     exact hi
   have hzero := hw_zeroQuadruples_card_le k r N M A (by omega) a hm hA
-  have hM := hw_stepM_bounds k c N hk hN
+  have hM := hw_stepM_bounds k c N hk
   have hfour' : hwFourTermCount N M ≤
       C₄ * hwStepE k c ^ 3 * N ^ (3 * k) := by
     have hpow : N * N ^ (k - 1) = N ^ k := by

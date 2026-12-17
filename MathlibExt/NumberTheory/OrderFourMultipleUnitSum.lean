@@ -36,7 +36,7 @@ its negative has the same order.
 
 Source: H. Zhong and T. Cai, *A generalization of a result of Gauss on primitive root*,
 proof of Theorem 1.6(3), p. 5, [arXiv:1911.08176v1](https://arxiv.org/abs/1911.08176v1). -/
-public theorem orderOf_neg_unit_of_four_dvd {m : ℕ} [NeZero m] {x : (ZMod m)ˣ}
+public theorem orderOf_neg_unit_of_four_dvd {m : ℕ} {x : (ZMod m)ˣ}
     (hd : 4 ∣ orderOf x) : orderOf (-x) = orderOf x := by
   obtain ⟨k, hk⟩ := hd
   have hs : (-x)^2 = x^2 := by simp

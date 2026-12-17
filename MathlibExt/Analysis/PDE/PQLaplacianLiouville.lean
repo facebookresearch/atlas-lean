@@ -621,7 +621,7 @@ private lemma radial_contDiffAt {N : ℕ} {a x : EuclideanSpace ℝ (Fin N)}
     (sub_ne_zero.mpr hx)).rpow_const_of_ne (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hx)))
 
 private lemma radial_flux {N : ℕ} {a x : EuclideanSpace ℝ (Fin N)}
-    (hx : x ≠ a) {c t : ℝ} (_hct : c * t ≠ 0) (p : ℝ) :
+    (hx : x ≠ a) {c t : ℝ} (p : ℝ) :
     flux p (gradient (fun y => c * ‖y - a‖ ^ t) x) =
       (|c * t| ^ (p - 2) * (c * t) * ‖x - a‖ ^ ((t - 1) * (p - 1) - 1)) • (x - a) := by
   rw [radial_gradient hx]
@@ -641,14 +641,14 @@ private lemma radial_flux {N : ℕ} {a x : EuclideanSpace ℝ (Fin N)}
       ring
 
 private lemma radial_div {N : ℕ} {a x : EuclideanSpace ℝ (Fin N)}
-    (hx : x ≠ a) {c t : ℝ} (hct : c * t ≠ 0) (p : ℝ) :
+    (hx : x ≠ a) {c t : ℝ} (p : ℝ) :
     divField (fun y => flux p (gradient (fun z => c * ‖z - a‖ ^ t) y)) x =
       (|c * t| ^ (p - 2) * (c * t)) *
       ((N : ℝ) - 1 + (t - 1) * (p - 1)) * ‖x - a‖ ^ ((t - 1) * (p - 1) - 1) := by
   have hevent : ∀ᶠ y in 𝓝 x, y ≠ a := isOpen_ne.mem_nhds hx
   rw [div_congr (B := fun y =>
       (|c * t| ^ (p - 2) * (c * t) * ‖y - a‖ ^ ((t - 1) * (p - 1) - 1)) • (y - a))
-    (hevent.mono (fun y hy => radial_flux hy hct p))]
+    (hevent.mono (fun y hy => radial_flux hy p))]
   rw [radial_field_div hx]
   congr 2
   ring
@@ -656,7 +656,7 @@ private lemma radial_div {N : ℕ} {a x : EuclideanSpace ℝ (Fin N)}
 private lemma exterior_compare {N : ℕ} {p q : ℝ} (hp : 1 < p) (hq : 1 < q)
     {u g v : EuclideanSpace ℝ (Fin N) → ℝ}
     (hu : ContDiff ℝ 1 u) (hg : Continuous g) (hw : WeakAbove p q u g)
-    (a : EuclideanSpace ℝ (Fin N)) {R : ℝ} (_hR : 0 < R)
+    (a : EuclideanSpace ℝ (Fin N)) {R : ℝ}
     (hv : ContinuousOn v {x | R ≤ ‖x - a‖})
     (hb : ∀ x, ‖x - a‖ = R → v x ≤ u x)
     (hinf : ∀ᶠ x in cocompact (EuclideanSpace ℝ (Fin N)), v x ≤ u x)
@@ -707,7 +707,7 @@ private lemma radial_pq_div {N : ℕ} {a x : EuclideanSpace ℝ (Fin N)}
     (B := fun y => flux q (gradient (fun z => c * ‖z - a‖ ^ t) y))
     (((flux_contDiffAt (radial_ne_gradient hx hct)).comp x hd).differentiableAt one_ne_zero)
     (((flux_contDiffAt (radial_ne_gradient hx hct)).comp x hd).differentiableAt one_ne_zero),
-    radial_div hx hct, radial_div hx hct]
+    radial_div hx, radial_div hx]
 
 private lemma lower_barrier {N : ℕ} {p q : ℝ} (hp : 1 < p) (hq : 1 < q)
     {u g : EuclideanSpace ℝ (Fin N) → ℝ}
@@ -726,7 +726,7 @@ private lemma lower_barrier {N : ℕ} {p q : ℝ} (hp : 1 < p) (hq : 1 < q)
     simpa only [mul_zero, dist_eq_norm, Function.comp_def] using
       ((tendsto_rpow_neg_atTop hθ).comp (tendsto_dist_right_cocompact_atTop a)).const_mul k
   have heps (ε : ℝ) (hε : 0 < ε) : ∀ x, R ≤ ‖x - a‖ → k * ‖x - a‖ ^ (-θ) - ε ≤ u x := by
-    apply exterior_compare hp hq hu hg hw a hR
+    apply exterior_compare hp hq hu hg hw a
     · intro x hx
       have hxa : x ≠ a := by intro h; subst x; simpa using (lt_of_lt_of_le hR hx)
       exact ((radial_contDiffAt hxa k (-θ)).continuousAt.sub continuousAt_const).continuousWithinAt
@@ -838,7 +838,7 @@ private lemma radial_abs_bound {N : ℕ} {a x : EuclideanSpace ℝ (Fin N)}
           ‖x - a‖ ^ ((t - 1) * (p - 1 - m) - 1)) := by
   have hct := mul_ne_zero hc ht
   have hr := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
-  rw [radial_div hx hct, radial_grad_norm hx]
+  rw [radial_div hx, radial_grad_norm hx]
   rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _),
     abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
   rw [radial_ratio_identity (m := m) hr (abs_pos.mpr hct)]
@@ -866,7 +866,7 @@ private lemma power_eventually_small {e C κ : ℝ} (he : e < 0) (hκ : 0 < κ) 
   refine ⟨max 1 R, le_max_left _ _, fun r hr => hR r ((le_max_right _ _).trans hr)⟩
 
 private lemma radial_large {N : ℕ} {p q m t b κ : ℝ}
-    (_hq : 1 < q) (hpq : q < p) (hm : m ≤ q - 1)
+    (hpq : q < p) (hm : m ≤ q - 1)
     (ht : t < 1) (ht0 : t ≠ 0) (hκ : 0 < κ)
     (he : (t - 1) * (q - 1 - m) - 1 + b < 0) :
     ∃ R : ℝ, 1 ≤ R ∧ ∀ (c : ℝ), c ≠ 0 → |c| ≤ 1 →
@@ -961,7 +961,7 @@ private lemma lower_improve {N : ℕ} {p q s m σ θ : ℝ}
     (hw : WeakAbove p q u (fun x => (u x) ^ s * ‖gradient u x‖ ^ m))
     (hlower : Lower u σ) : Lower u θ := by
   obtain ⟨k, hk, hku⟩ := hlower
-  obtain ⟨R, hR, hbar⟩ := radial_large (N := N) hq hpq hm (t := -θ) (b := s * σ)
+  obtain ⟨R, hR, hbar⟩ := radial_large (N := N) hpq hm (t := -θ) (b := s * σ)
     (by linarith) (neg_ne_zero.mpr hθ.ne') (Real.rpow_pos_of_pos hk s) (by nlinarith)
   obtain ⟨d, hd, hdu⟩ := (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin N)) R).exists_forall_le'
     hu.continuous.continuousOn (fun x _ => hu0 x)
@@ -1090,7 +1090,7 @@ private lemma attained_minimum {N : ℕ} {p q s m : ℝ}
   have hθeq : θ * (s + 1) = 1 := div_mul_cancel₀ 1 (by linarith)
   have hst : s * θ < 1 := by nlinarith
   obtain ⟨k, hk, hku⟩ := hlower θ hθ
-  obtain ⟨R, hR, hbar⟩ := radial_large (N := N) hq hpq hm (t := 1 / 2) (b := s * θ)
+  obtain ⟨R, hR, hbar⟩ := radial_large (N := N) hpq hm (t := 1 / 2) (b := s * θ)
     (by norm_num) (by norm_num) (Real.rpow_pos_of_pos hk s) (by nlinarith)
   have hR0 : 0 < R := zero_lt_one.trans_le hR
   obtain ⟨z, hz, hzmin⟩ := (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin N)) R).exists_isMinOn
@@ -1098,7 +1098,7 @@ private lemma attained_minimum {N : ℕ} {p q s m : ℝ}
   have hcomp (ε : ℝ) (hε : 0 < ε) (hε1 : ε ≤ 1) :
       ∀ x, R ≤ ‖x‖ → (-ε) * ‖x‖ ^ (1 / 2 : ℝ) + u z ≤ u x := by
     have hg := source_continuous (s := s) hu hu0 hm0
-    have hext := exterior_compare (lt_trans hq hpq) hq hu hg hw 0 hR0
+    have hext := exterior_compare (lt_trans hq hpq) hq hu hg hw 0 (R := R)
       (v := fun x => (-ε) * ‖x‖ ^ (1 / 2 : ℝ) + u z) ?_ ?_ ?_ ?_ ?_ ?_
     · simpa only [sub_zero] using hext
     · exact ((continuous_const.mul (continuous_norm.rpow_const
