@@ -29,14 +29,7 @@ $V = A$, $W = A^\vee$ and $D = \mathcal{P}$.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the cocycle conditions, as for the
-  [Albanese–Picard definition](albanese-picard-definition-of-the-cassels-tate-pairing.md), with
-  [Lang's reciprocity law](../construction-of-the-cassels-tate-pairing/lang-reciprocity-law.md) for the agreement of the two
-  pairings on $Y^0 \times Y^0$;
-- the independence of the choices, the choice of $\beta_v$ through the local triviality of $a'$ and the choice of $\epsilon$
-  through the vanishing of the sum of the local invariants of a global class.
+The global and local cocycle conditions use the agreement of the two cup products on $Y^0\times Y^0$ given by Lang reciprocity. It remains to show that $c_v=0$ for all but finitely many places $v$, so the sum of local invariants is finite, and to prove that the sum is independent of the chosen cocycle representatives, the global cochain lifts, and the local trivializations and their cycle lifts. In particular, use local triviality of $a'$ to show that replacing $\beta_v$ and its lift $b_v$ does not change the local cohomology class. For a change of $\epsilon$, identify the change in the local classes as the negatives of the restrictions of the global class of the difference of the two primitives, and use the vanishing of the sum of its local invariants.
 
 ## Depends on
 
@@ -49,8 +42,11 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
+
 - [Lang's reciprocity law for divisors on a product](../construction-of-the-cassels-tate-pairing/lang-reciprocity-law.md)
 - [The local invariants of a global class in H² sum to zero](../../../algebraic-number-theory/adeles-class-field-theory/reciprocity-law/sum-of-local-invariants.md)
+- [The global Albanese–Albanese cochain is a 3-cocycle](albanese-albanese-global-cocycle.md)
+- [The local Albanese–Albanese cochain is a 2-cocycle](albanese-albanese-local-cocycle.md)
 
 ## Sources
 
