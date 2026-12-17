@@ -18,6 +18,7 @@ import Mathlib.RingTheory.RegularLocalRing.Defs
 import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.RingTheory.Jacobson.CharZeroFiniteType
 
 @[expose] public section
 
@@ -30,41 +31,8 @@ Records Selberg's lemma for finitely generated linear groups.
 
 namespace MathlibExt.GroupTheory.LinearGroupFinitenessWanted
 
-private theorem selberg_isJacobsonRing_int : IsJacobsonRing ℤ := by
-  rw [isJacobsonRing_iff_prime_eq]
-  intro P hP
-  rw [Ideal.isPrime_int_iff] at hP
-  rcases hP with rfl | ⟨p, hp, rfl⟩
-  · -- P = ⊥
-    rw [Ideal.eq_jacobson_iff_notMem]
-    intro x hx
-    have hx0 : x ≠ 0 := by
-      simpa using hx
-    have h1 : x.natAbs + 1 ≠ 1 := by
-      simp [hx0]
-    obtain ⟨q, hq, hqdvd⟩ := Nat.exists_prime_and_dvd h1
-    refine ⟨Ideal.span ({(q : ℤ)} : Set ℤ), ⟨bot_le, ?hmax⟩, ?hxq⟩
-    · have hPrime : Prime (q : ℤ) := Nat.prime_iff_prime_int.mp hq
-      exact PrincipalIdealRing.isMaximal_of_irreducible hPrime.irreducible
-    · rw [Ideal.mem_span_singleton]
-      intro hdvd
-      have hnat : q ∣ x.natAbs := by
-        have h := (Int.natAbs_dvd_natAbs).mpr hdvd
-        simpa using h
-      have hone : q ∣ 1 := by
-        have h2 := (Nat.dvd_add_right hnat).mp hqdvd
-        simpa using h2
-      have hq1 : q = 1 := Nat.dvd_one.mp hone
-      have := hq.two_le
-      omega
-  · have hPrime : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-    have hmax : (Ideal.span ({(p : ℤ)} : Set ℤ)).IsMaximal :=
-      PrincipalIdealRing.isMaximal_of_irreducible hPrime.irreducible
-    exact @Ideal.jacobson_eq_self_of_isMaximal _ _ _ hmax
-
 private theorem selberg_finite_of_finiteType_int (F : Type*) [Field F] [Algebra ℤ F]
     [Algebra.FiniteType ℤ F] : Finite F := by
-  have := selberg_isJacobsonRing_int
   have hmodA := finite_of_finite_type_of_isJacobsonRing ℤ F
   have hint : Algebra.IsIntegral ℤ F := Algebra.IsIntegral.of_finite ℤ F
   have hmax : (RingHom.ker (algebraMap ℤ F)).IsMaximal :=
