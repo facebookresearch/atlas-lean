@@ -22,22 +22,29 @@ open Matrix MathlibExt.Biology.Epidemiology.NextGenerationMatrix
 noncomputable def entrySum {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) : ℝ :=
   ∑ a, ∑ b, M a b
 
-/-- Settings `0, 1, 2, 3` denote households, schools, workplaces, and community. -/
+/-- The weight of setting $k$: $r_k / \sum_{a,b} M^k_{ab}$, the effective-contact fraction $r_k$
+divided by the unweighted entry sum of the setting matrix $M^k$ (real division, $x / 0 = 0$: the
+weight is $0$ when the entry sum is $0$). Settings $0, 1, 2, 3$ denote households, schools,
+workplaces and community. -/
 noncomputable def settingWeight {ι : Type*} [Fintype ι]
     (Mk : Fin 4 → Matrix ι ι ℝ) (r : Fin 4 → ℝ) (k : Fin 4) : ℝ :=
   r k / entrySum (Mk k)
 
-/-- The adequate contact matrix, normalized by unweighted setting entry sums. -/
+/-- The adequate contact matrix $\sum_k \omega_k M^k$, where $\omega_k = r_k / \sum_{a,b} M^k_{ab}$
+is the setting weight (real division, $x / 0 = 0$). -/
 noncomputable def adequateContactMatrix {ι : Type*} [Fintype ι]
     (Mk : Fin 4 → Matrix ι ι ℝ) (r : Fin 4 → ℝ) : Matrix ι ι ℝ :=
   ∑ k, settingWeight Mk r k • Mk k
 
-/-- Force of infection for age-independent transmissibility and class prevalences. -/
+/-- The force of infection on class $a$ for a contact matrix $M$, class sizes $N$, transmissibility
+$\beta$ and prevalences $I$: $\beta \sum_b M_{ab} I_b / N_b$ (real division, $x / 0 = 0$: a class
+with $N_b = 0$ contributes $0$). -/
 noncomputable def forceOfInfection {ι : Type*} [Fintype ι]
     (M : Matrix ι ι ℝ) (N : ι → ℝ) (β : ℝ) (I : ι → ℝ) : ι → ℝ :=
   β • (M *ᵥ fun b => I b / N b)
 
-/-- The new-infection matrix at the disease-free state `S = N`. -/
+/-- The new-infection matrix at the disease-free state ($S = N$): entries $\beta N_a M_{ab} / N_b$
+(real division, $x / 0 = 0$: the entry is $0$ when $N_b = 0$). -/
 noncomputable def infectionMatrix {ι : Type*}
     (M : Matrix ι ι ℝ) (N : ι → ℝ) (β : ℝ) : Matrix ι ι ℝ :=
   fun a b => β * N a * M a b / N b

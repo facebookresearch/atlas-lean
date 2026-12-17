@@ -1,35 +1,18 @@
 # Adequate contact matrix as a setting-weighted combination
 
-Consider a synthetic population with $N_a$ individuals in age class $a$, partitioned into settings $k \in \{H, S, W, C\}$ (households, schools, workplaces, general community). Within each household, school or workplace mixing is assumed homogeneous: every member contacts every other member of the same unit. Aggregating units gives setting-specific matrices $M^k_{ab} \ge 0$, the relative frequency of contacts of an individual of age $a$ with individuals of age $b$ in setting $k$; in the general community mixing is homogeneous, so the columns of $M^C$ are proportional to the class sizes $N_b$.
+Let the age classes form a finite nonempty set, with $N_a > 0$ individuals in class $a$. The settings $k$ are households, schools, workplaces and the general community, indexed $0, 1, 2, 3$ in that order. For each setting let $M^k$ be a matrix with entries $M^k_{ab} \ge 0$ (the relative frequency of contacts of an individual of age $a$ with individuals of age $b$ in setting $k$) and entry sum $\sum_{a,b} M^k_{ab} > 0$. In the community, $M^3_{ab} = c_a N_b$ for some $c_a \ge 0$. Let $r_k \ge 0$ with $\sum_k r_k = 1$ be the fraction of effective contacts in setting $k$, and let $\beta \ge 0$ (transmissibility) and $\gamma > 0$ (recovery rate).
 
-Let $r_k \ge 0$, $\sum_k r_k = 1$, be the fraction of effective (transmission-relevant) contacts that occur in setting $k$. Following the source, choose weights $\omega_k$ by normalizing the entry sums of the setting matrices, with no weighting by the class sizes $N_a$:
+The setting weights are $\omega_k = r_k / \sum_{a,b} M^k_{ab}$, normalized by unweighted entry sums, and the adequate contact matrix is $M = \sum_k \omega_k M^k$. For a matrix $A$ and prevalences $I_b$, the force of infection is $\lambda_a = \beta \sum_b A_{ab}\, I_b / N_b$, and the new-infection matrix at the disease-free state is $F^A_{ab} = \beta N_a A_{ab} / N_b$. Write $F = F^M$, $D = \mathrm{diag}(N_a)$, $V = \gamma\, \mathrm{Id}$, $K = F V^{-1}$, $\rho$ for the spectral radius (the largest modulus of a complex eigenvalue), and $R_0(F, V) = \rho(F V^{-1})$.
 
-$$\omega_k \sum_{a,b} M^k_{ab} = r_k \quad\text{for every } k, \qquad\text{i.e.}\qquad \omega_k = \frac{r_k}{\sum_{a,b} M^k_{ab}},$$
+Then:
 
-the adequate contact matrix is the linear combination
-
-$$M = \sum_k \omega_k M^k .$$
-
-In the age-structured SIR model with age-independent transmissibility $\beta$ and recovery rate $\gamma$, susceptibles of class $a$ experience the force of infection $\lambda_a(t) = \beta \sum_b M_{ab}\, I_b(t) / N_b$.
-
-Properties:
-
-- an overall rescaling of $M$ is absorbed into $\beta$; the setting proportions $r_k$ fix the relative contributions of the settings, measured by the entry sums $\omega_k \sum_{a,b} M^k_{ab} = r_k$ (a population-weighted normalization $\omega_k \sum_{a,b} N_a M^k_{ab} \propto r_k$ would give a different $M$ whenever $\sum_{a,b} N_a M^k_{ab} / \sum_{a,b} M^k_{ab}$ varies across settings);
-- $M^C$ has rank one: $M^C_{ab} = c_a N_b$ for some $c_a \ge 0$;
-- linearizing at the disease-free state gives the next-generation matrix $K_{ab} = (\beta/\gamma)\, N_a M_{ab} / N_b$, i.e. $K = (\beta/\gamma)\, D M D^{-1}$ with $D = \mathrm{diag}(N_a)$; similar matrices share their spectrum, so
-
-$$R_0 = \rho(K) = \frac{\beta}{\gamma}\, \rho(M),$$
-
-the spectral radius of the contact matrix scaled by $\beta / \gamma$;
-- under fully homogeneous mixing, $M_{ab} = c\, N_b / N$ with $N = \sum_b N_b$, which has rank one and $\rho(M) = c$, recovering the classical $R_0 = \beta c / \gamma$.
-
-## Expansion
-
-The homogeneous-within-unit assumption replaces unavailable contact diaries by census information on household composition, school attendance and employment, and the resulting matrices reproduce the strong age assortativity and the parent–child secondary diagonals seen in diary surveys. Baseline proportions for influenza-like illness are $r_H = 0.30$, $r_S = 0.18$, $r_W = 0.19$ and $r_C = 0.33$. The similarity argument for $R_0$ shows that rescaling class sizes does not change the threshold once $M$ is fixed; what changes $R_0$ across countries is the structure of $M$ itself, which inherits each country's demography.
-
-Statement prerequisites:
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+1. $\omega_k \ge 0$ and $\omega_k \sum_{a,b} M^k_{ab} = r_k$ for every $k$; $M_{ab} = \sum_k \omega_k M^k_{ab} \ge 0$; and $\sum_{a,b} M_{ab} = 1$.
+2. For every prevalence path $I(t)$, the force of infection of $M$ at time $t$ is $\lambda_a(t) = \beta \sum_b M_{ab}\, I_b(t) / N_b$; for every $s > 0$, replacing $M$ by $sM$ and $\beta$ by $\beta/s$ leaves the force of infection unchanged.
+3. $M^3_{ab} = c_a N_b$; $M^3$ has rank at most $1$, and rank exactly $1$ when $c \ne 0$.
+4. Population-weighted normalization gives a different matrix: if $\omega'_k \sum_{a,b} N_a M^k_{ab} = q\, r_k$ for every $k$ with some $q > 0$, and there are settings $k$, $l$ with $r_k, r_l > 0$ and $\sum_{a,b} N_a M^k_{ab} / \sum_{a,b} M^k_{ab} \ne \sum_{a,b} N_a M^l_{ab} / \sum_{a,b} M^l_{ab}$, then $\sum_k \omega'_k M^k \ne M$.
+5. The map $J \mapsto (N_a \lambda_a(J))_a$, with $\lambda$ the force of infection of $M$ at prevalences $J$, has derivative $F$ at $0$.
+6. $D$ is invertible, $F = \beta\, D M D^{-1}$, $K_{ab} = (\beta/\gamma)\, N_a M_{ab} / N_b$, $K = (\beta/\gamma)\, D M D^{-1}$, and $D M D^{-1}$ and $M$ have the same complex spectrum; $R_0(F, V) = \rho(K)$ and $R_0(F, V) = (\beta/\gamma)\, \rho(M)$.
+7. Under fully homogeneous mixing with contact rate $\kappa \ge 0$, $H_{ab} = \kappa\, N_b / \sum_{a'} N_{a'}$: $H$ is the outer product of the constant vector $\kappa / \sum_{a'} N_{a'}$ with $N$, has rank at most $1$ and rank exactly $1$ when $\kappa \ne 0$, $\rho(H) = \kappa$, and $R_0(F^H, V) = \beta \kappa / \gamma$.
 
 ## Sources
 
