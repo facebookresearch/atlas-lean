@@ -14,11 +14,9 @@ In particular, every rate $R < \chi(\Phi)$ is achievable using only product-stat
 
 ## Expansion
 
-This is a landmark asymptotic coding theorem; its proof decomposes into the following planned leaves:
-
-- **Single-letter HSW direct coding (product-state achievability):** Fix an input ensemble $\{(p_x, \rho_x)\}$ with $\sigma_x = \Phi(\rho_x)$ and $\bar{\sigma} = \sum_x p_x \sigma_x$. Combine the $\delta$-typical projector $\Pi_\delta^n$ for $\bar{\sigma}^{\otimes n}$ (rank $\le 2^{n(S(\bar{\sigma})+\delta)}$) and conditionally typical projectors $\Pi_{\delta, x^n}^n$ for $\sigma_{x^n}$ (rank $\le 2^{n(\sum_x p_x S(\sigma_x)+\delta)}$) inside the quantum packing lemma to show average decoding error vanishes whenever $R < \chi(\{p_x, \sigma_x\}) - 2\delta$.
-- **Expurgation from average to maximal error:** Discard the worst half of the random codebook (losing only $1/n$ bit per channel use in rate) to convert vanishing average error into vanishing maximal error probability.
-- **Blocking and converse assembly:** Apply single-letter achievability to $\Phi^{\otimes k}$ for each $k \ge 1$ to achieve $\sup_k \frac{1}{k}\chi(\Phi^{\otimes k}) = \chi_{\mathrm{reg}}(\Phi)$, and combine with Holevo's theorem and Fano's inequality to obtain the matching converse $C(\Phi) \le \chi_{\mathrm{reg}}(\Phi)$.
+- **Single-letter HSW direct coding.** For a finite input ensemble with output states $\sigma_x=\Phi(\rho_x)$ and average $\bar\sigma=\sum_x p_x\sigma_x$, square-root normalization supplies the decoding measurement once the typical projectors are chosen. Use the average-state typical-projector rank bound $2^{n(S(\bar\sigma)+\delta)}$ and its spectral bound on the projected average state. Establish the conditional-projector rank estimate in expectation over words drawn independently from $p$, with bound $2^{n(\sum_x p_xS(\sigma_x)+\delta)}$, and the high-probability acceptance estimates for the two projectors. Combine these estimates in the random-coding packing argument to show vanishing average decoding error at rates below the output ensemble's Holevo information minus $2\delta$.
+- **Expurgation.** The expurgation lemma converts a fixed code with average error less than $\delta/2$ into a code with maximal error less than $\delta$ and half as many messages. At block length $n$, this costs exactly $1/n$ bit per channel use.
+- **Blocking and converse assembly.** Apply single-letter achievability to $\Phi^{\otimes k}$ for each $k\ge 1$, divide rates by $k$ to count bits per original channel use, and justify that the supremum of the normalized Holevo capacities equals the regularized limit. For the converse, apply Holevo's theorem to the output ensemble of a uniform message encoded by arbitrary input states and decoded by a joint measurement. The uniform-message mutual-information bound gives the matching lower estimate in terms of the message length and maximal decoding error. Divide the resulting Holevo bound by the block length and pass to the vanishing-error limit to obtain $C(\Phi)\le\chi_{\mathrm{reg}}(\Phi)$.
 
 ## Depends on
 
@@ -27,10 +25,14 @@ This is a landmark asymptotic coding theorem; its proof decomposes into the foll
 
 ## Proof depends on
 
+
 - [Gentle operator lemma and quantum packing lemma](gentle-operator-lemma-and-packing-lemma.md)
 - [Typical subspace](../typical-subspace.md)
 - [Holevo's theorem](../holevo-s-theorem.md)
 - [Converse bounds for the capacities of a quantum channel](../../quantum-operations/converse-bounds-for-the-capacities-of-a-quantum-channel.md)
+- [Normalization of the square-root decoding measurement](square-root-decoder-normalization.md)
+- [Expurgation of half the messages in a binary code](binary-code-expurgation.md)
+- [Mutual-information lower bound for decoding a uniform message](uniform-message-information-bound.md)
 
 ## Sources
 
