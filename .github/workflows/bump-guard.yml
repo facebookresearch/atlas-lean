@@ -14,6 +14,13 @@ name: Bump guard
 # not `synchronize`, and must revalidate against the new base).
 # See scripts/bump/pinned_bump.py (guard).
 #
+# The same job checks that the author of each pull request has signed the
+# Contributor License Agreement, as the Meta CLA app records it (see its step
+# below), so that the CLA is part of a required check that reports on every
+# pull request and merge group. The app labels a pull request "CLA Signed"
+# after it opens, so the job also runs on `labeled` and `unlabeled`; the pin
+# guard runs again then, which costs a few API reads.
+#
 # Trigger: pull_request, not pull_request_target. From 2 December 2026
 # GitHub blocks pull_request_target runs by default in public
 # repositories unless an Actions event policy allows them, and a
@@ -37,13 +44,14 @@ name: Bump guard
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
   merge_group:
     types: [checks_requested]
 
 permissions:
   contents: read
   pull-requests: read
+  checks: read
 
 # github.ref is the PR's own refs/pull/<number>/merge under pull_request,
 # and the merge group ref under merge_group. The group is keyed by PR
@@ -89,8 +97,7 @@ jobs:
           # checkout's config and the downloaded PR config: a same-pin PR
           # may add a doc replacement for a new file or add a pin-policy
           # file, and the guard validates added rules against the PR tree,
-          # so those files must be downloaded for every tree. Ledgers stay
-          # base-only (the guard requires them unchanged).
+          # so those files must be downloaded for every tree.
           # These reads must never crash on a malformed config: a malformed
           # entry once made `e["path"]` raise here, before the guard ran,
           # blocking every PR including a repair PR. Each read skips
@@ -102,8 +109,7 @@ jobs:
           # checkout's config and the downloaded PR config: a same-pin PR
           # may add a doc replacement for a new file or add a pin-policy
           # file, and the guard validates added rules against the PR tree,
-          # so those files must be downloaded for every tree. Ledgers stay
-          # base-only (the guard requires them unchanged). The subcommand
+          # so those files must be downloaded for every tree. The subcommand
           # reads defensively (malformed entries skipped); the guard
           # itself validates the schema and fails loudly if it is malformed.
           config_paths() {
@@ -344,7 +350,6 @@ jobs:
           # missing from the PR tree or present there but absent from base.
           PIN_POLICY_PATHS="$(config_paths policy)"
           DOC_PATHS="$(config_paths doc)"
-          LEDGER_PATHS="$(config_paths ledger)"
           for dir in base merge-base pr; do
             case "$dir" in
               base) REF="$BASE_REF" ;;
@@ -352,9 +357,6 @@ jobs:
               pr) REF="$HEAD_SHA" ;;
             esac
             for file in $PIN_POLICY_PATHS; do
-              download_one "$dir" "$REF" "$file" false
-            done
-            for file in $LEDGER_PATHS; do
               download_one "$dir" "$REF" "$file" false
             done
             for file in $DOC_PATHS; do
@@ -379,3 +381,220 @@ jobs:
             --merge-base /tmp/guard/merge-base \
             --pr /tmp/guard/pr \
             --changed-files /tmp/guard/changed.txt
+
+      # The CLA: every pull request this run checks must come from an author
+      # who signed the Contributor License Agreement, as the Meta CLA app
+      # records it, by the label "CLA Signed" on the pull request or a
+      # successful "Meta CLA Check" check run of that app (meta-cla, app 1425812)
+      # on the head it checks. The app's verdict is taken for every author,
+      # bots included: it marks Dependabot's pull requests as signed. A pull
+      # request run checks its pull request, reading its labels as they are
+      # now, so a run started by the app's label passes. A merge group run
+      # checks every pull request in the group: the queue merges each with a
+      # commit "Merge pull request #N from ..." whose first parent is the entry
+      # before it (the group's base for the first) and whose second is the head
+      # it merges; the step walks those first parents from the group's head down
+      # to its base, fetching commit objects only into a repository of its own,
+      # and fails on any other commit. The labels and check runs of the whole
+      # group come in one GraphQL query, retried on transient failures. It runs
+      # nothing from the pull request or the group.
+      - name: Check that each pull request's author signed the CLA
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          MERGE_GROUP_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+          MERGE_GROUP_HEAD_REF: ${{ github.event.merge_group.head_ref }}
+        shell: python3 {0}
+        run: |
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+          import time
+          import urllib.error
+          import urllib.request
+
+          CLA_LABEL = "CLA Signed"
+          CLA_CHECK = "Meta CLA Check"
+          CLA_APP_ID = 1425812  # the Meta CLA app, meta-cla
+          CLA_URL = "https://code.facebook.com/cla"
+          # The queue builds up to 100 entries, and GitHub may exceed that by half
+          # to keep a stack of pull requests together.
+          MAX_ENTRIES = 300
+          SHA = re.compile(r"[0-9a-f]{40}")
+          NUMBER = re.compile(r"[1-9][0-9]*")
+          QUEUE_REF = re.compile(r"refs/heads/gh-readonly-queue/.+/pr-([1-9][0-9]*)-[0-9a-f]{40}")
+          MERGE_SUBJECT = re.compile(r"Merge pull request #([1-9][0-9]*) from \S")
+
+
+          class Failure(Exception):
+              pass
+
+
+          def annotation(text):
+              """`text` as one line of a workflow command's message."""
+              return str(text).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+          def parse_commit(raw):
+              """The parents and the subject of a raw commit object."""
+              header, _, message = raw.partition("\n\n")
+              parents = [line[len("parent "):] for line in header.split("\n")
+                         if line.startswith("parent ") and SHA.fullmatch(line[len("parent "):])]
+              return parents, message.split("\n", 1)[0]
+
+
+          def queue_entries(base, head, head_ref, read_commit):
+              """(number, merged head) of each pull request of a merge group, from its head down."""
+              ref = QUEUE_REF.fullmatch(head_ref or "")
+              if not (ref and SHA.fullmatch(base or "") and SHA.fullmatch(head or "")):
+                  raise Failure(f"the merge group names no queue ref, base and head: {head_ref!r}, {base!r}, {head!r}")
+              entries, seen, sha = [], set(), head
+              while sha != base:
+                  if len(entries) == MAX_ENTRIES:
+                      raise Failure(f"more than {MAX_ENTRIES} commits from the merge group's head {head} down to its base {base}")
+                  parents, subject = read_commit(sha)
+                  match = MERGE_SUBJECT.match(subject)
+                  if len(parents) != 2 or not match:
+                      raise Failure(f"commit {sha} of the merge group is not the queue's merge of one pull request: {subject!r}")
+                  number = int(match.group(1))
+                  if number in seen:
+                      raise Failure(f"the merge group merges pull request #{number} twice")
+                  seen.add(number)
+                  entries.append((number, parents[1]))
+                  sha = parents[0]
+              if not entries or entries[0][0] != int(ref.group(1)):
+                  raise Failure(f"the merge group's head {head} does not merge pull request #{ref.group(1)}, which its ref names")
+              return entries
+
+
+          class Commits:
+              """Commit objects, without their trees, fetched into a bare repository of their own."""
+
+              def __init__(self, directory, url):
+                  self.git = ["git", "-C", directory]
+                  subprocess.run(["git", "init", "--quiet", "--bare", directory], check=True)
+                  subprocess.run(self.git + ["remote", "add", "origin", url], check=True)
+
+              def __call__(self, sha):
+                  for attempt in range(4):
+                      read = subprocess.run(self.git + ["cat-file", "commit", sha], capture_output=True,
+                                            encoding="utf-8", errors="replace", check=False)
+                      if read.returncode == 0:
+                          return parse_commit(read.stdout)
+                      if attempt == 3:
+                          break
+                      if attempt:
+                          time.sleep(2 ** attempt)
+                      subprocess.run(self.git + ["fetch", "--quiet", "--no-tags", "--filter=tree:0", "--depth=64",
+                                                 "origin", sha], check=False)
+                  raise Failure(f"commit {sha} of the merge group cannot be fetched")
+
+
+          def graphql(query, variables, token, url):
+              """The data of one GraphQL query, retried on transient failures."""
+              body = json.dumps({"query": query, "variables": variables}).encode()
+              for attempt in range(1, 6):
+                  request = urllib.request.Request(url, data=body, method="POST", headers={
+                      "Authorization": f"bearer {token}", "Content-Type": "application/json",
+                      "User-Agent": "atlas-lean-bump-guard"})
+                  try:
+                      with urllib.request.urlopen(request, timeout=30) as response:
+                          answer = json.loads(response.read().decode("utf-8"))
+                  except urllib.error.HTTPError as error:
+                      if error.code not in (403, 408, 429) and error.code < 500:
+                          raise Failure(f"GitHub's GraphQL API answered HTTP {error.code}") from None
+                      problem = f"HTTP {error.code}"
+                  except (OSError, ValueError) as error:  # no answer, a timeout, or one cut off or garbled
+                      problem = f"{type(error).__name__}: {error}"
+                  else:
+                      errors = answer.get("errors") if isinstance(answer, dict) else None
+                      if errors and not any(isinstance(e, dict) and e.get("type") == "RATE_LIMITED" for e in errors):
+                          raise Failure("GitHub's GraphQL API answered: "
+                                        + "; ".join(str(e.get("message") if isinstance(e, dict) else e) for e in errors))
+                      if not errors and isinstance(answer, dict) and isinstance(answer.get("data"), dict):
+                          return answer["data"]
+                      problem = "a rate limit" if errors else "an answer without data"
+                  if attempt == 5:
+                      raise Failure(f"GitHub's GraphQL API failed 5 times, last with {problem}")
+                  print(f"::warning::{annotation(f'GitHub GraphQL API: attempt {attempt} of 5 failed ({problem}), retrying')}",
+                        flush=True)
+                  time.sleep(2 ** attempt)
+
+
+          def read_pull_requests(entries, query):
+              """The author, labels and Meta CLA Check conclusions of each (number, head)."""
+              fields = []
+              for index, (number, head) in enumerate(entries):
+                  assert isinstance(number, int) and SHA.fullmatch(head)
+                  fields.append(f"p{index}: pullRequest(number: {number}) "
+                                "{ author { login } labels(first: 100) { nodes { name } } }")
+                  fields.append(f'c{index}: object(oid: "{head}") {{ ... on Commit {{ '
+                                f"checkSuites(first: 20, filterBy: {{appId: {CLA_APP_ID}}}) {{ nodes {{ "
+                                f'checkRuns(first: 20, filterBy: {{checkName: "{CLA_CHECK}", checkType: LATEST}}) '
+                                "{ nodes { conclusion } } } } } }")
+              data = query("query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { "
+                           + " ".join(fields) + " } }")
+              repository = data.get("repository")
+              if not isinstance(repository, dict):
+                  raise Failure("GitHub's GraphQL API returned no repository")
+              pulls = []
+              for index, (number, head) in enumerate(entries):
+                  pull = repository.get(f"p{index}")
+                  if not isinstance(pull, dict):
+                      raise Failure(f"pull request #{number} cannot be read")
+                  suites = ((repository.get(f"c{index}") or {}).get("checkSuites") or {}).get("nodes") or []
+                  pulls.append({
+                      "number": number,
+                      "head": head,
+                      "author": (pull.get("author") or {}).get("login") or "a deleted account",
+                      "labels": [label["name"] for label in pull["labels"]["nodes"]],
+                      "cla_checks": [run.get("conclusion") for suite in suites
+                                     for run in (suite.get("checkRuns") or {}).get("nodes") or []],
+                  })
+              return pulls
+
+
+          def cla_signed(pull):
+              return CLA_LABEL in pull["labels"] or "SUCCESS" in pull["cla_checks"]
+
+
+          def main(env):
+              if env.get("EVENT_NAME") == "pull_request":
+                  number, head = env.get("PR_NUMBER", ""), env.get("PR_HEAD_SHA", "")
+                  if not (NUMBER.fullmatch(number) and SHA.fullmatch(head)):
+                      raise Failure(f"the event names no pull request and head: {number!r}, {head!r}")
+                  entries = [(int(number), head)]
+              elif env.get("EVENT_NAME") == "merge_group":
+                  commits = Commits(os.path.join(env["RUNNER_TEMP"], "merge-group-commits.git"),
+                                    f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}.git")
+                  entries = queue_entries(env.get("MERGE_GROUP_BASE_SHA"), env.get("MERGE_GROUP_HEAD_SHA"),
+                                          env.get("MERGE_GROUP_HEAD_REF"), commits)
+              else:
+                  raise Failure(f"no pull request to check on a {env.get('EVENT_NAME')!r} event")
+              owner, name = env["GITHUB_REPOSITORY"].split("/", 1)
+              pulls = read_pull_requests(entries, lambda text: graphql(
+                  text, {"owner": owner, "name": name}, env["GH_TOKEN"], env["GITHUB_GRAPHQL_URL"]))
+              unsigned = [pull for pull in pulls if not cla_signed(pull)]
+              for pull in pulls:
+                  if pull not in unsigned:
+                      print(f"PR #{pull['number']} ({pull['author']}): CLA signed.")
+              for pull in unsigned:
+                  print("::error title=CLA not signed::" + annotation(
+                      f"PR #{pull['number']} ({pull['author']}): no \"{CLA_LABEL}\" label and no successful "
+                      f"\"{CLA_CHECK}\" on {pull['head'][:12]}; its author signs the CLA at {CLA_URL}, "
+                      "and the CLA app then marks the pull request"))
+              return 1 if unsigned else 0
+
+
+          if __name__ == "__main__":
+              try:
+                  sys.exit(main(os.environ))
+              except Failure as error:
+                  print(f"::error title=CLA check::{annotation(error)}")
+                  sys.exit(1)

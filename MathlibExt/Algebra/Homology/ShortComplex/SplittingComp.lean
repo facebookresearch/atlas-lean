@@ -14,15 +14,17 @@ public import Mathlib.Algebra.Homology.ShortComplex.Exact
 /-!
 # Composition of split short complexes
 
-Two split short complexes with a common middle object give a splitting for
-the composite of their left maps.  The selected right map is consequently a
-cokernel of that composite.
+Let X → Y → Z₁ and Y → Z → Z₂ be split short complexes in a preadditive category with the
+biproduct Z₁ ⊕ Z₂. The composite X → Z admits the quotient map (g₁ ∘ r₂,g₂) : Z → Z₁ ⊕ Z₂, where
+r₂ retracts Y → Z.
+
+The two splittings give a splitting of X → Z → Z₁ ⊕ Z₂. In particular, the displayed quotient
+map is a cokernel of the composite X → Z.
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
-set_option warningAsError true
 
 noncomputable section
 
@@ -34,11 +36,13 @@ namespace CategoryTheory.ShortComplex.Splitting
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 
-/-- The composite of the left maps of two split short complexes is killed by
-the map to the biproduct of their right endpoints. -/
+/-- Let C be preadditive and let X —f₁→ Y —g₁→ Z₁ and Y —f₂→ Z —g₂→ Z₂ be short complexes with g₁ ∘
+f₁=g₂ ∘ f₂=0. Assume the biproduct Z₁ ⊕ Z₂ exists, and let s₂ be a splitting of the second
+complex with retraction r₂ : Z → Y. The map (g₁ ∘ r₂,g₂) : Z → Z₁ ⊕ Z₂ kills f₂ ∘ f₁ : X → Z. No
+splitting of the first short complex is needed for this zero-composite equation. -/
 theorem compLeft_zero
     {X Y Z Z₁ Z₂ : C}
-    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} {w₁ : f₁ ≫ g₁ = 0}
+    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} (w₁ : f₁ ≫ g₁ = 0)
     {f₂ : Y ⟶ Z} {g₂ : Z ⟶ Z₂} {w₂ : f₂ ≫ g₂ = 0}
     [HasBinaryBiproduct Z₁ Z₂]
     (s₂ : (ShortComplex.mk f₂ g₂ w₂).Splitting) :
@@ -61,8 +65,10 @@ theorem compLeft_zero
       _ = 0 := by simp
       _ = 0 ≫ biprod.snd := by simp
 
-/-- The splitting associated to the composite of the left maps of two split
-short complexes. -/
+/-- Let C be preadditive and let X —f₁→ Y —g₁→ Z₁ and Y —f₂→ Z —g₂→ Z₂ be short complexes with g₁ ∘
+f₁=g₂ ∘ f₂=0. Assume the biproduct Z₁ ⊕ Z₂ exists, and let s₂ be a splitting of the second
+complex with retraction r₂ : Z → Y. If the first complex also has a splitting s₁, then X —f₂∘f₁→
+Z —(g₁∘r₂,g₂)→ Z₁ ⊕ Z₂ is split, with the splitting constructed from s₁ and s₂. -/
 noncomputable def compLeft
     {X Y Z Z₁ Z₂ : C}
     {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} {w₁ : f₁ ≫ g₁ = 0}
@@ -71,7 +77,7 @@ noncomputable def compLeft
     (s₁ : (ShortComplex.mk f₁ g₁ w₁).Splitting)
     (s₂ : (ShortComplex.mk f₂ g₂ w₂).Splitting) :
     (ShortComplex.mk (f₁ ≫ f₂) (biprod.lift (s₂.r ≫ g₁) g₂)
-      (compLeft_zero (w₁ := w₁) s₂)).Splitting where
+      (compLeft_zero w₁ s₂)).Splitting where
   r := s₂.r ≫ s₁.r
   s := biprod.desc (s₁.s ≫ f₂) s₂.s
   f_r := by
@@ -169,30 +175,38 @@ theorem compLeft_s
     (compLeft s₁ s₂).s = biprod.desc (s₁.s ≫ f₂) s₂.s :=
   rfl
 
-/-- The selected cokernel cofork associated to `compLeft`. -/
+/-- Let C be preadditive and let X —f₁→ Y —g₁→ Z₁ and Y —f₂→ Z —g₂→ Z₂ be short complexes with g₁ ∘
+f₁=g₂ ∘ f₂=0. Assume the biproduct Z₁ ⊕ Z₂ exists, and let s₂ be a splitting of the second
+complex with retraction r₂ : Z → Y. The cofork leg (g₁ ∘ r₂,g₂) : Z → Z₁ ⊕ Z₂ and its zero
+composite with f₂ ∘ f₁ define a cokernel cofork for the composite left arrow. -/
 noncomputable def compLeftCokernelCofork
     {X Y Z Z₁ Z₂ : C}
-    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} {w₁ : f₁ ≫ g₁ = 0}
+    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} (w₁ : f₁ ≫ g₁ = 0)
     {f₂ : Y ⟶ Z} {g₂ : Z ⟶ Z₂} {w₂ : f₂ ≫ g₂ = 0}
     [HasBinaryBiproduct Z₁ Z₂]
     (s₂ : (ShortComplex.mk f₂ g₂ w₂).Splitting) :
     CokernelCofork (f₁ ≫ f₂) :=
   CokernelCofork.ofπ (biprod.lift (s₂.r ≫ g₁) g₂)
-    (compLeft_zero (w₁ := w₁) s₂)
+    (compLeft_zero w₁ s₂)
 
+/-- For short complexes X —f₁→ Y —g₁→ Z₁ and Y —f₂→ Z —g₂→ Z₂ in a preadditive
+category with Z₁ ⊕ Z₂, let s₂ split the second complex with retraction r₂. The leg of
+the canonical cokernel cofork for f₂ ∘ f₁ is (g₁ ∘ r₂,g₂) : Z → Z₁ ⊕ Z₂. -/
 @[simp]
 theorem compLeftCokernelCofork_π
     {X Y Z Z₁ Z₂ : C}
-    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} {w₁ : f₁ ≫ g₁ = 0}
+    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} (w₁ : f₁ ≫ g₁ = 0)
     {f₂ : Y ⟶ Z} {g₂ : Z ⟶ Z₂} {w₂ : f₂ ≫ g₂ = 0}
     [HasBinaryBiproduct Z₁ Z₂]
     (s₂ : (ShortComplex.mk f₂ g₂ w₂).Splitting) :
-    (compLeftCokernelCofork (f₁ := f₁) (g₁ := g₁) (w₁ := w₁) s₂).π =
+    (compLeftCokernelCofork w₁ s₂).π =
       biprod.lift (s₂.r ≫ g₁) g₂ :=
   rfl
 
-/-- The selected cofork associated to `compLeft` is a cokernel of the
-composite left map. -/
+/-- Let C be preadditive and let X —f₁→ Y —g₁→ Z₁ and Y —f₂→ Z —g₂→ Z₂ be short complexes with g₁ ∘
+f₁=g₂ ∘ f₂=0. Assume the biproduct Z₁ ⊕ Z₂ exists, and let s₂ be a splitting of the second
+complex with retraction r₂ : Z → Y. If the first short complex is also split, the cofork with
+quotient (g₁ ∘ r₂,g₂) is colimiting. Hence Z₁ ⊕ Z₂ is a cokernel of f₂ ∘ f₁ : X → Z. -/
 noncomputable def compLeftCokernelCoforkIsColimit
     {X Y Z Z₁ Z₂ : C}
     {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z₁} {w₁ : f₁ ≫ g₁ = 0}
@@ -200,18 +214,17 @@ noncomputable def compLeftCokernelCoforkIsColimit
     [HasBinaryBiproduct Z₁ Z₂]
     (s₁ : (ShortComplex.mk f₁ g₁ w₁).Splitting)
     (s₂ : (ShortComplex.mk f₂ g₂ w₂).Splitting) :
-    IsColimit (compLeftCokernelCofork
-      (f₁ := f₁) (g₁ := g₁) (w₁ := w₁) s₂) := by
+    IsColimit (compLeftCokernelCofork w₁ s₂) := by
   let s := compLeft s₁ s₂
   let q : Z ⟶ Z₁ ⊞ Z₂ := biprod.lift (s₂.r ≫ g₁) g₂
   letI : Epi q := by
     change Epi (ShortComplex.mk (f₁ ≫ f₂) q
-      (compLeft_zero (w₁ := w₁) s₂)).g
+      (compLeft_zero w₁ s₂)).g
     exact s.epi_g
   change IsColimit (CokernelCofork.ofπ q
-    (compLeft_zero (w₁ := w₁) s₂))
+    (compLeft_zero w₁ s₂))
   refine CokernelCofork.IsColimit.ofπ' q
-    (compLeft_zero (w₁ := w₁) s₂) ?_
+    (compLeft_zero w₁ s₂) ?_
   intro T k hk
   refine ⟨s.s ≫ k, ?_⟩
   have h := congrArg (fun t : Z ⟶ Z => t ≫ k) s.id

@@ -1,0 +1,77 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# Berkson's bias: selection into hospital creates spurious associations
+
+Diseases indexed by a finite type occur independently, disease `i` with incidence
+`p_i ∈ (0, 1)`. Each disease independently brings its bearer to hospital with selective
+probability `s_i = 1 - t_i`, so a person whose set of diseases is `S` is admitted with
+probability `f_S = 1 - t₀ ∏_{i ∈ S} t_i`. Berkson's model has `t₀ = 1`: a person with none of the
+diseases is never admitted. Allowing `t₀ ∈ (0, 1]` admits people without any of the diseases at
+rate `1 - t₀`.
+
+Among admitted persons, two diseases that are independent in the population become negatively
+associated (proved in `Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyLt`). The
+ratio of multiple to single diagnoses is inflated: with equal small selective
+rates, about twice for two diagnoses and about three times for three. A comparison of the
+frequency of a third disease between two diagnostic groups can show a spurious difference of
+either sign, depending on the selective rates (Berkson's Tables 7 and 9). The comparison is valid
+when the compared disease has selective rate zero, or when each group consists of one disease
+and the two selective rates are equal (the equal-rates case is proved in
+`Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyEqOfEqualRates`).
+
+Berkson displays the closed forms as formulas; the statements below follow from his stated model
+and reproduce the tabulated numbers.
+
+Sources: J. Berkson, "Limitations of the application of fourfold table analysis to hospital
+data", Biometrics Bull. 2 (1946) 47–53; reprinted Int. J. Epidemiol. 43 (2014) 511–515.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import Domains.Biology.StatisticalGenetics.BerksonBias
+public import Domains.Biology.StatisticalGenetics.BerksonFiniteSelection
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Order.Filter.Basic
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyEqOfEqualRates
+public import Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyLt
+
+@[expose] public section
+
+namespace WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted
+
+open Filter Topology
+open Domains.Biology.StatisticalGenetics.BerksonFiniteSelection
+  (diseaseSetProb hospitalMass hospitalFrequency)
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+
+
+
+
+/-- **The spurious difference can have either sign** (Berkson 1946, Tables 7 and 9). Take three
+diseases, cholecystitis `0`, diabetes `1` and refractive errors `2`, with incidences
+`p = (0.03, 0.01, 0.1)` and `t₀ = 1`. Compare the frequency of cholecystitis among admitted
+diabetics with its frequency among admitted persons with refractive errors and no diabetes.
+With equal selective rates `s = (0.05, 0.05, 0.05)` it is lower among the diabetics (Table 7:
+about 5.45% against 5.69%). With `s = (0.15, 0.05, 0.20)` it is higher (Table 9: about 8.55%
+against 4.72%). In the population the frequency is 3% in both groups.
+
+Source: Berkson (1946), Tables 5, 7 and 9. -/
+public theorem_wanted hospitalFrequency_tables :
+    hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.95, 0.95, 0.95] (fun S => 1 ∈ S) 0 <
+        hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.95, 0.95, 0.95] (fun S => 2 ∈ S ∧ 1 ∉ S) 0 ∧
+      hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.85, 0.95, 0.80] (fun S => 2 ∈ S ∧ 1 ∉ S) 0 <
+        hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.85, 0.95, 0.80] (fun S => 1 ∈ S) 0
+
+
+end WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted

@@ -307,33 +307,41 @@ private theorem parent_center {A : Type*} [Fintype A] {p : A → ℝ}
   simp only [mul_assoc, ← mul_sum, ← sum_mul, hp, one_mul]
   simpa only [Fintype.sum_prod_type, mul_assoc, ← mul_sum] using pair_center hp G
 
+/-- Summing out one gene: for a finite type `A`, if `∑ j, p j = 1`, then
+`∑ j, p j * (G i j - μ) = α i`, where `μ = meanValue p G` and `α = avgEffect p G`. -/
+private theorem sum_mul_sub_meanValue {A : Type*} [Fintype A] {p : A → ℝ}
+    (hp : ∑ i, p i = 1) (G : A → A → ℝ) (i : A) :
+    ∑ j, p j * (G i j - meanValue p G) = avgEffect p G i := by
+  simp only [mul_sub, sum_sub_distrib, ← sum_mul, hp, one_mul, avgEffect]
+
+/-- For a finite type `A`, if `∑ i, p i = 1` and, for every `i` and `j`, summing `T i j k m`
+over `k` and `m` leaves `p i * p j / 2 * (α i + α j)` with `α = avgEffect p G`, then the sum of
+`T` over all `i`, `j`, `k`, `m` is `0`. -/
+private theorem quad_center_of_marginal {A : Type*} [Fintype A] {p : A → ℝ}
+    (hp : ∑ i, p i = 1) (G : A → A → ℝ) {T : A → A → A → A → ℝ}
+    (hT : ∀ i j, ∑ k, ∑ m, T i j k m = p i * p j / 2 * (avgEffect p G i + avgEffect p G j)) :
+    ∑ i, ∑ j, ∑ k, ∑ m, T i j k m = 0 := by
+  have ha : ∑ i, ∑ j, p i * p j * (avgEffect p G i + avgEffect p G j) = 0 := by
+    simpa only [Fintype.sum_prod_type] using pair_add_center hp G
+  simp_rw [hT, div_mul_eq_mul_div, ← sum_div, ha, zero_div]
+
 private theorem half_center {A : Type*} [Fintype A] {p : A → ℝ}
     (hp : ∑ i, p i = 1) (G : A → A → ℝ) :
     ∑ x : A × A × A × A × Bool × Bool,
       p x.1 * p x.2.1 * p x.2.2.1 * p x.2.2.2.1 / 4 *
         (G (cond x.2.2.2.2.1 x.1 x.2.1) x.2.2.1 - meanValue p G) = 0 := by
-  have hrow : ∀ i, ∑ j, p j * (G i j - meanValue p G) = avgEffect p G i := by
-    intro i
-    simp only [mul_sub, sum_sub_distrib, ← sum_mul, hp, one_mul, avgEffect]
-  have hkm : ∀ i j, (∑ k, ∑ m, ∑ b : Bool, ∑ b' : Bool,
-      p i * p j * p k * p m / 4 * (G (cond b i j) k - meanValue p G)) =
-      p i * p j / 2 * (avgEffect p G i + avgEffect p G j) := by
-    intro i j
-    have he : ∀ k m, (∑ b : Bool, ∑ b' : Bool,
-        p i * p j * p k * p m / 4 * (G (cond b i j) k - meanValue p G)) =
-        p i * p j / 2 * p m *
-          (p k * (G i k - meanValue p G) + p k * (G j k - meanValue p G)) := by
-      intro k m
-      simp only [Fintype.sum_bool, Bool.cond_true, Bool.cond_false]
-      ring
-    simp_rw [he]
-    simp only [mul_assoc, ← sum_mul, hp, one_mul, ← mul_sum, sum_add_distrib, hrow]
   simp only [Fintype.sum_prod_type]
-  simp_rw [hkm]
-  simp only [div_mul_eq_mul_div, ← sum_div]
-  have ha : ∑ i, ∑ j, p i * p j * (avgEffect p G i + avgEffect p G j) = 0 := by
-    simpa only [Fintype.sum_prod_type] using pair_add_center hp G
-  rw [ha, zero_div]
+  refine quad_center_of_marginal hp G fun i j => ?_
+  have he : ∀ k m, (∑ b : Bool, ∑ b' : Bool,
+      p i * p j * p k * p m / 4 * (G (cond b i j) k - meanValue p G)) =
+      p i * p j / 2 * p m *
+        (p k * (G i k - meanValue p G) + p k * (G j k - meanValue p G)) := by
+    intro k m
+    simp only [Fintype.sum_bool, Bool.cond_true, Bool.cond_false]
+    ring
+  simp_rw [he]
+  simp only [mul_assoc, ← sum_mul, hp, one_mul, ← mul_sum, sum_add_distrib,
+    sum_mul_sub_meanValue hp G]
 
 private theorem full_center {A : Type*} [Fintype A] {p : A → ℝ}
     (hp : ∑ i, p i = 1) (G : A → A → ℝ) :
@@ -342,32 +350,21 @@ private theorem full_center {A : Type*} [Fintype A] {p : A → ℝ}
         (G (cond x.2.1 x.1.1 x.1.2.1) (cond x.2.2.2.1 x.1.2.2.1 x.1.2.2.2) -
           meanValue p G) = 0 := by
   let X := fun i j => G i j - meanValue p G
-  have hrow : ∀ i, ∑ j, p j * X i j = avgEffect p G i := by
-    intro i
-    simp only [X, mul_sub, sum_sub_distrib, ← sum_mul, hp, one_mul, avgEffect]
-  have hkm : ∀ i j, (∑ k, ∑ m, ∑ b : Bool, ∑ b' : Bool, ∑ e : Bool, ∑ e' : Bool,
-      p i * p j * p k * p m / 16 * X (cond b i j) (cond e k m)) =
-      p i * p j / 2 * (avgEffect p G i + avgEffect p G j) := by
-    intro i j
-    have he : ∀ k m, (∑ b : Bool, ∑ b' : Bool, ∑ e : Bool, ∑ e' : Bool,
-        p i * p j * p k * p m / 16 * X (cond b i j) (cond e k m)) =
-        p i * p j / 4 * (p m * (p k * X i k) + p k * (p m * X i m) +
-          p m * (p k * X j k) + p k * (p m * X j m)) := by
-      intro k m
-      simp only [Fintype.sum_bool, Bool.cond_true, Bool.cond_false]
-      ring
-    simp_rw [he]
-    simp only [← mul_sum, sum_add_distrib, ← sum_mul, hp, one_mul, hrow]
-    ring
   change (∑ x : (A × A × A × A) × (Bool × Bool × Bool × Bool),
     p x.1.1 * p x.1.2.1 * p x.1.2.2.1 * p x.1.2.2.2 / 16 *
       X (cond x.2.1 x.1.1 x.1.2.1) (cond x.2.2.2.1 x.1.2.2.1 x.1.2.2.2)) = 0
   simp only [Fintype.sum_prod_type]
-  simp_rw [hkm]
-  simp only [div_mul_eq_mul_div, ← sum_div]
-  have ha : ∑ i, ∑ j, p i * p j * (avgEffect p G i + avgEffect p G j) = 0 := by
-    simpa only [Fintype.sum_prod_type] using pair_add_center hp G
-  rw [ha, zero_div]
+  refine quad_center_of_marginal hp G fun i j => ?_
+  have he : ∀ k m, (∑ b : Bool, ∑ b' : Bool, ∑ e : Bool, ∑ e' : Bool,
+      p i * p j * p k * p m / 16 * X (cond b i j) (cond e k m)) =
+      p i * p j / 4 * (p m * (p k * X i k) + p k * (p m * X i m) +
+        p m * (p k * X j k) + p k * (p m * X j m)) := by
+    intro k m
+    simp only [Fintype.sum_bool, Bool.cond_true, Bool.cond_false]
+    ring
+  simp_rw [he]
+  simp only [← mul_sum, sum_add_distrib, ← sum_mul, hp, one_mul, X, sum_mul_sub_meanValue hp G]
+  ring
 
 private theorem pair_dom_add {A : Type*} [Fintype A] {p : A → ℝ}
     (hp : ∑ i, p i = 1) {G : A → A → ℝ} (hG : ∀ i j, G i j = G j i)

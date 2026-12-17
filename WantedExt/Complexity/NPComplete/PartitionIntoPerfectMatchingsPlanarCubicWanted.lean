@@ -22,12 +22,9 @@ doi:10.1007/s00224-025-10221-2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import WantedExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsWanted
+public import CSLibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsPlanarCubicDefs
 
 @[expose] public section
 
@@ -58,36 +55,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open Classical in
-/-- Well-formedness of an instance: a well-formed PARTITION INTO PERFECT MATCHINGS instance
-(simple edge list, `0 < K ≤ |V|`) whose graph is planar and cubic. -/
-def WellFormed (i : PartitionIntoPerfectMatchingsInstance) : Prop :=
-  PartitionIntoPerfectMatchings.WellFormed i ∧ (Graph i).IsPlanar ∧
-    (Graph i).IsRegularOfDegree 3
+/-- **PARTITION INTO PERFECT MATCHINGS belongs to NP for planar cubic graphs.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoPerfectMatchingsPlanarCubic_mem_NP :
+    partitionIntoPerfectMatchingsPlanarCubicDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- PARTITION INTO PERFECT MATCHINGS for planar cubic graphs as a decision problem over
-bitstrings. -/
-noncomputable def partitionIntoPerfectMatchingsPlanarCubicDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PartitionIntoPerfectMatchingsInstance) x with
-  | some i => decide (WellFormed i ∧ PartitionIntoPerfectMatchingsFeasible i)
-  | none => false
+/-- **SAT reduces to PARTITION INTO PERFECT MATCHINGS for planar cubic graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **PARTITION INTO PERFECT MATCHINGS is NP-complete for planar cubic graphs.** Source: Garey and
-Johnson (1979), [GT16], comment; Schaefer (1978); Demaine, Karntikoon and Pitimanaaree (2025). -/
-public theorem_wanted partitionIntoPerfectMatchingsPlanarCubic_npComplete :
-    partitionIntoPerfectMatchingsPlanarCubicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoPerfectMatchingsPlanarCubicDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT16], comment; Schaefer (1978);
+Demaine, Karntikoon and Pitimanaaree (2025). -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoPerfectMatchingsPlanarCubic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoPerfectMatchingsPlanarCubicDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsPlanarCubic

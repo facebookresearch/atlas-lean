@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -59,16 +59,15 @@ private theorem exists_forall_pow_smul_eq_zero_of_isNoetherian
 
 namespace groupCohomology
 
-/-- A uniform power of `t` kills every `t`-power-torsion class represented
-by an additive `1`-cocycle for a finite group action.
+/-- **Uniform exponent for torsion cocycle classes.** Let `B` be a commutative Noetherian ring, `R`
+a commutative `B`-algebra that is finite as a `B`-module, and `G` a finite group acting on `R` by
+ring automorphisms commuting with the action of `B`. For every `t ∈ B` there is an exponent `e` with
+the following property. If `y : G → R` is an additive 1-cocycle, `y (g * h) = g • y h + y g`, and
+some power `t ^ k` sends `y` to a coboundary, `t ^ k • y g = g • z - z` for a single `z ∈ R` and
+every `g`, then already there is a single `z' ∈ R` such that `t ^ e • y g = g • z' - z'` for every
+`g ∈ G`.
 
-Here `B` is a Noetherian ring, `R` is a finite `B`-module equipped with a
-commuting action of a finite group `G`, and a cocycle is a map
-`y : G → R` satisfying `y (g * h) = g • y h + y g`. If some power `t ^ k`
-of `t` sends a cocycle `y` to a coboundary `g ↦ g • z - z`, then the
-uniform power `t ^ e` (independent of `y`) already does so. This is not a
-general vanishing statement for group cohomology: the eventual-coboundary
-hypothesis on `y` is essential. -/
+The exponent `e` depends only on `t`, not on the cocycle `y`. -/
 public theorem exists_forall_cocycle_pow_smul_eq_coboundary
     {B : Type u} [CommRing B] [IsNoetherianRing B] {R : Type v} [CommRing R] [Algebra B R]
     [Module.Finite B R] {G : Type w} [Group G] [Finite G] [MulSemiringAction G R]

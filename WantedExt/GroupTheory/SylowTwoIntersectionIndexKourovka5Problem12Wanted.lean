@@ -18,7 +18,7 @@ not exceed 2^n. Is it then true that |P| ≤ 2^(2n)?
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.RadicalHereditaryFormationKourovka12Problem7Wanted
+public import MathlibExt.GroupTheory.RadicalHereditaryFormation
 
 @[expose] public section
 
@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.SylowTwoIntersectionIndexKourovka5Problem12Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.12 (V. V.
-Kabanov). UnsolvedMath record UM-00700296 (`KOU-5.12`), dataset ulamai/UnsolvedMath v1.8.0.
+Kabanov). UnsolvedMath record UM-00700296 (`KOU-5.12`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Trivial soluble radical: `⊥` is the soluble radical (`IsSolubleRadical` of the Kourovka 12.7 entry,
 reused here: the largest soluble normal subgroup), that is, no non-trivial soluble normal subgroup

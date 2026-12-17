@@ -25,21 +25,13 @@ reduction from PARTITION, and NP-hard in the strong sense, by a reduction from 3
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Finset.Lattice.Fold
-public import Mathlib.Data.Fintype.Defs
-public import Mathlib.Logic.Pairwise
-public import WantedExt.Complexity.NPComplete.WeightedCompletionTimeWithReleaseTimesWanted
+public import CSLibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeWithReleaseTimesDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeWithReleaseTimes
-
-open WeightedCompletionTimeWithReleaseTimes
 
 /-!
 # PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES is NP-complete
@@ -82,49 +74,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
 -/
 
-/-- A preemptive one-processor schedule for tasks with lengths `l` (Garey and Johnson, [SS12],
-with integer start times): task `t` is processed in the unit time slots `[u, u + 1)` for
-`u ∈ S t`, exactly `l(t)` of them, and no slot is used by two different tasks. -/
-def IsPreemptiveOneProcessorSchedule {n : ℕ} (l : Fin n → ℕ) (S : Fin n → Finset ℕ) : Prop :=
-  (∀ t, (S t).card = l t) ∧ Pairwise fun t t' => Disjoint (S t) (S t')
+/-- **PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted preemptiveWeightedCompletionTimeWithReleaseTimes_mem_NP :
+    preemptiveWeightedCompletionTimeWithReleaseTimesDec ∈ Cslib.Complexity.NP
 
-/-- The completion time of task `t` in the slot schedule `S`: the end `u + 1` of its last slot
-`u`. -/
-def completionTime {n : ℕ} (S : Fin n → Finset ℕ) (t : Fin n) : ℕ :=
-  (S t).sup id + 1
+/-- **PARTITION reduces to PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE
+TIMES.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- Some preemptive one-processor schedule processes no task before its release time and has
-weighted completion time `∑ₜ w(t) · C(t)` at most `K`. -/
-def PreemptiveWeightedCompletionTimeWithReleaseTimesFeasible
-    (i : WeightedCompletionTimeWithReleaseTimesInstance) : Prop :=
-  ∃ S : Task i → Finset ℕ, IsPreemptiveOneProcessorSchedule (taskLength i) S ∧
-    (∀ t, ∀ u ∈ S t, releaseTime i t ≤ u) ∧
-    ∑ t, weight i t * completionTime S t ≤ i.2
-
-open Classical in
-/-- PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES as a
-decision problem over bitstrings. -/
-noncomputable def preemptiveWeightedCompletionTimeWithReleaseTimesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := WeightedCompletionTimeWithReleaseTimesInstance) x with
-  | some i => decide (WellFormed i ∧ PreemptiveWeightedCompletionTimeWithReleaseTimesFeasible i)
-  | none => false
-
-/-- **PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES is
-NP-complete.** Source: Garey and Johnson (1979), [SS4], comment; Labetoulle, Lawler, Lenstra,
-and Rinnooy Kan (1984), Section 4. -/
-public theorem_wanted preemptiveWeightedCompletionTimeWithReleaseTimes_npComplete :
-    preemptiveWeightedCompletionTimeWithReleaseTimesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L preemptiveWeightedCompletionTimeWithReleaseTimesDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS4], comment; Labetoulle,
+Lawler, Lenstra, and Rinnooy Kan (1984), Section 4. -/
+public theorem_wanted partitionDec_polyManyOneRed_preemptiveWeightedCompletionTimeWithReleaseTimes :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec
+      preemptiveWeightedCompletionTimeWithReleaseTimesDec
 
 end MetaMathlibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeWithReleaseTimes

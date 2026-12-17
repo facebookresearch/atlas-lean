@@ -12,7 +12,18 @@ module
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
-public import MathlibExt.Algebra.Homology.HomComplex.HomologyRepresentatives
+
+/-!
+# Mapping-cone boundaries and connecting morphisms
+
+For a short exact sequence of integer cochain complexes, the boundary
+of the canonical cone triangle agrees on homology with the connecting
+morphism after the canonical cone-to-quotient map and shift identification.
+
+Degreewise split sequences remain short exact under additive functors.
+Their cone-boundary formula is compatible with the functor and its shift
+comparison. Extension by zero also retains the evaluated splitting data.
+-/
 
 @[expose] public section
 
@@ -23,11 +34,13 @@ universe u v
 namespace CochainComplex.mappingCone
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/-- The actual mapping-cone grade-one arrow induces the original short exact
-sequence connector after the stock homology shift and cone projection. -/
-theorem native_boundary_of_shortExact
+/--
+Let C be an abelian category and S=(A→B→D) a short exact sequence of integer cochain
+complexes, with first map f. Let p:Cone(f)→D be the canonical map and b:Cone(f)→A⟦1⟧ the third
+arrow of its cone triangle. For q∈ℤ and the standard shift isomorphism η:H^q(A⟦1⟧)≅H^{q+1}(A),
+H^q(b)≫η.hom = H^q(p)≫δ_S, where δ_S:H^q(D)→H^{q+1}(A) is the sequence's connecting morphism.
+-/
+theorem homologyMap_triangle_mor₃_comp_shiftIso
     {S : ShortComplex (CochainComplex C ℤ)} (hS : S.ShortExact) (q : ℤ) :
     HomologicalComplex.homologyMap (triangle S.f).mor₃ q ≫
         (CochainComplex.ShiftSequence.shiftIso C 1 q (q + 1)
@@ -66,8 +79,12 @@ namespace CochainComplex.mappingCone
 variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {D : Type u'} [Category.{v'} D] [Abelian D]
 
-/-- Actual degreewise splittings give a short exact mapped complex for every
-additive functor, without requiring that functor to preserve all exact sequences. -/
+/--
+Let C,D be abelian categories and F:C⥤D an additive functor. Let S=(A→B→E) be a short complex
+of integer cochain complexes, with a splitting of its evaluation at every integer degree.
+Applying F termwise gives a short exact sequence of cochain complexes in D. Degreewise
+splitting is sufficient; preservation of arbitrary exact sequences by F is not assumed.
+-/
 theorem degreewiseSplit_map_shortExact (F : C ⥤ D) [F.Additive]
     (S : ShortComplex (CochainComplex C ℤ))
     (s : ∀ n : ℤ, (S.map (HomologicalComplex.eval C (.up ℤ) n)).Splitting) :
@@ -78,11 +95,14 @@ theorem degreewiseSplit_map_shortExact (F : C ⥤ D) [F.Additive]
   simp only [← ShortComplex.map_comp] at h ⊢
   exact h
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/-- The same additive mapped-cone arrow computes the original connector of
-the actually split mapped short exact sequence. -/
-theorem mapped_native_boundary (F : C ⥤ D) [F.Additive]
+/--
+Let C,D be abelian categories and F:C⥤D an additive functor. Let S=(A→B→E) be a short complex
+of integer cochain complexes, with a splitting of its evaluation at every integer degree. For
+the canonical cone maps b:Cone(S.f)→A⟦1⟧ and p:Cone(S.f)→E, apply F and identify F(A⟦1⟧) with
+F(A)⟦1⟧. In every degree q, the induced boundary H^q(F(b)) followed by the shift
+identification equals H^q(F(p)) followed by the connecting map of F(S).
+-/
+theorem homologyMap_map_triangle_mor₃_comp_shiftIso (F : C ⥤ D) [F.Additive]
     (S : ShortComplex (CochainComplex C ℤ))
     (s : ∀ n : ℤ, (S.map (HomologicalComplex.eval C (.up ℤ) n)).Splitting)
     (q : ℤ) :
@@ -97,7 +117,7 @@ theorem mapped_native_boundary (F : C ⥤ D) [F.Additive]
   have hm := congrArg (fun f => HomologicalComplex.homologyMap f q) (map_δ S.f F)
   simp only [HomologicalComplex.homologyMap_comp] at hm
   rw [HomologicalComplex.homologyMap_comp, hm, Category.assoc]
-  have hb := native_boundary_of_shortExact (degreewiseSplit_map_shortExact F S s) q
+  have hb := homologyMap_triangle_mor₃_comp_shiftIso (degreewiseSplit_map_shortExact F S s) q
   have hd := congrArg (fun f => HomologicalComplex.homologyMap f q)
     (mapHomologicalComplexIso_hom_descShortComplex F S)
   simp only [HomologicalComplex.homologyMap_comp] at hd
@@ -118,35 +138,19 @@ namespace HomologicalComplex
 variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
 
-set_option backward.isDefEq.respectTransparency false in
-/-- Evaluation of the actual extended short complex at an original degree
-is the same short complex, through the original extension isomorphisms. -/
-def extendDiagramEvalIso (S : ShortComplex (HomologicalComplex C c))
-    (e : c.Embedding c') (i : ι) (i' : ι') (h : e.f i = i') :
-    ((S.map (e.extendFunctor C)).map (eval C c' i')) ≅ S.map (eval C c i) := by
-  refine ShortComplex.isoMk (extendXIso S.X₁ e h) (extendXIso S.X₂ e h)
-    (extendXIso S.X₃ e h) ?_ ?_
-  · symm
-    change (extendMap S.f e).f i' ≫ (extendXIso S.X₂ e h).hom =
-      (extendXIso S.X₁ e h).hom ≫ S.f.f i
-    rw [extendMap_f _ e h]
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  · symm
-    change (extendMap S.g e).f i' ≫ (extendXIso S.X₃ e h).hom =
-      (extendXIso S.X₂ e h).hom ≫ S.g.f i
-    rw [extendMap_f _ e h]
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-
-set_option backward.isDefEq.respectTransparency false in
-/-- Extending by zero preserves every actual degreewise splitting. Outside
-the original degrees, all three objects are the actual zero objects. -/
+/--
+Let C be an abelian category and S a short complex of c-complexes with a splitting at every
+evaluated degree i. For a shape embedding e:c→c', its extension by zero has a splitting at
+every degree i': at i'=e(i) transport the original splitting, and outside the image all three
+objects are zero.
+-/
 def extendDiagramSplitting (S : ShortComplex (HomologicalComplex C c))
     (s : ∀ i : ι, (S.map (eval C c i)).Splitting) (e : c.Embedding c') (i' : ι') :
     ((S.map (e.extendFunctor C)).map (eval C c' i')).Splitting := by
   classical
   by_cases h : ∃ i : ι, e.f i = i'
   · exact (s (Classical.choose h)).ofIso
-      (extendDiagramEvalIso S e (Classical.choose h) i' (Classical.choose_spec h)).symm
+      (S.mapNatIso (e.extendFunctorCompEvalIso C (Classical.choose_spec h))).symm
   · exact ShortComplex.Splitting.ofIsZero
       ((S.map (e.extendFunctor C)).map (eval C c' i'))
       (S.X₁.isZero_extend_X e i' (fun i hi => h ⟨i, hi⟩))
@@ -155,4 +159,27 @@ def extendDiagramSplitting (S : ShortComplex (HomologicalComplex C c))
 
 end HomologicalComplex
 
+end
+
+
+/-! Original boundary and degree-evaluation callables. -/
+@[expose] public noncomputable section
+set_option autoImplicit false
+open CategoryTheory CategoryTheory.Limits
+namespace CochainComplex.mappingCone
+alias native_boundary_of_shortExact := homologyMap_triangle_mor₃_comp_shiftIso
+alias mapped_native_boundary := homologyMap_map_triangle_mor₃_comp_shiftIso
+end CochainComplex.mappingCone
+
+universe u v
+namespace HomologicalComplex
+variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
+
+/-- The original degree-evaluation chart is the native mapped natural isomorphism. -/
+def extendDiagramEvalIso (S : ShortComplex (HomologicalComplex C c))
+    (e : c.Embedding c') (i : ι) (i' : ι') (h : e.f i = i') :
+    ((S.map (e.extendFunctor C)).map (eval C c' i')) ≅ S.map (eval C c i) :=
+  S.mapNatIso (e.extendFunctorCompEvalIso C h)
+end HomologicalComplex
 end

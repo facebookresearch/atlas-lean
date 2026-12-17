@@ -17,7 +17,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -64,7 +64,6 @@ section TransposeOfComul
 variable (R : Type u) (A : Type v) [CommRing R] [AddCommMonoid A] [Module R A] [Coalgebra R A]
 
 omit [Coalgebra R A] in
-
 theorem dualDistrib_tmul_eq_mul'_comp_map (f g : Module.Dual R A) :
     TensorProduct.dualDistrib R A A (f ⊗ₜ[R] g) =
       LinearMap.mul' R R ∘ₗ TensorProduct.map f g := by
@@ -452,7 +451,6 @@ theorem dualDistrib_map_dualMul_dualMul
   | add T₁ T₂ ih₁ ih₂ => simp only [map_add, LinearMap.add_apply, ih₁, ih₂]
 
 omit [Module.Finite R A] [Module.Free R A] in
-
 theorem dualDistrib_map_dualDistrib_ttcomm :
     (TensorProduct.dualDistrib R (A ⊗[R] A) (A ⊗[R] A)) ∘ₗ
         (TensorProduct.map (TensorProduct.dualDistrib R A A)
@@ -473,7 +471,6 @@ theorem dualDistrib_map_dualDistrib_ttcomm :
   ring
 
 omit [Module.Finite R A] [Module.Free R A] in
-
 theorem dualDistrib_map_dualDistrib_ttcomm_apply
     (T : (Module.Dual R A ⊗[R] Module.Dual R A) ⊗[R]
       (Module.Dual R A ⊗[R] Module.Dual R A))
@@ -510,18 +507,8 @@ omit [Module.Finite R A] [Module.Free R A] in
 theorem map_mul'_mul'_ttcomm (X Y : A ⊗[R] A) :
     TensorProduct.map (LinearMap.mul' R A) (LinearMap.mul' R A)
         (TensorProduct.tensorTensorTensorComm R A A A A (X ⊗ₜ[R] Y)) = X * Y := by
-  induction X using TensorProduct.induction_on with
-  | zero => simp
-  | tmul x₁ x₂ =>
-      induction Y using TensorProduct.induction_on with
-      | zero => simp
-      | tmul y₁ y₂ =>
-          rw [TensorProduct.tensorTensorTensorComm_tmul, TensorProduct.map_tmul,
-            LinearMap.mul'_apply, LinearMap.mul'_apply, Algebra.TensorProduct.tmul_mul_tmul]
-      | add Y₁ Y₂ ihY₁ ihY₂ =>
-          rw [TensorProduct.tmul_add, map_add, map_add, ihY₁, ihY₂, mul_add]
-  | add X₁ X₂ ihX₁ ihX₂ =>
-      rw [TensorProduct.add_tmul, map_add, map_add, ihX₁, ihX₂, add_mul]
+  rw [← LinearMap.mul'_apply (R := R), LinearMap.mul'_tensor, LinearMap.comp_apply,
+    LinearEquiv.coe_coe]
 
 theorem dualComul_dualMul_tmul (f g : Module.Dual R A) :
     dualComul R A (dualMul R A (f ⊗ₜ[R] g)) =
@@ -744,23 +731,18 @@ theorem dualComul_counit_eq_tensorOne :
   rw [Algebra.TensorProduct.one_def]
   exact dualComul_counit R A
 
+omit [Module.Finite R A] [Module.Free R A] in
+/-- Let `R` and `A` be commutative rings and `A` an `R`-bialgebra. With `dualConvRing` and
+`dualConvAlgebra` on `Module.Dual R A`, the tensor multiplication map `LinearMap.mul'` is
+`dualMul R A`. -/
+private theorem mul'_eq_dualMul : LinearMap.mul' R (Module.Dual R A) = dualMul R A :=
+  TensorProduct.ext' fun _ _ => LinearMap.mul'_apply
+
 theorem dualComul_dualMul_eq_mul (f g : Module.Dual R A) :
     dualComul R A (dualMul R A (f ⊗ₜ[R] g)) = dualComul R A f * dualComul R A g := by
-  rw [dualComul_dualMul_tmul R A f g]
-  generalize dualComul R A f = X
-  generalize dualComul R A g = Y
-  induction X using TensorProduct.induction_on with
-  | zero => simp
-  | tmul p q =>
-      induction Y using TensorProduct.induction_on with
-      | zero => simp
-      | tmul r s =>
-          rw [TensorProduct.tensorTensorTensorComm_tmul, TensorProduct.map_tmul]
-          exact (Algebra.TensorProduct.tmul_mul_tmul p r q s).symm
-      | add Y₁ Y₂ ih₁ ih₂ =>
-          rw [TensorProduct.tmul_add, map_add, map_add, mul_add, ih₁, ih₂]
-  | add X₁ X₂ ih₁ ih₂ =>
-      rw [TensorProduct.add_tmul, map_add, map_add, add_mul, ih₁, ih₂]
+  rw [dualComul_dualMul_tmul R A f g, ← mul'_eq_dualMul R A,
+    ← LinearMap.mul'_apply (R := R), LinearMap.mul'_tensor, LinearMap.comp_apply,
+    LinearEquiv.coe_coe]
 
 @[reducible] def dualBialgebraOfFiniteFree : Bialgebra R (Module.Dual R A) :=
   Bialgebra.mk' R (Module.Dual R A)
@@ -795,14 +777,7 @@ theorem dualConv_mul'_antipode_rTensor_dualComul :
       (((HopfAlgebra.antipode R (A := A)).dualMap).rTensor (Module.Dual R A)
         (dualComul R A φ)) =
     dualUnit R A (dualCounit R A φ)
-  have hmul' : ∀ w : Module.Dual R A ⊗[R] Module.Dual R A,
-      LinearMap.mul' R (Module.Dual R A) w = dualMul R A w := by
-    intro w
-    induction w using TensorProduct.induction_on with
-    | zero => simp
-    | tmul f g => exact LinearMap.mul'_apply
-    | add w₁ w₂ ih₁ ih₂ => rw [map_add, map_add, ih₁, ih₂]
-  rw [hmul']
+  rw [mul'_eq_dualMul R A]
   exact dualMul_antipode_rTensor_dualComul R A φ
 
 theorem dualConv_mul'_antipode_lTensor_dualComul :
@@ -816,14 +791,7 @@ theorem dualConv_mul'_antipode_lTensor_dualComul :
       (((HopfAlgebra.antipode R (A := A)).dualMap).lTensor (Module.Dual R A)
         (dualComul R A φ)) =
     dualUnit R A (dualCounit R A φ)
-  have hmul' : ∀ w : Module.Dual R A ⊗[R] Module.Dual R A,
-      LinearMap.mul' R (Module.Dual R A) w = dualMul R A w := by
-    intro w
-    induction w using TensorProduct.induction_on with
-    | zero => simp
-    | tmul f g => exact LinearMap.mul'_apply
-    | add w₁ w₂ ih₁ ih₂ => rw [map_add, map_add, ih₁, ih₂]
-  rw [hmul']
+  rw [mul'_eq_dualMul R A]
   exact dualMul_antipode_lTensor_dualComul R A φ
 
 @[reducible] def dualHopfAlgebraOfFiniteFree : HopfAlgebra R (Module.Dual R A) where

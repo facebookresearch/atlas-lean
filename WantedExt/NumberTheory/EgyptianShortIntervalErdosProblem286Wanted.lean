@@ -25,11 +25,16 @@ namespace MathlibExt.NumberTheory.EgyptianShortIntervalErdosProblem286Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #286, https://www.erdosproblems.com/286 (status
 PROVED); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980), p. 33. UnsolvedMath record UM-30006806 (`EP-286`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980), p. 33. UnsolvedMath record UM-30006806 (`EP-286`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The `o(1)` is asymptotic in `k`, so the claim concerns all large `k` (for `k = 2` there is no
-representation at all). An interval can be enlarged, so "width `(e - 1 + o(1)) k`" is stated as
-width at most `(e - 1 + ε) k` for every `ε > 0` and all large `k`. Compared with the
+representation at all). In that form it follows from Martin's Theorem 1 (Acta Arith. 2000): for
+each `k ≥ 3`, some `k`-term representation of `1` has largest denominator
+`(e / (e - 1) + o(1)) k`, below `(e - 1) k` for large `k`. Croot (Acta Arith. 2001), noting that
+this 1980 statement misstates Erdős and Graham's question, whose width is `(1 + o(1)) k`, proves
+that form for infinitely many `k`. An interval can be enlarged, so "width `(e - 1 + o(1)) k`" is
+stated as width at most `(e - 1 + ε) k` for every `ε > 0` and all large `k`. Compared with the
 formal-conjectures statement `ErdosProblems/286.lean` (equivalent, stated there with an explicit
 `o(1)` function; no code imported).
 -/
@@ -44,12 +49,16 @@ def unitFractionsInShortInterval : Prop :=
     ∑ n ∈ S, (1 : ℚ) / n = 1 ∧ ∀ m ∈ S, ∀ n ∈ S, (n : ℝ) - m ≤ (Real.exp 1 - 1 + ε) * k
 
 /--
-Resolved true: erdosproblems.com/286 records that the answer is yes, proved by Croot [Cr01], and
-lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #286,
+Resolved true: for every `k ≥ 3`, Martin's Theorem 1 gives a `k`-term representation of `1` whose
+largest denominator is `e k / (e - 1) + O(k log log 3k / log 3k)`; as `e / (e - 1) < e - 1`, for
+all large `k` its denominators lie in an interval of width at most `(e - 1 + ε) k`.
+erdosproblems.com/286 lists the problem as proved by Croot [Cr01], whose Main Theorem gives, for
+infinitely many `k`, the sharper form that Erdős and Graham meant (width `(1 + o(1)) k`; Croot
+notes that their 1980 statement misstates it). Source: T. F. Bloom, Erdős Problems, Problem #286,
 https://www.erdosproblems.com/286 (status PROVED); P. Erdős and R. L. Graham, Old and new problems
-and results in combinatorial number theory (1980), p. 33; resolution: E. S. Croot III, On unit
-fractions with denominators in short intervals, Acta Arith. (2001), 99-114, erdosproblems.com/286:
-answered yes by Croot [Cr01], https://www.erdosproblems.com/286.
+and results in combinatorial number theory (1980), p. 33; resolution: G. Martin, Denser Egyptian
+fractions, Acta Arith. 95 (2000), 231-260, Theorem 1; E. S. Croot III, On unit fractions with
+denominators in short intervals, Acta Arith. 99 (2001), 99-114, Introduction and Main Theorem.
 -/
 public theorem_wanted unitFractionsInShortInterval_holds : unitFractionsInShortInterval
 

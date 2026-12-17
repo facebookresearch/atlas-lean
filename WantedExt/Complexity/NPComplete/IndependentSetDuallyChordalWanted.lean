@@ -15,7 +15,9 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT20] INDEPENDENT SET
 problem);
 A. Brandstädt, V. D. Chepoi and F. F. Dragan, "The algorithmic use of hypertree structure and
 maximum neighbourhood orderings", Discrete Applied Mathematics 82(1-3) (1998), 43-77,
-doi:10.1016/s0166-218x(97)00125-x (cited by ISGCI and Wikipedia for this result);
+doi:10.1016/s0166-218x(97)00125-x, §9, p. 73 (the four classic problems of §1, p. 44,
+among them maximum independent set, are NP-complete on dually chordal graphs, via the
+universal-vertex construction of p. 45);
 A. Brandstädt, F. F. Dragan, V. D. Chepoi and V. I. Voloshin, "Dually chordal graphs", SIAM
 Journal on Discrete Mathematics 11(3) (1998), 437-455, doi:10.1137/S0895480193253415 (the
 class);
@@ -25,6 +27,7 @@ chordal), problem Independent set: NP-complete (Brandstädt, Chepoi and Dragan 1
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -72,19 +75,17 @@ asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class
 Reduction from INDEPENDENT SET: adding a vertex adjacent to all others yields a (connected)
 dually chordal graph (any ordering that puts the new vertex last is a maximum neighbourhood
 ordering, the new vertex being a maximum neighbour of every vertex), and for `K ≥ 2` it leaves
-the independent sets of size `K` unchanged. ISGCI and Wikipedia ("Dually chordal graph",
-Complexity of problems) record INDEPENDENT SET as NP-complete on dually chordal graphs, citing
-Brandstädt, Chepoi and Dragan (1998).
+the independent sets of size `K` unchanged. Brandstädt, Chepoi and Dragan (1998), §9, p. 73,
+state that INDEPENDENT SET is NP-complete on dually chordal graphs (the four problems of §1,
+p. 44, via the universal-vertex construction, p. 45).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- The ordering `σ 0, σ 1, …, σ (n - 1)` of the vertices of `G` is a maximum neighbourhood
@@ -119,12 +120,18 @@ noncomputable def independentSetDuallyChordalDec :
   | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
   | none => false
 
-/-- **INDEPENDENT SET on dually chordal graphs is NP-complete.** Source: Brandstädt, Chepoi and
-Dragan (1998); ISGCI (`gc_185`); Garey and Johnson (1979), [GT20] (parent problem). -/
-public theorem_wanted independentSetDuallyChordal_npComplete :
-    independentSetDuallyChordalDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentSetDuallyChordalDec
+/-- **INDEPENDENT SET on dually chordal graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentSetDuallyChordal_mem_NP :
+    independentSetDuallyChordalDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to INDEPENDENT SET on dually chordal graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brandstädt, Chepoi and Dragan (1998), §9, p. 73 (the four
+problems of §1, p. 44, via the universal-vertex construction, p. 45); ISGCI (gc_185). -/
+public theorem_wanted satDec_polyManyOneRed_independentSetDuallyChordal :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentSetDuallyChordalDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetDuallyChordal

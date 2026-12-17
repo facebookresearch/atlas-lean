@@ -10,6 +10,9 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.GobelSequence
+public import MathlibExt.NumberTheory.GobelSequenceAsymptoticExpansion
+public import MathlibExt.NumberTheory.GobelSequenceError
+public import MathlibExt.NumberTheory.GobelSequenceRootLimit
 public import MathlibExt.NumberTheory.GobelSequenceRoots
 public import MathlibExt.NumberTheory.GobelSequenceSomosBound
 public import MathlibExt.NumberTheory.SomosLikeRoots
@@ -18,51 +21,15 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import MathlibExt.NumberTheory.GobelSequenceGobelSequenceErrorEqTsumLe
+public import MathlibExt.NumberTheory.GobelResidue
+public import MathlibExt.NumberTheory.GobelSequenceGobelSequenceIntegralLeSixAndSevenIff
 
 namespace MetaMathlibExt
 
 open Filter Topology Asymptotics
 
 @[expose] public section
-
-/-- **Integrality of the early terms of $(k, l)$-Göbel sequences.** Let $g_{k,l}$ denote the
-$(k, l)$-Göbel sequence. For all natural numbers $k, l \ge 2$ and $1 \le n \le 6$, the value
-$g_{k,l}(n)$ is an integer. Moreover, for all natural numbers $k, l \ge 2$, the value $g_{k,l}(7)$
-is not an integer if and only if $k \equiv 2 \pmod 6$ and $l \equiv 3 \pmod 7$.
-
-Equivalently, if $N_{k,l}$ is the first index at which $g_{k,l}$ is not an integer, then
-$\min_{k,l \ge 2} N_{k,l} = 7$, and $N_{k,l} = 7$ if and only if $k \equiv 2 \pmod 6$ and
-$l \equiv 3 \pmod 7$.
-
-Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic
-Behavior of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024),
-Article 24.8.1, Theorem 2 (`jis-2024-24.8.1-thm-2`). -/
-public theorem_wanted gobelSequence_integral_le_six_and_seven_iff :
-    (∀ k l : ℕ, 2 ≤ k → 2 ≤ l → ∀ n : ℕ, 1 ≤ n → n ≤ 6 →
-        ∃ z : ℤ, gobelSequence k l n = z) ∧
-      ∀ k l : ℕ, 2 ≤ k → 2 ≤ l →
-        ((¬ ∃ z : ℤ, gobelSequence k l 7 = z) ↔ k % 6 = 2 ∧ l % 7 = 3)
-
-/-- **Asymptotic expansion of the $(k, l)$-Göbel sequence.** Let $k, l \ge 2$ be natural numbers
-and let $g_{k,l}$ be the $(k, l)$-Göbel sequence. There are a real number $C > 1$ and real numbers
-$a_1, a_2, \dots$ such that for every natural number $R$, as $n \to \infty$,
-
-$$g_{k,l}(n) - C^{k^n} n^{1/(k-1)} \Bigl(1 + \sum_{r=1}^{R} \frac{a_r}{n^r}\Bigr) =
-O\Bigl(\frac{C^{k^n} n^{1/(k-1)}}{n^{R+1}}\Bigr).$$
-
-In other words, $g_{k,l}(n) \sim C^{k^n} n^{1/(k-1)} \bigl(1 + \sum_{r \ge 1} a_r / n^r\bigr)$ as
-an asymptotic expansion, generalizing Zagier's asymptotic for Göbel's sequence.
-
-Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic
-Behavior of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024),
-Article 24.8.1, Theorem 4 (`jis-2024-24.8.1-thm-4`). -/
-public theorem_wanted gobelSequence_asymptotic_expansion (k l : ℕ) (hk : 2 ≤ k) (hl : 2 ≤ l) :
-    ∃ C : ℝ, 1 < C ∧ ∃ a : ℕ → ℝ, ∀ R : ℕ,
-      (fun n : ℕ => (gobelSequence k l n : ℝ)
-          - C ^ (k ^ n) * (n : ℝ) ^ ((1 : ℝ) / (k - 1))
-            * (1 + ∑ r ∈ Finset.Icc 1 R, a r / (n : ℝ) ^ r))
-        =O[atTop]
-      (fun n : ℕ => C ^ (k ^ n) * (n : ℝ) ^ ((1 : ℝ) / (k - 1)) / (n : ℝ) ^ (R + 1))
 
 /-- **Key $p$-adic properties of the $(k, l)$-Göbel sequences.** Let $p$ be a prime, let $N \ge 1$
 be a natural number, let $r = \nu_p(N!)$, where $\nu_p$ is the $p$-adic valuation on $\mathbb{Q}$
@@ -108,100 +75,6 @@ public theorem_wanted gobelSequence_padic_key_properties (p : ℕ) (hp : p.Prime
             gobelSequence k l₁ n - gobelSequence k l₂ n = 0 ∨
               ((padicValNat p N.factorial : ℤ) - padicValNat p n.factorial
                 ≤ padicValRat p (gobelSequence k l₁ n - gobelSequence k l₂ n)))))
-
-/-- **Integrality of Göbel sequences up to index 7 via finite $p$-adic checks.** Let $g_{k,l}$ be
-the $(k, l)$-Göbel sequence. For a prime $p$, call a rational number $x$ $p$-integral if
-$x \in \mathbb{Z}_{(p)}$, that is, if $x = 0$ or its $p$-adic valuation $\nu_p(x)$ is
-nonnegative. The following two statements are equivalent.
-
-(i) For all natural numbers $k, l \ge 2$, the value $g_{k,l}(n)$ is an integer for every
-$1 \le n \le 6$, and $g_{k,l}(7)$ is not an integer if and only if $k \equiv 2 \pmod 6$ and
-$l \equiv 3 \pmod 7$.
-
-(ii) $g_{k,l}(7)$ is $2$-integral for all $2 \le k \le 11$ and $1 \le l \le 16$; it is
-$3$-integral for all $2 \le k \le 7$ and $1 \le l \le 9$; it is $5$-integral for all
-$1 \le k \le 4$ and $1 \le l \le 5$; and for all $1 \le k \le 6$ and $1 \le l \le 7$, it is not
-$7$-integral if and only if $(k, l) = (2, 3)$.
-
-Statement (i) is Theorem 2 of the source.
-
-Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic
-Behavior of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024),
-Article 24.8.1, Lemma 6 (`jis-2024-24.8.1-lem-6`). -/
-public theorem_wanted gobelSequence_seven_iff_padic_claims :
-    ((∀ k l : ℕ, 2 ≤ k → 2 ≤ l → ∀ n : ℕ, 1 ≤ n → n ≤ 6 →
-        ∃ z : ℤ, gobelSequence k l n = z) ∧
-      ∀ k l : ℕ, 2 ≤ k → 2 ≤ l →
-        ((¬ ∃ z : ℤ, gobelSequence k l 7 = z) ↔ k % 6 = 2 ∧ l % 7 = 3)) ↔
-    ((∀ k ∈ Finset.Icc 2 11, ∀ l ∈ Finset.Icc 1 16,
-        0 ≤ padicValRat 2 (gobelSequence k l 7)) ∧
-      (∀ k ∈ Finset.Icc 2 7, ∀ l ∈ Finset.Icc 1 9,
-        0 ≤ padicValRat 3 (gobelSequence k l 7)) ∧
-      (∀ k ∈ Finset.Icc 1 4, ∀ l ∈ Finset.Icc 1 5,
-        0 ≤ padicValRat 5 (gobelSequence k l 7)) ∧
-      (∀ k ∈ Finset.Icc 1 6, ∀ l ∈ Finset.Icc 1 7,
-        (padicValRat 7 (gobelSequence k l 7) < 0 ↔ k = 2 ∧ l = 3)))
-
-/-- **The normalized Göbel roots converge to a limit greater than 1.** Let $k, l \ge 2$ be natural
-numbers and let $g_{k,l}$ be the $(k, l)$-Göbel sequence. There is a real number $C > 1$ such
-that the real numbers $g_{k,l}(n)^{1/k^n}$ tend to $C$ as $n \to \infty$.
-
-The paper defines $C_{k,l}$ as this limit.
-
-Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic
-Behavior of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024),
-Article 24.8.1, Proposition 10 (`jis-2024-24.8.1-prop-10`). -/
-public theorem_wanted gobelSequence_root_tendsto_gt_one (k l : ℕ) (hk : 2 ≤ k) (hl : 2 ≤ l) :
-    ∃ C : ℝ, 1 < C ∧
-      Tendsto (fun n : ℕ => (gobelSequence k l n : ℝ) ^ ((1 : ℝ) / (k : ℝ) ^ n)) atTop (𝓝 C)
-
-/-- **The Göbel error term decays faster than every power of $n$.** Let $k, l \ge 2$ be natural
-numbers, let $g_{k,l}$ be the $(k, l)$-Göbel sequence, and let $C$ be a real number such that the
-real numbers $C_{k,l}(n) = g_{k,l}(n)^{1/k^n}$ tend to $C$ as $n \to \infty$. Then for every real
-number $R > 0$, as $n \to \infty$,
-
-$$\exp\Bigl(\sum_{m=1}^{\infty} \frac{\log(m + n)}{k^m}\Bigr) -
-\Bigl(\frac{C_{k,l}(n)}{C}\Bigr)^{k^n} = O(n^{-R}).$$
-
-Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic
-Behavior of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024),
-Article 24.8.1, Theorem 11 (`jis-2024-24.8.1-thm-11`). -/
-public theorem_wanted gobelSequence_error_isBigO (k l : ℕ) (hk : 2 ≤ k) (hl : 2 ≤ l) (C : ℝ)
-    (hC : Tendsto (fun n : ℕ => (gobelSequence k l n : ℝ) ^ ((1 : ℝ) / (k : ℝ) ^ n))
-      atTop (𝓝 C))
-    (R : ℝ) (hR : 0 < R) :
-    (fun n : ℕ => Real.exp (∑' m : ℕ, Real.log ((m + 1 : ℝ) + n) / (k : ℝ) ^ (m + 1))
-        - ((gobelSequence k l n : ℝ) ^ ((1 : ℝ) / (k : ℝ) ^ n) / C) ^ (k ^ n))
-      =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-R))
-
-/-- **Series formula and bound for the Göbel error.** Let $k, l \ge 2$ be natural numbers, let
-$g_{k,l}$ be the $(k, l)$-Göbel sequence, and let $C$ be a real number such that the real numbers
-$C_{k,l}(n) = g_{k,l}(n)^{1/k^n}$ tend to $C$ as $n \to \infty$. Then for every natural number
-$n \ge 1$ the error
-
-$$\varepsilon_{k,l}(n) = \sum_{m=1}^{\infty} \frac{\log(m + n)}{k^m} -
-k^n \bigl(\log C_{k,l}(n) - \log C\bigr)$$
-
-satisfies
-
-$$\varepsilon_{k,l}(n) = \sum_{m=1}^{\infty} \frac{1}{k^m}
-\log\Bigl(1 + \frac{m + n - 1}{g_{k,l}(m + n - 1)^{k-1}}\Bigr) \le \frac{2n}{C^{(k-1) k^n}}.$$
-
-Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic
-Behavior of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024),
-Article 24.8.1, Lemma 12 (`jis-2024-24.8.1-lem-12`). -/
-public theorem_wanted gobelSequence_error_eq_tsum_le (k l : ℕ) (hk : 2 ≤ k) (hl : 2 ≤ l) (C : ℝ)
-    (hC : Tendsto (fun n : ℕ => (gobelSequence k l n : ℝ) ^ ((1 : ℝ) / (k : ℝ) ^ n))
-      atTop (𝓝 C))
-    (n : ℕ) (hn : 1 ≤ n) :
-    (∑' m : ℕ, Real.log ((m + 1 : ℝ) + n) / (k : ℝ) ^ (m + 1))
-        - (k : ℝ) ^ n * (Real.log ((gobelSequence k l n : ℝ) ^ ((1 : ℝ) / (k : ℝ) ^ n))
-          - Real.log C)
-      = ∑' m : ℕ, Real.log (1 + ((m + n : ℕ) : ℝ) / (gobelSequence k l (m + n) : ℝ) ^ (k - 1))
-          / (k : ℝ) ^ (m + 1) ∧
-    ∑' m : ℕ, Real.log (1 + ((m + n : ℕ) : ℝ) / (gobelSequence k l (m + n) : ℝ) ^ (k - 1))
-          / (k : ℝ) ^ (m + 1)
-      ≤ 2 * n / C ^ ((k - 1) * k ^ n)
 
 /-- **Sondow–Hadjicostas asymptotic expansion.** Let $k \ge 2$ be a natural number. For $j \ge 1$
 put $S_j = \sum_{i \ge 1} i^j / k^i$ and $b_j = (-1)^{j-1} S_j / j$, and for $r \ge 0$ let

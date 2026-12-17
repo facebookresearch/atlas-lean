@@ -112,7 +112,9 @@ information of $\mu$, in bits and possibly infinite, is
 $$I(\mu) = \frac{D_{\mathrm{KL}}(\mu \parallel \mu_X \otimes \mu_Y)}{\ln 2} \in [0, \infty],$$
 where $D_{\mathrm{KL}}$ is the Kullback–Leibler divergence in nats.
 
-Source: KL divergence from the actual product of the actual marginals. -/
+Source: Y. Polyanskiy and Y. Wu, Lecture Notes on Information Theory, MIT OpenCourseWare 6.441
+(Spring 2016), §2.3, Definition 2.3 (defines $I(X; Y) = D(P_{XY} \parallel P_X P_Y)$, not restricted
+to discrete variables). -/
 noncomputable def measureMutualInformation {X Y : Type*}
     [MeasurableSpace X] [MeasurableSpace Y] (μ : ProbabilityMeasure (X × Y)) : ℝ≥0∞ :=
   klDiv (μ : Measure (X × Y))
@@ -319,6 +321,25 @@ theorem finiteConditionalEntropy_le [Fintype α] [Fintype β] (p : PMF (α × β
   have h1 := shannonEntropy_eq_add_finiteConditionalEntropy p
   have h2 := shannonEntropy_le_add p
   linarith
+
+omit [MeasurableSpace α] [MeasurableSingletonClass α] [MeasurableSpace β]
+  [MeasurableSingletonClass β] in
+/-- For a probability mass function on a product of two finite alphabets, the conditional entropy
+of the second coordinate given the first is nonnegative (in bits). -/
+theorem finiteConditionalEntropy_nonneg [Fintype α] [Fintype β] (p : PMF (α × β)) :
+    0 ≤ finiteConditionalEntropy p := by
+  unfold finiteConditionalEntropy
+  rw [neg_nonneg]
+  apply Finset.sum_nonpos
+  intro a _
+  apply Finset.sum_nonpos
+  intro b _
+  have h : (p (a, b)).toReal ≤ ((p.map Prod.fst) a).toReal := by
+    rw [PMF.toReal_map_fst_apply]
+    exact Finset.single_le_sum (f := fun i ↦ (p (a, i)).toReal)
+      (fun _ _ ↦ ENNReal.toReal_nonneg) (Finset.mem_univ b)
+  exact mul_nonpos_of_nonneg_of_nonpos ENNReal.toReal_nonneg
+    (Real.logb_nonpos one_lt_two (by positivity) (div_le_one_of_le₀ h ENNReal.toReal_nonneg))
 
 end Finite
 

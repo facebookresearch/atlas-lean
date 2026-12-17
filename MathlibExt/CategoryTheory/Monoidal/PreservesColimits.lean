@@ -12,6 +12,14 @@ module
 public import Mathlib.CategoryTheory.Limits.Preserves.Basic
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 
+/-!
+# Colimit preservation by tensor functors in braided categories
+
+The braiding identifies left and right tensoring by the same object. Preservation of
+colimits by the left tensor functor therefore gives preservation by the right tensor
+functor, with the same independent diagram and object universes.
+-/
+
 @[expose] public section
 
 open CategoryTheory Limits
@@ -22,8 +30,10 @@ namespace CategoryTheory.MonoidalCategory.Limits
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [BraidedCategory C]
 
-/-- In a braided monoidal category, if tensoring on the left by `X` preserves
-colimits of a given size, then tensoring on the right by `X` does too. -/
+/-- Let `C` be a braided monoidal category and `X ∈ C`. If the
+left tensor functor `X ⊗ -` preserves colimits of diagram size
+`(w,w′)`, the right tensor functor `- ⊗ X` preserves colimits of
+that same size, by the braiding comparison between the two functors. -/
 instance preservesColimitsOfSize_of_braided_and_preservesColimitsOfSize_tensor_left
     (X : C) [PreservesColimitsOfSize.{w, w'} (tensorLeft X)] :
     PreservesColimitsOfSize.{w, w'} (tensorRight X) :=

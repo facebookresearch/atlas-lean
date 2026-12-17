@@ -22,11 +22,12 @@ ISGCI, class "planar" (gc_43), problem Maximum bisection, NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MaxCutWanted
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 
 @[expose] public section
 
@@ -51,7 +52,7 @@ the same result. Membership in NP: isolated vertices can go to either side, so a
 the non-isolated vertices with the side sizes checked arithmetically is a certificate.
 
 The instance, the simple-edge-list conditions and the crossing-edge count are those of MAXIMUM
-CUT (`WantedExt.Complexity.NPComplete.MaxCutWanted`); the question adds `|A| = ⌊|V| / 2⌋` for the
+CUT (`CSLibExt.Complexity.NPComplete.MaxCutDefs`); the question adds `|A| = ⌊|V| / 2⌋` for the
 side `A = S`, the bisection condition of `MinBisectionWanted`. Planarity is the repository's
 `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, which by Fáry's theorem exists
 exactly for planar graphs) of `Cslib.Complexity.Karp.edgeGraph`.
@@ -60,11 +61,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed MAXIMUM CUT instance (a simple edge list on
@@ -88,12 +87,18 @@ noncomputable def maxBisectionPlanarDec :
   | some i => decide (WellFormed i ∧ MaxBisectionFeasible i)
   | none => false
 
-/-- **MAXIMUM BISECTION on planar graphs is NP-complete.** Source: Jansen, Karpinski, Lingas,
-and Seidel (2005) (Jerrum); Díaz and Kamiński (2007); ISGCI (gc_43). -/
-public theorem_wanted maxBisectionPlanar_npComplete :
-    maxBisectionPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxBisectionPlanarDec
+/-- **MAXIMUM BISECTION on planar graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted maxBisectionPlanar_mem_NP :
+    maxBisectionPlanarDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM BISECTION on planar graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Jansen, Karpinski, Lingas, and Seidel (2005) (Jerrum); Díaz
+and Kamiński (2007); ISGCI (gc_43). -/
+public theorem_wanted satDec_polyManyOneRed_maxBisectionPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxBisectionPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxBisectionPlanar

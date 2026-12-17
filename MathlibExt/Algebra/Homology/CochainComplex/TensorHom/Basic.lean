@@ -13,14 +13,18 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Homology.Bifunctor
 public import MathlibExt.Algebra.Category.ModuleCat.TensorBifunctor
 public import MathlibExt.Algebra.Homology.Functor
+public import MathlibExt.CategoryTheory.DGSource.CochainBifunctor
 public meta import Lean.Elab.Tactic.Omega
 
 /-!
-# The sum tensor of integer cochain complexes
+# Full tensor products of integer cochain complexes
 
-Every term and variable map is the tensor bifunctor and direct-sum total. Its differential uses
-the original first-factor degree sign. The ring and both carrier universes are independent; no
-boundedness or supplied total is used.
+For a commutative ring R, the tensor complex of P and Q has degree-n term
+⊕_{p+q=n} P^p ⊗_R Q^q. Its differential on a pure tensor is
+d(x⊗y) = d_P(x)⊗y + (−1)^p x⊗d_Q(y), for x in P^p.
+
+Both integer gradings are unrestricted. Simultaneous maps of the two
+factors preserve the pure tensors and their total degrees.
 -/
 
 @[expose] public section
@@ -35,7 +39,12 @@ universe u v w
 
 variable (R : Type u) [CommRing R]
 
-/-- The tensor totalization provider for independent carrier universes. -/
+/--
+Let R be a commutative ring and P,Q integer cochain complexes of R-modules with independent
+carrier universes. For every integer n, the coproduct ⊕_{p+q=n} Pᵖ ⊗_R Qᑫ exists. These
+coproducts supply the HasMapBifunctor condition for full tensor totalization. The signed
+differential formula is established separately in d_mkAt.
+-/
 local instance tensorHasMapBifunctorAt (P : CochainComplex (ModuleCat.{v} R) ℤ)
     (Q : CochainComplex (ModuleCat.{w} R) ℤ) :
     HomologicalComplex.HasMapBifunctor P Q (ModuleCat.tensorBifunctorAt R) (.up ℤ) := by
@@ -47,9 +56,13 @@ abbrev instHasMapBifunctorModuleCatIntTensorBifunctorAtUp
     (P : CochainComplex (ModuleCat.{v} R) ℤ)
     (Q : CochainComplex (ModuleCat.{w} R) ℤ) :
     HomologicalComplex.HasMapBifunctor P Q (ModuleCat.tensorBifunctorAt R) (.up ℤ) :=
-  tensorHasMapBifunctorAt R P Q
+  by exact tensorHasMapBifunctorAt R P Q
 
-/-- Totalization of the module tensor, on the full integer cochain grading. -/
+/--
+For a commutative ring R, the full tensor totalization is a bifunctor on integer cochain
+complexes of R-modules, allowing the two carrier universes to vary independently. It sends
+(P,Q) to the complex with term ⊕_{p+q=n} Pᵖ ⊗_R Qᑫ and differential d_P⊗1 + (−1)ᵖ 1⊗d_Q.
+-/
 def bifunctorAt : CochainComplex (ModuleCat.{v} R) ℤ ⥤
     CochainComplex (ModuleCat.{w} R) ℤ ⥤ CochainComplex (ModuleCat.{max v w} R) ℤ := by
   letI : ∀ (P : CochainComplex (ModuleCat.{v} R) ℤ)
@@ -58,13 +71,21 @@ def bifunctorAt : CochainComplex (ModuleCat.{v} R) ℤ ⥤
     fun P Q => by intro n; infer_instance
   exact (ModuleCat.tensorBifunctorAt R).map₂HomologicalComplex (.up ℤ) (.up ℤ) (.up ℤ)
 
-/-- The full sum tensor complex. -/
+/--
+Let R be a commutative ring and P,Q integer cochain complexes of R-modules, whose carriers may
+belong to independent universes. Their tensor complex has degree-n module ⊕_{p+q=n} Pᵖ ⊗_R Qᑫ.
+On the summand indexed by (p,q), its differential is d_P⊗1 + (−1)ᵖ 1⊗d_Q.
+-/
 def complexAt (P : CochainComplex (ModuleCat.{v} R) ℤ)
     (Q : CochainComplex (ModuleCat.{w} R) ℤ) :
     CochainComplex (ModuleCat.{max v w} R) ℤ :=
   ((bifunctorAt R).obj P).obj Q
 
-/-- Place the original pure tensor in its total degree. -/
+/--
+Let R be a commutative ring and P,Q integer cochain complexes of R-modules, whose carriers may
+belong to independent universes. For p,q,n ∈ ℤ with p+q=n, x ∈ Pᵖ and y ∈ Qᑫ, mkAt inserts
+x⊗_R y into the (p,q)-summand of the degree-n tensor complex.
+-/
 def mkAt (P : CochainComplex (ModuleCat.{v} R) ℤ)
     (Q : CochainComplex (ModuleCat.{w} R) ℤ)
     (p q n : ℤ) (h : p + q = n) (x : P.X p) (y : Q.X q) :
@@ -72,13 +93,23 @@ def mkAt (P : CochainComplex (ModuleCat.{v} R) ℤ)
   (HomologicalComplex.ιMapBifunctor P Q (ModuleCat.tensorBifunctorAt R) (.up ℤ)
     p q n h).hom (x ⊗ₜ[R] y)
 
-/-- The simultaneous tensor map of the original two complex morphisms. -/
+/--
+Let R be a commutative ring and P,Q integer cochain complexes of R-modules, whose carriers may
+belong to independent universes. For morphisms f : P → P' and g : Q → Q' of the corresponding
+module complexes, their simultaneous tensor map sends the summand Pᵖ ⊗_R Qᑫ to P'ᵖ ⊗_R Q'ᑫ by
+fᵖ⊗gᑫ and preserves total degree p+q.
+-/
 def mapAt {P P' : CochainComplex (ModuleCat.{v} R) ℤ}
     {Q Q' : CochainComplex (ModuleCat.{w} R) ℤ} (f : P ⟶ P') (g : Q ⟶ Q') :
     complexAt R P Q ⟶ complexAt R P' Q' :=
   HomologicalComplex.mapBifunctorMap f g (ModuleCat.tensorBifunctorAt R) (.up ℤ)
 
-/-- Both original factor values are retained by the total map. -/
+/--
+Let R be a commutative ring and P,Q integer cochain complexes of R-modules, whose carriers may
+belong to independent universes. Let f : P → P' and g : Q → Q', and fix p+q=n with x ∈ Pᵖ,y ∈
+Qᑫ. The degree-n tensor map satisfies (f⊗g)(mkAt(x,y)) = mkAt(fᵖ(x),gᑫ(y)) in the same
+(p,q)-summand.
+-/
 theorem mapAt_mk {P P' : CochainComplex (ModuleCat.{v} R) ℤ}
     {Q Q' : CochainComplex (ModuleCat.{w} R) ℤ} (f : P ⟶ P') (g : Q ⟶ Q')
     (p q n : ℤ) (h : p + q = n) (x : P.X p) (y : Q.X q) :
@@ -111,25 +142,25 @@ theorem mapAt_mk {P P' : CochainComplex (ModuleCat.{v} R) ℤ}
   rw [ht] at hv
   exact hv
 
-/-- The two original single-variable tensor maps assemble their simultaneous map. -/
+/-- Let R be a commutative ring, and let f : P → P' and g : Q → Q' be maps of integer cochain
+complexes of R-modules. The first-factor tensor map followed by the second-factor map equals
+the simultaneous map: (f ⊗ 1) ≫ (1 ⊗ g) = f ⊗ g. The two carrier universes may differ. -/
 theorem mapAt_precomp_postcomp
-    {P P' Q Q' : CochainComplex (ModuleCat.{v} R) ℤ}
+    {P P' : CochainComplex (ModuleCat.{v} R) ℤ}
+    {Q Q' : CochainComplex (ModuleCat.{w} R) ℤ}
     (f : P ⟶ P') (g : Q ⟶ Q') :
     mapAt R f (𝟙 Q) ≫ mapAt R (𝟙 P') g = mapAt R f g := by
-  apply HomologicalComplex.hom_ext
-  intro n
-  apply HomologicalComplex.mapBifunctor.hom_ext
-  intro p q hpq
-  apply ModuleCat.hom_ext
-  apply TensorProduct.ext'
-  intro x y
-  change ((mapAt R (𝟙 P') g).f n).hom
-      (((mapAt R f (𝟙 Q)).f n).hom (mkAt R P Q p q n hpq x y)) =
-    ((mapAt R f g).f n).hom (mkAt R P Q p q n hpq x y)
-  rw [mapAt_mk, mapAt_mk, mapAt_mk]
-  rfl
+  simpa only [mapAt, complexAt, bifunctorAt, Functor.map₂HomologicalComplex,
+    Category.comp_id, Category.id_comp] using
+    (HomologicalComplex.mapBifunctorMap_comp (ModuleCat.tensorBifunctorAt R) (.up ℤ)
+      f (𝟙 P') (𝟙 Q) g).symm
 
-/-- The total differential retains the cochain tensor signs in every degree. -/
+/--
+Let R be a commutative ring and P,Q integer cochain complexes of R-modules, whose carriers may
+belong to independent universes. For p+q=n and x ∈ Pᵖ,y ∈ Qᑫ, the total differential in degree
+n sends mkAt(x,y) to mkAt(d_P x,y) + (−1)ᵖ mkAt(x,d_Q y), in summands (p+1,q) and (p,q+1) of
+degree n+1.
+-/
 theorem d_mkAt (P : CochainComplex (ModuleCat.{v} R) ℤ)
     (Q : CochainComplex (ModuleCat.{w} R) ℤ)
     (p q n : ℤ) (h : p + q = n) (x : P.X p) (y : Q.X q) :
@@ -144,9 +175,11 @@ theorem d_mkAt (P : CochainComplex (ModuleCat.{v} R) ℤ)
   let T := K.X (n + 1)
   let i : A ⟶ K.X n := HomologicalComplex.ιMapBifunctor P Q F (.up ℤ) p q n h
   let j₁ : ModuleCat.tensorObjAt R (P.X (p + 1)) (Q.X q) ⟶ T :=
-    HomologicalComplex.ιMapBifunctor P Q F (.up ℤ) (p + 1) q (n + 1) (by change p + 1 + q = n + 1; omega)
+    HomologicalComplex.ιMapBifunctor P Q F (.up ℤ) (p + 1) q (n + 1)
+      (by change p + 1 + q = n + 1; omega)
   let j₂ : ModuleCat.tensorObjAt R (P.X p) (Q.X (q + 1)) ⟶ T :=
-    HomologicalComplex.ιMapBifunctor P Q F (.up ℤ) p (q + 1) (n + 1) (by change p + (q + 1) = n + 1; omega)
+    HomologicalComplex.ιMapBifunctor P Q F (.up ℤ) p (q + 1) (n + 1)
+      (by change p + (q + 1) = n + 1; omega)
   have hε₁ : ComplexShape.ε₁ (.up ℤ) (.up ℤ) (.up ℤ) (p, q) = 1 := rfl
   have hε₂ : ComplexShape.ε₂ (.up ℤ) (.up ℤ) (.up ℤ) (p, q) = p.negOnePow := rfl
   have hi : i ≫ K.d n (n + 1) =
@@ -178,7 +211,7 @@ theorem d_mkAt (P : CochainComplex (ModuleCat.{v} R) ℤ)
       map_zero' := by simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
       map_add' := fun f g => by simp only [ModuleCat.hom_add, LinearMap.add_apply] }
   have hv := congrArg ev hi
-  simp only [map_add, Units.smul_def, map_zsmul] at hv
+  simp only [Units.smul_def] at hv
   change (K.d n (n + 1)).hom (i.hom (x ⊗ₜ[R] y)) =
     j₁.hom (((F.map (P.d p (p + 1))).app (Q.X q)).hom (x ⊗ₜ[R] y)) +
       (p.negOnePow : ℤ) •

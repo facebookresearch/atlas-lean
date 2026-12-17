@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -55,7 +55,6 @@ namespace WLightR8a
 variable {K : Type*} [Field K] [Algebra ℂ K]
 
 omit [Algebra ℂ K] in
-
 private theorem isIntegral_subring_iff (T : Subring K) (y : K) :
     IsIntegral ↥T y ↔ ∃ p : K[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 := by
   constructor
@@ -72,25 +71,12 @@ private theorem isIntegral_subring_iff (T : Subring K) (y : K) :
     rw [← Polynomial.eval_map, hq, hp]
 
 omit [Algebra ℂ K] in
-
 private theorem isIntegral_subalgebra_iff {R₀ : Type*} [CommRing R₀] [Algebra R₀ K]
     (T : Subalgebra R₀ K) (y : K) :
-    IsIntegral ↥T y ↔ ∃ p : K[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 := by
-  constructor
-  · rintro ⟨p, hm, hp⟩
-    refine ⟨p.map (algebraMap ↥T K), hm.map _, fun n ↦ ?_, ?_⟩
-    · rw [Polynomial.coeff_map]; exact (p.coeff n).2
-    · rwa [Polynomial.eval_map]
-  · rintro ⟨p, hm, hc, hp⟩
-    have hl : p ∈ Polynomial.lifts (algebraMap ↥T K) := by
-      rw [Polynomial.lifts_iff_coeff_lifts]
-      intro n; exact ⟨⟨p.coeff n, hc n⟩, rfl⟩
-    obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hl hm
-    refine ⟨q, hqm, ?_⟩
-    rw [← Polynomial.eval_map, hq, hp]
+    IsIntegral ↥T y ↔ ∃ p : K[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 :=
+  isIntegral_subring_iff T.toSubring y
 
 omit [Algebra ℂ K] in
-
 private theorem isIntegral_adjoin_iff_closure {R₀ : Type*} [CommRing R₀] [Algebra R₀ K]
     (B : Set K) (y : K) :
     IsIntegral ↥(Algebra.adjoin R₀ B) y ↔
@@ -111,22 +97,16 @@ private theorem algebraMap_subfield_apply (F : IntermediateField ℚ ℂ) (c : �
     algebraMap ↥F K c = algebraMap ℂ K (c : ℂ) := rfl
 
 private theorem range_algebraMap_subfield (F : IntermediateField ℚ ℂ) :
-    Set.range (algebraMap ↥F K) = ⇑(algebraMap ℂ K) '' (F : Set ℂ) := by
-  ext x
-  constructor
-  · rintro ⟨c, rfl⟩; exact ⟨c, c.2, rfl⟩
-  · rintro ⟨c, hc, rfl⟩; exact ⟨⟨c, hc⟩, rfl⟩
+    Set.range (algebraMap ↥F K) = ⇑(algebraMap ℂ K) '' (F : Set ℂ) :=
+  (Set.image_eq_range (algebraMap ℂ K) (F : Set ℂ)).symm
 
 private theorem algebraMap_subfield_apply' (F : IntermediateField ℚ ℂ) (E₀ : IntermediateField ↥F ℂ)
     (c : ↥E₀) : algebraMap ↥E₀ K c = algebraMap ℂ K (c : ℂ) := rfl
 
 private theorem range_algebraMap_subfield' (F : IntermediateField ℚ ℂ)
     (E₀ : IntermediateField ↥F ℂ) :
-    Set.range (algebraMap ↥E₀ K) = ⇑(algebraMap ℂ K) '' (E₀ : Set ℂ) := by
-  ext x
-  constructor
-  · rintro ⟨c, rfl⟩; exact ⟨c, c.2, rfl⟩
-  · rintro ⟨c, hc, rfl⟩; exact ⟨⟨c, hc⟩, rfl⟩
+    Set.range (algebraMap ↥E₀ K) = ⇑(algebraMap ℂ K) '' (E₀ : Set ℂ) :=
+  (Set.image_eq_range (algebraMap ℂ K) (E₀ : Set ℂ)).symm
 
 private theorem charZero_K : CharZero K :=
   charZero_of_injective_algebraMap (algebraMap ℂ K).injective
@@ -476,8 +456,8 @@ private theorem mem_span_RSet_of_adjoin_simple_transcendental
   set Q : ℕ → (↥F)[X] := fun k => if h : k ∈ Finset.range n then qd k h else 1 with hQ
   have hQ0 : ∀ k, Q k ≠ 0 := by
     intro k; by_cases h : k ∈ Finset.range n
-    · simp only [hQ, dif_pos h]; exact hqd0 k h
-    · simp only [hQ, dif_neg h]; exact one_ne_zero
+    · simp only [hQ, dite_eq_left h]; exact hqd0 k h
+    · simp only [hQ, dite_eq_right h]; exact one_ne_zero
   set D : (↥F)[X] := ∏ k ∈ Finset.range n, Q k with hD
   have hD0 : D ≠ 0 := Finset.prod_ne_zero_iff.mpr fun k _ => hQ0 k
   set Dv : K := Polynomial.aeval c' D with hDv
@@ -487,7 +467,7 @@ private theorem mem_span_RSet_of_adjoin_simple_transcendental
   have hbW : ∀ k ∈ Finset.range n, Dv ^ (n - k) * (P.coeff k) ∈
       Set.range ⇑(rfPolyEval F t S c) := by
     intro k hk
-    have hQk : Q k = qd k hk := by simp only [hQ, dif_pos hk]
+    have hQk : Q k = qd k hk := by simp only [hQ, dite_eq_left hk]
     obtain ⟨A₁, hA₁⟩ := hqdW k hk
     obtain ⟨B₁, hB₁⟩ := evalF_mem_range_rfPolyEval F t S htS (c := c)
       ((∏ j ∈ (Finset.range n).erase k, Q j) * D ^ (n - k - 1))
@@ -527,7 +507,7 @@ private theorem mem_span_RSet_of_adjoin_simple_transcendental
     rw [show (∑ k ∈ Finset.range n, ψ (algebraMap _ _ (BB k) * m ^ k)) =
         ∑ k ∈ Finset.range n, (Dv ^ (n - k) * (P.coeff k)) * y ^ k from
       Finset.sum_congr rfl fun k hk => by
-        rw [map_mul, map_pow, hm, hψalg]; simp only [hBB, dif_pos hk]; rw [hB k hk]]
+        rw [map_mul, map_pow, hm, hψalg]; simp only [hBB, dite_eq_left hk]; rw [hB k hk]]
     exact hyrel
 
   have hmint : IsIntegral ((↥(RFa F t S))[X]) m := by
@@ -610,13 +590,12 @@ end WLightR8a
 
 /-- Span descent after adjoining an independent transcendental constant.
 
-Let `t` be transcendental over `ℂ`, let `S` be a finite set containing `t`
-whose elements are integral over the ring generated by the constants `F`
-and `t`, and let `c` be transcendental over `F` whose image remains
-transcendental over the field generated by `F` and `S`. Then every element
-of the field obtained by adjoining `c` to the constants and `S` which is
-integral over the corresponding ring with `t` adjoined lies in the
-`ℂ`-span of the elements of the original field integral over that ring. -/
+Let `K` be a field containing `ℂ`, `F` a subfield of `ℂ`, `t ∈ K` transcendental over `ℂ`, and
+`S ⊆ K` a finite set containing `t` whose elements are integral over the ring `F[t]` generated by
+`F` and `t`. Let `c ∈ ℂ` be transcendental over `F`, with image in `K` transcendental over the
+field `F(S)` generated by `F` and `S`. Then every element of the field generated by `F(c)` and
+`S` that is integral over the ring `F(c)[t]` generated by `F(c)` and `t` lies in the `ℂ`-span of
+the elements of `F(S)` that are integral over `F[t]`. -/
 public theorem IsIntegral.mem_span_of_adjoin_simple_constants_transcendental
     {K : Type*} [Field K] [Algebra ℂ K]
     (F : IntermediateField ℚ ℂ) (t : K) (ht : Transcendental ℂ t)

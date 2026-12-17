@@ -18,7 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Topology.MetricSpace.IsometricSMul
-public import WantedExt.Geometry.CATZeroSpaceShared
+public import MathlibExt.Geometry.CATZeroSpaceSharedDefs
 
 @[expose] public section
 
@@ -27,17 +27,17 @@ namespace MathlibExt.GroupTheory.CATZeroGroupBoundedPowerRankAMR10Problem0117Wan
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 1.17 (Dani Wise),
 https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record UM-01100117
-(`AMR-010-0117`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-010-0117`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `rank(Gⁿ)` is the least number of generators of the direct power `Gⁿ = Fin n → G`; since it is
 non-decreasing in `n`, the conjecture fails exactly when it is bounded. A CAT(0) group acts by
 isometries (`IsIsometricSMul`), properly discontinuously (`ProperlyDiscontinuousSMul`) and
-cocompactly on a proper CAT(0) space, CAT(0) (`IsCATZero`, `WantedExt.Geometry.CATZeroSpaceShared`,
-shared with Q 2.18) being a nonempty geodesic space with the Berg–Nikolaev four-point condition
-(`IsCAT0FourPoint`, MathlibExt); for empty `X` every condition on the action would hold vacuously.
-`G` must be nontrivial: the trivial group would satisfy the bound vacuously. The open-ended "find"
-and the other notions of niceness (automatic) are not formalized; the target is the existence of a
-CAT(0) example.
+cocompactly on a proper CAT(0) space, CAT(0) (`IsCATZero`,
+`MathlibExt.Geometry.CATZeroSpaceSharedDefs`, shared with Q 2.18) being a nonempty geodesic space
+with the Berg–Nikolaev four-point condition (`IsCAT0FourPoint`, MathlibExt); for empty `X` every
+condition on the action would hold vacuously. `G` must be nontrivial: the trivial group would
+satisfy the bound vacuously. The open-ended "find" and the other notions of niceness (automatic) are
+not formalized; the target is the existence of a CAT(0) example.
 -/
 
 open MathlibExt.Geometry.CATZeroSpaceShared

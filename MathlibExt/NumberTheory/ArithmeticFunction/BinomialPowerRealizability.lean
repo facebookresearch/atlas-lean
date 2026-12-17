@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Int.ModEq
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Data.Nat.Factorial.BigOperators
@@ -463,48 +465,30 @@ private theorem image_mul_eq_filter (p J : ℕ) (hp : 0 < p) :
       exact Nat.le_of_mul_le_mul_left hle hp
     exact ⟨t, ⟨ht1, htJ⟩, rfl⟩
 
+/-- For `0 < p` and `f g : ℕ → ℕ` with `f (p * t) = p * g t` for every `t ∈ s`, the product
+of `f` over the image of `s` under `t ↦ p * t` is `p ^ s.card * ∏ t ∈ s, g t`. -/
+private theorem prod_image_mul_eq_pow_mul (p : ℕ) (hp : 0 < p) (s : Finset ℕ) (f g : ℕ → ℕ)
+    (hfg : ∀ t ∈ s, f (p * t) = p * g t) :
+    ∏ i ∈ s.image (fun t => p * t), f i = p ^ s.card * ∏ t ∈ s, g t := by
+  have hinj : ∀ x ∈ s, ∀ y ∈ s, p * x = p * y → x = y := by
+    intro x _ y _ h
+    exact Nat.mul_left_cancel hp h
+  rw [Finset.prod_image hinj, Finset.prod_congr rfl hfg, Finset.pow_card_mul_prod]
+
 private theorem prod_filter_dvd_eq (p J : ℕ) (hp : 0 < p) :
     ∏ i ∈ (Finset.Icc 1 (p * J)).filter (fun i => p ∣ i), i
       = p ^ J * ∏ t ∈ Finset.Icc 1 J, t := by
-  have himg := image_mul_eq_filter p J hp
-  have hinj : ∀ x ∈ Finset.Icc 1 J, ∀ y ∈ Finset.Icc 1 J,
-      p * x = p * y → x = y := by
-    intro x _ y _ h
-    exact Nat.mul_left_cancel hp h
-  have hprod : (∏ i ∈ Finset.image (fun t => p * t) (Finset.Icc 1 J), i)
-      = ∏ t ∈ Finset.Icc 1 J, p * t := by
-    exact Finset.prod_image hinj
-  rw [himg] at hprod
-  rw [hprod]
-  rw [Finset.prod_mul_distrib]
-  have hcard : (Finset.Icc 1 J).card = J := by
-    rw [Nat.card_Icc]
-    omega
-  rw [Finset.prod_const, hcard]
+  rw [← image_mul_eq_filter p J hp,
+    prod_image_mul_eq_pow_mul p hp _ (fun i => i) (fun t => t) (fun t _ => rfl),
+    Nat.card_Icc, Nat.add_sub_cancel]
 
 private theorem prod_filter_add_eq (p J M : ℕ) (hp : 0 < p) :
     ∏ i ∈ (Finset.Icc 1 (p * J)).filter (fun i => p ∣ i), (p * M + i)
       = p ^ J * ∏ t ∈ Finset.Icc 1 J, (M + t) := by
-  have himg := image_mul_eq_filter p J hp
-  have hinj : ∀ x ∈ Finset.Icc 1 J, ∀ y ∈ Finset.Icc 1 J,
-      p * x = p * y → x = y := by
-    intro x _ y _ h
-    exact Nat.mul_left_cancel hp h
-  have hprod : (∏ i ∈ Finset.image (fun t => p * t) (Finset.Icc 1 J),
-        (p * M + i))
-      = ∏ t ∈ Finset.Icc 1 J, (p * M + p * t) := by
-    exact Finset.prod_image hinj
-  rw [himg] at hprod
-  rw [hprod]
-  have heq : ∀ t ∈ Finset.Icc 1 J, p * M + p * t = p * (M + t) := by
-    intro t _
-    rw [Nat.mul_add]
-  rw [Finset.prod_congr rfl heq]
-  rw [Finset.prod_mul_distrib]
-  have hcard : (Finset.Icc 1 J).card = J := by
-    rw [Nat.card_Icc]
-    omega
-  rw [Finset.prod_const, hcard]
+  rw [← image_mul_eq_filter p J hp,
+    prod_image_mul_eq_pow_mul p hp _ (fun i => p * M + i) (fun t => M + t)
+      (fun t _ => (Nat.mul_add p M t).symm),
+    Nat.card_Icc, Nat.add_sub_cancel]
 
 private theorem choose_mul_prod_Icc (N K : ℕ) :
     Nat.choose (N + K) K * (∏ i ∈ Finset.Icc 1 K, i)
@@ -554,6 +538,20 @@ private theorem coprime_prod_filter (p K k : ℕ) [Fact (Nat.Prime p)] :
   have h2 : Nat.Coprime i p := h1.symm
   exact h2.pow_right k
 
+/-- Cancelling a common factor `p ^ J * E` with `0 < p` and `0 < E`: if
+`C₁ * (Dp * Du) = Pp * Pu`, where `Dp = p ^ J * E`, `Pp = p ^ J * P₂` and `C₂ * E = P₂`,
+then `C₁ * Du = C₂ * Pu`. -/
+private theorem mul_eq_mul_of_cancel_pow_mul {p J C₁ C₂ E P₂ Dp Du Pp Pu : ℕ} (hp : 0 < p)
+    (hE : 0 < E) (h : C₁ * (Dp * Du) = Pp * Pu) (hDp : Dp = p ^ J * E)
+    (hPp : Pp = p ^ J * P₂) (hP₂ : C₂ * E = P₂) :
+    C₁ * Du = C₂ * Pu := by
+  have hpos : 0 < p ^ J * E := Nat.mul_pos (Nat.pow_pos hp) hE
+  subst hDp hPp hP₂
+  apply Nat.mul_left_cancel hpos
+  calc p ^ J * E * (C₁ * Du) = C₁ * (p ^ J * E * Du) := by ring
+    _ = p ^ J * (C₂ * E) * Pu := h
+    _ = p ^ J * E * (C₂ * Pu) := by ring
+
 private theorem choose_add_unit_eq (p N M K J : ℕ) (hp : 0 < p)
     (hN : N = p * M) (hK : K = p * J) :
     Nat.choose (N + K) K *
@@ -574,32 +572,13 @@ private theorem choose_add_unit_eq (p N M K J : ℕ) (hp : 0 < p)
       = p ^ J * ∏ t ∈ Finset.Icc 1 J, (M + t) := by
     rw [hK, hN]
     exact prod_filter_add_eq p J M hp
-  have hposP : 0 < p ^ J := Nat.pow_pos hp
   have hposE : 0 < ∏ t ∈ Finset.Icc 1 J, t := by
     apply Finset.prod_pos
     intro t ht
     have h1t : 1 ≤ t := (Finset.mem_Icc.mp ht).1
     omega
-  have hposPE : 0 < p ^ J * ∏ t ∈ Finset.Icc 1 J, t :=
-    Nat.mul_pos hposP hposE
-  have heq : (p ^ J * ∏ t ∈ Finset.Icc 1 J, t) *
-        (Nat.choose (N + K) K *
-          ∏ i ∈ (Finset.Icc 1 K).filter (fun i => ¬ p ∣ i), i)
-      = (p ^ J * ∏ t ∈ Finset.Icc 1 J, t) *
-        (Nat.choose (M + J) J *
-          ∏ i ∈ (Finset.Icc 1 K).filter (fun i => ¬ p ∣ i), (N + i)) := by
-    have e1 : Nat.choose (N + K) K *
-          (∏ i ∈ Finset.Icc 1 K, i)
-        = ∏ i ∈ Finset.Icc 1 K, (N + i) := hCD1
-    rw [← hsplitD, ← hsplitP] at e1
-    rw [hDp, hPp] at e1
-    have e2 : ∏ t ∈ Finset.Icc 1 J, (M + t)
-        = Nat.choose (M + J) J * ∏ t ∈ Finset.Icc 1 J, t := by
-      exact hCD2.symm
-    rw [e2] at e1
-    ring_nf at e1 ⊢
-    exact e1
-  exact Nat.mul_left_cancel hposPE heq
+  rw [← hsplitD, ← hsplitP] at hCD1
+  exact mul_eq_mul_of_cancel_pow_mul hp hposE hCD1 hDp hPp hCD2
 
 private theorem prod_range_sub_mul_factorial (N K : ℕ) (hKN : K ≤ N) :
     (∏ t ∈ Finset.range K, (N - t)) * Nat.factorial (N - K)
@@ -644,24 +623,10 @@ private theorem image_range_mul_eq_filter (p J : ℕ) (hp : 0 < p) :
 private theorem prod_range_filter_sub_eq (p J M : ℕ) (hp : 0 < p) :
     ∏ t ∈ (Finset.range (p * J)).filter (fun t => p ∣ t), (p * M - t)
       = p ^ J * ∏ s ∈ Finset.range J, (M - s) := by
-  have himg := image_range_mul_eq_filter p J hp
-  have hinj : ∀ x ∈ Finset.range J, ∀ y ∈ Finset.range J,
-      p * x = p * y → x = y := by
-    intro x _ y _ h
-    exact Nat.mul_left_cancel hp h
-  have hprod : (∏ t ∈ Finset.image (fun s => p * s) (Finset.range J),
-        (p * M - t))
-      = ∏ s ∈ Finset.range J, (p * M - p * s) := by
-    exact Finset.prod_image hinj
-  rw [himg] at hprod
-  rw [hprod]
-  have heq : ∀ s ∈ Finset.range J, p * M - p * s = p * (M - s) := by
-    intro s hs
-    rw [← Nat.mul_sub]
-  rw [Finset.prod_congr rfl heq]
-  rw [Finset.prod_mul_distrib]
-  have hcard : (Finset.range J).card = J := Finset.card_range J
-  rw [Finset.prod_const, hcard]
+  rw [← image_range_mul_eq_filter p J hp,
+    prod_image_mul_eq_pow_mul p hp _ (fun t => p * M - t) (fun s => M - s)
+      (fun s _ => (Nat.mul_sub p M s).symm),
+    Finset.card_range]
 
 private theorem prod_range_succ_filter_eq (p K : ℕ) :
     ∏ t ∈ (Finset.range K).filter (fun t => p ∣ t + 1), (t + 1)
@@ -953,30 +918,12 @@ private theorem choose_range_unit_eq (p N M K J : ℕ) (hp : 0 < p)
       = p ^ J * ∏ s ∈ Finset.range J, (M - s) := by
     rw [hK, hN]
     exact prod_range_filter_sub_eq p J M hp
-  have hposP : 0 < p ^ J := Nat.pow_pos hp
   have hposE : 0 < ∏ s ∈ Finset.range J, (s + 1) := by
     apply Finset.prod_pos
     intro s hs
     omega
-  have hposPE : 0 < p ^ J * ∏ s ∈ Finset.range J, (s + 1) :=
-    Nat.mul_pos hposP hposE
-  have heq : (p ^ J * ∏ s ∈ Finset.range J, (s + 1)) *
-        (Nat.choose N K *
-          ∏ t ∈ (Finset.range K).filter (fun t => ¬ p ∣ t + 1), (t + 1))
-      = (p ^ J * ∏ s ∈ Finset.range J, (s + 1)) *
-        (Nat.choose M J *
-          ∏ t ∈ (Finset.range K).filter (fun t => ¬ p ∣ t), (N - t)) := by
-    have e1 : Nat.choose N K * (∏ t ∈ Finset.range K, (t + 1))
-        = ∏ t ∈ Finset.range K, (N - t) := hCD1
-    rw [← hsplitD, ← hsplitP] at e1
-    rw [hDp, hPp] at e1
-    have e2 : ∏ s ∈ Finset.range J, (M - s)
-        = Nat.choose M J * ∏ s ∈ Finset.range J, (s + 1) := by
-      exact hCD2.symm
-    rw [e2] at e1
-    ring_nf at e1 ⊢
-    exact e1
-  exact Nat.mul_left_cancel hposPE heq
+  rw [← hsplitD, ← hsplitP] at hCD1
+  exact mul_eq_mul_of_cancel_pow_mul hp hposE hCD1 hDp hPp hCD2
 
 private theorem choose_add_prime_pow_congr (p t n j : ℕ)
     [Fact (Nat.Prime p)] :
@@ -1221,28 +1168,59 @@ private theorem choose_prime_pow_congr (p t n j : ℕ)
       Nat.choose_eq_zero_of_lt hltM
     rw [hC1, hC2]
 
+/-- **Binomial coefficients at multiples of a prime divisor.** Let $p$ be a prime and let
+$n \ge 1$ be an integer divisible by $p$. Then for every integer $\lambda \ge 0$ with
+$\lambda p \ne n$,
+
+$$\binom{n}{\lambda p} \equiv \binom{n/p}{\lambda} \pmod{p^e},$$
+
+where $e = \max(\nu_p(n), \nu_p(n - \lambda p))$ and $\nu_p$ is the $p$-adic valuation; the
+integer $n - \lambda p$ may be negative, and $\nu_p(n - \lambda p)$ is the valuation of its
+absolute value.
+
+Source: Geng-Rui Zhang, *Realizability of Some Combinatorial Sequences*, Journal of Integer
+Sequences 27 (2024), Article 24.3.3, Lemma 27 (`jis-2024-24.3.3-lem-27`). -/
+theorem choose_mul_prime_modEq_choose_div (n p l : ℕ) (hp : p.Prime) (hpn : p ∣ n)
+    (hn : 0 < n) (hl : l * p ≠ n) :
+    (n.choose (l * p) : ℤ) ≡ ((n / p).choose l : ℤ)
+      [ZMOD (p : ℤ) ^ max (padicValNat p n) (padicValInt p ((n : ℤ) - l * p))] := by
+  by_cases h : n < l * p
+  · rw [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt ((Nat.div_lt_iff_lt_mul hp.pos).2 h)]
+  have hle : l * p ≤ n := (lt_of_le_of_ne (le_of_not_gt h) hl).le
+  have : Fact p.Prime := ⟨hp⟩
+  rw [← Nat.cast_mul, ← Nat.cast_sub hle, padicValInt.of_nat, ← Nat.cast_pow,
+    Int.natCast_modEq_iff, Nat.padicValNat_def]
+  have hv : 0 < multiplicity p n := one_le_multiplicity_of_dvd hn.ne' hpn
+  obtain ⟨t, ht⟩ := Nat.exists_eq_add_one_of_ne_zero
+    (hv.trans_le (le_max_left _ (multiplicity p (n - l * p)))).ne'
+  rw [ht]
+  have hmul (m : ℕ) : p ^ (t + 1) * m = p * (p ^ t * m) := by
+    rw [pow_succ', mul_assoc]
+  -- Factor the larger power out of either the top index or the gap between the indices.
+  rcases le_total (multiplicity p (n - l * p)) (multiplicity p n) with hval | hval
+  · have hdvd : p ^ (t + 1) ∣ n := by
+      rw [← ht, max_eq_left hval]
+      exact pow_multiplicity_dvd _ _
+    obtain ⟨m, hm⟩ := hdvd
+    have hdiv : n / p = p ^ t * m := by
+      rw [hm, hmul, Nat.mul_div_cancel_left _ hp.pos]
+    rw [hdiv, hm, mul_comm l p]
+    exact choose_prime_pow_congr p t m l
+  · have hdvd : p ^ (t + 1) ∣ n - l * p := by
+      rw [← ht, max_eq_right hval]
+      exact pow_multiplicity_dvd _ _
+    obtain ⟨m, hm⟩ := hdvd
+    have hsum : p ^ (t + 1) * m + p * l = n := by
+      rw [← hm, mul_comm p l, Nat.sub_add_cancel hle]
+    have hdiv : n / p = p ^ t * m + l := by
+      rw [← hsum, hmul, ← Nat.mul_add, Nat.mul_div_cancel_left _ hp.pos]
+    rw [hdiv, ← hsum, mul_comm l p]
+    exact choose_add_prime_pow_congr p t m l
+
 private theorem dvd_choose_of_not_dvd (p N K m : ℕ) [Fact (Nat.Prime p)]
     (hKN : K ≤ N) (hK0 : 0 < K) (hNdvd : p ^ m ∣ N) (hKndvd : ¬ p ∣ K) :
-    p ^ m ∣ Nat.choose N K := by
-  have hp : Nat.Prime p := Fact.out
-  obtain ⟨N', rfl⟩ := Nat.exists_eq_add_one_of_ne_zero
-    (by omega : N ≠ 0)
-  obtain ⟨K', rfl⟩ := Nat.exists_eq_add_one_of_ne_zero
-    (by omega : K ≠ 0)
-  have heq : (K' + 1) * Nat.choose (N' + 1) (K' + 1)
-      = (N' + 1) * Nat.choose N' K' := by
-    have h := Nat.add_one_mul_choose_eq N' K'
-    calc (K' + 1) * Nat.choose (N' + 1) (K' + 1)
-        = Nat.choose (N' + 1) (K' + 1) * (K' + 1) := by rw [mul_comm]
-      _ = (N' + 1) * Nat.choose N' K' := h.symm
-  have hdvd : p ^ m ∣ (K' + 1) * Nat.choose (N' + 1) (K' + 1) := by
-    rw [heq]
-    exact hNdvd.mul_right _
-  have hcop : Nat.Coprime (p ^ m) (K' + 1) := by
-    have h1 : Nat.Coprime p (K' + 1) :=
-      (hp.coprime_iff_not_dvd).mpr hKndvd
-    exact h1.pow_left m
-  exact (Nat.Coprime.dvd_of_dvd_mul_left hcop hdvd)
+    p ^ m ∣ Nat.choose N K :=
+  dvd_choose_of_not_dvd_aux p N K m hKN hK0 hNdvd hKndvd
 
 private theorem binomialPowerSeq_moebius_nonneg (r s n : ℕ) (hr : 0 < r)
     (hn : 0 < n) :

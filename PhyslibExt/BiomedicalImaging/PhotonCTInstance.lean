@@ -44,12 +44,13 @@ namespace PhyslibExt.BiomedicalImaging.PhotonCTInstance
 
 /-! ## A. The nullspace pair and rate agreement. -/
 
-/-- The rank-deficient two-cell single-ray CT design `[1, 1]`. -/
+/-- **Single-ray two-cell CT design.** The CT design matrix `ctRow` is the `1 × 2` real matrix `[1,
+1]`, read as one ray crossing two cells with unit intersection length each. -/
 def ctRow : Matrix (Fin 1) (Fin 2) ℝ := ![![1, 1]]
 
-/-- **Admissible nullspace pair.** The nonnegative coefficient
-vectors `(1, 0)` and `(0, 1)` are distinct but have the same
-forward measurement. -/
+/-- **Admissible nullspace pair.** For the single-ray, two-cell design with row $[1, 1]$
+(`PhyslibExt.BiomedicalImaging.PhotonCTInstance.ctRow`), the coefficient vectors $(1, 0)$ and $(0,
+1)$ are componentwise nonnegative and distinct, but have the same forward measurement. -/
 lemma ct_nullspace_pair :
     ctRow *ᵥ ![1, 0] = ctRow *ᵥ ![0, 1] ∧ (![1, 0] : Fin 2 → ℝ) ≠ ![0, 1] ∧
       (∀ i, 0 ≤ (![1, 0] : Fin 2 → ℝ) i) ∧ (∀ i, 0 ≤ (![0, 1] : Fin 2 → ℝ) i) := by

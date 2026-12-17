@@ -15,15 +15,16 @@ module
 public import MathlibExt.Algebra.Homology.PartialTotalConnectingDifferential
 public import MathlibExt.Algebra.Homology.PartialTotalHorizontalRowCocycle
 public import MathlibExt.Algebra.Homology.PartialTotalSuccessorCochainSplitting
-import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
+public import MathlibExt.Algebra.Homology.CochainComplex.ShortExactConnectingMap
 
 /-!
-# The partial-total connecting map is the horizontal row map
+# The projected partial-total connecting map in horizontal row coordinates
 
-The connecting morphism of the successor filtration step agrees with the
-homology map induced by the horizontal degree-one cocycle between adjacent
-signed rows.  This comparison is chain-level and makes no spectral-page,
-E₂, Tor, abutment, or convergence claim.
+The successor-step connecting morphism followed by the preceding-row quotient
+agrees, in signed-row homology coordinates, with the map induced by the
+horizontal degree-one cocycle between adjacent rows. This comparison is chain-level and makes no
+spectral-page, E₂, Tor, abutment, or convergence claim. The signed-row differential follows
+Weibel, *An Introduction to Homological Algebra*, §5.6.
 -/
 
 @[expose] public section
@@ -41,145 +42,6 @@ namespace HomologicalComplex₂
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-private theorem shortExact_delta_eq_shiftMap_homOfDegreewiseSplit
-    {S : ShortComplex (CochainComplex C ℤ)}
-    (hS : S.ShortExact)
-    (σ : ∀ i, (S.map
-      (HomologicalComplex.eval C (ComplexShape.up ℤ) i)).Splitting)
-    (n n' : ℤ) (hnn' : n + 1 = n') :
-    hS.δ n n' hnn' =
-      (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftMap
-        (CochainComplex.homOfDegreewiseSplit S σ) n n' (by omega) := by
-  subst n'
-  let φ : S.X₃ ⟶ S.X₁⟦(1 : ℤ)⟧ :=
-    CochainComplex.homOfDegreewiseSplit S σ
-  let E₀ := HomologicalComplex.eval C (ComplexShape.up ℤ) n
-  let E₁ := HomologicalComplex.eval C (ComplexShape.up ℤ) (n + 1)
-  let S₀ := S.map E₀
-  let S₁ := S.map E₁
-  let A := S.X₃.cycles n
-  let x₃₀ : A ⟶ S₀.X₃ := S.X₃.iCycles n
-  let d₂ : S₀.X₂ ⟶ S₁.X₂ := S.X₂.d n (n + 1)
-  let d₃ : S₀.X₃ ⟶ S₁.X₃ := S.X₃.d n (n + 1)
-  let x₂₀ : A ⟶ S₀.X₂ := x₃₀ ≫ (σ n).s
-  let x₂₁ : A ⟶ S₁.X₂ := x₂₀ ≫ d₂
-  let x₁₁ : A ⟶ S₁.X₁ := x₂₁ ≫ (σ (n + 1)).r
-  have hx₂₀ : x₂₀ ≫ S₀.g = x₃₀ := by
-    dsimp only [x₂₀]
-    rw [Category.assoc, (σ n).s_g, Category.comp_id]
-  have hcomm : d₂ ≫ S₁.g = S₀.g ≫ d₃ := by
-    dsimp only [d₂, d₃, S₀, S₁, E₀, E₁]
-    simpa only [ShortComplex.map_g, HomologicalComplex.eval_map] using
-      (S.g.comm n (n + 1)).symm
-  have hx₃₀ : x₃₀ ≫ d₃ = 0 := by
-    dsimp only [x₃₀, d₃]
-    exact S.X₃.iCycles_d n (n + 1)
-  have hcycle₁ : x₂₁ ≫ S₁.g = 0 := by
-    dsimp only [x₂₁]
-    rw [Category.assoc, hcomm, ← Category.assoc, hx₂₀, hx₃₀]
-  have hx₁₁ : x₁₁ ≫ S₁.f = x₂₁ := by
-    dsimp only [x₁₁]
-    rw [Category.assoc, (σ (n + 1)).r_f]
-    rw [Preadditive.comp_sub, Category.comp_id, ← Category.assoc,
-      hcycle₁, zero_comp, sub_zero]
-  let x₃ : A ⟶ S.X₃.X n := x₃₀
-  let x₂ : A ⟶ S.X₂.X n := x₂₀
-  let x₁ : A ⟶ S.X₁.X (n + 1) := x₁₁
-  have hx₃ : x₃ ≫ S.X₃.d n (n + 1) = 0 := by
-    simpa only [x₃, x₃₀, d₃, S₀, S₁, E₀, E₁,
-      ShortComplex.map_X₃, HomologicalComplex.eval_obj] using hx₃₀
-  have hx₂ : x₂ ≫ S.g.f n = x₃ := by
-    simpa only [x₂, x₃, x₂₀, x₃₀, S₀, E₀,
-      ShortComplex.map_X₂, ShortComplex.map_X₃,
-      ShortComplex.map_g, HomologicalComplex.eval_obj,
-      HomologicalComplex.eval_map] using hx₂₀
-  have hx₁ :
-      x₁ ≫ S.f.f (n + 1) = x₂ ≫ S.X₂.d n (n + 1) := by
-    simpa only [x₁, x₂, x₁₁, x₂₁, x₂₀, d₂, S₀, S₁, E₀, E₁,
-      ShortComplex.map_X₁, ShortComplex.map_X₂,
-      ShortComplex.map_f, HomologicalComplex.eval_obj,
-      HomologicalComplex.eval_map] using hx₁₁
-  have hx₁cycle : x₁ ≫ S.X₁.d (n + 1) (n + 2) = 0 := by
-    have := hS.mono_f
-    rw [← cancel_mono (S.f.f (n + 2)), Category.assoc, ← S.f.comm,
-      reassoc_of% hx₁, HomologicalComplex.d_comp_d, comp_zero, zero_comp]
-  have hnext : (ComplexShape.up ℤ).next n = n + 1 :=
-    CochainComplex.next ℤ n
-  have hnext' : (ComplexShape.up ℤ).next (n + 1) = n + 2 := by
-    simpa only [add_assoc, one_add_one_eq_two] using
-      (CochainComplex.next ℤ (n + 1))
-  have hlift₃ :
-      S.X₃.liftCycles x₃ (n + 1) hnext hx₃ = 𝟙 _ := by
-    rw [← cancel_mono (S.X₃.iCycles n),
-      HomologicalComplex.liftCycles_i, Category.id_comp]
-  have hδ := hS.δ_eq n (n + 1) rfl x₃ hx₃ x₂ hx₂ x₁ hx₁
-    (n + 2) hnext'
-  rw [hlift₃, Category.id_comp] at hδ
-  have hφf :
-      x₃ ≫ φ.f n ≫
-          (CochainComplex.shiftFunctorObjXIso S.X₁ 1 n (n + 1)
-            (by omega)).hom = x₁ := by
-    dsimp only [φ, x₁, x₂, x₁₁, x₂₁, x₂₀, x₃, x₃₀,
-      d₂, S₀, S₁, E₀, E₁]
-    rw [CochainComplex.homOfDegreewiseSplit_f]
-    simp only [CochainComplex.cocycleOfDegreewiseSplit,
-      CochainComplex.HomComplex.Cocycle.mk_coe,
-      CochainComplex.HomComplex.Cochain.mk_v,
-      CochainComplex.shiftFunctorObjXIso,
-      HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom]
-    cat_disch
-  let y : A ⟶ S.X₁.X (n + 1) :=
-    (x₃ ≫ φ.f n) ≫
-      (CochainComplex.shiftFunctorObjXIso S.X₁ 1 n (n + 1)
-        (by omega)).hom
-  have hyx : y = x₁ := by
-    dsimp only [y]
-    rw [Category.assoc]
-    exact hφf
-  have hy : y ≫ S.X₁.d (n + 1) (n + 2) = 0 := by
-    rw [hyx, hx₁cycle]
-  have hlift :
-      S.X₁.liftCycles y (n + 2) hnext' hy =
-        S.X₁.liftCycles x₁ (n + 2) hnext' hx₁cycle := by
-    rw [← cancel_mono (S.X₁.iCycles (n + 1)),
-      HomologicalComplex.liftCycles_i,
-      HomologicalComplex.liftCycles_i]
-    exact hyx
-  have hlift' := hlift
-  dsimp only [y] at hlift'
-  simp only [CochainComplex.shiftFunctorObjXIso,
-    HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom] at hlift'
-  have hliftπ := congrArg
-    (fun f => f ≫ S.X₁.homologyπ (n + 1)) hlift'
-  have hliftπid :=
-    (Category.assoc _ _ (𝟙 _)).symm.trans
-      ((Category.comp_id _).trans hliftπ)
-  have hcycles :
-      HomologicalComplex.cyclesMap φ n =
-        (S.X₁⟦(1 : ℤ)⟧).liftCycles (x₃ ≫ φ.f n) (n + 1) hnext
-          (by rw [Category.assoc, φ.comm, reassoc_of% hx₃, zero_comp]) := by
-    rw [← cancel_mono ((S.X₁⟦(1 : ℤ)⟧).iCycles n),
-      HomologicalComplex.cyclesMap_i,
-      HomologicalComplex.liftCycles_i]
-  have hshift :
-      S.X₃.homologyπ n ≫
-          (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftMap
-            φ n (n + 1) (by omega) =
-        S.X₁.liftCycles x₁ (n + 2) hnext' (by
-          exact hx₁cycle) ≫ S.X₁.homologyπ (n + 1) := by
-    dsimp [CategoryTheory.Functor.shiftMap,
-      CochainComplex.homologyFunctor_shift]
-    rw [HomologicalComplex.homologyπ_naturality_assoc, hcycles,
-      CochainComplex.liftCycles_shift_homologyπ_assoc
-        S.X₁ (x₃ ≫ φ.f n) (n + 1) hnext _
-        (n + 1) (by omega) (n + 2) hnext',
-      Iso.inv_hom_id_app]
-    dsimp [CochainComplex.homologyFunctor_shift]
-    exact hliftπid
-  rw [← cancel_epi (S.X₃.homologyπ n)]
-  exact hδ.trans hshift.symm
 
 variable (B : HomologicalComplex₂ C (ComplexShape.down ℕ)
   (ComplexShape.down ℕ))
@@ -348,9 +210,9 @@ private theorem partialTotalTransportedSplitShift_eq (m : ℕ) :
       dsimp only [K, L, P]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The connecting morphism of a successor partial-total step is the homology
-map induced by the horizontal degree-one cocycle between its adjacent signed
-rows. -/
+/-- The successor connecting morphism followed by the preceding-row quotient,
+in signed-row homology coordinates, equals the homology map induced by the
+horizontal degree-one cocycle. The quotient is not assumed to be an isomorphism. -/
 @[reassoc]
 theorem partialTotalE₁ConnectingDifferential_eq_horizontalRowHomology
     (m q : ℕ) :
@@ -382,7 +244,7 @@ theorem partialTotalE₁ConnectingDifferential_eq_horizontalRowHomology
     dsimp only [Q]
     simp only [HomologicalComplex.homologyMapIso_hom,
       HomologicalComplex.homologyMap_comp]
-  have hδ := shortExact_delta_eq_shiftMap_homOfDegreewiseSplit hS
+  have hδ := hS.δ_eq_shiftMap_homOfDegreewiseSplit
     (B.partialTotalSuccessorCochainSplitting m) n n' hnn'
   let F := HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0
   let φ : S.X₃ ⟶ S.X₁⟦(1 : ℤ)⟧ :=
@@ -416,7 +278,7 @@ theorem partialTotalE₁ConnectingDifferential_eq_horizontalRowHomology
         B.partialTotalTransportedSplitShift m :=
     rfl
   rw [partialTotalE₁ConnectingDifferential,
-    B.partialTotalHorizontalRowHomology_eq]
+    HomologicalComplex₂.partialTotalHorizontalRowHomology.eq_def B m q]
   rw [hE₃]
   slice_lhs 4 6 => rw [← hQ]
   change
@@ -486,90 +348,11 @@ theorem partialTotalE₁Connecting_eq_horizontalRowAt
               omega) ≫
         ((B.totalRow m).extendHomologyIso eNat rfl).hom
     cAt = rAt := by
-  dsimp only
-  let eNat := ComplexShape.embeddingDownNat
-  let νPlus : ℤ := -((nPlus : ℕ) : ℤ)
-  let νZero : ℤ := -((nZero : ℕ) : ℤ)
-  let S := B.partialTotalStepCochainShortComplex (m + 1)
-  let T := B.partialTotalStepCochainShortComplex m
-  let hS : S.ShortExact :=
-    B.partialTotalStepCochainShortExact (m + 1)
-  have hPlusZ := congrArg (fun x : ℕ => (x : ℤ)) hPlus
-  have hZeroZ := congrArg (fun x : ℕ => (x : ℤ)) hZero
-  have hν : νPlus + 1 = νZero := by
-    change -((nPlus : ℕ) : ℤ) + 1 = -((nZero : ℕ) : ℤ)
-    rw [← hPlusZ, ← hZeroZ]
-    omega
-  have hνShift : 1 + νPlus = νZero := by
-    omega
-  let e₃ := B.partialTotalStepCochainX₃Iso (m + 1)
-  let Q : S.X₁ ⟶ (B.totalRow m).extend eNat :=
-    (B.partialTotalAdjacentStepCochainIso m).hom ≫ T.g ≫
-      (B.partialTotalStepCochainX₃Iso m).hom
-  have hE₃ :
-      (HomologicalComplex.homologyMapIso e₃ νPlus).inv =
-        HomologicalComplex.homologyMap e₃.inv νPlus :=
-    rfl
-  have hQ :
-      HomologicalComplex.homologyMap Q νZero =
-        (HomologicalComplex.homologyMapIso
-          (B.partialTotalAdjacentStepCochainIso m) νZero).hom ≫
-          HomologicalComplex.homologyMap T.g νZero ≫
-          (HomologicalComplex.homologyMapIso
-            (B.partialTotalStepCochainX₃Iso m) νZero).hom := by
-    dsimp only [Q]
-    simp only [HomologicalComplex.homologyMapIso_hom,
-      HomologicalComplex.homologyMap_comp]
-  have hδ := shortExact_delta_eq_shiftMap_homOfDegreewiseSplit hS
-    (B.partialTotalSuccessorCochainSplitting m) νPlus νZero hν
-  let F := HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0
-  let φ : S.X₃ ⟶ S.X₁⟦(1 : ℤ)⟧ :=
-    CochainComplex.homOfDegreewiseSplit S
-      (B.partialTotalSuccessorCochainSplitting m)
-  have hMapE₃ :
-      HomologicalComplex.homologyMap e₃.inv νPlus =
-        (F.shift νPlus).map e₃.inv := by
-    change HomologicalComplex.homologyMap e₃.inv νPlus =
-      (HomologicalComplex.homologyFunctor C
-        (ComplexShape.up ℤ) νPlus).map e₃.inv
-    rfl
-  have hMapQ :
-      HomologicalComplex.homologyMap Q νZero =
-        (F.shift νZero).map Q := by
-    change HomologicalComplex.homologyMap Q νZero =
-      (HomologicalComplex.homologyFunctor C
-        (ComplexShape.up ℤ) νZero).map Q
-    rfl
-  have hShiftCompF :
-      (F.shift νPlus).map e₃.inv ≫
-          F.shiftMap φ νPlus νZero (by omega) ≫
-          (F.shift νZero).map Q =
-        F.shiftMap (e₃.inv ≫ φ ≫ Q⟦(1 : ℤ)⟧')
-          νPlus νZero (by omega) := by
-    slice_lhs 1 2 => rw [← CategoryTheory.Functor.shiftMap_comp']
-    rw [← CategoryTheory.Functor.shiftMap_comp]
-    simp only [Category.assoc]
-  have hTransport :
-      e₃.inv ≫ φ ≫ Q⟦(1 : ℤ)⟧' =
-        B.partialTotalTransportedSplitShift m :=
-    rfl
-  rw [hE₃]
-  slice_lhs 4 6 => rw [← hQ]
-  change
-    ((B.totalRow (m + 1)).extendHomologyIso eNat rfl).inv ≫
-      HomologicalComplex.homologyMap e₃.inv νPlus ≫
-      hS.δ νPlus νZero hν ≫
-      HomologicalComplex.homologyMap Q νZero ≫
-      ((B.totalRow m).extendHomologyIso eNat rfl).hom =
-    ((B.totalRow (m + 1)).extendHomologyIso eNat rfl).inv ≫
-      F.shiftMap (B.partialTotalHorizontalRowShift m)
-        νPlus νZero hνShift ≫
-      ((B.totalRow m).extendHomologyIso eNat rfl).hom
-  rw [hδ]
-  rw [hMapE₃, hMapQ]
-  slice_lhs 2 4 => rw [hShiftCompF]
-  rw [hTransport]
-  rw [B.partialTotalTransportedSplitShift_eq m]
+  subst nPlus
+  subst nZero
+  change B.partialTotalE₁ConnectingDifferential m q =
+    B.partialTotalHorizontalRowHomology m q
+  exact B.partialTotalE₁ConnectingDifferential_eq_horizontalRowHomology m q
 
 end HomologicalComplex₂
 

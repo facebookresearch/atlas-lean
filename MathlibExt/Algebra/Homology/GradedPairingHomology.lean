@@ -13,6 +13,16 @@ public import Mathlib.CategoryTheory.Monoidal.Limits.Cokernels
 public import MathlibExt.Algebra.Homology.GradedPairing
 public import MathlibExt.Algebra.Homology.TensorHomologyDesc
 
+/-!
+# Homology pairings induced by signed cochain pairings
+
+In a monoidal preadditive category, a Koszul-signed pairing sends an incoming boundary of either
+factor, paired with a cycle of the other factor, to a boundary in the target. At degree zero the
+incoming map is zero. Under the specified tensor-cokernel preservation and relation-coproduct
+hypotheses, the cycle pairing descends to `Hᵖ(K₁) ⊗ H^q(K₂) → H^{p+q}(K₃)`, naturally in all
+three complexes.
+-/
+
 @[expose] public section
 
 noncomputable section
@@ -201,7 +211,29 @@ lemma boundaries_comp_homologyπ (P : CochainGradedPairing K₁ K₂ K₃) (p q 
   · rw [Limits.coprod.inr_desc_assoc, comp_zero]
     simpa only [Category.assoc] using right_boundary P p q
 
-/-- The homology pairing induced by a cochain graded pairing. -/
+/-- The original tensor projection still determines maps out of the homology tensor. -/
+lemma tensor_homologyπ_hom_ext {A : C} (p q : ℕ)
+    [K₁.HasHomology p] [K₂.HasHomology q]
+    [PreservesColimit
+      (parallelPair (K₂.toCycles ((ComplexShape.up ℕ).prev q) q) 0)
+      (tensorLeft (K₁.homology p))]
+    [PreservesColimit
+      (parallelPair (K₁.toCycles ((ComplexShape.up ℕ).prev p) p) 0)
+      (tensorRight (K₂.cycles q))]
+    {f g : K₁.homology p ⊗ K₂.homology q ⟶ A}
+    (h : (K₁.homologyπ p ⊗ₘ K₂.homologyπ q) ≫ f =
+      (K₁.homologyπ p ⊗ₘ K₂.homologyπ q) ≫ g) : f = g :=
+  HomologicalComplex.tensor_homologyπ_hom_ext
+    K₁ ((ComplexShape.up ℕ).prev p) p rfl
+    K₂ ((ComplexShape.up ℕ).prev q) q rfl h
+
+/-- Let C be a preadditive monoidal category with bilinear tensor product, and P a signed Leibniz
+pairing of nonnegative cochain complexes K₁,K₂,K₃. Fix p,q ∈ ℕ with homology in degrees p,q,p+q.
+Let ν_p and ν_q be the predecessors for the nonnegative cochain shape and β₁ : K₁,ν_p → Z^p(K₁),
+β₂ : K₂,ν_q → Z^q(K₂) the incoming boundary maps. Assume the coproduct of K₁,ν_p ⊗ Z^q(K₂) and
+Z^p(K₁) ⊗ K₂,ν_q exists, right tensoring by Z^q(K₂) and K₂,ν_q preserves the cokernel
+coequalizer of β₁, and left tensoring by H^p(K₁) preserves that of β₂. The induced map H^p(K₁) ⊗
+H^q(K₂) → H^{p+q}(K₃) satisfies (π₁ ⊗ π₂) ≫ pairHomology = pairCycles ≫ π₃. -/
 noncomputable def pairHomology (P : CochainGradedPairing K₁ K₂ K₃) (p q : ℕ)
     [K₁.HasHomology p] [K₂.HasHomology q] [K₃.HasHomology (p + q)]
     [HasBinaryCoproduct
@@ -246,21 +278,6 @@ lemma tensor_homologyπ_comp_pairHomology
     K₂ ((ComplexShape.up ℕ).prev q) q rfl
     (P.pairCycles p q ≫ K₃.homologyπ (p + q))
     (P.boundaries_comp_homologyπ p q)
-
-lemma tensor_homologyπ_hom_ext {A : C} (p q : ℕ)
-    [K₁.HasHomology p] [K₂.HasHomology q]
-    [PreservesColimit
-      (parallelPair (K₂.toCycles ((ComplexShape.up ℕ).prev q) q) 0)
-      (tensorLeft (K₁.homology p))]
-    [PreservesColimit
-      (parallelPair (K₁.toCycles ((ComplexShape.up ℕ).prev p) p) 0)
-      (tensorRight (K₂.cycles q))]
-    {f g : K₁.homology p ⊗ K₂.homology q ⟶ A}
-    (h : (K₁.homologyπ p ⊗ₘ K₂.homologyπ q) ≫ f =
-      (K₁.homologyπ p ⊗ₘ K₂.homologyπ q) ≫ g) : f = g :=
-  HomologicalComplex.tensor_homologyπ_hom_ext
-    K₁ ((ComplexShape.up ℕ).prev p) p rfl
-    K₂ ((ComplexShape.up ℕ).prev q) q rfl h
 
 @[reassoc]
 lemma pairCycles_naturality

@@ -15,7 +15,11 @@ public import Mathlib.Algebra.Module.LinearMap.Basic
 public import Mathlib.Tactic.Ring
 
 /-!
-# The forced degree sign in the bilinear cup comparison
+# Cross-degree sign of an integer-bilinear cup pairing
+
+The triangular normalization scalar is `σ_n = (-1)^(n(n+1)/2)`.
+For an integer-bilinear pairing, comparing the normalizations in
+degrees `p`, `q`, and `p+q` gives the cross-degree sign `(-1)^(pq)`.
 -/
 
 @[expose] public section
@@ -26,10 +30,10 @@ open CategoryTheory.ProjectiveResolution
 
 namespace CategoryTheory
 
-/--
-A bilinear pairing transports the two triangular normalization signs with precisely the original
-cross-degree sign.
--/
+/-- Let `A,B,C` be abelian groups with their integer module actions
+and `cup : A →ₗ[ℤ] B →ₗ[ℤ] C`. For `p,q ∈ ℕ`, if
+`σ_(p+q) • z = cup(σ_p • x, σ_q • y)`, where
+`σ_n = (-1)^(n(n+1)/2)`, then `z = (-1)^(pq) • cup(x,y)`. -/
 theorem bilinearCup_normalization_sign
     {A : Type a} {B : Type b} {C : Type c}
     [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
@@ -51,12 +55,14 @@ theorem bilinearCup_normalization_sign
         acyclicResolutionNormalizationSign_mul_self, mul_one, mul_one]
   have hb : cup (acyclicResolutionNormalizationSign p • x)
       (acyclicResolutionNormalizationSign q • y) =
-        (acyclicResolutionNormalizationSign p * acyclicResolutionNormalizationSign q) • cup x y := by
+        (acyclicResolutionNormalizationSign p * acyclicResolutionNormalizationSign q) •
+          cup x y := by
     have hl := congrArg (fun f : B →ₗ[ℤ] C => f (acyclicResolutionNormalizationSign q • y))
       (map_zsmul cup (acyclicResolutionNormalizationSign p) x)
     change cup (acyclicResolutionNormalizationSign p • x)
       (acyclicResolutionNormalizationSign q • y) =
-        acyclicResolutionNormalizationSign p • cup x (acyclicResolutionNormalizationSign q • y) at hl
+        acyclicResolutionNormalizationSign p •
+          cup x (acyclicResolutionNormalizationSign q • y) at hl
     rw [map_zsmul (cup x) (acyclicResolutionNormalizationSign q) y, smul_smul] at hl
     exact hl
   have he := congrArg (fun v => acyclicResolutionNormalizationSign (p + q) • v) h
