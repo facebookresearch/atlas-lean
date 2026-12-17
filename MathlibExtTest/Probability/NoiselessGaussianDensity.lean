@@ -71,8 +71,9 @@ example {d m : ℕ} (s : Signal d) (A B : Rows m d) (hAB : A ≠ B) :
   have h₁ : ((s, true), A) ∉ observe ⁻¹' U := by simp [U, observe]
   have h₂ : ((s, false), B) ∉ observe ⁻¹' U := by simp [U, observe, hAB.symm]
   change observationLaw _ U = 0
-  rw [observationLaw_apply _ hU, add_apply, Measure.dirac_apply' _ hpre,
-    Measure.dirac_apply' _ hpre, Set.indicator_of_notMem h₁, Set.indicator_of_notMem h₂, zero_add]
+  rw [observationLaw, Measure.map_apply measurable_observe hU, add_apply,
+    Measure.dirac_apply' _ hpre, Measure.dirac_apply' _ hpre, Set.indicator_of_notMem h₁,
+    Set.indicator_of_notMem h₂, zero_add]
 
 -- For one label, the closed cube around a Dirac atom has mass one at every positive radius.
 private theorem cubeAverage_at_atom {d : ℕ} (s : Signal d) (A : Rows 1 d)

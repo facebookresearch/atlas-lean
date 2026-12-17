@@ -141,7 +141,7 @@
 - [Is Probability Measure posterior](is-probability-measure-posterior.md)
 - [Label Law apply](label-law-apply.md)
 - [Measurable observe](measurable-observe.md)
-- [Observation Law apply](observation-law-apply.md)
+- [Pushforward measure on a measurable set equals measure of its preimage](observation-law-apply.md)
 - [Fresh Extension fst](fresh-extension-fst.md)
 - [Measurable join Rows](measurable-join-rows.md)
 - [Measurable Set closed Label Cube](measurable-set-closed-label-cube.md)
