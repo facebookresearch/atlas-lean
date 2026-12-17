@@ -22,8 +22,8 @@ with $h(x(t)) = (z_1(t), \dots, z_k(t))$ for all $t \ge 1$, and such that for ev
 
 The source's claims beyond the statement above.
 
-- "Theorem 1 implies that even if some fixed dynamical system (Equation 3) from the class $S_n$ has fading memory, a suitable feedback $K$ and readout function $h$ will enable it to carry out specific computations with persistent memory." (Maass, Joshi and Sontag 2007, Theoretical Analysis, after Theorem 1.)
-- "Hence, Theorem 1 implies in particular that any system (Equation 3) that belongs to the class $S_n$ has in conjunction with several feedbacks the computational power of a universal Turing machine" (same section, after Theorem 1.)
+- By Theorem 1, a fixed dynamical system (Equation 3) of the class $S_n$ that has fading memory can still, given a suitable feedback $K$ and readout function $h$, perform particular computations that need persistent memory. (Maass, Joshi and Sontag 2007, Theoretical Analysis, after Theorem 1.)
+- In particular, by Theorem 1, every system (Equation 3) in the class $S_n$, combined with several feedbacks, is as powerful computationally as a universal Turing machine. (Same section, after Theorem 1.)
 
 ## Sources
 

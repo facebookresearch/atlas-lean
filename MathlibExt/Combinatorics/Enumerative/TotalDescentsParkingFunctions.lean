@@ -246,7 +246,7 @@ private theorem sum_lt_of_shift (n : ℕ) (f₁ f₂ : Fin n → Fin n)
   omega
 
 -- Pollak's circle lemma, uniqueness half
-private theorem pollak_unique (n : ℕ) (_hn : 1 ≤ n) (a : Fin n → ZMod (n + 1))
+private theorem pollak_unique (n : ℕ) (a : Fin n → ZMod (n + 1))
     (c₁ c₂ : ZMod (n + 1)) (f₁ f₂ : Fin n → Fin n)
     (h₁ : IsParkingFunction n f₁) (h₂ : IsParkingFunction n f₂)
     (e₁ : shift n a c₁ = emb n f₁) (e₂ : shift n a c₂ = emb n f₂) :
@@ -309,7 +309,7 @@ private theorem card_filter_rotInv (n : ℕ) (hn : 1 ≤ n)
           change ((emb n g.1 i + -d) + d) = emb n g.1 i
           abel
         have huniq : d = c X :=
-          pollak_unique n hn X d (c X) g.1 (f X)
+          pollak_unique n X d (c X) g.1 (f X)
             ((mem_pfSet n _).mp (Finset.mem_filter.mp g.2).1) (hf X).1 hgood (hf X).2
         have hembeq : emb n (f X) = emb n g.1 := by
           rw [← (hf X).2, ← huniq]

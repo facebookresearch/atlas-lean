@@ -16,7 +16,7 @@ public import CSLibExt.Coding.LinearCode
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §10.5, Exercise 10.9(1), p. 197, asks for $d(C^\perp)\le k+1$ for a
-concatenation with an $[n,k]_q$ inner code and $k<n$. The single-block parity-check inclusion
+linear concatenation with an $[n,k]_q$ inner code and $k<n$. The single-block parity-check inclusion
 and the comparison with the inner dual distance are proved here for general block-constrained
 linear codes.
 -/
