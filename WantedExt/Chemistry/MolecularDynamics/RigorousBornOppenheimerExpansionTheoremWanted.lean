@@ -8,45 +8,44 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Domains.Chemistry.MolecularDynamics.ClampedNuclei
 public import Mathlib.Analysis.Matrix.PosDef
-public import Domains.Chemistry.MolecularDynamics.MolecularDynamicsModels
 
 /-!
 # Klein–Martinez–Seiler–Wang Born–Oppenheimer expansion theorem
 
-Near a nondegenerate minimum `x₀` of an isolated electronic level `λ(x)`, the low-lying
-eigenvalues of `H(h) = -h² Δ_x ⊗ 1 + H_e(x)` are `λ(x₀) + h eₖ` plus corrections with a complete
-asymptotic expansion in powers of `h^{1/2}`, where `eₖ` are the eigenvalues of the harmonic
-oscillator `K = -Δ_y + ½ ⟨y, A y⟩`, `A = ∇² λ(x₀)`.
+Near a nondegenerate minimum $x_0$ of an isolated electronic level $\lambda(x)$, the low-lying
+eigenvalues of $H(h) = -h^2\Delta_x \otimes 1 + H_e(x)$ are $\lambda(x_0) + he$ plus
+corrections with a complete asymptotic expansion in powers of $h^{1/2}$, where $e$ is an
+eigenvalue of the harmonic oscillator $K = -\Delta_y + \frac12\langle y, Ay \rangle$ and $A$
+is the Hessian of $\lambda$ at $x_0$.
 
 ## Conventions
 
-* Nuclear coordinates are mass-scaled, `x_A = (M_A / M)^{1/2} R_A`, in atomic units, and
-  `h² = mₑ / (2M)` for a reference nuclear mass `M`; nothing below depends on this physical
-  interpretation of `h > 0`.
-* `L²(ℝⁿ; 𝓗ₑ)` is `Lp 𝓗ₑ 2 volume` on `Fin n → ℝ`; `H(h)` is the self-adjoint realization of
-  `-h² Δ + H_e(x)` from smooth `𝓗ₑ`-valued functions of bounded support with `f(x) ∈ dom H_e(x)`.
-* Hypothesis (H1) is encoded as: near every point, a strongly continuous family of unitaries
-  `U(x)` of `𝓗ₑ` (the coordinate changes, e.g. Hunziker's distortion) conjugates `H_e(x)` to a
-  family `K(x)` with common domain, a Banach space `𝒟` continuously embedded in `𝓗ₑ`, that is
-  `C^∞` into the bounded operators `𝒟 → 𝓗ₑ`. As for Hunziker's distortion, the inverse
-  coordinate change is differentiable on `ι(𝒟)` with `C^∞` generators: for `v ∈ 𝒟`,
-  `x ↦ U(x)⁻¹ (ι v)` is differentiable and `U(x) ∂ⱼ (U(·)⁻¹ ι v)(x) = Aⱼ(x) v` with each
-  `Aⱼ : ℝⁿ → (𝒟 →L[ℂ] 𝓗ₑ)` of class `C^∞` (for the distortion, `Aⱼ` is a first-order
-  differential operator in the electronic variables). Strong continuity of `U` alone would be
-  weaker than this. Neither the undistorted eigenprojector nor `x ↦ H_e(x) f(x)` is assumed
-  smooth: Coulomb cusps make them only finitely differentiable.
-* `λ` is assumed `C²` at `x₀`, so its Hessian `A` is a genuine second derivative.
-* "Exactly one eigenvalue counted with multiplicity" is stated as: the spectrum of `H(h)` in the
-  window is a single eigenvalue with one-dimensional eigenspace.
-* The accompanying Born–Oppenheimer form of the eigenfunction is not formalized here.
+* The parameter $h > 0$ stands for the square root of a ratio of electronic to nuclear mass;
+  nothing below depends on this interpretation.
+* $L^2(\mathbb R^n; \mathcal H_e)$ is the space of square-integrable functions with values in
+  the electronic Hilbert space $\mathcal H_e$, and $H(h)$ is the self-adjoint realization of
+  $-h^2\Delta + H_e(x)$ from smooth compactly supported functions $f$ with $f(x)$ in the
+  domain of $H_e(x)$ and $x \mapsto H_e(x) f(x)$ continuous.
+* Hypothesis (H1), smoothness of the electronic family, is stated as follows: near every point
+  a strongly continuous family of unitary operators $U(x)$ (coordinate changes in the electronic
+  variables) conjugates $H_e(x)$ to operators $K(x)$ from a common normed space $\mathcal D$,
+  injected continuously into $\mathcal H_e$, that depend smoothly on $x$ as bounded operators
+  from $\mathcal D$ to $\mathcal H_e$; and for $v \in \mathcal D$ the map
+  $x \mapsto U(x)^{-1} v$ is differentiable with derivatives given by smooth families of bounded
+  operators from $\mathcal D$ to $\mathcal H_e$.
+* $\lambda$ is twice continuously differentiable at $x_0$, so that its Hessian is a genuine
+  second derivative.
+* That the window holds exactly one eigenvalue, counted with multiplicity, is stated as: the
+  spectrum of $H(h)$ in the window is a single point, with one-dimensional eigenspace.
+* The Laplacian is the sum of the second derivatives along the coordinate directions.
 
-## Sources
+## References
 
 * M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion for
-  polyatomic molecules*, Communications in Mathematical Physics 143 (1992) 607–639,
-  https://doi.org/10.1007/bf02099269.
+  polyatomic molecules*, Communications in Mathematical Physics 143 (1992), 607–639, abstract,
+  read through the publisher's landing page; https://doi.org/10.1007/bf02099269.
 -/
 
 @[expose] public section
@@ -55,51 +54,59 @@ noncomputable section
 
 namespace WantedExt.Chemistry.MolecularDynamics
 
-open scoped Classical
-
 open Domains.Chemistry.MolecularDynamics
 
 open MeasureTheory Filter Topology
 open scoped InnerProductSpace
 
-/-- Smooth functions `ℝⁿ → F` that vanish outside a ball (for the sup norm, equivalently any
-norm). -/
-def smoothBoundedSupportFn (n : ℕ) (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] :
-    Set ((Fin n → ℝ) → F) :=
-  {f | (∀ k : ℕ, ContDiff ℝ k f) ∧ ∃ r : ℝ, ∀ x, r < ‖x‖ → f x = 0}
+open Classical in
+/-- For a family $H_e(x)$, $x \in \mathbb R^n$, of operators on a complex Hilbert space
+$\mathcal H_e$ and $h \in \mathbb R$, the operator $H$ on $L^2(\mathbb R^n; \mathcal H_e)$ is the
+self-adjoint realization of $-h^2\Delta_x \otimes 1 + H_e(x)$ from the smooth compactly
+supported functions $f$ with $f(x)$ in the domain of $H_e(x)$ for every $x$ and
+$x \mapsto H_e(x) f(x)$ continuous.
 
-/-- The Laplacian `Δ f (x) = ∑_c ∂_c² f (x)` on `ℝⁿ`. -/
-def laplacianRn {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (f : (Fin n → ℝ) → F) (x : Fin n → ℝ) : F :=
-  ∑ c, secondPartial f (Pi.single c (1 : ℝ)) x
-
-/-- `H` is the self-adjoint realization of the fibred operator `-h² Δ_x ⊗ 1 + H_e(x)` on
-`L²(ℝⁿ; 𝓗ₑ)`, from smooth functions `f` of bounded support with values `f(x) ∈ dom H_e(x)` such
-that `x ↦ H_e(x) f(x)` is continuous; it then also has bounded support, so both terms of the
-expression are square integrable. For Coulomb molecules every `f ∈ C_c^∞(ℝⁿ; H²)` qualifies. -/
+Source: M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion
+for polyatomic molecules*, Communications in Mathematical Physics 143 (1992), 607–639
+(not read; unverified); https://doi.org/10.1007/bf02099269. -/
 def IsFibredSchrodinger {n : ℕ} {𝓗e : Type} [NormedAddCommGroup 𝓗e] [InnerProductSpace ℂ 𝓗e]
     [CompleteSpace 𝓗e] (He : (Fin n → ℝ) → 𝓗e →ₗ.[ℂ] 𝓗e) (h : ℝ)
     (H : Lp 𝓗e 2 (volume : Measure (Fin n → ℝ)) →ₗ.[ℂ] Lp 𝓗e 2 (volume : Measure (Fin n → ℝ))) :
     Prop :=
   IsSelfAdjointRealization volume
-    {f | f ∈ smoothBoundedSupportFn n 𝓗e ∧ (∀ x, f x ∈ (He x).domain) ∧
+    {f | (∀ k : ℕ, ContDiff ℝ k f) ∧ HasCompactSupport f ∧ (∀ x, f x ∈ (He x).domain) ∧
       Continuous (fun x => if hx : f x ∈ (He x).domain then He x ⟨f x, hx⟩ else 0)}
-    (fun f x => (-(h ^ 2)) • laplacianRn f x +
+    (fun f x => (-(h ^ 2)) • directionalLaplacian (fun c : Fin n => Pi.single c (1 : ℝ)) f x +
       if hx : f x ∈ (He x).domain then He x ⟨f x, hx⟩ else 0) H
 
-/-- `K` is the self-adjoint harmonic oscillator `-Δ_y + ½ ⟨y, A y⟩` on `L²(ℝⁿ)`. -/
+/-- For a real $n \times n$ matrix $A$, the operator $K$ is the harmonic oscillator
+$-\Delta_y + \frac12 \sum_{i,j} y_i A_{ij} y_j$ on $L^2(\mathbb R^n)$: its self-adjoint
+realization from the smooth compactly supported functions.
+
+Source: M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion
+for polyatomic molecules*, Communications in Mathematical Physics 143 (1992), 607–639
+(not read; unverified); https://doi.org/10.1007/bf02099269. -/
 def IsHarmonicOscillator {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (K : Lp ℂ 2 (volume : Measure (Fin n → ℝ)) →ₗ.[ℂ] Lp ℂ 2 (volume : Measure (Fin n → ℝ))) :
     Prop :=
-  IsSelfAdjointRealization volume (smoothBoundedSupportFn n ℂ)
-    (fun f y => -laplacianRn f y + (((1 / 2 : ℝ) * ∑ i, ∑ j, y i * A i j * y j : ℝ) : ℂ) * f y) K
+  IsSelfAdjointRealization volume {f | (∀ k : ℕ, ContDiff ℝ k f) ∧ HasCompactSupport f}
+    (fun f y => -directionalLaplacian (fun c : Fin n => Pi.single c (1 : ℝ)) f y +
+      (((1 / 2 : ℝ) * ∑ i, ∑ j, y i * A i j * y j : ℝ) : ℂ) * f y) K
 
-/-- Hypothesis (H1): near every `x₀`, the family `H_e(x)` is unitarily equivalent, through a
-strongly continuous family of unitaries `U(x)`, to a family `K(x)` with common domain `𝒟`
-(continuously embedded by `ι`) that is `C^∞` from `ℝⁿ` to the bounded operators `𝒟 → 𝓗ₑ`.
-The coordinate changes are smooth in the sense of Hunziker's distortion: for `v ∈ 𝒟`, the map
-`x ↦ U(x)⁻¹ (ι v)` is differentiable, with `U(x) ∂ⱼ (U(·)⁻¹ ι v)(x) = Aⱼ(x) v` for generators
-`Aⱼ` that are `C^∞` from `ℝⁿ` to the bounded operators `𝒟 → 𝓗ₑ`. -/
+/-- Hypothesis (H1) for a family $H_e(x)$, $x \in \mathbb R^n$, of operators on a complex
+Hilbert space $\mathcal H_e$: every $x_0$ has an open neighbourhood $O$, a normed space
+$\mathcal D$ with an injective bounded linear map $\iota : \mathcal D \to \mathcal H_e$,
+unitary operators $U(x)$ of $\mathcal H_e$ and bounded operators
+$K(x) : \mathcal D \to \mathcal H_e$ such that, on $O$, $x \mapsto U(x)\varphi$ is continuous
+for every $\varphi$, $K$ is smooth, there are smooth families $A_j(x)$ of bounded operators
+from $\mathcal D$ to $\mathcal H_e$ with $x \mapsto U(x)^{-1}\iota v$ differentiable and
+$U(x)\,\partial_j\big(U(\cdot)^{-1}\iota v\big)(x) = A_j(x) v$ for every $v \in \mathcal D$,
+the domain of $H_e(x)$ consists of the $\varphi$ with $U(x)\varphi$ in the image of $\iota$, and
+$U(x) H_e(x)\varphi = K(x) d$ whenever $\iota d = U(x)\varphi$.
+
+Source: M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion
+for polyatomic molecules*, Communications in Mathematical Physics 143 (1992), 607–639
+(not read; unverified); https://doi.org/10.1007/bf02099269. -/
 def IsLocallySmoothFamily {n : ℕ} {𝓗e : Type} [NormedAddCommGroup 𝓗e]
     [InnerProductSpace ℂ 𝓗e] (He : (Fin n → ℝ) → 𝓗e →ₗ.[ℂ] 𝓗e) : Prop :=
   ∀ x₀ : Fin n → ℝ, ∃ O : Set (Fin n → ℝ), IsOpen O ∧ x₀ ∈ O ∧
@@ -115,20 +122,27 @@ def IsLocallySmoothFamily {n : ℕ} {𝓗e : Type} [NormedAddCommGroup 𝓗e]
         ∀ x ∈ O, (∀ φ : 𝓗e, φ ∈ (He x).domain ↔ U x φ ∈ Set.range ι) ∧
           ∀ (φ : (He x).domain) (d : 𝒟), ι d = U x φ → U x (He x φ) = K x d
 
-/-- **Klein–Martinez–Seiler–Wang.** Let `H_e(x)`, `x ∈ ℝⁿ`, be self-adjoint operators on `𝓗ₑ`,
-bounded below uniformly in `x`, satisfying (H1) smoothness; (H2) on an open `Ω ∋ x₀`,
-`λ(x) = inf σ(H_e(x))` is a simple eigenvalue with the rest of the spectrum in
-`[λ(x) + g, ∞)`; (H3) `λ` has a unique minimum on `Ω` at `x₀` with positive definite Hessian
-`A`, `inf_{Ω \ N} λ > λ(x₀)` for every neighbourhood `N` of `x₀`, and
-`inf_{x ∉ Ω} inf σ(H_e(x)) > λ(x₀)`. Let `e` be a simple eigenvalue of
-`K = -Δ_y + ½ ⟨y, A y⟩` and `0 < δ` less than its distance to the rest of `σ(K)`. Then for all
-small `h > 0` the window `(λ(x₀) + h(e - δ), λ(x₀) + h(e + δ))` contains exactly one eigenvalue
-`E(h)` of `H(h) = -h² Δ ⊗ 1 + H_e(x)`, counted with multiplicity, and there are real `a_j` with
-`E(h) = λ(x₀) + h e + ∑_{3 ≤ j ≤ J} a_j h^{j/2} + O(h^{(J+1)/2})` for every `J`.
+/-- **Klein–Martinez–Seiler–Wang theorem.** Let $H_e(x)$, $x \in \mathbb R^n$, be self-adjoint
+operators on a complex Hilbert space $\mathcal H_e$, bounded below uniformly in $x$, satisfying
+(H1); (H2) on an open set $\Omega \ni x_0$ the bottom $\lambda(x)$ of the spectrum of $H_e(x)$ is
+a simple eigenvalue with the rest of the spectrum in $[\lambda(x) + g, \infty)$ for some
+$g > 0$; and (H3) $\lambda$ has its unique minimum on $\Omega$ at $x_0$, is twice continuously
+differentiable there with positive definite Hessian $A$, $\inf_{\Omega \setminus N} \lambda >
+\lambda(x_0)$ for every neighbourhood $N$ of $x_0$, and the spectra of the $H_e(x)$ with
+$x \notin \Omega$ lie above $\lambda(x_0) + \varepsilon$ for some $\varepsilon > 0$. Let $e$ be a
+simple isolated eigenvalue of $K = -\Delta_y + \frac12\langle y, Ay \rangle$ and let $\delta > 0$
+be less than its distance to the rest of the spectrum of $K$. Then for all small $h > 0$ the
+interval $\big(\lambda(x_0) + h(e - \delta), \lambda(x_0) + h(e + \delta)\big)$ contains exactly
+one eigenvalue $E(h)$ of $H(h) = -h^2\Delta \otimes 1 + H_e(x)$, counted with multiplicity, and
+there are real $a_j$ such that for every $J$,
+$E(h) = \lambda(x_0) + he + \sum_{3 \le j \le J} a_j h^{j/2} + O(h^{(J+1)/2})$.
 
-Sources: M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion
-for polyatomic molecules*, Communications in Mathematical Physics 143 (1992) 607–639,
-https://doi.org/10.1007/bf02099269. -/
+Source: M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion
+for polyatomic molecules*, Communications in Mathematical Physics 143 (1992), 607–639,
+abstract, read through the publisher's landing page, which states expansions of eigenvalues to
+all orders in $h$ for a class of potentials that covers the Coulomb interaction;
+https://doi.org/10.1007/bf02099269. The cited abstract does not state the hypotheses (H1)–(H3)
+or the form of the expansion; they are part of the statement to prove. -/
 public theorem_wanted born_oppenheimer_expansion {n : ℕ} {𝓗e : Type} [NormedAddCommGroup 𝓗e]
     [InnerProductSpace ℂ 𝓗e] [CompleteSpace 𝓗e] (He : (Fin n → ℝ) → 𝓗e →ₗ.[ℂ] 𝓗e)
     (hHe : ∀ x, IsSelfAdjoint (He x))

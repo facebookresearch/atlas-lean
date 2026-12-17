@@ -8,33 +8,39 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Chemistry.MolecularDynamics.ClampedNuclei
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Domains.Chemistry.MolecularDynamics.MolecularDynamicsModels
 
 /-!
 # Quantum molecular virial theorem
 
-For a molecular ground state with clamped nuclei, `2⟨T⟩ + ⟨V⟩ = -∑_A R_A · ∇_{R_A} E(R)`; at an
-equilibrium geometry `E = -⟨T⟩ = ½⟨V⟩`.
+For a molecular ground state with clamped nuclei,
+$2\langle T \rangle + \langle V \rangle = -\sum_A R_A \cdot \nabla_{R_A} E(R)$; at an
+equilibrium geometry, $E = -\langle T \rangle = \frac12\langle V \rangle$.
 
 ## Conventions
 
-* Atomic units; `N` electrons with spin on antisymmetric wavefunctions; nuclei of charges
-  `Z_A > 0` at distinct positions `R_A`; `H(R) = T + V_R` includes the nuclear repulsion, so
-  `V_R = electronicPotential Z R + nuclearRepulsion Z R` and `E(R) = inf σ(H(R))`.
-* `⟨V⟩ = ∑_s ∫ V_R(x) |ψ(x; s)|² dx` and `⟨T⟩ = Re ⟪ψ, H(R) ψ⟫ - ⟨V⟩`, which is
-  `⟪ψ, T ψ⟫` for `ψ ∈ dom H(R) = H²` (the Coulomb potential is `T`-bounded).
-* `R_A · ∇_{R_A} E` is `∑ₐ R_{A,a} ∂E/∂R_{A,a}`, with `∂E/∂R_{A,a}` the Fréchet derivative applied
-  to the unit vector of coordinate `a` of nucleus `A`.
+* Atomic units. $N$ electrons carry spin and the wavefunctions are antisymmetric; the nuclei have
+  charges $Z_A > 0$ and distinct positions $R_A$. The Hamiltonian $H(R) = T + V_R$ includes the
+  repulsion of the nuclei, and $E(R)$ is the greatest lower bound of its spectrum on the
+  antisymmetric subspace.
+* $\langle V \rangle = \sum_s \int V_R(x)\, |\psi(x; s)|^2\,dx$, and
+  $\langle T \rangle = \operatorname{Re}\langle \psi, H(R)\psi \rangle - \langle V \rangle$,
+  which is $\langle \psi, T\psi \rangle$ for $\psi$ in the domain of $H(R)$. The integral of a
+  function that is not integrable is $0$.
+* $R_A \cdot \nabla_{R_A} E$ is $\sum_a R_{A,a}\, \partial E/\partial R_{A,a}$, where each
+  partial derivative is the Fréchet derivative of $E$ applied to the unit vector of coordinate
+  $a$ of nucleus $A$.
 
-## Sources
+## References
 
-* V. Fock, *Bemerkung zum Virialsatz*, Zeitschrift für Physik 63 (1930) 855–858,
-  https://doi.org/10.1007/bf01339281.
-* J. C. Slater, *The Virial and Molecular Structure*, The Journal of Chemical Physics 1 (1933)
-  687–691, https://doi.org/10.1063/1.1749227.
-* Per-Olov Löwdin, *Scaling problem, virial theorem, and connected relations in quantum
-  mechanics*, Journal of Molecular Spectroscopy 3 (1959) 46–66,
+* J. C. Slater, *The Virial and Molecular Structure*, The Journal of Chemical Physics 1 (1933),
+  687–691, abstract, read through OpenAlex; https://doi.org/10.1063/1.1749227.
+* V. Fock, *Bemerkung zum Virialsatz*, Zeitschrift für Physik 63 (1930), 855–858 (not read;
+  unverified); https://doi.org/10.1007/bf01339281.
+* P.-O. Löwdin, *Scaling problem, virial theorem, and connected relations in quantum
+  mechanics*, Journal of Molecular Spectroscopy 3 (1959), 46–66 (not read; unverified);
   https://doi.org/10.1016/0022-2852(59)90006-2.
 -/
 
@@ -49,38 +55,40 @@ open Domains.Chemistry.MolecularDynamics
 open MeasureTheory
 open scoped InnerProductSpace
 
-/-- **Molecular virial theorem.** Suppose that at distinct nuclear positions `R` the ground-state
-energy `E(R) = inf σ(H(R))` is an eigenvalue with normalized antisymmetric eigenfunction `ψ`, and
-that `E` is differentiable at `R` with derivative `D`. Then
-`2⟨T⟩ + ⟨V⟩ = -∑_A R_A · ∇_{R_A} E(R)`; consequently `⟨T⟩ = -E(R) - ∑_A R_A · ∇_{R_A} E(R)` and
-`⟨V⟩ = 2E(R) + ∑_A R_A · ∇_{R_A} E(R)`; at a critical point of `E`, `2⟨T⟩ = -⟨V⟩` and
-`E = -⟨T⟩`. Moreover `∑_A ∇_{R_A} E = 0` (translation invariance), so the right side is unchanged
-by translating all nuclei, and it vanishes for a single atom.
+/-- **Molecular virial theorem.** For $K$ nuclei of charges $Z_A > 0$ at distinct positions $R$
+and $N$ electrons with spin on antisymmetric wavefunctions, suppose that the greatest lower
+bound $E(R)$ of the spectrum of the clamped-nuclei Hamiltonian $H(R)$, including the repulsion
+of the nuclei, is an eigenvalue with normalized antisymmetric eigenvector $\psi$, and that $E$
+is differentiable at $R$. Then
+$2\langle T \rangle + \langle V \rangle = -\sum_A R_A \cdot \nabla_{R_A} E(R)$; hence
+$\langle T \rangle = -E(R) - \sum_A R_A \cdot \nabla_{R_A} E(R)$ and
+$\langle V \rangle = 2E(R) + \sum_A R_A \cdot \nabla_{R_A} E(R)$, and at a critical point of $E$,
+$2\langle T \rangle = -\langle V \rangle$ and $E(R) = -\langle T \rangle$.
 
-Sources: V. Fock, *Bemerkung zum Virialsatz*, Zeitschrift für Physik 63 (1930) 855–858,
-https://doi.org/10.1007/bf01339281; J. C. Slater, *The Virial and Molecular Structure*, The
-Journal of Chemical Physics 1 (1933) 687–691, https://doi.org/10.1063/1.1749227; Per-Olov
-Löwdin, *Scaling problem, virial theorem, and connected relations in quantum mechanics*, Journal
-of Molecular Spectroscopy 3 (1959) 46–66, https://doi.org/10.1016/0022-2852(59)90006-2. -/
+Source: J. C. Slater, *The Virial and Molecular Structure*, The Journal of Chemical Physics 1
+(1933), 687–691, abstract, read through OpenAlex, which states that for fixed nuclei the mean
+kinetic energy of the electrons is minus the mean total energy plus a term from the virial of the
+external force, derivable from the energy as a function of the nuclear positions;
+https://doi.org/10.1063/1.1749227. V. Fock, *Bemerkung zum Virialsatz*, Zeitschrift für Physik
+63 (1930), 855–858 (not read; unverified). -/
 public theorem_wanted quantum_molecular_virial (N K : ℕ) (Z : Fin K → ℝ) (hZ : ∀ A, 0 < Z A)
-    (W : Submodule ℂ (Lp ℂ 2 (spinMeasure N))) (hW : ∀ ψ, ψ ∈ W ↔ IsAntisymmetric ψ)
+    (W : Submodule ℂ (Lp ℂ 2 (spinMeasure N))) (hW : ∀ ψ, ψ ∈ W ↔ IsAntisymmetricSpinWave ψ)
     (H : (Fin K → Fin 3 → ℝ) → Lp ℂ 2 (spinMeasure N) →ₗ.[ℂ] Lp ℂ 2 (spinMeasure N))
     (hH : ∀ R, Function.Injective R → IsSpinSchrodingerOperator
-      (fun x => electronicPotential Z R x + nuclearRepulsion Z R) (H R))
+      (fun x => electronicPotential Z R x + nucleusNucleusRepulsion Z R) (H R))
     (E : (Fin K → Fin 3 → ℝ) → ℝ)
     (hE : ∀ R, Function.Injective R → IsGLB (relSpectrum (H R) W) (E R))
     (R : Fin K → Fin 3 → ℝ) (hR : Function.Injective R)
     (ψ : (H R).domain) (hψ : ψ ∈ relEigenspace (H R) W (E R))
     (hψn : ‖(ψ : Lp ℂ 2 (spinMeasure N))‖ = 1)
     (D : (Fin K → Fin 3 → ℝ) →L[ℝ] ℝ) (hD : HasFDerivAt E D R) :
-    let Vexp : ℝ := ∫ z, (electronicPotential Z R z.1 + nuclearRepulsion Z R) *
+    let Vexp : ℝ := ∫ z, (electronicPotential Z R z.1 + nucleusNucleusRepulsion Z R) *
       ‖(ψ : Lp ℂ 2 (spinMeasure N)) z‖ ^ 2 ∂(spinMeasure N)
     let Texp : ℝ := (⟪(ψ : Lp ℂ 2 (spinMeasure N)), H R ψ⟫_ℂ).re - Vexp
     let virial : ℝ := ∑ A, ∑ a, R A a * D (Pi.single A (Pi.single a 1))
     2 * Texp + Vexp = -virial ∧
       Texp = -E R - virial ∧
       Vexp = 2 * E R + virial ∧
-      (D = 0 → 2 * Texp = -Vexp ∧ E R = -Texp) ∧
-      ∀ a : Fin 3, ∑ A, D (Pi.single A (Pi.single a 1)) = 0
+      (D = 0 → 2 * Texp = -Vexp ∧ E R = -Texp)
 
 end WantedExt.Chemistry.MolecularDynamics
