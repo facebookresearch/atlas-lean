@@ -8,7 +8,7 @@ For $p \in \mathcal P(M \times H)$, $p_m$ and $p_h$ are its marginals on $M$ and
 
 $$\lambda x + (1-\lambda) y = \{\lambda p + (1-\lambda) q : p \in x, q \in y\}$$
 
-and problems statewise; a prize $m$ and a problem $f$ also denote the degenerate lottery $(m, f)$ and the singleton menu, and $x \in \mathcal K$ also denotes the problem equal to $x$ in every state. The primitive is a preference $\succsim$ on $H$. Strict preference means $f\succsim g$ and not $g\succsim f$, and indifference means both weak comparisons. Fixing $x^* \in \mathcal K$, for $x \in \mathcal K$ and $s \in S$ let $f^x_s$ be the problem equal to $x$ at $s$ and to $x^*$ elsewhere, and $x \succsim_s y$ iff $f^x_s \succsim f^y_s$.
+and problems statewise; a prize $m$ and a problem $f$ also denote the degenerate lottery $(m, f)$ and the singleton menu, and $x \in \mathcal K$ also denotes the problem equal to $x$ in every state. The primitive is a preference relation $R$ on $H$; write $f \succsim g$ for $R(f, g)$. Strict preference means $f\succsim g$ and not $g\succsim f$, and indifference means both weak comparisons. Fixing $x^* \in \mathcal K$, for $x \in \mathcal K$ and $s \in S$ let $f^x_s$ be the problem equal to $x$ at $s$ and to $x^*$ elsewhere, and $x \succsim_s y$ iff $f^x_s \succsim f^y_s$.
 
 The axioms:
 
