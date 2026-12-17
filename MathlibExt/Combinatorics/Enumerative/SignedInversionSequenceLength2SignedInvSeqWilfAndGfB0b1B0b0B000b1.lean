@@ -41,6 +41,14 @@ private abbrev c4Rest (k : Fin 3) : Finset SignedPattern2 :=
   else
     {⟨.eq, true, false⟩, ⟨.lt, true, false⟩, ⟨.lt, false, true⟩, ⟨.eq, false, true⟩}
 
+/-- If `(e 0).1 = 0`, `0 < i` and `(e i).1 ≠ 0`, then positions `0 < i` give an occurrence of
+`⟨.lt, (e 0).2, (e i).2⟩`, so `e` cannot avoid every pattern of a set `S` containing it. -/
+private theorem false_of_avoids_lt_pattern_from_zero {n : ℕ} {e : Fin (n + 1) → ℕ × Bool}
+    {S : Finset SignedPattern2} (h0 : (e 0).1 = 0) (ha : ∀ p ∈ S, ¬ SignedInvSeqContains e p)
+    {i : Fin (n + 1)} (hi : 0 < i) (hz : (e i).1 ≠ 0)
+    (hS : (⟨.lt, (e 0).2, (e i).2⟩ : SignedPattern2) ∈ S) : False :=
+  ha _ hS ⟨0, i, hi, by rw [compare_lt_iff_lt, h0]; omega, rfl, rfl⟩
+
 private theorem barred_zero {n : ℕ} (e : Fin (n + 1) → ℕ × Bool)
     (hb : ∀ i, (e i).1 ≤ i)
     (ha : ∀ p ∈ c4First, ¬ SignedInvSeqContains e p)
@@ -50,12 +58,8 @@ private theorem barred_zero {n : ℕ} (e : Fin (n + 1) → ℕ × Bool)
   · simpa [h] using h0
   have hlt : (0 : Fin (n + 1)) < i := by exact Fin.pos_iff_ne_zero.mpr h
   by_contra hz
-  have hc : compare (e 0).1 (e i).1 = .lt := by
-    rw [compare_lt_iff_lt, h0]
-    omega
-  cases hs : (e 0).2
-  · exact ha ⟨.lt, false, true⟩ (by simp [c4First]) ⟨0, i, hlt, hc, hs, hi⟩
-  · exact ha ⟨.lt, true, true⟩ (by simp [c4First]) ⟨0, i, hlt, hc, hs, hi⟩
+  cases hs : (e 0).2 <;>
+    exact false_of_avoids_lt_pattern_from_zero h0 ha hlt hz (by simp [c4First, hs, hi])
 
 private theorem first_count (n : ℕ) : signedInvAvoidCount c4First (n + 1) = 2 * (n + 1)! := by
   let S : Finset SignedPattern2 :=
@@ -89,6 +93,17 @@ private theorem first_count (n : ℕ) : signedInvAvoidCount c4First (n + 1) = 2 
 private def c4Tag {n : ℕ} (k : Fin 3) (b : Bool) (i : Fin (n + 1)) (x : ℕ) : Bool :=
   b && if k = 0 then decide (i = 0) else if k = 1 then decide (x = 0) else true
 
+/-- If `(e 0).1 = 0` and `0 < i`, then positions `0 < i` give an occurrence of
+`⟨.lt, (e 0).2, (e i).2⟩` or of `⟨.eq, (e 0).2, (e i).2⟩`, so `e` cannot avoid every pattern of a
+set `S` containing both. -/
+private theorem false_of_avoids_lt_eq_patterns_from_zero {n : ℕ} {e : Fin (n + 1) → ℕ × Bool}
+    {S : Finset SignedPattern2} (h0 : (e 0).1 = 0) (ha : ∀ p ∈ S, ¬ SignedInvSeqContains e p)
+    {i : Fin (n + 1)} (hi : 0 < i) (hlt : (⟨.lt, (e 0).2, (e i).2⟩ : SignedPattern2) ∈ S)
+    (heq : (⟨.eq, (e 0).2, (e i).2⟩ : SignedPattern2) ∈ S) : False := by
+  by_cases hz : (e i).1 = 0
+  · exact ha _ heq ⟨0, i, hi, by simp [h0, hz], rfl, rfl⟩
+  · exact false_of_avoids_lt_pattern_from_zero h0 ha hi hz hlt
+
 private theorem rest_signs {n : ℕ} (k : Fin 3) (e : Fin (n + 1) → ℕ × Bool)
     (hb : ∀ i, (e i).1 ≤ i) :
     (∀ p ∈ c4Rest k, ¬ SignedInvSeqContains e p) ↔
@@ -104,13 +119,9 @@ private theorem rest_signs {n : ℕ} (k : Fin 3) (e : Fin (n + 1) → ℕ × Boo
       have hn : (e i).2 = false := by
         cases hs : (e i).2
         · rfl
-        · have hc : compare (e 0).1 (e i).1 = .lt ∨
-              compare (e 0).1 (e i).1 = .eq := by
-            simp only [compare_lt_iff_lt, compare_eq_iff_eq, h0]
-            omega
-          cases ht : (e 0).2 <;> rcases hc with hc | hc
-          all_goals exact False.elim (ha ⟨compare (e 0).1 (e i).1, (e 0).2, (e i).2⟩
-            (by simp [hc, ht, hs]) ⟨0, i, hlt, rfl, rfl, rfl⟩)
+        · cases ht : (e 0).2 <;>
+            exact (false_of_avoids_lt_eq_patterns_from_zero h0 ha hlt
+              (by simp [ht, hs]) (by simp [ht, hs])).elim
       simp [hi, hn]
     · intro hs p hp
       simp only [Fin.zero_eta, Fin.isValue, ↓reduceIte, Finset.mem_insert,
@@ -127,13 +138,8 @@ private theorem rest_signs {n : ℕ} (k : Fin 3) (e : Fin (n + 1) → ℕ × Boo
       have hlt : (0 : Fin (n + 1)) < i := Fin.pos_iff_ne_zero.mpr hi
       cases ht : (e 0).2 <;> cases hs : (e i).2
       · simp
-      · have hc : compare (e 0).1 (e i).1 = .lt ∨
-            compare (e 0).1 (e i).1 = .eq := by
-          simp only [compare_lt_iff_lt, compare_eq_iff_eq, h0]
-          omega
-        rcases hc with hc | hc
-        all_goals exact False.elim (ha ⟨compare (e 0).1 (e i).1, (e 0).2, (e i).2⟩
-            (by simp [hc, ht, hs]) ⟨0, i, hlt, rfl, rfl, rfl⟩)
+      · exact (false_of_avoids_lt_eq_patterns_from_zero h0 ha hlt
+          (by simp [ht, hs]) (by simp [ht, hs])).elim
       · have hz : (e i).1 ≠ 0 := by
           intro hz
           exact ha ⟨.eq, true, false⟩ (by simp)
@@ -141,8 +147,7 @@ private theorem rest_signs {n : ℕ} (k : Fin 3) (e : Fin (n + 1) → ℕ × Boo
         simp [hz]
       · have hz : (e i).1 = 0 := by
           by_contra hz
-          exact ha ⟨.lt, true, true⟩ (by simp)
-            ⟨0, i, hlt, by rw [compare_lt_iff_lt, h0]; omega, ht, hs⟩
+          exact false_of_avoids_lt_pattern_from_zero h0 ha hlt hz (by simp [ht, hs])
         simp [hz]
     · intro hs p hp
       simp only [Fin.mk_one, Fin.isValue, one_ne_zero, ↓reduceIte, Finset.mem_insert,
@@ -163,20 +168,10 @@ private theorem rest_signs {n : ℕ} (k : Fin 3) (e : Fin (n + 1) → ℕ × Boo
       have hlt : (0 : Fin (n + 1)) < i := Fin.pos_iff_ne_zero.mpr hi
       cases ht : (e 0).2 <;> cases hs : (e i).2
       · simp
-      · have hc : compare (e 0).1 (e i).1 = .lt ∨
-            compare (e 0).1 (e i).1 = .eq := by
-          simp only [compare_lt_iff_lt, compare_eq_iff_eq, h0]
-          omega
-        rcases hc with hc | hc
-        all_goals exact False.elim (ha ⟨compare (e 0).1 (e i).1, (e 0).2, (e i).2⟩
-            (by simp [hc, ht, hs]) ⟨0, i, hlt, rfl, rfl, rfl⟩)
-      · have hc : compare (e 0).1 (e i).1 = .lt ∨
-            compare (e 0).1 (e i).1 = .eq := by
-          simp only [compare_lt_iff_lt, compare_eq_iff_eq, h0]
-          omega
-        rcases hc with hc | hc
-        all_goals exact False.elim (ha ⟨compare (e 0).1 (e i).1, (e 0).2, (e i).2⟩
-            (by simp [hc, ht, hs]) ⟨0, i, hlt, rfl, rfl, rfl⟩)
+      · exact (false_of_avoids_lt_eq_patterns_from_zero h0 ha hlt
+          (by simp [ht, hs]) (by simp [ht, hs])).elim
+      · exact (false_of_avoids_lt_eq_patterns_from_zero h0 ha hlt
+          (by simp [ht, hs]) (by simp [ht, hs])).elim
       · simp
     · intro hs p hp
       simp only [Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, ↓reduceIte, Finset.mem_insert,

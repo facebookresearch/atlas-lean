@@ -533,7 +533,7 @@ lemma rlc_exploration_lower_bound {N : ℕ} [Countable E] [DecidableEq E]
 set_option linter.unusedFintypeInType false in
 set_option linter.unusedDecidableInType false in
 lemma rlc_stoppingPartition_lower_bound {I : Type*} [Fintype I]
-    [Countable E] [DecidableEq E]
+    [Countable E]
     (p : ℝ≥0) (hp : p ≤ 1)
     (H Goal : Set (ConfigSpace E))
     (Part X : I → Set (ConfigSpace E))

@@ -279,7 +279,7 @@ private theorem ico_subset_range (k n i : ℕ) (hi : i < k * n - (k - 1)) :
   have : i + k ≤ k * n := by omega
   omega
 
-private theorem interval_fiber_eq (k n i j : ℕ) (_hk : 0 < k)
+private theorem interval_fiber_eq (k n i j : ℕ)
     (hi : i < k * n - (k - 1)) (hj : j < k * n - (k - 1)) :
     ((((Finset.range (k * n)).powerset.powerset.filter fun D : Finset (Finset ℕ) =>
       D.card = n ∧ (∀ B ∈ D, B.card = k) ∧ D.biUnion id = Finset.range (k * n))).filter
@@ -294,7 +294,7 @@ private theorem interval_fiber_eq (k n i j : ℕ) (_hk : 0 < k)
     (by rw [ico_card_of_lt k n i hi, ico_card_of_lt k n j hj])
   exact fiber_card_eq_of_perm (k * n) n k _ _ E hEST hER
 
-private theorem kfiber_eq_s0 (k n : ℕ) (_hk : 0 < k) (hn : 0 < n) (S : Finset ℕ)
+private theorem kfiber_eq_s0 (k n : ℕ) (hn : 0 < n) (S : Finset ℕ)
     (hS : S ∈ (Finset.range (k * n)).powersetCard k) :
     ((((Finset.range (k * n)).powerset.powerset.filter fun D : Finset (Finset ℕ) =>
       D.card = n ∧ (∀ B ∈ D, B.card = k) ∧ D.biUnion id = Finset.range (k * n))).filter
@@ -533,7 +533,7 @@ theorem mean_short_chords_in_linear_k_chord_diagrams
     have hKconst : ∀ S ∈ (Finset.range (k * n)).powersetCard k,
         (diagrams.filter fun D => S ∈ D).card = f0 := by
       intro S hS
-      have h := kfiber_eq_s0 k n hk hn S hS
+      have h := kfiber_eq_s0 k n hn S hS
       rw [hf0, hdiagrams]
       exact h
     have hblock : ∑ S ∈ (Finset.range (k * n)).powersetCard k,
@@ -573,7 +573,7 @@ theorem mean_short_chords_in_linear_k_chord_diagrams
           (diagrams.filter fun D => Finset.Ico i (i + k) ∈ D).card = f0 := by
         intro i hi
         rw [Finset.mem_range] at hi
-        have h := interval_fiber_eq k n i 0 hk hi hMpos
+        have h := interval_fiber_eq k n i 0 hi hMpos
         have h00 : Finset.Ico 0 (0 + k) = Finset.Ico 0 k := by rw [Nat.zero_add]
         rw [h00] at h
         rw [hf0, hdiagrams]

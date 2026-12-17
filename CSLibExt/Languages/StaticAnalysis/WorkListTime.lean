@@ -125,7 +125,7 @@ private theorem length_add_potential_le (hfin : ∀ a : L, coheight a < ⊤)
 `h ≥ 1` (counting strict increases, equivalently the coheight of bottom). Let `ι` have `n ≥ 1`
 nodes with decidable equality, and let `f` be the monotone combined constraint function.
 Suppose `dep i` contains every node whose constraint can change when only `x i` is replaced,
-and both `dep i` and the set of nodes whose dependency sets contain `i` have size at most `c`.
+and `dep i` has size at most `c`.
 
 Start at `(⊥, univ)`. For every removal order the run terminates, and every finite prefix `r`
 has at most `n + h * ∑ i, (dep i).card` iterations. Each iteration has a `StepCharge` at budget
@@ -141,8 +141,7 @@ theorem run_charge_le (f : (ι → L) →o (ι → L)) (dep : ι → Finset ι) 
     (hn : 1 ≤ Fintype.card ι) (hh : 1 ≤ h) (hk : 1 ≤ k)
     (hheight : coheight (⊥ : L) = h)
     (hdep : ∀ i j, j ∉ dep i → ∀ x a, f (update x i a) j = f x j)
-    (hdeg : ∀ i, (dep i).card ≤ c)
-    (_hindeg : ∀ i, (Finset.univ.filter fun j => i ∈ dep j).card ≤ c) :
+    (hdeg : ∀ i, (dep i).card ≤ c) :
     let n := Fintype.card ι
     SN (Step f dep) (⊥, Finset.univ) ∧
       ∀ r : RelSeries (Set.ofPred (uncurry (Step f dep))), r.head = (⊥, Finset.univ) →

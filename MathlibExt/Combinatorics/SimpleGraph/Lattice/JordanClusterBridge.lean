@@ -114,20 +114,8 @@ theorem jcb_cyc4_edge_card : jbc_cyc4.edgeSet.ncard = 4 := by
   rw [Set.ncard_eq_toFinset_card']; decide
 
 theorem jcb_cyc4_connected : jbc_cyc4.Connected := by
-  rw [connected_iff]
-  refine ⟨?_, ⟨0⟩⟩
-  have h01 : jbc_cyc4.Reachable 0 1 := (show jbc_cyc4.Adj 0 1 by decide).reachable
-  have h03 : jbc_cyc4.Reachable 0 3 := (show jbc_cyc4.Adj 0 3 by decide).reachable
-  have h32 : jbc_cyc4.Reachable 3 2 := (show jbc_cyc4.Adj 3 2 by decide).reachable
-  have h02 : jbc_cyc4.Reachable 0 2 := h03.trans h32
-  intro i j
-  fin_cases i <;> fin_cases j <;>
-    first
-      | exact Reachable.refl _
-      | exact h01 | exact h01.symm | exact h02 | exact h02.symm | exact h03 | exact h03.symm
-      | exact h01.symm.trans h02 | exact h02.symm.trans h01
-      | exact h01.symm.trans h03 | exact h03.symm.trans h01
-      | exact h02.symm.trans h03 | exact h03.symm.trans h02
+  apply (connected_cycleGraph_add_one (n := 3)).mono
+  exact le_iff_adj.mpr (by decide)
 
 theorem jcb_square_nullity_one : nullity jbc_Pce.G = 1 := by
   refine jcb_nullity_eq_one_of_connected_card_eq jbc_Pce.G jcb_cyc4_connected ?_
@@ -180,31 +168,8 @@ theorem jcb_Lcyc_edge_card : jcb_Lcyc.edgeSet.ncard = 8 := by
   rw [Set.ncard_eq_toFinset_card']; decide
 
 theorem jcb_Lcyc_connected : jcb_Lcyc.Connected := by
-  rw [connected_iff]
-  refine ⟨?_, ⟨0⟩⟩
-  have step : ∀ i : Fin 8, jcb_Lcyc.Reachable 0 i := by
-    have r01 : jcb_Lcyc.Adj 0 1 := by decide
-    have r12 : jcb_Lcyc.Adj 1 2 := by decide
-    have r23 : jcb_Lcyc.Adj 2 3 := by decide
-    have r34 : jcb_Lcyc.Adj 3 4 := by decide
-    have r45 : jcb_Lcyc.Adj 4 5 := by decide
-    have r56 : jcb_Lcyc.Adj 5 6 := by decide
-    have r67 : jcb_Lcyc.Adj 6 7 := by decide
-    intro i
-    fin_cases i
-    · exact Reachable.refl _
-    · exact r01.reachable
-    · exact r01.reachable.trans r12.reachable
-    · exact r01.reachable.trans (r12.reachable.trans r23.reachable)
-    · exact r01.reachable.trans (r12.reachable.trans (r23.reachable.trans r34.reachable))
-    · exact r01.reachable.trans (r12.reachable.trans (r23.reachable.trans
-        (r34.reachable.trans r45.reachable)))
-    · exact r01.reachable.trans (r12.reachable.trans (r23.reachable.trans
-        (r34.reachable.trans (r45.reachable.trans r56.reachable))))
-    · exact r01.reachable.trans (r12.reachable.trans (r23.reachable.trans
-        (r34.reachable.trans (r45.reachable.trans (r56.reachable.trans r67.reachable)))))
-  intro i j
-  exact (step i).symm.trans (step j)
+  apply (connected_cycleGraph_add_one (n := 7)).mono
+  exact le_iff_adj.mpr (by decide)
 
 theorem jcb_Lshape_nullity_one : nullity jcb_LPce.G = 1 := by
   refine jcb_nullity_eq_one_of_connected_card_eq jcb_LPce.G jcb_Lcyc_connected ?_

@@ -340,20 +340,13 @@ private lemma sum_ind (F : Finset (Finset (Fin n))) {k : ℕ} (hk : k ≤ n) :
   classical
   simp only [ind]
   rw [sum_boole, Nat.cast_id]
-  rw [card_eq_sum_card_fiberwise (f := fun σ => chain σ k) (t := F.filter fun A => A.card = k)]
-  · rw [← smul_eq_mul, ← sum_const]
-    refine sum_congr rfl fun A hA => ?_
-    rw [mem_filter] at hA
-    rw [← card_fiber A hk hA.2, filter_filter]
-    congr 1
-    refine filter_congr fun σ _ => ?_
-    constructor
-    · exact fun h => h.2
-    · intro h
-      exact ⟨h ▸ hA.1, h⟩
-  · intro σ hσ
-    simp only [coe_filter, Set.mem_ofPred_eq, mem_univ, true_and] at hσ ⊢
-    exact ⟨hσ, card_chain σ hk⟩
+  have hmem : ∀ σ ∈ (univ : Finset (Equiv.Perm (Fin n))),
+      chain σ k ∈ F.filter (fun A => A.card = k) ↔ chain σ k ∈ F := fun σ _ => by
+    rw [mem_filter]
+    exact and_iff_left (card_chain σ hk)
+  rw [← filter_congr hmem, ← sum_card_fiberwise_eq_card_filter univ
+    (F.filter fun A => A.card = k) (fun σ => chain σ k), ← smul_eq_mul, ← sum_const]
+  exact sum_congr rfl fun A hA => card_fiber A hk (mem_filter.mp hA).2
 
 /-- **Window bound.** A union-free family has few members with sizes in a window of levels
 `[a, b]`, provided the window is narrow compared with its lowest level. -/
@@ -366,29 +359,30 @@ private lemma window_bound {F : Finset (Finset (Fin n))} (hF : IsUnionFree F) {a
   set T : ℕ → ℕ := fun k => ∑ σ : Equiv.Perm (Fin n), ind F k σ with hT
   set S := ∑ k ∈ I, T k with hS
   -- pairwise bounds
+  have hlt : ∀ k ∈ I, ∀ l ∈ I, k < l →
+      q * ∑ σ : Equiv.Perm (Fin n), ind F k σ * ind F l σ ≤ T l := by
+    intro k hk l hl h
+    rw [hI, mem_Icc] at hk hl
+    exact pair_bound hF h (hl.2.trans hb)
+      (le_trans (Nat.mul_le_mul_left _ (by omega)) (hq.trans hk.1))
   have hpair : ∀ k ∈ I, ∀ l ∈ I, q * ∑ σ : Equiv.Perm (Fin n), ind F k σ * ind F l σ ≤
       (if k = l then q * T k else 0) + (T k + T l) := by
     intro k hk l hl
-    rw [hI, mem_Icc] at hk hl
     rcases lt_trichotomy k l with h | rfl | h
-    · have := pair_bound hF h (hl.2.trans hb)
-        (le_trans (Nat.mul_le_mul_left _ (by omega)) (hq.trans hk.1))
+    · have := hlt k hk l hl h
       rw [ite_eq_right h.ne]
-      simp only [hT]
       omega
     · rw [ite_eq_left rfl]
       have : ∑ σ : Equiv.Perm (Fin n), ind F k σ * ind F k σ = T k := by
         simp only [hT, ind_mul_self]
       rw [this]
       omega
-    · have := pair_bound hF h (hk.2.trans hb)
-        (le_trans (Nat.mul_le_mul_left _ (by omega)) (hq.trans hl.1))
+    · have := hlt l hl k hk h
       rw [ite_eq_right h.ne']
       have hc : ∑ σ : Equiv.Perm (Fin n), ind F k σ * ind F l σ =
           ∑ σ : Equiv.Perm (Fin n), ind F l σ * ind F k σ :=
-        sum_congr rfl fun σ _ => mul_comm _ _
+        sum_congr rfl fun σ _ => mul_comm (ind F k σ) (ind F l σ)
       rw [hc]
-      simp only [hT]
       omega
   -- second moment
   have hsq : q * ∑ σ : Equiv.Perm (Fin n), (∑ k ∈ I, ind F k σ) ^ 2 ≤ (q + 2 * I.card) * S := by
@@ -437,20 +431,8 @@ private lemma window_bound {F : Finset (Finset (Fin n))} (hF : IsUnionFree F) {a
       n.choose (n / 2) * S := by
     have hW : (F.filter fun A => a ≤ A.card ∧ A.card ≤ b).card =
         ∑ k ∈ I, (F.filter fun A => A.card = k).card := by
-      rw [card_eq_sum_card_fiberwise (f := fun A => A.card) (t := I)]
-      · refine sum_congr rfl fun k hk => ?_
-        rw [filter_filter]
-        congr 1
-        refine filter_congr fun A _ => ?_
-        rw [hI, mem_Icc] at hk
-        constructor
-        · exact fun h => h.2
-        · intro h
-          exact ⟨⟨h ▸ hk.1, h ▸ hk.2⟩, h⟩
-      · intro A hA
-        simp only [coe_filter, Set.mem_ofPred_eq] at hA
-        rw [mem_coe, hI, mem_Icc]
-        exact hA.2
+      rw [sum_card_fiberwise_eq_card_filter F I fun A => A.card]
+      exact congrArg card (filter_congr fun A _ => mem_Icc.symm)
     rw [hW, mul_sum, hS, mul_sum]
     refine sum_le_sum fun k hk => ?_
     rw [hI, mem_Icc] at hk

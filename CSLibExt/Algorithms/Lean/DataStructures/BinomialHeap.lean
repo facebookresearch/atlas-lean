@@ -419,6 +419,19 @@ private theorem elements_carry [LinearOrder α] (tree : BinomialTree α)
         simp only [elements, List.map_cons, List.sum_cons]
         rw [Multiset.add_assoc]
 
+/-- Let $t$ be a valid binomial tree and $F$ a valid binomial forest whose trees all have rank at
+least $\operatorname{rank}(t) + 1$. If $r \le \operatorname{rank}(t)$, then $t :: F$ is a valid
+binomial forest whose trees all have rank at least $r$. -/
+private theorem valid_cons_ranksAtLeast [LE α] {rank : Nat} {tree : BinomialTree α}
+    {trees : List (BinomialTree α)} (tree_valid : tree.Valid) (trees_valid : Valid trees)
+    (rank_le : rank ≤ tree.rank) (trees_lower : RanksAtLeast (tree.rank + 1) trees) :
+    Valid (tree :: trees) ∧ RanksAtLeast rank (tree :: trees) := by
+  constructor
+  · exact valid_cons tree_valid trees_valid trees_lower
+  · refine List.forall_mem_cons.mpr ⟨rank_le, fun current member => ?_⟩
+    have lower_current := trees_lower current member
+    omega
+
 private theorem carry_correct [LinearOrder α] {tree : BinomialTree α}
     {trees : List (BinomialTree α)} (tree_valid : tree.Valid) (trees_valid : Valid trees)
     (lower : RanksAtLeast tree.rank trees) :
@@ -432,18 +445,9 @@ private theorem carry_correct [LinearOrder α] {tree : BinomialTree α}
       rw [carry]
       split
       · rename_i rank_lt
-        constructor
-        · apply valid_cons tree_valid trees_valid
-          intro current member
-          simp only [List.mem_cons] at member
-          rcases member with rfl | member
-          · exact rank_lt
-          · exact rank_lt.trans (trees_valid.head_lt member)
-        · intro current member
-          by_cases equal : current = tree
-          · subst current
-            exact Nat.le_refl tree.rank
-          · exact lower current (by simpa [equal] using member)
+        exact valid_cons_ranksAtLeast tree_valid trees_valid (Nat.le_refl tree.rank)
+          (List.forall_mem_cons.mpr ⟨rank_lt,
+            fun current member => rank_lt.trans (trees_valid.head_lt member)⟩)
       · rename_i not_lt
         have rank_le : tree.rank ≤ other.rank := lower other (by simp)
         have ranks : tree.rank = other.rank :=
@@ -573,45 +577,19 @@ public theorem meldTrees_correct [LinearOrder α] {rank : Nat}
             have recursive := meldTrees_correct (rank := leftTree.rank + 1)
               left_valid.tail right_valid
               (fun current member => left_valid.head_lt member)
-              (by
-                intro current member
-                simp only [List.mem_cons] at member
-                rcases member with rfl | member
-                · exact rank_lt
-                · exact rank_lt.trans (right_valid.head_lt member))
-            constructor
-            · apply valid_cons left_valid.head_valid recursive.1
-              intro current member
-              exact recursive.2 current member
-            · intro current member
-              simp only [List.mem_cons] at member
-              rcases member with rfl | member
-              · exact left_lower current (by simp)
-              · have lower_head := left_lower leftTree (by simp)
-                have lower_current := recursive.2 current member
-                omega
+              (List.forall_mem_cons.mpr ⟨rank_lt,
+                fun current member => rank_lt.trans (right_valid.head_lt member)⟩)
+            exact valid_cons_ranksAtLeast left_valid.head_valid recursive.1
+              (left_lower leftTree (by simp)) recursive.2
           · split
             · rename_i rank_lt
               have recursive := meldTrees_correct (rank := rightTree.rank + 1)
                 left_valid right_valid.tail
-                (by
-                  intro current member
-                  simp only [List.mem_cons] at member
-                  rcases member with rfl | member
-                  · exact rank_lt
-                  · exact rank_lt.trans (left_valid.head_lt member))
+                (List.forall_mem_cons.mpr ⟨rank_lt,
+                  fun current member => rank_lt.trans (left_valid.head_lt member)⟩)
                 (fun current member => right_valid.head_lt member)
-              constructor
-              · apply valid_cons right_valid.head_valid recursive.1
-                intro current member
-                exact recursive.2 current member
-              · intro current member
-                simp only [List.mem_cons] at member
-                rcases member with rfl | member
-                · exact right_lower current (by simp)
-                · have lower_head := right_lower rightTree (by simp)
-                  have lower_current := recursive.2 current member
-                  omega
+              exact valid_cons_ranksAtLeast right_valid.head_valid recursive.1
+                (right_lower rightTree (by simp)) recursive.2
             · rename_i right_not_lt left_not_lt
               have ranks : leftTree.rank = rightTree.rank := by omega
               have recursive := meldTrees_correct (rank := leftTree.rank + 1)
