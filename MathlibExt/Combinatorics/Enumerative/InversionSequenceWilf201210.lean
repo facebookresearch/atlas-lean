@@ -203,59 +203,25 @@ decreasing_by subst_vars; simp; omega
 private def patterns (asc : Bool) : Set (Fin 3 → ℕ) :=
   {![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 2, 0], if asc then ![2, 1, 0] else ![2, 0, 1]}
 
-private def SameOrder (x y z : ℕ) (p : Fin 3 → ℕ) : Prop :=
-  ∀ i j, (![x, y, z] : Fin 3 → ℕ) i < ![x, y, z] j ↔ p i < p j
-
 private theorem allowed_iff (asc : Bool) (x y z : ℕ) :
-    Allowed asc x y z ↔ ∀ p ∈ patterns asc, ¬ SameOrder x y z p := by
-  cases asc <;> simp [Allowed, Ordered, patterns, SameOrder, Fin.forall_fin_succ] <;> omega
-
-private theorem avoidance_iff {R : ℕ → ℕ → ℕ → Prop} {S : Set (Fin 3 → ℕ)}
-    (hR : ∀ x y z, R x y z ↔ ∀ p ∈ S, ¬ SameOrder x y z p)
-    {n : ℕ} (e : Fin n → ℕ) :
-    (List.ofFn e).Triplewise R ↔ ∀ p ∈ S, ¬ InvSeqContainsPattern e p := by
-  rw [List.triplewise_iff_getElem]
-  constructor
-  · intro h p hp ⟨f, hf⟩
-    have hij := f.strictMono (show (0 : Fin 3) < 1 by decide)
-    have hjk := f.strictMono (show (1 : Fin 3) < 2 by decide)
-    have ht : R (e (f 0)) (e (f 1)) (e (f 2)) := by
-      simpa using h (f 0).val (f 1).val (f 2).val hij hjk (by simp)
-    apply (hR ..).mp ht p hp
-    have hv (i : Fin 3) : ![e (f 0), e (f 1), e (f 2)] i = e (f i) := by
-      fin_cases i <;> rfl
-    simpa only [SameOrder, hv] using hf
-  · intro h i j k hij hjk hk
-    have hk' : k < n := by simpa using hk
-    let f : Fin 3 → Fin n := ![⟨i, by omega⟩, ⟨j, by omega⟩, ⟨k, hk'⟩]
-    have hm : StrictMono f := by
-      intro a b hab
-      fin_cases a <;> fin_cases b <;> simp at hab
-      · exact hij
-      · exact hij.trans hjk
-      · exact hjk
-    suffices R (e (f 0)) (e (f 1)) (e (f 2)) by simpa [f] using this
-    apply (hR ..).mpr
-    intro p hp hs
-    refine h p hp ⟨OrderEmbedding.ofStrictMono f hm, ?_⟩
-    have hv (a : Fin 3) : ![e (f 0), e (f 1), e (f 2)] a = e (f a) := by
-      fin_cases a <;> rfl
-    change ∀ a b, e (f a) < e (f b) ↔ p a < p b
-    simpa only [SameOrder, hv] using hs
+    Allowed asc x y z ↔ ∀ p ∈ patterns asc, ¬ InvSeqPatternSameOrder x y z p := by
+  cases asc <;> simp [Allowed, Ordered, patterns, InvSeqPatternSameOrder, Fin.forall_fin_succ] <;>
+    omega
 
 private abbrev Words (R : ℕ → ℕ → ℕ → Prop) (n : ℕ) :=
   {l : List ℕ // l.Triplewise R ∧ Bounded 0 l ∧ l.length = n}
 
 private noncomputable def listEquiv {R : ℕ → ℕ → ℕ → Prop} {S : Set (Fin 3 → ℕ)}
-    (hR : ∀ x y z, R x y z ↔ ∀ p ∈ S, ¬ SameOrder x y z p) (n : ℕ) :
+    (hR : ∀ x y z, R x y z ↔ ∀ p ∈ S, ¬ InvSeqPatternSameOrder x y z p) (n : ℕ) :
     {e : Fin n → ℕ // (∀ i, e i ≤ i) ∧ ∀ p ∈ S, ¬ InvSeqContainsPattern e p} ≃ Words R n := by
   have bound (e : Fin n → ℕ) : Bounded 0 (List.ofFn e) ↔ ∀ i, e i ≤ i := by
     simp [Bounded, Fin.forall_iff]
-  refine Equiv.ofBijective (fun e => ⟨List.ofFn e.1, (avoidance_iff hR e.1).mpr e.2.2,
+  have avoid (e : Fin n → ℕ) := triplewise_ofFn_iff_forall_not_invSeqContainsPattern hR e
+  refine Equiv.ofBijective (fun e => ⟨List.ofFn e.1, (avoid e.1).mpr e.2.2,
     (bound e.1).mpr e.2.1, List.length_ofFn⟩) ⟨?_, ?_⟩
   · exact fun _ _ h => Subtype.ext (List.ofFn_injective (congrArg Subtype.val h))
   · rintro ⟨l, ht, hb, rfl⟩
-    refine ⟨⟨l.get, (bound l.get).mp ?_, (avoidance_iff hR l.get).mp ?_⟩,
+    refine ⟨⟨l.get, (bound l.get).mp ?_, (avoid l.get).mp ?_⟩,
       Subtype.ext (List.ofFn_get l)⟩
     · simpa using hb
     · simpa using ht
@@ -346,13 +312,13 @@ private def patterns102 (asc : Bool) : Set (Fin 3 → ℕ) :=
 private def Allowed102 (asc : Bool) (x y z : ℕ) : Prop := Allowed asc x y z ∧ No102 x y z
 
 private theorem allowed102_iff (asc : Bool) (x y z : ℕ) :
-    Allowed102 asc x y z ↔ ∀ p ∈ patterns102 asc, ¬ SameOrder x y z p := by
+    Allowed102 asc x y z ↔ ∀ p ∈ patterns102 asc, ¬ InvSeqPatternSameOrder x y z p := by
   have hset : patterns102 asc = insert ![1, 0, 2] (patterns asc) := by
     ext p
     simp only [patterns102, patterns, Set.mem_insert_iff, Set.mem_singleton_iff]
     tauto
-  have h102 : No102 x y z ↔ ¬ SameOrder x y z ![1, 0, 2] := by
-    simp [No102, SameOrder, Fin.forall_fin_succ]
+  have h102 : No102 x y z ↔ ¬ InvSeqPatternSameOrder x y z ![1, 0, 2] := by
+    simp [No102, InvSeqPatternSameOrder, Fin.forall_fin_succ]
     omega
   rw [hset, Set.forall_mem_insert, ← h102, ← allowed_iff, Allowed102, and_comm]
 
