@@ -371,7 +371,7 @@ theorem cut_append {w u v : List Bool} {k : ℕ} (hw : w = u ++ v)
 
 /-- A word of length at least two is an Ulam word exactly when exactly one `k < w.length - 1`
 passes `cut w k`. -/
-theorem count_cuts {w : List Bool} (hw : 2 ≤ w.length) :
+theorem isUlamWord_iff_countP_cut_eq_one {w : List Bool} (hw : 2 ≤ w.length) :
     IsUlamWord w ↔ (List.range (w.length - 1)).countP (cut w) = 1 := by
   obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : w.length ≠ 0)
   rw [IsUlamWord, hn, ulamWordAux, ite_eq_right (by omega), beq_iff_eq, ← hn]
@@ -389,10 +389,10 @@ theorem count_cuts {w : List Bool} (hw : 2 ≤ w.length) :
 
 /-- A word of length at least two is an Ulam word exactly when exactly one `k < w.length - 1`
 passes `cut w k`, stated with a witness and its uniqueness. -/
-theorem ulam_iff_unique_cut {w : List Bool} (hw : 2 ≤ w.length) :
+theorem isUlamWord_iff_existsUnique_cut {w : List Bool} (hw : 2 ≤ w.length) :
     IsUlamWord w ↔ ∃ k, (k < w.length - 1 ∧ cut w k) ∧
       ∀ j, j < w.length - 1 → cut w j → j = k := by
-  rw [count_cuts hw, List.countP_eq_length_filter]
+  rw [isUlamWord_iff_countP_cut_eq_one hw, List.countP_eq_length_filter]
   let ks := (List.range (w.length - 1)).filter (cut w)
   change ks.length = 1 ↔ _
   have hmem (k : ℕ) : k ∈ ks ↔ k < w.length - 1 ∧ cut w k := by simp [ks]
@@ -513,8 +513,8 @@ private theorem block_succ (a b : ℕ) (hab : a + b ≠ 0) :
     rw [hend, ← hlen]
     exact (cut_singleton_ends false (by simp; omega)).2
   change IsUlamWord w ↔ _
-  rw [count_cuts (by omega), hw, Nat.add_one_sub_one, count_ends (cut w) hab hmid, ← hfirst,
-    ← hlast]
+  rw [isUlamWord_iff_countP_cut_eq_one (by omega), hw, Nat.add_one_sub_one,
+    count_ends (cut w) hab hmid, ← hfirst, ← hlast]
   cases cut w 0 <;> cases cut w (a + b) <;> decide
 
 private theorem one_leading (b : ℕ) : IsUlamWord (block 1 b) := by
@@ -660,7 +660,7 @@ private theorem padded_iff (a n b : ℕ) :
     List.countP_eq_zero.mpr fun k hk => by
       simpa only [Function.comp_apply, hindex, w] using h.2 k (List.mem_range.mp hk)
   change IsUlamWord w ↔ _
-  rw [count_cuts (by simp [w]; omega),
+  rw [isUlamWord_iff_countP_cut_eq_one (by simp [w]; omega),
     show w.length - 1 = a + 1 + n + (b + 1) by simp [w]; omega,
     List.range_add, List.countP_append, List.countP_map, List.range_add,
     List.countP_append, List.countP_map, List.range_succ_eq_map (n := a),
@@ -949,7 +949,7 @@ private theorem spaced_iff (a b : ℕ) (hab : 2 ≤ a + b) :
       subst b
       decide
   have hlen : (spaced a b).length - 1 = a + b + 2 := by simp; omega
-  rw [ulam_iff_unique_cut (by omega), hlen]
+  rw [isUlamWord_iff_existsUnique_cut (by omega), hlen]
   have hl (ha : 0 < a) : IsUlamWord (spaced (a - 1) b) ↔ (a + b) % 2 = 0 :=
     (spaced_iff (a - 1) b (by omega)).trans (by omega)
   have hr (hb : 0 < b) : IsUlamWord (spaced a (b - 1)) ↔ (a + b) % 2 = 0 :=

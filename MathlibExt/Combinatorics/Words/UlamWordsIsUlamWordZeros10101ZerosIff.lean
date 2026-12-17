@@ -147,7 +147,7 @@ private theorem spaced_iff (a b : ℕ) (hab : 2 ≤ a + b) :
       subst b
       decide
   have hlen : (spaced a b).length - 1 = a + b + 2 := by simp; omega
-  rw [ulam_iff_unique_cut (by omega), hlen]
+  rw [isUlamWord_iff_existsUnique_cut (by omega), hlen]
   have hl (ha : 0 < a) : IsUlamWord (spaced (a - 1) b) ↔ (a + b) % 2 = 0 :=
     (spaced_iff (a - 1) b (by omega)).trans (by omega)
   have hr (hb : 0 < b) : IsUlamWord (spaced a (b - 1)) ↔ (a + b) % 2 = 0 :=
@@ -288,7 +288,7 @@ private theorem five_iff (a b : ℕ) (hab : 1 ≤ a + b) :
       a % 2 = 0 ∧ (b - 1) % 2 = 0 ∧ (a = 0 ∨ b - 1 = 0) :=
     five_iff a (b - 1) (by omega)
   have hc := five_inner_cuts a b
-  rw [ulam_iff_unique_cut (by simp; omega), hlen]
+  rw [isUlamWord_iff_existsUnique_cut (by simp; omega), hlen]
   constructor
   · rintro ⟨k, ⟨hk, hcut⟩, hu⟩
     have h₁ : b % 2 = 0 ∧ b ≠ 0 → a = k := fun h =>
