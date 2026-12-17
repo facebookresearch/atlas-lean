@@ -27,8 +27,9 @@ namespace MathlibExt.GroupTheory.OrderSpectrumSimpleGroupKourovka12Problem39Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.39 (W. J.
-Shi; A. S. Kondratiev). UnsolvedMath record UM-00700858 (`KOU-12.39`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Shi; A. S. Kondratiev). UnsolvedMath record UM-00700858 (`KOU-12.39`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Simple is `IsSimpleGroup`, which includes the cyclic groups of prime order (where the statement is
 immediate); the set of element orders is the range of `orderOf`.

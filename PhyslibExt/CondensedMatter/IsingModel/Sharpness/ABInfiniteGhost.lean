@@ -394,6 +394,12 @@ noncomputable def abigWindowCoupling (J : Sym2 V -> Real) (S : Finset V) :
     abigWindowCoupling J S s(x, y) = J s((x : V), (y : V)) := by
   simp [abigWindowCoupling, Sym2.map_mk]
 
+/-- If `J` is nonnegative, then so is its restriction to the window `S`. -/
+private lemma abigWindowCoupling_nonneg (J : Sym2 V -> Real) (S : Finset V)
+    (hJ : forall e, 0 <= J e) (e : Sym2 S) :
+    0 <= abigWindowCoupling J S e := by
+  exact hJ (Sym2.map (Subtype.val : S -> V) e)
+
 /-- Darts starting at `x` correspond to neighbours of `x`. -/
 def abigDartFiberEquivNeighbor {W : Type*} (H : SimpleGraph W) (x : W) :
     {d : H.Dart // d.fst = x} ≃ H.neighborSet x where
@@ -451,7 +457,7 @@ lemma abigWindow_incidentCoupling_le [DecidableEq V]
   rw [abigWindow_incidentCoupling_eq_sum G J S x]
   exact hrow S x
 
-lemma abigUniformFiniteRowBound_of_tsum [DecidableEq V]
+lemma abigUniformFiniteRowBound_of_tsum
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (J : Sym2 V -> Real) (J0 : Real)
     (hJ : forall e, 0 <= J e)
@@ -514,7 +520,7 @@ lemma abigWindow_abfaParams_eq [DecidableEq V]
           rw [ite_eq_right hind, hJsupport x y hxy]
 
 lemma abigWindow_openSub_adj [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V)
+    (G : SimpleGraph V) (S : Finset V)
     (eta : ConfigSpace (abigInternalEdges (abigGhostWindow S)))
     (a b : Option S) :
     (openSub (withGhost (abigWindowGraph G S))
@@ -541,7 +547,7 @@ lemma abigWindow_openSub_adj [DecidableEq V]
     simp [openSub, withGhost, abigWindowGraph, hcoord]
 
 lemma abigWindow_connWithin [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V)
+    (G : SimpleGraph V) (S : Finset V)
     (eta : ConfigSpace (abigInternalEdges (abigGhostWindow S)))
     (a b : Option S) :
     ConnWithin (withGhost (abigWindowGraph G S))
@@ -586,7 +592,7 @@ lemma abigWindow_connWithin [DecidableEq V]
     exact hm
 
 lemma abigWindow_preimage_connEvent [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (o : S) :
+    (G : SimpleGraph V) (S : Finset V) (o : S) :
     (cfgEquiv (abigWindowEdgeEquiv S)) ⁻¹'
         connEvent (withGhost (abigWindowGraph G S)) Set.univ
           (some o) {none} =
@@ -707,7 +713,7 @@ lemma abig_measurableSet_connEvent_univ [Countable W] [DecidableEq W]
   exact MeasurableSet.iUnion (fun n => abig_measurableSet_connEvent G (T n) u v)
 
 lemma abig_tendsto_real_connEvent_exhaustion
-    [Countable W] [DecidableEq W]
+    [DecidableEq W]
     (mu : Measure (ConfigSpace (Sym2 W))) [IsFiniteMeasure mu]
     (G : SimpleGraph W) (T : Nat -> Finset W) (u v : W)
     (hmono : Monotone T)
@@ -889,9 +895,7 @@ lemma abigWindowEnvelope_monotoneOn_beta [DecidableEq V]
         abfaMag (abigWindowGraph G S) (abigWindowCoupling J S) x gamma h := by
       apply abfaMag_monotoneOn_beta
         (abigWindowGraph G S) (abigWindowCoupling J S) x h
-      · intro e he
-        induction e using Sym2.inductionOn with
-        | _ a b => simpa using hJ s((a : V), (b : V))
+      · exact fun e _ => abigWindowCoupling_nonneg J S hJ e
       · exact hh
       · exact hbeta
       · exact hgamma
@@ -914,9 +918,7 @@ lemma abigWindowEnvelope_monotoneOn_field [DecidableEq V]
         abfaMag (abigWindowGraph G S) (abigWindowCoupling J S) x beta t := by
       apply abfaMag_monotoneOn_field
         (abigWindowGraph G S) (abigWindowCoupling J S) x beta
-      · intro e he
-        induction e using Sym2.inductionOn with
-        | _ a b => simpa using hJ s((a : V), (b : V))
+      · exact fun e _ => abigWindowCoupling_nonneg J S hJ e
       · exact hbeta
       · exact hh
       · exact ht
@@ -937,10 +939,8 @@ lemma abig_window_aizenmanBarsky_finiteEnvelope [DecidableEq V]
         deriv (fun t =>
           abfaMag (abigWindowGraph G S) (abigWindowCoupling J S) o beta t) h := by
   have hJwin : ∀ e, e ∈ (abigWindowGraph G S).edgeFinset →
-      0 <= abigWindowCoupling J S e := by
-    intro e he
-    induction e using Sym2.inductionOn with
-    | _ x y => simpa using hJ s((x : V), (y : V))
+      0 <= abigWindowCoupling J S e :=
+    fun e _ => abigWindowCoupling_nonneg J S hJ e
   have hp := abfaParams_mem (abigWindowGraph G S)
     (abigWindowCoupling J S) hJwin beta h hbeta hh
   have hU : 0 <= abigWindowEnvelope G J S o beta h := by
@@ -958,6 +958,17 @@ lemma abig_window_aizenmanBarsky_finiteEnvelope [DecidableEq V]
   · intro x
     exact abigWindowMag_le_envelope G J S o x beta h
 
+omit [Countable V] in
+lemma abig_finiteMag_le
+    (G : SimpleGraph V) (J : Sym2 V -> Real) (o : V) (beta h : Real)
+    (T : Finset (Option V)) :
+    (abigMeasure J beta h).real
+        (connEvent (withGhost G) (T : Set (Option V)) (some o) {none}) <=
+      abigMag G J o beta h := by
+  apply measureReal_mono (h₂ := measure_ne_top _ _)
+  exact abig_connEvent_mono_set (withGhost G) (Set.subset_univ _)
+    (some o) none
+
 lemma abigWindowEnvelope_le_mag [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (J : Sym2 V -> Real) (S : Finset V) (o : S) (beta h : Real)
@@ -972,10 +983,8 @@ lemma abigWindowEnvelope_le_mag [DecidableEq V]
   obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hz
   rw [abig_abfaMag_eq_finiteConn G J S x beta h
     hbeta hh hJ hJsupport]
-  apply le_trans ?_ (hInfiniteTarget x)
-  apply measureReal_mono (h₂ := measure_ne_top _ _)
-  exact abig_connEvent_mono_set (withGhost G) (Set.subset_univ _)
-    (some (x : V)) none
+  exact (abig_finiteMag_le G J (x : V) beta h (abigGhostWindow S)).trans
+    (hInfiniteTarget x)
 
 lemma abig_window_aizenmanBarsky [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -995,9 +1004,7 @@ lemma abig_window_aizenmanBarsky [DecidableEq V]
   apply abfa_aizenmanBarsky_le_envelope
     (abigWindowGraph G S) (abigWindowCoupling J S) o beta h J0
     (abigMag G J (o : V) beta h)
-  · intro e he
-    induction e using Sym2.inductionOn with
-    | _ x y => simpa using hJ s((x : V), (y : V))
+  · exact fun e _ => abigWindowCoupling_nonneg J S hJ e
   · exact hrow
   · exact hbeta
   · exact hh
@@ -1007,13 +1014,12 @@ lemma abig_window_aizenmanBarsky [DecidableEq V]
       x beta h <= abigMag G J (o : V) beta h
     rw [abig_abfaMag_eq_finiteConn G J S x beta h
       hbeta hh hJ hJsupport]
-    apply le_trans ?_ (hInfiniteTarget x)
-    apply measureReal_mono (h₂ := measure_ne_top _ _)
-    exact abig_connEvent_mono_set (withGhost G) (Set.subset_univ _)
-      (some (x : V)) none
+    exact (abig_finiteMag_le G J (x : V) beta h (abigGhostWindow S)).trans
+      (hInfiniteTarget x)
 
 /-! ## F. Limits and regularity -/
 
+omit [Countable V] in
 lemma abig_tendsto_mag_exhaustion [DecidableEq V]
     (G : SimpleGraph V) (J : Sym2 V -> Real) (o : V) (beta h : Real)
     (T : Nat -> Finset (Option V)) (hmono : Monotone T)
@@ -1066,9 +1072,7 @@ lemma abigMag_monotoneOn_field_of_exhaustion [DecidableEq V]
     apply abfaMag_monotoneOn_field
       (abigWindowGraph G (S n)) (abigWindowCoupling J (S n))
         ⟨o, ho n⟩ beta
-    · intro e he
-      induction e using Sym2.inductionOn with
-      | _ x y => simpa using hJ s((x : V), (y : V))
+    · exact fun e _ => abigWindowCoupling_nonneg J (S n) hJ e
     · exact hbeta
     · exact hh1
     · exact hh2
@@ -1090,10 +1094,8 @@ lemma abigMag_continuousAt_field_of_exhaustion [DecidableEq V]
       ⟨o, ho n⟩ beta t
   have hJwin : forall (n : Nat) (e : Sym2 (S n)),
       e ∈ (abigWindowGraph G (S n)).edgeFinset ->
-        0 <= abigWindowCoupling J (S n) e := by
-    intro n e he
-    induction e using Sym2.inductionOn with
-    | _ x y => simpa using hJ s((x : V), (y : V))
+        0 <= abigWindowCoupling J (S n) e :=
+    fun n e _ => abigWindowCoupling_nonneg J (S n) hJ e
   have hlocal : forall t, |t - h| < h / 2 ->
       |abigMag G J o beta t - abigMag G J o beta h| <=
         (2 / h) * |t - h| := by
@@ -1178,10 +1180,8 @@ lemma abigMag_differentiableAt_field_of_exhaustion [DecidableEq V]
   let dn : Nat -> Real := fun n => deriv (Mn n) h
   have hJwin : forall (n : Nat) (e : Sym2 (S n)),
       e ∈ (abigWindowGraph G (S n)).edgeFinset ->
-        0 <= abigWindowCoupling J (S n) e := by
-    intro n e he
-    induction e using Sym2.inductionOn with
-    | _ x y => simpa using hJ s((x : V), (y : V))
+        0 <= abigWindowCoupling J (S n) e :=
+    fun n e _ => abigWindowCoupling_nonneg J (S n) hJ e
   have hlim : forall y, |y - h| < h / 2 ->
       Tendsto (fun n => Mn n y) atTop (nhds (abigMag G J o beta y)) := by
     intro y hy
@@ -1255,10 +1255,8 @@ lemma abigMag_beta_lipschitz_of_exhaustion [DecidableEq V]
     abigWindowEnvelope G J (S n) ⟨o, ho n⟩ b h
   have hJwin : forall (n : Nat) (e : Sym2 (S n)),
       e ∈ (abigWindowGraph G (S n)).edgeFinset ->
-        0 <= abigWindowCoupling J (S n) e := by
-    intro n e he
-    induction e using Sym2.inductionOn with
-    | _ x y => simpa using hJ s((x : V), (y : V))
+        0 <= abigWindowCoupling J (S n) e :=
+    fun n e _ => abigWindowCoupling_nonneg J (S n) hJ e
   have hfinite : forall n,
       |Mn n gamma - Mn n beta| <= (J0 / h) * |gamma - beta| := by
     intro n
@@ -1447,18 +1445,7 @@ lemma abigMag_deriv_field_nonneg_of_monotone
   exact mul_nonneg (inv_nonneg.mpr ht.le) (sub_nonneg.mpr hinc)
 
 omit [Countable V] in
-lemma abig_finiteMag_le [DecidableEq V]
-    (G : SimpleGraph V) (J : Sym2 V -> Real) (o : V) (beta h : Real)
-    (T : Finset (Option V)) :
-    (abigMeasure J beta h).real
-        (connEvent (withGhost G) (T : Set (Option V)) (some o) {none}) <=
-      abigMag G J o beta h := by
-  apply measureReal_mono (h₂ := measure_ne_top _ _)
-  exact abig_connEvent_mono_set (withGhost G) (Set.subset_univ _)
-    (some o) none
-
-omit [Countable V] in
-lemma abig_finiteMag_mono [DecidableEq V]
+lemma abig_finiteMag_mono
     (G : SimpleGraph V) (J : Sym2 V -> Real) (o : V) (beta h : Real)
     {S T : Finset (Option V)} (hST : S ⊆ T) :
     (abigMeasure J beta h).real
@@ -1512,9 +1499,7 @@ lemma abig_aizenmanBarskyPhysical_of_fieldRegular_exhaustion [DecidableEq V]
     apply abfa_deriv_field_nonneg
       (abigWindowGraph G (S n)) (abigWindowCoupling J (S n))
         ⟨o, ho n⟩ b t
-    · intro e he
-      induction e using Sym2.inductionOn with
-      | _ x y => simpa using hJ s((x : V), (y : V))
+    · exact fun e _ => abigWindowCoupling_nonneg J (S n) hJ e
     · exact hb
     · exact ht
   · intro n t ht

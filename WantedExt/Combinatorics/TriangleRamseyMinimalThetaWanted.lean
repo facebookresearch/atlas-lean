@@ -13,6 +13,7 @@ LICENSE file in the root directory of this source tree.
 graphs, item 13): `s_r(3) = Θ(r² log r)` as `r → ∞`, where `s_r(3)`
 is the least minimum degree of an `r`-Ramsey-minimal graph for the
 triangle.
+UnsolvedMath record `AIM-COMBINATORICS-0060`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 module
 

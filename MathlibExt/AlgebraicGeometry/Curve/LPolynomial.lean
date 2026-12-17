@@ -18,7 +18,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -160,6 +160,13 @@ end Pic0
 
 variable {K F}
 
+/-- Multiplying a function by a scalar from the base field `K` does not increase its adic
+valuation at a place. -/
+private theorem Place.adicValuation_smul_le (v : Place K F) (c : K) (x : F) :
+    v.adicValuation (c • x) ≤ v.adicValuation x := by
+  rw [Algebra.smul_def, map_mul]
+  exact mul_le_of_le_one_left' (v.adicValuation_algebraMap_le_one c)
+
 /-- The Riemann-Roch space of a divisor: functions whose poles are bounded by
 the divisor at every place. -/
 def LSpace (D : Divisor K F) : Submodule K F where
@@ -172,14 +179,7 @@ def LSpace (D : Divisor K F) : Submodule K F where
     exact (Valuation.map_add _ _ _).trans (max_le (hf v) (hg v))
   smul_mem' := by
     intro c f hf v
-    change v.adicValuation (c • f) ≤ exp (D v)
-    rw [Algebra.smul_def, map_mul]
-    calc v.adicValuation (algebraMap K F c) * v.adicValuation f
-        ≤ 1 * v.adicValuation f := by
-          gcongr
-          exact v.adicValuation_algebraMap_le_one c
-      _ = v.adicValuation f := one_mul _
-      _ ≤ exp (D v) := hf v
+    exact (v.adicValuation_smul_le c f).trans (hf v)
 
 /-- The dimension of the Riemann-Roch space of a divisor. -/
 noncomputable def ell (D : Divisor K F) : ℕ := Module.finrank K (LSpace D)
@@ -243,14 +243,7 @@ def repartitionsOf (K F : Type*) [Field K] [Field F] [Algebra K F]
   smul_mem' := by
     intro c α hα v
     change v.adicValuation (c • (α : Place K F → F) v) ≤ exp (D v)
-    rw [Algebra.smul_def, map_mul]
-    calc v.adicValuation (algebraMap K F c) *
-          v.adicValuation ((α : Place K F → F) v)
-        ≤ 1 * v.adicValuation ((α : Place K F → F) v) := by
-          gcongr
-          exact v.adicValuation_algebraMap_le_one c
-      _ = v.adicValuation ((α : Place K F → F) v) := one_mul _
-      _ ≤ exp (D v) := hα v
+    exact (v.adicValuation_smul_le c ((α : Place K F → F) v)).trans (hα v)
 
 /-- Principal repartitions: the diagonally embedded function field. -/
 def principalRepartitions (K F : Type*) [Field K] [Field F] [Algebra K F] :
@@ -515,16 +508,19 @@ private theorem lSpace_mono {D E : Divisor K F} (h : D ≤ E) : LSpace D ≤ LSp
 
 variable [IsCurveOver K F]
 
+omit [IsCurveOver K F] in
 private theorem self_mem_lSpace_neg {z : F} {P : Divisor K F} (hP : ∀ v, P v = v.ord z) :
     z ∈ LSpace (-P) := by
   rw [mem_lSpace_iff_ord]
   exact Or.inr fun v => by simp [hP v]
 
+omit [IsCurveOver K F] in
 private theorem inv_mem_lSpace {z : F} {P : Divisor K F} (hP : ∀ v, P v = v.ord z) :
     z⁻¹ ∈ LSpace P := by
   rw [mem_lSpace_iff_ord]
   exact Or.inr fun v => by simp [Place.ord_inv, hP v]
 
+omit [IsCurveOver K F] in
 private theorem ell_add_eq_of_ord_eq {z : F} (hz : z ≠ 0) {P : Divisor K F}
     (hP : ∀ v, P v = v.ord z) (A : Divisor K F) : ell (A + P) = ell A := by
   have h1 : ∀ f : F, f ∈ LSpace (A + P) → f * z ∈ LSpace A := fun f hf => by
@@ -549,6 +545,7 @@ private theorem ell_add_eq_of_ord_eq {z : F} (hz : z ≠ 0) {P : Divisor K F}
         simp [inv_mul_cancel_right₀ hz] }
   exact e.finrank_eq
 
+omit [IsCurveOver K F] in
 private theorem ell_eq_of_isPrincipal_sub {D E : Divisor K F}
     (h : Divisor.IsPrincipal (D - E)) : ell D = ell E := by
   obtain ⟨z, hz, hP⟩ := h
@@ -889,12 +886,36 @@ public theorem ell_eq_degree_add_one_sub_genusFF_of_riemannRoch
   rw [h1, Nat.cast_zero, sub_zero] at h
   exact h
 
+/-- **In genus $1$, $\ell(D) = \deg D$ for $\deg D \ge 1$, from Riemann–Roch.** Let `F` be the
+function field of a curve over `K` of genus `genusFF K F = 1`, and assume the Riemann–Roch formula
+`ℓ(D) - ℓ(W - D) = deg D + 1 - g` for some divisor `W` and all `D`, with `g = genusFF K F` (the
+hypothesis `hRR` of `AlgebraicCurve.exists_LPolynomial_of_finite_of_riemannRoch`). Then every
+divisor `D` with `deg D ≥ 1` has `ℓ(D) = deg D`.
+
+This is the case `g = 1`, `deg D > 0 = 2g - 2`, of
+`AlgebraicCurve.ell_eq_degree_add_one_sub_genusFF_of_riemannRoch`.
+
+Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, author's version
+(<https://www.jmilne.org/math/Books/ectext6.pdf>), Remark I.4.7, p. 33, and its application to
+curves of genus $1$, p. 34. -/
+public theorem ell_eq_degree_of_genusFF_eq_one_of_riemannRoch
+    (hRR : ∃ W : Divisor K F, ∀ D : Divisor K F,
+      (ell D : ℤ) - (ell (W - D) : ℤ) = Divisor.degree D + 1 - (genusFF K F : ℤ))
+    (hg : genusFF K F = 1) {D : Divisor K F} (hD : 1 ≤ Divisor.degree D) :
+    (ell D : ℤ) = Divisor.degree D := by
+  have h := ell_eq_degree_add_one_sub_genusFF_of_riemannRoch hRR (D := D)
+    (by rw [hg]; push_cast; omega)
+  rw [h, hg]
+  push_cast
+  ring
+
 variable (D₁ : {D : Divisor K F // Divisor.degree D = 1})
 
 private noncomputable def toDegZero (D : Divisor K F) : Divisor.degZero (K := K) (F := F) :=
   ⟨D - Divisor.degree D • (D₁ : Divisor K F), by
     rw [Divisor.mem_degZero, map_sub, map_zsmul, D₁.2, smul_eq_mul, mul_one, sub_self]⟩
 
+omit [IsCurveOver K F] in
 private theorem coe_toDegZero (D : Divisor K F) :
     (toDegZero D₁ D : Divisor K F) = D - Divisor.degree D • (D₁ : Divisor K F) := rfl
 
@@ -903,12 +924,14 @@ private noncomputable def cls (D : Divisor K F) : Pic0 K F := Pic0.mk (toDegZero
 private noncomputable def rep (c : Pic0 K F) (n : ℤ) : Divisor K F :=
   ((Pic0.mk_surjective c).choose : Divisor K F) + n • (D₁ : Divisor K F)
 
+omit [IsCurveOver K F] in
 private theorem degree_rep (c : Pic0 K F) (n : ℤ) :
     Divisor.degree (rep D₁ c n) = n := by
   have hdeg : Divisor.degree ((Pic0.mk_surjective c).choose : Divisor K F) = 0 :=
     (Pic0.mk_surjective c).choose.2
   rw [rep, map_add, map_zsmul, D₁.2, hdeg, smul_eq_mul, mul_one, zero_add]
 
+omit [IsCurveOver K F] in
 private theorem mk_eq_mk_iff (x y : Divisor.degZero (K := K) (F := F)) :
     Pic0.mk x = Pic0.mk y ↔ Divisor.IsPrincipal ((x : Divisor K F) - (y : Divisor K F)) := by
   show (QuotientAddGroup.mk x : Pic0 K F) = QuotientAddGroup.mk y ↔ _
@@ -917,6 +940,7 @@ private theorem mk_eq_mk_iff (x y : Divisor.degZero (K := K) (F := F)) :
   rw [neg_add_eq_sub, ← neg_sub, neg_mem_iff]
   rfl
 
+omit [IsCurveOver K F] in
 private theorem cls_eq_iff {D : Divisor K F} {n : ℤ} (hD : Divisor.degree D = n)
     (c : Pic0 K F) :
     cls D₁ D = c ↔ Divisor.IsPrincipal (D - rep D₁ c n) := by
@@ -966,7 +990,7 @@ private theorem count_H1 [Finite K] [Fintype (Pic0 K F)] (hC : ConstantsAreBase 
     Nat.card_eq_fintype_card (α := Pic0 K F), ← Finset.sum_congr rfl fun c _ => hc c,
     Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
 
-private theorem count_H2 [Finite K] [Fintype (Pic0 K F)] (hC : ConstantsAreBase K F)
+private theorem count_H2 [Fintype (Pic0 K F)] (hC : ConstantsAreBase K F)
     (hRR : ∃ W : Divisor K F, ∀ D : Divisor K F,
       (ell D : ℤ) - (ell (W - D) : ℤ) = Divisor.degree D + 1 - (genusFF K F : ℤ))
     (n : ℕ) (hn : 2 * genusFF K F ≤ n + 1) :
@@ -986,7 +1010,8 @@ private theorem count_H2 [Finite K] [Fintype (Pic0 K F)] (hC : ConstantsAreBase 
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     Nat.card_eq_fintype_card (α := Pic0 K F)]
 
-private theorem count_H3 [Finite K] [Fintype (Pic0 K F)] (hC : ConstantsAreBase K F)
+omit [IsCurveOver K F] in
+private theorem count_H3 [Fintype (Pic0 K F)] (hC : ConstantsAreBase K F)
     (hRR : ∃ W : Divisor K F, ∀ D : Divisor K F,
       (ell D : ℤ) - (ell (W - D) : ℤ) = Divisor.degree D + 1 - (genusFF K F : ℤ))
     (n : ℕ) (hn : n + 2 ≤ 2 * genusFF K F) :

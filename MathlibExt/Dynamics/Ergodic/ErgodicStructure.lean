@@ -122,7 +122,7 @@ theorem ergodic_iff_invariantsTrivial [IsProbabilityMeasure μ] :
     exact Ergodic.of_preimage_eq hmp (invariantsTrivial_iff_preErgodic.mp htriv)
 
 /-- Classical pre-ergodicity holds iff every invariant-measurable real function is a.e. constant. -/
-theorem preErgodic_iff_forall_invariant_ae_const [IsProbabilityMeasure μ] :
+theorem preErgodic_iff_forall_invariant_ae_const :
     (∀ ⦃s : Set α⦄, MeasurableSet s → T ⁻¹' s = s → EventuallyEmptyOrUniv s (ae μ)) ↔
       ∀ g : α → ℝ, Measurable[MeasurableSpace.invariants T] g → ∃ c, g =ᵐ[μ] fun _ => c := by
   constructor
@@ -164,19 +164,9 @@ theorem condExp_invariants_ae_eq_mean [IsProbabilityMeasure μ]
     (hT : Ergodic T μ) (_hf : Integrable f μ) :
     μ[f | MeasurableSpace.invariants T] =ᵐ[μ] fun _ => ∫ x, f x ∂μ := by
   have hm : MeasurableSpace.invariants T ≤ ‹MeasurableSpace α› := MeasurableSpace.invariants_le T
-  have hge : StronglyMeasurable[MeasurableSpace.invariants T]
-      (μ[f | MeasurableSpace.invariants T]) := stronglyMeasurable_condExp
-  have hcomp : (μ[f | MeasurableSpace.invariants T]) ∘ T = μ[f | MeasurableSpace.invariants T] :=
-    MeasurableSpace.comp_eq_of_measurable_invariants hge.measurable
-  obtain ⟨c, hc⟩ := hT.ae_eq_const_of_ae_eq_comp_ae integrable_condExp.aestronglyMeasurable
-    (by rw [hcomp])
-  have hsf : SigmaFinite (μ.trim hm) := by
-    have : IsFiniteMeasure (μ.trim hm) := isFiniteMeasure_trim hm
-    infer_instance
-  have hintc : ∫ x, (μ[f | MeasurableSpace.invariants T]) x ∂μ = c := by
-    rw [integral_congr_ae hc]; simp
-  rw [integral_condExp hm] at hintc
-  rw [hintc]; exact hc
+  have h := ae_eq_mean_of_invariants hT (f := μ[f | MeasurableSpace.invariants T])
+    integrable_condExp stronglyMeasurable_condExp
+  rwa [integral_condExp hm] at h
 
 end ErgodicStructure
 
