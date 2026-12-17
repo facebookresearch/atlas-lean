@@ -11,28 +11,22 @@ effect between weakly selected alleles.
 
 ## Expansion
 
-A sound expansion first defines the model of Hill and Robertson (1966): two biallelic loci with
-additive effects $\alpha$ and $\beta$ (in units of the phenotypic standard deviation) on a selected
-character, no interaction between the loci, selection of intensity $i$ in standard units, crossover fraction
-$c$ and random sampling in a population of effective size $N$, started at linkage equilibrium. Then, as
-separate pages:
+The additive gametic sampling rule gives the Hill–Robertson simulation model. The diffusion scaling result explains sufficiency of $Ni\alpha$, $Ni\beta$, $Nc$, and the initial allele frequencies and linkage disequilibrium within the large-population approximation. It does not assert that these parameters determine the finite chain exactly.
 
-- the exact statement for $c = 0$ with no mutation: a haplotype absent from the population stays absent,
-  so if the two favoured alleles start only in repulsion, at most one of them can be fixed (the
-  Fisher–Muller argument that Felsenstein (1974) relates to this interference);
-- the reported dependence of the process only on $Ni\alpha$, $Ni\beta$, $Nc$ and the initial gene
-  frequencies and linkage disequilibrium, stated for an explicit large-population approximation, or held
-  as a conjecture until a source proves it;
-- the simulation findings of Hill and Robertson (1966) on the chance of fixation at the first locus: its
-  approximately linear relation to $2Nc/(2Nc + 1)$ in most runs, no detectable effect of the second locus
-  when its effect is less than half that of the first, and a minimum as the second locus's effect or
-  initial frequency varies; each is a conjecture or a numerical record, not a theorem, unless a source
-  proves it;
-- the two-locus fate of a novel weakly selected variant and the multilocus equilibrium with reversible
-  mutation of McVean and Charlesworth (2000), each in that paper's model and approximation.
+- At $c=0$ with no mutation, state and justify the general support invariant that an initially absent haplotype remains absent. The linked repulsion result addresses fixation exclusivity when the favoured alleles initially occur only on separate haplotypes. Relate that special case to Felsenstein’s (1974) Fisher–Muller argument.
+- Record the first-locus fixation findings of Hill and Robertson (1966), §4(i)–(ii), Figs. 1–4, as numerical observations with their tested regimes: approximate linearity in $2Nc/(2Nc+1)$ in much of the simulation study, with departures at large second-locus effects; no detectable second-locus effect below half the first-locus effect in the reported zero-crossover comparisons; and minima as either the second-locus effect or its initial favoured-allele frequency varies. Do not state these observations as theorems without proofs.
+- Treat the two-locus fate of a novel weakly selected variant and the multilocus equilibrium with reversible mutation separately, using the model and approximations of McVean and Charlesworth (2000).
 
-Any dependence of joint fixation probabilities on the recombination rate is stated only as a conjecture
-unless a source proves it.
+State any unproved dependence of joint fixation probabilities on the recombination rate only as a conjecture.
+
+## Depends on
+
+- [Additive gametic sampling rule of Hill and Robertson](hill-robertson-additive-gamete-update.md)
+
+## Proof depends on
+
+- [Parameter scaling of the additive two-locus diffusion](hill-robertson-diffusion-scaling.md)
+- [Zero-recombination fixation exclusivity for alleles in repulsion](hill-robertson-deficit-definition-and-r-0-lemmas.md)
 
 ## Sources
 
