@@ -11,7 +11,7 @@ Statement prerequisites:
 
 ## Remarks
 
-The source's claims beyond the statement above. Berendsohn, Kozma and Opler (STOC 2024, abstract) write that Chalermsook, Goswami, Kozma, Mehlhorn and Saranurak "conjectured that the amortized search cost of an optimal binary search tree (BST) is constant whenever the search sequence is pattern-avoiding", and that "we resolve the conjecture, showing a tight $O(1)$ bound". They add that "any candidate online BST (e.g., splay trees or greedy trees) must match this optimum, but current analysis techniques only give superconstant bounds".
+The source's claims beyond the statement above. According to the abstract of Berendsohn, Kozma and Opler (STOC 2024), Chalermsook, Goswami, Kozma, Mehlhorn and Saranurak conjectured that an optimal binary search tree (BST) has constant amortized search cost on every pattern-avoiding search sequence, and the paper settles the conjecture with a tight $O(1)$ bound. The abstract adds that any candidate online BST, such as splay trees or greedy trees, would have to match this optimum, while the analyses available so far give only superconstant bounds.
 
 ## Sources
 

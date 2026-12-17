@@ -172,7 +172,7 @@ private theorem sub_two_k_sub_one_not_mem {r n k j : ℕ} (hmn : r + 3 ≤ n)
     (hsh_σ : IsParkingShuffle (r + 3 + k - n - 2) (k - 1) j σ)
     (h0j : (g 0 : ℕ) + 1 ≤ j) (spots : List ℕ) (hslen : spots.length = r + 2)
     (spot : Fin (r + 2) → ℕ) (hspot_def : ∀ i : Fin (r + 2), spot i = spots[i.val]'(by omega))
-    (_hspot_inj : Function.Injective spot) (hspot_ge : ∀ i, (g i : ℕ) ≤ spot i)
+    (hspot_ge : ∀ i, (g i : ℕ) ≤ spot i)
     (hspot_barrier : ∀ i {x : ℕ}, x ∉ spots → x < spot i → x < (g i : ℕ)) :
     k - 1 ∉ spots := by
   intro hk1s
@@ -644,7 +644,7 @@ private theorem sub_two_iff_aux {r n k j : ℕ} (hmn : r + 3 ≤ n + 1) (f : Fin
       by_cases h0j : (g 0 : ℕ) + 1 ≤ j
       · have hk1_not_spots : k - 1 ∉ spots :=
           sub_two_k_sub_one_not_mem hmn' hjIcc g w hw_def hsh σ hσ_count hsh_σ h0j
-            spots hslen spot hspot_def hspot_inj hspot_ge hspot_barrier
+            spots hslen spot hspot_def hspot_ge hspot_barrier
         have hk1_not_rest : k - 1 ∉ rest :=
           fun h => hk1_not_spots ((hmem_spots_iff (k - 1)).mpr (Or.inr h))
         have hkpos : 1 ≤ k := (Finset.mem_Icc.mp hk).1
@@ -1087,7 +1087,7 @@ private theorem shufflePartsEquiv_filter {m' n k : ℕ} (hk : 0 < k) (hkn : k �
   rw [hfn]
   exact ofFn_orderIsoOfFin_filter w s.val hc hw_mem
 
-private theorem zero_shuffle_witness {z r n k0 : ℕ} (hz : z = 0) (_hk0 : 2 ≤ k0)
+private theorem zero_shuffle_witness {z r n k0 : ℕ} (hz : z = 0)
     {w : Fin (r + 1) → Fin n}
     (hw_empty : (Finset.univ.filter fun i : Fin (r + 1) => (w i : ℕ) + 1 < k0).card = 0) :
     ∃ σ : Fin z → Fin (k0 - 1),
@@ -1497,7 +1497,7 @@ private theorem count_sub_two_case_lt {r n : ℕ} (hmn' : r + 3 ≤ n) :
         dsimp [k0]
         omega
       have hσ0 := zero_shuffle_witness (z := r + 3 + k0 - n - 2) (by dsimp [k0]; omega)
-        hk0_ge hempty
+        hempty
       have hj0 : (r + 3 = n + 1 ∧ k0 - 1 = 0) ∨
           (r + 3 ≤ n ∧ k0 - 1 ∈ Finset.Icc 1 (k0 - 1) ∧ _) :=
         Or.inr ⟨hmn', Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩, hσ0⟩
