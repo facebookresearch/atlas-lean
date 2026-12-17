@@ -33,3 +33,5 @@ Valiant's model of learning from random examples (error, learners, version space
 - [Sample Compression Schemes](sample-compression-schemes/README.md)
 - [Statistical Query Learning and SQ Dimension](statistical-query-dimension/README.md)
 - [Replicable, Private and Universal Learning](replicable-private-and-universal-learning/README.md)
+- [Efficient PAC learning under random classification noise](pac-learning-with-classification-noise.md)
+- [Recovering a clean query probability from noisy labels](recover-clean-query-probability.md)
