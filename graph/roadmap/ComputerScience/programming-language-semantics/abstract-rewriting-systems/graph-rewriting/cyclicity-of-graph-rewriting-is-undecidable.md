@@ -6,16 +6,22 @@ There is no algorithm that decides, given a graph rewriting system in the double
 
 ## Depends on
 
+
 - [Double-pushout graph rewriting systems](double-pushout-graph-rewriting-systems.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Cyclic](cyclic.md)
 
 ## Proof depends on
 
+
 - [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [Connected witnesses for graph rewriting nontermination](connected-witness-for-nontermination.md)
 
 ## Expansion
 
-The reduction is the one used for [termination](termination-of-graph-rewriting-is-undecidable.md). If the Post instance $L$ has a solution, the derivation of Lemma 3.1 for $\mathcal{G}(L)$ is cyclic. Conversely, a cyclic system is non-terminating, and the argument for termination shows that non-termination of $\mathcal{G}(L)$ yields a solution of $L$. So $\mathcal{G}(L)$ is cyclic exactly when $L$ is solvable. A good expansion links pages for Lemmas 3.1 to 3.4 of the source on the system $\mathcal{G}(L)$; Lemma 3.4 supplies the converse direction.
+Use the reduction from [termination](termination-of-graph-rewriting-is-undecidable.md): specify the label alphabets and four rule families of $\mathcal{G}(L)$ for a Post correspondence instance $L$ in which no pair consists of two empty words. For the forward direction, the proof of Lemma 3.1 constructs a positive-length derivation returning to its initial graph up to isomorphism from a solution of $L$.
+
+For the converse, repeating such a block gives an infinite derivation. Verify from the encoding that both sides of every rule are connected; the [connected-witness theorem](connected-witness-for-nontermination.md) then reduces the argument to an infinite derivation on connected graphs. Lemma 3.2 yields a control node to which the reset rule in $\mathcal{R}_4$ is applied infinitely often. Lemma 3.3 gives exactly one control node in each graph of the connected derivation. The rest of Lemma 3.4 forces a block with prescribed graph shapes: a reset, $m$ steps from $\mathcal{R}_1$, one step from $\mathcal{R}_2$, and $m$ steps from $\mathcal{R}_3$, with $m\ge 1$. Finally, the proof of Theorem 3.1 reads a nonempty solution of $L$ from the indices of the first-family steps that consume two paths carrying the same word. Together these steps show that $\mathcal{G}(L)$ is cyclic exactly when $L$ has a solution.
 
 ## Sources
 
