@@ -7,8 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.ModelTheory.Syntax
+
+/-!
+# Term rewriting systems
+
+This file gives the legal rule sets of a term rewriting system over a first-order language and
+their one-step rewrite relations, the least relation containing every substitution instance of a
+rule and closed under replacement in one argument of a function symbol.
+-/
 
 @[expose] public section
 
@@ -66,7 +73,18 @@ every rule and closed under replacement in one argument of a function symbol.
 Sources: U. Waldmann, *Automated Reasoning*, lecture notes, 2019/20, §4.2,
 https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf;
 F. Baader and T. Nipkow, *Term Rewriting and All That*, Cambridge University Press, 1998. -/
-public def_wanted termRewritingSemantics (L : Language.{u, v}) (V : Type w) :
-    TermRewritingSemantics L V
+public def termRewritingSemantics (L : Language.{u, v}) (V : Type w) :
+    TermRewritingSemantics L V where
+  isSystem R := ∀ (l r : L.Term V), (l, r) ∈ R →
+    (∀ x : V, l ≠ .var x) ∧ variablesContained L V r l
+  isSystem_iff _ := Iff.rfl
+  step R s t := ∀ (S : L.Term V → L.Term V → Prop),
+    (∀ (l r : L.Term V), (l, r) ∈ R → ∀ (σ : V → L.Term V), S (l.subst σ) (r.subst σ)) →
+      ContextClosed L V S → S s t
+  rule_step _ _ l r h σ _ hS _ := hS l r h σ
+  context_step := by
+    intro _ _ _ f args i s t hst S hS hC
+    exact hC f args i s t (hst S hS hC)
+  least _ _ S hS hC _ _ h := h S hS hC
 
 end FirstOrder.Language.TermRewritingWanted
