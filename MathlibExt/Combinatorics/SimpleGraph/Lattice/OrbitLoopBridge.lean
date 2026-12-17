@@ -43,18 +43,6 @@ noncomputable def olb_orbitLoop (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (he : IsBoundaryDart K e) : (hypercubicLattice 2).Walk (dartFace e) (dartFace e) :=
   (dartOrbitFaceLoop K hK e he).mapLe (faceBoundaryGraph_le K)
 
-theorem olb_orbitLoop_support (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
-    (he : IsBoundaryDart K e) :
-    (olb_orbitLoop K hK e he).support = (dartOrbitFaceLoop K hK e he).support := by
-  unfold olb_orbitLoop
-  exact SimpleGraph.Walk.support_mapLe_eq_support _ _
-
-theorem olb_orbitLoop_edges (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
-    (he : IsBoundaryDart K e) :
-    (olb_orbitLoop K hK e he).edges = (dartOrbitFaceLoop K hK e he).edges := by
-  unfold olb_orbitLoop
-  exact SimpleGraph.Walk.edges_mapLe_eq_edges _ _
-
 theorem olb_orbitLoop_length (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (he : IsBoundaryDart K e) :
     (olb_orbitLoop K hK e he).length = (dartOrbitFaceLoop K hK e he).length := by
@@ -77,7 +65,7 @@ theorem olb_orbitLoop_edges_bdEdge (K : Set (Site 2)) (hK : K.Finite) (e : Dart)
     (he : IsBoundaryDart K e) {f g : Site 2}
     (h : s(f, g) ∈ (olb_orbitLoop K hK e he).edges) :
     bdEdge K (sharedPrimalEdge f g) := by
-  rw [olb_orbitLoop_edges] at h
+  rw [olb_orbitLoop, SimpleGraph.Walk.edges_mapLe_eq_edges] at h
   exact dartOrbitFaceLoop_edges_bdEdge K hK e he h
 
 theorem olb_orbitLoop_crossCount_even (K : Set (Site 2)) (hK : K.Finite) (e : Dart)

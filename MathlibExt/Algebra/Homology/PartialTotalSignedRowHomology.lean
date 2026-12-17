@@ -80,18 +80,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 variable (B : HomologicalComplex₂ C (ComplexShape.down ℕ)
   (ComplexShape.down ℕ))
 
-/-- Homology of the signed row placed in total degree is canonically the
-homology of the original bicomplex row. -/
-noncomputable def totalRowHomologyIso (p q : ℕ) :
-    (B.totalRow p).homology (p + q) ≅ (B.X p).homology q := by
-  let e := ComplexShape.embeddingDown'Add 1 p
-  change ((B.signedRow p).extend e).homology (p + q) ≅
-    (B.X p).homology q
-  exact (B.signedRow p).extendHomologyIso e (by
-      change q + p = p + q
-      omega) ≪≫
-    HomologicalComplex.homologyMapIso (B.signedRowIso p) q
-
 /-- Homology of the signed `p`th row in a chosen total degree `n=p+q`. -/
 noncomputable def totalRowHomologyIsoAt
     (p q n : ℕ) (h : p + q = n) :
@@ -103,6 +91,12 @@ noncomputable def totalRowHomologyIsoAt
       change q + p = n
       omega) ≪≫
     HomologicalComplex.homologyMapIso (B.signedRowIso p) q
+
+/-- Homology of the signed row placed in total degree is canonically the
+homology of the original bicomplex row. -/
+noncomputable def totalRowHomologyIso (p q : ℕ) :
+    (B.totalRow p).homology (p + q) ≅ (B.X p).homology q :=
+  B.totalRowHomologyIsoAt p q (p + q) rfl
 
 end Homology
 

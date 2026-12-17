@@ -263,11 +263,10 @@ private theorem get_drop_first (hR : ∀ i a, R.get i = a ↔ i % 4 = pos a)
   omega
 
 private theorem get_drop_ne_of_lt (hR : ∀ i a, R.get i = a ↔ i % 4 = pos a)
-    (hpos : ∀ a, pos a < 4) (p : ℕ) (a : Base) :
+    (p : ℕ) (a : Base) :
     ∀ i < (pos a + 4 - p % 4) % 4, (R.drop p).get i ≠ a := by
   intro i hi h
   rw [Stream'.get_drop, hR] at h
-  have := hpos a
   omega
 
 private theorem exists_sublist_take_drop (hR : ∀ i a, R.get i = a ↔ i % 4 = pos a)
@@ -276,7 +275,7 @@ private theorem exists_sublist_take_drop (hR : ∀ i a, R.get i = a ↔ i % 4 = 
   | a :: S, p => by
     obtain ⟨m, hm⟩ := exists_sublist_take_drop hR hpos S (p + ((pos a + 4 - p % 4) % 4 + 1))
     refine ⟨m + ((pos a + 4 - p % 4) % 4 + 1),
-      (cons_sublist_take_iff (get_drop_first hR hpos p a) (get_drop_ne_of_lt hR hpos p a) S
+      (cons_sublist_take_iff (get_drop_first hR hpos p a) (get_drop_ne_of_lt hR p a) S
         _).2 ⟨by omega, ?_⟩⟩
     rwa [Stream'.drop_drop, Nat.add_sub_cancel]
 
@@ -288,7 +287,7 @@ private theorem synthesisCost_drop_cons (hR : ∀ i a, R.get i = a ↔ i % 4 = p
   rw [← Stream'.drop_drop] at hS
   have hd : R.drop (p + ((pos a + 4 - p % 4) % 4 + 1)) = R.drop (pos a + 1) :=
     drop_eq_drop_of_mod hR (by have := hpos a; omega)
-  rw [synthesisCost_cons (get_drop_first hR hpos p a) (get_drop_ne_of_lt hR hpos p a) hS,
+  rw [synthesisCost_cons (get_drop_first hR hpos p a) (get_drop_ne_of_lt hR p a) hS,
     Stream'.drop_drop, hd]
 
 end Periodic

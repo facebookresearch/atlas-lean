@@ -40,16 +40,10 @@ def hardAssignment {T : ℕ} (θ : Parameters) (x : Fin T → Site) : Fin T → 
 exponent of the M-step at a hard assignment is nonnegative, whatever the Dirichlet shapes. -/
 theorem powers_indicators_outcomes_nonneg {T : ℕ} (p : Prior) (x : Fin T → Site)
     (g : Fin T → Fin 3) (ha : ∀ k, 1 ≤ p.alpha k) (hb : ∀ k, 1 ≤ p.beta k) :
-    ∀ k j, 0 ≤ (powers p x (indicators g)).outcomes k j := by
-  intro k j
-  fin_cases j
-  · change 0 ≤ (∑ i, (indicators g i).weights k * ((x i).refCount : ℕ)) + p.alpha k - 1
-    exact sub_nonneg.mpr ((ha k).trans (le_add_of_nonneg_left
-      (sum_nonneg fun i _ => mul_nonneg ((indicators g i).nonneg k) (Nat.cast_nonneg _))))
-  · change 0 ≤ (∑ i, (indicators g i).weights k *
-        (((x i).depth - ((x i).refCount : ℕ) : ℕ) : ℝ)) + p.beta k - 1
-    exact sub_nonneg.mpr ((hb k).trans (le_add_of_nonneg_left
-      (sum_nonneg fun i _ => mul_nonneg ((indicators g i).nonneg k) (Nat.cast_nonneg _))))
+    ∀ k j, 0 ≤ (powers p x (indicators g)).outcomes k j :=
+  -- The Beta exponents do not involve the Dirichlet shapes, so set them all to one.
+  (powers_regular_of_one_le { p with delta := 1, delta_pos := fun _ => one_pos } x
+    (indicators g) (fun _ => le_rfl) ha hb).outcomes
 
 /-- **State of the hard-assignment fit.** The current parameters, the assignment they were
 fitted to, and whether the fit is still running. -/

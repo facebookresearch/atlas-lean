@@ -245,38 +245,34 @@ lemma crossWiredGraph_reachable_of_inner (d n : ℕ)
       map_rel' := fun {a b} hab => (crossWiredGraph_adj_boxVertIncl d n ω a b).mpr hab }
   exact h.map f
 
+/-- If `f` is injective, `G`-neighbours of points of the range of `f` lie in the range, and
+`G`-adjacency between images of `f` implies `H`-adjacency, then `G`-reachability between `f x` and
+`f y` implies `H`-reachability between `x` and `y`. -/
+private lemma reachable_of_reachable_image {α β : Type*} {G : SimpleGraph α}
+    {H : SimpleGraph β} {f : β → α} (hf : Function.Injective f)
+    (hclosed : ∀ x w, G.Adj (f x) w → w ∈ Set.range f)
+    (hadj : ∀ x y, G.Adj (f x) (f y) → H.Adj x y) {x y : β}
+    (h : G.Reachable (f x) (f y)) : H.Reachable x y := by
+  rw [SimpleGraph.reachable_iff_reflTransGen] at h
+  suffices key : ∀ w, Relation.ReflTransGen G.Adj (f x) w → ∃ z, f z = w ∧ H.Reachable x z by
+    obtain ⟨z, hz, hxz⟩ := key (f y) h
+    rwa [← hf hz]
+  intro w hw
+  induction hw with
+  | refl => exact ⟨x, rfl, SimpleGraph.Reachable.refl x⟩
+  | tail _ hzw ih =>
+      obtain ⟨z, rfl, hxz⟩ := ih
+      obtain ⟨z', rfl⟩ := hclosed z _ hzw
+      exact ⟨z', rfl, hxz.trans (hadj z z' hzw).reachable⟩
+
 lemma inner_reachable_of_crossWiredGraph (d n : ℕ)
     (ω : ConfigSpace (Sym2 (boxVerts d n))) {x y : boxVerts d n}
     (h : (crossWiredGraph d n ω).Reachable (boxVertIncl d n x) (boxVertIncl d n y)) :
-    (wiredGraph (boxGraph d n) (boxBoundary d n) ω).Reachable x y := by
-  rw [SimpleGraph.reachable_iff_reflTransGen] at h
-  suffices H : ∀ w : boxVerts d (n + 1),
-      Relation.ReflTransGen (crossWiredGraph d n ω).Adj (boxVertIncl d n x) w →
-        ∀ (hw : IsInnerVert d n w),
-          (wiredGraph (boxGraph d n) (boxBoundary d n) ω).Reachable x ⟨(w : Site d), hw⟩ by
-    have hyinner : IsInnerVert d n (boxVertIncl d n y) := isInnerVert_boxVertIncl d n y
-    have := H (boxVertIncl d n y) h hyinner
-    convert this using 2
-    rfl
-  intro w hw hwinner
-  induction hw with
-  | refl =>
-      have : (⟨(boxVertIncl d n x : Site d), hwinner⟩ : boxVerts d n) = x := by
-        apply Subtype.ext; rfl
-      rw [this]
-  | @tail u w hux hadj ih =>
-      have huinner : IsInnerVert d n u :=
-        crossWiredGraph_reachable_inner d n ω (isInnerVert_boxVertIncl d n x)
-          (SimpleGraph.reachable_iff_reflTransGen .. |>.mpr hux)
-      have ihu := ih huinner
-      have hue : u = boxVertIncl d n ⟨(u : Site d), huinner⟩ := by apply Subtype.ext; rfl
-      have hwe : w = boxVertIncl d n ⟨(w : Site d), hwinner⟩ := by apply Subtype.ext; rfl
-      have hadj' : (crossWiredGraph d n ω).Adj
-          (boxVertIncl d n ⟨(u : Site d), huinner⟩)
-          (boxVertIncl d n ⟨(w : Site d), hwinner⟩) := by rw [← hue, ← hwe]; exact hadj
-      have hstep := (crossWiredGraph_adj_boxVertIncl d n ω
-        ⟨(u : Site d), huinner⟩ ⟨(w : Site d), hwinner⟩).mp hadj'
-      exact ihu.trans hstep.reachable
+    (wiredGraph (boxGraph d n) (boxBoundary d n) ω).Reachable x y :=
+  reachable_of_reachable_image (boxVertIncl_injective d n)
+    (fun x w hxw => (isInnerVert_iff_range d n w).mp
+      (crossWiredGraph_adj_inner_right d n ω (isInnerVert_boxVertIncl d n x) hxw))
+    (fun x y hxy => (crossWiredGraph_adj_boxVertIncl d n ω x y).mp hxy) h
 
 /-! ## C. Clusters of the extended configuration -/
 
@@ -497,17 +493,29 @@ lemma condFibre_eq_image_crossExt (d n : ℕ) :
   · rintro ⟨ω, _, rfl⟩
     exact agreesOff_crossExt d n ω
 
-lemma inducedBcZ_innerEdgeFinset (d n : ℕ) {p q : ℝ} :
-    inducedBcZ (boxGraph d (n + 1))
-        (StatMech.Lattice.boundaryCliqueGraph (innerBdry d n)) p q
-        (innerEdgeFinset d n) (fun _ => false)
-      = wiredFkZ (boxGraph d n) (boxBoundary d n) p q * crossShift d n p q := by
+/-- Let `C` be a graph on `Λ_{n+1}` with decidable adjacency. If, for every configuration `ω` of
+`Λ_n`, the boundary-condition weight of `crossExt ω` with wiring `C` equals the wired weight of `ω`
+times `c`, then the partition function with wiring `C`, restricted to configurations closed off
+`innerEdgeFinset d n`, equals the wired partition function of `Λ_n` times `c`. -/
+private lemma inducedBcZ_innerEdgeFinset_of_bcWeight (d n : ℕ) {p q c : ℝ}
+    {C : SimpleGraph (boxVerts d (n + 1))} [DecidableRel C.Adj]
+    (hw : ∀ ω, bcWeight (boxGraph d (n + 1)) C p q (crossExt d n ω)
+      = wiredFkWeight (boxGraph d n) (boxBoundary d n) p q ω * c) :
+    inducedBcZ (boxGraph d (n + 1)) C p q (innerEdgeFinset d n) (fun _ => false)
+      = wiredFkZ (boxGraph d n) (boxBoundary d n) p q * c := by
   rw [inducedBcZ, condFibre_eq_image_crossExt,
     Finset.sum_image (fun a _ b _ h => by
       have := congrArg (innerRestrict d n) h
       rwa [innerRestrict_crossExt, innerRestrict_crossExt] at this),
     wiredFkZ, Finset.sum_mul]
-  exact Finset.sum_congr rfl (fun ω _ => bcWeight_crossExt d n ω)
+  exact Finset.sum_congr rfl (fun ω _ => hw ω)
+
+lemma inducedBcZ_innerEdgeFinset (d n : ℕ) {p q : ℝ} :
+    inducedBcZ (boxGraph d (n + 1))
+        (StatMech.Lattice.boundaryCliqueGraph (innerBdry d n)) p q
+        (innerEdgeFinset d n) (fun _ => false)
+      = wiredFkZ (boxGraph d n) (boxBoundary d n) p q * crossShift d n p q :=
+  inducedBcZ_innerEdgeFinset_of_bcWeight d n (fun ω => bcWeight_crossExt d n ω)
 
 /--
 **Domain Markov property for the wired box measure.** Conditioned on every edge outside `Λ_n` being
@@ -634,61 +642,20 @@ lemma inner_reachable_of_crossWiredGraphAdd (d n : ℕ)
     (ω : ConfigSpace (Sym2 (boxVerts d n))) {D : SimpleGraph (boxVerts d (n + 1))}
     (hD : IsAnnulusWiring d n D) {x y : boxVerts d n}
     (h : (crossWiredGraphAdd d n ω D).Reachable (boxVertIncl d n x) (boxVertIncl d n y)) :
-    (innerWiredGraph d n ω).Reachable x y := by
-  rw [SimpleGraph.reachable_iff_reflTransGen] at h
-  suffices H : ∀ w : boxVerts d (n + 1),
-      Relation.ReflTransGen (crossWiredGraphAdd d n ω D).Adj (boxVertIncl d n x) w →
-        ∀ (hw : IsInnerVert d n w),
-          (innerWiredGraph d n ω).Reachable x ⟨(w : Site d), hw⟩ by
-    have := H (boxVertIncl d n y) h (isInnerVert_boxVertIncl d n y)
-    convert this using 2
-    rfl
-  intro w hw hwinner
-  induction hw with
-  | refl =>
-      have : (⟨(boxVertIncl d n x : Site d), hwinner⟩ : boxVerts d n) = x := by
-        apply Subtype.ext; rfl
-      rw [this]
-  | @tail u w hux hadj ih =>
-      have huinner : IsInnerVert d n u :=
-        crossWiredGraphAdd_reachable_inner d n ω hD (isInnerVert_boxVertIncl d n x)
-          (SimpleGraph.reachable_iff_reflTransGen .. |>.mpr hux)
-      have ihu := ih huinner
-      have hue : u = boxVertIncl d n ⟨(u : Site d), huinner⟩ := by apply Subtype.ext; rfl
-      have hwe : w = boxVertIncl d n ⟨(w : Site d), hwinner⟩ := by apply Subtype.ext; rfl
-      have hadj' : (crossWiredGraphAdd d n ω D).Adj
-          (boxVertIncl d n ⟨(u : Site d), huinner⟩)
-          (boxVertIncl d n ⟨(w : Site d), hwinner⟩) := by rw [← hue, ← hwe]; exact hadj
-      have hstep := (crossWiredGraphAdd_adj_boxVertIncl d n ω hD
-        ⟨(u : Site d), huinner⟩ ⟨(w : Site d), hwinner⟩).mp hadj'
-      exact ihu.trans hstep.reachable
+    (innerWiredGraph d n ω).Reachable x y :=
+  reachable_of_reachable_image (boxVertIncl_injective d n)
+    (fun x w hxw => (isInnerVert_iff_range d n w).mp
+      (crossWiredGraphAdd_adj_inner_right d n ω hD (isInnerVert_boxVertIncl d n x) hxw))
+    (fun x y hxy => (crossWiredGraphAdd_adj_boxVertIncl d n ω hD x y).mp hxy) h
 
 lemma annulus_reachable_of_crossWiredGraphAdd (d n : ℕ)
     (ω : ConfigSpace (Sym2 (boxVerts d n))) {D : SimpleGraph (boxVerts d (n + 1))}
     (hD : IsAnnulusWiring d n D) {a b : AnnulusVert d n}
     (h : (crossWiredGraphAdd d n ω D).Reachable a.1 b.1) :
-    (annulusSubgraph d n D).Reachable a b := by
-  rw [SimpleGraph.reachable_iff_reflTransGen] at h
-  suffices H : ∀ w : boxVerts d (n + 1),
-      Relation.ReflTransGen (crossWiredGraphAdd d n ω D).Adj a.1 w →
-        ∀ (hw : ¬ IsInnerVert d n w),
-          (annulusSubgraph d n D).Reachable a ⟨w, hw⟩ by
-    have hb := H b.1 h b.2
-    have : (⟨b.1, b.2⟩ : AnnulusVert d n) = b := Subtype.ext rfl
-    rwa [this] at hb
-  intro w hw hwannulus
-  induction hw with
-  | refl =>
-      have : (⟨a.1, hwannulus⟩ : AnnulusVert d n) = a := Subtype.ext rfl
-      rw [this]
-  | @tail u w hau hadj ih =>
-      have huannulus : ¬ IsInnerVert d n u :=
-        crossWiredGraphAdd_reachable_annulus d n ω hD a.2
-          (SimpleGraph.reachable_iff_reflTransGen .. |>.mpr hau)
-      have ihu := ih huannulus
-      have hstep := (crossWiredGraphAdd_adj_annulus d n ω D
-        ⟨u, huannulus⟩ ⟨w, hwannulus⟩).mp hadj
-      exact ihu.trans hstep.reachable
+    (annulusSubgraph d n D).Reachable a b :=
+  reachable_of_reachable_image Subtype.val_injective
+    (fun a w haw => ⟨⟨w, crossWiredGraphAdd_reachable_annulus d n ω hD a.2 haw.reachable⟩, rfl⟩)
+    (fun a b hab => (crossWiredGraphAdd_adj_annulus d n ω D a b).mp hab) h
 
 /-- The inclusion of the wired open graph of `Λ_n` into `crossWiredGraphAdd`. -/
 def innerWiredHomAdd (d n : ℕ) (ω : ConfigSpace (Sym2 (boxVerts d n)))
@@ -828,13 +795,8 @@ lemma inducedBcZ_innerEdgeFinset_add (d n : ℕ) {p q : ℝ}
     inducedBcZ (boxGraph d (n + 1))
         (StatMech.Lattice.boundaryCliqueGraph (innerBdry d n) ⊔ D) p q
         (innerEdgeFinset d n) (fun _ => false)
-      = wiredFkZ (boxGraph d n) (boxBoundary d n) p q * crossShiftAdd d n p q D := by
-  rw [inducedBcZ, condFibre_eq_image_crossExt,
-    Finset.sum_image (fun a _ b _ h => by
-      have := congrArg (innerRestrict d n) h
-      rwa [innerRestrict_crossExt, innerRestrict_crossExt] at this),
-    wiredFkZ, Finset.sum_mul]
-  exact Finset.sum_congr rfl (fun ω _ => bcWeight_crossExt_add d n ω hD)
+      = wiredFkZ (boxGraph d n) (boxBoundary d n) p q * crossShiftAdd d n p q D :=
+  inducedBcZ_innerEdgeFinset_of_bcWeight d n (fun ω => bcWeight_crossExt_add d n ω hD)
 
 lemma condBcProb_crossExt_eq_wiredFkProb_add (d n : ℕ) {p q : ℝ}
     (_hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) (ω : ConfigSpace (Sym2 (boxVerts d n)))
