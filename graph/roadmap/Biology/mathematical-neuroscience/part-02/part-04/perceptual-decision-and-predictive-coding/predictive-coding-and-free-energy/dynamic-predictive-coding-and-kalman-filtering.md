@@ -23,14 +23,16 @@ with updated posterior precision $P_{t|t}^{-1} = P_{t|t-1}^{-1} + C^\top R^{-1} 
 
 ## Proof depends on
 
+
 - [Exactness of Gaussian variational free-energy minimization in linear-Gaussian models](linear-gaussian-exact-variational-posterior.md)
 - [Precision-weighted prediction-error message passing as free-energy gradient flow](precision-weighted-prediction-error-dynamics.md)
+- [One-step conditional mean and covariance under linear dynamics](linear-kalman-prediction-step.md)
 
 ## Expansion
 
-1. Formulate the recursive filtering joint density as the product of likelihood $\mathcal{N}(y_t; C x_t, R)$ and predicted prior $\mathcal{N}(x_t; \hat{x}_{t|t-1}, P_{t|t-1})$, then apply exact linear-Gaussian free-energy minimization.
-2. Verify via the Woodbury identity that $K_t = P_{t|t} C^\top R^{-1}$ and propagate the linear-Gaussian prediction step $\hat{x}_{t+1|t} = A\hat{x}_{t|t}$ and $P_{t+1|t} = A P_{t|t} A^\top + Q$.
-3. Take the $\Delta t \to 0^+$ limit to obtain the continuous-time Kalman–Bucy filtering SDE and matrix Riccati covariance ODE, and connect to Friston's generalized-coordinates predictive coding.
+1. Given the observations before time $t$, factor the joint density of the current state and observation as $\mathcal N(y_t;Cx_t,R)\,\mathcal N(x_t;\hat{x}_{t|t-1},P_{t|t-1})$. Apply the linked exact linear-Gaussian variational minimization result to identify the minimizing filtering belief.
+2. Verify by the Woodbury identity that $K_t=P_{t|t}C^\top R^{-1}$. Use the linked linear prediction result to propagate the posterior mean and covariance as $\hat{x}_{t+1|t}=A\hat{x}_{t|t}$ and $P_{t+1|t}=AP_{t|t}A^\top+Q$.
+3. Specify the time-step scaling of the transition and of the process and observation noises. Justify the $\Delta t\to0^+$ limit that gives the Kalman–Bucy filtering SDE and matrix Riccati covariance ODE. Relate the resulting precision-weighted observation innovation to Friston’s generalized-coordinate prediction errors, specifying the assumptions under which the comparison is valid.
 
 ## Sources
 
