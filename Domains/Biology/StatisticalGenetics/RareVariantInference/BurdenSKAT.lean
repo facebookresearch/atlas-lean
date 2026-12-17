@@ -294,8 +294,7 @@ theorem isHermitian_skatKernel : (skatKernel G w).IsHermitian := by
 
 omit [Fintype n] [DecidableEq n] in
 /-- With nonnegative weights the SKAT kernel is positive semidefinite. -/
-theorem posSemidef_skatKernel [Finite n] (hw : 0 ≤ w) : (skatKernel G w).PosSemidef := by
-  have := Fintype.ofFinite n
+theorem posSemidef_skatKernel (hw : 0 ≤ w) : (skatKernel G w).PosSemidef := by
   simpa [skatKernel, conjTranspose_eq_transpose_of_trivial] using
     (PosSemidef.diagonal hw).mul_mul_conjTranspose_same G
 

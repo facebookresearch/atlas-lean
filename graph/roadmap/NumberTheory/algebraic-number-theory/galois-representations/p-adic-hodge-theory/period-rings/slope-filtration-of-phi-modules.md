@@ -12,3 +12,4 @@ The filtration $(D^\mu)$ is the slope filtration of $D$.
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §8.2.2, the definitions of $\varphi_{h,d}$, $M_{h,d}$ and $D^\mu$ before Proposition 8.27, and Proposition 8.27 with its proof, p. 201; Lemma 8.28 (1), whose proof in §8.2.2 derives it from Proposition 8.27 (2), p. 201.
+- The statement rests only on Fontaine–Ouyang's book draft, cited above as context; it would be settled by Fontaine's Exposé III in Astérisque 223 (1994) (locator to be checked) or Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63.

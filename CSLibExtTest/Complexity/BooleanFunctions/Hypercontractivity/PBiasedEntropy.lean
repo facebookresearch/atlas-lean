@@ -94,7 +94,7 @@ example : 2 * Real.log (4 / 3) ≤ Real.log 2 := by
 
 example : 2 * 1 * Real.log (1 / (1 / 2 : ℝ)) ≤ 4 :=
   pen_logGain_assembly (V := 1) (D := 1 / 2) (T := 4) (δ := 1 / 2) (L := 2) (pp := 1 / 4) (M := 1)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num; linarith [Real.log_two_lt_d9]) (by norm_num) (by norm_num)
 
 example : (∑ S ∈ Finset.univ.erase (∅ : Finset (Fin 1)),

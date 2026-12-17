@@ -6,7 +6,7 @@ The page assumes that formulas are coded by natural numbers through a coding com
 
 ## Remarks
 
-The source states: "The results of this paper are as follows: (i) the satisfiability problem for $\mathcal{B}c$ over $\mathsf{RCP}(\mathbb{R}^n)$ is undecidable for all $n \geq 2$" (p. A:2), "we show in Sec. 4 that $\mathcal{C}c$, $\mathcal{C}c^\circ$ and $\mathcal{B}c$ (but not $\mathcal{B}c^\circ$) are r.e.-hard over $\mathsf{RCP}(\mathbb{R}^n)$, for all $n \geq 2$." (p. A:6), "For all $n \geq 1$, the Euclidean space $\mathbb{R}^n$ is (obviously) locally connected and (much less obviously) unicoherent [Kuratowski 1928]." (p. A:7), and "Evidently, $(\mathbb{R}^n, \mathsf{RCP}(\mathbb{R}^n))$ is finitely decomposible, since any product of half-spaces is connected." (p. A:8). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
+Among its results the source lists (i) undecidability of satisfiability for $\mathcal{B}c$ over $\mathsf{RCP}(\mathbb{R}^n)$ for every $n \geq 2$ (p. A:2), and it announces that its Section 4 proves $\mathcal{C}c$, $\mathcal{C}c^\circ$ and $\mathcal{B}c$, but not $\mathcal{B}c^\circ$, r.e.-hard over $\mathsf{RCP}(\mathbb{R}^n)$ for every $n \geq 2$ (p. A:6). It remarks that every Euclidean space $\mathbb{R}^n$ with $n \geq 1$ is locally connected, which is obvious, and unicoherent, which is far less so [Kuratowski 1928] (p. A:7), and that $(\mathbb{R}^n, \mathsf{RCP}(\mathbb{R}^n))$ is evidently finitely decomposible, a product of half-spaces being always connected (p. A:8). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
 
 ## Depends on
 
