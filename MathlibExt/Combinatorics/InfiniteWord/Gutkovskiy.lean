@@ -160,7 +160,7 @@ public theorem gutkovskiy_step (n : ℕ) :
 
 /-- If `g (2 * k + g k) = 2 * k`, then `g (2 * k + g k + d) = 2 * k + d` for `d ≤ 2`: the
 next two recurrence calls both read `g k`. -/
-public theorem gutkovskiy_at_digit_of_even (k : ℕ)
+private theorem gutkovskiy_at_digit_of_even (k : ℕ)
     (h : gutkovskiy (2 * k + gutkovskiy k) = 2 * k) (d : ℕ) (hd : d ≤ 2) :
     gutkovskiy (2 * k + gutkovskiy k + d) = 2 * k + d := by
   let t := 2 * k + gutkovskiy k
