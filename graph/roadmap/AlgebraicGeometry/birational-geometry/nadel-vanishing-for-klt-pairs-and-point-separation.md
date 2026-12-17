@@ -61,10 +61,15 @@ bundle on a compact complex manifold, with other constants (Theorems 0.1 and 0.3
 
 ## Depends on
 
+
 - [Multiplier ideal of an effective Q-divisor](multiplier-ideal-of-a-q-divisor.md)
 - [Nef and big line bundles](nef-and-big-line-bundles.md)
+- [Multiplier ideal of a normal pair on a log resolution](multiplier-ideal-of-a-normal-pair.md)
+- [Simple normal crossing divisor](simple-normal-crossing-divisor.md)
+- [Is Klt](../not-yet-classified/log-pairs/is-klt.md)
 
 ## Proof depends on
+
 
 - [Kawamata–Viehweg vanishing theorem](kawamata-viehweg-vanishing-theorem.md)
 - [Functorial resolution of schemes of finite type in characteristic zero](resolution-of-singularities/functorial-resolution-of-schemes-of-finite-type.md),
@@ -72,6 +77,15 @@ bundle on a compact complex manifold, with other constants (Theorems 0.1 and 0.3
 - [Principalization of ideal sheaves in characteristic zero](resolution-of-singularities/principalization-of-ideal-sheaves.md), for
   making the inverse image of the boundary and the exceptional locus a divisor with simple normal
   crossings
+- [Nadel vanishing for normal pairs](nadel-vanishing-for-normal-pairs.md)
+
+## Expansion
+
+The multiplier-ideal formula for a chosen projective log resolution and Nadel vanishing for that ideal are separate steps. The vanishing uses absolute and birational relative Kawamata–Viehweg vanishing on the resolution, followed by the projection formula and the Leray spectral sequence. Comparing the ideals obtained from different log resolutions is a separate step for the intrinsic definition.
+
+- Expand Kollár’s §6 construction of singular divisors: the reduction to an ample divisor (6.6 and Lemma 6.6.1), the small rescaling that preserves the strict intersection inequalities (6.6.2), and the steps that cut down minimal non-klt centres. These steps are needed for the one-point construction (Theorem 6.4), which makes the pair lc near the chosen point, klt on its punctured neighbourhood, and not klt at the point itself, and for the two-point construction (Theorem 6.5). In the latter, after a possible exchange of the points, the first point must be isolated in the non-klt locus and the pair must fail to be lc at the second.
+- Expand the deduction of point separation (Theorem 5.9). Apply the two-point construction to $(1-\varepsilon)N_0$ so that the remaining $\varepsilon N_0$ is nef and big. Nadel vanishing gives surjectivity onto sections of the line bundle restricted to the multiplier-ideal subscheme. Split off the Artinian component at the isolated point, choose a section generating the line bundle there and zero on the complementary part containing the second point, and lift it to a global section.
+- The corresponding analytic results for ample line bundles on compact complex manifolds use different constants (Angehrn–Siu, Theorems 0.1 and 0.3).
 
 ## Sources
 

@@ -26,3 +26,5 @@ Resolution of singularities and principalization of ideals in characteristic zer
 - [Seshadri constants of points in the plane](seshadri-constants-of-points-in-the-plane/README.md)
 - [Logarithmic Kodaira additivity for negative fibers](negative-fiber-log-kodaira-additivity.md)
 - [Eventual maximal multipoint Seshadri constants on surfaces](eventual-maximal-seshadri-constants.md)
+- [Multiplier ideal of a normal pair on a log resolution](multiplier-ideal-of-a-normal-pair.md)
+- [Nadel vanishing for normal pairs](nadel-vanishing-for-normal-pairs.md)
