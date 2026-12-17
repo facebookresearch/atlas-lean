@@ -30,3 +30,7 @@ Builds on [Exact and wrapped Fukaya categories](../exact-and-wrapped-fukaya-cate
 - [Gluing disjoint vertex pairs in graded chains](graded-chain-vertex-gluing.md)
 - [The graded trivial-extension algebra Q4](q4-trivial-extension.md)
 - [Boundary periods on a moment-map torus in the quartic pencil](quartic-torus-boundary-period.md)
+- [Split-generation from a Dehn-twist product that reverses orientation](orientation-reversing-twist-generation.md)
+- [Split-generation from a Dehn-twist product isotopic to the identity](identity-twist-product-generation.md)
+- [The five pentagram lifts split-generate the genus-two Fukaya category](pentagram-lifts-split-generation.md)
+- [The skyscraper split-generates at an isolated hypersurface singularity](isolated-hypersurface-skyscraper-generation.md)

@@ -27,17 +27,18 @@ identifying the split-closed derived Fukaya category of the genus-$2$ surface wi
 
 ## Proof depends on
 
+
 - [Orlov's equivalence for singularity categories and matrix factorizations](orlov-derived-category-of-singularities-and-matrix-factorizations.md)
 - [Formal $A_\infty$-deformations and Hochschild obstruction theory](../hochschild-calculus-and-calabi-yau-structures/deformations-and-hochschild-obstruction-theory-of-a-infinity-algebras.md)
 - [Seidel's long exact triangle for Lagrangian Dehn twists](../exact-and-wrapped-fukaya-categories/seidel-long-exact-triangle-for-lagrangian-dehn-twists.md)
+- [The five pentagram lifts split-generate the genus-two Fukaya category](pentagram-lifts-split-generation.md)
+- [The skyscraper split-generates at an isolated hypersurface singularity](isolated-hypersurface-skyscraper-generation.md)
 
 ## Expansion
 
-Decomposing Seidel's genus-$2$ HMS theorem into intermediate results requires:
-
-- **Five-fold branched cover and $Z$-equivariant Fukaya category:** presenting $\Sigma_2$ as a $\mathbb Z/5$-cover of the $3$-punctured sphere (pair of pants) and constructing a single split-generating immersed/covering Lagrangian whose endomorphism algebra is a $Z$-equivariant $A_\infty$-deformation of the exterior algebra $\Lambda(\mathbb C^3)$;
-- **Kontsevich formality and finite determinacy (Seidel §2–4):** classifying $Z$-equivariant $A_\infty$-structures on $\Lambda(\mathbb C^3)$ via Hochschild cohomology and proving that the cubic term $-v_1 v_2 v_3$ and degree-$5$ terms $v_1^5 + v_2^5 + v_3^5$ uniquely pin down the $A_\infty$-structure up to quasi-isomorphism;
-- **Matrix factorizations and derived McKay correspondence (Seidel §10–11):** computing the endomorphism $A_\infty$-algebra of the skyscraper sheaf $\mathcal O_0 \in D^\pi_{\mathrm{sing}, Z}(W^{-1}(0))$ via Koszul duality and matching $D^\pi_{\mathrm{sing}, Z}(W^{-1}(0)) \simeq D^\pi_{\mathrm{sing}}(H)$.
+- **Five-fold cover and equivariant Fukaya algebra (§§9–10).** The split-generation result concerns five embedded curves upstairs. Construct the cyclic cover of the sphere with three orbifold points and its unbranched restriction over the three-punctured sphere. Identify the common immersed image of the five curves, compute its Floer endomorphism algebra as the required equivariant $A_\infty$-deformation of $\Lambda(\mathbb C^3)$, and identify the endomorphism algebra of the formal direct sum of the lifts by the semidirect-product construction in (9.3) and (10.6).
+- **Kontsevich formality and finite determinacy (§§3–5).** Relate the filtered equivariant Hochschild deformation problem to formal polyvector fields and establish the finite-determinacy step used in Proposition 5.2. Under Seidel’s degree and symmetry hypotheses, show that the cubic term $-v_1v_2v_3$ and the quintic term $v_1^5+v_2^5+v_3^5$ determine the equivariant $A_\infty$-isomorphism class.
+- **Matrix factorizations and derived McKay (§§11–13).** The skyscraper generation lemma concerns the nonequivariant category. Identify its Koszul matrix-factorization model and compute the transferred endomorphism $A_\infty$-structure. Pass to the equivariant generator by tensoring the skyscraper with the regular representation $\mathbb C[Z]$, rather than using the skyscraper with its natural equivariant structure alone, and justify the resulting semidirect-product model in (12.7). Establish the split-closed McKay equivalence $D^\pi_{\mathrm{sing},Z}(W^{-1}(0))\simeq D^\pi_{\mathrm{sing}}(H)$ from Theorem 13.1.
 
 ## Sources
 
