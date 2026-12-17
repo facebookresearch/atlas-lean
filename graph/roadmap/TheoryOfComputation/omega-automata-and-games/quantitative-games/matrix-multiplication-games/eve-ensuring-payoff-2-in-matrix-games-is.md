@@ -13,11 +13,20 @@ The proof yields, from a two-counter machine $M$, non-negative integer games in 
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Paired exponential encoding of a counter](paired-counter-encoding.md)
+- [Reset matrices for the non-negative counter simulation](nonnegative-simulation-resets.md)
+- [An invalid counter branch reduces the next reset scale](false-counter-branch-loses-growth.md)
+- [A state reset annihilates a product with zero state columns](state-reset-zero-state-columns.md)
 
 ## Expansion
 
-The reduction follows the integer case: Eve simulates a two-counter machine and Adam can detect a cheat and reset the product. With non-negative matrices the punishment cannot cancel the product, so the simulation is weaker (Lemma 4 of the source): if the machine halts then Adam has a strategy keeping the payoff below $2$ against every strategy of Eve, and otherwise Eve has a strategy ensuring payoff at least $2$ against every strategy of Adam. Deciding whether Eve's guaranteed payoff is below $2$ would therefore decide the halting problem for two-counter machines.
+The paired encoding and reset maps describe the local mechanics of the reduction. Non-negative matrices cannot use cancellation as in the signed construction: a false counter branch lowers the scale copied by a counter reset, and a state reset erases the product when its state columns are zero.
+
+The full simulation argument must establish that Eve's faithful moves preserve the control state and both encoded counters, that Adam can detect a departure from this simulation, and that a wrong-state move yields the zero state columns needed by the state reset. The counter-branch estimate alone does not establish preservation of the untested counter: the printed zero-branch map swaps that counter's coordinates too.
+
+For a machine that halts from zero counters, justify why Adam can force a violation within a bounded number of rounds after each reset and why the repeated losses give a limsup payoff strictly below $2$ against every Eve strategy. For a machine that runs forever, justify Eve's lower bound of $2$ against arbitrary Adam moves, including resets, and Adam's matching upper bound for value $2$. The halting case does not require determinacy. Finally, show that a decision procedure distinguishing the two payoff guarantees would decide whether a two-counter machine halts from zero counters.
 
 ## Sources
 
