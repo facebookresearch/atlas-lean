@@ -21,3 +21,7 @@ The articles treat curvature through local defining functions, the shape operato
 - [The tangent block of the normal endpoint differential](normal-endpoint-tangent-block.md)
 - [The Gauss–Weingarten formula along a curve](gauss-weingarten-along-a-curve.md)
 - [Symmetry of the vector-valued second fundamental form](second-fundamental-form-symmetry.md)
+- [The quadratic height in tangent coordinates](quadratic-height-hessian.md)
+- [Principal curvatures from the height Hessian](graph-principal-curvatures.md)
+- [Principal lines from the height Hessian](graph-principal-lines.md)
+- [Principal axes of the quadratic contact graph](principal-axes-of-contact.md)
