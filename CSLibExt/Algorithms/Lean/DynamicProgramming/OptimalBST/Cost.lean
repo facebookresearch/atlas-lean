@@ -46,57 +46,6 @@ private theorem fold_count {α : Type v} {β : Type w}
     (List.foldl_assoc (op := fun a b : Nat => a + b) (l := items.map charge)
       (a₁ := count initial) (a₂ := 0))
 
-private theorem interval_write_count [AddCommMonoid R] [LinearOrder R]
-    [IsOrderedAddMonoid R] {n : Nat} (p : Vector R n)
-    (q : Vector R (n + 1))
-    (e₀ w₀ : Vector (Vector R (n + 1)) (n + 1))
-    (roots₀ : Vector (Vector (Option (Fin n)) n) n)
-    (a length : Nat) (hLength : 0 < length) (hEnd : a + length ≤ n)
-    (savedCount : Nat) :
-    have hA : a < n := by omega
-    let b := a + length
-    have hB : b ≤ n := by omega
-    let savedWeight := w₀[a][b - 1] + p[b - 1] + q[b]
-    let cost (r : Fin n) : R :=
-      e₀[a][r.val] + e₀[r.val + 1][b] + savedWeight
-    let firstRoot : Fin n := ⟨a, hA⟩
-    let chosen := scanPrefix cost firstRoot (length - 1) (by dsimp [firstRoot]; omega)
-    let result : Vector (Vector R (n + 1)) (n + 1) ×
-        Vector (Vector R (n + 1)) (n + 1) ×
-        Vector (Vector (Option (Fin n)) n) n × Nat := Id.run do
-      let mut e := e₀
-      let mut w := w₀
-      let mut root := roots₀
-      let mut candidateCount := savedCount
-      w := w.set a (w[a].set b savedWeight)
-      let firstCandidate := e[a][a] + e[a + 1][b] + savedWeight
-      let initialBest : WithTop R :=
-        if (firstCandidate : WithTop R) < ⊤ then firstCandidate else ⊤
-      have finiteInitial : initialBest ≠ ⊤ := by
-        simp [initialBest]
-      let mut best := initialBest.untop finiteInitial
-      let mut selected := firstRoot
-      candidateCount := candidateCount + 1
-      for hr : rootOffset in [:length - 1] do
-        have hRootOffset : rootOffset < length - 1 := hr.2.1
-        let rootIndex := a + rootOffset + 1
-        have hRoot : rootIndex < n := by omega
-        have hLeft : rootIndex < n + 1 := by omega
-        have hRight : rootIndex + 1 < n + 1 := by omega
-        let candidate := e[a][rootIndex] + e[rootIndex + 1][b] + savedWeight
-        if candidate < best then
-          best := candidate
-          selected := ⟨rootIndex, hRoot⟩
-        candidateCount := candidateCount + 1
-      e := e.set a (e[a].set b best)
-      root := root.set a (root[a].set (b - 1) (some selected))
-      return (e, w, root, candidateCount)
-    result.2.2.2 = savedCount + length := by
-  dsimp only
-  have hWrite := interval_write p q e₀ w₀ roots₀ a length hLength hEnd savedCount
-  dsimp only at hWrite
-  exact congrArg (fun state => state.2.2.2) hWrite
-
 private theorem interval_starts_count [AddCommMonoid R] [LinearOrder R]
     [IsOrderedAddMonoid R] {n : Nat} (p : Vector R n)
     (q : Vector R (n + 1))
@@ -150,8 +99,10 @@ private theorem interval_starts_count [AddCommMonoid R] [LinearOrder R]
     (List.range' 0 m).attach (e₀, w₀, roots₀, savedCount)).trans ?_
   · intro state item
     have hItem := List.mem_range'.mp item.property
-    have hStep := interval_write_count p q state.1 state.2.1 state.2.2.1
+    have hWrite := interval_write p q state.1 state.2.1 state.2.2.1
       item.val length hLength (by omega) state.2.2.2
+    dsimp only at hWrite
+    have hStep := congrArg (fun state => state.2.2.2) hWrite
     simpa only [Std.Legacy.Range.forIn'_eq_forIn'_range', Std.Legacy.Range.size,
       Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, yield_if,
       List.forIn'_pure_yield_eq_foldl, pure_bind, Id.run_pure] using hStep
