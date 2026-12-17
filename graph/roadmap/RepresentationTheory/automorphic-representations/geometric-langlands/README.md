@@ -10,3 +10,7 @@ The moduli stack Bun_G of principal G-bundles and Weil's adelic uniformization, 
 - [Arinkin–Gaitsgory categorical geometric Langlands conjecture](categorical-geometric-langlands-conjecture.md)
 - [Fargues–Fontaine curve and classification of G-bundles by B(G)](fargues-fontaine-curve-and-bun-g-classification.md)
 - [Fargues–Scholze geometrization of the local Langlands correspondence](fargues-scholze-geometrization-of-local-langlands.md)
+- [The relative adic Fargues–Fontaine curve](ff-relative-adic-curve.md)
+- [Rational-slope bundles on the Fargues–Fontaine curve](ff-rational-slope-bundles.md)
+- [The algebraic Fargues–Fontaine curve as a Frobenius Proj](ff-algebraic-curve-proj.md)
+- [Banach–Colmez functor of a two-term complex](ff-banach-colmez-two-term-complex.md)
