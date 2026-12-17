@@ -4,3 +4,7 @@ Computable maps whose attractors or physical measures cannot be computed, and th
 
 - [Some computable interval map has a Π₁-complete attractor and a non-computable physical measure](computable-interval-map-with-pi1-complete-attractor.md)
 - [Some computable map of the circle has no computable invariant probability measure](computable-circle-map-without-computable-invariant-measure.md)
+- [A nonempty recursively compact set without computable points](recursive-compact-without-computable-points.md)
+- [A computable bump-sum lift with a prescribed fixed set](computable-bump-sum-circle-lift.md)
+- [Invariant probabilities are carried by the fixed set of a right-moving circle lift](circle-bump-map-invariant-concentration.md)
+- [Recursively closed sets have uniformly computable dense sequences](computable-density-recursively-closed-sets.md)
