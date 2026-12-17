@@ -84,16 +84,16 @@ theorem hS_one : IsTOdd T {1} := by unfold IsTOdd; decide
 /-- The `T`-odd cut `{2}` meets `J` in an odd number of occurrences. -/
 theorem cross_singleton_two : Odd (J.filter fun e =>
     M.ends e ∈ cutEdges M.underlying {2}).card :=
-  (tJoin_mem_dominant M T hTcard J hJjoin).1 {2} hS_two
+  (tJoin_mem_dominant M T J hJjoin).1 {2} hS_two
 
 /-- The `T`-odd cut `{1}` meets `J` in an odd number of occurrences. -/
 theorem cross_singleton_one : Odd (J.filter fun e =>
     M.ends e ∈ cutEdges M.underlying {1}).card :=
-  (tJoin_mem_dominant M T hTcard J hJjoin).1 {1} hS_one
+  (tJoin_mem_dominant M T J hJjoin).1 {1} hS_one
 
 /-- The multiplicity vector of `J` lies in the dominant. -/
 theorem mem_dominant : multiplicityVector J ∈ dominant M T :=
-  (tJoin_mem_dominant M T hTcard J hJjoin).2
+  (tJoin_mem_dominant M T J hJjoin).2
 
 /-- The `T`-odd cut `{2}` has weight at least one. -/
 theorem weight_singleton_two : 1 ≤ ∑ e : Fin 2, if M.ends e ∈ cutEdges M.underlying {2}

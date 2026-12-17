@@ -13,7 +13,7 @@ on $\Omega = \{0 \le S \le 1,\ u \ge 0,\ 0 \le w \le w_0\}$, which is well posed
 **Clogged state.** $E_w$ is locally exponentially stable if $\beta < g(1)$ and a saddle with stable manifold $\{w = w_0\}$ if $\beta > g(1)$.
 
 - **Lemma 4.1.** If $E_w$ is locally exponentially stable, then $E_0$ is unstable.
-- **Lemma 4.2.** If a solution of the original system reaches the clogged state, it does so in finite time.
+- **Lemma 4.2.** If $\beta<g(1)$ and a solution of the rescaled system converges to the clogged state, the original system reaches the clogged state in finite time.
 - **Theorem 4.3.** If $f(1) - \alpha < 1$ and $\beta > 0$ is sufficiently small, then $E_w$ attracts all interior solutions of the rescaled system.
 
 Thus washout is decided by the $2\times2$ linearization $M = \begin{pmatrix} A & \beta \\ \alpha & B\end{pmatrix}$ of the planktonic-wall exchange, while weak sloughing ($\beta < g(1)$) lets the biofilm grow to capacity, where the dilution rate blows up and the reactor clogs in finite time.

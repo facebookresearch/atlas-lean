@@ -29,9 +29,9 @@ Reuses the shared strict-order bundle.
 It also proves that a social choice function is strategy-proof if and only if it is single-voter
 monotone, and, with finitely many voters, if and only if it is Maskin monotone
 (`isStrategyProof_iff_monotone`). Strategy-proofness gives Maskin monotonicity by changing the
-voters' rankings one at a time (`IsStrategyProof.isMaskinMonotone`). Conversely, if a voter gains
-by a misreport, moving the new outcome to the top of its true ranking, just above the old outcome,
-keeps both outcomes under Maskin monotonicity, which is impossible.
+voters' rankings one at a time (`IsStrategyProof.isMaskinMonotone`). Conversely
+(`IsMaskinMonotone.isStrategyProof`), if a voter gains by a misreport, moving the new outcome to
+the top of its true ranking keeps both outcomes under Maskin monotonicity, which is impossible.
 -/
 
 /-- **Strict preference orders for the Gibbard–Satterthwaite theorem.** A strict total order on a
@@ -809,49 +809,6 @@ private theorem isStrategyProof_of_isSingleVoterMonotone {Alt Voter : Type*}
   have hne : F p₁ ≠ F p₂ := fun heq => (p₁ i).irrefl _ (heq ▸ hlt)
   exact sto_asymm (p₁ i) hlt (h p₁ p₂ i hd hne).1
 
--- Strategy-proofness from Maskin monotonicity. If voter `i` gains by reporting `p₂ i`, moving
--- `F p₂` to the top of its true ranking, just above `F p₁`, keeps both outcomes by Maskin
--- monotonicity, so they agree.
-private theorem isStrategyProof_of_isMaskinMonotone {Alt Voter : Type*}
-    {F : SocialChoiceFunction Alt Voter} (h : IsMaskinMonotone F) : IsStrategyProof F := by
-  classical
-  intro p₁ i p₂ hd hlt
-  set a := F p₁
-  set b := F p₂
-  have hab : b ≠ a := sto_ne_of_lt (p₁ i) hlt
-  have ha : a ∈ ({a, b} : Finset Alt) := Finset.mem_insert_self a {b}
-  have hb : b ∈ ({a, b} : Finset Alt) := Finset.mem_insert_of_mem (Finset.mem_singleton_self b)
-  let q : Profile Alt Voter := Function.update p₁ i (raiseOrder (p₁ i) {a, b})
-  have hqi : q i = raiseOrder (p₁ i) {a, b} := Function.update_self ..
-  have hqj : ∀ j, j ≠ i → q j = p₁ j := fun j hj => Function.update_of_ne hj ..
-  -- From `p₂`: the new ranking of `i` puts `b` above every other alternative.
-  have h2 : F q = b := by
-    refine h p₂ q fun j c hc => ?_
-    by_cases hj : j = i
-    · subst hj
-      rw [hqi]
-      have hcb : c ≠ b := (sto_ne_of_lt (p₂ j) hc).symm
-      by_cases hca : c = a
-      · rw [hca]
-        exact (raise_preserve_inside (p₁ j) {a, b} hb ha).mpr hlt
-      · exact raise_mem_top (p₁ j) {a, b} hb (by simp [hca, hcb])
-    · rw [hqj j hj, hd j hj]
-      exact hc
-  -- From `p₁`: the new ranking of `i` keeps `a` above every alternative other than `a` and `b`.
-  have h1 : F q = a := by
-    refine h p₁ q fun j c hc => ?_
-    by_cases hj : j = i
-    · subst hj
-      rw [hqi]
-      have hca : c ≠ a := (sto_ne_of_lt (p₁ j) hc).symm
-      have hcb : c ≠ b := by
-        rintro rfl
-        exact sto_asymm (p₁ j) hlt hc
-      exact raise_mem_top (p₁ j) {a, b} ha (by simp [hca, hcb])
-    · rw [hqj j hj]
-      exact hc
-  exact hab (h2.symm.trans h1)
-
 /--
 **Strategy-proofness is equivalent to single-voter and Maskin monotonicity.** Let $F$ be a
 resolute social choice function on profiles of strict preference orders over a type of
@@ -876,7 +833,7 @@ theorem isStrategyProof_iff_monotone {Alt Voter : Type*} (F : SocialChoiceFuncti
     (IsStrategyProof F ↔ IsSingleVoterMonotone F) ∧
       (Finite Voter → (IsStrategyProof F ↔ IsMaskinMonotone F)) :=
   ⟨⟨isSingleVoterMonotone_of_isStrategyProof, isStrategyProof_of_isSingleVoterMonotone⟩,
-    fun _ => ⟨IsStrategyProof.isMaskinMonotone, isStrategyProof_of_isMaskinMonotone⟩⟩
+    fun _ => ⟨IsStrategyProof.isMaskinMonotone, IsMaskinMonotone.isStrategyProof⟩⟩
 
 end MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted
 end

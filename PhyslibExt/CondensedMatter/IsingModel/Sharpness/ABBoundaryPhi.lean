@@ -299,7 +299,7 @@ set_option linter.unusedDecidableInType false in
 set_option linter.unusedFintypeInType false in
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 lemma abb_connEvent_univ_dependsOn_edges {V : Type*}
-    [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (G : SimpleGraph V)
     (D : Finset (Sym2 V))
     (hD : ∀ a b, G.Adj a b → s(a, b) ∈ D) (o x : V) :
     StatMech.DependsOn (connEvent G Set.univ o {x})

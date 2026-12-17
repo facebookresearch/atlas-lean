@@ -106,7 +106,7 @@ lemma ons_decCycle_exists_external
   exact ⟨d, hdata.1⟩
 
 lemma ons_decCycle_root_at_external
-    {L : ℕ} [Fact (2 < L)] {v : ons_Dart L}
+    {L : ℕ} {v : ons_Dart L}
     (p : (ons_decGraph L).Walk v v) (hp : p.IsCycle)
     (d : ons_Dart L)
     (hd : s(d, ons_dartRev L d) ∈ p.edges.toFinset) :

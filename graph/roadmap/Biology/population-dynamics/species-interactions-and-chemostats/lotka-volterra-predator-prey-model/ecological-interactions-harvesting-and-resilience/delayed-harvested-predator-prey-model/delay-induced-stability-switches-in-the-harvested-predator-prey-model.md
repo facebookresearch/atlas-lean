@@ -20,7 +20,7 @@ $$
 
 **Theorem.**
 
-1. *(No delay.)* For $\tau=0$, $E^*$ is locally asymptotically stable iff $a_1+a_3>0$ and $a_2+a_4>0$.
+1. *(No delay.)* For $\tau=0$, every characteristic root has negative real part iff $a_1+a_3>0$ and $a_2+a_4>0$; $E^*$ is then locally asymptotically stable.
 2. *(Crossing frequencies.)* Assume the $\tau=0$ conditions. Then $\lambda=0$ is never a root, and $\lambda=\pm i\omega$ ($\omega>0$) is a root for some $\tau$ iff $u=\omega^2$ is a positive root of
 
 $$
