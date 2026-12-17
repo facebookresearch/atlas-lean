@@ -44,7 +44,7 @@ Follow Lai–Zhou's Sections 2–5. Construct the rational functions and shifted
     $$
 
     $\nu_0(x)=\min_{y\in\mathbb R}\nu(x,y)$; and $\Phi_n=\prod p^{\nu_0(n/p)}$, the product over primes $p$ with $\sqrt{3(2m_1+m_2)n}<p\le(m_2-2\delta_{\min})n$ (Lai and Zhou, 2021, arXiv:2103.00904v2, §3, Lemma 3.1, p. 3).
-- Prove that for even $n\ge s^2$, $1\le i\le s+1$ and $\delta_{\min}n\le k\le(m_2-\delta_{\min})n$, $\Phi_n^{-1}D_{(m_2-2\delta_{\min})n}^{\,s+1-i}\,a_{i,k}\in\mathbb Z$ (Lai and Zhou, 2021, arXiv:2103.00904v2, §3, Lemma 3.1 and its proof, pp. 3–5).
+- Prove that for even $n\ge s^2$, $1\le i\le s+1$ and $\delta_{\min}n\le k\le(m_2-\delta_{\min})n$, $\Phi_n^{-1}D_{(m_2-2\delta_{\min})n}^{\,s+1-i}\,a_{i,k}\in\mathbb Z$ (stated without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, §3, Lemma 3.1 and its proof, pp. 3–5).
 - Prove that for even $n\ge s^2$ the numbers $\Phi_n^{-1}D_{(m_2-2\delta_{\min})n}^{\,s+1-i}\rho_i$ (odd $3\le i\le s$), $\Phi_n^{-1}D_{(m_2-2\delta_{\min})n}^{\,s+1}\rho_{0,\theta}$ ($\theta\in\mathcal Z\setminus\{1\}$) and $\Phi_n^{-1}\prod_{j=1}^{s+1}D_{\max\{(m_2-2\delta_{\min})n,(m_2-\delta_j)n\}+1}\,\rho_{0,1}$ are integers (Lai and Zhou, 2021, arXiv:2103.00904v2, §3, Lemma 3.2 and its proof, pp. 5–6).
 - Prove that $\lim_{n\to\infty}\frac1n\log\Phi_n=\int_0^1\nu_0(x)\,d\psi(x)+\int_0^{1/(m_2-2\delta_{\min})}\nu_0(x)\,d(1/x)$, with $\psi$ the digamma function (stated without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, §4, Lemma 4.1, p. 6).
 - Define, for real $X>0$,
