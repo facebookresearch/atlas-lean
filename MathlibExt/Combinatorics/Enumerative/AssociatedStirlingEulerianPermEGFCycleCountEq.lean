@@ -110,14 +110,14 @@ private theorem permEGF_zeroCycles {R : Type*} [CommRing R] [Algebra ℚ R]
     simp
 
 private theorem markedBlock_label {n : ℕ} (p : Equiv.Perm (Fin (n + 1))) :
-    insert (Fin.last n) ((blockLabel p).map Fin.castSuccEmb) =
-      orbitFinset p (Fin.last n) := by
+    insert (Fin.last n) ((lastCycleLabel p).map Fin.castSuccEmb) =
+      sameCycleFinset p (Fin.last n) := by
   ext x
   refine Fin.lastCases ?_ (fun y => ?_) x
   · exact iff_of_true (Finset.mem_insert_self _ _)
-      (mem_orbitFinset.mpr (Equiv.Perm.SameCycle.refl _ _))
+      (mem_sameCycleFinset.mpr (Equiv.Perm.SameCycle.refl _ _))
   · classical
-    simp [blockLabel, mem_orbitFinset, Fin.castSucc_ne_last]
+    simp [lastCycleLabel, mem_sameCycleFinset, Fin.castSucc_ne_last]
 
 private theorem orderEmbOfFin_orderIsoOfFin_symm {N a : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (x : Fin N) (hx : x ∈ s) :
@@ -142,7 +142,7 @@ private theorem splice_sameCycle_left {N a b : ℕ} (s : Finset (Fin N))
     (spliceBlocks s ha hb p q).SameCycle (s.orderEmbOfFin ha u)
         (s.orderEmbOfFin ha v) ↔
       p.SameCycle u v := by
-  simp only [← mem_orbitFinset, ← spliceBlocks_orbit_left s ha hb p q u,
+  simp only [← mem_sameCycleFinset, ← spliceBlocks_orbit_left s ha hb p q u,
     Finset.mem_map]
   constructor
   · rintro ⟨w, hw, hwu⟩
@@ -157,7 +157,7 @@ private theorem splice_sameCycle_right {N a b : ℕ} (s : Finset (Fin N))
     (spliceBlocks s ha hb p q).SameCycle (sᶜ.orderEmbOfFin hb u)
         (sᶜ.orderEmbOfFin hb v) ↔
       q.SameCycle u v := by
-  simp only [← mem_orbitFinset, ← spliceBlocks_orbit_right s ha hb p q u,
+  simp only [← mem_sameCycleFinset, ← spliceBlocks_orbit_right s ha hb p q u,
     Finset.mem_map]
   constructor
   · rintro ⟨w, hw, hwu⟩
@@ -360,7 +360,7 @@ private theorem joinChoice_orbit {n j : ℕ}
     (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
     (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j)))
     (hp : ∀ x y, p.SameCycle x y) :
-    orbitFinset (joinChoice t p q) (Fin.last n) =
+    sameCycleFinset (joinChoice t p q) (Fin.last n) =
       insert (Fin.last n) (t.val.map Fin.castSuccEmb) := by
   have hmem : Fin.last n ∉ t.val.map Fin.castSuccEmb := by
     simp [Finset.mem_map, Fin.castSucc_ne_last]
@@ -435,9 +435,9 @@ private theorem joinChoice_label_injective {n j l : ℕ}
   have hcalc : insert (Fin.last n) (t.val.map Fin.castSuccEmb) =
       insert (Fin.last n) (u.val.map Fin.castSuccEmb) := calc
     insert (Fin.last n) (t.val.map Fin.castSuccEmb)
-        = orbitFinset (joinChoice t p q) (Fin.last n) :=
+        = sameCycleFinset (joinChoice t p q) (Fin.last n) :=
       (joinChoice_orbit t p q hp).symm
-    _ = orbitFinset (joinChoice u p' q') (Fin.last n) := by rw [h]
+    _ = sameCycleFinset (joinChoice u p' q') (Fin.last n) := by rw [h]
     _ = insert (Fin.last n) (u.val.map Fin.castSuccEmb) :=
       joinChoice_orbit u p' q' hp'
   ext i
@@ -492,9 +492,9 @@ private theorem joinCase_injective (n k : ℕ) :
 private theorem joinCase_surjective (n k : ℕ) :
     Function.Surjective (joinCase (n := n) (k := k)) := by
   rintro ⟨σ, hσ⟩
-  let t₀ := blockLabel σ
+  let t₀ := lastCycleLabel σ
   let s := insert (Fin.last n) (t₀.map Fin.castSuccEmb)
-  have hs : s = orbitFinset σ (Fin.last n) := markedBlock_label σ
+  have hs : s = sameCycleFinset σ (Fin.last n) := markedBlock_label σ
   have hjn : t₀.card ≤ n := by simpa using Finset.card_le_univ t₀
   let j : ↥(Finset.range (n + 1)) := ⟨t₀.card, Finset.mem_range.mpr (by omega)⟩
   let t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val) :=
@@ -514,15 +514,15 @@ private theorem joinCase_surjective (n k : ℕ) :
       omega
     exact hcard
   have hpres (x : Fin (n + 1)) : σ x ∈ s ↔ x ∈ s := by
-    rw [hs, mem_orbitFinset, mem_orbitFinset, Equiv.Perm.sameCycle_apply_right]
-  let p := restrictBlock s ha σ hpres
-  let q := restrictBlock sᶜ hb σ (fun x =>
+    rw [hs, mem_sameCycleFinset, mem_sameCycleFinset, Equiv.Perm.sameCycle_apply_right]
+  let p := restrictPerm s ha σ hpres
+  let q := restrictPerm sᶜ hb σ (fun x =>
     by simpa only [Finset.mem_compl] using not_congr (hpres x))
-  have hjoin : joinChoice t p q = σ := spliceBlocks_restrictBlock s ha hb σ hpres
+  have hjoin : joinChoice t p q = σ := spliceBlocks_restrictPerm s ha hb σ hpres
   have hp : ∀ x y, p.SameCycle x y := by
     apply (spliceBlocks_orbit_eq_iff s ha hb p q
       (Finset.mem_insert_self (Fin.last n) (t₀.map Fin.castSuccEmb))).mp
-    change orbitFinset (joinChoice t p q) (Fin.last n) = s
+    change sameCycleFinset (joinChoice t p q) (Fin.last n) = s
     exact hjoin.symm ▸ hs.symm
   have hq : cycleQuotientCount q = k := by
     have hsplit : cycleQuotientCount (joinChoice t p q) =
