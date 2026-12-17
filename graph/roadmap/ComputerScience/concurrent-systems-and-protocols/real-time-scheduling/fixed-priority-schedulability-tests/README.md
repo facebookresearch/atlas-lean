@@ -9,3 +9,5 @@
 - [Tightness of the hyperbolic bound](tightness-of-the-hyperbolic-bound.md)
 - [Constrained-deadline sporadic tasks](constrained-deadline-sporadic-tasks.md)
 - [Optimality of deadline-monotonic priorities](optimality-of-deadline-monotonic-priorities.md)
+- [Bounded release jitter](bounded-release-jitter.md)
+- [A deadline miss caused by release jitter](release-jitter-deadline-miss.md)
