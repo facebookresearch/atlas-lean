@@ -297,6 +297,42 @@ private lemma ninePoint_dist_sq (s : Triangle ℝ P) (w : Fin 3 → ℝ) (hw : �
   simp only [hc]
   linear_combination R ^ 2 * (c 0 + c 1 + c 2 + 1 / 2) * hsum
 
+/-- Let `a`, `b`, `c`, `K` be positive reals with `K = a * h₀ = b * h₁ = c * h₂`, where `hᵢ` is
+the height of the triangle `s` from vertex `i`. For a set `signs` of vertices, let `m j` be
+entry `j` of `![a, b, c]`, negated when `j ∈ signs`. If the unnormalized excenter weights for
+`signs` have positive sum, then `0 < ∑ j, m j`, the excenter weights are `m j / ∑ j, m j` and the
+exradius is `K / ∑ j, m j`. -/
+private lemma excenterWeights_eq_signed_sides (s : Triangle ℝ P) (a b c K : ℝ)
+    (signs : Finset (Fin 3)) (m : Fin 3 → ℝ)
+    (hm : ∀ j, m j = (if j ∈ signs then -1 else 1) * ![a, b, c] j)
+    (hK : K = a * s.height 0)
+    (ha_pos : 0 < a) (hb_pos : 0 < b) (hc_pos : 0 < c)
+    (hK_pos : 0 < K)
+    (heq1 : b * s.height 1 = K) (heq2 : c * s.height 2 = K)
+    (hpos : 0 < ∑ j, s.excenterWeightsUnnorm signs j) :
+    0 < ∑ j, m j ∧ (∀ j, s.excenterWeights signs j = m j / ∑ j, m j) ∧
+      s.exradius signs = K / ∑ j, m j := by
+  have hside : ∀ j, 0 < ![a, b, c] j ∧ ![a, b, c] j * s.height j = K := by
+    intro j
+    fin_cases j
+    exacts [⟨ha_pos, hK.symm⟩, ⟨hb_pos, heq1⟩, ⟨hc_pos, heq2⟩]
+  have hu : ∀ j, s.excenterWeightsUnnorm signs j = m j / K := by
+    intro j
+    rw [excenterWeightsUnnorm, hm j, ← (hside j).2]
+    field_simp [(hside j).1.ne', (s.height_pos j).ne']
+  have hsum : ∑ j, s.excenterWeightsUnnorm signs j = (∑ j, m j) / K := by
+    simp only [hu, Finset.sum_div]
+  have hm_pos : 0 < ∑ j, m j := by
+    rw [hsum] at hpos
+    exact (div_pos_iff_of_pos_right hK_pos).mp hpos
+  have hinv_sum : (∑ j, s.excenterWeightsUnnorm signs j)⁻¹ = K / ∑ j, m j := by
+    rw [hsum, inv_div]
+  refine ⟨hm_pos, fun j => ?_, ?_⟩
+  · simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
+    rw [hinv_sum, hu j]
+    field_simp
+  · rw [exradius_eq_abs_inv_sum, hinv_sum, abs_of_pos (by positivity)]
+
 private lemma incenter_weights (s : Triangle ℝ P)
     (a b c K ss : ℝ)
     (hK : K = a * s.height 0)
@@ -310,50 +346,14 @@ private lemma incenter_weights (s : Triangle ℝ P)
      s.excenterWeights ∅ 2 = c / (2 * ss) ∧
      s.inradius = K / (2 * ss) ∧
      0 < ss) := by
-  have hh0 : 0 < s.height 0 := s.height_pos 0
-  have hh1 : 0 < s.height 1 := s.height_pos 1
-  have hh2 : 0 < s.height 2 := s.height_pos 2
-  have hK_ne : K ≠ 0 := ne_of_gt hK_pos
-  have hh0_ne : s.height 0 ≠ 0 := ne_of_gt hh0
-  have hh1_ne : s.height 1 ≠ 0 := ne_of_gt hh1
-  have hh2_ne : s.height 2 ≠ 0 := ne_of_gt hh2
-  have hss_pos : 0 < ss := by rw [hss]; linarith
-  have hinv0 : (s.height 0)⁻¹ = a / K := by
-    rw [hK]
-    field_simp
-  have hinv1 : (s.height 1)⁻¹ = b / K := by
-    have h : K = b * s.height 1 := heq1.symm
-    rw [h]
-    field_simp
-  have hinv2 : (s.height 2)⁻¹ = c / K := by
-    have h : K = c * s.height 2 := heq2.symm
-    rw [h]
-    field_simp
-  have hsum : (∑ i, s.excenterWeightsUnnorm ∅ i) = (2 * ss) / K := by
-    rw [Fin.sum_univ_three]
-    simp only [excenterWeightsUnnorm_empty_apply, hinv0, hinv1, hinv2]
-    rw [hss]
-    field_simp
-  have hinv_sum : (∑ i, s.excenterWeightsUnnorm ∅ i)⁻¹ = K / (2 * ss) := by
-    rw [hsum]
-    field_simp
-  have hw0 : s.excenterWeights ∅ 0 = a / (2 * ss) := by
-    simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
-    rw [hinv_sum, excenterWeightsUnnorm_empty_apply, hinv0]
-    field_simp
-  have hw1 : s.excenterWeights ∅ 1 = b / (2 * ss) := by
-    simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
-    rw [hinv_sum, excenterWeightsUnnorm_empty_apply, hinv1]
-    field_simp
-  have hw2 : s.excenterWeights ∅ 2 = c / (2 * ss) := by
-    simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
-    rw [hinv_sum, excenterWeightsUnnorm_empty_apply, hinv2]
-    field_simp
-  have hr : s.inradius = K / (2 * ss) := by
-    rw [inradius_eq_abs_inv_sum, hinv_sum]
-    rw [abs_of_pos]
-    positivity
-  exact ⟨hw0, hw1, hw2, hr, hss_pos⟩
+  obtain ⟨hT, hw, hr⟩ := excenterWeights_eq_signed_sides s a b c K ∅ ![a, b, c]
+    (by simp) hK ha_pos hb_pos hc_pos hK_pos heq1 heq2 s.sum_excenterWeightsUnnorm_empty_pos
+  have hT_eq : ∑ j, ![a, b, c] j = 2 * ss := by
+    rw [Fin.sum_univ_three, hss]
+    simp
+    ring
+  rw [hT_eq] at hT hw hr
+  exact ⟨hw 0, hw 1, hw 2, hr, by linarith⟩
 
 private lemma ex0_weights (s : Triangle ℝ P)
     (a b c K : ℝ)
@@ -367,59 +367,15 @@ private lemma ex0_weights (s : Triangle ℝ P)
      s.excenterWeights {0} 2 = c / (b + c - a) ∧
      s.exradius {0} = K / (b + c - a) ∧
      0 < b + c - a) := by
-  have hh0 : 0 < s.height 0 := s.height_pos 0
-  have hh1 : 0 < s.height 1 := s.height_pos 1
-  have hh2 : 0 < s.height 2 := s.height_pos 2
-  have hK_ne : K ≠ 0 := ne_of_gt hK_pos
-  have hh0_ne : s.height 0 ≠ 0 := ne_of_gt hh0
-  have hh1_ne : s.height 1 ≠ 0 := ne_of_gt hh1
-  have hh2_ne : s.height 2 ≠ 0 := ne_of_gt hh2
-  have hinv0 : (s.height 0)⁻¹ = a / K := by
-    rw [hK]
-    field_simp
-  have hinv1 : (s.height 1)⁻¹ = b / K := by
-    have h : K = b * s.height 1 := heq1.symm
-    rw [h]
-    field_simp
-  have hinv2 : (s.height 2)⁻¹ = c / K := by
-    have h : K = c * s.height 2 := heq2.symm
-    rw [h]
-    field_simp
-  have hu0 : s.excenterWeightsUnnorm {0} 0 = -((s.height 0)⁻¹) := by
-    simp [excenterWeightsUnnorm]
-  have hu1 : s.excenterWeightsUnnorm {0} 1 = (s.height 1)⁻¹ := by
-    simp [excenterWeightsUnnorm]
-  have hu2 : s.excenterWeightsUnnorm {0} 2 = (s.height 2)⁻¹ := by
-    simp [excenterWeightsUnnorm]
-  have hsum : (∑ i, s.excenterWeightsUnnorm {0} i) = (b + c - a) / K := by
-    rw [Fin.sum_univ_three, hu0, hu1, hu2, hinv0, hinv1, hinv2]
-    field_simp
+  obtain ⟨hT, hw, hr⟩ := excenterWeights_eq_signed_sides s a b c K {0} ![-a, b, c]
+    (by simp [Fin.forall_fin_succ]) hK ha_pos hb_pos hc_pos hK_pos heq1 heq2
+    (s.sum_excenterWeightsUnnorm_singleton_pos 0)
+  have hT_eq : ∑ j, ![-a, b, c] j = b + c - a := by
+    rw [Fin.sum_univ_three]
+    simp
     ring
-  have hsum_pos : 0 < (∑ i, s.excenterWeightsUnnorm {0} i) :=
-    s.sum_excenterWeightsUnnorm_singleton_pos 0
-  have hbca_pos : 0 < b + c - a := by
-    have h : 0 < (b + c - a) / K := by rw [← hsum]; exact hsum_pos
-    exact (div_pos_iff_of_pos_right hK_pos).mp h
-  have hinv_sum : (∑ i, s.excenterWeightsUnnorm {0} i)⁻¹ = K / (b + c - a) := by
-    rw [hsum]
-    field_simp
-  have hw0 : s.excenterWeights {0} 0 = -a / (b + c - a) := by
-    simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
-    rw [hinv_sum, hu0, hinv0]
-    field_simp
-  have hw1 : s.excenterWeights {0} 1 = b / (b + c - a) := by
-    simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
-    rw [hinv_sum, hu1, hinv1]
-    field_simp
-  have hw2 : s.excenterWeights {0} 2 = c / (b + c - a) := by
-    simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
-    rw [hinv_sum, hu2, hinv2]
-    field_simp
-  have hr : s.exradius {0} = K / (b + c - a) := by
-    rw [exradius_eq_abs_inv_sum, hinv_sum]
-    rw [abs_of_pos]
-    positivity
-  exact ⟨hw0, hw1, hw2, hr, hbca_pos⟩
+  rw [hT_eq] at hT hw hr
+  exact ⟨hw 0, hw 1, hw 2, hr, hT⟩
 
 private lemma ex1_weights (s : Triangle ℝ P)
     (a b c K : ℝ)
@@ -433,59 +389,15 @@ private lemma ex1_weights (s : Triangle ℝ P)
      s.excenterWeights {1} 2 = c / (c + a - b) ∧
      s.exradius {1} = K / (c + a - b) ∧
      0 < c + a - b) := by
-  have hh0 : 0 < s.height 0 := s.height_pos 0
-  have hh1 : 0 < s.height 1 := s.height_pos 1
-  have hh2 : 0 < s.height 2 := s.height_pos 2
-  have hK_ne : K ≠ 0 := ne_of_gt hK_pos
-  have hh0_ne : s.height 0 ≠ 0 := ne_of_gt hh0
-  have hh1_ne : s.height 1 ≠ 0 := ne_of_gt hh1
-  have hh2_ne : s.height 2 ≠ 0 := ne_of_gt hh2
-  have hinv0 : (s.height 0)⁻¹ = a / K := by
-    rw [hK]
-    field_simp
-  have hinv1 : (s.height 1)⁻¹ = b / K := by
-    have h : K = b * s.height 1 := heq1.symm
-    rw [h]
-    field_simp
-  have hinv2 : (s.height 2)⁻¹ = c / K := by
-    have h : K = c * s.height 2 := heq2.symm
-    rw [h]
-    field_simp
-  have hu0 : s.excenterWeightsUnnorm {1} 0 = (s.height 0)⁻¹ := by
-    simp [excenterWeightsUnnorm]
-  have hu1 : s.excenterWeightsUnnorm {1} 1 = -((s.height 1)⁻¹) := by
-    simp [excenterWeightsUnnorm]
-  have hu2 : s.excenterWeightsUnnorm {1} 2 = (s.height 2)⁻¹ := by
-    simp [excenterWeightsUnnorm]
-  have hsum : (∑ i, s.excenterWeightsUnnorm {1} i) = (c + a - b) / K := by
-    rw [Fin.sum_univ_three, hu0, hu1, hu2, hinv0, hinv1, hinv2]
-    field_simp
+  obtain ⟨hT, hw, hr⟩ := excenterWeights_eq_signed_sides s a b c K {1} ![a, -b, c]
+    (by simp [Fin.forall_fin_succ]) hK ha_pos hb_pos hc_pos hK_pos heq1 heq2
+    (s.sum_excenterWeightsUnnorm_singleton_pos 1)
+  have hT_eq : ∑ j, ![a, -b, c] j = c + a - b := by
+    rw [Fin.sum_univ_three]
+    simp
     ring
-  have hsum_pos : 0 < (∑ i, s.excenterWeightsUnnorm {1} i) :=
-    s.sum_excenterWeightsUnnorm_singleton_pos 1
-  have hcab_pos : 0 < c + a - b := by
-    have h : 0 < (c + a - b) / K := by rw [← hsum]; exact hsum_pos
-    exact (div_pos_iff_of_pos_right hK_pos).mp h
-  have hinv_sum : (∑ i, s.excenterWeightsUnnorm {1} i)⁻¹ = K / (c + a - b) := by
-    rw [hsum]
-    field_simp
-  have hw0 : s.excenterWeights {1} 0 = a / (c + a - b) := by
-    simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
-    rw [hinv_sum, hu0, hinv0]
-    field_simp
-  have hw1 : s.excenterWeights {1} 1 = -b / (c + a - b) := by
-    simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
-    rw [hinv_sum, hu1, hinv1]
-    field_simp
-  have hw2 : s.excenterWeights {1} 2 = c / (c + a - b) := by
-    simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
-    rw [hinv_sum, hu2, hinv2]
-    field_simp
-  have hr : s.exradius {1} = K / (c + a - b) := by
-    rw [exradius_eq_abs_inv_sum, hinv_sum]
-    rw [abs_of_pos]
-    positivity
-  exact ⟨hw0, hw1, hw2, hr, hcab_pos⟩
+  rw [hT_eq] at hT hw hr
+  exact ⟨hw 0, hw 1, hw 2, hr, hT⟩
 
 private lemma ex2_weights (s : Triangle ℝ P)
     (a b c K : ℝ)
@@ -499,59 +411,15 @@ private lemma ex2_weights (s : Triangle ℝ P)
      s.excenterWeights {2} 2 = -c / (a + b - c) ∧
      s.exradius {2} = K / (a + b - c) ∧
      0 < a + b - c) := by
-  have hh0 : 0 < s.height 0 := s.height_pos 0
-  have hh1 : 0 < s.height 1 := s.height_pos 1
-  have hh2 : 0 < s.height 2 := s.height_pos 2
-  have hK_ne : K ≠ 0 := ne_of_gt hK_pos
-  have hh0_ne : s.height 0 ≠ 0 := ne_of_gt hh0
-  have hh1_ne : s.height 1 ≠ 0 := ne_of_gt hh1
-  have hh2_ne : s.height 2 ≠ 0 := ne_of_gt hh2
-  have hinv0 : (s.height 0)⁻¹ = a / K := by
-    rw [hK]
-    field_simp
-  have hinv1 : (s.height 1)⁻¹ = b / K := by
-    have h : K = b * s.height 1 := heq1.symm
-    rw [h]
-    field_simp
-  have hinv2 : (s.height 2)⁻¹ = c / K := by
-    have h : K = c * s.height 2 := heq2.symm
-    rw [h]
-    field_simp
-  have hu0 : s.excenterWeightsUnnorm {2} 0 = (s.height 0)⁻¹ := by
-    simp [excenterWeightsUnnorm]
-  have hu1 : s.excenterWeightsUnnorm {2} 1 = (s.height 1)⁻¹ := by
-    simp [excenterWeightsUnnorm]
-  have hu2 : s.excenterWeightsUnnorm {2} 2 = -((s.height 2)⁻¹) := by
-    simp [excenterWeightsUnnorm]
-  have hsum : (∑ i, s.excenterWeightsUnnorm {2} i) = (a + b - c) / K := by
-    rw [Fin.sum_univ_three, hu0, hu1, hu2, hinv0, hinv1, hinv2]
-    field_simp
+  obtain ⟨hT, hw, hr⟩ := excenterWeights_eq_signed_sides s a b c K {2} ![a, b, -c]
+    (by simp [Fin.forall_fin_succ]) hK ha_pos hb_pos hc_pos hK_pos heq1 heq2
+    (s.sum_excenterWeightsUnnorm_singleton_pos 2)
+  have hT_eq : ∑ j, ![a, b, -c] j = a + b - c := by
+    rw [Fin.sum_univ_three]
+    simp
     ring
-  have hsum_pos : 0 < (∑ i, s.excenterWeightsUnnorm {2} i) :=
-    s.sum_excenterWeightsUnnorm_singleton_pos 2
-  have habc_pos : 0 < a + b - c := by
-    have h : 0 < (a + b - c) / K := by rw [← hsum]; exact hsum_pos
-    exact (div_pos_iff_of_pos_right hK_pos).mp h
-  have hinv_sum : (∑ i, s.excenterWeightsUnnorm {2} i)⁻¹ = K / (a + b - c) := by
-    rw [hsum]
-    field_simp
-  have hw0 : s.excenterWeights {2} 0 = a / (a + b - c) := by
-    simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
-    rw [hinv_sum, hu0, hinv0]
-    field_simp
-  have hw1 : s.excenterWeights {2} 1 = b / (a + b - c) := by
-    simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
-    rw [hinv_sum, hu1, hinv1]
-    field_simp
-  have hw2 : s.excenterWeights {2} 2 = -c / (a + b - c) := by
-    simp only [excenterWeights, Pi.smul_apply, smul_eq_mul]
-    rw [hinv_sum, hu2, hinv2]
-    field_simp
-  have hr : s.exradius {2} = K / (a + b - c) := by
-    rw [exradius_eq_abs_inv_sum, hinv_sum]
-    rw [abs_of_pos]
-    positivity
-  exact ⟨hw0, hw1, hw2, hr, habc_pos⟩
+  rw [hT_eq] at hT hw hr
+  exact ⟨hw 0, hw 1, hw 2, hr, hT⟩
 
 end WantedAux
 
@@ -649,36 +517,19 @@ theorem Feuerbach_theorem {V P : Type*} [NormedAddCommGroup V]
     rw [hrS]
     field_simp at hdist_in ⊢
     linear_combination (1 / 4) * hdist_in + 2 * (a + b + c) * hRK - h4K2
-  have hw_sum_ex0 := (s.excenterExists_singleton 0).sum_excenterWeights_eq_one
-  have hdist_ex0 := ninePoint_dist_sq s _ hw_sum_ex0
-  rw [← s.excenter_eq_affineCombination {0}] at hdist_ex0
-  rw [hw_ex00, hw_ex01, hw_ex02, ← hc, ← hb, ← ha, ← hR] at hdist_ex0
-  have hT0_ne : (b + c - a) ≠ 0 := ne_of_gt hbca_pos
-  have h_sq_ex0 : (dist s.ninePointCircle.center (s.excenter {0})) ^ 2 =
-      (R / 2 + s.exradius {0}) ^ 2 := by
-    rw [hr_ex0]
-    field_simp at hdist_ex0 ⊢
-    linear_combination (1 / 4) * hdist_ex0 - 2 * (b + c - a) * hRK - h4K2
-  have hw_sum_ex1 := (s.excenterExists_singleton 1).sum_excenterWeights_eq_one
-  have hdist_ex1 := ninePoint_dist_sq s _ hw_sum_ex1
-  rw [← s.excenter_eq_affineCombination {1}] at hdist_ex1
-  rw [hw_ex10, hw_ex11, hw_ex12, ← hc, ← hb, ← ha, ← hR] at hdist_ex1
-  have hT1_ne : (c + a - b) ≠ 0 := ne_of_gt hcab_pos
-  have h_sq_ex1 : (dist s.ninePointCircle.center (s.excenter {1})) ^ 2 =
-      (R / 2 + s.exradius {1}) ^ 2 := by
-    rw [hr_ex1]
-    field_simp at hdist_ex1 ⊢
-    linear_combination (1 / 4) * hdist_ex1 - 2 * (c + a - b) * hRK - h4K2
-  have hw_sum_ex2 := (s.excenterExists_singleton 2).sum_excenterWeights_eq_one
-  have hdist_ex2 := ninePoint_dist_sq s _ hw_sum_ex2
-  rw [← s.excenter_eq_affineCombination {2}] at hdist_ex2
-  rw [hw_ex20, hw_ex21, hw_ex22, ← hc, ← hb, ← ha, ← hR] at hdist_ex2
-  have hT2_ne : (a + b - c) ≠ 0 := ne_of_gt habc_pos
-  have h_sq_ex2 : (dist s.ninePointCircle.center (s.excenter {2})) ^ 2 =
-      (R / 2 + s.exradius {2}) ^ 2 := by
-    rw [hr_ex2]
-    field_simp at hdist_ex2 ⊢
-    linear_combination (1 / 4) * hdist_ex2 - 2 * (a + b - c) * hRK - h4K2
+  have h_sq_ex : ∀ i : Fin 3, (dist s.ninePointCircle.center (s.excenter {i})) ^ 2 =
+      (R / 2 + s.exradius {i}) ^ 2 := by
+    intro i
+    have hdist := ninePoint_dist_sq s _ (s.excenterExists_singleton i).sum_excenterWeights_eq_one
+    rw [← s.excenter_eq_affineCombination {i}, ← hc, ← hb, ← ha, ← hR] at hdist
+    fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue] at hdist ⊢
+    on_goal 1 => rw [hw_ex00, hw_ex01, hw_ex02] at hdist; rw [hr_ex0]
+    on_goal 2 => rw [hw_ex10, hw_ex11, hw_ex12] at hdist; rw [hr_ex1]
+    on_goal 3 => rw [hw_ex20, hw_ex21, hw_ex22] at hdist; rw [hr_ex2]
+    all_goals field_simp at hdist ⊢
+    · linear_combination (1 / 4) * hdist - 2 * (b + c - a) * hRK - h4K2
+    · linear_combination (1 / 4) * hdist - 2 * (c + a - b) * hRK - h4K2
+    · linear_combination (1 / 4) * hdist - 2 * (a + b - c) * hRK - h4K2
   have : Nontrivial V :=
     Module.nontrivial_of_finrank_eq_succ (n := 1) (Fact.out : Module.finrank ℝ V = 2)
   have hRn : s.ninePointCircle.radius = R / 2 := by
@@ -822,46 +673,19 @@ theorem Feuerbach_theorem {V P : Type*} [NormedAddCommGroup V]
       (smul_right_injective V ht_ne) h_smul
     exact (vsub_left_injective _) h_vsub
   · intro i
-    fin_cases i
-    · have hex_pos : 0 < s.exradius {0} := s.exradius_singleton_pos 0
-      have h_nonneg : 0 ≤ R / 2 + s.exradius {0} := by positivity
-      have h_dist : dist s.ninePointCircle.center (s.excenter {0}) =
-          R / 2 + s.exradius {0} :=
-        (sq_eq_sq₀ dist_nonneg h_nonneg).mp h_sq_ex0
-      rw [EuclideanGeometry.Sphere.isExtTangent_iff_dist_center]
-      refine ⟨?_, ?_, ?_⟩
-      · simp only [s.exsphere_center, s.exsphere_radius, hRn]
-        exact h_dist
-      · rw [hRn]
-        positivity
-      · rw [s.exsphere_radius]
-        exact le_of_lt hex_pos
-    · have hex_pos : 0 < s.exradius {1} := s.exradius_singleton_pos 1
-      have h_nonneg : 0 ≤ R / 2 + s.exradius {1} := by positivity
-      have h_dist : dist s.ninePointCircle.center (s.excenter {1}) =
-          R / 2 + s.exradius {1} :=
-        (sq_eq_sq₀ dist_nonneg h_nonneg).mp h_sq_ex1
-      rw [EuclideanGeometry.Sphere.isExtTangent_iff_dist_center]
-      refine ⟨?_, ?_, ?_⟩
-      · simp only [s.exsphere_center, s.exsphere_radius, hRn]
-        exact h_dist
-      · rw [hRn]
-        positivity
-      · rw [s.exsphere_radius]
-        exact le_of_lt hex_pos
-    · have hex_pos : 0 < s.exradius {2} := s.exradius_singleton_pos 2
-      have h_nonneg : 0 ≤ R / 2 + s.exradius {2} := by positivity
-      have h_dist : dist s.ninePointCircle.center (s.excenter {2}) =
-          R / 2 + s.exradius {2} :=
-        (sq_eq_sq₀ dist_nonneg h_nonneg).mp h_sq_ex2
-      rw [EuclideanGeometry.Sphere.isExtTangent_iff_dist_center]
-      refine ⟨?_, ?_, ?_⟩
-      · simp only [s.exsphere_center, s.exsphere_radius, hRn]
-        exact h_dist
-      · rw [hRn]
-        positivity
-      · rw [s.exsphere_radius]
-        exact le_of_lt hex_pos
+    have hex_pos : 0 < s.exradius {i} := s.exradius_singleton_pos i
+    have h_nonneg : 0 ≤ R / 2 + s.exradius {i} := by positivity
+    have h_dist : dist s.ninePointCircle.center (s.excenter {i}) =
+        R / 2 + s.exradius {i} :=
+      (sq_eq_sq₀ dist_nonneg h_nonneg).mp (h_sq_ex i)
+    rw [EuclideanGeometry.Sphere.isExtTangent_iff_dist_center]
+    refine ⟨?_, ?_, ?_⟩
+    · simp only [s.exsphere_center, s.exsphere_radius, hRn]
+      exact h_dist
+    · rw [hRn]
+      positivity
+    · rw [s.exsphere_radius]
+      exact le_of_lt hex_pos
 
 end MetaMathlibExt
 end

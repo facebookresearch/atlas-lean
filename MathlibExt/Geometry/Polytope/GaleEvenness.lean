@@ -145,6 +145,34 @@ private theorem even_card_filter_iff {n : ℕ} (S : Finset (Fin n)) {j k : Fin n
       exact mul_right_cancel₀ hne (by simpa using this)
     exact (neg_one_pow_eq_one_iff_even (by norm_num)).1 h1
 
+/-- If a real polynomial `p` has `p.natDegree ≤ d`, vanishes at `t i` for every `i ∈ T`, and is
+strictly negative at `t j` for every `j ∉ T`, then the convex hull of the selected moment-curve
+points is an exposed subset of `cyclicPolytope d t`. -/
+private theorem isExposed_cyclicPolytope_of_eval_neg {d n : ℕ} {t : Fin n → ℝ} {p : ℝ[X]}
+    (hp : p.natDegree ≤ d) (T : Finset (Fin n)) (hT : ∀ i ∈ T, p.eval (t i) = 0)
+    (hnT : ∀ j ∉ T, p.eval (t j) < 0) :
+    IsExposed ℝ (cyclicPolytope d t)
+      (convexHull ℝ ((fun i => momentCurve d (t i)) '' (T : Set (Fin n)))) := by
+  have hle : ∀ j, p.eval (t j) ≤ 0 := fun j => by
+    by_cases hj : j ∈ T
+    exacts [(hT j hj).le, (hnT j hj).le]
+  refine isExposed_convexHull_of_forall_le (cyclicVertices d t) _ (polyFunctional d p)
+    (-p.coeff 0) ?_ ?_ ?_
+  · intro y hy
+    obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hy
+    rw [polyFunctional_momentCurve hp]
+    linarith [hle j]
+  · rintro y ⟨i, hi, rfl⟩
+    refine ⟨Finset.mem_image.2 ⟨i, Finset.mem_univ _, rfl⟩, ?_⟩
+    rw [polyFunctional_momentCurve hp, hT i hi]
+    ring
+  · intro y hy hly
+    obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hy
+    by_cases hj : j ∈ T
+    · exact ⟨j, hj, rfl⟩
+    · rw [polyFunctional_momentCurve hp] at hly
+      linarith [hnT j hj]
+
 /-- **Cyclic polytopes are neighborly.** For distinct parameters `t_1, …, t_n` and any set `T` of
 at most `d / 2` indices, the points `γ(t_i)`, `i ∈ T`, span a face of the cyclic polytope
 `C_d(n) ⊂ ℝ^d`: it is cut out by the functional corresponding to `-∏_{i ∈ T} (τ - t_i)^2`
@@ -165,21 +193,12 @@ theorem isExposed_cyclicPolytope_of_two_mul_card_le {d n : ℕ} {t : Fin n → �
     intro j
     simp only [hq, eval_prod, eval_sub, eval_X, eval_C, Finset.prod_eq_zero_iff, sub_eq_zero]
     exact ⟨fun ⟨i, hi, h⟩ => ht h ▸ hi, fun h => ⟨j, h, rfl⟩⟩
-  refine isExposed_convexHull_of_forall_le (cyclicVertices d t) _ (polyFunctional d p)
-    (-p.coeff 0) ?_ ?_ ?_
-  · intro y hy
-    obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hy
-    rw [polyFunctional_momentCurve hpdeg, hpeval]
-    nlinarith [mul_self_nonneg (q.eval (t j))]
-  · rintro y ⟨i, hi, rfl⟩
-    refine ⟨Finset.mem_image.2 ⟨i, Finset.mem_univ _, rfl⟩, ?_⟩
-    rw [polyFunctional_momentCurve hpdeg, hpeval, (hqeval i).2 hi]
+  refine isExposed_cyclicPolytope_of_eval_neg hpdeg T (fun i hi => ?_) fun j hj => ?_
+  · rw [hpeval, (hqeval i).2 hi]
     ring
-  · intro y hy hly
-    obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hy
-    rw [polyFunctional_momentCurve hpdeg, hpeval] at hly
-    have h0 : q.eval (t j) = 0 := by nlinarith [mul_self_nonneg (q.eval (t j))]
-    exact ⟨j, (hqeval j).1 h0, rfl⟩
+  · have h0 : q.eval (t j) ≠ 0 := fun h => hj ((hqeval j).1 h)
+    rw [hpeval]
+    exact neg_neg_of_pos (mul_self_pos.2 h0)
 
 /-- **Gale's evenness criterion.** Let `t_1 < ⋯ < t_n` and let `S` be a set of `d` indices. Then
 the points `γ(t_i)`, `i ∈ S`, of the moment curve span a face of the cyclic polytope
@@ -307,28 +326,13 @@ theorem isExposed_cyclicPolytope_iff_galeEvenness {d n : ℕ} {t : Fin n → ℝ
       rw [hp, natDegree_neg]
       exact (natDegree_C_mul_le _ _).trans hqdeg.le
     have hpeval : ∀ τ, p.eval τ = -(ε * q.eval τ) := fun τ => by simp [hp]
-    refine isExposed_convexHull_of_forall_le (cyclicVertices d t) _ (polyFunctional d p)
-      (-p.coeff 0) ?_ ?_ ?_
-    · intro y hy
-      obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hy
-      rw [polyFunctional_momentCurve hpdeg, hpeval]
-      by_cases hj : j ∈ S
-      · rw [hqroot j hj]; simp
-      · have := hsign j hj
-        rw [hε j hj] at this
-        linarith
-    · rintro y ⟨i, hi, rfl⟩
-      refine ⟨Finset.mem_image.2 ⟨i, Finset.mem_univ _, rfl⟩, ?_⟩
-      rw [polyFunctional_momentCurve hpdeg, hpeval, hqroot i hi]
+    refine isExposed_cyclicPolytope_of_eval_neg hpdeg S (fun i hi => ?_) fun j hj => ?_
+    · rw [hpeval, hqroot i hi]
       ring
-    · intro y hy hly
-      obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hy
-      by_cases hj : j ∈ S
-      · exact ⟨j, hj, rfl⟩
-      · rw [polyFunctional_momentCurve hpdeg, hpeval] at hly
-        have := hsign j hj
-        rw [hε j hj] at this
-        linarith
+    · have := hsign j hj
+      rw [hε j hj] at this
+      rw [hpeval]
+      linarith
 
 /-- **Every vertex set of a cyclic simplex spans a face.** For `d + 1` distinct parameters, the
 cyclic polytope `C_d(d+1)` is a `d`-simplex, and for every set `T` of indices the points
@@ -353,27 +357,14 @@ theorem isExposed_cyclicSimplex {d : ℕ} {t : Fin (d + 1) → ℝ} (ht : Functi
     exact natDegree_le_of_degree_le (Order.le_of_lt_succ (by exact_mod_cast h))
   set p : ℝ[X] := -q with hp
   have hpdeg : p.natDegree ≤ d := by rw [hp, natDegree_neg]; exact hqdeg
+  have hpeval : ∀ i, p.eval (t i) = -(if i ∈ T then 0 else 1) := fun i => by
+    rw [hp, eval_neg, hqeval]
   have hl : ∀ i, polyFunctional d p (momentCurve d (t i)) =
       -(if i ∈ T then 0 else 1) - p.coeff 0 := fun i => by
-    rw [polyFunctional_momentCurve hpdeg, hp, eval_neg, hqeval]
-  constructor
-  · refine isExposed_convexHull_of_forall_le (cyclicVertices d t) _ (polyFunctional d p)
-      (-p.coeff 0) ?_ ?_ ?_
-    · intro y hy
-      obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hy
-      rw [hl]
-      split_ifs <;> linarith
-    · rintro y ⟨i, hi, rfl⟩
-      refine ⟨Finset.mem_image.2 ⟨i, Finset.mem_univ _, rfl⟩, ?_⟩
-      rw [hl]
-      simp [Finset.mem_coe.1 hi]
-    · intro y hy hly
-      obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hy
-      rw [hl] at hly
-      by_cases hj : j ∈ T
-      · exact ⟨j, hj, rfl⟩
-      · simp only [hj, ite_false] at hly
-        linarith
+    rw [polyFunctional_momentCurve hpdeg, hpeval]
+  refine ⟨isExposed_cyclicPolytope_of_eval_neg hpdeg T (fun i hi => ?_) fun j hj => ?_, ?_⟩
+  · simp [hpeval, hi]
+  · simp [hpeval, hj]
   · intro j hj
     by_contra hjT
     have h := eq_of_mem_convexHull_of_forall_eq (l := polyFunctional d p) (c := -p.coeff 0)
