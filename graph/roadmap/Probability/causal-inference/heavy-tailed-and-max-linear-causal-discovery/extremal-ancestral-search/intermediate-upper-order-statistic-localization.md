@@ -12,8 +12,6 @@ $$
 \mathbb P\!\left(\left|\frac{Y_{(n-k_n)}}{U(n/k_n)}-1\right|<\varepsilon\right)\longrightarrow 1.
 $$
 
-The deterministic quantile is positive for all sufficiently large $n$ because the upper endpoint is infinite.
-
 ## Depends on
 
 - [Regularly varying function](../../../infinite-divisibility-regular-variation/regular-variation/is-regularly-varying.md)
