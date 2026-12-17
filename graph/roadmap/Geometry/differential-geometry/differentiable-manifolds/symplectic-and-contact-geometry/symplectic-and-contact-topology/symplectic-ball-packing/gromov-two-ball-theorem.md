@@ -19,6 +19,7 @@ $$
 
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md)
 - [Genus-zero Gromov–Witten invariants](../pseudoholomorphic-curves-and-gromov-witten-theory/genus-zero-gromov-witten-invariants-and-quantum-cohomology.md)
+- [Kontsevich stable maps and Gromov convergence](../pseudoholomorphic-curves-and-gromov-witten-theory/kontsevich-stable-maps-and-gromov-topology.md)
 
 ## Expansion
 
