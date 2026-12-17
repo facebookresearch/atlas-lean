@@ -41,30 +41,26 @@ abelian variety.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the complex uniformization $B(\mathbb{C}) \cong V / \Lambda$ of a complex abelian variety, and the
-  Riemann form of a polarization, a positive definite hermitian form on $V$ whose imaginary part is
-  integral on $\Lambda$;
-- the symplectic normal form of the lattice for a principal polarization, which gives $\tau \in
-  \mathfrak{S}_g$ with $\Lambda = \mathbb{Z}^g + \tau \mathbb{Z}^g$ (for which Pazuki, §2.3.4, cites
-  C. Birkenhake and H. Lange, *Complex Abelian Varieties*, 2nd ed., Grundlehren 302, Springer, 2004,
-  p. 213), and item 2, the description of the isomorphism classes of principally
-  polarized complex abelian varieties as $\operatorname{Sp}_{2g}(\mathbb{Z}) \backslash
-  \mathfrak{S}_g$;
-- Siegel's theorem that every orbit of $\operatorname{Sp}_{2g}(\mathbb{Z})$ in $\mathfrak{S}_g$
-  meets $\mathfrak{F}_g$ (Pazuki, §2.1, refers to J.-I. Igusa, *Theta functions*, Grundlehren 194,
-  Springer, 1972, V.4, for $\mathfrak{F}_g$ as the usual fundamental domain), which with items 1 and 2
-  gives a period matrix in $\mathfrak{F}_g$, as Pazuki's Theorem 1.1 presupposes;
-- the description of the line bundles defining the polarization through the Riemann theta function
-  (for which Pazuki, §2.3.4, cites Birkenhake–Lange, p. 213).
+- Establish the complex Lie group uniformization $B(\mathbb C)\cong V/\Lambda$ for a complex abelian variety. Identify the algebraic polarization with its positive definite Hermitian form on $V$, and identify principality with unimodularity of its integral imaginary part.
+- Identify algebraic isomorphisms of principally polarized complex abelian varieties with isomorphisms of their polarized analytic tori. Together with the symplectic lattice normal form and the orbit criterion, this gives the classification in items 1 and 2.
+- Prove that every $\operatorname{Sp}_{2g}(\mathbb Z)$-orbit in $\mathfrak S_g$ meets the domain specified by Pazuki’s S. 1–S. 3. Combined with the classification, this gives a representative in $\mathfrak F_g$ for each principally polarized complex abelian variety.
+- Prove that the divisor of the Riemann theta function on the normalized torus induces its standard principal polarization, and that every symmetric line bundle inducing that polarization is isomorphic to the line bundle of a translate of that divisor.
 
 ## Depends on
+
 
 - [Riemann Theta](../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md),
   for the Riemann theta function and the divisor $\Theta_\tau$
 - [Abelian scheme](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
 - [Polarization](../polarization.md), for principal polarizations
+- [Analytic polarization of a complex torus](analytic-polarization-of-a-torus.md)
+- [Period Lattice](../../../Analysis/complex-analysis/several-complex-variables/period-lattices-in-complex-vector-spaces/period-lattice.md)
+
+## Proof depends on
+
+- [Symplectic normal form of a principal period lattice](symplectic-period-normal-form.md)
+- [Symplectic orbit criterion for normalized polarized tori](symplectic-orbit-criterion.md)
+- [The Riemann form of a principal polarization in period coordinates](../gaudron-r-mond-isogeny-estimate/autissier-matrix-lemma-proof/riemann-form-in-period-coordinates.md)
 
 ## Sources
 
