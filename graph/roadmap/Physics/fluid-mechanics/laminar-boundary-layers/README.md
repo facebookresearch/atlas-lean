@@ -2,8 +2,8 @@
 
 - [Blasius similarity reduction for the flat-plate boundary layer](blasius-similarity-reduction.md)
 - [Comparison principle for normal Falkner–Skan solutions](comparison-principle-for-normal-falkner-skan-solutions.md)
-- [Existence and uniqueness of normal Falkner–Skan solutions above a critical parameter](existence-and-uniqueness-of-normal-falkner-skan-solutions.md)
 - [Existence and uniqueness of the Blasius solution](existence-and-uniqueness-of-the-blasius-solution.md)
+- [Existence, uniqueness and nonexistence of normal Falkner–Skan solutions](existence-uniqueness-and-nonexistence-of-normal-falkner-skan-solutions.md)
 - [Falkner–Skan similarity reduction for a power-law outer flow](falkner-skan-similarity-reduction.md)
 - [Mach-number scaling of density fluctuations and the incompressible limit](compressible-mach-number-scaling-and-incompressible-limit.md)
 - [Nondimensionalization of the incompressible Navier–Stokes equations and Reynolds-number scaling](navier-stokes-nondimensionalization-and-reynolds-number.md)
