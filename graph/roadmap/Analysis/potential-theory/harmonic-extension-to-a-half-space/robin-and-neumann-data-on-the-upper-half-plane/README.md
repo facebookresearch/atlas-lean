@@ -11,3 +11,6 @@ These pages cover the tangential Fourier modes of the upper half-plane Robin pro
 - [Normalized Poisson kernel for the upper half-plane](half-plane-poisson-kernel.md)
 - [The half-plane Poisson kernel has unit mass](half-plane-poisson-kernel-unit-mass.md)
 - [Pointwise boundary recovery by Poisson convolution](half-plane-poisson-boundary-limit.md)
+- [Fourier transform of a first tangential derivative](tangential-fourier-first-derivative.md)
+- [Fourier transform of a second tangential derivative](tangential-fourier-second-derivative.md)
+- [Exponential basis for the height equation at nonzero frequency](height-equation-exponential-basis.md)
