@@ -20,18 +20,20 @@ $$
 
 ## Proof depends on
 
+
 - [Bousquet's concentration inequality for suprema of empirical processes](bousquet-talagrand-empirical-process-inequality.md)
 - [Localized Rademacher complexity of a star-shaped class is sub-root](star-hull-localized-rademacher-is-sub-root.md)
 - [Peeling bound for variance-weighted Rademacher averages](peeling-lemma-localized-empirical-process.md)
 - [Uniform law via Rademacher complexity](../../../../../Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/uniform-deviation-le-two-mul-rademacher.md)
+- [Concentration for variance-weighted empirical suprema](concentration-for-variance-weighted-classes.md)
+- [The maximum-weighted class lies in the localized star hull](max-weighted-class-in-local-star-hull.md)
+- [Casewise inversion of a one-sided weighted deviation](weighted-deviation-casewise-inversion.md)
+- [Radius selection for a square-root deviation bound](square-root-envelope-radius.md)
 
 ## Expansion
 
-A complete expansion splits the proof of Bartlett–Bousquet–Mendelson Theorem 3.3 into three lemmas:
-
-1. **Weighted class concentration.** Apply Bousquet's inequality to the variance-weighted class $\mathcal{G}_r = \{\frac{r}{T(f) \vee r} (P f - P_n f) : f \in \mathcal{F}\}$, bounding the wimpy variance by $r$ and range by $b - a$.
-2. **Symmetrization and peeling of the expected weighted supremum.** Bound $\mathbb{E}[V_r^+]$ by $2 \mathbb{E} R_n(\mathcal{G}_r)$ via symmetrization, then apply the geometric peeling bound (or star-hull scaling in part 2 using $T(\alpha f) \le \alpha^2 T(f)$).
-3. **Self-bounding algebraic inversion (Lemma 3.8).** Choose $r \ge r^*$ so that $V_r^+ \le r / (\lambda B K)$ and apply Lemma 3.8 to obtain the multiplicative bound for all $f \in \mathcal{F}$.
+1. **Unstarred complexity estimate.** Apply the one-sided symmetrization bound to the geometrically weighted function class. Justify the geometric peeling comparison under the stated hypotheses, accounting for empty variance slices and signed Rademacher suprema. In the star-hull branch, the maximum-weighted class lies in the localized star hull, so monotonicity gives the required comparison after symmetrization.
+2. **Uniform inversion and constants.** Once the complexity bound gives a deviation envelope $A\sqrt r+C$, use the radius estimate with $s=\lambda BK$ for geometric weights or $s=BK$ for maximum weights, and check $r\ge r^*$. The casewise inversion yields the multiplicative bound above the threshold $T(f)>r$ but only an additive comparison when $T(f)\le r$. For $P_nf<0$, that additive comparison does not imply the stated multiplicative bound with the same remainder. Establish the uniform comparison for those functions and verify the displayed constants in both branches.
 
 ## Sources
 
