@@ -1,9 +1,9 @@
 # Bound for the Wronskian differential of a Belyi cover
 
 This node is still to be broken down. Let $\pi \colon Y \to X(2)$ be a
-[Belyi cover](belyi-cover-of-x2.md) with $Y$ of genus $g \ge 1$, and let $\lVert \mathrm{Wr}
+[Belyi cover](../belyi-cover-of-x2.md) with $Y$ of genus $g \ge 1$, and let $\lVert \mathrm{Wr}
 \rVert_{\mathrm{Ar}}$ be the Arakelov norm of the
-[Wronskian differential](../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md) of $Y$, with divisor of
+[Wronskian differential](../../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md) of $Y$, with divisor of
 Weierstrass points $\mathcal{W}$. Then
 
 $$\sup_{Y \setminus \operatorname{Supp} \mathcal{W}} \log \lVert \mathrm{Wr} \rVert_{\mathrm{Ar}}
@@ -11,14 +11,14 @@ $$\sup_{Y \setminus \operatorname{Supp} \mathcal{W}} \log \lVert \mathrm{Wr} \rV
 
 ## Depends on
 
-- [Belyi covers of the modular curve $X(2)$](belyi-cover-of-x2.md)
-- [Arakelov invariants of a curve over $\overline{\mathbb{Q}}$](../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md), for the
+- [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md)
+- [Arakelov invariants of a curve over $\overline{\mathbb{Q}}$](../../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md), for the
   Wronskian differential and its Arakelov norm
 
 ## Proof depends on
 
-- [Bound for the Arakelov–Green function of a Belyi cover](green-function-bound-for-belyi-covers.md)
-- [Bound for the Arakelov form in the cusp charts of a Belyi cover](arakelov-form-in-cusp-charts.md)
+- [Bound for the Arakelov–Green function of a Belyi cover](../green-functions-and-the-jorgenson-kramer-bound/green-function-bound-for-belyi-covers.md)
+- [Bound for the Arakelov form in the cusp charts of a Belyi cover](../arakelov-invariants/arakelov-form-in-cusp-charts.md)
 
 The other inputs are listed under Expansion.
 
