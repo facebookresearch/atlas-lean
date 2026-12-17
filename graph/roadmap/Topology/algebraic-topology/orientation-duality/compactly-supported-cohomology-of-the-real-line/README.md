@@ -1,4 +1,4 @@
-# Integer Line Cohomology
+# Compactly supported cohomology of the real line
 
 - [Compact support on the unit edges of the real line](finite-edge-support-iff.md)
 - [Coboundary on the oriented integer edges of the real line](coboundary.md)

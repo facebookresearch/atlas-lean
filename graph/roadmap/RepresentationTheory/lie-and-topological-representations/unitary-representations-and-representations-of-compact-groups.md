@@ -52,7 +52,7 @@ product obtained by averaging.
 - [Existence of Haar measure](../../MeasureTheory/haar-measure/existence-and-uniqueness-of-haar-measure/is-haar-measure-haar-measure.md), for the normalised Haar measure of a compact group
 - [Peter–Weyl theorem: unitary representations separate points](representations-of-compact-groups/peter-weyl-point-separation.md), for the completeness of the
   matrix coefficients, and for the separation of points by characters of a compact abelian group
-- [Stone–Weierstrass theorem for star subalgebras](../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md), for the density of the algebra spanned by
+- [Stone–Weierstrass theorem for star subalgebras](../../Topology/function-spaces/stone-weierstrass-theorem/stone-weierstrass-star-subalgebra.md), for the density of the algebra spanned by
   the matrix coefficients, and by the characters in the abelian case, in $C(K)$
 - [Representations of compact groups are semisimple](representations-of-compact-groups/compact-group-semisimple.md), for the finite-dimensional case, where it
   is a statement about real representations and the complex case uses invariant Hermitian complements

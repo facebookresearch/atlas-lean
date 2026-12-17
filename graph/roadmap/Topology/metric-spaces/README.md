@@ -13,3 +13,4 @@ Metric, pseudometric and extended metric spaces: balls, boundedness and diameter
 - [Metric on the orbit space of an isometric action](metric-on-the-orbit-space-of-an-isometric-action/README.md)
 - [Minkowski dimension](minkowski-dimension/README.md)
 - [Weighted Jaccard distance](weighted-jaccard-distance/README.md)
+- [Compact nets detect compactness](compact-space-iff-exists-is-compact-thic.md)

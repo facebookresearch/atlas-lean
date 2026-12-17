@@ -38,7 +38,7 @@ In every case the maximizers used exist: $H$ is continuous on the nonempty compa
 ## Proof depends on
 
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md), for the compactness of $\bar M \subseteq \mathbb{R}^N$ and for the closed and bounded images in $\mathbb{R}$.
-- [The continuous image of a compact space is compact](../../../Topology/compactness/compact-image.md), for the images of $\bar M$ under $H$ and of $E$ under type $\theta$'s payoff.
+- [The continuous image of a compact space is compact](../../../Topology/compactness/compact-sets-and-compact-spaces/compact-image.md), for the images of $\bar M$ under $H$ and of $E$ under type $\theta$'s payoff.
 
 ## Sources
 

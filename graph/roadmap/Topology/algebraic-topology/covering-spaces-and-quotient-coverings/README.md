@@ -32,3 +32,5 @@
 - [Proj basepoint](proj-basepoint.md)
 - [Existence of universal covering spaces](exists-is-covering-map-simply-connected.md)
 - [Semilocally Simply Connected Space](semilocally-simply-connected-space-2.md)
+- [Basepoint Conjugacy](basepoint-conjugacy/README.md)
+- [Monodromy Components](monodromy-components/README.md)

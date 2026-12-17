@@ -15,7 +15,7 @@ converge weakly to the finite-dimensional distribution of the neutral Wright–F
 ## Proof depends on
 
 - [Neutral Wright–Fisher transition matrix](../../wright-fisher-markov-chain/wright-fisher.md)
-- [Stone–Weierstrass theorem for star subalgebras](../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
+- [Stone–Weierstrass theorem for star subalgebras](../../../../Topology/function-spaces/stone-weierstrass-theorem/stone-weierstrass-star-subalgebra.md)
 
 ## Expansion
 

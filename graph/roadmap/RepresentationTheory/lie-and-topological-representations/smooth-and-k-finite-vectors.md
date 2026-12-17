@@ -47,7 +47,7 @@ for the Hilbert direct sum in the unitary case, each citing the sources below wi
 
 - [Peter–Weyl theorem: unitary representations separate points](representations-of-compact-groups/peter-weyl-point-separation.md), for the density of the matrix coefficients in $C(K)$, through the Stone–Weierstrass theorem
 - [Representations of compact groups are semisimple](representations-of-compact-groups/compact-group-semisimple.md), for the complete reducibility of the finite-dimensional $K$-stable subspaces spanned by $K$-finite vectors (its real form; the complex case is the same argument with an invariant Hermitian form)
-- [Stone–Weierstrass theorem for star subalgebras](../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md), for the density of the matrix coefficients
+- [Stone–Weierstrass theorem for star subalgebras](../../Topology/function-spaces/stone-weierstrass-theorem/stone-weierstrass-star-subalgebra.md), for the density of the matrix coefficients
 - [Vector-valued integrals and distributions on Lie groups](vector-valued-integrals-and-distributions-on-lie-groups.md), for differentiation under the integral sign for vector-valued integrals, applied to $g \mapsto \pi(g)\pi(f)v = \int_G f(g^{-1}x)\pi(x)v \, dx$, the translated smoothing kernel, not to $g \mapsto \pi(g)v$ itself, for the smoothness of $\pi(f)v$
 - [Unitary representations of locally compact groups and representations of compact groups](unitary-representations-and-representations-of-compact-groups.md), for the Schur orthogonality relations for the characters of a compact group, for $E_\tau^2 = E_\tau$ and $E_\tau E_{\tau'} = 0$
 

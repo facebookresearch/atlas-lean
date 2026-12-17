@@ -22,7 +22,7 @@ The unit-circle case is the ordinary Fourier basis: for $k>0$ the two complex mo
 ## Proof depends on
 
 - [Squared radius polynomial](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/radius-sq.md)
-- [Stone–Weierstrass theorem for star subalgebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
+- [Stone–Weierstrass theorem for star subalgebras](../../../Topology/function-spaces/stone-weierstrass-theorem/stone-weierstrass-star-subalgebra.md)
 
 ## Sources
 

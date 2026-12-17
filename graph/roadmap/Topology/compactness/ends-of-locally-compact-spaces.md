@@ -57,7 +57,7 @@ For example, the exhaustion of $\mathbb R$ by $[-n,n]$ gives two coherent tails,
 
 ## Proof depends on
 
-- [A closed subset of a compact space is compact](closed-subset-compact.md)
+- [A closed subset of a compact space is compact](compact-sets-and-compact-spaces/closed-subset-compact.md)
 - [The inverse limit of compact Hausdorff spaces is compact](../general-topology/inverse-limits-of-topological-spaces/is-compact-carrier.md)
 - [The distance to a set is 1-Lipschitz](../metric-spaces/distance-to-a-set.md)
 - [The distance to a nonempty set vanishes exactly on its closure](../metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md)

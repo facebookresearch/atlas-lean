@@ -19,7 +19,7 @@ Let $T$ be measurable on $(X,\mathcal B)$ and preserve a σ-finite measure $\mu$
 
 - [Invariant functions and ergodicity](../../not-yet-classified/ergodic-structure/pre-ergodic-iff-forall-invariant-ae-cons.md)
 - [Fourier uniqueness for square-integrable circle observables](../../../Analysis/harmonic-analysis/fourier-series/uniqueness-of-fourier-coefficients/eq-zero-of-fourier-coeff-eq-zero-lp.md)
-- [Density of separating character algebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
+- [Density of separating character algebras](../../../Topology/function-spaces/stone-weierstrass-theorem/stone-weierstrass-star-subalgebra.md)
 
 ## Sources
 

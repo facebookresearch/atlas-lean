@@ -12,5 +12,5 @@ Algebras of real- or complex-valued functions, their uniform closures, and the h
 
 ## Related topics
 
-- [Stone–Weierstrass theorem for star subalgebras](../stone-weierstrass-star-subalgebra.md)
-- [Stone–Weierstrass theorem for lattices of continuous functions](../stone-weierstrass-lattice.md)
+- [Stone–Weierstrass theorem for star subalgebras](../stone-weierstrass-theorem/stone-weierstrass-star-subalgebra.md)
+- [Stone–Weierstrass theorem for lattices of continuous functions](../stone-weierstrass-theorem/stone-weierstrass-lattice.md)

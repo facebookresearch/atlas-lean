@@ -34,3 +34,15 @@
 - [Is Quotient Covering Map deck of simply Connected Space](is-quotient-covering-map-deck-of-simply.md)
 - [Fundamental Group Mul Equiv Deck](fundamental-group-mul-equiv-deck.md)
 - [Fundamental Group Mul Equiv Deck smul](fundamental-group-mul-equiv-deck-smul.md)
+
+## Deck Normalizer
+
+- [Deck Normalizer](deck-normalizer/README.md)
+
+## Orbit Projection Deck
+
+- [Orbit Projection Deck](orbit-projection-deck/README.md)
+
+## The fundamental group quotient of an orbit covering
+
+- [The acting group as a quotient of the fundamental group of the orbit space](exists-orbit-projection-quotient-equiv.md)

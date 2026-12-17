@@ -12,6 +12,7 @@ Every continuous map of a simplex (equivalently, of a closed ball, or of any non
 - [The marginals of a product distribution are its factors](marginal-prod-simplex.md)
 - [The product distribution depends continuously on its factors](continuous-prod-simplex.md)
 - [Brouwer's fixed-point theorem for products of simplices](exists-fixed-point-pi.md)
+- [Labelled Fixed Point Error](labelled-fixed-point-error/README.md)
 
 ## Related topics
 

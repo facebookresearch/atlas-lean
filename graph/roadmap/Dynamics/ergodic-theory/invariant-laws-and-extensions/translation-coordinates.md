@@ -22,7 +22,7 @@ On the circle there is also a direct way to test what a measured conjugacy must 
 
 - [Invariant functions and ergodicity](../../not-yet-classified/ergodic-structure/pre-ergodic-iff-forall-invariant-ae-cons.md)
 - [Uniqueness of circle Fourier coefficients in $L^2$](../../../Analysis/harmonic-analysis/fourier-series/uniqueness-of-fourier-coefficients/eq-zero-of-fourier-coeff-eq-zero-lp.md)
-- [Stone–Weierstrass density for a separating algebra](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
+- [Stone–Weierstrass density for a separating algebra](../../../Topology/function-spaces/stone-weierstrass-theorem/stone-weierstrass-star-subalgebra.md)
 
 ## Sources
 

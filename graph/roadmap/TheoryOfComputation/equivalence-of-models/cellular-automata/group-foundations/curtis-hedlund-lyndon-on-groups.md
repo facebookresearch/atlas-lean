@@ -35,9 +35,9 @@ $\tau(x)(g) = (g^{-1}\tau(x))(1_G) = \tau(g^{-1}x)(1_G) = \mu((g^{-1}x)|_S)$.
 ## Proof depends on
 
 - [Product topology](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
-- [Tychonoff's theorem](../../../../Topology/compactness/tychonoff-theorem.md)
-- [Finite topological spaces are compact](../../../../Topology/compactness/finite-topological-space-compact.md)
-- [A closed subset of a compact space is compact](../../../../Topology/compactness/closed-subset-compact.md)
+- [Tychonoff's theorem](../../../../Topology/compactness/compact-sets-and-compact-spaces/tychonoff-theorem.md)
+- [Finite topological spaces are compact](../../../../Topology/compactness/compact-sets-and-compact-spaces/finite-topological-space-compact.md)
+- [A closed subset of a compact space is compact](../../../../Topology/compactness/compact-sets-and-compact-spaces/closed-subset-compact.md)
 
 ## Sources
 

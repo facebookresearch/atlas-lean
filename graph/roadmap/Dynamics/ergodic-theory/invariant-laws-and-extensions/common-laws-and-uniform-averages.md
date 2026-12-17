@@ -23,7 +23,7 @@ For rotations there is a separate uniqueness argument. Let $G$ be a compact Haus
 - [Weak compactness from tightness on a Polish space](../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 - [Invariance of the integral of an orbit average](../birkhoff-ergodic-theorem/integral-birkhoff-average-of-measure-pre.md)
 - [Uniqueness of regular Haar measure up to scale](../../../MeasureTheory/haar-measure/existence-and-uniqueness-of-haar-measure/is-mul-left-invariant-eq-smul-of-regular.md)
-- [Uniform density of a separating character algebra](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
+- [Uniform density of a separating character algebra](../../../Topology/function-spaces/stone-weierstrass-theorem/stone-weierstrass-star-subalgebra.md)
 
 ## Sources
 

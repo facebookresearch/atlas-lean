@@ -6,8 +6,8 @@ The [Curtis–Hedlund–Lyndon theorem over countable groups](curtis-hedlund-lyn
 
 ## Further reading
 
-- [Finite topological spaces are compact](../../../../Topology/compactness/finite-topological-space-compact.md)
-- [Tychonoff's theorem](../../../../Topology/compactness/tychonoff-theorem.md)
+- [Finite topological spaces are compact](../../../../Topology/compactness/compact-sets-and-compact-spaces/finite-topological-space-compact.md)
+- [Tychonoff's theorem](../../../../Topology/compactness/compact-sets-and-compact-spaces/tychonoff-theorem.md)
 - [Products of Hausdorff spaces are Hausdorff](../../../../Topology/general-topology/hausdorff-separation/products-hausdorff.md)
 
 ## Sources

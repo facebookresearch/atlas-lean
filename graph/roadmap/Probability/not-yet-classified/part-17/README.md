@@ -68,7 +68,6 @@
 - [KLSConstant](klsconstant/README.md)
 - [Kruskal Wallis Fourth Moments](kruskal-wallis-fourth-moments/README.md)
 - [Lipschitz Integrands](lipschitz-integrands/README.md)
-- [Lipschitz Report Repair Frontier](lipschitz-report-repair-frontier/README.md)
 - [Log Concave Cheeger Isoperimetric Bound](log-concave-cheeger-isoperimetric-bound/README.md)
 - [Log Concave Variance Conjecture](log-concave-variance-conjecture/README.md)
 - [Longest Head Run](longest-head-run/README.md)

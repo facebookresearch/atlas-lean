@@ -36,7 +36,7 @@ For instance, $z\mapsto z^2$ from the unit circle into the complex plane covers 
 ## Proof depends on
 
 - [Constant rank coordinates](../../../../../Analysis/calculus-in-normed-spaces/constant-rank-theorem.md), in the full source-rank case, give the slice and its coordinate projection.
-- On a compact target neighbourhood, use [closed subsets of compact spaces](../../../../../Topology/compactness/closed-subset-compact.md), [compactness of continuous images](../../../../../Topology/compactness/compact-image.md), and [closedness of compact subsets in Hausdorff spaces](../../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md).
+- On a compact target neighbourhood, use [closed subsets of compact spaces](../../../../../Topology/compactness/compact-sets-and-compact-spaces/closed-subset-compact.md), [compactness of continuous images](../../../../../Topology/compactness/compact-sets-and-compact-spaces/compact-image.md), and [closedness of compact subsets in Hausdorff spaces](../../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md).
 - The winding example uses density of the orbit of an irrational circle rotation.
 
 ## Sources

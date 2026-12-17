@@ -16,7 +16,7 @@ and $[a,b] \times [c,d] = [\min P, \max P]$ for the set $P = \{ac, ad, bc, bd\}$
 
 ## Proof depends on
 
-- [The continuous image of a compact space is compact](../../../Topology/compactness/compact-image.md)
+- [The continuous image of a compact space is compact](../../../Topology/compactness/compact-sets-and-compact-spaces/compact-image.md)
 
 ## Sources
 

@@ -384,7 +384,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Arithmetic Subsequences](arithmetic-subsequences/README.md)
 - [Convergent Squares](convergent-squares/README.md)
 - [Independent Cone Support](independent-cone-support/README.md)
-- [Labelled Fixed Point Error](labelled-fixed-point-error/README.md)
 - [Mixed Form Duality](mixed-form-duality/README.md)
 - [Real Termwise Derivatives](real-termwise-derivatives/README.md)
 - [The sine series solution of y'' + 2y = g](cont-diff-and-solves-sine-series.md)

@@ -1,4 +1,4 @@
-# Orientation
+# Homological orientations and fundamental classes
 
 - [Restriction of local homology](restrict.md)
 - [Homological orientation of a manifold](orientation.md)

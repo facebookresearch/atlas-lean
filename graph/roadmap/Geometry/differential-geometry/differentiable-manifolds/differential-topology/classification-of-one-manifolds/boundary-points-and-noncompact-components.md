@@ -29,7 +29,7 @@ On this line the interchange is a nonidentity involution. It cannot be increasin
 ## Proof depends on
 
 - [Compact subsets of Hausdorff spaces are closed](../../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
-- [Closed subsets of compact spaces are compact](../../../../../Topology/compactness/closed-subset-compact.md)
+- [Closed subsets of compact spaces are compact](../../../../../Topology/compactness/compact-sets-and-compact-spaces/closed-subset-compact.md)
 - [Intermediate value theorem](../../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 
 - [Connected smooth one-manifolds without boundary](connected-boundaryless-one-manifold-clas.md)

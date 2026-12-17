@@ -20,11 +20,11 @@ Curtis–Hedlund–Lyndon theorem makes it a cellular automaton.
 
 - [Curtis–Hedlund–Lyndon theorem over countable groups](curtis-hedlund-lyndon-on-groups.md)
 - [Product topology](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
-- [Tychonoff's theorem](../../../../Topology/compactness/tychonoff-theorem.md)
-- [Finite topological spaces are compact](../../../../Topology/compactness/finite-topological-space-compact.md)
+- [Tychonoff's theorem](../../../../Topology/compactness/compact-sets-and-compact-spaces/tychonoff-theorem.md)
+- [Finite topological spaces are compact](../../../../Topology/compactness/compact-sets-and-compact-spaces/finite-topological-space-compact.md)
 - [Products of Hausdorff spaces are Hausdorff](../../../../Topology/general-topology/hausdorff-separation/products-hausdorff.md)
-- [A closed subset of a compact space is compact](../../../../Topology/compactness/closed-subset-compact.md)
-- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md)
+- [A closed subset of a compact space is compact](../../../../Topology/compactness/compact-sets-and-compact-spaces/closed-subset-compact.md)
+- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-sets-and-compact-spaces/compact-image.md)
 - [A compact subset of a Hausdorff space is closed](../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
 
 ## Sources

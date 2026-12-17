@@ -49,5 +49,4 @@ is unknotted.
 - [Metric geometry](metric-geometry/README.md)
 - [Geometric group theory](geometric-group-theory/README.md)
 - [Differential geometry](differential-geometry/README.md)
-- [Unsorted yet](not-yet-classified/README.md)
 - [Ringed spaces](ringed-spaces/README.md)

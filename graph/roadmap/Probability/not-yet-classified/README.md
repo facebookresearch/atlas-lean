@@ -125,7 +125,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [KLSConstant](part-17/klsconstant/README.md)
 - [Kruskal Wallis Fourth Moments](part-17/kruskal-wallis-fourth-moments/README.md)
 - [Lipschitz Integrands](part-17/lipschitz-integrands/README.md)
-- [Lipschitz Report Repair Frontier](part-17/lipschitz-report-repair-frontier/README.md)
 - [Log Concave Cheeger Isoperimetric Bound](part-17/log-concave-cheeger-isoperimetric-bound/README.md)
 - [Log Concave Variance Conjecture](part-17/log-concave-variance-conjecture/README.md)
 - [Longest Head Run](part-17/longest-head-run/README.md)

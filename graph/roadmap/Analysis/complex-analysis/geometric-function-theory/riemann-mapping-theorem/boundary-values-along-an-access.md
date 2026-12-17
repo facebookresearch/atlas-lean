@@ -14,7 +14,7 @@ Let $f:\Omega\to\mathbb D$ be a conformal bijection from a bounded simply connec
 
 ## Proof depends on
 
-- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md): apply continuity of the inverse map to a compact subset of the disc: its preimage under the conformal map is compact in the source domain, giving the boundary behavior of Proposition 2.6.1.
+- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-sets-and-compact-spaces/compact-image.md): apply continuity of the inverse map to a compact subset of the disc: its preimage under the conformal map is compact in the source domain, giving the boundary behavior of Proposition 2.6.1.
 
 ## Expansion
 

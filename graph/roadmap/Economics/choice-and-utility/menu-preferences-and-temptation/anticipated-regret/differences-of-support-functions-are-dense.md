@@ -23,7 +23,7 @@ None beyond the definitions on this page.
 ## Proof depends on
 
 - [Support functions of menus](support-functions-of-menus.md)
-- [Stone–Weierstrass theorem for lattices of continuous functions](../../../../Topology/function-spaces/stone-weierstrass-lattice.md)
+- [Stone–Weierstrass theorem for lattices of continuous functions](../../../../Topology/function-spaces/stone-weierstrass-theorem/stone-weierstrass-lattice.md)
 
 
 ## Sources
