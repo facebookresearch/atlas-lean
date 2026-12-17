@@ -10,15 +10,21 @@ $$c_1 \frac{n^2}{\log n} \le \mathrm{diam}(\Gamma_n) \le c_2 \frac{n^2}{\log n}.
 
 ## Depends on
 
-None.
+
+- [Quarter-turn model of the generalized Rubik’s cube](rubiks-cube-quarter-turn-model.md)
 
 ## Proof depends on
 
-None.
+
+- [Exponential count of reachable Rubik’s cube colorings](rubiks-cube-reachable-color-count.md)
 
 ## Expansion
 
-Decompose the Demaine–Demaine–Eisenstat–Lubiw–Winslow proof into: (1) partitioning the $6n^2$ exterior facelets into $\Theta(n^2)$ independent $24$-cubie clusters (orbits under slice turns) and counting reachable color configurations ($\log |V(\Gamma_n)| = \Theta(n^2)$), (2) counting lower bound $\mathrm{diam}(\Gamma_n) \ge \Omega(n^2 / \log n)$ from the $6n$-move branching factor, and (3) parallelized commutator batching solving $O(\log n)$ clusters simultaneously to achieve an $O(n^2 / \log n)$ upper bound.
+Describe the full partition of exterior cubie positions into slice-turn orbits and justify that there are $\Theta(n^2)$ such orbits. Explain how the facelets inherit this partition, including the edge and corner cases and the cross and center cases for odd $n$. Use 24 as an upper bound on orbit size rather than a common size, and distinguish orbit invariance from independent recoloring, which the reachable-coloring count only needs on the specified interior family.
+
+Deduce the diameter lower bound from the reachable-coloring count. There are $6n$ possible turns, so at most $\sum_{j=0}^k(6n)^j$ colorings lie within $k$ moves of the fixed solved coloring. Compare this with the count to show that some reachable coloring is at distance $\Omega(n^2/\log n)$ from the solved coloring and hence that the diameter has the same lower bound.
+
+For the upper bound, justify parity correction and the treatment of exceptional clusters before batching. Derive the parallel commutator construction for clusters in a common configuration, including why it leaves nonselected clusters unchanged. Account for grouping by configuration patterns in blocks of logarithmic size and solving clusters in diagonal blocks separately. If the construction solves relative to the centers, account for restoring the fixed solved orientation as well. Combine these costs to obtain the $O(n^2/\log n)$ move bound.
 
 ## Sources
 
