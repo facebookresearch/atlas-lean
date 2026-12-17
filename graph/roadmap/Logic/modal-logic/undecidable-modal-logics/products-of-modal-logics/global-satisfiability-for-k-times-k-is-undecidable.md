@@ -19,8 +19,11 @@ Marx reduces the $\mathbb N\times\mathbb N$ tiling problem (Theorem 2.1(iii)) us
 - [The plane tiling problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 - [Compactness criterion for Wang tilings](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
 - [Quadrant tiling is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
+- [Marx’s quadrant-tiling formula](marx-quadrant-tiling-formula.md)
 
 ## Expansion
+
+Record the exact quadrant undecidability premise and the effective construction of the formula code from the finite tile input as proof prerequisites. For the tiling premise, Proposition 3.1.3 of Börger, Grädel and Gurevich identifies existence of a plane tiling with existence of a quadrant tiling for the same domino system. Its proof takes valid tilings of squares of all radii from a quadrant tiling and uses König’s lemma to obtain a plane tiling; the compactness criterion above records the finite-square test for the plane.
 
 - Prove that the map sending a finite set $T = \{T_1, \dots, T_k\}$ of Wang tiles to [Marx’s quadrant-tiling formula](marx-quadrant-tiling-formula.md) $\varphi_T$, the conjunction of the formulas AX 0 to AX 4 over the variables $t_1, \dots, t_k$, is computable (Marx, 1999, proof of Theorem 2.4).
 
