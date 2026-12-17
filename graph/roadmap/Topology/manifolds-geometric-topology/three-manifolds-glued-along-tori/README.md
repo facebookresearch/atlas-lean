@@ -5,3 +5,7 @@ A torus can separate two solid tori, or it can be a fibre that one meets again a
 - [Meridians in a genus-one gluing](meridians-in-a-genus-one-gluing.md)
 - [Integral homology of torus mapping tori](integral-homology-of-torus-mapping-tori.md)
 - [Two fibrations of the integral Heisenberg three-manifold](two-fibrations-of-the-heisenberg-three-manifold.md)
+- [Signed overlap map in Paulin’s torus charts](signed-torus-overlap-map.md)
+- [Second homology when the torus return has trace different from two](second-homology-away-from-trace-two.md)
+- [Integral homology of the worked trace-three torus bundle](homology-of-the-worked-trace-three-bundle.md)
+- [Integral homology of the three-torus](integral-homology-of-the-three-torus.md)
