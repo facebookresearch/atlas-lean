@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Domains.Chemistry.ElectronicStructure.ElectronicStructureModels
+public import Domains.Chemistry.ElectronicStructure.HartreeFock
 
 /-! # Lieb–Simon existence theorem for Hartree–Fock ground states -/
 
@@ -24,38 +24,47 @@ open Domains.Chemistry.ElectronicStructure
 open MeasureTheory
 open scoped ComplexConjugate
 
-/-- The sesquilinear form `⟨ψ, F_γ χ⟩` of the Fock operator
-`F_γ = -½ Δ - V + ρ * |·|⁻¹ - K_γ`, `(K_γ f)(x) = ∫ γ(x, y) f(y) / |x - y| dy`, built from the
-orbitals `φ` (density `ρ`, kernel `γ`), between a compactly supported `C¹` spinor `ψ` and an
-`H¹` spinor `χ` with weak gradient `Gχ`; the kinetic part is `½ ∫ conj(∇ψ) · ∇χ`. -/
-def fockForm {q N K : ℕ} (Z : Fin K → ℝ) (R : Fin K → Position)
-    (φ : Fin N → Fin q → Position → ℂ) (ψ χ : Fin q → Position → ℂ)
-    (Gχ : Fin q → Fin 3 → Position → ℂ) : ℂ :=
-  (∑ s, ∫ x, ((1 / 2 : ℂ) * ∑ a, conj (fderiv ℝ (ψ s) x (coordinateDirection a)) * Gχ s a x +
-    ((-nuclearPotential Z R x + ∫ y, orbitalDensity φ y / dist x y : ℝ) : ℂ) *
-      (conj (ψ s x) * χ s x))) -
-    ∑ s, ∑ s', ∫ x, ∫ y, conj (ψ s x) * orbitalKernel φ x y s s' * χ s' y / (dist x y : ℂ)
+/-- The spinor $\chi$ with weak derivatives $G_\chi$ solves the Hartree–Fock equation
+$F_\gamma\chi = \varepsilon\chi$ in weak form for the Fock operator built from spin orbitals
+$\varphi$: $\langle\psi, F_\gamma\chi\rangle = \varepsilon\sum_s\int\overline{\psi(s, x)}\,
+\chi(s, x)\,dx$ for every spinor $\psi$ whose components are compactly supported and
+continuously differentiable.
 
-/-- The weak Hartree–Fock equation `F_γ χ = ε χ`: `⟨ψ, F_γ χ⟩ = ε ⟨ψ, χ⟩` for every compactly
-supported `C¹` spinor test function `ψ`. -/
-def IsFockEigenfunction {q N K : ℕ} (Z : Fin K → ℝ) (R : Fin K → Position)
-    (φ : Fin N → Fin q → Position → ℂ) (χ : Fin q → Position → ℂ)
-    (Gχ : Fin q → Fin 3 → Position → ℂ) (ε : ℝ) : Prop :=
-  ∀ ψ : Fin q → Position → ℂ, (∀ s, ContDiff ℝ 1 (ψ s)) → (∀ s, HasCompactSupport (ψ s)) →
+Source: J. P. Solovej, *The ionization conjecture in Hartree–Fock theory*, Annals of
+Mathematics 158 (2003), 509–576, §3, Eq. (30) and the sentence after it;
+https://doi.org/10.4007/annals.2003.158.509. -/
+def IsFockEigenfunction {q N K : ℕ} (Z : Fin K → ℝ) (R : Fin K → PhysicalSpace)
+    (φ : Fin N → Fin q → PhysicalSpace → ℂ) (χ : Fin q → PhysicalSpace → ℂ)
+    (Gχ : Fin q → Fin 3 → PhysicalSpace → ℂ) (ε : ℝ) : Prop :=
+  ∀ ψ : Fin q → PhysicalSpace → ℂ, (∀ s, ContDiff ℝ 1 (ψ s)) → (∀ s, HasCompactSupport (ψ s)) →
     fockForm Z R φ ψ χ Gχ = (ε : ℂ) * ∑ s, ∫ x, conj (ψ s x) * χ s x
 
-/-- The Lieb–Simon existence theorem. Hartree atomic units (kinetic energy `-½ Δ`), `q ≥ 1`
-spin states, `K ≥ 1` nuclei with charges `Zₖ > 0` at distinct `Rₖ`, `Z = ∑ₖ Zₖ`. If
-`N < Z + 1`, the Hartree–Fock energy `E^HF(N)` is attained by an orthonormal `N`-tuple of
-orbitals in `H¹(ℝ³; ℂ^q)`. Moreover every minimizer can be rotated by a unitary `N × N` matrix
-within its span (which leaves `γ` and the energy unchanged) so that the rotated orbitals solve
-the Hartree–Fock equations `F_γ φᵢ = εᵢ φᵢ` with negative orbital energies `εᵢ < 0`.
+/-- The Lieb–Simon existence theorem. Let $q \ge 1$ be the number of spin states, and let
+$K \ge 1$ nuclei have charges $Z_k > 0$ at distinct positions $R_k$, with $Z = \sum_k Z_k$. If
+$N < Z + 1$, then:
 
-Sources: E. H. Lieb and B. Simon, *The Hartree-Fock theory for Coulomb systems*,
-Communications in Mathematical Physics 53 (1977), no. 3, 185–194,
-https://doi.org/10.1007/bf01609845. -/
+1. the Hartree–Fock energy $E^{\mathrm{HF}}(N)$ is attained by an admissible $N$-tuple of spin
+   orbitals;
+2. for every minimizer $(\varphi, G)$ there are a unitary $N \times N$ matrix $U$ and reals
+   $\varepsilon_i < 0$ such that the orbitals $\varphi'_i = \sum_j U_{ij}\varphi_j$, with weak
+   derivatives $\sum_j U_{ij}G_j$, form a minimizer and solve the Hartree–Fock equations
+   $F_\gamma\varphi'_i = \varepsilon_i\varphi'_i$ in weak form, $F_\gamma$ the Fock operator
+   built from $\varphi$.
+
+Here an infimum of a set of reals that is empty or not bounded below, an integral of a function
+that is not integrable, and a quotient by $0$ are $0$.
+
+Source: E. H. Lieb and B. Simon, *The Hartree-Fock theory for Coulomb systems*, Communications
+in Mathematical Physics 53 (1977), 185–194, abstract (minimizing solutions of the Hartree–Fock
+equations for neutral atoms and molecules and positive ions);
+https://doi.org/10.1007/bf01609845. Part 1 for one nucleus and two spin values: J. P. Solovej,
+*The ionization conjecture in Hartree–Fock theory*, Annals of Mathematics 158 (2003), 509–576,
+§3, Theorem 3.4; https://doi.org/10.4007/annals.2003.158.509. The read sources do not state the
+negativity of the orbital energies; J. P. Solovej, *The ionization conjecture in Hartree–Fock
+theory*, Annals of Mathematics 158 (2003), 509–576, §3, the paragraph after Eq. (30), states
+$\varepsilon_i \le 0$ for atoms. -/
 public theorem_wanted lieb_simon_hartree_fock_existence (q : ℕ) (hq : 1 ≤ q) (N : ℕ)
-    (K : ℕ) (hK : 1 ≤ K) (Z : Fin K → ℝ) (hZ : ∀ k, 0 < Z k) (R : Fin K → Position)
+    (K : ℕ) (hK : 1 ≤ K) (Z : Fin K → ℝ) (hZ : ∀ k, 0 < Z k) (R : Fin K → PhysicalSpace)
     (hR : Function.Injective R) (hN : (N : ℝ) < ∑ k, Z k + 1) :
     (∃ φ G, IsHartreeFockMinimizer q N Z R φ G) ∧
     ∀ φ G, IsHartreeFockMinimizer q N Z R φ G →
