@@ -18,4 +18,4 @@ None.
 
 ## Sources
 
-- Johannes Nicaise and Chenyang Xu, *The essential skeleton of a degeneration of algebraic varieties*, [arXiv:1307.4041v2](https://arxiv.org/abs/1307.4041v2) (2016), read; published as American Journal of Mathematics 138 (2016), no. 6, 1645–1667, (2.2.1)–(2.2.3), p. 4, (2.3.1)–(2.3.3), p. 5, and (3.1.2), p. 7; the source takes these notions from Kollár, 2013, *Singularities of the minimal model program* (not read; unverified).
+- Johannes Nicaise and Chenyang Xu, *The essential skeleton of a degeneration of algebraic varieties*, [arXiv:1307.4041v2](https://arxiv.org/abs/1307.4041v2) (2016), read; published as American Journal of Mathematics 138 (2016), no. 6, 1645–1667, (2.2.1)–(2.2.3), p. 4, (2.3.1)–(2.3.3), p. 5, and (3.1.2), p. 7; the source takes these notions from Kollár, 2013, *Singularities of the minimal model program* 4.15 (not read; unverified).
