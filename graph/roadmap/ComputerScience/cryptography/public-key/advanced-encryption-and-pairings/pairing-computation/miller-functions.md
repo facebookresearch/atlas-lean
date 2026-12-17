@@ -14,20 +14,31 @@ The divisor has degree $0$ and its points sum to $O$ in $E$, so such a function 
 
 ## Depends on
 
+
 - [Divisors on a curve](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/divisors-on-a-curve/curve-divisor.md)
 - [Order of an element at a place](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/place/ord.md)
+- [Divisor of a function on an elliptic curve](elliptic-principal-divisor.md)
+- [Leading terms of Weierstrass coordinates at infinity](weierstrass-leading-terms-at-infinity.md)
 
 ## Proof depends on
 
-None.
+
+- [Divisor of a vertical line on a Weierstrass curve](elliptic-vertical-line-divisor.md)
 
 ## Expansion
 
-The divisor of $l$ is $(A)+(B)+(-(A+B))-3(O)$ and that of $x-x(C)$ is $(C)+(-C)-2(O)$, so $l/v$ has the stated divisor; $x$ and $y$ have expansions $t^{-2}(1+\cdots)$ and $t^{-3}(1+\cdots)$ at $O$, so $l$, $v$ and $l/v$ are normalized. The recursions follow by comparing divisors of normalized functions (Sutherland, Lemma 23.24(i)); they also construct $f_{n,P}$ explicitly over $k$ without appeal to the Abel–Jacobi criterion. Prerequisite still to add: the principal divisor of a nonzero function on $E$, and the Abel–Jacobi criterion over the algebraic closure that a degree-zero divisor $\sum n_X(X)$ is principal if and only if $\sum[n_X]X=O$, with descent of a Galois-fixed principal divisor to the divisor of a function over $k$.
+Identify the coordinate involution $\iota(C)=(c,-d-a_1c-a_3)$ for $C=(c,d)$ with the group inverse $-C$ (Galbraith, version 2.0, Section 9.1, p. 165) to express the vertical-line divisor in group notation. For affine $A,B$ with $A+B\ne O$, prove that the nonvertical secant, or tangent when $A=B$, gives $\operatorname{div}(l)=(A)+(B)+(-(A+B))-3(O)$, counting repeated intersections with multiplicity. Subtract the vertical divisor for $v=x-x(A+B)$ to obtain the divisor of $l/v$. Use the leading terms of $x$ and $y$ in $t=x/y$ to check that $l$, $v$, and $l/v$ each have leading coefficient $1$. Verify the separate formulas for $G_{A,B}$ when either point equals $O$ and when both are affine with $A+B=O$, including the vertical tangent at an affine point of order two.
+
+Justify both the forward and negative-index recursions by comparing divisors and using uniqueness after normalization. Starting from $f_{0,P}=1$, show that these recursions construct all $f_{n,P}$ over $k$ without using Abel–Jacobi.
+
+The Abel–Jacobi criterion over $\bar{k}$ remains a prerequisite: a degree-zero divisor $\sum_X n_X(X)$ is principal if and only if $\sum_X[n_X]X=O$. The descent step must also specify the field hypotheses under which a Galois-fixed geometric principal divisor is the divisor of a function in $k(E)^\times$.
 
 ## Sources
+
 
 - S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 chapters, <https://www.math.auckland.ac.nz/~sgal018/crypto-book/crypto-book.html>, Definition 26.3.4.
 - A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23 notes, MIT, Fall 2023, <https://math.mit.edu/classes/18.783/2023/LectureNotes23.pdf>, Definition 23.16, Theorem 23.17, the normalization before Definition 23.19, Definition 23.23 and Lemma 23.24(i).
 - V. S. Miller, "Short programs for functions on curves", unpublished manuscript, IBM Thomas J. Watson Research Center, 1986, <https://crypto.stanford.edu/miller/miller.pdf>.
 - V. S. Miller, "The Weil pairing, and its efficient calculation", *Journal of Cryptology* 17(4):235–261, 2004, doi:10.1007/s00145-004-0315-8, Section 4.1: Definitions 4–6, Proposition 2 and Lemmas 1–2 (normalized line functions and the functions $f_{n,P}$ for all integers $n$, normalized with respect to the uniformizer fixed there).
+- S. D. Galbraith, Mathematics of Public Key Cryptography, Cambridge University Press (2012), doi:10.1017/CBO9781139012843; author’s version 2.0 (October 31, 2018), Section 9.1 (group law), p. 165.
+
