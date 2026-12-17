@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.Epidemiology.LogisticSIRThresholdBelyakov
+public import Domains.Biology.Epidemiology.LogisticSIRFold
 public import Domains.Biology.Epidemiology.SIR
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -25,20 +25,7 @@ open MeasureTheory Filter Set
 open scoped Topology
 open MathlibExt.Biology.Dynamics.PlanarStability
 
-abbrev Params := LogisticSIRThresholdBelyakovWanted.Params
-abbrev State := ℝ × ℝ
 abbrev Evolution := State → ℝ → State
-
-def quadrant : Set State := {z | 0 ≤ z.1 ∧ 0 ≤ z.2}
-
-def removal (q : Params) (r : ℝ) : ℝ := q.A * q.β / r
-
-def polynomialField (q : Params) (m r p : ℝ) (z : State) : State :=
-  (z.1 * (q.A - z.1) - q.β * z.2 * z.1 - p * m,
-    q.β * z.2 * z.1 - removal q r * z.2)
-
-def extendedField (q : Params) (m r p : ℝ) (z : State) : State :=
-  if z.1 = 0 then (0, -(removal q r) * z.2) else polynomialField q m r p z
 
 def invariantRegion (q : Params) (r : ℝ) : Set State :=
   {z | z ∈ quadrant ∧ z.1 ≤ q.A ∧
@@ -58,31 +45,10 @@ def IsEvolution (q : Params) (m r p : ℝ) (φ : Evolution) : Prop :=
   (∀ z ∈ quadrant, ∀ x, IsTrajectory q m r p x → x 0 = z →
     ∀ t : ℝ, 0 ≤ t → x t = φ z t)
 
-def pSN (q : Params) (m : ℝ) : ℝ := q.A ^ 2 / (4 * m)
-
-def pT (q : Params) (m r : ℝ) : ℝ := q.A ^ 2 / m * (r - 1) / r ^ 2
-
 def pH (q : Params) (m r : ℝ) : ℝ := q.A ^ 2 / (m * r ^ 2)
 
 def pB (q : Params) (m r : ℝ) : ℝ :=
   (-2 * q.β + 1 + 2 * Real.sqrt (q.β * (r + q.β - 2))) * q.A ^ 2 / (m * r ^ 2)
-
-def E₀ (q : Params) (m p : ℝ) : State :=
-  ((q.A - Real.sqrt (q.A ^ 2 - 4 * p * m)) / 2, 0)
-
-def E₁ (q : Params) (m p : ℝ) : State :=
-  ((q.A + Real.sqrt (q.A ^ 2 - 4 * p * m)) / 2, 0)
-
-def E₂ (q : Params) (m r p : ℝ) : State :=
-  (removal q r / q.β,
-    (-p * m * q.β ^ 2 + q.A * removal q r * q.β - removal q r ^ 2) /
-      (q.β ^ 2 * removal q r))
-
-def linearization (q : Params) (r : ℝ) (z : State) : Matrix (Fin 2) (Fin 2) ℝ :=
-  q.jacobian z + !![0, 0; 0, q.sigma + q.g - removal q r]
-
-def J (q : Params) (m r p : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  linearization q r (E₂ q m r p)
 
 def discriminant (q : Params) (m r p : ℝ) : ℝ :=
   (J q m r p).trace ^ 2 - 4 * (J q m r p).det
