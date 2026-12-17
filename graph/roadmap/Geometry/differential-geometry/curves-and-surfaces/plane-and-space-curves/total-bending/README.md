@@ -8,3 +8,7 @@ Unsigned total bending counts every change of forward direction, including a rev
 - [Closing a curve: the least bend and its rigidity](closed-traversals.md)
 - [Seeing an arc from its chord or from a point](chord-directions.md)
 - [Straightening an arm and comparing its reach](comparing-reach.md)
+- [Derivative of the radial component of the tangent](radial-tangent-derivative.md)
+- [Endpoint estimate for an arc in a ball](confined-arc-endpoint-bound.md)
+- [Sharp total curvature bound for a smooth closed curve in a ball](smooth-closed-ball-bound.md)
+- [Strict total curvature bound for a closed polygon in a ball](closed-polygon-ball-bound.md)
