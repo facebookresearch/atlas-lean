@@ -21,3 +21,5 @@ Extends the three-dimensional contact and Reeb pages in [Weinstein conjecture](.
 - [Quadratic Liouville model for an index-k handle](weinstein-quadratic-handle-model.md)
 - [A transversality criterion for Weinstein handle boundaries](weinstein-handle-boundary-transversality.md)
 - [The framed isotropic sphere in the standard Weinstein handle](weinstein-handle-attaching-sphere.md)
+- [Cooriented almost contact structures](cooriented-almost-contact-structure.md)
+- [Fiberwise arcs joining disjoint balls](fiberwise-arcs-between-disjoint-balls.md)
