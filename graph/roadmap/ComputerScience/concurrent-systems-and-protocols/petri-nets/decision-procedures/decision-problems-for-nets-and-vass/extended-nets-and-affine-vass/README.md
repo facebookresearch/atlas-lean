@@ -42,6 +42,8 @@ Source: Parosh Aziz Abdulla, Pritha Mahata and Richard Mayr, "Dense-Timed Petri 
 - [Reachability for Petri nets with two reset, transfer or doubling arcs is undecidable](reachability-with-two-reset-or-transfer-arcs.md)
 - [The token-count invariant in the reset-net simulation of two counters](reset-simulation-counter-invariant.md)
 - [Two-counter reachability with zero counters reduces to reset-net coverability with one inhibitor arc](zero-counter-to-reset-coverability.md)
+- [Reachable reset-net markings are projections of reachable name-net markings](reset-net-simulation-by-nu-petri-nets.md)
+- [Reset-net boundedness reduces to depth-boundedness of name nets](reset-boundedness-to-nu-depth-boundedness.md)
 - [A matrix class beyond pseudo-copies and pseudo-transfers has an entry of absolute value at least two](large-entry-beyond-pseudo-copy-transfer.md)
 - [A large matrix entry yields powers with a doubling first entry](matrix-powers-double-first-entry.md)
 - [A four-case reduction for homogeneous 3-graphs](three-graph-four-case-reduction.md)
