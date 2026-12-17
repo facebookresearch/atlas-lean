@@ -6,6 +6,10 @@ An exact form can lose its primitive when both are required to have compact supp
 - [Integration along a line and the local compact class](line-integration-and-local-classes.md)
 - [Wedge duality from a finite smooth cover](finite-cover-wedge-duality.md)
 - [De Rham cohomology and Poincaré duality](de-rham-cohomology/README.md)
+- [Fibre integration anticommutes with the exterior derivative](compact-line-fibre-integral.md)
+- [A normalized bump splits fibre integration](normalized-line-bump-section.md)
+- [The tail-subtracted fibre primitive has compact support](tail-subtracted-primitive-support.md)
+- [A one-form on the line has a compactly supported primitive exactly when its integral is zero](line-compact-primitive-criterion.md)
 
 ## Sources
 
