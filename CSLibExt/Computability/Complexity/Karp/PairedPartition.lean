@@ -13,7 +13,6 @@ public import MathlibExt.Computability.BinaryNatEncoding
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Tactic.FinCases
 
 /-!
 # PARTITION choosing one element of each pair is NP-complete
