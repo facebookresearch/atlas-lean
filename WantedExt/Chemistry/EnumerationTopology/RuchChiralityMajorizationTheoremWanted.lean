@@ -9,12 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Chemistry.EnumerationTopology.LigandAssignments
+public import MathlibExt.Combinatorics.Fundamentals.Partitions
 public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Algebra.Module.LinearMap.Defs
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Algebra.Group.Subgroup.Defs
-public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Algebra.Module.Pi
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.Fintype.BigOperators
@@ -25,67 +26,81 @@ public import Mathlib.Data.Fintype.BigOperators
 
 namespace WantedExt.Chemistry.EnumerationTopology
 
-/-- A ligand partition of `n`, padded with zeros: antitone `lam : Fin n → ℕ` summing to `n`. -/
-def IsLigandPartition (n : ℕ) (lam : Fin n → ℕ) : Prop := Antitone lam ∧ ∑ i, lam i = n
+open Domains.Chemistry.EnumerationTopology
 
-/-- Dominance `μ ⊴ λ`: `μ₁ + ⋯ + μ_k ≤ λ₁ + ⋯ + λ_k` for every `k`. -/
-def Dominates (n : ℕ) (μ lam : Fin n → ℕ) : Prop :=
-  ∀ k : ℕ, ∑ i ∈ Finset.univ.filter (fun i : Fin n => i.val < k), μ i ≤
-    ∑ i ∈ Finset.univ.filter (fun i : Fin n => i.val < k), lam i
+/-- **Supported on the assignments of a content.** For a sequence $\lambda$ of $n$ natural
+numbers, a complex-valued function $F$ on the maps $\{0, \dots, n-1\} \to \{0, \dots, n-1\}$ is
+supported on the assignments of content $\lambda$ if $F(f) = 0$ for every map $f$ that does not
+take each value $j$ exactly $\lambda_j$ times.
 
-/-- `Ω_λ`: assignments `f : Fin n → Fin n` of ligand types with `|f⁻¹(j)| = lam j`. -/
-def partitionAssignments (n : ℕ) (lam : Fin n → ℕ) : Set (Fin n → Fin n) :=
-  {f | ∀ j, Nat.card {i // f i = j} = lam j}
+Source: derived here. -/
+def IsSupportedOnContent {n : ℕ} (lam : Fin n → ℕ) (F : (Fin n → Fin n) → ℂ) : Prop :=
+  ∀ f, f ∉ contentMaps (Fin n) (Fin n) lam → F f = 0
 
-/-- `G`-orbit relation on `Ω_λ` for `f ↦ f ∘ g⁻¹`. -/
-def ruchOrbitRel {n : ℕ} (G : Subgroup (Equiv.Perm (Fin n))) (lam : Fin n → ℕ)
-    (f f' : partitionAssignments n lam) : Prop :=
-  ∃ g ∈ G, (f' : Fin n → Fin n) = (f : Fin n → Fin n) ∘ ⇑g⁻¹
+/-- **Embedding of permutation modules.** For sequences $\lambda$ and $\mu$ of $n$ natural
+numbers, there is a complex-linear map $T$ on the functions from the maps
+$\{0, \dots, n-1\} \to \{0, \dots, n-1\}$ to $\mathbb{C}$ that sends functions supported on the
+assignments of content $\lambda$ to functions supported on those of content $\mu$, is injective on
+the former, and commutes on them with the action of every permutation $\sigma$ of
+$\{0, \dots, n-1\}$, where $\sigma$ sends $F$ to $f \mapsto F(f \circ \sigma)$.
 
-/-- `χ(λ)`: the number of chiral `G`-orbits on `Ω_λ`, those whose point stabilizers in `G` lie in
-the rotation subgroup `G⁺` (equivalently, whose `G`-orbit splits into two `G⁺`-orbits). -/
-noncomputable def chiralPairCount {n : ℕ} (G Gp : Subgroup (Equiv.Perm (Fin n)))
-    (lam : Fin n → ℕ) : ℕ :=
-  Nat.card {o : Quot (ruchOrbitRel G lam) // ∃ f, Quot.mk (ruchOrbitRel G lam) f = o ∧
-    ∀ g ∈ G, (f : Fin n → Fin n) ∘ ⇑g⁻¹ = (f : Fin n → Fin n) → g ∈ Gp}
-
-/-- The permutation action `(σ • F) f = F (f ∘ σ)` on functions on assignments. -/
-def permAct {n : ℕ} (σ : Equiv.Perm (Fin n)) (F : (Fin n → Fin n) → ℂ) :
-    (Fin n → Fin n) → ℂ :=
-  fun f => F (f ∘ ⇑σ)
-
-/-- `F` lies in the permutation module `ℂ[Ω_λ] ≅ ℂ[Sₙ/S_λ]`. -/
-def SupportedOn {n : ℕ} (lam : Fin n → ℕ) (F : (Fin n → Fin n) → ℂ) : Prop :=
-  ∀ f, f ∉ partitionAssignments n lam → F f = 0
-
-/-- `ℂ[Sₙ/S_λ]` is isomorphic to a subrepresentation of `ℂ[Sₙ/S_μ]`: an injective equivariant
-linear map from the first into the second. -/
+Source: W. Hässelbarth and A. Kerber, *Chirality and permutational isomers*, MATCH Commun. Math.
+Comput. Chem. 61 (2009), 149–216 (6.9, p. 173), for the permutation representation of the symmetric
+group on the maps of a given content; its encoding by linear maps on functions on all maps is
+derived here. -/
 def PermModuleEmbeds (n : ℕ) (lam μ : Fin n → ℕ) : Prop :=
   ∃ T : ((Fin n → Fin n) → ℂ) →ₗ[ℂ] ((Fin n → Fin n) → ℂ),
-    (∀ F, SupportedOn lam F → SupportedOn μ (T F)) ∧
-    (∀ F, SupportedOn lam F → T F = 0 → F = 0) ∧
-    ∀ σ F, SupportedOn lam F → T (permAct σ F) = permAct σ (T F)
+    (∀ F, IsSupportedOnContent lam F → IsSupportedOnContent μ (T F)) ∧
+    (∀ F, IsSupportedOnContent lam F → T F = 0 → F = 0) ∧
+    ∀ (σ : Equiv.Perm (Fin n)) F, IsSupportedOnContent lam F →
+      T (fun f => F (f ∘ ⇑σ)) = fun f => T F (f ∘ ⇑σ)
 
 open scoped Classical in
-/-- Ruch. For an achiral skeleton (`G⁺ ≤ G` of index `2`, `ε` the sign with kernel `G⁺`):
-(1) `χ(λ) = |G|⁻¹ ∑_{g ∈ G} ε(g) fix_{Ω_λ}(g) = ⟨ε, π_λ|_G⟩`; (2) (Ruch–Schönhofer)
-`ℂ[Sₙ/S_λ] ↪ ℂ[Sₙ/S_μ]` iff `μ ⊴ λ`; (3) `μ ⊴ λ` implies `χ(μ) ≥ χ(λ)`, so partitions admitting
-chiral molecules form a down-set, and `χ(1ⁿ) = n!/|G| > 0`.
+/-- **Ruch's chirality majorization theorem.** Let $G$ be a group of permutations of the $n$
+sites $\{0, \dots, n-1\}$ of a skeleton and $G^+ \le G$ a subgroup with $|G| = 2|G^+|$ (the
+proper rotations). For a partition $\lambda$ of $n$ with parts
+$\lambda_0 \ge \lambda_1 \ge \cdots$, padded with zeros to length $n$, the isomers of content
+$\lambda$ are the orbits of $G$ on the maps $f$ from the sites to $\{0, \dots, n-1\}$ taking each
+value $j$ exactly $\lambda_j$ times, for the action $f \mapsto f \circ g^{-1}$; let
+$\chi(\lambda)$ be the number of those orbits containing a map whose stabilizer in $G$ lies in
+$G^+$ (the chiral isomers). For the same count with a content $(1, \dots, 1)$ write
+$\chi(1^n)$. Then, for all partitions $\lambda$ and $\mu$ of $n$:
 
-Source: E. Ruch and A. Schönhofer, *Theorie der Chiralitätsfunktionen*, Theor. Chim. Acta 19
-(1970), 225–287, https://doi.org/10.1007/bf00532232. -/
+1. $\chi(\lambda) = |G|^{-1} \sum_{g \in G} \varepsilon(g)\,N_\lambda(g)$ in $\mathbb{Q}$, where
+   $\varepsilon(g)$ is $1$ for $g \in G^+$ and $-1$ otherwise and $N_\lambda(g)$ is the number of
+   maps of content $\lambda$ with $f \circ g = f$;
+2. there is a complex-linear map on the complex functions on the maps
+   $\{0, \dots, n-1\} \to \{0, \dots, n-1\}$ that sends functions vanishing off the maps of
+   content $\lambda$ to functions vanishing off the maps of content $\mu$, is injective on the
+   former and commutes on them with $F \mapsto (f \mapsto F(f \circ \sigma))$ for every
+   permutation $\sigma$, exactly when $\lambda$ dominates $\mu$, that is,
+   $\mu_0 + \dots + \mu_{k-1} \le \lambda_0 + \dots + \lambda_{k-1}$ for every $k$;
+3. if $\lambda$ dominates $\mu$, then $\chi(\lambda) \le \chi(\mu)$, and in particular
+   $\chi(\lambda) > 0$ implies $\chi(\mu) > 0$;
+4. $\chi(1^n) = n!/|G|$, and this number is positive.
+
+Source: W. Hässelbarth and A. Kerber, *Chirality and permutational isomers*, MATCH Commun. Math.
+Comput. Chem. 61 (2009), 149–216 (Corollary 3.5, p. 158, and Corollary 5.2, p. 164, for (1); 6.9,
+the Ruch–Schönhofer theorem, and 6.10–6.11, p. 173, for the existence part of (3)), crediting E.
+Ruch and A. Schönhofer, *Theorie der Chiralitätsfunktionen*, Theor. Chim. Acta 19 (1970), 225–287.
+The source states the dominance criterion in (2) for the irreducible constituents of the permutation
+representation, not for embeddings of permutation modules, and does not prove the inequality in (3)
+or (4). -/
 public theorem_wanted ruch_chirality_majorization :
     ∀ (n : ℕ) (G Gp : Subgroup (Equiv.Perm (Fin n))), Gp ≤ G → Nat.card G = 2 * Nat.card Gp →
-      (∀ lam, IsLigandPartition n lam → (chiralPairCount G Gp lam : ℚ) =
+      let cnt : n.Partition → Fin n → ℕ := fun p j => (p.parts.sort (· ≥ ·)).getD j 0
+      let χ : (Fin n → ℕ) → ℕ := fun lam =>
+        Nat.card {o : Isomers G (Fin n) (Fin n) lam // ∃ f, Quot.mk _ f = o ∧
+          ∀ g : G, (∀ x, (f : Fin n → Fin n) (g⁻¹ • x) = (f : Fin n → Fin n) x) →
+            (g : Equiv.Perm (Fin n)) ∈ Gp}
+      (∀ p : n.Partition, (χ (cnt p) : ℚ) =
         (Nat.card G : ℚ)⁻¹ * ∑ᶠ g ∈ G, (if g ∈ Gp then (1 : ℚ) else -1) *
-          (Nat.card {f : Fin n → Fin n // f ∈ partitionAssignments n lam ∧ f ∘ ⇑g = f} : ℚ)) ∧
-      (∀ lam μ, IsLigandPartition n lam → IsLigandPartition n μ →
-        (PermModuleEmbeds n lam μ ↔ Dominates n μ lam)) ∧
-      (∀ lam μ, IsLigandPartition n lam → IsLigandPartition n μ → Dominates n μ lam →
-        chiralPairCount G Gp lam ≤ chiralPairCount G Gp μ) ∧
-      (∀ lam μ, IsLigandPartition n lam → IsLigandPartition n μ → Dominates n μ lam →
-        0 < chiralPairCount G Gp lam → 0 < chiralPairCount G Gp μ) ∧
-      (chiralPairCount G Gp (fun _ => 1) : ℚ) = (n.factorial : ℚ) / Nat.card G ∧
-      0 < chiralPairCount G Gp (fun _ => 1)
+          (Nat.card {f : Fin n → Fin n // f ∈ contentMaps (Fin n) (Fin n) (cnt p) ∧
+            f ∘ ⇑g = f} : ℚ)) ∧
+      (∀ p q : n.Partition, PermModuleEmbeds n (cnt p) (cnt q) ↔ p.Dominates q) ∧
+      (∀ p q : n.Partition, p.Dominates q → χ (cnt p) ≤ χ (cnt q)) ∧
+      (∀ p q : n.Partition, p.Dominates q → 0 < χ (cnt p) → 0 < χ (cnt q)) ∧
+      (χ (fun _ => 1) : ℚ) = (n.factorial : ℚ) / Nat.card G ∧
+      0 < χ (fun _ => 1)
 
 end WantedExt.Chemistry.EnumerationTopology

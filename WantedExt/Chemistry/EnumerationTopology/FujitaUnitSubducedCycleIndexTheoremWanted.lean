@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Chemistry.EnumerationTopology.LigandAssignments
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 public import Mathlib.Algebra.BigOperators.Finprod
 
 /-! # Fujita's unit-subduced-cycle-index theorem -/
@@ -20,54 +21,46 @@ public import Mathlib.Algebra.BigOperators.Finprod
 
 namespace WantedExt.Chemistry.EnumerationTopology
 
-/-- The set `{x | P x}` is conjugate to `K`: `g {x | P x} g⁻¹ = K` for some `g`. -/
+open Domains.Chemistry.EnumerationTopology
+
+/-- **Conjugate to a subgroup.** For a group $G$, a predicate $P$ on $G$ and a subgroup $K$, the
+set $\{x \in G : P(x)\}$ is conjugate to $K$ if there is $g \in G$ such that, for every
+$x \in G$, $P(x)$ holds exactly when $g x g^{-1} \in K$.
+
+Source: derived here. -/
 def IsConjugateTo {G : Type} [Group G] (P : G → Prop) (K : Subgroup G) : Prop :=
   ∃ g : G, ∀ x : G, P x ↔ g * x * g⁻¹ ∈ K
 
-/-- Burnside's table of marks: `M i j` is the number of fixed points of `K i` on `G ⧸ K j`. -/
-noncomputable def tableOfMarks {G : Type} [Group G] {s : ℕ} (K : Fin s → Subgroup G) :
-    Matrix (Fin s) (Fin s) ℚ :=
-  Matrix.of fun i j => (Nat.card {y : G ⧸ K j // ∀ k ∈ K i, k • y = y} : ℚ)
+/-- **Fujita's unit-subduced-cycle-index theorem.** Let a finite group $G$ act on a finite set
+$X$ of sites, let $L$ be a finite set of ligand types, and let $K_0, \dots, K_s$ be subgroups of
+$G$ such that every subgroup of $G$ is conjugate to exactly one $K_j$, with
+$|K_0| \le \dots \le |K_s|$, $K_0 = \{e\}$ and $K_s = G$. Let every orbit $\alpha$ of $G$ on $X$
+contain a point whose stabilizer is $K_{j(\alpha)}$. Let $M$ be the $(s+1) \times (s+1)$ matrix
+over $\mathbb{Q}$ whose entry $M_{ij}$ is the number of cosets in $G/K_j$ fixed by every element
+of $K_i$. Then
 
-/-- The power sum `∑_{ℓ ∈ L} x_ℓ ^ d`. -/
-noncomputable def fujitaPowerSum (L : Type) [Fintype L] (d : ℕ) : MvPolynomial L ℚ :=
-  ∑ l, MvPolynomial.X l ^ d
+1. $M_{ij} = 0$ for $i > j$, $M_{ii} > 0$ for every $i$, and $\det M$ is invertible;
+2. for every content $\theta : L \to \mathbb{N}$, let $F_i(\theta)$ be the number of maps
+   $f : X \to L$ of content $\theta$ (with $\theta(\ell)$ sites of type $\ell$ for every $\ell$)
+   such that $f(k^{-1} x) = f(x)$ for all $k \in K_i$ and $x \in X$, and let $A_j(\theta)$ be
+   the number of isomers of content $\theta$ (orbits of $G$ on these maps for
+   $f \mapsto f \circ g^{-1}$) containing a map whose stabilizer
+   $\{g \in G : f(g^{-1} x) = f(x) \text{ for all } x\}$ is conjugate to $K_j$. Then
+   $F_i(\theta)$ is the coefficient of $\prod_\ell x_\ell^{\theta(\ell)}$ in the polynomial
+   $\prod_\alpha \prod_O p_{|O|}$, where $\alpha$ runs over the orbits of $G$ on $X$, $O$ over
+   the orbits of $K_i$ on $G/K_{j(\alpha)}$, and $p_d = \sum_{\ell \in L} x_\ell^d$;
+   $F(\theta) = A(\theta)\,M^{\mathsf T}$ and $A(\theta) = F(\theta)\,(M^{\mathsf T})^{-1}$
+   as row vectors; and $\sum_j A_j(\theta)$ is the number of isomers of content $\theta$.
 
-/-- `USCI(Y ↓ H)` with `s_d = ∑_ℓ x_ℓ ^ d`: the product over the `H`-orbits `O` of `Y` of
-`s_{|O|}`. -/
-noncomputable def usciSubst {G : Type} [Group G] (L : Type) [Fintype L] (H : Subgroup G)
-    (Y : Type) [MulAction G Y] : MvPolynomial L ℚ :=
-  ∏ᶠ o : MulAction.orbitRel.Quotient H Y, fujitaPowerSum L (Nat.card o.orbit)
+Here an infinite set counts as having $0$ elements, and products are over finite index sets.
 
-/-- `Ω_θ`: maps `X → L` with content `θ`. -/
-def contentMaps (X L : Type) (θ : L → ℕ) : Set (X → L) :=
-  {f | ∀ l, Nat.card {x // f x = l} = θ l}
-
-/-- `G`-orbit relation on `Ω_θ` for the action `f ↦ f ∘ g⁻¹`. -/
-def fujitaOrbitRel (G X L : Type) [Group G] [MulAction G X] (θ : L → ℕ)
-    (f f' : contentMaps X L θ) : Prop :=
-  ∃ g : G, ∀ x, (f' : X → L) x = (f : X → L) (g⁻¹ • x)
-
-/-- `F i θ`: maps of content `θ` fixed by `K i`. -/
-noncomputable def fixedCount {G : Type} [Group G] {s : ℕ} (K : Fin s → Subgroup G)
-    (X L : Type) [MulAction G X] (θ : L → ℕ) (i : Fin s) : ℕ :=
-  Nat.card {f : X → L // f ∈ contentMaps X L θ ∧ ∀ k ∈ K i, ∀ x, f (k⁻¹ • x) = f x}
-
-/-- `A j θ`: `G`-orbits on `Ω_θ` whose point stabilizers are conjugate to `K j`. -/
-noncomputable def orbitTypeCount {G : Type} [Group G] {s : ℕ} (K : Fin s → Subgroup G)
-    (X L : Type) [MulAction G X] (θ : L → ℕ) (j : Fin s) : ℕ :=
-  Nat.card {o : Quot (fujitaOrbitRel G X L θ) // ∃ f, Quot.mk (fujitaOrbitRel G X L θ) f = o ∧
-    IsConjugateTo (fun g => ∀ x, (f : X → L) (g⁻¹ • x) = (f : X → L) x) (K j)}
-
-/-- Fujita. Let `K 0 = {e}, …, K s = G` represent the conjugacy classes of subgroups in
-nondecreasing order, and let each `G`-orbit `α` of `X` be isomorphic to `G ⧸ K (typ α)`. Then the
-table of marks is upper triangular with positive diagonal and invertible;
-`F_i(θ) = [x^θ] ∏_α USCI(G/K_{typ α} ↓ K_i)`; `F(θ) = A(θ) Mᵀ` and `A(θ) = F(θ) (Mᵀ)⁻¹`; and
-`∑_j A_j(θ)` is the total number of isomers.
-
-Source: S. Fujita, *Subduction of coset representations. An application to enumeration of
-chemical structures with achiral and chiral ligands*, J. Math. Chem. 5 (1990), 121–156,
-https://doi.org/10.1007/bf01166424. -/
+Source: W. Hässelbarth and A. Kerber, *Chirality and permutational isomers*, MATCH Commun. Math.
+Comput. Chem. 61 (2009), 149–216 (§9, pp. 203–205: the relation between the numbers of fixed points
+and the numbers of orbits of each stabilizer type through the table of marks, its triangularity with
+nonzero diagonal, 9.2 and 9.3), which orders the subgroups by decreasing order. S. Fujita,
+*Subduction of coset representations. An application to enumeration of chemical structures with
+achiral and chiral ligands*, J. Math. Chem. 5 (1990), 121–156, for the unit-subduced-cycle-index
+form of $F_i(\theta)$ in (2), theorem and page not determined (not read; unverified). -/
 public theorem_wanted fujita_usci :
     ∀ (G : Type) [Group G] [Finite G] (X : Type) [MulAction G X] [Finite X]
       (L : Type) [Fintype L] (s : ℕ) (K : Fin (s + 1) → Subgroup G),
@@ -75,17 +68,21 @@ public theorem_wanted fujita_usci :
       Monotone (fun j => Nat.card (K j)) → K 0 = ⊥ → K (Fin.last s) = ⊤ →
       ∀ typ : MulAction.orbitRel.Quotient G X → Fin (s + 1),
         (∀ α, ∃ x ∈ α.orbit, ∀ g : G, g • x = x ↔ g ∈ K (typ α)) →
-        (∀ a b, b < a → tableOfMarks K a b = 0) ∧ (∀ a, 0 < tableOfMarks K a a) ∧
-        IsUnit (tableOfMarks K).det ∧
+        let M : Matrix (Fin (s + 1)) (Fin (s + 1)) ℚ :=
+          Matrix.of fun i j => (Nat.card {y : G ⧸ K j // ∀ k ∈ K i, k • y = y} : ℚ)
+        (∀ a b, b < a → M a b = 0) ∧ (∀ a, 0 < M a a) ∧ IsUnit M.det ∧
         ∀ θ : L → ℕ,
-          (∀ i, (fixedCount K X L θ i : ℚ) = (∏ᶠ α, usciSubst L (K i) (G ⧸ K (typ α))).coeff
-            (Finsupp.equivFunOnFinite.symm θ)) ∧
-          (fun i => (fixedCount K X L θ i : ℚ)) =
-            Matrix.vecMul (fun j => (orbitTypeCount K X L θ j : ℚ))
-              (Matrix.transpose (tableOfMarks K)) ∧
-          (fun j => (orbitTypeCount K X L θ j : ℚ)) =
-            Matrix.vecMul (fun i => (fixedCount K X L θ i : ℚ))
-              (Matrix.transpose (tableOfMarks K))⁻¹ ∧
-          ∑ j, orbitTypeCount K X L θ j = Nat.card (Quot (fujitaOrbitRel G X L θ))
+          let F : Fin (s + 1) → ℚ := fun i =>
+            (Nat.card {f : X → L // f ∈ contentMaps X L θ ∧
+              ∀ k ∈ K i, ∀ x, f (k⁻¹ • x) = f x} : ℚ)
+          let A : Fin (s + 1) → ℚ := fun j =>
+            (Nat.card {o : Isomers G X L θ // ∃ f, Quot.mk _ f = o ∧
+              IsConjugateTo (fun g => ∀ x, (f : X → L) (g⁻¹ • x) = (f : X → L) x) (K j)} : ℚ)
+          (∀ i, F i = (∏ᶠ α, ∏ᶠ o : MulAction.orbitRel.Quotient (K i) (G ⧸ K (typ α)),
+            MvPolynomial.psum L ℚ (Nat.card o.orbit)).coeff
+              (Finsupp.equivFunOnFinite.symm θ)) ∧
+          F = Matrix.vecMul A M.transpose ∧
+          A = Matrix.vecMul F M.transpose⁻¹ ∧
+          ∑ j, A j = (Nat.card (Isomers G X L θ) : ℚ)
 
 end WantedExt.Chemistry.EnumerationTopology

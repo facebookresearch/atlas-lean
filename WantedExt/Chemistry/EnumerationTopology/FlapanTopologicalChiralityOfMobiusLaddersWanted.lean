@@ -12,37 +12,44 @@ public import Batteries.Util.ProofWanted
 public import Domains.Chemistry.EnumerationTopology.SpatialGraphModels
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 
-/-! # Flapan topological chirality of Möbius ladders -/
+/-! # Flapan's topological chirality of Möbius ladders -/
 
 @[expose] public section
 
 namespace WantedExt.Chemistry.EnumerationTopology
 
 open Domains.Chemistry.EnumerationTopology
+open MathlibExt.Topology.ConwayKnotShared.KnotTheory (R3)
 
-/-- The Möbius ladder `Mₙ` on `Fin (2 n)`: the loop `vᵢ ~ vᵢ₊₁` (indices mod `2 n`) and the
-`n` rungs `vᵢ ~ vᵢ₊ₙ`. For `n = 3` it is `K₃,₃`. -/
-def mobiusLadder (n : ℕ) : SimpleGraph (Fin (2 * n)) :=
-  SimpleGraph.fromRel fun i j =>
-    j.val = (i.val + 1) % (2 * n) ∨ j.val = (i.val + n) % (2 * n)
+/-- **Achiral with the loop preserved.** A polygonal embedding $f$ of the Möbius ladder $M_n$ is
+topologically achiral with its loop preserved if some orientation-reversing homeomorphism $h$ of
+$\mathbb{R}^3$, in the sense of isotopy to a reflection, maps the image of $f$ onto itself and
+the image of the loop $v_0 v_1 \cdots v_{2n-1} v_0$ onto itself.
 
-/-- The image of the loop `κ = v₁ v₂ ⋯ v₂ₙ v₁` of an embedded Möbius ladder. -/
-def loopImage {n : ℕ} (f : SpatialGraph (mobiusLadder n)) : Set R3 :=
-  ⋃ i : Fin (2 * n), ⋃ j : Fin (2 * n), ⋃ (_ : j.val = (i.val + 1) % (2 * n)),
-    f.arc i j '' Set.Icc 0 1
-
-/-- Topologically achiral with loop preserved: some orientation-reversing homeomorphism maps
-`f(Mₙ)` and `f(κ)` onto themselves. -/
+Source: E. Flapan, *Symmetries of Möbius ladders*, Math. Ann. 283 (1989), 271–283 (Introduction,
+p. 272, and Theorem 2, p. 274), where the homeomorphism is an orientation-reversing
+diffeomorphism of the three-sphere. -/
 def IsAchiralLoopPreserved {n : ℕ} (f : SpatialGraph (mobiusLadder n)) : Prop :=
   ∃ h : R3 ≃ₜ R3, IsOrientationReversing h ∧ h '' f.image = f.image ∧
     h '' loopImage f = loopImage f
 
-/-- Flapan: `M₃ ≅ K₃,₃`; for odd `n ≥ 3` every tame embedding of `Mₙ` is topologically chiral
-with loop preserved; for even `n ≥ 4` some tame embedding is achiral with loop preserved.
+/-- **Flapan's topological chirality of Möbius ladders.** Let $M_n$ be the Möbius ladder on the
+vertices $v_0, \dots, v_{2n-1}$, with the sides $v_i v_{i+1}$ of its loop and the rungs
+$v_i v_{i+n}$, indices modulo $2n$. Then
 
-Sources: E. Flapan, *Symmetries of Möbius ladders*, Math. Ann. 283 (1989), 271–283,
-https://doi.org/10.1007/bf01446435; E. Flapan, *When Topology Meets Chemistry*, Cambridge
-University Press, 2000, https://doi.org/10.1017/cbo9780511626272. -/
+1. $M_3$ is isomorphic to the complete bipartite graph $K_{3,3}$;
+2. for every odd $n \ge 3$, no polygonal embedding of $M_n$ in $\mathbb{R}^3$ is topologically
+   achiral with its loop preserved: no homeomorphism of $\mathbb{R}^3$ isotopic to a reflection
+   maps the image of the embedding and the image of the loop onto themselves;
+3. for every even $n \ge 4$, some polygonal embedding of $M_n$ is topologically achiral with its
+   loop preserved.
+
+Source: E. Flapan, *Symmetries of Möbius ladders*, Math. Ann. 283 (1989), 271–283
+(Introduction, p. 272, for (1); Theorem 2, p. 274, for (2); §2, p. 275, for (3), with the loop
+in a plane and the homeomorphism a reflection in that plane followed by a quarter turn). The
+source states (2) for orientation-reversing diffeomorphisms of the three-sphere and any embedding;
+it does not prove the form for homeomorphisms of $\mathbb{R}^3$ isotopic to a reflection, nor that
+the embedding in (3) can be taken polygonal. -/
 public theorem_wanted flapan_mobius_ladder_chirality :
     Nonempty (SimpleGraph.Iso (mobiusLadder 3) (completeBipartiteGraph (Fin 3) (Fin 3))) ∧
     (∀ n : ℕ, 3 ≤ n → Odd n → ∀ f : SpatialGraph (mobiusLadder n),
