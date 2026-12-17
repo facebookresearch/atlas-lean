@@ -24,12 +24,21 @@ where $v_p = f(\operatorname{Tr}(\Sigma_p)/p) - f(0) - f'(0) \operatorname{Tr}(\
 
 ## Expansion
 
-A complete expansion follows Theorem 2.1 of El Karoui (2010):
-
-1. **Off-diagonal Taylor expansion.** Expand $f(\langle X_i, X_j \rangle / p)$ to third order around $0$ for $i \ne j$ using $(4 + \varepsilon)$-moment bounds on $\max_{i \ne j} |\langle X_i, X_j \rangle / p|$.
-2. **Operator-norm control of the quadratic and cubic remainders.** Bound the operator norm of the Hadamard-squared matrix $((\langle X_i, X_j \rangle / p)^2 - p^{-2} \operatorname{Tr}(\Sigma_p^2))_{i \ne j}$ via moment/trace methods and show the cubic remainder vanishes in operator norm.
-3. **Diagonal replacement.** Replace $f(\|X_i\|_2^2 / p)$ on the diagonal by $f(\tau_0)$ using uniform convergence of $\max_i |\|X_i\|_2^2 / p - \tau_0| \xrightarrow{\mathbb{P}} 0$.
+- Define $\tau_p=\operatorname{trace}(\Sigma_p)/p$, the matrix $W$ with $W_{i,j}=(X_i^\top X_j)^2/p^2$ for $i\ne j$ and $W_{i,i}=0$, the second-order term $A_{i,j}=\frac{f''(0)}2(X_i^\top X_j/p)^2\mathbb 1_{i\ne j}$ and the third-order term $B_{i,j}=\frac{f^{(3)}(\xi_{i,j})}6(X_i^\top X_j/p)^3\mathbb 1_{i\ne j}$, where $f(X_i^\top X_j/p)=f(0)+f'(0)X_i^\top X_j/p+A_{i,j}+B_{i,j}$ for $i\ne j$ (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
+- Prove that if the entries of the $Y_i$ have $4+\varepsilon$ absolute moments and $n\asymp p$, then almost surely the array $(Y_{i,j})$ equals the truncated array $(Y_{i,j}\mathbb 1_{|Y_{i,j}|\le p^{1/2-\delta}})$ for all large $p$, for some $\delta>0$ (stated without proof in El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
+- Prove that $\|A\circ B\|_2\le\|A\|_2\|B\|_2$ for matrices $A$ and $B$ of the same size (used without proof in El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1, citing Bhatia, 1997, Problem I.6.13, and Horn and Johnson, 1994, Theorems 5.5.1 and 5.5.15).
+- Prove that if $\{Y_i\}$ are i.i.d. with i.i.d. entries of mean $0$, variance $1$ and $m\ge4$ absolute moments bounded in $p$, the operator norms of $\Sigma_p$ are uniformly bounded and $n/p$ is bounded, then for every $\varepsilon>0$, almost surely, $\max_{i,j}|Y_i^\top\Sigma_pY_j/p-\delta_{i,j}\operatorname{trace}(\Sigma_p)/p|\le p^{-1/2+2/m}(\log p)^{(1+\varepsilon)/2}$ for all large $p$ (El Karoui, 2010, arXiv:1001.0492v1, Lemma A.3).
+- Prove that, with $S$ the matrix $XX^\top/p$ with its diagonal set to $0$ and $S_U$ the same matrix built from the centred truncated vectors, $\|S-S_U\|_2\to0$ almost surely (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
+- Prove that $\|S\circ S-S_U\circ S_U\|_2\to0$ almost surely (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
+- Prove that, for the centred truncated vectors, $\mathbb E\operatorname{trace}(\widetilde W^4)\to0$, where $\widetilde W=W-\frac{\operatorname{trace}(\Sigma_p^2)}{p^2}(\mathbf 1\mathbf 1^\top-I_n)$ (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
+- Prove that $\bigl\|W-\frac{\operatorname{trace}(\Sigma_p^2)}{p^2}(\mathbf 1\mathbf 1^\top-I_n)\bigr\|_2\to0$ in probability (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
+- Prove that $\|W\|_2$ is bounded in probability (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
+- Prove that if $M$ is a real symmetric matrix with nonnegative entries and $E$ is a real symmetric matrix with $\max_{i,j}|E_{i,j}|\le\zeta$, then $\sigma_1(E\circ M)\le\zeta\sigma_1(M)$ (El Karoui, 2010, arXiv:1001.0492v1, Lemma A.5).
+- Prove that the third-order term $B$ satisfies $\|B\|_2\to0$ almost surely (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
+- Prove that the diagonal matrix with entries $f(\|X_i\|_2^2/p)$ satisfies $\|\operatorname{diag}(f(\|X_i\|_2^2/p))-f(\tau_p)I_n\|_2\to0$ almost surely (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
+- Prove that the diagonal matrix with entries $f(0)+f'(0)\|X_i\|_2^2/p+f''(0)\operatorname{trace}(\Sigma_p^2)/(2p^2)$ is approximated in operator norm by $(f(0)+f'(0)\tau_p)I_n$ almost surely (El Karoui, 2010, arXiv:1001.0492v1, Section 2.2, proof of Theorem 2.1).
 
 ## Sources
 
 - N. El Karoui, *The spectrum of kernel random matrices*, The Annals of Statistics 38(1) (2010), 1–50, Theorem 2.1. <https://doi.org/10.1214/08-AOS648>
+- arXiv:1001.0492v1 (2010), read; published as N. El Karoui, *The Annals of Statistics* 38(1) (2010), 1–50.
