@@ -22,9 +22,10 @@ import Mathlib.Tactic.NormNum
   is Blackwell-connected, so every sender alone reaches every feasible outcome.
 * Own drugs: two firms can each reveal only the efficacy of its own drug. With the payoffs of the
   source's introductory example (a prisoner's dilemma), both firms revealing nothing is an
-  equilibrium, while revealing both efficacies is the unique collusive outcome, strictly more
-  informative than that equilibrium outcome. The environment is not Blackwell-connected: neither
-  firm alone reaches the outcome in which both efficacies are known.
+  equilibrium, and a Nash equilibrium of the firms' game, while revealing both efficacies is the
+  unique collusive outcome, strictly more informative than that equilibrium outcome. The
+  environment is not Blackwell-connected: neither firm alone reaches the outcome in which both
+  efficacies are known.
 * Without a null signal, a Blackwell-connected environment can have an individually unreachable
   feasible outcome.
 -/
@@ -230,6 +231,12 @@ theorem isEquilibrium_ownDrugs_empty : ownDrugs.IsEquilibrium drugPayoff fun _ =
   · rw [Set.mem_singleton_iff] at hs
     rw [hs, drugPayoff_own]
     norm_num
+
+/-- The same profile is a pure-strategy Nash equilibrium of the firms' game. -/
+theorem isNash_ownDrugs_empty :
+    (ownDrugs.game drugPayoff fun _ => ⟨∅, Set.mem_insert _ _⟩).IsNash
+      fun _ => ⟨∅, Set.mem_insert _ _⟩ :=
+  (ownDrugs.isEquilibrium_iff_isNash drugPayoff _ _).1 isEquilibrium_ownDrugs_empty
 
 /-- With the payoffs of the introductory example, the unique collusive outcome is strictly more
 informative than an equilibrium outcome, so in this environment it does not hold regardless of

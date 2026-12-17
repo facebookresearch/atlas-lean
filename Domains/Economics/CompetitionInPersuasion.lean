@@ -11,6 +11,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Set.Operations
 public import Mathlib.Order.Monotone.Defs
+public import MathlibExt.GameTheory.StrategicGame
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Data.Set.Finite.Range
 
@@ -35,6 +36,8 @@ environment can produce, alone, every feasible outcome.
 * `Environment.feasibleOutcomes`: the outcomes of the profiles of signals.
 * `Environment.IsEquilibrium`, `Environment.IsEquilibriumOutcome`: pure-strategy Nash equilibria
   of the senders' game for given payoffs over outcomes, and their outcomes.
+* `Environment.game`: the senders' game as a strategic-form game, when every sender has a
+  signal to choose.
 * `Environment.IsCollusiveOutcome`, `Environment.HasUniqueCollusiveOutcome`: the outcomes of the
   profiles that maximize the sum of the payoffs, and their uniqueness.
 * `Environment.HoldsRegardlessOfPreferences`: a property of payoffs that holds for all payoffs with
@@ -44,6 +47,8 @@ environment can produce, alone, every feasible outcome.
 
 ## Main results
 
+* `Environment.isEquilibrium_iff_isNash`: the equilibria are the pure-strategy Nash equilibria of
+  the senders' game.
 * `Environment.outcome_union_eq_of_isNullSignal`: adding finitely many null signals to a set of
   signals leaves its outcome unchanged.
 * `Environment.IsBlackwellConnected.image_outcome_singleton_eq_feasibleOutcomes`: for finitely
@@ -161,6 +166,67 @@ the distribution of posterior beliefs induced from a common prior by observing t
 $P$. -/
 def IsEquilibriumOutcome (v : ι → T → ℝ) (τ : T) : Prop :=
   ∃ π, E.IsEquilibrium v π ∧ E.outcome (Set.range π) = τ
+
+/-- **Game of senders competing to persuade.** In an environment of senders competing to persuade
+with a set $\iota$ of senders and a set $S$ of signals, in which each set $P \subseteq S$ of
+signals has an outcome $\langle P \rangle \in T$ and each sender $i$ can choose the signals in a
+nonempty set $\Pi_i \subseteq S$, let each sender $i$ have the payoff $v_i(\tau) \in \mathbb{R}$ at
+each outcome $\tau \in T$. The senders' game is the strategic-form game in which each sender $i$
+chooses a signal in $\Pi_i$ and gets $v_i(\langle \pi \rangle)$ at each profile $\pi$ of the
+chosen signals, where $\langle \pi \rangle = \langle \{\pi_j : j \in \iota\} \rangle$.
+
+Source: introduced here, for the game of [M. Gentzkow and E. Kamenica, *Competition in
+persuasion* (§2.1, p. 303)][gentzkow2017competition], where $\langle P \rangle$ is the
+distribution of posterior beliefs induced from a common prior by observing the signals in $P$. -/
+def game (v : ι → T → ℝ) (hne : ∀ i, (E.signals i).Nonempty) :
+    MathlibExt.GameTheory.StrategicGame ι fun i => E.signals i where
+  payoff i π := v i (E.outcome (Set.range fun j => (π j : S)))
+  strategy_nonempty i := (hne i).to_subtype
+
+/-- **Equilibria of senders competing to persuade are the Nash equilibria of their game.** In an
+environment of senders competing to persuade with a set $\iota$ of senders and a set $S$ of
+signals, in which each set $P \subseteq S$ of signals has an outcome $\langle P \rangle \in T$ and
+each sender $i$ can choose the signals in a nonempty set $\Pi_i \subseteq S$, let each sender $i$
+have the payoff $v_i(\tau) \in \mathbb{R}$ at each outcome $\tau \in T$. A profile
+$\pi \in \prod_{i \in \iota} \Pi_i$ is an equilibrium, that is,
+$v_i(\langle \{\pi_j : j \ne i\} \cup \{\pi_i'\} \rangle) \le v_i(\langle \pi \rangle)$ for every
+sender $i$ and every $\pi_i' \in \Pi_i$, with
+$\langle \pi \rangle = \langle \{\pi_j : j \in \iota\} \rangle$, if and only if it is a
+pure-strategy Nash equilibrium of the strategic-form game in which each sender $i$ chooses a
+signal in $\Pi_i$ and gets $v_i(\langle \pi \rangle)$.
+
+Source: derived here. -/
+theorem isEquilibrium_iff_isNash [DecidableEq ι] (v : ι → T → ℝ)
+    (hne : ∀ i, (E.signals i).Nonempty) (π : ∀ i, E.signals i) :
+    E.IsEquilibrium v (fun i => (π i : S)) ↔ (E.game v hne).IsNash π := by
+  have hrange : ∀ i (t : E.signals i),
+      Set.range (fun j => ((Function.update π i t j : E.signals j) : S)) =
+        insert (t : S) (Set.range fun j : {j // j ≠ i} => (π j : S)) := by
+    intro i t
+    ext x
+    simp only [Set.mem_range, Set.mem_insert_iff]
+    constructor
+    · rintro ⟨j, rfl⟩
+      rcases eq_or_ne j i with rfl | hj
+      · exact Or.inl (by rw [Function.update_self])
+      · exact Or.inr ⟨⟨j, hj⟩, by rw [Function.update_of_ne hj]⟩
+    · rintro (rfl | ⟨⟨j, hj⟩, rfl⟩)
+      · exact ⟨i, by rw [Function.update_self]⟩
+      · exact ⟨j, by rw [Function.update_of_ne hj]⟩
+  rw [MathlibExt.GameTheory.StrategicGame.isNash_iff_update_le]
+  constructor
+  · rintro ⟨-, h⟩ i t
+    change v i (E.outcome (Set.range fun j => ((Function.update π i t j : E.signals j) : S))) ≤
+      v i (E.outcome (Set.range fun j => (π j : S)))
+    rw [hrange]
+    exact h i t t.2
+  · intro h
+    refine ⟨fun i _ => (π i).2, fun i s hs => ?_⟩
+    have hle := h i ⟨s, hs⟩
+    change v i (E.outcome (Set.range fun j =>
+      ((Function.update π i ⟨s, hs⟩ j : E.signals j) : S))) ≤
+        v i (E.outcome (Set.range fun j => (π j : S))) at hle
+    rwa [hrange] at hle
 
 /-- **Collusive outcome of senders competing to persuade.** In an environment of senders competing
 to persuade with a finite set $\iota$ of senders and a set $S$ of signals, in which each set
