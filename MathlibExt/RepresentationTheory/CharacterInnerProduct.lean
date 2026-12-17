@@ -260,13 +260,15 @@ lemma intertwiningRank_prod_left {G V₁ V₂ W : Type*} [Group G] [Fintype G] [
   simp only [intertwiningRank_eq_charInner, charInner, character_prod, map_add,
     Finset.sum_add_distrib, mul_add]
 
-/-- A representation on a one-dimensional space is irreducible. -/
-lemma isIrreducible_of_finrank_eq_one {G V : Type*} [Group G] [AddCommGroup V] [Module ℂ V]
-    (ρ : Representation ℂ G V) (h : finrank ℂ V = 1) : IsIrreducible ρ := by
-  have : IsSimpleModule ℂ V := isSimpleModule_iff_finrank_eq_one.mpr h
+/-- Over any field `k`, a representation on a space of dimension one over
+`k` is irreducible; no finiteness assumption on the group is needed. -/
+lemma isIrreducible_of_finrank_eq_one {k G V : Type*} [Field k] [Group G]
+    [AddCommGroup V] [Module k V]
+    (ρ : Representation k G V) (h : finrank k V = 1) : IsIrreducible ρ := by
+  have : IsSimpleModule k V := isSimpleModule_iff_finrank_eq_one.mpr h
   exact
     { exists_pair_ne := ⟨⊥, ⊤, fun hbt =>
-        (bot_ne_top : (⊥ : Submodule ℂ V) ≠ ⊤) (congrArg Subrepresentation.toSubmodule hbt)⟩
+        (bot_ne_top : (⊥ : Submodule k V) ≠ ⊤) (congrArg Subrepresentation.toSubmodule hbt)⟩
       eq_bot_or_eq_top := fun W => (eq_bot_or_eq_top W.toSubmodule).imp
         (fun hW => Subrepresentation.toSubmodule_injective hW)
         (fun hW => Subrepresentation.toSubmodule_injective hW) }
