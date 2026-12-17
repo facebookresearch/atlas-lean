@@ -39,6 +39,6 @@ example : Continuous (adicCompletionMap v w) :=
 
 example {a b : v.adicCompletion K}
     (h : adicCompletionMap v w a = adicCompletionMap v w b) : a = b :=
-  adicCompletionMap_injective v w h
+  RingHom.injective (adicCompletionMap v w) h
 
 end IsDedekindDomain.HeightOneSpectrum

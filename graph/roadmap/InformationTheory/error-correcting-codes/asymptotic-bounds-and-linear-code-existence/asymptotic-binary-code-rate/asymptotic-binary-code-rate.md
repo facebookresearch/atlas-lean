@@ -8,4 +8,4 @@ Here the ceiling is a natural number. For $0<\delta<1/2$, the classical comparis
 
 ## Sources
 
-- [Definitions as in OpenAI's ten-proofs formal development](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_BinaryCodes.lean#L11-L53)
+- [Definitions as in OpenAI's ten-proofs formal development](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_BinaryCodes.lean#L11-L53) (not read; unverified)

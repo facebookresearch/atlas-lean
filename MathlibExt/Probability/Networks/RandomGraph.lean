@@ -699,7 +699,7 @@ theorem sbmGraphWeight_nonneg {V : Type*} [Fintype V] [LinearOrder V]
 
 private theorem sum_sbmLabelWeight_eq_one {V : Type*} [Fintype V]
     [DecidableEq V] {K : Type*} [Fintype K]
-    {p : K → ℝ} (_hpos : ∀ k, 0 < p k) (hsum : ∑ k, p k = 1) :
+    {p : K → ℝ} (hsum : ∑ k, p k = 1) :
     ∑ z : V → K, sbmLabelWeight p z = 1 := by
   have hprod : (∑ z : V → K, ∏ v, p (z v)) = ∏ _v : V, ∑ k, p k :=
     (Fintype.prod_sum (fun _ : V => fun k : K => p k)).symm
@@ -882,9 +882,7 @@ private theorem sbmEdgeWeight_of_graphBool {V : Type*} [Fintype V] [LinearOrder 
 
 private theorem sum_sbmEdgeWeight_eq_one {V : Type*} [Fintype V]
     [LinearOrder V] [DecidableEq V] {K : Type*} [Fintype K]
-    {W : K → K → ℝ} {z : V → K}
-    (_hmem : ∀ i j, 0 ≤ W i j ∧ W i j ≤ 1)
-    (_hsym : ∀ i j, W i j = W j i) :
+    {W : K → K → ℝ} {z : V → K} :
     ∑ G : SimpleGraph V, sbmEdgeWeight W z G = 1 := by
   classical
   have hsum : (∑ G : SimpleGraph V, sbmEdgeWeight W z G) =
@@ -931,9 +929,9 @@ theorem sum_sbmGraphWeight {V : Type*} [Fintype V] [LinearOrder V]
   simp only [← Finset.mul_sum]
   have hE : ∀ z : V → K, ∑ G : SimpleGraph V,
     sbmEdgeWeight W z G = 1 :=
-    fun z => sum_sbmEdgeWeight_eq_one hmem hsym
+    fun z => sum_sbmEdgeWeight_eq_one
   simp only [hE, mul_one]
-  exact sum_sbmLabelWeight_eq_one hpos hsum
+  exact sum_sbmLabelWeight_eq_one hsum
 
 /-- Block-model graph law as a `PMF` under admissibility. -/
 noncomputable def sbmGraphPMF {V : Type*} [Fintype V] [LinearOrder V]

@@ -217,14 +217,13 @@ theorem jwc_separated_mono {G1 G2 : SimpleGraph (Site 2)} (h : G1 ≤ G2) {f0 g0
   exact hsep (hreach.mono (jwc_deleted_antitone h f0 g0))
 
 theorem jwc_syncMerge_of_closedContour (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
-    (hKle : K ≤ P.G) {f0 g0 : Site 2}
+    {f0 g0 : Site 2}
     (hfg : (hypercubicLattice 2).Adj f0 g0)
     (hcc : jce_ClosedContour
       ((insert (sharedPrimalEdge f0 g0) (jei_pushGraph_edgeSet_finite P K).toFinset
         : Finset (Sym2 (Site 2))) : Set (Sym2 (Site 2)))) :
     ¬ ((whb_faceRegion (jei_pushGraph P K)).deleteEdges {s(f0, g0)}).Reachable f0 g0 := by
   classical
-  have := jfc_pushGraph_locallyFinite P K hKle
   have hft : Fintype (jei_pushGraph P K).edgeSet := (jei_pushGraph_edgeSet_finite P K).fintype
   have htoFinset : @Set.toFinset _ (jei_pushGraph P K).edgeSet hft
       = (jei_pushGraph_edgeSet_finite P K).toFinset := by
@@ -326,7 +325,7 @@ theorem jwc_syncMerge (P : PlanarZ2Subgraph) (K : SimpleGraph P.V) (hKle : K ≤
       ((insert (sharedPrimalEdge f0 g0) (jei_pushGraph_edgeSet_finite P Cw).toFinset
         : Finset (Sym2 (Site 2))) : Set (Sym2 (Site 2))) := by
     rw [hcontourEq]; exact hccPush
-  have hsepCw := jwc_syncMerge_of_closedContour P Cw hCwG hfg hccFinset
+  have hsepCw := jwc_syncMerge_of_closedContour P Cw hfg hccFinset
   exact jwc_separated_mono (jwc_pushGraph_mono P hCwle) hsepCw
 
 /-- Whitney's duality in the bridge direction for `P`: for every subgraph `K` of `P` and edge

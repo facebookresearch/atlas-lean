@@ -11,7 +11,7 @@ The Arrow–Debreu market here is an [Arrow–Debreu exchange market](../../../.
 
 ## Remarks
 
-Section 2 of the source does not specify $f_{ij}$ beyond its last segment, while Section 6 speaks of "the last (infinite) segment" of $f_{ij}$.
+Section 2 of the source does not specify $f_{ij}$ beyond its last segment, while Section 6 refers to the final, infinite segment of $f_{ij}$.
 
 ## Depends on
 
