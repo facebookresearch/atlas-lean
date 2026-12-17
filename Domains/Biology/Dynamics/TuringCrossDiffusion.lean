@@ -211,11 +211,11 @@ theorem fourierMode_isCrossLinearizedSolution_iff (J D : Matrix (Fin 2) (Fin 2) 
     have hwx : wx 0 = fun x =>
         (Complex.exp (μ * 0) * ((-k * Real.sin (k * x) : ℝ) : ℂ)) • v := by
       funext x
-      exact (h 0 x).1.unique (fourierMode_hasDerivAt_space μ k v 0 x)
+      exact (h 0 x).1.unique (hasDerivAt_fourierMode_space μ k v 0 x)
     have hwxx := (h 0 0).2.1
     rw [hwx] at hwxx
-    have hsecond := hwxx.unique (fourierMode_hasDerivAt_space_second μ k v 0 0)
-    have htime := (h 0 0).2.2.unique (fourierMode_hasDerivAt_time μ k v 0 0)
+    have hsecond := hwxx.unique (hasDerivAt_fourierMode_space_second μ k v 0 0)
+    have htime := (h 0 0).2.2.unique (hasDerivAt_fourierMode_time μ k v 0 0)
     simp only [mul_zero, Real.cos_zero, Complex.ofReal_one, mul_one, Complex.ofReal_neg,
       Complex.ofReal_pow] at hsecond htime
     rw [hsecond] at htime
@@ -226,8 +226,8 @@ theorem fourierMode_isCrossLinearizedSolution_iff (J D : Matrix (Fin 2) (Fin 2) 
       (fun t x => (Complex.exp (μ * t) * ((-k ^ 2 * Real.cos (k * x) : ℝ) : ℂ)) • v),
       ?_⟩
     intro t x
-    refine ⟨fourierMode_hasDerivAt_space μ k v t x,
-      fourierMode_hasDerivAt_space_second μ k v t x, ?_⟩
+    refine ⟨hasDerivAt_fourierMode_space μ k v t x,
+      hasDerivAt_fourierMode_space_second μ k v t x, ?_⟩
     have hbase := (crossModeMatrix_mulVec J D k v).trans h
     have hpde : D.map (↑) *ᵥ
         ((Complex.exp (μ * t) * ((-k ^ 2 * Real.cos (k * x) : ℝ) : ℂ)) • v) +
@@ -240,7 +240,7 @@ theorem fourierMode_isCrossLinearizedSolution_iff (J D : Matrix (Fin 2) (Fin 2) 
         Complex.ofReal_neg, Complex.ofReal_pow] at hi ⊢
       linear_combination (Complex.exp (μ * t) * (Real.cos (k * x) : ℂ)) * hi
     rw [hpde]
-    exact fourierMode_hasDerivAt_time μ k v t x
+    exact hasDerivAt_fourierMode_time μ k v t x
 
 /-- **A Fourier mode of the cross-diffusion system grows iff `J - k² D` has an eigenvalue with
 positive real part.** -/

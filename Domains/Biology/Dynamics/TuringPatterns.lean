@@ -203,7 +203,7 @@ theorem isUnstableMode_iff {J : Matrix (Fin 2) (Fin 2) ℝ} {du dv k : ℝ} :
   exists_eigenvalue_re_pos_iff _
 
 /-- The `x`-derivative of the Fourier mode: `-k e^{μ t} sin(k x) v`. -/
-theorem fourierMode_hasDerivAt_space (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
+theorem hasDerivAt_fourierMode_space (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
     (t x : ℝ) :
     HasDerivAt (fourierMode μ k v t)
       ((Complex.exp (μ * t) * ((-k * Real.sin (k * x) : ℝ) : ℂ)) • v) x := by
@@ -214,7 +214,7 @@ theorem fourierMode_hasDerivAt_space (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
     (h.ofReal_comp.const_mul (Complex.exp (μ * t))).smul_const v
 
 /-- The second `x`-derivative of the Fourier mode: `-k² e^{μ t} cos(k x) v`. -/
-theorem fourierMode_hasDerivAt_space_second (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
+theorem hasDerivAt_fourierMode_space_second (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
     (t x : ℝ) :
     HasDerivAt
       (fun y => (Complex.exp (μ * t) * ((-k * Real.sin (k * y) : ℝ) : ℂ)) • v)
@@ -228,7 +228,7 @@ theorem fourierMode_hasDerivAt_space_second (μ : ℂ) (k : ℝ) (v : Fin 2 → 
   exact (h.ofReal_comp.const_mul (Complex.exp (μ * t))).smul_const v
 
 /-- The `t`-derivative of the Fourier mode: `μ e^{μ t} cos(k x) v`. -/
-theorem fourierMode_hasDerivAt_time (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
+theorem hasDerivAt_fourierMode_time (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
     (t x : ℝ) :
     HasDerivAt (fun s => fourierMode μ k v s x)
       ((μ * Complex.exp (μ * t) * (Real.cos (k * x) : ℂ)) • v) t := by
@@ -256,11 +256,11 @@ theorem fourierMode_isLinearizedSolution_iff (J : Matrix (Fin 2) (Fin 2) ℝ) (d
     have hwx : wx 0 = fun x =>
         (Complex.exp (μ * 0) * ((-k * Real.sin (k * x) : ℝ) : ℂ)) • v := by
       funext x
-      exact (h 0 x).1.unique (fourierMode_hasDerivAt_space μ k v 0 x)
+      exact (h 0 x).1.unique (hasDerivAt_fourierMode_space μ k v 0 x)
     have hwxx := (h 0 0).2.1
     rw [hwx] at hwxx
-    have hsecond := hwxx.unique (fourierMode_hasDerivAt_space_second μ k v 0 0)
-    have htime := (h 0 0).2.2.unique (fourierMode_hasDerivAt_time μ k v 0 0)
+    have hsecond := hwxx.unique (hasDerivAt_fourierMode_space_second μ k v 0 0)
+    have htime := (h 0 0).2.2.unique (hasDerivAt_fourierMode_time μ k v 0 0)
     simp only [mul_zero, Real.cos_zero, Complex.ofReal_one, mul_one, Complex.ofReal_neg,
       Complex.ofReal_pow] at hsecond htime
     rw [hsecond] at htime
@@ -271,8 +271,8 @@ theorem fourierMode_isLinearizedSolution_iff (J : Matrix (Fin 2) (Fin 2) ℝ) (d
       (fun t x => (Complex.exp (μ * t) * ((-k ^ 2 * Real.cos (k * x) : ℝ) : ℂ)) • v),
       ?_⟩
     intro t x
-    refine ⟨fourierMode_hasDerivAt_space μ k v t x,
-      fourierMode_hasDerivAt_space_second μ k v t x, ?_⟩
+    refine ⟨hasDerivAt_fourierMode_space μ k v t x,
+      hasDerivAt_fourierMode_space_second μ k v t x, ?_⟩
     have hbase := (modeMatrix_mulVec J du dv k v).trans h
     have hpde : (diffusionMatrix du dv).map (↑) *ᵥ
         ((Complex.exp (μ * t) * ((-k ^ 2 * Real.cos (k * x) : ℝ) : ℂ)) • v) +
@@ -285,7 +285,7 @@ theorem fourierMode_isLinearizedSolution_iff (J : Matrix (Fin 2) (Fin 2) ℝ) (d
         Complex.ofReal_neg, Complex.ofReal_pow] at hi ⊢
       linear_combination (Complex.exp (μ * t) * (Real.cos (k * x) : ℂ)) * hi
     rw [hpde]
-    exact fourierMode_hasDerivAt_time μ k v t x
+    exact hasDerivAt_fourierMode_time μ k v t x
 
 /-- The amplitude of a Fourier mode: `‖w(t, 0)‖ = e^{Re μ · t} ‖v‖`. -/
 theorem norm_fourierMode_zero (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ) (t : ℝ) :
@@ -565,12 +565,12 @@ theorem hasDerivAt_fourierMode_neumannWavenumber {L : ℝ} (hL : L ≠ 0) (n : �
     HasDerivAt (fourierMode μ (neumannWavenumber L n) v t) 0 0 ∧
       HasDerivAt (fourierMode μ (neumannWavenumber L n) v t) 0 L := by
   constructor
-  · simpa using fourierMode_hasDerivAt_space μ (neumannWavenumber L n) v t 0
+  · simpa using hasDerivAt_fourierMode_space μ (neumannWavenumber L n) v t 0
   · have hk : neumannWavenumber L n * L = n * Real.pi := by
       unfold neumannWavenumber
       exact div_mul_cancel₀ _ hL
     simpa [hk, Real.sin_nat_mul_pi] using
-      fourierMode_hasDerivAt_space μ (neumannWavenumber L n) v t L
+      hasDerivAt_fourierMode_space μ (neumannWavenumber L n) v t L
 
 /-- **Finite domain.** On `[0, L]` with Neumann boundary conditions, if `tr J < 0` and
 `d_u, d_v > 0`, mode `n` is unstable iff `k_n² = (n π / L)²` lies in the unstable band
