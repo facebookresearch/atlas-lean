@@ -90,14 +90,7 @@ public theorem negPell_sequences_basic (d : ℕ) (hd : 1 < d)
       have hx : (0 : ℤ) < negPellFundX d := by omega
       rw [(negPell_succ d n).1, (negPell_succ d n).2]
       constructor <;> positivity
-  have hGmono : StrictMono (negPellG d) := by
-    apply strictMono_nat_of_lt_succ
-    intro n
-    rw [(negPell_succ d n).2]
-    calc
-      negPellG d n = negPellG d n * 1 := (mul_one _).symm
-      _ ≤ negPellG d n * negPellFundX d := mul_le_mul_of_nonneg_left hX (hpos n).2
-      _ < _ := lt_add_of_pos_left _ (mul_pos (hpos n).1 hY)
+  have hGmono : StrictMono (negPellG d) := negPellG_strictMono (by omega) (by omega)
   have hFstep (n : ℕ) (hn : 0 < n) : negPellF d n < negPellF d (n + 1) := by
     have hnG : 0 < negPellG d n := by simpa using hGmono hn
     have hdpos : (0 : ℤ) < d := by omega
