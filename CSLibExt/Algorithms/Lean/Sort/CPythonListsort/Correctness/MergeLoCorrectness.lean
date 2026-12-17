@@ -430,6 +430,43 @@ private structure MergeLoLoopCorrectPost
   resultFuel : result.fuelExhausted = false
   semantic : MergeLoSemanticOutput lt call result.state
 
+/-- One ordinary-mode continuation step is correct.  Assume `next` satisfies
+the semantic invariant and the fuel invariant for `fuel`, with `1 < next.na`
+and `0 < next.nb`, and that `ih` gives `MergeLoLoopCorrectPost` for the loop
+with fuel budget `fuel` from any machine and phase satisfying the semantic and
+fuel invariants and the bounds `1 < na` and `0 < nb`.  If
+`mergeLoCountAtLeastWord count next.minGallop = true`, the loop runs in
+galloping mode from `next` updated with `minGallop := next.minGallop + 1`;
+otherwise it runs from `next` in `phase`.  Either way it succeeds with correct
+output. -/
+private theorem mergeLoOrdinary_continue_correct
+    {lt : BoolComparator alpha}
+    {call : MergeAtCall (Occurrence alpha) nu}
+    (fuel : Nat) (next : MergeLoMachine (Occurrence alpha) nu)
+    (count : Nat) (phase : MergeLoPhase)
+    (hnext : MergeLoSemanticMachineInvariant lt call next)
+    (hnextFuel : MergeLoFuelInvariant fuel next)
+    (hna : 1 < next.na) (hnb : 0 < next.nb)
+    (ih : ∀ (next : MergeLoMachine (Occurrence alpha) nu)
+      (phase : MergeLoPhase),
+      MergeLoSemanticMachineInvariant lt call next →
+      MergeLoFuelInvariant fuel next → 1 < next.na → 0 < next.nb →
+      ∃ result, MergeLoLoopCorrectPost lt call
+        (mergeLoLoop? fuel next phase) result) :
+    ∃ result, MergeLoLoopCorrectPost lt call
+      (if mergeLoCountAtLeastWord count next.minGallop = true then
+        mergeLoLoop? fuel { next with minGallop := next.minGallop + 1 }
+          .galloping
+      else mergeLoLoop? fuel next phase) result := by
+  split
+  · let adjusted := { next with minGallop := next.minGallop + 1 }
+    have hadjustedFuel : MergeLoFuelInvariant fuel adjusted := by
+      unfold MergeLoFuelInvariant at hnextFuel ⊢
+      exact hnextFuel
+    exact ih adjusted .galloping
+      (hnext.setMachineMinGallop (next.minGallop + 1)) hadjustedFuel hna hnb
+  · exact ih next phase hnext hnextFuel hna hnb
+
 private theorem mergeLoOrdinary_correct_step
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -481,46 +518,14 @@ private theorem mergeLoOrdinary_correct_step
         rw [mergeLoLoop_ordinary_copyA_equation fuel machine aCount bCount
           firstA firstB hactive hfirstA hfirstB hcompareMachine]
         simp [hcopy, hterminal, hresult]
-      · have hnextNaPositive : 1 < next.na := by omega
-        have hnextFuel : MergeLoFuelInvariant fuel next := by
+      · have hnextFuel : MergeLoFuelInvariant fuel next := by
           unfold MergeLoFuelInvariant at hfuel ⊢
           omega
-        let nextACount := aCount + 1
-        by_cases hgallop :
-            mergeLoCountAtLeastWord nextACount next.minGallop = true
-        all_goals dsimp only [nextACount] at hgallop
-        · let adjusted := { next with minGallop := next.minGallop + 1 }
-          have hadjusted := hnext.setMachineMinGallop (next.minGallop + 1)
-          have hadjustedFuel : MergeLoFuelInvariant fuel adjusted := by
-            unfold MergeLoFuelInvariant at hnextFuel ⊢
-            simpa only [adjusted] using hnextFuel
-          rcases ih adjusted .galloping hadjusted hadjustedFuel (by
-              simpa only [adjusted] using hnextNaPositive) (by
-              simpa only [adjusted, hnextNb] using hnb) with
-            ⟨result, hresult⟩
-          refine ⟨result, ?_⟩
-          refine
-            { resultEq := ?_
-              returnCode := hresult.returnCode
-              resultFuel := hresult.resultFuel
-              semantic := hresult.semantic }
-          rw [mergeLoLoop_ordinary_copyA_equation fuel machine aCount bCount
-            firstA firstB hactive hfirstA hfirstB hcompareMachine]
-          simp only [hcopy, bind, Option.bind, hterminal, if_false]
-          rw [if_pos hgallop]
-          change mergeLoLoop? fuel adjusted .galloping = some result
-          exact hresult.resultEq
-        · rcases ih next (.ordinary nextACount 0) hnext hnextFuel
-            hnextNaPositive (by omega) with ⟨result, hresult⟩
-          refine ⟨result, ?_⟩
-          refine
-            { resultEq := ?_
-              returnCode := hresult.returnCode
-              resultFuel := hresult.resultFuel
-              semantic := hresult.semantic }
-          rw [mergeLoLoop_ordinary_copyA_equation fuel machine aCount bCount
-            firstA firstB hactive hfirstA hfirstB hcompareMachine]
-          simp [hcopy, hterminal, hgallop, nextACount, hresult.resultEq]
+        rw [mergeLoLoop_ordinary_copyA_equation fuel machine aCount bCount
+          firstA firstB hactive hfirstA hfirstB hcompareMachine]
+        simp only [hcopy, bind, Option.bind, hterminal, ↓reduceIte]
+        exact mergeLoOrdinary_continue_correct fuel next (aCount + 1)
+          (.ordinary (aCount + 1) 0) hnext hnextFuel (by omega) (by omega) ih
   | true =>
       have hcompareMachine :
           machine.state.key_compare firstB.key firstA.key = true := by
@@ -545,46 +550,14 @@ private theorem mergeLoOrdinary_correct_step
         rw [mergeLoLoop_ordinary_copyB_equation fuel machine aCount bCount
           firstA firstB hactive hfirstA hfirstB hcompareMachine]
         simp [hcopy, hterminal, hresult]
-      · have hnextNbPositive : 0 < next.nb := by omega
-        have hnextFuel : MergeLoFuelInvariant fuel next := by
+      · have hnextFuel : MergeLoFuelInvariant fuel next := by
           unfold MergeLoFuelInvariant at hfuel ⊢
           omega
-        let nextBCount := bCount + 1
-        by_cases hgallop :
-            mergeLoCountAtLeastWord nextBCount next.minGallop = true
-        all_goals dsimp only [nextBCount] at hgallop
-        · let adjusted := { next with minGallop := next.minGallop + 1 }
-          have hadjusted := hnext.setMachineMinGallop (next.minGallop + 1)
-          have hadjustedFuel : MergeLoFuelInvariant fuel adjusted := by
-            unfold MergeLoFuelInvariant at hnextFuel ⊢
-            simpa only [adjusted] using hnextFuel
-          rcases ih adjusted .galloping hadjusted hadjustedFuel (by
-              simpa only [adjusted, hnextNa] using hna) (by
-              simpa only [adjusted] using hnextNbPositive) with
-            ⟨result, hresult⟩
-          refine ⟨result, ?_⟩
-          refine
-            { resultEq := ?_
-              returnCode := hresult.returnCode
-              resultFuel := hresult.resultFuel
-              semantic := hresult.semantic }
-          rw [mergeLoLoop_ordinary_copyB_equation fuel machine aCount bCount
-            firstA firstB hactive hfirstA hfirstB hcompareMachine]
-          simp only [hcopy, bind, Option.bind, hterminal, if_false]
-          rw [if_pos hgallop]
-          change mergeLoLoop? fuel adjusted .galloping = some result
-          exact hresult.resultEq
-        · rcases ih next (.ordinary 0 nextBCount) hnext hnextFuel
-            (by omega) hnextNbPositive with ⟨result, hresult⟩
-          refine ⟨result, ?_⟩
-          refine
-            { resultEq := ?_
-              returnCode := hresult.returnCode
-              resultFuel := hresult.resultFuel
-              semantic := hresult.semantic }
-          rw [mergeLoLoop_ordinary_copyB_equation fuel machine aCount bCount
-            firstA firstB hactive hfirstA hfirstB hcompareMachine]
-          simp [hcopy, hterminal, hgallop, nextBCount, hresult.resultEq]
+        rw [mergeLoLoop_ordinary_copyB_equation fuel machine aCount bCount
+          firstA firstB hactive hfirstA hfirstB hcompareMachine]
+        simp only [hcopy, bind, Option.bind, hterminal, ↓reduceIte]
+        exact mergeLoOrdinary_continue_correct fuel next (bCount + 1)
+          (.ordinary 0 (bCount + 1)) hnext hnextFuel (by omega) (by omega) ih
 
 private theorem mergeLoGalloping_correct_step
     {lt : BoolComparator alpha}

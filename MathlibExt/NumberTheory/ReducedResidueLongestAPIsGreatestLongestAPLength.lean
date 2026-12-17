@@ -98,9 +98,8 @@ private theorem exists_le_gpf_sub_one {n : ℕ} (hn : 1 < n) :
   rw [hPsup']
   have hP : P.Prime := Nat.prime_of_mem_primeFactors hPmem
   have hP2 : 2 ≤ P := hP.two_le
-  have hPr : P ∣ radical n := by
-    rw [Nat.radical_eq_prod_primeFactors]
-    exact Finset.dvd_prod_of_mem _ hPmem
+  have hPr : P ∣ radical n :=
+    (dvd_radical_iff_of_irreducible hP (by omega)).mpr (Nat.dvd_of_mem_primeFactors hPmem)
   have hr : 0 < radical n := Nat.radical_pos n
   have hrn : radical n ∣ n := radical_dvd_self
   set M := radical n / P with hMdef
@@ -170,10 +169,7 @@ private theorem exists_le_gpf_sub_one {n : ℕ} (hn : 1 < n) :
     omega
   have hF1 : ∀ q : ℕ, q.Prime → q ∣ n → q ≠ P → ¬ (q : ℤ) ∣ b + (i : ℤ) * (M : ℤ) := by
     intro q hq hqn hne hqt
-    have hqmem : q ∈ n.primeFactors := hq.mem_primeFactors hqn (by omega)
-    have hqr : q ∣ radical n := by
-      rw [Nat.radical_eq_prod_primeFactors]
-      exact Finset.dvd_prod_of_mem _ hqmem
+    have hqr : q ∣ radical n := (dvd_radical_iff_of_irreducible hq (by omega)).mpr hqn
     have hqPM : q ∣ P * M := by
       rw [hPM]
       exact hqr

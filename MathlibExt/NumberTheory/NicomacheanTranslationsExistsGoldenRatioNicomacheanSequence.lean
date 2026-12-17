@@ -70,19 +70,24 @@ private theorem A_pos : ∀ x ∈ A, 0 < x := by
   · norm_num
   · have h := psi_pos; positivity
 
-private theorem sig_pos (n : ℕ) : ∀ x ∈ sig n, 0 < x := by
+/-- Induction principle for the entries of `sig n`: if `P 0 1` holds, and `P n a` together with
+`b ∈ A` implies `P (n + 1) (a * b)` for every `n`, then `P n x` holds for every `x ∈ sig n`. -/
+private theorem sig_forall (P : ℕ → ℝ → Prop) (h1 : P 0 1)
+    (hmul : ∀ n a b, P n a → b ∈ A → P (n + 1) (a * b)) (n : ℕ) : ∀ x ∈ sig n, P n x := by
   induction n with
   | zero =>
     intro x hx
     simp only [sig, List.mem_singleton] at hx
-    rw [hx]; norm_num
+    rw [hx]
+    exact h1
   | succ n ih =>
     intro x hx
     simp only [sig, List.mem_flatMap, List.mem_map] at hx
     obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    have ha_pos := ih a ha
-    have hb_pos := A_pos b hb
-    exact mul_pos ha_pos hb_pos
+    exact hmul n a b (ih a ha) hb
+
+private theorem sig_pos (n : ℕ) : ∀ x ∈ sig n, 0 < x :=
+  sig_forall (fun _ x => 0 < x) one_pos (fun _ _ b ha hb => mul_pos ha (A_pos b hb)) n
 
 private theorem A_zphi : ∀ x ∈ A, ∃ p q : ℤ, x = p + q * Real.goldenRatio := by
   intro x hx
@@ -108,19 +113,11 @@ private theorem zphi_mul {x1 x2 : ℝ} {p1 q1 p2 q2 : ℤ}
   linear_combination (q1 * q2 : ℝ) * hφ
 
 private theorem sig_zphi (n : ℕ) : ∀ x ∈ sig n, ∃ p q : ℤ, x = p + q * Real.goldenRatio := by
-  induction n with
-  | zero =>
-    intro x hx
-    simp only [sig, List.mem_singleton] at hx
-    rw [hx]
-    exact ⟨1, 0, by push_cast; ring⟩
-  | succ n ih =>
-    intro x hx
-    simp only [sig, List.mem_flatMap, List.mem_map] at hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨p1, q1, h1⟩ := ih a ha
-    obtain ⟨p2, q2, h2⟩ := A_zphi b hb
-    exact zphi_mul h1 h2
+  refine sig_forall (fun _ x => ∃ p q : ℤ, x = p + q * Real.goldenRatio)
+    ⟨1, 0, by push_cast; ring⟩ ?_ n
+  rintro _ a b ⟨p1, q1, h1⟩ hb
+  obtain ⟨p2, q2, h2⟩ := A_zphi b hb
+  exact zphi_mul h1 h2
 
 private theorem A_rep : ∀ x ∈ A, ∃ R : ℤ, R ≠ 0 ∧ ∃ k ≤ 1, x = R * psi ^ k := by
   intro x hx
@@ -134,22 +131,14 @@ private theorem A_rep : ∀ x ∈ A, ∃ R : ℤ, R ≠ 0 ∧ ∃ k ≤ 1, x = R
   · exact ⟨3, by norm_num, 1, by norm_num, by push_cast; ring⟩
 
 private theorem sig_rep (n : ℕ) : ∀ x ∈ sig n, ∃ R : ℤ, R ≠ 0 ∧ ∃ k ≤ n, x = R * psi ^ k := by
-  induction n with
-  | zero =>
-    intro x hx
-    simp only [sig, List.mem_singleton] at hx
-    rw [hx]
-    exact ⟨1, by norm_num, 0, by norm_num, by push_cast; ring⟩
-  | succ n ih =>
-    intro x hx
-    simp only [sig, List.mem_flatMap, List.mem_map] at hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨R1, hR1, k1, hk1, rfl⟩ := ih a ha
-    obtain ⟨R2, hR2, k2, hk2, rfl⟩ := A_rep b hb
-    refine ⟨R1 * R2, mul_ne_zero hR1 hR2, k1 + k2, by omega, ?_⟩
-    push_cast
-    rw [pow_add]
-    ring
+  refine sig_forall (fun n x => ∃ R : ℤ, R ≠ 0 ∧ ∃ k ≤ n, x = R * psi ^ k)
+    ⟨1, by norm_num, 0, by norm_num, by push_cast; ring⟩ ?_ n
+  rintro n _ b ⟨R1, hR1, k1, hk1, rfl⟩ hb
+  obtain ⟨R2, hR2, k2, hk2, rfl⟩ := A_rep b hb
+  refine ⟨R1 * R2, mul_ne_zero hR1 hR2, k1 + k2, by omega, ?_⟩
+  push_cast
+  rw [pow_add]
+  ring
 
 private theorem golden_pow_fib (n : ℕ) :
     Real.goldenRatio ^ (n + 1) = (Nat.fib n : ℝ) + (Nat.fib (n + 1) : ℝ) * Real.goldenRatio := by
@@ -214,11 +203,7 @@ private theorem int_mul_psi_pow_irrational {R : ℤ} {k : ℕ} (hR : R ≠ 0) (h
 
 private theorem flatMap_len (l : List ℝ) :
     (l.flatMap (fun a => A.map (fun b => a * b))).length = l.length * 6 := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    simp only [List.flatMap_cons, List.length_append, List.length_map, A_len, ih, List.length_cons]
-    ring
+  simp [List.length_flatMap, A_len]
 
 private theorem sig_len (n : ℕ) : (sig n).length = 6 ^ n := by
   induction n with
@@ -233,11 +218,8 @@ private theorem sum_map_mul (a : ℝ) : (A.map (fun b => a * b)).sum = a * A.sum
 
 private theorem sum_flatMap (l : List ℝ) :
     (l.flatMap (fun a => A.map (fun b => a * b))).sum = l.sum * A.sum := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    simp only [List.flatMap_cons, List.sum_append, sum_map_mul, ih, List.sum_cons]
-    ring
+  rw [List.flatMap_def, List.sum_flatten, List.map_map]
+  simp [Function.comp_def, sum_map_mul, List.sum_map_mul_right]
 
 private theorem sig_sum (n : ℕ) : (sig n).sum = A.sum ^ n := by
   induction n with
@@ -254,16 +236,8 @@ private theorem cubes_map_mul (a : ℝ) :
 private theorem cubes_flatMap (l : List ℝ) :
     (((l.flatMap (fun a => A.map (fun b => a * b))).map (· ^ 3)).sum)
       = ((l.map (· ^ 3)).sum) * (((A.map (· ^ 3)).sum)) := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    have hmap : ((List.flatMap (fun a => List.map (fun b => a * b) A) (a :: l)).map (· ^ 3))
-        = ((A.map (fun b => a * b)).map (· ^ 3))
-          ++ (((l.flatMap (fun a => A.map (fun b => a * b))).map (· ^ 3))) := by
-      rw [List.flatMap_cons, List.map_append]
-    rw [hmap, List.sum_append, cubes_map_mul, ih]
-    simp only [List.map_cons, List.sum_cons]
-    ring
+  rw [List.map_flatMap, List.flatMap_def, List.sum_flatten, List.map_map]
+  simp only [Function.comp_def, cubes_map_mul, List.sum_map_mul_right]
 
 private theorem sig_cubes (n : ℕ) : (((sig n).map (· ^ 3)).sum) = (((A.map (· ^ 3)).sum)) ^ n := by
   induction n with
@@ -343,13 +317,7 @@ private theorem flatMap_sublist (l : List ℝ) (s t : ℝ → List ℝ)
 
 private theorem flatMap_len_irr (l : List ℝ) :
     (l.flatMap (fun a => A_irr.map (fun b => a * b))).length = l.length * 3 := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    have hlen : (A_irr.map (fun b => a * b)).length = 3 := by
-      rw [List.length_map, A_irr_len]
-    simp only [List.flatMap_cons, List.length_append, hlen, ih, List.length_cons]
-    ring
+  simp [List.length_flatMap, A_irr_len]
 
 private theorem A_map_sublist_irr (a : ℝ) :
     (A_irr.map (fun b => a * b)).Sublist (A.map (fun b => a * b)) :=
@@ -395,12 +363,8 @@ private theorem exists_tau {m : ℕ} (hm : 1 ≤ m) :
       rw [sig_len, pow_succ']
     rw [h_sig_len, h_tau_len]
     omega
-  · intro x hx
-    simp only [List.mem_append] at hx
-    rcases hx with hx_s | hx_mid | hx_t
-    · simp only [List.mem_flatMap, List.mem_map] at hx_s
-      obtain ⟨a, ha, b, hb, rfl⟩ := hx_s
-      have ha_mem : a ∈ sig m := by rw [h_split]; exact List.mem_append_left _ ha
+  · have h_irr : ∀ a ∈ sig m, ∀ b ∈ A_irr, Irrational (a * b) := by
+      intro a ha_mem b hb
       obtain ⟨R1, hR1, k1, _, rfl⟩ := sig_rep m a ha_mem
       obtain ⟨R2, hR2, rfl⟩ := A_irr_rep b hb
       have hR : R1 * R2 ≠ 0 := mul_ne_zero hR1 hR2
@@ -409,6 +373,13 @@ private theorem exists_tau {m : ℕ} (hm : 1 ≤ m) :
         push_cast; rw [pow_add]; ring
       rw [h_eq]
       exact int_mul_psi_pow_irrational hR (by omega)
+    intro x hx
+    simp only [List.mem_append] at hx
+    rcases hx with hx_s | hx_mid | hx_t
+    · simp only [List.mem_flatMap, List.mem_map] at hx_s
+      obtain ⟨a, ha, b, hb, rfl⟩ := hx_s
+      have ha_mem : a ∈ sig m := by rw [h_split]; exact List.mem_append_left _ ha
+      exact h_irr a ha_mem b hb
     · simp only [List.mem_map] at hx_mid
       obtain ⟨b, hb, rfl⟩ := hx_mid
       obtain ⟨R2, hR2, k2, _, rfl⟩ := A_rep b hb
@@ -424,14 +395,7 @@ private theorem exists_tau {m : ℕ} (hm : 1 ≤ m) :
       have ha_mem : a ∈ sig m := by
         rw [h_split]
         exact List.mem_append_right s (List.mem_cons_of_mem psi ha)
-      obtain ⟨R1, hR1, k1, _, rfl⟩ := sig_rep m a ha_mem
-      obtain ⟨R2, hR2, rfl⟩ := A_irr_rep b hb
-      have hR : R1 * R2 ≠ 0 := mul_ne_zero hR1 hR2
-      have h_eq : (R1 : ℝ) * psi ^ k1 * ((R2 : ℝ) * psi ^ 1)
-          = ((R1 * R2 : ℤ) : ℝ) * psi ^ (k1 + 1) := by
-        push_cast; rw [pow_add]; ring
-      rw [h_eq]
-      exact int_mul_psi_pow_irrational hR (by omega)
+      exact h_irr a ha_mem b hb
 
 /-- **Golden-ratio sequences with vanishing Nicomachean defect.** Let $\varphi = (1 + \sqrt 5)/2$
 be the golden ratio and write

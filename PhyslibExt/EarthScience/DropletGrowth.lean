@@ -74,10 +74,8 @@ radius has derivative `2*K*S` at every `t` with `r0^2 + 2*K*S*t > 0`. -/
 theorem radius_sq_hasDerivAt {r0 K S : ℝ} (hr0 : 0 < r0) (hK : 0 ≤ K) (t : ℝ)
     (hpos : 0 < r0 ^ 2 + 2 * K * S * t) :
     HasDerivAt (fun t => (Real.sqrt (r0 ^ 2 + 2 * K * S * t)) ^ 2) (2 * K * S) t := by
-  have hinner : HasDerivAt (fun t => r0 ^ 2 + 2 * K * S * t) (2 * K * S) t := by
-    have h1 := (hasDerivAt_id t).const_mul (2 * K * S)
-    rw [mul_one] at h1
-    exact h1.const_add (r0 ^ 2)
+  have hinner : HasDerivAt (fun t => r0 ^ 2 + 2 * K * S * t) (2 * K * S) t :=
+    (hasDerivAt_const_mul (2 * K * S)).const_add (r0 ^ 2)
   have hcont : ContinuousAt (fun t => r0 ^ 2 + 2 * K * S * t) t := hinner.continuousAt
   have heq : (fun t => (Real.sqrt (r0 ^ 2 + 2 * K * S * t)) ^ 2)
       =ᶠ[nhds t] (fun t => r0 ^ 2 + 2 * K * S * t) := by
@@ -97,10 +95,8 @@ theorem radius_hasDerivAt {r0 K S : ℝ} (hr0 : 0 < r0) (hK : 0 ≤ K) (t : ℝ)
     intro hzero
     rw [hzero, Real.sqrt_zero] at hr
     exact lt_irrefl 0 hr
-  have hinner : HasDerivAt (fun t => r0 ^ 2 + 2 * K * S * t) (2 * K * S) t := by
-    have h1 := (hasDerivAt_id t).const_mul (2 * K * S)
-    rw [mul_one] at h1
-    exact h1.const_add (r0 ^ 2)
+  have hinner : HasDerivAt (fun t => r0 ^ 2 + 2 * K * S * t) (2 * K * S) t :=
+    (hasDerivAt_const_mul (2 * K * S)).const_add (r0 ^ 2)
   have h := hinner.sqrt harg
   have heq : 2 * K * S / (2 * Real.sqrt (r0 ^ 2 + 2 * K * S * t))
       = K * S / Real.sqrt (r0 ^ 2 + 2 * K * S * t) := by

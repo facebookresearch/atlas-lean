@@ -141,6 +141,26 @@ private theorem determinant_one_coprime (u v a b : F[X]) (h : u * b - a * v = 1)
   refine ⟨-v, u, ?_⟩
   linear_combination h
 
+/-- If $xy = pq - c$ for a nonzero constant $c$, where $\deg p < \deg y$ and $\deg y > 0$, then
+$\deg x < \deg q$. -/
+private theorem degree_lt_of_mul_eq_mul_sub_C {x y p q : F[X]} {c : F} (hc : c ≠ 0)
+    (hy : 0 < y.natDegree) (hp : p.degree < y.degree) (h : x * y = p * q - C c) :
+    x.degree < q.degree := by
+  by_cases hx : x = 0
+  · have hq : q ≠ 0 := by
+      rintro rfl
+      simp [hx, hc] at h
+    simpa [hx] using bot_lt_iff_ne_bot.mpr (degree_ne_bot.mpr hq)
+  have hpy : p.natDegree < y.natDegree := by
+    by_cases hp0 : p = 0
+    · simpa [hp0] using hy
+    · exact natDegree_lt_natDegree hp0 hp
+  have hbound : (x * y).natDegree ≤ p.natDegree + q.natDegree := by
+    rw [h, natDegree_sub_C]
+    exact natDegree_mul_le
+  rw [natDegree_mul hx (ne_zero_of_natDegree_gt hy)] at hbound
+  exact degree_lt_degree (by omega)
+
 private theorem small_bezout (u v : F[X]) (huv : u.degree < v.degree)
     (hv : v.Monic) (hc : IsCoprime u v) (hd : 0 < v.natDegree) :
     ∃ a b : F[X], a.degree < v.degree ∧ b.degree < v.degree ∧ u * b - a * v = 1 := by
@@ -152,28 +172,9 @@ private theorem small_bezout (u v : F[X]) (huv : u.degree < v.degree)
     have hm := EuclideanDomain.div_add_mod s v
     dsimp only [a, b]
     linear_combination hst + u * hm
-  have ha : a.degree < v.degree := by
-    by_cases ha0 : a = 0
-    · simpa [ha0] using (bot_lt_iff_ne_bot.mpr (degree_ne_bot.mpr hv.ne_zero))
-    have hav : a * v = u * b - 1 := by linear_combination -hdet
-    have hbound : (a * v).natDegree ≤ max (u.natDegree + b.natDegree) 0 := by
-      rw [hav]
-      exact (natDegree_sub_le _ _).trans (max_le_max natDegree_mul_le (by simp))
-    have hu0 : u ≠ 0 := by
-      intro hu0
-      have hzero : (a * v).natDegree = 0 := by simp [hav, hu0]
-      rw [natDegree_mul ha0 hv.ne_zero] at hzero
-      omega
-    have hb0 : b ≠ 0 := by
-      intro hb0
-      have hzero : (a * v).natDegree = 0 := by simp [hav, hb0]
-      rw [natDegree_mul ha0 hv.ne_zero] at hzero
-      omega
-    have huNat := natDegree_lt_natDegree hu0 huv
-    have hbNat := natDegree_lt_natDegree hb0 hb
-    rw [natDegree_mul ha0 hv.ne_zero] at hbound
-    apply degree_lt_degree
-    omega
+  have hab : a.degree < b.degree :=
+    degree_lt_of_mul_eq_mul_sub_C one_ne_zero hd huv (by rw [C_1]; linear_combination -hdet)
+  have ha : a.degree < v.degree := hab.trans hb
   exact ⟨a, b, ha, hb, hdet⟩
 
 private theorem zero_of_degree_zero (n : ℕ) (w : F[X] × F[X])
@@ -301,18 +302,7 @@ private theorem mem_polyFareySeries_of_det {n : ℕ} {w z : F[X] × F[X]}
     (hz : z.2.Monic) (hzn : z.2.natDegree ≤ n) {c : F} (hc : c ≠ 0)
     (hdet : w.1 * z.2 - z.1 * w.2 = C c) : z ∈ polyFareySeries n := by
   refine ⟨?_, hzn, ?_, hz⟩
-  · by_cases hz0 : z.1 = 0
-    · simpa [hz0] using bot_lt_iff_ne_bot.mpr (degree_ne_bot.mpr hz.ne_zero)
-    have hu : w.1.natDegree < w.2.natDegree := by
-      by_cases hu0 : w.1 = 0
-      · simpa [hu0] using hq
-      · exact natDegree_lt_natDegree hu0 hw.1
-    have heq : z.1 * w.2 = w.1 * z.2 - C c := by linear_combination -hdet
-    have hbound : (z.1 * w.2).natDegree ≤ max (w.1.natDegree + z.2.natDegree) 0 := by
-      rw [heq]
-      exact (natDegree_sub_le _ _).trans (max_le_max natDegree_mul_le (by simp))
-    rw [natDegree_mul hz0 hw.2.2.2.ne_zero] at hbound
-    exact degree_lt_degree (by omega)
+  · exact degree_lt_of_mul_eq_mul_sub_C hc hq hw.1 (by linear_combination -hdet)
   · refine ⟨-C c⁻¹ * w.2, C c⁻¹ * w.1, ?_⟩
     calc
       _ = C c⁻¹ * (w.1 * z.2 - z.1 * w.2) := by ring

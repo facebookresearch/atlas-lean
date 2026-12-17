@@ -662,6 +662,54 @@ private lemma prod_cons_split_star (h : ℕ) (tl : List ℕ) (y : ℕ)
   rw [Fin.prod_univ_succ]
   simp only [Fin.cons_zero, Fin.cons_succ, hget0, hgetS]
 
+/-- Fibre of the weak-chain sum with exponents `e :: t` over a fixed first entry `x`: the sum
+over the remaining entries `n'` of the summands of weakly decreasing positive tuples
+`Fin.cons x n'` is `(x ^ e)⁻¹` times the sum over weakly decreasing positive `n'` with all
+entries `≤ x` when `0 < x`, and `0` when `x = 0`. -/
+private lemma tsum_cons_fibre (e : ℕ) (t : List ℕ) (x : ℕ) :
+    (∑' n' : Fin t.length → ℕ,
+      if (∀ a b : Fin (t.length + 1), a < b →
+            Fin.cons (α := fun _ => ℕ) x n' b ≤ Fin.cons (α := fun _ => ℕ) x n' a)
+          ∧ (∀ a, 0 < Fin.cons (α := fun _ => ℕ) x n' a)
+        then ∏ a : Fin (t.length + 1),
+          ((Fin.cons (α := fun _ => ℕ) x n' a : ℝ≥0∞) ^ (e :: t).get a)⁻¹ else 0)
+      = if 0 < x then ((x : ℝ≥0∞) ^ e)⁻¹ * ∑' n' : Fin t.length → ℕ,
+          (if (∀ a b : Fin t.length, a < b → n' b ≤ n' a) ∧ (∀ a, 0 < n' a) ∧
+            (∀ a, n' a ≤ x)
+           then ∏ a', ((n' a' : ℝ≥0∞) ^ t.get a')⁻¹ else 0)
+        else 0 := by
+  have hcond : ∀ n' : Fin t.length → ℕ,
+      ((∀ a b : Fin (t.length + 1), a < b →
+          Fin.cons (α := fun _ => ℕ) x n' b ≤ Fin.cons (α := fun _ => ℕ) x n' a)
+        ∧ (∀ a, 0 < Fin.cons (α := fun _ => ℕ) x n' a))
+      ↔ (0 < x) ∧
+        ((∀ a b : Fin t.length, a < b → n' b ≤ n' a) ∧ (∀ a, 0 < n' a) ∧
+          (∀ a, n' a ≤ x)) := by
+    intro n'
+    rw [chain_cons_iff_weak, pos_cons_iff]
+    constructor
+    · intro h
+      obtain ⟨⟨hc', hb'⟩, ⟨hx0, hp'⟩⟩ := h
+      exact ⟨hx0, hc', hp', hb'⟩
+    · intro h
+      obtain ⟨hx0, hc', hp', hb'⟩ := h
+      exact ⟨⟨hc', hb'⟩, hx0, hp'⟩
+  by_cases hQ : 0 < x
+  · rw [ite_eq_left hQ, ← ENNReal.tsum_mul_left]
+    apply tsum_congr
+    intro n'
+    simp only [hcond n', and_iff_right hQ, prod_cons_split_star e t x n']
+    split_ifs with hP
+    · rfl
+    · exact (mul_zero _).symm
+  · rw [ite_eq_right hQ]
+    trans (∑' _ : Fin t.length → ℕ, (0 : ℝ≥0∞))
+    · apply tsum_congr
+      intro n'
+      simp only [hcond n']
+      exact ite_eq_right (fun h => hQ h.1)
+    · exact tsum_zero
+
 private lemma zetaEStar_bounded_eq_tailWS (t : List ℕ) (A : ℕ) :
     (∑' n : Fin t.length → ℕ,
       if (∀ a b : Fin t.length, a < b → n b ≤ n a) ∧ (∀ a, 0 < n a) ∧ (∀ a, n a ≤ A)
@@ -681,25 +729,6 @@ private lemma zetaEStar_bounded_eq_tailWS (t : List ℕ) (A : ℕ) :
     refine (Equiv.tsum_eq (Fin.consEquiv (n := tl.length) (fun _ => ℕ)) _).symm.trans ?_
     rw [ENNReal.tsum_prod']
     simp only [Fin.consEquiv_apply]
-    have hcond : ∀ (y : ℕ) (n' : Fin tl.length → ℕ),
-        ((∀ a b : Fin (tl.length + 1), a < b →
-            Fin.cons (α := fun _ => ℕ) y n' b ≤ Fin.cons (α := fun _ => ℕ) y n' a)
-          ∧ (∀ a, 0 < Fin.cons (α := fun _ => ℕ) y n' a)
-          ∧ (∀ a, Fin.cons (α := fun _ => ℕ) y n' a ≤ A))
-        ↔ (0 < y ∧ y ≤ A) ∧
-          ((∀ a b : Fin tl.length, a < b → n' b ≤ n' a) ∧ (∀ a, 0 < n' a) ∧
-            (∀ a, n' a ≤ y)) := by
-      intro y n'
-      rw [chain_cons_iff_weak, pos_cons_iff, bnd_cons_iff_le]
-      constructor
-      · intro hh
-        obtain ⟨⟨hc', hb'⟩, ⟨hy0, hp'⟩, ⟨hyA, _⟩⟩ := hh
-        exact ⟨⟨hy0, hyA⟩, hc', hp', hb'⟩
-      · intro hh
-        obtain ⟨⟨hy0, hyA⟩, hc', hp', hb'⟩ := hh
-        refine ⟨⟨hc', hb'⟩, ⟨hy0, hp'⟩, hyA, ?_⟩
-        intro i
-        exact le_trans (hb' i) hyA
     have hpoint : ∀ y : ℕ, (∑' n' : Fin tl.length → ℕ,
         (if (∀ a b : Fin (tl.length + 1), a < b →
               Fin.cons (α := fun _ => ℕ) y n' b ≤ Fin.cons (α := fun _ => ℕ) y n' a)
@@ -709,27 +738,22 @@ private lemma zetaEStar_bounded_eq_tailWS (t : List ℕ) (A : ℕ) :
             ((Fin.cons (α := fun _ => ℕ) y n' a : ℝ≥0∞) ^ (h :: tl).get a)⁻¹ else 0))
         = (if 0 < y ∧ y ≤ A then ((y : ℝ≥0∞) ^ h)⁻¹ * tailWS tl (fun _ => 1) y else 0) := by
       intro y
-      by_cases hQ : 0 < y ∧ y ≤ A
-      · rw [ite_eq_left hQ]
-        trans ((y : ℝ≥0∞) ^ h)⁻¹ * ∑' n' : Fin tl.length → ℕ,
-          (if (∀ a b : Fin tl.length, a < b → n' b ≤ n' a) ∧ (∀ a, 0 < n' a) ∧
-            (∀ a, n' a ≤ y)
-           then ∏ a', ((n' a' : ℝ≥0∞) ^ tl.get a')⁻¹ else 0)
-        · rw [← ENNReal.tsum_mul_left]
-          apply tsum_congr
-          intro n'
-          simp only [hcond y n', and_iff_right hQ, prod_cons_split_star h tl y n']
-          split_ifs with hP
-          · rfl
-          · exact (mul_zero _).symm
-        · rw [ih y]
-      · rw [ite_eq_right hQ]
-        trans (∑' _ : Fin tl.length → ℕ, (0 : ℝ≥0∞))
-        · apply tsum_congr
-          intro n'
-          simp only [hcond y n']
-          exact ite_eq_right (fun h => hQ h.1)
-        · exact tsum_zero
+      by_cases hyA : y ≤ A
+      · -- For `y ≤ A` the bound `≤ A` follows from the chain condition, so it can be dropped.
+        have hbnd : ∀ n' : Fin tl.length → ℕ, (∀ a b : Fin (tl.length + 1), a < b →
+              Fin.cons (α := fun _ => ℕ) y n' b ≤ Fin.cons (α := fun _ => ℕ) y n' a) →
+            ∀ a, Fin.cons (α := fun _ => ℕ) y n' a ≤ A := by
+          intro n' hc
+          rw [chain_cons_iff_weak] at hc
+          rw [bnd_cons_iff_le]
+          exact ⟨hyA, fun i => le_trans (hc.2 i) hyA⟩
+        refine (tsum_congr fun n' =>
+          if_congr (and_congr_right fun hc => and_iff_left (hbnd n' hc)) rfl rfl).trans ?_
+        rw [tsum_cons_fibre h tl y, ih y]
+        simp only [hyA, and_true]
+      · rw [ite_eq_right (fun hQ => hyA hQ.2)]
+        refine (tsum_congr fun n' => ite_eq_right fun hP => ?_).trans tsum_zero
+        exact hyA ((bnd_cons_iff_le tl.length y A n').mp hP.2.2).1
     trans ∑' y : ℕ, (if 0 < y ∧ y ≤ A then ((y : ℝ≥0∞) ^ h)⁻¹ * tailWS tl (fun _ => 1) y else 0)
     · exact tsum_congr hpoint
     · have hsupp : Function.support
@@ -855,87 +879,12 @@ private theorem starValue_toIndexS_eq (l : List ℕ)
 private theorem strictValue_singleton_toIndexS_eq (e : ℕ)
     (hpos : ∀ x ∈ [e], 0 < x) (hAdm : (toIndexS [e] hpos).IsAdmissibleOrEmpty) :
     MultipleZeta.strictValue (toIndexS [e] hpos) hAdm = (zetaEStar [e]).toReal := by
-  unfold MultipleZeta.strictValue zetaEStar
-  set index : MultipleZeta.Index := toIndexS [e] hpos with hindex
-  have hdepth : index.depth = [e].length := rfl
-  have hterm : ∀ n : Fin [e].length → ℕ,
-      ((if (∀ a b : Fin [e].length, a < b → n b ≤ n a) ∧ (∀ a, 0 < n a) then
-        ∏ a, ((n a : ℝ≥0∞) ^ [e].get a)⁻¹ else 0)).toReal
-      = if (∀ a b : Fin [e].length, a < b → n b ≤ n a) ∧ (∀ a, 0 < n a) then
-        ∏ a, ((((n a : ℕ) : ℝ)) ^ [e].get a)⁻¹ else 0 := by
-    intro n
-    split_ifs with h
-    · rw [ENNReal.toReal_prod]
-      apply Finset.prod_congr rfl
-      intro a _
-      rw [ENNReal.toReal_inv, ENNReal.toReal_pow, ENNReal.toReal_natCast]
-    · exact ENNReal.toReal_zero
-  rw [ENNReal.tsum_toReal_eq (fun n => zetaEStar_term_ne_top [e] n), tsum_congr hterm]
-  set f : (Fin [e].length → ℕ) → ℝ := fun n =>
-    if (∀ a b : Fin [e].length, a < b → n b ≤ n a) ∧ (∀ a, 0 < n a) then
-      ∏ a, ((((n a : ℕ) : ℝ)) ^ [e].get a)⁻¹
-    else 0 with hf
-  set g : MultipleZeta.StrictDecreasingTuple index.depth → (Fin [e].length → ℕ) :=
-    fun m a => (m.1 (Fin.cast hdepth.symm a) : ℕ) with hg
-  have hg_inj : Function.Injective g := by
-    intro m1 m2 h
-    apply Subtype.ext
-    funext i
-    apply PNat.eq
-    have hai := congrFun h (Fin.cast hdepth i)
-    simp only [hg] at hai
-    have hcast : Fin.cast hdepth.symm (Fin.cast hdepth i) = i :=
-      Fin.leftInverse_cast hdepth i
-    rw [hcast] at hai
-    exact hai
-  have hf_out : ∀ n ∉ Set.range g, f n = 0 := by
-    intro n hn
-    have hnot : ¬ ((∀ a b : Fin [e].length, a < b → n b ≤ n a)
-        ∧ (∀ a, 0 < n a)) := by
-      intro hP
-      apply hn
-      refine ⟨⟨fun i => ⟨n (Fin.cast hdepth i), hP.2 _⟩, ?_⟩, ?_⟩
-      · intro a b hab
-        exfalso
-        have ha := a.isLt
-        have hb := b.isLt
-        have hlen : index.depth = 1 := hdepth.trans rfl
-        have habv : a.val < b.val := hab
-        omega
-      · funext a
-        change n (Fin.cast hdepth (Fin.cast hdepth.symm a)) = n a
-        rw [Fin.rightInverse_cast hdepth a]
-    simp only [hf, ite_eq_right hnot]
-  have hfg : f ∘ g = MultipleZeta.strictSummand index := by
-    funext m
-    simp only [Function.comp_apply]
-    have hP : (∀ a b : Fin [e].length, a < b → g m b ≤ g m a)
-        ∧ (∀ a, 0 < g m a) := by
-      constructor
-      · intro a b hab
-        have hab' : Fin.cast hdepth.symm a < Fin.cast hdepth.symm b := hab
-        have hlt : m.1 (Fin.cast hdepth.symm b) < m.1 (Fin.cast hdepth.symm a) :=
-          m.2 hab'
-        have hle : (m.1 (Fin.cast hdepth.symm b) : ℕ)
-            ≤ (m.1 (Fin.cast hdepth.symm a) : ℕ) := le_of_lt hlt
-        exact_mod_cast hle
-      · intro a
-        exact PNat.pos _
-    simp only [hf, ite_eq_left hP]
-    unfold MultipleZeta.strictSummand
-    rw [← Finset.prod_inv_distrib]
-    refine Fintype.prod_equiv (Fin.castOrderIso hdepth.symm).toEquiv _ _ (fun a => ?_)
-    rfl
-  have hsupp : Function.support f ⊆ Set.range g := by
-    intro n hn
-    rw [Function.mem_support] at hn
-    by_contra hcon
-    exact hn (hf_out n hcon)
-  have htsum := Function.Injective.tsum_eq hg_inj hsupp
-  rw [← htsum]
-  apply tsum_congr
-  intro m
-  exact (congrFun hfg m).symm
+  -- At depth one every tuple is strictly decreasing, so the strict sum is the star sum.
+  have : Subsingleton (Fin (toIndexS [e] hpos).depth) := inferInstanceAs (Subsingleton (Fin 1))
+  have hiff : ∀ m : Fin (toIndexS [e] hpos).depth → ℕ+, StrictAnti m ↔ Antitone m :=
+    fun m => ⟨StrictAnti.antitone, fun _ => Subsingleton.strictAnti m⟩
+  rw [← starValue_toIndexS_eq [e] hpos hAdm]
+  exact Equiv.tsum_eq (Equiv.subtypeEquivRight hiff) (MultipleZeta.starSummand _)
 
 private theorem index_eq_toIndexS_of_entries (idx : MultipleZeta.Index) (l : List ℕ)
     (hl : idx.entries = l) (hpos : ∀ x ∈ l, 0 < x) : idx = toIndexS l hpos := by
@@ -951,26 +900,16 @@ private theorem starValue_eq_zetaEStar_of_entries (idx : MultipleZeta.Index)
     (hAdm : idx.IsAdmissibleOrEmpty) :
     MultipleZeta.starValue idx hAdm = (zetaEStar l).toReal := by
   have heq : idx = toIndexS l hpos := index_eq_toIndexS_of_entries idx l hl hpos
-  have hgen : ∀ (idx' : MultipleZeta.Index) (h : idx'.IsAdmissibleOrEmpty),
-      idx' = toIndexS l hpos →
-        MultipleZeta.starValue idx' h = (zetaEStar l).toReal := by
-    intro idx' h heq'
-    subst heq'
-    exact starValue_toIndexS_eq l hpos h
-  exact hgen _ _ heq
+  subst heq
+  exact starValue_toIndexS_eq l hpos hAdm
 
 private theorem strictValue_singleton_eq_zetaEStar_of_entries
     (idx : MultipleZeta.Index) (e : ℕ) (hl : idx.entries = [e])
     (hpos : ∀ x ∈ [e], 0 < x) (hAdm : idx.IsAdmissibleOrEmpty) :
     MultipleZeta.strictValue idx hAdm = (zetaEStar [e]).toReal := by
   have heq : idx = toIndexS [e] hpos := index_eq_toIndexS_of_entries idx [e] hl hpos
-  have hgen : ∀ (idx' : MultipleZeta.Index) (h : idx'.IsAdmissibleOrEmpty),
-      idx' = toIndexS [e] hpos →
-        MultipleZeta.strictValue idx' h = (zetaEStar [e]).toReal := by
-    intro idx' h heq'
-    subst heq'
-    exact strictValue_singleton_toIndexS_eq e hpos h
-  exact hgen _ _ heq
+  subst heq
+  exact strictValue_singleton_toIndexS_eq e hpos hAdm
 
 private lemma pow_inv_mul_pow_inv (x : ℕ) (hx : 0 < x) (a b : ℕ) :
     ((x : ℝ≥0∞) ^ a)⁻¹ * ((x : ℝ≥0∞) ^ b)⁻¹ = ((x : ℝ≥0∞) ^ (a + b))⁻¹ := by
@@ -1633,11 +1572,12 @@ private lemma tailWS_one_le (t : List ℕ) (ht : ∀ e ∈ t, 1 ≤ e) (A : ℕ)
           have hH : (∑ y ∈ Finset.Icc 1 A, ((y : ℝ≥0∞))⁻¹) = Hstar A := rfl
           rw [hH, pow_succ']
 
-private lemma zetaRS_ne_top_of (e : ℕ) (t : List ℕ) (he : 2 ≤ e)
-    (ht : ∀ x ∈ t, 1 ≤ x) : zetaRS (e :: t) ≠ ⊤ := by
-  have hle : ∀ x : ℕ, (if 0 < x then ((x : ℝ≥0∞) ^ e)⁻¹ * tailWS t (fun _ => 1) x
-      else 0)
-      ≤ (if 0 < x then (Hstar x) ^ t.length * (((x : ℝ≥0∞) ^ 2))⁻¹ else 0) := by
+/-- The top-level weak-chain sum `topSumS e t w` is finite when `2 ≤ e` and, for some `k`,
+`tailWS t (w x) x ≤ Hstar x ^ k` for every `x`. -/
+private lemma topSumS_ne_top_of (e : ℕ) (t : List ℕ) (w : ℕ → ℕ → ℝ≥0∞) (k : ℕ)
+    (he : 2 ≤ e) (hw : ∀ x, tailWS t (w x) x ≤ (Hstar x) ^ k) : topSumS e t w ≠ ⊤ := by
+  have hle : ∀ x : ℕ, (if 0 < x then ((x : ℝ≥0∞) ^ e)⁻¹ * tailWS t (w x) x else 0)
+      ≤ (if 0 < x then (Hstar x) ^ k * (((x : ℝ≥0∞) ^ 2))⁻¹ else 0) := by
     intro x
     by_cases hx : 0 < x
     · rw [ite_eq_left hx, ite_eq_left hx]
@@ -1647,16 +1587,17 @@ private lemma zetaRS_ne_top_of (e : ℕ) (t : List ℕ) (he : 2 ≤ e)
         have hpow : ((x : ℝ≥0∞)) ^ 2 ≤ ((x : ℝ≥0∞)) ^ e :=
           pow_le_pow_right₀ hxE1 he
         exact ENNReal.inv_le_inv.mpr hpow
-      have e2 : tailWS t (fun _ => 1) x ≤ (Hstar x) ^ t.length :=
-        tailWS_one_le t ht x
-      calc ((x : ℝ≥0∞) ^ e)⁻¹ * tailWS t (fun _ => 1) x
-          ≤ ((x : ℝ≥0∞) ^ 2)⁻¹ * (Hstar x) ^ t.length :=
-            mul_le_mul e1 e2 bot_le bot_le
-        _ = (Hstar x) ^ t.length * (((x : ℝ≥0∞) ^ 2))⁻¹ := mul_comm _ _
+      calc ((x : ℝ≥0∞) ^ e)⁻¹ * tailWS t (w x) x
+          ≤ ((x : ℝ≥0∞) ^ 2)⁻¹ * (Hstar x) ^ k :=
+            mul_le_mul e1 (hw x) bot_le bot_le
+        _ = (Hstar x) ^ k * (((x : ℝ≥0∞) ^ 2))⁻¹ := mul_comm _ _
     · rw [ite_eq_right hx, ite_eq_right hx]
-  have hZ := enn_harm_ne_top t.length
-  unfold zetaRS topSumS
-  exact ne_top_of_le_ne_top hZ (ENNReal.tsum_le_tsum hle)
+  unfold topSumS
+  exact ne_top_of_le_ne_top (enn_harm_ne_top k) (ENNReal.tsum_le_tsum hle)
+
+private lemma zetaRS_ne_top_of (e : ℕ) (t : List ℕ) (he : 2 ≤ e)
+    (ht : ∀ x ∈ t, 1 ≤ x) : zetaRS (e :: t) ≠ ⊤ :=
+  topSumS_ne_top_of e t (fun _ _ => 1) t.length he (tailWS_one_le t ht)
 
 private lemma harmStar_le_H (x y : ℕ) : harmStar x y ≤ Hstar x := by
   have e1 : harmStar x y
@@ -1722,30 +1663,9 @@ private lemma tailWS_harm_le (t : List ℕ) (ht : ∀ e ∈ t, 1 ≤ e) (x A : �
             _ = (Hstar x) ^ (fs.length + 1 + 1) := (pow_succ' _ _).symm
 
 private lemma cycB_ne_top_of (L : ℕ) (rest : List ℕ) (hL : 2 ≤ L)
-    (ht : ∀ x ∈ rest, 1 ≤ x) : cycB (L :: rest) ≠ ⊤ := by
-  have hle : ∀ x : ℕ, (if 0 < x then ((x : ℝ≥0∞) ^ L)⁻¹ * tailWS rest (harmStar x) x
-      else 0)
-      ≤ (if 0 < x then (Hstar x) ^ (rest.length + 1) * (((x : ℝ≥0∞) ^ 2))⁻¹
-        else 0) := by
-    intro x
-    by_cases hx : 0 < x
-    · rw [ite_eq_left hx, ite_eq_left hx]
-      have hx1 : 1 ≤ x := hx
-      have e1 : ((x : ℝ≥0∞) ^ L)⁻¹ ≤ ((x : ℝ≥0∞) ^ 2)⁻¹ := by
-        have hxE1 : (1:ℝ≥0∞) ≤ ((x : ℝ≥0∞)) := by exact_mod_cast hx1
-        have hpow : ((x : ℝ≥0∞)) ^ 2 ≤ ((x : ℝ≥0∞)) ^ L :=
-          pow_le_pow_right₀ hxE1 hL
-        exact ENNReal.inv_le_inv.mpr hpow
-      have e2 : tailWS rest (harmStar x) x ≤ (Hstar x) ^ (rest.length + 1) :=
-        tailWS_harm_le rest ht x x le_rfl
-      calc ((x : ℝ≥0∞) ^ L)⁻¹ * tailWS rest (harmStar x) x
-          ≤ ((x : ℝ≥0∞) ^ 2)⁻¹ * (Hstar x) ^ (rest.length + 1) :=
-            mul_le_mul e1 e2 bot_le bot_le
-        _ = (Hstar x) ^ (rest.length + 1) * (((x : ℝ≥0∞) ^ 2))⁻¹ := mul_comm _ _
-    · rw [ite_eq_right hx, ite_eq_right hx]
-  have hZ := enn_harm_ne_top (rest.length + 1)
-  unfold cycB topSumS
-  exact ne_top_of_le_ne_top hZ (ENNReal.tsum_le_tsum hle)
+    (ht : ∀ x ∈ rest, 1 ≤ x) : cycB (L :: rest) ≠ ⊤ :=
+  topSumS_ne_top_of L rest harmStar (rest.length + 1) hL
+    (fun x => tailWS_harm_le rest ht x x le_rfl)
 
 private lemma zetaEStar_cons_eq_zetaRS (e : ℕ) (t : List ℕ) :
     zetaEStar (e :: t) = zetaRS (e :: t) := by
@@ -1753,52 +1673,8 @@ private lemma zetaEStar_cons_eq_zetaRS (e : ℕ) (t : List ℕ) :
   refine (Equiv.tsum_eq (Fin.consEquiv (n := t.length) (fun _ => ℕ)) _).symm.trans ?_
   rw [ENNReal.tsum_prod']
   simp only [Fin.consEquiv_apply]
-  have hcond : ∀ (x : ℕ) (n' : Fin t.length → ℕ),
-      ((∀ a b : Fin (t.length + 1), a < b →
-          Fin.cons (α := fun _ => ℕ) x n' b ≤ Fin.cons (α := fun _ => ℕ) x n' a)
-        ∧ (∀ a, 0 < Fin.cons (α := fun _ => ℕ) x n' a))
-      ↔ (0 < x) ∧
-        ((∀ a b : Fin t.length, a < b → n' b ≤ n' a) ∧ (∀ a, 0 < n' a) ∧
-          (∀ a, n' a ≤ x)) := by
-    intro x n'
-    rw [chain_cons_iff_weak, pos_cons_iff]
-    constructor
-    · intro h
-      obtain ⟨⟨hc', hb'⟩, ⟨hx0, hp'⟩⟩ := h
-      exact ⟨hx0, hc', hp', hb'⟩
-    · intro h
-      obtain ⟨hx0, hc', hp', hb'⟩ := h
-      exact ⟨⟨hc', hb'⟩, hx0, hp'⟩
-  have hpoint : ∀ x : ℕ, (∑' n' : Fin t.length → ℕ,
-      (if (∀ a b : Fin (t.length + 1), a < b →
-            Fin.cons (α := fun _ => ℕ) x n' b ≤ Fin.cons (α := fun _ => ℕ) x n' a)
-          ∧ (∀ a, 0 < Fin.cons (α := fun _ => ℕ) x n' a)
-        then ∏ a : Fin (t.length + 1),
-          ((Fin.cons (α := fun _ => ℕ) x n' a : ℝ≥0∞) ^ (e :: t).get a)⁻¹ else 0))
-      = (if 0 < x then ((x : ℝ≥0∞) ^ e)⁻¹ * tailWS t (fun _ => 1) x else 0) := by
-    intro x
-    by_cases hQ : 0 < x
-    · rw [ite_eq_left hQ]
-      trans ((x : ℝ≥0∞) ^ e)⁻¹ * ∑' n' : Fin t.length → ℕ,
-        (if (∀ a b : Fin t.length, a < b → n' b ≤ n' a) ∧ (∀ a, 0 < n' a) ∧
-          (∀ a, n' a ≤ x)
-         then ∏ a', ((n' a' : ℝ≥0∞) ^ t.get a')⁻¹ else 0)
-      · rw [← ENNReal.tsum_mul_left]
-        apply tsum_congr
-        intro n'
-        simp only [hcond x n', and_iff_right hQ, prod_cons_split_star e t x n']
-        split_ifs with hP
-        · rfl
-        · exact (mul_zero _).symm
-      · rw [zetaEStar_bounded_eq_tailWS t x]
-    · rw [ite_eq_right hQ]
-      trans (∑' _ : Fin t.length → ℕ, (0 : ℝ≥0∞))
-      · apply tsum_congr
-        intro n'
-        simp only [hcond x n']
-        exact ite_eq_right (fun h => hQ h.1)
-      · exact tsum_zero
-  exact tsum_congr hpoint
+  refine tsum_congr fun x => (tsum_cons_fibre e t x).trans ?_
+  rw [zetaEStar_bounded_eq_tailWS t x]
 
 /-! ## Step 5d: rotation bookkeeping and `B` finiteness -/
 

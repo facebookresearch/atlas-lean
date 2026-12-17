@@ -309,6 +309,32 @@ theorem adjacent_iff_of_dSeparatedPa_iff {V : Type*} {Pa Pa' : V → Finset V}
       exact hall Z ((hds {u} {w} Z).mp hcon)
 
 -- (=>) direction, v-structures
+/-- One direction of `isVStructure_iff_of_dSeparatedPa_iff`: if two acyclic parent-set structures
+$\mathrm{Pa}$ and $\mathrm{Pa}'$ have the same d-separations, then every v-structure
+$u \to w \leftarrow z$ of $\mathrm{Pa}$ is a v-structure of $\mathrm{Pa}'$. -/
+private lemma isVStructure_of_dSeparatedPa_iff {V : Type*} {Pa Pa' : V → Finset V}
+    (h : IsAcyclic Pa) (h' : IsAcyclic Pa')
+    (hds : ∀ X Y Z, DSeparatedPa Pa X Y Z ↔ DSeparatedPa Pa' X Y Z) (u w z : V) :
+    IsVStructure Pa u w z → IsVStructure Pa' u w z := by
+  unfold IsVStructure
+  rintro ⟨huz, huw, hzw, hna⟩
+  have hna' : ¬Adjacent Pa' u z := fun hcon =>
+    hna ((adjacent_iff_of_dSeparatedPa_iff h h' hds u z).mpr hcon)
+  have hex : ∃ S, DSeparatedPa Pa {u} {z} S := by
+    by_contra hc
+    exact hna ((adjacent_iff_forall_not_dSeparatedPa h huz).mpr
+      (fun Z hZ => hc ⟨Z, hZ⟩))
+  obtain ⟨S, hS⟩ := hex
+  have hF5 := collider_iff_not_mem_of_dSeparatedPa h (Or.inl huw : Adjacent Pa u w)
+    (Or.inr hzw : Adjacent Pa w z) huz hS
+  have hwS : w ∉ S := hF5.mp ⟨huw, hzw⟩
+  have hS' : DSeparatedPa Pa' {u} {z} S := (hds {u} {z} S).mp hS
+  have hF5' := collider_iff_not_mem_of_dSeparatedPa h'
+    ((adjacent_iff_of_dSeparatedPa_iff h h' hds u w).mp (Or.inl huw))
+    ((adjacent_iff_of_dSeparatedPa_iff h h' hds w z).mp (Or.inr hzw)) huz hS'
+  have hmem' : u ∈ Pa' w ∧ z ∈ Pa' w := hF5'.mpr hwS
+  exact ⟨huz, hmem'.1, hmem'.2, hna'⟩
+
 /-- **Same d-separations give the same v-structures.** Let $\mathrm{Pa}$ and $\mathrm{Pa}'$ be
 acyclic parent-set structures on a set $V$ with the same d-separations: for all sets
 $X, Y, Z \subseteq V$, $Z$ d-separates $X$ from $Y$ in $\mathrm{Pa}$ if and only if it does in
@@ -319,45 +345,9 @@ implication). -/
 theorem isVStructure_iff_of_dSeparatedPa_iff {V : Type*} {Pa Pa' : V → Finset V}
     (h : IsAcyclic Pa) (h' : IsAcyclic Pa')
     (hds : ∀ X Y Z, DSeparatedPa Pa X Y Z ↔ DSeparatedPa Pa' X Y Z) (u w z : V) :
-    IsVStructure Pa u w z ↔ IsVStructure Pa' u w z := by
-  unfold IsVStructure
-  have hF6_uz : Adjacent Pa u z ↔ Adjacent Pa' u z :=
-    adjacent_iff_of_dSeparatedPa_iff h h' hds u z
-  have hF6_uw : Adjacent Pa u w ↔ Adjacent Pa' u w :=
-    adjacent_iff_of_dSeparatedPa_iff h h' hds u w
-  have hF6_wz : Adjacent Pa w z ↔ Adjacent Pa' w z :=
-    adjacent_iff_of_dSeparatedPa_iff h h' hds w z
-  constructor
-  · rintro ⟨huz, huw, hzw, hna⟩
-    have hna' : ¬Adjacent Pa' u z := fun hcon => hna (hF6_uz.mpr hcon)
-    have hex : ∃ S, DSeparatedPa Pa {u} {z} S := by
-      by_contra hc
-      exact hna ((adjacent_iff_forall_not_dSeparatedPa h huz).mpr
-        (fun Z hZ => hc ⟨Z, hZ⟩))
-    obtain ⟨S, hS⟩ := hex
-    have hF5 := collider_iff_not_mem_of_dSeparatedPa h (Or.inl huw : Adjacent Pa u w)
-      (Or.inr hzw : Adjacent Pa w z) huz hS
-    have hwS : w ∉ S := hF5.mp ⟨huw, hzw⟩
-    have hS' : DSeparatedPa Pa' {u} {z} S := (hds {u} {z} S).mp hS
-    have hF5' := collider_iff_not_mem_of_dSeparatedPa h' (hF6_uw.mp (Or.inl huw))
-      (hF6_wz.mp (Or.inr hzw)) huz hS'
-    have hmem' : u ∈ Pa' w ∧ z ∈ Pa' w := hF5'.mpr hwS
-    exact ⟨huz, hmem'.1, hmem'.2, hna'⟩
-  · rintro ⟨huz, huw', hzw', hna'⟩
-    have hna : ¬Adjacent Pa u z := fun hcon => hna' (hF6_uz.mp hcon)
-    have hex : ∃ S, DSeparatedPa Pa' {u} {z} S := by
-      by_contra hc
-      exact hna' ((adjacent_iff_forall_not_dSeparatedPa h' huz).mpr
-        (fun Z hZ => hc ⟨Z, hZ⟩))
-    obtain ⟨S, hS'⟩ := hex
-    have hF5' := collider_iff_not_mem_of_dSeparatedPa h' (Or.inl huw' : Adjacent Pa' u w)
-      (Or.inr hzw' : Adjacent Pa' w z) huz hS'
-    have hwS : w ∉ S := hF5'.mp ⟨huw', hzw'⟩
-    have hS : DSeparatedPa Pa {u} {z} S := (hds {u} {z} S).mpr hS'
-    have hF5 := collider_iff_not_mem_of_dSeparatedPa h (hF6_uw.mpr (Or.inl huw'))
-      (hF6_wz.mpr (Or.inr hzw')) huz hS
-    have hmem : u ∈ Pa w ∧ z ∈ Pa w := hF5.mpr hwS
-    exact ⟨huz, hmem.1, hmem.2, hna⟩
+    IsVStructure Pa u w z ↔ IsVStructure Pa' u w z :=
+  ⟨isVStructure_of_dSeparatedPa_iff h h' hds u w z,
+    isVStructure_of_dSeparatedPa_iff h' h (fun X Y Z => (hds X Y Z).symm) u w z⟩
 
 -- The assembled equivalence on structures (reverse: dSeparatedPa_iff_of_markovEquivalent).
 /-- **Verma–Pearl characterization of Markov equivalence.** Two acyclic parent-set structures on the

@@ -112,20 +112,22 @@ private theorem approx_of_norm_one
     have hnbhd : V ∈ nhds (StrongDual.toWeakDual Ψ) :=
       hVopen.mem_nhds hΨV
     exact mem_closure_iff_nhds.mp hΨS V hnbhd
-  obtain ⟨Θ₀, hΘ₀V, hΘ₀S⟩ := hVS
-  rw [hSdef] at hΘ₀S
-  obtain ⟨x₀, hx₀ball, hΘ₀eq⟩ := hΘ₀S
-  have hx₀norm : ‖x₀‖ ≤ 1 := by
-    have h := Metric.mem_closedBall.mp hx₀ball
-    rwa [dist_zero_right] at h
-  have hx₀V : 1 - δ / 2 < RCLike.re (f x₀) := by
-    have h := hΘ₀V
-    rw [hVdef] at h
-    simp only [Set.mem_ofPred_eq] at h
-    rw [← hΘ₀eq] at h
-    simp only [Function.comp_apply, StrongDual.toWeakDual_apply, hJdef,
-      NormedSpace.dual_def] at h
-    exact h
+  -- Each `Θ ∈ V ∩ S` has a preimage `x` in the closed unit ball with
+  -- `1 - δ / 2 < re (f x)` and `WeakDual.toStrongDual Θ = J x`.
+  have exists_unitBall_preimage_of_mem_inter : ∀ Θ ∈ V ∩ S, ∃ x : E, ‖x‖ ≤ 1 ∧
+      1 - δ / 2 < RCLike.re (f x) ∧ WeakDual.toStrongDual Θ = J x := by
+    intro Θ hΘ
+    rw [hSdef, ← Set.image_preimage_inter] at hΘ
+    obtain ⟨x, ⟨hxV, hxball⟩, rfl⟩ := hΘ
+    refine ⟨x, ?_, ?_, StrongDual.toStrongDual_toWeakDual (J x)⟩
+    · have h := Metric.mem_closedBall.mp hxball
+      rwa [dist_zero_right] at h
+    · rw [hVdef] at hxV
+      simp only [Set.mem_preimage, Set.mem_ofPred_eq, Function.comp_apply,
+        StrongDual.toWeakDual_apply, hJdef, NormedSpace.dual_def] at hxV
+      exact hxV
+  obtain ⟨Θ₀, hΘ₀⟩ := hVS
+  obtain ⟨x₀, hx₀norm, hx₀V, -⟩ := exists_unitBall_preimage_of_mem_inter Θ₀ hΘ₀
   have key : ∀ x : E, ‖x‖ ≤ 1 →
       1 - δ / 2 < RCLike.re (f x) → ‖x - x₀‖ < ε₀ := by
     intro x hxn hxr
@@ -152,27 +154,11 @@ private theorem approx_of_norm_one
     exact WeakDual.isClosed_closedBall _ _
   have hsub : V ∩ S ⊆ T := by
     intro Θ hΘ
-    obtain ⟨hΘV, hΘS⟩ := hΘ
-    rw [hSdef] at hΘS
-    obtain ⟨x, hxball, hΘeq⟩ := hΘS
-    have hxn : ‖x‖ ≤ 1 := by
-      have h := Metric.mem_closedBall.mp hxball
-      rwa [dist_zero_right] at h
-    have hxr : 1 - δ / 2 < RCLike.re (f x) := by
-      have h := hΘV
-      rw [hVdef] at h
-      simp only [Set.mem_ofPred_eq] at h
-      rw [← hΘeq] at h
-      simp only [Function.comp_apply, StrongDual.toWeakDual_apply, hJdef,
-        NormedSpace.dual_def] at h
-      exact h
+    obtain ⟨x, hxn, hxr, hΘx⟩ := exists_unitBall_preimage_of_mem_inter Θ hΘ
     have hlt : ‖x - x₀‖ < ε₀ := key x hxn hxr
     rw [hTdef]
     simp only [Set.mem_preimage]
-    have hΘ : WeakDual.toStrongDual Θ = J x := by
-      rw [← hΘeq]
-      simp only [Function.comp_apply, StrongDual.toStrongDual_toWeakDual]
-    rw [hΘ]
+    rw [hΘx]
     apply Metric.mem_closedBall.mpr
     have hdist : dist (J x) (J x₀) = dist x x₀ :=
       (NormedSpace.inclusionInDoubleDualLi 𝕜 (E := E)).dist_map x x₀

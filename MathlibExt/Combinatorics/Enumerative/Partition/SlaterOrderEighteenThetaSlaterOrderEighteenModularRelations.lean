@@ -96,6 +96,55 @@ private lemma series_eq {q : ℂ} (hq0 : q ≠ 0) (k : ℕ) (l e : ℤ) :
       (-1 : ℂ) ^ (e * n) * q ^ ((k : ℤ) * n * n + l * n) := by
   simp only [thetaSeries, ramanujanThetaRaw, thetaTerm_eq hq0]
 
+private noncomputable def quadraticTerm (q : ℂ) (k : ℕ) (l e n : ℤ) : ℂ :=
+  (-1 : ℂ) ^ (e * n) * q ^ ((k : ℤ) * n * n + l * n)
+
+private lemma series_transform {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
+    (m n k j : ℕ) (hm : 0 < m) (hn : 0 < n) (hk : 0 < k) (hj : 0 < j)
+    (a b c d : ℤ) (E : Fin 9 × (ℤ × ℤ) ≃ ℤ × ℤ)
+    (coef : Fin 9 → ℂ) (l₁ l₂ : Fin 9 → ℤ)
+    (ht : ∀ r u v, quadraticTerm q m 0 a (E (r, (u, v))).1 *
+      quadraticTerm q n 0 b (E (r, (u, v))).2 =
+        coef r * (quadraticTerm q k (l₁ r) c u * quadraticTerm q j (l₂ r) d v)) :
+    thetaSeries q m 0 a * thetaSeries q n 0 b =
+      ∑ r : Fin 9, coef r * thetaSeries q k (l₁ r) c * thetaSeries q j (l₂ r) d := by
+  have hs := summable_mul_of_summable_norm (series_summable hq hq0 m hm 0 a)
+    (series_summable hq hq0 n hn 0 b)
+  simp_rw [series_eq hq0]
+  rw [tsum_mul_tsum_of_summable_norm (series_summable hq hq0 m hm 0 a)
+    (series_summable hq hq0 n hn 0 b), ← E.tsum_eq]
+  have he := E.summable_iff.mpr hs
+  change Summable (fun p : Fin 9 × (ℤ × ℤ) =>
+    quadraticTerm q m 0 a (E p).1 * quadraticTerm q n 0 b (E p).2) at he
+  change (∑' p : Fin 9 × (ℤ × ℤ), quadraticTerm q m 0 a (E p).1 *
+    quadraticTerm q n 0 b (E p).2) = _
+  rw [he.tsum_prod, tsum_fintype]
+  apply Finset.sum_congr rfl
+  intro r _
+  simp_rw [ht, tsum_mul_left]
+  simp only [quadraticTerm]
+  rw [← tsum_mul_tsum_of_summable_norm
+    (series_summable hq hq0 k hk (l₁ r) c) (series_summable hq hq0 j hj (l₂ r) d)]
+  simp only [mul_assoc]
+
+private lemma quadraticTerm_product {q : ℂ} (hq0 : q ≠ 0)
+    (m n k j : ℕ) (a b c d i h u v l₁ l₂ e z : ℤ)
+    (hs : a * i + b * h = e + c * u + d * v)
+    (hp : (m : ℤ) * i * i + n * h * h =
+      z + ((k : ℤ) * u * u + l₁ * u) + ((j : ℤ) * v * v + l₂ * v)) :
+    quadraticTerm q m 0 a i * quadraticTerm q n 0 b h =
+      ((-1 : ℂ) ^ e * q ^ z) *
+        (quadraticTerm q k l₁ c u * quadraticTerm q j l₂ d v) := by
+  simp only [quadraticTerm, zero_mul, add_zero]
+  calc
+    _ = (-1 : ℂ) ^ (a * i + b * h) * q ^ ((m : ℤ) * i * i + n * h * h) := by
+      rw [zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), zpow_add₀ hq0]
+      ring
+    _ = _ := by
+      rw [hs, hp]
+      simp only [zpow_add₀ hq0, zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0)]
+      ring
+
 private def residueEquiv : Fin 9 × ℤ ≃ ℤ where
   toFun := fun (r, u) => 9 * u + r.val - 4
   invFun := fun z => (⟨((z + 4) % 9).toNat, by omega⟩, (z + 4) / 9)
@@ -143,54 +192,18 @@ private lemma series_product_split {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
       ∑ r : Fin 9, q ^ (((r.val : ℤ) - 4) ^ 2) *
         thetaSeries q (9 * a) (2 * a * ((r.val : ℤ) - 4)) 1 *
         thetaSeries q (9 * b) (2 * b * ((r.val : ℤ) - 4)) 1 := by
-  let W := fun (k : ℕ) (l e n : ℤ) =>
-    (-1 : ℂ) ^ (e * n) * q ^ ((k : ℤ) * n * n + l * n)
-  have hleft : Summable (fun p : ℤ × ℤ => W 1 0 0 p.1 * W (a * b) 0 1 p.2) :=
-    summable_mul_of_summable_norm (series_summable hq hq0 1 (by decide) 0 0)
-      (series_summable hq hq0 (a * b) (Nat.mul_pos ha hb) 0 1)
-  rw [series_eq hq0, series_eq hq0,
-    tsum_mul_tsum_of_summable_norm (series_summable hq hq0 1 (by decide) 0 0)
-      (series_summable hq hq0 (a * b) (Nat.mul_pos ha hb) 0 1)]
-  change (∑' p : ℤ × ℤ, W 1 0 0 p.1 * W (a * b) 0 1 p.2) = _
-  rw [← (latticeEquiv b).tsum_eq]
-  have htrans := (latticeEquiv b).summable_iff.mpr hleft
-  change Summable (fun p : Fin 9 × (ℤ × ℤ) =>
-    W 1 0 0 ((latticeEquiv b) p).1 * W (a * b) 0 1 ((latticeEquiv b) p).2) at htrans
-  rw [htrans.tsum_prod, tsum_fintype]
-  apply Finset.sum_congr rfl
-  intro r _
   have hab' : (a : ℤ) + b = 9 := by exact_mod_cast hab
-  have ht (u v : ℤ) :
-      W 1 0 0 (a * u + b * v + ((r.val : ℤ) - 4)) * W (a * b) 0 1 (u - v) =
-        q ^ (((r.val : ℤ) - 4) ^ 2) *
-          (W (9 * a) (2 * a * ((r.val : ℤ) - 4)) 1 u *
-            W (9 * b) (2 * b * ((r.val : ℤ) - 4)) 1 v) := by
-    have hs : (-1 : ℂ) ^ (u - v) = (-1 : ℂ) ^ u * (-1 : ℂ) ^ v := by
-      rw [zpow_sub₀ (by norm_num : (-1 : ℂ) ≠ 0), div_eq_mul_inv,
-        ← inv_zpow, inv_neg, inv_one]
-    simp only [W, zero_mul, one_mul, add_zero, zpow_zero]
-    rw [hs]
-    have he : (a * u + b * v + ((r.val : ℤ) - 4)) ^ 2 +
-          ((a * b : ℕ) : ℤ) * (u - v) * (u - v) =
-        ((r.val : ℤ) - 4) ^ 2 +
-          (((9 * a : ℕ) : ℤ) * u * u + 2 * a * ((r.val : ℤ) - 4) * u) +
-          (((9 * b : ℕ) : ℤ) * v * v + 2 * b * ((r.val : ℤ) - 4) * v) := by
-      push_cast
-      linear_combination ((a : ℤ) * u * u + b * v * v) * hab'
-    calc
-      _ = ((-1 : ℂ) ^ u * (-1 : ℂ) ^ v) *
-          q ^ ((a * u + b * v + ((r.val : ℤ) - 4)) ^ 2 +
-            ((a * b : ℕ) : ℤ) * (u - v) * (u - v)) := by
-        rw [zpow_add₀ hq0]
-        ring
-      _ = _ := by
-        rw [he, zpow_add₀ hq0, zpow_add₀ hq0]
-        ring
-  simp_rw [latticeEquiv_apply a b hab, ht, tsum_mul_left, series_eq hq0]
-  rw [← tsum_mul_tsum_of_summable_norm
-    (series_summable hq hq0 (9 * a) (by omega) _ 1)
-    (series_summable hq hq0 (9 * b) (by omega) _ 1)]
-  simp only [mul_assoc]
+  apply series_transform hq hq0 1 (a * b) (9 * a) (9 * b) (by decide) (Nat.mul_pos ha hb)
+    (by omega) (by omega) 0 1 1 1 (latticeEquiv b)
+  intro r u v
+  rw [latticeEquiv_apply a b hab, quadraticTerm_product hq0 1 (a * b) (9 * a) (9 * b) 0 1 1 1
+      (a * u + b * v + ((r.val : ℤ) - 4)) (u - v) u v
+      (2 * (a : ℤ) * ((r.val : ℤ) - 4)) (2 * (b : ℤ) * ((r.val : ℤ) - 4))
+      (-2 * v) (((r.val : ℤ) - 4) ^ 2),
+    Even.neg_one_zpow ⟨-v, by ring⟩, one_mul]
+  · ring
+  · push_cast
+    linear_combination ((a : ℤ) * u * u + b * v * v) * hab'
 
 private lemma series_neg (q : ℂ) (k : ℕ) (l e : ℤ) :
     thetaSeries q k (-l) e = thetaSeries q k l e := by
@@ -293,55 +306,6 @@ private def binaryLatticeEquiv : Fin 9 × (ℤ × ℤ) ≃ ℤ × ℤ where
     apply Prod.ext
     · ring
     · linear_combination -h
-
-private noncomputable def quadraticTerm (q : ℂ) (k : ℕ) (l e n : ℤ) : ℂ :=
-  (-1 : ℂ) ^ (e * n) * q ^ ((k : ℤ) * n * n + l * n)
-
-private lemma series_transform {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
-    (m n k j : ℕ) (hm : 0 < m) (hn : 0 < n) (hk : 0 < k) (hj : 0 < j)
-    (a b c d : ℤ) (E : Fin 9 × (ℤ × ℤ) ≃ ℤ × ℤ)
-    (coef : Fin 9 → ℂ) (l₁ l₂ : Fin 9 → ℤ)
-    (ht : ∀ r u v, quadraticTerm q m 0 a (E (r, (u, v))).1 *
-      quadraticTerm q n 0 b (E (r, (u, v))).2 =
-        coef r * (quadraticTerm q k (l₁ r) c u * quadraticTerm q j (l₂ r) d v)) :
-    thetaSeries q m 0 a * thetaSeries q n 0 b =
-      ∑ r : Fin 9, coef r * thetaSeries q k (l₁ r) c * thetaSeries q j (l₂ r) d := by
-  have hs := summable_mul_of_summable_norm (series_summable hq hq0 m hm 0 a)
-    (series_summable hq hq0 n hn 0 b)
-  simp_rw [series_eq hq0]
-  rw [tsum_mul_tsum_of_summable_norm (series_summable hq hq0 m hm 0 a)
-    (series_summable hq hq0 n hn 0 b), ← E.tsum_eq]
-  have he := E.summable_iff.mpr hs
-  change Summable (fun p : Fin 9 × (ℤ × ℤ) =>
-    quadraticTerm q m 0 a (E p).1 * quadraticTerm q n 0 b (E p).2) at he
-  change (∑' p : Fin 9 × (ℤ × ℤ), quadraticTerm q m 0 a (E p).1 *
-    quadraticTerm q n 0 b (E p).2) = _
-  rw [he.tsum_prod, tsum_fintype]
-  apply Finset.sum_congr rfl
-  intro r _
-  simp_rw [ht, tsum_mul_left]
-  simp only [quadraticTerm]
-  rw [← tsum_mul_tsum_of_summable_norm
-    (series_summable hq hq0 k hk (l₁ r) c) (series_summable hq hq0 j hj (l₂ r) d)]
-  simp only [mul_assoc]
-
-private lemma quadraticTerm_product {q : ℂ} (hq0 : q ≠ 0)
-    (m n k j : ℕ) (a b c d i h u v l₁ l₂ e z : ℤ)
-    (hs : a * i + b * h = e + c * u + d * v)
-    (hp : (m : ℤ) * i * i + n * h * h =
-      z + ((k : ℤ) * u * u + l₁ * u) + ((j : ℤ) * v * v + l₂ * v)) :
-    quadraticTerm q m 0 a i * quadraticTerm q n 0 b h =
-      ((-1 : ℂ) ^ e * q ^ z) *
-        (quadraticTerm q k l₁ c u * quadraticTerm q j l₂ d v) := by
-  simp only [quadraticTerm, zero_mul, add_zero]
-  calc
-    _ = (-1 : ℂ) ^ (a * i + b * h) * q ^ ((m : ℤ) * i * i + n * h * h) := by
-      rw [zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), zpow_add₀ hq0]
-      ring
-    _ = _ := by
-      rw [hs, hp]
-      simp only [zpow_add₀ hq0, zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0)]
-      ring
 
 private lemma reverse_product_split {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
     (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 9) :

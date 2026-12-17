@@ -288,7 +288,7 @@ lemma ons_summable_norm_decFormalBucketTerm
     _ ≤ ∑ _d : Fin (r + 1) → ons_Dart L, q ^ (r + 1) := by
       apply Finset.sum_le_sum
       intro d hd
-      exact norm_ons_loopWeight_le_pow M q hq hentry d
+      exact norm_ons_loopWeight_le_pow M q hentry d
     _ = ((Fintype.card (ons_Dart L) : ℝ) * q) ^ (r + 1) := by
       simp
       ring
