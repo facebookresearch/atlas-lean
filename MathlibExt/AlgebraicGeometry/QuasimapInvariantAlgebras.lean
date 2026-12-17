@@ -147,26 +147,10 @@ def fromOfIrrelevantCover (h : IrrelevantCovers 𝒜 f) : X ⟶ Proj 𝒜 := by
 /-- Generating the unit ideal of the global sections implies the local condition. -/
 theorem irrelevantCovers_of_map_eq_top
     (hf : (HomogeneousIdeal.irrelevant 𝒜).toIdeal.map f = ⊤) : IrrelevantCovers 𝒜 f := by
-  classical
-  have H : Ideal.span (Set.range fun x : Σ' i r, 0 < i ∧ r ∈ 𝒜 i ↦ x.2.1) =
-      (HomogeneousIdeal.irrelevant 𝒜).toIdeal := by
-    apply le_antisymm
-    · rw [Ideal.span_le, Set.range_subset_iff]
-      rintro ⟨i, r, hi0, hri⟩
-      simp [-ZeroMemClass.coe_eq_zero, DirectSum.decompose_of_mem_ne 𝒜 hri hi0.ne']
-    · intro x hx
-      rw [← DirectSum.sum_support_decompose 𝒜 x]
-      refine Ideal.sum_mem _ fun c hc ↦ ?_
-      have : c ≠ 0 := by contrapose hc; simpa [hc] using hx
-      exact Ideal.subset_span ⟨⟨c, _, this.bot_lt, by simp⟩, rfl⟩
-  unfold IrrelevantCovers
-  ext1
-  apply compl_injective
-  simp only [TopologicalSpace.Opens.coe_iSup, Set.compl_iUnion, ← Scheme.zeroLocus_singleton,
-    ← Scheme.zeroLocus_iUnion, Set.iUnion_singleton_eq_range, TopologicalSpace.Opens.coe_top,
-    Set.compl_univ]
-  rw [← Scheme.zeroLocus_span, Set.range_comp', ← Ideal.map_span, H, hf]
-  simp
+  have h := (Proj.openCoverOfMapIrrelevantEqTop 𝒜 f hf).iSup_opensRange
+  change (⨆ ir : Σ' i r, 0 < i ∧ r ∈ 𝒜 i,
+    (X.basicOpen (f ir.2.1)).ι.opensRange) = ⊤ at h
+  simpa only [IrrelevantCovers, Scheme.Opens.opensRange_ι] using h
 
 end ProjCover
 

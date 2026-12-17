@@ -103,11 +103,7 @@ private noncomputable def cqAffine (K : Set E) (φ : StrongDual ℝ E) (c : ℝ)
 /-- Pointwise bound on each functional value. -/
 private theorem cqSepQuad_abs_le (φ : ℕ → StrongDual ℝ E) (hφ : ∀ n, ‖φ n‖ ≤ 1)
     (w : E) (n : ℕ) : |φ n w| ≤ ‖w‖ := by
-  have h2 := (φ n).le_opNorm w
-  have h3 := mul_le_mul_of_nonneg_right (hφ n) (norm_nonneg w)
-  rw [one_mul] at h3
-  calc |φ n w| = ‖φ n w‖ := (Real.norm_eq_abs _).symm
-    _ ≤ ‖w‖ := le_trans h2 h3
+  simpa only [Real.norm_eq_abs, one_mul] using (φ n).le_of_opNorm_le (hφ n) w
 
 /-- Each summand is nonnegative and dominated. -/
 private theorem cqSepQuad_term (φ : ℕ → StrongDual ℝ E) (hφ : ∀ n, ‖φ n‖ ≤ 1)
@@ -216,13 +212,9 @@ private theorem cqSepQuad_continuousOn (φ : ℕ → StrongDual ℝ E)
     have hmem := hRS hw
     rw [Metric.mem_closedBall, dist_eq_norm] at hmem
     have hwnorm : ‖w‖ ≤ S := by simpa using hmem
-    have hsq : (φ n w) ^ 2 ≤ S ^ 2 := by
-      have h1 := abs_le.mp (cqSepQuad_abs_le φ hφ w n)
-      have h2 : (φ n w) ^ 2 ≤ ‖w‖ ^ 2 := sq_le_sq' h1.1 h1.2
-      exact le_trans h2 (pow_le_pow_left₀ (norm_nonneg w) hwnorm 2)
-    rw [norm_mul, Real.norm_of_nonneg (by positivity),
-      Real.norm_of_nonneg (sq_nonneg _)]
-    exact mul_le_mul_of_nonneg_left hsq (by positivity)
+    rw [Real.norm_of_nonneg (cqSepQuad_term φ hφ w n).1]
+    exact (cqSepQuad_term φ hφ w n).2.trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (norm_nonneg w) hwnorm 2) (by positivity))
   change ContinuousOn (fun w => ∑' n, ((1 / 2 : ℝ) ^ n) * (φ n w) ^ 2) s
   exact continuousOn_tsum hcont hsum hbound
 
@@ -643,16 +635,9 @@ private theorem cq_exists_seq_strongDual_separating [TopologicalSpace.SeparableS
     DenseRange.exists_dist_lt (TopologicalSpace.denseRange_denseSeq E) w (half_pos hwpos)
   refine ⟨n, ?_⟩
   rw [dist_eq_norm] at hn
-  have hle : ‖g n (TopologicalSpace.denseSeq E n - w)‖
-      ≤ ‖TopologicalSpace.denseSeq E n - w‖ := by
-    have h2 := (g n).le_opNorm (TopologicalSpace.denseSeq E n - w)
-    have h3 := mul_le_mul_of_nonneg_right (hg_norm n)
-      (norm_nonneg (TopologicalSpace.denseSeq E n - w))
-    rw [one_mul] at h3
-    exact le_trans h2 h3
   have habs : |g n (TopologicalSpace.denseSeq E n - w)|
-      ≤ ‖TopologicalSpace.denseSeq E n - w‖ := by
-    rwa [Real.norm_eq_abs] at hle
+      ≤ ‖TopologicalSpace.denseSeq E n - w‖ :=
+    cqSepQuad_abs_le g hg_norm (TopologicalSpace.denseSeq E n - w) n
   have hval : g n (TopologicalSpace.denseSeq E n) = ‖TopologicalSpace.denseSeq E n‖ := by
     simpa using hg_val n
   have hdecomp : g n w = g n (TopologicalSpace.denseSeq E n)

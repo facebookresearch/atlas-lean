@@ -320,9 +320,7 @@ private lemma kyfan_orthonormal_bound
     simp only [hWdef, dite_eq_left i.isLt, Fin.eta i i.isLt]
   have hWsum : (∑ i ∈ Finset.range n, W i) = (k : ℝ) := by
     rw [← Fin.sum_univ_eq_sum_range (fun i => W i) n, ← hws]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    show W ↑i = _
-    simp only [hWdef, dite_eq_left i.isLt, Fin.eta i i.isLt]
+    exact Finset.sum_congr rfl (fun i _ => hWval i)
   have hD : (∑ i ∈ Finset.range n, Λ i * W i) ≤ (∑ i ∈ Finset.range k, Λ i) :=
     kyfan_rearrange Λ W n k hk hW0 hW1 hWsum hΛ
   have hbridge : (∑ i : Fin n, (hT.eigenvalues hn) i *
@@ -333,12 +331,8 @@ private lemma kyfan_orthonormal_bound
     simp only [hΛval i, hWval i]
   have hbridge2 : eigPrefSum (hT.eigenvalues hn) k hk =
       (∑ i ∈ Finset.range k, Λ i) := by
-    unfold eigPrefSum
-    refine Finset.sum_congr rfl (fun i hi => ?_)
-    have hik : i < k := Finset.mem_range.mp hi
-    have hn' : i < n := Nat.lt_of_lt_of_le hik hk
-    change (if hi : i < k then (hT.eigenvalues hn) (Fin.castLE hk ⟨i, hi⟩) else 0) = Λ i
-    simp only [dite_eq_left hik, dite_eq_left hn', hΛdef, Fin.castLE_mk]
+    rw [eigPrefSum_eq_sum, Finset.sum_range]
+    exact Finset.sum_congr rfl (fun i _ => (hΛval (Fin.castLE hk i)).symm)
   rw [h5, Complex.ofReal_re, hbridge, hbridge2]
   exact hD
 
@@ -364,51 +358,8 @@ private lemma rayleigh_top_eig
       simp
     rw [h1, mul_one]
     rfl
-  have hF : ∀ j : Fin k, (fun i => (if h : i < n then
-      inner ℂ ((hT.eigenvectorBasis hn) ⟨i, h⟩)
-        (T ((hT.eigenvectorBasis hn) ⟨i, h⟩)) else 0)) (↑j) =
-      inner ℂ ((hT.eigenvectorBasis hn) ⟨↑j, Nat.lt_of_lt_of_le j.isLt hk⟩)
-      (T ((hT.eigenvectorBasis hn) ⟨↑j, Nat.lt_of_lt_of_le j.isLt hk⟩)) := by
-    intro j
-    change (if h : ↑j < n then inner ℂ ((hT.eigenvectorBasis hn) ⟨↑j, h⟩)
-      (T ((hT.eigenvectorBasis hn) ⟨↑j, h⟩)) else 0) = _
-    simp only [dite_eq_left (Nat.lt_of_lt_of_le j.isLt hk)]
-  have step1 : (∑ j : Fin k, inner ℂ
-      ((hT.eigenvectorBasis hn) ⟨↑j, Nat.lt_of_lt_of_le j.isLt hk⟩)
-      (T ((hT.eigenvectorBasis hn) ⟨↑j, Nat.lt_of_lt_of_le j.isLt hk⟩))) =
-      (∑ i ∈ Finset.range k, (if h : i < n then
-        inner ℂ ((hT.eigenvectorBasis hn) ⟨i, h⟩)
-          (T ((hT.eigenvectorBasis hn) ⟨i, h⟩)) else 0)) := by
-    rw [← Fin.sum_univ_eq_sum_range (fun i => (if h : i < n then
-      inner ℂ ((hT.eigenvectorBasis hn) ⟨i, h⟩)
-        (T ((hT.eigenvectorBasis hn) ⟨i, h⟩)) else 0)) k]
-    refine Finset.sum_congr rfl (fun j _ => ?_)
-    exact (hF j).symm
-  have step2 : (∑ i ∈ Finset.range k, (if h : i < n then
-      inner ℂ ((hT.eigenvectorBasis hn) ⟨i, h⟩)
-        (T ((hT.eigenvectorBasis hn) ⟨i, h⟩)) else 0)) =
-      (((∑ i ∈ Finset.range k,
-        (if h : i < n then hT.eigenvalues hn ⟨i, h⟩ else 0)) : ℝ) : ℂ) := by
-    rw [Complex.ofReal_sum]
-    refine Finset.sum_congr rfl (fun i hi => ?_)
-    have hik : i < k := Finset.mem_range.mp hi
-    have hn' : i < n := Nat.lt_of_lt_of_le hik hk
-    change (if h : i < n then inner ℂ ((hT.eigenvectorBasis hn) ⟨i, h⟩)
-        (T ((hT.eigenvectorBasis hn) ⟨i, h⟩)) else 0) =
-      ((if h : i < n then hT.eigenvalues hn ⟨i, h⟩ else 0 : ℝ) : ℂ)
-    simp only [dite_eq_left hn']
-    exact hterm i hn'
-  have step3 : (∑ i ∈ Finset.range k,
-      (if h : i < n then hT.eigenvalues hn ⟨i, h⟩ else 0)) =
-      eigPrefSum (hT.eigenvalues hn) k hk := by
-    unfold eigPrefSum
-    refine Finset.sum_congr rfl (fun i hi => ?_)
-    have hik : i < k := Finset.mem_range.mp hi
-    have hn' : i < n := Nat.lt_of_lt_of_le hik hk
-    change (if h : i < n then hT.eigenvalues hn ⟨i, h⟩ else 0) =
-      (if hi : i < k then hT.eigenvalues hn (Fin.castLE hk ⟨i, hi⟩) else 0)
-    simp only [dite_eq_left hn', dite_eq_left hik, Fin.castLE_mk]
-  rw [step1, step2, step3]
+  rw [eigPrefSum_eq_sum, Complex.ofReal_sum]
+  exact Finset.sum_congr rfl (fun j _ => hterm j (Nat.lt_of_lt_of_le j.isLt hk))
 
 /--
 **Ky Fan inequality for sums of largest eigenvalues.** Let $A$ and $B$ be Hermitian $n \times n$

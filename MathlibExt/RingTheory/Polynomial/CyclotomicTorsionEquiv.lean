@@ -39,8 +39,6 @@ public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 
 @[expose] public section
 
-set_option maxHeartbeats 4000000
-
 universe u v
 
 open Polynomial Module
@@ -49,6 +47,43 @@ open scoped DirectSum
 noncomputable section
 
 namespace Polynomial
+
+/-- For a positive integer `n`, a `ℚ[X]`-module `P` annihilated by `X ^ n - 1` is the direct sum,
+over the divisors `d` of `n`, of its `Φ_d`-torsion submodules, where `Φ_d` is the `d`-th cyclotomic
+polynomial. -/
+private def torsionByCyclotomicDecomposition (P : Type*) [AddCommGroup P] [Module ℚ[X] P]
+    {n : ℕ} (hn : 0 < n) (hP : Module.IsTorsionBy ℚ[X] P ((X : ℚ[X]) ^ n - 1)) :
+    P ≃ₗ[ℚ[X]] ⨁ d : n.divisors, Submodule.torsionBy ℚ[X] P (cyclotomic d ℚ) := by
+  classical
+  have hprod : ∏ d ∈ n.divisors, cyclotomic d ℚ = (X : ℚ[X]) ^ n - 1 :=
+    prod_cyclotomic_eq_X_pow_sub_one hn ℚ
+  have hcop : (n.divisors : Set ℕ).Pairwise (Function.onFun IsCoprime fun d => cyclotomic d ℚ) :=
+    fun i _ j _ hij => cyclotomic.isCoprime_rat hij
+  have hPt : Module.IsTorsionBy ℚ[X] P (∏ d ∈ n.divisors, cyclotomic d ℚ) := by
+    rw [hprod]; exact hP
+  exact (LinearEquiv.ofBijective (DirectSum.coeLinearMap fun d : n.divisors =>
+      Submodule.torsionBy ℚ[X] P (cyclotomic d ℚ)) (Submodule.torsionBy_isInternal hcop hPt)).symm
+
+/-- Let `Φ ∈ ℚ[X]` be irreducible, and let `P` be a finite-dimensional `ℚ`-vector space with a
+compatible `ℚ[X]`-module structure. Then the `Φ`-torsion submodule `T` of `P` is `ℚ[X]`-isomorphic
+to `(ℚ[X] ⧸ (Φ)) ^ k`, where `k = finrank ℚ T / finrank ℚ (ℚ[X] ⧸ (Φ))`. -/
+private theorem nonempty_linearEquiv_torsionBy_pi_of_irreducible
+    {P : Type*} [AddCommGroup P] [Module ℚ[X] P] [Module ℚ P]
+    [IsScalarTower ℚ ℚ[X] P] [FiniteDimensional ℚ P] {Φ : ℚ[X]} (hΦ : Irreducible Φ) :
+    Nonempty (Submodule.torsionBy ℚ[X] P Φ ≃ₗ[ℚ[X]]
+      (Fin (Module.finrank ℚ (Submodule.torsionBy ℚ[X] P Φ) /
+        Module.finrank ℚ (ℚ[X] ⧸ Ideal.span {Φ})) → ℚ[X] ⧸ Ideal.span {Φ})) := by
+  have : Fact (Irreducible Φ) := ⟨hΦ⟩
+  let : Field (ℚ[X] ⧸ Ideal.span {Φ}) := inferInstanceAs (Field (AdjoinRoot Φ))
+  have : Module.Finite ℚ (ℚ[X] ⧸ Ideal.span {Φ}) := (AdjoinRoot.powerBasis hΦ.ne_zero).finite
+  have : Module.Finite ℚ (Submodule.torsionBy ℚ[X] P Φ) :=
+    Module.Finite.of_injective ((Submodule.torsionBy ℚ[X] P Φ).subtype.restrictScalars ℚ)
+      Subtype.val_injective
+  have : Module.Finite (ℚ[X] ⧸ Ideal.span {Φ}) (Submodule.torsionBy ℚ[X] P Φ) :=
+    Module.Finite.of_restrictScalars_finite ℚ (ℚ[X] ⧸ Ideal.span {Φ}) _
+  rw [Module.finrank_div_finrank_cancel_left_of_nontrivial]
+  exact ⟨(Module.finBasis (ℚ[X] ⧸ Ideal.span {Φ})
+    (Submodule.torsionBy ℚ[X] P Φ)).equivFun.restrictScalars ℚ[X]⟩
 
 /-- **Modules over the rational polynomial ring killed by Xⁿ − 1.** Let `n > 0`, and let `M` and `N`
 be finite-dimensional `ℚ`-vector spaces carrying compatible `ℚ[X]`-module structures, both
@@ -66,66 +101,17 @@ public theorem nonempty_linearEquiv_of_finrank_torsionBy_cyclotomic_eq
     (h : ∀ d, d ∣ n → Module.finrank ℚ (Submodule.torsionBy ℚ[X] M (cyclotomic d ℚ)) =
       Module.finrank ℚ (Submodule.torsionBy ℚ[X] N (cyclotomic d ℚ))) :
     Nonempty (M ≃ₗ[ℚ[X]] N) := by
-  classical
-  have hprod : ∏ d ∈ n.divisors, cyclotomic d ℚ = (X : ℚ[X]) ^ n - 1 :=
-    prod_cyclotomic_eq_X_pow_sub_one hn ℚ
-  have hcop : (n.divisors : Set ℕ).Pairwise (Function.onFun IsCoprime fun d => cyclotomic d ℚ) :=
-    fun i _ j _ hij => cyclotomic.isCoprime_rat hij
-  have hMt : Module.IsTorsionBy ℚ[X] M (∏ d ∈ n.divisors, cyclotomic d ℚ) := by
-    rw [hprod]; exact hM
-  have hNt : Module.IsTorsionBy ℚ[X] N (∏ d ∈ n.divisors, cyclotomic d ℚ) := by
-    rw [hprod]; exact hN
-  let eM := (LinearEquiv.ofBijective (DirectSum.coeLinearMap fun d : n.divisors =>
-      Submodule.torsionBy ℚ[X] M (cyclotomic d ℚ)) (Submodule.torsionBy_isInternal hcop hMt)).symm
-  let eN := (LinearEquiv.ofBijective (DirectSum.coeLinearMap fun d : n.divisors =>
-      Submodule.torsionBy ℚ[X] N (cyclotomic d ℚ)) (Submodule.torsionBy_isInternal hcop hNt)).symm
+  let eM := torsionByCyclotomicDecomposition M hn hM
+  let eN := torsionByCyclotomicDecomposition N hn hN
   have hcomp : ∀ (Φ : ℚ[X]), Irreducible Φ →
       Module.finrank ℚ (Submodule.torsionBy ℚ[X] M Φ) =
         Module.finrank ℚ (Submodule.torsionBy ℚ[X] N Φ) →
       Nonempty (Submodule.torsionBy ℚ[X] M Φ ≃ₗ[ℚ[X]] Submodule.torsionBy ℚ[X] N Φ) := by
     intro Φ hΦ hfin
-    haveI : Fact (Irreducible Φ) := ⟨hΦ⟩
-    letI : Module (AdjoinRoot Φ) (Submodule.torsionBy ℚ[X] M Φ) :=
-      inferInstanceAs (Module (ℚ[X] ⧸ Ideal.span {Φ}) (Submodule.torsionBy ℚ[X] M Φ))
-    letI : Module (AdjoinRoot Φ) (Submodule.torsionBy ℚ[X] N Φ) :=
-      inferInstanceAs (Module (ℚ[X] ⧸ Ideal.span {Φ}) (Submodule.torsionBy ℚ[X] N Φ))
-    have hmkM : ∀ (r : ℚ[X]) (x : Submodule.torsionBy ℚ[X] M Φ),
-        (AdjoinRoot.mk Φ r) • x = r • x := fun _ _ => rfl
-    have hmkN : ∀ (r : ℚ[X]) (x : Submodule.torsionBy ℚ[X] N Φ),
-        (AdjoinRoot.mk Φ r) • x = r • x := fun _ _ => rfl
-    haveI : IsScalarTower ℚ (AdjoinRoot Φ) (Submodule.torsionBy ℚ[X] M Φ) := ⟨fun c k x => by
-      obtain ⟨r, rfl⟩ := AdjoinRoot.mk_surjective k
-      rw [AdjoinRoot.smul_mk, hmkM, hmkM, smul_assoc]⟩
-    haveI : IsScalarTower ℚ (AdjoinRoot Φ) (Submodule.torsionBy ℚ[X] N Φ) := ⟨fun c k x => by
-      obtain ⟨r, rfl⟩ := AdjoinRoot.mk_surjective k
-      rw [AdjoinRoot.smul_mk, hmkN, hmkN, smul_assoc]⟩
-    haveI : Module.Finite ℚ (AdjoinRoot Φ) := (AdjoinRoot.powerBasis hΦ.ne_zero).finite
-    haveI : Module.Finite ℚ (Submodule.torsionBy ℚ[X] M Φ) :=
-      Module.Finite.of_injective ((Submodule.torsionBy ℚ[X] M Φ).subtype.restrictScalars ℚ)
-        Subtype.val_injective
-    haveI : Module.Finite ℚ (Submodule.torsionBy ℚ[X] N Φ) :=
-      Module.Finite.of_injective ((Submodule.torsionBy ℚ[X] N Φ).subtype.restrictScalars ℚ)
-        Subtype.val_injective
-    haveI : Module.Finite (AdjoinRoot Φ) (Submodule.torsionBy ℚ[X] M Φ) :=
-      Module.Finite.of_restrictScalars_finite ℚ (AdjoinRoot Φ) _
-    haveI : Module.Finite (AdjoinRoot Φ) (Submodule.torsionBy ℚ[X] N Φ) :=
-      Module.Finite.of_restrictScalars_finite ℚ (AdjoinRoot Φ) _
-    have hKpos : 0 < Module.finrank ℚ (AdjoinRoot Φ) := Module.finrank_pos
-    have hdim : Module.finrank (AdjoinRoot Φ) (Submodule.torsionBy ℚ[X] M Φ) =
-        Module.finrank (AdjoinRoot Φ) (Submodule.torsionBy ℚ[X] N Φ) := by
-      have h1 := Module.finrank_mul_finrank ℚ (AdjoinRoot Φ) (Submodule.torsionBy ℚ[X] M Φ)
-      have h2 := Module.finrank_mul_finrank ℚ (AdjoinRoot Φ) (Submodule.torsionBy ℚ[X] N Φ)
-      rw [hfin, ← h2] at h1
-      exact Nat.eq_of_mul_eq_mul_left hKpos h1
-    let eK := LinearEquiv.ofFinrankEq (Submodule.torsionBy ℚ[X] M Φ)
-      (Submodule.torsionBy ℚ[X] N Φ) hdim
-    let f : Submodule.torsionBy ℚ[X] M Φ →ₗ[ℚ[X]] Submodule.torsionBy ℚ[X] N Φ :=
-      { toFun := eK
-        map_add' := fun x y => eK.map_add x y
-        map_smul' := fun r x => by
-          show eK (r • x) = r • eK x
-          rw [← hmkM r x, eK.map_smul, hmkN] }
-    exact ⟨LinearEquiv.ofBijective f eK.bijective⟩
+    obtain ⟨fM⟩ := nonempty_linearEquiv_torsionBy_pi_of_irreducible (P := M) hΦ
+    obtain ⟨fN⟩ := nonempty_linearEquiv_torsionBy_pi_of_irreducible (P := N) hΦ
+    rw [hfin] at fM
+    exact ⟨fM ≪≫ₗ fN.symm⟩
   let ed := fun d : n.divisors => (hcomp (cyclotomic d ℚ)
     (cyclotomic.irreducible_rat (Nat.pos_of_mem_divisors d.2))
     (h d (Nat.dvd_of_mem_divisors d.2))).some

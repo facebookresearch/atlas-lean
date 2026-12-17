@@ -172,6 +172,27 @@ theorem mem_tateShafarevich (x : continuousCohomology 1 W.galoisPoints) :
         (W.galoisPointsLocalMap (f v)) 1).hom x = 0 :=
   ContinuousCohomology.mem_tateShafarevichAlong _ _ 1 x
 
+/-- Let `W` be a Weierstrass curve over a field `K` and `L` a field extension of `K`, with decidable
+equality on `AlgebraicClosure K` and `AlgebraicClosure L`. For every class
+`x : H¹(G_K, W(AlgebraicClosure K))`, the image of `x` under the map to
+`H¹(G_L, W(AlgebraicClosure L))` induced by `Field.absoluteGaloisGroup.map (algebraMap K L)` and
+`W.galoisPointsLocalMap L` equals the image under the change of coefficients along
+`W.galoisPointsLocalMap L` of the restriction of `x` to `H¹(G_L, W(AlgebraicClosure K))`. -/
+private theorem map_galoisPointsLocalMap_apply (x : continuousCohomology 1 W.galoisPoints) :
+    (ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K L))
+      (W.galoisPointsLocalMap L) 1).hom x =
+      (ContinuousCohomology.map (ContinuousMonoidHom.id (Field.absoluteGaloisGroup L))
+        (X := TopRep.res (Field.absoluteGaloisGroup.map (algebraMap K L) :
+          Field.absoluteGaloisGroup L →* Field.absoluteGaloisGroup K) W.galoisPoints)
+        (Y := W.galoisPointsOver L) (W.galoisPointsLocalMap L) 1).hom
+      ((ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K L))
+        (𝟙 _) 1).hom x) :=
+  congrArg (fun φ => φ.hom x) (ContinuousCohomology.map_comp (X := W.galoisPoints)
+    (Y := TopRep.res (Field.absoluteGaloisGroup.map (algebraMap K L) :
+      Field.absoluteGaloisGroup L →* Field.absoluteGaloisGroup K) W.galoisPoints)
+    (Z := W.galoisPointsOver L) (Field.absoluteGaloisGroup.map (algebraMap K L))
+    (ContinuousMonoidHom.id (Field.absoluteGaloisGroup L)) (𝟙 _) (W.galoisPointsLocalMap L) 1)
+
 /-- Mathlib's Tate-Shafarevich group `ContinuousCohomology.tateShafarevich f W.galoisPoints 1` of
 the Weierstrass curve `W` over `K`, whose local groups keep the coefficients
 `W(AlgebraicClosure K)`, is contained in the Tate-Shafarevich group `W.tateShafarevich f`, whose
@@ -182,21 +203,7 @@ theorem tateShafarevich_galoisPoints_le :
   rw [ContinuousCohomology.mem_tateShafarevich] at hx
   rw [mem_tateShafarevich]
   intro v
-  rw [show ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K (f v)))
-      (W.galoisPointsLocalMap (f v)) 1 = _ from
-    ContinuousCohomology.map_comp (X := W.galoisPoints)
-      (Y := TopRep.res (Field.absoluteGaloisGroup.map (algebraMap K (f v)) :
-        Field.absoluteGaloisGroup (f v) →* Field.absoluteGaloisGroup K) W.galoisPoints)
-      (Z := W.galoisPointsOver (f v)) (Field.absoluteGaloisGroup.map (algebraMap K (f v)))
-      (ContinuousMonoidHom.id (Field.absoluteGaloisGroup (f v))) (𝟙 _)
-      (W.galoisPointsLocalMap (f v)) 1]
-  change (ContinuousCohomology.map (ContinuousMonoidHom.id (Field.absoluteGaloisGroup (f v)))
-      (X := TopRep.res (Field.absoluteGaloisGroup.map (algebraMap K (f v)) :
-        Field.absoluteGaloisGroup (f v) →* Field.absoluteGaloisGroup K) W.galoisPoints)
-      (Y := W.galoisPointsOver (f v)) (W.galoisPointsLocalMap (f v)) 1).hom
-    ((ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K (f v)))
-      (𝟙 _) 1).hom x) = 0
-  rw [hx v, map_zero]
+  rw [map_galoisPointsLocalMap_apply W (f v), hx v, map_zero]
 
 /-- Let `W` be a Weierstrass curve over `K` and `f` a family of field extensions of `K`. If for
 every `v` the map `H¹(G_{f v}, W(AlgebraicClosure K)) → H¹(G_{f v}, W(AlgebraicClosure (f v)))`
@@ -224,17 +231,8 @@ theorem tateShafarevich_eq_of_injective
   rw [mem_tateShafarevich] at hx
   rw [ContinuousCohomology.mem_tateShafarevich]
   intro v
-  have hv := hx v
-  rw [show ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K (f v)))
-      (W.galoisPointsLocalMap (f v)) 1 = _ from
-    ContinuousCohomology.map_comp (X := W.galoisPoints)
-      (Y := TopRep.res (Field.absoluteGaloisGroup.map (algebraMap K (f v)) :
-        Field.absoluteGaloisGroup (f v) →* Field.absoluteGaloisGroup K) W.galoisPoints)
-      (Z := W.galoisPointsOver (f v)) (Field.absoluteGaloisGroup.map (algebraMap K (f v)))
-      (ContinuousMonoidHom.id (Field.absoluteGaloisGroup (f v))) (𝟙 _)
-      (W.galoisPointsLocalMap (f v)) 1] at hv
   apply h v
-  rw [map_zero]
-  exact hv
+  rw [map_zero, ← map_galoisPointsLocalMap_apply W (f v)]
+  exact hx v
 
 end WeierstrassCurve

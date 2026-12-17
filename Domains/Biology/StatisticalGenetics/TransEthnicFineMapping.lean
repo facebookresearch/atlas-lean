@@ -185,30 +185,36 @@ private theorem evidence_measurable (m p : ℕ)
   unfold transEthnicEvidence multivariateGaussianPDFReal
   fun_prop
 
+/-- A finite product of measures `ν i`, where each `ν i` has the measurable nonnegative
+real density `f i` with respect to a σ-finite measure `μ i`, has the density
+`y ↦ ∏ i, f i (y i)` with respect to `Measure.pi μ`. -/
+private theorem pi_eq_withDensity_ofReal_prod {ι : Type*} [Fintype ι] {X : ι → Type*}
+    [∀ i, MeasurableSpace (X i)] {μ ν : ∀ i, Measure (X i)} [∀ i, SigmaFinite (μ i)]
+    {f : ∀ i, X i → ℝ} (hf : ∀ i, Measurable (f i))
+    (hf0 : ∀ i x, 0 ≤ f i x) (h : ∀ i, ν i = (μ i).withDensity fun x => ENNReal.ofReal (f i x)) :
+    Measure.pi ν = (Measure.pi μ).withDensity fun y => ENNReal.ofReal (∏ i, f i (y i)) := by
+  have (i : ι) : SigmaFinite ((μ i).withDensity fun x => ENNReal.ofReal (f i x)) :=
+    SigmaFinite.withDensity_ofReal (μ := μ i) (f i)
+  rw [funext h, Measure.pi_withDensity fun i => (hf i).ennreal_ofReal]
+  congr 1
+  funext y
+  exact (ENNReal.ofReal_prod_of_nonneg fun i _ => hf0 i (y i)).symm
+
 private theorem component_density (m p : ℕ)
     (S : Fin p → Matrix (Fin m) (Fin m) ℝ) (hS : ∀ k, (S k).PosDef)
     (ncp : Fin p → Fin m → ℝ) (c : Fin m → Bool) :
     (Measure.pi fun k => multivariateGaussian (transEthnicMean m (S k) (ncp k) c) (S k)) =
       (Measure.pi fun _ : Fin p => (volume : Measure (EuclideanSpace ℝ (Fin m)))).withDensity
         (fun z => ENNReal.ofReal (transEthnicEvidence m p S ncp z c)) := by
-  have hgauss := fun k => multivariateGaussian_eq_withDensity
-    (transEthnicMean m (S k) (ncp k) c) (hS k)
-  let (k : Fin p) : IsProbabilityMeasure
-      ((volume : Measure (EuclideanSpace ℝ (Fin m))).withDensity fun x =>
-        ENNReal.ofReal (multivariateGaussianPDFReal
-          (transEthnicMean m (S k) (ncp k) c) (S k) x)) := by
-    rw [← hgauss k]
-    infer_instance
-  simp_rw [hgauss]
-  rw [Measure.pi_withDensity (fun k => by
-    unfold multivariateGaussianPDFReal
-    fun_prop)]
-  congr 1
-  funext z
-  rw [transEthnicEvidence, ENNReal.ofReal_prod_of_nonneg]
-  intro k _
-  unfold multivariateGaussianPDFReal
-  positivity
+  unfold transEthnicEvidence
+  exact pi_eq_withDensity_ofReal_prod
+    (fun k => by
+      unfold multivariateGaussianPDFReal
+      fun_prop)
+    (fun k x => by
+      unfold multivariateGaussianPDFReal
+      positivity)
+    (fun k => multivariateGaussian_eq_withDensity (transEthnicMean m (S k) (ncp k) c) (hS k))
 
 private theorem mixtureJoint_snd (m p : ℕ) (w : PriorWeights (Fin m → Bool))
     (S : Fin p → Matrix (Fin m) (Fin m) ℝ) (hS : ∀ k, (S k).PosDef)
@@ -268,6 +274,12 @@ private theorem mixtureJoint_observation (m p : ℕ) (t : Fin m → ℝ)
   rw [mixtureJoint_factor, ← Measure.snd_compProd]
   rfl
 
+/-- The prior-weighted sum `z ↦ ∑ c, transEthnicEvidence m p S ncp z c * w c` is measurable. -/
+private theorem mixtureDensity_measurable (m p : ℕ) (w : PriorWeights (Fin m → Bool))
+    (S : Fin p → Matrix (Fin m) (Fin m) ℝ) (ncp : Fin p → Fin m → ℝ) :
+    Measurable fun z => ∑ c, transEthnicEvidence m p S ncp z c * w c :=
+  Finset.measurable_sum _ fun c _ => (evidence_measurable m p S ncp c).mul_const (w c)
+
 private theorem component_rnDeriv (m p : ℕ) (w : PriorWeights (Fin m → Bool))
     (S : Fin p → Matrix (Fin m) (Fin m) ℝ) (hS : ∀ k, (S k).PosDef)
     (ncp : Fin p → Fin m → ℝ) (c : Fin m → Bool) :
@@ -278,9 +290,7 @@ private theorem component_rnDeriv (m p : ℕ) (w : PriorWeights (Fin m → Bool)
           ∑ a, w a * transEthnicEvidence m p S ncp z a) := by
   let ν := Measure.pi fun _ : Fin p => (volume : Measure (EuclideanSpace ℝ (Fin m)))
   let f := fun z => ENNReal.ofReal (∑ a, transEthnicEvidence m p S ncp z a * w a)
-  have hf : Measurable f := by
-    apply Measurable.ennreal_ofReal
-    exact Finset.measurable_sum _ (fun a _ => (evidence_measurable m p S ncp a).mul_const _)
+  have hf : Measurable f := (mixtureDensity_measurable m p w S ncp).ennreal_ofReal
   have hpos : ∀ z, f z ≠ 0 := by
     intro z
     apply ne_of_gt
@@ -424,29 +434,11 @@ public theorem transEthnicFineMapping (L P D : ℕ) (M : Fin L → ℕ)
     exact mixtureJoint_cond (M l) P (t l) (S l) (ncp l) c p
   · intro l
     exact mixtureJoint_fst (M l) P (t l) (S l) (ncp l)
-  · have hmarg := fun l => mixtureJoint_snd (M l) P (w l) (S l) (hS l) (ncp l)
-    let (l : Fin L) : IsProbabilityMeasure
-        (Measure.withDensity
-          (Measure.pi fun _ : Fin P => (volume : Measure (EuclideanSpace ℝ (Fin (M l)))))
-          (fun z => ENNReal.ofReal
-            (∑ c, transEthnicEvidence (M l) P (S l) (ncp l) z c * w l c))) := by
-      rw [← hmarg l]
-      infer_instance
-    change Measure.pi (fun l =>
-      (mixtureJoint (M l) P (w l) (S l) (ncp l)).toMeasure.map Prod.snd) = _
-    simp_rw [hmarg]
-    rw [Measure.pi_withDensity (fun l => by
-      apply Measurable.ennreal_ofReal
-      apply Finset.measurable_sum
-      intro c _
-      exact (evidence_measurable (M l) P (S l) (ncp l) c).mul_const (w l c))]
-    congr 1
-    funext z
-    rw [ENNReal.ofReal_prod_of_nonneg]
-    intro l _
-    exact Finset.sum_nonneg (fun c _ =>
-      mul_nonneg (evidence_pos (M l) P (S l) (hS l) (ncp l) (z l) c).le
-        ((w l).weight_nonneg c))
+  · exact (pi_eq_withDensity_ofReal_prod
+      (fun l => mixtureDensity_measurable (M l) P (w l) (S l) (ncp l))
+      (fun l z => Finset.sum_nonneg fun c _ =>
+        mul_nonneg (evidence_pos (M l) P (S l) (hS l) (ncp l) z c).le ((w l).weight_nonneg c))
+      (fun l => mixtureJoint_snd (M l) P (w l) (S l) (hS l) (ncp l)) :)
   · intro l z
     exact (w l).evidence_pos (evidence_pos (M l) P (S l) (hS l) (ncp l) z)
   · intro l
