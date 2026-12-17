@@ -8,12 +8,11 @@ For two such operators with chosen cyclic vectors, a unitary intertwiner carryin
 
 ## Expansion
 
-Notation for the items below: $h=U_vw$ for $w\in H$, as on [Scalar spectral measure of a vector in cyclic coordinates](scalar-measure-in-cyclic-coordinates.md).
-
 - For cyclic $v$ there is a unique unitary $U_v:H\to L^2(\mathbb R,\mu_v)$ taking $p(T)v$ to the almost-everywhere class of $p$ for each complex polynomial $p$. In particular $U_vv=1$, $U_vT=M_tU_v$, and $U_vE(B)=M_{\mathbf 1_B}U_v$ for every Borel set $B$. Here $M$ denotes multiplication by the indicated function.
 
     The identity $\|p(T)v\|^2=\int |p|^2\,d\mu_v$ gives an isometry on the dense polynomial orbit. Its image is dense too. The finite measure $\mu_v$ is carried by the compact interval $K=[-\|T\|,\|T\|]$. First approximate an $L^2$ function by a smooth compactly supported function $g$, then approximate $g$ uniformly on $K$ by polynomials: the $L^2(\mu_v)$ error of this second step is at most $\sqrt{\mu_v(K)}$ times the uniform error. This proves existence and uniqueness of the unitary extension. On polynomial vectors $T$ corresponds to multiplication by $t$; the matrix elements of $E(B)$ are the same polynomial inner products integrated over $B$, so it corresponds to multiplication by $\mathbf 1_B$.
 
+- In these coordinates, if $h=U_vw$, then $\mu_w(B)=\int_B |h|^2\,d\mu_v$. Here $h$ need only be square-integrable; multiplication by $h$ need not be a bounded operator on $L^2(\mu_v)$.
 - The closed span of the polynomial orbit of $w$ corresponds under $U_v$ to the functions in $L^2(\mu_v)$ vanishing almost everywhere on $\{h=0\}$. Multiplication by $h$ takes $L^2(\mu_w)$ isometrically onto this subspace: the inverse divides by $h$ on $\{h\ne0\}$ and is set to zero elsewhere. The same two density steps as for $\mu_v$ apply to the finite measure $\mu_w$ on $K$, so polynomial multiples of $h$ are dense in this subspace.
 - Thus $w$ is cyclic precisely when $h\ne0$ almost everywhere for $\mu_v$, or equivalently when $\mu_w$ and $\mu_v$ have the same null sets.
 - The closed support of $\mu_v$ is $\sigma(T)$, viewed in $\mathbb R$. By the first outcome, $T$ has the spectrum of $M_t$. The bounded symbol equal to $t$ on $K$ and zero off $K$ represents the same multiplier. Its essential range is exactly the set of real points whose every neighbourhood has positive $\mu_v$-measure: the values assigned off $K$ contribute nothing. This identifies the spectrum but does not specify the mass of each Borel set.
