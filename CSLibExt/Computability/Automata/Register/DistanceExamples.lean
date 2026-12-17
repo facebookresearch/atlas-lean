@@ -82,9 +82,16 @@ def sum (A : RegisterAutomaton M S Q₁ r) (B : RegisterAutomaton M S Q₂ r) :
 
 variable (A : RegisterAutomaton M S Q₁ r) (B : RegisterAutomaton M S Q₂ r)
 
-theorem sum_run_inl {q : Q₁} {a : Fin r → Option Atom} {w : List (S × Atom)}
-    {c' : Config (Q₁ ⊕ Q₂) Atom r} :
-    (A.sum B).Run ⟨.inl q, a⟩ w c' ↔ ∃ d, A.Run ⟨q, a⟩ w d ∧ c' = ⟨.inl d.state, d.regs⟩ := by
+/-- Let `f : Q₁ → Q` be injective, and suppose that every rule of `C` whose source is `f q` for
+some `q` is the `f`-renaming of a rule of `A`, and that the `f`-renaming of every rule of `A` is a
+rule of `C`. Then the runs of `C` from `⟨f q, a⟩` are exactly the `f`-renamings of the runs of `A`
+from `⟨q, a⟩`. -/
+private theorem run_mapState_iff {C : RegisterAutomaton M S Q r} {f : Q₁ → Q}
+    (hf : Function.Injective f)
+    (hrules : ∀ t ∈ C.rules, ∀ q, t.src = f q → t ∈ TransitionRule.mapState f '' A.rules)
+    (hmap : TransitionRule.mapState f '' A.rules ⊆ C.rules)
+    {q : Q₁} {a : Fin r → Option Atom} {w : List (S × Atom)} {c' : Config Q Atom r} :
+    C.Run ⟨f q, a⟩ w c' ↔ ∃ d, A.Run ⟨q, a⟩ w d ∧ c' = ⟨f d.state, d.regs⟩ := by
   induction w generalizing q a with
   | nil =>
     constructor
@@ -100,53 +107,35 @@ theorem sum_run_inl {q : Q₁} {a : Fin r → Option Atom} {w : List (S × Atom)
       cases h with
       | @cons _ c₁ _ _ _ hs hr =>
         obtain ⟨t, ht, hsrc, hlab, hdst, hg, hregs⟩ := hs
-        rcases ht with ⟨t', ht', rfl⟩ | ⟨t', -, rfl⟩
-        · obtain ⟨st, regs⟩ := c₁
-          change Sum.inl t'.dst = st at hdst
-          subst hdst
-          obtain ⟨d, hd, rfl⟩ := ih.mp hr
-          exact ⟨d, .cons ⟨t', ht', Sum.inl.inj hsrc, hlab, rfl, hg, hregs⟩ hd, rfl⟩
-        · cases hsrc
+        obtain ⟨t', ht', rfl⟩ := hrules t ht q hsrc
+        obtain ⟨st, regs⟩ := c₁
+        change f t'.dst = st at hdst
+        subst hdst
+        obtain ⟨d, hd, rfl⟩ := ih.mp hr
+        exact ⟨d, .cons ⟨t', ht', hf hsrc, hlab, rfl, hg, hregs⟩ hd, rfl⟩
     · rintro ⟨d, hd, rfl⟩
       cases hd with
       | @cons _ c₁ _ _ _ hs hr =>
         obtain ⟨t, ht, hsrc, hlab, hdst, hg, hregs⟩ := hs
-        exact .cons (c₁ := (⟨Sum.inl c₁.state, c₁.regs⟩ : Config (Q₁ ⊕ Q₂) Atom r))
-          ⟨t.mapState Sum.inl, Or.inl ⟨t, ht, rfl⟩, congrArg Sum.inl hsrc, hlab,
-            congrArg Sum.inl hdst, hg, hregs⟩ (ih.mpr ⟨_, hr, rfl⟩)
+        exact .cons (c₁ := (⟨f c₁.state, c₁.regs⟩ : Config Q Atom r))
+          ⟨t.mapState f, hmap ⟨t, ht, rfl⟩, congrArg f hsrc, hlab,
+            congrArg f hdst, hg, hregs⟩ (ih.mpr ⟨_, hr, rfl⟩)
+
+theorem sum_run_inl {q : Q₁} {a : Fin r → Option Atom} {w : List (S × Atom)}
+    {c' : Config (Q₁ ⊕ Q₂) Atom r} :
+    (A.sum B).Run ⟨.inl q, a⟩ w c' ↔ ∃ d, A.Run ⟨q, a⟩ w d ∧ c' = ⟨.inl d.state, d.regs⟩ := by
+  refine run_mapState_iff A Sum.inl_injective ?_ Set.subset_union_left
+  rintro t (ht | ⟨t', -, rfl⟩) q hsrc
+  · exact ht
+  · cases hsrc
 
 theorem sum_run_inr {q : Q₂} {a : Fin r → Option Atom} {w : List (S × Atom)}
     {c' : Config (Q₁ ⊕ Q₂) Atom r} :
     (A.sum B).Run ⟨.inr q, a⟩ w c' ↔ ∃ d, B.Run ⟨q, a⟩ w d ∧ c' = ⟨.inr d.state, d.regs⟩ := by
-  induction w generalizing q a with
-  | nil =>
-    constructor
-    · intro h
-      cases h
-      exact ⟨_, .nil _, rfl⟩
-    · rintro ⟨d, hd, rfl⟩
-      cases hd
-      exact .nil _
-  | cons p w ih =>
-    constructor
-    · intro h
-      cases h with
-      | @cons _ c₁ _ _ _ hs hr =>
-        obtain ⟨t, ht, hsrc, hlab, hdst, hg, hregs⟩ := hs
-        rcases ht with ⟨t', -, rfl⟩ | ⟨t', ht', rfl⟩
-        · cases hsrc
-        · obtain ⟨st, regs⟩ := c₁
-          change Sum.inr t'.dst = st at hdst
-          subst hdst
-          obtain ⟨d, hd, rfl⟩ := ih.mp hr
-          exact ⟨d, .cons ⟨t', ht', Sum.inr.inj hsrc, hlab, rfl, hg, hregs⟩ hd, rfl⟩
-    · rintro ⟨d, hd, rfl⟩
-      cases hd with
-      | @cons _ c₁ _ _ _ hs hr =>
-        obtain ⟨t, ht, hsrc, hlab, hdst, hg, hregs⟩ := hs
-        exact .cons (c₁ := (⟨Sum.inr c₁.state, c₁.regs⟩ : Config (Q₁ ⊕ Q₂) Atom r))
-          ⟨t.mapState Sum.inr, Or.inr ⟨t, ht, rfl⟩, congrArg Sum.inr hsrc, hlab,
-            congrArg Sum.inr hdst, hg, hregs⟩ (ih.mpr ⟨_, hr, rfl⟩)
+  refine run_mapState_iff B Sum.inr_injective ?_ Set.subset_union_right
+  rintro t (⟨t', -, rfl⟩ | ht) q hsrc
+  · cases hsrc
+  · exact ht
 
 /-- The disjoint union recognizes the union of the two languages. -/
 theorem language_sum : (A.sum B).language = A.language + B.language := by
@@ -655,6 +644,23 @@ theorem finSuccMod_val {k : ℕ} {j : Fin k} {n : ℕ} (hj : j.val = n % k) :
     (finSuccMod j).val = (n + 1) % k := by
   simp only [finSuccMod, hj, Nat.mod_add_mod]
 
+omit [Finite S] in
+/-- Let `k ≥ 2`, let `j` be the length of `w` modulo `k`, let `k ≤ |w| + 1`, and let register
+`m % k` hold the atom of `w[m]` for every position `m < |w|` with `|w| < m + k`. Then register
+`finSuccMod j` holds the atom of `w[|w| + 1 - k]`, the position that becomes the `k`-th last one
+after one letter is appended to `w`. -/
+private theorem kthLastDRA_reg_succ {k : ℕ} (hk : 2 ≤ k) {w : List (S × Atom)} {j : Fin k}
+    {regs : Fin k → Option Atom} (hj : j.val = w.length % k) (hge : k ≤ w.length + 1)
+    (hregs : ∀ m (hm : m < w.length), w.length < m + k →
+      regs ⟨m % k, Nat.mod_lt _ (by omega)⟩ = some (w[m]'hm).2) :
+    regs (finSuccMod j) = some (w[w.length + 1 - k]'(by omega)).2 := by
+  have hidx : (⟨(w.length + 1 - k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = finSuccMod j := by
+    apply Fin.ext
+    rw [finSuccMod_val hj]
+    exact (Nat.sub_modulus_modEq_iff hge).2 (Nat.ModEq.refl (w.length + 1))
+  rw [← hidx]
+  exact hregs (w.length + 1 - k) (by omega) (by omega)
+
 /-- One step preserves the invariant. -/
 theorem kthLastDRA_step_inv {k : ℕ} {hk : 2 ≤ k} {w : List (S × Atom)} {x : S × Atom}
     {c₁ c : Config (Fin k × Bool × Bool) Atom k} (hinv : KthLastDRAInv k w c₁)
@@ -712,16 +718,7 @@ theorem kthLastDRA_step_inv {k : ℕ} {hk : 2 ≤ k} {w : List (S × Atom)} {x :
       omega
   all_goals
     have hge : k ≤ n + 1 := hf.mp rfl
-    have hreg' : regs₁ (finSuccMod j) = some (w[n + 1 - k]'(by omega)).2 := by
-      have h := hregs₁ (n + 1 - k) (by omega) (by omega)
-      have hidx : (⟨(n + 1 - k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = finSuccMod j := by
-        apply Fin.ext
-        rw [finSuccMod_val hj]
-        change (n + 1 - k) % k = (n + 1) % k
-        conv_rhs => rw [show n + 1 = (n + 1 - k) + k by omega]
-        rw [Nat.add_mod_right]
-      rw [← hidx]
-      exact h
+    have hreg' := kthLastDRA_reg_succ hk hj hge hregs₁
     refine ⟨?_, ?_, hstore j rfl rfl hregs rfl, ?_⟩
     · change (finSuccMod j).val = (w ++ [x]).length % k
       rw [finSuccMod_val hj, hlen]
@@ -757,15 +754,8 @@ theorem kthLastDRA_exists_step {k : ℕ} {hk : 2 ≤ k} {w : List (S × Atom)} (
       QFFormula.evalPartial_top _ _, rfl⟩⟩
   | true =>
     have hge : k ≤ w.length + 1 := hf.mp rfl
-    obtain ⟨b, hb⟩ : ∃ b, regs (finSuccMod j) = some b := by
-      have h := hregs (w.length + 1 - k) (by omega) (by omega)
-      have hidx : (⟨(w.length + 1 - k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = finSuccMod j := by
-        apply Fin.ext
-        rw [finSuccMod_val hj]
-        change (w.length + 1 - k) % k = (w.length + 1) % k
-        conv_rhs => rw [show w.length + 1 = (w.length + 1 - k) + k by omega]
-        rw [Nat.add_mod_right]
-      exact ⟨_, hidx ▸ h⟩
+    set b := (w[w.length + 1 - k]'(by omega)).2
+    have hb : regs (finSuccMod j) = some b := kthLastDRA_reg_succ hk hj hge hregs
     by_cases hxb : x.2 = b
     · exact ⟨⟨(finSuccMod j, true, true), Config.update regs (some j) x.2⟩,
         ⟨_, mem_kthLastDRA_rules.mpr ⟨x.1, j, a, Or.inr (Or.inl rfl)⟩, rfl, rfl, rfl,

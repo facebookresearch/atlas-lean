@@ -630,6 +630,19 @@ private theorem neg_mem_difference {S : Finset ℤ} {z : ℤ} (hz : z ∈ S - S)
   obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_sub.mp hz
   exact Finset.mem_sub.mpr ⟨b, hb, a, ha, by omega⟩
 
+/-- If every element of a finite set `P` of integers is positive, then `P` together with the
+negatives of its elements has `2 * P.card` elements. -/
+private theorem card_union_neg_image {P : Finset ℤ} (hP : ∀ z ∈ P, 0 < z) :
+    (P ∪ P.image (fun z => -z)).card = 2 * P.card := by
+  have hdis : Disjoint P (P.image (fun z => -z)) := Finset.disjoint_left.mpr (by
+    intro z hzP hzN
+    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hzN
+    have := hP u hu
+    have := hP (-u) hzP
+    omega)
+  rw [Finset.card_union_of_disjoint hdis, Finset.card_image_of_injective _ neg_injective]
+  omega
+
 private theorem even_sub_card {m d k t : ℤ} (h : Conditions m d k) (ht : 0 ≤ t) :
     let S := insert m (core m d k t)
     let p := (k + t + 2) * m - d
@@ -647,32 +660,18 @@ private theorem even_sub_card {m d k t : ℤ} (h : Conditions m d k) (ht : 0 ≤
   have hDN : Disjoint D N := Finset.disjoint_left.mpr (by
     intro z hzD hzN
     exact newPositiveDifferences_notMem h ht (hNP z hzN) (neg_mem_difference hzD))
-  have hPN : Disjoint P N := Finset.disjoint_left.mpr (by
-    intro z hzP hzN
-    have hp := newPositiveDifferences_pos h ht hzP
-    have hn := newPositiveDifferences_pos h ht (hNP z hzN)
-    omega)
-  have hUN : Disjoint (D ∪ P) N := Finset.disjoint_left.mpr (by
-    intro z hz hzN
-    rcases Finset.mem_union.mp hz with hzD | hzP
-    · exact Finset.disjoint_left.mp hDN hzD hzN
-    · exact Finset.disjoint_left.mp hPN hzP hzN)
-  have hsub : (D ∪ P) ∪ N ⊆ insert p S - insert p S := by
+  have hsub : D ∪ (P ∪ N) ⊆ insert p S - insert p S := by
     intro z hz
-    rcases Finset.mem_union.mp hz with hz | hzN
-    · rcases Finset.mem_union.mp hz with hzD | hzP
-      · exact Finset.sub_subset_sub (Finset.subset_insert _ _) (Finset.subset_insert _ _) hzD
-      · exact newPositiveDifferences_mem h ht hzP
+    rcases Finset.mem_union.mp hz with hzD | hz
+    · exact Finset.sub_subset_sub (Finset.subset_insert _ _) (Finset.subset_insert _ _) hzD
+    rcases Finset.mem_union.mp hz with hzP | hzN
+    · exact newPositiveDifferences_mem h ht hzP
     · have hn := neg_mem_difference (newPositiveDifferences_mem h ht (hNP z hzN))
       simpa only [neg_neg] using hn
-  have hNcard : N.card = P.card := Finset.card_image_of_injective _ (by
-    intro x y he
-    change -x = -y at he
-    omega)
   have hcard := Finset.card_le_card hsub
-  rw [Finset.card_union_of_disjoint hUN, Finset.card_union_of_disjoint hDP, hNcard] at hcard
+  rw [Finset.card_union_of_disjoint (Finset.disjoint_union_right.mpr ⟨hDP, hDN⟩),
+    card_union_neg_image (fun z hz => newPositiveDifferences_pos h ht hz)] at hcard
   have hPcard := newPositiveDifferences_card h ht
-  change (P.card : ℤ) = m - 1 at hPcard
   change (D.card : ℤ) + 2 * m - 2 ≤ (insert p S - insert p S).card
   omega
 
@@ -1202,10 +1201,6 @@ private theorem insert_endpoint_sub_card (C : Finset ℤ) (p : ℤ) (hC : ∀ a 
     obtain ⟨a, ha, _, rfl⟩ := (hP z).mp hz
     exact sub_pos.mpr (hC a ha)
   have hN (z : ℤ) : z ∈ N ↔ -z ∈ P := by simp [N, mem_image, neg_eq_iff_eq_neg]
-  have hdis : Disjoint P N := disjoint_left.mpr (fun z hp hn ↦ by
-    have := hpos z hp
-    have := hpos (-z) ((hN z).mp hn)
-    omega)
   have hnew : (insert p C - insert p C) \ (C - C) = P ∪ N := by
     ext z
     constructor
@@ -1236,8 +1231,7 @@ private theorem insert_endpoint_sub_card (C : Finset ℤ) (p : ℤ) (hC : ∀ a 
     (Finset.sub_subset_sub (subset_insert p C) (subset_insert p C))
   have hcard : P.card = (C.filter (fun a ↦ p - a ∉ C - C)).card :=
     card_image_of_injective _ (fun x y (h : p - x = p - y) ↦ by omega)
-  have hncard : N.card = P.card := card_image_of_injective _ (fun x y (h : -x = -y) ↦ by omega)
-  rw [hnew, card_union_of_disjoint hdis, hncard, hcard] at hc
+  rw [hnew, card_union_neg_image hpos, hcard] at hc
   omega
 
 private theorem odd_copies (S : Finset ℤ) (n : ℤ) (A : ℕ → Finset ℤ) (h1 : A 1 = S)

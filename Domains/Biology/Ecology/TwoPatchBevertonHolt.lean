@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Ecology.BevertonHoltCushingHenson
+import Mathlib.Dynamics.FixedPoints.Topology
 import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -281,28 +282,30 @@ private theorem step_nonneg (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {x : ℝ × ℝ}
   exact nonneg_def'.2 ⟨add_nonneg (mul_nonneg (by linarith) hA) (mul_nonneg hδ0 hB),
     add_nonneg (mul_nonneg (by linarith) hB) (mul_nonneg hδ0 hA)⟩
 
+/-- If `0 ≤ δ ≤ 1`, `u ≤ u'`, and `v ≤ v'`, then
+`(1 - δ) * u + δ * v ≤ (1 - δ) * u' + δ * v'`. -/
+private theorem convex_le (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {u u' v v' : ℝ} (hu : u ≤ u')
+    (hv : v ≤ v') : (1 - δ) * u + δ * v ≤ (1 - δ) * u' + δ * v' :=
+  add_le_add (mul_le_mul_of_nonneg_left hu (by linarith)) (mul_le_mul_of_nonneg_left hv hδ0)
+
 private theorem step_mono (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {x y : ℝ × ℝ} (hx : 0 ≤ x)
     (hxy : x ≤ y) : step p δ x ≤ step p δ y := by
   obtain ⟨hx1, hx2⟩ := nonneg_def'.1 hx
   obtain ⟨h1, h2⟩ := le_def'.1 hxy
   have hA := bh_mono p.one_lt_rA p.KA_pos hx1 h1
   have hB := bh_mono p.one_lt_rB p.KB_pos hx2 h2
-  have hδ1' : 0 ≤ 1 - δ := by linarith
-  exact le_def'.2
-    ⟨add_le_add (mul_le_mul_of_nonneg_left hA hδ1') (mul_le_mul_of_nonneg_left hB hδ0),
-      add_le_add (mul_le_mul_of_nonneg_left hB hδ1') (mul_le_mul_of_nonneg_left hA hδ0)⟩
+  exact le_def'.2 ⟨convex_le hδ0 hδ1 hA hB, convex_le hδ0 hδ1 hB hA⟩
 
 private theorem smul_step_le (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1)
     {x : ℝ × ℝ} (hx : 0 ≤ x) : c • step p δ x ≤ step p δ (c • x) := by
   obtain ⟨hx1, hx2⟩ := nonneg_def'.1 hx
   have hA := smul_bh_le p.one_lt_rA p.KA_pos hc0 hc1 hx1
   have hB := smul_bh_le p.one_lt_rB p.KB_pos hc0 hc1 hx2
-  have hδ1' : 0 ≤ 1 - δ := by linarith
   refine le_def'.2 ⟨?_, ?_⟩
   · simp only [step, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-    nlinarith [mul_le_mul_of_nonneg_left hA hδ1', mul_le_mul_of_nonneg_left hB hδ0]
+    linarith [convex_le hδ0 hδ1 hA hB]
   · simp only [step, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-    nlinarith [mul_le_mul_of_nonneg_left hB hδ1', mul_le_mul_of_nonneg_left hA hδ0]
+    linarith [convex_le hδ0 hδ1 hB hA]
 
 private theorem smul_step_lt (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1)
     {x : ℝ × ℝ} (hx1 : 0 < x.1) (hx2 : 0 < x.2) :
@@ -322,12 +325,11 @@ private theorem step_smul_le (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) {c : ℝ} (hc :
   obtain ⟨hx1, hx2⟩ := nonneg_def'.1 hx
   have hA := bh_smul_le p.one_lt_rA p.KA_pos hc hx1
   have hB := bh_smul_le p.one_lt_rB p.KB_pos hc hx2
-  have hδ1' : 0 ≤ 1 - δ := by linarith
   refine le_def'.2 ⟨?_, ?_⟩
   · simp only [step, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-    nlinarith [mul_le_mul_of_nonneg_left hA hδ1', mul_le_mul_of_nonneg_left hB hδ0]
+    linarith [convex_le hδ0 hδ1 hA hB]
   · simp only [step, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-    nlinarith [mul_le_mul_of_nonneg_left hB hδ1', mul_le_mul_of_nonneg_left hA hδ0]
+    linarith [convex_le hδ0 hδ1 hB hA]
 
 private theorem step_pos (hδ0 : 0 < δ) (hδ1 : δ < 1) {x : ℝ × ℝ} (hx1 : 0 ≤ x.1)
     (hx2 : 0 ≤ x.2) (hx : x ≠ 0) : 0 < (step p δ x).1 ∧ 0 < (step p δ x).2 := by
@@ -412,12 +414,8 @@ private theorem exists_tendsto_of_antitone {s : ℕ → ℝ × ℝ} (hs : Antito
     fun n => le_def'.2 ⟨ciInf_le b1 n, ciInf_le b2 n⟩⟩
 
 private theorem fixed_of_tendsto {F : ℝ × ℝ → ℝ × ℝ} {x l : ℝ × ℝ}
-    (h : Tendsto (fun n => F^[n] x) atTop (𝓝 l)) (hF : ContinuousAt F l) : F l = l := by
-  have h1 : Tendsto (fun n => F^[n + 1] x) atTop (𝓝 l) := h.comp (tendsto_add_atTop_nat 1)
-  have h2 : Tendsto (fun n => F^[n + 1] x) atTop (𝓝 (F l)) := by
-    simp_rw [Function.iterate_succ_apply']
-    exact hF.tendsto.comp h
-  exact tendsto_nhds_unique h2 h1
+    (h : Tendsto (fun n => F^[n] x) atTop (𝓝 l)) (hF : ContinuousAt F l) : F l = l :=
+  (isFixedPt_of_tendsto_iterate h hF).eq
 
 /-! ### The positive fixed point -/
 
@@ -453,6 +451,15 @@ private theorem le_of_fixed (p : Params) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ
   exact le_def'.2 ⟨(le_mul_of_one_le_left hy1.le hc1).trans hcy1,
     (le_mul_of_one_le_left hy2.le hc1).trans hcy2⟩
 
+/-- If an orbit of `step p δ` converges to `l` and `w ≤ l` for a point `w` with both
+coordinates positive, then `l` is a fixed point of `step p δ` with both coordinates positive. -/
+private theorem fixed_pos_of_tendsto (p : Params) {δ : ℝ} {a l w : ℝ × ℝ}
+    (hl : Tendsto (fun n => (step p δ)^[n] a) atTop (𝓝 l)) (hw1 : 0 < w.1) (hw2 : 0 < w.2)
+    (hwl : w ≤ l) : 0 < l.1 ∧ 0 < l.2 ∧ step p δ l = l := by
+  obtain ⟨e1, e2⟩ := le_def'.1 hwl
+  have hl0 : 0 ≤ l := nonneg_def'.2 ⟨hw1.le.trans e1, hw2.le.trans e2⟩
+  exact ⟨hw1.trans_le e1, hw2.trans_le e2, fixed_of_tendsto hl (continuousAt_step p δ hl0)⟩
+
 /-- **A unique positive fixed point.** For parameters with $r_A, r_B > 1$ and $K_A, K_B > 0$ and
 every dispersal fraction $\delta \in [0, 1]$, the two-patch map has exactly one fixed point
 $(N_A(\delta), N_B(\delta))$ with $N_A(\delta) > 0$ and $N_B(\delta) > 0$.
@@ -475,20 +482,16 @@ theorem existsUnique_fixedPoint (p : Params) {δ : ℝ} (hδ : δ ∈ Icc 0 1) :
       step p δ (min p.KA p.KB, min p.KA p.KB) := by
     have hA := le_bh p.one_lt_rA p.KA_pos hm.le (min_le_left p.KA p.KB)
     have hB := le_bh p.one_lt_rB p.KB_pos hm.le (min_le_right p.KA p.KB)
-    refine le_def'.2 ⟨?_, ?_⟩ <;> simp only [step] <;>
-      nlinarith [mul_le_mul_of_nonneg_left hA (by linarith : (0 : ℝ) ≤ 1 - δ),
-        mul_le_mul_of_nonneg_left hB hδ0,
-        mul_le_mul_of_nonneg_left hB (by linarith : (0 : ℝ) ≤ 1 - δ),
-        mul_le_mul_of_nonneg_left hA hδ0]
+    refine le_def'.2 ⟨?_, ?_⟩ <;> simp only [step]
+    · linarith [convex_le hδ0 hδ1 hA hB]
+    · linarith [convex_le hδ0 hδ1 hB hA]
   have hge : step p δ (max p.KA p.KB, max p.KA p.KB) ≤
       ((max p.KA p.KB, max p.KA p.KB) : ℝ × ℝ) := by
     have hA := bh_le p.one_lt_rA p.KA_pos hM.le (le_max_left p.KA p.KB)
     have hB := bh_le p.one_lt_rB p.KB_pos hM.le (le_max_right p.KA p.KB)
-    refine le_def'.2 ⟨?_, ?_⟩ <;> simp only [step] <;>
-      nlinarith [mul_le_mul_of_nonneg_left hA (by linarith : (0 : ℝ) ≤ 1 - δ),
-        mul_le_mul_of_nonneg_left hB hδ0,
-        mul_le_mul_of_nonneg_left hB (by linarith : (0 : ℝ) ≤ 1 - δ),
-        mul_le_mul_of_nonneg_left hA hδ0]
+    refine le_def'.2 ⟨?_, ?_⟩ <;> simp only [step]
+    · linarith [convex_le hδ0 hδ1 hA hB]
+    · linarith [convex_le hδ0 hδ1 hB hA]
   have hbound : ∀ n, (step p δ)^[n] (min p.KA p.KB, min p.KA p.KB) ≤
       ((max p.KA p.KB, max p.KA p.KB) : ℝ × ℝ) := by
     intro n
@@ -501,11 +504,7 @@ theorem existsUnique_fixedPoint (p : Params) {δ : ℝ} (hδ : δ ∈ Icc 0 1) :
     exists_tendsto_of_monotone (monotone_iterate p hδ0 hδ1 ha hle) hbound
   have hal := hll 0
   simp only [Function.iterate_zero, id_eq] at hal
-  obtain ⟨hal1, hal2⟩ := le_def'.1 hal
-  have hfix : step p δ l = l :=
-    fixed_of_tendsto hl (continuousAt_step p δ (ha.trans hal))
-  have hlpos : 0 < l.1 ∧ 0 < l.2 ∧ step p δ l = l :=
-    ⟨hm.trans_le hal1, hm.trans_le hal2, hfix⟩
+  have hlpos := fixed_pos_of_tendsto p hl hm hm hal
   refine ⟨l, hlpos, fun y hy => le_antisymm (le_of_fixed p hδ0 hδ1 hlpos hy)
     (le_of_fixed p hδ0 hδ1 hy hlpos)⟩
 
@@ -546,14 +545,8 @@ private theorem tendsto_of_pos (p : Params) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 :
     rwa [Function.iterate_fixed hFx] at this
   obtain ⟨l, hl, hll⟩ := exists_tendsto_of_monotone (monotone_iterate p hδ0 hδ1 hcx0 hlow) hlowb
   have hcl : c • x ≤ l := by simpa using hll 0
-  have hlfix : step p δ l = l := fixed_of_tendsto hl (continuousAt_step p δ (hcx0.trans hcl))
-  have hlpos : 0 < l.1 ∧ 0 < l.2 ∧ step p δ l = l := by
-    obtain ⟨e1, e2⟩ := le_def'.1 hcl
-    simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at e1 e2
-    exact ⟨(mul_pos hc0 hx1).trans_le e1, (mul_pos hc0 hx2).trans_le e2, hlfix⟩
-  have hlx : l = x :=
-    le_antisymm (le_of_fixed p hδ0 hδ1 ⟨hx1, hx2, hFx⟩ hlpos)
-      (le_of_fixed p hδ0 hδ1 hlpos ⟨hx1, hx2, hFx⟩)
+  have hlx : l = x := (existsUnique_fixedPoint p ⟨hδ0, hδ1⟩).unique
+    (fixed_pos_of_tendsto p hl (mul_pos hc0 hx1) (mul_pos hc0 hx2) hcl) ⟨hx1, hx2, hFx⟩
   -- the orbit from above
   have hupp : step p δ (C • x) ≤ C • x := by
     have := step_smul_le p hδ0 hδ1 hC1 hx0
@@ -568,13 +561,8 @@ private theorem tendsto_of_pos (p : Params) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 :
       ge_of_tendsto' ((continuous_snd.tendsto u).comp hu) fun n => ?_⟩
     · exact (le_def'.1 (huppb n)).1
     · exact (le_def'.1 (huppb n)).2
-  have hufix : step p δ u = u := fixed_of_tendsto hu (continuousAt_step p δ (hx0.trans hxu))
-  have hupos : 0 < u.1 ∧ 0 < u.2 ∧ step p δ u = u := by
-    obtain ⟨e1, e2⟩ := le_def'.1 hxu
-    exact ⟨hx1.trans_le e1, hx2.trans_le e2, hufix⟩
-  have hux : u = x :=
-    le_antisymm (le_of_fixed p hδ0 hδ1 ⟨hx1, hx2, hFx⟩ hupos)
-      (le_of_fixed p hδ0 hδ1 hupos ⟨hx1, hx2, hFx⟩)
+  have hux : u = x := (existsUnique_fixedPoint p ⟨hδ0, hδ1⟩).unique
+    (fixed_pos_of_tendsto p hu hx1 hx2 hxu) ⟨hx1, hx2, hFx⟩
   rw [hlx] at hl
   rw [hux] at hu
   -- squeeze each coordinate

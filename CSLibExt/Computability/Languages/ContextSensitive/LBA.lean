@@ -528,6 +528,18 @@ def tailEncodeMid (_M : LinearBoundedAutomaton Q Γ) (w : List Γ) :
 /-! ### Lemmas about the encoding -/
 
 omit _instDecidableEqQ _instDecidableEqG _instFintypeQ _instFintypeG in
+/-- The first cell of `encodeCellsAux` on nonempty lists: it carries the head
+state exactly when the head index is `some 0`, and the remaining cells are
+encoded with the head index lowered by `Nat.ppred` (so `none` and `some 0`
+become `none`, and `some (k + 1)` becomes `some k`). -/
+private theorem encodeCellsAux_cons_cons {a : Γ} {w : List Γ} {cur : Option Γ}
+    {tape : List (Option Γ)} {h : Option ℕ} {q : Q} {start total : ℕ} :
+    encodeCellsAux (a :: w) (cur :: tape) h q start total =
+      (a, cur, (if h = some 0 then some q else none), true, LBABoundary.ofHead start total) ::
+        encodeCellsAux w tape (h.bind Nat.ppred) q (start + 1) total := by
+  rcases h with _ | _ | n <;> rfl
+
+omit _instDecidableEqQ _instDecidableEqG _instFintypeQ _instFintypeG in
 /-- The encoding has as many cells as the input word, when the tape has the
 same length. -/
 theorem length_encodeCellsAux {w : List Γ} {tape : List (Option Γ)} {h : Option ℕ} {q : Q}
@@ -541,12 +553,7 @@ theorem length_encodeCellsAux {w : List Γ} {tape : List (Option Γ)} {h : Optio
     | cons cur tape =>
       simp only [List.length_cons] at hl
       have hl' : w.length = tape.length := Nat.succ.inj hl
-      cases h with
-      | none => simp only [encodeCellsAux, List.length_cons, ih hl']
-      | some n =>
-        cases n with
-        | zero => simp only [encodeCellsAux, List.length_cons, ih hl']
-        | succ n => simp only [encodeCellsAux, List.length_cons, ih hl']
+      simp only [encodeCellsAux_cons_cons, List.length_cons, ih hl']
 
 omit _instDecidableEqQ _instDecidableEqG _instFintypeQ _instFintypeG in
 /-- The `i`-th cell of the encoding: original `w[i]`, current `tape[i]`,
@@ -567,39 +574,15 @@ theorem getElem_encodeCellsAux {w : List Γ} {tape : List (Option Γ)} {h : Opti
       simp only [List.length_cons] at hl
       have hl' : w.length = tape.length := Nat.succ.inj hl
       cases i with
-      | zero =>
-        cases h with
-        | none => simp [encodeCellsAux]
-        | some n =>
-          cases n with
-          | zero => simp [encodeCellsAux]
-          | succ n => simp [encodeCellsAux]
+      | zero => simp [encodeCellsAux_cons_cons]
       | succ i =>
         have hEq : start + (i + 1) = (start + 1) + i := by omega
-        cases h with
-        | none =>
-          have hIH := ih (tape := tape) (h := none) (start := start + 1) (i := i) hl' (by
-            simp only [List.length_cons] at hi; omega)
-          rw [← hEq] at hIH
-          simp only [encodeCellsAux, List.getElem_cons_succ] at hIH ⊢
-          rw [hIH]
-          simp
-        | some n =>
-          cases n with
-          | zero =>
-            have hIH := ih (tape := tape) (h := none) (start := start + 1) (i := i) hl' (by
-              simp only [List.length_cons] at hi; omega)
-            rw [← hEq] at hIH
-            simp only [encodeCellsAux, List.getElem_cons_succ] at hIH ⊢
-            rw [hIH]
-            simp
-          | succ n =>
-            have hIH := ih (tape := tape) (h := some n) (start := start + 1) (i := i) hl' (by
-              simp only [List.length_cons] at hi; omega)
-            rw [← hEq] at hIH
-            simp only [encodeCellsAux, List.getElem_cons_succ] at hIH ⊢
-            rw [hIH]
-            simp only [Option.some.injEq, Nat.succ.injEq, List.getElem?_cons_succ]
+        have hIH := ih (tape := tape) (h := h.bind Nat.ppred) (start := start + 1) (i := i) hl'
+          (by simp only [List.length_cons] at hi; omega)
+        rw [← hEq] at hIH
+        simp only [encodeCellsAux_cons_cons, List.getElem_cons_succ]
+        rw [hIH]
+        simp [Option.bind_eq_some_iff, Nat.ppred_eq_some]
 
 omit _instDecidableEqQ _instDecidableEqG in
 /-- One grammar step replacing a block: if `u` splits as `p ++ lhs ++ q`
@@ -1076,6 +1059,37 @@ theorem reachable_tape_length {w : List Γ} {c : LBAConfig Q Γ} (hw : w ≠ [])
     refine ⟨(step_tape_length hstep).trans hl, ?_⟩
     exact step_head_lt hstep hhead
 
+omit _instDecidableEqQ _instDecidableEqG _instFintypeQ _instFintypeG in
+/-- Writing `b'` at the head, moving the head to `h'` and entering state `q'`
+changes the encoding in at most two cells: the old head cell gets current
+symbol `b'` and no head state, and then the cell at `h'` gets the new tape
+symbol there and head state `q'`. This assumes the tape has the length of `w`
+and both `c.head` and `h'` are below `w.length`. -/
+private theorem encodeCfg_write_move {w : List Γ} {c : LBAConfig Q Γ} {q' : Q}
+    {b' : Option Γ} {h' : ℕ} (hl : c.tape.length = w.length) (hhead : c.head < w.length)
+    (hnew : h' < w.length) :
+    encodeCfg M w ⟨q', c.tape.set c.head b', h'⟩ =
+      ((encodeCfg M w c).set c.head
+          (cellSym (w[c.head]'hhead) b' none true (LBABoundary.ofHead c.head w.length))).set h'
+        (cellSym (w[h']'hnew) ((c.tape.set c.head b')[h']?).join (some q') true
+          (LBABoundary.ofHead h' w.length)) := by
+  have hl' : (c.tape.set c.head b').length = w.length := by rw [List.length_set]; exact hl
+  apply List.ext_getElem
+  · simp only [List.length_set, length_encodeCfg hl,
+      length_encodeCfg (cfg := ⟨q', c.tape.set c.head b', h'⟩) hl']
+  · intro i hi _
+    have hi' : i < w.length := by
+      rwa [length_encodeCfg (cfg := ⟨q', c.tape.set c.head b', h'⟩) hl'] at hi
+    rw [getElem_encodeCfg hl' hnew hi', List.getElem_set, List.getElem_set,
+      getElem_encodeCfg hl hhead hi']
+    by_cases hih' : i = h'
+    · subst hih'
+      simp
+    · by_cases hih : i = c.head
+      · subst hih
+        simp [hih', Ne.symm hih', List.getElem?_set_self (show c.head < c.tape.length by omega)]
+      · simp [hih, hih', Ne.symm hih, Ne.symm hih', List.getElem?_set_ne (Ne.symm hih)]
+
 omit _instDecidableEqQ _instDecidableEqG in
 /-- One machine step is one grammar derivation step on encodings. -/
 theorem derives_encodeCfg_step {w : List Γ} {c c' : LBAConfig Q Γ}
@@ -1086,64 +1100,15 @@ theorem derives_encodeCfg_step {w : List Γ} {c c' : LBAConfig Q Γ}
   have hbnd : LBABoundary.ofHead c.head c.tape.length =
       LBABoundary.ofHead c.head w.length := by rw [hl]
   rw [hbnd] at hmem
-  have hlen : (encodeCfg M w ⟨q', c.tape.set c.head b', mv.moveHead c.head⟩).length =
-      w.length := by
-    apply length_encodeCfg
-    rw [List.length_set]
-    exact hl
   have hlen' : (encodeCfg M w c).length = w.length := length_encodeCfg hl
   have htape : (c.tape.set c.head b').length = c.tape.length := List.length_set
-  have hlegal' : mv.moveHead c.head < w.length := by
-    cases mv with
-    | left =>
-      show c.head - 1 < w.length
-      omega
-    | stay =>
-      have hleg : c.head < c.tape.length := hlegal
-      rw [← hl]; exact hleg
-    | right =>
-      have hleg : c.head + 1 < c.tape.length := hlegal
-      rw [← hl]; exact hleg
   have hhead_w : c.head < w.length := by rw [← hl]; exact hhead
   have hheadm1_w : c.head - 1 < w.length := by rw [← hl]; omega
   cases mv with
   | stay =>
-    have hgetNew : ∀ {i : ℕ} (hi : i < w.length),
-        (encodeCfg M w ⟨q', c.tape.set c.head b', LBAMove.stay.moveHead c.head⟩)[i]'
-          (by rw [length_encodeCfg (by rw [List.length_set]; exact hl)]; exact hi) =
-          cellSym (w[i]'hi) (((c.tape.set c.head b')[i]?).join)
-            (if i = LBAMove.stay.moveHead c.head then some q' else none) true
-            (LBABoundary.ofHead i w.length) := by
-      intro i hi
-      exact getElem_encodeCfg
-        (cfg := ⟨q', c.tape.set c.head b', LBAMove.stay.moveHead c.head⟩)
-        (hl := by rw [List.length_set]; exact hl) (hhead := hlegal') (hi := hi)
-    have hset : (encodeCfg M w ⟨q', c.tape.set c.head b',
-        LBAMove.stay.moveHead c.head⟩) =
-        (encodeCfg M w c).set c.head
-          (cellSym (w[c.head]'hhead_w) b' (some q') true
-            (LBABoundary.ofHead c.head w.length)) := by
-      apply List.ext_getElem
-      · rw [hlen, List.length_set, hlen']
-      · intro i hi hi'
-        have hi' : i < w.length := by rw [hlen] at hi; exact hi
-        by_cases hieq : i = c.head
-        · subst hieq
-          rw [List.getElem_set_self]
-          rw [hgetNew hi']
-          have hget : (c.tape.set c.head b')[c.head]? = some b' :=
-            List.getElem?_set_self hhead
-          rw [hget]
-          simp [LBAMove.moveHead, Option.join_some]
-        · rw [List.getElem_set_of_ne (Ne.symm hieq)]
-          rw [hgetNew hi']
-          rw [getElem_encodeCfg hl hhead_w hi']
-          have htape_i : ((c.tape.set c.head b')[i]?).join = (c.tape[i]?).join := by
-            rw [List.getElem?_set]
-            simp [Ne.symm hieq]
-          rw [htape_i]
-          simp [hieq, show i ≠ LBAMove.stay.moveHead c.head by simp [LBAMove.moveHead, hieq]]
-    rw [hset]
+    simp only [LBAMove.moveHead]
+    rw [encodeCfg_write_move hl hhead_w hhead_w, List.set_set, List.getElem?_set_self hhead,
+      Option.join_some]
     apply derives_set_single (hi := by rw [hlen']; exact hhead_w)
     rw [getElem_encodeCfg hl hhead_w (by rw [← hl]; exact hhead)]
     simp only [ite_eq_left rfl]
@@ -1153,60 +1118,9 @@ theorem derives_encodeCfg_step {w : List Γ} {c c' : LBAConfig Q Γ}
   | right =>
     have hhead1 : c.head + 1 < c.tape.length := hlegal
     have hhead1_w : c.head + 1 < w.length := by rw [← hl]; exact hlegal
-    have hgetNew : ∀ {i : ℕ} (hi : i < w.length),
-        (encodeCfg M w ⟨q', c.tape.set c.head b', LBAMove.right.moveHead c.head⟩)[i]'
-          (by rw [length_encodeCfg (by rw [List.length_set]; exact hl)]; exact hi) =
-          cellSym (w[i]'hi) (((c.tape.set c.head b')[i]?).join)
-            (if i = LBAMove.right.moveHead c.head then some q' else none) true
-            (LBABoundary.ofHead i w.length) := by
-      intro i hi
-      exact getElem_encodeCfg
-        (cfg := ⟨q', c.tape.set c.head b', LBAMove.right.moveHead c.head⟩)
-        (hl := by rw [List.length_set]; exact hl) (hhead := hlegal') (hi := hi)
-    have hset : (encodeCfg M w ⟨q', c.tape.set c.head b',
-        LBAMove.right.moveHead c.head⟩) =
-        ((encodeCfg M w c).set c.head (cellSym (w[c.head]'hhead_w) b' none true
-          (LBABoundary.ofHead c.head w.length))).set (c.head + 1)
-          (cellSym (w[c.head + 1]'hhead1_w) ((c.tape[c.head + 1]?).join) (some q') true
-            (LBABoundary.ofHead (c.head + 1) w.length)) := by
-      apply List.ext_getElem
-      · rw [hlen]
-        simp [hlen', List.length_set]
-      · intro i hi hi'
-        have hi' : i < w.length := by
-          rw [hlen] at hi
-          exact hi
-        by_cases hieq : i = c.head
-        · subst hieq
-          rw [List.getElem_set_of_ne (show c.head + 1 ≠ c.head by omega),
-            List.getElem_set_self]
-          rw [hgetNew hi']
-          have hget : (c.tape.set c.head b')[c.head]? = some b' :=
-            List.getElem?_set_self hhead
-          rw [hget]
-          simp [LBAMove.moveHead, Option.join_some, show c.head ≠ c.head + 1 by omega]
-        · by_cases hieq1 : i = c.head + 1
-          · subst hieq1
-            rw [List.getElem_set_self]
-            rw [hgetNew hi']
-            have htape_i : ((c.tape.set c.head b')[c.head + 1]?).join =
-                (c.tape[c.head + 1]?).join := by
-              have hne : c.head + 1 ≠ c.head := by omega
-              rw [List.getElem?_set]
-              simp [hne]
-            rw [htape_i]
-            simp [hieq, show c.head + 1 = LBAMove.right.moveHead c.head by
-              simp [LBAMove.moveHead]]
-          · rw [List.getElem_set_of_ne (Ne.symm hieq1), List.getElem_set_of_ne (Ne.symm hieq)]
-            rw [hgetNew hi']
-            rw [getElem_encodeCfg hl hhead_w hi']
-            have htape_i : ((c.tape.set c.head b')[i]?).join = (c.tape[i]?).join := by
-              rw [List.getElem?_set]
-              simp [Ne.symm hieq]
-            rw [htape_i]
-            simp [hieq, hieq1, show i ≠ LBAMove.right.moveHead c.head by
-              simp [LBAMove.moveHead]; omega]
-    rw [hset]
+    simp only [LBAMove.moveHead]
+    rw [encodeCfg_write_move hl hhead_w hhead1_w,
+      List.getElem?_set_ne (show c.head ≠ c.head + 1 by omega)]
     apply derives_set_two (hi := by rw [hlen']; omega)
     rw [getElem_encodeCfg hl hhead_w (by rw [← hl]; exact hhead),
       getElem_encodeCfg hl hhead_w (by rw [← hl]; exact hhead1)]
@@ -1219,62 +1133,10 @@ theorem derives_encodeCfg_step {w : List Γ} {c c' : LBAConfig Q Γ}
   | left =>
     obtain ⟨hpos, -⟩ := hlegal
     have hhead1 : c.head - 1 < c.tape.length := by omega
-    have hgetNew : ∀ {i : ℕ} (hi : i < w.length),
-        (encodeCfg M w ⟨q', c.tape.set c.head b', LBAMove.left.moveHead c.head⟩)[i]'
-          (by rw [length_encodeCfg (by rw [List.length_set]; exact hl)]; exact hi) =
-          cellSym (w[i]'hi) (((c.tape.set c.head b')[i]?).join)
-            (if i = LBAMove.left.moveHead c.head then some q' else none) true
-            (LBABoundary.ofHead i w.length) := by
-      intro i hi
-      exact getElem_encodeCfg
-        (cfg := ⟨q', c.tape.set c.head b', LBAMove.left.moveHead c.head⟩)
-        (hl := by rw [List.length_set]; exact hl) (hhead := hlegal') (hi := hi)
-    have hset : (encodeCfg M w ⟨q', c.tape.set c.head b',
-        LBAMove.left.moveHead c.head⟩) =
-        ((encodeCfg M w c).set (c.head - 1)
-          (cellSym (w[c.head - 1]'hheadm1_w) ((c.tape[c.head - 1]?).join) (some q') true
-            (LBABoundary.ofHead (c.head - 1) w.length))).set c.head
-          (cellSym (w[c.head]'hhead_w) b' none true
-            (LBABoundary.ofHead c.head w.length)) := by
-      apply List.ext_getElem
-      · rw [hlen]
-        simp [hlen', List.length_set]
-      · intro i hi hi'
-        have hi' : i < w.length := by
-          rw [hlen] at hi
-          exact hi
-        by_cases hieq : i = c.head
-        · subst hieq
-          rw [List.getElem_set_self]
-          rw [hgetNew hi']
-          have hget : (c.tape.set c.head b')[c.head]? = some b' :=
-            List.getElem?_set_self hhead
-          rw [hget]
-          simp [LBAMove.moveHead, Option.join_some, hpos, show c.head ≠ c.head - 1 by omega]
-        · by_cases hieq1 : i = c.head - 1
-          · subst hieq1
-            rw [List.getElem_set_of_ne (by omega : c.head ≠ c.head - 1),
-              List.getElem_set_self]
-            rw [hgetNew hi']
-            have htape_i : ((c.tape.set c.head b')[c.head - 1]?).join =
-                (c.tape[c.head - 1]?).join := by
-              have hne : c.head - 1 ≠ c.head := by omega
-              rw [List.getElem?_set]
-              simp [hne, Ne.symm hne]
-            rw [htape_i]
-            simp [show c.head - 1 = LBAMove.left.moveHead c.head by
-              simp [LBAMove.moveHead, hpos]]
-          · rw [List.getElem_set_of_ne (Ne.symm hieq),
-              List.getElem_set_of_ne (Ne.symm hieq1)]
-            rw [hgetNew hi']
-            rw [getElem_encodeCfg hl hhead_w hi']
-            have htape_i : ((c.tape.set c.head b')[i]?).join = (c.tape[i]?).join := by
-              rw [List.getElem?_set]
-              simp [Ne.symm hieq]
-            rw [htape_i]
-            simp [hieq, hieq1, show i ≠ LBAMove.left.moveHead c.head by
-              simp [LBAMove.moveHead, hpos]; omega]
-    rw [hset]
+    have hne : c.head ≠ c.head - 1 := by omega
+    simp only [LBAMove.moveHead]
+    rw [encodeCfg_write_move hl hhead_w hheadm1_w, List.getElem?_set_ne hne,
+      List.set_comm _ _ hne]
     apply derives_set_two' (i := c.head - 1) (j := c.head)
       (hi := by rw [hlen']; omega) (hj := by omega)
     rw [getElem_encodeCfg hl hhead_w (by rw [← hl]; exact hhead1),
@@ -1301,24 +1163,10 @@ theorem encodeCellsAux_state {w : List Γ} {tape : List (Option Γ)} {h : Option
     cases tape with
     | nil => simp [encodeCellsAux] at hmem
     | cons cur tape =>
-      cases h with
-      | none =>
-        simp only [encodeCellsAux, List.mem_cons] at hmem
-        rcases hmem with rfl | hmem
-        · exact Or.inl rfl
-        · exact ih hmem
-      | some n =>
-        cases n with
-        | zero =>
-          simp only [encodeCellsAux, List.mem_cons] at hmem
-          rcases hmem with rfl | hmem
-          · exact Or.inr rfl
-          · exact ih hmem
-        | succ n =>
-          simp only [encodeCellsAux, List.mem_cons] at hmem
-          rcases hmem with rfl | hmem
-          · exact Or.inl rfl
-          · exact ih hmem
+      rw [encodeCellsAux_cons_cons, List.mem_cons] at hmem
+      rcases hmem with rfl | hmem
+      · split_ifs <;> simp
+      · exact ih hmem
 
 omit _instDecidableEqQ _instDecidableEqG _instFintypeQ _instFintypeG in
 /-- Every cell of an encoding is active. -/
@@ -1333,24 +1181,10 @@ theorem encodeCellsAux_active {w : List Γ} {tape : List (Option Γ)} {h : Optio
     cases tape with
     | nil => simp [encodeCellsAux] at hmem
     | cons cur tape =>
-      cases h with
-      | none =>
-        simp only [encodeCellsAux, List.mem_cons] at hmem
-        rcases hmem with rfl | hmem
-        · rfl
-        · exact ih hmem
-      | some n =>
-        cases n with
-        | zero =>
-          simp only [encodeCellsAux, List.mem_cons] at hmem
-          rcases hmem with rfl | hmem
-          · rfl
-          · exact ih hmem
-        | succ n =>
-          simp only [encodeCellsAux, List.mem_cons] at hmem
-          rcases hmem with rfl | hmem
-          · rfl
-          · exact ih hmem
+      rw [encodeCellsAux_cons_cons, List.mem_cons] at hmem
+      rcases hmem with rfl | hmem
+      · rfl
+      · exact ih hmem
 
 omit _instDecidableEqQ _instDecidableEqG _instFintypeQ _instFintypeG in
 /-- The original symbols of an encoding are the input word. -/
@@ -1366,24 +1200,7 @@ theorem map_orig_encodeCellsAux {w : List Γ} {tape : List (Option Γ)} {h : Opt
     | cons cur tape =>
       simp only [List.length_cons] at hl
       have hl' : w.length = tape.length := Nat.succ.inj hl
-      cases h with
-      | none =>
-        rw [show encodeCellsAux (a :: w) (cur :: tape) none q start total =
-            (a, cur, none, true, LBABoundary.ofHead start total) ::
-              encodeCellsAux w tape none q (start + 1) total from rfl,
-          List.map_cons, List.map_cons, ih (tape := tape) hl' (h := none)]
-      | some n =>
-        cases n with
-        | zero =>
-          rw [show encodeCellsAux (a :: w) (cur :: tape) (some 0) q start total =
-              (a, cur, some q, true, LBABoundary.ofHead start total) ::
-                encodeCellsAux w tape none q (start + 1) total from rfl,
-            List.map_cons, List.map_cons, ih (tape := tape) hl' (h := none)]
-        | succ n =>
-          rw [show encodeCellsAux (a :: w) (cur :: tape) (some (n + 1)) q start total =
-              (a, cur, none, true, LBABoundary.ofHead start total) ::
-                encodeCellsAux w tape (some n) q (start + 1) total from rfl,
-            List.map_cons, List.map_cons, ih (tape := tape) hl' (h := some n)]
+      rw [encodeCellsAux_cons_cons, List.map_cons, List.map_cons, ih (tape := tape) hl']
 
 omit _instDecidableEqQ _instDecidableEqG in
 /-- A list of cells, each non-head or accepting, converts to its original
