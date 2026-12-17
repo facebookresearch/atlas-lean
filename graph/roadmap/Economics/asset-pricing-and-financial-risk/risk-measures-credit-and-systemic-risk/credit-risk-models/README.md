@@ -15,3 +15,7 @@ Models of default: the hazard process of a default time and the conditional expe
 - [Compensated default integrals are uniformly integrable martingales](compensated-default-integrals-are-uniformly-integrable-martingales.md)
 - [Survival density is a uniformly integrable martingale](survival-density-is-a-uniformly-integrable-martingale.md)
 - [Pricing credit default swaps in a hazard process model](pricing-credit-default-swaps-in-a-hazard-process-model.md)
+- [Valuation of a discounted recovery paid at default](discounted-recovery-at-default.md)
+- [Valuation of discounted dividends paid before default](discounted-dividends-before-default.md)
+- [Ex-dividend price of a defaultable claim](ex-dividend-price-of-a-defaultable-claim.md)
+- [Ex-dividend price of a fixed-spread credit default swap](fixed-spread-cds-valuation.md)
