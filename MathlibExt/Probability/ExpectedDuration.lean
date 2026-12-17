@@ -76,11 +76,15 @@ theorem integrable_sup_aux {ι κ Ω : Type*} [MeasurableSpace Ω] (μ : Measure
     [Fintype ι] (D : κ → Ω → ℝ) (path : ι → Multiset κ)
     (hD : ∀ j : κ, Integrable (D j) μ) (s : Finset ι) (hs : s.Nonempty) :
     Integrable (fun ω => ⨆ p : { p // p ∈ s }, pathDuration D path p ω) μ := by
+  have : Nonempty { p // p ∈ s } := hs.to_subtype
   have heq : (fun ω => ⨆ p : { p // p ∈ s }, pathDuration D path p ω)
       = s.sup' hs (fun p => pathDuration D path p) := by
     funext ω
-    rw [Finset.sup'_apply, Finset.sup'_eq_csSup_image, sSup_image']
-    rfl
+    rw [Finset.sup'_apply]
+    have hBdd := Finite.bddAbove_range fun p : { p // p ∈ s } => pathDuration D path p ω
+    apply le_antisymm
+    · exact ciSup_le fun p => Finset.le_sup' (fun q => pathDuration D path q ω) p.property
+    · exact Finset.sup'_le hs _ fun p hp => le_ciSup hBdd ⟨p, hp⟩
   rw [heq]
   exact Finset.sup'_induction (p := fun g => Integrable g μ) hs _
     (fun _ h₁ _ h₂ => h₁.sup h₂) (fun p _ => integrable_ms_sum μ D hD (path p))
