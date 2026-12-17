@@ -14,3 +14,6 @@ Barlow redundancy reduction, Laughlin histogram equalization, linear Gaussian ch
 - [Atick–Redlich optimal retinal whitening and denoising filter](atick-redlich-optimal-whitening-and-denoising-filter.md)
 - [Ganguli–Simoncelli optimal neural resource allocation from stimulus priors](efficient-coding-fisher-information-resource-allocation.md)
 - [Equivalence of Bell–Sejnowski Infomax, independent component analysis, and redundancy reduction](infomax-ica-and-sparse-coding-redundancy-frontier.md)
+- [Contrast for independent component analysis](ica-contrast.md)
+- [Discriminating contrast for independent component analysis](discriminating-ica-contrast.md)
+- [MAP objective for overcomplete sparse coding with a factorial prior](factorial-prior-sparse-coding-map.md)

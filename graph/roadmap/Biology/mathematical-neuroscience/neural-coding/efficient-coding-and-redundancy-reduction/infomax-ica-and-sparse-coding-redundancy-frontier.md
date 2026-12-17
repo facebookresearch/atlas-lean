@@ -22,10 +22,10 @@ whenever the entropies and log-density expectations are finite. Hence maximizing
 
 ## Expansion
 
-1. Establish the change-of-variables differential entropy identity $h(Z) = h(Y) + \sum_{i=1}^N \mathbb{E}[\ln q_i(Y_i)]$ for $Z_i = g_i(Y_i)$ and $Y = W X$.
-2. Rewrite $-h(Y) - \sum_i \mathbb{E}[\ln q_i(Y_i)]$ as $D_{\mathrm{KL}}(p_Y \,\|\, \prod_i q_i)$ and split it into total correlation $R(Y)$ plus marginal KL mismatches.
-3. Derive the natural-gradient (Amari) Infomax update $\Delta W \propto (I + \psi(Y) Y^\top) W$ with componentwise score $\psi_i(y) = (\ln q_i)'(y)$, and state identifiability conditions for non-Gaussian independent sources (Comon's theorem).
-4. Connect overcomplete sparse coding (Olshausen–Field) with dictionary size $M > N$ as MAP/variational inference under a super-Gaussian factorial prior.
+1. Prove the componentwise change-of-variables identity $h(Z)=h(Y)+\sum_{i=1}^N\mathbb E[\ln q_i(Y_i)]$ for $Y=WX$ and $Z_i=g_i(Y_i)$.
+2. Identify $-h(Y)-\sum_{i=1}^N\mathbb E[\ln q_i(Y_i)]$ with the KL divergence from $p_Y$ to $\prod_{i=1}^N q_i$, and prove its decomposition into total correlation and the sum of the marginal KL mismatches.
+3. The [natural-gradient Infomax update](../../../../InformationTheory/signal-processing/blind-source-separation-and-ica/natural-gradient-infomax-update.md) covers the Amari update. The [contrast](ica-contrast.md) and [discriminating contrast](discriminating-ica-contrast.md) definitions set up Comon’s identifiability result. Establish the independent-linear-forms step and use it to prove noiseless identifiability up to permutation and nonzero rescaling when at most one source is Gaussian.
+4. The [factorial-prior MAP objective](factorial-prior-sparse-coding-map.md) covers overcomplete dictionaries with $M>N$, including the super-Gaussian Laplace prior. Establish the variational connection under a super-Gaussian factorial prior for the original Olshausen–Field formulation.
 
 ## Sources
 
