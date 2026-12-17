@@ -44,7 +44,7 @@ private theorem decomp_of_roots (E : LinearRecurrence ℂ) (g : Fin E.order → 
       rw [Fin.prod_univ_zero, map_one, one_zpow]⟩
   | cons r t ih =>
     obtain ⟨Lt, hLthom, hLtval⟩ := ih fun a ha ↦ hs a (Multiset.mem_cons_of_mem ha)
-    obtain ⟨Lr, hLrhom, hLrval⟩ := root_linearForm E g hind (hs r (by simp))
+    obtain ⟨Lr, hLrhom, hLrval⟩ := exists_linearForm_eval_eq_zpow E g hind (hs r (by simp))
     rw [Multiset.card_cons]
     refine ⟨Fin.cons Lr Lt, ?_, ?_⟩
     · intro i
