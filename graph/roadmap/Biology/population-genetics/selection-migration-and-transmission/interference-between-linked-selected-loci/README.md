@@ -25,3 +25,4 @@
 - [Additive gametic sampling rule of Hill and Robertson](hill-robertson-additive-gamete-update.md)
 - [Generator of the additive two-locus diffusion](hill-robertson-diffusion-generator.md)
 - [Parameter scaling of the additive two-locus diffusion](hill-robertson-diffusion-scaling.md)
+- [Haplotype support can only shrink at zero recombination](persistent-absence-at-zero-recombination.md)
