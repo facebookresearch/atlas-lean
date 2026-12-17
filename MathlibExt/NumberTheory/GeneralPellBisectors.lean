@@ -541,23 +541,13 @@ private theorem fund_spec {d : ℕ} (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -
   exact negPellFund_spec ⟨y.natAbs, Int.natAbs_pos.mpr hy0, x.natAbs, hnat'⟩
 
 /-- The fundamental solution is positive and solves the equation, given an
-integral solution. -/
+integral solution: `negPellFund_pos_spec` with the coordinates in the order used below. -/
 private theorem fund {d : ℕ} (hd : 1 < d)
     (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) :
     0 < negPellFundY d ∧ 0 < negPellFundX d ∧
-      negPellFundX d ^ 2 + 1 = d * negPellFundY d ^ 2 := by
-  have hspec := fund_spec hneg
-  refine ⟨hspec.1, ?_, hspec.2⟩
-  rcases Nat.eq_zero_or_pos (negPellFundX d) with h0 | hpos
-  · exfalso
-    rw [h0, show (0 : ℕ) ^ 2 + 1 = 1 from by norm_num] at hspec
-    have hge : 2 ≤ d * negPellFundY d ^ 2 :=
-      calc 2 = 2 * 1 := by norm_num
-      _ ≤ d * negPellFundY d ^ 2 :=
-        Nat.mul_le_mul (by omega : 2 ≤ d)
-          ((Nat.succ_le_of_lt hspec.1).trans (Nat.le_self_pow two_ne_zero _))
-    omega
-  · exact hpos
+      negPellFundX d ^ 2 + 1 = d * negPellFundY d ^ 2 :=
+  let h := negPellFund_pos_spec hd hneg
+  ⟨h.2.1, h.1, h.2.2⟩
 
 /-- The negative Pell sequences are nonnegative. -/
 private theorem nonneg (d n : ℕ) : 0 ≤ negPellF d n ∧ 0 ≤ negPellG d n := by
