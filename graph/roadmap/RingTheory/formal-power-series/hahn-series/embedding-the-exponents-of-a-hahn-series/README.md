@@ -5,13 +5,13 @@ An embedding of exponent sets moves the terms of a series without changing their
 ## Moving the support
 
 - [Extending a Hahn series by zero along an order embedding](extension-by-zero.md)
-- [Extending the exponent set is injective on Hahn series](injectivity.md)
-- [The least exponent is carried to its image](least-exponent.md)
+- [Extending the exponent set is injective on Hahn series](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/HahnSeries/Basic.lean#L494 "HahnSeries.embDomain_injective")
+- [The least exponent is carried to its image](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/HahnSeries/Basic.lean#L502 "HahnSeries.orderTop_embDomain")
 
 ## Arithmetic after reindexing
 
-- [Reindexing commutes with addition of Hahn series](pointwise-addition.md)
-- [Reindexing preserves convolution when exponents add compatibly](convolution.md)
+- [Reindexing commutes with addition of Hahn series](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/HahnSeries/Addition.lean#L289 "HahnSeries.embDomain_add")
+- [Reindexing preserves convolution when exponents add compatibly](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/HahnSeries/Multiplication.lean#L839 "HahnSeries.embDomain_mul")
 - [The homomorphism induced by an additive embedding of exponents](unital-homomorphism.md)
 
 ## Related results
