@@ -96,7 +96,7 @@ private theorem pairAgree_of_cases {Alt : Type} {R : Alt → Alt → Prop} {a b 
 
 private theorem spreadA {Alt Voter : Type} {electorate : Finset Voter}
     {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
-    {G : Finset Voter} (hG : G ⊆ electorate)
+    {G : Finset Voter}
     (hUniv : ∀ P : Voter → Alt → Alt → Prop, Dom electorate P →
       IsPreorder Alt (F P) ∧ ∀ x y : Alt, F P x y ∨ F P y x)
     (hPareto : ∀ (P : Voter → Alt → Alt → Prop) (a b : Alt),
@@ -214,7 +214,7 @@ private theorem spreadA {Alt Voter : Type} {electorate : Finset Voter}
 
 private theorem spreadB {Alt Voter : Type} {electorate : Finset Voter}
     {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
-    {G : Finset Voter} (hG : G ⊆ electorate)
+    {G : Finset Voter}
     (hUniv : ∀ P : Voter → Alt → Alt → Prop, Dom electorate P →
       IsPreorder Alt (F P) ∧ ∀ x y : Alt, F P x y ∨ F P y x)
     (hPareto : ∀ (P : Voter → Alt → Alt → Prop) (a b : Alt),
@@ -334,7 +334,7 @@ private theorem spreadB {Alt Voter : Type} {electorate : Finset Voter}
 
 private theorem transferA {Alt Voter : Type} {electorate : Finset Voter}
     {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
-    {G : Finset Voter} (hG : G ⊆ electorate)
+    {G : Finset Voter}
     (hUniv : ∀ P : Voter → Alt → Alt → Prop, Dom electorate P →
       IsPreorder Alt (F P) ∧ ∀ x y : Alt, F P x y ∨ F P y x)
     (hPareto : ∀ (P : Voter → Alt → Alt → Prop) (a b : Alt),
@@ -347,11 +347,11 @@ private theorem transferA {Alt Voter : Type} {electorate : Finset Voter}
     {u v w : Alt} (huv : u ≠ v) (hwu : w ≠ u) (hwv : w ≠ v)
     (hD : StrongDec electorate F G u v) :
     StrongDec electorate F G u w :=
-  spreadA hG hUniv hPareto hIIA huv hwu hwv (d1_to_d2 hD)
+  spreadA hUniv hPareto hIIA huv hwu hwv (d1_to_d2 hD)
 
 private theorem transferB {Alt Voter : Type} {electorate : Finset Voter}
     {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
-    {G : Finset Voter} (hG : G ⊆ electorate)
+    {G : Finset Voter}
     (hUniv : ∀ P : Voter → Alt → Alt → Prop, Dom electorate P →
       IsPreorder Alt (F P) ∧ ∀ x y : Alt, F P x y ∨ F P y x)
     (hPareto : ∀ (P : Voter → Alt → Alt → Prop) (a b : Alt),
@@ -364,7 +364,7 @@ private theorem transferB {Alt Voter : Type} {electorate : Finset Voter}
     {u v w : Alt} (huv : u ≠ v) (hwu : w ≠ u) (hwv : w ≠ v)
     (hD : StrongDec electorate F G u v) :
     StrongDec electorate F G w v :=
-  spreadB hG hUniv hPareto hIIA huv hwu hwv (d1_to_d2 hD)
+  spreadB hUniv hPareto hIIA huv hwu hwv (d1_to_d2 hD)
 
 private theorem composeD1 {Alt Voter : Type} {electorate : Finset Voter}
     {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
@@ -487,15 +487,15 @@ private theorem expand {Alt Voter : Type} {electorate : Finset Voter}
   classical
   obtain ⟨z, hzp, hzq⟩ := pivotEx hab hac hbc (p := p) (q := q)
   have hDpz : StrongDec electorate F G p z :=
-    spreadA hG hUniv hPareto hIIA hpq hzp hzq hD
+    spreadA hUniv hPareto hIIA hpq hzp hzq hD
   have hDzq : StrongDec electorate F G z q :=
-    spreadB hG hUniv hPareto hIIA hpq hzp hzq hD
+    spreadB hUniv hPareto hIIA hpq hzp hzq hD
   have hDpq : StrongDec electorate F G p q :=
     composeD1 hUniv hIIA (Ne.symm hzp) hzq hpq hDpz hDzq
   have hDqz : StrongDec electorate F G q z :=
-    transferB hG hUniv hPareto hIIA (Ne.symm hzp) (Ne.symm hpq) (Ne.symm hzq) hDpz
+    transferB hUniv hPareto hIIA (Ne.symm hzp) (Ne.symm hpq) (Ne.symm hzq) hDpz
   have hDzp : StrongDec electorate F G z p :=
-    transferA hG hUniv hPareto hIIA hzq (Ne.symm hzp) hpq hDzq
+    transferA hUniv hPareto hIIA hzq (Ne.symm hzp) hpq hDzq
   have row : ∀ s, s ≠ z → StrongDec electorate F G s z := by
     intro s hs
     by_cases hsp : s = p
@@ -504,8 +504,8 @@ private theorem expand {Alt Voter : Type} {electorate : Finset Voter}
     · by_cases hsq : s = q
       · subst hsq
         exact hDqz
-      · exact transferA hG hUniv hPareto hIIA hsq (Ne.symm hs) hzq
-          (transferB hG hUniv hPareto hIIA hpq hsp hsq hDpq)
+      · exact transferA hUniv hPareto hIIA hsq (Ne.symm hs) hzq
+          (transferB hUniv hPareto hIIA hpq hsp hsq hDpq)
   have col : ∀ t, t ≠ z → StrongDec electorate F G z t := by
     intro t ht
     by_cases htp : t = p
@@ -514,8 +514,8 @@ private theorem expand {Alt Voter : Type} {electorate : Finset Voter}
     · by_cases htq : t = q
       · subst htq
         exact hDzq
-      · exact transferB hG hUniv hPareto hIIA (Ne.symm htp) hzp (Ne.symm ht)
-          (transferA hG hUniv hPareto hIIA hpq htp htq hDpq)
+      · exact transferB hUniv hPareto hIIA (Ne.symm htp) hzp (Ne.symm ht)
+          (transferA hUniv hPareto hIIA hpq htp htq hDpq)
   intro x y
   by_cases hxy : x = y
   · subst hxy

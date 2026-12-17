@@ -456,7 +456,7 @@ theorem State.ofDisc_disc (s : State K) : State.ofDisc s.disc s.vmax = s := rfl
 /- If a map `A` to the nodes takes each node on a measurable set, then `G ∘ A` is measurable for
 every map `G` from the nodes to a countable space with measurable singletons. -/
 theorem measurable_of_fibers {Ω' β : Type*} [MeasurableSpace Ω'] [MeasurableSpace β]
-    [MeasurableSingletonClass β] [Countable β] {A : Ω' → Node K}
+    [Countable β] {A : Ω' → Node K}
     (hA : ∀ a, MeasurableSet {w | A w = a}) (G : Node K → β) : Measurable fun w ↦ G (A w) := by
   refine measurable_to_countable' fun d ↦ ?_
   have : (fun w ↦ G (A w)) ⁻¹' {d} = ⋃ a ∈ {a | G a = d}, {w | A w = a} := by
