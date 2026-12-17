@@ -18,12 +18,18 @@ $$E[T_{m,m}] = \int_0^\infty \exp\Bigl(-\binom m2 R(t)\Bigr)\, dt$$
 
 ## Expansion
 
-1. The first-coalescence time of $m$ lineages as $R^{-1}$ of an $\mathrm{Exp}(\binom m2)$ variable, with $R^{-1}(e) = \inf\{t : R(t) \ge e\}$ the generalized inverse and $\inf \emptyset = \infty$, so that the time is infinite when the draw is at least $R(\infty)$.
-2. The survival function and the extended layer-cake identity for $E[T_{m,m}] \in [0, \infty]$.
-3. When $E[T_{m,m}] < \infty$, the identity with the [expected time to the first coalescence](first-coal-mean.md) and its [survival-integral form](first-coal-mean-eq-integral.md).
-4. Identifiability of piecewise-constant histories from $(c_2, \dots, c_n)$ ([Bhaskar–Song identifiability](size-fn-eq-of-first-coal-mean-eq.md)) as the downstream use.
+- Prove that when $R(t)\to\infty$ as $t\to\infty$, the first holding time of a sample of $m$ lineages in the variable-size coalescent is $\Lambda^{-1}(S_m)$, where $\Lambda=R$ is the integrated coalescence intensity of the relative size $\eta$, $\Lambda^{-1}$ is its inverse, and $S_m$ is the first holding time of the constant-size coalescent, exponential with rate $\binom m2$ ([Clock and epoch lengths of the variable-size coalescent](deterministic-coalescent-time-change.md)).
+- Prove that when $R(\infty)<\infty$, the first holding time of a sample of $m$ lineages is $R^{-1}(S_m)$ for the generalized inverse $R^{-1}(e)=\inf\{t\ge0:R(t)\ge e\}$ with $\inf\emptyset=\infty$ (not covered in Bhaskar and Song, 2014, arXiv:1309.5056v3, Section 2.1).
+- Prove that for the generalized inverse $R^{-1}(e)=\inf\{t\ge0:R(t)\ge e\}$, with $\inf\emptyset=\infty$, of the continuous nondecreasing clock $R$, one has $R^{-1}(e)>t$ if and only if $e>R(t)$, for all $t,e\ge0$ (not covered in Bhaskar and Song, 2014, arXiv:1309.5056v3, Section 2.1).
+- Prove that $P(T_{m,m}>t)=P(S_m>R(t))$ for all $t\ge0$ (not covered in Bhaskar and Song, 2014, arXiv:1309.5056v3, Section 2.1).
+- Prove that every random variable $Y$ with values in $[0,\infty]$ satisfies $E[Y]=\int_0^\infty P(Y>t)\,dt$ in $[0,\infty]$ (not covered in Bhaskar and Song, 2014, arXiv:1309.5056v3, Section 2.1).
+- Prove that $c_m(\eta)=\int_{(0,\infty)}\exp\bigl(-\binom m2R_\eta(s)\bigr)\,ds$ for every real function $\eta$ and every natural number $m$, with the convention that a non-integrable integrand has integral $0$ ([Survival-integral form of the first-coalescence quantity $c_m$](first-coal-mean-eq-integral.md)).
+- Prove that when $\int_0^\infty\exp\bigl(-\binom m2R(t)\bigr)\,dt<\infty$ in $[0,\infty]$, the integrand is integrable on $(0,\infty)$ and its integral there equals that value (not covered in Bhaskar and Song, 2014, arXiv:1309.5056v3, Section 2.1).
+- Prove that for $\eta(t)=e^t$ the clock is $R(t)=1-e^{-t}$ for all $t\ge0$ (not covered in Bhaskar and Song, 2014, arXiv:1309.5056v3, Section 2.1).
+- Identifiability of piecewise-constant histories from $(c_2, \dots, c_n)$ ([Bhaskar–Song identifiability](size-fn-eq-of-first-coal-mean-eq.md)) as the downstream use.
 
 ## Sources
 
 - Original result: A. Polanski and M. Kimmel, New explicit expressions for relative frequencies of single-nucleotide polymorphisms with application to statistical inference on population growth, Genetics 165 (2003), 427–436. <https://doi.org/10.1093/genetics/165.1.427> The formula follows Bhaskar and Song (2014), eq. (3).
 - A. Bhaskar and Y. S. Song, Descartes' rule of signs and the identifiability of population demographic models from genomic variation data, Ann. Statist. 42 (2014), 2469–2493, eqs. (1) and (3). <https://arxiv.org/abs/1309.5056>
+- A. Bhaskar and Y. S. Song, arXiv:1309.5056v3 (2014), read; published as Ann. Statist. 42 (2014), 2469–2493.
