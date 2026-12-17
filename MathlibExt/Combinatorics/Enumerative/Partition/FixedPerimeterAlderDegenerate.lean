@@ -68,4 +68,26 @@ public theorem perimeterPMResidueCount_le_perimeterDistinctCount_of_odd {d n : �
     _ ≤ perimeterDistinctCount d a n :=
       (perimeterDistinctCount_shift_inequalities (by omega) hn ha).2.1
 
+/-- **The degenerate Alder-type inequality at every perimeter.** Let $d$ be an odd natural
+number, let $n$ be a natural number, and put $a = (d + 3)/2$. The number of partitions of
+perimeter $n$ whose parts are congruent to $a$ or $-a$ modulo $d + 3$ is at most the number
+of partitions of perimeter $n$ whose parts are all at least $a$, with no repetitions and
+with any two parts differing by at least $d$. The perimeter of a nonempty partition is
+its largest part plus its number of parts minus $1$. The empty partition is not counted,
+so at perimeter $0$ both counts are zero. The case $n = 0$ is derived here.
+
+Source: [Ling Chen, Isabelle Hernandez, Zain Shields, and Holly Swisher,
+*Analogues of Alder-Type Partition Inequalities for Fixed Perimeter Partitions*,
+INTEGERS 24 (2024), Article A102
+(Proposition 2, p. 10, for positive perimeters)][chen2024fixedperimeteralder]. -/
+public theorem perimeterPMResidueCount_le_perimeterDistinctCount_of_odd_all_perimeters
+    {d n : ℕ} (hd : d % 2 = 1) :
+    perimeterPMResidueCount d ((d + 3) / 2) n ≤ perimeterDistinctCount d ((d + 3) / 2) n := by
+  cases n with
+  | zero =>
+    have hzero : fixedPerimeterPartitions 0 = ∅ := by decide
+    simp [perimeterPMResidueCount, perimeterDistinctCount, hzero]
+  | succ n =>
+    exact perimeterPMResidueCount_le_perimeterDistinctCount_of_odd (Nat.succ_pos n) hd
+
 end MetaMathlibExt
