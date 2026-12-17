@@ -16,3 +16,7 @@ A path can bend in space without turning within its surface. Projecting accelera
 - [The metric product rule for tangent-projected derivatives](projected-derivative-product-rule.md)
 - [Tangent projection gives Levi-Civita differentiation](projected-derivative-is-levi-civita.md)
 - [A geodesic has zero tangential acceleration](geodesic-normal-acceleration-test.md)
+- [The height of a geodesic on a locally convex graph is convex](convex-graph-geodesic-height.md)
+- [A locally convex graph has no nonconstant periodic geodesics](no-periodic-convex-graph-geodesics.md)
+- [The normal curve bounds the total curvature of a geodesic](geodesic-normal-length-bound.md)
+- [A slope bound controls vertical speed on a graph](vertical-speed-under-slope-bound.md)
