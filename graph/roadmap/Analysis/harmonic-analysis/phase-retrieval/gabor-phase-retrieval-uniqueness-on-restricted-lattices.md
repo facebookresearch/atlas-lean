@@ -22,9 +22,19 @@ on the lattice $b^{-1} \mathbb{Z} \times (2c)^{-1} \mathbb{Z}$.
 
 ## Proof depends on
 
+
 - [Global uniqueness of continuous Gaussian Gabor phase retrieval](gabor-phase-retrieval-uniqueness-on-phase-space.md)
 - [Nyquist–Shannon sampling theorem (Whittaker–Shannon interpolation formula)](../fourier-transform/nyquist-shannon-sampling-theorem/nyquist-shannon-sampling.md)
 - [Bargmann transform and Gaussian Short-Time Fourier Transform](../time-frequency-representations/bargmann-transform-and-gaussian-stft.md)
+- [Fourier transform of a compactly supported Gabor intensity slice](compact-gabor-frequency-slice.md)
+- [Pointwise phase recovery for two Hermite STFT coefficients](hermite-stft-pair-local-phase.md)
+- [Fock-space bound for weighted Bargmann Wronskians](bargmann-wronskian-fock-bound.md)
+
+## Expansion
+
+For compact support, use the frequency-slice bound and the existing Nyquist–Shannon theorem to pass from samples at spacing $(2c)^{-1}$ to equality of the full intensity slices at every sampled time. Rescaling the Gaussian does not change this comparison. After Fourier transformation in frequency, recognize the product of the shifted Gaussians as a Gaussian and apply Zalik’s compact-interval completeness criterion (Grohs–Liehr, Theorem 2.6), using divergence of the reciprocal sum over the nonzero points of $b^{-1}\mathbb Z$. The shifted signal products belong to $L^2$ by Hölder’s inequality. Deduce equality up to a single unimodular scalar from equality of these products for all shifts, taking account of almost-everywhere equality and the zero-signal case.
+
+For multiple windows, use the Gaussian Bargmann identity and the first-Hermite STFT identity (Grohs–Liehr–Rathmair, equations (3) and (4)) to transfer the pointwise phase relation for the Hermite coefficient pair to Bargmann values and first derivatives on the reflected lattice. Apply Perelomov’s lattice uniqueness criterion (Theorem 2.2) at Fock weight $4\pi$, including the equality case of density $4$. In the global phase argument of Proposition 4.1, show that the weighted Wronskian vanishes on the reflected lattice and hence identically; handle the cases where either Bargmann transform vanishes identically; otherwise use the zero derivative of their quotient and a nonzero sampled value to obtain one unimodular scalar. The lattice implication assumes that $P$ does phase retrieval in $\mathbb C^2$; the noncollinear four-vector construction of Proposition 3.4 and Corollary 1.5 is a separate way to satisfy that hypothesis.
 
 ## Sources
 

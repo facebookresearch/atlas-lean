@@ -20,3 +20,7 @@ Finite-dimensional phase retrieval injectivity ($2n - 1$ real complement propert
 - [Stable Gabor phase retrieval in Gaussian shift-invariant spaces](shift-invariant-space-gabor-phase-retrieval.md)
 - [Banach-lattice characterization of phase retrieval via disjoint supports](banach-lattice-phase-retrieval-and-disjoint-support.md)
 - [Infinite-dimensional stable phase retrieval in function spaces](infinite-dimensional-stable-phase-retrieval-in-function-spaces.md)
+- [Fourier transform of a compactly supported Gabor intensity slice](compact-gabor-frequency-slice.md)
+- [Pointwise phase recovery for two Hermite STFT coefficients](hermite-stft-pair-local-phase.md)
+- [Products add Bargmann–Fock weight parameters](fock-product-adds-weights.md)
+- [Fock-space bound for weighted Bargmann Wronskians](bargmann-wronskian-fock-bound.md)
