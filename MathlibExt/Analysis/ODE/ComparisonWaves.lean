@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.RCLike.Sqrt
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -15,8 +15,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Comparison waves of a potential
 
 For a real function $q$ on $\mathbb{R}$ and a real number $\lambda$, this file defines the
-comparison waves $w_\pm(x) = \exp(\pm i \int_0^x \sqrt{\lambda - q(y)}\,dy)$, where the root of a
-negative number $t$ is $i\sqrt{-t}$.
+comparison waves $w_\pm(x) = \exp(\pm i \int_0^x \sqrt{\lambda - q(y)}\,dy)$, where $\sqrt{t}$ is
+the principal square root: the nonnegative root of $t \ge 0$, and $i\sqrt{-t}$ for $t < 0$.
 
 ## Main definitions
 
@@ -27,12 +27,13 @@ negative number $t$ is $i\sqrt{-t}$.
 
 * The sign is a unit $\sigma$ of $\mathbb{Z}$, so that one definition gives both waves:
   $w_+ = w_1$ and $w_- = w_{-1}$.
+* The root is Mathlib's principal square root `Complex.sqrt` of the real number
+  $\lambda - q(y)$; `Complex.sqrt_ofReal_of_nonneg` and `Complex.sqrt_ofReal_of_neg` give its
+  values on real numbers. It is the square root that Teschl uses (§9.4, p. 238).
 * The definition takes no hypothesis on $q$ or $\lambda$, and it is defined at every real $x$.
   Teschl defines the waves, written $u_{0,\pm}(\lambda, x)$, on the half-line $(0, \infty)$ for
   $\lambda > 0$ and a potential $q_2$ that is absolutely continuous on $[0, \infty)$, with
   $q_2' \in L^1(0, \infty)$ and $q_2(x) \to 0$ as $x \to \infty$ (§9.7, Lemma 9.37).
-* The root of a negative number $t$ is $i\sqrt{-t}$, the value of Teschl's square root, the
-  branch with $\arg z \in (-\pi, \pi]$ (§9.4, p. 238).
 * The integral is Mathlib's oriented interval integral, which is $0$ when its integrand is not
   integrable on the interval between $0$ and $x$.
 
@@ -44,6 +45,20 @@ negative number $t$ is $i\sqrt{-t}$.
 
 @[expose] public section
 
+open scoped ComplexOrder
+
+-- The principal square root of a nonnegative real number is its nonnegative root.
+lemma Complex.sqrt_ofReal_of_nonneg {t : ℝ} (ht : 0 ≤ t) :
+    Complex.sqrt (t : ℂ) = (Real.sqrt t : ℂ) := by
+  rw [Complex.sqrt_of_nonneg (Complex.zero_le_real.mpr ht), Complex.ofReal_re]
+
+-- The principal square root of a negative real number `t` is `i √(-t)`.
+lemma Complex.sqrt_ofReal_of_neg {t : ℝ} (ht : t < 0) :
+    Complex.sqrt (t : ℂ) = Complex.I * (Real.sqrt (-t) : ℂ) := by
+  have h : (0 : ℂ) ≤ ((-t : ℝ) : ℂ) := Complex.zero_le_real.mpr (neg_nonneg.mpr ht.le)
+  rw [← Complex.sqrt_ofReal_of_nonneg (neg_nonneg.mpr ht.le), ← Complex.sqrt_neg_of_nonneg h,
+    Complex.ofReal_neg, neg_neg]
+
 namespace MathlibExt.Analysis.ODE
 
 /-- **Comparison waves of a potential.**
@@ -54,11 +69,11 @@ $$
 w_\sigma(x) = \exp\left(\sigma i \int_0^x \sqrt{\lambda - q(y)}\,dy\right),
 $$
 
-where $i$ is the imaginary unit, $\exp$ is the complex exponential and, for a real number $t$,
-$\sqrt{t}$ is the nonnegative square root of $t$ when $t \ge 0$ and $i\sqrt{-t}$ when $t < 0$. The
-integral is oriented, $\int_0^x = -\int_x^0$ for $x < 0$, and it is read as $0$ when
-$y \mapsto \sqrt{\lambda - q(y)}$ is not integrable on the interval between $0$ and $x$. The two
-waves $w_+$ and $w_-$ are $w_1$ and $w_{-1}$.
+where $i$ is the imaginary unit, $\exp$ is the complex exponential and $\sqrt{t}$ is the principal
+square root of the real number $t$: the nonnegative root of $t$ when $t \ge 0$, and $i\sqrt{-t}$
+when $t < 0$. The integral is oriented, $\int_0^x = -\int_x^0$ for $x < 0$, and it is read as $0$
+when $y \mapsto \sqrt{\lambda - q(y)}$ is not integrable on the interval between $0$ and $x$. The
+two waves $w_+$ and $w_-$ are $w_1$ and $w_{-1}$.
 
 Source: introduced here, for the functions $u_{0,\pm}(\lambda, x)$ of [G. Teschl, *Mathematical
 Methods in Quantum Mechanics* (§9.7, Lemma 9.37, (9.125), p. 252)][teschl2014mathematical], which
@@ -67,8 +82,7 @@ where $q_2$ is absolutely continuous on $[0, \infty)$, $q_2' \in L^1(0, \infty)$
 $q_2(x) \to 0$ as $x \to \infty$.
 -/
 noncomputable def comparisonWave (q : ℝ → ℝ) (lam : ℝ) (σ : ℤˣ) (x : ℝ) : ℂ :=
-  Complex.exp ((σ : ℤ) * Complex.I * ∫ y in (0 : ℝ)..x,
-    if 0 ≤ lam - q y then (Real.sqrt (lam - q y) : ℂ) else Complex.I * Real.sqrt (-(lam - q y)))
+  Complex.exp ((σ : ℤ) * Complex.I * ∫ y in (0 : ℝ)..x, Complex.sqrt ((lam - q y : ℝ) : ℂ))
 
 -- Both waves equal `1` at the origin.
 @[simp]
