@@ -21,7 +21,7 @@ Criteria for convergence of discrete laws, Gaussian approximation from marked se
 - [Normal convergence for a marked positive rational system](positive-rational-system-normal-limit.md)
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
 - [Normal convergence from a varying singular exponent](varying-exponent-normal-limit.md)
-- [Component-count limits for labelled sets of logarithmic components](logarithmic-set-component-normal-limit.md)
+- [Component counts in labelled logarithmic sets are asymptotically normal](labelled-logarithmic-set-component-normal-limit.md)
 - [Normal convergence from a moving algebraic singularity](moving-algebraic-normal-limit.md)
 - [Normal convergence with a varying analytic exponent](generalised-quasi-power-normal-limit.md)
 - [Gaussian local convergence on the integer lattice](gaussian-unit-lattice-local-limit.md)
