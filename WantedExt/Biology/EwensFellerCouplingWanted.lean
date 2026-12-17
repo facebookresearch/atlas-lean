@@ -19,33 +19,38 @@ public import Mathlib.Probability.Distributions.Poisson.Basic
 /-!
 # Poisson approximation of the small allele counts of the Ewens sampling formula
 
-In a sample of `n` genes drawn from the Ewens sampling formula with parameter `θ > 0`
-(`MathlibExt.Biology.PopulationGenetics.Ewens.ewensProb`), let `C_j^{(n)}` be the number of
-alleles carried by exactly `j` genes. Arratia, Barbour and Tavaré (1992) compared the small
-counts `(C₁^{(n)}, …, C_b^{(n)})` with independent Poisson variables `Z₁, …, Z_b` of means
-`θ / j`, which they construct on one probability space by the Feller coupling, and bounded the
-total variation distance between the two laws by a constant multiple of `b / n`.
+For a sample of $n$ genes whose allelic partition follows the Ewens sampling formula with
+parameter $\theta > 0$, let $C_j^{(n)}$ be the number of alleles carried by exactly $j$ genes.
+This file states, as a theorem to prove, that there is a constant $c$ depending only on
+$\theta$ such that, for all $1 \le b \le n$, the total variation norm of the difference between
+the law of the small counts $(C_1^{(n)}, \dots, C_b^{(n)})$ and the law of independent Poisson
+variables $Z_1, \dots, Z_b$ with $Z_j$ of mean $\theta / j$ is at most $c\,b/n$.
 
-## Main definitions
-
-* `smallCounts`: the counts `(C₁, …, C_b)` of an allelic partition.
-* `ewensSmallCountLaw`: their law under the Ewens sampling formula.
-* `poissonCountLaw`: the law of independent Poisson variables with means `θ / j`.
+The bound is credited to Arratia, Barbour and Tavaré (1992), whose proof is reported to use the
+Feller coupling that gives this file its name; the statement below does not involve the
+coupling. None of the works listed under References was read for this file, so these
+attributions are unverified.
 
 ## Main statements
 
-* `tvDist_ewensSmallCountLaw_le`: the Arratia–Barbour–Tavaré bound
-  `d_TV ≤ c(θ) b / n` for `1 ≤ b ≤ n`.
+* `tvDist_ewensSmallCountLaw_le`: the bound $c\,b/n$ on the total variation distance.
+
+## Implementation notes
+
+The law of the small counts and the Poisson law are written as local definitions inside the
+statement. The Ewens probabilities are those of
+`MathlibExt.Biology.PopulationGenetics.Ewens.ewensProb`.
 
 ## References
 
 * R. Arratia, A. D. Barbour and S. Tavaré, *Poisson process approximations for the Ewens
   sampling formula*, Ann. Appl. Probab. 2 (1992), 519–535,
-  https://doi.org/10.1214/aoap/1177005647.
+  https://doi.org/10.1214/aoap/1177005647 (not read; unverified).
 * R. Arratia, A. D. Barbour and S. Tavaré, *Logarithmic Combinatorial Structures: A
-  Probabilistic Approach*, European Mathematical Society, Zürich, 2003, Chapter 5.
+  Probabilistic Approach*, European Mathematical Society, Zürich, 2003, Chapter 5
+  (not read; unverified).
 * S. Tavaré, *The magical Ewens sampling formula*, Bull. Lond. Math. Soc. 53 (2021),
-  1563–1582, Section 4, https://doi.org/10.1112/blms.12537.
+  1563–1582, Section 4, https://doi.org/10.1112/blms.12537 (not read; unverified).
 -/
 
 @[expose] public section
@@ -57,39 +62,52 @@ namespace WantedExt.Biology.EwensFellerCouplingWanted
 
 open MathlibExt.Biology.PopulationGenetics.Ewens (ewensProb)
 
-/-- The small allele counts `(C₁, …, C_b)` of an allelic partition `π` of `n`, where `C_j` is
-the number of alleles carried by exactly `j` genes, the multiplicity of `j` among the parts of
-`π`; the coordinate `j : Fin b` holds `C_{j+1}`. -/
-def smallCounts (b : ℕ) {n : ℕ} (π : n.Partition) : Fin b → ℕ :=
-  fun j => π.parts.count ((j : ℕ) + 1)
+/-- **Poisson approximation of the small allele counts under the Ewens sampling formula, as a
+statement to prove.**
 
-/-- The law of the small allele counts `(C₁^{(n)}, …, C_b^{(n)})` when the allelic partition
-of a sample of `n` genes follows the Ewens sampling formula with parameter `θ`
-(`ewensProb θ`). -/
-noncomputable def ewensSmallCountLaw (θ : ℝ≥0) (n b : ℕ) : Measure (Fin b → ℕ) :=
-  ∑ π : n.Partition, ENNReal.ofReal (ewensProb (θ : ℝ) π) • Measure.dirac (smallCounts b π)
+Fix a real number $\theta > 0$ and write $\mathbb{N} = \{0, 1, 2, \dots\}$. For a positive
+integer $n$, a partition $\lambda$ of $n$ is a finite multiset of positive integers with sum
+$n$, and $a_j(\lambda)$ denotes the number of parts of $\lambda$ equal to $j$; in a sample of
+$n$ genes with allelic partition $\lambda$, it is the number of alleles carried by exactly $j$
+genes. The Ewens sampling formula with parameter $\theta$ gives the partition $\lambda$ of $n$
+the probability
+$$p_{\theta,n}(\lambda) = \frac{n!}{\theta(\theta+1)\cdots(\theta+n-1)}
+  \prod_{j} \frac{(\theta/j)^{a_j(\lambda)}}{a_j(\lambda)!},$$
+where the product runs over the distinct part sizes $j$ of $\lambda$.
 
-/-- The law of independent Poisson variables `Z₁, …, Z_b` with `Z_j` of mean `θ / j`; the
-coordinate `j : Fin b` holds `Z_{j+1}`. -/
-noncomputable def poissonCountLaw (θ : ℝ≥0) (b : ℕ) : Measure (Fin b → ℕ) :=
-  Measure.pi fun j : Fin b => poissonMeasure (θ / ((j : ℕ) + 1 : ℝ≥0))
+For a positive integer $b$, equip $\mathbb{N}$ with the $\sigma$-algebra of all its subsets and
+$\mathbb{N}^b$ with the product $\sigma$-algebra, and write $\delta_x$ for the unit point mass at
+$x \in \mathbb{N}^b$. The law of the small allele counts is the measure
+$$P_{\theta,n,b} = \sum_{\lambda} p_{\theta,n}(\lambda)\,
+  \delta_{(a_1(\lambda), \dots, a_b(\lambda))}$$
+on $\mathbb{N}^b$, the sum running over all partitions $\lambda$ of $n$. The Poisson law is the
+product measure $Q_{\theta,b}$ on $\mathbb{N}^b$ whose $j$-th factor, for $1 \le j \le b$, is
+the Poisson distribution with mean $\theta/j$, the measure on $\mathbb{N}$ that gives each $k$
+the mass $e^{-\theta/j}(\theta/j)^k/k!$. For finite measures $\mu$ and $\nu$ on $\mathbb{N}^b$,
+the total variation distance $\|\mu - \nu\|$ is the supremum of
+$\sum_{i=1}^{m} |\mu(A_i) - \nu(A_i)|$ over all partitions of $\mathbb{N}^b$ into finitely many
+measurable sets $A_1, \dots, A_m$.
 
-/-- **Arratia–Barbour–Tavaré bound for the Ewens sampling formula.** For every `θ > 0` there
-is a constant `c` such that, for every sample size `n` and every `1 ≤ b ≤ n`, the total
-variation distance between the law of the small allele counts `(C₁^{(n)}, …, C_b^{(n)})` under
-the Ewens sampling formula with parameter `θ` (`ewensSmallCountLaw θ n b`) and the law of
-independent Poisson variables `Z₁, …, Z_b` with means `θ / j` (`poissonCountLaw θ b`) is at
-most `c b / n`. Mathlib's `tvDist` is twice the supremum over events `A` of `|P(A) - Q(A)|`,
-the distance of the source; the factor two is absorbed in `c`.
+The statement is that there is a real constant $c$, depending only on $\theta$, such that for
+all integers $n$ and $b$ with $1 \le b \le n$,
+$$\|P_{\theta,n,b} - Q_{\theta,b}\| \le \frac{c\,b}{n}.$$
 
-Source: R. Arratia, A. D. Barbour and S. Tavaré, *Poisson process approximations for the
-Ewens sampling formula*, Ann. Appl. Probab. 2 (1992), 519–535,
-https://doi.org/10.1214/aoap/1177005647, proved with the Feller coupling; restated as
-`d_TV(L(C₁(n), …, C_b(n)), L(Z₁, …, Z_b)) = O(b / n)` for `b = b_n ≤ n` in S. Tavaré, *The
-magical Ewens sampling formula*, Bull. Lond. Math. Soc. 53 (2021), 1563–1582, equation (13),
-https://doi.org/10.1112/blms.12537. -/
+Source: this bound is credited to R. Arratia, A. D. Barbour and S. Tavaré, *Poisson process
+approximations for the Ewens sampling formula*, Ann. Appl. Probab. 2 (1992), 519–535,
+https://doi.org/10.1214/aoap/1177005647 (not read; unverified). A restatement of it, as a
+bound of order $b/n$ for $b = b_n \le n$, is credited to S. Tavaré, *The magical Ewens
+sampling formula*, Bull. Lond. Math. Soc. 53 (2021), 1563–1582, equation (13),
+https://doi.org/10.1112/blms.12537 (not read; unverified). Neither the normalization of the
+total variation distance nor the form of the constant in those works was checked; the
+statement fixes its own normalization and asserts only that some constant depending on
+$\theta$ exists. -/
 theorem_wanted tvDist_ewensSmallCountLaw_le (θ : ℝ≥0) (hθ : 0 < θ) :
     ∃ c : ℝ, ∀ n b : ℕ, 1 ≤ b → b ≤ n →
-      tvDist (ewensSmallCountLaw θ n b) (poissonCountLaw θ b) ≤ c * (b : ℝ) / (n : ℝ)
+      let smallCounts : n.Partition → Fin b → ℕ := fun π j => π.parts.count ((j : ℕ) + 1)
+      let ewensSmallCountLaw : Measure (Fin b → ℕ) :=
+        ∑ π : n.Partition, ENNReal.ofReal (ewensProb (θ : ℝ) π) • Measure.dirac (smallCounts π)
+      let poissonCountLaw : Measure (Fin b → ℕ) :=
+        Measure.pi fun j : Fin b => poissonMeasure (θ / ((j : ℕ) + 1 : ℝ≥0))
+      tvDist ewensSmallCountLaw poissonCountLaw ≤ c * (b : ℝ) / (n : ℝ)
 
 end WantedExt.Biology.EwensFellerCouplingWanted
