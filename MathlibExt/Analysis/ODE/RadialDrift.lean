@@ -16,8 +16,8 @@ public import Mathlib.Basic.Real.Basic
 
 For a natural number `k`, `MathlibExt.Analysis.ODE.radialDriftField k` is the vector field of the
 planar system $x' = y + (x^2 + y^2 - 1)^k x$, $y' = -x + (x^2 + y^2 - 1)^k y$ on `ℝ × ℝ`: the
-clockwise rotation $(y, -x)$ plus the radial term $(x^2 + y^2 - 1)^k (x, y)$, which vanishes on
-the unit circle.
+clockwise rotation $(y, -x)$ plus the radial term $(x^2 + y^2 - 1)^k (x, y)$, which for $k \ge 1$
+vanishes on the unit circle.
 
 ## References
 
@@ -31,9 +31,9 @@ namespace MathlibExt.Analysis.ODE
 
 /-- **Planar field with radial drift at the unit circle.** For a natural number $k$, the vector
 field on $\mathbb{R}^2$, with points written $(x, y)$, of the system
-$$x' = y + (x^2 + y^2 - 1)^k x, \qquad y' = -x + (x^2 + y^2 - 1)^k y:$$
-the clockwise rotation $(y, -x)$ plus the radial term $(x^2 + y^2 - 1)^k (x, y)$, which vanishes
-on the unit circle $x^2 + y^2 = 1$.
+$$x' = y + (x^2 + y^2 - 1)^k x, \qquad y' = -x + (x^2 + y^2 - 1)^k y.$$
+It is the clockwise rotation $(y, -x)$ plus the radial term $(x^2 + y^2 - 1)^k (x, y)$, which
+for $k \ge 1$ vanishes on the unit circle $x^2 + y^2 = 1$.
 
 Source: introduced here, for the two systems of [J. Lebl, *Notes on Diffy Qs: Differential
 Equations for Engineers* (§8.4, Example 8.4.2, pp. 374–375)][lebl2026diffyqs], which are the
