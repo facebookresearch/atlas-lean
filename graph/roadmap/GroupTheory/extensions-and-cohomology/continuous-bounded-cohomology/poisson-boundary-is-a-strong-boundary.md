@@ -14,13 +14,15 @@ For every lcsc group $G$ and every symmetric spread-out generating probability m
 
 ## Proof depends on
 
+
 - [Poisson-Furstenberg boundary of a random walk on a locally compact group](poisson-furstenberg-boundary.md)
 - [Isometric ergodicity, Bader-Furman boundary pairs, and strong boundaries](double-ergodicity-and-strong-boundaries.md)
 - [Zimmer-amenable G-space](zimmer-amenable-g-space.md)
+- [Relative isometric ergodicity of the Poisson boundary projection](poisson-boundary-projection-ergodicity.md)
 
 ## Expansion
 
-Split out: (1) Zimmer's theorem that the Poisson–Furstenberg boundary $(B, \nu)$ is a Zimmer-amenable $G$-space (Zimmer 1978); (2) Martingale Convergence Theorem for $\check{\mu}$-harmonic functions $h_D(g) = \check{\nu}(g^{-1}D)$ along random walk paths; (3) Poincaré recurrence for the measure-preserving skew-product shift $\widetilde{T}(\omega, x) = (T\omega, \omega_1 x)$ on $(\Omega \times B, \mu^{\mathbb{N}} \times \nu)$ yielding Bader–Furman's contraction lemma; (4) deduction of relative isometric ergodicity of $B \times \check{B} \to B$ via Dirac-mass concentration on separable metric fibers (Bader–Furman Theorem 2.7; Kaimanovich 2003); and (5) inheritance of boundary pairs by lattices (Bader–Furman Proposition 2.2(iv)).
+Two proof steps remain: (1) Zimmer’s theorem that the Poisson–Furstenberg boundary action is amenable in Zimmer’s sense, applied to both the original and reflected laws; and (5) inheritance of the boundary pair by every lattice, which requires both restriction of Zimmer amenability and preservation of relative isometric ergodicity for both projections under lattice restriction (Bader–Furman, Proposition 2.2(iv)).
 
 ## Sources
 
