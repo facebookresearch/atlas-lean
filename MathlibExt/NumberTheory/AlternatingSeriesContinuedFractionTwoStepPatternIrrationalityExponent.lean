@@ -14,7 +14,6 @@ import Mathlib.Algebra.ContinuedFractions.Computation.Approximations
 import Mathlib.Algebra.ContinuedFractions.Computation.TerminatesIffRat
 import Mathlib.Algebra.ContinuedFractions.Determinant
 import Mathlib.Data.EReal.Operations
-import Mathlib.RingTheory.Algebraic.Basic
 import Mathlib.RingTheory.Coprime.Lemmas
 import MathlibExt.NumberTheory.IrrationalityExponentOfRatApproximation
 

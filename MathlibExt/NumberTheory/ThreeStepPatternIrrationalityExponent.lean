@@ -9,10 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.AlternatingSeriesContinuedFraction
-public import Mathlib.Data.EReal.Operations
 public import Mathlib.NumberTheory.Transcendental.Liouville.LiouvilleWith
 public import Mathlib.Order.LiminfLimsup
-import Mathlib.RingTheory.Algebraic.Basic
 import MathlibExt.NumberTheory.ThreeStepPatternApproximation
 import MathlibExt.NumberTheory.IrrationalityExponentOfRatApproximation
 
