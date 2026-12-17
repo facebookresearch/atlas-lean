@@ -118,12 +118,8 @@ theorem liftedGeneratorMap_augmentation_reader (x : M →ₗ[R] R) (y : N →ₗ
       (ComplexShape.down ℕ)).obj (complex R M x)).X 0) :
     ((augmentation R N y).f 0).hom ((((liftedGeneratorMap.{u, v, w, h} R x y a hxy).f 0).hom z).down) =
       ULift.up (Ideal.Quotient.mk (ideal R N y) (exteriorPower.zeroEquiv R M z.down)) := by
-  change ULift.up.{max u w, u}
-      (Ideal.Quotient.mk (ideal R N y)
-        (exteriorPower.zeroEquiv R N
-          (exteriorPower.map 0 a z.down))) =
-    ULift.up.{max u w, u}
-      (Ideal.Quotient.mk (ideal R N y) (exteriorPower.zeroEquiv R M z.down))
+  rw [augmentation_f_zero_apply, augmentationLinearLifted_apply, augmentationLinear_apply,
+    liftedGeneratorMap_apply.{u, v, w, h}, ULift.down_up]
   exact congrArg (fun t : R =>
     ULift.up.{max u w, u} (Ideal.Quotient.mk (ideal R N y) t))
       (LinearMap.congr_fun (exteriorPower.zeroEquiv_naturality a) z.down)
@@ -136,11 +132,8 @@ theorem liftedGeneratorMap_augmentation_factor (x : M →ₗ[R] R) (y : N →ₗ
       ULift.up (Ideal.Quotient.factor (ideal_le_of_compatible R x y a hxy)
         (((augmentation R M x).f 0).hom z.down).down) := by
   rw [liftedGeneratorMap_augmentation_reader.{u, v, w, h}]
-  change ULift.up.{max u w, u}
-      (Ideal.Quotient.mk (ideal R N y) (exteriorPower.zeroEquiv R M z.down)) =
-    ULift.up.{max u w, u}
-      (Ideal.Quotient.factor (ideal_le_of_compatible R x y a hxy)
-        (Ideal.Quotient.mk (ideal R M x) (exteriorPower.zeroEquiv R M z.down)))
+  rw [augmentation_f_zero_apply, augmentationLinearLifted_apply, ULift.down_up,
+    augmentationLinear_apply]
   exact congrArg (ULift.up.{max u w, u})
     (Ideal.Quotient.factor_mk (ideal_le_of_compatible R x y a hxy)
       (exteriorPower.zeroEquiv R M z.down)).symm
