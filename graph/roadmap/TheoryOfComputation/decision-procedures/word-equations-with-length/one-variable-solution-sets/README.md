@@ -1,0 +1,27 @@
+# Solution sets of one-variable word equations
+
+Nowotka and Saarela's proof that a one-variable word equation has either infinitely many solutions or at most three: sums, prefix sums, heights and areas of words, the normal form of such an equation, the lemmas on the sums, heights and lengths of its solutions, and the compression and cutting steps the proof shortens a counterexample with.
+
+- [Sums of words and zero-sum words](sums-of-words-and-zero-sum-words.md)
+- [Prefix sum word](prefix-sum-word.md)
+- [Height and area of a word](height-and-area-of-a-word.md)
+- [Sums, heights and areas of products](sums-heights-and-areas-of-products.md)
+- [Renaming letters to make a word zero-sum](renaming-letters-to-make-a-word-zero-sum.md)
+- [Codes of words](codes-of-words.md)
+- [Zero-sum words form a free monoid](zero-sum-words-form-a-free-monoid.md)
+- [An equation with two solutions has equally many occurrences on each side](occurrences-of-the-variable-in-a-one-variable-equation.md)
+- [A shorter solution word is a prefix and a suffix of a longer one](shorter-solutions-are-prefixes-and-suffixes.md)
+- [Normal form of a one-variable equation](normal-form-of-a-one-variable-equation.md)
+- [Shifting a solution set to the empty solution](shifting-a-solution-set-to-the-empty-solution.md)
+- [Every nontrivial equation with two solutions has a normal form](existence-of-an-equivalent-normal-form.md)
+- [Solutions of an equation in normal form are zero-sum](solutions-of-a-normal-form-equation-are-zero-sum.md)
+- [The prefix sums of the two sides are permutations of each other](prefix-sums-of-the-two-sides-are-permutations.md)
+- [The nonempty solutions share a height](common-height-of-the-nonempty-solutions.md)
+- [Compressing a one-variable equation along a code](compressing-a-one-variable-equation-along-a-code.md)
+- [Cutting a one-variable equation](cutting-a-one-variable-equation.md)
+- [Solutions are long when the first blocks are zero-sum](solution-length-at-the-first-nonzero-sum-block.md)
+- [A cut index for a periodic solution set](cut-index-for-a-periodic-solution-set.md)
+- [An equation with a letter-power suffix has the empty solution](empty-solution-from-a-letter-power-suffix.md)
+- [A logarithmic bound on finite solution sets, and the form of infinite ones](finite-and-infinite-solution-sets-of-one-variable-equations.md)
+- [Solutions inside a periodic set](solutions-inside-a-periodic-set.md)
+- [One-variable equations have at most three or infinitely many solutions](one-variable-equations-have-at-most-three-solutions.md)

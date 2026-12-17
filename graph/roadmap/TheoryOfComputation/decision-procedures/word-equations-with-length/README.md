@@ -15,7 +15,6 @@ Restricted classes of word equations, their extensions by length, regular and co
 - [Quadratic equations with boundedly many variables are in P](quadratic-equations-with-few-variables-in-p.md)
 - [Non-cross equations with one repeated variable are in P](non-cross-one-repeated-variable-in-p.md)
 - [One-variable word equations in near-linear time](one-variable-equations-in-near-linear-time.md)
-- [One-variable equations have at most three or infinitely many solutions](one-variable-solution-sets-at-most-three.md)
 - [Quadratic equations with infinitely many solutions have unbounded exponent](quadratic-infinite-solutions-unbounded-exponent.md)
 - [Regular-ordered equations with regular constraints are PSPACE-complete](regular-ordered-with-regular-constraints-pspace.md)
 - [A quadratic equation whose length set is not Presburger-definable](quadratic-length-abstraction-not-presburger.md)
@@ -34,3 +33,4 @@ Restricted classes of word equations, their extensions by length, regular and co
 - [Is Quadratic](is-quadratic-2.md)
 - [Is Regular Ordered iff no inversion](is-regular-ordered-iff-no-inversion.md)
 - [Is Strictly Regular Ordered iff](is-strictly-regular-ordered-iff.md)
+- [Solution sets of one-variable word equations](one-variable-solution-sets/README.md)
