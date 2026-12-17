@@ -617,6 +617,7 @@ theorem observations_mono {T₁ T₂ : Set (List (Action Msg))} (h : T₁ ⊆ T�
 theorem boundedTraces_subset_traces (k : ℕ) : S.boundedTraces k ⊆ S.traces :=
   fun _ hτ => Set.mem_iUnion.2 ⟨k, hτ⟩
 
+variable {S} in
 theorem Synchronizable.languageSynchronizable (h : S.Synchronizable) :
     S.LanguageSynchronizable := by
   have key : ∀ T : Set (List (Action Msg)), ∀ w : List Msg,
