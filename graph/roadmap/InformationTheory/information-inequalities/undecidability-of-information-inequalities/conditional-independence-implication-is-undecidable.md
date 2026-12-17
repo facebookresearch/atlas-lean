@@ -21,11 +21,21 @@ The theorem also holds for discrete random variables with finite or countably in
 
 ## Proof depends on
 
+
 - [Word consequences over all monoids and over finite monoids](../../../ComputerScience/databases/dependencies-and-the-chase/implication-proofs/monoid-word-consequences.md)
+- [The Fano–non-Fano condition](fano-non-fano-condition.md)
+- [The conditional independence predicate for an endomorphism](endomorphism-encoding-predicate.md)
+- [An encoded variable determines a unique endomorphism](encoded-endomorphism-is-unique.md)
 
 ## Expansion
 
-The proof follows Herrmann's undecidability proof for embedded multivalued dependencies and reduces from the uniform word problem for finite monoids: conditional independence constraints express a "Fano-non-Fano" condition (Section II of the source), and Section III represents endomorphisms of an abelian group by random variables, embedding finite monoids into endomorphism monoids, so that the implication holds exactly when the given relations imply the given equation in every finite monoid. Non-disjoint statements used in the construction are removed by an earlier reduction of the same author. The undecidability of the uniform word problem for finite monoids is Gurevich's theorem (reference [79] of the source). A good expansion links pages for the Fano-non-Fano condition and for the representation of finite monoids by random variables.
+Li adapts the strategy of Herrmann’s proof for embedded multivalued dependencies, starting from the uniform word problem for finite monoids. The [Fano–non-Fano condition](fano-non-fano-condition.md) gives the constraints of Section II. The [endomorphism predicate](endomorphism-encoding-predicate.md) and [uniqueness theorem](encoded-endomorphism-is-unique.md) specify how to read an endomorphism from a variable once a group labeling is fixed. The full reduction also uses the following steps:
+
+- Construct an abelian group labeling from every Fano–non-Fano family and realize every finite abelian group by such a family (Propositions 6 and 12). The support-size and uniformity facts for the triple predicate are invoked in these constructions and in the endomorphism encoding; the triple predicate page defines the condition but does not state these consequences.
+- Realize each endomorphism of the labeled group by a variable satisfying the encoding predicate (Proposition 15), then express composition and equality of represented endomorphisms by conditional independence constraints (Propositions 16–20).
+- Put the uniform word problem in product-equation form, embed each finite monoid in the endomorphism monoid of a finite abelian group, and use the embedding to transfer validity in both directions between finite monoids and these endomorphism monoids (Section III.A, equations (11)–(12) and Proposition 13). Li refers to Herrmann’s Proposition 19 for the embedding proof.
+- Prove that the random-variable implication is valid exactly when the corresponding product-equation implication holds in all such endomorphism monoids (Proposition 21). Turn the auxiliary witnesses in the antecedent into universally quantified variables of the implication, and use Li’s earlier disjointness reduction (reference [81], Theorem 4) to remove repeated indices within a conditional independence statement. The countable-support extension uses the finiteness consequence of the triple condition noted in the footnote to Theorem 3.
+- Invoke Gurevich’s undecidability theorem for the uniform word problem for finite monoids (reference [79]).
 
 ## Sources
 
