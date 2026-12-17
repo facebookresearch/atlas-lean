@@ -4,7 +4,7 @@
 
 ## Remarks
 
-The source states: "We shall write $h(\mathfrak{A}^*)$ as $\widetilde{\mathfrak{A}}^*$." and "THEOREM 1. If $\widetilde{\mathfrak{A}}^*$ is valid in $L$, then $\mathfrak{A}^*$ is universally valid in $K$." (p. 148), where "From now on, we shall denote Surányi Reduction Form (I) of an arbitrary wff $\mathfrak{A}$ in $K$ as $\mathfrak{A}^*$." (p. 147). Its proof starts: "To prove this theorem we use Löwenheim-Skolem's Theorem which is expressed as follows: a wff $\mathfrak{F}$ in $K$ is universally valid if $\mathfrak{F}$ is valid in an enumerable infinite domain $\omega$." (p. 148).
+The source (p. 148; p. 147). Its proof (p. 148).
 
 The page adds the definition of universal validity, which the source uses without defining it. The page states the theorem for every formula in Surányi reduction form; the source states it for the reduction form $\mathfrak{A}^*$ of a formula $\mathfrak{A}$.
 

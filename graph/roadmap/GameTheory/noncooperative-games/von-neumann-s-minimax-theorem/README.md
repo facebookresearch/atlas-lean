@@ -59,6 +59,10 @@ For finite zero-sum matrix games, optimal strategies form a Nash equilibrium, an
 
 - [Perfect recall from unordered personal histories](perfect-recall-of-same-past-sets.md)
 
+## Testing terminal laws against pure opponents
+
+- [Pure-opponent test for terminal histories](pure-opponent-test-iff.md)
+
 ## Related topics
 
 - [Nash's theorem](../nash-s-theorem/README.md): the generalisation to finite games with any number of players.

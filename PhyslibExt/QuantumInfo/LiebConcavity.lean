@@ -119,7 +119,7 @@ private lemma toEuclideanCLM_combo (a b : ℝ) (X Y : Matrix n n ℂ) :
   rfl
 
 /-- Physlib's trace functional, evaluated on the images of matrices. -/
-private lemma liebExtensionTraceMap_toEuclideanCLM [Nontrivial (EuclideanSpace ℂ n)]
+private lemma liebExtensionTraceMap_toEuclideanCLM
     (K : Matrix n n ℂ) {q r : ℝ} {A B : Matrix n n ℂ} (hA : A.PosDef) (hB : B.PosDef) :
     LiebAndoTrace.liebExtensionTraceMap (ℋ := EuclideanSpace ℂ n) r q (Φ K) (Φ B) (Φ A) =
       RCLike.re (K.conjTranspose * cfc (· ^ q : ℝ → ℝ) A * K * cfc (· ^ r : ℝ → ℝ) B).trace := by

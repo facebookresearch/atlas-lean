@@ -1,0 +1,60 @@
+{
+ "schema": "autoform-work/v2",
+ "open_statements": false,
+ "source_revision": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+ "items": [
+  {
+   "node_id": "Algebra/groups/sylow",
+   "article_id": "af_000000000000000000000001",
+   "ready": true,
+   "phase": "statement",
+   "state": "can_state",
+   "lean_targets": [],
+   "title": "Sylow",
+   "revision": false,
+   "assumes": []
+  },
+  {
+   "node_id": "Biology/population-genetics/hardy-weinberg",
+   "article_id": "af_000000000000000000000002",
+   "ready": true,
+   "phase": "statement",
+   "state": "can_state",
+   "lean_targets": [
+    {
+     "declaration": "Domains.Biology.hardyWeinberg"
+    }
+   ],
+   "assumes": []
+  },
+  {
+   "node_id": "Algebra/groups/cauchy",
+   "article_id": "af_000000000000000000000003",
+   "ready": true,
+   "phase": "proof",
+   "state": "can_prove",
+   "lean_targets": [
+    {
+     "declaration": "MathlibExt.Algebra.cauchy"
+    }
+   ],
+   "assumes": []
+  },
+  {
+   "node_id": "Combinatorics/ramsey/r33",
+   "article_id": "af_000000000000000000000004",
+   "ready": true,
+   "phase": "proof",
+   "state": "can_prove",
+   "lean_targets": [
+    {
+     "declaration": "MathlibExt.Combinatorics.r33"
+    },
+    {
+     "declaration": "MathlibExt.Combinatorics.r33'"
+    }
+   ],
+   "assumes": []
+  }
+ ]
+}

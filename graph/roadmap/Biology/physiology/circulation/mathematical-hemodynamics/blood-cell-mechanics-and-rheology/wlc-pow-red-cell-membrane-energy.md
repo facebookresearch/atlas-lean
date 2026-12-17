@@ -37,14 +37,14 @@ and $k_p^i$ in place of $l_m$, $p$ and $k_p$.
 
 ## Remarks
 
-The source's claims beyond the statement above. The source defines $\theta_j$ as "the instantaneous angle between two adjacent triangles having the common edge j" (Model framework, Red blood cell model, after Eq. 3).
+The source's claims beyond the statement above. The source defines $\theta_j$ as the angle, at a given instant, between the two neighbouring triangles whose common edge is j (Model framework, Red blood cell model, after Eq. 3).
 
 Background from the source, not part of the definition.
 
 The source takes $x_0 = 2.2$.
 
-The source computes these constants "individually for each spring based on
-Eq. 6 and a given $\mu_0$", and asserts that each spring is then at equilibrium at $l_0^i$. This page does not state
+The source computes these constants separately for every spring from
+Eq. 6 and a given $\mu_0$, and asserts that each spring is then at equilibrium at $l_0^i$. This page does not state
 that procedure or that equilibrium: Eq. (6) is written with $x_0 = l_0 / l_m < 1$, while the stress-free
 paragraph uses $l_m^i = l_0^i \times x_0$ with $x_0 = 2.2$, and the source does not state how the two senses of $x_0$
 are related. The source adds membrane viscosity through dissipative and random forces on each spring (its
