@@ -49,10 +49,12 @@ the degenerate principal series used, each with a precise statement and the sour
 
 ## Depends on
 
+
 - [Siegel Eisenstein series on unitary groups](siegel-eisenstein-series-on-unitary-groups.md), for $I_n(s, \chi_V)$, standard sections and $E(s, \Phi)$
 - [Splitting characters and the Weil representation of unitary dual pairs](weil-representation-of-unitary-dual-pairs.md), for Siegel–Weil sections
 - [Jacquet modules of the Weil representation and degenerate principal series](jacquet-modules-of-the-weil-representation.md), for the local structure of the degenerate principal series
 - [Weil's convergence criterion for theta integrals](weil-convergence-criterion.md), for the theta integral $I_V(\varphi)$ of the anisotropic space $V$ and its normalization, which the statements use
+- [Normalized global Siegel intertwining operator for quasi-split unitary groups](normalized-global-siegel-intertwiner.md)
 
 ## Proof depends on
 
@@ -60,6 +62,16 @@ the degenerate principal series used, each with a precise statement and the sour
 - [Eisenstein series and their meromorphic continuation](../automorphic-forms-on-reductive-groups/eisenstein-series.md), for the meromorphic global intertwining operator and the functional equation, before Yamana's normalization $M^\circ(s)$
 - [Meromorphic continuation of Hecke L-functions](../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/hecke-l-function-meromorphic-continuation.md), for the completed Hecke $L$-functions in $a(s)$ and $b(s)$
 - [Weil's convergence criterion for theta integrals](weil-convergence-criterion.md), for the convergence of $I_V(\varphi)$ for anisotropic $V$
+
+## Expansion
+
+The linked page defines the normalized global Siegel intertwining operator for quasi-split unitary groups and its Hecke factors. The remaining inputs are:
+
+- **Functional equation at the negative Siegel–Weil point.** For $0<m<n$, express the meromorphic functional equation using $h(t)=M^\circ(-t)f(-t)$ and establish the simple zero of $a/b$ at $s_0$. Prove that $h$ is holomorphic at $-s_0$ when the standard section specializes to the Siegel–Weil image of $V$ or of a coherent collection. Combine this regularity with the at-most-simple opposite-point pole to obtain Yamana’s signed residue formula (4.1), with its explicit nonzero scalar. The regularity assertion is at the negative input on these sections; it is not vanishing on arbitrary induced data or merely regularity at positive input.
+- **Matched first-term identity.** For $V'=V\oplus\mathbb H^{n-m}$, establish that $M^\circ(-s_0)$ sends $\Pi(V')$ onto $\Pi(V)$. For a holomorphic section with value in $\Pi(V')$ at $-s_0$, prove the residue formula under the matching condition $M^\circ(-s_0)f(-s_0)=f_\varphi(s_0)$. Its right side is a fixed nonzero scalar times the ordinary theta integral on the smaller anisotropic space $V$, not an ordinary theta integral on $V'$, for which $\dim V'-r_{V'}=n$. Establish the matching for the section produced by the functional equation and deduce proportionality at $s_0$.
+- **Rank-$m$ comparison.** For $0<m<n$, use $\beta=\operatorname{diag}(0,\beta_1)$ of rank $m$ to reduce the coefficient comparison to the smaller group and use a nonzero central coefficient to show that the special-value proportionality constant is $2$. This is not a determination of the residue constant $c_0$ as $2$.
+- **Central case.** For $m=n$, use holomorphy at $0$, not an opposite-point residue. Record the global multiplicity bound, including zero multiplicity for incoherent collections, and explain the factorization of both maps through the relevant global constituent. Use the nonvanishing and equality of the rank-$n$ Fourier coefficients with the prescribed factor to obtain $E(0,f_\varphi)=2I_V(\varphi)$.
+- **Local structure.** Specify the local Siegel–Weil images as submodules, the smaller image as the irreducible quotient of the larger-space image at the opposite parameter, and the archimedean multiplicity-freeness of $K$-types used to place the reflected section in the larger image. These local assertions are separate from the global multiplicity bound.
 
 ## Sources
 
