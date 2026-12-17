@@ -37,6 +37,17 @@ Its proof uses the inputs listed under Expansion.
 
 ## Expansion
 
+- Define, for $a,b\in X$, $g_{a,b}$ as the smooth function on $X\setminus\{a,b\}$ with $d{*}d\,g_{a,b}=\delta_a-\delta_b$ and $\int g_{a,b}\,\mu=0$, and $g_{a,\mu}(x)=\int_{b\in X\setminus\{x\}}g_{a,b}(x)\,\mu(b)$ (Bruin, 2014, Appendix, p. 127).
+- Prove that $d{*}d\,g_{a,\mu}=\delta_a-\mu$ and $\int g_{a,\mu}\,\mu=0$, so that $2\pi g_{a,\mu}(b)=\mathrm{gr}_\mu(a,b)$ (stated without proof in Bruin, 2014, Appendix, p. 127).
+- Prove that for every real harmonic function $g$ on the annulus $A=U^{r_4}\setminus\overline{U^{r_2}}$ of a chart with $\lVert dg\rVert_A$ finite, $\max_{|z|=r_3}g-\min_{|z|=r_3}g\le\frac{2\sqrt\pi}{r_4-r_2}\lVert dg\rVert_A$, where $r_3=(r_2+r_4)/2$ (Bruin, 2014, Appendix, Lemma A.1 and its proof, p. 128).
+- Prove that for $a,b\in U^{r_1}$ there is a smooth function $\tilde g_{a,b}$ on $X$, unique up to an additive constant, with $d{*}d\,\tilde g_{a,b}=d{*}d(\chi^c f_{a,b})$ on $U$ and $0$ off $U$, and $\lVert d\tilde g_{a,b}\rVert_A\le\lVert d(\chi^c f_{a,b})\rVert_A$ (Bruin, 2014, Appendix, Lemma A.2 and its proof, pp. 129–130).
+- Prove that $\max_X\tilde g_{a,b}-\min_X\tilde g_{a,b}\le c_3(r_1,r_2,r_4,\lambda)$ for an explicit constant $c_3$, where $\lambda=\max_{r_2\le r\le r_4}|\tilde\chi'(r)|$ (Bruin, 2014, Appendix, Lemma A.3 and its proof, pp. 130–133).
+- Prove that for $a,b\in U^{r_1}$, $\max_X|g_{a,b}-l_a+l_b|<c_4(r_1,r_2,r_4,\lambda,c_1)$ for an explicit constant $c_4$, where $l_a=(\chi/2\pi)\log|z-z(a)|$ on $U$ and $0$ off $U$ (Bruin, 2014, Appendix, Lemma A.4 and its proof, pp. 133–135).
+- Prove that for $a,b\in X$ and indices $j,k$ with $a\in U_j^{r_1}$ and $b\in U_k^{r_1}$, $\sup_X\bigl(g_{a,b}-l^{(j)}_a+l^{(k)}_b\bigr)\le c_5(r_1,r_2,r_4,\lambda,n,c_1,M)$ for an explicit constant $c_5$ (Bruin, 2014, Appendix, Lemma A.5 and its proof, pp. 135–136).
+- Prove that, for a continuous partition of unity subordinate to $\{U_j^{r_1}\}$, the bound of the previous step integrates against $\mu$ to a bound on $\sup_X\bigl(g_{a,\mu}-l^{(j)}_a\bigr)$ and then on $\sup g_{a,\mu}$ (Bruin, 2014, Appendix, proof of Theorem 3.1.2, pp. 136–137).
+- Prove that with $r_2=0.39+0.61r_1$ and $r_1>\frac12$, $c_5\le\frac{52.4\,n}{(1-r_1)^{3/2}}\log\frac1{1-r_1}+1.60\,n\,c_1+\frac{n-1}{2\pi}\log M$ (stated without proof in Bruin, 2014, Appendix, proof of Theorem 3.1.2, p. 137).
+- Prove that, for every index $j$ and all $x\ne y$ in $U_j^{r_1}$, the bounds on $g_{a,\mu}-l^{(j)}_a$ give the bound on $\bigl|\mathrm{gr}_X(x,y)-\log|z_j(x)-z_j(y)|\bigr|$ (stated without proof in Bruin, 2014, Appendix, proof of Theorem 3.1.2, p. 137).
+
 A good expansion follows Bruin's appendix: the functions $g_{a,b}$ and $g_{a,\mu}$ with
 $2\pi g_{a,\mu}(b) = \mathrm{gr}_\mu(a, b)$ (p. 127); Lemma A.1, on real harmonic functions on the
 annulus $U^{r_4} \setminus U^{r_2}$ of a chart (p. 128); the smooth functions $\tilde g_{a,b}$ of Lemma A.2
