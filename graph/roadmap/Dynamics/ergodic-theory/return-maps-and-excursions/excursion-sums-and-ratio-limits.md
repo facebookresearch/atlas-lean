@@ -4,17 +4,17 @@ Let $T$ preserve a $\sigma$-finite measure $\mu$ and be conservative and ergodic
 
 ## Expansion
 
-- Prove that the successive return times to $A$ satisfy $r_0=0$ and $r_{k+1}-r_k=r\circ I^k$ on $A$ for every $k\ge0$, where $I$ is the induced map and $r$ the first return time (Zweimüller, Section 3, (3.6), p. 14).
-- Prove that if $a\in A$ and $r_k(a)<n\le r_{k+1}(a)$ for some $k\ge0$, then $N_n(a)=k+1$ (Zweimüller, Section 3, proof of Theorem 3(iii), p. 15).
-- Prove that if $B\subseteq A$ is measurable, $a\in A$ and $r_k(a)<n\le r_{k+1}(a)$ for some $k\ge0$, then $S_n1_B(a)=\sum_{j=0}^{k}1_B(I^ja)$ (not covered in Zweimüller, Section 3, p. 15).
-- Prove that for nonnegative $f\in L^1(\mu)$, with $r_m$ the time of the $m$th return to $A$, $S_{r_m}f/m\to(\int_X f\,d\mu)/\mu(A)$ for almost every point of $A$ (Zweimüller, Section 3, proof of Theorem 3(ii), (3.13), p. 15).
-- Prove that for nonnegative $f\in L^1(\mu)$, $S_nf/N_n\to(\int_X f\,d\mu)/\mu(A)$ for almost every point of $A$ (Zweimüller, Section 3, proof of Theorem 3(iii), pp. 15–16).
-- Prove that for nonnegative $f\in L^1(\mu)$ the convergence $S_nf/N_n\to(\int_X f\,d\mu)/\mu(A)$ holds for almost every point of $X$ (Zweimüller, Section 3, proof of Theorem 3(i), p. 15).
-- Prove that for real $f\in L^1(\mu)$ the sum of $f$ over one excursion from $A$ is integrable on $A$, being dominated by the sum of $|f|$ over that excursion (not covered in Zweimüller, Section 3, Lemma 2, pp. 14–15).
-- Prove that for real $f\in L^1(\mu)$, $S_nf/N_n\to(\int_X f\,d\mu)/\mu(A)$ for almost every point of $X$ (not covered in Zweimüller, Section 3, Theorem 3, p. 13).
-- Prove that if real sequences satisfy $u_n\to u$ and $v_n\to v$ with $v\ne0$, then $v_n\ne0$ for all large $n$ and $u_n/v_n\to u/v$ (not covered in Zweimüller, Section 3, Theorem 3, p. 13).
+- Prove that the successive return times to $A$ satisfy $r_0=0$ and $r_{k+1}-r_k=r\circ I^k$ on $A$ for every $k\ge0$, where $I$ is the induced map and $r$ the first return time (Zweimüller, 2009, Section 3, (3.6), p. 14).
+- Prove that if $a\in A$ and $r_k(a)<n\le r_{k+1}(a)$ for some $k\ge0$, then $N_n(a)=k+1$ (Zweimüller, 2009, Section 3, proof of Theorem 3(iii), p. 15).
+- Prove that if $B\subseteq A$ is measurable, $a\in A$ and $r_k(a)<n\le r_{k+1}(a)$ for some $k\ge0$, then $S_n1_B(a)=\sum_{j=0}^{k}1_B(I^ja)$ (not covered in Zweimüller, 2009, Section 3, p. 15).
+- Prove that for nonnegative $f\in L^1(\mu)$, with $r_m$ the time of the $m$th return to $A$, $S_{r_m}f/m\to(\int_X f\,d\mu)/\mu(A)$ for almost every point of $A$ (Zweimüller, 2009, Section 3, proof of Theorem 3(ii), (3.13), p. 15).
+- Prove that for nonnegative $f\in L^1(\mu)$, $S_nf/N_n\to(\int_X f\,d\mu)/\mu(A)$ for almost every point of $A$ (Zweimüller, 2009, Section 3, proof of Theorem 3(iii), pp. 15–16).
+- Prove that for nonnegative $f\in L^1(\mu)$ the convergence $S_nf/N_n\to(\int_X f\,d\mu)/\mu(A)$ holds for almost every point of $X$ (Zweimüller, 2009, Section 3, proof of Theorem 3(i), p. 15).
+- Prove that for real $f\in L^1(\mu)$ the sum of $f$ over one excursion from $A$ is integrable on $A$, being dominated by the sum of $|f|$ over that excursion (not covered in Zweimüller, 2009, Section 3, Lemma 2, pp. 14–15).
+- Prove that for real $f\in L^1(\mu)$, $S_nf/N_n\to(\int_X f\,d\mu)/\mu(A)$ for almost every point of $X$ (not covered in Zweimüller, 2009, Section 3, Theorem 3, p. 13).
+- Prove that if real sequences satisfy $u_n\to u$ and $v_n\to v$ with $v\ne0$, then $v_n\ne0$ for all large $n$ and $u_n/v_n\to u/v$ (not covered in Zweimüller, 2009, Section 3, Theorem 3, p. 13).
 - Prove that when $\mu$ is a probability measure the ratio limit follows from the two pointwise ergodic limits of $S_nf/n$ and $S_ng/n$ (stated without proof in Orsay M2 ergodic theory homework 2024–25, Part II(1), p. 1).
-- Prove that real sequences $u_n,v_n$ with $u_n\to0$ and $v_n\to0$ need not have $u_n/v_n$ convergent (not covered in Zweimüller, Section 3, Theorem 3, p. 13).
+- Prove that real sequences $u_n,v_n$ with $u_n\to0$ and $v_n\to0$ need not have $u_n/v_n$ convergent (not covered in Zweimüller, 2009, Section 3, Theorem 3, p. 13).
 
 ## Depends on
 

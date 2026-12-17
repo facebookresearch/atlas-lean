@@ -15,10 +15,10 @@ $$
 
 ## Expansion
 
-- Prove that the orbit segment with indices $0,\ldots,\varphi_m(y)-1$ partitions into $m$ excursions of lengths $\varphi(T_Y^jy)$, $0\le j<m$, for almost every $y\in Y$ (Zweimüller, Section 3, proof of Lemma 2(i), p. 14).
-- Prove that $\mu(B)=\sum_{n=0}^{\infty}\mu(Y\cap\{\varphi>n\}\cap T^{-n}B)$ for every measurable $B\subseteq X$ (used without proof in Zweimüller, Section 3, proof of Lemma 2(ii), p. 15).
-- Prove that $\int_Y(1_B)_Y\,d\mu=\sum_{n=0}^{\infty}\int_Y1_{\{\varphi>n\}}(y)1_B(T^ny)\,d\mu(y)$ for every measurable $B\subseteq X$ (Zweimüller, Section 3, proof of Lemma 2(ii), p. 15).
-- Prove that the integral identity for indicators extends to every nonnegative measurable $f:X\to[0,\infty]$ (stated without proof in Zweimüller, Section 3, proof of Lemma 2, p. 15).
+- Prove that the orbit segment with indices $0,\ldots,\varphi_m(y)-1$ partitions into $m$ excursions of lengths $\varphi(T_Y^jy)$, $0\le j<m$, for almost every $y\in Y$ (Zweimüller, 2009, Section 3, proof of Lemma 2(i), p. 14).
+- Prove that $\mu(B)=\sum_{n=0}^{\infty}\mu(Y\cap\{\varphi>n\}\cap T^{-n}B)$ for every measurable $B\subseteq X$ (used without proof in Zweimüller, 2009, Section 3, proof of Lemma 2(ii), p. 15).
+- Prove that $\int_Y(1_B)_Y\,d\mu=\sum_{n=0}^{\infty}\int_Y1_{\{\varphi>n\}}(y)1_B(T^ny)\,d\mu(y)$ for every measurable $B\subseteq X$ (Zweimüller, 2009, Section 3, proof of Lemma 2(ii), p. 15).
+- Prove that the integral identity for indicators extends to every nonnegative measurable $f:X\to[0,\infty]$ (stated without proof in Zweimüller, 2009, Section 3, proof of Lemma 2, p. 15).
 
 ## Depends on
 
