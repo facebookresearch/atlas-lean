@@ -14,3 +14,7 @@ Unification of simply typed λ-terms up to β-conversion, graded by the order of
 - [Second-order unification with one function variable occurring at most twice is undecidable](second-order-unification-with-one-function.md)
 - [Associative second-order unification with one function variable and no first-order variables is undecidable](associative-second-order-ground-unification-is.md)
 - [The labelled ground-rule family used in rigid reachability](labelled-ground-rule-family-for-rigid-reachability.md)
+- [Finite bottom-up tree automata](bottom-up-tree-automaton.md)
+- [Constant relabelling preserves the two shifted-pairing reductions](constant-labels-preserve-reductions.md)
+- [Decomposition of the labelled rigid reachability constraint](labelled-constraint-decomposition.md)
+- [Solvability of the labelled constraint is equivalent to shifted pairing](labelled-constraint-solvability.md)

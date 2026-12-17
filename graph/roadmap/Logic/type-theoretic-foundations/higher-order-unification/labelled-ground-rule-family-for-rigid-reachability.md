@@ -21,12 +21,18 @@ The instance is the single [rigid reachability constraint](rigid-reachability-pr
 
 ## Depends on
 
+
 - [Rigid reachability with a single grounding substitution](rigid-reachability-problems.md).
 - The two fixed ranked automata and two ground systems of Lemma 1 in the source, including their constant signatures and final states. They are construction parameters, not arbitrary interchangeable automata in the undecidability result.
+- [Finite bottom-up tree automata](bottom-up-tree-automaton.md)
 
 ## Proof depends on
 
 None.
+
+## Expansion
+
+The fixed construction parameters still require the effective construction of the two automata and two ground rewrite systems, together with the proof that deciding their shifted-pairing condition is undecidable (Lemma 1). Figure 1 sketches how the systems check a computation, but §3 cites Gurevich and Veanes for the lemma itself. Given those parameters, [constant relabelling](constant-labels-preserve-reductions.md), [constraint decomposition](labelled-constraint-decomposition.md), and [the solvability equivalence](labelled-constraint-solvability.md) cover Lemmas 2–4.
 
 ## Sources
 
