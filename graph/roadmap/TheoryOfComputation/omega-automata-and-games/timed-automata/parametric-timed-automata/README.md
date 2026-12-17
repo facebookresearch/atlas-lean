@@ -16,3 +16,7 @@ Timed automata with parameters in place of constants: emptiness and universality
 - [Language emptiness of parametric timed automata with one integer parameter and three clocks is undecidable](language-emptiness-of-pta-with-one-integer.md)
 - [Language preservation for parametric event-recording automata is undecidable](language-preservation-for-parametric-event-recording-automata-is-undecidable.md)
 - [TCTL emptiness is undecidable for bounded parametric timed automata with parameters only in upper-bound invariants](tctl-emptiness-is-undecidable-for-bounded-parame.md)
+- [The increment gadget in the PTA EF-universality reduction](pta-universality-increment-gadget.md)
+- [An encodable increment completes with the updated counter values](pta-increment-normal-exit.md)
+- [The increment error edge has a non-strict threshold](pta-increment-error-exit.md)
+- [Direct error reachability at the initial location of the EF reduction](pta-universality-initial-error-edges.md)

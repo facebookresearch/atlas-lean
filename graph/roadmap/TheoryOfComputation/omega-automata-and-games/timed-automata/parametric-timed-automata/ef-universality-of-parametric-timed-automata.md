@@ -19,19 +19,21 @@ parameters, a class for which EF-emptiness is decidable. EF-universality is the 
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [The increment gadget in the PTA EF-universality reduction](pta-universality-increment-gadget.md)
+- [An encodable increment completes with the updated counter values](pta-increment-normal-exit.md)
+- [The increment error edge has a non-strict threshold](pta-increment-error-exit.md)
+- [Direct error reachability at the initial location of the EF reduction](pta-universality-initial-error-edges.md)
 
 ## Expansion
 
-The reduction is from the boundedness problem of two-counter machines (do the counters stay bounded along the computation
-from zero counters?), which is undecidable. It reuses the encoding of the counters by clocks and a parameter $a$ from the
-EF-emptiness proofs, without the final gadget, and adds an error location that the automaton can enter whenever $a$ is too
-large to encode a reached counter value $c$ (that is, $1 - a c < 0$); a second parameter $b$ keeps every reachable symbolic
-state integer-points. If a counter grows unbounded, every valuation $a > 0$ eventually overflows and reaches the error
-location; if the counters stay below $c$, the valuation $a = 1/(c + 1)$, $b = 1$ never does. So the error location is
-reachable for all valuations exactly when the counters are unbounded. A good expansion adds and links a page for the
-undecidability of the boundedness problem of two-counter machines.
+The reduction starts from the undecidability of deciding whether the two counters stay bounded along the deterministic computation from both counters zero. This premise needs a proof source: the proof of Theorem 4.12 invokes Minsky rather than proving the boundedness result.
+
+The increment pages give the gadget and its exit conditions, and the initial-error page handles $a=0$ or $b<1$. Complete the simulation argument for $0<a\le 1$ and $b=1$: verify that initialization produces $(x,y,z)=(0,1,1)$, that the reused zero-test and decrement gadget from Theorem 4.3 preserves the encoding $(0,1-ac_1,1-ac_2)$ at instruction boundaries, and that the construction stops the simulated halting computation at its halting location without the EF-emptiness final gadget. Use these facts to justify that successful instruction traversals follow the machine computation and that departures from the simulation do not create other routes to the error location.
+
+Then establish the whole-run equivalence. If the counters are unbounded, for every remaining valuation a simulation prefix reaches the first increment that would make an encoded clock negative, and that gadget can take the error edge. If $c$ is the maximum counter value of a bounded computation, show that no run reaches the error location at $a=1/(c+1)$ and $b=1$: the direct initial edges are disabled, and all simulated increments stay strictly below the non-strict error threshold, at which equality would also enable the error edge when its other guard is satisfied. Finally, verify the integer-point property for all reachable symbolic states, including those reached by the initial and increment error edges, and justify the use of Lemma 3.4 to obtain integer clock coordinates from integer parameter coordinates where needed.
 
 ## Sources
 
