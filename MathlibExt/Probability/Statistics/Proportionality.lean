@@ -120,6 +120,16 @@ theorem proportionality_eq_neg_one_iff (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     rw [he, zero_div] at hs
     linarith
 
+omit [IsProbabilityMeasure μ] in
+/-- For positive variances, `x = √Var(A)` and `y = √Var(B)` are positive with `Var(A) = x²` and
+`Var(B) = y²`; the slope `√(Var(B) / Var(A))` is `y / x` and the quotient `pearsonRatio μ A B` is
+`cov(A, B) / (x y)`. -/
+private theorem exists_sd_pair (hu : 0 < Var[A; μ]) (hv : 0 < Var[B; μ]) :
+    ∃ x y : ℝ, 0 < x ∧ 0 < y ∧ Var[A; μ] = x ^ 2 ∧ Var[B; μ] = y ^ 2 ∧
+      √(Var[B; μ] / Var[A; μ]) = y / x ∧ pearsonRatio μ A B = cov[A, B; μ] / (x * y) :=
+  ⟨√Var[A; μ], √Var[B; μ], Real.sqrt_pos.2 hu, Real.sqrt_pos.2 hv, (Real.sq_sqrt hu.le).symm,
+    (Real.sq_sqrt hv.le).symm, Real.sqrt_div hv.le (Var[A; μ]), rfl⟩
+
 /-- Proposition 1(ii): for square-integrable real variables on a probability space with both
 variances positive, let `r` be their Pearson correlation and `β = √(Var(B) / Var(A))` their
 unsigned standard deviation ratio. Then the proportionality coefficient is `2r / (β + 1/β)`. -/
@@ -128,14 +138,8 @@ theorem proportionality_pearson_formula (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     let β := √(Var[B; μ] / Var[A; μ])
     proportionality μ A B = 2 * pearsonRatio μ A B / (β + 1 / β) := by
   dsimp only
-  rw [proportionality_covariance_formula hA hB, pearsonRatio, populationSD, populationSD,
-    Real.sqrt_div hv.le]
-  set x := √Var[A; μ]
-  set y := √Var[B; μ]
-  have hx : 0 < x := Real.sqrt_pos.2 hu
-  have hy : 0 < y := Real.sqrt_pos.2 hv
-  rw [← Real.sq_sqrt hu.le, ← Real.sq_sqrt hv.le]
-  change 2 * _ / (x ^ 2 + y ^ 2) = 2 * (_ / (x * y)) / (y / x + 1 / (y / x))
+  obtain ⟨x, y, hx, hy, hxA, hyB, hβ, hr⟩ := exists_sd_pair hu hv
+  rw [proportionality_covariance_formula hA hB, hβ, hr, hxA, hyB]
   field_simp
   ring
 
@@ -147,13 +151,8 @@ theorem variance_sub_div_pearson_formula (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     let β := √(Var[B; μ] / Var[A; μ])
     Var[A - B; μ] / Var[A; μ] = 1 + β ^ 2 - 2 * β * pearsonRatio μ A B := by
   dsimp only
-  rw [variance_sub hA hB, pearsonRatio, populationSD, populationSD, Real.sqrt_div hv.le]
-  set x := √Var[A; μ]
-  set y := √Var[B; μ]
-  have hx : 0 < x := Real.sqrt_pos.2 hu
-  have hy : 0 < y := Real.sqrt_pos.2 hv
-  rw [← Real.sq_sqrt hu.le, ← Real.sq_sqrt hv.le]
-  change (x ^ 2 - 2 * _ + y ^ 2) / x ^ 2 = 1 + (y / x) ^ 2 - 2 * (y / x) * (_ / (x * y))
+  obtain ⟨x, y, hx, hy, hxA, hyB, hβ, hr⟩ := exists_sd_pair hu hv
+  rw [variance_sub hA hB, hβ, hr, hxA, hyB]
   field_simp
   ring
 
@@ -224,6 +223,18 @@ theorem proportionality_add_sub_slope_formula (hA : MemLp A 2 μ) (hB : MemLp B 
 
 variable {X Y : Ω → ℝ}
 
+omit [IsProbabilityMeasure μ] in
+/-- If `exp (L ω) = Z ω` almost everywhere, then `L` is almost everywhere equal to a constant if
+and only if `Z` is almost everywhere equal to a positive constant. -/
+private theorem exists_ae_eq_const_iff_of_exp {L Z : Ω → ℝ}
+    (hLZ : ∀ᵐ ω ∂μ, Real.exp (L ω) = Z ω) :
+    (∃ c : ℝ, ∀ᵐ ω ∂μ, L ω = c) ↔ ∃ k : ℝ, 0 < k ∧ ∀ᵐ ω ∂μ, Z ω = k := by
+  refine ⟨fun ⟨c, hc⟩ ↦ ⟨Real.exp c, Real.exp_pos c, ?_⟩, fun ⟨k, _, hk⟩ ↦ ⟨Real.log k, ?_⟩⟩
+  · filter_upwards [hLZ, hc] with ω hl he
+    rw [← hl, he]
+  · filter_upwards [hLZ, hk] with ω hl he
+    rw [← he, ← hl, Real.log_exp]
+
 /-- On a probability space, suppose `X` and `Y` are almost surely positive, their logarithms are
 square-integrable, and `Var(log X) + Var(log Y) > 0`. The proportionality coefficient of their
 logs is `1` if and only if there is a single `k > 0` such that `X / Y = k` almost surely. -/
@@ -233,17 +244,9 @@ theorem proportionality_log_eq_one_iff
     (h : 0 < Var[Real.log ∘ X; μ] + Var[Real.log ∘ Y; μ]) :
     proportionality μ (Real.log ∘ X) (Real.log ∘ Y) = 1 ↔
       ∃ k : ℝ, 0 < k ∧ ∀ᵐ ω ∂μ, X ω / Y ω = k := by
-  rw [proportionality_eq_one_iff hA hB h]
-  constructor
-  · rintro ⟨c, hc⟩
-    refine ⟨Real.exp c, Real.exp_pos c, ?_⟩
-    filter_upwards [hX, hY, hc] with ω hx hy he
-    simpa only [Function.comp_apply, Real.exp_sub, Real.exp_log hx, Real.exp_log hy]
-      using congrArg Real.exp he
-  · rintro ⟨k, _, hk⟩
-    refine ⟨Real.log k, ?_⟩
-    filter_upwards [hX, hY, hk] with ω hx hy he
-    simpa only [Function.comp_apply, Real.log_div hx.ne' hy.ne'] using congrArg Real.log he
+  refine (proportionality_eq_one_iff hA hB h).trans (exists_ae_eq_const_iff_of_exp ?_)
+  filter_upwards [hX, hY] with ω hx hy
+  simp only [Function.comp_apply, Real.exp_sub, Real.exp_log hx, Real.exp_log hy]
 
 /-- On a probability space, suppose `X` and `Y` are almost surely positive, their logarithms are
 square-integrable, and `Var(log X) + Var(log Y) > 0`. The proportionality coefficient of their
@@ -254,17 +257,9 @@ theorem proportionality_log_eq_neg_one_iff
     (h : 0 < Var[Real.log ∘ X; μ] + Var[Real.log ∘ Y; μ]) :
     proportionality μ (Real.log ∘ X) (Real.log ∘ Y) = -1 ↔
       ∃ k : ℝ, 0 < k ∧ ∀ᵐ ω ∂μ, X ω * Y ω = k := by
-  rw [proportionality_eq_neg_one_iff hA hB h]
-  constructor
-  · rintro ⟨c, hc⟩
-    refine ⟨Real.exp c, Real.exp_pos c, ?_⟩
-    filter_upwards [hX, hY, hc] with ω hx hy he
-    simpa only [Function.comp_apply, Real.exp_add, Real.exp_log hx, Real.exp_log hy]
-      using congrArg Real.exp he
-  · rintro ⟨k, _, hk⟩
-    refine ⟨Real.log k, ?_⟩
-    filter_upwards [hX, hY, hk] with ω hx hy he
-    simpa only [Function.comp_apply, Real.log_mul hx.ne' hy.ne'] using congrArg Real.log he
+  refine (proportionality_eq_neg_one_iff hA hB h).trans (exists_ae_eq_const_iff_of_exp ?_)
+  filter_upwards [hX, hY] with ω hx hy
+  simp only [Function.comp_apply, Real.exp_add, Real.exp_log hx, Real.exp_log hy]
 
 omit [IsProbabilityMeasure μ] in
 /-- For any measure, if the amounts `X`, `Y` and their shared divisor `Z` are almost everywhere

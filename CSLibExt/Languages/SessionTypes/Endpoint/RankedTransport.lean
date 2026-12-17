@@ -25,6 +25,15 @@ namespace Cslib.SessionTypes.Endpoint
 
 open PiCalculus
 
+/-- Rekeying commutes with inserting a key: if `f` is injective on the keys of `Δ` and on
+the keys of `Δ.insert e c`, then rekeying `Δ.insert e c` by `f` inserts `c` at `f e` into
+the rekeyed `Δ`. -/
+private theorem Context.rekey_insert_of_injOn {f : Key → Key} {Δ : Context} {e : Key}
+    {c : Capability} (hΔ : Set.InjOn f {x | x ∈ Δ}) (hI : Set.InjOn f {x | x ∈ Δ.insert e c}) :
+    Context.rekey f (Δ.insert e c) hI = (Context.rekey f Δ hΔ).insert (f e) c :=
+  Context.rekey_insert hΔ hI fun _ hx _ hy hxy =>
+    hI (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) hxy
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem ranked_out_name {n m : Nat} {Δ : Context} {e : Key}
     {c : Capability} {s : Protocol} {b : Name} {p : Proc} {f : Name → Name}
@@ -42,10 +51,7 @@ private theorem ranked_out_name {n m : Nat} {Δ : Context} {e : Key}
   · exact hs
   · exact hscope _ ha
   · exact hscope _ hb
-  · have hU : Set.InjOn (Key.mapName f) {d | d = e ∨ d ∈ Δ} := by
-      intro x hx y hy hxy
-      exact hi (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) hxy
-    rw [← Context.rekey_insert hf hi hU]
+  · rw [← Context.rekey_insert_of_injOn hf hi]
     exact hp
 
 set_option backward.isDefEq.respectTransparency false in
@@ -66,10 +72,7 @@ private theorem ranked_inp_name {n m : Nat} {Δ : Context} {e : Key}
   · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
   · exact hs
   · exact hscope _ ha
-  · have hU : Set.InjOn (Key.mapName f) {d | d = e ∨ d ∈ Δ} := by
-      intro x hx y hy hxy
-      exact hi (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) hxy
-    rw [← Context.rekey_insert hf hi hU, ← Context.rekey_under_lift hi hu]
+  · rw [← Context.rekey_insert_of_injOn hf hi, ← Context.rekey_under_lift hi hu]
     exact hp
 
 set_option backward.isDefEq.respectTransparency false in
@@ -97,10 +100,7 @@ private theorem ranked_out_endpoint {n m k : Nat} {Δ : Context} {e d : Key}
   · exact hscope _ ha
   · exact hscope _ hb
   · have hm := Finmap.mem_of_lookup_eq_some hd
-    have hU : Set.InjOn (Key.mapName f) {a | a = e ∨ a ∈ Δ.erase d} := by
-      intro x hx y hy hxy
-      exact hi (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) hxy
-    rw [← Context.rekey_erase hm hf hE, ← Context.rekey_insert hE hi hU]
+    rw [← Context.rekey_erase hm hf hE, ← Context.rekey_insert_of_injOn hE hi]
     exact hp
 
 set_option backward.isDefEq.respectTransparency false in
@@ -125,15 +125,8 @@ private theorem ranked_inp_endpoint {n m k : Nat} {Δ : Context} {e : Key}
   · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
   · exact hs
   · exact hscope _ ha
-  · have hU : Set.InjOn (Key.mapName f) {a | a = e ∨ a ∈ Δ} := by
-      intro x hx y hy hxy
-      exact hi (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) hxy
-    have hUR : Set.InjOn (Key.mapName (under f))
-        {a | a = (⟨.var 0, r⟩ : Key) ∨ a ∈ Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)} := by
-      intro x hx y hy hxy
-      exact hR (Finmap.mem_insert.mpr hx) (Finmap.mem_insert.mpr hy) hxy
-    rw [← Context.rekey_insert hf hi hU, ← Context.rekey_under_lift hi hu]
-    have heq := Context.rekey_insert hu hR hUR
+  · rw [← Context.rekey_insert_of_injOn hf hi, ← Context.rekey_under_lift hi hu]
+    have heq := Context.rekey_insert_of_injOn hu hR
     have hfix : Key.mapName (under f) (⟨.var 0, r⟩ : Key) = ⟨.var 0, r⟩ := rfl
     rw [hfix] at heq
     rw [← heq]

@@ -79,6 +79,24 @@ noncomputable def isingCutMass (beta : ℝ) (J : Sym2 V → ℝ)
     gatedSourcePairSum G beta J ∅ ∅
       (fun m => notConnComp G m g = S)
 
+/-- Let `G` be a simple graph with decidable adjacency on a finite vertex type `V` with decidable
+equality. If each term `c S` is the gated sum over pairs of currents with respective source sets `A`
+and `B` whose combined current `m` satisfies `notConnComp G m g = S` and `o ∈ notConnComp G m g`,
+then `∑ S, c S` is the sum over pairs of currents with source sets `A` and `B` whose combined
+current disconnects `o` and `g`. -/
+private lemma sum_eq_sourcePairDisconnSum_of_term (beta : ℝ) (J : Sym2 V → ℝ)
+    (A B : Finset V) (o g : V) (c : Finset V → ℝ)
+    (hterm : ∀ S, c S = gatedSourcePairSum G beta J A B
+      (fun m => notConnComp G m g = S ∧ o ∈ notConnComp G m g)) :
+    ∑ S, c S = sourcePairDisconnSum G beta J A B o g := by
+  classical
+  have hmem (m : Current V) : o ∈ notConnComp G m g ↔ ¬ CurrentConnected G m o g :=
+    (mem_notConnComp G).trans
+      ⟨fun h hconn => h hconn.symm, fun h hconn => h hconn.symm⟩
+  rw [Finset.sum_congr rfl fun S _ => hterm S, ← gatedSourcePairSum_partition]
+  unfold gatedSourcePairSum sourcePairDisconnSum
+  simp only [hmem]
+
 lemma sum_cutMassNumerator_eq_sourcePairDisconn (beta : ℝ)
     (J : Sym2 V → ℝ) (o g : V) :
     (∑ S : Finset V,
@@ -88,58 +106,18 @@ lemma sum_cutMassNumerator_eq_sourcePairDisconn (beta : ℝ)
       else 0) =
       sourcePairDisconnSum G beta J ∅ ∅ o g := by
   classical
-  let P : Current V → Prop := fun m => ¬ CurrentConnected G m o g
-  let f : Current V → Finset V := fun m => notConnComp G m g
-  have hterm (S : Finset V) :
-      (if o ∈ S then gatedSourcePairSum G beta J ∅ ∅ (fun m => f m = S) else 0) =
-        gatedSourcePairSum G beta J ∅ ∅ (fun m => f m = S ∧ P m) := by
-    by_cases hoS : o ∈ S
-    · rw [ite_eq_left hoS]
-      apply gatedSourcePairSum_congr_sources
-      intro p q _ _
-      let m := ofEdgeFun G (fun e => p e + q e)
-      constructor
-      · intro hm
-        refine ⟨hm, ?_⟩
-        have hmem : o ∈ f m := by rw [hm]; exact hoS
-        have hnot : ¬ CurrentConnected G m g o :=
-          (mem_notConnComp G).mp hmem
-        exact fun hconn => hnot hconn.symm
-      · exact fun hm => hm.1
-    · rw [ite_eq_right hoS]
-      have hc := gatedSourcePairSum_congr_sources G beta J ∅ ∅
-        (fun m => f m = S ∧ P m) (fun _ => False) (fun p q _ _ => by
-          let m := ofEdgeFun G (fun e => p e + q e)
-          constructor
-          · rintro ⟨hm, hP⟩
-            have hnot : ¬ CurrentConnected G m g o :=
-              fun hconn => hP hconn.symm
-            have hmem : o ∈ f m := (mem_notConnComp G).mpr hnot
-            apply hoS
-            rw [← hm]
-            exact hmem
-          · simp)
-      rw [hc]
-      simp [gatedSourcePairSum]
-  calc
-    (∑ S : Finset V,
-        if o ∈ S then
-          gatedSourcePairSum G beta J ∅ ∅
-            (fun m => notConnComp G m g = S)
-        else 0) =
-        ∑ S : Finset V,
-          gatedSourcePairSum G beta J ∅ ∅
-            (fun m => f m = S ∧ P m) := by
-      apply Finset.sum_congr rfl
-      intro S _
-      simpa [f] using hterm S
-    _ = gatedSourcePairSum G beta J ∅ ∅ P :=
-      (gatedSourcePairSum_partition G beta J ∅ ∅ P f).symm
-    _ = sourcePairDisconnSum G beta J ∅ ∅ o g := by
-      unfold gatedSourcePairSum sourcePairDisconnSum P
-      apply tsum_congr
-      rintro ⟨p, q⟩
-      rfl
+  refine sum_eq_sourcePairDisconnSum_of_term G beta J ∅ ∅ o g _ fun S => ?_
+  by_cases hoS : o ∈ S
+  · rw [ite_eq_left hoS]
+    apply gatedSourcePairSum_congr_sources
+    intro p q _ _
+    exact ⟨fun hm => ⟨hm, hm ▸ hoS⟩, fun hm => hm.1⟩
+  · rw [ite_eq_right hoS]
+    have hc := gatedSourcePairSum_congr_sources G beta J ∅ ∅
+      (fun m => notConnComp G m g = S ∧ o ∈ notConnComp G m g) (fun _ => False)
+      (fun p q _ _ => ⟨fun ⟨hm, ho⟩ => hoS (hm ▸ ho), False.elim⟩)
+    rw [hc]
+    simp [gatedSourcePairSum]
 
 lemma sum_isingCutMass_eq_one_sub_sq (beta : ℝ) (J : Sym2 V → ℝ)
     {o g : V} (hog : o ≠ g) :
@@ -221,85 +199,41 @@ lemma sum_localCorr_mul_cutMassNumerator_eq_sourcePairDisconn
       else 0) =
       sourcePairDisconnSum G beta J {o, x} ∅ o g := by
   classical
-  let P : Current V → Prop := fun m => ¬ CurrentConnected G m o g
-  let f : Current V → Finset V := fun m => notConnComp G m g
-  have hterm (S : Finset V) :
-      (if o ∈ S ∧ x ∈ S ∧ g ∉ S then
-          expectationJ G beta (couplingIn J S) {o, x} *
-            gatedSourcePairSum G beta J ∅ ∅ (fun m => f m = S)
-        else 0) =
-        gatedSourcePairSum G beta J {o, x} ∅ (fun m => f m = S ∧ P m) := by
-    by_cases hgood : o ∈ S ∧ x ∈ S ∧ g ∉ S
-    · rw [ite_eq_left hgood]
-      change
-        expectationJ G beta (couplingIn J S) {o, x} *
-            gatedSourcePairSum G beta J ∅ ∅
-              (fun m => notConnComp G m g = S) = _
-      rw [← claim2_ising_gated G beta J S g o x hgood.2.2 hgood.1 hgood.2.1]
-      apply gatedSourcePairSum_congr_sources
-      intro p q hp hq
-      let m := ofEdgeFun G (fun e => p e + q e)
-      constructor
-      · intro hm
-        refine ⟨hm, ?_⟩
-        have hmem : o ∈ f m := by
-          change o ∈ notConnComp G m g
-          change notConnComp G m g = S at hm
-          rw [hm]
-          exact hgood.1
-        have hnot : ¬ CurrentConnected G m g o :=
-          (mem_notConnComp G).mp hmem
-        exact fun hconn => hnot hconn.symm
-      · exact fun hm => hm.1
-    · rw [ite_eq_right hgood]
-      have hc := gatedSourcePairSum_congr_sources G beta J {o, x} ∅
-        (fun m => f m = S ∧ P m) (fun _ => False) (fun p q hp hq => by
-          let m := ofEdgeFun G (fun e => p e + q e)
-          have hsrc : sources G m = {o, x} := by
-            dsimp [m]
-            rw [← ofEdgeFun_add G p q, sources_add, hp, hq]
-            simp
-          have hconnOX : CurrentConnected G m o x :=
-            currentConnected_of_sources_pair G (fun e => p e + q e) hox hsrc
+  refine sum_eq_sourcePairDisconnSum_of_term G beta J {o, x} ∅ o g _ fun S => ?_
+  by_cases hgood : o ∈ S ∧ x ∈ S ∧ g ∉ S
+  · rw [ite_eq_left hgood,
+      ← claim2_ising_gated G beta J S g o x hgood.2.2 hgood.1 hgood.2.1]
+    apply gatedSourcePairSum_congr_sources
+    intro p q _ _
+    exact ⟨fun hm => ⟨hm, hm ▸ hgood.1⟩, fun hm => hm.1⟩
+  · rw [ite_eq_right hgood]
+    have hc := gatedSourcePairSum_congr_sources G beta J {o, x} ∅
+      (fun m => notConnComp G m g = S ∧ o ∈ notConnComp G m g) (fun _ => False)
+      (fun p q hp hq => by
+        let m := ofEdgeFun G (fun e => p e + q e)
+        have hsrc : sources G m = {o, x} := by
+          dsimp [m]
+          rw [← ofEdgeFun_add G p q, sources_add, hp, hq]
+          simp
+        have hconnOX : CurrentConnected G m o x :=
+          currentConnected_of_sources_pair G (fun e => p e + q e) hox hsrc
+        constructor
+        · rintro ⟨hm, ho⟩
+          have hnotO : ¬ CurrentConnected G m g o := (mem_notConnComp G).mp ho
+          have hnotX : ¬ CurrentConnected G m g x := fun hgx =>
+            hnotO (CurrentConnected.trans G hgx hconnOX.symm)
+          have hx : x ∈ notConnComp G m g := (mem_notConnComp G).mpr hnotX
+          have hg : g ∉ notConnComp G m g := fun hgmem =>
+            (mem_notConnComp G).mp hgmem (CurrentConnected.refl G m g)
+          apply hgood
           constructor
-          · rintro ⟨hm, hP⟩
-            have hnotO : ¬ CurrentConnected G m g o :=
-              fun hconn => hP hconn.symm
-            have ho : o ∈ f m := (mem_notConnComp G).mpr hnotO
-            have hnotX : ¬ CurrentConnected G m g x := fun hgx =>
-              hnotO (CurrentConnected.trans G hgx hconnOX.symm)
-            have hx : x ∈ f m := (mem_notConnComp G).mpr hnotX
-            have hg : g ∉ f m := fun hgmem =>
-              (mem_notConnComp G).mp hgmem (CurrentConnected.refl G m g)
-            apply hgood
-            constructor
-            · rw [← hm]; exact ho
-            constructor
-            · rw [← hm]; exact hx
-            · rw [← hm]; exact hg
-          · simp)
-      rw [hc]
-      simp [gatedSourcePairSum]
-  calc
-    (∑ S : Finset V,
-        if o ∈ S ∧ x ∈ S ∧ g ∉ S then
-          expectationJ G beta (couplingIn J S) {o, x} *
-            gatedSourcePairSum G beta J ∅ ∅
-              (fun m => notConnComp G m g = S)
-        else 0) =
-        ∑ S : Finset V,
-          gatedSourcePairSum G beta J {o, x} ∅
-            (fun m => f m = S ∧ P m) := by
-      apply Finset.sum_congr rfl
-      intro S _
-      simpa [f] using hterm S
-    _ = gatedSourcePairSum G beta J {o, x} ∅ P :=
-      (gatedSourcePairSum_partition G beta J {o, x} ∅ P f).symm
-    _ = sourcePairDisconnSum G beta J {o, x} ∅ o g := by
-      unfold gatedSourcePairSum sourcePairDisconnSum P
-      apply tsum_congr
-      rintro ⟨p, q⟩
-      rfl
+          · rw [← hm]; exact ho
+          constructor
+          · rw [← hm]; exact hx
+          · rw [← hm]; exact hg
+        · simp)
+    rw [hc]
+    simp [gatedSourcePairSum]
 
 lemma sum_localCorr_mul_isingCutMass_eq_covariance
     (beta : ℝ) (J : Sym2 V → ℝ) {o x g : V}
@@ -449,6 +383,16 @@ noncomputable def ghostFreeFinsetEquiv :
       | none => simp [S.2]
       | some z => simp [T]; exact Finset.mem_preimage⟩
 
+/-- For a finite type `V` with decidable equality, a sum over the subsets `S` of `V ⊔ {ghost}`
+restricted to those not containing the ghost equals the sum over the subsets `T` of `V` evaluated at
+`T.map someEmb`. -/
+private lemma sum_ghostFree_eq_sum_map (F : Finset (Option V) → ℝ) :
+    (∑ S : Finset (Option V), if none ∉ S then F S else 0) =
+      ∑ T : Finset V, F (T.map someEmb) := by
+  rw [← Finset.sum_filter, Finset.sum_subtype (p := fun S => none ∉ S) _ (fun S => by simp)]
+  exact (Fintype.sum_equiv ghostFreeFinsetEquiv (fun T => F (T.map someEmb)) (fun S => F S.1)
+    (fun T => rfl)).symm
+
 lemma sum_baseCutMass_eq_one_sub_mag_sq (beta h : ℝ) (o : V) :
     (∑ T : Finset V, if o ∈ T then
       isingCutMass (withGhost G) beta
@@ -477,28 +421,6 @@ lemma sum_baseCutMass_eq_one_sub_mag_sq (beta h : ℝ) (o : V) :
       · simp [F, ho, isingCutMass_eq_zero_of_mem_root
           (withGhost G) beta (ghostCoupling h beta (fun _ => 1)) none S hgmem]
       · simp [F, ho]
-  have hsubtype :
-      (∑ S : Finset (Option V), if none ∉ S then F S else 0) =
-        ∑ S : {S : Finset (Option V) // none ∉ S}, F S.1 := by
-    rw [← Finset.sum_filter]
-    apply Finset.sum_subtype
-    intro S
-    simp
-  have hreindex :
-      (∑ T : Finset V, if o ∈ T then
-        isingCutMass (withGhost G) beta
-          (ghostCoupling h beta (fun _ => 1)) none (T.map someEmb)
-        else 0) =
-        ∑ S : {S : Finset (Option V) // none ∉ S}, F S.1 := by
-    apply Fintype.sum_equiv ghostFreeFinsetEquiv
-    intro T
-    simp only [ghostFreeFinsetEquiv]
-    change
-      (if o ∈ T then
-        isingCutMass (withGhost G) beta
-          (ghostCoupling h beta (fun _ => 1)) none (T.map someEmb)
-      else 0) = F (T.map someEmb)
-    by_cases ho : o ∈ T <;> simp [F, ho]
   have hdict := fgd_expectationJ_ghost_eq_odd G beta h ({o} : Finset V) (by simp)
   have hsource : insert none (({o} : Finset V).map someEmb) =
       ({some o, none} : Finset (Option V)) := by
@@ -506,7 +428,9 @@ lemma sum_baseCutMass_eq_one_sub_mag_sq (beta h : ℝ) (o : V) :
     cases z <;> simp [someEmb]
   rw [hsource] at hdict
   change (∑ S : Finset (Option V), F S) = _ at hghost
-  rw [hreindex, ← hsubtype, ← hrestrict, hghost, hdict]
+  rw [hrestrict, sum_ghostFree_eq_sum_map] at hghost
+  rw [← hdict, ← hghost]
+  exact Finset.sum_congr rfl fun T _ => by simp [F]
 
 lemma sum_localCorr_baseCutMass_eq_fieldCovariance
     (beta h : ℝ) {o x : V} (hox : o ≠ x) :
@@ -544,37 +468,10 @@ lemma sum_localCorr_baseCutMass_eq_fieldCovariance
     by_cases hg : none ∉ S <;>
       by_cases ho : some o ∈ S <;>
       by_cases hx : some x ∈ S <;> simp [F, hg, ho, hx]
-  have hsubtype :
-      (∑ S : Finset (Option V), if none ∉ S then F S else 0) =
-        ∑ S : {S : Finset (Option V) // none ∉ S}, F S.1 := by
-    rw [← Finset.sum_filter]
-    apply Finset.sum_subtype
-    intro S
-    simp
-  have hreindex :
-      (∑ T : Finset V,
-        if o ∈ T ∧ x ∈ T then
-          expectationJ G beta (couplingIn (fun _ => 1) T) {o, x} *
-            isingCutMass (withGhost G) beta
-              (ghostCoupling h beta (fun _ => 1)) none (T.map someEmb)
-        else 0) =
-        ∑ S : {S : Finset (Option V) // none ∉ S}, F S.1 := by
-    apply Fintype.sum_equiv ghostFreeFinsetEquiv
-    intro T
-    simp only [ghostFreeFinsetEquiv]
-    change
-      (if o ∈ T ∧ x ∈ T then
-        expectationJ G beta (couplingIn (fun _ => 1) T) {o, x} *
-          isingCutMass (withGhost G) beta
-            (ghostCoupling h beta (fun _ => 1)) none (T.map someEmb)
-      else 0) = F (T.map someEmb)
-    by_cases ho : o ∈ T <;> by_cases hx : x ∈ T
-    · simp [F, ho, hx, localCorr_fieldGhost_map_some G beta h T hox]
-    · simp [F, ho, hx]
-    · simp [F, ho, hx]
-    · simp [F, ho, hx]
-  rw [hreindex, ← hsubtype, ← hsplit]
-  exact hghost
+  rw [hsplit, sum_ghostFree_eq_sum_map] at hghost
+  rw [← hghost]
+  exact Finset.sum_congr rfl fun T _ => by
+    simp [F, localCorr_fieldGhost_map_some G beta h T hox]
 
 lemma normalizedDeltaLowerMass_fieldGhost (beta h : ℝ)
     {o x y : V} (hox : o ≠ x) :
@@ -610,40 +507,9 @@ lemma normalizedDeltaLowerMass_fieldGhost (beta h : ℝ)
     by_cases hoS : some o ∈ S <;> by_cases hxS : some x ∈ S <;>
       by_cases hyS : some y ∉ S <;> by_cases hgS : none ∉ S <;>
       simp [F, isingCutMass, Z, hoS, hxS, hyS, hgS]; ring
-  have hsubtype :
-      (∑ S : Finset (Option V), if none ∉ S then F S else 0) =
-        ∑ S : {S : Finset (Option V) // none ∉ S}, F S.1 := by
-    rw [← Finset.sum_filter]
-    apply Finset.sum_subtype
-    intro S
-    simp
-  have hreindex :
-      (∑ T : Finset V,
-        if o ∈ T ∧ x ∈ T ∧ y ∉ T then
-          expectationJ G beta (couplingIn (fun _ => 1) T) {o, x} *
-            isingCutMass (withGhost G) beta
-              (ghostCoupling h beta (fun _ => 1)) none (T.map someEmb)
-        else 0) =
-        ∑ S : {S : Finset (Option V) // none ∉ S}, F S.1 := by
-    apply Fintype.sum_equiv ghostFreeFinsetEquiv
-    intro T
-    simp only [ghostFreeFinsetEquiv]
-    change
-      (if o ∈ T ∧ x ∈ T ∧ y ∉ T then
-        expectationJ G beta (couplingIn (fun _ => 1) T) {o, x} *
-          isingCutMass (withGhost G) beta
-            (ghostCoupling h beta (fun _ => 1)) none (T.map someEmb)
-      else 0) = F (T.map someEmb)
-    by_cases ho : o ∈ T <;> by_cases hx : x ∈ T <;> by_cases hy : y ∉ T
-    · simp [F, ho, hx, hy, localCorr_fieldGhost_map_some G beta h T hox]
-    · simp [F, ho, hx, hy]
-    · simp [F, ho, hx, hy]
-    · simp [F, ho, hx, hy]
-    · simp [F, ho, hx, hy]
-    · simp [F, ho, hx, hy]
-    · simp [F, ho, hx, hy]
-    · simp [F, ho, hx, hy]
-  rw [hscaled, hsubtype, ← hreindex]
+  rw [hscaled, sum_ghostFree_eq_sum_map]
+  exact Finset.sum_congr rfl fun T _ => by
+    simp [F, localCorr_fieldGhost_map_some G beta h T hox]
 
 lemma normalizedDeltaSelfLowerMass_fieldGhost (beta h : ℝ) (o y : V) :
     (currentSum (withGhost G) beta
@@ -674,30 +540,8 @@ lemma normalizedDeltaSelfLowerMass_fieldGhost (beta h : ℝ) (o y : V) :
     by_cases hoS : some o ∈ S <;> by_cases hyS : some y ∉ S <;>
       by_cases hgS : none ∉ S <;>
       simp [F, isingCutMass, Z, hoS, hyS, hgS]
-  have hsubtype :
-      (∑ S : Finset (Option V), if none ∉ S then F S else 0) =
-        ∑ S : {S : Finset (Option V) // none ∉ S}, F S.1 := by
-    rw [← Finset.sum_filter]
-    apply Finset.sum_subtype
-    intro S
-    simp
-  have hreindex :
-      (∑ T : Finset V,
-        if o ∈ T ∧ y ∉ T then
-          isingCutMass (withGhost G) beta
-            (ghostCoupling h beta (fun _ => 1)) none (T.map someEmb)
-        else 0) =
-        ∑ S : {S : Finset (Option V) // none ∉ S}, F S.1 := by
-    apply Fintype.sum_equiv ghostFreeFinsetEquiv
-    intro T
-    simp only [ghostFreeFinsetEquiv]
-    change
-      (if o ∈ T ∧ y ∉ T then
-        isingCutMass (withGhost G) beta
-          (ghostCoupling h beta (fun _ => 1)) none (T.map someEmb)
-      else 0) = F (T.map someEmb)
-    by_cases ho : o ∈ T <;> by_cases hy : y ∉ T <;> simp [F, ho, hy]
-  rw [hscaled, hsubtype, ← hreindex]
+  rw [hscaled, sum_ghostFree_eq_sum_map]
+  exact Finset.sum_congr rfl fun T _ => by simp [F]
 
 /-! ## D. Localized correlations -/
 

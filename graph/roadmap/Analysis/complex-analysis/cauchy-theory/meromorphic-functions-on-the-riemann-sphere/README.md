@@ -1,5 +1,7 @@
 # Meromorphic functions on the Riemann sphere
 
+- [Residue matrices of global Fuchs systems](global-fuchs-systems/README.md)
+
 ## Orders of polynomials and rational functions
 
 - [Meromorphic Order At eval](meromorphic-order-at-eval.md)

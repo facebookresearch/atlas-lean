@@ -160,13 +160,8 @@ private theorem one_lt_radius_of_eventually_norm_section_le (a : ℕ → ℂ) (q
     rw [hdiv, ← mul_div_assoc, div_le_iff₀ hRpow_pos]
     linarith [hm]
   have hcoeff : ∀ᶠ n in atTop, ‖a n‖ * (rho : ℝ) ^ n ≤ 2 := by
-    rw [Filter.eventually_atTop] at hcoeff_succ ⊢
-    obtain ⟨K, hK⟩ := hcoeff_succ
-    refine ⟨K + 1, fun n hn => ?_⟩
-    have hm : n - 1 ≥ K := by omega
-    have hKm := hK (n - 1) hm
-    have hnm : (n - 1) + 1 = n := by omega
-    rwa [hnm] at hKm
+    rw [← Filter.map_add_atTop_eq_nat 1]
+    exact hcoeff_succ
   have hrad : (rho : ℝ≥0∞) ≤ (FormalMultilinearSeries.ofScalars Complex a).radius := by
     apply FormalMultilinearSeries.le_radius_of_eventually_le _ 2
     filter_upwards [hcoeff] with n hn
@@ -594,24 +589,19 @@ theorem jentzsch_zeros_of_power_series_sections (a : Nat -> Complex)
       N₀ hN₀1 hzero
   have hUopen : IsOpen (Metric.ball z0 ε' ∩ Metric.ball 0 1) :=
     Metric.isOpen_ball.inter Metric.isOpen_ball
+  let scale := LinearIsometry.toSpanSingleton ℝ ℂ hz0
+  have hscale (t : ℝ) : scale t = (t : ℂ) * z0 := by
+    rw [LinearIsometry.toSpanSingleton_apply, Complex.real_smul]
+  have hscale1 : scale 1 = z0 := by
+    rw [hscale, Complex.ofReal_one, one_mul]
   have hw0 : ((1 - ε' / 2 : ℝ) : ℂ) * z0
       ∈ Metric.ball z0 ε' ∩ Metric.ball 0 1 := by
     have ht0 : (0:ℝ) < 1 - ε' / 2 := by linarith
-    have ht1 : (1:ℝ) - ε' / 2 < 1 := by linarith
     constructor
-    · rw [Metric.mem_ball, Complex.dist_eq]
-      have hsub : ((1 - ε' / 2 : ℝ) : ℂ) * z0 - z0
-          = ((1 - ε' / 2 - 1 : ℝ) : ℂ) * z0 := by
-        push_cast
-        ring
-      rw [hsub, norm_mul, Complex.norm_real, Real.norm_eq_abs, hz0, mul_one]
-      have habs : |1 - ε' / 2 - 1| = ε' / 2 := by
-        have h2 : (1:ℝ) - ε' / 2 - 1 = -(ε' / 2) := by ring
-        rw [h2, abs_neg, abs_of_pos (by linarith)]
-      rw [habs]
-      linarith
-    · rw [Metric.mem_ball, Complex.dist_eq, sub_zero, norm_mul,
-        Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0, hz0, mul_one]
+    · rw [Metric.mem_ball, ← hscale, ← hscale1, scale.dist_map, Real.dist_eq, abs_sub_lt_iff]
+      constructor <;> linarith
+    · rw [Metric.mem_ball, dist_zero_right, ← hscale, scale.norm_map, Real.norm_eq_abs,
+        abs_of_pos ht0]
       linarith
   have hUne : (Metric.ball z0 ε' ∩ Metric.ball 0 1).Nonempty := ⟨_, hw0⟩
   have hUsub : Metric.ball z0 ε' ∩ Metric.ball 0 1 ⊆ Metric.ball 0 1 :=
@@ -679,20 +669,11 @@ theorem jentzsch_zeros_of_power_series_sections (a : Nat -> Complex)
   set q : ℂ := ((1 + ε' / 2 : ℝ) : ℂ) * z0 with hqdef
   have hnormq : ‖q‖ = 1 + ε' / 2 := by
     have hs0 : (0:ℝ) < 1 + ε' / 2 := by linarith
-    rw [hqdef, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos hs0, hz0, mul_one]
+    rw [hqdef, ← hscale, scale.norm_map, Real.norm_eq_abs, abs_of_pos hs0]
   have hqB : q ∈ Metric.ball z0 ε' := by
-    rw [Metric.mem_ball, Complex.dist_eq, hqdef]
-    have hsub : ((1 + ε' / 2 : ℝ) : ℂ) * z0 - z0
-        = ((1 + ε' / 2 - 1 : ℝ) : ℂ) * z0 := by
-      push_cast
-      ring
-    rw [hsub, norm_mul, Complex.norm_real, Real.norm_eq_abs, hz0, mul_one]
-    have habs : |1 + ε' / 2 - 1| = ε' / 2 := by
-      have h2 : (1:ℝ) + ε' / 2 - 1 = ε' / 2 := by ring
-      rw [h2, abs_of_pos (by linarith)]
-    rw [habs]
-    linarith
+    rw [Metric.mem_ball, hqdef, ← hscale, ← hscale1, scale.dist_map, Real.dist_eq,
+      abs_sub_lt_iff]
+    constructor <;> linarith
   have hN9 : ∀ᶠ k in atTop, ‖F k q‖ ≤ 1 + ε' / 4 :=
     eventually_norm_le_of_normal_roots z0 ε' F N₀ A hFdiff hA0
       hAbound _ hVsub hVopen c hcV hVbound q hqB (ε' / 4) (by linarith)
@@ -705,12 +686,8 @@ theorem jentzsch_zeros_of_power_series_sections (a : Nat -> Complex)
     exact pow_le_pow_left₀ (norm_nonneg _) hk _
   have hsecN : ∀ᶠ n in atTop,
       ‖∑ k ∈ Finset.range (n + 1), a k * q ^ k‖ ≤ (1 + ε' / 4) ^ n := by
-    rw [Filter.eventually_atTop] at hsec ⊢
-    obtain ⟨K, hK⟩ := hsec
-    refine ⟨K + N₀, fun n hn => ?_⟩
-    have h2 := hK (n - N₀) (by omega)
-    have h3 : n - N₀ + N₀ = n := by omega
-    rwa [h3] at h2
+    rw [← Filter.map_add_atTop_eq_nat N₀]
+    exact hsec
   have hηnn : (0:ℝ) ≤ ε' / 4 := by linarith
   have hltq : 1 + ε' / 4 < ‖q‖ := by
     rw [hnormq]
