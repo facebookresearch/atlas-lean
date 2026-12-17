@@ -22,3 +22,4 @@
 - [Pauplin's formula](bme-length-path-length.md)
 - [The balanced minimum-evolution length of a tree metric is the tree length](bme-length-eq-length.md)
 - [Kraft equality for unrooted binary trees](kraft-leaf.md)
+- [Face and edge structure of the balanced minimum evolution polytope](face-structure-of-the-bme-polytope.md)

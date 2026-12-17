@@ -13,3 +13,4 @@ Population and dynamic games in which individuals choose social contact or vacci
 - [Vaccination strategies and epidemic games](vaccination-strategies-and-epidemic-games/README.md)
 - [Replicator dynamics of intervention adherence](replicator-dynamics-of-intervention-adherence/README.md)
 - [Behavioral replicator dynamics of self-restraint](behavioral-replicator-dynamics-of-self-restraint/README.md)
+- [Uniqueness and structure of equilibria in coupled epidemic-behavior differential games](nash-equilibria-epidemic-behavior-games.md)

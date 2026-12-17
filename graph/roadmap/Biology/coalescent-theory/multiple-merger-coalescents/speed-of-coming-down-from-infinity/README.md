@@ -25,3 +25,4 @@
 - [The expected absorption time is bounded by the sum of inverse block-count drifts](sufficiency-sum-1-gamma-b-infinity-implies-comin.md)
 - [Necessity in Schweinsberg's criterion](necessity-coming-down-from-infinity-implies-sum.md)
 - [Schweinsberg's criterion for coming down from infinity](schweinsberg-criterion-lambda-coalescent-comes-d.md)
+- [Existence of a coming-down-from-infinity speed for irregular Xi-coalescents](speed-coming-down-irregular-xi-coalescents.md)

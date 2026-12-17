@@ -68,3 +68,5 @@
 
 - [Proliferating–quiescent tumour invasion waves](proliferating-quiescent-tumour-invasion-waves/README.md)
 - [Phenotypic segregation across invasion fronts](phenotypic-segregation-across-invasion-fronts/README.md)
+- [Logarithmic front lag for Fisher-KPP equations in stationary ergodic random media](random-media-fisher-kpp-logarithmic-front-lag.md)
+- [Universality of the Brunet-Derrida velocity shift for noisy Fisher-KPP SPDEs](brunet-derrida-velocity-shift-universality-spde.md)

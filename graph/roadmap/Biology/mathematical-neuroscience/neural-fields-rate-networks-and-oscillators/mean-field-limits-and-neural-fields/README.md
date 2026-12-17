@@ -9,3 +9,4 @@ Population, field, and macroscale network descriptions of large neural systems: 
 - [Nonlinear noisy integrate-and-fire population model](nonlinear-noisy-integrate-and-fire-population-model/README.md)
 - [Stochastic firing-rate neural fields with delays](stochastic-firing-rate-neural-fields-with-delays/README.md)
 - [Time-elapsed neuron network model](time-elapsed-neuron-network-model/README.md)
+- [Global existence versus synchronous blow-up in noisy leaky integrate-and-fire Fokker-Planck PDEs](nnlif-fokker-planck-global-existence-blowup.md)
