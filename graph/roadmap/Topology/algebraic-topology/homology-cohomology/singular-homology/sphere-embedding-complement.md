@@ -40,12 +40,18 @@ For a knot $K\subset S^3$, take $n=3$ and $k=1$. Its **complement** has $H_0(S^3
 - [A contractible space has trivial reduced singular homology](contractible-reduced-homology-vanishes.md): with integer coefficients this distinguishes a closed cube from $S^n$, so the cube cannot fill the ambient sphere.
 - [Homology invariance under weak homotopy equivalences](weak-equivalence-homology-isomorphism.md): a homotopy equivalence is a weak homotopy equivalence. Apply the result to the additive group of $R$ in the point and radial-retraction cases; the induced maps are $R$-linear and preserve the augmentation.
 - [The singular homology Mayer–Vietoris sequence](../mayer-vietoris.md): its signed open-cover chain sequence, augmented as above, gives the half-cube injection and the hemisphere connecting isomorphism.
+- [A contractible space has trivial reduced singular homology](contractible-reduced-homology-vanishes.md)
+- [Homology invariance under weak homotopy equivalences](weak-equivalence-homology-isomorphism.md)
+- [Homotopic maps induce the same maps on singular homology](homology-homotopy-invariance.md)
+- [Homology groups of spheres](homology-of-spheres.md)
+- [The singular homology Mayer–Vietoris sequence](../mayer-vietoris.md)
+- [A singular chain with compact image in a nested union of opens lies in one stage](singular-chain-nested-union-one-stage.md)
 
 ## Expansion
 
-Start with the two $k=0$ cases. A homotopy equivalence and its inverse induce inverse maps on homology because [homotopic maps induce equal maps with the same coefficients](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/SingularHomology/HomotopyInvariance.lean#L57 "TopCat.Homotopy.congr_homologyMap_singularChainComplexFunctor"). In degree zero these maps also identify the kernels of augmentation. The point has zero reduced homology; for the radial retract use Paulin's Theorem 5.21: $\widetilde H_j(S^m;R)$ is $R$ for $j=m$ and zero otherwise. For $m=0$ this uses the kernel of addition $R\oplus R\to R$, not the ordinary degree-zero group.
-
-Isolate compact capture for both a cycle and a filling: a class surviving on every chosen half cannot vanish on the limiting slice. Derive the reduced Mayer–Vietoris sequence by adjoining the signed augmentation row before applying it to half-cubes or hemispheres. Finally, ordinary $H_0$ is a direct sum of one copy of the coefficient module per path component. Use $\mathbb Z$ to deduce path-connectedness for the ball complement and the count of two for a codimension-one sphere; the cap argument is still needed for the two frontiers.
+- Prove that for open sets $A,B\subseteq X$ with $A\cup B=X$ and $A\cap B\neq\emptyset$ there is a long exact Mayer–Vietoris sequence in reduced homology with coefficients in $R$ (stated without proof in Hatcher, 2002, §2.B, pp. 169–170).
+- Prove that $\widetilde H_j(S^m;R)$ is $R$ for $j=m$ and zero otherwise, for any coefficient module $R$ and $m\ge0$ (used without proof in Hatcher, §2.B, proof of Proposition 2B.1).
+- Prove that $H_0(X;R)$ is a direct sum of copies of $R$, one for each [path component](../../../general-topology/path-component.md) of $X$ (used without proof in Hatcher, §2.B, proof of Proposition 2B.1).
 
 ## Sources
 
