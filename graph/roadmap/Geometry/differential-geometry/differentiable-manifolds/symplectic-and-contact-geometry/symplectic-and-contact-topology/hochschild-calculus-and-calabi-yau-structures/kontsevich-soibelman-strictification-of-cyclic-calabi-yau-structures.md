@@ -8,21 +8,25 @@ Then there exists a minimal $A_\infty$-algebra structure on $H^*(A)$ equipped wi
 
 ## Depends on
 
+
 - [Kadeishvili's minimal-model theorem and the tree formula](../a-infinity-structures-and-homological-perturbation/kadeishvili-minimal-model-theorem-and-tree-formula.md)
 - [Cyclic $A_\infty$-algebras and proper Calabi–Yau pairings](cyclic-a-infinity-algebras-and-weak-proper-calabi-yau-structures.md)
+- [Hochschild chain complex and cyclic bar model of an $A_\infty$-category](hochschild-chain-complex-of-an-a-infinity-category.md)
 
 ## Proof depends on
 
+
 - [Kadeishvili's minimal-model theorem and the tree formula](../a-infinity-structures-and-homological-perturbation/kadeishvili-minimal-model-theorem-and-tree-formula.md)
 - [Cyclic $A_\infty$-algebras and proper Calabi–Yau pairings](cyclic-a-infinity-algebras-and-weak-proper-calabi-yau-structures.md)
+- [The completed cyclic de Rham complex](formal-cyclic-de-rham-complex.md)
+- [Constant cyclic forms and cyclic multiplications](constant-cyclic-forms-and-a-infinity.md)
+- [Closed cyclic two-forms as one-forms modulo exact forms](cyclic-two-forms-and-primitives.md)
 
 ## Expansion
 
-Breaking this theorem into intermediate results requires:
-
-- **Formal non-commutative symplectic geometry on $T^c(V[1])$:** representing cyclic chains as non-commutative differential forms $\Omega^*_{\mathrm{cyc}}(V)$ and interpreting a closed nondegenerate $2$-form of degree $2 - n$ on the formal pointed manifold associated to $V = H^*(A)[1]$ as a cyclic $A_\infty$-structure;
-- **Non-commutative Darboux theorem (Moser argument):** constructing a formal $A_\infty$-automorphism (change of coordinates on $\overline{T}^c(V[1])$) over $\operatorname{char}(\mathbb K) = 0$ that brings a closed nondegenerate cyclic $2$-form into constant-coefficient Darboux normal form (Cho–Lee 2010);
-- **Comparison of cyclic homology functionals and closed cyclic $2$-forms:** matching the dual cyclic complex $(CC_*(A)[u^{-1}], b + uB)^\vee$ with the Kontsevich–Soibelman de Rham complex of closed cyclic $2$-forms and transferring the class along the Kadeishvili minimal-model quasi-isomorphism.
+- **Formal noncommutative symplectic geometry.** The cyclic de Rham complex and the constant-form cyclicity criterion are available. The remaining step is to represent the relevant cyclic chains by cyclic words in the dual formal coordinates on $W=H^*(A)[1]$ and relate them to invariant closed nondegenerate two-forms of internal degree $2-n$. For a nonconstant form, the strict cyclicity criterion applies only after the form and the square-zero derivation have been transported to Darboux coordinates.
+- **Noncommutative Darboux normalization.** Construct the characteristic-zero formal Moser change of coordinates on the reduced tensor coalgebra of the shifted minimal model. Show that it takes a closed nondegenerate cyclic two-form to its constant part and transports the $A_\infty$ structure by conjugation. The coordinate change need not preserve the original operations.
+- **Comparison and transfer of the right Calabi–Yau class.** The primitive isomorphism identifies closed cyclic two-forms with cyclic one-forms modulo exact forms. What remains is the comparison with $(CC_*(A)[u^{-1}],b+uB)^\vee$, with the reductions and grading shifts made explicit. Track the functional through pullback along the Kadeishvili minimal-model quasi-isomorphism, verify that its nondegeneracy gives a nondegenerate constant part, and identify the class after normalization with the canonical cyclic trace of the resulting pairing.
 
 ## Sources
 
