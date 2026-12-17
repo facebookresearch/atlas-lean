@@ -12,7 +12,6 @@ public import CSLibExt.Computability.Complexity.Classes
 import CSLibExt.Computability.Complexity.SpaceInclusions
 import CSLibExt.Computability.Complexity.CookLevin.Hardness
 import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Bounded-error probabilistic polynomial time is contained in exponential time
@@ -83,77 +82,24 @@ section TM2Reach
 variable {R : List Bool × List Bool → Bool}
 
 open Classical in
-private def subStmts (M : VerifierTM R) :
-    TM2.Stmt M.tm.Γ M.tm.Λ M.tm.σ → Finset (TM2.Stmt M.tm.Γ M.tm.Λ M.tm.σ)
-  | .push k f q' => insert (.push k f q') (subStmts M q')
-  | .peek k f q' => insert (.peek k f q') (subStmts M q')
-  | .pop k f q' => insert (.pop k f q') (subStmts M q')
-  | .load a q' => insert (.load a q') (subStmts M q')
-  | .branch f q₁ q₂ => insert (.branch f q₁ q₂) (subStmts M q₁ ∪ subStmts M q₂)
-  | .goto f => {.goto f}
-  | .halt => {.halt}
-
-private lemma self_mem_subStmts (M : VerifierTM R) (q : TM2.Stmt M.tm.Γ M.tm.Λ M.tm.σ) :
-    q ∈ subStmts M q := by
-  cases q <;> simp [subStmts]
-
-private lemma subStmts_subset_of_mem (M : VerifierTM R)
-    {q₁ q₂ : TM2.Stmt M.tm.Γ M.tm.Λ M.tm.σ}
-    (h : q₁ ∈ subStmts M q₂) : subStmts M q₁ ⊆ subStmts M q₂ := by
-  classical
-  induction q₂ with
-  | push k f q ih =>
-    simp only [subStmts, Finset.mem_insert] at h
-    rcases h with rfl | h
-    · exact Finset.Subset.rfl
-    · exact (ih h).trans (Finset.subset_insert _ _)
-  | peek k f q ih =>
-    simp only [subStmts, Finset.mem_insert] at h
-    rcases h with rfl | h
-    · exact Finset.Subset.rfl
-    · exact (ih h).trans (Finset.subset_insert _ _)
-  | pop k f q ih =>
-    simp only [subStmts, Finset.mem_insert] at h
-    rcases h with rfl | h
-    · exact Finset.Subset.rfl
-    · exact (ih h).trans (Finset.subset_insert _ _)
-  | load a q ih =>
-    simp only [subStmts, Finset.mem_insert] at h
-    rcases h with rfl | h
-    · exact Finset.Subset.rfl
-    · exact (ih h).trans (Finset.subset_insert _ _)
-  | branch f q₁' q₂' ih₁ ih₂ =>
-    simp only [subStmts, Finset.mem_insert, Finset.mem_union] at h
-    rcases h with rfl | h | h
-    · exact Finset.Subset.rfl
-    · exact (ih₁ h).trans (Finset.subset_union_left.trans (Finset.subset_insert _ _))
-    · exact (ih₂ h).trans (Finset.subset_union_right.trans (Finset.subset_insert _ _))
-  | goto f =>
-    simp only [subStmts, Finset.mem_singleton] at h
-    subst h; exact Finset.Subset.rfl
-  | halt =>
-    simp only [subStmts, Finset.mem_singleton] at h
-    subst h; exact Finset.Subset.rfl
-
-open Classical in
 private def allStmts (M : VerifierTM R) : Finset (TM2.Stmt M.tm.Γ M.tm.Λ M.tm.σ) :=
   letI : Fintype M.tm.Λ := M.tm.ΛFin
-  Finset.univ.biUnion fun l => subStmts M (M.tm.m l)
+  Finset.univ.biUnion fun l => TM2.stmts₁ (M.tm.m l)
 
 private abbrev SubStmt (M : VerifierTM R) := {q // q ∈ allStmts M}
 
 private lemma main_mem_allStmts (M : VerifierTM R) (l : M.tm.Λ) : M.tm.m l ∈ allStmts M := by
   classical
   let : Fintype M.tm.Λ := M.tm.ΛFin
-  exact Finset.mem_biUnion.2 ⟨l, Finset.mem_univ l, self_mem_subStmts M _⟩
+  exact Finset.mem_biUnion.2 ⟨l, Finset.mem_univ l, TM2.stmts₁_self⟩
 
 private lemma child_mem_allStmts (M : VerifierTM R)
     {q₁ q₂ : TM2.Stmt M.tm.Γ M.tm.Λ M.tm.σ}
-    (hq₂ : q₂ ∈ allStmts M) (h : q₁ ∈ subStmts M q₂) : q₁ ∈ allStmts M := by
+    (hq₂ : q₂ ∈ allStmts M) (h : q₁ ∈ TM2.stmts₁ q₂) : q₁ ∈ allStmts M := by
   classical
   let : Fintype M.tm.Λ := M.tm.ΛFin
   rcases Finset.mem_biUnion.1 hq₂ with ⟨l, hl, hmem⟩
-  exact Finset.mem_biUnion.2 ⟨l, hl, subStmts_subset_of_mem M hmem h⟩
+  exact Finset.mem_biUnion.2 ⟨l, hl, TM2.stmts₁_trans hmem h⟩
 
 open Classical in
 private def stmtPushSyms (M : VerifierTM R) :
@@ -170,41 +116,41 @@ private def stmtPushSyms (M : VerifierTM R) :
 
 private lemma stmtPushSyms_mono (M : VerifierTM R)
     {q₁ q₂ : TM2.Stmt M.tm.Γ M.tm.Λ M.tm.σ}
-    (h : q₁ ∈ subStmts M q₂) (k : M.tm.K) :
+    (h : q₁ ∈ TM2.stmts₁ q₂) (k : M.tm.K) :
     stmtPushSyms M q₁ k ⊆ stmtPushSyms M q₂ k := by
   classical
   induction q₂ with
   | push k' f q ih =>
-    simp only [subStmts, Finset.mem_insert] at h
+    simp only [TM2.stmts₁, Finset.mem_insert] at h
     rcases h with rfl | h
     · exact Finset.Subset.rfl
     · exact (ih h).trans Finset.subset_union_right
   | peek k' f q ih =>
-    simp only [subStmts, Finset.mem_insert] at h
+    simp only [TM2.stmts₁, Finset.mem_insert] at h
     rcases h with rfl | h
     · exact Finset.Subset.rfl
     · exact ih h
   | pop k' f q ih =>
-    simp only [subStmts, Finset.mem_insert] at h
+    simp only [TM2.stmts₁, Finset.mem_insert] at h
     rcases h with rfl | h
     · exact Finset.Subset.rfl
     · exact ih h
   | load a q ih =>
-    simp only [subStmts, Finset.mem_insert] at h
+    simp only [TM2.stmts₁, Finset.mem_insert] at h
     rcases h with rfl | h
     · exact Finset.Subset.rfl
     · exact ih h
   | branch f q₁' q₂' ih₁ ih₂ =>
-    simp only [subStmts, Finset.mem_insert, Finset.mem_union] at h
+    simp only [TM2.stmts₁, Finset.mem_insert, Finset.mem_union] at h
     rcases h with rfl | h | h
     · exact Finset.Subset.rfl
     · exact (ih₁ h).trans Finset.subset_union_left
     · exact (ih₂ h).trans Finset.subset_union_right
   | goto f =>
-    simp only [subStmts, Finset.mem_singleton] at h
+    simp only [TM2.stmts₁, Finset.mem_singleton] at h
     subst h; exact Finset.Subset.rfl
   | halt =>
-    simp only [subStmts, Finset.mem_singleton] at h
+    simp only [TM2.stmts₁, Finset.mem_singleton] at h
     subst h; exact Finset.Subset.rfl
 
 open Classical in
@@ -273,7 +219,7 @@ private lemma stepAux_push_bound_and_reach (M : VerifierTM R)
   induction q generalizing v S with
   | push k₀ f q ih =>
     have hq' : q ∈ allStmts M :=
-      child_mem_allStmts M hq (by simp [subStmts, self_mem_subStmts])
+      child_mem_allStmts M hq (by simp [TM2.stmts₁, TM2.stmts₁_self])
     have hS' : StkInReach M (Function.update S k₀ (f v :: S k₀)) := by
       intro k a ha
       by_cases hk : k = k₀
@@ -295,11 +241,11 @@ private lemma stepAux_push_bound_and_reach (M : VerifierTM R)
       omega
   | peek k₀ f q ih =>
     have hq' : q ∈ allStmts M :=
-      child_mem_allStmts M hq (by simp [subStmts, self_mem_subStmts])
+      child_mem_allStmts M hq (by simp [TM2.stmts₁, TM2.stmts₁_self])
     exact ih hq' (f v (S k₀).head?) S hS
   | pop k₀ f q ih =>
     have hq' : q ∈ allStmts M :=
-      child_mem_allStmts M hq (by simp [subStmts, self_mem_subStmts])
+      child_mem_allStmts M hq (by simp [TM2.stmts₁, TM2.stmts₁_self])
     have hS' : StkInReach M (Function.update S k₀ (S k₀).tail) := by
       intro k a ha
       by_cases hk : k = k₀
@@ -319,13 +265,13 @@ private lemma stepAux_push_bound_and_reach (M : VerifierTM R)
       omega
   | load a q ih =>
     have hq' : q ∈ allStmts M :=
-      child_mem_allStmts M hq (by simp [subStmts, self_mem_subStmts])
+      child_mem_allStmts M hq (by simp [TM2.stmts₁, TM2.stmts₁_self])
     exact ih hq' (a v) S hS
   | branch f q₁ q₂ ih₁ ih₂ =>
     have hq₁ : q₁ ∈ allStmts M :=
-      child_mem_allStmts M hq (by simp [subStmts, self_mem_subStmts])
+      child_mem_allStmts M hq (by simp [TM2.stmts₁, TM2.stmts₁_self])
     have hq₂ : q₂ ∈ allStmts M :=
-      child_mem_allStmts M hq (by simp [subStmts, self_mem_subStmts])
+      child_mem_allStmts M hq (by simp [TM2.stmts₁, TM2.stmts₁_self])
     cases hf : f v
     · obtain ⟨hr, hl⟩ := ih₂ hq₂ v S hS
       simp only [TM2.stepAux, hf, Bool.cond_false]
@@ -954,31 +900,31 @@ private def transition (q : Control p M) (inSym : Option Bool)
     exact match hq : q.1 with
       | .push k f q' =>
           let hq' : q' ∈ allStmts M :=
-            child_mem_allStmts M q.2 (by rw [hq]; simp [subStmts, self_mem_subStmts])
+            child_mem_allStmts M q.2 (by rw [hq]; simp [TM2.stmts₁, TM2.stmts₁_self])
           let ha : f v ∈ reachSyms M k := mem_reachSyms_push M (hq ▸ q.2) v
           mkAct p M (some (.simPush k ⟨f v, ha⟩ ⟨q', hq'⟩ v)) 0 none fun
             | .stk k' _ => if k' = k then (none, 1) else (none, 0)
             | _ => (none, 0)
       | .peek k f q' =>
           let hq' : q' ∈ allStmts M :=
-            child_mem_allStmts M q.2 (by rw [hq]; simp [subStmts, self_mem_subStmts])
+            child_mem_allStmts M q.2 (by rw [hq]; simp [TM2.stmts₁, TM2.stmts₁_self])
           mkAct p M (some (.sim ⟨q', hq'⟩ (f v (readStkSym p M ws k))))
       | .pop k f q' =>
           let hq' : q' ∈ allStmts M :=
-            child_mem_allStmts M q.2 (by rw [hq]; simp [subStmts, self_mem_subStmts])
+            child_mem_allStmts M q.2 (by rw [hq]; simp [TM2.stmts₁, TM2.stmts₁_self])
           let opt := readStkSym p M ws k
           mkAct p M (some (.sim ⟨q', hq'⟩ (f v opt))) 0 none fun
             | .stk k' _ => if k' = k ∧ opt.isSome then (some none, -1) else (none, 0)
             | _ => (none, 0)
       | .load a q' =>
           let hq' : q' ∈ allStmts M :=
-            child_mem_allStmts M q.2 (by rw [hq]; simp [subStmts, self_mem_subStmts])
+            child_mem_allStmts M q.2 (by rw [hq]; simp [TM2.stmts₁, TM2.stmts₁_self])
           mkAct p M (some (.sim ⟨q', hq'⟩ (a v)))
       | .branch f q₁ q₂ =>
           let hq₁ : q₁ ∈ allStmts M :=
-            child_mem_allStmts M q.2 (by rw [hq]; simp [subStmts, self_mem_subStmts])
+            child_mem_allStmts M q.2 (by rw [hq]; simp [TM2.stmts₁, TM2.stmts₁_self])
           let hq₂ : q₂ ∈ allStmts M :=
-            child_mem_allStmts M q.2 (by rw [hq]; simp [subStmts, self_mem_subStmts])
+            child_mem_allStmts M q.2 (by rw [hq]; simp [TM2.stmts₁, TM2.stmts₁_self])
           mkAct p M (some (.sim (if f v then ⟨q₁, hq₁⟩ else ⟨q₂, hq₂⟩) v))
       | .goto f =>
           mkAct p M (some (.sim ⟨M.tm.m (f v), main_mem_allStmts M _⟩ v))
@@ -1366,8 +1312,6 @@ private lemma mkAct_apply_toCfg {w : List Bool} (v v' : StateView p M w)
     | rTape => dsimp only; exact hrP
     | cntTape => dsimp only; exact hcntP
     | stk k a => dsimp only; exact hstkP k a
-
-private lemma emptyStk_inReach : StkInReach M (fun _ => []) := fun _ _ h => by cases h
 
 private lemma inputSymbol_at {w : List Bool} (v : StateView p M w) (i : ℕ) (hi : i < w.length)
     (hpos : v.inPos = ⟨i + 1, by omega⟩) :
@@ -2810,7 +2754,7 @@ private lemma phaseD_simStepAux {w : List Bool} {s : ℕ} (rL cL : List Bool)
   | push k₀ f q' ih =>
     intro hq v S hS hbound
     have hq' : q' ∈ allStmts M :=
-      child_mem_allStmts M hq (by simp [subStmts, self_mem_subStmts])
+      child_mem_allStmts M hq (by simp [TM2.stmts₁, TM2.stmts₁_self])
     have hfv : f v ∈ reachSyms M k₀ := mem_reachSyms_push M hq v
     let S' := Function.update S k₀ (f v :: S k₀)
     have hS' : StkInReach M S' := by
@@ -2881,7 +2825,7 @@ private lemma phaseD_simStepAux {w : List Bool} {s : ℕ} (rL cL : List Bool)
   | peek k₀ f q' ih =>
     intro hq v S hS hbound
     have hq' : q' ∈ allStmts M :=
-      child_mem_allStmts M hq (by simp [subStmts, self_mem_subStmts])
+      child_mem_allStmts M hq (by simp [TM2.stmts₁, TM2.stmts₁_self])
     have hstep : Reaches p M s
         (toCfg p M (w := w) ⟨some (.sim ⟨.peek k₀ f q', hq⟩ v), ⟨w.length + 1, by omega⟩, w.length,
           fun _ => 0, rL, rL.length, cL, 0, S, fun k => (S k).length, []⟩)
@@ -2915,7 +2859,7 @@ private lemma phaseD_simStepAux {w : List Bool} {s : ℕ} (rL cL : List Bool)
   | pop k₀ f q' ih =>
     intro hq v S hS hbound
     have hq' : q' ∈ allStmts M :=
-      child_mem_allStmts M hq (by simp [subStmts, self_mem_subStmts])
+      child_mem_allStmts M hq (by simp [TM2.stmts₁, TM2.stmts₁_self])
     let S' := Function.update S k₀ (S k₀).tail
     have hS' : StkInReach M S' := by
       intro k a ha
@@ -2978,7 +2922,7 @@ private lemma phaseD_simStepAux {w : List Bool} {s : ℕ} (rL cL : List Bool)
   | load a q' ih =>
     intro hq v S hS hbound
     have hq' : q' ∈ allStmts M :=
-      child_mem_allStmts M hq (by simp [subStmts, self_mem_subStmts])
+      child_mem_allStmts M hq (by simp [TM2.stmts₁, TM2.stmts₁_self])
     have hstep : Reaches p M s
         (toCfg p M (w := w) ⟨some (.sim ⟨.load a q', hq⟩ v), ⟨w.length + 1, by omega⟩, w.length,
           fun _ => 0, rL, rL.length, cL, 0, S, fun k => (S k).length, []⟩)
@@ -3006,9 +2950,9 @@ private lemma phaseD_simStepAux {w : List Bool} {s : ℕ} (rL cL : List Bool)
   | branch f q₁ q₂ ih₁ ih₂ =>
     intro hq v S hS hbound
     have hq₁ : q₁ ∈ allStmts M :=
-      child_mem_allStmts M hq (by simp [subStmts, self_mem_subStmts])
+      child_mem_allStmts M hq (by simp [TM2.stmts₁, TM2.stmts₁_self])
     have hq₂ : q₂ ∈ allStmts M :=
-      child_mem_allStmts M hq (by simp [subStmts, self_mem_subStmts])
+      child_mem_allStmts M hq (by simp [TM2.stmts₁, TM2.stmts₁_self])
     cases hfv : f v
     · have hstep : Reaches p M s
           (toCfg p M (w := w) ⟨some (.sim ⟨.branch f q₁ q₂, hq⟩ v), ⟨w.length + 1, by omega⟩,
@@ -4025,6 +3969,13 @@ private lemma simTM_decides_in_pspace {L : DecisionProblem}
 
 end Simulator
 
+private lemma bpp_subset_pspace_aux : BPP ⊆ PSPACE := by
+  rintro L ⟨p, R, ⟨M⟩, hBPP⟩
+  obtain ⟨c₁, c₂, d, hdec, hspace⟩ := simTM_decides_in_pspace p M hBPP
+  obtain ⟨_, _, _, htime⟩ := hspace.exists_exponential_timeBoundedBy hdec
+  exact Set.mem_iUnion.mpr ⟨d, Cslib.Turing.MultiTapeTM.mem_DSPACE_iff.mpr
+    ⟨c₁, c₂, ntapes p M, Control p M, instFiniteControl p M, simTM p M, hdec, hspace, _, htime⟩⟩
+
 /-- **Bounded-error probabilistic polynomial time is contained in exponential time.** Every
 binary language decided in polynomial time with independent fair random bits and error at
 most $1/3$ on each input is decidable deterministically in time $2^{n^{O(1)}}$, where $n$ is
@@ -4035,15 +3986,26 @@ Theorem 20.7, pp. 567–568.
 
 Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, online version of
 8 January 2007, Chapter 7, p. 117 (enumeration of random choices). -/
-public theorem bpp_subset_exp : BPP ⊆ EXP := by
-  rintro L ⟨p, R, ⟨M⟩, hBPP⟩
-  obtain ⟨c₁, c₂, d, hdec, hspace⟩ := simTM_decides_in_pspace p M hBPP
-  obtain ⟨D, A, B, htime⟩ := hspace.exists_exponential_timeBoundedBy hdec
-  exact ⟨D, Cslib.Turing.MultiTapeTM.mem_DTIME_iff.mpr
-    ⟨A, B, ntapes p M, Control p M, instFiniteControl p M, simTM p M, hdec, htime, _, hspace⟩⟩
+public theorem bpp_subset_exp : BPP ⊆ EXP := fun _ h =>
+  MetaMathlibExt.Complexity.KeyTheorems.PSPACESubsetEXP.pspace_subset_exp (bpp_subset_pspace_aux h)
 
 end
 
 end Cslib.Complexity.Classes
+
+namespace MetaMathlibExt.Complexity.KeyTheorems.BPPSubsetPSPACE
+
+open Cslib.Complexity.Classes
+open MetaMathlibExt.ComplexityTheory
+
+/-- **BPP is contained in PSPACE.** Every decision problem in BPP lies in PSPACE.
+
+Source: S. Arora and B. Barak, Computational Complexity: A
+Modern Approach, 2009 (BPP ⊆ PSPACE). -/
+public theorem bpp_subset_pspace :
+    BPP ⊆ PSPACE :=
+  Cslib.Complexity.Classes.bpp_subset_pspace_aux
+
+end MetaMathlibExt.Complexity.KeyTheorems.BPPSubsetPSPACE
 
 

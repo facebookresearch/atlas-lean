@@ -8,10 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.BPPSubsetEXP
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Option
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Logic.Equiv.Fintype
+import CSLibExt.Computability.Machines.Turing.MultiTape.CodeCompleteness
 
 /-!
 # Tests for `Cslib.Complexity.Classes.bpp_subset_exp`
@@ -134,143 +131,20 @@ public theorem constTrue_mem_exp_and_nonzero :
 
 /-! ### Genuine negative boundary test: dropping `IsPolyTime R` breaks `BPP ⊆ EXP` -/
 
-private def relabelAction {k : ℕ} {S₁ S₂ : Type} (e : S₁ ≃ S₂)
-    (a : Action k Bool S₁) : Action k Bool S₂ where
-  inputTape := a.inputTape
-  workTapes := a.workTapes
-  output := a.output
-  state := a.state.map e
-
-private def relabelCfg {k : ℕ} {S₁ S₂ : Type} (e : S₁ ≃ S₂) {input : List Bool}
-    (c : Cfg k Bool S₁ input) : Cfg k Bool S₂ input where
-  state := c.state.map e
-  inputPos := c.inputPos
-  workTapes := c.workTapes
-  workTapePos := c.workTapePos
-  output := c.output
-
-private noncomputable def relabelTM {k : ℕ} {S₁ S₂ : Type} (e : S₁ ≃ S₂)
-    (tm : MultiTapeTM k Bool S₁) : MultiTapeTM k Bool S₂ :=
-  MultiTapeTM.ofTr (e tm.q₀) fun s i w =>
-    relabelAction e ((tm.deterministic (e.symm s) i w).choose)
-
-private lemma eq_ofTr {k : ℕ} {S : Type} (tm : MultiTapeTM k Bool S) :
-    tm = MultiTapeTM.ofTr tm.q₀ (fun s i w => (tm.deterministic s i w).choose) := by
-  cases tm with
-  | mk ntm det =>
-    cases ntm with
-    | mk q₀ tr =>
-      dsimp only [MultiTapeTM.ofTr]
-      congr 2
-      funext s i w a
-      exact propext
-        ⟨fun h => ((det s i w).choose_spec.2 a h).symm,
-         fun h => h ▸ (det s i w).choose_spec.1⟩
-
-private lemma relabelTM_step {k : ℕ} {S₁ S₂ : Type} (e : S₁ ≃ S₂)
-    (tm : MultiTapeTM k Bool S₁) {input : List Bool} (c : Cfg k Bool S₁ input) :
-    (relabelTM e tm).step (relabelCfg e c) = relabelCfg e (tm.step c) := by
-  have h1 := MultiTapeTM.step_ofTr (e tm.q₀)
-    (fun s i w => relabelAction e ((tm.deterministic (e.symm s) i w).choose)) (relabelCfg e c)
-  have h2 : tm.step c =
-      MultiTapeTM.stepWith (fun s i w => (tm.deterministic s i w).choose) c := by
-    conv_lhs => rw [eq_ofTr tm]
-    exact MultiTapeTM.step_ofTr tm.q₀ (fun s i w => (tm.deterministic s i w).choose) c
-  rw [relabelTM, h1, h2]
-  cases hs : c.state with
-  | none =>
-    simp [MultiTapeTM.stepWith, relabelCfg, hs]
-  | some q =>
-    have his : (relabelCfg e c).inputSymbol = c.inputSymbol := rfl
-    have hws : (relabelCfg e c).workTapeSymbols = c.workTapeSymbols := rfl
-    simp only [MultiTapeTM.stepWith, relabelCfg, hs, Option.map_some, Equiv.symm_apply_apply]
-    change (relabelAction e ((tm.deterministic q (relabelCfg e c).inputSymbol
-      (relabelCfg e c).workTapeSymbols).choose)).apply (relabelCfg e c) =
-      relabelCfg e (((tm.deterministic q c.inputSymbol c.workTapeSymbols).choose).apply c)
-    rw [his, hws]
-    rfl
-
-private lemma relabelTM_runFrom {k : ℕ} {S₁ S₂ : Type} (e : S₁ ≃ S₂)
-    (tm : MultiTapeTM k Bool S₁) {input : List Bool} :
-    ∀ (n : ℕ) (c : Cfg k Bool S₁ input),
-      (relabelTM e tm).runFrom (relabelCfg e c) n = relabelCfg e (tm.runFrom c n) := by
-  intro n
-  induction n with
-  | zero => intro c; rfl
-  | succ n ih =>
-    intro c
-    simp only [MultiTapeTM.runFrom_succ, ih, relabelTM_step]
-
-private lemma relabelTM_computes {k : ℕ} {S₁ S₂ : Type} (e : S₁ ≃ S₂)
-    (tm : MultiTapeTM k Bool S₁) {input out : List Bool}
-    (h : tm.Computes input out) : (relabelTM e tm).Computes input out := by
-  obtain ⟨t, hhalted, hout⟩ := h
-  have hinit : (relabelTM e tm).initCfg input = relabelCfg e (tm.initCfg input) := rfl
-  refine ⟨t, ?_, ?_⟩
-  · rw [hinit, relabelTM_runFrom]
-    simpa [Cfg.Halted, relabelCfg] using hhalted
-  · rw [hinit, relabelTM_runFrom]
-    simpa [relabelCfg] using hout
-
-private lemma finite_multiTapeTM (k n : ℕ) : Finite (MultiTapeTM k Bool (Fin n)) := by
-  classical
-  have : Finite (Action k Bool (Fin n)) := by
-    refine Finite.of_injective
-      (fun a : Action k Bool (Fin n) => (a.inputTape, a.workTapes, a.output, a.state)) ?_
-    intro a b h
-    cases a; cases b
-    simp only [Prod.mk.injEq] at h
-    rcases h with ⟨rfl, rfl, rfl, rfl⟩
-    rfl
-  refine Finite.of_injective
-    (fun tm : MultiTapeTM k Bool (Fin n) =>
-      (tm.q₀, fun s i w => (tm.deterministic s i w).choose)) ?_
-  intro a b h
-  simp only [Prod.mk.injEq] at h
-  obtain ⟨hq, htr⟩ := h
-  cases a with
-  | mk ntma da =>
-    cases b with
-    | mk ntmb db =>
-      cases ntma with
-      | mk qa tra =>
-        cases ntmb with
-        | mk qb trb =>
-          dsimp only at hq htr
-          subst hq
-          congr 2
-          funext s i w act
-          have ha : tra s i w act ↔ act = (da s i w).choose :=
-            ⟨fun hx => (da s i w).choose_spec.2 act hx,
-             fun hx => hx ▸ (da s i w).choose_spec.1⟩
-          have hb : trb s i w act ↔ act = (db s i w).choose :=
-            ⟨fun hx => (db s i w).choose_spec.2 act hx,
-             fun hx => hx ▸ (db s i w).choose_spec.1⟩
-          have heq := congrFun (congrFun (congrFun htr s) i) w
-          exact propext (ha.trans (heq ▸ hb.symm))
-
 private lemma countable_exp : Set.Countable EXP := by
-  let Code := Σ k : ℕ, Σ n : ℕ, MultiTapeTM k Bool (Fin n)
-  have : Countable Code := by
-    have : ∀ k n, Countable (MultiTapeTM k Bool (Fin n)) := fun k n =>
-      let _ := finite_multiTapeTM k n
-      Finite.to_countable
-    infer_instance
-  have hex : ∀ x : EXP, ∃ (k n : ℕ) (tm : MultiTapeTM k Bool (Fin n)),
-      MultiTapeTM.Decides tm (langOf x.1) := by
+  have hex : ∀ x : EXP, ∃ (k : ℕ) (c : MultiTapeTM.Code k),
+      MultiTapeTM.Decides c.toTM (langOf x.1) := by
     rintro ⟨L, D, hDT⟩
-    obtain ⟨_, _, k, State, hFin, tm, hdec, _, _, _⟩ :=
-      MultiTapeTM.mem_DTIME_iff.mp hDT
-    obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin State
-    exact ⟨k, n, relabelTM e tm, fun w => relabelTM_computes e tm (hdec w)⟩
-  let f : EXP → Code := fun x =>
-    ⟨(hex x).choose, (hex x).choose_spec.choose, (hex x).choose_spec.choose_spec.choose⟩
+    obtain ⟨_, _, k, c, hdec, _, _⟩ := MultiTapeTM.mem_DTIME_iff_exists_code.mp hDT
+    exact ⟨k, c, hdec⟩
+  let f : EXP → Σ k : ℕ, MultiTapeTM.Code k := fun x =>
+    ⟨(hex x).choose, (hex x).choose_spec.choose⟩
   have hf_inj : Function.Injective f := by
     rintro ⟨L₁, hL₁⟩ ⟨L₂, hL₂⟩ hEq
-    have h₁ : MultiTapeTM.Decides (f ⟨L₁, hL₁⟩).2.2 (langOf L₁) :=
-      (hex ⟨L₁, hL₁⟩).choose_spec.choose_spec.choose_spec
-    have h₂ : MultiTapeTM.Decides (f ⟨L₂, hL₂⟩).2.2 (langOf L₂) :=
-      (hex ⟨L₂, hL₂⟩).choose_spec.choose_spec.choose_spec
+    have h₁ : MultiTapeTM.Decides (f ⟨L₁, hL₁⟩).2.toTM (langOf L₁) :=
+      (hex ⟨L₁, hL₁⟩).choose_spec.choose_spec
+    have h₂ : MultiTapeTM.Decides (f ⟨L₂, hL₂⟩).2.toTM (langOf L₂) :=
+      (hex ⟨L₂, hL₂⟩).choose_spec.choose_spec
     rw [hEq] at h₁
     apply Subtype.ext
     funext w
