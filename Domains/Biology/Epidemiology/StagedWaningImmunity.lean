@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.Epidemiology.NextGenerationMatrix
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import MathlibExt.Algebra.Polynomial.RouthHurwitzCubic
 import MathlibExt.LinearAlgebra.Matrix.MetzlerGershgorin
 import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
 import MathlibExt.Analysis.ODE.MaximalSolution
@@ -18,8 +19,11 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.ImplicitContDiff
+import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Topology.Semicontinuity.Hemicontinuity
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -84,10 +88,9 @@ A state is a function `x : Unit ⊕ Fin (n + 1) → ℝ` with `I = x (.inl ())` 
   `0 ≤ β_0 ≤ β_n`, the prevalence equation has no root `x ≥ 0` when
   `(w + μ) (μ + r) > β_0 w + β_n μ`, and, when moreover `r ≥ 0`, exactly one root in `[0, 1]`
   when `(w + μ) (μ + r) < β_0 w + β_n μ` (Lemma 3.6 and Remark 3.7).
-
-The perturbative results for slow waning (Theorems 3.4 and 3.9, Lemmas 3.6 and 3.8: existence,
-uniqueness, location and stability of the endemic equilibrium for small `δ > 0`) are stated in
-`WantedExt.Biology.Epidemiology.StagedWaningImmunityWanted`.
+* `WantedExt.Biology.Epidemiology.StagedWaningImmunityWanted.endemic_equilibrium_of_slow_waning`:
+  for sufficiently small nonnegative waning rates, the strict threshold at zero waning separates
+  absence of endemic equilibria from existence of a unique locally exponentially stable one.
 
 ## Implementation notes
 
@@ -104,11 +107,16 @@ uniqueness, location and stability of the endemic equilibrium for small `δ > 0`
 
 ## References
 
-* S. Elgart, *A perturbative approach to the analysis of many-compartment models characterized
-  by the presence of waning immunity*, J. Math. Biol. 87 (2023) 61; preprint arXiv:2109.05605v2
-  (2021), Sections 2 and 3 and Appendix A.
-* P. van den Driessche and J. Watmough, *Reproduction numbers and sub-threshold endemic
-  equilibria for compartmental models of disease transmission*, Math. Biosci. 180 (2002) 29–48.
+* [S. Elgart, *A Perturbative Approach to the Analysis of Many-Compartment Models Characterized
+  by the Presence of Waning Immunity* (§§2–3 and Appendix A)][elgart2023waningPreprint].
+  Theorems 3.4 and 3.9 and Lemmas 3.6 and 3.8 are the slow-waning results. Here the implicit
+  function theorem gives a differentiable equilibrium branch, and the Hurwitz linearization gives
+  exponential decay for nearby solutions.
+* Published edition: [S. Elgart, *A perturbative approach to the analysis of many-compartment
+  models characterized by the presence of waning immunity*][elgart2023waning].
+* Background on the disease-free threshold: [P. van den Driessche and J. Watmough, *Reproduction
+  numbers and sub-threshold endemic equilibria for compartmental models of disease transmission*
+  (Lemma 1 and Theorem 2)][vandendriessche2002reproduction].
 -/
 
 @[expose] public section
@@ -1516,3 +1524,533 @@ theorem field_inr_last (hn : 0 < n) (x : Unit ⊕ Fin (n + 1) → ℝ) :
   ring
 
 end Domains.Biology.Epidemiology.StagedWaningImmunity
+
+end
+
+open Real Set Filter Matrix
+open scoped Topology
+open Domains.Biology.Epidemiology.StagedWaningImmunity
+
+namespace WantedExt.Biology.Epidemiology.StagedWaningImmunityWanted
+
+private abbrev State (n : ℕ) := Unit ⊕ Fin (n + 1) → ℝ
+
+private abbrev atRate (P : Params) (d : ℝ) : Params := { P with δ := d }
+
+-- With prevalence fixed at x, the susceptible equations form a linear system.
+private def loss (n : ℕ) (P : Params) (x : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
+  diagonal (fun i : Fin (n + 1) => P.β i * x) - suscMatrix n P
+
+private def source (n : ℕ) (P : Params) (x : ℝ) (i : Fin (n + 1)) : ℝ :=
+  (if (i : ℕ) = n then P.μ else 0) + x * (if (i : ℕ) = 0 then P.r else 0)
+
+private noncomputable def stages (n : ℕ) (P : Params) (x : ℝ) :=
+  (loss n P x)⁻¹ *ᵥ source n P x
+
+private def state (n : ℕ) (x : ℝ) (s : Fin (n + 1) → ℝ) : State n := Sum.elim (fun _ => x) s
+
+private def growth (n : ℕ) (P : Params) (s : Fin (n + 1) → ℝ) : ℝ :=
+  ∑ i : Fin (n + 1), P.β i * s i - (P.r + P.μ)
+
+variable {n : ℕ} {P : Params}
+
+private theorem loss_mMatrix (hP : Admissible n P) {x : ℝ} (hx : 0 ≤ x) :
+    (loss n P x).IsNonsingularMMatrix := by
+  have hoff (i j : Fin (n + 1)) (hne : i ≠ j) : loss n P x i j ≤ 0 := by
+    simpa [loss, diagonal_apply_ne _ hne] using suscMatrix_offDiag_nonneg hP i j hne
+  refine ⟨hoff, Matrix.isHurwitz_of_sum_col_neg (fun i j hij => neg_nonneg.mpr (hoff i j hij)) ?_⟩
+  intro j
+  simp [loss, Finset.sum_sub_distrib, suscMatrix_colSum hP.p_zero, Matrix.diagonal_apply]
+  nlinarith [mul_nonneg (hP.β_nonneg j (by omega)) hx, hP.μ_pos]
+
+private theorem field_stages_eq (y : State n) (i : Fin (n + 1)) :
+    field n P y (.inr i) = source n P (y (.inl ())) i -
+      (loss n P (y (.inl ())) *ᵥ fun j => y (.inr j)) i := by
+  simp only [field, Sum.elim_inr, loss, source, Matrix.sub_mulVec, Pi.sub_apply,
+    Matrix.mulVec_diagonal]
+  ring
+
+private theorem stages_spec (hP : Admissible n P) {x : ℝ} (hx : 0 ≤ x) :
+    loss n P x *ᵥ stages n P x = source n P x := by
+  rw [stages, mulVec_mulVec, mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp
+    (loss_mMatrix hP hx).isUnit), one_mulVec]
+
+private theorem stages_unique (hP : Admissible n P) {x : ℝ} (hx : 0 ≤ x)
+    {s : Fin (n + 1) → ℝ} (hs : loss n P x *ᵥ s = source n P x) : s = stages n P x := by
+  rw [stages, ← hs, mulVec_mulVec, nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp
+    (loss_mMatrix hP hx).isUnit), one_mulVec]
+
+private theorem stages_nonneg (hP : Admissible n P) {x : ℝ} (hx : 0 ≤ x) (i : Fin (n + 1)) :
+    0 ≤ stages n P x i := by
+  unfold stages Matrix.mulVec dotProduct
+  apply Finset.sum_nonneg
+  intro j _
+  exact mul_nonneg ((loss_mMatrix hP hx).inv_nonneg i j) (add_nonneg
+    (ite_nonneg hP.μ_pos.le le_rfl) (mul_nonneg hx (ite_nonneg hP.r_nonneg le_rfl)))
+
+private theorem admissible_atRate (hP : Admissible n P) {d : ℝ} (hd : 0 ≤ d) :
+    Admissible n (atRate P d) := { hP with δ_nonneg := hd }
+
+private theorem eq_stages_of_field (hP : Admissible n P) {y : State n} (hx : 0 ≤ y (.inl ()))
+    (hy : field n P y = 0) : (fun i => y (.inr i)) = stages n P (y (.inl ())) := by
+  apply stages_unique hP hx
+  funext i
+  have h := congrFun hy (.inr i)
+  rwa [field_stages_eq, Pi.zero_apply, sub_eq_zero, eq_comm] at h
+
+private theorem feasible_of_field (hP : Admissible n P) {y : State n} (hx : 0 ≤ y (.inl ()))
+    (hy : field n P y = 0) : IsFeasible n y := by
+  refine ⟨?_, ?_⟩
+  · rintro (u | i)
+    · exact hx
+    · exact (congrFun (eq_stages_of_field hP hx hy) i).symm ▸ stages_nonneg hP hx i
+  · have h := sum_field hP.p_zero y
+    rw [hy] at h
+    simp only [Pi.zero_apply, Finset.sum_const_zero] at h
+    exact (mul_left_cancel₀ hP.μ_pos.ne' (by linarith : P.μ * (∑ k, y k) = P.μ * 1))
+
+-- At zero waning, the susceptible vector is supported on the first and last stages.
+private noncomputable def lastLevel (n : ℕ) (P : Params) (x : ℝ) :=
+  P.μ / (P.β n * x + P.μ + boost P n)
+
+private noncomputable def firstLevel (n : ℕ) (P : Params) (x : ℝ) :=
+  (boost P n * lastLevel n P x + P.r * x) / (P.β 0 * x + P.μ)
+
+private noncomputable def baseStages (n : ℕ) (P : Params) (x : ℝ) : Fin (n + 1) → ℝ :=
+  Pi.single 0 (firstLevel n P x) + Pi.single (Fin.last n) (lastLevel n P x)
+
+private theorem base_stages (hP : Admissible n P) (hn : 0 < n) {x : ℝ} (hx : 0 ≤ x) :
+    stages n (atRate P 0) x = baseStages n P x := by
+  have h0 : 0 < P.β 0 * x + P.μ :=
+    add_pos_of_nonneg_of_pos (mul_nonneg (hP.β_nonneg 0 (by omega)) hx) hP.μ_pos
+  have hn' : 0 < P.β n * x + P.μ + boost P n := add_pos_of_pos_of_nonneg
+    (add_pos_of_nonneg_of_pos (mul_nonneg (hP.β_nonneg n le_rfl) hx) hP.μ_pos)
+    (mul_nonneg (hP.p_nonneg n le_rfl) hP.ω_nonneg)
+  have hl : lastLevel n P x * (P.β n * x + P.μ + boost P n) = P.μ := div_mul_cancel₀ _ hn'.ne'
+  have hf : firstLevel n P x * (P.β 0 * x + P.μ) = boost P n * lastLevel n P x + P.r * x :=
+    div_mul_cancel₀ _ h0.ne'
+  have hlast : Fin.last n ≠ 0 := fun e => hn.ne' (congrArg Fin.val e)
+  symm
+  apply stages_unique (admissible_atRate hP le_rfl) hx
+  funext i
+  simp only [baseStages, Matrix.mulVec_add, Matrix.mulVec_single, Pi.add_apply,
+    Pi.smul_apply, loss, suscMatrix, source, outRate, wane, atRate, mul_zero, ite_self, add_zero]
+  by_cases hi : i = 0
+  · subst i
+    simp [hn.ne', hn.ne, hlast.symm, boost, hP.p_zero]
+    unfold boost at hf
+    linarith only [hf]
+  · by_cases hil : i = Fin.last n
+    · subst i
+      simp [hn.ne', hi, boost]
+      unfold boost at hl
+      linarith only [hl]
+    · have hne : (i : ℕ) ≠ n := fun h => hil (Fin.ext h)
+      simp [hi, hil, hne]
+
+private theorem growth_base (hP : Admissible n P) {x : ℝ} (hx : 0 ≤ x) :
+    growth n P (baseStages n P x) = -P.μ * prevalenceEquation n P (boost P n) x := by
+  have h0 := add_pos_of_nonneg_of_pos (mul_nonneg (hP.β_nonneg 0 (by omega)) hx) hP.μ_pos
+  have hN := add_pos_of_pos_of_nonneg
+    (add_pos_of_nonneg_of_pos (mul_nonneg (hP.β_nonneg n le_rfl) hx) hP.μ_pos)
+    (show 0 ≤ boost P n from mul_nonneg (hP.p_nonneg n le_rfl) hP.ω_nonneg)
+  simp [growth, baseStages, Pi.single_apply, mul_add, mul_ite, Finset.sum_add_distrib,
+    firstLevel, lastLevel, prevalenceEquation]
+  field_simp
+  ring
+
+private theorem base_field (hP : Admissible n P) (hn : 0 < n) {x : ℝ} (hx : 0 ≤ x)
+    (hroot : prevalenceEquation n P (boost P n) x = 0) :
+    field n (atRate P 0) (state n x (baseStages n P x)) = 0 := by
+  funext k
+  rcases k with u | i
+  · change x * growth n P (baseStages n P x) = 0
+    rw [growth_base hP hx, hroot, mul_zero, mul_zero]
+  · rw [field_stages_eq]
+    change source n (atRate P 0) x i - (loss n (atRate P 0) x *ᵥ baseStages n P x) i = 0
+    rw [← base_stages hP hn hx, stages_spec (admissible_atRate hP le_rfl) hx, sub_self]
+
+private theorem zero_rate_root (hP : Admissible n P) (hn : 0 < n) {y : State n}
+    (hx : 0 ≤ y (.inl ())) (hf : field n (atRate P 0) y = 0)
+    (hg : growth n P (fun i => y (.inr i)) = 0) :
+    prevalenceEquation n P (boost P n) (y (.inl ())) = 0 ∧
+      y = state n (y (.inl ())) (baseStages n P (y (.inl ()))) := by
+  have hs := (eq_stages_of_field (admissible_atRate hP le_rfl) hx hf).trans (base_stages hP hn hx)
+  rw [hs, growth_base hP hx] at hg
+  refine ⟨(mul_eq_zero.mp hg).resolve_left (neg_ne_zero.mpr hP.μ_pos.ne'), ?_⟩
+  funext k
+  rcases k with u | i
+  · rfl
+  · exact congrFun hs i
+
+-- Differentiate the prevalence and susceptible equations in the original coordinates.
+private def jac (n : ℕ) (P : Params) (y : State n) :
+    Matrix (Unit ⊕ Fin (n + 1)) (Unit ⊕ Fin (n + 1)) ℝ :=
+  Matrix.fromBlocks (Matrix.of fun _ _ => growth n P (fun j => y (.inr j)))
+    (Matrix.of fun _ (j : Fin (n + 1)) => y (.inl ()) * P.β j)
+    (Matrix.of fun (i : Fin (n + 1)) _ => (if (i : ℕ) = 0 then P.r else 0) - P.β i * y (.inr i))
+    (-loss n P (y (.inl ())))
+
+private theorem jac_deriv (y : State n) :
+    HasFDerivAt (field n P) (jac n P y).toLin'.toContinuousLinearMap y := by
+  have hp (k : Unit ⊕ Fin (n + 1)) := hasFDerivAt_apply (𝕜 := ℝ) k y
+  apply hasFDerivAt_pi'.mpr
+  rintro (u | i)
+  · have hh := (hp (.inl ())).mul ((HasFDerivAt.sum (u := Finset.univ)
+      fun j _ => (hp (.inr j)).const_mul (P.β j)).sub_const (P.r + P.μ))
+    refine (hh.congr_fderiv ?_).congr_of_eventuallyEq (.of_forall fun z => ?_)
+    · ext v
+      simp [jac, growth, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
+        ← Finset.mul_sum, mul_assoc]
+      ring
+    · simp [field]
+  · have h₁ := HasFDerivAt.sum (u := Finset.univ)
+      fun j _ => (hp (.inr j)).const_mul (suscMatrix n P i j)
+    have h₂ := (hp (.inl ())).mul ((hasFDerivAt_const
+      (if (i : ℕ) = 0 then P.r else 0) y).sub ((hp (.inr i)).const_mul (P.β i)))
+    have h := (h₁.add_const (if (i : ℕ) = n then P.μ else 0)).add h₂
+    refine (h.congr_fderiv ?_).congr_of_eventuallyEq (.of_forall fun z => ?_)
+    · ext v
+      simp [jac, loss, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
+        diagonal_apply, sub_mul, Finset.sum_sub_distrib, ite_mul, neg_sub]
+      ring
+    · simp [field, Matrix.mulVec, dotProduct]
+
+private theorem family_smooth :
+    ContDiff ℝ 1 (fun z : ℝ × State n => field n (atRate P z.1) z.2) := by
+  rw [contDiff_pi]
+  rintro (u | i)
+  · simp only [field, Sum.elim_inl, atRate]
+    fun_prop
+  · have hs (i j : Fin (n + 1)) :
+        ContDiff ℝ 1 (fun z : ℝ × State n => suscMatrix n (atRate P z.1) i j) := by
+      simp only [suscMatrix, of_apply, outRate, wane, boost]
+      split_ifs <;> fun_prop
+    simp only [field, Sum.elim_inr, Matrix.mulVec, dotProduct, atRate]
+    fun_prop
+
+private theorem jac_cont : Continuous (fun z : ℝ × State n => jac n (atRate P z.1) z.2) := by
+  apply continuous_matrix
+  rintro (u | i) (v | j) <;>
+    simp only [jac, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂,
+      growth, of_apply, loss, Matrix.neg_apply, Matrix.sub_apply, diagonal_apply, suscMatrix,
+      outRate, wane, boost] <;>
+    (try split_ifs) <;> fun_prop
+
+private theorem jac_col_sum (y : State n) (hp : P.p 0 = 0) (k : Unit ⊕ Fin (n + 1)) :
+    ∑ i, jac n P y i k = -P.μ := by
+  cases k with
+  | inl u =>
+    simp [jac, growth, Fintype.sum_sum_type, Finset.sum_sub_distrib, Finset.sum_ite_eq']
+  | inr j =>
+    simp [jac, loss, Fintype.sum_sum_type, neg_sub, diagonal_apply,
+      Finset.sum_sub_distrib, suscMatrix_colSum hp]
+    ring
+
+private theorem re_add_pos_ne_zero {z : ℂ} (hz : 0 ≤ z.re) {a : ℝ} (ha : 0 < a) :
+    z + a ≠ 0 := by
+  intro h
+  have := congrArg Complex.re h
+  simp only [Complex.add_re, Complex.ofReal_re, Complex.zero_re] at this
+  linarith
+
+-- At zero waning every noninitial susceptible row is diagonal in the susceptible variables.
+private theorem base_row {x : ℝ} {i : Fin (n + 1)} (hi : i ≠ 0)
+    (v : Unit ⊕ Fin (n + 1) → ℂ) :
+    let J := jac n (atRate P 0) (state n x (baseStages n P x))
+    (J.map (algebraMap ℝ ℂ) *ᵥ v) (.inr i) =
+      -(P.β i * baseStages n P x i : ℝ) * v (.inl ()) -
+        ((boost P i + P.μ + P.β i * x : ℝ) : ℂ) * v (.inr i) := by
+  let J := jac n (atRate P 0) (state n x (baseStages n P x))
+  have hr (j : Fin (n + 1)) : J (.inr i) (.inr j) =
+      if i = j then -(boost P i + P.μ + P.β i * x) else 0 := by
+    by_cases e : i = j
+    · subst j
+      simp [J, jac, loss, state, suscMatrix, outRate, boost, wane, hi]
+      ring
+    · simp [J, jac, loss, state, suscMatrix, outRate, boost, wane, hi, e, Fin.val_inj]
+  have hc : J (.inr i) (.inl ()) = -(P.β i * baseStages n P x i) := by simp [J, jac, state, hi]
+  change (J.map _ *ᵥ v) (.inr i) = _
+  simp [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, hc, hr, apply_ite, ite_mul, sub_eq_add_neg]
+  ring
+
+private theorem sum_endpoints {A : Type*} [AddCommMonoid A] (hn : 0 < n) (f : Fin (n + 1) → A)
+    (hf : ∀ i, i ≠ 0 → i ≠ Fin.last n → f i = 0) : ∑ i, f i = f 0 + f (Fin.last n) := by
+  have hl : Fin.last n ≠ 0 := fun e => hn.ne' (congrArg Fin.val e)
+  calc
+    ∑ i, f i = ∑ i ∈ {0, Fin.last n}, f i := (Finset.sum_subset (Finset.subset_univ _) (by
+      intro i _ hi
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
+      exact hf i hi.1 hi.2)).symm
+    _ = _ := Finset.sum_pair hl.symm
+
+private theorem damped_pair {z : ℂ} {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (hc : 0 < c)
+    (hz : 0 ≤ z.re) : (z + a) * (z + b) + c ≠ 0 := by
+  intro h
+  apply hz.not_gt
+  apply (Polynomial.isHurwitz_monicQuadratic_iff (a + b) (a * b + c)).2
+    ⟨add_pos_of_nonneg_of_pos ha hb, add_pos_of_nonneg_of_pos (mul_nonneg ha hb.le) hc⟩ z
+  simp
+  linear_combination h
+
+-- Every Jacobian column sums to -μ, so a mode with nonnegative real part has total mass zero.
+private theorem mode_sum {y : State n} (hp : P.p 0 = 0) (hμ : 0 < P.μ) {z : ℂ} (hz : 0 ≤ z.re)
+    {v : Unit ⊕ Fin (n + 1) → ℂ} (hv : (jac n P y).map (algebraMap ℝ ℂ) *ᵥ v = z • v) :
+    ∑ k, v k = 0 := by
+  have h := congrArg (fun f : Unit ⊕ Fin (n + 1) → ℂ => ∑ k, f k) hv
+  simp only [mulVec, dotProduct, map_apply, Pi.smul_apply, smul_eq_mul] at h
+  rw [Finset.sum_comm] at h
+  simp_rw [← Finset.sum_mul, ← map_sum, jac_col_sum y hp, map_neg, ← Finset.mul_sum] at h
+  exact (mul_eq_zero.mp (show (z + P.μ) * (∑ k, v k) = 0 by linear_combination -h)).resolve_left
+    (re_add_pos_ne_zero hz hμ)
+
+-- An eigenmode in the closed right half-plane vanishes at the intermediate stages. Its zero
+-- total mass eliminates stage 0; the prevalence and final stage then satisfy a damped quadratic.
+private theorem base_hurwitz (hP : Admissible n P) (hn : 0 < n) (hb : P.β 0 < P.β n)
+    {x : ℝ} (hx : 0 < x) (hg : growth n P (baseStages n P x) = 0) :
+    (jac n (atRate P 0) (state n x (baseStages n P x))).IsHurwitz := by
+  let J := jac n (atRate P 0) (state n x (baseStages n P x))
+  intro z hz
+  by_contra! hre
+  change z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) at hz
+  rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not,
+    Algebra.algebraMap_eq_smul_one, ← Matrix.exists_mulVec_eq_zero_iff] at hz
+  obtain ⟨v, hv, he⟩ := hz
+  rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero] at he
+  have hlast : Fin.last n ≠ 0 := fun e => hn.ne' (congrArg Fin.val e)
+  have rate_pos (i : Fin (n + 1)) : 0 < boost P i + P.μ + P.β i * x := by
+    have hw : 0 ≤ boost P i := mul_nonneg (hP.p_nonneg i (by omega)) hP.ω_nonneg
+    linarith [hP.μ_pos, mul_nonneg (hP.β_nonneg i (by omega)) hx.le]
+  have hrow (i : Fin (n + 1)) (hi : i ≠ 0) :=
+    (congrFun he (.inr i)).trans (base_row (P := P) (x := x) hi v)
+  have hmid (i : Fin (n + 1)) (hi : i ≠ 0) (hil : i ≠ Fin.last n) : v (.inr i) = 0 := by
+    have h := hrow i hi
+    simp [baseStages, hi, hil] at h
+    apply (mul_eq_zero.mp ?_).resolve_left (re_add_pos_ne_zero hre (rate_pos i))
+    push_cast
+    linear_combination h
+  have hsum := mode_sum hP.p_zero (P := atRate P 0) hP.μ_pos hre he.symm
+  rw [Fintype.sum_sum_type, Fintype.sum_unique, sum_endpoints hn _ hmid] at hsum
+  have hI := congrFun he (.inl ())
+  change z * v (.inl ()) = _ at hI
+  simp only [J, jac, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Fintype.sum_unique,
+    map_apply, fromBlocks_apply₁₁, fromBlocks_apply₁₂, of_apply, state,
+    Sum.elim_inl, Sum.elim_inr] at hI
+  change z * v (.inl ()) = ((growth n P (baseStages n P x) : ℝ) : ℂ) * v (.inl ()) + _ at hI
+  rw [hg] at hI
+  rw [sum_endpoints hn _ (fun i hi hil => by rw [hmid i hi hil, mul_zero])] at hI
+  simp only [Complex.ofReal_zero, zero_mul, zero_add, map_mul,
+    Fin.val_last, Fin.val_zero, Complex.coe_algebraMap] at hI
+  let a := P.β 0 * x
+  let b := boost P n + P.μ + P.β n * x
+  let c := (P.β n - P.β 0) * x * (P.β n * lastLevel n P x)
+  have hN := hrow (Fin.last n) hlast
+  simp only [Pi.smul_apply, smul_eq_mul, Fin.val_last, baseStages, Pi.add_apply, ne_eq, hlast,
+    not_false_eq_true, Pi.single_eq_of_ne, Pi.single_eq_same, zero_add, Complex.ofReal_mul, neg_mul,
+    Complex.ofReal_add] at hN
+  have hbn : 0 < P.β n := lt_of_le_of_lt (hP.β_nonneg 0 (by omega)) hb
+  have hb' : 0 < b := rate_pos (Fin.last n)
+  have hs : 0 < lastLevel n P x := div_pos hP.μ_pos (by dsimp [b] at hb'; linarith)
+  have hc : 0 < c := mul_pos (mul_pos (sub_pos.mpr hb) hx) (mul_pos hbn hs)
+  have h₁ : (z + a) * v (.inl ()) = ((P.β n - P.β 0) * x : ℝ) * v (.inr (Fin.last n)) := by
+    dsimp [a]
+    push_cast
+    linear_combination hI + (x : ℂ) * (P.β 0 : ℂ) * hsum
+  have h₂ : (z + b) * v (.inr (Fin.last n)) = -(P.β n * lastLevel n P x : ℝ) * v (.inl ()) := by
+    dsimp [b]
+    push_cast
+    linear_combination hN
+  have hIv : v (.inl ()) = 0 := by
+    apply (mul_eq_zero.mp ?_).resolve_left
+      (damped_pair (mul_nonneg (hP.β_nonneg 0 (by omega)) hx.le) hb' hc hre)
+    change ((z + (a : ℂ)) * (z + (b : ℂ)) + (c : ℂ)) * v (.inl ()) = 0
+    dsimp [c]
+    push_cast at h₁ h₂ ⊢
+    linear_combination (z + (b : ℂ)) * h₁ + ((P.β n : ℂ) - (P.β 0 : ℂ)) * (x : ℂ) * h₂
+  have hNv : v (.inr (Fin.last n)) = 0 := by
+    rw [hIv, mul_zero] at h₂
+    exact (mul_eq_zero.mp h₂).resolve_left (re_add_pos_ne_zero hre hb')
+  rw [hIv, hNv, add_zero, zero_add] at hsum
+  apply hv
+  funext k
+  rcases k with u | i
+  · exact hIv
+  · by_cases hi : i = 0
+    · subst i; exact hsum
+    · by_cases hil : i = Fin.last n
+      · subst i; exact hNv
+      · exact hmid i hi hil
+
+open scoped Matrix.Norms.Operator in
+private theorem hurwitz_nhds {ι : Type*} [Fintype ι] [DecidableEq ι] {J : Matrix ι ι ℝ}
+    (hJ : J.IsHurwitz) : ∀ᶠ M in 𝓝 J, M.IsHurwitz := by
+  let H := {z : ℂ | z.re < 0}
+  have ho : IsOpen H := isOpen_lt Complex.continuous_re continuous_const
+  have h := (upperHemicontinuous_spectrum ℂ (Matrix ι ι ℂ)).forall_isOpen
+    (J.map (algebraMap ℝ ℂ)) H ho (show spectrum ℂ _ ⊆ H from fun _ hz => hJ _ hz)
+  have hc : Continuous (fun M : Matrix ι ι ℝ => M.map (algebraMap ℝ ℂ)) := by
+    apply continuous_matrix
+    intro i j
+    change Continuous (fun M : Matrix ι ι ℝ => (M i j : ℂ))
+    fun_prop
+  exact ((hc.tendsto J).eventually h).mono fun M hm z hz => hm hz
+
+private theorem invertible_of_hurwitz {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {J : Matrix ι ι ℝ} (hJ : J.IsHurwitz) : J.toLin'.toContinuousLinearMap.IsInvertible := by
+  have hc : IsUnit (J.map (algebraMap ℝ ℂ)) := (spectrum.zero_notMem_iff ℂ).mp
+    fun h => (lt_irrefl (0 : ℝ)) (hJ 0 h)
+  have hd := isUnit_iff_ne_zero.mp ((isUnit_iff_isUnit_det _).mp hc)
+  have hd' : J.det ≠ 0 := by
+    intro he
+    apply hd
+    exact ((RingHom.map_det (algebraMap ℝ ℂ) J).symm.trans (by rw [he, map_zero]))
+  let h := ((isUnit_iff_isUnit_det J).mpr (isUnit_iff_ne_zero.mpr hd')).invertible
+  exact ⟨(J.toLinearEquiv' h).toContinuousLinearEquiv, rfl⟩
+
+-- The implicit function at a hyperbolic zero gives both a branch and local uniqueness.
+private theorem equilibrium_branch {E : State n} (hE : field n (atRate P 0) E = 0)
+    (hJ : (jac n (atRate P 0) E).IsHurwitz) :
+    ∃ g : ℝ → State n, g 0 = E ∧ ContDiffAt ℝ 1 g 0 ∧
+      (∀ᶠ d in 𝓝 0, field n (atRate P d) (g d) = 0 ∧ (jac n (atRate P d) (g d)).IsHurwitz) ∧
+      ∀ᶠ z : ℝ × State n in 𝓝 (0, E), field n (atRate P z.1) z.2 = 0 → g z.1 = z.2 := by
+  let F (z : ℝ × State n) := field n (atRate P z.1) z.2
+  have hs : ContDiffAt ℝ 1 F (0, E) := family_smooth.contDiffAt
+  have hh : HasFDerivAt F (fderiv ℝ F (0, E)) (0, E) :=
+    (hs.differentiableAt one_ne_zero).hasFDerivAt
+  have h' : HasFDerivAt (field n (atRate P 0))
+      (fderiv ℝ F (0, E) ∘L ContinuousLinearMap.inr ℝ ℝ (State n)) E :=
+    hh.comp E (hasFDerivAt_prodMk_right (𝕜 := ℝ) (0 : ℝ) E)
+  have hi : (fderiv ℝ F (0, E) ∘L ContinuousLinearMap.inr ℝ ℝ (State n)).IsInvertible := by
+    rw [h'.unique (jac_deriv E)]
+    exact invertible_of_hurwitz hJ
+  let g := hs.implicitFunction one_ne_zero hi
+  have h0 : g 0 = E := hs.implicitFunction_apply_self one_ne_zero hi
+  have hg : ContDiffAt ℝ 1 g 0 := hs.contDiffAt_implicitFunction one_ne_zero hi
+  refine ⟨g, h0, hg, ?_, ?_⟩
+  · have hc : Tendsto (fun d => (d, g d)) (𝓝 0) (𝓝 (0, E)) := by
+      rw [← h0]; exact tendsto_id.prodMk_nhds hg.continuousAt
+    filter_upwards [hs.eventually_apply_implicitFunction one_ne_zero hi,
+      ((jac_cont (P := P)).continuousAt.tendsto.comp hc).eventually (hurwitz_nhds hJ)] with d hd hM
+    exact ⟨hd.trans hE, hM⟩
+  · filter_upwards [hs.eventually_apply_eq_iff_implicitFunction one_ne_zero hi] with z hz
+    exact fun he => hz.mp (he.trans hE.symm)
+
+-- Compactness rules out additional equilibria, including ones approaching zero prevalence.
+-- Use the divided prevalence equation: it still constrains a zero-prevalence limit.
+private theorem uniform_on_endemic (hP : Admissible n P) (hn : 0 < n)
+    {Q : ℝ × State n → Prop}
+    (hQ : ∀ x ∈ Icc (0 : ℝ) 1, prevalenceEquation n P (boost P n) x = 0 →
+      ∀ᶠ z : ℝ × State n in 𝓝 (0, state n x (baseStages n P x)),
+        field n (atRate P z.1) z.2 = 0 → Q z) :
+    ∀ᶠ d in 𝓝 (0 : ℝ), ∀ y, IsFeasible n y → 0 < y (.inl ()) → field n (atRate P d) y = 0 →
+      Q (d, y) := by
+  let G (z : ℝ × State n) := growth n P (fun i => z.2 (.inr i))
+  have hG : Continuous G := by dsimp [G, growth]; fun_prop
+  have hall : ∀ᶠ d in 𝓝 (0 : ℝ), ∀ y ∈ Icc (0 : State n) 1,
+      field n (atRate P d) y = 0 → G (d, y) = 0 → Q (d, y) := by
+    apply isCompact_Icc.eventually_forall_of_forall_eventually
+    intro y hy
+    by_cases hf : field n (atRate P 0) y = 0
+    · by_cases hg : G (0, y) = 0
+      · have ⟨hr, he⟩ := zero_rate_root hP hn (hy.1 (.inl ())) hf hg
+        have hm := hQ (y (.inl ())) ⟨hy.1 _, hy.2 _⟩ hr
+        rw [← he] at hm
+        exact hm.mono fun z hz hf' _ => hz hf'
+      · filter_upwards [hG.continuousAt.eventually_ne hg] with z hz using fun _ h => (hz h).elim
+    · have hc := (family_smooth (n := n) (P := P)).continuous.continuousAt (x := (0, y))
+      filter_upwards [hc.eventually_ne hf] with z hz using fun h _ => (hz h).elim
+  filter_upwards [hall] with d hd
+  intro y hy hx hf
+  apply hd y ⟨hy.1, fun k => (Finset.single_le_sum (f := y) (fun i _ => hy.1 i)
+    (Finset.mem_univ k)).trans_eq hy.2⟩ hf
+  have hg := congrFun hf (.inl ())
+  exact (mul_eq_zero.mp (show y (.inl ()) * G (d, y) = 0 from hg)).resolve_left hx.ne'
+
+private theorem closed_waning_interval {Q : ℝ → Prop} (hQ : ∀ᶠ d in 𝓝 0, Q d) :
+    ∃ d₀ > 0, ∀ d : ℝ, 0 ≤ d → d ≤ d₀ → Q d := by
+  obtain ⟨d₀, hd₀, h⟩ := mem_nhdsGE_iff_exists_Icc_subset.mp
+    (mem_nhdsWithin_of_mem_nhds (t := Ici (0 : ℝ)) hQ)
+  exact ⟨d₀, hd₀, fun _ hd hd' => h ⟨hd, hd'⟩⟩
+
+/-- **Endemic equilibria of staged waning immunity under slow waning.** Let the parameters be
+admissible (`Admissible n P`), with `n ≥ 1`, nondecreasing transmission rates (`β i ≤ β j` whenever
+`i ≤ j ≤ n`) and `β 0 < β n`, and write `ω_n = boost P n` and `P_d = { P with δ := d }` for the
+model with waning rate `d`. Then there are `δ₀ > 0` and `K` such that for every `d` with
+`0 ≤ d ≤ δ₀`:
+
+1. if `(ω_n + μ) * (μ + r) > β 0 * ω_n + β n * μ`, no feasible state `y` (`IsFeasible n y`) with
+   prevalence `y (.inl ()) > 0` is an equilibrium of `field n P_d`;
+2. if `(ω_n + μ) * (μ + r) < β 0 * ω_n + β n * μ`, there is exactly one feasible equilibrium `E` of
+   `field n P_d` with prevalence `E (.inl ()) > 0`; it satisfies `|E (.inl ()) - x| ≤ K * √d` for
+   the root `x ∈ [0, 1]` of `prevalenceEquation n P ω_n`; and it is locally exponentially stable:
+   there are `η, C, α > 0` such that every state `x₀` with `‖x₀ - E‖ < η` (sup norm) is the initial
+   state of a forward solution (`IsSolution n P_d`), and every forward solution `x` with `x 0 = x₀`
+   satisfies `‖x t - E‖ ≤ C e^{-α t} ‖x₀ - E‖` for all `t ≥ 0`.
+
+Under scheme A (`p n = 0`, so `ω_n = 0`) the two conditions read `μ + r > β n` and `μ + r < β n`.
+
+Source: S. Elgart, *A perturbative approach to the analysis of many-compartment models
+characterized by the presence of waning immunity*, arXiv:2109.05605v2 (2021), Theorem 3.4
+(existence and uniqueness for small `δ`, for system (2.1) and so for schemes (2.3) and (2.4)),
+Lemma 3.6 (location within `C √δ` of the roots of Eq. (3.32)), Lemma 3.8 (uniqueness) and Theorem
+3.9 (asymptotic stability of the endemic equilibrium). -/
+public theorem endemic_equilibrium_of_slow_waning {n : ℕ} {P : Params} (hP : Admissible n P)
+    (hn : 0 < n) (hβ : ∀ i j, i ≤ j → j ≤ n → P.β i ≤ P.β j) (hβ0 : P.β 0 < P.β n) :
+    ∃ δ₀ > 0, ∃ K : ℝ, ∀ d : ℝ, 0 ≤ d → d ≤ δ₀ →
+      ((P.β 0 * boost P n + P.β n * P.μ < (boost P n + P.μ) * (P.μ + P.r) →
+        ∀ y, IsFeasible n y → 0 < y (.inl ()) → field n { P with δ := d } y ≠ 0) ∧
+      ((boost P n + P.μ) * (P.μ + P.r) < P.β 0 * boost P n + P.β n * P.μ →
+        ∃ E, IsFeasible n E ∧ 0 < E (.inl ()) ∧ field n { P with δ := d } E = 0 ∧
+          (∀ y, IsFeasible n y → 0 < y (.inl ()) → field n { P with δ := d } y = 0 → y = E) ∧
+          (∀ x ∈ Icc (0 : ℝ) 1, prevalenceEquation n P (boost P n) x = 0 →
+            |E (.inl ()) - x| ≤ K * √d) ∧
+          ∃ η C α : ℝ, 0 < η ∧ 0 < C ∧ 0 < α ∧ ∀ x₀ : Unit ⊕ Fin (n + 1) → ℝ, ‖x₀ - E‖ < η →
+            (∃ x, x 0 = x₀ ∧ IsSolution n { P with δ := d } x) ∧
+            ∀ x, IsSolution n { P with δ := d } x → x 0 = x₀ → ∀ t, 0 ≤ t →
+              ‖x t - E‖ ≤ C * exp (-(α * t)) * ‖x₀ - E‖)) := by
+  have hw : 0 ≤ boost P n := mul_nonneg (hP.p_nonneg n le_rfl) hP.ω_nonneg
+  have hb₀ := hP.β_nonneg 0 (Nat.zero_le n)
+  have hbn := hβ 0 n (Nat.zero_le n) le_rfl
+  rcases lt_trichotomy (P.β 0 * boost P n + P.β n * P.μ) ((boost P n + P.μ) * (P.μ + P.r)) with
+    hsub | heq | hsup
+  · have hnone := uniform_on_endemic (Q := fun _ => False) hP hn (fun _ hx hr =>
+      (prevalenceEquation_ne_zero hP.μ_pos hw hb₀ hbn hsub hx.1 hr).elim)
+    obtain ⟨d₀, hd₀, h⟩ := closed_waning_interval hnone
+    exact ⟨d₀, hd₀, 0, fun d hd hdd => ⟨fun _ => h d hd hdd, fun hs => (hsub.not_gt hs).elim⟩⟩
+  · exact ⟨1, zero_lt_one, 0, fun _ _ _ =>
+      ⟨fun h => (heq.not_lt h).elim, fun h => (heq.not_gt h).elim⟩⟩
+  obtain ⟨x, ⟨hx, hr⟩, hu⟩ := existsUnique_prevalenceEquation hP.μ_pos hP.r_nonneg hw hb₀ hbn hsup
+  have hpos : 0 < x := hx.1.lt_of_ne' fun e => by
+    rw [e] at hr
+    have hden : 0 < P.μ + boost P n := add_pos_of_pos_of_nonneg hP.μ_pos hw
+    simp only [prevalenceEquation, mul_zero, zero_add] at hr
+    field_simp [hP.μ_pos.ne', hden.ne'] at hr
+    linarith
+  let E := state n x (baseStages n P x)
+  have hE : field n (atRate P 0) E = 0 := base_field hP hn hx.1 hr
+  have hJ := base_hurwitz hP hn hβ0 hpos (by rw [growth_base hP hx.1, hr, mul_zero])
+  obtain ⟨g, hg₀, hC, hsol, hlocal⟩ := equilibrium_branch hE hJ
+  have hglobal := uniform_on_endemic (Q := fun z => g z.1 = z.2)
+    hP hn (fun t ht hrt => by rw [hu t ⟨ht, hrt⟩]; exact hlocal)
+  obtain ⟨K, s, hs, hK⟩ := (hC.hasStrictFDerivAt_fderiv one_ne_zero).exists_lipschitzOnWith
+  have hI : ∀ᶠ d in 𝓝 0, 0 < g d (.inl ()) := by
+    have hc := (continuous_apply (Sum.inl () : Unit ⊕ Fin (n + 1)) :
+      Continuous (fun v : State n => v (.inl ()))).continuousAt.comp (x := 0) hC.continuousAt
+    exact hc.tendsto.eventually (lt_mem_nhds (show 0 < g 0 (.inl ()) by rw [hg₀]; exact hpos))
+  have hs' : ∀ᶠ d in 𝓝 0, d ∈ s := hs
+  obtain ⟨d₀, hd₀, hall⟩ := closed_waning_interval
+    (hsol.and (hglobal.and (hI.and (hs'.and (gt_mem_nhds zero_lt_one)))))
+  refine ⟨d₀, hd₀, K, fun d hd hdd => ⟨fun h => (hsup.not_gt h).elim, fun _ => ?_⟩⟩
+  obtain ⟨⟨hf, hj⟩, hun, hi, hsd, hd1⟩ := hall d hd hdd
+  refine ⟨g d, feasible_of_field (admissible_atRate hP hd) hi.le hf, hi, hf,
+    fun y hy hyi hyf => (hun y hy hyi hyf).symm, ?_, ?_⟩
+  · intro t ht hrt
+    rw [hu t ⟨ht, hrt⟩]
+    have hl := hK.dist_le_mul d hsd 0 (mem_of_mem_nhds hs)
+    rw [dist_eq_norm, hg₀, Real.dist_eq, sub_zero, abs_of_nonneg hd] at hl
+    exact (norm_le_pi_norm (g d - E) (.inl ())).trans (hl.trans (mul_le_mul_of_nonneg_left
+      (Real.le_sqrt_of_sq_le (by nlinarith [mul_nonneg hd (sub_nonneg.mpr hd1.le)])) K.coe_nonneg))
+  · exact MathlibExt.Analysis.ODE.LinearizedStability.exists_solution_and_decay_of_contDiffAt
+      hf (jac_deriv _) hj contDiff_field.contDiffAt
+
+end WantedExt.Biology.Epidemiology.StagedWaningImmunityWanted
