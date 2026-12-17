@@ -13,17 +13,23 @@ $$
 
 ## Depends on
 
-None.
+
+- [Tensor evaluation of open and closed binor diagrams](binor-diagram-evaluation.md)
+- [Signed permutation definition of the binor strand symmetrizer](binor-strand-symmetrizer.md)
+- [Admissible trivalent vertex in binor calculus](admissible-binor-trivalent-vertex.md)
 
 ## Proof depends on
 
-None.
+
+- [Evaluation of a labeled binor loop](binor-labeled-loop-value.md)
 
 ## Expansion
 
-This node is to be broken down. A good expansion adds pages for the binor (Temperley–Lieb at $A = -1$) evaluation of planar diagrams, the Jones–Wenzl idempotents with their recursion and the loop values $\Delta_a$, admissible trivalent vertices, and the theta evaluation as a consequence of the recursion; the classical case can also be checked against $SU(2)$ recoupling, where $|\theta(a, b, c)|$ is a normalization of the Clebsch–Gordan coupling.
+Identify the binor tensor rules with the Temperley–Lieb skein calculus at $A=-1$, identify the signed permutation symmetrizer with the Jones–Wenzl idempotent, and establish its recursion. Give a diagrammatic derivation of the labeled-loop recurrence $\Delta_0=1$, $\Delta_1=-2$, and $\Delta_{r+2}=-2\Delta_{r+1}-\Delta_r$ for $r\ge0$, and derive the general theta evaluation from the idempotent recursion. Major’s Appendix A, equation (16), records the theta formula without this derivation.
 
-Both formulas are the specialization of the Kauffman–Lins evaluations in Temperley–Lieb recoupling theory, where every quantum integer $[k]$ becomes $k$ at $A = -1$. Checks: $\theta(a, a, 0) = \Delta_a$, for instance $\theta(1, 1, 0) = -2$ and $\theta(2, 2, 0) = 3$, while $\theta(2, 2, 2) = -3$. The absolute values are the $SU(2)$ recoupling data: $|\Delta_a| = a + 1$ is the dimension of the spin-$a/2$ representation. Penrose built his spin networks and the spin-geometry theorem, which recovers angles of three-dimensional space from large-spin limits of such evaluations, on these quantities; loop quantum gravity uses the same recoupling theory for its spin-network states ([area spectrum](loop-quantum-gravity-area-spectrum.md)). The underlying skein relation is the spinor form of the [trace identity](sl2-trace-identity.md).
+Explain the specialization of both Kauffman–Lins evaluations, including why the quantum integer $[k]$ becomes $k$ at $A=-1$ in the stated convention. Account for the checks $\theta(a,a,0)=\Delta_a$, $\theta(1,1,0)=-2$, $\theta(2,2,0)=3$, and $\theta(2,2,2)=-3$. Make the $SU(2)$ comparison precise: identify $|\Delta_a|=a+1$ with the dimension of the spin-$a/2$ representation and specify the Clebsch–Gordan normalization encoded by $|\theta(a,b,c)|$.
+
+The large-spin recovery of angles in Penrose’s spin-geometry theorem is a separate step. The [area spectrum](loop-quantum-gravity-area-spectrum.md) is an application of the recoupling calculus, and the [trace identity](sl2-trace-identity.md) is related to the underlying spinor skein relation; neither is a substitute for the recursive theta derivation.
 
 ## Sources
 
