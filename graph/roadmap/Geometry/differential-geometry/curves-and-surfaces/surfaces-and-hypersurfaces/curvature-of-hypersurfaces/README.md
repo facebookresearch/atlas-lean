@@ -14,3 +14,4 @@ The articles treat curvature through local defining functions, the shape operato
 - [The Gauss map and total curvature](gauss-map-and-total-curvature/README.md)
 - [Minimal surfaces in Euclidean three-space](minimal-surfaces/README.md)
 - [Mean curvature flow and variational hypersurface theory](geometric-flows-and-variational-hypersurfaces/README.md)
+- [The shape matrix in a regular coordinate basis](shape-matrix-in-coordinates.md)
