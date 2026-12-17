@@ -10,3 +10,6 @@ The [order problem](solvable-order-problem.md) asks for the order of the element
 - [A finitely presented group with solvable word problem and unsolvable order and power problems](solvable-word-problem-unsolvable-order-power.md)
 - [Automorphism groups of uncountable sofic shifts have finitely generated subgroups with undecidable torsion problem](subshift-automorphism-group-undecidable-torsion.md)
 - [Topological full groups of higher-dimensional full shifts have finitely generated subgroups with undecidable torsion problem](topological-full-group-undecidable-torsion.md)
+- [Recursive presentation of a group](recursive-group-presentation.md)
+- [McCool’s generator torsion test](mccool-generator-torsion-test.md)
+- [McCool’s generator power test](mccool-generator-power-test.md)
