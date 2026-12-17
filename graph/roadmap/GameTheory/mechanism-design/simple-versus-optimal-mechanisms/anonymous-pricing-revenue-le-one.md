@@ -1,4 +1,4 @@
-# Anonymous Pricing Revenue le one
+# Upper bound on the supremum of a nonempty set
 
-For the `m + 1` independent triangular buyers of a `GridParams` instance, the supremum of
-the common-price expected receipts is at most one. No price attaining one is required.
+Let $s$ be a nonempty subset of a conditionally complete lattice and let $a$ be an element
+such that $b \le a$ for every $b \in s$. Then $\sup s \le a$.

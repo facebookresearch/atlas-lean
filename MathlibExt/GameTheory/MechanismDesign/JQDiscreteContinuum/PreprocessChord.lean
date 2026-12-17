@@ -120,7 +120,7 @@ theorem monotoneOn_capCurve_sub_id (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r)
   have hdiv := monotoneOn_sub_id_of_C1 (concaveOn_div_const hc hr) (hcr.div_const c)
     ⟨ha0, virtualQuantile_le_one c⟩ fun w hw => by
       have hw1 : w < 1 := hw.2.trans_le (virtualQuantile_le_one c)
-      rw [rightSlope_div, le_div_iff₀ hc, one_mul]
+      rw [rightSlope, derivWithin_div_const, le_div_iff₀ hc, one_mul]
       exact le_rightSlope_of_lt_virtualQuantile hr ⟨hw.1, hw1⟩ hw.2
   intro x hx y hy hxy
   have h1 := hdiv hx hy hxy
