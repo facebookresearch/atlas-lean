@@ -13,3 +13,4 @@
 - [Singular cohomology with compact supports H^k_c(X; G): the direct limit of the groups H^k(X, X − K; G) over compact subsets K](cohomology-compact-supports.md)
 - [Compact spaces require no support restriction](is-iso-inclusion-of-compact-space.md)
 - [Compactly supported cohomology of a compact space](cohomology-iso-of-compact-space.md)
+- [Relative Mayer–Vietoris sequence in singular homology](relative-mayer-vietoris.md)

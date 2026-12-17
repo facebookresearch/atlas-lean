@@ -11,7 +11,9 @@ The proof is one induction on $A$. For $A$ compact and convex in a chart $\mathb
 
 ## Expansion
 
-A good expansion of this node links each result it uses: Section of a continuous map $\pi\colon E \to M$ between topological spaces; Local homology of $\mathbb{R}^n$ at a point with coefficients in an abelian group $G$: $H_i(\mathbb{R}^n, \mathbb{R}^n - \{x\}; G) \cong G$ for $i = n$ and $0$ for $i \ne n$; Relative Mayer–Vietoris sequence in singular homology: for pairs $(A, C)$ and $(B, D)$ with $C \subseteq A$, $D \subseteq B$, $X = A \cup B$, $Y = C \cup D$, the interiors of $A, B$ covering $X$ and those of $C, D$ covering $Y$, there is an exact sequence $\cdots \to H_n(A \cap B, C \cap D) \to H_n(A, C) \oplus H_n(B, D) \to H_n(X, Y) \to H_{n-1}(A \cap B, C \cap D) \to \cdots$; A singular chain in a topological space has compact support: the union of the images of its finitely many singular simplices is compact.
+- Define section of a covering space (Hatcher, Section 3.3, p. 235).
+- Prove that a compact subset of a topological $n$-manifold is a finite union of compact sets each contained in an open subset homeomorphic to $\mathbb{R}^n$ (used without proof in Hatcher, Section 3.3, proof of Lemma 3.27, pp. 237-238).
+- Prove that the union of the images of the finitely many singular simplices of a singular chain in a topological space is compact (used without proof in Hatcher, Section 3.3, proof of Lemma 3.27, pp. 237-238).
 
 ## Depends on
 
@@ -26,6 +28,7 @@ A good expansion of this node links each result it uses: Section of a continuous
 
 - [Excision in relative singular homology](../homology-cohomology/excision.md)
 - [Homotopic maps induce the same maps on singular homology](../homology-cohomology/singular-homology/homology-homotopy-invariance.md)
+- [Relative Mayer–Vietoris sequence in singular homology](../homology-cohomology/part-01/relative-mayer-vietoris.md)
 
 ## Sources
 
