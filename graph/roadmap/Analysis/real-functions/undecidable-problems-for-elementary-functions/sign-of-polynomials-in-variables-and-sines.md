@@ -18,18 +18,20 @@ In particular, no algorithm decides whether a function in $\mathbb Z[x_1, \ldots
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [A fixed integer polynomial has an undecidable integer-root predicate](fixed-polynomial-undecidable-fibers.md)
+- [Sine-penalty function for an integer polynomial](diophantine-sine-penalty.md)
+- [The sine-penalty function equals minus two at integer roots](sine-penalty-at-integer-roots.md)
 
 ## Expansion
 
-By the Davis–Putnam–Robinson–Matiyasevich theorem there is a polynomial $p \in \mathbb Z[t, x_1, \ldots, x_n]$ defining a Diophantine subset $A$ of $\mathbb Z$ that is not computable (take a Diophantine representation of a recursively enumerable set that is not decidable, such as the halting set). One then chooses a second polynomial $G \in \mathbb Z[t, x_1, \ldots, x_n]$ with positive and fast-growing values and sets
+The Davis–Putnam–Robinson–Matiyasevich theorem applied to a computably enumerable but undecidable set gives a fixed polynomial $p$ for which membership in $A=\{a\in\mathbb Z:\exists m\in\mathbb Z^n,\ p(a,m)=0\}$ is undecidable. The sine-penalty function $L_a$ equals $-2$ at each such integer root.
 
-$$
-L_a(x) = -2 + 4\, p(a, x)^2 + G(a, x) \sum_{i=1}^n \sin^2 \pi x_i .
-$$
+The analytic step is to choose a positive integer-coefficient multiplier $G$ with sufficient growth to confine the sublevel set $L_a\le 1$ to quantitatively specified neighborhoods of the integer roots of $p(a,\cdot)$. In particular, this estimate must give $L_a>1$ throughout $\mathbb R^n$ when $a\notin A$. When $a\in A$, the integer-root evaluation gives the value below $-1$; the argument also needs a half-integer point where $L_a>1$.
 
-Then $L_a(x) \le 1$ only in small neighborhoods of the integer zeros of $p(a, \cdot)$: if $a \in A$, the function $L_a$ equals $-2$ at such a zero and is large at some half-integer points; otherwise $L_a > 1$ on $\mathbb R^n$. Richardson's original statement and proof predate the solution of Hilbert's tenth problem and used the undecidability of exponential Diophantine equations instead (Remark 9.3 of the survey). A good expansion links a page for the analytic lemma giving the fast-growing polynomial $G$.
+As Poonen notes in Remark 9.3, Richardson’s original proof predates the solution of Hilbert’s tenth problem and instead uses undecidability for exponential Diophantine equations.
 
 ## Sources
 
