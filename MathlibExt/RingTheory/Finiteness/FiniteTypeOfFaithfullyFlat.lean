@@ -69,34 +69,6 @@ noncomputable section
 
 namespace MvPolynomial
 
-section Lift
-
-variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A] {σ : Type*}
-
-/-- A polynomial over `A` whose coefficients all lie in a subalgebra `E` is the image of a
-polynomial over `E`. -/
-theorem exists_map_eq_of_coeff_mem (E : Subalgebra R A) (g : MvPolynomial σ A)
-    (hg : ∀ m, g.coeff m ∈ E) :
-    ∃ g₀ : MvPolynomial σ E, MvPolynomial.map (algebraMap E A) g₀ = g := by
-  classical
-  refine ⟨∑ m ∈ g.support, MvPolynomial.monomial m ⟨g.coeff m, hg m⟩, ?_⟩
-  rw [map_sum]
-  conv_rhs => rw [g.as_sum]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  rw [MvPolynomial.map_monomial]
-  rfl
-
-/-- If the nonzero coefficients of `g` lie in a subalgebra `E`, then every coefficient of `g`
-lies in `E`. -/
-theorem coeff_mem_of_coeffs_subset (E : Subalgebra R A) (g : MvPolynomial σ A)
-    (h : ↑g.coeffs ⊆ (E : Set A)) (m : σ →₀ ℕ) : g.coeff m ∈ E := by
-  by_cases hm : g.coeff m = 0
-  · rw [hm]
-    exact zero_mem E
-  · exact h (g.coeff_mem_coeffs m hm)
-
-end Lift
-
 section Model
 
 variable {R₀ A B : Type*} [CommRing R₀] [CommRing A] [CommRing B]
@@ -106,7 +78,7 @@ variable {R₀ A B : Type*} [CommRing R₀] [CommRing A] [CommRing B]
 /-- Under `MvPolynomial.algebraTensorAlgEquiv`, the inclusion of polynomials over `R₀` into
 `A ⊗[R₀] MvPolynomial (Fin n) R₀` becomes the coefficient map `MvPolynomial.map (algebraMap R₀ A)`.
 -/
-theorem algebraTensorAlgEquiv_comp_includeRight :
+private theorem algebraTensorAlgEquiv_comp_includeRight :
     ((MvPolynomial.algebraTensorAlgEquiv (σ := Fin n) R₀ A : _ ≃ₐ[A] _) :
         A ⊗[R₀] MvPolynomial (Fin n) R₀ →+* MvPolynomial (Fin n) A).comp
       (Algebra.TensorProduct.includeRight (R := R₀) (A := A) (B := MvPolynomial (Fin n) R₀) :
@@ -158,8 +130,7 @@ end MvPolynomial
 
 namespace FiniteTypeOfFaithfullyFlatAux
 
-open MvPolynomial (exists_map_eq_of_coeff_mem coeff_mem_of_coeffs_subset ker_eq_map_map
-  map_span_range_eq_span)
+open MvPolynomial (ker_eq_map_map map_span_range_eq_span)
 
 section Model
 
@@ -483,19 +454,20 @@ private theorem finiteType_of_faithfullyFlat_of_finitePresentation
   let c : Finset A := tk.biUnion MvPolynomial.coeffs ∪ sB.biUnion fun b => (P b).coeffs
   let R₀ : Subalgebra R A := Algebra.adjoin R (↑c : Set A)
   have : Algebra.FiniteType R R₀ := ⟨(Subalgebra.fg_top R₀).mpr (Subalgebra.fg_adjoin_finset c)⟩
-  have hck : ∀ g ∈ tk, ∀ m, g.coeff m ∈ R₀ := fun g hg =>
-    coeff_mem_of_coeffs_subset R₀ g (fun a ha => Algebra.subset_adjoin (by
+  have hck : ∀ g ∈ tk, ↑g.coeffs ⊆ Set.range (algebraMap R₀ A) := fun g hg a ha =>
+    ⟨⟨a, Algebra.subset_adjoin (by
       simp only [c, Finset.coe_union, Finset.coe_biUnion, Finset.mem_coe, Set.mem_union,
         Set.mem_iUnion]
-      exact Or.inl ⟨g, hg, ha⟩))
-  have hcP : ∀ b ∈ sB, ∀ m, (P b).coeff m ∈ R₀ := fun b hb =>
-    coeff_mem_of_coeffs_subset R₀ (P b) (fun a ha => Algebra.subset_adjoin (by
+      exact Or.inl ⟨g, hg, ha⟩)⟩, rfl⟩
+  have hcP : ∀ b ∈ sB, ↑(P b).coeffs ⊆ Set.range (algebraMap R₀ A) := fun b hb a ha =>
+    ⟨⟨a, Algebra.subset_adjoin (by
       simp only [c, Finset.coe_union, Finset.coe_biUnion, Finset.mem_coe, Set.mem_union,
         Set.mem_iUnion]
-      exact Or.inr ⟨b, hb, ha⟩))
-  choose g₀ hg₀ using fun g : tk => exists_map_eq_of_coeff_mem R₀ (g : MvPolynomial (Fin n) A)
-    (hck g g.2)
-  choose P₀ hP₀ using fun b : sB => exists_map_eq_of_coeff_mem R₀ (P b) (hcP b b.2)
+      exact Or.inr ⟨b, hb, ha⟩)⟩, rfl⟩
+  choose g₀ hg₀ using fun g : tk =>
+    Set.mem_range.mp (MvPolynomial.mem_range_map_iff_coeffs_subset.mpr (hck g g.2))
+  choose P₀ hP₀ using fun b : sB =>
+    Set.mem_range.mp (MvPolynomial.mem_range_map_iff_coeffs_subset.mpr (hcP b b.2))
   exact finiteType_of_lifts (R := R) (R₀ := R₀) f hf tk htk g₀ hg₀ sB hsB P₀
     (fun b => by rw [hP₀, hP])
 
