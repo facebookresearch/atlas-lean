@@ -7,6 +7,9 @@ A vector $v$ and its scalar spectral measure give coordinates on the part of the
 - [When spectral projections are countably additive in operator norm](norm-additivity-of-spectral-projections.md)
 - [Exceptional scalar shifts along a cyclic vector](exceptional-shifts-of-a-cyclic-spectral-vector.md)
 - [Spectral theorem for bounded self-adjoint operators, multiplication form](bounded-self-adjoint-spectral-multiplica.md)
+- [Spectral coordinates of a cyclic vector](spectral-coordinates-of-a-cyclic-vector.md)
+- [Scalar spectral measure of a vector in cyclic coordinates](scalar-measure-in-cyclic-coordinates.md)
+- [The scalar measure of a cyclic vector is supported on the spectrum](support-of-a-cyclic-scalar-measure.md)
 - [Changing the generator of a cyclic spectral model](changing-the-cyclic-generator.md)
 
 ## Sources
