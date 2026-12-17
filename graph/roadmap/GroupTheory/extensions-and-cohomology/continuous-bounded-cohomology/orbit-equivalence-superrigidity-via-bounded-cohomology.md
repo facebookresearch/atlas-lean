@@ -16,12 +16,10 @@ Let $\Lambda$ be any torsion-free countable group and let $(Y, \nu)$ be any esse
 - [Vanishing of continuous bounded cohomology for products of locally compact groups](vanishing-of-continuous-bounded-cohomology-for-products.md)
 - [Isometric realization of second continuous bounded cohomology on a G-boundary](second-continuous-bounded-cohomology-via-boundary-cocycles.md)
 - [Orbit equivalence superrigidity for products up to commensurability](orbit-equivalence-superrigidity-for-products-up-to-commensurability.md)
-- [Free group](../../../GroupTheory/free-groups/free-group.md)
 
 ## Expansion
 
-- Prove that every countable group admitting a nonelementary simplicial action on a simplicial tree that is proper on the set of edges, or a nonelementary proper isometric action on a proper CAT($-1$) space, or a nonelementary proper isometric action on a Gromov-hyperbolic graph of bounded valency, is a countable group $\Delta$ with $H^2_{\mathrm b}(\Delta; \ell^2(\Delta)) \neq 0$ (used without proof in Monod and Shalom, 2007, arXiv:math/0703165v1, Theorem 1.3 and its proof in §7, citing N. Monod and Y. Shalom, *Cocycle superrigidity and bounded cohomology for negatively curved spaces*, J. Differential Geom. 67 (2004), 395–455, Corollaries 7.6 and 7.8, and I. Mineyev, N. Monod and Y. Shalom, *Ideal bicombings for hyperbolic groups and applications*, Topology 43 (2004), Theorem 3).
-- Prove that every nonelementary Gromov-hyperbolic group, in particular every non-abelian [free group](../../../GroupTheory/free-groups/free-group.md), is a countable group $\Delta$ with $H^2_{\mathrm b}(\Delta; \ell^2(\Delta)) \neq 0$ (used without proof in Monod and Shalom, 2007, arXiv:math/0703165v1, Corollary 7.2, citing I. Mineyev, N. Monod and Y. Shalom, *Ideal bicombings for hyperbolic groups and applications*, Topology 43 (2004), 1319–1344).
+Split out: (1) non-vanishing $H^2_b(\Delta; \ell^2(\Delta)) \neq 0$ for non-elementary proper isometric actions on trees, $\mathrm{CAT}(-1)$ spaces, and bounded-valency hyperbolic graphs (Monod–Shalom Theorem 1.3); (2) cohomological induction along measure-equivalence couplings (Monod–Shalom Section 4); (3) strong orbit-equivalence rigidity for products of groups in $\mathcal{C}_{\mathrm{reg}}$ via vanishing of $H^2_b$ of products with irreducible mixing coefficients (Monod–Shalom Theorem 1.6 and Section 5); and (4) lifting weak orbit equivalence to group isomorphism and conjugacy under mild mixing (Monod–Shalom Theorems 1.9 and 1.10, Section 6).
 
 ## Sources
 
