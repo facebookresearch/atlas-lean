@@ -11,3 +11,4 @@ Miller functions, Miller's algorithm, and the Tate–Lichtenbaum pairing on elli
 - [Degree of a fiber of a rational function](degree-of-a-fiber-of-a-rational-function.md) — Every fiber has size equal to the degree when counted with multiplicity.
 - [Rational functions with zero divisor are constant](rational-function-divisor-kernel.md) — Identify the kernel of the principal divisor map.
 - [Normalization at a rational point](normalization-at-a-rational-point.md) — Fix a rational function's scalar by requiring leading coefficient one in a chosen uniformizer.
+- [Divisor of a vertical line on a Weierstrass curve](elliptic-vertical-line-divisor.md)
