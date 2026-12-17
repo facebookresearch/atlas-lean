@@ -22,3 +22,4 @@
 - [Singular sequences and the essential spectrum of a self-adjoint operator](singular-sequences.md)
 - [Free-band rigidity for a whole-line discrete Schrödinger operator](free-band-rigidity-for-a-discrete-schrodinger-operator.md)
 - [Spectral projections at continuity points](spectral-projections-at-continuity-points/README.md)
+- [The spectrum of a self-adjoint operator from its interval projections](the-spectrum-from-projections-of-open-intervals.md)
