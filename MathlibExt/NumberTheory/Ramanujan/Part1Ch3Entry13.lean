@@ -55,6 +55,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.UniformSpace.UniformApproximation
+import MathlibExt.NumberTheory.Ramanujan.Part1Ch3Entry13CorollarySchroder
 
 @[expose] public section
 
@@ -344,44 +345,6 @@ private theorem abel_convolution (N : ℕ) (t s : ℝ) :
         linarith
       exact hHeq t
 
-private theorem exp_base_le (R : ℝ) (hR : 0 ≤ R) (k : ℕ) (hk : 1 ≤ k) :
-    (1 + R / (k : ℝ)) ^ k ≤ Real.exp R := by
-  have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (by omega)
-  have hkne : (k : ℝ) ≠ 0 := ne_of_gt hkpos
-  have h1 : (1 : ℝ) + R / (k : ℝ) ≤ Real.exp (R / (k : ℝ)) := by
-    have h := Real.add_one_le_exp (R / (k : ℝ))
-    linarith
-  have h2 : ((1 : ℝ) + R / (k : ℝ)) ^ k ≤ (Real.exp (R / (k : ℝ))) ^ k :=
-    pow_le_pow_left₀ (add_nonneg zero_le_one (div_nonneg hR (Nat.cast_nonneg k))) h1 k
-  have h3 : (Real.exp (R / (k : ℝ))) ^ k = Real.exp R := by
-    rw [← Real.exp_nat_mul]
-    congr 1
-    rw [mul_comm, div_mul_cancel₀ _ hkne]
-  exact le_trans h2 (le_of_eq h3)
-
-private theorem fact_stirling_bound (k : ℕ) (hk : 1 ≤ k) :
-    (k : ℝ) ^ k / (Nat.factorial k : ℝ)
-      ≤ Real.exp 1 ^ k / Real.sqrt (2 * Real.pi * (k : ℝ)) := by
-  have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (by omega)
-  have hS := Stirling.le_factorial_stirling k
-  have harg : (0 : ℝ) < 2 * Real.pi * (k : ℝ) :=
-    mul_pos (by linarith [Real.pi_pos]) hkpos
-  have hsqrt_pos : (0 : ℝ) < Real.sqrt (2 * Real.pi * (k : ℝ)) := Real.sqrt_pos.mpr harg
-  have hfact_pos : (0 : ℝ) < (Nat.factorial k : ℝ) := by exact_mod_cast Nat.factorial_pos k
-  have hexp_pos : (0 : ℝ) < Real.exp 1 := Real.exp_pos 1
-  have hexpand : (k : ℝ) ^ k = ((k : ℝ) / Real.exp 1) ^ k * Real.exp 1 ^ k := by
-    rw [← mul_pow, div_mul_cancel₀ _ (ne_of_gt hexp_pos)]
-  have hstep : Real.sqrt (2 * Real.pi * (k : ℝ)) * ((k : ℝ) / Real.exp 1) ^ k
-        * Real.exp 1 ^ k ≤ (Nat.factorial k : ℝ) * Real.exp 1 ^ k :=
-    mul_le_mul_of_nonneg_right hS (pow_nonneg hexp_pos.le k)
-  rw [div_le_iff₀ hfact_pos, div_mul_eq_mul_div, le_div_iff₀ hsqrt_pos, hexpand]
-  calc ((k : ℝ) / Real.exp 1) ^ k * Real.exp 1 ^ k
-          * Real.sqrt (2 * Real.pi * (k : ℝ))
-        = Real.sqrt (2 * Real.pi * (k : ℝ)) * ((k : ℝ) / Real.exp 1) ^ k
-          * Real.exp 1 ^ k := by ring
-    _ ≤ (Nat.factorial k : ℝ) * Real.exp 1 ^ k := hstep
-    _ = Real.exp 1 ^ k * (Nat.factorial k : ℝ) := by ring
-
 private theorem rpow_three_halves (X : ℝ) (hX : 0 < X) :
     X * Real.sqrt X = X ^ ((3 / 2 : ℝ)) := by
   have e : ((3 / 2 : ℝ)) = 1 + 1 / 2 := by ring
@@ -447,8 +410,8 @@ private theorem abel_summable (t : ℝ) (a : ℝ) (ha : |a| ≥ Real.exp 1) :
       rw [add_mul, one_mul, div_mul_cancel₀ _ hkne, add_comm]
     exact e.symm
   have hbase_le : (1 + R / (((j + 1 : ℕ)) : ℝ)) ^ (j + 1) ≤ Real.exp R :=
-    exp_base_le R hR (j + 1) hk1
-  have hstir := fact_stirling_bound (j + 1) hk1
+    Real.one_add_div_pow_le_exp ((neg_nonpos.mpr (Nat.cast_nonneg _)).trans hR)
+  have hstir := Stirling.pow_div_factorial_le_exp_pow_div_sqrt (j + 1) hk1
   have hnorm : ‖abelTerm (j + 1) t * (1 / a) ^ (j + 1) / ((Nat.factorial (j + 1) : ℕ) : ℝ)‖
       = |t| * |t + (((j + 1 : ℕ)) : ℝ)| ^ j * |(1 / a) ^ (j + 1)|
         / ((Nat.factorial (j + 1) : ℕ) : ℝ) := by
