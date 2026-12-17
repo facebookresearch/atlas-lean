@@ -18,3 +18,5 @@ Opacity of timed systems against an attacker who observes execution times, final
 - [Sink completion reduces finite-word universality to location opacity](nta-completion-to-location-opacity.md)
 - [Relabeling silent edges preserves location opacity](silent-edge-relabeling-for-opacity.md)
 - [An event-recording gadget simulates a simultaneous reset](event-recording-reset-gadget.md)
+- [Exact-time reachability emptiness is undecidable for parametric timed automata](exact-time-reachability-is-undecidable.md)
+- [The guarded public branch has exactly one completion time](public-branch-duration-is-one.md)
