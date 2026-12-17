@@ -23,7 +23,6 @@ None.
 ## Expansion
 
 - Prove that an inseparable isogeny $\alpha\colon E_1\to E_2$ of curves $E_i\colon y^2=f_i(x)$ over a field of characteristic $p>0$ can be written $\alpha=(a(x^p),\,b(x^p)\,y^p)$ with $a,b\in k(x)$ (Sutherland, 2021, Lecture 5, Lemma 5.3).
-- Prove that for an isogeny $\beta=(u/v,\,(s/t)\,y)$ in standard form and $n\ge0$, the composite $\beta\circ\pi^n$ has degree $p^n\deg\beta$ (Sutherland, 2021, Lecture 5, proof of Corollary 5.4).
 - Prove that the $p$-power Frobenius morphism $\pi$ has trivial kernel (stated without proof in Sutherland, 2021, Lecture 5, proof of Theorem 5.8).
 - Prove that for a nonzero isogeny $\gamma\colon E_1\to E_2$ and isogenies $\beta_1,\beta_2\colon E_2\to E_3$, the equality $\beta_1\circ\gamma=\beta_2\circ\gamma$ implies $\beta_1=\beta_2$ (Sutherland, 2021, Lecture 6, Lemma 6.6).
 
