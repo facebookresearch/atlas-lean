@@ -216,16 +216,3 @@ theorem mkAlgHom_relationError (x y : L) :
   rw [ι_mul_sub_mul_ι, sub_self]
 
 end UniversalEnvelopingAlgebra.PBW
-
-namespace UniversalEnvelopingAlgebra.PBW
-section DisjointReductionCompatibility
-universe uCompatR uCompatL
-variable (R : Type uCompatR) [CommRing R]
-  (L : Type uCompatL) [LieRing L] [LieAlgebra R L]
-/-- Grouping the four independent product terms by either reduction order gives the same tensor. -/
-theorem disjoint_reductions_commute (a b c d m : TensorAlgebra R L) :
-    ((a * m * c + a * m * d) + (b * m * c + b * m * d)) =
-      ((a * m * c + b * m * c) + (a * m * d + b * m * d)) := by
-  noncomm_ring
-end DisjointReductionCompatibility
-end UniversalEnvelopingAlgebra.PBW

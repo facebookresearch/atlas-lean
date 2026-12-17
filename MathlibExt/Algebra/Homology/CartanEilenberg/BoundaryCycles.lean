@@ -46,6 +46,10 @@ namespace HomologicalComplex
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
+/-- The successor relation in the natural-number chain shape. -/
+theorem chainComplexSuccRel (j : ℕ) :
+    (ComplexShape.down ℕ).Rel (j + 1) j := rfl
+
 private theorem abelianImageIso_inv_ι {X Y : C} (f : X ⟶ Y) :
     (Abelian.imageIsoImage f).inv ≫ Abelian.image.ι f = image.ι f := by
   rw [Abelian.imageIsoImage_inv]
@@ -103,6 +107,15 @@ noncomputable def boundaryFromSuccToAbelianImageIso (L : ChainComplex C ℕ) (j 
     L.boundaryFrom (j + 1) ≅ Abelian.image (L.d (j + 1) j) :=
   L.boundaryFromSuccToCanonicalImageIso j ≪≫ (Abelian.imageIsoImage _).symm
 
+/-- The outgoing successor boundary is the incoming differential image of the original complex. -/
+noncomputable def boundaryFromSuccIso (L : ChainComplex C ℕ) (j : ℕ) :
+    L.boundaryFrom (j + 1) ≅ image (L.dTo j) := by
+  let eTo : image (L.dTo j) ≅ image (L.d (j + 1) j) :=
+    image.eqToIso (L.dTo_eq (chainComplexSuccRel j)) ≪≫
+      asIso (image.preComp (L.xPrevIso (chainComplexSuccRel j)).hom
+        (L.d (j + 1) j))
+  exact L.boundaryFromSuccToCanonicalImageIso j ≪≫ eTo.symm
+
 @[reassoc (attr := simp)]
 theorem boundaryFromSuccToAbelianImageIso_hom_ι (L : ChainComplex C ℕ) (j : ℕ) :
     (L.boundaryFromSuccToAbelianImageIso j).hom ≫ Abelian.image.ι (L.d (j + 1) j) =
@@ -155,6 +168,20 @@ theorem boundaryFromMap_comp {L L' L'' : ChainComplex C ℕ}
   change image.map ((f ≫ g).sqFrom j) =
     image.map (f.sqFrom j) ≫ image.map (g.sqFrom j)
   rw [Hom.sqFrom_comp, image.map_comp]
+
+/-- The chosen outgoing-differential kernel is canonically the original cycles object. -/
+noncomputable def kernelDFromIsoCycles (L : ChainComplex C ℕ) (j : ℕ) :
+    kernel (L.dFrom j) ≅ L.cycles j :=
+  IsLimit.conePointUniqueUpToIso (kernelIsKernel (L.dFrom j))
+    (L.cyclesIsKernel j _ rfl)
+
+/-- The kernel/cycle comparison preserves the actual cycle inclusion. -/
+@[reassoc (attr := simp)]
+theorem kernelDFromIsoCycles_hom_iCycles (L : ChainComplex C ℕ) (j : ℕ) :
+    (L.kernelDFromIsoCycles j).hom ≫ L.iCycles j = kernel.ι (L.dFrom j) :=
+  IsLimit.conePointUniqueUpToIso_hom_comp
+    (kernelIsKernel (L.dFrom j)) (L.cyclesIsKernel j _ rfl)
+      WalkingParallelPair.zero
 
 /-- Let C be abelian and L a natural-number-indexed chain complex. Write Bⱼ⁽out⁾=im(dFrom_L(j)) for
 the image of its outgoing differential, Zⱼ(L) for cycles and Hⱼ(L) for homology. The incoming

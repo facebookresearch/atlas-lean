@@ -14,6 +14,7 @@ module
 public import Mathlib.RingTheory.FilteredAlgebra.Basic
 public import Mathlib.LinearAlgebra.Quotient.Bilinear
 public import Mathlib.Algebra.DirectSum.Algebra
+public import Mathlib.LinearAlgebra.Quotient.Basic
 
 /-!
 # Associated graded algebras of natural-number filtrations
@@ -263,6 +264,18 @@ theorem gradeProduct_mk (n m : ℕ) (x : F n) (y : F m) :
   simp only [gradeProduct, Submodule.mkQ_apply, LinearMap.liftQ₂_mk,
     LinearMap.compr₂_apply]
   rfl
+
+/-- The original right-quotient product uses the canonical product and left projection. -/
+def productAfterRightQuotient (n m : ℕ) :
+    F n →ₗ[R] Grade F m →ₗ[R] Grade F (n + m) :=
+  (gradeProduct F n m).comp (lowerInStage F n).mkQ
+
+/-- The original partial quotient product retains the actual representative product. -/
+theorem productAfterRightQuotient_mk (n m : ℕ) (x : F n) (y : F m) :
+    productAfterRightQuotient F n m x ((lowerInStage F m).mkQ y) =
+      (lowerInStage F (n + m)).mkQ
+        ⟨x.val * y.val, SetLike.mul_mem_graded x.property y.property⟩ :=
+  gradeProduct_mk F n m x y
 
 /-- Algebra scalars restricted to filtration degree zero.
 

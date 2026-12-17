@@ -13,7 +13,6 @@ public import MathlibExt.Algebra.Homology.BoundedDoubleComplex
 public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleUnit
 public import Mathlib.LinearAlgebra.TensorPower.Basic
 public import Mathlib.Data.Finset.NatAntidiagonal
-public import Mathlib.Data.Fintype.OfMap
 
 /-!
 # Signed shuffle products and degree-cut convolution
@@ -44,36 +43,12 @@ universe u v w
 
 namespace TensorPower
 
-/-- For `n ∈ ℕ`, a weak shuffle degree cut is a pair of natural
-block lengths `(p,q)` with the specified equality `p+q=n`. -/
-abbrev ShuffleDegreeCut (n : ℕ) := DoubleComplex.Diag n
-
 /-- For `n ∈ ℕ`, a proper shuffle degree cut is a weak cut
 `p+q=n` with both block lengths strictly positive. -/
 abbrev ProperShuffleDegreeCut (n : ℕ) :=
   {z : DoubleComplex.Diag n // 0 < z.1.1 ∧ 0 < z.1.2}
 
 noncomputable section
-
-/-- For a weak cut `(p,q)` of `n`, both lengths lie in
-`Fin(n+1)`; the bounded-pair map records those two lengths. -/
-def cutBound (n : ℕ) (z : ShuffleDegreeCut n) : Fin (n + 1) × Fin (n + 1) :=
-  (⟨z.1.1, by have h := z.2; omega⟩, ⟨z.1.2, by have h := z.2; omega⟩)
-
-/-- For each `n ∈ ℕ`, the map from weak cuts `p+q=n` to their
-bounded pairs in `Fin(n+1) × Fin(n+1)` is injective. -/
-theorem cutBound_injective (n : ℕ) : Function.Injective (cutBound n) := by
-  intro z z' h
-  apply Subtype.ext
-  apply Prod.ext
-  · exact congrArg (fun t : Fin (n + 1) × Fin (n + 1) => t.1.val) h
-  · exact congrArg (fun t : Fin (n + 1) × Fin (n + 1) => t.2.val) h
-
-instance shuffleDegreeCutFintype (n : ℕ) : Fintype (ShuffleDegreeCut n) :=
-  DoubleComplex.diagFintype n
-
-instance properShuffleDegreeCutFintype (n : ℕ) : Fintype (ProperShuffleDegreeCut n) :=
-  Fintype.ofFinite _
 
 /-- For `n ∈ ℕ`, the left unit degree cut is `(0,n)`, with empty
 first block and the whole degree in the second block. -/
@@ -170,31 +145,30 @@ theorem signedShuffleProduct_tprod (p q : ℕ) (a : Fin p → V) (b : Fin q → 
   simp only [signedShuffleEnd, LinearMap.sum_apply, ← Int.cast_smul_eq_zsmul k,
     LinearMap.smul_apply, LinearEquiv.coe_toLinearMap, PiTensorProduct.reindex_tprod]
 
+/-- Let `k` be a commutative ring, `V` a `k`-module, and `p` and `q` natural numbers.
+If the unique `(p, q)`-shuffle has sign `1` and its permutation is the identity, then the signed
+shuffle endomorphism `sh_(p,q)` is the identity of `V^⊗(p+q)`. -/
+private theorem signedShuffleEnd_eq_id_of_unique {p q : ℕ}
+    (s₀ : AlgebraicTopology.EilenbergZilber.Shuffle p q) (h : ∀ s, s = s₀)
+    (hsign : AlgebraicTopology.EilenbergZilber.shuffleSignZ s₀ = 1)
+    (hperm : s₀.perm = Equiv.refl (Fin (p + q))) :
+    signedShuffleEnd (k := k) (V := V) p q = LinearMap.id := by
+  classical
+  unfold signedShuffleEnd
+  rw [Fintype.sum_eq_single s₀ (fun s hs => absurd (h s) hs), hsign, one_smul, hperm,
+    PiTensorProduct.reindex_refl]
+  rfl
+
 /-- Let `k` be a commutative ring and `V` a `k`-module.
 Write `Sh(p,q)` for permutations that place two ordered blocks
 of lengths `p,q`, and `ε(s)` for the integer sign of the shuffle. The signed shuffle endomorphism
 `sh_(0,n)` is the identity
 of `V^⊗n`, since there is only one shuffle with an empty first block. -/
 theorem signedShuffleEnd_left_zero (n : ℕ) :
-    signedShuffleEnd (k := k) (V := V) 0 n = LinearMap.id := by
-  classical
-  let : Unique (AlgebraicTopology.EilenbergZilber.Shuffle 0 n) :=
-    { default := AlgebraicTopology.EilenbergZilber.Shuffle.leftUnitShuffle n
-      uniq := AlgebraicTopology.EilenbergZilber.Shuffle.eq_leftUnitShuffle }
-  have hdefault : (default : AlgebraicTopology.EilenbergZilber.Shuffle 0 n) =
-      AlgebraicTopology.EilenbergZilber.Shuffle.leftUnitShuffle n :=
-    AlgebraicTopology.EilenbergZilber.Shuffle.eq_leftUnitShuffle _
-  have hsign : AlgebraicTopology.EilenbergZilber.shuffleSignZ
-      (default : AlgebraicTopology.EilenbergZilber.Shuffle 0 n) = 1 := by
-    rw [hdefault]
-    exact AlgebraicTopology.EilenbergZilber.Shuffle.leftUnitShuffle_sign n
-  have hperm : (default : AlgebraicTopology.EilenbergZilber.Shuffle 0 n).perm =
-      Equiv.refl (Fin (0 + n)) := by
-    rw [hdefault]
-    rfl
-  unfold signedShuffleEnd
-  rw [Fintype.sum_unique, hsign, one_smul, hperm, PiTensorProduct.reindex_refl]
-  rfl
+    signedShuffleEnd (k := k) (V := V) 0 n = LinearMap.id :=
+  signedShuffleEnd_eq_id_of_unique (AlgebraicTopology.EilenbergZilber.Shuffle.leftUnitShuffle n)
+    AlgebraicTopology.EilenbergZilber.Shuffle.eq_leftUnitShuffle
+    (AlgebraicTopology.EilenbergZilber.Shuffle.leftUnitShuffle_sign n) rfl
 
 /-- Let `k` be a commutative ring and `V` a `k`-module.
 Write `Sh(p,q)` for permutations that place two ordered blocks
@@ -202,25 +176,10 @@ of lengths `p,q`, and `ε(s)` for the integer sign of the shuffle. The signed sh
 `sh_(n,0)` is the identity
 of `V^⊗n`, since there is only one shuffle with an empty second block. -/
 theorem signedShuffleEnd_right_zero (n : ℕ) :
-    signedShuffleEnd (k := k) (V := V) n 0 = LinearMap.id := by
-  classical
-  let : Unique (AlgebraicTopology.EilenbergZilber.Shuffle n 0) :=
-    { default := AlgebraicTopology.EilenbergZilber.Shuffle.rightUnitShuffle n
-      uniq := AlgebraicTopology.EilenbergZilber.Shuffle.eq_rightUnitShuffle }
-  have hdefault : (default : AlgebraicTopology.EilenbergZilber.Shuffle n 0) =
-      AlgebraicTopology.EilenbergZilber.Shuffle.rightUnitShuffle n :=
-    AlgebraicTopology.EilenbergZilber.Shuffle.eq_rightUnitShuffle _
-  have hsign : AlgebraicTopology.EilenbergZilber.shuffleSignZ
-      (default : AlgebraicTopology.EilenbergZilber.Shuffle n 0) = 1 := by
-    rw [hdefault]
-    exact AlgebraicTopology.EilenbergZilber.Shuffle.rightUnitShuffle_sign n
-  have hperm : (default : AlgebraicTopology.EilenbergZilber.Shuffle n 0).perm =
-      Equiv.refl (Fin (n + 0)) := by
-    rw [hdefault]
-    rfl
-  unfold signedShuffleEnd
-  rw [Fintype.sum_unique, hsign, one_smul, hperm, PiTensorProduct.reindex_refl]
-  rfl
+    signedShuffleEnd (k := k) (V := V) n 0 = LinearMap.id :=
+  signedShuffleEnd_eq_id_of_unique (AlgebraicTopology.EilenbergZilber.Shuffle.rightUnitShuffle n)
+    AlgebraicTopology.EilenbergZilber.Shuffle.eq_rightUnitShuffle
+    (AlgebraicTopology.EilenbergZilber.Shuffle.rightUnitShuffle_sign n) rfl
 
 /-- Let `k` be a commutative ring and `V` a `k`-module.
 Write `Sh(p,q)` for permutations that place two ordered blocks
@@ -262,14 +221,8 @@ of lengths `p,q`, and `ε(s)` for the integer sign of the shuffle. The cut endom
 is identity on `V^⊗n`. -/
 theorem shuffleCutEnd_left_unit (n : ℕ) :
     shuffleCutEnd (k := k) (V := V) (leftUnitDegreeCut n) = LinearMap.id := by
-  rw [shuffleCutEnd_eq_cast]
-  change (TensorPower.cast k V (Nat.zero_add n)).toLinearMap.comp
-    ((signedShuffleEnd (k := k) (V := V) 0 n).comp
-      (TensorPower.cast k V (Nat.zero_add n)).symm.toLinearMap) = LinearMap.id
-  rw [signedShuffleEnd_left_zero]
-  apply LinearMap.ext
-  intro x
-  exact (TensorPower.cast k V (leftUnitDegreeCut n).2).apply_symm_apply x
+  simp only [shuffleCutEnd_eq_cast, leftUnitDegreeCut, signedShuffleEnd_left_zero]
+  rw [LinearMap.id_comp, LinearEquiv.comp_symm]
 
 /-- Let `k` be a commutative ring and `V` a `k`-module.
 Write `Sh(p,q)` for permutations that place two ordered blocks
@@ -277,14 +230,8 @@ of lengths `p,q`, and `ε(s)` for the integer sign of the shuffle. The cut endom
 is identity on `V^⊗n`. -/
 theorem shuffleCutEnd_right_unit (n : ℕ) :
     shuffleCutEnd (k := k) (V := V) (rightUnitDegreeCut n) = LinearMap.id := by
-  rw [shuffleCutEnd_eq_cast]
-  change (TensorPower.cast k V (Nat.add_zero n)).toLinearMap.comp
-    ((signedShuffleEnd (k := k) (V := V) n 0).comp
-      (TensorPower.cast k V (Nat.add_zero n)).symm.toLinearMap) = LinearMap.id
-  rw [signedShuffleEnd_right_zero]
-  apply LinearMap.ext
-  intro x
-  exact (TensorPower.cast k V (rightUnitDegreeCut n).2).apply_symm_apply x
+  simp only [shuffleCutEnd_eq_cast, rightUnitDegreeCut, signedShuffleEnd_right_zero]
+  rw [LinearMap.id_comp, LinearEquiv.comp_symm]
 
 /-- Let `k` be a commutative ring and `V` a `k`-module.
 Write `Sh(p,q)` for permutations that place two ordered blocks

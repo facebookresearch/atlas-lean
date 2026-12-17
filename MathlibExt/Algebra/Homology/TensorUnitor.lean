@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Homology.Monoidal
+public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
 
 /-!
 # Summand formulas for unitors of complexes
@@ -39,6 +40,17 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [Preadditive C]
   [∀ Z : C, ((curriedTensor C).obj Z).Additive]
   {I : Type w} [AddMonoid I] [DecidableEq I]
   {c : ComplexShape I} [c.TensorSigns]
+
+omit [HasZeroObject C] in
+/-- On a homogeneous summand, tensoring two complex morphisms tensors their components. -/
+@[reassoc]
+theorem ιTensorObj_tensorHom {K₁ K₂ L₁ L₂ : HomologicalComplex C c}
+    (f : K₁ ⟶ L₁) (g : K₂ ⟶ L₂)
+    [HasTensor K₁ K₂] [HasTensor L₁ L₂]
+    (i j n : I) (h : i + j = n) :
+    ιTensorObj K₁ K₂ i j n h ≫ (tensorHom f g).f n =
+      (f.f i ⊗ₘ g.f j) ≫ ιTensorObj L₁ L₂ i j n h :=
+  ι_tensorHom f g i j n h
 
 section Left
 

@@ -38,6 +38,9 @@ public import MathlibExt.Combinatorics.ContinuousTuranOpxDDilateLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxGridTwoColumnsIsTheta
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDRationalPointsEmbedIsTheta
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDilateLe
+public import MathlibExt.Combinatorics.ContinuousTuranOpxGridIsBigO
+public import MathlibExt.Combinatorics.ContinuousTuranExistsOpxIsBigORpow
+public import MathlibExt.Combinatorics.ContinuousTuranOpxRationalPointsIsTheta
 namespace MetaMathlibExt
 
 @[expose] public section
@@ -64,21 +67,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 (`integers-2024-A1-thm-4-5`). -/
 public theorem_wanted opx_open_isTheta {P : Set (ℝ × ℝ)} (hP : IsOpen P) (hne : P.Nonempty) :
     (fun n : ℝ => opx n P) =Θ[Filter.atTop] (fun n : ℝ => n ^ 2)
-
-/-- **Rational points of open patterns have quadratic continuous Turán number.** Let
-$P \subseteq \mathbb{R}^2$ be a nonempty open set and let $Q_P$ be the set of points of $P$ both
-of whose coordinates are rational. Then $\operatorname{opx}(n, Q_P) = \Theta(n^2)$ as the real
-number $n$ tends to infinity.
-
-The paper does not assume that $P$ is nonempty. The assumption is needed, since
-$Q_\emptyset = \emptyset$ and $\operatorname{opx}(n, \emptyset) = 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.6
-(`integers-2024-A1-thm-4-6`). -/
-public theorem_wanted opx_rational_points_isTheta {P : Set (ℝ × ℝ)} (hP : IsOpen P) (hne :
-P.Nonempty) :
-    (fun n : ℝ => opx n {p ∈ P | ∃ x y : ℚ, p = ((x : ℝ), (y : ℝ))}) =Θ[Filter.atTop]
-      (fun n : ℝ => n ^ 2)
 
 /-- **Continuous Turán number of the equal-sign pattern.** Let $s > 0$ and $c > 0$ be real numbers
 and let $P_{s,2,c} = [0, s] \times \{c, 2c\}$ be the equal-sign pattern, two horizontal segments of
@@ -193,28 +181,6 @@ public theorem_wanted opx_permutation_pattern_le :
       (∀ p ∈ P, ∀ q ∈ P, p.1 < q.1 → (∀ r ∈ P, ¬ (p.1 < r.1 ∧ r.1 < q.1)) → q.1 - p.1 ≤ c) →
       (∀ p ∈ P, ∀ q ∈ P, p.2 < q.2 → (∀ r ∈ P, ¬ (p.2 < r.2 ∧ r.2 < q.2)) → q.2 - p.2 ≤ c) →
       ∀ n : ℕ, opx n P ≤ K * (2 : ℝ) ^ (C * P.card) * n
-
-/-- **Upper bound for the continuous Turán number of a grid.** Let $X$ and $Y$ be finite sets of
-real numbers, let $P = X \times Y$ be the grid they span and let $t = |X|$ be its number of
-columns. Then $\operatorname{opx}(n, P) = O(n^{2 - 1/t})$ as the natural number $n$ tends to
-infinity, where for $t = 0$ (so that $P$ is empty) the exponent $2 - 1/t$ is read as $2$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.5
-(`integers-2024-A1-cor-3-5`). -/
-public theorem_wanted opx_grid_isBigO (X Y : Finset ℝ) :
-    (fun n : ℕ => opx n ((X : Set ℝ) ×ˢ (Y : Set ℝ))) =O[Filter.atTop]
-      (fun n : ℕ => (n : ℝ) ^ (2 - 1 / (X.card : ℝ)))
-
-/-- **Power saving for continuous Turán numbers of finite planar patterns.** Let
-$P \subseteq \mathbb{R}^2$ be finite. Then there is a real number $\varepsilon > 0$ such that the
-continuous Turán number satisfies $\operatorname{opx}(n, P) = O(n^{2 - \varepsilon})$ as the
-natural number $n$ tends to infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.6
-(`integers-2024-A1-cor-3-6`). -/
-public theorem_wanted exists_opx_isBigO_rpow {P : Set (ℝ × ℝ)} (hP : P.Finite) :
-    ∃ ε : ℝ, 0 < ε ∧
-      (fun n : ℕ => opx n P) =O[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ (2 - ε))
 
 /-- **Almost linear bound for patterns with at most one point in each row.** Let
 $P \subseteq \mathbb{R}^2$ be a finite set whose points have pairwise distinct $y$-coordinates.

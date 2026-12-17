@@ -359,28 +359,3 @@ theorem exteriorPowerBaseChangeNatIso_inv_word (n : ℕ)
 end ModuleCat
 
 end
-
-namespace ModuleCat
-section IndependentExteriorFunctorCompatibility
-universe uCompatR uCompatM
-variable (R : Type uCompatR) [CommRing R]
-/-- The native exterior-power functor retains independently sized source modules and its joint target. -/
-noncomputable abbrev exteriorPowerFunctorAt (n : ℕ) :
-    ModuleCat.{uCompatM} R ⥤ ModuleCat.{max uCompatR uCompatM} R :=
-  ModuleCat.exteriorPower.functor.{uCompatM, uCompatR} R n
-/-- The native exterior map sends the original decomposable wedge to the image wedge. -/
-@[simp]
-theorem exteriorPowerFunctorAt_map_ιMulti (n : ℕ)
-    {M N : ModuleCat.{uCompatM} R} (f : M ⟶ N) (a : Fin n → M) :
-    ((exteriorPowerFunctorAt R n).map f).hom (exteriorPower.ιMulti R n a) =
-      exteriorPower.ιMulti R n (fun i => f.hom (a i)) :=
-  exteriorPower.map_apply_ιMulti f.hom a
-/-- The scalar coordinate of the native degree-zero map is the original identity coordinate. -/
-theorem exteriorPowerFunctorAt_map_zero
-    {M N : ModuleCat.{uCompatM} R} (f : M ⟶ N) :
-    (exteriorPower.zeroEquiv R N).toLinearMap.comp
-        ((exteriorPowerFunctorAt R 0).map f).hom =
-      (exteriorPower.zeroEquiv R M).toLinearMap :=
-  exteriorPower.zeroEquiv_naturality f.hom
-end IndependentExteriorFunctorCompatibility
-end ModuleCat

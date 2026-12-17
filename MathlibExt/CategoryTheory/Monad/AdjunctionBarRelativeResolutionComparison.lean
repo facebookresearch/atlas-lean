@@ -56,6 +56,12 @@ theorem freeBarResolutionAugmentation_zero (adj : F ⊣ U) (M : D) :
   rw [freeBarResolutionAugmentation, AlternatingFaceMapComplex.ε_app_f_zero,
     freeBarAugmented_hom_zero]
 
+/-- The already-constructed positive extra operator on the mapped original chain terms. -/
+abbrev freeBarResolutionSplitOperator (adj : F ⊣ U) (M : D) (n : ℕ) :
+    U.obj ((freeBarResolutionChain adj M).X n) ⟶
+      U.obj ((freeBarResolutionChain adj M).X (n + 1)) :=
+  adj.restrictedFreeBarSplitOperator M n
+
 omit [HasZeroObject C] [HasZeroObject D] [HasKernels D] in
 /-- Let C,D be preadditive and F : C → D left adjoint to additive U : D → C.
 Applying U to the degree-(n+1) to degree-n bar differential gives the differential of the
@@ -87,6 +93,19 @@ def freeBarResolutionSplit (adj : F ⊣ U) (M : D) :
   succ n := by
     rw [freeBarResolution_mapped_d, freeBarResolution_mapped_d]
     exact adj.restrictedFreeBar_split_succ M n
+
+omit [Preadditive C] [HasZeroObject C] [HasZeroObject D] [HasKernels D] [U.Additive] in
+/-- Every original Bar chain term has the canonical relative projective property. -/
+theorem freeBarResolution_term_relativeProjective (adj : F ⊣ U) (M : D) (n : ℕ) :
+    U.IsRelativeProjective ((freeBarResolutionChain adj M).X n) :=
+  adj.freeBar_isRelativeProjective M n
+
+omit [Preadditive C] [HasZeroObject C] [HasZeroObject D] [HasKernels D] [U.Additive] in
+/-- Right-adjoint structure preserves the displayed original kernel, with no input universal property. -/
+theorem freeBarResolution_preservesKernel (adj : F ⊣ U) {A B : D} (g : A ⟶ B) :
+    PreservesLimit (parallelPair g 0) U := by
+  let : U.IsRightAdjoint := adj.isRightAdjoint
+  infer_instance
 
 /-- Let `C,D` be preadditive, let `D` have a zero object and kernels, and let
 `F : C → D` be left adjoint to additive `U : D → C`. For an augmentation `β : P → Y[0]`

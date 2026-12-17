@@ -74,4 +74,27 @@ theorem rightDerivedCompIso_hom_extMk_cycleClass
     (F.rightDerivedCompIso U q).hom.app Y
       ((NatTrans.rightDerived α q).app Y x)) hExt).trans hTransport
 
+/--
+The Ext-to-derived-functor comparison preserves every original resolution representative under a
+specified literal cycle-value equation.
+-/
+theorem rightDerivedCoyonedaCompIso_inv_extMk_cycleClass
+    (F : C ⥤ AddCommGrpCat.{s}) [F.Additive] (Z Y : C) (q : ℕ)
+    (α : preadditiveCoyoneda.obj (op Z) ⟶ F ⋙ AddCommGrpCat.uliftFunctor.{t, s})
+    (f : Z ⟶ (injectiveResolution Y).cocomplex.X q)
+    (hf : f ≫ (injectiveResolution Y).cocomplex.d q (q + 1) = 0)
+    (z : (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj
+      (injectiveResolution Y).cocomplex).sc q).g.hom.ker)
+    (hval : (α.app ((injectiveResolution Y).cocomplex.X q)) f = ULift.up z.val) :
+    let R := injectiveResolution Y
+    let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
+    let U := AddCommGrpCat.uliftFunctor.{t, s}
+    ((F.rightDerivedCompIsoOfPreservesHomology U q).app Y).inv
+        ((NatTrans.rightDerived α q).app Y
+          (((rightDerivedCoyonedaIsoExtFunctorObj Z q).app Y).inv
+            (R.extMk f (q + 1) rfl hf))) =
+      U.map (R.isoRightDerivedObj F q).inv
+        (ULift.up ((K.sc q).homologyπ ((K.sc q).abCyclesIso.inv z))) :=
+  rightDerivedCompIso_hom_extMk_cycleClass F Z Y q α f hf z hval
+
 end CategoryTheory.Abelian

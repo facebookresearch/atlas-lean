@@ -179,4 +179,69 @@ theorem rightDerivedCompIso_hom_naturality_target_app
   congrArg (fun f => f.app X)
     (rightDerivedCompIso_hom_naturality_target F U V τ n)
 
+/-- The hom component uses the chosen resolution and canonical homology comparison. -/
+theorem rightDerivedCompIsoOfPreservesHomology_hom_app
+    (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive] [U.PreservesHomology]
+    (n : ℕ) (X : C) :
+    let R := injectiveResolution X
+    let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
+    (F.rightDerivedCompIsoOfPreservesHomology U n).hom.app X =
+      U.map (R.isoRightDerivedObj F n).hom ≫
+        (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).inv.app K ≫
+          (R.isoRightDerivedObj (F ⋙ U) n).inv :=
+  rightDerivedCompIso_inv_app F U n X
+
+/-- The inverse component reverses the same maps. -/
+theorem rightDerivedCompIsoOfPreservesHomology_inv_app
+    (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive] [U.PreservesHomology]
+    (n : ℕ) (X : C) :
+    let R := injectiveResolution X
+    let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
+    (F.rightDerivedCompIsoOfPreservesHomology U n).inv.app X =
+      (R.isoRightDerivedObj (F ⋙ U) n).hom ≫
+        (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).hom.app K ≫
+          U.map (R.isoRightDerivedObj F n).inv :=
+  rightDerivedCompIso_hom_app F U n X
+
+/-- The canonical comparison is natural in an arbitrary transformation of exact targets. -/
+theorem rightDerivedCompIsoOfPreservesHomology_hom_naturality_target
+    (F : C ⥤ D) [F.Additive] (U V : D ⥤ E)
+    [U.Additive] [V.Additive] [U.PreservesHomology] [V.PreservesHomology]
+    (τ : U ⟶ V) (n : ℕ) :
+    whiskerLeft (F.rightDerived n) τ ≫ (F.rightDerivedCompIsoOfPreservesHomology V n).hom =
+      (F.rightDerivedCompIsoOfPreservesHomology U n).hom ≫
+        NatTrans.rightDerived (whiskerLeft F τ) n :=
+  rightDerivedCompIso_inv_naturality_target F U V τ n
+
+/-- The inverse comparison is natural for the same noninvertible transformation. -/
+theorem rightDerivedCompIsoOfPreservesHomology_inv_naturality_target
+    (F : C ⥤ D) [F.Additive] (U V : D ⥤ E)
+    [U.Additive] [V.Additive] [U.PreservesHomology] [V.PreservesHomology]
+    (τ : U ⟶ V) (n : ℕ) :
+    NatTrans.rightDerived (whiskerLeft F τ) n ≫
+        (F.rightDerivedCompIsoOfPreservesHomology V n).inv =
+      (F.rightDerivedCompIsoOfPreservesHomology U n).inv ≫ whiskerLeft (F.rightDerived n) τ :=
+  rightDerivedCompIso_hom_naturality_target F U V τ n
+
+/-- The hom square is available on each source object, for evaluation diagrams. -/
+theorem rightDerivedCompIsoOfPreservesHomology_hom_naturality_target_app
+    (F : C ⥤ D) [F.Additive] (U V : D ⥤ E)
+    [U.Additive] [V.Additive] [U.PreservesHomology] [V.PreservesHomology]
+    (τ : U ⟶ V) (n : ℕ) (X : C) :
+    τ.app ((F.rightDerived n).obj X) ≫ (F.rightDerivedCompIsoOfPreservesHomology V n).hom.app X =
+      (F.rightDerivedCompIsoOfPreservesHomology U n).hom.app X ≫
+        (NatTrans.rightDerived (whiskerLeft F τ) n).app X :=
+  rightDerivedCompIso_inv_naturality_target_app F U V τ n X
+
+/-- The inverse square is likewise available on each source object. -/
+theorem rightDerivedCompIsoOfPreservesHomology_inv_naturality_target_app
+    (F : C ⥤ D) [F.Additive] (U V : D ⥤ E)
+    [U.Additive] [V.Additive] [U.PreservesHomology] [V.PreservesHomology]
+    (τ : U ⟶ V) (n : ℕ) (X : C) :
+    (NatTrans.rightDerived (whiskerLeft F τ) n).app X ≫
+        (F.rightDerivedCompIsoOfPreservesHomology V n).inv.app X =
+      (F.rightDerivedCompIsoOfPreservesHomology U n).inv.app X ≫
+        τ.app ((F.rightDerived n).obj X) :=
+  rightDerivedCompIso_hom_naturality_target_app F U V τ n X
+
 end CategoryTheory.Functor

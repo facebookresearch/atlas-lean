@@ -21,6 +21,19 @@ to the preadditive setting, retaining its augmentation and mapped complex.
 -/
 module
 
+/-
+Portions of this file are adapted from:
+
+`StacksFrontier/CategoryTheory/Abelian/RightDerivedPostcompose.lean`
+(AxiomMath/Stacks, https://github.com/AxiomMath/Stacks, revision
+c496df0d9beea9deaeabcea8492605f9a0a2313b):
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The source files carry no per-file copyright notice or author list.
+Modified: the natural derived-functor comparisons are kept as a standalone module;
+no Stacks package is imported.
+-/
+
+
 public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
 public import MathlibExt.Algebra.Homology.HomologicalComplex.MapHomologyIso
 public import Mathlib.CategoryTheory.Abelian.RightDerived
@@ -161,11 +174,14 @@ def rightDerivedCompIsoOfPreservesLeftHomology {D : Type*} [Category* D] (P : D 
       ((HomologicalComplex.shortComplexFunctor B (ComplexShape.up ℕ) n).map
         ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map ψ)) E
 
+universe uMappedSource vMappedSource uMappedTarget vMappedTarget
+
 /-- For preadditive categories with zero objects, and homology in the target, an additive
 functor preserving homology and injective objects maps an injective resolution to an
 injective resolution of the image. No abelian-category assumption is needed. -/
 @[simps cocomplex ι]
-noncomputable def mapInjectiveResolution {A' B'' : Type*} [Category* A'] [Category* B'']
+noncomputable def mapInjectiveResolution {A' : Type uMappedSource} {B'' : Type uMappedTarget}
+    [Category.{vMappedSource} A'] [Category.{vMappedTarget} B'']
     [HasZeroObject A'] [Preadditive A'] [HasZeroObject B''] [Preadditive B'']
     [CategoryWithHomology B''] (G : A' ⥤ B'') [G.Additive] [G.PreservesHomology]
     [G.PreservesInjectiveObjects] {F : A'} (R : InjectiveResolution F) :

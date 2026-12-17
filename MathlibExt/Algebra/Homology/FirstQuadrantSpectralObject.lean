@@ -27,6 +27,11 @@ The cones Cone(F_i → F_j), for i≤j in ℕ, define a triangulated spectral ob
 category. Its triangles are the cone composition triangles for i≤j≤k. When C is abelian,
 applying cochain homology gives an abelian spectral object whose relative terms are the
 homologies of these cones. Object and morphism universes remain independent.
+
+The original bounded-coproduct filtration is retained separately in
+`HomologicalComplex₂.LegacyCoproduct`, with its original stage objects, maps
+and endpoints. No equality between the distinct chosen stage presentations
+is postulated; canonical Main definitions remain the primary model.
 -/
 
 @[expose] public section
@@ -125,5 +130,89 @@ theorem horizontalFiltrationSpectralObject_H (n : ℤ) :
   rfl
 
 end HomologicalComplex₂
+
+end
+
+@[expose] public section
+
+open CategoryTheory Limits
+
+attribute [local instance] HasFiniteBiproducts.of_hasFiniteCoproducts
+attribute [local instance] hasBinaryBiproducts_of_finite_biproducts
+
+noncomputable section
+
+
+namespace HomologicalComplex₂.LegacyCoproduct
+
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+  [HasZeroObject C] [HasFiniteCoproducts C]
+  (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
+    (ComplexShape.down ℕ))
+
+/-- The horizontal filtration diagram, reindexed as integer cochain
+complexes by placing chain degree `n` in cochain degree `-n`. -/
+noncomputable def horizontalFiltrationCochainDiagram :
+    ℕ ⥤ CochainComplex C ℤ :=
+  (horizontalTotalFiltration K).diagram ⋙
+    ComplexShape.embeddingDownNat.extendFunctor C
+
+@[simp]
+theorem horizontalFiltrationCochainDiagram_obj (k : ℕ) :
+    (horizontalFiltrationCochainDiagram K).obj k =
+      (horizontalFilteredTotalComplex K k).extend
+        ComplexShape.embeddingDownNat :=
+  rfl
+
+theorem horizontalFiltrationCochainDiagram_map
+    {k l : ℕ} (h : k ≤ l) :
+    (horizontalFiltrationCochainDiagram K).map (homOfLE h) =
+      HomologicalComplex.extendMap
+        (horizontalFilteredTotalComplexMap K h)
+        ComplexShape.embeddingDownNat :=
+  rfl
+
+/-- The mapping-cone spectral object of the horizontal filtration in the
+homotopy category of integer cochain complexes. -/
+noncomputable def horizontalFiltrationTriangulatedSpectralObject :
+    CategoryTheory.Triangulated.SpectralObject
+      (HomotopyCategory C (ComplexShape.up ℤ)) ℕ :=
+  (HomotopyCategory.spectralObjectMappingCone C).precomp
+    (horizontalFiltrationCochainDiagram K)
+
+/-- On a stage inequality, the triangulated spectral object is represented by
+the mapping cone of the corresponding extended filtration map. -/
+theorem horizontalFiltrationTriangulatedSpectralObject_ω₁_obj
+    {k l : ℕ} (h : k ≤ l) :
+    (horizontalFiltrationTriangulatedSpectralObject K).ω₁.obj
+        (ComposableArrows.mk₁ (homOfLE h)) =
+      (HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
+        (CochainComplex.mappingCone
+          ((horizontalFiltrationCochainDiagram K).map (homOfLE h))) :=
+  rfl
+
+end HomologicalComplex₂.LegacyCoproduct
+
+namespace HomologicalComplex₂.LegacyCoproduct
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+  (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
+    (ComplexShape.down ℕ))
+
+/-- The abelian spectral object obtained by applying homology to the
+mapping-cone spectral object of the horizontal filtration. -/
+noncomputable def horizontalFiltrationSpectralObject :
+    CategoryTheory.Abelian.SpectralObject C ℕ :=
+  (horizontalFiltrationTriangulatedSpectralObject K).mapHomologicalFunctor
+    (HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0)
+
+theorem horizontalFiltrationSpectralObject_H (n : ℤ) :
+    (horizontalFiltrationSpectralObject K).H n =
+      (horizontalFiltrationTriangulatedSpectralObject K).ω₁ ⋙
+        (HomotopyCategory.homologyFunctor C
+          (ComplexShape.up ℤ) 0).shift n :=
+  rfl
+
+end HomologicalComplex₂.LegacyCoproduct
 
 end

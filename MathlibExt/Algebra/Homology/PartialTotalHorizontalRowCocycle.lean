@@ -402,6 +402,23 @@ noncomputable def partialTotalHorizontalRowHomology (m q : ℕ) :
           -((m + q : ℕ) : ℤ) by rfl)).hom
 
 
+/-- Expansion of the horizontal row homology map into its regrading,
+shift-map, and inverse-regrading legs. -/
+theorem partialTotalHorizontalRowHomology_eq (m q : ℕ) :
+    B.partialTotalHorizontalRowHomology m q =
+      ((B.totalRow (m + 1)).extendHomologyIso
+        ComplexShape.embeddingDownNat (show
+          ComplexShape.embeddingDownNat.f (m + 1 + q) =
+            -((m + 1 + q : ℕ) : ℤ) by rfl)).inv ≫
+      (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftMap
+        (B.partialTotalHorizontalRowShift m)
+        (-((m + 1 + q : ℕ) : ℤ)) (-((m + q : ℕ) : ℤ)) (by omega) ≫
+      ((B.totalRow m).extendHomologyIso
+        ComplexShape.embeddingDownNat (show
+          ComplexShape.embeddingDownNat.f (m + q) =
+            -((m + q : ℕ) : ℤ) by rfl)).hom :=
+  rfl
+
 end Homology
 
 end HomologicalComplex₂

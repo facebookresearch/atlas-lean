@@ -63,6 +63,17 @@ private theorem mapHomologicalComplex_mapCyclesIso_hom_iCycles
       ((F.mapHomologicalComplex c).obj K).iCycles i := by
   exact ShortComplex.mapCyclesIso_hom_iCycles (S := K.sc i) F
 
+/-- The extended-homology functor isomorphism component is `K.extendHomologyIso`. -/
+@[deprecated HomologicalComplex.extendHomologyFunctorIso_hom_app
+  +typeChanged (since := "2026-10-21")]
+theorem extendHomologyFunctorIso_hom_app
+    (e : c.Embedding c') (K : HomologicalComplex C c)
+    (j : ι) (j' : ι') (hj : e.f j = j') :
+    (HomologicalComplex.extendHomologyFunctorIso
+      (C := C) e j j' hj).hom.app K =
+      (K.extendHomologyIso e hj).hom := by
+  exact HomologicalComplex.extendHomologyFunctorIso_hom_app e j j' hj K
+
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc]

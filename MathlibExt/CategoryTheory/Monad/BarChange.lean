@@ -87,6 +87,22 @@ lemma monadPowHom_succ_app' {T S : Monad C} (h : T ⟶ S) (n : ℕ) (X : C) :
     _ = (monadPow T n).map (h.app X) ≫ (monadPowHom h n).app (S.obj X) := by
       rw [nat]
 
+/-- The original monad-power maps retain naturality on every component. -/
+@[simp]
+lemma monadPowHom_app_naturality {T S : Monad C} (h : T ⟶ S) (n : ℕ)
+    {X Y : C} (f : X ⟶ Y) :
+    (monadPow T n).map f ≫ (monadPowHom h n).app Y =
+      (monadPowHom h n).app X ≫ (monadPow S n).map f :=
+  (monadPowHom h n).naturality f
+
+/-- The original component square also retains postcomposition. -/
+@[simp]
+lemma monadPowHom_naturality_assoc {T S : Monad C} (h : T ⟶ S) (n : ℕ)
+    {X Y Z : C} (f : X ⟶ Y) (g : (monadPow S n).obj Y ⟶ Z) :
+    (monadPow T n).map f ≫ (monadPowHom h n).app Y ≫ g =
+      (monadPowHom h n).app X ≫ (monadPow S n).map f ≫ g := by
+  rw [← Category.assoc, monadPowHom_app_naturality, Category.assoc]
+
 /-- For a monad T on a category C and n ∈ ℕ, the power comparison induced by the identity monad
 morphism equals id_{T^n}. Thus monadPowHom(𝟙_T,n) is the identity natural transformation of
 monadPow T n. -/
@@ -803,6 +819,14 @@ theorem barChangeHom_app (h : T ⟶ S) (R : RightModule S D)
   obtain ⟨Δ⟩ := Δ
   rfl
 
+/-- The original arbitrary-simplex component uses its same length. -/
+@[simp]
+theorem barChangeHom_app_len (h : T ⟶ S) (R : RightModule S D)
+    (L : LeftModule A S) (Δ : SimplexCategoryᵒᵖ) :
+    (barChangeHom (D := D) (A := A) h R L).app Δ =
+      barChangeMap (D := D) (A := A) h R L (Opposite.unop Δ).len :=
+  barChangeHom_app (D := D) (A := A) h R L Δ
+
 @[simp]
 theorem barChangeHom_app_app_op_mk (h : T ⟶ S) (R : RightModule S D)
     (L : LeftModule A S) (n : ℕ) (a : A) :
@@ -817,6 +841,14 @@ theorem barChangeHom_app_app (h : T ⟶ S) (R : RightModule S D)
       R.functor.map ((monadPowHom h (Opposite.unop Δ).len).app (L.functor.obj a)) := by
   obtain ⟨Δ⟩ := Δ
   rfl
+
+/-- The original evaluated arbitrary-simplex map keeps the same monad power. -/
+@[simp]
+theorem barChangeHom_app_app_len (h : T ⟶ S) (R : RightModule S D)
+    (L : LeftModule A S) (Δ : SimplexCategoryᵒᵖ) (a : A) :
+    ((barChangeHom (D := D) (A := A) h R L).app Δ).app a =
+      R.functor.map ((monadPowHom h (Opposite.unop Δ).len).app (L.functor.obj a)) :=
+  barChangeHom_app_app (D := D) (A := A) h R L Δ a
 
 end BarChangeHom
 

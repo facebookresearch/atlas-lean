@@ -57,13 +57,11 @@ theorem coaugmentation_exact_succ {X : C} {I : CochainComplex C ℕ}
   exact (HomologicalComplex.exactAt_iff' I n (n + 1) (n + 2)
     (by simp) (by simp)).mp hI
 
-/-- A map between coaugmented nonnegative cochain complexes commutes with the
-coaugmentations whenever its degree-zero component does. -/
+/-- Degree-zero compatibility determines the full map from a single cochain object. -/
 theorem coaugmentation_comp_eq_of_f_zero {X : C} {I J : CochainComplex C ℕ}
     (ι : (single₀ C).obj X ⟶ I) (κ : (single₀ C).obj X ⟶ J) (a : I ⟶ J)
     (h : ι.f 0 ≫ a.f 0 = κ.f 0) : ι ≫ a = κ := by
-  apply (fromSingle₀Equiv J X).injective
-  apply Subtype.ext
-  exact h
+  apply HomologicalComplex.from_single_hom_ext (j := 0)
+  simpa only [HomologicalComplex.comp_f] using h
 
 end CochainComplex

@@ -132,6 +132,17 @@ theorem ofNatIso_whiskerRight {U U' : D ⥤ C} (e : U ≅ U') (V : C ⥤ B)
     V.map (e.inv.app Z ≫ s.section_ ≫ e.hom.app Y)
   rw [Functor.map_comp, Functor.map_comp]
 
+/-- A full faithful functor lowers a section through its Hom preimage. -/
+noncomputable def ofMap (V : C ⥤ B) [V.Full] [V.Faithful]
+    {X Y : C} (g : X ⟶ Y) (s : SplitEpi (V.map g)) : SplitEpi g :=
+  (V.splitEpiEquiv g).symm s
+
+/-- The image of the lowered section is the original given section. -/
+@[simp]
+theorem map_ofMap_section (V : C ⥤ B) [V.Full] [V.Faithful]
+    {X Y : C} (g : X ⟶ Y) (s : SplitEpi (V.map g)) :
+    V.map (ofMap V g s).section_ = s.section_ := V.map_preimage _
+
 end SplitEpi
 
 namespace Functor
@@ -148,6 +159,11 @@ theorem isSplitEpi_map_iff_of_natIso {U U' : D ⥤ C} (e : U ≅ U')
   · intro h
     obtain ⟨s⟩ := h.exists_splitEpi
     exact IsSplitEpi.mk' (SplitEpi.ofNatIso e.symm g s)
+
+/-- Full faithfulness reflects splitting by lifting the section and its equation. -/
+theorem isSplitEpi_map_iff_of_full_faithful (V : C ⥤ B) [V.Full] [V.Faithful]
+    {X Y : C} (g : X ⟶ Y) : IsSplitEpi (V.map g) ↔ IsSplitEpi g :=
+  V.isSplitEpi_iff g
 
 /-- Let `D,C,B` be categories, `U : D → C`, `U′ : D → B`,
 and `P : D`. If every arrow with split-epi `U`-image also has

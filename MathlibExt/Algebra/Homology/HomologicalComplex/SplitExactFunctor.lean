@@ -209,3 +209,33 @@ lemma IsSplitExact.map_of_additive (hK : IsSplitExact K) (F : C ⥤ D) [F.Additi
   exact ⟨⟨s.map F⟩, s.acyclic_map_of_additive hA F⟩
 
 end HomologicalComplex
+
+/-! Original additive and homology-preserving contracting-component callables. -/
+@[expose] public section
+set_option autoImplicit false
+open CategoryTheory
+universe u v w uD vD
+namespace HomologicalComplex.Splitting
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+    {D : Type uD} [Category.{vD} D] [Preadditive D]
+    {ι : Type w} {c : ComplexShape ι} {K : HomologicalComplex C c}
+
+/-- Actual additive target acyclicity retains the original normalized contraction. -/
+lemma contractingHomotopy_map_hom_of_additive (s : Splitting K) (hK : K.Acyclic)
+    (F : C ⥤ D) [F.Additive]
+    [∀ i, ((F.mapHomologicalComplex c).obj K).HasHomology i] (i j : ι) :
+    ((s.map F).contractingHomotopy (s.acyclic_map_of_additive hK F)).hom i j =
+      F.map ((s.contractingHomotopy hK).hom i j) :=
+  s.contractingHomotopy_map_hom_of_target hK F (s.acyclic_map_of_additive hK F) i j
+
+/-- The original homology-preservation route has the same contraction components. -/
+lemma contractingHomotopy_map_hom (s : Splitting K) (hK : K.Acyclic)
+    (F : C ⥤ D) [F.Additive]
+    [∀ i, F.PreservesLeftHomologyOf (K.sc i)]
+    [∀ i, F.PreservesRightHomologyOf (K.sc i)] (i j : ι) :
+    ((s.map F).contractingHomotopy (acyclic_map_of_preservesHomologyOf hK F)).hom i j =
+      F.map ((s.contractingHomotopy hK).hom i j) :=
+  s.contractingHomotopy_map_hom_of_target hK F
+    (acyclic_map_of_preservesHomologyOf hK F) i j
+end HomologicalComplex.Splitting
+end

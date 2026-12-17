@@ -144,12 +144,3 @@ theorem finitePowerCombination_coefficients_mul (N : ℕ) (e : Fin N → R)
   exact congrFun hcoeff j
 
 end Algebra
-
-namespace Polynomial
-/-- The finite power polynomial is the native polynomial with the prescribed coefficient vector. -/
-abbrev finitePowerPolynomial (N : ℕ) (a : Fin N → ℚ) : Polynomial ℚ := ofFn N a
-/-- Its coefficient at every prescribed position is the corresponding vector entry. -/
-theorem finitePowerPolynomial_coeff (N : ℕ) (a : Fin N → ℚ) (i : Fin N) :
-    (finitePowerPolynomial N a).coeff i.val = a i := by
-  simpa only [finitePowerPolynomial] using Polynomial.ofFn_coeff_eq_val_of_lt a i.isLt
-end Polynomial

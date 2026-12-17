@@ -216,8 +216,4 @@ theorem associatedGradedGAlgebra_toFun_mk (I : Ideal R) (r : R) :
       adicSymbol I 0 ⟨r, by simp⟩ := by
   exact associatedGradedDegreeZeroEquiv_mk I r
 
-/-- The inverse degree-zero chart recovers the residue class of an initial-form representative. -/
-alias associatedGradedDegreeZeroEquiv_symm_initialForm :=
-  associatedGradedDegreeZeroEquiv_symm_adicSymbol
-
 end Ideal

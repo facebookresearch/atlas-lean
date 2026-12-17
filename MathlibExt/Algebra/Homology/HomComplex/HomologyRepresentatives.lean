@@ -16,6 +16,7 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 public import MathlibExt.Algebra.Homology.HomComplex.CocycleBoundary
 public import Mathlib.CategoryTheory.Linear.Basic
 public import MathlibExt.Algebra.Homology.HomComplex.Map
+public import MathlibExt.Algebra.Homology.ShortComplex.CycleClassProjection
 
 /-!
 # Hom-complex classes, shifts and triangle representatives
@@ -721,3 +722,121 @@ end CategoryTheory.DerivedCoyoneda
 
 end
 
+
+/-! Original reader spellings retained through the canonical maps. -/
+@[expose] public noncomputable section
+set_option autoImplicit false
+open CategoryTheory CategoryTheory.Limits
+universe u v
+namespace CategoryTheory.DerivedCoyoneda
+variable {C : Type u} [Category.{v} C] [Abelian C]
+
+/-- Original postcomposition reader, implemented by the canonical Hom-complex map. -/
+abbrev homComplexPostcompSingle (Z : C) {K L : CochainComplex C ℤ} (g : K ⟶ L) :
+    CochainComplex.HomComplex ((CochainComplex.singleFunctor C 0).obj Z) K ⟶
+      CochainComplex.HomComplex ((CochainComplex.singleFunctor C 0).obj Z) L :=
+  CochainComplex.HomComplex.map (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) g
+
+alias homSingleShiftCycleInclusion_original_rightUnshift :=
+  homSingleShiftCycleInclusion_rightUnshift
+alias homSingleShiftHomologyIso_originalCycleClass := homSingleShiftHomologyIso_cocycleClassMap
+end CategoryTheory.DerivedCoyoneda
+
+namespace CochainComplex.HomComplex
+variable {C : Type u} [Category.{v} C] [Abelian C]
+
+/-- The original cocycle reader is the same canonical homology class map. -/
+abbrev originalCycleClassMap (K L : CochainComplex C ℤ) (q : ℤ) :
+    AddCommGrpCat.of (Cocycle K L q) ⟶ (HomComplex K L).homology q :=
+  cocycleClassMap K L q
+
+alias homologyAddEquiv_originalCycleClass := homologyAddEquiv_cocycleClassMap
+alias originalCycleClassMap_eq := cocycleClassMap_eq
+alias homologyShiftedHomEquiv_originalCycleClass := homologyShiftedHomEquiv_cocycleClassMap
+alias originalCycleClassMap_postcomp := cocycleClassMap_postcomp
+alias originalCycleClassMap_surjective := cocycleClassMap_surjective
+
+/-- Original postcomposition equivalence, received from native linear Hom congruence. -/
+def homPostcompAddEquiv {D : Type*} [Category* D] [Preadditive D]
+    (X : D) {Y Z : D} (e : Y ≅ Z) : (X ⟶ Y) ≃+ (X ⟶ Z) :=
+  (Linear.homCongr ℤ (Iso.refl X) e).toAddEquiv
+
+@[simp] theorem homPostcompAddEquiv_apply {D : Type*} [Category* D] [Preadditive D]
+    (X : D) {Y Z : D} (e : Y ≅ Z) (f : X ⟶ Y) :
+    homPostcompAddEquiv X e f = f ≫ e.hom := by
+  change (𝟙 X ≫ f) ≫ e.hom = f ≫ e.hom
+  rw [Category.id_comp]
+end CochainComplex.HomComplex
+end
+
+@[expose] public noncomputable section
+set_option autoImplicit false
+open CategoryTheory CategoryTheory.Limits
+universe u v
+namespace CochainComplex
+variable {C : Type u} [Category.{v} C] [Abelian C]
+/-- The original shifted lift keeps the same native homology projection. -/
+theorem liftCycles_shiftIso_homologyProjection (K : CochainComplex C ℤ) (a q : ℤ)
+    {A : C} (f : A ⟶ (K⟦a⟧).X q) (hf : f ≫ (K⟦a⟧).d q (q + 1) = 0) :
+    ((K⟦a⟧).sc q).liftCycles f (by
+      have hn : (ComplexShape.up ℤ).next q = q + 1 :=
+        ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
+      change f ≫ (K⟦a⟧).d q ((ComplexShape.up ℤ).next q) = 0
+      rw [hn]; exact hf) ≫ (K⟦a⟧).homologyπ q ≫
+        (ShiftSequence.shiftIso C a q (q + a) (by omega)).hom.app K =
+      (K.sc (q + a)).liftCycles
+        (f ≫ ((shiftShortComplexFunctorIso C a q (q + a) (by omega)).hom.app K).τ₂)
+        (by
+          have h := ((shiftShortComplexFunctorIso C a q (q + a) (by omega)).hom.app K).comm₂₃
+          rw [Category.assoc, h, ← Category.assoc]
+          have hn : (ComplexShape.up ℤ).next q = q + 1 :=
+            ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
+          have hcycle : f ≫ ((K⟦a⟧).sc q).g = 0 := by
+            change f ≫ (K⟦a⟧).d q ((ComplexShape.up ℤ).next q) = 0
+            rw [hn]
+            exact hf
+          exact (congrArg (fun z => z ≫
+            ((shiftShortComplexFunctorIso C a q (q + a) (by omega)).hom.app K).τ₃)
+              hcycle).trans zero_comp) ≫ K.homologyπ (q + a) := by
+  let e := (shiftShortComplexFunctorIso C a q (q + a) (by omega)).hom.app K
+  have hf' : f ≫ ((K⟦a⟧).sc q).g = 0 := by
+    have hn : (ComplexShape.up ℤ).next q = q + 1 :=
+      ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
+    change f ≫ (K⟦a⟧).d q ((ComplexShape.up ℤ).next q) = 0
+    rw [hn]
+    exact hf
+  exact (congrArg (fun t => ((K⟦a⟧).sc q).liftCycles f hf' ≫
+      (K⟦a⟧).homologyπ q ≫ t)
+      (ShiftSequence.shiftIso_hom_app (C := C) a q (q + a) (by omega) K)).trans
+    (ShortComplex.liftCycles_homologyMap e f hf')
+end CochainComplex
+end
+
+@[expose] public noncomputable section
+set_option autoImplicit false
+open CategoryTheory
+universe u v
+namespace CategoryTheory.DerivedCoyoneda
+variable {C : Type u} [Category.{v} C] [Abelian C]
+
+/-- The original postcomposition reader evaluates to the same actual homogeneous composition. -/
+@[simp] theorem homComplexPostcompSingle_f_apply (Z : C) {K L : CochainComplex C ℤ}
+    (g : K ⟶ L) (n : ℤ)
+    (z : CochainComplex.HomComplex.Cochain ((CochainComplex.singleFunctor C 0).obj Z) K n) :
+    (homComplexPostcompSingle Z g).f n z =
+      z.comp (CochainComplex.HomComplex.Cochain.ofHom g) (add_zero n) := by
+  change ((CochainComplex.HomComplex.Cochain.ofHom
+      (𝟙 ((CochainComplex.singleFunctor C 0).obj Z))).comp z (zero_add n)).comp
+        (CochainComplex.HomComplex.Cochain.ofHom g) (add_zero n) = _
+  rw [CochainComplex.HomComplex.Cochain.id_comp]
+end CategoryTheory.DerivedCoyoneda
+
+namespace CochainComplex.HomComplex
+/-- The original inverse postcomposition reader uses the actual inverse isomorphism. -/
+@[simp] theorem homPostcompAddEquiv_symm_apply {D : Type*} [Category* D] [Preadditive D]
+    (X : D) {Y Z : D} (e : Y ≅ Z) (f : X ⟶ Z) :
+    (homPostcompAddEquiv X e).symm f = f ≫ e.inv := by
+  change 𝟙 X ≫ (f ≫ e.inv) = f ≫ e.inv
+  rw [Category.id_comp]
+end CochainComplex.HomComplex
+end

@@ -143,6 +143,12 @@ theorem πStupidTrunc_f_zero (q : J) (h : ∀ p, e.f p ≠ q) :
     (K.πStupidTrunc e).f q = 0 :=
   (K.isZero_stupidTrunc_X e q h).eq_of_tgt _ _
 
+/-- Every component of the stupid-truncation projection is epic. -/
+theorem πStupidTrunc_f_epi (q : J) : Epi ((K.πStupidTrunc e).f q) := inferInstance
+
+/-- The stupid-truncation projection is epic. -/
+theorem πStupidTrunc_epi : Epi (K.πStupidTrunc e) := inferInstance
+
 variable {K}
 
 /--

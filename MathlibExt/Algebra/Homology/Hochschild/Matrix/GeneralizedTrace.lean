@@ -525,3 +525,32 @@ theorem generalizedTrace_comp_cornerTensorClassical (b : ι) (n : ℕ) :
 end ClassicalCompatibilityViews
 
 end ModuleCat.Algebra.Hochschild.Matrix
+
+namespace ModuleCat.Algebra.Hochschild.Matrix.LegacyClassical
+
+/-- The original finite matrix-tensor reader, with its decision chosen classically. -/
+noncomputable abbrev matrixTensorEquiv :=
+  @_root_.ModuleCat.Algebra.Hochschild.Matrix.matrixTensorEquivClassical
+
+/-- The original entrywise pure-tensor formula for the classically chosen reader. -/
+abbrev matrixTensorEquiv_tmul :=
+  @_root_.ModuleCat.Algebra.Hochschild.Matrix.matrixTensorEquivClassical_tmul
+
+
+/-- The original classically chosen corner reader, retaining its coefficient word. -/
+noncomputable abbrev cornerTensor :=
+  @_root_.ModuleCat.Algebra.Hochschild.Matrix.cornerTensorClassical
+
+/-- The original classically chosen corner reader, retaining its coefficient word. -/
+noncomputable abbrev cornerTensor_tmul_tprod :=
+  @_root_.ModuleCat.Algebra.Hochschild.Matrix.cornerTensorClassical_tmul_tprod
+
+/-- The original classically chosen corner reader, retaining its coefficient word. -/
+noncomputable abbrev generalizedTrace_corner_tprod :=
+  @_root_.ModuleCat.Algebra.Hochschild.Matrix.generalizedTrace_cornerClassical_tprod
+
+/-- The original classically chosen corner reader, retaining its coefficient word. -/
+noncomputable abbrev generalizedTrace_comp_cornerTensor :=
+  @_root_.ModuleCat.Algebra.Hochschild.Matrix.generalizedTrace_comp_cornerTensorClassical
+
+end ModuleCat.Algebra.Hochschild.Matrix.LegacyClassical

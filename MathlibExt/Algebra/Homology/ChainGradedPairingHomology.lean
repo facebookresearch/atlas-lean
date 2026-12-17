@@ -40,6 +40,20 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   [∀ Z : C, ((curriedTensor C).obj Z).Additive]
   {K₁ K₂ K₃ : ChainComplex C ℕ} [K₁.HasTensor K₂]
 
+/-- Cycle and boundary conditions for descending a chain pairing to homology. -/
+structure HomologyDescentData (P : ChainGradedPairing K₁ K₂ K₃) where
+  cycles_d : ∀ p q, [K₁.HasHomology p] → [K₂.HasHomology q] →
+    ((K₁.iCycles p ⊗ₘ K₂.iCycles q) ≫ P.pair p q) ≫
+      K₃.d (p + q) ((ComplexShape.down ℕ).next (p + q)) = 0
+  left_factor : ∀ p q, [K₂.HasHomology q] →
+    ∃ (i' : ℕ) (x : K₁.X (p + 1) ⊗ K₂.cycles q ⟶ K₃.X i'),
+      (K₁.d (p + 1) p ⊗ₘ K₂.iCycles q) ≫ P.pair p q =
+        x ≫ K₃.d i' (p + q)
+  right_factor : ∀ p q, [K₁.HasHomology p] →
+    ∃ (i' : ℕ) (x : K₁.cycles p ⊗ K₂.X (q + 1) ⟶ K₃.X i'),
+      (K₁.iCycles p ⊗ₘ K₂.d (q + 1) q) ≫ P.pair p q =
+        x ≫ K₃.d i' (p + q)
+
 variable (P : ChainGradedPairing K₁ K₂ K₃)
 
 /-- Let C be a preadditive monoidal category whose tensor product is additive in each variable. Let
@@ -255,6 +269,177 @@ lemma pairHomology_naturality
   rw [pairCycles_naturality_assoc P Q f₁ f₂ f₃ hpair]
   rw [← K₃.homologyπ_naturality f₃]
   rw [Category.assoc]
+
+/-! Published chain-map reader names forward to the canonical constructors. -/
+noncomputable abbrev pairCyclesOfChainMap := @pairCycles
+noncomputable abbrev pairHomologyOfChainMap := @pairHomology
+alias pairCyclesOfChainMap_i := pairCycles_i
+alias pairCyclesOfChainMap_i_assoc := pairCycles_i_assoc
+alias boundaries_comp_homologyπ_of_chainMap := boundaries_comp_homologyπ
+alias boundaries_comp_homologyπ_of_chainMap_assoc := boundaries_comp_homologyπ_assoc
+alias tensor_homologyπ_comp_pairHomologyOfChainMap := tensor_homologyπ_comp_pairHomology
+alias tensor_homologyπ_comp_pairHomologyOfChainMap_assoc := tensor_homologyπ_comp_pairHomology_assoc
+alias pairCyclesOfChainMap_naturality := pairCycles_naturality
+alias pairCyclesOfChainMap_naturality_assoc := pairCycles_naturality_assoc
+alias pairHomologyOfChainMap_naturality := pairHomology_naturality
+
+namespace LegacyDescent
+
+section OriginalDescentData
+
+variable (D : HomologyDescentData P)
+
+/-- The cycle pairing determined by the chain map and its descent data. -/
+noncomputable abbrev pairCycles (P : ChainGradedPairing K₁ K₂ K₃)
+    (D : HomologyDescentData P) (p q : ℕ)
+    [K₁.HasHomology p] [K₂.HasHomology q] [K₃.HasHomology (p + q)] :
+    K₁.cycles p ⊗ K₂.cycles q ⟶ K₃.cycles (p + q) :=
+  pairCyclesOfChainMap P p q
+
+/-- The homology pairing determined by the chain map and its descent data. -/
+noncomputable abbrev pairHomology (P : ChainGradedPairing K₁ K₂ K₃)
+    (D : HomologyDescentData P) (p q : ℕ)
+    [K₁.HasHomology p] [K₂.HasHomology q] [K₃.HasHomology (p + q)]
+    [HasBinaryCoproduct
+      (K₁.X (p + 1) ⊗ K₂.cycles q)
+      (K₁.cycles p ⊗ K₂.X (q + 1))]
+    [PreservesColimit
+      (parallelPair (K₂.toCycles (q + 1) q) 0)
+      (tensorLeft (K₁.homology p))]
+    [PreservesColimit
+      (parallelPair (K₁.toCycles (p + 1) p) 0)
+      (tensorRight (K₂.cycles q))]
+    [PreservesColimit
+      (parallelPair (K₁.toCycles (p + 1) p) 0)
+      (tensorRight (K₂.X (q + 1)))] :
+    K₁.homology p ⊗ K₂.homology q ⟶ K₃.homology (p + q) :=
+  pairHomologyOfChainMap P p q
+
+omit [MonoidalPreadditive C] in
+/-- The cycle pairing recovers the pairing after the cycle inclusion. -/
+@[reassoc (attr := simp)]
+lemma pairCycles_i (p q : ℕ)
+    [K₁.HasHomology p] [K₂.HasHomology q] [K₃.HasHomology (p + q)] :
+    pairCycles P D p q ≫ K₃.iCycles (p + q) =
+      (K₁.iCycles p ⊗ₘ K₂.iCycles q) ≫ P.pair p q :=
+  pairCyclesOfChainMap_i P p q
+
+omit [MonoidalPreadditive C] in
+/-- A boundary in either variable maps to zero in target homology. -/
+@[reassoc]
+lemma boundaries_comp_homologyπ (p q : ℕ)
+    [K₁.HasHomology p] [K₂.HasHomology q] [K₃.HasHomology (p + q)]
+    [HasBinaryCoproduct
+      (K₁.X (p + 1) ⊗ K₂.cycles q)
+      (K₁.cycles p ⊗ K₂.X (q + 1))] :
+    Limits.coprod.desc
+        (K₁.toCycles (p + 1) p ▷ K₂.cycles q)
+        (K₁.cycles p ◁ K₂.toCycles (q + 1) q) ≫
+      pairCycles P D p q ≫ K₃.homologyπ (p + q) = 0 :=
+  boundaries_comp_homologyπ_of_chainMap P p q
+
+/-- The homology pairing commutes with both cycle-to-homology projections. -/
+@[reassoc (attr := simp)]
+lemma tensor_homologyπ_comp_pairHomology (p q : ℕ)
+    [K₁.HasHomology p] [K₂.HasHomology q] [K₃.HasHomology (p + q)]
+    [HasBinaryCoproduct
+      (K₁.X (p + 1) ⊗ K₂.cycles q)
+      (K₁.cycles p ⊗ K₂.X (q + 1))]
+    [PreservesColimit
+      (parallelPair (K₂.toCycles (q + 1) q) 0)
+      (tensorLeft (K₁.homology p))]
+    [PreservesColimit
+      (parallelPair (K₁.toCycles (p + 1) p) 0)
+      (tensorRight (K₂.cycles q))]
+    [PreservesColimit
+      (parallelPair (K₁.toCycles (p + 1) p) 0)
+      (tensorRight (K₂.X (q + 1)))] :
+    (K₁.homologyπ p ⊗ₘ K₂.homologyπ q) ≫ pairHomology P D p q =
+      pairCycles P D p q ≫ K₃.homologyπ (p + q) :=
+  tensor_homologyπ_comp_pairHomologyOfChainMap P p q
+
+omit [MonoidalPreadditive C] in
+/-- Compatible chain maps commute with the cycle pairing. -/
+@[reassoc]
+lemma pairCycles_naturality
+    {L₁ L₂ L₃ : ChainComplex C ℕ} [L₁.HasTensor L₂]
+    (Q : ChainGradedPairing L₁ L₂ L₃) (E : HomologyDescentData Q)
+    (f₁ : K₁ ⟶ L₁) (f₂ : K₂ ⟶ L₂) (f₃ : K₃ ⟶ L₃)
+    (hpair : ∀ p q, P.pair p q ≫ f₃.f (p + q) =
+      (f₁.f p ⊗ₘ f₂.f q) ≫ Q.pair p q)
+    (p q : ℕ)
+    [K₁.HasHomology p] [K₂.HasHomology q] [K₃.HasHomology (p + q)]
+    [L₁.HasHomology p] [L₂.HasHomology q] [L₃.HasHomology (p + q)] :
+    (K₁.cyclesMap f₁ p ⊗ₘ K₂.cyclesMap f₂ q) ≫ pairCycles Q E p q =
+      pairCycles P D p q ≫ K₃.cyclesMap f₃ (p + q) :=
+  pairCyclesOfChainMap_naturality P Q f₁ f₂ f₃ hpair p q
+
+/-- Compatible chain maps commute with the homology pairing. -/
+lemma pairHomology_naturality
+    {L₁ L₂ L₃ : ChainComplex C ℕ} [L₁.HasTensor L₂]
+    (Q : ChainGradedPairing L₁ L₂ L₃) (E : HomologyDescentData Q)
+    (f₁ : K₁ ⟶ L₁) (f₂ : K₂ ⟶ L₂) (f₃ : K₃ ⟶ L₃)
+    (hpair : ∀ p q, P.pair p q ≫ f₃.f (p + q) =
+      (f₁.f p ⊗ₘ f₂.f q) ≫ Q.pair p q)
+    (p q : ℕ)
+    [K₁.HasHomology p] [K₂.HasHomology q] [K₃.HasHomology (p + q)]
+    [L₁.HasHomology p] [L₂.HasHomology q] [L₃.HasHomology (p + q)]
+    [HasBinaryCoproduct
+      (K₁.X (p + 1) ⊗ K₂.cycles q)
+      (K₁.cycles p ⊗ K₂.X (q + 1))]
+    [PreservesColimit
+      (parallelPair (K₂.toCycles (q + 1) q) 0)
+      (tensorLeft (K₁.homology p))]
+    [PreservesColimit
+      (parallelPair (K₁.toCycles (p + 1) p) 0)
+      (tensorRight (K₂.cycles q))]
+    [PreservesColimit
+      (parallelPair (K₁.toCycles (p + 1) p) 0)
+      (tensorRight (K₂.X (q + 1)))]
+    [HasBinaryCoproduct
+      (L₁.X (p + 1) ⊗ L₂.cycles q)
+      (L₁.cycles p ⊗ L₂.X (q + 1))]
+    [PreservesColimit
+      (parallelPair (L₂.toCycles (q + 1) q) 0)
+      (tensorLeft (L₁.homology p))]
+    [PreservesColimit
+      (parallelPair (L₁.toCycles (p + 1) p) 0)
+      (tensorRight (L₂.cycles q))]
+    [PreservesColimit
+      (parallelPair (L₁.toCycles (p + 1) p) 0)
+      (tensorRight (L₂.X (q + 1)))] :
+    (K₁.homologyMap f₁ p ⊗ₘ K₂.homologyMap f₂ q) ≫ pairHomology Q E p q =
+      pairHomology P D p q ≫ K₃.homologyMap f₃ (p + q) :=
+  pairHomologyOfChainMap_naturality P Q f₁ f₂ f₃ hpair p q
+
+/-- The cycle pairing agrees with the lift specified by the descent data. -/
+theorem pairCycles_eq_original_lift (p q : ℕ)
+    [K₁.HasHomology p] [K₂.HasHomology q] [K₃.HasHomology (p + q)] :
+    pairCycles P D p q =
+      K₃.liftCycles ((K₁.iCycles p ⊗ₘ K₂.iCycles q) ≫ P.pair p q)
+        ((ComplexShape.down ℕ).next (p + q)) rfl (D.cycles_d p q) := rfl
+
+/-- The homology pairing agrees with the descent of the cycle-to-homology map. -/
+theorem pairHomology_eq_original_descent (p q : ℕ)
+    [K₁.HasHomology p] [K₂.HasHomology q] [K₃.HasHomology (p + q)]
+    [HasBinaryCoproduct (K₁.X (p + 1) ⊗ K₂.cycles q)
+      (K₁.cycles p ⊗ K₂.X (q + 1))]
+    [PreservesColimit (parallelPair (K₂.toCycles (q + 1) q) 0)
+      (tensorLeft (K₁.homology p))]
+    [PreservesColimit (parallelPair (K₁.toCycles (p + 1) p) 0)
+      (tensorRight (K₂.cycles q))]
+    [PreservesColimit (parallelPair (K₁.toCycles (p + 1) p) 0)
+      (tensorRight (K₂.X (q + 1)))] :
+    pairHomology P D p q =
+      HomologicalComplex.tensorHomologyDesc
+        K₁ (p + 1) p (ChainComplex.prev ℕ p)
+        K₂ (q + 1) q (ChainComplex.prev ℕ q)
+        (pairCycles P D p q ≫ K₃.homologyπ (p + q))
+        (boundaries_comp_homologyπ P D p q) := rfl
+
+end OriginalDescentData
+
+end LegacyDescent
 
 end HomologicalComplex.ChainGradedPairing
 

@@ -123,6 +123,44 @@ theorem smulCommClass_leftModule_rightModule
   let := rightModule r
   exact ⟨unitization_commute l r h⟩
 
+theorem leftGroundComm (l : A →ₙₐ[k] Module.End k M) :
+    letI := leftModule l
+    SMulCommClass k (Unitization k A) M := by
+  let := leftModule l
+  exact ⟨fun c a m => (unitizationLeft l a).map_smul c m |>.symm⟩
+
+theorem rightGroundComm (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
+    letI := rightModule r
+    SMulCommClass k (Unitization k A)ᵐᵒᵖ M := by
+  let := rightModule r
+  exact ⟨fun c a m => (unitizationRight r a).map_smul c m |>.symm⟩
+
+theorem leftTower (l : A →ₙₐ[k] Module.End k M) :
+    letI := leftModule l
+    IsScalarTower k (Unitization k A) M := by
+  let := leftModule l
+  refine ⟨fun c a m => ?_⟩
+  change unitizationLeft l (c • a) m = c • unitizationLeft l a m
+  rw [map_smul]
+  rfl
+
+theorem rightTower (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
+    letI := rightModule r
+    IsScalarTower k (Unitization k A)ᵐᵒᵖ M := by
+  let := rightModule r
+  refine ⟨fun c a m => ?_⟩
+  change unitizationRight r (c • a) m = c • unitizationRight r a m
+  rw [map_smul]
+  rfl
+
+theorem actionsComm (l : A →ₙₐ[k] Module.End k M)
+    (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M)
+    (h : ∀ a b m, l a (r b m) = r b (l a m)) :
+    letI := leftModule l
+    letI := rightModule r
+    SMulCommClass (Unitization k A) (Unitization k A)ᵐᵒᵖ M :=
+  smulCommClass_leftModule_rightModule l r h
+
 /-- Let k : Type u be commutative, A : Type v a nonunital associative
 ring with a k-module structure, and M : Type w a k-module.
 The degree-n coefficient tensor object is M ⊗[k] A^{⊗n},

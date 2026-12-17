@@ -183,12 +183,6 @@ theorem cotangentHomEquivDerivation_apply (P : Over A) (M : ModuleCat.{t} A)
     cotangentDerivationValue k A P M (cotangentHomEquivDerivation k A P M f) p =
       f (cotangentTensor k A P 1 p) := rfl
 
-
-/-- The traditional lowercase name denotes the same coefficient derivations from
-an augmented commutative algebra to an independently sized coefficient module. -/
-abbrev cotangentDerivations (P : Over A) (M : ModuleCat.{t} A) : Type _ :=
-  CotangentDerivations k A P M
-
 end CommAlgCat
 
 end

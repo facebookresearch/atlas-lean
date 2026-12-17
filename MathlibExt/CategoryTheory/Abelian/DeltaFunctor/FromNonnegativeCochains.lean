@@ -220,6 +220,22 @@ theorem ofExtendedNonnegativeCochains_connecting_app
     (S.obj.map F) (hF S) n (n + 1) (n : ℤ) ((n + 1 : ℕ) : ℤ) rfl rfl
     (by rfl) (by change (n : ℤ) + 1 = ((n + 1 : ℕ) : ℤ); simp)
 
+/-- Its degree functor is naturally identified with the original Nat homology. -/
+def ofNonnegativeCochainsHomologyIso (F : A ⥤ CochainComplex B ℕ) [F.Additive]
+    (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact) (n : ℕ) :
+    (ofExtendedNonnegativeCochains A B F hF).T n ≅
+      F ⋙ HomologicalComplex.homologyFunctor B (ComplexShape.up ℕ) n :=
+  ofExtendedNonnegativeCochainsHomologyIso A B F hF n
+
+/-- A degree component is the homology comparison of the extension. -/
+theorem ofNonnegativeCochainsHomologyIso_hom_app
+    (F : A ⥤ CochainComplex B ℕ) [F.Additive]
+    (hF : ∀ S : ShortComplex.ShortExactSequences A, (S.obj.map F).ShortExact)
+    (n : ℕ) (X : A) :
+    (ofNonnegativeCochainsHomologyIso A B F hF n).hom.app X =
+      ((F.obj X).extendHomologyIso ComplexShape.embeddingUpNat rfl).hom :=
+  ofExtendedNonnegativeCochainsHomologyIso_hom_app A B F hF n X
+
 end CategoryTheory.CohomologicalDeltaFunctor
 
 end

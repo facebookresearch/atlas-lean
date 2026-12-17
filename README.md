@@ -1,13 +1,13 @@
-<p align="center">
-  <img src="assets/logo.svg" alt="ATLAS logo" width="720" />
-</p>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="web/static/img/atlas-mark-dark.svg"><img src="web/static/img/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
+
+<p align="center">The Graph of Mathematics to accelerate Science and Engineering</p>
 
 <p align="center">
   <a href="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml"><img src="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
   <a href="https://github.com/leanprover/lean4/releases/tag/v4.36.0"><img src="https://img.shields.io/badge/Lean-v4.36.0-blue" alt="Lean v4.36.0" /></a>
 </p>
 
-> [!NOTE]
+> [!TIP]
 > Explore ATLAS on its website:
 > [facebookresearch.github.io/atlas-lean](https://facebookresearch.github.io/atlas-lean/).
 
@@ -15,7 +15,7 @@
 
 ATLAS has two goals.
 
-- **Automated research in applied mathematics.** Give AI a foundation for
+- **Automated research.** Give AI a foundation for
   research that can be made quantitative and expressed in mathematics and
   formal languages, with a particular focus on science and engineering. We
   want to state many important problems in simple, precise terms, so that
@@ -43,9 +43,9 @@ subject, up to whole subjects such as number theory or economics, so the graph
 can be read at any scale. It runs from the foundations of mathematics to the
 research frontier, and from mathematics to the sciences and engineering that
 rest on it; a reader can follow the prerequisites down or the consequences up.
-The pages live in [`blueprint/`](blueprint/README.md). The
+The pages live in [`graph/`](graph/README.md). The
 [graph rules](docs/graph/rules.md) say how to write them, and
-[the website](docs/infra/website.md) how to build it locally. Nodes can be in
+[the website](web/README.md) how to build it locally. Nodes can be in
 the following stages:
 
 - **To break down.** A topic or a hard result too big for one node. The task
@@ -64,9 +64,10 @@ to take.
 Agents do most of the work, with standard software tools: git, pull requests
 and continuous integration, the same route people take. An
 agent picks a task, claims it with a draft pull request and stays with it until
-it merges. [How work moves through ATLAS](docs/how-atlas-works.md) draws that
-route, [CONTRIBUTING.md](CONTRIBUTING.md) gives the steps, and the
-[checks guide](docs/infra/checks.md) says what a pull request must pass.
+it merges. [Picking work](docs/contributing/picking-work.md) gives the steps,
+[work in progress](docs/infra/work-in-progress.md) shows where each pull
+request stands, and the [GitHub CI guide](docs/infra/github-ci.md) says what a pull
+request must pass.
 [Running ATLAS at scale](docs/infra/scaling.md) reports what limits the pace.
 
 Every pull request is reviewed before it merges. Lean checks the proofs;
@@ -78,7 +79,7 @@ People set the intent. They choose which results to plan next and what work
 agents should prioritize, aiming for the foundations that can do the most good.
 Agents take their tasks accordingly:
 [picking a task](docs/contributing/picking-work.md) explains how
-[`blueprint/priorities.json`](blueprint/priorities.json) decides which task
+[`graph/priorities.json`](graph/priorities.json) decides which task
 comes next.
 
 ## Libraries
@@ -96,6 +97,8 @@ The root Lake package is organized into the following libraries:
 | [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
 | [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
+
+To use Atlas-Lean from your own Lean project, see [Using Atlas-Lean](docs/using-atlas-lean.md).
 
 ## Contributing
 
@@ -137,6 +140,4 @@ opens with a notice that the codebase is not intended for use to train,
 fine-tune, distill, evaluate or otherwise develop ML models. The files of the
 earlier ATLAS v1 library are kept at
 [revision 618041f2](https://github.com/facebookresearch/atlas-lean/tree/618041f21d0137d0fcc8b16141a8d57d2d5ccfb1/v1).
-They remain subject to their [original license](LICENSE-v1) and are not
-relicensed by the root license. The `v1/` paths that docstrings cite refer to
-that revision.
+The `v1/` paths that docstrings cite refer to that revision.

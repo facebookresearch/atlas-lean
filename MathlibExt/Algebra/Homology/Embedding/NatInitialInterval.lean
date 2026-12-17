@@ -24,6 +24,18 @@ relation-reflection and incoming-closure instances for that dual embedding.
 
 namespace ComplexShape.NatInitialInterval
 
+/-- The finite chain shape is the canonical noncyclic initial segment. -/
+abbrev downShape (q : ℕ) := ComplexShape.downNatInitialSegment q
+
+/-- The finite chain embedding is the canonical initial-segment embedding. -/
+abbrev downEmbedding (q : ℕ) := ComplexShape.embeddingDownNatInitialSegment q
+
+/-- Relation reflection for the canonical finite chain embedding. -/
+theorem downEmbedding_isRelIff (q : ℕ) : (downEmbedding q).IsRelIff := inferInstance
+
+/-- The image of the canonical finite chain embedding is outgoing-closed. -/
+theorem downEmbedding_isTruncGE (q : ℕ) : (downEmbedding q).IsTruncGE := inferInstance
+
 /-- The ordinary cochain successor shape on the finite interval `{0,…,q}`. -/
 abbrev upShape (q : ℕ) := (ComplexShape.downNatInitialSegment q).symm
 
@@ -39,5 +51,26 @@ instance upEmbedding_isTruncLE (q : ℕ) : (upEmbedding q).IsTruncLE where
   mem_prev {i j} h := by
     change i + 1 = j.val at h
     exact ⟨⟨i, by omega⟩, rfl⟩
+
+theorem downEmbedding_range (q i : ℕ) :
+    i ∈ Set.range (downEmbedding q).f ↔ i ≤ q := by
+  constructor
+  · rintro ⟨j, rfl⟩
+    exact Nat.le_of_lt_succ j.isLt
+  · intro h
+    exact ⟨⟨i, by omega⟩, rfl⟩
+
+theorem upEmbedding_range (q i : ℕ) :
+    i ∈ Set.range (upEmbedding q).f ↔ i ≤ q := downEmbedding_range q i
+
+/-- Initial chain supports increase with the original cutoff. -/
+theorem downRangeLE {p q : ℕ} (h : p ≤ q) :
+    (downEmbedding p).RangeLE (downEmbedding q) := by
+  intro i hi
+  exact (downEmbedding_range q i).2 (((downEmbedding_range p i).1 hi).trans h)
+
+/-- Initial cochain supports increase with the original cutoff. -/
+theorem upRangeLE {p q : ℕ} (h : p ≤ q) :
+    (upEmbedding p).RangeLE (upEmbedding q) := downRangeLE h
 
 end ComplexShape.NatInitialInterval

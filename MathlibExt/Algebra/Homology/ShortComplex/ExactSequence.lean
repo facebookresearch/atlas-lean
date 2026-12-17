@@ -41,6 +41,11 @@ section ZeroMorphisms
 
 variable [HasZeroMorphisms C]
 
+/-- The original adjacent arrow, with finite indices computed in a public definition. -/
+abbrev fourArrowMap (S : ComposableArrows C 4) (i : Fin 4) :
+    S.obj i.castSucc ⟶ S.obj i.succ :=
+  S.map (homOfLE (show i.castSucc ≤ i.succ from Nat.le_succ i.val))
+
 section Data
 
 variable (S : ComposableArrows C 4) (hS : S.IsComplex)

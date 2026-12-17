@@ -224,18 +224,4 @@ theorem card_shuffleSortFiber_eq (p q m : ℕ) (γ : Perm (Fin (p + q))) :
   Fintype.card_congr ((shuffleSortFiberEquiv p q m γ).trans
     (splitShuffleSortFiberEquiv p q m γ).symm)
 
-/-- Let `p,q,m : ℕ`, `N = p+q`, `γ ∈ S_N`, and `s_f = Tuple.sort f` for a labeling `f : Fin N →
-Fin m`. A `(p,q)`-shuffle is a permutation increasing on each of the two input blocks. The set
-of pairs `(f,s)` satisfying `s_f * s.perm = γ` is finite and has the indicated `Fintype`
-structure, since its labeling and shuffle factors are finite types. -/
-instance shuffleSortFiberFintype (p q m : ℕ) (γ : Perm (Fin (p + q))) :
-    Fintype (ShuffleSortFiber p q m γ) := Fintype.ofFinite _
-
-/-- Let `p,q,m : ℕ`, `N = p+q`, `γ ∈ S_N`, and `s_f = Tuple.sort f` for a labeling `f : Fin N →
-Fin m`. A `(p,q)`-shuffle is a permutation increasing on each of the two input blocks. The set
-of triples `(s,g,h)` satisfying `s.perm * blockPermutation(sort g,sort h) = γ` is finite, with
-the `Fintype` structure on `SplitShuffleSortFiber p q m γ`. -/
-instance splitShuffleSortFiberFintype (p q m : ℕ) (γ : Perm (Fin (p + q))) :
-    Fintype (SplitShuffleSortFiber p q m γ) := Fintype.ofFinite _
-
 end Equiv.Perm

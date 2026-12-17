@@ -10,8 +10,11 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
-public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.ShortComplex.Abelian
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.Algebra.Homology.Single
+public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.ShortComplex.Basic
 
 /-!
@@ -122,48 +125,44 @@ end CategoryTheory.ShortComplex
 
 namespace CategoryTheory.ShortComplex
 
-section CochainCompatibility
-
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- The cochain specialization of the transposition of arbitrary-shape complexes. -/
+/-- The nonnegative cochain transpose is the same generic transposition. -/
 abbrev cochainFlip (S : ShortComplex (CochainComplex C ℕ)) :
     CochainComplex (ShortComplex C) ℕ := S.flip
 
-/-- Projection to the first object recovers the first cochain complex. -/
+/-- The first projection retains the original first cochain complex. -/
 theorem cochainFlip_π₁ (S : ShortComplex (CochainComplex C ℕ)) :
     ((ShortComplex.π₁ : ShortComplex C ⥤ C).mapHomologicalComplex (ComplexShape.up ℕ)).obj
-      S.cochainFlip = S.X₁ := rfl
+      S.cochainFlip = S.X₁ := flip_π₁ S
 
-/-- Projection to the middle object recovers the middle cochain complex. -/
+/-- The middle projection retains the original middle cochain complex. -/
 theorem cochainFlip_π₂ (S : ShortComplex (CochainComplex C ℕ)) :
     ((ShortComplex.π₂ : ShortComplex C ⥤ C).mapHomologicalComplex (ComplexShape.up ℕ)).obj
-      S.cochainFlip = S.X₂ := rfl
+      S.cochainFlip = S.X₂ := flip_π₂ S
 
-/-- Projection to the third object recovers the third cochain complex. -/
+/-- The third projection retains the original third cochain complex. -/
 theorem cochainFlip_π₃ (S : ShortComplex (CochainComplex C ℕ)) :
     ((ShortComplex.π₃ : ShortComplex C ⥤ C).mapHomologicalComplex (ComplexShape.up ℕ)).obj
-      S.cochainFlip = S.X₃ := rfl
+      S.cochainFlip = S.X₃ := flip_π₃ S
 
-/-- A map of transposed cochain complexes gives a map of the original short complexes. -/
+/-- Recover the same three cochain maps from a map of transposed cochain complexes. -/
 abbrev cochainUnflipHom {S T : ShortComplex (CochainComplex C ℕ)}
     (a : S.cochainFlip ⟶ T.cochainFlip) : S ⟶ T := unflipHom a
 
-/-- The recovered first cochain component is the first component of the row map. -/
+/-- The first recovered map has the original row component in every degree. -/
 theorem cochainUnflipHom_τ₁_f {S T : ShortComplex (CochainComplex C ℕ)}
     (a : S.cochainFlip ⟶ T.cochainFlip) (n : ℕ) :
-    (cochainUnflipHom a).τ₁.f n = (a.f n).τ₁ := rfl
+    (cochainUnflipHom a).τ₁.f n = (a.f n).τ₁ := unflipHom_τ₁_f a n
 
-/-- The recovered middle cochain component is the middle component of the row map. -/
+/-- The middle recovered map has the original row component in every degree. -/
 theorem cochainUnflipHom_τ₂_f {S T : ShortComplex (CochainComplex C ℕ)}
     (a : S.cochainFlip ⟶ T.cochainFlip) (n : ℕ) :
-    (cochainUnflipHom a).τ₂.f n = (a.f n).τ₂ := rfl
+    (cochainUnflipHom a).τ₂.f n = (a.f n).τ₂ := unflipHom_τ₂_f a n
 
-/-- The recovered third cochain component is the third component of the row map. -/
+/-- The third recovered map has the original row component in every degree. -/
 theorem cochainUnflipHom_τ₃_f {S T : ShortComplex (CochainComplex C ℕ)}
     (a : S.cochainFlip ⟶ T.cochainFlip) (n : ℕ) :
-    (cochainUnflipHom a).τ₃.f n = (a.f n).τ₃ := rfl
-
-end CochainCompatibility
+    (cochainUnflipHom a).τ₃.f n = (a.f n).τ₃ := unflipHom_τ₃_f a n
 
 end CategoryTheory.ShortComplex

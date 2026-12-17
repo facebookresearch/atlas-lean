@@ -726,3 +726,13 @@ theorem Splitting.degreeDecompositionIso_outgoing_inv :
 end DegreeDecomposition
 
 end HomologicalComplex
+
+/-! Original normalized degree-projector spellings. -/
+@[expose] public section
+namespace HomologicalComplex
+alias Splitting.pointwiseHomologyProjectionInclusion :=
+  Splitting.cyclesRetraction_homologyπ_homologyInclusionComponent
+alias Splitting.outgoingCokernelProjectionSection :=
+  Splitting.cokernel_π_outgoingCokernelSection_eq_dNext
+end HomologicalComplex
+end

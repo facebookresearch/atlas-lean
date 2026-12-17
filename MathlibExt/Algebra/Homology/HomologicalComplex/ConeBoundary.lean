@@ -161,3 +161,25 @@ end HomologicalComplex
 
 end
 
+
+/-! Original boundary and degree-evaluation callables. -/
+@[expose] public noncomputable section
+set_option autoImplicit false
+open CategoryTheory CategoryTheory.Limits
+namespace CochainComplex.mappingCone
+alias native_boundary_of_shortExact := homologyMap_triangle_mor₃_comp_shiftIso
+alias mapped_native_boundary := homologyMap_map_triangle_mor₃_comp_shiftIso
+end CochainComplex.mappingCone
+
+universe u v
+namespace HomologicalComplex
+variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
+
+/-- The original degree-evaluation chart is the native mapped natural isomorphism. -/
+def extendDiagramEvalIso (S : ShortComplex (HomologicalComplex C c))
+    (e : c.Embedding c') (i : ι) (i' : ι') (h : e.f i = i') :
+    ((S.map (e.extendFunctor C)).map (eval C c' i')) ≅ S.map (eval C c i) :=
+  S.mapNatIso (e.extendFunctorCompEvalIso C h)
+end HomologicalComplex
+end

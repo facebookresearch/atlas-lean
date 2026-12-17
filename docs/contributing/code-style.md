@@ -13,9 +13,33 @@ docstring, module documentation uses Physlib's numbered headings, and
 `theorem` is reserved for results well known in the physics literature
 (`lemma` otherwise).
 
+## Citing papers and books
+
+Add one BibTeX entry per cited edition to [`docs/references.bib`](../references.bib).
+Give it a stable key starting with an ASCII letter and containing only ASCII
+letters, digits, hyphens or underscores, and a public `url` on its own line.
+Use a versioned URL when numbering or pagination depends on the version. Reuse
+the key for different locations in the same edition.
+
+In a declaration docstring, keep the exact section, theorem, equation or page
+in the label, in parentheses. Start a separate `Source:` paragraph so that the
+wiki generator can move it into the page's **Sources** section:
+
+```markdown
+Source: [L. Tóth, *Proofs, generalizations and analogs of Menon's identity: a survey*
+(§1.1, (1.2), p. 3)][toth2021menon].
+```
+
+Use the same `[Author, *Title* (Location)][key]` notation in a module docstring's
+`## References` section. The location is optional for a whole-work citation.
+The wiki generator resolves keys from the bibliography in `Source:` paragraphs
+to clickable links. It leaves other Markdown reference-style links as written.
+In Markdown outside this pipeline (for example, a GitHub PR description), use
+an ordinary link unless the document defines the Markdown reference itself.
+
 ## Copyright headers
 
-Every Lean file starts with the Meta header:
+Every Lean file outside `autoform/` starts with the Meta header:
 
 ```lean
 /-
@@ -47,8 +71,16 @@ Authors: Chris Hughes, Abhimanyu Pallavi Sudhir, Jean Lo, Calle Sönne
 -/
 ```
 
-CI checks every tracked Lean file with `scripts/check_copyright.py --all`;
-`scripts/check_copyright.py --fix FILE...` adds the Meta header.
+A credit to a record of a dataset that `NOTICE` lists may leave out the
+dataset's authors, and its holder where the dataset names one, since `NOTICE`
+names them; it keeps the record, the dataset, its version and license, and any
+original source it names.
+
+CI checks every tracked Lean file outside `autoform/` with
+`scripts/check_copyright.py --all`; `scripts/check_copyright.py --fix FILE...`
+adds the Meta header. The Lean files under `autoform/` are AutoformBot's probe
+templates and test fixtures, whose bytes its tools read back, so they carry no
+header.
 
 ## Keep the repository clean
 

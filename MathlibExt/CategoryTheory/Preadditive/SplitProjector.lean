@@ -182,6 +182,24 @@ theorem mappedProjectorKernelMap_ι :
       rw [← F.map_comp, kernel.condition, F.map_zero]))
     (isLimitOfHasKernelOfPreservesLimit G q) (Arrow.homMk f f w.symm)
 
+variable [PreservesLimit (parallelPair p 0) F]
+
+/-- If the source functor also preserves its displayed kernel, the mapped restriction is the
+original composite through the two canonical kernel comparisons. -/
+theorem mappedProjectorKernelMap_eq_preservesKernelIso :
+    mappedProjectorKernelMap F G p q f w =
+      (PreservesKernel.iso F p).hom ≫ kernel.map (F.map p) (G.map q) f f w ≫
+        (PreservesKernel.iso G q).inv := by
+  letI : Mono (G.map (kernel.ι q)) :=
+    Fork.IsLimit.mono (isLimitOfHasKernelOfPreservesLimit G q)
+  have hOld :
+      ((PreservesKernel.iso F p).hom ≫ kernel.map (F.map p) (G.map q) f f w ≫
+        (PreservesKernel.iso G q).inv) ≫ G.map (kernel.ι q) = F.map (kernel.ι p) ≫ f := by
+    simp only [Category.assoc, PreservesKernel.iso_inv_ι, kernel.map, kernel.lift_ι]
+    rw [← Category.assoc, PreservesKernel.iso_hom, kernelComparison_comp_ι]
+  exact (cancel_mono (G.map (kernel.ι q))).1
+    ((mappedProjectorKernelMap_ι F G p q f w).trans hOld.symm)
+
 end MappedKernels
 
 end CategoryTheory.Limits

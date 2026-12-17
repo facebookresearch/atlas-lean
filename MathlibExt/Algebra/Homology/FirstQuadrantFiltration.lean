@@ -23,6 +23,10 @@ coproducts, the canonical inclusion of a partial total admits a retraction in ev
 The retraction retains cells in horizontal degrees at most the cut and kills the others.
 It is degreewise data, without a chain-map assertion. Once the cut contains the total degree,
 the same inclusion is an isomorphism; no abelian hypothesis is needed.
+
+The original bounded-coproduct coordinate maps are retained alongside the
+canonical partial total. Their stage comparison is earned from the actual
+inclusions and retained-cell retractions, without a supplied isomorphism.
 -/
 
 @[expose] public section
@@ -130,6 +134,208 @@ noncomputable def partialTotalXIsoOfLE (p n : ℕ) (h : n ≤ p) :
   inv := totalToPartialTotal K p n
   hom_inv_id := partialTotalι_f_comp_totalToPartialTotal K p n
   inv_hom_id := totalToPartialTotal_comp_partialTotalι_f_of_le K p n h
+
+end HomologicalComplex₂
+
+end
+
+noncomputable section
+
+namespace HomologicalComplex₂
+
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+  [HasZeroObject C] [HasFiniteCoproducts C]
+  (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
+    (ComplexShape.down ℕ))
+
+/-- Degree `n` of the horizontal filtration at stage `k`. -/
+noncomputable def horizontalFilteredTotalObj (k n : ℕ) : C :=
+  ∐ fun pq : DownNatHorizontalFilteredFiber n k =>
+    (K.X pq.val.val.1).X pq.val.val.2
+
+/-- Inclusion of one allowed bidegree in a horizontal filtration object. -/
+noncomputable def horizontalFilteredTotalι (k n : ℕ)
+    (pq : DownNatHorizontalFilteredFiber n k) :
+    (K.X pq.val.val.1).X pq.val.val.2 ⟶
+      horizontalFilteredTotalObj K k n :=
+  by
+    change (K.X pq.val.val.1).X pq.val.val.2 ⟶
+      ∐ fun pq : DownNatHorizontalFilteredFiber n k =>
+        (K.X pq.val.val.1).X pq.val.val.2
+    exact Sigma.ι (fun pq : DownNatHorizontalFilteredFiber n k =>
+      (K.X pq.val.val.1).X pq.val.val.2) pq
+
+/-- Inclusion of the horizontal filtration object into the full total
+degree. -/
+noncomputable def horizontalFilteredTotalToTotal (k n : ℕ) :
+    horizontalFilteredTotalObj K k n ⟶
+      (K.total (ComplexShape.down ℕ)).X n :=
+  by
+    change (∐ fun pq : DownNatHorizontalFilteredFiber n k =>
+        (K.X pq.val.val.1).X pq.val.val.2) ⟶
+      ∐ fun pq : DownNatTotalFiber n =>
+        (K.X pq.val.1).X pq.val.2
+    exact Sigma.map'
+      (fun pq : DownNatHorizontalFilteredFiber n k => pq.1)
+      (fun _ => 𝟙 _)
+
+omit [HasZeroObject C] in
+@[reassoc (attr := simp)]
+theorem horizontalFilteredTotalι_toTotal (k n : ℕ)
+    (pq : DownNatHorizontalFilteredFiber n k) :
+    horizontalFilteredTotalι K k n pq ≫
+        horizontalFilteredTotalToTotal K k n =
+      K.ιTotal (ComplexShape.down ℕ) pq.val.val.1 pq.val.val.2 n
+        pq.val.property := by
+  unfold horizontalFilteredTotalι horizontalFilteredTotalToTotal
+  change Sigma.ι (fun pq : DownNatHorizontalFilteredFiber n k =>
+      (K.X pq.val.val.1).X pq.val.val.2) pq ≫
+      Sigma.map'
+        (f := fun pq : DownNatTotalFiber n =>
+          (K.X pq.val.1).X pq.val.2)
+        (g := fun pq : DownNatHorizontalFilteredFiber n k =>
+          (K.X pq.val.val.1).X pq.val.val.2)
+        (fun pq : DownNatHorizontalFilteredFiber n k => pq.1)
+        (fun pq => 𝟙 ((K.X pq.val.val.1).X pq.val.val.2)) =
+    Sigma.ι (fun pq : DownNatTotalFiber n =>
+      (K.X pq.val.1).X pq.val.2) pq.1
+  exact (Sigma.ι_comp_map'
+    (f := fun pq : DownNatTotalFiber n =>
+      (K.X pq.val.1).X pq.val.2)
+    (g := fun pq : DownNatHorizontalFilteredFiber n k =>
+      (K.X pq.val.val.1).X pq.val.val.2)
+    (fun pq : DownNatHorizontalFilteredFiber n k => pq.1)
+    (fun pq => 𝟙 ((K.X pq.val.val.1).X pq.val.val.2)) pq).trans
+      (Category.id_comp _)
+
+/-- Projection from the full total degree onto horizontal coordinates at
+most `k`. -/
+noncomputable def totalToHorizontalFilteredTotal (k n : ℕ) :
+    (K.total (ComplexShape.down ℕ)).X n ⟶
+      horizontalFilteredTotalObj K k n :=
+  K.totalDesc (fun p q h =>
+    if hp : p ≤ k then
+      horizontalFilteredTotalι K k n ⟨⟨(p, q), h⟩, hp⟩
+    else 0)
+
+omit [HasZeroObject C] in
+@[reassoc]
+theorem ιTotal_totalToHorizontalFilteredTotal
+    (k n p q : ℕ) (h : p + q = n) :
+    K.ιTotal (ComplexShape.down ℕ) p q n h ≫
+        totalToHorizontalFilteredTotal K k n =
+      if hp : p ≤ k then
+        horizontalFilteredTotalι K k n ⟨⟨(p, q), h⟩, hp⟩
+      else 0 := by
+  exact K.ι_totalDesc _ p q h
+
+omit [HasZeroObject C] in
+/-- The filtration inclusion is split by the coordinate projection. -/
+theorem horizontalFilteredTotalToTotal_comp_retraction (k n : ℕ) :
+    horizontalFilteredTotalToTotal K k n ≫
+        totalToHorizontalFilteredTotal K k n =
+      𝟙 (horizontalFilteredTotalObj K k n) := by
+  apply Sigma.hom_ext
+  rintro ⟨pq, hp⟩
+  have hincl := horizontalFilteredTotalι_toTotal K k n ⟨pq, hp⟩
+  change Sigma.ι (fun pq : DownNatHorizontalFilteredFiber n k =>
+      (K.X pq.val.val.1).X pq.val.val.2) ⟨pq, hp⟩ ≫
+        horizontalFilteredTotalToTotal K k n = _ at hincl
+  rw [← Category.assoc, hincl,
+    ιTotal_totalToHorizontalFilteredTotal, dite_eq_left hp]
+  exact (Category.comp_id _).symm
+
+/-- Explicit split-monomorphism structure on the filtration inclusion. -/
+noncomputable def horizontalFilteredTotalToTotalSplitMono (k n : ℕ) :
+    SplitMono (horizontalFilteredTotalToTotal K k n) where
+  retraction := totalToHorizontalFilteredTotal K k n
+  id := horizontalFilteredTotalToTotal_comp_retraction K k n
+
+end HomologicalComplex₂
+
+end
+
+
+noncomputable section
+
+namespace HomologicalComplex₂
+
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+    [HasZeroObject C] [HasFiniteCoproducts C]
+    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
+
+/-- The original bounded-coproduct stage maps to the canonical partial total
+through its actual inclusion and the canonical retained-cell retraction. -/
+def horizontalFilteredTotalPartialTotalHom (p n : ℕ) :
+    horizontalFilteredTotalObj K p n ⟶ (K.partialTotal p).X n :=
+  horizontalFilteredTotalToTotal K p n ≫ totalToPartialTotal K p n
+
+/-- The comparison retains each original allowed bidegree as its native coordinate. -/
+@[reassoc]
+theorem horizontalFilteredTotalι_toPartialTotal (p n : ℕ)
+    (pq : DownNatHorizontalFilteredFiber n p) :
+    horizontalFilteredTotalι K p n pq ≫ horizontalFilteredTotalPartialTotalHom K p n =
+      K.partialTotalComponent p ⟨pq.val.val.1, Nat.lt_succ_of_le pq.property⟩
+        pq.val.val.2 n pq.val.property := by
+  simp only [horizontalFilteredTotalPartialTotalHom, Category.assoc,
+    horizontalFilteredTotalι_toTotal_assoc, ιTotal_totalToPartialTotal, dif_pos pq.property]
+
+/-- The two original presentations have the same map into the actual full total. -/
+@[reassoc]
+theorem horizontalFilteredTotalPartialTotalHom_toTotal (p n : ℕ) :
+    horizontalFilteredTotalPartialTotalHom K p n ≫ (K.partialTotalι p).f n =
+      horizontalFilteredTotalToTotal K p n := by
+  apply Sigma.hom_ext
+  intro pq
+  rw [← Category.assoc, horizontalFilteredTotalι_toPartialTotal,
+    K.partialTotalComponent_comp_partialTotalι, horizontalFilteredTotalι_toTotal]
+
+/-- The original retained-cell projector fixes the canonical partial-total inclusion. -/
+theorem partialTotalι_comp_horizontalFilteredTotal_retraction (p n : ℕ) :
+    (K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n ≫
+      horizontalFilteredTotalToTotal K p n = (K.partialTotalι p).f n := by
+  apply partialTotal_degree_hom_ext K p n
+  intro i j hij
+  have hi : i.val ≤ p := Nat.le_of_lt_succ i.property
+  calc
+    _ = (K.partialTotalComponent p i j n hij ≫ (K.partialTotalι p).f n) ≫
+        totalToHorizontalFilteredTotal K p n ≫ horizontalFilteredTotalToTotal K p n := by
+      simp only [Category.assoc]
+    _ = K.ιTotal (ComplexShape.down ℕ) i.val j n hij ≫
+        totalToHorizontalFilteredTotal K p n ≫ horizontalFilteredTotalToTotal K p n := by
+      rw [K.partialTotalComponent_comp_partialTotalι]
+    _ = horizontalFilteredTotalι K p n ⟨⟨(i.val, j), hij⟩, hi⟩ ≫
+        horizontalFilteredTotalToTotal K p n := by
+      rw [← Category.assoc, ιTotal_totalToHorizontalFilteredTotal, dif_pos hi]
+    _ = K.ιTotal (ComplexShape.down ℕ) i.val j n hij :=
+      horizontalFilteredTotalι_toTotal K p n ⟨⟨(i.val, j), hij⟩, hi⟩
+    _ = K.partialTotalComponent p i j n hij ≫ (K.partialTotalι p).f n :=
+      (K.partialTotalComponent_comp_partialTotalι p i j n hij).symm
+
+/-- The original bounded-coproduct stage and the canonical partial total are
+isomorphic by their actual inclusions and retained-cell retractions. -/
+def horizontalFilteredTotalPartialTotalIso (p n : ℕ) :
+    horizontalFilteredTotalObj K p n ≅ (K.partialTotal p).X n where
+  hom := horizontalFilteredTotalPartialTotalHom K p n
+  inv := (K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n
+  hom_inv_id := by
+    rw [← Category.assoc, horizontalFilteredTotalPartialTotalHom_toTotal,
+      horizontalFilteredTotalToTotal_comp_retraction]
+  inv_hom_id := by
+    letI : IsSplitMono ((K.partialTotalι p).f n) :=
+      ⟨⟨partialTotalι_f_splitMono K p n⟩⟩
+    apply (cancel_mono ((K.partialTotalι p).f n)).1
+    calc
+      _ = (K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n ≫
+          (horizontalFilteredTotalPartialTotalHom K p n ≫ (K.partialTotalι p).f n) := by
+        simp only [Category.assoc]
+      _ = (K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n ≫
+          horizontalFilteredTotalToTotal K p n := by
+        rw [horizontalFilteredTotalPartialTotalHom_toTotal]
+      _ = (K.partialTotalι p).f n :=
+        partialTotalι_comp_horizontalFilteredTotal_retraction K p n
+      _ = 𝟙 ((K.partialTotal p).X n) ≫ (K.partialTotalι p).f n :=
+        (Category.id_comp _).symm
 
 end HomologicalComplex₂
 

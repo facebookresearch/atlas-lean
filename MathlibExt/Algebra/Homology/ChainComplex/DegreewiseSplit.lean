@@ -38,6 +38,11 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 
 include σ h
 
+/-- A contractible quotient makes the actual first map a homotopy equivalence. -/
+theorem homotopyEquivalences_f_of_degreewiseSplit :
+    homotopyEquivalences C (ComplexShape.down ℕ) S.f :=
+  (ChainComplex.homotopyEquivalences_shortComplexF_iff_of_degreewiseSplit S σ).2 ⟨h⟩
+
 /-- Let C be preadditive with a zero object and binary biproducts. Let S : X₁ → X₂ → X₃ be a short
 complex of natural-number-indexed chain complexes, choose a splitting of S in every degree, and
 let h be a contracting homotopy of X₃, so id_X₃ is homotopic to zero. The resulting homotopy

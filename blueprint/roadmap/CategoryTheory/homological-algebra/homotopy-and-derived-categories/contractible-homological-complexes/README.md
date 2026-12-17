@@ -1,1 +1,0 @@
-# Contractible homological complexes

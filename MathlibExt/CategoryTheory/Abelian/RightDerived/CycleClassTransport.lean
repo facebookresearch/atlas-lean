@@ -84,4 +84,29 @@ theorem rightDerivedCompIso_hom_cycleClass
       (rightDerivedCompIso_hom_naturality_functor F U P α Y q) a
   exact hComp.trans (congrArg (U.map (R.isoRightDerivedObj F q).inv) hH)
 
+/--
+The right-derived natural transformation preserves a specified cycle value under the universe-lift
+and resolution comparisons.
+-/
+theorem rightDerivedCompIsoOfPreservesHomology_inv_cycleClass
+    (F : C ⥤ AddCommGrpCat.{s}) [F.Additive]
+    (P : C ⥤ AddCommGrpCat.{max t s}) [P.Additive]
+    (α : P ⟶ F ⋙ AddCommGrpCat.uliftFunctor.{t, s}) (Y : C) (q : ℕ)
+    (hP : (((P.mapHomologicalComplex (ComplexShape.up ℕ)).obj
+      (injectiveResolution Y).cocomplex).sc q).LeftHomologyData)
+    (c : hP.K)
+    (z : (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj
+      (injectiveResolution Y).cocomplex).sc q).g.hom.ker)
+    (hval : (α.app ((injectiveResolution Y).cocomplex.X q)) (hP.i c) = ULift.up z.val) :
+    let R := injectiveResolution Y
+    let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
+    let T := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
+    let U := AddCommGrpCat.uliftFunctor.{t, s}
+    ((F.rightDerivedCompIsoOfPreservesHomology U q).app Y).inv
+        ((NatTrans.rightDerived α q).app Y
+          ((R.isoRightDerivedObj P q).inv ((T.sc q).homologyπ (hP.cyclesIso.inv c)))) =
+      U.map (R.isoRightDerivedObj F q).inv
+        (ULift.up ((K.sc q).homologyπ ((K.sc q).abCyclesIso.inv z))) :=
+  rightDerivedCompIso_hom_cycleClass F P α Y q hP c z hval
+
 end CategoryTheory.Functor

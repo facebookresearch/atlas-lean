@@ -241,3 +241,22 @@ theorem comp_iso_transport
 
 end CategoryTheory.ShiftedHom
 end
+
+namespace CategoryTheory
+variable {C : Type u} [Category.{v} C] [HasShift C ℤ]
+
+/-- An isomorphism of triangle boundary maps transports shifted composition. -/
+theorem triangle_boundary_transport
+    {X Y A B Z : C} (e : X ≅ A) (f : Y ≅ B)
+    (d : X ⟶ Y⟦(1 : ℤ)⟧) (d' : A ⟶ B⟦(1 : ℤ)⟧)
+    (hd : d ≫ f.hom⟦(1 : ℤ)⟧' = e.hom ≫ d') (q : ℤ)
+    (x : Z ⟶ A⟦q⟧) :
+    (x ≫ e.inv⟦q⟧') ≫ d⟦q⟧' ≫
+        (shiftFunctorAdd' C 1 q (q + 1) (by omega)).inv.app Y =
+    (x ≫ d'⟦q⟧' ≫
+        (shiftFunctorAdd' C 1 q (q + 1) (by omega)).inv.app B) ≫
+      f.inv⟦q + 1⟧' := by
+  simpa only [ShiftedHom.comp] using
+    (ShiftedHom.comp_iso_transport e f d d' hd q x)
+
+end CategoryTheory

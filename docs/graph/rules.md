@@ -8,23 +8,23 @@ Reviewers hold graph PRs to them
 ([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)).
 
 They extend AutoformBot's
-[blueprint format](https://github.com/facebookresearch/autoform-bot/blob/b1fe52ba726bb675d9c974203fce427fe4927ff9/autoform_cli/reference/blueprint-format.md)
-only where ATLAS needs it; for anything the format lacks, open an AutoformBot
-issue. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
-[Maintaining the graph](maintaining.md) is for maintainers, and
-[The website](../infra/website.md) says how the website is built.
+[blueprint format](../../autoform/autoform_cli/reference/blueprint-format.md)
+only where ATLAS needs it; for anything the format lacks, change the format in
+`autoform/`. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
+and [Maintaining the graph](maintaining.md) covers the declarations sync and the
+special rows: held declarations, duplicates and Mathlib-credited pages.
 
 ## Source ownership
 
-- `blueprint/roadmap/`: the pages and their reading order.
-- `blueprint/links/`: one annotation per page, with its stable `id`, its Lean
+- `graph/roadmap/`: the pages and their reading order.
+- `graph/links/`: one annotation per page, with its stable `id`, its Lean
   link and navigation data.
-- `scripts/taxonomy.json` and `blueprint/atlas.json`: where subjects and
+- `scripts/taxonomy.json` and `graph/atlas.json`: where subjects and
   modules sit.
-- Card records in `blueprint/links/`, and the move ledger: the cards, and the
+- Card records in `graph/links/`, and the move ledger: the cards, and the
   addresses that moves retire ([cards.md](cards.md)).
 - `scripts/mathgraph-map.jsonl`: the imported mathgraph results and their pages
-  ([mathgraph-import.md](../mathgraph-import.md#the-map)).
+  ([The map](maintaining.md#the-map)).
 - The Lean: declaration kinds, statement and proof status, and dependencies.
   The value of a definition (`def`, `abbrev`, `inductive`, an `instance` of
   data) adds statement dependencies; a proof (a theorem, an `instance` of a
@@ -43,13 +43,16 @@ issue. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
   same PR or a linked issue: the sync reports drift one way only. If the
   declaration is false, vacuous or mis-specified, the page states the source's
   mathematics and holds the declaration back
-  ([Maintaining the graph](maintaining.md)).
+  ([Held declarations](maintaining.md#held-declarations)).
 - **Link only a declaration that states the page's main result.** Never move
   the main result into the Remarks to fit a link: leave the page planned, or
   unlink it. The source's claims beyond the statement go under `## Remarks`,
   in a paragraph that opens "The source's claims beyond the statement above.":
-  verbatim quotes, each credited with a locator, followed by a note such as
-  "The source is an unrefereed preprint." when no settling source backs it.
+  paraphrases in your own words, each credited with a locator, followed by a
+  note such as "The source is an unrefereed preprint." when no settling source
+  backs it. Copy no text verbatim unless the source is in the public domain or
+  under a permissive license
+  ([atlas-quoting-sources](../../.agents/skills/atlas-quoting-sources/SKILL.md)).
   Where another page states a claim, link that page instead. Anything else, a
   derivation or a counterexample, goes in the issue or PR description. A
   docstring that the sync turns into a page follows the same rule, and a Lean
@@ -123,7 +126,7 @@ issue. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
   come from `sync_wiki.py declarations`; a hand-written second page splits the
   node. When the Lean states a result twice, the page credits one declaration
   and lists the others under `duplicates`
-  ([Maintaining the graph](maintaining.md)).
+  ([Duplicates](maintaining.md#duplicates)).
 - **Write maths the website renders.** A display formula `$$…$$` is a
   Markdown block of its own, with a blank line before and after it, indented by
   four spaces inside a list item; otherwise it renders as inline math. The
@@ -142,7 +145,7 @@ issue. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
 
 ### Searching the wiki
 
-Search with `autoform search blueprint '<words>'`, by a few distinctive words of
+Search with `autoform search graph '<words>'`, by a few distinctive words of
 the statement, and again by a Lean name when you know one. A page is a hit only
 when each word occurs in its title, Lean name, path or statement, or in the
 title of a page that contains it, with no synonyms or prefixes: `indices` does
@@ -169,13 +172,15 @@ where the page uses it.
 
 - **A page sits where `scripts/taxonomy.json` places it:** subject, field, any
   depth of subfields, then topic folders. A subject with fields holds only
-  field folders, and `not-yet-classified/` holds modules the taxonomy has not
-  placed. A card may group pages inside a topic ([Cards](#cards)).
+  field folders, and `not-yet-classified/`, titled "Unsorted yet", holds
+  modules the taxonomy has not placed. A card may group pages inside a topic
+  ([Cards](#cards)).
 - **Every page and subfolder is listed on its folder page** (`README.md`). The
   lists are the website's navigation: an unlisted planned page or subfolder
   does not appear.
-- **Each page has one annotation,** in `blueprint/links/<Subject>.jsonl`
-  (`roadmap.jsonl` for the root page), naming at most one Lean declaration.
+- **Each page has one annotation,** in `graph/links/<Subject>.jsonl`
+  (`roadmap.jsonl` for the root page), naming at most one Lean declaration; a
+  folder page's row takes its sibling folders' navigation.
   `autoform links set` does not write these files.
 - **Moving a module or folder changes `scripts/taxonomy.json` in the same PR**
   ([Moving a page](#moving-a-page)). A Lean PR that moves declarations to a
@@ -184,9 +189,9 @@ where the page uses it.
 
 ## Library navigation
 
-The root page's `Domains`, `CSLibExt` and `PhyslibExt` entries link the
-hand-written `## Library navigation` section at the end of
-`blueprint/coverage/README.md`. It is code-library navigation, not a
+The root page's "Lean libraries" section links, for `Domains`, `CSLibExt` and
+`PhyslibExt`, the hand-written `## Library navigation` section at the end of
+`graph/coverage/README.md`. It is code-library navigation, not a
 mathematical region: classify an entry by its source module, and label planned
 destinations apart from implemented ones. The rest of that file is generated:
 keep that exact heading, its three library headings at level three and no
@@ -196,11 +201,8 @@ other level-two section, or regeneration refuses, and never edit the counts.
 
 A card is a folder that groups a concept or a named result with its statements.
 [cards.md](cards.md) holds the rules: the card record, links between cards,
-counterparts, and the move ledger. Every move that retires an address goes in a
-new fragment of the move ledger, which
-`python scripts/card_moves.py new-moves <slug>` starts; never edit
-`scripts/card-moves.jsonl` or a merged fragment
-([Move ledger](cards.md#move-ledger)). `scripts/cards.py check` must pass.
+counterparts, and the [move ledger](cards.md#move-ledger), where every move
+that retires an address goes. `scripts/graph/cards.py check` must pass.
 
 ## What the tools own
 
@@ -215,24 +217,22 @@ Never edit these by hand:
   refuse them, and the tests fail on them.
 - Build outputs, never committed: the website, `lean-facts` output,
   `site-src/`, `site/`, the dependency dump.
-- `scripts/wiki-sync.json` and `blueprint/atlas.json`
-  ([Maintaining the graph](maintaining.md)), and `scripts/mathgraph-map.jsonl`
-  ([mathgraph-import.md](../mathgraph-import.md#the-map)).
+- `scripts/wiki-sync.json` and `graph/atlas.json`
+  ([The declarations sync](maintaining.md#the-declarations-sync)), and
+  `scripts/mathgraph-map.jsonl` ([The map](maintaining.md#the-map)).
 
-`lean-facts` refuses a checkout whose `blueprint/` differs from HEAD: run it in
+`lean-facts` refuses a checkout whose `graph/` differs from HEAD: run it in
 a disposable checkout or worktree, as the `build the wiki` job does. There,
-`git restore --source=HEAD --staged --worktree -- blueprint` resets it.
+`git restore --source=HEAD --staged --worktree -- graph` resets it.
 
 Every annotation has a unique, permanent `id` (`af_` and 24 hex digits).
 `sync_wiki.py declarations` and `sync_wiki.py ids` assign them; a row without
 one stops `autoform work`.
 
-The required `check the graph` job runs `autoform check blueprint`, which fails
+The required `check the graph` job runs `autoform check graph`, which fails
 on cycles, dangling targets and missing declarations. CI does not run
-`autoform audit blueprint --lean-root .`; reviewers check what it reports
-([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)). The
-`build the wiki` job publishes the task list as `tasks.json`
-([Picking a task](../contributing/picking-work.md#picking-a-task)).
+`autoform audit graph --lean-root .`; reviewers check what it reports
+([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)).
 
 ## Procedures
 
@@ -246,7 +246,7 @@ annotation to the new subject's links file. A folder that a placement names
 with `"folder"` keeps that name: moving, renaming or deleting it changes the
 key in the same PR.
 
-To regroup an overfull folder, use `scripts/regroup_folder.py` (`nest`,
+To regroup an overfull folder, use `scripts/graph/regroup_folder.py` (`nest`,
 `parts` or `by-module`; `--dry-run` previews, `--help` gives the rest). It
 moves the entries, writes the folder pages, the ledger rows and the taxonomy
 changes, and runs the checks. Merge its `--base` (`origin/main`) first; run it

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Algebra.Homology.TotalComplexSingleRowUpNat
 public import Mathlib.Algebra.Homology.Additive
 public import MathlibExt.Algebra.Homology.TotalComplexSingleDownNat
 public import MathlibExt.Algebra.Homology.TotalComplexSingleColumnUpNat
@@ -295,6 +296,42 @@ noncomputable def singleMapTotalNatIsoDownNat :
       𝟭 (ChainComplex C ℕ) :=
   NatIso.ofComponents single₀MapTotalIso
     singleMapTotalIsoDownNat_hom_naturality
+
+namespace LegacySingleTotal
+
+/-- The comparison on the inner-degree-zero summand is the canonical
+single-object identification. -/
+@[reassoc]
+theorem ιTotal_comp_singleMapTotalIsoUpNat_hom_single
+    (L : CochainComplex C ℕ) (j : ℕ) :
+    HomologicalComplex₂.ιTotal
+        (singleMapBicomplexFunctorUpNat.obj L)
+        (ComplexShape.up ℕ) j 0 j (Nat.add_zero j) ≫
+      (singleMapTotalIsoUpNat L).hom.f j =
+        (HomologicalComplex.singleObjXSelf
+          (ComplexShape.up ℕ) 0 (L.X j)).hom := by
+  unfold singleMapTotalIsoUpNat
+  dsimp only [HomologicalComplex.Hom.isoOfComponents_hom_f]
+  rw [HomologicalComplex₂.ι_totalDesc]
+  rfl
+
+/-- The chain comparison on the inner-degree-zero summand is the canonical
+single-object identification. -/
+@[reassoc]
+theorem ιTotal_comp_singleMapTotalIsoDownNat_hom_single
+    (L : ChainComplex C ℕ) (j : ℕ) :
+    HomologicalComplex₂.ιTotal
+        (singleMapBicomplexFunctorDownNat.obj L)
+        (ComplexShape.down ℕ) j 0 j (Nat.add_zero j) ≫
+      (single₀MapTotalIso L).hom.f j =
+        (HomologicalComplex.singleObjXSelf
+          (ComplexShape.down ℕ) 0 (L.X j)).hom := by
+  unfold single₀MapTotalIso
+  dsimp only [HomologicalComplex.Hom.isoOfComponents_hom_f]
+  rw [HomologicalComplex₂.ι_totalDesc]
+  rfl
+
+end LegacySingleTotal
 
 end HomologicalComplex₂
 

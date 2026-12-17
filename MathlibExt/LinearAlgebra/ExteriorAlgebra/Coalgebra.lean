@@ -402,38 +402,3 @@ theorem algebraMapInv_map (f : M →ₗ[R] N) (a : E) :
 end Naturality
 
 end ExteriorAlgebra
-
-namespace ExteriorAlgebra
-section AugmentationCompatibility
-universe uCompatR uCompatM uCompatN
-variable (R : Type uCompatR) [CommRing R]
-  (M : Type uCompatM) [AddCommGroup M] [Module R M]
-/-- The exterior augmentation is the native algebraMapInv, fixing scalars and killing generators. -/
-abbrev augmentation : ExteriorAlgebra R M →ₐ[R] R := algebraMapInv
-/-- The augmentation sends every exterior generator to zero. -/
-@[simp]
-theorem augmentation_ι (x : M) : augmentation R M (ι R x) = 0 :=
-  algebraMapInv_ι R M x
-/-- The grade involution preserves the augmentation. -/
-@[simp]
-theorem augmentation_involute (a : ExteriorAlgebra R M) :
-    augmentation R M (CliffordAlgebra.involute a) = augmentation R M a :=
-  algebraMapInv_involute R M a
-/-- The left counit of the exterior coproduct is one tensored with the original element. -/
-theorem augmentation_rTensor_coproduct (a : ExteriorAlgebra R M) :
-    (augmentation R M).toLinearMap.rTensor (ExteriorAlgebra R M) (coproduct R M a) =
-      (1 : R) ⊗ₜ[R] a :=
-  rTensor_algebraMapInv_coproduct R M a
-/-- The right counit of the exterior coproduct is the original element tensored with one. -/
-theorem augmentation_lTensor_coproduct (a : ExteriorAlgebra R M) :
-    (augmentation R M).toLinearMap.lTensor (ExteriorAlgebra R M) (coproduct R M a) =
-      a ⊗ₜ[R] (1 : R) :=
-  lTensor_algebraMapInv_coproduct R M a
-variable {N : Type uCompatN} [AddCommGroup N] [Module R N]
-/-- A linear map of generators commutes with the exterior augmentations. -/
-@[simp]
-theorem augmentation_map (f : M →ₗ[R] N) (a : ExteriorAlgebra R M) :
-    augmentation R N (map f a) = augmentation R M a :=
-  algebraMapInv_map R M f a
-end AugmentationCompatibility
-end ExteriorAlgebra

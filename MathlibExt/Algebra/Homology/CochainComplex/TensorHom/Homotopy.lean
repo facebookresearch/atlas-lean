@@ -33,6 +33,20 @@ variable (R : Type u) [CommRing R]
 
 attribute [local instance] tensorHasMapBifunctorAt
 
+/-- The original first-variable tensor maps carry the original homotopy. -/
+def mapAtHomotopyFst {P P' : CochainComplex (ModuleCat.{v} R) ℤ}
+    {f f' : P ⟶ P'} (h : Homotopy f f')
+    {Q Q' : CochainComplex (ModuleCat.{w} R) ℤ} (g : Q ⟶ Q') :
+    Homotopy (mapAt R f g) (mapAt R f' g) :=
+  HomologicalComplex.mapBifunctorMapHomotopy₁ h g (ModuleCat.tensorBifunctorAt R) (.up ℤ)
+
+/-- The original second-variable tensor maps carry the original homotopy. -/
+def mapAtHomotopySnd {P P' : CochainComplex (ModuleCat.{v} R) ℤ} (f : P ⟶ P')
+    {Q Q' : CochainComplex (ModuleCat.{w} R) ℤ}
+    {g g' : Q ⟶ Q'} (h : Homotopy g g') :
+    Homotopy (mapAt R f g) (mapAt R f g') :=
+  HomologicalComplex.mapBifunctorMapHomotopy₂ f h (ModuleCat.tensorBifunctorAt R) (.up ℤ)
+
 /--
 Let R be a commutative ring. Let P,P' be integer cochain complexes of R-modules in one carrier
 universe and Q,Q' such complexes in another. The tensor differential uses d_P⊗1 + (−1)ᵖ 1⊗d_Q

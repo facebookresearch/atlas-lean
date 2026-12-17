@@ -51,6 +51,20 @@ open CategoryTheory.Abelian
 
 universe u v w
 
+namespace AddCommGrpCat
+
+/-- The canonical universe lift commutes with the full dependent integer product. -/
+def uliftIntPiIso (A : ℤ → AddCommGrpCat.{v}) :
+    uliftFunctor.{w, v}.obj (AddCommGrpCat.of (∀ p : ℤ, A p)) ≅
+      AddCommGrpCat.of (∀ p : ℤ, uliftFunctor.{w, v}.obj (A p)) :=
+  uliftPiIso.{0, v, w} A
+
+/-- Each lifted integer family retains its original component. -/
+lemma uliftIntPiIso_hom_up (A : ℤ → AddCommGrpCat.{v}) (k : ∀ p : ℤ, A p) (p : ℤ) :
+    (uliftIntPiIso.{v, w} A).hom (ULift.up k) p = ULift.up (k p) := rfl
+
+end AddCommGrpCat
+
 namespace CategoryTheory.Abelian
 
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]

@@ -281,46 +281,4 @@ these equalities hold in every degree. -/
 instance lastFaceOmittedAlternatingFaceMapComplexAdditive :
     (lastFaceOmittedAlternatingFaceMapComplex C).Additive where
 
-
-/-! The traditional truncated-complex identifiers denote the alternating complex
-whose last face is omitted; its differential and contraction are those above. -/
-namespace TruncatedAlternatingFaceMapComplex
-
-export AlgebraicTopology.LastFaceOmittedAlternatingFaceMapComplex
-  (objD d_squared obj obj_X obj_d map map_f frontInsertion_sum_zero
-    frontInsertion_sum_succ contractingHomotopy contractingHomotopy_hom)
-
-attribute [simp] obj_X obj_d map_f contractingHomotopy_hom
-
-end TruncatedAlternatingFaceMapComplex
-
-/-- The traditional truncated functor is the last-face-omitted alternating-complex
-functor on semisimplicial objects in the same preadditive category. -/
-abbrev truncatedAlternatingFaceMapComplex : SemiSimplicialObject C ⥤ ChainComplex C ℕ :=
-  lastFaceOmittedAlternatingFaceMapComplex C
-
-/-- The degree-n term of the truncated functor is the original degree-n object. -/
-@[simp]
-theorem truncatedAlternatingFaceMapComplex_obj_X (X : SemiSimplicialObject C) (n : ℕ) :
-    ((truncatedAlternatingFaceMapComplex C).obj X).X n = X _⦋n⦌ₛ := rfl
-
-/-- The truncated differential is the alternating sum with the last face omitted. -/
-@[simp]
-theorem truncatedAlternatingFaceMapComplex_obj_d (X : SemiSimplicialObject C) (n : ℕ) :
-    ((truncatedAlternatingFaceMapComplex C).obj X).d (n + 1) n =
-      TruncatedAlternatingFaceMapComplex.objD X n :=
-  LastFaceOmittedAlternatingFaceMapComplex.obj_d X n
-
-/-- The map of truncated complexes has the specified degree component. -/
-@[simp]
-theorem truncatedAlternatingFaceMapComplex_map_f {X Y : SemiSimplicialObject C}
-    (f : X ⟶ Y) (n : ℕ) :
-    ((truncatedAlternatingFaceMapComplex C).map f).f n = f.app (op ⦋n⦌ₛ) := rfl
-
-/-- Additivity of the traditional truncated functor is supplied by the canonical
-last-face-omitted functor in the same category. -/
-abbrev truncatedAlternatingFaceMapComplexAdditive :
-    (truncatedAlternatingFaceMapComplex C).Additive :=
-  lastFaceOmittedAlternatingFaceMapComplexAdditive (C := C)
-
 end AlgebraicTopology

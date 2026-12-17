@@ -65,6 +65,10 @@ example : IsIso (HomologicalComplex.homologyMap
 
 /-! ## Identity and zero bicomplexes -/
 
+example (p q : ℕ) (_hnot : ¬ IsIso ((φ.f p).f q)) :
+    QuasiIso (B.partialTotalHom φ p) :=
+  quasiIso_partialTotalHom_of_objwise φ hφ p
+
 example (B : HomologicalComplex₂ C (ComplexShape.down ℕ)
     (ComplexShape.down ℕ)) (p : ℕ) :
     QuasiIso (B.partialTotalHom (𝟙 B) p) := by

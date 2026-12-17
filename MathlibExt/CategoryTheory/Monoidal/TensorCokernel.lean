@@ -72,6 +72,45 @@ lemma epi_tensor_π : Epi (c₁.π ⊗ₘ c₂.π) := by
 variable [HasBinaryCoproduct (X₁ ⊗ Y₂) (Y₁ ⊗ X₂)]
   [PreservesColimit (parallelPair f₁ 0) (tensorRight X₂)]
 
+/-- Descend a morphism through the tensor product of two chosen cokernel
+presentations. Unlike `tensorCokernelDesc`, the quotient objects and
+projections need not be the category's selected cokernels. -/
+noncomputable def tensorDesc {Z : C} (k : Y₁ ⊗ Y₂ ⟶ Z)
+    (hk : coprod.desc (f₁ ▷ Y₂) (Y₁ ◁ f₂) ≫ k = 0) :
+    c₁.pt ⊗ c₂.pt ⟶ Z :=
+  (CokernelCofork.isColimitTensor hc₁ hc₂).desc
+    (CokernelCofork.ofπ k hk)
+
+/-- The tensor of the two quotient projections followed by `tensorDesc` is
+the morphism before descent. -/
+@[reassoc (attr := simp)]
+lemma tensor_π_desc {Z : C} (k : Y₁ ⊗ Y₂ ⟶ Z)
+    (hk : coprod.desc (f₁ ▷ Y₂) (Y₁ ◁ f₂) ≫ k = 0) :
+    (c₁.π ⊗ₘ c₂.π) ≫ tensorDesc c₁ hc₁ c₂ hc₂ k hk = k :=
+  (CokernelCofork.isColimitTensor hc₁ hc₂).fac
+    (CokernelCofork.ofπ k hk) WalkingParallelPair.one
+
+/-- A morphism with a prescribed composite with the tensor quotient
+projection is the corresponding `tensorDesc`. -/
+lemma tensorDesc_unique {Z : C} (k : Y₁ ⊗ Y₂ ⟶ Z)
+    (hk : coprod.desc (f₁ ▷ Y₂) (Y₁ ◁ f₂) ≫ k = 0)
+    (d : c₁.pt ⊗ c₂.pt ⟶ Z)
+    (hd : (c₁.π ⊗ₘ c₂.π) ≫ d = k) :
+    d = tensorDesc c₁ hc₁ c₂ hc₂ k hk := by
+  apply tensor_hom_ext c₁ hc₁ c₂ hc₂
+  rw [hd, tensor_π_desc]
+
+/-- Tensor descent commutes with postcomposition. -/
+@[reassoc]
+lemma tensorDesc_comp {Z Z' : C} (k : Y₁ ⊗ Y₂ ⟶ Z)
+    (hk : coprod.desc (f₁ ▷ Y₂) (Y₁ ◁ f₂) ≫ k = 0)
+    (z : Z ⟶ Z') :
+    tensorDesc c₁ hc₁ c₂ hc₂ k hk ≫ z =
+      tensorDesc c₁ hc₁ c₂ hc₂ (k ≫ z) (by
+        rw [← Category.assoc, hk, zero_comp]) := by
+  apply tensor_hom_ext c₁ hc₁ c₂ hc₂
+  rw [← Category.assoc, tensor_π_desc, tensor_π_desc]
+
 private lemma tensor_fac {Z : C} (k : Y₁ ⊗ Y₂ ⟶ Z)
     (hk : coprod.desc (f₁ ▷ Y₂) (Y₁ ◁ f₂) ≫ k = 0) :
     (c₁.π ⊗ₘ c₂.π) ≫
@@ -130,6 +169,35 @@ lemma tensorDesc_naturality
     _ = (c₁.π ⊗ₘ c₂.π) ≫
         ((CokernelCofork.isColimitTensor hc₁ hc₂).desc (CokernelCofork.ofπ k hk) ≫ z) := by
       rw [← Category.assoc, tensor_fac]
+
+/-- The tensor product of two chosen cokernel presentations is canonically
+isomorphic to any chosen cokernel presentation of the combined tensor
+relation. -/
+noncomputable def tensorIso
+    (c : CokernelCofork (coprod.desc (f₁ ▷ Y₂) (Y₁ ◁ f₂)))
+    (hc : IsColimit c) : c₁.pt ⊗ c₂.pt ≅ c.pt :=
+  IsColimit.coconePointUniqueUpToIso
+    (CokernelCofork.isColimitTensor hc₁ hc₂) hc
+
+/-- The hom of `tensorIso` carries the tensor quotient projection to the
+target cokernel projection. -/
+@[reassoc (attr := simp)]
+lemma tensor_π_comp_tensorIso_hom
+    (c : CokernelCofork (coprod.desc (f₁ ▷ Y₂) (Y₁ ◁ f₂)))
+    (hc : IsColimit c) :
+    (c₁.π ⊗ₘ c₂.π) ≫ (tensorIso c₁ hc₁ c₂ hc₂ c hc).hom = c.π :=
+  IsColimit.comp_coconePointUniqueUpToIso_hom
+    (CokernelCofork.isColimitTensor hc₁ hc₂) hc WalkingParallelPair.one
+
+/-- The inverse of `tensorIso` carries the target cokernel projection back to
+the tensor quotient projection. -/
+@[reassoc (attr := simp)]
+lemma π_comp_tensorIso_inv
+    (c : CokernelCofork (coprod.desc (f₁ ▷ Y₂) (Y₁ ◁ f₂)))
+    (hc : IsColimit c) :
+    c.π ≫ (tensorIso c₁ hc₁ c₂ hc₂ c hc).inv = c₁.π ⊗ₘ c₂.π := by
+  rw [← tensor_π_comp_tensorIso_hom c₁ hc₁ c₂ hc₂ c hc,
+    Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 end CokernelCofork
 

@@ -13,6 +13,15 @@ Authors: @junekim623, @toskua
 
 module
 
+/-
+Authorship of the adapted portions: @toskua, @junekim623.
+-/
+
+/-
+Authors of the representative calculation: @toskua and Avocado.
+-/
+
+
 public import Mathlib.Algebra.Homology.ComplexShape
 public import Mathlib.Algebra.Category.Grp.Kernels
 public import Mathlib.Algebra.Group.Subgroup.Map
@@ -159,6 +168,14 @@ noncomputable def cocycleIsKernel :
     (AddCommGrpCat.kernelIsLimit ((mappedCocomplex X R).sc n).g) ef.symm
 
 variable [HasExt.{v} C]
+
+/-- Postcomposition with `Abelian.Ext.mk₀ g` as an additive map on `Ext` groups.
+This is the covariant functoriality in the second argument used in the
+naturality statement below. Alias of
+`(_root_.CategoryTheory.Abelian.Ext.mk₀ g).postcomp X (add_zero n)`. -/
+noncomputable abbrev extPostcompMk₀ {Y Y' : C} (g : Y ⟶ Y') (n : ℕ) :
+    _root_.CategoryTheory.Abelian.Ext X Y n →+ _root_.CategoryTheory.Abelian.Ext X Y' n :=
+  (_root_.CategoryTheory.Abelian.Ext.mk₀ g).postcomp X (add_zero n)
 
 /-- Let `C` be abelian with hom-set universe `v` and Ext in universe `v`.
 Let `X : C` and let `I` be a supplied injective resolution of `Y`.
@@ -448,6 +465,12 @@ noncomputable abbrev homologyDataExt :
   hπ := cocycleCokernelIsColimit X R n
 
 variable [HasInjectiveResolutions C]
+
+/-- An isomorphism in `AddCommGrpCat` induces an additive equivalence of the
+underlying groups. Alias of `_root_.CategoryTheory.Iso.addCommGroupIsoToAddEquiv`. -/
+noncomputable abbrev isoToAddEquiv {M N : AddCommGrpCat.{v}} (e : M ≅ N) :
+    ↥M ≃+ ↥N :=
+  e.addCommGroupIsoToAddEquiv
 
 /-- Let `C` be abelian with hom-set universe `v` and Ext in universe `v`.
 Let `X : C` and let `I` be a supplied injective resolution of `Y`.

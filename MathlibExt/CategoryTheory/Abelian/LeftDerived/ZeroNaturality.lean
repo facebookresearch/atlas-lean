@@ -118,6 +118,13 @@ theorem NatTrans.fromLeftDerivedZero_naturality_functor (α : F ⟶ G) :
 
 variable [PreservesFiniteColimits F] [PreservesFiniteColimits G]
 
+/-- The forward degree-zero isomorphisms commute with functor maps. -/
+@[reassoc]
+theorem NatTrans.leftDerivedZeroIsoSelf_hom_naturality_functor (α : F ⟶ G) :
+    NatTrans.leftDerived α 0 ≫ G.leftDerivedZeroIsoSelf.hom =
+      F.leftDerivedZeroIsoSelf.hom ≫ α :=
+  NatTrans.fromLeftDerivedZero_naturality_functor α
+
 /-- Let `C`, `D` be abelian, with projective resolutions in `C`,
 and let `F,G : C → D` be additive. If both functors preserve
 finite colimits, the inverse degree-zero comparisons satisfy

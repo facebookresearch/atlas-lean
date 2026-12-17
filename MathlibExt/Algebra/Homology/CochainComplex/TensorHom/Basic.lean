@@ -51,6 +51,13 @@ local instance tensorHasMapBifunctorAt (P : CochainComplex (ModuleCat.{v} R) ℤ
   intro n
   infer_instance
 
+/-- Compatibility name for clients compiled before the tensor provider was named. -/
+abbrev instHasMapBifunctorModuleCatIntTensorBifunctorAtUp
+    (P : CochainComplex (ModuleCat.{v} R) ℤ)
+    (Q : CochainComplex (ModuleCat.{w} R) ℤ) :
+    HomologicalComplex.HasMapBifunctor P Q (ModuleCat.tensorBifunctorAt R) (.up ℤ) :=
+  by exact tensorHasMapBifunctorAt R P Q
+
 /--
 For a commutative ring R, the full tensor totalization is a bifunctor on integer cochain
 complexes of R-modules, allowing the two carrier universes to vary independently. It sends

@@ -179,6 +179,14 @@ variable {D : Type u'} [Category.{v'} D] [Abelian D]
 variable {E : Type u''} [Category.{v''} E] [Abelian E]
 variable [HasInjectiveResolutions C]
 
+/-- A homology-preserving additive functor commutes with right-derived
+functors under postcomposition. -/
+noncomputable def rightDerivedCompIsoOfPreservesHomology
+    (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive]
+    [U.PreservesHomology] (n : ℕ) :
+    F.rightDerived n ⋙ U ≅ (F ⋙ U).rightDerived n :=
+  (F.rightDerivedCompIso U n).symm
+
 private theorem chosenResolution_iso_refl (Y : C) :
     (injectiveResolution Y).iso = Iso.refl ((injectiveResolutions C).obj Y) := by
   apply Iso.ext
@@ -359,6 +367,21 @@ theorem rightDerivedCompIso_hom_naturality_functor
   exact (Category.assoc _ _ _).symm.trans
     ((congrArg (fun k => k ≫ V) hNat.symm).trans
       ((Category.assoc _ _ _).trans (congrArg (fun k => H ≫ k) hCancel)))
+
+/-- The inverse right-derived postcomposition comparison commutes with a natural
+transformation, using the canonical injective resolution of its argument. -/
+theorem rightDerivedCompIsoOfPreservesHomology_inv_naturality_functor
+    (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive] [U.PreservesHomology]
+    (P : C ⥤ E) [P.Additive] (α : P ⟶ F ⋙ U) (Y : C) (q : ℕ) :
+    let R := injectiveResolution Y
+    let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
+    let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) q U).app K
+    (R.isoRightDerivedObj P q).inv ≫ (NatTrans.rightDerived α q).app Y ≫
+        ((F.rightDerivedCompIsoOfPreservesHomology U q).app Y).inv =
+      HomologicalComplex.homologyMap
+          ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)).app R.cocomplex) q ≫
+        B.hom ≫ U.map (R.isoRightDerivedObj F q).inv :=
+  rightDerivedCompIso_hom_naturality_functor F U P α Y q
 
 end CategoryTheory.Functor
 

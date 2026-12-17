@@ -126,6 +126,58 @@ noncomputable abbrev verticalHomologyComplex
     (q : ℕ) : ChainComplex C ℕ :=
   B.verticalHomologyComplexOfShapes q
 
+section FirstQuadrant
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+
+variable (B : HomologicalComplex₂ C (ComplexShape.down ℕ)
+  (ComplexShape.down ℕ))
+
+/-- Objects of the vertical-homology complex are row homology objects. -/
+@[simp]
+theorem verticalHomologyComplex_X (p q : ℕ) :
+    (B.verticalHomologyComplex q).X p = (B.X p).homology q :=
+  rfl
+
+/-- Differentials of the vertical-homology complex are the induced homology
+maps of the horizontal bicomplex maps. -/
+@[simp]
+theorem verticalHomologyComplex_d (p p' q : ℕ) :
+    (B.verticalHomologyComplex q).d p p' =
+      HomologicalComplex.homologyMap (B.d p p') q :=
+  rfl
+
+variable {K L M : HomologicalComplex₂ C (ComplexShape.down ℕ)
+  (ComplexShape.down ℕ)}
+
+/-- The map between vertical-homology complexes induced by a bicomplex map. -/
+noncomputable def verticalHomologyComplexMap (f : K ⟶ L) (q : ℕ) :
+    K.verticalHomologyComplex q ⟶ L.verticalHomologyComplex q :=
+  verticalHomologyComplexMapOfShapes f q
+
+/-- Components of the induced map between vertical-homology complexes. -/
+@[simp]
+theorem verticalHomologyComplexMap_f (f : K ⟶ L) (p q : ℕ) :
+    (verticalHomologyComplexMap f q).f p =
+      HomologicalComplex.homologyMap (f.f p) q :=
+  rfl
+
+@[simp]
+theorem verticalHomologyComplexMap_id
+    (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
+      (ComplexShape.down ℕ)) (q : ℕ) :
+    verticalHomologyComplexMap (𝟙 K) q = 𝟙 _ := by
+  exact verticalHomologyComplexMapOfShapes_id K q
+
+@[reassoc, simp]
+theorem verticalHomologyComplexMap_comp
+    (f : K ⟶ L) (g : L ⟶ M) (q : ℕ) :
+    verticalHomologyComplexMap (f ≫ g) q =
+      verticalHomologyComplexMap f q ≫ verticalHomologyComplexMap g q := by
+  exact verticalHomologyComplexMapOfShapes_comp f g q
+
+end FirstQuadrant
+
 end HomologicalComplex₂
 
 end

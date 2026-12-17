@@ -29,6 +29,63 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace CategoryTheory.ShortComplex.ShortExact
 
+/-- The original forward comparison intertwines the actual connecting map under an exact functor. -/
+theorem mapHomologyFunctorIso_hom_δ
+    {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
+    {ι : Type*} {c : ComplexShape ι}
+    (F : C ⥤ D) [F.PreservesZeroMorphisms]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    {S : ShortComplex (HomologicalComplex C c)} (hS : S.ShortExact)
+    (hSF : (S.map (F.mapHomologicalComplex c)).ShortExact)
+    (i j : ι) (hij : c.Rel i j) :
+    (HomologicalComplex.mapHomologyFunctorIso (c := c) i F).hom.app S.X₃ ≫
+        F.map (hS.δ i j hij) =
+      hSF.δ i j hij ≫
+        (HomologicalComplex.mapHomologyFunctorIso (c := c) j F).hom.app S.X₁ := by
+  letI : F.Additive := Functor.additive_of_preserves_binary_products F
+  let e₃ := (HomologicalComplex.mapHomologyFunctorIso (c := c) i F).app S.X₃
+  let e₁ := (HomologicalComplex.mapHomologyFunctorIso (c := c) j F).app S.X₁
+  have h : e₃.inv ≫ hSF.δ i j hij ≫ e₁.hom = F.map (hS.δ i j hij) :=
+    hS.delta_mapFunctor F i j hij
+  change e₃.hom ≫ F.map (hS.δ i j hij) = hSF.δ i j hij ≫ e₁.hom
+  rw [← h]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The inverse homology comparison intertwines the connecting morphism of a
+short exact sequence with the image of its connecting morphism. -/
+theorem mapHomologyFunctorIso_inv_δ
+    {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
+    {ι : Type*} {c : ComplexShape ι}
+    (F : C ⥤ D) [F.PreservesZeroMorphisms]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    {S : ShortComplex (HomologicalComplex C c)} (hS : S.ShortExact)
+    (hSF : (S.map (F.mapHomologicalComplex c)).ShortExact)
+    (i j : ι) (hij : c.Rel i j) :
+    (HomologicalComplex.mapHomologyFunctorIso (c := c) i F).inv.app S.X₃ ≫
+        hSF.δ i j hij =
+      F.map (hS.δ i j hij) ≫
+        (HomologicalComplex.mapHomologyFunctorIso (c := c) j F).inv.app S.X₁ := by
+  let eSource := (HomologicalComplex.mapHomologyFunctorIso (c := c) i F).app S.X₃
+  let eTarget := (HomologicalComplex.mapHomologyFunctorIso (c := c) j F).app S.X₁
+  have h := mapHomologyFunctorIso_hom_δ F hS hSF i j hij
+  change eSource.hom ≫ F.map (hS.δ i j hij) =
+    hSF.δ i j hij ≫ eTarget.hom at h
+  change eSource.inv ≫ hSF.δ i j hij =
+    F.map (hS.δ i j hij) ≫ eTarget.inv
+  apply (cancel_epi eSource.hom).mp
+  calc
+    eSource.hom ≫ (eSource.inv ≫ hSF.δ i j hij) =
+        hSF.δ i j hij := by
+      rw [Iso.hom_inv_id_assoc]
+    _ = (hSF.δ i j hij ≫ eTarget.hom) ≫ eTarget.inv := by
+      rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    _ = (eSource.hom ≫ F.map (hS.δ i j hij)) ≫ eTarget.inv := by
+      rw [h]
+    _ = eSource.hom ≫
+        (F.map (hS.δ i j hij) ≫ eTarget.inv) := by
+      rw [Category.assoc]
+
 /-- Let `C,D` be abelian and let `F` preserve zero morphisms, finite limits and finite
 colimits. For a short exact sequence `S` of complexes and a map `φ : F(S) → T` to a short
 exact sequence, the inverse homology comparisons give the naturality square between

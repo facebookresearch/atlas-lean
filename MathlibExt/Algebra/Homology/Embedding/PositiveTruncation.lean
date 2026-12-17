@@ -12,6 +12,15 @@ Copyright (c) 2026 Toskua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Toskua
 -/
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+
+The two generic truncation component formulas retain the source proofs from
+https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/TauCeti/Algebra/Homology/Embedding/TruncLE.lean
+The original Apache 2.0 license and author credit are retained.
+-/
 module
 
 public import Mathlib.Algebra.Homology.Embedding.Basic
@@ -56,6 +65,29 @@ variable [HasZeroMorphisms C]
 variable (K : HomologicalComplex C c') (e : c.Embedding c') [e.IsTruncLE]
   [∀ i', K.HasHomology i']
 
+
+attribute [reassoc] truncLE'ToRestriction_f_eq_iso_hom_iCycles_iso_inv
+  truncLE'ToRestriction_f_eq_iso_hom_iso_inv
+
+namespace LegacyPositiveTruncation
+
+/-- The original explicit universe telescope forwards to the canonical truncation formula. -/
+@[reassoc]
+lemma truncLE'ToRestriction_f_eq_iso_hom_iso_inv {i : ι} {i' : ι'} (hi' : e.f i = i')
+    (hi : ¬ e.BoundaryLE i) :
+    (K.truncLE'ToRestriction e).f i =
+      (K.truncLE'XIso e hi' hi).hom ≫ (K.restrictionXIso e hi').inv :=
+  HomologicalComplex.truncLE'ToRestriction_f_eq_iso_hom_iso_inv K e hi' hi
+
+/-- The original explicit universe telescope forwards to the canonical truncation formula. -/
+@[reassoc]
+lemma truncLE'ToRestriction_f_eq_iso_hom_iCycles_iso_inv {i : ι} {i' : ι'} (hi' : e.f i = i')
+    (hi : e.BoundaryLE i) :
+    (K.truncLE'ToRestriction e).f i =
+      (K.truncLE'XIsoCycles e hi' hi).hom ≫ K.iCycles i' ≫ (K.restrictionXIso e hi').inv :=
+  HomologicalComplex.truncLE'ToRestriction_f_eq_iso_hom_iCycles_iso_inv K e hi' hi
+
+end LegacyPositiveTruncation
 
 variable [HasZeroObject C]
 

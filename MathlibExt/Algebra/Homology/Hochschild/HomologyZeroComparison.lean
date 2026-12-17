@@ -45,6 +45,30 @@ namespace ModuleCat.Algebra.Hochschild.FaceValues
 variable (k A M : Type u) [CommRing k] [Ring A] [Algebra k A]
   [AddCommGroup M] [Module k M] [Module A M] [Module Aᵐᵒᵖ M]
 
+/-- The span of the right-minus-left boundary values. -/
+def boundarySubmodule : Submodule k M :=
+  Submodule.span k
+    (Set.range (fun p : A × M => MulOpposite.op p.1 • p.2 - p.1 • p.2))
+
+omit [Algebra k A] in
+/-- Reversing all generator signs gives the commutator submodule of the
+Hochschild coefficient quotient. -/
+theorem boundarySubmodule_eq_commutatorSubmodule :
+    boundarySubmodule k A M = Hochschild.commutatorSubmodule k A M := by
+  apply le_antisymm
+  · refine Submodule.span_le.mpr ?_
+    rintro x ⟨⟨a, m⟩, rfl⟩
+    change MulOpposite.op a • m - a • m ∈ Hochschild.commutatorSubmodule k A M
+    simpa only [neg_sub] using
+      (Hochschild.commutatorSubmodule k A M).neg_mem
+        (Hochschild.commutator_mem k A M a m)
+  · refine Submodule.span_le.mpr ?_
+    rintro x ⟨⟨a, m⟩, rfl⟩
+    change a • m - MulOpposite.op a • m ∈ boundarySubmodule k A M
+    have h : MulOpposite.op a • m - a • m ∈ boundarySubmodule k A M :=
+      Submodule.subset_span ⟨(a, m), rfl⟩
+    simpa only [neg_sub] using (boundarySubmodule k A M).neg_mem h
+
 variable {k A M}
 
 variable (X : SimplicialObject (ModuleCat.{u} ℤ))

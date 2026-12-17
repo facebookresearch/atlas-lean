@@ -169,3 +169,26 @@ lemma pointwiseHomologyProjectionInclusion_map (s : Splitting K) (F : C ⥤ D) [
       (F.mapHomologicalComplex c).obj K => f.f i) (s.normalizedHomologyProjector_map F)
 
 end HomologicalComplex.Splitting
+
+/-! The original preservation hypotheses specialize the stronger mapped-homology result. -/
+@[expose] public section
+set_option autoImplicit false
+open CategoryTheory
+universe u v w uD vD
+namespace HomologicalComplex.Splitting
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+    {D : Type uD} [Category.{vD} D] [Preadditive D]
+    {ι : Type w} {c : ComplexShape ι} {K : HomologicalComplex C c}
+
+/-- The original left/right preservation route has the same pointwise projector identity. -/
+lemma pointwiseHomologyProjectionInclusion_map_of_preservesHomologyOf
+    (s : Splitting K) (F : C ⥤ D) [F.Additive] (i : ι) [K.HasHomology i]
+    [F.PreservesLeftHomologyOf (K.sc i)] [F.PreservesRightHomologyOf (K.sc i)] :
+    letI := hasHomology_map_of_preservesHomologyOf K F i
+    F.map (s.cyclesRetraction i ≫ K.homologyπ i ≫ s.homologyInclusionComponent i) =
+      (s.map F).cyclesRetraction i ≫ ((F.mapHomologicalComplex c).obj K).homologyπ i ≫
+        (s.map F).homologyInclusionComponent i := by
+  letI := hasHomology_map_of_preservesHomologyOf K F i
+  exact s.pointwiseHomologyProjectionInclusion_map F i
+end HomologicalComplex.Splitting
+end

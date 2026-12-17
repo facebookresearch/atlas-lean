@@ -4,16 +4,17 @@
 
 - Name every planned page the pull request proves, fixes or extends, compound
   pages included (those that only several declarations state together). The
-  batch links a planned page only when a merged pull request's `Graph:` line
-  names it. Otherwise a declaration that states it gets a second page, and the
-  batch leaves a compound page to an editor.
+  [graph-sync batch](../graph/maintaining.md#graph-sync-batches) links a planned
+  page only when a merged pull request's `Graph:` line names it. Otherwise a
+  declaration that states it gets a second page, and the batch leaves a
+  compound page to an editor.
 - The batch reads only the description of the pull request whose merge brings
   a declaration or module into `main`. In a stack, that pull request carries
   the others' article ids and `Place:` lines; drop the article ids of any that
   merged into `main` before it, as the batch links no planned page that two
   merged pull requests name.
-- The batch leaves out the `Graph:` line of a description edited after the
-  merge, as it does its `Place:` lines.
+- The batch leaves out the `Graph:` and `Place:` lines of a description edited
+  after the merge.
 
 ## `Place:` lines
 
@@ -23,9 +24,8 @@ Place: MathlibExt/Algebra/Ring/Idempotents -> Algebra/rings-and-fields
 
 - The module is a path without `.lean`; the field is a field or subfield of
   `scripts/taxonomy.json`.
-- The batch reads only lines that GitHub shows as plain text. It drops every
-  `Place:` line of a description edited after the merge, and, with a note, a
-  line for a module whose pages already sit outside the topic it names:
+- The batch reads only lines that GitHub shows as plain text. It drops, with a
+  note, a line for a module whose pages already sit outside the topic it names:
   moving them is a graph pull request's job.
 - A topic is one line of at most 160 characters, with none of ``<>[]{}|`\@#``
   and no `://`. Its folder is its title's slug cut at 48 characters, unless a
@@ -47,9 +47,11 @@ Place: MathlibExt/Algebra/Ring/Idempotents -> Algebra/rings-and-fields
   and no later review compares the two.
 - **Renamed, moved or removed:** a link that is only a reference may be
   removed instead. `check the graph` fails on a link to a missing declaration,
-  but a `held` marker or `duplicates` entry left naming one shows only in
-  `graph sync`, and it stops every batch until fixed. A Lean or Mathlib bump
-  updates the row of each Mathlib-credited page whose declaration it moves
+  but not on a `held` marker or `duplicates` entry left naming one:
+  `sync_wiki.py declarations --check` reports it
+  ([The declarations sync](../graph/maintaining.md#the-declarations-sync)). A
+  Lean or Mathlib bump updates the row of each Mathlib-credited page whose
+  declaration it moves
   ([Mathlib-credited pages](../graph/maintaining.md#mathlib-credited-pages)).
 - **Restated,** or a link pointed at a successor that states something else:
   fix the page as [Writing pages](../graph/rules.md#writing-pages) says for a
@@ -63,12 +65,7 @@ Place: MathlibExt/Algebra/Ring/Idempotents -> Algebra/rings-and-fields
 
 ## Graph PRs in detail
 
-- Unlinking a page is never a Lean pull request's coupled edit: it makes a
-  graph pull request.
-- A pull request whose only wiki changes are what `scripts/sync_wiki.py
-  declarations` writes for its own declarations, as `graph sync` reports,
-  needs no issue for them. Any other wiki change, a new place in
-  `scripts/taxonomy.json` included, makes it a graph PR in full.
-- A new push dismisses earlier approvals.
-- Pull requests opened before Lean and graph pull requests were split may
-  land with the graph files they carry.
+A pull request whose only wiki changes are what
+`scripts/graph/sync_wiki.py declarations` writes for its own declarations
+needs no issue for them. Any other wiki change, a new place in
+`scripts/taxonomy.json` included, makes it a graph PR in full.

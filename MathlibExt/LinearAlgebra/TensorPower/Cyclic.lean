@@ -799,9 +799,3 @@ theorem consNorm_natural (f : M →ₗ[k] N) (n : ℕ) (x : M ⊗[k] TensorPower
 end ConsSigned
 
 end TensorPower
-
-namespace TensorPower
-/-- The cyclic permutation of Fin(n+1) has period dividing n+1. -/
-theorem rotationIndex_period (n : ℕ) : finRotate (n + 1) ^ (n + 1) = 1 :=
-  finRotate_pow_succ n
-end TensorPower

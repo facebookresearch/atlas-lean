@@ -66,6 +66,13 @@ namespace IsTwoColumnAtTwo
 
 variable {E}
 
+/-- Every page differential out of a surviving column is shape-zero. -/
+theorem page_d_from_survivor_eq_zero (_h : IsTwoColumnAtTwo E)
+    (k p q : ℕ) (hp : p ≤ 1) (pq' : ℕ × ℕ) :
+    (E.page (((2 + k : ℕ) : ℤ))).d (p, q) pq' = 0 := by
+  exact CategoryTheory.SpectralSequence.IncreasingHomological.page_d_from_survivor_eq_zero
+    E k p q hp pq'
+
 
 /-- Let C be abelian and E an increasing homological spectral sequence indexed by (p,q)∈ℕ², starting
 at page one and with page-r differential of bidegree (-r,r−1). Assume E^2_{p,q}=0 whenever p≥2.

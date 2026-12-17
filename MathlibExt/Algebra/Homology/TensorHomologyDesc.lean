@@ -39,6 +39,33 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   {ι₁ : Type w₁} {ι₂ : Type w₂}
   {c₁ : ComplexShape ι₁} {c₂ : ComplexShape ι₂}
 
+/--
+The homology projection, packaged as the cokernel cofork of the boundary-to-cycles map at a chosen
+predecessor.
+-/
+noncomputable def homologyCofork (K : HomologicalComplex C c₁)
+    (i j : ι₁) (_h : c₁.prev j = i) [K.HasHomology j] :
+    CokernelCofork (K.toCycles i j) :=
+  CokernelCofork.ofπ (K.homologyπ j) (K.toCycles_comp_homologyπ i j)
+
+@[simp]
+lemma homologyCofork_pt (K : HomologicalComplex C c₁)
+    (i j : ι₁) (hij : c₁.prev j = i) [K.HasHomology j] :
+    (homologyCofork K i j hij).pt = K.homology j :=
+  rfl
+
+@[simp]
+lemma homologyCofork_π (K : HomologicalComplex C c₁)
+    (i j : ι₁) (hij : c₁.prev j = i) [K.HasHomology j] :
+    (homologyCofork K i j hij).π = K.homologyπ j :=
+  rfl
+
+/-- The homology cofork is a colimit cokernel cofork. -/
+noncomputable def homologyCoforkIsColimit (K : HomologicalComplex C c₁)
+    (i j : ι₁) (h : c₁.prev j = i) [K.HasHomology j] :
+    IsColimit (homologyCofork K i j h) :=
+  K.homologyIsCokernel i j h
+
 variable [MonoidalCategory C] [MonoidalPreadditive C]
 
 variable (K₁ : HomologicalComplex C c₁) (i₁ j₁ : ι₁)

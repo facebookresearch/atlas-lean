@@ -11,7 +11,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.RingTheory.GradedAlgebra.FiniteType
-public import Mathlib.RingTheory.HopkinsLevitzki
 
 /-!
 # Finite degree-one presentations of graded algebras
@@ -99,13 +98,6 @@ theorem polynomialAlgHom_surjective
   rw [← AlgHom.range_eq_top, polynomialAlgHom,
     ← Algebra.adjoin_range_eq_range_aeval]
   exact hstd.adjoin_eq_top
-
-/-- An Artinian coefficient ring is Noetherian, so a standard finite presentation is Noetherian. -/
-theorem isNoetherianRing_of_isArtinianRing
-    [IsArtinianRing A]
-    (hstd : StandardGradedPresentation A S Sgrade r) :
-    IsNoetherianRing S :=
-  hstd.isNoetherianRing
 
 end StandardGradedPresentation
 

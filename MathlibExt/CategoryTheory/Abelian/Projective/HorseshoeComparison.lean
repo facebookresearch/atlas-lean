@@ -568,6 +568,49 @@ theorem coordinateSpec (F : HorseshoeData.Hom
     F.CoordinateSpec (sH := sH) (sH' := sH') :=
   ⟨fun n => middle_f (sH := sH) (sH' := sH') F n⟩
 
+/-- The coordinate specification also has the name `Spec`, with the same
+middle-map equation in the same chosen biproduct coordinates. -/
+abbrev Spec (F : HorseshoeData.Hom
+    (H := H) (H' := H') (φ := φ) (u := u) (w := w)) :=
+  F.CoordinateSpec (sH := sH) (sH' := sH')
+
+namespace Spec
+
+/-- The constructor retains the literal original lower-triangular middle equation. -/
+abbrev mk {F : HorseshoeData.Hom
+    (H := H) (H' := H') (φ := φ) (u := u) (w := w)}
+    (middle_f : ∀ n : ℕ,
+      (sH.middleXIso n).inv ≫ F.hom.f n ≫ (sH'.middleXIso n).hom =
+        Biprod.ofComponents (u.hom.f n) 0
+          (biprod.inr ≫
+            ((sH.middleXIso n).inv ≫ F.hom.f n ≫ (sH'.middleXIso n).hom) ≫ biprod.fst)
+          (w.hom.f n)) : F.Spec (sH := sH) (sH' := sH') :=
+  CoordinateSpec.mk (F := F) middle_f
+
+/-- The projection is the original coordinate middle equation. -/
+abbrev middle_f {F : HorseshoeData.Hom
+    (H := H) (H' := H') (φ := φ) (u := u) (w := w)}
+    (s : F.Spec (sH := sH) (sH' := sH')) (n : ℕ) :
+    (sH.middleXIso n).inv ≫ F.hom.f n ≫ (sH'.middleXIso n).hom =
+      Biprod.ofComponents (u.hom.f n) 0
+        (biprod.inr ≫
+          ((sH.middleXIso n).inv ≫ F.hom.f n ≫ (sH'.middleXIso n).hom) ≫ biprod.fst)
+        (w.hom.f n) := CoordinateSpec.middle_f s n
+
+/-- Specifications of the same comparison in the same coordinates are equal. -/
+@[ext]
+theorem ext {F : HorseshoeData.Hom
+    (H := H) (H' := H') (φ := φ) (u := u) (w := w)}
+    {s t : F.Spec (sH := sH) (sH' := sH')} : s = t := CoordinateSpec.ext
+
+end Spec
+
+/-- Every actual strict horseshoe comparison has the same specification under
+both public names. -/
+theorem spec (F : HorseshoeData.Hom
+    (H := H) (H' := H') (φ := φ) (u := u) (w := w)) :
+    F.Spec (sH := sH) (sH' := sH') := F.coordinateSpec (sH := sH) (sH' := sH')
+
 end Hom
 end HorseshoeData
 
@@ -1570,6 +1613,17 @@ theorem HorseshoeData.nonempty_hom :
       (H := H) (H' := H') (φ := φ) (u := u) (w := w)) := by
   exact ⟨horseshoeComparisonHom
     hS hS' P₁ P₃ P₁' P₃' H H' H.spec H'.spec φ u w⟩
+
+/-- An actual strict horseshoe comparison and its original coordinate
+specification exist, using the already-constructed comparison. -/
+theorem HorseshoeData.nonempty_hom_spec :
+    Nonempty { F : HorseshoeData.Hom
+      (H := H) (H' := H') (φ := φ) (u := u) (w := w) //
+      F.Spec (sH := sH) (sH' := sH') } := by
+  obtain ⟨F⟩ := HorseshoeData.nonempty_hom
+    (hS := hS) (hS' := hS') (P₁ := P₁) (P₃ := P₃) (P₁' := P₁') (P₃' := P₃')
+    (H := H) (H' := H') (φ := φ) (u := u) (w := w)
+  exact ⟨⟨F, F.spec (sH := sH) (sH' := sH')⟩⟩
 
 end CategoryTheory.ProjectiveResolution
 

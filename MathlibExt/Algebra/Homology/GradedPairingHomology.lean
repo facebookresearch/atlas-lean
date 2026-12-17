@@ -211,6 +211,22 @@ lemma boundaries_comp_homologyπ (P : CochainGradedPairing K₁ K₂ K₃) (p q 
   · rw [Limits.coprod.inr_desc_assoc, comp_zero]
     simpa only [Category.assoc] using right_boundary P p q
 
+/-- The original tensor projection still determines maps out of the homology tensor. -/
+lemma tensor_homologyπ_hom_ext {A : C} (p q : ℕ)
+    [K₁.HasHomology p] [K₂.HasHomology q]
+    [PreservesColimit
+      (parallelPair (K₂.toCycles ((ComplexShape.up ℕ).prev q) q) 0)
+      (tensorLeft (K₁.homology p))]
+    [PreservesColimit
+      (parallelPair (K₁.toCycles ((ComplexShape.up ℕ).prev p) p) 0)
+      (tensorRight (K₂.cycles q))]
+    {f g : K₁.homology p ⊗ K₂.homology q ⟶ A}
+    (h : (K₁.homologyπ p ⊗ₘ K₂.homologyπ q) ≫ f =
+      (K₁.homologyπ p ⊗ₘ K₂.homologyπ q) ≫ g) : f = g :=
+  HomologicalComplex.tensor_homologyπ_hom_ext
+    K₁ ((ComplexShape.up ℕ).prev p) p rfl
+    K₂ ((ComplexShape.up ℕ).prev q) q rfl h
+
 /-- Let C be a preadditive monoidal category with bilinear tensor product, and P a signed Leibniz
 pairing of nonnegative cochain complexes K₁,K₂,K₃. Fix p,q ∈ ℕ with homology in degrees p,q,p+q.
 Let ν_p and ν_q be the predecessors for the nonnegative cochain shape and β₁ : K₁,ν_p → Z^p(K₁),
