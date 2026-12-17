@@ -76,7 +76,7 @@ lemma isBoundedAtImInfty_discPow (n : ℕ) :
     exact ih.mul isBoundedAtImInfty_discriminant
 
 /-- If `f * Δ ^ m` is bounded at `i∞` and `m ≤ m'`, then `f * Δ ^ m'` is bounded at `i∞`. -/
-lemma IsBoundedAtImInfty.mul_discPow_mono {f : ℍ → ℂ} {m m' : ℕ} (hm : m ≤ m')
+lemma isBoundedAtImInfty_mul_discPow_mono {f : ℍ → ℂ} {m m' : ℕ} (hm : m ≤ m')
     (h : IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m)) :
     IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m') := by
   have hshape : (f * ⇑CuspForm.discriminant ^ m' : ℍ → ℂ) =

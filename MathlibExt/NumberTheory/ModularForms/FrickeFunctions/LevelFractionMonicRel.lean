@@ -58,7 +58,7 @@ open ModularForm
 open Polynomial
 open Real.Polynomial
 open scoped Topology Manifold MatrixGroups ModularForm
-open FrickeFunctions.DiscriminantPowers (IsBoundedAtImInfty.mul_discPow_mono)
+open FrickeFunctions.DiscriminantPowers (isBoundedAtImInfty_mul_discPow_mono)
 
 namespace Aux
 open Aux
@@ -613,7 +613,7 @@ private theorem exists_monicRel_j_of_mdifferentiable_levelFraction_of_deps
       rw [CuspForm.coe_discriminant]
       exact hmq q
     rw [hq]
-    exact IsBoundedAtImInfty.mul_discPow_mono (Finset.le_sup (Finset.mem_univ q)) h1
+    exact isBoundedAtImInfty_mul_discPow_mono (Finset.le_sup (Finset.mem_univ q)) h1
   obtain ⟨P, -, hP⟩ := orbit_integral_over_j orb M hR3 hperm hhol hbd
   set d := Fintype.card (Matrix.SpecialLinearGroup (Fin 2) ℤ ⧸ CongruenceSubgroup.Gamma N) with hd
   refine ⟨d, fun i => P (i : ℕ), fun τ => ?_⟩

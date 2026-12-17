@@ -55,7 +55,7 @@ open Filter
 open Polynomial
 open Real.Polynomial
 open scoped Topology Manifold MatrixGroups ModularForm
-open FrickeFunctions.DiscriminantPowers (IsBoundedAtImInfty.mul_discPow_mono
+open FrickeFunctions.DiscriminantPowers (isBoundedAtImInfty_mul_discPow_mono
   analyticAt_cuspFunction_zero_of isBoundedAtImInfty_discPow mdiff_discPow mdiff_mul_discPow
   periodic_discPow_comp_ofComplex periodic_one_fn qExpansion_coeff_width qExpansion_one_discPow)
 
@@ -197,7 +197,7 @@ private lemma KPoleAt.pad {K : IntermediateField ℚ ℂ} [NeZero N] {f : ℍ �
   refine ⟨?_, ?_, ?_⟩
   · rw [hshape]
     exact hper.mul (periodic_discPow_comp_ofComplex (m' - m) N)
-  · exact IsBoundedAtImInfty.mul_discPow_mono hm hbd
+  · exact isBoundedAtImInfty_mul_discPow_mono hm hbd
   · intro n
     rw [hshape, qExpansion_mul
       (analyticAt_cuspFunction_zero_of (mdiff_mul_discPow hhol m) hper hbd)

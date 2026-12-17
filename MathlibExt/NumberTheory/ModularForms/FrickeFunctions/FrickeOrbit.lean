@@ -53,7 +53,7 @@ namespace FrickeFunctions.FrickeOrbit
 noncomputable section
 
 open Complex Real
-open FrickeFunctions.DiscriminantPowers (IsBoundedAtImInfty.mul_discPow_mono)
+open FrickeFunctions.DiscriminantPowers (isBoundedAtImInfty_mul_discPow_mono)
 namespace Aux
 open Aux
 
@@ -782,8 +782,8 @@ private lemma PoleBounded.add {f g : ℍ → ℂ} (hf : PoleBounded f) (hg : Pol
     funext τ
     simp [add_mul]
   rw [hshape]
-  exact (IsBoundedAtImInfty.mul_discPow_mono (le_max_left _ _) hf2).add
-    (IsBoundedAtImInfty.mul_discPow_mono (le_max_right _ _) hg2)
+  exact (isBoundedAtImInfty_mul_discPow_mono (le_max_left _ _) hf2).add
+    (isBoundedAtImInfty_mul_discPow_mono (le_max_right _ _) hg2)
 
 private lemma PoleBounded.mul {f g : ℍ → ℂ} (hf : PoleBounded f) (hg : PoleBounded g) :
     PoleBounded (f * g) := by
