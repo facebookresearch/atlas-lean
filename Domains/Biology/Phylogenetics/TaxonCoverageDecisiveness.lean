@@ -40,8 +40,9 @@ from the leaf of a taxon $a \in Y$: their nonempty restrictions to $Y$ form a bi
 the clusters, seen from the leaf of $a$, of a tree on $Y$. Its splits are the restrictions to $Y$
 of the splits of $T$ with both sides nonempty. The source defines $T|_Y$ as the tree obtained from
 the minimal subtree of $T$ connecting $Y$ by suppressing its vertices of degree two, which has these
-splits; this is not proved here. A set of fewer than two taxa carries no binary phylogenetic tree,
-and the condition $T|_Y = T'|_Y$ is then taken to hold.
+splits. The identification with the suppressed hull is proved in the `InducedPartitionTree` module.
+A set of fewer than two taxa carries no binary phylogenetic tree, and the condition
+$T|_Y = T'|_Y$ is then taken to hold.
 
 Decisiveness compares binary trees only. In the source, a pattern is decisive for a tree $T$ when
 $T|_{Y_1}, \dots, T|_{Y_k}$ define $T$: $X$ is the union of $Y_1, \dots, Y_k$, and $T$ is the only
@@ -370,6 +371,22 @@ private theorem clusterSet_eq_filter {Z : Type} [Fintype Z] [DecidableEq Z]
     · exact hC
     · exact absurd (mem_compl.2 (notMem_of_mem_clusterSet U b hD)) hb
 
+/-- For two unrooted binary trees on the same nonempty finite set of decidably distinguishable
+taxa, containment of all edge split sides implies a leaf-label-preserving tree isomorphism.
+
+Sources: Semple and Steel, *Phylogenetics* (2003), Theorem 3.1.4; the binary case of the
+containment criterion follows by counting the rooted clusters. -/
+theorem iso_of_edgeSplits_subset {Z : Type} [Fintype Z] [DecidableEq Z] (a : Z)
+    {U U' : UnrootedBinaryTree Z} (h : edgeSplits U ⊆ edgeSplits U') : U.Iso U' := by
+  apply iso_of_clusterSet_eq a
+  have hs : clusterSet U a ⊆ clusterSet U' a := by
+    rw [clusterSet_eq_filter, clusterSet_eq_filter]
+    exact filter_subset_filter _ h
+  apply eq_of_subset_of_card_le hs
+  have h₁ := IsBinaryHierarchy.card_add_one (isBinaryHierarchy_clusterSet U a)
+  have h₂ := IsBinaryHierarchy.card_add_one (isBinaryHierarchy_clusterSet U' a)
+  omega
+
 -- Two trees with the same splits are isomorphic.
 private theorem iso_of_edgeSplits_eq {Z : Type} [Fintype Z] [DecidableEq Z] [Nonempty Z]
     {U U' : UnrootedBinaryTree Z} (h : edgeSplits U = edgeSplits U') : U.Iso U' := by
@@ -503,6 +520,25 @@ private theorem map_edgeSplits_induced (T : UnrootedBinaryTree X) (Y : Finset X)
       intro h
       apply hY'
       rw [hcomp C, h, sdiff_empty]
+
+/-- If `T` is an unrooted binary tree on a finite set `X` of decidably distinguishable taxa,
+`Y` contains at least two taxa, and `A` is a side of an edge split of `T` meeting `Y` on both
+sides, the restriction of `A` to the subtype `Y` is a side of an edge of the induced tree.
+
+Sources: Chernomor, von Haeseler and Minh (2016), Background, equation (2),
+https://doi.org/10.1093/sysbio/syw037. -/
+theorem subtype_mem_edgeSplits_induced (T : UnrootedBinaryTree X) (Y : Finset X)
+    (hY : 2 ≤ Y.card) {A : Finset X} (hA : A ∈ edgeSplits T)
+    (hmeet : (A ∩ Y).Nonempty) (hproper : A ∩ Y ≠ Y) :
+    A.subtype (· ∈ Y) ∈ edgeSplits (induced T Y hY) := by
+  classical
+  let e := Function.Embedding.subtype (· ∈ Y)
+  have he : (A.subtype (· ∈ Y)).map e = A ∩ Y := by ext x; simp [e]
+  have hm : A ∩ Y ∈ restrictedSplits T Y :=
+    mem_filter.mpr ⟨mem_image_of_mem _ hA, hmeet, hproper⟩
+  rw [← map_edgeSplits_induced T Y hY] at hm
+  obtain ⟨B, hB, eq⟩ := mem_image.mp hm
+  exact map_injective e (eq.trans he.symm) ▸ hB
 
 -- Agreement of induced subtrees is equality of restricted splits.
 private theorem iso_induced_iff (T T' : UnrootedBinaryTree X) (Y : Finset X) (hY : 2 ≤ Y.card) :
