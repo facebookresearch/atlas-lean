@@ -72,18 +72,11 @@ private theorem digit_bounds (b p s x y z : ℤ) (hb : 0 < b) (hp : 0 ≤ p)
     x + y + z ≤ 4 ∧ (3 < x + y + z → s < p) := by
   have hxb : 0 ≤ x * b := mul_nonneg hx hb.le
   have hyb : 0 ≤ y * (4 * b + p) := mul_nonneg hy (by omega)
-  have hz1 : z ≤ 1 := by
-    by_contra h
-    have hge : 2 ≤ z := by omega
-    nlinarith [mul_nonneg (show 0 ≤ z - 2 by omega) (show 0 ≤ 7 * b + 2 * p by omega)]
-  have hy1 : y ≤ 1 := by
-    by_contra h
-    have hge : 2 ≤ y := by omega
-    nlinarith [mul_nonneg (show 0 ≤ y - 2 by omega) (show 0 ≤ 4 * b + p by omega)]
-  have hx4 : x ≤ 4 := by
-    by_contra h
-    have hge : 5 ≤ x := by omega
-    nlinarith [mul_nonneg (show 0 ≤ x - 5 by omega) hb.le]
+  have hz1 : z < 2 :=
+    lt_of_mul_lt_mul_right (by linarith : z * (7 * b + 2 * p) < 2 * (7 * b + 2 * p)) (by omega)
+  have hy1 : y < 2 :=
+    lt_of_mul_lt_mul_right (by linarith : y * (4 * b + p) < 2 * (4 * b + p)) (by omega)
+  have hx4 : x < 5 := lt_of_mul_lt_mul_right (by linarith : x * b < 5 * b) hb.le
   interval_cases y <;> interval_cases z <;> interval_cases x <;>
     norm_num at * <;> omega
 
@@ -216,19 +209,17 @@ private theorem block_bound (b p s x y z : ℤ) (g e E : ℝ)
     have hxb := mul_nonneg hx hb.le
     have hyb := mul_nonneg hy (show 0 ≤ 4 * b + p by omega)
     have hz0 : z = 0 := by
-      by_contra hne
-      have hz1 : 1 ≤ z := by omega
-      nlinarith [mul_nonneg (show 0 ≤ z - 1 by omega) (show 0 ≤ 7 * b + 2 * p by omega)]
+      have hz1 : z < 1 :=
+        lt_of_mul_lt_mul_right (by linarith : z * (7 * b + 2 * p) < 1 * (7 * b + 2 * p)) (by omega)
+      omega
+    subst z
     have hy0 : y = 0 := by
-      by_contra hne
-      have hy1 : 1 ≤ y := by omega
-      nlinarith [mul_nonneg (show 0 ≤ y - 1 by omega) (show 0 ≤ 4 * b + p by omega)]
-    subst y z
+      have hy1 : y < 1 :=
+        lt_of_mul_lt_mul_right (by linarith : y * (4 * b + p) < 1 * (4 * b + p)) (by omega)
+      omega
+    subst y
     norm_num at htotal ⊢
-    have hx3 : x ≤ 3 := by
-      by_contra hne
-      have hx4 : 4 ≤ x := by omega
-      nlinarith [mul_nonneg (show 0 ≤ x - 4 by omega) hb.le]
+    have hx3 : x < 4 := lt_of_mul_lt_mul_right (by linarith : x * b < 4 * b) hb.le
     have hbound : E + (x : ℝ) * (e * g) ≤ 1 - (1 - 2 * g) * e := by
       by_cases hx2 : x ≤ 2
       · have hxr : (x : ℝ) ≤ 2 := by exact_mod_cast hx2
@@ -243,25 +234,34 @@ private theorem block_bound (b p s x y z : ℤ) (g e E : ℝ)
       nlinarith [mul_pos hg (show 0 < 1 - 2 * g by linarith)]
     nlinarith [mul_nonneg he hpoly]
 
+/-- Every index `k ≥ 1` has the form `3m + 1`, `3m + 2` or `3m + 3` for some natural `m`. -/
+private theorem exists_block_index (k : ℕ) (hk : 1 ≤ k) :
+    ∃ m, k = 3 * m + 1 ∨ k = 3 * m + 2 ∨ k = 3 * m + 3 :=
+  ⟨(k - 1) / 3, by omega⟩
+
+/-- Suppose the integer weight sequence `R` satisfies the defining equations in the `hR`
+hypothesis of `bronze_companion_weights` for every natural index. Then for every natural `m`,
+the weights $R_{3m+1}, R_{3m+2}, R_{3m+3}, R_{3m+4}$ are positive and strictly increasing. -/
+private theorem weights_block_bounds (R : ℕ → ℤ)
+    (hR : ∀ k, R k =
+      if k % 3 = 1 then lucasU bronzeLucasParams (2 * (k / 3) + 1)
+      else if k % 3 = 2 then bronzeCompanionFirst (2 * (k / 3) + 2)
+      else bronzeCompanionSecond (2 * (k / 3))) (m : ℕ) :
+    0 < R (3 * m + 1) ∧ R (3 * m + 1) < R (3 * m + 2) ∧ R (3 * m + 2) < R (3 * m + 3) ∧
+      R (3 * m + 3) < R (3 * m + 4) := by
+  obtain ⟨w₁, w₂, w₃, w₄⟩ := bronze_companion_weights R hR m
+  obtain ⟨hp, hpb⟩ := bronze_bounds m
+  rw [w₁, w₂, w₃, w₄]
+  omega
+
 private theorem positive_weights (R : ℕ → ℤ)
     (hR : ∀ k, R k =
       if k % 3 = 1 then lucasU bronzeLucasParams (2 * (k / 3) + 1)
       else if k % 3 = 2 then bronzeCompanionFirst (2 * (k / 3) + 2)
       else bronzeCompanionSecond (2 * (k / 3))) (k : ℕ) (hk : 1 ≤ k) : 0 < R k := by
-  by_cases h1 : k % 3 = 1
-  · have he : k = 3 * (k / 3) + 1 := by omega
-    rw [he, (bronze_companion_weights R hR (k / 3)).1]
-    have h := bronze_bounds (k / 3)
-    omega
-  by_cases h2 : k % 3 = 2
-  · have he : k = 3 * (k / 3) + 2 := by omega
-    rw [he, (bronze_companion_weights R hR (k / 3)).2.1]
-    have h := bronze_bounds (k / 3)
-    omega
-  · have he : k = 3 * (k / 3 - 1) + 3 := by omega
-    rw [he, (bronze_companion_weights R hR (k / 3 - 1)).2.2.1]
-    have h := bronze_bounds (k / 3 - 1)
-    omega
+  obtain ⟨m, hm⟩ := exists_block_index k hk
+  have h := weights_block_bounds R hR m
+  rcases hm with rfl | rfl | rfl <;> omega
 private theorem nonnegative_errors (R R' : ℕ → ℤ)
     (hR : ∀ k, R k =
       if k % 3 = 1 then lucasU bronzeLucasParams (2 * (k / 3) + 1)
@@ -273,25 +273,18 @@ private theorem nonnegative_errors (R R' : ℕ → ℤ)
       else bronzeCompanionFirst (2 * (k / 3) + 1)) (k : ℕ) (hk : 1 ≤ k) :
     0 ≤ (R k : ℝ) * alpha - R' (k + 1) := by
   have hg := gamma_bounds
-  by_cases h1 : k % 3 = 1
-  · have he : k = 3 * (k / 3) + 1 := by omega
-    rw [he]
-    simpa only [Nat.add_assoc, Nat.reduceAdd,
-      (term_errors R R' hR hR' (k / 3)).1] using
-      (pow_nonneg hg.1.le (2 * (k / 3) + 1))
-  by_cases h2 : k % 3 = 2
-  · have he : k = 3 * (k / 3) + 2 := by omega
-    rw [he]
-    simpa only [Nat.add_assoc, Nat.reduceAdd,
-      (term_errors R R' hR hR' (k / 3)).2.1] using
+  obtain ⟨m, rfl | rfl | rfl⟩ := exists_block_index k hk
+  · simpa only [Nat.add_assoc, Nat.reduceAdd,
+      (term_errors R R' hR hR' m).1] using
+      (pow_nonneg hg.1.le (2 * m + 1))
+  · simpa only [Nat.add_assoc, Nat.reduceAdd,
+      (term_errors R R' hR hR' m).2.1] using
       (mul_nonneg (show 0 ≤ 1 - gamma by linarith [hg.2.1])
-        (pow_nonneg hg.1.le (2 * (k / 3) + 1)))
-  · have he : k = 3 * (k / 3 - 1) + 3 := by omega
-    rw [he]
-    simpa only [Nat.add_assoc, Nat.reduceAdd,
-      (term_errors R R' hR hR' (k / 3 - 1)).2.2] using
+        (pow_nonneg hg.1.le (2 * m + 1)))
+  · simpa only [Nat.add_assoc, Nat.reduceAdd,
+      (term_errors R R' hR hR' m).2.2] using
       (mul_nonneg (show 0 ≤ 1 - 2 * gamma by linarith [hg.2.1])
-        (pow_nonneg hg.1.le (2 * (k / 3 - 1) + 1)))
+        (pow_nonneg hg.1.le (2 * m + 1)))
 private theorem grouped_bound (R R' : ℕ → ℤ)
     (hR : ∀ k, R k =
       if k % 3 = 1 then lucasU bronzeLucasParams (2 * (k / 3) + 1)
@@ -374,26 +367,9 @@ private theorem weights_lt_succ (R : ℕ → ℤ)
       else if k % 3 = 2 then bronzeCompanionFirst (2 * (k / 3) + 2)
       else bronzeCompanionSecond (2 * (k / 3))) (k : ℕ) (hk : 1 ≤ k) :
     R k < R (k + 1) := by
-  by_cases h1 : k % 3 = 1
-  · have he : k = 3 * (k / 3) + 1 := by omega
-    rw [he]
-    simp only [Nat.add_assoc, Nat.reduceAdd, (bronze_companion_weights R hR (k / 3)).1,
-      (bronze_companion_weights R hR (k / 3)).2.1]
-    have h := bronze_bounds (k / 3)
-    omega
-  by_cases h2 : k % 3 = 2
-  · have he : k = 3 * (k / 3) + 2 := by omega
-    rw [he]
-    simp only [Nat.add_assoc, Nat.reduceAdd, (bronze_companion_weights R hR (k / 3)).2.1,
-      (bronze_companion_weights R hR (k / 3)).2.2.1]
-    have h := bronze_bounds (k / 3)
-    omega
-  · have he : k = 3 * (k / 3 - 1) + 3 := by omega
-    rw [he]
-    simp only [Nat.add_assoc, Nat.reduceAdd, (bronze_companion_weights R hR (k / 3 - 1)).2.2.1,
-      (bronze_companion_weights R hR (k / 3 - 1)).2.2.2]
-    have h := bronze_bounds (k / 3 - 1)
-    omega
+  obtain ⟨m, hm⟩ := exists_block_index k hk
+  have h := weights_block_bounds R hR m
+  rcases hm with rfl | rfl | rfl <;> simp only [Nat.add_assoc, Nat.reduceAdd] <;> omega
 
 private theorem monotone_weights (R : ℕ → ℤ)
     (hR : ∀ k, R k =
@@ -595,16 +571,10 @@ theorem exists_bronze_companion_representation (R : ℕ → ℤ)
     omega
   have digit_limits (k : ℕ) (hk : 1 < k) :
       (k % 3 = 1 → a k ≤ 4) ∧ (k % 3 ≠ 1 → a k ≤ 1) := by
-    constructor
-    · intro h
-      rw [show k = 3 * (k / 3) + 1 by omega]
-      exact (limits (k / 3)).1
-    · intro h
-      by_cases h₂ : k % 3 = 2
-      · rw [show k = 3 * (k / 3) + 2 by omega]
-        exact (limits (k / 3)).2.1
-      · rw [show k = 3 * (k / 3 - 1) + 3 by omega]
-        exact (limits (k / 3 - 1)).2.2
+    obtain ⟨m, rfl | rfl | rfl⟩ := exists_block_index k (by omega)
+    · exact ⟨fun _ => (limits m).1, fun h => by omega⟩
+    · exact ⟨fun h => by omega, fun _ => (limits m).2.1⟩
+    · exact ⟨fun h => by omega, fun _ => (limits m).2.2⟩
   obtain ⟨w₁, w₂, w₃, w₄⟩ := companion_initial_weights R hR
   have hbase : a 1 ≤ 3 := by
     have hh := cap 1 4 (by omega) (by norm_num [w₁, w₂])

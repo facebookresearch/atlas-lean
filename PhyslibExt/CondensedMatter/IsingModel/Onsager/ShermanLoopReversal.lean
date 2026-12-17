@@ -186,6 +186,37 @@ lemma ons_loopWeight_loopRev {L n : ℕ} [NeZero L] [NeZero n] (x ω : ℂ)
 
 /-! ## C. Symmetry of loop sums -/
 
+/-- Let `L` and `n` be nonzero, and let `e` be a dart. If the complex-valued weights satisfy
+`f v = g (ons_loopRev L v)` for every length-`n` dart sequence `v`, then the sum of `f` over
+sequences that visit `e` and avoid its reverse equals the sum of `g` over sequences that visit the
+reverse of `e` and avoid `e`. -/
+private lemma ons_loopSum_filter_loopRev {L : ℕ} [NeZero L] {n : ℕ} [NeZero n] (e : ons_Dart L)
+    (f g : (Fin n → ons_Dart L) → ℂ) (hfg : ∀ v, f v = g (ons_loopRev L v)) :
+    (∑ v ∈ (Finset.univ.filter (fun v : Fin n → ons_Dart L =>
+        (∃ i, v i = e) ∧ ¬ ∃ j, v j = ons_dartRev L e)), f v)
+      = ∑ v ∈ (Finset.univ.filter (fun v : Fin n → ons_Dart L =>
+        (∃ i, v i = ons_dartRev L e) ∧ ¬ ∃ j, v j = e)), g v := by
+  refine Finset.sum_nbij' (ons_loopRev L) (ons_loopRev L) ?_ ?_ ?_ ?_ ?_
+  · intro v hv
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv ⊢
+    obtain ⟨⟨i, hie⟩, hne⟩ := hv
+    refine ⟨?_, ?_⟩
+    · rw [ons_visits_loopRev, ons_dartRev_involutive L e]
+      exact ⟨i, hie⟩
+    · rw [ons_visits_loopRev]
+      exact hne
+  · intro w hw
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
+    obtain ⟨⟨i, hie⟩, hne⟩ := hw
+    refine ⟨?_, ?_⟩
+    · rw [ons_visits_loopRev]
+      exact ⟨i, hie⟩
+    · rw [ons_visits_loopRev, ons_dartRev_involutive L e]
+      exact hne
+  · exact fun v _ => ons_loopRev_involutive L n v
+  · exact fun w _ => ons_loopRev_involutive L n w
+  · exact fun v _ => hfg v
+
 lemma ons_loopSum_symm_omega_inv {L : ℕ} [NeZero L] {n : ℕ} [NeZero n] (x ω : ℂ)
     (e : ons_Dart L) :
     (∑ v ∈ (Finset.univ.filter (fun v : Fin n → ons_Dart L =>
@@ -194,28 +225,10 @@ lemma ons_loopSum_symm_omega_inv {L : ℕ} [NeZero L] {n : ℕ} [NeZero n] (x ω
       = ∑ v ∈ (Finset.univ.filter (fun v : Fin n → ons_Dart L =>
         (∃ i, v i = ons_dartRev L e) ∧ ¬ ∃ j, v j = e)),
         ons_loopWeight (ons_KWmat L x ω⁻¹) v := by
-  refine Finset.sum_nbij' (ons_loopRev L) (ons_loopRev L) ?_ ?_ ?_ ?_ ?_
-  · intro v hv
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv ⊢
-    obtain ⟨⟨i, hie⟩, hne⟩ := hv
-    refine ⟨?_, ?_⟩
-    · rw [ons_visits_loopRev, ons_dartRev_involutive L e]
-      exact ⟨i, hie⟩
-    · rw [ons_visits_loopRev]
-      exact hne
-  · intro w hw
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-    obtain ⟨⟨i, hie⟩, hne⟩ := hw
-    refine ⟨?_, ?_⟩
-    · rw [ons_visits_loopRev]
-      exact ⟨i, hie⟩
-    · rw [ons_visits_loopRev, ons_dartRev_involutive L e]
-      exact hne
-  · exact fun v _ => ons_loopRev_involutive L n v
-  · exact fun w _ => ons_loopRev_involutive L n w
-  · intro v _
-    have hrev : ons_loopRev L v = (fun k => ons_dartRev L (v (-k))) := rfl
-    rw [hrev, ons_loopWeight_dartRev x ω⁻¹ v, inv_inv]
+  refine ons_loopSum_filter_loopRev e (ons_loopWeight (ons_KWmat L x ω))
+    (ons_loopWeight (ons_KWmat L x ω⁻¹)) (fun v => ?_)
+  have hrev : ons_loopRev L v = (fun k => ons_dartRev L (v (-k))) := rfl
+  rw [hrev, ons_loopWeight_dartRev x ω⁻¹ v, inv_inv]
 
 lemma ons_loopSum_symm {L : ℕ} [NeZero L] {n : ℕ} [NeZero n] (x ω : ℂ)
     (hω : ω ^ 2 = Complex.I) (e : ons_Dart L) :
@@ -224,27 +237,8 @@ lemma ons_loopSum_symm {L : ℕ} [NeZero L] {n : ℕ} [NeZero n] (x ω : ℂ)
         ons_loopWeight (ons_KWmat L x ω) v)
       = ∑ v ∈ (Finset.univ.filter (fun v : Fin n → ons_Dart L =>
         (∃ i, v i = ons_dartRev L e) ∧ ¬ ∃ j, v j = e)),
-        ons_loopWeight (ons_KWmat L x ω) v := by
-  refine Finset.sum_nbij' (ons_loopRev L) (ons_loopRev L) ?_ ?_ ?_ ?_ ?_
-  · intro v hv
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv ⊢
-    obtain ⟨⟨i, hie⟩, hne⟩ := hv
-    refine ⟨?_, ?_⟩
-    · rw [ons_visits_loopRev, ons_dartRev_involutive L e]
-      exact ⟨i, hie⟩
-    · rw [ons_visits_loopRev]
-      exact hne
-  · intro w hw
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-    obtain ⟨⟨i, hie⟩, hne⟩ := hw
-    refine ⟨?_, ?_⟩
-    · rw [ons_visits_loopRev]
-      exact ⟨i, hie⟩
-    · rw [ons_visits_loopRev, ons_dartRev_involutive L e]
-      exact hne
-  · exact fun v _ => ons_loopRev_involutive L n v
-  · exact fun w _ => ons_loopRev_involutive L n w
-  · intro v _
-    exact (ons_loopWeight_loopRev x ω hω v).symm
+        ons_loopWeight (ons_KWmat L x ω) v :=
+  ons_loopSum_filter_loopRev e (ons_loopWeight (ons_KWmat L x ω))
+    (ons_loopWeight (ons_KWmat L x ω)) (fun v => (ons_loopWeight_loopRev x ω hω v).symm)
 
 end StatMech.Onsager

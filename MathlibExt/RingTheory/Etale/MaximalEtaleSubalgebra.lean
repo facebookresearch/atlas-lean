@@ -201,6 +201,7 @@ attribute [local instance] Ideal.Quotient.field
 
 private noncomputable abbrev red : A →ₐ[k] Ared A := Ideal.Quotient.mkₐ k (nilradical A)
 
+omit [Module.Finite k A] in
 private theorem red_surjective : Function.Surjective (red k A) := Ideal.Quotient.mkₐ_surjective k _
 
 include k in

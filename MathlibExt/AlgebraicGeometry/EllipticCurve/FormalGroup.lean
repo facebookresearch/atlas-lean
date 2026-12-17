@@ -225,6 +225,7 @@ theorem eq_subst_formalW {σ : Type*} {c : MvPowerSeries σ R}
   have hδ : u - v = 0 := (IsUnit.mul_right_eq_zero hunit).mp hMδ
   exact sub_eq_zero.mp hδ
 
+omit [IsDomain R] in
 theorem subst_pair_bridge {σ : Type*} {a b : MvPowerSeries σ R}
     (hab : MvPowerSeries.HasSubst ![a, b]) {g : MvPowerSeries (Fin 2) R}
     (hg : PowerSeries.HasSubst g) (h : PowerSeries R) :
@@ -234,6 +235,7 @@ theorem subst_pair_bridge {σ : Type*} {a b : MvPowerSeries σ R}
       = MvPowerSeries.subst (Function.const Unit (MvPowerSeries.subst ![a, b] g)) h
   exact congrFun (MvPowerSeries.subst_comp_subst (PowerSeries.hasSubst_iff.mp hg) hab) h
 
+omit [IsDomain R] in
 theorem kwB_hasSubst_pair {σ : Type*} {a b : MvPowerSeries σ R}
     (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0) :
     MvPowerSeries.HasSubst (![a, b] : Fin 2 → MvPowerSeries σ R) := by
@@ -243,6 +245,7 @@ theorem kwB_hasSubst_pair {σ : Type*} {a b : MvPowerSeries σ R}
   · simpa using ha
   · simpa using hb
 
+omit [IsDomain R] in
 theorem kwB_Ra {σ : Type*} {a b : MvPowerSeries σ R}
     (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0) :
     W.fgGenW a
@@ -262,6 +265,7 @@ theorem kwB_Ra {σ : Type*} {a b : MvPowerSeries σ R}
         MvPowerSeries.coe_substAlgHom hab, hfgW1, hX0]
   rw [hNu]; ring
 
+omit [IsDomain R] in
 theorem coeff_subst_X_formalW (i : Fin 2) (d : Fin 2 →₀ ℕ) :
     MvPowerSeries.coeff d
         (PowerSeries.subst (MvPowerSeries.X i : MvPowerSeries (Fin 2) R) W.formalW)
@@ -278,6 +282,7 @@ theorem coeff_subst_X_formalW (i : Fin 2) (d : Fin 2 →₀ ℕ) :
   · rw [ite_eq_left h, ite_eq_left h, smul_eq_mul, mul_one]
   · rw [ite_eq_right h, ite_eq_right h, smul_zero]
 
+omit [IsDomain R] in
 theorem formalW_divided_difference :
     W.fgSlope * (MvPowerSeries.X (1 : Fin 2) - MvPowerSeries.X (0 : Fin 2))
       = PowerSeries.subst (MvPowerSeries.X (1 : Fin 2) : MvPowerSeries (Fin 2) R) W.formalW
@@ -330,6 +335,7 @@ theorem formalW_divided_difference :
   · rw [ite_eq_left (by rw [hs1]; omega), ite_eq_left (by rw [hs0]; omega),
       ite_eq_right (by rw [hd1]; omega), ite_eq_right (by rw [hd0]; omega), sub_self, sub_zero]
 
+omit [IsDomain R] in
 theorem kwB_Rb {σ : Type*} {a b : MvPowerSeries σ R}
     (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0) :
     W.fgGenW b
@@ -357,6 +363,7 @@ theorem kwB_Rb {σ : Type*} {a b : MvPowerSeries σ R}
   have hRa := W.kwB_Ra ha hb
   linear_combination hRa - hdd
 
+omit [IsDomain R] in
 theorem kwB_constantCoeff_subst_pair {σ : Type*} {a b : MvPowerSeries σ R}
     (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0)
     {g : MvPowerSeries (Fin 2) R} (hg : MvPowerSeries.constantCoeff g = 0) :
@@ -699,6 +706,7 @@ theorem genericPoint_sum [W.IsElliptic] {σ : Type*} {a b : MvPowerSeries σ R}
     WeierstrassCurve.Affine.Point.some.injEq]
   exact ⟨(W.obl1 ha hb hne hwa hwb hwc hx).symm, (W.obl2 ha hb hne hwa hwb hwc hx).symm⟩
 
+omit [IsDomain R] in
 theorem subst_formalGroupLaw_eq {σ : Type*} {a b : MvPowerSeries σ R}
     (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0) :
     MvPowerSeries.subst ![a, b] W.formalGroupLaw
@@ -706,6 +714,7 @@ theorem subst_formalGroupLaw_eq {σ : Type*} {a b : MvPowerSeries σ R}
   unfold WeierstrassCurve.formalGroupLaw
   exact subst_pair_bridge (kwB_hasSubst_pair ha hb) W.hasSubst_fgZ3 W.fgInv
 
+omit [IsDomain R] in
 theorem fgInv_mul_fgInvDenom : W.fgInv * W.fgInvDenom = - PowerSeries.X := by
   have hcc : PowerSeries.constantCoeff W.fgInvDenom = 1 := by
     simp only [fgInvDenom, map_sub, map_mul, map_one, PowerSeries.constantCoeff_C,
@@ -715,6 +724,7 @@ theorem fgInv_mul_fgInvDenom : W.fgInv * W.fgInvDenom = - PowerSeries.X := by
   rw [show W.fgInv = -PowerSeries.X * PowerSeries.invOfUnit W.fgInvDenom 1 from rfl,
     mul_assoc, mul_comm (PowerSeries.invOfUnit W.fgInvDenom 1) W.fgInvDenom, hu, mul_one]
 
+omit [IsDomain R] in
 theorem constantCoeff_subst_fgInv {σ : Type*} {c' : MvPowerSeries σ R}
     (hc' : MvPowerSeries.constantCoeff c' = 0) :
     MvPowerSeries.constantCoeff (PowerSeries.subst c' W.fgInv) = 0 := by
@@ -852,6 +862,7 @@ theorem xGen_ne {σ : Type*} {a b : MvPowerSeries σ R}
 abbrev NoVar {σ : Type*} (j : σ) (x : MvPowerSeries σ R) : Prop :=
   ∀ d : σ →₀ ℕ, d j ≠ 0 → MvPowerSeries.coeff d x = 0
 
+omit [IsDomain R] in
 lemma noVar_one {σ : Type*} {j : σ} : NoVar j (1 : MvPowerSeries σ R) := by
   intro d hd
   classical
@@ -860,6 +871,7 @@ lemma noVar_one {σ : Type*} {j : σ} : NoVar j (1 : MvPowerSeries σ R) := by
   · exact absurd (by rw [he]; rfl : d j = 0) hd
   · rfl
 
+omit [IsDomain R] in
 lemma noVar_X {σ : Type*} {i j : σ} (hij : i ≠ j) :
     NoVar j (MvPowerSeries.X i : MvPowerSeries σ R) := by
   intro d hd
@@ -869,6 +881,7 @@ lemma noVar_X {σ : Type*} {i j : σ} (hij : i ≠ j) :
   · rw [he] at hd; exact absurd (by simp [hij] : (Finsupp.single i 1) j = 0) hd
   · rfl
 
+omit [IsDomain R] in
 lemma kwB_noVar_mul {σ : Type*} {j : σ} {x y : MvPowerSeries σ R}
     (hx : NoVar j x) (hy : NoVar j y) : NoVar j (x * y) := by
   intro d hd
@@ -885,11 +898,13 @@ lemma kwB_noVar_mul {σ : Type*} {j : σ} {x y : MvPowerSeries σ R}
   · rw [hx p.1 h1, zero_mul]
   · rw [hy p.2 h2, mul_zero]
 
+omit [IsDomain R] in
 lemma kwB_noVar_pow {σ : Type*} {j : σ} {x : MvPowerSeries σ R} (hx : NoVar j x) :
     ∀ n, NoVar j (x ^ n)
   | 0 => by simpa using (noVar_one : NoVar j (1 : MvPowerSeries σ R))
   | (n+1) => by rw [pow_succ]; exact kwB_noVar_mul (kwB_noVar_pow hx n) hx
 
+omit [IsDomain R] in
 lemma noVar_fgGenW {σ : Type*} {j : σ} {a : MvPowerSeries σ R} (ha : NoVar j a)
     (hcc : MvPowerSeries.constantCoeff a = 0) : NoVar j (W.fgGenW a) := by
   intro d hd
@@ -898,6 +913,7 @@ lemma noVar_fgGenW {σ : Type*} {j : σ} {a : MvPowerSeries σ R} (ha : NoVar j 
     intro n; rw [(kwB_noVar_pow ha n) d hd, smul_zero]
   rw [finsum_congr hterm, finsum_zero]
 
+omit [IsDomain R] in
 lemma noVar_subst_pair {σ : Type*} {j : σ} {a0 a1 : MvPowerSeries σ R}
     (h0 : NoVar j a0) (h1 : NoVar j a1)
     (hc0 : MvPowerSeries.constantCoeff a0 = 0) (hc1 : MvPowerSeries.constantCoeff a1 = 0)
@@ -918,6 +934,7 @@ lemma noVar_subst_pair {σ : Type*} {j : σ} {a0 a1 : MvPowerSeries σ R}
     rw [hnv d hd, smul_zero]
   rw [finsum_congr hterm, finsum_zero]
 
+omit [IsDomain R] in
 lemma coeff_fgGenW_X {σ : Type*} (j : σ) (k : ℕ) :
     MvPowerSeries.coeff (Finsupp.single j k) (W.fgGenW (MvPowerSeries.X j))
       = PowerSeries.coeff k W.formalW := by
@@ -988,6 +1005,7 @@ lemma hN_aXj {σ : Type*} {a : MvPowerSeries σ R} {i j : σ} (hij : i ≠ j)
     rw [hterm2, sub_zero]
   rw [h, map_zero] at key; exact one_ne_zero key.symm
 
+omit [IsDomain R] in
 lemma hlin_Fab : MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
     (MvPowerSeries.subst ![MvPowerSeries.X (0 : Fin 3), MvPowerSeries.X 1] W.formalGroupLaw)
       = (1 : R) := by
@@ -1011,6 +1029,7 @@ lemma hlin_Fab : MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
     ext k
     fin_cases k <;> simp  <;> omega
 
+omit [IsDomain R] in
 lemma hlin_Fbc : MvPowerSeries.coeff (Finsupp.single (1 : Fin 3) 1)
     (MvPowerSeries.subst ![MvPowerSeries.X (1 : Fin 3), MvPowerSeries.X 2] W.formalGroupLaw)
       = (1 : R) := by
@@ -1034,6 +1053,7 @@ lemma hlin_Fbc : MvPowerSeries.coeff (Finsupp.single (1 : Fin 3) 1)
     ext k
     fin_cases k <;> simp  <;> omega
 
+omit [IsDomain R] in
 lemma coeffZ_X0X1 : MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
     (MvPowerSeries.subst ![MvPowerSeries.X (0 : Fin 3), MvPowerSeries.X 1] W.fgZ3) = (-1 : R) := by
   rw [MvPowerSeries.coeff_subst
@@ -1056,6 +1076,7 @@ lemma coeffZ_X0X1 : MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
     ext k
     fin_cases k <;> simp  <;> omega
 
+omit [IsDomain R] in
 lemma coeffZ_X1X2 : MvPowerSeries.coeff (Finsupp.single (1 : Fin 3) 1)
     (MvPowerSeries.subst ![MvPowerSeries.X (1 : Fin 3), MvPowerSeries.X 2] W.fgZ3) = (-1 : R) := by
   rw [MvPowerSeries.coeff_subst
@@ -1078,6 +1099,7 @@ lemma coeffZ_X1X2 : MvPowerSeries.coeff (Finsupp.single (1 : Fin 3) 1)
     ext k
     fin_cases k <;> simp  <;> omega
 
+omit [IsDomain R] in
 lemma coeff_single_one_mul_cc {σ : Type*} {a c : MvPowerSeries σ R}
     (ha : MvPowerSeries.constantCoeff a = 0) (hc : MvPowerSeries.constantCoeff c = 0) (k : σ) :
     MvPowerSeries.coeff (Finsupp.single k 1) (a * c) = 0 := by
@@ -1092,6 +1114,7 @@ lemma coeff_single_one_mul_cc {σ : Type*} {a c : MvPowerSeries σ R}
     _ ≤ a.order + c.order := add_le_add h1a h1c
     _ ≤ (a * c).order := MvPowerSeries.le_order_mul
 
+omit [IsDomain R] in
 lemma coeffZ_FabX2 :
     MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
       (MvPowerSeries.subst
@@ -1152,6 +1175,7 @@ lemma coeffZ_FabX2 :
               (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 1) cX2)
         _ ≤ _ := MvPowerSeries.le_order_mul
 
+omit [IsDomain R] in
 lemma coeffZ_X0Fbc :
     MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
       (MvPowerSeries.subst
@@ -1213,6 +1237,7 @@ lemma coeffZ_X0Fbc :
               (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 1) cFbc)
         _ ≤ _ := MvPowerSeries.le_order_mul
 
+omit [IsDomain R] in
 lemma hlin_FabX2 :
     MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
       (MvPowerSeries.subst
@@ -1273,6 +1298,7 @@ lemma hlin_FabX2 :
               (MvPowerSeries.le_order_pow_of_constantCoeff_eq_zero (e 1) cX2)
         _ ≤ _ := MvPowerSeries.le_order_mul
 
+omit [IsDomain R] in
 lemma hlin_X0Fbc :
     MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)
       (MvPowerSeries.subst

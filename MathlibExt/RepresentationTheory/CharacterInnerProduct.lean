@@ -449,7 +449,6 @@ theorem groupAverage_comp_comp_inv_eq_trace_smul {G V : Type*} [Group G] [Fintyp
     (Nat.card G : ℂ)⁻¹ • ∑ g, ρ g ∘ₗ f ∘ₗ ρ g⁻¹ =
       (LinearMap.trace ℂ V f / finrank ℂ V) • LinearMap.id := by
   have hn : (finrank ℂ V : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (finrank_pos_of_isIrreducible ρ).ne'
-  have hcard : (Nat.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
   have hid : (LinearMap.id : V →ₗ[ℂ] V) ∈ (linHom ρ ρ).invariants := fun g => by
     ext v
     simp
@@ -464,18 +463,17 @@ theorem groupAverage_comp_comp_inv_eq_trace_smul {G V : Type*} [Group G] [Fintyp
   obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hid0).mp hrank
     ⟨_, groupAverage_apply_mem_invariants (linHom ρ ρ) f⟩
   have hc' : c • LinearMap.id = groupAverage (linHom ρ ρ) f := congrArg Subtype.val hc
-  rw [groupAverage_linHom_apply] at hc'
-  have htr : LinearMap.trace ℂ V ((Nat.card G : ℂ)⁻¹ • ∑ g, ρ g ∘ₗ f ∘ₗ ρ g⁻¹) =
-      LinearMap.trace ℂ V f := by
-    have hconj : ∀ g, LinearMap.trace ℂ V (ρ g ∘ₗ f ∘ₗ ρ g⁻¹) = LinearMap.trace ℂ V f := by
+  have htr : LinearMap.trace ℂ V (groupAverage (linHom ρ ρ) f) = LinearMap.trace ℂ V f := by
+    have hℓ : ∀ g, LinearMap.trace ℂ V ∘ₗ linHom ρ ρ g = LinearMap.trace ℂ V := by
       intro g
-      rw [← Module.End.mul_eq_comp, ← Module.End.mul_eq_comp, LinearMap.trace_mul_comm,
-        mul_assoc, ← map_mul, inv_mul_cancel, map_one, mul_one]
-    simp only [map_smul, map_sum, hconj, Finset.sum_const, Finset.card_univ, smul_eq_mul,
-      nsmul_eq_mul, ← Nat.card_eq_fintype_card]
-    exact inv_mul_cancel_left₀ hcard _
+      ext h
+      change LinearMap.trace ℂ V (ρ g * (h * ρ g⁻¹)) = LinearMap.trace ℂ V h
+      rw [← mul_assoc]
+      exact LinearMap.trace_conj ℂ h (ρ.asGroupHom g)
+    exact LinearMap.congr_fun
+      (linearForm_comp_groupAverage (linHom ρ ρ) (LinearMap.trace ℂ V) hℓ) f
   rw [← hc', map_smul, LinearMap.trace_id, smul_eq_mul] at htr
-  rw [← hc', ← htr]
+  rw [← groupAverage_linHom_apply, ← hc', ← htr]
   congr 1
   exact (mul_div_cancel_right₀ c hn).symm
 

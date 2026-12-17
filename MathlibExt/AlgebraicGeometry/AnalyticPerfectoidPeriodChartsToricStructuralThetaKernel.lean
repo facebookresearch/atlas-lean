@@ -68,11 +68,6 @@ public theorem toricStructuralThetaKernel
     [IsIso (constantInverseMap
       (J := AnalyticDiamondEtaleSites.analyticEtaleTopology p X.left) (T := proTopology p X.left P)
       (etaleInclusion p X.left) (WittVector p (BaseField.residueField p K)))]
-    [HasSheafify (AnalyticDiamondEtaleSites.analyticEtaleTopology p X.left) AddCommGrpCat.{1}]
-    [(AnalyticDiamondEtaleSites.analyticEtaleTopology p X.left).WEqualsLocallyBijective
-      AddCommGrpCat.{1}]
-    [HasSheafify (proTopology p X.left P) AddCommGrpCat.{1}]
-    [(proTopology p X.left P).WEqualsLocallyBijective AddCommGrpCat.{1}]
     (S : Source p K B X P)
     (Ω : AnalyticRelativeDeRhamSources.DifferentialSource p X.hom S.regularSheaf)
     [(modulePushforward (etaleInclusion p X.left) (regularEtale p X.left S.regularSheaf)

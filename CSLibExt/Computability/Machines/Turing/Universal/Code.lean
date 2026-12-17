@@ -374,6 +374,19 @@ theorem iterate_step_toTM0 (c : Code) (n : ℕ) (k : Cfg) :
   iterate_map Cfg.toTM0 (fun _ ↦ True) (fun _ _ _ _ ↦ trivial)
     (fun k _ ↦ step_toTM0 c k) n k trivial
 
+/-- If steps of `f` preserve `P` and `g (e d) = (f d).map e` on `P`, then for `P a` the runs of
+`f` from `a` and `g` from `e a` halt at the same step `j ≤ n` whenever either halts within `n`. -/
+private theorem exists_halt_map_iff {α β : Type*} {f : α → Option α} {g : β → Option β}
+    (e : α → β) (P : α → Prop) (hP : ∀ a a', f a = some a' → P a → P a')
+    (h : ∀ a, P a → g (e a) = (f a).map e) (n : ℕ) {a : α} (ha : P a) :
+    (∃ j ≤ n, ∃ d, (flip bind g)^[j] (some (e a)) = some d ∧ g d = none) ↔
+      ∃ j ≤ n, ∃ d, (flip bind f)^[j] (some a) = some d ∧ f d = none := by
+  refine exists_congr fun j ↦ and_congr_right fun _ ↦ ?_
+  rw [iterate_map e P hP h j a ha]
+  cases hd : (flip bind f)^[j] (some a) with
+  | none => simp
+  | some d => simp [h d (iterate_inv P hP j a d ha hd), Option.map_eq_none_iff]
+
 /-- **Bounded halting of a decoded machine through its simulation.** For a code $c$, a list of
 bits $x$ and $T \in \mathbb{N}$, the decoded machine of $c$ halts within $T$ steps on the input
 word of $x$ if and only if the explicit simulation of $c$, started from the initial configuration
@@ -381,14 +394,9 @@ on $x$, reaches after some $j \le T$ steps a configuration that has no successor
 theorem haltsWithin_machine_iff (c : Code) (x : List Bool) (T : ℕ) :
     HaltsWithin c.machine (input x) T ↔
       ∃ j ≤ T, ∃ k, (flip bind c.step)^[j] (some (init x)) = some k ∧ c.step k = none := by
-  simp only [HaltsWithin, ← init_toTM0, iterate_step_toTM0]
-  constructor
-  · rintro ⟨j, hj, d, hd, hs⟩
-    obtain ⟨k, hk, rfl⟩ := Option.map_eq_some_iff.1 hd
-    rw [step_toTM0, Option.map_eq_none_iff] at hs
-    exact ⟨j, hj, k, hk, hs⟩
-  · rintro ⟨j, hj, k, hk, hs⟩
-    exact ⟨j, hj, k.toTM0, by rw [hk]; rfl, by rw [step_toTM0, hs]; rfl⟩
+  simp only [HaltsWithin, ← init_toTM0]
+  exact exists_halt_map_iff Cfg.toTM0 (fun _ ↦ True) (fun _ _ _ _ ↦ trivial)
+    (fun k _ ↦ step_toTM0 c k) T trivial
 
 /-- The configuration after `n` clocked steps is reached in some `j ≤ n` steps, and it is halted
 unless `j = n`. -/
@@ -587,10 +595,6 @@ theorem exists_code [Finite Γ] (M : TM0.Machine Γ Λ) {S : Set Λ} (hS : TM0.S
     · simp [TM0.Stmt.map, TM0.Cfg.map, Tape.map_write]
   have hinv : ∀ a a', TM0.step M a = some a' → a.q ∈ S → a'.q ∈ S :=
     fun a a' h ha ↦ TM0.step_supports M hS h ha
-  have hit : ∀ n (d : TM0.Cfg Γ Λ), d.q ∈ S →
-      (flip bind (TM0.step c.machine))^[n] (some (d.map f g)) =
-        ((flip bind (TM0.step M))^[n] (some d)).map (TM0.Cfg.map f g) :=
-    iterate_map (TM0.Cfg.map f g) (fun d ↦ d.q ∈ S) hinv hstep
   have hinit : ∀ l : List Γ, (TM0.init l).map f g = TM0.init (l.map f) := TM0.map_init f g
   have hR : Respects (TM0.step M) (TM0.step c.machine)
       fun a b ↦ a.q ∈ S ∧ TM0.Cfg.map f g a = b := by
@@ -613,17 +617,8 @@ theorem exists_code [Finite Γ] (M : TM0.Machine Γ Λ) {S : Set Λ} (hS : TM0.S
     · rintro ⟨d₁, hd₁, rfl⟩
       obtain ⟨d, ⟨-, rfl⟩, hd⟩ := tr_eval hR ⟨hi, rfl⟩ hd₁
       exact ⟨_, hd, right₀_map f d₁.Tape⟩
-  · have hi : (TM0.init l : TM0.Cfg Γ Λ).q ∈ S := hS.1
-    simp only [HaltsWithin, ← hinit, hit _ _ hi]
-    constructor
-    · rintro ⟨j, hj, d', hd', hs⟩
-      obtain ⟨d, hd, rfl⟩ := Option.map_eq_some_iff.1 hd'
-      have hdS := iterate_inv (fun d : TM0.Cfg Γ Λ ↦ d.q ∈ S) hinv j _ d hi hd
-      rw [hstep d hdS, Option.map_eq_none_iff] at hs
-      exact ⟨j, hj, d, hd, hs⟩
-    · rintro ⟨j, hj, d, hd, hs⟩
-      have hdS := iterate_inv (fun d : TM0.Cfg Γ Λ ↦ d.q ∈ S) hinv j _ d hi hd
-      exact ⟨j, hj, d.map f g, by rw [hd]; rfl, by rw [hstep d hdS, hs]; rfl⟩
+  · simp only [HaltsWithin, ← hinit]
+    exact exists_halt_map_iff (TM0.Cfg.map f g) (fun d ↦ d.q ∈ S) hinv hstep T hS.1
 
 end Universality
 
