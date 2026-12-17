@@ -18,8 +18,6 @@ Let $p$ be a prime, $\bar{\mathbb{F}}_p$ an algebraic closure of $\mathbb{F}_p$,
 ## Expansion
 
 - Prove that $[n]\circ\varphi=\varphi\circ[n]$ for every integer $n$ and every isogeny $\varphi\colon E_1\to E_2$ (Sutherland, 2021, Lecture 6, Proposition 6.5).
-- Prove that for a composite of isogenies $\alpha=\beta\circ\gamma$ one has $\deg_s\alpha=\deg_s\beta\cdot\deg_s\gamma$ (Sutherland, 2021, Lecture 5, Corollary 5.10).
-- Prove that the order of the kernel of an isogeny equals its separable degree (Sutherland, 2021, Lecture 5, Theorem 5.8).
 
 Because $\varphi$ is a homomorphism, $[p]_{E_2}\circ\varphi=\varphi\circ[p]_{E_1}$. Taking separable degrees and using multiplicativity, $\deg_s[p]_{E_2}=\deg_s[p]_{E_1}$, so $\#E_1[p]=\#E_2[p]$ by the kernel count; supersingularity is the vanishing of $E[p]$. Sutherland proves the statement for curves over any field of characteristic $p$, with supersingular meaning $E[p]=0$ over the algebraic closure.
 
