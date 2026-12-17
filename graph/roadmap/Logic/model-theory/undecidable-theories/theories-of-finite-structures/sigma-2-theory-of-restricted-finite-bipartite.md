@@ -16,8 +16,11 @@ Hereditary undecidability of the $\Sigma_2$ theory of all finite bipartite graph
 ## Proof depends on
 
 - [The ∃∀-theory of finite bipartite graphs is hereditarily undecidable](sigma-2-theory-of-finite-bipartite-graphs-is.md)
+- [Relation Symbol](../relation-symbol.md)
 
 ## Expansion
+
+The proof of Corollary 4.5 codes computations in finite structures of a finite relational language (Theorem 2.1), defines these structures in finite graphs by $\Sigma_1$ schemes (Theorem 4.2), and builds the coding graph as a bipartite graph, possible because all cycles used have even length. Every vertex of that graph lies on an induced cycle of length at least $6$ (Nies's formulas $\mathrm{Cyc}_k$ exclude chords), so it has at least two neighbors and at least one non-neighbor on the other side, and the graph lies in F-BiGraphs*. A good expansion links the undecidable problem coded in Theorem 2.1 and the definability of finite structures in finite graphs (Theorem 4.2), and checks that the coding graphs lie in F-BiGraphs*.
 
 - Define, for classes $\mathcal C$ and $\mathcal D$ of structures, that $\mathcal C$ is $\Sigma_k$-elementarily definable in $\mathcal D$: there are parameter-free $\Sigma_k$ formulas defining a universe and, for each [relation symbol](../relation-symbol.md) of $\mathcal C$ including equality, the relation and its complement, such that every member of $\mathcal C$ is isomorphic to the structure these formulas define in some member of $\mathcal D$ (Nies, 1996, Section 3).
 - Prove that if $\mathcal C$ is $\Sigma_k$-elementarily definable in $\mathcal D$, the language of $\mathcal C$ contains equality, $r \ge 2$, $k \ge 1$ and $\Sigma_r\text{-}\mathrm{Th}(\mathcal C)$ is [hereditarily undecidable](interpretability-and-hereditary-undecidability.md), then $\Sigma_{r+k-1}\text{-}\mathrm{Th}(\mathcal D)$ is hereditarily undecidable (Nies, 1996, Transfer Lemma 3.1(i)).
