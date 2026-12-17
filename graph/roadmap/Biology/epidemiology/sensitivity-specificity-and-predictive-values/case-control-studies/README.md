@@ -10,3 +10,7 @@
 - [Conditional Logistic Matched Sets](conditional-logistic-matched-sets/README.md)
 - [Mantel Haenszel](mantel-haenszel/README.md)
 - [Odds Ratio Collapsibility](odds-ratio-collapsibility/README.md)
+- [Disease risk within a binary exposure cell](binary-cohort-cell-risk.md)
+- [Disease risk ratio relative to neither exposure](cohort-baseline-risk-ratio.md)
+- [Sufficient-cause interaction between two binary exposures](sufficient-cause-interaction.md)
+- [Negative risk-ratio interaction without sufficient-cause interaction](negative-interaction-without-mechanism.md)
