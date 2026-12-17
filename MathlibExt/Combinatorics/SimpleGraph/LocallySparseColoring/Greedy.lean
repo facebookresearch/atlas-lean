@@ -47,28 +47,28 @@ namespace MathlibExt.Combinatorics.SimpleGraph.LocallySparse
 variable {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
   {k : ℕ}
 
-/-- **Partial proper colouring.** Let $G$ be a finite simple graph on $V$ and $k \in \mathbb{N}$.
-A partial colouring of $G$ with $k$ colours is a map $\varphi$ that assigns to each vertex $v$
-either a colour $\varphi(v) \in \{0, \dots, k - 1\}$ or nothing, in which case $v$ is
-uncoloured. It is proper when no two adjacent vertices receive the same colour; uncoloured
-vertices impose no constraint. -/
+-- **Partial proper colouring.** Let $G$ be a finite simple graph on $V$ and $k \in \mathbb{N}$.
+-- A partial colouring of $G$ with $k$ colours is a map $\varphi$ that assigns to each vertex $v$
+-- either a colour $\varphi(v) \in \{0, \dots, k - 1\}$ or nothing, in which case $v$ is
+-- uncoloured. It is proper when no two adjacent vertices receive the same colour; uncoloured
+-- vertices impose no constraint.
 def IsPartialColoring (φ : V → Option (Fin k)) : Prop :=
   ∀ u v, G.Adj u v → ∀ c, φ u = some c → φ v ≠ some c
 
-/-- **Coloured neighbours.** For a partial colouring $\varphi$ of a finite simple graph $G$ with
-$k$ colours and a vertex $v$, the set of neighbours of $v$ that $\varphi$ colours. -/
+-- **Coloured neighbours.** For a partial colouring $\varphi$ of a finite simple graph $G$ with
+-- $k$ colours and a vertex $v$, the set of neighbours of $v$ that $\varphi$ colours.
 def coloredNbrs (φ : V → Option (Fin k)) (v : V) : Finset V :=
   (G.neighborFinset v).filter fun u => (φ u).isSome
 
-/-- **Colours on a neighbourhood.** For a partial colouring $\varphi$ of a finite simple graph
-$G$ with $k$ colours and a vertex $v$, the set of colours $c$ with $\varphi(u) = c$ for some
-neighbour $u$ of $v$. -/
+-- **Colours on a neighbourhood.** For a partial colouring $\varphi$ of a finite simple graph
+-- $G$ with $k$ colours and a vertex $v$, the set of colours $c$ with $\varphi(u) = c$ for some
+-- neighbour $u$ of $v$.
 def nbrColors (φ : V → Option (Fin k)) (v : V) : Finset (Fin k) :=
   (G.neighborFinset v).biUnion fun u => (φ u).toFinset
 
-/-- **Repeated colours on a neighbourhood.** For a partial colouring $\varphi$ of a finite
-simple graph $G$ with $k$ colours and a vertex $v$, the set of colours
-$c \in \{0, \dots, k - 1\}$ with $\varphi(u) = c$ for at least two neighbours $u$ of $v$. -/
+-- **Repeated colours on a neighbourhood.** For a partial colouring $\varphi$ of a finite
+-- simple graph $G$ with $k$ colours and a vertex $v$, the set of colours
+-- $c \in \{0, \dots, k - 1\}$ with $\varphi(u) = c$ for at least two neighbours $u$ of $v$.
 def repeatedColors (φ : V → Option (Fin k)) (v : V) : Finset (Fin k) :=
   univ.filter fun c => 2 ≤ ((G.neighborFinset v).filter fun u => φ u = some c).card
 

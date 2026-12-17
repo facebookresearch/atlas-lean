@@ -98,9 +98,9 @@ theorem degree_add_one_le_card [Fintype V] {G : Finset (Finset V)} (hG : ∀ e �
   have h2 : 0 < Fintype.card V := Fintype.card_pos_iff.2 ⟨v⟩
   omega
 
-/-- **Handshake lemma.** Let $G$ be a graph on a finite set $V$, that is, a set of two-element
-subsets of $V$, and let $d_G(v)$ be the number of edges of $G$ containing $v$. Then
-$\sum_{v \in V} d_G(v) = 2 |G|$. -/
+-- **Handshake lemma.** Let $G$ be a graph on a finite set $V$, that is, a set of two-element
+-- subsets of $V$, and let $d_G(v)$ be the number of edges of $G$ containing $v$. Then
+-- $\sum_{v \in V} d_G(v) = 2 |G|$.
 theorem sum_degree_eq_two_mul_card [Fintype V] {G : Finset (Finset V)}
     (hG : ∀ e ∈ G, e.card = 2) : ∑ v, degree G v = 2 * G.card := by
   simp only [degree, card_filter]
@@ -220,14 +220,14 @@ private theorem exists_matchings [Fintype V] (G : Finset (Finset V)) (hG : ∀ e
 
 /-! ### The colouring -/
 
-/-- **Colouring matchings separately.** Let $G$ and $F_0, \dots, F_{k-1}$ be finite hypergraphs
-on a set $V$ (finite sets of finite subsets of $V$), and let $d, k \in \mathbb{N}$. Suppose that
-each $F_j$, $j < k$, is a matching: $d_{F_j}(v) \le 1$ for every $v \in V$, where $d_F(v)$ is the
-number of edges of $F$ containing $v$. If $G \setminus \bigcup_{j < k} F_j$ is
-$d$-edge-colourable, then $G$ is $(d + k)$-edge-colourable. Here a hypergraph is
-$m$-edge-colourable when its edges can be coloured with colours $0, \dots, m - 1$ so that any two
-distinct edges sharing a vertex get different colours. In the colouring constructed, an edge of
-$G$ lying in some $F_j$, $j < k$, gets colour $d + j$ for the least such $j$. -/
+-- **Colouring matchings separately.** Let $G$ and $F_0, \dots, F_{k-1}$ be finite hypergraphs
+-- on a set $V$ (finite sets of finite subsets of $V$), and let $d, k \in \mathbb{N}$. Suppose that
+-- each $F_j$, $j < k$, is a matching: $d_{F_j}(v) \le 1$ for every $v \in V$, where $d_F(v)$ is the
+-- number of edges of $F$ containing $v$. If $G \setminus \bigcup_{j < k} F_j$ is
+-- $d$-edge-colourable, then $G$ is $(d + k)$-edge-colourable. Here a hypergraph is
+-- $m$-edge-colourable when its edges can be coloured with colours $0, \dots, m - 1$ so that any two
+-- distinct edges sharing a vertex get different colours. In the colouring constructed, an edge of
+-- $G$ lying in some $F_j$, $j < k$, gets colour $d + j$ for the least such $j$.
 theorem edgeColorable_of_matchings (G : Finset (Finset V)) (k d : ℕ)
     (F : ℕ → Finset (Finset V)) (hF : ∀ j < k, ∀ v, degree (F j) v ≤ 1)
     (hcol : EdgeColorable (G \ (range k).biUnion F) d) : EdgeColorable G (d + k) := by
@@ -288,7 +288,15 @@ is $d$-edge-colourable (Shan's Theorem 3.3 at $\alpha = p/4$). Let $G$ be a lowe
 $(p, \varepsilon)$-regular graph on $V$ with maximum degree $\Delta$, such that
 $\Delta - d_G(v) \le \nu n$ for all $v$, and
 $\Delta - d_G(w) \le \sum_{v \ne w} (\Delta - d_G(v))$ for some vertex $w$ of minimum degree.
-Then $G$ is $\Delta$-edge-colourable, that is $\chi'(G) = \Delta$. -/
+Then $G$ is $\Delta$-edge-colourable, that is $\chi'(G) = \Delta$.
+
+This is derived here, with Shan's theorem taken as a hypothesis.
+
+Sources:
+- [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+  conjecture* (Theorem 9.5)][kang2023efl].
+- [S. Shan, *Chromatic index of dense quasirandom graphs* (Theorem 3.3,
+  p. 440)][shan2022chromatic]. -/
 theorem edgeColorable_of_shan [Fintype V] (G : Finset (Finset V)) (hG : ∀ e ∈ G, e.card = 2)
     {p η ε ν γ : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hη0 : 0 < η) (hηp : η < p / 8)
     (hε0 : 0 < ε) (hεpη : ε < p * η / 48) (hν0 : 0 < ν) (hγ : γ = p ^ 2 * η ^ 2 / 200)
@@ -574,24 +582,29 @@ theorem edgeColorable_of_shan [Fintype V] (G : Finset (Finset V)) (hG : ∀ e �
 
 namespace ErdosFaberLovasz
 
-/-- **Theorem 9.5 (Glock–Kühn–Osthus), from Shan's Theorem 3.3.** Assume the graph case of
-Theorem 3.3 of S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B
-157 (2022), as stated on the page *One-factorizations of regular lower-regular graphs*. Then for
+/-- **Theorem 9.5 (Glock–Kühn–Osthus), from Shan's Theorem 3.3.** Assume the graph case of Shan's
+Theorem 3.3, as stated on the page *One-factorizations of regular lower-regular graphs*. Then for
 every $0 < p < 1$ there are $\nu_0, \varepsilon_0 > 0$ such that for all $0 < \nu < \nu_0$ and
-$0 < \varepsilon < \varepsilon_0$ there is $n_0$ with the following property for every
-$n \ge n_0$, that is, for $0 < 1/n_0 \ll \nu, \varepsilon \ll p < 1$. Let $V$ be a finite set
-with $n$ elements and $G$ a graph on $V$ (a set of two-element subsets of $V$) that is lower
+$0 < \varepsilon < \varepsilon_0$ there is $n_0$ with the following property for every $n \ge n_0$,
+that is, for $0 < 1/n_0 \ll \nu, \varepsilon \ll p < 1$. Let $V$ be a finite set with $n$ elements
+and $G$ a graph on $V$ (a set of two-element subsets of $V$) that is lower
 $(p, \varepsilon)$-regular: $e_G(S, T) \ge (p - \varepsilon)|S||T|$ for all disjoint
-$S, T \subseteq V$ with $|S|, |T| \ge \varepsilon n$, where $e_G(S, T)$ is the number of edges
-of $G$ between $S$ and $T$. Let $\Delta = \Delta(G)$ be its maximum degree and
-$\mathrm{def}(v) = \Delta - d_G(v)$, and suppose $\mathrm{def}(v) \le \nu n$ for every $v$, that
-is $\Delta(G) - \delta(G) \le \nu n$. If $n$ is even and
-$\mathrm{def}(w) \le \sum_{v \ne w} \mathrm{def}(v)$ for some vertex $w$ of minimum degree, then
-$G$ is $\Delta$-edge-colourable, that is $\chi'(G) = \Delta(G)$ (D. Y. Kang, T. Kelly, D. Kühn,
-A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198
-(2023), Theorem 9.5; S. Glock, D. Kühn and D. Osthus, J. Combin. Theory Ser. B 118 (2016),
-Theorem 1.6 and the remark below it). The theorem is derived here from Shan's theorem, which is
-taken as a hypothesis. -/
+$S, T \subseteq V$ with $|S|, |T| \ge \varepsilon n$, where $e_G(S, T)$ counts the edges of $G$
+between $S$ and $T$. Let $\Delta = \Delta(G)$ be its maximum degree and
+$\mathrm{def}(v) = \Delta - d_G(v)$, and suppose $\mathrm{def}(v) \le \nu n$ for every $v$, that is
+$\Delta(G) - \delta(G) \le \nu n$. If $n$ is even and
+$\mathrm{def}(w) \le \sum_{v \ne w} \mathrm{def}(v)$ for some vertex $w$ of minimum degree, then $G$
+is $\Delta$-edge-colourable, that is $\chi'(G) = \Delta(G)$.
+
+The theorem is derived here from Shan's theorem, which is taken as a hypothesis.
+
+Sources:
+- [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+  conjecture* (Theorem 9.5)][kang2023efl].
+- [S. Glock, D. Kühn and D. Osthus, *Optimal path and cycle decompositions of dense quasirandom
+  graphs* (Theorem 1.6 and the remark below it)][glock2016optimal].
+- [S. Shan, *Chromatic index of dense quasirandom graphs* (Theorem 3.3,
+  p. 440)][shan2022chromatic]. -/
 theorem thm_9_5 (hS : ShanThm33Statement) : Thm95Statement := by
   intro p hp
   have hα : p / 4 ∈ Set.Ioc (0 : ℝ) p := ⟨by linarith [hp.1], by linarith [hp.1]⟩

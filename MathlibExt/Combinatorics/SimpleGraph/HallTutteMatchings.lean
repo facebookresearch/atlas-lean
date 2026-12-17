@@ -148,8 +148,8 @@ $e_G(S, T) \le \lambda |S| |T|$, where $e_G(S, T)$ is the number of pairs
 $(a, b) \in S \times T$ with $r(a, b)$. Then $G$ has a matching covering $A$: an injective map
 $f : A \to \beta$ with $f(a) \in B$ and $r(a, f(a))$ for every $a \in A$.
 
-This is the counting step of Observation 7.8 of Kang–Kelly–Kühn–Methuku–Osthus, with the
-thresholds made explicit. -/
+This is derived here from Hall's theorem; `exists_injective_of_isUpperRegular` deduces
+Observation 7.8 of Kang, Kelly, Kühn, Methuku and Osthus from it. -/
 theorem exists_injective_of_upperDensity (A : Finset α) (B : Finset β) (D t lam : ℝ)
     (hdeg : ∀ a ∈ A, D ≤ (B.filter (r a)).card) (ht : t ≤ D) (hlam0 : 0 ≤ lam)
     (hlam : lam * A.card < D)

@@ -29,24 +29,26 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
 open Filter Finset Topology
 
-/-- **One-factorizations of regular lower-regular graphs** (S. Shan, *Chromatic index of dense
-quasirandom graphs*, J. Combin. Theory Ser. B 157 (2022), Theorem 3.3, graph case). For all
+/-- **One-factorizations of regular lower-regular graphs.** For all
 $0 < \alpha \le p < 1$, for all sufficiently small $\eta > 0$, for all
 $0 < \varepsilon \le \eta$ and for all sufficiently large $N$ the following holds. Let $V$ be a
 finite set with $|V| = N$, $N$ even, and let $G$ be a graph on $V$ (a set of two-element subsets
 of $V$) that is lower $(p, \varepsilon)$-regular: $e_G(S, T) \ge (p - \varepsilon)|S||T|$ for
-all disjoint $S, T \subseteq V$ with $|S|, |T| \ge \varepsilon N$, where $e_G(S, T)$ is the
-number of edges of $G$ between $S$ and $T$. If $G$ is $d$-regular with $2 \le d \le N - 2$ and
-$d \ge \alpha N$, then $G$ has a proper edge colouring with $d$ colours, so $G$ is
+all disjoint $S, T \subseteq V$ with $|S|, |T| \ge \varepsilon N$, where $e_G(S, T)$ counts the
+edges of $G$ between $S$ and $T$. If $G$ is $d$-regular with $2 \le d \le N - 2$ and
+$d \ge \alpha N$, then $G$ admits a proper edge colouring with $d$ colours, so $G$ is
 $1$-factorizable and $\chi'(G) = d$.
 
 In the notation of the source the hierarchy is
-$0 < 1/N_0 \ll \varepsilon \le \eta \ll \alpha \le p < 1$ with $N \ge N_0$. Shan states the
-theorem for regular lower $(p, \varepsilon)$-regular star-multigraphs on $2n$ vertices with
+$0 < 1/N_0 \ll \varepsilon \le \eta \ll \alpha \le p < 1$ with $N \ge N_0$. Shan's theorem is
+about star-multigraphs on $2n$ vertices that are regular and lower $(p, \varepsilon)$-regular, with
 multi-centre $x$, $2 \le |N_G(x)| \le 2n - 2$, $e_G(x, v) \le \eta n$ for all $v$, and
 $\delta(G) \ge 2 \alpha n$. A graph is a star-multigraph in which every vertex is a
 multi-centre; for it $|N_G(x)| = d$, and $e_G(x, v) \le 1 \le \eta n$ holds once $n \ge 1/\eta$,
-so that hypothesis is dropped here. -/
+so that hypothesis is dropped here.
+
+Source: [S. Shan, *Chromatic index of dense quasirandom graphs* (Theorem 3.3, p. 440, graph
+case)][shan2022chromatic]. -/
 def ShanThm33Statement : Prop :=
   ∀ p ∈ Set.Ioo (0 : ℝ) 1, ∀ α ∈ Set.Ioc (0 : ℝ) p, ∀ᶠ η in 𝓝[>] (0 : ℝ),
   ∀ ε ∈ Set.Ioc (0 : ℝ) η, ∀ᶠ N in atTop,

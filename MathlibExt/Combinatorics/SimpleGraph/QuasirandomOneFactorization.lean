@@ -117,7 +117,7 @@ finite vertex set $V$ with $N = |V|$ even and $N \ge 100000 / \alpha^4 + 128 / \
 every vertex has degree $d$, where $d \ge \alpha N$. Suppose that
 $e_G(S, T) \ge (p - \varepsilon)|S||T|$ for all disjoint $S, T \subseteq V$ with
 $|S| \ge \varepsilon N$ and $|T| \ge \varepsilon N$, where $e_G(S, T)$ is the number of pairs
-$(s, t) \in S \times T$ with $s$ adjacent to $t$. Then $G$ has a proper edge colouring with $d$
+$(s, t) \in S \times T$ with $s$ adjacent to $t$. Then $G$ admits a proper edge colouring with $d$
 colours: a map $c$ from the unordered pairs of vertices to $\{0, \dots, d-1\}$ with
 $c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$.
 

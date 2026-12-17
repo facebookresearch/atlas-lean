@@ -162,7 +162,7 @@ $v$, that is, an $(f - 1, f)$-factor.
 The proof takes a largest $F \subseteq G$ with $d_F \le f$. A vertex $u$ with
 $d_F(u) \le f(u) - 2$ would make every non-$F$ neighbour $x$ of $u$ saturated, with all its
 $F$-neighbours outside $A \cup \{u\}$ ($A$ the non-$F$ neighbours of $u$); counting the $F$-edges
-leaving $A$ contradicts the hypothesis. -/
+leaving $A$ contradicts the hypothesis. The result and its proof are derived here. -/
 theorem exists_factor_of_forall_sum_lt (G : Finset (Finset V)) (hG : ∀ e ∈ G, e.card = 2)
     (f : V → ℕ)
     (h : ∀ (u : V) (A : Finset V), (∀ x ∈ A, ({u, x} : Finset V) ∈ G) →
@@ -285,19 +285,20 @@ theorem exists_factor_of_forall_sum_lt (G : Finset (Finset V)) (hG : ∀ e ∈ G
 
 end Fintype
 
-/-- **Factors with a window of one in dense graphs** (the case of Lovász's $(g,f)$-factor
-theorem with $g = f - 1$ used in Claim 1 of the proof of Lemma 10.4 of Kang–Kelly–Kühn–Methuku–
-Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), numbering as in
-arXiv:2101.04698v2). Let $V$ be a finite set, let $n$ be a natural number, and let $G$ be a graph
-on $V$, given as a set of two-element subsets of $V$, all of whose edges lie in a set
-$W \subseteq V$ with $|W| \le n$. Write $d_H(v)$ for the number of members of $H$ containing $v$.
-Let $\rho$ be a real number with $0 < \rho \le 1/45$, suppose $d_G(w) \ge (1 - 3\rho) n$ for
-every $w \in W$, and let $f : V \to \mathbb{N}$ satisfy $\rho n / 4 \le f(w) \le 2 \rho n$ for
-every $w \in W$. Then $G$ has a subgraph $F \subseteq G$ with $d_F(w) \le f(w) \le d_F(w) + 1$ for
-every $w \in W$.
+/-- **Factors with a window of one in dense graphs.** Let $V$ be a finite set, let $n$ be a natural
+number, and let $G$ be a graph on $V$, given as a set of two-element subsets of $V$, all of whose
+edges lie in a set $W \subseteq V$ with $|W| \le n$. Write $d_H(v)$ for the number of members of $H$
+containing $v$. Let $\rho$ be a real number with $0 < \rho \le 1/45$, suppose
+$d_G(w) \ge (1 - 3\rho) n$ for every $w \in W$, and let $f : V \to \mathbb{N}$ satisfy
+$\rho n / 4 \le f(w) \le 2 \rho n$ for every $w \in W$. Then $G$ has a subgraph $F \subseteq G$ with
+$d_F(w) \le f(w) \le d_F(w) + 1$ for every $w \in W$.
 
-This is derived here from the local weight condition for factors with a window of one, not from
-Lovász's theorem. -/
+Kang, Kelly, Kühn, Methuku and Osthus obtain this, in Claim 1 of their proof of Lemma 10.4, from
+Lovász's $(g, f)$-factor theorem with $g = f - 1$. It is derived here instead from the local
+weight condition for factors with a window of one.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Claim 1 in the proof of Lemma 10.4)][kang2023efl]. -/
 theorem exists_factor_of_minDegree [Finite V] {n : ℕ} {ρ : ℝ} (hρ : 0 < ρ) (hρ' : ρ ≤ 1 / 45)
     (G : Finset (Finset V)) (hG : ∀ e ∈ G, e.card = 2) (W : Finset V)
     (hGW : ∀ e ∈ G, e ⊆ W) (hWn : W.card ≤ n)

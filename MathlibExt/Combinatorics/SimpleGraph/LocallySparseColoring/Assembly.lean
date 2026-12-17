@@ -126,9 +126,9 @@ theorem exists_forall_notMem_of_dependsOn {V α ι : Type*} [Fintype V] [Decidab
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- **Vertices within distance two.** For a vertex $v$ of a finite simple graph $G$, the set of
-vertices $y$ such that some neighbour $w$ of $v$ has $y = w$ or $y$ adjacent to $w$. It contains
-$v$ exactly when $v$ has a neighbour. -/
+-- **Vertices within distance two.** For a vertex $v$ of a finite simple graph $G$, the set of
+-- vertices $y$ such that some neighbour $w$ of $v$ has $y = w$ or $y$ adjacent to $w$. It contains
+-- $v$ exactly when $v$ has a neighbour.
 def ball2 (v : V) : Finset V :=
   (G.neighborFinset v).biUnion fun w => insert w (G.neighborFinset w)
 

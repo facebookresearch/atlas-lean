@@ -283,7 +283,7 @@ private theorem lll_bound {X ζ m k : ℝ} {τ : ℕ} (hX3 : 3 ≤ X) (hζ : 0 <
     _ ≤ 1 := hfin
 
 /-- **Colouring locally sparse graphs.** For every real $\zeta$ with $0 < \zeta \le 1$ there is
-$\Delta_0$ such that the following holds for every natural number $\Delta \ge \Delta_0$. Let $G$
+$\Delta_0$ with the following property for every natural number $\Delta \ge \Delta_0$. Let $G$
 be a simple graph on a finite vertex set with maximum degree at most $\Delta$, and suppose that
 for every vertex $v$ the subgraph of $G$ induced on the neighbourhood of $v$ has at most
 $(1 - \zeta) \binom{\Delta}{2}$ edges. Then

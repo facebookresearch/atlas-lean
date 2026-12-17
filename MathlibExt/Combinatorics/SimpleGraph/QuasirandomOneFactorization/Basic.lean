@@ -57,10 +57,10 @@ section Bridge
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **The simple graph of a finite set of vertex sets.** Let $V$ be a type and let $G$ be a
-finite set of finite subsets of $V$. The simple graph of $G$ is the simple graph on $V$ in which
-two vertices $u$ and $v$ are adjacent if and only if $u \ne v$ and $\{u, v\} \in G$. Elements of
-$G$ that do not have exactly two elements contribute no edges. -/
+-- **The simple graph of a finite set of vertex sets.** Let $V$ be a type and let $G$ be a
+-- finite set of finite subsets of $V$. The simple graph of $G$ is the simple graph on $V$ in which
+-- two vertices $u$ and $v$ are adjacent if and only if $u \ne v$ and $\{u, v\} \in G$. Elements of
+-- $G$ that do not have exactly two elements contribute no edges.
 def ofFinsetGraph (G : Finset (Finset V)) : _root_.SimpleGraph V where
   Adj u v := u ≠ v ∧ ({u, v} : Finset V) ∈ G
   symm := ⟨fun u v h => ⟨h.1.symm, by rw [Finset.pair_comm]; exact h.2⟩⟩
@@ -176,18 +176,18 @@ section Matchings
 
 variable {V : Type*}
 
-/-- **Matching given by a partner map.** Let $G$ be a simple graph on a vertex set $V$. A map
-$f : V \to V$ is the partner map of a matching of $G$ when $f(f(v)) = v$ for every vertex $v$ and
-$v$ is adjacent to $f(v)$ in $G$ for every vertex $v$ with $f(v) \ne v$. The edges $\{v, f(v)\}$
-with $f(v) \ne v$ then form a matching of $G$, and the fixed points of $f$ are the unmatched
-vertices. -/
+-- **Matching given by a partner map.** Let $G$ be a simple graph on a vertex set $V$. A map
+-- $f : V \to V$ is the partner map of a matching of $G$ when $f(f(v)) = v$ for every vertex $v$ and
+-- $v$ is adjacent to $f(v)$ in $G$ for every vertex $v$ with $f(v) \ne v$. The edges $\{v, f(v)\}$
+-- with $f(v) \ne v$ then form a matching of $G$, and the fixed points of $f$ are the unmatched
+-- vertices.
 structure IsMatchingMap (G : _root_.SimpleGraph V) (f : V → V) : Prop where
   invol : ∀ v, f (f v) = v
   adj : ∀ v, f v ≠ v → G.Adj v (f v)
 
-/-- **Pairwise edge-disjoint partner maps.** Let $V$ be a type and let $(f_i)_{i \in \iota}$ be a
-family of maps $f_i : V \to V$. The family is pairwise edge-disjoint when $f_i(v) \ne f_j(v)$ for
-all indices $i \ne j$ and all $v \in V$ with $f_i(v) \ne v$. -/
+-- **Pairwise edge-disjoint partner maps.** Let $V$ be a type and let $(f_i)_{i \in \iota}$ be a
+-- family of maps $f_i : V \to V$. The family is pairwise edge-disjoint when $f_i(v) \ne f_j(v)$ for
+-- all indices $i \ne j$ and all $v \in V$ with $f_i(v) \ne v$.
 def PairwiseEdgeDisjoint {ι : Type*} (f : ι → V → V) : Prop :=
   ∀ i j, i ≠ j → ∀ v, f i v ≠ v → f i v ≠ f j v
 
@@ -207,10 +207,10 @@ theorem IsMatchingMap.apply_ne_self (hf : IsMatchingMap G f) {v : V} (h : f v �
   rw [hf.invol]
   exact Ne.symm h
 
-/-- **Colour class as a partner map.** Let $H$ be a simple graph on a vertex set $V$, let $c$
-assign a colour in $K$ to every unordered pair of vertices, and let $i \in K$. The colour-$i$
-partner map of $c$ sends a vertex $v$ to a neighbour $w$ of $v$ in $H$ with $c(\{v, w\}) = i$ if
-such a neighbour exists (an arbitrary one if there are several), and to $v$ itself otherwise. -/
+-- **Colour class as a partner map.** Let $H$ be a simple graph on a vertex set $V$, let $c$
+-- assign a colour in $K$ to every unordered pair of vertices, and let $i \in K$. The colour-$i$
+-- partner map of $c$ sends a vertex $v$ to a neighbour $w$ of $v$ in $H$ with $c(\{v, w\}) = i$ if
+-- such a neighbour exists (an arbitrary one if there are several), and to $v$ itself otherwise.
 noncomputable def colorClassMap {K : Type*} (H : _root_.SimpleGraph V) (c : Sym2 V → K) (i : K)
     (v : V) : V :=
   open Classical in
@@ -245,12 +245,12 @@ private theorem colorClassMap_eq_self {i : K} {v : V} (h : ∀ w, H.Adj v w → 
     exact absurd hci (h _ hadj)
   · rfl
 
-/-- **Colour classes are matchings.** Let $H$ be a simple graph on a vertex set $V$ and let $c$
-assign a colour in $K$ to every unordered pair of vertices so that $c$ is a proper colouring of
-$H$: $c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$ in $H$. For a
-colour $i$, let $f_i$ send each vertex $v$ to a neighbour $w$ with $c(\{v, w\}) = i$ if there is
-one, and to $v$ otherwise. Then $f_i$ is the partner map of a matching of $H$: $f_i(f_i(v)) = v$
-for every $v$, and $v$ is adjacent to $f_i(v)$ whenever $f_i(v) \ne v$. -/
+-- **Colour classes are matchings.** Let $H$ be a simple graph on a vertex set $V$ and let $c$
+-- assign a colour in $K$ to every unordered pair of vertices so that $c$ is a proper colouring of
+-- $H$: $c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$ in $H$. For a
+-- colour $i$, let $f_i$ send each vertex $v$ to a neighbour $w$ with $c(\{v, w\}) = i$ if there is
+-- one, and to $v$ otherwise. Then $f_i$ is the partner map of a matching of $H$: $f_i(f_i(v)) = v$
+-- for every $v$, and $v$ is adjacent to $f_i(v)$ whenever $f_i(v) \ne v$.
 theorem isMatchingMap_colorClassMap (hc : IsProperSym2Coloring H c) (i : K) :
     IsMatchingMap H (colorClassMap H c i) := by
   refine ⟨fun v => ?_, fun v hv => (colorClassMap_spec hv).1⟩
@@ -273,7 +273,7 @@ finite index set with $|\kappa| \le d$ and let $(P_j)_{j \in \kappa}$ be maps $P
 are pairwise edge-disjoint perfect matchings of $G$: for all $j$ and $v$, $P_j(P_j(v)) = v$,
 $P_j(v) \ne v$ and $v$ is adjacent to $P_j(v)$, and $P_i(v) \ne P_j(v)$ whenever $i \ne j$.
 Suppose that for every edge $uw$ of $G$ with $u, w \in A$ or $u, w \notin A$ there is a $j$ with
-$P_j(u) = w$. Then $G$ has a proper edge colouring with $d$ colours: a map $c$ from the unordered
+$P_j(u) = w$. Then $G$ admits a proper edge colouring with $d$ colours: a map $c$ from the unordered
 pairs of vertices to $\{0, \dots, d-1\}$ with $c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$
 are both neighbours of $x$.
 

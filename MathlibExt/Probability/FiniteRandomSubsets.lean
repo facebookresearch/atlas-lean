@@ -114,7 +114,10 @@ let $f : \beta \to \alpha$ be injective on $B$, and let $m, t$ be real numbers w
 $m > 0$ and $t \ge 0$. Then
 
 $$\Pr\Bigl[|\{b \in B : f(b) \in R\}| - \sum_{b \in B} p(f(b)) \ge t\Bigr] \le
-\exp(-2t^2/m).$$ -/
+\exp(-2t^2/m).$$
+
+This is derived here from Mathlib's tail bound for sums of independent sub-Gaussian
+variables, with Hoeffding's lemma for the indicators. -/
 theorem measureReal_card_filter_sub_ge_le (p : α → I) (B : Finset β) (f : β → α)
     (hf : Set.InjOn f B) {m t : ℝ} (hm : (B.card : ℝ) ≤ m) (hm0 : 0 < m) (ht : 0 ≤ t) :
     (randomSubsetLaw p).real
@@ -145,7 +148,10 @@ let $f : \beta \to \alpha$ be injective on $B$, and let $m, t$ be real numbers w
 $m > 0$ and $t \ge 0$. Then
 
 $$\Pr\Bigl[\sum_{b \in B} p(f(b)) - |\{b \in B : f(b) \in R\}| \ge t\Bigr] \le
-\exp(-2t^2/m).$$ -/
+\exp(-2t^2/m).$$
+
+This is derived here from Mathlib's tail bound for sums of independent sub-Gaussian
+variables, with Hoeffding's lemma for the indicators. -/
 theorem measureReal_sub_card_filter_ge_le (p : α → I) (B : Finset β) (f : β → α)
     (hf : Set.InjOn f B) {m t : ℝ} (hm : (B.card : ℝ) ≤ m) (hm0 : 0 < m) (ht : 0 ≤ t) :
     (randomSubsetLaw p).real
@@ -178,9 +184,12 @@ let $f : \beta \to \alpha$ be injective on $B$, and let $m, t$ be real numbers w
 $m > 0$ and $t \ge 0$. Then
 
 $$\Pr\Bigl[\Bigl||\{b \in B : f(b) \in R\}| - \sum_{b \in B} p(f(b))\Bigr| \ge t\Bigr] \le
-2\exp(-2t^2/m)$$
+2\exp(-2t^2/m).$$
 
-(W. Hoeffding, J. Amer. Statist. Assoc. 58 (1963), Theorem 1 (not read; unverified)). -/
+This is derived here from the two one-sided bounds.
+
+Source: [W. Hoeffding, *Probability inequalities for sums of bounded random variables*
+(Theorem 1)][hoeffding1963probability] (not read; unverified). -/
 theorem measureReal_abs_card_filter_sub_ge_le (p : α → I) (B : Finset β) (f : β → α)
     (hf : Set.InjOn f B) {m t : ℝ} (hm : (B.card : ℝ) ≤ m) (hm0 : 0 < m) (ht : 0 ≤ t) :
     (randomSubsetLaw p).real
@@ -204,7 +213,8 @@ theorem measureReal_abs_card_filter_sub_ge_le (p : α → I) (B : Finset β) (f 
 /-- **Union bound.** Let $\mu$ be a probability measure on a measurable space $\Omega$, let $s$ be
 a finite index set, and let $A_i \subseteq \Omega$ for $i \in s$ be sets, measurable or not (a
 non-measurable set has its outer measure). If $\sum_{i \in s} \mu(A_i) < 1$, then some
-$\omega \in \Omega$ lies in no $A_i$ with $i \in s$. -/
+$\omega \in \Omega$ lies in no $A_i$ with $i \in s$. This is derived here from the subadditivity of
+the measure. -/
 theorem exists_forall_notMem_of_sum_lt_one {Ω ι : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (s : Finset ι) (A : ι → Set Ω)
     (h : ∑ i ∈ s, μ.real (A i) < 1) : ∃ ω, ∀ i ∈ s, ω ∉ A i := by

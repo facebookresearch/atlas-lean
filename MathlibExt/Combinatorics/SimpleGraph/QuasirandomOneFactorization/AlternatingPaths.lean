@@ -59,27 +59,27 @@ section Counts
 variable [Fintype V] [DecidableEq V] [Fintype ι] (G : _root_.SimpleGraph V) [DecidableRel G.Adj]
   (A : Finset V)
 
-/-- **Uncoloured inner degree.** Let $G$ be a simple graph on a finite vertex set $V$, let
-$A \subseteq V$, and let $(f_i)_{i \in \iota}$ be a family of maps $f_i : V \to V$ indexed by a
-finite set $\iota$ (the colour classes, given by partner maps). The uncoloured inner degree of a
-vertex $v$ is the number of neighbours $w$ of $v$ in $G$ on the same side of $A$ as $v$ ($v \in A$
-if and only if $w \in A$) such that $f_i(v) \ne w$ for every $i \in \iota$. -/
+-- **Uncoloured inner degree.** Let $G$ be a simple graph on a finite vertex set $V$, let
+-- $A \subseteq V$, and let $(f_i)_{i \in \iota}$ be a family of maps $f_i : V \to V$ indexed by a
+-- finite set $\iota$ (the colour classes, given by partner maps). The uncoloured inner degree of a
+-- vertex $v$ is the number of neighbours $w$ of $v$ in $G$ on the same side of $A$ as $v$
+-- ($v \in A$ if and only if $w \in A$) such that $f_i(v) \ne w$ for every $i \in \iota$.
 def freeDeg (f : ι → V → V) (v : V) : ℕ :=
   (univ.filter fun w => G.Adj v w ∧ (v ∈ A ↔ w ∈ A) ∧ ∀ i, f i v ≠ w).card
 
-/-- **Coloured cross degree.** Let $G$ be a simple graph on a finite vertex set $V$, let
-$A \subseteq V$, and let $(f_i)_{i \in \iota}$ be a family of maps $f_i : V \to V$ indexed by a
-finite set $\iota$. The coloured cross degree of a vertex $v$ is the number of neighbours $w$ of
-$v$ in $G$ on the other side of $A$ (exactly one of $v$ and $w$ lies in $A$) such that
-$f_i(v) = w$ for some $i \in \iota$. -/
+-- **Coloured cross degree.** Let $G$ be a simple graph on a finite vertex set $V$, let
+-- $A \subseteq V$, and let $(f_i)_{i \in \iota}$ be a family of maps $f_i : V \to V$ indexed by a
+-- finite set $\iota$. The coloured cross degree of a vertex $v$ is the number of neighbours $w$ of
+-- $v$ in $G$ on the other side of $A$ (exactly one of $v$ and $w$ lies in $A$) such that
+-- $f_i(v) = w$ for some $i \in \iota$.
 def crossColDeg (f : ι → V → V) (v : V) : ℕ :=
   (univ.filter fun w => G.Adj v w ∧ ¬ (v ∈ A ↔ w ∈ A) ∧ ∃ i, f i v = w).card
 
 end Counts
 
-/-- **Missing colours.** Let $(f_i)_{i \in \iota}$ be a family of maps $f_i : V \to V$ indexed by
-a finite set $\iota$. The number of colours missing at a vertex $v$ is the number of indices
-$i \in \iota$ with $f_i(v) = v$. -/
+-- **Missing colours.** Let $(f_i)_{i \in \iota}$ be a family of maps $f_i : V \to V$ indexed by
+-- a finite set $\iota$. The number of colours missing at a vertex $v$ is the number of indices
+-- $i \in \iota$ with $f_i(v) = v$.
 def missDeg [Fintype ι] [DecidableEq V] (f : ι → V → V) (v : V) : ℕ :=
   (univ.filter fun i => f i v = v).card
 

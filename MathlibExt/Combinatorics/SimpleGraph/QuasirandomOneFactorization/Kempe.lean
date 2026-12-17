@@ -69,24 +69,24 @@ section Counts
 variable [Fintype V] {K : Type*} [DecidableEq K] (H : _root_.SimpleGraph V) [DecidableRel H.Adj]
   (c : Sym2 V → K)
 
-/-- **Colour degree.** Let $H$ be a simple graph on a finite vertex set $V$ and let $c$ assign a
-colour in $K$ to every unordered pair of vertices. For a colour $l \in K$ and a vertex $v$, the
-colour-$l$ degree $d_l(v)$ is the number of neighbours $w$ of $v$ in $H$ with
-$c(\{v, w\}) = l$. -/
+-- **Colour degree.** Let $H$ be a simple graph on a finite vertex set $V$ and let $c$ assign a
+-- colour in $K$ to every unordered pair of vertices. For a colour $l \in K$ and a vertex $v$, the
+-- colour-$l$ degree $d_l(v)$ is the number of neighbours $w$ of $v$ in $H$ with
+-- $c(\{v, w\}) = l$.
 def colorDegree (l : K) (v : V) : ℕ :=
   (univ.filter fun w => H.Adj v w ∧ c s(v, w) = l).card
 
-/-- **Colour class size.** Let $H$ be a simple graph on a finite vertex set $V$ and let $c$
-assign a colour in $K$ to every unordered pair of vertices. For a colour $l \in K$, the number
-$e_l$ of edges of colour $l$ is the number of edges $e$ of $H$ with $c(e) = l$. -/
+-- **Colour class size.** Let $H$ be a simple graph on a finite vertex set $V$ and let $c$
+-- assign a colour in $K$ to every unordered pair of vertices. For a colour $l \in K$, the number
+-- $e_l$ of edges of colour $l$ is the number of edges $e$ of $H$ with $c(e) = l$.
 def colorCount (l : K) : ℕ :=
   (H.edgeFinset.filter fun e => c e = l).card
 
-/-- **Handshake lemma for one colour.** Let $H$ be a simple graph on a finite vertex set $V$,
-let $c$ assign a colour in $K$ to every unordered pair of vertices, and let $l \in K$. Write
-$d_l(v)$ for the number of neighbours $w$ of $v$ in $H$ with $c(\{v, w\}) = l$, and $e_l$ for the
-number of edges of $H$ of colour $l$. Then $\sum_{v \in V} d_l(v) = 2 e_l$. The colouring need
-not be proper. -/
+-- **Handshake lemma for one colour.** Let $H$ be a simple graph on a finite vertex set $V$,
+-- let $c$ assign a colour in $K$ to every unordered pair of vertices, and let $l \in K$. Write
+-- $d_l(v)$ for the number of neighbours $w$ of $v$ in $H$ with $c(\{v, w\}) = l$, and $e_l$ for the
+-- number of edges of $H$ of colour $l$. Then $\sum_{v \in V} d_l(v) = 2 e_l$. The colouring need
+-- not be proper.
 theorem sum_colorDegree (l : K) : ∑ v, colorDegree H c l v = 2 * colorCount H c l := by
   classical
   let Hl : _root_.SimpleGraph V :=
@@ -324,15 +324,15 @@ private theorem card_le_two_of_forall_reachable_of_degree_le_one [Fintype V]
   · rw [Finset.not_nonempty_iff_eq_empty.mp hA, Finset.card_empty]
     exact Nat.zero_le 2
 
-/-- **A Kempe change.** Let $H$ be a simple graph on a finite vertex set and let $c$ assign a
-colour in $K$ to every unordered pair of vertices so that $c$ is a proper colouring of $H$:
-$c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$ in $H$. For a colour
-$l$ let $e_l$ be the number of edges of $H$ of colour $l$ under $c$. If $e_j < e_i$ for colours
-$i, j \in K$, then there is a proper colouring $c'$ of $H$ by $K$, in the same sense, such that
-the numbers $e'_l$ of edges of colour $l$ under $c'$ satisfy $e'_i + 1 = e_i$, $e'_j = e_j + 1$
-and $e'_l = e_l$ for every colour $l$ other than $i$ and $j$.
-
-The proof swaps $i$ and $j$ on a component of the subgraph of edges coloured $i$ or $j$. -/
+-- **A Kempe change.** Let $H$ be a simple graph on a finite vertex set and let $c$ assign a
+-- colour in $K$ to every unordered pair of vertices so that $c$ is a proper colouring of $H$:
+-- $c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$ in $H$. For a colour
+-- $l$ let $e_l$ be the number of edges of $H$ of colour $l$ under $c$. If $e_j < e_i$ for colours
+-- $i, j \in K$, then there is a proper colouring $c'$ of $H$ by $K$, in the same sense, such that
+-- the numbers $e'_l$ of edges of colour $l$ under $c'$ satisfy $e'_i + 1 = e_i$, $e'_j = e_j + 1$
+-- and $e'_l = e_l$ for every colour $l$ other than $i$ and $j$.
+--
+-- The proof swaps $i$ and $j$ on a component of the subgraph of edges coloured $i$ or $j$.
 theorem exists_kempe_step [Fintype V] [DecidableRel H.Adj] (hc : IsProperSym2Coloring H c)
     {i j : K} (hlt : colorCount H c j < colorCount H c i) :
     ∃ c' : Sym2 V → K, IsProperSym2Coloring H c' ∧ colorCount H c' i + 1 = colorCount H c i ∧
@@ -628,12 +628,15 @@ both ends in $V \setminus A$. Suppose that
 $D = \sum_{v \in A} d_I(v)$ equals $\sum_{v \in V \setminus A} d_I(v)$, and let $k$ be a natural
 number larger than the maximum degree of $I$. Then there is a map $c$ from the unordered pairs of
 vertices to $\{0, \dots, k-1\}$ that is a proper colouring of $I$
-($c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$ in $I$) such that
-the following holds for every colour $l$. Writing $d_l(v)$ for the number of neighbours $w$ of $v$
+($c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$ in $I$) with the
+following property for every colour $l$. Writing $d_l(v)$ for the number of neighbours $w$ of $v$
 in $I$ with $c(\{v, w\}) = l$ and $\sigma_l = \sum_{v \in A} d_l(v)$, we have
 $\sigma_l = \sum_{v \in V \setminus A} d_l(v)$ and
 $2 \lfloor \lfloor D / 2 \rfloor / k \rfloor \le \sigma_l \le
-2 (\lfloor \lfloor D / 2 \rfloor / k \rfloor + 1)$. -/
+2 (\lfloor \lfloor D / 2 \rfloor / k \rfloor + 1)$.
+
+This is derived here: each side is coloured separately with the same equalized class sizes
+(`exists_isProperSym2Coloring_colorCount_eq`). -/
 theorem exists_balanced_isProperSym2Coloring (hside : ∀ u w, I.Adj u w → (u ∈ A ↔ w ∈ A))
     {k : ℕ} (hk : I.maxDegree < k)
     (hedge : ∑ v ∈ A, I.degree v = ∑ v ∈ Aᶜ, I.degree v) :

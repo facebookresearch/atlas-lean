@@ -44,10 +44,10 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Number of pairs at a vertex.** For sequences $(a_i)_{i \in \mathbb{N}}$ and
-$(b_i)_{i \in \mathbb{N}}$ of elements of a set $V$, a number $h \in \mathbb{N}$ and $v \in V$,
-the number of indices $i < h$ with $a_i = v$ or $b_i = v$, that is, the number of the pairs
-$(a_i, b_i)$, $i < h$, that contain $v$. -/
+-- **Number of pairs at a vertex.** For sequences $(a_i)_{i \in \mathbb{N}}$ and
+-- $(b_i)_{i \in \mathbb{N}}$ of elements of a set $V$, a number $h \in \mathbb{N}$ and $v \in V$,
+-- the number of indices $i < h$ with $a_i = v$ or $b_i = v$, that is, the number of the pairs
+-- $(a_i, b_i)$, $i < h$, that contain $v$.
 def pairCount (a b : ℕ → V) (h : ℕ) (v : V) : ℕ :=
   ((range h).filter fun i => a i = v ∨ b i = v).card
 
@@ -61,8 +61,13 @@ with $\sum_{u \in V} f(u)$ even and $2 f(v) \le \sum_{u \in V} f(u)$ for every $
 there are $h \in \mathbb{N}$ with $2h = \sum_{u \in V} f(u)$ and pairs $(a_i, b_i)$, $i < h$,
 of elements of $V$ with $a_i \ne b_i$, such that every $v \in V$ lies in exactly $f(v)$ of the
 pairs: $f(v)$ is the number of $i < h$ with $a_i = v$ or $b_i = v$. In other words, $f$ is the
-degree sequence of a loopless multigraph on $V$ with $h$ edges (S. L. Hakimi, *On the degrees of
-the vertices of a directed graph*, J. Franklin Inst. 279 (1965) (not read; unverified)). -/
+degree sequence of a loopless multigraph on $V$ with $h$ edges.
+
+The proof is derived here. Glock, Kühn and Osthus state the result as their Theorem 7.1 and
+attribute it to S. L. Hakimi.
+
+Source: [S. Glock, D. Kühn and D. Osthus, *Optimal path and cycle decompositions of dense
+quasirandom graphs* (Theorem 7.1)][glock2016optimal]. -/
 theorem exists_pairs_of_even_sum [Fintype V] [Nonempty V] (f : V → ℕ)
     (heven : Even (∑ v, f v)) (hmax : ∀ v, 2 * f v ≤ ∑ v, f v) :
     ∃ (h : ℕ) (a b : ℕ → V), 2 * h = ∑ v, f v ∧ (∀ i < h, a i ≠ b i) ∧
@@ -356,13 +361,13 @@ private theorem card_filter_mem_pairUnion {a b : ℕ → V} {col : ℕ → ℕ} 
     · exact Or.inl h'.symm
     · exact Or.inr h'.symm
 
-/-- **Even sets realising a deficiency sequence.** Let $V$ be a finite nonempty set, let
-$M, C \in \mathbb{N}$ with $C > 0$, and let $f : V \to \mathbb{N}$ be a function with
-$\sum_{u \in V} f(u)$ even and, for every $v \in V$, $f(v) \le M$ and
-$2 f(v) \le \sum_{u \in V} f(u)$. Then there are $k \in \mathbb{N}$ with $k \ge 1$ and
-$2Ck \le 2C(2M + 1) + \sum_{u \in V} f(u)$, and subsets $U_j \subseteq V$ for $j \in \mathbb{N}$,
-each of even size at most $2C$, such that every $v \in V$ lies in exactly $f(v)$ of the sets
-$U_0, \dots, U_{k-1}$. -/
+-- **Even sets realising a deficiency sequence.** Let $V$ be a finite nonempty set, let
+-- $M, C \in \mathbb{N}$ with $C > 0$, and let $f : V \to \mathbb{N}$ be a function with
+-- $\sum_{u \in V} f(u)$ even and, for every $v \in V$, $f(v) \le M$ and
+-- $2 f(v) \le \sum_{u \in V} f(u)$. Then there are $k \in \mathbb{N}$ with $k \ge 1$ and
+-- $2Ck \le 2C(2M + 1) + \sum_{u \in V} f(u)$, and subsets $U_j \subseteq V$ for $j \in \mathbb{N}$,
+-- each of even size at most $2C$, such that every $v \in V$ lies in exactly $f(v)$ of the sets
+-- $U_0, \dots, U_{k-1}$.
 theorem exists_sets_of_even_sum [Fintype V] [Nonempty V] (f : V → ℕ) (M C : ℕ) (hC : 0 < C)
     (hfM : ∀ v, f v ≤ M) (heven : Even (∑ v, f v)) (hmax : ∀ v, 2 * f v ≤ ∑ v, f v) :
     ∃ (k : ℕ) (U : ℕ → Finset V), 1 ≤ k ∧ k * (2 * C) ≤ (2 * M + 1) * (2 * C) + ∑ v, f v ∧

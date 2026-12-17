@@ -80,7 +80,7 @@ $|C| \ge 7 \delta n$, and for every vertex $w$ let $C_w \subseteq K$ be a finite
 (ii) some vertex set $U$ with $|U| \le \delta n$ meets every edge of $G$;
 (iii) $|C_w| \le \delta n$ for every vertex $w$;
 (iv) $|\{w \in V : c \in C_w\}| \le \delta n$ for every colour $c \in K$.
-Then there is a map $\varphi$ from the subsets of $V$ to $K$ that is a proper edge colouring of
+Then there is a map $\varphi$ from the subsets of $V$ to $K$ that properly colours the edges of
 $G$ (distinct edges sharing a vertex get distinct colours) with
 $\varphi(uv) \in C \setminus (C_u \cup C_v)$ for every edge $uv$.
 

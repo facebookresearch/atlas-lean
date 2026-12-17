@@ -209,15 +209,15 @@ section Extension
 
 variable {G : _root_.SimpleGraph V}
 
-/-- **Completing a matching.** Let $G$ be a simple graph on a vertex set $V$ and let
-$g : V \to V$ be the partner map of a matching of $G$: $g(g(v)) = v$ for every $v$, and $v$ is
-adjacent to $g(v)$ whenever $g(v) \ne v$. Let $X, Y \subseteq V$ be disjoint finite sets with
-$|X| = |Y|$ such that $g(v) = v$ if and only if $v \in X \cup Y$. Let $P$ be a binary relation
-on $V$ such that $P(x, y)$ implies that $x$ is adjacent to $y$, and let $h : X \to V$ be
-injective with $h(x) \in Y$ and $P(x, h(x))$ for every $x \in X$. Then there is a partner map
-$F$ of a matching of $G$ with $F(v) \ne v$ for every $v$ (a perfect matching) such that
-$F(v) = g(v)$ whenever $g(v) \ne v$, $F(x) \in Y$ and $P(x, F(x))$ for every $x \in X$, and
-$F(y) \in X$ and $P(F(y), y)$ for every $y \in Y$. -/
+-- **Completing a matching.** Let $G$ be a simple graph on a vertex set $V$ and let
+-- $g : V \to V$ be the partner map of a matching of $G$: $g(g(v)) = v$ for every $v$, and $v$ is
+-- adjacent to $g(v)$ whenever $g(v) \ne v$. Let $X, Y \subseteq V$ be disjoint finite sets with
+-- $|X| = |Y|$ such that $g(v) = v$ if and only if $v \in X \cup Y$. Let $P$ be a binary relation
+-- on $V$ such that $P(x, y)$ implies that $x$ is adjacent to $y$, and let $h : X \to V$ be
+-- injective with $h(x) \in Y$ and $P(x, h(x))$ for every $x \in X$. Then there is a partner map
+-- $F$ of a matching of $G$ with $F(v) \ne v$ for every $v$ (a perfect matching) such that
+-- $F(v) = g(v)$ whenever $g(v) \ne v$, $F(x) \in Y$ and $P(x, F(x))$ for every $x \in X$, and
+-- $F(y) \in X$ and $P(F(y), y)$ for every $y \in Y$.
 theorem exists_perfect_extension {g : V → V} (hg : IsMatchingMap G g) (X Y : Finset V)
     (hdisj : Disjoint X Y) (hfix : ∀ v, g v = v ↔ v ∈ X ∨ v ∈ Y) (hXY : X.card = Y.card)
     (P : V → V → Prop) (hPadj : ∀ x y, P x y → G.Adj x y)
@@ -647,7 +647,7 @@ numbers. Suppose that
   $e(S, S') > (D_0 + 1 + T)|S|$, and if $|S| > \delta_0$ and $|S'| > \delta_0$ then
   $e(S, S') > (D_0 + 2T + 2)|S'|$.
 
-Then $G$ has a proper edge colouring with $d$ colours: a map $c$ from the unordered pairs of
+Then $G$ admits a proper edge colouring with $d$ colours: a map $c$ from the unordered pairs of
 vertices to $\{0, \dots, d-1\}$ with $c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both
 neighbours of $x$.
 
