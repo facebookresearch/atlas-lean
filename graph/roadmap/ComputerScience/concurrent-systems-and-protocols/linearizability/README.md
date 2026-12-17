@@ -15,3 +15,7 @@
 - [Rt Before](rt-before.md)
 - [Linearizable of forall proj](linearizable-of-forall-proj.md)
 - [Linearizable iff forall proj](linearizable-iff-forall-proj.md)
+- [Commutation closure for quiescent sequential consistency](qsc-commutation-closure.md)
+- [Encoding letters by process-tagged operation pairs](qsc-letter-pair-encoding.md)
+- [Equal decoded projections detect Post correspondence solutions](qsc-pcp-equal-projections.md)
+- [The comparison language's closure detects unequal projections](qsc-unequal-projections-closure.md)
