@@ -78,6 +78,24 @@ private theorem eq_C_coeff_mul_nodal_of_eval_eq_zero (S : Finset ℤ) {q : ℚ[X
   · rw [eval_sub, eval_mul, eval_C, Lagrange.eval_nodal_at_node hz, mul_zero, sub_zero]
     exact hS z hz
 
+/-- Let `f : ℤ → ℤ` and let `S ⊆ T` be finite sets of integers with `|T| = |S| + 1`. Then the
+interpolation polynomials of `f` on `T` and on `S` satisfy `f_T = f_S + c ∏_{z ∈ S} (x - z)`,
+where `c` is the coefficient of `x^{|S|}` in `f_T`. -/
+private theorem interpolationPoly_eq_add_C_coeff_mul_nodal (S T : Finset ℤ) (f : ℤ → ℤ)
+    (hsub : S ⊆ T) (hcard : T.card = S.card + 1) :
+    interpolationPoly T f = interpolationPoly S f +
+      C ((interpolationPoly T f).coeff S.card) * Lagrange.nodal S (fun z : ℤ => (z : ℚ)) := by
+  have hdeg_T := degree_interpolationPoly_lt T f
+  rw [hcard] at hdeg_T
+  have hdeg_S := degree_interpolationPoly_lt S f
+  have hdiff : (interpolationPoly T f - interpolationPoly S f).degree < ↑(S.card + 1) := by
+    rw [← mem_degreeLT] at hdeg_T hdeg_S ⊢
+    exact Submodule.sub_mem _ hdeg_T (degreeLT_mono (Nat.le_succ _) hdeg_S)
+  have h := eq_C_coeff_mul_nodal_of_eval_eq_zero S hdiff fun z hz => by
+    rw [eval_sub, eval_interpolationPoly f (hsub hz), eval_interpolationPoly f hz, sub_self]
+  rw [coeff_sub, coeff_eq_zero_of_degree_lt hdeg_S, sub_zero, sub_eq_iff_eq_add'] at h
+  exact h
+
 /-- **Exchange formula for interpolation polynomials.** Let $f : \mathbb{Z} \to \mathbb{Z}$, and for
 a finite set $Y \subseteq \mathbb{Z}$ write $f_Y \in \mathbb{Q}[x]$ for the interpolation polynomial
 of $f$ on $Y$. Let $X \subseteq \mathbb{Z}$ be finite and $a, b \in \mathbb{Z} \setminus X$, and let
@@ -93,7 +111,7 @@ public theorem interpolationPoly_exchange (X : Finset ℤ) {a b : ℤ} (ha : a �
         ∏ z ∈ X, (Polynomial.X - C (z : ℚ)) := by
   rcases eq_or_ne a b with rfl | hab
   · simp
-  set P := interpolationPoly (insert a (insert b X)) f with hP
+  set P := interpolationPoly (insert a (insert b X)) f
   set c := P.coeff (X.card + 1)
   have hcard : (insert a (insert b X)).card = X.card + 1 + 1 := by
     rw [Finset.card_insert_of_notMem (by simp [hab, ha]), Finset.card_insert_of_notMem hb]
@@ -102,26 +120,12 @@ public theorem interpolationPoly_exchange (X : Finset ℤ) {a b : ℤ} (ha : a �
       P = interpolationPoly (insert d X) f +
         C c * ((Polynomial.X - C (d : ℚ)) * ∏ z ∈ X, (Polynomial.X - C (z : ℚ))) := by
     intro d hd hdX
-    have hdeg_d := degree_interpolationPoly_lt (insert d X) f
-    rw [Finset.card_insert_of_notMem hdX] at hdeg_d
-    have hdeg_P := degree_interpolationPoly_lt (insert a (insert b X)) f
-    rw [hcard] at hdeg_P
-    have h := eq_C_coeff_mul_nodal_of_eval_eq_zero (insert d X)
-      (q := P - interpolationPoly (insert d X) f) ?_ ?_
-    · rw [Finset.card_insert_of_notMem hdX, coeff_sub,
-        coeff_eq_zero_of_degree_lt hdeg_d, sub_zero, Lagrange.nodal_insert_eq_nodal hdX] at h
-      rw [sub_eq_iff_eq_add'] at h
-      exact h
-    · rw [Finset.card_insert_of_notMem hdX]
-      rw [← mem_degreeLT] at hdeg_d hdeg_P ⊢
-      exact Submodule.sub_mem _ hdeg_P (degreeLT_mono (Nat.le_succ _) hdeg_d)
-    · intro z hz
-      rw [eval_sub, hP, eval_interpolationPoly f (Finset.mem_of_subset ?_ hz),
-        eval_interpolationPoly f hz, sub_self]
-      intro y hy
-      rcases Finset.mem_insert.mp hy with rfl | hy
-      · exact hd
-      · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hy)
+    have hsub : insert d X ⊆ insert a (insert b X) :=
+      Finset.insert_subset hd ((Finset.subset_insert b X).trans (Finset.subset_insert a _))
+    have h := interpolationPoly_eq_add_C_coeff_mul_nodal (insert d X) _ f hsub
+      (by rw [hcard, Finset.card_insert_of_notMem hdX])
+    rw [Finset.card_insert_of_notMem hdX, Lagrange.nodal_insert_eq_nodal hdX] at h
+    exact h
   have hA := key a (Finset.mem_insert_self _ _) ha
   have hB := key b (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)) hb
   rw [C_mul, C_sub]
@@ -189,21 +193,12 @@ public theorem lipSubring_newton_series {U : Set ℤ} (σ : ℕ ≃ U) :
     have haCoeff (k : ℕ) : (a k : ℚ) = (P (k + 1)).coeff k := by
       rw [← hQ (k + 1), coeff_map]
       rfl
-    -- A successive difference vanishes on the earlier nodes and has degree at most k.
+    -- Consecutive interpolants agree on the earlier nodes and differ by one Newton term.
     have hstep (k : ℕ) : P (k + 1) = P k +
         C (a k : ℚ) * ∏ i ∈ Finset.range k, (X - C (z i : ℚ)) := by
-      have hdiff : (P (k + 1) - P k).degree < ↑((S k).card + 1) := by
-        rw [hcard, ← mem_degreeLT]
-        exact Submodule.sub_mem _ (mem_degreeLT.mpr (hdeg (k + 1)))
-          (degreeLT_mono (Nat.le_succ k) (mem_degreeLT.mpr (hdeg k)))
-      have hvanish : ∀ x ∈ S k, (P (k + 1) - P k).eval (x : ℚ) = 0 := by
-        intro x hx
-        obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
-        have hik := Finset.mem_range.mp hi
-        rw [eval_sub, heval (k + 1) i (Nat.lt_succ_of_lt hik), heval k i hik, sub_self]
-      have h := eq_C_coeff_mul_nodal_of_eval_eq_zero (S k) hdiff hvanish
-      rw [hcard, coeff_sub, coeff_eq_zero_of_degree_lt (hdeg k), sub_zero, ← haCoeff,
-        sub_eq_iff_eq_add', Lagrange.nodal_eq] at h
+      have h := interpolationPoly_eq_add_C_coeff_mul_nodal (S k) (S (k + 1)) g
+        (Finset.image_subset_image (Finset.range_mono (Nat.le_succ k))) (by simp only [hcard])
+      rw [hcard, ← haCoeff, Lagrange.nodal_eq] at h
       simpa only [S, Finset.prod_image hz.injOn] using h
     have hpartial (k : ℕ) : P k = ∑ j ∈ Finset.range k,
         C (a j : ℚ) * ∏ i ∈ Finset.range j, (X - C (z i : ℚ)) := by

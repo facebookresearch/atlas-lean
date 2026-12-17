@@ -270,45 +270,32 @@ lemma tfc_distinctArmEnds_of_subsingleton (ω : ConfigSpace (Sym2 (Site d))) (n 
   · intro x hxbox htri y hybox htriy _
     exact hsub x y hxbox htri hybox htriy
 
+/-- The box `B_0` consists of the origin alone. -/
+private lemma tfc_mem_box_zero_iff {x : Site d} : x ∈ box d 0 ↔ x = 0 := by
+  simp [mem_box, funext_iff]
+
 lemma tfc_residue_zero_iff_no_origin_trif (ω : ConfigSpace (Sym2 (Site d))) :
     tfc_BoundaryArmInjection ω 0 ↔ ¬ IsTrifurcation d ω 0 := by
   classical
   constructor
   · rintro ⟨φ, hmaps, _⟩ htri0
-    have h0box : (0 : Site d) ∈ box d 0 := by
-      rw [mem_box]; intro i; rw [show (0 : Site d) i = 0 from rfl]; simp
-    have hmem := hmaps 0 h0box htri0
+    have hmem := hmaps 0 (tfc_mem_box_zero_iff.mpr rfl) htri0
     rw [vertexBoundary] at hmem
     simp only [Nat.zero_sub, Set.mem_sdiff] at hmem
     exact hmem.2 hmem.1
   · intro h0
-    have hx0 : ∀ x : Site d, x ∈ box d 0 → x = 0 := by
-      intro x hxbox
-      funext i; have := (mem_box.mp hxbox) i
-      rw [show (0 : Site d) i = 0 from rfl]; omega
     refine ⟨fun _ => 0, ?_, ?_⟩
     · intro x hxbox htri
-      exact absurd ((hx0 x hxbox) ▸ htri) h0
+      exact absurd (tfc_mem_box_zero_iff.mp hxbox ▸ htri) h0
     · intro x hxbox htri y _ _ _
-      exact absurd ((hx0 x hxbox) ▸ htri) h0
+      exact absurd (tfc_mem_box_zero_iff.mp hxbox ▸ htri) h0
 
 lemma tfc_Tcount_zero_le_boundary_iff (ω : ConfigSpace (Sym2 (Site d))) :
     Tcount d ω 0 ≤ boxSV_boundaryCard d 0 ↔ ¬ IsTrifurcation d ω 0 := by
   classical
   rw [tfc_boundaryCard_zero, Nat.le_zero, ← tfc_trifFinset_card, Finset.card_eq_zero,
     tfc_trifFinset, Finset.filter_eq_empty_iff]
-  constructor
-  · intro h htri0
-    have h0box : (0 : Site d) ∈ boxFinsetBK d 0 := by
-      rw [boxFinsetBK, Set.Finite.mem_toFinset, mem_box]; intro i
-      rw [show (0 : Site d) i = 0 from rfl]; simp
-    exact h h0box htri0
-  · intro h0 x hxbox
-    rw [boxFinsetBK, Set.Finite.mem_toFinset] at hxbox
-    have hx0 : x = 0 := by
-      funext i; have := (mem_box.mp hxbox) i
-      rw [show (0 : Site d) i = 0 from rfl]; omega
-    exact hx0 ▸ h0
+  simp only [boxFinsetBK, Set.Finite.mem_toFinset, tfc_mem_box_zero_iff, forall_eq]
 
 lemma tfc_trifurcation_prob_eq_zero (μ : Measure (ConfigSpace (Sym2 (Site d))))
     [IsProbabilityMeasure μ]
@@ -423,24 +410,25 @@ lemma tfc_line_step {i₀ : Fin d} {x z v : Site d} {j : ℤ}
   · right
     rw [h2, eq_sub_of_add_eq h1.symm, add_sub_assoc, ← Pi.single_sub]
 
+/-- If a predicate `P` passes from each vertex to its neighbours in `G` and `P` holds at `u`,
+then `P` holds at every vertex reachable from `u` in `G`. -/
+private lemma tfc_reachable_preserves {V : Type*} {G : SimpleGraph V} (P : V → Prop)
+    (hstep : ∀ u v, G.Adj u v → P u → P v) {u v : V} (huv : G.Reachable u v) (hu : P u) :
+    P v := by
+  let H : G.Subgraph := (⊤ : G.Subgraph).induce {w | P w}
+  change v ∈ H.verts
+  exact huv.mem_subgraphVerts (H := H) (fun a ha b hab => ⟨ha, hstep a b hab ha, hab⟩) hu
+
 lemma tfc_line_on_line (i₀ : Fin d) (x : Site d) {m : ℤ} {y : Site d}
     (h : Connected d (tfc_lineConfig i₀) (x + Pi.single i₀ m) y) :
     ∃ j : ℤ, y = x + Pi.single i₀ j := by
-  obtain ⟨w⟩ := h
-  suffices ∀ {u v : Site d} (w : (openSubgraph d (tfc_lineConfig i₀)).Walk u v),
-      (∃ j : ℤ, u = x + Pi.single i₀ j) → ∃ j : ℤ, v = x + Pi.single i₀ j from this w ⟨m, rfl⟩
-  intro u v w
-  induction w with
-  | nil => exact id
-  | cons hadj _ ih =>
-    rintro ⟨j, rfl⟩
-    apply ih
-    obtain ⟨_, hopen⟩ := hadj
-    simp only [tfc_lineConfig, decide_eq_true_eq] at hopen
-    obtain ⟨z, hz⟩ := hopen
-    rcases tfc_line_step hz with h | h
-    · exact ⟨_, h⟩
-    · exact ⟨_, h⟩
+  refine tfc_reachable_preserves (fun v => ∃ j : ℤ, v = x + Pi.single i₀ j) ?_ h ⟨m, rfl⟩
+  rintro _ v ⟨_, hopen⟩ ⟨j, rfl⟩
+  simp only [tfc_lineConfig, decide_eq_true_eq] at hopen
+  obtain ⟨z, hz⟩ := hopen
+  rcases tfc_line_step hz with h | h
+  · exact ⟨_, h⟩
+  · exact ⟨_, h⟩
 
 lemma tfc_line_point_injective (i₀ : Fin d) (x : Site d) :
     Function.Injective (fun j : ℤ => x + Pi.single i₀ j) :=
@@ -471,32 +459,25 @@ lemma tfc_removeSite_center_isolated (ω : ConfigSpace (Sym2 (Site d))) {x y : S
 lemma tfc_line_removeSite_sides (i₀ : Fin d) (x : Site d) :
     ¬ Connected d (removeSite x (tfc_lineConfig i₀))
       (x + Pi.single i₀ (-1)) (x + Pi.single i₀ 1) := by
-  rintro ⟨w⟩
-  suffices ∀ {u v : Site d}
-      (w : (openSubgraph d (removeSite x (tfc_lineConfig i₀))).Walk u v),
+  intro hconn
+  suffices hstep : ∀ u v, (openSubgraph d (removeSite x (tfc_lineConfig i₀))).Adj u v →
       (∃ j < 0, u = x + Pi.single i₀ j) → ∃ j < 0, v = x + Pi.single i₀ j by
-    obtain ⟨j, hj, hjeq⟩ := this w ⟨-1, by omega, rfl⟩
+    obtain ⟨j, hj, hjeq⟩ := tfc_reachable_preserves _ hstep hconn ⟨-1, by omega, rfl⟩
     have : (1 : ℤ) = j := tfc_line_point_injective i₀ x hjeq
     omega
-  intro u v w
-  induction w with
-  | @cons a v' c hadj _ ih =>
-    rintro ⟨j, hj, rfl⟩
-    apply ih
-    obtain ⟨_, hopen⟩ := hadj
-    by_cases hmem : x ∈ s(x + Pi.single i₀ j, v')
-    · rw [removeSite_apply_of_mem hmem] at hopen; exact absurd hopen Bool.false_ne_true
-    · rw [removeSite, ite_eq_right hmem] at hopen
-      simp only [tfc_lineConfig, decide_eq_true_eq] at hopen
-      obtain ⟨z, hz⟩ := hopen
-      rcases tfc_line_step hz with h | h
-      · refine ⟨j + 1, ?_, h⟩
-        have : j + 1 ≠ 0 := by
-          intro h0; apply hmem; rw [h, h0, Pi.single_zero, add_zero]
-          exact Sym2.mem_mk_right _ _
-        omega
-      · exact ⟨j - 1, by omega, h⟩
-  | nil => exact id
+  rintro _ v' ⟨_, hopen⟩ ⟨j, hj, rfl⟩
+  by_cases hmem : x ∈ s(x + Pi.single i₀ j, v')
+  · rw [removeSite_apply_of_mem hmem] at hopen; exact absurd hopen Bool.false_ne_true
+  · rw [removeSite, ite_eq_right hmem] at hopen
+    simp only [tfc_lineConfig, decide_eq_true_eq] at hopen
+    obtain ⟨z, hz⟩ := hopen
+    rcases tfc_line_step hz with h | h
+    · refine ⟨j + 1, ?_, h⟩
+      have : j + 1 ≠ 0 := by
+        intro h0; apply hmem; rw [h, h0, Pi.single_zero, add_zero]
+        exact Sym2.mem_mk_right _ _
+      omega
+    · exact ⟨j - 1, by omega, h⟩
 
 /-- In `tfc_lineConfig i₀` every site is a trifurcation in the sense of `IsTrifurcation`: the
 site itself and its two neighbours on its line are separated once the site is removed. -/

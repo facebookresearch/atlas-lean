@@ -9,8 +9,7 @@ pass, which workflow runs each, and what a pull request skips: [GitHub CI](../do
 | `test_scripts.sh` | the script tests that need only the standard library | `bash scripts/test_scripts.sh` |
 | [`checks/`](checks/) | what `check.sh` runs, and the Source diagnostics and Public references checks | `check_health.sh`, `check_diagnostics.sh`, `check_declaration_collisions.sh`, `check_axioms.sh`, `check_public_references.py` |
 | [`graph/`](graph/) | the graph's tools: sync with the Lean, graph-sync batches, page, card and map checks, the task picker | `sync_wiki.py`, `graph_batch.py`, `check_pages.py`, `cards.py`, `card_moves.py`, `regroup_folder.py`, `next_task.py` |
-| [`website/`](website/) | the website build | |
-| [`landing/`](landing/) | landing pull requests | `preflight.py`, `merged_list.py` |
+| [`landing/`](landing/) | landing pull requests: the queue's preflight, merge areas | `preflight.py`, `merge_areas.py`, `merged_list.py` |
 | [`bump/`](bump/) | Lean and Mathlib bumps | |
 | `ci_scope.py` | which of CI's checks a pull request needs | run by the workflows |
 | `check_copyright.py`, `check_lake_surface.py` | the copyright headers; the Lake surface and its pins | run by `check.sh` |
@@ -23,13 +22,14 @@ card move ledger (`card-moves.jsonl` and `card-moves.d/`), `mathlib-moves.d/`, `
 ## Temporary shims
 
 `card_moves.py` and `cards.py`, at the root of `scripts/`, run `graph/card_moves.py` and `graph/cards.py` with the same
-arguments, because CI and Blueprint Pages still call these paths. New code uses the new paths; the two shims go once
-the workflows have moved.
+arguments, for callers that still use these paths. New code uses the new paths; the two shims go in a later
+change.
 
 ## Running the checks
 
 `scripts/check.sh preflight` runs the quick checks: the layout, the shell syntax of every script, `test_scripts.sh`,
-the library policy (`checks/check_health.sh`) and the copyright headers. `scripts/check.sh build` builds the libraries,
+the library policy (`checks/check_health.sh`), the import policy (`checks/import_policy.py`) and the copyright
+headers. `scripts/check.sh build` builds the libraries,
 then checks their compiler diagnostics, that all their modules load together, and the compiled trust and dependency
 policy. With no argument, it runs both. Every check runs and every failure is reported.
 
@@ -45,6 +45,6 @@ and import its module where the other was used, or make a declaration that only 
 ## Tests
 
 Each script's tests sit beside it, as `test_<name>.py`; one file runs with
-`python3 -m unittest discover -s scripts/<folder> -p test_<name>.py`. The graph and website tests need AutoformBot
-(`autoform/`, in its locked environment: `uv run --locked --project autoform`) and the site's Python packages; the
-Blueprint Pages workflow runs them from the root, as `python -m unittest scripts.graph.test_sync_wiki` and so on.
+`python3 -m unittest discover -s scripts/<folder> -p test_<name>.py`. The graph tests need AutoformBot (`autoform/`,
+in its locked environment: `uv run --locked --project autoform`); CI's `check the graph` runs them from the root, as
+`python -m unittest scripts.graph.test_sync_wiki` and so on.
