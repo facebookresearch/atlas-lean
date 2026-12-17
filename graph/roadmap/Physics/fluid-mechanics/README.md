@@ -3,7 +3,7 @@
 Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, Bernoulli's theorem, Stokes settling, and continuum models of traffic flow with their shocks. Rotating and stratified flows of the ocean and atmosphere, water waves and open-channel hydraulics are under Earth Science. Start with the [fluid dynamics curriculum](reynolds-transport-theorem/fluid-dynamics-curriculum.md) for the undergraduate and graduate reading sequence.
 
 - [Bernoulli's theorem along a streamline](bernoulli-s-theorem-along-a-streamline/README.md)
-- [Blade-element momentum theory](blade-element-momentum-theory/README.md)
+- [Aerodynamics and turbomachinery](aerodynamics-and-turbomachinery/README.md)
 - [Hydrostatics](hydrostatics/README.md)
 - [Laminar boundary layers](laminar-boundary-layers/README.md)
 - [Compressible flow and shock waves](compressible-flow-and-shock-waves/README.md)
@@ -12,11 +12,9 @@ Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, B
 - [Filtration and sedimentation](filtration-and-sedimentation/README.md)
 - [Flow in porous media](flow-in-porous-media/README.md)
 - [Reynolds transport theorem](reynolds-transport-theorem/README.md)
-- [Thin-airfoil theory](thin-airfoil-theory/README.md)
 - [Thin-film lubrication](thin-film-lubrication/README.md)
 - [Two-phase flow in porous media](two-phase-flow-in-porous-media/README.md)
 
 - [Effective incompressible transport](effective-incompressible-transport/README.md)
 - [Ensemble-averaged momentum: the exact mean momentum equation](ensemble-averaged-momentum-the-exact-mean-moment/README.md)
-- [Turbomachine rotors and actuator disks](rotor-ports/README.md)
 - [Rotational fluid motion](rotational-fluid-motion/README.md)
