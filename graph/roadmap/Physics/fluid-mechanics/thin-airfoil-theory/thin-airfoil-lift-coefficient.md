@@ -30,6 +30,7 @@ most $\pi\lvert\alpha\rvert^3/3$, is on the page
 ## Depends on
 
 - [Fourier-series solution of the thin-airfoil equation](fourier-solution-of-the-thin-airfoil-equation.md)
+- [Thin-airfoil boundary-value problem](thin-airfoil-boundary-problem.md): the circulation $\Gamma$ of the sheet
 
 ## Proof depends on
 
