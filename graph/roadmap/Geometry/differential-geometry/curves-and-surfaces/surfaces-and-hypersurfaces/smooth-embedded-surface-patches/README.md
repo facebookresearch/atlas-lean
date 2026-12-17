@@ -18,6 +18,7 @@ The articles describe regular surface charts, their tangent vectors and tangent 
 - [Squared speed in surface coordinates](surface-chart-squared-speed.md)
 - [A regular surface chart has a positive definite Gram matrix](regular-chart-gram-positive.md)
 - [Curve length in surface coordinates](surface-chart-curve-length.md)
+- [Almost every level of a smooth surface function is regular](almost-every-level-is-regular.md)
 - [Hypersurface volume from the unit normal](hypersurface-volume-from-unit-normal.md)
 - [Circle-product map for the normalized ring torus](ring-torus-product-map.md)
 - [Roman surface projection on antipodal classes](roman-surface-quotient-map.md)
