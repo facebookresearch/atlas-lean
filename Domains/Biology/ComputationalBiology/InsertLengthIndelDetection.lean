@@ -217,7 +217,13 @@ structure IsNullModel {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (K : Ω
   iIndepFun_L : iIndepFun L P
   indepFun_K : IndepFun K (fun ω i => L i ω) P
 
-private theorem measurable_meanLength {Ω : Type*} [MeasurableSpace Ω] {K : Ω → ℕ}
+/-- If the number `K` of spanning inserts and each real-valued insert length `L i` are
+measurable, their sample mean `meanLength K L` is measurable, with value zero when `K = 0`.
+
+Sources: Wendl and Wilson, *Statistical aspects of discerning indel-type structural variation
+via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Table 1 and The Sampling Problem
+(the mean of the spanning inserts). Measurability of the totalized mean is derived here. -/
+theorem measurable_meanLength {Ω : Type*} [MeasurableSpace Ω] {K : Ω → ℕ}
     {L : ℕ → Ω → ℝ} (hK : Measurable K) (hL : ∀ i, Measurable (L i)) :
     Measurable (meanLength K L) := by
   have hg : Measurable fun q : ℕ × Ω => (∑ i ∈ Finset.range q.1, L i q.2) / (q.1 : ℝ) :=
