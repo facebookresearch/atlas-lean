@@ -10,3 +10,7 @@
 ## Explicit coordinates for the ball
 
 - [The unit sphere in Lewy hypersurface coordinates](the-unit-sphere-in-lewy-hypersurface-coordinates.md)
+
+## Holomorphic extension from slices
+
+- [Holomorphic extension from an off-center ball section](holomorphic-extension-from-an-off-center-ball-section.md)
