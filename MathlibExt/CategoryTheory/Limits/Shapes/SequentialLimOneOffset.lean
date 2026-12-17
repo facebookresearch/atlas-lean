@@ -81,8 +81,10 @@ def sequentialOffsetZeroTowerIso (A : ℕᵒᵖ ⥤ C) : sequentialOffsetTower A
     have h : (sequentialOffsetIndex 0).map f ≫
         (sequentialOffsetZeroIndexComponent k).hom =
       (sequentialOffsetZeroIndexComponent m).hom ≫ f := Subsingleton.elim _ _
-    simpa only [Functor.map_comp] using
-      congrArg (fun g : op (0 + m.unop) ⟶ k => A.map g) h)
+    exact (A.map_comp ((sequentialOffsetIndex 0).map f)
+      (sequentialOffsetZeroIndexComponent k).hom).symm.trans
+      ((congrArg (fun g : op (0 + m.unop) ⟶ k => A.map g) h).trans
+        (A.map_comp (sequentialOffsetZeroIndexComponent m).hom f)))
 
 /-- Offset N+1 is the actual successor of the offset-N tower. -/
 def sequentialOffsetSuccTowerIso (A : ℕᵒᵖ ⥤ C) (N : ℕ) :
@@ -100,8 +102,11 @@ def sequentialOffsetSuccTowerIso (A : ℕᵒᵖ ⥤ C) (N : ℕ) :
         (sequentialOffsetSuccIndexComponent N k).hom =
       (sequentialOffsetSuccIndexComponent N m).hom ≫
         (sequentialOffsetIndex N).map (sequentialSuccessorIndex.map f) := Subsingleton.elim _ _
-    simpa only [Functor.map_comp] using
-      congrArg (fun g : op ((N + 1) + m.unop) ⟶ op (N + (k.unop + 1)) => A.map g) h)
+    exact (A.map_comp ((sequentialOffsetIndex (N + 1)).map f)
+      (sequentialOffsetSuccIndexComponent N k).hom).symm.trans
+      ((congrArg (fun g : op ((N + 1) + m.unop) ⟶ op (N + (k.unop + 1)) => A.map g) h).trans
+        (A.map_comp (sequentialOffsetSuccIndexComponent N m).hom
+          ((sequentialOffsetIndex N).map (sequentialSuccessorIndex.map f)))))
 
 /-- Arbitrary coefficient maps preserve the actual zero-offset comparison. -/
 theorem sequentialOffsetZeroTowerIso_naturality {A B : ℕᵒᵖ ⥤ C} (α : A ⟶ B) :
