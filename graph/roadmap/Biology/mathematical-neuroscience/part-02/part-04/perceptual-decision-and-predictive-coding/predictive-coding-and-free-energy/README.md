@@ -15,3 +15,4 @@ Hierarchical Gaussian generative models, Laplace free-energy minimization, preci
 - [Precision-matrix estimation via local covariance plasticity from free energy](precision-matrix-learning-from-free-energy.md)
 - [Monotone free-energy descent of variational EM inference and learning](variational-em-monotone-free-energy-descent.md)
 - [Equivalence of dynamic linear-Gaussian predictive coding and Kalman–Bucy filtering](dynamic-predictive-coding-and-kalman-filtering.md)
+- [One-step conditional mean and covariance under linear dynamics](linear-kalman-prediction-step.md)
