@@ -20,4 +20,6 @@ _Risk aversion rankings._ $V_h$ is _strictly more risk averse_ than $V_{h'}$ ($V
 
 ## Sources
 
-- D. Dillenberger and K. Rozen, "History-dependent risk attitude", *Journal of Economic Theory* 157 (2015), 445–477, <https://doi.org/10.1016/j.jet.2015.01.020>, Section 2 (Sections 2.1–2.4: multi-stage lotteries, history assignments (1), Definition 1, recursive certainty equivalent (2), threshold rules, Definition 2, exogenous and endogenous thresholds, Definition 3) and Section 3 (Definitions 4–7, Theorem 1), pp. 450–456.
+- D. Dillenberger and K. Rozen, "History-dependent risk attitude", *Journal of Economic Theory* 157 (2015), 445–477, <https://doi.org/10.1016/j.jet.2015.01.020>, Section 2 (Sections 2.1–2.4: multi-stage lotteries, history assignments (1), Definition 1, recursive certainty equivalent (2), threshold rules, Definition 2, exogenous and endogenous thresholds, Definition 3) and Section 3 (Definitions 4–7, Theorem 1). 450–456.
+    - The page reads monotonicity with respect to first-order stochastic dominance as strict, so that certainty equivalents are unique.
+    - The page reads the source's "for all $h, h'$" in Definition 5 as distinct histories.
