@@ -59,6 +59,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Combinatorics.Enumerative.DyckWord
 public import MathlibExt.Combinatorics.Enumerative.Avoid3214123
 public import MathlibExt.Combinatorics.Enumerative.Avoid2313124
+public import MathlibExt.Combinatorics.Enumerative.DirectedColumnPolyominoes
 public import MathlibExt.Combinatorics.NoncrossingPartition.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Algebra.Polynomial.Basic
@@ -198,21 +199,6 @@ theorem not_isIndecomposablePerm_one_two :
   intro h
   exact h 1 le_rfl (by norm_num) fun x hx => by simpa using hx
 
-/-- A directed column-convex polyomino, as a finite set of
-unit cells `(x, y) ∈ ℤ × ℤ` translated so that its source
-cell is the origin: it contains `(0, 0)`, every other cell
-has its south or west neighbour in the set (so it is built
-from `(0, 0)` by adding cells on the right or on top of
-existing cells), and every column is contiguous. Its area is
-its cardinality.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Section 5.1. -/
-def IsDCCPolyomino (S : Finset (ℤ × ℤ)) : Prop :=
-  (0, 0) ∈ S ∧ (∀ c ∈ S, c ≠ (0, 0) → (c.1, c.2 - 1) ∈ S ∨ (c.1 - 1, c.2) ∈ S) ∧
-    ∀ c ∈ S, ∀ d ∈ S, c.1 = d.1 → ∀ y : ℤ, c.2 ≤ y → y ≤ d.2 → (c.1, y) ∈ S
-
 /-- The single cell is the directed column-convex polyomino
 of area `1`.
 
@@ -289,16 +275,5 @@ theorem_wanted ncnn_equiv_avoid_321_3412 (n : ℕ) (hn : 1 ≤ n) :
     Nonempty ({P : Finpartition (Finset.univ : Finset (Fin n)) //
         IsNoncrossingNonnesting P} ≃
       {σ : Equiv.Perm (Fin n) // ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412})
-
-/-- **Proposition 12**: the directed column-convex
-polyominoes of area `n` (see `IsDCCPolyomino`) are in
-bijection with `Sₙ(231, 3124)`.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Proposition 12. -/
-theorem_wanted dccPolyomino_equiv_avoid_231_3124 (n : ℕ) (hn : 1 ≤ n) :
-    Nonempty ({S : Finset (ℤ × ℤ) // IsDCCPolyomino S ∧ S.card = n} ≃
-      {σ : Equiv.Perm (Fin n) // ¬ HasPattern σ pat231 ∧ ¬ HasPattern σ pat3124})
 
 end MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted
