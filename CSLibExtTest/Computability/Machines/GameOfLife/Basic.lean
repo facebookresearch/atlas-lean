@@ -33,6 +33,7 @@ example : localRule ![true, true, true, true, true, false, false, false, false] 
   decide
 
 #print axioms Cslib.Computability.GameOfLife.alive_globalTrans
+#print axioms Cslib.Computability.GameOfLife.translate_eq_vadd
 #print axioms Cslib.Computability.GameOfLife.step_translate
 #print axioms Cslib.Computability.GameOfLife.step_union_of_disjoint_influence
 #print axioms Cslib.Computability.GameOfLife.step_iUnion_of_pairwise_disjoint_influence

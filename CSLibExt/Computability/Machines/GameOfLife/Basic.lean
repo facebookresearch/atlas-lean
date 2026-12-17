@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Machines.CellularAutomaton
+public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Basic
@@ -31,6 +32,8 @@ cellular automaton has the same dynamics, with the central site as its first inp
 @[expose] public section
 
 namespace Cslib.Computability.GameOfLife
+
+open scoped Pointwise
 
 /-- A site of the unbounded integer plane, in the lattice convention of `CellularAutomaton`. -/
 abbrev Point := Fin 2 → ℤ
@@ -140,11 +143,20 @@ theorem alive_globalTrans (c : CellularAutomaton.Configuration 2 Bool) :
   ext p
   simp [CellularAutomaton.globalTrans, automaton, localRule, liveNeighbors_alive]
 
-/-- Translation of a configuration by an integer displacement. -/
+/-- Translation of a configuration by an integer displacement.
+
+This is the additive pointwise action `v +ᵥ s` on sets; `translate_eq_vadd`
+connects the predicate presentation used below to Mathlib's standard API. -/
 def translate (v : Point) (s : State) : State := {p | p - v ∈ s}
 
 @[simp] theorem mem_translate {v p : Point} {s : State} :
     p ∈ translate v s ↔ p - v ∈ s := Iff.rfl
+
+/-- Configuration translation is Mathlib's additive pointwise action on sets. -/
+theorem translate_eq_vadd (v : Point) (s : State) : translate v s = v +ᵥ s := by
+  ext p
+  rw [mem_translate, Set.mem_vadd_set_iff_neg_vadd_mem]
+  simp only [sub_eq_add_neg, vadd_eq_add, add_comm]
 
 /-- Translating a configuration preserves its neighbour counts at translated sites. -/
 theorem liveNeighbors_translate (v : Point) (s : State) (p : Point) :
