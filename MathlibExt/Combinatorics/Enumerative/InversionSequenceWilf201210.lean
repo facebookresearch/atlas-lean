@@ -12,7 +12,6 @@ public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSets
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.TakeWhile
 import Mathlib.Data.List.Triplewise
-import Mathlib.Tactic.FinCases
 
 /-!
 # Exchanging 201 and 210 in inversion sequences
