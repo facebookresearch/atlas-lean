@@ -14,11 +14,15 @@ The same paper revisits bounded coefficient synthesis, where the indeterminates 
 
 ## Proof depends on
 
-None.
+
+- [Coverability in a disjunction of threshold-automaton chains](threshold-matrix-coverability.md)
+- [Reducing non-negative coefficient synthesis to integer coefficient synthesis](threshold-coefficient-sign-reduction.md)
 
 ## Expansion
 
-The proof first shows the non-negative version undecidable by reduction from the validity of sentences $\forall \vec{x}\, \exists \vec{y}\, \bigvee_i (\bigwedge (x_j \mid y_k) \wedge \bigwedge A_l(\vec{x}, \vec{y}))$ of Presburger arithmetic with divisibility, with atomic Presburger formulas $A_l$; this fragment is undecidable by earlier work on synthesis for one-counter automata. The indeterminates play the universally quantified variables $\vec{x}$, the parameters and runs of an acyclic sketch guess the $\vec{y}$ and check the matrix, so that the sentence is false exactly when some assignment makes the target location uncoverable. A second reduction transfers the result from non-negative to arbitrary integer coefficients.
+The first reduction starts from validity of $\forall x\,\exists y\,\Phi(x,y)$ over $\mathbb N$, where $\Phi$ is a disjunction of conjunctions of atoms $x_j\mid y_k$ and atomic Presburger comparisons. The atom, chain, and matrix equivalences identify a fixed assignment to the coefficient indeterminates with a value of $x$, and a choice of parameters $t$ with a value of $y$. Once those automata are realized as instances of a single acyclic sketch, the matrix equivalence identifies falsity of the sentence with the existence of a non-negative assignment making the target uncoverable.
+
+The undecidability of validity for this precise natural-number fragment still needs primary proof support: Section 3.1 cites Pérez and Raha’s one-counter synthesis work and describes the adaptations to natural numbers and variable-only divisibility. The first reduction also needs to justify how the expressions $f(s,t)$ and $g(s,t)$ are represented in the coefficient slots of a single sketch before substitution, and to account for empty disjunctions or conjunctions if allowed by the input syntax. The chain proof uses the local monotonicity of Proposition 3.9: with the relevant parameters and counter fixed and the gadget’s process counts and total population increased, the same local step can be taken and preserves the comparison. The second reduction is backed by the sign-check page: a negative coefficient enables a direct move to the target, while non-negative assignments leave only the unguarded entry to the original sketch.
 
 ## Sources
 
