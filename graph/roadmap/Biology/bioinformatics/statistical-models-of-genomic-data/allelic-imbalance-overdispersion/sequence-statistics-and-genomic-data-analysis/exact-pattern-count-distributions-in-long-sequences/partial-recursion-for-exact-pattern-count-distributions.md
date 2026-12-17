@@ -20,7 +20,7 @@ The full recursion multiplies sparse matrices $\ell - m$ times, costing $O(\Omeg
 
 ## Remarks
 
-Nuel and Dumas (§3) assume that $\mathbf P$ is “an irreducible and aperiodic positive matrix”. Their Corollary 11 prints $\binom{\ell-m-\alpha-k+j'}{k}$ as the coefficient multiplying $\mathbf u\mathbf D_k^{j'}(\alpha+j')$ inside the sum.
+Nuel and Dumas (§3) assume $\mathbf P$ to be a positive matrix that is irreducible and aperiodic. Their Corollary 11 prints $\binom{\ell-m-\alpha-k+j'}{k}$ as the coefficient multiplying $\mathbf u\mathbf D_k^{j'}(\alpha+j')$ inside the sum.
 
 
 ## Sources

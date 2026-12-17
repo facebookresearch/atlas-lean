@@ -142,7 +142,7 @@ lemma precursor_subset_force_trif (a₁ a₂ a₃ : Site d) :
     hsep12 hsep13 hsep23
 
 lemma trif_pos_of_precursor_pos
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ) (a₁ a₂ a₃ : Site d)
     (hpos : 0 < μ (NeighborTrifPrecursor d a₁ a₂ a₃)) :
     0 < μ {ω | IsTrifurcation d ω 0} := by
@@ -203,7 +203,7 @@ lemma iEqTop_subset_iUnion_threeMeetBox :
     hcl12, hcl13, hcl23⟩
 
 lemma exists_threeMeetBox_pos
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hpos : 0 < μ {ω | numInfiniteClusters d ω = ⊤}) :
     ∃ n : ℕ, 0 < μ (threeMeetBox d n) := by
   by_contra hcon
@@ -219,7 +219,7 @@ lemma exists_threeMeetBox_pos
   exact absurd (le_antisymm hle bot_le) (ne_of_gt hpos)
 
 lemma htrif_discharged
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ)
     (hroute : ∀ n : ℕ, 0 < μ (threeMeetBox d n) →
       ∃ a₁ a₂ a₃ : Site d, 0 < μ (NeighborTrifPrecursor d a₁ a₂ a₃)) :
