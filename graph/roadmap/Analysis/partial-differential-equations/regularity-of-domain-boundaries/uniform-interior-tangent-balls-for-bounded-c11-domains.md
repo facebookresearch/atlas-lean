@@ -22,7 +22,10 @@ $$
 
 ## Expansion
 
-Attach the local supporting-ball estimate in Lewicka and Peres, §4, Lemma 6(ii), and its use on a common boundary chart in Lemma 7 (pp. 5–6 of the author’s PDF).
+- Prove that if, after a rigid motion taking $p\in\partial D$ to $0$, the set $D$ coincides near $0$ with the region below the graph of a function $\varphi$ on the closed ball $\bar B_\rho(0)\subset\mathbb R^{n-1}$ with $\varphi(0)=0$, $\nabla\varphi(0)=0$ and $\nabla\varphi$ Lipschitz with constant at most $1/s$, then $|\varphi(x')|\le\frac{\max_{|y'|\le|x'|}|\nabla\varphi(y')|^2+1}{2s}\,|x'|^2$ for all $x'$ with $|x'|<\rho$ (Lewicka and Peres, 2020, authors' PDF of 22 January 2019, Section 4, Lemma 6(ii) and (4.1), pp. 5–6).
+- Prove that under the same hypotheses, for every $\delta$ with $0<\delta\le s/\bigl(\max_{\bar B_\rho(0)}|\nabla\varphi|^2+1\bigr)$, every point of the graph of $\varphi$ lies at distance at least $\delta$ from $(0,-\delta)$ (Lewicka and Peres, 2020, authors' PDF of 22 January 2019, Section 4, proof of Lemma 6, (4.4), p. 6).
+- Prove that every $p\in\partial D$ has a neighbourhood $B_\eta(p)$ such that one chart of the above form, with one $\rho$ and one $s$, serves every boundary point in $B_\eta(p)$ after a rigid motion (Lewicka and Peres, 2020, authors' PDF of 22 January 2019, Section 4, proof of Lemma 7, p. 6).
+- Prove that finitely many of the balls $B_\eta(p)$, $p\in\partial D$, cover $\partial D$ (Lewicka and Peres, 2020, authors' PDF of 22 January 2019, Section 4, proof of Lemma 7, p. 6).
 
 ## Sources
 
