@@ -62,7 +62,7 @@ private theorem iteratedDeriv_eval_poly (p : ℂ[X]) (k : ℕ) :
 private theorem iteratedDeriv_eval_poly_zero (p : ℂ[X]) (k : ℕ) :
     iteratedDeriv k (fun z => p.eval z) 0 = (k.factorial : ℂ) * p.coeff k := by
   rw [iteratedDeriv_eval_poly]
-  show (derivative^[k] p).eval 0 = _
+  change (derivative^[k] p).eval 0 = _
   rw [← coeff_zero_eq_eval_zero, coeff_iterate_derivative, zero_add, Nat.descFactorial_self,
     nsmul_eq_mul]
 

@@ -22,7 +22,7 @@ $1/(1 - z)$ at $n = 0 = \deg 1$ the sum is $u_0 = 1$, so the condition $n > \deg
 
 namespace MathlibExtTest.Analysis.Complex.RationalTaylorRecurrence
 
-open Polynomial Complex Finset
+open Polynomial _root_.Complex Finset
 
 -- The denominator `1 - z - z²` of the Fibonacci generating function `z / (1 - z - z²)`.
 private noncomputable abbrev fibDen : ℂ[X] := 1 - X - X ^ 2
