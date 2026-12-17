@@ -12,29 +12,27 @@ Consider a system $\dot x = f(x, u)$ on a bounded state space $\mathcal{X} \subs
 
 ## Expansion
 
-A modular breakdown requires separate pages for:
+1. **Flow-tube estimate and ball-chain construction.** Establish the two-initial-state Grönwall estimate with the control-perturbation term on constant-control intervals, explain how the estimates compose across control switches, and construct a finite chain of positive-measure balls along $\pi^\star$ suitable for collision-free propagation. The equal-cost covering-ball definition specifies the centers but does not supply these arguments.
 
-1. **Lipschitz flow-tube propagation lemma.** Establish the Grönwall flow-tube deviation bound
+2. **Completeness and planner-specific rates.** Prove positive-probability propagation between successive balls under random controls and durations, with the start and target radii required by each planner. Combine the propagation bound with the history-dependent selection probabilities and an iteration argument for NAIVE_RANDOM_TREE, RRT-BestNear, and SST. The SST selection lemma supplies only its selection factor. Distinguish the logarithmic, sublinear convergence reported for NAIVE_RANDOM_TREE from the linear convergence of the segment success probabilities reported for RRT-BestNear and SST in Theorems 26 and 31; there is no shared exponential guarantee in these results.
 
-    $$
-    \|x_1(t) - x_2(t)\|_2 \le e^{L_f t}\|x_1(0) - x_2(0)\|_2 + \frac{L_u}{L_f}(e^{L_f t} - 1)\|u_1 - u_2\|_2
-    $$
-
-    along forward-integrated piecewise-constant controls to construct a finite chain of positive-measure balls along $\pi^\star$.
-
-2. **Probabilistic $\delta$-robust completeness of forward-propagation planners.** For NAIVE_RANDOM_TREE, RRT-BestNear and SST, show that the probability of advancing along the ball chain with random controls and random propagation durations is strictly positive per iteration, giving exponential convergence to $1$ as $N \to \infty$.
-
-3. **Witness-set pruning invariant and SST near-optimality.** Prove that retaining the lowest-cost node inside each $\delta_s$-witness ball preserves reachability along a $(\delta_{\mathrm{BN}} + 2\delta_s)$-shrunk tube around $\pi^\star$ and drives the limit superior of the returned cost below $(1 + K_x\delta / C_\Delta)\,c^\star$ almost surely (Li–Littlefield–Bekris 2016, Theorem 30).
+3. **From witness persistence to reachability and near-optimality.** After admission in a ball of radius $\delta_c=\delta-\delta_{\mathrm{BN}}-2\delta_s$, the witness lemma guarantees a no-more-costly representative within radius $\delta-\delta_{\mathrm{BN}}$, not continued occupancy of the inner ball. Prove that these surviving representatives allow collision-free progress into successive inner balls and eventually the goal. Supply the segment and cumulative cost estimates, including the RRT-BestNear cost argument used by Theorem 30, and derive the almost-sure bound $\limsup_{n\to\infty}Y_n^{\mathrm{SST}}\le (1+K_x\delta/C_\Delta)c^\star$.
 
 ## Depends on
 
+
 - [Free configuration space](../configuration-spaces-for-motion-planning/c-free.md)
 - [Probabilistically complete planner](../planner-completeness-notions/probabilistically-complete.md)
+- [Equal-cost covering balls along a trajectory](kinodynamic-covering-balls.md)
+- [SST witness representative update](sst-witness-representative-rule.md)
 
 ## Proof depends on
 
+
 - [Probabilistic completeness of RRT](../sampling-based-motion-planning/probabilistic-completeness-of-rrt.md)
 - [Probabilistically complete planner](../planner-completeness-notions/probabilistically-complete.md)
+- [Persistence of an SST witness representative near a covering center](sst-witness-persistence.md)
+- [Positive local selection probability for SST BestNear](sst-bestnear-selection-probability.md)
 
 ## Sources
 
