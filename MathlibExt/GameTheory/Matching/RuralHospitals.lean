@@ -129,15 +129,19 @@ private theorem woman_of_man_prefers (hν : IsStableSingle mp wp ν) {m : M}
 private theorem man_of_woman_prefers (hμ : IsStableSingle mp wp μ) {w : W}
     (hw : (wp w).lt (ν.symm w) (μ.symm w)) :
     ∃ m, ν.symm w = some m ∧ (mp m).lt (μ m) (ν m) := by
-  rcases hνw : ν.symm w with _ | m
-  · rw [hνw] at hw; exact absurd hw (hμ.2.1 w)
-  · refine ⟨m, rfl, ?_⟩
-    rw [hνw] at hw
-    have hνm : ν m = some w := ν.eq_some_iff.1 hνw
-    have hne : μ m ≠ some w := fun e => by
-      rw [μ.eq_some_iff.2 e] at hw; exact (wp w).irrefl _ hw
-    rw [hνm]
-    exact ((mp m).total hne).resolve_right fun h => hμ.2.2 m w ⟨h, hw⟩
+  simpa using woman_of_man_prefers (mp := wp) (wp := mp) (μ := ν.symm) (ν := μ.symm)
+    ((isStableSingle_symm_iff mp wp μ).2 hμ) hw
+
+/-- A partial bijection `σ` is injective, after `getD d`, on any set `s` on which every value
+of `σ` is `some`. -/
+private theorem injOn_getD {α β : Type*} (σ : α ≃. β) (d : β) {s : Set α}
+    (h : ∀ a ∈ s, ∃ b, σ a = some b) : Set.InjOn (fun a => (σ a).getD d) s := by
+  intro a ha b hb hab
+  obtain ⟨x, hx⟩ := h a ha
+  obtain ⟨y, hy⟩ := h b hb
+  simp only [hx, hy, Option.getD_some] at hab
+  subst hab
+  exact σ.inj hx hy
 
 /-- **A man matched at one stable matching is matched at every stable matching** (Roth,
 *Econometrica* 54 (1986), Lemma 1, marriage case). -/
@@ -160,24 +164,16 @@ theorem isSome_of_isStableSingle [Finite M] [Finite W] (hμ : IsStableSingle mp 
     refine Finset.card_le_card_of_injOn (fun m => (μ m).getD w₀) (fun a ha => ?_) ?_
     · obtain ⟨w, hw, hwB⟩ := woman_of_man_prefers hν (Finset.mem_filter.1 ha).2
       simpa [B, hw] using hwB
-    · intro a ha b hb hab
-      obtain ⟨w, hw, -⟩ := woman_of_man_prefers hν (Finset.mem_filter.1 ha).2
-      obtain ⟨w', hw', -⟩ := woman_of_man_prefers hν (Finset.mem_filter.1 hb).2
-      simp only [hw, hw', Option.getD_some] at hab
-      subst hab
-      exact Option.some_injective _ ((μ.eq_some_iff.2 hw).symm.trans (μ.eq_some_iff.2 hw'))
+    · exact injOn_getD μ w₀ fun a ha =>
+        (woman_of_man_prefers hν (Finset.mem_filter.1 ha).2).imp fun _ hw => hw.1
   have hBA : B.card ≤ (A.erase m).card := by
     refine Finset.card_le_card_of_injOn (fun w => (ν.symm w).getD m) (fun a ha => ?_) ?_
     · obtain ⟨m', hm', hm'A⟩ := man_of_woman_prefers hμ (Finset.mem_filter.1 ha).2
       have hne : m' ≠ m := fun e => by
         rw [e] at hm'; rw [ν.eq_some_iff.1 hm'] at hn; exact Option.some_ne_none _ hn
       simpa [A, hm', hne] using hm'A
-    · intro a ha b hb hab
-      obtain ⟨m', hm', -⟩ := man_of_woman_prefers hμ (Finset.mem_filter.1 ha).2
-      obtain ⟨m'', hm'', -⟩ := man_of_woman_prefers hμ (Finset.mem_filter.1 hb).2
-      simp only [hm', hm'', Option.getD_some] at hab
-      subst hab
-      exact Option.some_injective _ ((ν.eq_some_iff.1 hm').symm.trans (ν.eq_some_iff.1 hm''))
+    · exact injOn_getD ν.symm m fun a ha =>
+        (man_of_woman_prefers hμ (Finset.mem_filter.1 ha).2).imp fun _ hm' => hm'.1
   have hmem : m ∈ A := Finset.mem_filter.2 ⟨Finset.mem_univ _, hmA⟩
   have := Finset.card_erase_lt_of_mem hmem
   omega

@@ -78,6 +78,21 @@ private theorem walk_mirror {n : ℕ} {S T : Finset (Cell n)} {a b : Cell n}
     Walk T (mirror a) (mirror b) :=
   w.lift mirror fun _ y step => ⟨adjacent_mirror step.1, h y step.2⟩
 
+/-- If `n = k + k` and the cells `x` and `y` are adjacent and lie on opposite sides of the centre
+line (exactly one of the columns of `x` and `y` is less than `k`), then `y` is the mirror image
+of `x`. -/
+private theorem eq_mirror_of_adjacent_cross {n k : ℕ} (hn : n = k + k) {x y : Cell n}
+    (h : takAdjacent x y) (hcross : x.2.val < k ↔ ¬ y.2.val < k) : y = mirror x := by
+  obtain ⟨hr, hc⟩ | ⟨hc, hr⟩ := h
+  · refine Prod.ext (by exact hr.symm) ?_
+    apply Fin.ext
+    have hxlt := x.2.isLt
+    have hylt := y.2.isLt
+    simp only [mirror, Fin.val_rev]
+    omega
+  · have := congrArg Fin.val hc
+    omega
+
 private theorem no_horizontal_left {n k : ℕ} (hn : n = k + k)
     {S : Finset (Cell n)} (hsym : ∀ x ∈ S, mirror x ∈ S) (hS : ¬ takHasRoad S)
     (p : Cell n) (hp : p.2.val < k) {a b : Cell n} (ha : a ∈ insert p S)
@@ -101,16 +116,7 @@ private theorem no_horizontal_left {n k : ℕ} (hn : n = k + k)
             omega
           · exact h
         exact ⟨hy, path.tail ⟨step.1, hyS⟩⟩
-      · have he : y = mirror x := by
-          obtain ⟨hr, hc⟩ | ⟨hc, hr⟩ := step.1
-          · refine Prod.ext (by exact hr.symm) ?_
-            apply Fin.ext
-            have hxlt := x.2.isLt
-            have hylt := y.2.isLt
-            simp only [mirror, Fin.val_rev]
-            omega
-          · have := congrArg Fin.val hc
-            omega
+      · have he : y = mirror x := eq_mirror_of_adjacent_cross hn step.1 (by omega)
         have hxS := walk_mem haS path
         have mirrored := walk_mirror hsym path
         have full := (path.tail ⟨he ▸ step.1, hsym x hxS⟩).trans
@@ -167,27 +173,11 @@ private theorem fold_adjacent {n k : ℕ} (hn : n = k + k) (p : Cell n)
     · exact Or.inr (by simpa only [fold, ite_eq_left hx, ite_eq_left hy] using h)
     · left
       simp only [fold, ite_eq_left hx, ite_eq_right hy]
-      rcases h with ⟨hr, hc⟩ | ⟨hc, hr⟩
-      · refine Prod.ext (by exact hr) ?_
-        apply Fin.ext
-        have hxlt := x.2.isLt
-        have hylt := y.2.isLt
-        simp only [mirror, Fin.val_rev]
-        omega
-      · have := congrArg Fin.val hc
-        omega
+      exact eq_mirror_of_adjacent_cross hn (adjacent_symm h) (by omega)
   · by_cases hy : y.2.val < k ↔ p.2.val < k
     · left
       simp only [fold, ite_eq_right hx, ite_eq_left hy]
-      rcases h with ⟨hr, hc⟩ | ⟨hc, hr⟩
-      · refine Prod.ext (by exact hr) ?_
-        apply Fin.ext
-        have hxlt := x.2.isLt
-        have hylt := y.2.isLt
-        simp only [mirror, Fin.val_rev]
-        omega
-      · have := congrArg Fin.val hc
-        omega
+      exact (eq_mirror_of_adjacent_cross hn h (by omega)).symm
     · exact Or.inr (by simpa only [fold, ite_eq_right hx, ite_eq_right hy] using adjacent_mirror h)
 
 private theorem vertical_after_reply {n k : ℕ} (hn : n = k + k)

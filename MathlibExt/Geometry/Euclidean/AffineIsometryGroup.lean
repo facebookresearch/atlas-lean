@@ -311,6 +311,14 @@ theorem isClosedEmbedding_toTranslationLinear :
 instance instLocallyCompactSpace : LocallyCompactSpace (E ≃ᵃⁱ[ℝ] E) :=
   isClosedEmbedding_toTranslationLinear.locallyCompactSpace
 
+omit [FiniteDimensional ℝ E] in
+/-- For a real normed space `E`, an affine isometry `f` of `E`, and any `x y : E`, the translation
+part satisfies `‖f 0‖ ≤ ‖x‖ + dist (f x) y + ‖y‖`. -/
+private theorem norm_apply_zero_le (f : E ≃ᵃⁱ[ℝ] E) (x y : E) :
+    ‖f 0‖ ≤ ‖x‖ + dist (f x) y + ‖y‖ := by
+  have h := dist_triangle4 (f 0) (f x) y 0
+  rwa [f.dist_map, dist_zero_left, dist_zero_right, dist_zero_right] at h
+
 /-- For finite-dimensional `E`, the affine isometries moving a point `x` by at most `r` form a
 compact set. -/
 theorem isCompact_setOf_dist_le (x : E) (r : ℝ) :
@@ -325,20 +333,11 @@ theorem isCompact_setOf_dist_le (x : E) (r : ℝ) :
     ext f
     simp only [mem_ofPred_eq, mem_preimage, S, mem_inter_iff, mem_prod, mem_closedBall,
       dist_zero_right, toTranslationLinear_fst]
-    rw [dist_eq_norm, apply_eq_add f x]
+    rw [toTranslationLinear_snd_apply, ← apply_eq_add f x, ← dist_eq_norm]
     constructor
     · intro h
       refine ⟨h, ?_, ?_⟩
-      · have e : f 0 = (f 0 + f.linearIsometryEquiv x - x) + x - f.linearIsometryEquiv x := by
-          abel
-        calc ‖f 0‖ = ‖(f 0 + f.linearIsometryEquiv x - x) + x - f.linearIsometryEquiv x‖ := by
-              rw [← e]
-          _ ≤ ‖(f 0 + f.linearIsometryEquiv x - x) + x‖ + ‖f.linearIsometryEquiv x‖ :=
-              norm_sub_le _ _
-          _ ≤ ‖f 0 + f.linearIsometryEquiv x - x‖ + ‖x‖ + ‖f.linearIsometryEquiv x‖ := by
-              gcongr
-              exact norm_add_le _ _
-          _ ≤ r + 2 * ‖x‖ := by rw [LinearIsometryEquiv.norm_map]; linarith
+      · linarith [norm_apply_zero_le f x x]
       · exact ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun y ↦ by
           rw [toTranslationLinear_snd_apply, LinearIsometryEquiv.norm_map, one_mul]
     · exact fun h ↦ h.1
@@ -400,11 +399,10 @@ theorem discreteTopology_iff_properlyDiscontinuousSMul (Γ : Subgroup (E ≃ᵃ�
     have hl' := hR (Or.inr hkL)
     rw [mem_closedBall, dist_zero_right] at hk' hl'
     change dist (g 0) 0 ≤ 3 * R
-    have hgk : dist (g 0) (g k) = ‖k‖ := by rw [g.dist_map, dist_zero_left]
-    have h1 := dist_triangle (g 0) (g k) 0
-    have h2 : dist (g k) 0 ≤ R := by
-      change dist (g • k) 0 ≤ R at *
-      rw [dist_zero_right]; exact hl'
+    have h := norm_apply_zero_le g k 0
+    rw [dist_zero_right, norm_zero] at h
+    change ‖g k‖ ≤ R at hl'
+    rw [dist_zero_right]
     linarith [norm_nonneg k]
   · intro h x r
     have hfin := h.finite_disjoint_inter_image (isCompact_singleton (x := x))
