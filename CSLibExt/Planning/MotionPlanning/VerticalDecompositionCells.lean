@@ -47,10 +47,6 @@ private theorem continuous_slice_line (x : ℝ) :
     Continuous fun y : ℝ => (!₂[x, y] : plane) :=
   (Isometry.of_dist_eq (fun s t => by rw [dist_mkPoint_left, Real.dist_eq])).continuous
 
-/-- Slices of open free space are open, as preimages under a continuous map. -/
-theorem isOpen_slice (W : Workspace) (x : ℝ) : IsOpen (slice W x) :=
-  IsOpen.preimage (continuous_slice_line x) W.isOpen_freeSpace
-
 /-- Y-coordinate of the line through edge `e` at x-coordinate `x`, via
 `Cslib.Algorithms.Lean.Geometry.lineY` on the coordinate pairs. The
 geometric reading needs `e.1 0 ≠ e.2 0`; for a vertical edge the formula
@@ -702,7 +698,8 @@ theorem mem_slice_iff_of_no_frontier_between {W : Workspace} {x y₁ y₂ : ℝ}
   have hnv : (uIcc a b ∩ (closure (slice W x))ᶜ).Nonempty :=
     ⟨b, right_mem_uIcc, hbcl⟩
   obtain ⟨t, -, ht⟩ := hs (slice W x) (closure (slice W x))ᶜ
-    (isOpen_slice W x) isClosed_closure.isOpen_compl hcover hnu hnv
+    (IsOpen.preimage (continuous_slice_line x) W.isOpen_freeSpace)
+    isClosed_closure.isOpen_compl hcover hnu hnv
   exact Set.notMem_empty t (hinter ht)
 
 /-- Every slice height has a frontier height strictly below it. -/
@@ -731,7 +728,9 @@ theorem exists_frontier_lt_of_mem_slice {W : Workspace} {x y : ℝ}
   have hz_nfront : min y B - 1 ∉ frontier (slice W x) :=
     fun hmem => hz_ncl (frontier_subset_closure hmem)
   have hy_nfront : y ∉ frontier (slice W x) := fun hmem =>
-    Set.disjoint_left.mp (disjoint_frontier_iff_isOpen.mpr (isOpen_slice W x))
+    Set.disjoint_left.mp
+      (disjoint_frontier_iff_isOpen.mpr
+        (IsOpen.preimage (continuous_slice_line x) W.isOpen_freeSpace))
       hmem hy
   have hbet : ∀ h ∈ frontier (slice W x),
       ¬ (min y B - 1 < h ∧ h < y) ∧ ¬ (y < h ∧ h < min y B - 1) := by
@@ -771,7 +770,9 @@ theorem exists_frontier_gt_of_mem_slice {W : Workspace} {x y : ℝ}
   have hz_nfront : max y B + 1 ∉ frontier (slice W x) :=
     fun hmem => hz_ncl (frontier_subset_closure hmem)
   have hy_nfront : y ∉ frontier (slice W x) := fun hmem =>
-    Set.disjoint_left.mp (disjoint_frontier_iff_isOpen.mpr (isOpen_slice W x))
+    Set.disjoint_left.mp
+      (disjoint_frontier_iff_isOpen.mpr
+        (IsOpen.preimage (continuous_slice_line x) W.isOpen_freeSpace))
       hmem hy
   have hbet : ∀ h ∈ frontier (slice W x),
       ¬ (y < h ∧ h < max y B + 1) ∧ ¬ (max y B + 1 < h ∧ h < y) := by
@@ -2830,7 +2831,9 @@ theorem exists_max_frontier_lt {W : Workspace} {x y : ℝ}
     have hle := hmax' t hmem hty
     linarith
   have hy_nfront : y ∉ frontier (slice W x) := fun hmem =>
-    Set.disjoint_left.mp (disjoint_frontier_iff_isOpen.mpr (isOpen_slice W x))
+    Set.disjoint_left.mp
+      (disjoint_frontier_iff_isOpen.mpr
+        (IsOpen.preimage (continuous_slice_line x) W.isOpen_freeSpace))
       hmem hy
   have hbet : ∀ h ∈ frontier (slice W x),
       ¬ (t < h ∧ h < y) ∧ ¬ (y < h ∧ h < t) := by
@@ -2882,7 +2885,9 @@ theorem exists_min_frontier_gt {W : Workspace} {x y : ℝ}
     have hle := hmin' t hmem hyt
     linarith
   have hy_nfront : y ∉ frontier (slice W x) := fun hmem =>
-    Set.disjoint_left.mp (disjoint_frontier_iff_isOpen.mpr (isOpen_slice W x))
+    Set.disjoint_left.mp
+      (disjoint_frontier_iff_isOpen.mpr
+        (IsOpen.preimage (continuous_slice_line x) W.isOpen_freeSpace))
       hmem hy
   have hbet : ∀ h ∈ frontier (slice W x),
       ¬ (y < h ∧ h < t) ∧ ¬ (t < h ∧ h < y) := by

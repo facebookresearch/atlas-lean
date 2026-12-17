@@ -16,7 +16,7 @@ Regression with a zero-mean Gaussian-process prior $f \sim \mathrm{GP}(0, k)$ an
 
 ## Marginal likelihood
 
-- [Regularized kernel matrices are positive definite](pos-def-kernel-matrix-add.md)
+- [Sum of a positive semidefinite matrix and a positive definite matrix is positive definite](pos-def-kernel-matrix-add.md)
 - [Marginal law of the targets in Gaussian-process regression](map-targets-eq.md)
 - [Density of the targets in Gaussian-process regression](map-targets-eq-with-density.md)
 - [Log marginal likelihood of Gaussian-process regression](log-marginal-likelihood.md)

@@ -1,3 +1,5 @@
-# Regularized kernel matrices are positive definite
+# Sum of a positive semidefinite matrix and a positive definite matrix is positive definite
 
-Let $k$ be a kernel and $x = (x_j)_{j \in \nu}$ a family of training inputs whose kernel matrix $K = K(x, x)$ is positive semidefinite, and let $\sigma^2 > 0$. Then $K + \sigma^2 I$ is positive definite (Rasmussen and Williams 2006, Section 2.2). In particular the marginal law $N(0, K + \sigma^2 I)$ of the targets has a density and its log determinant is finite.
+Let $m$ be a finite type, $R$ a partially ordered star-ring with order-preserving left addition,
+and $A, B \in M_m(R)$ square matrices. If $A$ is positive semidefinite and $B$ is positive
+definite, then $A + B$ is positive definite.

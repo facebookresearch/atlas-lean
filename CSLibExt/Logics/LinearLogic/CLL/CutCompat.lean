@@ -34,11 +34,6 @@ namespace Sequent
 def _root_.List.allQuest (as : List (Proposition Atom)) :=
   as.map (· matches ʔ_) |> List.foldr .and true
 
-/-- Checking a list context agrees with checking its multiset coercion. -/
-@[simp, scoped grind =]
-theorem allQuest_coe (Γ : List (Proposition Atom)) : allQuest (Γ : Sequent Atom) = Γ.allQuest :=
-  Multiset.coe_fold_r Bool.and true _
-
 /-- The empty sequent consists of `ʔ`-propositions. -/
 @[simp, scoped grind =]
 theorem allQuest_zero : (0 : Sequent Atom).allQuest := by simp [allQuest]
