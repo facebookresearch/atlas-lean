@@ -34,7 +34,7 @@ private lemma holder_conj {q : ENNReal} (hq : 1 ≤ q) :
   exact add_tsub_cancel_of_le hle
 
 private lemma eLpNorm_count_eq_zero_iff {α : Type*} [Finite α] [MeasurableSpace α]
-    [MeasurableSingletonClass α] {r : ENNReal} (hr : r ≠ 0) (y : α → Complex) :
+    {r : ENNReal} (hr : r ≠ 0) (y : α → Complex) :
     eLpNorm y r Measure.count = 0 ↔ y = 0 := by
   have := Fintype.ofFinite α
   rw [eLpNorm_eq_zero_iff hr]
@@ -915,7 +915,6 @@ private lemma riesz_thorin_unit {ι κ : Type*} [Finite ι] [Finite κ]
 
 private lemma riesz_thorin_top {ι κ : Type*} [Finite ι] [Finite κ]
     [MeasurableSpace ι] [MeasurableSpace κ]
-    [MeasurableSingletonClass ι] [MeasurableSingletonClass κ]
     {p q : ENNReal} {θ : ℝ} {M₀ M₁ : ENNReal}
     (hθ₀ : 0 < θ) (hθ₁ : θ < 1) (hp : 1 ≤ p)
     (hM₀ : M₀ ≠ 0) (hM₁ : M₁ ≠ 0) (hT : M₀ = ⊤ ∨ M₁ = ⊤)

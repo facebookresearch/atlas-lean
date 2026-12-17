@@ -8,5 +8,5 @@ Let $R$ be a commutative ring with identity that is Artinian, and let $J$ be its
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, Worldwide Center of Mathematics, open copy under the CC BY-NC-SA 3.0 license at <https://web.mit.edu/18.705/www/13Ed.pdf>, Exercise (19.13), p. 115, with its solution on pp. 225–226; the Jacobson radical rad(R) is defined in (3.1), p. 11. Throughout the book every ring is commutative with identity, (1.1), p. 1.
-- The Stacks Project, version 58aa526 (10 December 2026), Lemma 10.53.4, <https://stacks.math.columbia.edu/tag/00J8>; nilpotent ideals are defined in Definition 10.32.1, <https://stacks.math.columbia.edu/tag/00IL>.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013, Worldwide Center of Mathematics, open copy under the CC BY-NC-SA 3.0 license at <https://web.mit.edu/18.705/www/13Ed.pdf>. Nilpotence of the Jacobson radical of an Artinian ring is posed as an exercise in (19.13), p. 115; the exercise is repeated on p. 225 and solved on p. 226. Definition (3.1), p. 11, identifies rad(R) as the intersection of the maximal ideals. The rings here are commutative with identity; see (1.1), p. 1.
+- The Stacks Project, version 58aa526, Lemma 10.53.4, <https://stacks.math.columbia.edu/tag/00J8>; nilpotent ideals are defined in Definition 10.32.1, <https://stacks.math.columbia.edu/tag/00IL>.

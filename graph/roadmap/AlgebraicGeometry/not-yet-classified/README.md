@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Curve Cohomology Calculus](curve-cohomology-calculus/README.md)
 - [Generic Section Maps](generic-section-maps/README.md)
@@ -1229,3 +1229,6 @@ Topics added since this subject's fields were last revised.
 - [Ideal Sheaf Open Cover Glue](exists-comap-eq-of-open-cover.md)
 - [Tensor Pow Section Support](tensor-pow-section-support/README.md)
 - [Scheme Tangent Space](scheme-tangent-space/README.md)
+- [Stable Marked Curve](stable-marked-curve/README.md)
+- [The Fermat Hessian cubic has a rational flex and a short Weierstrass model](fermat-hesse-cubic-weierstrass.md)
+- [Inverse Weierstrass charts for the two Fermat quartics](fermat-quartic-weierstrass-charts.md)
