@@ -31,6 +31,9 @@ Stability of switched linear systems, the joint spectral radius of finite sets o
 - [The joint spectral radius of a scaled pair of shears is strictly increasing](joint-spectral-radius-of-scaled-shears-is-increasing.md)
 - [Finiteness property of a matrix family](finiteness-property-of-a-matrix-family.md)
 - [The critical pair of scaled shears does not have the finiteness property](critical-shear-pair-lacks-the-finiteness-property.md)
+- [Piecewise algebraic Lyapunov function](piecewise-algebraic-lyapunov-function.md)
+- [A switching trajectory that stays at Lyapunov level one](unit-level-switching-trajectory.md)
+- [A compact invariant set forces a product to attain the unit joint spectral radius](compact-invariant-set-optimal-product.md)
 - [An extremal polynomial Lyapunov function gives the finiteness property](extremal-polynomial-lyapunov-function-gives-the-finiteness-property.md)
 - [Unbounded polynomial Lyapunov degree for normalized shears](polynomial-lyapunov-degree-is-unbounded-for-normalized-shears.md)
 

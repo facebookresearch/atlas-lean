@@ -22,10 +22,28 @@ This node is still to be broken down. A good expansion states and links:
 - a cycle among the irreducible components of the limit set, which gives a product $P$ that maps a nonempty compact subset of $\{V = 1\}$ into itself,
   so that $\rho(P) \ge 1$.
 
+Two of these steps have pages of their own: [a switching trajectory that stays at Lyapunov level one](unit-level-switching-trajectory.md) for the first, and
+[a compact invariant set forces a product to attain the unit joint spectral radius](compact-invariant-set-optimal-product.md) for the end of the third.
+
+Theorem 6 of the source covers more than polynomials: there $V$ is a [piecewise algebraic Lyapunov function](piecewise-algebraic-lyapunov-function.md). In
+that generality one still needs the bridge from a unit-level trajectory to a compact invariant set disjoint from the origin. First choose a recurrent
+unit-level trajectory in the closure of the shift orbit of the given one, taken as a sequence of states and matrix indices; this closure is compact and
+stays on level one because $\{V=1\}$ is compact. A tail of the given trajectory need not be recurrent: for the family $\{1,-1\}$ on $\mathbb R$ with
+$V(x)=x^2$, use $-1$ at isolated times with strictly increasing gaps; no tail recurs. Then prove that the nested sets cut out by the associated
+polynomial along the recurrent trajectory stabilize, and use the recurrence and stabilization to find a nonempty product that maps one such set into
+itself. The proof cites Lagarias–Wang, Lemmas 3.2 and 3.3, for the recurrence and stabilization steps. The theorem's separate bound on the length of an
+attaining product in terms of the dimension, family size, and degree of the associated polynomial is not needed for Corollary 1, on
+[normalized shears](polynomial-lyapunov-degree-is-unbounded-for-normalized-shears.md).
+
 ## Depends on
 
 - [Joint spectral radius of a finite matrix family](joint-spectral-radius-of-a-finite-matrix-family.md)
 - [Finiteness property of a matrix family](finiteness-property-of-a-matrix-family.md)
+
+## Proof depends on
+
+- [A switching trajectory that stays at Lyapunov level one](unit-level-switching-trajectory.md)
+- [A compact invariant set forces a product to attain the unit joint spectral radius](compact-invariant-set-optimal-product.md)
 
 ## Sources
 
