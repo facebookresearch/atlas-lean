@@ -1,9 +1,10 @@
 # Wave equation on the line
 
-The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\mathbb{R}$: classical solutions, d'Alembert's formula with its existence and uniqueness, Duhamel's formula for the forced equation $u_{tt} = u_{xx} + h$, and the variable-speed equation $u_{tt} = c\, \partial_x (c\, u_x)$ solved along the flow of $c(x)\, \partial_x$.
+The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\mathbb{R}$: classical solutions, d'Alembert's formula with its existence and uniqueness, Duhamel's formula for the forced equation $u_{tt} = u_{xx} + h$, and the variable-speed equation $u_{tt} = c\, \partial_x (c\, u_x)$ solved along the flow of $c(x)\, \partial_x$. The half-line initial-boundary setting is represented by the Dirichlet dilation balance below.
 
 - [Classical solution of the Cauchy problem for the wave equation on the line](classical-solution-of-the-wave-equation-on-the-line.md)
 - [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md)
+- [Dilation balance for a Dirichlet wave on the half-line](dilation-balance-for-a-dirichlet-half-line-wave.md)
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
 
