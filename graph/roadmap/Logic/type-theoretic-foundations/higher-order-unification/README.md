@@ -14,3 +14,7 @@ Unification of simply typed λ-terms up to β-conversion, graded by the order of
 - [Second-order unification with one function variable occurring at most twice is undecidable](second-order-unification-with-one-function.md)
 - [Associative second-order unification with one function variable and no first-order variables is undecidable](associative-second-order-ground-unification-is.md)
 - [The labelled ground-rule family used in rigid reachability](labelled-ground-rule-family-for-rigid-reachability.md)
+- [List normal form for the encoding equation](list-encoding-unifier-form.md)
+- [Extending a substitution to the list equation](ground-rewriting-list-equation.md)
+- [A labelled unifier gives a reduction with one auxiliary rule](labelled-unifier-auxiliary-reduction.md)
+- [The auxiliary rule is unused in a labelled family reduction](labelled-reduction-excludes-auxiliary-rule.md)
