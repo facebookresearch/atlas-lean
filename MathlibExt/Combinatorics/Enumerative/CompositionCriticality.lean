@@ -38,7 +38,7 @@ one with nonnegative real coefficients, with radii of convergence $\rho_g, \rho_
 and put
 $$\tau_h = \sup_{0 \le x < \rho_h} h(x) \in [0, \infty].$$
 When $\rho_h > 0$, this is the limit of $h(x)$ as $x$ increases to $\rho_h$, with $x \to \infty$
-when $\rho_h = \infty$, since $h$ is nondecreasing on $[0, \infty)$; when $\rho_h = 0$, it is $0$.
+when $\rho_h = \infty$, since $h$ is nondecreasing on $[0, \rho_h)$; when $\rho_h = 0$, it is $0$.
 For the bivariate series $F(z, u) = g(u\,h(z))$, the schema is called
 subcritical when $\tau_h < \rho_g$, critical when $\tau_h = \rho_g$ and supercritical when
 $\tau_h > \rho_g$, the comparisons being in $[0, \infty]$. This definition is the comparison of
@@ -49,8 +49,8 @@ Source: introduced here, for any power series $g$ with real coefficients and $h$
 coefficients, as the criticality of the composition schema of
 [P. Flajolet and R. Sedgewick, *Analytic Combinatorics* (§IX.3, (14) and Definition IX.2,
 p. 629)][flajolet2009analytic], which is defined there for $g$ and $h$ with nonnegative
-coefficients, positive radii of convergence and $h(0) = 0$; §VI.9, pp. 411–412, describes the three
-cases for a functional composition. Read in the authors' online edition, PDF dated 26 June 2009. -/
+coefficients and $h(0) = 0$ (p. 629), analytic at the origin as in §VI.9, p. 411, so with positive
+radii of convergence; §VI.9, pp. 411–412, describes the three cases for a functional composition. -/
 noncomputable def compositionCriticality (g : ℕ → ℝ) (h : ℕ → ℝ≥0) : Ordering :=
   compare
     (⨆ x : ℝ≥0∞, ⨆ _ : x < (ofScalars ℝ fun n ↦ (h n : ℝ)).radius, ∑' n, (h n : ℝ≥0∞) * x ^ n)

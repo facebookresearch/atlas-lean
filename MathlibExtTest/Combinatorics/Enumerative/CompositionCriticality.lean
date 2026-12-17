@@ -18,7 +18,8 @@ import Mathlib.Topology.Order.Monotone
 
 * The criticality is less, equal or greater exactly when $\tau_h < \rho_g$, $\tau_h = \rho_g$ or
   $\tau_h > \rho_g$.
-* The supremum in the definition is the limit of $h(x)$ as $x$ increases to $\rho_h$.
+* When $\rho_h > 0$, the supremum in the definition is the limit of $h(x)$ as $x$ increases to
+  $\rho_h$.
 * With $g(z) = h(z) = z$, both radii are infinite and $\tau_h = \infty$: the schema is critical,
   with $\tau_h = \rho_g = \infty$.
 * With $g(z) = 1/(1 - z)$, of radius $1$, and $h(z) = z$: the schema is supercritical.
@@ -55,7 +56,8 @@ theorem compositionCriticality_eq_gt_iff (g : ℕ → ℝ) (h : ℕ → ℝ≥0)
         ⨆ _ : x < (ofScalars ℝ fun n ↦ (h n : ℝ)).radius, ∑' n, (h n : ℝ≥0∞) * x ^ n :=
   compare_gt_iff_gt
 
-/-- The supremum in the definition is the limit of $h(x)$ as $x$ increases to $\rho_h$. -/
+/-- When $\rho_h > 0$, the supremum in the definition is the limit of $h(x)$ as $x$ increases to
+$\rho_h$; when $\rho_h = 0$ the filter is trivial and the statement says nothing. -/
 theorem tendsto_tau (h : ℕ → ℝ≥0) :
     Tendsto (fun x : ℝ≥0∞ ↦ ∑' n, (h n : ℝ≥0∞) * x ^ n)
       (𝓝[<] (ofScalars ℝ fun n ↦ (h n : ℝ)).radius)
