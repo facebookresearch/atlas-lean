@@ -29,7 +29,7 @@ open Function Set Manifold
 noncomputable section
 
 private theorem immersionInj_iftHomeomorph
-    {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+    {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
     [IsRCLikeNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F]
@@ -200,31 +200,11 @@ private theorem immersionInj_codChart
     change ContDiffOn 𝕜 n (q ∘ e.symm) {z | e.symm z ∈ q.source}
     exact hq.comp e.symm.contDiff.contDiffOn (fun _ hz => hz)
   have hcE : ContMDiffOn J 𝓘(𝕜, E') n cE cE.source := by
-    have hsource : cE.source ⊆ c0.source := by
-      intro z hz
-      change z ∈ (c0.trans r).source at hz
-      rw [OpenPartialHomeomorph.trans_source] at hz
-      exact hz.1
-    have hmaps : MapsTo c0 cE.source r.source := by
-      intro z hz
-      change z ∈ (c0.trans r).source at hz
-      rw [OpenPartialHomeomorph.trans_source] at hz
-      exact hz.2
-    have h := hr.contMDiffOn.comp (hc0.mono hsource) hmaps
-    simpa [cE] using h
+    rw [OpenPartialHomeomorph.coe_trans, OpenPartialHomeomorph.trans_source]
+    exact hr.contMDiffOn.comp' hc0
   have hcEsymm : ContMDiffOn 𝓘(𝕜, E') J n cE.symm cE.target := by
-    have htarget : cE.target ⊆ r.target := by
-      intro z hz
-      change z ∈ (c0.trans r).target at hz
-      rw [OpenPartialHomeomorph.trans_target] at hz
-      exact hz.1
-    have hmaps : MapsTo r.symm cE.target c0.target := by
-      intro z hz
-      change z ∈ (c0.trans r).target at hz
-      rw [OpenPartialHomeomorph.trans_target] at hz
-      exact hz.2
-    have h := hc0symm.comp (hrsymm.contMDiffOn.mono htarget) hmaps
-    simpa [cE] using h
+    rw [OpenPartialHomeomorph.coe_trans_symm, OpenPartialHomeomorph.trans_target]
+    exact hc0symm.comp' hrsymm.contMDiffOn
   have hc : ContMDiffOn J J n c c.source := by
     change ContMDiffOn J J n (J.symm ∘ cE) cE.source
     exact J.contMDiffOn_symm.comp hcE fun _ _ => by
@@ -256,7 +236,7 @@ that there is a continuous linear projection of $E'$ onto the range of $df_x$. T
 $C^n$ immersion at $x$. -/
 theorem Manifold.IsImmersionAt.of_injective_mfderiv_of_closedComplemented_range
     {𝕜 E E' H G M N : Type*} [NontriviallyNormedField 𝕜]
-    [CompleteSpace 𝕜] [IsRCLikeNormedField 𝕜]
+    [IsRCLikeNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [CompleteSpace E']
     [TopologicalSpace H] [TopologicalSpace G]

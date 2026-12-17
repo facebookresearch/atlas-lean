@@ -174,16 +174,22 @@ private theorem injOn_mul_left (d : ℕ) (hd : d ≠ 0) (s : Finset ℕ) :
   simp only at hxy
   exact Nat.mul_left_cancel (Nat.pos_of_ne_zero hd) hxy
 
+/-- For a divisor `d ≠ 0` of `n ≠ 0`, the cofactor `m = n / d` satisfies `n = d * m`, `m ≠ 0`
+and `(n : ℂ) = d * m`. -/
+private theorem dvd_cofactor {n d : ℕ} (hdvd : d ∣ n) (hd0 : d ≠ 0) (hn0 : n ≠ 0) :
+    n = d * (n / d) ∧ n / d ≠ 0 ∧ (n : ℂ) = d * (n / d : ℕ) := by
+  have hdiv : n = d * (n / d) := (Nat.mul_div_cancel' hdvd).symm
+  refine ⟨hdiv, (Nat.div_ne_zero_iff_of_dvd hdvd).2 ⟨hn0, hd0⟩, ?_⟩
+  exact_mod_cast hdiv
+
 private theorem inner_b_eq (n k d : ℕ) (hdvd : d ∣ n) (hd0 : d ≠ 0) (hn0 : n ≠ 0) :
     ∑ b ∈ (Icc 1 n).filter (fun b => d ∣ b),
       (b : ℂ) * exp (2 * Real.pi * I * (-(k * b : ℂ)) / (n : ℕ)) =
       (d : ℂ) * (∑ t ∈ Icc 1 (n / d - 1),
         (t : ℂ) * exp (2 * Real.pi * I * (-(k * t : ℂ)) / (n / d : ℕ))) +
         (n : ℂ) := by
+  obtain ⟨hdiv, hm0, hdm⟩ := dvd_cofactor hdvd hd0 hn0
   set m := n / d with hm_def
-  have hdiv' : d * m = n := Nat.mul_div_cancel' hdvd
-  have hdiv : n = d * m := hdiv'.symm
-  have hm0 : m ≠ 0 := fun hm => hn0 (by rw [hdiv, hm, mul_zero])
   have hm1 : 1 ≤ m := Nat.pos_of_ne_zero hm0
   have himage := image_mul_eq_filter n d m hd0 hdiv
   have hinj := injOn_mul_left d hd0 (Icc 1 m)
@@ -213,9 +219,7 @@ private theorem inner_b_eq (n k d : ℕ) (hdvd : d ∣ n) (hd0 : d ≠ 0) (hn0 :
     have hexp : exp (2 * Real.pi * I * (-(k * m : ℂ)) / (m : ℕ)) = 1 :=
       exp_eq_one_of_dvd m m k hm0 (Dvd.intro k (by ring))
     rw [hexp, mul_one]
-  rw [h_split]
-  have hdm : (d : ℂ) * (m : ℂ) = (n : ℂ) := by rw [hdiv]; push_cast; ring
-  rw [mul_add, hdm]
+  rw [h_split, mul_add, ← hdm]
 
 private theorem sum_Icc_one (N : ℕ) :
     ∑ t ∈ Icc 1 N, (t : ℂ) = (N : ℂ) * ((N : ℂ) + 1) / 2 := by
@@ -246,31 +250,12 @@ private theorem per_div_ndiv {n k d : ℕ} (hdvd : d ∣ n) (hd0 : d ≠ 0) (hn0
         (1 - exp (2 * Real.pi * I * (-(k : ℂ)) / (n / d : ℕ)))) +
         (n : ℂ) * (ArithmeticFunction.moebius d : ℂ) := by
   have hSd := inner_b_eq n k d hdvd hd0 hn0
-  have hm2' : 2 ≤ n / d := by
-    by_contra hlt
-    have hlt' : n / d < 2 := lt_of_not_ge hlt
-    have h1 : n / d = 1 → False := by
-      intro hm1
-      rw [hm1] at hk
-      exact absurd ⟨k, (one_mul k).symm⟩ hk
-    clear hk
-    match hm : n / d with
-    | 0 =>
-      have hcc := Nat.mul_div_cancel' hdvd
-      rw [hm, mul_zero] at hcc
-      exact hn0 hcc.symm
-    | 1 => exact h1 hm
-    | m + 2 =>
-      rw [hm] at hlt'
-      omega
+  obtain ⟨-, hm0, hdm⟩ := dvd_cofactor hdvd hd0 hn0
   set m := n / d with hm_def
-  have hdiv' : d * m = n := Nat.mul_div_cancel' hdvd
-  have hdiv : n = d * m := hdiv'.symm
+  have hm2' : 2 ≤ m := (Nat.two_le_iff m).2 ⟨hm0, fun hm1 => hk (hm1 ▸ one_dvd k)⟩
   rw [hSd]
   have hT := sum_mul_additive_character (q := m) (k := k) hm2' hk
-  rw [hT]
-  have hdm : (n : ℂ) = (d : ℂ) * (m : ℂ) := by rw [hdiv]; push_cast; ring
-  rw [hdm]
+  rw [hT, hdm]
   ring
 
 private theorem per_div_dvd {n k d : ℕ} (hdvd : d ∣ n) (hd0 : d ≠ 0) (hn0 : n ≠ 0)
@@ -281,10 +266,8 @@ private theorem per_div_dvd {n k d : ℕ} (hdvd : d ∣ n) (hd0 : d ≠ 0) (hn0 
       (n : ℂ) / 2 * ((ArithmeticFunction.moebius d : ℂ) * ((n / d : ℕ) - 1)) +
         (n : ℂ) * (ArithmeticFunction.moebius d : ℂ) := by
   have hSd := inner_b_eq n k d hdvd hd0 hn0
+  obtain ⟨-, hm0, hdm⟩ := dvd_cofactor hdvd hd0 hn0
   set m := n / d with hm_def
-  have hdiv' : d * m = n := Nat.mul_div_cancel' hdvd
-  have hdiv : n = d * m := hdiv'.symm
-  have hm0 : m ≠ 0 := fun hm => hn0 (by rw [hdiv, hm, mul_zero])
   have hm1 : 1 ≤ m := Nat.pos_of_ne_zero hm0
   rw [hSd]
   have hT : (∑ t ∈ Icc 1 (m - 1),
@@ -298,9 +281,7 @@ private theorem per_div_dvd {n k d : ℕ} (hdvd : d ∣ n) (hd0 : d ≠ 0) (hn0 
       rw [hexp, mul_one]
     rw [Finset.sum_congr rfl h1]
     exact sum_Icc_pred m hm1
-  rw [hT]
-  have hdm : (n : ℂ) = (d : ℂ) * (m : ℂ) := by rw [hdiv]; push_cast; ring
-  rw [hdm]
+  rw [hT, hdm]
   ring
 
 private theorem sum_dvd_restrict {n k : ℕ} (hn : 2 ≤ n) :
@@ -328,6 +309,29 @@ private theorem sum_dvd_restrict {n k : ℕ} (hn : 2 ≤ n) :
       omega
     rw [hdn, Nat.div_self (by omega : 0 < n), Nat.cast_one, sub_self, mul_zero]
   exact (Finset.sum_subset hsub h0).symm
+
+/-- Let `p` be a decidable predicate on `ℕ`, `α : ℂ` and `u : ℕ → ℂ`, and for `d : ℕ` let
+`S_d = ∑_{1 ≤ b ≤ n, d ∣ b} b · exp(2πi(-kb)/n)`. If `μ(d) S_d = α u(d) + n μ(d)` for every
+divisor `d ≠ 0` of `n` with `p d`, then `∑ μ(d) S_d = α ∑ u(d) + n ∑ μ(d)`, where all three
+sums range over `d ∈ n.divisors.filter p` (an empty set when `n = 0`). -/
+private theorem sum_filter_moebius_mul_inner {n k : ℕ} (p : ℕ → Prop) [DecidablePred p]
+    (α : ℂ) (u : ℕ → ℂ)
+    (h : ∀ d, d ∣ n → d ≠ 0 → p d →
+      (ArithmeticFunction.moebius d : ℂ) *
+          (∑ b ∈ (Icc 1 n).filter (fun b => d ∣ b),
+            (b : ℂ) * exp (2 * Real.pi * I * (-(k * b : ℂ)) / (n : ℕ))) =
+        α * u d + (n : ℂ) * (ArithmeticFunction.moebius d : ℂ)) :
+    ∑ d ∈ n.divisors.filter p, (ArithmeticFunction.moebius d : ℂ) *
+        ∑ b ∈ (Icc 1 n).filter (fun b => d ∣ b),
+          (b : ℂ) * exp (2 * Real.pi * I * (-(k * b : ℂ)) / (n : ℕ)) =
+      α * ∑ d ∈ n.divisors.filter p, u d +
+        (n : ℂ) * ∑ d ∈ n.divisors.filter p, (ArithmeticFunction.moebius d : ℂ) := by
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro d hd
+  rw [Finset.mem_filter] at hd
+  have hd0 : d ≠ 0 := ne_of_gt (Nat.pos_of_mem_divisors hd.1)
+  exact h d (Nat.dvd_of_mem_divisors hd.1) hd0 hd.2
 
 /-- **Weighted additive character sum over reduced residues.** For a positive integer $r$ and an
 integer $x$ write $e_r(x) = \exp(2\pi i x / r)$, and let $\mu$ be the Möbius function. For all
@@ -372,35 +376,13 @@ public theorem coprime_sum_mul_additive_character {n k : ℕ} (hn : 2 ≤ n) (hk
             (1 - exp (2 * Real.pi * I * (-(k : ℂ)) / (n / d : ℕ))) +
         n / 2 * ∑ d ∈ n.divisors with d < n ∧ (n / d) ∣ k,
           (ArithmeticFunction.moebius d : ℂ) * ((n / d : ℕ) - 1) := by
-      have hA : (∑ d ∈ n.divisors.filter (fun d => ¬ (n / d) ∣ k),
-            ((ArithmeticFunction.moebius d : ℤ) : ℂ) *
-            ∑ b ∈ (Icc 1 n).filter (fun b => d ∣ b),
-              (b : ℂ) * exp (2 * Real.pi * I * (-(k * b : ℂ)) / (n : ℕ))) =
-          -(n : ℂ) * (∑ d ∈ n.divisors.filter (fun d => ¬ (n / d) ∣ k),
-            (ArithmeticFunction.moebius d : ℂ) /
-              (1 - exp (2 * Real.pi * I * (-(k : ℂ)) / (n / d : ℕ)))) +
-            (n : ℂ) * (∑ d ∈ n.divisors.filter (fun d => ¬ (n / d) ∣ k),
-              ((ArithmeticFunction.moebius d : ℤ) : ℂ)) := by
-        rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
-        intro d hd
-        rw [Finset.mem_filter] at hd
-        have hd0 : d ≠ 0 := ne_of_gt (Nat.pos_of_mem_divisors hd.1)
-        exact per_div_ndiv (Nat.dvd_of_mem_divisors hd.1) hd0 hn0 hd.2
-      have hB : (∑ d ∈ n.divisors.filter (fun d => (n / d) ∣ k),
-            ((ArithmeticFunction.moebius d : ℤ) : ℂ) *
-            ∑ b ∈ (Icc 1 n).filter (fun b => d ∣ b),
-              (b : ℂ) * exp (2 * Real.pi * I * (-(k * b : ℂ)) / (n : ℕ))) =
-          (n : ℂ) / 2 * (∑ d ∈ n.divisors.filter (fun d => (n / d) ∣ k),
-            (ArithmeticFunction.moebius d : ℂ) * ((n / d : ℕ) - 1)) +
-            (n : ℂ) * (∑ d ∈ n.divisors.filter (fun d => (n / d) ∣ k),
-              ((ArithmeticFunction.moebius d : ℤ) : ℂ)) := by
-        rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
-        intro d hd
-        rw [Finset.mem_filter] at hd
-        have hd0 : d ≠ 0 := ne_of_gt (Nat.pos_of_mem_divisors hd.1)
-        exact per_div_dvd (Nat.dvd_of_mem_divisors hd.1) hd0 hn0 hd.2
+      have hA := sum_filter_moebius_mul_inner (n := n) (k := k) (fun d => ¬ (n / d) ∣ k)
+        (-(n : ℂ)) (fun d => (ArithmeticFunction.moebius d : ℂ) /
+          (1 - exp (2 * Real.pi * I * (-(k : ℂ)) / (n / d : ℕ))))
+        (fun d hdvd hd0 hkd => per_div_ndiv hdvd hd0 hn0 hkd)
+      have hB := sum_filter_moebius_mul_inner (n := n) (k := k) (fun d => (n / d) ∣ k)
+        ((n : ℂ) / 2) (fun d => (ArithmeticFunction.moebius d : ℂ) * ((n / d : ℕ) - 1))
+        (fun d hdvd hd0 hkd => per_div_dvd hdvd hd0 hn0 hkd)
       have hBf := sum_dvd_restrict (n := n) (k := k) hn
       have htot : (∑ d ∈ n.divisors, ((ArithmeticFunction.moebius d : ℤ) : ℂ)) = 0 := by
         rw [sum_moebius_divisors, ite_eq_right hn1]

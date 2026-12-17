@@ -53,52 +53,24 @@ private theorem contract_of_deriv_bound {a b p r L : ℝ} {g : ℝ → ℝ}
     (hL : ∀ y ∈ Icc (p - r) (p + r), |deriv g y| ≤ L)
     {x : ℝ} (hx : x ∈ Icc (p - r) (p + r)) :
     |g x - p| ≤ L * |x - p| := by
-  have mvt {u v : ℝ} (hu : u ∈ Icc (p - r) (p + r)) (hv : v ∈ Icc (p - r) (p + r))
-      (huv : u < v) : |g v - g u| ≤ L * |v - u| := by
-    have hj : Icc u v ⊆ Icc (p - r) (p + r) := Icc_subset_Icc hu.1 hv.2
-    obtain ⟨z, hz, he⟩ := exists_deriv_eq_slope g huv (hg.continuousOn.mono (hj.trans hI))
-      ((hg.differentiableOn (by norm_num)).mono (Ioo_subset_Icc_self.trans (hj.trans hI)))
-    have he' : g v - g u = deriv g z * (v - u) := by
-      rw [he, div_mul_cancel₀ _ (sub_ne_zero.mpr huv.ne')]
-    rw [he', abs_mul]
-    exact mul_le_mul_of_nonneg_right (hL z (hj (Ioo_subset_Icc_self hz))) (abs_nonneg _)
-  rcases lt_trichotomy p x with h | rfl | h
-  · simpa only [hfix] using mvt hp hx h
-  · simp [hfix]
-  · have e : |g x - g p| ≤ L * |x - p| := by
-      rw [abs_sub_comm (g x) (g p), abs_sub_comm x p]
-      exact mvt hx hp h
-    simpa only [hfix] using e
+  have hdiff : ∀ y ∈ Icc (p - r) (p + r), DifferentiableAt ℝ g y := fun y hy =>
+    (hg.differentiableOn (by norm_num) y (hI hy)).differentiableAt (isOpen_Ioo.mem_nhds (hI hy))
+  simpa only [hfix, Real.norm_eq_abs] using
+    (convex_Icc (p - r) (p + r)).norm_image_sub_le_of_norm_deriv_le hdiff hL hp hx
 
 private theorem tendsto_ratio_of_tendsto {a b p : ℝ} {g : ℝ → ℝ}
     (hg : ContDiffOn ℝ 2 g (Ioo a b)) (hp : p ∈ Ioo a b) (hfix : g p = p)
     {y : ℕ → ℝ} (hy : ∀ k, y k ∈ Ioo a b) (hne : ∀ k, y k ≠ p)
     (ht : Tendsto y atTop (𝓝 p)) :
     Tendsto (fun k => |g (y k) - p| / |y k - p|) atTop (𝓝 |deriv g p|) := by
-  have hsec (k : ℕ) : ∃ z ∈ uIoo p (y k), g (y k) - p = deriv g z * (y k - p) := by
-    have hsub : uIcc p (y k) ⊆ Ioo a b := by
-      intro z hz
-      rw [uIcc, mem_Icc] at hz
-      exact ⟨(lt_min hp.1 (hy k).1).trans_le hz.1, hz.2.trans_lt (max_lt hp.2 (hy k).2)⟩
-    have hfirst : ContDiffOn ℝ 1 g (Ioo a b) := hg.of_le (by norm_num)
-    obtain ⟨z, hz, hz'⟩ := taylor_mean_remainder_lagrange_iteratedDeriv (n := 0) (hne k).symm
-      (hfirst.mono hsub)
-    refine ⟨z, hz, ?_⟩
-    simpa only [taylor_within_zero_eval, hfix, zero_add, iteratedDeriv_one, pow_one,
-      Nat.factorial_one, Nat.cast_one, div_one] using hz'
-  choose z hz he using hsec
-  have hzt : Tendsto z atTop (𝓝 p) := by
-    rw [Metric.tendsto_atTop] at ht ⊢
-    intro ε hε
-    obtain ⟨N, hN⟩ := ht ε hε
-    refine ⟨N, fun k hk => lt_of_le_of_lt ?_ (hN k hk)⟩
-    have hz' : z k ∈ uIcc p (y k) := uIoo_subset_uIcc_self (hz k)
-    simpa only [Real.dist_eq] using abs_sub_left_of_mem_uIcc hz'
-  have hd : ContinuousAt (deriv g) p :=
-    (hg.continuousOn_deriv_of_isOpen isOpen_Ioo (by norm_num)).continuousAt (isOpen_Ioo.mem_nhds hp)
-  refine (continuous_abs.continuousAt.tendsto.comp (hd.tendsto.comp hzt)).congr fun k => ?_
-  change |deriv g (z k)| = |g (y k) - p| / |y k - p|
-  rw [he k, abs_mul, mul_div_cancel_right₀ _ (abs_ne_zero.mpr (sub_ne_zero.mpr (hne k)))]
+  have hderiv : HasDerivWithinAt g (deriv g p) (Ioo a b) p :=
+    ((hg.differentiableOn (by norm_num) p hp).differentiableAt
+      (isOpen_Ioo.mem_nhds hp)).hasDerivAt.hasDerivWithinAt
+  have hyt : Tendsto y atTop (𝓝[Ioo a b \ {p}] p) :=
+    tendsto_nhdsWithin_iff.mpr ⟨ht, Eventually.of_forall fun k => ⟨hy k, hne k⟩⟩
+  have hslope := (hasDerivWithinAt_iff_tendsto_slope.mp hderiv).comp hyt
+  refine (continuous_abs.continuousAt.tendsto.comp hslope).congr fun k => ?_
+  simp [slope_def_field, hfix, abs_div]
 
 /-- **Local convergence of fixed-point iteration.** Suppose `g` is twice continuously
 differentiable on the open interval `(a,b)`, fixes `p` in that interval, and

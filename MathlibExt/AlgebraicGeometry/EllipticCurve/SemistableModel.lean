@@ -20,7 +20,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -62,15 +62,8 @@ the absolute value of its discriminant. -/
 noncomputable def conductorLevel (W : WeierstrassCurve ℤ) : ℕ :=
   UniqueFactorizationMonoid.radical W.Δ.natAbs
 
-theorem conductorLevel_pos (W : WeierstrassCurve ℤ) : 0 < W.conductorLevel :=
-  Nat.radical_pos _
-
 instance (W : WeierstrassCurve ℤ) : NeZero W.conductorLevel :=
-  ⟨W.conductorLevel_pos.ne'⟩
-
-theorem squarefree_conductorLevel (W : WeierstrassCurve ℤ) :
-    Squarefree W.conductorLevel :=
-  UniqueFactorizationMonoid.squarefree_radical
+  ⟨(Nat.radical_pos _).ne'⟩
 
 theorem prime_dvd_conductorLevel_iff (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0)
     {q : ℕ} (hq : q.Prime) : q ∣ W.conductorLevel ↔ (q : ℤ) ∣ W.Δ := by

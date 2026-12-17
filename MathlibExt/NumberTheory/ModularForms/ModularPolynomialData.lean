@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -230,7 +230,7 @@ theorem modularFunctionField_le_full :
     rwa [qExpand_one_apply] at h
   · exact jqd_mem_full N dvd_rfl
 
-theorem full_degeneracy_le {N M : ℕ} [NeZero N] [NeZero M] (h : N ∣ M) :
+theorem full_degeneracy_le {N M : ℕ} (h : N ∣ M) :
     modularFunctionFieldFull N ≤ modularFunctionFieldFull M := by
   rw [modularFunctionFieldFull, adjoin_le_iff]
   rintro x ⟨d, hne, hdvd, rfl⟩
