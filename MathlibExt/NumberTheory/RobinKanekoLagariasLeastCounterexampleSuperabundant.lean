@@ -58,28 +58,35 @@ private theorem exp_gt_of_rat_sum {x a : ℚ} (hx : 0 ≤ x)
     exact_mod_cast ha
   exact h.trans_le (sum_le_exp_of_nonneg (by exact_mod_cast hx) 16)
 
+/-- Let `n > 0` and let `q > 0` be a rational with `q < harmonic n`. If `a` is below the
+partial sum `∑_{i < 16} q^i / i!` of the exponential series, `0 < L < log q` and
+`c * n ≤ a * L`, then `c < normalizedHarmonicBound n`. -/
+private theorem lt_normalizedHarmonicBound_of_rat {n : ℕ} {q a : ℚ} {c L : ℝ} (hn : 0 < n)
+    (hq0 : 0 < q) (hq : q < harmonic n)
+    (ha : a < ∑ i ∈ Finset.range 16, q ^ i / (i.factorial : ℚ))
+    (hL0 : 0 < L) (hL : L < log (q : ℝ)) (hc : c * n ≤ a * L) :
+    c < normalizedHarmonicBound n := by
+  have hh : (q : ℝ) < (harmonic n : ℝ) := by exact_mod_cast hq
+  have he : (a : ℝ) < exp (harmonic n : ℝ) :=
+    (exp_gt_of_rat_sum hq0.le ha).trans (exp_strictMono hh)
+  have hlog : L < log (harmonic n : ℝ) :=
+    hL.trans (log_lt_log (by exact_mod_cast hq0) hh)
+  unfold normalizedHarmonicBound
+  apply (lt_div_iff₀ (by exact_mod_cast hn : (0 : ℝ) < n)).2
+  calc
+    c * n ≤ a * L := hc
+    _ < exp (harmonic n : ℝ) * L := mul_lt_mul_of_pos_right he hL0
+    _ ≤ exp (harmonic n : ℝ) * log (harmonic n : ℝ) :=
+      mul_le_mul_of_nonneg_left hlog.le (exp_nonneg _)
+
 private theorem bound_at_61 : (11 / 5 : ℝ) < normalizedHarmonicBound 61 := by
-  have hh : (23 / 5 : ℝ) < (harmonic 61 : ℝ) := by
-    have h : (((23 / 5 : ℚ)) : ℝ) < (harmonic 61 : ℝ) :=
-      Rat.cast_lt.mpr (by decide +kernel)
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h
-    exact h
-  have he : (99 : ℝ) < exp (harmonic 61 : ℝ) := by
-    have ht := exp_gt_of_rat_sum (x := (23 / 5 : ℚ)) (a := 99) (by norm_num) (by decide +kernel)
-    exact (by simpa using ht : (99 : ℝ) < exp (23 / 5)).trans (exp_strictMono hh)
-  have hlog : (69 / 50 : ℝ) < log (harmonic 61 : ℝ) := by
+  have hlog : (69 / 50 : ℝ) < log ((23 / 5 : ℚ) : ℝ) := by
     have ha : (69 / 50 : ℝ) < log (2 * 2) := by
       rw [log_mul (by norm_num : (2 : ℝ) ≠ 0) (by norm_num : (2 : ℝ) ≠ 0)]
       linarith [log_two_gt_d9]
-    exact ha.trans (log_lt_log (by norm_num) (by linarith : (2 * 2 : ℝ) < harmonic 61))
-  change (11 / 5 : ℝ) < exp (harmonic 61 : ℝ) * log (harmonic 61 : ℝ) / 61
-  apply (lt_div_iff₀ (by norm_num : (0 : ℝ) < 61)).2
-  calc
-    (11 / 5 : ℝ) * 61 < 99 * (69 / 50) := by norm_num
-    _ < exp (harmonic 61 : ℝ) * (69 / 50) :=
-      mul_lt_mul_of_pos_right he (by norm_num)
-    _ ≤ exp (harmonic 61 : ℝ) * log (harmonic 61 : ℝ) :=
-      mul_le_mul_of_nonneg_left hlog.le (exp_nonneg _)
+    exact ha.trans (log_lt_log (by norm_num) (by norm_num))
+  exact lt_normalizedHarmonicBound_of_rat (q := 23 / 5) (a := 99) (L := 69 / 50) (by norm_num)
+    (by norm_num) (by decide +kernel) (by decide +kernel) (by norm_num) hlog (by norm_num)
 
 private theorem log_243_div_50_gt : (157 / 100 : ℝ) < log (243 / 50) := by
   have h1 := one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 11 / 10)
@@ -91,26 +98,10 @@ private theorem log_243_div_50_gt : (157 / 100 : ℝ) < log (243 / 50) := by
     log_mul (by norm_num : (2 : ℝ) ≠ 0) (by norm_num : (2 : ℝ) ≠ 0)]
   linarith [log_two_gt_d9]
 
-private theorem bound_at_72 : (14 / 5 : ℝ) < normalizedHarmonicBound 72 := by
-  have hh : (243 / 50 : ℝ) < (harmonic 72 : ℝ) := by
-    have h : ((243 / 50 : ℚ) : ℝ) < (harmonic 72 : ℝ) :=
-      Rat.cast_lt.mpr (by decide +kernel)
-    norm_num only [Rat.cast_div, Rat.cast_ofNat] at h
-    exact h
-  have he : (257 / 2 : ℝ) < exp (harmonic 72 : ℝ) := by
-    have ht := exp_gt_of_rat_sum (x := (243 / 50 : ℚ)) (a := (257 / 2 : ℚ))
-      (by norm_num) (by decide +kernel)
-    exact (by simpa using ht : (257 / 2 : ℝ) < exp (243 / 50)).trans (exp_strictMono hh)
-  have hlog : (157 / 100 : ℝ) < log (harmonic 72 : ℝ) :=
-    log_243_div_50_gt.trans (log_lt_log (by norm_num) hh)
-  change (14 / 5 : ℝ) < exp (harmonic 72 : ℝ) * log (harmonic 72 : ℝ) / 72
-  apply (lt_div_iff₀ (by norm_num : (0 : ℝ) < 72)).2
-  calc
-    (14 / 5 : ℝ) * 72 < (257 / 2) * (157 / 100) := by norm_num
-    _ < exp (harmonic 72 : ℝ) * (157 / 100) :=
-      mul_lt_mul_of_pos_right he (by norm_num)
-    _ ≤ exp (harmonic 72 : ℝ) * log (harmonic 72 : ℝ) :=
-      mul_le_mul_of_nonneg_left hlog.le (exp_nonneg _)
+private theorem bound_at_72 : (14 / 5 : ℝ) < normalizedHarmonicBound 72 :=
+  lt_normalizedHarmonicBound_of_rat (q := 243 / 50) (a := 257 / 2) (L := 157 / 100) (by norm_num)
+    (by norm_num) (by decide +kernel) (by decide +kernel) (by norm_num)
+    (by push_cast; exact log_243_div_50_gt) (by norm_num)
 
 /-- **A least counterexample to the Kaneko–Lagarias inequality is superabundant.** Let
 $\sigma(n)$ be the sum of the divisors of $n$, $H_n = 1 + \frac{1}{2} + \cdots + \frac{1}{n}$ the
