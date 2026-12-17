@@ -6,6 +6,8 @@
 - [Leading term for ordered unit-distance pairs in four or more dimensions](leading-term-in-four-or-more-dimensions.md)
 - [Exact maximum of ordered unit-distance pairs in four dimensions](exact-ordered-unit-distance-maximum-in-four-dimensions.md)
 - [Zahl's upper bound for unit distances in three dimensions](zahl-three-dimensional-unit-distance-bound.md)
+- [Sharp unit-distance count on a circle of radius one over square root of two](unit-distances-on-a-square-radius-circle.md)
+- [Four-dimensional unit-distance construction for multiples of eight](four-dimensional-unit-distance-squares.md)
 
 ## Counting and the dimension parameter
 
