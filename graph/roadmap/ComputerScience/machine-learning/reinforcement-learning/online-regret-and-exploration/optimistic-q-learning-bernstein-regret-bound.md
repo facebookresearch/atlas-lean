@@ -16,6 +16,9 @@ $$
 ## Proof depends on
 
 - [Learning-rate weights of optimistic Q-learning](learning-rate-weights-of-optimistic-q-learning.md)
+- [Optimal action value of a tabular episodic MDP](optimal-action-value.md)
+- [Bellman optimality recursion and greedy optimal policies in a tabular episodic MDP](optimal-value-bellman.md)
+- [Bellman equations and value bounds of a Markov policy in a tabular episodic MDP](value-bellman.md)
 - [Law of total variance for episodic returns](law-of-total-variance-for-episodic-returns.md)
 - [Freedman's maximal inequality for adaptive supermartingales](../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/freedman-maximal-inequality.md)
 - [Azuma-Hoeffding inequality for adaptive processes with bounded conditional ranges](../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/azuma-hoeffding-bounded-conditional-ranges.md)

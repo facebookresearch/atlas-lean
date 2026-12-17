@@ -20,6 +20,8 @@ For $\delta > 0$, a state $s$ is $\delta$-significant at step $h$ if some policy
 ## Depends on
 
 - [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
+- [Value of a Markov policy in a tabular episodic MDP](value.md)
+- [Optimal value of a tabular episodic MDP](optimal-value.md)
 - [Online episodic learning and regret](online-episodic-learning-and-regret.md)
 - [Stochastic policy](../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 

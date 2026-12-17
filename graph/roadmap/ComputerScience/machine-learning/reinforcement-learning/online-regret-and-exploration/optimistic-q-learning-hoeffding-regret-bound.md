@@ -12,9 +12,14 @@ $$
 
 - [Q-learning with upper-confidence exploration bonuses](optimistic-q-learning-with-ucb-bonuses.md)
 - [Online episodic learning and regret](online-episodic-learning-and-regret.md)
+- [Value of a Markov policy in a tabular episodic MDP](value.md)
+- [Optimal value of a tabular episodic MDP](optimal-value.md)
 
 ## Proof depends on
 
+- [Optimal action value of a tabular episodic MDP](optimal-action-value.md)
+- [Bellman optimality recursion and greedy optimal policies in a tabular episodic MDP](optimal-value-bellman.md)
+- [Bellman equations and value bounds of a Markov policy in a tabular episodic MDP](value-bellman.md)
 - [Learning-rate weights of optimistic Q-learning](learning-rate-weights-of-optimistic-q-learning.md)
 - [Azuma-Hoeffding inequality for adaptive processes with bounded conditional ranges](../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/azuma-hoeffding-bounded-conditional-ranges.md)
 

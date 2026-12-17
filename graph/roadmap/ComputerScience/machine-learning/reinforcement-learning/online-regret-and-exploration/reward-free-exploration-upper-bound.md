@@ -14,6 +14,8 @@ episodes.
 
 - [Reward-free exploration](reward-free-exploration.md)
 - [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
+- [Value of a Markov policy in a tabular episodic MDP](value.md)
+- [Optimal value of a tabular episodic MDP](optimal-value.md)
 
 ## Proof depends on
 
