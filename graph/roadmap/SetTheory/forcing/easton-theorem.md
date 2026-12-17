@@ -24,8 +24,23 @@ it says nothing about singular cardinals.
 
 - [The Δ-system lemma for small sets](../infinitary-combinatorics/delta-systems/delta-system-lemma-for-small-sets.md): in the ground model, the chain-condition argument uses the cardinal-arithmetic hypothesis of the generalized Δ-system lemma.
 - [The generic model theorem](generic-extensions/generic-model-theorem.md): the Easton product yields a generic extension of ZFC. The closure, product and name-counting lemmas still needed for the proof are identified below.
+- [Forcing notions and generic filters](generic-extensions/generic-filter.md)
 
 ## Expansion
+
+The source forces with the Easton product of the forcings
+$P_\kappa = \mathrm{Fn}(F(\kappa) \times \kappa, 2, \kappa)$, $\kappa \in \mathrm{dom}(F)$: conditions
+are functions $p$ on $\mathrm{dom}(F)$ with $p(\kappa) \in P_\kappa$ whose support has fewer than
+$\lambda$ elements below each regular $\lambda$. A good expansion links pages for regular cardinals and cofinality, as computed inside $M$, among
+the statement prerequisites, and has separate pages for: the
+$\theta$-chain condition and $\theta$-closure, and the preservation of cardinals by $\theta$-cc and
+by $\theta$-closed forcing (Koepke, Definition 90, Lemmas 92–93 and 95–97); the product lemma
+(Theorem 102); the general Δ-system lemma under the hypothesis
+$\forall \alpha < \theta\ |\alpha^{<\kappa}| < \theta$ (Lemma 112), which belongs to infinitary
+combinatorics; the splitting of the Easton product at a regular $\lambda$ into a
+$\lambda^+$-closed part and a part with the $\lambda^+$-chain condition (Lemmas 111 and 113); the
+lemma that functions $\lambda \to M$ in the product extension already lie in the extension by the
+chain-condition part (Lemma 114); and the counting of names giving $2^\kappa \le F(\kappa)$.
 
 - Define, for $\kappa \in \mathrm{dom}(F)$, the forcing $P_\kappa = \mathrm{Fn}(F(\kappa) \times \kappa, 2, \kappa)$ of functions into $2$ with domain a subset of $F(\kappa) \times \kappa$ of size less than $\kappa$, ordered by reverse inclusion (Koepke, 2013, proof of Theorem 110).
 - Define the Easton product $P$: the functions $p$ on $\mathrm{dom}(F)$ with $p_\kappa \in P_\kappa$ whose support $\{\kappa : p_\kappa \ne \emptyset\}$ meets every regular cardinal $\gamma$ in fewer than $\gamma$ points, ordered coordinatewise (Koepke, 2013, proof of Theorem 110).
