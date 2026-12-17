@@ -8,57 +8,45 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Matching
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import Mathlib.Data.Set.Card
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Order.Lattice.Nat
+public import Domains.Chemistry.BenzenoidsFullerenes.FullereneModels
 
 /-!
-# Benzenoid systems and fullerene graphs
+# Benzenoid systems, Kekulé structures and leapfrogs
 
 Shared combinatorial definitions for the statements on benzenoids, fullerenes and aromatic
 sextets.
 
 ## i. The hexagonal lattice
 
-The regular hexagonal lattice, drawn so that one third of its edges are vertical, is encoded
-on `ℤ × ℤ` in brick-wall coordinates. The point `(i, j)` is joined to `(i + 1, j)` (a slanted
-edge of the drawing) and, when `i + j` is even, to `(i, j + 1)` (a vertical edge). With unit
-slanted rise and vertical edges of length `2`, the height of `(i, j)` in the drawing is
-`hexHeight (i, j) = 3 j + 1` if `i + j` is even and `3 j` otherwise, and the abscissa is a
-positive multiple of `i`, so "from left to right" means increasing `i`. The two colour classes
-of the bipartite lattice are `i + j` even (black: the lower end of a vertical edge, whose
-slanted neighbours lie below it) and `i + j` odd (white).
+The regular hexagonal lattice, drawn so that one third of its edges are vertical, is encoded on
+$\mathbb Z^2$ in brick-wall coordinates. The point $(i, j)$ is joined to $(i + 1, j)$, a slanted
+edge of the drawing, and, when $i + j$ is even, to $(i, j + 1)$, a vertical edge. With vertical
+edges of length $2$ and slanted edges of vertical rise $1$, the height of $(i, j)$ in the drawing
+is $3j + 1$ when $i + j$ is even and $3j$ otherwise, and its abscissa is a positive multiple of
+$i$. The two colour classes are the points with $i + j$ even (black) and odd (white).
 
 ## ii. Hexagons and benzenoid systems
 
-The hexagon with label `s = (a, b)` has lower-left corner `(2 a - b, b)` and the six vertices
-`(2 a - b + x, b + y)` with `x ∈ {0, 1, 2}`, `y ∈ {0, 1}`. Two hexagons share an edge exactly
-when their labels differ by `±(1, 0)`, `±(0, 1)` or `±(1, 1)` (`hexagonGraph`, the dual
-triangular lattice), and any two hexagons sharing a vertex share an edge. A benzenoid system
-(the vertices and edges of the lattice on or inside a lattice cycle) is encoded by its finite
-set of hexagons, required to be connected in `hexagonGraph` and to have connected complement
-(no holes); its graph is the union of the six-cycles of its hexagons. Two vertices of a
-benzenoid system may be adjacent in the lattice without the edge belonging to the system
-(across a narrow fjord), so the graph is not the induced subgraph.
+The hexagon with label $s = (a, b)$ has the six vertices $(2a - b + x, b + y)$ with
+$x \in \{0, 1, 2\}$ and $y \in \{0, 1\}$, and labels are adjacent in the dual triangular lattice
+when they differ by $\pm(1, 0)$, $\pm(0, 1)$ or $\pm(1, 1)$. A benzenoid system is encoded by its
+finite set of hexagons, connected in the dual lattice and with connected complement; its graph
+joins two of its vertices when a lattice edge joins them inside one of its hexagons.
 
-## iii. Fullerene graphs
+## References
 
-A cubic polyhedron is a `3`-connected cubic graph with a set of induced facial cycles such that
-every edge lies in exactly two faces and Euler's relation `V - E + F = 2` holds. These data
-describe a cellular embedding in the sphere (each vertex link is a triangle, so the faces form
-a closed surface, and Euler characteristic `2` forces the sphere), and by Whitney's theorem the
-faces are those of the essentially unique plane embedding. A fullerene graph is a cubic
-polyhedron all of whose faces are pentagons or hexagons.
-
-## iv. References
-
-Sources: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture
-Notes in Chemistry 46, Springer, 1988, https://doi.org/10.1007/978-3-662-00892-8;
-B. Grünbaum and T. S. Motzkin, *The Number of Hexagons and the Simplicity of Geodesics on
-Certain Polyhedra*, Canadian Journal of Mathematics 15 (1963), 744–751,
-https://doi.org/10.4153/cjm-1963-071-3.
+S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, https://doi.org/10.1007/978-3-662-00892-8 (not read; unverified);
+P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
+Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
+Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
+(not read; unverified).
 -/
 
 @[expose] public section
@@ -68,237 +56,520 @@ set_option relaxedAutoImplicit false
 
 namespace Domains.Chemistry.BenzenoidsFullerenes
 
-/-! ## A. Kekulé structures of an arbitrary graph -/
+open Polynomial
 
-/-- The number `K(G)` of Kekulé structures (perfect matchings) of a graph `G`, counted as
-spanning matching subgraphs. A perfect matching is determined by its edge set, and the graph on
-the empty vertex type has exactly one perfect matching. For a finite graph the set is finite.
+/-! ## A. Kekulé structures of a graph -/
 
-Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Springer,
-1988, Chapter 1, https://doi.org/10.1007/978-3-662-00892-8. -/
+/-- The number $K(G)$ of Kekulé structures (perfect matchings) of a graph $G$, counted as
+subgraphs of $G$ that are perfect matchings, with $K(G) = 0$ when $G$ has infinitely many perfect
+matchings.
+
+Source: F. Kardoš, D. Král', J. Miškuf and J.-S. Sereni, *Fullerene graphs have exponentially
+many perfect matchings*, Journal of Mathematical Chemistry 46 (2009), 443–447,
+https://doi.org/10.1007/s10910-008-9471-7, read as arXiv:0801.1438v2 (§1, p. 2), which
+identifies Kekulé structures with perfect matchings; S. J. Cyvin and I. Gutman, *Kekulé
+Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 3,
+pp. 24–32 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8. -/
 noncomputable def kekuleCount {V : Type*} (G : SimpleGraph V) : ℕ :=
   Nat.card {M : G.Subgraph // M.IsPerfectMatching}
 
 /-! ## B. The hexagonal lattice -/
 
-/-- The generating relation of the hexagonal lattice in brick-wall coordinates: `(i, j)` is
-related to `(i + 1, j)` (a slanted edge) and, when `i + j` is even, to `(i, j + 1)` (a vertical
-edge). -/
+/-- The generating relation of the hexagonal lattice in brick-wall coordinates on $\mathbb Z^2$:
+$(i, j)$ is related to $(i + 1, j)$, a slanted edge, and, when $i + j$ is even, to $(i, j + 1)$,
+a vertical edge.
+
+Source: derived here. -/
 def hexLatticeRel (p q : ℤ × ℤ) : Prop :=
   (q.2 = p.2 ∧ q.1 = p.1 + 1) ∨ (q.1 = p.1 ∧ q.2 = p.2 + 1 ∧ (p.1 + p.2) % 2 = 0)
 
-/-- The regular hexagonal (honeycomb) lattice with one third of its edges vertical, as a graph
-on `ℤ × ℤ`: the symmetrisation of `hexLatticeRel`. Every point has exactly three neighbours:
-two slanted ones `(i ± 1, j)` and one vertical one, above it when `i + j` is even and below it
-otherwise.
+/-- The regular hexagonal (honeycomb) lattice, drawn with one third of its edges vertical, as the
+graph on $\mathbb Z^2$ in which $(i, j)$ is adjacent to $(i + 1, j)$ and $(i - 1, j)$, to
+$(i, j + 1)$ when $i + j$ is even, and to $(i, j - 1)$ when $i + j$ is odd.
 
-Source: Cyvin and Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Springer, 1988,
-Chapter 2, https://doi.org/10.1007/978-3-662-00892-8. -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 2, pp. 8–23 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8; the brick-wall coordinates are derived here. -/
 def hexLattice : SimpleGraph (ℤ × ℤ) :=
   SimpleGraph.fromRel hexLatticeRel
 
-/-- The black colour class of the proper two-colouring of the hexagonal lattice: the points
-with `i + j` even, which are the lower ends of their vertical edges, so that both of their
-slanted neighbours lie below them. Peaks are black and valleys are white. -/
+/-- The black colour class of the hexagonal lattice: the points $(i, j)$ with $i + j$ even.
+
+Source: derived here. -/
 def IsBlack (p : ℤ × ℤ) : Prop :=
   (p.1 + p.2) % 2 = 0
 
-/-- The height (`y`-coordinate) of the lattice point `(i, j)` in the drawing with vertical
-edges of length `2` and slanted edges of vertical rise `1`: `3 j + 1` for black points and
-`3 j` for white points. Every lattice edge joins points of different heights. -/
+/-- The height of the lattice point $(i, j)$ in the drawing with vertical edges of length $2$ and
+slanted edges of vertical rise $1$: $3j + 1$ when $i + j$ is even and $3j$ otherwise.
+
+Source: derived here. -/
 def hexHeight (p : ℤ × ℤ) : ℤ :=
   3 * p.2 + if (p.1 + p.2) % 2 = 0 then 1 else 0
 
-/-- The six vertices of the lattice hexagon with label `s = (a, b)`: the points
-`(2 a - b + x, b + y)` with `x ∈ {0, 1, 2}` and `y ∈ {0, 1}`. Its six edges are the lattice
-edges between these points: four slanted edges and the vertical edges in columns `2 a - b`
-and `2 a - b + 2`. Every lattice point lies in exactly three hexagons. -/
+/-- The six vertices of the lattice hexagon with label $s = (a, b)$: the points
+$(2a - b + x, b + y)$ with $x \in \{0, 1, 2\}$ and $y \in \{0, 1\}$.
+
+Source: derived here. -/
 def hexagonVertices (s : ℤ × ℤ) : Finset (ℤ × ℤ) :=
   {(2 * s.1 - s.2, s.2), (2 * s.1 - s.2 + 1, s.2), (2 * s.1 - s.2 + 2, s.2),
     (2 * s.1 - s.2, s.2 + 1), (2 * s.1 - s.2 + 1, s.2 + 1), (2 * s.1 - s.2 + 2, s.2 + 1)}
 
-/-- The dual triangular lattice of hexagon labels: hexagons `s` and `t` are adjacent exactly
-when they share an edge, which happens when `t - s` is `±(1, 0)` (horizontal neighbours sharing
-a vertical edge), `±(0, 1)` or `±(1, 1)` (neighbours sharing a slanted edge). -/
+/-- The dual triangular lattice of hexagon labels: the labels $s$ and $t$ are adjacent when
+$t - s$ is one of $\pm(1, 0)$, $\pm(0, 1)$ and $\pm(1, 1)$.
+
+Source: derived here. -/
 def hexagonGraph : SimpleGraph (ℤ × ℤ) :=
   SimpleGraph.fromRel fun s t =>
     t = (s.1 + 1, s.2) ∨ t = (s.1, s.2 + 1) ∨ t = (s.1 + 1, s.2 + 1)
 
 /-! ## C. Benzenoid systems -/
 
-/-- A benzenoid system: the finite plane graph formed by the vertices and edges of the
-hexagonal lattice lying on or inside a lattice cycle, recorded by its set of hexagons. The
-hexagon set is nonempty and connected in the dual lattice `hexagonGraph` (connectedness of the
-induced graph includes nonemptiness), and its complement is connected (the region bounded by a
-single cycle has no holes); since hexagons sharing a vertex share an edge, these conditions say
-exactly that the union of the closed hexagons is a closed disk bounded by a lattice cycle, the
-perimeter.
+/-- A benzenoid system, recorded by its finite set of hexagon labels: the set is connected in the
+dual triangular lattice, so in particular it is nonempty, and its complement in the set of all
+labels is connected in the dual triangular lattice, so that the system has no holes.
 
-Source: Cyvin and Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Springer, 1988,
-Chapter 2, https://doi.org/10.1007/978-3-662-00892-8. -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 2, pp. 8–23 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8, where a benzenoid system is the part of the hexagonal
+lattice on and inside one of its cycles; the encoding by sets of hexagons is derived here. -/
 structure BenzenoidSystem where
   /-- The hexagons of the system, by label. -/
   hexagons : Finset (ℤ × ℤ)
-  /-- The hexagons form a nonempty connected set in the dual lattice. -/
+  /-- The hexagons form a nonempty set that is connected in the dual triangular lattice. -/
   connected : (hexagonGraph.induce (hexagons : Set (ℤ × ℤ))).Connected
-  /-- The complement of the hexagon set is connected: the system has no holes. -/
+  /-- The complement of the set of hexagons is connected in the dual triangular lattice. -/
   noHoles : (hexagonGraph.induce (hexagons : Set (ℤ × ℤ))ᶜ).Connected
 
 namespace BenzenoidSystem
 
-/-- The vertex set of a benzenoid system: the union of the vertex sets of its hexagons. -/
+/-- The vertex set of a benzenoid system: the union of the vertex sets of its hexagons.
+
+Source: derived here. -/
 def vertices (B : BenzenoidSystem) : Finset (ℤ × ℤ) :=
   B.hexagons.biUnion hexagonVertices
 
-/-- The vertex type of a benzenoid system. -/
+/-- The vertices of a benzenoid system, as a type.
+
+Source: derived here. -/
 abbrev Vertex (B : BenzenoidSystem) : Type :=
   {p : ℤ × ℤ // p ∈ B.vertices}
 
-/-- The hexagons of a benzenoid system, as a type. -/
+/-- The hexagons of a benzenoid system, as a type.
+
+Source: derived here. -/
 abbrev Hexagon (B : BenzenoidSystem) : Type :=
   {s : ℤ × ℤ // s ∈ B.hexagons}
 
-/-- The graph of a benzenoid system: two vertices are adjacent when they are joined by a
-lattice edge of one of its hexagons. This is the union of the six-cycles of the hexagons, not
-the induced subgraph of the lattice. -/
+/-- The graph of a benzenoid system: two of its vertices are adjacent when an edge of the
+hexagonal lattice joins them and both lie on one hexagon of the system.
+
+Source: derived here. -/
 def graph (B : BenzenoidSystem) : SimpleGraph B.Vertex :=
   SimpleGraph.fromRel fun u v =>
     hexLattice.Adj u.1 v.1 ∧ ∃ s ∈ B.hexagons, u.1 ∈ hexagonVertices s ∧ v.1 ∈ hexagonVertices s
 
-/-- A peak of a benzenoid system: a vertex higher than each of its neighbours in the system. -/
+/-- A peak of a benzenoid system: a vertex whose height in the drawing with vertical edges is
+greater than the height of each of its neighbours in the system.
+
+Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
+Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
+Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
+(not read; unverified). -/
 def IsPeak (B : BenzenoidSystem) (v : B.Vertex) : Prop :=
   ∀ w : B.Vertex, B.graph.Adj v w → hexHeight w.1 < hexHeight v.1
 
-/-- A valley of a benzenoid system: a vertex lower than each of its neighbours in the system. -/
+/-- A valley of a benzenoid system: a vertex whose height in the drawing with vertical edges is
+less than the height of each of its neighbours in the system.
+
+Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
+Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
+Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
+(not read; unverified). -/
 def IsValley (B : BenzenoidSystem) (v : B.Vertex) : Prop :=
   ∀ w : B.Vertex, B.graph.Adj v w → hexHeight v.1 < hexHeight w.1
 
-/-- The peaks of a benzenoid system, as a type. -/
+/-- The peaks of a benzenoid system, as a type.
+
+Source: derived here. -/
 abbrev Peak (B : BenzenoidSystem) : Type :=
   {v : B.Vertex // B.IsPeak v}
 
-/-- The valleys of a benzenoid system, as a type. -/
+/-- The valleys of a benzenoid system, as a type.
+
+Source: derived here. -/
 abbrev Valley (B : BenzenoidSystem) : Type :=
   {v : B.Vertex // B.IsValley v}
 
-/-- A monotone walk: the height strictly decreases at every step. Such a walk never repeats a
-vertex, so it is a path, and each step uses a vertical or a slanted edge downward. -/
+/-- A monotone walk in a benzenoid system: a walk along which the height in the drawing with
+vertical edges strictly decreases at every step.
+
+Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
+Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
+Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
+(not read; unverified). -/
 def IsMonotoneWalk (B : BenzenoidSystem) {u v : B.Vertex} (w : B.graph.Walk u v) : Prop :=
   ∀ d ∈ w.darts, hexHeight d.snd.1 < hexHeight d.fst.1
 
-/-- The number of monotone paths in a benzenoid system from `u` to `v`. -/
+/-- The number of monotone walks from $u$ to $v$ in a benzenoid system, taken to be $0$ if there
+were infinitely many.
+
+Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
+Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
+Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
+(not read; unverified). -/
 noncomputable def monotonePathCount (B : BenzenoidSystem) (u v : B.Vertex) : ℕ :=
   Nat.card {w : B.graph.Walk u v // B.IsMonotoneWalk w}
 
-/-- The families of `k` pairwise vertex-disjoint monotone paths joining the sources `P i` to
-the targets `Q (σ i)` for some permutation `σ` of `Fin k`. Each family of disjoint paths from
-the set of sources to the set of targets is recorded exactly once, since `σ` is determined by
-the endpoints. -/
+/-- For vertices $P_0, \dots, P_{k-1}$ and $Q_0, \dots, Q_{k-1}$ of a benzenoid system, the
+families of $k$ pairwise vertex-disjoint monotone walks joining $P_i$ to $Q_{\sigma(i)}$ for each
+$i$, for a permutation $\sigma$ of $\{0, \dots, k - 1\}$, each family recorded together with
+$\sigma$.
+
+Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
+Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
+Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
+(not read; unverified). -/
 def MonotonePathSystem (B : BenzenoidSystem) {k : ℕ} (P Q : Fin k → B.Vertex) : Type :=
   {F : (σ : Equiv.Perm (Fin k)) ×
       ((i : Fin k) → {w : B.graph.Walk (P i) (Q (σ i)) // B.IsMonotoneWalk w}) //
     ∀ i j : Fin k, i ≠ j → ∀ v : B.Vertex, v ∈ (F.2 i).1.support → v ∉ (F.2 j).1.support}
 
-/-- An internal vertex of a benzenoid system: a vertex not on the perimeter, equivalently one
-all three of whose lattice hexagons belong to the system. -/
+/-- An internal vertex of a benzenoid system: a vertex $v$ such that every lattice hexagon having
+$v$ among its six vertices is a hexagon of the system.
+
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 2, pp. 8–23 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8, for internal vertices; their description by lattice
+hexagons is derived here. -/
 def IsInternal (B : BenzenoidSystem) (v : B.Vertex) : Prop :=
   ∀ s : ℤ × ℤ, v.1 ∈ hexagonVertices s → s ∈ B.hexagons
 
-/-- A hexagon `s` of the system is `M`-alternating for a matching `M` when every vertex of `s`
-is matched in `M` to another vertex of `s`; for a perfect matching this says that three of the
-six edges of `s`, alternate ones, lie in `M`. -/
+/-- The hexagon with label $s$ is alternating for a subgraph $M$ of the graph of a benzenoid
+system when $s$ is a hexagon of the system and every vertex of $s$ is adjacent in $M$ to some
+vertex of $s$.
+
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, pp. 24–32 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8. -/
 def IsAlternatingHexagon (B : BenzenoidSystem) (M : B.graph.Subgraph) (s : ℤ × ℤ) : Prop :=
   s ∈ B.hexagons ∧ ∀ v : B.Vertex, v.1 ∈ hexagonVertices s →
     ∃ w : B.Vertex, w.1 ∈ hexagonVertices s ∧ M.Adj v w
 
-/-- The edge set of the hexagon `s` inside the graph of the system. -/
+/-- The edges of the graph of a benzenoid system both of whose ends are vertices of the hexagon
+with label $s$.
+
+Source: derived here. -/
 def hexagonEdgeSet (B : BenzenoidSystem) (s : ℤ × ℤ) : Set (Sym2 B.Vertex) :=
   {e | e ∈ B.graph.edgeSet ∧ ∀ v ∈ e, v.1 ∈ hexagonVertices s}
 
-/-- The vertices of the system lying in none of the hexagons of `S`; the graph
-`B - ⋃_{s ∈ S} V(s)` is the induced graph on this set. -/
+/-- The vertices of a benzenoid system that lie on none of the hexagons with labels in a set
+$S$.
+
+Source: derived here. -/
 def remainingVertices (B : BenzenoidSystem) (S : Finset (ℤ × ℤ)) : Set B.Vertex :=
   {v | ∀ s ∈ S, v.1 ∉ hexagonVertices s}
 
-/-- A Clar set: a set of pairwise vertex-disjoint hexagons of the system whose deletion leaves
-a graph with a perfect matching (the empty graph counts). -/
+/-- A Clar set of a benzenoid system $B$: a set $S$ of pairwise vertex-disjoint hexagons of $B$
+such that the graph $B - V(S)$ induced on the vertices lying on no hexagon of $S$ has
+$K(B - V(S)) > 0$; when no vertex remains, that graph has exactly one perfect matching.
+
+Source: P. Hansen and M. Zheng, *The Clar number of a benzenoid hydrocarbon and linear
+programming*, Journal of Mathematical Chemistry 15 (1994), 93–107,
+https://doi.org/10.1007/bf01277551 (not read; unverified); H. Abeledo and G. W. Atkinson,
+*Unimodularity of the Clar number problem*, Linear Algebra and its Applications 420 (2007),
+441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read; unverified). -/
 def IsClarSet (B : BenzenoidSystem) (S : Finset (ℤ × ℤ)) : Prop :=
   S ⊆ B.hexagons ∧
     (∀ s ∈ S, ∀ t ∈ S, s ≠ t → Disjoint (hexagonVertices s) (hexagonVertices t)) ∧
     0 < kekuleCount (B.graph.induce (B.remainingVertices S))
 
-/-- The Clar number `Cl(B)`: the largest size of a Clar set (`0` when `B` has no Kekulé
-structure, as no Clar set exists then).
+/-- The Clar number $\mathrm{Cl}(B)$ of a benzenoid system $B$: the largest size of a Clar set of
+$B$, and $0$ when $B$ has no Clar set.
 
-Source: H. Abeledo and G. W. Atkinson, *Unimodularity of the Clar number problem*, Linear
-Algebra and its Applications 420 (2007), 441–448, https://doi.org/10.1016/j.laa.2006.07.026. -/
+Source: P. Hansen and M. Zheng, *The Clar number of a benzenoid hydrocarbon and linear
+programming*, Journal of Mathematical Chemistry 15 (1994), 93–107,
+https://doi.org/10.1007/bf01277551 (not read; unverified); H. Abeledo and G. W. Atkinson,
+*Unimodularity of the Clar number problem*, Linear Algebra and its Applications 420 (2007),
+441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read; unverified). -/
 noncomputable def clarNumber (B : BenzenoidSystem) : ℕ :=
   sSup {n | ∃ S : Finset (ℤ × ℤ), B.IsClarSet S ∧ S.card = n}
 
-/-- The Fries number `Fr(B)`: the largest number of hexagons that are alternating for a single
-Kekulé structure.
+/-- The Fries number $\mathrm{Fr}(B)$ of a benzenoid system $B$: the largest number of hexagons of
+$B$ that are alternating for a single perfect matching of the graph of $B$, and $0$ when that
+graph has no perfect matching.
 
-Source: H. Abeledo and G. W. Atkinson, *Unimodularity of the Clar number problem*, Linear
-Algebra and its Applications 420 (2007), 441–448, https://doi.org/10.1016/j.laa.2006.07.026. -/
+Source: H. Abeledo and G. W. Atkinson, *Unimodularity of the Clar number problem*, Linear Algebra
+and its Applications 420 (2007), 441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read;
+unverified). -/
 noncomputable def friesNumber (B : BenzenoidSystem) : ℕ :=
   sSup {n | ∃ M : B.graph.Subgraph, M.IsPerfectMatching ∧
     Set.ncard {s : ℤ × ℤ | B.IsAlternatingHexagon M s} = n}
 
 end BenzenoidSystem
 
-/-! ## D. Cubic polyhedra and fullerene graphs -/
+open BenzenoidSystem
 
-/-- A cubic polyhedron on the vertex type `V`: a finite `3`-connected cubic graph with at least
-four vertices, together with its faces, given as vertex sets. Each face induces a cycle of
-length at least `3`, every edge lies in exactly two faces, and `V - E + F = 2`. These data are a
-cellular embedding of the graph in the sphere, and by Steinitz's theorem such graphs are the
-graphs of simple convex `3`-polytopes; by Whitney's theorem the faces are determined by the
-graph.
+/-- The Kekulé structures of a benzenoid system, that is, the perfect matchings of its graph, as a
+type.
 
-Source: B. Grünbaum and T. S. Motzkin, *The Number of Hexagons and the Simplicity of Geodesics
-on Certain Polyhedra*, Canadian Journal of Mathematics 15 (1963), 744–751,
-https://doi.org/10.4153/cjm-1963-071-3. -/
-structure CubicPolyhedron (V : Type*) where
-  /-- The graph of the polyhedron. -/
-  graph : SimpleGraph V
-  /-- The faces, as vertex sets. -/
-  faces : Finset (Finset V)
-  /-- The vertex type is finite. -/
-  finite : Finite V
-  /-- There are at least four vertices. -/
-  four_le_card : 4 ≤ Nat.card V
-  /-- Every vertex has degree three. -/
-  cubic : ∀ v : V, Nat.card (graph.neighborSet v) = 3
-  /-- Deleting at most two vertices leaves a connected graph. -/
-  threeConnected : ∀ s : Finset V, s.card ≤ 2 → (graph.induce (s : Set V)ᶜ).Connected
-  /-- Every face has at least three vertices. -/
-  three_le_card_face : ∀ f ∈ faces, 3 ≤ f.card
-  /-- Every face induces a cycle: a connected `2`-regular graph. -/
-  face_isCycle : ∀ f ∈ faces, (graph.induce (f : Set V)).Connected ∧
-    ∀ v : ↥(f : Set V), Nat.card ((graph.induce (f : Set V)).neighborSet v) = 2
-  /-- Every edge lies in exactly two faces. -/
-  edge_two_faces : ∀ u v : V, graph.Adj u v →
-    Set.ncard {f : Finset V | f ∈ faces ∧ u ∈ f ∧ v ∈ f} = 2
-  /-- Euler's relation for the sphere. -/
-  euler : (Nat.card V : ℤ) - Nat.card graph.edgeSet + faces.card = 2
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, pp. 24–32 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8. -/
+abbrev KekuleStructure (B : BenzenoidSystem) : Type :=
+  {M : B.graph.Subgraph // M.IsPerfectMatching}
 
-/-- A fullerene graph: a cubic polyhedron all of whose faces are pentagons or hexagons; that
-is, a planar, `3`-regular, `3`-connected graph whose faces in its plane embedding are bounded by
-cycles of length `5` or `6`.
+/-- The peak–valley path matrix $W$ of a benzenoid system for listings $P_0, \dots, P_{k-1}$ and
+$Q_0, \dots, Q_{k-1}$ of vertices: $W_{ij}$ is the number of monotone walks from $P_i$ to $Q_j$.
 
-Source: B. Grünbaum and T. S. Motzkin, *The Number of Hexagons and the Simplicity of Geodesics
-on Certain Polyhedra*, Canadian Journal of Mathematics 15 (1963), 744–751,
-https://doi.org/10.4153/cjm-1963-071-3. -/
-structure FullereneGraph (V : Type*) extends CubicPolyhedron V where
-  /-- Every face is a pentagon or a hexagon. -/
-  face_card : ∀ f ∈ faces, f.card = 5 ∨ f.card = 6
+Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
+Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
+Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
+(not read; unverified). -/
+noncomputable def peakValleyMatrix (B : BenzenoidSystem) {k : ℕ} (P Q : Fin k → B.Vertex) :
+    Matrix (Fin k) (Fin k) ℤ :=
+  Matrix.of fun i j => (B.monotonePathCount (P i) (Q j) : ℤ)
 
-/-- The number `f₅` of pentagonal faces of a cubic polyhedron. -/
-def CubicPolyhedron.pentagonCount {V : Type*} (P : CubicPolyhedron V) : ℕ :=
-  (P.faces.filter fun f => f.card = 5).card
+/-- The vertical lattice edge with index $t \ge 0$ to the right of the hexagon with label
+$s = (a, b)$: the edge joining $(2(a + t + 1) - b, b)$ and $(2(a + t + 1) - b, b + 1)$.
 
-/-- The number `f₆ = h` of hexagonal faces of a cubic polyhedron. -/
-def CubicPolyhedron.hexagonCount {V : Type*} (P : CubicPolyhedron V) : ℕ :=
-  (P.faces.filter fun f => f.card = 6).card
+Source: derived here. -/
+def rayEdge (s : ℤ × ℤ) (t : ℕ) : Sym2 (ℤ × ℤ) :=
+  s((2 * (s.1 + (t : ℤ) + 1) - s.2, s.2), (2 * (s.1 + (t : ℤ) + 1) - s.2, s.2 + 1))
+
+/-- The lattice hexagon with label $s$ lies inside a closed walk $Z$ of a benzenoid system when
+an odd number of the vertical lattice edges to the right of $s$, indexed as above, are edges
+of $Z$.
+
+Source: derived here. -/
+def Encloses (B : BenzenoidSystem) {u : B.Vertex} (Z : B.graph.Walk u u) (s : ℤ × ℤ) : Prop :=
+  Odd (Set.ncard {t : ℕ | rayEdge s t ∈ Z.edges.map (Sym2.map Subtype.val)})
+
+/-- The vertices of a benzenoid system strictly inside a closed walk $Z$: the vertices that are
+not on $Z$ and lie on a lattice hexagon inside $Z$.
+
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, pp. 24–32 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8, for the vertices inside a cycle; their description by
+the lattice hexagons inside it is derived here. -/
+def innerVertices (B : BenzenoidSystem) {u : B.Vertex} (Z : B.graph.Walk u u) : Set B.Vertex :=
+  {v | v ∉ Z.support ∧ ∃ s : ℤ × ℤ, Encloses B Z s ∧ v.1 ∈ hexagonVertices s}
+
+/-- The Hansen–Zheng constraint matrix $\mathbf A$ of a benzenoid system, with rows indexed by its
+vertices and columns by the disjoint union of its hexagons and its edges: $\mathbf A_{v,s} = 1$
+when $v$ is a vertex of the hexagon $s$, $\mathbf A_{v,e} = 1$ when $v$ is an end of the edge $e$,
+and every other entry is $0$.
+
+Source: P. Hansen and M. Zheng, *The Clar number of a benzenoid hydrocarbon and linear
+programming*, Journal of Mathematical Chemistry 15 (1994), 93–107,
+https://doi.org/10.1007/bf01277551 (not read; unverified); H. Abeledo and G. W. Atkinson,
+*Unimodularity of the Clar number problem*, Linear Algebra and its Applications 420 (2007),
+441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read; unverified). -/
+def clarFriesMatrix (B : BenzenoidSystem) : Matrix B.Vertex (B.Hexagon ⊕ B.graph.edgeSet) ℤ :=
+  Matrix.of fun v =>
+    Sum.elim (fun s => if v.1 ∈ hexagonVertices s.1 then 1 else 0)
+      (fun e => if v ∈ (e : Sym2 B.Vertex) then 1 else 0)
+
+/-- The resonance graph $R(B)$, or $Z$-transformation graph, of a benzenoid system $B$: its
+vertices are the Kekulé structures of $B$, two of them being adjacent when the symmetric
+difference of their edge sets is the edge set of one hexagon of $B$.
+
+Source: F. Zhang, X. Guo and R. Chen, *Z-transformation graphs of perfect matchings of hexagonal
+systems*, Discrete Mathematics 72 (1988), 405–415, https://doi.org/10.1016/0012-365x(88)90233-6
+(not read; unverified); H. Zhang, P. C. B. Lam and W. C. Shiu, *Resonance Graphs and a Binary
+Coding for the 1-Factors of Benzenoid Systems*, SIAM Journal on Discrete Mathematics 22 (2008),
+971–984, https://doi.org/10.1137/070699287 (not read; unverified). -/
+def resonanceGraph (B : BenzenoidSystem) : SimpleGraph (KekuleStructure B) :=
+  SimpleGraph.fromRel fun M₁ M₂ =>
+    ∃ s ∈ B.hexagons, symmDiff M₁.1.edgeSet M₂.1.edgeSet = B.hexagonEdgeSet s
+
+/-- The set $\mathcal H(G)$ of hexagons of a benzenoid system $B$ whose edges in the graph of $B$
+all lie in the subgraph $G$.
+
+Source: H. Zhang and F. Zhang, *The Clar covering polynomial of hexagonal systems I*, Discrete
+Applied Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read;
+unverified). -/
+def hexagonsOf (B : BenzenoidSystem) (G : B.graph.Subgraph) : Set (ℤ × ℤ) :=
+  {s | s ∈ B.hexagons ∧ B.hexagonEdgeSet s ⊆ G.edgeSet}
+
+/-- The vertices of a benzenoid system that are vertices of the hexagon with label $s$.
+
+Source: derived here. -/
+def hexagonVertexSet (B : BenzenoidSystem) (s : ℤ × ℤ) : Set B.Vertex :=
+  {v | v.1 ∈ hexagonVertices s}
+
+/-- The Clar covers of a subgraph $G$ of a benzenoid system $B$, recorded as pairs $(S, N)$: $S$
+is a finite set of pairwise vertex-disjoint hexagons in $\mathcal H(G)$, and $N$ is a matching
+contained in $G$ whose vertex set is exactly the set of vertices of $G$ lying on no hexagon of
+$S$.
+
+Source: H. Zhang and F. Zhang, *The Clar covering polynomial of hexagonal systems I*, Discrete
+Applied Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read;
+unverified), where a Clar cover of $G$ is a spanning subgraph of $G$ each of whose components is
+an edge or a hexagon in $\mathcal H(G)$; its encoding by pairs is derived here. -/
+abbrev ClarCover (B : BenzenoidSystem) (G : B.graph.Subgraph) : Type :=
+  {C : Finset (ℤ × ℤ) × B.graph.Subgraph //
+    (∀ s ∈ C.1, s ∈ hexagonsOf B G) ∧
+    (∀ s ∈ C.1, ∀ t ∈ C.1, s ≠ t → Disjoint (hexagonVertices s) (hexagonVertices t)) ∧
+    C.2 ≤ G ∧ C.2.IsMatching ∧
+    C.2.verts = {v | v ∈ G.verts ∧ ∀ s ∈ C.1, v.1 ∉ hexagonVertices s}}
+
+/-- The Clar covering polynomial $\zeta(G; x) = \sum_{k=0}^{h} c_k x^k$ of a subgraph $G$ of a
+benzenoid system with $h$ hexagons, where $c_k$ is the number of Clar covers of $G$ with $k$
+hexagons, taken to be $0$ if there were infinitely many.
+
+Source: H. Zhang and F. Zhang, *The Clar covering polynomial of hexagonal systems I*, Discrete
+Applied Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read;
+unverified). -/
+noncomputable def clarCoveringPolynomial (B : BenzenoidSystem) (G : B.graph.Subgraph) : ℕ[X] :=
+  ∑ k ∈ Finset.range (B.hexagons.card + 1),
+    Polynomial.C (Nat.card {C : ClarCover B G // C.1.1.card = k}) * X ^ k
+
+/-! ## D. Transfer matrices of catacondensed chains -/
+
+/-- The transfer matrix $\mathsf L = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ of a linearly
+annelated hexagon.
+
+Source: M. Gordon and W. H. T. Davison, *Theory of Resonance Topology of Fully Aromatic
+Hydrocarbons. I*, The Journal of Chemical Physics 20 (1952), 428–435,
+https://doi.org/10.1063/1.1700437 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
+Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 6,
+pp. 59–82 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8. -/
+def linearTransfer : Matrix (Fin 2) (Fin 2) ℕ :=
+  !![1, 1; 0, 1]
+
+/-- The transfer matrix $\mathsf A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$ of an
+angularly annelated hexagon.
+
+Source: M. Gordon and W. H. T. Davison, *Theory of Resonance Topology of Fully Aromatic
+Hydrocarbons. I*, The Journal of Chemical Physics 20 (1952), 428–435,
+https://doi.org/10.1063/1.1700437 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
+Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 6,
+pp. 59–82 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8. -/
+def angularTransfer : Matrix (Fin 2) (Fin 2) ℕ :=
+  !![1, 1; 1, 0]
+
+/-- The transfer matrix $M_i$ of the hexagon $H_i$ in a numbering $H_0, H_1, \dots$ of hexagon
+labels: $\mathsf L$ when $H_{i+1} + H_{i-1} = 2 H_i$ and $\mathsf A$ otherwise, where for $i = 0$
+the index $i - 1$ is read as $0$.
+
+Source: M. Gordon and W. H. T. Davison, *Theory of Resonance Topology of Fully Aromatic
+Hydrocarbons. I*, The Journal of Chemical Physics 20 (1952), 428–435,
+https://doi.org/10.1063/1.1700437 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
+Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 6,
+pp. 59–82 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8, for the matrices of
+linear and angular annelation; the test of collinear labels is derived here. -/
+def annelationMatrix (H : ℕ → ℤ × ℤ) (i : ℕ) : Matrix (Fin 2) (Fin 2) ℕ :=
+  if H (i + 1) + H (i - 1) = H i + H i then linearTransfer else angularTransfer
+
+/-- The ordered product $M_m \cdots M_2 M_1$ of the transfer matrices of the hexagons
+$H_1, \dots, H_m$, with the highest index on the left; for $m = 0$ it is the identity matrix.
+
+Source: M. Gordon and W. H. T. Davison, *Theory of Resonance Topology of Fully Aromatic
+Hydrocarbons. I*, The Journal of Chemical Physics 20 (1952), 428–435,
+https://doi.org/10.1063/1.1700437 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
+Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 6,
+pp. 59–82 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8. -/
+def transferProduct (H : ℕ → ℤ × ℤ) : ℕ → Matrix (Fin 2) (Fin 2) ℕ
+  | 0 => 1
+  | m + 1 => annelationMatrix H (m + 1) * transferProduct H m
+
+/-! ## E. Straight cut segments -/
+
+/-- The three directions $(1, 0)$, $(0, 1)$ and $(1, 1)$ of the dual triangular lattice of
+hexagon labels.
+
+Source: derived here. -/
+def cutDirections : Finset (ℤ × ℤ) :=
+  {(1, 0), (0, 1), (1, 1)}
+
+/-- The hexagon label $s + t d$ for labels $s$, $d$ and an integer $t$.
+
+Source: derived here. -/
+def hexStep (s d : ℤ × ℤ) (t : ℤ) : ℤ × ℤ :=
+  (s.1 + t * d.1, s.2 + t * d.2)
+
+/-- The edges crossed by the cut segment of the straight run of hexagon labels
+$s, s + d, \dots, s + m d$: the edges of the graph of a benzenoid system both of whose ends lie
+on the hexagons $s + t d$ and $s + (t + 1) d$ for some integer $t$ with $-1 \le t \le m$.
+
+Source: H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
+https://doi.org/10.1007/bf02579161 (not read; unverified), for cut segments and the edges they
+cross; their description by runs of hexagons is derived here. -/
+def cutEdges (B : BenzenoidSystem) (d s : ℤ × ℤ) (m : ℕ) : Set (Sym2 B.Vertex) :=
+  {e | e ∈ B.graph.edgeSet ∧ ∃ t : ℤ, -1 ≤ t ∧ t ≤ (m : ℤ) ∧
+    ∀ v ∈ e, v.1 ∈ hexagonVertices (hexStep s d t) ∧ v.1 ∈ hexagonVertices (hexStep s d (t + 1))}
+
+/-- The side $B_S$ of the cut with crossed edge set $S$, as above: the vertices reachable, in the
+graph of the benzenoid system with the edges of $S$ deleted, from a black end of an edge of $S$.
+
+Source: H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
+https://doi.org/10.1007/bf02579161 (not read; unverified). -/
+def cutSide (B : BenzenoidSystem) (d s : ℤ × ℤ) (m : ℕ) : Set B.Vertex :=
+  {v | ∃ e ∈ cutEdges B d s m, ∃ u ∈ e,
+    IsBlack u.1 ∧ (B.graph.deleteEdges (cutEdges B d s m)).Reachable u v}
+
+/-- The colour excess $n_{\mathrm b}(X) - n_{\mathrm w}(X)$ of a set $X$ of vertices of a
+benzenoid system: the number of black vertices in $X$ minus the number of white vertices in $X$.
+
+Source: H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
+https://doi.org/10.1007/bf02579161 (not read; unverified). -/
+noncomputable def colourExcess (B : BenzenoidSystem) (X : Set B.Vertex) : ℤ :=
+  (Set.ncard {v | v ∈ X ∧ IsBlack v.1} : ℤ) - Set.ncard {v | v ∈ X ∧ ¬ IsBlack v.1}
+
+/-! ## F. Intervals of a graph -/
+
+/-- The interval $I(a, b)$ of a graph: the vertices $x$ with $d(a, x) + d(x, b) = d(a, b)$, where
+$d$ is the graph distance, taken to be $0$ between vertices in different components.
+
+Source: H. M. Mulder, *The structure of median graphs*, Discrete Mathematics 24 (1978), 197–204,
+https://doi.org/10.1016/0012-365x(78)90199-1 (not read; unverified). -/
+def graphInterval {W : Type*} (G : SimpleGraph W) (a b : W) : Set W :=
+  {x | G.dist a x + G.dist x b = G.dist a b}
+
+/-! ## G. Alternating faces, Fries numbers and leapfrogs of cubic polyhedra -/
+
+/-- A face $f$ of a cubic polyhedron is alternating for a subgraph $M$ of its graph when $f$ is a
+face and every vertex of $f$ is adjacent in $M$ to some vertex of $f$.
+
+Source: F. Kardoš, D. Král', J. Miškuf and J.-S. Sereni, *Fullerene graphs have exponentially
+many perfect matchings*, Journal of Mathematical Chemistry 46 (2009), 443–447,
+https://doi.org/10.1007/s10910-008-9471-7, read as arXiv:0801.1438v2 (§1, p. 2), for hexagonal
+faces incident with three edges of a perfect matching (resonant hexagons); the condition on
+vertices is derived here. -/
+def IsAlternatingFace {V : Type*} (P : CubicPolyhedron V) (M : P.graph.Subgraph) (f : Finset V) :
+    Prop :=
+  f ∈ P.faces ∧ ∀ v ∈ f, ∃ w ∈ f, M.Adj v w
+
+/-- The Fries number of a cubic polyhedron: the largest number of its faces that are alternating
+for a single perfect matching of its graph, and $0$ when its graph has no perfect matching.
+
+Source: P. W. Fowler and J. I. Steer, *The leapfrog principle: a rule for electron counts of
+carbon clusters*, Journal of the Chemical Society, Chemical Communications (1987), 1403,
+https://doi.org/10.1039/c39870001403 (not read; unverified). -/
+noncomputable def CubicPolyhedron.friesNumber {V : Type*} (P : CubicPolyhedron V) : ℕ :=
+  sSup {k | ∃ M : P.graph.Subgraph, M.IsPerfectMatching ∧
+    Set.ncard {f : Finset V | IsAlternatingFace P M f} = k}
+
+/-- The vertices of the leapfrog of a cubic polyhedron: the pairs $(\varphi, e)$ of a face
+$\varphi$ and an edge $e$ of its graph with both ends in $\varphi$.
+
+Source: derived here. -/
+abbrev LeapfrogVertex {V : Type*} (P : CubicPolyhedron V) : Type _ :=
+  {x : Finset V × Sym2 V // x.1 ∈ P.faces ∧ x.2 ∈ P.graph.edgeSet ∧ ∀ v ∈ x.2, v ∈ x.1}
+
+/-- The leapfrog graph $L(P)$ of a cubic polyhedron $P$: the vertices $(\varphi, e)$ and
+$(\varphi', e')$ are adjacent when $\varphi = \varphi'$ and the edges $e \ne e'$ share a vertex,
+or when $e = e'$ and $\varphi \ne \varphi'$.
+
+Source: D. E. Manolopoulos, D. R. Woodall and P. W. Fowler, *Electronic stability of fullerenes:
+eigenvalue theorems for leapfrog carbon clusters*, Journal of the Chemical Society, Faraday
+Transactions 88 (1992), 2427, https://doi.org/10.1039/ft9928802427 (not read; unverified);
+P. W. Fowler and J. I. Steer, *The leapfrog principle: a rule for electron counts of carbon
+clusters*, Journal of the Chemical Society, Chemical Communications (1987), 1403,
+https://doi.org/10.1039/c39870001403 (not read; unverified). -/
+def leapfrogGraph {V : Type*} (P : CubicPolyhedron V) : SimpleGraph (LeapfrogVertex P) :=
+  SimpleGraph.fromRel fun a b =>
+    (a.1.1 = b.1.1 ∧ a.1.2 ≠ b.1.2 ∧ ∃ v : V, v ∈ a.1.2 ∧ v ∈ b.1.2) ∨
+      (a.1.2 = b.1.2 ∧ a.1.1 ≠ b.1.1)
 
 end Domains.Chemistry.BenzenoidsFullerenes

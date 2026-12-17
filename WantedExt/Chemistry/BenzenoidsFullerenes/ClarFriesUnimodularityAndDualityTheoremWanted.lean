@@ -22,12 +22,17 @@ The Clar number of a Kekuléan benzenoid equals the optimum of the linear-progra
 relaxation of the Hansen–Zheng integer program, because its constraint matrix is unimodular;
 LP duality gives a min–max formula, and the Clar number never exceeds the Fries number.
 
-The constraint matrix `𝐀` has rows indexed by the vertices of `B` and columns by the disjoint
-union of the hexagons and the edges of `B`; a column vector `z = (x, y)` lists a value for each
-hexagon (`x`) and for each edge (`y`).
+The constraint matrix $\mathbf A$ has rows indexed by the vertices of the benzenoid system $B$
+and columns by the disjoint union of the hexagons and the edges of $B$; a column vector
+$z = (x, y)$ lists a value $x_s$ for each hexagon $s$ and a value $y_e$ for each edge $e$.
 
-Source: H. Abeledo and G. W. Atkinson, *Unimodularity of the Clar number problem*, Linear
-Algebra and its Applications 420 (2007), 441–448, https://doi.org/10.1016/j.laa.2006.07.026.
+## References
+
+H. Abeledo and G. W. Atkinson, *Unimodularity of the Clar number problem*, Linear Algebra and its
+Applications 420 (2007), 441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read;
+unverified); P. Hansen and M. Zheng, *The Clar number of a benzenoid hydrocarbon and linear
+programming*, Journal of Mathematical Chemistry 15 (1994), 93–107,
+https://doi.org/10.1007/bf01277551 (not read; unverified).
 -/
 
 @[expose] public section
@@ -39,35 +44,31 @@ namespace WantedExt.Chemistry.BenzenoidsFullerenes
 
 open Domains.Chemistry.BenzenoidsFullerenes
 
-/-- The Hansen–Zheng constraint matrix `𝐀` of a benzenoid system, of shape
-`V × (𝓗 ⊔ E)`: `𝐀 v s = 1` if `v` is a vertex of the hexagon `s`, `𝐀 v e = 1` if `v` is an end
-of the edge `e`, and all other entries are `0`.
+/-- Clar–Fries, part 1: for a benzenoid system $B$ with $K(B) > 0$, the largest value of
+$\sum_s x_s$ over the vectors $z = (x, y)$ with all entries $0$ or $1$ and
+$\mathbf A z = \mathbf 1$, the Hansen–Zheng integer program, is the Clar number
+$\mathrm{Cl}(B)$.
 
-Source: H. Abeledo and G. W. Atkinson, Linear Algebra and its Applications 420 (2007), 441–448,
-https://doi.org/10.1016/j.laa.2006.07.026. -/
-def clarFriesMatrix (B : BenzenoidSystem) : Matrix B.Vertex (B.Hexagon ⊕ B.graph.edgeSet) ℤ :=
-  Matrix.of fun v =>
-    Sum.elim (fun s => if v.1 ∈ hexagonVertices s.1 then 1 else 0)
-      (fun e => if v ∈ (e : Sym2 B.Vertex) then 1 else 0)
-
-/-- Clar–Fries, part 1: for a Kekuléan benzenoid the optimum of the Hansen–Zheng integer
-program `max {∑_s x_s : 𝐀 (x, y) = 1, x, y ∈ {0, 1}}` is the Clar number.
-
-Source: H. Abeledo and G. W. Atkinson, Linear Algebra and its Applications 420 (2007), 441–448,
-https://doi.org/10.1016/j.laa.2006.07.026. -/
+Source: P. Hansen and M. Zheng, *The Clar number of a benzenoid hydrocarbon and linear
+programming*, Journal of Mathematical Chemistry 15 (1994), 93–107,
+https://doi.org/10.1007/bf01277551 (not read; unverified); H. Abeledo and G. W. Atkinson,
+*Unimodularity of the Clar number problem*, Linear Algebra and its Applications 420 (2007),
+441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read; unverified). -/
 public theorem_wanted clarFries_integerProgram (B : BenzenoidSystem) [DecidableRel B.graph.Adj]
     (hK : 0 < kekuleCount B.graph) :
     IsGreatest {n : ℤ | ∃ z : B.Hexagon ⊕ B.graph.edgeSet → ℤ, (∀ c, z c = 0 ∨ z c = 1) ∧
       (clarFriesMatrix B).mulVec z = (fun _ => 1) ∧ ∑ s : B.Hexagon, z (Sum.inl s) = n}
       (B.clarNumber : ℤ)
 
-/-- Clar–Fries, part 2 (unimodularity): for a Kekuléan benzenoid, `𝐀` has rank `|V| - 1` over
-`ℚ`, and for every row `r` the matrix `𝐀'` obtained by deleting row `r` has full row rank
-`|V| - 1`, and every nonsingular square submatrix of `𝐀'` of maximal size `|V| - 1` (a basis)
-has determinant `±1`.
+/-- Clar–Fries, part 2 (unimodularity): for a benzenoid system $B$ with $K(B) > 0$ and $n$
+vertices, the matrix $\mathbf A$, read over $\mathbb Q$, has rank $n - 1$; and for every vertex
+$r$ the matrix $\mathbf A'$ obtained from $\mathbf A$ by deleting the row of $r$ has rank
+$n - 1$, and every square matrix formed by $n - 1$ columns of $\mathbf A'$, chosen with
+repetitions allowed, whose determinant is nonzero has determinant $1$ or $-1$.
 
-Source: H. Abeledo and G. W. Atkinson, Linear Algebra and its Applications 420 (2007), 441–448,
-https://doi.org/10.1016/j.laa.2006.07.026. -/
+Source: H. Abeledo and G. W. Atkinson, *Unimodularity of the Clar number problem*, Linear Algebra
+and its Applications 420 (2007), 441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read;
+unverified). -/
 public theorem_wanted clarFries_unimodular (B : BenzenoidSystem) [DecidableRel B.graph.Adj]
     (hK : 0 < kekuleCount B.graph) :
     ((clarFriesMatrix B).map (Int.cast : ℤ → ℚ)).rank = B.vertices.card - 1 ∧
@@ -79,12 +80,14 @@ public theorem_wanted clarFries_unimodular (B : BenzenoidSystem) [DecidableRel B
             ((clarFriesMatrix B).submatrix (fun v : {v : B.Vertex // v ≠ r} => v.1) c).det = 1 ∨
               ((clarFriesMatrix B).submatrix (fun v : {v : B.Vertex // v ≠ r} => v.1) c).det = -1
 
-/-- Clar–Fries, part 2 (integrality): for a Kekuléan benzenoid every vertex (extreme point) of
-the polytope `{z ≥ 0 : 𝐀 z = 1}` is a `0/1` vector, and the linear-programming relaxation
-`max {∑_s x_s : 𝐀 (x, y) = 1, x, y ≥ 0}` has optimum `Cl(B)`.
+/-- Clar–Fries, part 2 (integrality): for a benzenoid system $B$ with $K(B) > 0$, every extreme
+point of the polytope of real vectors $z \ge 0$ with $\mathbf A z = \mathbf 1$ has all entries
+$0$ or $1$, and the largest value of $\sum_s x_s$ over the real vectors $z = (x, y) \ge 0$ with
+$\mathbf A z = \mathbf 1$ is $\mathrm{Cl}(B)$.
 
-Source: H. Abeledo and G. W. Atkinson, Linear Algebra and its Applications 420 (2007), 441–448,
-https://doi.org/10.1016/j.laa.2006.07.026. -/
+Source: H. Abeledo and G. W. Atkinson, *Unimodularity of the Clar number problem*, Linear Algebra
+and its Applications 420 (2007), 441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read;
+unverified). -/
 public theorem_wanted clarFries_relaxation (B : BenzenoidSystem) [DecidableRel B.graph.Adj]
     (hK : 0 < kekuleCount B.graph) :
     (∀ z ∈ Set.extremePoints ℝ {z : B.Hexagon ⊕ B.graph.edgeSet → ℝ |
@@ -94,30 +97,37 @@ public theorem_wanted clarFries_relaxation (B : BenzenoidSystem) [DecidableRel B
       ((clarFriesMatrix B).map (Int.cast : ℤ → ℝ)).mulVec z = (fun _ => 1) ∧
       ∑ s : B.Hexagon, z (Sum.inl s) = a} (B.clarNumber : ℝ)
 
-/-- Clar–Fries, part 3 (duality): for a Kekuléan benzenoid,
-`Cl(B) = min {∑_v w_v : w ∈ ℝ^V, ∑_{v ∈ V(s)} w_v ≥ 1 for every hexagon s,
-w_u + w_v ≥ 0 for every edge uv}`.
+/-- Clar–Fries, part 3 (duality): for a benzenoid system $B$ with vertex set $V$ and $K(B) > 0$,
 
-Source: H. Abeledo and G. W. Atkinson, Linear Algebra and its Applications 420 (2007), 441–448,
-https://doi.org/10.1016/j.laa.2006.07.026. -/
+$$\mathrm{Cl}(B) = \min\Big\{\sum_{v \in V} w_v : w \in \mathbb R^V,\ \sum_{v \in V(s)} w_v \ge 1
+\text{ for every hexagon } s,\ w_u + w_v \ge 0 \text{ for every edge } uv\Big\},$$
+
+where $V(s)$ is the vertex set of the hexagon $s$.
+
+Source: H. Abeledo and G. W. Atkinson, *Unimodularity of the Clar number problem*, Linear Algebra
+and its Applications 420 (2007), 441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read;
+unverified). -/
 public theorem_wanted clarFries_duality (B : BenzenoidSystem) (hK : 0 < kekuleCount B.graph) :
     IsLeast {a : ℝ | ∃ w : B.Vertex → ℝ,
       (∀ s : B.Hexagon,
         1 ≤ ∑ v ∈ Finset.univ.filter (fun v : B.Vertex => v.1 ∈ hexagonVertices s.1), w v) ∧
       (∀ u v : B.Vertex, B.graph.Adj u v → 0 ≤ w u + w v) ∧ ∑ v, w v = a} (B.clarNumber : ℝ)
 
-/-- Clar–Fries, part 4: for a Kekuléan benzenoid, `Cl(B) ≤ Fr(B)`.
+/-- Clar–Fries, part 4: every benzenoid system $B$ with $K(B) > 0$ has
+$\mathrm{Cl}(B) \le \mathrm{Fr}(B)$.
 
-Source: H. Abeledo and G. W. Atkinson, Linear Algebra and its Applications 420 (2007), 441–448,
-https://doi.org/10.1016/j.laa.2006.07.026. -/
+Source: H. Abeledo and G. W. Atkinson, *Unimodularity of the Clar number problem*, Linear Algebra
+and its Applications 420 (2007), 441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read;
+unverified). -/
 public theorem_wanted clarNumber_le_friesNumber (B : BenzenoidSystem)
     (hK : 0 < kekuleCount B.graph) : B.clarNumber ≤ B.friesNumber
 
-/-- Without a Kekulé structure the Hansen–Zheng program is infeasible, since every hexagon has a
-perfect matching.
+/-- For a benzenoid system $B$ with $K(B) = 0$, no vector $z$ with all entries $0$ or $1$
+satisfies $\mathbf A z = \mathbf 1$.
 
-Source: H. Abeledo and G. W. Atkinson, Linear Algebra and its Applications 420 (2007), 441–448,
-https://doi.org/10.1016/j.laa.2006.07.026. -/
+Source: H. Abeledo and G. W. Atkinson, *Unimodularity of the Clar number problem*, Linear Algebra
+and its Applications 420 (2007), 441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read;
+unverified). -/
 public theorem_wanted clarFries_infeasible (B : BenzenoidSystem) [DecidableRel B.graph.Adj]
     (hK : kekuleCount B.graph = 0) :
     ¬ ∃ z : B.Hexagon ⊕ B.graph.edgeSet → ℤ, (∀ c, z c = 0 ∨ z c = 1) ∧

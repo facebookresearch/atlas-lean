@@ -12,28 +12,27 @@ public import Batteries.Util.ProofWanted
 public import Domains.Chemistry.BenzenoidsFullerenes.BenzenoidFullereneModels
 
 /-!
-# Sachs peak–valley characterization of Kekuléan benzenoids
+# Sachs peak–valley criterion and cut conditions for Kekuléan benzenoids
 
 A benzenoid system has a Kekulé structure exactly when it has as many peaks as valleys joined
-by pairwise disjoint monotone paths, equivalently when every straight cut segment satisfies a
-colour-balance inequality.
+by pairwise disjoint monotone paths, and a Kekuléan benzenoid satisfies a colour-balance
+inequality along every straight cut segment.
 
 ## Cut segments in lattice coordinates
 
-A cut segment is perpendicular to one of the three edge directions, has its endpoints on the
-perimeter, meets the perimeter only there, and passes through the midpoints of the edges it
-crosses. Between two consecutive crossed edges it runs through the interior of a hexagon of the
-system, so it is the segment through the centres of a maximal straight run of hexagons
-`s, s + d, …, s + m d` of the system, for a direction `d ∈ {(1, 0), (0, 1), (1, 1)}` of the
-dual triangular lattice, with `s - d` and `s + (m + 1) d` not in the system. It crosses the
-`m + 2` parallel edges shared by consecutive members of `s - d, s, …, s + (m + 1) d`.
-Deleting these edges leaves two components, the black ends of the crossed edges all lying in
-one of them, `B_S`; here `B_S` is taken as the set of vertices reachable after the deletion from
-some black end of a crossed edge.
+A straight cut segment of a benzenoid system is encoded by a maximal straight run of hexagons
+$s, s + d, \dots, s + m d$ of the system, for one of the directions $(1, 0)$, $(0, 1)$ and
+$(1, 1)$ of the dual triangular lattice, such that $s - d$ and $s + (m + 1) d$ are not hexagons of
+the system. Its crossed edges are the edges shared by consecutive members of
+$s - d, s, \dots, s + (m + 1) d$, and its side $B_S$ is the set of vertices reachable, after the
+crossed edges are deleted, from a black end of a crossed edge.
 
-Sources: H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
-https://doi.org/10.1007/bf02579161; S. J. Cyvin and I. Gutman, *Kekulé Structures in
-Benzenoid Hydrocarbons*, Springer, 1988, https://doi.org/10.1007/978-3-662-00892-8.
+## References
+
+H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
+https://doi.org/10.1007/bf02579161 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
+Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988,
+https://doi.org/10.1007/978-3-662-00892-8 (not read; unverified).
 -/
 
 @[expose] public section
@@ -45,53 +44,38 @@ namespace WantedExt.Chemistry.BenzenoidsFullerenes
 
 open Domains.Chemistry.BenzenoidsFullerenes
 
-/-- The three directions of the dual triangular lattice of hexagon labels. -/
-def cutDirections : Finset (ℤ × ℤ) :=
-  {(1, 0), (0, 1), (1, 1)}
+/-- A maximal straight run $s, s + d, \dots, s + m d$ of hexagons of a benzenoid system $B$ in the
+direction $d$: all of them are hexagons of $B$, while $s - d$ and $s + (m + 1) d$ are not.
 
-/-- The hexagon label `s + t d`. -/
-def hexStep (s d : ℤ × ℤ) (t : ℤ) : ℤ × ℤ :=
-  (s.1 + t * d.1, s.2 + t * d.2)
-
-/-- A maximal straight run `s, s + d, …, s + m d` of hexagons of `B`: all lie in `B`, while
-`s - d` and `s + (m + 1) d` do not. These runs correspond to the cut segments of `B`
-perpendicular to the edges shared along the direction `d`. -/
+Source: H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
+https://doi.org/10.1007/bf02579161 (not read; unverified), for straight cut segments; their
+encoding by runs of hexagons is derived here. -/
 def IsCutRun (B : BenzenoidSystem) (d s : ℤ × ℤ) (m : ℕ) : Prop :=
   (∀ t : ℤ, 0 ≤ t → t ≤ (m : ℤ) → hexStep s d t ∈ B.hexagons) ∧
     hexStep s d (-1) ∉ B.hexagons ∧ hexStep s d ((m : ℤ) + 1) ∉ B.hexagons
 
-/-- The set `S` of edges crossed by the cut segment of the run `s, …, s + m d`: the edges of `B`
-shared by `s + t d` and `s + (t + 1) d` for `-1 ≤ t ≤ m`, which are `m + 2` parallel edges. -/
-def cutEdges (B : BenzenoidSystem) (d s : ℤ × ℤ) (m : ℕ) : Set (Sym2 B.Vertex) :=
-  {e | e ∈ B.graph.edgeSet ∧ ∃ t : ℤ, -1 ≤ t ∧ t ≤ (m : ℤ) ∧
-    ∀ v ∈ e, v.1 ∈ hexagonVertices (hexStep s d t) ∧ v.1 ∈ hexagonVertices (hexStep s d (t + 1))}
-
-/-- The side `B_S` of a cut: the vertices reachable, after deleting the crossed edges `S`, from
-a black end of a crossed edge. -/
-def cutSide (B : BenzenoidSystem) (d s : ℤ × ℤ) (m : ℕ) : Set B.Vertex :=
-  {v | ∃ e ∈ cutEdges B d s m, ∃ u ∈ e,
-    IsBlack u.1 ∧ (B.graph.deleteEdges (cutEdges B d s m)).Reachable u v}
-
-/-- The colour excess `n_b(X) - n_w(X)` of a set `X` of vertices of `B`. -/
-noncomputable def colourExcess (B : BenzenoidSystem) (X : Set B.Vertex) : ℤ :=
-  (Set.ncard {v | v ∈ X ∧ IsBlack v.1} : ℤ) - Set.ncard {v | v ∈ X ∧ ¬ IsBlack v.1}
-
 open BenzenoidSystem
 
-/-- Sachs peak–valley and cut criterion: for a benzenoid system `B` the following are
-equivalent: (1) `B` has a Kekulé structure; (2) `B` has `k` peaks and `k` valleys for some `k`,
-joined by `k` pairwise vertex-disjoint monotone paths; (3) `n_b(B) = n_w(B)` and every cut
-segment, with crossed edge set `S` (of size `m + 2` for a run of `m + 1` hexagons), satisfies
-`0 ≤ n_b(B_S) - n_w(B_S) ≤ |S|`. The balance condition alone is not sufficient.
+/-- Sachs peak–valley criterion and cut conditions: for a benzenoid system $B$, (1) $K(B) > 0$ if
+and only if $B$ has $k$ peaks and $k$ valleys for some $k$, joined by $k$ pairwise vertex-disjoint
+monotone walks; and (2) if $K(B) > 0$, then $n_{\mathrm b}(B) = n_{\mathrm w}(B)$ and every
+straight cut segment of $B$, given by a maximal run of $m + 1$ hexagons in one of the three
+directions, with crossed edge set $S$ and side $B_S$, satisfies
 
-Source: H. Sachs, Combinatorica 4 (1984), 89–99, https://doi.org/10.1007/bf02579161; Cyvin and
-Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Springer, 1988,
-https://doi.org/10.1007/978-3-662-00892-8. -/
+$$0 \le n_{\mathrm b}(B_S) - n_{\mathrm w}(B_S) \le m + 2,$$
+
+where $n_{\mathrm b}(X)$ and $n_{\mathrm w}(X)$ are the numbers of black and of white vertices
+in $X$ and $m + 2$ is the number of edges of $S$.
+
+Source: H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
+https://doi.org/10.1007/bf02579161 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
+Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 5,
+pp. 51–58 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8. -/
 public theorem_wanted sachs_kekulean_iff (B : BenzenoidSystem) :
     (0 < kekuleCount B.graph ↔
       ∃ k : ℕ, ∃ (P : Fin k ≃ B.Peak) (Q : Fin k ≃ B.Valley),
         Nonempty (B.MonotonePathSystem (fun i => (P i).1) (fun j => (Q j).1))) ∧
-    (0 < kekuleCount B.graph ↔
+    (0 < kekuleCount B.graph →
       colourExcess B Set.univ = 0 ∧
         ∀ d ∈ cutDirections, ∀ (s : ℤ × ℤ) (m : ℕ), IsCutRun B d s m →
           0 ≤ colourExcess B (cutSide B d s m) ∧

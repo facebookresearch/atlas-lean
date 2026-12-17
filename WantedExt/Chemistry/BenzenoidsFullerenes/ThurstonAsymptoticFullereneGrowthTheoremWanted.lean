@@ -10,27 +10,19 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
-public import Domains.Chemistry.BenzenoidsFullerenes.BenzenoidFullereneModels
+public import Domains.Chemistry.BenzenoidsFullerenes.FullereneModels
 
 /-!
-# Thurston's asymptotic fullerene growth theorem
+# Thurston's growth bound for fullerenes
 
-Fullerenes correspond to lattice points of positive area for a Hermitian form of signature
-`(1, 9)` on `ℂ^10`, modulo a lattice group, with area proportional to the number of vertices;
-hence the number of fullerenes with at most `n` vertices grows like `n^10`.
+The number of fullerenes with at most $n$ vertices, counted up to graph isomorphism, is at most
+a constant times $n^{10}$.
 
-## Scope of the formalization
+## References
 
-Fullerenes are counted up to graph isomorphism; by Whitney's theorem this is isomorphism of
-plane graphs with mirror images identified, which changes counts by a factor of at most `2`, as
-the source allows. Only Part 3 of the theorem, the `Θ(n^10)` growth of the number of fullerenes
-with at most `n` vertices, is stated. Parts 1 and 2 (the complex hyperbolic orbifold structure
-`ℂH⁹/Γ` of the moduli space of flat cone metrics, and the correspondence between fullerenes and
-`Γ`-orbits of positive-area Eisenstein lattice points off the collision hyperplanes) are omitted
-pending complex-hyperbolic prerequisites.
-
-Source: W. P. Thurston, *Shapes of polyhedra and triangulations of the sphere*, Geometry and
-Topology Monographs 1 (1998), 511–549, https://doi.org/10.2140/gtm.1998.1.511.
+W. P. Thurston, *Shapes of polyhedra and triangulations of the sphere*, Geometry & Topology
+Monographs 1 (1998), 511–549, https://doi.org/10.2140/gtm.1998.1.511, read as
+arXiv:math/9801088v2.
 -/
 
 @[expose] public section
@@ -42,30 +34,24 @@ namespace WantedExt.Chemistry.BenzenoidsFullerenes
 
 open Domains.Chemistry.BenzenoidsFullerenes
 
-/-- A graph on `Fin n` is a fullerene graph when it is the graph of some fullerene structure
-(the faces are then determined by Whitney's theorem). -/
-def IsFullereneGraph {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ F : FullereneGraph (Fin n), F.graph = G
-
-/-- The isomorphism classes of fullerene graphs with `n` vertices. -/
-def FullereneIsoClass (n : ℕ) : Type :=
-  Quot fun G H : {G : SimpleGraph (Fin n) // IsFullereneGraph G} => Nonempty (G.1 ≃g H.1)
-
-/-- The number `N(n)` of isomorphism classes of fullerenes with at most `n` vertices.
-
-Source: W. P. Thurston, Geometry and Topology Monographs 1 (1998), 511–549,
-https://doi.org/10.2140/gtm.1998.1.511. -/
-noncomputable def fullereneCountUpTo (n : ℕ) : ℕ :=
-  ∑ m ∈ Finset.range (n + 1), Nat.card (FullereneIsoClass m)
-
-/-- Thurston, part 3: there are constants `0 < c ≤ C` with `c n^10 ≤ N(n) ≤ C n^10` for all
-`n ≥ 20`, where `N(n)` is the number of isomorphism classes of fullerenes with at most `n`
+/-- Thurston's growth bound: there is a constant $C > 0$ such that $N(n) \le C n^{10}$ for every
+$n \ge 20$, where $N(n)$ is the number of isomorphism classes of fullerene graphs with at most $n$
 vertices.
 
-Source: W. P. Thurston, Geometry and Topology Monographs 1 (1998), 511–549,
-https://doi.org/10.2140/gtm.1998.1.511. -/
+Source: W. P. Thurston, *Shapes of polyhedra and triangulations of the sphere*, Geometry &
+Topology Monographs 1 (1998), 511–549 (§6, p. 538), https://doi.org/10.2140/gtm.1998.1.511, read
+as arXiv:math/9801088v2, which proves that there are $O(n^{10})$ triangulations of the sphere with
+at most $2n$ triangles and at most six triangles at each vertex. The source does not prove the
+form for fullerene graphs; it uses that the dual of a fullerene graph with $m$ vertices is a
+triangulation of the sphere with $m$ triangles, twelve vertices of degree $5$ and all other
+vertices of degree $6$ (F. Kardoš, D. Král', J. Miškuf and J.-S. Sereni, *Fullerene graphs have
+exponentially many perfect matchings*, Journal of Mathematical Chemistry 46 (2009), 443–447,
+https://doi.org/10.1007/s10910-008-9471-7, read as arXiv:0801.1438v2, §2, p. 3), and that the
+faces of a $3$-connected planar graph are determined by the graph (B. Grünbaum and
+T. S. Motzkin, *The Number of Hexagons and the Simplicity of Geodesics on Certain Polyhedra*,
+Canadian Journal of Mathematics 15 (1963), 744–751, §1, p. 745,
+https://doi.org/10.4153/cjm-1963-071-3). -/
 public theorem_wanted thurston_fullerene_count :
-    ∃ c C : ℝ, 0 < c ∧ c ≤ C ∧ ∀ n : ℕ, 20 ≤ n →
-      c * (n : ℝ) ^ 10 ≤ (fullereneCountUpTo n : ℝ) ∧ (fullereneCountUpTo n : ℝ) ≤ C * (n : ℝ) ^ 10
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 20 ≤ n → (fullereneCountUpTo n : ℝ) ≤ C * (n : ℝ) ^ 10
 
 end WantedExt.Chemistry.BenzenoidsFullerenes

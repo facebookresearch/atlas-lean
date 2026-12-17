@@ -19,20 +19,23 @@ public import Domains.Chemistry.BenzenoidsFullerenes.BenzenoidFullereneModels
 # Gutman's benzenoid Kekulé parity theorem
 
 In a benzenoid system every cycle alternating with respect to a Kekulé structure has length
-`≡ 2 (mod 4)`, so all Kekulé structures have the same parity and the adjacency determinant is
-`det A = (-1)^(n/2) K²`.
+congruent to $2$ modulo $4$, so all Kekulé structures have the same parity and the determinant of
+the adjacency matrix is $(-1)^{n/2} K^2$.
 
 ## Interior of a cycle
 
-For a cycle `Z` of a benzenoid system, a lattice hexagon `s = (a, b)` lies inside `Z` when the
-horizontal ray from its centre to the right crosses `Z` an odd number of times. The ray crosses
-exactly the vertical edges shared by the hexagons `(a + t, b)` and `(a + t + 1, b)`, `t ≥ 0`,
-so this is a parity count of edges of `Z` (Jordan curve theorem for lattice cycles). A vertex
-lies strictly inside `Z` when it is not on `Z` and lies on a hexagon inside `Z`. The adjacency
-matrix `A` is the Hückel matrix with `α = 0`, `β = 1`.
+For a cycle $Z$ of a benzenoid system, a lattice hexagon lies inside $Z$ when an odd number of
+the vertical lattice edges to its right are edges of $Z$, and a vertex lies strictly inside $Z$
+when it is not on $Z$ and lies on a hexagon inside $Z$. The adjacency matrix is the Hückel matrix
+with $\alpha = 0$ and $\beta = 1$.
 
-Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Springer,
-1988, https://doi.org/10.1007/978-3-662-00892-8.
+## References
+
+S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, https://doi.org/10.1007/978-3-662-00892-8 (not read; unverified);
+M. J. S. Dewar and H. C. Longuet-Higgins, *The correspondence between the resonance and molecular
+orbital theories*, Proceedings of the Royal Society of London, Series A 214 (1952), 482–493,
+https://doi.org/10.1098/rspa.1952.0184 (not read; unverified).
 -/
 
 @[expose] public section
@@ -44,36 +47,25 @@ namespace WantedExt.Chemistry.BenzenoidsFullerenes
 
 open Domains.Chemistry.BenzenoidsFullerenes
 
-/-- The `t`-th vertical lattice edge crossed by the horizontal ray to the right from the centre
-of the hexagon `s = (a, b)`: the edge shared by the hexagons `(a + t, b)` and
-`(a + t + 1, b)`, in column `2 (a + t + 1) - b` between rows `b` and `b + 1`. -/
-def rayEdge (s : ℤ × ℤ) (t : ℕ) : Sym2 (ℤ × ℤ) :=
-  s((2 * (s.1 + (t : ℤ) + 1) - s.2, s.2), (2 * (s.1 + (t : ℤ) + 1) - s.2, s.2 + 1))
+/-- A closed walk $Z$ in a benzenoid system is alternating for a subgraph $M$ of its graph when
+every vertex $v$ of $Z$ is adjacent in $M$ to a vertex $w$ such that $vw$ is an edge of $Z$.
 
-/-- The lattice hexagon `s` lies inside the closed walk `Z` of `B` (used for cycles): the
-horizontal ray from its centre crosses an odd number of edges of `Z`. -/
-def Encloses (B : BenzenoidSystem) {u : B.Vertex} (Z : B.graph.Walk u u) (s : ℤ × ℤ) : Prop :=
-  Odd (Set.ncard {t : ℕ | rayEdge s t ∈ Z.edges.map (Sym2.map Subtype.val)})
-
-/-- The vertices of `B` strictly inside the cycle `Z`: off `Z` and on a hexagon inside `Z`. -/
-def innerVertices (B : BenzenoidSystem) {u : B.Vertex} (Z : B.graph.Walk u u) : Set B.Vertex :=
-  {v | v ∉ Z.support ∧ ∃ s : ℤ × ℤ, Encloses B Z s ∧ v.1 ∈ hexagonVertices s}
-
-/-- A cycle `Z` is `M`-alternating for a perfect matching `M` when every vertex of `Z` is
-matched along an edge of `Z`; equivalently the edges of `Z` lie alternately in `M` and outside
-`M`. -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, pp. 24–32 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8. -/
 def IsAlternatingCycle (B : BenzenoidSystem) (M : B.graph.Subgraph) {u : B.Vertex}
     (Z : B.graph.Walk u u) : Prop :=
   ∀ v ∈ Z.support, ∃ w : B.Vertex, M.Adj v w ∧ s(v, w) ∈ Z.edges
 
 open BenzenoidSystem
 
-/-- Gutman, part 1: a benzenoid system with `n` vertices, `h` hexagons and `nᵢ` internal
-vertices has `n = 4 h + 2 - nᵢ`, and every cycle `Z` has length
-`|Z| = 4 h(Z) + 2 - 2 nᵢ(Z)`, where `h(Z)` and `nᵢ(Z)` count the hexagons and the vertices
-strictly inside `Z`.
+/-- Gutman, part 1: a benzenoid system with $n$ vertices, $h$ hexagons and $n_i$ internal vertices
+has $n = 4h + 2 - n_i$, and every cycle $Z$ of it has length
+$\lvert Z\rvert = 4 h(Z) + 2 - 2 n_i(Z)$, where $h(Z)$ is the number of lattice hexagons
+inside $Z$ and $n_i(Z)$ is the number of vertices of the system strictly inside $Z$.
 
-Source: Cyvin and Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Springer, 1988,
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, pp. 24–32 (not read; unverified),
 https://doi.org/10.1007/978-3-662-00892-8. -/
 public theorem_wanted gutman_vertex_count (B : BenzenoidSystem) :
     (B.vertices.card : ℤ) = 4 * B.hexagons.card + 2 - Set.ncard {v : B.Vertex | B.IsInternal v} ∧
@@ -81,20 +73,24 @@ public theorem_wanted gutman_vertex_count (B : BenzenoidSystem) :
         (Z.length : ℤ) = 4 * Set.ncard {s : ℤ × ℤ | Encloses B Z s} + 2 -
           2 * Set.ncard (innerVertices B Z)
 
-/-- Gutman, part 2: if `Z` is a cycle alternating for a Kekulé structure `M`, then the number of
-vertices strictly inside `Z` is even and `|Z| ≡ 2 (mod 4)`.
+/-- Gutman, part 2: if a cycle $Z$ of a benzenoid system is alternating for a perfect matching
+$M$, then the number of vertices strictly inside $Z$ is even and
+$\lvert Z\rvert \equiv 2 \pmod 4$.
 
-Source: Cyvin and Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Springer, 1988,
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, pp. 24–32 (not read; unverified),
 https://doi.org/10.1007/978-3-662-00892-8. -/
 public theorem_wanted gutman_alternating_cycle (B : BenzenoidSystem) (M : B.graph.Subgraph)
     (hM : M.IsPerfectMatching) (u : B.Vertex) (Z : B.graph.Walk u u) (hZ : Z.IsCycle)
     (halt : IsAlternatingCycle B M Z) :
     Even (Set.ncard (innerVertices B Z)) ∧ Z.length % 4 = 2
 
-/-- Gutman, part 3 (cycles): for Kekulé structures `M₁`, `M₂`, every edge of `M₁ △ M₂` lies on
-a cycle all of whose edges lie in `M₁ △ M₂`, and every such cycle has length `≡ 2 (mod 4)`.
+/-- Gutman, part 3 (cycles): for perfect matchings $M_1$ and $M_2$ of a benzenoid system, every
+edge of $M_1 \triangle M_2$ lies on a cycle all of whose edges lie in $M_1 \triangle M_2$, and
+every cycle all of whose edges lie in $M_1 \triangle M_2$ has length congruent to $2$ modulo $4$.
 
-Source: Cyvin and Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Springer, 1988,
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, pp. 24–32 (not read; unverified),
 https://doi.org/10.1007/978-3-662-00892-8. -/
 public theorem_wanted gutman_symmDiff_cycles (B : BenzenoidSystem) (M₁ M₂ : B.graph.Subgraph)
     (h₁ : M₁.IsPerfectMatching) (h₂ : M₂.IsPerfectMatching) :
@@ -103,11 +99,13 @@ public theorem_wanted gutman_symmDiff_cycles (B : BenzenoidSystem) (M₁ M₂ : 
     ∀ (u : B.Vertex) (Z : B.graph.Walk u u), Z.IsCycle →
       (∀ e' ∈ Z.edges, e' ∈ symmDiff M₁.edgeSet M₂.edgeSet) → Z.length % 4 = 2
 
-/-- Gutman, part 3 (signs): number the black vertices by `β` and the white vertices by `ω`. If
-the Kekulé structures `M₁` and `M₂` match `β i` with `ω (σ₁ i)` and with `ω (σ₂ i)`
-respectively, then the permutations `σ₁` and `σ₂` have the same sign.
+/-- Gutman, part 3 (signs): let $\beta_0, \dots, \beta_{m-1}$ list the black vertices and
+$\omega_0, \dots, \omega_{m-1}$ the white vertices of a benzenoid system. If the perfect matchings
+$M_1$ and $M_2$ match $\beta_i$ with $\omega_{\sigma_1(i)}$ and with $\omega_{\sigma_2(i)}$
+respectively, for every $i$, then the permutations $\sigma_1$ and $\sigma_2$ have the same sign.
 
-Source: Cyvin and Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Springer, 1988,
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, pp. 24–32 (not read; unverified),
 https://doi.org/10.1007/978-3-662-00892-8. -/
 public theorem_wanted gutman_kekule_sign (B : BenzenoidSystem) (m : ℕ)
     (β : Fin m ≃ {v : B.Vertex // IsBlack v.1}) (ω : Fin m ≃ {v : B.Vertex // ¬ IsBlack v.1})
@@ -116,12 +114,16 @@ public theorem_wanted gutman_kekule_sign (B : BenzenoidSystem) (m : ℕ)
     (hσ₂ : ∀ i, M₂.Adj (β i).1 (ω (σ₂ i)).1) :
     Equiv.Perm.sign σ₁ = Equiv.Perm.sign σ₂
 
-/-- Gutman, part 4: either `n` is even or `K(B) = 0`; the adjacency (Hückel, `α = 0`, `β = 1`)
-determinant is `(-1)^(n/2) K(B)²` for even `n` and `0` for odd `n`; in particular `0` is a
-Hückel eigenvalue (the adjacency matrix has a nonzero real null vector) exactly when `B` has no
-Kekulé structure.
+/-- Gutman, part 4: for a benzenoid system $B$ with $n$ vertices and adjacency matrix $A$, the
+Hückel matrix with $\alpha = 0$ and $\beta = 1$: $n$ is even or $K(B) = 0$;
+$\det A = (-1)^{n/2} K(B)^2$ when $n$ is even and $\det A = 0$ when $n$ is odd; and $A$ has a
+nonzero real null vector exactly when $K(B) = 0$.
 
-Source: Cyvin and Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Springer, 1988,
+Source: M. J. S. Dewar and H. C. Longuet-Higgins, *The correspondence between the resonance and
+molecular orbital theories*, Proceedings of the Royal Society of London, Series A 214 (1952),
+482–493, https://doi.org/10.1098/rspa.1952.0184 (not read; unverified); S. J. Cyvin and
+I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46,
+Springer, 1988, Ch. 3, pp. 24–32, and Ch. 14, pp. 245–272 (not read; unverified),
 https://doi.org/10.1007/978-3-662-00892-8. -/
 public theorem_wanted gutman_det_adjMatrix (B : BenzenoidSystem) [DecidableRel B.graph.Adj] :
     (Even B.vertices.card ∨ kekuleCount B.graph = 0) ∧
