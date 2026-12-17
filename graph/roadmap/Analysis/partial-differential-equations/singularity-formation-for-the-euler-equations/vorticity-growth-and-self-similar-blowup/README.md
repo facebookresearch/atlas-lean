@@ -7,3 +7,7 @@ Finite-time singularity theory for incompressible Euler and two-dimensional Bous
 - [Two-dimensional Boussinesq and three-dimensional axisymmetric Euler analogy](two-dimensional-boussinesq-axisymmetric-euler-analogy.md)
 - [Elgindi–Jeong finite-time Boussinesq blow-up in sector domains](elgindi-jeong-self-similar-boussinesq-blowup.md)
 - [Chen–Hou–Huang computer-assisted self-similar blow-up of the Hou–Luo model](chen-hou-huang-cap-self-similar-hou-luo-blowup.md)
+- [Stationary residual of a rescaled Hou–Luo profile](hou-luo-stationary-residual.md)
+- [Singular weight pair for the Hou–Luo perturbation energy](hou-luo-singular-weight-pair.md)
+- [Local weighted-energy identity for the Hou–Luo density derivative](hou-luo-density-local-energy-identity.md)
+- [Centered Hilbert-transform identity for odd vorticity](hou-luo-hilbert-centering.md)
