@@ -154,6 +154,16 @@ lemma upperBoxLoad_attains_boxUpper {ι : Type*} [Fintype ι]
     · have hlt : eta i < 0 := lt_of_not_ge h
       simp only [h, ↓reduceIte, max_eq_right (le_of_lt hlt), mul_zero]
 
+/-- For a finite index type `ι`, the lower envelope value
+`∑ i, cap i * min (eta i) 0` at `eta` is minus the upper envelope value
+at `-eta`. -/
+private lemma sum_mul_min_eq_neg_sum_mul_max_neg {ι : Type*} [Fintype ι]
+    (eta cap : ι → ℝ) :
+    ∑ i, cap i * min (eta i) 0 = -∑ i, cap i * max ((-eta) i) 0 := by
+  rw [← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Pi.neg_apply, ← neg_zero, max_neg_neg, neg_zero, mul_neg, neg_neg]
+
 /-- Lower box bound: for the fixed influence vector `eta`, every
 pattern load in the box `0 ≤ f i ≤ cap i` has response at least
 the lower envelope value `∑ i, cap i * min (eta i) 0`. Each
@@ -165,17 +175,15 @@ lemma boxLower_le_dotProduct {ι : Type*} [Fintype ι]
     (eta cap f : ι → ℝ) (hf0 : ∀ i, 0 ≤ f i)
     (hfc : ∀ i, f i ≤ cap i) :
     ∑ i, cap i * min (eta i) 0 ≤ eta ⬝ᵥ f := by
-  unfold dotProduct
-  apply Finset.sum_le_sum
-  intro i _
-  by_cases h : eta i ≤ 0
-  · rw [min_eq_left h]
-    rw [mul_comm (cap i) (eta i)]
-    exact mul_le_mul_of_nonpos_left (hfc i) h
-  · have hlt : 0 < eta i := lt_of_not_ge h
-    rw [min_eq_right (le_of_lt hlt)]
-    rw [mul_zero]
-    exact mul_nonneg (le_of_lt hlt) (hf0 i)
+  rw [sum_mul_min_eq_neg_sum_mul_max_neg]
+  linarith [dotProduct_le_boxUpper (-eta) cap f hf0 hfc, neg_dotProduct eta f]
+
+/-- The lower endpoint load at `eta` is the upper endpoint load at
+`-eta`, since `eta i ≤ 0` exactly when `0 ≤ -eta i`. -/
+private lemma lowerBoxLoad_eq_upperBoxLoad_neg {ι : Type*} (eta cap : ι → ℝ) :
+    lowerBoxLoad eta cap = upperBoxLoad (-eta) cap := by
+  funext i
+  simp [lowerBoxLoad, upperBoxLoad]
 
 /-- Lower attainment: for nonnegative pattern capacities, the
 lower endpoint load lies in the box `0 ≤ f i ≤ cap i` and its
@@ -189,29 +197,10 @@ lemma lowerBoxLoad_attains_boxLower {ι : Type*} [Fintype ι]
       ∧ (∀ i, lowerBoxLoad eta cap i ≤ cap i)
       ∧ eta ⬝ᵥ lowerBoxLoad eta cap
         = ∑ i, cap i * min (eta i) 0 := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro i
-    unfold lowerBoxLoad
-    by_cases h : eta i ≤ 0
-    · simp only [h, ↓reduceIte]
-      exact hcap i
-    · simp only [h, ↓reduceIte]
-      exact le_rfl
-  · intro i
-    unfold lowerBoxLoad
-    by_cases h : eta i ≤ 0
-    · simp only [h, ↓reduceIte]
-      exact le_rfl
-    · simp only [h, ↓reduceIte]
-      exact hcap i
-  · unfold dotProduct
-    apply Finset.sum_congr rfl
-    intro i _
-    unfold lowerBoxLoad
-    by_cases h : eta i ≤ 0
-    · simp only [h, ↓reduceIte, min_eq_left h, mul_comm]
-    · have hlt : 0 < eta i := lt_of_not_ge h
-      simp only [h, ↓reduceIte, min_eq_right (le_of_lt hlt), mul_zero]
+  obtain ⟨h0, hc, hsum⟩ := upperBoxLoad_attains_boxUpper (-eta) cap hcap
+  rw [lowerBoxLoad_eq_upperBoxLoad_neg, sum_mul_min_eq_neg_sum_mul_max_neg]
+  refine ⟨h0, hc, ?_⟩
+  rw [← hsum, neg_dotProduct, neg_neg]
 
 /-! ## B. Supported bridge -/
 

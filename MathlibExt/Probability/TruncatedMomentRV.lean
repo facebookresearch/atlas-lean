@@ -53,10 +53,6 @@ noncomputable def tailGe (μ : Measure ℝ) (s : ℝ) : ℝ := (μ {y : ℝ | s 
 /-- The lower tail `(μ {y | s < |y|}).toReal`. -/
 noncomputable def tailGt (μ : Measure ℝ) (s : ℝ) : ℝ := (μ {y : ℝ | s < |y|}).toReal
 
-theorem tailGe_nonneg (μ : Measure ℝ) (s : ℝ) : 0 ≤ tailGe μ s := ENNReal.toReal_nonneg
-
-theorem tailGt_nonneg (μ : Measure ℝ) (s : ℝ) : 0 ≤ tailGt μ s := ENNReal.toReal_nonneg
-
 theorem tailGe_le_one (μ : Measure ℝ) [IsProbabilityMeasure μ] (s : ℝ) :
     tailGe μ s ≤ 1 := by
   unfold tailGe
@@ -336,64 +332,43 @@ private theorem ratio_limit_of_ratio_tendsto {W T : ℝ → ℝ} {ρ : ℝ}
   have h' := Filter.Tendsto.congr' hEq hprod
   simpa using h'
 
+/-- If `T` is regularly varying of index `-α` with `0 < α`, and `a` is nonnegative with
+`a x ≤ T ((1 - δ) * x) - T x` for every `δ > 0` and `x > 0`, then `a x / T x → 0`. -/
+private theorem tendsto_div_zero_of_le_drop {T a : ℝ → ℝ} {α : ℝ} (hα : 0 < α)
+    (hRV : IsRegularlyVarying T (-α)) (ha : ∀ x, 0 ≤ a x)
+    (hdrop : ∀ δ > 0, ∀ x > 0, a x ≤ T ((1 - δ) * x) - T x) :
+    Tendsto (fun x => a x / T x) atTop (𝓝 0) := by
+  rw [tendsto_order]
+  constructor
+  · intro b hb
+    filter_upwards [hRV.eventually_pos] with x hx
+    exact lt_of_lt_of_le hb (div_nonneg (ha x) hx.le)
+  · intro b hb
+    obtain ⟨δ, hδ0, _hδ1, hδr⟩ := exists_delta_rpow_neg hα hb
+    have hRatio : Tendsto (fun x => T ((1 - δ) * x) / T x)
+        atTop (𝓝 ((1 - δ) ^ (-α))) := hRV.ratio_tendsto (by linarith)
+    have hUp : ∀ᶠ x in atTop, T ((1 - δ) * x) / T x < 1 + b :=
+      (tendsto_order.mp hRatio).2 (1 + b) (by linarith)
+    have hLe : ∀ᶠ x in atTop, a x / T x ≤ T ((1 - δ) * x) / T x - 1 := by
+      filter_upwards [hRV.eventually_pos, eventually_gt_atTop (0:ℝ)] with x hx hxpos
+      rw [div_le_iff₀ hx]
+      have hEq : (T ((1 - δ) * x) / T x - 1) * T x = T ((1 - δ) * x) - T x := by
+        rw [sub_mul, div_mul_cancel₀ _ hx.ne', one_mul]
+      rw [hEq]
+      exact hdrop δ hδ0 x hxpos
+    filter_upwards [hLe, hUp] with x hx1 hx2
+    linarith [hx1, hx2]
+
 /-- The upper tail is asymptotically the combined tail. -/
 theorem tailGe_ratio_tendsto {μ : Measure ℝ} [IsProbabilityMeasure μ] {α : ℝ}
     (hα : 0 < α) (hRV : IsRegularlyVarying (combinedTail μ) (-α)) :
     Tendsto (fun x => tailGe μ x / combinedTail μ x) atTop (𝓝 1) := by
-  have hAtom : Tendsto (fun x => (μ {x}).toReal / combinedTail μ x) atTop (𝓝 0) := by
-    rw [tendsto_order]
-    constructor
-    · intro b hb
-      filter_upwards [hRV.eventually_pos] with x hx
-      exact lt_of_lt_of_le hb (div_nonneg ENNReal.toReal_nonneg hx.le)
-    · intro b hb
-      obtain ⟨δ, hδ0, _hδ1, hδr⟩ := exists_delta_rpow_neg hα hb
-      have hRatio : Tendsto (fun x => combinedTail μ ((1 - δ) * x) / combinedTail μ x)
-          atTop (𝓝 ((1 - δ) ^ (-α))) := hRV.ratio_tendsto (by linarith)
-      have hUp : ∀ᶠ x in atTop,
-          combinedTail μ ((1 - δ) * x) / combinedTail μ x < 1 + b := by
-        exact (tendsto_order.mp hRatio).2 (1 + b) (by linarith)
-      have hLe : ∀ᶠ x in atTop,
-          (μ {x}).toReal / combinedTail μ x
-            ≤ combinedTail μ ((1 - δ) * x) / combinedTail μ x - 1 := by
-        filter_upwards [hRV.eventually_pos, eventually_gt_atTop (0:ℝ)] with x hx hxpos
-        have hA := atom_le_sub_combinedTail (μ := μ) (s := x) (δ := δ) hxpos hδ0
-        rw [div_le_iff₀ hx]
-        have hEq : (combinedTail μ ((1 - δ) * x) / combinedTail μ x - 1)
-            * combinedTail μ x
-            = combinedTail μ ((1 - δ) * x) - combinedTail μ x := by
-          rw [sub_mul, div_mul_cancel₀ _ hx.ne', one_mul]
-        rw [hEq]
-        exact hA
-      filter_upwards [hLe, hUp] with x hx1 hx2
-      linarith [hx1, hx2]
-  have hAtomNeg : Tendsto (fun x => (μ {-x}).toReal / combinedTail μ x) atTop (𝓝 0) := by
-    rw [tendsto_order]
-    constructor
-    · intro b hb
-      filter_upwards [hRV.eventually_pos] with x hx
-      exact lt_of_lt_of_le hb (div_nonneg ENNReal.toReal_nonneg hx.le)
-    · intro b hb
-      obtain ⟨δ, hδ0, _hδ1, hδr⟩ := exists_delta_rpow_neg hα hb
-      have hRatio : Tendsto (fun x => combinedTail μ ((1 - δ) * x) / combinedTail μ x)
-          atTop (𝓝 ((1 - δ) ^ (-α))) := hRV.ratio_tendsto (by linarith)
-      have hUp : ∀ᶠ x in atTop,
-          combinedTail μ ((1 - δ) * x) / combinedTail μ x < 1 + b := by
-        exact (tendsto_order.mp hRatio).2 (1 + b) (by linarith)
-      have hLe : ∀ᶠ x in atTop,
-          (μ {-x}).toReal / combinedTail μ x
-            ≤ combinedTail μ ((1 - δ) * x) / combinedTail μ x - 1 := by
-        filter_upwards [hRV.eventually_pos, eventually_gt_atTop (0:ℝ)] with x hx hxpos
-        have hA := atom_neg_le_sub_combinedTail (μ := μ) (s := x) (δ := δ) hxpos hδ0
-        rw [div_le_iff₀ hx]
-        have hEq : (combinedTail μ ((1 - δ) * x) / combinedTail μ x - 1)
-            * combinedTail μ x
-            = combinedTail μ ((1 - δ) * x) - combinedTail μ x := by
-          rw [sub_mul, div_mul_cancel₀ _ hx.ne', one_mul]
-        rw [hEq]
-        exact hA
-      filter_upwards [hLe, hUp] with x hx1 hx2
-      linarith [hx1, hx2]
+  have hAtom : Tendsto (fun x => (μ {x}).toReal / combinedTail μ x) atTop (𝓝 0) :=
+    tendsto_div_zero_of_le_drop (a := fun x => (μ {x}).toReal) hα hRV
+      (fun _ => ENNReal.toReal_nonneg) (fun δ hδ x hx => atom_le_sub_combinedTail hx hδ)
+  have hAtomNeg : Tendsto (fun x => (μ {-x}).toReal / combinedTail μ x) atTop (𝓝 0) :=
+    tendsto_div_zero_of_le_drop (a := fun x => (μ {-x}).toReal) hα hRV
+      (fun _ => ENNReal.toReal_nonneg) (fun δ hδ x hx => atom_neg_le_sub_combinedTail hx hδ)
   have hEq : (fun x => tailGe μ x / combinedTail μ x)
       =ᶠ[atTop] (fun x => 1 + (μ {x}).toReal / combinedTail μ x
         + (μ {-x}).toReal / combinedTail μ x) := by
@@ -449,7 +424,8 @@ private theorem intervalIntegrable_tailGe_sqrt {μ : Measure ℝ} [IsProbability
   · exact ((antitone_tailGe μ).comp_monotone Real.sqrt_monotone).measurable.aestronglyMeasurable
   · apply Eventually.of_forall
     intro t
-    rw [Real.norm_eq_abs, abs_of_nonneg (tailGe_nonneg μ _)]
+    have hnn : 0 ≤ tailGe μ √t := ENNReal.toReal_nonneg
+    rw [Real.norm_eq_abs, abs_of_nonneg hnn]
     exact tailGe_le_one μ _
 
 /-- Layer-cake formula for the truncated second moment, in terms of the upper
@@ -567,7 +543,7 @@ theorem truncatedMoment_tendsto {μ : Measure ℝ} [IsProbabilityMeasure μ] {α
       (fun x => (∫ t in (0:ℝ)..x, t * tailGe μ t) / (x ^ 2 * tailGe μ x))
       atTop (𝓝 (1 / (2 - α))) := by
     have h := karamata_integral (W := tailGe μ) (β := 1) (ρ := -α)
-      (antitone_tailGe μ) (fun t => tailGe_nonneg μ t) ⟨1, fun t => tailGe_le_one μ t⟩
+      (antitone_tailGe μ) (fun _ => ENNReal.toReal_nonneg) ⟨1, fun t => tailGe_le_one μ t⟩
       (eventually_pos_tailGe hα hRV) (tailGe_ratio_limit hα hRV)
       (by linarith : (-α) < 0) (by norm_num : (0:ℝ) ≤ 1)
       (by linarith : (0:ℝ) < 1 + 1 + -α)

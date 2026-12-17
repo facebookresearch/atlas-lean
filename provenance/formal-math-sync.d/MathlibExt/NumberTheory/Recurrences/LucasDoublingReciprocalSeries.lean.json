@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/LucasDoublingReciprocalSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0d80eda6d7be90ee1f0497930d0ad29b92be88265a0cb096af1e197387c50d3a", "rationale": "Move and prove the finite and infinite reciprocal sum identities for the Lucas doubling subsequence, preserving the statement and docstring."}
-  ]
-}
