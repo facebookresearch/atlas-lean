@@ -200,10 +200,10 @@ end SimplyConnectedPoincare
 
 open SimplyConnectedPoincare in
 /-- **Local potentials on simply connected sets.** Let `U` be an open simply connected subset of a
-real normed space `E` (Mathlib's topological `IsSimplyConnected`), and let `ω : E → E →L[𝕜] F`.
-If every point `x ∈ U` has a neighbourhood `t` on which `ω` has a potential, that is, some
-`f : E → F` with derivative `ω a` at every `a ∈ t`, then some `f : E → F` has derivative `ω a`
-at every `a ∈ U`.
+real normed space `E` (Mathlib's topological `IsSimplyConnected`), and let `ω : E → E →L[𝕜] F`,
+where `𝕜` is `ℝ` or `ℂ` and `E` and `F` are normed spaces over `𝕜`. If every point `x ∈ U` has a
+neighbourhood `t` on which `ω` has a potential, that is, some `f : E → F` with derivative (over
+`𝕜`) `ω a` at every `a ∈ t`, then some `f : E → F` has derivative `ω a` at every `a ∈ U`.
 
 Derived here: the projection to `U` of the space of germs of local potentials is a covering map,
 through which the identity of `U` lifts. -/
@@ -234,13 +234,14 @@ theorem IsSimplyConnected.exists_forall_hasFDerivAt_of_forall_exists_nhds [Norme
 
 /-- **Poincaré lemma on simply connected open sets.** Let `U` be an open simply connected subset
 of a real normed space `E` (Mathlib's topological `IsSimplyConnected`), and let
-`ω : E → E →L[𝕜] F`, with `F` complete, be real-differentiable on `U` with symmetric derivative,
-`fderiv ℝ ω a x y = fderiv ℝ ω a y x` for `a ∈ U`. Then some `f : E → F` has derivative `ω a` at
-every `a ∈ U`.
+`ω : E → E →L[𝕜] F`, where `𝕜` is `ℝ` or `ℂ`, `E` and `F` are normed spaces over `𝕜` and `F`
+is a complete real normed space, be real-differentiable on `U` with symmetric derivative,
+`fderiv ℝ ω a x y = fderiv ℝ ω a y x` for `a ∈ U`. Then some `f : E → F` has derivative (over
+`𝕜`) `ω a` at every `a ∈ U`.
 
-Derived here from Mathlib's case of open convex sets, applied on balls
-(`IsOpen.exists_mem_nhds_forall_hasFDerivAt_of_fderiv_symmetric`), and
-`IsSimplyConnected.exists_forall_hasFDerivAt_of_forall_exists_nhds`. -/
+Derived here from local exactness near each point
+(`IsOpen.exists_mem_nhds_forall_hasFDerivAt_of_fderiv_symmetric`, Mathlib's case of open convex
+sets applied on balls) and `IsSimplyConnected.exists_forall_hasFDerivAt_of_forall_exists_nhds`. -/
 theorem IsSimplyConnected.exists_forall_hasFDerivAt_of_fderiv_symmetric [NormedSpace ℝ E]
     [NormedSpace ℝ F] [CompleteSpace F] {U : Set E} {ω : E → E →L[𝕜] F} (hU : IsOpen U)
     (hUs : IsSimplyConnected U) (hω : DifferentiableOn ℝ ω U)
