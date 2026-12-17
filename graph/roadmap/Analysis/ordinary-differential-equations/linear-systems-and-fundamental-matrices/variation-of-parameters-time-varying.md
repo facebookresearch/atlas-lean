@@ -10,16 +10,6 @@ $$x(t) = \Phi(t, t_0)\, x_0 + \int_{t_0}^{t} \Phi(t, s)\, B(s)\, u(s) \, ds$$
 
 satisfies $x(t_0) = x_0$ and is differentiable with $x'(t) = A(t) x(t) + B(t) u(t)$ for every $t$; every function with these two properties equals $x$. The same holds on a compact interval $[a, b] \ni t_0$ for $A$, $B$, $u$ continuous on $[a, b]$, with one-sided derivatives at the endpoints: extend the data constantly outside $[a, b]$, and note that a solution on $[a, b]$ glued at $a$ and $b$ with the solutions of the extended problem is a solution on $\mathbb{R}$.
 
-The formula is checked by differentiating under the integral sign; for uniqueness, the difference $d$ of two solutions satisfies $d' = A(t) d$ and $d(t_0) = 0$, so $d = 0$ by uniqueness for the homogeneous equation. For constant $A$, $\Phi(t, s) = e^{(t - s)A}$ and the formula is [Duhamel's formula](../duhamel-variation-of-constants.md).
-
-## Depends on
-
-- [Fundamental matrix of a linear system](fundamental-matrix-linear-system.md): the fundamental matrix $X$ defining $\Phi$.
-
-## Proof depends on
-
-- [Fundamental matrix of a linear system](fundamental-matrix-linear-system.md): uniqueness of solutions of the homogeneous equation.
-
 ## Background
 
 - [Duhamel's formula (variation of constants)](../duhamel-variation-of-constants.md): the time-invariant case.
