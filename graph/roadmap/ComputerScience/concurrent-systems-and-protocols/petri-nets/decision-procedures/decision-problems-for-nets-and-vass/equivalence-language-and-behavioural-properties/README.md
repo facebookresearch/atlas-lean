@@ -19,3 +19,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Regularity of labeled Petri net languages is undecidable](regularity-of-labeled-petri-net-languages.md)
 - [Weak approximate detectability of labeled Petri nets is undecidable](weak-approximate-detectability-of-labeled-petri.md)
 - [Weak detectability of labeled Petri nets is undecidable](weak-detectability-of-labeled-petri-nets-undecidable.md)
+- [Lossy counter machines with simultaneous operations](simultaneous-op-lossy-counter-machine.md)
+- [The reversed run language of a lossy counter machine](lossy-counter-reversed-run-language.md)
+- [Counter consolidation preserves zero-start reachability finiteness](lossy-counter-consolidation-finiteness.md)
+- [Finite zero-start reachability makes the reversed run language regular](finite-lossy-reach-run-regularity.md)

@@ -14,11 +14,20 @@ The theorem also yields the known undecidability of regularity and of determiniz
 
 ## Proof depends on
 
+
 - [Finiteness of reachability sets of lossy counter machines is Σ⁰₁-complete](../../../../distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/finiteness-for-lossy-counter-machines-sigma01-complete.md)
+- [Lossy counter machines with simultaneous operations](simultaneous-op-lossy-counter-machine.md)
+- [The reversed run language of a lossy counter machine](lossy-counter-reversed-run-language.md)
+- [Counter consolidation preserves zero-start reachability finiteness](lossy-counter-consolidation-finiteness.md)
+- [Finite zero-start reachability makes the reversed run language regular](finite-lossy-reach-run-regularity.md)
 
 ## Expansion
 
-The reduction is from the problem whether a lossy counter machine started in a given state with all counters zero has a finite reachability set, which the source calls 0-finite reach: finiteness of reachability sets of lossy counter machines from a given configuration is undecidable (the source cites Schnoebelen's paper at Reachability Problems 2010 for it), and Almagor and Yeshurun show that it stays undecidable from the zero configuration (Section 5 of the source). A good expansion adds a page for the zero-start version. The machine is first modified so that its runs can end by moving all counter values into the first counter and then decrementing it, and $L_{M}$ is the language encoding its correct runs in reverse order. The complement of $L_M$ is recognized by an effectively constructed $1$-VASS accepting by states (Claim 22). If the reachability set is finite, $L_M$ and its complement are regular (Claim 23); if it is infinite, the complement is not a boundedly ambiguous VASS language (Claim 24), by the paper's tool for proving that a language is not $k$-ambiguous (Lemma 8, a strengthening of Lemma 7). So membership of the constructed language in $\mathcal C$ decides finiteness.
+The reduction starts from finiteness of the reachability set of a lossy counter machine in a designated state with all counters zero. The general-start finiteness theorem is linked, but the zero-start undecidability result is a separate prerequisite: Section 5 invokes Almagor and Yeshurun without reproducing their proof.
+
+The counter-consolidation construction preserves zero-start finiteness while permitting runs to move counter values into the first counter and then decrement it. The reversed run language encodes the valid runs of the resulting machine. Claim 23 gives regularity of that language and its complement in the finite case, for the presentation with at most one instruction per ordered pair of states. The passage to that presentation, including preservation of the reachability and encoding properties needed in the reduction, remains a separate step. Claim 22 is also a separate step: it gives an effective construction of a one-counter VASS that accepts the complement by control state, using tests for malformed encodings, invalid control steps or starts, and counter violations.
+
+In the infinite case, Claim 24 must show that the complement is not recognized by any boundedly ambiguous VASS. Its proof uses closure under intersection with a regular language and identifies a restricted language to which the unbounded-threshold obstruction of Lemma 8 applies. The obstruction, its relation to the simpler block language of Lemma 7, and its application in Claim 24 remain separate proof steps. Once the recognizer and both cases are established, membership of the constructed language in the intermediate class is equivalent to reachability finiteness: the class contains every regular language and excludes every language not recognized by a boundedly ambiguous VASS.
 
 ## Sources
 
