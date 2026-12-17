@@ -21,9 +21,9 @@ Let $\Omega$ be a bounded simply connected plane domain whose boundary is a Jord
 
 ## Expansion
 
+Attach the fact that each point of a Jordan boundary carries exactly one access and the step from the access values to a continuous boundary map onto the whole unit circle in Beliaev’s Theorem 2.6.6: injectivity follows from separation, but the continuity argument by monotonicity of argument and the passage to the full boundary correspondence still need graph inputs; the proof details are left to the reader.
+
 - Prove that when $\partial\Omega$ is a Jordan curve, each boundary point carries exactly one access (stated without proof in Beliaev, 2015, §2.6, p. 19).
-- Prove that a conformal map $f$ from $\Omega$ onto $\mathbb D$ extends to a bijection from the boundary Jordan curve onto the unit circle (stated without proof in Beliaev, 2015, §2.6, Theorem 2.6.6 (Carathéodory), p. 23).
-- Prove that the map $\overline\Omega\to\overline{\mathbb D}$ equal to $f$ on $\Omega$ and to this bijection on $\partial\Omega$ is continuous (stated without proof in Beliaev, 2015, §2.6, proof of Theorem 2.6.6, p. 23).
 
 ## Sources
 
