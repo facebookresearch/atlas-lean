@@ -47,53 +47,18 @@ theorem jfd_shared_exterior (R : ℕ) {a b : Site 2}
     (ha : a ∈ exterior 2 (R + 1)) (hab : (hypercubicLattice 2).Adj a b) :
     ∀ x ∈ sharedPrimalEdge a b, x ∈ exterior 2 R := by
   classical
-  obtain ⟨i, hi⟩ := ha
   have hadj := hab
   rw [hypercubicLattice_adj, Fin.sum_univ_two] at hadj
-  have hcoord : (R : ℤ) + 1 < a 0 ∨ a 0 < -((R : ℤ) + 1) ∨
-      (R : ℤ) + 1 < a 1 ∨ a 1 < -((R : ℤ) + 1) := by
-    have hi0 : i = 0 ∨ i = 1 := by omega
-    rcases hi0 with rfl | rfl
-    · rcases Int.natAbs_eq (a 0) with h | h <;> omega
-    · rcases Int.natAbs_eq (a 1) with h | h <;> omega
   have ha' : a = ![a 0, a 1] := by funext j; fin_cases j <;> rfl
   have hb' : b = ![b 0, b 1] := by funext j; fin_cases j <;> rfl
   intro x hx
-  rw [mem_exterior]
-  have hExt0 : ∀ c d : ℤ, (R : ℤ) + 1 ≤ c ∨ c ≤ -((R : ℤ) + 1) →
-      (∃ j, R < ((![c, d] : Site 2) j).natAbs) := by
-    intro c d hz
-    refine ⟨0, ?_⟩
-    have : ((![c, d] : Site 2) 0) = c := by simp
-    rw [this]; rcases Int.natAbs_eq c with h | h <;> omega
-  have hExt1 : ∀ c d : ℤ, (R : ℤ) + 1 ≤ d ∨ d ≤ -((R : ℤ) + 1) →
-      (∃ j, R < ((![c, d] : Site 2) j).natAbs) := by
-    intro c d hz
-    refine ⟨1, ?_⟩
-    have : ((![c, d] : Site 2) 1) = d := by simp
-    rw [this]; rcases Int.natAbs_eq d with h | h <;> omega
+  simp only [mem_exterior, Fin.exists_fin_two] at ha ⊢
   by_cases h0 : a 0 = b 0
   · rw [ha', hb', h0, whc_shared_hstep, Sym2.mem_iff] at hx
-    rcases hcoord with hb | hb | hb | hb
-    · rcases hx with rfl | rfl <;> exact hExt0 _ _ (by omega)
-    · rcases hx with rfl | rfl <;> exact hExt0 _ _ (by omega)
-    · rcases hx with rfl | rfl <;>
-        exact hExt1 _ _ (by
-          have := max_choice (a 1) (b 1); rcases this with h | h <;> rw [h] <;> omega)
-    · rcases hx with rfl | rfl <;>
-        exact hExt1 _ _ (by
-          have := max_choice (a 1) (b 1); rcases this with h | h <;> rw [h] <;> omega)
+    rcases hx with rfl | rfl <;> simp only [Matrix.cons_val_zero, Matrix.cons_val_one] <;> omega
   · have h1 : a 1 = b 1 := by omega
     rw [ha', hb', h1, whc_shared_vstep (a 0) (b 0) (b 1) h0, Sym2.mem_iff] at hx
-    rcases hcoord with hb | hb | hb | hb
-    · rcases hx with rfl | rfl <;>
-        exact hExt0 _ _ (by
-          have := max_choice (a 0) (b 0); rcases this with h | h <;> rw [h] <;> omega)
-    · rcases hx with rfl | rfl <;>
-        exact hExt0 _ _ (by
-          have := max_choice (a 0) (b 0); rcases this with h | h <;> rw [h] <;> omega)
-    · rcases hx with rfl | rfl <;> exact hExt1 _ _ (by omega)
-    · rcases hx with rfl | rfl <;> exact hExt1 _ _ (by omega)
+    rcases hx with rfl | rfl <;> simp only [Matrix.cons_val_zero, Matrix.cons_val_one] <;> omega
 
 theorem jfd_not_edge_of_not_support (H : SimpleGraph (Site 2)) {u v : Site 2}
     (hu : u ∉ H.support) : s(u, v) ∉ H.edgeSet := by

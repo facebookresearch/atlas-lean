@@ -26,7 +26,7 @@ $$
 
 ## Depends on
 
-- [Bayati–Montanari state evolution theorem for AMP](bayati-montanari-amp-state-evolution.md): Bayati–Montanari state evolution tracking the empirical law of AMP iterates
+- [Joint state evolution for symmetric AMP](symmetric-amp-joint-state-evolution.md): state evolution tracking the empirical law of symmetric AMP iterates
 - [Replica-symmetric mutual information formula for rank-one matrix estimation](rank-one-matrix-estimation-replica-formula.md): replica-symmetric mutual-information potential $i_{\mathrm{RS}}(q; \lambda)$ and Bayes-optimal MMSE $\rho^2 - q_{\mathrm{IT}}^2$
 - [Guo–Shamai–Verdú I-MMSE identity for Gaussian channels](i-mmse-relation-for-gaussian-channels.md): I-MMSE identity $I'_{P_X}(\gamma) = \frac{1}{2}\operatorname{MMSE}_{P_X}(\gamma)$ equating stationarity with $q = F_\lambda(q)$
 - [Spiked Wigner model and the BBP spectral phase transition](spiked-wigner-model-and-bbp-spectral-transition.md): BBP spectral initialization threshold $\lambda = 1$ for zero-mean unit-variance priors
@@ -34,7 +34,7 @@ $$
 ## Proof depends on
 
 - [Guo–Shamai–Verdú I-MMSE identity for Gaussian channels](i-mmse-relation-for-gaussian-channels.md): differentiating $i_{\mathrm{RS}}(q; \lambda)$ to obtain $\frac{\lambda}{2}(q - F_\lambda(q))$
-- [Bayati–Montanari state evolution theorem for AMP](bayati-montanari-amp-state-evolution.md): identifying the limiting MSE of Bayes-optimal AMP with $\rho^2 - q_t^2$
+- [Joint state evolution for symmetric AMP](symmetric-amp-joint-state-evolution.md): identifying the limiting MSE of Bayes-optimal AMP with $\rho^2 - q_t^2$
 - [Replica-symmetric mutual information formula for rank-one matrix estimation](rank-one-matrix-estimation-replica-formula.md): comparing $q_{\mathrm{AMP}}(\lambda)$ with the global minimizer $q_{\mathrm{IT}}(\lambda)$
 
 ## Background

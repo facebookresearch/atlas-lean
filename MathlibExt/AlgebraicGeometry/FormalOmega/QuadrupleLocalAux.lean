@@ -218,32 +218,37 @@ noncomputable def Pi1 (hπ : Irreducible π) (hπM : ∀ v ∈ M.1, algebraMap �
       (map_smulInto_le d hπ hπM))
 
 omit [IsFractionRing 𝒪 K] in
+/-- Let `𝒪` be a commutative ring, `K` a field with an `𝒪`-algebra structure, and `A` a
+commutative `𝒪`-algebra. Suppose `f` is an `𝒪`-linear endomorphism of a full lattice `L` in
+`Fin 2 → K` and, for every `v` in `L`, the underlying vector of `f v` is
+`algebraMap 𝒪 K π • v` for `π : 𝒪`. Then `f.baseChange A y = π • y` for every `y` in the
+base-changed lattice. -/
+private theorem baseChange_apply_eq_smul {L : FullLattice 𝒪 K} (A : Type) [CommRing A]
+    [Algebra 𝒪 A] (f : ↥L.1 →ₗ[𝒪] ↥L.1)
+    (hf : ∀ v, (f v : Fin 2 → K) = algebraMap 𝒪 K π • (v : Fin 2 → K))
+    (y : latticeBaseChange 𝒪 K A L) : f.baseChange A y = π • y := by
+  have hf' : f = π • LinearMap.id := LinearMap.ext fun v => Subtype.ext (by
+    rw [hf, LinearMap.smul_apply, LinearMap.id_apply, Submodule.coe_smul, algebraMap_smul])
+  rw [hf', LinearMap.baseChange_smul, LinearMap.baseChange_id, LinearMap.smul_apply,
+    LinearMap.id_apply]
+
+omit [IsFractionRing 𝒪 K] in
 /-- Multiplication by `π` after the inclusion is scalar multiplication by `π`. -/
 theorem smul_incl_apply (hle : M'.1 ≤ M.1) (hπM : ∀ v ∈ M.1, algebraMap 𝒪 K π • v ∈ M'.1)
     (y : latticeBaseChange 𝒪 K B M') :
     ((smulInto π hπM).baseChange B) (inclBaseChange B hle y) = algebraMap 𝒪 B π • y := by
-  induction y using TensorProduct.inductionOn with
-  | add y z hy hz => simp only [map_add, smul_add, hy, hz]
-  | tmul c v =>
-    rw [inclBaseChange, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, algebraMap_smul,
-      TensorProduct.smul_tmul', TensorProduct.smul_tmul]
-    congr 1
-    apply Subtype.ext
-    rw [coe_smulInto_apply, Submodule.coe_inclusion, Submodule.coe_smul, algebraMap_smul]
+  rw [inclBaseChange, ← LinearMap.comp_apply, ← LinearMap.baseChange_comp, algebraMap_smul]
+  exact baseChange_apply_eq_smul B _ (fun v => by
+    rw [LinearMap.comp_apply, coe_smulInto_apply, Submodule.coe_inclusion]) y
 
 omit [IsFractionRing 𝒪 K] in
 /-- The inclusion after multiplication by `π` is scalar multiplication by `π`. -/
 theorem incl_smul_apply (hle : M'.1 ≤ M.1) (hπM : ∀ v ∈ M.1, algebraMap 𝒪 K π • v ∈ M'.1)
     (y : latticeBaseChange 𝒪 K B M) :
     (inclBaseChange B hle) (((smulInto π hπM).baseChange B) y) = algebraMap 𝒪 B π • y := by
-  induction y using TensorProduct.inductionOn with
-  | add y z hy hz => simp only [map_add, smul_add, hy, hz]
-  | tmul c v =>
-    rw [inclBaseChange, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, algebraMap_smul,
-      TensorProduct.smul_tmul', TensorProduct.smul_tmul]
-    congr 1
-    apply Subtype.ext
-    rw [Submodule.coe_inclusion, coe_smulInto_apply, Submodule.coe_smul, algebraMap_smul]
+  rw [inclBaseChange, ← LinearMap.comp_apply, ← LinearMap.baseChange_comp, algebraMap_smul]
+  exact baseChange_apply_eq_smul B _ (fun v => by
+    rw [LinearMap.comp_apply, Submodule.coe_inclusion, coe_smulInto_apply]) y
 
 /-- `Pi1 ∘ Pi0` is multiplication by `π`. -/
 theorem Pi1_Pi0 (hπ : Irreducible π) (hle : M'.1 ≤ M.1)
@@ -377,18 +382,39 @@ noncomputable def sPi (hπ : Irreducible π) (M' : FullLattice 𝒪 K) (x : Prim
         (locRing B x) M' :=
   (smulInto π (smul_mem_of_mem_Mpi (K := K) hπ M')).baseChange (locRing B x)
 
+/-- Multiplication by `π` as an isomorphism `π⁻¹ M' ≃ M'`. -/
+noncomputable def smulEquiv (hπ : Irreducible π) (M' : FullLattice 𝒪 K) : ↥(Mpi (K := K) hπ M').1
+    ≃ₗ[𝒪] ↥M'.1 :=
+  LinearEquiv.ofBijective (smulInto π (smul_mem_of_mem_Mpi (K := K) hπ M'))
+    ⟨by
+      intro v w h
+      apply Subtype.ext
+      have := congrArg Subtype.val h
+      rw [coe_smulInto_apply, coe_smulInto_apply] at this
+      exact smul_right_injective _ (hπK_of_irreducible (K := K) hπ) this,
+     by
+      intro w
+      refine ⟨⟨(((piUnit (K := K) hπ)⁻¹ : Kˣ) : K) • (w : Fin 2 → K),
+          mem_latticeMap_scalarGL.mpr ⟨w, w.2, rfl⟩⟩, ?_⟩
+      apply Subtype.ext
+      rw [coe_smulInto_apply, smul_smul, Units.val_inv_eq_inv_val,
+        show algebraMap 𝒪 K π = ((piUnit (K := K) hπ : Kˣ) : K) from rfl,
+            mul_inv_cancel₀ (piUnit (K := K) hπ).ne_zero,
+        one_smul]⟩
+
+/-- `sPi` is the base change of `smulEquiv`. -/
+theorem sPi_eq (hπ : Irreducible π) (M' : FullLattice 𝒪 K) (x : PrimeSpectrum B) :
+    sPi (B := B) hπ M' x = ((smulEquiv (K := K) hπ M').baseChange 𝒪 (locRing B x) _ _).toLinearMap
+        := by
+  refine TensorProduct.AlgebraTensorModule.ext fun b v => ?_
+  rw [sPi, LinearMap.baseChange_tmul, LinearEquiv.coe_coe, LinearEquiv.baseChange_tmul]
+  rfl
+
 /-- `sPi` is surjective. -/
 theorem sPi_surjective (hπ : Irreducible π) (M' : FullLattice 𝒪 K) (x : PrimeSpectrum B) :
     Function.Surjective (sPi (B := B) hπ M' x) := by
-  rw [sPi, LinearMap.baseChange_eq_lTensor]
-  refine LinearMap.lTensor_surjective _ fun w => ?_
-  refine ⟨⟨(((piUnit (K := K) hπ)⁻¹ : Kˣ) : K) • (w : Fin 2 → K), ?_⟩, ?_⟩
-  · exact mem_latticeMap_scalarGL.mpr ⟨w, w.2, rfl⟩
-  · apply Subtype.ext
-    rw [coe_smulInto_apply, smul_smul, Units.val_inv_eq_inv_val,
-      show algebraMap 𝒪 K π = ((piUnit (K := K) hπ : Kˣ) : K) from rfl,
-          mul_inv_cancel₀ (piUnit (K := K) hπ).ne_zero,
-      one_smul]
+  rw [sPi_eq]
+  exact LinearEquiv.surjective _
 
 open Classical in
 /-- The lattice and stalk map for `T0` at the prime `x`. -/
@@ -533,34 +559,6 @@ theorem ker_loc₀ (hle : M'.1 ≤ M.1) (x : PrimeSpectrum B) :
     rw [LinearMap.ker_comp, LinearEquiv.ker, Submodule.comap_bot]
     exact ker_stalkQuot x M (d.line M)
 
-/-- Multiplication by `π` as an isomorphism `π⁻¹ M' ≃ M'`. -/
-noncomputable def smulEquiv (hπ : Irreducible π) (M' : FullLattice 𝒪 K) : ↥(Mpi (K := K) hπ M').1
-    ≃ₗ[𝒪] ↥M'.1 :=
-  LinearEquiv.ofBijective (smulInto π (smul_mem_of_mem_Mpi (K := K) hπ M'))
-    ⟨by
-      intro v w h
-      apply Subtype.ext
-      have := congrArg Subtype.val h
-      rw [coe_smulInto_apply, coe_smulInto_apply] at this
-      exact smul_right_injective _ (hπK_of_irreducible (K := K) hπ) this,
-     by
-      intro w
-      refine ⟨⟨(((piUnit (K := K) hπ)⁻¹ : Kˣ) : K) • (w : Fin 2 → K),
-          mem_latticeMap_scalarGL.mpr ⟨w, w.2, rfl⟩⟩, ?_⟩
-      apply Subtype.ext
-      rw [coe_smulInto_apply, smul_smul, Units.val_inv_eq_inv_val,
-        show algebraMap 𝒪 K π = ((piUnit (K := K) hπ : Kˣ) : K) from rfl,
-            mul_inv_cancel₀ (piUnit (K := K) hπ).ne_zero,
-        one_smul]⟩
-
-/-- `sPi` is the base change of `smulEquiv`. -/
-theorem sPi_eq (hπ : Irreducible π) (M' : FullLattice 𝒪 K) (x : PrimeSpectrum B) :
-    sPi (B := B) hπ M' x = ((smulEquiv (K := K) hπ M').baseChange 𝒪 (locRing B x) _ _).toLinearMap
-        := by
-  refine TensorProduct.AlgebraTensorModule.ext fun b v => ?_
-  rw [sPi, LinearMap.baseChange_tmul, LinearEquiv.coe_coe, LinearEquiv.baseChange_tmul]
-  rfl
-
 /-- `sPi` is injective. -/
 theorem ker_sPi (hπ : Irreducible π) (M' : FullLattice 𝒪 K) (x : PrimeSpectrum B) :
     LinearMap.ker (sPi (B := B) hπ M' x) = ⊥ := by
@@ -664,28 +662,17 @@ theorem loc_smul_le (hπ : Irreducible π) (hle : M'.1 ≤ M.1)
 theorem sPi_incl (hπ : Irreducible π) (x : PrimeSpectrum B) (h : M'.1 ≤ (Mpi (K := K) hπ M').1)
     (w : latticeBaseChange 𝒪 K (locRing B x) M') :
     sPi hπ M' x (inclBaseChange (locRing B x) h w) = algebraMap 𝒪 B π • w := by
-  induction w using TensorProduct.inductionOn with
-  | add y z hy hz => simp only [map_add, smul_add, hy, hz]
-  | tmul c v =>
-    rw [inclBaseChange, LinearMap.baseChange_tmul, sPi, LinearMap.baseChange_tmul, algebraMap_smul,
-      TensorProduct.smul_tmul', TensorProduct.smul_tmul]
-    congr 1
-    apply Subtype.ext
-    rw [coe_smulInto_apply, Submodule.coe_inclusion, Submodule.coe_smul, algebraMap_smul]
+  rw [sPi, inclBaseChange, ← LinearMap.comp_apply, ← LinearMap.baseChange_comp, algebraMap_smul]
+  exact baseChange_apply_eq_smul (locRing B x) _ (fun v => by
+    rw [LinearMap.comp_apply, coe_smulInto_apply, Submodule.coe_inclusion]) w
 
 omit [IsFractionRing 𝒪 K] in
 /-- Multiplication by `π` from a lattice to itself, after base change, is the scalar `π`. -/
 theorem smulInto_self (x : PrimeSpectrum B) (h : ∀ v ∈ M.1, algebraMap 𝒪 K π • v ∈ M.1)
     (w : latticeBaseChange 𝒪 K (locRing B x) M) :
     (smulInto π h).baseChange (locRing B x) w = algebraMap 𝒪 B π • w := by
-  induction w using TensorProduct.inductionOn with
-  | add y z hy hz => simp only [map_add, smul_add, hy, hz]
-  | tmul c v =>
-    rw [LinearMap.baseChange_tmul, algebraMap_smul, TensorProduct.smul_tmul',
-        TensorProduct.smul_tmul]
-    congr 1
-    apply Subtype.ext
-    rw [coe_smulInto_apply, Submodule.coe_smul, algebraMap_smul]
+  rw [algebraMap_smul]
+  exact baseChange_apply_eq_smul (locRing B x) _ (coe_smulInto_apply π h) w
 
 /-- `sPi` after the inclusion `M ⊆ π⁻¹ M'` is multiplication by `π`. -/
 theorem sPi_incl' (hπ : Irreducible π) (hπM : ∀ v ∈ M.1, algebraMap 𝒪 K π • v ∈ M'.1)

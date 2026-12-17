@@ -95,6 +95,12 @@ theorem extendPrefix_frestrictLe (n : ℕ) (ω : ℕ → S × A) {i : ℕ} (hi :
     extendPrefix n (frestrictLe n ω) i = ω i := by
   simp [extendPrefix, hi, frestrictLe, Finset.restrict]
 
+/-- The history of the first `n` transitions of the trajectory that extends the points of `ω` at
+times `0, …, n` is the history of the first `n` transitions of `ω`. -/
+private theorem ofTrajectory_extendPrefix_frestrictLe (n : ℕ) (ω : ℕ → S × A) :
+    History.ofTrajectory (extendPrefix n (frestrictLe n ω)) n = History.ofTrajectory ω n :=
+  History.ofTrajectory_congr fun _ hi => extendPrefix_frestrictLe n ω hi
+
 variable [Fintype S] [Fintype A]
 variable (M : MDP S A ℝ) (hM : M.Stochastic) (π : HistoryPolicy available) (s₀ : S)
 
@@ -204,8 +210,7 @@ theorem measurable_comp_ofTrajectory [Finite S] [Finite A] {β : Type*} [Measura
   have h : (fun ω : ℕ → S × A => g (History.ofTrajectory ω t)) =
       (fun x => g (History.ofTrajectory (extendPrefix t x) t)) ∘ frestrictLe t := by
     funext ω
-    exact congrArg g (History.ofTrajectory_congr fun i hi =>
-      (extendPrefix_frestrictLe t ω hi).symm)
+    exact congrArg g (ofTrajectory_extendPrefix_frestrictLe t ω).symm
   rw [h]
   exact (measurable_of_countable _).comp (measurable_frestrictLe t)
 
@@ -258,8 +263,7 @@ theorem trajectoryMeasure_ofTrajectory_and (t : ℕ) (h : History S A t) (a : A)
       (extendPrefix t x t).2 = a'}
     have hE : frestrictLe t ⁻¹' E = {ω | History.ofTrajectory ω t = h' ∧ (ω t).2 = a'} := by
       ext ω
-      simp only [E, Set.mem_preimage, Set.mem_ofPred_eq,
-        History.ofTrajectory_congr fun i hi => extendPrefix_frestrictLe t ω hi,
+      simp only [E, Set.mem_preimage, Set.mem_ofPred_eq, ofTrajectory_extendPrefix_frestrictLe,
         extendPrefix_frestrictLe t ω le_rfl]
     have hset : {ω : ℕ → S × A | History.ofTrajectory ω (t + 1) = (h', a', y) ∧ (ω (t + 1)).2 = a} =
         (fun ω : ℕ → S × A => (frestrictLe t ω, ω (t + 1))) ⁻¹' (E ×ˢ {(y, a)}) := by
@@ -316,26 +320,13 @@ theorem trajectoryMeasure_ofTrajectory_eq (t : ℕ) (h : History S A t) :
   · intro a _ b _ hab
     exact Set.disjoint_left.2 fun ω ha hb => hab (ha.2.symm.trans hb.2)
   · intro a _
-    have : {ω : ℕ → S × A | History.ofTrajectory ω t = h ∧ (ω t).2 = a} =
-        frestrictLe t ⁻¹' {x | History.ofTrajectory (extendPrefix t x) t = h ∧
-          (extendPrefix t x t).2 = a} := by
-      ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_preimage,
-        History.ofTrajectory_congr fun i hi => extendPrefix_frestrictLe t ω hi,
-        extendPrefix_frestrictLe t ω le_rfl]
-    rw [this]
-    exact measurable_frestrictLe t (measurableSet_prefix t _)
+    exact (measurable_comp_ofTrajectory t (fun h' => h' = h)).setOf.inter
+      (measurable_snd.comp (measurable_pi_apply t) (measurableSet_singleton a))
 
 omit [Fintype S] [Fintype A] [DecidableEq S] in
 private theorem measurableSet_ofTrajectory_eq [Finite S] [Finite A] (t : ℕ) (h : History S A t) :
-    MeasurableSet {ω : ℕ → S × A | History.ofTrajectory ω t = h} := by
-  have : {ω : ℕ → S × A | History.ofTrajectory ω t = h} =
-      frestrictLe t ⁻¹' {x | History.ofTrajectory (extendPrefix t x) t = h} := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage,
-      History.ofTrajectory_congr fun i hi => extendPrefix_frestrictLe t ω hi]
-  rw [this]
-  exact measurable_frestrictLe t (measurableSet_prefix t _)
+    MeasurableSet {ω : ℕ → S × A | History.ofTrajectory ω t = h} :=
+  measurableSet_setOfPred.2 (measurable_comp_ofTrajectory t fun h' => h' = h)
 
 omit [MeasurableSpace S] [MeasurableSingletonClass S] [MeasurableSpace A]
   [MeasurableSingletonClass A] [DecidableEq S] in

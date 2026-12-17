@@ -40,12 +40,34 @@ COMMIT_DATE = "2026-12-15T06:00:00Z"
 OWNERS = {"viviencabannes", "akiezun", "charlesarnal"}
 T1, T2, T3, T4 = ("af_" + f"{i:024x}" for i in range(1, 5))  # sylow, hardy-weinberg, cauchy, r33
 NODE, COMMA_NODE = "Algebra/rings/noetherian", "Combinatorics/graphs/turan, extremal"
-PASSING = [{"__typename": "CheckRun", "name": name, "conclusion": "SUCCESS"}
-           for name in work_in_progress.REQUIRED_CHECKS]
+# The checks main's rules require (docs/infra/github-ci.md). RULES is GitHub's answer, which pins each to GitHub Actions
+# (PINNED, as required_checks reads it); most tests let any app report them (REQUIRED).
+CHECKS = ["repository integrity", "build", "check the graph", "source-diagnostics", "guard"]
+ACTIONS = 15368
+RULES = [{"type": "deletion"}, {"type": "merge_queue", "parameters": {"merge_method": "MERGE"}},
+         {"type": "required_status_checks", "ruleset_id": 27847151, "parameters": {
+             "strict_required_status_checks_policy": False,
+             "required_status_checks": [{"context": name, "integration_id": ACTIONS} for name in CHECKS]}}]
+PINNED = [{"context": name, "app": ACTIONS} for name in CHECKS]
+REQUIRED = [{"context": name, "app": None} for name in CHECKS]
+PASSING = [{"__typename": "CheckRun", "name": name, "conclusion": "SUCCESS"} for name in CHECKS]
+ENTRIES = {"MathlibExt/": "lean", "graph/": "graph", "docs/": "docs"}  # main's merge areas in these tests
+NAMES = {"lean", "graph", "docs", "other"}
 
 
 def ago(**delta) -> str:
     return work_in_progress.stamp(NOW - timedelta(**delta))
+
+
+def guard(*conclusions) -> list[dict]:
+    """A head's checks: passed runs of the four other required checks, and guard's runs, oldest first, ending with
+    each of *conclusions* (None: still running)."""
+    return PASSING[:4] + [{"__typename": "CheckRun", "name": "guard", "conclusion": c} for c in conclusions]
+
+
+def approved(number: int) -> list[tuple]:
+    """A code owner's approval of pull request *number*'s head, an hour ago."""
+    return [("akiezun", "APPROVED", ago(hours=1), f"{number:040x}")]
 
 
 def tasks_json() -> dict:
@@ -55,14 +77,17 @@ def tasks_json() -> dict:
 
 def pr(number, author="viviencabannes", body=f"Tasks: {T1}", draft=False, state="OPEN", created=None, updated=None,
        committed=None, head=None, checks=PASSING, verdicts=(), comments=(), labels=(), merged=None, base="main",
-       mergeable="MERGEABLE", timeline=(), edited=None, cut_short=(), reviews_by=()):
+       mergeable="MERGEABLE", timeline=(), edited=None, cut_short=(), reviews_by=(), branch="topic", queued=False,
+       reopened=0):
     """A pull request as the fake GitHub holds it: the fields of FIELDS and LIGHT. *cut_short* names the
     connections (contexts, reviews, labels) whose answer GitHub cut short."""
     created = created or ago(hours=3)
     more = {name: {"hasNextPage": name in cut_short} for name in ("contexts", "reviews", "labels")}
     return {"number": number, "state": state, "isDraft": draft, "createdAt": created,
-            "updatedAt": updated or created, "mergedAt": merged, "baseRefName": base,
-            "headRefOid": head or f"{number:040x}", "mergeable": mergeable, "author": {"login": author}, "body": body,
+            "updatedAt": updated or created, "mergedAt": merged, "baseRefName": base, "headRefName": branch,
+            "headRefOid": head or f"{number:040x}", "isInMergeQueue": queued, "mergeable": mergeable,
+            "reopened": {"totalCount": reopened},
+            "author": {"login": author}, "body": body,
             "lastEditedAt": edited, "labels": {"pageInfo": more["labels"], "nodes": [{"name": n} for n in labels]},
             "commits": {"nodes": [{"commit": {"committedDate": committed or created, "statusCheckRollup": {
                 "contexts": {"pageInfo": more["contexts"], "nodes": list(checks)}}}}]},
@@ -85,7 +110,7 @@ class FakeGitHub:
     def __call__(self, query, variables):
         self.queries.append((query, variables))
         if "pullRequests(" in query:
-            light = "timelineItems" in query
+            light = "timelineItems(since" in query
             rows = [p for p in self.prs.values() if p["state"] in variables["states"]]
             key = "createdAt" if variables["field"] == "CREATED_AT" else "updatedAt"
             rows.sort(key=lambda p: (p[key], p["number"]), reverse=variables["direction"] == "DESC")
@@ -112,9 +137,11 @@ class FakeGitHub:
         return sorted(int(n) for q, _ in self.queries for n in re.findall(r"p(\d+): pullRequest", q))
 
 
-def run(github, previous=None, cut=None, legacy=None, now=NOW, full=False):
-    built = work_in_progress.index(github, tasks_json(), previous, cut, legacy, OWNERS, now, full=full)
-    return work_in_progress.check(built, tasks_json())
+def run(github, previous=None, cut=None, legacy=None, now=NOW, full=False, owners=OWNERS, required=REQUIRED):
+    # A copy of the previous list, as each run downloads its own: index updates the rows it is given.
+    built = work_in_progress.index(github, tasks_json(), copy.deepcopy(previous), cut, legacy, owners, now, full=full,
+                                   entries=ENTRIES, required=required)
+    return work_in_progress.check(built, tasks_json(), NAMES)
 
 
 def rows(progress):
@@ -190,61 +217,240 @@ class Stages(unittest.TestCase):
 
     def test_each_stage(self):
         head = f"{9:040x}"
-        cut = {"schema": "atlas-cut/v1", "updated": ago(hours=1), "frozen": [{"pr": 2, "head": f"{2:040x}"}],
-               "holds": [5], "merge_after": [{"pr": 3, "after": [1]}]}
+        cut = {"schema": "atlas-cut/v1", "updated": ago(hours=1), "holds": [5],
+               "merge_after": [{"pr": 3, "after": [1]}]}
         got = self.stage(
             pr(1, draft=True),
-            pr(2), pr(3), pr(4, base="feature"),
+            pr(2, queued=True), pr(3), pr(4, base="feature"),
             pr(5),
             pr(6, verdicts=[("akiezun", "CHANGES_REQUESTED", ago(hours=1), f"{6:040x}")]),
-            pr(7, checks=PASSING[:4] + [{"__typename": "CheckRun", "name": "guard", "conclusion": "FAILURE"}]),
+            pr(7, checks=guard("FAILURE")),
             pr(8, mergeable="CONFLICTING"),
             pr(9, head=head, verdicts=[("akiezun", "APPROVED", ago(hours=1), head)]),
             pr(10, verdicts=[("outsider", "APPROVED", ago(hours=1), f"{10:040x}")]),
             pr(11, comments=[("bob", ago(hours=1), "Review claim")]),
             pr(12, author="bob", verdicts=[("bob", "APPROVED", ago(hours=1), f"{12:040x}")]),
+            pr(13, author="akiezun", branch="merge/lean/adam", draft=True),  # a merge task, draft or not
+            pr(14, verdicts=approved(14), checks=PASSING[:4]),  # approved, but no guard result at its head
             cut=cut)
         self.assertEqual(got, {1: ("in-work", ["viviencabannes"]), 2: ("merging", []), 3: ("awaiting-dependency", []),
                                4: ("awaiting-dependency", []), 5: ("needs-maintainer", []),
                                6: ("awaiting-author", ["viviencabannes"]), 7: ("awaiting-author", ["viviencabannes"]),
                                8: ("awaiting-author", ["viviencabannes"]), 9: ("ready-to-merge", []),
                                10: ("awaiting-review", []), 11: ("ongoing-review", ["bob"]),
-                               12: ("awaiting-review", [])})
+                               12: ("awaiting-review", []), 13: ("merging", []), 14: ("needs-maintainer", [])})
 
     def test_a_cut_short_answer_is_never_ready_to_merge(self):
-        def approved(number):
-            return [("akiezun", "APPROVED", ago(hours=1), f"{number:040x}")]
         got = self.stage(pr(1, verdicts=approved(1)), pr(2, verdicts=approved(2), cut_short=["contexts"]),
                          pr(3, verdicts=approved(3), cut_short=["reviews"]), pr(4, verdicts=approved(4),
                                                                               cut_short=["labels"]))
         self.assertEqual({n: stage for n, (stage, _) in got.items()},
                          {1: "ready-to-merge", 2: "awaiting-review", 3: "awaiting-review", 4: "awaiting-review"})
 
-    def test_results_of_the_checks_ci_skips_on_prs_count_as_nothing(self):
-        # Pull requests run guard alone: a result of another required check at a head, an old run's or a manual one's,
-        # neither fails nor passes the pull request, nor keeps it pending.
-        def with_(name, conclusion):
+    def test_every_required_check_counts_by_its_latest_run_at_the_head(self):
+        # As GitHub's merge rules count them: pull requests skip four of the five, which then pass, but an older run's
+        # failure, cancellation or stale run at the head still blocks, until a newer run (the rows of a spot check
+        # that the list called ready-to-merge while GitHub blocked them).
+        def with_(name, *runs):
+            """PASSING, with *runs* of *name* instead: conclusions, oldest first, or (conclusion, run id) pairs."""
             return [c for c in PASSING if c["name"] != name] + [
-                {"__typename": "CheckRun", "name": name, "conclusion": conclusion}]
-        progress = run(FakeGitHub([pr(1, checks=with_("build", "CANCELLED")),
-                                   pr(2, checks=with_("source-diagnostics", "STARTUP_FAILURE")),
-                                   pr(3, checks=with_("check the graph", "FAILURE")),
-                                   pr(4, checks=with_("guard", "CANCELLED")),
-                                   pr(5, checks=with_("build", "TIMED_OUT")),
-                                   pr(6, checks=with_("repository integrity", None)),
-                                   pr(7, checks=[{"__typename": "CheckRun", "name": "build",
-                                                  "conclusion": "FAILURE"}])]))
-        self.assertEqual({n: (row["checks_failed"], row["checks_pending"]) for n, row in rows(progress).items()},
-                         {1: ([], False), 2: ([], False), 3: ([], False), 4: (["guard"], False), 5: ([], False),
-                          6: ([], False), 7: ([], False)})
-        self.assertEqual((rows(progress)[4]["stage"], rows(progress)[7]["stage"]),
-                         ("awaiting-author", "awaiting-review"))
-        # A row an older list read with such a failure drops it before it is read again.
-        old = copy.deepcopy(progress)
-        rows(old)[7].update(checks_failed=["build"], stage="awaiting-author")
+                {"__typename": "CheckRun", "name": name, "conclusion": r[0], "databaseId": r[1]} if isinstance(r, tuple)
+                else {"__typename": "CheckRun", "name": name, "conclusion": r} for r in runs]
+        skipped = [dict(c, conclusion="SKIPPED") for c in PASSING[:4]] + PASSING[4:]  # a pull request's run today
+        cases = {1: with_("build", "CANCELLED"), 2: with_("source-diagnostics", "STARTUP_FAILURE"),
+                 3: with_("check the graph", "FAILURE"), 4: with_("guard", "CANCELLED"), 5: with_("build", "TIMED_OUT"),
+                 6: with_("repository integrity", None), 7: [{"__typename": "CheckRun", "name": "build",
+                                                              "conclusion": "FAILURE"}],
+                 8: with_("repository integrity", "STALE"), 9: with_("build", "FAILURE", "SUCCESS"),
+                 # the run ids say which is the latest, whatever order GitHub lists the runs in
+                 10: with_("build", ("SUCCESS", 30), ("FAILURE", 20)),
+                 11: with_("build", ("FAILURE", 30), ("SUCCESS", 20)), 12: with_("build", "CANCELLED", "SKIPPED"),
+                 13: skipped, 14: PASSING[4:],
+                 15: PASSING + [{"__typename": "StatusContext", "context": "build", "state": "FAILURE"}],
+                 # a stale run is none, whatever a status of the same name says; so is a status GitHub still expects,
+                 # and a result GitHub may add one day
+                 16: with_("build", "STALE") + [{"__typename": "StatusContext", "context": "build",
+                                                  "state": "SUCCESS"}],
+                 17: with_("build") + [{"__typename": "StatusContext", "context": "build", "state": "EXPECTED"}],
+                 18: with_("build", "SOMETHING_NEW"),
+                 # the latest run cancelled: a maintainer's move, whatever an older run said; not so a failure after it
+                 19: with_("build", "FAILURE", "CANCELLED"), 20: with_("build", "CANCELLED", "FAILURE"),
+                 # a run that needs an action, most often a fork's waiting for a maintainer's approval: as cancelled
+                 21: with_("build", "ACTION_REQUIRED")}
+        progress = run(FakeGitHub([pr(n, checks=checks, verdicts=approved(n)) for n, checks in cases.items()]))
+        self.assertEqual(progress["required_checks"], REQUIRED)
+        self.assertEqual({n: (row["stage"], row["checks_failed"], row["checks_missing"], row["checks_pending"])
+                          for n, row in rows(progress).items()},
+                         {1: ("needs-maintainer", [], ["build"], False),  # cancelled: no result, and not a failure
+                          2: ("awaiting-author", ["source-diagnostics"], [], False),
+                          3: ("awaiting-author", ["check the graph"], [], False),
+                          4: ("needs-maintainer", [], ["guard"], False), 5: ("awaiting-author", ["build"], [], False),
+                          6: ("ready-to-merge", [], [], True),  # still running: GitHub may yet let it through
+                          7: ("awaiting-author", ["build"], CHECKS[:1] + CHECKS[2:], False),
+                          8: ("needs-maintainer", [], ["repository integrity"], False),
+                          9: ("ready-to-merge", [], [], False), 10: ("ready-to-merge", [], [], False),
+                          11: ("awaiting-author", ["build"], [], False), 12: ("ready-to-merge", [], [], False),
+                          13: ("ready-to-merge", [], [], False), 14: ("needs-maintainer", [], CHECKS[:4], False),
+                          15: ("awaiting-author", ["build"], [], False),
+                          16: ("needs-maintainer", [], ["build"], False),
+                          17: ("needs-maintainer", [], ["build"], False),
+                          18: ("needs-maintainer", [], ["build"], False),
+                          19: ("needs-maintainer", [], ["build"], False),
+                          20: ("awaiting-author", ["build"], [], False),
+                          21: ("needs-maintainer", [], ["build"], False)})
+
+    def test_a_check_cancelled_or_waiting_for_an_action_starts_no_takeover_clock(self):
+        # Cancellations are almost never the author's doing (a rebuilt merge queue, a maintainer's cancel), nor is a
+        # run that needs an action (most often a maintainer's approval of a fork's run): a pull request silent for ten
+        # days whose build was cancelled or waits so is not the author's to move, nor open to takeover.
+        cancelled = [c for c in PASSING if c["name"] != "build"] + [
+            {"__typename": "CheckRun", "name": "build", "conclusion": "CANCELLED"}]
+        failed = [c for c in PASSING if c["name"] != "build"] + [
+            {"__typename": "CheckRun", "name": "build", "conclusion": "FAILURE"}]
+        waiting = [c for c in PASSING if c["name"] != "build"] + [
+            {"__typename": "CheckRun", "name": "build", "conclusion": "ACTION_REQUIRED"}]
+        progress = run(FakeGitHub([pr(1, checks=cancelled, created=ago(days=10)),
+                                   pr(2, checks=failed, created=ago(days=10), body=f"Tasks: {T2}"),
+                                   pr(5, checks=waiting, created=ago(days=10), body=f"Tasks: {T3}")]))
+        self.assertEqual({n: (row["stage"], row["takeover"]) for n, row in rows(progress).items()},
+                         {1: ("awaiting-review", False), 2: ("awaiting-author", True), 5: ("awaiting-review", False)})
+        # main's code kept a cancelled guard as a failure. In a list it wrote, silent for minutes less than the
+        # takeover wait, such a failure gives the author no move and opens no takeover once the wait is over, whether
+        # the next run reads main's rules or not: it is dropped, and the row read again on the next run.
+        github = FakeGitHub([pr(3, checks=guard("CANCELLED"), created=ago(days=7, minutes=-5)),
+                             pr(4, checks=guard("CANCELLED"), created=ago(days=7, minutes=-5), verdicts=approved(4),
+                                body=f"Tasks: {T2}")])
+        old = run(github)
+        del old["required_checks"]
+        for number in (3, 4):
+            rows(old)[number].update(checks_failed=["guard"], checks_missing=[], stage="awaiting-author")
         with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
-            again = run(FakeGitHub([]), previous=old, now=NOW + timedelta(minutes=15))
-        self.assertEqual((rows(again)[7]["checks_failed"], rows(again)[7]["stage"]), ([], "awaiting-review"))
+            upgraded = run(github, previous=old, now=NOW + timedelta(minutes=15))
+            blind = run(github, previous=old, now=NOW + timedelta(minutes=15), required=None)
+            read = run(github, previous=upgraded, now=NOW + timedelta(minutes=30))
+        for first in (upgraded, blind):
+            self.assertEqual(({n: (row["stage"], row["takeover"], row["checks_failed"])
+                               for n, row in rows(first).items()}, first["pending"]),
+                             ({3: ("awaiting-review", False, []), 4: ("needs-maintainer", False, [])}, [3, 4]))
+        self.assertEqual({n: (row["stage"], row["takeover"], row["checks_missing"]) for n, row in rows(read).items()},
+                         {3: ("awaiting-review", False, ["guard"]), 4: ("needs-maintainer", False, ["guard"])})
+
+    def test_a_check_pinned_to_an_app_counts_only_that_app_s_runs(self):
+        def run_of(name, conclusion, app, number):
+            return {"__typename": "CheckRun", "name": name, "conclusion": conclusion, "databaseId": number,
+                    "checkSuite": {"app": {"databaseId": app}}}
+        ours = [run_of(name, "SUCCESS", ACTIONS, 10 + i) for i, name in enumerate(CHECKS)]
+        cases = {1: ours, 2: ours[:1] + [run_of("build", "FAILURE", ACTIONS, 20), run_of("build", "SUCCESS", 99, 30)]
+                 + ours[2:], 3: ours[:1] + [run_of("build", "SUCCESS", 99, 30)] + ours[2:],
+                 4: ours[:1] + [dict(run_of("build", "SUCCESS", ACTIONS, 30), checkSuite=None)] + ours[2:],
+                 # a commit status names no app: it may hold a pinned check back, never pass it
+                 5: ours + [{"__typename": "StatusContext", "context": "build", "state": "FAILURE"}],
+                 6: ours[:1] + [{"__typename": "StatusContext", "context": "build", "state": "SUCCESS"}] + ours[2:],
+                 7: ours + [{"__typename": "StatusContext", "context": "build", "state": "EXPECTED"}],
+                 # nor does a status, even still running, stand in for a run of the pinned app
+                 8: ours[:1] + [{"__typename": "StatusContext", "context": "build", "state": "PENDING"}] + ours[2:],
+                 9: ours[:1] + [run_of("build", "SUCCESS", 99, 30),
+                                {"__typename": "StatusContext", "context": "build", "state": "PENDING"}] + ours[2:]}
+        progress = run(FakeGitHub([pr(n, checks=checks, verdicts=approved(n)) for n, checks in cases.items()]),
+                       required=PINNED)
+        self.assertEqual({n: (row["stage"], row["checks_failed"], row["checks_missing"], row["checks_pending"])
+                          for n, row in rows(progress).items()},
+                         {1: ("ready-to-merge", [], [], False), 2: ("awaiting-author", ["build"], [], False),
+                          3: ("needs-maintainer", [], ["build"], False), 4: ("needs-maintainer", [], ["build"], False),
+                          5: ("awaiting-author", ["build"], [], False), 6: ("needs-maintainer", [], ["build"], False),
+                          7: ("needs-maintainer", [], ["build"], False), 8: ("needs-maintainer", [], ["build"], True),
+                          9: ("needs-maintainer", [], ["build"], True)})
+
+    def test_a_failure_read_against_another_rule_for_its_check_goes_and_its_row_is_read_again(self):
+        def build(conclusion, app):
+            return {"__typename": "CheckRun", "name": "build", "conclusion": conclusion, "databaseId": app,
+                    "checkSuite": {"app": {"databaseId": app}}}
+        # Silent for ten days on a failure of app 1's build: it can be taken over, until the rules want app 2's.
+        github = FakeGitHub([pr(1, checks=[build("FAILURE", 1), build("SUCCESS", 2)], created=ago(days=10))])
+        first = run(github, required=[{"context": "build", "app": 1}])
+        self.assertEqual((rows(first)[1]["stage"], rows(first)[1]["takeover"]), ("awaiting-author", True))
+        second = [{"context": "build", "app": 2}]
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
+            moved = run(github, previous=first, now=NOW + timedelta(minutes=15), required=second)
+            read = run(github, previous=moved, now=NOW + timedelta(minutes=30), required=second)
+        self.assertEqual((rows(moved)[1]["stage"], rows(moved)[1]["takeover"], rows(moved)[1]["checks_failed"],
+                          moved["pending"]), ("awaiting-review", False, [], [1]))
+        self.assertEqual((rows(read)[1]["stage"], rows(read)[1]["checks_missing"], read["pending"]),
+                         ("awaiting-review", [], []))
+        # The same across a run that could not read the rules: the failure stays while nothing can judge it, and goes
+        # once the rules are read again, as what it was read against is unknown.
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
+            blind = run(github, previous=first, now=NOW + timedelta(minutes=15), required=None)
+            back = run(github, previous=blind, now=NOW + timedelta(minutes=30), required=second)
+        self.assertEqual((rows(blind)[1]["stage"], rows(blind)[1]["checks_failed"]), ("awaiting-author", ["build"]))
+        self.assertEqual((rows(back)[1]["stage"], rows(back)[1]["takeover"], rows(back)[1]["checks_failed"],
+                          back["pending"]), ("awaiting-review", False, [], [1]))
+
+    def test_a_row_read_against_other_required_checks_is_never_ready_to_merge_until_it_is_read_again(self):
+        github = FakeGitHub([pr(1, checks=PASSING[:1] + [{"__typename": "CheckRun", "name": "build",
+                                                          "conclusion": "FAILURE"}] + PASSING[2:],
+                                verdicts=approved(1)),
+                             pr(2, checks=guard("FAILURE"), verdicts=approved(2)), pr(3, verdicts=approved(3))])
+        progress = run(github)
+        # A list from before the rules were read (its header names no required checks) called #1 ready-to-merge, its
+        # failed build counting as nothing, and kept #2's guard as failed, which may have been a cancellation: until
+        # each is read again, on the next run, neither is ready-to-merge nor the author's.
+        old = copy.deepcopy(progress)
+        del old["required_checks"]
+        rows(old)[1].update(checks_failed=[], stage="ready-to-merge")
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
+            again = run(github, previous=old, now=NOW + timedelta(minutes=15))
+            read = run(github, previous=again, now=NOW + timedelta(minutes=30))
+        self.assertEqual(github.details_read(), [1, 2, 3])  # none read again before the third run, then the pending
+        self.assertEqual({n: (row["stage"], row["checks_missing"]) for n, row in rows(again).items()},
+                         {1: ("needs-maintainer", None), 2: ("needs-maintainer", None), 3: ("needs-maintainer", None)})
+        self.assertEqual(again["pending"], [1, 2, 3])
+        self.assertEqual({n: row["stage"] for n, row in rows(read).items()},
+                         {1: "awaiting-author", 2: "awaiting-author", 3: "ready-to-merge"})
+        # A check main's rules no longer require counts no more: guard's failure goes from the rows read against the
+        # old rules, which are read again on the next run.
+        fewer = REQUIRED[:4]
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
+            changed = run(github, previous=read, now=NOW + timedelta(minutes=45), required=fewer)
+            after = run(github, previous=changed, now=NOW + timedelta(hours=1), required=fewer)
+        self.assertEqual({n: (row["stage"], row["checks_failed"]) for n, row in rows(changed).items()},
+                         {1: ("awaiting-author", ["build"]), 2: ("needs-maintainer", []), 3: ("needs-maintainer", [])})
+        self.assertEqual({n: row["stage"] for n, row in rows(after).items()},
+                         {1: "awaiting-author", 2: "ready-to-merge", 3: "ready-to-merge"})
+        # The same checks pinned to an app are other rules too.
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
+            pinned = run(github, previous=after, now=NOW + timedelta(minutes=75), required=PINNED[:4])
+        self.assertEqual({n: row["checks_missing"] for n, row in rows(pinned).items()}, {1: None, 2: None, 3: None})
+
+    def test_while_main_s_rules_cannot_be_read_no_row_is_ready_to_merge(self):
+        github = FakeGitHub([pr(1, verdicts=approved(1)), pr(2, checks=guard("FAILURE")), pr(3)])
+        first = run(github)
+        github.prs[3] = pr(3, checks=guard("FAILURE"), updated=work_in_progress.stamp(NOW + timedelta(minutes=5)))
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
+            blind = run(github, previous=first, now=NOW + timedelta(minutes=15), required=None)
+            seen = run(github, previous=blind, now=NOW + timedelta(minutes=30))
+            again = run(github, previous=seen, now=NOW + timedelta(minutes=45))
+        # The rows read before keep their failures, one read now (#3) knows none, none is ready-to-merge, and the
+        # approved ones are read again on the next run.
+        self.assertEqual((blind["required_checks"], blind["pending"]), (None, [1]))
+        self.assertEqual({n: (row["stage"], row["checks_failed"], row["checks_missing"])
+                          for n, row in rows(blind).items()},
+                         {1: ("needs-maintainer", [], None), 2: ("awaiting-author", ["guard"], None),
+                          3: ("awaiting-review", [], None)})
+        # Once the rules are read again, a failure kept while they could not be goes, until its row is read again.
+        self.assertEqual(({n: row["stage"] for n, row in rows(seen).items()}, seen["pending"]),
+                         ({1: "ready-to-merge", 2: "awaiting-review", 3: "awaiting-review"}, [2]))
+        self.assertEqual(rows(again)[2]["stage"], "awaiting-author")
+        broken = copy.deepcopy(blind)
+        rows(broken)[2]["checks_failed"] = ["guard\n"]
+        known = copy.deepcopy(blind)  # a row that says its checks are known, while the rules are not
+        rows(known)[1]["checks_missing"] = []
+        ready = copy.deepcopy(blind)  # a row ready-to-merge on unknown checks
+        rows(ready)[1]["stage"] = "ready-to-merge"
+        for wrong in (broken, known, ready, dict(first, required_checks=CHECKS),
+                      dict(first, required_checks=REQUIRED * 2), dict(first, required_checks=[])):
+            with self.assertRaises(work_in_progress.Failure):
+                work_in_progress.check(wrong, None, NAMES)
 
     def test_open_review_claims_are_capped_for_logins_not_in_codeowners(self):
         def claimed(number, who):
@@ -264,30 +470,25 @@ class Stages(unittest.TestCase):
     def test_a_guard_still_running_beside_a_skipped_one_is_read_again_once_it_finishes(self):
         # A run that finishes does not change the pull request's update time: the list reads it again because it was
         # pending, whatever the head's other results said.
-        approved = [("akiezun", "APPROVED", ago(hours=1), f"{1:040x}")]
-        def guard(*conclusions):
-            return PASSING[:4] + [{"__typename": "CheckRun", "name": "guard", "conclusion": c} for c in conclusions]
-        first = run(FakeGitHub([pr(1, checks=guard("SKIPPED", None), verdicts=approved)]))
+        first = run(FakeGitHub([pr(1, checks=guard("SKIPPED", None), verdicts=approved(1))]))
         self.assertEqual((rows(first)[1]["stage"], rows(first)[1]["checks_pending"], first["pending"]),
                          ("ready-to-merge", True, [1]))
         with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
-            second = run(FakeGitHub([pr(1, checks=guard("SKIPPED", "FAILURE"), verdicts=approved)]), previous=first,
-                         now=NOW + timedelta(minutes=15))
+            second = run(FakeGitHub([pr(1, checks=guard("SKIPPED", "FAILURE"), verdicts=approved(1))]),
+                         previous=first, now=NOW + timedelta(minutes=15))
         self.assertEqual((rows(second)[1]["stage"], rows(second)[1]["checks_failed"]), ("awaiting-author", ["guard"]))
 
-    def test_a_skipped_guard_is_finished_and_passes_nothing(self):
-        def guard(*conclusions):
-            return PASSING[:4] + [{"__typename": "CheckRun", "name": "guard", "conclusion": c} for c in conclusions]
-        approved = [("akiezun", "APPROVED", ago(hours=1), f"{1:040x}")]
-        progress = run(FakeGitHub([pr(1, checks=guard("FAILURE", "SKIPPED"), verdicts=approved),
+    def test_guard_s_latest_run_decides_and_a_skipped_run_passes(self):
+        progress = run(FakeGitHub([pr(1, checks=guard("FAILURE", "SKIPPED"), verdicts=approved(1)),
                                    pr(2, checks=guard("SKIPPED")), pr(3, checks=guard("FAILURE", "SUCCESS")),
-                                   # a stale run is finished too: it passes nothing and keeps nothing pending
-                                   pr(4, checks=guard("SUCCESS", "STALE")), pr(5, checks=guard("STALE", None))]))
-        self.assertEqual({n: (row["checks_failed"], row["checks_pending"], row["stage"])
+                                   # a stale run is finished too, but passes nothing and keeps nothing pending
+                                   pr(4, checks=guard("SUCCESS", "STALE")), pr(5, checks=guard("STALE", None)),
+                                   pr(6, checks=guard("SUCCESS", "FAILURE"), verdicts=approved(6))]))
+        self.assertEqual({n: (row["checks_failed"], row["checks_missing"], row["checks_pending"], row["stage"])
                           for n, row in rows(progress).items()},
-                         {1: (["guard"], False, "awaiting-author"), 2: ([], False, "awaiting-review"),
-                          3: ([], False, "awaiting-review"), 4: ([], False, "awaiting-review"),
-                          5: ([], True, "awaiting-review")})
+                         {1: ([], [], False, "ready-to-merge"), 2: ([], [], False, "awaiting-review"),
+                          3: ([], [], False, "awaiting-review"), 4: ([], ["guard"], False, "awaiting-review"),
+                          5: ([], [], True, "awaiting-review"), 6: (["guard"], [], False, "awaiting-author")})
 
     def test_a_change_request_on_an_older_head_hands_back_to_the_reviewer(self):
         old = "e" * 40
@@ -295,13 +496,40 @@ class Stages(unittest.TestCase):
                             updated=ago(hours=1)))
         self.assertEqual(got[1], ("ongoing-review", ["akiezun"]))
 
-    def test_a_stale_or_malformed_cut_freezes_nothing(self):
-        frozen = [{"pr": 1, "head": f"{1:040x}"}]
-        self.assertEqual(self.stage(pr(1), cut={"schema": "atlas-cut/v1", "updated": ago(hours=13),
-                                                "frozen": frozen})[1][0], "awaiting-review")
+    def test_a_malformed_cut_holds_nothing_and_frozen_rows_are_no_longer_read(self):
+        self.assertEqual(self.stage(pr(1), cut={"schema": "atlas-cut/v1", "updated": ago(hours=1),
+                                                "frozen": [{"pr": 1, "head": f"{1:040x}"}]})[1][0], "awaiting-review")
         with mock.patch("sys.stderr"):
             self.assertEqual(self.stage(pr(1), cut={"schema": "atlas-cut/v1", "updated": ago(hours=1),
-                                                    "frozen": [{"pr": "1"}]})[1][0], "awaiting-review")
+                                                    "holds": ["1"]})[1][0], "awaiting-review")
+
+    def test_ready_to_merge_needs_a_result_of_each_required_check_that_the_queue_lets_through(self):
+        # Passed, skipped or still running: ready. None at all, or only a stale one: a maintainer starts or approves
+        # the run.
+        cases = {1: guard("SUCCESS"), 2: guard("NEUTRAL"), 3: guard("SKIPPED"), 4: guard(None), 5: guard(), 6: [],
+                 7: guard("STALE")}
+        github = FakeGitHub([pr(n, checks=checks, verdicts=approved(n)) for n, checks in cases.items()]
+                            + [pr(8, checks=[])])
+        progress = run(github)
+        self.assertEqual({n: (row["stage"], row["checks_missing"]) for n, row in rows(progress).items()},
+                         {1: ("ready-to-merge", []), 2: ("ready-to-merge", []), 3: ("ready-to-merge", []),
+                          4: ("ready-to-merge", []), 5: ("needs-maintainer", ["guard"]),
+                          6: ("needs-maintainer", CHECKS), 7: ("needs-maintainer", ["guard"]),
+                          8: ("awaiting-review", CHECKS)})  # not approved: no maintainer's move yet
+        # A row of an older list, which kept no results of the required checks, is no ready-to-merge on missing
+        # evidence: it is read again on the next run.
+        old = copy.deepcopy(progress)
+        del old["required_checks"]
+        for row in old["rows"]:
+            del row["checks_missing"]
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
+            again = run(github, previous=old, now=NOW + timedelta(minutes=15))
+        self.assertEqual((rows(again)[1]["stage"], rows(again)[1]["checks_missing"], again["pending"]),
+                         ("needs-maintainer", None, [1, 2, 3, 4, 5, 6, 7]))
+        self.assertEqual(rows(again)[8]["stage"], "awaiting-review")
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
+            read = run(github, previous=again, now=NOW + timedelta(minutes=30))
+        self.assertEqual((rows(read)[1]["stage"], rows(read)[1]["checks_missing"]), ("ready-to-merge", []))
 
     def test_pending_and_failed_checks(self):
         running = PASSING[:4] + [{"__typename": "CheckRun", "name": "guard", "conclusion": None}]
@@ -309,8 +537,78 @@ class Stages(unittest.TestCase):
         progress = run(FakeGitHub([pr(1, checks=running), pr(2, checks=rerun), pr(3, checks=PASSING[:2]),
                                 pr(4, checks=PASSING[:2], committed=ago(days=2), created=ago(days=2))]))
         got = {n: (row["checks_failed"], row["checks_pending"]) for n, row in rows(progress).items()}
-        self.assertEqual(got, {1: ([], True), 2: ([], False), 3: ([], False), 4: ([], False)})
+        self.assertEqual(got, {1: ([], True), 2: (["build"], False), 3: ([], False), 4: ([], False)})
         self.assertEqual(progress["pending"], [1])
+
+
+class MergeTasks(unittest.TestCase):
+    def test_a_merge_tasks_areas_come_from_its_head_branch_and_the_earliest_holds_them(self):
+        github = FakeGitHub([
+            pr(20, author="akiezun", branch="merge/lean/adam", created=ago(hours=5)),
+            # names lean, which #20 holds: it holds docs, and lands nothing until it holds lean too
+            pr(21, author="charlesarnal", branch="merge/lean+docs/charles", created=ago(hours=4), draft=True),
+            pr(22, author="viviencabannes", branch="merge/graph/v", created=ago(hours=24)),  # lapsed
+            pr(23, author="outsider", branch="merge/graph/x"),  # not onboarded: no merge task
+            pr(24, author="akiezun", branch="merge/nowhere/x"),  # no area main names
+            pr(25, author="akiezun", body="Merge: graph"),  # a line of its description names nothing
+            pr(26, queued=True),  # GitHub's merge queue holds it
+            pr(27, author="akiezun", branch="merge/graph/again", reopened=1)])  # closed once: holds nothing
+        first = run(github)
+        # A lapsed merge task (#22) is its author's to close: never offered for review, never merging again.
+        self.assertEqual({n: row["stage"] for n, row in rows(first).items()},
+                         {20: "merging", 21: "merging", 22: "in-work", 23: "awaiting-review",
+                          24: "awaiting-review", 25: "awaiting-review", 26: "merging", 27: "awaiting-review"})
+        self.assertEqual(first["merge_tasks"], {"lean": {"pr": 20, "author": "akiezun", "since": ago(hours=5)},
+                                                "docs": {"pr": 21, "author": "charlesarnal", "since": ago(hours=4)},
+                                                "graph": None, "other": None})
+        self.assertEqual({n: rows(first)[n].get("merge_task") for n in (20, 23, 24, 25, 27)},
+                         {20: {"areas": ["lean"]}, 23: {"areas": ["graph"]}, 24: None, 25: None, 27: None})
+        self.assertEqual(rows(first)[20]["claims"], {"tasks": [], "nodes": []})  # a merge task claims no task
+        self.assertEqual(rows(first)[23]["claims"], {"tasks": [T1], "nodes": []})  # an outsider's branch is no task
+        # CODEOWNERS is read again every run: without akiezun, #20 is no merge task, and #21 holds lean.
+        later = run(github, previous=first, now=NOW + timedelta(minutes=15), owners=OWNERS - {"akiezun"})
+        self.assertEqual((rows(later)[20]["stage"], later["merge_tasks"]["lean"]["pr"]), ("awaiting-review", 21))
+        # Opened in the same second, the lower number holds.
+        tie = run(FakeGitHub([pr(31, author="akiezun", branch="merge/graph/a", created=ago(hours=1)),
+                              pr(30, author="charlesarnal", branch="merge/graph/b", created=ago(hours=1))]))
+        self.assertEqual(tie["merge_tasks"]["graph"]["pr"], 30)
+
+    def test_a_cached_merge_task_whose_area_main_renamed_holds_nothing(self):
+        github = FakeGitHub([pr(20, author="akiezun", branch="merge/lean/adam")])
+        first = run(github)
+        renamed = {"MathlibExt/": "lean4", "graph/": "graph", "docs/": "docs"}
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):  # #20 is not read again
+            later = work_in_progress.index(github, tasks_json(), first, None, None, OWNERS, NOW + timedelta(minutes=15),
+                                           entries=renamed)
+        work_in_progress.check(later, tasks_json(), {"lean4", "graph", "docs", "other"})  # the run publishes
+        self.assertEqual(github.details_read(), [])  # the first run's full pass read it; this one did not
+        self.assertNotIn("merge_task", rows(later)[20])
+        self.assertEqual((later["merge_tasks"]["lean4"], rows(later)[20]["stage"]), (None, "awaiting-review"))
+
+    def test_only_main_s_area_names_are_published(self):
+        progress = run(FakeGitHub([pr(20, author="akiezun", branch="merge/lean/adam")]))
+        for broken in (dict(progress, merge_tasks={"Lean files": None}),
+                       dict(progress, merge_tasks={"lean": {"pr": 20, "author": "a b", "since": ago(hours=1)}})):
+            with self.assertRaises(work_in_progress.Failure):
+                work_in_progress.check(broken, None, NAMES)
+        unknown = copy.deepcopy(progress)
+        rows(unknown)[20]["merge_task"] = {"areas": ["autoform"]}
+        for names in (NAMES, frozenset()):  # an area main does not name, or no areas at all
+            with self.assertRaises(work_in_progress.Failure):
+                work_in_progress.check(unknown if names else progress, None, names)
+
+    def test_the_areas_come_from_mains_files(self):
+        entries, names = work_in_progress.main_areas()  # this checkout's, which the workflow takes from main
+        self.assertEqual(names, set(entries.values()) | {"other"})
+        with mock.patch.object(work_in_progress, "CHECKOUT", Path("/nonexistent")), \
+                self.assertRaises(work_in_progress.Failure):
+            work_in_progress.main_areas()
+        text = WORKFLOW.read_text()
+        for job, end in (("in-progress", "publish"), ("publish", None)):
+            part = text.split(f"\n  {job}:\n", 1)[1]
+            part = part.split(f"\n  {end}:\n", 1)[0] if end else part
+            self.assertIn("/.github/merge-areas.json\n", part)
+            self.assertIn("/scripts/landing/merge_areas.py\n", part)
 
 
 class Takeovers(unittest.TestCase):
@@ -461,6 +759,10 @@ class Incremental(unittest.TestCase):
     def test_a_run_that_changes_nothing_publishes_nothing(self):
         first = run(FakeGitHub([]))
         self.assertTrue(work_in_progress.unchanged(run(FakeGitHub([]), previous=first), first))
+        # A list from before the header named the required checks is always replaced, even while they are unknown.
+        older = {key: value for key, value in first.items() if key != "required_checks"}
+        for required in (REQUIRED, None):
+            self.assertFalse(work_in_progress.unchanged(run(FakeGitHub([]), previous=older, required=required), older))
         # A row read again changes `verified_at`, which must be published for the refresh to move on.
         first = run(FakeGitHub([pr(1)]))
         again = run(FakeGitHub([pr(1)]), previous=first, now=NOW + timedelta(minutes=15))
@@ -540,7 +842,7 @@ class Incremental(unittest.TestCase):
 
 class Labels(unittest.TestCase):
     class Repository:
-        """GitHub's REST label calls on pull requests, keeping each one's labels, listed by pages of `per_page`.
+        """GitHub's REST label calls on pull requests, keeping each one's labels, listing at most `per_page`.
         *refuse* (rank, status) answers that status to the mutating request of that rank, from 1; a (number, label)
         of *gone* is listed but already gone when removed; *answer* replaces every read's answer; *remaining*, the REST
         budget left before the first request, of a limit of 1,000, falls by one with each."""
@@ -561,10 +863,9 @@ class Labels(unittest.TestCase):
             if method is None:  # with a label the workflow does not own
                 if self.answer is not None:
                     return self.answer
-                asked = dict(work_in_progress.urllib.parse.parse_qsl(query))
-                size, page = int(asked["per_page"]), int(asked["page"])
+                size = int(dict(work_in_progress.urllib.parse.parse_qsl(query))["per_page"])
                 listed = sorted(have | {name for n, name in self.gone if n == number} | {"CLA Signed"})
-                return json.dumps([{"name": name} for name in listed[(page - 1) * size:page * size]]).encode()
+                return json.dumps([{"name": name} for name in listed[:size]]).encode()
             if self.refuse and sum(call[1] != "GET" for call in self.calls) == self.refuse[0]:
                 raise work_in_progress.urllib.error.HTTPError(url, self.refuse[1], "refused", {}, None)
             if method == "POST":
@@ -583,11 +884,23 @@ class Labels(unittest.TestCase):
             writes = work_in_progress.sync_labels(plan, "t")
         return writes, pause.call_count
 
+    @staticmethod
+    def sync_step(plan, repository):
+        """What `--sync-labels` exits with and prints in GitHub Actions, writing *plan* against *repository*."""
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "labels.json"
+            path.write_text(json.dumps(plan))
+            printed = io.StringIO()
+            with mock.patch.dict(work_in_progress.os.environ, {"GITHUB_TOKEN": "t", "GITHUB_ACTIONS": "true"}), \
+                    mock.patch.object(work_in_progress, "request", repository), \
+                    mock.patch.object(work_in_progress.time, "sleep"), contextlib.redirect_stdout(printed), \
+                    mock.patch("sys.stderr"):
+                return work_in_progress.main(["--sync-labels", str(path)]), printed.getvalue()
+
     def test_every_wrong_label_is_planned_actionable_stages_first_within_the_budget(self):
-        approved = [("akiezun", "APPROVED", ago(hours=1), f"{4:040x}")]
         github = FakeGitHub([pr(1, draft=True, labels=["awaiting-review"]),
                              pr(2, labels=["merging"], created=ago(hours=5)), pr(3, labels=["awaiting-review"]),
-                             pr(4, verdicts=approved), pr(5, created=ago(hours=6))])
+                             pr(4, verdicts=approved(4)), pr(5, created=ago(hours=6))])
         first = run(github)
         # Ready-to-merge first, then awaiting-review, the longest waiting first, then the draft; #3's label is right.
         plan = [{"pr": 4, "label": "ready-to-merge"}, {"pr": 5, "label": "awaiting-review"},
@@ -626,10 +939,6 @@ class Labels(unittest.TestCase):
         # The budget holds at write time, whatever the plan expected.
         with mock.patch.object(work_in_progress, "LABEL_WRITES", 2):
             self.assertEqual(self.sync(plan[:1], self.Repository({4: {"merging", "ongoing-review"}})), (2, 2))
-        # Every page of a pull request's labels is read: here its stage label comes on the second.
-        repository = self.Repository({4: {"ready-to-merge"} | {f"a{n:03}" for n in range(100)}})
-        self.assertEqual(self.sync(plan[:1], repository), (0, 0))
-        self.assertEqual(repository.calls, [(4, "GET", None), (4, "GET", None)])
         for bad in ([{"pr": 1, "label": "CLA Signed"}], [{"pr": 1, "add": ["merging"], "remove": []}],
                     [{"pr": n, "label": None} for n in range(1, work_in_progress.LABEL_WRITES + 2)]):
             with self.assertRaises(work_in_progress.Failure):
@@ -645,17 +954,10 @@ class Labels(unittest.TestCase):
         with self.assertRaisesRegex(work_in_progress.Paused, "stopped after 0 label writes"):  # no write once below
             self.sync(plan, self.Repository({}, remaining=500))
         self.assertEqual(self.sync(plan, self.Repository({}, remaining=507)), (3, 3))  # 501 left at the end: no stop
-        with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "labels.json"
-            path.write_text(json.dumps(plan))
-            printed = io.StringIO()
-            with mock.patch.dict(work_in_progress.os.environ, {"GITHUB_TOKEN": "t", "GITHUB_ACTIONS": "true"}), \
-                    mock.patch.object(work_in_progress, "request", self.Repository({}, remaining=503)), \
-                    mock.patch.object(work_in_progress.time, "sleep"), contextlib.redirect_stdout(printed):
-                self.assertEqual(work_in_progress.main(["--sync-labels", str(path)]), 0)
         said = "GitHub's REST budget is below half (499 of 1000 left): stopped after 2 label writes; the next " \
                "scheduled run goes on"
-        self.assertEqual(printed.getvalue(), f"labels: {said}\n::notice title=work-in-progress::{said}\n")
+        self.assertEqual(self.sync_step(plan, self.Repository({}, remaining=503)),
+                         (0, f"labels: {said}\n::notice title=work-in-progress::{said}\n"))
 
     def test_a_refusal_stops_the_writer_and_fails_its_step_with_a_warning(self):
         plan = [{"pr": n, "label": "merging"} for n in (1, 2, 3)]
@@ -663,23 +965,16 @@ class Labels(unittest.TestCase):
                              ((3, 429), "HTTP 429 on #3 after 2 label writes")):
             with self.assertRaisesRegex(work_in_progress.Failure, said):
                 self.sync(plan, self.Repository({}, refuse=refuse))
-        # A malformed read is a refusal too: nothing is written.
-        for answer in (b"{}", b"[1]", b"not json", b"[{}]", b'[{"name": []}]'):
+        # A malformed read is a refusal too, as is a full page of 100 labels, which may not hold them all: nothing is
+        # written.
+        full = json.dumps([{"name": f"a{n:03}"} for n in range(100)]).encode()
+        for answer in (b"{}", b"[1]", b"not json", b"[{}]", b'[{"name": []}]', full):
             repository = self.Repository({}, answer=answer)
             with self.assertRaisesRegex(work_in_progress.Failure, r"#1's labels could not be read \(a malformed"):
                 self.sync(plan, repository)
             self.assertEqual(repository.calls, [(1, "GET", None)])
-        with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "labels.json"
-            path.write_text(json.dumps(plan))
-            printed = io.StringIO()
-            with mock.patch.dict(work_in_progress.os.environ, {"GITHUB_TOKEN": "t", "GITHUB_ACTIONS": "true"}), \
-                    mock.patch.object(work_in_progress, "request", self.Repository({}, refuse=(2, 429))), \
-                    mock.patch.object(work_in_progress.time, "sleep"), contextlib.redirect_stdout(printed), \
-                    mock.patch("sys.stderr"):
-                self.assertEqual(work_in_progress.main(["--sync-labels", str(path)]), 1)
-        self.assertEqual(printed.getvalue(),
-                         "::warning title=work-in-progress::GitHub answered HTTP 429 on #2 after 1 label writes\n")
+        self.assertEqual(self.sync_step(plan, self.Repository({}, refuse=(2, 429))),
+                         (1, "::warning title=work-in-progress::GitHub answered HTTP 429 on #2 after 1 label writes\n"))
 
 
 class Redirects(unittest.TestCase):
@@ -698,6 +993,76 @@ class Redirects(unittest.TestCase):
         self.assertEqual([req.get_header("Authorization") for req in sent], ["Bearer t0ken", None])
 
 
+class RequiredChecks(unittest.TestCase):
+    def read(self, answer, actions=""):
+        """required_checks against an API answering *answer* (bytes, or an error it raises): what it returns, prints
+        on stdout (annotations) and on stderr."""
+        calls = []
+
+        def request(url, token=None, *more):
+            calls.append((url, token))
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        printed, said = io.StringIO(), io.StringIO()
+        with mock.patch.object(work_in_progress, "request", request), \
+                mock.patch.dict(work_in_progress.os.environ, {"GITHUB_ACTIONS": actions}), \
+                contextlib.redirect_stdout(printed), contextlib.redirect_stderr(said):
+            found = work_in_progress.required_checks("t0ken")
+        self.assertEqual(calls, [("https://api.github.com/repos/facebookresearch/atlas-lean/rules/branches/main"
+                                  "?per_page=100", "t0ken")])
+        return found, printed.getvalue(), said.getvalue()
+
+    def test_main_s_rules_name_the_required_checks_once_each_in_their_order(self):
+        more = {"type": "required_status_checks", "parameters": {"required_status_checks": [
+            {"context": "guard", "integration_id": ACTIONS}, {"context": "Public references"}]}}  # from any app
+        self.assertEqual(self.read(json.dumps(RULES + [more]).encode()),
+                         (PINNED + [{"context": "Public references", "app": None}], "", ""))
+
+    def test_rules_that_cannot_be_read_or_name_no_check_give_none_with_a_warning(self):
+        refused = work_in_progress.urllib.error.HTTPError("u", 403, "Forbidden", {}, None)
+        named = {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "x\ny"}]}}
+        unlisted = {"type": "required_status_checks", "parameters": {"required_status_checks": {}}}
+        app = {"type": "required_status_checks", "parameters": {"required_status_checks": [
+            {"context": "build", "integration_id": "15368"}]}}
+        cases = [("HTTP 403", refused), ("URLError", work_in_progress.urllib.error.URLError("down")),
+                 ("IncompleteRead", work_in_progress.http.client.IncompleteRead(b"[")),
+                 ("JSONDecodeError", b"<html>"), ("ValueError", b'{"message": "Not Found"}'),
+                 ("ValueError", json.dumps([RULES[0]] * 99 + [RULES[2]]).encode()),  # a full page: maybe not all
+                 ("ValueError", json.dumps(RULES[:2]).encode()), ("ValueError", json.dumps([named]).encode()),
+                 ("ValueError", json.dumps(RULES + [unlisted]).encode()), ("ValueError", json.dumps([app]).encode()),
+                 ("KeyError", json.dumps([{"type": "required_status_checks"}]).encode()),
+                 ("TypeError", json.dumps(["required_status_checks"]).encode())]
+        for why, answer in cases:
+            with self.subTest(why=why, answer=answer):
+                message = f"main's required checks could not be read ({why}): no pull request is ready-to-merge in " \
+                          "this list"
+                self.assertEqual(self.read(answer), (None, "", f"warning: {message}\n"))
+        found, printed, _ = self.read(refused, actions="true")
+        self.assertEqual((found, printed), (None, "::warning title=work-in-progress::main's required checks could "
+                                                  "not be read (HTTP 403): no pull request is ready-to-merge in this "
+                                                  "list\n"))
+
+    def test_an_indexing_run_reads_them_once_the_job_list_is_read(self):
+        given = {}
+
+        def index(*args, **kwargs):
+            given.update(kwargs)
+            raise work_in_progress.Failure("indexed")
+
+        def request(url, token=None, *more):
+            if url.startswith(work_in_progress.RELEASE):  # no previous list, cut or legacy claims
+                raise work_in_progress.urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+            return json.dumps(RULES).encode()  # main's rules: the API's one read before index's
+        token = mock.patch.dict(work_in_progress.os.environ, {"GITHUB_TOKEN": "t"})
+        with tempfile.TemporaryDirectory() as temp, token, mock.patch.object(work_in_progress, "request", request), \
+                mock.patch.object(work_in_progress, "index", index), mock.patch("sys.stderr"):
+            tasks = Path(temp) / "tasks.json.gz"
+            tasks.write_bytes(work_tasks.dump(tasks_json()))
+            self.assertEqual(work_in_progress.main(["--output", str(Path(temp) / "out.gz"), "--tasks", str(tasks)]), 1)
+        self.assertEqual(given["required"], PINNED)
+
+
 class Command(unittest.TestCase):
     def test_no_job_list_yet_waits_quietly_and_a_malformed_one_fails(self):
         def answer(url, *args):
@@ -713,9 +1078,12 @@ class Command(unittest.TestCase):
             self.assertEqual(printed.getvalue(), "no job list yet: nothing to index\n")
             self.assertFalse(out.exists())
             bad = Path(temp) / "tasks.json.gz"
-            bad.write_bytes(gzip.compress(b'{"schema": "atlas-work-tasks/v1"}'))
-            with mock.patch("sys.stderr"):
-                self.assertEqual(work_in_progress.main(["--output", str(out), "--tasks", str(bad)]), 1)
+            # Not a job list, one whose commit time is no time, or one with no commit: refused before GitHub is read.
+            for broken in ({"schema": "atlas-work-tasks/v1"}, dict(tasks_json(), commit_date="yesterday"),
+                           {key: value for key, value in tasks_json().items() if key != "commit"}):
+                bad.write_bytes(gzip.compress(json.dumps(broken).encode()))
+                with mock.patch("sys.stderr"):
+                    self.assertEqual(work_in_progress.main(["--output", str(out), "--tasks", str(bad)]), 1)
             self.assertFalse(out.exists())
 
     def test_a_failure_shows_as_an_annotation_in_github_actions(self):
@@ -943,6 +1311,13 @@ class CIWorkLists(unittest.TestCase):
                       "${{ github.sha }}", made["Restore this commit's build"])
         for name in ("Restore this commit's build", "Restore package builds"):
             self.assertIn("fail-on-cache-miss: true", made[name])
+        # Then Lake builds what they lack (the package modules imported since the packages' builds were saved), so
+        # that every module the dump imports exists.
+        gap = "Build the package modules the saved builds lack"
+        self.assertEqual(made[gap].strip().split("\n")[-1].strip(), "run: lake build")
+        self.assertLess(max(names.index("Restore package builds"), names.index("Restore this commit's build")),
+                        names.index(gap))
+        self.assertLess(names.index(gap), names.index("Dump the declarations' dependencies"))
         # A dump is reused when what it reads is the same: those libraries' Lean, the pins, its scripts and the
         # declarations listed before it. Only a dump made here is saved, under the key it was looked up by.
         script = (HERE.parent / "checks" / "list_v2_modules.sh").read_text()

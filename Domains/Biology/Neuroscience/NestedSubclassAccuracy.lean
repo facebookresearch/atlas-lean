@@ -275,20 +275,25 @@ private lemma affine_family_hasLaw_pi {ι : Type*} [Fintype ι] (m s : ι → �
   convert gaussianReal_const_add h (m i) using 1; simp
   congr 1
 
+/-- For a unit vector `u` in a finite-dimensional real inner-product space `E` equipped with
+its Borel measurable structure, the inner product `⟪u, z⟫` is almost surely nonzero under the
+standard Gaussian measure on `E`. -/
+private lemma stdGaussian_ae_inner_ne_zero {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {u : E} (hu : ‖u‖ = 1) :
+    ∀ᵐ z ∂stdGaussian E, inner ℝ u z ≠ 0 := by
+  simpa only [ae_iff, not_not] using
+    MathlibExt.Probability.Distributions.StdGaussianHyperplane.stdGaussian_inner_eq_zero hu
+
 private lemma stdGaussian_product_positive {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {u v : E} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
     (stdGaussian E).real {z | 0 < inner ℝ u z * inner ℝ v z} =
       1 - arccos (inner ℝ u v) / π := by
-  have hx : ∀ᵐ z ∂stdGaussian E, inner ℝ u z ≠ 0 := by
-    simpa only [ae_iff, not_not] using
-      MathlibExt.Probability.Distributions.StdGaussianHyperplane.stdGaussian_inner_eq_zero hu
-  have hy : ∀ᵐ z ∂stdGaussian E, inner ℝ v z ≠ 0 := by
-    simpa only [ae_iff, not_not] using
-      MathlibExt.Probability.Distributions.StdGaussianHyperplane.stdGaussian_inner_eq_zero hv
   have he : {z | 0 < inner ℝ u z * inner ℝ v z} =ᵐ[stdGaussian E]
       {z | (0 ≤ inner ℝ u z) ≠ (0 ≤ inner ℝ v z)}ᶜ := by
-    filter_upwards [hx, hy] with z hz₁ hz₂
+    filter_upwards [stdGaussian_ae_inner_ne_zero hu, stdGaussian_ae_inner_ne_zero hv]
+      with z hz₁ hz₂
     simp only [Set.mem_ofPred_eq, Set.mem_compl_iff, ne_eq, not_not, eq_iff_iff]
     rcases lt_or_gt_of_ne hz₁ with hz₁ | hz₁ <;>
       rcases lt_or_gt_of_ne hz₂ with hz₂ | hz₂ <;>
@@ -352,6 +357,18 @@ private lemma contrast_inner (K : ℕ) (hK : 1 ≤ K) (σW σS : ℝ) (i₀ : Fi
   field_simp
   ring
 
+/-- For `1 ≤ K` and `0 < σS`, both contrast vectors are nonzero:
+`0 < ‖contrastA K σW σS i₀‖` and `0 < ‖contrastB K σS‖`. -/
+private lemma contrast_norm_pos (K : ℕ) (hK : 1 ≤ K) (σW σS : ℝ) (hS : 0 < σS) (i₀ : Fin K) :
+    0 < ‖contrastA K σW σS i₀‖ ∧ 0 < ‖contrastB K σS‖ := by
+  have hK' : (1 : ℝ) ≤ K := by exact_mod_cast hK
+  have hKpos : 0 < (K : ℝ) := by linarith
+  have hinner : 0 < inner ℝ (contrastA K σW σS i₀) (contrastB K σS) := by
+    rw [contrast_inner K hK]; positivity
+  have hprod : 0 < ‖contrastA K σW σS i₀‖ * ‖contrastB K σS‖ :=
+    hinner.trans_le (real_inner_le_norm _ _)
+  exact ⟨pos_of_mul_pos_left hprod (norm_nonneg _), pos_of_mul_pos_right hprod (norm_nonneg _)⟩
+
 private lemma contrast_angle (K : ℕ) (hK : 1 ≤ K) (σW σS : ℝ) (hS : 0 < σS)
     (i₀ : Fin K) :
     arccos (inner ℝ (contrastA K σW σS i₀) (contrastB K σS) /
@@ -359,18 +376,8 @@ private lemma contrast_angle (K : ℕ) (hK : 1 ≤ K) (σW σS : ℝ) (hS : 0 < 
         arctan √(2 * ((K : ℝ) / icc σW σS - 1)) := by
   have hK' : (1 : ℝ) ≤ K := by exact_mod_cast hK
   have hKpos : 0 < (K : ℝ) := by linarith
-  have hs : 0 < σS ^ 2 := sq_pos_of_pos hS
   have hTot : 0 < totalVar σW σS := by dsimp [totalVar]; positivity
-  have hdiv : σS ^ 2 / (2 * K) ≤ σS ^ 2 / 2 := by
-    apply (div_le_iff₀ (by positivity : 0 < 2 * (K : ℝ))).2
-    nlinarith
-  have ha : 0 < ‖contrastA K σW σS i₀‖ := by
-    have hn := contrastA_norm_sq K hK σW σS i₀
-    nlinarith [norm_nonneg (contrastA K σW σS i₀), sq_nonneg σW]
-  have hb : 0 < ‖contrastB K σS‖ := by
-    have hn := contrastB_norm_sq K hK σS
-    have hp : 0 < 2 * σS ^ 2 / K := by positivity
-    nlinarith [norm_nonneg (contrastB K σS)]
+  obtain ⟨ha, hb⟩ := contrast_norm_pos K hK σW σS hS i₀
   let r := inner ℝ (contrastA K σW σS i₀) (contrastB K σS) /
     (‖contrastA K σW σS i₀‖ * ‖contrastB K σS‖)
   have hr : 0 < r := by dsimp [r]; rw [contrast_inner K hK]; positivity
@@ -411,14 +418,9 @@ private lemma stdGaussian_product_accuracy {E : Type*} [NormedAddCommGroup E]
   let v := ‖b‖⁻¹ • b
   have hu : ‖u‖ = 1 := by simp [u, norm_smul, ha.ne']
   have hv : ‖v‖ = 1 := by simp [v, norm_smul, hb.ne']
-  have hu0 : ∀ᵐ z ∂stdGaussian E, inner ℝ u z ≠ 0 := by
-    simpa only [ae_iff, not_not] using
-      MathlibExt.Probability.Distributions.StdGaussianHyperplane.stdGaussian_inner_eq_zero hu
-  have hv0 : ∀ᵐ z ∂stdGaussian E, inner ℝ v z ≠ 0 := by
-    simpa only [ae_iff, not_not] using
-      MathlibExt.Probability.Distributions.StdGaussianHyperplane.stdGaussian_inner_eq_zero hv
   have hnz : ∀ᵐ z ∂stdGaussian E, inner ℝ a z * inner ℝ b z ≠ 0 := by
-    filter_upwards [hu0, hv0] with z huz hvz
+    filter_upwards [stdGaussian_ae_inner_ne_zero hu, stdGaussian_ae_inner_ne_zero hv]
+      with z huz hvz
     exact mul_ne_zero (fun h => huz (by simp [u, real_inner_smul_left, h]))
       (fun h => hvz (by simp [v, real_inner_smul_left, h]))
   have hz : (stdGaussian E) {z | inner ℝ a z * inner ℝ b z = 0} = 0 := by
@@ -529,19 +531,7 @@ private lemma model_classAccuracyX (K : ℕ) (hK : 1 ≤ K) (μ σW σS : ℝ)
     (hS : 0 < σS) (i₀ : Fin K) :
     classAccuracyX (stdGaussian (EuclideanSpace ℝ (NoiseIndex K)))
       (modelX K μ σS) (modelY K μ σS) (modelW K σW) i₀ = closedForm K (icc σW σS) := by
-  have hK' : (1 : ℝ) ≤ K := by exact_mod_cast hK
-  have hKpos : 0 < (K : ℝ) := by linarith
-  have hs : 0 < σS ^ 2 := sq_pos_of_pos hS
-  have hdiv : σS ^ 2 / (2 * K) ≤ σS ^ 2 / 2 := by
-    apply (div_le_iff₀ (by positivity : 0 < 2 * (K : ℝ))).2
-    nlinarith
-  have ha : 0 < ‖contrastA K σW σS i₀‖ := by
-    have hn := contrastA_norm_sq K hK σW σS i₀
-    nlinarith [norm_nonneg (contrastA K σW σS i₀), sq_nonneg σW]
-  have hb : 0 < ‖contrastB K σS‖ := by
-    have hn := contrastB_norm_sq K hK σS
-    have hp : 0 < 2 * σS ^ 2 / K := by positivity
-    nlinarith [norm_nonneg (contrastB K σS)]
+  obtain ⟨ha, hb⟩ := contrast_norm_pos K hK σW σS hS i₀
   have hρ : icc σW σS ≠ 0 := ne_of_gt (by dsimp [icc, totalVar]; positivity)
   have hc : correctSetX (modelX K μ σS) (modelY K μ σS) (modelW K σW) i₀ =
       {z | 0 < inner ℝ (contrastA K σW σS i₀) z * inner ℝ (contrastB K σS) z} := by
