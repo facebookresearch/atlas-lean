@@ -14,3 +14,7 @@ Trace identities of loop variables, evaluation of spin networks, Ashtekar connec
 - [Smeared triad action at an interior transverse puncture](transverse-puncture-flux-action.md)
 - [Signed vertex Laplacian for the area operator](signed-vertex-area-laplacian.md)
 - [Gauge-invariant Casimir form of the signed vertex Laplacian](gauge-invariant-area-casimir.md)
+- [Extrinsic curvature of a spacelike hypersurface](spacelike-slice-extrinsic-curvature.md)
+- [Densitized triad of an orthonormal coframe](densitized-triad.md)
+- [Spin connection compatible with a spatial coframe](triad-spin-connection.md)
+- [Scalar constraint identity for Ashtekar variables](ashtekar-scalar-constraint-identity.md)
