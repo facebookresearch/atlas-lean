@@ -4,10 +4,10 @@ Let $f$ be **any** homeomorphism of $\mathbb T=\mathbb R/\mathbb Z$ and let $\mu
 
 ## Expansion
 
-- Given $b\ge1$ distinct cuts and $n\ge1$, there are at most $2bn$ nonempty names, also after any coarsening of the cut partition. Pulling the cuts back at times $0,\ldots,n-1$ gives $s\le bn$ distinct points. There are $s$ singleton cells and $s$ complementary gaps. At each observation time a gap has connected image missing all original cuts, so its name is constant. The argument does not require preservation of orientation.
-- For a cut partition or a coarsening $P$, the Shannon entropy of the length-$n$ join is at most $\log(2bn)$: its probability vector has at most that many positive entries. Consequently $h_\mu(f,P)=0$. This discards zero weights, not all singleton cells.
-- For $D_k$ the partition at all multiples of $2^{-k}$ in $\mathbb T$, including their singleton cells, every finite measurable partition $Q$ satisfies $H_\mu(Q\mid D_k)\to0$. The refining dyadic algebras generate the Borel sets, so unions of their cells approximate every atom in measure. Completion does not change this calculation: take Borel representatives modulo null sets, whose preimages under iterates still agree modulo null sets.
-- For every such $Q$, the partition-rate inequality $h_\mu(f,Q)\le h_\mu(f,D_k)+H_\mu(Q\mid D_k)$ gives zero after taking $k\to\infty$. Taking the supremum over $Q$ gives $h_\mu(f)=0$ for every invariant probability, including atomic ones. On the compact circle the variational principle then gives $h_{\rm top}(f)=0$. Neither argument requires one fixed partition to generate all observations under iteration.
+- For $b\ge 1$ distinct cuts and $n\ge 1$, the union of the preimages of the cut set under $f^i$ for $0\le i<n$ has $s$ distinct points with $1\le s\le bn$. These points give $s$ singleton cells and $s$ complementary gaps. At each observation time the image of a gap is connected and avoids every original cut, so the name is constant on that gap. This gives at most $2bn$ nonempty names in either orientation. Merging labels in a coarsening cannot increase the count.
+- For the cut partition or any coarsening $P$, apply Gibbs’ inequality to the positive-weight names to bound the entropy of the length-$n$ join by $\log(2bn)$. Dividing by $n$ and taking the limit gives $h_\mu(f,P)=0$. Only zero weights are omitted; a singleton of positive mass contributes to the entropy.
+- For each integer $k\ge 0$, let $D_k$ consist of the singleton cuts $j2^{-k}\bmod 1$ for $0\le j<2^k$ and their complementary arcs. These partitions refine one another and generate the Borel sigma-algebra: every point of an open set lies in a dyadic cell contained in that set at a sufficiently fine level. The unions of cells at finite levels form a generating algebra, so every Borel atom of a finite partition $Q$ can be approximated in measure by such a union. The refinement result gives $H_\mu(Q\mid D_k)\to 0$. For a partition measurable in the completion, choose a Borel partition with the same cells modulo null sets. Invariance preserves nullity under every iterate preimage, so this replacement changes neither the conditional entropies nor the partition rates.
+- Apply Rokhlin’s inequality with $P=D_k$. The zero dyadic rates and the conditional-entropy limit give $h_\mu(f,Q)=0$ for each finite $Q$. The supremum over $Q$ gives $h_\mu(f)=0$ for every invariant Borel probability, including atomic ones. The remaining topological step uses the compact-space variational bound $h_{\rm top}(f)\le\sup_\mu h_\mu(f)$, with the supremum over invariant Borel probabilities, to deduce $h_{\rm top}(f)=0$. No single partition is required to generate the sigma-algebra under iteration.
 
 ## Depends on
 
@@ -20,7 +20,11 @@ Let $f$ be **any** homeomorphism of $\mathbb T=\mathbb R/\mathbb Z$ and let $\mu
 
 ## Proof depends on
 
+
 - [Gibbs' inequality](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy-le-cross-entropy.md): compare the name law with the uniform law on its $r$ positive-weight names. The cross-entropy is $\log_2 r$ bits, or $\log r$ nats.
+- [Approximation in measure by a generating algebra](generating-algebra-measure-approximation.md)
+- [Conditional entropy vanishes along refining generating partitions](refining-partitions-conditional-entropy.md)
+- [Rokhlin’s inequality for partition entropy rates](rokhlin-partition-rate-inequality.md)
 
 ## Sources
 
