@@ -9,3 +9,6 @@ Sign, zero, equality, integration and convergence questions for real functions b
 - [Convergence of improper integrals of sine expressions is undecidable](convergence-of-improper-integrals-of-sine-terms.md)
 - [The several-variable sine sign dichotomy without pi](sign-dichotomy-for-polynomials-in-unscaled-sines.md)
 - [The odd-power sine map has dense image](density-of-the-odd-power-sine-map.md)
+- [A fixed integer polynomial has an undecidable integer-root predicate](fixed-polynomial-undecidable-fibers.md)
+- [Sine-penalty function for an integer polynomial](diophantine-sine-penalty.md)
+- [The sine-penalty function equals minus two at integer roots](sine-penalty-at-integer-roots.md)
