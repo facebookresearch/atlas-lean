@@ -28,7 +28,8 @@ at most `α n` coordinates (`n` the length) there is a set `J ⊇ I` of at most 
 such that every word `x` orthogonal to all short checks of degree `D` vanishing on `I` either
 vanishes outside `J` or has at least `δ n` nonzero entries outside `J`. This is a variant of the
 `(α, 1/β, δ, D)`-uniform smoothness of Dinur, Evra, Livne, Lubotzky and Mozes (Definition 3.9),
-stated without passing to the code `C(I, J)`; `IsSmooth` lists the differences.
+stated without passing to the code `C(I, J)`; the docstring of `IsSmooth` lists the four
+differences.
 
 The main result, `agreementTestable_of_isSmooth`, is a variant of their Lemma 3.10, whose proof
 (after Dinur, Sudan and Wigderson) it follows: a smooth code of relative distance `δ₁` is
@@ -49,7 +50,7 @@ source by an explicit left inverse of the restriction map.
 * I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*,
   arXiv:2207.11929, Definitions 3.6 and 3.9 and Lemma 3.10.
 * I. Dinur, M. Sudan and A. Wigderson, *Robust local testability of tensor products of LDPC
-  codes*, APPROX-RANDOM 2006.
+  codes*, APPROX-RANDOM 2006 (not read; unverified).
 -/
 
 namespace MathlibExt.Combinatorics.GoodLTC.BaseCodes
@@ -63,7 +64,11 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- **Short check of a binary code.** For a finite set $E$, a linear code
 $C \subseteq \mathbb{F}_2^E$ and $D \in \mathbb{N}$, a word $k \in \mathbb{F}_2^E$ is a short
 check of degree $D$ of $C$ if $\sum_{e \in E} c_e k_e = 0$ for every $c \in C$ and $k$ has at
-most $D$ nonzero entries. -/
+most $D$ nonzero entries.
+
+Source: after the short constraints $C^{\perp}_{\le d}$ in the notation before Definition 3.9 of
+I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*,
+arXiv:2207.11929v1. -/
 def IsShortCheck (C : Submodule (ZMod 2) (ι → ZMod 2)) (D : ℕ) (k : ι → ZMod 2) : Prop :=
   (∀ c ∈ C, c ⬝ᵥ k = 0) ∧ hammingNorm k ≤ D
 
@@ -74,6 +79,16 @@ $\lvert I \rvert \le \alpha n$ there is $J \subseteq E$ with $I \subseteq J$ and
 $\lvert J \rvert \le \beta \lvert I \rvert$ such that every $x \in \mathbb{F}_2^E$ with
 $\sum_{e \in E} x_e k_e = 0$ for all short checks $k$ of degree $D$ of $C$ that vanish on $I$
 either vanishes outside $J$ or has at least $\delta n$ nonzero entries outside $J$.
+
+Source's version: Definition 3.9 of the source differs in four ways.
+* Its parameter $\beta'$ is the inverse of $\beta$: it bounds
+  $\lvert J \rvert \le \beta'^{-1} \lvert I \rvert$.
+* It measures the distance of its code $C(I, J)$ relative to the length
+  $\lvert [n] \setminus J \rvert$, while here at least $\delta n$ nonzero entries outside $J$ are
+  required, which is stronger.
+* It requires $C$ to be a $D$-LDPC code, which is not required here.
+* It requires $0 < \alpha, \beta', \delta < 1$ and $D \le n$, while here the parameters are
+  unrestricted.
 
 Source: after the $(\alpha, 1/\beta, \delta, D)$-uniform smoothness of Definition 3.9 of I. Dinur,
 S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1. -/
@@ -296,7 +311,9 @@ $\delta_1, \alpha, \beta, \delta \in \mathbb{R}$, the real number
 $$\min\Bigl\{\frac{\tau}{2}, \frac{1}{1/\delta + \beta D / \delta_1}\Bigr\}, \qquad
 \tau = \min\Bigl\{\frac{\alpha \delta_1}{D}, \delta_1 \delta, \frac{\delta_1^2}{\beta D}\Bigr\},$$
 
-with the convention $x / 0 = 0$. -/
+with the convention $x / 0 = 0$.
+
+Source: defined here. -/
 noncomputable def agreementConst (D : ℕ) (δ₁ α β δ : ℝ) : ℝ :=
   min (min (min (α * δ₁ / D) (δ₁ * δ)) (δ₁ ^ 2 / (β * D)) / 2) (1 / (1 / δ + β * D / δ₁))
 
@@ -313,6 +330,12 @@ parameters $(D, \alpha, \beta, \delta)$. Then $C$ is agreement testable with con
 
 $$\sigma = \min\Bigl\{\frac{\tau}{2}, \frac{1}{1/\delta + \beta D / \delta_1}\Bigr\}, \qquad
 \tau = \min\Bigl\{\frac{\alpha \delta_1}{D}, \delta_1 \delta, \frac{\delta_1^2}{\beta D}\Bigr\}.$$
+
+Source's version: Lemma 3.10 of the source takes a code that is
+$(\alpha, \beta', \delta, D)$-uniformly smooth in the sense of its Definition 3.9 with
+$\alpha / \beta' < \min\{1/2, \delta\}$, and gives the constant $\alpha \delta / D$; here
+smoothness is the variant above, no condition links $\alpha$, $\beta$ and $\delta$, and the
+constant is $\sigma$.
 
 Source: after Lemma 3.10 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally
 testable codes*, arXiv:2207.11929v1. -/

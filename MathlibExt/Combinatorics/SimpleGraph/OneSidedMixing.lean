@@ -44,7 +44,7 @@ eigenvalue, so it holds for bipartite Ramanujan graphs. The edge count is
 ## References
 
 * N. Alon and F. R. K. Chung, *Explicit construction of linear sized tolerant networks*,
-  Discrete Math. 72 (1988), 15–19, Lemma 2.3.
+  Discrete Math. 72 (1988), 15–19, Lemma 2.3 (not read; unverified).
 * I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*,
   arXiv:2207.11929, Lemma 2.10.
 -/
@@ -169,11 +169,7 @@ $d$-regular simple graph on $n$ vertices whose real adjacency matrix has eigenva
 $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n$, listed with multiplicity, with
 $\lambda_2 \le \mu$. Then for every set $U$ of vertices, the number of ordered pairs
 $(u, v) \in U \times U$ of adjacent vertices is at most
-$d \lvert U \rvert^2 / n + \mu \lvert U \rvert$.
-
-Source: after Lemma 2.3 of N. Alon and F. R. K. Chung, *Explicit construction of linear sized
-tolerant networks*, Discrete Math. 72 (1988), 15–19, and Lemma 2.10 of I. Dinur, S. Evra,
-R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1. -/
+$d \lvert U \rvert^2 / n + \mu \lvert U \rvert$. -/
 theorem card_interedges_le_of_eigenvalues₀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     {d : ℕ} (hreg : G.IsRegularOfDegree d) {μ : ℝ} (hμ0 : 0 ≤ μ) (h1 : 1 < n)
     (hev : (G.isHermitian_adjMatrix (R := ℝ)).eigenvalues₀ ⟨1, by simpa using h1⟩ ≤ μ)
