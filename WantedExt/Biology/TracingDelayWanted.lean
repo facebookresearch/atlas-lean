@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.ProductMeasure
+public import Domains.Biology.Epidemiology.TracingAttenuation
 
 /-! # First-order reproduction numbers under delayed recursive contact tracing -/
 
@@ -136,33 +137,6 @@ noncomputable def generationMean (μ : Measure ℝ) (β γ pObs p : ℝ) (i : �
 measure: the ratio of expected sizes of consecutive generations. -/
 noncomputable def reproductionNumber (μ : Measure ℝ) (β γ pObs p : ℝ) (i : ℕ) : ℝ :=
   (generationMean μ β γ pObs p (i + 1) / generationMean μ β γ pObs p i).toReal
-
-/-- Infectious survival without tracing. -/
-noncomputable def untracedSurvival (γ a : ℝ) : ℝ := Real.exp (-γ * a)
-
-/-- The causal convolution `((1 - κ̂) * φ)(a) = ∫_{[0, a]} (1 - κ̂ (a - t)) dμ(t)`, where
-`κ̂ = untracedSurvival γ` and the delay law `μ` takes the place of the delay density `φ`, so that
-point masses are included. -/
-noncomputable def forwardKernel (μ : Measure ℝ) (γ a : ℝ) : ℝ :=
-  ∫ t in Icc 0 a, 1 - untracedSurvival γ (a - t) ∂μ
-
-/-- The causal convolution `(1 * φ * (1 - κ̂))(a) = ∫_{[0, a]} forwardKernel μ γ b db`, where
-`κ̂ = untracedSurvival γ` and the delay law `μ` takes the place of the delay density `φ`. -/
-noncomputable def backwardKernel (μ : Measure ℝ) (γ a : ℝ) : ℝ :=
-  ∫ b in Icc 0 a, forwardKernel μ γ b
-
-/-- The backward-tracing contribution before the factor `p * pObs`. -/
-noncomputable def backwardContribution (μ : Measure ℝ) (β γ : ℝ) : ℝ :=
-  ∫ a in Ioi 0, β ^ 2 * untracedSurvival γ a * backwardKernel μ γ a
-
-/-- The forward-tracing contribution before the factor `p * pObs`. -/
-noncomputable def forwardContribution (μ : Measure ℝ) (β γ : ℝ) : ℝ :=
-  ∫ a in Ioi 0, β * untracedSurvival γ a * forwardKernel μ γ a
-
-/-- First-order decrease coefficient for attenuation `d` and reproduction
-number `R₀`. -/
-noncomputable def reductionCoefficient (pObs R₀ d : ℝ) : ℝ :=
-  (1 / 2) * pObs * d * R₀ * (R₀ + 1)
 
 /-- Müller–Koopmann: every generation `i ≥ 1` has the same first-order full-tracing
 correction, comprising backward and forward tracing. Fixed delay `T` attenuates
