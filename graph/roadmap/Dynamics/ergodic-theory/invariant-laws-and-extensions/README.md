@@ -24,3 +24,5 @@ Which probability laws can an orbit see, and how do they change when some of the
 - [Krylov–Bogolyubov theorem for semiflows](exists-mem-invariant-probability-measure-3.md)
 - [Invariant measures are carried by attracting sets](measure-eq-one-of-forall-eventually-mem.md)
 - [Integrable coboundaries have integral zero](integral-coboundary-eq-zero.md)
+- [Fourier coefficients determine finite torus measures](torus-measures-by-fourier.md)
+- [Successive torus unit shears have a unique invariant probability](successive-unit-shear-unique-law.md)
