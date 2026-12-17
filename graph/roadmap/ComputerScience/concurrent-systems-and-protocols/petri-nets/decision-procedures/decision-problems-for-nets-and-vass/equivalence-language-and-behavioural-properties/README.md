@@ -19,3 +19,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Regularity of labeled Petri net languages is undecidable](regularity-of-labeled-petri-net-languages.md)
 - [Weak approximate detectability of labeled Petri nets is undecidable](weak-approximate-detectability-of-labeled-petri.md)
 - [Weak detectability of labeled Petri nets is undecidable](weak-detectability-of-labeled-petri-nets-undecidable.md)
+- [Labeled environment of an open net](open-net-environment.md)
+- [Stop-dead traces for deadlock freedom](stop-dead-traces.md)
+- [Stop-dead traces for responsiveness](responsive-stop-dead-traces.md)
+- [Accordance with no final markings detects absence of a weakly terminating controller](weak-termination-empty-finals-reduction.md)
