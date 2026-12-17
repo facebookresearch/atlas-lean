@@ -357,8 +357,7 @@ $C_\omega(\mathrm{Pr})$ such that, as $E \to 0^+$: for all small $E$ some margin
 $\mathrm{Ra}_c(E)$; $\mathrm{Ra}_c E^{4/3} \to C_R$; and for every choice of marginal modes
 $(m_c(E), \omega_c(E))$ at $\mathrm{Ra}_c(E)$ for all small $E$, $|m_c| E^{1/3} \to C_m$,
 $|\omega_c| E^{2/3} \to C_\omega$, and $m_c \omega_c < 0$ for all small $E$, so the critical
-mode drifts prograde (phase speed $-\omega_c/m_c > 0$). The $E^{-1/3}$ azimuthal wavenumber is
-the $E^{1/3} r_o$ column width.
+mode drifts prograde (phase speed $-\omega_c/m_c > 0$).
 
 Sources:
 - Busse, F. H. (1970). Thermal instabilities in rapidly rotating systems. *Journal of Fluid
@@ -536,23 +535,19 @@ $z = 0, 1$, $T = 1$ at $z = 0$, $T = 0$ at $z = 1$. There is an absolute constan
 $\mathrm{Nu} \le c\, \mathrm{Ra}^{1/2}$ for every $\mathrm{Ra} \ge 1$, where
 $\mathrm{Nu} = 1 + \limsup_{\tau \to \infty} \tau^{-1} \int_0^\tau \langle w T \rangle \, dt$,
 $w = u_z$, and $\langle f \rangle = (L_x L_y)^{-1} \int_{[0, L_x] \times [0, L_y] \times [0, 1]} f$
-is the average over the cell. By Lean's convention this $\limsup$ is $0$ when the time averages
-are unbounded, which can only weaken the target.
+is the average over the cell. The declaration asks for one uniform constant $c$ for all
+$\mathrm{Ra} \ge 1$, whereas Goluskin Table 2.1 states the bound for asymptotically large
+$\mathrm{Ra}$. By Lean's convention this $\limsup$ is $0$ when the time averages are unbounded,
+which can only weaken the target.
 
 Sources:
-- Howard, L. N. (1963). Heat transport by turbulent convection. *Journal of Fluid Mechanics*
-  17(3), pp. 405-432, https://doi.org/10.1017/s0022112063001427, credited for the bound through
-  Goluskin (2016), Ch. 2 (not read; unverified).
-- Busse, F. H. (1969). On Howard's upper bound for heat transport by turbulent convection.
-  *Journal of Fluid Mechanics* 37(3), pp. 457-477, https://doi.org/10.1017/s0022112069000668,
-  credited for the bound through Goluskin (2016), Ch. 2 (not read; unverified).
 - Doering, C. R. and Constantin, P. (1996). Variational bounds on energy dissipation in
   incompressible flows. III. Convection. *Physical Review E* 53(6), pp. 5957-5981,
-  https://doi.org/10.1103/physreve.53.5957, credited for the bound through Goluskin (2016),
-  Ch. 2 (not read; unverified).
-- Goluskin, D. (2016). *Internally Heated Convection and Rayleigh–Bénard Convection*. Springer
-  International Publishing, Ch. 2 "Stabilities and Bounds", pp. 27-48,
-  https://doi.org/10.1007/978-3-319-23941-5 (not read; unverified). -/
+  https://doi.org/10.1103/physreve.53.5957, credited for the bound through Goluskin,
+  arXiv:1506.01656v2, §2.3, p. 38 (not read; unverified).
+- Goluskin, D. (2015). Internally heated convection and Rayleigh–Bénard convection.
+  arXiv:1506.01656v2, Table 2.1 (p. 26), §2.3 (pp. 37-38) and §2.3.2 (p. 42),
+  https://arxiv.org/abs/1506.01656v2 (not read; unverified). -/
 public theorem_wanted howard_busse_constantin_doering_nusselt_bound :
     ∃ c : ℝ, ∀ (Pr Lx Ly Ra : ℝ) (u : ℝ → R3 → R3) (p T : ℝ → R3 → ℝ),
       0 < Pr → 0 < Lx → 0 < Ly → 1 ≤ Ra →
