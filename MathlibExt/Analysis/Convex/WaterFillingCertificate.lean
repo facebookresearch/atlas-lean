@@ -114,6 +114,17 @@ theorem waterFilling_mem_powerFeasible {ι : Type*} [Fintype ι] {lam : ι → �
 
 /-! ### Constructing the water level -/
 
+/-- For a finite type of modes with real gains `lam` and a real level `ν ≤ 0`, each term
+indexed by a mode with `0 < lam i` vanishes, so `waterLevelSum lam ν = 0`. -/
+private theorem waterLevelSum_eq_zero_of_nonpos {ι : Type*} [Fintype ι] {lam : ι → ℝ} {ν : ℝ}
+    (hν : ν ≤ 0) : waterLevelSum lam ν = 0 := by
+  unfold waterLevelSum
+  apply Finset.sum_eq_zero
+  intro i hi
+  have hpos : (0 : ℝ) < 1 / lam i := one_div_pos.mpr (Finset.mem_filter.mp hi).2
+  have h1 : ν - 1 / lam i ≤ 0 := by linarith
+  exact max_eq_right h1
+
 /-- **Existence of the water level.** If `P > 0` and some mode has `lam i > 0`, there is a level
 `ν` with `∑_{lam i > 0} max (ν - 1 / lam i) 0 = P`. -/
 theorem exists_waterLevelSum_eq {ι : Type*} [Fintype ι] {lam : ι → ℝ} {P : ℝ} (hP : 0 < P)
@@ -125,14 +136,7 @@ theorem exists_waterLevelSum_eq {ι : Type*} [Fintype ι] {lam : ι → ℝ} {P 
     apply continuous_finsetSum
     intro i _
     exact (Continuous.sub continuous_id continuous_const).max continuous_const
-  have hF0 : waterLevelSum lam 0 = 0 := by
-    unfold waterLevelSum
-    apply Finset.sum_eq_zero
-    intro i hi
-    have hlam : 0 < lam i := (Finset.mem_filter.mp hi).2
-    have hpos : (0 : ℝ) < 1 / lam i := one_div_pos.mpr hlam
-    have h1 : (0 : ℝ) - 1 / lam i ≤ 0 := by linarith
-    exact max_eq_right h1
+  have hF0 : waterLevelSum lam 0 = 0 := waterLevelSum_eq_zero_of_nonpos le_rfl
   have hjmem : j ∈ Finset.univ.filter (fun i => 0 < lam i) :=
     Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj⟩
   have hnonneg : ∀ i ∈ Finset.univ.filter (fun i => 0 < lam i),
@@ -160,14 +164,7 @@ theorem pos_of_waterLevelSum_eq {ι : Type*} [Fintype ι] {lam : ι → ℝ} {ν
     0 < ν := by
   by_contra hcon
   have hle : ν ≤ 0 := le_of_not_gt hcon
-  have h0 : waterLevelSum lam ν = 0 := by
-    unfold waterLevelSum
-    apply Finset.sum_eq_zero
-    intro i hi
-    have hlam : 0 < lam i := (Finset.mem_filter.mp hi).2
-    have h1 : (1 : ℝ) / lam i > 0 := one_div_pos.mpr hlam
-    have h2 : ν - 1 / lam i ≤ 0 := by linarith
-    exact max_eq_right h2
+  have h0 : waterLevelSum lam ν = 0 := waterLevelSum_eq_zero_of_nonpos hle
   rw [h0] at hν
   linarith
 

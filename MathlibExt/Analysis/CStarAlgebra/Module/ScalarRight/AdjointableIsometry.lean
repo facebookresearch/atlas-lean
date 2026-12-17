@@ -161,17 +161,9 @@ theorem norm_ofContinuousLinearMap
   let _ : Module ℂ (ScalarRight K) := (instNormedSpace K).toModule
   let T' : ScalarRight H →L[ℂ] ScalarRight K := by
     exact continuousLinearMap H K T
-  have hT' (x : ScalarRight H) :
-      equivL K (T' x) = T (equivL H x) := by
-    change equivL K (continuousLinearMap H K T x) = T (equivL H x)
-    exact continuousLinearMap_apply H K T x
   have hforward :
-      (ofContinuousLinearMap H K T).toContinuousLinearMap = T' := by
-    apply ContinuousLinearMap.ext
-    intro x
-    apply (equivL K).injective
-    change equivL K (ofContinuousLinearMap H K T x) = equivL K (T' x)
-    exact (ofContinuousLinearMap_apply H K T x).trans (hT' x).symm
+      (ofContinuousLinearMap H K T).toContinuousLinearMap = T' :=
+    ofContinuousLinearMap_toContinuousLinearMap H K T
   rw [CStarModule.AdjointableOperator.norm_eq, hforward]
   exact norm_continuousLinearMap H K T
 

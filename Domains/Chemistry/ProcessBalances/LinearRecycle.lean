@@ -55,16 +55,17 @@ public theorem linear_recycle_balances {V E : Type*} [Fintype V] [Fintype E] [De
     ∑ e, if send e = j ∧ receive e = i then fraction e else 0
   let balanced (x : V → ℝ) := ∀ i, x i = fresh i +
     ∑ e, if receive e = i then fraction e * x (send e) else 0
-  have harrival (x : V → ℝ) (i : V) :
-      (K *ᵥ x) i = ∑ e, if receive e = i then fraction e * x (send e) else 0 := by
-    change (∑ j, (∑ e, if send e = j ∧ receive e = i then fraction e else 0) * x j) = _
+  -- Weighting the fractions sent from each unit `j` by `x j` is the edge sum of
+  -- `fraction e * x (send e)`, here restricted to the edges satisfying `p`.
+  have hsend_sum (p : E → Prop) [DecidablePred p] (x : V → ℝ) :
+      (∑ j, (∑ e, if send e = j ∧ p e then fraction e else 0) * x j) =
+        ∑ e, if p e then fraction e * x (send e) else 0 := by
     simp only [Finset.sum_mul]
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    by_cases he : receive e = i
-    · simp only [he, and_true, ite_true, ite_mul, zero_mul]
-      exact Fintype.sum_ite_eq (send e) (fun j => fraction e * x j)
-    · simp [he]
+    simp [ite_and]
+  have harrival (x : V → ℝ) (i : V) :
+      (K *ᵥ x) i = ∑ e, if receive e = i then fraction e * x (send e) else 0 :=
+    hsend_sum (fun e => receive e = i) x
   have hequiv (x : V → ℝ) : balanced x ↔ x = fresh + K *ᵥ x := by
     constructor
     · intro hx
@@ -108,12 +109,7 @@ public theorem linear_recycle_balances {V E : Type*} [Fintype V] [Fintype E] [De
           rw [Finset.sum_comm]
           exact Finset.sum_congr rfl fun e _ =>
             Fintype.sum_ite_eq (receive e) (fun _ => fraction e * x (send e))
-        _ = _ := by
-          simp only [Finset.sum_mul]
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun e _ => ?_
-          simp only [ite_mul, zero_mul]
-          exact (Fintype.sum_ite_eq (send e) (fun j => fraction e * x j)).symm
+        _ = _ := by simpa using (hsend_sum (fun _ => True) x).symm
     have hsum := congrArg (fun q : V → ℝ => ∑ i, q i) ((hequiv x).1 hx)
     simp only [Pi.add_apply, Finset.sum_add_distrib, htotal] at hsum
     simp only [sub_mul, one_mul, Finset.sum_sub_distrib]

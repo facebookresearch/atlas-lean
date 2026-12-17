@@ -28,7 +28,8 @@ change.
 ## Running the checks
 
 `scripts/check.sh preflight` runs the quick checks: the layout, the shell syntax of every script, `test_scripts.sh`,
-the library policy (`checks/check_health.sh`) and the copyright headers. `scripts/check.sh build` builds the libraries,
+the library policy (`checks/check_health.sh`), the import policy (`checks/import_policy.py`) and the copyright
+headers. `scripts/check.sh build` builds the libraries,
 then checks their compiler diagnostics, that all their modules load together, and the compiled trust and dependency
 policy. With no argument, it runs both. Every check runs and every failure is reported.
 

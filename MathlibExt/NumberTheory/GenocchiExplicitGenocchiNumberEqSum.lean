@@ -62,31 +62,32 @@ private theorem sum_zerroU_eq_base (r m : ℕ) (hm : 0 < m) :
       rw [zerroU_succ r (k + 1) (by omega)]
       ring
 
+/-- For `0 < m`, the sum of `f k * S(m, k)` over `k ∈ [0, m]` equals the sum over `k ∈ [1, m]`,
+because the Stirling number `S(m, 0)` vanishes. -/
+private theorem sum_range_stirlingSecond_eq_Icc (m : ℕ) (hm : 0 < m) (f : ℕ → ℚ) :
+    ∑ k ∈ Finset.range (m + 1), f k * (Nat.stirlingSecond m k : ℚ) =
+      ∑ k ∈ Finset.Icc 1 m, f k * (Nat.stirlingSecond m k : ℚ) := by
+  rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (by omega),
+    Finset.Ico_add_one_right_eq_Icc]
+  obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
+  simp
+
 private theorem sum_zerroU_base (n : ℕ) (hn : 1 ≤ n) :
     ∑ k ∈ Finset.range (n + 1), zerroU 0 k * (Nat.stirlingSecond n k : ℚ) =
       (-1 : ℚ) ^ n * ∑ k ∈ Finset.Icc 1 n,
         ((-1 : ℚ) ^ (n - k) * (k - 1).factorial * Nat.stirlingSecond n k) /
           2 ^ (k - 1) := by
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr_of_eq_on_inter
-  · intro k hk hkn
-    have hk0 : k = 0 := by
-      simp only [Finset.mem_range, Finset.mem_Icc] at hk hkn
-      omega
-    obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-    simp [hk0]
-  · intro k hk hkn
-    simp only [Finset.mem_range, Finset.mem_Icc] at hk hkn
-    omega
-  · intro k _ hk
-    have hk' := (Finset.mem_Icc.mp hk).2
-    have hsign : (-1 : ℚ) ^ n * (-1) ^ (n - k) = (-1) ^ k := by
-      rw [← pow_add, show n + (n - k) = 2 * (n - k) + k by omega, pow_add, pow_mul]
-      simp
-    simp only [zerroU, zero_add, add_zero, Finset.sum_range_one,
-      Nat.stirlingSecond_zero, Nat.cast_one, mul_one]
-    rw [← hsign]
-    ring
+  rw [sum_range_stirlingSecond_eq_Icc n hn (zerroU 0), Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hk' := (Finset.mem_Icc.mp hk).2
+  have hsign : (-1 : ℚ) ^ n * (-1) ^ (n - k) = (-1) ^ k := by
+    rw [← pow_add, show n + (n - k) = 2 * (n - k) + k by omega, pow_add, pow_mul]
+    simp
+  simp only [zerroU, zero_add, add_zero, Finset.sum_range_one,
+    Nat.stirlingSecond_zero, Nat.cast_one, mul_one]
+  rw [← hsign]
+  ring
 
 /-- **Explicit formula for Genocchi numbers via Stirling numbers.** Let $n$ and $r$ be positive
 integers with $n \ge r + 1$, let $G_n$ be the $n$-th Genocchi number and let $S(a, b)$ denote
@@ -110,24 +111,10 @@ theorem genocchiNumber_eq_sum (n r : ℕ) (hn : 1 ≤ n)
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' hr
   have hrow := sum_zerroU_eq_base (r + 1) (n - (r + 1)) (by omega)
   rw [Nat.sub_add_cancel (by omega : (r + 1) ≤ n), sum_zerroU_base n hn] at hrow
-  have hIcc : (∑ k ∈ Finset.Icc 1 (n - (r + 1)), zerroU (r + 1) k *
-      (Nat.stirlingSecond (n - (r + 1)) k : ℚ)) =
-      ∑ k ∈ Finset.range (n - (r + 1) + 1), zerroU (r + 1) k *
-        (Nat.stirlingSecond (n - (r + 1)) k : ℚ) := by
-    apply Finset.sum_subset
-    · intro k hk
-      simp only [Finset.mem_Icc, Finset.mem_range] at hk ⊢
-      omega
-    · intro k hk hk'
-      have hk0 : k = 0 := by
-        simp only [Finset.mem_Icc, Finset.mem_range] at hk hk'
-        omega
-      obtain ⟨m, hm⟩ : ∃ m, n - (r + 1) = m + 1 := ⟨n - (r + 1) - 1, by omega⟩
-      simp [hk0, hm]
   change MetaMathlibExt.genocchiNumber n = (-1 : ℚ) ^ n * (n : ℚ) *
     ∑ k ∈ Finset.Icc 1 (n - (r + 1)), zerroU (r + 1) k * (Nat.stirlingSecond (n - (r + 1)) k : ℚ)
-  rw [hIcc, hrow, MetaMathlibExt.genocchiNumber_eq_bernoulli,
-    MetaMathlibExt.garabedian_genocchi_formula_general]
+  rw [← sum_range_stirlingSecond_eq_Icc (n - (r + 1)) (by omega) (zerroU (r + 1)), hrow,
+    MetaMathlibExt.genocchiNumber_eq_bernoulli, MetaMathlibExt.garabedian_genocchi_formula_general]
   have hsign : (-1 : ℚ) ^ n * (-1 : ℚ) ^ n = 1 := by
     rw [← pow_add, ← two_mul n, pow_mul]
     simp

@@ -48,8 +48,9 @@ coefficient condition is needed in this divisibility formulation.
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §5.1.2, Algorithm 5.1.1 and preceding discussion, pp. 97–98. The
-printed loop excludes 1 and s. Here the corrected certificate checks s/p for every prime
-divisor p of s, including 1 when s is prime; the divisibility criterion needs no monicity. -/
+printed loop excludes $1$ and $s$. The prime-quotient test is posed in Exercise 5.5(2), p. 103.
+Here the corrected certificate checks $s/p$ for every prime divisor $p$ of $s$, including $1$
+when $s$ is prime; the divisibility criterion needs no monicity. -/
 theorem irreducible_iff_prime_quotient [Finite F] (f : F[X]) (hs : 1 < f.natDegree) :
     Irreducible f ↔ f ∣ X ^ (Nat.card F ^ f.natDegree) - X ∧
       ∀ p ∈ f.natDegree.primeFactors, IsCoprime f (X ^ (Nat.card F ^ (f.natDegree / p)) - X) := by
@@ -74,7 +75,7 @@ evaluates this chain at its input $f$, and its correctness theorem `accepts_iff`
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §5.1.2, Algorithm 5.1.1, pp. 97–98. It tests gcds against Frobenius
-powers minus X; the iterated reduction modulo a monic candidate is the implementation defined
+powers minus $X$; the iterated reduction modulo a monic candidate is the implementation defined
 here. -/
 @[expose] noncomputable def residue (f : F[X]) (q : ℕ) : ℕ → F[X]
   | 0 => X
@@ -105,8 +106,8 @@ normalization is one).
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §5.1.2, Algorithm 5.1.1, p. 98. The printed proper-divisor loop
-omits index 1; this corrected modular test uses s/p for prime p dividing s and includes the
-linear-factor test. -/
+omits index $1$; this corrected modular test uses $s/p$ for prime $p$ dividing $s$, including
+index $1$ when $s$ is prime. -/
 @[expose] noncomputable def accepts [DecidableEq F] (f : F[X]) : Bool :=
   let s := f.natDegree
   let q := Nat.card F
@@ -181,7 +182,7 @@ $N$th power of the probability that the candidate of one uniform word is reducib
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §5.1.2, Algorithm 5.1.1 and Corollary 5.1.11, pp. 97–98. The book
-repeats independent samples until success and gives expected running time. The exact Nth-power
+repeats independent samples until success and gives expected running time. The exact $N$th-power
 failure mass for a fixed batch is derived here. -/
 theorem restart_failure_mass [Fintype F] [DecidableEq F] (s N : ℕ) (hs : 1 < s) :
     let P := PMF.uniformFintype (Fin s → F)

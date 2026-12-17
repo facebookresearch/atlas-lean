@@ -279,66 +279,6 @@ public theorem Algebra.bijective_tensorProduct_equalizer_of_faithfullyFlat_of_de
         map_mul, show (1 : A') = algebraMap S' A' 1 from (map_one _).symm, hlin, ← hright]
     | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
 
-  have agree_mapL : ∀ w : S' ⊗[S] (A' ⊗[S] S'),
-      Algebra.TensorProduct.map (AlgHom.id S S') φ.toAlgHom w = (φL : A' ⊗[S] S' →ₗ[S] S' ⊗[S]
-          A').lTensor S' w := by
-    intro w
-    induction w using TensorProduct.induction_on with
-    | zero => simp
-    | tmul s v => rw [Algebra.TensorProduct.map_tmul, LinearMap.lTensor_tmul]; rfl
-    | add x y hx hy => rw [map_add, map_add, hx, hy]
-  have agree_mapR : ∀ w : (A' ⊗[S] S') ⊗[S] S',
-      Algebra.TensorProduct.map φ.toAlgHom (AlgHom.id S S') w = (φL : A' ⊗[S] S' →ₗ[S] S' ⊗[S]
-          A').rTensor S' w := by
-    intro w
-    induction w using TensorProduct.induction_on with
-    | zero => simp
-    | tmul v s => rw [Algebra.TensorProduct.map_tmul, LinearMap.rTensor_tmul]; rfl
-    | add x y hx hy => rw [map_add, map_add, hx, hy]
-  have agree_commL : ∀ w : S' ⊗[S] (A' ⊗[S] S'),
-      Algebra.TensorProduct.map (AlgHom.id S S') (Algebra.TensorProduct.comm S A' S').toAlgHom w =
-        (_root_.TensorProduct.comm S A' S').toLinearMap.lTensor S' w := by
-    intro w
-    induction w using TensorProduct.induction_on with
-    | zero => simp
-    | tmul s v => rw [Algebra.TensorProduct.map_tmul, LinearMap.lTensor_tmul]; congr 1
-    | add x y hx hy => rw [map_add, map_add, hx, hy]
-  have agree_commN : ∀ w : A' ⊗[S] (S' ⊗[S] S'),
-      Algebra.TensorProduct.map (AlgHom.id S A') (Algebra.TensorProduct.comm S S' S').toAlgHom w =
-        (_root_.TensorProduct.comm S S' S').toLinearMap.lTensor A' w := by
-    intro w
-    induction w using TensorProduct.induction_on with
-    | zero => simp
-    | tmul a v => rw [Algebra.TensorProduct.map_tmul, LinearMap.lTensor_tmul]; congr 1
-    | add x y hx hy => rw [map_add, map_add, hx, hy]
-  have agree_assoc1 : ∀ w : (S' ⊗[S] A') ⊗[S] S',
-      (Algebra.TensorProduct.assoc S S S S' A' S') w = (_root_.TensorProduct.assoc S S' A' S') w := by
-    intro w
-    induction w using TensorProduct.induction_on with
-    | zero => simp
-    | tmul v s =>
-      induction v using TensorProduct.induction_on with
-      | zero => simp
-      | tmul t a => rfl
-      | add x y hx hy => rw [TensorProduct.add_tmul, map_add, map_add, hx, hy]
-    | add x y hx hy => rw [map_add, map_add, hx, hy]
-  have agree_assoc2 : ∀ w : (A' ⊗[S] S') ⊗[S] S',
-      (Algebra.TensorProduct.assoc S S S A' S' S') w = (_root_.TensorProduct.assoc S A' S' S') w := by
-    intro w
-    induction w using TensorProduct.induction_on with
-    | zero => simp
-    | tmul v s =>
-      induction v using TensorProduct.induction_on with
-      | zero => simp
-      | tmul a t => rfl
-      | add x y hx hy => rw [TensorProduct.add_tmul, map_add, map_add, hx, hy]
-    | add x y hx hy => rw [map_add, map_add, hx, hy]
-  have agree_assoc2s : ∀ w : A' ⊗[S] (S' ⊗[S] S'),
-      (Algebra.TensorProduct.assoc S S S A' S' S').symm w = (_root_.TensorProduct.assoc S A' S' S').symm w := by
-    intro w
-    apply (Algebra.TensorProduct.assoc S S S A' S' S').injective
-    rw [AlgEquiv.apply_symm_apply, agree_assoc2, LinearEquiv.apply_symm_apply]
-
   have hcoc :
       (φL : A' ⊗[S] S' →ₗ[S] S' ⊗[S] A').lTensor S' ∘ₗ
           (_root_.TensorProduct.assoc S S' A' S').toLinearMap ∘ₗ
@@ -348,16 +288,10 @@ public theorem Algebra.bijective_tensorProduct_equalizer_of_faithfullyFlat_of_de
           (φL : A' ⊗[S] S' →ₗ[S] S' ⊗[S] A').rTensor S' ∘ₗ
           (_root_.TensorProduct.assoc S A' S' S').symm.toLinearMap ∘ₗ
           (_root_.TensorProduct.comm S S' S').toLinearMap.lTensor A' ∘ₗ
-          (_root_.TensorProduct.assoc S A' S' S').toLinearMap := by
-    apply LinearMap.ext
-    intro w
-    have key := AlgHom.congr_fun hφcoc w
-    simp only [AlgHom.coe_comp, Function.comp_apply] at key
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
-    rw [← agree_mapR, ← agree_assoc1, ← agree_mapL, ← agree_assoc2, ← agree_commN, ← agree_assoc2s,
-        ← agree_mapR,
-      ← agree_assoc1, ← agree_commL]
-    exact key
+          (_root_.TensorProduct.assoc S A' S' S').toLinearMap :=
+    -- Each algebra map in `hφcoc` (`map`, `assoc`, `comm`) is definitionally the
+    -- corresponding linear map (`lTensor`/`rTensor`, `assoc`, `comm`) here.
+    LinearMap.ext fun w => AlgHom.congr_fun hφcoc w
 
   obtain ⟨hbc, -⟩ := FaithfullyFlatDescentAux.isBaseChange_eqLocus_of_descentDatum φL hφ₁ hφ₂ hcoc
   have hEq : LinearMap.eqLocus ((φL : A' ⊗[S] S' →ₗ[S] S' ⊗[S] A') ∘ₗ (TensorProduct.mk S A'

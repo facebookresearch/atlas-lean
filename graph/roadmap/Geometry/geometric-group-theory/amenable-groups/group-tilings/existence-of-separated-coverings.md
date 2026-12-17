@@ -1,6 +1,6 @@
 # Existence of $E$-tilings
 
-Let $G$ be a countable group and $E\subseteq G$ a finite nonempty set. There is an [$E$-tiling](separated-covering-sets.md) $T$ for which the enlarged shape can be chosen as $E'=EE^{-1}$:
+Let $G$ be a group and $E\subseteq G$ a finite nonempty set. There is an [$E$-tiling](separated-covering-sets.md) $T$ for which the enlarged shape can be chosen as $E'=EE^{-1}$:
 
 $$
 (tE)_{t\in T}\text{ are pairwise disjoint},\qquad
@@ -10,16 +10,12 @@ $$
 
 ## Proof sketch
 
-Enumerate $G$ and greedily retain an element whenever its translate of $E$ is disjoint from all translates retained earlier. Every element is either retained or rejected because its translate meets a retained translate. Thus for every $g\in G$ some $t\in T$ satisfies $gE\cap tE\ne\varnothing$. Writing $ge=tf$ with $e,f\in E$ gives $g=tfe^{-1}\in tEE^{-1}$. The disjointness is preserved at every stage. A finite enumeration gives the same construction for finite groups.
+By Zorn's lemma, take a set $T\subseteq G$ maximal among the sets whose translates $tE$, $t\in T$, are pairwise disjoint: such sets exist, $\{1_G\}$ being one, and the union of a chain of them is again one. For $g\in G$, maximality gives some $t\in T$ with $gE\cap tE\ne\varnothing$; writing $ge=tf$ with $e,f\in E$ gives $g=tfe^{-1}\in tEE^{-1}$. So the sets $tEE^{-1}$, $t\in T$, cover $G$, and $E'=EE^{-1}$ is finite.
 
-## Depends on
+## Remarks
 
-- [$E$-tilings of groups](separated-covering-sets.md)
-
-## Proof depends on
-
-None beyond a countable enumeration and the greedy construction above.
+For a countable group the same conclusion follows without Zorn's lemma: enumerate $G$ and keep an element whenever its translate of $E$ is disjoint from the translates kept earlier.
 
 ## Sources
 
-- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §5.3, existence argument following Example 5.14. The source uses a maximal disjoint family obtained by Zorn's lemma; countability permits the explicit greedy construction given here.
+- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §5.3, p. 22, existence argument following Example 5.14. The proof sketch follows the source's argument, a maximal disjoint family obtained by Zorn's lemma; the remark's greedy construction needs countability.
