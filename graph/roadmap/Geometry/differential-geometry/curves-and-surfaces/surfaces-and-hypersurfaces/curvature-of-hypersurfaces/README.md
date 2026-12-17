@@ -14,3 +14,7 @@ The articles treat curvature through local defining functions, the shape operato
 - [The Gauss map and total curvature](gauss-map-and-total-curvature/README.md)
 - [Minimal surfaces in Euclidean three-space](minimal-surfaces/README.md)
 - [Mean curvature flow and variational hypersurface theory](geometric-flows-and-variational-hypersurfaces/README.md)
+- [Ordered heights give ordered shape forms](one-sided-shape-order.md)
+- [One-sided contact orders both principal curvatures](one-sided-principal-curvature-order.md)
+- [Gaussian curvature comparison at nonnegative support](one-sided-gaussian-curvature-order.md)
+- [Positive principal curvatures give a locally strictly convex graph](positive-curvatures-strictly-convex-graph.md)
