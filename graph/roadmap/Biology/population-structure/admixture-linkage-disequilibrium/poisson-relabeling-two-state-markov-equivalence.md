@@ -28,8 +28,7 @@ None.
 
 ## Expansion
 
-- Define continuous-time finite-state Markov chain with transition rates (used without definition in Gravel 2012, *Genetics* 191, Model 2 and Figure 3(a); arXiv:1202.4811v2, pp. 10–11).
-- Prove that resetting a two-state label at the points of a homogeneous rate-$T$ Poisson process to independent $\mathrm{Bernoulli}(\alpha)$ values defines a stationary continuous-time two-state Markov chain with total jump rate $T$, jump law $\mathrm{Bernoulli}(\alpha)$, and effective transition rates $0 \to 1: \alpha T$ and $1 \to 0: (1-\alpha)T$ (asserted without proof in Gravel 2012, *Genetics* 191, Model 2, "Tract length distribution"; arXiv:1202.4811v2, pp. 10–11).
+- Define continuous-time finite-state Markov chain with transition rates (used without proof in Gravel, 2012, arXiv:1202.4811v2, Model 2 and Figure 3(a), pp. 10–11).
 
 ## Sources
 

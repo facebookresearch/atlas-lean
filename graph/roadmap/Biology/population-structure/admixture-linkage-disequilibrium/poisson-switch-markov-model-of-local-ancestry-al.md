@@ -26,9 +26,17 @@ the ancestry process is constant almost surely.
 
 None.
 
-## Expansion
+## Remarks
 
-- Prove that thinning a rate-$T$ Poisson renewal process of i.i.d. $\operatorname{Bernoulli}(\alpha)$ relabelings to transitions where the new label differs yields a stationary two-state continuous-time Markov chain with transition rates $0 \to 1$ equal to $\alpha T$ and $1 \to 0$ equal to $(1 - \alpha) T$ (Gravel 2012, Model 2 and the discussion preceding equation (1), pp. 10–11 of arXiv v2).
+This is an explicit spatial
+idealization, not an exact consequence of finite Wright–Fisher evolution.
+In the discrete random-mating recursion the covariance after an integer
+$n\ge0$ generations is $\alpha(1-\alpha)(1-r)^n$ for recombination
+fraction $r$. Relating that expression to the spatial exponential needs
+a recombination map and a time convention.
+In Gravel's somatic-sampling convention the candidate-point exposure is
+$t-1$ for a pulse $t$ generations ago, so here $T=t-1$, not automatically
+$t$. This definition uses $T$ as exposure and does not erase that offset.
 
 ## Sources
 

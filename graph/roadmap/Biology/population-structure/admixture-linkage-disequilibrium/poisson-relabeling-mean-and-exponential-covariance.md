@@ -29,8 +29,8 @@ $$
 
 ## Expansion
 
-- Define covariance of two real random variables (used without definition in Gravel 2012, *Genetics* 191, Appendix 3, p. 618).
-- Prove that the stationary two-state continuous-time Markov chain with transition rates $q_1, q_2 \ge 0$ ($q_1 + q_2 > 0$) and stationary proportion $\alpha = q_1/(q_1+q_2)$ satisfies $\mathbb P(I_y=1\mid I_x=1) = \alpha + (1-\alpha)e^{-(q_1+q_2)|x-y|}$ for $\alpha > 0$ (stated without proof in Gravel 2012, *Genetics* 191, Appendix 3, p. 618).
+- Define covariance of two real random variables (used without proof in Gravel, 2012, arXiv:1202.4811v2, Appendix 3, p. 29).
+- Prove that the stationary two-state continuous-time Markov chain with transition rate $q_1 \ge 0$ from $0$ to $1$ and $q_2 \ge 0$ from $1$ to $0$ ($q_1 + q_2 > 0$) and stationary proportion $\alpha = q_1/(q_1+q_2)$ satisfies $\mathbb P(I_y=1\mid I_x=1) = \alpha + (1-\alpha)e^{-(q_1+q_2)|x-y|}$ for $\alpha > 0$ (stated without proof in Gravel, 2012, arXiv:1202.4811v2, Appendix 3, p. 29).
 
 ## Sources
 
