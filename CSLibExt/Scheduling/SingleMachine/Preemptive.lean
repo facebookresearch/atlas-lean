@@ -888,9 +888,10 @@ private theorem remaining_le_of_srptChoice_eq {J : Type u} [Fintype J] [LinearOr
   simp only [remaining] at hmin_pref ⊢
   omega
 
-/-- If `sched` has served every job as SRPT has before `s`, SRPT runs `a` at `s` but `sched`
-does not, `sched` does not run `a` again before `q`, and the exchange of `srpt_swap_sched`
-applies, then the exchanged schedule has given `a` its full processing time by `t`. -/
+/-- If `sched` is a valid schedule that has served every job as SRPT has before `s`, `s < t`,
+SRPT runs `a` at `s` but `sched` does not, `sched` does not run `a` again before `q`, and the
+exchange of `srpt_swap_sched` applies, then the exchanged schedule has given `a` its full
+processing time by `t`. -/
 private theorem srpt_swap_served_a {J : Type u} [Fintype J]
     [LinearOrder J] [DecidableEq J] (jobs : J → Job)
     (sched : Nat → Option J) (hvalid : ValidSchedule jobs sched)
