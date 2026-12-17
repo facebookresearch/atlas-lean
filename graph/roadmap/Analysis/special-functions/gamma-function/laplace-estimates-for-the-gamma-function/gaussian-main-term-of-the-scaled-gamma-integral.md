@@ -32,7 +32,7 @@ Attach the uniform central-window estimate and a quadratic lower bound for the p
 - Prove that, for $M=t^{1/10}$, the part of this integral over $\lvert v\rvert\le M$ equals $\sqrt{2\pi/t}\,\bigl(1+O(t^{-1/5})\bigr)$ (stated without proof in Romik, 2020, §17.4, proof of Theorem 39, p. 69).
 - Prove that $\Phi(u)\ge(u-1)^2/2$ for $0<u\le1$ (stated without proof in Romik, 2020, §17.4, proof of Theorem 39, p. 69).
 - Prove that the part over $-\sqrt t/2\le v<-M$ is $t^{-1/2}\,O(t^{-1/5})$ (Romik, 2020, §17.4, proof of Theorem 39, p. 69).
-- Prove that the part over $M<v\le\sqrt t$ is $t^{-1/2}\,O(t^{-1/5})$ (not covered in Romik, 2020, §17.4, proof of Theorem 39, p. 69).
+- Prove that the part over $M<v\le\sqrt t$ is $t^{-1/2}\,O(t^{-1/5})$ (stated without proof in Romik, 2020, §17.4, proof of Theorem 39, p. 69).
 
 ## Related topics
 
