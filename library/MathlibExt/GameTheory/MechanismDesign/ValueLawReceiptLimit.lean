@@ -10,14 +10,7 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPostedPrice
 public import MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
-import MathlibExt.GameTheory.MechanismDesign.SellQuantileLimit
-import Mathlib.Topology.MetricSpace.Sequences
-import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.FamilyStep
-import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.Lemma8
 import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.OneStep
-
-open MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing (apCurve eventually_apCurve_lt
-  eventually_raise_feasible eventually_tail)
 
 @[expose] public section
 
@@ -45,11 +38,11 @@ The values `rᵢ(0)` are endpoint revenues, `rᵢ(0) = lim_{p → ∞} p Pr[vᵢ
 masses; they enter only through `∑ᵢ rᵢ(0) < 1`. Nothing is assumed or claimed about attainment of a
 supremum.
 
-The proofs rewrite each receipt as `p (1 - ∏ᵢ (1 - sellQuantile rᵢ p))`
-(`expectedAnonymousRevenue_eq` and `valueLaw_real_Iio`) and argue on that scalar form, which is
-kept as a private intermediate: the uniform bounds on the selling quantiles and the union bound
-that carry the limits are statements about it, so the rewriting identifies the receipt with it but
-does not remove that work.
+The proofs rewrite each receipt as `apCurve r p = p (1 - ∏ᵢ (1 - sellQuantile rᵢ p))`
+(`expectedAnonymousRevenue_eq` and `valueLaw_real_Iio`) and argue on that scalar form with the
+lemmas of `SharpAnonymousPricing.OneStep`, whose uniform bounds on the selling quantiles and union
+bound carry the limits; the rewriting identifies the receipt with `apCurve` but does not remove
+that work.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, "Tight approximation ratio of anonymous
 pricing", STOC 2019, arXiv:1811.00763v1, §4.3 (Case I.1, the one-step argument).
@@ -57,16 +50,10 @@ pricing", STOC 2019, arXiv:1811.00763v1, §4.3 (Case I.1, the one-step argument)
 
 open MeasureTheory Set Filter Topology
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
+open MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
+  (apCurve apCurve_mono eventually_apCurve_lt eventually_tail eventually_raise_feasible)
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
-
-/-! ## Small raises stay feasible away from `β` -/
-
-section Raise
-
-variable {N : ℕ} {rr : Fin N → ℝ → ℝ} {R : ℝ → Fin N → ℝ → ℝ}
-
-end Raise
 
 private lemma integral_eq_apCurve {N : ℕ} (rr : Fin N → ℝ → ℝ)
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
