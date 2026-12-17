@@ -21,6 +21,10 @@ Let $C$ be a nonempty, norm-closed, bounded convex subset of a Hilbert space $H$
 
 Attach the weak-closure and lower-semicontinuity inputs on the relative domain and the strict-convexity uniqueness input for Theorem 8.49 (§8.6, pp. 210–211); the theorem states uniqueness without a separate proof there.
 
+- Prove that a norm-closed convex subset of a Hilbert space is closed in the weak topology (stated without proof in Hunter and Nachtergaele, 2001, §8.6, paragraph after Theorem 8.48, p. 210).
+- Prove that a convex function on a norm-closed convex subset $C$ of a Hilbert space that is lower semicontinuous for the norm on $C$ is weakly sequentially lower semicontinuous on $C$ (stated without proof in Hunter and Nachtergaele, 2001, §8.6, paragraph after Theorem 8.48, p. 210, referring to Exercise 8.19).
+- Prove that if $K$ is a nonempty bounded subset of a Hilbert space $H$, closed in the weak topology, and $F:K\to\mathbb R$ is weakly sequentially lower semicontinuous, then there are $m\in\mathbb R$ and $u\in K$ with $F(u)=m\le F(v)$ for every $v\in K$ ([Minimisation on a weakly closed bounded set](minimum-on-a-weakly-closed-bounded-set.md)).
+
 ## Sources
 
 - John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.6, Theorem 8.49, p. 211](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=25) (attainment and the strict-convexity uniqueness clause; nonemptiness, implicit in attainment, is explicit here). The [discussion after Theorem 8.48, p. 210](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=24) gives the weak-closure and lower-semicontinuity background; it is not a separate proof of uniqueness on this domain.
