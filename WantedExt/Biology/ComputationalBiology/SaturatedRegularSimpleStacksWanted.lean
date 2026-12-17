@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven
+public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtendedFormula
 
 /-!
 # Enumeration of saturated regular simple stacks
@@ -28,6 +29,9 @@ proved in
 The theorem `kSaturatedCount_zero_of_even` is
 proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven`.
+The theorem `extendedSaturatedCount_eq_extendedFormula` is
+proved in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtendedFormula`.
 
 The statements recorded here:
 
@@ -39,8 +43,6 @@ The statements recorded here:
 * `kSaturatedCount_one_of_odd`, `kSaturatedCount_one_of_even`: for every odd `n` with $n \ge 3$,
   $LO_1(n) = \frac{(n-1)(n-3)}{192}(n^2 + 8n + 31)$, and for every even `n` with $n \ge 2$,
   $LO_1(n) = \frac{(n-2)(n-4)}{9216}(n^4 + 12n^3 + 68n^2 - 288n - 2304)$ (Corollary 2).
-* `extendedSaturatedCount_eq_extendedFormula`: for natural numbers `n` and `k` with $n \ge 6$
-  and $k \ge 3$, $ELO(n, k)$ is the double sum of Theorem 1.
 
 Source: Q. Guo, Y. Jin, L. H. Sun and M. Weng, *A semi-bijective algorithm for saturated extended
 2-regular simple stacks*, arXiv:2112.13087 (2021), Theorem 1 and equation (1.3), Theorem 2 and
@@ -102,20 +104,5 @@ Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Corollary 2, equation (
 public theorem_wanted kSaturatedCount_one_of_even (n : ℕ) (hn : Even n) (h2 : 2 ≤ n) :
     (kSaturatedCount 1 n : ℚ) = ((n : ℚ) - 2) * ((n : ℚ) - 4) / 9216 *
       ((n : ℚ) ^ 4 + 12 * (n : ℚ) ^ 3 + 68 * (n : ℚ) ^ 2 - 288 * n - 2304)
-
-/-- **Enumeration of saturated extended 2-regular simple stacks.** For natural numbers
-`n` and `k` with $n \ge 6$ and $k \ge 3$, the number of saturated extended 2-regular simple stacks
-on $[n]$ with $k$ arcs is
-
-$$ELO(n, k) = \sum_{t=1}^{k+1}\sum_{i=1}^{4}\binom{k+1}{t}\binom{2t+k}{t-1}
-\binom{t}{n-2k-2-t+i}P_i(k,t),$$
-
-with the rational functions $P_1, \dots, P_4$ of `extendedP1`, ..., `extendedP4` and
-$\binom{t}{n-2k-2-t+i} = 0$ when $n - 2k - 2 - t + i < 0$.
-
-Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Theorem 1, equation (1.3). -/
-public theorem_wanted extendedSaturatedCount_eq_extendedFormula (n k : ℕ) (hn : 6 ≤ n)
-    (hk : 3 ≤ k) :
-    (extendedSaturatedCount n k : ℚ) = extendedFormula n k
 
 end WantedExt.Biology.ComputationalBiology.SaturatedRegularSimpleStacksWanted
