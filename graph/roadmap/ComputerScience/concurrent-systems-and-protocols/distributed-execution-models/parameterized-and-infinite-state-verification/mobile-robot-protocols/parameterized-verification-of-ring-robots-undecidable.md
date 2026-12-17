@@ -19,12 +19,19 @@ When at most one robot can move in any configuration, the three semantics have t
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Machine-like ring words for the two-counter simulation](machine-like-ring-word.md)
+- [Decoding a stable ring word into a two-counter configuration](decode-stable-two-counter-ring.md)
+- [Stale views prescribe no move in uniquely sequentializable ring protocols](stale-ring-views-cannot-move.md)
+- [Repeated reachability for zero-initializing three-counter machines](three-counter-repeated-reachability.md)
 
 ## Expansion
 
-Both proofs encode runs of deterministic counter machines: Theorem 2 reduces the halting problem of deterministic two-counter machines, with $k = 42$ robots, and Theorem 3 reduces the repeated reachability problem for deterministic three-counter zero-initializing bounded-strongly-cyclic machines (does an infinite space-bounded run exist?), which the source cites as undecidable. The distances between robots on the ring store the machine's control state and counter values, so that a configuration of the robots of a special "machine-like" shape represents a machine configuration, and the protocol makes the robots move so that successive machine-like configurations follow the machine's transitions. In the asynchronous case, a bad configuration (a collision) becomes reachable from a configuration encoding the initial machine configuration exactly when the machine halts; because the ring size is existentially quantified, a large enough ring holds any finite computation. A good expansion links a page for the undecidability of that repeated reachability problem.
+For Theorem 2, the machine-like word and stable decoding specify where the 42-robot construction stores the two counter values and the instruction index. The stale-view invariant controls pending moves in the uniquely sequentializable simulation. The remaining steps of the reduction from deterministic two-counter halting are the Presburger protocol construction, preservation of the machine-like shape under the simulation rules, and correctness in both directions between machine steps and successive stable encodings. The collision argument must show that delaying a move authorized at the initial encoding until the halting encoding is reached can cause a collision, and conversely that any collision from a collision-free start witnesses a simulation from the initial encoding to a halting encoding. The existence direction also requires showing that one sufficiently large ring accommodates the full finite halting computation.
+
+For Theorem 3, the source problem is repeated reachability for deterministic three-counter zero-initializing bounded-strongly-cyclic machines. Its undecidability is still a separate prerequisite; the ring-robot paper cites Mayr for that result. The reduction also requires the three-counter gap encoding, correctness and progress between stable encodings, and the treatment of insufficient space by collision on overflow. The remaining argument must relate infinite space-bounded machine runs to the existence of a ring size and starting configuration from which no goal is reachable, and justify the equivalence under the synchronous, semi-synchronous, and asynchronous schedulers.
 
 ## Sources
 
