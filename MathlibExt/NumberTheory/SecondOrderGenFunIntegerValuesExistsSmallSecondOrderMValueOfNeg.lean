@@ -16,7 +16,6 @@ public import MathlibExt.NumberTheory.SecondOrderGenValueTrivialFamilies
 public import MathlibExt.NumberTheory.SecondOrderMValue
 public import MathlibExt.NumberTheory.SecondOrderMValueSmallNonneg
 import Mathlib.Data.Int.Lemmas
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

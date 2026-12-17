@@ -122,8 +122,10 @@ public theorem _root_.Rat.exists_intCast_eq_of_sq_eq {x : ℚ} {n : ℤ} (h : x 
     simpa using this
   exact ⟨x.num, (Rat.intCast_num_of_den_eq_one hden).symm⟩
 
-/-- If the generating function takes an integer value `k` at `u / v`, then
-`M(u, v) ^ 2 = (k p + b - a p) ^ 2 - 4 k (a - k)`, so `M(u, v)` is an integer. -/
+/-- If `v ≠ 0` and the generating function `secondOrderGenValue a b p` takes an integer value
+at `u / v`, then `M(u, v) = secondOrderMValue a b p u v` is an integer. When
+`v ^ 2 - p u v - u ^ 2 ≠ 0`, this is because `M(u, v) ^ 2 = (k p + b - a p) ^ 2 - 4 k (a - k)`
+for that value `k`; otherwise `M(u, v) = 0` by the convention for a zero denominator. -/
 public theorem exists_secondOrderMValue_eq_intCast {a b p u v : ℤ} (hv : v ≠ 0)
     (h : ∃ z : ℤ, secondOrderGenValue a b p ((u : ℚ) / v) = z) :
     ∃ z : ℤ, secondOrderMValue a b p u v = z := by
