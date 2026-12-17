@@ -18,7 +18,7 @@ where each integral is summed over the smooth pieces.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md): surjectivity of the parameter change.
-- [Curve Reparameterization](../../../../ComputerScience/computational-geometry/curve-similarity/curve-reparameterization.md): the underlying endpoint-preserving change of parameter after rescaling to the unit interval; here the change is also piecewise smooth.
+- [Curve Reparameterization](../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/curve-similarity/part-01/curve-reparameterization.md): the underlying endpoint-preserving change of parameter after rescaling to the unit interval; here the change is also piecewise smooth.
 
 ## Proof depends on
 
