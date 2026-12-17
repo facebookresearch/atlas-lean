@@ -131,20 +131,6 @@ Section 3.2 (graph structure within equivalence classes). -/
 def keywordGraph {m : ℕ} (a : Fin (m + 1) → Bool) (n : ℕ) : SimpleGraph (Fin n → Bool) :=
   SimpleGraph.fromRel fun u v => ∃ i : ℕ, keywordSimpleMap a i u = v
 
-/-- **Adjacency in the keyword substitution graph.** Let $a$ be a binary keyword and let $u$
-and $v$ be binary words of length $n$. Then $u$ and $v$ are adjacent in the graph
-$\mathcal{G}_n^{(a)}$ if and only if $u \ne v$ and some simple map $\varphi_i$ of $a$ sends $u$
-to $v$ or sends $v$ to $u$.
-
-Source: Erik Bates, Blan Morrison, Mason Rogers, Arianna Serafini and Anav Sood,
-*A New Combinatorial Interpretation of Partial Sums of m-Step Fibonacci Numbers*,
-Journal of Integer Sequences 28 (2025), Article 25.6.6,
-Section 3.2 (graph structure within equivalence classes). -/
-theorem keywordGraph_adj {m n : ℕ} (a : Fin (m + 1) → Bool) (u v : Fin n → Bool) :
-    (keywordGraph a n).Adj u v ↔
-      u ≠ v ∧ ((∃ i : ℕ, keywordSimpleMap a i u = v) ∨ ∃ i : ℕ, keywordSimpleMap a i v = u) :=
-  SimpleGraph.fromRel_adj _ _ _
-
 /-- **Action of a list of simple maps.** Let $a$ be a keyword and, for $j \in \mathbb{N}$, let
 $\varphi_j$ be the simple map of $a$ at letter $j$. A list $[j_1, \dots, j_r]$ of natural numbers
 acts on a binary word $u$ of length $n$ by
@@ -245,7 +231,7 @@ theorem keywordGraph_isBipartite {m : ℕ} (a : Fin (m + 1) → Bool) (n : ℕ) 
       rw [keywordSimpleMap_apply_of_applicable a i u ha, ite_eq_right hout]
   refine ⟨SimpleGraph.Coloring.mk color ?_⟩
   intro u v huv
-  obtain ⟨hne, ⟨i, rfl⟩ | ⟨i, rfl⟩⟩ := (keywordGraph_adj a u v).mp huv
+  obtain ⟨hne, ⟨i, rfl⟩ | ⟨i, rfl⟩⟩ := (SimpleGraph.fromRel_adj _ _ _).mp huv
   · exact (changes i u hne.symm).symm
   · exact changes i v hne
 

@@ -65,15 +65,6 @@ theorem iharaConstantOf_le_of_eventually_ratio_le (N : ℕ → ℕ) {c : ENNReal
     iharaConstantOf N ≤ c :=
   Filter.limsup_le_of_le (h := h)
 
-/-- **Lower bound for the Ihara constant from the normalized ratios.** Let
-$N : \mathbb{N} \to \mathbb{N}$, let $c \in [0, \infty]$, and for each $g \in \mathbb{N}$ let
-$r_N(g) \in [0, \infty]$ be the normalized ratio $N(g)/g$, with $r_N(0) = 0$. If $c \le r_N(g)$
-for infinitely many $g$, then $c \le \limsup_{g \to \infty} r_N(g)$, the Ihara constant of $N$. -/
-theorem le_iharaConstantOf_of_frequently_ratio_le (N : ℕ → ℕ) {c : ENNReal}
-    (h : ∃ᶠ g in atTop, c ≤ iharaRatio N g) :
-    c ≤ iharaConstantOf N :=
-  Filter.le_limsup_of_frequently_le h
-
 /-- **Linear upper bound on a normalized ratio.** Let $N : \mathbb{N} \to \mathbb{N}$,
 $g \in \mathbb{N}$ and $c \in [0, \infty]$. If $N(g) \le c \cdot g$ in $[0, \infty]$, then the
 normalized ratio of $N$ at $g$ is at most $c$. -/
@@ -147,7 +138,7 @@ ratio $N(g)/g$ is taken in $[0, \infty]$ and set to $0$ at $g = 0$. -/
 theorem le_iharaConstantOf_of_frequently_le (N : ℕ → ℕ) {c : ENNReal}
     (h : ∃ᶠ g : ℕ in atTop, 0 < g ∧ c * (g : ENNReal) ≤ (N g : ENNReal)) :
     c ≤ iharaConstantOf N :=
-  le_iharaConstantOf_of_frequently_ratio_le N
+  Filter.le_limsup_of_frequently_le
     (h.mono fun _g hg => le_iharaRatio_of_mul_le N hg.1 hg.2)
 
 /-- **Monotonicity of the normalized ratio.** Let $N, M : \mathbb{N} \to \mathbb{N}$ and

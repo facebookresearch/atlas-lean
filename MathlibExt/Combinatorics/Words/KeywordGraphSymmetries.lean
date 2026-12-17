@@ -39,8 +39,8 @@ private theorem iso_of_involution {m n : ℕ}
         exact hne ((keywordSimpleMap_of_not_applicable b i x h).symm.trans hi)
       rw [← hi]
       exact step b i x ha
-    obtain ⟨hne, hstep⟩ := (keywordGraph_adj ..).mp h
-    apply (keywordGraph_adj ..).mpr
+    obtain ⟨hne, hstep⟩ := (SimpleGraph.fromRel_adj _ _ _).mp h
+    apply (SimpleGraph.fromRel_adj _ _ _).mpr
     refine ⟨inv.injective.ne hne, ?_⟩
     rcases hstep with ⟨i, hi⟩ | ⟨i, hi⟩
     · exact Or.inl (forward hne i hi)

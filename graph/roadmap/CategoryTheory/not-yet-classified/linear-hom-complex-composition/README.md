@@ -5,7 +5,7 @@
 - [Composition of cochains is a closed degree-zero map](linear-hom-complex-comp.md)
 - [Ι linear Hom Complex Comp](linear-hom-complex-comp-2.md)
 - [Linear Hom Complex Of Hom](linear-hom-complex-of-hom.md)
-- [Linear Hom Complex Of Hom f zero](linear-hom-complex-of-hom-f-zero.md)
+- [Degree component of a morphism out of a single-degree homological complex](linear-hom-complex-of-hom-f-zero.md)
 - [Linear Hom Complex Of Hom f zero apply](linear-hom-complex-of-hom-f-zero-apply.md)
 - [Linear Hom Complex Unit](linear-hom-complex-unit.md)
 - [Linear Hom Complex Unit def](linear-hom-complex-unit-def.md)

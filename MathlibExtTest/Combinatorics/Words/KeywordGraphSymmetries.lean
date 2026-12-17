@@ -20,7 +20,7 @@ private abbrev after := ![true, true, true, true, false]
 -- The same suffix substitution is an edge for the complemented keyword.
 example : (keywordGraph (fun t => !keyword t) 5).Adj before after := by
   rw [← (keywordGraph_neg_rev_seminegation keyword 5).1]
-  refine (keywordGraph_adj ..).mpr ⟨by decide, Or.inl ⟨1, ?_⟩⟩
+  refine (SimpleGraph.fromRel_adj _ _ _).mpr ⟨by decide, Or.inl ⟨1, ?_⟩⟩
   have applicable : KeywordApplicable keyword 1 before := ⟨by decide, Or.inl (by decide)⟩
   funext j
   rw [keywordSimpleMap_apply_of_applicable _ _ _ applicable]

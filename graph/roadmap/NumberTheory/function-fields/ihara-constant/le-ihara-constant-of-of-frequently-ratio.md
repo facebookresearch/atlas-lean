@@ -1,6 +1,5 @@
-# Lower bound for the Ihara constant from the normalized ratios
+# Lower bound on limit superior from frequent lower bounds
 
-Let
-$N : \mathbb{N} \to \mathbb{N}$, let $c \in [0, \infty]$, and for each $g \in \mathbb{N}$ let
-$r_N(g) \in [0, \infty]$ be the normalized ratio $N(g)/g$, with $r_N(0) = 0$. If $c \le r_N(g)$
-for infinitely many $g$, then $c \le \limsup_{g \to \infty} r_N(g)$, the Ihara constant of $N$.
+Let $\alpha$ be a type, $\beta$ a conditionally complete linear order, $f$ a filter on $\alpha$,
+$u \colon \alpha \to \beta$ a function that is eventually bounded above along $f$, and
+$a \in \beta$. If $a \le u(i)$ holds frequently along $f$, then $a \le \limsup_{f} u$.
