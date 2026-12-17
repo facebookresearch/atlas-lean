@@ -136,6 +136,7 @@ lemma clusterAdaptiveProjection_openAdj_of_explored
       G roots rho hx)]
   exact hxy.2
 
+omit [Fintype V] [DecidableEq V] in
 /-- If `P x` holds, and every `H`-edge from a vertex satisfying `P` is a `K`-edge whose other
 endpoint satisfies `P`, then every vertex `H`-reachable from `x` is `K`-reachable from `x`. -/
 private lemma reachable_of_adj_transfer {H K : SimpleGraph V} (P : V → Prop)

@@ -28,24 +28,26 @@ open Cslib.Language
 open scoped Computability
 
 /-- The one-letter-word language over `Bool` is denoted by a regular expression. -/
-example : ∃ r : RegularExpression Bool, r.matches' = ({w : List Bool | w.length = 1} : Language Bool) :=
-  IsRegular.exists_regex
+example : ∃ r : RegularExpression Bool,
+    ({w : List Bool | w.length = 1} : Language Bool) = r.matches' :=
+  IsRegular.iff_regex.mp
     ⟨Fin 3, inferInstance, (KleeneConverse.singletonDFA : DFA Bool (Fin 3)),
       KleeneConverse.singletonDFA_accepts⟩
 
 /-- The Kleene iff, applied to the one-letter-word language. -/
 example : (KleeneConverse.singletonDFA : DFA Bool (Fin 3)).accepts.IsRegular ↔
     ∃ r : RegularExpression Bool,
-      r.matches' = (KleeneConverse.singletonDFA : DFA Bool (Fin 3)).accepts :=
-  isRegular_iff_exists_regex
+      (KleeneConverse.singletonDFA : DFA Bool (Fin 3)).accepts = r.matches' :=
+  IsRegular.iff_regex
 
 /-- The regular expression for the one-letter-word language matches `[true]` but not
 `[]` or `[true, true]`. -/
 example : ∃ r : RegularExpression Bool, r.matches' = ({w : List Bool | w.length = 1} : Language Bool) ∧
     [true] ∈ r.matches' ∧ [] ∉ r.matches' ∧ [true, true] ∉ r.matches' := by
-  obtain ⟨r, hr⟩ := IsRegular.exists_regex
+  obtain ⟨r, hr⟩ := IsRegular.iff_regex.mp
     ⟨Fin 3, inferInstance, (KleeneConverse.singletonDFA : DFA Bool (Fin 3)),
       KleeneConverse.singletonDFA_accepts⟩
+  have hr : r.matches' = ({w : List Bool | w.length = 1} : Language Bool) := hr.symm
   refine ⟨r, hr, ?_, ?_, ?_⟩
   · rw [hr]
     change (1 : ℕ) = 1
@@ -74,7 +76,8 @@ private theorem oneLetterDA_language :
 
 example : ∃ r : RegularExpression Bool, r.matches' = language oneLetterDA ∧
     [true] ∈ r.matches' ∧ [] ∉ r.matches' ∧ [false, true] ∉ r.matches' := by
-  obtain ⟨r, hr⟩ := Cslib.Language.KleeneConverse.exists_regex_of_da oneLetterDA
+  obtain ⟨r, hr⟩ := NA.FinAcc.nfa_eq_regex oneLetterDA.toNAFinAcc
+  have hr : r.matches' = language oneLetterDA := hr.symm.trans DA.FinAcc.toNAFinAcc_language_eq
   refine ⟨r, hr, ?_, ?_, ?_⟩
   · rw [hr, oneLetterDA_language]
     change (1 : ℕ) = 1
@@ -119,7 +122,8 @@ private theorem branching_no_two (a b : Bool) : [a, b] ∉ language branchingOne
 
 example : ∃ r : RegularExpression Bool, r.matches' = language branchingOneLetter ∧
     [true] ∈ r.matches' ∧ [] ∉ r.matches' ∧ [false, true] ∉ r.matches' := by
-  obtain ⟨r, hr⟩ := Cslib.Language.KleeneConverse.exists_regex_of_na branchingOneLetter
+  obtain ⟨r, hr⟩ := NA.FinAcc.nfa_eq_regex branchingOneLetter
+  have hr : r.matches' = language branchingOneLetter := hr.symm
   exact ⟨r, hr, hr.symm ▸ branching_accepts true, hr.symm ▸ branching_no_nil,
     hr.symm ▸ branching_no_two false true⟩
 
@@ -129,15 +133,14 @@ private def emptyAlphabet : DA.FinAcc Unit Empty where
   accept := Set.univ
 
 example : ∃ r : RegularExpression Empty, r.matches' = language emptyAlphabet ∧ [] ∈ r.matches' := by
-  obtain ⟨r, hr⟩ := Cslib.Language.KleeneConverse.exists_regex_of_da emptyAlphabet
+  obtain ⟨r, hr⟩ := NA.FinAcc.nfa_eq_regex emptyAlphabet.toNAFinAcc
+  have hr : r.matches' = language emptyAlphabet := hr.symm.trans DA.FinAcc.toNAFinAcc_language_eq
   refine ⟨r, hr, ?_⟩
   rw [hr]
   trivial
 
 end CslibTest.Computability.Languages.KleeneConverse
 
-#print axioms Cslib.Language.KleeneConverse.exists_regex_of_da
-#print axioms Cslib.Language.KleeneConverse.exists_regex_of_na
-#print axioms Cslib.Language.IsRegular.exists_regex
-#print axioms Cslib.Language.isRegular_iff_exists_regex
+#print axioms Cslib.Automata.NA.FinAcc.nfa_eq_regex
+#print axioms Cslib.Language.IsRegular.iff_regex
 #print axioms Cslib.Language.exists_regular_not_regex

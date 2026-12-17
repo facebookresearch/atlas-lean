@@ -297,4 +297,77 @@ theorem incumbent_pruning {p a best : Alignment α} {px py xs ys : List α}
   refine ⟨h, fun hopt => le_antisymm (alignmentScore_le_nwScore _ _ _ _ _ hb) ?_⟩
   simpa only [← hopt] using h
 
+/-- Write $M$, $M_s$ and $G$ for positive match, negative mismatch and negative gap scores.
+At every partial alignment, the FOGSAA lower fitness estimate is no larger than the score of a
+feasible completion and bounds the optimum from below, while the upper estimate bounds every
+completion. Each node has at most three children. Their fitness updates are the exact match,
+mismatch and two gap cases; a match or a gap in the shorter suffix has maximal upper fitness.
+Strict same-cell dominance and an
+upper estimate no larger than a feasible incumbent safely prune the branch. The best-first search
+returns a valid alignment with both the Needleman–Wunsch table score and the optimal score.
+
+Source: A. Chakraborty and S. Bandyopadhyay, "FOGSAA: Fast Optimal Global Sequence Alignment
+Algorithm", Scientific Reports 3 (2013) 1746, equations (1)–(6), Lemmas 1–4, Corollary 1, and
+"Proof of Correctness of FOGSAA". -/
+theorem fitness_bounds_and_safe_pruning (hM : 0 < s.matchScore) (hMs : s.mismatch < 0)
+    (hG : s.gap < 0) (xs ys : List α) :
+    (∀ (p : Alignment α) (px py us vs : List α), IsAlignment p px py →
+      let t := fitness s (score s p) us.length vs.length
+      let best := score s p +
+        Cslib.Bioinformatics.Alignment.NeedlemanWunsch.nwTab s.subst s.gap us vs
+      IsAlignment (p ++ seed us vs) (px ++ us) (py ++ vs) ∧
+        t.2 ≤ score s (p ++ seed us vs) ∧
+        (∀ a : Alignment α, IsAlignment a us vs → score s (p ++ a) ≤ t.1) ∧
+        t.2 ≤ best ∧ best ≤ t.1) ∧
+    (∀ n : Node α, n.children.length ≤ 3) ∧
+    (∀ (n : Node α) (m : Move α), m ∈ moves n.left n.right →
+      let t := fitness s (score s n.prefix) n.left.length n.right.length
+      let wide := (t.1 + (2 * s.gap - s.matchScore), t.2 + (2 * s.gap - s.mismatch))
+      let k := extend n m
+      fitness s (score s k.prefix) k.left.length k.right.length = match m.1 with
+        | (some a, some b) => if a = b then (t.1, t.2 + (s.matchScore - s.mismatch))
+            else (t.1 + (s.mismatch - s.matchScore), t.2)
+        | (some _, none) => if n.right.length < n.left.length then t else wide
+        | (none, some _) => if n.left.length < n.right.length then t else wide
+        | (none, none) => t) ∧
+    (∀ (n : Node α) (m : Move α), m ∈ moves n.left n.right →
+      (match m.1 with
+        | (some a, some b) => a = b
+        | (some _, none) => n.right.length < n.left.length
+        | (none, some _) => n.left.length < n.right.length
+        | (none, none) => False) →
+      (extend n m).upper s = n.upper s ∧
+        ∀ k ∈ n.children, k.upper s ≤ (extend n m).upper s) ∧
+    (∀ (p q a : Alignment α) (px py us vs : List α), IsAlignment p px py →
+      IsAlignment q px py → IsAlignment a us vs → score s p < score s q →
+      IsAlignment (p ++ a) (px ++ us) (py ++ vs) ∧
+        score s (p ++ a) < nwScore s.subst s.gap (px ++ us) (py ++ vs)) ∧
+    (∀ (p a best : Alignment α) (px py us vs : List α), IsAlignment p px py →
+      IsAlignment a us vs → IsAlignment best (px ++ us) (py ++ vs) →
+      (fitness s (score s p) us.length vs.length).1 ≤ score s best →
+      IsAlignment (p ++ a) (px ++ us) (py ++ vs) ∧ score s (p ++ a) ≤ score s best ∧
+        (score s (p ++ a) = nwScore s.subst s.gap (px ++ us) (py ++ vs) →
+          score s best = nwScore s.subst s.gap (px ++ us) (py ++ vs))) ∧
+    IsAlignment (align s xs ys) xs ys ∧
+      score s (align s xs ys) =
+        Cslib.Bioinformatics.Alignment.NeedlemanWunsch.nwTab s.subst s.gap xs ys ∧
+      score s (align s xs ys) = nwScore s.subst s.gap xs ys := by
+  have hm : s.mismatch ≤ s.matchScore := by omega
+  have hg : 2 * s.gap ≤ s.matchScore := by omega
+  have hm' : s.mismatch < s.matchScore := by omega
+  have hg' : 2 * s.gap < s.matchScore := by omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, align_correct s hm hg xs ys⟩
+  · intro p px py us vs hp
+    exact completion_bounds s hp us vs hm hg
+  · rintro ⟨_, left, right⟩
+    cases left <;> cases right <;> simp [Node.children, moves]
+  · intro n m h
+    exact child_fitness s n m h
+  · intro n m h preferred
+    exact (preferred_iff_preserves_and_maximizes s hm' hg' n m h).mp preferred
+  · intro p q a px py us vs hp hq ha hbetter
+    exact dominated_completion_lt_nwScore s hp hq ha hbetter
+  · intro p a best px py us vs hp ha hb hcut
+    exact ⟨isAlignment_append hp ha, incumbent_pruning s hm hg ha hb hcut⟩
+
 end Cslib.Bioinformatics.Alignment.BranchAndBoundAlignmentBounds

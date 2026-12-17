@@ -96,13 +96,12 @@ lemma dualFace_incident_even (K : Set (Site 2)) (f : Site 2) :
     Even ((faceBoundaryGraph K).degree f) :=
   degree_faceBoundaryGraph_even K f
 
-lemma connCluster_dualFace_incident_even {K : Finset (Site 2)}
-    (_hK : IsConnectedCluster K) (f : Site 2) :
+lemma connCluster_dualFace_incident_even {K : Finset (Site 2)} (f : Site 2) :
     Even ((faceBoundaryGraph (↑K : Set (Site 2))).degree f) :=
   dualFace_incident_even (↑K : Set (Site 2)) f
 
 lemma connCluster_contour_edge_on_cycle {K : Finset (Site 2)}
-    (_hK : IsConnectedCluster K) {f g : Site 2}
+    {f g : Site 2}
     (hadj : (faceBoundaryGraph (↑K : Set (Site 2))).Adj f g) :
     ∃ (u : Site 2) (c : (faceBoundaryGraph (↑K : Set (Site 2))).Walk u u),
       c.IsCycle ∧ s(f, g) ∈ c.edges := by
@@ -122,7 +121,7 @@ lemma connCluster_evenContour_and_recovery {K : Finset (Site 2)}
     (∀ f : Site 2, Even ((faceBoundaryGraph (↑K : Set (Site 2))).degree f)) ∧
       (∀ x : Site 2, x ∈ (↑K : Set (Site 2)) ↔
         (latticeMinusBoundary (↑K : Set (Site 2))).Reachable (origin 2) x) :=
-  ⟨fun f => connCluster_dualFace_incident_even hK f,
+  ⟨fun f => connCluster_dualFace_incident_even (K := K) f,
     fun x => connectedCluster_eq_component hK x⟩
 
 /-! ## C. The singleton cluster -/
@@ -147,7 +146,7 @@ lemma singleton_origin_dualFace_incident_even :
         Even ((faceBoundaryGraph (↑({origin 2} : Finset (Site 2)) : Set (Site 2))).degree f))
       ∧ ∃ f g : Site 2,
         (faceBoundaryGraph (↑({origin 2} : Finset (Site 2)) : Set (Site 2))).Adj f g := by
-  refine ⟨fun f => connCluster_dualFace_incident_even singleton_origin_isConnectedCluster f, ?_⟩
+  refine ⟨fun f => connCluster_dualFace_incident_even (K := {origin 2}) f, ?_⟩
   have hadj : (faceBoundaryGraph (↑({origin 2} : Finset (Site 2)) : Set (Site 2))).Adj
       ![0, 0] ![0, (0 : ℤ) - 1] := by
     rw [faceBoundaryGraph_adj]

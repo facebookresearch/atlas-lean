@@ -334,7 +334,6 @@ def contactMultiplicity : ℕ := ∏ i : Fin r, G.order i
 equivalence group. -/
 def coefficient : ℚ := (contactMultiplicity G : ℚ) / (equivalenceOrder G beta H gamma : ℚ)
 
-theorem equivalenceOrder_pos : 0 < equivalenceOrder G beta H gamma := Fintype.card_pos
 theorem contactMultiplicity_pos : 0 < contactMultiplicity G :=
   Finset.prod_pos (fun i _ => G.positive i)
 

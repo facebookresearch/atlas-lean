@@ -76,6 +76,25 @@ mgf of Tropp, arXiv:1501.01571, §3.2. -/
 noncomputable def traceMgf (Y : Ω → Matrix n n 𝕜) (θ : ℝ) (ω : Ω) : ℝ :=
   RCLike.re (NormedSpace.exp (θ • Y ω)).trace
 
+omit [Nonempty n] in
+/-- **Markov step of the matrix Laplace transform method.** Let `μ` be a finite measure on a
+measurable space `Ω` and let `Y : Ω → Matrix n n 𝕜` be pointwise Hermitian, with `n` finite and
+having decidable equality and `𝕜` an `RCLike` field. For real `θ` and `t`, assume
+`traceMgf Y θ` is `μ`-integrable. If `exp (θ * t) ≤ traceMgf Y θ ω` for every `ω ∈ S`, then
+`μ.real S ≤ exp (-θ * t) * ∫ ω, traceMgf Y θ ω ∂μ`. -/
+private lemma measureReal_le_exp_mul_integral_traceMgf {μ : Measure Ω} [IsFiniteMeasure μ]
+    {Y : Ω → Matrix n n 𝕜} (hY : ∀ ω, (Y ω).IsHermitian) {θ : ℝ}
+    (hint : Integrable (traceMgf Y θ) μ) (t : ℝ) {S : Set Ω}
+    (hS : S ⊆ {ω | Real.exp (θ * t) ≤ traceMgf Y θ ω}) :
+    μ.real S ≤ Real.exp (-θ * t) * ∫ ω, traceMgf Y θ ω ∂μ := by
+  have hmarkov := mul_meas_ge_le_integral_of_nonneg
+    (Filter.Eventually.of_forall fun ω => (hY ω).re_trace_exp_nonneg θ) hint (Real.exp (θ * t))
+  calc μ.real S
+      ≤ μ.real {ω | Real.exp (θ * t) ≤ traceMgf Y θ ω} := measureReal_mono hS
+    _ ≤ Real.exp (-θ * t) * ∫ ω, traceMgf Y θ ω ∂μ := by
+        rw [neg_mul, Real.exp_neg, le_inv_mul_iff₀ (Real.exp_pos _)]
+        exact hmarkov
+
 /-- **Matrix Laplace transform method, upper tail** (Tropp, *An Introduction to Matrix
 Concentration Inequalities*, arXiv:1501.01571, Proposition 3.2.1, display (3.2.1)). Let `Y` be
 a random Hermitian matrix on a finite measure space, and let `θ > 0` be such that
@@ -85,20 +104,9 @@ theorem measureReal_le_lambdaMax_le {μ : Measure Ω} [IsFiniteMeasure μ]
     {Y : Ω → Matrix n n 𝕜} (hY : ∀ ω, (Y ω).IsHermitian) {θ : ℝ} (hθ : 0 < θ)
     (hint : Integrable (traceMgf Y θ) μ) (t : ℝ) :
     μ.real {ω | t ≤ (hY ω).lambdaMax} ≤ Real.exp (-θ * t) * ∫ ω, traceMgf Y θ ω ∂μ := by
-  have hsub : {ω | t ≤ (hY ω).lambdaMax} ⊆ {ω | Real.exp (θ * t) ≤ traceMgf Y θ ω} := by
-    intro ω hω
-    exact (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hω hθ.le)).trans
+  exact measureReal_le_exp_mul_integral_traceMgf hY hint t fun ω hω =>
+    (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hω hθ.le)).trans
       ((hY ω).exp_mul_lambdaMax_le_re_trace_exp θ)
-  have hmarkov := mul_meas_ge_le_integral_of_nonneg
-    (Filter.Eventually.of_forall fun ω => (hY ω).re_trace_exp_nonneg θ) hint (Real.exp (θ * t))
-  have hmono := measureReal_mono hsub (μ := μ)
-  calc μ.real {ω | t ≤ (hY ω).lambdaMax}
-      ≤ μ.real {ω | Real.exp (θ * t) ≤ traceMgf Y θ ω} := hmono
-    _ = Real.exp (-θ * t) * (Real.exp (θ * t) *
-          μ.real {ω | Real.exp (θ * t) ≤ traceMgf Y θ ω}) := by
-        rw [← mul_assoc, ← Real.exp_add]; simp
-    _ ≤ Real.exp (-θ * t) * ∫ ω, traceMgf Y θ ω ∂μ :=
-        mul_le_mul_of_nonneg_left hmarkov (Real.exp_pos _).le
 
 /-- **Matrix Laplace transform method, lower tail** (Tropp, arXiv:1501.01571,
 Proposition 3.2.1, display (3.2.2)). Let `Y` be a random Hermitian matrix on a finite measure
@@ -108,20 +116,9 @@ theorem measureReal_lambdaMin_le_le {μ : Measure Ω} [IsFiniteMeasure μ]
     {Y : Ω → Matrix n n 𝕜} (hY : ∀ ω, (Y ω).IsHermitian) {θ : ℝ} (hθ : θ < 0)
     (hint : Integrable (traceMgf Y θ) μ) (t : ℝ) :
     μ.real {ω | (hY ω).lambdaMin ≤ t} ≤ Real.exp (-θ * t) * ∫ ω, traceMgf Y θ ω ∂μ := by
-  have hsub : {ω | (hY ω).lambdaMin ≤ t} ⊆ {ω | Real.exp (θ * t) ≤ traceMgf Y θ ω} := by
-    intro ω hω
-    exact (Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left hω hθ.le)).trans
+  exact measureReal_le_exp_mul_integral_traceMgf hY hint t fun ω hω =>
+    (Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left hω hθ.le)).trans
       ((hY ω).exp_mul_lambdaMin_le_re_trace_exp θ)
-  have hmarkov := mul_meas_ge_le_integral_of_nonneg
-    (Filter.Eventually.of_forall fun ω => (hY ω).re_trace_exp_nonneg θ) hint (Real.exp (θ * t))
-  have hmono := measureReal_mono hsub (μ := μ)
-  calc μ.real {ω | (hY ω).lambdaMin ≤ t}
-      ≤ μ.real {ω | Real.exp (θ * t) ≤ traceMgf Y θ ω} := hmono
-    _ = Real.exp (-θ * t) * (Real.exp (θ * t) *
-          μ.real {ω | Real.exp (θ * t) ≤ traceMgf Y θ ω}) := by
-        rw [← mul_assoc, ← Real.exp_add]; simp
-    _ ≤ Real.exp (-θ * t) * ∫ ω, traceMgf Y θ ω ∂μ :=
-        mul_le_mul_of_nonneg_left hmarkov (Real.exp_pos _).le
 
 /-- **Matrix Laplace transform method, expectation bound** (Tropp, arXiv:1501.01571,
 Proposition 3.2.2, display (3.2.4)). Let `Y` be a random Hermitian matrix on a probability

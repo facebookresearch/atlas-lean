@@ -453,23 +453,44 @@ theorem numOddCycles_eq_card (X Y : V → V) :
   rw [numOddCycles, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 open Classical in
+/-- Let `V` be finite with decidable equality, let `X`, `Y`, `Z` be involutions of `V`, and let
+`p` and `q` be decidable predicates on the connected components of `breakpointGraph X Z` and
+`breakpointGraph Y Z`. Suppose that for every vertex whose `X ∪ Z` component avoids all changed
+vertices, `q` holds at its `Y ∪ Z` component iff `p` holds at its `X ∪ Z` component. Then the
+numbers of components satisfying `q` and `p` differ as the numbers of components meeting the
+changed vertices and satisfying `q` and `p` do. -/
+private theorem card_filter_components_add_card_touched_eq (hX : Function.Involutive X)
+    (hY : Function.Involutive Y) (hZ : Function.Involutive Z)
+    (p : (breakpointGraph X Z).ConnectedComponent → Prop) [DecidablePred p]
+    (q : (breakpointGraph Y Z).ConnectedComponent → Prop) [DecidablePred q]
+    (hpq : ∀ a ∈ avoidSet (breakpointGraph X Z) (changed X Y),
+      q ((breakpointGraph Y Z).connectedComponentMk a) ↔
+        p ((breakpointGraph X Z).connectedComponentMk a)) :
+    (Finset.univ.filter q).card +
+        (((changed X Y).image (breakpointGraph X Z).connectedComponentMk).filter p).card =
+      (Finset.univ.filter p).card +
+        (((changed X Y).image (breakpointGraph Y Z).connectedComponentMk).filter q).card := by
+  have h1 := card_filter_connectedComponent_eq (breakpointGraph X Z) (changed X Y) p
+  have h2 := card_filter_connectedComponent_eq (breakpointGraph Y Z) (changed X Y) q
+  rw [avoidSet_eq hX hY hZ, Finset.filter_congr hpq] at h2
+  have h3 := card_image_eq_card_image (s := (avoidSet (breakpointGraph X Z) (changed X Y)).filter
+      fun a => p ((breakpointGraph X Z).connectedComponentMk a))
+    (f := (breakpointGraph X Z).connectedComponentMk)
+    (g := (breakpointGraph Y Z).connectedComponentMk) fun a ha b _ => by
+      rw [ConnectedComponent.eq, ConnectedComponent.eq]
+      exact reachable_iff_of_avoid hX hY hZ (mem_avoidSet.1 (Finset.mem_filter.1 ha).1)
+  omega
+
+open Classical in
 -- The cycles of `X ∪ Z` and of `Y ∪ Z` that contain no changed vertex are the same, so the numbers
 -- of cycles differ as the numbers of cycles through changed vertices do.
 theorem numCycles_add_card_eq (hX : Function.Involutive X) (hY : Function.Involutive Y)
     (hZ : Function.Involutive Z) :
     numCycles Y Z + ((changed X Y).image (breakpointGraph X Z).connectedComponentMk).card =
       numCycles X Z + ((changed X Y).image (breakpointGraph Y Z).connectedComponentMk).card := by
-  have h1 := card_filter_connectedComponent_eq (breakpointGraph X Z) (changed X Y) fun _ => True
-  have h2 := card_filter_connectedComponent_eq (breakpointGraph Y Z) (changed X Y) fun _ => True
-  rw [avoidSet_eq hX hY hZ] at h2
-  simp only [Finset.filter_true] at h1 h2
-  have h3 : ((avoidSet (breakpointGraph X Z) (changed X Y)).image
-      (breakpointGraph X Z).connectedComponentMk).card =
-      ((avoidSet (breakpointGraph X Z) (changed X Y)).image
-        (breakpointGraph Y Z).connectedComponentMk).card :=
-    card_image_eq_card_image fun a ha b _ => by
-      rw [ConnectedComponent.eq, ConnectedComponent.eq]
-      exact reachable_iff_of_avoid hX hY hZ (mem_avoidSet.1 ha)
+  have h := card_filter_components_add_card_touched_eq hX hY hZ (fun _ => True) (fun _ => True)
+    fun _ _ => Iff.rfl
+  simp only [Finset.filter_true] at h
   rw [numCycles_eq_card, numCycles_eq_card]
   omega
 
@@ -480,27 +501,9 @@ theorem numOddCycles_add_card_eq (hX : Function.Involutive X) (hY : Function.Inv
         fun K => Odd (numBlackEdges X K)).card =
       numOddCycles X Z + (((changed X Y).image (breakpointGraph Y Z).connectedComponentMk).filter
         fun K => Odd (numBlackEdges Y K)).card := by
-  have h1 := card_filter_connectedComponent_eq (breakpointGraph X Z) (changed X Y)
-    fun K => Odd (numBlackEdges X K)
-  have h2 := card_filter_connectedComponent_eq (breakpointGraph Y Z) (changed X Y)
-    fun K => Odd (numBlackEdges Y K)
-  rw [avoidSet_eq hX hY hZ] at h2
-  have hf : ((avoidSet (breakpointGraph X Z) (changed X Y)).filter fun a =>
-      Odd (numBlackEdges Y ((breakpointGraph Y Z).connectedComponentMk a))) =
-      (avoidSet (breakpointGraph X Z) (changed X Y)).filter fun a =>
-        Odd (numBlackEdges X ((breakpointGraph X Z).connectedComponentMk a)) := by
-    refine Finset.filter_congr fun a ha => ?_
-    rw [numBlackEdges_eq_of_mem_avoidSet hX hY hZ ha]
-  rw [hf] at h2
-  have h3 : (((avoidSet (breakpointGraph X Z) (changed X Y)).filter fun a =>
-      Odd (numBlackEdges X ((breakpointGraph X Z).connectedComponentMk a))).image
-        (breakpointGraph X Z).connectedComponentMk).card =
-      (((avoidSet (breakpointGraph X Z) (changed X Y)).filter fun a =>
-      Odd (numBlackEdges X ((breakpointGraph X Z).connectedComponentMk a))).image
-        (breakpointGraph Y Z).connectedComponentMk).card :=
-    card_image_eq_card_image fun a ha b _ => by
-      rw [ConnectedComponent.eq, ConnectedComponent.eq]
-      exact reachable_iff_of_avoid hX hY hZ (mem_avoidSet.1 (Finset.mem_filter.1 ha).1)
+  have h := card_filter_components_add_card_touched_eq hX hY hZ
+    (fun K => Odd (numBlackEdges X K)) (fun K => Odd (numBlackEdges Y K)) fun a ha => by
+      rw [numBlackEdges_eq_of_mem_avoidSet hX hY hZ ha]
   rw [numOddCycles_eq_card, numOddCycles_eq_card]
   omega
 
@@ -533,17 +536,7 @@ private theorem sum_card_filter_eq (G : SimpleGraph V)
     (A : Finset G.ConnectedComponent) :
     ∑ K ∈ A, (Finset.univ.filter fun v => G.connectedComponentMk v = K).card =
       (Finset.univ.filter fun v => G.connectedComponentMk v ∈ A).card := by
-  rw [Finset.card_eq_sum_card_fiberwise
-    (s := Finset.univ.filter fun v => G.connectedComponentMk v ∈ A) (t := A)
-    (f := G.connectedComponentMk)
-    (fun v hv => Finset.mem_coe.2 (Finset.mem_filter.1 (Finset.mem_coe.1 hv)).2)]
-  refine Finset.sum_congr rfl fun K hK => ?_
-  congr 1
-  ext v
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · intro h; exact ⟨h ▸ hK, h⟩
-  · exact fun h => h.2
+  exact Finset.sum_card_fiberwise_eq_card_filter Finset.univ A G.connectedComponentMk
 
 open Classical in
 private theorem mem_image_changed_iff (G : SimpleGraph V) (D : Finset V) (a : V) :
@@ -557,31 +550,29 @@ private theorem mem_image_changed_iff (G : SimpleGraph V) (D : Finset V) (a : V)
     exact ⟨u, hu, (ConnectedComponent.eq.2 h).symm⟩
 
 open Classical in
+omit [DecidableEq V] in
+/-- Let `V` be finite, `X` a fixed-point-free involution of `V`, `Z : V → V` arbitrary, and `A` a
+finite set of connected components of `breakpointGraph X Z`. Then twice the total number of black
+edges of the components in `A` is the number of vertices whose component is in `A`. -/
+private theorem two_mul_sum_numBlackEdges (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
+    (A : Finset (breakpointGraph X Z).ConnectedComponent) :
+    2 * ∑ K ∈ A, numBlackEdges X K =
+      (Finset.univ.filter fun v => (breakpointGraph X Z).connectedComponentMk v ∈ A).card := by
+  rw [Finset.mul_sum]
+  simp_rw [two_mul_numBlackEdges hX hXf]
+  exact sum_card_filter_eq _ A
+
+open Classical in
 -- The cycles touched by a rearrangement carry as many black edges before as after it.
 theorem sum_numBlackEdges_eq (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
     (hY : Function.Involutive Y) (hYf : ∀ v, Y v ≠ v) (hZ : Function.Involutive Z) :
     ∑ K ∈ (changed X Y).image (breakpointGraph X Z).connectedComponentMk, numBlackEdges X K =
       ∑ K ∈ (changed X Y).image (breakpointGraph Y Z).connectedComponentMk, numBlackEdges Y K := by
-  have h1 : 2 * ∑ K ∈ (changed X Y).image (breakpointGraph X Z).connectedComponentMk,
-      numBlackEdges X K = (Finset.univ.filter fun a =>
-        a ∉ avoidSet (breakpointGraph X Z) (changed X Y)).card := by
-    rw [Finset.mul_sum]
-    simp_rw [two_mul_numBlackEdges hX hXf]
-    rw [sum_card_filter_eq]
-    congr 1
-    ext a
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact mem_image_changed_iff _ _ a
-  have h2 : 2 * ∑ K ∈ (changed X Y).image (breakpointGraph Y Z).connectedComponentMk,
-      numBlackEdges Y K = (Finset.univ.filter fun a =>
-        a ∉ avoidSet (breakpointGraph X Z) (changed X Y)).card := by
-    rw [Finset.mul_sum]
-    simp_rw [two_mul_numBlackEdges hY hYf]
-    rw [sum_card_filter_eq, ← avoidSet_eq hX hY hZ]
-    congr 1
-    ext a
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact mem_image_changed_iff _ _ a
+  have h1 := two_mul_sum_numBlackEdges hX hXf
+    ((changed X Y).image (breakpointGraph X Z).connectedComponentMk)
+  have h2 := two_mul_sum_numBlackEdges hY hYf
+    ((changed X Y).image (breakpointGraph Y Z).connectedComponentMk)
+  simp_rw [mem_image_changed_iff, avoidSet_eq hX hY hZ] at h1 h2
   omega
 
 open Classical in
@@ -694,11 +685,7 @@ open Classical in
 -- The black edges of all cycles of `X ∪ Z` are the `n` adjacencies of `X`.
 theorem sum_numBlackEdges (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v) :
     2 * ∑ K : (breakpointGraph X Z).ConnectedComponent, numBlackEdges X K = Fintype.card V := by
-  rw [Finset.mul_sum]
-  simp_rw [two_mul_numBlackEdges hX hXf]
-  rw [sum_card_filter_eq, ← Finset.card_univ]
-  congr 1
-  ext v
+  rw [two_mul_sum_numBlackEdges hX hXf]
   simp
 
 omit [Fintype V] [DecidableEq V] in

@@ -57,6 +57,14 @@ theorem twoPLPMF_coord_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
       = Real.sigmoid (a j * (θ - b j)) := by
   exact localIndepPMF_coord_sum _ _ _ _
 
+/-- The 2PL probability of response `y` to item `j` at ability `θ`, namely
+`σ(a j * (θ - b j))` if `y` is true and `1 - σ(a j * (θ - b j))` otherwise, is nonzero. -/
+private theorem item_prob_ne_zero {ι : Type*} (a b : ι → ℝ) (θ : ℝ) (y : Bool) (j : ι) :
+    (if y then Real.sigmoid (a j * (θ - b j)) else 1 - Real.sigmoid (a j * (θ - b j))) ≠ 0 := by
+  cases y
+  · exact ne_of_gt (sub_pos.mpr (Real.sigmoid_lt_one _))
+  · exact ne_of_gt (Real.sigmoid_pos _)
+
 theorem score_summand_hasDerivAt {ι : Type*}
     (a b : ι → ℝ) (θ : ℝ) (Y : ι → Bool) (j : ι) :
     HasDerivAt
@@ -70,19 +78,16 @@ theorem score_summand_hasDerivAt {ι : Type*}
         * a j) θ :=
     HasDerivAt.comp θ (h := fun t : ℝ => a j * (t - b j)) (h₂ := Real.sigmoid)
       (Real.hasDerivAt_sigmoid _) haff
+  have hne := item_prob_ne_zero a b θ (Y j) j
   by_cases hY : Y j = true
-  · simp only [ite_eq_left hY]
-    have hs0 : Real.sigmoid (a j * (θ - b j)) ≠ 0 :=
-      ne_of_gt (Real.sigmoid_pos _)
+  · simp only [ite_eq_left hY] at hne ⊢
     have hder : a j * (1 - Real.sigmoid (a j * (θ - b j)))
         = ((Real.sigmoid (a j * (θ - b j)) * (1 - Real.sigmoid (a j * (θ - b j))))
           * a j) / Real.sigmoid (a j * (θ - b j)) := by
       field_simp
     rw [hder]
-    exact hsig.log hs0
-  · simp only [ite_eq_right hY]
-    have hs1 : (1 : ℝ) - Real.sigmoid (a j * (θ - b j)) ≠ 0 :=
-      ne_of_gt (sub_pos.mpr (Real.sigmoid_lt_one _))
+    exact hsig.log hne
+  · simp only [ite_eq_right hY] at hne ⊢
     have hsub : HasDerivAt (fun t : ℝ => 1 - Real.sigmoid (a j * (t - b j)))
         (-((Real.sigmoid (a j * (θ - b j)) * (1 - Real.sigmoid (a j * (θ - b j))))
           * a j)) θ :=
@@ -93,7 +98,7 @@ theorem score_summand_hasDerivAt {ι : Type*}
       field_simp
       ring
     rw [hder]
-    exact hsub.log hs1
+    exact hsub.log hne
 
 end MathlibExt.Probability.Statistics.Measurement
 
@@ -130,16 +135,8 @@ theorem twoPL_logPMF_toReal_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
     Real.log ((twoPLPMF a b θ Y).toReal) =
       ∑ j, Real.log (if Y j then Real.sigmoid (a j * (θ - b j))
         else 1 - Real.sigmoid (a j * (θ - b j))) := by
-  have hne : ∀ j : ι, (if Y j then Real.sigmoid (a j * (θ - b j))
-      else 1 - Real.sigmoid (a j * (θ - b j))) ≠ 0 := by
-    intro j
-    by_cases hY : Y j = true
-    · simp only [ite_eq_left hY]
-      exact ne_of_gt (Real.sigmoid_pos _)
-    · simp only [ite_eq_right hY]
-      exact ne_of_gt (sub_pos.mpr (Real.sigmoid_lt_one _))
   rw [twoPLPMF_toReal]
-  exact Real.log_prod (fun j _ => hne j)
+  exact Real.log_prod (fun j _ => item_prob_ne_zero a b θ (Y j) j)
 
 /-- The derivative of the log of the 2PL pattern mass is the weighted residual sum. -/
 theorem twoPL_logPMF_hasDerivAt {ι : Type*} [Fintype ι] [DecidableEq ι]

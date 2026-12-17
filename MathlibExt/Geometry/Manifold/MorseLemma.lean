@@ -239,6 +239,16 @@ private noncomputable def morseCoeff {n : ℕ} (f : EuclideanSpace ℝ (Fin n) �
   fun i j => ∫ t in (0 : ℝ)..1,
     (1 - t) * fderiv ℝ (fderiv ℝ f) (t • x) (eVec j) (eVec i)
 
+/-- A continuous bilinear form `B` on `ℝⁿ` in coordinates:
+`B v w = ∑ i, ∑ j, w i * v j * B (eVec j) (eVec i)`. -/
+private lemma clm_clm_apply_expansion {n : ℕ}
+    (B : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
+    (v w : EuclideanSpace ℝ (Fin n)) :
+    B v w = ∑ i, ∑ j, (w i) * (v j) * B (eVec j) (eVec i) := by
+  refine (LinearMap.sum_repr_mul_repr_mul (PiLp.basisFun 2 ℝ (Fin n))
+    (PiLp.basisFun 2 ℝ (Fin n)) (B := B.toLinearMap₁₂.flip) w v).symm.trans ?_
+  simp [Finsupp.sum_fintype, mul_assoc]
+
 /-- Taylor formula with integral remainder at a critical point. -/
 private lemma morse_coeff_form {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℝ}
     (hf : ContDiff ℝ (⊤ : ℕ∞) f)
@@ -294,22 +304,6 @@ private lemma morse_coeff_form {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℝ
   have hk0' : fderiv ℝ f (0 : EuclideanSpace ℝ (Fin n)) x = 0 := by
     rw [hcrit]
     rfl
-  have hexpand : ∀ y : EuclideanSpace ℝ (Fin n),
-      fderiv ℝ (fderiv ℝ f) y x x
-        = ∑ i, ∑ j, (x i) * (x j) * fderiv ℝ (fderiv ℝ f) y (eVec j) (eVec i) := by
-    intro y
-    have e1 := clm_apply_expansion (fderiv ℝ (fderiv ℝ f) y x) x
-    have e2 : ∀ i : Fin n, fderiv ℝ (fderiv ℝ f) y x (eVec i)
-        = ∑ j, (x j) * fderiv ℝ (fderiv ℝ f) y (eVec j) (eVec i) := by
-      intro i
-      have e := clm_apply_expansion
-        ((fderiv ℝ (fderiv ℝ f) y).flip (eVec i)) x
-      simpa only [ContinuousLinearMap.flip_apply] using e
-    rw [e1]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [e2 i, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    ring
   have hcont_entry : ∀ i : Fin n, ∀ j : Fin n, Continuous (fun t : ℝ =>
       (1 - t) * fderiv ℝ (fderiv ℝ f) (t • x) (eVec j) (eVec i)) := by
     intro i j
@@ -331,7 +325,7 @@ private lemma morse_coeff_form {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℝ
           ((1 - t) * fderiv ℝ (fderiv ℝ f) (t • x) (eVec j) (eVec i)) := by
       refine intervalIntegral.integral_congr_ae
         (Filter.Eventually.of_forall fun t _ => ?_)
-      rw [hexpand (t • x)]
+      rw [clm_clm_apply_expansion (fderiv ℝ (fderiv ℝ f) (t • x)) x x]
       simp only [Finset.mul_sum]
       ring_nf
     have hInt_outer : ∀ i ∈ (Finset.univ : Finset (Fin n)),
@@ -515,19 +509,9 @@ private lemma morse_op_half {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (v w : EuclideanSpace ℝ (Fin n)) :
     ⟪morseOp f 0 v, w⟫
       = (1 / 2 : ℝ) * (fderiv ℝ (fderiv ℝ f) 0 v) w := by
-  have e1 := clm_apply_expansion (fderiv ℝ (fderiv ℝ f) 0 v) w
-  have e2 : ∀ i : Fin n, (fderiv ℝ (fderiv ℝ f)) 0 v (eVec i)
-      = ∑ j, (v j) * (fderiv ℝ (fderiv ℝ f)) 0 (eVec j) (eVec i) := by
-    intro i
-    have e := clm_apply_expansion
-      ((fderiv ℝ (fderiv ℝ f) 0).flip (eVec i)) v
-    simpa only [ContinuousLinearMap.flip_apply] using e
-  rw [morse_op_inner]
-  conv_rhs => rw [e1]
+  rw [morse_op_inner, clm_clm_apply_expansion (fderiv ℝ (fderiv ℝ f) 0) v w]
   simp only [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  conv_rhs => rw [e2 i, ← mul_assoc, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   rw [morse_coeff_zero]
   ring
 
@@ -586,6 +570,20 @@ private abbrev morseSignOp (k n : ℕ) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)) (morseSignMat k n)
 
+/-- The bilinear form of the sign operator: `⟪morseSignOp k n x, y⟫` is the sum of
+`x i * y i` over all coordinates, with sign `-1` for `i < k` and `+1` otherwise. -/
+private lemma morse_sign_inner (k n : ℕ) (x y : EuclideanSpace ℝ (Fin n)) :
+    ⟪morseSignOp k n x, y⟫
+      = ∑ i : Fin n, (if (i : ℕ) < k then (-1 : ℝ) else 1) * (x i) * (y i) := by
+  rw [real_inner_comm]
+  change ⟪y, (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ))
+    (morseSignMat k n) x⟫ = _
+  rw [Matrix.inner_toEuclideanCLM, morseSignMat]
+  unfold dotProduct
+  simp only [Matrix.mulVec_diagonal]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  ring
+
 private theorem morse_sign_props (k n : ℕ) :
     star (morseSignOp k n) = morseSignOp k n ∧
     morseSignOp k n * morseSignOp k n = 1 ∧
@@ -613,13 +611,8 @@ private theorem morse_sign_props (k n : ℕ) :
         (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)) (morseSignMat k n) = _
     rw [← map_mul, hsq, map_one]
   · intro z
-    rw [real_inner_comm]
-    change ⟪z, (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ))
-      (morseSignMat k n) z⟫ = _
-    rw [Matrix.inner_toEuclideanCLM]
-    rw [morseSignMat]
-    unfold morseQuadratic dotProduct
-    simp only [Matrix.mulVec_diagonal]
+    rw [morse_sign_inner]
+    unfold morseQuadratic
     refine Finset.sum_congr rfl fun i _ => ?_
     ring
 
@@ -833,18 +826,6 @@ private theorem morse_exists_diagonalizing {n : ℕ}
           Finset.sum_congr rfl fun i _ => e i
       _ = c • (∑ i, (Real.sqrt |lam (p i)| * ⟪b (p i), x⟫) • eVec i) :=
           (Finset.smul_sum).symm
-  have hsign_inner : ∀ (x y : EuclideanSpace ℝ (Fin n)),
-      ⟪morseSignOp k n x, y⟫
-        = ∑ i : Fin n, (if (i : ℕ) < k then (-1 : ℝ) else 1) * (x i) * (y i) := by
-    intro x y
-    rw [real_inner_comm]
-    change ⟪y, (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ))
-      (morseSignMat k n) x⟫ = _
-    rw [Matrix.inner_toEuclideanCLM, morseSignMat]
-    unfold dotProduct
-    simp only [Matrix.mulVec_diagonal]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    ring
   have hre : ∀ (v w : EuclideanSpace ℝ (Fin n)),
       (∑ m, lam m * ⟪b m, v⟫ * ⟪b m, w⟫)
         = ∑ i, lam (p i) * ⟪b (p i), v⟫ * ⟪b (p i), w⟫ := by
@@ -866,7 +847,7 @@ private theorem morse_exists_diagonalizing {n : ℕ}
     ⟨hLin.toContinuousLinearEquiv, fun x => rfl⟩
   refine ⟨k, hk, L, ?_⟩
   intro v w
-  rw [hA_expand v w, hsign_inner, hL v, hL w]
+  rw [hA_expand v w, morse_sign_inner, hL v, hL w]
   simp only [hLcoord]
   rw [hre v w]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -1112,31 +1093,21 @@ private theorem morse_sqrt_near_one {n : ℕ} :
           EuclideanSpace ℝ (Fin n)) := congrFun hcoeh _
     rw [hqX] at hbase
     exact hbase
+  have hunique : ∀ X ∈ h.target, ∀ Y ∈ h.source, Y * Y = X → Y = h.symm X := by
+    intro X _ Y hY hYY
+    have hqY : (h Y : EuclideanSpace ℝ (Fin n) →L[ℝ]
+        EuclideanSpace ℝ (Fin n)) = Y * Y := by simp [hcoeh]
+    have hYX : (h Y : EuclideanSpace ℝ (Fin n) →L[ℝ]
+        EuclideanSpace ℝ (Fin n)) = X := by rw [hqY]; exact hYY
+    have hbase := h.left_inv hY
+    rw [hYX] at hbase
+    exact hbase.symm
   refine ⟨h.target, h.symm, h.open_target, hmem1, hsymmS, hR1, hsq, ?_, ?_⟩
-  · refine ⟨h.source, h.open_source, hamem, ?_, ?_⟩
+  · refine ⟨h.source, h.open_source, hamem, ?_, hunique⟩
     · intro Y hY
       obtain ⟨X, hX, rfl⟩ := hY
       exact h.map_target hX
-    · intro X hX Y hY hYY
-      have hqY : (h Y : EuclideanSpace ℝ (Fin n) →L[ℝ]
-          EuclideanSpace ℝ (Fin n)) = Y * Y := by simp [hcoeh]
-      have hYX : (h Y : EuclideanSpace ℝ (Fin n) →L[ℝ]
-          EuclideanSpace ℝ (Fin n)) = X := by
-        rw [hqY]
-        exact hYY
-      have hbase := h.left_inv hY
-      rw [hYX] at hbase
-      exact hbase.symm
   · intro J _ hJJ
-    have hunique : ∀ X ∈ h.target, ∀ Y ∈ h.source, Y * Y = X → Y = h.symm X := by
-      intro X hX Y hY hYY
-      have hqY : (h Y : EuclideanSpace ℝ (Fin n) →L[ℝ]
-          EuclideanSpace ℝ (Fin n)) = Y * Y := by simp [hcoeh]
-      have hYX : (h Y : EuclideanSpace ℝ (Fin n) →L[ℝ]
-          EuclideanSpace ℝ (Fin n)) = X := by rw [hqY]; exact hYY
-      have hbase := h.left_inv hY
-      rw [hYX] at hbase
-      exact hbase.symm
     have hstar_cont : Continuous (fun A : EuclideanSpace ℝ (Fin n) →L[ℝ]
         EuclideanSpace ℝ (Fin n) => star A) := by
       have h2 : (fun A : EuclideanSpace ℝ (Fin n) →L[ℝ]

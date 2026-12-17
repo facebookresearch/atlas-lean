@@ -322,6 +322,11 @@ and `isothermal_work` assumes `0 < V₁` and `0 < V₂`. -/
 noncomputable def isothermalWorkOn (n R T V₁ V₂ : ℝ) : ℝ :=
   -(n * R * T * Real.log (V₂ / V₁))
 
+/-- Swapping numerator and denominator negates the logarithm: `log (a / b) = -log (b / a)`
+for all real `a` and `b`. -/
+private lemma log_div_swap (a b : ℝ) : Real.log (a / b) = -Real.log (b / a) := by
+  rw [← inv_div, Real.log_inv]
+
 /-- Reversible isothermal ideal-gas work done on the system.
 The ideal-gas equation and reversibility enter as the explicit integrand
 `-p dV` with `p = n * R * T / V` at constant `T`. Only the positive volumes are used: the
@@ -342,10 +347,7 @@ lemma isothermal_work (n R T V₁ V₂ : ℝ) (hV₁ : 0 < V₁) (hV₂ : 0 < V�
     have hsymm : (∫ V in V₁..V₂, -(idealGasP n R T V) ∂MeasureTheory.volume)
         = -(∫ V in V₂..V₁, -(idealGasP n R T V) ∂MeasureTheory.volume) :=
       intervalIntegral.integral_symm V₂ V₁
-    have hlog : Real.log (V₁ / V₂) = -Real.log (V₂ / V₁) := by
-      have hdiv : V₁ / V₂ = (V₂ / V₁)⁻¹ := (inv_div _ _).symm
-      rw [hdiv, Real.log_inv]
-    rw [hsymm, hfun, hbase, hlog]
+    rw [hsymm, hfun, hbase, log_div_swap V₁ V₂]
     simp only [isothermalWorkOn]
     ring
 
@@ -453,16 +455,13 @@ lemma adiabatic_invariant_ratio_T (T₁ T₂ V₁ V₂ Cv nR γ : ℝ)
     (hγ : γ - 1 = nR / Cv)
     (had : Cv * Real.log (T₂ / T₁) + nR * Real.log (V₂ / V₁) = 0) :
     T₂ / T₁ = (V₁ / V₂) ^ (γ - 1) := by
-  have hV21 : Real.log (V₂ / V₁) = -Real.log (V₁ / V₂) := by
-    have hdiv : V₂ / V₁ = (V₁ / V₂)⁻¹ := (inv_div _ _).symm
-    rw [hdiv, Real.log_inv]
   have hlogT : Real.log (T₂ / T₁) = (γ - 1) * Real.log (V₁ / V₂) := by
     have h1 : Cv * Real.log (T₂ / T₁) = -(nR * Real.log (V₂ / V₁)) := by
       linear_combination had
     have h2 : Real.log (T₂ / T₁) = (-(nR * Real.log (V₂ / V₁))) / Cv := by
       rw [← h1]
       field_simp
-    rw [h2, hV21, hγ]
+    rw [h2, log_div_swap V₂ V₁, hγ]
     ring
   have hTpos : 0 < T₂ / T₁ := div_pos hT₂ hT₁
   have hVpos : 0 < V₁ / V₂ := div_pos hV₁ hV₂
@@ -472,6 +471,14 @@ lemma adiabatic_invariant_ratio_T (T₁ T₂ V₁ V₂ Cv nR γ : ℝ)
     _ = Real.exp ((γ - 1) * Real.log (V₁ / V₂)) := by rw [hlogT]
     _ = (V₁ / V₂) ^ (γ - 1) := hrpow
 
+/-- For `a₁ ≠ 0`, `0 < V₁` and `0 < V₂`, the ratio form `a₂ / a₁ = (V₁ / V₂) ^ e` gives the
+invariant form `a₂ * V₂ ^ e = a₁ * V₁ ^ e`. -/
+private lemma mul_rpow_eq_of_div_eq_rpow (a₁ a₂ V₁ V₂ e : ℝ) (ha₁ : a₁ ≠ 0) (hV₁ : 0 < V₁)
+    (hV₂ : 0 < V₂) (h : a₂ / a₁ = (V₁ / V₂) ^ e) : a₂ * V₂ ^ e = a₁ * V₁ ^ e := by
+  rw [Real.div_rpow (le_of_lt hV₁) (le_of_lt hV₂) e,
+    div_eq_div_iff ha₁ (ne_of_gt (Real.rpow_pos_of_pos hV₂ e))] at h
+  linear_combination h
+
 /-- Reversible adiabatic invariant: for positive temperatures and volumes, `Cv ≠ 0`,
 `γ - 1 = nR / Cv` and `Cv * log (T₂ / T₁) + nR * log (V₂ / V₁) = 0`, `T * V ^ (γ - 1)` takes the
 same value at both states. -/
@@ -480,17 +487,9 @@ lemma adiabatic_invariant_TV (T₁ T₂ V₁ V₂ Cv nR γ : ℝ)
     (hCv : Cv ≠ 0)
     (hγ : γ - 1 = nR / Cv)
     (had : Cv * Real.log (T₂ / T₁) + nR * Real.log (V₂ / V₁) = 0) :
-    T₂ * V₂ ^ (γ - 1) = T₁ * V₁ ^ (γ - 1) := by
-  have hratio := adiabatic_invariant_ratio_T T₁ T₂ V₁ V₂ Cv nR γ
-    hT₁ hT₂ hV₁ hV₂ hCv hγ had
-  have hdiv : (V₁ / V₂) ^ (γ - 1) = V₁ ^ (γ - 1) / V₂ ^ (γ - 1) :=
-    Real.div_rpow (le_of_lt hV₁) (le_of_lt hV₂) (γ - 1)
-  have hT₁' : T₁ ≠ 0 := ne_of_gt hT₁
-  have hV₂r : V₂ ^ (γ - 1) ≠ 0 :=
-    ne_of_gt (Real.rpow_pos_of_pos hV₂ (γ - 1))
-  rw [hdiv] at hratio
-  field_simp at hratio ⊢
-  linear_combination hratio
+    T₂ * V₂ ^ (γ - 1) = T₁ * V₁ ^ (γ - 1) :=
+  mul_rpow_eq_of_div_eq_rpow T₁ T₂ V₁ V₂ (γ - 1) (ne_of_gt hT₁) hV₁ hV₂
+    (adiabatic_invariant_ratio_T T₁ T₂ V₁ V₂ Cv nR γ hT₁ hT₂ hV₁ hV₂ hCv hγ had)
 
 /-- Pressure ratio of the ideal-gas model `idealGasP n R` between two states with positive
 temperatures and volumes related by `Cv * log (T₂ / T₁) + k * log (V₂ / V₁) = 0` with
@@ -550,19 +549,14 @@ lemma idealGasP_mul_rpow_of_log_relation (n R T₁ T₂ V₁ V₂ Cv k γ : ℝ)
     (hγ : γ - 1 = k / Cv)
     (had : Cv * Real.log (T₂ / T₁) + k * Real.log (V₂ / V₁) = 0) :
     idealGasP n R T₂ V₂ * V₂ ^ γ = idealGasP n R T₁ V₁ * V₁ ^ γ := by
-  have hratio := idealGasP_ratio_of_log_relation n R T₁ T₂ V₁ V₂ Cv k γ
-    hn hR hT₁ hT₂ hV₁ hV₂ hCv hγ had
-  have hdiv : (V₁ / V₂) ^ γ = V₁ ^ γ / V₂ ^ γ :=
-    Real.div_rpow (le_of_lt hV₁) (le_of_lt hV₂) γ
   have hp₁ : idealGasP n R T₁ V₁ ≠ 0 := by
     have hpos : 0 < idealGasP n R T₁ V₁ := by
       simp only [idealGasP]
       exact div_pos (mul_pos (mul_pos hn hR) hT₁) hV₁
     exact ne_of_gt hpos
-  have hV₂r : V₂ ^ γ ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos hV₂ γ)
-  rw [hdiv] at hratio
-  field_simp at hratio ⊢
-  linear_combination hratio
+  exact mul_rpow_eq_of_div_eq_rpow (idealGasP n R T₁ V₁) (idealGasP n R T₂ V₂) V₁ V₂ γ
+    hp₁ hV₁ hV₂
+    (idealGasP_ratio_of_log_relation n R T₁ T₂ V₁ V₂ Cv k γ hn hR hT₁ hT₂ hV₁ hV₂ hCv hγ had)
 
 /-- Reversible adiabatic invariant: `p * V ^ γ` is constant across states of the ideal gas
 `idealGasP n R`. The relation `had`, which `adiabatic_path_integrated` gives with `nR = n * R`,
@@ -655,12 +649,7 @@ lemma irreversible_le_reversible (n R T V₁ V₂ p_ext : ℝ)
       (mul_nonneg (mul_nonneg (mul_nonneg (le_of_lt hn) (le_of_lt hR)) (le_of_lt hT))
         hlog_nonneg)
   have hlog_key : 1 - V₁ / V₂ ≤ Real.log (V₂ / V₁) := by
-    have h := Real.log_le_sub_one_of_pos (div_pos hV₁ hV₂)
-    have hinv : Real.log (V₁ / V₂) = -Real.log (V₂ / V₁) := by
-      have hdiv : V₁ / V₂ = (V₂ / V₁)⁻¹ := (inv_div _ _).symm
-      rw [hdiv, Real.log_inv]
-    rw [hinv] at h
-    linarith
+    simpa only [inv_div] using (Real.one_sub_inv_le_log_of_pos (div_pos hV₂ hV₁))
   rw [hirr, hrev]
   have h1 : p_ext * (V₂ - V₁) ≤ (n * R * T / V₂) * (V₂ - V₁) :=
     mul_le_mul_of_nonneg_right hadm (sub_nonneg.mpr hV)
