@@ -1818,11 +1818,6 @@ noncomputable def loewnerInitialJacobian
   Complex.exp
     (∫ s in (0 : Real)..t, loewnerInitialVariationalCoefficient W z s)
 
-theorem loewnerInitialJacobian_ne_zero
-    (W : Real -> Real) (t : Real) (z : Complex) :
-    loewnerInitialJacobian W t z ≠ 0 := by
-  exact Complex.exp_ne_zero _
-
 @[simp] theorem loewnerInitialJacobian_zero
     (W : Real -> Real) (z : Complex) :
     loewnerInitialJacobian W 0 z = 1 := by
@@ -2109,7 +2104,7 @@ theorem exists_loewnerMaximalMaps_hasDerivAt_ne_zero_of_localVariational
               hznext] with w hw
           exact loewnerMaximalMaps_flow hs hu hw
         refine ⟨loewnerInitialJacobian (fun r => W (s + r)) u y * c,
-          mul_ne_zero (loewnerInitialJacobian_ne_zero _ _ _) hc, ?_⟩
+          mul_ne_zero (Complex.exp_ne_zero _) hc, ?_⟩
         rw [hstepTime]
         exact hcomp.congr_of_eventuallyEq heq
   obtain ⟨c, hc, hderiv⟩ := hind n le_rfl

@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -175,6 +175,7 @@ private def cge (r k : ℕ) : ℕ := (Finset.univ.filter fun i => p i = r ∧ k 
 
 private def ceq (r k : ℕ) : ℕ := (Finset.univ.filter fun i => p i = r ∧ e i = k).card
 
+omit [DecidableEq ι] in
 private theorem prod_gcd_prime_pow (hp : ∀ i, (p i).Prime) (r : ℕ) (hr : r.Prime) (k : ℕ) :
     ∏ i, Nat.gcd (r ^ k) (p i ^ e i) = r ^ S p e r k := by
   unfold S
@@ -188,6 +189,7 @@ private theorem prod_gcd_prime_pow (hp : ∀ i, (p i).Prime) (r : ℕ) (hr : r.P
   · rw [ite_eq_right h, pow_zero]
     exact Nat.Coprime.pow _ _ ((Nat.coprime_primes hr (hp i)).mpr (Ne.symm h))
 
+omit [DecidableEq ι] in
 private theorem S_succ (r k : ℕ) : S p e r (k + 1) = S p e r k + cge p e r (k + 1) := by
   unfold S cge
   rw [Finset.card_filter, ← Finset.sum_add_distrib]

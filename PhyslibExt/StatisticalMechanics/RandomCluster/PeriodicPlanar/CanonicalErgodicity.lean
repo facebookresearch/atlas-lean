@@ -73,6 +73,7 @@ noncomputable def PeriodicGraph.bufferedEdgeWindow (P : PeriodicGraph V) (N : �
     Set (Sym2 V) :=
   Set.range (P.edgeIncl (P.bufferedRadius N))
 
+omit [Countable V] in
 lemma PeriodicGraph.bufferedEdgeWindow_mono (P : PeriodicGraph V) :
     Monotone P.bufferedEdgeWindow := by
   intro N M hNM e he
@@ -115,6 +116,7 @@ lemma PeriodicGraph.edgeIncl_range_mono (P : PeriodicGraph V)
       let yM : P.BufferedVertex M := P.bufferedVertexInclLE hNM y
       exact ⟨s(xM, yM), rfl⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.isClopen_eq_bufferedCylinder
     (P : PeriodicGraph V) (A : Set (ConfigSpace (Sym2 V))) (hA : IsClopen A) :
     ∃ (N : ℕ) (S : Set (ConfigSpace (Sym2 (P.BufferedVertex N)))),
@@ -137,6 +139,18 @@ lemma PeriodicGraph.isClopen_eq_bufferedCylinder
     exact hinc (P.monotone_extendEdge (P.bufferedRadius N) home) hmem
 
 /-! ## B. Product bounds for increasing and exterior events -/
+
+omit [Countable V] in
+/-- For a periodic graph `P` on a vertex type `V` with decidable equality and levels `N ≤ m`, the
+level-`m` buffered cylinder over the pullback of a level-`N` configuration event `S` along
+`bufferedRestrictLE` equals the level-`N` buffered cylinder over `S`. -/
+private lemma PeriodicGraph.bufferedCylinder_restrictLE (P : PeriodicGraph V) {N m : ℕ}
+    (hNm : N ≤ m) (S : Set (ConfigSpace (Sym2 (P.BufferedVertex N)))) :
+    P.bufferedCylinder m (P.bufferedRestrictLE hNm ⁻¹' S) = P.bufferedCylinder N S := by
+  change (P.bufferedRestrictLE hNm ∘ P.bufferedRestrict m) ⁻¹' S = P.bufferedRestrict N ⁻¹' S
+  congr 1
+  funext omega e
+  exact congrArg omega (P.edgeIncl_bufferedVertexInclLE hNm e)
 
 lemma PeriodicGraph.freeBufferedMeasure_inner_mul_exterior_le
     (P : PeriodicGraph V) {N m : ℕ} (hNm : N ≤ m)
@@ -194,14 +208,8 @@ lemma PeriodicGraph.freeBufferedMeasure_inner_mul_exterior_le
   have hBfull : cylinder (α := fun _ : Sym2 V => Bool) F S =
       P.bufferedCylinder m B :=
     P.fullCylinder_eq_bufferedCylinder m F S hrange
-  have hAfull : P.bufferedCylinder N A = P.bufferedCylinder m Aout := by
-    ext omega
-    simp only [PeriodicGraph.bufferedCylinder, Set.mem_preimage, Aout]
-    have hrestrict : P.bufferedRestrictLE hNm (P.bufferedRestrict m omega) =
-        P.bufferedRestrict N omega := by
-      funext e
-      exact congrArg omega (P.edgeIncl_bufferedVertexInclLE hNm e)
-    rw [hrestrict]
+  have hAfull : P.bufferedCylinder N A = P.bufferedCylinder m Aout :=
+    (P.bufferedCylinder_restrictLE hNm A).symm
   have hcross : P.bufferedCylinder N A ∩
       cylinder (α := fun _ : Sym2 V => Bool) F S =
       P.bufferedCylinder m (Aout ∩ B) := by
@@ -367,15 +375,8 @@ lemma PeriodicGraph.freeBufferedInfiniteVolume_tail_clopen_product_le
       P.bufferedRestrictLE hKN ⁻¹' T
     have hTN : IsIncreasing TN := fun omega eta home hmem =>
       hT (P.monotone_bufferedRestrictLE hKN home) hmem
-    have hevent : P.bufferedCylinder N TN = A := by
-      rw [hAT]
-      ext omega
-      simp only [PeriodicGraph.bufferedCylinder, Set.mem_preimage, TN]
-      have hrestrict : P.bufferedRestrictLE hKN (P.bufferedRestrict N omega) =
-          P.bufferedRestrict K omega := by
-        funext e
-        exact congrArg omega (P.edgeIncl_bufferedVertexInclLE hKN e)
-      rw [hrestrict]
+    have hevent : P.bufferedCylinder N TN = A :=
+      (P.bufferedCylinder_restrictLE hKN T).trans hAT.symm
     simpa only [hevent] using
       P.freeBufferedFinite_inner_mul_exterior_le N hp hp1 hq hTN (hs N)
   have hconv := P.freeBufferedMeasure_tendsto_cylinder K hp hp1 hq hT
@@ -491,6 +492,7 @@ lemma PeriodicGraph.mem_edgeVertexFinset_of_mem
   rw [PeriodicGraph.edgeVertexFinset, Finset.mem_biUnion]
   exact ⟨e, he, by simpa using hx⟩
 
+omit [Countable V] [DecidableEq V] in
 private lemma exists_finset_abs_bound
     (S : Finset V) (f : V → ℝ) :
     ∃ R : ℝ, 0 ≤ R ∧ ∀ x ∈ S, |f x| ≤ R := by
@@ -499,6 +501,7 @@ private lemma exists_finset_abs_bound
   intro x hx
   exact Finset.single_le_sum (fun y _ => abs_nonneg (f y)) hx
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.bufferedEdgeWindow_escape
     {P : PeriodicGraph V} (E : PeriodicPlaneEmbedding P)
     (F : Finset (Sym2 V)) (k : ℕ) :

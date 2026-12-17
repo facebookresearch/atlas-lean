@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 # Nonseparating planar continuum [OPG-37295]
 
+UnsolvedMath record `OPG-37295`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+
 Source: Open Problem Garden, node ID 37295,
 http://www.openproblemgarden.org/op/nonseparating_planar_continuum.
 -/

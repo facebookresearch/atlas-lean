@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/HomotopyCategory.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "dd7c9c7e1aa2d38a95f6d766d276c827a18b67c7a9d356d6211eb75547d1312f", "rationale": "Keep the general localization detection theorem. Prove its fibration case using Mathlib's FundamentalLemma and a covering homotopy to obtain a strict section, then use weak-equivalence stability under retracts. Use Mathlib's localization and quotient APIs directly instead of publishing aliases and convenience wrappers. The Arrow functor of any weak-equivalence localization is essentially surjective, using native cofibrant and fibrant resolutions and the fundamental lemma.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "f022081a994922cf181f3b94452574459361480cee070f7e423902f0b3281626"}
-  ]
-}
