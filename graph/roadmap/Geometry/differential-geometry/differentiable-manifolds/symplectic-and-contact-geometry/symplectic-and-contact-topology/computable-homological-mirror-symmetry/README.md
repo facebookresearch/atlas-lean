@@ -21,3 +21,7 @@ Builds on [Exact and wrapped Fukaya categories](../exact-and-wrapped-fukaya-cate
 - [Lekili–Polishchuk wrapped HMS for punctured surfaces and nodal stacky curves](lekili-polishchuk-hms-for-punctured-surfaces-and-nodal-curves.md)
 - [Bocklandt's noncommutative mirror symmetry for punctured surfaces via dimers](bocklandt-noncommutative-hms-for-punctured-surfaces-via-dimers.md)
 - [Sheridan's homological mirror symmetry for Calabi–Yau hypersurfaces](sheridan-hms-for-calabi-yau-hypersurfaces-via-pair-of-pants.md)
+- [Split-generation from a Dehn-twist product that reverses orientation](orientation-reversing-twist-generation.md)
+- [Split-generation from a Dehn-twist product isotopic to the identity](identity-twist-product-generation.md)
+- [The five pentagram lifts split-generate the genus-two Fukaya category](pentagram-lifts-split-generation.md)
+- [The skyscraper split-generates at an isolated hypersurface singularity](isolated-hypersurface-skyscraper-generation.md)
