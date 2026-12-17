@@ -12,7 +12,6 @@ public import Domains.Biology.PopulationGenetics.Diffusion.Sojourn
 public import MathlibExt.Analysis.ODE.GreenKernel
 public import MathlibExt.Analysis.SpecialFunctions.Dilog
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # How old is the most recent ancestor of two copies of an allele?
