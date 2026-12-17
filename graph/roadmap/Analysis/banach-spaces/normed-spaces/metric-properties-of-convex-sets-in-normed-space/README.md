@@ -1,4 +1,4 @@
-# Normed Convex Sets
+# Metric properties of convex sets in normed spaces
 
 - [A set between an open ball and its closure is convex in a strictly convex space](convex-of-ball-subset-of-subset-closure.md)
 - [Between the open unit ball and its closure, convexity fails for the max norm](exists-not-convex-of-ball-subset-of-subs.md)
