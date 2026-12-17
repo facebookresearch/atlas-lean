@@ -32,6 +32,9 @@ specialization of `Real.log_le_sub_one_of_pos`; the exponential bound is
 proved by monotonicity of `t ↦ 1 - t + t ^ 2 - exp (-t)` on `[0, ∞)`,
 using `Real.add_one_le_exp`.
 
+For nonnegative `t`, `log (1 + t)` is at most `t - t ^ 2 / 2 + t ^ 3 / 3`
+(`Real.log_one_add_le_cubic`): the difference has derivative `t ^ 3 / (1 + t) ≥ 0`.
+
 For $x>1$, we also show $\log x < (x-x^{-1})/2$ using `Real.self_lt_sinh_iff`, and on
 $[\ell, \infty)$ with $\ell > 0$ the logarithm is Lipschitz with constant $1/\ell$
 (`Real.abs_log_sub_log_le`).
@@ -134,6 +137,31 @@ theorem log_one_sub_bounds (x : ℝ) (hx0 : 0 < x) (hx : x < 1 / 2) :
     -x - x ^ 2 ≤ Real.log (1 - x) ∧ Real.log (1 - x) ≤ -x := by
   have h1x : (0 : ℝ) < 1 - x := by linarith
   exact ⟨neg_add_sq_le_log_one_sub x hx0 hx, log_one_sub_le_neg x h1x⟩
+
+/-- **Cubic upper bound for $\log(1 + t)$.** For every real number $t \ge 0$,
+$\log(1 + t) \le t - t^2/2 + t^3/3$. -/
+theorem log_one_add_le_cubic {t : ℝ} (ht : 0 ≤ t) :
+    Real.log (1 + t) ≤ t - t ^ 2 / 2 + t ^ 3 / 3 := by
+  let f : ℝ → ℝ := fun x => x - x ^ 2 / 2 + x ^ 3 / 3 - Real.log (1 + x)
+  have hD (x : ℝ) (hx : x ∈ Ici (0 : ℝ)) : HasDerivAt f (x ^ 3 / (1 + x)) x := by
+    have hx' : 0 < (1 : ℝ) + x := add_pos_of_pos_of_nonneg one_pos hx
+    have hlog := ((hasDerivAt_id x).const_add (1 : ℝ)).log (by simpa using hx'.ne')
+    have hpoly := ((hasDerivAt_id x).sub ((hasDerivAt_pow 2 x).div_const 2)).add
+      ((hasDerivAt_pow 3 x).div_const 3)
+    convert hpoly.sub hlog using 1
+    · rfl
+    · simp only [id_eq, Nat.reduceSub, Nat.cast_ofNat, pow_one]
+      field_simp [hx'.ne']
+      ring
+  have hmono : MonotoneOn f (Ici 0) :=
+    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+      (fun x hx => (hD x hx).continuousAt.continuousWithinAt)
+      (fun x hx => (hD x (interior_subset hx)).hasDerivWithinAt)
+      (fun x hx => by have hx0 : (0 : ℝ) ≤ x := interior_subset hx; positivity)
+  have h := hmono (by norm_num : (0 : ℝ) ∈ Ici 0) ht ht
+  dsimp [f] at h
+  norm_num at h
+  linarith
 
 /-- **Quadratic upper bound for $e^{-x}$.** For every real number $x \ge 0$,
 $e^{-x} \le 1 - x + x^2$. -/

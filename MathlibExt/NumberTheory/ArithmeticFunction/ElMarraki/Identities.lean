@@ -32,6 +32,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
 
 /-!
 # Core identities and analytic estimates for El Marraki (1995)
@@ -1015,44 +1016,6 @@ private lemma log_one_add_ge_quad {t : ℝ} (ht : 0 ≤ t) :
   simp only [g, add_zero, Real.log_one, sub_zero, zero_pow (by norm_num : 2 ≠ 0), zero_div] at h0
   linarith
 
-private lemma log_one_add_le_cubic {t : ℝ} (ht : 0 ≤ t) :
-    Real.log (1 + t) ≤ t - t ^ 2 / 2 + t ^ 3 / 3 := by
-  let g : ℝ → ℝ := fun u => (u - u ^ 2 / 2 + u ^ 3 / 3) - Real.log (1 + u)
-  have hder : ∀ u : ℝ, 0 < u → HasDerivAt g (1 - u + u ^ 2 - 1 / (1 + u)) u := by
-    intro u hu0
-    have h1 : HasDerivAt (fun x : ℝ => Real.log (1 + x)) (1 / (1 + u)) u := by
-      have hadd : HasDerivAt (fun x : ℝ => 1 + x) 1 u := (hasDerivAt_id u).const_add 1
-      have hcomp := (Real.hasDerivAt_log (by linarith : (1 + u) ≠ 0)).comp u hadd
-      exact hcomp.congr_deriv (by simp [one_div])
-    have h2 : HasDerivAt (fun x : ℝ => x - x ^ 2 / 2 + x ^ 3 / 3) (1 - u + u ^ 2) u := by
-      have hp2 : HasDerivAt (fun x : ℝ => x ^ 2 / 2) u u := by
-        simpa [mul_comm] using (hasDerivAt_pow 2 u).div_const 2
-      have hp3 : HasDerivAt (fun x : ℝ => x ^ 3 / 3) (u ^ 2) u := by
-        have := (hasDerivAt_pow 3 u).div_const 3
-        convert this using 1; ring
-      exact ((hasDerivAt_id u).sub hp2).add hp3
-    exact h2.sub h1
-  have hmono : MonotoneOn g (Set.Ici 0) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici 0) ?_ ?_ ?_
-    · refine ContinuousOn.sub (by fun_prop) ?_
-      intro u hu
-      have hu0 : 0 ≤ u := Set.mem_Ici.mp hu
-      have hcont : ContinuousAt (fun x : ℝ => Real.log (1 + x)) u :=
-        (Real.continuousAt_log (by linarith)).comp (continuousAt_const.add continuousAt_id)
-      exact hcont.continuousWithinAt
-    · intro u hu
-      exact (hder u (by simpa [interior_Ici] using hu)).differentiableAt.differentiableWithinAt
-    · intro u hu
-      have hu0 : 0 < u := by simpa [interior_Ici] using hu
-      rw [(hder u hu0).deriv]
-      have hpos : 0 < 1 + u := by linarith
-      rw [sub_nonneg, div_le_iff₀ hpos]
-      nlinarith [sq_nonneg u]
-  have h0 := hmono (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht) ht
-  simp only [g, add_zero, Real.log_one, sub_zero, zero_pow (by norm_num : 2 ≠ 0),
-    zero_pow (by norm_num : 3 ≠ 0), zero_div, add_zero] at h0
-  linarith
-
 private lemma log_1600_gt : 7.368 < Real.log 1600 := by
   have heq : (1600 : ℝ) = 2 ^ 10 * (1 + 1 / 4 : ℝ) ^ 2 := by norm_num
   rw [heq, Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow]
@@ -1676,7 +1639,7 @@ private lemma log_3600_bounds : 8.18860 < Real.log 3600 ∧ Real.log 3600 < 8.18
   have h2lo := Real.log_two_gt_d9
   have h2hi := Real.log_two_lt_d9
   have hq := log_one_add_ge_quad (by norm_num : (0 : ℝ) ≤ 31 / 225)
-  have hc := log_one_add_le_cubic (by norm_num : (0 : ℝ) ≤ 31 / 225)
+  have hc := Real.log_one_add_le_cubic (by norm_num : (0 : ℝ) ≤ 31 / 225)
   push_cast
   constructor <;> linarith
 
