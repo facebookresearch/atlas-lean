@@ -16,7 +16,7 @@ holds, with equality if and only if $X \sim \mathcal{N}(0, P)$. The bound uses t
 
 ## Expansion
 
-- Define the differential entropy of a real random variable $X$ with Lebesgue density $f$ as $h(X) = -\int f \log f$, with $0 \log 0 = 0$ and a logarithm of a fixed base, defined when $\int \max(0, -f \log f) < \infty$ and then valued in $[-\infty, \infty)$ (Polyanskiy–Wu, 2025, Definition 2.6 and the warning after (2.18)).
+- Define the differential entropy of a real random variable $X$ by $h(X)=-D(P_X\lVert\mathrm{Leb})$, the negative of the divergence of its law from Lebesgue measure; for $X$ with Lebesgue density $f$ this is $\mathbb E\log\frac{1}{f(X)}$, and it is $-\infty$ when $X$ has no density (Polyanskiy–Wu, 2025, Definition 2.6).
 
 ## Related topics
 

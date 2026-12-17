@@ -27,6 +27,7 @@ $$
 
 ## Expansion
 
+- Prove that if $P \ll Q$ and $\log \frac{dP}{dQ}$ is $P$-integrable, then $\int_\Omega \log \frac{dP}{dQ}\,dP=\int_\Omega \frac{dP}{dQ}\log \frac{dP}{dQ}\,dQ$ (Polyanskiy–Wu, 2025, Lemma 2.5, (2.11) with $R=P$).
 - Prove that for $P \ll Q$ and $r = \frac{dP}{dQ}$, equality in [Jensen's inequality](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md) applied under $Q$ to the strictly convex function $\varphi(x) = x \log x$ on $[0, \infty)$, with $\varphi(0) = 0$, occurs if and only if $r = 1$ $Q$-[almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md) (used without proof in Polyanskiy–Wu, 2025, proof of Theorem 2.3).
 
 ## Related topics
