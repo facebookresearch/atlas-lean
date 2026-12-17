@@ -1,0 +1,30 @@
+# Every solution of the Blasius problem has $f''(0) > 0$
+
+On any interval $[0, T)$, a solution of the Blasius equation with $f(0) = f'(0) = 0$ and $f''(0) \le 0$ is either identically zero or concave and negative away from the origin; so a solution on the whole half-line whose derivative tends to a positive limit has $f''(0) > 0$.
+
+Let $0 < T \le \infty$ and let $f : [0, T) \to \mathbb{R}$ be three times differentiable, with one-sided derivatives at $0$, such that
+
+$$
+f''' + \tfrac12 f f'' = 0 \ \text{on } [0, T), \qquad f(0) = 0, \quad f'(0) = 0.
+$$
+
+**Lemma.**
+
+1. If $f''(0) = 0$, then $f(\eta) = 0$ for every $\eta \in [0, T)$.
+2. If $f''(0) < 0$, then $f''(\eta) < 0$ for every $\eta \in [0, T)$ and $f(\eta) < 0$ for every $\eta \in (0, T)$.
+
+Consequently, if $T = \infty$ and $f'(\eta)$ tends to a limit $\beta > 0$ as $\eta \to \infty$, then $f''(0) > 0$. In particular every solution of the Blasius boundary-value problem, the case $T = \infty$ and $\beta = 1$, has $f''(0) > 0$.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+- [Picard–Lindelöf theorem with an explicit existence interval](../../../Analysis/ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md): uniqueness for the first-order system satisfied by $(f, f', f'')$, which gives item 1 because the zero function solves the problem.
+- [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): $f''(\eta) \exp\big(\frac12 \int_0^\eta f\big)$ has derivative zero, so $f''(\eta)$ has the sign of $f''(0)$.
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): the signs of $f'$ and $f$ in item 2 and in the consequence.
+
+## Sources
+
+- G. Andrzejczak, M. Nockowska-Rosiak and B. Przeradzki, A note on Blasius type boundary value problems, *Opuscula Mathematica* 33 (2013) 5–17, [doi.org](https://doi.org/10.7494/OpMath.2013.33.1.5), for the equation $x''' + c x^p x'' = 0$ with $p = 1$ and $c = \tfrac12$: Section 2, first paragraph, p. 6 (a negative second derivative at the origin gives a solution that is concave and negative wherever it is defined and cannot solve their problem (1.1), whose limiting slope is positive; a zero one gives the zero solution), and the proof of Lemma 2.1, pp. 6–7 (its argument that the second derivative never vanishes applies whenever the second derivative at the origin is not zero).

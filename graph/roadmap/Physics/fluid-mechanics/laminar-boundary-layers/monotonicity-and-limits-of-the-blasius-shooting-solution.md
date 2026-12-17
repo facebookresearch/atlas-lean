@@ -1,0 +1,37 @@
+# Monotonicity and limits of the Blasius shooting solution
+
+For $a > 0$, the solution of the Blasius equation with $f(0) = f'(0) = 0$ and $f''(0) = a$ has a derivative $f'$ that increases to a finite positive limit and a second derivative $f''$ that decreases to zero.
+
+For $a > 0$, let $f_a : [0, \infty) \to \mathbb{R}$ be the solution of the shooting problem
+
+$$
+f''' + \tfrac12 f f'' = 0, \qquad f(0) = 0, \quad f'(0) = 0, \quad f''(0) = a,
+$$
+
+which exists on the whole half-line and is unique ([Global solution of the Blasius shooting problem](global-solution-of-the-blasius-shooting-problem.md)).
+
+**Theorem.** Let $a > 0$.
+
+1. $f_a'''(\eta) < 0$ for every $\eta > 0$, so $f_a''$ is strictly decreasing on $[0, \infty)$, and $f_a''(\eta) \to 0$ as $\eta \to \infty$.
+2. $f_a'$ is strictly increasing on $[0, \infty)$ and has a finite positive limit
+
+    $$
+    h(a) = \lim_{\eta \to \infty} f_a'(\eta), \qquad 0 < h(a) < \infty,
+    $$
+
+    so that $0 \le f_a'(\eta) < h(a)$ for every $\eta \ge 0$.
+3. $f_a(\eta) \to \infty$ as $\eta \to \infty$.
+
+## Depends on
+
+- [Global solution of the Blasius shooting problem](global-solution-of-the-blasius-shooting-problem.md)
+
+## Proof depends on
+
+- [Global solution of the Blasius shooting problem](global-solution-of-the-blasius-shooting-problem.md): the positivity of $f_a$, $f_a'$ and $f_a''$ away from the origin, and the formula for $f_a''$, which bounds $f_a'$ once $\frac12 f_a > 1$.
+- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): that bound on $f_a'$, by integrating the formula for $f_a''$.
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): the strict monotonicity in items 1 and 2, the growth of $f_a$ in item 3, and, applied to $f_a''$ on $[\eta, \eta + 1]$ once its limit is known to exist, the contradiction showing that this limit is $0$. The limits of $f_a''$, which is decreasing and positive, and of $f_a'$, which is increasing and bounded, exist because bounded monotone functions converge (`tendsto_atTop_ciInf` and `tendsto_atTop_ciSup` in Mathlib).
+
+## Sources
+
+- G. Andrzejczak, M. Nockowska-Rosiak and B. Przeradzki, A note on Blasius type boundary value problems, *Opuscula Mathematica* 33 (2013) 5–17, [doi.org](https://doi.org/10.7494/OpMath.2013.33.1.5), Section 2, Lemma 2.2 with its proof and the bound (2.6), pp. 7–8, for the equation $x''' + c x^p x'' = 0$ with $p = 1$ and $c = \tfrac12$; the bound $x_a' < h(a)$ also underlies the function $v_a$ on $[0, h(a)^2)$ that they introduce for Theorem 3.2 (pp. 11–12).

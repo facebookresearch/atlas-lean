@@ -1,0 +1,42 @@
+# Global solution of the Blasius shooting problem
+
+For every $a > 0$, the Blasius equation with $f(0) = f'(0) = 0$ and $f''(0) = a$ has exactly one solution. It is defined on the whole half-line $[0, \infty)$, where $f''$ is positive, and $f$ and $f'$ are positive away from the origin.
+
+For a real number $a$, the **Blasius shooting problem** with parameter $a$ is the initial-value problem
+
+$$
+f''' + \tfrac12 f f'' = 0, \qquad f(0) = 0, \quad f'(0) = 0, \quad f''(0) = a.
+$$
+
+A solution on an interval $[0, T)$, where $0 < T \le \infty$, is a three times differentiable function $f : [0, T) \to \mathbb{R}$, with one-sided derivatives at $0$, that satisfies the equation at every point of $[0, T)$ and the three initial conditions.
+
+**Theorem.** Let $a > 0$.
+
+1. The shooting problem with parameter $a$ has a solution $f_a$ on $[0, \infty)$, and every solution on an interval $[0, T)$ is the restriction of $f_a$ to $[0, T)$.
+2. For every $\eta \ge 0$,
+
+    $$
+    f_a''(\eta) = a \exp\Big(-\frac12 \int_0^\eta f_a(s)\,ds\Big).
+    $$
+
+3. For every $\eta > 0$,
+
+    $$
+    0 < f_a(\eta) < \tfrac12 a\eta^2, \qquad 0 < f_a'(\eta) < a\eta, \qquad 0 < f_a''(\eta) < a.
+    $$
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+- [Picard–Lindelöf theorem with an explicit existence interval](../../../Analysis/ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md): local existence and uniqueness for the first-order system satisfied by $(f, f', f'')$, whose right-hand side is polynomial.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): the bounds of item 3 keep $(f_a, f_a', f_a'')$ in a compact set over every bounded time interval, so the maximal solution is defined on all of $[0, \infty)$.
+- [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): item 2, since $f_a''(\eta) \exp\big(\frac12 \int_0^\eta f_a\big)$ has derivative zero.
+- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrating item 2 twice gives the bounds of item 3.
+
+## Sources
+
+- G. Andrzejczak, M. Nockowska-Rosiak and B. Przeradzki, A note on Blasius type boundary value problems, *Opuscula Mathematica* 33 (2013) 5–17, [doi.org](https://doi.org/10.7494/OpMath.2013.33.1.5), Section 2, the definition of $x_a$ (p. 6) and Lemma 2.1 with its proof, eqs. (2.1)–(2.3) and the a priori estimates that follow them (pp. 6–7), for the equation $x''' + c x^p x'' = 0$ with $p = 1$ and $c = \tfrac12$.
+- H. Weyl, Concerning the differential equations of some boundary layer problems, *Proceedings of the National Academy of Sciences of the United States of America* 27 (1941) 578–583, [doi.org](https://doi.org/10.1073/pnas.27.12.578), Section I, pp. 579–580: for the equation $w''' + 2ww'' = 0$ and second derivative $1$ at the origin, the integral equation for the second derivative and its solution on the whole half-line by successive approximations.
