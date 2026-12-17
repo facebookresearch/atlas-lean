@@ -11,3 +11,4 @@
 - [The top differential line of a smooth group scheme](top-differential-line-of-a-smooth-group-scheme.md)
 - [A semi-abelian model gives the relative identity component of the Néron model](semi-abelian-model-and-neron-identity-component.md)
 - [Base change of the Néron identity component in semistable reduction](neron-identity-component-base-change.md)
+- [Orthogonal abelian subvariety and the addition isogeny](../gaudron-r-mond-isogeny-estimate/period-theorem-proof/orthogonal-abelian-subvariety.md)
