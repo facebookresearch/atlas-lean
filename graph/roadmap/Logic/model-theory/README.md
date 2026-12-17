@@ -22,6 +22,10 @@ Relations between formal theories and their structures: first-order languages of
 - [Compactness theorem for first-order logic](compactness-theorem-for-first-order-logic.md)
 - [Upward Löwenheim–Skolem theorem](upward-lowenheim-skolem-theorem.md)
 - [A CH obstruction at the countable Hanf threshold](ch-hanf-categoricity-threshold-obstruction.md)
+- [Homogeneous relational structures](homogeneous-relational-structure.md)
+- [Finitely bounded relational structures](finitely-bounded-relational-structure.md)
+- [The polymorphism clone of a relational structure](polymorphism-clone.md)
+- [Model-complete cores of ω-categorical structures](omega-categorical-model-complete-core.md)
 
 ## [Koenigsmann's question on fields elementarily equivalent to the rationals to Elementary equivalence of wreath products](part-01/README.md)
 

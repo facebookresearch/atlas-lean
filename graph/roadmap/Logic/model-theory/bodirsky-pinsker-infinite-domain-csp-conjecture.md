@@ -13,8 +13,12 @@ Here the pseudo-Siggers identity on $\mathrm{Pol}(\mathcal{A})$ asks for a $6$-a
 
 ## Depends on
 
+
 - [The complexity class P](../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
 - [The complexity class NP](../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
+- [Homogeneous relational structures](homogeneous-relational-structure.md)
+- [Finitely bounded relational structures](finitely-bounded-relational-structure.md)
+- [The polymorphism clone of a relational structure](polymorphism-clone.md)
 
 ## Proof depends on
 
@@ -22,7 +26,9 @@ None.
 
 ## Expansion
 
-This node states an open conjecture rather than a proved theorem. A good expansion adds separate pages for: homogeneous and $\omega$-categorical relational structures, Fraïssé limits, finite boundedness, polymorphisms and $\mathrm{Pol}(\mathcal{A})$ for $\omega$-categorical templates, pp-constructibility and model-complete cores, the Barto–Pinsker equivalence between non-pp-constructibility of $K_3$ and the pseudo-Siggers identity, and confirmed special cases such as temporal CSPs, graph-SAT problems, homogeneous graphs, and MMSNP. This page stays a conjecture until a settling source resolves it.
+The definitions of homogeneity, finite boundedness, and the polymorphism clone apply to the templates in the conjecture. The [model-complete core definition](omega-categorical-model-complete-core.md) gives the orbit-preservation condition in the $\omega$-categorical setting. The remaining foundational topics are a standalone treatment of $\omega$-categorical relational structures, Fraïssé limits, and pp-constructibility.
+
+The algebraic step is the Barto–Pinsker implication from failure to pp-construct $K_3$ to satisfaction of the pseudo-Siggers identity, together with the converse on $\omega$-categorical model-complete cores. Separate special-case results are the classifications for temporal CSPs, Graph-SAT, CSPs of reducts of homogeneous graphs, and MMSNP. These restricted classifications do not settle the polynomial-time tractability implication for the full class of templates in the conjecture.
 
 ## What would settle it
 
