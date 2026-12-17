@@ -26,54 +26,6 @@ namespace MetaMathlibExt
 
 namespace GutkovskiyFloor
 
-private theorem le_succ (k : ℕ) : gutkovskiy k ≤ gutkovskiy (k + 1) := by
-  have h := gutkovskiy_eq_two_mul_sum_mod_two_add k
-  have h' := gutkovskiy_eq_two_mul_sum_mod_two_add (k + 1)
-  rw [Finset.sum_range_succ] at h'
-  omega
-
--- Starting from the even value at t = 2k + g(k), the next two recurrence
--- calls both read g(k).
-private theorem at_digit_of_even (k : ℕ)
-    (h : gutkovskiy (2 * k + gutkovskiy k) = 2 * k) (d : ℕ) (hd : d ≤ 2) :
-    gutkovskiy (2 * k + gutkovskiy k + d) = 2 * k + d := by
-  let t := 2 * k + gutkovskiy k
-  change gutkovskiy t = 2 * k at h
-  have h₁ : gutkovskiy (t + 1) = 2 * k + 1 := by
-    rw [gutkovskiy_succ, h, Nat.mul_div_cancel_left _ (by decide : 0 < 2)]
-    dsimp [t]
-    omega
-  have h₂ : gutkovskiy (t + 2) = 2 * k + 2 := by
-    rw [gutkovskiy_succ (t + 1), h₁, show (2 * k + 1) / 2 = k by omega]
-    dsimp [t]
-    omega
-  rcases (show d = 0 ∨ d = 1 ∨ d = 2 by omega) with rfl | rfl | rfl
-  · exact h
-  · exact h₁
-  · exact h₂
-
-private theorem at_digit (k d : ℕ) (hd : d ≤ 2) :
-    gutkovskiy (2 * k + gutkovskiy k + d) = 2 * k + d := by
-  apply at_digit_of_even k _ d hd
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    let t := 2 * k + gutkovskiy k
-    have h₂ : gutkovskiy (t + 2) = 2 * k + 2 := at_digit_of_even k ih 2 le_rfl
-    have h₃ : gutkovskiy (t + 3) = t + 3 - gutkovskiy (k + 1) := by
-      rw [gutkovskiy_succ (t + 2), h₂, show (2 * k + 2) / 2 = k + 1 by omega]
-    -- Monotonicity at t+2 forces g(k+1) to be at most g(k)+1.
-    have hm : gutkovskiy (t + 2) ≤ gutkovskiy (t + 3) := le_succ (t + 2)
-    rw [h₂, h₃] at hm
-    have hi := le_succ k
-    rcases eq_or_lt_of_le hi with heq | hlt
-    · rw [show 2 * (k + 1) + gutkovskiy (k + 1) = t + 2 by dsimp [t]; omega, h₂]
-      omega
-    · have hinc : gutkovskiy (k + 1) = gutkovskiy k + 1 := by dsimp [t] at hm; omega
-      rw [show 2 * (k + 1) + gutkovskiy (k + 1) = t + 3 by dsimp [t]; omega, h₃, hinc]
-      dsimp [t]
-      omega
-
 -- The value at offset j assigns the weight |K_{i+j}| to digit i.
 private def value (a : List ℕ) (j : ℕ) : ℕ :=
   (a.mapIdx fun i d ↦ d * (kimberlingBlock (i + j)).length).sum
@@ -107,7 +59,7 @@ private theorem shift (a : List ℕ) (ha : ∀ d ∈ a, d ≤ 2) :
     have hs := ih htail
     have hg : gutkovskiy (d + value a 1) = 2 * value a 0 + d := by
       rw [Nat.add_comm, hs]
-      exact at_digit _ _ hd
+      exact gutkovskiy_at_digit _ _ hd
     rw [value_cons d a 1, show (kimberlingBlock 1).length = 3 from rfl, value_cons_zero,
       value_recurrence a 0, Nat.zero_add, hg]
     ring
@@ -176,7 +128,7 @@ public theorem gutkovskiy_eq_two_mul_floor {n : ℕ} {a : List ℕ} (ha : ∀ d 
     rw [value_cons_zero] at hn'
     have hg : gutkovskiy n = 2 * value a 0 + d := by
       rw [← hn', Nat.add_comm, shift a htail]
-      exact at_digit _ _ hd
+      exact gutkovskiy_at_digit _ _ hd
     have he : (√3 - 1) / 2 * n =
         value a 0 + error a + (√3 - 1) / 2 * d := by
       rw [← hn', Nat.cast_add]
