@@ -19,6 +19,7 @@ variables.
 - [Division algorithm for multivariate polynomials](division-algorithm.md)
 - [Every ideal of a polynomial ring has a finite Gröbner basis](existence-of-groebner-bases.md)
 - [Buchberger's algorithm terminates with a Gröbner basis](buchberger-algorithm-terminates.md)
+- [Reciprocal linear spaces](reciprocal-linear-spaces/README.md)
 
 ## Related topics
 

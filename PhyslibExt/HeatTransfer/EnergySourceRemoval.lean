@@ -311,7 +311,7 @@ lemma cylinder_radial_equation_algebraic {k qvol r : ℝ} (hk : k ≠ 0)
 radius `0 < R`, conductivity `0 < k`, and an interior radius
 `0 < r` with `r ≤ R`,
 `(1 / r) * (d/dr) (r * T'(r)) = -qvol / k`. -/
-theorem cylinder_radial_equation {R k qvol r : ℝ} (hR : 0 < R)
+theorem cylinder_radial_equation {R k qvol r : ℝ}
     (hk : 0 < k) (hr : 0 < r) (hrR : r ≤ R) :
     (1 / r) * deriv (fun s : ℝ => s * cylinderGradient k qvol s) r =
       -qvol / k :=

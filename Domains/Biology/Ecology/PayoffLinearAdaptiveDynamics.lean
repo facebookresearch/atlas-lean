@@ -406,6 +406,22 @@ theorem fixationSlope_eq {N : ℕ} (hN : 2 ≤ N) (x y : Fin 2 → ℝ) :
           (6 * N) :=
   (hasDerivAt_fixation_weak hN _ _ _ _).deriv
 
+/-- For `N ≥ 2`, if `traitPayoff` at `(u x, u x)`, `(u x, v x)`, `(v x, u x)` and `(v x, v x)` has
+derivatives `a`, `b`, `c` and `d` at `z`, then `fixationSlope N (u x) (v x)` has derivative
+`(N (a + 2b - c - 2d) - (2a + b + c - 4d)) / (6N)` at `z` (differentiating `fixationSlope_eq`). -/
+private theorem hasDerivAt_fixationSlope {N : ℕ} (hN : 2 ≤ N) {u v : ℝ → Fin 2 → ℝ}
+    {a b c d z : ℝ} (ha : HasDerivAt (fun x => traitPayoff (u x) (u x)) a z)
+    (hb : HasDerivAt (fun x => traitPayoff (u x) (v x)) b z)
+    (hc : HasDerivAt (fun x => traitPayoff (v x) (u x)) c z)
+    (hd : HasDerivAt (fun x => traitPayoff (v x) (v x)) d z) :
+    HasDerivAt (fun x => fixationSlope N (u x) (v x))
+      ((N * (a + 2 * b - c - 2 * d) - (2 * a + b + c - 4 * d)) / (6 * N)) z := by
+  simp only [fixationSlope_eq hN]
+  exact ((((ha.fun_add (hb.const_mul 2)).fun_sub hc).fun_sub
+    (hd.const_mul 2)).const_mul (N : ℝ)).fun_sub
+    ((((ha.const_mul 2).fun_add hb).fun_add hc).fun_sub (hd.const_mul 4)) |>.div_const
+    (6 * (N : ℝ))
+
 /-- **Selection gradients of payoff-linear strategies.** Write `A(l', s'; l, s)` for
 `((1 - s') s l' + (1 - s) l) / (1 - s' s)`, the payoff of an `(l', s')`-strategy against an
 `(l, s)`-strategy whenever `s' s ≠ 1`. The gradients below are taken at every resident trait
@@ -482,14 +498,10 @@ theorem adaptiveDynamics_payoffLinear {l s : ℝ} (hs : s ∈ Ioo (-1 : ℝ) 1) 
   have hN0 : (N : ℝ) ≠ 0 := by positivity
   -- effective payoff
   have eB : HasDerivAt (fun x => effectivePayoff N ![x, s] ![l, s])
-      (((N - 1) * s - 1) / ((1 + s) * N)) l := by
-    have h := dB.fun_sub ((dB.fun_add dR).div_const (N : ℝ))
-    refine (h.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun x => rfl)
-    field_simp; ring
-  have eA : HasDerivAt (fun y => effectivePayoff N ![l, y] ![l, s]) 0 s := by
-    have h := dA.fun_sub ((dA.fun_add dC).div_const (N : ℝ))
-    refine (h.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun x => rfl)
-    simp
+      (((N - 1) * s - 1) / ((1 + s) * N)) l :=
+    (dB.fun_sub ((dB.fun_add dR).div_const (N : ℝ))).congr_deriv (by field_simp; ring)
+  have eA : HasDerivAt (fun y => effectivePayoff N ![l, y] ![l, s]) 0 s :=
+    (dA.fun_sub ((dA.fun_add dC).div_const (N : ℝ))).congr_deriv (by simp)
   -- fixation probability
   have hfix : ∀ x y, HasDerivAt (fun w => fixation N (1 + w * traitPayoff x x)
       (1 + w * traitPayoff x y) (1 + w * traitPayoff y x) (1 + w * traitPayoff y y) 1 1)
@@ -497,25 +509,11 @@ theorem adaptiveDynamics_payoffLinear {l s : ℝ} (hs : s ∈ Ioo (-1 : ℝ) 1) 
     rw [fixationSlope_eq hN]
     exact hasDerivAt_fixation_weak hN _ _ _ _
   have fB : HasDerivAt (fun x => fixationSlope N ![x, s] ![l, s])
-      (((N - 1) * s - 1) / (2 * N * (1 + s))) l := by
-    simp only [fixationSlope_eq hN]
-    have dSelf := hasDerivAt_traitPayoff_self hss l
-    have dd : HasDerivAt (fun _ : ℝ => traitPayoff ![l, s] ![l, s]) 0 l := hasDerivAt_const _ _
-    have h := ((((dSelf.fun_add (dB.const_mul 2)).fun_sub dR).fun_sub
-      (dd.const_mul 2)).const_mul (N : ℝ)).fun_sub
-      ((((dSelf.const_mul 2).fun_add dB).fun_add dR).fun_sub (dd.const_mul 4)) |>.div_const
-      (6 * (N : ℝ))
-    refine (h.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun x => rfl)
-    field_simp; ring
-  have fA : HasDerivAt (fun y => fixationSlope N ![l, y] ![l, s]) 0 s := by
-    simp only [fixationSlope_eq hN]
-    have dd : HasDerivAt (fun _ : ℝ => traitPayoff ![l, s] ![l, s]) 0 s := hasDerivAt_const _ _
-    have h := ((((dS.fun_add (dA.const_mul 2)).fun_sub dC).fun_sub
-      (dd.const_mul 2)).const_mul (N : ℝ)).fun_sub
-      ((((dS.const_mul 2).fun_add dA).fun_add dC).fun_sub (dd.const_mul 4)) |>.div_const
-      (6 * (N : ℝ))
-    refine (h.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun x => rfl)
-    simp
+      (((N - 1) * s - 1) / (2 * N * (1 + s))) l :=
+    (hasDerivAt_fixationSlope hN (hasDerivAt_traitPayoff_self hss l) dB dR
+      (hasDerivAt_const l _)).congr_deriv (by field_simp; ring)
+  have fA : HasDerivAt (fun y => fixationSlope N ![l, y] ![l, s]) 0 s :=
+    (hasDerivAt_fixationSlope hN dS dA dC (hasDerivAt_const s _)).congr_deriv (by simp)
   exact ⟨⟨eB, eA, grad _ _ _ eB eA⟩, hfix, ⟨fB, fA, grad _ _ _ fB fA⟩⟩
 
 /-- **Fate of payoff-linear populations under adaptive dynamics.**

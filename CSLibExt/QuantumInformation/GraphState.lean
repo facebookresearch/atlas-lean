@@ -213,18 +213,22 @@ private theorem corr_independent {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableR
   exact (Pi.linearIndependent_single_one (Fin n) (ZMod 2)).of_comp
     (LinearMap.fst (ZMod 2) (Fin n → ZMod 2) (Fin n → ZMod 2))
 
+/-- A vector lies in the stabilizer code space of `S` iff every element of `S` fixes it. -/
+private theorem mem_stabilizerCodeSpace_iff {n : ℕ} (S : Subgroup (PauliGroup n))
+    (ψ : (Fin n → ZMod 2) → ℂ) :
+    ψ ∈ stabilizerCodeSpace S ↔ ∀ P ∈ S, P.toMatrix *ᵥ ψ = ψ := by
+  simp [stabilizerCodeSpace, Subtype.forall, sub_eq_zero]
+
 private theorem corr_codeSpace {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     (graphTableau G).stateSpace =
       stabilizerCodeSpace (Subgroup.closure (Set.range (graphCorr G))) := by
   classical
   ext ψ
-  rw [StabilizerTableau.mem_stateSpace_iff]
-  simp only [stabilizerCodeSpace, Submodule.mem_iInf, LinearMap.mem_ker,
-    LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply, sub_eq_zero]
+  rw [StabilizerTableau.mem_stateSpace_iff, mem_stabilizerCodeSpace_iff]
   constructor
-  · intro h P
+  · intro h P hP
     refine Subgroup.closure_induction
-      (p := fun Q _ => Q.toMatrix *ᵥ ψ = ψ) ?_ ?_ ?_ ?_ P.property
+      (p := fun Q _ => Q.toMatrix *ᵥ ψ = ψ) ?_ ?_ ?_ ?_ hP
     · rintro _ ⟨a, rfl⟩
       exact h a
     · simp [PauliGroup.toMatrix_one]
@@ -235,7 +239,13 @@ private theorem corr_codeSpace {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel
       simpa only [Matrix.mulVec_mulVec, ← PauliGroup.toMatrix_mul,
         inv_mul_cancel, PauliGroup.toMatrix_one, Matrix.one_mulVec] using hP.symm
   · intro h a
-    exact h ⟨graphCorr G a, Subgroup.subset_closure (Set.mem_range_self a)⟩
+    exact h (graphCorr G a) (Subgroup.subset_closure (Set.mem_range_self a))
+
+/-- For a finite simple graph `G` with decidable adjacency, the state space of `graphTableau G` is
+one-dimensional. -/
+private theorem corr_finrank {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    Module.finrank ℂ (graphTableau G).stateSpace = 1 :=
+  StabilizerTableau.finrank_stateSpace _ (corr_square G) (corr_symplectic G) (corr_independent G)
 
 private theorem corr_group {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     IsStabilizerGroup (Subgroup.closure (Set.range (graphCorr G))) := by
@@ -243,11 +253,8 @@ private theorem corr_group {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.A
   let S := Subgroup.closure (Set.range (graphCorr G))
   have hc : ∀ a b, Commute (graphCorr G a) (graphCorr G b) :=
     fun a b => (PauliGroup.commute_iff _ _).mpr (corr_symplectic G a b)
-  have hdim : Module.finrank ℂ (graphTableau G).stateSpace = 1 :=
-    StabilizerTableau.finrank_stateSpace _ (corr_square G) (corr_symplectic G)
-      (corr_independent G)
   have hn : Nontrivial (graphTableau G).stateSpace :=
-    Module.finrank_pos_iff.mp (by rw [hdim]; decide)
+    Module.finrank_pos_iff.mp (by rw [corr_finrank G]; decide)
   let := hn
   obtain ⟨ψ, hψ⟩ := exists_ne (0 : (graphTableau G).stateSpace)
   refine ⟨?_, ?_⟩
@@ -258,11 +265,7 @@ private theorem corr_group {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.A
     exact setLike_mul_comm hP hQ
   · intro hminus
     have hmem : ψ.val ∈ stabilizerCodeSpace S := corr_codeSpace G ▸ ψ.property
-    have hf : (⟨2, 0, 0⟩ : PauliGroup n).toMatrix *ᵥ ψ.val = ψ.val := by
-      simp only [stabilizerCodeSpace, Submodule.mem_iInf, LinearMap.mem_ker,
-        LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply, sub_eq_zero]
-        at hmem
-      exact hmem ⟨⟨2, 0, 0⟩, hminus⟩
+    have hf := (mem_stabilizerCodeSpace_iff S ψ.val).mp hmem ⟨2, 0, 0⟩ hminus
     have hm : (⟨2, 0, 0⟩ : PauliGroup n).toMatrix = -1 := by
       change Complex.I ^ (2 : ZMod 4).val • CSS.pauli 0 0 = -1
       have h0 : CSS.pauli (0 : Fin n → ZMod 2) 0 = 1 := by
@@ -305,9 +308,7 @@ private theorem corr_card {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Ad
     exact (PauliGroup.commute_toMatrix_iff _ _).mpr
       ((PauliGroup.commute_iff _ _).mp (hc j k))
   have hle : r ≤ n := StabilizerCode.le_of_linearIndependent hsqM hcM hind
-  have hone : Module.finrank ℂ (graphTableau G).stateSpace = 1 :=
-    StabilizerTableau.finrank_stateSpace _ (corr_square G) (corr_symplectic G)
-      (corr_independent G)
+  have hone := corr_finrank G
   rw [corr_codeSpace G, hdim] at hone
   have hz : n - r = 0 := Nat.pow_right_injective (by decide : 1 < 2)
     (hone.trans (pow_zero 2).symm)
@@ -332,9 +333,6 @@ private theorem corr_state {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.A
     IsStabilizerState (Subgroup.closure (Set.range (graphCorr G))) (graphStateVec G) := by
   have hmem : graphStateVec G ∈ (graphTableau G).stateSpace :=
     (StabilizerTableau.mem_stateSpace_iff _ _).mpr (corr_fixes G)
-  have hdim : Module.finrank ℂ (graphTableau G).stateSpace = 1 :=
-    StabilizerTableau.finrank_stateSpace _ (corr_square G) (corr_symplectic G)
-      (corr_independent G)
   have hne : graphStateVec G ≠ 0 := by
     intro h
     have hn := graph_normalized G
@@ -342,7 +340,7 @@ private theorem corr_state {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.A
     exact zero_ne_one hn
   refine ⟨corr_group G, graph_normalized G, ?_⟩
   rw [← corr_codeSpace G]
-  exact eq_span_singleton_of_mem_of_finrank_eq_one hdim hmem hne
+  exact eq_span_singleton_of_mem_of_finrank_eq_one (corr_finrank G) hmem hne
 
 private theorem graphZFlip_apply {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (μ u : Fin n → ZMod 2) : graphZFlipVec G μ u = CSS.sign (μ ⬝ᵥ u) * graphStateVec G u := by

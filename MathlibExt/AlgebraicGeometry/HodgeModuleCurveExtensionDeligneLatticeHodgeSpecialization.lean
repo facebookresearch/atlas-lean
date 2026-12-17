@@ -63,7 +63,7 @@ to the unit disk. For each integer left filtration degree `p`, the constant coef
 of the completed Hodge lattice in degree `p` form exactly the fiber of `E` at zero in Hodge
 degree `-p`. The extension `E` is a hypothesis; this theorem does not prove its existence. -/
 public theorem deligne_lattice_hodge_specialization
-    (V : ModuleCat.{0} ℚ) [FiniteDimensional ℚ V]
+    (V : ModuleCat.{0} ℚ)
     (C : RationalComplexification V) (r : ℕ)
     (e : C.complexSpace ≃ₗ[ℂ] EuclideanSpace ℂ (Fin r)) (w : ℤ)
     (H : PolarizedPeriodVariation C e w) (b : ℕ) (hb : 0 < b)

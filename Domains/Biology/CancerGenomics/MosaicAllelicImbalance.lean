@@ -292,31 +292,28 @@ private theorem hasDerivWithinAt_allelicImbalance {e : MosaicEvent} {d : ℝ}
 private theorem logR_eq (e : MosaicEvent) (c : ℝ) :
     logR e c = Real.log (totalCopies e c / 2) / Real.log 2 := rfl
 
+/-- If `totalCopies e` has derivative `t` at `0`, then `logR e = log₂ (totalCopies e / 2)` has
+derivative `t / (2 log 2)` at `0`, since `totalCopies e 0 = 2`. -/
+private theorem hasDerivAt_logR {e : MosaicEvent} {t : ℝ} (h : HasDerivAt (totalCopies e) t 0) :
+    HasDerivAt (logR e) (t / (2 * Real.log 2)) 0 := by
+  have h0 : totalCopies e 0 / 2 = 1 := by simp [totalCopies, mixCopy]
+  have h₂ := ((h.div_const 2).log (by rw [h0]; exact one_ne_zero)).div_const (Real.log 2)
+  rw [h0, div_one, div_div] at h₂
+  simpa only [← logR_eq] using h₂
+
 private theorem hasDerivAt_logR_loss :
     HasDerivAt (logR loss) (-1 / (2 * Real.log 2)) 0 := by
-  have h₁ : HasDerivAt (fun c : ℝ => totalCopies loss c / 2) (-1 / 2) 0 := by
-    simp only [totalCopies_loss]
-    exact ((hasDerivAt_id' (x := (0 : ℝ))).const_sub 2).div_const 2
-  have h₂ := (h₁.log (by norm_num [totalCopies_loss])).div_const (Real.log 2)
-  convert h₂ using 1
-  · funext c
-    exact logR_eq loss c
-  · rw [totalCopies_loss]
-    field_simp
-    norm_num
+  have h : HasDerivAt (totalCopies loss) (-1) 0 := by
+    rw [funext totalCopies_loss]
+    exact (hasDerivAt_id' 0).const_sub 2
+  exact hasDerivAt_logR h
 
 private theorem hasDerivAt_logR_gain :
     HasDerivAt (logR gain) (1 / (2 * Real.log 2)) 0 := by
-  have h₁ : HasDerivAt (fun c : ℝ => totalCopies gain c / 2) (1 / 2) 0 := by
-    simp only [totalCopies_gain]
-    exact ((hasDerivAt_id' (x := (0 : ℝ))).const_add 2).div_const 2
-  have h₂ := (h₁.log (by norm_num [totalCopies_gain])).div_const (Real.log 2)
-  convert h₂ using 1
-  · funext c
-    exact logR_eq gain c
-  · rw [totalCopies_gain]
-    field_simp
-    norm_num
+  have h : HasDerivAt (totalCopies gain) 1 0 := by
+    rw [funext totalCopies_gain]
+    exact (hasDerivAt_id' 0).const_add 2
+  exact hasDerivAt_logR h
 
 private theorem logR_cnLOH (c : ℝ) : logR cnLOH c = 0 := by
   rw [logR, totalCopies_cnLOH, div_self two_ne_zero, Real.logb_one]

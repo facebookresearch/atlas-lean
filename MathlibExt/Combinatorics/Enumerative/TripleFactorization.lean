@@ -220,14 +220,11 @@ theorem triple_factorization_of_dot_diagram
     simp only [map_add, map_mul, map_pow, map_one, PowerSeries.substAlgHom_X] at h
     simp only [PowerSeries.coe_substAlgHom] at h
     exact h
-  have hClam : (⇑(PowerSeries.substAlgHom hP2sub)) (PowerSeries.C lam)
-      = PowerSeries.C lam := by
-    rw [PowerSeries.C_eq_algebraMap, AlgHom.commutes, ← PowerSeries.C_eq_algebraMap]
   have hS : S = S ^ 2 * (PowerSeries.C lam * (PowerSeries.X * U) ^ 2) + 1 := by
     have h := congrArg (⇑(PowerSeries.substAlgHom hP2sub)) hcatLam
     rw [hQdef] at h
-    simp only [map_add, map_mul, map_pow, map_one, PowerSeries.substAlgHom_X, hClam] at h
-    simp only [PowerSeries.coe_substAlgHom, hP2def] at h
+    simp only [map_add, map_mul, map_pow, map_one, PowerSeries.substAlgHom_X] at h
+    simp only [PowerSeries.coe_substAlgHom, PowerSeries.subst_C, hP2def] at h
     exact h
   have hFPS : F = P2 * S := by
     rw [hFdef, hSdef, PowerSeries.subst_mul hP2sub, PowerSeries.subst_X hP2sub]
@@ -247,17 +244,10 @@ theorem triple_factorization_of_dot_diagram
   have hFsub : PowerSeries.HasSubst F :=
     PowerSeries.HasSubst.of_constantCoeff_zero hFc
   -- The last factor's first component, substituted at F, is the expected inverse.
-  have hCeps : (⇑(PowerSeries.substAlgHom hFsub)) (PowerSeries.C ε)
-      = PowerSeries.C ε := by
-    rw [PowerSeries.C_eq_algebraMap, AlgHom.commutes, ← PowerSeries.C_eq_algebraMap]
-  have hCdel : (⇑(PowerSeries.substAlgHom hFsub)) (PowerSeries.C δ)
-      = PowerSeries.C δ := by
-    rw [PowerSeries.C_eq_algebraMap, AlgHom.commutes, ← PowerSeries.C_eq_algebraMap]
   have hW : W * (1 - PowerSeries.C ε * F - PowerSeries.C δ * F ^ 2) = 1 := by
     have h := congrArg (⇑(PowerSeries.substAlgHom hFsub)) hV
-    simp only [map_mul, map_pow, map_sub, map_one, PowerSeries.substAlgHom_X,
-      hCeps, hCdel] at h
-    simp only [PowerSeries.coe_substAlgHom] at h
+    simp only [map_mul, map_pow, map_sub, map_one, PowerSeries.substAlgHom_X] at h
+    simp only [PowerSeries.coe_substAlgHom, PowerSeries.subst_C] at h
     exact h
   -- The full first component satisfies the same equation as g.
   have hCadd2 : PowerSeries.C (lam + δ)

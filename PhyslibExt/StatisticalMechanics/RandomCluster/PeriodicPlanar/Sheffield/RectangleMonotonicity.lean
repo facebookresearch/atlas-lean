@@ -62,6 +62,25 @@ lemma PeriodicPlaneEmbedding.rectVertices_mono
   exact ⟨ha.trans hxa, hxb.trans hb, hc.trans hxc, hxd.trans hd⟩
 
 omit [Countable V] in
+/-- If the vertex set of the rectangle `[a, b] × [c, d]` is contained in that of
+`[a', b'] × [c', d']`, then the event that some vertex of `S` lies in an infinite open cluster and is
+joined by an open path inside the first rectangle to one of its vertices satisfying `q` is contained
+in the corresponding event for the second rectangle. -/
+private lemma PeriodicPlaneEmbedding.rectSideConnectionEvent_mono
+    (E : PeriodicPlaneEmbedding P) (S : Set V) (q : V → Prop)
+    {a b c d a' b' c' d' : Real}
+    (hregion : E.rectVertices a b c d ⊆ E.rectVertices a' b' c' d') :
+    E.rectSideConnectionEvent a b c d S {x | x ∈ E.rectVertices a b c d ∧ q x} ⊆
+      E.rectSideConnectionEvent a' b' c' d' S {x | x ∈ E.rectVertices a' b' c' d' ∧ q x} := by
+  have hside : {x | x ∈ E.rectVertices a b c d ∧ q x} ⊆
+      {x | x ∈ E.rectVertices a' b' c' d' ∧ q x} :=
+    Set.inter_subset_inter_left {x | q x} hregion
+  exact fun _ h => P.infiniteSetConnectionWithin_mono_target
+    (E.rectVertices a' b' c' d') S hside
+      (P.infiniteSetConnectionWithin_mono_region hregion S
+        {x | x ∈ E.rectVertices a b c d ∧ q x} h)
+
+omit [Countable V] in
 /-- Keeping the left bound `a` and enlarging the three other bounds enlarges the event that `S` is
 joined to the left side inside the rectangle. -/
 lemma PeriodicPlaneEmbedding.rectLeftConnectionEvent_mono_otherBounds
@@ -74,14 +93,8 @@ lemma PeriodicPlaneEmbedding.rectLeftConnectionEvent_mono_otherBounds
         (E.rectLeftBoundaryVertices a b' c' d') := by
   have hregion := E.rectVertices_mono (a' := a)
     (le_refl a) hb hc hd
-  have hside : E.rectLeftBoundaryVertices a b c d ⊆
-      E.rectLeftBoundaryVertices a b' c' d' := by
-    rintro x ⟨hx, y, hxy, hy⟩
-    exact ⟨hregion hx, y, hxy, hy⟩
-  exact fun _ h => P.infiniteSetConnectionWithin_mono_target
-    (E.rectVertices a b' c' d') S hside
-      (P.infiniteSetConnectionWithin_mono_region hregion S
-        (E.rectLeftBoundaryVertices a b c d) h)
+  exact E.rectSideConnectionEvent_mono S
+    (fun x => ∃ y, P.graph.Adj x y ∧ E.vertexCoord y 0 < a) hregion
 
 omit [Countable V] in
 /-- Keeping the right bound `b` and enlarging the three other bounds enlarges the event that `S` is
@@ -96,14 +109,8 @@ lemma PeriodicPlaneEmbedding.rectRightConnectionEvent_mono_otherBounds
         (E.rectRightBoundaryVertices a' b c' d') := by
   have hregion := E.rectVertices_mono (b' := b)
     ha (le_refl b) hc hd
-  have hside : E.rectRightBoundaryVertices a b c d ⊆
-      E.rectRightBoundaryVertices a' b c' d' := by
-    rintro x ⟨hx, y, hxy, hy⟩
-    exact ⟨hregion hx, y, hxy, hy⟩
-  exact fun _ h => P.infiniteSetConnectionWithin_mono_target
-    (E.rectVertices a' b c' d') S hside
-      (P.infiniteSetConnectionWithin_mono_region hregion S
-        (E.rectRightBoundaryVertices a b c d) h)
+  exact E.rectSideConnectionEvent_mono S
+    (fun x => ∃ y, P.graph.Adj x y ∧ b < E.vertexCoord y 0) hregion
 
 omit [Countable V] in
 /-- Keeping the bottom bound `c` and enlarging the three other bounds enlarges the event that `S` is
@@ -118,14 +125,8 @@ lemma PeriodicPlaneEmbedding.rectBottomConnectionEvent_mono_otherBounds
         (E.rectBottomBoundaryVertices a' b' c d') := by
   have hregion := E.rectVertices_mono (c' := c)
     ha hb (le_refl c) hd
-  have hside : E.rectBottomBoundaryVertices a b c d ⊆
-      E.rectBottomBoundaryVertices a' b' c d' := by
-    rintro x ⟨hx, y, hxy, hy⟩
-    exact ⟨hregion hx, y, hxy, hy⟩
-  exact fun _ h => P.infiniteSetConnectionWithin_mono_target
-    (E.rectVertices a' b' c d') S hside
-      (P.infiniteSetConnectionWithin_mono_region hregion S
-        (E.rectBottomBoundaryVertices a b c d) h)
+  exact E.rectSideConnectionEvent_mono S
+    (fun x => ∃ y, P.graph.Adj x y ∧ E.vertexCoord y 1 < c) hregion
 
 omit [Countable V] in
 /-- Keeping the top bound `d` and enlarging the three other bounds enlarges the event that `S` is
@@ -140,13 +141,7 @@ lemma PeriodicPlaneEmbedding.rectTopConnectionEvent_mono_otherBounds
         (E.rectTopBoundaryVertices a' b' c' d) := by
   have hregion := E.rectVertices_mono (d' := d)
     ha hb hc (le_refl d)
-  have hside : E.rectTopBoundaryVertices a b c d ⊆
-      E.rectTopBoundaryVertices a' b' c' d := by
-    rintro x ⟨hx, y, hxy, hy⟩
-    exact ⟨hregion hx, y, hxy, hy⟩
-  exact fun _ h => P.infiniteSetConnectionWithin_mono_target
-    (E.rectVertices a' b' c' d) S hside
-      (P.infiniteSetConnectionWithin_mono_region hregion S
-        (E.rectTopBoundaryVertices a b c d) h)
+  exact E.rectSideConnectionEvent_mono S
+    (fun x => ∃ y, P.graph.Adj x y ∧ d < E.vertexCoord y 1) hregion
 
 end StatMech.FK.PeriodicPlanar
