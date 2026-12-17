@@ -195,7 +195,9 @@ Definition 7.24, p. 145)][polyanskiy2024itbook], which notes $D_2 = \log(1 + \ch
 here for probability mass functions. -/
 theorem exp_renyiDiv_two [MeasurableSpace X] [MeasurableSingletonClass X] (p q : PMF X) :
     EReal.exp (renyiDiv p.toMeasure q.toMeasure 2) = 1 + chiSquareDiv p q := by
-  rw [renyiDiv_of_one_lt one_lt_two, ← one_add_chiSquareDiv_eq_renyiMoment,
-    show ((2 : ℝ) - 1)⁻¹ = 1 by norm_num, EReal.coe_one, one_mul, ENNReal.exp_log]
+  rw [renyiDiv_toMeasure_eq_log_tsum p q one_lt_two, show ((2 : ℝ) - 1)⁻¹ = 1 by norm_num,
+    EReal.coe_one, one_mul, ENNReal.exp_log, one_add_chiSquareDiv]
+  refine tsum_congr fun x => ?_
+  rw [show (2 : ℝ) - 1 = 1 by norm_num, ENNReal.rpow_one, ← mul_div_assoc, sq]
 
 end MathlibExt.InformationTheory.ChiSquareDivergence
