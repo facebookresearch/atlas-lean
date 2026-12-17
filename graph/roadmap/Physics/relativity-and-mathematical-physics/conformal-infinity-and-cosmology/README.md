@@ -7,3 +7,7 @@ Conformal compactification, conformal diagrams, conformal flatness of Robertsonâ
 - [Robertsonâ€“Walker spacetimes are conformally flat](flrw-conformally-flat.md)
 - [Isotropic cosmological singularity](isotropic-cosmological-singularity.md)
 - [Crossover surface in conformal cyclic cosmology](conformal-cyclic-crossover.md)
+- [Smooth cosmic time function](smooth-cosmic-time-function.md)
+- [Unit timelike fluid velocity](unit-timelike-fluid-velocity.md)
+- [Regularity of a conformally rescaled fluid flow](regular-conformal-fluid-flow.md)
+- [Orthogonality of a regular fluid flow at the initial boundary](orthogonal-conformal-fluid-flow.md)
