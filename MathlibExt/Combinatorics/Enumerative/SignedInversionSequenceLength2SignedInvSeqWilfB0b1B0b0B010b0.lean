@@ -43,12 +43,10 @@ namespace MetaMathlibExt
 
 namespace signedInvSeq_wilf_b0b1_b0b0_b01_0b0
 
+open SignedInvSeqBarToggle
+
 private abbrev patterns (b : Bool) : Finset SignedPattern2 :=
   {⟨.lt, true, true⟩, ⟨.eq, true, b⟩, ⟨.lt, true, false⟩, ⟨.eq, false, true⟩}
-
-/-- An earlier barred entry has the same magnitude as the entry at `i`. -/
-private def Seen {n : ℕ} (e : Fin n → ℕ × Bool) (i : Fin n) : Prop :=
-  ∃ j < i, (e j).2 = true ∧ (e j).1 = (e i).1
 
 -- The two barred-rise patterns give the first conjunct, and the patterns 00̄ and
 -- `⟨.eq, true, b⟩` give the second conjunct.
@@ -68,37 +66,6 @@ private theorem avoids_iff {n : ℕ} (e : Fin n → ℕ × Bool) (b : Bool) :
   · rintro h p hm ⟨i, j, hij, ho, hs, ht⟩
     apply (pair i j).mpr (h i j hij)
     simpa only [ho, hs, ht] using hm
-
-/-- Toggle the bar at every occurrence of a magnitude after its first barred occurrence. -/
-private noncomputable def toggle {n : ℕ} (e : Fin n → ℕ × Bool) (i : Fin n) : ℕ × Bool := by
-  classical
-  exact ((e i).1, if Seen e i then !(e i).2 else (e i).2)
-
-private theorem seen_toggle {n : ℕ} (e : Fin n → ℕ × Bool) (i : Fin n) :
-    Seen (toggle e) i ↔ Seen e i := by
-  constructor
-  · rintro ⟨j, hji, hj, heq⟩
-    by_cases h : Seen e j
-    · obtain ⟨k, hkj, hk, hval⟩ := h
-      exact ⟨k, hkj.trans hji, hk, hval.trans heq⟩
-    · exact ⟨j, hji, by simpa [toggle, h] using hj, heq⟩
-  · intro h
-    -- The first barred occurrence of this magnitude keeps its bar.
-    obtain ⟨j, ⟨hji, hj, heq⟩, hmin⟩ := wellFounded_lt.has_min
-      {j : Fin n | j < i ∧ (e j).2 = true ∧ (e j).1 = (e i).1} h
-    have hfirst : ¬ Seen e j := by
-      rintro ⟨k, hkj, hk, hval⟩
-      exact hmin k ⟨hkj.trans hji, hk, hval.trans heq⟩ hkj
-    exact ⟨j, hji, by simpa [toggle, hfirst] using hj, heq⟩
-
-private theorem toggle_involutive {n : ℕ} : Function.Involutive (toggle (n := n)) := by
-  classical
-  intro e
-  funext i
-  refine Prod.ext (by rfl) ?_
-  change (if Seen (toggle e) i then !(toggle e i).2 else (toggle e i).2) = _
-  rw [seen_toggle]
-  by_cases h : Seen e i <;> simp [toggle, h]
 
 private theorem toggle_avoids {n : ℕ} (e : Fin n → ℕ × Bool) (b : Bool)
     (h : ∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) :
@@ -134,7 +101,7 @@ private theorem toggle_avoids {n : ℕ} (e : Fin n → ℕ × Bool) (b : Bool)
 
 end signedInvSeq_wilf_b0b1_b0b0_b01_0b0
 
-open signedInvSeq_wilf_b0b1_b0b0_b01_0b0 in
+open SignedInvSeqBarToggle signedInvSeq_wilf_b0b1_b0b0_b01_0b0 in
 /-- **Mansour–Safadi Theorem 4.** Write $\bar{I}_n(B)$ for the set of signed inversion
 sequences of length $n$ that avoid every length-2 signed pattern in $B$, where a pattern is
 one of $00$, $01$, $10$ with a bar over each barred letter. Then for every $n \ge 0$,

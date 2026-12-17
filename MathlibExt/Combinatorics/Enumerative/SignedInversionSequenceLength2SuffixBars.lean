@@ -36,7 +36,7 @@ namespace MetaMathlibExt
 
 namespace signedInvSeq_wilf_b1b0_b10_b0b0
 
-open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 (Seen toggle seen_toggle toggle_involutive)
+open SignedInvSeqBarToggle
 
 variable {n : ℕ}
 
