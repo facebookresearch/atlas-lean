@@ -218,19 +218,7 @@ theorem AlgebraicCurve.Place.neg_log_valuation_fiberCenter_eq_ord {K F F' : Type
       rw [toValuationSubring_eq_of_restrict_eq hw,
         HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring]
       exact Iff.rfl
-    rw [hmem]
-    constructor
-    · intro h
-      calc (fiberCenter F' v hw).valuation F' y
-          = exp (log ((fiberCenter F' v hw).valuation F' y)) := (exp_log hy0).symm
-        _ ≤ exp 0 := by rw [exp_le_exp]; omega
-        _ = 1 := exp_zero
-    · intro h
-      have h1 : exp (log ((fiberCenter F' v hw).valuation F' y)) ≤ exp 0 := by
-        rw [exp_log hy0, exp_zero]
-        exact h
-      rw [exp_le_exp] at h1
-      omega
+    rw [hmem, neg_nonneg, log_le_iff_le_exp hy0, exp_zero]
 
 theorem AlgebraicCurve.Place.le_ord_iff_mem_pow_fiberCenter {K F F' : Type*} [Field K] [Field F]
     [Field F'] [Algebra K F] [Algebra K F'] [Algebra F F'] [IsScalarTower K F F']
@@ -244,16 +232,26 @@ theorem AlgebraicCurve.Place.le_ord_iff_mem_pow_fiberCenter {K F F' : Type*} [Fi
     ← HeightOneSpectrum.intValuation_le_pow_iff_mem]
   have h0 : (fiberCenter F' v hw).intValuation c ≠ 0 :=
     HeightOneSpectrum.intValuation_ne_zero _ c hc
-  constructor
-  · intro h
-    calc (fiberCenter F' v hw).intValuation c
-        = exp (log ((fiberCenter F' v hw).intValuation c)) := (exp_log h0).symm
-      _ ≤ exp (-(n : ℤ)) := by rw [exp_le_exp]; omega
-  · intro h
-    have h1 : exp (log ((fiberCenter F' v hw).intValuation c)) ≤ exp (-(n : ℤ)) := by
-      rw [exp_log h0]
-      exact h
-    rw [exp_le_exp] at h1
+  rw [le_neg, log_le_iff_le_exp h0]
+
+theorem AlgebraicCurve.Place.count_normalizedFactors_span_singleton {K F F' : Type*} [Field K]
+    [Field F] [Field F'] [Algebra K F] [Algebra K F'] [Algebra F F'] [IsScalarTower K F F']
+    [FiniteDimensional F F'] [Algebra.IsSeparable F F'] {v : Place K F} {w : Place K F'}
+    (hw : w.restrict F = v) {c : integralClosureAt F' v} (hc : c ≠ 0) :
+    (normalizedFactors (Ideal.span {c})).count (fiberCenter F' v hw).asIdeal =
+    (w.ord (algebraMap (integralClosureAt F' v) F' c)).toNat := by
+  have : (fiberCenter F' v hw).asIdeal.IsPrime := (fiberCenter F' v hw).isPrime
+  have hord0 : 0 ≤ w.ord (algebraMap (integralClosureAt F' v) F' c) :=
+    w.ord_nonneg_of_mem (forall_mem_of_restrict_eq hw c)
+  refine Ideal.count_normalizedFactors_eq (p := (fiberCenter F' v hw).asIdeal)
+    (x := Ideal.span {c})
+    (n := (w.ord (algebraMap (integralClosureAt F' v) F' c)).toNat) ?_ ?_
+  · rw [Ideal.span_singleton_le_iff_mem, ← AlgebraicCurve.Place.le_ord_iff_mem_pow_fiberCenter hw
+    hc]
+    omega
+  · rw [Ideal.span_singleton_le_iff_mem, ← AlgebraicCurve.Place.le_ord_iff_mem_pow_fiberCenter hw
+    hc]
+    push_cast
     omega
 
 theorem AlgebraicCurve.Place.ramificationIndex_eq_ramificationIdx_fiberCenter {K F F' : Type*}
@@ -275,14 +273,13 @@ theorem AlgebraicCurve.Place.ramificationIndex_eq_ramificationIdx_fiberCenter {K
         = w.ramificationIndex F := by
     rw [ord_algebraMap_integralClosureAt hw, ValuationSubring.algebraMap_apply,
       v.ord_coe_irreducible hπ, mul_one]
-  refine (Ideal.ramificationIdx'_spec ?_ ?_).symm
-  · rw [hmap, Ideal.span_singleton_le_iff_mem,
-      ← Place.le_ord_iff_mem_pow_fiberCenter hw hπC, hord]
-  · rw [hmap, Ideal.span_singleton_le_iff_mem,
-      ← Place.le_ord_iff_mem_pow_fiberCenter hw hπC, hord]
-    have : 0 < w.ramificationIndex F := w.ramificationIndex_pos
-    push_cast
-    omega
+  have hmap0 : (IsLocalRing.maximalIdeal v.toValuationSubring).map
+      (algebraMap v.toValuationSubring (integralClosureAt F' v)) ≠ ⊥ := by
+    rw [hmap]
+    exact fun h => hπC (Ideal.span_singleton_eq_bot.mp h)
+  rw [Ideal.IsDedekindDomain.ramificationIdx'_eq_normalizedFactors_count hmap0
+      (fiberCenter F' v hw).isPrime (fiberCenter F' v hw).ne_bot,
+    hmap, count_normalizedFactors_span_singleton hw hπC, hord, Int.toNat_natCast]
 
 namespace AlgebraicCurve.Place
 
@@ -425,26 +422,6 @@ theorem inertiaDeg_eq_inertiaDeg_fiberCenter (v : Place K F) {w : Place K F'}
   rfl
 
 end AlgebraicCurve.Place
-
-theorem AlgebraicCurve.Place.count_normalizedFactors_span_singleton {K F F' : Type*} [Field K]
-    [Field F] [Field F'] [Algebra K F] [Algebra K F'] [Algebra F F'] [IsScalarTower K F F']
-    [FiniteDimensional F F'] [Algebra.IsSeparable F F'] {v : Place K F} {w : Place K F'}
-    (hw : w.restrict F = v) {c : integralClosureAt F' v} (hc : c ≠ 0) :
-    (normalizedFactors (Ideal.span {c})).count (fiberCenter F' v hw).asIdeal =
-    (w.ord (algebraMap (integralClosureAt F' v) F' c)).toNat := by
-  have : (fiberCenter F' v hw).asIdeal.IsPrime := (fiberCenter F' v hw).isPrime
-  have hord0 : 0 ≤ w.ord (algebraMap (integralClosureAt F' v) F' c) :=
-    w.ord_nonneg_of_mem (forall_mem_of_restrict_eq hw c)
-  refine Ideal.count_normalizedFactors_eq (p := (fiberCenter F' v hw).asIdeal)
-    (x := Ideal.span {c})
-    (n := (w.ord (algebraMap (integralClosureAt F' v) F' c)).toNat) ?_ ?_
-  · rw [Ideal.span_singleton_le_iff_mem, ← AlgebraicCurve.Place.le_ord_iff_mem_pow_fiberCenter hw
-    hc]
-    omega
-  · rw [Ideal.span_singleton_le_iff_mem, ← AlgebraicCurve.Place.le_ord_iff_mem_pow_fiberCenter hw
-    hc]
-    push_cast
-    omega
 
 theorem AlgebraicCurve.Place.exists_integralClosureAt_of_ord_fiber_nonneg {K F F' : Type*} [Field K]
     [Field F] [Field F'] [Algebra K F] [Algebra K F'] [Algebra F F'] [IsScalarTower K F F']

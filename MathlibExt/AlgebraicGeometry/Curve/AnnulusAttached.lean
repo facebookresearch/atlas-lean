@@ -360,6 +360,36 @@ private theorem two_end_profile_bound {ι : Type*} (Z : Finset ι) (m : ι → �
         _ < 1 := by rw [one_mul, mul_one]; exact hlt
     exact ⟨hH.le, fun _ => hH⟩
 
+/-- Let `C` be a component chart, `Z` a finite set, `m : ι → ℕ`, and `ρ ≠ 0`. If every `v Q` with
+`Q ∈ Z` is integral for `C` with residue `ρ`, then `∏ Q ∈ Z, (v Q)⁻¹ ^ m Q` is integral for `C`
+with residue `ρ⁻¹ ^ ∑ Q ∈ Z, m Q`. -/
+private theorem ComponentChart.prod_inv_pow_mem_and_residue
+    {L : Type*} [Field L] {A : ValuationSubring L} {F : Type*} [Field F] [Algebra L F]
+    {Fbar : Type*} [Field Fbar] [Algebra (ResidueField A) Fbar]
+    (C : ComponentChart A F Fbar) {ι : Type*} (Z : Finset ι) (v : ι → F) (m : ι → ℕ) {ρ : Fbar}
+    (hρ : ρ ≠ 0) (hv : ∀ Q ∈ Z, v Q ∈ C.integers)
+    (hres : ∀ Q (hQ : Q ∈ Z), C.residue ⟨v Q, hv Q hQ⟩ = ρ) :
+    ∃ hmem : (∏ Q ∈ Z, (v Q)⁻¹ ^ m Q) ∈ C.integers,
+      C.residue ⟨_, hmem⟩ = ρ⁻¹ ^ ∑ Q ∈ Z, m Q := by
+  classical
+  have hres0 : ∀ Q (hQ : Q ∈ Z), C.residue ⟨v Q, hv Q hQ⟩ ≠ 0 := fun Q hQ => by
+    rw [hres Q hQ]; exact hρ
+  have hvi : ∀ Q (hQ : Q ∈ Z), (v Q)⁻¹ ∈ C.integers := fun Q hQ =>
+    inv_mem_of_isUnit' (hv Q hQ) (C.isUnit_of_residue_ne_zero' (hv Q hQ) (hres0 Q hQ))
+  -- The inverses as elements of `C.integers`, extended by `1` off `Z`.
+  set w : ι → C.integers := fun Q => if hQ : Q ∈ Z then ⟨(v Q)⁻¹, hvi Q hQ⟩ else 1 with hw_def
+  have hw : ∀ Q (hQ : Q ∈ Z), w Q = ⟨(v Q)⁻¹, hvi Q hQ⟩ := fun Q hQ => by
+    simp only [hw_def, dite_eq_left hQ]
+  have hmem : (∏ Q ∈ Z, (v Q)⁻¹ ^ m Q) ∈ C.integers := prod_mem fun Q hQ => pow_mem (hvi Q hQ) _
+  refine ⟨hmem, ?_⟩
+  have e : (⟨_, hmem⟩ : C.integers) = ∏ Q ∈ Z, w Q ^ m Q := by
+    apply Subtype.ext
+    push_cast
+    exact Finset.prod_congr rfl fun Q hQ => by rw [hw Q hQ]
+  rw [e, map_prod, ← Finset.prod_pow_eq_pow_sum]
+  refine Finset.prod_congr rfl fun Q hQ => ?_
+  rw [map_pow, hw Q hQ, C.residue_inv' (hv Q hQ) (hres0 Q hQ), hres Q hQ]
+
 /-- **Two-end bound on an annulus.** Let `μ` be an absolute value on `L` with
 `A = {a | μ a ≤ 1}`, and let `F / L` have principal divisors (every nonzero function has a
 divisor, of degree zero). Let `An`, `An'` be annuli with the same places and the same nonzero
@@ -534,48 +564,17 @@ public theorem Annulus.ord_residue_add_nonneg_and_abv_le_one_of_isAttached_both_
       Subtype.ext rfl
     rw [e, map_sub, C.residue_algebraMap,
       residue_eq_zero_of_mem_maximalIdeal' _ (hcmax Q (hZdom Q hQ)), map_zero, zero_sub]
-  have hvres0 : ∀ Q (hQ : Q ∈ Z), C.residue ⟨v Q, hvC Q hQ⟩ ≠ 0 := fun Q hQ => by
-    rw [hvres Q hQ]; exact neg_ne_zero.2 hzbar0
-  set w : Place L F → F := fun Q => if Q ∈ Z then (v Q)⁻¹ else 1 with hw_def
-  have hwZ : ∀ Q ∈ Z, w Q = (v Q)⁻¹ := fun Q hQ => by simp [hw_def, hQ]
-  have hw0 : ∀ Q, w Q ≠ 0 := fun Q => by
-    by_cases hQ : Q ∈ Z
-    · rw [hwZ Q hQ]; exact inv_ne_zero (hv0 Q hQ)
-    · simp [hw_def, hQ]
-  have hwC : ∀ Q, w Q ∈ C.integers := fun Q => by
-    by_cases hQ : Q ∈ Z
-    · rw [hwZ Q hQ]
-      exact inv_mem_of_isUnit' (hvC Q hQ) (C.isUnit_of_residue_ne_zero' (hvC Q hQ) (hvres0 Q hQ))
-    · simp only [hw_def, hQ, ite_false]; exact one_mem _
-  have hwres : ∀ Q, C.residue ⟨w Q, hwC Q⟩ = if Q ∈ Z then (-C.residue ⟨z, hzC⟩)⁻¹ else 1 := by
-    intro Q
-    by_cases hQ : Q ∈ Z
-    · rw [ite_eq_left hQ]
-      have hwi : (v Q)⁻¹ ∈ C.integers := (hwZ Q hQ) ▸ hwC Q
-      have e : (⟨w Q, hwC Q⟩ : C.integers) = ⟨(v Q)⁻¹, hwi⟩ := Subtype.ext (hwZ Q hQ)
-      rw [e, C.residue_inv' (hvC Q hQ) (hvres0 Q hQ) hwi, hvres Q hQ]
-    · rw [ite_eq_right hQ]
-      have e : (⟨w Q, hwC Q⟩ : C.integers) = 1 := Subtype.ext (by simp [hw_def, hQ])
-      rw [e, map_one]
-  have hword : ∀ Q ∈ Z, ∀ R ∈ An.dom, R.ord (w Q) = -(if R = Q then 1 else 0) := by
+  have hword : ∀ Q ∈ Z, ∀ R ∈ An.dom, R.ord (v Q)⁻¹ = -(if R = Q then 1 else 0) := by
     intro Q hQ R hR
-    rw [hwZ Q hQ, Place.ord_inv, hvord Q hQ R hR]
-  set gC : F := h * ∏ Q ∈ Z, w Q ^ m Q with hgC_def
-  have hgC0 : gC ≠ 0 := mul_ne_zero hh0 (Finset.prod_ne_zero_iff.2 fun Q _ => pow_ne_zero _ (hw0 Q))
-  have hgCmem : gC ∈ C.integers := mul_mem hC (prod_mem fun Q _ => pow_mem (hwC Q) _)
-  have hprodmem : (∏ Q ∈ Z, w Q ^ m Q) ∈ C.integers := prod_mem fun Q _ => pow_mem (hwC Q) _
-  have hprodres : C.residue ⟨∏ Q ∈ Z, w Q ^ m Q, hprodmem⟩ = ((-C.residue ⟨z, hzC⟩)⁻¹) ^ n := by
-    have e : (⟨∏ Q ∈ Z, w Q ^ m Q, hprodmem⟩ : C.integers) =
-        ∏ Q ∈ Z, (⟨w Q, hwC Q⟩ : C.integers) ^ m Q := by
-      apply Subtype.ext
-      push_cast
-      rfl
-    rw [e, map_prod]
-    simp_rw [map_pow, hwres]
-    rw [hn_def, ← Finset.prod_pow_eq_pow_sum]
-    exact Finset.prod_congr rfl fun Q hQ => by rw [ite_eq_left hQ]
+    rw [Place.ord_inv, hvord Q hQ R hR]
+  have hvpow0 : ∀ Q ∈ Z, (v Q)⁻¹ ^ m Q ≠ 0 := fun Q hQ => pow_ne_zero _ (inv_ne_zero (hv0 Q hQ))
+  set gC : F := h * ∏ Q ∈ Z, (v Q)⁻¹ ^ m Q with hgC_def
+  have hgC0 : gC ≠ 0 := mul_ne_zero hh0 (Finset.prod_ne_zero_iff.2 hvpow0)
+  obtain ⟨hprodmem, hprodres⟩ :=
+    C.prod_inv_pow_mem_and_residue Z v m (neg_ne_zero.2 hzbar0) hvC hvres
+  have hgCmem : gC ∈ C.integers := mul_mem hC hprodmem
   have hgCres : C.residue ⟨gC, hgCmem⟩ = C.residue ⟨h, hC⟩ * ((-C.residue ⟨z, hzC⟩)⁻¹) ^ n := by
-    have e : (⟨gC, hgCmem⟩ : C.integers) = ⟨h, hC⟩ * ⟨∏ Q ∈ Z, w Q ^ m Q, hprodmem⟩ :=
+    have e : (⟨gC, hgCmem⟩ : C.integers) = ⟨h, hC⟩ * ⟨∏ Q ∈ Z, (v Q)⁻¹ ^ m Q, hprodmem⟩ :=
       Subtype.ext rfl
     rw [e, map_mul, hprodres]
   have hgCres0 : C.residue ⟨gC, hgCmem⟩ ≠ 0 := by
@@ -587,10 +586,9 @@ public theorem Annulus.ord_residue_add_nonneg_and_abv_le_one_of_isAttached_both_
     ring
   have hgCzf : ∀ R ∈ An.dom, R.ord gC = 0 := by
     intro R hR
-    rw [hgC_def, R.ord_mul hh0 (Finset.prod_ne_zero_iff.2 fun Q _ => pow_ne_zero _ (hw0 Q)),
-      R.ord_prod' _ _ (fun Q _ => pow_ne_zero _ (hw0 Q))]
+    rw [hgC_def, R.ord_mul hh0 (Finset.prod_ne_zero_iff.2 hvpow0), R.ord_prod' _ _ hvpow0]
     simp_rw [R.ord_pow']
-    have hsum : ∑ Q ∈ Z, (m Q : ℤ) * R.ord (w Q) = -(if R ∈ Z then (m R : ℤ) else 0) := by
+    have hsum : ∑ Q ∈ Z, (m Q : ℤ) * R.ord (v Q)⁻¹ = -(if R ∈ Z then (m R : ℤ) else 0) := by
       rw [Finset.sum_congr rfl fun Q hQ => by rw [hword Q hQ R hR]]
       simp_rw [mul_neg, mul_ite, mul_one, mul_zero]
       rw [Finset.sum_neg_distrib, Finset.sum_ite_eq Z R (fun Q => (m Q : ℤ))]
@@ -643,58 +641,23 @@ public theorem Annulus.ord_residue_add_nonneg_and_abv_le_one_of_isAttached_both_
   have hv'0 : ∀ Q ∈ Z, v' Q ≠ 0 := fun Q hQ => by
     rw [hv'w Q hQ]
     exact mul_ne_zero ((map_ne_zero (algebraMap L F)).2 (inv_ne_zero (hc0 Q hQ))) (hv0 Q hQ)
-  set w' : Place L F → F := fun Q => if Q ∈ Z then (v' Q)⁻¹ else 1 with hw'_def
-  have hw'Z : ∀ Q ∈ Z, w' Q = (v' Q)⁻¹ := fun Q hQ => by simp [hw'_def, hQ]
-  have hw'w : ∀ Q, w' Q = (if Q ∈ Z then algebraMap L F (cz Q) else 1) * w Q := by
-    intro Q
-    by_cases hQ : Q ∈ Z
-    · rw [hw'Z Q hQ, hwZ Q hQ, ite_eq_left hQ, hv'w Q hQ, mul_inv, map_inv₀, inv_inv]
-    · simp [hw'_def, hw_def, hQ]
-  have hw'0 : ∀ Q, w' Q ≠ 0 := fun Q => by
-    by_cases hQ : Q ∈ Z
-    · rw [hw'Z Q hQ]; exact inv_ne_zero (hv'0 Q hQ)
-    · simp [hw'_def, hQ]
-  have hw'C : ∀ Q, w' Q ∈ C'.integers := fun Q => by
-    by_cases hQ : Q ∈ Z
-    · rw [hw'Z Q hQ]
-      exact inv_mem_of_isUnit' (hv'C Q hQ)
-        (C'.isUnit_of_residue_ne_zero' (hv'C Q hQ) (by rw [hv'res Q hQ]; exact one_ne_zero))
-    · simp only [hw'_def, hQ, ite_false]; exact one_mem _
-  have hw'res : ∀ Q, C'.residue ⟨w' Q, hw'C Q⟩ = 1 := by
-    intro Q
-    by_cases hQ : Q ∈ Z
-    · have hwi : (v' Q)⁻¹ ∈ C'.integers := (hw'Z Q hQ) ▸ hw'C Q
-      have e : (⟨w' Q, hw'C Q⟩ : C'.integers) = ⟨(v' Q)⁻¹, hwi⟩ := Subtype.ext (hw'Z Q hQ)
-      rw [e, C'.residue_inv' (hv'C Q hQ) (by rw [hv'res Q hQ]; exact one_ne_zero) hwi,
-        hv'res Q hQ, inv_one]
-    · have e : (⟨w' Q, hw'C Q⟩ : C'.integers) = 1 := Subtype.ext (by simp [hw'_def, hQ])
-      rw [e, map_one]
-  set gC' : F := h' * ∏ Q ∈ Z, w' Q ^ m Q with hgC'_def
-  have hgC'mem : gC' ∈ C'.integers := mul_mem hC' (prod_mem fun Q _ => pow_mem (hw'C Q) _)
-  have hprodmem' : (∏ Q ∈ Z, w' Q ^ m Q) ∈ C'.integers := prod_mem fun Q _ => pow_mem (hw'C Q) _
-  have hprodres' : C'.residue ⟨∏ Q ∈ Z, w' Q ^ m Q, hprodmem'⟩ = 1 := by
-    have e : (⟨∏ Q ∈ Z, w' Q ^ m Q, hprodmem'⟩ : C'.integers) =
-        ∏ Q ∈ Z, (⟨w' Q, hw'C Q⟩ : C'.integers) ^ m Q := by
-      apply Subtype.ext
-      push_cast
-      rfl
-    rw [e, map_prod]
-    simp_rw [map_pow, hw'res, one_pow]
-    exact Finset.prod_const_one
+  set gC' : F := h' * ∏ Q ∈ Z, (v' Q)⁻¹ ^ m Q with hgC'_def
+  obtain ⟨hprodmem', hprodres'⟩ := C'.prod_inv_pow_mem_and_residue Z v' m one_ne_zero hv'C hv'res
+  have hgC'mem : gC' ∈ C'.integers := mul_mem hC' hprodmem'
   have hgC'res : C'.residue ⟨gC', hgC'mem⟩ = C'.residue ⟨h', hC'⟩ := by
-    have e : (⟨gC', hgC'mem⟩ : C'.integers) = ⟨h', hC'⟩ * ⟨∏ Q ∈ Z, w' Q ^ m Q, hprodmem'⟩ :=
+    have e : (⟨gC', hgC'mem⟩ : C'.integers) = ⟨h', hC'⟩ * ⟨∏ Q ∈ Z, (v' Q)⁻¹ ^ m Q, hprodmem'⟩ :=
       Subtype.ext rfl
-    rw [e, map_mul, hprodres', mul_one]
+    rw [e, map_mul, hprodres', inv_one, one_pow, mul_one]
   have hgC'res0 : C'.residue ⟨gC', hgC'mem⟩ ≠ 0 := by rw [hgC'res]; exact hres'
   set κ : L := c'⁻¹ * ∏ Q ∈ Z, cz Q ^ m Q with hκ_def
   have hκ0 : κ ≠ 0 := mul_ne_zero (inv_ne_zero hc'0)
     (Finset.prod_ne_zero_iff.2 fun Q hQ => pow_ne_zero _ (hc0 Q hQ))
   have hgC'eq : gC' = algebraMap L F κ * gC := by
-    have hprod : (∏ Q ∈ Z, w' Q ^ m Q) =
-        algebraMap L F (∏ Q ∈ Z, cz Q ^ m Q) * ∏ Q ∈ Z, w Q ^ m Q := by
+    have hprod : (∏ Q ∈ Z, (v' Q)⁻¹ ^ m Q) =
+        algebraMap L F (∏ Q ∈ Z, cz Q ^ m Q) * ∏ Q ∈ Z, (v Q)⁻¹ ^ m Q := by
       rw [map_prod, ← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun Q hQ => ?_
-      rw [hw'w Q, ite_eq_left hQ, mul_pow, map_pow]
+      rw [hv'w Q hQ, mul_inv, map_inv₀, inv_inv, mul_pow, map_pow]
     rw [hgC'_def, hgC_def, hh'_def, hprod, hκ_def, map_mul, map_inv₀]
     ring
   have hgC'zf : ∀ R ∈ An'.dom, R.ord gC' = 0 := by
@@ -752,7 +715,7 @@ public theorem Annulus.ord_residue_add_nonneg_and_abv_le_one_of_isAttached_both_
     have hfacC : gC * ∏ Q ∈ Z, v Q ^ m Q = h := by
       rw [hgC_def, mul_assoc, ← Finset.prod_mul_distrib]
       rw [Finset.prod_congr rfl (fun Q hQ => by
-        rw [hwZ Q hQ, ← mul_pow, inv_mul_cancel₀ (hv0 Q hQ), one_pow])]
+        rw [← mul_pow, inv_mul_cancel₀ (hv0 Q hQ), one_pow])]
       simp
     have hvpowR : ∀ Q ∈ Z, v Q ^ m Q ∈ R.toValuationSubring := fun Q hQ => pow_mem (hvR Q hQ R hR) _
     have hprodR : (∏ Q ∈ Z, v Q ^ m Q) ∈ R.toValuationSubring := prod_mem hvpowR
@@ -777,7 +740,7 @@ public theorem Annulus.ord_residue_add_nonneg_and_abv_le_one_of_isAttached_both_
       have : gC' * ∏ Q ∈ Z, v' Q ^ m Q = h' := by
         rw [hgC'_def, mul_assoc, ← Finset.prod_mul_distrib]
         rw [Finset.prod_congr rfl (fun Q hQ => by
-          rw [hw'Z Q hQ, ← mul_pow, inv_mul_cancel₀ (hv'0 Q hQ), one_pow])]
+          rw [← mul_pow, inv_mul_cancel₀ (hv'0 Q hQ), one_pow])]
         simp
       rw [this, hh'_def, ← mul_assoc, mul_inv_cancel₀ ((map_ne_zero _).2 hc'0), one_mul]
     have hv'R : ∀ Q ∈ Z, v' Q ∈ R.toValuationSubring := fun Q hQ =>
@@ -838,6 +801,33 @@ public theorem Annulus.ord_residue_add_nonneg_and_abv_le_one_of_isAttached_both_
     rw [hgCh, hn0] at this
     rw [this, ha0]
     simp
+
+/-- Let `μ` be an absolute value on `L` with `A = {a | μ a ≤ 1}` and `C` a component chart. If
+`g` is integral for `C` and `c • g` is integral for `C` with nonzero residue, then `c ≠ 0` and
+`1 ≤ μ c`. -/
+private theorem ComponentChart.ne_zero_and_one_le_abv_of_smul_mem
+    {L : Type*} [Field L] {A : ValuationSubring L} {F : Type*} [Field F] [Algebra L F]
+    {Fbar : Type*} [Field Fbar] [Algebra (ResidueField A) Fbar]
+    (μ : AbsoluteValue L ℝ) (hμA : ∀ a : L, a ∈ A ↔ μ a ≤ 1)
+    (C : ComponentChart A F Fbar) {g : F} (hg : g ∈ C.integers) {c : L}
+    (hcg : c • g ∈ C.integers) (hres : C.residue ⟨c • g, hcg⟩ ≠ 0) :
+    c ≠ 0 ∧ 1 ≤ μ c := by
+  have hcg0 : c • g ≠ 0 := by
+    intro h0; apply hres
+    have : (⟨c • g, hcg⟩ : C.integers) = 0 := Subtype.ext h0
+    rw [this, map_zero]
+  have hc0 : c ≠ 0 := left_ne_zero_of_smul hcg0
+  have hg0 : g ≠ 0 := right_ne_zero_of_smul hcg0
+  have hcinvA : c⁻¹ ∈ A := by
+    have hinv : (c • g)⁻¹ ∈ C.integers :=
+      inv_mem_of_isUnit' hcg (C.isUnit_of_residue_ne_zero' hcg hres)
+    have hprod : g * (c • g)⁻¹ = algebraMap L F c⁻¹ := by
+      rw [Algebra.smul_def, map_inv₀]; field_simp
+    have : algebraMap L F c⁻¹ ∈ C.integers := by rw [← hprod]; exact mul_mem hg hinv
+    exact (C.algebraMap_mem_iff _).1 this
+  have h1 : μ c⁻¹ ≤ 1 := (hμA _).1 hcinvA
+  rw [map_inv₀] at h1
+  exact ⟨hc0, (inv_le_one₀ (μ.pos hc0)).1 h1⟩
 
 /-- **Maximum principle on an annulus attached at both ends.** In the setting of
 `Annulus.ord_residue_add_nonneg_and_abv_le_one_of_isAttached_both_ends`, a nonzero function `g`
@@ -908,34 +898,8 @@ public theorem Annulus.abv_evalAt_le_max_of_isAttached_both_ends
   set h₁ : F := c₂ • g' with hh₁
   have hsm₁ : h₀ = algebraMap L F c₁ * g := Algebra.smul_def _ _
   have hsm₂ : h₁ = algebraMap L F c₂ * g' := Algebra.smul_def _ _
-  have hc₁0 : c₁ ≠ 0 := by
-    intro h0; apply hc₁res
-    have : (⟨h₀, hc₁g⟩ : C.integers) = 0 := Subtype.ext (by change c₁ • g = 0; rw [h0, zero_smul])
-    rw [this, map_zero]
-  have hc₂0 : c₂ ≠ 0 := by
-    intro h0; apply hc₂res
-    have : (⟨h₁, hc₂g⟩ : C'.integers) = 0 := Subtype.ext (by change c₂ • g' = 0; rw [h0, zero_smul])
-    rw [this, map_zero]
-  have hu₁ : IsUnit (⟨h₀, hc₁g⟩ : C.integers) := C.isUnit_of_residue_ne_zero' hc₁g hc₁res
-  have hu₂ : IsUnit (⟨h₁, hc₂g⟩ : C'.integers) := C'.isUnit_of_residue_ne_zero' hc₂g hc₂res
-  have hc₁invA : c₁⁻¹ ∈ A := by
-    have hinv : h₀⁻¹ ∈ C.integers := inv_mem_of_isUnit' hc₁g hu₁
-    have hprod : g * h₀⁻¹ = algebraMap L F c₁⁻¹ := by
-      rw [hsm₁, map_inv₀]; field_simp
-    have : algebraMap L F c₁⁻¹ ∈ C.integers := by rw [← hprod]; exact mul_mem hgC hinv
-    exact (C.algebraMap_mem_iff _).1 this
-  have hc₂invA : c₂⁻¹ ∈ A := by
-    have hinv : h₁⁻¹ ∈ C'.integers := inv_mem_of_isUnit' hc₂g hu₂
-    have hprod : g' * h₁⁻¹ = algebraMap L F c₂⁻¹ := by
-      rw [hsm₂, map_inv₀]; field_simp
-    have : algebraMap L F c₂⁻¹ ∈ C'.integers := by rw [← hprod]; exact mul_mem hgC' hinv
-    exact (C'.algebraMap_mem_iff _).1 this
-  have hμc₁ : 1 ≤ μ c₁ := by
-    have h1 : μ c₁⁻¹ ≤ 1 := (hμA _).1 hc₁invA
-    rw [map_inv₀] at h1; exact (inv_le_one₀ (μ.pos hc₁0)).1 h1
-  have hμc₂ : 1 ≤ μ c₂ := by
-    have h1 : μ c₂⁻¹ ≤ 1 := (hμA _).1 hc₂invA
-    rw [map_inv₀] at h1; exact (inv_le_one₀ (μ.pos hc₂0)).1 h1
+  obtain ⟨hc₁0, hμc₁⟩ := C.ne_zero_and_one_le_abv_of_smul_mem μ hμA hgC hc₁g hc₁res
+  obtain ⟨hc₂0, hμc₂⟩ := C'.ne_zero_and_one_le_abv_of_smul_mem μ hμA hgC' hc₂g hc₂res
   set c'' : L := c₁ * b * c₂⁻¹ with hc''
   have hc''0 : c'' ≠ 0 := mul_ne_zero (mul_ne_zero hc₁0 hb0) (inv_ne_zero hc₂0)
   have key₁ : (algebraMap L F c'')⁻¹ * h₀ = h₁ := by

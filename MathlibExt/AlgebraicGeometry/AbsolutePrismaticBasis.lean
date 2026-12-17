@@ -165,6 +165,23 @@ variable (A : QuasiSyntomicPrismSites.Ring p)
 abbrev map {U V : Basis p A} (f : U ⟶ V) :=
   initialMap p (D U) (D V) (ringMap p f).toRingHom
 
+/-- For a prime `p`, a quasisyntomic ring `A` at `p`, and a family `D` of initial prism lifts
+of the basis rings over `A`, the universal map of `𝟙 B` fixes every element of the prism ring
+of `D B`. -/
+private theorem map_id_apply (B : Basis p A) (x : (D B).lift.prism.ring) :
+    (map p A D (𝟙 B)).hom x = x :=
+  congrArg (fun f ↦ f.hom x) (initialMap_id p (D B))
+
+/-- For a prime `p`, a quasisyntomic ring `A` at `p`, and a family `D` of initial prism lifts
+of the basis rings over `A`, the universal map of composable basis morphisms `f : U ⟶ V` and
+`g : V ⟶ W` sends each element of the prism ring of `D U` to its image under the map of `f`
+followed by the map of `g`. -/
+private theorem map_comp_apply {U V W : Basis p A} (f : U ⟶ V) (g : V ⟶ W)
+    (x : (D U).lift.prism.ring) :
+    (map p A D (f ≫ g)).hom x = (map p A D g).hom ((map p A D f).hom x) :=
+  congrArg (fun h ↦ h.hom x)
+    (initialMap_comp p (D U) (D V) (D W) (ringMap p f).toRingHom (ringMap p g).toRingHom)
+
 /-- The structural module presheaf consists of the actual initial delta-ring elements. -/
 def deltaPresheaf : ((Basis p A)ᵒᵖ)ᵒᵖ ⥤ ModuleCat.{1} ℤ where
   obj B := ModuleCat.of ℤ (ULift.{1} (D B.unop.unop).lift.prism.ring)
@@ -176,16 +193,12 @@ def deltaPresheaf : ((Basis p A)ᵒᵖ)ᵒᵖ ⥤ ModuleCat.{1} ℤ where
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    apply ULift.ext
-    exact congrArg (fun f ↦ f.hom x.down) (initialMap_id p (D B.unop.unop))
+    exact ULift.ext (map_id_apply p A D B.unop.unop x.down)
   map_comp f g := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    apply ULift.ext
-    exact congrArg (fun f ↦ f.hom x.down)
-      (initialMap_comp p (D _) (D _) (D _) (ringMap p f.unop.unop).toRingHom
-        (ringMap p g.unop.unop).toRingHom)
+    exact ULift.ext (map_comp_apply p A D f.unop.unop g.unop.unop x.down)
 
 /-- The actual Nygaard ideal at a basis object. -/
 abbrev ideal (B : Basis p A) (n : ℕ) :
@@ -217,18 +230,12 @@ def nygaardPresheaf (n : ℕ) : ((Basis p A)ᵒᵖ)ᵒᵖ ⥤ ModuleCat.{1} ℤ 
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    apply ULift.ext
-    apply Subtype.ext
-    exact congrArg (fun f ↦ f.hom x.down.val) (initialMap_id p (D B.unop.unop))
+    exact ULift.ext (Subtype.ext (map_id_apply p A D B.unop.unop x.down.val))
   map_comp f g := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    apply ULift.ext
-    apply Subtype.ext
-    exact congrArg (fun f ↦ f.hom x.down.val)
-      (initialMap_comp p (D _) (D _) (D _) (ringMap p f.unop.unop).toRingHom
-        (ringMap p g.unop.unop).toRingHom)
+    exact ULift.ext (Subtype.ext (map_comp_apply p A D f.unop.unop g.unop.unop x.down.val))
 
 /-- The filtration's actual presheaf inclusion. -/
 def inclusion (n : ℕ) : nygaardPresheaf p A D n ⟶ deltaPresheaf p A D where
@@ -257,21 +264,13 @@ def quotientPresheaf (n : ℕ) : ((Basis p A)ᵒᵖ)ᵒᵖ ⥤ CommRingCat.{0} w
     apply RingHom.ext
     intro x
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-    change Ideal.Quotient.mk _ ((map p A D (𝟙 _)).hom x) = Ideal.Quotient.mk _ x
-    exact congrArg (fun f ↦ Ideal.Quotient.mk
-      (nygaardIdeal p (D B.unop.unop).lift.prism.ring
-        (D B.unop.unop).lift.prism.ideal (n + 1)) (f.hom x))
-      (initialMap_id p (D B.unop.unop))
-  map_comp {U V W} f g := by
+    exact congrArg (Ideal.Quotient.mk _) (map_id_apply p A D B.unop.unop x)
+  map_comp f g := by
     apply CommRingCat.hom_ext
     apply RingHom.ext
     intro x
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-    exact congrArg (fun f ↦ Ideal.Quotient.mk
-      (nygaardIdeal p (D W.unop.unop).lift.prism.ring
-        (D W.unop.unop).lift.prism.ideal (n + 1)) (f.hom x))
-      (initialMap_comp p (D _) (D _) (D _)
-        (ringMap p f.unop.unop).toRingHom (ringMap p g.unop.unop).toRingHom)
+    exact congrArg (Ideal.Quotient.mk _) (map_comp_apply p A D f.unop.unop g.unop.unop x)
 
 /-- Native adjacent quotient maps, with no free finite-stage coefficient operator. -/
 def quotientPresheafTransition (n : ℕ) :

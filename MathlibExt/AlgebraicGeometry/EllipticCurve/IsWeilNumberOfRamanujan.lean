@@ -103,14 +103,14 @@ private lemma aeval_auxPoly (q : ℕ) {α μ : ℂ} (h : α ^ 2 - μ * α + q = 
   rw [hregroup, hpow]
   ring
 
-private lemma auxPoly_natDegree_le (q : ℕ) : (auxPoly A q).natDegree ≤ 2 * n := by
-  have h2 : (X ^ 2 + C (q : ℤ) : ℤ[X]).natDegree ≤ 2 := by
-    refine (Polynomial.natDegree_add_le _ _).trans ?_
-    simp
-  unfold auxPoly
-  refine Polynomial.natDegree_sum_le_of_forall_le _ _ ?_
-  intro i hi
-  rw [Finset.mem_range] at hi
+/-- For an integer matrix `A` of size `n × n` and natural numbers `q` and `i`, the polynomial
+`C (A.charpoly.coeff i) * (X ^ 2 + C (q : ℤ)) ^ i * X ^ (n - i)` has `natDegree` at most
+`2 * i + (n - i)`. -/
+private lemma natDegree_auxPoly_term_le (q i : ℕ) :
+    (C (A.charpoly.coeff i) * (X ^ 2 + C (q : ℤ)) ^ i * X ^ (n - i)).natDegree ≤
+      2 * i + (n - i) := by
+  have h2 : (X ^ 2 + C (q : ℤ) : ℤ[X]).natDegree ≤ 2 :=
+    le_of_eq (Polynomial.natDegree_X_pow_add_C (n := 2) (r := (q : ℤ)))
   calc (C (A.charpoly.coeff i) * (X ^ 2 + C (q : ℤ)) ^ i * X ^ (n - i)).natDegree
       ≤ (C (A.charpoly.coeff i)).natDegree + ((X ^ 2 + C (q : ℤ)) ^ i).natDegree +
           (X ^ (n - i)).natDegree := by
@@ -122,7 +122,22 @@ private lemma auxPoly_natDegree_le (q : ℕ) : (auxPoly A q).natDegree ≤ 2 * n
         · exact (Polynomial.natDegree_pow_le).trans
             ((Nat.mul_le_mul_left i h2).trans_eq (Nat.mul_comm i 2))
         · simp
-    _ ≤ 2 * n := by omega
+    _ = 2 * i + (n - i) := by rw [Nat.zero_add]
+
+private lemma auxPoly_natDegree_le (q : ℕ) : (auxPoly A q).natDegree ≤ 2 * n := by
+  unfold auxPoly
+  refine Polynomial.natDegree_sum_le_of_forall_le _ _ ?_
+  intro i hi
+  rw [Finset.mem_range] at hi
+  exact (natDegree_auxPoly_term_le A q i).trans (by omega)
+
+/-- The coefficient of `X ^ n` in the characteristic polynomial of an `n × n` matrix
+is `1`. -/
+private lemma charpoly_coeff_dim : A.charpoly.coeff n = 1 := by
+  have hnd : A.charpoly.natDegree = n := by
+    simp [Matrix.charpoly_natDegree_eq_dim]
+  have h := A.charpoly_monic.coeff_natDegree
+  rwa [hnd] at h
 
 /-- The auxiliary polynomial is monic. -/
 private lemma auxPoly_monic (q : ℕ) : (auxPoly A q).Monic := by
@@ -130,38 +145,19 @@ private lemma auxPoly_monic (q : ℕ) : (auxPoly A q).Monic := by
   unfold auxPoly
   rw [Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single n]
-  · have hnd : A.charpoly.natDegree = n := by
-      simp [Matrix.charpoly_natDegree_eq_dim]
-    have hcoeff : A.charpoly.coeff n = 1 := by
-      have h := A.charpoly_monic.coeff_natDegree
-      rwa [hnd] at h
-    have hbase : (X ^ 2 + C (q : ℤ) : ℤ[X]).Monic :=
+  · have hbase : (X ^ 2 + C (q : ℤ) : ℤ[X]).Monic :=
       Polynomial.monic_X_pow_add_C (q : ℤ) two_ne_zero
     have hmonic : ((X ^ 2 + C (q : ℤ) : ℤ[X]) ^ n).Monic := hbase.pow n
     have hdeg : ((X ^ 2 + C (q : ℤ) : ℤ[X]) ^ n).natDegree = 2 * n := by
       rw [hbase.natDegree_pow, Polynomial.natDegree_X_pow_add_C, Nat.mul_comm]
     have hterm : C (A.charpoly.coeff n) * (X ^ 2 + C (q : ℤ)) ^ n * X ^ (n - n)
-        = (X ^ 2 + C (q : ℤ)) ^ n := by simp [hcoeff]
+        = (X ^ 2 + C (q : ℤ)) ^ n := by simp [charpoly_coeff_dim A]
     rw [hterm, ← hdeg]
     exact hmonic.coeff_natDegree
   · intro i hi hin
     rw [Finset.mem_range] at hi
     apply Polynomial.coeff_eq_zero_of_natDegree_lt
-    have h2 : (X ^ 2 + C (q : ℤ) : ℤ[X]).natDegree ≤ 2 := by
-      refine (Polynomial.natDegree_add_le _ _).trans ?_
-      simp
-    calc (C (A.charpoly.coeff i) * (X ^ 2 + C (q : ℤ)) ^ i * X ^ (n - i)).natDegree
-        ≤ (C (A.charpoly.coeff i)).natDegree + ((X ^ 2 + C (q : ℤ)) ^ i).natDegree +
-            (X ^ (n - i)).natDegree := by
-          refine (Polynomial.natDegree_mul_le).trans ?_
-          refine Nat.add_le_add_right Polynomial.natDegree_mul_le _
-      _ ≤ 0 + 2 * i + (n - i) := by
-          gcongr
-          · simp
-          · exact (Polynomial.natDegree_pow_le).trans
-              ((Nat.mul_le_mul_left i h2).trans_eq (Nat.mul_comm i 2))
-          · simp
-      _ < 2 * n := by omega
+    exact (natDegree_auxPoly_term_le A q i).trans_lt (by omega)
   · intro hcon
     simp at hcon
 
@@ -171,12 +167,7 @@ private lemma aeval_zero_auxPoly (q : ℕ) :
   unfold auxPoly
   rw [map_sum]
   rw [Finset.sum_eq_single n]
-  · have hcoeff : A.charpoly.coeff n = 1 := by
-      have hnd : A.charpoly.natDegree = n := by
-        simp [Matrix.charpoly_natDegree_eq_dim]
-      have h := A.charpoly_monic.coeff_natDegree
-      rwa [hnd] at h
-    simp [hcoeff]
+  · simp [charpoly_coeff_dim A]
   · intro i hi hin
     rw [Finset.mem_range] at hi
     simp only [map_mul, map_pow, aeval_X, map_add, aeval_C]
@@ -334,63 +325,22 @@ theorem isWeilNumber_of_ramanujan {n q : ℕ} (A : Matrix (Fin n) (Fin n) ℤ)
       intro hEq
       have hβ'' : β ^ 2 - ((q : ℂ) + 1) * β + (q : ℂ) = 0 := by rwa [hEq] at hβ'
       have hfac : (β - 1) * (β - (q : ℂ)) = 0 := by linear_combination hβ''
-      rcases mul_eq_zero.mp hfac with h1 | hq1
-      · have hβ1 : β = (1 : ℂ) := by linear_combination h1
-        have hαβ : α = β := by
-          have hconj : IsConjRoot ℚ α β :=
-            isConjRoot_of_aeval_eq_zero hIntQ hβaeval
-          have hβalg : β = algebraMap ℚ ℂ (1 : ℚ) := by simp [hβ1]
-          have hminβ : minpoly ℚ β = X - C (1 : ℚ) := by
-            rw [hβalg]
-            exact minpoly.eq_X_sub_C_of_algebraMap_inj (1 : ℚ)
-              (RingHom.injective (algebraMap ℚ ℂ))
-          have hminα : minpoly ℚ α = X - C (1 : ℚ) := by
-            rw [isConjRoot_def] at hconj
-            rw [hconj, hminβ]
-          have hα1 : α = (1 : ℂ) := by
-            have h := minpoly.aeval ℚ α
-            rw [hminα] at h
-            have hsub : α - (1 : ℂ) = 0 := by
-              have h' := h
-              rw [map_sub, aeval_X, aeval_C] at h'
-              simpa using h'
-            exact sub_eq_zero.mp hsub
-          rw [hα1, hβ1]
-        rw [hαβ] at hα
-        have hcontra : (μ' - μ) * β = 0 := by linear_combination hα - hβ'
-        rcases mul_eq_zero.mp hcontra with hdiff | hβz
-        · have : μ' = μ := by linear_combination hdiff
-          rw [hEq] at this
-          exact hμq this.symm
-        · exact hβ0 hβz
-      · have hβq : β = (q : ℂ) := by linear_combination hq1
-        have hαβ : α = β := by
-          have hconj : IsConjRoot ℚ α β :=
-            isConjRoot_of_aeval_eq_zero hIntQ hβaeval
-          have hβalg : β = algebraMap ℚ ℂ (q : ℚ) := by simp [hβq]
-          have hminβ : minpoly ℚ β = X - C (q : ℚ) := by
-            rw [hβalg]
-            exact minpoly.eq_X_sub_C_of_algebraMap_inj (q : ℚ)
-              (RingHom.injective (algebraMap ℚ ℂ))
-          have hminα : minpoly ℚ α = X - C (q : ℚ) := by
-            rw [isConjRoot_def] at hconj
-            rw [hconj, hminβ]
-          have hαq : α = (q : ℂ) := by
-            have h := minpoly.aeval ℚ α
-            rw [hminα] at h
-            have hsub : α - (q : ℂ) = 0 := by
-              have h' := h
-              rw [map_sub, aeval_X, aeval_C] at h'
-              simpa using h'
-            exact sub_eq_zero.mp hsub
-          rw [hαq, hβq]
-        rw [hαβ] at hα
-        have hcontra : (μ' - μ) * β = 0 := by linear_combination hα - hβ'
-        rcases mul_eq_zero.mp hcontra with hdiff | hβz
-        · have : μ' = μ := by linear_combination hdiff
-          rw [hEq] at this
-          exact hμq this.symm
-        · exact hβ0 hβz
+      obtain ⟨c, hβc⟩ : ∃ c : ℚ, β = algebraMap ℚ ℂ c := by
+        rcases mul_eq_zero.mp hfac with h1 | hq1
+        · exact ⟨1, by simp; linear_combination h1⟩
+        · exact ⟨q, by simp; linear_combination hq1⟩
+      have hαβ : α = β := by
+        have hconj : IsConjRoot ℚ β α :=
+          (isConjRoot_of_aeval_eq_zero hIntQ hβaeval).symm
+        rw [hβc] at hconj ⊢
+        exact hconj.eq_algebraMap
+      rw [hαβ] at hα
+      have hcontra : (μ' - μ) * β = 0 := by linear_combination hα - hβ'
+      rcases mul_eq_zero.mp hcontra with hdiff | hβz
+      · have : μ' = μ := by linear_combination hdiff
+        rw [hEq] at this
+        exact hμq this.symm
+      · exact hβ0 hβz
     obtain ⟨i, hi⟩ := isWeilNumber_of_ramanujan.exists_eigenvalue_of_mem_aroots A hA hμ'
     exact isWeilNumber_of_ramanujan.norm_eq_sqrt_of_quadratic
       ⟨(isWeilNumber_of_ramanujan.isHermitian_hermitianMatrix A hA).eigenvalues i, hi⟩
