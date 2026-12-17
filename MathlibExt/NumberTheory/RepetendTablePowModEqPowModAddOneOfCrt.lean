@@ -10,6 +10,7 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Data.ZMod.Basic
+import Mathlib.Algebra.Polynomial.Taylor
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.RepetendTable.PrimePowerValuation
@@ -28,7 +29,8 @@ the residues of its statement modulo `6` and modulo `p ^ j`, the powers of `B = 
 The proof works with `x = b` in `ZMod n` and the exponents `K = y * k` and `D = y * d`, since
 `B ^ k = b ^ (y * k)` modulo `n`. With `z = x ^ 2 - x + 1`, the order of `b` gives `z ^ 2 = 0` and
 `p ^ j * z = 0` (from `MetaMathlibExt.padicValNat_sq_sub_add_one_of_orderOf_eq`), so
-`x ^ 6 = 1 + Z` with `Z = -2 * z * (x + 1)` and `Z ^ 2 = 0`. The congruence of `k` modulo `p ^ j`
+`x ^ 6 = 1 + Z` with `Z = -2 * z * (x + 1)` and `Z ^ 2 = 0`, and `(1 + Z) ^ v = 1 + v * Z` by
+Mathlib's `Polynomial.eval_add_of_sq_eq_zero`. The congruence of `k` modulo `p ^ j`
 then gives `(K - D * x) * z = 0` or `(K - D * (1 - x)) * z = 0`, according as `K ≡ 1` or `K ≡ 5`
 modulo `6`, and in each case `3 * (x ^ K - x ^ D - 1)` is a combination of this relation and of
 `z ^ 2 = 0`. Since `3` is a unit modulo `n`, `x ^ K = x ^ D + 1`. The residue `B ^ d % n` is not
@@ -44,15 +46,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- If `Z ^ 2 = 0` in a commutative ring, then `(1 + Z) ^ v = 1 + v * Z`. -/
-private theorem one_add_pow_of_sq_zero {R : Type*} [CommRing R] (Z : R) (hZ : Z ^ 2 = 0)
-    (v : ℕ) : (1 + Z) ^ v = 1 + (v : R) * Z := by
-  induction v with
-  | zero => simp
-  | succ v ih =>
-    rw [pow_succ, ih, Nat.cast_succ]
-    linear_combination (v : R) * hZ
-
 /-- For `x` in a commutative ring in which `3` is a unit, put
 `z = x ^ 2 - x + 1`, with `z ^ 2 = 0`. If `K ≡ 1` and `D ≡ 2` modulo `6` and
 `(K - D * x) * z = 0`, then `x ^ K = x ^ D + 1`. -/
@@ -64,10 +57,12 @@ private theorem pow_eq_pow_add_one_of_one_two {R : Type*} [CommRing R] (x : R)
     linear_combination 4 * (x + 1) ^ 2 * hz
   have h6 : x ^ 6 = 1 + -2 * (x ^ 2 - x + 1) * (x + 1) := by
     linear_combination (x + 1) ^ 2 * hz
+  have hpow (Z : R) (hZ : Z ^ 2 = 0) (m : ℕ) : (1 + Z) ^ m = 1 + (m : R) * Z := by
+    simpa [Polynomial.derivative_X_pow] using
+      Polynomial.eval_add_of_sq_eq_zero (Polynomial.X ^ m) 1 Z hZ
   obtain ⟨v, rfl⟩ : ∃ v, K = 6 * v + 1 := ⟨K / 6, by omega⟩
   obtain ⟨w, rfl⟩ : ∃ w, D = 6 * w + 2 := ⟨D / 6, by omega⟩
-  rw [pow_add, pow_mul, h6, one_add_pow_of_sq_zero _ hZ v, pow_add, pow_mul, h6,
-    one_add_pow_of_sq_zero _ hZ w]
+  rw [pow_add, pow_mul, h6, hpow _ hZ v, pow_add, pow_mul, h6, hpow _ hZ w]
   push_cast at h
   have h3P : (3 : R) * (((1 : R) + (v : R) * (-2 * (x ^ 2 - x + 1) * (x + 1))) * x ^ 1 -
       (((1 : R) + (w : R) * (-2 * (x ^ 2 - x + 1) * (x + 1))) * x ^ 2 + 1)) = 0 := by
@@ -85,10 +80,12 @@ private theorem pow_eq_pow_add_one_of_five_four {R : Type*} [CommRing R] (x : R)
     linear_combination 4 * (x + 1) ^ 2 * hz
   have h6 : x ^ 6 = 1 + -2 * (x ^ 2 - x + 1) * (x + 1) := by
     linear_combination (x + 1) ^ 2 * hz
+  have hpow (Z : R) (hZ : Z ^ 2 = 0) (m : ℕ) : (1 + Z) ^ m = 1 + (m : R) * Z := by
+    simpa [Polynomial.derivative_X_pow] using
+      Polynomial.eval_add_of_sq_eq_zero (Polynomial.X ^ m) 1 Z hZ
   obtain ⟨v, rfl⟩ : ∃ v, K = 6 * v + 5 := ⟨K / 6, by omega⟩
   obtain ⟨w, rfl⟩ : ∃ w, D = 6 * w + 4 := ⟨D / 6, by omega⟩
-  rw [pow_add, pow_mul, h6, one_add_pow_of_sq_zero _ hZ v, pow_add, pow_mul, h6,
-    one_add_pow_of_sq_zero _ hZ w]
+  rw [pow_add, pow_mul, h6, hpow _ hZ v, pow_add, pow_mul, h6, hpow _ hZ w]
   push_cast at h
   have h3P : (3 : R) * (((1 : R) + (v : R) * (-2 * (x ^ 2 - x + 1) * (x + 1))) * x ^ 5 -
       (((1 : R) + (w : R) * (-2 * (x ^ 2 - x + 1) * (x + 1))) * x ^ 4 + 1)) = 0 := by
@@ -138,7 +135,8 @@ Here $b^5$ stands for $b^{-1}$ modulo $Q$, as $b^6 \equiv 1 \pmod Q$, so $b^e$ i
 $Q$.
 
 Source: introduced here, for the identity of [R. J. Booth and D. J. Horton, *Matched Column Sets in
-Repetend Tables* (Lemma 11, p. 18)][booth2025matched], which is stated there for $k < 6p^j$. -/
+Repetend Tables* (Lemma 11, p. 18)][booth2025matched], which is stated there for $k < 6p^j$, the
+range that Table 9 (p. 15) fixes for residues modulo $(Q, 6)$. -/
 public theorem pow_mod_eq_pow_mod_add_one (p i j b y d k : ℕ) (f : ℤ) (hp : p.Prime)
     (hp6 : p % 6 = 1) (hj : 0 < j) (hij : 2 * j ≤ i) (hb : orderOf (b : ZMod (p ^ i)) = 6 * p ^ j)
     (hf : f = 1 ∨ f = -1) (hy : y % 6 = 1 ∨ y % 6 = 5) (hd : (d : ℤ) ≡ 2 * f [ZMOD 6])
