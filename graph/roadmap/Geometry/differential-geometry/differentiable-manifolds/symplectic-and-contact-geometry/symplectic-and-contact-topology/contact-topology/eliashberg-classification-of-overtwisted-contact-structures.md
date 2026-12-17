@@ -31,12 +31,10 @@ is a weak homotopy equivalence. In particular:
 
 ## Expansion
 
-An expansion of Eliashberg's $h$-principle factors into:
-
-- **Lutz twists and existence in every homotopy class** of $2$-plane fields (Geiges, §4.3);
-- **Elimination of singularities (Giroux–Eliashberg elimination lemma)** for characteristic foliations on embedded surfaces;
-- **Coarse triangulation and extension over $1$-, $2$-, and $3$-cells** keeping a fixed overtwisted disk $\Delta$ outside the cell being deformed, using the flexibility of overtwisted neighborhoods to extend contact structures across $3$-balls (Eliashberg 1989, §2–3; Geiges, §4.7);
-- **Higher-dimensional generalization:** plastic/overtwisted disks in $\mathbb R^{2n+1}$ and loose Legendrians (Borman–Eliashberg–Murphy 2015).
+- **Lutz twists and existence in dimension three:** The Lutz-twist construction gives an overtwisted contact representative in every homotopy class of oriented two-plane fields (Geiges, §4.3).
+- **Elimination of singularities:** The Giroux–Eliashberg elimination lemma concerns the characteristic foliations of embedded surfaces.
+- **Three-dimensional cell extensions:** The original proof uses a coarse triangulation and extension over the $1$-, $2$-, and $3$-cells, with the fixed overtwisted disk $\Delta$ outside the cell being deformed. Extension across the $3$-balls uses the flexibility of overtwisted neighborhoods (Eliashberg, §§2–3; Geiges, §4.7).
+- **Higher-dimensional generalization:** In dimension three, the positive [cooriented almost contact data](cooriented-almost-contact-structure.md) on an oriented two-plane field form a contractible space: normalize the defining one-form with a metric, after which the positive area forms on the planes form a convex space. In the positive setting, this identifies the formal homotopy classes in Borman–Eliashberg–Murphy's Theorem 1.2 with those of oriented two-plane fields. Applying their result independently to the unmarked classical classification still requires a source proving that a neighborhood of a classical overtwisted disk contains a Borman–Eliashberg–Murphy model disk. Section 10 only sketches the direct comparison; its indirect argument uses Eliashberg's 1989 classification and so cannot supply an independent proof. Theorem 3.12 gives relative family extension with a model disk fixed; applying it to a prescribed classical germ separately requires a comparison of the fixed germs. The [fiberwise arc lemma](fiberwise-arcs-between-disjoint-balls.md) supplies embedded paths between the regions needing extension and balls carrying model disks. The remaining contact-geometric steps are the model germ on the piecewise smooth overtwisted disk in dimension $2n+1$ (§3.2), reduction to universal model holes (Proposition 3.10), production of disjoint balls carrying overtwisted disks (Proposition 3.8), making the paths transverse by the parametric transverse-path $h$-principle, forming ambient boundary connected sums (§5.1), and filling those sums (Proposition 3.11). The occurrence of plastikstufen in overtwisted manifolds and looseness of Legendrians with overtwisted complement are consequences discussed after Corollary 1.4, not steps in the extension proof.
 
 ## Sources
 

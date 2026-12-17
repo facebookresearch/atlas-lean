@@ -17,3 +17,5 @@ Extends the three-dimensional contact and Reeb pages in [Weinstein conjecture](.
 - [Symplectization and contact-type hypersurfaces](symplectization-and-contact-type-hypersurfaces.md)
 - [Liouville domains and Weinstein domains](liouville-domains-and-weinstein-domains.md)
 - [Weinstein handle attachment and symplectic handlebody structure](weinstein-handle-attachment-and-structure-theorem.md)
+- [Cooriented almost contact structures](cooriented-almost-contact-structure.md)
+- [Fiberwise arcs joining disjoint balls](fiberwise-arcs-between-disjoint-balls.md)
