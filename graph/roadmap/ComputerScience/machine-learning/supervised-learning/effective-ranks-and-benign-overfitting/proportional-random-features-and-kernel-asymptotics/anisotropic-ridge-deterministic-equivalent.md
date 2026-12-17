@@ -32,13 +32,24 @@ the choice $\lambda^* = \gamma / \alpha^2$ minimizes $R_\lambda$, and $R_{\lambd
 
 ## Expansion
 
+- Define, for the ridge estimator $\hat w_\lambda=(X^\top X+\lambda nI_p)^{-1}X^\top y$ and an independent test pair $(x,y)$ from the same model, the predictive risk $r_\lambda(X)=\mathbb E[(y-x\cdot\hat w_\lambda)^2\mid X]$, and write $\hat\Sigma=n^{-1}X^\top X$ and $\gamma_p=p/n$ (Dobriban and Wager, 2015, arXiv:1507.03003v2, Section 2).
+- Prove that $r_\lambda(X)=1+\gamma_p\frac1p\operatorname{tr}\bigl(\Sigma(\hat\Sigma+\lambda I_p)^{-1}\bigr)+(\lambda\alpha^2-\gamma_p)\,\lambda\frac1p\operatorname{tr}\bigl(\Sigma(\hat\Sigma+\lambda I_p)^{-2}\bigr)$ (Dobriban and Wager, 2015, arXiv:1507.03003v2, Section 6.1).
+- Prove that for every $\lambda>0$, $\frac1p\operatorname{tr}\bigl(\Sigma(\hat\Sigma+\lambda I_p)^{-1}\bigr)\to\kappa(\lambda)=\frac1\gamma\bigl(\frac1{\lambda v(-\lambda)}-1\bigr)$ almost surely (used without proof in Dobriban and Wager, 2015, arXiv:1507.03003v2, Section 1.4, equation (5), citing Ledoit and Péché, 2011).
+- Prove that if $\|\Sigma\|_{\mathrm{op}}\le C$ for all $p$, then for every $\lambda>0$, $\frac1p\operatorname{tr}\bigl(\Sigma(\hat\Sigma+\lambda I_p)^{-2}\bigr)\to-\kappa'(\lambda)=\frac{v(-\lambda)-\lambda v'(-\lambda)}{\gamma(\lambda v(-\lambda))^2}$ almost surely (stated without proof in Dobriban and Wager, 2015, arXiv:1507.03003v2, Section 6.1).
+- Prove that, with $v=v(-\lambda)$ and $v'=v'(-\lambda)$, $1+\gamma\kappa(\lambda)+(\lambda\alpha^2-\gamma)\lambda(-\kappa'(\lambda))=\frac1{\lambda v}\bigl\{1+\bigl(\frac{\lambda\alpha^2}\gamma-1\bigr)\bigl(1-\frac{\lambda v'}v\bigr)\bigr\}$ (Dobriban and Wager, 2015, arXiv:1507.03003v2, Section 6.1).
+- Prove that for every $\lambda_0>0$ there is a constant $K$ such that $k_p(\lambda,X)=\frac1p\operatorname{tr}\bigl(\Sigma(\hat\Sigma+\lambda I_p)^{-1}\bigr)$ satisfies $|\partial_\lambda k_p(\lambda,X)|\le K$ for all $p$ and all $\lambda\ge\lambda_0$ (stated without proof in Dobriban and Wager, 2015, arXiv:1507.03003v2, Section 6.1).
+- Prove that the limit $R_\lambda$ of $r_\lambda(X)$ is the same when the observations are Gaussian (stated without proof in Dobriban and Wager, 2015, arXiv:1507.03003v2, Section 6.1).
+- Prove that for Gaussian observations the finite-sample Bayes-optimal ridge parameter is $\lambda_p^*=\gamma_p\alpha^{-2}$ (stated without proof in Dobriban and Wager, 2015, arXiv:1507.03003v2, Section 6.1).
+- Prove that if $f_n\colon\mathcal I\to\mathcal I$ is an equicontinuous family on an interval $\mathcal I$ converging pointwise to a continuous $f$, and $y_n$ minimizes $f_n$ on $\mathcal I$ with $y_n\to y$, then $y$ minimizes $f$ (Dobriban and Wager, 2015, arXiv:1507.03003v2, Lemma 6.1).
+- Prove that the functions $\lambda\mapsto r_\lambda(X)$, for $p\ge1$, form an equicontinuous family on $\lambda\ge0$ (stated without proof in Dobriban and Wager, 2015, arXiv:1507.03003v2, Section 6.1).
+
 A complete expansion proves Theorem 2.1 of Dobriban and Wager (2018) and Theorems 2–3 / 5–6 of Hastie, Montanari, Rosset, and Tibshirani (2022) in three steps:
 
 1. **Silverstein companion Stieltjes limit.** Establish almost sure convergence of the empirical spectral distribution of $\frac{1}{n} X^\top X$ to the deformed Marchenko–Pastur law characterized by the Silverstein fixed-point equation for $v(z)$.
-2. **Trace-derivative representation of ridge bias and variance.** Express the finite-sample variance $\frac{\sigma^2}{n} \operatorname{Tr}\bigl(\hat{\Sigma}(\hat{\Sigma} + \lambda I_p)^{-2} \Sigma_p\bigr)$ and isotropic-prior bias $\frac{r^2 \lambda^2}{p} \operatorname{Tr}\bigl((\hat{\Sigma} + \lambda I_p)^{-2} \Sigma_p\bigr)$ via the derivative $\frac{d}{d\lambda}$ of the deterministic resolvent equivalent.
 3. **Anisotropic ridgeless extension.** Establish the $\gamma > 1$ minimum-norm ridgeless limit via Hastie–Montanari–Rosset–Tibshirani Theorems 2–3 and small-ridge equivalents via Theorems 5–6.
 
 ## Sources
 
 - E. Dobriban and S. Wager, *High-dimensional asymptotics of prediction: ridge regression and classification*, The Annals of Statistics 46(1) (2018), 247–279, Theorem 2.1 (part 2). <https://doi.org/10.1214/17-AOS1549>
 - T. Hastie, A. Montanari, S. Rosset, and R. J. Tibshirani, *Surprises in high-dimensional ridgeless least squares interpolation*, The Annals of Statistics 50(2) (2022), 949–986, Theorems 2–3 and Theorems 5–6. <https://doi.org/10.1214/21-AOS2133>
+- arXiv:1507.03003v2 (2015), read; published as E. Dobriban and S. Wager, *The Annals of Statistics* 46(1) (2018), 247–279.
