@@ -13,8 +13,8 @@ which equals $+\infty$ when the support of $p$ is not contained in that of $q$, 
 - [f-divergence on a finite alphabet](../f-divergences/f-divergence.md)
 - [Rényi moment](../r-nyi-divergence/renyi-moment.md)
 - [Rényi divergence](../r-nyi-divergence/renyi-div.md)
-- [Rényi moment as a sum over the whole space](../../not-yet-classified/part-02/countable-renyi-divergence/renyi-moment-to-measure-eq-tsum.md)
-- [Rényi divergence as the logarithm of an atomic sum](../../not-yet-classified/part-02/countable-renyi-divergence/renyi-div-to-measure-eq-log-tsum.md)
+- [Rényi moment as a sum over the whole space](../r-nyi-divergence/countable-renyi-divergence/renyi-moment-to-measure-eq-tsum.md)
+- [Rényi divergence as the logarithm of an atomic sum](../r-nyi-divergence/countable-renyi-divergence/renyi-div-to-measure-eq-log-tsum.md)
 
 ## Sources
 

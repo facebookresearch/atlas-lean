@@ -5,3 +5,4 @@ A binary block code uses a prescribed number of bits for every source block and 
 - [Fixed-length binary block codes and their error](fixed-length-binary-block-code.md)
 - [Achievability above entropy](achievability-above-entropy.md)
 - [Strong converse below entropy](strong-converse-below-entropy.md)
+- [Successive Cancellation Source](successive-cancellation-source/README.md)

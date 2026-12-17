@@ -15,3 +15,8 @@ Shannon entropy, conditional entropy, mutual information and Kullback–Leibler 
 - [Measure-theoretic conditional mutual information](measure-theoretic-conditional-mutual-information/README.md)
 - [Mutual information on finite types, in nats](mutual-information-on-finite-types-in-nats/README.md)
 - [Continuity of Entropy and Guessing Bounds](entropy-continuity-and-guessing/README.md)
+- [Mutual information in Bayesian prediction](mutual-information-in-bayesian-prediction/README.md)
+- [Binary and q-ary entropy functions](binary-and-q-ary-entropy-functions/README.md)
+- [Fair-bit extraction from biased coins](fair-bit-extraction-from-biased-coins/README.md)
+- [Han's inequality](han-s-inequality/README.md)
+- [Entropy rate of stationary processes](entropy-rate-of-stationary-processes/README.md)
