@@ -25,7 +25,7 @@ A prerequisite in Analysis is the exact Taylor coefficient at zero of the princi
 ## Depends on
 
 - [Algebraic holomorphic germs](algebraic-holomorphic-germ.md)
-- [Convergent Puiseux expansion of an algebraic branch](convergent-local-puiseux-expansion.md)
+- [Newton–Puiseux expansion at an algebraic singularity](newton-puiseux-expansion-at-an-algebraic-singularity.md)
 - [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
 
 ## Proof depends on
