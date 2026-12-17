@@ -49,6 +49,17 @@ namespace LaurentSeries
 
 variable {A B : LaurentSeries ℂ}
 
+/-- A Laurent series convergent on the punctured unit disc realizes its sum on `ℍ`: for `h > 0`,
+`ModularCurve.RealL h A (fun τ => ∑' n, Aₙ q_h(τ)ⁿ)` with `q_h(τ) = e^{2πiτ/h}`.
+
+Source: standard; see L. V. Ahlfors, *Complex Analysis*, 3rd ed., Ch. 5, §1.3 (the Laurent
+series). -/
+theorem ConvergesOnPuncturedUnitDisc.realL (hA : A.ConvergesOnPuncturedUnitDisc) {h : ℝ}
+    (hh : 0 < h) :
+    ModularCurve.RealL h A fun τ => ∑' n : ℤ, A.coeff n * qParam h (τ : ℂ) ^ n := fun τ => by
+  obtain ⟨h0, h1⟩ := qParam_ne_zero_and_norm_lt_one hh τ
+  exact ((hA.summable_norm h0 h1).of_norm).hasSum
+
 /-- **Product of Laurent series.** For Laurent series `A`, `B` convergent on the punctured unit
 disc and `0 < ‖w‖ < 1`, `∑ₙ (A * B)ₙ wⁿ` has sum `(∑ₙ Aₙ wⁿ)(∑ₙ Bₙ wⁿ)`.
 
@@ -60,17 +71,10 @@ theorem ConvergesOnPuncturedUnitDisc.hasSum_mul (hA : A.ConvergesOnPuncturedUnit
     HasSum (fun n : ℤ => (A * B).coeff n * w ^ n)
       ((∑' n : ℤ, A.coeff n * w ^ n) * ∑' n : ℤ, B.coeff n * w ^ n) := by
   obtain ⟨τ, rfl⟩ := exists_qParam_eq_of_norm_lt_one one_pos hw0 hw1
-  have hF : ∀ σ : ℍ, HasSum (fun n : ℤ => A.coeff n * qParam 1 (σ : ℂ) ^ n)
-      (∑' n : ℤ, A.coeff n * qParam 1 (σ : ℂ) ^ n) := fun σ => by
-    obtain ⟨h0, h1⟩ := qParam_ne_zero_and_norm_lt_one one_pos σ
-    exact ((hA.summable_norm h0 h1).of_norm).hasSum
-  have hG : ∀ σ : ℍ, HasSum (fun n : ℤ => B.coeff n * qParam 1 (σ : ℂ) ^ n)
-      (∑' n : ℤ, B.coeff n * qParam 1 (σ : ℂ) ^ n) := fun σ => by
-    obtain ⟨h0, h1⟩ := qParam_ne_zero_and_norm_lt_one one_pos σ
-    exact ((hB.summable_norm h0 h1).of_norm).hasSum
   exact ModularCurve.hasSum_qParam_mul_laurent 1 one_pos A B
     (fun σ : ℍ => ∑' n : ℤ, A.coeff n * qParam 1 (σ : ℂ) ^ n)
-    (fun σ : ℍ => ∑' n : ℤ, B.coeff n * qParam 1 (σ : ℂ) ^ n) hF hG τ
+    (fun σ : ℍ => ∑' n : ℤ, B.coeff n * qParam 1 (σ : ℂ) ^ n) (hA.realL one_pos)
+    (hB.realL one_pos) τ
 
 /-- **Product of Laurent series**, as an equation of sums: for `A`, `B` convergent on the
 punctured unit disc and `0 < ‖w‖ < 1`, `(∑ₙ Aₙ wⁿ)(∑ₙ Bₙ wⁿ) = ∑ₙ (A * B)ₙ wⁿ`.
@@ -91,17 +95,6 @@ theorem ConvergesOnPuncturedUnitDisc.mul (hA : A.ConvergesOnPuncturedUnitDisc)
     (hB : B.ConvergesOnPuncturedUnitDisc) : (A * B).ConvergesOnPuncturedUnitDisc :=
   convergesOnPuncturedUnitDisc_iff_summable.mpr fun _ hw0 hw1 =>
     (hA.hasSum_mul hB hw0 hw1).summable
-
-/-- A Laurent series convergent on the punctured unit disc realizes its sum on `ℍ`: for `h > 0`,
-`ModularCurve.RealL h A (fun τ => ∑' n, Aₙ q_h(τ)ⁿ)` with `q_h(τ) = e^{2πiτ/h}`.
-
-Source: standard; see L. V. Ahlfors, *Complex Analysis*, 3rd ed., Ch. 5, §1.3 (the Laurent
-series). -/
-theorem ConvergesOnPuncturedUnitDisc.realL (hA : A.ConvergesOnPuncturedUnitDisc) {h : ℝ}
-    (hh : 0 < h) :
-    ModularCurve.RealL h A fun τ => ∑' n : ℤ, A.coeff n * qParam h (τ : ℂ) ^ n := fun τ => by
-  obtain ⟨h0, h1⟩ := qParam_ne_zero_and_norm_lt_one hh τ
-  exact ((hA.summable_norm h0 h1).of_norm).hasSum
 
 end LaurentSeries
 

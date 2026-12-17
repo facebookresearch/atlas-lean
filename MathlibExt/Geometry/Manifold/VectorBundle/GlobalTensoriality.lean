@@ -172,9 +172,7 @@ theorem map_apply_eq_of_eventuallyEq {s s' : Cₛ^n⟮I; F, V⟯} {x : M}
     have h1 := congrArg (fun t : Cₛ^n⟮I; F', W⟯ ↦ t x) (Φ.map_smul ψ' (s - s'))
     simp only [h0, map_zero, coe_smul_contMDiffMap] at h1
     simpa [ψ', hψ1.self_of_nhds] using h1.symm
-  have h2 := congrArg (fun t : Cₛ^n⟮I; F', W⟯ ↦ t x) (Φ.map_sub s s')
-  simp only [coe_sub, Pi.sub_apply, hx] at h2
-  exact (sub_eq_zero.1 h2.symm)
+  simpa [sub_eq_zero] using hx
 
 variable [FiniteDimensional ℝ F]
 
@@ -241,9 +239,7 @@ at `x`, then `Φ s x = Φ s' x`. -/
 theorem map_apply_eq_of_apply_eq {s s' : Cₛ^n⟮I; F, V⟯} {x : M} (h : s x = s' x) :
     Φ s x = Φ s' x := by
   have hx := map_apply_eq_zero_of_apply_eq_zero Φ (s := s - s') (x := x) (by simp [h])
-  have h2 := congrArg (fun t : Cₛ^n⟮I; F', W⟯ ↦ t x) (Φ.map_sub s s')
-  simp only [coe_sub, Pi.sub_apply, hx] at h2
-  exact (sub_eq_zero.1 h2.symm)
+  simpa [sub_eq_zero] using hx
 
 /-! ### The fiberwise maps -/
 

@@ -5,7 +5,9 @@ Whole-forest breadth-first search puts all roots in the same queue before examin
 - [Breadth-first forest queue and offspring code](offspring-law-under-forest-exploration.md)
 - [Stopped active-queue law for one Galton–Watson tree](single-tree-stopped-active-queue-law.md)
 - [Stopped breadth-first code of an ordered Galton–Watson forest](whole-forest-stopped-breadth-first-code.md)
-- [Total progeny is the first empty queue in forest exploration](first-empty-queue-of-a-forest.md)
+- [First-passage levels of a finite forest explored tree by tree](tree-by-tree-forest-first-passage.md)
+- [Total size is the first zero in joint breadth-first forest exploration](joint-breadth-first-forest-first-zero.md)
+- [Galton–Watson total progeny has the law of the first zero of the offspring walk](galton-watson-total-progeny-first-zero-law.md)
 
 ## Sources
 

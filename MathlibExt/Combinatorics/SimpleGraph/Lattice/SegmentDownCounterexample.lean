@@ -151,63 +151,67 @@ theorem sdc_fjord_raycount (z : Site 2) :
     jec_rayCount_vsegUp, jec_rayCount_hsegRight]
   push_cast; ring_nf
 
+/-- Let `f : ℤ → α` and let `S t k` be lists with `S t 0 = [f t]` and
+`S t (k + 1) = f t :: S (t + 1) k`, as for the support of a segment of length `k` that starts at
+`f t` and steps through `f (t + 1), f (t + 2), …`. Then `f c ∈ S t k` whenever `t ≤ c ≤ t + k`. -/
+private theorem sdc_mem_segment_support {α : Type*} (f : ℤ → α) (S : ℤ → ℕ → List α)
+    (h0 : ∀ t, S t 0 = [f t]) (hs : ∀ t k, S t (k + 1) = f t :: S (t + 1) k) :
+    ∀ (k : ℕ) (t c : ℤ), t ≤ c → c ≤ t + k → f c ∈ S t k := by
+  intro k
+  induction k with
+  | zero => intro t c h1 h2; rw [h0, show c = t by omega]; simp
+  | succ k ih =>
+    intro t c h1 h2
+    rw [hs]
+    rcases eq_or_lt_of_le h1 with rfl | hlt
+    · simp
+    · exact List.mem_cons_of_mem _ (ih (t + 1) c (by omega) (by omega))
+
 /-- The site `(t + j, row)` lies on the horizontal segment `jec_hsegRight row t k` for `j ≤ k`. -/
 theorem sdc_hsegRight_mem (row : ℤ) : ∀ (k j : ℕ), ∀ (t : ℤ), j ≤ k →
     (![t + (j : ℤ), row] : Site 2) ∈ (jec_hsegRight row t k).support := by
-  intro k
-  induction k with
-  | zero =>
-    intro j t hj; have : j = 0 := by omega
-    subst this
-    rw [jec_hsegRight, SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_nil]; simp
-  | succ k ih =>
-    intro j t hj
-    rw [jec_hsegRight, SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_cons]
-    rcases Nat.eq_zero_or_pos j with hj0 | hjpos
-    · subst hj0; simp
-    · right
-      have hh := ih (j - 1) (t + 1) (by omega)
-      have heq : (![t + (j : ℤ), row] : Site 2) =
-          (![(t + 1) + ((j - 1 : ℕ) : ℤ), row] : Site 2) := by
-        ext i; fin_cases i <;> simp; omega
-      rw [heq]; exact hh
+  intro k j t hj
+  exact sdc_mem_segment_support (fun c => ![c, row]) (fun t k => (jec_hsegRight row t k).support)
+    (fun t => by rw [jec_hsegRight, SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_nil])
+    (fun t k => by
+      rw [jec_hsegRight, SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_cons])
+    k t (t + (j : ℤ)) (by omega) (by omega)
 
 /-- The site `(col, r + j)` lies on the vertical segment `jec_vsegUp col r k` for `j ≤ k`. -/
 theorem sdc_vsegUp_mem (col : ℤ) : ∀ (k j : ℕ), ∀ (r : ℤ), j ≤ k →
     (![col, r + (j : ℤ)] : Site 2) ∈ (jec_vsegUp col r k).support := by
-  intro k
-  induction k with
-  | zero =>
-    intro j r hj; have : j = 0 := by omega
-    subst this
-    rw [jec_vsegUp, SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_nil]; simp
-  | succ k ih =>
-    intro j r hj
-    rw [jec_vsegUp, SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_cons]
-    rcases Nat.eq_zero_or_pos j with hj0 | hjpos
-    · subst hj0; simp
-    · right
-      have hh := ih (j - 1) (r + 1) (by omega)
-      have heq : (![col, r + (j : ℤ)] : Site 2) =
-          (![col, (r + 1) + ((j - 1 : ℕ) : ℤ)] : Site 2) := by
-        ext i; fin_cases i <;> simp; omega
-      rw [heq]; exact hh
+  intro k j r hj
+  exact sdc_mem_segment_support (fun c => ![col, c]) (fun r k => (jec_vsegUp col r k).support)
+    (fun r => by rw [jec_vsegUp, SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_nil])
+    (fun r k => by
+      rw [jec_vsegUp, SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_cons])
+    k r (r + (j : ℤ)) (by omega) (by omega)
 
 /-- The site `(c, row)` lies on `jec_hsegRight row t k` for `t ≤ c ≤ t + k`. -/
 theorem sdc_hsegRight_mem' (row t : ℤ) (k : ℕ) (c : ℤ) (h1 : t ≤ c) (h2 : c ≤ t + (k : ℤ)) :
     (![c, row] : Site 2) ∈ (jec_hsegRight row t k).support := by
   have hh := sdc_hsegRight_mem row k (c - t).toNat t (by omega)
-  have heq : (![t + ((c - t).toNat : ℤ), row] : Site 2) = (![c, row] : Site 2) := by
-    ext i; fin_cases i <;> simp; omega
-  rwa [heq] at hh
+  have heq : t + ((c - t).toNat : ℤ) = c := by omega
+  simpa only [heq] using hh
 
 /-- The site `(col, c)` lies on `jec_vsegUp col r k` for `r ≤ c ≤ r + k`. -/
 theorem sdc_vsegUp_mem' (col r : ℤ) (k : ℕ) (c : ℤ) (h1 : r ≤ c) (h2 : c ≤ r + (k : ℤ)) :
     (![col, c] : Site 2) ∈ (jec_vsegUp col r k).support := by
   have hh := sdc_vsegUp_mem col k (c - r).toNat r (by omega)
-  have heq : (![col, r + ((c - r).toNat : ℤ)] : Site 2) = (![col, c] : Site 2) := by
-    ext i; fin_cases i <;> simp; omega
-  rwa [heq] at hh
+  have heq : r + ((c - r).toNat : ℤ) = c := by omega
+  simpa only [heq] using hh
+
+/-- A site lies on `sdc_fjord` if and only if it lies on one of the eight segments that make up the
+walk. -/
+private theorem sdc_mem_fjord_support (p : Site 2) :
+    p ∈ sdc_fjord.support ↔
+      p ∈ (jec_hsegRight 0 0 3).support ∨ p ∈ (jec_vsegUp 3 0 3).support ∨
+      p ∈ (jec_hsegRight 3 3 1).support ∨ p ∈ (jec_vsegUp 4 0 3).support ∨
+      p ∈ (jec_hsegRight 0 4 3).support ∨ p ∈ (jec_vsegUp 7 0 4).support ∨
+      p ∈ (jec_hsegRight 4 0 7).support ∨ p ∈ (jec_vsegUp 0 0 4).support := by
+  unfold sdc_fjord
+  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
+    SimpleGraph.Walk.support_reverse, List.mem_reverse]
 
 /-- Every site of `sdc_fjord` lies on one of its eight sides. -/
 theorem sdc_fjord_support_locus (p : Site 2) (hp : p ∈ sdc_fjord.support) :
@@ -219,10 +223,7 @@ theorem sdc_fjord_support_locus (p : Site 2) (hp : p ∈ sdc_fjord.support) :
       (p 0 = 7 ∧ 0 ≤ p 1 ∧ p 1 ≤ 4) ∨
       (p 1 = 4 ∧ 0 ≤ p 0 ∧ p 0 ≤ 7) ∨
       (p 0 = 0 ∧ 0 ≤ p 1 ∧ p 1 ≤ 4) := by
-  unfold sdc_fjord at hp
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse] at hp
-  rcases hp with h|h|h|h|h|h|h|h
+  rcases (sdc_mem_fjord_support p).mp hp with h|h|h|h|h|h|h|h
   · obtain ⟨a, b, c⟩ := jec_hsegRight_support 0 0 3 h; push_cast at *; omega
   · obtain ⟨a, b, c⟩ := jec_vsegUp_support 3 0 3 h; push_cast at *; omega
   · obtain ⟨a, b, c⟩ := jec_hsegRight_support 3 3 1 h; push_cast at *; omega
@@ -245,30 +246,22 @@ theorem sdc_fjord_off_11 : (![1, 1] : Site 2) ∉ sdc_fjord.support := by
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at this; omega
 
 theorem sdc_fjord_on_41 : (![4, 1] : Site 2) ∈ sdc_fjord.support := by
-  unfold sdc_fjord
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [sdc_mem_fjord_support]
   right; right; right; left
   exact sdc_vsegUp_mem' 4 0 3 1 (by norm_num) (by norm_num)
 
 theorem sdc_fjord_on_50 : (![5, 0] : Site 2) ∈ sdc_fjord.support := by
-  unfold sdc_fjord
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [sdc_mem_fjord_support]
   right; right; right; right; left
   exact sdc_hsegRight_mem' 0 4 3 5 (by norm_num) (by norm_num)
 
 theorem sdc_fjord_on_60 : (![6, 0] : Site 2) ∈ sdc_fjord.support := by
-  unfold sdc_fjord
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [sdc_mem_fjord_support]
   right; right; right; right; left
   exact sdc_hsegRight_mem' 0 4 3 6 (by norm_num) (by norm_num)
 
 theorem sdc_fjord_on_71 : (![7, 1] : Site 2) ∈ sdc_fjord.support := by
-  unfold sdc_fjord
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [sdc_mem_fjord_support]
   right; right; right; right; right; left
   exact sdc_vsegUp_mem' 7 0 4 1 (by norm_num) (by norm_num)
 

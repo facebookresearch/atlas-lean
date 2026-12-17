@@ -232,3 +232,6 @@
 - [Directed information is the KL cost of removing forward dependence over two uses](two-use-directed-projection.md)
 - [Every admissible two-variable entropy triple has a finite realization](two-variable-entropy-region.md)
 - [Type-dependent reference outputs limit a code's average success](type-class-reference-converse.md)
+- [Block averages retain the sign of a geometric autocorrelation](block-average-covariance-inversion.md)
+- [Distinct mean and second-moment stability thresholds under intermittent observation](intermittent-prediction-threshold.md)
+- [Maximisers of a product of binomial coefficients](repeat-run-allocation-mode.md)

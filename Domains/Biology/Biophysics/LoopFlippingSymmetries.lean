@@ -190,6 +190,12 @@ def Loop.rightTwists : Loop → ℤ
 private theorem charts_card (e : Crossing) (a b : ℤ) : (charts e a b).card = 4 := by
   simp [charts, diagram]
 
+/-- A member of `charts e a b` has crossing `e` and right-chart twists `a` (red) and `b` (green). -/
+private theorem coordinates_of_mem_charts {e : Crossing} {a b : ℤ} {d : Configuration}
+    (h : d ∈ charts e a b) : d.crossing = e ∧ d.red.rightTwists = a ∧ d.green.rightTwists = b := by
+  simp only [charts, Finset.mem_insert, Finset.mem_singleton] at h
+  rcases h with rfl | rfl | rfl | rfl <;> simp [diagram, Loop.rightTwists]
+
 theorem family_card (e : Crossing) (a b : ℤ) :
     (family e a b).card = if a = b then 4 else 8 := by
   split_ifs with h
@@ -198,10 +204,7 @@ theorem family_card (e : Crossing) (a b : ℤ) :
   · have hdis : Disjoint (charts e a b) (charts e b a) := by
       apply Finset.disjoint_left.mpr
       intro c hc hd
-      have hred (x y : ℤ) (hmem : c ∈ charts e x y) : c.red.rightTwists = x := by
-        simp only [charts, Finset.mem_insert, Finset.mem_singleton] at hmem
-        rcases hmem with rfl | rfl | rfl | rfl <;> simp [diagram, Loop.rightTwists]
-      exact h ((hred a b hc).symm.trans (hred b a hd))
+      exact h ((coordinates_of_mem_charts hc).2.1.symm.trans (coordinates_of_mem_charts hd).2.1)
     simp [family, Finset.card_union_of_disjoint hdis, charts_card]
 
 /-- Every integer configuration belongs to the family indexed by its own right-chart twists. -/
@@ -270,15 +273,11 @@ def Configuration.orbitKey (c : Configuration) : Crossing × (ℤ × ℤ) :=
 
 @[simp] theorem Configuration.orbitKey_smul (g : DihedralGroup 4) (c : Configuration) :
     (g • c).orbitKey = c.orbitKey := by
-  have key (e : Crossing) (a b : ℤ) (d : Configuration) (h : d ∈ charts e a b) :
-      d.orbitKey = (e, orderedPair a b) := by
-    simp only [charts, Finset.mem_insert, Finset.mem_singleton] at h
-    rcases h with rfl | rfl | rfl | rfl <;> simp [orbitKey, diagram, Loop.rightTwists, orderedPair]
   have hg : g • c ∈ MulAction.orbit (DihedralGroup 4) c := ⟨g, rfl⟩
   rw [orbit_eq_family] at hg
-  rcases Finset.mem_union.mp hg with hg | hg
-  · exact key _ _ _ _ hg
-  · simpa only [orderedPair, orbitKey, min_comm, max_comm] using key _ _ _ _ hg
+  rcases Finset.mem_union.mp hg with hg | hg <;>
+    obtain ⟨h₁, h₂, h₃⟩ := coordinates_of_mem_charts hg <;>
+    simp [orbitKey, h₁, h₂, h₃, min_comm, max_comm]
 
 private theorem orderedPair_eq {a b x y : ℤ} (h : orderedPair a b = orderedPair x y) :
     a = x ∧ b = y ∨ a = y ∧ b = x := by
