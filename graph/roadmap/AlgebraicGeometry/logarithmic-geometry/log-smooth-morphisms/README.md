@@ -1,4 +1,4 @@
-# Formal Log Smoothness
+# Log smooth morphisms
 
 - [Hom Of Along](hom-of-along.md)
 - [Square Zero Thickening](square-zero-thickening.md)
