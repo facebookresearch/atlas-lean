@@ -13,3 +13,7 @@ The pages cover conjugacy for finitely generated groups of finite-state tree aut
 - [The order problem is undecidable for contracting automata groups](contracting-automata-group-order-undecidable.md)
 - [Functionally recursive groups and contracting automata groups](functionally-recursive-group.md)
 - [The word problem is undecidable for functionally recursive groups](functionally-recursive-word-problem-undecidable.md)
+- [Gillibert’s cellular-automaton simulation group](gillibert-simulation-automaton.md)
+- [The bit-flip state reverses each simulation generator](gillibert-state-reversal.md)
+- [The inverse of a palindromic simulation word](gillibert-palindrome-inverse.md)
+- [Iterated commutators of simulation palindromes are signed powers](gillibert-palindrome-engel-powers.md)
