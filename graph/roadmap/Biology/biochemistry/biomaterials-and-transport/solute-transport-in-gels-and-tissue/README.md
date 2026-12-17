@@ -8,3 +8,6 @@ Free and hindered diffusion of drugs and nanoparticles: Stokes–Einstein, mesh 
 - [Multiscale model of solute diffusivity in a hydrogel](multiscale-model-of-solute-diffusivity-in-a-hydrogel.md)
 - [Hopping diffusion of nanoparticles through polymer networks](hopping-diffusion-of-nanoparticles-through-polymer-networks.md)
 - [Nanoparticle penetration in brain extracellular space (empirical)](nanoparticle-penetration-in-brain-extracellular-space.md)
+- [In-plane length of a straight chain](in-plane-chain-length.md)
+- [Inradius of a regular hexagon](regular-hexagon-inradius.md)
+- [Inradius of a square](square-inradius.md)
