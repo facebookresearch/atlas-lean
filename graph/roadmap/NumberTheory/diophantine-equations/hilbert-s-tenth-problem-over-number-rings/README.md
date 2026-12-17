@@ -16,3 +16,7 @@ Undecidability of deciding whether a polynomial equation has a solution in the r
 - [Hilbert's tenth problem is undecidable over every infinite finitely generated ring](h10-over-every-finitely-generated-ring.md)
 - [Every Turing degree contains a set of primes whose subring of the rationals has Hilbert's tenth problem as hard as its jump](htp-complete-subrings-of-the-rationals.md)
 - [Existence of rational points with height comparison conditions is undecidable](rational-points-with-height-conditions-undecidable.md)
+- [Positive existential interpretation of one structure in another](positive-existential-interpretation.md)
+- [Canonical height from the logarithmic height of the x-coordinate](canonical-height-from-x-coordinate.md)
+- [Two rational heights add as a three-coordinate height](height-sum-via-product-coordinate.md)
+- [Addition and consecutive squares define multiplication on the natural numbers](multiplication-from-consecutive-squares.md)
