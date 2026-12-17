@@ -12,6 +12,10 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discre
 - [Kernel of Sen's operator and C-admissibility](kernel-of-the-sen-operator.md), for $\operatorname{Ker}\Theta_W = C \otimes_K W^G$: an isomorphism $F \in W^G$ is a similarity, and a similarity $f \in C \otimes_K W^G$, written in a $K$-basis $f_1, \dots, f_m$ of $W^G$, makes $\det(t_1 \bar f_1 + \dots + t_m \bar f_m)$, with $\bar f_i$ the matrix of $f_i$ in fixed bases of $W^1$ and $W^2$, a nonzero polynomial in $t_1, \dots, t_m$
 - a nonzero polynomial over the infinite field $K$ takes a nonzero value at some point of $K^m$, which gives $\lambda_1, \dots, \lambda_m \in K$ with $F = \lambda_1 f_1 + \dots + \lambda_m f_m$ an isomorphism in $W^G$
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by S. Sen, Invent. Math. 62 (1980), 89–116 (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
