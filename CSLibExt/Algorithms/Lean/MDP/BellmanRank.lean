@@ -43,9 +43,6 @@ component `f_{h+1}` of a family `(f_1, …, f_H)`. Each value function `f` comes
 * `ContextualDecisionProcess.bellmanRank_eq_iSup_boundedFactorizationRank`: the Bellman rank is
   the supremum over the steps `h < H` of `Matrix.boundedFactorizationRank` of the Bellman error
   matrices, since a factorization with fewer coordinates extends by zero coordinates.
-* `ContextualDecisionProcess.bellmanError_optActionValue`: at a step with `h + 1 < H`, the
-  average Bellman error of the optimal action value `Q_{M'}` of a model `M'` is the model-based
-  `avgBellmanError` of `CSLibExt.Algorithms.Lean.MDP.WitnessRank`.
 
 ## Implementation notes
 
@@ -63,12 +60,12 @@ component `f_{h+1}` of a family `(f_1, …, f_H)`. Each value function `f` comes
   `f(x_{h+1}, a_{h+1})` at the last step for every `f`.
 * The source also assumes that the rewards are nonnegative with total at most `1` almost surely
   (Assumption 1); no definition or result here needs it.
+* `ContextualDecisionProcess.bellmanError_optActionValue` relates the definitions to
+  `CSLibExt.Algorithms.Lean.MDP.WitnessRank`: at a step with `h + 1 < H`, the average Bellman
+  error of the optimal action value `Q_{M'}` of a model `M'` is its model-based `avgBellmanError`.
 
 ## References
 
-* N. Jiang, A. Krishnamurthy, A. Agarwal, J. Langford and R. E. Schapire, *Contextual Decision
-  Processes with Low Bellman Rank are PAC-Learnable*, Proceedings of the 34th International
-  Conference on Machine Learning (ICML 2017), PMLR 70 (not read).
 * [N. Jiang, A. Krishnamurthy, A. Agarwal, J. Langford and R. E. Schapire, *Contextual Decision
   Processes with Low Bellman Rank are PAC-Learnable* (Sections 2 and 3: Definitions 1, 2 and 5
   and Assumption 1)][jiang2016contextual], arXiv:1610.09512v2.
