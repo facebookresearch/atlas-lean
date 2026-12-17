@@ -140,7 +140,7 @@ theorem clock_mono {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) : Monotone (clock a
 
 /-- The right-endpoint sums of `x⁻ᵖ` on the intervals of the clock are bounded by its
 integral on `[1, ∞)`. Intervals of zero length cause no problem. -/
-theorem clock_moment_budget {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) {p : ℝ} (hp : 1 < p)
+private theorem clock_moment_budget {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) {p : ℝ} (hp : 1 < p)
     (n : ℕ) : ∑ k ∈ Finset.range n, a k / clock a (k + 1) ^ p ≤ (p - 1)⁻¹ := by
   have hclock k : 0 < clock a k := zero_lt_one.trans_le (clock_one_le ha k)
   have hstep k : a k / clock a (k + 1) ^ p ≤
@@ -224,7 +224,7 @@ variable {Ω : Type*} {m₀ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabili
   {ℱ : Filtration ℕ m₀}
 /-- If each `X k` is integrable and measurable for `ℱ (k + 1)`, with conditional expectation
 `0` given `ℱ k`, then the partial sums of `X` form a martingale for `ℱ`. -/
-theorem martingale_sum {X : ℕ → Ω → ℝ}
+private theorem martingale_sum {X : ℕ → Ω → ℝ}
     (hX : ∀ k, Measurable[ℱ (k + 1)] (X k)) (hi : ∀ k, Integrable (X k) μ)
     (hc : ∀ k, μ[X k | ℱ k] =ᵐ[μ] 0) :
     Martingale (fun n ω => ∑ k ∈ Finset.range n, X k ω) ℱ μ := by
@@ -247,7 +247,7 @@ theorem martingale_sum {X : ℕ → Ω → ℝ}
 
 /-- If the partial sums of `X` form a martingale whose integrals of absolute values are
 bounded, then they converge almost surely. -/
-theorem ae_tendsto_sum_of_integral_norm_le {X : ℕ → Ω → ℝ}
+private theorem ae_tendsto_sum_of_integral_norm_le {X : ℕ → Ω → ℝ}
     (hm : Martingale (fun n ω => ∑ k ∈ Finset.range n, X k ω) ℱ μ) {B : ℝ}
     (hB : ∀ n, (∫ ω, |∑ k ∈ Finset.range n, X k ω| ∂μ) ≤ B) :
     ∀ᵐ ω ∂μ, ∃ L : ℝ, Tendsto (fun n => ∑ k ∈ Finset.range n, X k ω) atTop (𝓝 L) := by
@@ -262,7 +262,7 @@ theorem ae_tendsto_sum_of_integral_norm_le {X : ℕ → Ω → ℝ}
 /-- If each `X k` is in `L²` and measurable for `ℱ (k + 1)`, with conditional expectation `0`
 given `ℱ k`, and the partial sums of the second moments of `X` are bounded, then the
 partial sums of `X` converge almost surely. -/
-theorem ae_tendsto_sum_of_integral_sq_le {X : ℕ → Ω → ℝ}
+private theorem ae_tendsto_sum_of_integral_sq_le {X : ℕ → Ω → ℝ}
     (hX : ∀ k, Measurable[ℱ (k + 1)] (X k)) (hi : ∀ k, MemLp (X k) 2 μ)
     (hc : ∀ k, μ[X k | ℱ k] =ᵐ[μ] 0) {B : ℝ}
     (hB : ∀ n, (∑ k ∈ Finset.range n, ∫ ω, (X k ω) ^ 2 ∂μ) ≤ B) :
@@ -292,7 +292,7 @@ theorem ae_tendsto_sum_of_integral_sq_le {X : ℕ → Ω → ℝ}
 /-- Convergence of the centered increments when the integrated moments of order `p` are summable.
 Clip at one: the clipped terms have summable second moments, and the discarded terms have
 summable first moments. -/
-theorem ae_tendsto_sum_centered {X : ℕ → Ω → ℝ}
+private theorem ae_tendsto_sum_centered {X : ℕ → Ω → ℝ}
     (hX : ∀ k, Measurable[ℱ (k + 1)] (X k)) (hi : ∀ k, Integrable (X k) μ)
     {p B : ℝ} (hp₁ : 1 ≤ p) (hp₂ : p ≤ 2)
     (hpint : ∀ k, Integrable (fun ω => |X k ω| ^ p) μ)
@@ -390,9 +390,14 @@ end
 
 set_option maxHeartbeats 600000 in
 -- The budget proof elaborates several integrability and conditional-expectation arguments.
-/-- Localize at a deterministic bound on the conditional moments. The cutoff is at time `k`,
-so predictability and conditional centering are preserved. For almost every path some integer
-cutoff is inactive at every time. -/
+-- Proof: localize at a deterministic bound on the conditional moments. The cutoff is at time
+-- `k`, so predictability and conditional centering are preserved, and for almost every path
+-- some integer cutoff is inactive at every time.
+/-- **Almost sure convergence of normalized centered sums.** Let `a` and `v` be adapted, let
+`U k` be measurable for `ℱ (k + 1)`, and let `1 < p ≤ 2` with `|v k| ^ p ≤ a k`. If `U k` and
+`|U k| ^ p` are integrable and the conditional moments `μ[|U k| ^ p | ℱ k]` are bounded by one
+random variable, then almost surely the sums
+`∑ k < n, v k * (U k - μ[U k | ℱ k]) / clock a (k + 1)` converge. -/
 theorem ae_tendsto_normalized_sum {Ω : Type*} {m₀ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m₀} {a v U : ℕ → Ω → ℝ}
     (ha : Adapted ℱ a) (hv : Adapted ℱ v) (hU : ∀ k, Measurable[ℱ (k + 1)] (U k))
