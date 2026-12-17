@@ -318,7 +318,7 @@ lemma div_add_div_add_div_le (a b c q : ℕ) (hq : 0 < q) :
 /-- **Floor-difference bound on the range 3t < p ≤ 6t.** Let $t \ge 1$ and $p$ be natural
 numbers with $3t < p \le 6t$. Then
 $\lfloor 6t/p \rfloor - \lfloor 3t/p \rfloor - \lfloor 2t/p \rfloor \ge 1$. -/
-lemma vp_term_case1 (t p : ℕ) (_ht : 1 ≤ t) (hlo : 3 * t < p) (hhi : p ≤ 6 * t) :
+lemma vp_term_case1 (t p : ℕ) (hlo : 3 * t < p) (hhi : p ≤ 6 * t) :
     1 ≤ 6 * t / p - 3 * t / p - 2 * t / p := by
   have h6 : 6 * t / p = 1 := Nat.div_eq_of_lt_le (by omega) (by omega)
   have h3 : 3 * t / p = 0 := Nat.div_eq_of_lt_le (by omega) (by omega)
@@ -328,7 +328,7 @@ lemma vp_term_case1 (t p : ℕ) (_ht : 1 ≤ t) (hlo : 3 * t < p) (hhi : p ≤ 6
 /-- **Floor-difference bound on the range 2t < p ≤ 3t.** Let $t \ge 1$ and $p$ be natural
 numbers with $2t < p \le 3t$. Then
 $\lfloor 6t/p \rfloor - \lfloor 3t/p \rfloor - \lfloor 2t/p \rfloor \ge 1$. -/
-lemma vp_term_case2 (t p : ℕ) (_ht : 1 ≤ t) (hlo : 2 * t < p) (hhi : p ≤ 3 * t) :
+lemma vp_term_case2 (t p : ℕ) (hlo : 2 * t < p) (hhi : p ≤ 3 * t) :
     1 ≤ 6 * t / p - 3 * t / p - 2 * t / p := by
   have h6 : 6 * t / p = 2 := Nat.div_eq_of_lt_le (by omega) (by omega)
   have h3 : 3 * t / p = 1 := Nat.div_eq_of_lt_le (by omega) (by omega)
@@ -338,7 +338,7 @@ lemma vp_term_case2 (t p : ℕ) (_ht : 1 ≤ t) (hlo : 2 * t < p) (hhi : p ≤ 3
 /-- **Floor-difference bound on the range 3t/2 < p ≤ 2t.** Let $t \ge 1$ and $p$ be natural
 numbers with $3t < 2p$ and $p \le 2t$. Then
 $\lfloor 6t/p \rfloor - \lfloor 3t/p \rfloor - \lfloor 2t/p \rfloor \ge 1$. -/
-lemma vp_term_case3 (t p : ℕ) (_ht : 1 ≤ t) (hlo : 3 * t < 2 * p) (hhi : p ≤ 2 * t) :
+lemma vp_term_case3 (t p : ℕ) (hlo : 3 * t < 2 * p) (hhi : p ≤ 2 * t) :
     1 ≤ 6 * t / p - 3 * t / p - 2 * t / p := by
   have h6 : 6 * t / p = 3 := Nat.div_eq_of_lt_le (by omega) (by omega)
   have h3 : 3 * t / p = 1 := Nat.div_eq_of_lt_le (by omega) (by omega)
@@ -358,7 +358,7 @@ lemma vp_term_case4 (t p : ℕ) (ht : 1 ≤ t) (hlo : 6 * t < 5 * p) (hhi : 2 * 
 /-- **Floor-difference bound on the range t < p ≤ 6t/5.** Let $t \ge 1$ and $p$ be natural
 numbers with $t < p$ and $5p \le 6t$. Then
 $\lfloor 6t/p \rfloor - \lfloor 3t/p \rfloor - \lfloor 2t/p \rfloor \ge 1$. -/
-lemma vp_term_case5 (t p : ℕ) (_ht : 1 ≤ t) (hlo : t < p) (hhi : 5 * p ≤ 6 * t) :
+lemma vp_term_case5 (t p : ℕ) (hlo : t < p) (hhi : 5 * p ≤ 6 * t) :
     1 ≤ 6 * t / p - 3 * t / p - 2 * t / p := by
   have h6 : 6 * t / p = 5 := Nat.div_eq_of_lt_le (by omega) (by omega)
   have h3 : 3 * t / p = 2 := Nat.div_eq_of_lt_le (by omega) (by omega)
@@ -374,14 +374,14 @@ $(6t)!/((3t)!\,(2t)!\,t!)$; on this range $\lfloor t/p \rfloor = 0$. -/
 lemma vp_term1 (t p : ℕ) (ht : 1 ≤ t) (hlo : t < p) (hhi : p ≤ 6 * t) :
     1 ≤ 6 * t / p - 3 * t / p - 2 * t / p := by
   by_cases h1 : 3 * t < p
-  · exact vp_term_case1 t p ht h1 hhi
+  · exact vp_term_case1 t p h1 hhi
   · by_cases h2 : 2 * t < p
-    · exact vp_term_case2 t p ht h2 (by omega)
+    · exact vp_term_case2 t p h2 (by omega)
     · by_cases h3 : 3 * t < 2 * p
-      · exact vp_term_case3 t p ht h3 (by omega)
+      · exact vp_term_case3 t p h3 (by omega)
       · by_cases h4 : 6 * t < 5 * p
         · exact vp_term_case4 t p ht h4 (by omega)
-        · exact vp_term_case5 t p ht hlo (by omega)
+        · exact vp_term_case5 t p hlo (by omega)
 
 -- Every prime in (t, 6t] divides M(t).
 /-- **Primes in $(t, 6t]$ occur in $M(t)$.** For every natural number $t \ge 1$ and every prime $p$

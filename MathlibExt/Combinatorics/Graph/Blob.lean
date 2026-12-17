@@ -391,10 +391,9 @@ theorem isTrivialBlob_induce_singleton (hx : x ∈ V(G))
     have hV : ∀ y ∈ V(K), y = x := by
       intro y hy
       by_contra hyx
-      have hreach : Relation.ReflTransGen K.Adj x y :=
-        toSimpleGraph_reachable_iff.1 (hconn.preconnected ⟨x, hxK⟩ ⟨y, hy⟩)
-      obtain ⟨z, ⟨f, hf⟩, -⟩ := (Relation.ReflTransGen.cases_head hreach).resolve_left
-        (fun h ↦ hyx h.symm)
+      have : Nontrivial V(K) :=
+        nontrivial_of_ne ⟨x, hxK⟩ ⟨y, hy⟩ (Subtype.coe_ne_coe.1 (Ne.symm hyx))
+      obtain ⟨⟨z, _⟩, _, f, hf⟩ := hconn.preconnected.exists_adj_of_nontrivial ⟨x, hxK⟩
       exact hbr f hf.edge_mem (h f z (hf.mono hKG))
     refine ⟨fun y hy ↦ hV y hy, fun e a b hab ↦ ?_⟩
     obtain rfl := hV a hab.left_mem
@@ -465,10 +464,8 @@ theorem IsBlob.vertexSet_eq_singleton (hB : G.IsBlob H) (hxH : x ∈ V(H))
     V(H) = {x} := by
   refine Set.eq_singleton_iff_unique_mem.2 ⟨hxH, fun y hy ↦ ?_⟩
   by_contra hyx
-  have hreach : Relation.ReflTransGen H.Adj x y :=
-    toSimpleGraph_reachable_iff.1 (hB.connected.preconnected ⟨x, hxH⟩ ⟨y, hy⟩)
-  obtain ⟨z, ⟨f, hf⟩, -⟩ := (Relation.ReflTransGen.cases_head hreach).resolve_left
-    (fun h ↦ hyx h.symm)
+  have : Nontrivial V(H) := nontrivial_of_ne ⟨x, hxH⟩ ⟨y, hy⟩ (Subtype.coe_ne_coe.1 (Ne.symm hyx))
+  obtain ⟨⟨z, _⟩, _, f, hf⟩ := hB.connected.preconnected.exists_adj_of_nontrivial ⟨x, hxH⟩
   have hfG : G.IsLink f x z := hf.mono hB.le
   exact hB.not_isBridge hf.edge_mem (isBridge_of_forall_isLink_eq hfG
     (fun hxz ↦ hloop f (hxz ▸ hfG)) fun g w hg ↦ hx _ _ _ _ hg hfG)

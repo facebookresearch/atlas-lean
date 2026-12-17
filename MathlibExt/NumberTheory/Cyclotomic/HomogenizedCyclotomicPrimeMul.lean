@@ -92,8 +92,9 @@ $n = 1$; $v_2(\Phi_n(a, b)) = v_2(a + b)$ if $n = 2$; $v_2(\Phi_n(a, b)) = 1$ if
 for some $\beta \ge 2$; and $v_2(\Phi_n(a, b)) = 0$ if $n$ is not a power of $2$.
 
 Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 3 (v)
-(quoted from reference [6]). -/
-public theorem padicValInt_two_homogenizedCyclotomic {a b n : ℕ} (hb : 0 < b) (hba : b < a)
+(quoted from reference [6]). The source assumes $a > b$; the proof does not use this
+hypothesis. -/
+public theorem padicValInt_two_homogenizedCyclotomic {a b n : ℕ} (_hba : b < a)
     (ha : Odd a) (hb' : Odd b) (hn : 0 < n) :
     (n = 1 → padicValInt 2 (homogenizedCyclotomic n a b) = padicValInt 2 ((a : ℤ) - b)) ∧
       (n = 2 → padicValInt 2 (homogenizedCyclotomic n a b) = padicValInt 2 ((a : ℤ) + b)) ∧
@@ -117,9 +118,6 @@ public theorem padicValInt_two_homogenizedCyclotomic {a b n : ℕ} (hb : 0 < b) 
       dsimp only [z]
       rw [Int.add_emod, ha4, hb4]
       decide
-    have haz : 0 < (a : ℤ) := by exact_mod_cast hb.trans hba
-    have hbz : 0 < (b : ℤ) := by exact_mod_cast hb
-    have hz : z ≠ 0 := ne_of_gt (add_pos (pow_pos (pow_pos haz _) _) (pow_pos (pow_pos hbz _) _))
     have htwo := padicValInt_dvd_iff (p := 2) 1 z
     have hfour := padicValInt_dvd_iff (p := 2) 2 z
     simp only [Nat.cast_ofNat, pow_one, Int.dvd_iff_emod_eq_zero] at htwo hfour

@@ -334,8 +334,7 @@ theorem sigma_specialHVZK [NeZero q] (hg : g ^ q = 1) :
       (fun s : ZMod q => (gpow g s * (gpow (gpow g x) r)⁻¹, s)) ∘ Equiv.addLeft (r * x) := by
     funext k
     simp only [sigma, Function.comp, Equiv.coe_addLeft, respond, Prod.mk.injEq, and_true]
-    rw [gpow_add hg, mul_comm r x, gpow_mul hg, mul_comm (gpow (gpow g x) r) (gpow g k),
-      mul_inv_cancel_right]
+    exact (accepts_honest hg x k r).symm
   rw [SigmaProtocol.challengeTranscript, hcomp, ← PMF.map_comp,
     Cslib.Probability.PMF.uniformOfFintype_map_equiv]
   rfl
