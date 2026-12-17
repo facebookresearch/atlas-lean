@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import all MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2
+import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2
 import all MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SuffixBars
 import Mathlib.Tactic.FinCases
 
