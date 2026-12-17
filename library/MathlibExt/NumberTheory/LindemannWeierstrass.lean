@@ -23,11 +23,14 @@ import Mathlib.RingTheory.DedekindDomain.IntegralClosure
 import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import Mathlib.RingTheory.IsGaloisGroup.Defs
 import Mathlib.RingTheory.Polynomial.ScaleRoots
-import MathlibExt.NumberTheory.Lindemann
+import MathlibExt.NumberTheory.LindemannPreliminaries
 
 @[expose] public section
 
 section
+open MathlibExt.NumberTheory.Lindemann (exists_int_poly_eval_zero_ne_zero_of_isIntegral
+  exists_prime_gt_mul_pow_div_factorial_lt_one)
+
 namespace MathlibExt.NumberTheory.LindemannWeierstrassWanted
 
 /-!
@@ -611,7 +614,7 @@ private theorem lw_aux_poly {K : IntermediateField ℚ ℂ}
     rw [hpt]
     exact IsIntegral.map (algebraMap K ℂ).toIntAlgHom (hint i.1 i.2)
   obtain ⟨F₀, _, hF₀0, hF₀van⟩ :=
-    LindemannWanted.exists_int_poly_eval_zero_ne_zero_of_isIntegral
+    exists_int_poly_eval_zero_ne_zero_of_isIntegral
       (fun i : ↥S => (d : ℂ) * ((i : K) : ℂ)) hintC
   refine ⟨F₀.comp (Polynomial.C d * Polynomial.X), ?_, ?_⟩
   · have heval : Polynomial.eval 0 (Polynomial.C d * Polynomial.X) = 0 := by
@@ -936,7 +939,7 @@ private theorem lw_arith_core {ι : Type*} [Fintype ι]
   obtain ⟨F, hF0, hFvan⟩ := h3
   obtain ⟨c, hc⟩ := LindemannWeierstrass.exp_polynomial_approx F hF0
   obtain ⟨p, hpprime, hpA, hplt⟩ :=
-    LindemannWanted.exists_prime_gt_mul_pow_div_factorial_lt_one
+    exists_prime_gt_mul_pow_div_factorial_lt_one
       (|c| * |(d : ℝ)| ^ F.natDegree) (by positivity)
       (∑ i, |(w i : ℝ)|)
       (Finset.sum_nonneg (fun i _ => abs_nonneg _))
