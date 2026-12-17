@@ -66,18 +66,13 @@ $0, \dots, n - 1$. For $n \le 3$, $T$ is isomorphic both to a star $K_{1,n-1}$ a
 both bounds are equalities.
 
 Source: R. C. Entringer, D. E. Jackson and D. A. Snyder, *Distance in graphs*, Czechoslovak
-Mathematical Journal 26(2) (1976) 283–296, https://doi.org/10.21136/cmj.1976.101401 (Theorem 2.3,
-p. 285, with $n - 1$ edges), for the two bounds; M. Knor, R. Škrekovski and A. Tepeh, *Mathematical
-aspects of Wiener index*, Ars Mathematica Contemporanea 11 (2016) 327–352,
-https://doi.org/10.26493/1855-3974.795.ebf (Section 2, p. 330), which states that among trees on $n$
-vertices the star minimizes and the path maximizes the Wiener index. The characterization of
-equality for $n \ge 4$ is derived here: on the right from Theorem 2.3 of Knor, Škrekovski and Tepeh
-(p. 329), credited there to J. K. Doyle and J. E. Graver (1977), by which $\binom{n + 1}{3} - W(T)$
-is the sum, over the vertices $v$ and the sets of three components of $T - v$, of the product of
-their orders, a sum that is positive exactly when some vertex has degree at least $3$; on the left
-from the proof of the lower bound in Theorem 2.3 of Entringer, Jackson and Snyder (p. 285), where
-equality holds exactly when every two nonadjacent vertices are at distance $2$. The sources do not
-state the case $n \le 3$. -/
+Mathematical Journal 26(2) (1976) 283–296, https://doi.org/10.21136/cmj.1976.101401 (Theorem
+2.3, p. 285, with $n - 1$ edges), for the two bounds; M. Knor, R. Škrekovski and A. Tepeh,
+*Mathematical aspects of Wiener index*, Ars Mathematica Contemporanea 11 (2016) 327–352,
+https://doi.org/10.26493/1855-3974.795.ebf (Section 2, p. 330), which states that among trees on
+$n$ vertices the star minimizes and the path maximizes the Wiener index. The sources cited here
+do not state the characterization of equality for $n \ge 4$. The sources do not state the case
+$n \le 3$. -/
 public theorem_wanted extremal_wienerIndex_of_isTree (n : ℕ) (T : SimpleGraph (Fin n))
     (hT : T.IsTree) :
     (n - 1) ^ 2 ≤ wienerIndex T Finset.univ ∧
