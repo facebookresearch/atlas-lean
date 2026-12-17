@@ -30,6 +30,10 @@ $$
 
 Link the total-flow identity obtained by summing the traffic equations and the lift of the adjacent-state identities from one factor to the network weights. Keep the exterior balance separate from each station's balance.
 
+- Prove that summing the traffic equations $\Lambda_i=\lambda_i+\sum_{j\ne i}\Lambda_jp_{ji}$ over the stations gives the total-flow identity $\sum_{i=1}^N\lambda_i=\sum_{i=1}^N\Lambda_ip_{i0}$, where $p_{i0}=1-\sum_{j\ne i}p_{ij}$ (Kelly, 1979, Section 2.4, p. 50, proof of Theorem 2.4).
+- Prove that, after substituting the product weights and dividing by $\pi(n)$, the exterior balance at $n$ reduces to the total-flow identity $\sum_i\lambda_i=\sum_i\Lambda_ip_{i0}$ (stated without proof in Kelly, 1979, Section 2.4, p. 50, proof of Theorem 2.4).
+- Prove that, after substituting the product weights and dividing by $\pi(n)$, the balance of station $i$ at $n$ with $n_i>0$ reduces to the traffic equation $\Lambda_i=\lambda_i+\sum_{j\ne i}\Lambda_jp_{ji}$ (stated without proof in Kelly, 1979, Section 2.4, p. 50, proof of Theorem 2.4).
+
 ## Sources
 
 - F. P. Kelly, *Reversibility and Stochastic Networks*, Wiley (1979), [author's copy, p. 40 and §2.4, pp. 48–50 and 54, equations (2.8)–(2.10) and the proof of Theorem 2.4](https://www.statslab.cam.ac.uk/~fpk1/BOOKS/book/ch2.pdf): the restriction to zero diagonal and the station and exterior partial balances, here with a constant service rate whenever a single server is busy. The absent-transition convention is stated with equation (2.5), p. 42.
