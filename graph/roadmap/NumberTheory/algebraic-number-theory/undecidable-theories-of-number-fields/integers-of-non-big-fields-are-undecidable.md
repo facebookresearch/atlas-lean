@@ -25,11 +25,22 @@ Conventions: every number field is non-big, so the theorem contains a uniform ve
 
 ## Proof depends on
 
+
 - [The first-order theory of the integers is undecidable](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/first-order-theory-of-the-integers-is-undecidable.md)
+- [The congruence set associated to a multiplicative monoid](monoid-unit-congruence-set.md)
+- [Multiplying congruence witnesses adds their coefficients](products-add-congruence-coefficients.md)
+- [A unit subgroup gives a congruence subring](unit-subgroup-congruence-subring.md)
+- [The field norm descends a unit congruence](unit-congruence-descends-by-norm.md)
 
 ## Expansion
 
-One idea behind the proof is the identity $\frac{x^n - 1}{x - 1} \equiv n \pmod{x - 1}$ in $\mathbb{Z}[x]$: if $x$ is a unit of a ring of integers then so is $x^n$, and the residues $n$ modulo $x - 1$ recover rational integers from units, the same mechanism as in the Pell-equation methods of Julia Robinson, Davis, Denef and Lipshitz. The source first shows how to pass, by first-order formulas, from suitable definable submonoids of a ring of integers to definable subrings, and then computes the relevant objects for rings of integers of non-big fields, where for some prime the degrees of the number fields inside $K$ have bounded valuation. This yields one formula with prefix $\forall\forall\exists\cdots\exists$ that defines $\mathbb{Z}$ in all these rings. Since the theory of $\mathbb{Z}$ is undecidable, so is the theory of each $\mathcal{O}_K$. When $\mathcal{O}_K$ is also definable in $K$, the theory of $K$ is undecidable too; the source deduces in this way the undecidability of fields such as the field of constructible numbers. A good expansion links pages for the passage from definable submonoids of a ring of integers to definable subrings (Section 2 of the source), and for the computation for non-big fields that proves Theorem 4.8 (Section 4).
+For $n\ge 1$, the polynomial $1+X+\cdots+X^{n-1}$ is congruent to $n$ modulo $X-1$. Thus positive powers of a unit $\varepsilon$ witness integer coefficients modulo $(\varepsilon-1)^2$, the idea behind the Pell-equation methods of Robinson, Davis, Denef and Lipshitz (Section 1.6). The Section 2 pages give the congruence construction, the product rule for witnesses, and subring closure when the monoid is a group of units. In this subgroup case, substituting a first-order definition of the subgroup into the congruence condition defines the subring. The norm lemma supplies the descent step used in the non-big-field computation.
+
+The computation itself still needs the bounded-prime step: for a non-big field $K$, some prime $p$ has bounded exponent in the degrees $[F:\mathbb{Q}]$ as $F$ ranges over the number fields inside $K$ (Definition 3.8 and Remark 3.9). The finite-field-of-definition obstruction and its use with norm descent (Lemmas 3.7 and 3.10) lead to the dichotomy that $R_K$ is either $\mathbb{Z}$ or an order, meaning a subring of finite additive index in the ring of integers, in an imaginary quadratic subfield of $K$ (Theorem 3.11).
+
+Section 4 must then eliminate the imaginary quadratic alternative by means of the auxiliary system in Lemma 4.1 and justify the uniform definition in Definition 4.9 and Theorem 4.8, including the conversion from quantification over nonidentity units to two universal ring quantifiers in Remark 4.16. In particular, the displayed equations (4.2)–(4.5) by themselves allow both units to equal $1$ and do not justify the exclusion of noninteger inputs.
+
+The existing undecidability result for $\mathbb{Z}$ supplies the input to the sentence-translation argument: relativizing quantifiers to a definition of $\mathbb{Z}$ transfers undecidability to $\mathcal{O}_K$. A separate transfer applies when $\mathcal{O}_K$ is first-order definable in $K$; it needs that definability hypothesis, not just non-bigness. The [constructible-numbers theorem](constructible-numbers-field-is-undecidable.md) records the application of this latter transfer in Corollaries 1.10 and 1.11.
 
 ## Sources
 
