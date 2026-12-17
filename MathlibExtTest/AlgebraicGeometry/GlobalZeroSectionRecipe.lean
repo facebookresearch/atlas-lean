@@ -88,4 +88,5 @@ example (X : ComplexScheme) [AlgebraicGeometry.LocallyOfFiniteType X.hom]
     MathlibExt.AlgebraicGeometry.FieldChowOperators.complexChowEquiv X d
       ((MathlibExt.AlgebraicGeometry.RelativeCurveClasses.relations X d).mkQ c) =
       (rationalEquivalences X d).mkQ c :=
-  MathlibExt.AlgebraicGeometry.FieldChowOperators.complexChowEquiv_mk X d c
+  Submodule.quotEquivOfEq_mk _ _
+    (MathlibExt.AlgebraicGeometry.FieldChowOperators.complexRelations_eq X d) c
