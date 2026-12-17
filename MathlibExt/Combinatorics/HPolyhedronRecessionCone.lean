@@ -17,14 +17,14 @@ import Mathlib
 # Recession cone and lineality space of an H-polyhedron
 
 `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.hPolyhedron` is the set
-of vectors satisfying finitely many componentwise affine inequalities, and
-`MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.IsRationalPolyhedron` says
-that its data have rational entries.
+of vectors satisfying finitely many componentwise affine inequalities.
 `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.polyhedralCone` is the
 homogeneous case. `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.recessionCone`
 contains directions preserving a set along every nonnegative ray, and
 `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.linealitySpace` is its
 intersection with its negative.
+`MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.IsRationalPolyhedron` says
+that the data `(A, b)` of an H-polyhedron have rational entries.
 
 ## Main results
 
