@@ -9,3 +9,5 @@ Satisfiability, entailment and related decision problems for fragments of separa
 - [Progressing, left-connected and established entailment is undecidable](left-connected-entailment-undecidable.md)
 - [Satisfiability of Bernays–Schönfinkel–Ramsey separation logic is undecidable](satisfiability-of-bsr-separation-logic.md)
 - [Validity in separation logic with points-to, zero and successor is Π⁰₁-complete](validity-of-points-to-with-successor-is-pi01-complete.md)
+- [Heap rules for binary Greibach productions](greibach-grammar-heap-rules.md)
+- [Heap rules for nonempty bit lists](nonempty-bit-list-heap-rules.md)
