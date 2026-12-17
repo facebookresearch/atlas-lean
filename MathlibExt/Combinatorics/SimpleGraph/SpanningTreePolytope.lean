@@ -180,10 +180,10 @@ theorem isGreatest_treePackingValue_zero_of_no_tree {V E : Type*} [Fintype V] [F
   refine ⟨⟨0, (packing_iff G _ _).mpr (fun _ ↦ by simp), by simp⟩, ?_⟩
   rintro _ ⟨y, _, rfl⟩; simp
 
-/-- **Unit-capacity integral tree packings are edge-disjoint families.**
-Each edge occurs in at most one member of an indexed family of spanning trees exactly when
-the edge sets of distinct members are disjoint. The family index counts repeated trees
-separately, and distinct parallel edges remain distinct.
+-- The family index counts repeated trees separately, and distinct parallel edges remain distinct.
+/-- **Unit-capacity integral tree packings are edge-disjoint families.** For a finite indexed family
+of spanning trees of a multigraph on a finite vertex set, each edge occurs in at most one member
+exactly when the edge sets of distinct members are disjoint.
 
 Source: Karger, [§2, p. 4 and Definition 2.2, p. 5](https://arxiv.org/pdf/cs/9812007#page=4),
 for unweighted tree packings and the integral interpretation of weighted packings. -/
@@ -219,14 +219,14 @@ theorem packingValue_mul_treeSize_le {V E : Type*} [Fintype V] [Fintype E]
            simpa only [tsum_fintype] using (packing_iff G _ _).mp pack e
 
 open Classical in
-/-- **Cut capacity bounds the mass of trees crossing more than twice.**
-For a weighted tree packing of value $P$, a nontrivial cut of capacity $C$ has weight $Q$
-on trees with at most two crossing edges satisfying $3P\le C+2Q$. The inequality also holds
-for a zero-valued packing. Edge identities are used in both counts and capacities.
+-- Edge identities are used in both counts and capacities.
+/-- **Cut capacity bounds the mass of trees crossing more than twice.** For a weighted tree packing
+of value $P$, a nontrivial cut of capacity $C$ has weight $Q$ on trees with at most two crossing
+edges satisfying $3P\le C+2Q$. The inequality also holds for a zero-valued packing.
 
-Source: Karger, [§2.1, Lemma 2.3, p. 5](https://arxiv.org/pdf/cs/9812007#page=5),
-for the fraction of packing weight on trees crossing at most twice. The inequality here
-is the undivided form for positive packing value and includes the zero case. -/
+Source: Karger, [§2.1, Lemma 2.3, p. 5](https://arxiv.org/pdf/cs/9812007#page=5), for the fraction
+of packing weight on trees crossing at most twice. This is Lemma 2.3 multiplied through by $2P$; it
+also holds when $P = 0$. -/
 theorem three_mul_packingValue_le_cut_add_twice {V E : Type*} [Fintype V] [Finite E]
     (G : EdgeIndexedMultigraph V E) {w : E → ℝ≥0}
     {y : {T : Set E // G.IsSpanningTree T} → ℝ≥0} (pack : G.IsFractionalTreePacking w y)
@@ -337,9 +337,9 @@ noncomputable def treePackingNumber {V : Type*} [Fintype V] (G : _root_.SimpleGr
     obtain ⟨m, hm, _⟩ := positiveMaximum G w hconn hcard hw
     rwa [hm.csSup_eq]⟩
 
-/-- **Positive capacities give a positive spanning-tree packing number.**
-A finite connected graph on at least two vertices with strictly positive edge capacities
-admits a packing of positive total weight.
+/-- **Positive capacities give a positive spanning-tree packing number.** For a finite connected
+simple graph on at least two vertices with strictly positive edge capacities, the packing number
+$\tau(G)$ is positive.
 
 Source: Karger, [§2.1, Definition 2.2, p. 5](https://arxiv.org/pdf/cs/9812007#page=5),
 for the capacity inequalities. Positivity in this form is their consequence, proved here. -/
