@@ -59,8 +59,9 @@ def IsAlternatingCycle (B : BenzenoidSystem) (M : B.graph.Subgraph) {u : B.Verte
 
 open BenzenoidSystem
 
-/-- Gutman, part 1: a benzenoid system with $n$ vertices, $h$ hexagons and $n_i$ internal vertices
-has $n = 4h + 2 - n_i$, and every cycle $Z$ of it has length
+/-- Gutman, part 1, as Cyvin and Gutman state it (Ch. 3, pp. 24–32), the statement to prove here:
+a benzenoid system with $n$ vertices, $h$ hexagons and $n_i$ internal vertices has
+$n = 4h + 2 - n_i$, and every cycle $Z$ of it has length
 $\lvert Z\rvert = 4 h(Z) + 2 - 2 n_i(Z)$, where $h(Z)$ is the number of lattice hexagons
 inside $Z$ and $n_i(Z)$ is the number of vertices of the system strictly inside $Z$.
 
@@ -73,8 +74,9 @@ public theorem_wanted gutman_vertex_count (B : BenzenoidSystem) :
         (Z.length : ℤ) = 4 * Set.ncard {s : ℤ × ℤ | Encloses B Z s} + 2 -
           2 * Set.ncard (innerVertices B Z)
 
-/-- Gutman, part 2: if a cycle $Z$ of a benzenoid system is alternating for a perfect matching
-$M$, then the number of vertices strictly inside $Z$ is even and
+/-- Gutman, part 2, as Cyvin and Gutman state it (Ch. 3, pp. 24–32), the statement to prove here:
+if a cycle $Z$ of a benzenoid system is alternating for a perfect matching $M$, then the number of
+vertices strictly inside $Z$ is even and
 $\lvert Z\rvert \equiv 2 \pmod 4$.
 
 Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
@@ -85,8 +87,9 @@ public theorem_wanted gutman_alternating_cycle (B : BenzenoidSystem) (M : B.grap
     (halt : IsAlternatingCycle B M Z) :
     Even (Set.ncard (innerVertices B Z)) ∧ Z.length % 4 = 2
 
-/-- Gutman, part 3 (cycles): for perfect matchings $M_1$ and $M_2$ of a benzenoid system, every
-edge of $M_1 \triangle M_2$ lies on a cycle all of whose edges lie in $M_1 \triangle M_2$, and
+/-- Gutman, part 3 (cycles), as Cyvin and Gutman state it (Ch. 3, pp. 24–32), the statement to
+prove here: for perfect matchings $M_1$ and $M_2$ of a benzenoid system, every edge of
+$M_1 \triangle M_2$ lies on a cycle all of whose edges lie in $M_1 \triangle M_2$, and
 every cycle all of whose edges lie in $M_1 \triangle M_2$ has length congruent to $2$ modulo $4$.
 
 Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
@@ -99,7 +102,8 @@ public theorem_wanted gutman_symmDiff_cycles (B : BenzenoidSystem) (M₁ M₂ : 
     ∀ (u : B.Vertex) (Z : B.graph.Walk u u), Z.IsCycle →
       (∀ e' ∈ Z.edges, e' ∈ symmDiff M₁.edgeSet M₂.edgeSet) → Z.length % 4 = 2
 
-/-- Gutman, part 3 (signs): let $\beta_0, \dots, \beta_{m-1}$ list the black vertices and
+/-- Gutman, part 3 (signs), as Cyvin and Gutman state it (Ch. 3, pp. 24–32), the statement to
+prove here: let $\beta_0, \dots, \beta_{m-1}$ list the black vertices and
 $\omega_0, \dots, \omega_{m-1}$ the white vertices of a benzenoid system. If the perfect matchings
 $M_1$ and $M_2$ match $\beta_i$ with $\omega_{\sigma_1(i)}$ and with $\omega_{\sigma_2(i)}$
 respectively, for every $i$, then the permutations $\sigma_1$ and $\sigma_2$ have the same sign.
@@ -114,8 +118,9 @@ public theorem_wanted gutman_kekule_sign (B : BenzenoidSystem) (m : ℕ)
     (hσ₂ : ∀ i, M₂.Adj (β i).1 (ω (σ₂ i)).1) :
     Equiv.Perm.sign σ₁ = Equiv.Perm.sign σ₂
 
-/-- Gutman, part 4: for a benzenoid system $B$ with $n$ vertices and adjacency matrix $A$, the
-Hückel matrix with $\alpha = 0$ and $\beta = 1$: $n$ is even or $K(B) = 0$;
+/-- Gutman, part 4, as Cyvin and Gutman state it (Ch. 3, pp. 24–32, and Ch. 14, pp. 245–272), the
+statement to prove here: for a benzenoid system $B$ with $n$ vertices and adjacency matrix $A$,
+the Hückel matrix with $\alpha = 0$ and $\beta = 1$: $n$ is even or $K(B) = 0$;
 $\det A = (-1)^{n/2} K(B)^2$ when $n$ is even and $\det A = 0$ when $n$ is odd; and $A$ has a
 nonzero real null vector exactly when $K(B) = 0$.
 

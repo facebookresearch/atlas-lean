@@ -64,9 +64,10 @@ def IsCutRun (B : BenzenoidSystem) (d s : ℤ × ℤ) (m : ℕ) : Prop :=
 
 open BenzenoidSystem
 
-/-- Sachs peak–valley criterion and cut conditions: for a benzenoid system $B$, (1) $K(B) > 0$ if
-and only if $B$ has $k$ peaks and $k$ valleys for some $k$, joined by $k$ pairwise vertex-disjoint
-monotone walks; and (2) if $K(B) > 0$, then $n_{\mathrm b}(B) = n_{\mathrm w}(B)$ and every
+/-- Sachs peak–valley criterion and cut conditions: for a benzenoid system $B$, (1) as Cyvin and
+Gutman state it (Ch. 5, pp. 51–58), the statement to prove here, $K(B) > 0$ if and only if $B$ has
+$k$ peaks and $k$ valleys for some $k$, joined by $k$ pairwise vertex-disjoint monotone walks; and
+(2) if $K(B) > 0$, then $n_{\mathrm b}(B) = n_{\mathrm w}(B)$ and every
 straight cut segment of $B$, given by a maximal run of $m + 1$ hexagons in one of the three
 directions, with crossed edge set $S$ and side $B_S$, satisfies
 

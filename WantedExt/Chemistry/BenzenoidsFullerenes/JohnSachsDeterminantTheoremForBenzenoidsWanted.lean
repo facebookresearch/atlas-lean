@@ -61,10 +61,11 @@ states that a Kekuléan benzenoid has as many peaks as valleys. -/
 public theorem_wanted johnSachs_kekuleCount_eq_zero_of_card_peak_ne (B : BenzenoidSystem)
     (h : Nat.card B.Peak ≠ Nat.card B.Valley) : kekuleCount B.graph = 0
 
-/-- John–Sachs determinant theorem: if the $k$ peaks $P_0, \dots, P_{k-1}$ and the $k$ valleys
-$Q_0, \dots, Q_{k-1}$ of a benzenoid system $B$ are each listed by strictly increasing first
-lattice coordinate, then $K(B) = \det W$, where $W_{ij}$ is the number of monotone walks from
-$P_i$ to $Q_j$.
+/-- John–Sachs determinant theorem, in the monotone-walk form stated by John and Sachs (Theorem 1)
+and Cyvin and Gutman (Ch. 3, p. 26), the statement to prove here: if the $k$ peaks
+$P_0, \dots, P_{k-1}$ and the $k$ valleys $Q_0, \dots, Q_{k-1}$ of a benzenoid system $B$ are each
+listed by strictly increasing first lattice coordinate, then $K(B) = \det W$, where $W_{ij}$ is
+the number of monotone walks from $P_i$ to $Q_j$.
 
 Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
 Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*, Topics
@@ -83,8 +84,9 @@ public theorem_wanted johnSachs_kekuleCount_eq_det (B : BenzenoidSystem) (k : �
     (hP : StrictMono fun i => (P i).1.1.1) (hQ : StrictMono fun j => (Q j).1.1.1) :
     (kekuleCount B.graph : ℤ) = (peakValleyMatrix B (fun i => (P i).1) (fun j => (Q j).1)).det
 
-/-- John–Sachs determinant theorem for arbitrary listings: for any listings
-$P_0, \dots, P_{k-1}$ of the $k$ peaks and $Q_0, \dots, Q_{k-1}$ of the $k$ valleys of a
+/-- John–Sachs determinant theorem for arbitrary listings, in the monotone-walk form stated by John
+and Sachs (Theorem 1) and Cyvin and Gutman (Ch. 3, p. 26), the statement to prove here: for any
+listings $P_0, \dots, P_{k-1}$ of the $k$ peaks and $Q_0, \dots, Q_{k-1}$ of the $k$ valleys of a
 benzenoid system $B$, $K(B) = \lvert\det W\rvert$, where $W_{ij}$ is the number of monotone walks
 from $P_i$ to $Q_j$.
 
@@ -104,10 +106,11 @@ public theorem_wanted johnSachs_kekuleCount_eq_abs_det (B : BenzenoidSystem) (k 
     (P : Fin k ≃ B.Peak) (Q : Fin k ≃ B.Valley) :
     (kekuleCount B.graph : ℤ) = |(peakValleyMatrix B (fun i => (P i).1) (fun j => (Q j).1)).det|
 
-/-- For listings of the $k$ peaks and the $k$ valleys of a benzenoid system, the perfect matchings
-of its graph are in bijection with the families of $k$ pairwise vertex-disjoint monotone walks
-joining the peaks to the valleys, each family recorded with the permutation that sends each peak
-to the valley its walk ends at.
+/-- Peak–valley path-system bijection, as Cyvin and Gutman state it (Ch. 3, p. 26, and Ch. 14,
+pp. 245–272), the statement to prove here: for listings of the $k$ peaks and the $k$ valleys of a
+benzenoid system, the perfect matchings of its graph are in bijection with the families of $k$
+pairwise vertex-disjoint monotone walks joining the peaks to the valleys, each family recorded with
+the permutation that sends each peak to the valley its walk ends at.
 
 Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
 Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified), page from the book's subject

@@ -65,9 +65,9 @@ def IsUnbranchedNumbering (B : BenzenoidSystem) (H : ℕ → ℤ × ℤ) : Prop 
     (∀ i < B.hexagons.card, ∀ j < B.hexagons.card,
       hexagonGraph.Adj (H i) (H j) ↔ (i + 1 = j ∨ j + 1 = i))
 
-/-- Gordon–Davison transfer-matrix theorem: let $B$ be a catacondensed benzenoid system with $h$
-hexagons numbered $H_0, \dots, H_{h-1}$ as an unbranched chain. Then $K(B) = 2$ when $h = 1$, and
-for $h \ge 2$
+/-- Gordon–Davison transfer-matrix theorem, as Cyvin and Gutman state it (Ch. 6, pp. 59–82), the
+statement to prove here: let $B$ be a catacondensed benzenoid system with $h$ hexagons numbered
+$H_0, \dots, H_{h-1}$ as an unbranched chain. Then $K(B) = 2$ when $h = 1$, and for $h \ge 2$
 
 $$K(B) = \begin{pmatrix} 1 & 1 \end{pmatrix} M_{h-2} \cdots M_1 \begin{pmatrix} 2 \\ 1
 \end{pmatrix},$$
@@ -86,7 +86,8 @@ public theorem_wanted gordonDavison_kekuleCount (B : BenzenoidSystem)
         Matrix.mulVec (transferProduct H (B.hexagons.card - 2)) ![2, 1] 0 +
           Matrix.mulVec (transferProduct H (B.hexagons.card - 2)) ![2, 1] 1)
 
-/-- Gordon–Davison bounds: let $B$ be a catacondensed benzenoid system with $h$ hexagons numbered
+/-- Gordon–Davison bounds, as Cyvin and Gutman state them (Ch. 6, pp. 59–82), the statement to
+prove here: let $B$ be a catacondensed benzenoid system with $h$ hexagons numbered
 $H_0, \dots, H_{h-1}$ as an unbranched chain. Then $K(B) > 0$ and $h + 1 \le K(B) \le F_{h+2}$,
 with the Fibonacci numbers $F_0 = 0$, $F_1 = F_2 = 1$; moreover $K(B) = h + 1$ exactly when
 $H_{i+1} + H_{i-1} = 2 H_i$ for every $1 \le i \le h - 2$, and $K(B) = F_{h+2}$ exactly when
