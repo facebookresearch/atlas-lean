@@ -42,11 +42,11 @@ def cyclesMap (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
   let π := QuotientModel.projection F p 1
   refine Q.liftCycles (CochainComplex.DecreasingDiagram.ι F p r n ≫ π.f n)
     (n + 1) ((ComplexShape.up ℤ).next_eq' (by rfl)) ?_
-  have hπ : cokernel.π ((inclusion F p (p + 1) (by omega)).f (n + 1)) =
+  have hπ : cokernel.π ((inclusion F p (p + ((1 : ℕ) : ℤ)) (by omega)).f (n + 1)) =
       cokernel.π ((inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1)) ≫
         quotientMap F p p 1 r le_rfl (by omega) (n + 1) := by
     have h := (quotientMap_π F p p 1 r le_rfl (by omega) (n + 1)).symm
-    simp only [Nat.cast_one, inclusion_self, HomologicalComplex.id_f,
+    simp only [inclusion_self, HomologicalComplex.id_f,
       Category.id_comp] at h
     exact h
   calc
@@ -65,7 +65,7 @@ def cyclesMap (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
           ((inclusion F p (p + ((1 : ℕ) : ℤ)) (by omega)).f (n + 1)) =
           cokernel.π ((inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1)) ≫
             quotientMap F p p 1 r le_rfl (by omega) (n + 1) := by
-        simpa only [Nat.cast_one] using hπ
+        exact hπ
       simpa only [Category.assoc] using
         congrArg (fun f => CochainComplex.DecreasingDiagram.ι F p r n ≫
           (F.obj (op p)).d n (n + 1) ≫ f ≫
@@ -121,9 +121,9 @@ def complexMap (p : ℤ) (r : ℕ) (hr : 1 ≤ r) :
 theorem projection_complexMap (p : ℤ) (r : ℕ) (hr : 1 ≤ r) :
     QuotientModel.projection F p r ≫ complexMap F p r hr =
       QuotientModel.projection F p 1 := by
-  simp only [complexMap, QuotientModel.projection, Nat.cast_one]
+  simp only [complexMap, QuotientModel.projection]
+  rw [← (Nat.cast_one : ((1 : ℕ) : ℤ) = 1)]
   rw [cokernel.map, cokernel.π_desc, Category.id_comp]
-  simp only [Nat.cast_one]
 
 /-- The same cochain projection square holds at every degree. -/
 @[reassoc]

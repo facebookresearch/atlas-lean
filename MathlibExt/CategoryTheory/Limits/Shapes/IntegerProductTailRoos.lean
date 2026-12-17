@@ -126,17 +126,29 @@ theorem integerProductTailRoosInverseRow_transition (N : ℕ) :
     | zero =>
         rw [integerProductTailCoordinate_below A (cut (N + 1)) _ (by omega),
           comp_zero, sub_zero]
-        simpa only [Nat.zero_add, Int.natCast_zero, add_zero,
-          Finset.sum_range_one, Nat.add_zero] using
-          integerProductTailRoosInverseRow_coordinate A p N 0
+        have hrow := integerProductTailRoosInverseRow_coordinate A p N 0
+        rw [Finset.sum_range_one] at hrow
+        exact hrow.trans (congrArg
+          (fun k : ℕ => z k (cut N + ((0 : ℕ) : ℤ))) (Nat.add_zero N))
     | succ m =>
         have hcell : cut (N + 1) + (m : ℤ) = cut N + ((m + 1 : ℕ) : ℤ) := by omega
         have hnext := integerProductTailRoosInverseRow_coordinate A p (N + 1) m
         erw [hcell] at hnext
-        erw [integerProductTailRoosInverseRow_coordinate A p N (m + 1), hnext,
-          integerTailCellSum_head]
+        have hrow := integerProductTailRoosInverseRow_coordinate A p N (m + 1)
+        rw [integerTailCellSum_head] at hrow
         have hidx : ∀ l : ℕ, N + (l + 1) = (N + 1) + l := by intro l; omega
-        simp only [hidx, Nat.add_zero]
+        have hsum : (∑ l ∈ Finset.range (m + 1),
+            z (N + (l + 1)) (cut N + ((m + 1 : ℕ) : ℤ))) =
+            ∑ l ∈ Finset.range (m + 1),
+              z ((N + 1) + l) (cut N + ((m + 1 : ℕ) : ℤ)) := by
+          apply Finset.sum_congr rfl
+          intro l hl
+          exact congrArg (fun k : ℕ => z k (cut N + ((m + 1 : ℕ) : ℤ))) (hidx l)
+        have hhead : z (N + 0) (cut N + ((m + 1 : ℕ) : ℤ)) =
+            z N (cut N + ((m + 1 : ℕ) : ℤ)) :=
+          congrArg (fun k : ℕ => z k (cut N + ((m + 1 : ℕ) : ℤ))) (Nat.add_zero N)
+        rw [hsum, hhead] at hrow
+        erw [hrow, hnext]
         abel
 
 /-- The finite inverse followed by the ORIGINAL difference is the identity. -/
@@ -167,16 +179,27 @@ theorem integerProductTailDifference_inverse : D ≫ I = 𝟙 P := by
       apply Finset.sum_congr rfl
       intro j hj
       exact integerProductTailDifference_coordinate A p (N + j) _
-    have hz : z (N + (m + 1)) (cut N + (m : ℤ)) = 0 := by
-      erw [integerProductTailCoordinate_below A (cut (N + (m + 1))) _ (by omega),
-        comp_zero]
-    have hsum := integerTailCellSum_difference
-      (fun l => z (N + l) (cut N + (m : ℤ))) m
-    rw [hz, sub_zero] at hsum
     have htel : (∑ j ∈ Finset.range (m + 1),
         (z (N + j) (cut N + (m : ℤ)) - z (N + j + 1) (cut N + (m : ℤ)))) =
           z N (cut N + (m : ℤ)) := by
-      simpa only [Nat.add_assoc, Nat.add_zero] using hsum
+      calc
+        _ = ∑ j ∈ Finset.range (m + 1),
+            (z (N + j) (cut N + (m : ℤ)) -
+              z (N + (j + 1)) (cut N + (m : ℤ))) := by
+          apply Finset.sum_congr rfl
+          intro j hj
+          exact congrArg (fun t : P ⟶ A (cut N + (m : ℤ)) =>
+            z (N + j) (cut N + (m : ℤ)) - t)
+              (congrArg (fun k : ℕ => z k (cut N + (m : ℤ))) (Nat.add_assoc N j 1))
+        _ = z (N + 0) (cut N + (m : ℤ)) -
+            z (N + (m + 1)) (cut N + (m : ℤ)) :=
+          integerTailCellSum_difference (fun l => z (N + l) (cut N + (m : ℤ))) m
+        _ = z (N + 0) (cut N + (m : ℤ)) := by
+          rw [sub_eq_self]
+          erw [integerProductTailCoordinate_below A (cut (N + (m + 1))) _ (by omega),
+            comp_zero]
+        _ = z N (cut N + (m : ℤ)) :=
+          congrArg (fun k : ℕ => z k (cut N + (m : ℤ))) (Nat.add_zero N)
     exact hdiff.trans htel
 
 /-- The ORIGINAL arbitrary-family Roos difference is the actual finite-cell Iso. -/

@@ -51,7 +51,7 @@ def coefficient : modFourTower ⟶ modFourTower :=
 
 /-- Its square is zero on the original four-torsion module, before any quotient. -/
 theorem coefficient_square_zero : coefficient ≫ coefficient = 0 := by
-  have htwo : (2 : ZMod 4) * (2 : ZMod 4) = 0 := by decide
+  have htwo : ((2 : ℕ) : ZMod 4) * ((2 : ℕ) : ZMod 4) = 0 := by decide
   have hs (y : ZMod 4) : (2 : ℕ) • ((2 : ℕ) • y) = 0 := by
     rw [nsmul_eq_mul, nsmul_eq_mul, ← mul_assoc, htwo, zero_mul]
   ext n x
@@ -65,6 +65,7 @@ theorem coefficient_component_nonzero : coefficient.app (op 0) ≠ 0 := by
   change (2 : ℕ) • (1 : ZMod 4) = 0 at hx
   have hunit : (2 : ℕ) • (1 : ZMod 4) = (2 : ZMod 4) := by
     rw [nsmul_eq_mul, mul_one]
+    decide
   exact (by decide : (2 : ZMod 4) ≠ 0) (hunit.symm.trans hx)
 
 /-- The actual whole-sequence coefficient is nonzero. -/
