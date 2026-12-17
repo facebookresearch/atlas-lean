@@ -11,6 +11,7 @@ module
 public import Domains.Biology.Phylogenetics.JukesCantor
 public import Domains.Biology.PopulationGenetics.MultispeciesCoalescent
 public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Probability.StrongLaw
 import Mathlib.MeasureTheory.Integral.ExpDecay
 
 /-!
@@ -48,6 +49,14 @@ maximizes `ismlLikelihood` over the species tree and its parameters.
   the two other such patterns, that tree has a strictly larger likelihood than each other
   tree at every parameter value; `IsIsmlEstimate.eq`: every isml estimate is that tree.
 * `isml_selects_majority_site_pattern`: both together (Zhu and Yang 2021, Theorem 3).
+* `WantedExt.Biology.IndependentSitesMajorityWanted.isml_selects_majority_and_consistent`: in
+  addition, at every pair of clock ages the concatenation likelihood of a single Jukes–Cantor
+  gene tree (`concatenationLikelihood`) prefers the tree of the strict-majority cherry pattern,
+  so all attained isml and concatenation maxima agree with the count rule `countEstimate`; and
+  for independent loci with the multispecies-coalescent law `locusPatternProb`, the probability
+  that the count rule and all attained likelihood estimates select the true tree tends to one as
+  the number of loci grows. The expected count of a pattern in a locus of `n` sites is `n` times
+  its marginal probability, and the strong law of large numbers applies to each pattern.
 
 ## References
 
@@ -785,3 +794,348 @@ theorem isml_selects_majority_site_pattern (S : RootedTriple) :
     fun _ hx => ⟨fun p _ h => ismlLikelihood_lt hx p h, fun _ _ h => h.eq hx⟩⟩
 
 end MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent.SitePatterns
+
+
+/-! ### Concatenation, the count rule and consistency -/
+
+namespace WantedExt.Biology.IndependentSitesMajorityWanted
+
+open MeasureTheory ProbabilityTheory Filter Topology
+open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent.SitePatterns
+
+@[nolint docBlame] local instance : MeasurableSpace SitePattern := ⊤
+
+/-- Counts pooled over the loci. -/
+def pooledCounts {m : ℕ} (x : Fin m → SitePattern → ℕ) (j : SitePattern) : ℕ :=
+  ∑ i, x i j
+
+/-- The cherry pattern has strictly more occurrences than either other cherry pattern. -/
+def StrictMajority (x : SitePattern → ℕ) (S : RootedTriple) : Prop :=
+  ∀ S', S' ≠ S → x S'.cherryPattern < x S.cherryPattern
+
+/-- Choose the largest cherry-pattern count, resolving ties in the order `ab`, `bc`, `ca`. -/
+def countEstimate (x : SitePattern → ℕ) : RootedTriple :=
+  if x .yxx ≤ x .xxy ∧ x .xyx ≤ x .xxy then .ab
+  else if x .xyx ≤ x .yxx then .bc else .ca
+
+/-- Positive finite node ages on a resolved molecular-clock gene tree: cherry below root. -/
+abbrev ClockAges := {t : ℝ × ℝ // 0 < t.2 ∧ t.2 < t.1}
+
+/-- Concatenation likelihood under a single Jukes–Cantor molecular-clock gene tree. -/
+noncomputable def concatenationLikelihood (x : SitePattern → ℕ) (G : RootedTriple)
+    (t : ClockAges) : ℝ :=
+  ∏ j, patternProb G t.1.1 t.1.2 j ^ x j
+
+/-- An attained concatenation maximum over all three resolved clock trees and their ages. -/
+def IsConcatenationEstimate (x : SitePattern → ℕ) (G : RootedTriple) (t : ClockAges) : Prop :=
+  ∀ G' t', concatenationLikelihood x G' t' ≤ concatenationLikelihood x G t
+
+/-- Every attained isml or concatenation estimate has the indicated topology. -/
+def LikelihoodsSelect (x : SitePattern → ℕ) (S : RootedTriple) : Prop :=
+  (∀ S' p', IsIsmlEstimate x S' p' → S' = S) ∧
+    ∀ G t, IsConcatenationEstimate x G t → G = S
+
+/-- Probability of an entire locus: sites are conditionally independent on one shared
+gene tree and its node ages, which are integrated against the multispecies coalescent. -/
+noncomputable def locusPatternProb (n : ℕ) (S : RootedTriple) (p : Params)
+    (y : Fin n → SitePattern) : ℝ :=
+  ∫ t : ℝ × ℝ, ∑ G, mscDensity S p G t * ∏ k, patternProb G t.1 t.2 (y k)
+
+/-- Counts of each pattern in one locus. -/
+def locusCounts {n : ℕ} (y : Fin n → SitePattern) (j : SitePattern) : ℕ :=
+  (Finset.univ.filter fun k => y k = j).card
+
+/-- Counts pooled over the first `m` loci of a sequence of observations. -/
+def observedCounts {Ω : Type*} {n : ℕ} (X : ℕ → Ω → Fin n → SitePattern)
+    (m : ℕ) (ω : Ω) (j : SitePattern) : ℕ :=
+  ∑ i ∈ Finset.range m, locusCounts (X i ω) j
+
+/-- On a gene tree, the probabilities of the patterns are those on another tree with the cherry
+patterns of the two trees exchanged. -/
+private theorem patternProb_swap (T G : RootedTriple) (t₀ t₁ : ℝ) (j : SitePattern) :
+    patternProb G t₀ t₁ j =
+      patternProb T t₀ t₁ (Equiv.swap T.cherryPattern G.cherryPattern j) := by
+  cases T <;> cases G <;> cases j <;>
+    simp [patternProb_eq_aux, RootedTriple.cherryPattern, Equiv.swap_apply_def]
+
+/-- Exchanging the counts of two patterns lowers a product of positive powers when the larger
+count moves from the more probable pattern to the less probable one. -/
+private theorem prod_pow_swap_lt (q : SitePattern → ℝ) (hq : ∀ j, 0 < q j)
+    {c c' : SitePattern} (hcc : c' ≠ c) (hlt : q c' < q c) (x : SitePattern → ℕ)
+    (hx : x c' < x c) :
+    ∏ j, q j ^ x (Equiv.swap c c' j) < ∏ j, q j ^ x j := by
+  set σ := Equiv.swap c c'
+  have hσ : ∀ j ∈ (Finset.univ.erase c).erase c', x (σ j) = x j := fun j hj => by
+    obtain ⟨h₁, hj⟩ := Finset.mem_erase.1 hj
+    rw [Equiv.swap_apply_of_ne_of_ne (Finset.mem_erase.1 hj).1 h₁]
+  have hc' : c' ∈ Finset.univ.erase c := Finset.mem_erase.2 ⟨hcc, Finset.mem_univ _⟩
+  have hR : 0 < ∏ j ∈ (Finset.univ.erase c).erase c', q j ^ x j :=
+    Finset.prod_pos fun j _ => pow_pos (hq j) _
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ c),
+    ← Finset.mul_prod_erase _ _ (Finset.mem_univ c), ← Finset.mul_prod_erase _ _ hc',
+    ← Finset.mul_prod_erase _ _ hc', Finset.prod_congr rfl fun j hj => by rw [hσ j hj]]
+  simp only [σ, Equiv.swap_apply_left, Equiv.swap_apply_right]
+  have key := pow_mul_pow_lt (hq c') hlt hx
+  calc q c ^ x c' * (q c' ^ x c * ∏ j ∈ (Finset.univ.erase c).erase c', q j ^ x j)
+      = (q c ^ x c' * q c' ^ x c) * ∏ j ∈ (Finset.univ.erase c).erase c', q j ^ x j := by ring
+    _ < (q c ^ x c * q c' ^ x c') * ∏ j ∈ (Finset.univ.erase c).erase c', q j ^ x j :=
+      mul_lt_mul_of_pos_right key hR
+    _ = _ := by ring
+
+/-- At every pair of clock ages, the tree of the strict-majority cherry pattern has a strictly
+larger concatenation likelihood than each other tree. -/
+private theorem concatenationLikelihood_lt {x : SitePattern → ℕ} {T : RootedTriple}
+    (hx : StrictMajority x T) (t : ClockAges) {G : RootedTriple} (hG : G ≠ T) :
+    concatenationLikelihood x G t < concatenationLikelihood x T t := by
+  set q := fun j => patternProb T t.1.1 t.1.2 j
+  have hq : ∀ j, 0 < q j := fun j => patternProb_pos T t.2.1 t.2.2 j
+  have hcc : G.cherryPattern ≠ T.cherryPattern :=
+    fun e => hG (RootedTriple.cherryPattern_inj.1 e)
+  have hlt : q G.cherryPattern < q T.cherryPattern := by
+    simp only [q, patternProb_cherryPattern, hG, ite_false, ite_true]
+    exact probOther_lt_probCherry t.2.1 t.2.2
+  have hL : concatenationLikelihood x G t =
+      ∏ j, q j ^ x (Equiv.swap T.cherryPattern G.cherryPattern j) := by
+    unfold concatenationLikelihood
+    simp_rw [patternProb_swap T G]
+    refine Eq.trans ?_ (Equiv.prod_comp (Equiv.swap T.cherryPattern G.cherryPattern)
+      fun j => q j ^ x (Equiv.swap T.cherryPattern G.cherryPattern j))
+    simp only [Equiv.swap_apply_self]
+    rfl
+  rw [hL]
+  exact prod_pow_swap_lt q hq hcc hlt x (hx G hG)
+
+/-- The count rule returns the tree of the strict-majority cherry pattern. -/
+private theorem countEstimate_eq {x : SitePattern → ℕ} {T : RootedTriple}
+    (hx : StrictMajority x T) : countEstimate x = T := by
+  cases T
+  · have h1 := hx .bc (by decide)
+    have h2 := hx .ca (by decide)
+    simp only [RootedTriple.cherryPattern] at h1 h2
+    simp [countEstimate, h1.le, h2.le]
+  · have h1 := hx .ab (by decide)
+    have h2 := hx .ca (by decide)
+    simp only [RootedTriple.cherryPattern] at h1 h2
+    simp [countEstimate, not_le.2 h1, h2.le]
+  · have h1 := hx .ab (by decide)
+    have h2 := hx .bc (by decide)
+    simp only [RootedTriple.cherryPattern] at h1 h2
+    simp [countEstimate, not_le.2 h1, not_le.2 h2]
+
+/-- Under a strict majority, every attained isml or concatenation maximum has its tree. -/
+private theorem likelihoodsSelect {x : SitePattern → ℕ} {T : RootedTriple}
+    (hx : StrictMajority x T) : LikelihoodsSelect x T :=
+  ⟨fun _ _ h => h.eq hx, fun G t h => by
+    by_contra hne
+    exact (concatenationLikelihood_lt hx t hne).not_ge (h T t)⟩
+
+/-- The integrand of the probability of a locus is integrable. -/
+private theorem integrable_locusIntegrand (S : RootedTriple) (p : Params) {n : ℕ}
+    (y : Fin n → SitePattern) :
+    Integrable fun t : ℝ × ℝ => ∑ G, mscDensity S p G t * ∏ k, patternProb G t.1 t.2 (y k) :=
+  integrable_finsetSum _ fun G _ =>
+    (integrable_mscDensity S p G).mono'
+      ((integrable_mscDensity S p G).aestronglyMeasurable.mul
+        (continuous_finsetProd _ fun k _ =>
+          continuous_patternProb G (y k)).aestronglyMeasurable)
+      (Filter.Eventually.of_forall fun t => by
+        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (mscDensity_nonneg S p G t)]
+        by_cases ht : t ∈ cherryRegion p ∪ rootRegion p
+        · obtain ⟨h₁, h⟩ := pos_of_mem ht
+          refine mul_le_of_le_one_right (mscDensity_nonneg S p G t) ?_
+          rw [Finset.abs_prod]
+          exact Finset.prod_le_one₀ (fun k _ => abs_nonneg _) fun k _ => by
+            rw [abs_of_nonneg (patternProb_pos G h₁ h (y k)).le]
+            exact patternProb_le_one G h₁ h (y k)
+        · simp [mscDensity_eq_zero ht])
+
+/-- For pattern probabilities `P` summing to one, the expected count of the pattern `j` among
+`n` independent sites is `n P(j)`. -/
+private theorem sum_locusCounts_mul_prod {n : ℕ} (P : SitePattern → ℝ) (hP : ∑ j, P j = 1)
+    (j : SitePattern) :
+    ∑ y : Fin n → SitePattern, (locusCounts y j : ℝ) * ∏ k, P (y k) = n * P j := by
+  have hc : ∀ y : Fin n → SitePattern,
+      (locusCounts y j : ℝ) = ∑ k, if y k = j then (1 : ℝ) else 0 := by
+    intro y
+    simp [locusCounts, Finset.sum_boole]
+  have hk : ∀ k : Fin n, ∑ y : Fin n → SitePattern,
+      (if y k = j then (1 : ℝ) else 0) * ∏ k', P (y k') = P j := by
+    intro k
+    set g : Fin n → SitePattern → ℝ :=
+      fun k' a => if k' = k then (if a = j then P a else 0) else P a
+    have hy : ∀ y : Fin n → SitePattern,
+        (if y k = j then (1 : ℝ) else 0) * ∏ k', P (y k') = ∏ k', g k' (y k') := by
+      intro y
+      have hrest : ∏ k' ∈ Finset.univ.erase k, g k' (y k') =
+          ∏ k' ∈ Finset.univ.erase k, P (y k') :=
+        Finset.prod_congr rfl fun k' hk' => by simp [g, Finset.ne_of_mem_erase hk']
+      rw [← Finset.mul_prod_erase _ (fun k' => P (y k')) (Finset.mem_univ k),
+        ← Finset.mul_prod_erase _ (fun k' => g k' (y k')) (Finset.mem_univ k), hrest]
+      simp only [g, ↓reduceIte]
+      split_ifs <;> ring
+    simp_rw [hy]
+    rw [← Fintype.prod_sum]
+    have hg : ∀ k', ∑ a, g k' a = if k' = k then P j else 1 := by
+      intro k'
+      by_cases h : k' = k
+      · simp [g, h]
+      · simp [g, h, hP]
+    simp_rw [hg]
+    simp
+  simp_rw [hc, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  simp_rw [hk]
+  simp
+
+/-- The expected count of the pattern `j` in a locus of `n` sites is `n p̄ⱼ`. -/
+private theorem sum_locusPatternProb_mul_locusCounts (n : ℕ) (S : RootedTriple) (p : Params)
+    (j : SitePattern) :
+    ∑ y, locusPatternProb n S p y * (locusCounts y j : ℝ) = n * marginalPatternProb S p j := by
+  unfold locusPatternProb marginalPatternProb
+  simp_rw [← integral_mul_const]
+  rw [← integral_finsetSum _ fun y _ => (integrable_locusIntegrand S p y).mul_const _,
+    ← integral_const_mul]
+  congr 1
+  funext t
+  simp_rw [Finset.sum_mul]
+  rw [Finset.sum_comm, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun G _ => ?_
+  have h := sum_locusCounts_mul_prod (n := n) (fun j => patternProb G t.1 t.2 j)
+    (sum_patternProb_eq_one G t.1 t.2) j
+  calc ∑ y : Fin n → SitePattern,
+        mscDensity S p G t * (∏ k, patternProb G t.1 t.2 (y k)) * (locusCounts y j : ℝ)
+      = mscDensity S p G t * ∑ y : Fin n → SitePattern,
+          (locusCounts y j : ℝ) * ∏ k, patternProb G t.1 t.2 (y k) := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun y _ => by ring
+    _ = _ := by rw [h]; ring
+
+/-- For site-pattern counts at `m` loci of `n` sites each, independent-sites maximum
+likelihood under the three-species multispecies coalescent, a molecular clock, and
+Jukes–Cantor substitutions selects the strictly largest pooled cherry-pattern count.
+For true tree `S`, its cherry pattern has greater marginal probability
+than either other cherry pattern, and the other two probabilities agree. At every common
+parameter value the majority topology has strictly greater isml likelihood; the same holds
+for concatenation at every common pair of clock ages. Consequently all attained maxima of
+both likelihoods have that topology, agreeing with the parameter-free count estimator.
+
+`Params` requires finite `0 < τ₁ < τ₀` and positive finite ancestral population sizes
+`θ₀, θ₁`, in expected substitutions per site (`θ = 4 N μ`, substitution rate `μ = 1`).
+Concatenation ranges over finite `0 < t₁ < t₀`; no existence of a likelihood maximizer is
+asserted. With a fixed positive number `n` of sites per locus, measurable independent loci
+having the joint MSC–JC law `locusPatternProb`, the probability that the count estimator and
+all attained likelihood estimates select the true tree tends to one as `m → ∞`.
+Sites within a locus share their genealogy; independence is assumed only between loci.
+
+Source: T. Zhu and Z. Yang, "Complexity of the simplest species tree problem",
+Molecular Biology and Evolution 38 (2021), 3993–4009, Theorem 3 and the sections on
+concatenation and isml, https://doi.org/10.1093/molbev/msab009. The source does not prove the
+strict concatenation-likelihood inequality at every common pair of clock ages, nor the
+convergence for the count estimator and the concatenation estimates; it states the consistency
+of the isml species-tree estimate (Table 3, note). -/
+theorem isml_selects_majority_and_consistent (S : RootedTriple) (p : Params) :
+    (∀ S' : RootedTriple, S' ≠ S →
+      marginalPatternProb S p S'.cherryPattern < marginalPatternProb S p S.cherryPattern) ∧
+    (∀ S' S'' : RootedTriple, S' ≠ S → S'' ≠ S →
+      marginalPatternProb S p S'.cherryPattern = marginalPatternProb S p S''.cherryPattern) ∧
+    (∀ (m n : ℕ) (x : Fin m → SitePattern → ℕ), (∀ i, ∑ j, x i j = n) →
+      ∀ T : RootedTriple, StrictMajority (pooledCounts x) T →
+        countEstimate (pooledCounts x) = T ∧
+        (∀ (p' : Params) (T' : RootedTriple), T' ≠ T →
+          ismlLikelihood (pooledCounts x) T' p' < ismlLikelihood (pooledCounts x) T p') ∧
+        (∀ (t : ClockAges) (G : RootedTriple), G ≠ T →
+          concatenationLikelihood (pooledCounts x) G t <
+            concatenationLikelihood (pooledCounts x) T t) ∧
+        LikelihoodsSelect (pooledCounts x) T) ∧
+    ∀ (Ω : Type*) [MeasurableSpace Ω] (ν : Measure Ω) [IsProbabilityMeasure ν]
+      (n : ℕ), 0 < n → ∀ X : ℕ → Ω → Fin n → SitePattern,
+      (∀ i, Measurable (X i)) → iIndepFun X ν →
+      (∀ (i : ℕ) (y : Fin n → SitePattern),
+        ν.real {ω | X i ω = y} = locusPatternProb n S p y) →
+      Tendsto (fun m : ℕ => ν.real {ω |
+        countEstimate (observedCounts X m ω) = S ∧
+          LikelihoodsSelect (observedCounts X m ω) S}) atTop (𝓝 1) := by
+  refine ⟨fun S' h => marginalPatternProb_lt S p h,
+    fun S' S'' h' h'' => marginalPatternProb_eq_of_ne S p h' h'',
+    fun m n x _ T hT => ⟨countEstimate_eq hT, fun p' T' h => ismlLikelihood_lt hT p' h,
+      fun t G h => concatenationLikelihood_lt hT t h, likelihoodsSelect hT⟩, ?_⟩
+  intro Ω _ ν _ n hn X hXm hind hlaw
+  have : MeasurableSingletonClass SitePattern := ⟨fun _ => MeasurableSpace.measurableSet_top⟩
+  -- The count of each pattern at each locus, as a real random variable.
+  set Y : SitePattern → ℕ → Ω → ℝ := fun j i ω => (locusCounts (X i ω) j : ℝ) with hY
+  have hident : ∀ i, IdentDistrib (X i) (X 0) ν ν := fun i => by
+    refine ⟨(hXm i).aemeasurable, (hXm 0).aemeasurable, ?_⟩
+    refine Measure.ext_of_singleton fun y => ?_
+    rw [Measure.map_apply (hXm i) (measurableSet_singleton y),
+      Measure.map_apply (hXm 0) (measurableSet_singleton y)]
+    have h : ν.real (X i ⁻¹' {y}) = ν.real (X 0 ⁻¹' {y}) := (hlaw i y).trans (hlaw 0 y).symm
+    exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).1 h
+  have hE : ∀ j, ν[Y j 0] = n * marginalPatternProb S p j := fun j => by
+    have hmap : ∫ ω, Y j 0 ω ∂ν = ∫ y, (locusCounts y j : ℝ) ∂(ν.map (X 0)) :=
+      (integral_map (hXm 0).aemeasurable (measurable_of_countable
+        (fun y : Fin n → SitePattern => (locusCounts y j : ℝ))).aestronglyMeasurable).symm
+    rw [hmap, integral_fintype Integrable.of_finite,
+      ← sum_locusPatternProb_mul_locusCounts n S p j]
+    refine Finset.sum_congr rfl fun y _ => ?_
+    rw [smul_eq_mul, map_measureReal_apply (hXm 0) (measurableSet_singleton y), ← hlaw 0 y]
+    rfl
+  -- The strong law of large numbers for each pattern.
+  have hslln : ∀ᵐ ω ∂ν, ∀ j, Tendsto (fun m : ℕ => (m : ℝ)⁻¹ • ∑ i ∈ Finset.range m, Y j i ω)
+      atTop (𝓝 (n * marginalPatternProb S p j)) := by
+    rw [ae_all_iff]
+    intro j
+    have hint : Integrable (Y j 0) ν := by
+      refine Integrable.of_bound ((measurable_of_countable
+        (fun y : Fin n → SitePattern => (locusCounts y j : ℝ))).comp
+          (hXm 0)).aestronglyMeasurable n (Filter.Eventually.of_forall fun ω => ?_)
+      simp only [hY, Real.norm_natCast]
+      exact_mod_cast (Finset.card_filter_le _ _).trans (by simp)
+    have hindY : Pairwise (Function.onFun (· ⟂ᵢ[ν] ·) (Y j)) := fun i k hik =>
+      (hind.indepFun hik).comp
+        (measurable_of_countable (fun y : Fin n → SitePattern => (locusCounts y j : ℝ)))
+        (measurable_of_countable (fun y : Fin n → SitePattern => (locusCounts y j : ℝ)))
+    have hidY : ∀ i, IdentDistrib (Y j i) (Y j 0) ν ν := fun i =>
+      (hident i).comp (measurable_of_countable
+        (fun y : Fin n → SitePattern => (locusCounts y j : ℝ)))
+    filter_upwards [strong_law_ae (Y j) hint hindY hidY] with ω hω
+    rwa [hE j] at hω
+  -- Almost surely, the cherry pattern of `S` is eventually the strict majority.
+  have hev : ∀ᵐ ω ∂ν, ∀ᶠ m in atTop, StrictMajority (observedCounts X m ω) S := by
+    filter_upwards [hslln] with ω hω
+    simp only [StrictMajority, Filter.eventually_all]
+    intro S' hS'
+    have hlt : (n : ℝ) * marginalPatternProb S p S'.cherryPattern <
+        n * marginalPatternProb S p S.cherryPattern :=
+      mul_lt_mul_of_pos_left (marginalPatternProb_lt S p hS') (by exact_mod_cast hn)
+    obtain ⟨c, hc₁, hc₂⟩ := exists_between hlt
+    filter_upwards [(hω S'.cherryPattern).eventually (gt_mem_nhds hc₁),
+      (hω S.cherryPattern).eventually (lt_mem_nhds hc₂)] with m h₁ h₂
+    have h := h₁.trans h₂
+    rw [smul_eq_mul, smul_eq_mul] at h
+    have h' := lt_of_mul_lt_mul_left h (inv_nonneg.2 (Nat.cast_nonneg m))
+    simp only [hY, observedCounts] at h' ⊢
+    exact_mod_cast h'
+  -- Hence the probability of the event tends to one.
+  set A : ℕ → Set Ω := fun N => {ω | ∀ m, N ≤ m → StrictMajority (observedCounts X m ω) S}
+  have hA : Monotone A := fun N N' h ω hω m hm => hω m (h.trans hm)
+  have hU : ν (⋃ N, A N) = 1 := by
+    have hc : ν (⋃ N, A N)ᶜ = 0 := by
+      rw [ae_iff] at hev
+      convert hev using 2
+      ext ω
+      simp [A, Filter.eventually_atTop]
+    refine le_antisymm prob_le_one ?_
+    calc (1 : ENNReal) = ν univ := measure_univ.symm
+      _ ≤ ν (⋃ N, A N) + ν (⋃ N, A N)ᶜ := measure_univ_le_add_compl _
+      _ = ν (⋃ N, A N) := by rw [hc, add_zero]
+  have hlim : Tendsto (fun N => ν.real (A N)) atTop (𝓝 1) := by
+    have h := (ENNReal.tendsto_toReal ENNReal.one_ne_top).comp
+      (hU ▸ tendsto_measure_iUnion_atTop hA)
+    simpa [Function.comp_def, measureReal_def] using h
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlim tendsto_const_nhds (fun N => ?_)
+    fun N => measureReal_le_one
+  refine measureReal_mono fun ω hω => ?_
+  have hmaj := hω N le_rfl
+  exact ⟨countEstimate_eq hmaj, likelihoodsSelect hmaj⟩
+
+end WantedExt.Biology.IndependentSitesMajorityWanted
