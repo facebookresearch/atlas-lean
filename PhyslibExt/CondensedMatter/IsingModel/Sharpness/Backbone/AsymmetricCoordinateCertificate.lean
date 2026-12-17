@@ -168,6 +168,7 @@ def BondwiseSuffixSpec.toRunSpec
   bit := E.bit
   terminal := fun _ _ => True
 
+omit [LinearOrder V] in
 @[simp] lemma BondwiseSuffixSpec.toRunSpec_event
     (E : BondwiseSuffixSpec V) (G : SimpleGraph V) [DecidableRel G.Adj]
     (m : G.edgeFinset -> Nat) :
@@ -191,6 +192,7 @@ noncomputable def BondwiseRunSpec.ofPredicate
   bit := fun _ => false
   terminal := fun _ omega => Q (fun e => (omega e.1).getD 0)
 
+omit [LinearOrder V] in
 @[simp] lemma BondwiseRunSpec.ofPredicate_event
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (Q : (G.edgeFinset -> Nat) -> Prop)
@@ -222,6 +224,7 @@ def BondwiseRunToggleCovariance
   ∀ T, E.Event G (profileFlux G m T) <->
     F.Event G (profileFlux G m (T ∆ path))
 
+omit [LinearOrder V] in
 lemma BondwiseRunToggleCovariance.refl_of_outsideCut
     (E : BondwiseRunSpec V)
     (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -233,6 +236,7 @@ lemma BondwiseRunToggleCovariance.refl_of_outsideCut
   intro T
   exact fluxEvent_toggle_iff G m cut (E.Event G) hE T path hpath
 
+omit [LinearOrder V] in
 /-- Toggle covariance in each component gives a toggle of pair events. -/
 lemma BondwisePairEvent.toggle_iff_of_componentwise
     (left₁ left₂ right₁ right₂ : BondwiseRunSpec V)
@@ -255,6 +259,7 @@ lemma BondwisePairEvent.toggle_iff_of_componentwise
       rw [hcompl] at hright₂
       exact hright₂)⟩
 
+omit [LinearOrder V] in
 /-- Pair events of events outside a cut are invariant under toggles in the cut. -/
 lemma BondwisePairEvent.toggle_iff_of_outsideCut
     (E₁ E₂ : BondwiseRunSpec V)
@@ -359,6 +364,7 @@ def BondwiseSegmentProgram.suffixSpec
   suffix := P.encode d word
   bit := P.bit
 
+omit [LinearOrder V] in
 @[simp] lemma BondwiseSegmentProgram.suffixSpec_event
     (P : BondwiseSegmentProgram V)
     (d : shb_ExplorationDomain V)
@@ -439,6 +445,7 @@ noncomputable def BondwiseSegmentProgram.liftedResidualRunSpec
     (word : List (shb_ExplorationSegment V)) : BondwiseRunSpec V :=
   BondwiseRunSpec.ofPredicate d.graph (P.LiftedRunEvent d s word)
 
+omit [LinearOrder V] in
 @[simp] lemma residualVacuumRunSpec_event
     (d : shb_ExplorationDomain V) (s : shb_ExplorationSegment V)
     (m : d.graph.edgeFinset -> Nat) :
@@ -453,6 +460,7 @@ noncomputable def BondwiseSegmentProgram.liftedResidualRunSpec
       shb_ActiveSegmentFiber d s hs m := by
   exact BondwiseRunSpec.ofPredicate_event d.graph _ m
 
+omit [LinearOrder V] in
 @[simp] lemma BondwiseSegmentProgram.liftedResidualRunSpec_event
     (P : BondwiseSegmentProgram V)
     (d : shb_ExplorationDomain V) (s : shb_ExplorationSegment V)

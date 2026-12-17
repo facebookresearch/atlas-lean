@@ -558,14 +558,22 @@ def diag (f : ℕ → ℕ) : DecisionProblem := fun x ↦
   | none => false
   | some c => decide (c.evalSteps x (f x.length) ≠ some [bitSym true])
 
+/-- **Successful decodings.** A bit list $x$ decodes to a code $c$ iff there is a list `es` of
+entries $(q, a, q', s)$ with `keysAscendFrom 0 0 es = true` (its keys $(q, a)$ strictly increase
+in lexicographic order) such that $x$ is the list of cells of the numbers of `es`, four numbers
+per entry, and $c$ is the code of `es`. -/
+private theorem decodeCodeCells_eq_some_iff {x : List Bool} {c : Code} :
+    decodeCodeCells x = some c ↔
+      ∃ es, x = cells (entryNums es) ∧ keysAscendFrom 0 0 es = true ∧ c = codeOfEntries es := by
+  simp [decodeCodeCells, Option.bind_eq_some_iff, cellsDecode_eq_some, entriesOfNums_eq_some,
+    @eq_comm _ c]
+
 /-- **Decoding inverts the code stack.** For every bit list $x$ and every code $c$, if $x$
 decodes to $c$, then the code stack of $c$ is $x$. -/
 theorem codeCells_of_decodeCodeCells_eq_some {x : List Bool} {c : Code}
     (h : decodeCodeCells x = some c) :
     codeCells c = x := by
-  simp only [decodeCodeCells, Option.bind_eq_some_iff, cellsDecode_eq_some, entriesOfNums_eq_some,
-    Option.ite_none_right_eq_some, Option.some.injEq] at h
-  obtain ⟨es, ⟨l, rfl, rfl⟩, hk, rfl⟩ := h
+  obtain ⟨es, rfl, hk, rfl⟩ := decodeCodeCells_eq_some_iff.1 h
   rw [codeCells, entries_codeOfEntries ((keysAscendFrom_iff 0 0 es).1 hk).1]
 
 /-- **Code stacks are recognized.** For every bit list $x$, the decoding of $x$ as a code
@@ -579,13 +587,7 @@ theorem isSome_decodeCodeCells_iff (x : List Bool) :
   · rintro ⟨c, rfl⟩
     have hk : keysAscendFrom 0 0 (entries c) = true :=
       (keysAscendFrom_iff 0 0 _).2 ⟨pairwise_keyLt_entries c, fun e _ ↦ by omega⟩
-    have h1 : cellsDecode (codeCells c) = some (entryNums (entries c)) := cellsDecode_eq_some.2 rfl
-    have h2 : entriesOfNums (entryNums (entries c)) = some (entries c) :=
-      (entriesOfNums_eq_some _ _).2 rfl
-    have hd : decodeCodeCells (codeCells c) = some (codeOfEntries (entries c)) := by
-      simp only [decodeCodeCells, h1, Option.bind_some, h2, hk, ↓reduceIte]
-    rw [hd]
-    rfl
+    simp [codeCells, decodeCodeCells_eq_some_iff.2 ⟨entries c, rfl, hk, rfl⟩]
 
 /-- **Code stacks, entry by entry.** A bit list $x$ encodes a code (its decoding succeeds) iff
 there is a list of entries $(q, a, q', s)$ of natural numbers whose keys $(q, a)$ strictly
@@ -596,14 +598,10 @@ theorem isSome_decodeCodeCells_iff_entries (x : List Bool) : (decodeCodeCells x)
   constructor
   · intro h
     obtain ⟨c, hc⟩ := Option.isSome_iff_exists.1 h
-    simp only [decodeCodeCells, Option.bind_eq_some_iff, cellsDecode_eq_some, entriesOfNums_eq_some,
-      Option.ite_none_right_eq_some, Option.some.injEq] at hc
-    obtain ⟨es, ⟨l, rfl, rfl⟩, hk, -⟩ := hc
+    obtain ⟨es, rfl, hk, -⟩ := decodeCodeCells_eq_some_iff.1 hc
     exact ⟨es, rfl, hk⟩
   · rintro ⟨es, rfl, hk⟩
-    have h1 : cellsDecode (cells (entryNums es)) = some (entryNums es) := cellsDecode_eq_some.2 rfl
-    have h2 : entriesOfNums (entryNums es) = some es := (entriesOfNums_eq_some _ _).2 rfl
-    simp only [decodeCodeCells, h1, Option.bind_some, h2, hk, ↓reduceIte, Option.isSome_some]
+    simp [decodeCodeCells_eq_some_iff.2 ⟨es, rfl, hk, rfl⟩]
 
 /-- **Code stacks decode to codes with the same code stack.** For every code $c$, decoding the code
 stack of $c$ succeeds and returns a code $c'$ whose code stack equals the code stack of $c$. -/

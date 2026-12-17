@@ -77,11 +77,10 @@ variable {d : ℕ}
 
 lemma pap_exists_private_branch (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x a₁ a₂ a₃ : Site d}
-    (ha1box : a₁ ∈ box d n) (ha2box : a₂ ∈ box d n) (_ha3box : a₃ ∈ box d n)
-    (hc1 : Connected d ω x a₁) (hc2 : Connected d ω x a₂) (_hc3 : Connected d ω x a₃)
+    (ha1box : a₁ ∈ box d n) (ha2box : a₂ ∈ box d n)
+    (hc1 : Connected d ω x a₁) (hc2 : Connected d ω x a₂)
     (hi1 : (cluster d (removeSite x ω) a₁).Infinite)
     (hi2 : (cluster d (removeSite x ω) a₂).Infinite)
-    (_hi3 : (cluster d (removeSite x ω) a₃).Infinite)
     (hd12 : ¬ Connected d (removeSite x ω) a₁ a₂)
     (hd13 : ¬ Connected d (removeSite x ω) a₁ a₃)
     (hd23 : ¬ Connected d (removeSite x ω) a₂ a₃) (v : Site d) :

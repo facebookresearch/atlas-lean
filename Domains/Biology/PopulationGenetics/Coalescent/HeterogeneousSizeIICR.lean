@@ -121,15 +121,10 @@ private lemma tail_deriv (K : ℕ) (a lam : Fin K → ℝ) (t : ℝ) :
 private lemma dens_deriv (K : ℕ) (a lam : Fin K → ℝ) (t : ℝ) :
     HasDerivAt (mixDens K a lam)
       (-(∑ i, a i * (lam i)⁻¹ ^ 2 * Real.exp (-(lam i)⁻¹ * t))) t := by
-  have h := HasDerivAt.fun_sum (u := Finset.univ) (fun i _ =>
-    (((hasDerivAt_id t).const_mul (-(lam i)⁻¹)).exp.const_mul (a i * (lam i)⁻¹)))
-  convert h using 1
-  · rfl
-  · rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    simp only [id_eq, mul_one]
-    ring
+  -- `mixDens K a lam` is the tail `mixTail` with coefficients `a i * (lam i)⁻¹`.
+  have h : HasDerivAt (mixDens K a lam) (-mixDens K (fun i => a i * (lam i)⁻¹) lam t) t :=
+    tail_deriv K (fun i => a i * (lam i)⁻¹) lam t
+  simpa [mixDens, pow_two, mul_assoc] using h
 private lemma variance_pos (K : ℕ) (a lam : Fin K → ℝ)
     (ha : ∀ i, 0 < a i) (hdist : ∃ i j, lam i ≠ lam j) (c t : ℝ) :
     0 < ∑ i, a i * Real.exp (-(lam i)⁻¹ * t) * ((lam i)⁻¹ - c) ^ 2 := by

@@ -30,7 +30,7 @@ private lemma klamkin_choose_ne (x m : ℕ) (h : m ≤ x) : ((Nat.choose x m : �
   have hpos : 0 < Nat.choose x m := Nat.choose_pos h
   exact Nat.cast_ne_zero.mpr (by omega)
 
-private lemma klamkin_S_rec (n b x : ℕ) (_h : n + 1 + b ≤ x) :
+private lemma klamkin_S_rec (n b x : ℕ) :
     ∑ k ∈ Finset.range (n + 1 + 1),
         (Nat.choose (n + 1) k : ℚ) / (Nat.choose x (k + b) : ℚ) =
       (∑ k ∈ Finset.range (n + 1),
@@ -152,7 +152,7 @@ private lemma klamkin_aux : ∀ (n b x : ℕ), n + b ≤ x →
     have h2 : n + (b + 1) ≤ x := by omega
     have e1 := ih b x h1
     have e2 := ih (b + 1) x h2
-    have hS := klamkin_S_rec n b x (by omega)
+    have hS := klamkin_S_rec n b x
     have hR := klamkin_R_rec n b x (by omega)
     rw [hS, e1, e2]
     exact hR.symm

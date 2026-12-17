@@ -9,21 +9,15 @@ $$C' = D(C_{\mathrm{in}} - C) - k_0 e^{-E_a/(R T)}\,C, \qquad
 T' = D(T_{\mathrm{in}} - T) + \frac{-\Delta H}{\rho c_p}\,k_0 e^{-E_a/(R T)}\,C .$$
 
 With $\tau = D t$, $c = C/C_{\mathrm{in}}$, $\theta = T/T_{\mathrm{in}}$, $a = \log(k_0/D)$, $b = E_a/(R T_{\mathrm{in}}) > 0$
-and $\beta = -\Delta H\,C_{\mathrm{in}}/(\rho c_p T_{\mathrm{in}}) \ge 0$, a pair $(C, T)$ with $T > 0$ on a time interval $I$ solves
-these balances on $I$ if and only if $(c, \theta)$, with $\theta > 0$, solves the dimensionless adiabatic reactor with
-parameters $a$, $b$, $\beta$ on the rescaled interval $D I$; equilibria with positive temperature correspond in the same
-way, and initial values with $C(0) \in [0, C_{\mathrm{in}}]$, $T(0) > 0$ map to $c(0) \in [0, 1]$, $\theta(0) > 0$.
+and $\beta = -\Delta H\,C_{\mathrm{in}}/(\rho c_p T_{\mathrm{in}}) \ge 0$, the dimensionless adiabatic reactor with parameters
+$a$, $b$, $\beta$ is the system
 
-The proof divides the balances by $D C_{\mathrm{in}}$ and $D T_{\mathrm{in}}$ and uses
-$k_0 e^{-E_a/(R T_{\mathrm{in}} \theta)}/D = e^{a - b/\theta}$. A cooled reactor ($UA > 0$) has a different ratio of
-thermal and material relaxation and is not of this form; neither is the constant-rate case $E_a = 0$, for which
-$b = 0$.
+$$\frac{\mathrm{d}c}{\mathrm{d}\tau} = 1 - c - e^{a - b/\theta}\,c, \qquad
+\frac{\mathrm{d}\theta}{\mathrm{d}\tau} = 1 - \theta + \beta\,e^{a - b/\theta}\,c .$$
 
-## Depends on
-
-- [Steady states and an energy invariant of the dimensionless adiabatic reactor](steady-states-of-the-dimensionless-adiabatic-reactor.md), for the dimensionless reactor
-
-## Proof depends on
+A pair $(C, T)$ with $T > 0$ on a time interval $I$ solves the dimensional balances on $I$ if and only if $(c, \theta)$,
+with $\theta > 0$, solves this system on the rescaled interval $D I$; equilibria with positive temperature correspond in
+the same way, and $C(0) \in [0, C_{\mathrm{in}}]$ and $T(0) > 0$ hold if and only if $c(0) \in [0, 1]$ and $\theta(0) > 0$.
 
 ## Sources
 

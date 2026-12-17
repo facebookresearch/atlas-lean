@@ -599,6 +599,32 @@ private theorem map_indicator (P : PlaceIndex (𝓞 L) L) :
       exact (HeightOneSpectrum.valuation_lt_one_iff_mem _ r).mp
         (this.mpr ((HeightOneSpectrum.valuation_lt_one_iff_mem w' r).mpr hr))
 
+include hφ hτ in
+/-- Let `L` be a number field, let `τ` be a field automorphism of `L`, and let `φ` be a continuous
+ring automorphism of the adeles of `L` that restricts to `τ` on the diagonal copy of `L`.
+Let `e, e'` be adeles with `φ e = e'`, let `π` and `π'` be maps from the adeles to seminormed
+additive groups `X` and `Y` with `π'` continuous, and let `s : X → 𝔸_L` be continuous with
+`a * e = s (π a)` and `π' (a * e') = π' a` for every adele `a`. If the image of `L` under `π` is
+dense in `X` and `‖π' (τ x)‖ = ‖π x‖` for every `x : L` (embedded diagonally), then
+`‖π' (φ a)‖ = ‖π a‖` for every adele `a`. -/
+private theorem norm_map_component {X Y : Type*} [SeminormedAddGroup X]
+    [SeminormedAddGroup Y] {e e' : AdeleRing (𝓞 L) L} (he : φ e = e')
+    (π : AdeleRing (𝓞 L) L → X) (s : X → AdeleRing (𝓞 L) L) (hs : Continuous s)
+    (hπ : ∀ a, a * e = s (π a)) (π' : AdeleRing (𝓞 L) L → Y) (hπ' : Continuous π')
+    (hπ'e : ∀ a, π' (a * e') = π' a)
+    (hdense : DenseRange fun x : L => π (algebraMap L (AdeleRing (𝓞 L) L) x))
+    (hnorm : ∀ x : L, ‖π' (algebraMap L (AdeleRing (𝓞 L) L) (τ x))‖
+      = ‖π (algebraMap L (AdeleRing (𝓞 L) L) x)‖)
+    (a : AdeleRing (𝓞 L) L) : ‖π' (φ a)‖ = ‖π a‖ := by
+  -- `φ` acts on the `π`-component through the continuous map `t ↦ π' (φ (s t))`
+  have hψ : ∀ b : AdeleRing (𝓞 L) L, π' (φ b) = π' (φ (s (π b))) := by
+    intro b
+    rw [← hπ'e, ← he, ← map_mul, hπ]
+  have heq := hdense.equalizer (continuous_norm.comp (hπ'.comp (hφ.comp hs))) continuous_norm
+    (funext fun x => by simp only [Function.comp_apply, ← hψ, hτ, hnorm])
+  rw [hψ]
+  exact congrFun heq (π a)
+
 include hφ hφ' hτ in
 /-- A bicontinuous ring automorphism `φ` of the adeles of a number field `L` (both `φ` and `φ⁻¹`
 continuous) that restricts to `τ` on `L` preserves the norm of the component at an infinite
@@ -608,30 +634,15 @@ theorem norm_fst_map_comap (v : InfinitePlace L) (a : AdeleRing (𝓞 L) L) :
   set v' := v.comap (τ.symm : L →+* L)
   have hind : φ (indicator (𝓞 L) L (Sum.inl v)) = indicator (𝓞 L) L (Sum.inl v') :=
     map_indicator φ hφ hφ' τ hτ (Sum.inl v)
-  let ψ : v.Completion → v'.Completion := fun t => (φ (singleInf (𝓞 L) L v t)).1 v'
-  have hψ : ∀ b : AdeleRing (𝓞 L) L, (φ b).1 v' = ψ (b.1 v) := by
-    intro b
-    have h1 : (φ b * indicator (𝓞 L) L (Sum.inl v')).1 v' = (φ b).1 v' := by
-      rw [mul_indicator_inl, singleInf_fst_same]
-    rw [← h1, ← hind, ← map_mul, mul_indicator_inl]
-  have hcont : Continuous ψ :=
-    (continuous_fst_apply (𝓞 L) L v').comp (hφ.comp (continuous_singleInf (𝓞 L) L v))
-  have hcoe : ∀ x : L, ψ (x : v.Completion) = (τ x : v'.Completion) := by
-    intro x
-    have h1 := hψ (algebraMap L (AdeleRing (𝓞 L) L) x)
-    rw [hτ, algebraMap_fst_apply, algebraMap_fst_apply] at h1
-    exact h1.symm
-  have hdense : DenseRange (fun x : L => (x : v.Completion)) :=
-    (AbsoluteValue.Completion.denseRange_coe v.1).comp
+  have hdense : DenseRange (fun x : L => (algebraMap L (AdeleRing (𝓞 L) L) x).1 v) := by
+    simp_rw [algebraMap_fst_apply]
+    exact (AbsoluteValue.Completion.denseRange_coe v.1).comp
       (Function.Surjective.denseRange (f := WithAbs.toAbs v.1) fun y => ⟨y.ofAbs, rfl⟩)
       (AbsoluteValue.Completion.continuous_coe v.1)
-  have heq := hdense.equalizer (continuous_norm.comp hcont) continuous_norm
-    (funext fun x => by
-      change ‖ψ (x : v.Completion)‖ = ‖(x : v.Completion)‖
-      rw [hcoe]
-      exact norm_coe_comap τ v x)
-  rw [hψ]
-  exact congrFun heq (a.1 v)
+  exact norm_map_component φ hφ τ hτ hind (fun b => b.1 v) (singleInf (𝓞 L) L v)
+    (continuous_singleInf (𝓞 L) L v) (fun b => mul_indicator_inl (𝓞 L) L b v) (fun b => b.1 v')
+    (continuous_fst_apply (𝓞 L) L v') (fun b => by rw [mul_indicator_inl, singleInf_fst_same])
+    hdense (fun x => by rw [algebraMap_fst_apply, algebraMap_fst_apply, norm_coe_comap]) a
 
 include hφ hφ' hτ in
 /-- A bicontinuous ring automorphism `φ` of the adeles of a number field `L` (both `φ` and `φ⁻¹`
@@ -643,28 +654,10 @@ theorem norm_snd_map_equivOfRingEquiv (w : HeightOneSpectrum (𝓞 L)) (a : Adel
   set w' := HeightOneSpectrum.equivOfRingEquiv (RingOfIntegers.mapRingEquiv τ) w
   have hind : φ (indicator (𝓞 L) L (Sum.inr w)) = indicator (𝓞 L) L (Sum.inr w') :=
     map_indicator φ hφ hφ' τ hτ (Sum.inr w)
-  let ψ : w.adicCompletion L → w'.adicCompletion L := fun t =>
-    (φ (singleFin (𝓞 L) L w t)).2 w'
-  have hψ : ∀ b : AdeleRing (𝓞 L) L, (φ b).2 w' = ψ (b.2 w) := by
-    intro b
-    have h1 : (φ b * indicator (𝓞 L) L (Sum.inr w')).2 w' = (φ b).2 w' := by
-      rw [mul_indicator_inr, singleFin_snd_same]
-    rw [← h1, ← hind, ← map_mul, mul_indicator_inr]
-  have hcont : Continuous ψ :=
-    (continuous_snd_apply (𝓞 L) L w').comp (hφ.comp (continuous_singleFin (𝓞 L) L w))
-  have hcoe : ∀ x : L, ψ (x : w.adicCompletion L) = (τ x : w'.adicCompletion L) := by
-    intro x
-    have h1 := hψ (algebraMap L (AdeleRing (𝓞 L) L) x)
-    rw [hτ] at h1
-    exact h1.symm
-  have heq := (HeightOneSpectrum.denseRange_algebraMap L w).equalizer
-    (continuous_norm.comp hcont) continuous_norm
-    (funext fun x => by
-      change ‖ψ (x : w.adicCompletion L)‖ = ‖(x : w.adicCompletion L)‖
-      rw [hcoe]
-      exact norm_coe_finEquiv τ w x)
-  rw [hψ]
-  exact congrFun heq (a.2 w)
+  exact norm_map_component φ hφ τ hτ hind (fun b => b.2 w) (singleFin (𝓞 L) L w)
+    (continuous_singleFin (𝓞 L) L w) (fun b => mul_indicator_inr (𝓞 L) L b w) (fun b => b.2 w')
+    (continuous_snd_apply (𝓞 L) L w') (fun b => by rw [mul_indicator_inr, singleFin_snd_same])
+    (HeightOneSpectrum.denseRange_algebraMap L w) (norm_coe_finEquiv τ w) a
 
 end Main
 

@@ -94,6 +94,44 @@ lemma homologyUnitClass_map {K L : CochainComplex (ModuleCat.{u} R) ℕ}
     (L.homologyπ 0).hom ((cyclesMap f 0).hom e)
   exact ConcreteCategory.congr_hom (homologyπ_naturality f 0) e
 
+/-- Cycle transport is detected on chain terms.
+
+Let `K` be a natural-indexed cochain complex of modules over the commutative ring `R`.
+For `h : n = m`, `c : K.cycles n` and `c' : K.cycles m`, if the chain transport
+`K.XIsoOfEq h` sends the inclusion of `c` to the inclusion of `c'`, then the cycle transport
+`K.cyclesIsoOfEq h` sends `c` to `c'`. -/
+private lemma cyclesIsoOfEq_hom_apply_of_iCycles
+    {K : CochainComplex (ModuleCat.{u} R) ℕ} {n m : ℕ} (h : n = m)
+    (c : K.cycles n) (c' : K.cycles m)
+    (hc : (K.XIsoOfEq h).hom.hom ((K.iCycles n).hom c) = (K.iCycles m).hom c') :
+    (K.cyclesIsoOfEq h).hom.hom c = c' := by
+  apply (ModuleCat.mono_iff_injective (f := K.iCycles m)).mp inferInstance
+  have htransport := ConcreteCategory.congr_hom (K.cyclesIsoOfEq_hom_iCycles h) c
+  simp only [ConcreteCategory.comp_apply] at htransport
+  rw [htransport]
+  exact hc
+
+/-- Cycles related by degree transport have equal classes in graded homology.
+
+Let `K` be a natural-indexed cochain complex of modules over the commutative ring `R`.
+For `h : n = m`, if the cycle transport `K.cyclesIsoOfEq h` sends `c : K.cycles n` to
+`c' : K.cycles m`, then the homology classes of `c` in degree `n` and of `c'` in degree `m`
+are equal in the graded homology family. -/
+private lemma mk_homologyπ_eq_of_cyclesIsoOfEq
+    {K : CochainComplex (ModuleCat.{u} R) ℕ} {n m : ℕ} (h : n = m)
+    (c : K.cycles n) (c' : K.cycles m)
+    (hc : (K.cyclesIsoOfEq h).hom.hom c = c') :
+    (GradedMonoid.mk n ((K.homologyπ n).hom c) : GradedMonoid (fun n ↦ K.homology n)) =
+      GradedMonoid.mk m ((K.homologyπ m).hom c') := by
+  have h_hom : (K.homologyIsoOfEq h).hom.hom ((K.homologyπ n).hom c) =
+      (K.homologyπ m).hom c' := by
+    have htransport := ConcreteCategory.congr_hom (K.homologyπ_comp_homologyIsoOfEq_hom h) c
+    simp only [ConcreteCategory.comp_apply] at htransport
+    rw [htransport, hc]
+  exact Sigma.ext h
+    (HEq.trans (HomologicalComplex.homologyIsoOfEq_hom_apply_heq K h
+      ((K.homologyπ n).hom c)).symm (heq_of_eq h_hom))
+
 /-- Left cycle unit gives a left unit on graded homology classes.
 
 If a degree-zero cycle `e` is a left unit for the chain pairing on every cycle, after `0 + q =
@@ -113,45 +151,12 @@ lemma pairHomology_one_mul_mk
       GradedMonoid (fun n ↦ K.homology n)) =
       GradedMonoid.mk q y := by
   obtain ⟨y₀, rfl⟩ := (ModuleCat.epi_iff_surjective (K.homologyπ q)).mp inferInstance y
-  have h_eq : (0 + q) = q := Nat.zero_add q
-  have h_pair : (P.pairHomology 0 q).hom
-        (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀) =
-      (K.homologyπ (0 + q)).hom ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀)) := by
-    unfold homologyUnitClass
-    exact pairHomology_π_apply R P 0 q e y₀
-  have h_cyc : ((K.cyclesIsoOfEq h_eq).hom.hom)
-      ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀)) = y₀ := by
-    apply (ModuleCat.mono_iff_injective (f := K.iCycles q)).mp inferInstance
-    have htransport := ConcreteCategory.congr_hom (K.cyclesIsoOfEq_hom_iCycles h_eq)
-      ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀))
-    simp only [ConcreteCategory.comp_apply] at htransport
-    rw [htransport]
-    rw [pairCycles_i_apply R]
-    exact hleft q y₀
-  have h_hom : ((K.homologyIsoOfEq h_eq).hom.hom)
-      ((P.pairHomology 0 q).hom
-        (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀)) =
-      (K.homologyπ q).hom y₀ := by
-    have htransport :=
-      ConcreteCategory.congr_hom (K.homologyπ_comp_homologyIsoOfEq_hom h_eq)
-        ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀))
-    simp only [ConcreteCategory.comp_apply] at htransport
-    rw [h_pair, htransport, h_cyc]
-  have h_heq : HEq
-      ((P.pairHomology 0 q).hom
-        (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀))
-      ((K.homologyπ q).hom y₀) := by
-    have h2 : HEq
-        ((P.pairHomology 0 q).hom
-          (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀))
-        (((K.homologyIsoOfEq h_eq).hom.hom)
-          ((P.pairHomology 0 q).hom
-            (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀))) :=
-      (HomologicalComplex.homologyIsoOfEq_hom_apply_heq K h_eq
-        ((P.pairHomology 0 q).hom
-          (homologyUnitClass R e ⊗ₜ[R] (K.homologyπ q).hom y₀))).symm
-    exact HEq.trans h2 (heq_of_eq h_hom)
-  exact Sigma.ext h_eq h_heq
+  rw [homologyUnitClass, pairHomology_π_apply R P 0 q e y₀]
+  exact mk_homologyπ_eq_of_cyclesIsoOfEq R (Nat.zero_add q)
+    ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀)) y₀
+    (cyclesIsoOfEq_hom_apply_of_iCycles R (Nat.zero_add q)
+      ((P.pairCycles 0 q).hom (e ⊗ₜ[R] y₀)) y₀
+      (by rw [pairCycles_i_apply R]; exact hleft q y₀))
 
 /-- Right cycle unit gives a right unit on graded homology classes.
 
@@ -172,45 +177,12 @@ lemma pairHomology_mul_one_mk
       GradedMonoid (fun n ↦ K.homology n)) =
       GradedMonoid.mk p x := by
   obtain ⟨x₀, rfl⟩ := (ModuleCat.epi_iff_surjective (K.homologyπ p)).mp inferInstance x
-  have h_eq : (p + 0) = p := Nat.add_zero p
-  have h_pair : (P.pairHomology p 0).hom
-        ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e) =
-      (K.homologyπ (p + 0)).hom ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e)) := by
-    unfold homologyUnitClass
-    exact pairHomology_π_apply R P p 0 x₀ e
-  have h_cyc : ((K.cyclesIsoOfEq h_eq).hom.hom)
-      ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e)) = x₀ := by
-    apply (ModuleCat.mono_iff_injective (f := K.iCycles p)).mp inferInstance
-    have htransport := ConcreteCategory.congr_hom (K.cyclesIsoOfEq_hom_iCycles h_eq)
-      ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e))
-    simp only [ConcreteCategory.comp_apply] at htransport
-    rw [htransport]
-    rw [pairCycles_i_apply R]
-    exact hright p x₀
-  have h_hom : ((K.homologyIsoOfEq h_eq).hom.hom)
-      ((P.pairHomology p 0).hom
-        ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e)) =
-      (K.homologyπ p).hom x₀ := by
-    have htransport :=
-      ConcreteCategory.congr_hom (K.homologyπ_comp_homologyIsoOfEq_hom h_eq)
-        ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e))
-    simp only [ConcreteCategory.comp_apply] at htransport
-    rw [h_pair, htransport, h_cyc]
-  have h_heq : HEq
-      ((P.pairHomology p 0).hom
-        ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e))
-      ((K.homologyπ p).hom x₀) := by
-    have h2 : HEq
-        ((P.pairHomology p 0).hom
-          ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e))
-        (((K.homologyIsoOfEq h_eq).hom.hom)
-          ((P.pairHomology p 0).hom
-            ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e))) :=
-      (HomologicalComplex.homologyIsoOfEq_hom_apply_heq K h_eq
-        ((P.pairHomology p 0).hom
-          ((K.homologyπ p).hom x₀ ⊗ₜ[R] homologyUnitClass R e))).symm
-    exact HEq.trans h2 (heq_of_eq h_hom)
-  exact Sigma.ext h_eq h_heq
+  rw [homologyUnitClass, pairHomology_π_apply R P p 0 x₀ e]
+  exact mk_homologyπ_eq_of_cyclesIsoOfEq R (Nat.add_zero p)
+    ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e)) x₀
+    (cyclesIsoOfEq_hom_apply_of_iCycles R (Nat.add_zero p)
+      ((P.pairCycles p 0).hom (x₀ ⊗ₜ[R] e)) x₀
+      (by rw [pairCycles_i_apply R]; exact hright p x₀))
 
 private theorem pairHomology_assoc_mk
     {K : CochainComplex (ModuleCat.{u} R) ℕ}
@@ -232,57 +204,12 @@ private theorem pairHomology_assoc_mk
   obtain ⟨x₀, rfl⟩ := (ModuleCat.epi_iff_surjective (K.homologyπ p)).mp inferInstance x
   obtain ⟨y₀, rfl⟩ := (ModuleCat.epi_iff_surjective (K.homologyπ q)).mp inferInstance y
   obtain ⟨z₀, rfl⟩ := (ModuleCat.epi_iff_surjective (K.homologyπ r)).mp inferInstance z
-  have h_eq : ((p + q) + r) = (p + (q + r)) := Nat.add_assoc p q r
-  have h_left : (P.pairHomology (p + q) r).hom
-        ((P.pairHomology p q).hom
-          ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀) ⊗ₜ[R]
-            (K.homologyπ r).hom z₀) =
-      (K.homologyπ ((p + q) + r)).hom
-        ((P.pairCycles (p + q) r).hom
-          ((P.pairCycles p q).hom (x₀ ⊗ₜ[R] y₀) ⊗ₜ[R] z₀)) := by
-    rw [pairHomology_π_apply R P p q x₀ y₀,
-      pairHomology_π_apply R P (p + q) r ((P.pairCycles p q).hom (x₀ ⊗ₜ[R] y₀)) z₀]
-  have h_right : (P.pairHomology p (q + r)).hom
-        ((K.homologyπ p).hom x₀ ⊗ₜ[R]
-          (P.pairHomology q r).hom
-            ((K.homologyπ q).hom y₀ ⊗ₜ[R] (K.homologyπ r).hom z₀)) =
-      (K.homologyπ (p + (q + r))).hom
-        ((P.pairCycles p (q + r)).hom
-          (x₀ ⊗ₜ[R] (P.pairCycles q r).hom (y₀ ⊗ₜ[R] z₀))) := by
-    rw [pairHomology_π_apply R P q r y₀ z₀,
-      pairHomology_π_apply R P p (q + r) x₀ ((P.pairCycles q r).hom (y₀ ⊗ₜ[R] z₀))]
-  have h_hom : ((K.homologyIsoOfEq h_eq).hom.hom)
-        ((P.pairHomology (p + q) r).hom
-          ((P.pairHomology p q).hom
-            ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀) ⊗ₜ[R]
-              (K.homologyπ r).hom z₀)) =
-      (P.pairHomology p (q + r)).hom
-        ((K.homologyπ p).hom x₀ ⊗ₜ[R]
-          (P.pairHomology q r).hom
-            ((K.homologyπ q).hom y₀ ⊗ₜ[R] (K.homologyπ r).hom z₀)) := by
-    have htransport :=
-      ConcreteCategory.congr_hom (K.homologyπ_comp_homologyIsoOfEq_hom h_eq)
-        ((P.pairCycles (p + q) r).hom
-          ((P.pairCycles p q).hom (x₀ ⊗ₜ[R] y₀) ⊗ₜ[R] z₀))
-    simp only [ConcreteCategory.comp_apply] at htransport
-    rw [h_left, h_right, htransport, h_assoc p q r x₀ y₀ z₀]
-  have h2 : HEq
-      ((P.pairHomology (p + q) r).hom
-        ((P.pairHomology p q).hom
-          ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀) ⊗ₜ[R]
-            (K.homologyπ r).hom z₀))
-      (((K.homologyIsoOfEq h_eq).hom.hom)
-        ((P.pairHomology (p + q) r).hom
-          ((P.pairHomology p q).hom
-            ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀) ⊗ₜ[R]
-              (K.homologyπ r).hom z₀))) :=
-    (HomologicalComplex.homologyIsoOfEq_hom_apply_heq K h_eq
-      ((P.pairHomology (p + q) r).hom
-        ((P.pairHomology p q).hom
-          ((K.homologyπ p).hom x₀ ⊗ₜ[R] (K.homologyπ q).hom y₀) ⊗ₜ[R]
-            (K.homologyπ r).hom z₀))).symm
-  have h_heq := HEq.trans h2 (heq_of_eq h_hom)
-  exact Sigma.ext h_eq h_heq
+  rw [pairHomology_π_apply R P p q x₀ y₀,
+    pairHomology_π_apply R P (p + q) r ((P.pairCycles p q).hom (x₀ ⊗ₜ[R] y₀)) z₀,
+    pairHomology_π_apply R P q r y₀ z₀,
+    pairHomology_π_apply R P p (q + r) x₀ ((P.pairCycles q r).hom (y₀ ⊗ₜ[R] z₀))]
+  apply mk_homologyπ_eq_of_cyclesIsoOfEq R (Nat.add_assoc p q r)
+  exact h_assoc p q r x₀ y₀ z₀
 
 /-- Associative chain pairing gives associative graded homology products.
 
@@ -306,13 +233,7 @@ theorem pairHomology_assoc_mk_of_pair
           (x ⊗ₜ[R] (P.pairHomology q r).hom (y ⊗ₜ[R] z))) := by
   apply pairHomology_assoc_mk R P
   intro p q r x y z
-  apply (ModuleCat.mono_iff_injective (f := K.iCycles (p + (q + r)))).mp inferInstance
-  have htransport := ConcreteCategory.congr_hom
-    (K.cyclesIsoOfEq_hom_iCycles (Nat.add_assoc p q r))
-    ((P.pairCycles (p + q) r).hom
-      ((P.pairCycles p q).hom (x ⊗ₜ[R] y) ⊗ₜ[R] z))
-  simp only [ConcreteCategory.comp_apply] at htransport
-  rw [htransport]
+  apply cyclesIsoOfEq_hom_apply_of_iCycles R
   simp only [pairCycles_i_apply R]
   exact h_assoc p q r ((K.iCycles p).hom x) ((K.iCycles q).hom y) ((K.iCycles r).hom z)
 
