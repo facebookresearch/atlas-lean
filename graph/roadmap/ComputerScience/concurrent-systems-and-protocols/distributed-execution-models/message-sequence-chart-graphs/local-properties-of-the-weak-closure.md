@@ -16,11 +16,15 @@ The property is fixed and the graph is the input. By contrast, checking LTL prop
 
 ## Proof depends on
 
+
 - [Weak realizability of bounded MSC graphs is undecidable](weak-realizability-of-bounded-msc-graphs.md)
+- [Marker reduction from one-sided to relaxed Post correspondence](one-sided-pcp-marker-reduction.md)
+- [The four-process MSC graph for relaxed Post correspondence](relaxed-post-correspondence-msc-graph.md)
+- [Fixed tags in the weak closure of the correspondence graph](fixed-tag-weak-closure-witness.md)
 
 ## Expansion
 
-The proof reuses the MSC graphs of the undecidability proof for weak realizability. When an implied but unspecified MSC exists, there is one in which the two strings use words from different lists, which shows up as local properties of the messages sent by two of the processes. Hence $\neg\psi_1 \vee \neg\psi_2$ holds on all of $L^w(G)$ iff the relaxed Post correspondence instance has no solution. The proof thus uses more than the statement of the weak-realizability theorem: it uses the relaxed Post correspondence problem (Lemma 2 of the source) and the particular MSC graphs built from its instances in the proof of Theorem 1, with their property that an implied MSC whose two strings use words from different lists exists iff the instance has a solution. A good expansion links pages for the undecidability of the relaxed Post correspondence problem (Lemma 2) and for that construction.
+The proof uses the four-process graph from Theorem 1 on the marker-encoded instances from Lemma 2. The encoded components are nonempty and distinct within each pair. A one-sided solution gives a relaxed solution that takes the first component throughout on one side and the second throughout on the other. The fixed-tag criterion turns this solution into an implied but unspecified MSC that satisfies both local properties. Conversely, any implied MSC satisfying both properties gives such a relaxed solution. Thus on the encoded instances the disjunction holds throughout the weak closure exactly when the relaxed instance has no solution. The remaining step in Lemma 2's undecidability argument is to justify the undecidability of one-sided Post correspondence with nonempty component words: the source only sketches the appeal to the standard halting reduction. The uniform-choice equivalence is needed only on marker-encoded instances; arbitrary relaxed instances need not have a uniform-choice solution, and empty component words do not give the same boundedness argument for the graph.
 
 ## Sources
 
