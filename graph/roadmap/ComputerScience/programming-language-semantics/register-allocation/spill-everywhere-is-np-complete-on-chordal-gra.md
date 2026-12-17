@@ -16,7 +16,7 @@ The decision version of the [spill everywhere problem](the-spill-everywhere-prob
 
 ## Expansion
 
-- Prove that a graph has a perfect elimination order, that is, it is [chordal](perfect-elimination-orders-and-chordal-graphs.md), if and only if it is the intersection graph of a family of subtrees of a tree, as shown by F. Gavril, *The intersection graphs of subtrees in trees are exactly the chordal graphs*, Journal of Combinatorial Theory, Series B 16(1):47–56, 1974 (used without proof in Bouchez, Darte and Rastello, 2007, Section 1.1 and the proof of Theorem 6, citing M. C. Golumbic, *Algorithmic Graph Theory and Perfect Graphs*, 1980, Theorem 4.8 and p. 92).
+- Prove that a graph has a perfect elimination order, that is, it is [chordal](perfect-elimination-orders-and-chordal-graphs.md), if and only if it is the intersection graph of a family of subtrees of a tree, as shown by F. Gavril, *The intersection graphs of subtrees in trees are exactly the chordal graphs*, Journal of Combinatorial Theory, Series B 16(1):47–56, 1974 (used without proof in Bouchez, Darte and Rastello, 2007, arXiv:0710.3642v1, Section 1.1 and the proof of Theorem 6, citing M. C. Golumbic, *Algorithmic Graph Theory and Perfect Graphs*, 1980, Theorem 4.8 and p. 92).
 
 ## Sources
 
