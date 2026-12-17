@@ -19,7 +19,7 @@ Here $v^\pi$ is the expected total reward with $\sum_h r_h \le 1$, and the true 
 
 ## Proof depends on
 
-- [Witness rank](witness-rank.md)
+- [Witness rank of a measurable-kernel model class](witness-rank.md)
 
 ## Expansion
 

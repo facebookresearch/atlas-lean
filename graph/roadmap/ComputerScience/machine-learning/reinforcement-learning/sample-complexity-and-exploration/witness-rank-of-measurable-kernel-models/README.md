@@ -16,6 +16,5 @@ The witness rank of a finite class of models of a contextual decision process on
 - [Average Bellman error of a measurable-kernel model](average-bellman-error.md)
 - [Bellman domination for measurable-kernel models](is-bellman-dominated-2.md)
 - [Witness matrices of a measurable-kernel model class](witness-matrices.md)
-- [Witness rank of a measurable-kernel model class](witness-rank-2.md)
 - [Maximal witness rank of a measurable-kernel model class](max-witness-rank-2.md)
 - [Bounded-factorization characterization of the measurable-kernel witness rank](witness-rank-characterization.md)

@@ -1,41 +1,96 @@
-# Witness rank
+# Witness rank of a measurable-kernel model class
 
-The witness rank of a model class is the smallest $\beta$-bounded factorization rank ($+\infty$ if no admissible factorization exists) of a matrix that is sandwiched between scaled average Bellman errors and witnessed model misfits, the latter being integral-probability-metric discrepancies between a candidate model's predictions and the true dynamics under another model's policy.
+Let $\mathcal{X}$ be a measurable space
+of contexts, $\mathcal{A}$ a finite nonempty measurable space of actions, $H \in \mathbb{N}$ a
+horizon and $\ell : \mathcal{X} \to \{0, \dots, H\}$ any map, the level of a context. A model
+$M$ is an initial probability measure on $\mathcal{X}$ with probability kernels from
+$\mathcal{X} \times \mathcal{A}$ giving reward laws $R_{x,a}$ on $\mathbb{R}$ and transition laws
+$P_{x,a}$ on $\mathcal{X}$; nothing ties these laws to the levels. Its optimal values after $n$
+steps are $V_{M,0} = 0$ and
+$V_{M,n+1}(x) = \max_{a} \big( \mathbb{E}_{r \sim R_{x,a}} r +
+\mathbb{E}_{x' \sim P_{x,a}} V_{M,n}(x') \big)$, and its optimal action values are
+$Q_M(x, a) = 0$ when $\ell(x) = H$ and
+$Q_M(x, a) = \mathbb{E}_{r \sim R_{x,a}} r + \mathbb{E}_{x' \sim P_{x,a}} V_{M,H-\ell(x)-1}(x')$
+otherwise. Here and below, the expectation of a function that is not integrable is $0$.
 
-**Setting.** A finite-horizon contextual decision process has a context space $\mathcal{X}$ partitioned into $\mathcal{X}_1, \dots, \mathcal{X}_{H+1}$, $K = |\mathcal{A}|$ actions, an initial distribution $P_0$ on $\mathcal{X}_1$, transitions $P_{x,a} \in \Delta(\mathcal{X}_{h+1})$ for $x \in \mathcal{X}_h$, and reward distributions $R(x,a)$ on $[0,1]$ with $\sum_{h=1}^H r_h \le 1$ almost surely. A model $M = (R, P)$ shares $\mathcal{X}$ and $\mathcal{A}$; $\pi_M$, $Q_M$, $V_M$ and $v_M$ are its optimal policy, action-value, value and initial value, computed in $M$. The true model is $M^\star$, and "$x_h \sim \pi$" means $x_h$ is reached by running $\pi$ in $M^\star$ for $h-1$ steps.
-
-**Witnessed model misfit.** For a class $\mathcal{F}$ of functions $\mathcal{X}\times\mathcal{A}\times\mathbb{R}\times\mathcal{X} \to \mathbb{R}$, models $M, M'$ and a step $h$,
+Let $M^\star$ be a model, the true model, let $\mathcal{M}$ be a finite set of models, each model
+$M$ with a policy $\pi_M : \mathcal{X} \to \mathcal{A}$, any function given as an argument, let
+$\mathcal{F}$ be a set of functions
+$\mathcal{X} \times \mathcal{A} \times \mathbb{R} \times \mathcal{X} \to \mathbb{R}$, let
+$\kappa, \beta \in \mathbb{R}$ and let $h \in \{0, \dots, H - 1\}$ be a step. A mixture
+$\int \mu_x \, \nu(dx)$ of a family of measures $x \mapsto \mu_x$ that is not
+$\nu$-almost everywhere measurable is the zero measure. For models $M, M' \in \mathcal{M}$, let
+$d_0$ be the initial law of $M^\star$ and $d_{n+1} = \int P^\star_{x, \pi_M(x)} \, d_n(dx)$ for
+$n \in \mathbb{N}$, the measures of the contexts reached by running $\pi_M$ in $M^\star$; and for
+a model $N$ let
 
 $$
-\mathcal{W}(M, M', h; \mathcal{F}) = \sup_{f\in\mathcal{F}} \mathbb{E}_{x_h \sim \pi_M,\ a_h \sim \pi_{M'}} \Big[ \mathbb{E}_{(r,x') \sim M'_h} f(x_h,a_h,r,x') - \mathbb{E}_{(r,x') \sim M^\star_h} f(x_h,a_h,r,x') \Big].
+J_N = \int \delta_x \otimes \delta_{\pi_{M'}(x)} \otimes R^N_{x, \pi_{M'}(x)} \otimes
+P^N_{x, \pi_{M'}(x)} \, d_h(dx),
 $$
 
-That is, one test function $f$ is chosen for all contexts: $\mathcal{W}$ is the IPM between two joint laws of $(x_h, a_h, r, x')$ that share the marginal of $(x_h,a_h)$ (contexts from $\pi_M$ and actions from $\pi_{M'}$ in the true environment) and have conditionals $M'_h$ and $M^\star_h$. It is not the average of per-context IPMs, which can be larger. When $\mathcal{F} = \{\lVert f\rVert_\infty \le 1\}$ is the class of all measurable test functions bounded by $1$, a test function can be chosen separately at each $(x_h,a_h)$, the two coincide, and $\mathcal{W}$ is the average of $\lVert R'_{x_h,a_h}\circ P'_{x_h,a_h} - R^\star_{x_h,a_h}\circ P^\star_{x_h,a_h}\rVert_{\mathrm{TV}}$ (the source's Eq. (3)), where $R\circ P$ is the law of $(r,x')$ with $r$ and $x'$ drawn independently. Here $\lVert P_1 - P_2\rVert_{\mathrm{TV}} = 2\sup_B |P_1(B) - P_2(B)|$ over measurable sets $B$, twice the usual total variation distance; the source's footnote writes its discrete form $\sum_x |P_1(x) - P_2(x)|$, which is not the right quantity for continuous reward laws.
-
-**Average Bellman error.** $\mathcal{E}_B(M, M', h) = \mathbb{E}\big[Q_{M'}(x_h,a_h) - r_h - Q_{M'}(x_{h+1},a_{h+1}) \mid x_h \sim \pi_M,\ a_{h:h+1} \sim \pi_{M'}\big]$ in the true environment.
-
-**Bellman domination (Assumption 2).** $\mathcal{F}$ is symmetric ($f \in \mathcal{F} \Rightarrow -f \in \mathcal{F}$), finite, $\lVert f\rVert_\infty \le 2$, and $\mathcal{W}(M,M',h;\mathcal{F}) \ge \mathcal{E}_B(M,M',h)$ for all $M, M' \in \mathcal{M}$. A sufficient condition is that $\mathcal{F}$ contains the functions $r + V_M(x')$ for $M \in \mathcal{M}$.
-
-**Definition.** For $\beta > 0$ and $B \in \mathbb{R}^{n\times n}$, $\mathrm{rank}(B,\beta)$ is the least nonnegative integer $k$ with $B = UV^{\mathsf T}$, $U, V \in \mathbb{R}^{n\times k}$ and $\lVert u_i\rVert_2\lVert v_j\rVert_2 \le \beta$ for all rows, and $+\infty$ if no such factorization exists (for example $B = [2]$ and $\beta = 1$, since $|u_1^{\mathsf T}v_1| \le \lVert u_1\rVert_2\lVert v_1\rVert_2$). The source says "smallest integer" and leaves the infeasible case implicit; the value $+\infty$ is this page's convention. For a finite model class $\mathcal{M}$, test functions $\mathcal{F}$, $\kappa \in (0,1]$ and $h \in [H]$, let $\mathcal{N}_{\kappa,h}$ be the set of matrices $A \in \mathbb{R}^{|\mathcal{M}|\times|\mathcal{M}|}$ with
+a measure on $\mathcal{X} \times \mathcal{A} \times \mathbb{R} \times \mathcal{X}$, with the
+reward and the next context drawn independently. When $\pi_M$ and $\pi_{M'}$ are measurable,
+$d_h$ is the law of the context $x_h$ reached after $h$ steps and $J_N$ is the probability law of
+$(x_h, a_h, r, x')$ along this rollout, with $a_h = \pi_{M'}(x_h)$. The witnessed model misfit of
+$M'$ is
 
 $$
-\kappa\, \mathcal{E}_B(M, M', h) \le A(M, M') \le \mathcal{W}(M, M', h) \qquad \text{for all } M, M' \in \mathcal{M}.
+\mathcal{W}(M, M', h; \mathcal{F}) = \sup_{f \in \mathcal{F}}
+\big( \mathbb{E}_{J_{M'}} f - \mathbb{E}_{J_{M^\star}} f \big) \in [-\infty, \infty],
 $$
 
-The witness rank is $\mathrm{W}(\kappa, \beta, \mathcal{M}, \mathcal{F}, h) = \min_{A \in \mathcal{N}_{\kappa,h}} \mathrm{rank}(A, \beta) \in \mathbb{Z}_{\ge 0} \cup \{+\infty\}$, and $\mathrm{W}_\kappa = \max_{h\in[H]} \mathrm{W}(\kappa,\beta,\mathcal{M},\mathcal{F},h)$. Under Bellman domination with a symmetric $\mathcal{F}$ the set $\mathcal{N}_{\kappa,h}$ contains $\mathcal{W}$ itself (as $\mathcal{W} \ge 0$ and $\mathcal{W} \ge \mathcal{E}_B$), so the minimum is over a nonempty set and is attained.
+one test function for all contexts, and $-\infty$ for empty $\mathcal{F}$; the average Bellman
+error is
 
-## Depends on
+$$
+\mathcal{E}_B(M, M', h) = \mathbb{E}_{(x, a, r, y) \sim J_{M^\star}}
+\big[ Q_{M'}(x, a) - r - Q_{M'}(y, \pi_{M'}(y)) \big].
+$$
 
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+Let $\mathcal{N}_{\kappa,h}$ be the set of real matrices $B$ with rows and columns indexed by
+$\mathcal{M}$ such that $\kappa\, \mathcal{E}_B(M, M', h) \le B(M, M') \le
+\mathcal{W}(M, M', h; \mathcal{F})$ for all $M, M' \in \mathcal{M}$. The witness rank is
 
-## Proof depends on
+$$
+\mathrm{W}(\kappa, \beta, \mathcal{M}, \mathcal{F}, h) =
+\inf_{B \in \mathcal{N}_{\kappa,h}} \operatorname{rank}(B, \beta) \in \mathbb{N} \cup \{\infty\},
+$$
 
-None.
+where $\operatorname{rank}(B, \beta)$ is the least $k$ with $B = U V^{\mathsf T}$ for real
+matrices $U$ and $V$ with $k$ columns whose rows satisfy
+$\lVert u_i \rVert_2 \lVert v_j \rVert_2 \le \beta$, and $\infty$ when there is none; the witness
+rank is $\infty$ when $\mathcal{N}_{\kappa,h}$ is empty. The rank is bounded, not the ordinary
+one.
 
-## Expansion
+## Remarks
 
-Taking $A = \kappa\mathcal{E}_B$ shows that the witness rank never exceeds the rank of the scaled average Bellman error matrix; the source records that it can be much smaller, as for factored MDPs with a suitable $\mathcal{F}$. At the other extreme $A = \mathcal{W}$: rows are indexed by the model $M$ whose policy generates contexts, columns by the candidate $M'$. Any $\mathrm{rank}(\mathcal{W})$ linearly independent rows have a nonzero entry in every nonzero column, so that many context distributions witness the misfit of every candidate that is misfit under some $\pi_M$. A candidate that differs from $M^\star$ only at contexts no $\pi_M$ reaches has a zero column and is not detected. Without some such structure, realizability and Bellman domination alone allow a lower bound of order $K^{H-1}$ episodes (the source's Proposition 4). The dependence on $\beta$ is logarithmic in the sample-complexity bounds.
+The source's claims beyond the statement above. Sun and coauthors describe $\mathcal{W}(M, M', h; \mathcal{F})$ as an integral
+probability metric between two laws on $\mathcal{X} \times \mathcal{A} \times \mathcal{R} \times
+\mathcal{X}$ with a common marginal on context-action pairs, the law of those pairs when the
+optimal policy $\pi_M$ of a candidate model $M$ runs in the true environment, and with the
+conditional laws of $(r, x')$ given by $M'$ and by the true model $M^\star$ (Section 4, p. 6). No
+source settles this claim for a class $\mathcal{F}$ that is not symmetric. They add that for the
+unit ball $\mathcal{F} = \{f : \lVert f \rVert_\infty \le 1\}$ the misfit is the expected
+total-variation distance
+$\mathbb{E}\big[\lVert R'_{x_h,a_h} \circ P'_{x_h,a_h} - R^\star_{x_h,a_h} \circ
+P^\star_{x_h,a_h} \rVert_{TV}\big]$ over $x_h \sim \pi_M$ and $a_h \sim \pi_{M'}$, where
+$R_{x,a} \circ P_{x,a}$ draws $r \sim R_{x,a}$ and $x' \sim P_{x,a}$ independently (their
+Eq. (3), Section 4, p. 6). The source states this without proof. Their witness rank is defined
+after their Assumption 2, which takes $\mathcal{F}$ finite, symmetric and bounded by $2$ in the
+sup norm, with $\mathcal{W}(M, M', h; \mathcal{F}) \ge \mathcal{E}_B(Q_M, Q_{M'}, h)$ for all
+$M, M' \in \mathcal{M}$ (Section 4, p. 7); they recall that their Assumptions 1 and 2 hold
+(Section 5.2, p. 9), and Definition 5 takes $\kappa \in (0, 1]$ (p. 9). In that setting they
+remark (Section 5.2, p. 9) that $\beta$ is usually left out of the notation, as their sample
+complexity bounds depend on it only logarithmically; that for $A(M, M') = \mathcal{W}(M, M', h)$
+the rank counts the context distributions needed to detect a nonzero misfit of every incorrect
+model, since at most $\mathrm{rank}(\mathcal{W})$ rows are linearly independent and each nonzero
+column has a nonzero entry in one of them; and that for the Bellman error matrix
+$A(M, M') = \kappa \mathcal{E}_B(M, M', h)$ the rank, the Bellman rank, bounds the witness rank
+from above by construction and is small in many settings, among them tabular and low-rank MDPs
+and reactive POMDPs and PSRs, referring to Section 2 of Jiang et al. (2017). No source settles
+this claim for a model class without Bellman domination.
 
 ## Sources
 
-- W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, "Model-based RL in Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free Approaches", Conference on Learning Theory (COLT 2019), PMLR 99:2898–2933. Numbers from arXiv:1811.08540v3: Section 2.1 (CDPs), Section 2.2 (model class, Assumption 1), Definition 3 with Eqs. (2)–(4), Assumption 2, Proposition 4, Definition 5. <https://arxiv.org/abs/1811.08540v3>
+- W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Definition 3 (Eq. (2)), Eq. (4) and Definition 5, for a contextual decision process whose rewards lie in $[0, 1]$ with total reward at most $1$, a model class that includes the true model (their Assumption 1), $\pi_M$ the optimal policy of $M$, a finite symmetric test class bounded by $2$ with $\mathcal{W} \ge \mathcal{E}_B$ (their Assumption 2), $\kappa \in (0, 1]$ and $h \in [H]$ numbered $h + 1$; Definition 5 writes the infimum as a minimum.

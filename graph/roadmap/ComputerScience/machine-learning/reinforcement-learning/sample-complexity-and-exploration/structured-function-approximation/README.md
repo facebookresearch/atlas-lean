@@ -19,7 +19,7 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [Planning lower bound under linear realizability of the optimal state values](planning-lower-bound-under-v-star-realizability.md)
 - [Planning lower bound with few actions under linear realizability](few-actions-planning-lower-bound.md)
 - [Online lower bound for linearly realizable MDPs with a constant gap](online-lower-bound-with-constant-gap.md)
-- [Witness rank](witness-rank.md)
+- [Witness rank of a measurable-kernel model class](witness-rank.md)
 - [PAC bound under low witness rank](pac-bound-under-low-witness-rank.md)
 - [Exponential separation between model-based and model-free exploration](model-based-versus-model-free-separation.md)
 - [Low-rank MDP](low-rank-mdp.md)
