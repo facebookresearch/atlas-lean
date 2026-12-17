@@ -6,3 +6,7 @@ Conjunctive regular path queries over graph databases under standard and injecti
 - [Containment of CRPQs under atom-injective semantics is undecidable](atom-injective-crpq-containment-is-undecidable.md)
 - [Regular path query entailment under existential rules](regular-path-queries-under-existential-rules.md)
 - [Regular path query entailment under finite-unification-set rulesets is undecidable](rpq-entailment-under-fus-rulesets.md)
+- [The fixed grid ruleset for the regular path query reduction](rpq-grid-ruleset.md)
+- [The regular path query grid ruleset is a finite unification set](rpq-grid-ruleset-is-fus.md)
+- [The grid chase satisfies the machine query exactly when the two-counter machine halts](rpq-grid-chase-iff-counter-halting.md)
+- [A sticky ruleset realizes the binary grid by projection](rpq-sticky-grid-projection.md)
