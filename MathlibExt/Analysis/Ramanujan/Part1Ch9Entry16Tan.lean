@@ -70,8 +70,9 @@ namespace Entry16Tan
 open scoped Nat Real BigOperators Interval Polynomial ContDiff
 open Asymptotics Filter Finset Complex Topology MeasureTheory
 
-open MathlibExt.Analysis.Ramanujan.SinSinc (norm_ne_of_mem_Ioo cosDivSinc cosDivSinc_continuousOn
-  cosDivSinc_eq_mul_div mulLogSin mulLogSin_hasDerivAt mulLogSin_continuousOn)
+open MathlibExt.Analysis.Ramanujan.SinSinc (norm_lt_one_and_ne_zero_of_mem_Ioo cosDivSinc
+  continuousOn_cosDivSinc cosDivSinc_eq_mul_div mulLogSin hasDerivAt_mulLogSin
+  continuousOn_mulLogSin)
 
 noncomputable section
 
@@ -607,7 +608,7 @@ private lemma chap9Phi_continuousOn :
 
 private lemma chap9Phi_hasDerivAt {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
     HasDerivAt chap9Phi (cosDivSinc θ) θ := by
-  have hnorm := norm_ne_of_mem_Ioo hθ
+  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hθ
   have houter := chap9F_hasDerivAt_arcsin_div hnorm.1 hnorm.2.2.1
   have hcomp : HasDerivAt (fun θ : ℝ => chap9F (Real.sin θ))
       ((Real.arcsin (Real.sin θ) / Real.sin θ) * Real.cos θ) θ :=
@@ -649,7 +650,7 @@ private lemma chap9Phi_integral_general {x : ℝ} (hx0 : 0 ≤ x)
       constructor <;> linarith [hθ.1, hθ.2, hx]
     exact chap9Phi_hasDerivAt hmem
   have hDcont : ContinuousOn cosDivSinc (Set.Icc 0 x) :=
-    cosDivSinc_continuousOn.mono hsub
+    continuousOn_cosDivSinc.mono hsub
   have hint : IntervalIntegrable cosDivSinc MeasureTheory.volume 0 x :=
     hDcont.intervalIntegrable_of_Icc hx0
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hx0 hcont
@@ -665,7 +666,7 @@ private lemma chap9A_integral_general {x : ℝ} (hx0 : 0 ≤ x)
     rw [Set.mem_Icc] at hy ⊢
     constructor <;> linarith [hy.1, hy.2, hx]
   have hcont : ContinuousOn mulLogSin (Set.Icc 0 x) :=
-    mulLogSin_continuousOn.mono hsub
+    continuousOn_mulLogSin.mono hsub
   have hderiv : ∀ θ ∈ Set.Ioo (0 : ℝ) x,
       HasDerivAt mulLogSin (Real.log (Real.sin θ) + cosDivSinc θ) θ := by
     intro θ hθ
@@ -673,12 +674,12 @@ private lemma chap9A_integral_general {x : ℝ} (hx0 : 0 ≤ x)
     have hmem : θ ∈ Set.Ioo (0 : ℝ) (Real.pi / 2) := by
       rw [Set.mem_Ioo]
       constructor <;> linarith [hθ.1, hθ.2, hx]
-    exact mulLogSin_hasDerivAt hmem
+    exact hasDerivAt_mulLogSin hmem
   have hlog_int : IntervalIntegrable (fun θ : ℝ => Real.log (Real.sin θ))
       MeasureTheory.volume 0 x :=
     intervalIntegrable_log_sin
   have hDcont : ContinuousOn cosDivSinc (Set.Icc 0 x) :=
-    cosDivSinc_continuousOn.mono hsub
+    continuousOn_cosDivSinc.mono hsub
   have hD_int : IntervalIntegrable cosDivSinc MeasureTheory.volume 0 x :=
     hDcont.intervalIntegrable_of_Icc hx0
   have hint : IntervalIntegrable
@@ -1563,7 +1564,7 @@ private lemma chap9_main_nonneg {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ Real.pi / 
       rw [Set.mem_Icc] at hy ⊢
       constructor <;> linarith [hy.1, hy.2, hx]
     have hD_int : IntervalIntegrable cosDivSinc MeasureTheory.volume 0 x :=
-      (cosDivSinc_continuousOn.mono hsub).intervalIntegrable_of_Icc hx0
+      (continuousOn_cosDivSinc.mono hsub).intervalIntegrable_of_Icc hx0
     have hA_split : (∫ θ in (0 : ℝ)..x, Real.log (Real.sin θ) + cosDivSinc θ) =
         (∫ θ in (0 : ℝ)..x, Real.log (Real.sin θ)) +
           (∫ θ in (0 : ℝ)..x, cosDivSinc θ) :=
