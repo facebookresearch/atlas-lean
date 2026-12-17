@@ -54,11 +54,10 @@ $$Q_1 = x_1^2 - cy_1^2 - z^2, \qquad Q_2 = (az/2 - x_1)^2 - cy_2^2 - z^2,$$
 the homogenizations of $x_1^2 - cy_1^2 = 1$ and $x_2^2 - cy_2^2 = 1$ after the substitution
 $x_2 = a/2 - x_1$ from $2x_1 + 2x_2 = a$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
-June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"Eliminating $x_2$ shows that the projective closure $\overline{X}$ of $X$ is a geometrically
-integral intersection of two quadrics in $\mathbb{P}^3$". -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], where eliminating $x_2$ exhibits the
+projective closure $\overline{X}$ of $X$ as a geometrically integral intersection of two quadrics
+in $\mathbb{P}^3$. -/
 noncomputable def quadricsOdd (c a : K) : Fin 2 → MvPolynomial (Fin 4) K :=
   ![X 0 ^ 2 - C c * X 1 ^ 2 - X 3 ^ 2, (C (a / 2) * X 3 - X 0) ^ 2 - C c * X 2 ^ 2 - X 3 ^ 2]
 
@@ -68,12 +67,11 @@ $$x_1^2 + x_1y_1 + cy_1^2 + z^2, \qquad x_2^2 + x_2(az + y_1) + c(az + y_1)^2 + 
 the homogenizations of $x_1^2 + x_1y_1 + cy_1^2 = 1$ and $x_2^2 + x_2y_2 + cy_2^2 = 1$ after the
 substitution $y_2 = a + y_1$ from $y_1 + y_2 = a$ (in characteristic $2$, where $-1 = 1$).
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
-June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"we seek an $\mathbb{F}_q$-point on the curve $X$ defined by $x_1^2 + x_1y_1 + cy_1^2 = 1$,
-$x_2^2 + x_2y_2 + cy_2^2 = 1$, $y_1 + y_2 = a$, $y_1, y_2 \ne 0$. The geometric properties of $X$
-are the same as in the odd $q$ case." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], which for $q$ even looks for an
+$\mathbb{F}_q$-point on the curve $X$ given by $x_1^2 + x_1y_1 + cy_1^2 = 1$,
+$x_2^2 + x_2y_2 + cy_2^2 = 1$, $y_1 + y_2 = a$ and $y_1, y_2 \ne 0$, and notes that $X$ has the
+same geometric properties as in the odd case. -/
 noncomputable def quadricsEven (c a : K) : Fin 2 → MvPolynomial (Fin 4) K :=
   ![X 0 ^ 2 + X 0 * X 2 + C c * X 2 ^ 2 + X 3 ^ 2,
     X 1 ^ 2 + X 1 * (C a * X 3 + X 2) + C c * (C a * X 3 + X 2) ^ 2 + X 3 ^ 2]
@@ -86,10 +84,9 @@ private theorem isHomogeneous_sq {φ : MvPolynomial (Fin 4) K} (h : φ.IsHomogen
 /-- **The equations of $X$ are quadrics, for $q$ odd:** each `PoonenCurve.quadricsOdd c a i` is
 homogeneous of degree $2$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
-June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"an intersection of two quadrics in $\mathbb{P}^3$". -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], which describes $\overline{X}$ as
+the intersection of two quadrics in $\mathbb{P}^3$. -/
 theorem isHomogeneous_quadricsOdd (c a : K) (i : Fin 2) :
     (quadricsOdd c a i).IsHomogeneous 2 := by
   have hX := isHomogeneous_X K (σ := Fin 4)
@@ -102,10 +99,9 @@ theorem isHomogeneous_quadricsOdd (c a : K) (i : Fin 2) :
 /-- **The equations of $X$ are quadrics, for $q$ even:** each `PoonenCurve.quadricsEven c a i` is
 homogeneous of degree $2$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
-June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"The geometric properties of $X$ are the same as in the odd $q$ case." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], which notes that for $q$ even $X$
+has the same geometric properties as in the odd case. -/
 theorem isHomogeneous_quadricsEven (c a : K) (i : Fin 2) :
     (quadricsEven c a i).IsHomogeneous 2 := by
   have hX := isHomogeneous_X K (σ := Fin 4)
@@ -120,11 +116,10 @@ theorem isHomogeneous_quadricsEven (c a : K) (i : Fin 2) :
 $(x_1 : y_1 : y_2 : 1)$ if and only if $x_1^2 - cy_1^2 = 1$ and $(a/2 - x_1)^2 - cy_2^2 = 1$: the
 equations of $X$ with $x_2 = a/2 - x_1$ eliminated.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
-June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"Eliminating $x_2$ shows that the projective closure $\overline{X}$ of $X$ is a geometrically
-integral intersection of two quadrics in $\mathbb{P}^3$". -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], where eliminating $x_2$ exhibits the
+projective closure $\overline{X}$ of $X$ as a geometrically integral intersection of two quadrics
+in $\mathbb{P}^3$. -/
 theorem eval_quadricsOdd_eq_zero_iff (c a x₁ y₁ y₂ : K) :
     (∀ i, eval ![x₁, y₁, y₂, 1] (quadricsOdd c a i) = 0) ↔
       x₁ ^ 2 - c * y₁ ^ 2 = 1 ∧ (a / 2 - x₁) ^ 2 - c * y₂ ^ 2 = 1 := by
@@ -137,13 +132,11 @@ satisfies $x_1^2 - cy_1^2 = 1$, $x_2^2 - cy_2^2 = 1$ and $2x_1 + 2x_2 = a$.
 This lemma states only this existential equivalence; it does not state that the points of $X$
 (these equations and $y_1, y_2 \ne 0$) correspond bijectively to points of the quadrics.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
-June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"$x_1^2 - cy_1^2 = 1$, $x_2^2 - cy_2^2 = 1$, $2x_1 + 2x_2 = a$, $y_1, y_2 \ne 0$. These
-conditions define a smooth curve $X$ in $\mathbb{A}^4$. Eliminating $x_2$ shows that the
-projective closure $\overline{X}$ of $X$ is a geometrically integral intersection of two quadrics
-in $\mathbb{P}^3$". -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], where the conditions
+$x_1^2 - cy_1^2 = 1$, $x_2^2 - cy_2^2 = 1$, $2x_1 + 2x_2 = a$ and $y_1, y_2 \ne 0$ define a smooth
+curve $X$ in $\mathbb{A}^4$, and eliminating $x_2$ exhibits its projective closure $\overline{X}$
+as a geometrically integral intersection of two quadrics in $\mathbb{P}^3$. -/
 theorem eval_quadricsOdd_eq_zero_iff_exists (hK : ringChar K ≠ 2) (c a x₁ y₁ y₂ : K) :
     (∀ i, eval ![x₁, y₁, y₂, 1] (quadricsOdd c a i) = 0) ↔
       ∃ x₂ : K, x₁ ^ 2 - c * y₁ ^ 2 = 1 ∧ x₂ ^ 2 - c * y₂ ^ 2 = 1 ∧ 2 * x₁ + 2 * x₂ = a := by
@@ -168,12 +161,10 @@ satisfies $x_1^2 + x_1y_1 + cy_1^2 = 1$, $x_2^2 + x_2y_2 + cy_2^2 = 1$ and $y_1 
 This lemma states only this existential equivalence; it does not state that the points of $X$
 (these equations and $y_1, y_2 \ne 0$) correspond bijectively to points of the quadrics.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
-June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"the curve $X$ defined by $x_1^2 + x_1y_1 + cy_1^2 = 1$, $x_2^2 + x_2y_2 + cy_2^2 = 1$,
-$y_1 + y_2 = a$, $y_1, y_2 \ne 0$. The geometric properties of $X$ are the same as in the odd $q$
-case." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], where for $q$ even the curve $X$ is
+given by $x_1^2 + x_1y_1 + cy_1^2 = 1$, $x_2^2 + x_2y_2 + cy_2^2 = 1$, $y_1 + y_2 = a$ and
+$y_1, y_2 \ne 0$, with the same geometric properties as in the odd case. -/
 theorem eval_quadricsEven_eq_zero_iff (hK : ringChar K = 2) (c a x₁ x₂ y₁ : K) :
     (∀ i, eval ![x₁, x₂, y₁, 1] (quadricsEven c a i) = 0) ↔
       ∃ y₂ : K, x₁ ^ 2 + x₁ * y₁ + c * y₁ ^ 2 = 1 ∧ x₂ ^ 2 + x₂ * y₂ + c * y₂ ^ 2 = 1 ∧
@@ -202,10 +193,9 @@ of the Jacobian matrix is nonzero (in the proof it computes to $4c^2y_1y_2$).
 The lemma states only that this determinant is nonzero; it does not mention curve membership,
 the rank of the Jacobian matrix or smoothness, which is Poonen's geometric claim below.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
-June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"These conditions define a smooth curve $X$ in $\mathbb{A}^4$." The source leaves the Jacobian
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], which asserts that these conditions
+cut out a smooth curve $X$ in $\mathbb{A}^4$. The source leaves the Jacobian
 computation behind this claim to the reader. -/
 theorem jacobian_minor_quadricsOdd_ne_zero (hK : ringChar K ≠ 2) {c : K} (hc : c ≠ 0) (a : K)
     {x₁ y₁ y₂ : K} (hy : y₁ * y₂ ≠ 0) :
@@ -231,11 +221,10 @@ of the Jacobian matrix is nonzero (in the proof it computes to $y_1(a + y_1)$).
 The lemma states only that this determinant is nonzero; it does not mention curve membership,
 the rank of the Jacobian matrix or smoothness, which is Poonen's geometric claim below.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, p. 3 of the author's version of
-June 3, 2008, with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>):
-"The geometric properties of $X$ are the same as in the odd $q$ case", among them that $X$ is
-smooth. The source leaves the Jacobian computation behind this claim to the reader. -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, p. 3)][poonen2009characterizing], which notes that for $q$ even $X$
+has the same geometric properties as in the odd case, smoothness among them. The source leaves the
+Jacobian computation behind this claim to the reader. -/
 theorem jacobian_minor_quadricsEven_ne_zero (hK : ringChar K = 2) (c a : K) {x₁ x₂ y₁ : K}
     (hy : y₁ * (a + y₁) ≠ 0) :
     (Matrix.of fun i j : Fin 2 => eval ![x₁, x₂, y₁]

@@ -243,11 +243,9 @@ element of $K$ is $s + s'$ for some $s, s' \in K$ such that $x^2 - sx + 1$ and $
 irreducible in $K[x]$. The proof checks in $\mathbb{Z}/13$ that $3, 5, 6, 7, 8, 10 \in U_{13}$ and
 that their pairwise sums cover $\mathbb{Z}/13$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, last sentence, p. 3 of the
-author's version with the corrections of April 15, 2019
-(<https://math.mit.edu/~poonen/papers/ae.pdf>): "If $11 < q < 23$ we check
-$U_q + U_q = \mathbb{F}_q$ by exhaustion." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, last sentence, p. 3)][poonen2009characterizing], which settles
+$U_q + U_q = \mathbb{F}_q$ for $11 < q < 23$ by checking every case. -/
 theorem tracesOfIrreducibleQuadratics_add_self_of_card_eq_thirteen (hK : Fintype.card K = 13) :
     tracesOfIrreducibleQuadratics K + tracesOfIrreducibleQuadratics K = Set.univ :=
   tracesOfIrreducibleQuadratics_add_self_of_ringEquiv
@@ -260,11 +258,9 @@ irreducible in $K[x]$. The proof checks in $\mathbb{F}_2[t]/(t^4 + t + 1)$ that 
 $t^2$, $t^2 + 1$, $t^3$, $t^3 + t$, $t^3 + t^2$ and $t^3 + t^2 + t + 1$ lie in $U_{16}$ and that
 their pairwise sums cover the field.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, last sentence, p. 3 of the
-author's version with the corrections of April 15, 2019
-(<https://math.mit.edu/~poonen/papers/ae.pdf>): "If $11 < q < 23$ we check
-$U_q + U_q = \mathbb{F}_q$ by exhaustion." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, last sentence, p. 3)][poonen2009characterizing], which settles
+$U_q + U_q = \mathbb{F}_q$ for $11 < q < 23$ by checking every case. -/
 theorem tracesOfIrreducibleQuadratics_add_self_of_card_eq_sixteen (hK : Fintype.card K = 16) :
     tracesOfIrreducibleQuadratics K + tracesOfIrreducibleQuadratics K = Set.univ :=
   tracesOfIrreducibleQuadratics_add_self_of_ringEquiv
@@ -276,11 +272,9 @@ element of $K$ is $s + s'$ for some $s, s' \in K$ such that $x^2 - sx + 1$ and $
 irreducible in $K[x]$. The proof checks in $\mathbb{Z}/17$ that
 $1, 3, 4, 7, 10, 13, 14, 16 \in U_{17}$ and that their pairwise sums cover $\mathbb{Z}/17$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, last sentence, p. 3 of the
-author's version with the corrections of April 15, 2019
-(<https://math.mit.edu/~poonen/papers/ae.pdf>): "If $11 < q < 23$ we check
-$U_q + U_q = \mathbb{F}_q$ by exhaustion." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, last sentence, p. 3)][poonen2009characterizing], which settles
+$U_q + U_q = \mathbb{F}_q$ for $11 < q < 23$ by checking every case. -/
 theorem tracesOfIrreducibleQuadratics_add_self_of_card_eq_seventeen (hK : Fintype.card K = 17) :
     tracesOfIrreducibleQuadratics K + tracesOfIrreducibleQuadratics K = Set.univ :=
   tracesOfIrreducibleQuadratics_add_self_of_ringEquiv
@@ -292,11 +286,9 @@ element of $K$ is $s + s'$ for some $s, s' \in K$ such that $x^2 - sx + 1$ and $
 irreducible in $K[x]$. The proof checks in $\mathbb{Z}/19$ that
 $0, 4, 5, 6, 8, 11, 13, 14, 15 \in U_{19}$ and that their pairwise sums cover $\mathbb{Z}/19$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, last sentence, p. 3 of the
-author's version with the corrections of April 15, 2019
-(<https://math.mit.edu/~poonen/papers/ae.pdf>): "If $11 < q < 23$ we check
-$U_q + U_q = \mathbb{F}_q$ by exhaustion." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, last sentence, p. 3)][poonen2009characterizing], which settles
+$U_q + U_q = \mathbb{F}_q$ for $11 < q < 23$ by checking every case. -/
 theorem tracesOfIrreducibleQuadratics_add_self_of_card_eq_nineteen (hK : Fintype.card K = 19) :
     tracesOfIrreducibleQuadratics K + tracesOfIrreducibleQuadratics K = Set.univ :=
   tracesOfIrreducibleQuadratics_add_self_of_ringEquiv
@@ -309,11 +301,9 @@ $x^2 - sx + 1$ and $x^2 - s'x + 1$ are irreducible in $K[x]$. The prime powers $
 $11 < q < 23$ are $13$, $16$, $17$ and $19$; the other $q$ in this range are not cardinalities of
 finite fields (`FiniteField.isPrimePow_card`).
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Lemma 2.3, last sentence, p. 3 of the
-author's version with the corrections of April 15, 2019
-(<https://math.mit.edu/~poonen/papers/ae.pdf>): "If $11 < q < 23$ we check
-$U_q + U_q = \mathbb{F}_q$ by exhaustion." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Lemma 2.3, last sentence, p. 3)][poonen2009characterizing], which settles
+$U_q + U_q = \mathbb{F}_q$ for $11 < q < 23$ by checking every case. -/
 theorem tracesOfIrreducibleQuadratics_add_self_of_eleven_lt_card_of_card_lt_twentyThree
     (h₁ : 11 < Fintype.card K) (h₂ : Fintype.card K < 23) :
     tracesOfIrreducibleQuadratics K + tracesOfIrreducibleQuadratics K = Set.univ := by
