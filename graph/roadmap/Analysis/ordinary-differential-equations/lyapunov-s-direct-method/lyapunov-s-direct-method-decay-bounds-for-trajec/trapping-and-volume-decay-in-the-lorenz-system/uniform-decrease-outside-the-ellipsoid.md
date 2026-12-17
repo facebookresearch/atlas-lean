@@ -17,7 +17,7 @@ Fix $\sigma,r,b>0$. There exists $\delta>0$ such that at every point $u\notin E_
 ## Expansion
 
 - Prove that at every $u=(x,y,z)\in\mathbb R^3$ the derivative of $L$ along the Lorenz vector field equals $-2\sigma\bigl(rx^2+y^2+b(z-r)^2-br^2\bigr)$ (stated without proof in Teschl, 2012, author-hosted preliminary version, §8.2, (8.26), p. 236).
-- Prove that the set $E$ is compact, so that $M=\max_{u\in E}L(u)$ is finite (used without proof in Teschl, 2012, author-hosted preliminary version, §8.2, p. 236).
+- Prove that the set $E$ is compact (used without proof in Teschl, 2012, author-hosted preliminary version, §8.2, p. 236).
 - Prove that every point of $\mathbb R^3$ outside $E_1$ lies outside $E$ (stated without proof in Teschl, 2012, author-hosted preliminary version, §8.2, p. 236).
 - Prove that the set of $u\in\mathbb R^3$ with $L(u)\ge M+1$ at which the derivative of $L$ along the Lorenz vector field is at least $-1$ is compact (not covered in Teschl, 2012, author-hosted preliminary version, §8.2, p. 236).
 
