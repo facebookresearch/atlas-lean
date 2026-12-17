@@ -95,8 +95,8 @@ Suppose $a<b$, $f$ is differentiable on $[a,b]$ and $c\in[a,b]$. The relative de
 $c$ belongs to the closure of $\{f'(x):a<x<b,\ x\ne c\}$, including when $c=a$ or $c=b$.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §4.2,
-Exercise 4.2.4 (posed as an exercise), p. 169, states a sequential approximation; the closure
-formulation is derived here. -/
+Exercise 4.2.4 (posed as an exercise), p. 169, asks for points other than $c$ approaching $c$
+with derivative values tending to $f'(c)$. The closure formulation is derived here. -/
 theorem derivWithin_mem_closure_image_deriv {a b c : ℝ} {f : ℝ → ℝ} (hab : a < b)
     (hf : DifferentiableOn ℝ f (Icc a b)) (hc : c ∈ Icc a b) :
     derivWithin f (Icc a b) c ∈ closure (deriv f '' (Ioo a b \ {c})) := by
