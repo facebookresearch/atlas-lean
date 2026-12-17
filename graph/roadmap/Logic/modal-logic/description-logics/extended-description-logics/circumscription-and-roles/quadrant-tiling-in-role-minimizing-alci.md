@@ -31,6 +31,8 @@ The ABox tests the translated inclusions at the spy point $a$ and at its $r_0$-s
 
 ## Expansion
 
+Supply the local grid-extraction prerequisite for the translated inclusions (73) on the region reached from the spy point. The last paragraph of the lemma invokes the grid construction from Lemma 27.
+
 - Prove that if $\mathcal I$ is a model of $\mathrm{Circ}_{CP}(\varnothing,\mathcal A_P)$ with $a^{\mathcal I}\notin D^{\mathcal I}$, then $(a^{\mathcal I},d)\in r_0^{\mathcal I}$ for every element $d\neq a^{\mathcal I}$ reachable from $a^{\mathcal I}$ by a finite path of $x$- and $y$-edges (Bonatti, Lutz and Wolter, 2009, Section 6.3, proof of Lemma 29).
 - Prove that in such a model the inclusions $C\sqsubseteq C'$ of $\mathcal T_P$ hold at every element reachable from $a^{\mathcal I}$ by a finite path of $x$- and $y$-edges (stated without proof in Bonatti, Lutz and Wolter, 2009, Section 6.3, proof of Lemma 29).
 - Prove that if the inclusions of $\mathcal T_P$ hold at every element reachable from $a^{\mathcal I}$ by a finite path of $x$- and $y$-edges, then the construction in the proof of Lemma 27 gives a solution of $P$ from the grid reachable from $a^{\mathcal I}$ (stated without proof in Bonatti, Lutz and Wolter, 2009, Section 6.3, proof of Lemma 29).
