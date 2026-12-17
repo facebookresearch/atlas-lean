@@ -18,13 +18,13 @@ $$\langle d\alpha, \beta \rangle_{L^2} = \langle \alpha, d^*\beta \rangle_{L^2}.
 
 ## Depends on
 
-- [Hodge star characterization](../../../../../../../LinearAlgebra/multilinear-algebra/hodge-star-operator/hodge-star-spec.md)
+- [Hodge star characterization](../../../../../../../LinearAlgebra/multilinear-algebra/hodge-star-and-lefschetz/hodge-star-operator/hodge-star-spec.md)
 - [Laplace–Beltrami operator](../laplacian.md)
 - [Riemannian volume](../../../riemannian-volume/riemannian-volume.md)
 
 ## Proof depends on
 
-- [Hodge star characterization](../../../../../../../LinearAlgebra/multilinear-algebra/hodge-star-operator/hodge-star-spec.md)
+- [Hodge star characterization](../../../../../../../LinearAlgebra/multilinear-algebra/hodge-star-and-lefschetz/hodge-star-operator/hodge-star-spec.md)
 - [Stokes’ theorem for a smooth manifold with boundary](../../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Sources

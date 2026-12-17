@@ -17,12 +17,12 @@ size for which there is no minor gives the zero ideal.
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
-- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
+- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/exterior-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 
 ## Proof depends on
 
-- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
+- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/exterior-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
 
 ## Sources
 

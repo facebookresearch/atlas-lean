@@ -18,7 +18,7 @@ then $\operatorname{Fit}_n(M)=R$.
 
 ## Proof depends on
 
-- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
+- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/exterior-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
 
 ## Sources
 

@@ -18,7 +18,7 @@ $$
 
 ## Proof depends on
 
-- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
+- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/exterior-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
 
 ## Sources

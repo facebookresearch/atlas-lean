@@ -8,7 +8,7 @@ $$
 
 ## Idea
 
-The same quantity can be read from lengths and an angle, or from inner products alone. In Euclidean three-space, the [cross-product norm formula](../../../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/norm-cross.md) identifies it as the length of the cross product.
+The same quantity can be read from lengths and an angle, or from inner products alone. In Euclidean three-space, the [cross-product norm formula](../../../../../../LinearAlgebra/multilinear-algebra/multilinear-and-alternating-maps/cross-products-and-scalar-triple-products/norm-cross.md) identifies it as the length of the cross product.
 
 Sources:
 

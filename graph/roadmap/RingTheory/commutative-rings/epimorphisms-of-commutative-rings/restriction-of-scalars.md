@@ -19,7 +19,7 @@ Restriction leaves the underlying additive groups and maps unchanged and makes $
 
 ## Proof depends on
 
-- [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [Epi algebras defined by multiplication on the tensor square](epi-algebra.md)
 - [Right cancellation and the tensor-square test for a commutative ring map](epimorphisms-and-the-tensor-square.md)
 - [Testing an epi algebra on pure tensors with a unit factor](tensor-unit-test.md)
