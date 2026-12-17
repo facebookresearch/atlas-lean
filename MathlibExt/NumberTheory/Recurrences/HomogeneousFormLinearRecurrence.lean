@@ -38,7 +38,7 @@ private theorem form_of_roots (g : Fin E.order → bilateral E) (hind : LinearIn
   induction s using Multiset.induction_on with
   | empty => exact ⟨1, MvPolynomial.isHomogeneous_one _ _, by simp⟩
   | cons r s ih =>
-    obtain ⟨L, hL, hevalL⟩ := root_linearForm E g hind (hs r (by simp))
+    obtain ⟨L, hL, hevalL⟩ := exists_linearForm_eval_eq_zpow E g hind (hs r (by simp))
     obtain ⟨F, hF, hevalF⟩ := ih fun a ha ↦ hs a (Multiset.mem_cons_of_mem ha)
     exact ⟨L * F, by simpa [add_comm] using hL.mul hF,
       fun n ↦ by simp [hevalL, hevalF, mul_zpow]⟩

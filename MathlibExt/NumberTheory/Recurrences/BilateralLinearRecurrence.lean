@@ -17,10 +17,9 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 # Bilateral solutions of linear recurrences
 
 For a linear recurrence `E` over `ℂ`, this module defines the space `bilateral E` of solutions
-indexed by all integers, the restriction `tail E n` of a bilateral solution to the indices from
-`n` on, and the shift on one-sided solutions. A bilateral solution is determined by its terms at
-nonnegative indices (`ker_tail`), and every root `r` of the characteristic polynomial gives a
-linear form in a basis of bilateral solutions that evaluates to `r ^ n` (`root_linearForm`).
+indexed by all integers. Every root `r` of the characteristic polynomial gives a linear form in a
+basis of bilateral solutions that evaluates to `r ^ n` (`exists_linearForm_eval_eq_zpow`); the
+proof uses that a bilateral solution is determined by its terms at nonnegative indices.
 -/
 
 @[expose] public section
@@ -39,21 +38,17 @@ def bilateral : Submodule ℂ (ℤ → ℂ) where
   smul_mem' a u hu n := by
     simp [hu n, Finset.mul_sum, mul_left_comm]
 
-/-- The one-sided solution `t ↦ u (n + t)`, `t : ℕ`, of a bilateral solution `u`, as a linear
-map. -/
-def tail (n : ℤ) : bilateral E →ₗ[ℂ] E.solSpace where
+private def tail (n : ℤ) : bilateral E →ₗ[ℂ] E.solSpace where
   toFun u := ⟨fun t ↦ u.val (n + t), fun t ↦ by simpa [add_assoc] using u.prop (n + t)⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- The shift `u ↦ (t ↦ u (1 + t))` on the one-sided solutions of `E`. -/
-def shift : Module.End ℂ E.solSpace where
+private def shift : Module.End ℂ E.solSpace where
   toFun u := ⟨fun t ↦ u.val (1 + t), fun t ↦ by simpa [add_assoc] using u.prop (1 + t)⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- Shifting the tail of `u` from `n` by `k` steps gives its tail from `n + k`. -/
-theorem shift_pow_tail (u : bilateral E) (n : ℤ) (k : ℕ) :
+private theorem shift_pow_tail (u : bilateral E) (n : ℤ) (k : ℕ) :
     (shift E ^ k) (tail E n u) = tail E (n + k) u := by
   induction k with
   | zero => simp
@@ -66,9 +61,7 @@ theorem shift_pow_tail (u : bilateral E) (n : ℤ) (k : ℕ) :
 -- An arbitrarily long past puts each tail in the stable range of the one-sided shift.
 -- Consequently a bilateral solution is determined by its nonnegative terms even before
 -- we know that the constant coefficient is nonzero.
-/-- A bilateral solution is determined by its terms at nonnegative indices: `tail E 0` is
-injective. -/
-theorem ker_tail : (tail E 0).ker = ⊥ := by
+private theorem ker_tail : (tail E 0).ker = ⊥ := by
   let := Module.Finite.of_basis E.basis
   let d := Module.finrank ℂ E.solSpace
   apply LinearMap.ker_eq_bot'.2
@@ -89,7 +82,7 @@ theorem ker_tail : (tail E 0).ker = ⊥ := by
 /-- Let `g` be `E.order` linearly independent bilateral solutions of `E`, and let `r` be a root of
 the characteristic polynomial. Then some linear form `L` in `E.order` variables satisfies
 `L (g 0 n, …, g (E.order - 1) n) = r ^ n` for every integer `n`. -/
-theorem root_linearForm (g : Fin E.order → bilateral E)
+theorem exists_linearForm_eval_eq_zpow (g : Fin E.order → bilateral E)
     (hind : LinearIndependent ℂ g) {r : ℂ} (hr : E.charPoly.IsRoot r) :
     ∃ L : MvPolynomial (Fin E.order) ℂ, L.IsHomogeneous 1 ∧
       ∀ n : ℤ, MvPolynomial.eval (fun j ↦ (g j).val n) L = r ^ n := by
