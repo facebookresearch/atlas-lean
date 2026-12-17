@@ -17,3 +17,7 @@ Unsigned total bending counts every change of forward direction, including a rev
 - [Four-edge cycles with one full turn](quadrilateral-turn-equality.md)
 - [Alternating visits to a line](alternating-line-visits.md)
 - [Alternating line visits force four half-turns](alternating-visits-turn-bound.md)
+- [A spherical path bounds the angle between its endpoints](spherical-endpoint-angle-bound.md)
+- [Bending bounds the angle between two forward tangents](tangent-angle-bounded-by-bend.md)
+- [A strict chord bound from total bending](strict-chord-bound-from-bend.md)
+- [A returning subarc bends by more than pi](returning-subarc-bend.md)
