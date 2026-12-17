@@ -18,11 +18,12 @@ None.
 
 ## Proof depends on
 
-None.
+- [Picard–Lindelöf theorem with an explicit existence interval](../../../Analysis/ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md): local existence and uniqueness for the initial-value problem with $f''(0) = \gamma$, used in the shooting and in the source's Lemma 1.
+- [Continuous dependence on initial data](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/continuous-on-solutions-of-locally-lipsc.md): makes the two sets of shooting parameters open (p. 18).
 
 ## Remarks
 
-The source's claims beyond the statement above. Brighi and Hoernel describe the Falkner–Skan equation as governing the boundary layer of the flow around a wedge whose angle is $\pi\beta$ (Section 1, p. 10). Their shooting proof gives a solution with $f''(0) > 0$, $f'' > 0$ and $0 < f' < 1$ on $(0, \infty)$ (pp. 17–18), and for the convex solution they show that $f(\eta) - \eta$ tends to a constant $\mu < 0$, with $\eta + \mu \le f(\eta) \le \eta$ for every $\eta \ge 0$ (Proposition 2, p. 19). They also prove that no convex solution exists when $\beta \le -\frac12$ (Theorem 4 and Remark 10, p. 19). In their conclusion they point out that for positive $\beta$ there may be further solutions whose concavity changes, and that for negative $\beta$ the problem can have several convex solutions, citing earlier work (Section 5, p. 20).
+The source's claims beyond the statement above. Brighi and Hoernel describe the Falkner–Skan equation as governing the boundary layer of the flow around a wedge whose angle is $\pi\beta$ (Section 1, p. 10). Their shooting proof gives a solution with $f''(0) > 0$, $f'' > 0$ and $0 < f' < 1$ on $(0, \infty)$ (pp. 17–18), and for the convex solution they show that $f(\eta) - \eta$ tends to a constant $\mu < 0$, with $\eta + \mu \le f(\eta) \le \eta$ for every $\eta \ge 0$ (Proposition 2, p. 19). They state, as their Theorem 4 with Remark 10, that no convex solution exists when $\beta \le -\frac12$ (p. 19). In their conclusion they point out that for positive $\beta$ there may be further solutions whose concavity changes, and that for negative $\beta$ the problem can have several convex solutions, citing earlier work (Section 5, p. 20).
 
 ## Sources
 
