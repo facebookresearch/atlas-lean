@@ -24,3 +24,4 @@
 - [Spectral projections at continuity points](spectral-projections-at-continuity-points/README.md)
 - [The spectrum of a self-adjoint operator from its interval projections](the-spectrum-from-projections-of-open-intervals.md)
 - [Negative modes for equal Robin parameters](negative-modes-for-equal-robin-parameters/README.md)
+- [Subordinacy and Weyl boundary values](subordinacy-and-weyl-boundary-values/README.md)
