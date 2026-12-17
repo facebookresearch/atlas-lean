@@ -70,7 +70,7 @@ variable {d : ℕ}
 are translation invariant, they are ergodic provided they are extremal among
 translation-invariant measures (`hextW`, `hextF`), and the free limit is dominated by the
 wired one. -/
-lemma fk_q2_infiniteVolume_limits (d : ℕ) (hd : 1 ≤ d) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
+lemma fk_q2_infiniteVolume_limits (d : ℕ) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (hextW : ∀ (ν₁ ν₂ : Measure (ConfigSpace (Sym2 (Site d)))) (a b : ℝ≥0∞),
       IsTranslationInvariant (G := Multiplicative (Site d)) ν₁ →
         IsTranslationInvariant (G := Multiplicative (Site d)) ν₂ →
@@ -112,7 +112,6 @@ lemma fk_q2_infiniteVolume_limits (d : ℕ) (hd : 1 ≤ d) {p : ℝ} (hp : 0 < p
             : Measure (ConfigSpace (Sym2 (Site d)))).real (boxRestrict d N ⁻¹' S)
           ≤ (wiredInfiniteVolume d hp hp1 (by norm_num : (0:ℝ) < 2)
               : Measure (ConfigSpace (Sym2 (Site d)))).real (boxRestrict d N ⁻¹' S)) := by
-  have _hd1 : 1 ≤ d := hd
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro N S hS
     exact fk_free_infinite_measure N hp hp1 hS

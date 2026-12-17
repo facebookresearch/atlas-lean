@@ -288,25 +288,10 @@ lemma specificImpulse_eq_of_law {m v' m' : ℝ → ℝ} {ve g0 t : ℝ} (hg0 : 0
 lemma velocity_increment_const_mass {v v' : ℝ → ℝ} {M ve tb : ℝ} (htb : 0 ≤ tb) (hM : 0 < M)
     (hv : ∀ t ∈ Icc 0 tb, HasDerivAt v (v' t) t) (hlaw : ∀ t ∈ Icc 0 tb, M * v' t = -ve * 0) :
     v tb = v 0 := by
-  have hM_ne : M ≠ 0 := ne_of_gt hM
-  have hv0 : ∀ t ∈ Icc 0 tb, HasDerivAt v 0 t := by
-    intro t ht
-    have h1 := hlaw t ht
-    have hzero : M * v' t = 0 := by simpa using h1
-    have hv'_eq : v' t = 0 := by
-      rcases mul_eq_zero.mp hzero with hM0 | hv0
-      · exact absurd hM0 hM_ne
-      · exact hv0
-    simpa [hv'_eq] using hv t ht
-  have huIcc : uIcc 0 tb = Icc 0 tb := uIcc_of_le htb
-  have hderiv : ∀ x ∈ uIcc 0 tb, HasDerivAt v ((fun _ => (0 : ℝ)) x) x := by
-    rw [huIcc]
-    simpa using hv0
-  have hint : IntervalIntegrable (fun _ => (0 : ℝ)) MeasureTheory.volume 0 tb :=
-    intervalIntegrable_const
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
-  have hsub : v tb - v 0 = 0 := by simpa using hFTC.symm
-  exact sub_eq_zero.mp hsub
+  have hinc := velocity_increment_eq_log (m := fun _ => M) (m' := fun _ => 0) htb
+    (fun t _ => hasDerivAt_const t M) hv (fun _ _ => hM) hlaw
+  rw [div_self hM.ne', Real.log_one, mul_zero] at hinc
+  exact sub_eq_zero.mp hinc
 
 open Filter Topology PhyslibExt.Mechanics.PowerPorts
 
@@ -529,40 +514,7 @@ noncomputable def naiveParcelVelocity (m v q F h : ℝ) : ℝ :=
 lemma naive_slope_tendsto {m : ℝ} (hm : 0 < m) (v q F : ℝ) :
     Tendsto (fun h => (naiveParcelVelocity m v q F h - v) / h) (𝓝[≠] 0)
       (𝓝 ((q * v + F) / m)) := by
-  have hm' : m ≠ 0 := ne_of_gt hm
-  have hslope : ∀ h : ℝ, h ≠ 0 → m - q * h ≠ 0 →
-      (naiveParcelVelocity m v q F h - v) / h = (q * v + F) / (m - q * h) := by
-    intro h hh hmh
-    unfold naiveParcelVelocity
-    have hmh' : m - h * q ≠ 0 := by
-      intro hc
-      apply hmh
-      linear_combination hc
-    field_simp
-    ring
-  have heq : (fun h : ℝ => (naiveParcelVelocity m v q F h - v) / h)
-      =ᶠ[𝓝[≠] 0] ((fun _ : ℝ => q * v + F) / (fun h : ℝ => m - q * h)) := by
-    have hpos : ∀ᶠ h in 𝓝[≠] (0 : ℝ), 0 < m - q * h :=
-      Eventually.filter_mono nhdsWithin_le_nhds (eventually_parcel_mass_pos hm q)
-    filter_upwards [self_mem_nhdsWithin, hpos] with h hh0 hpos
-    have hh : h ≠ 0 := by simpa using hh0
-    have hmh : m - q * h ≠ 0 := ne_of_gt hpos
-    simp only [Pi.div_apply]
-    exact hslope h hh hmh
-  have hden : Tendsto (fun h : ℝ => m - q * h) (𝓝[≠] (0 : ℝ)) (𝓝 m) := by
-    have h0 : Tendsto (fun h : ℝ => m - q * h) (𝓝 (0 : ℝ)) (𝓝 m) := by
-      have hq : Tendsto (fun _ : ℝ => q) (𝓝 (0 : ℝ)) (𝓝 q) := tendsto_const_nhds
-      have hid : Tendsto (fun h : ℝ => h) (𝓝 (0 : ℝ)) (𝓝 0) := tendsto_id
-      have hm : Tendsto (fun _ : ℝ => m) (𝓝 (0 : ℝ)) (𝓝 m) := tendsto_const_nhds
-      have h1 := hm.sub (hq.mul hid)
-      simpa using h1
-    exact Tendsto.mono_left h0 nhdsWithin_le_nhds
-  have hlim : Tendsto ((fun _ : ℝ => q * v + F) / (fun h : ℝ => m - q * h)) (𝓝[≠] 0)
-      (𝓝 ((q * v + F) / m)) := by
-    have hnum : Tendsto (fun _ : ℝ => q * v + F) (𝓝[≠] (0 : ℝ)) (𝓝 (q * v + F)) :=
-      tendsto_const_nhds
-    exact hnum.div hden hm'
-  exact Tendsto.congr' heq.symm hlim
+  simpa [parcelVelocity, naiveParcelVelocity, mul_comm v q] using (parcel_slope_tendsto hm v q v F)
 
 /-- For `m > 0` that limit is the wrong derivative whenever `q (v - ve) ≠ 0`. -/
 lemma naive_limit_ne {m q v ve : ℝ} (hm : 0 < m) (hq : q ≠ 0) (hv : v ≠ ve) (F : ℝ) :

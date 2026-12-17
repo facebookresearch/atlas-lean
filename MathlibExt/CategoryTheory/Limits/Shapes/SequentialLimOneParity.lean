@@ -247,24 +247,30 @@ theorem parityDifference_odd_π (A : ℕᵒᵖ ⥤ C) (m : ℕ) :
         (biprod.snd ≫ Pi.π (parityOddFamily A) m) := by
   simp [parityDifference, Category.assoc, Preadditive.sub_comp] ; rfl
 
+omit [Preadditive C] [HasBinaryBiproducts C] in
+/-- In a category with countable products, two morphisms from a common source into the
+sequential product of an inverse tower are equal if they agree after every even projection
+`2 * m` and every odd projection `2 * m + 1`. -/
+private theorem sequentialProduct_hom_ext_parity (A : ℕᵒᵖ ⥤ C) {X : C}
+    {f g : X ⟶ sequentialProduct A}
+    (hEven : ∀ m : ℕ, f ≫ Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m) =
+      g ≫ Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m))
+    (hOdd : ∀ m : ℕ, f ≫ Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m + 1) =
+      g ≫ Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m + 1)) :
+    f = g := by
+  apply Pi.hom_ext
+  intro n
+  obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
+  exacts [hEven m, hOdd m]
+
 /-- The parity difference followed by the odd-sign comparison equals the unsigned parity
 comparison followed by the standard sequential difference. -/
 @[reassoc]
 theorem parityDifference_comp_signIso (A : ℕᵒᵖ ⥤ C) :
     parityDifference A ≫ (paritySignIso A).hom =
       (parityProductIso A).hom ≫ sequentialDifference A := by
-  let _ : Countable (ℕ ⊕ ℕ) := Countable.of_equiv ℕ Equiv.natSumNatEquivNat.symm
-  let e := Pi.reindex Equiv.natSumNatEquivNat (fun n : ℕ ↦ A.obj (op n))
-  apply (cancel_mono e.inv).1
-  apply Pi.hom_ext
-  rintro (m | m)
-  · dsimp [e]
-    simp only [Category.assoc, Pi.reindex_inv_π]
-    change parityDifference A ≫ (paritySignIso A).hom ≫
-        Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m) =
-      (parityProductIso A).hom ≫ sequentialDifference A ≫
-        Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m)
-    rw [paritySignIso_hom_even_π]
+  refine sequentialProduct_hom_ext_parity A (fun m ↦ ?_) (fun m ↦ ?_)
+  · rw [Category.assoc, Category.assoc, paritySignIso_hom_even_π]
     rw [sequentialDifference_π, Preadditive.comp_sub,
       parityProductIso_hom_even_π]
     have hOdd :
@@ -272,68 +278,23 @@ theorem parityDifference_comp_signIso (A : ℕᵒᵖ ⥤ C) :
             Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m + 1) ≫
               A.map (homOfLE (by omega : 2 * m ≤ 2 * m + 1)).op =
           biprod.snd ≫ Pi.π (parityOddFamily A) m ≫
-            A.map (homOfLE (by omega : 2 * m ≤ 2 * m + 1)).op := by
-      calc
-        (parityProductIso A).hom ≫
-              Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m + 1) ≫
-            A.map (homOfLE (by omega : 2 * m ≤ 2 * m + 1)).op =
-          ((parityProductIso A).hom ≫
-              Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m + 1)) ≫
             A.map (homOfLE (by omega : 2 * m ≤ 2 * m + 1)).op :=
-              (Category.assoc _ _ _).symm
-        _ = (biprod.snd ≫ Pi.π (parityOddFamily A) m) ≫
-            A.map (homOfLE (by omega : 2 * m ≤ 2 * m + 1)).op :=
-          congrArg
-            (fun q ↦ q ≫
-              A.map (homOfLE (by omega : 2 * m ≤ 2 * m + 1)).op)
-            (parityProductIso_hom_odd_π A m)
-        _ = biprod.snd ≫ Pi.π (parityOddFamily A) m ≫
-            A.map (homOfLE (by omega : 2 * m ≤ 2 * m + 1)).op :=
-              Category.assoc _ _ _
+      (parityProductIso_hom_odd_π_assoc A m _).trans (Category.assoc _ _ _)
     exact (parityDifference_even_π A m).trans
       (congrArg
         (fun q ↦ biprod.fst ≫ Pi.π (parityEvenFamily A) m - q)
         hOdd.symm)
-  · dsimp [e]
-    simp only [Category.assoc, Pi.reindex_inv_π]
-    change parityDifference A ≫ (paritySignIso A).hom ≫
-        Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m + 1) =
-      (parityProductIso A).hom ≫ sequentialDifference A ≫
-        Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m + 1)
-    rw [paritySignIso_hom_odd_π]
+  · rw [Category.assoc, Category.assoc, paritySignIso_hom_odd_π]
     rw [sequentialDifference_π, Preadditive.comp_sub,
       parityProductIso_hom_odd_π]
     have hEven :
         (parityProductIso A).hom ≫
-            Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * (m + 1)) ≫
-              A.map (homOfLE (by omega : 2 * m + 1 ≤ 2 * (m + 1))).op =
-          biprod.fst ≫ Pi.π (parityEvenFamily A) (m + 1) ≫
-            A.map (homOfLE (by omega : 2 * m + 1 ≤ 2 * (m + 1))).op := by
-      calc
-        (parityProductIso A).hom ≫
-              Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * (m + 1)) ≫
-            A.map (homOfLE (by omega : 2 * m + 1 ≤ 2 * (m + 1))).op =
-          ((parityProductIso A).hom ≫
-              Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * (m + 1))) ≫
-            A.map (homOfLE (by omega : 2 * m + 1 ≤ 2 * (m + 1))).op :=
-              (Category.assoc _ _ _).symm
-        _ = (biprod.fst ≫ Pi.π (parityEvenFamily A) (m + 1)) ≫
-            A.map (homOfLE (by omega : 2 * m + 1 ≤ 2 * (m + 1))).op :=
-          congrArg
-            (fun q ↦ q ≫
-              A.map (homOfLE (by omega : 2 * m + 1 ≤ 2 * (m + 1))).op)
-            (parityProductIso_hom_even_π A (m + 1))
-        _ = biprod.fst ≫ Pi.π (parityEvenFamily A) (m + 1) ≫
-            A.map (homOfLE (by omega : 2 * m + 1 ≤ 2 * (m + 1))).op :=
-              Category.assoc _ _ _
-    have hEven' :
-        (parityProductIso A).hom ≫
             Pi.π (fun n : ℕ ↦ A.obj (op n)) (2 * m + 1 + 1) ≫
               A.map (homOfLE (Nat.le_succ (2 * m + 1))).op =
           biprod.fst ≫ Pi.π (parityEvenFamily A) (m + 1) ≫
-            A.map (homOfLE (by omega : 2 * m + 1 ≤ 2 * (m + 1))).op := by
-      simpa only [Nat.mul_succ, ← Nat.add_assoc, Nat.reduceAdd] using hEven
-    rw [hEven']
+            A.map (homOfLE (by omega : 2 * m + 1 ≤ 2 * (m + 1))).op :=
+      (parityProductIso_hom_even_π_assoc A (m + 1) _).trans (Category.assoc _ _ _)
+    rw [hEven]
     let o : parityProduct A ⟶ parityOddFamily A m :=
       biprod.snd ≫ Pi.π (parityOddFamily A) m
     let eNext : parityProduct A ⟶ parityOddFamily A m :=

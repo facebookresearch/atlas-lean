@@ -31,70 +31,43 @@ private theorem raz_eq_X_mul_shift {R : Type*} [CommRing R] (f : PowerSeries R)
     f = PowerSeries.X * PowerSeries.mk (fun n ↦ PowerSeries.coeff (n + 1) f) := by
   simpa [hf0] using PowerSeries.eq_X_mul_shift_add_const f
 
+/-- Over a commutative ring, if `f` has zero constant coefficient, then `g * f ^ k` factors as
+`X ^ k` times `g` times the `k`-th power of the shifted series `mk (fun m ↦ coeff (m + 1) f)`. -/
+private theorem raz_mul_pow_eq_X_pow_mul {R : Type*} [CommRing R] (g f : PowerSeries R)
+    (hf0 : PowerSeries.constantCoeff f = 0) (k : ℕ) :
+    g * f ^ k = PowerSeries.X ^ k *
+      (g * PowerSeries.mk (fun m ↦ PowerSeries.coeff (m + 1) f) ^ k) := by
+  conv_lhs => rw [raz_eq_X_mul_shift f hf0, mul_pow]
+  ring
+
 private theorem raz_coeff_pow_eq_zero_of_lt {R : Type*} [CommRing R]
     (f : PowerSeries R) (hf0 : PowerSeries.constantCoeff f = 0) {n k : ℕ} (hnk : n < k) :
     PowerSeries.coeff n (f ^ k) = 0 := by
-  rw [raz_eq_X_mul_shift f hf0, mul_pow, PowerSeries.coeff_X_pow_mul']
+  have hpow := raz_mul_pow_eq_X_pow_mul 1 f hf0 k
+  simp only [one_mul] at hpow
+  rw [hpow, PowerSeries.coeff_X_pow_mul']
   simp [Nat.not_le.mpr hnk]
 
 private theorem raz_coeff_pow_self {R : Type*} [CommRing R] (f : PowerSeries R)
     (hf0 : PowerSeries.constantCoeff f = 0) (n : ℕ) :
     PowerSeries.coeff n (f ^ n) = PowerSeries.coeff 1 f ^ n := by
-  conv_lhs => rw [raz_eq_X_mul_shift f hf0, mul_pow]
-  calc
-    PowerSeries.coeff n
-        (PowerSeries.X ^ n * PowerSeries.mk (fun k ↦ PowerSeries.coeff (k + 1) f) ^ n) =
-        PowerSeries.coeff 0 (PowerSeries.mk (fun k ↦ PowerSeries.coeff (k + 1) f) ^ n) := by
-      simpa using PowerSeries.coeff_X_pow_mul
-        (PowerSeries.mk (fun k ↦ PowerSeries.coeff (k + 1) f) ^ n) n 0
-    _ = PowerSeries.coeff 1 f ^ n := by
-      rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_pow,
-        PowerSeries.constantCoeff_mk]
+  have hpow := raz_mul_pow_eq_X_pow_mul 1 f hf0 n
+  simp only [one_mul] at hpow
+  rw [hpow, PowerSeries.coeff_X_pow_mul']
+  simp [PowerSeries.coeff_zero_eq_constantCoeff_apply]
 
 private theorem raz_coeff_mul_pow_self {R : Type*} [CommRing R]
     (g f : PowerSeries R) (hf0 : PowerSeries.constantCoeff f = 0) (n : ℕ) :
     PowerSeries.coeff n (g * f ^ n) =
       PowerSeries.constantCoeff g * PowerSeries.coeff 1 f ^ n := by
-  have hpow : f ^ n = PowerSeries.X ^ n *
-      PowerSeries.mk (fun k ↦ PowerSeries.coeff (k + 1) f) ^ n := by
-    conv_lhs => rw [raz_eq_X_mul_shift f hf0, mul_pow]
-  rw [hpow]
-  calc
-    PowerSeries.coeff n
-        (g * (PowerSeries.X ^ n *
-          PowerSeries.mk (fun k ↦ PowerSeries.coeff (k + 1) f) ^ n)) =
-        PowerSeries.coeff n
-          (PowerSeries.X ^ n *
-            (g * PowerSeries.mk (fun k ↦ PowerSeries.coeff (k + 1) f) ^ n)) := by
-      congr 1
-      ring
-    _ = PowerSeries.coeff 0
-        (g * PowerSeries.mk (fun k ↦ PowerSeries.coeff (k + 1) f) ^ n) := by
-      simpa using PowerSeries.coeff_X_pow_mul
-        (g * PowerSeries.mk (fun k ↦ PowerSeries.coeff (k + 1) f) ^ n) n 0
-    _ = PowerSeries.constantCoeff g * PowerSeries.coeff 1 f ^ n := by
-      rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, map_mul, map_pow,
-        PowerSeries.constantCoeff_mk]
+  rw [raz_mul_pow_eq_X_pow_mul g f hf0 n, PowerSeries.coeff_X_pow_mul']
+  simp [PowerSeries.coeff_zero_eq_constantCoeff_apply]
 
 private theorem raz_coeff_mul_pow_eq_zero_of_lt {R : Type*} [CommRing R]
     (g f : PowerSeries R) (hf0 : PowerSeries.constantCoeff f = 0)
     {n k : ℕ} (hnk : n < k) : PowerSeries.coeff n (g * f ^ k) = 0 := by
-  have hpow : f ^ k = PowerSeries.X ^ k *
-      PowerSeries.mk (fun m ↦ PowerSeries.coeff (m + 1) f) ^ k := by
-    conv_lhs => rw [raz_eq_X_mul_shift f hf0, mul_pow]
-  rw [hpow]
-  calc
-    PowerSeries.coeff n
-        (g * (PowerSeries.X ^ k *
-          PowerSeries.mk (fun m ↦ PowerSeries.coeff (m + 1) f) ^ k)) =
-        PowerSeries.coeff n
-          (PowerSeries.X ^ k *
-            (g * PowerSeries.mk (fun m ↦ PowerSeries.coeff (m + 1) f) ^ k)) := by
-      congr 1
-      ring
-    _ = 0 := by
-      rw [PowerSeries.coeff_X_pow_mul']
-      simp [Nat.not_le.mpr hnk]
+  rw [raz_mul_pow_eq_X_pow_mul g f hf0 k, PowerSeries.coeff_X_pow_mul']
+  simp [Nat.not_le.mpr hnk]
 
 private noncomputable def raz_triangularCoeff (a : ℕ → ℚ) (b : ℕ → ℕ → ℚ)
     (n : ℕ) : ℚ :=

@@ -28,8 +28,8 @@ set `S` of `n = |S|` rearrangement events, the reference genome being the identi
 here needs `S` to generate `G`). Evolution
 is a random walk on the Cayley digraph of `(G, S)` (`MetaMathlibExt.directedCayleyGraph`): events
 occur as a Poisson process with `λ = rT` expected events, each a uniformly chosen generator. The
-walk count `α_i(g)` (`walkCount`) is the number of walks of length `i` from `e` to `g`
-(`walkCount_eq_card_walks`), the likelihood of `λ` given `g` is
+walk count `α_i(g)` (`walkCount`) is the number of walks of length `i` from `e` to `g`, the
+likelihood of `λ` given `g` is
 `L(λ | g) = ∑_{i ≥ 0} e^{-λ} λ^i / i! · α_i(g) / n^i` (`likelihood`), and the maximum likelihood
 estimates `λ̂_g` are its maximisers (`mleSet`). For a finite group and a nonempty `S` the
 likelihoods of all arrangements sum to one (`sum_likelihood`). The minimal distance `d_min(g)` is
@@ -182,13 +182,6 @@ private def walksEquiv (S : Finset G) : ∀ (i : ℕ) (g : G),
   | i + 1, g => (wordsSuccEquiv S i g).trans
       ((Equiv.sigmaCongrRight fun s : S => walksEquiv S i (g * (s : G)⁻¹)).trans
         (walksSuccEquiv S i g).symm)
-
--- `α_i(g)` counts the walks of length `i` from the identity to `g` in the Cayley digraph, given
--- by their vertices.
-theorem walkCount_eq_card_walks (S : Finset G) (i : ℕ) (g : G) :
-    walkCount S i g = Nat.card {v : Fin (i + 1) → G // v 0 = 1 ∧ v (Fin.last i) = g ∧
-      ∀ j : Fin i, (directedCayleyGraph (S : Set G)).Adj (v j.castSucc) (v j.succ)} :=
-  Nat.card_congr (walksEquiv S i g)
 
 theorem walkCount_le (S : Finset G) (i : ℕ) (g : G) : walkCount S i g ≤ S.card ^ i := by
   classical
@@ -1005,7 +998,7 @@ theorem maximum_likelihood_rearrangement_distance [DecidableEq G] (S : Finset G)
       (∀ μ, likelihood S g₁ μ = likelihood S g₂ μ) ∧ mleSet S g₁ = mleSet S g₂) ∧
     minDistance (circularSwaps 9) c[2, 7, 6, 5, 3] = 6 ∧
     minDistance (circularSwaps 9) (swap 2 3 * swap 4 6 * swap 7 9) = 7 := by
-  refine ⟨walkCount_eq_card_walks S, walkCount_zero S, walkCount_succ S,
+  refine ⟨fun i g => Nat.card_congr (walksEquiv S i g), walkCount_zero S, walkCount_succ S,
     fun i g => ⟨walkCount_div_nonneg S i g, walkCount_div_le_one S i g⟩, hasSum_likelihood S,
     fun D _ hD g a ha μ =>
     setLikelihood_coset S D hD g ha μ, fun N _ => ⟨card_dihedralSubgroup N,

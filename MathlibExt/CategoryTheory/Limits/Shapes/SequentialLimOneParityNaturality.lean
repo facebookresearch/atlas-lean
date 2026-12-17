@@ -172,20 +172,9 @@ theorem parityProductIso_naturality {A B : ℕᵒᵖ ⥤ C} (α : A ⟶ B) :
 @[reassoc]
 theorem parityProductIso_inv_naturality {A B : ℕᵒᵖ ⥤ C} (α : A ⟶ B) :
     sequentialProductMap α ≫ (parityProductIso B).inv =
-      (parityProductIso A).inv ≫ parityProductMap α := by
-  apply (cancel_mono (parityProductIso B).hom).1
-  calc
-    (sequentialProductMap α ≫ (parityProductIso B).inv) ≫
-          (parityProductIso B).hom =
-        sequentialProductMap α := by simp
-    _ = (parityProductIso A).inv ≫
-        ((parityProductIso A).hom ≫ sequentialProductMap α) := by simp
-    _ = (parityProductIso A).inv ≫
-        (parityProductMap α ≫ (parityProductIso B).hom) :=
-      congrArg (fun f => (parityProductIso A).inv ≫ f)
-        (parityProductIso_naturality α).symm
-    _ = ((parityProductIso A).inv ≫ parityProductMap α) ≫
-        (parityProductIso B).hom := (Category.assoc _ _ _).symm
+      (parityProductIso A).inv ≫ parityProductMap α :=
+  (CommSq.vert_inv (g := parityProductIso A) (h := parityProductIso B)
+    ⟨parityProductIso_naturality α⟩).w
 
 /-- Negate the odd factor of a parity product. -/
 noncomputable def parityProductSignIso (A : ℕᵒᵖ ⥤ C) :
@@ -238,24 +227,10 @@ theorem paritySignedSequentialProductIso_naturality
 theorem paritySignedSequentialProductIso_inv_naturality
     {A B : ℕᵒᵖ ⥤ C} (α : A ⟶ B) :
     sequentialProductMap α ≫ (paritySignedSequentialProductIso B).inv =
-      (paritySignedSequentialProductIso A).inv ≫ sequentialProductMap α := by
-  apply (cancel_mono (paritySignedSequentialProductIso B).hom).1
-  calc
-    (sequentialProductMap α ≫ (paritySignedSequentialProductIso B).inv) ≫
-          (paritySignedSequentialProductIso B).hom =
-        sequentialProductMap α := by simp
-    _ = (paritySignedSequentialProductIso A).inv ≫
-        ((paritySignedSequentialProductIso A).hom ≫
-          sequentialProductMap α) := by simp
-    _ = (paritySignedSequentialProductIso A).inv ≫
-        (sequentialProductMap α ≫
-          (paritySignedSequentialProductIso B).hom) :=
-      congrArg (fun f => (paritySignedSequentialProductIso A).inv ≫ f)
-        (paritySignedSequentialProductIso_naturality α).symm
-    _ = ((paritySignedSequentialProductIso A).inv ≫
-          sequentialProductMap α) ≫
-        (paritySignedSequentialProductIso B).hom :=
-      (Category.assoc _ _ _).symm
+      (paritySignedSequentialProductIso A).inv ≫ sequentialProductMap α :=
+  (CommSq.vert_inv (g := paritySignedSequentialProductIso A)
+    (h := paritySignedSequentialProductIso B)
+    ⟨paritySignedSequentialProductIso_naturality α⟩).w
 
 end ParityMaps
 

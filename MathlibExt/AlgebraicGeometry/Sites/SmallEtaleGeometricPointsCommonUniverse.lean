@@ -141,31 +141,6 @@ theorem smallEtaleCanonicalGeometricPoints_conservative (X : Scheme.{u}) :
     (smallEtaleCanonicalGeometricPoints X).IsConservativeFamilyOfPoints := by
   exact Scheme.isConservativeFamilyOfPoints_pointSmallEtale' X
 
-/-- Lifted residue field geometric points remain conservative.
-
-The common-universe family of canonical geometric points is conservative. -/
-theorem smallEtaleCanonicalGeometricPointsCommon_conservative (X : Scheme.{u}) :
-    (smallEtaleCanonicalGeometricPointsCommon.{u, w} X).IsConservativeFamilyOfPoints := by
-  apply ObjectProperty.IsConservativeFamilyOfPoints.mk'
-  intro U R hR
-  obtain ⟨ι, V, g, rfl⟩ := R.exists_eq_ofArrows
-  apply (ObjectProperty.IsConservativeFamilyOfPoints.jointly_reflect_ofArrows_mem_of_small
-    (smallEtaleCanonicalGeometricPoints_conservative X) g).mpr
-  rintro ⟨Φ, hΦ⟩ z
-  obtain ⟨x, hx⟩ := (ObjectProperty.ofObj_iff _ Φ).mp hΦ
-  subst Φ
-  obtain ⟨T, q, hq, y, hy⟩ := hR
-    ⟨smallEtaleGeometricPointCommon.{u, w} (smallEtaleCanonicalGeometricMorphism X x),
-      ObjectProperty.ofObj.mk x⟩
-    (ULift.up z)
-  have hy' :
-      (Scheme.pointSmallEtale (smallEtaleCanonicalGeometricMorphism X x)).fiber.map q y.down = z :=
-    congrArg ULift.down hy
-  obtain ⟨_, p, _, ⟨i⟩, rfl⟩ := hq
-  refine ⟨i, (Scheme.pointSmallEtale (smallEtaleCanonicalGeometricMorphism X x)).fiber.map p y.down,
-    ?_⟩
-  simpa only [Functor.map_comp, ConcreteCategory.comp_apply] using hy'
-
 /-- Canonical geometric fibers detect covering sieves.
 
 If every fiber element at every canonical common-universe point lifts through an arrow of a
@@ -192,5 +167,13 @@ theorem smallEtaleCanonicalGeometricPointsCommon_cover {X : Scheme.{u}} {U : X.E
   refine ⟨i, (Scheme.pointSmallEtale (smallEtaleCanonicalGeometricMorphism X x)).fiber.map p y.down,
     ?_⟩
   simpa only [Functor.map_comp, ConcreteCategory.comp_apply] using hy'
+
+/-- Lifted residue field geometric points remain conservative.
+
+The common-universe family of canonical geometric points is conservative. -/
+theorem smallEtaleCanonicalGeometricPointsCommon_conservative (X : Scheme.{u}) :
+    (smallEtaleCanonicalGeometricPointsCommon.{u, w} X).IsConservativeFamilyOfPoints :=
+  ObjectProperty.IsConservativeFamilyOfPoints.mk'
+    (fun _ R hR => smallEtaleCanonicalGeometricPointsCommon_cover.{u, w} R hR)
 
 end AlgebraicGeometry.Scheme.DerivedSections

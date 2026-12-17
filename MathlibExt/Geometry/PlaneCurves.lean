@@ -384,15 +384,13 @@ theorem det2_velocity_eq_iff_exists_rotation (hγ₁ : ContDiff ℝ 2 γ₁) (h�
   -- tangent angles with the same derivative differ by a constant
   obtain ⟨θ₁, hθ₁⟩ := exists_isTangentAngleLift hγ₁ h₁
   obtain ⟨θ₂, hθ₂⟩ := exists_isTangentAngleLift hγ₂ h₂
-  have hc₁ : IsContinuousTangentAngle γ₁ θ₁ := ⟨hθ₁.smooth.continuous, fun t => by
-    rw [h₁ t, one_smul]; exact hθ₁.velocity_eq t⟩
-  have hc₂ : IsContinuousTangentAngle γ₂ θ₂ := ⟨hθ₂.smooth.continuous, fun t => by
-    rw [h₂ t, one_smul]; exact hθ₂.velocity_eq t⟩
   set c := θ₂ 0 - θ₁ 0
   have hθ : ∀ t, θ₂ t = θ₁ t + c := by
     have hd : ∀ t, HasDerivAt (fun t => θ₂ t - θ₁ t) 0 t := fun t => by
-      have := (hc₂.hasDerivAt hγ₂ h₂ t).sub (hc₁.hasDerivAt hγ₁ h₁ t)
-      rwa [hκ t, sub_self] at this
+      have := (hθ₂.smooth.differentiable one_ne_zero t).hasDerivAt.sub
+        (hθ₁.smooth.differentiable one_ne_zero t).hasDerivAt
+      rwa [← signedCurvature, signedCurvature_eq_det2 hγ₂ hθ₂, ← signedCurvature,
+        signedCurvature_eq_det2 hγ₁ hθ₁, hκ t, sub_self] at this
     intro t
     have := is_const_of_deriv_eq_zero (fun t => (hd t).differentiableAt)
       (fun t => (hd t).deriv) t 0

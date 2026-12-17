@@ -704,7 +704,7 @@ private lemma measureReal_inter_comp_level [IsFiniteMeasure μ] {T : Set Ω} (hT
 
 omit [Finite 𝒳] [MeasurableSpace 𝒳] [MeasurableSingletonClass 𝒳] in
 /-- A proportionality `P(T, X = x) = c P(X = x)` restricts to the events `{X ∈ B}`. -/
-private lemma measureReal_inter_preimage_of [IsFiniteMeasure μ] {T : Set Ω} {X : Ω → 𝒳}
+private lemma measureReal_inter_preimage_of {T : Set Ω} {X : Ω → 𝒳}
     {B : Set 𝒳} {x : 𝒳} {c : ℝ} (h : μ.real (T ∩ X ⁻¹' {x}) = c * μ.real (X ⁻¹' {x})) :
     μ.real (T ∩ X ⁻¹' B ∩ X ⁻¹' {x}) = c * μ.real (X ⁻¹' B ∩ X ⁻¹' {x}) := by
   by_cases hx : x ∈ B
