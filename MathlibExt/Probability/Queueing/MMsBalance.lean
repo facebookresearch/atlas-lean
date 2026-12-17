@@ -20,8 +20,9 @@ import MathlibExt.Probability.MarkovChain.BirthDeathBalance
 For `s` parallel servers, with real arrival rate `λ` and per-server service rate `μ`,
 the balance equations have constant birth rate `λ` and death rate `min n s * μ`
 in state `n`. This module concerns the balance equations, not process stationarity.
-For a single server, `mm1_balance_distribution` gives the geometric distribution
-`(1 - ρ) * ρ ^ n` with `ρ = λ / μ`, derived from the case `s = 1`.
+For a single server, `mm1_balance_distribution` derives from the case `s = 1` that a balance
+distribution exists exactly when `λ < μ`, and that it is then the geometric distribution
+`(1 - ρ) * ρ ^ n` with `ρ = λ / μ`.
 
 ## References
 
@@ -163,7 +164,7 @@ public theorem mm1_balance_distribution {arrival service : ℝ} (harrival : 0 �
     exact h.1
   refine ⟨hexists, fun π hπ n ↦ ?_⟩
   obtain ⟨-, -, htail, hZ⟩ := h.2 π ((hbridge π).mp hπ)
-  set ρ := arrival / service with hρ
+  set ρ := arrival / service
   have hρ1 : ρ < 1 := (div_lt_one hservice).mpr (hexists.mp ⟨π, hπ⟩)
   -- The normalizing constant of the M/M/s case at `s = 1` is `1 + ρ / (1 - ρ) = 1 / (1 - ρ)`.
   have hρ0 : π 0 = 1 - ρ := by
