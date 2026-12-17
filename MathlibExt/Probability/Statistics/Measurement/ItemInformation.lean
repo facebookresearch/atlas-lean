@@ -335,20 +335,22 @@ theorem twoPL_fisherInformation_eq_scalar {ι : Type*} [Fintype ι] [DecidableEq
   (vector_fisherInformation_twoPL a b θ).2.1
 
 /-- The 2PL test information is nonnegative. -/
-theorem twoPL_information_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem twoPL_information_nonneg {ι : Type*} [Fintype ι]
     (a b : ι → ℝ) (θ : ℝ) :
     0 ≤ ∑ j, (a j) ^ 2
           * (Real.sigmoid (a j * (θ - b j))
-            * (1 - Real.sigmoid (a j * (θ - b j)))) :=
-  (vector_fisherInformation_twoPL a b θ).2.2.1
+            * (1 - Real.sigmoid (a j * (θ - b j)))) := by
+  classical
+  exact (vector_fisherInformation_twoPL a b θ).2.2.1
 
 /-- The 2PL test information is strictly positive exactly when some
 discrimination is nonzero. -/
-theorem twoPL_information_pos_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem twoPL_information_pos_iff {ι : Type*} [Fintype ι]
     (a b : ι → ℝ) (θ : ℝ) :
     (0 < ∑ j, (a j) ^ 2
           * (Real.sigmoid (a j * (θ - b j))
             * (1 - Real.sigmoid (a j * (θ - b j)))))
-      ↔ ∃ j, a j ≠ 0 :=
-  (vector_fisherInformation_twoPL a b θ).2.2.2.symm
+      ↔ ∃ j, a j ≠ 0 := by
+  classical
+  exact (vector_fisherInformation_twoPL a b θ).2.2.2.symm
 end MathlibExt.Probability.Statistics.Measurement

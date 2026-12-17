@@ -143,9 +143,6 @@ def posEdges (m : Current V) : Finset (Sym2 V) := E.filter (fun e => 1 ≤ m e)
 def oddEdges (m : Current V) : Finset (Sym2 V) := E.filter (fun e => Odd (m e))
 
 omit [Fintype V] [DecidableEq V] in
-lemma oddEdges_subset (m : Current V) : oddEdges E m ⊆ E := Finset.filter_subset _ _
-
-omit [Fintype V] [DecidableEq V] in
 lemma oddEdges_subset_posEdges (m : Current V) : oddEdges E m ⊆ posEdges E m := by
   intro e he
   rw [oddEdges, Finset.mem_filter] at he
@@ -481,7 +478,7 @@ noncomputable instance instFintypeSplit (m : Current V) :
 lemma connOdd_of_sources (m : Current V) (hnd : ∀ e ∈ E, ¬ e.IsDiag)
     {u v : V} (huv : u ≠ v) (hsrc : sources E m = {u, v}) :
     connP (oddEdges E m) u v := by
-  have hPnd : ∀ e ∈ oddEdges E m, ¬ e.IsDiag := fun e he => hnd e (oddEdges_subset E m he)
+  have hPnd : ∀ e ∈ oddEdges E m, ¬ e.IsDiag := fun e he => hnd e (Finset.filter_subset _ _ he)
   have hbdsrc : srcP (oddEdges E m) = {u, v} := by rw [srcP_oddEdges]; exact hsrc
   refine path_exists (oddEdges E m) hPnd u v ?_ ?_ huv
   · have : u ∈ srcP (oddEdges E m) := by rw [hbdsrc]; simp
@@ -495,7 +492,7 @@ lemma ising_switching_lemma (m : Current V)
     Nat.card {n : Current V // (∀ e, n e ≤ m e) ∧ sources E n = A ∆ {u, v}}
       = Nat.card {n : Current V // (∀ e, n e ≤ m e) ∧ sources E n = A} := by
   obtain ⟨P, hPodd, hPsrc⟩ := exists_conn_set (oddEdges E m) hconn huv
-  have hPE : P ⊆ E := hPodd.trans (oddEdges_subset E m)
+  have hPE : P ⊆ E := hPodd.trans (Finset.filter_subset _ _)
   have hPoddE : ∀ e ∈ P, Odd (m e) := by
     intro e he
     have := hPodd he; rw [oddEdges, Finset.mem_filter] at this; exact this.2

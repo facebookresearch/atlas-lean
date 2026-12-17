@@ -18,31 +18,19 @@ None.
 
 ## Remarks
 
-**The source's version.** Bonatti, Lutz and Wolter name the fragments of $\mathcal{ALCQIO}$ (Section 2, p. 5 of the arXiv preprint):
+**The source's version.** Bonatti, Lutz and Wolter (Section 2, p. 5 of the arXiv preprint) start from $\mathcal{ALC}$, whose concepts are built with negation, conjunction and disjunction together with universal and existential restrictions, and name larger fragments of $\mathcal{ALCQIO}$ by appending letters: $Q$ adds number restrictions, $\mathcal{I}$ inverse roles, $\mathcal{O}$ nominals.
 
-> The basic such fragment allows only for negation, conjunction, disjunction, and universal and existential restrictions, and is called $\mathcal{ALC}$. The availability of additional constructors is indicated by concatenation of a corresponding letter: $Q$ stands for number restrictions, $\mathcal{I}$ stands for inverse roles, and $\mathcal{O}$ for nominals.
+On the same page, TBoxes (in the general sense) are finite sets of concept implications (CIs) $C \sqsubseteq D$, $C$ and $D$ being concepts, while ABoxes are finite sets whose members are concept assertions $C(a)$ or role assertions $r(a, b)$ ($a, b$ individual names, $r$ a role name, $C$ a concept).
 
-Their TBoxes and ABoxes (Section 2, p. 5):
+Definition 2 (Section 2.2, p. 9): given a TBox $\mathcal{T}$, an ABox $\mathcal{A}$ and a circumscription pattern $\text{CP} = (\prec, M, F, V)$ whose components $M, F, V$ split the predicates of $\mathcal{T}$ and $\mathcal{A}$ into three disjoint parts, $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A})$ is a circumscribed knowledge base (cKB). An interpretation $\mathcal{I}$ is one of its models when $\mathcal{I}$ models $\mathcal{T}$ and $\mathcal{A}$ and is minimal for $<_{\text{CP}}$ among such models: no model $\mathcal{I}'$ of $\mathcal{T}$ and $\mathcal{A}$ satisfies $\mathcal{I}' <_{\text{CP}} \mathcal{I}$.
 
-> A (general) TBox is a finite set of concept implications (CIs) $C \sqsubseteq D$ where $C$ and $D$ are concepts. […] An ABox is a finite set of concept assertions $C(a)$ and role assertions $r(a, b)$, where $a, b$ are individual names, $r$ is a role name, and $C$ is a concept.
+The reasoning problems (Section 2.2, p. 9) are posed for the eight DLs of the previous section, collected as $\mathcal{DL}$: $ALC, ALCI, ALCO, ALCQ, ALCQI, ALCIO, ALCQO$ and $ALCQIO$.
 
-Definition 2 (Section 2.2, p. 9):
+Definition 3 (p. 10) calls a concept $C$ satisfiable with respect to $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A})$ if $C^{\mathcal{I}} \neq \emptyset$ in at least one model $\mathcal{I}$ of that cKB; for $\mathcal{L} \in \mathcal{DL}$, the corresponding satisfiability problem receives $C$ and $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A})$, both expressed in $\mathcal{L}$, and must decide this.
 
-> A circumscribed knowledge base (cKB) is an expression $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A})$, where $\mathcal{T}$ is a TBox, $\mathcal{A}$ an ABox, and $\text{CP} = (\prec, M, F, V)$ a circumscription pattern such that $M, F, V$ partition the predicates used in $\mathcal{T}$ and $\mathcal{A}$. An interpretation $\mathcal{I}$ is a model of $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A})$ if it is a model of $\mathcal{T}$ and $\mathcal{A}$ and there exists no model $\mathcal{I}'$ of $\mathcal{T}$ and $\mathcal{A}$ such that $\mathcal{I}' <_{\text{CP}} \mathcal{I}$.
+It also says that an individual name $a$ is an instance of $C$ with respect to $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A})$, written $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A}) \models C(a)$, if every model $\mathcal{I}$ of the cKB has $a^{\mathcal{I}} \in C^{\mathcal{I}}$.
 
-The logics for which they pose the reasoning problems (Section 2.2, p. 9):
-
-> Throughout this and the following section, $\mathcal{DL}$ denotes the set of DLs introduced in the previous section; i.e., $ALC, ALCI, ALCO, ALCQ, ALCQI, ALCIO, ALCQO$, and $ALCQIO$.
-
-and, from Definition 3 (p. 10):
-
-> A concept $C$ is satisfiable w.r.t. a cKB $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A})$ if some model $\mathcal{I}$ of $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A})$ satisfies $C^{\mathcal{I}} \neq \emptyset$. Let $\mathcal{L} \in \mathcal{DL}$. The satisfiability problem w.r.t. cKBs in $\mathcal{L}$ is defined as follows: given a concept $C$ in $\mathcal{L}$ and a cKB $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A})$ in $\mathcal{L}$, decide whether $C$ is satisfiable w.r.t. $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A})$.
-
-> An individual name $a$ is an instance of a concept $C$ w.r.t. a cKB $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A})$, in symbols $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A}) \models C(a)$, if $a^{\mathcal{I}} \in C^{\mathcal{I}}$ for all models $\mathcal{I}$ of $\text{Circ}_{\text{CP}}(\mathcal{T}, \mathcal{A})$.
-
-Definition 23 (Section 6, p. 747 of the journal version):
-
-> A cKB $\mathrm{Circ}_{\mathrm{CP}}(\mathcal{T}, \mathcal{A})$ with $\mathrm{CP} = (\prec, M, F, V)$ is called role-minimizing if $F$ contains no role names.
+Definition 23 (Section 6, p. 747 of the journal version) calls a cKB $\mathrm{Circ}_{\mathrm{CP}}(\mathcal{T}, \mathcal{A})$, with $\mathrm{CP} = (\prec, M, F, V)$, role-minimizing when $F$ has no role names among its members.
 
 ## Sources
 

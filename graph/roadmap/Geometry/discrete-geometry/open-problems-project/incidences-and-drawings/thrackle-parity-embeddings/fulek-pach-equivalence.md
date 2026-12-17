@@ -15,17 +15,17 @@ In particular, if $G$ is bipartite and admits a thrackle drawing (exactly one me
 ## Proof depends on
 
 - [Connected nonbipartite generalized thrackles and parity embeddings](connected-nonbipartite-equivalence.md): Cairns–Nikolayevsky, Theorem 2 and its plane specialization, Corollary 2.
-- Bipartite generalized thrackles and plane embeddings: Lovász–Pach–Szegedy, Theorem 1.4.
+- Bipartite generalized thrackles and plane embeddings: Lovász–Pach–Szegedy, Theorem 1.4 (not read; unverified).
 - [Bipartite graphs are the graphs without odd cycles](../../../../../GraphTheory/social-networks/balance-of-signed-graphs/is-bipartite-iff-forall-is-cycle-even.md).
 
 ## Expansion
 
-Source: Fulek and Pach state Corollary 1 for all graphs (§3, p. 162); their proof does not spell out the disconnected nonbipartite case, the passage from a parity embedding of a bipartite graph in $\mathbb{RP}^2$ to a plane embedding, or the comparison of the cited sources' drawing conventions.
+Source: Fulek and Pach state Corollary 1 for all graphs (§3, p. 162) (not read; unverified); their proof does not spell out the disconnected nonbipartite case, the passage from a parity embedding of a bipartite graph in $\mathbb{RP}^2$ to a plane embedding, or the comparison of the cited sources' drawing conventions.
 
-Fulek–Pach explicitly note that a planar bipartite graph can be embedded in the projective plane with all cycles two-sided.
+Fulek–Pach explicitly note that a planar bipartite graph can be embedded in the projective plane with all cycles two-sided (not read; unverified).
 
 ## Sources
 
-- R. Fulek and J. Pach, [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14), GD 2017 proceedings, LNCS 10692 (2018), §1, pp. 160–161 (drawing convention); §2, p. 161 (parity embedding); §3, Corollary 1 and its proof, p. 162.
+- R. Fulek and J. Pach, [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14), GD 2017 proceedings, LNCS 10692 (2018), §1, pp. 160–161 (drawing convention); §2, p. 161 (parity embedding); §3, Corollary 1 and its proof, p. 162 (not read; unverified).
 - G. Cairns and Y. Nikolayevsky, [*Generalized Thrackle Drawings of Non-bipartite Graphs*](https://doi.org/10.1007/s00454-008-9095-5), *Discrete & Computational Geometry* 41 (2009), Theorems 1–2, p. 120; §7, Corollary 2, p. 129; §8, p. 132 (orientation double covering as background).
 - L. Lovász, J. Pach, and M. Szegedy, [*On Conway's Thrackle Conjecture*](https://doi.org/10.1007/PL00009322), *Discrete & Computational Geometry* 18 (1997), Theorem 1.4, p. 371, and its proof in §3, pp. 372–373; §2, Lemma 2.1(ii), p. 371, and the closing remark extending it to generalized thrackles, p. 372.

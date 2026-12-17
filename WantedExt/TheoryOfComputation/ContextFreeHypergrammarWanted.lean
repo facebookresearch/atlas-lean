@@ -29,7 +29,8 @@ namespace Cslib.ContextFreeHypergrammarWanted
 
 open Cslib.Language.ContextFreeHypergrammar
 
-/-- Nonemptiness of `∃*` context-free hypergrammars is decidable in polynomial
+/-- **Nonemptiness of ∃*-context-free hypergrammars is in polynomial time.**
+Nonemptiness of `∃*` context-free hypergrammars is decidable in polynomial
 time: the decision problem `cfhgNonempty` lies in `P`.
 Source: H. Frenkel and S. Sheinvald, "Realizable and Context-Free
 Hyperlanguages", in P. Ganty and D. Della Monica (eds.), Proceedings of the
