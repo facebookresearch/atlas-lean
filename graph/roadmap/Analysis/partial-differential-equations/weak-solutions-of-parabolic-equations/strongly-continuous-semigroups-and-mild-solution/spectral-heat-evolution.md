@@ -34,7 +34,7 @@ $$
 ## Expansion
 
 - Prove that a self-adjoint operator $A$ with $\langle Av,v\rangle\le0$ for every $v\in D(A)$ is unitarily equivalent to multiplication by a measurable function $f:X\to(-\infty,0]$ on $L^2(X,\mu)$ for some $\sigma$-finite measure space $(X,\mu)$ (used without proof in Driver, 2003, Chapter 44, proof of Theorem 44.13, p. 939).
-- Prove that if $u\in C^1([0,\infty);H)$ takes values in $D(A)$ and $u'=Au$, then $\frac{d}{dt}\|u(t)\|^2=2\operatorname{Re}\langle Au(t),u(t)\rangle\le0$, so that $\|u(t)\|$ is nonincreasing (Driver, 2003, Chapter 44, proof of Theorem 44.13, p. 939).
+- Prove that if $u\in C^1([0,\infty);H)$ takes values in $D(A)$ and $u'=Au$, then $\frac{d}{dt}\|u(t)\|^2=2\operatorname{Re}\langle Au(t),u(t)\rangle\le0$ (Driver, 2003, Chapter 44, proof of Theorem 44.13, p. 939).
 - Prove that for a measurable $f:X\to(-\infty,0]$ and $u_0$ in the domain of multiplication by $f$, the map $t\mapsto e^{tf}u_0$ is differentiable from $[0,\infty)$ to $L^2(X,\mu)$ with derivative $fe^{tf}u_0$ (Driver, 2003, Chapter 44, proof of Theorem 44.13, p. 939).
 - Prove that for a measurable $f:X\to(-\infty,0]$ and every $g\in L^2(X,\mu)$, the map $t\mapsto e^{tf}g$ is continuous from $[0,\infty)$ to $L^2(X,\mu)$ (Driver, 2003, Chapter 44, proof of Theorem 44.13, p. 939).
 - Prove that for a measurable $f:X\to(-\infty,0]$ and $s,t\ge0$, multiplication by $e^{(s+t)f}$ is the composition of multiplication by $e^{sf}$ and by $e^{tf}$ (stated without proof in Driver, 2003, Chapter 44, Theorem 44.13, p. 938).
