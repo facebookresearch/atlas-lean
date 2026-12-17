@@ -22,11 +22,20 @@ The same method gives a computable map $f\colon [0,1] \to [0,1]$ with a $\Pi_2$-
 
 ## Proof depends on
 
+
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [The binary set defined by halting-forbidden words](halting-forbidden-binary-set.md)
+- [A prefix cylinder tests nonhalting](nonhalting-prefix-cylinder-test.md)
+- [The bounded-halting shift map](bounded-halting-shift-map.md)
+- [The bounded-halting shift map is computable](bounded-halting-shift-rule.md)
 
 ## Expansion
 
-First a computable map $T$ of the Cantor space $\{0,1\}^{\mathbb{N}}$ is built with an invariant closed set $A$ that is $\Pi_1$-complete, is the topological and metric attractor of $T$, carries a topologically mixing shift dynamics of positive entropy, attracts every point, and is the statistical attractor for every shift-ergodic reference measure of full support (Theorem 2). Completeness comes from encoding the complement of the halting set $\{i : M_i \text{ halts on the empty input}\}$, which is $\Pi_1$-complete, into which patterns are forbidden in $A$. Then $T$ is transported to the interval (Theorem 6): one builds a computable fat Cantor set $\mathcal{C} \subset [0,1]$ of Lebesgue measure $1/2$, a computable homeomorphism $\phi\colon \{0,1\}^{\mathbb{N}} \to \mathcal{C}$ and a computable map $f$ of $[0,1]$ preserving $\mathcal{C}$, conjugate to $T$ on $\mathcal{C}$ through $\phi$, such that Lebesgue almost every orbit accumulates only on $\mathcal{C}$ and metric or statistical attractors of $T$ are carried to attractors of $f$ of the same type. Applying this to $T$ gives $f$ and $\mathcal{A} = \phi(A)$. The construction of $T$ and the embedding theorem are prerequisites still to be added.
+Theorem 2 starts with the halting-forbidden binary set $A$, the prefix-cylinder test for nonhalting, and the computable bounded-halting shift map $T$. The remaining complexity argument establishes the $\Pi_1$ upper bound and uses the test to reduce the complement of the empty-input halting set in the closed-set representation. The dynamical argument establishes that $A$ is closed and invariant, that $T$ on $A$ is a topologically mixing shift of positive entropy, and that $A$ is the intersection of the iterated images of the whole space, so it contains every orbit's $\omega$-limit set. It also establishes that $A$ is the topological and metric attractor and is the statistical attractor for every shift-ergodic reference probability measure of full support.
+
+Theorem 6 starts with the nested interval construction of $\mathcal C\subseteq[0,1]$ and the binary coding map $\phi$. The interval steps include establishing $\lambda(\mathcal C)=1/2$, the computability of $\mathcal C$ as a closed subset of $[0,1]$, and the homeomorphism property and computability of $\phi$ in both directions. The coding must also identify the pushforward of fair Bernoulli measure with normalized Lebesgue measure on $\mathcal C$. The extension on complementary gaps gives a computable interval map $f$ that preserves $\mathcal C$ and is conjugate to $T$ there. The remaining proof shows that Lebesgue-almost every orbit accumulates only on $\mathcal C$ and that the coding transfers metric and statistical attractors to attractors of the same type.
+
+Corollary 1 applies this embedding to the symbolic construction, identifies $\mathcal A=\phi(A)$, and establishes transitivity, $\Pi_1$-completeness, and noncomputability of the unique physical measure.
 
 ## Sources
 
