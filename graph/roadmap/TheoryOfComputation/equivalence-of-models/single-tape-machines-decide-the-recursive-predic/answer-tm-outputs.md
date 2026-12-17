@@ -1,7 +1,3 @@
-# The answer machine outputs the answer of a one-cell input
+# A single step lies in the reflexive transitive closure
 
-Let $M$ be a finite multi-stack
-machine whose stack alphabets are all finite, with its input and output stack alphabets
-identified with the bits. For every non-blank cell $x$ of the single-tape emulation of $M$, the
-answer machine of $M$, started on the one-cell input $x$, halts with the one-cell output holding
-the input-bit cell for the answer read from $x$.
+Let $r$ be a binary relation on a type $\alpha$ and let $a, b \in \alpha$. If $r(a, b)$ holds, then $a$ is related to $b$ in the reflexive transitive closure of $r$.
