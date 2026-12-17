@@ -33,20 +33,18 @@ private theorem aux_prod_ne {z : ℂ} (hz : ∀ n : ℕ, z + (n : ℂ) ≠ 0) (j
     (Finset.range (j + 1)).prod (fun k => z + (k : ℂ)) ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr (fun i _ => hz i)
 
-private theorem aux_natA {n : ℕ} (j : ℕ) (hjle : j ≤ n) :
+private theorem aux_natA {n : ℕ} (j : ℕ) :
     (Nat.choose (n + 1) j : ℂ) * ((Nat.factorial j : ℂ) * ((n + 1 - j : ℕ) : ℂ)) =
       ((n + 1 : ℕ) : ℂ) * ((Nat.choose n j : ℂ) * (Nat.factorial j : ℂ)) := by
-  have _ := hjle
   have h : ((Nat.choose (n + 1) j * (n + 1 - j) : ℕ) : ℂ) =
       ((Nat.choose n j * (n + 1) : ℕ) : ℂ) :=
     congrArg Nat.cast (Nat.choose_mul_succ_eq n j).symm
   rw [Nat.cast_mul, Nat.cast_mul] at h
   linear_combination (Nat.factorial j : ℂ) * h
 
-private theorem aux_natB {n : ℕ} (i : ℕ) (hile : i ≤ n) :
+private theorem aux_natB {n : ℕ} (i : ℕ) :
     (Nat.choose (n + 1) (i + 1) : ℂ) * (Nat.factorial (i + 1) : ℂ) =
       ((n + 1 : ℕ) : ℂ) * ((Nat.choose n i : ℂ) * (Nat.factorial i : ℂ)) := by
-  have _ := hile
   have h : ((Nat.choose (n + 1) (i + 1) * (i + 1) : ℕ) : ℂ) =
       (((n + 1) * Nat.choose n i : ℕ) : ℂ) :=
     congrArg Nat.cast (Nat.add_one_mul_choose_eq n i).symm
@@ -95,11 +93,8 @@ private theorem aux_key {z : ℂ} (hz : ∀ n : ℕ, z + (n : ℂ) ≠ 0) (n : �
           (-((n + 1 : ℕ) : ℂ)) * ((-1 : ℂ) ^ i * ((Nat.choose n i : ℂ) *
             ((Nat.factorial i : ℂ) /
               (Finset.range (i + 1)).prod (fun k => z + (k : ℂ))))) := by
-        intro i hi
-        have hile : i ≤ n := by
-          have hlt : i < n + 1 := Finset.mem_range.mp hi
-          omega
-        have eB := aux_natB i hile
+        intro i _
+        have eB := aux_natB (n := n) i
         have hPi := hP i
         have hZi := hZ i
         rw [hPi, hZi, pow_succ]
@@ -129,11 +124,8 @@ private theorem aux_key {z : ℂ} (hz : ∀ n : ℕ, z + (n : ℂ) ≠ 0) (n : �
           ((n + 1 : ℕ) : ℂ) * ((-1 : ℂ) ^ j * ((Nat.choose n j : ℂ) *
             ((Nat.factorial j : ℂ) /
               (Finset.range (j + 1)).prod (fun k => z + (k : ℂ))))) := by
-        intro j hj
-        have hjle : j ≤ n := by
-          have hlt : j < n + 1 := Finset.mem_range.mp hj
-          omega
-        have eA := aux_natA j hjle
+        intro j _
+        have eA := aux_natA (n := n) j
         calc (-1 : ℂ) ^ j * ((Nat.choose (n + 1) j : ℂ) *
                 ((Nat.factorial j : ℂ) * ((((n + 1 - j : ℕ)) : ℂ) /
                   (Finset.range (j + 1)).prod (fun k => z + (k : ℂ))))) =

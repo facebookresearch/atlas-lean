@@ -1785,7 +1785,6 @@ def CrossingFree (p : List Bool) : Prop :=
 
 lemma crossingFree_of_shortest {E p s : List Bool}
     (hcross : E = p ++ [false, false, false] ++ s)
-    (hbal : BitBalanced p)
     (hmin : ∀ q t, E = q ++ [false, false, false] ++ t →
       BitBalanced q → p.length ≤ q.length) : CrossingFree p := by
   intro q t hpq hq
@@ -1810,7 +1809,7 @@ lemma exists_crossingFree_split {E : List Bool}
     rcases h with ⟨p, s, he, hp⟩
     exact ⟨p.length, p, s, rfl, he, hp⟩
   rcases Nat.find_spec hP with ⟨p, s, hlen, he, hp⟩
-  refine ⟨p, s, he, hp, crossingFree_of_shortest he hp ?_⟩
+  refine ⟨p, s, he, hp, crossingFree_of_shortest he ?_⟩
   intro q t hqt hq
   have hPQ : P q.length := ⟨q, t, rfl, hqt, hq⟩
   have hleast := Nat.find_min' hP hPQ
@@ -2063,7 +2062,7 @@ lemma firstCrossingPrefix_iff_crossingFree {p s : List Bool} :
       BitBalanced p ∧ CrossingFree p := by
   constructor
   · intro h
-    exact ⟨h.1, crossingFree_of_shortest rfl h.1 h.2.2⟩
+    exact ⟨h.1, crossingFree_of_shortest rfl h.2.2⟩
   · rintro ⟨hp, hfree⟩
     refine ⟨hp, ⟨s, rfl⟩, ?_⟩
     intro q t hqt hq
