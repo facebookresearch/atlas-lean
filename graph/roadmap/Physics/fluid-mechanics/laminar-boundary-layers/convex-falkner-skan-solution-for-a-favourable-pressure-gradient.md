@@ -10,7 +10,7 @@ A solution is **convex** if $f''(\eta) \ge 0$ for every $\eta \ge 0$. The proble
 
 ## Context
 
-For $0 < \beta < 2$, that is $\beta = 2m/(m+1)$ with $m = \beta/(2 - \beta) > 0$, this is the problem that the [Falkner–Skan similarity reduction](falkner-skan-similarity-reduction.md) obtains from Prandtl's boundary-layer equations for the accelerating outer flow $u_1x^m$; the parameters $\beta \ge 2$ come from no outer flow of that reduction, which has $m > -1$. Negative $\beta$ is the subject of [Falkner–Skan solutions for an adverse pressure gradient](falkner-skan-solutions-for-an-adverse-pressure-gradient.md).
+For $0 < \beta < 2$, that is $\beta = 2m/(m+1)$ with $m = \beta/(2 - \beta) > 0$, this is the problem that the [Falkner–Skan similarity reduction](falkner-skan-similarity-reduction.md) obtains from Prandtl's boundary-layer equations for the accelerating outer flow $u_1x^m$; the parameters $\beta \ge 2$ come from no outer flow of that reduction, which has $m > -1$. The range $-\frac12 < \beta < 0$ is the subject of [Falkner–Skan solutions for an adverse pressure gradient](falkner-skan-solutions-for-an-adverse-pressure-gradient.md).
 
 ## Depends on
 
