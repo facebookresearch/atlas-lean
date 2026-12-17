@@ -15,12 +15,19 @@ Conventions: each property is considered separately, and the input is an arbitra
 
 ## Proof depends on
 
+
 - [Adian–Rabin theorem: Markov properties of finitely presented groups are undecidable](adian-rabin-theorem.md)
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../word-problem-for-groups/novikov-unsolvable.md)
+- [Markov property of finitely presented groups](markov-property-of-fp-groups.md)
+- [Abelianness is a Markov property](abelianness-is-markov.md)
 
 ## Expansion
 
-Each listed property is a Markov property. It holds for the trivial group, and it is inherited by finitely generated subgroups, in particular by finitely presented ones: subgroups of finite, abelian, nilpotent, solvable or torsion-free groups have the same property, subgroups of free groups are free (the Nielsen–Schreier theorem), and a finitely generated subgroup of a group with solvable word problem has solvable word problem. So a finitely presented group without the property, for example a nonabelian free group of rank $2$ for finiteness, abelianness, nilpotency and solvability, the group $\mathbb{Z}/2$ for freeness and torsion-freeness, and a group with unsolvable word problem for the last property, embeds in no group with it. The Adian–Rabin theorem then applies.
+Abelianness satisfies the Markov condition by the separate abelian case. For the uniform witness argument, verify that the trivial group is finitely presented and has each of the seven properties.
+
+The subgroup-inheritance argument uses the facts that subgroups of finite, abelian, nilpotent, solvable or torsion-free groups retain the corresponding property; that subgroups of free groups are free by Nielsen–Schreier; and that finitely generated subgroups of groups with solvable word problem have solvable word problem. The last fact applies in particular to finitely presented subgroups.
+
+For the explicit negative witnesses in that argument, verify that the free group on two generators is finitely presented, infinite, nonabelian, neither nilpotent nor solvable, and that the cyclic group of order two is finitely presented, not free and not torsion-free. For solvability of the word problem, use the finitely presented group with unsolvable word problem given by Novikov–Boone. Subgroup inheritance rules out an embedding of each negative witness into any finitely presented group with the corresponding property. The positive witness and the embedding obstruction give the Markov condition, and Adian–Rabin then gives undecidability for each property separately.
 
 ## Sources
 
