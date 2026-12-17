@@ -16,8 +16,8 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Tactic.Linarith
+import MathlibExt.Analysis.Convex.QuadraticLiftCertificate
 
 /-!
 # Semidefinite relaxation for steady-state data consistency
@@ -187,26 +187,6 @@ private theorem w_dotProduct_eq (n m : ℕ)
     ((Matrix.transpose L).mulVec r) ⬝ᵥ v = r ⬝ᵥ (L.mulVec v) := by
   rw [dotProduct_comm]
   exact Matrix.dotProduct_transpose_mulVec L v r
-
-private theorem psd_trace_mul_nonneg {ι : Type*} [Fintype ι]
-    (Z X : Matrix ι ι ℝ) (hZ : Z.PosSemidef) (hX : X.PosSemidef) :
-    0 ≤ (Z * X).trace := by
-  obtain ⟨m, v, rfl⟩ := Matrix.posSemidef_iff_eq_sum_vecMulVec.mp hZ
-  rw [Finset.sum_mul, Matrix.trace_sum]
-  apply Finset.sum_nonneg
-  intro k _
-  rw [Matrix.vecMulVec_mul, Matrix.trace_vecMulVec]
-  have hsymm : X.IsSymm := hX.isHermitian.isSymm
-  have hvecMul : Matrix.vecMul (star (v k)) X = X.mulVec (v k) := by
-    rw [star_trivial]
-    ext j
-    simp only [Matrix.vecMul, dotProduct, Matrix.mulVec]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [hsymm.apply i j, mul_comm]
-  rw [hvecMul]
-  have h := hX.dotProduct_mulVec_nonneg (v k)
-  rwa [star_trivial] at h
 
 private theorem trace_vecMulVec_e1 (n : ℕ)
     (X : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
@@ -402,7 +382,7 @@ private theorem dual_certifies_infeasible (n m : ℕ)
       + Matrix.vecMulVec (e1 n) ((Matrix.transpose L).mulVec r)
       + Matrix.vecMulVec ((Matrix.transpose L).mulVec r) (e1 n)
       + Matrix.transpose L * S * L)) * X).trace :=
-    psd_trace_mul_nonneg _ _ hZ hXpsd
+    hZ.trace_mul_nonneg hXpsd
   have hW : 0 ≤ ((Matrix.transpose L).mulVec r) ⬝ᵥ (X.mulVec (e1 n)) := by
     rw [w_dotProduct_eq]
     exact dotProduct_nonneg_of_nonneg _ _ hr hLXe1
