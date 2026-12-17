@@ -12,11 +12,13 @@ import Mathlib.Algebra.Group.Even
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Defs
 import Mathlib.Data.Nat.Notation
+import MathlibExt.NumberTheory.EulerDiophantineQuadruples
 
 /-!
 # Diophantine quintuple conjecture (1)
 
 No Diophantine quintuple exists.
+UnsolvedMath record `OPG-16555`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.DiophantineQuintupleConjectureQuestion1Wanted
@@ -26,8 +28,7 @@ element of $s$ is positive and, for all $a, b \in s$ with $a < b$, the number $a
 square.
 
 Source: OPG-16555 (Diophantine quintuple conjecture) [OpenGarden]. -/
-def IsDiophantineTuple (s : Finset ℕ) : Prop :=
-  (∀ a ∈ s, 0 < a) ∧ ∀ a ∈ s, ∀ b ∈ s, a < b → IsSquare (a * b + 1)
+abbrev IsDiophantineTuple (s : Finset ℕ) : Prop := MetaMathlibExt.DiophantineMTuple s
 
 /-- **The statement that no Diophantine quintuple exists.** The proposition that no finite set of
 natural numbers with exactly five elements is a Diophantine tuple, that is, that there is no

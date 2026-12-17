@@ -302,7 +302,7 @@ theorem binSearchContains_eq_true_iff {α : Type} [LinearOrder α] {as : Array �
   rw [binSearchContains_eq_isSome, binSearch_eq_if_mem as hs k lo hi]
   simp
 
-private theorem fullRange_iff_mem {α : Type} [LinearOrder α] {as : Array α} {k : α} :
+private theorem fullRange_iff_mem {α : Type} {as : Array α} {k : α} :
     (∃ i, ∃ h : i < as.size, 0 ≤ i ∧ i ≤ as.size - 1 ∧ as[i] = k) ↔ k ∈ as := by
   rw [Array.mem_iff_getElem]
   constructor

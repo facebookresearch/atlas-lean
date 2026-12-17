@@ -46,6 +46,9 @@ theorem, so monotonicity of the extremal number gives the same asymptotic at all
   `MathlibExt.Combinatorics.SimpleGraph.ExtremalSampledOrders`, and `primePrimes_ratio_tendsto_one'`
   from `MathlibExt.NumberTheory.PrimeCounting.PrimePrimeRatio`
   (via `nth_prime_isEquivalent_mul_log`).
+
+Source: T. F. Bloom, Erdős Problems, Problem #765, https://www.erdosproblems.com/765 (status SOLVED
+(LEAN)). UnsolvedMath record UM-30007023 (`EP-765`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.GraphTheory.FourCycleExtremalAsymptoticErdosProblem765Wanted
@@ -122,9 +125,14 @@ private theorem edgeCount_monotone : Monotone edgeCount := by
   intro m n hmn
   exact_mod_cast extremalNumber_le_of_le_of_no_isolated (cycleGraph 4) hcycle hmn
 
-/-- **Asymptotic formula for the four-cycle extremal number.** For simple graphs on $n$ vertices
-with no copy of $C_4$, the greatest possible number of edges is asymptotic to $n^{3/2}/2$ as
-$n$ tends to infinity. This is Erdős Problem 765. -/
+/-- **Erdős Problem 765 on the four-cycle extremal number, as a statement.** For simple graphs on
+$n$ vertices with no copy of $C_4$, the greatest possible number of edges is asymptotic to
+$n^{3/2}/2$ as $n$ tends to infinity. This is Erdős Problem 765.
+
+Sources: I. Reiman, *Über ein Problem von K. Zarankiewicz*, Acta Math. Acad. Sci. Hungar. 9 (1958),
+269–273; W. G. Brown, *On graphs that do not contain a Thomsen graph*, Canad. Math. Bull. 9 (1966),
+281–285; P. Erdős, A. Rényi and V. T. Sós, *On a problem of graph theory*, Studia Sci. Math. Hungar.
+1 (1966), 215–235. -/
 public theorem fourCycleExtremalAsymptotic_holds : fourCycleExtremalAsymptotic := by
   let prime := Nat.nth Nat.Prime
   let p := prime ∘ prime

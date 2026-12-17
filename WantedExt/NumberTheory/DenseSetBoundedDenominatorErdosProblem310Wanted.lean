@@ -27,7 +27,7 @@ namespace MathlibExt.NumberTheory.DenseSetBoundedDenominatorErdosProblem310Wante
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #310, https://www.erdosproblems.com/310 (status PROVED
 (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980). UnsolvedMath record UM-30006821 (`EP-310`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980). UnsolvedMath record UM-30006821 (`EP-310`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `S = ∅` would give `0 = 0/1`, so the sum is required to be positive (`0 < a`). `O_α(1)` is a bound
 `B(α)` independent of `N`. Compared with the formal-conjectures statement `ErdosProblems/310.lean`

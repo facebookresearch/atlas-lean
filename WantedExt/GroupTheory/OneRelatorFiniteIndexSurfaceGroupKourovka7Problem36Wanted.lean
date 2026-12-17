@@ -18,6 +18,7 @@ compact surface?
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.GroupTheory.SurfacePresentation
 public import WantedExt.GroupTheory.OnCoherenceOfOneRelatorGroupsWanted
 
 @[expose] public section
@@ -27,7 +28,8 @@ namespace MathlibExt.GroupTheory.OneRelatorFiniteIndexSurfaceGroupKourovka7Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 7.36 (O. V.
-Mel'nikov). UnsolvedMath record UM-00700433 (`KOU-7.36`), dataset ulamai/UnsolvedMath v1.8.0.
+Mel'nikov). UnsolvedMath record UM-00700433 (`KOU-7.36`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Defined by a single defining relation is `Group.OneRelator` from
 `WantedExt/GroupTheory/OnCoherenceOfOneRelatorGroupsWanted.lean`: isomorphic to `⟨x₁, …, xₙ | r⟩`
@@ -40,19 +42,6 @@ infinite groups (the Archive's counterexamples are infinite).
 -/
 
 open MathlibExt.GroupTheory.OnCoherenceOfOneRelatorGroupsWanted
-
-/-- The fundamental group of the closed orientable surface of genus `g`:
-`⟨a₁, b₁, …, a_g, b_g | [a₁, b₁] ⋯ [a_g, b_g]⟩`, with `aᵢ = (i, false)` and `bᵢ = (i, true)`. -/
-abbrev orientableSurfaceGroup (g : ℕ) : Type :=
-  PresentedGroup ({((List.finRange g).map fun i =>
-    FreeGroup.of (i, false) * FreeGroup.of (i, true) * (FreeGroup.of (i, false))⁻¹ *
-      (FreeGroup.of (i, true))⁻¹).prod} : Set (FreeGroup (Fin g × Bool)))
-
-/-- The fundamental group of the closed non-orientable surface of genus `k`:
-`⟨c₁, …, c_k | c₁² ⋯ c_k²⟩`. -/
-abbrev nonorientableSurfaceGroup (k : ℕ) : Type :=
-  PresentedGroup ({((List.finRange k).map fun i => FreeGroup.of i ^ 2).prod} :
-    Set (FreeGroup (Fin k)))
 
 /-- Kourovka 7.36 (O. V. Mel'nikov): an infinite residually finite group all of whose subgroups
 of finite index (the group itself included) are defined by a single defining relation is free or

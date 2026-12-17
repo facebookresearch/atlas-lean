@@ -108,11 +108,13 @@ noncomputable def PeriodicGraph.shiftBufferedEquiv
   left_inv x := Subtype.ext (P.shift_neg_shift z x.1)
   right_inv x := Subtype.ext (P.shift_shift_neg z x.1)
 
+omit [Countable V] in
 @[simp] lemma PeriodicGraph.shiftBufferedEquiv_val
     (P : PeriodicGraph V) (z : Site 2) (n : Nat)
     (x : P.BufferedVertex n) :
     (P.shiftBufferedEquiv z n x : V) = P.shift z x.1 := rfl
 
+omit [Countable V] in
 lemma PeriodicGraph.shiftBufferedEquiv_adj
     (P : PeriodicGraph V) (z : Site 2) (n : Nat)
     (x y : P.BufferedVertex n) :
@@ -121,6 +123,7 @@ lemma PeriodicGraph.shiftBufferedEquiv_adj
         (P.shiftBufferedEquiv z n x) (P.shiftBufferedEquiv z n y) := by
   exact (P.shift_adj z x.1 y.1).symm
 
+omit [Countable V] in
 lemma PeriodicGraph.shift_orbitBox_subset_orbitBox
     (P : PeriodicGraph V) (z : Site 2) (n : Nat) :
     P.shift z '' (P.orbitBox n : Set V) ⊆
@@ -139,6 +142,7 @@ lemma PeriodicGraph.shift_orbitBox_subset_orbitBox
         Nat.add_le_add (hw i) (flc_vrad_le z i)
   · exact P.shift_add w z u
 
+omit [Countable V] in
 lemma PeriodicGraph.orbitBox_subset_shift_orbitBox
     (P : PeriodicGraph V) (z : Site 2) {a n : Nat}
     (h : a + flc_vrad z ≤ n) :
@@ -156,6 +160,7 @@ lemma PeriodicGraph.orbitBox_subset_shift_orbitBox
     ext i
     simp
 
+omit [Countable V] in
 lemma PeriodicGraph.bufferedRadius_add_le
     (P : PeriodicGraph V) (n c : Nat) :
     P.bufferedRadius n + c ≤ P.bufferedRadius (n + c) := by
@@ -167,6 +172,7 @@ lemma PeriodicGraph.bufferedRadius_add_le
         (Nat.succ_le_of_lt
           (P.bufferedRadius_strictMono (Nat.lt_succ_self (n + c))))
 
+omit [Countable V] in
 lemma PeriodicGraph.shiftedBuffered_subset_buffered
     (P : PeriodicGraph V) (z : Site 2) (n : Nat) :
     (P.shiftedBufferedVertices z n : Set V) ⊆
@@ -177,6 +183,7 @@ lemma PeriodicGraph.shiftedBuffered_subset_buffered
     (P.bufferedRadius_add_le n (flc_vrad z))
     (P.shift_orbitBox_subset_orbitBox z (P.bufferedRadius n) hx)
 
+omit [Countable V] in
 lemma PeriodicGraph.buffered_subset_shiftedBuffered
     (P : PeriodicGraph V) (z : Site 2) {a n : Nat}
     (h : a + flc_vrad z ≤ n) :
@@ -236,6 +243,7 @@ lemma PeriodicGraph.freeBufferedMeasure_real_multiOpen
       med_genericMultiOpenEvent t then 1 else 0) * _ = _
   rw [hrefl]
 
+omit [Countable V] in
 lemma PeriodicGraph.centered_eq_shifted_free_multiMass
     (P : PeriodicGraph V) (z : Site 2) (n : Nat)
     (t : Finset (Sym2 (P.BufferedVertex n))) (p q : Real) :
@@ -253,6 +261,25 @@ lemma PeriodicGraph.centered_eq_shifted_free_multiMass
   refine Finset.sum_congr rfl fun omega _ => ?_
   rw [med_reCfgIso_preimage (P.shiftBufferedEquiv z n) t]
 
+omit [Countable V] in
+/-- Let `V` have decidable equality, and let `0 < p < 1` and `1 ≤ q`. Let `s ⊆ s'` be finite
+vertex sets carrying graphs `Gin` and `Gout` with decidable adjacency, such that two vertices of `s`
+are adjacent in `Gin` exactly when they are adjacent in `Gout`. Let `t` be a finite set of unordered
+pairs of vertices of `s`. Then the free FK probability on `Gin` that all edges of `t` are open is at
+most the free FK probability on `Gout` that all edges of `t`, viewed as edges of `s'`, are open. -/
+private lemma free_multiMass_le_of_subset {s s' : Finset V} [Fintype s] [Fintype s']
+    {Gin : SimpleGraph s} [DecidableRel Gin.Adj] {Gout : SimpleGraph s'} [DecidableRel Gout.Adj]
+    (h : (s : Set V) ⊆ s') (hadj : ocd_AdjMatch Gin Gout (Set.inclusion h))
+    {p q : Real} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) (t : Finset (Sym2 s)) :
+    med_multiMassProb (fkProb Gin p q) t ≤
+      med_multiMassProb (fkProb Gout p q) (t.image (ocd_innerEdge (Set.inclusion h))) := by
+  have hinj := Set.inclusion_injective h
+  have hdom := bdp_free_inner_dominated_fkProb hinj hadj hp hp1 hq
+    (A := med_genericMultiOpenEvent t) (med_genericMultiOpenEvent_increasing t)
+  rw [ocd_innerRestrict_preimage_multiOpenEvent hinj t] at hdom
+  exact hdom
+
+omit [Countable V] in
 lemma PeriodicGraph.shifted_free_multiMass_le_buffered
     (P : PeriodicGraph V) (z : Site 2) (n m : Nat)
     (hsub : (P.shiftedBufferedVertices z n : Set V) ⊆
@@ -262,18 +289,9 @@ lemma PeriodicGraph.shifted_free_multiMass_le_buffered
     med_multiMassProb (fkProb (P.shiftedBufferedGraph z n) p q) t ≤
       med_multiMassProb (fkProb (P.bufferedGraph m) p q)
         (t.image (ocd_innerEdge (P.shiftedToBufferedIncl z n m hsub))) := by
-  let incl := P.shiftedToBufferedIncl z n m hsub
-  have hinj : Function.Injective incl := fun x y h =>
-    Subtype.ext (congrArg (fun v : P.BufferedVertex m => v.1) h)
-  have hadj : ocd_AdjMatch (P.shiftedBufferedGraph z n)
-      (P.bufferedGraph m) incl := by
-    intro x y
-    rfl
-  have hdom := bdp_free_inner_dominated_fkProb hinj hadj hp hp1 hq
-    (A := med_genericMultiOpenEvent t) (med_genericMultiOpenEvent_increasing t)
-  rw [ocd_innerRestrict_preimage_multiOpenEvent hinj t] at hdom
-  exact hdom
+  exact free_multiMass_le_of_subset hsub (fun _ _ => Iff.rfl) hp hp1 hq t
 
+omit [Countable V] in
 lemma PeriodicGraph.buffered_free_multiMass_le_shifted
     (P : PeriodicGraph V) (z : Site 2) (n m : Nat)
     (hsub : (P.orbitBox (P.bufferedRadius n) : Set V) ⊆
@@ -283,17 +301,7 @@ lemma PeriodicGraph.buffered_free_multiMass_le_shifted
     med_multiMassProb (fkProb (P.bufferedGraph n) p q) t ≤
       med_multiMassProb (fkProb (P.shiftedBufferedGraph z m) p q)
         (t.image (ocd_innerEdge (P.bufferedToShiftedIncl z n m hsub))) := by
-  let incl := P.bufferedToShiftedIncl z n m hsub
-  have hinj : Function.Injective incl := fun x y h =>
-    Subtype.ext (congrArg (fun v : P.ShiftedBufferedVertex z m => v.1) h)
-  have hadj : ocd_AdjMatch (P.bufferedGraph n)
-      (P.shiftedBufferedGraph z m) incl := by
-    intro x y
-    rfl
-  have hdom := bdp_free_inner_dominated_fkProb hinj hadj hp hp1 hq
-    (A := med_genericMultiOpenEvent t) (med_genericMultiOpenEvent_increasing t)
-  rw [ocd_innerRestrict_preimage_multiOpenEvent hinj t] at hdom
-  exact hdom
+  exact free_multiMass_le_of_subset hsub (fun _ _ => Iff.rfl) hp hp1 hq t
 
 /-- The free FK probability, in the translated box of index `m`, that the translates of the edges
 of `t` are all open. -/
@@ -404,6 +412,7 @@ lemma PeriodicGraph.centered_shift_le_shiftedFreeMultiMass
 
 /-! ## C. Limits of all-open probabilities -/
 
+omit [Countable V] [DecidableEq V] in
 lemma isClopen_fmu_multiOpen (T : Finset (Sym2 V)) :
     IsClopen (fmu_multiOpen T) := by
   have heq : fmu_multiOpen T = cylinder T
@@ -426,6 +435,7 @@ noncomputable def PeriodicGraph.bufferedEdgeLift
     Finset (Sym2 (P.BufferedVertex N)) :=
   T.attach.image fun e => (hT e.1 e.2).choose
 
+omit [Countable V] in
 lemma PeriodicGraph.bufferedEdgeLift_image
     (P : PeriodicGraph V) (N : Nat) (T : Finset (Sym2 V))
     (hT : ∀ e ∈ T, e ∈ Set.range (P.edgeIncl (P.bufferedRadius N))) :
@@ -555,6 +565,7 @@ lemma PeriodicGraph.freeBufferedInfiniteVolume_multiOpen_shift
   exact (ENNReal.toReal_eq_toReal_iff'
     (measure_ne_top _ _) (measure_ne_top _ _)).mp hreal
 
+omit [Countable V] in
 lemma PeriodicGraph.configTranslate_preimage_fmu_multiOpen
     (P : PeriodicGraph V) (z : Site 2) (T : Finset (Sym2 V)) :
     P.configTranslate z ⁻¹' fmu_multiOpen T =

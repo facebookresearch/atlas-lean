@@ -81,19 +81,32 @@ def wordSubmonoidHOne : Submonoid (FreeMonoid Bool) where
       · exact Or.inr ⟨ua * yWord * ub, by simp [mul_assoc]⟩
   one_mem' := Or.inl rfl
 
+/-- **$\mathfrak{H}^0$-words are $\mathfrak{H}^1$-words.** A word that is empty or begins with $x$
+and ends in $y$ is empty or ends in $y$. -/
+private theorem IsHZeroWord.isHOneWord {w : FreeMonoid Bool} (hw : IsHZeroWord w) : IsHOneWord w := by
+  rcases hw with rfl | ⟨u, rfl⟩
+  · exact Or.inl rfl
+  · exact Or.inr ⟨xWord * u, by simp [mul_assoc]⟩
+
+/-- **$x u y$ times an $\mathfrak{H}^1$-word is an $\mathfrak{H}^0$-word.** For every word $u$ and
+every word $v$ that is empty or ends in $y$, the word $x u y v$ begins with $x$ and ends in $y$. -/
+private theorem isHZeroWord_mul_of_isHOneWord (ua v : FreeMonoid Bool) (hv : IsHOneWord v) :
+    IsHZeroWord (xWord * ua * yWord * v) := by
+  rcases hv with rfl | ⟨ub, rfl⟩
+  · exact Or.inr ⟨ua, by simp [mul_assoc]⟩
+  · exact Or.inr ⟨ua * yWord * ub, by simp [mul_assoc]⟩
+
 /-- **The monoid of $\mathfrak{H}^0$-words.** This is the submonoid of the free monoid on the two
 letters $x$ and $y$ consisting of the words that are empty or begin with $x$ and end in $y$. -/
 def wordSubmonoidHZero : Submonoid (FreeMonoid Bool) where
   carrier := { w | IsHZeroWord w }
   mul_mem' := by
     intro a b ha hb
-    simp only [Set.mem_ofPred_eq, IsHZeroWord] at ha hb ⊢
+    simp only [Set.mem_ofPred_eq] at ha hb ⊢
     rcases ha with rfl | ⟨ua, rfl⟩
     · simp only [one_mul]
       exact hb
-    · rcases hb with rfl | ⟨ub, rfl⟩
-      · simp
-      · exact Or.inr ⟨ua * yWord * xWord * ub, by simp [mul_assoc]⟩
+    · exact isHZeroWord_mul_of_isHOneWord ua b hb.isHOneWord
   one_mem' := Or.inl rfl
 
 @[simp]
@@ -109,11 +122,7 @@ theorem mem_wordSubmonoidHZero_iff (w : FreeMonoid Bool) :
 theorem wordSubmonoidHZero_le_wordSubmonoidHOne :
     wordSubmonoidHZero ≤ wordSubmonoidHOne := by
   intro w hw
-  change IsHZeroWord w at hw
-  change IsHOneWord w
-  rcases hw with rfl | ⟨u, rfl⟩
-  · exact Or.inl rfl
-  · exact Or.inr ⟨xWord * u, by simp [mul_assoc]⟩
+  exact IsHZeroWord.isHOneWord hw
 
 /-- **The subalgebra $\mathfrak{H}^1$.** Let $\mathbb{Q}\langle x, y\rangle$ be the free
 associative $\mathbb{Q}$-algebra on two letters $x$ and $y$, whose monomials are the words in
@@ -220,44 +229,28 @@ theorem hoffmanBlock_mem_hZero_of_two_le (k : PNat) (hk : 2 ≤ k.val) :
 private theorem hZero_word_mul_hOne_mem (ua : FreeMonoid Bool) (v : FreeMonoid Bool)
     (hv : v ∈ wordSubmonoidHOne) :
     xWord * ua * yWord * v ∈ wordSubmonoidHZero := by
-  change IsHOneWord v at hv
-  change IsHZeroWord (xWord * ua * yWord * v)
-  rcases hv with rfl | ⟨ub, rfl⟩
-  · exact Or.inr ⟨ua, by simp [mul_assoc]⟩
-  · exact Or.inr ⟨ua * yWord * ub, by simp [mul_assoc]⟩
+  exact isHZeroWord_mul_of_isHOneWord ua v hv
 
 theorem zWord_mem_hZero (idx : Index) (h : IsHZeroIndex idx) :
     zWord idx ∈ wordSubmonoidHZero := by
   simp only [IsHZeroIndex] at h
   rcases h with hadm | hempty
-  · cases hp : idx.pnatEntries with
+  · have hadmList : IsAdmissible (idx.pnatEntries.map PNat.val) := by
+      rw [pnatEntries_val, ← Index.isAdmissible_iff]
+      exact hadm
+    cases hp : idx.pnatEntries with
     | nil =>
-      have hval := pnatEntries_val idx
-      rw [hp] at hval
-      have hempty' : idx.entries = [] := by
-        simpa using hval.symm
-      rw [Index.isAdmissible_iff, hempty'] at hadm
-      simp at hadm
+      simp [hp] at hadmList
     | cons k ks =>
       have hk2 : 2 ≤ k.val := by
-        have hadmList : IsAdmissible idx.entries :=
-          (Index.isAdmissible_iff idx).mp hadm
-        have hentries : idx.entries = k.val :: ks.map PNat.val := by
-          have hval := pnatEntries_val idx
-          rw [hp] at hval
-          simp at hval
-          exact hval.symm
-        rw [hentries] at hadmList
-        simpa [IsAdmissible] using hadmList
+        simp only [hp, List.map_cons, isAdmissible_cons_iff] at hadmList
+        exact hadmList.1
       simp only [zWord, zWordPNat, hp, List.map_cons, List.prod_cons]
       obtain ⟨u, hu⟩ := exists_hoffmanBlock_eq_xWord_mul_yWord k hk2
       rw [hu]
       exact hZero_word_mul_hOne_mem u _ (zWordPNat_mem_hOne ks)
-  · have hp : idx.pnatEntries = [] := by
-      have hval := pnatEntries_val idx
-      rw [hempty] at hval
-      simpa using hval
-    simp [zWord, zWordPNat, hp, wordSubmonoidHZero, IsHZeroWord]
+  · rw [zWord_eq_one_of_entries_eq_nil idx hempty]
+    exact wordSubmonoidHZero.one_mem
 
 private theorem mem_range_mapDomainAlgHom_iff_support_subset
     (s : Submonoid (FreeMonoid Bool)) (a : MonoidAlgebra ℚ (FreeMonoid Bool)) :

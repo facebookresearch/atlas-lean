@@ -24,7 +24,7 @@ and the proof files
 `P2M/Sol/S_WeierstrassCurve_Affine_eq_zero_of_forall_transEquiv_eq.lean`
 in https://github.com/anthropics/fermats-last-theorem
 at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -1785,7 +1785,7 @@ variable {R : Type*} [CommRing R] [IsDedekindDomain R] {K : Type*} [Field K] [Al
   [IsFractionRing R K]
 
 omit [IsDedekindDomain R] in
-private lemma isUnit_of_forall_not_mem [IsDomain R] {r : R}
+private lemma isUnit_of_forall_not_mem {r : R}
     (hr : ∀ w : HeightOneSpectrum R, r ∉ w.asIdeal)
     (w₀ : HeightOneSpectrum R) : IsUnit r := by
   by_contra hu

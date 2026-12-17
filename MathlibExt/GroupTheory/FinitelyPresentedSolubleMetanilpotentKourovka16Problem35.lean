@@ -25,7 +25,8 @@ Bludov’s presentation at the prime two gives a counterexample.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.35 (J. R. J.
-Groves). UnsolvedMath record UM-00701227 (`KOU-16.35`), dataset ulamai/UnsolvedMath v1.8.0.
+Groves). UnsolvedMath record UM-00701227 (`KOU-16.35`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 (Nilpotent-by-nilpotent)-by-finite: some normal subgroup `M` of finite index has a normal nilpotent
 subgroup `N` with `M / N` nilpotent (the reading nilpotent-by-(nilpotent-by-finite) is equivalent,
@@ -515,10 +516,10 @@ private theorem not_metanilpotent
 end
 
 /--
-**Groves's question (Kourovka 16.35) has a negative answer.** Not every finitely presented
-soluble group is (nilpotent-by-nilpotent)-by-finite: there is a finitely presented soluble group
-$G$ such that for no normal subgroup $M$ of finite index in $G$ is there a normal subgroup $N$ of
-$M$ with $N$ and $M/N$ both nilpotent.
+**Negation of Groves's question (Kourovka 16.35), as a statement.** Not every finitely presented
+soluble group is (nilpotent-by-nilpotent)-by-finite: there is a finitely presented soluble group $G$
+such that for no normal subgroup $M$ of finite index in $G$ is there a normal subgroup $N$ of $M$
+with $N$ and $M/N$ both nilpotent.
 
 Source: E. I. Khukhro and
 V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue,

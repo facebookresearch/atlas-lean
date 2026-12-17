@@ -14,7 +14,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -56,6 +56,7 @@ private noncomputable def orb (H : Subgroup G) (μH : Measure H)
     (φ : G → ℝ≥0∞) (g : G) : ℝ≥0∞ :=
   ∫⁻ x : H, φ ((x : G) * g) ∂μH
 
+omit [LocallyCompactSpace G] [SecondCountableTopology G] in
 private theorem orb_mul_left (H : Subgroup G) (μH : Measure H)
     [μH.IsMulRightInvariant] (φ : G → ℝ≥0∞) (x₀ : H) (g : G) :
     orb H μH φ ((x₀ : G) * g) = orb H μH φ g := by
@@ -67,6 +68,7 @@ private theorem orb_mul_left (H : Subgroup G) (μH : Measure H)
   rw [h]
   exact lintegral_mul_right_eq_self (fun x : H => φ ((x : G) * g)) x₀
 
+omit [LocallyCompactSpace G] [SecondCountableTopology G] in
 private theorem orb_out_mk (H : Subgroup G) (μH : Measure H)
     [μH.IsMulRightInvariant] (φ : G → ℝ≥0∞) (g : G) :
     orb H μH φ (Quotient.mk (MulAction.orbitRel H G) g).out = orb H μH φ g := by
@@ -78,6 +80,7 @@ private theorem orb_out_mk (H : Subgroup G) (μH : Measure H)
   rw [← hx₀]
   exact orb_mul_left H μH φ x₀ g
 
+omit [LocallyCompactSpace G] in
 private theorem measurable_comp_mul (H : Subgroup G) {φ : G → ℝ≥0∞}
     (hφ : Measurable φ) : Measurable fun p : G × H => φ ((p.2 : G) * p.1) := by
   apply hφ.comp
@@ -85,19 +88,23 @@ private theorem measurable_comp_mul (H : Subgroup G) {φ : G → ℝ≥0∞}
     (continuous_subtype_val.comp continuous_snd).mul continuous_fst
   exact hcont.measurable
 
+omit [LocallyCompactSpace G] [SecondCountableTopology G] in
 private theorem measurable_subtype_mul (H : Subgroup G) (g : G) :
     Measurable fun x : H => (x : G) * g :=
   (continuous_subtype_val.mul continuous_const).measurable
 
+omit [LocallyCompactSpace G] in
 private theorem measurable_orb (H : Subgroup G) (μH : Measure H) [SFinite μH]
     {φ : G → ℝ≥0∞} (hφ : Measurable φ) : Measurable (orb H μH φ) := by
   unfold orb
   exact (measurable_comp_mul H hφ).lintegral_prod_right'
 
+omit [IsTopologicalGroup G] [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 private theorem secondCountable_subgroup (H : Subgroup G) :
     SecondCountableTopology H :=
   Topology.IsInducing.subtypeVal.secondCountableTopology
 
+omit [BorelSpace G] in
 private theorem sigmaFinite_of_isClosed (H : Subgroup G)
     (hH : IsClosed (H : Set G)) (μH : Measure H) [μH.IsHaarMeasure] :
     SigmaFinite μH := by

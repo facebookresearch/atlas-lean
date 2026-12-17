@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.SolublePrimeDivisorsLinearBoundKourovka14Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.66 (A.
-Moretó). UnsolvedMath record UM-00701051 (`KOU-14.66`), dataset ulamai/UnsolvedMath v1.8.0.
+Moretó). UnsolvedMath record UM-00701051 (`KOU-14.66`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A linear bound is `|π(G)| ≤ a ν(G) + b` with absolute constants `a`, `b`; it is stated with any `m`
 bounding the number of prime divisors of every element order, which is equivalent.

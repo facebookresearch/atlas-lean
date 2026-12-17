@@ -30,7 +30,7 @@ monoidalV2.lean`,
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -835,6 +835,7 @@ lemma pullbackSection_app (U : X.Opens) :
     ((pullbackStructureModuleIso F).inv.app (F ⁻¹ᵁ U) (toUnitSection (F ⁻¹ᵁ U) 1)) = _
   rw [h2, map_localPullback]
 
+@[deprecated "Use `AlgebraicGeometry.Scheme.Hom.resLE_comp_ι`." (since := "2026-12-15")]
 lemma G_comp {U : X.Opens} {Ω : X'.Opens} (hΩ : Ω ≤ F ⁻¹ᵁ U) :
     F.resLE U Ω hΩ ≫ U.ι = Ω.ι ≫ F := Scheme.Hom.resLE_comp_ι F hΩ
 
@@ -843,7 +844,7 @@ def triv {U : X.Opens} (τ : M.restrict U.ι ≅ 𝟙_ (U : Scheme.{u}).Modules)
     ((Scheme.Modules.pullback F).obj M).restrict Ω.ι ≅ 𝟙_ (Ω : Scheme.{u}).Modules :=
   (restrictFunctorIsoPullback Ω.ι).app _ ≪≫
   (pullbackComp Ω.ι F).app M ≪≫
-  (pullbackCongr (G_comp F hΩ).symm).app M ≪≫
+  (pullbackCongr (Scheme.Hom.resLE_comp_ι F hΩ).symm).app M ≪≫
   ((pullbackComp (F.resLE U Ω hΩ) U.ι).app M).symm ≪≫
   (Scheme.Modules.pullback (F.resLE U Ω hΩ)).mapIso
     (((restrictFunctorIsoPullback U.ι).app M).symm ≪≫ τ) ≪≫
@@ -851,7 +852,7 @@ def triv {U : X.Opens} (τ : M.restrict U.ι ≅ 𝟙_ (U : Scheme.{u}).Modules)
 
 lemma V₀_eq {U : X.Opens} {Ω : X'.Opens} (hΩ : Ω ≤ F ⁻¹ᵁ U) :
     (Ω.ι ≫ F) ⁻¹ᵁ U = (F.resLE U Ω hΩ ≫ U.ι) ⁻¹ᵁ U := by
-  rw [G_comp]
+  rw [Scheme.Hom.resLE_comp_ι]
 
 lemma app_triv_sAt {U : X.Opens} (τ : M.restrict U.ι ≅ 𝟙_ (U : Scheme.{u}).Modules)
     {Ω : X'.Opens} (hΩ : Ω ≤ F ⁻¹ᵁ U) :
@@ -880,7 +881,7 @@ lemma app_triv_sAt {U : X.Opens} (τ : M.restrict U.ι ≅ 𝟙_ (U : Scheme.{u}
     (((Scheme.Modules.pullback (F.resLE U Ω hΩ)).map
       (((restrictFunctorIsoPullback U.ι).inv.app M) ≫ τ.hom)).app _
       (((pullbackComp (F.resLE U Ω hΩ) U.ι).inv.app M).app _
-        (((pullbackCongr (G_comp F hΩ).symm).hom.app M).app ((Ω.ι ≫ F) ⁻¹ᵁ U)
+        (((pullbackCongr (Scheme.Hom.resLE_comp_ι F hΩ).symm).hom.app M).app ((Ω.ι ≫ F) ⁻¹ᵁ U)
           (((pullbackComp Ω.ι F).hom.app M).app ((Ω.ι ≫ F) ⁻¹ᵁ U)
             (((restrictFunctorIsoPullback Ω.ι).hom.app _).app ((Ω.ι ≫ F) ⁻¹ᵁ U)
               (((Scheme.Modules.pullback F).obj M).presheaf.map
@@ -892,13 +893,14 @@ lemma app_triv_sAt {U : X.Opens} (τ : M.restrict U.ι ≅ 𝟙_ (U : Scheme.{u}
     restrictFunctorIsoPullback_hom_app_apply Ω.ι _ (F ⁻¹ᵁ U) (localPullback F M U sU)
   rw [hA]
   rw [pullbackComp_hom_app_localPullback Ω.ι F M U sU]
-  rw [pullbackCongr_hom_app_localPullback (G_comp F hΩ).symm M U sU]
+  rw [pullbackCongr_hom_app_localPullback (Scheme.Hom.resLE_comp_ι F hΩ).symm M U sU]
   change ((((pullbackComp (F.resLE U Ω hΩ) U.ι).inv.app M) ≫
     ((Scheme.Modules.pullback (F.resLE U Ω hΩ)).map
       (((restrictFunctorIsoPullback U.ι).inv.app M) ≫ τ.hom)) ≫
     (pullbackStructureModuleIso (F.resLE U Ω hΩ)).hom).app ((Ω.ι ≫ F) ⁻¹ᵁ U)
       (((Scheme.Modules.pullback (F.resLE U Ω hΩ ≫ U.ι)).obj M).presheaf.map
-        (eqToHom (show (Ω.ι ≫ F) ⁻¹ᵁ U = (F.resLE U Ω hΩ ≫ U.ι) ⁻¹ᵁ U by rw [G_comp])).op
+        (eqToHom (show (Ω.ι ≫ F) ⁻¹ᵁ U = (F.resLE U Ω hΩ ≫ U.ι) ⁻¹ᵁ U by
+          rw [Scheme.Hom.resLE_comp_ι])).op
         (localPullback (F.resLE U Ω hΩ ≫ U.ι) M U sU))) = _
   rw [app_map, Scheme.Modules.Hom.comp_app, Scheme.Modules.Hom.comp_app]
   refine congrArg ((𝟙_ (Ω : Scheme.{u}).Modules).presheaf.map _) ?_

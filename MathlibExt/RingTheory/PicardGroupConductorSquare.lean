@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -129,6 +129,7 @@ private theorem le_glueSubmodule_mul (u : (B ⧸ 𝔠)ˣ) :
   rw [this]
   exact sub_mem hz1 hz2
 
+omit [FaithfulSMul A B] in
 private theorem glueSubmodule_mul_inv (u : (B ⧸ 𝔠)ˣ) :
     glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) = 1 := by
   apply le_antisymm
@@ -169,6 +170,7 @@ private noncomputable def glueUnits : (B ⧸ 𝔠)ˣ →* (Submodule A B)ˣ wher
             rw [Units.mul_inv_cancel_right]
     · exact glueSubmodule_mul_le 𝔠 _ _
 
+omit [FaithfulSMul A B] in
 @[scoped simp] private theorem val_glueUnits (u : (B ⧸ 𝔠)ˣ) :
     (glueUnits h𝔠 u : Submodule A B) = glueSubmodule 𝔠 (u : B ⧸ 𝔠) := rfl
 
@@ -184,6 +186,7 @@ private noncomputable def boundaryEquiv (u : (B ⧸ 𝔠)ˣ) :
 
 local notation "𝔠A" => Ideal.comap (algebraMap A B) 𝔠
 
+omit [FaithfulSMul A B] in
 private theorem glueSubmodule_eq_span_of_eq (u : B ⧸ 𝔠) (s : Bˣ) (a : (A ⧸ 𝔠A)ˣ)
     (hu : u = Ideal.quotientMap 𝔠 (algebraMap A B) le_rfl (a : A ⧸ 𝔠A) *
       Ideal.Quotient.mk 𝔠 (s : B)) :
@@ -200,7 +203,6 @@ private theorem glueSubmodule_eq_span_of_eq (u : B ⧸ 𝔠) (s : Bˣ) (a : (A �
   constructor
   · rintro ⟨c, hc⟩
     rw [hu, ← ha₀, Ideal.quotientMap_mk] at hc
-
     have hc' : Ideal.Quotient.mk 𝔠 ((s : B) * x) =
         Ideal.Quotient.mk 𝔠 (algebraMap A B (a₁ * c)) := by
       have := congrArg (fun z => Ideal.Quotient.mk 𝔠 (algebraMap A B a₁) * z) hc
@@ -341,6 +343,7 @@ private theorem mem_smul_top_of_mem (u : (B ⧸ 𝔠)ˣ) (x : ↥(glueSubmodule 
   exact sub_mem (Submodule.smul_mem_smul hc₁mem Submodule.mem_top)
     (Submodule.smul_mem_smul hc₂mem Submodule.mem_top)
 
+omit [FaithfulSMul A B] in
 private theorem bijective_liftBaseChange_glueValue (u : (B ⧸ 𝔠)ˣ) :
     Function.Bijective ((glueValue (A := A) u).liftBaseChange (A ⧸ 𝔠A)) := by
   set M := ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠))

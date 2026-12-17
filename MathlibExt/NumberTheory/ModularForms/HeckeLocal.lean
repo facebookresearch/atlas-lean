@@ -15,7 +15,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -143,13 +143,10 @@ theorem latticeActionHom_injective (hint : HasIntegralStructure N 2) :
     Function.Injective (latticeActionHom N S) :=
   (injective_iff_map_eq_zero _).mpr fun t ht => latticeRestrict_injective N S hint t ht
 
-theorem latticeRestrictHom_surjective : Function.Surjective (latticeRestrictHom N S) :=
-  AlgHom.rangeRestrict_surjective _
-
 theorem latticeRestrictHom_bijective (hint : HasIntegralStructure N 2) :
     Function.Bijective (latticeRestrictHom N S) :=
   ⟨fun _ _ h => latticeActionHom_injective N S hint (congrArg Subtype.val h),
-    latticeRestrictHom_surjective N S⟩
+    AlgHom.rangeRestrict_surjective _⟩
 
 variable (𝒪 : Type u) [CommRing 𝒪] [IsDomain 𝒪] [IsDiscreteValuationRing 𝒪]
   [IsAdicComplete (IsLocalRing.maximalIdeal 𝒪) 𝒪]
@@ -265,7 +262,7 @@ theorem latticeBaseChange_algebraMap (a : 𝒪) :
 omit [IsDomain 𝒪] [IsDiscreteValuationRing 𝒪] in
 theorem latticeBaseChange_surjective : Function.Surjective (latticeBaseChange N S 𝒪) :=
   Algebra.TensorProduct.map_surjective _ _ Function.surjective_id
-    (latticeRestrictHom_surjective N S)
+    (AlgHom.rangeRestrict_surjective _)
 
 omit [IsDomain 𝒪] [IsDiscreteValuationRing 𝒪] in
 theorem latticeBaseChange_injective (hint : HasIntegralStructure N 2) :

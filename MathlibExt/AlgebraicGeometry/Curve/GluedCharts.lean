@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -127,7 +127,7 @@ theorem isLocalization_away_incl₀ (ht : t ≠ 0) :
   · intro x y h
     refine ⟨1, ?_⟩
     rw [RingHom.algebraMap_toAlgebra] at h
-    rw [chartIncl_injective K _ h]
+    rw [Subalgebra.inclusion_injective _ h]
 
 private theorem isLocalization_away_inclInf (ht : t ≠ 0) :
     letI := (inclInf K t).toRingHom.toAlgebra
@@ -150,7 +150,7 @@ private theorem isLocalization_away_inclInf (ht : t ≠ 0) :
   · intro x y h
     refine ⟨1, ?_⟩
     rw [RingHom.algebraMap_toAlgebra] at h
-    rw [chartIncl_injective K _ h]
+    rw [Subalgebra.inclusion_injective _ h]
 
 /-- The chart `Spec` of the chart ring of `{t}`. -/
 abbrev X₀ : Scheme.{u} := Spec (CommRingCat.of (chartRing K ({t} : Set L)))

@@ -20,7 +20,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -681,7 +681,7 @@ private theorem eq_of_mul_eq_one_of_mul_eq_one {A : Type*} [CommMonoid A] {x y z
     _ = y := by rw [hx, mul_one]
 
 private theorem exists_generators_aeval {A : Type*} [CommRing A] [Algebra R A] (a : A)
-    (M : Type*) [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
+    (M : Type*) [AddCommGroup M] [Module R M] [Module A M]
     (hfin : Module.Finite (Algebra.adjoin R ({a} : Set A)) M) :
     ∃ (p : ℕ) (e : Fin p → M), ∀ x : M, ∃ c : Fin p → R[X],
       x = ∑ i, Polynomial.aeval a (c i) • e i := by

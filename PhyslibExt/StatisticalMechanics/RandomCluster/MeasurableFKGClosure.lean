@@ -67,6 +67,7 @@ variable {E : Type*} [DecidableEq E] [Countable E]
 
 /-! ## A. Finite upward hulls -/
 
+omit [Countable E] in
 lemma isClopen_of_dependsOn_finset
     (A : Set (ConfigSpace E)) (F : Finset E)
     (hA : DependsOn A (F : Set E)) : IsClopen A := by
@@ -79,6 +80,7 @@ def finiteUpwardHull (F : Finset E) (A : Set (ConfigSpace E)) :
     Set (ConfigSpace E) :=
   {eta | ∃ omega ∈ A, ∀ e ∈ F, omega e ≤ eta e}
 
+omit [DecidableEq E] [Countable E] in
 lemma finiteUpwardHull_dependsOn
     (F : Finset E) (A : Set (ConfigSpace E)) :
     DependsOn (finiteUpwardHull F A) (F : Set E) := by
@@ -93,11 +95,13 @@ lemma finiteUpwardHull_dependsOn
       rw [← hagree e he]
       exact hle e he⟩
 
+omit [Countable E] in
 lemma finiteUpwardHull_isClopen
     (F : Finset E) (A : Set (ConfigSpace E)) :
     IsClopen (finiteUpwardHull F A) :=
   isClopen_of_dependsOn_finset _ F (finiteUpwardHull_dependsOn F A)
 
+omit [DecidableEq E] [Countable E] in
 lemma finiteUpwardHull_isIncreasing
     (F : Finset E) (A : Set (ConfigSpace E)) :
     IsIncreasing (finiteUpwardHull F A) := by
@@ -105,23 +109,20 @@ lemma finiteUpwardHull_isIncreasing
   obtain ⟨omega, homega, hle⟩ := hmem
   exact ⟨omega, homega, fun e he => (hle e he).trans (heta e)⟩
 
+omit [DecidableEq E] [Countable E] in
 lemma subset_finiteUpwardHull
     (F : Finset E) (A : Set (ConfigSpace E)) :
     A ⊆ finiteUpwardHull F A := by
   intro omega homega
   exact ⟨omega, homega, fun _ _ => le_rfl⟩
 
+omit [DecidableEq E] [Countable E] in
 lemma isClosed_Iic_config (x : ConfigSpace E) :
     IsClosed (Set.Iic x) := by
-  have heq : Set.Iic x = ⋂ e : E, (fun omega : ConfigSpace E => omega e) ⁻¹'
-      {b : Bool | b ≤ x e} := by
-    ext omega
-    simp only [Set.mem_Iic, Set.mem_iInter, Set.mem_preimage,
-      Set.mem_ofPred_eq, Pi.le_def]
-  rw [heq]
-  exact isClosed_iInter fun e =>
-    (isClosed_discrete {b : Bool | b ≤ x e}).preimage (continuous_apply e)
+  let : OrderClosedTopology Bool := ⟨isClosed_discrete _⟩
+  exact isClosed_Iic (a := x)
 
+omit [Countable E] in
 lemma finiteUpwardHull_not_mem_of_disjoint_Iic
     (F : Finset E) (A : Set (ConfigSpace E)) (x : ConfigSpace E)
     (hA : DependsOn A (F : Set E))
@@ -144,6 +145,7 @@ lemma finiteUpwardHull_not_mem_of_disjoint_Iic
 
 /-! ## B. Closed increasing sets as intersections of clopen ones -/
 
+omit [Countable E] in
 lemma exists_increasing_isClopen_superset_not_mem
     (C : Set (ConfigSpace E)) (hCclosed : IsClosed C)
     (hCinc : IsIncreasing C) {x : ConfigSpace E} (hx : x ∉ C) :
@@ -238,36 +240,33 @@ lemma exists_antitone_isClopen_isIncreasing_iInter_eq
 def configUpwardClosure (K : Set (ConfigSpace E)) : Set (ConfigSpace E) :=
   {eta | ∃ omega ∈ K, omega ≤ eta}
 
+omit [DecidableEq E] [Countable E] in
 lemma configUpwardClosure_isIncreasing (K : Set (ConfigSpace E)) :
     IsIncreasing (configUpwardClosure K) := by
   intro eta theta hle
   rintro ⟨omega, homega, homegaeta⟩
   exact ⟨omega, homega, homegaeta.trans hle⟩
 
+omit [DecidableEq E] [Countable E] in
 lemma subset_configUpwardClosure (K : Set (ConfigSpace E)) :
     K ⊆ configUpwardClosure K := by
   intro omega homega
   exact ⟨omega, homega, le_rfl⟩
 
+omit [DecidableEq E] [Countable E] in
 lemma configUpwardClosure_subset_of_isIncreasing
     {K A : Set (ConfigSpace E)} (hKA : K ⊆ A) (hA : IsIncreasing A) :
     configUpwardClosure K ⊆ A := by
   rintro eta ⟨omega, homega, hle⟩
   exact hA hle (hKA homega)
 
+omit [DecidableEq E] [Countable E] in
 lemma configOrder_isClosed :
     IsClosed {z : ConfigSpace E × ConfigSpace E | z.1 ≤ z.2} := by
-  have heq : {z : ConfigSpace E × ConfigSpace E | z.1 ≤ z.2} =
-      ⋂ e : E, (fun z : ConfigSpace E × ConfigSpace E =>
-        (z.1 e, z.2 e)) ⁻¹' {b : Bool × Bool | b.1 ≤ b.2} := by
-    ext z
-    simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_preimage, Pi.le_def]
-  rw [heq]
-  exact isClosed_iInter fun e =>
-    (isClosed_discrete {b : Bool × Bool | b.1 ≤ b.2}).preimage
-      (((continuous_apply e).comp continuous_fst).prodMk
-        ((continuous_apply e).comp continuous_snd))
+  let : OrderClosedTopology Bool := ⟨isClosed_discrete _⟩
+  exact isClosed_le_prod (α := ConfigSpace E)
 
+omit [DecidableEq E] [Countable E] in
 lemma configUpwardClosure_isCompact
     {K : Set (ConfigSpace E)} (hK : IsCompact K) :
     IsCompact (configUpwardClosure K) := by
@@ -285,6 +284,7 @@ lemma configUpwardClosure_isCompact
   rw [himage]
   exact hR.image continuous_snd
 
+omit [DecidableEq E] [Countable E] in
 lemma configUpwardClosure_isClosed
     {K : Set (ConfigSpace E)} (hK : IsCompact K) :
     IsClosed (configUpwardClosure K) :=
@@ -313,6 +313,7 @@ lemma fkg_isClosed_of_isClopen
     (fun n => hclopen (A n) (B n) (hAcl n) (hBcl n) (hAinc n) (hBinc n))
   rwa [hAeq, hBeq] at hfkg
 
+omit [DecidableEq E] in
 lemma exists_compact_subset_measureReal_lt_add
     (mu : Measure (ConfigSpace E)) [IsProbabilityMeasure mu]
     {A : Set (ConfigSpace E)} (hA : MeasurableSet A)

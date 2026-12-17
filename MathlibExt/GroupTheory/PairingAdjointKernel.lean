@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -85,7 +85,7 @@ private theorem natCard_monoidHom_units_le (G : Type*) [CommGroup G] [Finite G]
 
 section Pairing
 
-variable {P : Type*} [AddCommGroup P] [Finite P] {K : Type*} [Field K]
+variable {P : Type*} [AddCommGroup P] {K : Type*} [Field K]
   (e : P → P → Kˣ)
   (hadd₁ : ∀ x x' y, e (x + x') y = e x y * e x' y)
   (hadd₂ : ∀ x y y', e x (y + y') = e x y * e x y')
@@ -151,7 +151,7 @@ private theorem mem_pairingAnn {S : AddSubgroup P} {y : P} :
   Iff.rfl
 
 include hadd₁ hadd₂ in
-private theorem natCard_pairingAnn_mul_natCard
+private theorem natCard_pairingAnn_mul_natCard [Finite P]
     (hleft : ∀ x, (∀ y, e x y = 1) → x = 0)
     (hright : ∀ y, (∀ x, e x y = 1) → y = 0)
     (hsurj : ∀ χ : Multiplicative P →* Kˣ, ∃ y,

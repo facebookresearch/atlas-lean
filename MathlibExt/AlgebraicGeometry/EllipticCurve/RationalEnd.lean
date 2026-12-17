@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -120,10 +120,6 @@ theorem map_mem_rationalEndSubring_of_pow (W : WeierstrassCurve F) (σ : k →�
     (Affine.Point.map (W' := W) σ : AddMonoid.End (W.baseChange k).toAffine.Point) ∈
       rationalEndSubring k W :=
   Subring.subset_closure (Or.inr (isRationallyRepresented_map_of_pow k W σ q hσ))
-
-theorem one_mem_rationalEndSubring (W : WeierstrassCurve F) :
-    (1 : AddMonoid.End (W.baseChange k).toAffine.Point) ∈ rationalEndSubring k W :=
-  Subring.one_mem _
 
 theorem id_mem_rationalHomSet (W : WeierstrassCurve F) :
     (AddMonoidHom.id _ : (W.baseChange k).toAffine.Point →+ (W.baseChange k).toAffine.Point) ∈
