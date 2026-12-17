@@ -23,3 +23,5 @@ The abstract-interpretation view of program analysis: an analysis lattice relate
 - [Projection of octagons](projection-of-octagons.md)
 - [Union and intersection of octagons](union-and-intersection-of-octagons.md)
 - [Widening of octagons](widening-of-octagons.md)
+- [A path weight bounds the difference between its endpoints](dbm-path-implies-difference-bound.md)
+- [A difference-bound matrix is infeasible exactly when its graph has a negative cycle](dbm-emptiness-iff-negative-cycle.md)

@@ -11,10 +11,11 @@ With the notation of [difference-bound matrices and octagons](difference-bound-m
 
 ## Expansion
 
-This page becomes ready once these prerequisites are stated:
+The remaining proof prerequisite for part 1 is cubic-time detection of a strictly negative cycle. For a directed graph on $2N$ vertices with at most one edge per ordered pair and weights in $\mathbb{Q}$ or $\mathbb{R}$, justify detection in $O(N^3)$ time (counting arithmetic and comparisons as unit-cost operations), either by Bellman–Ford from a new vertex with a weight-$0$ edge to each original vertex or by the Floyd–Warshall diagonal test. The existing algorithm statements cover only integer weights.
 
-- satisfiability of difference constraints via negative cycles: a conjunction of constraints $x - y \le c$ over $\mathbb{Q}$ or $\mathbb{R}$ is unsatisfiable if and only if its constraint graph has a cycle of strictly negative weight (statement prerequisite of part 1);
-- detection of a cycle of strictly negative weight in a graph with $\mathbb{Q}$- or $\mathbb{R}$-valued weights in time $O(N^3)$, by Bellman–Ford from a vertex with weight-$0$ edges to all vertices or by Floyd–Warshall's diagonal test (proof prerequisite of part 1; the existing algorithm pages state integer weights).
+## Proof depends on
+
+- [A difference-bound matrix is infeasible exactly when its graph has a negative cycle](dbm-emptiness-iff-negative-cycle.md)
 
 ## Sources
 
