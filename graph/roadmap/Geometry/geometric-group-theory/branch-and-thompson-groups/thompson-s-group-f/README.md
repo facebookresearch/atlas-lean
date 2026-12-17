@@ -16,3 +16,7 @@ The pages treat the presentation, abelianization and subgroups of Thompson’s g
 - [The Diophantine problem in Thompson's groups F and T is undecidable](diophantine-problem-thompson-f-undecidable.md)
 - [Thompson's group F has a subgroup with undecidable conjugacy problem and decidable membership](thompson-f-subgroup-undecidable-conjugacy.md)
 - [Some extensions of Thompson's group F by free groups have unsolvable conjugacy problem](thompson-f-free-extensions-unsolvable-conjugacy.md)
+- [First-order interpretation with parameters](interpretation-with-parameters.md)
+- [The restricted wreath product of two infinite cyclic groups interprets arithmetic](integer-wreath-product-interprets-arithmetic.md)
+- [A finitely axiomatized essentially undecidable subtheory forces hereditary undecidability](finite-axioms-hereditary-undecidability.md)
+- [Interpretations with parameters transfer hereditary undecidability](hereditary-undecidability-transfer.md)

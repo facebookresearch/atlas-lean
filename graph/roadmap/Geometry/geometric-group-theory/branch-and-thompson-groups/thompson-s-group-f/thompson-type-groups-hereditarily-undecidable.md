@@ -8,18 +8,27 @@ The groups $F$, $T$, $V$ of Thompson are $F(1, \langle 2 \rangle, \mathbb{Z}[1/2
 
 ## Depends on
 
+
 - [Thompson's group $F$ by its standard presentation](thompson-f.md)
 - [Group](../../../../GroupTheory/group-basics/group.md)
 - [Complete theory of a first-order structure](../../../../Logic/first-order-logic/theory-of-structure.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Hereditarily Undecidable](../../../../Logic/model-theory/undecidable-theories/hereditarily-undecidable.md)
 
 ## Proof depends on
 
-None.
+
+- [The restricted wreath product of two infinite cyclic groups interprets arithmetic](integer-wreath-product-interprets-arithmetic.md)
+- [A finitely axiomatized essentially undecidable subtheory forces hereditary undecidability](finite-axioms-hereditary-undecidability.md)
+- [Interpretations with parameters transfer hereditary undecidability](hereditary-undecidability-transfer.md)
 
 ## Expansion
 
-Theorem A of the source shows that such a group $G$ interprets the arithmetic $(\mathbb{N}, +, \times)$ with parameters, by finding a definable subgroup isomorphic to $\mathbb{Z} \wr \mathbb{Z}$, which interprets the arithmetic. By Mostowski, Robinson and Tarski the theory of the arithmetic has a finitely axiomatized essentially undecidable subtheory, and a structure of finite signature that interprets the arithmetic with parameters has hereditarily undecidable theory. Theorem B adds that $F(r, \Lambda, A)$ with $\Lambda$ cyclic interprets the arithmetic without parameters. A good expansion links pages for the interpretation of arithmetic in $\mathbb{Z} \wr \mathbb{Z}$, for the existence of a finitely axiomatized essentially undecidable subtheory of arithmetic (Mostowski, Robinson and Tarski), and for the transfer of hereditary undecidability along interpretations with parameters.
+Theorem A composes the interpretation of $(\mathbb N,+,\times)$ in the restricted wreath product $\mathbb Z\wr\mathbb Z$ (Lemma 5.1) with a copy of that group definable with parameters in each eligible $G$. The interpretation in the wreath product is linked; the construction of the copy (Lemma 4.4) and the proof of its definability in $G$ (Proposition 4.5) remain separate prerequisites.
+
+For Theorem C, the linked finite-axiom criterion (Lemma 2.13) and transfer along interpretations with parameters (Lemma 6.2) account for the deductions in Proposition 6.4. The remaining arithmetic input is the existence of a finitely axiomatized essentially undecidable subtheory of the complete theory of $(\mathbb N,+,\times)$. Altınel and Muranov state it as Theorem 6.3 and refer to the proof in Mostowski, Robinson, and Tarski, Theorem 9.
+
+Theorem B is a separate parameter-free result for $F(r,\Lambda,A)$ when $\Lambda$ is nontrivial cyclic. Its remaining prerequisites are the centralizer descriptions and the definability of the domain, equality, and arithmetic operations in the endpoint-slope interpretation of Proposition 5.2.
 
 ## Sources
 
