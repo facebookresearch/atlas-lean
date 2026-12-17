@@ -1,6 +1,6 @@
 # EPR–Bohm spin-singlet correlation
 
-**Theorem.** For the two-qubit singlet state and unit vectors $\mathbf a, \mathbf b \in \mathbb{R}^3$, $\langle\psi^-|(\mathbf a\cdot\boldsymbol\sigma)\otimes(\mathbf b\cdot\boldsymbol\sigma)|\psi^-\rangle = -\mathbf a\cdot\mathbf b$: spin outcomes are perfectly anticorrelated for $\mathbf a = \mathbf b$, and suitable settings violate Bell's 1964 inequality.
+**Theorem (Bohm, Chapter 22; Nielsen and Chuang, §2.6 (not read; unverified)).** For the two-qubit singlet state and unit vectors $\mathbf a, \mathbf b \in \mathbb{R}^3$, $\langle\psi^-|(\mathbf a\cdot\boldsymbol\sigma)\otimes(\mathbf b\cdot\boldsymbol\sigma)|\psi^-\rangle = -\mathbf a\cdot\mathbf b$, giving perfect anticorrelation for $\mathbf a = \mathbf b$ and violating Bell's 1964 inequality.
 
 Setting. $\sigma_x, \sigma_y, \sigma_z$ are the Pauli matrices on $\mathbb{C}^2$ with computational basis $|0\rangle, |1\rangle$ (eigenvectors of $\sigma_z$ with eigenvalues $+1$, $-1$), $\boldsymbol\sigma = (\sigma_x, \sigma_y, \sigma_z)$, and for $\mathbf a \in \mathbb{R}^3$, $\mathbf a\cdot\boldsymbol\sigma = a_x\sigma_x + a_y\sigma_y + a_z\sigma_z$. The **singlet** is the Bell state
 

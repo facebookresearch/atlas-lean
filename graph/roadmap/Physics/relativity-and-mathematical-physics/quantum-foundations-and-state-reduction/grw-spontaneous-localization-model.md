@@ -1,6 +1,6 @@
 # Ghirardi–Rimini–Weber spontaneous localization model
 
-**Definition (GRW 1986).** The GRW model, a proposed modification of quantum mechanics rather than an established theory, adds random Gaussian localizations of width $r_C$, at rate $\lambda$ per particle, to Schrödinger evolution; the averaged state obeys a completely positive, trace-preserving master equation that suppresses macroscopic superpositions at a rate proportional to the particle number.
+**Definition (Bassi and Ghirardi, §§6.1–6.2, 6.4, 6.6).** The GRW model (a proposed modification of quantum mechanics, not an established theory) adds random Gaussian localizations of width $r_C$ at rate $\lambda$ per particle to Schrödinger evolution; the averaged state obeys a CPTP master equation suppressing macroscopic superpositions at rate $\propto N$.
 
 Setting. Density operators are positive trace-class operators of trace one, as in the finite-dimensional case of [density matrices](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md). The system consists of $N \ge 1$ distinguishable spinless particles in $\mathbb{R}^3$, with Hilbert space $\mathcal{H} = L^2(\mathbb{R}^{3N})$, position operators $\hat{\mathbf q}_1, \dots, \hat{\mathbf q}_N$ and a self-adjoint Hamiltonian $H$. The model has two parameters, a localization width $r_C > 0$ and a localization rate $\lambda > 0$ per particle, and $\hbar$ is kept explicit. For $i \in \{1, \dots, N\}$ and $\mathbf x \in \mathbb{R}^3$ the **localization operator** is the bounded positive multiplication operator
 
@@ -26,11 +26,11 @@ $$
 
 ## Depends on
 
-None.
+- [Density matrices and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
 
 ## Proof depends on
 
-None.
+- [Density matrices and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
 
 ## Informally uses
 
@@ -38,9 +38,9 @@ None.
 
 ## Remarks
 
-GRW suggested $r_C \approx 10^{-7}\,\mathrm{m}$ and $\lambda \approx 10^{-16}\,\mathrm{s}^{-1}$, so isolated microscopic particles almost never localize while macroscopic superpositions are suppressed rapidly. The model makes predictions that differ from standard quantum mechanics, for instance spontaneous heating, and experimental bounds constrain its parameters; it is stated here as a mathematical model of one of the unconventional ontologies Penrose discusses, beside the gravitational proposal built on [the Diósi–Penrose energy](diosi-penrose-gravitational-energy.md). Continuous versions (CSL) replace the jumps by a diffusion.
+Bassi and Ghirardi (§6.5) report the GRW parameter choices $r_C \approx 10^{-7}\,\mathrm{m}$ and $\lambda \approx 10^{-16}\,\mathrm{s}^{-1}$ together with the resulting spontaneous energy increase; Penrose (§29.2 (not read; unverified)) discusses GRW alongside the gravitational proposal built on [the Diósi–Penrose energy](diosi-penrose-gravitational-energy.md).
 
 ## Sources
 
-- A. Bassi and G. C. Ghirardi, "Dynamical reduction models", *Physics Reports* 379 (2003), 257–426 ([arXiv:quant-ph/0302164v2](https://arxiv.org/abs/quant-ph/0302164v2)), §§6.1–6.2 and §6.6.
+- A. Bassi and G. C. Ghirardi, "Dynamical reduction models", *Physics Reports* 379 (2003), 257–426 ([arXiv:quant-ph/0302164v2](https://arxiv.org/abs/quant-ph/0302164v2)), §§6.1–6.2, §6.4, §6.5, and §6.6.
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §29.2 (not read; unverified).

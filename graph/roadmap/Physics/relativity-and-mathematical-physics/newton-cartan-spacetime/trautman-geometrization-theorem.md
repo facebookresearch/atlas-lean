@@ -1,6 +1,6 @@
 # Trautman geometrization theorem
 
-**Theorem (Trautman 1965).** If $\varphi$ solves Poisson's equation $\nabla^a\nabla_a\varphi = 4\pi\rho$ on a Galilean spacetime, then $\widetilde\nabla_X Y = \nabla_X Y + t(X)t(Y)\operatorname{grad}\varphi$ is a torsion-free compatible connection satisfying Trautman's curvature conditions with $\widetilde R_{ab} = 4\pi\rho\, t_a t_b$, and its timelike geodesics are the Newtonian free falls.
+**Theorem (Malament, Chapter 4 (not read; unverified)).** If $\varphi$ solves $\nabla^a\nabla_a\varphi = 4\pi\rho$ on Galilean spacetime, then $\widetilde\nabla_X Y = \nabla_X Y + t(X)t(Y)\operatorname{grad}\varphi$ is a torsion-free compatible connection obeying Trautman's conditions with $\widetilde R_{ab} = 4\pi\rho\, t_a t_b$ whose timelike geodesics are Newtonian free falls.
 
 Setting. $(M, t_a, h^{ab}, \nabla)$ is a Galilean spacetime ([Aristotelian and Galilean spacetime](aristotelian-and-galilean-spacetime.md)), units have Newton's constant $G = 1$, and $\varphi, \rho : M \to \mathbb{R}$ are smooth functions with
 
@@ -44,7 +44,7 @@ for all vector fields $X, Y$, that is $\widetilde\nabla_a Y^b = \nabla_a Y^b + t
 
 ## Remarks
 
-Part 1 uses $t(\operatorname{grad}\varphi) = t_a h^{ab}\nabla_b\varphi = 0$. In part 2 the quadratic term in the difference tensor $C(X, Y) = t(X)t(Y)\operatorname{grad}\varphi$ vanishes for the same reason, and tracing gives $\widetilde R_{bd} = t_b t_d\, \nabla_a\nabla^a\varphi$. The converse direction is the [Trautman recovery theorem](trautman-recovery-theorem.md).
+The converse direction is the [Trautman recovery theorem](trautman-recovery-theorem.md).
 
 ## Sources
 

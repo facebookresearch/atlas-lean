@@ -1,6 +1,6 @@
 # ADM Hamiltonian, constraints and the vacuum Einstein equations
 
-**Theorem (Arnowitt–Deser–Misner; Dirac).** The momentum conjugate to $q_{ij}$ is $\pi^{ij} = \sqrt q\,(K^{ij} - Kq^{ij})$, the Hamiltonian is $\int_\Sigma (N\mathcal H + N^i\mathcal H_i)\,d^3x$, and Hamilton's equations with the constraints $\mathcal H = \mathcal H_i = 0$ are equivalent to the vacuum Einstein equations for the metric built from $(N, N^i, q_{ij})$.
+**Theorem (Wald, Appendix E.2 (not read; unverified)).** The conjugate momentum to $q_{ij}$ is $\pi^{ij} = \sqrt q\,(K^{ij} - Kq^{ij})$, the Hamiltonian is $\int_\Sigma (N\mathcal H + N^i\mathcal H_i)\,d^3x$, and Hamilton's equations with constraints $\mathcal H = \mathcal H_i = 0$ are equivalent to the vacuum Einstein equations for $(N, N^i, q_{ij})$.
 
 Setting. Units with $16\pi G = 1$. $\Sigma$ is a closed (compact, boundaryless) oriented three-manifold, $I \subseteq \mathbb{R}$ an open interval, and on $I \times \Sigma$ the metric $g$ is built from a lapse $N > 0$, a shift $N^i$ and Riemannian metrics $q_{ij}$ as on [ADM 3+1 decomposition of a Lorentzian metric](adm-three-plus-one-decomposition.md), whose extrinsic curvature $K_{ij}$, Levi-Civita connection $D$ and scalar curvature $R(q)$ are used below; $q = \det q_{ij}$, indices move with $q_{ij}$, and $\pi = q_{ij}\pi^{ij}$.
 
@@ -42,7 +42,7 @@ Lapse and shift are Lagrange multipliers: their variations give the constraints,
 
 ## Remarks
 
-For asymptotically flat data on a noncompact $\Sigma$ the volume integral is not differentiable in $q_{ij}$ without a boundary term at infinity; Regge and Teitelboim showed that adding the surface integral defining the ADM energy (and momentum) makes $H_{\mathrm{ADM}}$ a well-defined generator, whose value on solutions of the constraints is the ADM energy of [asymptotically flat initial data](../positive-mass-and-black-hole-stability/asymptotically-flat-initial-data-and-adm-mass.md), in the normalization fixed by $16\pi G = 1$, when $N \to 1$, $N^i \to 0$ at infinity. The constraints close under Poisson brackets in [Dirac's hypersurface-deformation algebra](dirac-hypersurface-deformation-algebra.md).
+For asymptotically flat data on a noncompact $\Sigma$, Wald (Appendix E.2 (not read; unverified)) notes that $H_{\mathrm{ADM}}$ requires a surface term at infinity giving the ADM energy of [asymptotically flat initial data](../positive-mass-and-black-hole-stability/asymptotically-flat-initial-data-and-adm-mass.md). The constraints close under Poisson brackets in [Dirac's hypersurface-deformation algebra](dirac-hypersurface-deformation-algebra.md).
 
 ## Sources
 

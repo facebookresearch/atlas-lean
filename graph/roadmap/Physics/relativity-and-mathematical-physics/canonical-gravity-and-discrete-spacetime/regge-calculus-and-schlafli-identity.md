@@ -1,6 +1,6 @@
 # Regge calculus and the Schläfli identity
 
-**Theorem (Schläfli; Regge 1961).** On a closed piecewise-flat simplicial manifold with hinge volumes $A_h$ and deficit angles $\varepsilon_h$, Schläfli's identity $\sum_h A_h\, d\varepsilon_h = 0$ holds, so the Regge action $S_R = \sum_h A_h\varepsilon_h$ is stationary in the edge lengths exactly when $\sum_h (\partial A_h/\partial \ell_e)\, \varepsilon_h = 0$ for every edge $e$.
+**Theorem (Penrose, §33.1 (not read; unverified)).** Penrose (§33.1) states that on a closed piecewise-flat simplicial manifold with hinge volumes $A_h$ and deficit angles $\varepsilon_h$, Schläfli's identity $\sum_h A_h\,d\varepsilon_h = 0$ makes $S_R = \sum_h A_h\varepsilon_h$ stationary iff $\sum_h (\partial A_h/\partial \ell_e)\,\varepsilon_h = 0$.
 
 Setting. Let $n \ge 3$ and let $\mathcal T$ be a finite simplicial complex whose underlying space is a closed (compact, boundaryless) $n$-manifold. An **edge-length assignment** is a function $\ell : \{\text{edges of } \mathcal T\} \to (0, \infty)$ such that every $n$-simplex $\sigma$ of $\mathcal T$ is isometric to a nondegenerate Euclidean simplex with those edge lengths (all Cayley–Menger determinants of $\sigma$ and of its faces have the sign of a nondegenerate simplex); these assignments form an open set $\mathcal L \subseteq (0, \infty)^{E}$, and each $\ell \in \mathcal L$ makes $\mathcal T$ a **piecewise-flat (Regge) manifold**. A **hinge** is an $(n-2)$-simplex $h$; $A_h(\ell)$ is its $(n-2)$-dimensional Euclidean volume. For an $n$-simplex $\sigma \supset h$, $\theta_{h, \sigma}(\ell) \in (0, \pi)$ is the interior dihedral angle of $\sigma$ at $h$, the angle between the two facets of $\sigma$ containing $h$. The **deficit angle** at $h$ is
 
@@ -42,7 +42,7 @@ None.
 
 ## Remarks
 
-Regge calculus is a discretization of the Einstein–Hilbert action, introduced by Regge, in which curvature is concentrated on the hinges; Cheeger, Müller and Schrader proved that, for suitable sequences of triangulations of a smooth Riemannian manifold, the curvature measures of the piecewise-flat approximations, built from the $A_h$ and $\varepsilon_h$, converge in the sense of measures to the corresponding smooth curvature measures, the scalar curvature included. Regge calculus is a computational and mathematical model; as a candidate fundamental discreteness of spacetime it is not an established physical theory. For $n = 2$ the hinges are vertices, $A_h = 1$, and $S_R = 2\pi\chi$ by the discrete Gauss–Bonnet theorem.
+Regge calculus is a discretization of the Einstein–Hilbert action concentrating curvature on hinges (Penrose, §33.1 (not read; unverified)); as a candidate fundamental discreteness of spacetime it is not an established physical theory.
 
 ## Sources
 

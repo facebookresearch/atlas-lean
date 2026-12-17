@@ -1,6 +1,6 @@
 # ADM 3+1 decomposition of a Lorentzian metric
 
-**Definition.** Given a time function with spacelike level sets and a transverse time-flow vector field, a Lorentzian metric is encoded by a positive lapse $N$, a shift $N^i$ and a Riemannian metric $q_{ij}$ on each slice, as $ds^2 = -(N^2 - N_iN^i)dt^2 + 2N_i\,dx^i dt + q_{ij}dx^idx^j$; the slices' extrinsic curvature $K_{ij}$ then obeys the Gauss–Codazzi identities.
+**Definition (Wald, §10.2 and Appendix E.2 (not read; unverified)).** Given a time function with spacelike slices and transverse flow, a Lorentzian metric is encoded by lapse $N>0$, shift $N^i$, and slice metric $q_{ij}$ as $ds^2 = -(N^2 - N_iN^i)dt^2 + 2N_i\,dx^i dt + q_{ij}dx^idx^j$, with extrinsic curvature $K_{ij}$ obeying the Gauss–Codazzi identities.
 
 Setting. $(M, g)$ is a smooth time-oriented Lorentzian four-manifold of signature $(-, +, +, +)$, $\Sigma$ a smooth three-manifold, and $t : M \to \mathbb{R}$ a smooth function whose level sets $\Sigma_s = t^{-1}(s)$ are spacelike hypersurfaces, all diffeomorphic to $\Sigma$, with $dt \neq 0$. Such $t$ exists, with Cauchy level sets and $M \cong \mathbb{R} \times \Sigma$, whenever $(M, g)$ is globally hyperbolic ([Geroch–Bernal–Sánchez splitting](../causal-hierarchy-and-einstein-cauchy-problem/geroch-bernal-sanchez-splitting-theorem.md)). Let $n$ be the future-directed unit normal to the slices, $g(n, n) = -1$, and let $\tau$ (often written $\partial_t$) be a smooth **time-flow vector field** with $dt(\tau) = 1$.
 
@@ -44,7 +44,7 @@ Setting. $(M, g)$ is a smooth time-oriented Lorentzian four-manifold of signatur
 
 ## Remarks
 
-The sign convention $K_{ij} = +\nabla_i n_j$ follows Wald; Misner, Thorne and Wheeler define $K_{ij}$ with the opposite sign. The splitting theorem gives an orthogonal splitting, that is zero shift; a nonzero shift corresponds to a time-flow field that is not normal to the slices, the coordinate freedom that the shift encodes.
+The sign convention $K_{ij} = +\nabla_i n_j$ follows Wald (§10.2 (not read; unverified)); Misner, Thorne and Wheeler (Chapter 21 (not read; unverified)) use the opposite sign. The splitting theorem gives an orthogonal splitting, that is zero shift; a nonzero shift corresponds to a time-flow field that is not normal to the slices, the coordinate freedom that the shift encodes.
 
 ## Sources
 

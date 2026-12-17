@@ -7,7 +7,7 @@ Setting. $(M, g)$ is a smooth time-oriented Lorentzian manifold of signature $(-
 1. (Conservation.) If $\gamma$ is a geodesic, $\nabla_{\dot\gamma}\dot\gamma = 0$, then $E_\xi(\dot\gamma(\lambda))$ does not depend on $\lambda$. The same holds for the momentum $p = m\dot\gamma$ of a test particle of mass $m > 0$ on a timelike geodesic, and for any affinely parametrized null geodesic.
 2. (Additivity at a decay.) If at an event $q$ a momentum $p_0 \in T_qM$ splits as $p_0 = p_1 + p_2$ (local conservation of four-momentum), then $E_\xi(p_0) = E_\xi(p_1) + E_\xi(p_2)$.
 3. (Penrose process in Kerr.) Take the Kerr metric with $M > 0$, $0 < |a| \le M$, in the conventions of [Kerr metric in Boyer–Lindquist coordinates](../../physical-cosmology/rotating-black-holes/kerr-metric-boyer-lindquist.md), with $\xi = \partial_t$ and $\psi = \partial_\phi$. At every point $q$ of the ergoregion $r_+ < r < M + \sqrt{M^2 - a^2\cos^2\theta}$ of [the Kerr ergoregion](../../physical-cosmology/rotating-black-holes/kerr-ergoregion.md), $\xi$ is spacelike, so by [negative Killing energy](../../physical-cosmology/rotating-black-holes/negative-killing-energy.md) there is a future-directed timelike $p_1 \in T_qM$ with $E_\xi(p_1) < 0$. Consequently, for every future-directed timelike $p_0 \in T_qM$ with $E_\xi(p_0) > 0$ such that $p_2 = p_0 - p_1$ is future-directed causal, part 2 gives $E_\xi(p_2) = E_\xi(p_0) - E_\xi(p_1) > E_\xi(p_0)$, and by part 1 these values are carried unchanged along the geodesics of the fragments.
-4. (Horizon bound.) On the horizon $r = r_+$, continued in ingoing Kerr coordinates, the Killing field $\chi = \xi + \Omega_H \psi$ with $\Omega_H = a/(r_+^2 + a^2)$ is null and normal to the horizon ([frame dragging around a Kerr black hole](../../physical-cosmology/rotating-black-holes/kerr-frame-dragging.md)), and it is future-directed: it is the limit, as $r \to r_+$, of the future-directed timelike tangents $\partial_t + \Omega\, \partial_\phi$ of the circular observers of that page, whose admissible angular velocities $\Omega$ tend to $\Omega_H$ (Reall, §7.3). Hence every future-directed causal $p$ at a horizon point has
+4. (Horizon bound.) On the horizon $r = r_+$, continued in ingoing Kerr coordinates, the Killing field $\chi = \xi + \Omega_H \psi$ with $\Omega_H = a/(r_+^2 + a^2)$ is null and normal to the horizon ([frame dragging around a Kerr black hole](../../physical-cosmology/rotating-black-holes/kerr-frame-dragging.md)), and is future-directed null (Brito, Cardoso and Pani, §4.3.1, equation (4.32)). Hence every future-directed causal $p$ at a horizon point has
 
     $$
     E_\xi(p) - \Omega_H\, L_\psi(p) = -g(p, \chi) \ge 0, \qquad L_\psi(p) = g(p, \psi),
@@ -32,7 +32,7 @@ Setting. $(M, g)$ is a smooth time-oriented Lorentzian manifold of signature $(-
 
 ## Sources
 
-- R. Brito, V. Cardoso and P. Pani, *Superradiance*, Lecture Notes in Physics 906, Springer, 2015 ([arXiv:1501.06570v5](https://arxiv.org/abs/1501.06570v5)), §4.3.
+- R. Brito, V. Cardoso and P. Pani, *Superradiance*, Lecture Notes in Physics 906, Springer, 2015 ([arXiv:1501.06570v5](https://arxiv.org/abs/1501.06570v5)), §4.3.1, equation (4.32).
 - R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Appendix C.3 and §12.4 (not read; unverified).
 - H. S. Reall, *Black Holes*, Cambridge Part III lecture notes (2024), §7.3 and §7.6 (not read; unverified).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §§30.6–30.7 (not read; unverified).

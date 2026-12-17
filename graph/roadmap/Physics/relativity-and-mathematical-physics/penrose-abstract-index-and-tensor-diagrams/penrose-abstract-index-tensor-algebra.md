@@ -1,6 +1,6 @@
 # Penrose abstract-index tensor algebra
 
-**Definition.** Over a finite-dimensional vector space $V$, Penrose's abstract-index algebra attaches to each tensor finite sets of upper and lower labels naming its slots; index substitution, outer product, contraction of an upper with a lower label and (anti)symmetrization are basis-free, and the labelled spaces are canonically isomorphic to the usual tensor products of $V$ and $V^*$.
+**Definition (Penrose and Rindler, Chapter 2; Wald, §2.4 (not read; unverified)).** Over a finite-dimensional vector space $V$, the abstract-index algebra attaches upper and lower slot labels to tensors with basis-free relabelling, outer product, contraction, and (anti)symmetrization, canonically isomorphic to tensor powers of $V$ and $V^*$.
 
 Setting. $k$ is a field and $V$ a finite-dimensional $k$-vector space with dual $V^*$. Fix a countably infinite set $\mathcal L$ of **labels** (Latin letters $a, b, c, \dots$ with subscripts). For disjoint finite subsets $U, D \subseteq \mathcal L$ (upper and lower labels), let
 
@@ -33,7 +33,7 @@ None.
 
 ## Remarks
 
-Penrose and Rindler define the algebra more generally, for a module over a commutative ring with labelled copies of the module, and use the same formalism for spinors. The [graphical calculus for compact closed categories](compact-closed-graphical-tensor-calculus.md) is the diagrammatic form of the same operations, with labels replaced by wires and contraction by joining wires.
+Penrose and Rindler (Chapter 2 (not read; unverified)) define the algebra more generally for a module over a commutative ring and apply the same formalism to spinors. The [graphical calculus for compact closed categories](compact-closed-graphical-tensor-calculus.md) is the diagrammatic form of the same operations, with labels replaced by wires and contraction by joining wires.
 
 ## Sources
 

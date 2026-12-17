@@ -40,9 +40,9 @@ None.
 
 ## Remarks
 
-For $n = 2$ the idempotent is $f_2 = 1 - d^{-1} e_1$. Spin-network evaluations such as [the theta network](../spin-networks-and-loop-variables/theta-network-evaluation.md) place $f_a$ on an edge labelled $a$; Penrose's binor calculus is the case $A = -1$.
+Spin-network evaluations such as [the theta network](../spin-networks-and-loop-variables/theta-network-evaluation.md) place $f_a$ on an edge labelled $a$; Penrose (§32.6 (not read; unverified)) uses the binor case $A = -1$.
 
 ## Sources
 
-- P. Fendley and V. Krushkal, "Tutte chromatic identities from the Temperley–Lieb algebra", *Geometry & Topology* 13 (2009), 709–741 ([arXiv:0711.0016v3](https://arxiv.org/abs/0711.0016v3)), §5.1, Figure 24.
+- P. Fendley and V. Krushkal, "Tutte chromatic identities from the Temperley–Lieb algebra", *Geometry & Topology* 13 (2009), 709–741 ([arXiv:0711.0016v3](https://arxiv.org/abs/0711.0016v3)), §2.2 and §5.3, equations (5.4)–(5.6) and Figure 24.
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §32.6 (not read; unverified).

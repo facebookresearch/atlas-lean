@@ -1,6 +1,6 @@
 # Bondi–Sachs mass-loss formula
 
-**Theorem (Bondi, van der Burg, Metzner and Sachs 1962).** For a vacuum spacetime admitting Bondi–Sachs coordinates near future null infinity, the Bondi mass of the cuts $u = \text{const}$ of $\mathscr{I}^+$ satisfies $dM_B/du = -\frac{1}{32\pi}\oint N_{AB}N^{AB}\, d\Omega \le 0$: gravitational radiation, measured by the news tensor, can only carry mass away.
+**Theorem (Wald, §11.2; Penrose, §19.8 (not read; unverified)).** For a vacuum spacetime in Bondi–Sachs coordinates near future null infinity $\mathscr{I}^+$, the Bondi mass of cuts $u = \text{const}$ satisfies $dM_B/du = -\frac{1}{32\pi}\oint N_{AB}N^{AB}\, d\Omega \le 0$, so gravitational radiation can only decrease mass.
 
 Setting. Units $G = c = 1$, signature $(-, +, +, +)$. $(M, g)$ solves the vacuum Einstein equation $R_{ab} = 0$ ([Einstein field equation](../../physical-cosmology/general-relativity-foundations/einstein-equation-with-matter.md) with $T = 0$, $\Lambda = 0$) in a region covered by **Bondi–Sachs coordinates** $(u, r, x^A)$, $A = 2, 3$, with $u$ a retarded time whose level sets are null hypersurfaces, $r$ an areal radius along their generators, $x^A$ coordinates on $S^2$, and
 
@@ -38,7 +38,7 @@ with equality at $u$ exactly when the news vanishes on that cut. In Bondi's axis
 
 ## Expansion
 
-This node is to be broken down. A good expansion adds pages for: asymptotically simple spacetimes and the conformal boundary $\mathscr{I}^+$ (Penrose); existence of Bondi–Sachs coordinates and the hierarchy of the vacuum Einstein equations in them (hypersurface equations for $\beta$, $U^A$, $V$, evolution equation for $h_{AB}$, supplementary conditions); the asymptotic solution yielding the expansions above, the mass-aspect evolution equation and the gauge (BMS supertranslation) behavior of $C_{AB}$; the definition of the news as a gauge-invariant tensor on $\mathscr{I}^+$; the flux formula with matter, which adds a term from $\lim r^2 T_{uu} \ge 0$; and positivity of $M_B$ (Schoen–Yau; Horowitz–Perry) together with the limit $u \to -\infty$ relating $M_B$ to the ADM mass of [asymptotically flat initial data](../positive-mass-and-black-hole-stability/asymptotically-flat-initial-data-and-adm-mass.md).
+This node is to be broken down. A good expansion adds pages for: asymptotically simple spacetimes and the conformal boundary $\mathscr{I}^+$; existence of Bondi–Sachs coordinates and the hierarchy of the vacuum Einstein equations in them (hypersurface equations for $\beta$, $U^A$, $V$, evolution equation for $h_{AB}$, supplementary conditions); the asymptotic solution yielding the expansions above, the mass-aspect evolution equation and the gauge (BMS supertranslation) behavior of $C_{AB}$; the definition of the news as a gauge-invariant tensor on $\mathscr{I}^+$; the flux formula with matter, which adds a term from $\lim r^2 T_{uu} \ge 0$; and positivity of $M_B$ together with the limit $u \to -\infty$ relating $M_B$ to the ADM mass of [asymptotically flat initial data](../positive-mass-and-black-hole-stability/asymptotically-flat-initial-data-and-adm-mass.md).
 
 ## Sources
 

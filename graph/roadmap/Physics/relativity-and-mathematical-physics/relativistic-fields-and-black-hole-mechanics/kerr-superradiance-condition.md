@@ -37,9 +37,9 @@ with the corresponding asymptotics of $u'$; the first condition says the mode is
 
 ## Remarks
 
-The radial equation is $\Delta \frac{d}{dr}\big(\Delta \frac{dR}{dr}\big) + \big(K^2 - \Delta\, \Lambda\big) R = 0$ with $K = (r^2 + a^2)\omega - am$ and a real constant $\Lambda$ determined by the angular eigenvalue $\lambda$, $a\omega$ and $m$; since $K/(r_+^2 + a^2) = \omega - m\Omega_H$ at $r = r_+$, the potential has the stated limits. $\omega$ times the right side of part 1, $\omega(\omega - m\Omega_H)|T|^2$, is, up to a positive factor, the flux of Killing energy $-T_{ab}\xi^b$ into the future horizon, which is negative in the superradiant regime $0 < \omega < m\Omega_H$: the wave extracts rotational energy from the hole, the wave analogue of the [Penrose process](killing-energy-conservation-and-penrose-process.md), and the horizon field $\chi = \partial_t + \Omega_H\partial_\phi$ is that of [frame dragging](../../physical-cosmology/rotating-black-holes/kerr-frame-dragging.md). Superradiance is the obstruction that the [decay estimates on Kerr](../positive-mass-and-black-hole-stability/linear-wave-decay-on-schwarzschild-and-kerr.md) overcome.
+Superradiant scattering in the regime $0 < \omega < m\Omega_H$ is the wave analogue of the [Penrose process](killing-energy-conservation-and-penrose-process.md), with horizon field $\chi = \partial_t + \Omega_H\partial_\phi$ as on [frame dragging](../../physical-cosmology/rotating-black-holes/kerr-frame-dragging.md), and is the obstruction overcome by the [decay estimates on Kerr](../positive-mass-and-black-hole-stability/linear-wave-decay-on-schwarzschild-and-kerr.md).
 
 ## Sources
 
-- R. Brito, V. Cardoso and P. Pani, *Superradiance*, Lecture Notes in Physics 906, Springer, 2015 ([arXiv:1501.06570v5](https://arxiv.org/abs/1501.06570v5)), §4.2 and §4.7.1.
+- R. Brito, V. Cardoso and P. Pani, *Superradiance*, Lecture Notes in Physics 906, Springer, 2015 ([arXiv:1501.06570v5](https://arxiv.org/abs/1501.06570v5)), §4.2, §4.4 (equation (4.53)), and §4.7.1 (equation (4.78)).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, London, 2004, §30.7 (not read; unverified).
