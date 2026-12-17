@@ -16,3 +16,6 @@ Finite-state machines that communicate through unbounded FIFO channels, in peer-
 - [Reachability of communicating timed processes over most topologies is undecidable](reachability-of-communicating-timed-processes.md)
 - [Mailbox systems of communicating automata](mailbox-systems-of-communicating-automata/README.md)
 - [Synchronizability of mailbox systems with accepting states is undecidable](synchronizability-of-mailbox-systems.md)
+- [FIFO automaton with empty-queue acceptance](fifo-automaton.md)
+- [Transition normal form for FIFO automata](fifo-automaton-transition-normal-form.md)
+- [Paired sending and receiving force equal channel words](three-process-channel-word-equality.md)
