@@ -6,3 +6,7 @@ Which interval points have a prescribed sequence of branch choices, and how much
 - [Inverting Lüroth itineraries and measuring their entropy](luroth-inverse-coding-and-entropy.md)
 - [Greedy dilation and the density from the endpoint orbit](endpoint-orbit-and-real-base-dilation.md)
 - [Snap-back repellors and two-branch interval maps](snap-back-repellors-and-two-branch-interval-maps/README.md)
+- [Approximation in measure by a generating algebra](generating-algebra-approximation.md)
+- [Conditional entropy vanishes along refining generators](conditional-entropy-exhaustion.md)
+- [Conditional entropy bounds the difference of partition entropy rates](partition-entropy-rate-comparison.md)
+- [A finite time join preserves the partition entropy rate](time-join-preserves-entropy-rate.md)
