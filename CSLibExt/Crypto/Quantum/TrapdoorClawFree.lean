@@ -30,8 +30,8 @@ holds by `Iff.rfl`. The other declarations move unchanged from the wanted module
 ## References
 
 * [Z. Brakerski, P. Christiano, U. Mahadev, U. Vazirani and T. Vidick, *A cryptographic test of
-  quantumness and certifiable randomness from a single quantum device* (§3, Definition 3.1 and
-  equations (3), (13) and (14))][brakerski2018cryptographic]
+  quantumness and certifiable randomness from a single quantum device* (§2.2, equation (3), p. 13;
+  §3, Definition 3.1 and equations (13) and (14), pp. 17–18)][brakerski2018cryptographic]
 -/
 
 @[expose] public section
