@@ -540,53 +540,57 @@ private theorem card_centralizer_of_bool {T : Type} [Finite T] (hT : 8 ≤ Nat.c
   rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool]
   omega
 
+/-- Let `v ≠ 0` and `r k q (r k)⁻¹ = (q.u₁, q.u₂, q.w + k ∧ v)` for every `k : U`. Let `x₁ : X`
+send every `(q.u₁, q.u₂, w)` to `(u₁', u₂', φ w)`, with `φ` injective and `u₁' ≠ q.u₁`. Then
+conjugating `q` by `r k` and by `x₁ (r k)` gives two disjoint families of at least eight
+conjugates each, so `16 |C_G(q)| ≤ |G|`. -/
+private theorem card_centralizer_wedge (q : Q) (v : U) (hv : v ≠ 0) (r : U → Q)
+    (hr : ∀ k, r k * q * (r k)⁻¹ = ⟨q.u₁, q.u₂, q.w + wedge k v⟩) (x₁ : X) (u₁' u₂' : U)
+    (φ : W → W) (hφ : Function.Injective φ)
+    (hx : ∀ w, action x₁ ⟨q.u₁, q.u₂, w⟩ = ⟨u₁', u₂', φ w⟩) (hne : u₁' ≠ q.u₁) :
+    16 * Nat.card (Subgroup.centralizer {(SemidirectProduct.inl q : Grp)}) ≤ Nat.card Grp := by
+  classical
+  let T := Finset.univ.image fun k : U => wedge k v
+  let pre : T → U := fun x => Classical.choose (Finset.mem_image.mp x.2)
+  have hpre (x : T) : wedge (pre x) v = x :=
+    (Classical.choose_spec (Finset.mem_image.mp x.2)).2
+  have hT : 8 ≤ Nat.card T := by
+    rw [Nat.card_eq_fintype_card, Fintype.card_coe]
+    exact card_image_wedge v hv
+  refine card_centralizer_of_bool hT _
+    (fun p => SemidirectProduct.inr (cond p.1 x₁ 1) * SemidirectProduct.inl (r (pre p.2))) ?_
+  rintro ⟨b, i⟩ ⟨b', i'⟩ e
+  simp only [conj_inr_inl, SemidirectProduct.inl_inj, hr] at e
+  cases b <;> cases b' <;>
+    simp only [Bool.cond_false, Bool.cond_true, map_one, MulAut.one_apply, hx, Q.mk.injEq] at e
+  · exact Prod.ext rfl (Subtype.ext (by rw [← hpre i, ← hpre i', add_left_cancel e.2.2]))
+  · exact absurd e.1.symm hne
+  · exact absurd e.1 hne
+  · exact Prod.ext rfl (Subtype.ext (by
+      rw [← hpre i, ← hpre i', add_left_cancel (hφ e.2.2)]))
+
 /-- Elements `(u₁, u₂, w)` with `u₁ ≠ u₂`: conjugate by `(k, k, 0)` and by `a`. -/
 private theorem card_centralizer_ne (q : Q) (h : q.u₁ ≠ q.u₂) :
     16 * Nat.card (Subgroup.centralizer {(SemidirectProduct.inl q : Grp)}) ≤ Nat.card Grp := by
-  classical
   have hv : q.u₁ + q.u₂ ≠ 0 := by
     rw [← show q.u₁ - q.u₂ = q.u₁ + q.u₂ by funext i; simp [sub_eq_add_neg]]
     exact sub_ne_zero.mpr h
-  let T := Finset.univ.image fun k : U => wedge k (q.u₁ + q.u₂)
-  let pre : T → U := fun x => Classical.choose (Finset.mem_image.mp x.2)
-  have hpre (x : T) : wedge (pre x) (q.u₁ + q.u₂) = x :=
-    (Classical.choose_spec (Finset.mem_image.mp x.2)).2
   have hc : (Multiplicative.ofAdd (1 : ZMod 2) : C2) ≠ 1 := by decide
-  let x : Bool → X := fun b => if b then (Multiplicative.ofAdd 1, 1) else 1
   have hconj (k : U) : (⟨k, k, 0⟩ : Q) * q * (⟨k, k, 0⟩ : Q)⁻¹ =
       ⟨q.u₁, q.u₂, q.w + wedge k (q.u₁ + q.u₂)⟩ := by
     rw [conj_Q]
     ext <;> simp [wedge, -ZMod.neg_eq_self_mod_two]
     ring
-  have hfalse (k : U) : action (x false) ((⟨k, k, 0⟩ : Q) * q * (⟨k, k, 0⟩ : Q)⁻¹) =
-      ⟨q.u₁, q.u₂, q.w + wedge k (q.u₁ + q.u₂)⟩ := by
-    simp [x, hconj]
-  have htrue (k : U) : action (x true) ((⟨k, k, 0⟩ : Q) * q * (⟨k, k, 0⟩ : Q)⁻¹) =
-      ⟨q.u₂, q.u₁, q.w + wedge k (q.u₁ + q.u₂) - wedge q.u₁ q.u₂⟩ := by
-    simp [x, hconj, action_apply, swapHom, hc, wedgeSquare_one]
-  have hT : 8 ≤ Nat.card T := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_coe]
-    exact card_image_wedge _ hv
-  refine card_centralizer_of_bool hT _
-    (fun p => SemidirectProduct.inr (x p.1) * SemidirectProduct.inl ⟨pre p.2, pre p.2, 0⟩) ?_
-  rintro ⟨b, i⟩ ⟨b', i'⟩ e
-  simp only [conj_inr_inl, SemidirectProduct.inl_inj] at e
-  cases b <;> cases b' <;> simp only [hfalse, htrue, Q.mk.injEq] at e
-  · exact Prod.ext rfl (Subtype.ext (by rw [← hpre i, ← hpre i', add_left_cancel e.2.2]))
-  · exact absurd e.1 h
-  · exact absurd e.1 (Ne.symm h)
-  · exact Prod.ext rfl (Subtype.ext (by
-      rw [← hpre i, ← hpre i', add_left_cancel (sub_left_inj.mp e.2.2)]))
+  have hswap (w : W) : action (Multiplicative.ofAdd 1, 1) ⟨q.u₁, q.u₂, w⟩ =
+      ⟨q.u₂, q.u₁, w - wedge q.u₁ q.u₂⟩ := by
+    simp [action_apply, swapHom, hc, wedgeSquare_one]
+  exact card_centralizer_wedge q (q.u₁ + q.u₂) hv (fun k => ⟨k, k, 0⟩) hconj
+    (Multiplicative.ofAdd 1, 1) q.u₂ q.u₁ (· - wedge q.u₁ q.u₂) sub_left_injective hswap
+    (Ne.symm h)
 
 /-- Elements `(u, u, w)` with `u ≠ 0`: conjugate by `(k, 0, 0)` and by `sepUnit 3`. -/
 private theorem card_centralizer_diag (q : Q) (h : q.u₁ = q.u₂) (hu : q.u₁ ≠ 0) :
     16 * Nat.card (Subgroup.centralizer {(SemidirectProduct.inl q : Grp)}) ≤ Nat.card Grp := by
-  classical
-  let T := Finset.univ.image fun k : U => wedge k q.u₂
-  let pre : T → U := fun x => Classical.choose (Finset.mem_image.mp x.2)
-  have hpre (x : T) : wedge (pre x) q.u₂ = x :=
-    (Classical.choose_spec (Finset.mem_image.mp x.2)).2
-  let x : Bool → X := fun b => if b then (1, sepUnit 3) else 1
   have hconj (k : U) : (⟨k, 0, 0⟩ : Q) * q * (⟨k, 0, 0⟩ : Q)⁻¹ =
       ⟨q.u₁, q.u₂, q.w + wedge k q.u₂⟩ := by
     rw [conj_Q]
@@ -595,25 +599,12 @@ private theorem card_centralizer_diag (q : Q) (h : q.u₁ = q.u₂) (hu : q.u₁
     intro w w' e
     have := congrArg (fun z => wedgeSquare (sepInv 3) *ᵥ z) e
     simpa [Matrix.mulVec_mulVec, ← wedgeSquare_mul, sepInv_mul_sepMat, wedgeSquare_one] using this
-  have hfalse (k : U) : action (x false) ((⟨k, 0, 0⟩ : Q) * q * (⟨k, 0, 0⟩ : Q)⁻¹) =
-      ⟨q.u₁, q.u₂, q.w + wedge k q.u₂⟩ := by
-    simp [x, hconj]
-  have htrue (k : U) : action (x true) ((⟨k, 0, 0⟩ : Q) * q * (⟨k, 0, 0⟩ : Q)⁻¹) =
-      ⟨sepMat 3 *ᵥ q.u₁, sepMat 3 *ᵥ q.u₂, wedgeSquare (sepMat 3) *ᵥ (q.w + wedge k q.u₂)⟩ := by
-    simp [x, hconj, action_apply, swapHom, sepUnit]
-  have hT : 8 ≤ Nat.card T := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_coe]
-    exact card_image_wedge _ (h ▸ hu)
-  refine card_centralizer_of_bool hT _
-    (fun p => SemidirectProduct.inr (x p.1) * SemidirectProduct.inl ⟨pre p.2, 0, 0⟩) ?_
-  rintro ⟨b, i⟩ ⟨b', i'⟩ e
-  simp only [conj_inr_inl, SemidirectProduct.inl_inj] at e
-  cases b <;> cases b' <;> simp only [hfalse, htrue, Q.mk.injEq] at e
-  · exact Prod.ext rfl (Subtype.ext (by rw [← hpre i, ← hpre i', add_left_cancel e.2.2]))
-  · exact absurd e.1.symm (sepMat_three_ne _ hu)
-  · exact absurd e.1 (sepMat_three_ne _ hu)
-  · exact Prod.ext rfl (Subtype.ext (by
-      rw [← hpre i, ← hpre i', add_left_cancel (hinjW e.2.2)]))
+  have hsep (w : W) : action (1, sepUnit 3) ⟨q.u₁, q.u₂, w⟩ =
+      ⟨sepMat 3 *ᵥ q.u₁, sepMat 3 *ᵥ q.u₂, wedgeSquare (sepMat 3) *ᵥ w⟩ := by
+    simp [action_apply, swapHom, sepUnit]
+  exact card_centralizer_wedge q q.u₂ (h ▸ hu) (fun k => ⟨k, 0, 0⟩) hconj (1, sepUnit 3)
+    (sepMat 3 *ᵥ q.u₁) (sepMat 3 *ᵥ q.u₂) (wedgeSquare (sepMat 3) *ᵥ ·) hinjW hsep
+    (sepMat_three_ne _ hu)
 
 /-- Every nontrivial element of `G` has at least sixteen conjugates. -/
 private theorem card_centralizer_le (g : Grp) (hg : g ≠ 1) :

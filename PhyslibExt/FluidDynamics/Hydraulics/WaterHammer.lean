@@ -81,6 +81,14 @@ open PhyslibExt.ClassicalMechanics.WaveEquation.Scalar
 
 /-! ## A. Mixed-partial criteria and eliminations -/
 
+/-- If `f y + c * g y = 0` for every `y` and `g` has derivative `g'` at `x`, then `f` has
+derivative `-(c * g')` at `x`. -/
+private lemma hasDerivAt_neg_const_mul_of_add_eq_zero {f g : ℝ → ℝ} {g' c x : ℝ}
+    (hg : HasDerivAt g g' x) (h : ∀ y, f y + c * g y = 0) :
+    HasDerivAt f (-(c * g')) x :=
+  (hg.const_mul c).neg.congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun y => eq_neg_of_add_eq_zero_left (h y))
+
 set_option linter.unusedVariables false in
 /-- Mixed-partial criterion for the head. For the water-hammer pair with first partials
 `ht hx qt qx`, second derivatives `hxx = ∂ₓ hx`, `qxt = ∂ₜ qx` and `qtx = ∂ₓ qt`, the head
@@ -102,52 +110,22 @@ lemma head_wave_iff_mixed {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
   have hcd : (a ^ 2 / (g * A)) * (g * A) = a ^ 2 := div_mul_cancel₀ (a ^ 2) hd
   have ha2 : (a ^ 2) ≠ 0 := pow_ne_zero 2 (ne_of_gt ha)
   have hc : (a ^ 2 / (g * A)) ≠ 0 := div_ne_zero ha2 hd
-  have hD : HasDerivAt (fun y => (g * A) * hx t y) ((g * A) * hxx t x) x :=
-    (hhxx t x).const_mul (g * A)
-  have hsum2 := (hqtx t x).add hD
-  have hzero2 : HasDerivAt ((fun y => qt t y) + (fun y => (g * A) * hx t y)) 0 x := by
-    have hfun2 : ((fun y => qt t y) + (fun y => (g * A) * hx t y)) = fun _ => 0 := by
-      funext y
-      show qt t y + (g * A) * hx t y = 0
-      exact hpde2 t y
-    rw [hfun2]
-    exact hasDerivAt_const x 0
-  have heq2 := hsum2.unique hzero2
+  have hqx : qtx t x = -((g * A) * hxx t x) :=
+    (hqtx t x).unique (hasDerivAt_neg_const_mul_of_add_eq_zero (hhxx t x) (fun y => hpde2 t y))
   have e2 : (a ^ 2 / (g * A)) * qtx t x = -(a ^ 2 * hxx t x) := by
-    have hqx : qtx t x = -((g * A) * hxx t x) := eq_neg_of_add_eq_zero_left heq2
     rw [hqx, mul_neg, ← mul_assoc, hcd]
   constructor
   · intro H
-    have hC : HasDerivAt (fun s => (a ^ 2 / (g * A)) * qx s x)
-        ((a ^ 2 / (g * A)) * qxt t x) t :=
-      (hqxt t x).const_mul (a ^ 2 / (g * A))
-    have hsum := H.add hC
-    have hzero : HasDerivAt ((fun s => ht s x) + (fun s => (a ^ 2 / (g * A)) * qx s x)) 0 t := by
-      have hfun1 : ((fun s => ht s x) + (fun s => (a ^ 2 / (g * A)) * qx s x)) = fun _ => 0 := by
-        funext s
-        show ht s x + (a ^ 2 / (g * A)) * qx s x = 0
-        exact hpde1 s x
-      rw [hfun1]
-      exact hasDerivAt_const t 0
-    have heq := hsum.unique hzero
-    have e1 : (a ^ 2 / (g * A)) * qxt t x = -(a ^ 2 * hxx t x) :=
-      eq_neg_of_add_eq_zero_right heq
+    have e1 : a ^ 2 * hxx t x = -((a ^ 2 / (g * A)) * qxt t x) :=
+      H.unique (hasDerivAt_neg_const_mul_of_add_eq_zero (hqxt t x) (fun s => hpde1 s x))
     have key : (a ^ 2 / (g * A)) * qxt t x = (a ^ 2 / (g * A)) * qtx t x := by
-      rw [e1, e2]
+      rw [e2, e1, neg_neg]
     exact mul_left_cancel₀ hc key
   · intro hmix1
     have hval : -((a ^ 2 / (g * A)) * qxt t x) = a ^ 2 * hxx t x := by
       rw [hmix1, e2, neg_neg]
-    have hfun : (fun s => ht s x) = (fun s => -((a ^ 2 / (g * A)) * qx s x)) := by
-      funext s
-      show ht s x = -((a ^ 2 / (g * A)) * qx s x)
-      exact eq_neg_of_add_eq_zero_left (hpde1 s x)
-    rw [hfun, ← hval]
-    have hC : HasDerivAt (fun s => (a ^ 2 / (g * A)) * qx s x)
-        ((a ^ 2 / (g * A)) * qxt t x) t :=
-      (hqxt t x).const_mul (a ^ 2 / (g * A))
-    have hneg := hC.neg
-    exact hneg.congr_of_eventuallyEq (Filter.Eventually.of_forall fun s => rfl)
+    rw [← hval]
+    exact hasDerivAt_neg_const_mul_of_add_eq_zero (hqxt t x) (fun s => hpde1 s x)
 
 set_option linter.unusedVariables false in
 /-- Mixed-partial criterion for the discharge. With `hxt = ∂ₜ hx`, `htx = ∂ₓ ht` and
@@ -172,39 +150,16 @@ lemma discharge_wave_iff_mixed {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 <
   have hdc : (g * A) * (a ^ 2 / (g * A)) = a ^ 2 := by
     rw [mul_comm]
     exact hcd
-  have hD : HasDerivAt (fun y => (a ^ 2 / (g * A)) * qx t y)
-      ((a ^ 2 / (g * A)) * qxx t x) x :=
-    (hqxx t x).const_mul (a ^ 2 / (g * A))
-  have hsum2 := (hhtx t x).add hD
-  have hzero2 : HasDerivAt ((fun y => ht t y) + (fun y => (a ^ 2 / (g * A)) * qx t y)) 0 x := by
-    have hfun2 : ((fun y => ht t y) + (fun y => (a ^ 2 / (g * A)) * qx t y)) = fun _ => 0 := by
-      funext y
-      show ht t y + (a ^ 2 / (g * A)) * qx t y = 0
-      exact hpde1 t y
-    rw [hfun2]
-    exact hasDerivAt_const x 0
-  have heq2 := hsum2.unique hzero2
+  have htxeq : htx t x = -((a ^ 2 / (g * A)) * qxx t x) :=
+    (hhtx t x).unique (hasDerivAt_neg_const_mul_of_add_eq_zero (hqxx t x) (fun y => hpde1 t y))
   have e2 : (g * A) * htx t x = -(a ^ 2 * qxx t x) := by
-    have htxeq : htx t x = -((a ^ 2 / (g * A)) * qxx t x) :=
-      eq_neg_of_add_eq_zero_left heq2
     rw [htxeq, mul_neg, ← mul_assoc, hdc]
   constructor
   · intro H
-    have hC : HasDerivAt (fun s => (g * A) * hx s x) ((g * A) * hxt t x) t :=
-      (hhxt t x).const_mul (g * A)
-    have hsum := H.add hC
-    have hzero : HasDerivAt ((fun s => qt s x) + (fun s => (g * A) * hx s x)) 0 t := by
-      have hfun1 : ((fun s => qt s x) + (fun s => (g * A) * hx s x)) = fun _ => 0 := by
-        funext s
-        show qt s x + (g * A) * hx s x = 0
-        exact hpde2 s x
-      rw [hfun1]
-      exact hasDerivAt_const t 0
-    have heq := hsum.unique hzero
-    have e1 : (g * A) * hxt t x = -(a ^ 2 * qxx t x) :=
-      eq_neg_of_add_eq_zero_right heq
+    have e1 : a ^ 2 * qxx t x = -((g * A) * hxt t x) :=
+      H.unique (hasDerivAt_neg_const_mul_of_add_eq_zero (hhxt t x) (fun s => hpde2 s x))
     have key : (g * A) * hxt t x = (g * A) * htx t x := by
-      rw [e1, e2]
+      rw [e2, e1, neg_neg]
     have key2 : a ^ 2 * hxt t x = a ^ 2 * htx t x := by
       calc a ^ 2 * hxt t x
           = (a ^ 2 / (g * A)) * ((g * A) * hxt t x) := by rw [← mul_assoc, hcd]
@@ -214,15 +169,8 @@ lemma discharge_wave_iff_mixed {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 <
   · intro hmix1
     have hval : -((g * A) * hxt t x) = a ^ 2 * qxx t x := by
       rw [hmix1, e2, neg_neg]
-    have hfun : (fun s => qt s x) = (fun s => -((g * A) * hx s x)) := by
-      funext s
-      show qt s x = -((g * A) * hx s x)
-      exact eq_neg_of_add_eq_zero_left (hpde2 s x)
-    rw [hfun, ← hval]
-    have hC : HasDerivAt (fun s => (g * A) * hx s x) ((g * A) * hxt t x) t :=
-      (hhxt t x).const_mul (g * A)
-    have hneg := hC.neg
-    exact hneg.congr_of_eventuallyEq (Filter.Eventually.of_forall fun s => rfl)
+    rw [← hval]
+    exact hasDerivAt_neg_const_mul_of_add_eq_zero (hhxt t x) (fun s => hpde2 s x)
 
 /-- Head wave equation: eliminating `q` from the water-hammer pair, under the second
 derivatives `hxx = ∂ₓ hx`, `qxt = ∂ₜ qx`, `qtx = ∂ₓ qt` and the mixed-partial equality
@@ -270,6 +218,28 @@ private lemma smul_toLp_const (c v : ℝ) :
 
 /-! ## B. Physlib wave-equation maps -/
 
+/-- Let `φ` be a scalar field with slice derivatives `φt = ∂ₜ φ` and `φx = ∂ₓ φ`, and with
+`φxx = ∂ₓ φx`, everywhere. If `∂ₜ φt = a² φxx` everywhere, then the transported field
+satisfies Physlib's `ClassicalMechanics.WaveEquation` at `d = 1` with speed `a`, at every
+instant and point. -/
+private lemma waveEquation_scalarWaveField {a : ℝ} {φ φt φx φxx : ℝ → ℝ → ℝ}
+    (hφt : ∀ t x, HasDerivAt (fun s => φ s x) (φt t x) t)
+    (hφx : ∀ t x, HasDerivAt (fun y => φ t y) (φx t x) x)
+    (hφxx : ∀ t x, HasDerivAt (fun y => φx t y) (φxx t x) x)
+    (hφtt : ∀ t x, HasDerivAt (fun s => φt s x) (a ^ 2 * φxx t x) t) :
+    ∀ (t : Time) (x : Space 1), ClassicalMechanics.WaveEquation (scalarWaveField φ) t x a := by
+  intro t x
+  have hL : Δᵥ (scalarWaveField φ t) x = WithLp.toLp 2 (fun _ => φxx t.val (x 0)) :=
+    laplacianVec_scalarWaveField (φ := φ) (φx := φx) (φxx := φxx) t x
+      (fun y => hφx t.val y) (hφxx t.val (x 0))
+  have hT : ∂ₜ (fun t => (∂ₜ (fun t => scalarWaveField φ t x) t)) t =
+      WithLp.toLp 2 (fun _ => a ^ 2 * φxx t.val (x 0)) :=
+    deriv_deriv_scalarWaveField (φ := φ) (φt := φt) (φtt := fun t x => a ^ 2 * φxx t x) t x
+      (fun s => hφt s (x 0)) (hφtt t.val (x 0))
+  show a ^ 2 • Δᵥ (scalarWaveField φ t) x -
+      ∂ₜ (fun t => (∂ₜ (fun t => scalarWaveField φ t x) t)) t = 0
+  rw [hL, hT, smul_toLp_const, sub_self]
+
 /-- Under the hypotheses of `head_wave`, the transported head satisfies Physlib's
 `ClassicalMechanics.WaveEquation` at `d = 1` with speed `a`, at every instant and point. -/
 lemma waveEquation_head {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
@@ -284,20 +254,9 @@ lemma waveEquation_head {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A)
     (hqxt : ∀ t x, HasDerivAt (fun s => qx s x) (qxt t x) t)
     (hqtx : ∀ t x, HasDerivAt (fun y => qt t y) (qtx t x) x)
     (hmix : ∀ t x, qxt t x = qtx t x) :
-    ∀ (t : Time) (x : Space 1), ClassicalMechanics.WaveEquation (scalarWaveField h) t x a := by
-  intro t x
-  have hL : Δᵥ (scalarWaveField h t) x = WithLp.toLp 2 (fun _ => hxx t.val (x 0)) :=
-    laplacianVec_scalarWaveField (φ := h) (φx := hx) (φxx := hxx) t x
-      (fun y => hhx t.val y) (hhxx t.val (x 0))
-  have htt : HasDerivAt (fun s => ht s (x 0)) (a ^ 2 * hxx t.val (x 0)) t.val :=
-    head_wave ha hg hA hht hqt hhx hqx hpde1 hpde2 hhxx hqxt hqtx hmix t.val (x 0)
-  have hT : ∂ₜ (fun t => (∂ₜ (fun t => scalarWaveField h t x) t)) t =
-      WithLp.toLp 2 (fun _ => a ^ 2 * hxx t.val (x 0)) :=
-    deriv_deriv_scalarWaveField (φ := h) (φt := ht) (φtt := fun t x => a ^ 2 * hxx t x) t x
-      (fun s => hht s (x 0)) htt
-  show a ^ 2 • Δᵥ (scalarWaveField h t) x -
-      ∂ₜ (fun t => (∂ₜ (fun t => scalarWaveField h t x) t)) t = 0
-  rw [hL, hT, smul_toLp_const, sub_self]
+    ∀ (t : Time) (x : Space 1), ClassicalMechanics.WaveEquation (scalarWaveField h) t x a :=
+  waveEquation_scalarWaveField hht hhx hhxx
+    (head_wave ha hg hA hht hqt hhx hqx hpde1 hpde2 hhxx hqxt hqtx hmix)
 
 /-- Under the hypotheses of `discharge_wave`, the transported discharge satisfies Physlib's
 `ClassicalMechanics.WaveEquation` at `d = 1` with speed `a`, at every instant and point. -/
@@ -313,19 +272,8 @@ lemma waveEquation_discharge {a g A : ℝ} (ha : 0 < a) (hg : 0 < g) (hA : 0 < A
     (hhxt : ∀ t x, HasDerivAt (fun s => hx s x) (hxt t x) t)
     (hhtx : ∀ t x, HasDerivAt (fun y => ht t y) (htx t x) x)
     (hmix : ∀ t x, hxt t x = htx t x) :
-    ∀ (t : Time) (x : Space 1), ClassicalMechanics.WaveEquation (scalarWaveField q) t x a := by
-  intro t x
-  have hL : Δᵥ (scalarWaveField q t) x = WithLp.toLp 2 (fun _ => qxx t.val (x 0)) :=
-    laplacianVec_scalarWaveField (φ := q) (φx := qx) (φxx := qxx) t x
-      (fun y => hqx t.val y) (hqxx t.val (x 0))
-  have htt : HasDerivAt (fun s => qt s (x 0)) (a ^ 2 * qxx t.val (x 0)) t.val :=
-    discharge_wave ha hg hA hht hqt hhx hqx hpde1 hpde2 hqxx hhxt hhtx hmix t.val (x 0)
-  have hT : ∂ₜ (fun t => (∂ₜ (fun t => scalarWaveField q t x) t)) t =
-      WithLp.toLp 2 (fun _ => a ^ 2 * qxx t.val (x 0)) :=
-    deriv_deriv_scalarWaveField (φ := q) (φt := qt) (φtt := fun t x => a ^ 2 * qxx t x) t x
-      (fun s => hqt s (x 0)) htt
-  show a ^ 2 • Δᵥ (scalarWaveField q t) x -
-      ∂ₜ (fun t => (∂ₜ (fun t => scalarWaveField q t x) t)) t = 0
-  rw [hL, hT, smul_toLp_const, sub_self]
+    ∀ (t : Time) (x : Space 1), ClassicalMechanics.WaveEquation (scalarWaveField q) t x a :=
+  waveEquation_scalarWaveField hqt hqx hqxx
+    (discharge_wave ha hg hA hht hqt hhx hqx hpde1 hpde2 hqxx hhxt hhtx hmix)
 
 end FluidDynamics.WaterHammer

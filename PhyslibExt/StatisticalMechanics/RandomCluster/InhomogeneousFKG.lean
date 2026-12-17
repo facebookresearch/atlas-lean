@@ -62,6 +62,7 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-! ## A. Log-supermodularity of the weight -/
 
+omit [DecidableEq V] in
 /-- The inhomogeneous Bernoulli edge product is log-modular. -/
 lemma edgeProductW_logModular (pf : Sym2 V → ℝ)
     (a b : ConfigSpace (Sym2 V)) :

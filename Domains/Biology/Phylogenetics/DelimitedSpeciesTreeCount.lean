@@ -62,11 +62,6 @@ rooted binary tree whose leaves are labelled bijectively by those blocks. -/
 def DelimitedSpeciesTree {α : Type*} [DecidableEq α] (X : Finset α) : Type _ :=
   Σ P : Finpartition X, RootedBinaryTree P.parts
 
-private theorem parts_disjoint {α : Type*} [DecidableEq α] {X : Finset α}
-    (P : Finpartition X) {u v : Finset α} (hu : u ∈ P.parts) (hv : v ∈ P.parts)
-    (huv : u ≠ v) : Disjoint u v :=
-  P.disjoint.disjoint_of_ne hu hv huv
-
 private theorem part_erase_ne_empty {α : Type*} [DecidableEq α] {Y : Finset α} {a : α}
     (P : Finpartition (insert a Y)) (hmem : {a} ∉ P.parts) :
     (P.part a).erase a ≠ ∅ := by
@@ -100,18 +95,10 @@ private theorem part_erase_notMem_erase {α : Type*} [DecidableEq α] {Y : Finse
     (P.part a).erase a ∉ P.parts.erase (P.part a) := by
   have ht_mem : P.part a ∈ P.parts :=
     P.part_mem.mpr (Finset.mem_insert_self a Y)
-  have hne := part_erase_ne_empty P hmem
   intro h
   rw [Finset.mem_erase] at h
-  have hdisj : Disjoint ((P.part a).erase a) (P.part a) :=
-    parts_disjoint P h.2 ht_mem h.1
-  have hsub : (P.part a).erase a ⊆ P.part a := Finset.erase_subset _ _
-  apply hne
-  ext x
-  simp only [Finset.notMem_empty, Finset.mem_erase, iff_false]
-  intro hx
-  exact Finset.disjoint_left.mp hdisj (Finset.mem_erase.mpr hx)
-    (hsub (Finset.mem_erase.mpr hx))
+  obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.mpr (part_erase_ne_empty P hmem)
+  exact h.1 (P.eq_of_mem_parts h.2 ht_mem hx (Finset.mem_of_mem_erase hx))
 
 private def eraseSingleton {α : Type*} [DecidableEq α] {Y : Finset α} {a : α}
     (ha : a ∉ Y) (P : Finpartition (insert a Y)) (hmem : {a} ∈ P.parts) :
@@ -179,6 +166,35 @@ private def singEquiv {α : Type*} [DecidableEq α] {Y : Finset α} {a : α} {k 
     change (insert {a} Q.val.parts).erase {a} = Q.val.parts
     exact Finset.erase_insert (singleton_notMem ha Q.val)
 
+/-- Let `y` lie in exactly one member of a family `s` of finsets, and let `t ∈ s`. If a finset
+`t'` contains `y` exactly when `t` does, then `y` lies in exactly one member of the family
+`insert t' (s.erase t)` obtained by replacing `t` with `t'`. -/
+private theorem existsUnique_mem_insert_erase {α : Type*} [DecidableEq α]
+    {s : Finset (Finset α)} {t t' : Finset α} {y : α} (ht : t ∈ s)
+    (hex : ∃! u, u ∈ s ∧ y ∈ u) (hiff : y ∈ t' ↔ y ∈ t) :
+    ∃! u, u ∈ insert t' (s.erase t) ∧ y ∈ u := by
+  refine existsUnique_of_exists_of_unique ?_ ?_
+  · by_cases hyt : y ∈ t
+    · exact ⟨t', Finset.mem_insert_self _ _, hiff.mpr hyt⟩
+    · obtain ⟨u, hu_mem, hu_y⟩ := hex.exists
+      have hut : u ≠ t := by
+        rintro rfl
+        exact hyt hu_y
+      exact ⟨u, Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨hut, hu_mem⟩), hu_y⟩
+  · -- `y` cannot lie both in `t'` and in a member of `s.erase t`
+    have hmixed : ∀ v ∈ s.erase t, y ∈ v → y ∉ t' := by
+      intro v hv hyv hyt'
+      rw [Finset.mem_erase] at hv
+      exact hv.1 (hex.unique ⟨hv.2, hyv⟩ ⟨ht, hiff.mp hyt'⟩)
+    rintro v₁ v₂ ⟨hv₁, hyv₁⟩ ⟨hv₂, hyv₂⟩
+    rw [Finset.mem_insert] at hv₁ hv₂
+    rcases hv₁ with rfl | hv₁ <;> rcases hv₂ with rfl | hv₂
+    · rfl
+    · exact absurd hyv₁ (hmixed v₂ hv₂ hyv₂)
+    · exact absurd hyv₂ (hmixed v₁ hv₁ hyv₁)
+    · exact hex.unique ⟨(Finset.mem_erase.mp hv₁).2, hyv₁⟩
+        ⟨(Finset.mem_erase.mp hv₂).2, hyv₂⟩
+
 private def detachPart {α : Type*} [DecidableEq α] {Y : Finset α} {a : α} (ha : a ∉ Y)
     (P : Finpartition (insert a Y)) (hmem : {a} ∉ P.parts) : Finpartition Y :=
   have ht_mem : P.part a ∈ P.parts := P.part_mem.mpr (Finset.mem_insert_self a Y)
@@ -207,45 +223,13 @@ private def detachPart {α : Type*} [DecidableEq α] {Y : Finset α} {a : α} (h
           exact P.eq_of_mem_parts hp.2 ht_mem hxp hat
         · exact hxS)
     (fun y hy => by
-      have hyS : y ∈ insert a Y := Finset.mem_insert_of_mem hy
-      have hex := P.existsUnique_mem hyS
-      obtain ⟨u, hu_mem, hu_y⟩ := hex.exists
-      by_cases huv : u = P.part a
-      · subst huv
-        have hya : y ≠ a := by
-          intro hya
-          rw [hya] at hy
-          exact ha hy
-        have hyE : y ∈ (P.part a).erase a := Finset.mem_erase.mpr ⟨hya, hu_y⟩
-        refine existsUnique_of_exists_of_unique
-          ⟨(P.part a).erase a, Finset.mem_insert_self _ _, hyE⟩ ?_
-        intro t1 t2 ht1 ht2
-        rw [Finset.mem_insert] at ht1 ht2
-        rcases ht1.1 with rfl | ht1m
-        · rcases ht2.1 with rfl | ht2m
-          · rfl
-          · exfalso
-            rw [Finset.mem_erase] at ht2m
-            exact ht2m.1 (hex.unique ⟨ht2m.2, ht2.2⟩ ⟨hu_mem, hu_y⟩)
-        · rw [Finset.mem_erase] at ht1m
-          exfalso
-          exact ht1m.1 (hex.unique ⟨ht1m.2, ht1.2⟩ ⟨hu_mem, hu_y⟩)
-      · have huE : u ∈ P.parts.erase (P.part a) :=
-          Finset.mem_erase.mpr ⟨huv, hu_mem⟩
-        refine existsUnique_of_exists_of_unique
-          ⟨u, Finset.mem_insert_of_mem huE, hu_y⟩ ?_
-        intro t1 t2 ht1 ht2
-        rw [Finset.mem_insert] at ht1 ht2
-        rcases ht1.1 with rfl | ht1m
-        · exfalso
-          exact huv (hex.unique ⟨ht_mem, (Finset.mem_erase.mp ht1.2).2⟩
-            ⟨hu_mem, hu_y⟩).symm
-        · rcases ht2.1 with rfl | ht2m
-          · exfalso
-            exact huv (hex.unique ⟨ht_mem, (Finset.mem_erase.mp ht2.2).2⟩
-              ⟨hu_mem, hu_y⟩).symm
-          · rw [Finset.mem_erase] at ht1m ht2m
-            exact hex.unique ⟨ht1m.2, ht1.2⟩ ⟨ht2m.2, ht2.2⟩)
+      have hya : y ≠ a := by
+        rintro rfl
+        exact ha hy
+      refine existsUnique_mem_insert_erase ht_mem
+        (P.existsUnique_mem (Finset.mem_insert_of_mem hy)) ?_
+      rw [Finset.mem_erase]
+      exact and_iff_right hya)
     (fun h => by
       rw [Finset.mem_insert] at h
       rcases h with h | h
@@ -266,15 +250,10 @@ private theorem card_detachPart {α : Type*} [DecidableEq α] {Y : Finset α} {a
 private theorem insertBlock_notMem_erase {α : Type*} [DecidableEq α] {Y : Finset α}
     {a : α} (Q : Finpartition Y) (B : Finset α) (hB : B ∈ Q.parts) :
     insert a B ∉ Q.parts.erase B := by
-  have hBne : B ≠ ∅ := Q.ne_empty hB
   intro h
   rw [Finset.mem_erase] at h
-  have hdisj : Disjoint (insert a B) B := parts_disjoint Q h.2 hB h.1
-  apply hBne
-  ext x
-  simp only [Finset.notMem_empty, iff_false]
-  intro hx
-  exact Finset.disjoint_left.mp hdisj (Finset.mem_insert_of_mem hx) hx
+  obtain ⟨x, hx⟩ := Q.nonempty_of_mem_parts hB
+  exact h.1 (Q.eq_of_mem_parts h.2 hB (Finset.mem_insert_of_mem hx) hx)
 
 private def attachPart {α : Type*} [DecidableEq α] {Y : Finset α} {a : α} (ha : a ∉ Y)
     (Q : Finpartition Y) (B : Finset α) (hB : B ∈ Q.parts) :
@@ -310,52 +289,12 @@ private def attachPart {α : Type*} [DecidableEq α] {Y : Finset α} {a : α} (h
         · exfalso
           rw [Finset.mem_erase] at ht1m
           exact ha (Q.subset ht1m.2 ht1.2)
-      · have hex := Q.existsUnique_mem hx
-        obtain ⟨u, hu_mem, hu_x⟩ := hex.exists
-        by_cases huv : u = B
-        · rw [huv] at hu_x
-          refine existsUnique_of_exists_of_unique
-            ⟨insert a B, Finset.mem_insert_self _ _,
-              Finset.mem_insert_of_mem hu_x⟩ ?_
-          intro t1 t2 ht1 ht2
-          rw [Finset.mem_insert] at ht1 ht2
-          rcases ht1.1 with rfl | ht1m
-          · rcases ht2.1 with rfl | ht2m
-            · rfl
-            · exfalso
-              have hxAB := ht1.2
-              rw [Finset.mem_insert] at hxAB
-              rcases hxAB with hxa2 | hxB
-              · rw [hxa2] at hx
-                exact ha hx
-              · rw [Finset.mem_erase] at ht2m
-                exact ht2m.1 (hex.unique ⟨hB, hxB⟩ ⟨ht2m.2, ht2.2⟩).symm
-          · exfalso
-            rw [Finset.mem_erase] at ht1m
-            exact ht1m.1 (hex.unique ⟨ht1m.2, ht1.2⟩ ⟨hB, hu_x⟩)
-        · have huE : u ∈ Q.parts.erase B := Finset.mem_erase.mpr ⟨huv, hu_mem⟩
-          refine existsUnique_of_exists_of_unique
-            ⟨u, Finset.mem_insert_of_mem huE, hu_x⟩ ?_
-          intro t1 t2 ht1 ht2
-          rw [Finset.mem_insert] at ht1 ht2
-          rcases ht1.1 with rfl | ht1m
-          · exfalso
-            have hxAB := ht1.2
-            rw [Finset.mem_insert] at hxAB
-            rcases hxAB with hxa2 | hxB
-            · rw [hxa2] at hx
-              exact ha hx
-            · exact huv (hex.unique ⟨hB, hxB⟩ ⟨hu_mem, hu_x⟩).symm
-          · rcases ht2.1 with rfl | ht2m
-            · exfalso
-              have hxAB := ht2.2
-              rw [Finset.mem_insert] at hxAB
-              rcases hxAB with hxa2 | hxB
-              · rw [hxa2] at hx
-                exact ha hx
-              · exact huv (hex.unique ⟨hB, hxB⟩ ⟨hu_mem, hu_x⟩).symm
-            · rw [Finset.mem_erase] at ht1m ht2m
-              exact hex.unique ⟨ht1m.2, ht1.2⟩ ⟨ht2m.2, ht2.2⟩)
+      · have hxa : x ≠ a := by
+          rintro rfl
+          exact ha hx
+        refine existsUnique_mem_insert_erase hB (Q.existsUnique_mem hx) ?_
+        rw [Finset.mem_insert]
+        exact or_iff_right hxa)
     (fun h => by
       rw [Finset.mem_insert] at h
       rcases h with h | h
