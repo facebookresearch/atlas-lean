@@ -14,11 +14,18 @@ Its vertical derivative tends to $h(x)$ at the boundary from above. The logarith
 
 ## Proof depends on
 
+
 - [Zero-frequency condition for inward Neumann data](zero-frequency-condition-for-inward-neumann-data.md): Ivrii imposes (5.3.24) in the zero-flux construction; it is not needed merely for the logarithmic integral to exist for rapidly decreasing data.
+- [Normalized Poisson kernel for the upper half-plane](half-plane-poisson-kernel.md)
+- [Pointwise boundary recovery by Poisson convolution](half-plane-poisson-boundary-limit.md)
 
 ## Expansion
 
-Attach the raw inverse-transform identity stated before (5.3.19), its convolution normalization in (5.3.19), and the boundary-limit argument of Remark 5.3.4, p. 200; the calculation of the raw inverse is left to the reader.
+Attach the evaluation of the raw inverse Fourier integral for $y>0$ and $x\in\mathbb R$ in the convention of Definition 5.1.1(b):
+
+$$\int_{\mathbb R}e^{-y|\xi|}e^{ix\xi}\,d\xi=\frac{2y}{x^2+y^2}.$$
+
+Section 5.3.3 states this identity immediately before (5.3.19), p. 200, without carrying out the calculation. The raw inverse has no prefactor; the factor $1/(2\pi)$ belongs to the convolution normalization.
 
 ## Sources
 

@@ -8,3 +8,6 @@ These pages cover the tangential Fourier modes of the upper half-plane Robin pro
 - [Zero-frequency condition for inward Neumann data](zero-frequency-condition-for-inward-neumann-data.md)
 - [Logarithmic potential for inward Neumann data](logarithmic-potential-for-inward-neumann-data.md)
 - [Total inward flux and horizontal logarithmic growth](total-inward-flux-and-horizontal-logarithmic-growth.md)
+- [Normalized Poisson kernel for the upper half-plane](half-plane-poisson-kernel.md)
+- [The half-plane Poisson kernel has unit mass](half-plane-poisson-kernel-unit-mass.md)
+- [Pointwise boundary recovery by Poisson convolution](half-plane-poisson-boundary-limit.md)
