@@ -38,8 +38,8 @@ open scoped BigOperators Pointwise
 
 An **H-polyhedron** `P(A, b)` (`hPolyhedron`, defined in
 `MathlibExt.Combinatorics.HPolyhedronRecessionCone`) is rational
-(`IsRationalPolyhedron`) for rational data and a polytope (`IsPolytope`) when
-bounded. The **polyhedral cone** (`polyhedralCone`) is defined in
+(`IsRationalPolyhedron`, also defined there) for rational data and a polytope
+(`IsPolytope`) when bounded. The **polyhedral cone** (`polyhedralCone`) is defined in
 `MathlibExt.Combinatorics.HPolyhedronRecessionCone`. The **finitely generated
 cone** (`fgCone`) spanned by a finite set `R` is the set of nonnegative linear
 combinations of members of `R`. The **recession cone** (`recessionCone`) and the
@@ -47,17 +47,6 @@ combinations of members of `R`. The **recession cone** (`recessionCone`) and the
 `MathlibExt.Combinatorics.HPolyhedronRecessionCone`; a polyhedron is **pointed**
 (`IsPointed`) when the lineality space is `{0}`.
 -/
-
-/-- **Rational polyhedron.** The pair `(A, b)` defining the H-polyhedron `P(A, b)` is
-rational when the constraint matrix `A` and the right-hand side `b` have rational entries;
-this is a property of the pair, not of the set `P(A, b)`.
-
-Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
-§7.1; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
-def IsRationalPolyhedron {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
-    (b : Fin m → ℝ) : Prop :=
-  ∃ (Aq : Matrix (Fin m) (Fin n) ℚ) (bq : Fin m → ℚ),
-    A = Aq.map Rat.cast ∧ b = fun i => (bq i : ℝ)
 
 /-- **Polytope.** An H-polyhedron is a polytope when it is bounded.
 

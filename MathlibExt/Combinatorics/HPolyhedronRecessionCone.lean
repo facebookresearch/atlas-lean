@@ -17,7 +17,9 @@ import Mathlib
 # Recession cone and lineality space of an H-polyhedron
 
 `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.hPolyhedron` is the set
-of vectors satisfying finitely many componentwise affine inequalities.
+of vectors satisfying finitely many componentwise affine inequalities, and
+`MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.IsRationalPolyhedron` says
+that its data have rational entries.
 `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.polyhedralCone` is the
 homogeneous case. `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.recessionCone`
 contains directions preserving a set along every nonnegative ray, and
@@ -66,6 +68,17 @@ theorem hPolyhedron_empty {n : ℕ} (A : Matrix (Fin 0) (Fin n) ℝ)
     (b : Fin 0 → ℝ) : hPolyhedron A b = Set.univ := by
   ext x
   simp [hPolyhedron]
+
+/-- **Rational polyhedron.** The pair `(A, b)` defining the H-polyhedron `P(A, b)` is
+rational when the constraint matrix `A` and the right-hand side `b` have rational entries;
+this is a property of the pair, not of the set `P(A, b)`.
+
+Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
+§7.1; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
+def IsRationalPolyhedron {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : Fin m → ℝ) : Prop :=
+  ∃ (Aq : Matrix (Fin m) (Fin n) ℚ) (bq : Fin m → ℚ),
+    A = Aq.map Rat.cast ∧ b = fun i => (bq i : ℝ)
 
 /-- **Polyhedral cone.** The polyhedral cone cut out by a real `m × n` matrix
 `A` is the H-polyhedron `P(A, 0) = {x : A x ≤ 0}`.
