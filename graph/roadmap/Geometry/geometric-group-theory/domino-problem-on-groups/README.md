@@ -11,3 +11,8 @@ The pages describe tilings of finitely generated groups by local rules and compa
 - [The domino problem of (G × Z) * H is hard for the jump of the word problem of G](domino-problem-hard-for-word-problem-jump.md)
 - [A finitely generated virtually nilpotent group has decidable domino problem exactly when it is virtually free](domino-problem-polynomial-growth.md)
 - [Every infinite finitely generated branch group has an SFT with no computable configuration](branch-groups-sft-nonzero-medvedev-degree.md)
+- [Thick ends in groups that are not virtually free](non-virtually-free-groups-have-thick-ends.md)
+- [Thick ends are preserved by passage to finite-index subgroups](finite-index-invariance-of-thick-ends.md)
+- [A ray avoiding powers from a central cyclic subgroup](central-cyclic-subgroup-avoiding-ray.md)
+- [Undecidability of the domino problem passes from a finitely generated subgroup to the group](domino-problem-undecidable-of-subgroup.md)
+- [A central element of infinite order and a transverse ray imply undecidability of the domino problem](domino-problem-undecidable-central-element.md)
