@@ -55,12 +55,12 @@ environment can produce, alone, every feasible outcome.
 
 In the source, $\langle P \rangle$ is the distribution of posterior beliefs induced from the
 common prior by observing the signals in $P$, and outcomes are compared by the Blackwell order.
-Here the outcomes form an arbitrary type `T`, and `τ' ≤ τ` is read as "`τ` is at least as
-informative as `τ'`" (in the source's notation, $\tau \succeq \tau'$). The definitions make no
+Here the outcomes form an arbitrary type `T`, and `τ' ≤ τ` reads as `τ` being at least as
+informative as `τ'` (in the source's notation, $\tau \succeq \tau'$). The definitions make no
 assumption on $\langle \cdot \rangle$. The main result assumes the two properties that the source's
 model has (§2.1, p. 304): $\langle \cdot \rangle$ is monotone, and each sender can choose a null
-signal. On a partially ordered `T`, `τ' < τ` (that is, `τ' ≤ τ` and `τ' ≠ τ`) reads "`τ` is
-strictly more informative than `τ'`".
+signal. On a partially ordered `T`, `τ' < τ` (that is, `τ' ≤ τ` and `τ' ≠ τ`) reads as `τ` being
+strictly more informative than `τ'`.
 
 A profile is a function `π : ι → S` with `π i ∈ Π i` for every sender `i`; its outcome is that of
 its set of signals, `Set.range π`. The others' signals in a profile `π` against sender `i` are
