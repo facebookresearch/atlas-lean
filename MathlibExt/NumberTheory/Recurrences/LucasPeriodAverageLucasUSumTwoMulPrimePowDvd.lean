@@ -23,7 +23,8 @@ Let $U$ be the Lucas sequence with integer parameters $P$ and $Q \ne 0$, let $\e
 let $e \ge 1$ with $\ell^e \mid P$, $\ell^{e+1} \nmid P$ and $Q \equiv -1 \pmod{\ell^{e+1}}$. Then
 $P - Q - 1$ is divisible by $\ell^e$ and not by $\ell^{e+1}$, and $\ell^i$ divides
 $U_1 + \cdots + U_{2m\ell^i}$ for all $m, i \ge 0$. Křížek and Somer state this for an odd prime
-$\ell$, a nondegenerate pair $(P, Q)$ and $m, i \ge 1$ (Lemma 2.1).
+$\ell$, a nondegenerate pair $(P, Q)$ with $P \ne 0$ and $P - Q - 1 \ne 0$, and $m, i \ge 1$
+(Lemma 2.1).
 
 ## Implementation notes
 
@@ -130,7 +131,8 @@ is empty and equals $0$.
 
 Source: [M. Křížek and L. Somer, *Period Lengths Modulo n and Average of Terms of Second Order
 Linear Recurrences* (Lemma 2.1, p. 21)][krizek2024periodlengths], which is stated there for an
-odd prime $\ell$, a nondegenerate pair $(P, Q)$ and $m, i \ge 1$. -/
+odd prime $\ell$, a nondegenerate pair $(P, Q)$ with $P \ne 0$ and $P - Q - 1 \ne 0$, and
+$m, i \ge 1$. -/
 public theorem lucasU_sum_two_mul_prime_pow_dvd_of_prime (params : LucasSequenceParams)
     (ℓ e : ℕ) (hℓ : ℓ.Prime) (he : 1 ≤ e) (hae : (ℓ : ℤ) ^ e ∣ params.p)
     (hae' : ¬ (ℓ : ℤ) ^ (e + 1) ∣ params.p) (hb : -params.q ≡ 1 [ZMOD (ℓ : ℤ) ^ (e + 1)]) :
