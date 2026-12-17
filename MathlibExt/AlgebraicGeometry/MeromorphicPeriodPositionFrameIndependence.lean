@@ -68,7 +68,6 @@ variable (G : Over (Spec (.of E.field))) [GrpObj G]
 
 /-- Every change of original integral frames preserves the actual relative position. -/
 public theorem periodPosition_frame_independence
-    [ReductiveGroupSchemeModels.IsReductive (Spec (.of E.field)) G]
     (left' : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).left)
     (right' : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).right)
     (μ : Cocharacter E.field G) :

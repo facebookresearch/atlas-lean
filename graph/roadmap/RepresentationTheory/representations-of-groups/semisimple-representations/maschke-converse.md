@@ -22,4 +22,4 @@ Definitions 2.9 and 2.15). The source notes that this is the converse of
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>: Proposition 3.2, pp. 33–34, under the standing assumption of §1.2 (p. 7) that $k$ is algebraically closed; Definitions 2.9 and 2.15, pp. 26–27. Published as Student Mathematical Library 59, American Mathematical Society, 2011; numbering and pages here are those of the arXiv version.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>: Proposition 3.2, pp. 33–34, under the standing assumption of §1.2 (p. 7) that $k$ is algebraically closed; Definitions 2.9 and 2.15, pp. 26–27. Published as Student Mathematical Library 59, American Mathematical Society, 2011; numbering and pages here are those of the arXiv version. (not read; unverified)

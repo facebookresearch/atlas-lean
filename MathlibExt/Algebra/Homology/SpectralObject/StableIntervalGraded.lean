@@ -380,10 +380,7 @@ theorem stableIntervalDelta_comp_toImage_zero
     Y.δ (stableIntervalLeftMiddle i₂) (stableIntervalRight i₂)
         (n - 1) n (by omega) ≫
       Y.stableIntervalStepToImage n i₂ = 0  :=
-  comp_factorThruImage_eq_zero
-    (Y.δ (stableIntervalLeftMiddle i₂) (stableIntervalRight i₂)
-      (n - 1) n (by omega))
-    (Y.stableIntervalStepToAbutment n i₂) (stableIntervalKernelZero Y n i₂)
+  CategoryTheory.Limits.comp_factorThruImage_eq_zero (stableIntervalKernelZero Y n i₂)
 
 /-- Let D be an abelian category, ι a preorder with bottom and top, and Y a spectral object in D
 indexed by ι. For n∈ℤ and i₁≤i₂, let j:image u_{i₁}→image u_{i₂} be the ordered image inclusion
