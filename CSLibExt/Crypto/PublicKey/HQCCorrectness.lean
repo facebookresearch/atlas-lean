@@ -36,33 +36,7 @@ namespace Cslib.Crypto.HQC
 
 open CodingTheory
 
-variable {n l : ℕ}
-
-namespace CyclicModel
-
-variable (R : CyclicModel n)
-
--- Multiplication in a cyclic model is the ring multiplication of `CyclicRing n` carried over by
--- `R.coordinates`, so it is additive in its first argument and its last two factors commute.
-protected theorem add_mul (a b c : Word n) : R.mul (a + b) c = R.mul a c + R.mul b c := by
-  simp only [mul, map_add, add_mul]
-
-protected theorem mul_right_comm (a b c : Word n) : R.mul (R.mul a b) c = R.mul (R.mul a c) b := by
-  simp only [mul, AddEquiv.symm_apply_apply, mul_right_comm]
-
-end CyclicModel
-
--- The word that decryption passes to the decoder, for the public key `(h, x + h y)`, the secret
--- key `y` and the ciphertext of `encoded` with coins `r₁, r₂, e`: the terms `h y r₂` cancel.
-theorem encryptionCoins_sub_truncate_mul (R : CyclicModel n) (hln : l ≤ n) (encoded : Word l)
-    (h x y r₁ r₂ e : Word n) :
-    (encryptionCoins R hln encoded (h, x + R.mul h y) r₁ r₂ e).2 -
-        truncate hln (R.mul (encryptionCoins R hln encoded (h, x + R.mul h y) r₁ r₂ e).1 y) =
-      encoded + truncate hln (R.mul x r₂ - R.mul r₁ y + e) := by
-  funext i
-  simp only [encryptionCoins, R.add_mul, R.mul_right_comm h y r₂, truncate, pad, Pi.add_apply,
-    Pi.sub_apply, Fin.val_castLE, i.isLt, dite_true, Fin.eta]
-  ring
+variable {n : ℕ}
 
 /-- **Decryption correctness of HQC.** Let $\mathcal{R} = \mathbb{F}_2[X]/(X^n - 1)$, with the words
 of length $n$ over $\mathbb{F}_2$ as coordinates. Let $\mathbf{G}$ be the generator matrix of the
@@ -79,6 +53,10 @@ freshly generated key pair does not return $m$ is at most the probability that t
 return $m$ on $m\mathbf{G} + \mathrm{trunc}(e')$, where $x$ and $y$ are drawn uniformly among the
 words of weight $w$, $r_1$ and $r_2$ among those of weight $w_r$, and $e$ among those of weight
 $w_e$, all independently.
+
+The source's condition ([P. Gaborit et al., *Hamming Quasi-Cyclic (HQC)*, version 5.1 (§3.6,
+p. 40)][gaborit2026hqc]) is that the untruncated error $e'$ has Hamming weight at most $\Delta$;
+since $\mathrm{trunc}(e')$ has weight at most that of $e'$, it implies the condition here.
 
 Source: [P. Gaborit et al., *Hamming Quasi-Cyclic (HQC)*, version 5.1 (§3.6, the correctness
 paragraph, p. 40; §6.2.2, Definition 6.2.1 and the discussion after it, p. 64)][gaborit2026hqc]. -/
@@ -108,8 +86,9 @@ theorem Specification.decryption_correctness {F : Type*} [Field F] [Fintype F]
         (h, x + R.mul h y) r₁ r₂ e) =
         C.decoder (LinearCode.encode C.generator m + truncate hln (R.mul x r₂ - R.mul r₁ y + e)) :=
     fun h x y r₁ r₂ e => by
-      rw [S.decrypt_eq, encryptionCoins_sub_truncate_mul]
-  refine ⟨fun h x y r₁ r₂ e => encryptionCoins_sub_truncate_mul R hln _ h x y r₁ r₂ e,
+      rw [S.decrypt_eq]
+      exact congrArg C.decoder (S.received_word h x y r₁ r₂ e m)
+  refine ⟨fun h x y r₁ r₂ e => S.received_word h x y r₁ r₂ e m,
     fun h x y r₁ r₂ e herr => by rw [hdec]; exact C.decode_small_error m _ herr, le_of_eq ?_⟩
   rw [S.keygen_eq, keyGeneration]
   simp only [PMF.bind_bind, PMF.bind_map, Function.comp_def, S.encrypt_eq, encryption,
