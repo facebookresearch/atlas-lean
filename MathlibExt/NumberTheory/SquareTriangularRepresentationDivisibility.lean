@@ -43,7 +43,7 @@ $p/2 < \ell < p$. Then $\ell$ divides both $r_\ell(p)$ and $t_\ell(p)$.
 Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
 Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
 26 (2026), Article A93, Theorem 11 (`integers-2026-A93-thm-11`). -/
-public theorem prime_dvd_repCount_of_half_lt {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+public theorem prime_dvd_repCount_of_half_lt {p q : ℕ} (hp : p.Prime)
     (hq : q.Prime) (hpq : p < 2 * q) (hqp : q < p) :
     (q : ℤ) ∣ sumOfSquaresRepCount q p ∧ (q : ℤ) ∣ sumOfTriangularRepCount q p := by
   have hndvd : ¬ q ∣ p := Nat.not_dvd_of_lt_of_lt_mul_succ (k := 1)

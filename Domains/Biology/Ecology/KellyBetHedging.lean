@@ -116,10 +116,6 @@ private lemma mulVec_nonneg {o : Matrix (Fin k) (Fin k) ℝ} (ho : ∀ i j, 0 �
   simp only [Matrix.mulVec, dotProduct]
   exact Finset.sum_nonneg fun j _ => mul_nonneg (ho i j) (hf j)
 
-theorem growthRate_nonneg {o : Matrix (Fin k) (Fin k) ℝ} (ho : ∀ i j, 0 ≤ o i j)
-    {p f : Fin k → ℝ} (hf : ∀ j, 0 ≤ f j) : 0 ≤ growthRate o p f :=
-  Finset.prod_nonneg fun i _ => Real.rpow_nonneg (mulVec_nonneg ho hf i) _
-
 end Model
 
 /-! ### The growth rate as an almost sure limit -/
@@ -315,8 +311,10 @@ theorem forall_growthRate_le_iff {o : Matrix (Fin k) (Fin k) ℝ} (ho : ∀ i j,
       ← log_growthRate ho (fun j => f.weights_nonneg j) hpos]
     exact Real.log_le_log hg (hmax g)
   · rintro ⟨hpos, hlog⟩ g
-    rcases (growthRate_nonneg ho (fun j => g.weights_nonneg j) (p := p.weights)).lt_or_eq
-      with hg | hg
+    have hnn : 0 ≤ growthRate o p.weights g.weights :=
+      Finset.prod_nonneg fun i _ =>
+        Real.rpow_nonneg (mulVec_nonneg ho (fun j => g.weights_nonneg j) i) _
+    rcases hnn.lt_or_eq with hg | hg
     · have h := hlog g hg
       rw [← log_growthRate ho (fun j => g.weights_nonneg j) hg,
         ← log_growthRate ho (fun j => f.weights_nonneg j) hpos] at h
