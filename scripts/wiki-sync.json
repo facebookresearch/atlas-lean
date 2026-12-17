@@ -3829,6 +3829,7 @@
 "BooleanCube.cubeVal_ne_zero": "920b207a40f041f2",
 "BooleanCube.cubeVal_not": "4192dff4235e868c",
 "BooleanCube.cubeVal_true": "7fdf3bfa39522e2a",
+"BooleanCube.cube_stability_gap_realization": "9e183a49fcac83f5",
 "BooleanCube.decodeBoolCube": "cdc20b9462b4ffb1",
 "BooleanCube.decode_encode": "986fa3db9f77431a",
 "BooleanCube.derandomized_blr_affine_correlation": "b496c695b3b2ea1f",
