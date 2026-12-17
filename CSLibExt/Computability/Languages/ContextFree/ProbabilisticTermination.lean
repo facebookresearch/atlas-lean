@@ -45,13 +45,13 @@ theorem tendsto_law_terminationByDepth {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
       (𝓝 (BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination)) := by
   show Tendsto (fun h => BinaryTreeAddressLaw.law p hp0 hp1 (terminationByDepth h)) atTop
     (𝓝 (BinaryTreeAddressLaw.law p hp0 hp1 (⋃ h, terminationByDepth h)))
-  exact tendsto_measure_iUnion_atTop monotone_terminationByDepth
+  exact tendsto_measure_iUnion_atTop (monotone_nat_of_le_succ terminationByDepth_subset_succ)
 
 theorem law_eventualTermination_eq_iSup {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination =
       ⨆ h, BinaryTreeAddressLaw.law p hp0 hp1 (terminationByDepth h) := by
   have hmono : Monotone (fun h => BinaryTreeAddressLaw.law p hp0 hp1 (terminationByDepth h)) :=
-    fun _ _ hij => measure_mono (monotone_terminationByDepth hij)
+    fun _ _ hij => measure_mono (monotone_nat_of_le_succ terminationByDepth_subset_succ hij)
   exact tendsto_nhds_unique (tendsto_law_terminationByDepth hp0 hp1) (tendsto_atTop_iSup hmono)
 
 /-- The cutoff mass of the trees of depth at most `h` is the `h`-th iterate at `0` of the

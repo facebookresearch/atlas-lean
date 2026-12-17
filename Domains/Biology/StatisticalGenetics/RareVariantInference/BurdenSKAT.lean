@@ -494,8 +494,6 @@ theorem betaWeight_zero : betaWeight 0 = 625 := by norm_num [betaWeight]
 /-- A fixed variant (`MAF = 1`) has weight `0`. -/
 theorem betaWeight_one : betaWeight 1 = 0 := by norm_num [betaWeight]
 
-theorem betaWeight_nonneg (maf : ℝ) : 0 ≤ betaWeight maf := sq_nonneg _
-
 /-- **Rarer variants get weights at least as large**: `betaWeight` is antitone on `[0, 1]`. -/
 theorem betaWeight_antitoneOn : AntitoneOn betaWeight (Set.Icc 0 1) := by
   intro a ha b hb hab

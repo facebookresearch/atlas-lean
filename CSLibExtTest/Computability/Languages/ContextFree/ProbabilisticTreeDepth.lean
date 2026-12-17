@@ -238,7 +238,7 @@ private theorem test_descendants_ignored :
       BinaryTreeAddressLaw.leafAt [] ⊆ terminationByDepth h := by
     intro h hh
     rw [← hT1]
-    exact monotone_terminationByDepth hh
+    exact monotone_nat_of_le_succ terminationByDepth_subset_succ hh
   have h1 : ∀ ω : BinaryTreeAddressLaw.Ω, ω [] = false → ∀ h, 1 ≤ h →
       ω ∈ terminationByDepth h := by
     intro ω hroot h hh
