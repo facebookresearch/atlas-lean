@@ -1,13 +1,13 @@
 # Large-deviation rate
 
-**Large-deviation rate** (Arratia and Waterman 1994, Theorem 2 and equation (7)): for i.i.d.
-letters from a countable alphabet with measurable singletons, under a probability measure, and
-finite penalties `0 ≤ μ`, `0 ≤ δ`, for every `q` with `a(μ, δ) < q ≤ 1`, of either sign,
-`-(1/k) log P(S_k ≥ q k)` converges to `r(q)` and `r(q) > 0`. Theorem 2 holds whatever the sign of
-`a(μ, δ)`, so when `a(μ, δ) < 0` this covers `a(μ, δ) < q < 0` as well as the thresholds
-`0 ≤ q ≤ 1` that Lemma 2 uses. The cutoff `q ≤ 1` only leaves out `q > 1`, where
-`P(S_k ≥ q k) = 0` and `r(q) = ∞`.
+Let two words have jointly i.i.d. letters on a countable alphabet
+with measurable singletons. Write $S_n$ for the optimal score of an alignment of the two full
+length-$n$ words, with score $1$ for each equal match, $-μ$ for each unequal match and $-δ$ for
+each unmatched letter, where $μ,δ\ge0$ are finite. Write $a$ for the supremum over positive $n$
+of $\mathbb E[S_n]/n$. For every $a\lt q\le1$, including negative $q$, the quantities
+$-\log P(S_n\ge qn)/n$ converge as $n\to\infty$ to their infimum over positive $n$, and this
+infimum is strictly positive.
 
 ## Sources
 
-- Arratia and Waterman (1994), Theorem 2 (p.210) and equation (7) (p.205).
+- Arratia and Waterman (1994), Theorem 2 (p.210) and equation (7) (p.205) (not read; unverified). Proof derived here.

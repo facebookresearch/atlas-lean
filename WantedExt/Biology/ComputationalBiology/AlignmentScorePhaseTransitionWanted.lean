@@ -47,6 +47,7 @@ equation (14) (p.209), and Theorem 2 (p.210).
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.ComputationalBiology.GlobalAlignmentDeviationRate
 public import Domains.Biology.ComputationalBiology.SequenceComparisonShared
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -84,16 +85,6 @@ variable {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
 noncomputable def M (μ δ : ℝ) (Z : ℕ ⊕ ℕ → Ω → α) (n : ℕ) (ω : Ω) : ℝ :=
   localScore μ δ (fun i => Z (Sum.inl i) ω) (fun j => Z (Sum.inr j) ω) n
 
-/-- **Rate function.** `r(q) = inf_{k ≥ 1} -(1/k) log P(S_k ≥ q k)` (equation (7)), used for
-`q ≤ 1`, of either sign, with `P(S_k ≥ q k)` read as `P.real` of the set of outcomes where
-`S_k ≥ q k`. For i.i.d. letters from a countable alphabet with measurable singletons, under a
-probability measure, these sets are events, and every probability in it is at least
-`P(A₁ = B₁) ^ k > 0`: when all `k` letter pairs `(A_i, B_i)` agree, `S_k = k ≥ q k`. For `q > 1`
-and `μ, δ ≥ 0` they vanish (`S_k ≤ k`), and `Real.log 0 = 0` makes `rate` `0` there instead of the
-source's `∞`. -/
-noncomputable def rate (P : Measure Ω) (μ δ : ℝ) (Z : ℕ ⊕ ℕ → Ω → α) (q : ℝ) : ℝ :=
-  ⨅ k : ℕ, -Real.log (P.real {ω | q * (k + 1) ≤ globalScore μ δ Z (k + 1) ω}) / (k + 1)
-
 /-- **Logarithmic coefficient.** `b = max_{q ≥ 0} q / r(q)` (equation (8)), the supremum over
 `0 < q ≤ 1` (larger `q` have `r(q) = ∞`). With Lean's `x / 0 = 0`, a `q` with `r(q) = 0`
 contributes `0`; when `a(μ, δ) < 0`, as in the logarithmic regime, `r(q) > 0` for these `q`
@@ -127,21 +118,5 @@ public theorem_wanted tendsto_prob_localScore_log_window [Countable α]
     (ha : growthConst P μ δ Z < 0) (ε : ℝ) (hε : 0 < ε) :
     Tendsto (fun n : ℕ => P.real {ω | (1 - ε) * logCoeff P μ δ Z < M μ δ Z n ω / Real.log n ∧
         M μ δ Z n ω / Real.log n < (2 + ε) * logCoeff P μ δ Z}) atTop (𝓝 1)
-
-/-- **Large-deviation rate** (Arratia and Waterman 1994, Theorem 2 and equation (7)): for i.i.d.
-letters from a countable alphabet with measurable singletons, under a probability measure, and
-finite penalties `0 ≤ μ`, `0 ≤ δ`, for every `q` with `a(μ, δ) < q ≤ 1`, of either sign,
-`-(1/k) log P(S_k ≥ q k)` converges to `r(q)` and `r(q) > 0`. Theorem 2 holds whatever the sign of
-`a(μ, δ)`, so when `a(μ, δ) < 0` this covers `a(μ, δ) < q < 0` as well as the thresholds
-`0 ≤ q ≤ 1` that Lemma 2 uses. The cutoff `q ≤ 1` only leaves out `q > 1`, where
-`P(S_k ≥ q k) = 0` and `r(q) = ∞`.
-
-Source: Arratia and Waterman (1994), Theorem 2 (p.210) and equation (7) (p.205). -/
-public theorem_wanted rate_pos [Countable α] [MeasurableSingletonClass α] (P : Measure Ω)
-    [IsProbabilityMeasure P] (Z : ℕ ⊕ ℕ → Ω → α) (hZ : IIDLetters P Z) (μ δ : ℝ)
-    (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) (q : ℝ) (hq₁ : q ≤ 1)
-    (hq : growthConst P μ δ Z < q) :
-    Tendsto (fun k : ℕ => -Real.log (P.real {ω | q * (k + 1) ≤ globalScore μ δ Z (k + 1) ω}) /
-        (k + 1)) atTop (𝓝 (rate P μ δ Z q)) ∧ 0 < rate P μ δ Z q
 
 end WantedExt.Biology.ComputationalBiology.AlignmentScorePhaseTransitionWanted
