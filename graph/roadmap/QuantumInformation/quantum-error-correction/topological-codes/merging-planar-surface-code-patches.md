@@ -24,11 +24,11 @@ boundaries, measures $\bar Z_1 \bar Z_2$.
 
 ## Expansion
 
-- Prove that the product of the new $X$-type check operators spanning the join of the two rough boundaries equals $\bar X_1 \bar X_2$ (Horsman et al., 2012, Section 3.1).
-- Prove that when an odd number of the new checks along the join report $-1$, tracking the remaining one in the Pauli frame, with a fixed reference chain for $\bar Z$, leaves the merged patch in its code space up to that recorded frame (Horsman et al., 2012, Section 3.1).
-- Prove that after the measurement of $\bar X_1 \bar X_2$ with outcome $M$ the two-patch logical state is proportional to $|\psi\rangle|\varphi\rangle + (-1)^M |\bar\psi\rangle|\bar\varphi\rangle$ (Horsman et al., 2012, Section 3.1, equations (2) and (3)).
-- Prove that the logical $\bar Z$ of the merged patch is the product $\bar Z_1 \bar Z_2$ of the logical $\bar Z$ operators of the two patches (Horsman et al., 2012, Section 3.1, before equation (4)).
-- Prove that the product of the new $Z$-type check operators spanning the join of two smooth boundaries equals $\bar Z_1 \bar Z_2$ (Horsman et al., 2012, Section 3.1, before equation (7)).
+- Prove that the product of the new $X$-type check operators spanning the join of the two rough boundaries equals $\bar X_1 \bar X_2$ (Horsman et al., 2013, arXiv:1111.4022v3, Section 3.1).
+- Prove that when an odd number of the new checks along the join report $-1$, tracking the remaining one in the Pauli frame, with a fixed reference chain for $\bar Z$, leaves the merged patch in its code space up to that recorded frame (Horsman et al., 2013, arXiv:1111.4022v3, Section 3.1).
+- Prove that after the measurement of $\bar X_1 \bar X_2$ with outcome $M$ the two-patch logical state is proportional to $|\psi\rangle|\varphi\rangle + (-1)^M |\bar\psi\rangle|\bar\varphi\rangle$ (Horsman et al., 2013, arXiv:1111.4022v3, Section 3.1, equations (2) and (3)).
+- Prove that the logical $\bar Z$ of the merged patch is the product $\bar Z_1 \bar Z_2$ of the logical $\bar Z$ operators of the two patches (Horsman et al., 2013, arXiv:1111.4022v3, Section 3.1, before equation (4)).
+- Prove that the product of the new $Z$-type check operators spanning the join of two smooth boundaries equals $\bar Z_1 \bar Z_2$ (Horsman et al., 2013, arXiv:1111.4022v3, Section 3.1, before equation (7)).
 
 ## Sources
 

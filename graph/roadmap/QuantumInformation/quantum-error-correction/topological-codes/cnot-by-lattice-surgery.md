@@ -21,8 +21,8 @@ $C$, and no patch has distance below $d$ at any stage.
 
 ## Expansion
 
-- Prove that the smooth merge of $C$ with $I$ leaves one patch in the state $\alpha|0\rangle_L + \beta|1\rangle_L$ after the logical basis is redefined according to the outcome (Horsman et al., 2012, Section 4.1, equations (12) and (13)).
-- Prove that the smooth split of that patch leaves $C$ and $I$ in the state $\alpha|00\rangle_L + \beta|11\rangle_L$ (Horsman et al., 2012, Section 4.1, equation (14)).
+- Prove that the smooth merge of $C$ with $I$ leaves one patch in the state $\alpha|0\rangle_L + \beta|1\rangle_L$ after the logical basis is redefined according to the outcome (Horsman et al., 2013, arXiv:1111.4022v3, Section 4.1, equations (12) and (13)).
+- Prove that the smooth split of that patch leaves $C$ and $I$ in the state $\alpha|00\rangle_L + \beta|11\rangle_L$ (Horsman et al., 2013, arXiv:1111.4022v3, Section 4.1, equation (14)).
 
 ## Sources
 

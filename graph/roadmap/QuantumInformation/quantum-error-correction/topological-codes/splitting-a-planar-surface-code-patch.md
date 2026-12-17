@@ -19,9 +19,9 @@ Exchanging the roles of $X$ and $Z$, the *rough split* maps $a|+\rangle_L + b|-\
 
 ## Expansion
 
-- Prove that measuring out the middle row leaves the $Z$-type check operators of the two halves as checks of the original patch, so that the logical $\bar Z$ of the original patch is the logical $\bar Z$ of each half (Horsman et al., 2012, Section 3.2).
-- Prove that, with the same logical $\bar X$ line fixed on both halves or the negative three-qubit checks along the cut paired, the logical $\bar X$ of the original patch is the product of the logical $\bar X$ of the two halves (Horsman et al., 2012, Section 3.2).
-- Prove that a rough split, measuring the middle row in the $Z$ basis, leaves the logical $\bar X$ of the original patch as the logical $\bar X$ of each half and makes its logical $\bar Z$ the product of those of the two halves (Horsman et al., 2012, Section 3.2, before equation (9)).
+- Prove that measuring out the middle row leaves the $Z$-type check operators of the two halves as checks of the original patch, so that the logical $\bar Z$ of the original patch is the logical $\bar Z$ of each half (Horsman et al., 2013, arXiv:1111.4022v3, Section 3.2).
+- Prove that, with the same logical $\bar X$ line fixed on both halves or the negative three-qubit checks along the cut paired, the logical $\bar X$ of the original patch is the product of the logical $\bar X$ of the two halves (Horsman et al., 2013, arXiv:1111.4022v3, Section 3.2).
+- Prove that a rough split, measuring the middle row in the $Z$ basis, leaves the logical $\bar X$ of the original patch as the logical $\bar X$ of each half and makes its logical $\bar Z$ the product of those of the two halves (Horsman et al., 2013, arXiv:1111.4022v3, Section 3.2, before equation (9)).
 
 ## Sources
 
