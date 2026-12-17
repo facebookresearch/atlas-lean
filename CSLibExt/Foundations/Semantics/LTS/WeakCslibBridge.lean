@@ -52,13 +52,13 @@ abbrev RootedWeakBisimilarity (l : _root_.Cslib.LTS State Label) :
   RootedWeaklyBisimilar (lts := l)
 
 /-- Rooted weak steps are saturated weak steps. -/
-theorem RootedSTr.toSTr [_root_.Cslib.HasTau Label]
+theorem RootedSTr.toSTr
     {l : _root_.Cslib.LTS State Label} (h : RootedSTr l s μ t) :
     l.STr s μ t :=
   RootedWeakStep.toSTr h
 
 /-- Rooted silent transitions are exactly nonempty silent runs. -/
-theorem rootedSTr_tau_iff_transGen [_root_.Cslib.HasTau Label] :
+theorem rootedSTr_tau_iff_transGen :
     RootedSTr lts s _root_.Cslib.HasTau.τ t ↔
       Relation.TransGen (fun a b => lts.Tr a _root_.Cslib.HasTau.τ b) s t := by
   constructor

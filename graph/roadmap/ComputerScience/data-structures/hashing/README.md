@@ -1,6 +1,6 @@
-# Hashing
+# Hashing and approximate membership
 
-Hash tables (chaining, open addressing, cuckoo, perfect), universal hash families and Bloom filters including their false-positive analysis.
+Chaining, open addressing, linear probing, cuckoo hashing, FKS perfect hashing, universal hash families, Bloom filters and succinct hash tables.
 
 - [Analysis of linear probing](analysis-of-linear-probing/README.md)
 - [Bloom filter](bloom-filter/README.md)

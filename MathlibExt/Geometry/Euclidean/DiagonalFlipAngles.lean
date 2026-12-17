@@ -37,9 +37,4 @@ theorem diagonalMinAngle_swap_edge (a b c d : P) :
   simp only [diagonalMinAngle, leastVertexAngle, angle_comm b c a, angle_comm b d a]
   ac_rfl
 
-/-- Exchanging the two incident triangles does not change the score. -/
-theorem diagonalMinAngle_swap_opposites (a b c d : P) :
-    diagonalMinAngle a b d c = diagonalMinAngle a b c d :=
-  min_comm _ _
-
 end EuclideanGeometry

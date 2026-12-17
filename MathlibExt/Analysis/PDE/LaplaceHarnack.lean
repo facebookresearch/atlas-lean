@@ -95,9 +95,13 @@ private lemma volume_real_closedBall_pos (x : E) {r : ℝ} (hr : 0 < r) :
     0 < volume.real (closedBall x r) :=
   ENNReal.toReal_pos (measure_closedBall_pos volume x hr).ne' measure_closedBall_lt_top.ne
 
-/-- **Nonnegative harmonic functions compare across nested closed balls.** Let $u\ge0$ be
-harmonic on an open set $U$, and let $\overline B(x,r)\subseteq\overline B(y,R)\subseteq U$ with
-$r,R>0$. Then $u(x)\le\bigl(|\overline B(0,R)|/|\overline B(0,r)|\bigr)\,u(y)$.
+/-- **Nonnegative harmonic functions compare across nested closed balls.**
+Let $E$ be a finite-dimensional real inner product space with its Borel sets and volume measure.
+Let $u:E\to\mathbb R$ be harmonic and nonnegative on an open set $U\subseteq E$.
+For all $x,y\in E$ and all real $r,R>0$ such that
+$\overline B(x,r)\subseteq\overline B(y,R)\subseteq U$, we have
+$u(x)\le\bigl(|\overline B(0,R)|/|\overline B(0,r)|\bigr)\,u(y)$, where $|B|$ denotes the volume
+of $B$.
 
 Source: proved here. -/
 theorem harmonic_le_mul_of_closedBall_subset {U : Set E} (hU : IsOpen U) {u : E → ℝ}

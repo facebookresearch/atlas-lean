@@ -4,7 +4,7 @@ For a class $\mathfrak{F}$ of finite groups and a finite group $G$, the $\mathfr
 
 ## Remarks
 
-The source's claims beyond the statement above. Shemetkov, Section 2: "Following Gaschütz, the $\mathfrak{F}$-residual $G^{\mathfrak{F}}$ of a group $G$ is the least normal subgroup with quotient in $\mathfrak{F}$."
+The source's claims beyond the statement above. Shemetkov, Section 2, after Gaschütz: the $\mathfrak{F}$-residual $G^{\mathfrak{F}}$ of a group $G$ is its smallest normal subgroup whose quotient lies in $\mathfrak{F}$.
 
 ## Sources
 

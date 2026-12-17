@@ -226,16 +226,17 @@ theorem womanOptimal_le (hCard : Fintype.card M = Fintype.card W) (μ : StableMa
     μ.matching.symm ((isStable_symm_iff mp wp _).2 μ.isStable) w
 
 /-- **Sides in bijection have the same size.** -/
+@[deprecated "Use `Fintype.card_eq`." (since := "2026-12-15")]
 theorem card_eq_of_nonempty [Nonempty (M ≃ W)] : Fintype.card M = Fintype.card W :=
-  Fintype.card_congr (Classical.choice ‹Nonempty (M ≃ W)›)
+  Fintype.card_eq.mpr ‹Nonempty (M ≃ W)›
 
 /-- **Bounded order**: for sides in bijection, the top is man-optimal and the bottom is
 woman-optimal. -/
 noncomputable instance [Nonempty (M ≃ W)] : BoundedOrder (StableMatching mp wp) where
-  top := manOptimal card_eq_of_nonempty
-  le_top := le_manOptimal card_eq_of_nonempty
-  bot := womanOptimal card_eq_of_nonempty
-  bot_le := womanOptimal_le card_eq_of_nonempty
+  top := manOptimal (Fintype.card_eq.mpr ‹_›)
+  le_top := le_manOptimal (Fintype.card_eq.mpr ‹_›)
+  bot := womanOptimal (Fintype.card_eq.mpr ‹_›)
+  bot_le := womanOptimal_le (Fintype.card_eq.mpr ‹_›)
 
 /-- **No man prefers any stable partner to his partner in the top.** -/
 theorem not_lt_top_apply [Nonempty (M ≃ W)] (μ : StableMatching mp wp) (m : M) :

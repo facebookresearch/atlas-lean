@@ -4,7 +4,7 @@ An agent invests in a best response iff $c_i \le p_i L_i \cdot \Pr[\text{no cont
 
 ## Remarks
 
-Heal and Kunreuther prove the existence of a pure equilibrium constructively, starting from the all-invest profile and switching to N the firms for which S is not a best response (Theorem 2 and its proof). Their critical coalition, for the equilibrium where none invest, is the tipping coalition above, with investing a best response outside it at the profile where exactly its members invest (Definition 4); it is one whose members' switch from N to S "will induce all non-members to follow suit" (Section 3).
+Heal and Kunreuther prove the existence of a pure equilibrium constructively, starting from the all-invest profile and switching to N the firms for which S is not a best response (Theorem 2 and its proof). Their critical coalition, for the equilibrium where none invest, is the tipping coalition above, with investing a best response outside it at the profile where exactly its members invest (Definition 4); it is one whose members' switch from N to S leads every non-member to do the same (Section 3).
 
 Kunreuther and Heal (2003) exclude the cases where an agent is indifferent between investing and not investing (Section 2, note 5), and state the symmetric clause with strict inequalities, for the equilibria of $n$ identical agents (Section 2, "Multiple agents").
 
