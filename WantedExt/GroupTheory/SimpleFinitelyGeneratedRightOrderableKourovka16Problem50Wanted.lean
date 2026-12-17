@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.SimpleFinitelyGeneratedRightOrderableKourovka16
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.50 (V. M.
 Kopytov, N. Ya. Medvedev). UnsolvedMath record UM-00701242 (`KOU-16.50`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Right-orderable as in Problem 16.48 (a linear order invariant under right multiplication); simple is
 `IsSimpleGroup`, which excludes the trivial group.

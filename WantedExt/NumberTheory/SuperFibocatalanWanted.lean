@@ -57,6 +57,7 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.GeneralizedFibocatalanNumber
 public import MathlibExt.NumberTheory.SuperFibocatalan
+public import MathlibExt.NumberTheory.LucasProductQuotient
 
 set_option autoImplicit false
 
@@ -155,26 +156,6 @@ theorem_wanted exists_nonneg_poly_kDivLucasCatalan
       p * (lucasKDivFactorial k m * lucasKDivFactorial k n *
           lucasKDivFactorial k (m + n)) =
         lucasKDivFactorial k (2 * m) * lucasKDivFactorial k (2 * n)
-
-/-- **Theorem 1** (Sagan and Tirrell, Theorem 1.1, quoted): for
-`f = ∏ {n_i}` and `g = ∏ {k_j}` with positive indices, whose
-decompositions into the Lucas atoms `P_d` (`{n} = ∏_{d ∣ n} P_d`)
-have exponents `a_d = #{i : d ∣ n_i}` and `b_d = #{j : d ∣ k_j}`,
-`f/g` is a polynomial iff `a_d ≥ b_d` for all `d ≥ 2`; in that
-case `f/g` has non-negative integer coefficients. The criterion
-involves only the exponents, so the atoms do not appear.
-
-Source: Kendra Killpatrick, *Super FiboCatalan Numbers and Their
-Lucas Analogues*, Journal of Integer Sequences 28 (2025), Article
-25.5.8, Theorem 1. -/
-theorem_wanted lucasPoly_prod_quotient_iff
-    (ns ks : List ℕ) (hns : ∀ n ∈ ns, 1 ≤ n) (hks : ∀ k ∈ ks, 1 ≤ k) :
-    ((∃ q : MvPolynomial (Fin 2) ℤ,
-        q * (ks.map lucasPoly).prod = (ns.map lucasPoly).prod) ↔
-      ∀ d, 2 ≤ d → ks.countP (fun k => d ∣ k) ≤ ns.countP (fun n => d ∣ n)) ∧
-    ∀ q : MvPolynomial (Fin 2) ℤ,
-      q * (ks.map lucasPoly).prod = (ns.map lucasPoly).prod →
-        ∀ σ : Fin 2 →₀ ℕ, 0 ≤ q.coeff σ
 
 /-- **Lemma 2** (Sagan and Tirrell, Lemma 3.1, quoted): for
 `d ≥ 2`, `log_d {n}! = ⌊n/d⌋`, i.e. `P_d^{⌊n/d⌋}` exactly divides

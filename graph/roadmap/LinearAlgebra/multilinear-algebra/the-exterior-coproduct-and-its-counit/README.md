@@ -1,0 +1,17 @@
+# The exterior coproduct and its counit
+
+- [Signed Insertion](signed-insertion.md)
+- [Signed Insertion comp self](signed-insertion-comp-self.md)
+- [Coproduct](coproduct.md)
+- [Coproduct ι mul](coproduct-mul.md)
+- [Algebra Map Inv ι](algebra-map-inv.md)
+- [Algebra Map Inv involute](algebra-map-inv-involute.md)
+- [Tensor Parity](tensor-parity.md)
+- [Coproduct involute](coproduct-involute.md)
+- [Coproduct coassoc apply](coproduct-coassoc-apply.md)
+- [R Tensor algebra Map Inv coproduct](r-tensor-algebra-map-inv-coproduct.md)
+- [L Tensor algebra Map Inv coproduct](l-tensor-algebra-map-inv-coproduct.md)
+- [Ι is Primitive](is-primitive.md)
+- [Involute map apply](involute-map-apply.md)
+- [Coproduct naturality](coproduct-naturality.md)
+- [Algebra Map Inv map](algebra-map-inv-map.md)

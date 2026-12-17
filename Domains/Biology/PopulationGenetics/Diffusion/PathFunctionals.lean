@@ -138,8 +138,7 @@ private theorem ae_stay_one_neutral {Ω : Type*} {mΩ : MeasurableSpace Ω}
   hX.ae_stay_one
 
 private theorem integral_split_at_absorption {g : ℝ → ℝ} (hg : Continuous g)
-    {Y : ℝ≥0 → ℝ} (hY : Continuous Y)
-    (_hmem : ∀ s, Y s ∈ Icc (0 : ℝ) 1) {τ : ℝ≥0}
+    {Y : ℝ≥0 → ℝ} (hY : Continuous Y) {τ : ℝ≥0}
     (hafter : ∀ s, τ ≤ s → Y s = 0 ∨ Y s = 1) (hg0 : g 0 = 0) (hg1 : g 1 = 0)
     {k : ℝ} (hk : (τ : ℝ) ≤ k) :
     (∫ s in (0 : ℝ)..k, g (Y (Real.toNNReal s))) =
@@ -229,7 +228,7 @@ theorem integral_absorptionTime_of_generator_eq_neg {Ω : Type*} {mΩ : Measurab
     filter_upwards [hafter] with ω hω
     refine (tendsto_congr' ?_).mpr tendsto_const_nhds
     filter_upwards [eventually_ge_atTop ⌈(absorptionTime X ω : ℝ)⌉₊] with k hk
-    exact integral_split_at_absorption hg (hX.2.1 ω) (fun s => hX.1 s ω) hω hg0 hg1
+    exact integral_split_at_absorption hg (hX.2.1 ω) hω hg0 hg1
       ((Nat.le_ceil _).trans (by exact_mod_cast hk))
   have hB0 : (0 : ℝ) ≤ |Bg| := abs_nonneg _
   have hball : ∀ᵐ ω ∂μ, ∀ k : ℕ, ‖∫ s in (0 : ℝ)..(k : ℝ),
@@ -247,7 +246,7 @@ theorem integral_absorptionTime_of_generator_eq_neg {Ω : Type*} {mΩ : Measurab
         mul_le_mul_of_nonneg_left hkτ hB0
       linarith [hle]
     · have hkτ' := lt_of_not_ge hkτ
-      have hsplit := integral_split_at_absorption hg (hX.2.1 ω) (fun s => hX.1 s ω) hω hg0 hg1
+      have hsplit := integral_split_at_absorption hg (hX.2.1 ω) hω hg0 hg1
         hkτ'.le
       rw [hsplit]
       refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := |Bg|) fun s _ =>
