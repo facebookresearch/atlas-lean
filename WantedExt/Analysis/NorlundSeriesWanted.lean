@@ -47,6 +47,7 @@ public import MathlibExt.Analysis.NorlundSeriesTsumOddMulCatalanMulHarmonicDivFo
 public import MathlibExt.Analysis.NorlundSeriesTsumNatMulCatalanMulHarmonicDivFourPowMulBinom
 public import MathlibExt.Analysis.NorlundSeriesTsumCentralBinomMulOddHarmonicDivChooseMulCentralBinomMulSq
 public import MathlibExt.Analysis.NorlundSeriesTsumTwoPowProdEqNegPiMulTan
+public import MathlibExt.Analysis.NorlundSeriesTsumCatalanMulOddHarmonicDivChooseMulCentralBinom
 
 namespace MetaMathlibExt
 
@@ -91,28 +92,6 @@ public theorem_wanted tsum_four_pow_mul_odd_harmonic_div_succ_mul_choose_mul_cen
         (7 * riemannZeta 3 - 8 * ∑ j ∈ Finset.range (m - 1), 1 / (2 * (j : ℂ) + 1) ^ 3 +
           (∑ j ∈ Finset.range (m - 1), 1 / (2 * (j : ℂ) + 1)) *
             (3 * riemannZeta 2 - 4 * ∑ j ∈ Finset.range (m - 1), 1 / (2 * (j : ℂ) + 1) ^ 2))
-
-/-- **An odd harmonic Catalan series over central binomial coefficients.** Let $m$ be a positive
-integer and $C_n$ the $n$th Catalan number, and write $H_n = \sum_{j=1}^{n} \frac{1}{j}$,
-$H^{(2)}_n = \sum_{j=1}^{n} \frac{1}{j^2}$, $O_n = \sum_{j=1}^{n} \frac{1}{2j - 1}$ and
-$O^{(2)}_n = \sum_{j=1}^{n} \frac{1}{(2j - 1)^2}$. Then
-$$\sum_{n=0}^{\infty} \frac{C_n O_{n+m}}{\binom{n+m}{m} \binom{2(n+m)}{n+m}} =
-\frac{m}{4 \binom{2(m-1)}{m-1}} \Bigl(H^{(2)}_{m-1} + \frac{\pi^2}{3} - 4 O^{(2)}_{m-1} +
-2 O_{m-1} \bigl(H_{m-1} - 2 O_{m-1} + 2 \log 2\bigr)\Bigr).$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 13, identity (30)
-(`integers-2025-A18-thm-13`). -/
-public theorem_wanted tsum_catalan_mul_odd_harmonic_div_choose_mul_centralBinom {m : ℕ}
-    (hm : 0 < m) :
-    ∑' n : ℕ, (catalan n : ℝ) * (∑ j ∈ Finset.range (n + m), 1 / (2 * (j : ℝ) + 1)) /
-        (((n + m).choose m : ℝ) * ((n + m).centralBinom : ℝ)) =
-      (m : ℝ) / 4 / ((m - 1).centralBinom : ℝ) *
-        (∑ j ∈ Finset.range (m - 1), 1 / ((j : ℝ) + 1) ^ 2 + 2 * (Real.pi ^ 2 / 6) -
-          4 * ∑ j ∈ Finset.range (m - 1), 1 / (2 * (j : ℝ) + 1) ^ 2 +
-          2 * (∑ j ∈ Finset.range (m - 1), 1 / (2 * (j : ℝ) + 1)) *
-            ((harmonic (m - 1) : ℝ) - 2 * ∑ j ∈ Finset.range (m - 1), 1 / (2 * (j : ℝ) + 1) +
-              2 * Real.log 2))
 
 end
 
