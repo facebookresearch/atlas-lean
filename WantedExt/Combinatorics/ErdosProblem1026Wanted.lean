@@ -29,6 +29,7 @@ public import Mathlib.Order.Bounds.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Monotone.Basic
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Order.WeightedErdosSzekeres
 
 @[expose] public section
 
@@ -43,12 +44,9 @@ namespace MathlibExt.Combinatorics.ErdosProblem1026Wanted
 erdosproblems.com/1026. Hypotheses are universally closed. The van Doorn
 precise form (largest constant `c`) is formalized. Status:
 resolved true (Tidor–Wang–Yang, Wagner; formalized in Lean). The
-five conjoined established claims are split into separate targets. -/
-
-/-- The set of sums over the monotonic subsequences of the sequence `x`. -/
-def monotonicSubsequenceSums {n : ℕ} (x : Fin n → ℝ) : Set ℝ :=
-  {S | ∃ I : Finset (Fin n),
-    (MonotoneOn x ↑I ∨ AntitoneOn x ↑I) ∧ (∑ i ∈ I, x i) = S}
+five conjoined established claims are split into separate targets.
+`monotonicSubsequenceSums`, `weightedErdosSzekeres` and its proof `weightedErdosSzekeres_holds`
+are in `MathlibExt.Combinatorics.Order.WeightedErdosSzekeres`. -/
 
 /-- The set of admissible constants `c`. -/
 def admissibleConstants : Set ℝ :=
@@ -78,12 +76,6 @@ def hananiPartition : Prop :=
         (Pairwise fun j k => Disjoint (I j) (I k)) ∧
         (Finset.univ : Finset (Fin m)).biUnion I = Finset.univ ∧
         (m : ℝ) ≤ (Real.sqrt 2 + ε) * Real.sqrt (n : ℝ)
-
-/-- The weighted Erdős–Szekeres form (established). -/
-def weightedErdosSzekeres : Prop :=
-  ∀ (k : ℕ), 0 < k → ∀ (x : Fin (k ^ 2) → ℝ), Function.Injective x →
-    (∀ i, 0 < x i) → (∑ i, x i) = 1 →
-    ∃ S ∈ monotonicSubsequenceSums x, 1 / (k : ℝ) ≤ S
 
 /--
 Resolved true: All five targets hold. weightedErdosSzekeres is the Tidor-Wang-Yang / Wagner
@@ -184,30 +176,5 @@ https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjecture
 Moved from `OpenConjectures/Combinatorics/ErdosProblem1026`.
 -/
 public theorem_wanted hananiPartition_holds : hananiPartition
-
-/--
-Resolved true: All five targets hold. weightedErdosSzekeres is the Tidor-Wang-Yang / Wagner
-weighted Erdos-Szekeres theorem (k^2 distinct positive reals summing to 1 have a monotone
-subsequence of sum >= 1/k). It gives 1 admissible for all n by padding to the next square with
-tiny distinct trailing terms (1/ceil(sqrt n) >= (1-eps)/sqrt n eventually); lowerBoundSqrtTwo
-follows by downward closure (also Hanani). upperBoundOne: at square n=k^2, k decreasing blocks
-of k nearly equal increasing values have every monotone subsequence sum ~1/k, so no c>1 is
-admissible. hananiPartition is Hanani's (sqrt2+o(1))sqrt n monotone partition bound. Encoding
-matches upstream verbatim. This records external mathematics; no external Lean proof was
-replayed or imported by this migration. This target holds: Target weightedErdosSzekeres holds.
-All five targets hold. weightedErdosSzekeres is the Tidor-Wang-Yang / Wagner weighted
-Erdos-Szekeres theorem (k^2 distinct positive reals summing to 1 have a monotone subsequence of
-sum >= 1/k). It gives 1 admissible for all n by padding to the next square with tiny distinct
-trailing terms (1/ceil(sqrt n) >= (1-eps)/sqrt n eventually); lowerBoundSqrtTwo follows by
-downward closure (also Hanani). upperBoundOne: at square n=k^2, k decreasing blocks of k nearly
-equal increasing values have every monotone subsequence sum ~1/k, so no c>1 is admissible.
-hananiPartition is Hanani's (sqrt2+o(1))sqrt n monotone partition bound. Encoding matches
-upstream verbatim. Source: Erdos Problems #1026, https://www.erdosproblems.com/1026; J. Tidor,
-V. Wang, B. Yang, 1-color-avoiding paths, special tournaments, and incidence geometry (2016),
-https://arxiv.org/abs/1608.04153; formal-conjectures erdos_1026 and variants,
-https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1026.lean.
-Moved from `OpenConjectures/Combinatorics/ErdosProblem1026`.
--/
-public theorem_wanted weightedErdosSzekeres_holds : weightedErdosSzekeres
 
 end MathlibExt.Combinatorics.ErdosProblem1026Wanted
