@@ -160,11 +160,6 @@ def characteristicMap {O : RingSheaf J} (L : LogStructure J O) :
     monoid J L ⟶ characteristic J L :=
   pushout.inl _ _
 
-theorem characteristic_unit {O : RingSheaf J} (L : LogStructure J O) :
-    unitMap J L ≫ characteristicMap J L =
-      terminal.from (units J O) ≫ pushout.inr (unitMap J L) (terminal.from (units J O)) :=
-  pushout.condition
-
 /-- The fixed associated-prelog candidate is the sheaf pushout along units. -/
 def associatedPrelog {O : RingSheaf J} (P : Prelog J O) : Prelog J O :=
   Over.mk (pushout.desc P.hom (unitInclusion J O) (pullback.condition ..))
