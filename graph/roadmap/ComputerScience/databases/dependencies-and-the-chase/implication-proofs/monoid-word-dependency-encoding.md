@@ -33,3 +33,4 @@ None.
 ## Sources
 
 - S. Abiteboul, R. Hull and V. Vianu, [*Foundations of Databases*](https://webdam.di.ens.fr/Alice/pdfs/all.pdf), Addison-Wesley, 1995, proof of Theorem 9.2.4(a), the schema and the dependency list, pp. 200–201.
+- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, the authors' online version of the book, PDF of 17 February 2010 (SHA-256 5d633e4514799a123616c565beeaa498d9900f615969273b320a969fb0c336a0), read; published by Addison-Wesley, 1995.
