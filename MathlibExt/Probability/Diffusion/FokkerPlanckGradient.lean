@@ -99,16 +99,21 @@ noncomputable def fokkerPlanckOp (D : ℝ) (b : (Fin n → ℝ) → Fin n → �
 noncomputable def gibbs (Ψ : (Fin n → ℝ) → ℝ) (D : ℝ) (x : Fin n → ℝ) : ℝ :=
   Real.exp (-Ψ x / D)
 
+/-- For differentiable `Ψ`, the Gibbs density `e^{-Ψ / D}` has Fréchet derivative
+`e^{-Ψ(x) / D} • ((-1 / D) • DΨ(x))` at every `x` (any `D`). -/
+private lemma hasFDerivAt_gibbs {Ψ : (Fin n → ℝ) → ℝ} (hΨ : Differentiable ℝ Ψ) (D : ℝ)
+    (x : Fin n → ℝ) :
+    HasFDerivAt (gibbs Ψ D) (Real.exp (-Ψ x / D) • ((-1 / D) • fderiv ℝ Ψ x)) x := by
+  have h1 : HasFDerivAt (fun y => -Ψ y / D) ((-1 / D) • fderiv ℝ Ψ x) x := by
+    have := ((hΨ x).hasFDerivAt.const_smul (-1 / D))
+    refine this.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y => ?_)
+    simp [smul_eq_mul]; ring
+  exact h1.exp
+
 private lemma pderiv_const_mul_gibbs {Ψ : (Fin n → ℝ) → ℝ} (hΨ : Differentiable ℝ Ψ) (D c : ℝ)
     (i : Fin n) (x : Fin n → ℝ) :
     pderiv i (fun y => c * gibbs Ψ D y) x = c * gibbs Ψ D x * (-pderiv i Ψ x / D) := by
-  have h : HasFDerivAt (fun y => c * gibbs Ψ D y)
-      (c • (Real.exp (-Ψ x / D) • ((-1 / D) • fderiv ℝ Ψ x))) x := by
-    have h1 : HasFDerivAt (fun y => -Ψ y / D) ((-1 / D) • fderiv ℝ Ψ x) x := by
-      have := ((hΨ x).hasFDerivAt.const_smul (-1 / D))
-      refine this.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y => ?_)
-      simp [smul_eq_mul]; ring
-    exact (h1.exp).const_mul c
+  have h := (hasFDerivAt_gibbs hΨ D x).const_mul c
   rw [pderiv, h.fderiv, pderiv]
   simp [gibbs, smul_eq_mul]
   ring
@@ -213,14 +218,6 @@ theorem divergence_flux_rotational_gibbs {Ψ : (Fin n → ℝ) → ℝ} (hΨ : C
     field_simp
     ring
   -- derivatives of the pieces
-  have hgd : ∀ y, HasFDerivAt (gibbs Ψ D)
-      (Real.exp (-Ψ y / D) • ((-1 / D) • fderiv ℝ Ψ y)) y := by
-    intro y
-    have h1 : HasFDerivAt (fun y => -Ψ y / D) ((-1 / D) • fderiv ℝ Ψ y) y := by
-      have := ((hΨd y).hasFDerivAt.const_smul (-1 / D))
-      refine this.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y => ?_)
-      simp [smul_eq_mul]; ring
-    exact h1.exp
   have hdj : ∀ j, HasFDerivAt (fun y => fderiv ℝ Ψ y (Pi.single j 1))
       ((fderiv ℝ (fderiv ℝ Ψ) x).flip (Pi.single j 1)) x := by
     intro j
@@ -235,7 +232,7 @@ theorem divergence_flux_rotational_gibbs {Ψ : (Fin n → ℝ) → ℝ} (hΨ : C
         (∑ j, A i j * fderiv ℝ Ψ x (Pi.single j 1)) * gibbs Ψ D x *
           (fderiv ℝ Ψ x (Pi.single i 1) / D) := by
     intro i
-    rw [pderiv, (((hsum i).fun_mul (hgd x)).fun_neg).fderiv]
+    rw [pderiv, (((hsum i).fun_mul (hasFDerivAt_gibbs hΨd D x)).fun_neg).fderiv]
     simp only [neg_add_rev, add_apply, neg_apply, smul_apply, _root_.sum_apply,
       ContinuousLinearMap.flip_apply, smul_eq_mul, neg_mul, gibbs]
     simp only [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_neg_distrib,

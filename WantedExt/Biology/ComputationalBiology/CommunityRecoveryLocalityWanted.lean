@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.ComputationalBiology.CommunityRecoveryGridConverse
 public import Domains.Biology.ComputationalBiology.CommunityRecoveryLocality
 public import Mathlib.Topology.Instances.Real.Lemmas
 
@@ -42,6 +43,9 @@ Spectral-Stitching, and their `L`-wise versions) that run in nearly linear time 
 within `O(log n)` iterations, under `r ≳ log³ n` and `r ≥ n ^ δ` respectively; the statements
 here record the existence of estimators with vanishing worst-case error, without running-time
 or iteration bounds.
+
+The converse on grids, `gridGraph_worstCaseError_tendsto_one`, is proved in
+`Domains.Biology.ComputationalBiology.CommunityRecoveryGridConverse`, which this file imports.
 
 ## References
 
@@ -124,26 +128,6 @@ theorem_wanted lineGraph_exists_worstCaseError_tendsto_zero {θ : unitInterval}
       Tendsto
         (fun n => worstCaseError (pairwiseLaw (lineGraph n ⌊(n : ℝ) ^ β⌋₊) (lam n) θ) (ψ n))
         atTop (𝓝 0)
-
-/-- **Converse of the information limit on grids.** Fix an error rate `θ` with `0 < θ < 1/2`, an
-exponent `β` with `0 < β < 1/2`, `ε > 0` and sampling rates `λ k ≥ 0`, and take the grid
-`gridGraph k ((k²) ^ β)` on `n = k²` vertices. If eventually its expected sample size
-`m = λ |E|` is less than `(1 - ε) m*`, with
-`m* = gridThreshold (k²) β θ = max (1/2) (4 β) · n log n / (1 - e^{-KL(1/2 ‖ θ)})`, then for every
-sequence of estimators `ψ k` the worst-case error probability `P_e(ψ k)` tends to `1`.
-
-Source: Chen, Kamath, Suh and Tse, "Community Recovery in Graphs with Locality", ICML 2016;
-arXiv:1602.03828, Theorem 2 (2), equation (11), converse part. -/
-theorem_wanted gridGraph_worstCaseError_tendsto_one {θ : unitInterval} (hθ₀ : 0 < (θ : ℝ))
-    (hθ₁ : (θ : ℝ) < 1 / 2) {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β < 1 / 2) {ε : ℝ} (hε : 0 < ε)
-    (lam : ℕ → ℝ≥0)
-    (hm : ∀ᶠ k in atTop, sampleSize (gridGraph k (((k ^ 2 : ℕ) : ℝ) ^ β)) (lam k) <
-      (1 - ε) * gridThreshold (k ^ 2) β θ)
-    (ψ : ∀ k : ℕ, ((gridGraph k (((k ^ 2 : ℕ) : ℝ) ^ β)).edgeSet → SampleList Bool) →
-      Fin k × Fin k → Bool) :
-    Tendsto
-      (fun k => worstCaseError (pairwiseLaw (gridGraph k (((k ^ 2 : ℕ) : ℝ) ^ β)) (lam k) θ)
-        (ψ k)) atTop (𝓝 1)
 
 /-- **Achievability of the information limit on grids.** Fix an error rate `θ` with
 `0 < θ < 1/2`, an exponent `β` with `0 < β < 1/2`, `ε > 0` and sampling rates `λ k ≥ 0`, and take

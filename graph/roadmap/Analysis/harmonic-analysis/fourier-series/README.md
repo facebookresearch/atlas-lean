@@ -6,6 +6,7 @@ Fourier series on the circle and torus: Fejér and Dirichlet kernels, pointwise 
 - [Convergence of Fourier series](convergence-of-fourier-series/README.md)
 - [Convolutions and translates on the circle](convolutions-and-translates-on-the-circle/README.md)
 - [Endpoint eigenfunctions for Fourier series](endpoint-eigenfunctions/README.md)
+- [Cosine-power approximation on the circle](cosine-power-approximation-on-the-circle/README.md)
 - [Exponential frames](exponential-frames/README.md)
 - [Fejér kernel and Fejér's theorem](fej-r-kernel-and-fej-r-s-theorem/README.md)
 - [Finite Fourier polynomials on the two-dimensional torus](finite-fourier-polynomials-on-the-two-dimensiona/README.md)
