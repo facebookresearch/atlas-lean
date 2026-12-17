@@ -10,3 +10,4 @@
 - [Fixed-length catenary extremals](fixed-length-catenary-extremals/README.md)
 - [Multipliers for constraints on paths](multipliers-for-constraints-on-paths/README.md)
 - [Boundary variations of a vector field energy](boundary-variations-of-a-vector-field-energy/README.md)
+- [Value-constrained Hessian energy](value-constrained-hessian-energy/README.md)
