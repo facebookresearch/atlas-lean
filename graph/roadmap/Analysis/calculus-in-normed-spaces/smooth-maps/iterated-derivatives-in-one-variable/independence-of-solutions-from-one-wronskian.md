@@ -27,7 +27,7 @@ Thus this test uses the values and the first $n-1$ derivatives at just one point
 
 ## Expansion
 
-- Prove that every real linear combination of solutions of $u^{(n)}+\sum_{j=0}^{n-1}q_ju^{(j)}=0$ is again a solution (stated without proof in Teschl, §3.5, p. 87).
+- Prove that every real linear combination of solutions of $u^{(n)}+\sum_{j=0}^{n-1}q_ju^{(j)}=0$ is again a solution (stated without proof in Teschl, 2012, §3.5, p. 87).
 
 ## Sources
 

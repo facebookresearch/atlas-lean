@@ -19,7 +19,7 @@ $$
 
 ## Expansion
 
-- Prove that for every continuous $B:I\to\mathbb R^{n\times n}$, every $s\in I$ and every $a\in\mathbb R^n$, the system $X'(t)=B(t)X(t)$ has exactly one continuously differentiable solution $X:I\to\mathbb R^n$ with $X(s)=a$ (Teschl, §3.4, p. 81, Theorem 3.9).
+- Prove that for every continuous $B:I\to\mathbb R^{n\times n}$, every $s\in I$ and every $a\in\mathbb R^n$, the system $X'(t)=B(t)X(t)$ has exactly one continuously differentiable solution $X:I\to\mathbb R^n$ with $X(s)=a$ (Teschl, 2012, §3.4, p. 81, Theorem 3.9).
 
 ## Sources
 

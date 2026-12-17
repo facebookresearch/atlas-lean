@@ -27,8 +27,8 @@ None.
 
 ## Expansion
 
-- Prove that for every $u\in\mathcal S$ the vector $\bigl(u,u',\ldots,u^{(n-1)}\bigr)^{\mathsf T}$ is continuously differentiable and solves the companion system (stated without proof in Teschl, §3.5, p. 87).
-- Prove that every $X\in\mathcal V$ satisfies $X_0\in C^n(I;\mathbb R)$, $X_0^{(i)}=X_i$ for $0\le i<n$, and $X_0\in\mathcal S$ (stated without proof in Teschl, §3.3, p. 75, proof of Theorem 3.7).
+- Prove that for every $u\in\mathcal S$ the vector $\bigl(u,u',\ldots,u^{(n-1)}\bigr)^{\mathsf T}$ is continuously differentiable and solves the companion system (stated without proof in Teschl, 2012, §3.5, p. 87).
+- Prove that every $X\in\mathcal V$ satisfies $X_0\in C^n(I;\mathbb R)$, $X_0^{(i)}=X_i$ for $0\le i<n$, and $X_0\in\mathcal S$ (stated without proof in Teschl, 2012, §3.3, p. 75, proof of Theorem 3.7).
 
 ## Sources
 
