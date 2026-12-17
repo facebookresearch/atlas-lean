@@ -14,7 +14,7 @@ None.
 
 ## Expansion
 
-- Prove that the unit $\eta$ and the multiplication $\mu$ defined by initiality make $\Sigma^*$ a monad, and that $\psi = \mu \circ \iota\Sigma^*$ (stated without proof in Klin and Nachyła, 2014, Section 2.1).
+- Prove that $\Sigma^*$, defined on functions by initiality, is a functor, that $\eta$ and $\psi$ are natural, and that the unit $\eta$ and the multiplication $\mu$ defined by initiality make $\Sigma^*$ a monad, and that $\psi = \mu \circ \iota\Sigma^*$ (stated without proof in Klin and Nachyła, 2014, Section 2.1).
 - Prove that the counit $\varepsilon$ and the comultiplication $\delta$ defined by finality make $B^\infty$ a comonad, and that $\theta = \pi B^\infty \circ \delta$ (stated without proof in Klin and Nachyła, 2014, Section 2.2).
 
 ## Sources
