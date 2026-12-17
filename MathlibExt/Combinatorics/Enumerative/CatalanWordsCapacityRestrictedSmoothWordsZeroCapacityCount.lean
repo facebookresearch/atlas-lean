@@ -177,7 +177,6 @@ private theorem raise_mem_iff {m : ℕ} {w : Fin (m + 1) → ℕ} (hp : ∀ j, 1
       simp only [Fin.cons_succ]
       omega
 
-/-- A return to 1 would hold water between the forced second letter 2 and the final letter 2. -/
 private theorem reduce_two (m : ℕ) :
     (restrictedSmoothCapacityDist (m + 2) 2).eval 0 =
       (smoothCapacityDist (m + 1) 1).eval 0 := by
