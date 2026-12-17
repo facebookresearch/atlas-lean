@@ -34,34 +34,32 @@ $$
 
 ## Expansion
 
-A complete expansion of Guillarmou's normal operator construction should establish:
+**Regularized resolvent, positivity, and the constant mode.** Use the wavefront bound for the holomorphic resolvent parts to control the regularized kernel. Establish the variance identity for smooth mean-zero inputs and deduce nonnegativity. Relate the smooth coboundary characterization to vanishing of closed-orbit integrals by smooth Livšic regularity. Show how the constant function on $SM$ gives the solenoidal metric-power direction in even rank, and why there is no constant direction in odd rank. Verify that the tensor operator is self-adjoint and nonnegative, annihilates potential tensors, and has solenoidal range.
 
-**Regularized resolvent $\Pi = R_+(0) + R_-(0)$ and positivity.** Use the wavefront set bound on the holomorphic parts $R_\pm(0)$ of the forward and backward resolvents at $\lambda = 0$ together with the variance identity for smooth mean-zero $u \in C^\infty(SM)$ ($\int_{SM} u\,d\mu = 0$),
+**Pushforward and principal symbol.** Use the finite-time splitting and the weighted kernel pushforward to exclude off-diagonal singularities by wavefront calculus. Analyze the short-time kernel to prove that $\Pi_m$ is a classical pseudodifferential operator of order $-1$, compute its principal symbol by stationary phase over $\{v\in S_xM:\xi(v)=0\}$, and prove ellipticity on the solenoidal symbol subspace.
 
-$$
-\langle \Pi u, u \rangle_{L^2(SM)} = \lim_{T \to \infty} \frac{1}{T} \left\| \int_0^T u \circ \varphi_r\,dr \right\|_{L^2(SM)}^2 \ge 0,
-$$
-
-to show that $\ker \Pi$ consists of smooth coboundaries plus constants (by the smooth Livšic theorem), which accounts for the extra constant mode $\sigma(g^{\otimes m/2})$ in $\ker(\Pi_m|_{\ker \delta})$ for even $m$.
-
-**Pushforward of the resolvent kernel to $M \times M$.** Apply the wavefront pushforward calculus to $\pi_{m*} \Pi \pi_m^*$ to prove $\Pi_m \in \Psi^{-1}(M; S^m T^*M)$ and compute its principal symbol on $\ker \delta$ via stationary phase over the equatorial sphere $\{v \in S_x M : \langle \xi, v \rangle = 0\}$.
-
-**Solenoidal elliptic parametrix.** Construct a solenoidal parametrix to deduce Fredholmness $H^s_{\mathrm{sol}} \to H^{s+1}_{\mathrm{sol}}$, smoothness of $\ker(\Pi_m|_{\ker\delta})$, and the $H^{-1/2} \to H^{1/2}$ stability inequality under $s$-injectivity and $\langle \pi_m^* f, 1 \rangle = 0$.
+**Solenoidal parametrix, kernel, and stability.** Construct the solenoidal parametrix and deduce Fredholmness from $H^s_{\mathrm{sol}}$ to $H^{s+1}_{\mathrm{sol}}$ for every real $s$, with finite-dimensional smooth kernel. Identify that kernel with the solenoidal X-ray kernel in odd rank and with its direct sum with the symmetrized metric-power line in even rank. Under $s$-injectivity, prove $\|f\|_{H^{-1/2}}\leq C\|\Pi_m f\|_{H^{1/2}}$ on the mean-zero solenoidal subspace, noting that the mean-zero condition is automatic in odd rank.
 
 ## Depends on
+
 
 - [Symmetric tensor fields and solenoidal-potential decomposition](symmetric-tensor-fields-and-potential-solenoidal-decomposition.md)
 - [Tensorial geodesic X-ray transform and solenoidal injectivity](geodesic-x-ray-transform-and-s-injectivity.md)
 - [Wavefront set of the meromorphic Anosov resolvent kernel](../pollicott-ruelle-resonances-and-mixing/wavefront-set-of-meromorphic-resolvent.md)
 - [Zero resonance, ergodicity, and the invariant volume measure](../pollicott-ruelle-resonances-and-mixing/zero-resonance-and-srb-measure.md)
+- [Regularized resolvent sum of a mixing Anosov flow](anosov-regularized-resolvent-sum.md)
 
 ## Proof depends on
+
 
 - [Symmetric tensor fields and solenoidal-potential decomposition](symmetric-tensor-fields-and-potential-solenoidal-decomposition.md)
 - [Wavefront set of the meromorphic Anosov resolvent kernel](../pollicott-ruelle-resonances-and-mixing/wavefront-set-of-meromorphic-resolvent.md)
 - [Zero resonance, ergodicity, and the invariant volume measure](../pollicott-ruelle-resonances-and-mixing/zero-resonance-and-srb-measure.md)
 - [Smooth Livšic regularity theorem](../anosov-and-contact-flows/smooth-livsic-theorem.md)
 - [Pushforward and Schwartz kernel wavefront calculus](../../../distributions/wavefront-sets/pushforward-and-kernel-wavefront-calculus.md)
+- [Smooth kernel of the Anosov resolvent sum](anosov-resolvent-smooth-kernel.md)
+- [Finite-time splitting of the forward resolvent finite part](anosov-forward-finite-part-splitting.md)
+- [Tensor normal kernel as a weighted pushforward](xray-tensor-kernel-weighted-pushforward.md)
 
 ## Sources
 
