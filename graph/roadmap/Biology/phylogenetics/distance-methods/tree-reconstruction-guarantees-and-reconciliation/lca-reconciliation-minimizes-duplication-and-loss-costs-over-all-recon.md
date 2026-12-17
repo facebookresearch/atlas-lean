@@ -15,7 +15,7 @@ Let $G$ be a rooted binary gene tree and $S$ a rooted binary species tree, with 
 
 ## Expansion
 
-- Define, for each vertex $u$ of $G$ and reconciliation $f$, $\delta_f(u)$ as the [duplication indicator](../../reconciliation-and-cophylogeny/gene-tree-reconciliation-and-gene-duplication/lcareconciliation/dup-indicator.md) of $f$ at $u$: $\delta_f(u)=1$ if a duplication event is associated with $u$ under $f$ (an internal vertex with $f(u)=f(u_1)$ or $f(u)=f(u_2)$, or whose paths in $S$ from $f(u)$ to $f(u_1)$ and to $f(u_2)$ share an edge) and $\delta_f(u)=0$ otherwise, so that $\mathrm{gd}(f)=\sum_u\delta_f(u)$ (Wu and Zhang, 2011, Methods, "Inference of gene duplications", pp. 3–4, and Results, "Gd-optimal reconciliations", p. 7).
+- Define, for each vertex $u$ of $G$ and reconciliation $f$, $\delta_f(u)$ as the duplication indicator of $f$ at $u$ ([Dup Indicator](../../reconciliation-and-cophylogeny/gene-tree-reconciliation-and-gene-duplication/lcareconciliation/dup-indicator.md)).
 - Define $M^*$, writing $p(u)$ for the parent of a non-root vertex $u$ of $G$: $M^*(u)=M(u)$ when $\delta_M(u)=0$, and, when $\delta_M(u)=1$, recursively from the root: $M^*(u)$ is the root of $S$ if $u$ is the root of $G$, $M^*(u)=M^*(p(u))$ if $\delta_M(p(u))=1$, and otherwise $M^*(u)$ is the largest vertex $s$ of $S$ with $M(u)\le s<M^*(p(u))$ (Wu and Zhang, 2011, Methods, "Basic notations", p. 2, and Results, "Gd-optimal reconciliations", p. 7).
 - Prove that $M^*$ is well defined (Wu and Zhang, 2011, Results, "Gd-optimal reconciliations", p. 7, the paragraph after the construction of $M^*$).
 - Prove that $M^*$ is leaf-preserving (Wu and Zhang, 2011, Results, "Gd-optimal reconciliations", p. 7, the paragraph after the construction of $M^*$).
