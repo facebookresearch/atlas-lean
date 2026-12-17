@@ -1,15 +1,8 @@
 # The quadratic (Brier) scoring rule is strictly proper
 
-On a finite outcome set $\Omega$, the quadratic scoring rule $S(p, \omega) = 2 p(\omega) - \sum_{\omega'} p(\omega')^2$ and the Brier score $-\sum_{\omega'} (p(\omega') - \mathbf 1[\omega' = \omega])^2$ are strictly proper on the whole probability simplex, with quadratic scores in $[-1, 1]$; any positive affine transformation $a + bS$ with $b > 0$ is strictly proper with range $[a - b, a + b]$.
+Let $p$ be a reported probability vector and $q$ a belief on a finite outcome set $\Omega$. The quadratic scoring rule $S(p, \omega) = 2 p(\omega) - \sum_{\omega'} p(\omega')^2$ and the Brier score $-\sum_{\omega'} (p(\omega') - \mathbf 1[\omega' = \omega])^2$ are [strictly proper](../remaining-clauses-of-scoring-rules-and-properness.md) for all reports and beliefs on the whole probability simplex, with quadratic scores in $[-1, 1]$; any positive affine transformation $a + bS$ with $b > 0$ is strictly proper with values in $[a - b, a + b]$.
 
-## Proof sketch
-
-The expected score under belief $q$ of report $p$ is $\|q\|^2 - \|p - q\|^2$, uniquely maximized at $p = q$.
-
-## Depends on
-
-- [Characterization of proper scoring rules](../characterization-of-proper-scoring-rules.md)
-- [Scoring rules and properness for finite outcomes](../remaining-clauses-of-scoring-rules-and-properness.md)
+See also the [expected Brier regret identity](brier-loss-regret.md) and the [characterization of proper scoring rules](../characterization-of-proper-scoring-rules.md).
 
 ## Sources
 
