@@ -18,7 +18,7 @@ Let $a>2$ and write $m$ for Lebesgue measure on the real line. The $n$-step surv
 
 ## Expansion
 
-- Prove that $\lim_{n\to\infty}(2/a)^n=0$ for every real $a>2$ (used without proof in Teschl, Section 11.4, after (11.19)).
+- Prove that $\lim_{n\to\infty}(2/a)^n=0$ for every real $a>2$ (used without proof in Teschl, 2012, Section 11.4, after (11.19)).
 
 ## Sources
 

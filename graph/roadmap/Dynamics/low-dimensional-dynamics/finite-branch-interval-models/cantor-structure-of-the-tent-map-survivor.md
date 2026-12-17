@@ -17,7 +17,7 @@ For $a>2$ the survivor set of $T_a$ is a Cantor set in the real line: it is none
 
 ## Expansion
 
-- Prove that for every sequence $(K_n)_{n=0}^{\infty}$ of nonempty [compact subsets](../../../Topology/compactness/compact-subsets/compact-subset.md) of $\mathbb{R}$ with $K_{n+1}\subseteq K_n$ for every $n\geq 0$, the intersection $\bigcap_{n=0}^{\infty}K_n$ is nonempty and compact (used without proof in Teschl, Section 11.4, after (11.18)).
+- Prove that for every sequence $(K_n)_{n=0}^{\infty}$ of nonempty [compact subsets](../../../Topology/compactness/compact-subsets/compact-subset.md) of $\mathbb{R}$ with $K_{n+1}\subseteq K_n$ for every $n\geq 0$, the intersection $\bigcap_{n=0}^{\infty}K_n$ is nonempty and compact (used without proof in Teschl, 2012, Section 11.4, after (11.18)).
 
 ## Sources
 
