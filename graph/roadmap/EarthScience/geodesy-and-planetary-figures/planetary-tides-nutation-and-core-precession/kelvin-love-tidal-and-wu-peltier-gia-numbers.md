@@ -1,6 +1,6 @@
 # Kelvin–Love elastic tidal Love-number theorem and Wu–Peltier viscoelastic normal-mode theorem
 
-The linear response of a spherically symmetric planet to a degree-$n$ tidal potential is described by Love numbers, given in closed form for Kelvin's homogeneous incompressible sphere and, for Maxwell viscoelastic planets, by a finite sum of exponentially relaxing normal modes.
+Love (1911, Ch. IV, §§54 and 59, pp. 49-53) and Dehant and Mathews (2015, chapter "Deformable Earth – Love numbers", pp. 210-256) state that the linear response of a spherically symmetric planet to a degree-$n$ tidal potential is described by Love numbers, given in closed form for Kelvin's homogeneous incompressible sphere, and Peltier (1974, Section 3) states that, for Maxwell viscoelastic planets, it is given by a finite sum of exponentially relaxing normal modes.
 
 1. (Love numbers.) Let a non-rotating, self-gravitating, spherically symmetric, isotropic, linearly elastic planet of radius $a$ and surface gravity $g$, in hydrostatic prestress, be perturbed by an external potential of degree $n\ge2$,
 
@@ -8,9 +8,9 @@ The linear response of a spherically symmetric planet to a degree-$n$ tidal pote
     W(r,\theta,\phi) = \left(\frac{r}{a}\right)^nW_nY_n(\theta,\phi),
     $$
 
-    with $Y_n$ a spherical harmonic of degree $n$. The static response has the same angular dependence, and there are numbers $h_n,k_n,l_n$, independent of the order of $Y_n$ and of the amplitude $W_n$, such that on $r=a$ the radial displacement is $h_nW_nY_n/g$, the horizontal displacement is $l_nW_n\nabla_1Y_n/g$, with $\nabla_1$ the surface gradient on the unit sphere, and the potential of the deformation is $k_nW_nY_n$.
+    with $Y_n$ a spherical harmonic of degree $n$. Love (1911, Ch. IV, §59, eqs. (2) to (4), pp. 52-53) and Dehant and Mathews (2015, pp. 210-256) state that the static response has the same angular dependence, and there are numbers $h_n,k_n,l_n$, independent of the order of $Y_n$ and of the amplitude $W_n$, such that on $r=a$ the radial displacement is $h_nW_nY_n/g$, the horizontal displacement is $l_nW_n\nabla_1Y_n/g$, with $\nabla_1$ the surface gradient on the unit sphere, and the potential of the deformation is $k_nW_nY_n$.
 
-2. (Kelvin's sphere.) For a homogeneous incompressible planet of density $\rho$ and rigidity $\mu\gt0$, with $g=\tfrac{4}{3}\pi{G}\rho{a}$ and $\tilde\mu=19\mu/(2\rho{g}a)$,
+2. (Kelvin's sphere.) Love (1911, Ch. IV, §54, from p. 49), crediting Kelvin (1863), states that for a homogeneous incompressible planet of density $\rho$ and rigidity $\mu\gt0$, with $g=\tfrac{4}{3}\pi{G}\rho{a}$ and $\tilde\mu=19\mu/(2\rho{g}a)$,
 
     $$
     h_2 = \frac{5/2}{1+\tilde\mu}, \qquad k_2 = \frac{3/2}{1+\tilde\mu} = \frac{3}{5}h_2,
@@ -18,7 +18,7 @@ The linear response of a spherically symmetric planet to a degree-$n$ tidal pote
 
     with fluid limits $h_2\to5/2$ and $k_2\to3/2$ as $\mu\to0$.
 
-3. (Viscoelastic normal modes.) If each layer is a Maxwell material with rigidity $\mu$ and viscosity $\nu\gt0$, the Laplace-transformed response to an impulsive potential follows from the elastic one by replacing $\mu$ by
+3. (Viscoelastic normal modes.) Peltier (1974, Section 3) states the following. If each layer is a Maxwell material with rigidity $\mu$ and viscosity $\nu\gt0$, the Laplace-transformed response to an impulsive potential follows from the elastic one by replacing $\mu$ by
 
     $$
     \mu(s) = \frac{\mu s}{s + \mu/\nu}.
@@ -36,15 +36,22 @@ The linear response of a spherically symmetric planet to a degree-$n$ tidal pote
     k_2(s) = \frac{3}{2}\,\frac{s+\mu/\nu}{(1+\tilde\mu)s+\mu/\nu}, \qquad s_1 = \frac{\mu}{\nu(1+\tilde\mu)}, \qquad r_1 = \frac{3}{2}\,\frac{\tilde\mu}{1+\tilde\mu}\,s_1.
     $$
 
+## Expansion
+
+Following Love (1911, Ch. IV, §§54-59), Dehant and Mathews (2015, pp. 210-256) and Peltier (1974, Section 3), break this node into planned pages for:
+
+- the linearized equations of elastic-gravitational equilibrium of a self-gravitating, spherically symmetric planet in hydrostatic prestress, and their separation in spherical harmonics into a radial boundary value problem for each degree $n$ (statement prerequisite for item 1, proof prerequisite for items 1 and 2);
+- the closed-form solution of that radial problem for a homogeneous incompressible sphere, giving $h_2$ and $k_2$ (proof prerequisite for item 2);
+- the elastic-viscoelastic correspondence principle for Maxwell materials: the Laplace-transformed viscoelastic problem is the elastic one with $\mu$ replaced by $\mu(s)$ (proof prerequisite for item 3);
+- the partial-fraction expansion of a rational function with simple real poles, and the inverse Laplace transform of each term (proof prerequisite for item 3).
+
 ## Depends on
 
-- [Shell theorem](../../../Physics/classical-mechanics/gravitation-and-orbits/newtonian-potential-of-a-point-mass/shell-theorem.md)
-- [MacCullagh's gravitational quadrupole theorem](../physical-geodesy-and-inverse-gravimetry/maccullagh-gravitational-quadrupole-theorem.md)
-- [The Adams–Williamson density gradient](../../solid-earth-geophysics/adams-williamson-equation/density-gradient-adams-williamson.md)
+None.
 
 ## Proof depends on
 
-- [Shell theorem](../../../Physics/classical-mechanics/gravitation-and-orbits/newtonian-potential-of-a-point-mass/shell-theorem.md)
+None.
 
 ## Sources
 
