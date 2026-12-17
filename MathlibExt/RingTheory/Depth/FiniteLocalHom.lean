@@ -54,6 +54,7 @@ section Helpers
 variable {T : Type t} [CommRing T] [IsLocalRing T] [IsNoetherianRing T]
   {M : Type w} [AddCommGroup M] [Module T M] [Module.Finite T M] [Small.{w} T]
 
+omit [IsNoetherianRing T] [Small.{w} T] in
 private lemma smul_top_maximalIdeal_lt [Nontrivial M] :
     (maximalIdeal T) • (⊤ : Submodule T M) < ⊤ :=
   lt_top_iff_ne_top.mpr
@@ -81,6 +82,7 @@ private lemma le_depth_of_exists_isRegular {rs : List T}
   apply le_sSup
   exact ⟨rs, hreg, hmem, rfl⟩
 
+omit [IsLocalRing T] [IsNoetherianRing T] in
 private lemma natCast_le_moduleCat_depth {P Q : ModuleCat.{w} T} {n : ℕ}
     (h : ∀ i < n, Subsingleton (CategoryTheory.Abelian.Ext P Q i)) :
     (n : ℕ∞) ≤ P.depth Q := by
@@ -97,6 +99,7 @@ private lemma natCast_le_moduleCat_depth {P Q : ModuleCat.{w} T} {n : ℕ}
   have hdepth := (ModuleCat.depth_eq_iff P Q m).mp hm.symm
   exact (not_nontrivial_iff_subsingleton.mpr (h m hmn)) hdepth.1
 
+omit [IsNoetherianRing T] [Module.Finite T M] in
 private lemma natCast_le_depth_quotSMulTop {x : T} (hreg : IsSMulRegular M x)
     {n : ℕ} (hn : ((n + 1 : ℕ) : ℕ∞) ≤ IsLocalRing.depth (ModuleCat.of T M)) :
     (n : ℕ∞) ≤ IsLocalRing.depth (ModuleCat.of T (QuotSMulTop x M)) := by
@@ -137,8 +140,8 @@ variable {R : Type u} {S : Type v} [CommRing R] [CommRing S]
   {M : Type w} [AddCommGroup M] [Module R M] [Module S M]
   [IsScalarTower R S M] [Module.Finite S M] [Small.{w} R] [Small.{w} S]
 
+omit [IsLocalHom (algebraMap R S)] [Module.Finite S M] [Small.{w} R] [Small.{w} S] in
 private lemma isAssociatedPrime_maximalIdeal_of_module_finite
-    [Module.Finite R M]
     (h : IsAssociatedPrime (maximalIdeal R) M) :
     IsAssociatedPrime (maximalIdeal S) M := by
   haveI : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing R S
@@ -171,8 +174,8 @@ private lemma isAssociatedPrime_maximalIdeal_of_module_finite
   rw [← IsLocalRing.eq_maximalIdeal hPmax]
   exact hP
 
+omit [Small.{w} R] in
 private lemma exists_mem_maximalIdeal_isSMulRegular [Module.Finite R M]
-    [Nontrivial M]
     (h : ¬ IsAssociatedPrime (maximalIdeal R) M) :
     ∃ x ∈ maximalIdeal R, IsSMulRegular M x := by
   by_contra hcon
@@ -191,6 +194,8 @@ private lemma exists_mem_maximalIdeal_isSMulRegular [Module.Finite R M]
   have heq : maximalIdeal R = p := le_antisymm hle (le_maximalIdeal hp.isPrime.ne_top)
   exact h (heq ▸ hp)
 
+omit [IsLocalRing R] [IsLocalRing S] [IsNoetherianRing R] [IsLocalHom (algebraMap R S)]
+  [Module.Finite R S] [Module.Finite S M] [Small.{w} R] [Small.{w} S] in
 private lemma smul_top_eq_restrictScalars (x : R) :
     x • (⊤ : Submodule R M) =
       ((algebraMap R S x) • (⊤ : Submodule S M)).restrictScalars R := by
