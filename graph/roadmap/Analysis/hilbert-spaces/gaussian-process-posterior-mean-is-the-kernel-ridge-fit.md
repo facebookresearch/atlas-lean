@@ -12,6 +12,11 @@ This page becomes ready once this prerequisite is stated:
 
 - Proof prerequisite: the posterior mean of Gaussian-process regression with independent Gaussian noise, $\bar f(x) = k_x^{\mathsf T}(K + \sigma^2 I)^{-1} y$ with $k_x = (k(x_i, x))_i$, from conditioning of jointly Gaussian vectors (statement prerequisite; not yet stated)
 
+- Prove that with independent Gaussian noise of variance $\sigma^2$ the observations $y$ and the function values $f_*$ at the test inputs are jointly Gaussian with mean $0$ and covariance $\begin{pmatrix} K(X, X) + \sigma^2 I & K(X, X_*) \\ K(X_*, X) & K(X_*, X_*) \end{pmatrix}$ (Rasmussen and Williams, 2006, §2.2, eqs. (2.20)–(2.21), p. 16).
+- Prove that conditionally on $y$ the vector $f_*$ is Gaussian with mean $K(X_*, X)[K(X, X) + \sigma^2 I]^{-1} y$ and covariance $K(X_*, X_*) - K(X_*, X)[K(X, X) + \sigma^2 I]^{-1} K(X, X_*)$ (stated without proof in Rasmussen and Williams, 2006, §2.2, eqs. (2.22)–(2.24), p. 16).
+- Prove that for a single test input $x$ the posterior mean is $\bar f(x) = k_x^{\mathsf T} (K + \sigma^2 I)^{-1} y$ (Rasmussen and Williams, 2006, §2.2, eq. (2.25), p. 17).
+- Prove that $\bar f(x) = \sum_i \alpha_i k(x_i, x)$ with $\alpha = (K + \sigma^2 I)^{-1} y$ (Rasmussen and Williams, 2006, §2.2, eq. (2.27), p. 17).
+
 ## Depends on
 
 - [Kernel ridge regression fit](representer-theorem/kernel-ridge-fit.md)
