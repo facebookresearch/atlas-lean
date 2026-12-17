@@ -189,7 +189,7 @@ theorem intervalRep_modEq (m n : ℕ) : intervalRep m n ≡ n [MOD m] := by
   · exact Nat.mod_modEq n m
 
 /-- Two elements of `[1, m]` that are congruent modulo `m` are equal. -/
-theorem eq_of_modEq_of_mem_Icc {m a b : ℕ} (ha : a ∈ Finset.Icc 1 m)
+private theorem eq_of_modEq_of_mem_Icc {m a b : ℕ} (ha : a ∈ Finset.Icc 1 m)
     (hb : b ∈ Finset.Icc 1 m) (h : a ≡ b [MOD m]) : a = b := by
   obtain ⟨ha₁, ha₂⟩ := Finset.mem_Icc.mp ha
   obtain ⟨hb₁, hb₂⟩ := Finset.mem_Icc.mp hb
@@ -245,7 +245,8 @@ theorem residueHitCount_modEq {k : ℕ} (p r : Fin k → ℕ) {a b : ℕ}
 /-- **Extending available integers by one modulus.** Let `hits a` count the classes that `a`
 hits, and let the new modulus `q` add one more hit exactly at the remainder `b`. The pairs
 `(a, c) ∈ [1, m] × [0, q)` with at most one hit in total are the pairs with `c ≠ b` whose `a` has
-at most one hit, and the pairs with `c = b` whose `a` has none. -/
+at most one hit, and the pairs with `c = b` whose `a` has none. So for `b < q` their number is
+`q - 1` times the number of `a ∈ [1, m]` with at most one hit, plus the number with none. -/
 theorem card_available_pairs (m q b : ℕ) (hb : b < q) (hits : ℕ → ℕ) :
     ((Finset.Icc 1 m ×ˢ Finset.range q).filter
       (fun ab => hits ab.1 + (if ab.2 = b then 1 else 0) ≤ 1)).card =
