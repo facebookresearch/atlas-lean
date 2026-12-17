@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Probability.Martingale.OptionalStopping
+import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 public import Mathlib.MeasureTheory.Integral.Layercake
 public import Mathlib.MeasureTheory.Integral.MeanInequalities
 public import Mathlib.MeasureTheory.Function.L2Space
@@ -17,19 +18,16 @@ public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
 
 /-!
-# Doob's L² maximal inequality
+# Doob's maximal inequalities
 
-For a square-integrable martingale `f`, the expected square of the running
-maximum `max_{k ≤ n} |f k|` is at most four times the expected square of the
-final value `f n`. The constant `4 = (2/(2-1))²` is the `p = 2` case of
-Doob's `Lᵖ` maximal inequality; Mathlib currently only has the weak-type
-(`L¹`) maximal inequality `MeasureTheory.maximal_ineq`, whose documentation
-notes the `Lᵖ` inequality as a corollary to be proved.
+For every real `p > 1`, the `p`-th moment of the largest positive part up to time `n` of a
+submartingale is at most `(p / (p - 1)) ^ p` times the terminal positive-part moment. For a
+martingale the same bound holds for absolute values. Both inequalities admit infinite moments.
 
-The proof follows the classical argument: apply the weak-type maximal
-inequality to the nonnegative submartingale `|f|`, integrate the resulting
-tail bound by the layer-cake formula, swap the two integrals by Tonelli's
-theorem, and close with Cauchy–Schwarz.
+The proof caps the finite running maximum, applies the weak maximal inequality to its tails,
+and integrates against two measures: the original law and the law weighted by the terminal
+value. Hölder's inequality gives the coefficient; monotone convergence removes the cap.
+The square-integrable and quadratic-variation estimates below specialize the martingale bound.
 
 ## Source
 
@@ -148,104 +146,160 @@ private lemma sup'_sq {ι : Type*} (s : Finset ι) (b : ι → ℝ) (hs : s.None
   · exact Finset.sup'_le hs (fun i => (b i) ^ 2) fun i hi =>
       pow_le_pow_left₀ (hb i hi) (Finset.le_sup' b hi) 2
 
-/-- Tonelli swap for the tail integral: integrating the set integral of `|g|`
-over `{M ≥ t}` against `t ∈ (0, ∞)` equals integrating `|g| * M`. -/
-private lemma lintegral_ofReal_setIntegral_abs_ge {M g : Ω → ℝ} [SFinite μ]
-    (hM_meas : Measurable M) (hg_meas : Measurable g)
-    (hg_int : Integrable (fun ω => |g ω|) μ) :
-    ∫⁻ t in Set.Ioi 0, ENNReal.ofReal (∫ ω in {ω | t ≤ M ω}, |g ω| ∂μ) =
-      ∫⁻ ω, ENNReal.ofReal (|g ω| * M ω) ∂μ := by
-  have hF_meas : AEMeasurable (Function.uncurry
-      (fun (t : ℝ) (ω : Ω) => if t ≤ M ω then ENNReal.ofReal |g ω| else 0))
-      (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod μ) := by
-    have hS : MeasurableSet {p : ℝ × Ω | p.1 ≤ M p.2} :=
-      measurableSet_le measurable_fst (hM_meas.comp measurable_snd)
-    have hG : Measurable (fun p : ℝ × Ω => ENNReal.ofReal |g p.2|) :=
-      ENNReal.measurable_ofReal.comp
-        (by simpa [Real.norm_eq_abs] using (hg_meas.comp measurable_snd).norm)
-    have hEq : Function.uncurry
-        (fun (t : ℝ) (ω : Ω) => if t ≤ M ω then ENNReal.ofReal |g ω| else 0) =
-        Set.indicator {p : ℝ × Ω | p.1 ≤ M p.2} (fun p => ENNReal.ofReal |g p.2|) := by
-      funext p
-      obtain ⟨t, ω⟩ := p
-      by_cases h : t ≤ M ω <;> simp [Set.indicator, h]
-    rw [hEq]
-    exact (Measurable.indicator hG hS).aemeasurable
-  have h_inner_left : ∀ t : ℝ,
-      ∫⁻ ω, (if t ≤ M ω then ENNReal.ofReal |g ω| else 0) ∂μ =
-        ENNReal.ofReal (∫ ω in {ω | t ≤ M ω}, |g ω| ∂μ) := by
-    intro t
-    have hset : MeasurableSet {ω | t ≤ M ω} := measurableSet_le measurable_const hM_meas
-    rw [ofReal_integral_eq_lintegral_ofReal (hg_int.integrableOn)
-      (Eventually.of_forall fun ω => abs_nonneg _)]
-    rw [← lintegral_indicator hset]
-    apply lintegral_congr_ae
-    filter_upwards with ω
-    by_cases h : t ≤ M ω <;> simp [Set.indicator, h]
-  have h_inner_right : ∀ ω : Ω,
-      ∫⁻ t in Set.Ioi (0 : ℝ), (if t ≤ M ω then ENNReal.ofReal |g ω| else 0) ∂volume =
-        ENNReal.ofReal (|g ω| * M ω) := by
-    intro ω
-    have h1 : (∫⁻ t in Set.Ioi (0 : ℝ),
-          (if t ≤ M ω then ENNReal.ofReal |g ω| else 0) ∂volume) =
-        ∫⁻ t in (Set.Iic (M ω) ∩ Set.Ioi (0 : ℝ)), ENNReal.ofReal |g ω| ∂volume := by
-      rw [← Measure.restrict_restrict measurableSet_Iic,
-        ← lintegral_indicator (measurableSet_Iic : MeasurableSet (Set.Iic (M ω)))
-          (μ := volume.restrict (Set.Ioi 0))]
-      apply lintegral_congr_ae
-      filter_upwards with t
-      by_cases h : t ≤ M ω <;> simp [Set.indicator, h]
-    rw [h1, setLIntegral_const]
-    have hset : Set.Iic (M ω) ∩ Set.Ioi (0 : ℝ) = Set.Ioc 0 (M ω) := by
-      ext t
-      simp [Set.mem_Ioc, and_comm]
-    rw [hset, Real.volume_Ioc, sub_zero, ← ENNReal.ofReal_mul (abs_nonneg _)]
-  calc ∫⁻ t in Set.Ioi 0, ENNReal.ofReal (∫ ω in {ω | t ≤ M ω}, |g ω| ∂μ)
-      = ∫⁻ t in Set.Ioi 0, ∫⁻ ω,
-          (if t ≤ M ω then ENNReal.ofReal |g ω| else 0) ∂μ := by
-        apply setLIntegral_congr_fun measurableSet_Ioi
-        intro t _
-        exact (h_inner_left t).symm
-    _ = ∫⁻ ω, (∫⁻ t in Set.Ioi (0 : ℝ),
-          (if t ≤ M ω then ENNReal.ofReal |g ω| else 0) ∂volume) ∂μ :=
-        lintegral_lintegral_swap hF_meas
-    _ = ∫⁻ ω, ENNReal.ofReal (|g ω| * M ω) ∂μ :=
-        lintegral_congr_ae (ae_of_all μ fun ω => h_inner_right ω)
+open Set in
+/-- Integrate the tail bound against the powers for `p` and `p - 1`, using the
+terminal value as the density of the measure in the second layer-cake formula. -/
+private lemma moment_le_mixed {M : Ω → ℝ} {Y : Ω → ℝ≥0∞}
+    (hM : Measurable M) (h0 : ∀ ω, 0 ≤ M ω) (hY : Measurable Y) {p : ℝ} (hp : 1 < p)
+    (htail : ∀ a : ℝ, 0 < a → ENNReal.ofReal a * μ {ω | a ≤ M ω} ≤
+      μ.withDensity Y {ω | a ≤ M ω}) :
+    ∫⁻ ω, ENNReal.ofReal (M ω) ^ p ∂μ ≤ ENNReal.ofReal (p / (p - 1)) *
+      ∫⁻ ω, Y ω * ENNReal.ofReal (M ω) ^ (p - 1) ∂μ := by
+  have hp0 : 0 < p := by linarith
+  have hp1 := sub_pos.mpr hp
+  let ν := μ.withDensity Y
+  have layer (ρ : Measure Ω) (r : ℝ) (hr : 0 < r) :
+      ∫⁻ ω, ENNReal.ofReal (M ω) ^ r ∂ρ = ENNReal.ofReal r *
+        ∫⁻ a in Ioi 0, ρ {ω | a ≤ M ω} * ENNReal.ofReal (a ^ (r - 1)) := by
+    simp_rw [ENNReal.ofReal_rpow_of_nonneg (h0 _) hr.le]
+    exact lintegral_rpow_eq_lintegral_meas_le_mul ρ (Filter.Eventually.of_forall h0)
+      hM.aemeasurable hr
+  have hstep (a : ℝ) (ha : 0 < a) :
+      μ {ω | a ≤ M ω} * ENNReal.ofReal (a ^ (p - 1)) ≤
+        ν {ω | a ≤ M ω} * ENNReal.ofReal (a ^ (p - 1 - 1)) := by
+    have heq : a ^ (p - 1) = a * a ^ (p - 1 - 1) := by
+      nth_rw 1 [← sub_add_cancel (p - 1) 1, Real.rpow_add ha, Real.rpow_one, mul_comm]
+    rw [heq, ENNReal.ofReal_mul ha.le, ← mul_assoc, mul_comm (μ _)]
+    exact mul_le_mul_left (htail a ha) _
+  have hcoeff : ENNReal.ofReal p =
+      ENNReal.ofReal (p / (p - 1)) * ENNReal.ofReal (p - 1) := by
+    rw [← ENNReal.ofReal_mul (div_nonneg hp0.le hp1.le), div_mul_cancel₀ _ hp1.ne']
+  rw [layer μ p hp0]
+  calc
+    _ ≤ ENNReal.ofReal p *
+        ∫⁻ a in Ioi 0, ν {ω | a ≤ M ω} * ENNReal.ofReal (a ^ (p - 1 - 1)) :=
+      mul_le_mul_right (setLIntegral_mono' measurableSet_Ioi hstep) _
+    _ = _ := by
+      rw [hcoeff, mul_assoc, ← layer ν (p - 1) hp1,
+        lintegral_withDensity_eq_lintegral_mul μ hY (hM.ennreal_ofReal.pow_const _)]
+      rfl
 
-/-- The threshold set integral `t ↦ ∫_{M ≥ t} |g|` is measurable in `t`. -/
-private lemma measurable_ofReal_setIntegral_abs_ge {M g : Ω → ℝ} [SFinite μ]
-    (hM_meas : Measurable M) (hg_meas : Measurable g)
-    (hg_int : Integrable (fun ω => |g ω|) μ) :
-    Measurable (fun t => ENNReal.ofReal (∫ ω in {ω | t ≤ M ω}, |g ω| ∂μ)) := by
-  have hFmeas : Measurable (Function.uncurry
-      (fun (t : ℝ) (ω : Ω) => if t ≤ M ω then ENNReal.ofReal |g ω| else 0)) := by
-    have hS : MeasurableSet {p : ℝ × Ω | p.1 ≤ M p.2} :=
-      measurableSet_le measurable_fst (hM_meas.comp measurable_snd)
-    have hG : Measurable (fun p : ℝ × Ω => ENNReal.ofReal |g p.2|) :=
-      ENNReal.measurable_ofReal.comp
-        (by simpa [Real.norm_eq_abs] using (hg_meas.comp measurable_snd).norm)
-    have hEq : Function.uncurry
-        (fun (t : ℝ) (ω : Ω) => if t ≤ M ω then ENNReal.ofReal |g ω| else 0) =
-        Set.indicator {p : ℝ × Ω | p.1 ≤ M p.2} (fun p => ENNReal.ofReal |g p.2|) := by
-      funext p
-      obtain ⟨t, ω⟩ := p
-      by_cases h : t ≤ M ω <;> simp [Set.indicator, h]
-    rw [hEq]
-    exact Measurable.indicator hG hS
-  have hEq : (fun t => ENNReal.ofReal (∫ ω in {ω | t ≤ M ω}, |g ω| ∂μ)) =
-      (fun t => ∫⁻ ω, (if t ≤ M ω then ENNReal.ofReal |g ω| else 0) ∂μ) := by
-    funext t
-    show ENNReal.ofReal (∫ ω in {ω | t ≤ M ω}, |g ω| ∂μ) =
-      ∫⁻ ω, (if t ≤ M ω then ENNReal.ofReal |g ω| else 0) ∂μ
-    have hset : MeasurableSet {ω | t ≤ M ω} := measurableSet_le measurable_const hM_meas
-    rw [ofReal_integral_eq_lintegral_ofReal (hg_int.integrableOn)
-      (Eventually.of_forall fun ω => abs_nonneg _)]
-    rw [← lintegral_indicator hset]
-    apply lintegral_congr_ae
-    filter_upwards with ω
-    by_cases h : t ≤ M ω <;> simp [Set.indicator, h]
-  rw [hEq]
-  exact hFmeas.lintegral_prod_right
+/-- For a bounded maximum the moment is finite, so the factor from Hölder can be cancelled. -/
+private lemma bounded_moment_le [IsFiniteMeasure μ] {M : Ω → ℝ} {Y : Ω → ℝ≥0∞}
+    (hM : Measurable M) (h0 : ∀ ω, 0 ≤ M ω) {K : ℝ} (hK : ∀ ω, M ω ≤ K)
+    (hY : Measurable Y) {p : ℝ} (hp : 1 < p)
+    (htail : ∀ a : ℝ, 0 < a → ENNReal.ofReal a * μ {ω | a ≤ M ω} ≤
+      μ.withDensity Y {ω | a ≤ M ω}) :
+    ∫⁻ ω, ENNReal.ofReal (M ω) ^ p ∂μ ≤
+      ENNReal.ofReal ((p / (p - 1)) ^ p) * ∫⁻ ω, Y ω ^ p ∂μ := by
+  let q := p / (p - 1)
+  have hpq : p.HolderConjugate q := .conjExponent hp
+  let S := ∫⁻ ω, ENNReal.ofReal (M ω) ^ p ∂μ
+  let T := ∫⁻ ω, Y ω ^ p ∂μ
+  change S ≤ ENNReal.ofReal (q ^ p) * T
+  rcases eq_or_ne S 0 with hS | hS
+  · simp [hS]
+  have hfin : S ≠ ∞ := by
+    refine ne_top_of_le_ne_top ?_ (lintegral_mono (μ := μ) (fun ω ↦
+      ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal (hK ω)) hpq.nonneg))
+    rw [lintegral_const]
+    exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hpq.nonneg ENNReal.ofReal_ne_top)
+      (measure_ne_top _ _)
+  have hpow (ω : Ω) : (ENNReal.ofReal (M ω) ^ (p - 1)) ^ q = ENNReal.ofReal (M ω) ^ p := by
+    rw [← ENNReal.rpow_mul]
+    congr 1
+    dsimp [q]
+    field_simp
+  have hh := ENNReal.lintegral_mul_le_Lp_mul_Lq μ hpq hY.aemeasurable
+    (hM.ennreal_ofReal.pow_const (p - 1)).aemeasurable
+  simp only [Pi.mul_apply, hpow] at hh
+  have hmain : S ≤ ENNReal.ofReal q * (T ^ (1 / p) * S ^ (1 / q)) :=
+    (moment_le_mixed hM h0 hY hp htail).trans (mul_le_mul_right hh _)
+  have hroot : S ^ (1 / p) ≤ ENNReal.ofReal q * T ^ (1 / p) := by
+    have hq : 0 < 1 / q := one_div_pos.mpr hpq.symm.pos
+    apply (ENNReal.mul_le_mul_iff_left (ENNReal.rpow_pos (pos_iff_ne_zero.2 hS) hfin).ne'
+      (ENNReal.rpow_ne_top_of_nonneg hq.le hfin)).mp
+    rw [← ENNReal.rpow_add _ _ hS hfin, one_div, one_div, hpq.inv_add_inv_eq_one,
+      ENNReal.rpow_one, mul_assoc]
+    simpa only [one_div] using hmain
+  have h := ENNReal.rpow_le_rpow hroot hpq.nonneg
+  rwa [← ENNReal.rpow_mul, one_div_mul_cancel hpq.pos.ne', ENNReal.rpow_one,
+    ENNReal.mul_rpow_of_nonneg _ _ hpq.nonneg, ← ENNReal.rpow_mul,
+    one_div_mul_cancel hpq.pos.ne', ENNReal.rpow_one,
+    ENNReal.ofReal_rpow_of_nonneg hpq.symm.nonneg hpq.nonneg] at h
+
+-- A finite horizon does not imply a finite p-th moment. Cap the maximum, apply the
+-- weighted tail estimate, then let the cap increase independently of the time horizon.
+private lemma doob_nonneg_rpow [IsProbabilityMeasure μ] (hf : Submartingale f ℱ μ)
+    (h0 : ∀ i ω, 0 ≤ f i ω) {p : ℝ} (hp : 1 < p) (n : ℕ) :
+    let M := (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one f
+    ∫⁻ ω, ENNReal.ofReal (M ω) ^ p ∂μ ≤
+      ENNReal.ofReal ((p / (p - 1)) ^ p) * ∫⁻ ω, ENNReal.ofReal (f n ω) ^ p ∂μ := by
+  intro M
+  have hm (i) := ((hf.stronglyMeasurable i).mono (ℱ.le i)).measurable
+  have hM : Measurable M := Finset.measurable_sup' _ (fun i _ ↦ hm i)
+  have hM0 (ω : Ω) : 0 ≤ M ω := (h0 n ω).trans
+    (Finset.le_sup' f (Finset.mem_range_succ_iff.mpr le_rfl) ω)
+  let B (k : ℕ) (ω : Ω) := min (M ω) (k : ℝ)
+  have hB (k : ℕ) : Measurable (B k) := hM.min measurable_const
+  have htail {a : ℝ} (ha : 0 < a) : ENNReal.ofReal a * μ {ω | a ≤ M ω} ≤
+      μ.withDensity (fun ω ↦ ENNReal.ofReal (f n ω)) {ω | a ≤ M ω} := by
+    let ε : ℝ≥0 := ⟨a, ha.le⟩
+    have hw := maximal_ineq hf h0 (ε := ε) n
+    rw [withDensity_apply _ (measurableSet_le measurable_const hM),
+      ← ofReal_integral_eq_lintegral_ofReal (hf.integrable n).integrableOn (.of_forall (h0 n))]
+    have hε : (ε : ℝ) = a := rfl
+    simpa only [M, Finset.sup'_apply, ← ENNReal.ofReal_coe_nnreal (p := ε), hε] using hw
+  have hp0 : 0 < p := lt_trans zero_lt_one hp
+  have hb (k : ℕ) : ∫⁻ ω, ENNReal.ofReal (B k ω) ^ p ∂μ ≤
+      ENNReal.ofReal ((p / (p - 1)) ^ p) * ∫⁻ ω, ENNReal.ofReal (f n ω) ^ p ∂μ := by
+    apply bounded_moment_le (hB k) (fun ω ↦ le_min (hM0 ω) (Nat.cast_nonneg k))
+      (fun ω ↦ min_le_right _ _) (hm n).ennreal_ofReal hp
+    intro a ha
+    by_cases hak : a ≤ k
+    · simpa only [B, le_min_iff, hak, and_true] using htail ha
+    · simp [B, le_min_iff, hak]
+  have hsup (ω : Ω) : ENNReal.ofReal (M ω) ≤ ⨆ k, ENNReal.ofReal (B k ω) := by
+    obtain ⟨k, hk⟩ := exists_nat_ge (M ω)
+    exact le_iSup_of_le k (ENNReal.ofReal_le_ofReal (le_min le_rfl hk))
+  calc
+    _ ≤ ∫⁻ ω, (⨆ k, ENNReal.ofReal (B k ω)) ^ p ∂μ :=
+      lintegral_mono fun ω ↦ ENNReal.rpow_le_rpow (hsup ω) hp0.le
+    _ = ⨆ k, ∫⁻ ω, ENNReal.ofReal (B k ω) ^ p ∂μ := by
+      simp_rw [ENNReal.iSup_rpow_of_pos hp0]
+      exact lintegral_iSup (fun k ↦ (hB k).ennreal_ofReal.pow_const p) (fun i j hij ω ↦
+        ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal (min_le_min_left _ (Nat.cast_le.mpr hij)))
+          hp0.le)
+    _ ≤ _ := iSup_le hb
+
+/-- **Doob's $L^p$ maximal inequality for submartingales.** For a real submartingale $X$ on a
+probability space, let $M_n=\max_{0\le k\le n} X_k^+$. At every finite horizon $n$ and real
+exponent $p>1$, $\mathbb E[M_n^p]\le (p/(p-1))^p\mathbb E[(X_n^+)^p]$, with expectations in
+$[0,\infty]$.
+
+Source: Durrett, *Probability: Theory and Examples*, 5th ed., §4.4,
+[Theorem 4.4.4, p. 236](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=244). -/
+theorem Submartingale.doob_lp_maximal_ineq [IsProbabilityMeasure μ] (hf : Submartingale f ℱ μ)
+    {p : ℝ} (hp : 1 < p) (n : ℕ) :
+    ∫⁻ ω, ENNReal.ofReal ((Finset.range (n + 1)).sup' Finset.nonempty_range_add_one
+      (fun k ↦ (f k ω)⁺)) ^ p ∂μ ≤
+      ENNReal.ofReal ((p / (p - 1)) ^ p) * ∫⁻ ω, ENNReal.ofReal ((f n ω)⁺) ^ p ∂μ := by
+  have hpos : Submartingale (fun i ω ↦ (f i ω)⁺) ℱ μ := hf.pos
+  simpa only [Finset.sup'_apply] using doob_nonneg_rpow hpos (fun i ω ↦ posPart_nonneg _) hp n
+
+/-- **Doob's $L^p$ maximal inequality for martingales.** For a real martingale $Y$ on a
+probability space, let $Y_n^*=\max_{0\le k\le n}|Y_k|$. For every $n\ge 0$ and real $p>1$,
+$\mathbb E[(Y_n^*)^p]\le(p/(p-1))^p\mathbb E[|Y_n|^p]$ as an inequality in $[0,\infty]$.
+
+Source: Durrett, *Probability: Theory and Examples*, 5th ed., §4.4,
+[Theorem 4.4.4, p. 236](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=244). -/
+theorem Martingale.doob_lp_maximal_ineq [IsProbabilityMeasure μ] (hf : Martingale f ℱ μ)
+    {p : ℝ} (hp : 1 < p) (n : ℕ) :
+    ∫⁻ ω, ENNReal.ofReal ((Finset.range (n + 1)).sup' Finset.nonempty_range_add_one
+      (fun k ↦ |f k ω|)) ^ p ∂μ ≤
+      ENNReal.ofReal ((p / (p - 1)) ^ p) * ∫⁻ ω, ENNReal.ofReal |f n ω| ^ p ∂μ := by
+  simpa only [Finset.sup'_apply] using doob_nonneg_rpow hf.submartingale_abs
+    (fun i ω ↦ abs_nonneg _) hp n
 
 /-- **Doob's L² maximal inequality, finite horizon.** Let $\mu$ be a probability measure and let
 $(f_k)_{k \in \mathbb{N}}$ be a real-valued martingale with respect to a filtration
@@ -256,183 +310,21 @@ theorem Martingale.doob_sq_maximal_ineq [IsProbabilityMeasure μ] (hmart : Marti
     ∫ ω, ((Finset.range (n + 1)).sup' Finset.nonempty_range_add_one
       fun k => |f k ω|) ^ 2 ∂μ ≤
     4 * ∫ ω, (f n ω) ^ 2 ∂μ := by
-  classical
-  -- The running maximum `M`.
-  set M : Ω → ℝ := fun ω => (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one
-    fun k => |f k ω| with hM_def
-  have hf_meas : ∀ k, Measurable (f k) := fun k =>
-    (hmart.stronglyMeasurable k).mono (ℱ.le k) |>.measurable
-  have hM_meas : Measurable M := by
-    rw [hM_def]
-    exact measurable_runningMax hmart n
-  have hM_nonneg : ∀ ω, 0 ≤ M ω := fun ω => runningMax_nonneg n ω
-  have hM_aemeas : AEMeasurable M μ := hM_meas.aemeasurable
-  have hM_memLp : MemLp M 2 μ := by
-    rw [hM_def]
-    exact memLp_runningMax hmart hL2 n
-  have hM_sq_int : Integrable (fun ω => M ω ^ 2) μ := hM_memLp.integrable_sq
-  have hfn_sq_int : Integrable (fun ω => (f n ω) ^ 2) μ := (hL2 n).integrable_sq
-  -- The two `∫⁻ ofReal (· ^ 2)` quantities.
-  set S : ℝ≥0∞ := ∫⁻ ω, ENNReal.ofReal (M ω ^ 2) ∂μ with hS_def
-  set T : ℝ≥0∞ := ∫⁻ ω, ENNReal.ofReal ((f n ω) ^ 2) ∂μ with hT_def
-  have hS_ne_top : S ≠ ∞ := by
-    rw [hS_def, ← ofReal_integral_eq_lintegral_ofReal hM_sq_int
-      (Eventually.of_forall fun ω => sq_nonneg _)]
-    exact ENNReal.ofReal_ne_top
-  have hT_ne_top : T ≠ ∞ := by
-    rw [hT_def, ← ofReal_integral_eq_lintegral_ofReal hfn_sq_int
-      (Eventually.of_forall fun ω => sq_nonneg _)]
-    exact ENNReal.ofReal_ne_top
-  -- Layer-cake: `S = ∫⁻ t in (0, ∞), μ {M > t} * ofReal (2t)`.
-  have hlayer : S = ∫⁻ t in Set.Ioi 0, μ {a | t < M a} * ENNReal.ofReal (2 * t) := by
-    have key := lintegral_comp_eq_lintegral_meas_lt_mul (μ := μ) (f := M)
-      (g := fun t => 2 * t) (Eventually.of_forall (runningMax_nonneg n)) hM_aemeas
-      (fun t _ => (continuous_id.const_mul 2).intervalIntegrable 0 t)
-      (by filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-          using mul_nonneg (by norm_num) (Set.mem_Ioi.mp ht).le)
-    rw [← key]
-    apply lintegral_congr_ae
-    filter_upwards with ω
-    congr 1
-    rw [intervalIntegral.integral_const_mul, integral_id]
-    ring
-  -- Tail bound from the weak-type maximal inequality applied to `|f|`.
-  have htail : ∀ t : ℝ, 0 < t →
-      μ {a | t < M a} * ENNReal.ofReal (2 * t) ≤
-        2 * ENNReal.ofReal (∫ ω in {ω | t ≤ M ω}, |f n ω| ∂μ) := by
-    intro t ht
-    set ε : ℝ≥0 := ⟨t, ht.le⟩ with hε
-    have hεt : (ε : ℝ) = t := rfl
-    have hmax : ENNReal.ofReal t * μ {ω | t ≤ M ω} ≤
-        ENNReal.ofReal (∫ ω in {ω | t ≤ M ω}, |f n ω| ∂μ) := by
-      have h := maximal_ineq (μ := μ) (𝒢 := ℱ) (f := fun n ω => |f n ω|)
-        hmart.submartingale_abs (fun n ω => abs_nonneg _) (ε := ε) n
-      have hcoe : (ε : ℝ≥0∞) = ENNReal.ofReal t := by
-        rw [← ENNReal.ofReal_coe_nnreal, hεt]
-      rw [hcoe] at h
-      exact h
-    have hle : μ {a | t < M a} ≤ μ {ω | t ≤ M ω} :=
-      measure_mono (fun ω hω => le_of_lt (Set.mem_ofPred_eq.mp hω))
-    have hcoeff : ENNReal.ofReal (2 * t) = 2 * ENNReal.ofReal t := by
-      rw [ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2)]
-      norm_num
-    calc μ {a | t < M a} * ENNReal.ofReal (2 * t)
-        = 2 * (μ {a | t < M a} * ENNReal.ofReal t) := by
-          rw [hcoeff]
-          ring
-      _ ≤ 2 * (μ {ω | t ≤ M ω} * ENNReal.ofReal t) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hle (by positivity))
-            (by norm_num)
-      _ = 2 * (ENNReal.ofReal t * μ {ω | t ≤ M ω}) := by
-          rw [mul_comm (μ _) (ENNReal.ofReal t)]
-      _ ≤ 2 * ENNReal.ofReal (∫ ω in {ω | t ≤ M ω}, |f n ω| ∂μ) :=
-          mul_le_mul_of_nonneg_left hmax (by norm_num)
-  -- Cauchy–Schwarz: `∫ |f n| * M ≤ √T * √S`.
-  have hCS : ∫⁻ ω, ENNReal.ofReal (|f n ω| * M ω) ∂μ ≤
-      T ^ (1 / 2 : ℝ) * S ^ (1 / 2 : ℝ) := by
-    have hmeas1 : AEMeasurable (fun ω => ENNReal.ofReal |f n ω|) μ :=
-      (ENNReal.measurable_ofReal.comp
-        (by simpa [Real.norm_eq_abs] using (hf_meas n).norm)).aemeasurable
-    have hmeas2 : AEMeasurable (fun ω => ENNReal.ofReal (M ω)) μ :=
-      (ENNReal.measurable_ofReal.comp hM_meas).aemeasurable
-    have h := ENNReal.lintegral_mul_le_Lp_mul_Lq (μ := μ)
-      Real.HolderConjugate.two_two hmeas1 hmeas2
-    calc ∫⁻ ω, ENNReal.ofReal (|f n ω| * M ω) ∂μ
-        = ∫⁻ ω, (ENNReal.ofReal |f n ω| * ENNReal.ofReal (M ω)) ∂μ := by
-          apply lintegral_congr_ae
-          filter_upwards with ω
-          rw [ENNReal.ofReal_mul (abs_nonneg _)]
-      _ ≤ (∫⁻ ω, (ENNReal.ofReal |f n ω|) ^ (2 : ℝ) ∂μ) ^ (1 / 2 : ℝ) *
-            (∫⁻ ω, (ENNReal.ofReal (M ω)) ^ (2 : ℝ) ∂μ) ^ (1 / 2 : ℝ) := h
-      _ = T ^ (1 / 2 : ℝ) * S ^ (1 / 2 : ℝ) := by
-          congr 1
-          · congr 1
-            apply lintegral_congr_ae
-            filter_upwards with ω
-            rw [ENNReal.rpow_two, ← ENNReal.ofReal_pow (abs_nonneg _) 2, sq_abs]
-          · congr 1
-            apply lintegral_congr_ae
-            filter_upwards with ω
-            rw [ENNReal.rpow_two, ← ENNReal.ofReal_pow (hM_nonneg ω) 2]
-  -- Integrate the tail bound, swap the integrals, and apply Cauchy–Schwarz.
-  have hS_le : S ≤ 2 * (T ^ (1 / 2 : ℝ) * S ^ (1 / 2 : ℝ)) := by
-    calc S = ∫⁻ t in Set.Ioi 0, μ {a | t < M a} * ENNReal.ofReal (2 * t) := hlayer
-      _ ≤ ∫⁻ t in Set.Ioi 0,
-          2 * ENNReal.ofReal (∫ ω in {ω | t ≤ M ω}, |f n ω| ∂μ) := by
-          apply setLIntegral_mono_ae' measurableSet_Ioi
-          filter_upwards with t ht
-          exact htail t ht
-      _ = 2 * ∫⁻ t in Set.Ioi 0,
-          ENNReal.ofReal (∫ ω in {ω | t ≤ M ω}, |f n ω| ∂μ) := by
-          rw [lintegral_const_mul _ (measurable_ofReal_setIntegral_abs_ge hM_meas
-            (hf_meas n) (hmart.integrable n).abs)]
-      _ = 2 * ∫⁻ ω, ENNReal.ofReal (|f n ω| * M ω) ∂μ := by
-          rw [lintegral_ofReal_setIntegral_abs_ge hM_meas (hf_meas n)
-            (hmart.integrable n).abs]
-      _ ≤ 2 * (T ^ (1 / 2 : ℝ) * S ^ (1 / 2 : ℝ)) := by
-          exact mul_le_mul_of_nonneg_left hCS (by norm_num)
-  -- Solve `S ≤ 2 * √T * √S` for `S`, in the reals.
-  have hST : S ≤ 4 * T := by
-    by_cases hS0 : S = 0
-    · rw [hS0]
-      positivity
-    have hSpos : 0 < S.toReal := ENNReal.toReal_pos hS0 hS_ne_top
-    have htoReal : S.toReal ≤ 2 * Real.sqrt T.toReal * Real.sqrt S.toReal := by
-      have h1 : (2 * (T ^ (1 / 2 : ℝ) * S ^ (1 / 2 : ℝ))).toReal =
-          2 * Real.sqrt T.toReal * Real.sqrt S.toReal := by
-        have hT2 : (T ^ (1 / 2 : ℝ)) ≠ ∞ :=
-          ENNReal.rpow_ne_top_of_nonneg (by norm_num) hT_ne_top
-        have hS2 : (S ^ (1 / 2 : ℝ)) ≠ ∞ :=
-          ENNReal.rpow_ne_top_of_nonneg (by norm_num) hS_ne_top
-        have e1 : (T ^ (1 / 2 : ℝ)).toReal = Real.sqrt T.toReal := by
-          rw [← ENNReal.toReal_rpow, ← Real.sqrt_eq_rpow]
-        have e2 : (S ^ (1 / 2 : ℝ)).toReal = Real.sqrt S.toReal := by
-          rw [← ENNReal.toReal_rpow, ← Real.sqrt_eq_rpow]
-        rw [ENNReal.toReal_mul, ENNReal.toReal_mul, e1, e2]
-        simp [mul_assoc]
-      have h2 := (ENNReal.toReal_le_toReal hS_ne_top
-        (ENNReal.mul_ne_top (by simp) (ENNReal.mul_ne_top
-          (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hT_ne_top)
-          (ENNReal.rpow_ne_top_of_nonneg (by norm_num) hS_ne_top)))).mpr hS_le
-      rwa [h1] at h2
-    have hsqrt : Real.sqrt S.toReal ≤ 2 * Real.sqrt T.toReal := by
-      by_contra hcon
-      push Not at hcon
-      have h1 : Real.sqrt S.toReal * Real.sqrt S.toReal >
-          2 * Real.sqrt T.toReal * Real.sqrt S.toReal :=
-        mul_lt_mul_of_pos_right hcon (Real.sqrt_pos.mpr hSpos)
-      rw [Real.mul_self_sqrt (le_of_lt hSpos)] at h1
-      linarith [htoReal]
-    have hsq : S.toReal ≤ 4 * T.toReal := by
-      calc S.toReal = (Real.sqrt S.toReal) ^ 2 := by
-            rw [Real.sq_sqrt (le_of_lt hSpos)]
-        _ ≤ (2 * Real.sqrt T.toReal) ^ 2 :=
-            pow_le_pow_left₀ (Real.sqrt_nonneg _) hsqrt 2
-        _ = 4 * T.toReal := by
-            rw [mul_pow, Real.sq_sqrt ENNReal.toReal_nonneg]
-            ring
-    have hfin : (4 * T) ≠ ∞ := ENNReal.mul_ne_top (by simp) hT_ne_top
-    have h4 : (4 * T).toReal = 4 * T.toReal := by
-      rw [ENNReal.toReal_mul]
-      simp
-    apply (ENNReal.toReal_le_toReal hS_ne_top hfin).mp
-    rw [h4]
-    exact hsq
-  -- Convert the `∫⁻ ofReal` bound back to Bochner integrals.
-  have hBochner : ∫ ω, (M ω) ^ 2 ∂μ ≤ 4 * ∫ ω, (f n ω) ^ 2 ∂μ := by
-    have h1 : ∫ ω, (M ω) ^ 2 ∂μ = S.toReal := by
-      rw [hS_def, integral_eq_lintegral_of_nonneg_ae
-        (Eventually.of_forall fun ω => sq_nonneg _) hM_sq_int.aestronglyMeasurable]
-    have h2 : ∫ ω, (f n ω) ^ 2 ∂μ = T.toReal := by
-      rw [hT_def, integral_eq_lintegral_of_nonneg_ae
-        (Eventually.of_forall fun ω => sq_nonneg _) hfn_sq_int.aestronglyMeasurable]
-    rw [h1, h2]
-    have hfin : (4 * T) ≠ ∞ := ENNReal.mul_ne_top (by simp) hT_ne_top
-    have h3 : S.toReal ≤ (4 * T).toReal :=
-      (ENNReal.toReal_le_toReal hS_ne_top hfin).mpr hST
-    rw [ENNReal.toReal_mul] at h3
-    simpa using h3
-  exact hBochner
+  let M (ω : Ω) := (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one fun k ↦ |f k ω|
+  have h := hmart.doob_lp_maximal_ineq (p := 2) (by norm_num) n
+  have hM (ω) : ENNReal.ofReal (M ω) ^ (2 : ℝ) = ENNReal.ofReal (M ω ^ 2) := by
+    rw [ENNReal.rpow_two, ENNReal.ofReal_pow (runningMax_nonneg n ω)]
+  have hY (ω) : ENNReal.ofReal |f n ω| ^ (2 : ℝ) = ENNReal.ofReal (f n ω ^ 2) := by
+    rw [ENNReal.rpow_two, ← ENNReal.ofReal_pow (abs_nonneg _) 2, sq_abs]
+  change ∫⁻ ω, ENNReal.ofReal (M ω) ^ (2 : ℝ) ∂μ ≤ _ at h
+  simp_rw [hM, hY] at h
+  rw [← ofReal_integral_eq_lintegral_ofReal (memLp_runningMax hmart hL2 n).integrable_sq
+    (.of_forall fun ω ↦ sq_nonneg (M ω)),
+    ← ofReal_integral_eq_lintegral_ofReal (hL2 n).integrable_sq
+      (.of_forall fun ω ↦ sq_nonneg _)] at h
+  norm_num [Real.rpow_two] at h
+  exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp (by
+    simpa only [ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 4), ENNReal.ofReal_ofNat] using h)
 
 /-- **Predictable quadratic variation.** Let $\mu$ be a measure on $\Omega$, let
 $(\mathcal{F}_k)_{k \in \mathbb{N}}$ be a filtration and let $(f_k)_{k \in \mathbb{N}}$ be a
