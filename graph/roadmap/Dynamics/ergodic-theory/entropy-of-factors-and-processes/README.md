@@ -13,3 +13,7 @@ A partition records what an observer can distinguish at one time. Its orbit reco
 - [The bilateral stationary Markov law](bilateral-stationary-markov-law.md)
 - [A matrix power gives the gap between two Markov cylinders](markov-cylinder-gap-formula.md)
 - [A primitive bilateral Markov shift is mixing](primitive-bilateral-markov-mixing.md)
+- [Conditional information of finite partitions](conditional-information-of-partitions.md)
+- [Finer conditioning lowers partition entropy](conditioning-on-a-finer-partition.md)
+- [Rokhlin’s entropy-rate inequality](rokhlin-entropy-rate-inequality.md)
+- [Entropy rate from finite future windows](entropy-rate-from-future-windows.md)
