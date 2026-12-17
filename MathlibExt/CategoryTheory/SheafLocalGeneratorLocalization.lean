@@ -106,6 +106,7 @@ section Maps
 variable (R' : Sheaf J CommRingCat.{1}) (a' : A ⟶ R')
   (b : R ⟶ R') (square : a ≫ b = a')
 
+omit [HasSheafify J CommRingCat.{1}] in
 include square in
 theorem denominators_map (U : Cᵒᵖ) :
     denominators A H R θ a U ≤

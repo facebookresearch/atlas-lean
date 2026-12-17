@@ -22,6 +22,10 @@ a $\mathbb{Q}_p$-subspace of $U^h$ containing $\mathbb{Q}_p(1)^h$. Let $b_1, \do
 - [Lubin–Tate elements in B_cris^+](lubin-tate-elements.md), for $P_{h,1}^+$ and its Frobenius structure through which $\alpha \colon Y \to P_{h,1}^+$ is defined
 - the reduction (step 2 of the proof) from arbitrary $\lambda_i$ to $\mathbb{Q}_p$-linearly independent ones through the bijection $Y \cong Y' \oplus \mathbb{Q}_p(1)^{h-h'}$ of (7.71), which is linear algebra
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by P. Colmez and J.-M. Fontaine, "Construction des représentations p-adiques semi-stables", Invent. Math. 140 (2000), 1–43 (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §7.4.1, the setup (7.40)–(7.41) and Theorem 7.41, p. 176; the paragraph after Corollary 7.49 defining $A$, $A'$, $P$, $B$, p. 188; §7.4.3, the proof of Theorem 7.41, pp. 189–190. Fontaine–Ouyang credit the lemma to Colmez ("The Fundamental Lemma of Colmez") and state that their proof improves the one in J. Plût's thesis, *Espaces de Banach analytiques p-adiques et espaces de Banach-Colmez*, Université Paris-Sud XI, 2009 (their Preface, item (c) of "Attention").

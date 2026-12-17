@@ -1,6 +1,6 @@
 # Posterior-based proof of the transfer theorem for adaptive data analysis
 
-Let $P$ be a distribution on $\mathcal{X}$, $S \sim P^n$, and let a mechanism $M$ interact with an analyst $A$ on $S$: in round $j = 1, \dots, k$ the analyst chooses a linear (statistical) query $q_j : \mathcal{X} \to [0,1]$ depending on the previous answers, and $M$ returns an answer $a_j$; write $q_j(S) = \frac1n \sum_{x \in S} q_j(x)$ and $q_j(P) = \mathbb{E}_{x \sim P}[q_j(x)]$. The mechanism is $(\alpha, \beta)$-sample accurate if for every analyst and every $P$, $\Pr[\max_j \lvert q_j(S) - a_j \rvert \ge \alpha] \le \beta$, and $(\varepsilon, \delta)$-differentially private if for every analyst the transcript $\Pi = ((q_1, a_1), \dots, (q_k, a_k))$ is $(\varepsilon, \delta)$-differentially private as a function of $S$, for datasets differing in one coordinate. If $M$ is $(\varepsilon, \delta)$-differentially private and $(\alpha, \beta)$-sample accurate for linear queries, then for every analyst and all $c, d > 0$,
+Let $P$ be a distribution on $\mathcal{X}$, $S \sim P^n$ with $n \ge 1$, and let a mechanism $M$ interact with an analyst $A$ on $S$: in round $j = 1, \dots, k$ the analyst chooses a linear (statistical) query $q_j : \mathcal{X} \to [0,1]$ depending on the previous answers, and $M$ returns an answer $a_j$; write $q_j(S) = \frac1n \sum_{x \in S} q_j(x)$ and $q_j(P) = \mathbb{E}_{x \sim P}[q_j(x)]$. The mechanism is $(\alpha, \beta)$-sample accurate if for every analyst and every $P$, $\Pr[\max_j \lvert q_j(S) - a_j \rvert \ge \alpha] \le \beta$, and $(\varepsilon, \delta)$-differentially private if for every analyst the transcript $\Pi = ((q_1, a_1), \dots, (q_k, a_k))$ is $(\varepsilon, \delta)$-differentially private as a function of $S$, for datasets differing in one coordinate. If $M$ is $(\varepsilon, \delta)$-differentially private and $(\alpha, \beta)$-sample accurate for linear queries, then for every analyst, all $0 < c \le 1$ and $d > 0$,
 
 $$
 \Pr\Bigl[\max_j \lvert a_j - q_j(P) \rvert > \alpha + (e^{\varepsilon} - 1) + c + 2d\Bigr] \le \frac{\beta}{c} + \frac{\delta}{d}.
@@ -15,6 +15,10 @@ Bayesian resampling: replacing $S$, after the interaction, by a fresh draw $S'$ 
 ## Depends on
 
 - [Differential privacy](../../differential-privacy/differentially-private.md)
+
+## Remarks
+
+The source's claims beyond the statement above. The source states the bound for every $c>0$; it fails for $c>1$.
 
 ## Sources
 

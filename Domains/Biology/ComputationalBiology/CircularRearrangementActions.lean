@@ -234,14 +234,9 @@ abbrev actionOf (α : hyperoctahedral n) : RearrangementAction n :=
   DoubleCoset.mk (dihedral n) (dihedral n) α
 
 omit [NeZero n] in
-lemma actionOf_eq_actionOf_iff {α β : hyperoctahedral n} :
-    actionOf α = actionOf β ↔ ∃ d₁ ∈ dihedral n, ∃ d₂ ∈ dihedral n, β = d₁ * α * d₂ :=
-  DoubleCoset.eq
-
-omit [NeZero n] in
 lemma actionOf_mul_mul {d₁ α d₂ : hyperoctahedral n} (hd₁ : d₁ ∈ dihedral n)
     (hd₂ : d₂ ∈ dihedral n) : actionOf (d₁ * α * d₂) = actionOf α :=
-  (actionOf_eq_actionOf_iff.2 ⟨d₁, hd₁, d₂, hd₂, rfl⟩).symm
+  (DoubleCoset.eq.2 ⟨d₁, hd₁, d₂, hd₂, rfl⟩).symm
 
 omit [NeZero n] in
 lemma actionOf_eq_of_genome_eq {α β : hyperoctahedral n}
@@ -1034,7 +1029,7 @@ theorem symmetrizer_mul_mul_eq_iff (α β : hyperoctahedral n) :
     rw [hpos] at hl
     exact mul_ne_zero hc (Nat.cast_ne_zero.2 (Finset.card_ne_zero_of_mem hmem)) hl.symm
   · intro h
-    obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := actionOf_eq_actionOf_iff.1 h
+    obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := DoubleCoset.eq.1 h
     calc symmetrizer n * MonoidAlgebra.of ℂ _ α * symmetrizer n
         = (symmetrizer n * MonoidAlgebra.of ℂ _ d₁) * MonoidAlgebra.of ℂ _ α *
             (MonoidAlgebra.of ℂ _ d₂ * symmetrizer n) := by
@@ -1087,7 +1082,7 @@ theorem distinct_inversion_transposition_actions :
   refine ⟨symmetrizer_mul_mul_eq_iff, fun α β h => ?_, cutCount_actionOf, fun α => hk.2.2.2.2.1 α,
     fun α => hk.2.2.2.2.2.1 α, card_cutCount_eq_two, ?_, card_cutCount_eq_three⟩
   · obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ :=
-      actionOf_eq_actionOf_iff.1 ((symmetrizer_mul_mul_eq_iff α β).1 h)
+      DoubleCoset.eq.1 ((symmetrizer_mul_mul_eq_iff α β).1 h)
     exact cuts_mul_mul hd₁ hd₂
   · rw [← card_parts_add n]
     omega

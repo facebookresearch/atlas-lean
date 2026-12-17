@@ -58,9 +58,9 @@ irreducible: every subrepresentation is the kernel or the whole space of a
 projection, and a projection in a one-dimensional endomorphism algebra is a
 scalar, hence `0` or `1`. -/
 private theorem isIrreducible_of_finrank_intertwiningMap_eq_one
-    {G : Type u} [Group G] [Fintype G] {k : Type u} [Field k]
-    {V : Type u} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
-    [Invertible (Nat.card G : k)] [IsAlgClosed k]
+    {G : Type u} [Group G] {k : Type u} [Field k]
+    {V : Type u} [AddCommGroup V] [Module k V]
+    [Invertible (Nat.card G : k)]
     (σ : Representation k G V)
     (hfr : Module.finrank k (σ.IntertwiningMap σ) = 1) :
     σ.IsIrreducible := by

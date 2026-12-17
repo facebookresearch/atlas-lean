@@ -46,6 +46,7 @@ namespace QuaternionRecog
 
 variable {D : Type*} [Ring D] [Algebra ℚ D]
 
+omit [Algebra ℚ D] in
 private theorem mul_eq_zero_iff_of_units (hdiv : ∀ x : D, x ≠ 0 → IsUnit x) {x y : D} : x * y = 0
   ↔ x = 0 ∨ y = 0 := by
   constructor

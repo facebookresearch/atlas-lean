@@ -406,7 +406,7 @@ lemma mpi_wprob_eq_sum_inter_surfaces
 
 omit [DecidableRel G.Adj] in
 lemma mpi_wprob_crossing_compl_eq_sum_surfaces
-    (phi : Sym2 V → Bool → ℝ) (_hphi : ∀ e, phi e false + phi e true = 1)
+    (phi : Sym2 V → Bool → ℝ)
     (o : V) (B : Set V) :
     wprob phi (mpiCrossingEvent G o B)ᶜ =
       ∑ S ∈ (Finset.univ.filter fun S : Finset V => o ∈ S),
@@ -443,7 +443,7 @@ lemma mpi_perSurface_eq_phi (beta : ℝ) (J : Sym2 V → ℝ)
   ring
 
 lemma mpi_openWeight_div_beta_le (beta Je : ℝ)
-    (hbeta : 0 < beta) (_hJe : 0 ≤ Je) :
+    (hbeta : 0 < beta) :
     (1 / beta) * (1 - Real.exp (-beta * Je)) ≤ Je := by
   have ht := Real.add_one_le_exp (-beta * Je)
   have hp : 1 - Real.exp (-beta * Je) ≤ beta * Je := by linarith
@@ -468,7 +468,7 @@ lemma mpi_phi_surface_le_boundaryJ (beta : ℝ) (J : Sym2 V → ℝ)
   have hprob : 0 ≤ wprob (shk_edgeLaw beta J)
       (connEvent G (S : Set V) o {q.1} ∩ mpiSurfaceEvent G B S) :=
     wprob_nonneg (fun e b => shk_edgeLaw_nonneg beta J hbeta.le hJ e b) _
-  have hw := mpi_openWeight_div_beta_le beta (J s(q.1, q.2)) hbeta (hJ _)
+  have hw := mpi_openWeight_div_beta_le beta (J s(q.1, q.2)) hbeta
   calc
     (1 / beta) *
         ((1 - Real.exp (-beta * J s(q.1, q.2))) *
@@ -579,7 +579,7 @@ lemma mpi_surface_reassembly_of_nonempty (beta : ℝ) (J : Sym2 V → ℝ)
       ∑ S ∈ P, wprob (shk_edgeLaw beta J) (mpiSurfaceEvent G B S) := by
     rw [← mpi_wprob_compl (shk_edgeLaw beta J) (shk_edgeLaw_sum_one beta J)]
     exact mpi_wprob_crossing_compl_eq_sum_surfaces G
-      (shk_edgeLaw beta J) (shk_edgeLaw_sum_one beta J) o B
+      (shk_edgeLaw beta J) o B
   calc
     (1 / beta) * m *
         (1 - wprob (shk_edgeLaw beta J) (mpiCrossingEvent G o B)) =

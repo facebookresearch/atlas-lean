@@ -223,6 +223,7 @@ private theorem archMatrixPiEquiv_archMatrixUpdate (w : InfinitePlace F)
           (1 : Π v : InfinitePlace F, Matrix (Fin 2) (Fin 2) v.Completion) w m :=
   (archMatrixPiEquiv F).apply_symm_apply _
 
+omit [NumberField F] in
 private theorem archMatrixUpdate_apply_self (w : InfinitePlace F)
     (m : Matrix (Fin 2) (Fin 2) w.Completion) (i j : Fin 2) :
     archMatrixUpdate F w m i j w = m i j := by
@@ -231,6 +232,7 @@ private theorem archMatrixUpdate_apply_self (w : InfinitePlace F)
   simp only [Function.update_self] at hw
   exact congrFun (congrFun hw i) j
 
+omit [NumberField F] in
 private theorem archMatrixUpdate_apply_of_ne (w : InfinitePlace F)
     (m : Matrix (Fin 2) (Fin 2) w.Completion) (i j : Fin 2)
     {v : InfinitePlace F} (hvw : v ≠ w) :
@@ -240,12 +242,14 @@ private theorem archMatrixUpdate_apply_of_ne (w : InfinitePlace F)
   simp only [Function.update_of_ne hvw, Pi.one_apply] at hv
   exact congrFun (congrFun hv i) j
 
+omit [NumberField F] in
 public theorem archMatrixUpdate_one (w : InfinitePlace F) :
     archMatrixUpdate F w (1 : Matrix (Fin 2) (Fin 2) w.Completion) = 1 := by
   apply (archMatrixPiEquiv F).injective
   rw [archMatrixPiEquiv_archMatrixUpdate, map_one]
   exact Function.update_eq_self_iff.mpr rfl
 
+omit [NumberField F] in
 public theorem archMatrixUpdate_mul (w : InfinitePlace F)
     (a b : Matrix (Fin 2) (Fin 2) w.Completion) :
     archMatrixUpdate F w (a * b)

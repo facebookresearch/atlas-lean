@@ -8,7 +8,7 @@ Pin defines `r` and `d` for a finite alphabet.
 
 ## Remarks
 
-Pin introduces `r` and `d` in Section X.2.1 under the assumption "Let A be a finite alphabet." Here `A` may be any alphabet; on a finite alphabet the distance is Pin's.
+Pin introduces `r` and `d` in Section X.2.1. Here `A` may be any alphabet; on a finite alphabet the distance is Pin's.
 
 ## Sources
 
