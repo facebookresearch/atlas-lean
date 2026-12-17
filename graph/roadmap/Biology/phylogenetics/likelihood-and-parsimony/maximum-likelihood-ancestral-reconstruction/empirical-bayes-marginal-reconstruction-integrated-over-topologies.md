@@ -16,7 +16,7 @@ where $P_{\mathrm{EB}}(t \mid D) \propto \Pr(t)\,L(D \mid t, \hat\theta_t)$ is t
 
 ## Remarks
 
-- Hanson-Smith, Kolaczkowski and Thornton ("Ancestral State Reconstruction Algorithms") on the reconstructed state: "The ML state assignment is the state with the highest prior-weighted likelihood (and necessarily the highest PP, as well)", and "we will refer to the approach that uses only the ML tree as the “ML method” and the approach that integrates over trees as the “TEB method.”"
+- Hanson-Smith, Kolaczkowski and Thornton ("Ancestral State Reconstruction Algorithms") on the reconstructed state: the ML state assignment picks the state whose prior-weighted likelihood is highest, which necessarily also has the highest PP; the approach using the ML tree alone is called the ML method, and the one integrating over trees the TEB method.
 - The same section on Eq. 2: "Equation (2) takes a different form from but is equivalent to (see supplementary note 1, Supplementary Material online) the expression used by others (Huelsenbeck and Bollback 2001, Pagel et al. 2004) for ancestral state reconstructions integrated over topologies" (their Eq. 3).
 - The same paper (Abstract) on robustness: "We show that incorporating phylogenetic uncertainty by integrating over topologies very rarely changes the inferred ancestral state and does not improve the accuracy of the reconstructed ancestral sequence. Ancestral state reconstructions are robust to uncertainty about the underlying tree because the conditions that produce phylogenetic uncertainty also make the ancestral state identical across plausible trees; conversely, the conditions under which different phylogenies yield different inferred ancestral states produce little or no ambiguity about the true phylogeny."
 

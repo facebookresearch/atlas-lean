@@ -10,7 +10,7 @@ import clsx from 'clsx';
 import { STAGES, coverage, number, stageLabel } from './stages';
 import styles from './styles.module.css';
 
-// A folding section of the Navigation panel, folded until the reader opens it.
+// A folding section of the Navigation panel.
 function Section({ title, open, onToggle, children }) {
   return (
     <section className={styles.section}>
@@ -218,7 +218,8 @@ const Arrow = ({ cls }) => (
   </svg>
 );
 
-function Legend() {
+// The legend; with Syllabus on, the links between parts it draws at rest, beside the picked part's arrows.
+function Legend({ syllabus }) {
   return (
     <>
       <ul className={styles.legend}>
@@ -230,8 +231,18 @@ function Legend() {
         ))}
         <li>
           <span className={styles.legendMark}><Arrow cls={styles.sampleLink} /></span>
-          <span className={styles.legendText}>Depends on, used by<small>For the selected part: from what is used to what uses it, thicker for more results.</small></span>
+          {syllabus ? (
+            <span className={styles.legendText}>A picked part, to what uses it<small>From what is used to what uses it, thicker for more results.</small></span>
+          ) : (
+            <span className={styles.legendText}>Depends on, used by<small>For the selected part: from what is used to what uses it, thicker for more results.</small></span>
+          )}
         </li>
+        {syllabus && (
+          <li>
+            <span className={styles.legendMark}><Arrow cls={styles.samplePart} /></span>
+            <span className={styles.legendText}>The parts a part uses most, to it<small>Inside an open part laid out by Syllabus: prerequisites above, what uses them below.</small></span>
+          </li>
+        )}
         <li>
           <span className={styles.legendMark}><Arrow cls={styles.sampleRoute} /></span>
           <span className={styles.legendText}>Between results<small>Inside a part, from a result to what uses it; dashed when only its proof uses it.</small></span>
@@ -270,10 +281,12 @@ function Radio({ label, value, onChange }) {
 }
 
 const SECTIONS = ['Navigate', 'Statistics', 'Legend', 'Display'];
+// Open at first: all but the outline.
+const OPEN_AT_FIRST = ['Statistics', 'Legend', 'Display'];
 
-// The Navigation panel's contents: Navigate, Statistics, Legend and Display, all folded at first.
+// The Navigation panel's contents: Navigate (folded at first), Statistics, Legend and Display.
 export default function Navigation({ map, view, whole, display, onDisplay }) {
-  const [opened, setOpened] = useState(new Set());
+  const [opened, setOpened] = useState(() => new Set(OPEN_AT_FIRST));
   const toggle = (name) => setOpened((prev) => {
     const next = new Set(prev);
     if (next.has(name)) next.delete(name); else next.add(name);
@@ -284,11 +297,12 @@ export default function Navigation({ map, view, whole, display, onDisplay }) {
   const body = {
     Navigate: <><Trail map={map} selection={selection} /><Outline map={map} selection={selection} /></>,
     Statistics: <Statistics selection={selection} whole={whole} />,
-    Legend: <Legend />,
+    Legend: <Legend syllabus={display.syllabus} />,
     Display: (
       <>
         <Radio label="Edges" value={display.edges} onChange={(edges) => onDisplay({ edges })} />
         <Radio label="Progress tint" value={display.bands} onChange={(bands) => onDisplay({ bands })} />
+        <Radio label="Syllabus" value={display.syllabus} onChange={(syllabus) => onDisplay({ syllabus })} />
       </>
     ),
   };

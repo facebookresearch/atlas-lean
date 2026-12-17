@@ -30,17 +30,7 @@ Compared with the deterministic ideal free distribution ($\alpha_i \propto \mu_i
 
 **The source's claims beyond the statement above.**
 
-For a single patch, Theorem 5.1 states: "The strategy $\alpha_i = 1$ and $\alpha_j = 0$ for $j \ne i$ is an ESS if and only if
-
-$$
-\mu_j - \frac{\sigma_{jj}}{2} < -\frac{\sigma_{jj}}{2} + \sigma_{ij} - \frac{\sigma_{ii}}{2} \qquad (5.2)
-$$
-
-for all $j \ne i$." As printed, the "only if" direction does not hold; the statement above does not include it. Its proof argues only that direction, with the strict inequality (Appendix D).
-
-## Expansion
-
-The source's proof of Theorem 5.1 (Appendix D, pp. 27–28) gives this: positive definiteness of $\Sigma$ makes $\beta \mapsto \mathcal I(\alpha,\beta)$ strictly concave, so, by the method of Lagrange multipliers, a persisting strategy that uses every patch is an ESS exactly when the partial derivatives $\partial \mathcal I/\partial \beta_i$ at $\beta = \alpha$ are equal across the patches, which gives the equations of item 1; a support of at least two patches is handled in the same way on the corresponding face of the simplex.
+As printed, the "only if" direction does not hold; the statement above does not include it. Its proof argues only that direction, with the strict inequality (Appendix D).
 
 ## Sources
 

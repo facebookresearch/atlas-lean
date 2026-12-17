@@ -574,8 +574,8 @@ theorem primrec_getLeft : Primrec (Sum.getLeft? : ℕ ⊕ T → Option ℕ) :=
 theorem primrec_noTerminals : Primrec (noTerminals (T := T)) :=
   primrec₂_mk.comp primrec_start
     (primrec_list_filter
-      (primrec_list_all (primrec_isLeft.comp₂ Primrec₂.right)
-        (Primrec.snd.comp Primrec.snd)).to₂ primrec_rules)
+      (Primrec.list_all (Primrec.snd.comp Primrec.snd)
+        (primrec_isLeft.comp₂ Primrec₂.right)).to₂ primrec_rules)
 
 theorem primrec_nullable : Primrec (nullable (T := T)) :=
   primrec_generating.comp primrec_noTerminals
