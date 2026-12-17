@@ -8,11 +8,19 @@ with independent Brownian motions $B^1$ for genetic drift and $B^2$ for the envi
 
 ## Expansion
 
-1. The two-environment model with balanced strong selection and fast switching, and its scaling regime.
-2. The limiting equation with drift and environmental noise, and its generator.
-3. The identification of the drift with the Itô–Stratonovich correction of the environmental noise.
-4. Boundary behaviour under fluctuating selection: the environmental variance vanishes to second order at $0$ and $1$.
-5. The spatial version, a stochastic partial differential equation in one dimension, and the higher-dimensional limits.
+1. The [scaled jump model](scaled-two-environment-jump-model.md) specifies the balanced two-state environment, the selection and replacement scales, and the environmental refresh rate.
+2. The [generator expansion](two-environment-generator-expansion.md) and [corrected-test limit](corrected-test-generator-limit.md) identify the limiting generator, with a factor of $\bar u^2$ relative to the normalized generator displayed above. The remaining step is to justify weak convergence of the frequency paths and identify their limit as the unique weak solution of the SDE with independent genetic and environmental Brownian drivers.
+3. Justify the Itô–Stratonovich conversion for the environmental noise and verify that its correction equals the displayed drift.
+4. Establish the boundary behaviour of the environmental variance: it vanishes to second order at both $0$ and $1$, unlike the genetic variance, which vanishes to first order there.
+5. Develop the spatial scaling limit: identify the one-dimensional stochastic partial differential equation with genetic and environmental noise, and justify the higher-dimensional limits in which the genetic noise disappears but environmental noise can persist. Distinguish identification of limit points from uniqueness; general one-dimensional uniqueness is not asserted.
+
+## Depends on
+
+- [Scaled two-environment allele-frequency jump model](scaled-two-environment-jump-model.md)
+
+## Proof depends on
+
+- [Corrected-test generator limit under fluctuating selection](corrected-test-generator-limit.md)
 
 ## Sources
 
