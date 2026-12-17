@@ -37,27 +37,29 @@ section Bridge
 
 variable (P : ℕ → Prop) [DecidablePred P]
 
-/-- `eps P i` is `1` when `P (i + 1)` holds and `0` otherwise, so that
-`∏ i ∈ Finset.range N, (1 - eps P i * q ^ (i + 1))` is the product of `1 - q ^ a` over
+/-- `indicatorSucc P i` is `1` when `P (i + 1)` holds and `0` otherwise, so that
+`∏ i ∈ Finset.range N, (1 - indicatorSucc P i * q ^ (i + 1))` is the product of `1 - q ^ a` over
 the `a ≤ N` that satisfy `P`. -/
-def eps (i : ℕ) : ℤ := if P (i + 1) then 1 else 0
+def indicatorSucc (i : ℕ) : ℤ := if P (i + 1) then 1 else 0
 
-private lemma eps_nonneg (i : ℕ) : 0 ≤ eps P i := by unfold eps; split_ifs <;> omega
+private lemma indicatorSucc_nonneg (i : ℕ) : 0 ≤ indicatorSucc P i := by
+  unfold indicatorSucc; split_ifs <;> omega
 
-private lemma eps_le_one (i : ℕ) : eps P i ≤ 1 := by unfold eps; split_ifs <;> omega
+private lemma indicatorSucc_le_one (i : ℕ) : indicatorSucc P i ≤ 1 := by
+  unfold indicatorSucc; split_ifs <;> omega
 
-/-- The factor `1 - eps P i * X ^ (i + 1)` of `negProd P N`. -/
+/-- The factor `1 - indicatorSucc P i * X ^ (i + 1)` of `negProd P N`. -/
 private noncomputable def negFac (i : ℕ) : ℤ[X] :=
-  1 + Polynomial.C (-eps P i) * Polynomial.X ^ (i + 1)
+  1 + Polynomial.C (-indicatorSucc P i) * Polynomial.X ^ (i + 1)
 
-/-- The factor `1 + eps P i * X ^ (i + 1)` of `posProd P N`. -/
+/-- The factor `1 + indicatorSucc P i * X ^ (i + 1)` of `posProd P N`. -/
 private noncomputable def posFac (i : ℕ) : ℤ[X] :=
-  1 + Polynomial.C (eps P i) * Polynomial.X ^ (i + 1)
+  1 + Polynomial.C (indicatorSucc P i) * Polynomial.X ^ (i + 1)
 
-/-- The polynomial `∏ i ∈ Finset.range N, (1 - eps P i * X ^ (i + 1))`. -/
+/-- The polynomial `∏ i ∈ Finset.range N, (1 - indicatorSucc P i * X ^ (i + 1))`. -/
 private noncomputable def negProd (N : ℕ) : ℤ[X] := ∏ i ∈ Finset.range N, negFac P i
 
-/-- The polynomial `∏ i ∈ Finset.range N, (1 + eps P i * X ^ (i + 1))`, whose
+/-- The polynomial `∏ i ∈ Finset.range N, (1 + indicatorSucc P i * X ^ (i + 1))`, whose
 coefficients bound those of `negProd P N` in absolute value. -/
 private noncomputable def posProd (N : ℕ) : ℤ[X] := ∏ i ∈ Finset.range N, posFac P i
 
@@ -69,22 +71,22 @@ private lemma coeff_mul_one_add (p : ℤ[X]) (c : ℤ) (a n : ℕ) :
 
 private lemma posProd_succ_coeff (N n : ℕ) :
     (posProd P (N + 1)).coeff n = (posProd P N).coeff n +
-      eps P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
+      indicatorSucc P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
   rw [posProd, Finset.prod_range_succ]
   exact coeff_mul_one_add _ _ _ _
 
 private lemma negProd_succ_coeff (N n : ℕ) :
     (negProd P (N + 1)).coeff n = (negProd P N).coeff n +
-      (-eps P N) * (if N + 1 ≤ n then (negProd P N).coeff (n - (N + 1)) else 0) := by
+      (-indicatorSucc P N) * (if N + 1 ≤ n then (negProd P N).coeff (n - (N + 1)) else 0) := by
   rw [negProd, Finset.prod_range_succ]
   exact coeff_mul_one_add _ _ _ _
 
 /-- If every coefficient of `posProd P N` is nonnegative, then so is the term
-`eps P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0)` that
+`indicatorSucc P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0)` that
 `posProd_succ_coeff` adds to the `n`-th coefficient. -/
 private lemma shift_term_nonneg (N n : ℕ) (h : ∀ m, 0 ≤ (posProd P N).coeff m) :
-    0 ≤ eps P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
-  refine mul_nonneg (eps_nonneg P N) ?_
+    0 ≤ indicatorSucc P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
+  refine mul_nonneg (indicatorSucc_nonneg P N) ?_
   split_ifs
   · exact h _
   · exact le_rfl
@@ -104,10 +106,11 @@ private lemma abs_negProd_coeff_le (N n : ℕ) :
     rw [posProd_succ_coeff, negProd_succ_coeff]
     refine (abs_add_le _ _).trans ?_
     have h1 := ih n
-    have h3 : |(-eps P N) * (if N + 1 ≤ n then (negProd P N).coeff (n - (N + 1)) else 0)| ≤
-        eps P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
-      rw [abs_mul, abs_neg, abs_of_nonneg (eps_nonneg P N)]
-      refine mul_le_mul_of_nonneg_left ?_ (eps_nonneg P N)
+    have h3 : |(-indicatorSucc P N) *
+          (if N + 1 ≤ n then (negProd P N).coeff (n - (N + 1)) else 0)| ≤
+        indicatorSucc P N * (if N + 1 ≤ n then (posProd P N).coeff (n - (N + 1)) else 0) := by
+      rw [abs_mul, abs_neg, abs_of_nonneg (indicatorSucc_nonneg P N)]
+      refine mul_le_mul_of_nonneg_left ?_ (indicatorSucc_nonneg P N)
       split_ifs
       · exact ih _
       · simp
@@ -133,11 +136,11 @@ private lemma coeff_prod_one_add_stable (c : ℕ → ℤ) {n N : ℕ} (h : n ≤
 
 private lemma posProd_coeff_stable {n N : ℕ} (h : n ≤ N) :
     (posProd P N).coeff n = (posProd P n).coeff n :=
-  coeff_prod_one_add_stable (fun i => eps P i) h
+  coeff_prod_one_add_stable (fun i => indicatorSucc P i) h
 
 private lemma negProd_coeff_stable {n N : ℕ} (h : n ≤ N) :
     (negProd P N).coeff n = (negProd P n).coeff n :=
-  coeff_prod_one_add_stable (fun i => -eps P i) h
+  coeff_prod_one_add_stable (fun i => -indicatorSucc P i) h
 
 /-- The uniform bound on the coefficients of the partial products. -/
 private noncomputable def bnd (n : ℕ) : ℤ := (posProd P n).coeff n
@@ -161,20 +164,20 @@ private lemma hasSum_eval₂ (p : ℤ[X]) (q : ℂ) :
   simp [this]
 
 private lemma eval₂_negFac (A : Type*) [CommRing A] (x : A) (i : ℕ) :
-    (negFac P i).eval₂ (Int.castRingHom A) x = 1 - (eps P i : A) * x ^ (i + 1) := by
+    (negFac P i).eval₂ (Int.castRingHom A) x = 1 - (indicatorSucc P i : A) * x ^ (i + 1) := by
   rw [negFac, Polynomial.eval₂_add, Polynomial.eval₂_one, Polynomial.eval₂_mul,
     Polynomial.eval₂_C, Polynomial.eval₂_X_pow]
   simp [sub_eq_add_neg]
 
 private lemma eval₂_posFac (A : Type*) [CommRing A] (x : A) (i : ℕ) :
-    (posFac P i).eval₂ (Int.castRingHom A) x = 1 + (eps P i : A) * x ^ (i + 1) := by
+    (posFac P i).eval₂ (Int.castRingHom A) x = 1 + (indicatorSucc P i : A) * x ^ (i + 1) := by
   rw [posFac, Polynomial.eval₂_add, Polynomial.eval₂_one, Polynomial.eval₂_mul,
     Polynomial.eval₂_C, Polynomial.eval₂_X_pow]
   simp
 
 private lemma eval₂_negProd (N : ℕ) (q : ℂ) :
     (negProd P N).eval₂ (Int.castRingHom ℂ) q =
-      ∏ i ∈ Finset.range N, (1 - (eps P i : ℂ) * q ^ (i + 1)) := by
+      ∏ i ∈ Finset.range N, (1 - (indicatorSucc P i : ℂ) * q ^ (i + 1)) := by
   rw [negProd, Polynomial.eval₂_finsetProd]
   exact Finset.prod_congr rfl fun i _ => eval₂_negFac P ℂ q i
 
@@ -212,13 +215,13 @@ private lemma summable_bnd_mul {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
   calc ∏ i ∈ Finset.range M, (posFac P i).eval₂ (Int.castRingHom ℝ) x
       ≤ ∏ i ∈ Finset.range M, Real.exp (x ^ (i + 1)) := by
         refine Finset.prod_le_prod₀ (fun i _ => ?_) fun i _ => ?_
-        · have h2 : (0 : ℝ) ≤ (eps P i : ℝ) := by exact_mod_cast eps_nonneg P i
+        · have h2 : (0 : ℝ) ≤ (indicatorSucc P i : ℝ) := by exact_mod_cast indicatorSucc_nonneg P i
           rw [eval₂_posFac]
           positivity
-        · have h2 : ((eps P i : ℤ) : ℝ) ≤ 1 := by exact_mod_cast eps_le_one P i
+        · have h2 : ((indicatorSucc P i : ℤ) : ℝ) ≤ 1 := by exact_mod_cast indicatorSucc_le_one P i
           have h3 : 0 ≤ x ^ (i + 1) := pow_nonneg h0 _
           rw [eval₂_posFac]
-          calc 1 + (eps P i : ℝ) * x ^ (i + 1) ≤ 1 + x ^ (i + 1) := by nlinarith
+          calc 1 + (indicatorSucc P i : ℝ) * x ^ (i + 1) ≤ 1 + x ^ (i + 1) := by nlinarith
             _ ≤ Real.exp (x ^ (i + 1)) := by linarith [Real.add_one_le_exp (x ^ (i + 1))]
     _ = Real.exp (∑ i ∈ Finset.range M, x ^ (i + 1)) := by rw [Real.exp_sum]
     _ ≤ Real.exp (∑' i : ℕ, x ^ (i + 1)) :=
@@ -226,10 +229,10 @@ private lemma summable_bnd_mul {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
 
 open Complex in
 /-- For `‖q‖ < 1`, the series `∑ n, (negProd P n).coeff n * q ^ n` is summable and the
-products `∏ i ∈ Finset.range N, (1 - eps P i * q ^ (i + 1))` tend to its sum. -/
+products `∏ i ∈ Finset.range N, (1 - indicatorSucc P i * q ^ (i + 1))` tend to its sum. -/
 private theorem tendsto_prod_negProd {q : ℂ} (hq : ‖q‖ < 1) :
     Summable (fun n : ℕ => ((negProd P n).coeff n : ℂ) * q ^ n) ∧
-    Tendsto (fun N : ℕ => ∏ i ∈ Finset.range N, (1 - (eps P i : ℂ) * q ^ (i + 1))) atTop
+    Tendsto (fun N : ℕ => ∏ i ∈ Finset.range N, (1 - (indicatorSucc P i : ℂ) * q ^ (i + 1))) atTop
       (𝓝 (∑' n : ℕ, ((negProd P n).coeff n : ℂ) * q ^ n)) := by
   have hb : Summable fun n : ℕ => (bnd P n : ℝ) * ‖q‖ ^ n :=
     summable_bnd_mul P (norm_nonneg q) hq
@@ -301,8 +304,8 @@ private theorem term_sgn (i : ℕ) :
       ((negFac P i : ℤ[X]) : ℤ⟦X⟧) := by
   rw [tsum_eq_single 0 fun j hj => by simp [sgn, hj]]
   by_cases h : P (i + 1)
-  · simp [sgn, negFac, eps, h]
-  · simp [sgn, negFac, eps, h]
+  · simp [sgn, negFac, indicatorSucc, h]
+  · simp [sgn, negFac, indicatorSucc, h]
 
 /-- The coefficients of the generating function of `sgn P` are the stable coefficients
 `(negProd P n).coeff n` of the partial products. -/
@@ -348,7 +351,7 @@ open Classical in
 /-- **Signed counts of partitions into distinct parts from a product identity.** Let `P` be
 a predicate on the positive integers, `m > 0`, `e : ℤ → ℕ` injective and `s : ℤ → ℤ`.
 Suppose that for every `q ≠ 0` with `‖q‖ < 1` the series `∑ j, s j * q ^ e j` is summable
-and the products `∏ i ∈ Finset.range (m * N), (1 - eps P i * q ^ (i + 1))` tend to its
+and the products `∏ i ∈ Finset.range (m * N), (1 - indicatorSucc P i * q ^ (i + 1))` tend to its
 sum as `N → ∞`. Then the sum of `(-1) ^ (number of parts)` over the partitions of `n` into
 distinct parts that satisfy `P` is `s j` when `e j = n`, and `0` when `n` is not a value of
 `e`. -/
@@ -356,7 +359,7 @@ theorem sum_neg_one_pow_card_of_tendsto (P : ℕ → Prop) [DecidablePred P] (m 
     (e : ℤ → ℕ) (he : Function.Injective e) (s : ℤ → ℤ)
     (hjtp : ∀ q : ℂ, q ≠ 0 → ‖q‖ < 1 →
       Summable (fun j : ℤ => (s j : ℂ) * q ^ e j) ∧
-      Tendsto (fun N : ℕ => ∏ i ∈ Finset.range (m * N), (1 - (eps P i : ℂ) * q ^ (i + 1)))
+      Tendsto (fun N : ℕ => ∏ i ∈ Finset.range (m * N), (1 - (indicatorSucc P i : ℂ) * q ^ (i + 1)))
         atTop (𝓝 (∑' j : ℤ, (s j : ℂ) * q ^ e j))) (n : ℕ) :
     (∀ j : ℤ, e j = n →
       ∑ p ∈ (Nat.Partition.distincts n).filter (fun p => ∀ a ∈ p.parts, P a),
@@ -405,7 +408,7 @@ theorem sum_neg_one_pow_card_of_tendsto (P : ℕ → Prop) [DecidablePred P] (m 
 
 /-- For `a < b < c < M`, the product over `x < M` of `g x` at `x ∈ {a, b, c}` and of `1`
 elsewhere is `g a * g b * g c`. -/
-lemma prod_three {M a b c : ℕ} (hab : a < b) (hbc : b < c) (hcM : c < M) (g : ℕ → ℂ) :
+lemma prod_range_ite_three {M a b c : ℕ} (hab : a < b) (hbc : b < c) (hcM : c < M) (g : ℕ → ℂ) :
     ∏ x ∈ Finset.range M, (if x = a ∨ x = b ∨ x = c then g x else 1) = g a * g b * g c := by
   rw [← Finset.prod_filter]
   have : (Finset.range M).filter (fun x => x = a ∨ x = b ∨ x = c) = {a, b, c} := by
@@ -416,7 +419,8 @@ lemma prod_three {M a b c : ℕ} (hab : a < b) (hbc : b < c) (hcM : c < M) (g : 
     Finset.prod_singleton, mul_assoc]
 
 /-- `(-1 : ℂ) ^ n` is the image in `ℂ` of the integer `(-1) ^ n.natAbs`. -/
-lemma neg_one_zpow_eq (n : ℤ) : (-1 : ℂ) ^ n = (((-1 : ℤ) ^ n.natAbs : ℤ) : ℂ) := by
+lemma neg_one_zpow_eq_intCast_neg_one_pow_natAbs (n : ℤ) :
+    (-1 : ℂ) ^ n = (((-1 : ℤ) ^ n.natAbs : ℤ) : ℂ) := by
   obtain ⟨k, rfl | rfl⟩ := Int.eq_nat_or_neg n
   · simp
   · simp [zpow_neg, ← inv_pow]

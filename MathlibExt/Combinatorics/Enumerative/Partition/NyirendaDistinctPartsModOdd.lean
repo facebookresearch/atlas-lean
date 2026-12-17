@@ -10,9 +10,6 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 import MathlibExt.Analysis.SpecialFunctions.AndrewsJacobiTripleProduct
-import Mathlib.Combinatorics.Enumerative.Partition.GenFun
-import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.NumberTheory.ModularForms.QExpansion
 import MathlibExt.Combinatorics.Enumerative.Partition.SignedDistinctParts
 
 /-!
@@ -25,17 +22,12 @@ that are congruent to `0`, `r` or `r + 1` modulo `2r + 1` is `(-1) ^ j` when
 
 The proof compares two descriptions of the same function on the open unit disc.
 
-* The truncated products `∏_{i < N} (1 - ε_i X ^ (i + 1))`, where `ε_i` indicates the allowed
-  residues, are integer polynomials. Their coefficients are dominated uniformly in `N`, so
-  dominated convergence (`tendsto_tsum_of_dominated_convergence`) identifies the limit of their
-  values at a point `q` with the sum of the power series whose coefficients are the signed counts
-  (these are the coefficients of `Nat.Partition.genFun` by `Nat.Partition.hasProd_genFun`).
+* `MetaMathlibExt.SignedDistinctParts.sum_neg_one_pow_card_of_tendsto` reads the signed counts
+  off the limit of the truncated products `∏_{i < N} (1 - ε_i q ^ (i + 1))`, where `ε_i`
+  indicates the allowed residues.
 * Grouping the factors into blocks of length `2 r + 1` turns the truncated products into the
   partial products of Andrews' form of the Jacobi triple product with `k = i = r`, whose value is
   given by `MetaMathlibExt.andrews_jacobi_triple_product`.
-
-Two power series that agree on the punctured unit disc have equal coefficients, which is read off
-from `UpperHalfPlane.hasFPowerSeriesOnBall_cuspFunction`.
 
 ## References
 
@@ -44,12 +36,11 @@ from `UpperHalfPlane.hasFPowerSeriesOnBall_cuspFunction`.
 -/
 
 open Filter Topology
-open scoped Polynomial PowerSeries PowerSeries.WithPiTopology
 
 namespace MetaMathlibExt
 
-open MetaMathlibExt.SignedDistinctParts (eps sum_neg_one_pow_card_of_tendsto prod_three
-  neg_one_zpow_eq)
+open MetaMathlibExt.SignedDistinctParts (indicatorSucc sum_neg_one_pow_card_of_tendsto
+  prod_range_ite_three neg_one_zpow_eq_intCast_neg_one_pow_natAbs)
 
 private def POdd (r : ℕ) (a : ℕ) : Prop :=
   a % (2 * r + 1) = 0 ∨ a % (2 * r + 1) = r ∨ a % (2 * r + 1) = r + 1
@@ -70,10 +61,10 @@ private lemma pOdd_iff {r : ℕ} (hr : 1 ≤ r) (N x : ℕ) (hx : x < 2 * r + 1)
 
 private lemma odd_block {r : ℕ} (hr : 1 ≤ r) (N : ℕ) (q : ℂ) :
     ∏ x ∈ Finset.range (2 * r + 1),
-      (1 - (eps (POdd r) ((2 * r + 1) * N + x) : ℂ) * q ^ ((2 * r + 1) * N + x + 1))
+      (1 - (indicatorSucc (POdd r) ((2 * r + 1) * N + x) : ℂ) * q ^ ((2 * r + 1) * N + x + 1))
       = (1 - q ^ ((2 * r + 1) * N + r)) * (1 - q ^ ((2 * r + 1) * N + r + 1)) *
         (1 - q ^ ((2 * r + 1) * (N + 1))) := by
-  have h := prod_three (M := 2 * r + 1) (a := r - 1) (b := r) (c := 2 * r)
+  have h := prod_range_ite_three (M := 2 * r + 1) (a := r - 1) (b := r) (c := 2 * r)
     (by omega) (by omega) (by omega) (fun x => 1 - q ^ ((2 * r + 1) * N + x + 1))
   rw [Finset.prod_congr rfl (g := fun x => if x = r - 1 ∨ x = r ∨ x = 2 * r then
     1 - q ^ ((2 * r + 1) * N + x + 1) else 1)]
@@ -83,7 +74,7 @@ private lemma odd_block {r : ℕ} (hr : 1 ≤ r) (N : ℕ) (q : ℂ) :
     simp only [e1, e3]
   · intro x hx
     have hx' := Finset.mem_range.mp hx
-    unfold eps
+    unfold indicatorSucc
     by_cases hp : POdd r ((2 * r + 1) * N + x + 1)
     · have := (pOdd_iff hr N x hx').1 hp
       simp [hp, this]
@@ -92,7 +83,7 @@ private lemma odd_block {r : ℕ} (hr : 1 ≤ r) (N : ℕ) (q : ℂ) :
       simp [hp, this]
 
 private lemma prod_odd {r : ℕ} (hr : 1 ≤ r) (q : ℂ) (N : ℕ) :
-    ∏ i ∈ Finset.range ((2 * r + 1) * N), (1 - (eps (POdd r) i : ℂ) * q ^ (i + 1)) =
+    ∏ i ∈ Finset.range ((2 * r + 1) * N), (1 - (indicatorSucc (POdd r) i : ℂ) * q ^ (i + 1)) =
       ∏ n ∈ Finset.range N, ((1 - q ^ ((2 * r + 1) * n + r)) *
         (1 - q ^ ((2 * r + 1) * n + r + 1)) * (1 - q ^ ((2 * r + 1) * (n + 1)))) := by
   induction N with
@@ -152,7 +143,7 @@ private lemma eO_injective {r : ℕ} (hr : 1 ≤ r) : Function.Injective (eO r) 
 private lemma term_odd {r : ℕ} {q : ℂ} (n : ℤ) :
     (-1 : ℂ) ^ n * q ^ ((2 * (r : ℤ) + 1) * n * (n + 1) / 2 - (r : ℤ) * n) =
       (((-1 : ℤ) ^ n.natAbs : ℤ) : ℂ) * q ^ eO r n := by
-  rw [neg_one_zpow_eq, ← cast_eO, zpow_natCast]
+  rw [neg_one_zpow_eq_intCast_neg_one_pow_natAbs, ← cast_eO, zpow_natCast]
 
 private lemma triple_odd {r : ℕ} (n : ℕ) (q : ℂ) :
     (1 - q ^ ((2 * (r : ℤ) + 1) * ((n : ℤ) + 1))) *
@@ -172,7 +163,7 @@ private lemma triple_odd {r : ℕ} (n : ℕ) (q : ℂ) :
 private theorem hjtp_odd {r : ℕ} (hr : 1 ≤ r) (q : ℂ) (hq : ‖q‖ < 1) :
     Summable (fun j : ℤ => (((-1 : ℤ) ^ j.natAbs : ℤ) : ℂ) * q ^ eO r j) ∧
     Tendsto (fun N : ℕ => ∏ i ∈ Finset.range ((2 * r + 1) * N),
-        (1 - (eps (POdd r) i : ℂ) * q ^ (i + 1))) atTop
+        (1 - (indicatorSucc (POdd r) i : ℂ) * q ^ (i + 1))) atTop
       (𝓝 (∑' j : ℤ, (((-1 : ℤ) ^ j.natAbs : ℤ) : ℂ) * q ^ eO r j)) := by
   have hs := andrews_jacobi_triple_product_summable q r r le_rfl hq
   have hm := andrews_jacobi_triple_product_multipliable q r r hr le_rfl hq

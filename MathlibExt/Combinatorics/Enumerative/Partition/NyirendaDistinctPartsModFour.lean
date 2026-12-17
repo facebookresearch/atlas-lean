@@ -10,9 +10,6 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
-import Mathlib.Combinatorics.Enumerative.Partition.GenFun
-import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.NumberTheory.ModularForms.QExpansion
 import MathlibExt.Combinatorics.Enumerative.Partition.SignedDistinctParts
 
 /-!
@@ -24,17 +21,12 @@ and `0` otherwise. The main result is `MetaMathlibExt.sum_distincts_mod_four_mul
 
 The proof compares two descriptions of the same function on the open unit disc.
 
-* The truncated products `∏_{i < N} (1 - ε_i X ^ (i + 1))`, where `ε_i` indicates the allowed
-  residues, are integer polynomials. Their coefficients are dominated uniformly in `N`, so
-  dominated convergence (`tendsto_tsum_of_dominated_convergence`) identifies the limit of their
-  values at a point `q` with the sum of the power series whose coefficients are the signed counts
-  (these are the coefficients of `Nat.Partition.genFun` by `Nat.Partition.hasProd_genFun`).
+* `MetaMathlibExt.SignedDistinctParts.sum_neg_one_pow_card_of_tendsto` reads the signed counts
+  off the limit of the truncated products `∏_{i < N} (1 - ε_i q ^ (i + 1))`, where `ε_i`
+  indicates the allowed residues.
 * Grouping the factors into blocks of length `4 r` turns the truncated products into the partial
   products of the Jacobi triple product at `z = -q` and nome `q ^ (2 r)`, whose value is given by
   `MetaMathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct.jacobi_triple_product`.
-
-Two power series that agree on the punctured unit disc have equal coefficients, which is read off
-from `UpperHalfPlane.hasFPowerSeriesOnBall_cuspFunction`.
 
 ## References
 
@@ -43,12 +35,11 @@ from `UpperHalfPlane.hasFPowerSeriesOnBall_cuspFunction`.
 -/
 
 open Filter Topology
-open scoped Polynomial PowerSeries PowerSeries.WithPiTopology
 
 namespace MetaMathlibExt
 
-open MetaMathlibExt.SignedDistinctParts (eps sum_neg_one_pow_card_of_tendsto prod_three
-  neg_one_zpow_eq)
+open MetaMathlibExt.SignedDistinctParts (indicatorSucc sum_neg_one_pow_card_of_tendsto
+  prod_range_ite_three neg_one_zpow_eq_intCast_neg_one_pow_natAbs)
 
 /-! ### Even case -/
 
@@ -69,10 +60,11 @@ private lemma pEven_iff {r : ℕ} (hr : 1 ≤ r) (N x : ℕ) (hx : x < 4 * r) :
     rw [this, Nat.mod_self]; omega
 
 private lemma even_block {r : ℕ} (hr : 1 ≤ r) (N : ℕ) (q : ℂ) :
-    ∏ x ∈ Finset.range (4 * r), (1 - (eps (PEven r) (4 * r * N + x) : ℂ) * q ^ (4 * r * N + x + 1))
+    ∏ x ∈ Finset.range (4 * r),
+        (1 - (indicatorSucc (PEven r) (4 * r * N + x) : ℂ) * q ^ (4 * r * N + x + 1))
       = (1 - q ^ (4 * r * N + 2 * r - 1)) * (1 - q ^ (4 * r * N + 2 * r + 1)) *
         (1 - q ^ (4 * r * (N + 1))) := by
-  have h := prod_three (M := 4 * r) (a := 2 * r - 2) (b := 2 * r) (c := 4 * r - 1)
+  have h := prod_range_ite_three (M := 4 * r) (a := 2 * r - 2) (b := 2 * r) (c := 4 * r - 1)
     (by omega) (by omega) (by omega) (fun x => 1 - q ^ (4 * r * N + x + 1))
   rw [Finset.prod_congr rfl (g := fun x => if x = 2 * r - 2 ∨ x = 2 * r ∨ x = 4 * r - 1 then
     1 - q ^ (4 * r * N + x + 1) else 1)]
@@ -82,7 +74,7 @@ private lemma even_block {r : ℕ} (hr : 1 ≤ r) (N : ℕ) (q : ℂ) :
     simp only [e1, e3]
   · intro x hx
     have hx' := Finset.mem_range.mp hx
-    unfold eps
+    unfold indicatorSucc
     by_cases hp : PEven r (4 * r * N + x + 1)
     · have := (pEven_iff hr N x hx').1 hp
       simp [hp, this]
@@ -91,7 +83,7 @@ private lemma even_block {r : ℕ} (hr : 1 ≤ r) (N : ℕ) (q : ℂ) :
       simp [hp, this]
 
 private lemma prod_even {r : ℕ} (hr : 1 ≤ r) (q : ℂ) (N : ℕ) :
-    ∏ i ∈ Finset.range (4 * r * N), (1 - (eps (PEven r) i : ℂ) * q ^ (i + 1)) =
+    ∏ i ∈ Finset.range (4 * r * N), (1 - (indicatorSucc (PEven r) i : ℂ) * q ^ (i + 1)) =
       ∏ n ∈ Finset.range N, ((1 - q ^ (4 * r * n + 2 * r - 1)) * (1 - q ^ (4 * r * n + 2 * r + 1)) *
         (1 - q ^ (4 * r * (n + 1)))) := by
   induction N with
@@ -139,7 +131,8 @@ private lemma term_even {r : ℕ} (hr : 1 ≤ r) {q : ℂ} (hq0 : q ≠ 0) (n : 
     ring
   have h2 : q ^ eE r n = q ^ (2 * (r : ℤ) * n * n + n) := by
     rw [← cast_eE hr n, zpow_natCast]
-  rw [h1, h2, zpow_add₀ hq0, ← neg_one_zpow_eq, neg_eq_neg_one_mul, mul_zpow]
+  rw [h1, h2, zpow_add₀ hq0, ← neg_one_zpow_eq_intCast_neg_one_pow_natAbs, neg_eq_neg_one_mul,
+    mul_zpow]
   ring
 
 private lemma triple_even {r : ℕ} (hr : 1 ≤ r) {q : ℂ} (hq0 : q ≠ 0) (n : ℕ) :
@@ -167,7 +160,7 @@ private lemma triple_even {r : ℕ} (hr : 1 ≤ r) {q : ℂ} (hq0 : q ≠ 0) (n 
 private theorem hjtp_even {r : ℕ} (hr : 1 ≤ r) (q : ℂ) (hq0 : q ≠ 0) (hq : ‖q‖ < 1) :
     Summable (fun j : ℤ => (((-1 : ℤ) ^ j.natAbs : ℤ) : ℂ) * q ^ eE r j) ∧
     Tendsto (fun N : ℕ => ∏ i ∈ Finset.range (4 * r * N),
-        (1 - (eps (PEven r) i : ℂ) * q ^ (i + 1))) atTop
+        (1 - (indicatorSucc (PEven r) i : ℂ) * q ^ (i + 1))) atTop
       (𝓝 (∑' j : ℤ, (((-1 : ℤ) ^ j.natAbs : ℤ) : ℂ) * q ^ eE r j)) := by
   have hqb : ‖q ^ (2 * r)‖ < 1 := by
     rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hq (by omega)
