@@ -41,7 +41,6 @@ open SimpleGraph
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
-set_option linter.unusedDecidableInType false
 
 namespace StatMech
 
@@ -54,10 +53,12 @@ variable (bdry : V → Prop) [DecidablePred bdry]
 ## A. Free and wired measures as boundary wirings
 -/
 
+omit [DecidableEq V] [DecidablePred bdry] in
 /-- A wiring whose edges join boundary vertices lies below the boundary clique. -/
 lemma bc_le_boundaryClique (C : SimpleGraph V)
     (hC : ∀ x y, C.Adj x y → bdry x ∧ bdry y) :
     C ≤ StatMech.Lattice.boundaryCliqueGraph bdry := by
+  classical
   intro x y hxy
   rw [StatMech.Lattice.boundaryCliqueGraph_adj]
   obtain ⟨hx, hy⟩ := hC x y hxy
@@ -117,6 +118,7 @@ lemma bcProb_extremality (C : SimpleGraph V) [DecidableRel C.Adj]
             * bcProb G (StatMech.Lattice.boundaryCliqueGraph bdry) p q ω :=
   ⟨bcProb_free_le G C hp hp1 hq hA, bcProb_le_wired G bdry C hC hp hp1 hq hA⟩
 
+omit [DecidablePred bdry] in
 /-- For `q ≥ 1` and a wiring `C` supported on the boundary, free ≤ `φ_C` ≤ wired on every increasing
 event. -/
 lemma fkProb_le_bcProb_le_wiredFkProb (C : SimpleGraph V) [DecidableRel C.Adj]
@@ -127,6 +129,7 @@ lemma fkProb_le_bcProb_le_wiredFkProb (C : SimpleGraph V) [DecidableRel C.Adj]
         ≤ (∑ ω, A.indicator (fun _ => (1 : ℝ)) ω * bcProb G C p q ω)
       ∧ (∑ ω, A.indicator (fun _ => (1 : ℝ)) ω * bcProb G C p q ω)
         ≤ ∑ ω, A.indicator (fun _ => (1 : ℝ)) ω * wiredFkProb G bdry p q ω := by
+  classical
   obtain ⟨hfree, hwired⟩ := bcProb_extremality G bdry C hC hp hp1 hq hA
   constructor
   · refine le_trans (le_of_eq ?_) hfree

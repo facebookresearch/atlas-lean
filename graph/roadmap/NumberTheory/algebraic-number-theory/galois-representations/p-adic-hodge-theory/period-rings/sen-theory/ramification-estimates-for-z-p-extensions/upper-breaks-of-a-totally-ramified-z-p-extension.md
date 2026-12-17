@@ -10,6 +10,8 @@ $$w_{n+1} = w_n + e \quad \text{and} \quad w_n = ne + c.$$
 
 This is Fontaine–Ouyang's Proposition 1.91 for $G = \Gamma$, of dimension $d = 1$, with the Lie filtration $G(n) = \Gamma_{n-1}$ ($n \ge 1$): $G(1) = \Gamma$ is a non-trivial pro-$p$ group, and $\{s \in \Gamma : s^p \in \Gamma_n\} = \Gamma_{n-1}$ as $\mathbb{Z}_p$ is torsion free; their $v_n = v_{G/G(n)}$ is $w_{n-1}$, and the isomorphisms (1.65) are the identifications $\Gamma_n/\Gamma_{n+r} \cong p^n\mathbb{Z}_p/p^{n+r}\mathbb{Z}_p \cong \mathbb{Z}/p^r\mathbb{Z}$. Fontaine–Ouyang note in their Remark 1.93 that for $G = \mathbb{Z}_p$ the result is due to Wyman, without class field theory.
 
+See also: [The largest upper break of a finite abelian `p`-extension](../../../upper-break-upper-ramification-group.md).
+
 ## Depends on
 
 - [Upper numbering of the ramification groups of a finite Galois extension](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-a-finite-galois-extension.md), for the groups $\operatorname{Gal}(K_n/K)^v$
@@ -23,6 +25,7 @@ This is Fontaine–Ouyang's Proposition 1.91 for $G = \Gamma$, of dimension $d =
 
 ## Sources
 
-- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §13.1, Lemma 13.1.6 with its proof (p. 201): the jumps $y_m$ of the upper filtration of $\Gamma$ satisfy $y_{m+1} = y_m + e$ for all large $m$.
+- For comparison, J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §1.4.1, the Lie filtration and (1.61), p. 34; Proposition 1.91 with its proof and (1.65), p. 35 (the bound "the sequence $u_n/e_n \le \frac{1}{p-1}$ is bounded" is in that proof); Remark 1.93, p. 36; §1.4.2, p. 37 (the setting $\Gamma_n$, $K_n$, and "by Proposition 1.91 or by Wyman's result [Wym69], we have $v_{n+1} = v_n + e$ for $n \gg 0$").
