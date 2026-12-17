@@ -71,7 +71,9 @@ consecutive layers and one bias for each computation unit. The source's networks
 connect layers that are not consecutive; these networks have no such connections, so each of
 them is one of the source's networks.
 
-Source: [Yarotsky (§2 and §3.1, Propositions 2 and 3)][yarotsky2017error]. -/
+Source: [D. Yarotsky, *Error bounds for approximations with deep ReLU networks* (§2 and §3.1,
+Propositions 2 and 3)][yarotsky2017error], which states them for networks that may also connect
+layers that are not consecutive. -/
 theorem_wanted relu_approx_sq_mul :
     (∀ (m : ℕ) (f : ℝ → ℝ), 1 ≤ m →
       (∀ x, f x = x - ∑ s ∈ Finset.Icc 1 m, tentIter s x / 4 ^ s) →
