@@ -14,6 +14,8 @@
 - [Codd tables are a weak representation system exactly up to selection and projection](codd-tables-weak-representation-system-for-selection-projection.md)
 - [Possible-answer membership over Codd tables is NP-complete](possible-answer-membership-over-codd-tables-is-np-complete.md)
 - [Repairs and consistent query answering under primary keys](repairs-and-consistent-query-answering-under-primary-keys.md)
+- [Grouping a finite bag by attributes](grouping-a-finite-bag-by-attributes.md)
+- [Combining partial aggregates over a partition](combining-partial-aggregates-over-a-partition.md)
 - [Grouping and aggregation semantics](grouping-and-aggregation-semantics.md)
 - [Naive evaluation computes certain answers for UCQs](naive-evaluation-computes-certain-answers-for-ucqs.md)
 - [SQL nulls and three-valued logic](sql-nulls-and-three-valued-logic.md)
