@@ -7,3 +7,6 @@ A surface swept out by straight segments need not be flat: its tangent plane can
 - [Straight coordinates on a rank-one patch](principal-rulings.md)
 - [Bending the plane with one axis kept straight](straight-axis.md)
 - [Complete parallel lines on a proper flat surface](complete-generators.md)
+- [A curve-length-preserving map does not stretch chords](length-preserving-chord-bound.md)
+- [A whole straight axis fixes the height](whole-axis-height-preservation.md)
+- [Vertical fibers map onto whole vertical lines](vertical-fibers-are-whole-lines.md)
