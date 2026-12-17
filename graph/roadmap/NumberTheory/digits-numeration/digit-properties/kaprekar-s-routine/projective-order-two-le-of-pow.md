@@ -1,4 +1,3 @@
-# Upper bound on the projective order of 2
+# Infimum of a set of natural numbers lies below every member
 
-If a positive exponent $m$ satisfies
-$2^m = 1$ or $2^m = -1$ in $\mathbb{Z}/n\mathbb{Z}$, then $\lambda(n) \le m$.
+Let $s \subseteq \mathbb{N}$ be a set of natural numbers and let $m \in s$. Then $\inf s \le m$.

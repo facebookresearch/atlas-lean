@@ -101,12 +101,6 @@ coupling of the signal, message and rows. -/
 noncomputable def observationLaw {d m : ℕ} {W : Type*} [MeasurableSpace W]
     (μ : Measure (Experiment d m W)) : Measure ((Rows m d × W) × Labels m) := μ.map observe
 
-/-- A joint observation event is computed under the actual experiment, not a new product law. -/
-theorem observationLaw_apply {d m : ℕ} {W : Type*} [MeasurableSpace W]
-    (μ : Measure (Experiment d m W)) {U : Set ((Rows m d × W) × Labels m)}
-    (hU : MeasurableSet U) : observationLaw μ U = μ (observe ⁻¹' U) :=
-  Measure.map_apply measurable_observe hU
-
 /-- Draw `n` fresh Gaussian rows independently of all coordinates of the actual experiment. -/
 noncomputable def freshExtension {d m : ℕ} {W : Type*} [MeasurableSpace W]
     (μ : Measure (Experiment d m W)) (n : ℕ) : Measure (Experiment d m W × Rows n d) :=
