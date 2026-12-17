@@ -18,3 +18,7 @@
 ## Number of local defining equations
 
 - [The two-by-three rank-at-most-one cone needs three local holomorphic equations at zero](the-two-by-three-rank-one-cone-needs-three-local-equations.md)
+
+## Ambient open sets
+
+- [Largest ambient open set for the graph of an exponential](largest-ambient-open-set-for-the-graph-of-an-exponential.md)
