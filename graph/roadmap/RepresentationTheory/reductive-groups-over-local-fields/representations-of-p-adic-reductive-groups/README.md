@@ -35,3 +35,4 @@ Smooth and admissible representations of the groups of points of connected reduc
 - [Functors attached to an orbit](decomposable-subgroups-and-orbit-functors.md)
 - [Decomposable subgroup with respect to a pair of subgroups](decomposable-subgroup.md)
 - [Filtration of a localized compact induction by Q-invariant open sets](filtration-by-invariant-open-sets.md)
+- [Elementary Weyl maps between standard Levi subgroups](elementary-weyl-maps.md)
