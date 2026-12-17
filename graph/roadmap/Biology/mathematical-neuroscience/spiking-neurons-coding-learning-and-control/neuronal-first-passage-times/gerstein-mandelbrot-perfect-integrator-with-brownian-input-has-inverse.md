@@ -9,9 +9,13 @@ Gerstein and Mandelbrot (1964) model the membrane state between spikes as a diff
 
 ## Expansion
 
-1. The model: the random walk of elementary excitatory and inhibitory inputs, its diffusion limit with drift, the absorbing threshold, and the reset that makes the spike train a renewal process (independence of successive intervals from the strong Markov property at each first passage).
-2. The moments for $\mu = 0$: the density reduces to the source's equation (6), $z_0 (4\pi)^{-1/2} T^{-3/2} e^{-z_0^2/(4T)}$, which is negligible near $T = 0$ and decays like $T^{-3/2}$ at infinity, so $\int_0^\infty T^\alpha\, T^{-3/2} e^{-z_0^2/(4T)}\, dT$ is finite exactly when $\alpha < \tfrac12$.
-3. The mean $z_0/\mu$ for $\mu > 0$, from the inverse-Gaussian law.
+1. Specify the random walk of elementary excitatory and inhibitory inputs, its diffusion limit with drift, the absorbing threshold, and the reset at each spike. Use the strong Markov property at each first passage to show that successive intervals are independent and have the same law.
+2. At zero drift, specialize the first-passage density to Gerstein and Mandelbrot's Eq. (6), $z_0(4\pi)^{-1/2}t^{-3/2}\exp(-z_0^2/(4t))$ for $t>0$. Show that the exponential factor makes the moment integral finite near zero for every real $\alpha$, and that the tail behaves like a positive constant times $t^{\alpha-3/2}$, giving convergence at infinity exactly when $\alpha<\tfrac12$.
+3. For drift $\mu>0$ toward the threshold, match the first-passage density to the inverse-Gaussian mean identity by taking $a=z_0/\mu$ and $b=2/(z_0\mu)$.
+
+## Proof depends on
+
+- [Mean of an inverse-Gaussian interspike interval](inverse-gaussian-interval-mean.md)
 
 ## Sources
 
