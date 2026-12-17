@@ -49,19 +49,22 @@ private def lindbladTorque (Sd Ω κ Φm : ℝ → ℝ) (Ωp : ℝ) (m : ℕ) (r
     lindbladForcing Ω Φm Ωp rL ^ 2
 
 /-- **Goldreich–Tremaine Lindblad resonant torque theorem.**
-For a disk $(\Sigma, \Omega, \kappa)$ forced by the $m$-th component $\Phi_m$ of a potential
-rotating at $\Omega_p$, let $D(r) = \kappa^2 - m^2(\Omega - \Omega_p)^2$,
+For a disk $(\Sigma, \Omega, \kappa)$ forced by the $m$-th component $\Phi_m$, $m \ge 1$, of a
+potential rotating at $\Omega_p$, let $D(r) = \kappa^2 - m^2(\Omega - \Omega_p)^2$,
 $\Psi(r) = r\,d\Phi_m/dr + \frac{2\Omega}{\Omega - \Omega_p}\Phi_m$ and, at a Lindblad resonance
 $r_L > 0$ ($D(r_L) = 0$, $D'(r_L) \ne 0$), $T_m = -\frac{m\pi^2\Sigma}{r\,dD/dr}\Psi^2$ evaluated at
 $r = r_L$. Then:
 1. the torque absorbed with weak local (Lorentzian) damping of strength $\epsilon$, $\int w\,dr$
    with
    $w = -\operatorname{sgn}(D'(r_L))\frac{m\pi\Sigma\Psi^2}{r}\frac{\epsilon}{D^2 + \epsilon^2}$
-   over a neighborhood of $r_L$ free of other zeros of $D$, tends as $\epsilon \to 0^+$ to $T_m$;
-2. for a Keplerian disk ($\kappa = \Omega = \sqrt{GM/r^3}$) perturbed at $\Omega_p = \Omega(r_p)$
-   and $m \ge 2$, the inner ($m(\Omega - \Omega_p) = \kappa$) and outer
-   ($m(\Omega - \Omega_p) = -\kappa$) resonances satisfy $r_I < r_p < r_O$, are nondegenerate, and,
-   where $\Sigma > 0$, $T_m \le 0$ at $r_I$ and $T_m \ge 0$ at $r_O$ (strictly when $\Psi \ne 0$).
+   over an interval $[r_L - \delta, r_L + \delta]$, $0 < \delta < r_L$, on which $D$ is
+   continuously differentiable, $\Sigma$ and $\Psi$ are continuous, and $D$ has no zero other than
+   $r_L$, tends as $\epsilon \to 0^+$ to $T_m$;
+2. for a Keplerian disk ($\kappa = \Omega = \sqrt{GM/r^3}$, $GM > 0$) perturbed at
+   $\Omega_p = \Omega(r_p)$, $r_p > 0$, and $m \ge 2$, the inner ($m(\Omega - \Omega_p) = \kappa$)
+   and outer ($m(\Omega - \Omega_p) = -\kappa$) resonances $r_I, r_O > 0$ satisfy
+   $r_I < r_p < r_O$, are nondegenerate, and, where $\Sigma > 0$, $T_m \le 0$ at $r_I$ and
+   $T_m \ge 0$ at $r_O$ (strictly when $\Psi \ne 0$).
 
 Sources:
 - P. Goldreich and S. Tremaine, The excitation of density waves at the Lindblad and corotation

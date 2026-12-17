@@ -30,14 +30,15 @@ Formal target statements for five stability theorems of planetary and hierarchic
 systems:
 
 1. **Lagrange–Laplace**: the linear secular system has real frequencies and conserves
-   the angular-momentum-deficit-like sums `∑ Λⱼ (hⱼ² + kⱼ²)` and `∑ Λⱼ (pⱼ² + qⱼ²)`.
+   the angular-momentum-deficit-like sums $\sum_j \Lambda_j(h_j^2 + k_j^2)$ and
+   $\sum_j \Lambda_j(p_j^2 + q_j^2)$.
 2. **Poisson**: no pure secular terms in the semi-major axes to second order in the
    planetary masses.
 3. **von Zeipel–Lidov–Kozai**: quadrupole secular oscillations, instability of circular
-   orbits iff `cos² i < 3/5`, and `e_max = √(1 - (5/3) cos² i₀)`.
+   orbits iff $\cos^2 i < 3/5$, and $e_{\max} = \sqrt{1 - \frac{5}{3}\cos^2 i_0}$.
 4. **Gladman / Marchal–Bozis**: Hill stability of two-planet systems.
-5. **Nekhoroshev**: exponential stability of steep (here convex) near-integrable
-   analytic Hamiltonians.
+5. **Nekhoroshev**: exponential stability of convex near-integrable analytic
+   Hamiltonians.
 -/
 
 set_option autoImplicit false
@@ -93,8 +94,9 @@ private def secularB {N : ℕ} (M : ℝ) (m a n : Fin N → ℝ) : Matrix (Fin N
 private def secularLambda {N : ℕ} (m a n : Fin N → ℝ) (j : Fin N) : ℝ := m j * n j * a j ^ 2
 
 /-- **Lagrange–Laplace secular stability theorem.**
-For planets of masses $m_j > 0$ with distinct semi-major axes $a_j > 0$ and mean motions $n_j > 0$,
-$n_j^2 a_j^3 = G(M + m_j)$, let $\alpha_{jk} = \min(a_j, a_k)/\max(a_j, a_k)$,
+For $G > 0$, a star of mass $M > 0$ and planets of masses $m_j > 0$ with distinct semi-major axes
+$a_j > 0$ and mean motions $n_j > 0$, $n_j^2 a_j^3 = G(M + m_j)$, let
+$\alpha_{jk} = \min(a_j, a_k)/\max(a_j, a_k)$,
 $\bar\alpha_{jk} = \alpha_{jk}$ if $a_j < a_k$ and $\bar\alpha_{jk} = 1$ otherwise,
 $b_s^{(l)}(\alpha) = \frac{1}{\pi}\int_0^{2\pi}\frac{\cos(l\psi)}{\Delta^s}\,d\psi$ with
 $\Delta = 1 - 2\alpha\cos\psi + \alpha^2$,
@@ -224,8 +226,8 @@ private def IsZeroMeanTrig (f : ℝ → ℝ) : Prop :=
     ∀ t, f t = ∑ ω ∈ F, (c ω * Real.cos (ω * t) + d ω * Real.sin (ω * t))
 
 /-- **Poisson's theorem on the secular invariance of planetary semi-major axes.**
-Consider $N$ planets of masses $\varepsilon\mu_j$ ($\mu_j > 0$) about a star of mass $M$, in
-canonical Delaunay–Poincaré variables $(\Lambda, \lambda, \xi, \eta)$:
+Consider $N$ planets of masses $\varepsilon\mu_j$ ($\mu_j > 0$) about a star of mass $M > 0$, with
+$G > 0$, in canonical Delaunay–Poincaré variables $(\Lambda, \lambda, \xi, \eta)$:
 $\dot\Lambda_j = \varepsilon\,\partial\mathcal{R}/\partial\lambda_j$,
 $\dot\lambda_j = n_j(\Lambda) - \varepsilon\,\partial\mathcal{R}/\partial\Lambda_j$,
 $\dot\xi_i = -\varepsilon\,\partial\mathcal{R}/\partial\eta_i$,
@@ -338,8 +340,10 @@ private def lkCircularLinearization (Cq L Θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ
      -deriv (fun v => deriv (fun u => lkReducedHamiltonian Cq L Θ u v) 0) 0]
 
 /-- **von Zeipel–Lidov–Kozai hierarchical three-body oscillation theorem.**
-Let $L = \sqrt{Gm_0 a}$ and $C_q = Gm'a^2/(16a'^3(1 - e'^2)^{3/2})$, so $C_q > 0$ and $L > 0$. The
-quadrupole doubly averaged potential
+A test particle orbits a central mass $m_0$ with semi-major axis $a$, perturbed by an outer body of
+mass $m'$ on an orbit with semi-major axis $a' > a$ and eccentricity $0 \le e' < 1$, where
+$G, m_0, m', a > 0$. Let $L = \sqrt{Gm_0 a}$ and $C_q = Gm'a^2/(16a'^3(1 - e'^2)^{3/2})$, so
+$C_q > 0$ and $L > 0$. The quadrupole doubly averaged potential
 $\langle\Phi\rangle = -C_q\left[(2 + 3e^2)(3\cos^2 i - 1) + 15e^2\sin^2 i\cos 2\omega\right]$ is
 written in Delaunay variables $(g = \omega, G, H)$ through $e^2 = 1 - (G/L)^2$ and $\cos i = H/G$.
 At fixed $\Theta = H/L$, the reduced Hamiltonian $K(x, y)$ is $\langle\Phi\rangle$ in
@@ -508,7 +512,7 @@ private def gladmanEnergy (G m₀ m₁ m₂ a₁ a₂ : ℝ) : ℝ :=
   -(G * m₀ * m₁ / (2 * a₁)) - G * m₀ * m₂ / (2 * a₂)
 
 /-- **Gladman's Hill-stability theorem for two-planet systems.**
-For masses $m_0, m_1, m_2 > 0$ (star $0$, planets $1, 2$) with $M = \sum_i m_i$, let
+For $G > 0$ and masses $m_0, m_1, m_2 > 0$ (star $0$, planets $1, 2$) with $M = \sum_i m_i$, let
 $I = \frac{1}{M}\sum_{i<j} m_i m_j r_{ij}^2$, $U = G\sum_{i<j} m_i m_j/r_{ij}$, $h$ the barycentric
 energy, $c$ the magnitude of the angular momentum, and
 $(c^2h)_{\mathrm{crit}} = -\frac{1}{2}\max(IU^2_{012}, IU^2_{102})$, where $IU^2_{012}$ and
@@ -521,9 +525,10 @@ $x_1 < x_0 < x_2$.
    $r_{12}^2 \ge \kappa I$ and $r_{02}^2 \ge \kappa I$ for a fixed $\kappa > 0$.
 2. (Gladman, using Gladman's leading-order heliocentric
    $c = m_1\sqrt{Gm_0 a_1} + m_2\sqrt{Gm_0 a_2}$ and $h = -Gm_0 m_1/(2a_1) - Gm_0 m_2/(2a_2)$) For
-   circular coplanar orbits $a_2 = a_1 + \Delta$ with $\mu_i = m_i/m_0$, $\mu_1 = s\rho$,
-   $\mu_2 = s(1 - \rho)$ at fixed ratio, there is a critical separation $\Delta_{\mathrm{crit}}(s)$
-   with $c^2h < (c^2h)_{\mathrm{crit}} \iff \Delta > \Delta_{\mathrm{crit}}$ and
+   circular coplanar orbits $a_2 = a_1 + \Delta$ ($a_1, \Delta > 0$) with $\mu_i = m_i/m_0$,
+   $\mu_1 = s\rho$, $\mu_2 = s(1 - \rho)$ at fixed ratio $0 < \rho < 1$, there is a critical
+   separation $\Delta_{\mathrm{crit}}(s)$ with
+   $c^2h < (c^2h)_{\mathrm{crit}} \iff \Delta > \Delta_{\mathrm{crit}}$ and
    $\Delta_{\mathrm{crit}}/a_1 = 2\cdot 3^{1/6}s^{1/3} + O(s^{2/3})$ as $s \to 0^+$.
 
 Sources:
@@ -600,7 +605,7 @@ private def realPerturbation {n : ℕ} (fC : (Fin n → ℂ) → (Fin n → ℂ)
     (I φ : Fin n → ℝ) : ℝ :=
   (fC (toComplexVec I) (toComplexVec φ)).re
 
-/-- **Nekhoroshev's exponential stability theorem for steep near-integrable Hamiltonians.**
+/-- **Nekhoroshev's exponential stability theorem, convex case.**
 Let $D \subset \mathbb{R}^n$ be open and bounded and $H = h(I) + \varepsilon f(I, \varphi)$ with
 $h$, $f$ real analytic and bounded on a fixed complex neighborhood of
 $\overline{D}\times\mathbb{T}^n$ (holomorphic extensions $h_{\mathbb{C}}$, $f_{\mathbb{C}}$ real on
@@ -620,7 +625,7 @@ Sources:
   credited for the exponential stability estimate, as presented in S. Tremaine, *Dynamics of
   Planetary Systems*, Princeton Series in Astrophysics, Princeton University Press (2023),
   Section 4.5.1 (Analytic results), pp. 248-252 (not read; unverified). -/
-public theorem_wanted nekhoroshev_exponential_stability_steep {n : ℕ}
+public theorem_wanted nekhoroshev_exponential_stability_convex {n : ℕ}
     (D : Set (Fin n → ℝ)) (hDo : IsOpen D) (hDb : Bornology.IsBounded D) (r s : ℝ)
     (hr : 0 < r) (hs : 0 < s) (hC : (Fin n → ℂ) → ℂ)
     (hhol : DifferentiableOn ℂ hC (actionNbhd D r))

@@ -20,8 +20,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 Formal target statements for four theorems on tides and rotation:
 
-1. **Brouwer–Kozai**: first-order `J₂` secular rates and the critical inclination
-   `arccos (1/√5)`.
+1. **Brouwer–Kozai**: first-order $J_2$ secular rates and the critical inclination
+   $\arccos(1/\sqrt{5})$.
 2. **Colombo–Peale**: Cassini states, their number (two or four) and which are strict
    extrema.
 3. **Goldreich–Peale**: spin–orbit resonance capture probability.
@@ -256,8 +256,8 @@ private def captureFraction (ω₀ a₀ b : ℝ) : ℝ :=
     (Real.pi * a₀ + 2 * b * ω₀)
 
 /-- **Goldreich–Peale spin–orbit resonance capture probability theorem.**
-For a satellite with $A < B < C$, mean motion $n > 0$, resonance $\dot\theta \approx pn$ with $2p$ a
-positive integer and $H(p, e) > 0$, where
+For a satellite with $0 < A < B < C$, mean motion $n > 0$, eccentricity $0 \le e < 1$, resonance
+$\dot\theta \approx pn$ with $2p$ a positive integer and $H(p, e) > 0$, where
 $H(p, e) = \frac{1}{2\pi}\int_0^{2\pi}(a/r)^3\cos(2f - 2p\mathcal{M})\,d\mathcal{M}$, set
 $\omega_0^2 = 3\frac{B - A}{C}n^2H(p, e)$; then $H(1, e) = 1 - \frac{5}{2}e^2 + O(e^4)$ and
 $H(3/2, e) = \frac{7}{2}e + O(e^3)$. For the averaged equation
@@ -265,9 +265,9 @@ $\ddot\gamma + \frac{\omega_0^2}{2}\sin 2\gamma = -a_0 - b\dot\gamma$, call an e
 $\delta > 0$ captured if the solution with $\gamma(0) = -\pi/2$ and $\dot\gamma(0) = \sqrt{2\delta}$
 stays bounded for $t \ge 0$, and let the capture probability be the fraction of captured
 $\delta \in (0, \pi a_0 + 2b\omega_0]$. In the limit $a_0/\omega_0^2 \to 0$, $b/\omega_0 \to 0$ with
-$a_0/(b\omega_0) = r$ fixed, the capture probability tends to $1$ if $\pi a_0 \le 2b\omega_0$ and to
-$2/(1 + \pi a_0/(2b\omega_0))$ otherwise; with $b = 0$ the captured $\delta \in (0, \pi a_0]$ have
-measure zero.
+$a_0/(b\omega_0) = r > 0$ fixed, the capture probability tends to $1$ if $\pi a_0 \le 2b\omega_0$
+and to $2/(1 + \pi a_0/(2b\omega_0))$ otherwise; with $b = 0$ and $a_0 > 0$ the captured
+$\delta \in (0, \pi a_0]$ have measure zero.
 
 Sources:
 - P. Goldreich and S. J. Peale, Spin-orbit coupling in the solar system, *The Astronomical
@@ -328,8 +328,8 @@ private def IsTidalEquilibrium (G m₁ m₂ C₁ C₂ : ℝ) (x : TidalState) : 
 private def tidalH (G m₁ m₂ : ℝ) : ℝ := m₁ * m₂ / (m₁ + m₂) * (G * (m₁ + m₂)) ^ ((2 : ℝ) / 3)
 
 /-- **Darwin–Counselman tidal-equilibrium existence and stability theorem.**
-For masses $m_1, m_2 > 0$ and moments $C_1, C_2 > 0$, with $C = C_1 + C_2$, $M = m_1 + m_2$,
-$\mu_r = m_1 m_2/M$ and $h = \mu_r(GM)^{2/3}$, consider binary states with spins
+For $G > 0$, masses $m_1, m_2 > 0$ and moments $C_1, C_2 > 0$, with $C = C_1 + C_2$,
+$M = m_1 + m_2$, $\mu_r = m_1 m_2/M$ and $h = \mu_r(GM)^{2/3}$, consider binary states with spins
 $\omega_1, \omega_2$, unit orbit normal $\hat h$, semi-major axis $a > 0$ and eccentricity
 $e^2 < 1$, the angular momentum $L = C_1\omega_1 + C_2\omega_2 + \mu_r\sqrt{GMa(1 - e^2)}\,\hat h$
 and the energy $E = C_1|\omega_1|^2/2 + C_2|\omega_2|^2/2 - Gm_1m_2/(2a)$. A tidal equilibrium is a
