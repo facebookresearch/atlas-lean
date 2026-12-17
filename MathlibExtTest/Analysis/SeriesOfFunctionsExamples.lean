@@ -33,7 +33,7 @@ example : ∃ x ∈ Ioo (0 : ℝ) 1, ¬ ∃ L : ℝ, Tendsto (fun N : ℕ ↦ de
   obtain ⟨x, hxD, hx⟩ := hD.exists_mem_open isOpen_Ioo (nonempty_Ioo.mpr zero_lt_one)
   exact ⟨x, hx, hdiv x hxD⟩
 
--- The bumps: uniform convergence of the series, and the norms are not summable.
+-- The sup norms of the bumps on the unit interval are not summable.
 example : ¬ Summable (fun n : ℕ ↦ sSup ((fun x ↦
     |if 1 / ((n : ℝ) + 2) < x ∧ x < 1 / ((n : ℝ) + 1) then 1 / ((n : ℝ) + 1) else 0|) ''
       Icc 0 1)) :=
