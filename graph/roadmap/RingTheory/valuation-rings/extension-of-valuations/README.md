@@ -1,4 +1,4 @@
-# Extension Index
+# Extension of valuations
 
 ## Valuation
 

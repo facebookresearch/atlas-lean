@@ -25,3 +25,7 @@ Valuation subrings under field extensions and isomorphisms: Galois conjugacy, va
 - [Domain images of semirings with comparable right multiples](domain-images-of-valuation-type-semirings.md)
 
 For the order-reversing correspondence between prime ideals and overrings, see [Rank of a Krull valuation and correspondence with convex subgroups](../../../AlgebraicGeometry/nonarchimedean-geometry/valuations-and-milnor-k-theory/krull-valuation-rank-and-convex-subgroups.md).
+
+## Valuation subrings dominating local rings
+
+- [Adjoin Maximality](is-maximal-of-lies-over-adjoin-of-forall.md)

@@ -25,3 +25,4 @@ Rings of formal power series in one or several variables and Hahn series, with f
 - [Formal differential equations and Cole–Hopf series](formal-differential-equations-and-cole-hopf-series/README.md)
 - [Quotients, automorphisms and subrings of power-series rings](power-series-quotients-and-subrings/README.md)
 - [Formal logarithm of a series](formal-logarithm-of-a-series.md)
+- [Evaluation of power series](evaluation-of-power-series/README.md)

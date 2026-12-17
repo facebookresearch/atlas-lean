@@ -28,3 +28,7 @@
 - [Power series over a DVR form a regular local ring](is-regular-local-ring-of-is-discrete-val.md)
 - [Power series over a DVR form a regular ring](is-regular-ring-of-is-discrete-valuation.md)
 - [Power series over a complete DVR: regularity and dimension](exists-is-regular-local-ring-is-regular.md)
+
+## Principal Units Torsion
+
+- [Principal Units Torsion](eq-one-of-pow-eq-one-of-mem-principal-un.md)

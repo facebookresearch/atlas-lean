@@ -17,3 +17,4 @@ Quotients of power-series rings and their base change, two-variable initial form
 - [Integral roots of unit power series](integral-roots-of-unit-power-series/README.md)
 - [Integrality of power-series coefficients](mem-range-map-of-monic-of-mul-mem-range.md)
 - [A prime monic polynomial over a power-series ring](prime-and-is-domain-adjoin-root-of-monic.md)
+- [Power series rings as finite modules over substituted subrings](power-series-rings-as-finite-modules-over-substi/README.md)

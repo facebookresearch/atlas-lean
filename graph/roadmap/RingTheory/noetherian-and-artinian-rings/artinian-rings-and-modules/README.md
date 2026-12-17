@@ -16,3 +16,4 @@ Rings and modules satisfying the descending chain condition: Artinian modules an
 - [A ring is Artinian iff it has finite length as a module over itself](artinian-iff-finite-length.md)
 - [Local decomposition for finitely many maximal ideals and a nil Jacobson radical](product-of-localizations-finitely-many-maximal.md)
 - [Structure theorem: an Artinian ring is a finite product of Artinian local rings](artinian-product-of-local-rings.md)
+- [Length Decomposition](length-eq-sum-prime-spectrum.md)

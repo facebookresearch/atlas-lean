@@ -1,4 +1,4 @@
-# Discrete Order
+# Discrete valuations and uniformizers
 
 ## Order Hom
 

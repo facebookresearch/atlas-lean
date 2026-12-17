@@ -17,3 +17,6 @@ Discrete valuation rings and general valuation rings, their completions and fini
 - [Quotients and finite algebras of discrete valuation rings](quotients-and-finite-algebras-of-dvrs/README.md)
 - [A finite free algebra over a discrete valuation ring splits over a finite extension](a-finite-free-algebra-over-a-discrete-valuation/README.md)
 - [Henselian local ring criteria](henselian-local-ring-criteria/README.md)
+- [Witt vectors and the completed maximal unramified extension](witt-vectors-and-the-completed-maximal-unramifie/README.md)
+- [Discrete valuations and uniformizers](discrete-valuations-and-uniformizers/README.md)
+- [Extension of valuations](extension-of-valuations/README.md)

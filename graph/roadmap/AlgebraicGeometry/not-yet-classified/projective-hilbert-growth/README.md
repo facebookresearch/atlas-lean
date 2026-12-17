@@ -4,4 +4,3 @@
 - [Macaulay's transform does not depend on the expansion](successor-eq-macaulay-pow.md)
 - [Hilbert function as the dimension of a graded piece](hilbert-function-eq-finrank-piece.md)
 - [Macaulay growth](macaulay-growth.md)
-- [Gotzmann persistence](gotzmann-persistence.md)

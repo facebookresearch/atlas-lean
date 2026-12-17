@@ -11,3 +11,4 @@ Valuation subrings lying over a rational prime, their residue characteristics an
 - [Integral representation at a place above a prime](exists-integral-mul-eq-of-lies-over-prim.md)
 - [Rational membership in a valuation subring](rat-cast-mem-iff-padic-val-rat-nonneg.md)
 - [Algebra maps from a torsion group algebra into a valuation subring](add-monoid-algebra-alg-hom-apply-mem-of.md)
+- [Inertia fixed fields and Henselian valuation rings](inertia-fixed-fields-and-henselian-valuation-rin/README.md)
