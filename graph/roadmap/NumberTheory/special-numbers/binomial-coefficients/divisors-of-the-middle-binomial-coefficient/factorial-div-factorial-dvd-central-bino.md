@@ -7,7 +7,7 @@ $1 \le k \le \eta \log m$ has natural density $1$.
 
 ## Remarks
 
-**The source's claims beyond the statement above.** At the end of its proof of Theorem 1 the source writes: "The most difficult value of $p$ to accommodate is $p = 2$ …". The Remark that follows the proof adds: "The constant $1/\log 4$ is optimal in that if $k$ is slightly larger, the set of $m$ where the divisibility holds does not have density $1$."
+**The source's claims beyond the statement above.** At the end of its proof of Theorem 1 the source notes that $p = 2$ is the hardest value of $p$ to handle. The Remark after the proof adds that the constant $1/\log 4$ is optimal: for $k$ a little larger, the $m$ satisfying the divisibility no longer have density $1$.
 
 ## Sources
 

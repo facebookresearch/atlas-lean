@@ -166,18 +166,6 @@ private theorem mulVec_mono {K : Matrix n n ℝ} (hK : ∀ i j, 0 ≤ K i j) {u 
   rw [mulVec_apply_eq, mulVec_apply_eq]
   exact Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (huv j) (hK i j)
 
-private theorem pow_apply_nonneg {K : Matrix n n ℝ} (hK : ∀ i j, 0 ≤ K i j) (k : ℕ) :
-    ∀ i j, 0 ≤ (K ^ k) i j := by
-  induction k with
-  | zero =>
-    intro i j
-    rw [pow_zero, Matrix.one_apply]
-    split_ifs <;> norm_num
-  | succ k ih =>
-    intro i j
-    rw [pow_succ, Matrix.mul_apply]
-    exact Finset.sum_nonneg fun l _ => mul_nonneg (ih i l) (hK l j)
-
 omit [DecidableEq n] in
 /-- **Edge deletion keeps the parameters feasible.** If `IsFeasible B D x₀ r₀` (nonnegative
 rates with row sums at most `1`, healing rates in `[0, 1]`, nonnegative initial probabilities
@@ -343,7 +331,7 @@ theorem newInfections_le_infectionBound (h : IsFeasible B D x₀ r₀)
   have hpart : ∀ t l j, (∑ s ∈ Finset.range t, M ^ s) l j ≤ (1 - M)⁻¹ l j := by
     intro t l j
     rw [Matrix.sum_apply]
-    exact sum_le_hasSum _ (fun s _ => pow_apply_nonneg hM0 s l j)
+    exact sum_le_hasSum _ (fun s _ => Matrix.pow_apply_nonneg hM0 s l j)
       (Pi.hasSum.1 (Pi.hasSum.1 hH l) j)
   -- increments of the cumulative infections
   have hinc : ∀ t i, m (t + 1) i - m t i ≤ (Cm *ᵥ (M ^ t *ᵥ x₀)) i := by

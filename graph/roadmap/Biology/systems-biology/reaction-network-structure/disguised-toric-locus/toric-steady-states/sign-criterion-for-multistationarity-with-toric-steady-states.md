@@ -18,7 +18,7 @@ Two positive steady states on the same toric variety differ by $\ln x^2 - \ln x^
 
 The source's claims beyond the statement above.
 
-> "Consider a chemical reaction system that satisfies Conditions 3.1, 3.4, and 3.6. Let $A \in \mathbb{Z}^{w \times s}$ be a matrix of maximal rank $w$ such that $\ker(A)$ equals the span of all the differences $y_{j_2} - y_{j_1}$ for $j_1, j_2 \in I_j$, where $1 \le j \le d$. For $1 \le i \le s$, we let $A_i$ denote the $i$-th column of $A$. Let $\tilde x \in \mathbb{R}^s_{>0}$ be a positive steady state of the chemical reaction system. Then all positive solutions $x \in \mathbb{R}^s_{>0}$ to the binomial system (3.1) can be written as $x = (\tilde x_1 t^{A_1}, \tilde x_2 t^{A_2}, \ldots, \tilde x_s t^{A_s})$ (3.7) for some $t \in \mathbb{R}^w_{>0}$ (where we are using the standard notation for multinomial exponents)."
+For a chemical reaction system satisfying Conditions 3.1, 3.4 and 3.6, take $A \in \mathbb{Z}^{w \times s}$ of full rank $w$ whose kernel $\ker(A)$ is spanned by the differences $y_{j_2} - y_{j_1}$, over all $j_1, j_2 \in I_j$ and $1 \le j \le d$, and let $A_i$ be its $i$-th column, $1 \le i \le s$. Given a positive steady state $\tilde x \in \mathbb{R}^s_{>0}$ of the system, every positive solution $x \in \mathbb{R}^s_{>0}$ of the binomial system (3.1) has the form $x = (\tilde x_1 t^{A_1}, \tilde x_2 t^{A_2}, \ldots, \tilde x_s t^{A_s})$ (3.7) for some $t \in \mathbb{R}^w_{>0}$, with multinomial exponents written in the usual notation.
 
 (arXiv:1102.1590v2, Theorem 3.11, p. 9.)
 

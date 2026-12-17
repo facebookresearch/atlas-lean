@@ -461,6 +461,33 @@ theorem card_le_nine {S : Finset V} {c : V → ℕ} (h : IsListColoring G L c S)
     simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at h8
     omega
 
+/-- Given lists `L'` over a colour type `C` with decidable equality, colours `t₁ ∈ L' s1` and
+`t₂ ∈ L' s2` for the terminals, and for each triangle `T i` pairwise distinct colours for
+`u i`, `v i`, `p i` from their lists, those for `u i` and `v i` avoiding `t₁` and `t₂`, Noel's
+graph has a proper colouring from `L'`. -/
+private lemma exists_coloring_of_terminals {C : Type*} [DecidableEq C] (L' : V → Finset C)
+    (t₁ t₂ : C) (h₁ : t₁ ∈ L' V.s1) (h₂ : t₂ ∈ L' V.s2)
+    (htri : ∀ i : Fin 4, ∃ a b e : C,
+      a ∈ L' (V.u i) \ {t₁, t₂} ∧ b ∈ L' (V.v i) \ {t₁, t₂} ∧ e ∈ L' (V.p i) ∧
+      a ≠ b ∧ a ≠ e ∧ b ≠ e) :
+    ∃ c : V → C, (∀ w, c w ∈ L' w) ∧ ∀ a b, G.Adj a b → c a ≠ c b := by
+  choose cu cv cp hcu hcv hcp hne1 hne2 hne3 using htri
+  refine ⟨fun w => match w with
+    | .s1 => t₁
+    | .s2 => t₂
+    | .u i => cu i
+    | .v i => cv i
+    | .p i => cp i, ?_, ?_⟩
+  · intro w
+    cases w with
+    | s1 => exact h₁
+    | s2 => exact h₂
+    | u i => exact (mem_sdiff.mp (hcu i)).1
+    | v i => exact (mem_sdiff.mp (hcv i)).1
+    | p i => exact hcp i
+  · intro a b hab
+    cases a <;> cases b <;> simp_all [adjB, eq_comm]
+
 /-- Lists of exactly three colours always admit a proper colouring of Noel's graph: the
 paper's case analysis on whether the lists of the two terminals intersect. -/
 private lemma exists_coloring_of_card_eq_three {C : Type*} (L' : V → Finset C)
@@ -487,31 +514,8 @@ private lemma exists_coloring_of_card_eq_three {C : Type*} (L' : V → Finset C)
               omega)
           (by have h := hL' (V.p i); omega)
       exact ⟨a, b, e, ha, hb, he, h1, h2, h3⟩
-    choose ca cb cp hca hcb hcp hne1 hne2 hne3 using htri
-    have hx_ca : ∀ i : Fin 4, x ≠ ca i := fun i => by
-      have h : ca i ≠ x := by simpa using (mem_sdiff.mp (hca i)).2
-      exact h.symm
-    have hx_cb : ∀ i : Fin 4, x ≠ cb i := fun i => by
-      have h : cb i ≠ x := by simpa using (mem_sdiff.mp (hcb i)).2
-      exact h.symm
-    have hcb_ca : ∀ i : Fin 4, cb i ≠ ca i := fun i => (hne1 i).symm
-    have hcp_ca : ∀ i : Fin 4, cp i ≠ ca i := fun i => (hne2 i).symm
-    have hcp_cb : ∀ i : Fin 4, cp i ≠ cb i := fun i => (hne3 i).symm
-    refine ⟨fun w => match w with
-      | .s1 => x
-      | .s2 => x
-      | .u i => ca i
-      | .v i => cb i
-      | .p i => cp i, ?_, ?_⟩
-    · intro w
-      cases w with
-      | s1 => exact hx1
-      | s2 => exact hx2
-      | u i => exact (mem_sdiff.mp (hca i)).1
-      | v i => exact (mem_sdiff.mp (hcb i)).1
-      | p i => exact hcp i
-    · intro a b hab
-      cases a <;> cases b <;> simp_all [adjB]
+    rw [← pair_eq_singleton x] at htri
+    exact exists_coloring_of_terminals L' x x hx1 hx2 htri
   · -- Case 2: the two terminal lists are disjoint.
     have hdisj : Disjoint (L' V.s1) (L' V.s2) := by
       rw [disjoint_iff_inter_eq_empty]
@@ -571,33 +575,7 @@ private lemma exists_coloring_of_card_eq_three {C : Type*} (L' : V → Finset C)
           (B := L' (V.u i) \ {q.1, q.2}) (C := L' (V.p i)) hv1 hu2
           (by have h := hL' (V.p i); omega)
       exact ⟨xu, xv, z, hxu, hxv, hz, h1.symm, h3, h2⟩
-    choose cu cv cp hcu hcv hcp hne1 hne2 hne3 using htri
-    have hq_cu1 : ∀ i : Fin 4, q.1 ≠ cu i := fun i hh =>
-      (mem_sdiff.mp (hcu i)).2 (by rw [mem_insert, mem_singleton]; exact Or.inl hh.symm)
-    have hq_cu2 : ∀ i : Fin 4, q.2 ≠ cu i := fun i hh =>
-      (mem_sdiff.mp (hcu i)).2 (by rw [mem_insert, mem_singleton]; exact Or.inr hh.symm)
-    have hq_cv1 : ∀ i : Fin 4, q.1 ≠ cv i := fun i hh =>
-      (mem_sdiff.mp (hcv i)).2 (by rw [mem_insert, mem_singleton]; exact Or.inl hh.symm)
-    have hq_cv2 : ∀ i : Fin 4, q.2 ≠ cv i := fun i hh =>
-      (mem_sdiff.mp (hcv i)).2 (by rw [mem_insert, mem_singleton]; exact Or.inr hh.symm)
-    have hcv_cu : ∀ i : Fin 4, cv i ≠ cu i := fun i => (hne1 i).symm
-    have hcp_cu : ∀ i : Fin 4, cp i ≠ cu i := fun i => (hne2 i).symm
-    have hcp_cv : ∀ i : Fin 4, cp i ≠ cv i := fun i => (hne3 i).symm
-    refine ⟨fun w => match w with
-      | .s1 => q.1
-      | .s2 => q.2
-      | .u i => cu i
-      | .v i => cv i
-      | .p i => cp i, ?_, ?_⟩
-    · intro w
-      cases w with
-      | s1 => exact hq1
-      | s2 => exact hq2
-      | u i => exact (mem_sdiff.mp (hcu i)).1
-      | v i => exact (mem_sdiff.mp (hcv i)).1
-      | p i => exact hcp i
-    · intro a b hab
-      cases a <;> cases b <;> simp_all [adjB]
+    exact exists_coloring_of_terminals L' q.1 q.2 hq1 hq2 htri
 
 end Proofs
 

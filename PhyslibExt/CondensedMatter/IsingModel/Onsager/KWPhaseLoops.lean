@@ -91,7 +91,7 @@ lemma ons_dirExponentY_step (L : ℕ) (mu : Fin 4)
       (ons_dirStep L mu p).2 - p.2 := by
   fin_cases mu <;> simp [ons_dirExponentY, ons_dirStep]
 
-lemma ons_sum_dirExponentX_cast_zero {L n : ℕ} [NeZero L] [NeZero n]
+lemma ons_sum_dirExponentX_cast_zero {L n : ℕ} [NeZero n]
     (d : Fin n → ons_Dart L)
     (hvalid : ∀ k : Fin n,
       (d k).1 = ons_dirStep L (d (k + 1)).2 (d (k + 1)).1) :
@@ -115,7 +115,7 @@ lemma ons_sum_dirExponentX_cast_zero {L n : ℕ} [NeZero L] [NeZero n]
         Equiv.sum_comp (Equiv.addRight (1 : Fin n)) (fun k => (d k).1.1)
       rw [hs, sub_self]
 
-lemma ons_sum_dirExponentY_cast_zero {L n : ℕ} [NeZero L] [NeZero n]
+lemma ons_sum_dirExponentY_cast_zero {L n : ℕ} [NeZero n]
     (d : Fin n → ons_Dart L)
     (hvalid : ∀ k : Fin n,
       (d k).1 = ons_dirStep L (d (k + 1)).2 (d (k + 1)).1) :
@@ -139,7 +139,7 @@ lemma ons_sum_dirExponentY_cast_zero {L n : ℕ} [NeZero L] [NeZero n]
         Equiv.sum_comp (Equiv.addRight (1 : Fin n)) (fun k => (d k).1.2)
       rw [hs, sub_self]
 
-lemma ons_loop_winding_exists {L n : ℕ} [NeZero L] [NeZero n]
+lemma ons_loop_winding_exists {L n : ℕ} [NeZero n]
     (d : Fin n → ons_Dart L)
     (hvalid : ∀ k : Fin n,
       (d k).1 = ons_dirStep L (d (k + 1)).2 (d (k + 1)).1) :

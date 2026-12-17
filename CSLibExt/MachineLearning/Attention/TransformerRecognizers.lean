@@ -312,9 +312,9 @@ def activations (T : GeneralizedTransformer α A K H) {n : ℕ} (x : Fin (n + 1)
 output function applied to the last activation value of $x\$$ is $1$.
 
 Source: Y. Hao, D. Angluin and R. Frank, "Formal language recognition by hard attention
-transformers: perspectives from circuit complexity", TACL 10 (2022), §4.1, Definition 7 ("The
-language recognized by $T$ … is the set of strings $x \in \alpha^*$ such that $T$ accepts
-$x\$$"), in the numbering of arXiv:2204.06618v1. -/
+transformers: perspectives from circuit complexity", TACL 10 (2022), §4.1, Definition 7 (the
+language that $T$ recognizes consists of the strings $x \in \alpha^*$ for which $T$ accepts
+$x\$$), in the numbering of arXiv:2204.06618v1. -/
 def Accepts (T : GeneralizedTransformer α A K H) (w : List α) : Prop :=
   T.out (T.activations (endMarked w) K (Fin.last w.length)) = true
 
@@ -346,8 +346,8 @@ generalized transformer with activation values in $\mathbb{Q}^d$ such that
   to the label $1$.
 
 The source states the last condition as a feedforward ReLU network followed by a softmax layer,
-with $g(y) = 1$ "if and only if the output of the network on input $y$ is greater than or equal to
-$1/2$"; the two outputs of the network are read here as the scores of the labels $0$ and $1$. The
+and sets $g(y) = 1$ exactly when the network's output at $y$ is at least
+$1/2$; the two outputs of the network are read here as the scores of the labels $0$ and $1$. The
 pooling functions allowed are those of Definition 12 (`IsUHAT`).
 
 Source: Y. Hao, D. Angluin and R. Frank, "Formal language recognition by hard attention

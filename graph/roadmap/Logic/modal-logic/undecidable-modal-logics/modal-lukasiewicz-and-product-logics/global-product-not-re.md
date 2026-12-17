@@ -12,7 +12,7 @@ The page assumes that formulas and finite sets of formulas are coded by natural 
 
 ## Remarks
 
-The source states: "Corollary 4.10. $\vdash_{K\Pi}$ is not axiomatizable." and "We have proven that $\vdash_{K\mathrm{Ł}}$ and $\vdash_{K\Pi}$ are not in $\Sigma_1$ from the Arithmetical Hierarchy." (p. 1598). It defines: "We will say that a logic is *axiomatizable* whenever it can be axiomatized using a recursive set of finitary rules." and states: "Observation. A finitary logic is recursively enumerable if and only if it is axiomatizable." (p. 1581).
+The source's Corollary 4.10 says that $\vdash_{K\Pi}$ is not axiomatizable, and right after it the source sums up that it has shown $\vdash_{K\mathrm{Ł}}$ and $\vdash_{K\Pi}$ to lie outside $\Sigma_1$ of the Arithmetical Hierarchy (p. 1598). It calls a logic *axiomatizable* when some recursive set of finitary rules axiomatizes it, and observes that a finitary logic is recursively enumerable exactly when it is axiomatizable (p. 1581).
 
 ## Depends on
 

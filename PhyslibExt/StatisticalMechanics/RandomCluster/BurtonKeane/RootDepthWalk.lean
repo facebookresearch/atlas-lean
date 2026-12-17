@@ -234,8 +234,7 @@ lemma bc45_rootWard_connected (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hxy : x ≠ y) (hconn : Connected d ω x y)
     (hlt : bc45_armDepthRank ω n x < bc45_armDepthRank ω n y)
     (hpadj : bc37_ArmAdjacent ω n y (bc45_armForestPar ω n y))
-    (hparT : bc45_armForestPar ω n y ∈ tfc_trifFinset ω n)
-    (_hprank : bc45_armDepthRank ω n (bc45_armForestPar ω n y) < bc45_armDepthRank ω n y) :
+    (hparT : bc45_armForestPar ω n y ∈ tfc_trifFinset ω n) :
     Connected d (removeSite y ω) x (bc45_armForestPar ω n y) := by
   classical
   set p := bc45_armForestPar ω n y with hp
@@ -296,13 +295,13 @@ lemma bc45_rootWard_connected (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
 
 lemma bc45_rootWardRootParent_holds_at_depthRank (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) :
     bc43_RootWardRootParent ω n (bc45_armDepthRank ω n) (bc45_armForestPar ω n) := by
-  intro _hinj x hxbox htri y hybox htriy hxy hconn hlt hxpar hpbox hptri hpadj hprank
+  intro _hinj x hxbox htri y hybox htriy hxy hconn hlt hxpar hpbox hptri hpadj _
   have hxT : x ∈ tfc_trifFinset ω n := tfc_mem_trifFinset.mpr ⟨hxbox, htri⟩
   have hyT : y ∈ tfc_trifFinset ω n := tfc_mem_trifFinset.mpr ⟨hybox, htriy⟩
   have hparT : bc45_armForestPar ω n y ∈ tfc_trifFinset ω n :=
     tfc_mem_trifFinset.mpr ⟨hpbox, hptri⟩
   have hconn_cut : Connected d (removeSite y ω) x (bc45_armForestPar ω n y) :=
-    bc45_rootWard_connected ω n hxT hyT hxy hconn hlt hpadj hparT hprank
+    bc45_rootWard_connected ω n hxT hyT hxy hconn hlt hpadj hparT
   exact (bc42_avoidingWalk_iff_connected_removeSite ω hxy).mpr hconn_cut
 
 lemma bc45_rooting_spec (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) :

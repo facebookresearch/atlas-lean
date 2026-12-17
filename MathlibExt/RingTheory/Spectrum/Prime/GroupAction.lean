@@ -35,10 +35,10 @@ semiring $R$ by semiring automorphisms, and let $G$ act on the prime spectrum of
 induced action. For every $g \in G$ and every point $\mathfrak p$ of the prime spectrum of $R$,
 the prime ideal underlying the translated point $g \cdot \mathfrak p$ is the image of the ideal
 $\mathfrak p$ under the automorphism of $R$ given by $g$. -/
-@[simp]
+@[deprecated "Use `PrimeSpectrum.asIdeal_smul`." (since := "2026-12-15")]
 theorem smul_asIdeal (g : G) (p : PrimeSpectrum R) :
     (g • p).asIdeal = g • p.asIdeal :=
-  rfl
+  PrimeSpectrum.asIdeal_smul g p
 
 end Basic
 

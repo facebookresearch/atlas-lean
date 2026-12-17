@@ -81,13 +81,13 @@ theorem exists_event_successiveElimination (ν : StochasticBandit k) {δ : ℝ}
     rcases eq_or_ne j b with rfl | hj
     · exact le_rfl
     · exact (hb j hj).le
+  have hu (i : Fin k) : ν.mean b - ν.mean i ≤ 1 := by
+    linarith [(mean_mem_Icc_of_support ν b (hsupp b)).2,
+      (mean_mem_Icc_of_support ν i (hsupp i)).1]
   have hc (i : Fin k) (hi : i ≠ b) : 0 < c i ∧ 4 * radius k δ (c i) ≤ ν.mean b - ν.mean i := by
     have hp := sub_pos.mpr (hb i hi)
-    have hu : ν.mean b - ν.mean i ≤ 1 := by
-      linarith [(mean_mem_Icc_of_support ν b (hsupp b)).2,
-        (mean_mem_Icc_of_support ν i (hsupp i)).1]
     have hk : 1 ≤ k := (Nat.zero_le _).trans_lt b.isLt
-    exact ⟨gapCutoff_pos hp hu hδ₀ hδ₁.le hk,
+    exact ⟨gapCutoff_pos hp (hu i) hδ₀ hδ₁.le hk,
       four_mul_sqrt_log_div_le_of_gapCutoff_le hp hδ₀ hδ₁.le (t := c i) le_rfl⟩
   have htotal := samplesThrough_le_two_mul_sum hbest hx c hc
   refine ⟨mem_active_of_forall_le hbest hx, fun i hi ↦ ?_,
@@ -98,16 +98,26 @@ theorem exists_event_successiveElimination (ν : StochasticBandit k) {δ : ℝ}
           (c i : ℝ) ≤ 514 * Real.log (k / (δ * (ν.mean b - ν.mean i))) /
             (ν.mean b - ν.mean i) ^ 2 := by
       have hp := sub_pos.mpr (hb i (mem_erase.mp hi).1)
-      have hu : ν.mean b - ν.mean i ≤ 1 := by
-        linarith [(mean_mem_Icc_of_support ν b (hsupp b)).2,
-          (mean_mem_Icc_of_support ν i (hsupp i)).1]
-      exact gapCutoff_le_of_two_le hp hu hδ₀ hδ₁.le hk
+      exact gapCutoff_le_of_two_le hp (hu i) hδ₀ hδ₁.le hk
     have hs := Finset.sum_le_sum hj
     have hbound := (Nat.cast_le (α := ℝ)).mpr (htotal T)
     push_cast at hbound
     simp_rw [mul_div_assoc] at hs
     rw [← Finset.mul_sum] at hs
     linarith
+
+/-- In a two-arm bandit with $\mu_a<\mu_b$, the arms other than $b$ are exactly $\{a\}$, and
+every arm other than $b$ has mean below $\mu_b$. -/
+private theorem erase_eq_singleton_and_lt_of_two_arms {ν : StochasticBandit 2} {b a : Fin 2}
+    (hba : ν.mean a < ν.mean b) :
+    (univ : Finset (Fin 2)).erase b = {a} ∧ ∀ i ≠ b, ν.mean i < ν.mean b := by
+  have hab : a ≠ b := fun e ↦ hba.ne (congrArg ν.mean e)
+  have he : (univ : Finset (Fin 2)).erase b = {a} := by
+    fin_cases a <;> fin_cases b <;> first | contradiction | decide
+  refine ⟨he, fun i hi ↦ ?_⟩
+  have hm : i ∈ univ.erase b := by simp [hi]
+  rw [he, mem_singleton] at hm
+  simpa only [hm] using hba
 
 /-- **Declaring a winner between two treatments by successive elimination.** Let $b$ and $a$ be
 arms of a two-arm experiment with rewards in $[0,1]$ and means $\mu_b>\mu_a$. Write
@@ -132,13 +142,7 @@ theorem exists_event_two_arms (ν : StochasticBandit 2) {δ : ℝ}
         (∀ t, b ∈ active q r t) ∧ active q r c = {b} ∧
         ∀ T, samplesThrough q r T ≤ 2 * c := by
   classical
-  have hab : a ≠ b := fun e ↦ hba.ne (congrArg ν.mean e)
-  have he : (univ : Finset (Fin 2)).erase b = {a} := by
-    fin_cases a <;> fin_cases b <;> first | contradiction | decide
-  have hbest (i : Fin 2) (hi : i ≠ b) : ν.mean i < ν.mean b := by
-    have hm : i ∈ univ.erase b := by simp [hi]
-    rw [he, mem_singleton] at hm
-    simpa only [hm] using hba
+  obtain ⟨he, hbest⟩ := erase_eq_singleton_and_lt_of_two_arms hba
   obtain ⟨E, hE, hP, h⟩ := exists_event_successiveElimination ν hδ₀ hδ₁ hsupp b hbest
   refine ⟨E, hE, hP, fun x hx ↦ ?_⟩
   obtain ⟨hs, -, hw, hc, -⟩ := h x hx
@@ -231,13 +235,7 @@ theorem one_sub_le_measureReal_stopped_best_two_arms (ν : StochasticBandit 2) {
     ∀ n ≥ B, 1 - δ ≤ (canonicalLaw ν (sePolicy r) n).real
       {h | IsStopped r h ∧ seArm r h = b ∧ seSamples r h ≤ B} := by
   classical
-  have hab : a ≠ b := fun e ↦ hba.ne (congrArg ν.mean e)
-  have he : (univ : Finset (Fin 2)).erase b = {a} := by
-    fin_cases a <;> fin_cases b <;> first | contradiction | decide
-  have hbest (i : Fin 2) (hi : i ≠ b) : ν.mean i < ν.mean b := by
-    have hm : i ∈ univ.erase b := by simp [hi]
-    rw [he, mem_singleton] at hm
-    simpa only [hm] using hba
+  obtain ⟨he, hbest⟩ := erase_eq_singleton_and_lt_of_two_arms hba
   simpa only [he, sum_singleton] using one_sub_le_measureReal_stopped_best ν hδ₀ hδ₁ hsupp b hbest
 
 end Cslib.MachineLearning.SuccessiveElimination

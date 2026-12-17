@@ -94,7 +94,7 @@ lemma kernel_ae_eq_trim {Ω : Type*}
     (mΩ : MeasurableSpace Ω) [hcg : @CountablyGenerated Ω mΩ]
     (m : MeasurableSpace Ω) (hm : m ≤ mΩ)
     (k₁ k₂ : @Kernel Ω Ω m mΩ)
-    (μ : @Measure Ω mΩ) [IsFiniteMeasure μ]
+    (μ : @Measure Ω mΩ)
     (hp1 : ∀ η, @IsProbabilityMeasure Ω mΩ (k₁ η))
     (hp2 : ∀ η, @IsProbabilityMeasure Ω mΩ (k₂ η))
     (h : k₁ =ᵐ[μ] k₂) :
@@ -149,14 +149,10 @@ lemma meas_glue (n : ℕ) (τ : {x // x ∈ box d n} → Bool) :
         MeasurableSpace.comap (ConfigSpace.eval e) inferInstance) x hmem
     exact Measurable.mono (measurable_iff_comap_le.mpr le_rfl) hle le_rfl
 
-lemma meas_glue_eval (n : ℕ) (τ : {x // x ∈ box d n} → Bool) (x : Site d) :
-    Measurable[outsideSigma (box d n)] (fun η : ConfigSpace (Site d) => (glue η τ) x) :=
-  (measurable_pi_apply x).comp (meas_glue n τ)
-
 lemma meas_spin_glue (n : ℕ) (τ : {x // x ∈ box d n} → Bool) (x : Site d) :
     Measurable[outsideSigma (box d n)] (fun η : ConfigSpace (Site d) => spin (glue η τ) x) :=
   (measurable_from_top (f := fun b : Bool => if b then (1 : ℝ) else -1)).comp
-    (meas_glue_eval n τ x)
+    ((measurable_pi_apply x).comp (meas_glue n τ))
 
 lemma meas_bond_glue (n : ℕ) (τ : {x // x ∈ box d n} → Bool) (e : Sym2 (Site d)) :
     Measurable[outsideSigma (box d n)] (fun η : ConfigSpace (Site d) => bond (glue η τ) e) := by

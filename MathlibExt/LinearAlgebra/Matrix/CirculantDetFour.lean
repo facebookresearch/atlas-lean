@@ -62,20 +62,16 @@ end
 
 open Matrix
 
-private theorem powI_mod_four (n : ℕ) : Complex.I ^ n = Complex.I ^ (n % 4) := by
-  conv_lhs => rw [← Nat.mod_add_div n 4]
-  rw [pow_add, pow_mul, Complex.I_pow_four, one_pow, mul_one]
-
 -- Evaluate the character at the indicated residue class.
 local notation "c4Root" => (fun a : Fin 4 => Complex.I ^ Fin.val a)
 
 private theorem c4Root_add (a b : Fin 4) : c4Root (a + b) = c4Root a * c4Root b := by
   change Complex.I ^ ((a.val + b.val) % 4) = Complex.I ^ a.val * Complex.I ^ b.val
   rw [← pow_add]
-  exact (powI_mod_four _).symm
+  exact (Complex.I_pow_eq_pow_mod _).symm
 
 private theorem c4Root_mul (a b : Fin 4) : c4Root (a * b) = Complex.I ^ (a.val * b.val) := by
-  exact (powI_mod_four (a.val * b.val)).symm
+  exact (Complex.I_pow_eq_pow_mod (a.val * b.val)).symm
 
 -- Orthogonality of the four characters, in the unnormalized Fourier convention.
 private theorem sum_c4Root_mul (a : Fin 4) :
