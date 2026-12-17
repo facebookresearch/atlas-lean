@@ -30,7 +30,7 @@ Here $\partial_x^\alpha$ takes $\alpha_i$ derivatives in coordinate $i$. In part
 ## Expansion
 
 - Prove that $\partial_x^\alpha\partial_t^jp_t(x)=q(t^{-1},x)\,p_t(x)$ for a polynomial $q$ depending on $\alpha$ and $j$ (stated without proof in Driver, 2003, §45.1, proof of Proposition 45.4, p. 952).
-- Prove that for $x_0\in\mathbb R^n$ and small $\epsilon>0$ the function $y\mapsto\sup\{|(\partial_x^\alpha\partial_t^jp_t)(x-y)f(y)|:\epsilon\le t\le c^{-1}-\epsilon,\ |x-x_0|<\epsilon\}$ is integrable on $\mathbb R^n$ (Driver, 2003, §45.1, proof of Proposition 45.4, p. 952).
+- Prove that for $x_0\in\mathbb R^n$ and small $\epsilon>0$ the function $y\mapsto\sup\{|(\partial_x^\alpha\partial_t^jp_t)(x-y)f(y)|:\epsilon\le t\le c^{-1}-\epsilon,\ |x-x_0|<\epsilon\}$ is integrable on $\mathbb R^n$ (stated without proof in Driver, 2003, §45.1, proof of Proposition 45.4, p. 952).
 
 ## Sources
 
