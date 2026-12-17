@@ -12,6 +12,5 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Flow Periodic Limit](apply-eq-self-of-tendsto-of-is-periodic.md)
 - [Minimal Period](minimal-period-eq-iff.md)
 - [Preperiodic Finite](finite-set-is-preperiodic-pt-of-descent.md)
-- [Rational Rotation Periodic Orbits](translation-number-rat-iff-and-periodic.md)
 - [Solvable Affine Semiconjugacy](exists-affine-semiconjugacy.md)
 - [Transitive Of Dense Orbit](is-topologically-transitive-of-dense-orb.md)

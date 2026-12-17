@@ -183,7 +183,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Kruskal Wallis Quadratic Form](part-17/kruskal-wallis-eq-projector-quadratic-fo.md)
 - [Null mean of the Kruskal–Wallis statistic](part-17/kruskal-wallis-mean.md)
 - [Orthogonal Perturbation Lower Tail](part-17/orthogonal-perturbation-lower-tail.md)
-- [Unit Modulus Mean One](part-17/ae-eq-one-of-norm-eq-one-of-integral-eq.md)
 - [Bregman Mean Minimizer](part-17/integral-bregman-mean-le.md)
 - [Symmetric Half Space](part-17/to-real-measure-inner-add-le-zero-eq-hal.md)
 - [Gaussian Min Expectation](part-17/integral-min-of-indep-gaussian-real.md)

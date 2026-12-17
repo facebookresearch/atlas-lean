@@ -126,7 +126,6 @@
 - [Kruskal Wallis Quadratic Form](kruskal-wallis-eq-projector-quadratic-fo.md)
 - [Null mean of the Kruskal–Wallis statistic](kruskal-wallis-mean.md)
 - [Orthogonal Perturbation Lower Tail](orthogonal-perturbation-lower-tail.md)
-- [Unit Modulus Mean One](ae-eq-one-of-norm-eq-one-of-integral-eq.md)
 - [Bregman Mean Minimizer](integral-bregman-mean-le.md)
 - [Symmetric Half Space](to-real-measure-inner-add-le-zero-eq-hal.md)
 - [Gaussian Min Expectation](integral-min-of-indep-gaussian-real.md)

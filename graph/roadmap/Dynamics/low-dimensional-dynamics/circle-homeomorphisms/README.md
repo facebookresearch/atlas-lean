@@ -7,3 +7,4 @@ A homeomorphism of the circle preserves or reverses cyclic order. For one that p
 - [How many names can circle cuts distinguish?](names-from-circle-cuts.md)
 - [The invariant law above an irrational rotation](law-above-the-rotation.md)
 - [Detecting an irrational rotation by continuous functions](continuous-rotation-tests.md)
+- [Rational Rotation Periodic Orbits](translation-number-rat-iff-and-periodic.md)

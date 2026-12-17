@@ -29,8 +29,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Concatenated List Recovery](part-02/concatenated-list-recovery/README.md)
 - [Conditional GVGenerator](part-02/conditional-gvgenerator/README.md)
 - [Countable Renyi Divergence](part-02/countable-renyi-divergence/README.md)
-- [CRCRegister](part-02/crcregister/README.md)
-- [CRCRegister Correctness](part-02/crcregister-correctness/README.md)
 - [Cross Bank Hamming Probe Aliases](part-02/cross-bank-hamming-probe-aliases/README.md)
 - [Disjunct Elimination Decoder](part-02/disjunct-elimination-decoder/README.md)
 - [Endpoint Polarization](part-02/endpoint-polarization/README.md)
