@@ -12,12 +12,20 @@ For a supersingular elliptic curve over $\mathbb{F}_q$ there is $m\in\{1,2,3,4,6
 
 ## Proof depends on
 
+
 - [Waterhouse's theorem on Frobenius traces](../point-counts-and-frobenius-traces/exists-is-elliptic-frobenius-trace-eq-if.md)
 - [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../../GroupTheory/permutation-groups/symmetric-groups/cauchy-theorem-groups.md)
+- [Supersingularity and divisibility of the Frobenius trace](../hasse-invariant-and-the-legendre-curve/supersingular-iff-frobenius-trace-divisible.md)
+- [Cyclotomic divisibility of normalized supersingular Frobenius polynomials](supersingular-frobenius-cyclotomic-factors.md)
+- [Supersingular curves have trivial prime-power torsion](pow-torsion.md)
 
 ## Expansion
 
-Galbraith's route: the trace $t$ of a supersingular curve is divisible by $p$, so by Waterhouse's classification $t\in\{0,\pm\sqrt q,\pm2\sqrt q,\pm\sqrt{2q},\pm\sqrt{3q}\}$, the last two only for $q$ a power of $2$ or of $3$. For the complex roots $\alpha$ of $P(T)=T^2-tT+q$, each non-square factor of $\tfrac1qP(T\sqrt q)$ divides $\Phi_m(T^2)$ for some $m\in\{1,2,3,4,6\}$ (Lemma 9.11.8), so $\alpha^m$ is an integer $s$ with $s^2=q^m$, the same for both roots. Granting the resulting relation $\pi_q^m=[s]$ in $\operatorname{End}(E)$ (the passage from the roots of $P$ to the endomorphism is a prerequisite below), $\deg\pi_q^m=q^m=s^2$. As $\pi_q$ fixes $E(\mathbb{F}_q)$ pointwise, $[s-1]$ kills $E(\mathbb{F}_q)$, and $s-1$ divides $s^2-1=q^m-1$. A prime $r\mid\#E(\mathbb{F}_q)$ divides the exponent by Cauchy's theorem, and $r\ne p$ since $E$ has no point of order $p$. Galbraith leaves the corollary as an exercise. Prerequisites still to add: the criterion that $E$ is supersingular exactly when $p$ divides its Frobenius trace $t$ (Galbraith, Theorem 9.11.2); the characteristic polynomial of Frobenius as a relation $\pi_q^2-[t]\pi_q+[q]=0$ in $\operatorname{End}(E)$, and the passage from its roots to $\pi_q^m=[s]$, including the repeated-root case $t=\pm2\sqrt q$. Small embedding degree makes the MOV/Frey–Rück reduction land in a small field; it does not by itself determine the cost of the resulting discrete logarithm.
+The trace criterion gives $p\mid t$, and Waterhouse’s classification gives the trace cases used by the [cyclotomic divisibility lemma](supersingular-frobenius-cyclotomic-factors.md). For its choice of $m$, deduce that each complex root $\alpha$ of $P(T)=T^2-tT+q$ satisfies $(\alpha/\sqrt q)^{2m}=1$. Thus $\alpha^m$ is real, and the two roots have the same $m$th power: they are either complex conjugates or equal. This common value $s$ is integral because $m$ is even or $q$ is a square, and $s^2=q^m$.
+
+The endomorphism argument requires the relation $\pi_q^2-[t]\pi_q+[q]=0$ in $\operatorname{End}(E)$. For distinct roots, use that $P(T)$ divides $T^m-s$ in $\mathbb{Z}[T]$ to obtain $\pi_q^m=[s]$. For the repeated-root cases $t=\pm2\sqrt q$, justify separately why $(\pi_q-[s])^2=0$ implies $\pi_q=[s]$: a nonzero elliptic-curve endomorphism is an isogeny, so its square cannot be zero.
+
+The degree calculation is $\deg(\pi_q^m)=q^m=s^2$. Since $\pi_q$ fixes $E(\mathbb{F}_q)$ pointwise, the scalar relation makes $[s-1]$ annihilate that group. Its exponent therefore divides $s-1$ and hence $q^m-1$. Galbraith gives the scalar-power and exponent conclusion in Corollary 9.11.9 and leaves its proof as Exercise 9.11.10. Cauchy’s theorem puts each prime divisor $r$ of the group order among the divisors of the exponent, and trivial geometric $p$-power torsion rules out $r=p$. Thus the embedding degree is at most $m\le6$. The MOV/Frey–Rück reduction targets a field extension of small degree; this bound alone does not determine the cost of the finite-field discrete logarithm.
 
 ## Sources
 
