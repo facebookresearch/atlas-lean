@@ -34,11 +34,15 @@ of size 2 and `[a₂, b₁, b₂]` an exchange of size 3, and they share `a₂`.
   `a` can match both of its pairs on its own, while the allocation matches only `a₂` among them.
 * The allocation `{[a₁, a₂]}` is individually rational for every size limit, since the
   compatibility graph of hospital `b`'s pool has no exchange.
+* The pairs `a₂`, `b₁` and `b₂` matched by `{[a₂, b₁, b₂]}` are covered by vertex-disjoint cycles of
+  lengths between `2` and `3`, and with size limit `2` they are not: a cycle of length `2` through
+  `b₁` would need an edge back from `b₂` to `b₁`.
 -/
 
 namespace MathlibExtTest.GameTheory.Matching.KidneyExchange
 
 open MathlibExt.GameTheory.Matching.KidneyExchange
+open MathlibExt.Combinatorics.CyclePacking (IsPackable)
 
 -- Patient–donor pairs: patient `i` with donor `i`.
 abbrev Pair := Fin 4 × Fin 4
@@ -151,5 +155,25 @@ example (k : ℕ) : program.IsIndividuallyRational compatible k {twoCycle} := by
       exact fun _ c hc _ => not_isExchange_poolB c (hMₕ.1 c hc)
     change ¬ (matched {twoCycle} poolB).card < (matched Mₕ poolB).card
     simp [hempty]
+
+-- The pairs matched by `{[a₂, b₁, b₂]}` are packed by cycles of lengths between `2` and `3`.
+example : IsPackable (compatibilityGraph compatible program.pairs) 3
+    (({a₂, b₁, b₂} : Finset Pair) : Set Pair) :=
+  (isPackable_iff_exists_isAllocation _ 3 _).2 ⟨{threeCycle}, by decide, by decide, by decide⟩
+
+-- With size limit `2` they are not: `b₁` would lie on an exchange of size `2`, whose other pair is
+-- both the head of the edge out of `b₁`, so `b₂`, and the tail of the edge into `b₁`, so `a₂`.
+example : ¬ IsPackable (compatibilityGraph compatible program.pairs) 2
+    (({a₂, b₁, b₂} : Finset Pair) : Set Pair) := by
+  rw [isPackable_iff_exists_isAllocation]
+  rintro ⟨M, hM, hk, hS⟩
+  obtain ⟨c, hc, hb₁⟩ := (hS b₁).1 (by decide)
+  obtain ⟨hlen, -, hadj⟩ := hM.1 c hc
+  obtain ⟨x, y, rfl⟩ := List.length_eq_two.1 (le_antisymm (hk c hc) hlen)
+  have h₀ := hadj 0 (by simp)
+  have h₁ := hadj 1 (by simp)
+  clear hadj hlen hc hS hk hM
+  revert x y
+  decide
 
 end MathlibExtTest.GameTheory.Matching.KidneyExchange
