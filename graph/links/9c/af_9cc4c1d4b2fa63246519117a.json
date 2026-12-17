@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced/is-zero-reduced-singular-homology-punit.md"}], "id": "af_9cc4c1d4b2fa63246519117a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.isZero_reducedSingularHomology_punit"}}]}

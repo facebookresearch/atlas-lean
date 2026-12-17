@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/beta-integrals/integral-one-add-sq-cpow-neg-eq-gamma-re.md"}], "id": "af_8fdad126c13b661b79e60485", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AutomorphicForm.LocalIntertwining.integral_one_add_sq_cpow_neg_eq_GammaReal_div"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/frobenius-and-perfection/frobenius-geometry/is-in-characteristic.md"}], "id": "af_abee7ee9282f0d0de62e716e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FrobeniusGeometry.IsInCharacteristic"}}]}

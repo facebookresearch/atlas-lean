@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/integer-exact-sequence/kernel-eq-range.md"}], "id": "af_3f879d66faaf2e98484d948d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.IntegerExactSequence.kernel_eq_range"}}]}

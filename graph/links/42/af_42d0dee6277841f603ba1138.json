@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/end-scalar-restriction/scalar-comm.md"}], "id": "af_42d0dee6277841f603ba1138", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.EndScalarRestriction.scalarComm"}}]}

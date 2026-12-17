@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/pointwise-comparison/group-cocone-comparison-desc-joint-fac.md"}], "id": "af_352c53a05015c91da6a6aecd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.PointwiseComparison.groupCoconeComparisonDesc_joint_fac"}}]}

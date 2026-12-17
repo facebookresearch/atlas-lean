@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-for-matrix-semigroups/scalar-reachability-problem.md"}], "id": "af_32b8cfcccaca3c7641eb8b09", "object": [{"location": {"declaration": "Cslib.Decidability.MatrixScalarReachability.Reachable"}}]}

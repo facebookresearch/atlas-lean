@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/automorphisms/fixed-points-of-automorphisms/twisted-conjugacy-relation/mk-one-eq-mk-iff-inv-mem.md"}], "id": "af_9ed7b9d8d4e22765d5cdcae9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.TwistedConjugacy.mk_one_eq_mk_iff_inv_mem"}}]}

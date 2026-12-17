@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/strain-gauge-calibration-and-its-covariance/quad-calibration-coord-dim-scale.md"}], "id": "af_d603bcfb32bf7e5b55d30607", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.CalibrationPorts.quadCalibration_coord_dimScale"}}]}

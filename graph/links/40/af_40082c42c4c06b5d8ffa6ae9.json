@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/dumont-thomas-numeration/morph-iterate-append.md"}], "id": "af_40082c42c4c06b5d8ffa6ae9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.morphIterate_append"}}]}

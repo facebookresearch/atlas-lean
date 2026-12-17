@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/jacobi-char-is-quadratic.md"}], "id": "af_d9ca8f7944dc1f82a9780a9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "jacobiChar_isQuadratic"}}]}

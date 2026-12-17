@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/primal-value.md"}], "id": "af_83434bd5f2ae7f945487060d", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LagrangeDuality.primalValue"}}]}

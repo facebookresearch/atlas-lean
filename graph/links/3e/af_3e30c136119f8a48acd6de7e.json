@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/displacement-convexity/dilation-profile.md"}], "id": "af_3e30c136119f8a48acd6de7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.McCann.dilationProfile"}}]}

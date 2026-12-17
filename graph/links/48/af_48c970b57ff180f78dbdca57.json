@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/folded-reed-solomon-and-multiplicity-codes/folded-reed-solomon-codes.md"}], "id": "af_48c970b57ff180f78dbdca57", "object": [{"location": {"declaration": "Cslib.CodingTheory.FoldedReedSolomon.foldedLinearCode"}}]}

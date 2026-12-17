@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/autotetraploid-pair-ancestry/pair-state.md"}], "id": "af_b17f99364707069610763581", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.AutotetraploidPair.pairState"}}]}

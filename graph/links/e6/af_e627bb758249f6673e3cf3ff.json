@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-04/bit-bit.md"}], "id": "af_e627bb758249f6673e3cf3ff", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Lookup.bit?_bit"}}]}

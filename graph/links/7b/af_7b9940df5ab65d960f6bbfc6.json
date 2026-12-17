@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/right-to-left-stable-merge-transcription/backings.md"}], "id": "af_7b9940df5ab65d960f6bbfc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.MergeHiMemcpyCallsite.backings"}}]}

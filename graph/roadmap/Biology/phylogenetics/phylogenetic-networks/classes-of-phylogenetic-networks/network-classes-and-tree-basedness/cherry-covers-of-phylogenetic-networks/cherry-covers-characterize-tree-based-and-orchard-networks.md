@@ -10,7 +10,7 @@ A *cherry cover* of $B(N)$ is a set $P$ of cherry shapes and reticulated cherry 
 
 **Theorem (orchard networks).** A network $N$ is orchard (reducible to a single leaf by a sequence of cherry and reticulated-cherry reductions) if and only if $B(N)$ has an acyclic cherry cover.
 
-**Corollary.** Every orchard network is tree-based; both properties hold for $N$ iff they hold for some binary (or semi-binary) resolution of $N$.
+**Corollary.** Every orchard network is tree-based. The source also states that both properties hold for $N$ iff they hold for some binary (or semi-binary) resolution of $N$; for orchard networks the 'if' direction fails (a non-orchard three-leaf network has an orchard binary resolution).
 
 ## Expansion
 

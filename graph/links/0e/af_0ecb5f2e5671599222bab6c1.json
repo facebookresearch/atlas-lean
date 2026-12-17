@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/is-mixed-at-of-le-spectral-gap.md"}], "id": "af_0ecb5f2e5671599222bab6c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.isMixedAt_of_le_spectralGap"}}]}

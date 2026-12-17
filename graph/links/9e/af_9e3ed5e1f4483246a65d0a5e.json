@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/first-quadrant-filtrations-and-totals/total-augmentations-of-bicomplexes/total-augmentation-up-nat.md"}], "id": "af_9e3ed5e1f4483246a65d0a5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex₂.totalAugmentationUpNat"}}]}

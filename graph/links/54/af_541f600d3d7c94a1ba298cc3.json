@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/systematic-eq.md"}], "id": "af_541f600d3d7c94a1ba298cc3", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.systematic_eq"}}]}

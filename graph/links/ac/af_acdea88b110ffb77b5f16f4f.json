@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/kaprekar-s-routine/kaprekar-periodic-state-strict-odd.md"}], "id": "af_acdea88b110ffb77b5f16f4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.kaprekar_periodic_state_strict_odd"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/beta-laws-and-order-statistics/has-law-order-statistic-beta-measure.md"}], "id": "af_4056f284d18e519fc24902f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasLaw_orderStatistic_betaMeasure"}}]}
