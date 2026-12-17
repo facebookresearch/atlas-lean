@@ -11,6 +11,7 @@ Extreme-value statistics of strongly correlated random-walk trajectories: descen
 - [Stationary first gap of a continuous symmetric walk via ladder heights](stationary-first-gap-via-ladder-heights.md)
 - [Power-law tail of the stationary first gap of a Lévy flight](stationary-levy-first-gap-power-tail.md)
 - [Mean of the stationary first gap across the Lévy index one](stationary-levy-first-gap-mean-transition.md)
+- [Scaled log-integral limit for a symmetric Lévy-flight increment law](levy-scaled-log-integral-limit.md)
 
 ## Sources
 
