@@ -33,6 +33,7 @@ and $0$.
 - [Product measure by horizontal sections](product-measure-horizontal.md): the horizontal slicing formula for an indicator.
 - [Outer measure of a Cartesian rectangle](rectangle-product-measure.md): the values that specify the product on measurable rectangles.
 - [Uniqueness from measurable rectangles](product-measure-uniqueness.md): why the rectangular values determine the σ-finite product.
+- [Opposite iterated integrals on the unit square](opposite-iterated-integrals-on-the-unit-square.md)
 
 ## Background
 

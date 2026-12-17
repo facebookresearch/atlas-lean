@@ -248,6 +248,18 @@ theorem levelWeights_inner (s : BoundingSieve) (R l : ℕ)
   rw [Finset.sum_congr rfl hinner, Finset.sum_ite_eq']
   simp [hlD]
 
+/-- For a divisor $l$ of the sifting product of a bounding sieve, the Möbius function satisfies
+$\mu(l) \cdot \mu(l) = 1$ as real numbers. -/
+private theorem moebius_mul_self_of_dvd_prodPrimes (s : BoundingSieve) {l : ℕ}
+    (hl : l ∣ s.prodPrimes) :
+    ((ArithmeticFunction.moebius l : ℤ) : ℝ) * ((ArithmeticFunction.moebius l : ℤ) : ℝ) = 1 := by
+  have hsq := BoundingSieve.squarefree_of_dvd_prodPrimes (s := s) hl
+  have h1 := ArithmeticFunction.moebius_sq_eq_one_of_squarefree hsq
+  have h2 : ((ArithmeticFunction.moebius l ^ 2 : ℤ) : ℝ) = 1 := by
+    exact_mod_cast h1
+  rw [Int.cast_pow] at h2
+  simpa only [pow_two] using h2
+
 /-- **The Selberg level weight at one.** For every bounding sieve and every natural number
 $R \ge 1$, the level-$R$ Selberg weight at $1$ equals $1$. -/
 theorem levelWeights_one (s : BoundingSieve) (R : ℕ)
@@ -273,14 +285,6 @@ theorem levelWeights_one (s : BoundingSieve) (R : ℕ)
     by_cases hmem : m ∈ levelSet s R
     · rw [ite_eq_left hmem, ite_eq_left hmem]
       rw [Nat.mem_divisors] at hm
-      have hsq := BoundingSieve.squarefree_of_dvd_prodPrimes (s := s) hm.1
-      have hmu : ((ArithmeticFunction.moebius m : ℤ) : ℝ) *
-          ((ArithmeticFunction.moebius m : ℤ) : ℝ) = 1 := by
-        have h1 := ArithmeticFunction.moebius_sq_eq_one_of_squarefree hsq
-        have h2 : ((ArithmeticFunction.moebius m ^ 2 : ℤ) : ℝ) = 1 := by
-          exact_mod_cast h1
-        rw [Int.cast_pow] at h2
-        simpa only [pow_two] using h2
       calc
         ((ArithmeticFunction.moebius m : ℤ) : ℝ) *
             (((ArithmeticFunction.moebius m : ℤ) : ℝ) * s.selbergTerms m /
@@ -288,26 +292,12 @@ theorem levelWeights_one (s : BoundingSieve) (R : ℕ)
             (((ArithmeticFunction.moebius m : ℤ) : ℝ) *
               ((ArithmeticFunction.moebius m : ℤ) : ℝ) * s.selbergTerms m) /
                 levelSum s R := by ring
-        _ = s.selbergTerms m / levelSum s R := by rw [hmu, one_mul]
+        _ = s.selbergTerms m / levelSum s R := by
+          rw [moebius_mul_self_of_dvd_prodPrimes s hm.1, one_mul]
     · rw [ite_eq_right hmem, ite_eq_right hmem, mul_zero]
-  rw [Finset.sum_congr rfl hterm]
-  have hfilter : (∑ m ∈ s.prodPrimes.divisors,
-        if m ∈ levelSet s R then
-          s.selbergTerms m / levelSum s R else 0) =
-      ∑ m ∈ levelSet s R,
-        s.selbergTerms m / levelSum s R := by
-    rw [← Finset.sum_filter]
-    congr 1
-    ext m
-    simp only [Finset.mem_filter]
-    constructor
-    · exact And.right
-    · intro hm
-      refine ⟨?_, hm⟩
-      unfold levelSet at hm
-      simp only [Finset.mem_filter] at hm
-      exact hm.1
-  rw [hfilter, ← Finset.sum_div]
+  rw [Finset.sum_congr rfl hterm, Finset.sum_ite_mem,
+    (Finset.inter_eq_right (s := levelSet s R)).mpr (Finset.filter_subset _ _),
+    ← Finset.sum_div]
   change levelSum s R / levelSum s R = 1
   exact div_self hG0
 
@@ -336,15 +326,7 @@ theorem levelWeights_mainSum (s : BoundingSieve) (R : ℕ)
     unfold levelY
     by_cases hmem : l ∈ levelSet s R
     · rw [ite_eq_left hmem, ite_eq_left hmem]
-      have hsq := BoundingSieve.squarefree_of_dvd_prodPrimes (s := s) hl.1
       have hpos := BoundingSieve.selbergTerms_pos (s := s) hl.1
-      have hmu : ((ArithmeticFunction.moebius l : ℤ) : ℝ) *
-          ((ArithmeticFunction.moebius l : ℤ) : ℝ) = 1 := by
-        have h1 := ArithmeticFunction.moebius_sq_eq_one_of_squarefree hsq
-        have h2 : ((ArithmeticFunction.moebius l ^ 2 : ℤ) : ℝ) = 1 := by
-          exact_mod_cast h1
-        rw [Int.cast_pow] at h2
-        simpa only [pow_two] using h2
       calc
         (s.selbergTerms l)⁻¹ *
             (((ArithmeticFunction.moebius l : ℤ) : ℝ) * s.selbergTerms l /
@@ -354,29 +336,93 @@ theorem levelWeights_mainSum (s : BoundingSieve) (R : ℕ)
                 (levelSum s R) ^ 2 := by
           field_simp
         _ = s.selbergTerms l / (levelSum s R) ^ 2 := by
-          rw [hmu, one_mul]
+          rw [moebius_mul_self_of_dvd_prodPrimes s hl.1, one_mul]
     · rw [ite_eq_right hmem, ite_eq_right hmem]
       simp
-  rw [Finset.sum_congr rfl hterm]
-  have hfilter : (∑ l ∈ s.prodPrimes.divisors,
-        if l ∈ levelSet s R then
-          s.selbergTerms l / (levelSum s R) ^ 2 else 0) =
-      ∑ l ∈ levelSet s R,
-        s.selbergTerms l / (levelSum s R) ^ 2 := by
-    rw [← Finset.sum_filter]
-    congr 1
-    ext l
-    simp only [Finset.mem_filter]
-    constructor
-    · exact And.right
-    · intro hl
-      refine ⟨?_, hl⟩
-      unfold levelSet at hl
-      exact (Finset.mem_filter.mp hl).1
-  rw [hfilter, ← Finset.sum_div]
+  rw [Finset.sum_congr rfl hterm, Finset.sum_ite_mem,
+    (Finset.inter_eq_right (s := levelSet s R)).mpr (Finset.filter_subset _ _),
+    ← Finset.sum_div]
   change levelSum s R / levelSum s R ^ 2 =
     1 / levelSum s R
   field_simp
+
+private theorem levelY_abs_le
+    (s : BoundingSieve) (R m : ℕ) (hR : 1 ≤ R) (hm : m ∣ s.prodPrimes) :
+    |levelY s R m| ≤
+      if m ∈ levelSet s R then s.selbergTerms m / levelSum s R else 0 := by
+  have hGpos : 0 < levelSum s R :=
+    lt_of_lt_of_le zero_lt_one (levelSum_ge_one s R hR)
+  unfold levelY
+  by_cases hmem : m ∈ levelSet s R
+  · rw [ite_eq_left hmem, ite_eq_left hmem, abs_div, abs_mul,
+      abs_of_nonneg hGpos.le]
+    rw [abs_of_nonneg (BoundingSieve.selbergTerms_pos (s := s) hm).le]
+    calc
+      |((ArithmeticFunction.moebius m : ℤ) : ℝ)| * s.selbergTerms m /
+          levelSum s R ≤ 1 * s.selbergTerms m / levelSum s R := by
+        apply div_le_div_of_nonneg_right _ hGpos.le
+        apply mul_le_mul_of_nonneg_right _
+          (BoundingSieve.selbergTerms_pos (s := s) hm).le
+        exact_mod_cast ArithmeticFunction.abs_moebius_le_one
+      _ = s.selbergTerms m / levelSum s R := by ring
+  · rw [ite_eq_right hmem, ite_eq_right hmem, abs_zero]
+
+private theorem levelWeights_nu_mul_abs_le_filter
+    (s : BoundingSieve) (R d : ℕ) (hR : 1 ≤ R) (hd : d ∣ s.prodPrimes) :
+    |s.nu d * levelWeights s R d| ≤
+      (∑ m ∈ (levelSet s R).filter (fun n ↦ d ∣ n), s.selbergTerms m) /
+        levelSum s R := by
+  have hcancel : s.nu d * levelWeights s R d =
+      ∑ m ∈ s.prodPrimes.divisors,
+        if d ∣ m then ((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ) *
+          levelY s R m else 0 := by
+    unfold levelWeights
+    rw [← mul_assoc, mul_inv_cancel₀ (BoundingSieve.nu_ne_zero (s := s) hd), one_mul]
+  rw [hcancel]
+  have hterm : ∀ m ∈ s.prodPrimes.divisors,
+      |if d ∣ m then ((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ) *
+        levelY s R m else 0| ≤
+        if m ∈ (levelSet s R).filter (fun n ↦ d ∣ n) then
+          s.selbergTerms m / levelSum s R else 0 := by
+    intro m hm
+    have hmP := (Nat.mem_divisors.mp hm).1
+    by_cases hdm : d ∣ m
+    · rw [ite_eq_left hdm, abs_mul]
+      have hY := levelY_abs_le s R m hR hmP
+      calc
+        |((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ)| * |levelY s R m| ≤
+            1 * |levelY s R m| := by
+          apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
+          exact_mod_cast ArithmeticFunction.abs_moebius_le_one
+        _ ≤ if m ∈ levelSet s R then
+            s.selbergTerms m / levelSum s R else 0 := by simpa using hY
+        _ = if m ∈ (levelSet s R).filter (fun n ↦ d ∣ n) then
+            s.selbergTerms m / levelSum s R else 0 := by
+          simp only [Finset.mem_filter, hdm, and_true]
+    · rw [ite_eq_right hdm, abs_zero]
+      simp only [Finset.mem_filter, hdm, and_false, ↓reduceIte]
+      exact le_rfl
+  calc
+    |∑ m ∈ s.prodPrimes.divisors, if d ∣ m then
+        ((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ) * levelY s R m else 0| ≤
+        ∑ m ∈ s.prodPrimes.divisors, |if d ∣ m then
+          ((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ) * levelY s R m else 0| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ m ∈ s.prodPrimes.divisors,
+        if m ∈ (levelSet s R).filter (fun n ↦ d ∣ n) then
+          s.selbergTerms m / levelSum s R else 0 := Finset.sum_le_sum hterm
+    _ = ∑ m ∈ (levelSet s R).filter (fun n ↦ d ∣ n),
+        s.selbergTerms m / levelSum s R := by
+      rw [← Finset.sum_filter]
+      congr 1
+      ext m
+      simp only [Finset.mem_filter]
+      constructor
+      · exact And.right
+      · intro hm
+        exact ⟨(Finset.mem_filter.mp hm.1).1, hm⟩
+    _ = (∑ m ∈ (levelSet s R).filter (fun n ↦ d ∣ n),
+        s.selbergTerms m) / levelSum s R := by rw [Finset.sum_div]
 
 /-- **Weighted bound for the Selberg level weights.** For a bounding sieve whose sifting primes
 have product $P$, with density function $\nu$, a natural number $R \ge 1$ and a divisor $d$ of
@@ -384,85 +430,20 @@ $P$, the level-$R$ Selberg weight $\lambda_d$ at $d$ satisfies $|\nu(d)\,\lambda
 theorem levelWeights_nu_mul_abs_le
     (s : BoundingSieve) (R d : ℕ) (hR : 1 ≤ R) (hd : d ∣ s.prodPrimes) :
     |s.nu d * levelWeights s R d| ≤ 1 := by
-  have hG1 := levelSum_ge_one s R hR
-  have hGpos : 0 < levelSum s R := lt_of_lt_of_le zero_lt_one hG1
-  have hG0 := hGpos.ne'
-  have hnu := BoundingSieve.nu_ne_zero (s := s) hd
-  have hcancel : s.nu d * levelWeights s R d =
-      ∑ m ∈ s.prodPrimes.divisors,
-        if d ∣ m then ((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ) *
-          levelY s R m else 0 := by
-    unfold levelWeights
-    rw [← mul_assoc, mul_inv_cancel₀ hnu, one_mul]
-  rw [hcancel]
-  have hmu : ∀ n : ℕ, |((ArithmeticFunction.moebius n : ℤ) : ℝ)| ≤ 1 := by
-    intro n
-    exact_mod_cast ArithmeticFunction.abs_moebius_le_one
-  have hterm : ∀ m ∈ s.prodPrimes.divisors,
-      |if d ∣ m then ((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ) *
-        levelY s R m else 0| ≤
-        if m ∈ levelSet s R then
-          s.selbergTerms m / levelSum s R else 0 := by
-    intro m hm
-    by_cases hdm : d ∣ m
-    · rw [ite_eq_left hdm, abs_mul]
-      have hY : |levelY s R m| ≤
-          if m ∈ levelSet s R then
-            s.selbergTerms m / levelSum s R else 0 := by
-        unfold levelY
-        by_cases hmem : m ∈ levelSet s R
-        · rw [ite_eq_left hmem, ite_eq_left hmem, abs_div, abs_mul,
-            abs_of_nonneg hGpos.le]
-          rw [Nat.mem_divisors] at hm
-          have hg := (BoundingSieve.selbergTerms_pos (s := s) hm.1).le
-          rw [abs_of_nonneg hg]
-          calc
-            |((ArithmeticFunction.moebius m : ℤ) : ℝ)| * s.selbergTerms m /
-                levelSum s R ≤
-                1 * s.selbergTerms m / levelSum s R := by
-              gcongr
-              exact hmu m
-            _ = s.selbergTerms m / levelSum s R := by ring
-        · rw [ite_eq_right hmem, ite_eq_right hmem, abs_zero]
-      calc
-        |((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ)| *
-            |levelY s R m| ≤
-            1 * |levelY s R m| := by
-          gcongr
-          exact hmu (m / d)
-        _ ≤ if m ∈ levelSet s R then
-            s.selbergTerms m / levelSum s R else 0 := by
-          simpa using hY
-    · rw [ite_eq_right hdm, abs_zero]
-      by_cases hmem : m ∈ levelSet s R
-      · rw [ite_eq_left hmem]
-        rw [Nat.mem_divisors] at hm
-        exact div_nonneg (BoundingSieve.selbergTerms_pos (s := s) hm.1).le hGpos.le
-      · rw [ite_eq_right hmem]
+  have hGpos : 0 < levelSum s R :=
+    lt_of_lt_of_le zero_lt_one (levelSum_ge_one s R hR)
+  have hsub : ∑ m ∈ (levelSet s R).filter (fun n ↦ d ∣ n), s.selbergTerms m ≤
+      levelSum s R :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun m hm _ ↦
+      (BoundingSieve.selbergTerms_pos (s := s)
+        (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hm).1)).le
   calc
-    |∑ m ∈ s.prodPrimes.divisors, if d ∣ m then
-        ((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ) *
-          levelY s R m else 0| ≤
-        ∑ m ∈ s.prodPrimes.divisors, |if d ∣ m then
-          ((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ) *
-            levelY s R m else 0| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ m ∈ s.prodPrimes.divisors,
-        if m ∈ levelSet s R then
-          s.selbergTerms m / levelSum s R else 0 :=
-      Finset.sum_le_sum hterm
-    _ = 1 := by
-      rw [← Finset.sum_filter]
-      have hfilter : s.prodPrimes.divisors.filter
-          (fun m ↦ m ∈ levelSet s R) = levelSet s R := by
-        ext m
-        simp only [Finset.mem_filter]
-        constructor
-        · exact And.right
-        · intro hm
-          exact ⟨(Finset.mem_filter.mp hm).1, hm⟩
-      rw [hfilter, ← Finset.sum_div]
-      change levelSum s R / levelSum s R = 1
-      exact div_self hG0
+    |s.nu d * levelWeights s R d| ≤
+        (∑ m ∈ (levelSet s R).filter (fun n ↦ d ∣ n), s.selbergTerms m) /
+          levelSum s R :=
+      levelWeights_nu_mul_abs_le_filter s R d hR hd
+    _ ≤ levelSum s R / levelSum s R := div_le_div_of_nonneg_right hsub hGpos.le
+    _ = 1 := div_self hGpos.ne'
 
 private theorem sum_divisors_selbergTerms_eq
     (s : BoundingSieve) (d : ℕ) (hd : d ∣ s.prodPrimes) :
@@ -585,84 +566,6 @@ private theorem inv_nu_mul_levelSet_filter_sum_le_levelSum
   · intro m hm _
     simp only [levelSet, Finset.mem_filter, Nat.mem_divisors] at hm
     exact (BoundingSieve.selbergTerms_pos (s := s) hm.1.1).le
-
-private theorem levelY_abs_le
-    (s : BoundingSieve) (R m : ℕ) (hR : 1 ≤ R) (hm : m ∣ s.prodPrimes) :
-    |levelY s R m| ≤
-      if m ∈ levelSet s R then s.selbergTerms m / levelSum s R else 0 := by
-  have hGpos : 0 < levelSum s R :=
-    lt_of_lt_of_le zero_lt_one (levelSum_ge_one s R hR)
-  unfold levelY
-  by_cases hmem : m ∈ levelSet s R
-  · rw [ite_eq_left hmem, ite_eq_left hmem, abs_div, abs_mul,
-      abs_of_nonneg hGpos.le]
-    rw [abs_of_nonneg (BoundingSieve.selbergTerms_pos (s := s) hm).le]
-    calc
-      |((ArithmeticFunction.moebius m : ℤ) : ℝ)| * s.selbergTerms m /
-          levelSum s R ≤ 1 * s.selbergTerms m / levelSum s R := by
-        apply div_le_div_of_nonneg_right _ hGpos.le
-        apply mul_le_mul_of_nonneg_right _
-          (BoundingSieve.selbergTerms_pos (s := s) hm).le
-        exact_mod_cast ArithmeticFunction.abs_moebius_le_one
-      _ = s.selbergTerms m / levelSum s R := by ring
-  · rw [ite_eq_right hmem, ite_eq_right hmem, abs_zero]
-
-private theorem levelWeights_nu_mul_abs_le_filter
-    (s : BoundingSieve) (R d : ℕ) (hR : 1 ≤ R) (hd : d ∣ s.prodPrimes) :
-    |s.nu d * levelWeights s R d| ≤
-      (∑ m ∈ (levelSet s R).filter (fun n ↦ d ∣ n), s.selbergTerms m) /
-        levelSum s R := by
-  have hcancel : s.nu d * levelWeights s R d =
-      ∑ m ∈ s.prodPrimes.divisors,
-        if d ∣ m then ((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ) *
-          levelY s R m else 0 := by
-    unfold levelWeights
-    rw [← mul_assoc, mul_inv_cancel₀ (BoundingSieve.nu_ne_zero (s := s) hd), one_mul]
-  rw [hcancel]
-  have hterm : ∀ m ∈ s.prodPrimes.divisors,
-      |if d ∣ m then ((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ) *
-        levelY s R m else 0| ≤
-        if m ∈ (levelSet s R).filter (fun n ↦ d ∣ n) then
-          s.selbergTerms m / levelSum s R else 0 := by
-    intro m hm
-    have hmP := (Nat.mem_divisors.mp hm).1
-    by_cases hdm : d ∣ m
-    · rw [ite_eq_left hdm, abs_mul]
-      have hY := levelY_abs_le s R m hR hmP
-      calc
-        |((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ)| * |levelY s R m| ≤
-            1 * |levelY s R m| := by
-          apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
-          exact_mod_cast ArithmeticFunction.abs_moebius_le_one
-        _ ≤ if m ∈ levelSet s R then
-            s.selbergTerms m / levelSum s R else 0 := by simpa using hY
-        _ = if m ∈ (levelSet s R).filter (fun n ↦ d ∣ n) then
-            s.selbergTerms m / levelSum s R else 0 := by
-          simp only [Finset.mem_filter, hdm, and_true]
-    · rw [ite_eq_right hdm, abs_zero]
-      simp only [Finset.mem_filter, hdm, and_false, ↓reduceIte]
-      exact le_rfl
-  calc
-    |∑ m ∈ s.prodPrimes.divisors, if d ∣ m then
-        ((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ) * levelY s R m else 0| ≤
-        ∑ m ∈ s.prodPrimes.divisors, |if d ∣ m then
-          ((ArithmeticFunction.moebius (m / d) : ℤ) : ℝ) * levelY s R m else 0| :=
-      Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ m ∈ s.prodPrimes.divisors,
-        if m ∈ (levelSet s R).filter (fun n ↦ d ∣ n) then
-          s.selbergTerms m / levelSum s R else 0 := Finset.sum_le_sum hterm
-    _ = ∑ m ∈ (levelSet s R).filter (fun n ↦ d ∣ n),
-        s.selbergTerms m / levelSum s R := by
-      rw [← Finset.sum_filter]
-      congr 1
-      ext m
-      simp only [Finset.mem_filter]
-      constructor
-      · exact And.right
-      · intro hm
-        exact ⟨(Finset.mem_filter.mp hm.1).1, hm⟩
-    _ = (∑ m ∈ (levelSet s R).filter (fun n ↦ d ∣ n),
-        s.selbergTerms m) / levelSum s R := by rw [Finset.sum_div]
 
 /-- **Selberg level weights are bounded by one.** For a bounding sieve whose sifting primes have
 product $P$, a natural number $R \ge 1$ and a divisor $d$ of $P$, the level-$R$ Selberg weight
