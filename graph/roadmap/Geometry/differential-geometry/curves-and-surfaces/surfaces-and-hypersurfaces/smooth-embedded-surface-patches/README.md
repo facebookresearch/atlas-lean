@@ -22,3 +22,5 @@ The articles describe regular surface charts, their tangent vectors and tangent 
 - [Circle-product map for the normalized ring torus](ring-torus-product-map.md)
 - [Roman surface projection on antipodal classes](roman-surface-quotient-map.md)
 - [Tangent projection for a surface given by one regular equation](regular-system-tangent-projector.md)
+- [Affine tangent plane of a smooth graph](tangent-plane-of-a-graph.md)
+- [Scalar differentiation along a surface curve in chart coordinates](scalar-derivative-along-a-curve.md)
