@@ -1,4 +1,4 @@
-# Stationary Entropy Rate
+# Entropy rate of stationary processes
 
 - [Discrete Shannon entropy](entropy-bits.md)
 - [Stationary block laws](is-stationary-block-law.md)

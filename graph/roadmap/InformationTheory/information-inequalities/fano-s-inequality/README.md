@@ -3,6 +3,7 @@
 - [Fano's inequality, general form](fano-inequality-general.md)
 - [Fano's inequality](fano-inequality.md)
 - [Fano's inequality for finite joint laws with zero probabilities](fano-inequality-zero-probabilities.md)
+- [Block Hamming conditional-entropy bound](finite-conditional-entropy-le-block-hamm.md)
 
 ## Related topics
 

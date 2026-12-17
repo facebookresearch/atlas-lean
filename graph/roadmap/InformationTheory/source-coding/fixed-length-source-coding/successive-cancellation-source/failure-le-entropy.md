@@ -2,7 +2,7 @@
 
 Let $W$ be the transformed bit word of a source
 draw. The probability of incorrect decompression is at most $\sum_{i\notin S} H(W_i\mid W_{\lt i})$,
-hence at most $n\tau$ if each omitted coordinate has conditional entropy at most $\tau$ bits. The
+hence, for $\tau \ge 0$, at most $n\tau$ if each omitted coordinate has conditional entropy at most $\tau$ bits. The
 transform can be any bijection: Bernoulli product sources and invertible binary matrices are
 special cases.
 
