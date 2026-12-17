@@ -54,7 +54,7 @@ $$
 
 - [Fluctuation theorem for currents via Schnakenberg cycles](../current-fluctuation-theorems/fluctuation-theorem-for-currents-via-schnakenberg-cycles-andrieux-gasp.md): the Schnakenberg-cycle fluctuation theorem for Markov jump currents
 - [Crooks fluctuation theorem for work between equilibrium ensembles](../jarzynski-and-crooks-relations/crooks-fluctuation-theorem.md): finite-time driven Markov work fluctuation theorem (Crooks)
-- [Jarzynski nonequilibrium work equality for isolated Hamiltonian dynamics](../jarzynski-and-crooks-relations/jarzynski-nonequilibrium-work-equality.md): Hamiltonian Jarzynski work equality
+- [Jarzynski equality for the isolated system](../../../Biology/not-yet-classified/jarzynski-equality/jarzynski.md): Hamiltonian Jarzynski work equality
 
 ## Sources
 
