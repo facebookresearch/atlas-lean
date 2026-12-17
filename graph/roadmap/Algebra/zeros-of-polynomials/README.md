@@ -15,6 +15,7 @@ Location, counting and multiplicity of the zeros of polynomials: real-rootedness
 - [Taylor expansion and double roots](taylor-expansion-and-double-roots/README.md)
 - [Zeros of positive semidefinite ternary forms](zeros-of-positive-semidefinite-ternary-forms/README.md)
 - [How many roots can a trinomial have over a finite field?](trinomial-root-counts-over-finite-fields/README.md)
+- [Polynomials splitting into linear factors](polynomials-splitting-into-linear-factors/README.md)
 - [Auerbach's problem on zero sets of real polynomials](auerbach-polynomial-zero-set-separates-i.md)
 - [Descent of a unique common root](mem-range-of-unique-common-root.md)
 - [Number of positive roots of a real quadratic](ncard-set-of-pos-quadratic-eq-zero.md)
