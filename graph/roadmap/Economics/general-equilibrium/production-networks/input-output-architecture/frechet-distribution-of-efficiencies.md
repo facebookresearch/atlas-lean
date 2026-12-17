@@ -10,7 +10,7 @@ $$\theta = \bigl(m\,\Gamma(1-\alpha)\bigr)^{1/(1-\alpha)}.$$
 
 ## Remarks
 
-The source's claims beyond the statement above. ‘Under Assumption 2, every solution $F$ to equation (12) is the CDF of a Frechet distribution.’ — E. Oberfield, §4, p. 575, following Assumption 2; see also footnote 41.
+The source's claims beyond the statement above. E. Oberfield, §4, p. 575, following Assumption 2 (see also footnote 41): under Assumption 2, each solution $F$ of equation (12) is a Frechet distribution's CDF.
 
 ## Sources
 

@@ -386,7 +386,7 @@ private lemma Rdiff_pair2 (a b : ℕ) : Rdiff2 (a, b) + Rdiff2 (b, a) = 0 := by
         simp [hab, hpar, hba_le, hab_nle]
         linarith
 
-private lemma R_eq_coeff2 (N : ℕ) (_hN : N ≠ 0) :
+private lemma R_eq_coeff2 (N : ℕ) :
     Rcoeff N = ∑ d ∈ N.divisors, (-1:ℝ)^(d+1) := by
   have hCoeff : (∑ d ∈ N.divisors, (-1:ℝ)^(d+1))
       = ∑ x ∈ N.divisorsAntidiagonal, (-1:ℝ)^(x.1+1) := by
@@ -440,7 +440,7 @@ private lemma t_main_eq2 {t : ℝ} (ht : ‖t‖ < 1) :
   rw [left_single_eq ht, right_single_eq2 ht]
   refine tsum_congr fun N => ?_
   have hN : (N:ℕ) ≠ 0 := ne_of_gt N.2
-  rw [R_eq_coeff2 (N:ℕ) hN]
+  rw [R_eq_coeff2 (N:ℕ)]
 
 /-- **Ramanujan's transformation of the alternating series of 1/(x^k - 1).** For every real number
 $x$ with $|x| > 1$, we have $x^k - 1 \ne 0$ and $x^{k^2}(x^{2k} - 1) \ne 0$ for every integer

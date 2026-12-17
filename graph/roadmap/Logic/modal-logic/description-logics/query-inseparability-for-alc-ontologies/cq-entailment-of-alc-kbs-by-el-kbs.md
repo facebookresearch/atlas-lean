@@ -4,7 +4,7 @@ There is no algorithm that [decides](../../../../TheoryOfComputation/computabili
 
 ## Remarks
 
-The source states: "Theorem 20. The problem whether an $\mathcal{EL}$ KB $\Sigma$-CQ entails an $\mathcal{ALC}$ KB is undecidable." (p. 14). Its proof is "by reduction of the undecidable *rectangle tiling problem*" (p. 10).
+Theorem 20 of the source (p. 14): whether an $\mathcal{EL}$ KB $\Sigma$-CQ entails an $\mathcal{ALC}$ KB cannot be decided. The proof reduces from the rectangle tiling problem, which is undecidable (p. 10).
 
 ## Depends on
 

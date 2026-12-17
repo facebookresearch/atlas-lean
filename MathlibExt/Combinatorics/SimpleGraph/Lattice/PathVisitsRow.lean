@@ -69,7 +69,7 @@ theorem pvr_discrete_ivt (f : ℕ → ℤ) :
       omega
 
 theorem pvr_exists_idx_at_coord {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
-    (k : Fin 2) {c d : ℤ} (hac : a k = c) (hbd : b k = d) (hcd : c ≤ d)
+    (k : Fin 2) {c d : ℤ} (hac : a k = c) (hbd : b k = d)
     (r : ℤ) (hr1 : c ≤ r) (hr2 : r ≤ d) :
     ∃ i ≤ w.length, (w.getVert i) k = r := by
   set f : ℕ → ℤ := fun i => (w.getVert i) k with hf
@@ -83,27 +83,26 @@ theorem pvr_exists_idx_at_coord {a b : Site 2} (w : (hypercubicLattice 2).Walk a
     omega
   have h0 : f 0 ≤ r := by rw [hf0]; exact hr1
   have hn : r ≤ f w.length := by rw [hflen]; exact hr2
-  have : c ≤ d := hcd
   exact pvr_discrete_ivt f w.length hstep r h0 hn
 
 theorem pvr_visits_every_coord {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
-    (k : Fin 2) {c d : ℤ} (hac : a k = c) (hbd : b k = d) (hcd : c ≤ d)
+    (k : Fin 2) {c d : ℤ} (hac : a k = c) (hbd : b k = d)
     (r : ℤ) (hr1 : c ≤ r) (hr2 : r ≤ d) :
     ∃ p ∈ w.support, p k = r := by
-  obtain ⟨i, _, hfi⟩ := pvr_exists_idx_at_coord w k hac hbd hcd r hr1 hr2
+  obtain ⟨i, _, hfi⟩ := pvr_exists_idx_at_coord w k hac hbd r hr1 hr2
   exact ⟨w.getVert i, w.getVert_mem_support i, hfi⟩
 
 theorem pvr_visits_every_row {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
-    {c d : ℤ} (hac : a 1 = c) (hbd : b 1 = d) (hcd : c ≤ d)
+    {c d : ℤ} (hac : a 1 = c) (hbd : b 1 = d)
     (r : ℤ) (hr1 : c ≤ r) (hr2 : r ≤ d) :
     ∃ p ∈ w.support, p 1 = r :=
-  pvr_visits_every_coord w 1 hac hbd hcd r hr1 hr2
+  pvr_visits_every_coord w 1 hac hbd r hr1 hr2
 
 theorem pvr_visits_every_col {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
-    {c d : ℤ} (hac : a 0 = c) (hbd : b 0 = d) (hcd : c ≤ d)
+    {c d : ℤ} (hac : a 0 = c) (hbd : b 0 = d)
     (r : ℤ) (hr1 : c ≤ r) (hr2 : r ≤ d) :
     ∃ p ∈ w.support, p 0 = r :=
-  pvr_visits_every_coord w 0 hac hbd hcd r hr1 hr2
+  pvr_visits_every_coord w 0 hac hbd r hr1 hr2
 
 /-- The first index at which the walk `w` has `k`-th coordinate equal to `r`. -/
 noncomputable def pvr_firstIdxAtCoord {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
@@ -122,11 +121,11 @@ theorem pvr_firstIdxAtCoord_min {a b : Site 2} (w : (hypercubicLattice 2).Walk a
   Nat.find_min h hj
 
 theorem pvr_firstAtRow {a b : Site 2} (w : (hypercubicLattice 2).Walk a b)
-    {c d : ℤ} (hac : a 1 = c) (hbd : b 1 = d) (hcd : c ≤ d)
+    {c d : ℤ} (hac : a 1 = c) (hbd : b 1 = d)
     (r : ℤ) (hr1 : c ≤ r) (hr2 : r ≤ d) :
     ∃ i, (w.getVert i) 1 = r ∧ (∀ j, j < i → (w.getVert j) 1 ≠ r) := by
   have hex : ∃ i, (w.getVert i) 1 = r := by
-    obtain ⟨i, _, hfi⟩ := pvr_exists_idx_at_coord w 1 hac hbd hcd r hr1 hr2
+    obtain ⟨i, _, hfi⟩ := pvr_exists_idx_at_coord w 1 hac hbd r hr1 hr2
     exact ⟨i, hfi⟩
   refine ⟨pvr_firstIdxAtCoord w 1 r hex, pvr_firstIdxAtCoord_spec w 1 r hex, ?_⟩
   intro j hj

@@ -585,11 +585,10 @@ private lemma conv_eq (m N : ℕ) (hN : N ≤ m) :
   · rw [ite_eq_right h0]
     exact sum_pairs_eq_zero m N hN (Nat.one_le_iff_ne_zero.mpr h0)
 
-private lemma neg_one_pow_succ_eq_of_odd_dvd (m d : ℕ) (hm : 1 ≤ m) (hd : Odd d)
+private lemma neg_one_pow_succ_eq_of_odd_dvd (m d : ℕ) (hd : Odd d)
     (hdiv : d ∣ m) : (-1 : ℤ) ^ (m / d + 1) = (-1 : ℤ) ^ (m + 1) := by
   obtain ⟨k, hk⟩ := hd
   have hdpos : 0 < d := by omega
-  have hle : d ≤ m := Nat.le_of_dvd (Nat.lt_of_lt_of_le hm (Nat.le_refl _)) hdiv
   have hdiv_eq : d * (m / d) = m := Nat.mul_div_cancel' hdiv
   have hdiv_le : m / d ≤ m := Nat.div_le_self _ _
   have heven_sub : Even (d - 1) := ⟨k, by omega⟩
@@ -785,7 +784,7 @@ private lemma outer_sum_eq (m : ℕ) (hm : 1 ≤ m) :
     rw [inner_single m hm p hp]
     split_ifs with hdiv
     · have hodd := (mem_oddColoredParts.mp hp).2
-      exact neg_one_pow_succ_eq_of_odd_dvd m p.1 hm hodd hdiv
+      exact neg_one_pow_succ_eq_of_odd_dvd m p.1 hodd hdiv
     · rfl
   rw [Finset.sum_congr rfl hinner]
   have hfactor : ∀ p ∈ oddColoredParts m,
