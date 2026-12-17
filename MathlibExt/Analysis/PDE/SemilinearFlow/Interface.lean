@@ -257,15 +257,6 @@ theorem continuous_uncurry (hS : IsC0Semigroup S) :
       ≤ dist (S p.1 p.2) (S p.1 x₀) + dist (S p.1 x₀) (S t₀ x₀) := dist_triangle _ _ _
     _ < ε := by nlinarith [dist_nonneg (x := p.2) (y := x₀)]
 
-/-- The Duhamel term of a continuous forcing is continuous in time. -/
-theorem continuous_duhamel (hS : IsC0Semigroup S) {g : ℝ → X} (hg : Continuous g) :
-    Continuous (duhamel S g) := by
-  unfold duhamel
-  apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous _ continuous_id
-  exact hS.continuous_uncurry.comp
-    ((continuous_real_toNNReal.comp (continuous_fst.sub continuous_snd)).prodMk
-      (hg.comp continuous_snd))
-
 omit [CompleteSpace X] in
 /-- The integrand of the Duhamel term of a continuous forcing is interval integrable. -/
 theorem intervalIntegrable_duhamel_integrand (hS : IsC0Semigroup S) {g : ℝ → X}
@@ -274,26 +265,6 @@ theorem intervalIntegrable_duhamel_integrand (hS : IsC0Semigroup S) {g : ℝ →
   (hS.continuous_uncurry.comp
     ((continuous_real_toNNReal.comp (continuous_const.sub continuous_id)).prodMk hg)
     ).intervalIntegrable a b
-
-/-- Difference estimate for Duhamel terms: if `‖g s - h s‖ ≤ K` on `[0, t]` and
-`‖S τ‖ ≤ M` for `τ ≤ t`, then the Duhamel terms differ by at most `M K t`. -/
-theorem norm_duhamel_sub_le (hS : IsC0Semigroup S) {g h : ℝ → X} (hg : Continuous g)
-    (hh : Continuous h) {t M K : ℝ} (ht : 0 ≤ t) (hM : ∀ τ : ℝ≥0, (τ : ℝ) ≤ t → ‖S τ‖ ≤ M)
-    (hM0 : 0 ≤ M) (hK : ∀ s ∈ Icc 0 t, ‖g s - h s‖ ≤ K) :
-    ‖duhamel S g t - duhamel S h t‖ ≤ M * K * t := by
-  unfold duhamel
-  rw [← intervalIntegral.integral_sub (hS.intervalIntegrable_duhamel_integrand hg t 0 t)
-    (hS.intervalIntegrable_duhamel_integrand hh t 0 t)]
-  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := t) (C := M * K)
-    (f := fun s => S (t - s).toNNReal (g s) - S (t - s).toNNReal (h s)) (by
-      intro s hs
-      rw [uIoc_of_le ht] at hs
-      rw [← map_sub]
-      refine ((S _).le_opNorm _).trans (mul_le_mul (hM _ ?_) (hK s ⟨hs.1.le, hs.2⟩)
-        (norm_nonneg _) hM0)
-      rw [Real.coe_toNNReal']
-      exact max_le (by linarith [hs.1]) ht)
-  simpa [abs_of_nonneg ht] using this
 
 /-- Integral difference estimate for Duhamel terms: if `‖S τ‖ ≤ M` for `τ ≤ t`, then
 `‖∫₀ᵗ S (t - s) (g s - h s) ds‖ ≤ M ∫₀ᵗ ‖g s - h s‖ ds`. -/
@@ -309,6 +280,30 @@ theorem norm_duhamel_sub_le_integral (hS : IsC0Semigroup S) {g h : ℝ → X} (h
   refine ((S _).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hM _ ?_) (norm_nonneg _))
   rw [Real.coe_toNNReal']
   exact max_le (by linarith [hs.1]) ht
+
+/-- The Duhamel term of a continuous forcing is continuous in time. -/
+theorem continuous_duhamel (hS : IsC0Semigroup S) {g : ℝ → X} (hg : Continuous g) :
+    Continuous (duhamel S g) := by
+  unfold duhamel
+  apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous _ continuous_id
+  exact hS.continuous_uncurry.comp
+    ((continuous_real_toNNReal.comp (continuous_fst.sub continuous_snd)).prodMk
+      (hg.comp continuous_snd))
+
+/-- Difference estimate for Duhamel terms: if `‖g s - h s‖ ≤ K` on `[0, t]` and
+`‖S τ‖ ≤ M` for `τ ≤ t`, then the Duhamel terms differ by at most `M K t`. -/
+theorem norm_duhamel_sub_le (hS : IsC0Semigroup S) {g h : ℝ → X} (hg : Continuous g)
+    (hh : Continuous h) {t M K : ℝ} (ht : 0 ≤ t) (hM : ∀ τ : ℝ≥0, (τ : ℝ) ≤ t → ‖S τ‖ ≤ M)
+    (hM0 : 0 ≤ M) (hK : ∀ s ∈ Icc 0 t, ‖g s - h s‖ ≤ K) :
+    ‖duhamel S g t - duhamel S h t‖ ≤ M * K * t := by
+  have hint : ∫ s in (0 : ℝ)..t, ‖g s - h s‖ ≤ ∫ s in (0 : ℝ)..t, K :=
+    intervalIntegral.integral_mono_on ht ((hg.sub hh).norm.intervalIntegrable 0 t)
+      intervalIntegrable_const hK
+  rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hint
+  calc ‖duhamel S g t - duhamel S h t‖ ≤ M * ∫ s in (0 : ℝ)..t, ‖g s - h s‖ :=
+        hS.norm_duhamel_sub_le_integral hg hh ht hM
+    _ ≤ M * (t * K) := mul_le_mul_of_nonneg_left hint hM0
+    _ = M * K * t := by ring
 
 end IsC0Semigroup
 

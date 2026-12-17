@@ -10,7 +10,7 @@ An injective map is pre-injective. Apply the Garden-of-Eden theorem for countabl
 
 ## Depends on
 
-- [Amenable group (Følner condition)](../../../../GroupTheory/geometric-group-theory/amenable-groups/is-amenable.md)
+- [Amenable group (Følner condition)](../../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md)
 - [Cellular automata between subshifts over a group](../group-foundations/cellular-automata-on-groups.md)
 
 ## Proof depends on

@@ -257,33 +257,40 @@ theorem guardedUnder_true (process : Process Name Constant) : GuardedUnder true 
   | restriction blocked process ih => exact ih
   | relabelling rename process ih => exact ih
 
+omit [DecidableEq Name] in
 @[simp] theorem guardedUnder_nil (beneathPrefix : Bool) :
     GuardedUnder beneathPrefix (.nil : Process Name Constant) := trivial
 
+omit [DecidableEq Name] in
 @[simp] theorem guardedUnder_constant {beneathPrefix : Bool} {constant : Constant} :
     GuardedUnder beneathPrefix (.constant constant : Process Name Constant) ↔
       beneathPrefix = true := Iff.rfl
 
+omit [DecidableEq Name] in
 @[simp] theorem guardedUnder_prefix (beneathPrefix : Bool) (action : Label Name)
     (continuation : Process Name Constant) :
     GuardedUnder beneathPrefix (.prefix action continuation) ↔
       GuardedUnder true continuation := Iff.rfl
 
+omit [DecidableEq Name] in
 @[simp] theorem guardedUnder_choice (beneathPrefix : Bool)
     (left right : Process Name Constant) :
     GuardedUnder beneathPrefix (.choice left right) ↔
       GuardedUnder beneathPrefix left ∧ GuardedUnder beneathPrefix right := Iff.rfl
 
+omit [DecidableEq Name] in
 @[simp] theorem guardedUnder_parallel (beneathPrefix : Bool)
     (left right : Process Name Constant) :
     GuardedUnder beneathPrefix (.parallel left right) ↔
       GuardedUnder beneathPrefix left ∧ GuardedUnder beneathPrefix right := Iff.rfl
 
+omit [DecidableEq Name] in
 @[simp] theorem guardedUnder_restriction (beneathPrefix : Bool) (blocked : List Name)
     (process : Process Name Constant) :
     GuardedUnder beneathPrefix (.restriction blocked process) ↔
       GuardedUnder beneathPrefix process := Iff.rfl
 
+omit [DecidableEq Name] in
 @[simp] theorem guardedUnder_relabelling (beneathPrefix : Bool) (rename : Relabelling Name)
     (process : Process Name Constant) :
     GuardedUnder beneathPrefix (.relabelling rename process) ↔
@@ -293,6 +300,7 @@ theorem guarded_prefix (action : Label Name) (continuation : Process Name Consta
     Guarded (.prefix action continuation) :=
   (guardedUnder_prefix false action continuation).2 (guardedUnder_true continuation)
 
+omit [DecidableEq Name] in
 theorem not_guarded_constant (constant : Constant) :
     ¬Guarded (.constant constant : Process Name Constant) := by
   simp [Guarded]
@@ -318,43 +326,51 @@ exactly once. -/
 def constants [DecidableEq Constant] (process : Process Name Constant) : List Constant :=
   (constantOccurrences process).dedup
 
+omit [DecidableEq Name] in
 @[simp] theorem mem_constants_nil [DecidableEq Constant] {query : Constant} :
     query ∈ constants (.nil : Process Name Constant) ↔ False := by
   simp [constants, constantOccurrences]
 
+omit [DecidableEq Name] in
 @[simp] theorem mem_constants_constant [DecidableEq Constant]
     {query constant : Constant} :
     query ∈ constants (.constant constant : Process Name Constant) ↔
       query = constant := by
   simp [constants, constantOccurrences]
 
+omit [DecidableEq Name] in
 @[simp] theorem mem_constants_prefix [DecidableEq Constant] {query : Constant}
     {action : Label Name} {continuation : Process Name Constant} :
     query ∈ constants (.prefix action continuation) ↔ query ∈ constants continuation := by
   simp [constants, constantOccurrences]
 
+omit [DecidableEq Name] in
 @[simp] theorem mem_constants_choice [DecidableEq Constant] {query : Constant}
     {left right : Process Name Constant} :
     query ∈ constants (.choice left right) ↔
       query ∈ constants left ∨ query ∈ constants right := by
   simp [constants, constantOccurrences]
 
+omit [DecidableEq Name] in
 @[simp] theorem mem_constants_parallel [DecidableEq Constant] {query : Constant}
     {left right : Process Name Constant} :
     query ∈ constants (.parallel left right) ↔
       query ∈ constants left ∨ query ∈ constants right := by
   simp [constants, constantOccurrences]
 
+omit [DecidableEq Name] in
 @[simp] theorem mem_constants_restriction [DecidableEq Constant] {query : Constant}
     {blocked : List Name} {process : Process Name Constant} :
     query ∈ constants (.restriction blocked process) ↔ query ∈ constants process := by
   simp [constants, constantOccurrences]
 
+omit [DecidableEq Name] in
 @[simp] theorem mem_constants_relabelling [DecidableEq Constant] {query : Constant}
     {rename : Relabelling Name} {process : Process Name Constant} :
     query ∈ constants (.relabelling rename process) ↔ query ∈ constants process := by
   simp [constants, constantOccurrences]
 
+omit [DecidableEq Name] in
 theorem constants_nodup [DecidableEq Constant] (process : Process Name Constant) :
     (constants process).Nodup := by
   exact List.nodup_dedup (constantOccurrences process)
@@ -374,43 +390,52 @@ def mapConstants {Other : Type*} (rename : Constant → Other) :
   | .restriction blocked process => .restriction blocked (mapConstants rename process)
   | .relabelling relabel process => .relabelling relabel (mapConstants rename process)
 
+omit [DecidableEq Name] in
 @[simp] theorem mapConstants_nil {Other : Type*} (rename : Constant → Other) :
     mapConstants rename (.nil : Process Name Constant) = .nil := rfl
 
+omit [DecidableEq Name] in
 @[simp] theorem mapConstants_constant {Other : Type*} (rename : Constant → Other)
     (constant : Constant) :
     mapConstants rename (.constant constant : Process Name Constant) =
       .constant (rename constant) := rfl
 
+omit [DecidableEq Name] in
 @[simp] theorem mapConstants_prefix {Other : Type*} (rename : Constant → Other)
     (action : Label Name) (continuation : Process Name Constant) :
     mapConstants rename (.prefix action continuation) =
       .prefix action (mapConstants rename continuation) := rfl
 
+omit [DecidableEq Name] in
 @[simp] theorem mapConstants_choice {Other : Type*} (rename : Constant → Other)
     (left right : Process Name Constant) :
     mapConstants rename (.choice left right) =
       .choice (mapConstants rename left) (mapConstants rename right) := rfl
 
+omit [DecidableEq Name] in
 @[simp] theorem mapConstants_parallel {Other : Type*} (rename : Constant → Other)
     (left right : Process Name Constant) :
     mapConstants rename (.parallel left right) =
       .parallel (mapConstants rename left) (mapConstants rename right) := rfl
 
+omit [DecidableEq Name] in
 @[simp] theorem mapConstants_restriction {Other : Type*} (rename : Constant → Other)
     (blocked : List Name) (process : Process Name Constant) :
     mapConstants rename (.restriction blocked process) =
       .restriction blocked (mapConstants rename process) := rfl
 
+omit [DecidableEq Name] in
 @[simp] theorem mapConstants_relabelling {Other : Type*} (rename : Constant → Other)
     (relabel : Relabelling Name) (process : Process Name Constant) :
     mapConstants rename (.relabelling relabel process) =
       .relabelling relabel (mapConstants rename process) := rfl
 
+omit [DecidableEq Name] in
 @[simp] theorem mapConstants_id (process : Process Name Constant) :
     mapConstants id process = process := by
   induction process <;> simp_all [mapConstants]
 
+omit [DecidableEq Name] in
 theorem mapConstants_comp {Middle Other : Type*} (first : Constant → Middle)
     (second : Middle → Other) (process : Process Name Constant) :
     mapConstants second (mapConstants first process) =

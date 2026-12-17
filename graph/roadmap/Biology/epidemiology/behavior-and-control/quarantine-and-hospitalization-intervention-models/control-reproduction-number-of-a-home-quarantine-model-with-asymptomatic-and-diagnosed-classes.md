@@ -29,7 +29,7 @@ Replacing $S_0$ by $S(t)$ gives the effective control reproduction number $\math
 
 ## Remarks
 
-The source assumes that "(1) All coefficients involved in the model are positive constants" (Section 2.1), which makes every rate and coefficient of the model positive and gives $0 < \rho < 1$; it leaves implicit that the initial susceptible population $S_0$, at which it evaluates its control reproduction number (Equation (2.2)), is positive.
+The source's first assumption is that every coefficient of the model is a positive constant (Section 2.1), which makes every rate and coefficient of the model positive and gives $0 < \rho < 1$; it leaves implicit that the initial susceptible population $S_0$, at which it evaluates its control reproduction number (Equation (2.2)), is positive.
 
 ## Expansion
 

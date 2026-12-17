@@ -19,7 +19,8 @@ Jarzynski's equality for the isolated system (no heat bath during switching) is
 canonical density `Z_0⁻¹ e^{-β H_0}` (Eq. (2a)). Its proof combines Liouville's theorem (the
 flow preserves phase-space volume) with the energy balance `W(z₀) = H_1(φ_{t_s} z₀) - H_0(z₀)`;
 the source's density argument is replaced here by the equivalent change of variables
-`z = φ_{t_s} z₀`. This module states the prerequisite wanted lemma `work_eq`; the other
+`z = φ_{t_s} z₀`. The prerequisite lemma `work_eq` is proved in
+`Domains.Biology.Biophysics.JarzynskiEquality`, where `work` is defined; the other
 prerequisite, `measurePreserving_flow`, is proved in
 `Domains.Biology.Biophysics.JarzynskiEqualityMeasurePreservingFlow`, where `PhaseSpace`,
 `hamiltonianField`, `IsFlow` and `Hypotheses` are defined. The Jarzynski equality itself is
@@ -45,6 +46,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
 public import Domains.Biology.Biophysics.JarzynskiEqualityMeasurePreservingFlow
+public import Domains.Biology.Biophysics.JarzynskiEquality
 
 @[expose] public section
 
@@ -57,20 +59,5 @@ variable {d : ℕ}
 /-- The partition function `Z_λ = ∫ e^{-β H_λ(z)} dz`. -/
 noncomputable def partitionFunction (H : ℝ → PhaseSpace d → ℝ) (β l : ℝ) : ℝ :=
   ∫ z, Real.exp (-β * H l z)
-
-/-- The work `W(z₀) = ∫_0^{t_s} (1/t_s) ∂_λ H_{t/t_s}(φ_t z₀) dt` along the trajectory from
-`z₀` (Jarzynski 1997, Eq. (3)). -/
-noncomputable def work (H : ℝ → PhaseSpace d → ℝ) (ts : ℝ)
-    (φ : ℝ → PhaseSpace d → PhaseSpace d) (z₀ : PhaseSpace d) : ℝ :=
-  ∫ t in (0 : ℝ)..ts, (1 / ts) * deriv (fun l => H l (φ t z₀)) (t / ts)
-
-/-- **Energy balance** (Jarzynski 1997, isolated case). Under the standing hypotheses
-(`Hypotheses`), for every initial point `z₀` the work equals the change of energy:
-`W(z₀) = H_1(φ_{t_s} z₀) - H_0(z₀)`.
-
-Source: Jarzynski (1997), isolated-system argument. -/
-theorem_wanted work_eq (H : ℝ → PhaseSpace d → ℝ) (β ts : ℝ)
-    (φ : ℝ → PhaseSpace d → PhaseSpace d) (h : Hypotheses H β ts φ) (z₀ : PhaseSpace d) :
-    work H ts φ z₀ = H 1 (φ ts z₀) - H 0 z₀
 
 end WantedExt.Biology.Biophysics.JarzynskiEqualityWanted

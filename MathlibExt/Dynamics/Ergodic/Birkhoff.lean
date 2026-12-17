@@ -70,12 +70,19 @@ theorem maximal_ergodic
     have hmeq : M n x = ((Finset.range (n + 1)).sup' (hne n)
       (fun k : ℕ => fun x : α => birkhoffSum T f k x)) x := by rw [hMdef]
     rw [hmeq, Finset.sup'_apply]
+  have hM_le : ∀ (n : ℕ) (x : α), ∀ k ∈ Finset.range (n + 1), birkhoffSum T f k x ≤ M n x := by
+    intro n x k hk
+    rw [hM_pt n x]
+    exact Finset.le_sup' (fun k => birkhoffSum T f k x) hk
+  have hM_eq : ∀ (n : ℕ) (x : α), ∃ k ∈ Finset.range (n + 1), M n x = birkhoffSum T f k x := by
+    intro n x
+    rw [hM_pt n x]
+    exact Finset.exists_mem_eq_sup' (hne n) (fun k => birkhoffSum T f k x)
   have hS0 : ∀ x : α, birkhoffSum T f 0 x = 0 := fun x => birkhoffSum_zero_apply T f x
   have hM_nonneg : ∀ (n : ℕ) (x : α), 0 ≤ M n x := by
     intro n x
-    rw [hM_pt n x, ← hS0 x]
-    exact Finset.le_sup' (fun k => birkhoffSum T f k x)
-      (Finset.mem_range.mpr (Nat.zero_lt_succ n))
+    rw [← hS0 x]
+    exact hM_le n x 0 (Finset.mem_range.mpr (Nat.zero_lt_succ n))
   have hM_int : ∀ n : ℕ, Integrable (M n) μ := by
     intro n
     apply Integrable.mono' (g := fun x => ∑ k ∈ Finset.range (n + 1), ‖birkhoffSum T f k x‖)
@@ -84,9 +91,8 @@ theorem maximal_ergodic
       exact (hS_int k).norm
     · exact (hM_meas n).aestronglyMeasurable
     · filter_upwards with x
-      rw [Real.norm_eq_abs, abs_of_nonneg (hM_nonneg n x), hM_pt n x]
-      obtain ⟨k, hk, hkeq⟩ := Finset.exists_mem_eq_sup' (hne n)
-        (fun k => birkhoffSum T f k x)
+      rw [Real.norm_eq_abs, abs_of_nonneg (hM_nonneg n x)]
+      obtain ⟨k, hk, hkeq⟩ := hM_eq n x
       rw [hkeq]
       calc birkhoffSum T f k x ≤ ‖birkhoffSum T f k x‖ := le_abs_self _
         _ ≤ ∑ k ∈ Finset.range (n + 1), ‖birkhoffSum T f k x‖ :=
@@ -94,12 +100,11 @@ theorem maximal_ergodic
             (fun j _ => norm_nonneg _) hk
   have hkey : ∀ (n : ℕ) (x : α), 0 < M n x → M n x ≤ f x + M n (T x) := by
     intro n x hx
-    obtain ⟨k, hk, hkeq⟩ := Finset.exists_mem_eq_sup' (hne n)
-      (fun k => birkhoffSum T f k x)
+    obtain ⟨k, hk, hkeq⟩ := hM_eq n x
     have hk0 : k ≠ 0 := by
       intro hkk
       subst hkk
-      rw [hM_pt n x, hkeq, hS0 x] at hx
+      rw [hkeq, hS0 x] at hx
       exact lt_irrefl 0 hx
     obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero hk0
     subst hj
@@ -109,10 +114,8 @@ theorem maximal_ergodic
       omega
     have hS : birkhoffSum T f (j + 1) x = f x + birkhoffSum T f j (T x) :=
       birkhoffSum_succ_apply' T f j x
-    have hle : birkhoffSum T f j (T x) ≤ M n (T x) := by
-      rw [hM_pt n (T x)]
-      exact Finset.le_sup' (fun k => birkhoffSum T f k (T x)) hjmem
-    rw [hM_pt n x, hkeq, hS]
+    have hle : birkhoffSum T f j (T x) ≤ M n (T x) := hM_le n (T x) j hjmem
+    rw [hkeq, hS]
     gcongr
   have hper : ∀ n : ℕ, 0 ≤ ∫ x in {x | 0 < M n x}, f x ∂μ := by
     intro n
@@ -164,12 +167,10 @@ theorem maximal_ergodic
       intro y hy
       rw [Finset.mem_range] at hy ⊢
       omega
+    obtain ⟨k, hk, hkeq⟩ := hM_eq n x
     have hle : M n x ≤ M m x := by
-      rw [hM_pt n x]
-      obtain ⟨k, hk, hkeq⟩ := Finset.exists_mem_eq_sup' (hne n)
-        (fun k => birkhoffSum T f k x)
-      rw [hkeq, hM_pt m x]
-      exact Finset.le_sup' (fun k => birkhoffSum T f k x) (hsub hk)
+      rw [hkeq]
+      exact hM_le m x k (hsub hk)
     exact lt_of_lt_of_le hx hle
   have hmeas : ∀ n : ℕ, MeasurableSet ((fun n => {x : α | 0 < M n x}) n) :=
     fun n => measurableSet_lt measurable_const (hM_meas n)
@@ -178,16 +179,12 @@ theorem maximal_ergodic
     simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
     constructor
     · intro ⟨n, hn⟩
-      obtain ⟨k, hk, hkeq⟩ := Finset.exists_mem_eq_sup' (hne n)
-        (fun k => birkhoffSum T f k x)
-      rw [hM_pt n x] at hn
+      obtain ⟨k, hk, hkeq⟩ := hM_eq n x
       rw [hkeq] at hn
       exact ⟨k, hn⟩
     · intro ⟨n, hn⟩
       refine ⟨n, ?_⟩
-      rw [hM_pt n x]
-      exact lt_of_lt_of_le hn (Finset.le_sup' (fun k => birkhoffSum T f k x)
-        (Finset.mem_range.mpr (Nat.lt_succ_self n)))
+      exact lt_of_lt_of_le hn (hM_le n x n (Finset.mem_range.mpr (Nat.lt_succ_self n)))
   have hlim := tendsto_setIntegral_of_monotone (E := ℝ) (f := f)
     (fun n => hmeas n) hmono hfi.integrableOn
   rw [hunion] at hlim
@@ -472,46 +469,30 @@ private theorem upper_of_not_mem
     _ = (q : ℝ) := inv_mul_cancel_left₀ hnpos _
     _ < b := hq2
 
+/-- Let $\mu$ be a probability measure on a measurable space $\alpha$, let $T : \alpha \to \alpha$
+be ergodic with respect to $\mu$, and let $g : \alpha \to \mathbb{R}$ be measurable and
+$\mu$-integrable. Then for $\mu$-almost every $x \in \alpha$ and every rational number
+$r > \int g \, d\mu$, the point $x$ does not lie in the maximal divergence set of $T$, $g$
+and $r$. -/
+private theorem dick_ae_notMem
+    {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
+    {T : α → α} (hT : Ergodic T μ)
+    {g : α → ℝ} (hg : Measurable g) (hgi : Integrable g μ) :
+    ∀ᵐ x ∂μ, ∀ r : ℚ, (∫ y, g y ∂μ) < (r : ℝ) → x ∉ DickSet T g (r : ℝ) := by
+  rw [ae_all_iff]
+  intro r
+  by_cases h : (∫ y, g y ∂μ) < (r : ℝ)
+  · filter_upwards [measure_eq_zero_iff_ae_notMem.mp (dick_null hT hg hgi h)] with x hx
+    exact fun _ => hx
+  · exact Filter.Eventually.of_forall (fun x hr => absurd hr h)
+
 private theorem birkhoff_measurable
     {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
     {T : α → α} (hT : Ergodic T μ)
     {g : α → ℝ} (hg : Measurable g) (hgi : Integrable g μ) :
     ∀ᵐ x ∂μ, Filter.Tendsto (fun n => birkhoffAverage ℝ T g n x) Filter.atTop
       (nhds (∫ y, g y ∂μ)) := by
-  have hnullU : ∀ q : ℚ, μ (if (∫ y, g y ∂μ) < (q : ℝ) then DickSet T g (q : ℝ) else ∅) = 0 := by
-    intro q
-    by_cases h : (∫ y, g y ∂μ) < (q : ℝ)
-    · rw [ite_eq_left h]
-      exact dick_null hT hg hgi h
-    · rw [ite_eq_right h]
-      exact measure_empty
-  have hnullL : ∀ q : ℚ, μ (if (∫ y, -g y ∂μ) < (q : ℝ) then DickSet T (-g) (q : ℝ) else ∅) =
-      0 := by
-    intro q
-    by_cases h : (∫ y, -g y ∂μ) < (q : ℝ)
-    · rw [ite_eq_left h]
-      exact dick_null hT hg.neg hgi.neg h
-    · rw [ite_eq_right h]
-      exact measure_empty
-  have hU : ∀ᵐ x ∂μ, ∀ q : ℚ, x ∉ (if (∫ y, g y ∂μ) < (q : ℝ) then DickSet T g (q : ℝ) else ∅) := by
-    rw [ae_all_iff]
-    intro q
-    exact measure_eq_zero_iff_ae_notMem.mp (hnullU q)
-  have hL : ∀ᵐ x ∂μ, ∀ q : ℚ, x ∉
-      (if (∫ y, -g y ∂μ) < (q : ℝ) then DickSet T (-g) (q : ℝ) else ∅) := by
-    rw [ae_all_iff]
-    intro q
-    exact measure_eq_zero_iff_ae_notMem.mp (hnullL q)
-  filter_upwards [hU.and hL] with x hx
-  obtain ⟨hxU, hxL⟩ := hx
-  have hxU' : ∀ r : ℚ, (∫ y, g y ∂μ) < (r : ℝ) → x ∉ DickSet T g (r : ℝ) := by
-    intro r hr
-    have h := hxU r
-    rwa [ite_eq_left hr] at h
-  have hxL' : ∀ r : ℚ, (∫ y, -g y ∂μ) < (r : ℝ) → x ∉ DickSet T (-g) (r : ℝ) := by
-    intro r hr
-    have h := hxL r
-    rwa [ite_eq_left hr] at h
+  filter_upwards [dick_ae_notMem hT hg hgi, dick_ae_notMem hT hg.neg hgi.neg] with x hxU' hxL'
   rw [tendsto_order]
   constructor
   · intro a ha

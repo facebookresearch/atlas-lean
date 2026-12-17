@@ -84,12 +84,14 @@ theorem measurable_checkFunction (τ : unitInterval) : Measurable (checkFunction
   exact measurable_id.mul (measurable_const.sub
     (Measurable.ite measurableSet_Iio measurable_const measurable_const))
 
-/-- **Quantile regression loss.** For a quantile `τ ∈ [0, 1]` let `ρ_τ(u) = u (τ - δ_{u < 0})`
-for `u ∈ ℝ`, where `δ_{u < 0}` is `1` if `u < 0` and `0` otherwise. For a probability distribution
-`Z` on `ℝ` and `θ ∈ ℝ`, the quantile regression loss is the Bochner integral
-`𝓛^τ_QR(θ) = ∫ ρ_τ(z - θ) dZ(z)`, which is `0` when `z ↦ ρ_τ(z - θ)` is not `Z`-integrable. When
-`Z` has finite first moment, `𝔼_{Ẑ ∼ Z}[|Ẑ|] < ∞`, that function is `Z`-integrable and
-`𝓛^τ_QR(θ) = 𝔼_{Ẑ ∼ Z}[ρ_τ(Ẑ - θ)]`.
+/-- **Quantile regression loss.** For a quantile $\tau \in [0, 1]$ let
+$\rho_\tau(u) = u\,(\tau - \delta_{\{u < 0\}})$ for $u \in \mathbb{R}$, where
+$\delta_{\{u < 0\}}$ is $1$ if $u < 0$ and $0$ otherwise. For a probability distribution $Z$ on
+$\mathbb{R}$ and $\theta \in \mathbb{R}$, the quantile regression loss is the Bochner integral
+$\mathcal{L}^\tau_{\mathrm{QR}}(\theta) = \int \rho_\tau(z - \theta)\,dZ(z)$, which is $0$ when
+$z \mapsto \rho_\tau(z - \theta)$ is not $Z$-integrable. When $Z$ has finite first moment,
+$\mathbb{E}_{\hat Z \sim Z}[\lvert \hat Z \rvert] < \infty$, that function is $Z$-integrable and
+$\mathcal{L}^\tau_{\mathrm{QR}}(\theta) = \mathbb{E}_{\hat Z \sim Z}[\rho_\tau(\hat Z - \theta)]$.
 
 The quantile `τ` is a point of `unitInterval`, the function `ρ_τ` is `checkFunction τ`, and `Z`
 is a `ProbabilityMeasure ℝ`; the definition takes no hypothesis on `Z`. A finite first moment
@@ -280,12 +282,14 @@ private theorem mem_Ioo_of_right {τ τ' ω : ℝ} (hτ : τ ∈ Icc (0 : ℝ) 1
     (hω : ω ∈ Ioo ((τ + τ') / 2) τ') : ω ∈ Ioo (0 : ℝ) 1 :=
   ⟨by linarith [hω.1, hτ.1, hω.2], hω.2.trans_le hτ'.2⟩
 
-/-- **Quantile midpoints minimize the 1-Wasserstein error on an interval.** Let `F` be the
-cumulative distribution function of a probability distribution on `ℝ` with bounded first moment,
-let `F⁻¹` be its inverse, the quantile function, and let `τ, τ' ∈ [0, 1]` with `τ < τ'`. Then
-`F⁻¹((τ + τ')/2)` is a minimizer over `θ ∈ ℝ` of `∫_τ^{τ'} |F⁻¹(ω) - θ| dω`, and if `F⁻¹` is
-continuous at `(τ + τ')/2`, then `F⁻¹((τ + τ')/2)` is the unique minimizer. If `F` is continuous,
-the set of `θ ∈ ℝ` minimizing this integral is `{θ ∈ ℝ : F(θ) = (τ + τ')/2}`.
+/-- **Quantile midpoints minimize the 1-Wasserstein error on an interval.** Let $F$ be the
+cumulative distribution function of a probability distribution on $\mathbb{R}$ with bounded first
+moment, let $F^{-1}$ be its inverse, the quantile function, and let $\tau, \tau' \in [0, 1]$ with
+$\tau < \tau'$. Then $F^{-1}((\tau + \tau')/2)$ is a minimizer over $\theta \in \mathbb{R}$ of
+$\int_\tau^{\tau'} \bigl\lvert F^{-1}(\omega) - \theta \bigr\rvert \, d\omega$, and if $F^{-1}$ is
+continuous at $(\tau + \tau')/2$, then $F^{-1}((\tau + \tau')/2)$ is the unique minimizer. If $F$
+is continuous, the set of $\theta \in \mathbb{R}$ minimizing this integral is
+$\{\theta \in \mathbb{R} : F(\theta) = (\tau + \tau')/2\}$.
 
 The distribution is a measure `μ` with `IsProbabilityMeasure μ`, its cumulative distribution
 function is `cdf μ`, its quantile function is `cdfQuantile μ`, and the integral is the interval
@@ -343,24 +347,20 @@ theorem isMinOn_integral_abs_cdfQuantile_sub (hμ : Integrable id μ) {τ τ' : 
     intro hcont θ hθmin
     by_contra hne
     have hθ := isMinOn_univ_iff.1 hθmin θs
+    -- On an open interval `(l, u)` around `m`, `F⁻¹` is closer to `θs` than `θ` is.
+    obtain ⟨l, u, ⟨hl, hu⟩, hlu⟩ := mem_nhds_iff_exists_Ioo_subset.1
+      (hcont (Metric.ball_mem_nhds θs (abs_pos.2 (sub_ne_zero.2 hne))))
+    have hclose : ∀ ω ∈ Ioo l u, |cdfQuantile μ ω - θs| < |θ - θs| := fun ω hω => hlu hω
     rcases lt_or_gt_of_ne hne with hlt' | hgt
-    · obtain ⟨δ, hδ, hδ'⟩ := Metric.continuousAt_iff.1 hcont (θs - θ) (sub_pos.2 hlt')
-      refine absurd hθ (not_le.2 (hlt_of_lt θ hlt' ⟨max τ (m - δ / 2), le_max_left _ _,
-        max_lt (by linarith) (by linarith), fun ω hω => ?_⟩))
-      have hd : dist ω m < δ := by
-        rw [Real.dist_eq, abs_of_neg (by linarith [hω.2])]
-        linarith [le_max_right τ (m - δ / 2), hω.1]
-      have := hδ' hd
-      rw [Real.dist_eq] at this
+    · refine absurd hθ (not_le.2 (hlt_of_lt θ hlt' ⟨max τ l, le_max_left _ _,
+        max_lt (by linarith) hl, fun ω hω => ?_⟩))
+      have := hclose ω ⟨(le_max_right _ _).trans_lt hω.1, hω.2.trans hu⟩
+      rw [abs_of_neg (sub_neg.2 hlt')] at this
       linarith [neg_abs_le (cdfQuantile μ ω - θs)]
-    · obtain ⟨δ, hδ, hδ'⟩ := Metric.continuousAt_iff.1 hcont (θ - θs) (sub_pos.2 hgt)
-      refine absurd hθ (not_le.2 (hlt_of_gt θ hgt ⟨min τ' (m + δ / 2),
-        lt_min (by linarith) (by linarith), min_le_left _ _, fun ω hω => ?_⟩))
-      have hd : dist ω m < δ := by
-        rw [Real.dist_eq, abs_of_pos (by linarith [hω.1])]
-        linarith [min_le_right τ' (m + δ / 2), hω.2]
-      have := hδ' hd
-      rw [Real.dist_eq] at this
+    · refine absurd hθ (not_le.2 (hlt_of_gt θ hgt ⟨min τ' u,
+        lt_min (by linarith) hu, min_le_left _ _, fun ω hω => ?_⟩))
+      have := hclose ω ⟨hl.trans hω.1, hω.2.trans_le (min_le_right _ _)⟩
+      rw [abs_of_pos (sub_pos.2 hgt)] at this
       linarith [le_abs_self (cdfQuantile μ ω - θs)]
   · -- The set of minimizers when the cumulative distribution function is continuous.
     intro hF

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Convex.Uniform
+public import Mathlib.Analysis.Normed.Module.Dual
 import MathlibExt.Analysis.FunctionalAnalysis.MilmanPettis
 import MathlibExt.Analysis.FunctionalAnalysis.EberleinSmulian
 import Mathlib.Analysis.LocallyConvex.WeakSpace
@@ -464,8 +465,15 @@ private theorem bsak_exists_isCompact_weakSpace_superset_closedBall
     rw [← hTΨ]
     exact Set.mem_image_of_mem _ hmem
 
-/-- Bounded sequences have weakly convergent subsequences. -/
-private theorem bsak_exists_subseq_weak_tendsto
+namespace MathlibExt.Analysis.FunctionalAnalysis.BanachSaksWanted
+
+/-- **Bounded sequences in a uniformly convex Banach space have weakly convergent subsequences.**
+Let $E$ be a uniformly convex real Banach space and let $\|x_n\|\le M$ for every $n$. Then there
+are a subsequence $(x_{\varphi(j)})$ and a point $y\in E$ such that $f(x_{\varphi(j)})\to f(y)$
+for every continuous linear functional $f$ on $E$.
+
+Source: proved here. -/
+public theorem exists_subseq_tendsto_real_dual_of_norm_le
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [UniformConvexSpace E] [CompleteSpace E]
     {x : ℕ → E} {M : ℝ} (hx : ∀ n, ‖x n‖ ≤ M) :
@@ -485,6 +493,8 @@ private theorem bsak_exists_subseq_weak_tendsto
     WeakBilin.eval_continuous _ f
   have hcomp := (hcont.tendsto a).comp hlim
   exact hcomp
+
+end MathlibExt.Analysis.FunctionalAnalysis.BanachSaksWanted
 
 /-- Kakutani extraction: weak convergence implies Cesàro-norm convergence
 along a further subsequence. -/
@@ -593,7 +603,7 @@ public theorem banach_saks
       := by
   obtain ⟨M, hM⟩ := hx.exists_norm_le
   have hb : ∀ n, ‖x n‖ ≤ M := fun n => hM (x n) ⟨n, rfl⟩
-  obtain ⟨φ₁, hφ₁, y, hlim⟩ := bsak_exists_subseq_weak_tendsto (E := E) hb
+  obtain ⟨φ₁, hφ₁, y, hlim⟩ := exists_subseq_tendsto_real_dual_of_norm_le (E := E) hb
   obtain ⟨φ₂, hφ₂, hces⟩ :=
     bsak_kakutani_cesaro_of_weak_tendsto (fun n => hb (φ₁ n)) hlim
   exact ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, y, hces⟩

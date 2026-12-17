@@ -10,7 +10,7 @@ In general $I_x + I_y - I_z = 2\int z^2\,d\mu \ge 0$. Hence $I_z = I_x + I_y$ if
 
 ## Remarks
 
-D. Tong, *Dynamics and Relativity*, §5.4.2 ("A Disc"), computes (paraphrased) the moments of inertia of a uniform disc of radius $a$ and mass $M = \pi\rho a^2$: $\tfrac12 Ma^2$ about the axis through its centre perpendicular to the disc, and $\tfrac14 Ma^2$ about an axis through its centre in the plane of the disc.
+The source's claims beyond the statement above. Tong, §5.4.2 (pp. 82–85), “A Disc”: a uniform disc of radius $a$ has mass $M = \pi\rho a^2$; about the axis through its centre perpendicular to its plane its moment of inertia equals $\frac{1}{2}Ma^2$, and about an axis lying in the disc's plane and passing its centre it equals $\frac{1}{4}Ma^2$.
 
 ## Sources
 

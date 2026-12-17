@@ -22,7 +22,7 @@ $$\mathcal R_0=\frac{\Lambda\beta\,(\delta\upsilon+1-\upsilon)}{\mu(\mu+\mu'+\al
 
 ## Remarks
 
-The source takes $\delta\in[0,1]$ and $\upsilon\in[0,1]$, written $v$ there (Section 2). It states Theorem 3 as "The model (2) has a unique positive endemic equilibrium $\mathbf e^{(1)} = (S^{(1)}, I_1^{(1)}, S_1^{(1)}, I_2^{(1)})$, where …, and $I^{(1)} = I_1^{(1)} + I_2^{(1)} > 0$, if and only if $\mathcal R_0 > 1$", and before it, for $\mathcal R_0 = 1$, concludes from "$I = 0$ or $I = -\mathcal B/\mathcal A < 0$" that "no positive endemic equilibria exist" (Section 3.2).
+The source takes $\delta\in[0,1]$ and $\upsilon\in[0,1]$, written $v$ there (Section 2). Its Theorem 3 states that model (2) has exactly one positive endemic equilibrium $\mathbf e^{(1)} = (S^{(1)}, I_1^{(1)}, S_1^{(1)}, I_2^{(1)})$, with the components it gives there and $I^{(1)} = I_1^{(1)} + I_2^{(1)} > 0$, precisely when $\mathcal R_0 > 1$; before it, for $\mathcal R_0 = 1$, it infers from $I = 0$ or $I = -\mathcal B/\mathcal A < 0$ that there is no positive endemic equilibrium (Section 3.2).
 
 ## Proof sketch
 

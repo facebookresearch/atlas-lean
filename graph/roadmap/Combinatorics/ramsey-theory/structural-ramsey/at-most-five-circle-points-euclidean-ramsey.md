@@ -19,5 +19,5 @@ Separate the one- and two-point boundary cases from the rank theorem for full pl
 
 ## Sources
 
-- [Comparator statement: `OAI.EuclideanRamsey.CircleConsequence.at_most_five_circle_points_ramsey`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamseyCircle.lean#L20-L25)
+- [Claimed statement: `OAI.EuclideanRamsey.CircleConsequence.at_most_five_circle_points_ramsey`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamseyCircle.lean#L20-L25)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md)

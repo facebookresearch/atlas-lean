@@ -16,6 +16,6 @@ Define the edge-labelled cut bridge and separate the uniform thinning estimate f
 
 ## Sources
 
-- [Comparator statement: `OAI.StrongThinTree.strongThinTree`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/StrongThinTree.lean#L38-L40)
+- [Claimed statement: `OAI.StrongThinTree.strongThinTree`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/StrongThinTree.lean#L38-L40)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/174.md)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ThinTrees/Main.lean)
