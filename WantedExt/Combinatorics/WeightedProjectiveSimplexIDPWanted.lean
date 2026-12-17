@@ -17,6 +17,7 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexEhrhart
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexFiniteMultiplicity
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexGeometricFactorization
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexHStar
+public import MathlibExt.Combinatorics.WeightedSimplexStabilizedCoefficients
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDP
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexOneSupported
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive
@@ -62,22 +63,6 @@ open Filter
 @[expose] public section
 
 /-! ## Basic geometric and enumerative definitions -/
-
-/-- **$h^*$-unimodal polytopes.** Let $P \subseteq \mathbb{R}^n$, with coordinates indexed by a
-finite set of size $n$, and let $L_P(t)$ be the number of lattice points of the dilate
-$tP = \{t y : y \in P\}$ (taken to be $0$ if there are infinitely many). Then $P$ is
-$h^*$-unimodal when there is a unimodal polynomial $h \in \mathbb{Z}[z]$ with
-$$\Big(\sum_{t \ge 0} L_P(t)\, z^t\Big) (1 - z)^{n+1} = h(z)$$
-as formal power series, that is, an $h^*$-polynomial of $P$ that is unimodal.
-
-The identity determines $h$, so this says that the $h^*$-polynomial of $P$ exists and is unimodal;
-it is not built from the explicit formula for weighted simplices.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 2. -/
-public def IsHStarUnimodal {ι : Type*} [Fintype ι] (P : Set (ι → ℝ)) : Prop :=
-  ∃ h : Polynomial ℤ, IsHStarPolynomial P h ∧ IsUnimodal h
 
 /-! ## Weight and support notation -/
 
@@ -205,31 +190,6 @@ public theorem_wanted first_seven_three_supported_families_are_idp (x : Fin 3 �
     HasIDP (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x))
 
 /-! ## Reflexive stabilizations and Theorems 10--13 -/
-
-/-- **Large reflexive stabilizations of weights at least $2$ with lcm at least $3$ are not
-$h^\ast$-unimodal.** Let $q = (q_1, \dots, q_n)$ be a list of natural numbers with $q_i \ge 2$
-for every $i$ and $\operatorname{lcm}(q) \ge 3$. For $m \in \mathbb{N}$ let
-$\operatorname{rs}(q, m)$ be the $m$th reflexive stabilization of $q$, let
-$\Delta_{(1,\operatorname{rs}(q,m))}$ be its weighted projective space simplex, and let
-$h_m \in \mathbb{Z}[z]$ be the $h^\ast$ formula of $\operatorname{rs}(q, m)$. Then for all
-sufficiently large $m$, the simplex $\Delta_{(1,\operatorname{rs}(q,m))}$ is not
-$h^\ast$-unimodal, and the coefficient of $z^k$ in $h_m$ is $1$ or $2$ for every $k$ with
-$0 \le k \le \deg h_m$.
-
-The hypothesis $\operatorname{lcm}(q) \ge 3$ is the journal version's. The arXiv version omits
-it, and then $q = (2)$ is a counterexample: its stabilizations have $h^\ast$-vector
-$(1, \dots, 1, 2, 1, \dots, 1)$, which is unimodal.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 11. -/
-public theorem_wanted stabilization_eventually_not_unimodal_coefficients_one_or_two
-    (q : List ℕ) (hq : ∀ a ∈ q, 2 ≤ a) (hlcm : 3 ≤ weightLcm q) :
-    ∀ᶠ m in atTop,
-      ¬IsHStarUnimodal (weightedSimplexList (reflexiveStabilizationAt q m)) ∧
-      ∀ k : ℕ, k ≤ (hStarFormula (reflexiveStabilizationAt q m)).natDegree →
-        (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 1 ∨
-          (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 2
 
 /-- **Example of support expansion.** Expanding the support values $r = (1, 3)$ with
 multiplicities $x = (2, 1)$, that is, taking $2$ copies of $1$ followed by $1$ copy of $3$,
