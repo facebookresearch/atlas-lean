@@ -22,7 +22,7 @@ $\{1, \dots, m\}$, and drawings of a graph in the plane.
 
 ## References
 
-* M. J. S. Dewar and H. C. Longuet-Higgins, [*The correspondence between the resonance and molecular orbital theories*, Proc. R. Soc. Lond. A 214(1119) (1952) 482–493](https://doi.org/10.1098/rspa.1952.0184) (not read; unverified)
+* [I. Gutman and N. Trinajstić, *Graph theory and molecular orbitals. VIII. Kekulé structures and permutations*, Croat. Chem. Acta 45(4) (1973) 539–545 (pp. 540–542, Eqs. (3), (4), (9) and (12))](https://hrcak.srce.hr/file/290240#page=2)
 -/
 
 @[expose] public section
@@ -37,7 +37,11 @@ $i$. When $G$ is bipartite with these parts, such permutations correspond to the
 (Kekulé structures) $\{u_i w_{\sigma(i)}\}$, and the counts for $s = 1$ and $s = -1$ are the
 numbers $K_+$ and $K_-$ of perfect matchings of each parity.
 
-Source: M. J. S. Dewar and H. C. Longuet-Higgins, [*The correspondence between the resonance and molecular orbital theories*, Proc. R. Soc. Lond. A 214(1119) (1952) 482–493](https://doi.org/10.1098/rspa.1952.0184) (not read; unverified). -/
+Source: M. J. S. Dewar and H. C. Longuet-Higgins (Proc. R. Soc. Lond. A 214, 1952), as cited in
+[I. Gutman and N. Trinajstić, *Graph theory and molecular orbitals. VIII. Kekulé structures and permutations*, Croat. Chem. Acta 45(4) (1973) 539–545 (pp. 541–542, Eqs. (4), (9) and (12))](https://hrcak.srce.hr/file/290240#page=3),
+where each Kekulé structure of an alternant hydrocarbon is a permutation of the $N/2$ starred
+atoms and has a parity $\pm 1$, $K_+$ and $K_-$ being the numbers of each parity; the count through
+permutations of $\{1, \dots, m\}$ under fixed labelings is set up here. -/
 def kekuleSignCount {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     {S : Finset V} {m : ℕ} (ePos : Fin m ≃ {v // v ∈ S}) (eNeg : Fin m ≃ {v // v ∉ S}) (s : ℤˣ) :
     ℕ :=

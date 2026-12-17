@@ -46,7 +46,14 @@ $\varepsilon_r = 1$ for $r \in S$ and $\varepsilon_r = -1$ otherwise. Then:
 In the Hückel model this pairs the level $\alpha + \lambda\beta$ with $\alpha - \lambda\beta$, the
 paired orbital having the same coefficients up to sign. The graph with no vertices is included.
 
-Source: C. A. Coulson and G. S. Rushbrooke, [*Note on the method of molecular orbitals*, Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 193–200](https://doi.org/10.1017/s0305004100017163) (not read; unverified). -/
+Sources: C. A. Coulson and G. S. Rushbrooke (Proc. Cambridge Philos. Soc. 36, 1940), as cited in
+[I. Gutman and B. Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22), Mathematical Institute SANU, Belgrade, 2011, 137–154 (§1, p. 139, Eq. (1))](https://turing.mi.sanu.ac.rs/projects/ZbR14-22.pdf#page=139),
+for the pairing $\lambda_j = -\lambda_{n-j+1}$ of the eigenvalues of a bipartite graph;
+[E. H. Lieb, M. Loss and R. J. McCann, *Uniform density theorem for the Hubbard model*, arXiv:cond-mat/9304015v1, 1993 (p. 3)](https://arxiv.org/pdf/cond-mat/9304015v1#page=3),
+for the eigenvector $(f, -g)$ of eigenvalue $-\lambda$ paired with an eigenvector $(f, g)$ of
+eigenvalue $\lambda$ split along the two parts; and
+[A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§3.4, Proposition 3.4.1(i), p. 38)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=48),
+for the equal multiplicities of $\lambda$ and $-\lambda$. -/
 public theorem_wanted coulsonRushbrooke_pairing {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Set V) :
     G.IsBipartiteWith S Sᶜ →
@@ -72,7 +79,10 @@ electron in each orbital of the chosen basis of the nonbonding space, and its an
 empty. Then $\sum_i n_i = n$, and the charge density $q_r = \sum_i n_i U_{ri}^2$ equals $1$ at
 every vertex $r$.
 
-Source: C. A. Coulson and G. S. Rushbrooke, [*Note on the method of molecular orbitals*, Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 193–200](https://doi.org/10.1017/s0305004100017163) (not read; unverified). -/
+Source: C. A. Coulson and G. S. Rushbrooke (Proc. Cambridge Philos. Soc. 36, 1940), as cited in
+[E. H. Lieb, M. Loss and R. J. McCann, *Uniform density theorem for the Hubbard model*, arXiv:cond-mat/9304015v1, 1993 (pp. 2 and 4–5, Eq. (1))](https://arxiv.org/pdf/cond-mat/9304015v1#page=2),
+where, for a bipartite hopping matrix with half-filled band and weight $\tfrac12$ on the zero
+modes, the density of each spin equals $\tfrac12$ at every site. -/
 public theorem_wanted coulsonRushbrooke_uniformCharge {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Set V) (U : Matrix V V ℝ) (μ : V → ℝ) :
     G.IsBipartiteWith S Sᶜ → IsOrthonormalEigendecomposition (G.adjMatrix ℝ) U μ →
@@ -84,11 +94,11 @@ spectrum is symmetric about $0$ with multiplicities (for every real $\lambda$, t
 equal to $\lambda$ and those equal to $-\lambda$ are equally many) is bipartite: some set $S$ of
 vertices and its complement form a bipartition.
 
-Sources: H. Sachs, [*Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964) 119–134 (§II.4, pp. 123–124)](https://publi.math.unideb.hu/paper/2926/download/10_5486_PMD_1964_11_1-4_15.pdf#page=5):
+Sources: [A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§3.4, Proposition 3.4.1(i), p. 38)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=48):
+a graph is bipartite if and only if, for each eigenvalue $\theta$, also $-\theta$ is an eigenvalue
+with the same multiplicity; and [H. Sachs, *Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964) 119–134 (§II.4, pp. 123–124)](https://publi.math.unideb.hu/paper/2926/download/10_5486_PMD_1964_11_1-4_15.pdf#page=5):
 a graph has no cycle of odd length if and only if every coefficient $a_k$ of $x^{n-k}$ in its
-characteristic polynomial with $k$ odd vanishes, and a spectrum symmetric about $0$ makes these
-coefficients vanish (derived here);
-C. A. Coulson and G. S. Rushbrooke, [*Note on the method of molecular orbitals*, Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 193–200](https://doi.org/10.1017/s0305004100017163) (not read; unverified). -/
+characteristic polynomial with $k$ odd vanishes. -/
 public theorem_wanted coulsonRushbrooke_converse {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     (∀ lam : ℝ, (Finset.univ.filter fun v => adjEigenvalues G v = lam).card =

@@ -36,8 +36,11 @@ characteristic polynomial. For every integer $k \ge 1$ there is $N$ such that
 $k\,(|\mathcal T_n| - |\mathcal C_n|) < |\mathcal T_n|$ for all $n \ge N$. Equivalently, the
 proportion $|\mathcal C_n| / |\mathcal T_n|$ tends to $1$ as $n \to \infty$.
 
-Source: A. J. Schwenk, *Almost all trees are cospectral*, in *New Directions in the Theory of
-Graphs* (F. Harary, ed.), Academic Press, 1973, pp. 275–307 (not read; unverified). -/
+Source: A. J. Schwenk (*Almost all trees are cospectral*, in *New Directions in the Theory of
+Graphs*, Academic Press, 1973), as cited in
+[A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§14.2.1, Lemma 14.2.1 and Theorem 14.2.2, p. 197)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=207),
+where Schwenk's construction of cospectral trees shows that almost no tree is determined by its
+adjacency spectrum. -/
 public theorem_wanted schwenk_almost_all_trees_cospectral :
     ∀ k : ℕ, 0 < k → ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
       k * (Nat.card (treeIsoClasses n) - Nat.card (cospectralTreeIsoClasses n)) <
@@ -47,8 +50,10 @@ public theorem_wanted schwenk_almost_all_trees_cospectral :
 both have characteristic polynomial $x^8 - 7x^6 + 9x^4$, and for $n \le 7$ no tree on $n$
 vertices has a non-isomorphic tree on the same vertices with the same characteristic polynomial.
 
-Source: A. J. Schwenk, *Almost all trees are cospectral*, in *New Directions in the Theory of
-Graphs* (F. Harary, ed.), Academic Press, 1973, pp. 275–307 (not read; unverified). -/
+Source: [A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§14.2.1, Lemma 14.2.1 and Fig. 14.1, p. 197)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=207),
+for Schwenk's construction of cospectral trees; the pair on $8$ vertices, its characteristic
+polynomial and the absence of such pairs on at most $7$ vertices are derived here by direct
+computation over the $1$, $1$, $2$, $3$, $6$, $11$ and $23$ trees on $2, \dots, 8$ vertices. -/
 public theorem_wanted smallest_cospectral_trees :
     (∃ T T' : SimpleGraph (Fin 8), T.IsTree ∧ T'.IsTree ∧ IsEmpty (T ≃g T') ∧
       finAdjCharpoly T = X ^ 8 - 7 * X ^ 6 + 9 * X ^ 4 ∧

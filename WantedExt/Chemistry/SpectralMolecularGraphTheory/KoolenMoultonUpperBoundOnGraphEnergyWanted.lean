@@ -33,7 +33,11 @@ holds if and only if every vertex of $G$ has degree $1$, or $G$ is complete, or 
 not complete and strongly regular of degree $d$ with every adjacency eigenvalue other than $d$ of
 absolute value $\sqrt{(2m - d^2)/(n - 1)}$.
 
-Source: J. H. Koolen and V. Moulton, [*Maximal energy graphs*, Adv. in Appl. Math. 26(1) (2001) 47–52](https://doi.org/10.1006/aama.2000.0705) (not read; unverified). -/
+Source: J. H. Koolen and V. Moulton (Adv. Appl. Math. 26, 2001), as cited in
+[A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§3.15, Exercise 9(i), pp. 64–65)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=74),
+as $E(G) \le \bar k + \sqrt{\bar k (n - \bar k)(n - 1)}$ for average degree $\bar k \ge 1$, with
+equality exactly for $\frac{n}{2} K_2$, $K_n$ and the strongly regular graphs with
+$\lambda = \mu = k(k - 1)/(n - 1)$; the case of equality in the form above is derived here. -/
 public theorem_wanted koolenMoulton_bound {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     Fintype.card V ≤ 2 * G.edgeFinset.card →
@@ -55,7 +59,10 @@ complete, or $G$ is not complete and strongly regular with parameters
 $\big(n, \frac{n + \sqrt{n}}{2}, \frac{n + 2\sqrt{n}}{4}, \frac{n + 2\sqrt{n}}{4}\big)$.
 A graph of the latter kind has $n = s^2$ for an even integer $s \ge 4$, so $n \ge 16$.
 
-Source: J. H. Koolen and V. Moulton, [*Maximal energy graphs*, Adv. in Appl. Math. 26(1) (2001) 47–52](https://doi.org/10.1006/aama.2000.0705) (not read; unverified). -/
+Source: J. H. Koolen and V. Moulton (Adv. Appl. Math. 26, 2001), as cited in
+[A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§3.15, Exercise 9(ii), p. 65)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=75),
+with equality for the strongly regular graphs with $k = (n + \sqrt{n})/2$ and
+$\lambda = \mu = (n + 2\sqrt{n})/4$; the case $K_4$ and the form $n = s^2$ are derived here. -/
 public theorem_wanted koolenMoulton_absolute_bound {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     0 < Fintype.card V →

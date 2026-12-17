@@ -38,7 +38,10 @@ when every bounded face (a bounded connected component of the complement of the 
 vertex points and edge arcs) has as frontier the union of the drawn arcs of the edges of some
 cycle of $G$ whose length is congruent to $2$ modulo $4$.
 
-Source: M. J. S. Dewar and H. C. Longuet-Higgins, [*The correspondence between the resonance and molecular orbital theories*, Proc. R. Soc. Lond. A 214(1119) (1952) 482–493](https://doi.org/10.1098/rspa.1952.0184) (not read; unverified). -/
+Source: [I. Gutman and N. Trinajstić, *Graph theory and molecular orbitals. VIII. Kekulé structures and permutations*, Croat. Chem. Acta 45(4) (1973) 539–545 (Theorem 3 and Eq. (15), pp. 543–544)](https://hrcak.srce.hr/file/290240#page=5):
+$(-1)^{N/2} \det A \le K^2$, with equality exactly when no superposition of two Kekulé
+structures contains a cycle whose length is divisible by $4$, which holds for benzenoid
+hydrocarbons; the face condition is a sufficient condition chosen here. -/
 def PlaneDrawing.BoundedFacesTwoModFour {V : Type*} {G : SimpleGraph V}
     (D : PlaneDrawing G) : Prop :=
   ∀ x : ℂ, x ∉ D.image → Bornology.IsBounded (connectedComponentIn D.imageᶜ x) →
@@ -50,7 +53,10 @@ def PlaneDrawing.BoundedFacesTwoModFour {V : Type*} {G : SimpleGraph V}
 with parts $S$ and its complement of different sizes, then its adjacency matrix $A$ has
 $\det A = 0$, and $G$ has no perfect matching.
 
-Source: M. J. S. Dewar and H. C. Longuet-Higgins, [*The correspondence between the resonance and molecular orbital theories*, Proc. R. Soc. Lond. A 214(1119) (1952) 482–493](https://doi.org/10.1098/rspa.1952.0184) (not read; unverified). -/
+Source: [I. Gutman and B. Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22), Mathematical Institute SANU, Belgrade, 2011, 137–154 (§3, Theorem 3 and Corollary 5, p. 143)](https://turing.mi.sanu.ac.rs/projects/ZbR14-22.pdf#page=143):
+a bipartite graph with parts $X$ and $Y$ has nullity at least $\big| |X| - |Y| \big|$, crediting
+H. C. Longuet-Higgins (J. Chem. Phys. 18, 1950) and D. M. Cvetković and I. Gutman (Mat. Vesnik 9,
+1972); the absence of a perfect matching is derived here. -/
 public theorem_wanted dewarLonguetHiggins_unbalanced {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) :
     G.IsBipartiteWith (S : Set V) (S : Set V)ᶜ → S.card ≠ Sᶜ.card →
@@ -65,7 +71,9 @@ perfect matchings (Kekulé structures) of $G$ is $K = K_+ + K_-$, and
 $\det A = (-1)^m (K_+ - K_-)^2$. In particular the algebraic structure count $|K_+ - K_-|$ is
 determined by $\det A$ and does not depend on the labelings.
 
-Source: M. J. S. Dewar and H. C. Longuet-Higgins, [*The correspondence between the resonance and molecular orbital theories*, Proc. R. Soc. Lond. A 214(1119) (1952) 482–493](https://doi.org/10.1098/rspa.1952.0184) (not read; unverified). -/
+Source: M. J. S. Dewar and H. C. Longuet-Higgins (Proc. R. Soc. Lond. A 214, 1952), as cited in
+[I. Gutman and N. Trinajstić, *Graph theory and molecular orbitals. VIII. Kekulé structures and permutations*, Croat. Chem. Acta 45(4) (1973) 539–545 (p. 542, Eqs. (9)–(12))](https://hrcak.srce.hr/file/290240#page=4),
+where $\det A = (-1)^{N/2} (K_+ - K_-)^2$ with $K_+ + K_- = K$. -/
 public theorem_wanted dewarLonguetHiggins_det {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (m : ℕ)
     (ePos : Fin m ≃ {v // v ∈ S}) (eNeg : Fin m ≃ {v // v ∉ S}) :
@@ -82,7 +90,10 @@ face has as frontier the drawn arcs of a cycle of length congruent to $2$ modulo
 $K_+ = 0$ or $K_- = 0$, $\det A = (-1)^m K^2$, and $\det A \ne 0$ if and only if $G$ has a perfect
 matching.
 
-Source: M. J. S. Dewar and H. C. Longuet-Higgins, [*The correspondence between the resonance and molecular orbital theories*, Proc. R. Soc. Lond. A 214(1119) (1952) 482–493](https://doi.org/10.1098/rspa.1952.0184) (not read; unverified). -/
+Source: [I. Gutman and N. Trinajstić, *Graph theory and molecular orbitals. VIII. Kekulé structures and permutations*, Croat. Chem. Acta 45(4) (1973) 539–545 (Theorem 3 and Eq. (15), pp. 543–544)](https://hrcak.srce.hr/file/290240#page=5):
+$(-1)^{N/2} \det A = K^2$ exactly when no superposition of two Kekulé structures contains a
+cycle whose length is divisible by $4$; the passage from the face condition to this criterion is
+derived here. -/
 public theorem_wanted dewarLonguetHiggins_plane {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (m : ℕ)
     (ePos : Fin m ≃ {v // v ∈ S}) (eNeg : Fin m ≃ {v // v ∉ S}) (D : PlaneDrawing G) :

@@ -39,9 +39,13 @@ on $n$ vertices, and write $E(\cdot)$ for graph energy. Then:
 
 Sources: I. Gutman, [*Acyclic systems with extremal Hückel π-electron energy*, Theor. Chim. Acta 45(2) (1977) 79–87 (abstract, p. 79; §1, p. 80)](https://doi.org/10.1007/bf00552542),
 for the minimum at the star and the maximum at the path among all trees;
-I. Gutman, [*Acyclic systems with extremal Hückel π-electron energy*, Theor. Chim. Acta 45(2) (1977) 79–87](https://doi.org/10.1007/bf00552542) (not read; unverified), for the
-equality cases and the two energies;
-I. Gutman and O. E. Polansky, [*Mathematical Concepts in Organic Chemistry*, Springer, 1986 (Ch. 12)](https://doi.org/10.1007/978-3-642-70982-1) (not read; unverified). -/
+[A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§5.7, Exercise 3, p. 89)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=99),
+for the strict inequalities $E(K_{1,n-1}) < E(T) < E(P_n)$ for every other tree $T$ on $n$
+vertices, which give the cases of equality; and
+[A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§1.4.2, p. 8; §1.4.4, p. 9)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=18),
+for the spectrum $\pm\sqrt{n - 1}$, $0^{n-2}$ of the star and the spectrum
+$2\cos(\pi j / (n + 1))$, $j = 1, \dots, n$, of the path, from which the two energies are derived
+here. -/
 public theorem_wanted gutman_tree_energy_extremality (n : ℕ)
     [DecidableRel (completeBipartiteGraph (Fin 1) (Fin (n - 1))).Adj]
     [DecidableRel (SimpleGraph.pathGraph n).Adj] :

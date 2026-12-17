@@ -28,6 +28,10 @@ below $\alpha$, $\lambda = 0$ a nonbonding level and $\lambda < 0$ an antibondin
 
 * [I. Gutman and O. E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986 (Ch. 5, Eqs. (1)–(7), p. 42; Ch. 12, §12.1, Eqs. (1)–(4), p. 135)](https://doi.org/10.1007/978-3-642-70982-1)
 * [X. Li, Y. Shi and I. Gutman, *Graph Energy*, Springer, 2012 (§1.1, pp. 1–2)](https://doi.org/10.1007/978-1-4614-4220-2)
+* [E. H. Lieb, M. Loss and R. J. McCann, *Uniform density theorem for the Hubbard model*, arXiv:cond-mat/9304015v1, 1993 (pp. 2–5, Eq. (1))](https://arxiv.org/abs/cond-mat/9304015v1)
+* [V. Gineityte, *Perturbational non-canonical theory of molecular orbitals and its applications*, arXiv:1803.03156v1, 2018 (§1, p. 5)](https://arxiv.org/abs/1803.03156v1)
+* [A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (pp. 533–536, Eqs. (10)–(14))](https://hrcak.srce.hr/file/261306)
+* [P. B. Karadakov and D. L. Cooper, *Does the electronic structure of Möbius annulenes follow Heilbronner's ideas?*, ChemPhysChem 19(23) (2018) 3186–3190 (accepted manuscript, p. 1 and Fig. 2)](https://livrepository.liverpool.ac.uk/3027468/1/sc-moebius.pdf)
 -/
 
 @[expose] public section
@@ -96,7 +100,11 @@ $2P_+ + P_0$, where $P_+$ and $P_0$ are the orthogonal projections onto the sums
 eigenspaces with positive and with zero eigenvalue; its diagonal entries are the
 $\pi$-electron charges $q_r$ and its off-diagonal entries the bond orders $p_{rs}$.
 
-Source: derived here. -/
+Source: [E. H. Lieb, M. Loss and R. J. McCann, *Uniform density theorem for the Hubbard model*, arXiv:cond-mat/9304015v1, 1993 (p. 4, Eq. (1))](https://arxiv.org/abs/cond-mat/9304015v1),
+whose ground-state density matrix of one spin gives weight $1$ to the occupied orbitals and
+$\tfrac12$ to a basis of the zero modes, so that this matrix is twice it for the hopping matrix
+$\beta A$ with $\beta < 0$; and [V. Gineityte, *Perturbational non-canonical theory of molecular orbitals and its applications*, arXiv:1803.03156v1, 2018 (§1, p. 5)](https://arxiv.org/abs/1803.03156v1),
+for the one-electron density matrix as the charge–bond-order matrix. -/
 noncomputable def chargeBondOrderMatrix {V : Type*} [Fintype V] [DecidableEq V]
     (U : Matrix V V ℝ) (μ : V → ℝ) : Matrix V V ℝ :=
   spectralCalculus U μ huckelOccupation
@@ -117,33 +125,43 @@ positions $(k, k + 1 \bmod N)$ and $(k + 1 \bmod N, k)$ equal $\sigma_k$, all ot
 $0$. For $N \ge 3$ these $2N$ positions are distinct and off the diagonal; for $N \le 2$, where
 two rules can name one position, the entry at $(r, s)$ with $s = r + 1 \bmod N$ is $\sigma_r$.
 
-Source: E. Heilbronner, [*Hückel molecular orbitals of Möbius-type conformations of annulenes*, Tetrahedron Lett. 5(29) (1964) 1923–1928](https://doi.org/10.1016/s0040-4039(01)89474-0) (not read; unverified). -/
+Source: [A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (p. 536, Eq. (10))](https://hrcak.srce.hr/file/261306#page=4),
+for the ring of $N$ atoms whose bond from atom $N - 1$ to atom $0$ has sign $-1$, crediting
+E. Heilbronner (Tetrahedron Lett., 1964); arbitrary bond signs are allowed here. -/
 def signedRingAdj (N : ℕ) (σ : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun r s =>
     if s.val = (r.val + 1) % N then σ r else if r.val = (s.val + 1) % N then σ s else 0
 
 /-- **Bond signs of the Hückel ring.** Every one of the $N$ bond signs equals $1$.
 
-Source: E. Heilbronner, [*Hückel molecular orbitals of Möbius-type conformations of annulenes*, Tetrahedron Lett. 5(29) (1964) 1923–1928](https://doi.org/10.1016/s0040-4039(01)89474-0) (not read; unverified). -/
+Source: [A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (p. 534; p. 536, Eq. (14))](https://hrcak.srce.hr/file/261306#page=2),
+for the Hückel ring, whose adjacency matrix is circulant. -/
 def huckelRingSign (N : ℕ) : Fin N → ℝ := fun _ => 1
 
 /-- **Bond signs of the Möbius ring.** The bond from atom $N - 1$ back to atom $0$ has sign $-1$
 and every other bond has sign $1$.
 
-Source: E. Heilbronner, [*Hückel molecular orbitals of Möbius-type conformations of annulenes*, Tetrahedron Lett. 5(29) (1964) 1923–1928](https://doi.org/10.1016/s0040-4039(01)89474-0) (not read; unverified). -/
+Source: E. Heilbronner (Tetrahedron Lett., 1964), as cited in
+[A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (p. 536, Eq. (10) and its footnote)](https://hrcak.srce.hr/file/261306#page=4),
+where the Möbius ring has a single resonance integral of sign $-1$, between atoms $1$ and $N$
+there. -/
 def mobiusRingSign (N : ℕ) : Fin N → ℝ := fun k => if k.val = N - 1 then -1 else 1
 
 /-- **Orbital energies of the Hückel ring.** The numbers $\alpha + 2\beta\cos(2\pi k / N)$ for
 $k = 0, \dots, N - 1$.
 
-Source: E. Heilbronner, [*Hückel molecular orbitals of Möbius-type conformations of annulenes*, Tetrahedron Lett. 5(29) (1964) 1923–1928](https://doi.org/10.1016/s0040-4039(01)89474-0) (not read; unverified). -/
+Source: [A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (p. 536, Eq. (14))](https://hrcak.srce.hr/file/261306#page=4)
+and [P. B. Karadakov and D. L. Cooper, *Does the electronic structure of Möbius annulenes follow Heilbronner's ideas?*, ChemPhysChem 19(23) (2018) 3186–3190 (accepted manuscript, p. 1 and Fig. 2)](https://livrepository.liverpool.ac.uk/3027468/1/sc-moebius.pdf). -/
 noncomputable def huckelRingEnergy (α β : ℝ) (N : ℕ) (k : Fin N) : ℝ :=
   α + 2 * β * Real.cos (2 * Real.pi * (k.val : ℝ) / (N : ℝ))
 
 /-- **Orbital energies of the Möbius ring.** The numbers $\alpha + 2\beta\cos((2k + 1)\pi / N)$
 for $k = 0, \dots, N - 1$.
 
-Source: E. Heilbronner, [*Hückel molecular orbitals of Möbius-type conformations of annulenes*, Tetrahedron Lett. 5(29) (1964) 1923–1928](https://doi.org/10.1016/s0040-4039(01)89474-0) (not read; unverified). -/
+Source: E. Heilbronner (Tetrahedron Lett., 1964), as cited in
+[A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (p. 536, Eqs. (12) and (13))](https://hrcak.srce.hr/file/261306#page=4),
+whose resonance integral $\beta'$ is written $\beta$ here, and
+[P. B. Karadakov and D. L. Cooper, *Does the electronic structure of Möbius annulenes follow Heilbronner's ideas?*, ChemPhysChem 19(23) (2018) 3186–3190 (accepted manuscript, p. 1 and Fig. 2)](https://livrepository.liverpool.ac.uk/3027468/1/sc-moebius.pdf). -/
 noncomputable def mobiusRingEnergy (α β : ℝ) (N : ℕ) (k : Fin N) : ℝ :=
   α + 2 * β * Real.cos ((2 * (k.val : ℝ) + 1) * Real.pi / (N : ℝ))
 

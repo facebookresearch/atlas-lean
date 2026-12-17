@@ -45,8 +45,12 @@ where a term with $\lambda_j = 0$ is taken to be $0$, also at $x = 0$. Then:
 
 The graph with no vertices is included.
 
-Sources: C. A. Coulson, [*On the calculation of the energy in unsaturated hydrocarbon molecules*, Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 201–203](https://doi.org/10.1017/s0305004100017175) (not read; unverified);
-I. Gutman and O. E. Polansky, [*Mathematical Concepts in Organic Chemistry*, Springer, 1986 (Ch. 12)](https://doi.org/10.1007/978-3-642-70982-1) (not read; unverified). -/
+Source: C. A. Coulson (Proc. Cambridge Philos. Soc. 36, 1940), as cited in
+[I. Gutman, *What chemists could not see without mathematics: dependence of total π-electron energy on molecular structure*, Xjenza 10 (2005) 3–7 (p. 4, Eq. (3))](http://staff.um.edu.mt/jgri1/xjenza/articles/10/10_003_gutman.pdf)
+and [A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§5.7, Exercise 3, p. 89)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=99),
+for
+$E(G) = \frac{1}{\pi} \int_{-\infty}^{\infty} \big(n - ix\,\varphi'(G, ix)/\varphi(G, ix)\big)\,dx$;
+the other items are derived here. -/
 public theorem_wanted coulson_integral_complex {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     (∀ x : ℝ, x ≠ 0 →
@@ -70,8 +74,10 @@ for real $x \ne 0$, and $g(0) = 2m$. Then $g$ is continuous on $\mathbb{R}$, so 
 expression above tends to $2m$ as $x \to 0$; $g$ is Lebesgue integrable on $\mathbb{R}$; and
 $E(G) = \frac{1}{2\pi} \int_{-\infty}^{\infty} g(x)\,dx$.
 
-Sources: C. A. Coulson, [*On the calculation of the energy in unsaturated hydrocarbon molecules*, Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 201–203](https://doi.org/10.1017/s0305004100017175) (not read; unverified);
-I. Gutman and O. E. Polansky, [*Mathematical Concepts in Organic Chemistry*, Springer, 1986 (Ch. 12)](https://doi.org/10.1007/978-3-642-70982-1) (not read; unverified). -/
+Source: [B. Huo, X. Li and Y. Shi, *Complete solution to a conjecture on the maximal energy of unicyclic graphs*, arXiv:1011.4658v1, 2010 (§1, p. 2)](https://arxiv.org/pdf/1011.4658v1#page=2),
+crediting I. Gutman and O. E. Polansky (*Mathematical Concepts in Organic Chemistry*, Springer,
+1986), for $E(G) = \frac{1}{2\pi} \int_{-\infty}^{\infty} g(x)\,dx$ with the sums running up to
+$\lfloor n/2 \rfloor$; the continuity at $0$ and the integrability are derived here. -/
 public theorem_wanted coulson_integral_real {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     Continuous (coulsonRealIntegrand G) ∧
