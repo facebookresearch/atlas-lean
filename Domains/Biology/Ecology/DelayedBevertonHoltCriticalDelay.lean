@@ -268,17 +268,25 @@ private theorem recMap_nonneg (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < 
   unfold recMap
   positivity
 
-private theorem solution_nonneg (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
-    (τ : ℕ) (hτ : 1 ≤ τ) (z : ℕ → ℝ) (hsol : IsSolution a b c τ z)
-    (hinit : ∀ i, i < τ → 0 ≤ z i) (t : ℕ) : 0 ≤ z t := by
+/-- Induction along the delayed recurrence: for `τ ≥ 1`, if a property `P` holds at
+the initial terms `z i` with `i < τ` of a solution `z`, and `P x` and `P y` imply
+`P (recMap a b c τ x y)`, then `P (z t)` holds for every `t`. -/
+private theorem solution_invariant (a b c : ℝ) (τ : ℕ) (hτ : 1 ≤ τ) (z : ℕ → ℝ)
+    (hsol : IsSolution a b c τ z) (P : ℝ → Prop) (hinit : ∀ i, i < τ → P (z i))
+    (hstep : ∀ x y, P x → P y → P (recMap a b c τ x y)) (t : ℕ) : P (z t) := by
   induction t using Nat.strong_induction_on with
   | ind t ih =>
       by_cases ht : t < τ
       · exact hinit t ht
       · have he : t = (t - τ) + τ := by omega
         rw [he, hsol]
-        exact recMap_nonneg a b c ha hb hc τ hτ _ _
-          (ih _ (by omega)) (ih _ (by omega))
+        exact hstep _ _ (ih (t - τ + τ - 1) (by omega)) (ih (t - τ) (by omega))
+
+private theorem solution_nonneg (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (τ : ℕ) (hτ : 1 ≤ τ) (z : ℕ → ℝ) (hsol : IsSolution a b c τ z)
+    (hinit : ∀ i, i < τ → 0 ≤ z i) (t : ℕ) : 0 ≤ z t :=
+  solution_invariant a b c τ hτ z hsol (fun v => 0 ≤ v) hinit
+    (fun x y hx hy => recMap_nonneg a b c ha hb hc τ hτ x y hx hy) t
 
 private theorem recMap_le_linear (a b c : ℝ) (hb : 0 < b) (hc : 0 < c)
     (τ : ℕ) (hτ : 1 ≤ τ) (haβ : a ≤ b * beta b τ)
@@ -304,18 +312,14 @@ private theorem extinction_bound (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0
     (τ : ℕ) (hτ : 1 ≤ τ) (haβ : a ≤ b * beta b τ) (z : ℕ → ℝ)
     (hsol : IsSolution a b c τ z) (hinit : ∀ i, i < τ → 0 ≤ z i)
     (B : ℝ) (hB : ∀ i, i < τ → z i < B) (t : ℕ) : z t < B := by
-  have hz := solution_nonneg a b c ha hb hc τ hτ z hsol hinit
-  induction t using Nat.strong_induction_on with
-  | ind t ih =>
-      by_cases ht : t < τ
-      · exact hB t ht
-      · have he : t = (t - τ) + τ := by omega
-        rw [he, hsol]
-        apply lt_of_le_of_lt (recMap_le_linear a b c hb hc τ hτ haβ _ _ (hz _) (hz _))
-        rw [div_lt_iff₀ (by linarith : 0 < 1 + b)]
-        have hprev := ih (t - τ + τ - 1) (by omega)
-        have hdelay := ih (t - τ) (by omega)
-        nlinarith
+  have hstep (x y : ℝ) (hx : 0 ≤ x ∧ x < B) (hy : 0 ≤ y ∧ y < B) :
+      0 ≤ recMap a b c τ x y ∧ recMap a b c τ x y < B := by
+    refine ⟨recMap_nonneg a b c ha hb hc τ hτ x y hx.1 hy.1, ?_⟩
+    apply lt_of_le_of_lt (recMap_le_linear a b c hb hc τ hτ haβ x y hx.1 hy.1)
+    rw [div_lt_iff₀ (by linarith : 0 < 1 + b)]
+    nlinarith [hx.2, hy.2]
+  exact (solution_invariant a b c τ hτ z hsol (fun v => 0 ≤ v ∧ v < B)
+    (fun i hi => ⟨hinit i hi, hB i hi⟩) hstep t).2
 
 private theorem extinction_stable (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (τ : ℕ) (hτ : 1 ≤ τ) (haβ : a ≤ b * beta b τ) : IsStable a b c τ 0 := by
@@ -506,19 +510,13 @@ private theorem positive_stable (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 
   have hd : 0 < d := lt_min hε hr
   refine ⟨d, hd, ?_⟩
   intro z hsol hinit hclose t
-  have hz := solution_nonneg a b c ha hb hc τ hτ z hsol hinit
-  have hbound (t : ℕ) : |z t - K| < d := by
-    induction t using Nat.strong_induction_on with
-    | ind t ih =>
-        by_cases ht : t < τ
-        · exact hclose t ht
-        · have he : t = t - τ + τ := by omega
-          rw [he, hsol]
-          have hx := ih (t - τ + τ - 1) (by omega)
-          have hy := ih (t - τ) (by omega)
-          exact positive_step_bound a b c hb hc τ hτ K _ _ d hK heq (hz _) (hz _) hd hx hy
-            (hrect _ _ (hx.trans_le (min_le_right _ _)) (hy.trans_le (min_le_right _ _)))
-  exact (hbound t).trans_le (min_le_left _ _)
+  have hstep (x y : ℝ) (hx : 0 ≤ x ∧ |x - K| < d) (hy : 0 ≤ y ∧ |y - K| < d) :
+      0 ≤ recMap a b c τ x y ∧ |recMap a b c τ x y - K| < d :=
+    ⟨recMap_nonneg a b c ha hb hc τ hτ x y hx.1 hy.1,
+      positive_step_bound a b c hb hc τ hτ K x y d hK heq hx.1 hy.1 hd hx.2 hy.2
+        (hrect x y (hx.2.trans_le (min_le_right _ _)) (hy.2.trans_le (min_le_right _ _)))⟩
+  exact (solution_invariant a b c τ hτ z hsol (fun v => 0 ≤ v ∧ |v - K| < d)
+    (fun i hi => ⟨hinit i hi, hclose i hi⟩) hstep t).2.trans_le (min_le_left _ _)
 
 private noncomputable def initialOrbit (a b c : ℝ) (τ : ℕ) (hτ : 1 ≤ τ)
     (η : ℝ) (n : ℕ) : ℝ :=
@@ -802,15 +800,9 @@ private theorem trapped_converges (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 
     (tendsto_nhds_unique hLoNext hLoMap) (tendsto_nhds_unique hUpNext hUpMap)
   rw [hLeq] at hLo
   rw [hUeq] at hUp
-  have hglobal (t : ℕ) : l ≤ z t ∧ z t ≤ u := by
-    induction t using Nat.strong_induction_on with
-    | ind t ih =>
-        by_cases ht : t < τ
-        · exact hinit t ht
-        · have he : t = t - τ + τ := by omega
-          rw [he, hsol]
-          exact htrap _ _ (ih _ (by omega)).1 (ih _ (by omega)).2
-            (ih _ (by omega)).1 (ih _ (by omega)).2
+  have hglobal (t : ℕ) : l ≤ z t ∧ z t ≤ u :=
+    solution_invariant a b c τ hτ z hsol (fun v => l ≤ v ∧ v ≤ u) hinit
+      (fun x y hx hy => htrap x y hx.1 hx.2 hy.1 hy.2) t
   have htail (n t : ℕ) (ht : n * τ ≤ t) : (p n).1 ≤ z t ∧ z t ≤ (p n).2 := by
     induction n generalizing t with
     | zero => exact hglobal t

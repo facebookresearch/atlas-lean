@@ -208,8 +208,8 @@ private theorem jacobian_apply [DecidableEq ι] (A : Matrix ι ι ℝ) (p : ι �
           - v ⬝ᵥ (fun j => ((A *ᵥ p) j : ℂ))
           - (fun k => (p k : ℂ)) ⬝ᵥ ((A.map (fun a : ℝ => (a : ℂ))) *ᵥ v))) := by
   have d1 : ∑ j, ((A i j : ℂ)) * v j
-      = ((((A.map (fun a : ℝ => (a : ℂ))) *ᵥ v)) i) := by
-    simp [Matrix.mulVec, dotProduct, Matrix.map_apply]
+      = ((((A.map (fun a : ℝ => (a : ℂ))) *ᵥ v)) i) :=
+    (mulVec_apply_eq_sum (A.map (fun a : ℝ => (a : ℂ))) v i).symm
   have d2 : ∑ j, (((A *ᵥ p) j : ℂ)) * v j
       = v ⬝ᵥ (fun j => ((A *ᵥ p) j : ℂ)) := by
     rw [dotProduct]
@@ -217,8 +217,8 @@ private theorem jacobian_apply [DecidableEq ι] (A : Matrix ι ι ℝ) (p : ι �
   have d3 : ∑ j, (((∑ k, p k * A k j : ℝ)) : ℂ) * v j
       = (fun k => (p k : ℂ)) ⬝ᵥ ((((A.map (fun a : ℝ => (a : ℂ))) *ᵥ v))) := by
     have w_eq : ∀ k, (((((A.map (fun a : ℝ => (a : ℂ))) *ᵥ v))) k)
-        = ∑ j, ((A k j : ℂ)) * v j := fun k => by
-      simp [Matrix.mulVec, dotProduct, Matrix.map_apply]
+        = ∑ j, ((A k j : ℂ)) * v j := fun k =>
+      mulVec_apply_eq_sum (A.map (fun a : ℝ => (a : ℂ))) v k
     have hcast : ∀ j, ((((∑ k, p k * A k j : ℝ))) : ℂ)
         = ∑ k, (p k : ℂ) * ((A k j : ℂ)) := fun j => by
       push_cast
@@ -241,8 +241,8 @@ private theorem jacobian_apply [DecidableEq ι] (A : Matrix ι ι ℝ) (p : ι �
     rw [jacobian_entry]
     by_cases hij : i = j <;> simp [hij]
   calc ((((replicatorJacobian A p).map (fun a : ℝ => (a : ℂ))) *ᵥ v) i)
-        = ∑ j, ((((replicatorJacobian A p) i j : ℝ)) : ℂ) * v j := by
-          simp [Matrix.mulVec, dotProduct, Matrix.map_apply]
+        = ∑ j, ((((replicatorJacobian A p) i j : ℝ)) : ℂ) * v j :=
+          mulVec_apply_eq_sum ((replicatorJacobian A p).map (fun a : ℝ => (a : ℂ))) v i
       _ = ∑ j, ((if i = j then (1 : ℂ) else 0)
             * ((((A *ᵥ p) i - p ⬝ᵥ A *ᵥ p : ℝ)) : ℂ) +
             (p i : ℂ) * (((A i j : ℂ)) - (((A *ᵥ p) j : ℂ))
@@ -332,22 +332,10 @@ private theorem star_sum_mul_re (A : Matrix ι ι ℝ) (v : ι → ℂ) :
         + (fun j => (v j).im) ⬝ᵥ A *ᵥ (fun j => (v j).im) := by
   have wre : ∀ i, ((((A.map (fun a : ℝ => (a : ℂ))) *ᵥ v)) i).re
       = ∑ j, A i j * (v j).re := fun i => by
-    have e : ((((A.map (fun a : ℝ => (a : ℂ))) *ᵥ v)) i)
-        = ∑ j, ((A i j : ℂ)) * v j := by
-      simp [Matrix.mulVec, dotProduct, Matrix.map_apply]
-    rw [e, Complex.re_sum]
-    apply Finset.sum_congr rfl
-    intro j _
-    simp [Complex.mul_re]
+    simp [mulVec_apply_eq_sum, Complex.re_sum]
   have wim : ∀ i, ((((A.map (fun a : ℝ => (a : ℂ))) *ᵥ v)) i).im
       = ∑ j, A i j * (v j).im := fun i => by
-    have e : ((((A.map (fun a : ℝ => (a : ℂ))) *ᵥ v)) i)
-        = ∑ j, ((A i j : ℂ)) * v j := by
-      simp [Matrix.mulVec, dotProduct, Matrix.map_apply]
-    rw [e, Complex.im_sum]
-    apply Finset.sum_congr rfl
-    intro j _
-    simp [Complex.mul_im]
+    simp [mulVec_apply_eq_sum, Complex.im_sum]
   have m : ∀ i, (star (v i) * ((((A.map (fun a : ℝ => (a : ℂ))) *ᵥ v)) i)).re
       = (v i).re * (((((A.map (fun a : ℝ => (a : ℂ))) *ᵥ v)) i)).re
         + (v i).im * (((((A.map (fun a : ℝ => (a : ℂ))) *ᵥ v)) i)).im := fun i => by

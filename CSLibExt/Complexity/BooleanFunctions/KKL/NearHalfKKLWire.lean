@@ -41,17 +41,18 @@ open ConfigSpace Function Finset StatMech StatMech.Sharpness StatMech.BeffaraDC
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
 theorem nhkw_nearHalf_kkl [Nonempty E] {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
-    (A : Set (ConfigSpace E)) [DecidablePred (· ∈ A)] :
+    (A : Set (ConfigSpace E)) :
     2 * (StatMech.prob p A * (1 - StatMech.prob p A)) * kklw_logMaxInfl p A ≤
       (1 + 2 * (1 - 4 * p * (1 - p)) * (ptn_sigma p) ^ 2 * kklw_logMaxInfl p A)
         * ∑ e, StatMech.BeffaraDC.influence p A e := by
+  classical
   have h := nhb_nearHalf_kkl hp0 hp1 (fun ω => decide (ω ∈ A))
   rw [kklw_decide_eq_indicator A] at h
   rw [kklw_var_eq, ← kklw_logMaxInfl, ← kklw_sum_influence_eq_totalInfl] at h
   exact h
 
 theorem nhkw_hinfl [Nonempty E]
-    (A : Set (ConfigSpace E)) [DecidablePred (· ∈ A)]
+    (A : Set (ConfigSpace E))
     {q v₀ L : ℝ} (hq1 : q ≤ 1) (hv0 : 0 < v₀) (hL : 0 < L)
     (hwindow : 2 * (q - 1 / 2) ^ 2 * L ≤ 1)
     (hvar : ∀ p ∈ interior (Set.Icc (1 / 2 : ℝ) q),
@@ -60,6 +61,7 @@ theorem nhkw_hinfl [Nonempty E]
       L ≤ kklw_logMaxInfl p A) :
     ∀ p ∈ interior (Set.Icc (1 / 2 : ℝ) q),
       v₀ * L ≤ ∑ e, StatMech.BeffaraDC.influence p A e := by
+  classical
   intro p hp
   have hp' : p ∈ Set.Ioo (1 / 2 : ℝ) q := by simpa [interior_Icc] using hp
   have hp0 : 0 < p := by linarith [hp'.1]
@@ -115,7 +117,7 @@ theorem nhkw_hinfl [Nonempty E]
 /-- The sharp-threshold wire: variance and log-max-influence lower bounds on a
 short window `[1/2, q]` force `prob q A ≥ 1/2 + v₀L(q - 1/2)`. -/
 theorem nhkw_sharpThreshold [Nonempty E]
-    (A : Set (ConfigSpace E)) [DecidablePred (· ∈ A)] (hA : IsIncreasing A)
+    (A : Set (ConfigSpace E)) (hA : IsIncreasing A)
     {q v₀ L : ℝ} (hq0 : (1 : ℝ) / 2 ≤ q) (hq1 : q ≤ 1)
     (hv0 : 0 < v₀) (hL : 0 < L)
     (hwindow : 2 * (q - 1 / 2) ^ 2 * L ≤ 1)
@@ -129,7 +131,7 @@ theorem nhkw_sharpThreshold [Nonempty E]
     (nhkw_hinfl A hq1 hv0 hL hwindow hvar hlog)
 
 theorem nhkw_sharpThreshold_admissible [Nonempty E]
-    (A : Set (ConfigSpace E)) [DecidablePred (· ∈ A)] (hA : IsIncreasing A)
+    (A : Set (ConfigSpace E)) (hA : IsIncreasing A)
     {v₀ L ε : ℝ} (hv0 : 0 < v₀) (hL : 0 < L)
     (hεhalf : ε < 1 / 2)
     (hq1 : 2 * (1 / 2 - ε) ≤ v₀ * L)
@@ -142,6 +144,7 @@ theorem nhkw_sharpThreshold_admissible [Nonempty E]
         (1 / 2 + (1 / 2 - ε) / (v₀ * L))),
       L ≤ kklw_logMaxInfl p A) :
     1 - ε ≤ StatMech.prob (1 / 2 + (1 / 2 - ε) / (v₀ * L)) A := by
+  classical
   let q : ℝ := 1 / 2 + (1 / 2 - ε) / (v₀ * L)
   have hvL : 0 < v₀ * L := mul_pos hv0 hL
   have ha : 0 < 1 / 2 - ε := by linarith
@@ -170,7 +173,7 @@ theorem nhkw_sharpThreshold_admissible [Nonempty E]
   linarith
 
 theorem nhkw_sharpThreshold_of_small_maxInfluence [Nonempty E]
-    (A : Set (ConfigSpace E)) [DecidablePred (· ∈ A)] (hA : IsIncreasing A)
+    (A : Set (ConfigSpace E)) (hA : IsIncreasing A)
     {q v₀ delta : ℝ} (hq0 : (1 : ℝ) / 2 <= q) (hq1 : q <= 1)
     (hv0 : 0 < v₀) (hdelta0 : 0 < delta) (hdelta1 : delta < 1)
     (hwindow : 2 * (q - 1 / 2) ^ 2 * Real.log (1 / delta) <= 1)
@@ -181,6 +184,7 @@ theorem nhkw_sharpThreshold_of_small_maxInfluence [Nonempty E]
       maxInfl (OSSS.bernoulliWeight p) (A.indicator (fun _ => (1 : ℝ))) <= delta) :
     1 / 2 + (v₀ * Real.log (1 / delta)) * (q - 1 / 2) <=
       StatMech.prob q A := by
+  classical
   have hL : 0 < Real.log (1 / delta) :=
     Real.log_pos (one_lt_one_div hdelta0 hdelta1)
   apply nhkw_sharpThreshold A hA hq0 hq1 hv0 hL hwindow hhalf hvar

@@ -150,28 +150,11 @@ lemma bpr_treeForestData_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hopen : (openSubgraph d ω).Adj z₀ z₁)
     (hno : ∀ x, x ∈ box d n → ¬ IsTrifurcation d ω x) :
     bpr_TreeForestData ω n := by
-  classical
-  have hzne : z₀ ≠ z₁ := (openSubgraph d ω).ne_of_adj hopen
-  refine ⟨Fin 2, inferInstance, inferInstance, Flc2Witness.pathG, inferInstance,
-    (fun v => if v = 0 then z₀ else z₁), (fun _ => (0 : Fin 2)), (fun _ _ => (0 : Fin 2)),
-    (fun v => if v = 0 then z₀ else z₁), Flc2Witness.pathG_isTree, by decide, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_⟩
-  · intro u v huv
-    have h01 : (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) := by
-      revert huv; fin_cases u <;> fin_cases v <;> simp_all
-    rcases h01 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · simpa using hopen
-    · simpa using hopen.symm
-  · intro u v huv
-    fin_cases u <;> fin_cases v <;> simp_all
-  · intro x hxbox htri; exact absurd htri (hno x hxbox)
-  · intro x hxbox htri; exact absurd htri (hno x hxbox)
-  · intro x hxbox htri; exact absurd htri (hno x hxbox)
-  · intro v _; fin_cases v
-    · simpa using hz₀
-    · simpa using hz₁
-  · intro u hu v hv huv
-    fin_cases u <;> fin_cases v <;> simp_all
+  obtain ⟨W, _, _, G, _, π, ιT, -, lamL, hTree, hWcard, hπ, hπinj, hπιT, hιinj, -, hlammap,
+    hlaminj⟩ := slh_treeForestData_of_noTrif ω n hz₀ hz₁ hopen hno
+  exact ⟨W, inferInstance, inferInstance, G, inferInstance, π, ιT, fun x _ => ιT x, lamL, hTree,
+    hWcard, hπ, hπinj, hπιT, hιinj, fun x hxbox htri => absurd htri (hno x hxbox), hlammap,
+    hlaminj⟩
 
 open Classical in
 lemma bpr_treeForestData_star (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)

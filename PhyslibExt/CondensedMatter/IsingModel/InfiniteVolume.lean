@@ -148,13 +148,9 @@ noncomputable def fvWeight (η : ConfigSpace (Site d)) (n : ℕ)
     (B : Finset (Sym2 (Site d))) (β h : ℝ) (τ : {x // x ∈ box d n} → Bool) : ℝ :=
   Real.exp (-β * fvEnergy η n B h τ)
 
-lemma fvWeight_pos (η : ConfigSpace (Site d)) (n : ℕ)
-    (B : Finset (Sym2 (Site d))) (β h : ℝ) (τ : {x // x ∈ box d n} → Bool) :
-    0 < fvWeight η n B β h τ := Real.exp_pos _
-
 lemma fvWeight_nonneg (η : ConfigSpace (Site d)) (n : ℕ)
     (B : Finset (Sym2 (Site d))) (β h : ℝ) (τ : {x // x ∈ box d n} → Bool) :
-    0 ≤ fvWeight η n B β h τ := (fvWeight_pos η n B β h τ).le
+    0 ≤ fvWeight η n B β h τ := (Real.exp_pos _).le
 
 /-- The finite-volume partition function with boundary condition `η`. -/
 noncomputable def fvZ (η : ConfigSpace (Site d)) (n : ℕ)
@@ -165,7 +161,7 @@ lemma fvZ_pos (η : ConfigSpace (Site d)) (n : ℕ)
     (B : Finset (Sym2 (Site d))) (β h : ℝ) : 0 < fvZ η n B β h := by
   unfold fvZ
   apply Finset.sum_pos
-  · intro τ _; exact fvWeight_pos η n B β h τ
+  · intro _ _; exact Real.exp_pos _
   · exact Finset.univ_nonempty
 
 lemma fvZ_ne_zero (η : ConfigSpace (Site d)) (n : ℕ)

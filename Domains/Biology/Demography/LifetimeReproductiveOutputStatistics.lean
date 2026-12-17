@@ -28,7 +28,8 @@ $(\rho_3 - 3\rho_2\rho_1 + 2\rho_1^3)V^{-3/2}$ at a state with positive variance
 
 The theorem keeps the full name, statement and docstring it had as a wanted statement in
 `WantedExt.Biology.LifetimeReproductiveOutputWanted` (`WantedExt/README.md`), so it is declared in
-that namespace; the wanted module keeps the statement on $R_0$. The theorem
+that namespace, as is the statement on $R_0$ in
+`Domains.Biology.Demography.LifetimeReproductiveOutputR0`. The theorem
 `lifetime_reproductive_output_moments` makes $L$, $L^2$ and $L^3$ integrable. The variance is then
 Mathlib's `variance_eq_sub`, the third central moment expands by linearity of the integral, and
 $V^{-3/2} = (V^{3/2})^{-1}$ for $V > 0$. The proofs are derived here.

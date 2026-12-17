@@ -173,22 +173,8 @@ private theorem r_self_coord {n : ℕ} (hn : n ≠ 0) : ((r n : E) : ℕ → ℝ
 
 private theorem w_eq {n : ℕ} (hn : n ≠ 0) : w n = -(n : ℝ)⁻¹ := by simp [w, hn]
 
-/-- `B (r n) (r n) = -n`. -/
-private theorem B_r_r {n : ℕ} (hn : n ≠ 0) : B (r n) (r n) = -(n : ℝ) := by
-  have hvan : ∀ k : ℕ, k ≠ n →
-      w k * (((r n : E) : ℕ → ℝ) k * ((r n : E) : ℕ → ℝ) k) = 0 := by
-    intro k hk
-    by_cases hk0 : k = 0
-    · subst hk0
-      simp [w]
-    · simp [r_coord hk0 hk]
-  rw [B_apply, tsum_eq_single n hvan, r_self_coord hn, w_eq hn]
-  have hnR : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn
-  calc (-(n : ℝ)⁻¹) * ((n : ℝ) * (n : ℝ)) = -(((n : ℝ)⁻¹ * (n : ℝ)) * (n : ℝ)) := by ring
-    _ = -(n : ℝ) := by rw [inv_mul_cancel₀ hnR, one_mul]
-
-/-- `B (r n) h = -hₙ`. -/
-private theorem B_r_h {n : ℕ} (hn : n ≠ 0) (h : E) :
+/-- For nonzero natural `n` and `h : E`, `B (r n) h` is the negative of the `n`-th coordinate of `h`. -/
+private theorem B_r_eq_neg_coord {n : ℕ} (hn : n ≠ 0) (h : E) :
     B (r n) h = -((h : ℕ → ℝ) n) := by
   have hvan : ∀ k : ℕ, k ≠ n →
       w k * (((r n : E) : ℕ → ℝ) k * (h : ℕ → ℝ) k) = 0 := by
@@ -203,21 +189,20 @@ private theorem B_r_h {n : ℕ} (hn : n ≠ 0) (h : E) :
       = -(((n : ℝ)⁻¹ * (n : ℝ)) * (h : ℕ → ℝ) n) := by ring
     _ = -((h : ℕ → ℝ) n) := by rw [inv_mul_cancel₀ hnR, one_mul]
 
+/-- `B (r n) (r n) = -n`. -/
+private theorem B_r_r {n : ℕ} (hn : n ≠ 0) : B (r n) (r n) = -(n : ℝ) := by
+  rw [B_r_eq_neg_coord hn, r_self_coord hn]
+
+/-- `B (r n) h = -hₙ`. -/
+private theorem B_r_h {n : ℕ} (hn : n ≠ 0) (h : E) :
+    B (r n) h = -((h : ℕ → ℝ) n) := by
+  exact B_r_eq_neg_coord hn h
+
 /-- `B h (r n) = -hₙ`. -/
 private theorem B_h_r {n : ℕ} (hn : n ≠ 0) (h : E) :
     B h (r n) = -((h : ℕ → ℝ) n) := by
-  have hvan : ∀ k : ℕ, k ≠ n →
-      w k * ((h : ℕ → ℝ) k * ((r n : E) : ℕ → ℝ) k) = 0 := by
-    intro k hk
-    by_cases hk0 : k = 0
-    · subst hk0
-      simp [w]
-    · simp [r_coord hk0 hk]
-  rw [B_apply, tsum_eq_single n hvan, r_self_coord hn, w_eq hn]
-  have hnR : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn
-  calc (-(n : ℝ)⁻¹) * ((h : ℕ → ℝ) n * (n : ℝ))
-      = -(((n : ℝ)⁻¹ * (n : ℝ)) * (h : ℕ → ℝ) n) := by ring
-    _ = -((h : ℕ → ℝ) n) := by rw [inv_mul_cancel₀ hnR, one_mul]
+  rw [← B_r_h hn h, B_apply, B_apply]
+  simp_rw [mul_comm ((h : ℕ → ℝ) _)]
 
 private theorem Lfn_r {n : ℕ} (hn : n ≠ 0) : Lfn (r n) = n := r_zero_coord hn
 

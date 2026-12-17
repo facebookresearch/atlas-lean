@@ -1376,10 +1376,9 @@ theorem typePayoff_threeType_eq_twoType (hn : 2 ≤ n) (hc : c ≠ 0) (xA xE : �
 
 /- The aggression on `B` with three types lies strictly between `0` and `1` below both
 thresholds. -/
-theorem alphaB3_pos_lt_one (hn : 2 ≤ n) (hv : 0 < v) (hvc : v < c) {xA xE : ℝ}
+theorem alphaB3_pos_lt_one (hn : 2 ≤ n) {xA xE : ℝ}
     (hxA : xA < xbarA n v c) (hxE : xE < xbarE n v c) :
     0 < alphaB3 n v c xA xE ∧ alphaB3 n v c xA xE < 1 := by
-  have hc : 0 < c := hv.trans hvc
   have hn1 := cast_sub_one_pos hn
   have hn0 : (0 : ℝ) < n := by linarith
   have hxa' : (n : ℝ) * xA < ((n : ℝ) - 1) * (1 - v / c) := by
@@ -1416,7 +1415,7 @@ theorem threeType_exists_isEvolutionarilyStable_iff (hn : 2 ≤ n) (hv : 0 < v) 
     obtain ⟨h1, h2, -⟩ := (threeType_isEvolutionarilyStable_iff hn hv hvc hA hB hE s).1 hs
     exact ⟨h1, h2⟩
   · rintro ⟨h1, h2⟩
-    obtain ⟨hb0, hb1⟩ := alphaB3_pos_lt_one hn hv hvc h1 h2
+    obtain ⟨hb0, hb1⟩ := alphaB3_pos_lt_one hn h1 h2
     refine ⟨![⟨0, le_rfl, zero_le_one⟩, ⟨alphaB3 n v c xA xE, hb0.le, hb1.le⟩,
       ⟨1, zero_le_one, le_rfl⟩], ?_⟩
     exact (threeType_isEvolutionarilyStable_iff hn hv hvc hA hB hE _).2
@@ -1585,7 +1584,7 @@ theorem bestOffPayoff_twoType_vs_threeType (hn : 2 ≤ n) (hv : 0 < v) (hvc : v 
       fun hxA s s' h0 h1 h2 h0' h1' => ?_⟩
     · obtain ⟨hxa, hxe, a0, a1, a2⟩ :=
         (threeType_isEvolutionarilyStable_iff hn hv hvc hA hB hE s).1 hs
-      have hD : (n : ℝ) - n * xA - n * xE - 1 ≠ 0 := (alphaB3_pos_lt_one hn hv hvc hxa hxe).1.ne' ∘
+      have hD : (n : ℝ) - n * xA - n * xE - 1 ≠ 0 := (alphaB3_pos_lt_one hn hxa hxe).1.ne' ∘
         fun h => by unfold alphaB3; rw [h, div_zero]
       exact typePayoff_threeType_eq_bestOffPayoffThree hn hc.ne' hD s a0 a1 a2
     · have hE0 : 0 ≤ xE := by nlinarith
