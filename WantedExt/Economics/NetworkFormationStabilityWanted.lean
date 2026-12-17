@@ -96,6 +96,13 @@ private def star {n : ℕ} (k : Fin n) : SimpleGraph (Fin n) :=
 
 /-- **Jackson–Wolinsky theorem: pairwise stability versus efficiency.**
 
+Matthew O. Jackson and Asher Wolinsky, *A Strategic Model of Social and Economic Networks*, Journal
+of Economic Theory 71(1), 1996, https://doi.org/10.1006/jeth.1996.0108 (Section 4, Theorem 1, for
+item 1, and Section 3.1, Proposition 1, for item 2; not read; unverified) states that no anonymous,
+component balanced allocation rule makes some efficient network pairwise stable for every component
+additive value function, and characterizes the efficient networks of the connections model.
+The statement to prove here:
+
 The players form the finite set $N = \{1, \dots, n\}$. A network $g$ is a simple graph on $N$,
 whose edges are called links; $\varnothing$ is the network with no links, $g + ij$ is $g$ with
 the link $ij$ added and $g - ij$ is $g$ with the link $ij$ removed. For a connected component
@@ -133,10 +140,10 @@ Let $n \ge 3$. Then:
    and only if it is a star with some center; and if $c > \delta + \frac{(n - 2)\delta^2}{2}$,
    a network is efficient if and only if it is the empty network.
 
-Sources: Matthew O. Jackson and Asher Wolinsky, "A Strategic Model of Social and Economic
-Networks", Journal of Economic Theory 71(1), 1996, https://doi.org/10.1006/jeth.1996.0108,
-Section 4, Theorem 1 (item 1) (not read; unverified), and Section 3.1, Proposition 1 (item 2)
-(not read; unverified). -/
+Sources: Matthew O. Jackson and Asher Wolinsky, *A Strategic Model of Social and Economic
+Networks*, Journal of Economic Theory 71(1), 1996, https://doi.org/10.1006/jeth.1996.0108, Section
+4, Theorem 1 (item 1) (not read; unverified), and Section 3.1, Proposition 1 (item 2) (not read;
+unverified). -/
 public theorem_wanted jacksonWolinsky (n : ℕ) (hn : 3 ≤ n) :
     (¬ ∃ Y : SimpleGraph (Fin n) → (SimpleGraph (Fin n) → ℝ) → Fin n → ℝ,
         IsAllocationRule Y ∧ IsAnonymous Y ∧ IsComponentBalanced Y ∧
