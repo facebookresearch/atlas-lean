@@ -31,3 +31,4 @@ Reduction theory, discriminants and class numbers of binary forms, quaternary fo
 - [Fowler's lower bound for class numbers of fundamental discriminants](fowler-class-number-log-lower-bound.md)
 - [Class number formula for positive definite binary quadratic forms](class-number-formula-for-positive-definite-binary-quadratic-forms.md)
 - [Fowler's bound on imaginary quadratic order discriminants](sqrt-abs-discriminant-le-of-gauss-class.md)
+- [Oesterlé’s Petersson norm formula for the leading constant](oesterle-c1-petersson-norm.md)
