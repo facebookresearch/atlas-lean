@@ -28,9 +28,11 @@ Party $i$ then sends $z_i + \alpha_i$ to party $i - 1$, where $\alpha$ is a shar
 that party $i$ holds the pair $(z_i + \alpha_i, z_{i+1} + \alpha_{i+1})$ (`reshare`). These
 shares sum to $xy$, and when $\alpha$ is drawn uniformly among the triples that sum to $0$, the
 reshared triple is distributed as a fresh sharing of $xy$ (`reshare_spec`). In the realization of
-the zero sharings by a keyed function $F$, party $i$ holds the keys $k_i$ and $k_{i-1}$ and
-computes $\alpha_i = F(k_i, j) - F(k_{i-1}, j)$ at the counter value $j$; the three values sum to
-zero (`prfZeroSharing`, `prfZeroSharing_spec`).
+the zero sharings by a keyed function $F$, a one-time setup independently samples one key per party
+(`prfZeroSharingSetup`), after which party $i$ holds $k_i$ and $k_{i-1}$
+(`PRFZeroSharingState.keyView`). At every invocation, party $i$ computes
+$\alpha_i = F(k_i, j) - F(k_{i-1}, j)$ at the current counter value $j$ (`prfZeroSharing`), and the
+counter advances (`prfZeroSharingStep`). The three values sum to zero (`prfZeroSharing_spec`).
 
 ## Main definitions
 
@@ -39,7 +41,10 @@ zero (`prfZeroSharing`, `prfZeroSharing_spec`).
 * `linComb`: the local linear combination of two sharings with public coefficients.
 * `localProducts`: the local products $z_i$ of the multiplication.
 * `reshare`: the shares $z_i + \alpha_i$ after resharing with a zero sharing $\alpha$.
+* `PRFZeroSharingState`: the three setup keys and current counter value.
+* `prfZeroSharingSetup`: independent uniform keys with a fixed initial counter.
 * `prfZeroSharing`: the zero sharing computed from a keyed function, three keys and a counter value.
+* `prfZeroSharingStep`: one keyed zero-sharing invocation followed by a counter update.
 
 ## Main statements
 
@@ -86,7 +91,37 @@ namespace Cslib.Crypto.PPML.ReplicatedSharing
 
 open Cslib.Probability.PMF (uniformOfFinset uniformOfFinset_apply uniformOfFintype)
 
-variable {R : Type*}
+variable {R K C : Type*}
+
+/-- **State of the keyed zero-sharing generator.** The state consists of one key `keys i` chosen
+by each of the three parties and a counter. After party `i` sends `keys i` to party `i + 1`, party
+`i` holds `keys i` and `keys (i - 1)`, as recorded by `PRFZeroSharingState.keyView`.
+
+Source: introduced here for the one-time setup of Wagh et al. (*Falcon*, Proceedings on Privacy
+Enhancing Technologies 2021(1), Figure 6, p. 207). -/
+structure PRFZeroSharingState (K C : Type*) where
+  /-- The independently sampled key of each party. -/
+  keys : Fin 3 → K
+  /-- The current counter value. -/
+  counter : C
+
+/-- **The keys held by one party.** After the setup transmission, party `i` holds its own key
+`keys i` and the key `keys (i - 1)` received from party `i - 1`.
+
+Source: introduced here for the setup of Wagh et al. (*Falcon*, Proceedings on Privacy Enhancing
+Technologies 2021(1), Figure 6, p. 207). -/
+def PRFZeroSharingState.keyView (state : PRFZeroSharingState K C) (i : Fin 3) : K × K :=
+  (state.keys i, state.keys (i - 1))
+
+/-- **One-time setup for keyed zero sharing.** For a finite nonempty key type, sample the three
+parties' keys independently and uniformly and pair them with the fixed initial counter. The
+resulting holdings are given by `PRFZeroSharingState.keyView`.
+
+Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), Figure 6,
+p. 207. -/
+noncomputable def prfZeroSharingSetup [Fintype K] [Nonempty K] (initial : C) :
+    PMF (PRFZeroSharingState K C) :=
+  (uniformOfFintype (Fin 3 → K)).map fun keys => ⟨keys, initial⟩
 
 /-- **Replicated three-party sharing: the pair a party holds.** For a triple of shares
 $x = (x_0, x_1, x_2)$, indexed by `Fin 3` with addition modulo $3$, and a party $i$, the pair
@@ -153,6 +188,16 @@ shared between the parties $P_i$ and $P_{i+1}$ (§3.2) and a counter incremented
 def prfZeroSharing [AddCommGroup R] {K C : Type*} (F : K → C → R) (k : Fin 3 → K) (j : C) :
     Fin 3 → R :=
   fun i => F (k i) j - F (k (i - 1)) j
+
+/-- **One keyed zero-sharing invocation and counter update.** Apply `prfZeroSharing` to the three
+setup keys at the current counter, return its three values, preserve the keys, and replace the
+counter by `next counter`. Taking `C = ℕ` and `next = Nat.succ` is the source's `cnt++` operation.
+
+Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.2,
+p. 193, and Figure 6, p. 207. -/
+def prfZeroSharingStep [AddCommGroup R] (F : K → C → R) (next : C → C)
+    (state : PRFZeroSharingState K C) : (Fin 3 → R) × PRFZeroSharingState K C :=
+  (prfZeroSharing F state.keys state.counter, {state with counter := next state.counter})
 
 -- The image of a uniform distribution on a finite set under a map that is injective on it.
 private theorem map_uniformOfFinset {α β : Type*} [DecidableEq β] {s : Finset α}
