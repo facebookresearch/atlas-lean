@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
@@ -16,6 +15,27 @@ public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.UniformOn
+
+/-!
+# Directed search markets with several applications per worker
+
+This file defines the data of a labor market with directed search in which each worker sends
+several applications, and the conditions under which such data form a directed search market: the
+populations of workers and firms, the posted wages, the workers' common application strategy,
+the queues and Poisson arrivals at the posted wages, the firms' uniform choice of an applicant,
+the workers' choice of a highest offered wage, and the resulting payoffs.
+
+## Main definitions
+
+* `DirectedSearchMarket`: the type of the directed search markets with a given worker mass and
+  number of applications per worker.
+
+## Implementation notes
+
+The declarations use the namespace `WantedExt.Economics.DirectedSearchMarketWanted`, so their full
+names are unchanged. The auxiliary declarations have no docstrings: the docstring of
+`DirectedSearchMarket` describes them.
+-/
 
 @[expose] public noncomputable section
 
@@ -134,6 +154,14 @@ structure IsDirectedSearchMarket (b : ℝ) (N : ℕ) (M : MarketData N) : Prop w
   profit_formula : ∀ w ∈ postedWages N M,
     M.profit w = (M.q w : ℝ) * (1 - (M.psi w : ℝ)) * (1 - (w : ℝ))
 
+-- The docstring of `DirectedSearchMarket` describes these declarations.
+attribute [nolint docBlame] ApplicationProfile MarketData MarketData.workers MarketData.firms
+  MarketData.wage MarketData.strategy MarketData.queue MarketData.arrivals MarketData.selection
+  MarketData.q MarketData.p MarketData.offers MarketData.acceptance MarketData.applicantProfile
+  MarketData.chosenApplicant MarketData.output MarketData.workerPayoff MarketData.firmPayoff
+  MarketData.utility MarketData.psi MarketData.profit postedWages bestOffers acceptedPayoff
+  otherOfferLaw IsDirectedSearchMarket
+
 /-- **Directed search market with several applications per worker.**
 
 Let $b>0$ be the worker mass and let $N\ge 1$ be the number of applications per worker.
@@ -179,7 +207,8 @@ https://doi.org/10.1016/j.jet.2008.06.007; accepted manuscript,
 https://researchonline.lse.ac.uk/id/eprint/29702/, Section 2, equations (1)–(4).
 The noise-firm construction and the equilibrium notion of Definition 2.1 are outside this
 definition's scope. -/
-def_wanted DirectedSearchMarket (b : ℝ) (_hb : 0 < b) (N : ℕ) (_hN : 1 ≤ N) :
-  {T : Type // T = {M : MarketData N // IsDirectedSearchMarket b N M}}
+def DirectedSearchMarket (b : ℝ) (_hb : 0 < b) (N : ℕ) (_hN : 1 ≤ N) :
+  {T : Type // T = {M : MarketData N // IsDirectedSearchMarket b N M}} :=
+  ⟨_, rfl⟩
 
 end WantedExt.Economics.DirectedSearchMarketWanted
