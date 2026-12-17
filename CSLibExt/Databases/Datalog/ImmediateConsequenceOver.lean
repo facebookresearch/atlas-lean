@@ -94,7 +94,9 @@ imposed on $P$ and no condition on the relations of the facts of $I$ and $J$.
 Source: introduced here; it restricts the valuations of the immediate consequence operator of
 [S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases* (Section 12.3, p. 283;
 Definition 12.1.2, p. 277)][abiteboul1995foundations] to the active domain, fixes the input $I$
-and keeps only the consequences of the rules, which are over intensional relations. -/
+and keeps only the consequences of the rules, which are over intensional relations. They define
+that operator for a datalog program, whose rules are safe (Definition 12.1.1, p. 276), and an
+instance over $\mathrm{sch}(P)$. -/
 def Program.immConseqOver (P : Program) (I : Finset Fact) (J : Set Fact) : Set Fact :=
   {f | ∃ R ∈ P, ∃ σ : Assign,
     (∀ v : ℕ, (Term.var v ∈ R.query.head ∨ ∃ a ∈ R.query.body, Term.var v ∈ a.2) →
