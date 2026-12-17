@@ -4,7 +4,7 @@ Let $k$ be a field of characteristic $0$, let $C$ be a connected smooth algebrai
 
 A **model** of $X$ over $C$ is a flat separated $C$-scheme of finite type $\mathcal X$ with an isomorphism $\mathcal X\times_CC^\circ\cong X$; its fiber over $s$ is $\mathcal X_s$. Let $\mathcal X^{\mathrm{snc}}\subseteq\mathcal X$ be the open subscheme of points where $\mathcal X$ is regular and $\mathcal X_s$ is a divisor with strict normal crossings.
 
-A **dlt-model** of $X$ is a normal model $\mathcal X$, proper over $C$, such that the pair $(\mathcal X,(\mathcal X_s)_{\mathrm{red}})$ is divisorially log terminal: it is log canonical, and each of its log canonical centers meets $\mathcal X^{\mathrm{snc}}$. A dlt-model is a **good minimal dlt-model** if $\mathcal X$ is $\mathbb Q$-factorial and $K_{\mathcal X}+(\mathcal X_s)_{\mathrm{red}}$ is semi-ample over $C$, where $K_{\mathcal X}$ is a relative canonical divisor of $\mathcal X$ over $C$.
+A **dlt-model** of $X$ is a normal model $\mathcal X$, proper over $C$, such that the pair $(\mathcal X,(\mathcal X_s)_{\mathrm{red}})$ is divisorially log terminal: it is log canonical, and each of its log canonical centers meets $\mathcal X^{\mathrm{snc}}$. Log canonical and dlt pairs and their log canonical centers are taken in the sense of Kollár, which the source follows: the boundary $(\mathcal X_s)_{\mathrm{red}}$ has all coefficients $1$, $K_{\mathcal X}+(\mathcal X_s)_{\mathrm{red}}$ is $\mathbb Q$-Cartier, and semi-ampleness is relative to the structure morphism $\mathcal X\to C$. A dlt-model is a **good minimal dlt-model** if $\mathcal X$ is $\mathbb Q$-factorial and $K_{\mathcal X}+(\mathcal X_s)_{\mathrm{red}}$ is semi-ample over $C$, where $K_{\mathcal X}$ is a relative canonical divisor of $\mathcal X$ over $C$.
 
 The base change $\mathcal X^{\mathrm{snc}}_R$ of $\mathcal X^{\mathrm{snc}}$ to $\operatorname{Spec}R$ is an [sncd-model](sncd-model-and-its-berkovich-skeleton.md) of $X_K$, and the **skeleton** of $\mathcal X$ is $\operatorname{Sk}(\mathcal X)=\operatorname{Sk}(\mathcal X^{\mathrm{snc}}_R)\subseteq X_K^{\mathrm{an}}$. The **dual complex** of the pair $(\mathcal X,(\mathcal X_s)_{\mathrm{red}})$ is the cell complex with one $(c-1)$-cell for each irreducible component of an intersection of $c$ distinct irreducible components of $\mathcal X_s$, glued along the inclusions of these strata.
 
@@ -16,10 +16,6 @@ The base change $\mathcal X^{\mathrm{snc}}_R$ of $\mathcal X^{\mathrm{snc}}$ to 
 
 None.
 
-## Expansion
-
-- Main has no page yet defining log canonical and dlt pairs, their log canonical centers, $\mathbb Q$-factoriality and semi-ampleness relative to a curve, which the definition uses; a good expansion adds them and lists them under Depends on.
-
 ## Sources
 
-- Johannes Nicaise and Chenyang Xu, *The essential skeleton of a degeneration of algebraic varieties*, [arXiv:1307.4041v2](https://arxiv.org/abs/1307.4041v2) (2016), read; published as American Journal of Mathematics 138 (2016), no. 6, 1645–1667, (2.2.1)–(2.2.3), p. 4, (2.3.1)–(2.3.3), p. 5, and (3.1.2), p. 7.
+- Johannes Nicaise and Chenyang Xu, *The essential skeleton of a degeneration of algebraic varieties*, [arXiv:1307.4041v2](https://arxiv.org/abs/1307.4041v2) (2016), read; published as American Journal of Mathematics 138 (2016), no. 6, 1645–1667, (2.2.1)–(2.2.3), p. 4, (2.3.1)–(2.3.3), p. 5, and (3.1.2), p. 7; the source takes these notions from Kollár, 2013, *Singularities of the minimal model program* (not read; unverified).
