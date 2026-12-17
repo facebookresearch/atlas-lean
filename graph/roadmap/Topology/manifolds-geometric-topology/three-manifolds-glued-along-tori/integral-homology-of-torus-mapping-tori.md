@@ -26,11 +26,11 @@ The endpoint in Paulin's **question** has the return used here. The **worked arg
 
 ## Expansion
 
-- Compute the signed overlap map in the two arc charts and reduce it integrally to the identity and return-minus-identity blocks.
-- Identify the fibre-inclusion and connecting maps for this bundle and split their cokernel–kernel extension over the integers.
-- Determine the total-space groups in every degree, with the invariant factors of the difference in ranks zero, one and two.
-- Compute the groups for the identity, the integral shears, and the distinct trace-seven and trace-three matrices of E.68.
-- Separate the two trace-minus-two examples by the exponent of the torsion in first homology.
+- Compute the signed overlap map in every degree for the specified lifts $(-1/4,1/4)$ and $(1/8,7/8)$ with endpoint identification $(x,1)\sim(Ax,0)$, and give the integral changes of coordinates that separate the identity and return-minus-identity blocks. Paulin’s overlap calculation uses different lifts and the inverse return convention.
+- Identify the fibre inclusion as the injection from the cokernel and the Mayer–Vietoris connecting map as the surjection to the kernel, and prove that this extension splits over the integers. In degree one, identify the lift of the base generator given by the section through the origin.
+- Complete the total-space calculation in every degree for general $A$, including second homology at trace two and the invariant factors of $A-I$ in ranks zero, one, and two. The identity and worked trace-three cases are covered, as is second homology away from trace two.
+- Compute the groups for the nonidentity integral shears and complete the calculation for the trace-seven matrix assigned in E.68, whose second homology is covered by the non-trace-two result. The trace-three matrix in the indications is a different, fully worked case.
+- Distinguish the first-homology torsion exponents for the two trace-minus-two returns, the negative identity and the matrix with diagonal entries $-1$, upper-right entry $1$, and lower-left entry $0$.
 
 ## Depends on
 
@@ -40,7 +40,12 @@ The endpoint in Paulin's **question** has the return used here. The **worked arg
 
 ## Proof depends on
 
+
 - [Smith normal form with a divisibility chain](../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md)
+- [Signed overlap map in Paulin’s torus charts](signed-torus-overlap-map.md)
+- [Second homology when the torus return has trace different from two](second-homology-away-from-trace-two.md)
+- [Integral homology of the worked trace-three torus bundle](homology-of-the-worked-trace-three-bundle.md)
+- [Integral homology of the three-torus](integral-homology-of-the-three-torus.md)
 
 ## Sources
 
