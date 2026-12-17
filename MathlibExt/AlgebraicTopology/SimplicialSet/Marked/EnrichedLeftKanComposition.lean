@@ -50,13 +50,6 @@ def enrichedLeftKanCompositionNatIso :
   Adjunction.leftAdjointUniq (enrichedLeftKanCompositionAdjunction j k)
     (EnrichedLeftKan.adjunction (j.comp SSet.{u} k))
 
-/-- The whole forward composite comparison is the actual transpose of the original composite unit. -/
-theorem enrichedLeftKanComposition_hom_unit (W : EnrichedDiagram C) :
-    (enrichedLeftKanCompositionAdjunction j k).homEquiv _ _
-      ((enrichedLeftKanCompositionNatIso j k).hom.app W) =
-        (EnrichedLeftKan.adjunction (j.comp SSet.{u} k)).unit.app W :=
-  Adjunction.homEquiv_leftAdjointUniq_hom_app _ _ W
-
 /-- The whole original unit square uses the actual composite restriction and comparison map. -/
 theorem enrichedLeftKanComposition_unit_square (W : EnrichedDiagram C) :
     (enrichedLeftKanCompositionAdjunction j k).unit.app W ≫

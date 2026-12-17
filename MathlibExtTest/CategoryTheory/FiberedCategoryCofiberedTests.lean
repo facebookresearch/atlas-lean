@@ -40,7 +40,7 @@ example : p.IsStronglyCocartesian f
   inferInstance
 
 example : p.obj (Functor.IsCofibered.pushforwardObj ha f) = T :=
-  Functor.IsCofibered.pushforwardObj_proj ha f
+  IsHomLift.codomain_eq p f (Functor.IsCofibered.pushforwardMap ha f)
 
 end CategoryTheory.FiberedCategoryCofiberedTests
 

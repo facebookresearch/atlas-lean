@@ -7,7 +7,7 @@
 - [Chart Scheme](chart-scheme.md)
 - [Chart Projection](chart-projection.md)
 - [Chart Scale](chart-scale.md)
-- [Chart Scale coordinate](chart-scale-coordinate.md)
+- [Evaluation of a lifted algebra homomorphism at the adjoined root](chart-scale-coordinate.md)
 - [Root Object](root-object.md)
 - [Hom](hom.md)
 - [Id](id.md)

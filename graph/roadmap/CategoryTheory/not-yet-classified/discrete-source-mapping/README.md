@@ -1,8 +1,8 @@
 # Discrete Source Mapping
 
 - [Iso Of Fan](iso-of-fan.md)
-- [Iso Of Fan hom projection](iso-of-fan-hom-projection.md)
-- [Iso Of Fan inv projection](iso-of-fan-inv-projection.md)
+- [Forward canonical isomorphism between limit cones commutes with projections](iso-of-fan-hom-projection.md)
+- [Inverse canonical isomorphism between limit cones commutes with projections](iso-of-fan-inv-projection.md)
 - [Diagram Iso](diagram-iso.md)
 - [Mapped Cone](mapped-cone.md)
 - [Mapped Cone Is Limit](mapped-cone-is-limit.md)

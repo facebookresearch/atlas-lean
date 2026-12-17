@@ -42,7 +42,7 @@ variable {S : Type u₁} {X : Type u₂}
 /-- Chosen pushforward of an object in a strict fiber. -/
 noncomputable def fiberPushforwardObj {R T : S} (f : R ⟶ T)
     (a : p.Fiber R) : p.Fiber T :=
-  ⟨pushforwardObj a.2 f, pushforwardObj_proj a.2 f⟩
+  ⟨pushforwardObj a.2 f, IsHomLift.codomain_eq p f (pushforwardMap a.2 f)⟩
 
 /-- Universal factorization of an arbitrary total arrow through the chosen
 cocartesian lift of its source. -/

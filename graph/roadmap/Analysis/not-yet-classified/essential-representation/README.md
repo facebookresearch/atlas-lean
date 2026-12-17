@@ -17,4 +17,4 @@
 
 ## CStar Norm
 
-- [Norm of a faithful essential representation](norm-essential-representation.md)
+- [Injective nonunital star-algebra homomorphisms of complex C*-algebras are isometric](norm-essential-representation.md)

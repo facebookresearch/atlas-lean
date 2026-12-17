@@ -1,5 +1,5 @@
-# Norm of a faithful essential representation
+# Injective nonunital star-algebra homomorphisms of complex C*-algebras are isometric
 
-For a nonunital complex C*-algebra `A`, a complete
-complex Hilbert space `H`, and an injective nonunital complex star homomorphism `ρ : A → B(H)`, the
-operator of `a ∈ A` on the closed essential subspace of `ρ` has norm `‖a‖`.
+Let $A$ and $B$ be nonunital complex $C^*$-algebras and let $\varphi \colon A \to B$ be an
+injective nonunital complex $*$-algebra homomorphism. Then $\|\varphi(a)\| = \|a\|$ for
+every $a \in A$.

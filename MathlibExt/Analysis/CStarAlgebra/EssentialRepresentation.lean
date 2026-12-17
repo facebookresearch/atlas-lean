@@ -232,17 +232,4 @@ theorem injective_essentialRepresentation (ρ : A →⋆ₙₐ[ℂ] (H →L[ℂ]
 
 end AdditiveGroup
 
-section CStarNorm
-
-variable {A : Type uA} [NonUnitalCStarAlgebra A]
-
-/-- **Norm of a faithful essential representation.** For a nonunital complex C*-algebra `A`, a complete
-complex Hilbert space `H`, and an injective nonunital complex star homomorphism `ρ : A → B(H)`, the
-operator of `a ∈ A` on the closed essential subspace of `ρ` has norm `‖a‖`. -/
-theorem norm_essentialRepresentation (ρ : A →⋆ₙₐ[ℂ] (H →L[ℂ] H))
-    (hρ : Function.Injective ρ) (a : A) : ‖ρ.essentialRepresentation a‖ = ‖a‖ :=
-  NonUnitalStarAlgHom.norm_map ρ.essentialRepresentation (ρ.injective_essentialRepresentation hρ) a
-
-end CStarNorm
-
 end NonUnitalStarAlgHom
