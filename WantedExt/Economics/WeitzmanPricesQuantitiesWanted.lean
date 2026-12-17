@@ -60,15 +60,15 @@ private noncomputable def priceValue {Ω : Type*} [MeasurableSpace Ω] (M : Quad
     (P : Measure Ω) (p : ℝ) : ℝ :=
   ∫ ω, (benefit M ω (firmQuantity M p ω) - cost M ω (firmQuantity M p ω)) ∂P
 
-/-- **Weitzman's prices versus quantities theorem.** Let $(\Omega, P)$ be a probability
-space. In Weitzman's quadratic model, benefit and cost at quantity $q$ are
+/-- **Weitzman's prices versus quantities theorem, as a statement to prove.** Let $(\Omega, P)$ be a
+probability space. In Weitzman's quadratic model, benefit and cost at quantity $q$ are
 $B(q) = b_0 + (b_1 + \beta)(q - \hat q) - \frac{b_2}{2}(q - \hat q)^2$ and
 $C(q) = a_0 + (c_1 + \alpha)(q - \hat q) + \frac{c_2}{2}(q - \hat q)^2$, with real constants
-$\hat q, b_1, c_1, b_2, c_2$ and real random variables $\alpha, \beta, a_0, b_0$ on $\Omega$.
-Under the price $p$ firms produce $h(p) = \hat q + (p - c_1 - \alpha)/c_2$. The quantity
-instrument $q$ has expected net benefit $\mathbb{E}[B(q) - C(q)]$, and the price instrument
-$p$ has expected net benefit $\mathbb{E}[B(h(p)) - C(h(p))]$. Assume $b_2 > 0$, $c_2 > 0$,
-$b_1 = c_1$, that $\alpha, \beta, a_0, b_0$ are square integrable, and that
+$\hat q, b_1, c_1, b_2, c_2$ and real random variables $\alpha, \beta, a_0, b_0$ on $\Omega$. Under
+the price $p$ firms produce $h(p) = \hat q + (p - c_1 - \alpha)/c_2$. The quantity instrument $q$
+has expected net benefit $\mathbb{E}[B(q) - C(q)]$, and the price instrument $p$ has expected net
+benefit $\mathbb{E}[B(h(p)) - C(h(p))]$. Assume $b_2 > 0$, $c_2 > 0$, $b_1 = c_1$, that
+$\alpha, \beta, a_0, b_0$ are square integrable, and that
 $\mathbb{E}[\alpha] = \mathbb{E}[\beta] = 0$. Then:
 (1) for all $p$, $q$ and every outcome, $p q - C(q) \le p\, h(p) - C(h(p))$;
 (2) the expected net benefit of the quantity instrument is largest at $q = \hat q$, and that
@@ -80,7 +80,7 @@ $$\Delta = \frac{\mathbb{E}[\alpha^2] (c_2 - b_2)}{2 c_2^2}
 (4) if $\mathbb{E}[\alpha \beta] = 0$ and $\mathbb{E}[\alpha^2] > 0$, the price instrument is
 strictly better if and only if $b_2 < c_2$, and the two are equally good when $b_2 = c_2$.
 
-Source: M. L. Weitzman, "Prices vs. Quantities", The Review of Economic Studies 41(4)
+Source: M. L. Weitzman, *Prices vs. Quantities*, The Review of Economic Studies 41(4)
 (1974), 477–491, https://doi.org/10.2307/2296698; Section III, equations (5)–(20),
 pp. 483–484, and Section IV with its footnote on correlated cost and benefit shocks,
 p. 485. -/

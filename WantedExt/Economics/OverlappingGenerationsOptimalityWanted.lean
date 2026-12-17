@@ -61,13 +61,13 @@ private def IsMonetaryEquilibrium (u : ℝ → ℝ → ℝ) (e₁ e₂ M : ℝ) 
 private noncomputable def goldenPriceLevel (M N₁ n e₁ c₁ : ℝ) (t : ℕ) : ℝ :=
   M / (cohortSize N₁ n t * (e₁ - c₁))
 
-/-- **Samuelson's biological interest rate theorem.** Let $n > -1$, $e_1 > 0$ and
-$e_2 > 0$. Let $u(c_1, c_2)$ be continuous on the closed quadrant $[0, \infty)^2$ and
-continuously differentiable on $(0, \infty)^2$, with partial derivatives $u_1 > 0$ and
-$u_2 > 0$ on $(0, \infty)^2$, strictly increasing in each argument on $[0, \infty)^2$, and
-strictly quasi-concave on $[0, \infty)^2$: for distinct points $a, b$ of $[0, \infty)^2$ and
-$0 < \theta < 1$, $\min(u(a), u(b)) < u(\theta a + (1 - \theta) b)$. A pair $(c_1, c_2)$ is
-stationary feasible if $c_1, c_2 \ge 0$ and $c_1 + c_2/(1 + n) \le e_1 + e_2/(1 + n)$.
+/-- **Samuelson's biological interest rate theorem, as a statement to prove.** Let $n > -1$,
+$e_1 > 0$ and $e_2 > 0$. Let $u(c_1, c_2)$ be continuous on the closed quadrant $[0, \infty)^2$ and
+continuously differentiable on $(0, \infty)^2$, with partial derivatives $u_1 > 0$ and $u_2 > 0$ on
+$(0, \infty)^2$, strictly increasing in each argument on $[0, \infty)^2$, and strictly quasi-concave
+on $[0, \infty)^2$: for distinct points $a, b$ of $[0, \infty)^2$ and $0 < \theta < 1$,
+$\min(u(a), u(b)) < u(\theta a + (1 - \theta) b)$. A pair $(c_1, c_2)$ is stationary feasible if
+$c_1, c_2 \ge 0$ and $c_1 + c_2/(1 + n) \le e_1 + e_2/(1 + n)$.
 
 (1) A stationary feasible pair $(c_1, c_2)$ with $c_1, c_2 > 0$ maximizes $u$ among
 stationary feasible pairs if and only if $c_1 + c_2/(1 + n) = e_1 + e_2/(1 + n)$ and
@@ -84,8 +84,8 @@ $P_t/P_{t+1} = 1 + n$ and $e_2 + (e_1 - c_1^*) P_t/P_{t+1} = c_2^*$; the
 $N_1/(1 + n)$ initial old, sharing $M$, consume $e_2 + M/((N_1/(1 + n)) P_1) = c_2^*$; and
 $e_2 < c_2^*$ and $u(e_1, e_2) < u(c_1^*, c_2^*)$.
 
-Source: P. A. Samuelson, "An Exact Consumption-Loan Model of Interest with or without the
-Social Contrivance of Money", Journal of Political Economy 66(6) (1958), 467–482,
+Source: P. A. Samuelson, *An Exact Consumption-Loan Model of Interest with or without the
+Social Contrivance of Money*, Journal of Political Economy 66(6) (1958), 467–482,
 https://doi.org/10.1086/258100; the section "Optimum property of the biological interest
 rate", equations (10)–(13), pp. 472–473, for part (1), and the section "Conclusion: money
 as a social contrivance", pp. 481–482, for part (2). -/
@@ -128,14 +128,17 @@ private def IsInefficientPath (f : ℝ → ℝ) (k₀ : ℝ) (k c : ℕ → ℝ)
 private noncomputable def supportPrice (f : ℝ → ℝ) (k : ℕ → ℝ) (t : ℕ) : ℝ :=
   1 / ∏ s ∈ Finset.range t, deriv f (k (s + 1))
 
-/-- **Cass's criterion for dynamic efficiency.** Let $f$ be twice continuously
-differentiable on $[0, \infty)$, with $f(0) = 0$, and $f'(x) > 0$ and $f''(x) < 0$ for every
-$x > 0$. A feasible path from $k_0$ is a pair of sequences $(k_t, c_t)_{t \ge 0}$ whose first
-capital stock is $k_0$, with $k_t \ge 0$, $c_t \ge 0$ and $k_{t+1} = f(k_t) - c_t$ for every
-$t$; it is inefficient if some feasible path $(k'_t, c'_t)$ from $k_0$ has $c'_t \ge c_t$ for
-every $t$, with strict inequality for some $t$, and efficient otherwise. Let $(k_t, c_t)$ be a
-feasible path from $k_0$ and let $\underline k > 0$ and $\bar k$ be such that
-$\underline k \le k_t \le \bar k$ for every $t$. Then:
+/-- **Cass's criterion for dynamic efficiency, as a statement to prove.** Cass (1972, Section IV,
+Theorem 3; not read; unverified) states that a feasible path of the aggregative neoclassical growth
+model whose capital stock stays bounded and bounded away from zero is efficient exactly when the sum
+of the reciprocals of its support prices diverges. The statement to prove here: let $f$ be twice
+continuously differentiable on $[0, \infty)$, with $f(0) = 0$, and $f'(x) > 0$ and $f''(x) < 0$ for
+every $x > 0$. A feasible path from $k_0$ is a pair of sequences $(k_t, c_t)_{t \ge 0}$ whose first
+capital stock is $k_0$, with $k_t \ge 0$, $c_t \ge 0$ and $k_{t+1} = f(k_t) - c_t$ for every $t$; it
+is inefficient if some feasible path $(k'_t, c'_t)$ from $k_0$ has $c'_t \ge c_t$ for every $t$,
+with strict inequality for some $t$, and efficient otherwise. Let $(k_t, c_t)$ be a feasible path
+from $k_0$ and let $\underline k > 0$ and $\bar k$ be such that $\underline k \le k_t \le \bar k$
+for every $t$. Then:
 (1) the path is inefficient if and only if $\sum_{t \ge 0} \prod_{s=1}^{t} f'(k_s)$
 converges;
 (2) with the support prices $p_t = 1/\prod_{s=1}^{t} f'(k_s)$, the path is efficient if and
@@ -143,8 +146,8 @@ only if $\sum_{t \ge 0} 1/p_t$ diverges;
 (3) if $k_g > 0$ satisfies $f'(k_g) = 1$, and $\varepsilon > 0$ is such that
 $k_t \ge k_g + \varepsilon$ for all large $t$, then the path is inefficient.
 
-Source: D. Cass, "On capital overaccumulation in the aggregative, neoclassical model of
-economic growth: A complete characterization", Journal of Economic Theory 4(2) (1972),
+Source: D. Cass, *On capital overaccumulation in the aggregative, neoclassical model of
+economic growth: A complete characterization*, Journal of Economic Theory 4(2) (1972),
 200–223, https://doi.org/10.1016/0022-0531(72)90149-4; Section IV, Theorem 3 (not read;
 unverified). -/
 public theorem_wanted cass_criterion_dynamic_efficiency

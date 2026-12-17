@@ -22,8 +22,8 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 /-!
 # Wanted: optimal growth and turnpike theory
 
-Uzawa's steady-state growth theorem, the Radner–McKenzie turnpike theorem and the
-Brock–Mirman stochastic optimal growth theorem.
+Uzawa's steady-state growth theorem, Radner's case of the Radner–McKenzie turnpike theorem
+and the Brock–Mirman stochastic optimal growth theorem.
 -/
 
 set_option autoImplicit false
@@ -52,11 +52,11 @@ private def IsLaborAugmenting (F : ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∃ (G : ℝ → ℝ → ℝ) (A : ℝ → ℝ), (∀ a x y, 0 < a → G (a * x) (a * y) = a * G x y) ∧
     (∀ t, 0 < A t) ∧ A 0 = 1 ∧ ∀ K L t, 0 < K → 0 < L → F K L t = G K (A t * L)
 
-/-- **Uzawa's steady-state growth theorem.** Let $F(K, L, t)$ be a real function such
-that, for every $t$: $F(K, L, t) > 0$ for all $K, L > 0$; $F(aK, aL, t) = a F(K, L, t)$ for
-all $K, L, a > 0$; $(K, L) \mapsto F(K, L, t)$ is continuously differentiable on
-$(0, \infty)^2$; and $K \mapsto F(K, L, t)$ is strictly concave on $(0, \infty)$ for every
-$L > 0$. Write $F_K$ and $F_L$ for the partial derivatives of $F$ in $K$ and in $L$.
+/-- **Uzawa's steady-state growth theorem, as a statement to prove.** Let $F(K, L, t)$ be a real
+function such that, for every $t$: $F(K, L, t) > 0$ for all $K, L > 0$;
+$F(aK, aL, t) = a F(K, L, t)$ for all $K, L, a > 0$; $(K, L) \mapsto F(K, L, t)$ is continuously
+differentiable on $(0, \infty)^2$; and $K \mapsto F(K, L, t)$ is strictly concave on $(0, \infty)$
+for every $L > 0$. Write $F_K$ and $F_L$ for the partial derivatives of $F$ in $K$ and in $L$.
 
 (1) (Jones–Scrimgeour.) Let $L_0 > 0$, $\delta \ge 0$, $K_0 > 0$, $Y_0 > 0$ and let
 $n, g_Y, g_K, g_C, C_0$ be real; put $L(t) = L_0 e^{n t}$ and
@@ -87,11 +87,11 @@ unique $\kappa^* > 0$ with $s\, \varphi(\kappa^*) = (n + \mu) \kappa^*$, and, as
 $t \to \infty$, $K(t)/(A(t) L(t)) \to \kappa^*$, $K(t)/Y(t) \to s/(n + \mu)$,
 $\dot K(t)/K(t) \to n + \mu$ and $\dot Y(t)/Y(t) \to n + \mu$.
 
-Sources: H. Uzawa, "Neutral Inventions and the Stability of Growth Equilibrium", The Review
+Sources: H. Uzawa, *Neutral Inventions and the Stability of Growth Equilibrium*, The Review
 of Economic Studies 28(2) (1961), 117–124, https://doi.org/10.2307/2295709; Section 3,
-Robinson's Theorem, p. 119, for part (2), and the Equilibrium Theorem and the Stability
-Theorem, p. 123, for part (3). C. I. Jones and D. Scrimgeour, "A New Proof of Uzawa's
-Steady-State Growth Theorem", The Review of Economics and Statistics 90(1) (2008), 180–182,
+Robinson's Theorem, p. 119, for part (2), and the Stability Theorem, p. 123, for part (3).
+C. I. Jones and D. Scrimgeour, *A New Proof of Uzawa's Steady-State Growth Theorem*, The
+Review of Economics and Statistics 90(1) (2008), 180–182,
 https://doi.org/10.1162/rest.90.1.180; Section II, Theorem 2.1 and its proof, p. 181, for
 part (1). -/
 public theorem_wanted uzawa_steady_state_growth
@@ -146,11 +146,6 @@ private def IsVonNeumannRay {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → �
   0 ≤ xbar ∧ xbar ≠ 0 ∧ 0 < lam ∧ (xbar, lam • xbar) ∈ T ∧ 0 ≤ pbar ∧
     (∀ z ∈ T, dotProduct pbar z.2 ≤ lam * dotProduct pbar z.1) ∧ 0 < dotProduct pbar xbar
 
--- The von Neumann facet of T at the ray prices.
-private def vonNeumannFacet {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) (lam : ℝ)
-    (pbar : Fin m → ℝ) : Set ((Fin m → ℝ) × (Fin m → ℝ)) :=
-  {z | z ∈ T ∧ dotProduct pbar z.2 = lam * dotProduct pbar z.1}
-
 -- Strictness of the ray: strict value loss off the ray.
 private def IsStrictRay {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) (xbar : Fin m → ℝ)
     (lam : ℝ) (pbar : Fin m → ℝ) : Prop :=
@@ -179,66 +174,39 @@ private def TurnpikeProperty {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → �
     ((Finset.range (N + 1)).filter
       (fun t => x t = 0 ∨ ε ≤ angularDistance (x t) xbar)).card ≤ Nε
 
--- A generalized Leontief technology with free disposal.
-private def IsGeneralizedLeontief {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) : Prop :=
-  ∃ (J : ℕ) (a : Fin J → Fin m → ℝ) (b : Fin J → ℝ) (o : Fin J → Fin m),
-    (∀ j, 0 ≤ a j ∧ 0 < b j) ∧
-    T = {z | ∃ w : Fin J → ℝ, 0 ≤ w ∧ (∀ i, ∑ j, w j * a j i ≤ z.1 i) ∧
-      ∀ i, 0 ≤ z.2 i ∧ z.2 i ≤ ∑ j ∈ Finset.univ.filter (fun j => o j = i), w j * b j}
-
--- Facet stability: every infinite nonzero path in the facet converges to the ray.
-private def IsFacetStable {m : ℕ} (F : Set ((Fin m → ℝ) × (Fin m → ℝ)))
-    (xbar : Fin m → ℝ) : Prop :=
-  ∀ x : ℕ → Fin m → ℝ, (∀ t, (x t, x (t + 1)) ∈ F) → (∀ t, x t ≠ 0) →
-    Tendsto (fun t => angularDistance (x t) xbar) atTop (nhds 0)
-
-/-- **Radner–McKenzie turnpike theorem.** Let $T \subseteq \mathbb{R}^m \times \mathbb{R}^m$
-be a technology: a closed convex cone of input–output pairs $(x, y)$ with $x \ge 0$ and
-$y \ge 0$, in which zero input gives zero output, that is, $(0, y) \in T$ implies $y = 0$.
-Let $(\bar x, \lambda, \bar p)$ be a von Neumann ray of $T$: $\bar x \ge 0$, $\bar x \ne 0$,
-$\lambda > 0$, $(\bar x, \lambda \bar x) \in T$, $\bar p \ge 0$,
+/-- **Radner–McKenzie turnpike theorem, Radner's case, as a statement to prove.** Let
+$T \subseteq \mathbb{R}^m \times \mathbb{R}^m$ be a technology: a closed convex cone of input–output
+pairs $(x, y)$ with $x \ge 0$ and $y \ge 0$, in which zero input gives zero output, that is,
+$(0, y) \in T$ implies $y = 0$. Let $(\bar x, \lambda, \bar p)$ be a von Neumann ray of $T$:
+$\bar x \ge 0$, $\bar x \ne 0$, $\lambda > 0$, $(\bar x, \lambda \bar x) \in T$, $\bar p \ge 0$,
 $\bar p \cdot y \le \lambda\, \bar p \cdot x$ for every $(x, y) \in T$, and
-$\bar p \cdot \bar x > 0$. Let the final valuation $u : \mathbb{R}^m \to \mathbb{R}$ be
-continuous, with $u(x) \ge 0$ and $u(c x) = c\, u(x)$ for all $x \ge 0$ and $c \ge 0$, with
-$u(\bar x) > 0$, and with $u(x) \le K\, \bar p \cdot x$ for all $x \ge 0$, for some $K > 0$.
-A program of length $N$ from $x_0$ is a sequence $(x_t)$ with first term $x_0$ and
-$(x_t, x_{t+1}) \in T$ for every $t < N$. Suppose some program of some length $N_0$ from
-$x_0$ ends at $x_{N_0} = \gamma \bar x$ with $\gamma > 0$. For nonzero $x$ write
+$\bar p \cdot \bar x > 0$. Suppose the ray is strict: $\bar p \cdot y < \lambda\, \bar p \cdot x$
+for every $(x, y) \in T$ that is not of the form $(c \bar x, c \lambda \bar x)$ with $c$ real. Let
+the final valuation $u : \mathbb{R}^m \to \mathbb{R}$ be continuous, with $u(x) \ge 0$ and
+$u(c x) = c\, u(x)$ for all $x \ge 0$ and $c \ge 0$, with $u(\bar x) > 0$, and with
+$u(x) \le K\, \bar p \cdot x$ for all $x \ge 0$, for some $K > 0$. A program of length $N$ from
+$x_0$ is a sequence $(x_t)$ with first term $x_0$ and $(x_t, x_{t+1}) \in T$ for every $t < N$.
+Suppose some program of some length $N_0$ from $x_0$ ends at $x_{N_0} = \gamma \bar x$ with
+$\gamma > 0$. For nonzero $x$ write
 $d(x, \bar x) = \lVert x / \lVert x \rVert - \bar x / \lVert \bar x \rVert \rVert$, where
-$\lVert x \rVert = \max_i |x_i|$. The turnpike property says: for every $\varepsilon > 0$
-there is $N_\varepsilon$ such that, for every horizon $N$ and every program $(x_t)$ of
-length $N$ from $x_0$ that maximizes $u(x_N)$ among programs of length $N$ from $x_0$, at
-most $N_\varepsilon$ dates $t \in \{0, \dots, N\}$ have $x_t = 0$ or
-$d(x_t, \bar x) \ge \varepsilon$. Then the turnpike property holds in each of two cases.
-(1) (Radner.) The ray is strict: $\bar p \cdot y < \lambda\, \bar p \cdot x$ for every
-$(x, y) \in T$ that is not of the form $(c \bar x, c \lambda \bar x)$ with $c$ real.
-(2) (McKenzie.) $T$ is generalized Leontief, and its von Neumann facet
-$\{(x, y) \in T : \bar p \cdot y = \lambda\, \bar p \cdot x\}$ is stable. Here $T$ is
-generalized Leontief if there are finitely many processes $j$, each with an input vector
-$a_j \ge 0$, an output level $b_j > 0$ and an output good $o_j$, such that $T$ is the set of
-pairs $(x, y)$ for which some intensity vector $w \ge 0$ has $\sum_j w_j a_{j,i} \le x_i$
-and $0 \le y_i \le \sum_{j : o_j = i} w_j b_j$ for every good $i$; and the facet is stable if
-every sequence $(x_t)_{t \ge 0}$ with $(x_t, x_{t+1})$ in the facet and $x_t \ne 0$ for
-every $t$ has $d(x_t, \bar x) \to 0$.
+$\lVert x \rVert = \max_i |x_i|$. Then the turnpike property holds: for every $\varepsilon > 0$
+there is $N_\varepsilon$ such that, for every horizon $N$ and every program $(x_t)$ of length $N$
+from $x_0$ that maximizes $u(x_N)$ among programs of length $N$ from $x_0$, at most $N_\varepsilon$
+dates $t \in \{0, \dots, N\}$ have $x_t = 0$ or $d(x_t, \bar x) \ge \varepsilon$.
 
-Sources: R. Radner, "Paths of Economic Growth that are Optimal with Regard only to Final
-States: A Turnpike Theorem", The Review of Economic Studies 28(2) (1961), 98–104,
-https://doi.org/10.2307/2295707; Section 5, Theorem, p. 101, with its proof,
-pp. 102–103, for part (1). L. W. McKenzie, "Turnpike Theorems for a Generalized Leontief
-Model", Econometrica 31(1/2) (1963), 165–180, https://doi.org/10.2307/1910955; the turnpike
-theorem for the von Neumann facet, theorem number and page not yet located, for part (2)
-(not read; unverified). -/
+Source: R. Radner, *Paths of Economic Growth that are Optimal with Regard only to Final
+States: A Turnpike Theorem*, The Review of Economic Studies 28(2) (1961), 98–104,
+https://doi.org/10.2307/2295707; Section 5, Theorem, p. 101. -/
 public theorem_wanted radner_mckenzie_turnpike
     {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) (hT : IsTechnology T)
     (xbar : Fin m → ℝ) (lam : ℝ) (pbar : Fin m → ℝ) (hray : IsVonNeumannRay T xbar lam pbar)
+    (hstrict : IsStrictRay T xbar lam pbar)
     (u : (Fin m → ℝ) → ℝ) (hu : Continuous u) (hu₀ : ∀ x, 0 ≤ x → 0 ≤ u x)
     (huhom : ∀ x (c : ℝ), 0 ≤ x → 0 ≤ c → u (c • x) = c * u x) (hux : 0 < u xbar)
     (K : ℝ) (hK : 0 < K) (huK : ∀ x, 0 ≤ x → u x ≤ K * dotProduct pbar x)
     (x₀ : Fin m → ℝ) (hx₀ : ∃ (N₀ : ℕ) (x : ℕ → Fin m → ℝ) (γ : ℝ), 0 < γ ∧
       IsProgram T x₀ N₀ x ∧ x N₀ = γ • xbar) :
-    (IsStrictRay T xbar lam pbar → TurnpikeProperty T u x₀ xbar) ∧
-    (IsGeneralizedLeontief T → IsFacetStable (vonNeumannFacet T lam pbar) xbar →
-      TurnpikeProperty T u x₀ xbar)
+    TurnpikeProperty T u x₀ xbar
 
 -- Output under a plan c on a shock history.
 private noncomputable def planOutput (f : ℝ → ℝ → ℝ) (x₀ : ℝ)
@@ -280,24 +248,28 @@ private noncomputable def stationaryPlan (f : ℝ → ℝ → ℝ) (g : ℝ → 
 private def IsStationaryLaw (f : ℝ → ℝ → ℝ) (g : ℝ → ℝ) (ν law : Measure ℝ) : Prop :=
   ∀ S, MeasurableSet S → law S = ∫⁻ x, ν {r | f (x - g x) r ∈ S} ∂law
 
-/-- **Brock–Mirman stochastic optimal growth theorem.** Let $0 < \beta < 1$ and
-$0 < a \le b$. Let $\nu$ be a probability measure on $\mathbb{R}$, the common law of
-independent shocks, with $\nu(\mathbb{R} \setminus [a, b]) = 0$, and
-$\nu((a - \varepsilon, a + \varepsilon)) > 0$ and $\nu((b - \varepsilon, b + \varepsilon)) > 0$
-for every $\varepsilon > 0$. Let the utility $u$ be continuous on $[0, \infty)$, bounded on
-$[0, \infty)$, continuously differentiable on $(0, \infty)$, and strictly increasing and
-strictly concave on $[0, \infty)$, with $u'(c) \to \infty$ as $c \to 0^+$. Let the
-technology $f(k, r)$ be jointly continuous on $[0, \infty) \times [a, b]$ and nondecreasing in
-$r$ on $[a, b]$ for each $k \ge 0$, and, for each $r \in [a, b]$, let $f(\cdot, r)$ be
-continuously differentiable on $(0, \infty)$, strictly increasing and strictly concave on
-$[0, \infty)$, with $f(0, r) = 0$, $f_k(k, r) \to \infty$ as $k \to 0^+$ and
-$f_k(k, r) \to 0$ as $k \to \infty$. A plan gives consumption $c_t$ at each date $t$ as a
-function of the shocks $r_0, \dots, r_{t-1}$, with output $x_{t+1} = f(x_t - c_t, r_t)$ from
-initial output $x_0$; it is feasible if each $c_t$ is measurable on shock histories in
-$[a, b]^t$ and $0 \le c_t \le x_t$ on every such history, and optimal if it is feasible and
-maximizes $\sum_{t \ge 0} \beta^t\, \mathbb{E}[u(c_t)]$ among feasible plans. Then there is a
-function $g$, continuous on $(0, \infty)$, with $0 < g(x) < x$ for every $x > 0$ and with $g$
-and $x \mapsto x - g(x)$ strictly increasing on $(0, \infty)$, such that:
+/-- **Brock–Mirman stochastic optimal growth theorem, as a statement to prove.** Brock and Mirman
+(1972, Section 1, Lemmas 1.1 and 1.2, and Section 4, Theorem 4.1; not read; unverified), with
+Stokey, Lucas and Prescott (1989, Theorems 9.8 and 12.12; not read; unverified), state that the
+discounted one-sector growth model with independent shocks has a stationary optimal consumption
+policy that satisfies the stochastic Euler equation and, under a mixing condition, a unique
+stationary distribution of output to which the law of output converges. The statement to prove here:
+let $0 < \beta < 1$ and $0 < a \le b$. Let $\nu$ be a probability measure on $\mathbb{R}$, the
+common law of independent shocks, with $\nu(\mathbb{R} \setminus [a, b]) = 0$, and
+$\nu((a - \varepsilon, a + \varepsilon)) > 0$ and $\nu((b - \varepsilon, b + \varepsilon)) > 0$ for
+every $\varepsilon > 0$. Let the utility $u$ be continuous on $[0, \infty)$, bounded on
+$[0, \infty)$, continuously differentiable on $(0, \infty)$, and strictly increasing and strictly
+concave on $[0, \infty)$, with $u'(c) \to \infty$ as $c \to 0^+$. Let the technology $f(k, r)$ be
+jointly continuous on $[0, \infty) \times [a, b]$ and nondecreasing in $r$ on $[a, b]$ for each
+$k \ge 0$, and, for each $r \in [a, b]$, let $f(\cdot, r)$ be continuously differentiable on
+$(0, \infty)$, strictly increasing and strictly concave on $[0, \infty)$, with $f(0, r) = 0$,
+$f_k(k, r) \to \infty$ as $k \to 0^+$ and $f_k(k, r) \to 0$ as $k \to \infty$. A plan gives
+consumption $c_t$ at each date $t$ as a function of the shocks $r_0, \dots, r_{t-1}$, with output
+$x_{t+1} = f(x_t - c_t, r_t)$ from initial output $x_0$; it is feasible if each $c_t$ is measurable
+on shock histories in $[a, b]^t$ and $0 \le c_t \le x_t$ on every such history, and optimal if it is
+feasible and maximizes $\sum_{t \ge 0} \beta^t\, \mathbb{E}[u(c_t)]$ among feasible plans. Then
+there is a function $g$, continuous on $(0, \infty)$, with $0 < g(x) < x$ for every $x > 0$ and with
+$g$ and $x \mapsto x - g(x)$ strictly increasing on $(0, \infty)$, such that:
 (1) for every $x_0 > 0$, the stationary plan $c_t = g(x_t)$ is optimal, and every optimal
 plan agrees with it at every date for almost every shock history;
 (2) for every $x > 0$,
@@ -316,12 +288,12 @@ $\pi(S) = \int \nu(\{r : f(x - g(x), r) \in S\})\, d\pi(x)$ for every measurable
 from every $x_0 > 0$, $\mathbb{E}[\phi(x_t)] \to \int \phi\, d\pi$ for every bounded
 continuous $\phi$, where $x_t$ is output under $g$.
 
-Sources: W. A. Brock and L. J. Mirman, "Optimal economic growth and uncertainty: The
-discounted case", Journal of Economic Theory 4(3) (1972), 479–513,
+Sources: W. A. Brock and L. J. Mirman, *Optimal economic growth and uncertainty: The
+discounted case*, Journal of Economic Theory 4(3) (1972), 479–513,
 https://doi.org/10.1016/0022-0531(72)90135-4; Section 1, Lemmas 1.1 and 1.2, for parts (1)
 and (2), and Section 4, Theorem 4.1, for part (3) under alternative (i) (not read;
-unverified). N. L. Stokey, R. E. Lucas, Jr., and E. C. Prescott, Recursive Methods in
-Economic Dynamics, Harvard University Press (1989), https://doi.org/10.2307/j.ctvjnrt76;
+unverified). N. L. Stokey, R. E. Lucas, Jr., and E. C. Prescott, *Recursive Methods in
+Economic Dynamics*, Harvard University Press (1989), https://doi.org/10.2307/j.ctvjnrt76;
 Chapter 9, Theorem 9.8, for stochastic dynamic programming, and Chapter 12, Theorem 12.12,
 for part (3) under alternative (ii) (not read; unverified). -/
 public theorem_wanted brock_mirman_stochastic_optimal_growth
