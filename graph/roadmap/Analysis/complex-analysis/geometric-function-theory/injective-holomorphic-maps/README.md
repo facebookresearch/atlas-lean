@@ -3,6 +3,7 @@
 ## Complex
 
 - [The image of an open set under an injective holomorphic map is open](is-open-image-of-inj-on.md)
+- [The image of a global inverse branch of a holomorphic cover](the-image-of-a-global-inverse-branch-of-a-holomorphic-cover.md)
 - [An injective holomorphic map has nonvanishing derivative](deriv-ne-zero-of-inj-on.md)
 - [Automorphisms of the complex Euclidean unit ball](automorphisms-of-the-complex-euclidean-unit-ball.md)
 - [The derivative of the inverse of an injective holomorphic map](has-deriv-at-inv-fun-on.md)
