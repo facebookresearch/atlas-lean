@@ -16,3 +16,7 @@ Statistical minimax theory under local and central differential privacy: Duchiâ€
 - [Clipped split-sample noisy gradient descent for linear regression](split-sample-noisy-regression-update.md)
 - [Distribution-free privacy of the clipped split-sample regression algorithm](split-sample-noisy-regression-privacy.md)
 - [One-step contraction for split-sample regression when clipping is inactive](split-sample-regression-contraction.md)
+- [Per-patient logistic loss for discrete-time survival](discrete-time-survival-logistic-loss.md)
+- [Patient-level gradient sensitivity of logistic survival loss](survival-loss-gradient-sensitivity.md)
+- [Patient-level sensitivity of the regularized survival minimizer](regularized-survival-minimizer-sensitivity.md)
+- [Differential privacy of output perturbation for logistic survival regression](survival-output-perturbation-privacy.md)
