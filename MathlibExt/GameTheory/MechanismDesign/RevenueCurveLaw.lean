@@ -50,7 +50,11 @@ formulation (`p q ≤ r(q)`, that is `r(q)/q ≥ p`) and in the virtual tail (`x
 the literal `≤` of the displayed formulas the triangular example of the tests differs (its
 maximum is `1`, while the price `2` sells with probability `1/4`). The virtual tail uses a
 supremum over `(0, 1)` with `0` adjoined. The endpoint limit is how Fact 6 there defines
-`r_i(0)`. -/
+`r_i(0)`.
+
+The last section bounds `∏ i, x i - ∏ i, y i` by `∑ i, (x i - y i)` for `0 ≤ y i ≤ x i ≤ 1`
+(`prod_sub_prod_le_sum`) and deduces that `x ↦ 1 - ∏ i, (1 - G i x)` is integrable on `(0, ∞)`
+for `[0, 1]`-valued integrable `G i` (`integrableOn_one_sub_prod`). -/
 
 open MeasureTheory Set Filter Topology
 
@@ -298,7 +302,8 @@ theorem le_virtualQuantile_of_flat {a b c : ℝ} (ha : 0 ≤ a)
 
 /-! ## Products of numbers in `[0, 1]` -/
 
-/-- `∏ xᵢ - ∏ yᵢ ≤ Σ (xᵢ - yᵢ)` for `0 ≤ yᵢ ≤ xᵢ ≤ 1`. -/
+/-- For `x, y : Fin n → ℝ` with `0 ≤ y i ≤ x i ≤ 1` for all `i`, `∏ i, x i - ∏ i, y i ≤ ∑ i, (x
+i - y i)`. -/
 theorem prod_sub_prod_le_sum : ∀ {n : ℕ} (x y : Fin n → ℝ), (∀ i, 0 ≤ y i) →
     (∀ i, y i ≤ x i) → (∀ i, x i ≤ 1) → ∏ i, x i - ∏ i, y i ≤ ∑ i, (x i - y i)
   | 0, _, _, _, _, _ => by simp
