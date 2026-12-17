@@ -24,3 +24,6 @@ Reasoning in the description logic ALC and its extensions: the tableau algorithm
 - [Finite conjunctive query entailment over ALC with role cover axioms is undecidable](finite-conjunctive-query-entailment-over-alc.md)
 - [Finite query entailment in SHOIF, SROIF⁻ and ALCOIF](finite-ucq-entailment-from-shoif-is-undecidable/README.md)
 - [Fuzzy description logics](fuzzy-description-logics/README.md)
+- [The four-variable square-closure query](square-closure-query.md)
+- [Falsifying the square-closure query under a role cover forces squares to close](role-cover-query-enforces-square-closure.md)
+- [Cardinality encoding of a role cover in ALCSCC++](role-cover-cardinality-encoding.md)
