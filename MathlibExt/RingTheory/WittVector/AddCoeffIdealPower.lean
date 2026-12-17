@@ -19,7 +19,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -72,7 +72,7 @@ private theorem isWeightedHomogeneous_bind₁ {σ τ R : Type*} [CommRing R]
   rw [← Finset.sum_smul, hk, smul_eq_mul] at h
   exact h
 
-private theorem isWeightedHomogeneous_rename_wittPolynomial (p : ℕ) [Fact p.Prime]
+private theorem isWeightedHomogeneous_rename_wittPolynomial (p : ℕ)
     {idx R : Type*} [CommRing R] (b : idx) (n : ℕ) :
     MvPolynomial.IsWeightedHomogeneous (fun bi : idx × ℕ => p ^ bi.2)
       (MvPolynomial.rename (fun i => (b, i)) (wittPolynomial p R n)) (p ^ n) := by

@@ -34,6 +34,10 @@ bound controls the number of logarithms needed to reach `[0, 1)`.
   Acta Arithmetica 128 (2007), 125–133, Theorem 1 (ii), proof on pp. 130–131,
   https://doi.org/10.4064/aa128-2-3. The proof uses Bertrand's postulate on p. 130.
 * Paul Erdős, *Problem*, Mat. Lapok 2 (1951), 233 (the original problem, cited by Chen and Dai).
+
+Source: T. F. Bloom, Erdős Problems, Problem #441, https://www.erdosproblems.com/441 (status
+DISPROVED (LEAN)). UnsolvedMath record UM-30006872 (`EP-441`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 @[expose] public section
