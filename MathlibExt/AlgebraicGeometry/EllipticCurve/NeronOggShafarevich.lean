@@ -97,7 +97,7 @@ private lemma nos_discriminant_unit {R k K : Type*} [CommRing R] [IsDomain R]
   rw [show algebraMap R k r = E.Δ from E.integralModel_Δ_eq R]
 
 private lemma nos_nat_unit {R k K : Type*} [CommRing R] [IsDomain R]
-    [IsDiscreteValuationRing R] [Field k] [Algebra R k] [IsFractionRing R k]
+    [IsDiscreteValuationRing R] [Field k] [Algebra R k]
     [Field K] [Algebra k K] (n : ℕ) [NeZero (n : IsLocalRing.ResidueField R)]
     (A : ValuationSubring K)
     (hA : (A.comap (algebraMap k K)).toSubring = (algebraMap R k).range) :
@@ -191,6 +191,23 @@ private lemma nos_secant_symmetric {K : Type*} [Field K] (W : WeierstrassCurve K
   · linear_combination hs
   · linear_combination h₁ - x₁ * hs
 
+private lemma nos_transformed_leading {K : Type*} [Field K] (W : WeierstrassCurve K)
+    {x₁ x₂ x₃ y₁ y₂ y₃ l c : K}
+    (hs₁ : nosLineQ₂ W l = x₁ + x₂ + x₃)
+    (hs₂ : nosLineQ₁ W l c = -(x₁ * x₂ + x₁ * x₃ + x₂ * x₃))
+    (hs₃ : nosLineQ₀ W c = x₁ * x₂ * x₃)
+    (hy₁eq : y₁ = l * x₁ + c) (hy₂eq : y₂ = l * x₂ + c)
+    (hy₃eq : y₃ = l * x₃ + c) (hc : c ≠ 0) :
+    nosLineC₃ W (-l / c) = y₁ * y₂ * y₃ / c ^ 3 := by
+  have hD : (l * x₁ + c) * (l * x₂ + c) * (l * x₃ + c) =
+      c ^ 3 - W.a₂ * l * c ^ 2 + W.a₄ * l ^ 2 * c - W.a₆ * l ^ 3 := by
+    dsimp [nosLineQ₂, nosLineQ₁, nosLineQ₀] at hs₁ hs₂ hs₃
+    linear_combination -l * c ^ 2 * hs₁ + l ^ 2 * c * hs₂ - l ^ 3 * hs₃
+  rw [hy₁eq, hy₂eq, hy₃eq, hD]
+  dsimp [nosLineC₃]
+  field_simp [hc]
+  ring
+
 private lemma nos_transformed_vieta {K : Type*} [Field K] (W : WeierstrassCurve K)
     {x₁ x₂ x₃ y₁ y₂ y₃ l c : K}
     (hs₁ : nosLineQ₂ W l = x₁ + x₂ + x₃)
@@ -201,10 +218,6 @@ private lemma nos_transformed_vieta {K : Type*} [Field K] (W : WeierstrassCurve 
     (hy₁ : y₁ ≠ 0) (hy₂ : y₂ ≠ 0) (hy₃ : y₃ ≠ 0) (hc : c ≠ 0) :
     nosLineC₃ W (-l / c) * (-x₁ / y₁ + -x₂ / y₂ + -x₃ / y₃) +
       nosLineC₂ W (-l / c) (-1 / c) = 0 := by
-  have hD : (l * x₁ + c) * (l * x₂ + c) * (l * x₃ + c) =
-      c ^ 3 - W.a₂ * l * c ^ 2 + W.a₄ * l ^ 2 * c - W.a₆ * l ^ 3 := by
-    dsimp [nosLineQ₂, nosLineQ₁, nosLineQ₀] at hs₁ hs₂ hs₃
-    linear_combination -l * c ^ 2 * hs₁ + l ^ 2 * c * hs₂ - l ^ 3 * hs₃
   have hN :
       x₁ * (l * x₂ + c) * (l * x₃ + c) +
           x₂ * (l * x₁ + c) * (l * x₃ + c) +
@@ -213,12 +226,6 @@ private lemma nos_transformed_vieta {K : Type*} [Field K] (W : WeierstrassCurve 
           2 * W.a₄ * l * c - 3 * W.a₆ * l ^ 2 := by
     dsimp [nosLineQ₂, nosLineQ₁, nosLineQ₀] at hs₁ hs₂ hs₃
     linear_combination -c ^ 2 * hs₁ + 2 * l * c * hs₂ - 3 * l ^ 2 * hs₃
-  have hC₃ : nosLineC₃ W (-l / c) =
-      ((l * x₁ + c) * (l * x₂ + c) * (l * x₃ + c)) / c ^ 3 := by
-    rw [hD]
-    dsimp [nosLineC₃]
-    field_simp [hc]
-    ring
   have hC₂ : nosLineC₂ W (-l / c) (-1 / c) =
       (x₁ * (l * x₂ + c) * (l * x₃ + c) +
           x₂ * (l * x₁ + c) * (l * x₃ + c) +
@@ -227,10 +234,10 @@ private lemma nos_transformed_vieta {K : Type*} [Field K] (W : WeierstrassCurve 
     dsimp [nosLineC₂]
     field_simp [hc]
     ring
+  rw [nos_transformed_leading W hs₁ hs₂ hs₃ hy₁eq hy₂eq hy₃eq hc, hC₂]
   rw [hy₁eq] at hy₁ ⊢
   rw [hy₂eq] at hy₂ ⊢
   rw [hy₃eq] at hy₃ ⊢
-  rw [hC₃, hC₂]
   field_simp [hy₁, hy₂, hy₃, hc]
   ring
 
@@ -404,23 +411,6 @@ private lemma nos_line_intercept_ne {K : Type*} [Field K]
   apply hz
   apply (div_eq_div_iff hy₁ hy₂).mpr
   rw [hy₁eq, hy₂eq, hc]
-  ring
-
-private lemma nos_transformed_leading {K : Type*} [Field K] (W : WeierstrassCurve K)
-    {x₁ x₂ x₃ y₁ y₂ y₃ l c : K}
-    (hs₁ : nosLineQ₂ W l = x₁ + x₂ + x₃)
-    (hs₂ : nosLineQ₁ W l c = -(x₁ * x₂ + x₁ * x₃ + x₂ * x₃))
-    (hs₃ : nosLineQ₀ W c = x₁ * x₂ * x₃)
-    (hy₁eq : y₁ = l * x₁ + c) (hy₂eq : y₂ = l * x₂ + c)
-    (hy₃eq : y₃ = l * x₃ + c) (hc : c ≠ 0) :
-    nosLineC₃ W (-l / c) = y₁ * y₂ * y₃ / c ^ 3 := by
-  have hD : (l * x₁ + c) * (l * x₂ + c) * (l * x₃ + c) =
-      c ^ 3 - W.a₂ * l * c ^ 2 + W.a₄ * l ^ 2 * c - W.a₆ * l ^ 3 := by
-    dsimp [nosLineQ₂, nosLineQ₁, nosLineQ₀] at hs₁ hs₂ hs₃
-    linear_combination -l * c ^ 2 * hs₁ + l ^ 2 * c * hs₂ - l ^ 3 * hs₃
-  rw [hy₁eq, hy₂eq, hy₃eq, hD]
-  dsimp [nosLineC₃]
-  field_simp [hc]
   ring
 
 private lemma nos_chord_U_unit {K : Type*} [Field K] (W : WeierstrassCurve K)
@@ -1620,7 +1610,7 @@ private lemma nos_tangent_slope {K : Type*} [Field K] [DecidableEq K]
     exact (lt_irrefl 1 hden).elim
 
 private lemma nos_congruent_sub_near {K : Type*} [Field K] [DecidableEq K]
-    (W : WeierstrassCurve K) [W.IsElliptic] (A : ValuationSubring K)
+    (W : WeierstrassCurve K) (A : ValuationSubring K)
     (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
     (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A)
     (hΔ : ∃ d : A, (d : K) = W.Δ ∧ IsUnit d)

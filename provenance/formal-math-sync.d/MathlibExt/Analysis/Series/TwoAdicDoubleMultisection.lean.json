@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Series/TwoAdicDoubleMultisection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "27f82ad1ae1322d1ccacbdcc0f236f7a4e16fbf792eb2764c3ba8087552b97ea", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/IndexFactorizationMultisectionWanted.lean when the double two-adic multisection of a double series was proved, preserving its name and statement. Also: Prove tsum_twoAdic_parametric_multisection with its original statement and docstring, and cite the published source for both multisection identities. Also: Reuse geom_sum_mul for the finite weight identity and clarify the absolute summability assumptions in the module documentation. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

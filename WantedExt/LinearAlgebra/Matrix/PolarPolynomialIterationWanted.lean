@@ -8,11 +8,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.LinearAlgebra.Matrix.PolarClassicalQuinticConvergence
 public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialFixedPoints
+public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialWorstCase
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Normed
 public import MathlibExt.LinearAlgebra.Matrix.Factorizations.Polar
 public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIteration
+public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIterationTendstoPolarNewtonSchulzIterateOfCompactSvd
 
 /-!
 # Singular-value calculus and convergence of odd polar iterations
@@ -37,17 +40,6 @@ open scoped Topology
 
 variable {m n r : ℕ}
 
-/-- Convergence of the cubic Newton–Schulz iteration from a compact SVD with every positive
-singular value in $(0,\sqrt 3)$. This is a sufficient basin, not a claim of third-order convergence.
-The rank-zero case is included by allowing `r = 0`.
-See Bernstein–Newhouse, arXiv:2409.20325v2, Appendix A, equations (36)–(37), for the cubic
-iteration and its convergence interval. Here the positive basin is applied to a compact SVD. -/
-public theorem_wanted tendsto_polarNewtonSchulz_iterate_of_compact_svd
-    (X : Matrix (Fin m) (Fin n) ℝ) (U : Matrix (Fin m) (Fin r) ℝ)
-    (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
-    (hX : X = U * diagonal s * Vᵀ) (hs : ∀ i, s i ∈ Ioo 0 (Real.sqrt 3)) :
-    Tendsto (fun k : ℕ => (polarNewtonSchulz^[k]) X) atTop (𝓝 X.polarFactor)
-
 open scoped Matrix.Norms.Frobenius in
 /-- Dividing a nonzero matrix by its Frobenius norm puts every positive singular value in
 $(0,1]$ and preserves its canonical polar factor. The cubic Newton–Schulz iteration started
@@ -63,23 +55,6 @@ public theorem_wanted polarNewtonSchulz_normalized (G : Matrix (Fin m) (Fin n) �
       Tendsto (fun k : ℕ => (polarNewtonSchulz^[k]) X) atTop (𝓝 G.polarFactor)
 
 open scoped Matrix.Norms.L2Operator in
-/-- Let $m,n\ge 1$ be integers and $0<l\le u$. Among real $m\times n$ matrices whose full
-list of $\min(m,n)$ singular values lies in $[l,u]$, the largest spectral-norm distance
-between the canonical polar factor and the odd action $p(X)=Xq(X^{\mathsf T}X)$ is
-$\max_{x\in[l,u]}|1-xq(x^2)|$, and both maxima are attained. See *The Polar Express*,
-arXiv:2505.16932v5, equations (3)–(6) and Appendix E, for the worst-case reduction. A
-rectangular diagonal matrix with every singular value equal to a scalar maximizer attains the
-matrix maximum. -/
-public theorem_wanted oddPolarPolynomialEval_worst_case (q : Polynomial ℝ)
-    (hm : 0 < m) (hn : 0 < n) {l u : ℝ} (hl : 0 < l) (hlu : l ≤ u) :
-    let admissible : Set (Matrix (Fin m) (Fin n) ℝ) := {X |
-      ∃ (U : Matrix (Fin m) (Fin (min m n)) ℝ) (V : Matrix (Fin n) (Fin (min m n)) ℝ)
-        (s : Fin (min m n) → ℝ), Uᵀ * U = 1 ∧ Vᵀ * V = 1 ∧
-        X = U * diagonal s * Vᵀ ∧ ∀ i, s i ∈ Icc l u}
-    ∃ e : ℝ, IsGreatest ((fun X => ‖X.polarFactor - oddPolarPolynomialEval q X‖) '' admissible) e ∧
-      IsGreatest ((fun x => |1 - oddPolarScalarEval q x|) '' Icc l u) e
-
-open scoped Matrix.Norms.L2Operator in
 /-- On a positive-rank compact SVD, the spectral error after finitely many odd steps is the
 largest of the scalar errors. The diagonal iterate itself is given by
 `oddPolarPolynomialEval_iterate_factorization`, which also applies to signed diagonal data. -/
@@ -90,18 +65,6 @@ public theorem_wanted oddPolarPolynomialEval_iterate_error (q : Polynomial ℝ) 
     let Y := (oddPolarPolynomialEval q)^[k] X
     let sₖ := fun i => (oddPolarScalarEval q)^[k] (s i)
     IsGreatest (range fun i => |1 - sₖ i|) ‖X.polarFactor - Y‖
-
-/-- With $p(x)=(15x-10x^3+3x^5)/8$, iterating the classical quintic on a compact SVD with
-positive singular values in $(0,1]$ converges to the canonical polar factor. See *The Polar
-Express*, arXiv:2505.16932v5, §1.2, for the polynomial. Monotone convergence on $(0,1]$
-follows from $p(x)-x=x(1-x^2)(7-3x^2)/8$ and $p'(x)=15(1-x^2)^2/8$. -/
-public theorem_wanted tendsto_polarClassicalQuintic_iterate (X : Matrix (Fin m) (Fin n) ℝ)
-    (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ)
-    (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (hX : X = U * diagonal s * Vᵀ)
-    (hs : ∀ i, s i ∈ Ioc 0 1) :
-    Tendsto (fun k : ℕ => (oddPolarPolynomialEval polarClassicalQuintic)^[k] X) atTop
-      (𝓝 X.polarFactor)
-
 
 /-- The interval $(0,\sqrt 3)$ is sufficient, not necessary, for the scalar cubic iteration
 to converge to $1$. An initial $x>\sqrt 3$ with $x^3-3x-4=0$ maps to $-2$ and then to $1$.

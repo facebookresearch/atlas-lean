@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/LucasNumbersModuloM.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6a6681f3dbda9fecd5cf3e8e785f047d61876c8a9dafcda4a08d527e91b14309", "rationale": "Moved from WantedExt/NumberTheory/LucasNumbersModuloMWanted.lean when the wanted statement was proved; same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/LucasNumbersModuloMWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

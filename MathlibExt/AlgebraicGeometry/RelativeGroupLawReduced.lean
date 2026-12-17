@@ -24,7 +24,7 @@ and the corresponding `P2M/Sol/S_*.lean` proof files
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -249,7 +249,7 @@ theorem ρ₀_ι (c : k) : (ρ₀ k g L).hom ((ι k g L).hom c) = c := by
 
 theorem mem_maximalIdeal_of_map_eq_zero {A : Type u} [CommRing A] [IsLocalRing A] {K : Type u}
   [Field K]
-    (f : A →+* K) [IsLocalHom f] (a : A) (h : f a = 0) : a ∈ maximalIdeal A := by
+    (f : A →+* K) (a : A) (h : f a = 0) : a ∈ maximalIdeal A := by
   rw [mem_maximalIdeal, mem_nonunits_iff]
   intro hu
   have := hu.map f
@@ -667,13 +667,13 @@ public theorem isReduced_of_isReduced_stalk_one_of_isAlgClosed
   exact isReduced_of_injective (β.hom.stalkMap _).hom
     ((ConcreteCategory.isIso_iff_bijective _).1 hst).1
 
-/-- At the identity of a relative group law on a scheme locally of finite type
-over a field, every element of the stalk differs from a constant by an element
+/-- At the identity of a relative group law on a scheme over a field, every
+element of the stalk differs from a constant by an element
 of the maximal ideal, and every cotangent functional at the identity lifts to
 a derivation of the stalk. -/
 public theorem forall_exists_sub_algebraMap_mem_and_exists_derivation_stalk_one
     (k : Type u) [Field k] {G : Scheme.{u}} (g : G ⟶ Spec (CommRingCat.of k))
-    [LocallyOfFiniteType g] (L : RelativeGroupLaw k g) :
+    (L : RelativeGroupLaw k g) :
     let e : ↥G := (L.one (𝟙 (Spec (CommRingCat.of k)))).left (IsLocalRing.closedPoint k)
     letI : Algebra k (G.presheaf.stalk e) :=
       ((G.presheaf.germ ⊤ e trivial).hom.comp

@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `CompactnessAndDegeneracy.lean` (openai/ten-proofs at 94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6):
-Copyright (c) OpenAI.
+The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: OpenAI
 Adapted portions: the padding comparison and the sampled-to-all-orders transfer.
@@ -27,7 +27,7 @@ import MathlibExt.Combinatorics.SimpleGraph.FreeMapNoIsolated
 /-!
 # Extremal lower bounds between sampled orders
 
-For a fixed finite simple graph without isolated vertices, an eventual lower bound by a positive
+For a fixed simple graph without isolated vertices, an eventual lower bound by a positive
 real power of the order along a natural sequence tending to infinity gives an eventual lower bound
 at every natural order, with a factor of $2^{-\gamma}$ for exponent $\gamma$, when successive
 sampled orders grow by at most a factor of two eventually. First crossing needs no monotonicity of
@@ -66,7 +66,7 @@ public theorem extremalNumber_le_of_le_of_no_isolated {V : Type*} (H : SimpleGra
   simp only [edgeFinset_card, ← Nat.card_eq_fintype_card] at hpad hcards
   simpa only [edgeFinset_card, ← Nat.card_eq_fintype_card] using hcards.trans_le hpad
 
-/-- **Extremal lower bounds between sampled orders.** Let `H` be a fixed finite simple graph
+/-- **Extremal lower bounds between sampled orders.** Let `H` be a fixed simple graph
 with no isolated vertex, and let `N : ℕ → ℕ` tend to infinity. If $\gamma > 0$ and eventually
 $N_{j+1} \le 2N_j$ and $N_j^\gamma \le \operatorname{ex}(N_j; H)$, then for every sufficiently
 large natural $n$, $2^{-\gamma} n^\gamma \le \operatorname{ex}(n; H)$. The edge counts and orders
@@ -74,7 +74,7 @@ are cast to the reals in the power bounds, and no monotonicity of `N` is assumed
 number forbids a not necessarily induced copy and is zero if there are no admissible hosts.
 This generalizes the final transfer in OpenAI's `twoDegenerateExtremalCounterexample`,
 `CompactnessAndDegeneracy.lean`, lines 18490–18541. -/
-public theorem extremalNumber_eventually_rpow_lower_of_sampled_orders {V : Type*} [Finite V]
+public theorem extremalNumber_eventually_rpow_lower_of_sampled_orders {V : Type*}
     (H : SimpleGraph V) (hH : ∀ v, ∃ w, H.Adj v w) (N : ℕ → ℕ) (hN : Tendsto N atTop atTop)
     {γ : ℝ} (hγ : 0 < γ) (hratio : ∀ᶠ j in atTop, N (j + 1) ≤ 2 * N j)
     (hsample : ∀ᶠ j in atTop, (N j : ℝ) ^ γ ≤ (extremalNumber (N j) H : ℝ)) :

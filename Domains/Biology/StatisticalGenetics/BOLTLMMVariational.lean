@@ -175,13 +175,7 @@ theorem integral_rss_pi {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n 
   · unfold expectedRSS
     rw [Finset.sum_congr rfl fun i _ => hi i, Finset.sum_add_distrib, Finset.sum_comm]
     simp only [colNormSq, Finset.sum_mul]
-  · have e : (fun β : Fin m → ℝ => (y i - ∑ j, X i j * β j) ^ 2) =
-        fun β => (y i ^ 2 - 2 * y i * ∑ j, X i j * β j) + (∑ j, X i j * β j) ^ 2 := by
-      ext β; ring
-    rw [e]
-    have hA : Integrable (fun β : Fin m → ℝ => y i ^ 2 - 2 * y i * ∑ j, X i j * β j)
-        (Measure.pi q) := (integrable_const _).sub (((hS i).integrable one_le_two).const_mul _)
-    exact hA.add (hS i).integrable_sq
+  · exact ((memLp_const (y i)).sub (hS i)).integrable_sq
 
 /-- The mean-field evidence lower bound
 `-(n/2) log (2π σ_e²) - 𝔼_q ‖y - X β‖² / (2 σ_e²) - ∑ⱼ KL(qⱼ ‖ π)`, meaningful for `σ_e² > 0`.
@@ -256,7 +250,7 @@ private lemma potential_le {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin
 
 private lemma integrable_exp_potential {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
     (y : Fin n → ℝ) {σe2 : ℝ} (hσ : 0 < σe2) (q : Fin m → Measure ℝ) (j : Fin m)
-    {ν : Measure ℝ} [IsFiniteMeasure ν] {g : ℝ → ℝ} (hg : Integrable g ν) :
+    {ν : Measure ℝ} {g : ℝ → ℝ} (hg : Integrable g ν) :
     Integrable (fun b => Real.exp (potential X y σe2 q j b) * g b) ν := by
   obtain ⟨C, hC⟩ := potential_le X y hσ q j
   refine Integrable.mono' (hg.norm.const_mul (Real.exp C))

@@ -38,7 +38,7 @@ one.lean`,
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -98,15 +98,9 @@ subring of an algebraic closure of `ℚ`. -/
 public def ratClosure : Subfield A.valuation.Completion :=
   (⊥ : Subfield A.valuation.Completion).topologicalClosure
 
-public theorem isClosed_ratClosure : IsClosed (ratClosure A : Set A.valuation.Completion) :=
-  Subfield.isClosed_topologicalClosure _
-
-public theorem bot_le_ratClosure : (⊥ : Subfield A.valuation.Completion) ≤ ratClosure A :=
-  Subfield.le_topologicalClosure _
-
 @[simp] public theorem ratCast_mem_ratClosure (q : ℚ) :
     (q : A.valuation.Completion) ∈ ratClosure A :=
-  bot_le_ratClosure A (SubfieldClass.ratCast_mem _ q)
+  Subfield.le_topologicalClosure _ (SubfieldClass.ratCast_mem _ q)
 
 @[simp] public theorem natCast_mem_ratClosure (n : ℕ) :
     (n : A.valuation.Completion) ∈ ratClosure A :=
@@ -702,7 +696,7 @@ private theorem not_countable_ratClosure (hr : r.Prime) (hA : A.LiesOverPrime r)
   have hnr1 : ‖(r : A.valuation.Completion)‖ < 1 := Valued.toNormedField.norm_lt_one_iff.mpr hvr1
   have hnr0 : 0 ≤ ‖(r : A.valuation.Completion)‖ := norm_nonneg _
   have hperf : Perfect (ratClosure A : Set A.valuation.Completion) := by
-    refine ⟨isClosed_ratClosure A, fun x hx => ?_⟩
+    refine ⟨Subfield.isClosed_topologicalClosure _, fun x hx => ?_⟩
     rw [accPt_iff_nhds]
     intro U hU
     obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hU
@@ -758,7 +752,8 @@ private theorem isClosed_toSubfield (hr : r.Prime) (hA : A.LiesOverPrime r)
   have : FiniteDimensional ↥(ratClosure A) ↥(F.toSubalgebra.toSubmodule) :=
     Subalgebra.finiteDimensional_toSubmodule.mpr hF
   exact Valued.isClosed_submodule_of_finiteDimensional_of_isClosed_subfield
-    A.valuation.Completion hrk (ratClosure A) (isClosed_ratClosure A) hnt F.toSubalgebra.toSubmodule
+    A.valuation.Completion hrk (ratClosure A) (Subfield.isClosed_topologicalClosure _) hnt
+    F.toSubalgebra.toSubmodule
 
 private theorem toSubfield_inf_toSubfield_eq
     {F G : IntermediateField ↥(ratClosure A) A.valuation.Completion} (h : F ⊓ G = ⊥) :

@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -62,24 +62,28 @@ variable (f : SL(2, ℤ) ⧸ Γ → ℤ)
 
 private def cfun (g : SL(2, ℤ)) : ℤ := f (QuotientGroup.mk g)
 
+omit [Γ.FiniteIndex] in
 private theorem cfun_mul_mem (g x : SL(2, ℤ)) (hx : x ∈ Γ) : cfun Γ f (g * x) = cfun Γ f g := by
   unfold cfun
   congr 1
   rw [QuotientGroup.eq]
   simpa using hx
 
+omit [Γ.FiniteIndex] in
 include hneg in
 private theorem cfun_neg (g : SL(2, ℤ)) : cfun Γ f (-g) = cfun Γ f g := by
   rw [show -g = g * (-1) by simp]
   exact cfun_mul_mem Γ f g _ hneg
 
 include hneg in
+omit [Γ.FiniteIndex] in
 private theorem neg_one_smul (q : SL(2, ℤ) ⧸ Γ) : (-1 : SL(2, ℤ)) • q = q := by
   induction q using QuotientGroup.induction_on with
   | H g =>
     rw [Quotient.smul_mk, QuotientGroup.eq]
     simpa using hneg
 
+omit [Γ.FiniteIndex] in
 include hneg in
 private theorem S_inv_smul (q : SL(2, ℤ) ⧸ Γ) : S⁻¹ • q = S • q := by
   rw [ModularGroup.S_inv, show -S = S * (-1) by simp, mul_smul, neg_one_smul Γ hneg]
@@ -91,6 +95,7 @@ private structure Potentials where
   hb : ∀ g, b (S * T * g) = b g
   hab : ∀ g, cfun Γ f g = b g - a g
 
+omit [Γ.FiniteIndex] in
 include hneg in
 private theorem nonempty_potentials : Nonempty (Potentials Γ f) := by
   obtain ⟨a, b, ha, hb, hab⟩ :=
@@ -99,8 +104,10 @@ private theorem nonempty_potentials : Nonempty (Potentials Γ f) := by
 
 variable {Γ f} (P : Potentials Γ f)
 
+omit [Γ.FiniteIndex] in
 private theorem a_neg (g : SL(2, ℤ)) : P.a (-g) = P.a g := neg_invariant_of_S P.a P.ha g
 
+omit [Γ.FiniteIndex] in
 private theorem a_mul_sub_eq (γ : SL(2, ℤ)) (hγ : γ ∈ Γ) (g : SL(2, ℤ)) :
     P.a (g * γ) - P.a g = P.a γ - P.a 1 := by
   have key : ∀ h, P.a (h * γ) - P.a h = P.b (h * γ) - P.b h := by
@@ -116,6 +123,7 @@ private theorem a_mul_sub_eq (γ : SL(2, ℤ)) (hγ : γ ∈ Γ) (g : SL(2, ℤ)
       rw [key, key, mul_assoc (S * T) h γ, P.hb, P.hb]) g
   simpa using this
 
+omit [Γ.FiniteIndex] in
 private theorem b_mul_sub_eq (γ : SL(2, ℤ)) (hγ : γ ∈ Γ) (g : SL(2, ℤ)) :
     P.b (g * γ) - P.b g = P.a γ - P.a 1 := by
   have h1 := P.hab g
@@ -133,14 +141,18 @@ private def phi : Additive Γ →+ ℤ where
     simp only [toMul_add, Subgroup.coe_mul] at this ⊢
     linarith
 
+omit [Γ.FiniteIndex] in
 private theorem phi_apply (γ : Γ) : phi P (Additive.ofMul γ) = P.a γ - P.a 1 := rfl
 
+omit [Γ.FiniteIndex] in
 private theorem a_mul (g : SL(2, ℤ)) (γ : Γ) : P.a (g * γ) = P.a g + phi P (Additive.ofMul γ) := by
   rw [phi_apply, ← a_mul_sub_eq P γ γ.2 g]; ring
 
+omit [Γ.FiniteIndex] in
 private theorem b_mul (g : SL(2, ℤ)) (γ : Γ) : P.b (g * γ) = P.b g + phi P (Additive.ofMul γ) := by
   rw [phi_apply, ← b_mul_sub_eq P γ γ.2 g]; ring
 
+omit [Γ.FiniteIndex] in
 private theorem a_T_mul_sub (g : SL(2, ℤ)) : P.a (T * g) - P.a g = cfun Γ f g - cfun Γ f (S * T *
     g) := by
   rw [T_mul_eq, a_neg, P.ha]
@@ -149,6 +161,7 @@ private theorem a_T_mul_sub (g : SL(2, ℤ)) : P.a (T * g) - P.a g = cfun Γ f g
   rw [P.hb] at h2
   linarith
 
+omit [Γ.FiniteIndex] in
 private theorem a_T_pow_mul_sub (g : SL(2, ℤ)) (n : ℕ) :
     P.a (T ^ n * g) - P.a g =
       ∑ k ∈ Finset.range n, (cfun Γ f (T ^ k * g) - cfun Γ f (S * T * (T ^ k * g))) := by

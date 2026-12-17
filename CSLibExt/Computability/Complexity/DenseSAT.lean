@@ -175,64 +175,49 @@ theorem evalCNF_eq_evalIdx (r a : List Bool) (j : ℕ) (fl : Bool) :
   induction r, a, j, fl using evalIdx.induct with
   | case1 r a j fl ih =>
       simp [evalCNF, evalIdx, ← ih]
-  | case2 r a j fl ih =>
-      rw [evalIdx, ← ih]
+  | case2 r a j fl ih | case3 _ r a j fl ih =>
+      rw [evalIdx]
       rcases h : a[j]? with _ | x
       · rw [List.getElem?_eq_none_iff] at h
-        rw [List.drop_eq_nil_of_le h, List.drop_eq_nil_of_le (by omega),
-          List.take_of_length_le h, List.take_of_length_le (by omega), evalCNF]
+        rw [List.drop_eq_nil_of_le h, List.take_of_length_le h, evalCNF]
+        simpa [List.drop_eq_nil_of_le (Nat.le_succ_of_le h),
+          List.take_of_length_le (Nat.le_succ_of_le h), h] using ih
       · obtain ⟨hj, rfl⟩ := List.getElem?_eq_some_iff.1 h
         have ht : (a.take (j + 1)).reverse = a[j] :: (a.take j).reverse := by
           rw [List.take_add_one, h]; simp
-        rw [List.drop_eq_getElem_cons hj, evalCNF, ht]
-  | case3 s r a j fl ih =>
-      rw [evalIdx, ← ih]
-      rcases h : a[j]? with _ | x
-      · rw [List.getElem?_eq_none_iff] at h
-        rw [List.drop_eq_nil_of_le h, List.drop_eq_nil_of_le (by omega),
-          List.take_of_length_le h, List.take_of_length_le (by omega), evalCNF]
-        simp
-      · obtain ⟨hj, rfl⟩ := List.getElem?_eq_some_iff.1 h
-        have ht : (a.take (j + 1)).reverse = a[j] :: (a.take j).reverse := by
-          rw [List.take_add_one, h]; simp
-        rw [List.drop_eq_getElem_cons hj, evalCNF, ht]
-        simp
+        rw [List.drop_eq_getElem_cons hj, evalCNF, ← ht]
+        simpa [h] using ih
   | case4 r a j fl h1 h2 h3 =>
       rcases r with _ | ⟨_ | _, _ | ⟨_ | _, r⟩⟩ <;> simp_all [evalCNF, evalIdx]
 
 theorem clauseSat_nil (a : List Bool) : ¬ clauseSat [] a := by
   rintro ⟨j, b, h, -⟩; simp at h
 
-theorem clauseSat_append_none (c : Clause) (a : List Bool) :
-    clauseSat (c ++ [none]) a ↔ clauseSat c a := by
+/-- **Satisfaction of a concatenated clause.** A finite bit sequence $a$ satisfies the clause
+$c$ followed by the slots of $d$ if and only if $a$ satisfies $c$, or there are an index $k$ and
+a Boolean $b$ such that slot $k$ of $d$ holds $b$ (the literal $x_{|c| + k} = b$ of the
+concatenated clause), $|c| + k < |a|$, and $a_{|c| + k} = b$. -/
+private theorem clauseSat_append (c d : Clause) (a : List Bool) :
+    clauseSat (c ++ d) a ↔
+      clauseSat c a ∨ ∃ (k : ℕ) (b : Bool), d[k]? = some (some b) ∧ a[c.length + k]? = some b := by
   constructor
   · rintro ⟨j, b, hj, ha⟩
-    refine ⟨j, b, ?_, ha⟩
     rw [List.getElem?_append] at hj
     split_ifs at hj with h
-    · exact hj
-    · rcases hk : j - c.length with _ | k <;> simp [hk] at hj
-  · rintro ⟨j, b, hj, ha⟩
-    refine ⟨j, b, ?_, ha⟩
-    rw [List.getElem?_append_left (List.getElem?_eq_some_iff.1 hj).1, hj]
+    · exact Or.inl ⟨j, b, hj, ha⟩
+    · exact Or.inr ⟨j - c.length, b, hj, by rwa [Nat.add_sub_cancel' (by omega)]⟩
+  · rintro (⟨j, b, hj, ha⟩ | ⟨k, b, hk, ha⟩)
+    · exact ⟨j, b, by rw [List.getElem?_append_left (List.getElem?_eq_some_iff.1 hj).1, hj], ha⟩
+    · exact ⟨c.length + k, b,
+        by rw [List.getElem?_append_right (by omega), Nat.add_sub_cancel_left, hk], ha⟩
+
+theorem clauseSat_append_none (c : Clause) (a : List Bool) :
+    clauseSat (c ++ [none]) a ↔ clauseSat c a := by
+  simp [clauseSat_append, List.getElem?_singleton]
 
 theorem clauseSat_append_some (c : Clause) (a : List Bool) (b : Bool) :
     clauseSat (c ++ [some b]) a ↔ clauseSat c a ∨ a[c.length]? = some b := by
-  constructor
-  · rintro ⟨j, b', hj, ha⟩
-    rw [List.getElem?_append] at hj
-    split_ifs at hj with h
-    · exact Or.inl ⟨j, b', hj, ha⟩
-    · rcases hk : j - c.length with _ | k
-      · simp only [hk, List.getElem?_cons_zero, Option.some.injEq] at hj
-        subst hj
-        right
-        rwa [show j = c.length by omega] at ha
-      · simp [hk] at hj
-  · rintro (⟨j, b', hj, ha⟩ | h)
-    · refine ⟨j, b', ?_, ha⟩
-      rw [List.getElem?_append_left (List.getElem?_eq_some_iff.1 hj).1, hj]
-    · exact ⟨c.length, b, by simp, h⟩
+  simp [clauseSat_append, List.getElem?_singleton, and_assoc]
 
 theorem evalIdx_iff (r : List Bool) (cur : Clause) (a : List Bool) (fl : Bool)
     (hfl : fl = true ↔ clauseSat cur.reverse a) :
@@ -253,11 +238,7 @@ theorem evalIdx_iff (r : List Bool) (cur : Clause) (a : List Bool) (fl : Bool)
       rw [List.reverse_cons, clauseSat_append_some, List.length_reverse, Bool.or_eq_true, hfl,
         beq_iff_eq]
   | case4 r cur h1 h2 h3 =>
-      have hd : decodeAux r cur = [] := by
-        rcases r with _ | ⟨_ | _, _ | ⟨_ | _, r⟩⟩ <;> simp_all [decodeAux]
-      have he : evalIdx r a cur.length fl = true := by
-        rcases r with _ | ⟨_ | _, _ | ⟨_ | _, r⟩⟩ <;> simp_all [evalIdx]
-      simp [hd, he, cnfSat]
+      simp [decodeAux.eq_4 r cur h1 h2 h3, evalIdx.eq_4 r a cur.length fl h1 h2 h3, cnfSat]
 
 /-- **Dense CNF-SAT certificate check.** For bit strings $w$ (the encoded formula) and $y$ (the
 certificate), the check of $y$ against $w$ is the Boolean result of the verifier's left-to-right
@@ -283,14 +264,10 @@ theorem length_le_of_mem_decodeAux (r : List Bool) (cur : Clause) :
       rcases hc with rfl | hc
       · simp
       · have := ih c hc; simp at this ⊢; omega
-  | case2 r cur ih =>
-      intro c hc; have := ih c hc; simp at this ⊢; omega
-  | case3 s r cur ih =>
+  | case2 r cur ih | case3 _ r cur ih =>
       intro c hc; have := ih c hc; simp at this ⊢; omega
   | case4 r cur h1 h2 h3 =>
-      have hd : decodeAux r cur = [] := by
-        rcases r with _ | ⟨_ | _, _ | ⟨_ | _, r⟩⟩ <;> simp_all [decodeAux]
-      simp [hd]
+      simp [decodeAux.eq_4 r cur h1 h2 h3]
 
 /-- **Truncating a satisfying assignment.** Let $w$ be a bit string and $\varphi$ the CNF formula
 decoded from $w$. If a finite bit sequence $a$ satisfies $\varphi$, then so does the prefix of $a$

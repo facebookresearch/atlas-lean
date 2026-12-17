@@ -231,7 +231,7 @@ private theorem integral_cast_of_law {Ω : Type*} [MeasurableSpace Ω] (μ : Mea
     _ = s * p / (1 - (1 - p) ^ s) := truncBinom_mean s (by omega) p
 
 private theorem integral_indOne_of_law {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsProbabilityMeasure μ] (s : ℕ) (p : ℝ) (X : ℕ → Ω → ℕ)
+    (s : ℕ) (p : ℝ) (X : ℕ → Ω → ℕ)
     (hmeas : ∀ i, Measurable (X i))
     (hlaw : ∀ i k, μ.real (X i ⁻¹' {k}) = truncBinom s p k) :
     μ[indOne ∘ X 0] = truncBinom s p 1 := by

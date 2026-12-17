@@ -261,17 +261,7 @@ private theorem succ_zero_aux (u v : ℕ) :
     intro j hj
     by_cases hj0 : j = 0
     · subst hj0
-      simp only [Nat.le_refl, ↓reduceIte, Nat.sub_zero]
-      rw [Finset.sum_eq_single (v + 1)]
-      · simp
-      · intro i hi hii
-        have hi_le : i ≤ v + 1 := by
-          have := Finset.mem_range.mp hi; omega
-        have hpos : 0 < v + 1 - i := by omega
-        obtain ⟨m, hm⟩ : ∃ m, v + 1 - i = m + 1 := ⟨v - i, by omega⟩
-        rw [hm, Nat.stirlingFirst_succ_zero]
-        simp
-      · simp
+      simpa using inner_zero_all u (v + 1) 0
     · have hfact : (if j ≤ 0 then Nat.stirlingFirst u (0 - j) else 0) = 0 := by
         simp [hj0]
       simp only [hfact, mul_zero, Finset.sum_const_zero, hj0, ↓reduceIte]
@@ -373,10 +363,8 @@ theorem stirlingFirst_addition (u v k : ℕ) :
   | succ v ih =>
     cases k with
     | zero =>
-      have hL : Nat.stirlingFirst (u + (v + 1)) 0 = 0 := by
-        have hpos : 0 < u + (v + 1) := by omega
-        obtain ⟨m, hm⟩ : ∃ m, u + (v + 1) = m + 1 := ⟨u + v, by omega⟩
-        rw [hm, Nat.stirlingFirst_succ_zero]
+      have hL : Nat.stirlingFirst (u + (v + 1)) 0 = 0 :=
+        Nat.stirlingFirst_succ_zero (u + v)
       have hR := succ_zero_aux u v
       rw [hL]
       exact hR.symm

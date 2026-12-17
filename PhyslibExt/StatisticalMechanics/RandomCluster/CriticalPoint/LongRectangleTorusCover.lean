@@ -58,38 +58,36 @@ open StatMech.Universality
 /-! ## A. Periodicity of the planar pullback -/
 
 @[simp] lemma torusReduceSite_add_period_x
-    (L : ℕ) [Fact (2 < L)] (z : Site 2) :
+    (L : ℕ) (z : Site 2) :
     torusReduceSite L (z + ![(L : ℤ), 0]) = torusReduceSite L z := by
   apply Prod.ext <;> simp [torusReduceSite]
 
 @[simp] lemma torusReduceSite_add_period_y
-    (L : ℕ) [Fact (2 < L)] (z : Site 2) :
+    (L : ℕ) (z : Site 2) :
     torusReduceSite L (z + ![0, (L : ℤ)]) = torusReduceSite L z := by
   apply Prod.ext <;> simp [torusReduceSite]
+
+/-- For `2 < L`, if `torusReduceSite L (z + v) = torusReduceSite L z` for every site `z`, then
+  translating the planar pullback of any torus configuration `omega` by `v` leaves it unchanged. -/
+private lemma torusPlanarPullback_translate_of_reduce_eq (L : ℕ) [Fact (2 < L)] {v : Site 2}
+    (hv : ∀ z, torusReduceSite L (z + v) = torusReduceSite L z) (omega : TorusAmbientConfig L) :
+    translateConfig v (torusPlanarPullback L omega) = torusPlanarPullback L omega := by
+  have h : torusReduceSite L ∘ (fun z => z + v) = torusReduceSite L := funext hv
+  funext e
+  unfold translateConfig torusPlanarPullback
+  rw [Sym2.map_map, h]
 
 lemma torusPlanarPullback_translate_period_x
     (L : ℕ) [Fact (2 < L)] (omega : TorusAmbientConfig L) :
     translateConfig ![(L : ℤ), 0] (torusPlanarPullback L omega) =
-      torusPlanarPullback L omega := by
-  funext e
-  unfold translateConfig torusPlanarPullback
-  rw [Sym2.map_map]
-  congr 1
-  apply Sym2.map_congr
-  intro z _
-  exact torusReduceSite_add_period_x L z
+      torusPlanarPullback L omega :=
+  torusPlanarPullback_translate_of_reduce_eq L (torusReduceSite_add_period_x L) omega
 
 lemma torusPlanarPullback_translate_period_y
     (L : ℕ) [Fact (2 < L)] (omega : TorusAmbientConfig L) :
     translateConfig ![0, (L : ℤ)] (torusPlanarPullback L omega) =
-      torusPlanarPullback L omega := by
-  funext e
-  unfold translateConfig torusPlanarPullback
-  rw [Sym2.map_map]
-  congr 1
-  apply Sym2.map_congr
-  intro z _
-  exact torusReduceSite_add_period_y L z
+      torusPlanarPullback L omega :=
+  torusPlanarPullback_translate_of_reduce_eq L (torusReduceSite_add_period_y L) omega
 
 lemma torusPlanarPullback_injective (L : ℕ) [Fact (2 < L)] :
     Function.Injective (torusPlanarPullback L) := by

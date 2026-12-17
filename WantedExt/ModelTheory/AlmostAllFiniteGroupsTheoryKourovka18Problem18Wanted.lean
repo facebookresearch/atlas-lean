@@ -29,7 +29,7 @@ namespace MathlibExt.ModelTheory.AlmostAllFiniteGroupsTheoryKourovka18Problem18W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.18 (O. V. Belegradek). UnsolvedMath
-record UM-00701447 (`KOU-18.18`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701447 (`KOU-18.18`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Sentences of the language of groups are coded in prenex conjunctive normal form: a quantifier prefix
 binding `x₀, x₁, …` and a matrix of clauses of literals `w = 1`, `w ≠ 1` for group words `w`. Every

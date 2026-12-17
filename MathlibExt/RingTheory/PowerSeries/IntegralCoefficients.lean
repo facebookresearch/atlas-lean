@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -41,7 +41,7 @@ public import Mathlib.Algebra.GCDMonoid.IntegrallyClosed
 namespace PowerSeries
 
 private theorem map_algebraMap_injective
-    {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFractionRing R K] :
+    {R K : Type*} [CommRing R] [Field K] [Algebra R K] [IsFractionRing R K] :
     Function.Injective (PowerSeries.map (algebraMap R K)) := by
   intro a b h
   ext n

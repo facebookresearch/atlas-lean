@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -513,7 +513,7 @@ private lemma TransAt.mulT [NeZero N] {m₁ m₂ : ℕ} {g₁ g₁' g₂ g₂' :
   rw [hz, AddSubmonoidClass.coe_finsetSum]
   exact Finset.sum_congr rfl fun ij _ => rfl
 
-private lemma transAt_self_of_rat [NeZero N] {m : ℕ} {g : ℍ → ℂ}
+private lemma transAt_self_of_rat {m : ℕ} {g : ℍ → ℂ}
     (hper : Function.Periodic ((g * ⇑CuspForm.discriminant ^ m) ∘ ofComplex) N)
     (hbd : IsBoundedAtImInfty (g * ⇑CuspForm.discriminant ^ m))
     (hrat : ∀ n : ℕ, ∃ q : ℚ, (qExpansion N (g * ⇑CuspForm.discriminant ^ m)).coeff n = (q : ℂ)) :

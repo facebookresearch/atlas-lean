@@ -13,6 +13,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Module.LinearMap.Basic
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Card
+import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -224,22 +225,6 @@ theorem mobiusCoeff_empty (v : CoopGame Player) : mobiusCoeff v ∅ = 0 := by
   simp [mobiusCoeff, Finset.powerset_empty, Finset.coe_empty, v.empty]
 
 omit [Fintype Player] in
-/-- Alternating sum over a powerset. -/
-private theorem sum_powerset_neg_one_pow_card (M : Finset Player) :
-    ∑ U ∈ M.powerset, (-1 : ℝ) ^ U.card = (if M = ∅ then 1 else 0) := by
-  by_cases hM : M = ∅
-  · subst hM
-    simp [Finset.powerset_empty]
-  · have h := Finset.prod_add (fun _ => (-1 : ℝ)) (fun _ => (1 : ℝ)) M
-    simp only [Finset.prod_const, mul_one, one_pow] at h
-    have hne : M.Nonempty := Finset.nonempty_iff_ne_empty.mpr hM
-    have hcard : M.card ≠ 0 := Finset.card_ne_zero.mpr hne
-    have hbase : (-1 : ℝ) + 1 = 0 := by ring
-    rw [hbase, zero_pow hcard] at h
-    rw [ite_eq_right hM]
-    exact h.symm
-
-omit [Fintype Player] in
 /-- Inner Möbius sum: summing the kernel over `T` with `R ⊆ T ⊆ S` picks out `R = S`. -/
 private theorem inner_mobius_sum (S R : Finset Player) (hR : R ∈ S.powerset) :
     ∑ T ∈ S.powerset.filter (fun T => R ⊆ T), (-1 : ℝ) ^ (T.card - R.card)
@@ -284,7 +269,10 @@ private theorem inner_mobius_sum (S R : Finset Player) (hR : R ∈ S.powerset) :
       rw [Finset.mem_filter] at hT
       show (-1 : ℝ) ^ (T.card - R.card) = (-1 : ℝ) ^ (T \ R).card
       rw [Finset.card_sdiff_of_subset hT.2]
-  rw [hsum, sum_powerset_neg_one_pow_card]
+  have hcard :
+      ∑ U ∈ (S \ R).powerset, (-1 : ℝ) ^ U.card = if S \ R = ∅ then 1 else 0 := by
+    exact_mod_cast Finset.sum_powerset_neg_one_pow_card (x := S \ R)
+  rw [hsum, hcard]
   have hiff : (S \ R = ∅) ↔ (R = S) := by
     constructor
     · intro h
@@ -756,6 +744,16 @@ private theorem shapley_null : SatisfiesNullPlayerAxiom
   rw [hcz, zero_div]
 
 omit [Fintype Player] in
+/-- Let `Player` have decidable equality, let `f : Player → Player` be injective, let
+`T : Finset Player`, and let `g : Finset Player → ℝ`. Then reindexing by `R ↦ R.image f` gives
+`∑ R ⊆ f(T), g R = ∑ R ⊆ T, g (f(R))`. -/
+private theorem sum_powerset_image {f : Player → Player} (hf : Function.Injective f)
+    (T : Finset Player) (g : Finset Player → ℝ) :
+    ∑ R ∈ (T.image f).powerset, g R = ∑ R ∈ T.powerset, g (R.image f) := by
+  rw [Finset.powerset_image,
+    Finset.sum_image (Set.injOn_of_injective (Finset.image_injective hf))]
+
+omit [Fintype Player] in
 private theorem mobiusCoeff_perm (σ : Equiv.Perm Player) (v : CoopGame Player)
     (hinv : ∀ S : Set Player, v.charFun (σ '' S) = v.charFun S)
     (T : Finset Player) :
@@ -764,14 +762,7 @@ private theorem mobiusCoeff_perm (σ : Equiv.Perm Player) (v : CoopGame Player)
   have hinj : Function.Injective (⇑σ) := Equiv.injective σ
   have hcardT : (Finset.image (⇑σ) T).card = T.card :=
     Finset.card_image_of_injective T hinj
-  have hpowerset : (Finset.image (⇑σ) T).powerset
-      = Finset.image (fun R => Finset.image (⇑σ) R) T.powerset :=
-    Finset.powerset_image
-  rw [hpowerset]
-  have hinjOn : Set.InjOn (fun R => Finset.image (⇑σ) R) ↑(T.powerset) := by
-    apply Set.injOn_of_injective
-    exact Finset.image_injective hinj
-  rw [Finset.sum_image hinjOn]
+  rw [sum_powerset_image hinj]
   apply Finset.sum_congr rfl
   intro R _
   have hcardR : (Finset.image (⇑σ) R).card = R.card :=
@@ -786,19 +777,7 @@ private theorem shapley_symmetric : IsSymmetric
   intro σ v hinv i
   rw [shapleyLM_apply, shapleyLM_apply, Finset.sum_filter, Finset.sum_filter]
   have hinj : Function.Injective (⇑σ) := Equiv.injective σ
-  have hpowerset_image : (Finset.univ : Finset Player).powerset
-      = Finset.image (fun T => Finset.image (⇑σ) T)
-        (Finset.univ : Finset Player).powerset := by
-    have himg : Finset.image (⇑σ) (Finset.univ : Finset Player) = Finset.univ :=
-      Finset.image_univ_equiv σ
-    have h := Finset.powerset_image (s := (Finset.univ : Finset Player)) (f := (⇑σ))
-    rw [himg] at h
-    exact h
-  have hinjOn : Set.InjOn (fun T => Finset.image (⇑σ) T)
-      ↑((Finset.univ : Finset Player).powerset) := by
-    apply Set.injOn_of_injective
-    exact Finset.image_injective hinj
-  conv_lhs => rw [hpowerset_image, Finset.sum_image hinjOn]
+  conv_lhs => rw [← Finset.image_univ_equiv σ, sum_powerset_image hinj]
   apply Finset.sum_congr rfl
   intro T _
   have hmem : (σ i ∈ Finset.image (⇑σ) T) ↔ (i ∈ T) := by

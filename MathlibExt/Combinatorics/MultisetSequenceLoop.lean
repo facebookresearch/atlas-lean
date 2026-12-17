@@ -16,7 +16,8 @@ import Mathlib.Order.Interval.Finset.Nat
 /-!
 # Inventory sequences end in short loops
 
-Source record `OPG-37226`, ported from the Open Problem Garden entry
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-37226`), CC BY 4.0, ported from the Open Problem Garden entry
 "Sequence defined on multisets"
 (http://www.openproblemgarden.org/op/a_sequence_defined_on_multisets).
 
@@ -503,12 +504,12 @@ private theorem entries_rows (s : Multiset ℕ) : entries (rows s) = next s := b
   simp only [entries, rows, ← coe_add, ← map_coe, Finset.sort_eq]
   rfl
 
-/-- **Inventory sequences end in short loops.** Let $a_1 < \dots < a_n$ and $b_1, \dots, b_n$ be
-positive integers, and iterate the inventory step starting from the pair of rows
+/-- **The inventory loop conjecture, as a statement.** Let $a_1 < \dots < a_n$ and $b_1, \dots, b_n$
+be positive integers, and iterate the inventory step starting from the pair of rows
 $(a_1, \dots, a_n)$ and $(b_1, \dots, b_n)$, where the inventory step replaces a pair of rows by the
 increasing list of the distinct integers occurring in either row together with the list of the
-number of times each of them occurs in the two rows combined. Then there are a natural number
-$t$ and a $p \in \{1, 2, 3\}$ such that the $(t + p)$-th iterate equals the $t$-th iterate.
+number of times each of them occurs in the two rows combined. Then there are a natural number $t$
+and a $p \in \{1, 2, 3\}$ such that the $(t + p)$-th iterate equals the $t$-th iterate.
 
 Resolved in the affirmative: the process is the counting (inventory) map on multisets. Bronstein
 and Fraenkel proved that every start is ultimately periodic, and the enumeration of all cycles

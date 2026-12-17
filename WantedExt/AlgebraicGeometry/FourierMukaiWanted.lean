@@ -56,18 +56,6 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Existence of the actual left derived module-sheaf pullbacks. Source:
-Stacks 06YJ; their cochain sources are fixed in the proved core. -/
-public instance_wanted derivedPullbacks_exists : HasDerivedPullbacks.{u}
-
-/-- Existence of the actual unbounded right derived module-sheaf direct
-images. Source: Stacks 0FYQ's direct-image factor. -/
-public instance_wanted derivedPushforwards_exists : HasDerivedPushforwards.{u}
-
-/-- Existence of the left derived total cochain tensor along `Q × Q`,
-deriving both variables. Source: Stacks 06YU. -/
-public instance_wanted derivedTensors_exists : HasDerivedTensors.{u}
-
 /-- **Composition of Fourier–Mukai functors, flat case.** Let $f : X \to S$, $g : Y \to S$
 and $h : Z \to S$ be quasi-compact, quasi-separated, flat morphisms of schemes, and let
 $K \in D(X \times_S Y)$ and $K' \in D(Y \times_S Z)$ have quasi-coherent cohomology sheaves.
@@ -86,9 +74,22 @@ public theorem_wanted fourierMukai_comp_of_flat {S X Y Z : Scheme.{u}}
     [QuasiCompact h] [QuasiSeparated h] [Flat f] [Flat g] [Flat h]
     (K : D (pullback f g)) (K' : D (pullback g h))
     (hK : quasicoherent (pullback f g) K)
-    (hK' : quasicoherent (pullback g h) K') :
+    (hK' : quasicoherent (pullback g h) K')
+    [HasDerivedPullbacks.{u}] [HasDerivedPushforwards.{u}] [HasDerivedTensors.{u}] :
     Nonempty
       ((quasicoherent X).ι ⋙ fourierMukai f g K ⋙ fourierMukai g h K' ≅
         (quasicoherent X).ι ⋙ fourierMukai f h (convolution f g h K K'))
+
+/-- Existence of the actual left derived module-sheaf pullbacks. Source:
+Stacks 06YJ; their cochain sources are fixed in the proved core. -/
+public instance_wanted derivedPullbacks_exists : HasDerivedPullbacks.{u}
+
+/-- Existence of the actual unbounded right derived module-sheaf direct
+images. Source: Stacks 0FYQ's direct-image factor. -/
+public instance_wanted derivedPushforwards_exists : HasDerivedPushforwards.{u}
+
+/-- Existence of the left derived total cochain tensor along `Q × Q`,
+deriving both variables. Source: Stacks 06YU. -/
+public instance_wanted derivedTensors_exists : HasDerivedTensors.{u}
 
 end WantedExt.AlgebraicGeometry.FourierMukaiWanted

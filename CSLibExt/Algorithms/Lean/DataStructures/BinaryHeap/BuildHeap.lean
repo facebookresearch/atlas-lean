@@ -392,12 +392,13 @@ private theorem size_ret_siftDown (b : Array α) (i : Nat) : (siftDown b i).ret.
   rw [ret_siftDown]
   exact (siftDown_perm b i).size_eq
 
-/-- **Sift-down performs at most as many swaps as the height of its start.** For every array $a$
-over a linearly ordered type, of length $n$, and every index $i$, the number of array swaps
-counted by timed sift-down from $i$ is at most the height of $i$ in the level-order binary tree
-with $n$ nodes, $\lfloor \log_2 \lfloor n/(i+1) \rfloor \rfloor$ (which is $0$ when $i \ge n$). -/
-theorem siftDown_swaps_le_heapHeight (a : Array α) (i : Nat) :
-    (siftDown a i).time.2 ≤ heapHeight a.size i := by
+/-- For every array $a$ over a linearly ordered type, of length $n$, and every index $i$, timed
+sift-down from $i$ counts at most $h$ array swaps and at most $2h$ value comparisons, where
+$h = \lfloor \log_2 \lfloor n/(i+1) \rfloor \rfloor$ is the height of $i$ in the level-order
+binary tree with $n$ nodes. -/
+private theorem siftDown_time_le_heapHeight (a : Array α) (i : Nat) :
+    (siftDown a i).time.2 ≤ heapHeight a.size i ∧
+      (siftDown a i).time.1 ≤ 2 * heapHeight a.size i := by
   induction hm : a.size - i using Nat.strong_induction_on generalizing a i with
   | ind n ih =>
     rw [siftDown]
@@ -406,49 +407,11 @@ theorem siftDown_swaps_le_heapHeight (a : Array α) (i : Nat) :
     · rename_i hnone
       have hn : smallerChild a i = none := (ret_timedSmallerChild a i).symm.trans hnone
       rw [time_timedSmallerChild_of_none a i hn]
-      exact Nat.zero_le _
+      exact ⟨Nat.zero_le _, Nat.zero_le _⟩
     · rename_i c hselected
       have hchild : smallerChild a i = some c :=
         (ret_timedSmallerChild a i).symm.trans hselected
-      have hs : (timedSmallerChild a i).time.2 = 0 := by
-        rw [time_timedSmallerChild]
-        split <;> rfl
-      have hc := smallerChild_valid a i c hchild
-      have hheight := heapHeight_add_one_le (heapLeft_le_of_smallerChild hchild) hc
-      dsimp only
-      simp only [time_bind]
-      split
-      · have hi := (smallerChild_gt a i c hchild).trans hc
-        have hdec : (a.swap i c hi hc).size - c < n := by
-          simp only [Array.size_swap]
-          have := smallerChild_gt a i c hchild
-          omega
-        have hb := ih _ hdec (a.swap i c hi hc) c rfl
-        simp only [Array.size_swap] at hb
-        simp [hs]
-        omega
-      · simp [hs]
-
-/-- **Sift-down makes at most two comparisons per unit of height of its start.** For every array
-$a$ over a linearly ordered type, of length $n$, and every index $i$, the number of value
-comparisons counted by timed sift-down from $i$ is at most twice the height of $i$ in the
-level-order binary tree with $n$ nodes, $2 \lfloor \log_2 \lfloor n/(i+1) \rfloor \rfloor$ (which
-is $0$ when $i \ge n$). -/
-theorem siftDown_comparisons_le_heapHeight (a : Array α) (i : Nat) :
-    (siftDown a i).time.1 ≤ 2 * heapHeight a.size i := by
-  induction hm : a.size - i using Nat.strong_induction_on generalizing a i with
-  | ind n ih =>
-    rw [siftDown]
-    dsimp only
-    split
-    · rename_i hnone
-      have hn : smallerChild a i = none := (ret_timedSmallerChild a i).symm.trans hnone
-      rw [time_timedSmallerChild_of_none a i hn]
-      exact Nat.zero_le _
-    · rename_i c hselected
-      have hchild : smallerChild a i = some c :=
-        (ret_timedSmallerChild a i).symm.trans hselected
-      have hs : (timedSmallerChild a i).time.1 ≤ 1 := by
+      have hs : (timedSmallerChild a i).time.2 = 0 ∧ (timedSmallerChild a i).time.1 ≤ 1 := by
         rw [time_timedSmallerChild]
         split <;> simp
       have hc := smallerChild_valid a i c hchild
@@ -467,6 +430,23 @@ theorem siftDown_comparisons_le_heapHeight (a : Array α) (i : Nat) :
         omega
       · simp
         omega
+
+/-- **Sift-down performs at most as many swaps as the height of its start.** For every array $a$
+over a linearly ordered type, of length $n$, and every index $i$, the number of array swaps
+counted by timed sift-down from $i$ is at most the height of $i$ in the level-order binary tree
+with $n$ nodes, $\lfloor \log_2 \lfloor n/(i+1) \rfloor \rfloor$ (which is $0$ when $i \ge n$). -/
+theorem siftDown_swaps_le_heapHeight (a : Array α) (i : Nat) :
+    (siftDown a i).time.2 ≤ heapHeight a.size i :=
+  (siftDown_time_le_heapHeight a i).1
+
+/-- **Sift-down makes at most two comparisons per unit of height of its start.** For every array
+$a$ over a linearly ordered type, of length $n$, and every index $i$, the number of value
+comparisons counted by timed sift-down from $i$ is at most twice the height of $i$ in the
+level-order binary tree with $n$ nodes, $2 \lfloor \log_2 \lfloor n/(i+1) \rfloor \rfloor$ (which
+is $0$ when $i \ge n$). -/
+theorem siftDown_comparisons_le_heapHeight (a : Array α) (i : Nat) :
+    (siftDown a i).time.1 ≤ 2 * heapHeight a.size i :=
+  (siftDown_time_le_heapHeight a i).2
 
 private theorem buildHeap_loop_time_le (k : Nat) (b : Array α) :
     (buildHeap.loop k b).time.2 ≤ ∑ i ∈ Finset.range k, heapHeight b.size i ∧

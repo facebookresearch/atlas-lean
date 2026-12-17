@@ -78,6 +78,7 @@ variable {α : Type*} [DecidableEq α]
 
 /-! ## B. Lemma 4 -/
 
+omit [DecidableEq α] in
 lemma ons_lemma4_factorized (S : Finset α) (wt : α → ℂ) (hz : ‖∑ s ∈ S, wt s‖ < 1) :
     (∑' k : ℕ,
         (∑ p ∈ Fintype.piFinset (fun _ : Fin (k + 1) => S), ∏ i : Fin (k + 1), wt (p i))

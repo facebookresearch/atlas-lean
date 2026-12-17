@@ -52,9 +52,12 @@ the model of Ewing, Hermisson, Pfaffelhuber and Rudolf (2011) and proves its ele
 Of the limit theorems of the source, the wanted module
 `WantedExt.Biology.PopulationGenetics.Diffusion.DominanceSweepWanted` states Theorem 1,
 Theorem 3, the single-lineage statements (3.6) of Theorem 2 and (4.5) of Theorem 4, and
-(6.8)–(6.10) of Lemma 6.3 (it also states (6.2) for every dominance and the moments (6.4)). It
-does not state (3.7) of Theorem 2 or (4.6) of Theorem 4, on several lineages, nor the process
-convergence (6.6) of Lemma 6.3 or its mean expansion (6.7), which Theorem 1 states with
+(6.8) and (6.9) of Lemma 6.3 (it also states the moments (6.4)). The value (6.10) of
+`meanExplosionTime` in Lemma 6.3 is proved in
+`Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMeanExplosionTimeEq`, and (6.2) for
+every dominance in `Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixation`. The wanted
+module does not state (3.7) of Theorem 2 or (4.6) of Theorem 4, on several lineages, nor the
+process convergence (6.6) of Lemma 6.3 or its mean expansion (6.7), which Theorem 1 states with
 `E_0[T_Y*] = 4 c_cat / √π` substituted.
 
 ## Main results
@@ -353,12 +356,6 @@ private theorem sweepScale_div_bounds {α h ε c : ℝ} (hε : 0 < ε)
   · rw [div_le_one hε]
     exact h2
 
-private theorem tendsto_sqrt_atTop' : Tendsto (fun x : ℝ => √x) atTop atTop := by
-  refine tendsto_atTop_atTop.2 fun b => ⟨b ^ 2, fun x hx => ?_⟩
-  calc b ≤ |b| := le_abs_self b
-    _ = √(b ^ 2) := (sqrt_sq_eq_abs b).symm
-    _ ≤ √x := sqrt_le_sqrt hx
-
 /-- **Gaussian scale function.** `S^Y(x) = ∫₀ˣ exp (-ξ²) dξ`, written `S^Y` for the diffusion
 `dY = Y² dτ + √Y dW` of Definition 6.1.
 
@@ -451,7 +448,7 @@ theorem fixationProb_recessive_isEquivalent {ε : ℝ → ℝ} (hpos : ∀ᶠ α
       linarith
   -- `√α S(1) → √π / 2`
   have hB : Tendsto (fun α => √α * sweepScale α 0 1) atTop (𝓝 (√π / 2)) := by
-    refine (tendsto_explosionScale.comp tendsto_sqrt_atTop').congr' ?_
+    refine (tendsto_explosionScale.comp Real.tendsto_sqrt_atTop).congr' ?_
     filter_upwards [eventually_gt_atTop 0] with α hα
     have hs : √α ≠ 0 := (sqrt_pos.2 hα).ne'
     simp only [Function.comp_apply, sweepScale_zero_eq hα, mul_one]

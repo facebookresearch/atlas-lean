@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -97,7 +97,7 @@ private theorem mem_or_neg_mem_of_mem_pm {g : SL(2, ℤ)} (hg : g ∈ pm Γ) : g
 private scoped instance pm_finiteIndex [Γ.FiniteIndex] : (pm Γ).FiniteIndex :=
     Subgroup.finiteIndex_of_le (le_pm Γ)
 
-private theorem index_subgroupOf_pm [Γ.FiniteIndex] : ((Γ.subgroupOf (pm Γ)).index : ℚ) = mult Γ :=
+private theorem index_subgroupOf_pm : ((Γ.subgroupOf (pm Γ)).index : ℚ) = mult Γ :=
     by
   unfold mult
   by_cases hneg : (-1 : SL(2, ℤ)) ∈ Γ
@@ -378,48 +378,65 @@ private noncomputable def Ga (y : L Γ) : SL(2, ℤ) → ℤ := prim Γ (Subgrou
 private noncomputable def Gb (y : L Γ) : SL(2, ℤ) → ℤ := prim Γ (Subgroup.zpowers (S * T)) (y :
     Additive Γ →+ ℤ)
 
+omit [Γ.FiniteIndex] in
 private theorem Fx_mul (x : L Γ) (g : SL(2, ℤ)) (γ : Γ) : Fx x (g * γ) = Fx x g + (x : Additive Γ
     →+ ℤ) (Additive.ofMul γ) :=
   prim_mul _ (fun o γ h => killB _ x.2 o γ h) g γ
 
+omit [Γ.FiniteIndex] in
 private theorem Fx_T (x : L Γ) (g : SL(2, ℤ)) : Fx x (T * g) = Fx x g :=
   prim_left _ (fun o γ h => killB _ x.2 o γ h) T T_mem_Binf g
 
+omit [Γ.FiniteIndex] in
 private theorem Fx_neg (x : L Γ) (g : SL(2, ℤ)) : Fx x (-g) = Fx x g := by
   rw [show -g = -1 * g by simp]
   exact prim_left _ (fun o γ h => killB _ x.2 o γ h) (-1) neg_one_mem_Binf g
 
+omit [Γ.FiniteIndex] in
 private theorem Ga_mul (y : L Γ) (g : SL(2, ℤ)) (γ : Γ) : Ga y (g * γ) = Ga y g + (y : Additive Γ
     →+ ℤ) (Additive.ofMul γ) :=
   prim_mul _ (fun o γ h => killS _ o γ h) g γ
 
+omit [Γ.FiniteIndex] in
 private theorem Ga_S (y : L Γ) (g : SL(2, ℤ)) : Ga y (S * g) = Ga y g :=
   prim_left _ (fun o γ h => killS _ o γ h) S (Subgroup.mem_zpowers S) g
 
+omit [Γ.FiniteIndex] in
 private theorem Gb_mul (y : L Γ) (g : SL(2, ℤ)) (γ : Γ) : Gb y (g * γ) = Gb y g + (y : Additive Γ
     →+ ℤ) (Additive.ofMul γ) :=
   prim_mul _ (fun o γ h => killU _ o γ h) g γ
 
+omit [Γ.FiniteIndex] in
 private theorem Gb_U (y : L Γ) (g : SL(2, ℤ)) : Gb y (S * T * g) = Gb y g :=
   prim_left _ (fun o γ h => killU _ o γ h) (S * T) (Subgroup.mem_zpowers _) g
 
+omit [Γ.FiniteIndex] in
 private theorem Ga_neg (y : L Γ) (g : SL(2, ℤ)) : Ga y (-g) = Ga y g := neg_invariant_of_S _ (Ga_S
     y) g
 
-private theorem Gb_neg (y : L Γ) (g : SL(2, ℤ)) : Gb y (-g) = Gb y g := by
+/-- A function on `SL(2, ℤ)` invariant under left multiplication by `S * T` is invariant under
+negation, since `(S * T) ^ 3 = -1`. -/
+private theorem neg_invariant_of_U {X : Sort*} (F : SL(2, ℤ) → X)
+    (hU : ∀ g, F (S * T * g) = F g) (g : SL(2, ℤ)) : F (-g) = F g := by
   have h3 : -g = S * T * (S * T * (S * T * g)) := by
     rw [← mul_assoc, ← mul_assoc, U_cube, neg_one_mul]
-  rw [h3, Gb_U, Gb_U, Gb_U]
+  rw [h3, hU, hU, hU]
+
+omit [Γ.FiniteIndex] in
+private theorem Gb_neg (y : L Γ) (g : SL(2, ℤ)) : Gb y (-g) = Gb y g := neg_invariant_of_U _ (Gb_U
+    y) g
 
 private noncomputable def Xfun (x : L Γ) (g : SL(2, ℤ)) : ℤ := Fx x g - Fx x (S * g)
 
 private noncomputable def ffun (y : L Γ) (g : SL(2, ℤ)) : ℤ := Gb y g - Ga y g
 
+omit [Γ.FiniteIndex] in
 private theorem rInv_Xfun (x : L Γ) : RInv Γ (Xfun x) := by
   refine rInv_of (fun g γ => ?_) (fun g => ?_)
   · unfold Xfun; rw [← mul_assoc, Fx_mul, Fx_mul]; ring
   · unfold Xfun; rw [mul_neg, Fx_neg, Fx_neg]
 
+omit [Γ.FiniteIndex] in
 private theorem rInv_ffun (y : L Γ) : RInv Γ (ffun y) := by
   refine rInv_of (fun g γ => ?_) (fun g => ?_)
   · unfold ffun; rw [Ga_mul, Gb_mul]; ring
@@ -450,30 +467,38 @@ private noncomputable def ff : L Γ →ₗ[ℤ] (Qb Γ → ℤ) where
       smul_eq_mul]
     ring
 
+omit [Γ.FiniteIndex] in
 private theorem Xf_mk (x : L Γ) (g : SL(2, ℤ)) : Xf x (QuotientGroup.mk g) = Xfun x g := descend_mk
     (rInv_Xfun x) g
 
+omit [Γ.FiniteIndex] in
 private theorem ff_mk (y : L Γ) (g : SL(2, ℤ)) : ff y (QuotientGroup.mk g) = ffun y g := descend_mk
     (rInv_ffun y) g
 
+omit [Γ.FiniteIndex] in
 private theorem Xf_smul (x : L Γ) (g₀ : SL(2, ℤ)) (q : Qb Γ) : Xf x (g₀ • q) = Xfun x (g₀ * q.out)
     :=
   descend_smul (rInv_Xfun x) g₀ q
 
+omit [Γ.FiniteIndex] in
 private theorem ff_smul (y : L Γ) (g₀ : SL(2, ℤ)) (q : Qb Γ) : ff y (g₀ • q) = ffun y (g₀ * q.out)
     :=
   descend_smul (rInv_ffun y) g₀ q
 
+omit [Γ.FiniteIndex] in
 private theorem Xf_eq (x : L Γ) (q : Qb Γ) : Xf x q = Xfun x q.out := rfl
 
+omit [Γ.FiniteIndex] in
 private theorem ff_eq (y : L Γ) (q : Qb Γ) : ff y q = ffun y q.out := rfl
 
+omit [Γ.FiniteIndex] in
 private theorem Xf_S (x : L Γ) (q : Qb Γ) : Xf x (S • q) = -Xf x q := by
   rw [Xf_smul, Xf_eq]
   unfold Xfun
   rw [← neg_eq_S_mul_S_mul, Fx_neg]
   ring
 
+omit [Γ.FiniteIndex] in
 private theorem Xf_U_rel (x : L Γ) (q : Qb Γ) : Xf x q + Xf x ((S * T) • q) + Xf x ((S * T) • (S *
     T) • q) = 0 := by
   rw [smul_smul, Xf_smul, Xf_smul, Xf_eq]
@@ -502,6 +527,7 @@ private def Inv (g₀ : SL(2, ℤ)) : Submodule ℤ (Qb Γ → ℤ) where
   add_mem' := by intro a b ha hb q; simp only [Pi.add_apply, ha q, hb q]
   smul_mem' := by intro c a ha q; simp only [Pi.smul_apply, ha q]
 
+omit [Γ.FiniteIndex] in
 private theorem mem_Inv {g₀ : SL(2, ℤ)} {a : Qb Γ → ℤ} : a ∈ Inv Γ g₀ ↔ ∀ q, a (g₀ • q) = a q :=
     Iff.rfl
 
@@ -512,14 +538,17 @@ private def dS : (Qb Γ → ℤ) →ₗ[ℤ] (Qb Γ → ℤ) where
   map_add' e e' := by funext q; simp only [Pi.add_apply]; ring
   map_smul' c e := by funext q; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring
 
+omit [Γ.FiniteIndex] in
 private theorem dS_apply (e : Qb Γ → ℤ) (q : Qb Γ) : dS Γ e q = e q - e (S • q) := rfl
 
 private def Ec : Submodule ℤ (Qb Γ → ℤ) := (Inv Γ T).map (dS Γ)
 
+omit [Γ.FiniteIndex] in
 private theorem mem_Ec {v : Qb Γ → ℤ} : v ∈ Ec Γ ↔ ∃ e ∈ Inv Γ T, dS Γ e = v := Submodule.mem_map
 
 variable {Γ}
 
+omit [Γ.FiniteIndex] in
 private theorem const_of_S_U {X : Type*} (F : Qb Γ → X) (hS : ∀ q, F (S • q) = F q)
     (hU : ∀ q, F ((S * T) • q) = F q) (q : Qb Γ) : F q = F (QuotientGroup.mk 1) := by
   induction q using QuotientGroup.induction_on with
@@ -529,6 +558,7 @@ private theorem const_of_S_U {X : Type*} (F : Qb Γ → X) (hS : ∀ q, F (S •
       (fun g => by simpa [Quotient.smul_mk] using hU (QuotientGroup.mk g)) g
     exact this
 
+omit [Γ.FiniteIndex] in
 private theorem const_of_S_T {X : Type*} (F : Qb Γ → X) (hS : ∀ q, F (S • q) = F q)
     (hT : ∀ q, F (T • q) = F q) (q : Qb Γ) : F q = F (QuotientGroup.mk 1) := by
   refine const_of_S_U F hS (fun q => ?_) q
@@ -591,11 +621,13 @@ private theorem Bd_dot_Ec {v : Qb Γ → ℤ} (hv : v ∈ Bd Γ) {w : Qb Γ → 
   obtain ⟨e, he, rfl⟩ := (mem_Ec Γ).mp hw
   rw [add_dotProduct, InvS_dot_dS ha, InvU_dot_dS hb he, add_zero]
 
+omit [Γ.FiniteIndex] in
 private theorem emod_const {n : ℤ} (a : Qb Γ → ℤ) (hS : ∀ q, a (S • q) % n = a q % n)
     (hU : ∀ q, a ((S * T) • q) % n = a q % n) (q : Qb Γ) : n ∣ a q - a (QuotientGroup.mk 1) := by
   have := const_of_S_U (fun q => a q % n) hS hU q
   exact Int.ModEq.dvd this.symm |> fun h => by simpa using h
 
+omit [Γ.FiniteIndex] in
 private theorem Bd_saturated (n : ℤ) (v : Qb Γ → ℤ) (hn : n ≠ 0) (hv : n • v ∈ Bd Γ) : v ∈ Bd Γ :=
     by
   rw [Bd, Submodule.mem_sup] at hv ⊢
@@ -619,6 +651,7 @@ private theorem Bd_saturated (n : ℤ) (v : Qb Γ → ℤ) (hn : n ≠ 0) (hv : 
     rw [mul_sub, mul_sub, ← ha₁, ← ha₁, ← hab', ← hab', hb q]
     ring
 
+omit [Γ.FiniteIndex] in
 private theorem Ec_saturated (n : ℤ) (v : Qb Γ → ℤ) (hn : n ≠ 0) (hv : n • v ∈ Ec Γ) : v ∈ Ec Γ :=
     by
   rw [mem_Ec] at hv ⊢
@@ -649,6 +682,7 @@ section Facts
 
 variable {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex]
 
+omit [Γ.FiniteIndex] in
 private theorem Ga_T_mul_sub (y : L Γ) (h : SL(2, ℤ)) : Ga y (T * h) - Ga y h = ffun y h - ffun y
     (S * (T * h)) := by
   have hT : Ga y (T * h) = Ga y (S * T * h) := by
@@ -657,6 +691,7 @@ private theorem Ga_T_mul_sub (y : L Γ) (h : SL(2, ℤ)) : Ga y (T * h) - Ga y h
   rw [hT, ← mul_assoc S T h, Gb_U]
   ring
 
+omit [Γ.FiniteIndex] in
 private theorem Ga_T_pow_mul_sub (y : L Γ) (m : SL(2, ℤ)) (n : ℕ) :
     Ga y (T ^ n * m) - Ga y m =
       ∑ k ∈ Finset.range n, (ffun y (T ^ k * m) - ffun y (S * (T ^ (k + 1) * m))) := by
@@ -668,6 +703,7 @@ private theorem Ga_T_pow_mul_sub (y : L Γ) (m : SL(2, ℤ)) (n : ℕ) :
     rw [← mul_assoc, ← pow_succ'] at step
     linarith
 
+omit [Γ.FiniteIndex] in
 private theorem y_conj_T_pow_eq (y : L Γ) (m : SL(2, ℤ)) (w : ℕ) (hmem : m⁻¹ * T ^ w * m ∈ pm Γ) :
     Ga y (T ^ w * m) = Ga y m := by
   have htr : (((m⁻¹ * T ^ w * m : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ).trace) ^ 2 = 4 := by
@@ -688,6 +724,7 @@ private theorem y_conj_T_pow_eq (y : L Γ) (m : SL(2, ℤ)) (w : ℕ) (hmem : m�
       rw [Matrix.SpecialLinearGroup.coe_neg, Matrix.trace_neg, neg_sq, htr]
     rw [this, y.2 ⟨_, h⟩ htr', add_zero]
 
+omit [Γ.FiniteIndex] in
 private theorem face_sum_ff (y : L Γ) (q₀ : Qb Γ) :
     ∑ k ∈ Finset.range (Function.minimalPeriod (T • ·) q₀), (ff y (T ^ k • q₀) - ff y (S • T ^ k •
         q₀)) = 0 := by
@@ -728,6 +765,22 @@ private theorem ff_dot_Ec (y : L Γ) {w : Qb Γ → ℤ} (hw : w ∈ Ec Γ) : ff
   obtain ⟨e, he, rfl⟩ := (mem_Ec Γ).mp hw
   exact ff_dot_dS y he
 
+omit [Γ.FiniteIndex] in
+/-- If `F (g * γ) = F g + φ γ` for all `g` and all `γ ∈ Γ`, then for any `c : Qb Γ → ℤ` the
+value `φ γ` is the difference of `g ↦ F g + c [g]` between `γ` and `1`. -/
+private theorem apply_eq_sub_of_mul (F : SL(2, ℤ) → ℤ) (φ : Additive Γ →+ ℤ) (c : Qb Γ → ℤ)
+    (hF : ∀ (g : SL(2, ℤ)) (γ : Γ), F (g * γ) = F g + φ (Additive.ofMul γ)) (γ : Γ) :
+    φ (Additive.ofMul γ) =
+      F γ + c (QuotientGroup.mk (γ : SL(2, ℤ))) - (F 1 + c (QuotientGroup.mk 1)) := by
+  have hγ : (QuotientGroup.mk (γ : SL(2, ℤ)) : Qb Γ) = QuotientGroup.mk 1 := by
+    rw [QuotientGroup.eq]
+    simpa using le_pm Γ γ.2
+  have h := hF 1 γ
+  rw [one_mul] at h
+  rw [hγ, h]
+  ring
+
+omit [Γ.FiniteIndex] in
 private theorem eq_zero_of_ff_mem_Bd (y : L Γ) (hy : ff y ∈ Bd Γ) : y = 0 := by
   rw [Bd, Submodule.mem_sup] at hy
   obtain ⟨a, ha, b, hb, hab⟩ := hy
@@ -749,17 +802,11 @@ private theorem eq_zero_of_ff_mem_Bd (y : L Γ) (hy : ff y ∈ Bd Γ) : y = 0 :=
   have hconst := eq_apply_one_of_S_U D hDS hDU
   apply Subtype.ext
   ext γ
-  have hγ : (QuotientGroup.mk ((Additive.toMul γ : Γ) : SL(2, ℤ)) : Qb Γ) = QuotientGroup.mk 1 := by
-    rw [QuotientGroup.eq]
-    simpa using le_pm Γ (Additive.toMul γ).2
-  have h1 := hconst ((Additive.toMul γ : Γ) : SL(2, ℤ))
-  simp only [hD, hγ] at h1
-  have h2 := Ga_mul y 1 (Additive.toMul γ)
-  rw [one_mul] at h2
-  change (y : Additive Γ →+ ℤ) γ = 0
-  have : (y : Additive Γ →+ ℤ) (Additive.ofMul (Additive.toMul γ)) = 0 := by linarith
-  exact this
+  change (y : Additive Γ →+ ℤ) (Additive.ofMul (Additive.toMul γ)) = 0
+  rw [apply_eq_sub_of_mul (Ga y) _ a (Ga_mul y), sub_eq_zero]
+  exact hconst _
 
+omit [Γ.FiniteIndex] in
 private theorem eq_zero_of_Xf_mem_Ec (x : L Γ) (hx : Xf x ∈ Ec Γ) : x = 0 := by
   obtain ⟨e, he, hex⟩ := (mem_Ec Γ).mp hx
   set D : SL(2, ℤ) → ℤ := fun g => Fx x g - e (QuotientGroup.mk g) with hD
@@ -780,18 +827,13 @@ private theorem eq_zero_of_Xf_mem_Ec (x : L Γ) (hx : Xf x ∈ Ec Γ) : x = 0 :=
     rw [mk_mul', he]
   apply Subtype.ext
   ext γ
-  have hγ : (QuotientGroup.mk ((Additive.toMul γ : Γ) : SL(2, ℤ)) : Qb Γ) = QuotientGroup.mk 1 := by
-    rw [QuotientGroup.eq]
-    simpa using le_pm Γ (Additive.toMul γ).2
   have h1 := apply_mul_eq_of_invariant D hDS hDT ((Additive.toMul γ : Γ) : SL(2, ℤ)) 1
   rw [mul_one] at h1
-  simp only [hD, hγ] at h1
-  have h2 := Fx_mul x 1 (Additive.toMul γ)
-  rw [one_mul] at h2
-  change (x : Additive Γ →+ ℤ) γ = 0
-  have : (x : Additive Γ →+ ℤ) (Additive.ofMul (Additive.toMul γ)) = 0 := by linarith
-  exact this
+  change (x : Additive Γ →+ ℤ) (Additive.ofMul (Additive.toMul γ)) = 0
+  rw [apply_eq_sub_of_mul (Fx x) _ (-e) (Fx_mul x), sub_eq_zero]
+  exact h1
 
+omit [Γ.FiniteIndex] in
 private theorem exists_eq_smul_of_dvd (x : L Γ) (n : ℤ)
     (hdvd : ∀ γ : Γ, n ∣ (x : Additive Γ →+ ℤ) (Additive.ofMul γ)) : ∃ x' : L Γ, x = n • x' := by
   have hdvd' : ∀ γ : Additive Γ, n ∣ (x : Additive Γ →+ ℤ) γ := fun γ => hdvd (Additive.toMul γ)
@@ -811,6 +853,7 @@ private theorem exists_eq_smul_of_dvd (x : L Γ) (n : ℤ)
   change (x : Additive Γ →+ ℤ) γ = n • ((x : Additive Γ →+ ℤ) γ / n)
   rw [smul_eq_mul, Int.mul_ediv_cancel' (hdvd' γ)]
 
+omit [Γ.FiniteIndex] in
 private theorem Xf_sat (n : ℤ) (v : Qb Γ → ℤ) (hn : n ≠ 0) (h : ∃ x : L Γ, n • v - Xf x ∈ Ec Γ) :
     ∃ x : L Γ, v - Xf x ∈ Ec Γ := by
   obtain ⟨x, hx⟩ := h
@@ -835,16 +878,9 @@ private theorem Xf_sat (n : ℤ) (v : Qb Γ → ℤ) (hn : n ≠ 0) (h : ∃ x :
   have hconst := apply_mul_eq_of_invariant (fun g => D g % n) hDS hDT
   have hdvd : ∀ γ : Γ, n ∣ (x : Additive Γ →+ ℤ) (Additive.ofMul γ) := by
     intro γ
-    have hγ : (QuotientGroup.mk ((γ : Γ) : SL(2, ℤ)) : Qb Γ) = QuotientGroup.mk 1 := by
-      rw [QuotientGroup.eq]
-      simpa using le_pm Γ γ.2
     have h1 := hconst γ 1
     rw [mul_one] at h1
-    have h2 := Fx_mul x 1 γ
-    rw [one_mul] at h2
-    have h3 : (x : Additive Γ →+ ℤ) (Additive.ofMul γ) = D γ - D 1 := by
-      simp only [hD, hγ]; linarith
-    rw [h3]
+    rw [apply_eq_sub_of_mul (Fx x) _ e (Fx_mul x)]
     exact Int.ModEq.dvd h1.symm
   obtain ⟨x', rfl⟩ := exists_eq_smul_of_dvd x n hdvd
   refine ⟨x', Ec_saturated n _ hn ?_⟩
@@ -877,27 +913,18 @@ private theorem exists_sub_ff_mem_Bd (v : Qb Γ → ℤ) (hv : ∀ w ∈ Ec Γ, 
   set y : L Γ := ⟨ψ, hψpar⟩ with hy
   set A : SL(2, ℤ) → ℤ := fun g => Ga y g - a' g with hA
   set B : SL(2, ℤ) → ℤ := fun g => Gb y g - b' g with hB
-  have hAinv : RInv Γ A := by
-    refine rInv_of (fun g γ => ?_) (fun g => ?_)
-    · simp only [hA, Ga_mul]
-      have := ha'm g (Subgroup.inclusion (le_pm Γ) γ)
-      rw [Subgroup.coe_inclusion] at this
-      rw [this, ← hψapp]
-      change Ga y g + ψ (Additive.ofMul γ) - (a' g + ψ (Additive.ofMul γ)) = Ga y g - a' g
-      ring
-    · simp only [hA, Ga_neg, neg_invariant_of_S a' ha']
-  have hBinv : RInv Γ B := by
-    refine rInv_of (fun g γ => ?_) (fun g => ?_)
-    · simp only [hB, Gb_mul]
-      have := hb'm g (Subgroup.inclusion (le_pm Γ) γ)
-      rw [Subgroup.coe_inclusion] at this
-      rw [this, ← hψapp]
-      change Gb y g + ψ (Additive.ofMul γ) - (b' g + ψ (Additive.ofMul γ)) = Gb y g - b' g
-      ring
-    · simp only [hB, Gb_neg]
-      have h3 : -g = S * T * (S * T * (S * T * g)) := by
-        rw [← mul_assoc, ← mul_assoc, U_cube, neg_one_mul]
-      rw [h3, hb', hb', hb']
+  have hsub : ∀ G c : SL(2, ℤ) → ℤ, (∀ g (γ : Γ), G (g * γ) = G g + ψ (Additive.ofMul γ)) →
+      (∀ g (γ : pm Γ), c (g * γ) = c g + φ (Additive.ofMul γ)) →
+      ∀ g (γ : Γ), G (g * γ) - c (g * γ) = G g - c g := by
+    intro G c hG hc g γ
+    have := hc g (Subgroup.inclusion (le_pm Γ) γ)
+    rw [Subgroup.coe_inclusion] at this
+    rw [hG, this, ← hψapp]
+    ring
+  have hAinv : RInv Γ A := rInv_of (hsub (Ga y) a' (Ga_mul y) ha'm)
+    (fun g => by simp only [hA, Ga_neg, neg_invariant_of_S a' ha'])
+  have hBinv : RInv Γ B := rInv_of (hsub (Gb y) b' (Gb_mul y) hb'm)
+    (fun g => by simp only [hB, Gb_neg, neg_invariant_of_U b' hb'])
   refine ⟨y, ?_⟩
   rw [Bd, Submodule.mem_sup]
   refine ⟨descend A, fun q => ?_, -descend B, fun q => ?_, ?_⟩

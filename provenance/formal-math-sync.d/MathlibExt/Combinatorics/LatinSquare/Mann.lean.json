@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/LatinSquare/Mann.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9f4e7be0127c3249a0a08b2634051685db9efb0f98dfd36c43e46b084541d683", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #971) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "7f4c1de09074d9e5c455191fc5123b7367074c5be5cfbd828ab2daa868d3ff74"}
-  ]
-}

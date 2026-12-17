@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SetFamily/ImprovedBoundsSunflowerLemma.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b5f8630a74f82ce46d063d845fa858ec714b5ec5f8140f0000f003912ff965cb", "rationale": "Prove theorem_1_4 (Alweiss–Lovett–Wu–Zhang, Theorem 1.4) and move it, with the definitions Set.IsSunflower and Set.IsSystem, from WantedExt/Combinatorics/ImprovedBoundsSunflowerLemmaWanted.lean, preserving their names, statements and docstrings. The moved docstrings keep ATLAS-side text from that file that Formal-Math does not have yet (its backport is still owed)."}
-  ]
-}

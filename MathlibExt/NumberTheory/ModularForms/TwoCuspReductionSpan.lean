@@ -20,7 +20,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -205,6 +205,7 @@ public theorem gammaLift_apply_11 {M ℓ : ℕ} [NeZero M] (hℓ : ℓ.Prime)
   simp [unitOfPrimeNotDvd, CongruenceSubgroup.val_gamma0Units] at h
   exact h
 
+omit [NeZero M] in
 private theorem mul_inv_mem_gammaH_of_gamma0Units_eq {H : Subgroup (ZMod M)ˣ}
     (ρ σ : Gamma0 M)
     (h : CongruenceSubgroup.gamma0Units M ρ = CongruenceSubgroup.gamma0Units M σ) :
@@ -216,6 +217,7 @@ private theorem mul_inv_mem_gammaH_of_gamma0Units_eq {H : Subgroup (ZMod M)ˣ}
   rw [e1, map_mul, map_inv, h, mul_inv_cancel]
   exact one_mem H
 
+omit [NeZero M] in
 private theorem slash_mapGL_eq_of_gamma0Units_eq (k : ℤ) {f : ℍ → ℂ}
     (hf : ∀ γ ∈ (CongruenceSubgroup.GammaH M H : Subgroup (GL (Fin 2) ℝ)),
       f ∣[k] γ = f)

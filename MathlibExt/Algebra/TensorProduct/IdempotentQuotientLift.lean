@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -69,6 +69,7 @@ private theorem exists_mul_one_tmul_eq (e : H)
     rw [hk, TensorProduct.smul_tmul, ← smul_mul_assoc, ← hz, ← TensorProduct.smul_tmul,
       Algebra.smul_def, mul_inv_cancel₀ hdK]
 
+omit [IsDomain R] in
 /-- The linear projection onto the `e`-component, descended along `πf`.
 Its value on `πf h` is `h * e`; it is a linear map, not a ring section. -/
 private theorem exists_linear_projection (e : H) (he : IsIdempotentElem e)
@@ -94,6 +95,7 @@ private theorem exists_linear_projection (e : H) (he : IsIdempotentElem e)
   rw [LinearMap.quotKerEquivOfSurjective_symm_apply]
   rfl
 
+omit [IsDomain R] [IsFractionRing R K] in
 private theorem baseChange_projection_map (e : H) {S : Type uS} [CommRing S]
     [Algebra R S]
     (πf : H →ₐ[R] S) (σ : S →ₗ[R] H) (hσ : ∀ h : H, σ (πf h) = h * e)

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/FixedPointsKPermutationsDerangementPolynomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "115f76a293e493dbbd556786b13f44290c19488e1e08f058d18ddf3dd12b7d61", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/FixedPointsKPermutationsWanted.lean when the wanted statement was proved; same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/FixedPointsKPermutationsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Use the shared splits_derivative from MathlibExt/Algebra/Polynomial/SplitsDerivative.lean instead of a private copy. Also: Prove the fixed-point polynomial real-rootedness theorem by Schur composition and coefficient reflection, and expose the existing derangement count characterization. Also: Keep the public derangement-count characterization for tests without generating a duplicate graph page."}
-  ]
-}
