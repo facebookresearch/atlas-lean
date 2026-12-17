@@ -8,7 +8,7 @@ $\mathcal{F}_T(U) = \operatorname{Map}_{\mathrm{cont}}(\pi_0(U), T)$, and when $
 $\mathcal{F}_T$ is the constant sheaf associated with $T$.
 
 For $T = \mathbb{Z}_\ell$ this is the sheaf $\hat{\mathbb{Z}}_\ell$ of
-[Continuous Module Sheaf](../../not-yet-classified/continuous-adic-coefficients/continuous-module-sheaf.md),
+[Continuous Module Sheaf](../l-adic-cohomology/pro-tale-sheaves-with-adic-coefficients/continuous-adic-coefficients/continuous-module-sheaf.md),
 $U \mapsto \operatorname{Map}_{\mathrm{cont}}(U, \mathbb{Z}_\ell)$. The reductions
 $\mathbb{Z}_\ell \to \mathbb{Z}/\ell^n\mathbb{Z}$ identify it with the limit of the constant sheaves:
 
@@ -35,7 +35,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Continuous Module Sheaf](../../not-yet-classified/continuous-adic-coefficients/continuous-module-sheaf.md),
+- [Continuous Module Sheaf](../l-adic-cohomology/pro-tale-sheaves-with-adic-coefficients/continuous-adic-coefficients/continuous-module-sheaf.md),
   for the sheaf $U \mapsto \operatorname{Map}_{\mathrm{cont}}(U, \mathbb{Z}_\ell)$ on the pro-étale
   site
 

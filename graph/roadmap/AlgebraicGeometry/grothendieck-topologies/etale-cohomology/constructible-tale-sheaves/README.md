@@ -1,4 +1,4 @@
-# Finite Etale Constructible Models
+# Constructible étale sheaves
 
 - [Discrete Coefficient](discrete-coefficient.md)
 - [Is Finite Lisse](is-finite-lisse.md)

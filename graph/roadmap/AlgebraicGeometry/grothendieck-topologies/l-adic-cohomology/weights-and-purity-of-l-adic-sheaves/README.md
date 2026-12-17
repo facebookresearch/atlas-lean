@@ -1,4 +1,4 @@
-# Absolute Lisse Purity
+# Weights and purity of l-adic sheaves
 
 - [Lisse Representation](lisse-representation.md)
 - [Absolutely Irreducible](absolutely-irreducible.md)

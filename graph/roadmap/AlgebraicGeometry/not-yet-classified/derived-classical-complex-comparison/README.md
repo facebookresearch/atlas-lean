@@ -1,7 +1,5 @@
 # Derived Classical Complex Comparison
 
-- [Is Sheaf global Sections](is-sheaf-global-sections.md)
-- [Classical etale structure source](classical-etale-structure-source.md)
 - [Classical etale pullback system](classical-etale-pullback-system.md)
 - [Classical affine etale module source](classical-affine-etale-module-source.md)
 - [Classical etale pushforward coherence](classical-etale-pushforward-coherence.md)

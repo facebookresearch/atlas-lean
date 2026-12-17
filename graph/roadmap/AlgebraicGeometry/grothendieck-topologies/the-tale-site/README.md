@@ -42,3 +42,4 @@
 - [Integral Hom Sections naturality](integral-hom-sections-naturality.md)
 - [Original Sections](original-sections.md)
 - [Original site coefficient sections](original-site-coefficient-sections.md)
+- [Small Etale Structure Sheaf](small-etale-structure-sheaf/README.md)

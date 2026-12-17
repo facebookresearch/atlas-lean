@@ -1,4 +1,4 @@
-# Katz Betti Bounds
+# Betti number bounds for affine varieties
 
 - [Equations Ideal](equations-ideal.md)
 - [Affine Coordinate Ring](affine-coordinate-ring.md)

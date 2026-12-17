@@ -80,7 +80,7 @@ class has exact order $n$.
   for varieties over a field
 - [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $\pi_1(V, P)$ and the identification of $H^1$ with homomorphisms from it
-- [Kummer Exactness](../../not-yet-classified/small-etale-torsion-coefficients/kummer-exactness.md), for
+- [Kummer Exactness](../etale-cohomology/tate-twists-and-kummer-theory/small-etale-torsion-coefficients/kummer-exactness.md), for
   the Kummer sequence on the small étale site and its exactness
 - [The first étale cohomology of the multiplicative group is the Picard group](etale-cohomology-of-the-multiplicative-group.md),
   for $H^1(V_{\mathrm{et}}, \mathbb{G}_m) = \operatorname{Pic}(V)$ in 2

@@ -47,10 +47,10 @@ identification of 1 and the vanishing of that $R^1\varprojlim$, it gives 2.
 
 ## Depends on
 
-- [Continuous Module Sheaf](../../not-yet-classified/continuous-adic-coefficients/continuous-module-sheaf.md),
+- [Continuous Module Sheaf](../l-adic-cohomology/pro-tale-sheaves-with-adic-coefficients/continuous-adic-coefficients/continuous-module-sheaf.md),
   for the sheaf $\hat{\mathbb{Z}}_\ell$, the sheaf $U \mapsto C(U, M)$ on the small pro-étale site for
   $M = \mathbb{Z}_\ell$
-- [Cohomology](../../not-yet-classified/pro-etale-cohomology-functoriality/cohomology.md), for the
+- [Cohomology](../l-adic-cohomology/pro-tale-sheaves-with-adic-coefficients/pro-etale-cohomology-functoriality/cohomology.md), for the
   cohomology $H^1(X_{\text{proét}}, -)$ of a sheaf of modules on the small pro-étale site
 - [Continuous étale cohomology is pro-étale cohomology](continuous-etale-cohomology-as-pro-etale-cohomology.md),
   for Jannsen's continuous étale cohomology

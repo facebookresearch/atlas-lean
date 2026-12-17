@@ -48,6 +48,5 @@
 - [Open Derived Adjunction](open-derived-adjunction-2.md)
 - [Image Derived Adjunction](image-derived-adjunction-2.md)
 - [Ringed Refinement Pasting](ringed-refinement-pasting-2.md)
-- [Sections Pushforward Normalization](sections-pushforward-normalization-2.md)
 - [Sections Derived Normalization](sections-derived-normalization-2.md)
 - [Refinement Exchange](refinement-exchange-2.md)
