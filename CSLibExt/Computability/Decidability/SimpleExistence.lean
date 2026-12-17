@@ -115,15 +115,6 @@ private theorem R_unique {x x' e s s' : ℕ} (h : R x e s) (h' : R x' e s') : x 
   · exact R_unique_aux h h' hss
   · exact (R_unique_aux h' h hss).symm
 
-/-- Bounded universal quantification with parameters is primitive recursive. -/
-private theorem primrecPred_forall_lt {α : Type*} [Primcodable α] {p : α → ℕ → Prop}
-    {b : α → ℕ} (hp : PrimrecPred fun q : α × ℕ ↦ p q.1 q.2) (hb : Primrec b) :
-    PrimrecPred fun a ↦ ∀ y < b a, p a y := by
-  have hg : Primrec fun a : α ↦ (List.range (b a)).map fun y ↦ (a, y) :=
-    Primrec.list_map (Primrec.list_range.comp hb) Primrec.id
-  refine PrimrecPred.of_eq ((PrimrecPred.forall_mem_list hp).comp hg) fun a ↦ ?_
-  simp
-
 private theorem primrec_T : Primrec fun q : ℕ × ℕ × ℕ ↦ T q.1 q.2.1 q.2.2 := by
   have h1 : Primrec fun q : ℕ × ℕ × ℕ ↦
       Code.evaln q.2.1 (Denumerable.ofNat Code q.1) q.2.2 :=

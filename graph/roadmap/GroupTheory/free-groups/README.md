@@ -13,3 +13,4 @@ Free groups and free metabelian groups: subgroups (inert, compressed, retracts, 
 - [Residual properties of free groups](residual-properties-of-free-groups/README.md)
 - [Reduced words and normal forms](reduced-words-and-normal-forms/README.md)
 - [Free groups and actions on trees](free-groups-and-actions-on-trees/README.md)
+- [Kourovka 16.9: palindromic length in free groups](kourovka16-problem9/README.md)
