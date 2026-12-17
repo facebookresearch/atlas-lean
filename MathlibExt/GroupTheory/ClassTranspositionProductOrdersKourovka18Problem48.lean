@@ -275,24 +275,32 @@ private theorem TranspositionPair.product_apply (P : TranspositionPair) {c s r :
     P.product c (P.point c s x) = P.point (!c) (!r) y := by
   rw [product, Equiv.Perm.mul_apply, apply_point, hxy, apply_point]
 
+/-- A permutation `g` with `g ^ n = 1` for some `0 < n` cannot send every point
+`P.point c s (a + (u - a) * z)` to `P.point (!c) (!r) (b + (v - b) * z)` when
+`0 < (u - a) * (v - b)` and `P.joins (!c) r s b u`. -/
+private theorem TranspositionPair.no_affine_return (P : TranspositionPair)
+    {g : Equiv.Perm ℤ} {n : ℕ} (hn : 0 < n) (hg : g ^ n = 1) {c s r : Bool} {a b u v : ℤ}
+    (hsign : 0 < (u - a) * (v - b)) (hback : P.joins (!c) r s b u)
+    (hmap : ∀ z, g (P.point c s (a + (u - a) * z)) = P.point (!c) (!r) (b + (v - b) * z)) :
+    False := by
+  apply not_finite_affine_branch hn hg
+    (A := P.point c s a) (B := (u - a) * P.modulus c s)
+    (D := (v - b) * P.modulus (!c) (!r))
+  · simpa only [mul_mul_mul_comm] using
+      mul_pos hsign (mul_pos (P.modulus_pos c s) (P.modulus_pos (!c) (!r)))
+  · intro t
+    rw [show P.point c s a + (u - a) * P.modulus c s * t =
+      P.point c s (a + (u - a) * t) by unfold point; ring, hmap]
+    simp only [joins, point, Bool.not_not] at hback ⊢
+    linear_combination hback
+
 private theorem TranspositionPair.no_repeat_two (P : TranspositionPair)
     {n : ℕ} (hn : 0 < n) {c s r : Bool} (hp : (P.product c) ^ n = 1)
     {x y u v : ℤ} (hxy : P.joins c s r x y) (hyu : P.joins (!c) r s y u)
     (huv : P.joins c s r u v) (hxu : x ≠ u) : False := by
   have hsign : 0 < (u - x) * (v - y) :=
     P.joins_mul_pos hxy huv (mul_self_pos.mpr (sub_ne_zero.mpr hxu.symm))
-  apply not_finite_affine_branch hn hp
-    (A := P.point c s x) (B := (u - x) * P.modulus c s)
-    (D := (v - y) * P.modulus (!c) (!r))
-  · simpa only [mul_mul_mul_comm] using
-      mul_pos hsign (mul_pos (P.modulus_pos c s) (P.modulus_pos (!c) (!r)))
-  · intro t
-    rw [show P.point c s x + (u - x) * P.modulus c s * t =
-      P.point c s (x + (u - x) * t) by unfold point; ring]
-    rw [P.product_apply (P.joins_interp hxy huv t)]
-    simp only [joins, Bool.not_not] at hyu
-    unfold point at *
-    linear_combination hyu
+  exact P.no_affine_return hn hp hsign hyu (fun z => P.product_apply (P.joins_interp hxy huv z))
 
 private theorem TranspositionPair.no_repeat_four (P : TranspositionPair)
     {n : ℕ} (hn : 0 < n) {c s r t w : Bool} (hp : (P.product c) ^ n = 1)
@@ -305,21 +313,9 @@ private theorem TranspositionPair.no_repeat_four (P : TranspositionPair)
     P.joins_mul_pos hde hxy (P.joins_mul_pos hbd hvx
       (P.joins_mul_pos hab huv (mul_self_pos.mpr (sub_ne_zero.mpr hau.symm))))
   have hp₂ : ((P.product c) ^ 2) ^ n = 1 := by rw [← pow_mul, Nat.mul_comm, pow_mul, hp, one_pow]
-  apply not_finite_affine_branch hn hp₂
-    (A := P.point c s a) (B := (u - a) * P.modulus c s)
-    (D := (y - e) * P.modulus (!c) (!w))
-  · simpa only [mul_mul_mul_comm] using
-      mul_pos hsign (mul_pos (P.modulus_pos c s) (P.modulus_pos (!c) (!w)))
-  · intro z
-    rw [show P.point c s a + (u - a) * P.modulus c s * z =
-      P.point c s (a + (u - a) * z) by unfold point; ring]
-    rw [pow_two, Equiv.Perm.mul_apply, P.product_apply (P.joins_interp hab huv z)]
-    have h := P.joins_interp hbd hvx z
-    simp only [joins, Bool.not_not] at h
-    rw [h, P.product_apply (P.joins_interp hde hxy z)]
-    simp only [joins, Bool.not_not] at heu
-    unfold point at *
-    linear_combination heu
+  refine P.no_affine_return hn hp₂ hsign heu fun z => ?_
+  rw [pow_two, Equiv.Perm.mul_apply, P.product_apply (P.joins_interp hab huv z),
+    P.joins_interp hbd hvx z, Bool.not_not, P.product_apply (P.joins_interp hde hxy z)]
 
 private theorem dvd_of_coprime_multiples {a b d h : ℤ} (hc : IsCoprime a b)
     (ha : d ∣ a * h) (hb : d ∣ b * h) : d ∣ h := by

@@ -251,15 +251,9 @@ theorem hodgeNumber_eq_sum [FiniteDimensional K V] (F : DecreasingFiltration K V
   have hsupp : Function.support (fun i : ℤ => i * (finrank K (F.gr i) : ℤ)) ⊆
       ↑(Finset.Ico a b) := by
     intro i hi
-    rw [Function.mem_support, finrank_gr] at hi
-    rw [Finset.coe_Ico, Set.mem_Ico]
-    by_contra hcon
-    apply hi
-    rcases lt_or_ge i a with h | h
-    · rw [F.fil_eq_top_of_le ha h.le, F.fil_eq_top_of_le ha (show i + 1 ≤ a by omega), sub_self,
-        mul_zero]
-    · rw [F.fil_eq_bot_of_le hb (show b ≤ i by omega),
-        F.fil_eq_bot_of_le hb (show b ≤ i + 1 by omega), sub_self, mul_zero]
+    apply F.support_finrank_gr_subset ha hb
+    rw [Function.mem_support] at hi ⊢
+    exact fun h => hi (by rw [h, Nat.cast_zero, mul_zero])
   have hda : (finrank K (F.Fil a) : ℤ) = finrank K V := by rw [ha, finrank_top]
   have hdb : (finrank K (F.Fil b) : ℤ) = 0 := by rw [hb, finrank_bot, Nat.cast_zero]
   have key := sum_Ico_mul_sub_add (fun i => (finrank K (F.Fil i) : ℤ)) hab
@@ -424,17 +418,23 @@ theorem hodgeNumber_eq_add_of_exact [FiniteDimensional K V] (F : DecreasingFiltr
   rw [hsum, Finset.sum_add_distrib, hV, Nat.cast_add]
   ring
 
+/-- If `F.Fil i ≤ G.Fil i` for every `i : ℤ` and `V` is finite-dimensional, then there are
+integers `a ≤ b` with `F.Fil a = G.Fil a = V` and `F.Fil b = G.Fil b = 0`. -/
+private theorem exists_le_and_fil_eq_top_and_fil_eq_bot_of_le [FiniteDimensional K V]
+    {F G : DecreasingFiltration K V} (h : ∀ i, F.Fil i ≤ G.Fil i) :
+    ∃ a b, a ≤ b ∧ F.Fil a = ⊤ ∧ F.Fil b = ⊥ ∧ G.Fil a = ⊤ ∧ G.Fil b = ⊥ := by
+  obtain ⟨a, haF⟩ := F.exists_fil_eq_top
+  obtain ⟨b, hbG⟩ := G.exists_fil_eq_bot
+  have ha : F.Fil (min a b) = ⊤ := F.fil_eq_top_of_le haF (min_le_left a b)
+  exact ⟨min a b, b, min_le_right a b, ha, bot_unique ((h b).trans_eq hbG),
+    top_unique (ha.symm.trans_le (h (min a b))), hbG⟩
+
 /-- If `F` and `G` are filtrations of a finite-dimensional space `V` with `F.Fil i ≤ G.Fil i`
 for every `i : ℤ`, then `t_H(F) ≤ t_H(G)`. -/
 theorem hodgeNumber_le_of_le [FiniteDimensional K V] {F G : DecreasingFiltration K V}
     (h : ∀ i, F.Fil i ≤ G.Fil i) : F.hodgeNumber ≤ G.hodgeNumber := by
-  obtain ⟨a, haF⟩ := F.exists_fil_eq_top
-  obtain ⟨b, hbG⟩ := G.exists_fil_eq_bot
-  have ha : F.Fil (min a b) = ⊤ := F.fil_eq_top_of_le haF (min_le_left a b)
-  have hb : F.Fil b = ⊥ := bot_unique ((h b).trans_eq hbG)
-  have ha' : G.Fil (min a b) = ⊤ := top_unique (ha.symm.trans_le (h _))
-  rw [F.hodgeNumber_eq_sum (min_le_right a b) ha hb,
-    G.hodgeNumber_eq_sum (min_le_right a b) ha' hbG]
+  obtain ⟨a, b, hab, ha, hb, ha', hbG⟩ := exists_le_and_fil_eq_top_and_fil_eq_bot_of_le h
+  rw [F.hodgeNumber_eq_sum hab ha hb, G.hodgeNumber_eq_sum hab ha' hbG]
   gcongr with i
   exact Submodule.finrank_mono (h i)
 
@@ -442,19 +442,14 @@ theorem hodgeNumber_le_of_le [FiniteDimensional K V] {F G : DecreasingFiltration
 for every `i : ℤ` and `t_H(G) ≤ t_H(F)`, then `F = G`. -/
 theorem eq_of_le_of_hodgeNumber_le [FiniteDimensional K V] {F G : DecreasingFiltration K V}
     (h : ∀ i, F.Fil i ≤ G.Fil i) (h' : G.hodgeNumber ≤ F.hodgeNumber) : F = G := by
-  obtain ⟨a, haF⟩ := F.exists_fil_eq_top
-  obtain ⟨b, hbG⟩ := G.exists_fil_eq_bot
-  have ha : F.Fil (min a b) = ⊤ := F.fil_eq_top_of_le haF (min_le_left a b)
-  have hb : F.Fil b = ⊥ := bot_unique ((h b).trans_eq hbG)
-  have ha' : G.Fil (min a b) = ⊤ := top_unique (ha.symm.trans_le (h _))
-  rw [F.hodgeNumber_eq_sum (min_le_right a b) ha hb,
-    G.hodgeNumber_eq_sum (min_le_right a b) ha' hbG, add_le_add_iff_left] at h'
-  have hle : ∀ i ∈ Finset.Ioo (min a b) b,
+  obtain ⟨a, b, hab, ha, hb, ha', hbG⟩ := exists_le_and_fil_eq_top_and_fil_eq_bot_of_le h
+  rw [F.hodgeNumber_eq_sum hab ha hb, G.hodgeNumber_eq_sum hab ha' hbG, add_le_add_iff_left] at h'
+  have hle : ∀ i ∈ Finset.Ioo a b,
       (finrank K (F.Fil i) : ℤ) ≤ finrank K (G.Fil i) :=
     fun i _ => by exact_mod_cast Submodule.finrank_mono (h i)
   have heq := (Finset.sum_eq_sum_iff_of_le hle).1 (le_antisymm (Finset.sum_le_sum hle) h')
   refine ext fun i => ?_
-  rcases le_or_gt i (min a b) with hi | hi
+  rcases le_or_gt i a with hi | hi
   · rw [F.fil_eq_top_of_le ha hi, G.fil_eq_top_of_le ha' hi]
   rcases le_or_gt b i with hi' | hi'
   · rw [F.fil_eq_bot_of_le hb hi', G.fil_eq_bot_of_le hbG hi']

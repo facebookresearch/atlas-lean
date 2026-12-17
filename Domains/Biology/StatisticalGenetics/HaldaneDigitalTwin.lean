@@ -210,6 +210,15 @@ private lemma numBelow_perm (m : ℕ) (s : Fin m → ℝ) (t : ℝ) (e : Equiv.P
   simp only [numBelow, Finset.card_filter]
   exact Equiv.sum_comp e (fun j => if s j ≤ t then (1 : ℕ) else 0)
 
+/-- If every coordinate `y ↦ x y j` is measurable, then the set of `y` where the number of
+indices `j` with `-x y j ≤ -x y i` is at most `c` is measurable. -/
+private lemma measurableSet_rank_le {Y : Type*} [MeasurableSpace Y] {m : ℕ}
+    (x : Y → Fin m → ℝ) (hx : ∀ j, Measurable fun y => x y j) (i : Fin m) (c : ℝ) :
+    MeasurableSet {y | (numBelow (fun j => -x y j) (-x y i) : ℝ) ≤ c} := by
+  have hn := measurable_numBelow_comp (fun y j => -x y j) (fun j => (hx j).neg) (hx i).neg
+  exact measurableSet_le ((measurable_of_countable fun k : ℕ => (k : ℝ)).comp hn)
+    measurable_const
+
 private lemma rank_valid_of_equal_measures {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (m : ℕ) (i₀ : Fin m)
     (s : Ω → Fin m → ℝ) (hs : ∀ i, Measurable fun ω => s ω i)
@@ -219,11 +228,7 @@ private lemma rank_valid_of_equal_measures {Ω : Type*} [MeasurableSpace Ω]
   classical
   intro t ht
   let E (i : Fin m) := {ω | (numBelow (fun j => -s ω j) (-s ω i) : ℝ) ≤ m * t}
-  have hE (i : Fin m) : MeasurableSet (E i) := by
-    have hn := measurable_numBelow_comp (fun ω j => -s ω j)
-      (fun j => (hs j).neg) (hs i).neg
-    exact measurableSet_le ((measurable_of_countable fun k : ℕ => (k : ℝ)).comp hn)
-      measurable_const
+  have hE (i : Fin m) : MeasurableSet (E i) := measurableSet_rank_le s hs i (m * t)
   have hpoint (ω : Ω) :
       (∑ i, (E i).indicator (fun _ => (1 : ENNReal)) ω) ≤ (m : ENNReal) * ENNReal.ofReal t := by
     have hc := ENNReal.ofReal_le_ofReal (count_small_ranks m (s ω) t ht.1)
@@ -262,20 +267,12 @@ private lemma rank_valid_of_symmetric_fibers {Ω H Φ : Type*} [MeasurableSpace 
   have hB (j : Fin m) (w : Fin m → H) : MeasurableSet (B j w) := by
     have hTw (k : Fin m) : Measurable fun y => T (w k) y :=
       hT.comp (measurable_const.prodMk measurable_id)
-    have hn := measurable_numBelow_comp (fun y k => -T (w k) y)
-      (fun k => (hTw k).neg) (hTw j).neg
-    exact measurableSet_le ((measurable_of_countable fun k : ℕ => (k : ℝ)).comp hn)
-      measurable_const
+    exact measurableSet_rank_le (fun y k => T (w k) y) hTw j (m * t)
   have hdecomp (j : Fin m) :
       μ {ω | (numBelow (fun k => -T (F ω k) (Y ω)) (-T (F ω j) (Y ω)) : ℝ) ≤ m * t} =
         ∑ w, μ {ω | F ω = w ∧ Y ω ∈ B j w} := by
-    have hn := measurable_numBelow_comp (fun ω k => -T (F ω k) (Y ω))
-      (fun k => (hs k).neg) (hs j).neg
-    have hm : MeasurableSet {ω |
-        (numBelow (fun k => -T (F ω k) (Y ω)) (-T (F ω j) (Y ω)) : ℝ) ≤ m * t} :=
-      measurableSet_le ((measurable_of_countable fun k : ℕ => (k : ℝ)).comp hn)
-        measurable_const
-    rw [measure_finite_fibers μ F hF _ hm]
+    rw [measure_finite_fibers μ F hF _
+      (measurableSet_rank_le (fun ω k => T (F ω k) (Y ω)) hs j (m * t))]
     apply Finset.sum_congr rfl
     intro w _
     congr 1

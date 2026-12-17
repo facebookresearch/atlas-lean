@@ -330,6 +330,46 @@ theorem ae_injective_of_nonatomic {Ω : Type*} [MeasurableSpace Ω]
     by_contra hne
     exact h i j hne hij)
 
+/-- Under the product of copies of a σ-finite measure `ν`, the event that the rank vector equals
+`permVec σ` and the order statistics lie in an arbitrary set `T` has the same product measure for
+every permutation `σ`. -/
+private theorem pi_sampleRank_eq_permVec_and_orderStatistic_mem {n : ℕ} (ν : Measure ℝ)
+    [SigmaFinite ν] (T : Set (Fin n → ℝ)) (σ₁ σ₂ : Equiv.Perm (Fin n)) :
+    Measure.pi (fun _ : Fin n => ν) {x | sampleRank x = permVec σ₁ ∧ orderStatistic x ∈ T}
+      = Measure.pi (fun _ : Fin n => ν)
+        {x | sampleRank x = permVec σ₂ ∧ orderStatistic x ∈ T} := by
+  set τ : Equiv.Perm (Fin n) := σ₂.trans σ₁.symm
+  have hcomp : permVec σ₁ ∘ τ = permVec σ₂ := by
+    funext i
+    simp [τ, permVec]
+  -- `x ↦ x ∘ τ` preserves the product measure.
+  have hpres : MeasurePreserving (MeasurableEquiv.arrowCongr' τ.symm (MeasurableEquiv.refl ℝ))
+      (Measure.pi fun _ : Fin n => ν) (Measure.pi fun _ : Fin n => ν) :=
+    measurePreserving_arrowCongr' _ _ τ.symm (MeasurableEquiv.refl ℝ)
+      fun _ => MeasurePreserving.id ν
+  have hpre : MeasurableEquiv.arrowCongr' τ.symm (MeasurableEquiv.refl ℝ) ⁻¹'
+        {x | sampleRank x = permVec σ₂ ∧ orderStatistic x ∈ T}
+      = {x | sampleRank x = permVec σ₁ ∧ orderStatistic x ∈ T} := by
+    ext x
+    change sampleRank (x ∘ τ) = permVec σ₂ ∧ orderStatistic (x ∘ τ) ∈ T
+      ↔ sampleRank x = permVec σ₁ ∧ orderStatistic x ∈ T
+    have hinv : orderStatistic (x ∘ τ) = orderStatistic x :=
+      Tuple.comp_perm_comp_sort_eq_comp_sort
+    rw [sampleRank_equivariant, ← hcomp, hinv, τ.surjective.injective_comp_right.eq_iff]
+  rw [← hpre, hpres.measure_preimage_equiv]
+
+/-- A function on rank vectors that vanishes off the permutation vectors and takes the same value
+at every `permVec σ` sums to `n!` times its value at `permVec 1`. -/
+private theorem tsum_eq_factorial_mul_of_permVec {n : ℕ} (f : (Fin n → ℕ) → ℝ≥0∞)
+    (hzero : ∀ r ∉ Set.range (@permVec n), f r = 0)
+    (hconst : ∀ σ, f (permVec σ) = f (permVec 1)) :
+    ∑' r, f r = (n.factorial : ℝ≥0∞) * f (permVec 1) := by
+  have hsupp : Function.support f ⊆ Set.range (@permVec n) := fun r hr => by
+    by_contra hnot
+    exact hr (hzero r hnot)
+  rw [← permVec_injective.tsum_eq hsupp, tsum_congr hconst, tsum_fintype, Finset.sum_const,
+    Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
+
 /-- Rank uniformity: the rank vector has the uniform permutation law. -/
 theorem sampleRank_uniform_of_nonatomic {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {n : ℕ} {X : Fin n → Ω → ℝ}
@@ -342,14 +382,6 @@ theorem sampleRank_uniform_of_nonatomic {Ω : Type*} [MeasurableSpace Ω]
     hIndep.hasLaw_pi hlaw
   have haeX : AEMeasurable (fun ω i => X i ω) μ := hlawX.aemeasurable
   have hjointX : μ.map (fun ω i => X i ω) = Measure.pi (fun _ : Fin n => ν) := hlawX.map_eq
-  have hlawY : ∀ τ : Equiv.Perm (Fin n),
-      HasLaw (fun ω i => X (τ i) ω) (Measure.pi (fun _ : Fin n => ν)) μ := fun τ =>
-    ((iIndepFun_precomp_of_bijective τ.bijective).mpr hIndep).hasLaw_pi fun i => hlaw (τ i)
-  have hjointY : ∀ τ : Equiv.Perm (Fin n),
-      μ.map (fun ω i => X (τ i) ω) = Measure.pi (fun _ : Fin n => ν) :=
-    fun τ => (hlawY τ).map_eq
-  have haeY : ∀ τ : Equiv.Perm (Fin n), AEMeasurable (fun ω i => X (τ i) ω) μ :=
-    fun τ => (hlawY τ).aemeasurable
   have hae_rank : AEMeasurable (fun ω => sampleRank (fun j => X j ω)) μ :=
     measurable_sampleRank.comp_aemeasurable haeX
   have hS : ∀ s : Fin n → ℕ, MeasurableSet {x : Fin n → ℝ | sampleRank x = s} := by
@@ -365,47 +397,12 @@ theorem sampleRank_uniform_of_nonatomic {Ω : Type*} [MeasurableSpace Ω]
     have hset : {ω | sampleRank (fun j => X j ω) = s}
         = (fun ω i => X i ω) ⁻¹' {x | sampleRank x = s} := rfl
     rw [hset, ← Measure.map_apply_of_aemeasurable haeX (hS s), hjointX]
-  have hatom_eq : ∀ (r : Fin n → ℕ) (τ : Equiv.Perm (Fin n)),
-      μ {ω | sampleRank (fun j => X j ω) = r}
-        = μ {ω | sampleRank (fun j => X j ω) = r ∘ τ} := by
-    intro r τ
-    have heq1 : {ω | sampleRank (fun j => X (τ j) ω) = r ∘ τ}
-        = {ω | sampleRank (fun j => X j ω) = r} := by
-      ext ω
-      change sampleRank (fun j => X (τ j) ω) = r ∘ τ ↔ sampleRank (fun j => X j ω) = r
-      have hev := sampleRank_equivariant (fun j => X j ω) τ
-      have hYeq : (fun j => X (τ j) ω) = (fun j => X j ω) ∘ τ := rfl
-      rw [hYeq, hev]
-      constructor
-      · intro h2
-        funext i
-        have h2i := congrFun h2 (τ.symm i)
-        simpa [Function.comp_apply] using h2i
-      · intro h2
-        rw [h2]
-    have eY : μ {ω | sampleRank (fun j => X (τ j) ω) = r ∘ τ}
-        = (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = r ∘ τ} := by
-      have hsetY : {ω | sampleRank (fun j => X (τ j) ω) = r ∘ τ}
-          = (fun ω i => X (τ i) ω) ⁻¹' {x | sampleRank x = r ∘ τ} := rfl
-      rw [hsetY, ← Measure.map_apply_of_aemeasurable (haeY τ) (hS (r ∘ τ)), hjointY τ]
-    have eX : μ {ω | sampleRank (fun j => X j ω) = r ∘ τ}
-        = (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = r ∘ τ} :=
-      (htrans (r ∘ τ)).symm
-    rw [← heq1, eY, ← eX]
   have hequal : ∀ σ₁ σ₂ : Equiv.Perm (Fin n),
       μ {ω | sampleRank (fun j => X j ω) = permVec σ₁}
         = μ {ω | sampleRank (fun j => X j ω) = permVec σ₂} := by
     intro σ₁ σ₂
-    have hcomp : permVec σ₁ ∘ (σ₂.trans σ₁.symm) = permVec σ₂ := by
-      funext i
-      change (σ₁ ((σ₂.trans σ₁.symm) i)).val + 1 = (σ₂ i).val + 1
-      have hxy : σ₁ ((σ₂.trans σ₁.symm) i) = σ₂ i := by
-        change σ₁ (σ₁.symm (σ₂ i)) = σ₂ i
-        exact Equiv.apply_symm_apply σ₁ (σ₂ i)
-      rw [hxy]
-    have h := hatom_eq (permVec σ₁) (σ₂.trans σ₁.symm)
-    rw [hcomp] at h
-    exact h
+    rw [← htrans, ← htrans]
+    simpa using pi_sampleRank_eq_permVec_and_orderStatistic_mem ν Set.univ σ₁ σ₂
   have hnull_of_mem : ∀ᵐ ω ∂μ, Function.Injective (fun i => X i ω) :=
     ae_injective_of_nonatomic hIndep ν hlaw hAtom
   have hnullset : μ {ω | ¬ Function.Injective (fun i => X i ω)} = 0 := by
@@ -451,39 +448,10 @@ theorem sampleRank_uniform_of_nonatomic {Ω : Type*} [MeasurableSpace Ω]
     rw [← htsum]
     exact measure_univ
   set p : ℝ≥0∞ := μ {ω | sampleRank (fun j => X j ω) = permVec 1} with hp
-  have hterm : ∀ r : Fin n → ℕ,
-      (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = r}
-        = (if r ∈ Set.range (@permVec n) then p else 0) := by
-    intro r
-    rw [htrans r]
-    by_cases hr : r ∈ Set.range (@permVec n)
-    · rw [ite_eq_left hr]
-      obtain ⟨σ₀, hσ₀⟩ := hr
-      have hrr : r = permVec σ₀ := hσ₀.symm
-      rw [hrr]
-      exact hequal σ₀ 1
-    · rw [ite_eq_right hr]
-      exact hnonrange r hr
   have htsum_val : (∑' r : Fin n → ℕ, (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = r})
       = (n.factorial : ℝ≥0∞) * p := by
-    rw [tsum_congr hterm]
-    have hsupp : ∀ r ∉ Finset.univ.image (@permVec n),
-        ((if r ∈ Set.range (@permVec n) then p else 0) : ℝ≥0∞) = 0 := by
-      intro r hr
-      apply ite_eq_right
-      intro hmem
-      apply hr
-      obtain ⟨σ₀, hσ₀⟩ := hmem
-      exact Finset.mem_image.mpr ⟨σ₀, Finset.mem_univ σ₀, hσ₀⟩
-    rw [tsum_eq_sum hsupp]
-    have hif : ∀ r ∈ Finset.univ.image (@permVec n),
-        ((if r ∈ Set.range (@permVec n) then p else 0) : ℝ≥0∞) = p := by
-      intro r hr
-      apply ite_eq_left
-      obtain ⟨σ₀, _, hσ₀⟩ := Finset.mem_image.mp hr
-      exact ⟨σ₀, hσ₀⟩
-    rw [Finset.sum_congr rfl hif]
-    rw [Finset.sum_const, card_image_permVec, nsmul_eq_mul]
+    rw [tsum_eq_factorial_mul_of_permVec _ (fun r hr => (htrans r).trans (hnonrange r hr))
+      (fun σ => by rw [htrans, htrans]; exact hequal σ 1), htrans]
   have hfact0 : (n.factorial : ℝ≥0∞) ≠ 0 := by
     exact_mod_cast Nat.factorial_ne_zero n
   have hfacttop : (n.factorial : ℝ≥0∞) ≠ ⊤ := by simp
@@ -564,92 +532,6 @@ theorem rank_indep_of_sorted {Ω : Type*} [MeasurableSpace Ω]
     rw [hsplit]
     apply MeasurableSet.inter (hS r)
     exact hST T hT
-  have hlawY : ∀ τ : Equiv.Perm (Fin n),
-      HasLaw (fun ω i => X (τ i) ω) (Measure.pi (fun _ : Fin n => ν)) μ := fun τ =>
-    ((iIndepFun_precomp_of_bijective τ.bijective).mpr hIndep).hasLaw_pi fun i => hlaw (τ i)
-  have hjointY : ∀ τ : Equiv.Perm (Fin n),
-      μ.map (fun ω i => X (τ i) ω) = Measure.pi (fun _ : Fin n => ν) :=
-    fun τ => (hlawY τ).map_eq
-  have haeY : ∀ τ : Equiv.Perm (Fin n), AEMeasurable (fun ω i => X (τ i) ω) μ :=
-    fun τ => (hlawY τ).aemeasurable
-  have hsymm : ∀ (T : Set (Fin n → ℝ)) (_ : MeasurableSet T) (r : Fin n → ℕ)
-      (τ : Equiv.Perm (Fin n)),
-      (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = r ∧ orderStatistic x ∈ T}
-        = (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = r ∘ τ ∧ orderStatistic x ∈ T} := by
-    intro T hT r τ
-    have heq1 : {ω | sampleRank (fun j => X (τ j) ω) = r ∘ τ
-          ∧ orderStatistic (fun j => X (τ j) ω) ∈ T}
-        = {ω | sampleRank (fun j => X j ω) = r ∧ orderStatistic (fun j => X j ω) ∈ T} := by
-      ext ω
-      change (sampleRank (fun j => X (τ j) ω) = r ∘ τ ∧ orderStatistic (fun j => X (τ j) ω) ∈ T)
-        ↔ (sampleRank (fun j => X j ω) = r ∧ orderStatistic (fun j => X j ω) ∈ T)
-      have hev := sampleRank_equivariant (fun j => X j ω) τ
-      have hinv : orderStatistic ((fun j => X j ω) ∘ ⇑τ) = orderStatistic (fun j => X j ω) :=
-        Tuple.comp_perm_comp_sort_eq_comp_sort
-      have hYeq : (fun j => X (τ j) ω) = (fun j => X j ω) ∘ ⇑τ := rfl
-      rw [hYeq, hev, hinv]
-      constructor
-      · intro h
-        refine ⟨?_, h.2⟩
-        funext i
-        have h2i := congrFun h.1 (τ.symm i)
-        simpa [Function.comp_apply] using h2i
-      · intro h
-        refine ⟨?_, h.2⟩
-        rw [h.1]
-    have eY : μ {ω | sampleRank (fun j => X (τ j) ω) = r ∘ τ
-          ∧ orderStatistic (fun j => X (τ j) ω) ∈ T}
-        = (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = r ∘ τ ∧ orderStatistic x ∈ T} := by
-      have hsetY : {ω | sampleRank (fun j => X (τ j) ω) = r ∘ τ
-            ∧ orderStatistic (fun j => X (τ j) ω) ∈ T}
-          = (fun ω i => X (τ i) ω) ⁻¹' {x | sampleRank x = r ∘ τ ∧ orderStatistic x ∈ T} := rfl
-      rw [hsetY, ← Measure.map_apply_of_aemeasurable (haeY τ) (hmeasA (r ∘ τ) T hT), hjointY τ]
-    have eXr : μ {ω | sampleRank (fun j => X j ω) = r ∧ orderStatistic (fun j => X j ω) ∈ T}
-        = (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = r ∧ orderStatistic x ∈ T} := by
-      have hsetXr : {ω | sampleRank (fun j => X j ω) = r ∧ orderStatistic (fun j => X j ω) ∈ T}
-          = (fun ω i => X i ω) ⁻¹' {x | sampleRank x = r ∧ orderStatistic x ∈ T} := rfl
-      rw [hsetXr, ← Measure.map_apply_of_aemeasurable haeX (hmeasA r T hT), hjointX]
-    rw [← eXr, ← heq1, eY]
-  have hequalT : ∀ (T : Set (Fin n → ℝ)) (_ : MeasurableSet T)
-      (σ₁ σ₂ : Equiv.Perm (Fin n)),
-      (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = permVec σ₁ ∧ orderStatistic x ∈ T}
-        = (Measure.pi (fun _ : Fin n => ν))
-          {x | sampleRank x = permVec σ₂ ∧ orderStatistic x ∈ T} := by
-    intro T hT σ₁ σ₂
-    have hcomp : permVec σ₁ ∘ ⇑(σ₂.trans σ₁.symm) = permVec σ₂ := by
-      funext i
-      change (σ₁ ((σ₂.trans σ₁.symm) i)).val + 1 = (σ₂ i).val + 1
-      have hxy : σ₁ ((σ₂.trans σ₁.symm) i) = σ₂ i := by
-        change σ₁ (σ₁.symm (σ₂ i)) = σ₂ i
-        exact Equiv.apply_symm_apply σ₁ (σ₂ i)
-      rw [hxy]
-    have h := hsymm T hT (permVec σ₁) (σ₂.trans σ₁.symm)
-    rw [hcomp] at h
-    exact h
-  have hnull_of_mem : ∀ᵐ ω ∂μ, Function.Injective (fun i => X i ω) :=
-    ae_injective_of_nonatomic hIndep ν hlaw hAtom
-  have hnullset : μ {ω | ¬ Function.Injective (fun i => X i ω)} = 0 := by
-    have hmem : {ω | Function.Injective (fun i => X i ω)} ∈ ae μ := hnull_of_mem
-    rw [mem_ae_iff] at hmem
-    have hcomp : {ω | ¬ Function.Injective (fun i => X i ω)}
-        = {ω | Function.Injective (fun i => X i ω)}ᶜ := by
-      ext ω
-      simp
-    rw [hcomp]
-    exact hmem
-  have hnonrange : ∀ r : Fin n → ℕ, r ∉ Set.range (@permVec n) →
-      μ {ω | sampleRank (fun j => X j ω) = r} = 0 := by
-    intro r hr
-    apply measure_mono_null _ hnullset
-    intro ω hω
-    change ¬ Function.Injective (fun i => X i ω)
-    intro hinj
-    have hmem := sampleRank_mem_range_of_injective hinj
-    have hω' : sampleRank (fun j => X j ω) = r := hω
-    have hrw : r ∈ Set.range (@permVec n) := by
-      rw [← hω']
-      exact hmem
-    exact hr hrw
   have hnullT : ∀ (T : Set (Fin n → ℝ)) (_ : MeasurableSet T) (r : Fin n → ℕ),
       r ∉ Set.range (@permVec n) →
       (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = r ∧ orderStatistic x ∈ T} = 0 := by
@@ -660,8 +542,8 @@ theorem rank_indep_of_sorted {Ω : Type*} [MeasurableSpace Ω]
       have hx' : sampleRank x = r ∧ orderStatistic x ∈ T := hx
       exact hx'.1
     apply measure_mono_null hsub
-    rw [htrans r]
-    exact hnonrange r hr
+    rw [htrans r, hR_atom r]
+    exact rankLaw_singleton_of_notMem hr
   have hunionT : ∀ T : Set (Fin n → ℝ),
       (⋃ r : Fin n → ℕ, {x : Fin n → ℝ | sampleRank x = r ∧ orderStatistic x ∈ T})
         = {x : Fin n → ℝ | orderStatistic x ∈ T} := by
@@ -697,38 +579,8 @@ theorem rank_indep_of_sorted {Ω : Type*} [MeasurableSpace Ω]
           * (Measure.pi (fun _ : Fin n => ν))
             {x | sampleRank x = permVec 1 ∧ orderStatistic x ∈ T} := by
     intro T hT
-    set q : ℝ≥0∞ := (Measure.pi (fun _ : Fin n => ν))
-      {x | sampleRank x = permVec 1 ∧ orderStatistic x ∈ T}
-    have hterm : ∀ r : Fin n → ℕ,
-        (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = r ∧ orderStatistic x ∈ T}
-          = (if r ∈ Set.range (@permVec n) then q else 0) := by
-      intro r
-      by_cases hr : r ∈ Set.range (@permVec n)
-      · rw [ite_eq_left hr]
-        obtain ⟨σ₀, hσ₀⟩ := hr
-        have hrr : r = permVec σ₀ := hσ₀.symm
-        rw [hrr]
-        exact hequalT T hT σ₀ 1
-      · rw [ite_eq_right hr]
-        exact hnullT T hT r hr
-    rw [tsum_congr hterm]
-    have hsupp : ∀ r ∉ Finset.univ.image (@permVec n),
-        ((if r ∈ Set.range (@permVec n) then q else 0) : ℝ≥0∞) = 0 := by
-      intro r hr
-      apply ite_eq_right
-      intro hmem
-      apply hr
-      obtain ⟨σ₀, hσ₀⟩ := hmem
-      exact Finset.mem_image.mpr ⟨σ₀, Finset.mem_univ σ₀, hσ₀⟩
-    rw [tsum_eq_sum hsupp]
-    have hif : ∀ r ∈ Finset.univ.image (@permVec n),
-        ((if r ∈ Set.range (@permVec n) then q else 0) : ℝ≥0∞) = q := by
-      intro r hr
-      apply ite_eq_left
-      obtain ⟨σ₀, _, hσ₀⟩ := Finset.mem_image.mp hr
-      exact ⟨σ₀, hσ₀⟩
-    rw [Finset.sum_congr rfl hif]
-    rw [Finset.sum_const, card_image_permVec, nsmul_eq_mul]
+    exact tsum_eq_factorial_mul_of_permVec _ (hnullT T hT)
+      (fun σ => pi_sampleRank_eq_permVec_and_orderStatistic_mem ν T σ 1)
   have hq_val : ∀ (T : Set (Fin n → ℝ)) (hT : MeasurableSet T),
       (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = permVec 1 ∧ orderStatistic x ∈ T}
         = (n.factorial : ℝ≥0∞)⁻¹
@@ -760,7 +612,7 @@ theorem rank_indep_of_sorted {Ω : Type*} [MeasurableSpace Ω]
           = (n.factorial : ℝ≥0∞)⁻¹
             * (Measure.pi (fun _ : Fin n => ν)) {x | orderStatistic x ∈ T} := by
         rw [hrr]
-        rw [hequalT T hT σ₀ 1]
+        rw [pi_sampleRank_eq_permVec_and_orderStatistic_mem ν T σ₀ 1]
         exact hq_val T hT
       have hRHS : (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = r}
           = (n.factorial : ℝ≥0∞)⁻¹ := by

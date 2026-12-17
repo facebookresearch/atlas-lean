@@ -74,18 +74,22 @@ public theorem tverbergSum_const_eq_sum (ℓ : ℕ) (F : ℝ → ℤ) (a : ℤ) 
     (Finset.sum_powersetCard j (Finset.univ : Finset (Fin ℓ))
       (fun d => (-1 : ℤ) ^ (ℓ - d) * F (((k + (d : ℤ) * a : ℤ) : ℝ) / m)))
 
+/-- For a natural `m > 0` and integers `z, t` with `(t - 1) * m < z ≤ t * m`, `⌈z / m⌉ = t`. -/
+private theorem ceil_div_eq_of_bounds {m : ℕ} (hm : 0 < m) (z t : ℤ)
+    (hlt : (t - 1) * (m : ℤ) < z) (hle : z ≤ t * (m : ℤ)) : ⌈(z : ℝ) / m⌉ = t := by
+  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
+  exact Int.ceil_eq_iff.mpr ⟨(lt_div_iff₀ hmR).mpr (by exact_mod_cast hlt),
+    (div_le_iff₀ hmR).mpr (by exact_mod_cast hle)⟩
+
 -- On the grid of integer numerators, shifting by `1 - m` absorbs the change of rounding.
 private theorem floor_div_eq_ceil_grid (z : ℤ) {m : ℕ} (hm : 0 < m) :
     ⌊(z : ℝ) / m⌋ = ⌈((z + 1 - (m : ℤ) : ℤ) : ℝ) / m⌉ := by
-  rw [Int.floor_div_natCast, Int.floor_intCast, eq_comm, Int.ceil_eq_iff]
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
+  rw [Int.floor_div_natCast, Int.floor_intCast]
   have hmZ : (0 : ℤ) < m := by exact_mod_cast hm
   have hl := Int.emod_nonneg z hmZ.ne'
   have hu := Int.emod_lt_of_pos z hmZ
   have h := Int.ediv_mul_add_emod z (m : ℤ)
-  refine ⟨(lt_div_iff₀ hmR).2 ?_, (div_le_iff₀ hmR).2 ?_⟩
-  · exact_mod_cast (show (z / (m : ℤ) - 1) * m < z + 1 - m by rw [sub_mul, one_mul]; omega)
-  · exact_mod_cast (show z + 1 - (m : ℤ) ≤ z / (m : ℤ) * m by omega)
+  exact (ceil_div_eq_of_bounds hm (z + 1 - m) (z / m) (by linarith) (by linarith)).symm
 
 private theorem ceil_div_eq_round_shift (A : ℤ) {m : ℕ} (hm : 0 < m) :
     ⌈(A : ℝ) / m⌉ = round (((A + ((m - 1) / 2 : ℕ) : ℤ) : ℝ) / m) := by
@@ -218,21 +222,16 @@ open Finset
 private theorem sum_ceil_Icc_shift {m K : ℕ} (hm : 0 < m) (hK : K ≤ m) (u : ℤ)
     (hu : 0 ≤ u) (hum : u < m) :
     (∑ k ∈ Icc 1 K, ⌈((k + u : ℤ) : ℝ) / m⌉) = K + max 0 ((K : ℤ) + u - m) := by
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
-  have hceil (z t : ℤ) (hlt : (t - 1) * (m : ℤ) < z) (hle : z ≤ t * (m : ℤ)) :
-      ⌈(z : ℝ) / m⌉ = t := by
-    exact Int.ceil_eq_iff.mpr ⟨(lt_div_iff₀ hmR).mpr (by exact_mod_cast hlt),
-      (div_le_iff₀ hmR).mpr (by exact_mod_cast hle)⟩
   induction K with
   | zero => simp [max_eq_left (show u - (m : ℤ) ≤ 0 by omega)]
   | succ K ih =>
     rw [sum_Icc_succ_top (by omega : 1 ≤ K + 1) _, ih (by omega)]
     by_cases h : (K : ℤ) + 1 + u ≤ m
-    · rw [hceil ((↑(K + 1) : ℤ) + u) 1 (by omega) (by omega)]
+    · rw [ceil_div_eq_of_bounds hm ((↑(K + 1) : ℤ) + u) 1 (by omega) (by omega)]
       push_cast
       rw [max_eq_left (by omega), max_eq_left (by omega)]
       omega
-    · rw [hceil ((↑(K + 1) : ℤ) + u) 2 (by omega) (by omega)]
+    · rw [ceil_div_eq_of_bounds hm ((↑(K + 1) : ℤ) + u) 2 (by omega) (by omega)]
       push_cast
       rw [max_eq_right (by omega), max_eq_right (by omega)]
       omega
@@ -374,12 +373,8 @@ private theorem abs_sum_Icc_le_half {f : ℕ → ℤ} {B : ℤ} {m t : ℕ} (ht 
 -- On the first half-period the ceiling of each shifted summand is constant.
 private theorem ceil_half_period {r k : ℕ} (hk : 0 < k) (hkr : k ≤ r) (j : ℕ) :
     ⌈((k + (j : ℤ) * r : ℤ) : ℝ) / ↑(2 * r : ℕ)⌉ = ((j / 2 : ℕ) : ℤ) + 1 := by
-  have hr : (0 : ℝ) < (2 * r : ℕ) := by exact_mod_cast (show 0 < 2 * r by omega)
-  rw [Int.ceil_eq_iff, lt_div_iff₀ hr, div_le_iff₀ hr]
-  have hk' : (0 : ℝ) < k := by exact_mod_cast hk
-  have hkr' : (k : ℝ) ≤ r := by exact_mod_cast hkr
-  obtain ⟨i, rfl | rfl⟩ := Nat.even_or_odd' j <;>
-    simp [Nat.mul_add_div] <;> constructor <;> nlinarith
+  apply ceil_div_eq_of_bounds (by omega) (k + j * r) ((j / 2 : ℕ) + 1) <;>
+    obtain ⟨i, rfl | rfl⟩ := Nat.even_or_odd' j <;> simp [Nat.mul_add_div] <;> nlinarith
 
 /-- **Bounds for tail sums of Tverberg's ceiling sum.** Let $\ell \ge 2$. For a tuple
 $a = (a_1, \dots, a_\ell)$ of integers and natural numbers $m, K$, let

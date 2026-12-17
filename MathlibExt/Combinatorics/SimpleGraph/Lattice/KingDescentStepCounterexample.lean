@@ -81,6 +81,17 @@ theorem kda_stairDR_raycount (z : Site 2) :
     jec_rayCount_vsegUp, jec_rayCount_hsegRight]
   push_cast; ring_nf
 
+/-- A site lies on `kda_stairDR` iff it lies on one of the eight segments that make up the walk. -/
+private theorem kda_mem_support_iff (p : Site 2) :
+    p ∈ kda_stairDR.support ↔
+      p ∈ (jec_vsegUp 0 1 2).support ∨ p ∈ (jec_hsegRight 3 0 3).support ∨
+      p ∈ (jec_vsegUp 3 2 1).support ∨ p ∈ (jec_hsegRight 2 3 1).support ∨
+      p ∈ (jec_vsegUp 4 0 2).support ∨ p ∈ (jec_hsegRight 0 2 2).support ∨
+      p ∈ (jec_vsegUp 2 0 1).support ∨ p ∈ (jec_hsegRight 1 0 2).support := by
+  unfold kda_stairDR
+  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
+    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+
 /-- Every site of `kda_stairDR` lies on one of its eight sides. -/
 theorem kda_stairDR_support_locus (p : Site 2) (hp : p ∈ kda_stairDR.support) :
       (p 0 = 0 ∧ 1 ≤ p 1 ∧ p 1 ≤ 3) ∨
@@ -91,10 +102,7 @@ theorem kda_stairDR_support_locus (p : Site 2) (hp : p ∈ kda_stairDR.support) 
       (p 1 = 0 ∧ 2 ≤ p 0 ∧ p 0 ≤ 4) ∨
       (p 0 = 2 ∧ 0 ≤ p 1 ∧ p 1 ≤ 1) ∨
       (p 1 = 1 ∧ 0 ≤ p 0 ∧ p 0 ≤ 2) := by
-  unfold kda_stairDR at hp
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse] at hp
-  rcases hp with h|h|h|h|h|h|h|h
+  rcases (kda_mem_support_iff p).mp hp with h|h|h|h|h|h|h|h
   · obtain ⟨a, b, c⟩ := jec_vsegUp_support 0 1 2 h; push_cast at *; omega
   · obtain ⟨a, b, c⟩ := jec_hsegRight_support 3 0 3 h; push_cast at *; omega
   · obtain ⟨a, b, c⟩ := jec_vsegUp_support 3 2 1 h; push_cast at *; omega
@@ -117,44 +125,32 @@ theorem kda_off_31 : (![3, 1] : Site 2) ∉ kda_stairDR.support := by
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at this; omega
 
 theorem kda_on_02 : (![0, 2] : Site 2) ∈ kda_stairDR.support := by
-  unfold kda_stairDR
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [kda_mem_support_iff]
   left
   exact sdc_vsegUp_mem' 0 1 2 2 (by norm_num) (by norm_num)
 
 theorem kda_on_23 : (![2, 3] : Site 2) ∈ kda_stairDR.support := by
-  unfold kda_stairDR
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [kda_mem_support_iff]
   right; left
   exact sdc_hsegRight_mem' 3 0 3 2 (by norm_num) (by norm_num)
 
 theorem kda_on_32 : (![3, 2] : Site 2) ∈ kda_stairDR.support := by
-  unfold kda_stairDR
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [kda_mem_support_iff]
   right; right; left
   exact sdc_vsegUp_mem' 3 2 1 2 (by norm_num) (by norm_num)
 
 theorem kda_on_21 : (![2, 1] : Site 2) ∈ kda_stairDR.support := by
-  unfold kda_stairDR
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [kda_mem_support_iff]
   right; right; right; right; right; right; left
   exact sdc_vsegUp_mem' 2 0 1 1 (by norm_num) (by norm_num)
 
 theorem kda_on_11 : (![1, 1] : Site 2) ∈ kda_stairDR.support := by
-  unfold kda_stairDR
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [kda_mem_support_iff]
   right; right; right; right; right; right; right
   exact sdc_hsegRight_mem' 1 0 2 1 (by norm_num) (by norm_num)
 
 theorem kda_on_01 : (![0, 1] : Site 2) ∈ kda_stairDR.support := by
-  unfold kda_stairDR
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [kda_mem_support_iff]
   left
   exact sdc_vsegUp_mem' 0 1 2 1 (by norm_num) (by norm_num)
 
@@ -183,30 +179,22 @@ theorem kda_mem_interior_31 : (![3, 1] : Site 2) ∈ jil_offSupportInterior kda_
   (jil_mem_offSupportInterior kda_stairDR _).mpr ⟨kda_off_31, kda_interior_31⟩
 
 theorem kda_on_33 : (![3, 3] : Site 2) ∈ kda_stairDR.support := by
-  unfold kda_stairDR
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [kda_mem_support_iff]
   right; left
   exact sdc_hsegRight_mem' 3 0 3 3 (by norm_num) (by norm_num)
 
 theorem kda_on_13 : (![1, 3] : Site 2) ∈ kda_stairDR.support := by
-  unfold kda_stairDR
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [kda_mem_support_iff]
   right; left
   exact sdc_hsegRight_mem' 3 0 3 1 (by norm_num) (by norm_num)
 
 theorem kda_on_41 : (![4, 1] : Site 2) ∈ kda_stairDR.support := by
-  unfold kda_stairDR
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [kda_mem_support_iff]
   right; right; right; right; left
   exact sdc_vsegUp_mem' 4 0 2 1 (by norm_num) (by norm_num)
 
 theorem kda_on_42 : (![4, 2] : Site 2) ∈ kda_stairDR.support := by
-  unfold kda_stairDR
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
+  rw [kda_mem_support_iff]
   right; right; right; right; left
   exact sdc_vsegUp_mem' 4 0 2 2 (by norm_num) (by norm_num)
 
@@ -217,21 +205,10 @@ theorem kda_interior_eq :
   ext z
   rw [jil_mem_offSupportInterior, jec_mem_leftRegion, kda_stairDR_raycount]
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-  have key : (z = (![1, 2] : Site 2) ↔ z 0 = 1 ∧ z 1 = 2) ∧
-      (z = (![2, 2] : Site 2) ↔ z 0 = 2 ∧ z 1 = 2) ∧
-      (z = (![3, 1] : Site 2) ↔ z 0 = 3 ∧ z 1 = 1) := by
-    refine ⟨⟨fun h => ?_, fun ⟨h0, h1⟩ => ?_⟩, ⟨fun h => ?_, fun ⟨h0, h1⟩ => ?_⟩,
-      ⟨fun h => ?_, fun ⟨h0, h1⟩ => ?_⟩⟩
-    · rw [h]; exact ⟨by simp, by simp⟩
-    · ext i; fin_cases i <;> simp [h0, h1]
-    · rw [h]; exact ⟨by simp, by simp⟩
-    · ext i; fin_cases i <;> simp [h0, h1]
-    · rw [h]; exact ⟨by simp, by simp⟩
-    · ext i; fin_cases i <;> simp [h0, h1]
-  rw [key.1, key.2.1, key.2.2]
   have mkEq : ∀ c0 c1 : ℤ, (z = (![c0, c1] : Site 2) ↔ z 0 = c0 ∧ z 1 = c1) := fun c0 c1 =>
     ⟨fun h => ⟨by rw [h]; simp, by rw [h]; simp⟩,
      fun ⟨h0, h1⟩ => by ext i; fin_cases i <;> simp [h0, h1]⟩
+  rw [mkEq 1 2, mkEq 2 2, mkEq 3 1]
   have h13 : ¬ (z 0 = 1 ∧ z 1 = 3 ∧ z ∉ kda_stairDR.support) := fun ⟨a, b, c⟩ =>
     c ((mkEq 1 3).mpr ⟨a, b⟩ ▸ kda_on_13)
   have h23 : ¬ (z 0 = 2 ∧ z 1 = 3 ∧ z ∉ kda_stairDR.support) := fun ⟨a, b, c⟩ =>
@@ -290,11 +267,11 @@ theorem kda_interior_eq :
     · exact absurd ⟨h0, h1, hoff⟩ h42
     · exact absurd (by simp only [hR, h0, h1]; decide) hoddR
   · rintro (⟨h0, h1⟩ | ⟨h0, h1⟩ | ⟨h0, h1⟩)
-    · refine ⟨(key.1.mpr ⟨h0, h1⟩) ▸ kda_off_12, ?_⟩
+    · refine ⟨((mkEq 1 2).mpr ⟨h0, h1⟩) ▸ kda_off_12, ?_⟩
       simp only [h0, h1]; decide
-    · refine ⟨(key.2.1.mpr ⟨h0, h1⟩) ▸ kda_off_22, ?_⟩
+    · refine ⟨((mkEq 2 2).mpr ⟨h0, h1⟩) ▸ kda_off_22, ?_⟩
       simp only [h0, h1]; decide
-    · refine ⟨(key.2.2.mpr ⟨h0, h1⟩) ▸ kda_off_31, ?_⟩
+    · refine ⟨((mkEq 3 1).mpr ⟨h0, h1⟩) ▸ kda_off_31, ?_⟩
       simp only [h0, h1]; decide
 
 /-- The fourteen sites of `kda_stairDR`. -/
@@ -401,6 +378,18 @@ theorem kda_kingAdj_downRight (x y : ℤ) :
   have h := mci_kingAdj_diag x y 1 (-1) (Or.inl rfl) (Or.inr rfl)
   simpa only [show y + (-1) = y - 1 by ring] using h
 
+/-- If every site of the left region of `Vc` lies in the box `(-M, M]²`, and `z, z'` are in the left
+region with `z'` lexicographically smaller than `z` (lower row, or same row and smaller column),
+then `rlc_lexMeasure M z' < rlc_lexMeasure M z`. -/
+private theorem kda_lexMeasure_lt_of_lex {a : Site 2} {Vc : (hypercubicLattice 2).Walk a a}
+    {M : ℤ} (hMb : ∀ z ∈ jec_leftRegion Vc, (-M < z 0 ∧ z 0 ≤ M) ∧ (-M < z 1 ∧ z 1 ≤ M))
+    {z z' : Site 2} (hz : z ∈ jec_leftRegion Vc) (hz' : z' ∈ jec_leftRegion Vc)
+    (hlex : z' 1 < z 1 ∨ (z' 1 = z 1 ∧ z' 0 < z 0)) :
+    rlc_lexMeasure M z' < rlc_lexMeasure M z := by
+  obtain ⟨⟨h0a, h0b⟩, ⟨h1a, h1b⟩⟩ := hMb z hz
+  obtain ⟨⟨g0a, g0b⟩, ⟨g1a, g1b⟩⟩ := hMb z' hz'
+  exact rlc_lexMeasure_lt h0a h0b h1a h1b g0a g0b g1a g1b hlex
+
 /-- A king neighbour in the off-support interior that is lexicographically smaller gives a descent
 step. -/
 theorem kda_descentStep_to_neighbour {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
@@ -414,14 +403,8 @@ theorem kda_descentStep_to_neighbour {a : Site 2} (Vc : (hypercubicLattice 2).Wa
       ∃ p : mci_kingGraph.Walk (![x, y] : Site 2) z',
         ∀ u ∈ p.support, u ∈ jil_offSupportInterior Vc := by
   refine ⟨w, hw, ?_, ?_⟩
-  · have hzL := (jil_mem_offSupportInterior Vc _ |>.mp hz).2
-    have hwL := (jil_mem_offSupportInterior Vc _ |>.mp hw).2
-    obtain ⟨⟨hb0a, hb0b⟩, ⟨hb1a, hb1b⟩⟩ := hMb _ hzL
-    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, hd1b⟩⟩ := hMb _ hwL
-    refine rlc_lexMeasure_lt (z := (![x, y] : Site 2)) (z' := w)
-      (by simpa using hb0a) (by simpa using hb0b) (by simpa using hb1a) (by simpa using hb1b)
-      hd0a hd0b hd1a hd1b ?_
-    simpa using hlex
+  · exact kda_lexMeasure_lt_of_lex hMb (jil_mem_offSupportInterior Vc _ |>.mp hz).2
+      (jil_mem_offSupportInterior Vc _ |>.mp hw).2 (by simpa using hlex)
   · refine ⟨SimpleGraph.Walk.cons hadj SimpleGraph.Walk.nil, ?_⟩
     intro u hu
     rw [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil] at hu
@@ -467,27 +450,15 @@ theorem kda_seed_is_31 {M : ℤ}
   have hmem : seed ∈
       ({(![1, 2] : Site 2), (![2, 2] : Site 2), (![3, 1] : Site 2)} : Set (Site 2)) := by
     rw [← kda_interior_eq]; exact hseed
-  have hbox31 := hMb _ kda_interior_31
-  obtain ⟨⟨g0a, g0b⟩, ⟨g1a, g1b⟩⟩ := hbox31
   rcases hmem with h | h | h
   · exfalso
-    have hbox12 := hMb _ kda_interior_12
-    obtain ⟨⟨h0a, h0b⟩, ⟨h1a, h1b⟩⟩ := hbox12
     have hlt : rlc_lexMeasure M (![3, 1] : Site 2) < rlc_lexMeasure M (![1, 2] : Site 2) :=
-      rlc_lexMeasure_lt (z := (![1, 2] : Site 2)) (z' := (![3, 1] : Site 2))
-        (by simpa using h0a) (by simpa using h0b) (by simpa using h1a) (by simpa using h1b)
-        (by simpa using g0a) (by simpa using g0b) (by simpa using g1a) (by simpa using g1b)
-        (Or.inl (by norm_num))
+      kda_lexMeasure_lt_of_lex hMb kda_interior_12 kda_interior_31 (Or.inl (by norm_num))
     have := hmin _ kda_mem_interior_31
     rw [h] at this; omega
   · exfalso
-    have hbox22 := hMb _ kda_interior_22
-    obtain ⟨⟨h0a, h0b⟩, ⟨h1a, h1b⟩⟩ := hbox22
     have hlt : rlc_lexMeasure M (![3, 1] : Site 2) < rlc_lexMeasure M (![2, 2] : Site 2) :=
-      rlc_lexMeasure_lt (z := (![2, 2] : Site 2)) (z' := (![3, 1] : Site 2))
-        (by simpa using h0a) (by simpa using h0b) (by simpa using h1a) (by simpa using h1b)
-        (by simpa using g0a) (by simpa using g0b) (by simpa using g1a) (by simpa using g1b)
-        (Or.inl (by norm_num))
+      kda_lexMeasure_lt_of_lex hMb kda_interior_22 kda_interior_31 (Or.inl (by norm_num))
     have := hmin _ kda_mem_interior_31
     rw [h] at this; omega
   · exact h

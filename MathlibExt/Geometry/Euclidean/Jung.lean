@@ -290,12 +290,7 @@ private lemma caratheodory {n : ℕ} {s : Set (EuclideanSpace ℝ (Fin n))}
         · exact Finset.sum_congr rfl (fun i _ => e1 i)
         · rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
       rw [hstep, hcsnd, mul_zero, sub_zero]
-      have hww : ∑ i : ↥F, w i = 1 := by
-        have h := Finset.sum_attach F w
-        rw [← Finset.univ_eq_attach] at h
-        rw [h]
-        exact hw1
-      exact hww
+      exact (Finset.sum_coe_sort F w).trans hw1
     have hbaryw' : ∑ i : ↥F, w' i • (i : EuclideanSpace ℝ (Fin n)) = x := by
       have e1 : ∀ i : ↥F, w' i • (i : EuclideanSpace ℝ (Fin n))
           = w i • (i : EuclideanSpace ℝ (Fin n)) - μ • (c i • (i : EuclideanSpace ℝ (Fin n))) := by
@@ -308,12 +303,7 @@ private lemma caratheodory {n : ℕ} {s : Set (EuclideanSpace ℝ (Fin n))}
         · exact Finset.sum_congr rfl (fun i _ => e1 i)
         · rw [Finset.sum_sub_distrib, ← Finset.smul_sum]
       rw [hstep, hcfst, smul_zero, sub_zero]
-      have hbb : ∑ i : ↥F, w i • (i : EuclideanSpace ℝ (Fin n)) = x := by
-        have h := Finset.sum_attach F (fun y => w y • y)
-        rw [← Finset.univ_eq_attach] at h
-        rw [h]
-        exact hbx
-      exact hbb
+      exact (Finset.sum_coe_sort F (fun y => w y • y)).trans hbx
     -- Assemble the smaller valid representation.
     set F' : Finset (EuclideanSpace ℝ (Fin n)) := F.erase (j₀ : EuclideanSpace ℝ (Fin n)) with hF'
     set W' : EuclideanSpace ℝ (Fin n) → ℝ :=
@@ -340,22 +330,13 @@ private lemma caratheodory {n : ℕ} {s : Set (EuclideanSpace ℝ (Fin n))}
           linarith
         simpa [hw'] using hcy
     -- Sum/barycenter transfer: `W'` agrees with `w'` on `F`, vanishes outside.
+    have hea : ∀ a : ↥F, W' a = w' a := fun a => by simp [hW', a.2]
     have hUF : ∑ y ∈ F, W' y = ∑ i : ↥F, w' i := by
-      have h := Finset.sum_attach F (fun y => W' y)
-      rw [← Finset.univ_eq_attach] at h
-      rw [← h]
-      apply Finset.sum_congr rfl
-      intro a _
-      have hea : W' (↑a) = w' a := by simp [hW', a.2]
-      rw [hea]
+      rw [← Finset.sum_coe_sort F W']
+      exact Finset.sum_congr rfl fun a _ => hea a
     have hUbF : (∑ y ∈ F, W' y • y) = ∑ i : ↥F, w' i • (i : EuclideanSpace ℝ (Fin n)) := by
-      have h := Finset.sum_attach F (fun y => W' y • y)
-      rw [← Finset.univ_eq_attach] at h
-      rw [← h]
-      apply Finset.sum_congr rfl
-      intro a _
-      have hea : W' (↑a) = w' a := by simp [hW', a.2]
-      rw [hea]
+      rw [← Finset.sum_coe_sort F (fun y => W' y • y)]
+      exact Finset.sum_congr rfl fun a _ => by rw [hea a]
     have hW'j₀ : W' (j₀ : EuclideanSpace ℝ (Fin n)) = 0 := by
       simp [hW', hj₀F, hw'j₀]
     have hW'1 : ∑ y ∈ F', W' y = 1 := by
@@ -393,24 +374,40 @@ private lemma sup_dist_bdd {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n))}
         have h := Metric.dist_le_diam_of_mem hKb x.2 hx₀
         linarith
 
+/-- Every point `y` of a nonempty compact set `K` satisfies
+`dist y c ≤ ⨆ x : K, dist x c`. -/
+private lemma le_sup_dist {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n))}
+    (hK : IsCompact K) (hne : K.Nonempty) (c : EuclideanSpace ℝ (Fin n))
+    {y : EuclideanSpace ℝ (Fin n)} (hy : y ∈ K) :
+    dist y c ≤ ⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) c :=
+  le_ciSup (sup_dist_bdd hK hne c) ⟨y, hy⟩
+
+/-- If `K` is nonempty and every point of `K` lies within distance `r` of `c`, then
+`⨆ x : K, dist x c ≤ r`. -/
+private lemma sup_dist_le {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n))}
+    (hne : K.Nonempty) {c : EuclideanSpace ℝ (Fin n)} {r : ℝ}
+    (h : ∀ y ∈ K, dist y c ≤ r) :
+    (⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) c) ≤ r := by
+  have := hne.to_subtype
+  exact ciSup_le fun x => h x x.2
+
 -- The farthest-distance function `c ↦ ⨆ x : K, dist x c` is 1-Lipschitz.
 private lemma lipschitz_sup_dist {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n))}
     (hK : IsCompact K) (hne : K.Nonempty) :
     LipschitzWith 1 (fun c => ⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) c) := by
-  haveI := hne.to_subtype
   have key : ∀ a b : EuclideanSpace ℝ (Fin n),
       (⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) a)
         - (⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) b) ≤ dist a b := by
     intro a b
     rw [sub_le_iff_le_add, add_comm (dist a b)]
-    apply ciSup_le
-    intro x
-    calc dist (x : EuclideanSpace ℝ (Fin n)) a
-        ≤ dist (x : EuclideanSpace ℝ (Fin n)) b + dist b a := dist_triangle _ _ _
-      _ = dist (x : EuclideanSpace ℝ (Fin n)) b + dist a b := by rw [dist_comm b a]
+    apply sup_dist_le hne
+    intro x hx
+    calc dist x a
+        ≤ dist x b + dist b a := dist_triangle _ _ _
+      _ = dist x b + dist a b := by rw [dist_comm b a]
       _ ≤ (⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) b) + dist a b := by
           gcongr
-          exact le_ciSup (sup_dist_bdd hK hne b) x
+          exact le_sup_dist hK hne b hx
   rw [lipschitzWith_iff_dist_le_mul]
   intro c₁ c₂
   simp only [NNReal.coe_one, one_mul]
@@ -433,11 +430,8 @@ private lemma exists_min_ball {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n))}
   have hx₀mem : x₀ ∈ Metric.closedBall x₀ M := by
     rw [Metric.mem_closedBall, dist_self]
     linarith
-  have hfx₀ : (⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) x₀) ≤ Metric.diam K := by
-    haveI := hne.to_subtype
-    apply ciSup_le
-    intro x
-    exact Metric.dist_le_diam_of_mem hK.isBounded x.2 hx₀
+  have hfx₀ : (⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) x₀) ≤ Metric.diam K :=
+    sup_dist_le hne fun y hy => Metric.dist_le_diam_of_mem hK.isBounded hy hx₀
   obtain ⟨cstar, _, hmin⟩ := IsCompact.exists_isMinOn
     (isCompact_closedBall x₀ M) ⟨x₀, hx₀mem⟩ hcont.continuousOn
   refine ⟨cstar, fun c => ?_⟩
@@ -454,8 +448,7 @@ private lemma exists_min_ball {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n))}
       _ ≤ Metric.diam K := hfx₀
       _ < M := by rw [hM]; linarith
       _ ≤ dist x₀ c := hdc.le
-      _ ≤ ⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) c :=
-          le_ciSup (sup_dist_bdd hK hne c) ⟨x₀, hx₀⟩
+      _ ≤ ⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) c := le_sup_dist hK hne c hx₀
     exact hlt.le
 
 -- The minimal radius is attained at a contact point.
@@ -465,14 +458,8 @@ private lemma contact_attained {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin n))}
       dist xstar cstar = ⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) cstar := by
   have hcont : ContinuousOn (fun x => dist x cstar) K :=
     (continuous_id.dist continuous_const).continuousOn
-  obtain ⟨xstar, hxstar, hmax⟩ := IsCompact.exists_isMaxOn hK hne hcont
-  refine ⟨xstar, hxstar, ?_⟩
-  apply le_antisymm
-  · exact le_ciSup (sup_dist_bdd hK hne cstar) ⟨xstar, hxstar⟩
-  · haveI := hne.to_subtype
-    apply ciSup_le
-    intro x
-    exact hmax x.2
+  obtain ⟨xstar, hxstar, heq⟩ := hK.exists_sSup_image_eq hne hcont
+  exact ⟨xstar, hxstar, by simpa only [sSup_image'] using heq.symm⟩
 
 -- Strict separation of an exterior centre from the convex hull of contact points
 -- yields a uniform gap direction.
@@ -719,11 +706,8 @@ private lemma improve_contra {n : ℕ} {K T : Set (EuclideanSpace ℝ (Fin n))}
     rw [dist_eq_norm, ← Real.sqrt_sq (norm_nonneg (x - (cstar + t • w)))]
     exact Real.sqrt_le_sqrt hle
   have hsup : (⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) (cstar + t • w))
-      ≤ Real.sqrt (‖xhat - (cstar + t • w)‖ ^ 2) := by
-    haveI := hneK.to_subtype
-    apply ciSup_le
-    intro x
-    exact hdist x x.2
+      ≤ Real.sqrt (‖xhat - (cstar + t • w)‖ ^ 2) :=
+    sup_dist_le hneK hdist
   have hsqrt : Real.sqrt (‖xhat - (cstar + t • w)‖ ^ 2) < rstar :=
     calc Real.sqrt (‖xhat - (cstar + t • w)‖ ^ 2)
         < Real.sqrt (rstar ^ 2) := Real.sqrt_lt_sqrt (sq_nonneg _) hG
@@ -774,11 +758,9 @@ theorem jung
       -- Minimal enclosing ball centre and radius.
       obtain ⟨cstar, hmin⟩ := exists_min_ball hKc hneK
       set rstar : ℝ := ⨆ x : K, dist (x : EuclideanSpace ℝ (Fin n)) cstar with hrdef
-      have hrnnK : 0 ≤ rstar :=
-        le_trans dist_nonneg (le_ciSup (sup_dist_bdd hKc hneK cstar) ⟨x₀K, hx₀K⟩)
+      have hrnnK : 0 ≤ rstar := le_trans dist_nonneg (le_sup_dist hKc hneK cstar hx₀K)
       have hcover : K ⊆ Metric.closedBall cstar rstar :=
-        fun y hy => Metric.mem_closedBall.mpr
-          (le_ciSup (sup_dist_bdd hKc hneK cstar) ⟨y, hy⟩)
+        fun y hy => Metric.mem_closedBall.mpr (le_sup_dist hKc hneK cstar hy)
       have hmax : ∀ y ∈ K, dist y cstar ≤ rstar :=
         fun y hy => Metric.mem_closedBall.mp (hcover hy)
       -- Contact set.

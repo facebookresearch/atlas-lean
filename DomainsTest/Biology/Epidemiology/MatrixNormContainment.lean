@@ -46,7 +46,7 @@ private theorem summable_pair (t₀ : ℕ) (c : ℝ) (hc0 : 0 ≤ c) (hc : c < 1
   · exact (summable_geometric_of_lt_one hc0 hc).mul_right _
 
 private theorem summable_in_three_norms
-    {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
     (t₀ : ℕ) (c β γ : ℝ)
     (S I R δI : ℕ → ι → ℝ) (α : ℕ → ι → ℝ) (ψ : ι → ℝ)
     (ρ : ℕ → ι → ℝ) (φ : ℕ → Matrix ι ι ℝ)

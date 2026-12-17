@@ -88,19 +88,33 @@ lemma restrictTo_idem (n : Current V) (S : Finset V) :
     restrictTo (restrictTo n S) S = restrictTo n S := by
   funext e; unfold restrictTo; by_cases h : edgeInside S e <;> simp [h]
 
+/-- For a current `n` with no crossing for `S` and an edge `e` of `G`, one of the two parts
+carries all of `n e` and the other is zero at `e`. -/
+private lemma restrictTo_eq_or (n : Current V) (S : Finset V) (hn : NoCrossing G n S)
+    (e : Sym2 V) (he : e ∈ G.edgeFinset) :
+    (restrictTo n S e = n e ∧ restrictTo n Sᶜ e = 0)
+      ∨ (restrictTo n S e = 0 ∧ restrictTo n Sᶜ e = n e) := by
+  unfold restrictTo
+  by_cases hS : edgeInside S e
+  · left
+    rw [ite_eq_left hS, ite_eq_right (not_edgeInside_compl_of_edgeInside S e hS)]
+    exact ⟨rfl, rfl⟩
+  · by_cases hSc : edgeInside Sᶜ e
+    · right
+      rw [ite_eq_right hS, ite_eq_left hSc]
+      exact ⟨rfl, rfl⟩
+    · left
+      rw [ite_eq_right hS, ite_eq_right hSc]
+      refine ⟨?_, rfl⟩
+      by_contra hne
+      rcases hn e he (Nat.one_le_iff_ne_zero.mpr (Ne.symm hne)) with h | h
+      · exact hS h
+      · exact hSc h
+
 lemma restrictTo_add_compl (n : Current V) (S : Finset V) (hn : NoCrossing G n S)
     (e : Sym2 V) (he : e ∈ G.edgeFinset) :
     n e = restrictTo n S e + restrictTo n Sᶜ e := by
-  unfold restrictTo
-  by_cases hS : edgeInside S e
-  · rw [ite_eq_left hS, ite_eq_right (not_edgeInside_compl_of_edgeInside S e hS), add_zero]
-  · by_cases hSc : edgeInside Sᶜ e
-    · rw [ite_eq_right hS, ite_eq_left hSc, zero_add]
-    · rw [ite_eq_right hS, ite_eq_right hSc, add_zero]
-      by_contra hne
-      rcases hn e he (Nat.one_le_iff_ne_zero.mpr hne) with h | h
-      · exact hS h
-      · exact hSc h
+  rcases restrictTo_eq_or G n S hn e he with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [h1, h2] <;> simp
 
 lemma restrictTo_left_inv (n : Current V) (S : Finset V) (hn : NoCrossing G n S) :
     ∀ e ∈ G.edgeFinset, restrictTo n S e + restrictTo n Sᶜ e = n e :=
@@ -111,20 +125,10 @@ lemma restrictTo_left_inv (n : Current V) (S : Finset V) (hn : NoCrossing G n S)
 lemma weight_restrictTo_mul_compl (β : ℝ) (J : Sym2 V → ℝ) (n : Current V) (S : Finset V)
     (hn : NoCrossing G n S) :
     weight G β J n = weight G β J (restrictTo n S) * weight G β J (restrictTo n Sᶜ) := by
-  unfold weight restrictTo
+  unfold weight
   rw [← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl (fun e he => ?_)
-  by_cases hS : edgeInside S e
-  · rw [ite_eq_left hS, ite_eq_right (not_edgeInside_compl_of_edgeInside S e hS)]; simp
-  · by_cases hSc : edgeInside Sᶜ e
-    · rw [ite_eq_right hS, ite_eq_left hSc]; simp
-    · rw [ite_eq_right hS, ite_eq_right hSc]
-      have hzero : n e = 0 := by
-        by_contra hne
-        rcases hn e he (Nat.one_le_iff_ne_zero.mpr hne) with h | h
-        · exact hS h
-        · exact hSc h
-      rw [hzero]; simp
+  rcases restrictTo_eq_or G n S hn e he with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [h1, h2] <;> simp
 
 lemma incidentFlux_add (n m : Current V) (x : V) :
     incidentFlux G (fun e => n e + m e) x = incidentFlux G n x + incidentFlux G m x := by
@@ -174,38 +178,25 @@ lemma sources_restrictTo_compl_subset (n : Current V) (S : Finset V) :
     sources G (restrictTo n Sᶜ) ⊆ Sᶜ :=
   sources_restrictTo_subset G n Sᶜ
 
+/-- For a current `n` with no crossing for `S`, the sources of `n|_S` are the sources of `n`
+lying in `S`. -/
+private lemma sources_restrictTo_eq_inter_left (n : Current V) (S : Finset V)
+    (hn : NoCrossing G n S) : sources G (restrictTo n S) = sources G n ∩ S := by
+  ext x
+  rw [Finset.mem_inter, mem_sources, mem_sources]
+  by_cases hxS : x ∈ S
+  · rw [incidentFlux_split G n S hn x,
+      incidentFlux_restrictTo_eq_zero_of_notMem G n Sᶜ (Finset.notMem_compl.mpr hxS), add_zero]
+    simp [hxS]
+  · simp [hxS, incidentFlux_restrictTo_eq_zero_of_notMem G n S hxS]
+
 lemma sources_restrictTo_eq_inter (n : Current V) (S : Finset V) (hn : NoCrossing G n S) :
     sources G (restrictTo n S) = sources G n ∩ S
       ∧ sources G (restrictTo n Sᶜ) = sources G n ∩ Sᶜ := by
-  refine ⟨Finset.ext (fun x => ?_), Finset.ext (fun x => ?_)⟩
-  · rw [Finset.mem_inter, mem_sources, mem_sources]
-    constructor
-    · intro hx
-      have hxS : x ∈ S := sources_restrictTo_subset G n S (by rw [mem_sources]; exact hx)
-      refine ⟨?_, hxS⟩
-      rw [incidentFlux_split G n S hn x,
-        incidentFlux_restrictTo_eq_zero_of_notMem G n Sᶜ
-          (by rw [Finset.mem_compl]; exact not_not.mpr hxS), add_zero]
-      exact hx
-    · rintro ⟨hxn, hxS⟩
-      rw [incidentFlux_split G n S hn x,
-        incidentFlux_restrictTo_eq_zero_of_notMem G n Sᶜ
-          (by rw [Finset.mem_compl]; exact not_not.mpr hxS), add_zero] at hxn
-      exact hxn
-  · rw [Finset.mem_inter, mem_sources, mem_sources]
-    constructor
-    · intro hx
-      have hxSc : x ∈ Sᶜ := sources_restrictTo_subset G n Sᶜ (by rw [mem_sources]; exact hx)
-      refine ⟨?_, hxSc⟩
-      rw [incidentFlux_split G n S hn x,
-        incidentFlux_restrictTo_eq_zero_of_notMem G n S
-          (by rw [Finset.mem_compl] at hxSc; exact hxSc), zero_add]
-      exact hx
-    · rintro ⟨hxn, hxSc⟩
-      rw [incidentFlux_split G n S hn x,
-        incidentFlux_restrictTo_eq_zero_of_notMem G n S
-          (by rw [Finset.mem_compl] at hxSc; exact hxSc), zero_add] at hxn
-      exact hxn
+  have hnc : NoCrossing G n Sᶜ := fun e he h1 => by
+    rw [compl_compl]
+    exact (hn e he h1).symm
+  exact ⟨sources_restrictTo_eq_inter_left G n S hn, sources_restrictTo_eq_inter_left G n Sᶜ hnc⟩
 
 lemma sources_parts_disjoint (n : Current V) (S : Finset V) :
     Disjoint (sources G (restrictTo n S)) (sources G (restrictTo n Sᶜ)) := by
