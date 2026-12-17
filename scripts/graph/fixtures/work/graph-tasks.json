@@ -1,0 +1,18 @@
+{
+ "schema": "autoform-work-nodes/v1",
+ "source_revision": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+ "items": [
+  {
+   "article_id": "af_000000000000000000000005",
+   "article_path": "graph/roadmap/Algebra/rings/noetherian.md",
+   "node_id": "Algebra/rings/noetherian",
+   "title": "Noetherian rings"
+  },
+  {
+   "article_id": "af_000000000000000000000006",
+   "article_path": "graph/roadmap/Combinatorics/graphs/turan, extremal.md",
+   "node_id": "Combinatorics/graphs/turan, extremal",
+   "title": "Turan"
+  }
+ ]
+}

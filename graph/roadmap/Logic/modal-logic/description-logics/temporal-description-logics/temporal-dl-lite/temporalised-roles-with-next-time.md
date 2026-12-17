@@ -14,7 +14,7 @@ $$
 
 ## Remarks
 
-The source states: "Denote by $T^{\mathcal{R}}_{X}\textit{DL-Lite}^{\mathcal{N}}_{bool}$ the fragment of $T_{\mathcal{US}}\textit{DL-Lite}^{\mathcal{N}}_{bool}$ with $\bigcirc_F$ as the only temporal operator over concepts and with roles $R$ of the form $R ::= S \mid S^- \mid \Diamond^{*} R \mid \Box^{*} R$. The extensions of $\Diamond^{*} R$ and $\Box^{*} R$ in an interpretation $\mathcal{I}$ are defined as follows: $(\Diamond^{*} R)^{\mathcal{I}(n)} = \bigcup_{k \in \mathbb{Z}} R^{\mathcal{I}(k)}$ and $(\Box^{*} R)^{\mathcal{I}(n)} = \bigcap_{k \in \mathbb{Z}} R^{\mathcal{I}(k)}$." (p. 247). Among the abbreviations of its basic language it lists "$\bigcirc_F C = \bot \,\mathcal{U}\, C$" (p. 245).
+On p. 247 the source writes $T^{\mathcal{R}}_{X}\textit{DL-Lite}^{\mathcal{N}}_{bool}$ for the fragment of $T_{\mathcal{US}}\textit{DL-Lite}^{\mathcal{N}}_{bool}$ whose only temporal operator on concepts is $\bigcirc_F$ and whose roles are given by $R ::= S \mid S^- \mid \Diamond^{*} R \mid \Box^{*} R$, interpreting the new role constructors by $(\Diamond^{*} R)^{\mathcal{I}(n)} = \bigcup_{k \in \mathbb{Z}} R^{\mathcal{I}(k)}$ and $(\Box^{*} R)^{\mathcal{I}(n)} = \bigcap_{k \in \mathbb{Z}} R^{\mathcal{I}(k)}$. One of the abbreviations of its basic language is $\bigcirc_F C = \bot \,\mathcal{U}\, C$ (p. 245).
 
 ## Depends on
 

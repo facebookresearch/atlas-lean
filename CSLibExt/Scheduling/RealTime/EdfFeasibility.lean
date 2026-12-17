@@ -339,7 +339,7 @@ private theorem fiber_sum_eq_card_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [Finset.sum_const, Nat.nsmul_eq_mul]
 
 private theorem fiber_card_mul_period_le {ι : Type*} [Fintype ι]
-    [DecidableEq ι] (tasks : TaskSet ι) (i : ι) (a b : ℕ) :
+    (tasks : TaskSet ι) (i : ι) (a b : ℕ) :
     (((Finset.range b).filter
       (fun k => a ≤ release tasks i k ∧ deadline tasks i k ≤ b)).card) *
       (tasks i).T ≤ b - a := by

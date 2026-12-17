@@ -274,7 +274,7 @@ theorem exists_isMove_iff (M : Fin n → Fin k → Fin 2) (Z₁ Z₂ : Fin k →
 -- The uniform distribution on the rows.
 noncomputable abbrev rowLaw (n : ℕ) : Measure (Fin n) := uniformOn Set.univ
 
-private theorem integral_rowLaw [NeZero n] (f : Fin n → ℝ) :
+private theorem integral_rowLaw (f : Fin n → ℝ) :
     ∫ i, f i ∂rowLaw n = (∑ i, f i) / n := by
   rw [integral_fintype (.of_finite)]
   simp only [measureReal_def, uniformOn_univ, Measure.count_singleton, Fintype.card_fin,

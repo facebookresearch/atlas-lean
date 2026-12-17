@@ -399,7 +399,7 @@ section Unit
 
 variable {P : Type u}
 
-theorem isCompact_unitF2Points [Finite P] : IsCompact (unitF2Points P) :=
+theorem isCompact_unitF2Points : IsCompact (unitF2Points P) :=
   isCompact_range (continuous_pi fun i => continuous_pi fun j => by fun_prop)
 
 theorem closedConvexHull_unitF2Points [Finite P] :
