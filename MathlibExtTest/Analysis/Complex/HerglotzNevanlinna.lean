@@ -20,51 +20,60 @@ import Mathlib.Tactic.NormNum
 * the identity, the constant `i` and `z ↦ -1/z` satisfy the definition;
 * so does a function that agrees with the identity on the upper half-plane, whatever its other
   values;
-* in the strict convention the constant `1` fails it, and so does `z ↦ -z`.
+* the pointwise form gives complex differentiability and a value in the upper half-plane at `i`;
+* in the strict convention the constant `1` fails the definition, and so does `z ↦ -z`.
 -/
 
 namespace MathlibExtTest.Analysis.Complex.HerglotzNevanlinna
 
-open MathlibExt.Analysis.Complex MathlibExt.Geometry.LimitingHodgeStructures
+open MathlibExt.Analysis.Complex
+open UpperHalfPlane (upperHalfPlaneSet)
 
--- The point `i` of the upper half-plane.
-private def pointI : upperHalfPlane := (⟨Complex.I, by simp⟩ : {z : ℂ | 0 < z.im})
+-- The point `i` lies in the upper half-plane.
+private theorem I_mem : Complex.I ∈ upperHalfPlaneSet := by
+  show (0 : ℝ) < Complex.I.im
+  simp
 
 -- The identity satisfies the definition.
 example : IsHerglotzNevanlinna id :=
-  fun z ↦ ⟨⟨_, hasFDerivAt_id _⟩, z.2⟩
+  ⟨differentiableOn_id, fun _ hz ↦ hz⟩
 
 -- So does the constant `i`.
 example : IsHerglotzNevanlinna fun _ ↦ Complex.I :=
-  fun _ ↦ ⟨⟨0, hasFDerivAt_const _ _⟩, by simp⟩
+  ⟨differentiableOn_const _, fun _ _ ↦ I_mem⟩
 
 -- So does the map `z ↦ -1/z`.
 example : IsHerglotzNevanlinna fun z ↦ -z⁻¹ := by
-  intro z
-  have hz : z.1 ≠ 0 := fun h ↦ by simpa [h] using z.2
-  refine ⟨⟨_, (HasDerivAt.neg (hasDerivAt_inv hz)).hasFDerivAt⟩, ?_⟩
-  have hpos : 0 < Complex.normSq z.1 := Complex.normSq_pos.2 hz
-  have him : 0 < z.1.im := z.2
+  rw [isHerglotzNevanlinna_iff]
+  intro z hz
+  have him : 0 < z.im := hz
+  have hz0 : z ≠ 0 := fun h ↦ by simp [h] at him
+  refine ⟨(HasDerivAt.neg (hasDerivAt_inv hz0)).differentiableAt, ?_⟩
+  have hpos : 0 < Complex.normSq z := Complex.normSq_pos.2 hz0
   simpa [Complex.inv_im, neg_div] using div_pos him hpos
 
 -- Values off the upper half-plane play no role.
 example : IsHerglotzNevanlinna fun z ↦ if 0 < z.im then z else 0 := by
-  intro z
-  have him : 0 < z.1.im := z.2
-  have hopen : IsOpen {w : ℂ | 0 < w.im} := isOpen_lt continuous_const Complex.continuous_im
-  refine ⟨⟨_, (hasFDerivAt_id z.1).congr_of_eventuallyEq ?_⟩, by simp [him]⟩
-  filter_upwards [hopen.mem_nhds him] with w hw
-  simp [hw]
+  refine ⟨differentiableOn_id.congr fun z hz ↦ ?_, fun z hz ↦ ?_⟩
+  · have him : 0 < z.im := hz
+    simp [him]
+  · have him : 0 < z.im := hz
+    simp [him]
+
+-- The pointwise form at `i`, for the identity.
+example : DifferentiableAt ℂ id Complex.I ∧ 0 < (id Complex.I).im :=
+  (isHerglotzNevanlinna_iff id).1 ⟨differentiableOn_id, fun _ hz ↦ hz⟩ _ I_mem
 
 -- In the strict convention a real constant fails the definition.
 example : ¬ IsHerglotzNevanlinna fun _ ↦ 1 := by
   intro h
-  simpa using (h pointI).2
+  have : (0 : ℝ) < (1 : ℂ).im := h.2 I_mem
+  simp at this
 
 -- The map `z ↦ -z` sends `i` to the lower half-plane.
 example : ¬ IsHerglotzNevanlinna fun z ↦ -z := by
   intro h
-  have := (h pointI).2
-  norm_num [pointI] at this
+  have : (0 : ℝ) < (-Complex.I).im := h.2 I_mem
+  norm_num at this
 
 end MathlibExtTest.Analysis.Complex.HerglotzNevanlinna
