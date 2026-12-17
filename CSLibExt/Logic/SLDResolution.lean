@@ -167,6 +167,8 @@ abbrev SelectionRule {L : FirstOrder.Language.{u, v}} (P : Set (Clause L)) (Q₀
   ∀ (d : List (Step L)), Derivation P Q₀ d →
     terminal Q₀ d ≠ [] → Fin (terminal Q₀ d).length
 
+-- Derivations via a selection rule: the auxiliary relation behind the documented definitions.
+@[nolint docBlame]
 def Via {L : FirstOrder.Language.{u, v}} (P : Set (Clause L)) (Q₀ : Query L)
     (R : SelectionRule P Q₀) (d : List (Step L)) : Prop :=
   ∀ (i : Fin d.length) (hp : Derivation P Q₀ (d.take i.val))
