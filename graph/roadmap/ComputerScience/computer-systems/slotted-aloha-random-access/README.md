@@ -4,3 +4,7 @@
 - [Slotted Aloha backlog transitions and drift](slotted-aloha-backlog-transitions-and-drift.md)
 - [Aloha throughput under Poisson attempts](aloha-throughput-under-poisson-attempts.md)
 - [Stability of pseudo-Bayesian slotted Aloha](stability-of-pseudo-bayesian-slotted-aloha.md)
+- [Exact estimation-error drift in pseudo-Bayesian Aloha](pseudo-bayesian-estimation-error-drift.md)
+- [Uniform Poisson approximation of the pseudo-Bayesian drifts](pseudo-bayesian-uniform-drift-limit.md)
+- [Service exceeds arrivals at the drift-balance ratio](pseudo-bayesian-drift-balance-ratio.md)
+- [Regional drift bounds for pseudo-Bayesian Aloha](pseudo-bayesian-regional-drift-bounds.md)
