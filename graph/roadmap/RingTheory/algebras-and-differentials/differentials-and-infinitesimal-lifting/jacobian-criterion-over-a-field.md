@@ -37,6 +37,7 @@ $U$ of $x$.
 - [Differentials of a standard smooth algebra](differentials-of-a-standard-smooth-algebra.md)
 - [Relative global complete intersection](relative-global-complete-intersection.md)
 - [Nakayama's lemma for finitely generated submodules](../../local-rings/nakayama-lemma.md)
+- [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 
 ## Remarks
 
