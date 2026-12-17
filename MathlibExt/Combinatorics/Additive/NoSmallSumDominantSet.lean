@@ -102,6 +102,8 @@ local macro "certificate_side_goals" : tactic => `(tactic| (
     omega
   · intro p hp
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+    -- An `rfl` pattern does not substitute inside a macro quotation, so the alternatives are
+    -- named and substituted; with fewer than seven, `cases` already substitutes the last one.
     rcases hp with h | h | h | h | h | h | h <;> (try subst p) <;>
       exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
   · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
