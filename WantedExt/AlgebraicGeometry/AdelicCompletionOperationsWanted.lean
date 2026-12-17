@@ -40,10 +40,6 @@ open MathlibExt.AlgebraicGeometry.AdelicCompletionOperations
 variable {K : Type} [Field K] (A : AdelicField K) (X : Over (Spec (.of K)))
   (L M : X.left.Modules) (B : EffectiveBoundary A X)
 
-/-- Continuity realizes the native quotient's exact pointwise limit norms. -/
-public def_wanted completedMetric (m : BoundaryMetricCompletion (L := L) B) :
-    MathlibExt.AlgebraicGeometry.AdelicCompletionEvaluations.Realization B m
-
 /-- Native tensor fibres retain every original algebraic local-section germ. -/
 public def_wanted allPlaceTensor (hL : IsLineBundle L) (hM : IsLineBundle M) :
     AllPlaceTensor (A := A) (X := X) (L := L) (M := M)
