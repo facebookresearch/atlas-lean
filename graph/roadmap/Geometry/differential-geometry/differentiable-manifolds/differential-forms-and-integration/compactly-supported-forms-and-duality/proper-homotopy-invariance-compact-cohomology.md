@@ -14,8 +14,9 @@ None.
 
 ## Expansion
 
-- Prove that there is a linear map $K$ from the forms on $M\times\mathbb R$ whose support projects to a compact subset of $M$ to $\Omega_c(M)$, of degree $-1$, with $d\circ K+K\circ d=J_1^*-J_0^*$ (stated without proof in Paulin, 2006–07, §6.4, Proposition 6.44, pp. 261–262).
+- Prove that there is a linear map $K$ from the forms on $M\times\mathbb R$ whose support projects to a compact subset of $M$ to $\Omega_c(M)$, of degree $-1$, with $d\circ K+K\circ d=J_1^*-J_0^*$, where $J_t(x)=(x,t)$ (stated without proof in Paulin, 2026, §6.4, Proposition 6.44, pp. 261–262).
 
 ## Sources
 
 - Frédéric Paulin, [*Géométrie différentielle élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/coursENS_geodiff.pdf), ENS, 2006–07, §6.4, Théorème 6.43 and Proposition 6.44, p. 261.
+- Frédéric Paulin, *Géométrie différentielle élémentaire*, version préliminaire, PDF dated 13 April 2026 (SHA-256 1a5a0a97cf5a2f0d808440192b7c9ab64d96dd0ab5cafc50281ea8fc73e0a224), read; pp. 259–263.
