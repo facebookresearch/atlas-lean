@@ -14,6 +14,7 @@ There is an absolute constant $c>0$ with the following property. Let $n\ge1$ and
 ## Proof depends on
 
 - [Knapsack pseudo-expectation](knapsack-pseudo-expectation.md)
+- [Positivity on squares for products of Boolean knapsack functionals](boolean-knapsack-product-positivity.md): for $k=n$ and $d=D$, the product of the functionals of the blocks is nonnegative on squares.
 
 ## Sources
 
