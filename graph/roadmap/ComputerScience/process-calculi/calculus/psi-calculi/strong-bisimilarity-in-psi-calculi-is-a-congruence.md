@@ -33,12 +33,21 @@ The source reports that these results were formalized and checked in Nominal Isa
 
 ## Proof depends on
 
+
 - [Psi-calculi: parameters, requisites, frames and agents](psi-calculus-parameters-and-agents.md)
 - [Labelled transition semantics of psi-calculus agents](labelled-transitions-of-psi-calculus-agents.md)
+- [A visible transition has a channel-equivalent subject fresh for a prescribed set](fresh-channel-equivalent-subject.md)
+- [An output transition permits a channel-equivalent subject](rewrite-output-subject.md)
+- [Strong bisimilarity is invariant under equivalent assertions](bisimilarity-under-equivalent-assertions.md)
+- [Switching the assertion for a communication partner’s output](switch-assertion-for-communication.md)
 
 ## Expansion
 
-The source proves Theorem 5.5(1), the hardest case, with Lemmas 5.9-5.13 (finding channel-equivalent subjects with fresh names, rewriting subjects, switching the assertion that derives a transition, and invariance of bisimilarity under assertion equivalence). A good expansion adds these lemmas as their own pages and lists them as proof prerequisites of part 2; parts 3 and 4 then follow as in the source. The source gives the full proofs of Theorems 5.3 and 5.5–5.8 in M. Johansson, *Psi-calculi: a Framework for Mobile Process Calculi*, PhD thesis, Uppsala University, May 2010 (cited in §5.2, p. 38).
+The proof links supply the fresh-subject lemma (5.9), output subject rewriting (5.10), output-side assertion switching (5.11), and invariance under equivalent assertions (5.13) for parallel preservation. Input-side subject rewriting and switching remain separate prerequisites; the closing communication derivation on p. 38 uses switching when the unchanged parallel agent receives. The derivative step also requires input frame growth (Lemma 5.12): after an input transition, the derivative’s frame assertion is equivalent to an extension of the original frame assertion, with the derivative’s frame binders chosen fresh as required.
+
+The proof of Theorem 5.5(1) still needs the full candidate-bisimulation argument, including both communication orientations, individual actions, and induction over enclosing restrictions. The other clauses of Theorem 5.5 require separate proofs for restriction with a fresh restricted name, replication and case on well-formed agents, output prefix, and input prefix with fresh binders and bisimilarity of every instantiated body.
+
+The other proof obligations are both directions of Theorem 5.3 (coincidence with context bisimilarity), Theorem 5.7 (congruence under the substitution-sequence closure of Definition 5.6), and all laws of Theorem 5.8: parallel unit, associativity and commutativity; restriction of zero; scope movement through parallel, output, input and case under the stated freshness conditions; commutation of restrictions; and replication unfolding. Bengtson et al., §5.2, p. 38, refer for further proofs of Theorems 5.3 and 5.5–5.8 to M. Johansson, Psi-calculi: a Framework for Mobile Process Calculi, PhD thesis, Uppsala University, May 2010.
 
 ## Sources
 
