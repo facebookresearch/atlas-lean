@@ -479,8 +479,9 @@ theorem primrec_run : Primrec₂ (run (α := α)) :=
       (Primrec.pair (Primrec.fst.comp Primrec.snd) (Primrec.snd.comp Primrec.snd)))).to₂
 
 theorem primrec_acceptsB : Primrec₂ (acceptsB (α := α)) :=
-  (primrec_list_any (primrec_memB.comp₂ (primrec_accept.comp₂ (Primrec.fst.comp₂ Primrec₂.left))
-      Primrec₂.right) primrec_run).to₂
+  (Primrec.list_any primrec_run
+    (primrec_memB.comp₂ (primrec_accept.comp₂ (Primrec.fst.comp₂ Primrec₂.left))
+      Primrec₂.right)).to₂
 
 omit [DecidableEq α] in
 theorem primrec_next : Primrec₂ (next (α := α)) :=
@@ -501,8 +502,9 @@ theorem primrec_reachable : Primrec (reachable (α := α)) :=
 
 omit [DecidableEq α] in
 theorem primrec_isEmptyB : Primrec (isEmptyB (α := α)) :=
-  primrec_list_all (Primrec.not.comp₂ (primrec_memB.comp₂ (primrec_accept.comp₂ Primrec₂.left)
-    Primrec₂.right)) primrec_reachable
+  Primrec.list_all primrec_reachable
+    (Primrec.not.comp₂ (primrec_memB.comp₂ (primrec_accept.comp₂ Primrec₂.left)
+      Primrec₂.right))
 
 omit [DecidableEq α] in
 /-- **Membership for NFAs is decidable.** For every alphabet $\alpha$ with a primitive recursive

@@ -1,0 +1,55 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Mathlib.CategoryTheory.Limits.Over
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
+
+/-!
+# Postcomposition along monomorphisms and balanced slices
+
+For a morphism `f : X ⟶ Y` in an arbitrary category, the postcomposition functor
+`Over.map f : Over X ⥤ Over Y` is faithful, and it is full when `f` is a monomorphism
+(`Over.map_full_of_mono`). The forgetful functor `Over.forget X` preserves monomorphisms
+(`Over.forget_preservesMonomorphisms`). If the category has pushouts and is balanced, then every
+slice `Over X` is balanced (`Over.balanced`, from Mathlib's `Functor.balanced_of_preserves`), so a
+faithful functor out of a slice reflects isomorphisms by Mathlib's
+`reflectsIsomorphisms_of_reflectsMonomorphisms_of_reflectsEpimorphisms`.
+-/
+
+@[expose] public section
+
+namespace CategoryTheory.Over
+
+universe v u
+
+variable {C : Type u} [Category.{v} C]
+
+/-- For any morphism `f : X ⟶ Y`, the functor `Over.map f : Over X ⥤ Over Y` is faithful: a
+morphism of `Over X` is determined by its underlying morphism `left`. -/
+instance map_faithful {X Y : C} (f : X ⟶ Y) : (Over.map f).Faithful :=
+  Functor.Faithful.of_comp_eq (Over.mapForget_eq f)
+
+/-- For a monomorphism `f : X ⟶ Y`, the functor `Over.map f : Over X ⥤ Over Y` is full: a
+morphism `k : (Over.map f).obj U ⟶ (Over.map f).obj V` satisfies `k.left ≫ V.hom = U.hom`
+after cancelling `f`, so `k` is the image of `Over.homMk k.left`. -/
+instance map_full_of_mono {X Y : C} (f : X ⟶ Y) [Mono f] : (Over.map f).Full where
+  map_surjective {U V} k :=
+    ⟨Over.homMk k.left (by
+      rw [← cancel_mono f, Category.assoc]
+      exact Over.w k), by ext; rfl⟩
+
+/-- The forgetful functor `Over.forget X : Over X ⥤ C` preserves monomorphisms. -/
+instance forget_preservesMonomorphisms (X : C) : (Over.forget X).PreservesMonomorphisms :=
+  ⟨fun f _ => Over.mono_left_of_mono f⟩
+
+/-- In a balanced category `C` with pushouts, every slice `Over X` is balanced. -/
+instance balanced [Limits.HasPushouts C] [Balanced C] (X : C) : Balanced (Over X) :=
+  (Over.forget X).balanced_of_preserves
+
+end CategoryTheory.Over

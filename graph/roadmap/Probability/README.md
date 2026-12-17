@@ -52,7 +52,7 @@ Kaplan–Meier estimator and the Cox proportional hazards model.
 - [Branching processes](branching-processes/README.md)
 - [Brownian motion and stochastic calculus](stochastic-calculus/README.md)
 - [Point processes and stationary processes](point-processes/README.md)
-- [Random fields on lattices](random-fields/README.md)
+- [Random fields](random-fields/README.md)
 - [Percolation](percolation/README.md)
 - [Correlation inequalities and stochastic domination](correlation-inequalities/README.md)
 - [High-dimensional and geometric probability](high-dimensional-probability/README.md)

@@ -111,10 +111,6 @@ theorem exponentSet_bddAbove {ι : Type*} (F : LocalExponentFamily ι) :
   · norm_num
   · exact F.exponent_le_half i
 
-theorem zero_le_ramanujanExponentOf {ι : Type*}
-    (F : LocalExponentFamily ι) : 0 ≤ ramanujanExponentOf F :=
-  le_csSup (exponentSet_bddAbove F) (Or.inl rfl)
-
 theorem ramanujanExponentOf_le_half {ι : Type*}
     (F : LocalExponentFamily ι) : ramanujanExponentOf F ≤ 1 / 2 := by
   apply csSup_le (exponentSet_nonempty F)
@@ -169,7 +165,7 @@ theorem ramanujanExponentOf_eq_zero_iff {ι : Type*}
     rw [← h]
     exact exponent_le_ramanujanExponentOf F i
   · intro h
-    refine le_antisymm ?_ (zero_le_ramanujanExponentOf F)
+    refine le_antisymm ?_ (le_csSup (exponentSet_bddAbove F) (Or.inl rfl))
     apply ramanujanExponentOf_le_of_isAdmissible F le_rfl
     intro i
     rw [h i]
@@ -195,7 +191,7 @@ theorem ramanujanExponentOf_eq_sInf_admissibleExponents {ι : Type*}
       exact ramanujanExponentOf_le_of_isAdmissible F hδ.1 hδ.2
   · apply csInf_le
     · exact ⟨0, fun δ hδ => hδ.1⟩
-    · exact ⟨zero_le_ramanujanExponentOf F,
+    · exact ⟨le_csSup (exponentSet_bddAbove F) (Or.inl rfl),
         isAdmissible_ramanujanExponentOf F⟩
 
 /-- **Satake pairs with a given local exponent.** For real numbers $N$ and $t$, a pair
@@ -312,7 +308,7 @@ theorem selbergConstant_le_of_dominatesSelberg {ι : Type*}
   apply csSup_le (exceptionalGaps_nonempty Γ)
   intro t ht
   rcases ht with rfl | ⟨lam, hlam, hpos, hlt, rfl⟩
-  · exact zero_le_ramanujanExponentOf F
+  · exact le_csSup (exponentSet_bddAbove F) (Or.inl rfl)
   · exact sqrt_le_ramanujanExponentOf_of_dominatesSelberg
       F hdom hΓ hlam hpos hlt
 

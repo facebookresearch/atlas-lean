@@ -4,7 +4,7 @@ Let $\mathcal{K}_1$ and $\mathcal{K}_2$ be consistent [$\mathcal{ALC}$ KBs](know
 
 ## Remarks
 
-The source states: "Definition 12. Let $\mathcal{K}_1$ and $\mathcal{K}_2$ be consistent KBs, $\Sigma$ a signature, and $\mathcal{Q}$ one of CQ, rCQ, UCQ or rUCQ. We say that $\mathcal{K}_1$ *$\Sigma$-$\mathcal{Q}$-entails* $\mathcal{K}_2$ if $\mathcal{K}_2 \models \boldsymbol{q}(\boldsymbol{a})$ implies $\boldsymbol{a} \subseteq \mathsf{ind}(\mathcal{K}_1)$ and $\mathcal{K}_1 \models \boldsymbol{q}(\boldsymbol{a})$, for all $\Sigma$-$\mathcal{Q}$ $\boldsymbol{q}(\boldsymbol{x})$ and all tuples $\boldsymbol{a}$ in $\mathsf{ind}(\mathcal{K}_2)$. We say that $\mathcal{K}_1$ and $\mathcal{K}_2$ are *$\Sigma$-$\mathcal{Q}$ inseparable* if they $\Sigma$-$\mathcal{Q}$ entail each other. If $\Sigma$ is the set of all concept and role names, we say '*full signature $\mathcal{Q}$-entails*' or '*full signature $\mathcal{Q}$-inseparable*'." (p. 8).
+Definition 12 of the source (p. 8) takes consistent KBs $\mathcal{K}_1$, $\mathcal{K}_2$, a signature $\Sigma$ and a query class $\mathcal{Q}$ among CQ, rCQ, UCQ and rUCQ. Then $\mathcal{K}_1$ *$\Sigma$-$\mathcal{Q}$-entails* $\mathcal{K}_2$ when, for each $\Sigma$-$\mathcal{Q}$ $\boldsymbol{q}(\boldsymbol{x})$ and each tuple $\boldsymbol{a}$ in $\mathsf{ind}(\mathcal{K}_2)$, $\mathcal{K}_2 \models \boldsymbol{q}(\boldsymbol{a})$ forces both $\boldsymbol{a} \subseteq \mathsf{ind}(\mathcal{K}_1)$ and $\mathcal{K}_1 \models \boldsymbol{q}(\boldsymbol{a})$; the KBs are *$\Sigma$-$\mathcal{Q}$ inseparable* when the entailment holds both ways. With $\Sigma$ the set of all concept and role names, the source speaks of *full signature $\mathcal{Q}$*-entailment and -inseparability.
 
 ## Depends on
 

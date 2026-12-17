@@ -162,6 +162,22 @@ private lemma cloudOp_bound (H : RotationMap K L) {lam₂ : ℝ} (hH : H.IsNDLam
   have := hH.2 (fun k => z (v, k)) (hz v)
   simpa [dotProduct, Finset.mul_sum] using this
 
+/-- The four-term bound shared by both zig-zag estimates: if `0 ≤ s`, `|T₁| ≤ A`, `|T₂| ≤ P R`,
+`|T₃| ≤ R P` and `|T₄| ≤ C`, then `|s² T₁ + s T₂ + s T₃ + T₄| ≤ s² A + 2 s P R + C`. -/
+private lemma abs_sq_mul_add_le {s A C P R T1 T2 T3 T4 : ℝ} (hs : 0 ≤ s) (hT1 : |T1| ≤ A)
+    (hT2 : |T2| ≤ P * R) (hT3 : |T3| ≤ R * P) (hT4 : |T4| ≤ C) :
+    |s ^ 2 * T1 + s * T2 + s * T3 + T4| ≤ s ^ 2 * A + 2 * s * (P * R) + C := by
+  obtain ⟨a1, b1⟩ := abs_le.mp hT1
+  obtain ⟨a2, b2⟩ := abs_le.mp hT2
+  obtain ⟨a3, b3⟩ := abs_le.mp hT3
+  obtain ⟨a4, b4⟩ := abs_le.mp hT4
+  have hs2 : 0 ≤ s ^ 2 := sq_nonneg _
+  rw [abs_le]
+  constructor
+  · nlinarith [mul_le_mul_of_nonneg_left a1 hs2, mul_le_mul_of_nonneg_left a2 hs,
+      mul_le_mul_of_nonneg_left a3 hs]
+  · nlinarith [mul_le_mul_of_nonneg_left b1 hs2, mul_le_mul_of_nonneg_left b2 hs,
+      mul_le_mul_of_nonneg_left b3 hs]
 
 /-- The scalar inequality closing the zig-zag estimate:
 `D₂² λ₁ P² + 2 D₂ P R + R² ≤ D₂² (λ₁ + λ₂ + λ₂²)(P² + Q²)` when `R ≤ D₂ λ₂ Q`. -/
@@ -171,20 +187,8 @@ private lemma zigzag_arith {D2 lam₁ lam₂ P Q R T1 T2 T3 T4 : ℝ} (hD20 : 0 
     (hT4 : |T4| ≤ R * R) :
     |D2 ^ 2 * T1 + D2 * T2 + D2 * T3 + T4| ≤
       D2 ^ 2 * (lam₁ + lam₂ + lam₂ ^ 2) * (P ^ 2 + Q ^ 2) := by
-  obtain ⟨a1, b1⟩ := abs_le.mp hT1
-  obtain ⟨a2, b2⟩ := abs_le.mp hT2
-  obtain ⟨a3, b3⟩ := abs_le.mp hT3
-  obtain ⟨a4, b4⟩ := abs_le.mp hT4
   have hD2sq : 0 ≤ D2 ^ 2 := sq_nonneg _
-  have hB : |D2 ^ 2 * T1 + D2 * T2 + D2 * T3 + T4| ≤
-      D2 ^ 2 * (lam₁ * P ^ 2) + 2 * D2 * (P * R) + R * R := by
-    rw [abs_le]
-    constructor
-    · nlinarith [mul_le_mul_of_nonneg_left a1 hD2sq, mul_le_mul_of_nonneg_left a2 hD20,
-        mul_le_mul_of_nonneg_left a3 hD20]
-    · nlinarith [mul_le_mul_of_nonneg_left b1 hD2sq, mul_le_mul_of_nonneg_left b2 hD20,
-        mul_le_mul_of_nonneg_left b3 hD20]
-  refine hB.trans ?_
+  refine (abs_sq_mul_add_le hD20 hT1 hT2 hT3 hT4).trans ?_
   have hDR : D2 * R ≤ D2 * (D2 * lam₂ * Q) := mul_le_mul_of_nonneg_left hRQ hD20
   have hRR' : R * R ≤ (D2 * lam₂ * Q) * (D2 * lam₂ * Q) :=
     mul_le_mul hRQ hRQ hR0 (by positivity)
@@ -287,20 +291,8 @@ private lemma zigzag_gap_arith {D2 lam₁ lam₂ c P S F T1 T2 T3 T4 : ℝ} (hD2
     |c ^ 2 * T1 + c * T2 + c * T3 + T4| ≤
       D2 ^ 2 * (1 - (1 - lam₁) * (1 - lam₂) ^ 2) * S ^ 2 := by
   have hc0 : 0 ≤ c := by rw [hc]; exact mul_nonneg hD20 (by linarith)
-  obtain ⟨a1, b1⟩ := abs_le.mp hT1
-  obtain ⟨a2, b2⟩ := abs_le.mp hT2
-  obtain ⟨a3, b3⟩ := abs_le.mp hT3
-  obtain ⟨a4, b4⟩ := abs_le.mp hT4
   have hc2 : 0 ≤ c ^ 2 := sq_nonneg _
-  have hB : |c ^ 2 * T1 + c * T2 + c * T3 + T4| ≤
-      c ^ 2 * (lam₁ * P ^ 2) + 2 * c * (P * F) + F * F := by
-    rw [abs_le]
-    constructor
-    · nlinarith [mul_le_mul_of_nonneg_left a1 hc2, mul_le_mul_of_nonneg_left a2 hc0,
-        mul_le_mul_of_nonneg_left a3 hc0]
-    · nlinarith [mul_le_mul_of_nonneg_left b1 hc2, mul_le_mul_of_nonneg_left b2 hc0,
-        mul_le_mul_of_nonneg_left b3 hc0]
-  refine hB.trans ?_
+  refine (abs_sq_mul_add_le hc0 hT1 hT2 hT3 hT4).trans ?_
   have hS0 : 0 ≤ S := hP0.trans hPS
   have e1 : c ^ 2 * (lam₁ * P ^ 2) ≤ c ^ 2 * (lam₁ * S ^ 2) :=
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hP0 hPS 2) h1) hc2
@@ -311,6 +303,48 @@ private lemma zigzag_gap_arith {D2 lam₁ lam₂ c P S F T1 T2 T3 T4 : ℝ} (hD2
       (D2 * lam₂ * S) * (D2 * lam₂ * S) = D2 ^ 2 * (1 - (1 - lam₁) * (1 - lam₂) ^ 2) * S ^ 2 := by
     rw [hc]; ring
   linarith
+
+/-- Reduction of both zig-zag bounds to a scalar inequality. Let `0 ≤ λ`, and suppose that, when
+`K` is nonempty, every `x` with zero sum has a decomposition `B̃ x = s p + w` with
+`|⟨p, Ã p⟩| ≤ λ₁ ‖p‖²` such that `|s² T₁ + s T₂ + s T₃ + T₄| ≤ D₂² λ ‖x‖²` for all reals with
+`|T₁| ≤ λ₁ ‖p‖²`, `|T₂| ≤ ‖p‖ ‖w‖`, `|T₃| ≤ ‖w‖ ‖p‖` and `|T₄| ≤ ‖w‖ ‖w‖`. Then the zig-zag product
+of `G` and `H` is an `(N₁ D₁, D₂², λ)`-graph. -/
+private lemma isNDLambdaGraph_zigzag_of_decomp {G : RotationMap V K} {H : RotationMap K L}
+    {lam₁ lam : ℝ} (hlam : 0 ≤ lam)
+    (h : ∀ [Nonempty K] (x : V × K → ℝ), ∑ i, x i = 0 → ∃ (s : ℝ) (p w : V × K → ℝ),
+      cloudOp H x = s • p + w ∧ |p ⬝ᵥ rotOp G p| ≤ lam₁ * (p ⬝ᵥ p) ∧
+      ∀ T1 T2 T3 T4 : ℝ, |T1| ≤ lam₁ * √(p ⬝ᵥ p) ^ 2 → |T2| ≤ √(p ⬝ᵥ p) * √(w ⬝ᵥ w) →
+        |T3| ≤ √(w ⬝ᵥ w) * √(p ⬝ᵥ p) → |T4| ≤ √(w ⬝ᵥ w) * √(w ⬝ᵥ w) →
+        |s ^ 2 * T1 + s * T2 + s * T3 + T4| ≤ (Fintype.card L : ℝ) ^ 2 * lam * (x ⬝ᵥ x)) :
+    (G.zigzag H).IsNDLambdaGraph lam := by
+  have hcard : (Fintype.card (L × L) : ℝ) = (Fintype.card L : ℝ) ^ 2 := by
+    simp [Fintype.card_prod, sq]
+  refine ⟨hlam, ?_⟩
+  rw [hcard]
+  refine isSpectralBound_of_abs_dotProduct_le (adjMatrix_transpose _)
+    (fun x hx => by rw [sum_adjMatrix_mulVec, hx, mul_zero]) (by positivity) ?_
+  intro x hx
+  rcases isEmpty_or_nonempty K with hK | hK
+  · have : x ⬝ᵥ ((G.zigzag H).adjMatrix *ᵥ x) = 0 := by simp [dotProduct]
+    rw [this, abs_zero]
+    exact mul_nonneg (by positivity) (dot_self_nonneg' x)
+  obtain ⟨s, p, w, hBx, hp, hbound⟩ := h x hx
+  have hrot_add : ∀ u w : V × K → ℝ, rotOp G (u + w) = rotOp G u + rotOp G w := fun u w => rfl
+  have hrot_smul : ∀ (c : ℝ) (u : V × K → ℝ), rotOp G (c • u) = c • rotOp G u := fun c u => rfl
+  have hexp : x ⬝ᵥ ((G.zigzag H).adjMatrix *ᵥ x) =
+      s ^ 2 * (p ⬝ᵥ rotOp G p) + s * (p ⬝ᵥ rotOp G w) + s * (w ⬝ᵥ rotOp G p) +
+        w ⬝ᵥ rotOp G w := by
+    rw [zigzag_mulVec, dot_cloudOp_comm, hBx, hrot_add, hrot_smul]
+    simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul]
+    ring
+  -- Cauchy–Schwarz, using that `Ã` preserves norms.
+  have hCS : ∀ u v : V × K → ℝ, |u ⬝ᵥ rotOp G v| ≤ √(u ⬝ᵥ u) * √(v ⬝ᵥ v) := fun u v => by
+    have := abs_dot_le u (rotOp G v); rwa [dot_rotOp_self] at this
+  rw [hexp]
+  refine hbound (p ⬝ᵥ rotOp G p) (p ⬝ᵥ rotOp G w) (w ⬝ᵥ rotOp G p) (w ⬝ᵥ rotOp G w) ?_
+    (hCS p w) (hCS w p) (hCS w w)
+  rwa [Real.sq_sqrt (dot_self_nonneg' p)]
+
 /-- **Zig-zag theorem.** If the rotation map `G` describes an `(N₁, D₁, λ₁)`-graph and the
 rotation map `H` on `D₁` vertices describes a `(D₁, D₂, λ₂)`-graph, then their zig-zag product is
 an `(N₁ D₁, D₂², λ₁ + λ₂ + λ₂²)`-graph (O. Reingold, S. Vadhan and A. Wigderson, Ann. of Math. 155
@@ -323,25 +357,9 @@ theorem IsNDLambdaGraph.zigzag {G : RotationMap V K} {H : RotationMap K L} {lam�
   have h1 := hG.1
   have h2 := hH.1
   set D2 : ℝ := (Fintype.card L : ℝ) with hD2
-  have hcard : (Fintype.card (L × L) : ℝ) = D2 ^ 2 := by simp [Fintype.card_prod, sq, hD2]
-  refine ⟨by positivity, ?_⟩
-  rw [hcard]
-  refine isSpectralBound_of_abs_dotProduct_le (adjMatrix_transpose _)
-    (fun x hx => by rw [sum_adjMatrix_mulVec, hx, mul_zero]) (by positivity) ?_
-  intro x hx
-  rcases isEmpty_or_nonempty K with hK | hK
-  · have : x ⬝ᵥ ((G.zigzag H).adjMatrix *ᵥ x) = 0 := by simp [dotProduct]
-    rw [this, abs_zero]
-    exact mul_nonneg (by positivity) (dot_self_nonneg' x)
+  refine isNDLambdaGraph_zigzag_of_decomp (lam₁ := lam₁) (by positivity) fun x hx => ?_
   obtain ⟨xpar, xperp, y, hBx, hxx, -, hPpar, hyy⟩ := zigzag_core hG hH x hx
-  have hrot_add : ∀ u w : V × K → ℝ, rotOp G (u + w) = rotOp G u + rotOp G w := fun u w => rfl
-  have hrot_smul : ∀ (c : ℝ) (u : V × K → ℝ), rotOp G (c • u) = c • rotOp G u := fun c u => rfl
-  have hexp : x ⬝ᵥ ((G.zigzag H).adjMatrix *ᵥ x) =
-      D2 ^ 2 * (xpar ⬝ᵥ rotOp G xpar) + D2 * (xpar ⬝ᵥ rotOp G y) + D2 * (y ⬝ᵥ rotOp G xpar) +
-        y ⬝ᵥ rotOp G y := by
-    rw [zigzag_mulVec, dot_cloudOp_comm, hBx, hrot_add, hrot_smul]
-    simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul]
-    ring
+  refine ⟨D2, xpar, y, hBx, hPpar, fun T1 T2 T3 T4 hT1 hT2 hT3 hT4 => ?_⟩
   set P := √(xpar ⬝ᵥ xpar)
   set Q := √(xperp ⬝ᵥ xperp)
   set R := √(y ⬝ᵥ y)
@@ -354,14 +372,7 @@ theorem IsNDLambdaGraph.zigzag {G : RotationMap V K} {H : RotationMap K L} {lam�
   have hRQ : R ≤ D2 * lam₂ * Q :=
     calc R ≤ √((D2 * lam₂) ^ 2 * (xperp ⬝ᵥ xperp)) := Real.sqrt_le_sqrt hyy
       _ = D2 * lam₂ * Q := by rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
-  have hT1 : |xpar ⬝ᵥ rotOp G xpar| ≤ lam₁ * P ^ 2 := by rw [hPP]; exact hPpar
-  have hT2 : |xpar ⬝ᵥ rotOp G y| ≤ P * R := by
-    have := abs_dot_le xpar (rotOp G y); rwa [dot_rotOp_self] at this
-  have hT3 : |y ⬝ᵥ rotOp G xpar| ≤ R * P := by
-    have := abs_dot_le y (rotOp G xpar); rwa [dot_rotOp_self] at this
-  have hT4 : |y ⬝ᵥ rotOp G y| ≤ R * R := by
-    have := abs_dot_le y (rotOp G y); rwa [dot_rotOp_self] at this
-  rw [hexp, hxx, ← hPP, ← hQQ]
+  rw [hxx, ← hPP, ← hQQ]
   exact zigzag_arith (by positivity) h1 h2 hP0 hQ0 hR0 hRQ hT1 hT2 hT3 hT4
 
 /-- **Zig-zag theorem, spectral-gap form.** If the rotation map `G` describes an
@@ -380,7 +391,6 @@ theorem IsNDLambdaGraph.zigzag_gap {G : RotationMap V K} {H : RotationMap K L} {
   have h1 := hG.1
   have h2 := hH.1
   set D2 : ℝ := (Fintype.card L : ℝ) with hD2
-  have hcard : (Fintype.card (L × L) : ℝ) = D2 ^ 2 := by simp [Fintype.card_prod, sq, hD2]
   have hlam0 : 0 ≤ 1 - (1 - lam₁) * (1 - lam₂) ^ 2 := by
     have : (1 - lam₁) * (1 - lam₂) ^ 2 ≤ 1 := by
       have a : (1 - lam₂) ^ 2 ≤ 1 := by nlinarith
@@ -388,15 +398,7 @@ theorem IsNDLambdaGraph.zigzag_gap {G : RotationMap V K} {H : RotationMap K L} {
             mul_le_mul (by linarith) a (sq_nonneg _) zero_le_one
         _ = 1 := by ring
     linarith
-  refine ⟨hlam0, ?_⟩
-  rw [hcard]
-  refine isSpectralBound_of_abs_dotProduct_le (adjMatrix_transpose _)
-    (fun x hx => by rw [sum_adjMatrix_mulVec, hx, mul_zero]) (by positivity) ?_
-  intro x hx
-  rcases isEmpty_or_nonempty K with hK | hK
-  · have : x ⬝ᵥ ((G.zigzag H).adjMatrix *ᵥ x) = 0 := by simp [dotProduct]
-    rw [this, abs_zero]
-    exact mul_nonneg (by positivity) (dot_self_nonneg' x)
+  refine isNDLambdaGraph_zigzag_of_decomp (lam₁ := lam₁) hlam0 fun x hx => ?_
   obtain ⟨xpar, xperp, y, hBx, hxx, hypar, hPpar, hyy⟩ := zigzag_core hG hH x hx
   set c : ℝ := D2 * (1 - lam₂) with hc
   set f : V × K → ℝ := (D2 * lam₂) • xpar + y with hf
@@ -410,34 +412,19 @@ theorem IsNDLambdaGraph.zigzag_gap {G : RotationMap V K} {H : RotationMap K L} {
       ring
     rw [e, hypar, hxx]
     nlinarith [hyy]
-  have hrot_add : ∀ u w : V × K → ℝ, rotOp G (u + w) = rotOp G u + rotOp G w := fun u w => rfl
-  have hrot_smul : ∀ (c : ℝ) (u : V × K → ℝ), rotOp G (c • u) = c • rotOp G u := fun c u => rfl
-  have hexp : x ⬝ᵥ ((G.zigzag H).adjMatrix *ᵥ x) =
-      c ^ 2 * (xpar ⬝ᵥ rotOp G xpar) + c * (xpar ⬝ᵥ rotOp G f) + c * (f ⬝ᵥ rotOp G xpar) +
-        f ⬝ᵥ rotOp G f := by
-    rw [zigzag_mulVec, dot_cloudOp_comm, hBx', hrot_add, hrot_smul]
-    simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul]
-    ring
+  refine ⟨c, xpar, f, hBx', hPpar, fun T1 T2 T3 T4 hT1 hT2 hT3 hT4 => ?_⟩
   set P := √(xpar ⬝ᵥ xpar)
   set S := √(x ⬝ᵥ x)
   set F := √(f ⬝ᵥ f)
   have hP0 : 0 ≤ P := Real.sqrt_nonneg _
   have hS0 : 0 ≤ S := Real.sqrt_nonneg _
   have hF0 : 0 ≤ F := Real.sqrt_nonneg _
-  have hPP : P ^ 2 = xpar ⬝ᵥ xpar := Real.sq_sqrt (dot_self_nonneg' _)
   have hSS : S ^ 2 = x ⬝ᵥ x := Real.sq_sqrt (dot_self_nonneg' _)
   have hPS : P ≤ S := Real.sqrt_le_sqrt (by rw [hxx]; linarith [dot_self_nonneg' xperp])
   have hFS : F ≤ D2 * lam₂ * S :=
     calc F ≤ √((D2 * lam₂) ^ 2 * (x ⬝ᵥ x)) := Real.sqrt_le_sqrt hff
       _ = D2 * lam₂ * S := by rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
-  have hT1 : |xpar ⬝ᵥ rotOp G xpar| ≤ lam₁ * P ^ 2 := by rw [hPP]; exact hPpar
-  have hT2 : |xpar ⬝ᵥ rotOp G f| ≤ P * F := by
-    have := abs_dot_le xpar (rotOp G f); rwa [dot_rotOp_self] at this
-  have hT3 : |f ⬝ᵥ rotOp G xpar| ≤ F * P := by
-    have := abs_dot_le f (rotOp G xpar); rwa [dot_rotOp_self] at this
-  have hT4 : |f ⬝ᵥ rotOp G f| ≤ F * F := by
-    have := abs_dot_le f (rotOp G f); rwa [dot_rotOp_self] at this
-  rw [hexp, ← hSS]
+  rw [← hSS]
   exact zigzag_gap_arith (by positivity) h1 h2 h₂ hc hP0 hF0 hPS hFS hT1 hT2 hT3 hT4
 
 end MathlibExt.Combinatorics.RotationMap

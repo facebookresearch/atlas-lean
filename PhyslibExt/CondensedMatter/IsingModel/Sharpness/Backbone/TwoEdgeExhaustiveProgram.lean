@@ -106,6 +106,7 @@ noncomputable def program : BondwiseSegmentProgram V where
   terminal := terminal
 
 /-! ## B. Complete runs and the selector specification -/
+omit [LinearOrder V] in
 lemma complete_implies_base
     (d : shb_ExplorationDomain V) (word : List (shb_ExplorationSegment V))
     (m : d.graph.edgeFinset -> Nat)
@@ -132,6 +133,7 @@ lemma program_complete_nil_iff
     · simpa [program, BackboneTwoEdgeBondProgram.program] using hbase.1
     · exact ⟨hbase.2, trivial⟩
 
+omit [LinearOrder V] in
 lemma program_complete_singleton_iff_base
     (d : shb_ExplorationDomain V) (s : shb_ExplorationSegment V)
     (m : d.graph.edgeFinset -> Nat) :
@@ -187,6 +189,7 @@ noncomputable def selectorSpec :
   head_active_of_complete := head_active_of_program_complete
 
 /-! ## C. Two-unit fluxes -/
+omit [LinearOrder V] in
 lemma noFurtherOdd_twoUnit
     (d : shb_ExplorationDomain V) (e f : d.graph.edgeFinset) :
     NoFurtherOdd ⟨d, [e.1, f.1]⟩ e.1 f.1

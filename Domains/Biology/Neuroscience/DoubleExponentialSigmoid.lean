@@ -395,7 +395,7 @@ Source: Z. Wei, B. J. Lin, T. W. Chen, K. Daie, K. Svoboda, and S. Druckmann,
 electrophysiology", PLoS Computational Biology 16:e1008198 (2020), Methods, spike-to-fluorescence
 model, equations (1) and (2), https://doi.org/10.1371/journal.pcbi.1008198. -/
 public theorem doubleExponentialSigmoid_model {ι Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (spikeTime : ι → ℝ)
+    (P : Measure Ω) (spikeTime : ι → ℝ)
     (τr τd : ℝ) (hτr : 0 < τr) (hτd : 0 < τd)
     (Fm k cHalf Fmax n Kd : ℝ) (σi σe : ℝ≥0)
     (internalNoise externalNoise : ℝ → Ω → ℝ)

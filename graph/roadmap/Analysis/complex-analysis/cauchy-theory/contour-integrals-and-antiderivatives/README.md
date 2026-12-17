@@ -1,5 +1,8 @@
 # Contour integrals and antiderivatives
 
+- [A complex integral along a diagonal segment](complex-integral-on-the-diagonal-segment.md)
+- [A complex integral along a parabolic arc](complex-integral-on-a-parabolic-arc.md)
+- [A complex integral along a two-segment path](complex-integral-on-a-two-segment-path.md)
 - [Circle integrals of the exponential over sine](circle-integrals-of-the-exponential-over-sine/README.md)
 - [Piecewise smooth path in the complex plane](piecewise-smooth-plane-path.md)
 - [Complex integral along a piecewise smooth path](integral-on-a-piecewise-smooth-plane-path.md)

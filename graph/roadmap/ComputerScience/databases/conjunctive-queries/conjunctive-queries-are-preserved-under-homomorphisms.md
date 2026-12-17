@@ -18,22 +18,9 @@ This includes Boolean queries with $k = 0$ and both tuples empty.
 
 ## Remarks
 
-The source's claims beyond the statement above.
+The source's claims beyond the statement above. Arenas, Barceló, Libkin, Martens and Pieris (Definitions 2.3 and 2.4, pp. 11–12): an unnamed (database) schema $S$ is a partial function $S : \mathrm{Rel} \to \mathbb{N}$ defined on finitely many relation names, and $\mathrm{ar}_S(R) = S(R)$ is the arity it gives to $R \in \mathrm{Dom}(S)$. An instance $D$ of $S$ assigns to each $R \in \mathrm{Dom}(S)$ an element $D(R) \in \mathrm{uRI}$ whose arity is $\mathrm{ar}_S(R)$; $\mathrm{uRI}$ is their set of unnamed relation instances, each a finite set of database tuples of the same arity.
 
-> An unnamed (database) schema is a partial function $S : \mathrm{Rel} \to \mathbb{N}$ such that $\mathrm{Dom}(S)$ is finite. For a relation name $R \in \mathrm{Dom}(S)$, the arity of $R$ under $S$, denoted $\mathrm{ar}_S(R)$, is defined as $S(R)$.
->
-> A database instance $D$ of an unnamed schema $S$ is a function $D : \mathrm{Dom}(S) \to \mathrm{uRI}$ such that $\mathrm{ar}(D(R)) = \mathrm{ar}_S(R)$, for every $R \in \mathrm{Dom}(S)$.
-
-— Arenas, Barceló, Libkin, Martens and Pieris, Definitions 2.3 and 2.4, pp. 11–12; $\mathrm{uRI}$ is their set of unnamed relation instances, each a finite set of database tuples of the same arity.
-
-> To this end, for a finite set of constants $C \subseteq \mathrm{Const}$, we define an injective function $V_C : \mathrm{Const} \to \mathrm{Const} \cup \mathrm{Var}$ such that
->
-> - $V_C$ is the identity on $C$ and
-> - $V_C(a) \in \mathrm{Var}$ for every $a \notin C$.
->
-> We then write $(D, \bar a) \to_C (D', \bar b)$ if $(V_C(D), V_C(\bar a)) \to (D', \bar b)$.
-
-— Arenas, Barceló, Libkin, Martens and Pieris, p. 103, before Example 13.4.
+Before Example 13.4 (p. 103) they choose, for every finite set $C \subseteq \mathrm{Const}$ of constants, an injection $V_C : \mathrm{Const} \to \mathrm{Const} \cup \mathrm{Var}$ fixing each constant of $C$ and mapping each constant outside $C$ to a variable, and they put $(D, \bar a) \to_C (D', \bar b)$ to mean $(V_C(D), V_C(\bar a)) \to (D', \bar b)$.
 
 ## Sources
 

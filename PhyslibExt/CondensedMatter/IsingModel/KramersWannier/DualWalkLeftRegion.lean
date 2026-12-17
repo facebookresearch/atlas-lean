@@ -138,17 +138,17 @@ lemma crossEdge_pullback_iff {Gd : SimpleGraph (Site 2)} {w : Site 2}
     exact ⟨crossEdge s(u, v), List.mem_toFinset.mpr he, crossEdge.symm_apply_apply _⟩
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
 /-- If the pullback of `W` is the boundary-edge set of `S`, it is the boundary of a two-colouring.
 -/
 lemma latticeSide_boundsRegion_of_pullback_eq_bdEdge
-    {Gd : SimpleGraph (Site 2)} [DecidableRel Gd.Adj] (S : Set (Site 2)) {w : Site 2}
+    {Gd : SimpleGraph (Site 2)} (S : Set (Site 2)) {w : Site 2}
     (W : Gd.Walk w w)
     (hpull : ∀ {u v : Site 2}, (hypercubicLattice 2).Adj u v →
       (s(u, v) ∈ (W.edges.toFinset).image crossEdge.symm ↔ bdEdge S s(u, v))) :
     ∃ S' : Site 2 → Bool, ∀ {u v : Site 2}, (hypercubicLattice 2).Adj u v →
-      (s(u, v) ∈ (W.edges.toFinset).image crossEdge.symm ↔ S' u ≠ S' v) :=
-  ⟨latticeSide S, fun h =>
+      (s(u, v) ∈ (W.edges.toFinset).image crossEdge.symm ↔ S' u ≠ S' v) := by
+  classical
+  exact ⟨latticeSide S, fun h =>
     latticeSide_isRegion_of_pullback_eq_bdEdge crossEdge S W (fun h' => hpull h') h⟩
 
 /-- Every closed walk of `Gd` pulls back under `crossEdge` to the boundary-edge set `bdEdge S` of

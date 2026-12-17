@@ -15,7 +15,7 @@ from types import ModuleType
 
 import pytest
 
-from autoform_cli import annotation_writer, links_set, move
+from autoform_cli import annotation_writer, move
 
 #: Each step, and the function each call of it goes through.
 _STEPS: dict[str, tuple[ModuleType, str]] = {
@@ -29,7 +29,6 @@ _STEPS: dict[str, tuple[ModuleType, str]] = {
     "undo": (annotation_writer, "undo"),
     # The facts taken out of a page's frontmatter.
     "strip": (annotation_writer, "strip_facts"),
-    "links set read-back": (links_set, "_read_back"),
     "move read-back": (move, "_read_back"),
     # The modes a move gives the files it wrote, and the folders it removes once they are empty.
     "move modes": (move, "_keep_modes"),

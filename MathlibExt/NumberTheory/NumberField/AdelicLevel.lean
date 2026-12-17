@@ -328,10 +328,6 @@ variable (F : Type*) [Field F] [NumberField F]
 def finiteAdelicGL2Subgroup : Subgroup (GL (Fin 2) (AdeleRing (𝓞 F) F)) :=
   (NumberField.AdelicLevel.glArch (𝓞 F) F).ker
 
-theorem mem_finiteAdelicGL2Subgroup_iff (g : GL (Fin 2) (AdeleRing (𝓞 F) F)) :
-    g ∈ finiteAdelicGL2Subgroup F ↔ NumberField.AdelicLevel.glArch (𝓞 F) F g = 1 :=
-  MonoidHom.mem_ker
-
 end AutomorphicForm
 
 end

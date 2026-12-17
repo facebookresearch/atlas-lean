@@ -658,7 +658,6 @@ private theorem weights_concat (ls : List (Fin d → ℝ)) (ℓ : Fin d → ℝ)
 
 -- Hedge from the weights `V 0` plays the run `V` (normalized Hedge), up to positive factors.
 private theorem weights_ofFn {V : ℕ → Fin d → ℝ} {L : ℕ → Fin d → ℝ} (hV0 : ∀ i, 0 < V 0 i)
-    (_hVs : ∀ t, ∑ i, V t i = 1)
     (hV : ∀ t i, V (t + 1) i = V t i * Real.exp (-η * L t i) /
       ∑ k, V t k * Real.exp (-η * L t k)) :
     ∀ T, ∃ κ : ℝ, 0 < κ ∧
@@ -715,15 +714,13 @@ private theorem algLoss_ofFn {V : ℕ → Fin d → ℝ} {L : ℕ → Fin d → 
     rw [List.ofFn_succ', List.concat_eq_append, algLoss_concat]
     simp only [Fin.val_castSucc, Fin.val_last]
     rw [ih, Fin.sum_univ_castSucc]
-    obtain ⟨κ, hκ, hw⟩ := weights_ofFn hV0 hVs hV T
+    obtain ⟨κ, hκ, hw⟩ := weights_ofFn hV0 hV T
     rw [hw, roundLoss_smul hκ.ne' (hVs T)]
     simp
 
 -- **Hedge's regret along a run**, from Hoeffding's bound for losses in `[0, 1]`.
 private theorem algLoss_ofFn_le (hη : 0 < η) {V : ℕ → Fin d → ℝ} {L : ℕ → Fin d → ℝ}
     (hV0 : ∀ i, 0 < V 0 i) (hVs : ∀ t, ∑ i, V t i = 1)
-    (_hV : ∀ t i, V (t + 1) i = V t i * Real.exp (-η * L t i) /
-      ∑ k, V t k * Real.exp (-η * L t k))
     (hL : ∀ t i, 0 ≤ L t i ∧ L t i ≤ 1) (T : ℕ) (i : Fin d) :
     algLoss η (List.ofFn fun t : Fin T => L t) (V 0) ≤
       expertLoss i (List.ofFn fun t : Fin T => L t) + Real.log (1 / V 0 i) / η + η * T / 8 := by
@@ -1012,11 +1009,11 @@ theorem multiplicativeWeights_diverge_zeroSum (A B : Fin m → Fin n → ℝ) (c
     have hrowR : ∀ T i, algLoss η' (List.ofFn fun t : Fin T => RL t) (X 0) ≤
         expertLoss i (List.ofFn fun t : Fin T => RL t) + Real.log (1 / X 0 i) / η' +
           η' * T / 8 :=
-      algLoss_ofFn_le hη'pos hX0 hXs hXh hRL01
+      algLoss_ofFn_le hη'pos hX0 hXs hRL01
     have hcolR : ∀ T j, algLoss η' (List.ofFn fun t : Fin T => CL t) (Y 0) ≤
         expertLoss j (List.ofFn fun t : Fin T => CL t) + Real.log (1 / Y 0 j) / η' +
           η' * T / 8 :=
-      algLoss_ofFn_le hη'pos hY0 hYs hYh hCL01
+      algLoss_ofFn_le hη'pos hY0 hYs hCL01
     refine ⟨fun T => ?_, fun T hT => ?_, ?_⟩
     · subst hRL hCL
       exact ⟨hrowId T, hrowR T, hcolId T, hcolR T⟩
