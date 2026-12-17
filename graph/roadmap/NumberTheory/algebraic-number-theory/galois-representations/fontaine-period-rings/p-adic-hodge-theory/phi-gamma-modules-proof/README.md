@@ -14,6 +14,10 @@ Its steps, following Fontaine–Ouyang, §§5.2–5.3 (not read; unverified): th
 - [The field ℰ_K and its Galois group H_K](the-field-e-k-of-the-cyclotomic-tower.md)
 - [Étale (φ, Γ)-modules](etale-phi-gamma-modules.md)
 - [Fontaine's equivalence for étale (φ, Γ)-modules](fontaine-equivalence-for-etale-phi-gamma-modules.md)
+- [The perfect norm field of an algebraic extension](perfect-norm-field.md)
+- [Lifting residues to the algebraic closure of the cyclotomic norm field](cyclotomic-residue-lifting.md)
+- [Density of the separable closure of the cyclotomic norm field](cyclotomic-separable-closure-density.md)
+- [Galois stability of the separable closure of the cyclotomic norm field](cyclotomic-separable-closure-stability.md)
 
 ## Sources
 
