@@ -26,6 +26,16 @@ where the denominator satisfies $D(\phi) > 0$ for every $\phi \in Q^h(G) \setmin
 - [Conjugacy invariance and abelian additivity of homogeneous quasimorphisms](conjugacy-invariance-and-commutator-bounds.md)
 - [Hahn–Banach extension with the same norm](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-norm-preserving-extension.md)
 
+## Expansion
+
+- Prove that $\|g^n\|_B=\sup\{|\phi(g^n)|:\phi\in\widehat Q(G),\ D(\phi)\le 1\}$ for every $n\ge1$ ([Gersten boundary norm duality](gersten-norm-duality.md)).
+- Prove that $\mathrm{scl}_G(g)=\tfrac14\lim_{n\to\infty}\tfrac1n\sup\{|\phi(g^n)|:\phi\in\widehat Q(G),\ D(\phi)\le 1\}$ (Calegari, 2009, proof of Theorem 2.70, p. 35).
+- Prove that $|\phi(h)-\bar\phi(h)|\le D(\phi)$ for every quasimorphism $\phi$ on $G$ with homogenization $\bar\phi$ and every $h\in G$ ([Homogenization of a quasimorphism](homogenization-of-a-quasimorphism.md)).
+- Prove that $\mathrm{scl}_G(g)=\tfrac14\sup\{|\bar\phi(g)|:\phi\in\widehat Q(G),\ D(\phi)\le 1\}$, using the previous estimate, $\bar\phi(g^n)=n\bar\phi(g)$ and a diagonal subsequence (Calegari, 2009, proof of Theorem 2.70, pp. 35–36).
+- Prove that $D(\bar\phi)\le 2D(\phi)$ for every quasimorphism $\phi$ on $G$ ([Homogenization of a quasimorphism](homogenization-of-a-quasimorphism.md)).
+- Prove that $|\phi(g^n)|\le 2mD(\phi)$ for every homogeneous quasimorphism $\phi$ whenever $g^n$ is a product of $m$ commutators (stated without proof in Calegari, 2009, proof of Theorem 2.70, p. 36).
+- Prove that for every $g\in[G,G]$ the homogeneous quasimorphisms extremal for $g$, together with $0$, form a nontrivial convex cone closed in the defect and weak-$*$ topologies (Calegari, 2009, Proposition 2.88, pp. 41–42).
+
 ## Sources
 
 - Christophe Bavard, *Longueur stable des commutateurs*, Enseign. Math. (2) 37 (1991), 109–150, [DOI 10.5169/seals-58734](https://doi.org/10.5169/seals-58734), Section 3, Theorem.

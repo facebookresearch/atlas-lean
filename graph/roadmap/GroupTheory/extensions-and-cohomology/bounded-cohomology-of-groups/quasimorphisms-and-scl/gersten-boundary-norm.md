@@ -18,7 +18,7 @@ None.
 
 ## Expansion
 
-- Define the real group chain complex of $G$: $C_n(G;\mathbb R)$ the real vector space with basis $G^n$, the boundary map $\partial \colon C_2(G;\mathbb R) \to C_1(G;\mathbb R)$, $\partial(g,h) = g + h - gh$, and $B_1(G;\mathbb R) = \partial C_2(G;\mathbb R)$ (Calegari, Section 2.4).
+- Define the real group chain complex of $G$: $C_n(G;\mathbb R)$ the real vector space with basis $G^n$, the boundary map $\partial \colon C_2(G;\mathbb R) \to C_1(G;\mathbb R)$, $\partial(g,h) = g + h - gh$, and $B_1(G;\mathbb R) = \partial C_2(G;\mathbb R)$ (Calegari, 2009, Section 2.4).
 
 ## Sources
 

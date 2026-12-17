@@ -26,8 +26,8 @@ $$
 
 ## Expansion
 
-- Prove that an integral $2$-chain $A$ with $\partial A = na$ is realized by an orientable surface $S$ with a map $\pi_1(S) \to G$ sending boundary components to powers of conjugates of $a$, with $\|A_S\|_1 = \|A\|_1$ (Calegari, Example 1.4, cited in the proof of Lemma 2.69).
-- Prove the inequality $\|A_S\|_1 / n \ge -2\chi(S)/n \ge 4\,\mathrm{scl}(a)$ for such a surface (Calegari, Theorem 1.14 and Lemma 2.10, cited in the proof of Lemma 2.69).
+- Prove that an integral $2$-chain $A$ with $\partial A = na$ is realized by an orientable surface $S$ with a map $\pi_1(S) \to G$ sending boundary components to powers of conjugates of $a$, with $\|A_S\|_1 = \|A\|_1$ (stated without proof in Calegari, 2009, proof of Lemma 2.69, p. 35, after Example 1.4, p. 3).
+- Prove the inequality $\|A_S\|_1 / n \ge -2\chi(S)/n \ge 4\,\mathrm{scl}(a)$ for such a surface (Calegari, 2009, Theorem 1.14 and Lemma 2.10, cited in the proof of Lemma 2.69, p. 35).
 
 ## Sources
 
