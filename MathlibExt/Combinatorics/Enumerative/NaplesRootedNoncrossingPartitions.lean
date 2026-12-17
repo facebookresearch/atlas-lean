@@ -298,6 +298,11 @@ private noncomputable def toNC {n} (t : Sized n) : NoncrossingPartition n := ⟨
   exact hne ((same_part ..).mpr (nc i j k l hij hjk hkl
     ((same_part ..).mp hik) ((same_part ..).mp hjl)))⟩
 
+/-- The block of `toNC t` containing `i` is the set of positions with the same key as `i`. -/
+private lemma part_toNC {n} (t : Sized n) (i : Fin n) :
+    (toNC t).val.part i = Finset.univ.filter fun j => key t j = key t i := by
+  ext j; change j ∈ (partition t).part i ↔ _; simpa [eq_comm] using mem_part t i j
+
 private lemma parts_free {n} (P : NoncrossingPartition n) : Free (ofFn P.val.part) := by
   apply (free_ofFn _).mpr; intro i j k l hij hjk hkl hik hjl; by_contra ne
   exact P.2 ⟨i, j, k, l, hij, hjk, hkl, hik, hjl, ne⟩
@@ -319,19 +324,15 @@ private lemma onto {n} (P : NoncrossingPartition n) : ∃ t : Sized n, toNC t = 
       rw [length_map, size, show tree.numNodes = n from t.property]; exact i.isLt)
     simpa [key, t] using e
   refine ⟨t, Subtype.ext (ext_parts fun i => ?_)⟩
-  ext j; change j ∈ (partition t).part i ↔ _
-  rw [mem_part, P.val.mem_part_iff_part_eq_part (Finset.mem_univ j) (Finset.mem_univ i),
-    ← labels i, ← labels j, eq_comm (a := f (key t j))]
+  ext j
+  rw [part_toNC, Finset.mem_filter_univ, P.val.mem_part_iff_part_eq_part (Finset.mem_univ j)
+    (Finset.mem_univ i), ← labels i, ← labels j]
   exact ⟨congrArg f, hi (getElem_mem ..) (getElem_mem ..)⟩
 
 private lemma recover {n} (t : Sized n) : parse (ofFn (toNC t).val.part) = t.val := by
   let f (a : ℕ) := Finset.univ.filter fun i : Fin n => key t i = a
-  have pf (i : Fin n) : (toNC t).val.part i = f (key t i) := by
-    ext j; change j ∈ (partition t).part i ↔ _
-    simpa only [f, Finset.mem_filter, Finset.mem_univ, true_and, eq_comm (a := key t j)] using
-      mem_part t i j
   have e : ofFn (toNC t).val.part = (code t.val).map f := by
-    rw [← keys, List.map_ofFn]; exact congrArg ofFn (funext pf)
+    rw [← keys, List.map_ofFn]; exact congrArg ofFn (funext (part_toNC t))
   rw [e]; apply parse_code; intro a ha b _ hab
   rw [← keys t] at ha; obtain ⟨i, rfl⟩ := mem_ofFn.mp ha
   have hm : i ∈ f (key t i) := by simp [f]
@@ -348,9 +349,7 @@ private lemma block_size {n} (t : Sized (n + 1)) :
     obtain ⟨t, ht⟩ := t; cases t with
     | nil => change 0 = n + 1 at ht; omega
     | node => rfl
-  have eqn : NoncrossingPartition.block (toNC t) 0 = Finset.univ.filter (fun i => key t i = 0) := by
-    ext j; change j ∈ (partition t).part 0 ↔ _; simp [mem_part, head, eq_comm]
-  rw [eqn, ← List.count_ofFn, keys, zeros]
+  rw [NoncrossingPartition.block, part_toNC, head, ← List.count_ofFn, keys, zeros]
 
 private def offSpine : Tree → List Tree
   | .nil => []

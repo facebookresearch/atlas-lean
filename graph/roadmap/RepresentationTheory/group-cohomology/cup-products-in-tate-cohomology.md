@@ -25,9 +25,14 @@ $G$-modules, with $G$ acting diagonally on $M \otimes N$.
 
 ## Expansion
 
-A good expansion has definition pages for the cup products on cohomology and on Tate cohomology and statement pages for
-their properties, each citing the sources below with locators; Milne refers to Weiss for the extension to Tate
-cohomology.
+The existence and uniqueness of the cup products on ordinary cohomology is stated in
+[Cup products on group cohomology are characterized by their axioms](cup-products-in-group-cohomology/cup-products-on-group-cohomology.md).
+A good expansion still has statement pages for their properties, associativity, graded commutativity and the
+compatibilities with restriction, corestriction and inflation (Milne, Proposition 1.39, whose proof is a sketch:
+the formulas are checked in degree $0$ and extended by dimension shifting; for corestriction Milne refers to
+Atiyah and Wall 1967, Proposition 9, and for inflation to Weiss 1969, 4-3-9), and definition and statement pages
+for the cup products on Tate cohomology and their properties, each citing the sources below with locators;
+Milne refers to Weiss for the extension to Tate cohomology and prints no proofs for it.
 
 ## Depends on
 
@@ -36,6 +41,9 @@ cohomology.
 ## Proof depends on
 
 Its proof is that of the sources below, as the Expansion describes.
+
+- [The coinduced embedding splits over the integers](cup-products-in-group-cohomology/coinduced-embedding-splits-over-the-integers.md), for the dimension shifting
+- [Cup products on group cohomology are characterized by their axioms](cup-products-in-group-cohomology/cup-products-on-group-cohomology.md), for the cup products on ordinary cohomology
 
 ## Sources
 

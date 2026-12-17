@@ -514,3 +514,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Sqrt Fourteen Fundamental Unit](sqrt-fourteen-fundamental-unit/README.md)
 - [Strict Stirling Correction](strict-stirling-correction/README.md)
 - [Unbounded Abc Radical Ratio](unbounded-abc-radical-ratio/README.md)
+- [The shortest shell and the sharp packing fraction of a reduced planar lattice](reduced-planar-lattice-shortest-shell-an.md)
