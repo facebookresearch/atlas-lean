@@ -52,8 +52,20 @@ lower-right $m \times m$ block. Let $S = A - B C^{-1} B^{\mathsf T}$. Then at ev
 Here a left inverse near a point $p$ of a map $F$ is a map $g$ with $g(F(u)) = u$ for all $u$
 near $p$.
 
-Source: P. A. Samuelson, *An extension of the LeChatelier principle*, Econometrica 28 (1960),
-no. 2, 368–379, https://doi.org/10.2307/1907727 (not read; unverified). -/
+Sources: T. Fujimoto, H. Hisamatsu and R. R. Ranade, *The Schur complements and the Le
+Chatelier–Braun principle*, Kagawa University Economic Review 77 (2004), no. 3, 389–397,
+https://kagawa-u.repo.nii.ac.jp/records/8119, Sec. 3, Theorem 1 (the Duncan identity, p. 391) and
+Theorem 2 (the Banachiewicz formula for the inverse of a block matrix through a Schur complement,
+p. 392), and Sec. 4, p. 393. For an invertible matrix with an invertible diagonal block, Theorem 2
+there gives the corresponding diagonal block of the inverse as the inverse of the Schur complement
+of the other diagonal block, and Theorem 1 writes the inverse of a principal submatrix as the
+matching block of the full inverse minus a correction term, which Sec. 4 there reads as the exact Le
+Chatelier–Braun shift between the two equilibria; Sec. 4 also notes that the Le Chatelier principle
+is usually proved from the positive definiteness of the Hessian at equilibrium. The theorem for
+positive definite Hessians is not stated in the sources read here; it is a target to prove. The
+cited sources read here do not state the positive definite setting, the left inverses and their
+derivatives in items 1 and 2, the definiteness claims of item 3 or the equivalences of item 4; they
+are part of the statement to prove. -/
 public theorem_wanted leChatelierBraun_schur_complement {k m : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m)
     (U : Set (Fin (k + m) → ℝ)) (hU : IsOpen U) (Φ : (Fin (k + m) → ℝ) → ℝ)
     (hΦ : ContDiffOn ℝ 2 Φ U) (hpos : ∀ x ∈ U, (MetaMathlibExt.hessianMatrix Φ x).PosDef)
@@ -92,8 +104,13 @@ $$(H^{-1})_{11} - \alpha^{-1} = \frac{s}{\alpha(\alpha - s)} \ge 0 ,$$
 the gap between the relaxed response $(\partial x_1 / \partial y_1)_{y_2} = (H^{-1})_{11}$ and the
 constrained response $(\partial x_1 / \partial y_1)_{x_2} = \alpha^{-1}$.
 
-Source: P. A. Samuelson, *An extension of the LeChatelier principle*, Econometrica 28 (1960),
-no. 2, 368–379, https://doi.org/10.2307/1907727 (not read; unverified). -/
+Sources: T. Fujimoto, H. Hisamatsu and R. R. Ranade, *The Schur complements and the Le
+Chatelier–Braun principle*, Kagawa University Economic Review 77 (2004), no. 3, 389–397,
+https://kagawa-u.repo.nii.ac.jp/records/8119, Sec. 3, Theorem 1 (the Duncan identity, p. 391) and
+Theorem 2 (the Banachiewicz block inverse, p. 392), for invertible matrices in general. The theorem
+for positive definite Hessians is not stated in the sources read here; it is a target to prove. The
+cited sources read here do not state the case of a one-dimensional first block, the bounds
+$0 \le s < \alpha$ or the explicit formula for the gap; they are part of the statement to prove. -/
 public theorem_wanted leChatelierBraun_scalar_gap {m : ℕ} (hm : 1 ≤ m)
     (U : Set (Fin (1 + m) → ℝ)) (hU : IsOpen U) (Φ : (Fin (1 + m) → ℝ) → ℝ)
     (hΦ : ContDiffOn ℝ 2 Φ U) (hpos : ∀ x ∈ U, (MetaMathlibExt.hessianMatrix Φ x).PosDef)
@@ -126,8 +143,15 @@ $$\Bigl(\frac{\partial x_1}{\partial y_1}\Bigr)_{J'} \le
 \Bigl(\frac{\partial x_1}{\partial y_1}\Bigr)_J
 \quad\text{and}\quad \Bigl(\frac{\partial x_1}{\partial y_1}\Bigr)_{J'} > 0 .$$
 
-Source: P. A. Samuelson, *An extension of the LeChatelier principle*, Econometrica 28 (1960),
-no. 2, 368–379, https://doi.org/10.2307/1907727 (not read; unverified). -/
+Sources: T. Fujimoto, H. Hisamatsu and R. R. Ranade, *The Schur complements and the Le
+Chatelier–Braun principle*, Kagawa University Economic Review 77 (2004), no. 3, 389–397,
+https://kagawa-u.repo.nii.ac.jp/records/8119, Sec. 3, Corollary 4 (p. 393), which states the nested
+monotonicity of inverses of principal submatrices for M-matrices, and Remark 2 (p. 396), which
+observes that for other matrices the effect of fixing several variables at once need not be the sum
+of the effects predicted one at a time. The nested principle for positive definite Hessians is not
+stated in the sources read here; it is a target to prove. The cited sources read here do not state
+the positive definite case, the matrices $H_J$ or the inequalities between the responses; they are
+part of the statement to prove. -/
 public theorem_wanted leChatelierSamuelson_nested_constraints {m : ℕ} (hm : 1 ≤ m)
     (U : Set (Fin (1 + m) → ℝ)) (hU : IsOpen U) (Φ : (Fin (1 + m) → ℝ) → ℝ)
     (hΦ : ContDiffOn ℝ 2 Φ U) (hpos : ∀ x ∈ U, (MetaMathlibExt.hessianMatrix Φ x).PosDef)

@@ -37,9 +37,16 @@ $$c_k(t) = c_k(0) + \int_0^t \Bigl(\frac12 \sum_{0 < i < k} K(i, k - i)\, c_i(s)
 
 An infinite sum of a series that does not converge (unconditionally) is taken to be $0$.
 
-Source: M. Escobedo, S. Mischler and B. Perthame, *Gelation in coagulation and fragmentation
-models*, Communications in Mathematical Physics 231 (2002), no. 1, 157–188,
-https://doi.org/10.1007/s00220-002-0680-9 (not read; unverified). -/
+Sources: P. Laurençot, *Weak compactness techniques and coagulation equations*, in *Evolutionary
+equations with applications in natural sciences*, Lecture Notes in Mathematics 2126, Springer, 2015,
+199–253, https://doi.org/10.1007/978-3-319-11322-7_5, read in the version arXiv:1801.08312v1,
+Sec. 1, eqs. (1.1)–(1.2) (the discrete equations) and Sec. 3.2.1, Theorem 3.3, eqs. (3.21)–(3.22)
+(the weak form and the mass bound, for the continuous equation); N. Fournier, *On gelation for the
+Smoluchowski coagulation equation*, Comptes Rendus. Mathématique 363 (2025), 583–591,
+https://doi.org/10.5802/crmath.738, Sec. 2, Definition 1, eqs. (2)–(3), and Lemma 2 (the mass bound
+$M_1(t) \le M_1(0)$ for weak solutions). The discrete integrated form, the continuity and
+integrability conditions, and the inclusion of the mass bound in the definition are choices of this
+definition. -/
 def IsSmoluchowskiWeakSolution (K : ℕ → ℕ → ℝ) (c : ℝ → ℕ → ℝ) : Prop :=
   (∀ k, ContinuousOn (fun t => c t k) (Ici 0)) ∧
   (∀ t, 0 ≤ t → c t 0 = 0 ∧ ∀ k, 0 ≤ c t k) ∧
@@ -61,9 +68,22 @@ particular its gelation time $\inf \{t \ge 0 : M_1(t) < M_1(0)\}$ is at most $T$
 The mass $M_1(t)$ is the infinite sum $\sum_k k\, c_k(t)$, taken to be $0$ for a divergent
 series.
 
-Source: M. Escobedo, S. Mischler and B. Perthame, *Gelation in coagulation and fragmentation
-models*, Communications in Mathematical Physics 231 (2002), no. 1, 157–188,
-https://doi.org/10.1007/s00220-002-0680-9 (not read; unverified). -/
+Sources: N. Fournier, *On gelation for the Smoluchowski coagulation equation*, Comptes Rendus.
+Mathématique 363 (2025), 583–591, https://doi.org/10.5802/crmath.738, Sec. 2, Theorem 3 with
+Remark 4, pp. 585–586 (every weak solution, in the sense of Definition 1 there, of the equation for
+measures on $(0, \infty)$ loses mass by an explicit time when
+$H(a) = a \inf \{K(x, y) : x, y \in [a, ra]\}$ satisfies
+$\int_{x_0}^\infty H(a)^{-1/2}\, da < \infty$), and Sec. 1, p. 584, crediting M. Escobedo,
+S. Mischler and B. Perthame, *Gelation in coagulation and fragmentation models*, Communications in
+Mathematical Physics 231 (2002), no. 1, 157–188, https://doi.org/10.1007/s00220-002-0680-9
+(not read; unverified) with gelation of every solution for $K(x, y) \ge (xy)^{\lambda/2}$,
+$\lambda > 1$; P. Laurençot, *Weak compactness techniques and coagulation equations*, in
+*Evolutionary equations with applications in natural sciences*, Lecture Notes in Mathematics 2126,
+Springer, 2015, 199–253, https://doi.org/10.1007/978-3-319-11322-7_5, read in the version
+arXiv:1801.08312v1, Sec. 1, p. 4, crediting the same work and Jeon (1998) (not read; unverified)
+with the gelling case. The statement for the discrete equation, in the weak form above, and the
+dependence of $T$ only on $c_K$, $\lambda$ and $c(0)$ are stated here as the claim of these works
+and are part of the statement to prove. -/
 public theorem_wanted smoluchowski_discrete_gelation (cK lam : ℝ) (hcK : 0 < cK)
     (hlam₁ : 1 < lam) (hlam₂ : lam ≤ 2) (c₀ : ℕ → ℝ) (hc₀0 : c₀ 0 = 0) (hc₀ : ∀ k, 0 ≤ c₀ k)
     (hc₀s : Summable (fun k : ℕ => (k : ℝ) * c₀ k)) (hmass : 0 < ∑' k : ℕ, (k : ℝ) * c₀ k) :
@@ -80,12 +100,15 @@ $c(0) = (c_k(0))_{k \in \mathbb{N}}$ with $c_0(0) = 0$, $c_k(0) \ge 0$ and conve
 $M_1(0) = \sum_k k\, c_k(0)$ there is a weak solution $c$ with initial value $c(0)$ and
 $M_1(t) = M_1(0)$ for all $t \ge 0$; so its gelation time is infinite.
 
-Sources: J. M. Ball and J. Carr, *The discrete coagulation-fragmentation equations: existence,
-uniqueness, and density conservation*, Journal of Statistical Physics 61 (1990), 203–234,
-https://doi.org/10.1007/bf01013961 (not read; unverified); M. Escobedo, S. Mischler and
-B. Perthame, *Gelation in coagulation and fragmentation models*, Communications in Mathematical
-Physics 231 (2002), no. 1, 157–188, https://doi.org/10.1007/s00220-002-0680-9
-(not read; unverified). -/
+Source: P. Laurençot, *Weak compactness techniques and coagulation equations*, in *Evolutionary
+equations with applications in natural sciences*, Lecture Notes in Mathematics 2126, Springer, 2015,
+199–253, https://doi.org/10.1007/978-3-319-11322-7_5, read in the version arXiv:1801.08312v1,
+Sec. 1, p. 3, which reports that $K(i, j) \le \kappa (i + j)$ gives global mass-conserving solutions
+of the discrete equations and credits the complete answer for the discrete equations to J. M. Ball
+and J. Carr, *The discrete coagulation-fragmentation equations: existence, uniqueness, and density
+conservation*, Journal of Statistical Physics 61 (1990), 203–234, https://doi.org/10.1007/bf01013961
+(not read; unverified). The statement is stated here as that claim and is a target to prove; the
+weak form above is part of the statement to prove. -/
 public theorem_wanted smoluchowski_discrete_mass_conservation (K : ℕ → ℕ → ℝ) (C : ℝ)
     (hKs : ∀ i j, K i j = K j i) (hKn : ∀ i j, 0 ≤ K i j)
     (hC : ∀ i j : ℕ, 1 ≤ i → 1 ≤ j → K i j ≤ C * (i + j))
@@ -114,9 +137,16 @@ $$\int_0^\infty \phi(x) f(t, x)\, dx = \int_0^\infty \phi(x) f(0, x)\, dx +
 
 An integral of a function that is not integrable is taken to be $0$.
 
-Source: M. Escobedo, S. Mischler and B. Perthame, *Gelation in coagulation and fragmentation
-models*, Communications in Mathematical Physics 231 (2002), no. 1, 157–188,
-https://doi.org/10.1007/s00220-002-0680-9 (not read; unverified). -/
+Sources: P. Laurençot, *Weak compactness techniques and coagulation equations*, in *Evolutionary
+equations with applications in natural sciences*, Lecture Notes in Mathematics 2126, Springer, 2015,
+199–253, https://doi.org/10.1007/978-3-319-11322-7_5, read in the version arXiv:1801.08312v1,
+Sec. 3, eqs. (3.1)–(3.2) (the equation) and Sec. 3.2.1, Theorem 3.3, eqs. (3.21)–(3.22) (the weak
+form, tested there against all bounded measurable functions, and the mass bound); N. Fournier, *On
+gelation for the Smoluchowski coagulation equation*, Comptes Rendus. Mathématique 363 (2025),
+583–591, https://doi.org/10.5802/crmath.738, Sec. 2, Definition 1, eqs. (2)–(3) (the weak form for
+measures, tested against bounded measurable nonnegative functions). Densities in place of measures,
+continuous compactly supported test functions with support in $(0, \infty)$, the local integrability
+condition and the inclusion of the mass bound are choices of this definition. -/
 def IsContinuousSmoluchowskiWeakSolution (K : ℝ → ℝ → ℝ) (f : ℝ → ℝ → ℝ) : Prop :=
   (∀ t, 0 ≤ t → (∀ x, 0 < x → 0 ≤ f t x) ∧ IntegrableOn (fun x => (1 + x) * f t x) (Ioi 0) ∧
     ∫ x in Ioi 0, x * f t x ≤ ∫ x in Ioi 0, x * f 0 x) ∧
@@ -142,9 +172,19 @@ $\mathbb{R} \times \mathbb{R}$. Then:
    is a weak solution $f$ with $f(0, \cdot) = f_0$ and $M_1(f(t, \cdot)) = M_1(f_0)$ for all
    $t \ge 0$.
 
-Source: M. Escobedo, S. Mischler and B. Perthame, *Gelation in coagulation and fragmentation
-models*, Communications in Mathematical Physics 231 (2002), no. 1, 157–188,
-https://doi.org/10.1007/s00220-002-0680-9 (not read; unverified). -/
+Sources: for item 1, N. Fournier, *On gelation for the Smoluchowski coagulation equation*, Comptes
+Rendus. Mathématique 363 (2025), 583–591, https://doi.org/10.5802/crmath.738, Sec. 2, Theorem 3 with
+Remark 4, pp. 585–586, and P. Laurençot, *Weak compactness techniques and coagulation equations*, in
+*Evolutionary equations with applications in natural sciences*, Lecture Notes in Mathematics 2126,
+Springer, 2015, 199–253, https://doi.org/10.1007/978-3-319-11322-7_5, read in the version
+arXiv:1801.08312v1, Sec. 3.3, Theorem 3.13, crediting M. Escobedo, S. Mischler and B. Perthame,
+*Gelation in coagulation and fragmentation models*, Communications in Mathematical Physics 231
+(2002), no. 1, 157–188, https://doi.org/10.1007/s00220-002-0680-9 (not read; unverified); for
+item 2, the same notes of Laurençot, Sec. 3.2.2, Theorem 3.6, which gives a nonnegative solution
+with $M_1(f(t)) = M_1(f_0)$ for kernels with $0 \le K(x, y) \le \kappa_1 (2 + x + y)$. The cited
+sources state gelation for weak solutions tested against all bounded measurable functions; the
+statement for the weaker notion of solution above and the dependence of $T$ only on $c_K$, $\lambda$
+and $f_0$ are part of the statement to prove. -/
 public theorem_wanted smoluchowski_continuous_dichotomy (f₀ : ℝ → ℝ)
     (hf₀ : ∀ x, 0 < x → 0 ≤ f₀ x) (hf₀i : IntegrableOn (fun x => (1 + x) * f₀ x) (Ioi 0)) :
     (∀ cK lam : ℝ, 0 < cK → 1 < lam → lam ≤ 2 → 0 < ∫ x in Ioi 0, x * f₀ x →

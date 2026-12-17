@@ -38,11 +38,10 @@ that does not converge (unconditionally) is taken to be $0$.
 Source: E. Hingant and R. Yvinec, *Deterministic and stochastic Becker–Döring equations: past and
 recent mathematical developments*, a chapter in a Springer volume, 2017,
 https://doi.org/10.1007/978-3-319-62627-7_9, read in the version arXiv:1609.00697v1, Sec. 2.1,
-Definition 1, crediting
-J. M. Ball, J. Carr and O. Penrose, *The Becker–Döring cluster equations: basic properties and
-asymptotic behaviour of solutions*, Communications in Mathematical Physics 104 (1986), no. 4,
-657–692, https://doi.org/10.1007/bf01211070 (not read; unverified). Integrability on every
-interval $[0, T]$ and the integrated form are a choice of this definition for the source's
+Definition 1, crediting J. M. Ball, J. Carr and O. Penrose, *The Becker–Döring cluster equations:
+basic properties and asymptotic behaviour of solutions*, Communications in Mathematical Physics 104
+(1986), no. 4, 657–692, https://doi.org/10.1007/bf01211070 (not read; unverified). Integrability on
+every interval $[0, T]$ and the integrated form are a choice of this definition for the source's
 solutions on $[0, \infty)$. -/
 def IsBeckerDoringSolution (a b : ℕ → ℝ) (c : ℝ → ℕ → ℝ) : Prop :=
   let J : (ℕ → ℝ) → ℕ → ℝ := fun c r => a r * c 1 * c r - b (r + 1) * c (r + 1)
@@ -64,10 +63,9 @@ $\sum_r r\, c_r(t) = \sum_r r\, c_r(0)$ for all $t \ge 0$.
 Source: E. Hingant and R. Yvinec, *Deterministic and stochastic Becker–Döring equations: past and
 recent mathematical developments*, a chapter in a Springer volume, 2017,
 https://doi.org/10.1007/978-3-319-62627-7_9, read in the version arXiv:1609.00697v1, Sec. 2.1,
-Theorem 1 (a), crediting
-J. M. Ball, J. Carr and O. Penrose, *The Becker–Döring cluster equations: basic properties and
-asymptotic behaviour of solutions*, Communications in Mathematical Physics 104 (1986), no. 4,
-657–692, https://doi.org/10.1007/bf01211070, Corollary 2.6 and Theorem 3.6
+Theorem 1 (a), crediting J. M. Ball, J. Carr and O. Penrose, *The Becker–Döring cluster equations:
+basic properties and asymptotic behaviour of solutions*, Communications in Mathematical Physics 104
+(1986), no. 4, 657–692, https://doi.org/10.1007/bf01211070, Corollary 2.6 and Theorem 3.6
 (not read; unverified). -/
 public theorem_wanted ballCarrPenrose_existence_uniqueness (a b : ℕ → ℝ)
     (ha : ∀ r, 1 ≤ r → 0 < a r) (hb : ∀ r, 2 ≤ r → 0 < b r) (K : ℝ) (hK : 0 < K)
@@ -98,15 +96,15 @@ The powers $Q_r^{1/r}$ are real powers and $r$-th powers $z^r$ are natural power
 
 Source: E. Hingant and R. Yvinec, *Deterministic and stochastic Becker–Döring equations: past and
 recent mathematical developments*, a chapter in a Springer volume, 2017,
-https://doi.org/10.1007/978-3-319-62627-7_9, read in the version arXiv:1609.00697v1,
-Sec. 2.2.1, Theorem 3, crediting
-M. Slemrod, *Trend to equilibrium in the Becker–Döring cluster equations*, Nonlinearity 2 (1989),
-no. 3, 429–443, https://doi.org/10.1088/0951-7715/2/3/004, Theorem 5.11 (not read; unverified),
-which refines J. M. Ball, J. Carr and O. Penrose, *The Becker–Döring cluster equations: basic
-properties and asymptotic behaviour of solutions*, Communications in Mathematical Physics 104
-(1986), no. 4, 657–692, https://doi.org/10.1007/bf01211070 (not read; unverified). The cited
-sources do not state the second-moment hypothesis or the encoding of finite free energy by
-absolute convergence; they are part of the statement to prove. -/
+https://doi.org/10.1007/978-3-319-62627-7_9, read in the version arXiv:1609.00697v1, Sec. 2.2.1,
+Theorem 3, crediting M. Slemrod, *Trend to equilibrium in the Becker–Döring cluster equations*,
+Nonlinearity 2 (1989), no. 3, 429–443, https://doi.org/10.1088/0951-7715/2/3/004, Theorem 5.11
+(not read; unverified), described in the same section there as refining J. M. Ball, J. Carr and
+O. Penrose, *The Becker–Döring cluster equations: basic properties and asymptotic behaviour of
+solutions*, Communications in Mathematical Physics 104 (1986), no. 4, 657–692,
+https://doi.org/10.1007/bf01211070 (not read; unverified). The cited sources do not state the
+second-moment hypothesis or the encoding of finite free energy by absolute convergence; they are
+part of the statement to prove. -/
 public theorem_wanted beckerDoring_condensation_dichotomy (a b : ℕ → ℝ)
     (ha : ∀ r, 1 ≤ r → 0 < a r) (hb : ∀ r, 2 ≤ r → 0 < b r) (K : ℝ) (hK : 0 < K)
     (hKa : ∀ r, 1 ≤ r → a r ≤ K * r) (hKb : ∀ r, 1 ≤ r → b r ≤ K * r) (zs : ℝ) (hzs : 0 < zs) :

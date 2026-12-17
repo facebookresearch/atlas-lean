@@ -50,7 +50,19 @@ If $P$ is nonempty, then:
 
 Source: N. Z. Shapiro and L. S. Shapley, *Mass action laws and the Gibbs free energy function*,
 Journal of the Society for Industrial and Applied Mathematics 13 (1965), no. 2, 353–375,
-https://doi.org/10.1137/0113020 (not read; unverified). -/
+https://doi.org/10.1137/0113020 (not read; unverified), as cited in A. A. Alonso and G. Szederkényi,
+*Uniqueness of feasible equilibria for mass action law (MAL) kinetic systems*, Journal of Process
+Control 48 (2016), 41–71, https://doi.org/10.1016/j.jprocont.2016.10.002, read in the version
+arXiv:1502.07110v2, Sec. 1, p. 3 (Shapiro and Shapley are credited there with basic results on the
+existence and uniqueness of compositions that minimize the free energy), and in Y. Sughiyama,
+D. Loutchko, A. Kamimura and T. J. Kobayashi, *Hessian geometric structure of chemical thermodynamic
+systems with stoichiometric constraints*, Physical Review Research 4 (2022), 033065,
+https://doi.org/10.1103/physrevresearch.4.033065, read in the version arXiv:2112.12403, Sec. I, p. 1
+(credited there with the agreement of the detailed-balance and the free-energy characterizations of
+equilibrium for ideal gases and dilute solutions). The statement below is stated as Shapiro and
+Shapley's claim and is a target to prove: the cited sources read here do not state the compactness
+of $P$, the strict convexity of $G$, the support of the minimizer, the element potentials or the law
+of mass action in this form; they are part of the statement to prove. -/
 public theorem_wanted shapiroShapley_chemical_equilibrium {ℓ m : ℕ} (hℓ : 1 ≤ ℓ) (hm : 1 ≤ m)
     (A : Matrix (Fin ℓ) (Fin m) ℝ) (hA : ∀ k i, 0 ≤ A k i) (hcol : ∀ i, ∃ k, A k i ≠ 0)
     (b : Fin ℓ → ℝ) (hb : b ≠ 0) (g : Fin m → ℝ) :

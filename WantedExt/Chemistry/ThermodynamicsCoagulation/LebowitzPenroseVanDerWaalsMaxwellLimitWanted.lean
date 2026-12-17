@@ -42,14 +42,17 @@ particle numbers $N_k$ with $N_k / L_k^d \to \rho$,
 $$-\frac{1}{\beta L_k^d} \ln Z_{L_k}(N_k, \gamma) \to f(\rho).$$
 
 The logarithm of $0$ is taken to be $0$. For $\gamma = 0$ and $d \ge 1$ the tail term vanishes,
-so $f$ is then the free energy density of the reference potential alone.
+so the definition then concerns the gas with the hard core and $q$ only.
 
-Source: J. L. Lebowitz and O. Penrose, *Rigorous treatment of the van der Waals–Maxwell theory of
-the liquid-vapor transition*, Journal of Mathematical Physics 7 (1966), no. 1, 98–113,
-https://doi.org/10.1063/1.1704821 (not read; unverified); as cited in Q. He, I. Jauslin,
-J. L. Lebowitz and R. Peled, *Liquid-vapor transition in a model of a continuum particle system
-with finite-range modified Kac pair potential*, arXiv:2510.24825v1, Sec. 1, discussion of
-eq. (1.12). -/
+Sources: J. L. Lebowitz, A. Mazel and E. Presutti, *Liquid–vapor phase transitions for systems with
+finite-range interactions*, Journal of Statistical Physics 94 (1999), no. 5–6, 955–1025,
+https://doi.org/10.1023/a:1004591218510, read in the version arXiv:cond-mat/9809145v1, Sec. 1,
+eqs. (1.2)–(1.4) and the paragraph after them, which describe the free energy of the system with
+$\alpha = 0$ as the reference free energy $a_0$, convex in the density, crediting J. L. Lebowitz and
+O. Penrose, *Rigorous treatment of the van der Waals–Maxwell theory of the liquid-vapor transition*,
+Journal of Mathematical Physics 7 (1966), no. 1, 98–113, https://doi.org/10.1063/1.1704821
+(not read; unverified). The finite-volume partition function, the conventions and the form of the
+limit are choices of this definition. -/
 def IsKacFreeEnergyDensity (d : ℕ) (β r₀ γ : ℝ) (q φ : ℝ → ℝ) (ρcp : ℝ) (f : ℝ → ℝ) : Prop :=
   let weight : (N : ℕ) → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ := fun _ x =>
     (∏ i, ∏ j, if i < j ∧ dist (x i) (x j) < r₀ then (0 : ℝ) else 1) *
@@ -79,7 +82,7 @@ numbers that is empty or unbounded is taken to be $0$, and the upper limit is th
 numbers). Free energy densities are meant in the sense of the definition above. Then:
 
 1. $a > 0$;
-2. the free energy density $f_0$ of the reference potential alone exists on
+2. the free energy density $f_0$ for the hard core and $q$ without the Kac tail exists on
    $(0, \rho_{\mathrm{cp}})$ and is convex there, and for every $\gamma > 0$ the free energy
    density $f_\gamma$ of $w_\gamma$ exists on $(0, \rho_{\mathrm{cp}})$ and is convex there;
 3. for all such $f_0$ and $f_\gamma$ and every $\rho \in (0, \rho_{\mathrm{cp}})$,
@@ -88,12 +91,24 @@ numbers). Free energy densities are meant in the sense of the definition above. 
    $(0, \rho_{\mathrm{cp}})$ with $h \le g$ there (the largest convex minorant; the supremum is
    that of the real numbers).
 
-Source: J. L. Lebowitz and O. Penrose, *Rigorous treatment of the van der Waals–Maxwell theory of
-the liquid-vapor transition*, Journal of Mathematical Physics 7 (1966), no. 1, 98–113,
-https://doi.org/10.1063/1.1704821 (not read; unverified); as cited in Q. He, I. Jauslin,
-J. L. Lebowitz and R. Peled, *Liquid-vapor transition in a model of a continuum particle system
-with finite-range modified Kac pair potential*, arXiv:2510.24825v1, Sec. 1, eqs. (1.11)–(1.12)
-and the paragraph after them, crediting Lebowitz and Penrose. -/
+Sources: J. L. Lebowitz, A. Mazel and E. Presutti, *Liquid–vapor phase transitions for systems with
+finite-range interactions*, Journal of Statistical Physics 94 (1999), no. 5–6, 955–1025,
+https://doi.org/10.1023/a:1004591218510, read in the version arXiv:cond-mat/9809145v1, Sec. 1,
+eqs. (1.2)–(1.4) and the paragraph after them (for Kac potentials $-\alpha \gamma^d J(\gamma r)$
+with $J > 0$ and $\int J = 1$ added to suitable short-range interactions in dimension $d$, the free
+energy tends, after the thermodynamic limit and then $\gamma \to 0$, to the convex envelope of
+$a_0(\rho) - \tfrac12 \alpha \rho^2$), crediting J. L. Lebowitz and O. Penrose, *Rigorous treatment
+of the van der Waals–Maxwell theory of the liquid-vapor transition*, Journal of Mathematical Physics
+7 (1966), no. 1, 98–113, https://doi.org/10.1063/1.1704821 (not read; unverified); S. Friedli and
+Y. Velenik, *Statistical Mechanics of Lattice Systems: A Concrete Mathematical Introduction*,
+Cambridge University Press, 2017, https://doi.org/10.1017/9781316882603, read in the authors' online
+version, Sec. 4.10, Definitions 4.28–4.29 and Theorem 4.31, eq. (4.71), pp. 198–201, which state and
+prove the lattice-gas version, and Sec. 4.11, p. 206, which credits Lebowitz and Penrose with the
+general result and says that the proof of Theorem 4.31 follows theirs. The continuum statement below
+is Lebowitz and Penrose's claim as reported in these sources and is a target to prove: the cited
+sources read here do not state the hypotheses on $q$ and $\varphi$, the close-packing density, the
+existence and convexity of $f_0$ and $f_\gamma$ on $(0, \rho_{\mathrm{cp}})$ or the definition of
+the limit through all sequences $N_k / L_k^d \to \rho$; they are part of the statement to prove. -/
 public theorem_wanted lebowitzPenrose_vanDerWaals_maxwell (d : ℕ) (hd : 1 ≤ d) (β r₀ : ℝ)
     (hβ : 0 < β) (hr₀ : 0 < r₀) (q : ℝ → ℝ) (hq_meas : Measurable q)
     (hq_bdd : ∃ M : ℝ, ∀ r, r₀ ≤ r → |q r| ≤ M)
