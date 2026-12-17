@@ -19,6 +19,8 @@ Suppose $U\subseteq\mathbb C$ is open and connected and $f:U\to\mathbb C$ is hol
 
 Attach harmonicity of the log modulus for a zero-free holomorphic function (Lebl, Proposition 7.1.7, p. 168) and the strict increase of the real logarithm (Lebl, §4.1.1, pp. 91–92, for its positive derivative on the positive real axis).
 
+- Prove that if $U\subseteq\mathbb C$ is open and $f:U\to\mathbb C$ is holomorphic and never zero, then $z\mapsto\log|f(z)|$ is harmonic on $U$ (stated without proof in Lebl, 2026, §7.1, Proposition 7.1.7, p. 168).
+
 ## Sources
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §6.2, Corollary 6.2.4, p. 97; §6.3, Exercise 6.3.6, p. 98.
