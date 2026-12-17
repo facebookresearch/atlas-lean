@@ -18,14 +18,18 @@ The finite-rank condition is on the algebras in the filtered system, not on $B$ 
 
 ## Proof depends on
 
+
 - [A root test for absolute integral closedness](root-test.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [The simultaneous root-adjunction algebra](simultaneous-root-adjunction.md)
+- [The distinguished root in the simultaneous adjunction algebra](root-in-adjunction-algebra.md)
+- [Monic polynomials in the root-adjunction colimit lift to one stage](root-adjunction-coefficients-at-one-stage.md)
 
 ## Expansion
 
-The construction needs simultaneous adjunction of roots of monic polynomials, the free-module bases at each finite stage, and the fact that the finitely many coefficients of a polynomial in the colimit occur at one stage.
+Supply explicit free-module bases for the finite root-adjunction stages and establish their compatibility as roots are adjoined. Justify injectivity of the structure maps, freeness of each simultaneous adjunction over its input ring, and its expression as a filtered colimit of finite free algebras. Establish that the iterated colimit is free over the original base ring and is a filtered colimit of finite free algebras over that base.
 
 ## Related results
 

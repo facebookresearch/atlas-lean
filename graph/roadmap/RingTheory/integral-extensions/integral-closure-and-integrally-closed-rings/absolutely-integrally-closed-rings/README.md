@@ -1,6 +1,9 @@
 # Absolutely integrally closed rings
 
 A monic polynomial over an absolutely integrally closed ring splits without enlarging the coefficient ring. This is a condition on all monic polynomials, not just the assertion that an individual element is integral. The domain criterion uses the fraction field; the definition and the free-extension theorem apply to arbitrary commutative rings with identity.
+- [The simultaneous root-adjunction algebra](simultaneous-root-adjunction.md)
+- [The distinguished root in the simultaneous adjunction algebra](root-in-adjunction-algebra.md)
+- [Monic polynomials in the root-adjunction colimit lift to one stage](root-adjunction-coefficients-at-one-stage.md)
 
 ## Splitting over the ring
 
