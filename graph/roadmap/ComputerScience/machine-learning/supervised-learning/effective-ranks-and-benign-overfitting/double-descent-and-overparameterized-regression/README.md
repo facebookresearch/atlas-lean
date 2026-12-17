@@ -11,6 +11,10 @@ Generalization theory in the interpolating and overparameterized regimes: the mi
 - [Precise high-dimensional asymptotics of random-features ridge regression](random-features-double-descent.md)
 - [High-dimensional generalization of minimum-norm kernel interpolation](benign-overfitting-in-kernel-ridge-regression.md)
 - [Equivalence of SVM and minimum-norm interpolation in overparameterized classification](double-descent-in-linear-classification.md)
+- [Nuclear-norm stability of normalized resolvent traces](normalized-resolvent-trace-stability.md)
+- [Scalar equation for the product of the random-features Stieltjes transforms](rf-block-trace-product-equation.md)
+- [Ridgeless random-features bias and variance coefficients](ridgeless-rf-risk-coefficients.md)
+- [Denominator cancellation at the random-features interpolation threshold](rf-interpolation-pole-algebra.md)
 
 ## Related topics
 
