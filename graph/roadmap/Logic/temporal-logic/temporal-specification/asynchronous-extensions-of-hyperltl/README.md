@@ -24,3 +24,6 @@ Extensions of HyperLTL that compare traces asynchronously, by trajectories, stut
 - [Arithmetic consistency of asynchronous temporal truth tables](ahltl-temporal-truth-table.md)
 - [An alternating clock detects lockstep advancement](alternating-clock-detects-advancement.md)
 - [HyperLTL embeds into existential asynchronous HyperLTL](hyperltl-into-existential-ahltl.md)
+- [Alternating asynchronous parity automata with holes](aapa-with-holes.md)
+- [Equivalence of an AAPA and an H_μ formula over a Kripke structure](aapa-kripke-equivalence.md)
+- [A formula for one asynchronous transition into holes](local-aapa-transition-formula.md)
