@@ -27,9 +27,9 @@ The critical rate $2BT = 1$ is included. If $x \in L^2(\mathbb{R})$ has a spectr
 
 Proof prerequisites:
 
-- [Fourier series of a square-integrable function converge in L²](../../fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md): the $L^2$ expansion of the extended spectrum
-- [Parseval's identity on the circle](../../fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md): the sample norm and $\sum_n \operatorname{sinc}^2 = 1$
-- [Uniqueness of Fourier coefficients in L²](../../fourier-series/uniqueness-of-fourier-coefficients/eq-zero-of-fourier-coeff-eq-zero-lp.md): equal samples give equal Fourier coefficients, hence equal spectra
+- [Fourier series of a square-integrable function converge in L²](../../../fourier-series/convergence-of-fourier-series/fourier-series-converges-in-l2.md): the $L^2$ expansion of the extended spectrum
+- [Parseval's identity on the circle](../../../fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md): the sample norm and $\sum_n \operatorname{sinc}^2 = 1$
+- [Uniqueness of Fourier coefficients in L²](../../../fourier-series/uniqueness-of-fourier-coefficients/eq-zero-of-fourier-coeff-eq-zero-lp.md): equal samples give equal Fourier coefficients, hence equal spectra
 
 ## Background
 

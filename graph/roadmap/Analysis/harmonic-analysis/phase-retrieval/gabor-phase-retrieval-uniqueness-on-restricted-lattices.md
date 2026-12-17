@@ -18,12 +18,12 @@ on the lattice $b^{-1} \mathbb{Z} \times (2c)^{-1} \mathbb{Z}$.
 
 - [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
 - [Short-Time Fourier Transform](../time-frequency-representations/short-time-fourier-transform.md)
-- [Nyquist–Shannon sampling theorem (Whittaker–Shannon interpolation formula)](../fourier-transform/nyquist-shannon-sampling-theorem/nyquist-shannon-sampling.md)
+- [Nyquist–Shannon sampling theorem (Whittaker–Shannon interpolation formula)](../fourier-transform/band-limited-functions-and-sampling/nyquist-shannon-sampling-theorem/nyquist-shannon-sampling.md)
 
 ## Proof depends on
 
 - [Global uniqueness of continuous Gaussian Gabor phase retrieval](gabor-phase-retrieval-uniqueness-on-phase-space.md)
-- [Nyquist–Shannon sampling theorem (Whittaker–Shannon interpolation formula)](../fourier-transform/nyquist-shannon-sampling-theorem/nyquist-shannon-sampling.md)
+- [Nyquist–Shannon sampling theorem (Whittaker–Shannon interpolation formula)](../fourier-transform/band-limited-functions-and-sampling/nyquist-shannon-sampling-theorem/nyquist-shannon-sampling.md)
 - [Bargmann transform and Gaussian Short-Time Fourier Transform](../time-frequency-representations/bargmann-transform-and-gaussian-stft.md)
 
 ## Sources
