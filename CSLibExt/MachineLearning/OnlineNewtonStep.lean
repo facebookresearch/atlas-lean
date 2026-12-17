@@ -65,6 +65,8 @@ open scoped Matrix
 namespace Cslib.MachineLearning.OnlineNewtonStep
 
 open LinearBandit
+open MathlibExt.Analysis.Convex.GeneralizedProjection (dot_mulVec_symm quadForm_add quadForm_nonneg
+  quadForm_smul quadForm_sub transpose_eq_of_posSemidef)
 open MathlibExt.Analysis.Convex.GeneralizedProjection
 
 variable {ι : Type*} [Fintype ι]
@@ -74,63 +76,6 @@ private theorem toQuadraticForm'_apply {ι : Type*} [Fintype ι] [DecidableEq ι
     Matrix.toQuadraticForm' A w = w ⬝ᵥ (A *ᵥ w) := by
   simp only [Matrix.toQuadraticForm', LinearMap.BilinMap.toQuadraticMap_apply,
     Matrix.toLinearMap₂'_apply']
-
-private theorem transpose_eq_of_posSemidef {ι : Type*}
-    {A : Matrix ι ι ℝ} (hA : A.PosSemidef) : Aᵀ = A := by
-  ext i j
-  have h2 := congrFun (congrFun hA.isHermitian j) i
-  rw [Matrix.conjTranspose_apply, star_trivial] at h2
-  rw [Matrix.transpose_apply]
-  exact h2.symm
-
-private theorem dot_mulVec_symm {ι : Type*} [Fintype ι]
-    (A : Matrix ι ι ℝ) (hT : Aᵀ = A)
-    (v w : EuclideanSpace ℝ ι) :
-    WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp w) =
-      WithLp.ofLp w ⬝ᵥ (A *ᵥ WithLp.ofLp v) := by
-  rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hT, dotProduct_comm]
-
-private theorem quadForm_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A : Matrix ι ι ℝ} (hA : A.PosSemidef) (v : EuclideanSpace ℝ ι) :
-    0 ≤ Matrix.toQuadraticForm' A (WithLp.ofLp v) := by
-  have h := hA.dotProduct_mulVec_nonneg (WithLp.ofLp v)
-  simpa [toQuadraticForm'_apply] using h
-
-private theorem quadForm_add {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A : Matrix ι ι ℝ) (hT : Aᵀ = A)
-    (v w : EuclideanSpace ℝ ι) :
-    Matrix.toQuadraticForm' A (WithLp.ofLp (v + w)) =
-      Matrix.toQuadraticForm' A (WithLp.ofLp v) +
-      2 * (WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp w)) +
-      Matrix.toQuadraticForm' A (WithLp.ofLp w) := by
-  have hsym := dot_mulVec_symm A hT w v
-  simp only [toQuadraticForm'_apply, WithLp.ofLp_add, Matrix.mulVec_add,
-    add_dotProduct, dotProduct_add]
-  linarith
-
-private theorem quadForm_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A : Matrix ι ι ℝ) (c : ℝ) (v : EuclideanSpace ℝ ι) :
-    Matrix.toQuadraticForm' A (WithLp.ofLp (c • v)) =
-      c ^ 2 * Matrix.toQuadraticForm' A (WithLp.ofLp v) := by
-  simp only [toQuadraticForm'_apply, WithLp.ofLp_smul, Matrix.mulVec_smul,
-    dotProduct_smul, smul_dotProduct, smul_eq_mul]
-  ring
-
-private theorem quadForm_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A : Matrix ι ι ℝ) (hT : Aᵀ = A)
-    (v w : EuclideanSpace ℝ ι) :
-    Matrix.toQuadraticForm' A (WithLp.ofLp (v - w)) =
-      Matrix.toQuadraticForm' A (WithLp.ofLp v) -
-      2 * (WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp w)) +
-      Matrix.toQuadraticForm' A (WithLp.ofLp w) := by
-  have hsub : v - w = v + (-1 : ℝ) • w := by module
-  rw [hsub, quadForm_add A hT v ((-1 : ℝ) • w)]
-  have hcross : WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp ((-1 : ℝ) • w)) =
-      - (WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp w)) := by
-    rw [WithLp.ofLp_smul, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
-    ring
-  rw [hcross, quadForm_smul]
-  ring
 
 variable [DecidableEq ι]
 

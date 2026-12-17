@@ -104,7 +104,8 @@ theorem exists_isGenProj {K : Set (EuclideanSpace ℝ ι)} (A : Matrix ι ι ℝ
   obtain ⟨x, hxm, hmin⟩ := hK.exists_isMinOn hne hcont.continuousOn
   exact ⟨x, hxm, fun z hz => hmin hz⟩
 
-private theorem transpose_eq_of_posSemidef {ι : Type*}
+/-- A real positive semidefinite matrix is symmetric. -/
+theorem transpose_eq_of_posSemidef {ι : Type*}
     {A : Matrix ι ι ℝ} (hA : A.PosSemidef) : Aᵀ = A := by
   ext i j
   have h2 := congrFun (congrFun hA.isHermitian j) i
@@ -112,20 +113,24 @@ private theorem transpose_eq_of_posSemidef {ι : Type*}
   rw [Matrix.transpose_apply]
   exact h2.symm
 
-private theorem dot_mulVec_symm {ι : Type*} [Fintype ι]
+/-- For a symmetric real matrix `A`, the bilinear form `v ⬝ᵥ A w` is symmetric. -/
+theorem dot_mulVec_symm {ι : Type*} [Fintype ι]
     (A : Matrix ι ι ℝ) (hT : Aᵀ = A)
     (v w : EuclideanSpace ℝ ι) :
     WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp w) =
       WithLp.ofLp w ⬝ᵥ (A *ᵥ WithLp.ofLp v) := by
   rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hT, dotProduct_comm]
 
-private theorem quadForm_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- The quadratic form of a positive semidefinite matrix is nonnegative. -/
+theorem quadForm_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℝ} (hA : A.PosSemidef) (v : EuclideanSpace ℝ ι) :
     0 ≤ Matrix.toQuadraticForm' A (WithLp.ofLp v) := by
   have h := hA.dotProduct_mulVec_nonneg (WithLp.ofLp v)
   simpa [toQuadraticForm'_apply] using h
 
-private theorem quadForm_add {ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- Expansion of the quadratic form of a symmetric matrix at a sum:
+`Q (v + w) = Q v + 2 (v ⬝ᵥ A w) + Q w`. -/
+theorem quadForm_add {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) (hT : Aᵀ = A)
     (v w : EuclideanSpace ℝ ι) :
     Matrix.toQuadraticForm' A (WithLp.ofLp (v + w)) =
@@ -137,7 +142,8 @@ private theorem quadForm_add {ι : Type*} [Fintype ι] [DecidableEq ι]
     add_dotProduct, dotProduct_add]
   linarith
 
-private theorem quadForm_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- The quadratic form is homogeneous of degree two: `Q (c • v) = c ^ 2 * Q v`. -/
+theorem quadForm_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) (c : ℝ) (v : EuclideanSpace ℝ ι) :
     Matrix.toQuadraticForm' A (WithLp.ofLp (c • v)) =
       c ^ 2 * Matrix.toQuadraticForm' A (WithLp.ofLp v) := by
@@ -145,7 +151,9 @@ private theorem quadForm_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
     dotProduct_smul, smul_dotProduct, smul_eq_mul]
   ring
 
-private theorem quadForm_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- Expansion of the quadratic form of a symmetric matrix at a difference:
+`Q (v - w) = Q v - 2 (v ⬝ᵥ A w) + Q w`. -/
+theorem quadForm_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) (hT : Aᵀ = A)
     (v w : EuclideanSpace ℝ ι) :
     Matrix.toQuadraticForm' A (WithLp.ofLp (v - w)) =
