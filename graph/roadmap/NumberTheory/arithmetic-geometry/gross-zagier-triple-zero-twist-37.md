@@ -20,27 +20,14 @@ of $E$. Oesterlé's Bourbaki exposé (§4.3, p. 320) states the result for $f_1$
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+The [weight-two functional equation and Fricke-sign theorem](../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign.md) gives root number $+1$ for $f_0$ from its stated Fricke relation. The [root-number computation for the twist by $-139$](minus-139-twist-negative-root-number.md) gives $-1$ for $f_1$. The remaining steps are:
 
-- the [Gross–Zagier formula for the Heegner point](gross-zagier-formula.md), expressing $L'(E, 1)$
-  through the
-  [Néron–Tate height](../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
-  of a Heegner point, in the form of Gross–Zagier's Theorem (7.3), p. 231, which combines their
-  Theorem (6.3) with a theorem of Waldspurger;
-- the computation, for this curve, that the point of Theorem (7.3) is trivial in
-  $E(\mathbb{Q}) \otimes \mathbb{Q}$ (their references [17] and [39]), which with the sign $-1$ forces the order of
-  vanishing to be at least $3$;
-- the proof that $L'''(E, 1) \ne 0$, which, as Oesterlé's Bourbaki exposé notes for such derivatives (p. 310), can be done
-  by a computation; as a proof it is a certified numerical evaluation, with rigorous error bounds for the truncated
-  rapidly convergent series and the special functions in it;
-- the modularity of $E$ and the identification of $L(E, s)$ with $L(f_1, s)$, by exhibiting $E$ as the
-  quadratic twist by $-139$ of a curve of conductor $37$ isogenous to $E_0$, and the identification of
-  Oesterlé's 1988 minimal equation below with the twist of $E_0$, each with a source or a recorded
-  computation;
-- the values of the signs, from §§2.1–2.2 of Oesterlé's Bourbaki exposé (pp. 312–313).
+- State the precise height identity in Gross–Zagier’s Theorem (7.3), p. 231, which combines their Theorem (6.3) with Waldspurger’s theorem. The existing [Gross–Zagier formula page](gross-zagier-formula.md) covers the general relation between the central derivative and the Néron–Tate height of a Heegner point.
+- Show that the point in Theorem (7.3) for this curve maps to zero in $E(\mathbb Q)\otimes_{\mathbb Z}\mathbb Q$, using the computations cited by Gross and Zagier as references [17] and [39]. The height identity then gives $L'(E,1)=0$; together with root number $-1$, this implies vanishing to order at least three.
+- Certify that $L'''(E,1)\ne 0$ by evaluating a rapidly convergent series with rigorous bounds for the truncated tail and for the special functions used in the evaluation. Oesterlé discusses computing higher derivatives on p. 310.
+- Establish modularity and identify $L(E,s)$ with $L(f_1,s)$ by exhibiting $E$ as the quadratic twist by $-139$ of a conductor-$37$ curve isogenous over $\mathbb Q$ to $E_0$. Also identify the minimal equation in Oesterlé’s 1988 article with the twist of $E_0$. Give a source or an explicit computation for each identification.
 
-The [Gross–Zagier–Kolyvagin rank-one implication](rank-eq-one-of-simple-zero-l-series.md) is the
-analytic rank-one case of the same circle of results.
+The [Gross–Zagier–Kolyvagin rank-one implication](rank-eq-one-of-simple-zero-l-series.md) is the corresponding result in analytic rank one.
 
 ## Depends on
 
@@ -49,8 +36,11 @@ analytic rank-one case of the same circle of results.
 
 ## Proof depends on
 
+
 - [Gross–Zagier formula for the Heegner point](gross-zagier-formula.md), for the height formula behind Theorem (7.3)
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the sign and the parity of the order of vanishing
+- [Hecke eigenvalues and Fricke sign of a weight-two newform](../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign.md)
+- [Root number of the −139 twist in the level-37 Fricke −1 case](minus-139-twist-negative-root-number.md)
 
 ## Sources
 

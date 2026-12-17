@@ -25,3 +25,4 @@ Rational points of varieties over number fields: torsion and rank of elliptic cu
 - [Mordell–Weil rank lemmas](mordell-weil-rank/README.md)
 - [Birch and Swinnerton-Dyer conjecture](birch-and-swinnerton-dyer-conjecture/README.md)
 - [Local-to-global principles and obstructions](local-to-global-principles-and-obstructions/README.md)
+- [Root number of the −139 twist in the level-37 Fricke −1 case](minus-139-twist-negative-root-number.md)
