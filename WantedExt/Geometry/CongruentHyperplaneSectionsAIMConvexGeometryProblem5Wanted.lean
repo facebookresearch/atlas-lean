@@ -34,8 +34,9 @@ not claimed. Bodies are convex bodies (MathlibExt's `ConvexCovering.IsConvexBody
 nonempty interior) with the origin in their interior, a subclass of star bodies, and congruence is
 the strongest form: an orthogonal map `φ` of the hyperplane with `φ (K ∩ H) = L ∩ H`, no
 translation. A counterexample in this subclass with this relation is a counterexample to the list's
-question for `k = n - 1`. The target says the answer is yes for some `n ≥ 3`; Zhang's theorem
-refutes it for every `n ≥ 3`.
+question for `k = n - 1`. The target says the answer is yes for some `n ≥ 3`. Zhang (Theorem 1.3)
+constructs, for every `n ≥ 3`, convex bodies `K ≠ ±L` with congruent central hyperplane sections;
+the source does not state that the origin is interior to them, as the formulation here requires.
 -/
 
 open scoped Pointwise

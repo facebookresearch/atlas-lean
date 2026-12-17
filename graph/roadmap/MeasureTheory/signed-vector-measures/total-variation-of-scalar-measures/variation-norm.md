@@ -12,4 +12,4 @@ $$\|\nu\|_{\mathrm{TV}}=|\nu|(X).$$
 ## Sources
 
 - R. F. Bass, *Real Analysis for Graduate Students*, v5.0 (2024), §12.3, immediately after (12.1), p. 108, and §13.4, Exercise 13.4, pp. 116–117.
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

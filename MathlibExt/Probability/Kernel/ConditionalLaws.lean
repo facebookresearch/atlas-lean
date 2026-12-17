@@ -158,15 +158,11 @@ lemma transferKernel_apply (κ : Kernel ℝ ℝ) [IsSFiniteKernel κ] {g : ℝ �
     Measure.dirac_prod, Measure.map_map hg measurable_prodMk_left]
   rfl
 
-lemma isMarkovKernel_transferKernel (κ : Kernel ℝ ℝ) [IsMarkovKernel κ] {g : ℝ × ℝ → β}
-    (hg : Measurable g) : IsMarkovKernel (transferKernel κ g) :=
-  Kernel.IsMarkovKernel.map _ hg
-
 /-- `(μ ⊗ κ).map (x, g(x, y)) = μ ⊗ (transferKernel κ g)`. -/
 lemma map_compProd_eq_compProd_transferKernel (μ : Measure ℝ) [IsFiniteMeasure μ]
     (κ : Kernel ℝ ℝ) [IsMarkovKernel κ] {g : ℝ × ℝ → β} (hg : Measurable g) :
     (μ ⊗ₘ κ).map (fun p ↦ (p.1, g p)) = μ ⊗ₘ transferKernel κ g := by
-  have := isMarkovKernel_transferKernel κ hg
+  have : IsMarkovKernel (transferKernel κ g) := Kernel.IsMarkovKernel.map _ hg
   have hm : Measurable fun p : ℝ × ℝ ↦ (p.1, g p) := measurable_fst.prodMk hg
   ext S hS
   rw [Measure.map_apply hm hS, Measure.compProd_apply (hm hS), Measure.compProd_apply hS]
@@ -179,7 +175,8 @@ given `X = x` is the law of `g(x, Y')` with `Y' ~ P_{Y|X=x}`, for `P_X`-almost e
 theorem condDistrib_comp_prod_ae_eq [StandardBorelSpace β] [Nonempty β] (hX : Measurable X)
     (hY : Measurable Y) {g : ℝ × ℝ → β} (hg : Measurable g) :
     condDistrib (fun ω ↦ g (X ω, Y ω)) X P =ᵐ[P.map X] transferKernel (condDistrib Y X P) g := by
-  have := isMarkovKernel_transferKernel (condDistrib Y X P) hg
+  have : IsMarkovKernel (transferKernel (condDistrib Y X P) g) :=
+    Kernel.IsMarkovKernel.map _ hg
   refine condDistrib_ae_eq_of_measure_eq_compProd hX.aemeasurable
     (hg.comp (hX.prodMk hY)).aemeasurable ?_
   rw [← map_compProd_eq_compProd_transferKernel _ _ hg,

@@ -26,7 +26,7 @@ Proof prerequisites:
 
 ## Remarks
 
-The source's claims beyond the statement above. Dowd and Riggs (1965), p. 863: "taking the reciprocal of v tends to give undue emphasis to the smallest values of v which are just the ones likely to have the greatest percentage error"; Discussion, p. 867: "The main defect of the Lineweaver-Burk plot is that when the reciprocals of the variables are plotted, the smallest value of v plays an inordinately important part in determining the position of the fitted line."
+The source's claims beyond the statement above. Dowd and Riggs (1965), p. 863: taking reciprocals of v tends to overweight its smallest values, precisely those whose percentage error is likely to be largest; Discussion, p. 867: the Lineweaver-Burk plot's chief flaw is that, once the variables' reciprocals are plotted, the lowest value of v weighs far too heavily in fixing where the fitted line lies.
 
 ## Sources
 

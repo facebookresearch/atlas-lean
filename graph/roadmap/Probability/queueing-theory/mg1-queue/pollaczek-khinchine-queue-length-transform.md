@@ -18,7 +18,8 @@ This is also the generating function of the stationary number of customers in th
 
 ## Proof depends on
 
-- [Positive recurrence of the M/G/1 departure chain](positive-recurrence-of-the-mg1-departure-chain.md)
+- [Positive recurrence and the empty state of the M/G/1 departure chain](departure-chain-stability/positive-recurrence-and-empty-state-of-the-mg1-departure-chain.md)
+- [Convergence of the M/G/1 departure chain](departure-chain-stability/convergence-of-the-mg1-departure-chain.md)
 - [Poisson arrivals during an independent service time](poisson-arrivals-during-an-independent-service-time.md)
 - [Arrivals and departures see the same queue length](arrivals-and-departures-see-the-same-queue-length.md)
 - [Poisson arrivals see time averages](../poisson-arrivals-see-time-averages.md)

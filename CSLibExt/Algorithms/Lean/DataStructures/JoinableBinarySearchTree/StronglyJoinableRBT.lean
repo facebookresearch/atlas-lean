@@ -60,7 +60,7 @@ universe u
 namespace Cslib.Algorithms.Lean
 namespace JoinableBinarySearchTree
 
-variable {α : Type u} [LinearOrder α]
+variable {α : Type u}
 
 -- ## Red–black trees with stored black height (`StronglyJoinableRBT.thy`)
 -- The `join` of Blelloch et al. stores the black height in every node and
@@ -209,13 +209,13 @@ public theorem set_sbaliR (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Co
       | Black => simp [sbaliR, sB]
 
 /-- `bst` for `sbaliL` (Isabelle `bst_baliL`). -/
-public theorem bst_sbaliL (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ))
+public theorem bst_sbaliL [LinearOrder α] (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ))
     (hbl : bst l) (hbr : bst r) (hl : ∀ x ∈ set_tree l, x < a)
     (hr : ∀ y ∈ set_tree r, a < y) : bst (sbaliL l a r) := by
   fun_cases sbaliL l a r <;> simp_all [bst, sR, sB, set_tree] <;> aesop (add unsafe lt_trans)
 
 /-- `bst` for `sbaliR` (Isabelle `bst_baliR`). -/
-public theorem bst_sbaliR (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ))
+public theorem bst_sbaliR [LinearOrder α] (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ))
     (hbl : bst l) (hbr : bst r) (hl : ∀ x ∈ set_tree l, x < a)
     (hr : ∀ y ∈ set_tree r, a < y) : bst (sbaliR l a r) := by
   fun_cases sbaliR l a r <;> simp_all [bst, sR, sB, set_tree] <;> aesop (add unsafe lt_trans)
@@ -569,7 +569,7 @@ public theorem set_sjoinR (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Co
         ext y; simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff] <;> try tauto
 
 /-- `bst` for `sjoinL` (Isabelle `bst_joinL`). -/
-public theorem bst_sjoinL (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
+public theorem bst_sjoinL [LinearOrder α] (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
     (b : Color × ℕ) (h : bst (Tree.Node l (x, b) r)) : bst (sjoinL l x r) := by
   revert h
   induction r generalizing l with
@@ -618,7 +618,7 @@ public theorem bst_sjoinL (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Co
         exact bst_node.mpr ⟨hjoinl, hbr', hbound, hr'_bound⟩
 
 /-- `bst` for `sjoinR` (Isabelle `bst_joinR`). -/
-public theorem bst_sjoinR (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
+public theorem bst_sjoinR [LinearOrder α] (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
     (b : Color × ℕ) (h : bst (Tree.Node l (x, b) r)) : bst (sjoinR l x r) := by
   revert h
   induction l generalizing r with
@@ -846,7 +846,8 @@ public theorem set_sblacken (t : Tree α (Color × ℕ)) : set_tree (sblacken t)
         rw [h1]
 
 /-- `bst` for `sblacken` (Isabelle `bst_blacken`). -/
-public theorem bst_sblacken (t : Tree α (Color × ℕ)) : bst (sblacken t) = bst t := by
+public theorem bst_sblacken [LinearOrder α] (t : Tree α (Color × ℕ)) :
+    bst (sblacken t) = bst t := by
   cases t with
   | Leaf => rfl
   | Node l kv r =>
@@ -927,7 +928,7 @@ public theorem set_sjoin (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Col
       · rw [ite_eq_right h3, set_sB]
 
 /-- `bst` for `sjoin` (Isabelle `bst_join`). -/
-public theorem bst_sjoin (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
+public theorem bst_sjoin [LinearOrder α] (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
     (b : Color × ℕ) (h : bst (Tree.Node l (x, b) r)) : bst (sjoin l x r) := by
   by_cases h1 : sbh r < sbh l
   · have hjoin : sjoin l x r = sblacken (sjoinR l x r) := by simp [sjoin, h1]
@@ -1060,7 +1061,7 @@ public theorem tsize_sjoin (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (C
         rfl
 
 /-- The stored-height red–black `JoinData` instance (`Set2_Join`, `tree_rb`). -/
-public def sjoinData : JoinData α (Color × ℕ) where
+public def sjoinData [LinearOrder α] : JoinData α (Color × ℕ) where
   join := sjoin
   inv := srbt
   inv_leaf := ⟨trivial, trivial⟩
@@ -1507,7 +1508,7 @@ public theorem srbt_rule_cost (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt
 
 /-- The stored-height red–black `StronglyJoinableData` instance
 (`StronglyJoinable`, `tree_rb`). -/
-public def sStronglyJoinable : StronglyJoinableData α (Color × ℕ) where
+public def sStronglyJoinable [LinearOrder α] : StronglyJoinableData α (Color × ℕ) where
   toJoinData := sjoinData
   rank := fun t => (srk t : ℝ)
   c_l := 1

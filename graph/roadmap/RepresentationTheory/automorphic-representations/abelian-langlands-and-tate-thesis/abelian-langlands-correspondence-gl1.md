@@ -28,7 +28,7 @@ The page restricts to the finite places of $K$.
 
 - [Global Weil group of a number field](global-weil-group-of-a-number-field.md), for the global Weil group $W_K$, its abelianization $C_K \cong W_K^{\mathrm{ab}}$, and local-global maps
 - [Global reciprocity law](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/global-reciprocity-law.md), for global Artin reciprocity
-- [Local class field theory: the local Artin map](../../../NumberTheory/p-adic-numbers/local-class-field-theory.md), for local Artin reciprocity
+- [Local class field theory: the local Artin map](../../../NumberTheory/p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for local Artin reciprocity
 - [L- and ε-factors of pairs for GLₙ and of Weil–Deligne representations](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md), for the local Weil $L$- and $\varepsilon$-factors
 - [Local functional equation of Tate's thesis](local-functional-equation-tate-thesis.md), for the Tate local $L$- and $\varepsilon$-factors
 

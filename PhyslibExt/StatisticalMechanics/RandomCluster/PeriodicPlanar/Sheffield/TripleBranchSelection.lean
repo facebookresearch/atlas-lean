@@ -96,7 +96,6 @@ lemma tendsto_three_max_one_fixedBranches_subsequence
 fixes which crossing (horizontal or vertical) carries each limit. -/
 lemma NormalTwoRotatedEndpointLimitData.exists_fixedBranchesSubsequence
     {V W : Type*} [DecidableEq V] [DecidableEq W]
-    [Countable V] [Countable W]
     {P : PeriodicGraph V} {Pdual : PeriodicGraph W}
     {E : PeriodicPlaneEmbedding P} {Edual : PeriodicPlaneEmbedding Pdual}
     {mu : MeasureTheory.Measure (ConfigSpace (Sym2 V))}

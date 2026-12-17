@@ -58,6 +58,7 @@ theorem isThreeManifold_iff [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M] :
 
 /-- **Topological 3-manifolds are locally compact.** Every topological 3-manifold $M$ is locally
 compact, since $\mathbb{R}^3$ is. -/
+@[deprecated "Use `ChartedSpace.locallyCompactSpace`." (since := "2026-12-15")]
 theorem IsThreeManifold.locallyCompactSpace [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
     [IsThreeManifold M] : LocallyCompactSpace M :=
   ChartedSpace.locallyCompactSpace (EuclideanSpace ℝ (Fin 3)) M

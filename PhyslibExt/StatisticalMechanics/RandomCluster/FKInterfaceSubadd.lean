@@ -135,6 +135,7 @@ lemma fis_numClusters_combine (hci : fis_CrossInterface G H K)
   rw [hcc]
   exact fsm_numClusters_combine G H σ τ
 
+omit [DecidableEq V] [DecidableEq W] in
 lemma fis_sum_edgeFinset_subset (hci : fis_CrossInterface G H K) :
     (G ⊕g H).edgeFinset ⊆ K.edgeFinset :=
   edgeFinset_mono hci.le
@@ -250,8 +251,7 @@ lemma fis_boundedGluing_satisfiable :
     have : (n : ℝ) ≠ 0 := by exact_mod_cast hn
     field_simp
 
-lemma fis_crossInterface_satisfiable {V W : Type*} [Fintype V] [Fintype W]
-    [DecidableEq V] [DecidableEq W] :
+lemma fis_crossInterface_satisfiable {V W : Type*} :
     fis_CrossInterface (⊥ : SimpleGraph V) (⊥ : SimpleGraph W)
       (⊥ : SimpleGraph (V ⊕ W)) := by
   refine ⟨?_, ?_, ?_⟩

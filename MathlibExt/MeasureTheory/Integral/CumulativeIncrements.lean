@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Group.Integral
 
 For every real $c$ and every s-finite Borel measure $\mu$ on $\mathbb R$, the integral of
 $x\mapsto\mu((x,x+c])$ against Lebesgue measure equals $\max(c,0)\mu(\mathbb R)$ in the extended
-nonnegative reals. The proof computes the measure of $\{(x,y):x<y\le x+c\}$ by its two sections.
+nonnegative reals.
 -/
 
 public section
@@ -94,7 +94,7 @@ theorem integral_cumulative_increment (μ : Measure ℝ) [IsFiniteMeasure μ] (c
   rw [integral_neg, integral_add_right_eq_self, show (∫ y, d y) = -c * μ.real univ from he]
   ring
 
-/-- **The absolute integral of a cumulative increment records the magnitude of the shift.**
+/-- **The absolute increment integral equals the total mass times the magnitude of the shift.**
 For every real $c$, if $\mu$ is a finite Borel measure with cumulative mass
 $F(x)=\mu(({-\infty},x])$, then the integral of $|F(x+c)-F(x)|$ over $x\in\mathbb R$ with respect
 to Lebesgue measure (Mathlib's Bochner integral) equals $|c|\mu(\mathbb R)$.
