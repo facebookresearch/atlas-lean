@@ -43,8 +43,8 @@ namespace MetaMathlibExt
 
 open scoped BigOperators
 open MetaMathlibExt.PGL2FixedPoints (card_stabilizer_eq_of_quotient_eq
-  two_mul_card_le_orbits_mul_card exists_two_eigenvalues finrank_eigenspace_eq_one
-  mk_eq_one_of_toLin_eq_smul fixed_hasEigenvector)
+  exists_two_eigenvalues finrank_eigenspace_eq_one mk_eq_one_of_toLin_eq_smul
+  fixed_hasEigenvector)
 
 private def dicksonExceptional (G X : Type*) [Group G] [MulAction G X] :=
   {x : X // ∃ g : G, g ≠ 1 ∧ g • x = x}
@@ -85,6 +85,42 @@ private theorem dicksonExceptional_finite {G X : Type*} [Group G] [MulAction G X
   exact Finite.of_injective f fun x y hxy => by
     apply Subtype.ext
     exact congrArg (fun z : Y => z.2.1) hxy
+
+/-- If a finite group `G` acts on a finite type `X` and the stabilizer of every point is
+nontrivial, then `2 * Nat.card X` is at most the number of orbits times `Nat.card G`. -/
+private lemma two_mul_card_le_orbits_mul_card
+    (G X : Type*) [Group G] [MulAction G X] [Finite G] [Finite X]
+    (hnontrivial : ∀ x : X, Nontrivial (MulAction.stabilizer G x)) :
+    2 * Nat.card X ≤ Nat.card (MulAction.orbitRel.Quotient G X) * Nat.card G := by
+  classical
+  let _ := Fintype.ofFinite G
+  let _ := Fintype.ofFinite X
+  let _ := Fintype.ofFinite (MulAction.orbitRel.Quotient G X)
+  let _ : (x : X) → Fintype (MulAction.stabilizer G x) :=
+    fun x => Fintype.ofFinite (MulAction.stabilizer G x)
+  simp only [Nat.card_eq_fintype_card]
+  rw [MulAction.card_eq_sum_card_group_div_card_stabilizer G X]
+  rw [Finset.mul_sum]
+  calc
+    ∑ ω : MulAction.orbitRel.Quotient G X,
+        2 * (Fintype.card G / Fintype.card (MulAction.stabilizer G ω.out)) ≤
+        ∑ _ω : MulAction.orbitRel.Quotient G X, Fintype.card G := by
+      apply Finset.sum_le_sum
+      intro ω _
+      have he : 2 ≤ Fintype.card (MulAction.stabilizer G ω.out) := by
+        have := Fintype.one_lt_card_iff_nontrivial.mpr (hnontrivial ω.out)
+        omega
+      have hdvd : Fintype.card (MulAction.stabilizer G ω.out) ∣ Fintype.card G := by
+        simpa only [Nat.card_eq_fintype_card] using
+          Subgroup.card_subgroup_dvd_card (MulAction.stabilizer G ω.out)
+      calc
+        2 * (Fintype.card G / Fintype.card (MulAction.stabilizer G ω.out)) ≤
+            Fintype.card (MulAction.stabilizer G ω.out) *
+              (Fintype.card G / Fintype.card (MulAction.stabilizer G ω.out)) :=
+          Nat.mul_le_mul_right _ he
+        _ = Fintype.card G := by
+          rw [mul_comm, Nat.div_mul_cancel hdvd]
+    _ = Fintype.card (MulAction.orbitRel.Quotient G X) * Fintype.card G := by simp
 
 private lemma dickson_orbitPerm_injective (G X : Type*) [Group G] [MulAction G X]
     [Finite G] [Finite X]

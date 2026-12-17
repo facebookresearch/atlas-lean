@@ -13,17 +13,15 @@ public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 public import Mathlib.LinearAlgebra.Projectivization.Action
-import Mathlib.GroupTheory.GroupAction.CardCommute
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Fixed points of elements of `PGL₂` on the projective line
 
 Facts shared by the classifications of finite subgroups of `PGL₂` through their action on
-the projective line: points in one orbit have stabilizers of the same size, a counting bound
-for actions whose stabilizers are all nontrivial, the eigenvalues and eigenspaces of an
-endomorphism that is not a scalar, and the eigenvectors that represent the points fixed by an
-element of `PGL₂`.
+the projective line: points in one orbit have stabilizers of the same size, the eigenvalues
+and eigenspaces of an endomorphism that is not a scalar, and the eigenvectors that represent
+the points fixed by an element of `PGL₂`.
 -/
 
 namespace MetaMathlibExt.PGL2FixedPoints
@@ -41,41 +39,6 @@ lemma card_stabilizer_eq_of_quotient_eq
     (Subgroup.equivMapOfInjective (MulAction.stabilizer G v)
       (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm
 
-/-- If a finite group `G` acts on a finite type `X` and the stabilizer of every point is
-nontrivial, then `2 * Nat.card X` is at most the number of orbits times `Nat.card G`. -/
-lemma two_mul_card_le_orbits_mul_card
-    (G X : Type*) [Group G] [MulAction G X] [Finite G] [Finite X]
-    (hnontrivial : ∀ x : X, Nontrivial (MulAction.stabilizer G x)) :
-    2 * Nat.card X ≤ Nat.card (MulAction.orbitRel.Quotient G X) * Nat.card G := by
-  classical
-  let _ := Fintype.ofFinite G
-  let _ := Fintype.ofFinite X
-  let _ := Fintype.ofFinite (MulAction.orbitRel.Quotient G X)
-  let _ : (x : X) → Fintype (MulAction.stabilizer G x) :=
-    fun x => Fintype.ofFinite (MulAction.stabilizer G x)
-  simp only [Nat.card_eq_fintype_card]
-  rw [MulAction.card_eq_sum_card_group_div_card_stabilizer G X]
-  rw [Finset.mul_sum]
-  calc
-    ∑ ω : MulAction.orbitRel.Quotient G X,
-        2 * (Fintype.card G / Fintype.card (MulAction.stabilizer G ω.out)) ≤
-        ∑ _ω : MulAction.orbitRel.Quotient G X, Fintype.card G := by
-      apply Finset.sum_le_sum
-      intro ω _
-      have he : 2 ≤ Fintype.card (MulAction.stabilizer G ω.out) := by
-        have := Fintype.one_lt_card_iff_nontrivial.mpr (hnontrivial ω.out)
-        omega
-      have hdvd : Fintype.card (MulAction.stabilizer G ω.out) ∣ Fintype.card G := by
-        simpa only [Nat.card_eq_fintype_card] using
-          Subgroup.card_subgroup_dvd_card (MulAction.stabilizer G ω.out)
-      calc
-        2 * (Fintype.card G / Fintype.card (MulAction.stabilizer G ω.out)) ≤
-            Fintype.card (MulAction.stabilizer G ω.out) *
-              (Fintype.card G / Fintype.card (MulAction.stabilizer G ω.out)) :=
-          Nat.mul_le_mul_right _ he
-        _ = Fintype.card G := by
-          rw [mul_comm, Nat.div_mul_cancel hdvd]
-    _ = Fintype.card (MulAction.orbitRel.Quotient G X) * Fintype.card G := by simp
 
 /-- A semisimple endomorphism of a nontrivial finite-dimensional vector space over an
 algebraically closed field that is not a scalar multiple of the identity has two distinct
