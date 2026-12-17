@@ -39,7 +39,7 @@ def sequentialSuccessorTransition (A : ℕᵒᵖ ⥤ C) : sequentialSuccessorTow
     have h : sequentialSuccessorIndex.map f ≫
         ((homOfLE (Nat.le_succ j.unop)).op) =
       ((homOfLE (Nat.le_succ i.unop)).op) ≫ f := Subsingleton.elim _ _
-    simpa only [← A.map_comp] using
+    simpa only [Functor.map_comp] using
       congrArg (fun g : op (i.unop + 1) ⟶ j => A.map g) h
 
 @[simp]
@@ -70,9 +70,9 @@ theorem sequentialSuccessorDrop_transition_difference :
       sequentialDifference A = 𝟙 _ := by
   apply Pi.hom_ext
   intro n
-  simp only [Preadditive.add_comp, Category.assoc, sequentialProductMap_π,
-    sequentialSuccessorDrop_π_assoc, sequentialSuccessorTransition_app,
-    sequentialDifference_π, Category.id_comp]
+  rw [Preadditive.add_comp, Category.assoc, sequentialProductMap_π,
+    ← Category.assoc, sequentialSuccessorDrop_π]
+  simp only [sequentialSuccessorTransition_app, sequentialDifference_π, Category.id_comp]
   exact (add_comm _ _).trans (sub_add_cancel _ _)
 
 /-- On the original cokernel the shifted transition product is the quotient itself. -/
