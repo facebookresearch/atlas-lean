@@ -15,6 +15,7 @@ public import Mathlib.Order.Filter.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 
 import MathlibExt.Probability.ErgodicMarkovChain
+import MathlibExt.Probability.MarkovChain.AbsorptionPath
 import Mathlib.RingTheory.Polynomial.Bernstein
 import Mathlib.Analysis.SpecificLimits.Basic
 
@@ -339,48 +340,6 @@ theorem tendsto_matPow_zero {M : ℕ} (hM : 0 < M) (i : Fin (M + 1)) :
   simp only [sub_zero] at h
   exact h.congr' (Eventually.of_forall fun t => (heq t).symm)
 
-/-- For a finite Markov chain started at `i`, the law of `X t` is row `i` of `P ^ t`. -/
-private lemma map_singleton_eq_matPow {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {M : ℕ} {P : StochasticMatrix M} {X : ℕ → Ω → Fin (M + 1)}
-    {ℱ : MeasureTheory.Filtration ℕ m} (hX : IsFiniteMarkovChain X P ℱ μ) {i : Fin (M + 1)}
-    (h0 : ∀ᵐ ω ∂μ, X 0 ω = i) (t : ℕ) (j : Fin (M + 1)) :
-    μ.map (X t) {j} = ENNReal.ofReal (P.matPow t i j) := by
-  have hmeas : ∀ n, Measurable (X n) := fun n => (hX.adapted n).mono (ℱ.le n) le_rfl
-  induction t generalizing j with
-  | zero =>
-    rw [Measure.map_apply (hmeas 0) (measurableSet_singleton j)]
-    by_cases hij : i = j
-    · subst hij
-      simp only [StochasticMatrix.matPow, ite_true, ENNReal.ofReal_one]
-      rw [← prob_compl_eq_zero_iff (hmeas 0 (measurableSet_singleton _))]
-      exact ae_iff.1 h0
-    · simp only [StochasticMatrix.matPow, hij, ite_false, ENNReal.ofReal_zero]
-      refine measure_mono_null (fun ω hω => ?_) (ae_iff.1 h0)
-      simp only [Set.mem_preimage, Set.mem_singleton_iff] at hω
-      simp only [Set.mem_ofPred_eq, hω]
-      exact Ne.symm hij
-  | succ t ih =>
-    rw [hX.map_succ_eq_bind t, Measure.bind_apply (measurableSet_singleton j)
-      (finiteChainKernel P).measurable.aemeasurable, lintegral_fintype]
-    have hk : ∀ k, finiteChainKernel P k {j} = ENNReal.ofReal (P.prob k j) := fun k => by
-      have h := finiteChainKernel_apply P k {j}
-      rwa [Finset.coe_singleton, Finset.sum_singleton] at h
-    simp_rw [hk, ih, ← ENNReal.ofReal_mul (P.nonneg _ _)]
-    rw [← ENNReal.ofReal_sum_of_nonneg (fun k _ => mul_nonneg (P.nonneg _ _)
-      (StochasticMatrix.matPow_nonneg P _ _ _)), StochasticMatrix.matPow_add]
-    congr 1
-    exact Finset.sum_congr rfl fun k _ => by rw [StochasticMatrix.matPow_one, mul_comm]
-
-private lemma measureReal_eq_matPow {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {M : ℕ} {P : StochasticMatrix M} {X : ℕ → Ω → Fin (M + 1)}
-    {ℱ : MeasureTheory.Filtration ℕ m} (hX : IsFiniteMarkovChain X P ℱ μ) {i : Fin (M + 1)}
-    (h0 : ∀ᵐ ω ∂μ, X 0 ω = i) (t : ℕ) (j : Fin (M + 1)) :
-    μ.real {ω | X t ω = j} = P.matPow t i j := by
-  have hmeas : Measurable (X t) := (hX.adapted t).mono (ℱ.le t) le_rfl
-  rw [measureReal_def, show {ω | X t ω = j} = X t ⁻¹' {j} from rfl,
-    ← Measure.map_apply hmeas (measurableSet_singleton j), map_singleton_eq_matPow hX h0,
-    ENNReal.toReal_ofReal (StochasticMatrix.matPow_nonneg P _ _ _)]
-
 /-- Path-level fixation probability: if `X` is a Wright–Fisher chain (in the sense of
 `IsFiniteMarkovChain`) started from `i` copies, then `P(X_t = M) → i / M`. -/
 theorem tendsto_measureReal_eq_last {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
@@ -388,7 +347,7 @@ theorem tendsto_measureReal_eq_last {Ω : Type*} {m : MeasurableSpace Ω} {μ : 
     {ℱ : MeasureTheory.Filtration ℕ m} (hX : IsFiniteMarkovChain X (wrightFisher M) ℱ μ)
     {i : Fin (M + 1)} (h0 : ∀ᵐ ω ∂μ, X 0 ω = i) :
     Tendsto (fun t => μ.real {ω | X t ω = Fin.last M}) atTop (𝓝 (((i : ℕ) : ℝ) / M)) := by
-  simp_rw [measureReal_eq_matPow hX h0]
+  simp_rw [hX.measureReal_eq_matPow h0]
   exact tendsto_matPow_last hM i
 
 /-- Almost-sure absorption: a Wright–Fisher chain is almost surely eventually absorbed in `0`
@@ -412,7 +371,7 @@ theorem measure_exists_absorbed {Ω : Type*} {m : MeasurableSpace Ω} {μ : Meas
       μ.real S := fun t => by
     have hd : Disjoint {ω | X t ω = 0} {ω | X t ω = Fin.last M} :=
       Set.disjoint_left.2 fun ω h1 h2 => hne (h1.symm.trans h2)
-    rw [← measureReal_eq_matPow hX h0, ← measureReal_eq_matPow hX h0,
+    rw [← hX.measureReal_eq_matPow h0, ← hX.measureReal_eq_matPow h0,
       ← measureReal_union hd (hmeas t (measurableSet_singleton _))]
     exact measureReal_mono fun ω hω => ⟨t, hω⟩
   have hlim := (tendsto_matPow_zero hM i).add (tendsto_matPow_last hM i)
@@ -421,63 +380,6 @@ theorem measure_exists_absorbed {Ω : Type*} {m : MeasurableSpace Ω} {μ : Meas
     le_antisymm measureReal_le_one (le_of_tendsto' hlim hlow)
   rw [← ofReal_measureReal, h1, ENNReal.ofReal_one]
 
-private lemma ae_stay {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {M : ℕ} {X : ℕ → Ω → Fin (M + 1)}
-    {ℱ : MeasureTheory.Filtration ℕ m} (hX : IsFiniteMarkovChain X (wrightFisher M) ℱ μ)
-    {a : Fin (M + 1)} (ha : (wrightFisher M).prob a a = 1) (t : ℕ) :
-    ∀ᵐ ω ∂μ, X t ω = a → X (t + 1) ω = a := by
-  have hmeas : ∀ n, Measurable (X n) := fun n => (hX.adapted n).mono (ℱ.le n) le_rfl
-  set A := {ω | X t ω = a}
-  set B := {ω | X (t + 1) ω = a}
-  have hA : MeasurableSet[ℱ t] A := hX.adapted t (measurableSet_singleton _)
-  have hA' : MeasurableSet A := ℱ.le t _ hA
-  have hB : MeasurableSet B := hmeas (t + 1) (measurableSet_singleton _)
-  have hf : (fun ω => if X (t + 1) ω = a then (1 : ℝ) else 0) = B.indicator 1 := by
-    funext ω; by_cases h : X (t + 1) ω = a <;> simp [B, h]
-  have hint : Integrable (B.indicator (1 : Ω → ℝ)) μ := (integrable_const 1).indicator hB
-  have h1 := setIntegral_condExp (ℱ.le t) hint hA
-  rw [← hf] at h1
-  rw [setIntegral_congr_ae hA' ((hX.markov_prop t a).mono fun ω h _ => h)] at h1
-  rw [setIntegral_congr_fun hA' (fun ω (hω : X t ω = a) => by
-    rw [hω, ha])] at h1
-  rw [hf, integral_indicator_one hB] at h1
-  rw [integral_const, smul_eq_mul, mul_one, measureReal_restrict_apply_univ,
-    measureReal_restrict_apply hB, Set.inter_comm] at h1
-  have h2 := measureReal_inter_add_sdiff (μ := μ) (s := A) hB
-  have h3 : μ.real (A \ B) = 0 := by linarith
-  rw [ae_iff]
-  refine (measureReal_eq_zero_iff (by finiteness)).1 ?_
-  convert h3 using 2
-  ext ω
-  simp [A, B]
-
-private lemma measureReal_exists_eq_of_tendsto {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {M : ℕ} {X : ℕ → Ω → Fin (M + 1)}
-    {ℱ : MeasureTheory.Filtration ℕ m} (hX : IsFiniteMarkovChain X (wrightFisher M) ℱ μ)
-    {a : Fin (M + 1)} (ha : (wrightFisher M).prob a a = 1) {c : ℝ}
-    (hc : Tendsto (fun t => μ.real {ω | X t ω = a}) atTop (𝓝 c)) :
-    μ.real {ω | ∃ t, X t ω = a} = c := by
-  set E : ℕ → Set Ω := fun t => {ω | X t ω = a}
-  have hstay : ∀ᵐ ω ∂μ, ∀ t, X t ω = a → X (t + 1) ω = a :=
-    ae_all_iff.2 (ae_stay hX ha)
-  have hF : ∀ t, Set.accumulate E t =ᵐ[μ] E t := fun t => by
-    filter_upwards [hstay] with ω h
-    refine ⟨fun hω => ?_, fun hω => Set.mem_accumulate.2 ⟨t, le_rfl, hω⟩⟩
-    obtain ⟨s, hst, hs⟩ := Set.mem_accumulate.1 hω
-    induction t, hst using Nat.le_induction with
-    | base => exact hs
-    | succ t _ ih => exact h t (ih (Set.mem_accumulate.2 ⟨s, by omega, hs⟩))
-  have hlim := tendsto_measure_iUnion_atTop (μ := μ) (Set.monotone_accumulate (s := E))
-  rw [Set.iUnion_accumulate] at hlim
-  have hlim' : Tendsto (fun t => μ.real (E t)) atTop (𝓝 (μ.real (⋃ t, E t))) := by
-    have := (ENNReal.tendsto_toReal (measure_ne_top μ _)).comp hlim
-    refine this.congr fun t => ?_
-    simp only [Function.comp_apply, measureReal_def, measure_congr (hF t)]
-  have hset : {ω | ∃ t, X t ω = a} = ⋃ t, E t := by
-    ext ω; simp [E]
-  rw [hset]
-  exact tendsto_nhds_unique hlim' hc
-
 /-- Path-level fixation probability (Ewens 2004, ch. 3): a Wright–Fisher chain started from `i`
 copies ever reaches `M` (fixation of `A`) with probability `i / M`. -/
 theorem measureReal_exists_eq_last {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
@@ -485,8 +387,9 @@ theorem measureReal_exists_eq_last {Ω : Type*} {m : MeasurableSpace Ω} {μ : M
     {ℱ : MeasureTheory.Filtration ℕ m} (hX : IsFiniteMarkovChain X (wrightFisher M) ℱ μ)
     {i : Fin (M + 1)} (h0 : ∀ᵐ ω ∂μ, X 0 ω = i) :
     μ.real {ω | ∃ t, X t ω = Fin.last M} = ((i : ℕ) : ℝ) / M :=
-  measureReal_exists_eq_of_tendsto hX (wrightFisher_prob_last_last M)
-    (tendsto_measureReal_eq_last hM hX h0)
+  (hX.measureReal_exists_eq_absorptionProb h0 (wrightFisher_prob_last_last M)).trans
+    (tendsto_nhds_unique ((wrightFisher M).tendsto_matPow_absorptionProb
+      (wrightFisher_prob_last_last M) i) (tendsto_matPow_last hM i))
 
 /-- Path-level loss probability: a Wright–Fisher chain started from `i` copies ever reaches `0`
 (loss of `A`) with probability `1 - i / M`. -/
@@ -494,9 +397,9 @@ theorem measureReal_exists_eq_zero {Ω : Type*} {m : MeasurableSpace Ω} {μ : M
     [IsProbabilityMeasure μ] {M : ℕ} (hM : 0 < M) {X : ℕ → Ω → Fin (M + 1)}
     {ℱ : MeasureTheory.Filtration ℕ m} (hX : IsFiniteMarkovChain X (wrightFisher M) ℱ μ)
     {i : Fin (M + 1)} (h0 : ∀ᵐ ω ∂μ, X 0 ω = i) :
-    μ.real {ω | ∃ t, X t ω = 0} = 1 - ((i : ℕ) : ℝ) / M := by
-  refine measureReal_exists_eq_of_tendsto hX (wrightFisher_prob_zero_zero M) ?_
-  simp_rw [measureReal_eq_matPow hX h0]
-  exact tendsto_matPow_zero hM i
+    μ.real {ω | ∃ t, X t ω = 0} = 1 - ((i : ℕ) : ℝ) / M :=
+  (hX.measureReal_exists_eq_absorptionProb h0 (wrightFisher_prob_zero_zero M)).trans
+    (tendsto_nhds_unique ((wrightFisher M).tendsto_matPow_absorptionProb
+      (wrightFisher_prob_zero_zero M) i) (tendsto_matPow_zero hM i))
 
 end MathlibExt.Biology.PopulationGenetics.WrightFisherChain
